@@ -479,16 +479,16 @@
    "fight": true,
    "size": {
     "w": [
-     15,
-     19
+     9,
+     12
     ],
     "d": [
-     16,
-     22
+     9,
+     12
     ],
     "h": [
-     7,
-     10
+     4,
+     6
     ]
    },
    "mirror": true,
@@ -508,24 +508,6 @@
     }
    ],
    "props": [
-    {
-     "at": [
-      0.3,
-      0.06
-     ],
-     "facing": "s",
-     "anchor": "wall:n",
-     "prop": "statue"
-    },
-    {
-     "at": [
-      0.7,
-      0.06
-     ],
-     "facing": "s",
-     "anchor": "wall:n",
-     "prop": "statue"
-    },
     {
      "at": [
       0.0,
@@ -578,32 +560,54 @@
     },
     {
      "at": [
-      0.12,
-      0.85
+      0.08,
+      0.0
      ],
+     "anchor": "wall:n",
      "prop": "brazier"
     },
     {
      "at": [
-      0.88,
-      0.85
+      0.92,
+      0.0
      ],
+     "anchor": "wall:n",
      "prop": "brazier"
+    },
+    {
+     "at": [
+      0.25,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "statue"
+    },
+    {
+     "at": [
+      0.75,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "statue"
     }
    ],
    "lights": [
     {
      "at": [
-      0.12,
-      0.85
+      0.08,
+      0.04
      ],
      "kind": "brazier",
      "h": 1.0
     },
     {
      "at": [
-      0.88,
-      0.85
+      0.92,
+      0.04
      ],
      "kind": "brazier",
      "h": 1.0
@@ -634,15 +638,15 @@
    "cover": [
     {
      "at": [
-      0.3,
-      0.06
+      0.25,
+      0.05
      ],
      "kind": "high"
     },
     {
      "at": [
-      0.7,
-      0.06
+      0.75,
+      0.05
      ],
      "kind": "high"
     }
@@ -708,7 +712,8 @@
      "add": [
       {
        "at": "wall",
-       "prop": "rubble_heap"
+       "min_side": 11.0,
+       "prop": "rubble"
       }
      ]
     },
@@ -730,20 +735,23 @@
       "add": [
        {
         "at": [
-         0.5,
+         0.18,
          0.88
         ],
+        "min_side": 11.0,
         "prop": "palisade"
        },
        {
         "at": [
-         0.15,
-         0.2
+         0.88,
+         0.12
         ],
+        "min_side": 11.0,
         "prop": "campfire"
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "sack_pile"
        }
       ],
@@ -755,7 +763,15 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -767,6 +783,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 12.0,
         "prop": "bone_midden"
        }
       ],
@@ -779,6 +796,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "plinth"
        },
        {
@@ -803,16 +821,20 @@
      "add": [
       {
        "at": [
-        0.12,
-        0.5
+        0.0,
+        0.62
        ],
+       "anchor": "wall:w",
+       "min_side": 11.0,
        "prop": "pillar"
       },
       {
        "at": [
-        0.88,
-        0.5
+        1.0,
+        0.62
        ],
+       "anchor": "wall:e",
+       "min_side": 11.0,
        "prop": "pillar"
       }
      ]
@@ -863,16 +885,16 @@
    "fight": true,
    "size": {
     "w": [
-     20,
-     26
+     9,
+     14
     ],
     "d": [
-     28,
-     36
+     9,
+     14
     ],
     "h": [
-     10,
-     16
+     4,
+     6
     ]
    },
    "mirror": true,
@@ -916,63 +938,7 @@
    "props": [
     {
      "at": [
-      0.2,
-      0.15
-     ],
-     "prop": "pillar"
-    },
-    {
-     "at": [
-      0.8,
-      0.15
-     ],
-     "prop": "pillar"
-    },
-    {
-     "at": [
-      0.2,
-      0.38
-     ],
-     "prop": "pillar"
-    },
-    {
-     "at": [
-      0.8,
-      0.38
-     ],
-     "prop": "pillar"
-    },
-    {
-     "at": [
-      0.2,
-      0.62
-     ],
-     "prop": "pillar"
-    },
-    {
-     "at": [
-      0.8,
-      0.62
-     ],
-     "prop": "pillar"
-    },
-    {
-     "at": [
-      0.2,
-      0.85
-     ],
-     "prop": "pillar"
-    },
-    {
-     "at": [
-      0.8,
-      0.85
-     ],
-     "prop": "pillar"
-    },
-    {
-     "at": [
-      0.25,
+      0.14,
       0.0
      ],
      "facing": "s",
@@ -981,28 +947,10 @@
     },
     {
      "at": [
-      0.25,
+      0.14,
       0.05
      ],
      "prop": "hearth_fire"
-    },
-    {
-     "at": [
-      0.06,
-      0.5
-     ],
-     "facing": "e",
-     "anchor": "wall:w",
-     "prop": "long_table"
-    },
-    {
-     "at": [
-      0.94,
-      0.5
-     ],
-     "facing": "w",
-     "anchor": "wall:e",
-     "prop": "long_table"
     },
     {
      "at": [
@@ -1015,23 +963,93 @@
     },
     {
      "at": [
-      0.06,
-      0.04
+      0.0,
+      0.54
      ],
-     "prop": "statue"
+     "facing": "e",
+     "anchor": "wall:w",
+     "min_side": 11.0,
+     "prop": "table"
     },
     {
      "at": [
-      0.94,
-      0.96
+      1.0,
+      0.54
      ],
-     "prop": "statue"
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "table"
+    },
+    {
+     "at": [
+      0.12,
+      0.15
+     ],
+     "min_side": 12.0,
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      0.88,
+      0.15
+     ],
+     "min_side": 12.0,
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      0.12,
+      0.38
+     ],
+     "min_side": 12.0,
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      0.88,
+      0.38
+     ],
+     "min_side": 12.0,
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      0.12,
+      0.62
+     ],
+     "min_side": 12.0,
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      0.88,
+      0.62
+     ],
+     "min_side": 12.0,
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      0.12,
+      0.85
+     ],
+     "min_side": 12.0,
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      0.88,
+      0.85
+     ],
+     "min_side": 12.0,
+     "prop": "pillar"
     }
    ],
    "lights": [
     {
      "at": [
-      0.25,
+      0.14,
       0.05
      ],
      "kind": "hearth",
@@ -1043,7 +1061,7 @@
       0.5
      ],
      "kind": "hanging_lamps",
-     "h": 7.0
+     "h": 4.0
     }
    ],
    "sight": [
@@ -1071,22 +1089,22 @@
    "cover": [
     {
      "at": [
-      0.2,
+      0.12,
       0.38
      ],
      "kind": "high"
     },
     {
      "at": [
-      0.8,
+      0.88,
       0.62
      ],
      "kind": "high"
     },
     {
      "at": [
-      0.94,
-      0.5
+      0.96,
+      0.54
      ],
      "kind": "low"
     }
@@ -1101,25 +1119,25 @@
      0.1
     ],
     [
-     0.12,
+     0.2,
      0.5
     ],
     [
-     0.88,
+     0.8,
      0.5
     ]
    ],
    "ambush": [
     {
      "at": [
-      0.15,
+      0.07,
       0.62
      ],
      "kind": "behind_pillar"
     },
     {
      "at": [
-      0.85,
+      0.93,
       0.15
      ],
      "kind": "behind_pillar"
@@ -1129,7 +1147,7 @@
     {
      "at": [
       0.06,
-      0.4
+      0.45
      ],
      "kind": "table"
     },
@@ -1144,7 +1162,7 @@
    "clue_spots": [
     {
      "at": [
-      0.25,
+      0.14,
       0.0
      ],
      "kind": "hearth_carving"
@@ -1165,6 +1183,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -1187,13 +1206,15 @@
       "add": [
        {
         "at": [
-         0.5,
-         0.75
+         0.06,
+         0.94
         ],
+        "min_side": 12.0,
         "prop": "campfire"
        },
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "loot_pile"
        },
        {
@@ -1212,7 +1233,15 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -1224,24 +1253,22 @@
       "add": [
        {
         "at": [
-         0.3,
-         0.25
+         0.4,
+         0.2
         ],
-        "prop": "nest"
-       },
-       {
-        "at": "wall",
-        "prop": "bone_midden"
+        "prop": "bones_named"
        }
       ],
       "remove": [
-       "banner"
+       "banner",
+       "tapestry"
       ]
      },
      "constructs": {
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "plinth"
        },
        {
@@ -1269,59 +1296,67 @@
      "add": [
       {
        "at": [
-        0.2,
+        0.12,
         0.15
        ],
+       "min_side": 12.0,
        "prop": "pillar"
       },
       {
        "at": [
-        0.8,
+        0.88,
         0.15
        ],
+       "min_side": 12.0,
        "prop": "pillar"
       },
       {
        "at": [
-        0.8,
+        0.88,
         0.38
        ],
+       "min_side": 12.0,
        "prop": "pillar"
       },
       {
        "at": [
-        0.2,
+        0.12,
         0.62
        ],
+       "min_side": 12.0,
        "prop": "pillar"
       },
       {
        "at": [
-        0.8,
+        0.88,
         0.62
        ],
+       "min_side": 12.0,
        "prop": "pillar"
       },
       {
        "at": [
-        0.2,
+        0.12,
         0.85
        ],
+       "min_side": 12.0,
        "prop": "pillar"
       },
       {
        "at": [
-        0.8,
+        0.88,
         0.85
        ],
+       "min_side": 12.0,
        "prop": "pillar"
       },
       {
        "at": [
-        0.28,
+        0.12,
         0.38
        ],
        "facing": "e",
+       "min_side": 13.0,
        "prop": "collapsed_beam"
       }
      ]
@@ -1332,40 +1367,26 @@
      "add": [
       {
        "at": [
-        0.0,
-        0.12
+        0.7,
+        0.0
        ],
-       "anchor": "wall:w",
+       "anchor": "wall:n",
+       "min_side": 11.0,
        "prop": "statue"
       },
       {
        "at": [
-        1.0,
-        0.12
+        0.86,
+        0.0
        ],
-       "anchor": "wall:e",
-       "prop": "statue"
-      },
-      {
-       "at": [
-        0.0,
-        0.9
-       ],
-       "anchor": "wall:w",
-       "prop": "statue"
-      },
-      {
-       "at": [
-        1.0,
-        0.9
-       ],
-       "anchor": "wall:e",
+       "anchor": "wall:n",
+       "min_side": 11.0,
        "prop": "statue"
       }
      ]
     }
    ],
-   "doc": "The great hall: two rows of pillars up into the dark, the feasting tables under the aisles, the hearth at the far end; the nave between the rows is open."
+   "doc": "The great hall: the hearth at the far end, tables down the aisles and two rows of pillars up into the dark where it is wide; the nave between them is open."
   },
   {
    "id": "hold_forge",
@@ -1382,16 +1403,16 @@
    "fight": true,
    "size": {
     "w": [
-     13,
-     16
+     9,
+     12
     ],
     "d": [
-     13,
-     16
+     9,
+     12
     ],
     "h": [
-     5,
-     8
+     4,
+     6
     ]
    },
    "mirror": true,
@@ -1413,23 +1434,7 @@
    "props": [
     {
      "at": [
-      0.35,
-      0.0
-     ],
-     "facing": "s",
-     "anchor": "wall:n",
-     "prop": "forge"
-    },
-    {
-     "at": [
-      0.35,
-      0.05
-     ],
-     "prop": "hearth_fire"
-    },
-    {
-     "at": [
-      0.55,
+      0.26,
       0.0
      ],
      "facing": "s",
@@ -1438,10 +1443,20 @@
     },
     {
      "at": [
-      0.35,
-      0.2
+      0.7,
+      0.0
      ],
+     "anchor": "wall:n",
      "prop": "anvil"
+    },
+    {
+     "at": [
+      0.86,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "workbench"
     },
     {
      "at": [
@@ -1463,12 +1478,21 @@
     },
     {
      "at": [
-      1.0,
-      0.2
+      0.1,
+      0.0
      ],
-     "facing": "w",
-     "anchor": "wall:e",
-     "prop": "workbench"
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "forge"
+    },
+    {
+     "at": [
+      0.1,
+      0.05
+     ],
+     "min_side": 10.5,
+     "prop": "hearth_fire"
     },
     {
      "at": [
@@ -1477,13 +1501,14 @@
      ],
      "facing": "w",
      "anchor": "wall:e",
+     "min_side": 10.5,
      "prop": "weapon_rack"
     }
    ],
    "lights": [
     {
      "at": [
-      0.35,
+      0.1,
       0.05
      ],
      "kind": "forge_glow",
@@ -1505,8 +1530,8 @@
    "cover": [
     {
      "at": [
-      0.35,
-      0.2
+      0.7,
+      0.03
      ],
      "kind": "low"
     }
@@ -1528,8 +1553,8 @@
    "ambush": [
     {
      "at": [
-      0.85,
-      0.05
+      0.95,
+      0.1
      ],
      "kind": "corner"
     }
@@ -1544,16 +1569,16 @@
     },
     {
      "at": [
-      0.9,
-      0.85
+      0.86,
+      0.08
      ],
-     "kind": "weapon_rack"
+     "kind": "workbench"
     }
    ],
    "clue_spots": [
     {
      "at": [
-      0.35,
+      0.1,
       0.0
      ],
      "kind": "makers_mark"
@@ -1567,6 +1592,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -1589,6 +1615,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "sack_pile"
        },
        {
@@ -1614,7 +1641,15 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -1625,21 +1660,21 @@
      "beasts": {
       "add": [
        {
-        "at": [
-         0.75,
-         0.15
-        ],
-        "prop": "nest"
+        "at": "wall",
+        "min_side": 12.0,
+        "prop": "bone_midden"
        }
       ],
       "remove": [
-       "hearth_fire"
+       "banner",
+       "tapestry"
       ]
      },
      "constructs": {
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "plinth"
        },
        {
@@ -1664,9 +1699,10 @@
      "add": [
       {
        "at": [
-        0.6,
-        0.22
+        0.55,
+        0.0
        ],
+       "anchor": "wall:n",
        "prop": "anvil"
       }
      ]
@@ -1677,24 +1713,25 @@
      "add": [
       {
        "at": [
-        1.0,
-        0.68
-       ],
-       "facing": "w",
-       "anchor": "wall:e",
-       "prop": "weapon_rack"
-      },
-      {
-       "at": [
         0.06,
         0.85
        ],
        "prop": "armour_stand"
+      },
+      {
+       "at": [
+        1.0,
+        0.2
+       ],
+       "facing": "w",
+       "anchor": "wall:e",
+       "min_side": 10.5,
+       "prop": "weapon_rack"
       }
      ]
     }
    ],
-   "doc": "A clan smithy: the forge and bellows on the back wall, an anvil before it, the trough and the racks round the sides."
+   "doc": "A clan smithy: the bellows and the anvil on the back wall, the forge in the corner where there is room, the trough and the racks round the sides."
   },
   {
    "id": "hold_great_forge",
@@ -1710,16 +1747,16 @@
    "fight": true,
    "size": {
     "w": [
-     22,
-     28
+     9,
+     14
     ],
     "d": [
-     24,
-     30
+     9,
+     14
     ],
     "h": [
-     10,
-     16
+     4,
+     6
     ]
    },
    "mirror": true,
@@ -1746,85 +1783,20 @@
    "props": [
     {
      "at": [
-      0.2,
+      0.31,
       0.0
      ],
-     "facing": "s",
      "anchor": "wall:n",
-     "prop": "furnace"
-    },
-    {
-     "at": [
-      0.5,
-      0.0
-     ],
-     "facing": "s",
-     "anchor": "wall:n",
-     "prop": "furnace"
-    },
-    {
-     "at": [
-      0.2,
-      0.1
-     ],
-     "prop": "hearth_fire"
-    },
-    {
-     "at": [
-      0.5,
-      0.1
-     ],
-     "prop": "hearth_fire"
-    },
-    {
-     "at": [
-      0.0,
-      0.35
-     ],
-     "facing": "e",
-     "anchor": "wall:w",
-     "prop": "forge"
-    },
-    {
-     "at": [
-      0.0,
-      0.65
-     ],
-     "facing": "e",
-     "anchor": "wall:w",
-     "prop": "forge"
-    },
-    {
-     "at": [
-      0.14,
-      0.35
-     ],
      "prop": "anvil"
     },
     {
      "at": [
-      0.14,
-      0.65
+      0.0,
+      0.5
      ],
+     "facing": "e",
+     "anchor": "wall:w",
      "prop": "anvil"
-    },
-    {
-     "at": [
-      1.0,
-      0.25
-     ],
-     "facing": "w",
-     "anchor": "wall:e",
-     "prop": "quench_trough"
-    },
-    {
-     "at": [
-      1.0,
-      0.85
-     ],
-     "facing": "w",
-     "anchor": "wall:e",
-     "prop": "winch"
     },
     {
      "at": [
@@ -1842,24 +1814,99 @@
     },
     {
      "at": [
-      0.75,
-      0.5
+      0.88,
+      0.6
      ],
      "prop": "rails"
     },
     {
      "at": [
-      0.75,
-      0.75
+      1.0,
+      0.2
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 10.5,
+     "prop": "winch"
+    },
+    {
+     "at": [
+      1.0,
+      0.87
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 10.5,
+     "prop": "quench_trough"
+    },
+    {
+     "at": [
+      0.1,
+      1.0
      ],
      "facing": "n",
+     "anchor": "wall:s",
+     "min_side": 10.5,
+     "prop": "forge"
+    },
+    {
+     "at": [
+      0.1,
+      0.92
+     ],
+     "min_side": 10.5,
+     "prop": "hearth_fire"
+    },
+    {
+     "at": [
+      0.125,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 12.0,
+     "prop": "furnace"
+    },
+    {
+     "at": [
+      0.125,
+      0.1
+     ],
+     "min_side": 12.0,
+     "prop": "hearth_fire"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 13.0,
+     "prop": "furnace"
+    },
+    {
+     "at": [
+      0.5,
+      0.1
+     ],
+     "min_side": 13.0,
+     "prop": "hearth_fire"
+    },
+    {
+     "at": [
+      0.85,
+      0.85
+     ],
+     "facing": "n",
+     "min_side": 14.0,
      "prop": "cart"
     }
    ],
    "lights": [
     {
      "at": [
-      0.2,
+      0.125,
       0.1
      ],
      "kind": "furnace_glow",
@@ -1875,8 +1922,8 @@
     },
     {
      "at": [
-      0.06,
-      0.5
+      0.1,
+      0.92
      ],
      "kind": "forge_glow",
      "h": 1.0
@@ -1907,15 +1954,15 @@
    "cover": [
     {
      "at": [
-      0.75,
-      0.75
+      0.31,
+      0.03
      ],
      "kind": "low"
     },
     {
      "at": [
-      0.14,
-      0.35
+      0.03,
+      0.5
      ],
      "kind": "low"
     }
@@ -1948,7 +1995,7 @@
     },
     {
      "at": [
-      0.35,
+      0.3,
       0.08
      ],
      "kind": "between_furnaces"
@@ -1957,7 +2004,7 @@
    "loot": [
     {
      "at": [
-      0.14,
+      0.06,
       0.5
      ],
      "kind": "masterwork"
@@ -1994,6 +2041,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -2015,7 +2063,13 @@
      "goblins": {
       "add": [
        {
-        "at": "wall",
+        "at": [
+         0.0,
+         0.75
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 10.5,
         "prop": "sack_pile"
        },
        {
@@ -2041,6 +2095,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "bone_pile"
        }
       ]
@@ -2049,6 +2104,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 12.0,
         "prop": "bone_midden"
        }
       ],
@@ -2067,11 +2123,21 @@
         "prop": "rune_ward"
        },
        {
-        "at": "wall",
+        "at": [
+         0.0,
+         0.25
+        ],
+        "anchor": "wall:w",
+        "min_side": 10.5,
         "prop": "plinth"
        },
        {
-        "at": "wall",
+        "at": [
+         0.0,
+         0.75
+        ],
+        "anchor": "wall:w",
+        "min_side": 10.5,
         "prop": "plinth"
        }
       ]
@@ -2091,8 +2157,13 @@
      ],
      "add": [
       {
-       "at": "wall",
-       "prop": "rubble_heap"
+       "at": [
+        0.0,
+        0.4
+       ],
+       "anchor": "wall:w",
+       "min_side": 12.0,
+       "prop": "rubble"
       }
      ]
     },
@@ -2102,17 +2173,18 @@
      "add": [
       {
        "at": [
-        0.7,
+        0.695,
         0.0
        ],
-       "facing": "s",
+       "facing": "e",
        "anchor": "wall:n",
+       "min_side": 13.0,
        "prop": "winding_drum"
       }
      ]
     }
    ],
-   "doc": "The great forge: twin furnaces up the back wall, forges along one side, a crane over the floor and a cart rail to the stores."
+   "doc": "The great forge: anvils and a trough round a rail to the stores; forges, then twin furnaces up the back wall and a crane over the floor as the hall grows."
   },
   {
    "id": "hold_smelter",
@@ -2128,16 +2200,16 @@
    "fight": true,
    "size": {
     "w": [
-     14,
-     18
+     9,
+     12
     ],
     "d": [
-     14,
-     18
+     9,
+     12
     ],
     "h": [
-     6,
-     9
+     4,
+     6
     ]
    },
    "mirror": true,
@@ -2152,7 +2224,7 @@
     },
     {
      "side": "n",
-     "at": 0.75,
+     "at": 0.6,
      "w": 3.0
     },
     {
@@ -2164,37 +2236,12 @@
    "props": [
     {
      "at": [
-      0.3,
-      0.0
-     ],
-     "facing": "s",
-     "anchor": "wall:n",
-     "prop": "furnace"
-    },
-    {
-     "at": [
-      0.3,
-      0.15
-     ],
-     "prop": "hearth_fire"
-    },
-    {
-     "at": [
       1.0,
-      0.25
+      0.18
      ],
      "facing": "w",
      "anchor": "wall:e",
      "prop": "ore_chute"
-    },
-    {
-     "at": [
-      1.0,
-      0.45
-     ],
-     "facing": "w",
-     "anchor": "wall:e",
-     "prop": "ore_pile"
     },
     {
      "at": [
@@ -2205,24 +2252,46 @@
     },
     {
      "at": [
-      0.75,
-      0.6
+      1.0,
+      0.45
      ],
-     "facing": "n",
-     "prop": "cart"
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 11.5,
+     "prop": "ore_pile"
     },
     {
      "at": [
-      0.12,
-      0.85
+      0.125,
+      0.0
      ],
-     "prop": "spoil_heap"
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 12.0,
+     "prop": "furnace"
+    },
+    {
+     "at": [
+      0.125,
+      0.15
+     ],
+     "min_side": 12.0,
+     "prop": "hearth_fire"
+    },
+    {
+     "at": [
+      0.82,
+      0.18
+     ],
+     "facing": "n",
+     "min_side": 12.0,
+     "prop": "cart"
     }
    ],
    "lights": [
     {
      "at": [
-      0.3,
+      0.125,
       0.15
      ],
      "kind": "furnace_glow",
@@ -2244,15 +2313,15 @@
    "cover": [
     {
      "at": [
-      0.75,
-      0.6
+      0.82,
+      0.18
      ],
      "kind": "low"
     },
     {
      "at": [
-      0.12,
-      0.85
+      0.95,
+      0.18
      ],
      "kind": "low"
     }
@@ -2284,7 +2353,7 @@
     {
      "at": [
       0.9,
-      0.45
+      0.3
      ],
      "kind": "ore"
     }
@@ -2293,7 +2362,7 @@
     {
      "at": [
       0.0,
-      0.5
+      0.25
      ],
      "kind": "tally"
     }
@@ -2306,6 +2375,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -2328,6 +2398,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "sack_pile"
        },
        {
@@ -2353,7 +2424,15 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -2365,6 +2444,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 12.0,
         "prop": "bone_midden"
        }
       ],
@@ -2377,6 +2457,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "plinth"
        },
        {
@@ -2402,7 +2483,7 @@
       {
        "at": [
         0.0,
-        0.5
+        0.25
        ],
        "facing": "e",
        "anchor": "wall:w",
@@ -2411,7 +2492,7 @@
      ]
     }
    ],
-   "doc": "The smelter: ore comes down the chute, carts run on the rail, the furnace on the back wall; slag on the floor."
+   "doc": "The smelter: ore comes down the chute, the rail runs past, the furnace and the carts where the room is big enough."
   },
   {
    "id": "hold_brewhall",
@@ -2427,16 +2508,16 @@
    "fight": true,
    "size": {
     "w": [
-     13,
-     17
+     9,
+     12
     ],
     "d": [
-     14,
-     18
+     9,
+     12
     ],
     "h": [
-     5,
-     7
+     3.5,
+     5
     ]
    },
    "mirror": true,
@@ -2458,39 +2539,24 @@
    "props": [
     {
      "at": [
-      0.0,
-      0.25
+      0.18,
+      0.0
      ],
-     "facing": "e",
-     "anchor": "wall:w",
+     "facing": "s",
+     "anchor": "wall:n",
      "prop": "barrel_rack"
     },
     {
      "at": [
-      0.0,
-      0.55
+      0.8,
+      0.0
      ],
-     "facing": "e",
-     "anchor": "wall:w",
-     "prop": "barrel_rack"
-    },
-    {
-     "at": [
-      0.5,
-      0.05
-     ],
+     "anchor": "wall:n",
      "prop": "cauldron"
     },
     {
      "at": [
-      0.7,
-      0.05
-     ],
-     "prop": "cauldron"
-    },
-    {
-     "at": [
-      0.6,
+      0.8,
       0.04
      ],
      "prop": "hearth_fire"
@@ -2498,15 +2564,9 @@
     {
      "at": [
       0.95,
-      0.15
+      0.0
      ],
-     "prop": "barrel"
-    },
-    {
-     "at": [
-      0.95,
-      0.85
-     ],
+     "anchor": "wall:n",
      "prop": "barrel"
     },
     {
@@ -2518,12 +2578,41 @@
      "anchor": "wall:s",
      "blocks": false,
      "prop": "bench"
+    },
+    {
+     "at": [
+      0.0,
+      0.3
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "min_side": 11.0,
+     "prop": "barrel_rack"
+    },
+    {
+     "at": [
+      0.0,
+      0.65
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "min_side": 11.0,
+     "prop": "barrel_rack"
+    },
+    {
+     "at": [
+      0.62,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "min_side": 11.0,
+     "prop": "cauldron"
     }
    ],
    "lights": [
     {
      "at": [
-      0.6,
+      0.8,
       0.05
      ],
      "kind": "brew_fire",
@@ -2554,7 +2643,7 @@
     {
      "at": [
       0.95,
-      0.15
+      0.04
      ],
      "kind": "low"
     }
@@ -2585,8 +2674,8 @@
    "loot": [
     {
      "at": [
-      0.08,
-      0.4
+      0.18,
+      0.08
      ],
      "kind": "cask"
     }
@@ -2594,8 +2683,8 @@
    "clue_spots": [
     {
      "at": [
-      0.06,
-      0.25
+      0.18,
+      0.0
      ],
      "kind": "cask_marks"
     }
@@ -2608,6 +2697,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -2630,6 +2720,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "barrel"
        },
        {
@@ -2641,9 +2732,10 @@
        },
        {
         "at": [
-         0.75,
-         0.75
+         0.85,
+         0.88
         ],
+        "min_side": 11.0,
         "prop": "campfire"
        }
       ]
@@ -2652,7 +2744,15 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -2664,6 +2764,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 12.0,
         "prop": "bone_midden"
        }
       ],
@@ -2676,6 +2777,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "plinth"
        },
        {
@@ -2708,6 +2810,7 @@
        ],
        "facing": "w",
        "anchor": "wall:e",
+       "min_side": 11.0,
        "prop": "barrel_rack"
       },
       {
@@ -2717,12 +2820,13 @@
        ],
        "facing": "w",
        "anchor": "wall:e",
+       "min_side": 11.0,
        "prop": "barrel_rack"
       }
      ]
     }
    ],
-   "doc": "The brewhall: racks of casks along one wall, the mash coppers on the back wall."
+   "doc": "The brewhall: a rack of casks on the back wall and more down one wall where it is long, the mash coppers beside them."
   },
   {
    "id": "hold_kitchen",
@@ -2739,16 +2843,16 @@
    "fight": true,
    "size": {
     "w": [
-     12,
-     15
+     9,
+     12
     ],
     "d": [
-     12,
-     15
+     9,
+     12
     ],
     "h": [
-     4,
-     6
+     3.5,
+     5
     ]
    },
    "mirror": true,
@@ -2770,16 +2874,7 @@
    "props": [
     {
      "at": [
-      0.25,
-      0.0
-     ],
-     "facing": "s",
-     "anchor": "wall:n",
-     "prop": "oven"
-    },
-    {
-     "at": [
-      0.65,
+      0.86,
       0.0
      ],
      "facing": "s",
@@ -2788,7 +2883,7 @@
     },
     {
      "at": [
-      0.65,
+      0.86,
       0.04
      ],
      "prop": "hearth_fire"
@@ -2796,7 +2891,7 @@
     {
      "at": [
       1.0,
-      0.4
+      0.2
      ],
      "facing": "w",
      "anchor": "wall:e",
@@ -2818,29 +2913,43 @@
      ],
      "facing": "e",
      "anchor": "wall:w",
+     "min_side": 10.5,
      "prop": "shelf"
     },
     {
      "at": [
-      0.2,
-      0.92
+      0.35,
+      0.0
      ],
+     "anchor": "wall:n",
+     "min_side": 10.5,
      "prop": "barrel"
     },
     {
      "at": [
       1.0,
-      0.9
+      0.85
      ],
      "facing": "w",
      "anchor": "wall:e",
+     "min_side": 10.5,
      "prop": "table"
+    },
+    {
+     "at": [
+      0.12,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 11.0,
+     "prop": "oven"
     }
    ],
    "lights": [
     {
      "at": [
-      0.65,
+      0.86,
       0.04
      ],
      "kind": "hearth",
@@ -2862,8 +2971,8 @@
    "cover": [
     {
      "at": [
-      0.88,
-      0.4
+      0.92,
+      0.2
      ],
      "kind": "low"
     }
@@ -2917,6 +3026,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -2939,13 +3049,16 @@
       "add": [
        {
         "at": [
-         0.4,
-         0.15
+         0.5,
+         0.0
         ],
+        "anchor": "wall:n",
+        "min_side": 10.5,
         "prop": "cauldron"
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "sack_pile"
        }
       ]
@@ -2954,7 +3067,15 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -2966,6 +3087,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 12.0,
         "prop": "bone_midden"
        }
       ],
@@ -2978,6 +3100,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "plinth"
        },
        {
@@ -3007,12 +3130,13 @@
        ],
        "facing": "e",
        "anchor": "wall:w",
+       "min_side": 10.5,
        "prop": "table"
       }
      ]
     }
    ],
-   "doc": "The hold kitchen: oven and hearth on the back wall, the butcher's block and hooks on one side, shelves on the other."
+   "doc": "The hold kitchen: the hearth on the back wall, an oven beside it where there is room, the butcher's block and hooks on one side, shelves on the other."
   },
   {
    "id": "hold_barracks",
@@ -3029,16 +3153,16 @@
    "fight": true,
    "size": {
     "w": [
-     13,
-     17
+     9,
+     12
     ],
     "d": [
-     14,
-     18
+     9,
+     12
     ],
     "h": [
-     4,
-     6
+     3.5,
+     5
     ]
    },
    "mirror": true,
@@ -3061,70 +3185,18 @@
     {
      "at": [
       0.0,
-      0.2
+      0.15
      ],
-     "facing": "e",
      "anchor": "wall:w",
      "prop": "bunk"
     },
     {
      "at": [
       0.0,
-      0.45
+      0.85
      ],
-     "facing": "e",
      "anchor": "wall:w",
      "prop": "bunk"
-    },
-    {
-     "at": [
-      0.0,
-      0.7
-     ],
-     "facing": "e",
-     "anchor": "wall:w",
-     "prop": "bunk"
-    },
-    {
-     "at": [
-      1.0,
-      0.2
-     ],
-     "facing": "w",
-     "anchor": "wall:e",
-     "prop": "bunk"
-    },
-    {
-     "at": [
-      1.0,
-      0.45
-     ],
-     "facing": "w",
-     "anchor": "wall:e",
-     "prop": "bunk"
-    },
-    {
-     "at": [
-      1.0,
-      0.7
-     ],
-     "facing": "w",
-     "anchor": "wall:e",
-     "prop": "bunk"
-    },
-    {
-     "at": [
-      0.2,
-      0.9
-     ],
-     "prop": "chest"
-    },
-    {
-     "at": [
-      0.8,
-      0.9
-     ],
-     "prop": "chest"
     },
     {
      "at": [
@@ -3142,6 +3214,60 @@
      ],
      "anchor": "wall:n",
      "prop": "torch_sconce"
+    },
+    {
+     "at": [
+      0.2,
+      1.0
+     ],
+     "anchor": "wall:s",
+     "min_side": 10.5,
+     "prop": "chest"
+    },
+    {
+     "at": [
+      0.8,
+      1.0
+     ],
+     "anchor": "wall:s",
+     "min_side": 10.5,
+     "prop": "chest"
+    },
+    {
+     "at": [
+      0.0,
+      0.5
+     ],
+     "anchor": "wall:w",
+     "min_side": 11.0,
+     "prop": "bunk"
+    },
+    {
+     "at": [
+      1.0,
+      0.15
+     ],
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "bunk"
+    },
+    {
+     "at": [
+      1.0,
+      0.5
+     ],
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "bunk"
+    },
+    {
+     "at": [
+      1.0,
+      0.85
+     ],
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "bunk"
     }
    ],
    "lights": [
@@ -3169,15 +3295,15 @@
    "cover": [
     {
      "at": [
-      0.1,
-      0.45
+      0.05,
+      0.15
      ],
      "kind": "high"
     },
     {
      "at": [
-      0.9,
-      0.45
+      0.05,
+      0.85
      ],
      "kind": "high"
     }
@@ -3195,7 +3321,7 @@
    "ambush": [
     {
      "at": [
-      0.15,
+      0.1,
       0.33
      ],
      "kind": "between_bunks"
@@ -3205,14 +3331,14 @@
     {
      "at": [
       0.2,
-      0.9
+      0.92
      ],
      "kind": "footlocker"
     },
     {
      "at": [
       0.8,
-      0.9
+      0.92
      ],
      "kind": "footlocker"
     }
@@ -3234,6 +3360,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -3256,6 +3383,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "sack_pile"
        },
        {
@@ -3281,7 +3409,15 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -3293,6 +3429,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 12.0,
         "prop": "bone_midden"
        }
       ],
@@ -3305,6 +3442,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "plinth"
        },
        {
@@ -3333,21 +3471,25 @@
       {
        "at": [
         0.25,
-        0.9
+        1.0
        ],
+       "anchor": "wall:s",
+       "min_side": 10.5,
        "prop": "training_dummy"
       },
       {
        "at": [
         0.75,
-        0.9
+        1.0
        ],
+       "anchor": "wall:s",
+       "min_side": 10.5,
        "prop": "training_dummy"
       }
      ]
     }
    ],
-   "doc": "The barracks: bunks down both long walls, footlockers by the door, the racks at the far end; the middle kept for drill."
+   "doc": "The barracks: bunks down the long walls, footlockers by the door, the racks at the far end; the middle kept for drill."
   },
   {
    "id": "hold_armoury",
@@ -3364,16 +3506,16 @@
    "fight": true,
    "size": {
     "w": [
-     12,
-     15
+     9,
+     12
     ],
     "d": [
-     12,
-     15
+     9,
+     12
     ],
     "h": [
-     4,
-     6
+     3.5,
+     5
     ]
    },
    "mirror": true,
@@ -3426,23 +3568,35 @@
     },
     {
      "at": [
-      0.3,
-      0.04
+      0.25,
+      0.0
      ],
+     "anchor": "wall:n",
      "prop": "armour_stand"
+    },
+    {
+     "at": [
+      0.75,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "armour_stand"
+    },
+    {
+     "at": [
+      1.0,
+      0.8
+     ],
+     "anchor": "wall:e",
+     "prop": "torch_sconce"
     },
     {
      "at": [
       0.5,
-      0.04
+      0.0
      ],
-     "prop": "armour_stand"
-    },
-    {
-     "at": [
-      0.7,
-      0.04
-     ],
+     "anchor": "wall:n",
+     "min_side": 10.5,
      "prop": "armour_stand"
     },
     {
@@ -3452,15 +3606,8 @@
      ],
      "facing": "e",
      "anchor": "wall:w",
+     "min_side": 10.5,
      "prop": "workbench"
-    },
-    {
-     "at": [
-      1.0,
-      0.8
-     ],
-     "anchor": "wall:e",
-     "prop": "torch_sconce"
     }
    ],
    "lights": [
@@ -3488,7 +3635,7 @@
    "cover": [
     {
      "at": [
-      0.07,
+      0.05,
       0.85
      ],
      "kind": "low"
@@ -3516,7 +3663,7 @@
    "loot": [
     {
      "at": [
-      0.5,
+      0.25,
       0.08
      ],
      "kind": "armour"
@@ -3547,6 +3694,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -3569,6 +3717,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "sack_pile"
        },
        {
@@ -3594,7 +3743,15 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -3606,6 +3763,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 12.0,
         "prop": "bone_midden"
        }
       ],
@@ -3618,6 +3776,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "plinth"
        },
        {
@@ -3645,6 +3804,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "chest"
       }
      ]
@@ -3667,12 +3827,12 @@
    "fight": true,
    "size": {
     "w": [
-     12,
-     15
+     9,
+     12
     ],
     "d": [
-     12,
-     15
+     9,
+     12
     ],
     "h": [
      3.5,
@@ -3737,7 +3897,7 @@
     {
      "at": [
       1.0,
-      0.6
+      0.8
      ],
      "facing": "w",
      "anchor": "wall:e",
@@ -3745,17 +3905,19 @@
     },
     {
      "at": [
-      0.88,
-      0.9
+      0.75,
+      1.0
      ],
+     "anchor": "wall:s",
+     "min_side": 10.5,
      "prop": "desk"
     }
    ],
    "lights": [
     {
      "at": [
-      0.88,
-      0.85
+      0.75,
+      0.9
      ],
      "kind": "lantern",
      "h": 1.2
@@ -3776,8 +3938,8 @@
    "cover": [
     {
      "at": [
-      0.88,
-      0.9
+      0.95,
+      0.8
      ],
      "kind": "low"
     }
@@ -3804,8 +3966,8 @@
    "loot": [
     {
      "at": [
-      0.88,
-      0.9
+      0.75,
+      0.92
      ],
      "kind": "gaoler_desk"
     },
@@ -3834,6 +3996,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -3856,10 +4019,12 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 12.0,
         "prop": "cage"
        },
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "bone_pile"
        }
       ]
@@ -3868,7 +4033,15 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -3880,6 +4053,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 12.0,
         "prop": "bone_midden"
        }
       ],
@@ -3892,6 +4066,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "plinth"
        },
        {
@@ -3919,6 +4094,7 @@
         0.85,
         0.12
        ],
+       "min_side": 12.0,
        "prop": "cage"
       }
      ]
@@ -3942,16 +4118,16 @@
    "fight": true,
    "size": {
     "w": [
-     12,
-     15
+     9,
+     12
     ],
     "d": [
-     12,
-     15
+     9,
+     12
     ],
     "h": [
-     4,
-     6
+     3.5,
+     5
     ]
    },
    "mirror": true,
@@ -3973,42 +4149,27 @@
    "props": [
     {
      "at": [
-      0.05,
-      0.06
-     ],
-     "prop": "crate_stack"
-    },
-    {
-     "at": [
-      0.15,
-      0.06
-     ],
-     "prop": "crate_stack"
-    },
-    {
-     "at": [
       0.06,
-      0.16
+      0.0
      ],
+     "anchor": "wall:n",
+     "prop": "crate_stack"
+    },
+    {
+     "at": [
+      0.18,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "crate_stack"
+    },
+    {
+     "at": [
+      0.0,
+      0.18
+     ],
+     "anchor": "wall:w",
      "prop": "crate"
-    },
-    {
-     "at": [
-      0.0,
-      0.45
-     ],
-     "facing": "e",
-     "anchor": "wall:w",
-     "prop": "sack_pile"
-    },
-    {
-     "at": [
-      0.0,
-      0.75
-     ],
-     "facing": "e",
-     "anchor": "wall:w",
-     "prop": "barrel_rack"
     },
     {
      "at": [
@@ -4027,6 +4188,26 @@
      "facing": "w",
      "anchor": "wall:e",
      "prop": "tally_board"
+    },
+    {
+     "at": [
+      0.0,
+      0.45
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "min_side": 10.5,
+     "prop": "sack_pile"
+    },
+    {
+     "at": [
+      0.0,
+      0.75
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "min_side": 10.5,
+     "prop": "barrel_rack"
     }
    ],
    "lights": [
@@ -4055,7 +4236,7 @@
     {
      "at": [
       0.1,
-      0.1
+      0.06
      ],
      "kind": "high"
     }
@@ -4093,8 +4274,8 @@
     },
     {
      "at": [
-      0.07,
-      0.45
+      0.12,
+      0.12
      ],
      "kind": "sacks"
     }
@@ -4116,6 +4297,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -4138,6 +4320,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "loot_pile"
        },
        {
@@ -4153,7 +4336,15 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -4165,6 +4356,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 12.0,
         "prop": "bone_midden"
        }
       ],
@@ -4177,6 +4369,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "plinth"
        },
        {
@@ -4205,6 +4398,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "crate"
       }
      ]
@@ -4244,16 +4438,16 @@
    "fight": true,
    "size": {
     "w": [
-     14,
-     18
+     9,
+     12
     ],
     "d": [
-     18,
-     24
+     9,
+     13
     ],
     "h": [
-     7,
-     11
+     4,
+     6
     ]
    },
    "mirror": true,
@@ -4275,54 +4469,6 @@
    "props": [
     {
      "at": [
-      0.0,
-      0.2
-     ],
-     "anchor": "wall:w",
-     "prop": "statue"
-    },
-    {
-     "at": [
-      0.0,
-      0.45
-     ],
-     "anchor": "wall:w",
-     "prop": "statue"
-    },
-    {
-     "at": [
-      0.0,
-      0.7
-     ],
-     "anchor": "wall:w",
-     "prop": "statue"
-    },
-    {
-     "at": [
-      1.0,
-      0.2
-     ],
-     "anchor": "wall:e",
-     "prop": "statue"
-    },
-    {
-     "at": [
-      1.0,
-      0.45
-     ],
-     "anchor": "wall:e",
-     "prop": "statue"
-    },
-    {
-     "at": [
-      1.0,
-      0.7
-     ],
-     "anchor": "wall:e",
-     "prop": "statue"
-    },
-    {
-     "at": [
       0.2,
       0.0
      ],
@@ -4341,16 +4487,18 @@
     },
     {
      "at": [
-      0.25,
-      0.9
+      0.22,
+      1.0
      ],
+     "anchor": "wall:s",
      "prop": "fire_bowl"
     },
     {
      "at": [
-      0.75,
-      0.9
+      0.78,
+      1.0
      ],
+     "anchor": "wall:s",
      "prop": "fire_bowl"
     },
     {
@@ -4359,21 +4507,75 @@
       0.05
      ],
      "prop": "offering_bowl"
+    },
+    {
+     "at": [
+      0.0,
+      0.2
+     ],
+     "anchor": "wall:w",
+     "min_side": 10.5,
+     "prop": "statue"
+    },
+    {
+     "at": [
+      0.0,
+      0.45
+     ],
+     "anchor": "wall:w",
+     "min_side": 10.5,
+     "prop": "statue"
+    },
+    {
+     "at": [
+      0.0,
+      0.7
+     ],
+     "anchor": "wall:w",
+     "min_side": 10.5,
+     "prop": "statue"
+    },
+    {
+     "at": [
+      1.0,
+      0.2
+     ],
+     "anchor": "wall:e",
+     "min_side": 10.5,
+     "prop": "statue"
+    },
+    {
+     "at": [
+      1.0,
+      0.45
+     ],
+     "anchor": "wall:e",
+     "min_side": 10.5,
+     "prop": "statue"
+    },
+    {
+     "at": [
+      1.0,
+      0.7
+     ],
+     "anchor": "wall:e",
+     "min_side": 10.5,
+     "prop": "statue"
     }
    ],
    "lights": [
     {
      "at": [
-      0.25,
-      0.9
+      0.22,
+      0.94
      ],
      "kind": "fire_bowl",
      "h": 1.0
     },
     {
      "at": [
-      0.75,
-      0.9
+      0.78,
+      0.94
      ],
      "kind": "fire_bowl",
      "h": 1.0
@@ -4465,7 +4667,12 @@
      ],
      "add": [
       {
-       "at": "wall",
+       "at": [
+        0.25,
+        0.0
+       ],
+       "anchor": "wall:n",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -4488,6 +4695,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "sack_pile"
        },
        {
@@ -4512,7 +4720,12 @@
      "restless_dead": {
       "add": [
        {
-        "at": "wall",
+        "at": [
+         0.75,
+         0.0
+        ],
+        "anchor": "wall:n",
+        "min_side": 11.0,
         "prop": "bone_pile"
        },
        {
@@ -4528,6 +4741,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 12.0,
         "prop": "bone_midden"
        }
       ],
@@ -4540,6 +4754,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "plinth"
        },
        {
@@ -4566,21 +4781,27 @@
      ],
      "add": [
       {
-       "at": "wall",
-       "prop": "rubble_heap"
-      },
-      {
        "at": [
         1.0,
         0.2
        ],
        "anchor": "wall:e",
+       "min_side": 10.5,
        "prop": "statue"
+      },
+      {
+       "at": [
+        0.0,
+        0.45
+       ],
+       "anchor": "wall:w",
+       "min_side": 12.0,
+       "prop": "rubble"
       }
      ]
     }
    ],
-   "doc": "The ancestor hall: the clan's founders in stone down both walls, their lineage cut on the far wall, fire bowls at the door."
+   "doc": "The ancestor hall: their lineage cut on the far wall, fire bowls at the door, and where the hall is wide the clan's founders in stone down both walls."
   },
   {
    "id": "hold_cistern_hall",
@@ -4598,16 +4819,16 @@
    "fight": true,
    "size": {
     "w": [
-     14,
-     18
+     9,
+     12
     ],
     "d": [
-     14,
-     18
+     9,
+     12
     ],
     "h": [
-     6,
-     9
+     3.5,
+     5
     ]
    },
    "mirror": true,
@@ -4629,7 +4850,7 @@
    "props": [
     {
      "at": [
-      0.3,
+      0.2,
       0.0
      ],
      "facing": "s",
@@ -4638,35 +4859,12 @@
     },
     {
      "at": [
-      0.6,
+      0.8,
       0.0
      ],
      "facing": "s",
      "anchor": "wall:n",
      "prop": "cistern_lip"
-    },
-    {
-     "at": [
-      0.88,
-      0.12
-     ],
-     "prop": "well"
-    },
-    {
-     "at": [
-      1.0,
-      0.5
-     ],
-     "facing": "w",
-     "anchor": "wall:e",
-     "prop": "winch"
-    },
-    {
-     "at": [
-      0.06,
-      0.88
-     ],
-     "prop": "basin"
     },
     {
      "at": [
@@ -4682,6 +4880,32 @@
       0.6
      ],
      "prop": "drain_grate"
+    },
+    {
+     "at": [
+      1.0,
+      0.5
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 10.5,
+     "prop": "winch"
+    },
+    {
+     "at": [
+      0.88,
+      0.2
+     ],
+     "min_side": 11.0,
+     "prop": "well"
+    },
+    {
+     "at": [
+      0.06,
+      0.88
+     ],
+     "min_side": 11.0,
+     "prop": "basin"
     }
    ],
    "lights": [
@@ -4717,8 +4941,8 @@
    "cover": [
     {
      "at": [
-      0.88,
-      0.12
+      0.2,
+      0.03
      ],
      "kind": "low"
     }
@@ -4750,7 +4974,7 @@
     {
      "at": [
       0.88,
-      0.2
+      0.3
      ],
      "kind": "well_ledge"
     }
@@ -4772,6 +4996,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -4794,6 +5019,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "sack_pile"
        },
        {
@@ -4819,7 +5045,15 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -4831,14 +5065,20 @@
       "add": [
        {
         "at": "wall",
-        "prop": "nest"
+        "min_side": 12.0,
+        "prop": "bone_midden"
        }
+      ],
+      "remove": [
+       "banner",
+       "tapestry"
       ]
      },
      "constructs": {
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "plinth"
        },
        {
@@ -4863,16 +5103,18 @@
      "add": [
       {
        "at": [
-        0.15,
-        0.4
+        0.1,
+        0.3
        ],
+       "min_side": 12.0,
        "prop": "pillar"
       },
       {
        "at": [
-        0.85,
+        0.9,
         0.75
        ],
+       "min_side": 12.0,
        "prop": "pillar"
       }
      ]
@@ -5075,6 +5317,13 @@
        {
         "at": "wall",
         "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -5339,6 +5588,13 @@
        {
         "at": "wall",
         "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -5410,16 +5666,16 @@
    "fight": true,
    "size": {
     "w": [
-     13,
-     16
+     9,
+     12
     ],
     "d": [
-     14,
-     18
+     9,
+     12
     ],
     "h": [
-     6,
-     9
+     4,
+     6
     ]
    },
    "mirror": true,
@@ -5450,20 +5706,9 @@
     {
      "at": [
       0.5,
-      0.0
+      0.04
      ],
-     "facing": "s",
-     "anchor": "wall:n",
-     "prop": "throne"
-    },
-    {
-     "at": [
-      0.0,
-      0.4
-     ],
-     "facing": "e",
-     "anchor": "wall:w",
-     "prop": "map_table"
+     "prop": "chair"
     },
     {
      "at": [
@@ -5485,23 +5730,26 @@
     },
     {
      "at": [
-      0.94,
-      0.12
+      0.92,
+      0.0
      ],
+     "anchor": "wall:n",
      "prop": "strongbox"
     },
     {
      "at": [
-      0.3,
-      0.12
+      0.25,
+      0.0
      ],
+     "anchor": "wall:n",
      "prop": "brazier"
     },
     {
      "at": [
-      0.7,
-      0.12
+      0.75,
+      0.0
      ],
+     "anchor": "wall:n",
      "prop": "brazier"
     },
     {
@@ -5512,21 +5760,41 @@
      "facing": "e",
      "anchor": "wall:w",
      "prop": "bench"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "throne"
+    },
+    {
+     "at": [
+      0.0,
+      0.4
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "min_side": 11.0,
+     "prop": "map_table"
     }
    ],
    "lights": [
     {
      "at": [
-      0.3,
-      0.12
+      0.25,
+      0.06
      ],
      "kind": "brazier",
      "h": 1.0
     },
     {
      "at": [
-      0.7,
-      0.12
+      0.75,
+      0.06
      ],
      "kind": "brazier",
      "h": 1.0
@@ -5547,7 +5815,7 @@
    "cover": [
     {
      "at": [
-      0.07,
+      0.06,
       0.4
      ],
      "kind": "low"
@@ -5570,7 +5838,7 @@
    "ambush": [
     {
      "at": [
-      0.94,
+      0.96,
       0.04
      ],
      "kind": "behind_strongbox"
@@ -5579,14 +5847,14 @@
    "loot": [
     {
      "at": [
-      0.94,
-      0.16
+      0.92,
+      0.08
      ],
      "kind": "key_box"
     },
     {
      "at": [
-      0.07,
+      0.06,
       0.4
      ],
      "kind": "map_table"
@@ -5595,7 +5863,7 @@
    "clue_spots": [
     {
      "at": [
-      0.07,
+      0.06,
       0.4
      ],
      "kind": "map"
@@ -5616,6 +5884,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -5638,6 +5907,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "sack_pile"
        },
        {
@@ -5663,7 +5933,15 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -5675,6 +5953,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 12.0,
         "prop": "bone_midden"
        }
       ],
@@ -5687,6 +5966,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "plinth"
        },
        {
@@ -5711,16 +5991,20 @@
      "add": [
       {
        "at": [
-        0.15,
-        0.04
+        0.38,
+        0.0
        ],
+       "anchor": "wall:n",
+       "min_side": 10.5,
        "prop": "armour_stand"
       },
       {
        "at": [
-        0.85,
-        0.04
+        0.62,
+        0.0
        ],
+       "anchor": "wall:n",
+       "min_side": 10.5,
        "prop": "armour_stand"
       }
      ]
@@ -5742,16 +6026,16 @@
    "fight": true,
    "size": {
     "w": [
-     12,
-     15
+     9,
+     12
     ],
     "d": [
-     12,
-     15
+     9,
+     12
     ],
     "h": [
-     6,
-     9
+     4,
+     6
     ]
    },
    "mirror": true,
@@ -5773,21 +6057,12 @@
    "props": [
     {
      "at": [
-      0.75,
-      0.0
-     ],
-     "facing": "s",
-     "anchor": "wall:n",
-     "prop": "winding_drum"
-    },
-    {
-     "at": [
       1.0,
-      0.4
+      0.2
      ],
      "facing": "w",
      "anchor": "wall:e",
-     "prop": "counterweight"
+     "prop": "winch"
     },
     {
      "at": [
@@ -5812,12 +6087,32 @@
     },
     {
      "at": [
-      0.0,
-      0.6
+      0.6,
+      0.0
      ],
-     "facing": "e",
-     "anchor": "wall:w",
+     "facing": "s",
+     "anchor": "wall:n",
      "prop": "tool_rack"
+    },
+    {
+     "at": [
+      1.0,
+      0.5
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 10.5,
+     "prop": "counterweight"
+    },
+    {
+     "at": [
+      0.8,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 11.0,
+     "prop": "winding_drum"
     }
    ],
    "lights": [
@@ -5845,8 +6140,8 @@
    "cover": [
     {
      "at": [
-      0.75,
-      0.06
+      0.95,
+      0.2
      ],
      "kind": "high"
     }
@@ -5873,8 +6168,8 @@
    "loot": [
     {
      "at": [
-      0.06,
-      0.6
+      0.6,
+      0.05
      ],
      "kind": "tool_rack"
     }
@@ -5882,7 +6177,7 @@
    "clue_spots": [
     {
      "at": [
-      0.75,
+      0.8,
       0.0
      ],
      "kind": "gear_marks"
@@ -5896,6 +6191,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -5918,6 +6214,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "sack_pile"
        },
        {
@@ -5943,7 +6240,15 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -5955,6 +6260,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 12.0,
         "prop": "bone_midden"
        }
       ],
@@ -5967,6 +6273,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "plinth"
        },
        {
@@ -5999,7 +6306,7 @@
      ]
     }
    ],
-   "doc": "The winch room of the chasm bridge: the winding drum, its counterweight and the lever that runs the bridge out."
+   "doc": "The winch room of the chasm bridge: the winch, the winding drum and its counterweight where there is room, and the lever that runs the bridge out."
   },
   {
    "id": "hold_chasm_bridge",
@@ -6015,16 +6322,16 @@
    "fight": true,
    "size": {
     "w": [
-     18,
-     24
+     9,
+     14
     ],
     "d": [
-     30,
-     40
+     9,
+     14
     ],
     "h": [
-     12,
-     24
+     4,
+     6
     ]
    },
    "mirror": true,
@@ -6053,68 +6360,8 @@
     },
     {
      "at": [
-      0.41,
-      0.5
-     ],
-     "facing": "e",
-     "repeat": {
-      "along": "v",
-      "n": [
-       2,
-       2
-      ],
-      "span": 0.11
-     },
-     "prop": "chasm_rail"
-    },
-    {
-     "at": [
-      0.59,
-      0.5
-     ],
-     "facing": "w",
-     "repeat": {
-      "along": "v",
-      "n": [
-       2,
-       2
-      ],
-      "span": 0.11
-     },
-     "prop": "chasm_rail"
-    },
-    {
-     "at": [
-      0.3,
-      0.68
-     ],
-     "prop": "statue"
-    },
-    {
-     "at": [
-      0.7,
-      0.68
-     ],
-     "prop": "statue"
-    },
-    {
-     "at": [
-      0.3,
-      0.32
-     ],
-     "prop": "statue"
-    },
-    {
-     "at": [
-      0.7,
-      0.32
-     ],
-     "prop": "statue"
-    },
-    {
-     "at": [
       0.0,
-      0.25
+      0.2
      ],
      "facing": "e",
      "anchor": "wall:w",
@@ -6122,32 +6369,102 @@
     },
     {
      "at": [
-      0.15,
-      0.08
+      0.2,
+      0.0
      ],
+     "anchor": "wall:n",
      "prop": "brazier"
     },
     {
      "at": [
-      0.85,
-      0.92
+      0.8,
+      0.0
      ],
+     "anchor": "wall:n",
      "prop": "brazier"
+    },
+    {
+     "at": [
+      0.08,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "statue"
+    },
+    {
+     "at": [
+      0.08,
+      1.0
+     ],
+     "anchor": "wall:s",
+     "min_side": 10.5,
+     "prop": "statue"
+    },
+    {
+     "at": [
+      0.92,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "statue"
+    },
+    {
+     "at": [
+      0.92,
+      1.0
+     ],
+     "anchor": "wall:s",
+     "min_side": 10.5,
+     "prop": "statue"
+    },
+    {
+     "at": [
+      0.2,
+      0.18
+     ],
+     "min_side": 13.0,
+     "prop": "chasm_rail"
+    },
+    {
+     "at": [
+      0.8,
+      0.18
+     ],
+     "min_side": 13.0,
+     "prop": "chasm_rail"
+    },
+    {
+     "at": [
+      0.2,
+      0.82
+     ],
+     "min_side": 14.0,
+     "prop": "chasm_rail"
+    },
+    {
+     "at": [
+      0.8,
+      0.82
+     ],
+     "min_side": 14.0,
+     "prop": "chasm_rail"
     }
    ],
    "lights": [
     {
      "at": [
-      0.15,
-      0.08
+      0.2,
+      0.04
      ],
      "kind": "brazier",
      "h": 1.0
     },
     {
      "at": [
-      0.85,
-      0.92
+      0.8,
+      0.04
      ],
      "kind": "brazier",
      "h": 1.0
@@ -6176,15 +6493,15 @@
    "cover": [
     {
      "at": [
-      0.3,
-      0.68
+      0.12,
+      0.05
      ],
      "kind": "high"
     },
     {
      "at": [
-      0.7,
-      0.32
+      0.88,
+      0.95
      ],
      "kind": "high"
     }
@@ -6206,15 +6523,15 @@
    "ambush": [
     {
      "at": [
-      0.3,
-      0.72
+      0.2,
+      0.1
      ],
      "kind": "behind_statue"
     },
     {
      "at": [
-      0.7,
-      0.28
+      0.8,
+      0.9
      ],
      "kind": "behind_statue"
     }
@@ -6222,7 +6539,7 @@
    "loot": [
     {
      "at": [
-      0.1,
+      0.5,
       0.1
      ],
      "kind": "ledge"
@@ -6245,15 +6562,8 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
-      },
-      {
-       "at": [
-        0.2,
-        0.85
-       ],
-       "facing": "e",
-       "prop": "collapsed_beam"
       }
      ]
     },
@@ -6274,29 +6584,39 @@
      "goblins": {
       "add": [
        {
-        "at": [
-         0.5,
-         0.82
-        ],
-        "prop": "palisade"
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "sack_pile"
        },
        {
         "at": [
-         0.2,
-         0.9
+         0.3,
+         0.85
         ],
-        "prop": "campfire"
+        "prop": "bedroll"
+       },
+       {
+        "at": [
+         0.7,
+         0.15
+        ],
+        "prop": "bedroll"
        }
-      ],
-      "remove": [
-       "banner"
       ]
      },
      "restless_dead": {
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -6308,6 +6628,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 12.0,
         "prop": "bone_midden"
        }
       ],
@@ -6320,6 +6641,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "plinth"
        },
        {
@@ -6347,10 +6669,10 @@
      "add": [
       {
        "at": [
-        0.41,
-        0.45
+        0.2,
+        0.18
        ],
-       "facing": "e",
+       "min_side": 13.0,
        "prop": "chasm_rail"
       }
      ]
@@ -6361,14 +6683,14 @@
      "add": [
       {
        "at": [
-        0.38,
+        0.06,
         0.3
        ],
        "prop": "lantern_post"
       },
       {
        "at": [
-        0.62,
+        0.06,
         0.7
        ],
        "prop": "lantern_post"
@@ -6376,7 +6698,7 @@
      ]
     }
    ],
-   "doc": "The chasm: a landing at each end, a narrow railed span across the drop between them, founders' statues at the bridgeheads."
+   "doc": "The chasm: a landing at each end, the span across the drop between them, founders' statues at the bridgeheads; where the cavern is wide, rails along the landings' edges."
   },
   {
    "id": "hold_throne_hall",
@@ -6392,16 +6714,16 @@
    "fight": true,
    "size": {
     "w": [
-     22,
-     28
+     13,
+     16
     ],
     "d": [
-     26,
-     34
+     13,
+     17
     ],
     "h": [
-     10,
-     16
+     5.5,
+     6
     ]
    },
    "mirror": true,
@@ -6432,81 +6754,42 @@
     },
     {
      "at": [
-      0.5,
+      0.06,
       0.0
      ],
-     "facing": "s",
      "anchor": "wall:n",
-     "prop": "throne"
-    },
-    {
-     "at": [
-      0.08,
-      0.2
-     ],
      "prop": "pillar"
     },
     {
      "at": [
-      0.92,
-      0.2
+      0.2,
+      0.0
      ],
+     "anchor": "wall:n",
      "prop": "pillar"
     },
     {
      "at": [
-      0.08,
-      0.5
+      0.8,
+      0.0
      ],
+     "anchor": "wall:n",
      "prop": "pillar"
     },
     {
      "at": [
-      0.92,
-      0.5
+      0.94,
+      0.0
      ],
+     "anchor": "wall:n",
      "prop": "pillar"
     },
     {
      "at": [
-      0.08,
-      0.8
+      0.13,
+      0.0
      ],
-     "prop": "pillar"
-    },
-    {
-     "at": [
-      0.92,
-      0.8
-     ],
-     "prop": "pillar"
-    },
-    {
-     "at": [
-      0.3,
-      0.04
-     ],
-     "prop": "statue"
-    },
-    {
-     "at": [
-      0.7,
-      0.04
-     ],
-     "prop": "statue"
-    },
-    {
-     "at": [
-      0.38,
-      0.14
-     ],
-     "prop": "fire_bowl"
-    },
-    {
-     "at": [
-      0.62,
-      0.14
-     ],
+     "anchor": "wall:n",
      "prop": "fire_bowl"
     },
     {
@@ -6526,24 +6809,86 @@
      "facing": "w",
      "anchor": "wall:e",
      "prop": "banner"
+    },
+    {
+     "at": [
+      0.0,
+      0.5
+     ],
+     "anchor": "wall:w",
+     "repeat": {
+      "along": "v",
+      "n": [
+       3,
+       4
+      ],
+      "span": 0.6
+     },
+     "min_side": 14.0,
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      1.0,
+      0.5
+     ],
+     "anchor": "wall:e",
+     "repeat": {
+      "along": "v",
+      "n": [
+       3,
+       3
+      ],
+      "span": 0.36
+     },
+     "min_side": 14.0,
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 14.5,
+     "prop": "throne"
+    },
+    {
+     "at": [
+      0.3,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "min_side": 14.5,
+     "prop": "statue"
+    },
+    {
+     "at": [
+      0.7,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "min_side": 14.5,
+     "prop": "statue"
     }
    ],
    "lights": [
     {
      "at": [
-      0.38,
-      0.14
+      0.13,
+      0.04
      ],
      "kind": "fire_bowl",
      "h": 1.0
     },
     {
      "at": [
-      0.62,
-      0.14
+      0.5,
+      0.06
      ],
-     "kind": "fire_bowl",
-     "h": 1.0
+     "kind": "throne_lamp",
+     "h": 2.0
     }
    ],
    "sight": [
@@ -6561,15 +6906,15 @@
    "cover": [
     {
      "at": [
-      0.08,
-      0.5
+      0.06,
+      0.03
      ],
      "kind": "high"
     },
     {
      "at": [
-      0.92,
-      0.5
+      0.94,
+      0.03
      ],
      "kind": "high"
     }
@@ -6629,7 +6974,12 @@
      ],
      "add": [
       {
-       "at": "wall",
+       "at": [
+        0.0,
+        0.12
+       ],
+       "anchor": "wall:w",
+       "min_side": 15.0,
        "prop": "rubble"
       }
      ]
@@ -6653,12 +7003,27 @@
        {
         "at": [
          0.3,
-         0.15
+         0.3
         ],
+        "prop": "bedroll"
+       },
+       {
+        "at": [
+         1.0,
+         0.12
+        ],
+        "facing": "e",
+        "anchor": "wall:e",
+        "min_side": 15.0,
         "prop": "loot_pile"
        },
        {
-        "at": "wall",
+        "at": [
+         0.0,
+         0.12
+        ],
+        "anchor": "wall:w",
+        "min_side": 15.0,
         "prop": "bone_pile"
        }
       ],
@@ -6669,27 +7034,43 @@
      "restless_dead": {
       "add": [
        {
-        "at": "wall",
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
+       },
+       {
+        "at": [
+         0.0,
+         0.12
+        ],
+        "anchor": "wall:w",
+        "min_side": 15.0,
         "prop": "bone_pile"
        }
       ],
       "remove": [
-       "brazier",
-       "hearth_fire"
+       "brazier"
       ]
      },
      "beasts": {
       "add": [
        {
         "at": [
-         0.75,
+         0.3,
          0.2
         ],
-        "prop": "nest"
+        "prop": "bones_named"
        },
        {
-        "at": "wall",
-        "prop": "bone_midden"
+        "at": [
+         1.0,
+         0.12
+        ],
+        "anchor": "wall:e",
+        "min_side": 15.0,
+        "prop": "egg_clutch"
        }
       ],
       "remove": [
@@ -6699,15 +7080,19 @@
      "constructs": {
       "add": [
        {
-        "at": "wall",
-        "prop": "plinth"
-       },
-       {
         "at": [
          0.5,
          0.5
         ],
         "prop": "rune_ward"
+       },
+       {
+        "at": [
+         0.87,
+         0.0
+        ],
+        "anchor": "wall:n",
+        "prop": "plinth"
        }
       ]
      }
@@ -6728,14 +7113,16 @@
       {
        "at": [
         0.5,
-        0.15
+        0.0
        ],
+       "anchor": "wall:n",
+       "min_side": 15.0,
        "prop": "rubble"
       }
      ]
     }
    ],
-   "doc": "The king's throne hall: the throne on its dais under the founders, pillars down the walls, a long open floor before it."
+   "doc": "The king's throne hall: the dais at the far end between the pillars, the throne on it under the founders where the hall is wide, a long open floor before it."
   },
   {
    "id": "hold_runesmith_cache",
@@ -6954,6 +7341,13 @@
        {
         "at": "wall",
         "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -7027,16 +7421,16 @@
    "fight": true,
    "size": {
     "w": [
-     13,
-     16
+     9,
+     12
     ],
     "d": [
-     14,
-     18
+     9,
+     12
     ],
     "h": [
-     8,
-     14
+     4,
+     6
     ]
    },
    "mirror": true,
@@ -7076,13 +7470,6 @@
     },
     {
      "at": [
-      0.95,
-      0.06
-     ],
-     "prop": "statue"
-    },
-    {
-     "at": [
       1.0,
       0.35
      ],
@@ -7093,16 +7480,26 @@
     {
      "at": [
       0.2,
-      0.9
+      1.0
      ],
+     "anchor": "wall:s",
      "prop": "brazier"
+    },
+    {
+     "at": [
+      0.92,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "statue"
     }
    ],
    "lights": [
     {
      "at": [
       0.2,
-      0.9
+      0.94
      ],
      "kind": "brazier",
      "h": 1.0
@@ -7113,7 +7510,7 @@
       0.1
      ],
      "kind": "stair_lamp",
-     "h": 4.0
+     "h": 3.5
     }
    ],
    "sight": [
@@ -7141,8 +7538,8 @@
    "cover": [
     {
      "at": [
-      0.95,
-      0.06
+      0.92,
+      0.05
      ],
      "kind": "high"
     }
@@ -7196,6 +7593,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -7218,6 +7616,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "sack_pile"
        },
        {
@@ -7243,7 +7642,15 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -7255,6 +7662,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 12.0,
         "prop": "bone_midden"
        }
       ],
@@ -7267,6 +7675,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "plinth"
        },
        {

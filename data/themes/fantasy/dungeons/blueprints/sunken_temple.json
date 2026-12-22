@@ -415,16 +415,16 @@
    "fight": true,
    "size": {
     "w": [
-     16,
-     20
+     9,
+     12
     ],
     "d": [
-     13,
-     17
+     9,
+     12
     ],
     "h": [
-     7,
-     10
+     4,
+     6
     ]
    },
    "mirror": true,
@@ -446,55 +446,19 @@
    "props": [
     {
      "at": [
-      0.1,
-      0.8
-     ],
-     "prop": "pillar"
-    },
-    {
-     "at": [
-      0.3,
-      0.8
-     ],
-     "prop": "pillar"
-    },
-    {
-     "at": [
-      0.7,
-      0.8
-     ],
-     "prop": "pillar"
-    },
-    {
-     "at": [
-      0.9,
-      0.8
-     ],
-     "prop": "pillar"
-    },
-    {
-     "at": [
-      0.25,
+      0.22,
       0.0
      ],
      "anchor": "wall:n",
-     "prop": "statue"
+     "prop": "fire_bowl"
     },
     {
      "at": [
-      0.75,
+      0.78,
       0.0
      ],
      "anchor": "wall:n",
-     "prop": "statue"
-    },
-    {
-     "at": [
-      0.0,
-      0.4
-     ],
-     "anchor": "wall:w",
-     "prop": "font"
+     "prop": "fire_bowl"
     },
     {
      "at": [
@@ -507,23 +471,76 @@
     },
     {
      "at": [
-      0.35,
-      0.06
+      0.5,
+      0.0
      ],
-     "prop": "fire_bowl"
+     "anchor": "wall:n",
+     "prop": "carved_relief"
     },
     {
      "at": [
-      0.65,
-      0.06
+      0.1,
+      0.0
      ],
-     "prop": "fire_bowl"
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "statue"
+    },
+    {
+     "at": [
+      0.9,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "statue"
+    },
+    {
+     "at": [
+      0.0,
+      0.3
+     ],
+     "anchor": "wall:w",
+     "min_side": 11.0,
+     "prop": "font"
+    },
+    {
+     "at": [
+      0.08,
+      0.9
+     ],
+     "min_side": 11.0,
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      0.92,
+      0.9
+     ],
+     "min_side": 11.0,
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      0.3,
+      0.9
+     ],
+     "min_side": 12.0,
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      0.7,
+      0.9
+     ],
+     "min_side": 12.0,
+     "prop": "pillar"
     }
    ],
    "lights": [
     {
      "at": [
-      0.35,
+      0.22,
       0.06
      ],
      "kind": "fire_bowl",
@@ -531,7 +548,7 @@
     },
     {
      "at": [
-      0.65,
+      0.78,
       0.06
      ],
      "kind": "fire_bowl",
@@ -543,7 +560,7 @@
       0.95
      ],
      "kind": "daylight",
-     "h": 6.0
+     "h": 4.0
     }
    ],
    "sight": [
@@ -561,15 +578,15 @@
    "cover": [
     {
      "at": [
-      0.3,
-      0.8
+      0.08,
+      0.9
      ],
      "kind": "high"
     },
     {
      "at": [
-      0.7,
-      0.8
+      0.92,
+      0.9
      ],
      "kind": "high"
     }
@@ -577,7 +594,7 @@
    "patrol": [
     [
      0.5,
-     0.9
+     0.85
     ],
     [
      0.5,
@@ -596,13 +613,13 @@
     {
      "at": [
       0.1,
-      0.9
+      0.8
      ],
      "kind": "behind_pillar"
     },
     {
      "at": [
-      0.25,
+      0.1,
       0.12
      ],
      "kind": "behind_statue"
@@ -612,7 +629,7 @@
     {
      "at": [
       0.06,
-      0.4
+      0.3
      ],
      "kind": "font"
     }
@@ -648,6 +665,7 @@
       },
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -660,6 +678,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "kelp_mass"
       }
      ]
@@ -690,6 +709,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "idol"
        }
       ]
@@ -698,6 +718,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "kelp_mass"
        },
        {
@@ -718,6 +739,12 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
+        "prop": "egg_clutch"
+       },
+       {
+        "at": "wall",
+        "min_side": 13.0,
         "prop": "nest"
        }
       ],
@@ -741,24 +768,26 @@
      "add": [
       {
        "at": [
-        0.1,
-        0.8
+        0.08,
+        0.9
        ],
+       "min_side": 11.0,
        "prop": "pillar"
       },
       {
        "at": [
-        0.9,
-        0.8
+        0.92,
+        0.9
        ],
+       "min_side": 11.0,
        "prop": "pillar"
       },
       {
        "at": [
         0.3,
-        0.68
+        0.88
        ],
-       "facing": "e",
+       "min_side": 12.0,
        "prop": "collapsed_beam"
       }
      ]
@@ -773,12 +802,13 @@
         0.2
        ],
        "anchor": "wall:e",
+       "min_side": 11.0,
        "prop": "font"
       }
      ]
     }
    ],
-   "doc": "The portico at the head of the temple steps: a row of columns behind the doors, the god's two guardians at the far wall, a font for the first washing."
+   "doc": "The portico at the head of the temple steps: the god's tale cut on the far wall with a fire bowl either side, guardians and a font for the first washing where the porch is wide, columns behind the doors."
   },
   {
    "id": "temple_ablutions",
@@ -795,16 +825,16 @@
    "fight": true,
    "size": {
     "w": [
-     13,
-     16
+     9,
+     12
     ],
     "d": [
-     13,
-     16
+     9,
+     12
     ],
     "h": [
-     5,
-     8
+     3.5,
+     5
     ]
    },
    "mirror": true,
@@ -833,31 +863,7 @@
     },
     {
      "at": [
-      0.0,
-      0.2
-     ],
-     "anchor": "wall:w",
-     "prop": "basin"
-    },
-    {
-     "at": [
-      0.0,
-      0.45
-     ],
-     "anchor": "wall:w",
-     "prop": "basin"
-    },
-    {
-     "at": [
-      0.0,
-      0.7
-     ],
-     "anchor": "wall:w",
-     "prop": "basin"
-    },
-    {
-     "at": [
-      0.5,
+      0.18,
       0.0
      ],
      "anchor": "wall:n",
@@ -865,7 +871,7 @@
     },
     {
      "at": [
-      0.25,
+      0.18,
       0.0
      ],
      "anchor": "wall:n",
@@ -886,6 +892,33 @@
       0.1
      ],
      "prop": "candles"
+    },
+    {
+     "at": [
+      0.0,
+      0.2
+     ],
+     "anchor": "wall:w",
+     "min_side": 11.0,
+     "prop": "basin"
+    },
+    {
+     "at": [
+      0.0,
+      0.45
+     ],
+     "anchor": "wall:w",
+     "min_side": 11.0,
+     "prop": "basin"
+    },
+    {
+     "at": [
+      0.0,
+      0.7
+     ],
+     "anchor": "wall:w",
+     "min_side": 11.0,
+     "prop": "basin"
     }
    ],
    "lights": [
@@ -921,7 +954,7 @@
    "cover": [
     {
      "at": [
-      0.5,
+      0.18,
       0.04
      ],
      "kind": "low"
@@ -962,7 +995,7 @@
    "clue_spots": [
     {
      "at": [
-      0.25,
+      0.18,
       0.0
      ],
      "kind": "spout_carving"
@@ -983,6 +1016,7 @@
       },
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -996,6 +1030,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "kelp_mass"
       }
      ]
@@ -1026,6 +1061,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "idol"
        }
       ]
@@ -1034,13 +1070,15 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "kelp_mass"
        },
        {
         "at": [
-         0.85,
-         0.6
+         0.88,
+         0.08
         ],
+        "min_side": 11.0,
         "prop": "egg_clutch"
        }
       ],
@@ -1052,6 +1090,12 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
+        "prop": "egg_clutch"
+       },
+       {
+        "at": "wall",
+        "min_side": 13.0,
         "prop": "nest"
        }
       ],
@@ -1073,16 +1117,17 @@
       {
        "at": [
         1.0,
-        0.35
+        0.25
        ],
        "facing": "w",
        "anchor": "wall:e",
+       "min_side": 11.0,
        "prop": "bath"
       }
      ]
     }
    ],
-   "doc": "The ablutions: a stepped pool in the floor, washing basins down one wall, a bath under the spout; every priest washed here before the rites."
+   "doc": "The ablutions: a stepped pool in the floor, a bath under the spout, washing basins down one wall where it is long; every priest washed here before the rites."
   },
   {
    "id": "temple_priests_cells",
@@ -1100,16 +1145,16 @@
    "fight": true,
    "size": {
     "w": [
-     12,
-     15
+     9,
+     12
     ],
     "d": [
-     12,
-     15
+     9,
+     12
     ],
     "h": [
-     4,
-     6
+     3.5,
+     5
     ]
    },
    "mirror": true,
@@ -1132,42 +1177,30 @@
     {
      "at": [
       1.0,
-      0.15
+      0.14
      ],
-     "facing": "w",
      "anchor": "wall:e",
      "prop": "cot"
     },
     {
      "at": [
       1.0,
-      0.35
+      0.86
      ],
-     "facing": "w",
      "anchor": "wall:e",
      "prop": "cot"
     },
     {
      "at": [
-      1.0,
-      0.55
+      0.2,
+      0.0
      ],
-     "facing": "w",
-     "anchor": "wall:e",
-     "prop": "cot"
+     "anchor": "wall:n",
+     "prop": "desk"
     },
     {
      "at": [
-      1.0,
-      0.75
-     ],
-     "facing": "w",
-     "anchor": "wall:e",
-     "prop": "cot"
-    },
-    {
-     "at": [
-      0.3,
+      0.7,
       0.0
      ],
      "anchor": "wall:n",
@@ -1175,16 +1208,7 @@
     },
     {
      "at": [
-      0.0,
-      0.2
-     ],
-     "facing": "e",
-     "anchor": "wall:w",
-     "prop": "desk"
-    },
-    {
-     "at": [
-      0.6,
+      0.45,
       0.0
      ],
      "anchor": "wall:n",
@@ -1192,16 +1216,34 @@
     },
     {
      "at": [
-      0.6,
+      0.45,
       0.06
      ],
      "prop": "candles"
+    },
+    {
+     "at": [
+      1.0,
+      0.38
+     ],
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "cot"
+    },
+    {
+     "at": [
+      1.0,
+      0.62
+     ],
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "cot"
     }
    ],
    "lights": [
     {
      "at": [
-      0.6,
+      0.45,
       0.06
      ],
      "kind": "candles",
@@ -1223,7 +1265,7 @@
    "cover": [
     {
      "at": [
-      0.3,
+      0.7,
       0.04
      ],
      "kind": "low"
@@ -1255,15 +1297,15 @@
    "loot": [
     {
      "at": [
-      0.3,
-      0.06
+      0.7,
+      0.08
      ],
      "kind": "chest"
     },
     {
      "at": [
-      0.08,
-      0.2
+      0.2,
+      0.08
      ],
      "kind": "desk"
     }
@@ -1271,8 +1313,8 @@
    "clue_spots": [
     {
      "at": [
-      0.08,
-      0.2
+      0.2,
+      0.04
      ],
      "kind": "rule_book"
     }
@@ -1292,6 +1334,7 @@
       },
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -1305,6 +1348,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "kelp_mass"
       }
      ]
@@ -1335,6 +1379,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "idol"
        }
       ]
@@ -1343,6 +1388,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "kelp_mass"
        },
        {
@@ -1363,6 +1409,12 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
+        "prop": "egg_clutch"
+       },
+       {
+        "at": "wall",
+        "min_side": 13.0,
         "prop": "nest"
        }
       ],
@@ -1410,16 +1462,16 @@
    "fight": true,
    "size": {
     "w": [
-     12,
-     15
+     9,
+     12
     ],
     "d": [
-     12,
-     15
+     9,
+     12
     ],
     "h": [
-     5,
-     7
+     4,
+     6
     ]
    },
    "mirror": true,
@@ -1441,14 +1493,6 @@
    "props": [
     {
      "at": [
-      0.5,
-      0.0
-     ],
-     "anchor": "wall:n",
-     "prop": "altar"
-    },
-    {
-     "at": [
       0.3,
       0.06
      ],
@@ -1458,6 +1502,13 @@
      "at": [
       0.7,
       0.06
+     ],
+     "prop": "offering_bowl"
+    },
+    {
+     "at": [
+      0.5,
+      0.04
      ],
      "prop": "offering_bowl"
     },
@@ -1473,7 +1524,7 @@
     {
      "at": [
       0.0,
-      0.6
+      0.8
      ],
      "facing": "e",
      "anchor": "wall:w",
@@ -1501,6 +1552,15 @@
       0.12
      ],
      "prop": "candles"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "altar"
     }
    ],
    "lights": [
@@ -1576,7 +1636,7 @@
     {
      "at": [
       0.07,
-      0.6
+      0.8
      ],
      "kind": "vestment_chest"
     }
@@ -1605,6 +1665,7 @@
       },
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -1618,6 +1679,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "kelp_mass"
       }
      ]
@@ -1648,6 +1710,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "idol"
        }
       ]
@@ -1656,6 +1719,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "kelp_mass"
        },
        {
@@ -1676,6 +1740,12 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
+        "prop": "egg_clutch"
+       },
+       {
+        "at": "wall",
+        "min_side": 13.0,
         "prop": "nest"
        }
       ],
@@ -1699,12 +1769,13 @@
         0.88,
         0.85
        ],
+       "min_side": 11.0,
        "prop": "loot_pile"
       }
      ]
     }
    ],
-   "doc": "Where the faithful left gifts: a low altar on the far wall heaped with bowls, the vestments chest and shelves to one side."
+   "doc": "Where the faithful left gifts: bowls heaped at the far wall, on a low altar where the room is wide; the vestments chest and shelves to one side."
   },
   {
    "id": "temple_idol_chamber",
@@ -1720,16 +1791,16 @@
    "fight": true,
    "size": {
     "w": [
-     13,
-     16
+     9,
+     12
     ],
     "d": [
-     14,
-     18
+     9,
+     13
     ],
     "h": [
-     7,
-     10
+     4,
+     6
     ]
    },
    "mirror": true,
@@ -1750,45 +1821,22 @@
       0.0
      ],
      "anchor": "wall:n",
-     "prop": "plinth"
+     "prop": "carved_relief"
     },
     {
      "at": [
-      0.5,
+      0.22,
       0.0
      ],
      "anchor": "wall:n",
-     "blocks": false,
-     "prop": "idol"
-    },
-    {
-     "at": [
-      0.0,
-      0.1
-     ],
-     "anchor": "wall:w",
-     "prop": "statue"
-    },
-    {
-     "at": [
-      1.0,
-      0.1
-     ],
-     "anchor": "wall:e",
-     "prop": "statue"
-    },
-    {
-     "at": [
-      0.3,
-      0.08
-     ],
      "prop": "fire_bowl"
     },
     {
      "at": [
-      0.7,
-      0.08
+      0.78,
+      0.0
      ],
+     "anchor": "wall:n",
      "prop": "fire_bowl"
     },
     {
@@ -1815,21 +1863,58 @@
       0.12
      ],
      "prop": "offering_bowl"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "min_side": 10.0,
+     "prop": "plinth"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "blocks": false,
+     "min_side": 10.0,
+     "prop": "idol"
+    },
+    {
+     "at": [
+      0.0,
+      0.1
+     ],
+     "anchor": "wall:w",
+     "min_side": 11.0,
+     "prop": "statue"
+    },
+    {
+     "at": [
+      1.0,
+      0.1
+     ],
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "statue"
     }
    ],
    "lights": [
     {
      "at": [
-      0.3,
-      0.08
+      0.22,
+      0.06
      ],
      "kind": "fire_bowl",
      "h": 1.0
     },
     {
      "at": [
-      0.7,
-      0.08
+      0.78,
+      0.06
      ],
      "kind": "fire_bowl",
      "h": 1.0
@@ -1922,6 +2007,7 @@
       },
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -1935,6 +2021,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "kelp_mass"
       }
      ]
@@ -1965,6 +2052,7 @@
        },
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "bone_pile"
        }
       ]
@@ -1973,6 +2061,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "kelp_mass"
        },
        {
@@ -1993,6 +2082,12 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
+        "prop": "egg_clutch"
+       },
+       {
+        "at": "wall",
+        "min_side": 13.0,
         "prop": "nest"
        }
       ],
@@ -2016,15 +2111,16 @@
      "add": [
       {
        "at": [
-        0.5,
-        0.2
+        0.15,
+        0.9
        ],
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
     }
    ],
-   "doc": "The idol chamber: the god's image on a plinth at the far wall between two guardians, fire bowls before it, the tales of the god cut down both walls."
+   "doc": "The idol chamber: the god cut on the far wall, his image on a plinth before it where the room is wide, guardians either side, fire bowls before it, the tales of the god down both walls."
   },
   {
    "id": "temple_scriptorium",
@@ -2040,16 +2136,16 @@
    "fight": true,
    "size": {
     "w": [
-     13,
-     16
+     9,
+     12
     ],
     "d": [
-     13,
-     16
+     9,
+     12
     ],
     "h": [
-     5,
-     7
+     3.5,
+     5
     ]
    },
    "mirror": true,
@@ -2072,7 +2168,7 @@
     {
      "at": [
       1.0,
-      0.2
+      0.15
      ],
      "facing": "w",
      "anchor": "wall:e",
@@ -2081,16 +2177,7 @@
     {
      "at": [
       1.0,
-      0.4
-     ],
-     "facing": "w",
-     "anchor": "wall:e",
-     "prop": "desk"
-    },
-    {
-     "at": [
-      1.0,
-      0.6
+      0.85
      ],
      "facing": "w",
      "anchor": "wall:e",
@@ -2115,18 +2202,10 @@
     {
      "at": [
       0.85,
-      0.06
+      0.0
      ],
+     "anchor": "wall:n",
      "prop": "lectern"
-    },
-    {
-     "at": [
-      0.0,
-      0.25
-     ],
-     "facing": "e",
-     "anchor": "wall:w",
-     "prop": "bookcase"
     },
     {
      "at": [
@@ -2134,6 +2213,26 @@
       0.3
      ],
      "prop": "candles"
+    },
+    {
+     "at": [
+      0.0,
+      0.2
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "min_side": 10.5,
+     "prop": "bookcase"
+    },
+    {
+     "at": [
+      1.0,
+      0.5
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "desk"
     }
    ],
    "lights": [
@@ -2151,7 +2250,7 @@
       0.0
      ],
      "kind": "light_slot",
-     "h": 4.0
+     "h": 3.5
     }
    ],
    "sight": [
@@ -2170,7 +2269,7 @@
     {
      "at": [
       0.94,
-      0.4
+      0.15
      ],
      "kind": "low"
     }
@@ -2186,7 +2285,7 @@
     ],
     [
      0.75,
-     0.75
+     0.6
     ]
    ],
    "ambush": [
@@ -2202,7 +2301,7 @@
     {
      "at": [
       0.85,
-      0.1
+      0.08
      ],
      "kind": "lectern_book"
     },
@@ -2218,14 +2317,14 @@
     {
      "at": [
       0.85,
-      0.06
+      0.04
      ],
      "kind": "tide_tables"
     },
     {
      "at": [
       0.05,
-      0.25
+      0.2
      ],
      "kind": "misshelved_book"
     }
@@ -2245,6 +2344,7 @@
       },
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -2291,6 +2391,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "idol"
        }
       ]
@@ -2299,6 +2400,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "kelp_mass"
        },
        {
@@ -2319,6 +2421,12 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
+        "prop": "egg_clutch"
+       },
+       {
+        "at": "wall",
+        "min_side": 13.0,
         "prop": "nest"
        }
       ],
@@ -2340,10 +2448,11 @@
       {
        "at": [
         0.0,
-        0.7
+        0.75
        ],
        "facing": "e",
        "anchor": "wall:w",
+       "min_side": 11.0,
        "prop": "table"
       }
      ]
@@ -2365,16 +2474,16 @@
    "fight": true,
    "size": {
     "w": [
-     13,
-     16
+     9,
+     12
     ],
     "d": [
-     14,
-     18
+     9,
+     12
     ],
     "h": [
-     4,
-     6
+     3.5,
+     5
     ]
    },
    "mirror": true,
@@ -2396,24 +2505,7 @@
    "props": [
     {
      "at": [
-      0.0,
-      0.45
-     ],
-     "facing": "e",
-     "anchor": "wall:w",
-     "prop": "long_table"
-    },
-    {
-     "at": [
-      0.15,
-      0.45
-     ],
-     "facing": "w",
-     "prop": "bench"
-    },
-    {
-     "at": [
-      0.5,
+      0.14,
       0.0
      ],
      "anchor": "wall:n",
@@ -2421,9 +2513,18 @@
     },
     {
      "at": [
-      0.8,
-      0.06
+      0.5,
+      0.0
      ],
+     "anchor": "wall:n",
+     "prop": "bench"
+    },
+    {
+     "at": [
+      0.8,
+      0.0
+     ],
+     "anchor": "wall:n",
      "prop": "cauldron"
     },
     {
@@ -2437,23 +2538,36 @@
     },
     {
      "at": [
-      0.94,
-      0.85
+      0.92,
+      0.75
      ],
+     "min_side": 10.5,
+     "prop": "lectern"
+    },
+    {
+     "at": [
+      0.95,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "min_side": 10.5,
      "prop": "barrel"
     },
     {
      "at": [
-      0.9,
-      0.75
+      0.0,
+      0.5
      ],
-     "prop": "lectern"
+     "facing": "e",
+     "anchor": "wall:w",
+     "min_side": 11.0,
+     "prop": "long_table"
     }
    ],
    "lights": [
     {
      "at": [
-      0.5,
+      0.14,
       0.04
      ],
      "kind": "hearth",
@@ -2476,7 +2590,7 @@
     {
      "at": [
       0.06,
-      0.45
+      0.5
      ],
      "kind": "low"
     }
@@ -2516,7 +2630,7 @@
    "clue_spots": [
     {
      "at": [
-      0.9,
+      0.92,
       0.75
      ],
      "kind": "reading"
@@ -2537,6 +2651,7 @@
       },
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -2550,6 +2665,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "kelp_mass"
       }
      ]
@@ -2580,6 +2696,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "idol"
        }
       ]
@@ -2588,6 +2705,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "kelp_mass"
        },
        {
@@ -2608,10 +2726,12 @@
       "add": [
        {
         "at": "wall",
-        "prop": "nest"
+        "min_side": 11.0,
+        "prop": "egg_clutch"
        },
        {
         "at": "wall",
+        "min_side": 12.0,
         "prop": "bone_midden"
        }
       ],
@@ -2637,16 +2757,17 @@
       {
        "at": [
         1.0,
-        0.25
+        0.8
        ],
        "facing": "w",
        "anchor": "wall:e",
+       "min_side": 11.0,
        "prop": "long_table"
       }
      ]
     }
    ],
-   "doc": "The refectory: one long table and its bench down a wall, the hearth and pot at the end, a lectern for the reading at meals."
+   "doc": "The refectory: a bench under the far wall, the hearth and pot at either end, the long table down a wall where the hall is long, a lectern for the reading at meals."
   },
   {
    "id": "temple_drowned_cell",
@@ -3428,16 +3549,16 @@
    "fight": true,
    "size": {
     "w": [
-     12,
-     15
+     9,
+     12
     ],
     "d": [
-     12,
-     15
+     9,
+     12
     ],
     "h": [
-     5,
-     7
+     4,
+     6
     ]
    },
    "mirror": true,
@@ -3462,13 +3583,12 @@
       0.0,
       0.15
      ],
-     "facing": "e",
      "anchor": "wall:w",
      "prop": "bed"
     },
     {
      "at": [
-      0.5,
+      0.25,
       0.0
      ],
      "anchor": "wall:n",
@@ -3476,14 +3596,14 @@
     },
     {
      "at": [
-      0.5,
+      0.25,
       0.12
      ],
      "prop": "chair"
     },
     {
      "at": [
-      0.8,
+      0.75,
       0.0
      ],
      "anchor": "wall:n",
@@ -3492,7 +3612,7 @@
     {
      "at": [
       0.0,
-      0.45
+      0.7
      ],
      "facing": "e",
      "anchor": "wall:w",
@@ -3501,7 +3621,7 @@
     {
      "at": [
       0.0,
-      0.75
+      0.45
      ],
      "facing": "e",
      "anchor": "wall:w",
@@ -3509,24 +3629,25 @@
     },
     {
      "at": [
+      0.4,
+      0.05
+     ],
+     "prop": "candles"
+    },
+    {
+     "at": [
       1.0,
       0.85
      ],
      "anchor": "wall:e",
+     "min_side": 11.0,
      "prop": "basin"
-    },
-    {
-     "at": [
-      0.35,
-      0.05
-     ],
-     "prop": "candles"
     }
    ],
    "lights": [
     {
      "at": [
-      0.35,
+      0.4,
       0.05
      ],
      "kind": "candles",
@@ -3548,7 +3669,7 @@
    "cover": [
     {
      "at": [
-      0.5,
+      0.25,
       0.04
      ],
      "kind": "low"
@@ -3581,14 +3702,14 @@
     {
      "at": [
       0.06,
-      0.45
+      0.7
      ],
      "kind": "key_box"
     },
     {
      "at": [
-      0.5,
-      0.06
+      0.25,
+      0.08
      ],
      "kind": "desk"
     }
@@ -3596,7 +3717,7 @@
    "clue_spots": [
     {
      "at": [
-      0.5,
+      0.25,
       0.04
      ],
      "kind": "diary"
@@ -3604,7 +3725,7 @@
     {
      "at": [
       0.0,
-      0.75
+      0.45
      ],
      "kind": "tapestry"
     }
@@ -3624,6 +3745,7 @@
       },
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -3637,6 +3759,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "kelp_mass"
       }
      ]
@@ -3667,6 +3790,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "idol"
        }
       ]
@@ -3675,6 +3799,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "kelp_mass"
        },
        {
@@ -3695,6 +3820,12 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
+        "prop": "egg_clutch"
+       },
+       {
+        "at": "wall",
+        "min_side": 13.0,
         "prop": "nest"
        }
       ],
@@ -3716,7 +3847,7 @@
       {
        "at": [
         1.0,
-        0.35
+        0.25
        ],
        "facing": "w",
        "anchor": "wall:e",
@@ -3725,7 +3856,7 @@
       {
        "at": [
         0.94,
-        0.35
+        0.25
        ],
        "prop": "candles"
       }
@@ -3748,16 +3879,16 @@
    "fight": true,
    "size": {
     "w": [
-     12,
-     15
+     9,
+     12
     ],
     "d": [
-     12,
-     15
+     9,
+     12
     ],
     "h": [
-     5,
-     8
+     4,
+     6
     ]
    },
    "mirror": true,
@@ -3779,7 +3910,7 @@
    "props": [
     {
      "at": [
-      0.5,
+      0.28,
       0.0
      ],
      "anchor": "wall:n",
@@ -3787,7 +3918,7 @@
     },
     {
      "at": [
-      0.25,
+      0.5,
       0.0
      ],
      "anchor": "wall:n",
@@ -3803,25 +3934,17 @@
     },
     {
      "at": [
-      0.5,
+      0.28,
       0.2
      ],
      "prop": "drain_grate"
     },
     {
      "at": [
-      0.5,
+      0.4,
       0.5
      ],
      "prop": "drain_grate"
-    },
-    {
-     "at": [
-      1.0,
-      0.3
-     ],
-     "anchor": "wall:e",
-     "prop": "counterweight"
     },
     {
      "at": [
@@ -3838,6 +3961,15 @@
       0.85
      ],
      "prop": "lantern_post"
+    },
+    {
+     "at": [
+      1.0,
+      0.3
+     ],
+     "anchor": "wall:e",
+     "min_side": 10.5,
+     "prop": "counterweight"
     }
    ],
    "lights": [
@@ -3893,7 +4025,7 @@
    "loot": [
     {
      "at": [
-      0.25,
+      0.5,
       0.06
      ],
      "kind": "wheel_key"
@@ -3902,14 +4034,14 @@
    "clue_spots": [
     {
      "at": [
-      0.5,
+      0.28,
       0.0
      ],
      "kind": "water_marks"
     },
     {
      "at": [
-      0.25,
+      0.5,
       0.0
      ],
      "kind": "wheel_marks"
@@ -3930,6 +4062,7 @@
       },
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -3966,6 +4099,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "idol"
        }
       ]
@@ -3974,6 +4108,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "kelp_mass"
        },
        {
@@ -3994,6 +4129,12 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
+        "prop": "egg_clutch"
+       },
+       {
+        "at": "wall",
+        "min_side": 13.0,
         "prop": "nest"
        }
       ],
@@ -4018,6 +4159,7 @@
         0.85
        ],
        "anchor": "wall:e",
+       "min_side": 11.0,
        "prop": "kelp_mass"
       }
      ]
@@ -4039,16 +4181,16 @@
    "fight": true,
    "size": {
     "w": [
-     18,
-     22
-    ],
-    "d": [
-     24,
-     30
-    ],
-    "h": [
      9,
      14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     4,
+     6
     ]
    },
    "mirror": true,
@@ -4088,74 +4230,18 @@
     },
     {
      "at": [
-      0.12,
-      0.15
-     ],
-     "prop": "pillar"
-    },
-    {
-     "at": [
-      0.88,
-      0.15
-     ],
-     "prop": "pillar"
-    },
-    {
-     "at": [
-      0.12,
-      0.4
-     ],
-     "prop": "pillar"
-    },
-    {
-     "at": [
-      0.88,
-      0.4
-     ],
-     "prop": "pillar"
-    },
-    {
-     "at": [
-      0.12,
-      0.6
-     ],
-     "prop": "pillar"
-    },
-    {
-     "at": [
-      0.88,
-      0.6
-     ],
-     "prop": "pillar"
-    },
-    {
-     "at": [
-      0.3,
+      0.1,
       0.0
      ],
      "anchor": "wall:n",
-     "prop": "altar"
-    },
-    {
-     "at": [
-      0.7,
-      0.0
-     ],
-     "anchor": "wall:n",
-     "prop": "statue"
-    },
-    {
-     "at": [
-      0.3,
-      0.9
-     ],
      "prop": "fire_bowl"
     },
     {
      "at": [
-      0.7,
-      0.9
+      0.9,
+      0.0
      ],
+     "anchor": "wall:n",
      "prop": "fire_bowl"
     },
     {
@@ -4166,21 +4252,87 @@
      "facing": "e",
      "anchor": "wall:w",
      "prop": "water_spout"
+    },
+    {
+     "at": [
+      0.29,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "altar"
+    },
+    {
+     "at": [
+      0.7,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "statue"
+    },
+    {
+     "at": [
+      0.12,
+      0.15
+     ],
+     "min_side": 11.0,
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      0.88,
+      0.15
+     ],
+     "min_side": 11.0,
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      0.12,
+      0.4
+     ],
+     "min_side": 12.0,
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      0.88,
+      0.4
+     ],
+     "min_side": 12.0,
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      0.12,
+      0.6
+     ],
+     "min_side": 12.0,
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      0.88,
+      0.6
+     ],
+     "min_side": 12.0,
+     "prop": "pillar"
     }
    ],
    "lights": [
     {
      "at": [
-      0.3,
-      0.9
+      0.1,
+      0.06
      ],
      "kind": "fire_bowl",
      "h": 1.0
     },
     {
      "at": [
-      0.7,
-      0.9
+      0.9,
+      0.06
      ],
      "kind": "fire_bowl",
      "h": 1.0
@@ -4191,7 +4343,7 @@
       0.45
      ],
      "kind": "oculus",
-     "h": 12.0
+     "h": 4.0
     }
    ],
    "sight": [
@@ -4220,7 +4372,7 @@
     {
      "at": [
       0.12,
-      0.4
+      0.15
      ],
      "kind": "high"
     },
@@ -4269,8 +4421,8 @@
    "loot": [
     {
      "at": [
-      0.3,
-      0.06
+      0.29,
+      0.1
      ],
      "kind": "altar"
     },
@@ -4313,6 +4465,7 @@
       },
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -4325,6 +4478,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "kelp_mass"
       }
      ]
@@ -4355,6 +4509,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "idol"
        }
       ]
@@ -4363,6 +4518,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "kelp_mass"
        },
        {
@@ -4383,6 +4539,12 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
+        "prop": "egg_clutch"
+       },
+       {
+        "at": "wall",
+        "min_side": 13.0,
         "prop": "nest"
        }
       ],
@@ -4411,8 +4573,9 @@
       {
        "at": [
         0.12,
-        0.85
+        0.3
        ],
+       "min_side": 13.0,
        "prop": "rubble"
       }
      ]
@@ -4426,16 +4589,17 @@
      "add": [
       {
        "at": [
-        0.7,
+        0.71,
         0.0
        ],
        "anchor": "wall:n",
+       "min_side": 10.5,
        "prop": "altar"
       }
      ]
     }
    ],
-   "doc": "The inner sanctum sunk in the cloister's heart: the sacred pool under an oculus, pillars round it, the altar at the far end."
+   "doc": "The inner sanctum sunk in the cloister's heart: the sacred pool under an oculus, the altar at the far end, pillars round the pool where the hall is wide."
   },
   {
    "id": "temple_drowned_altar",
@@ -4451,16 +4615,16 @@
    "fight": true,
    "size": {
     "w": [
-     22,
-     26
+     13,
+     16
     ],
     "d": [
-     24,
-     30
+     13,
+     17
     ],
     "h": [
-     9,
-     14
+     5.5,
+     6
     ]
    },
    "mirror": true,
@@ -4486,10 +4650,9 @@
     {
      "at": [
       0.5,
-      0.0
+      0.05
      ],
-     "anchor": "wall:n",
-     "prop": "altar"
+     "prop": "offering_bowl"
     },
     {
      "at": [
@@ -4501,60 +4664,34 @@
     {
      "at": [
       0.06,
-      0.2
-     ],
-     "prop": "pillar"
-    },
-    {
-     "at": [
-      0.94,
-      0.2
-     ],
-     "prop": "pillar"
-    },
-    {
-     "at": [
-      0.06,
-      0.5
-     ],
-     "prop": "pillar"
-    },
-    {
-     "at": [
-      0.94,
-      0.5
-     ],
-     "prop": "pillar"
-    },
-    {
-     "at": [
-      0.06,
-      0.8
-     ],
-     "prop": "pillar"
-    },
-    {
-     "at": [
-      0.94,
-      0.8
-     ],
-     "prop": "pillar"
-    },
-    {
-     "at": [
-      0.25,
       0.0
      ],
      "anchor": "wall:n",
-     "prop": "statue"
+     "prop": "pillar"
     },
     {
      "at": [
-      0.75,
+      0.2,
       0.0
      ],
      "anchor": "wall:n",
-     "prop": "statue"
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      0.8,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      0.94,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "pillar"
     },
     {
      "at": [
@@ -4573,6 +4710,67 @@
      "facing": "w",
      "anchor": "wall:e",
      "prop": "water_spout"
+    },
+    {
+     "at": [
+      0.0,
+      0.5
+     ],
+     "anchor": "wall:w",
+     "repeat": {
+      "along": "v",
+      "n": [
+       3,
+       4
+      ],
+      "span": 0.6
+     },
+     "min_side": 14.0,
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      1.0,
+      0.5
+     ],
+     "anchor": "wall:e",
+     "repeat": {
+      "along": "v",
+      "n": [
+       3,
+       4
+      ],
+      "span": 0.6
+     },
+     "min_side": 14.0,
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "min_side": 14.5,
+     "prop": "altar"
+    },
+    {
+     "at": [
+      0.3,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "min_side": 14.5,
+     "prop": "statue"
+    },
+    {
+     "at": [
+      0.7,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "min_side": 14.5,
+     "prop": "statue"
     }
    ],
    "lights": [
@@ -4609,14 +4807,14 @@
     {
      "at": [
       0.06,
-      0.5
+      0.03
      ],
      "kind": "high"
     },
     {
      "at": [
       0.94,
-      0.5
+      0.03
      ],
      "kind": "high"
     },
@@ -4649,8 +4847,8 @@
    "ambush": [
     {
      "at": [
-      0.03,
-      0.1
+      0.13,
+      0.08
      ],
      "kind": "behind_pillar"
     },
@@ -4694,20 +4892,18 @@
        "prop": "silt_drift"
       },
       {
-       "at": "wall",
+       "at": [
+        0.85,
+        0.92
+       ],
+       "min_side": 15.5,
        "prop": "rubble"
       }
      ]
     },
     "flood": {
      "water": 1.2,
-     "remove": [],
-     "add": [
-      {
-       "at": "wall",
-       "prop": "kelp_mass"
-      }
-     ]
+     "remove": []
     },
     "fire": {
      "char": true,
@@ -4734,7 +4930,11 @@
         "prop": "candles"
        },
        {
-        "at": "wall",
+        "at": [
+         0.13,
+         0.0
+        ],
+        "anchor": "wall:n",
         "prop": "idol"
        }
       ]
@@ -4742,28 +4942,44 @@
      "drowned": {
       "add": [
        {
-        "at": "wall",
-        "prop": "kelp_mass"
-       },
-       {
         "at": [
          0.45,
          0.6
         ],
         "prop": "silt_drift"
+       },
+       {
+        "at": [
+         0.87,
+         0.0
+        ],
+        "facing": "e",
+        "anchor": "wall:n",
+        "min_side": 16.0,
+        "prop": "kelp_mass"
        }
       ],
       "remove": [
-       "candles",
-       "brazier",
-       "fire_bowl"
+       "candles"
       ]
      },
      "beasts": {
       "add": [
        {
-        "at": "wall",
-        "prop": "nest"
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
+       },
+       {
+        "at": [
+         1.0,
+         0.12
+        ],
+        "anchor": "wall:e",
+        "min_side": 15.0,
+        "prop": "egg_clutch"
        }
       ],
       "remove": [
@@ -4782,21 +4998,33 @@
      "weight": 1,
      "add": [
       {
-       "at": "wall",
-       "prop": "rubble_heap"
+       "at": [
+        0.3,
+        0.3
+       ],
+       "prop": "silt_drift"
       },
       {
        "at": [
-        0.2,
-        0.3
+        0.15,
+        0.92
+       ],
+       "min_side": 15.5,
+       "prop": "rubble"
+      },
+      {
+       "at": [
+        0.075,
+        0.5
        ],
        "facing": "e",
+       "min_side": 15.0,
        "prop": "collapsed_beam"
       }
      ]
     }
    ],
-   "doc": "The drowned altar: the god's altar on a dais at the far end, a great pool before it, water spilling from the walls; a wide floor round the pool to fight on."
+   "doc": "The drowned altar: the god's dais at the far end between columns, the altar and its guardians on it where the hall is wide, a great pool before it, water spilling from the walls; a wide floor round the pool to fight on."
   },
   {
    "id": "temple_cloister_stair",
@@ -4814,16 +5042,16 @@
    "fight": true,
    "size": {
     "w": [
-     13,
-     16
+     9,
+     12
     ],
     "d": [
-     13,
-     16
+     9,
+     12
     ],
     "h": [
-     6,
-     9
+     4,
+     6
     ]
    },
    "mirror": true,
@@ -4854,17 +5082,18 @@
     },
     {
      "at": [
-      0.3,
-      0.15
+      0.28,
+      0.0
      ],
+     "anchor": "wall:n",
      "prop": "pillar"
     },
     {
      "at": [
-      0.3,
-      0.45
+      0.6,
+      0.05
      ],
-     "prop": "pillar"
+     "prop": "candles"
     },
     {
      "at": [
@@ -4872,6 +5101,7 @@
       0.0
      ],
      "anchor": "wall:n",
+     "min_side": 10.5,
      "prop": "statue"
     },
     {
@@ -4880,14 +5110,8 @@
       0.25
      ],
      "anchor": "wall:e",
+     "min_side": 11.0,
      "prop": "font"
-    },
-    {
-     "at": [
-      0.6,
-      0.05
-     ],
-     "prop": "candles"
     }
    ],
    "lights": [
@@ -4905,7 +5129,7 @@
       0.1
      ],
      "kind": "light_shaft",
-     "h": 6.0
+     "h": 4.0
     }
    ],
    "sight": [
@@ -4933,8 +5157,8 @@
    "cover": [
     {
      "at": [
-      0.3,
-      0.45
+      0.28,
+      0.04
      ],
      "kind": "high"
     }
@@ -4957,7 +5181,7 @@
     {
      "at": [
       0.35,
-      0.3
+      0.1
      ],
      "kind": "behind_pillar"
     }
@@ -4995,6 +5219,7 @@
       },
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -5008,6 +5233,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "kelp_mass"
       }
      ]
@@ -5038,6 +5264,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "idol"
        }
       ]
@@ -5046,6 +5273,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "kelp_mass"
        },
        {
@@ -5066,6 +5294,12 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
+        "prop": "egg_clutch"
+       },
+       {
+        "at": "wall",
+        "min_side": 13.0,
         "prop": "nest"
        }
       ],
@@ -5086,15 +5320,16 @@
      "add": [
       {
        "at": [
-        0.3,
-        0.75
+        0.28,
+        0.9
        ],
+       "min_side": 11.0,
        "prop": "pillar"
       }
      ]
     }
    ],
-   "doc": "A stair between the cloister and the sanctum level: the flight against one wall behind an arcade, a font at the landing."
+   "doc": "A stair between the cloister and the sanctum level: the flight against one wall behind a column, a font at the landing."
   },
   {
    "id": "temple_mirror_pool",
@@ -5110,16 +5345,16 @@
    "fight": true,
    "size": {
     "w": [
-     20,
-     24
+     9,
+     14
     ],
     "d": [
-     20,
-     26
+     9,
+     14
     ],
     "h": [
-     10,
-     16
+     4,
+     6
     ]
    },
    "mirror": true,
@@ -5213,6 +5448,7 @@
       0.0
      ],
      "anchor": "wall:n",
+     "min_side": 10.5,
      "prop": "statue"
     },
     {
@@ -5221,6 +5457,7 @@
       0.0
      ],
      "anchor": "wall:n",
+     "min_side": 10.5,
      "prop": "statue"
     }
    ],
@@ -5231,7 +5468,7 @@
       0.5
      ],
      "kind": "light_shaft",
-     "h": 14.0
+     "h": 4.0
     },
     {
      "at": [
@@ -5354,6 +5591,7 @@
       },
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -5367,6 +5605,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "kelp_mass"
       }
      ]
@@ -5395,7 +5634,12 @@
         "prop": "candles"
        },
        {
-        "at": "wall",
+        "at": [
+         0.25,
+         1.0
+        ],
+        "anchor": "wall:s",
+        "min_side": 10.5,
         "prop": "idol"
        }
       ]
@@ -5403,11 +5647,21 @@
      "drowned": {
       "add": [
        {
-        "at": "wall",
+        "at": [
+         0.1,
+         1.0
+        ],
+        "anchor": "wall:s",
+        "min_side": 10.5,
         "prop": "kelp_mass"
        },
        {
-        "at": "wall",
+        "at": [
+         0.9,
+         1.0
+        ],
+        "anchor": "wall:s",
+        "min_side": 10.5,
         "prop": "kelp_mass"
        }
       ],
@@ -5416,8 +5670,13 @@
      "beasts": {
       "add": [
        {
-        "at": "wall",
-        "prop": "nest"
+        "at": [
+         0.75,
+         1.0
+        ],
+        "anchor": "wall:s",
+        "min_side": 11.0,
+        "prop": "egg_clutch"
        }
       ],
       "remove": [
@@ -5439,7 +5698,12 @@
      ],
      "add": [
       {
-       "at": "wall",
+       "at": [
+        0.0,
+        0.2
+       ],
+       "anchor": "wall:w",
+       "min_side": 11.0,
        "prop": "rubble"
       },
       {
@@ -5472,16 +5736,16 @@
    "fight": true,
    "size": {
     "w": [
-     14,
-     17
+     9,
+     13
     ],
     "d": [
-     26,
-     34
+     9,
+     14
     ],
     "h": [
-     7,
-     11
+     4,
+     6
     ]
    },
    "mirror": true,
@@ -5513,55 +5777,18 @@
    "props": [
     {
      "at": [
-      0.16,
-      0.5
+      0.15,
+      0.0
      ],
-     "repeat": {
-      "along": "v",
-      "n": [
-       5,
-       6
-      ],
-      "span": 0.76
-     },
-     "prop": "pillar"
+     "anchor": "wall:n",
+     "prop": "fire_bowl"
     },
     {
      "at": [
-      0.84,
-      0.5
+      0.85,
+      0.0
      ],
-     "repeat": {
-      "along": "v",
-      "n": [
-       5,
-       6
-      ],
-      "span": 0.76
-     },
-     "prop": "pillar"
-    },
-    {
-     "at": [
-      0.0,
-      0.25
-     ],
-     "anchor": "wall:w",
-     "prop": "statue"
-    },
-    {
-     "at": [
-      1.0,
-      0.75
-     ],
-     "anchor": "wall:e",
-     "prop": "statue"
-    },
-    {
-     "at": [
-      0.5,
-      0.06
-     ],
+     "anchor": "wall:n",
      "prop": "fire_bowl"
     },
     {
@@ -5572,12 +5799,110 @@
      "facing": "e",
      "anchor": "wall:w",
      "prop": "water_spout"
+    },
+    {
+     "at": [
+      0.0,
+      0.12
+     ],
+     "anchor": "wall:w",
+     "min_side": 11.0,
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      0.0,
+      0.35
+     ],
+     "anchor": "wall:w",
+     "min_side": 11.0,
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      0.0,
+      0.65
+     ],
+     "anchor": "wall:w",
+     "min_side": 11.0,
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      0.0,
+      0.88
+     ],
+     "anchor": "wall:w",
+     "min_side": 11.0,
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      1.0,
+      0.12
+     ],
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      1.0,
+      0.35
+     ],
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      1.0,
+      0.65
+     ],
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      1.0,
+      0.88
+     ],
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      0.3,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "min_side": 12.0,
+     "prop": "statue"
+    },
+    {
+     "at": [
+      0.7,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "min_side": 12.0,
+     "prop": "statue"
     }
    ],
    "lights": [
     {
      "at": [
-      0.5,
+      0.15,
+      0.06
+     ],
+     "kind": "fire_bowl",
+     "h": 1.0
+    },
+    {
+     "at": [
+      0.85,
       0.06
      ],
      "kind": "fire_bowl",
@@ -5589,7 +5914,7 @@
       0.5
      ],
      "kind": "clerestory",
-     "h": 9.0
+     "h": 4.0
     }
    ],
    "sight": [
@@ -5617,15 +5942,15 @@
    "cover": [
     {
      "at": [
-      0.16,
-      0.3
+      0.04,
+      0.35
      ],
      "kind": "high"
     },
     {
      "at": [
-      0.84,
-      0.7
+      0.96,
+      0.65
      ],
      "kind": "high"
     }
@@ -5652,14 +5977,14 @@
     {
      "at": [
       0.08,
-      0.12
+      0.2
      ],
      "kind": "behind_pillar"
     },
     {
      "at": [
       0.92,
-      0.88
+      0.8
      ],
      "kind": "behind_pillar"
     }
@@ -5667,8 +5992,8 @@
    "loot": [
     {
      "at": [
-      0.06,
-      0.25
+      0.3,
+      0.08
      ],
      "kind": "statue_base"
     }
@@ -5704,6 +6029,7 @@
       },
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -5717,6 +6043,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "kelp_mass"
       }
      ]
@@ -5747,6 +6074,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "idol"
        }
       ]
@@ -5755,6 +6083,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "kelp_mass"
        },
        {
@@ -5779,9 +6108,11 @@
        },
        {
         "at": [
-         0.3,
-         0.15
+         0.2,
+         1.0
         ],
+        "anchor": "wall:s",
+        "min_side": 11.0,
         "prop": "egg_clutch"
        }
       ],
@@ -5801,7 +6132,12 @@
      "weight": 1,
      "add": [
       {
-       "at": "wall",
+       "at": [
+        0.8,
+        1.0
+       ],
+       "anchor": "wall:s",
+       "min_side": 13.0,
        "prop": "rubble_heap"
       },
       {
@@ -5814,7 +6150,7 @@
      ]
     }
    ],
-   "doc": "The colonnade: a long processional walk between two rows of columns, aisles behind them, statues of the god's saints in the aisles."
+   "doc": "The colonnade: a processional walk with the god's fire at the far end, rows of columns down both walls where it is wide, statues of the god's saints by the far door."
   }
  ]
 }

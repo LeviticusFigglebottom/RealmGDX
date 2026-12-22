@@ -366,9 +366,9 @@
   },
   "skiff": {
    "size": [
-    1.4,
-    3.8,
-    0.8
+    1.0,
+    3.6,
+    0.7
    ],
    "blocks": true,
    "cover": "low",
@@ -390,8 +390,8 @@
   },
   "dock_basin": {
    "size": [
-    5.0,
-    14.0,
+    4.0,
+    8.0,
     0.0
    ],
    "blocks": false,
@@ -428,16 +428,16 @@
    "fight": true,
    "size": {
     "w": [
-     11,
-     14
+     9,
+     12
     ],
     "d": [
-     11,
-     14
+     9,
+     12
     ],
     "h": [
-     5,
-     8
+     4,
+     6
     ]
    },
    "mirror": true,
@@ -489,18 +489,29 @@
     },
     {
      "at": [
-      0.0,
-      0.7
+      0.08,
+      0.0
      ],
-     "anchor": "wall:w",
+     "anchor": "wall:n",
      "prop": "crate"
     },
     {
      "at": [
-      0.06,
-      0.25
+      0.17,
+      0.0
      ],
+     "anchor": "wall:n",
      "prop": "lantern_post"
+    },
+    {
+     "at": [
+      0.0,
+      0.2
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "min_side": 10.5,
+     "prop": "barrel"
     }
    ],
    "lights": [
@@ -510,12 +521,12 @@
       0.05
      ],
      "kind": "grate_daylight",
-     "h": 7.0
+     "h": 4.0
     },
     {
      "at": [
-      0.06,
-      0.25
+      0.17,
+      0.03
      ],
      "kind": "lantern",
      "h": 2.0
@@ -546,8 +557,8 @@
    "cover": [
     {
      "at": [
-      0.06,
-      0.7
+      0.08,
+      0.06
      ],
      "kind": "low"
     }
@@ -578,8 +589,8 @@
    "loot": [
     {
      "at": [
-      0.06,
-      0.7
+      0.08,
+      0.14
      ],
      "kind": "crate"
     }
@@ -615,6 +626,7 @@
       },
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -638,11 +650,20 @@
      "vermin": {
       "add": [
        {
+        "at": [
+         0.3,
+         0.1
+        ],
+        "prop": "bones_named"
+       },
+       {
         "at": "wall",
+        "min_side": 12.0,
         "prop": "bone_midden"
        },
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "egg_clutch"
        }
       ],
@@ -654,10 +675,12 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "crate_stack"
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "sack_pile"
        },
        {
@@ -687,6 +710,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "idol"
        }
       ]
@@ -695,11 +719,12 @@
       "add": [
        {
         "at": "wall",
-        "prop": "bone_midden"
+        "prop": "web_mass"
        },
        {
         "at": "wall",
-        "prop": "web_mass"
+        "min_side": 12.0,
+        "prop": "bone_midden"
        }
       ],
       "remove": [
@@ -745,12 +770,12 @@
    "fight": true,
    "size": {
     "w": [
-     11,
-     14
+     9,
+     12
     ],
     "d": [
-     11,
-     14
+     9,
+     12
     ],
     "h": [
      3.5,
@@ -816,15 +841,15 @@
     },
     {
      "at": [
-      0.08,
-      0.08
+      0.045,
+      0.045
      ],
      "prop": "pillar"
     },
     {
      "at": [
-      0.92,
-      0.92
+      0.955,
+      0.955
      ],
      "prop": "pillar"
     }
@@ -864,8 +889,8 @@
    "cover": [
     {
      "at": [
-      0.08,
-      0.08
+      0.045,
+      0.045
      ],
      "kind": "high"
     }
@@ -952,7 +977,15 @@
      "vermin": {
       "add": [
        {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
+       },
+       {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "egg_clutch"
        }
       ]
@@ -961,6 +994,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "lantern_post"
        },
        {
@@ -990,6 +1024,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "idol"
        }
       ]
@@ -1040,16 +1075,18 @@
      "add": [
       {
        "at": [
-        0.92,
-        0.08
+        0.955,
+        0.045
        ],
+       "min_side": 10.5,
        "prop": "pillar"
       },
       {
        "at": [
-        0.08,
-        0.92
+        0.045,
+        0.955
        ],
+       "min_side": 10.5,
        "prop": "pillar"
       }
      ]
@@ -1071,16 +1108,16 @@
    "fight": true,
    "size": {
     "w": [
-     13,
-     16
+     9,
+     12
     ],
     "d": [
-     14,
-     18
+     9,
+     13
     ],
     "h": [
-     5,
-     8
+     3.5,
+     5
     ]
    },
    "mirror": true,
@@ -1100,27 +1137,6 @@
     }
    ],
    "props": [
-    {
-     "at": [
-      0.25,
-      0.32
-     ],
-     "prop": "cistern_lip"
-    },
-    {
-     "at": [
-      0.5,
-      0.32
-     ],
-     "prop": "cistern_lip"
-    },
-    {
-     "at": [
-      0.75,
-      0.32
-     ],
-     "prop": "cistern_lip"
-    },
     {
      "at": [
       0.3,
@@ -1156,17 +1172,41 @@
     },
     {
      "at": [
-      0.9,
-      0.9
+      0.955,
+      0.955
      ],
      "prop": "lantern_post"
+    },
+    {
+     "at": [
+      0.17,
+      0.12
+     ],
+     "min_side": 11.5,
+     "prop": "cistern_lip"
+    },
+    {
+     "at": [
+      0.5,
+      0.12
+     ],
+     "min_side": 11.5,
+     "prop": "cistern_lip"
+    },
+    {
+     "at": [
+      0.83,
+      0.12
+     ],
+     "min_side": 11.5,
+     "prop": "cistern_lip"
     }
    ],
    "lights": [
     {
      "at": [
-      0.9,
-      0.9
+      0.955,
+      0.955
      ],
      "kind": "lantern",
      "h": 2.0
@@ -1196,7 +1236,7 @@
     {
      "at": [
       0.5,
-      0.32
+      0.12
      ],
      "kind": "low"
     }
@@ -1257,6 +1297,7 @@
       },
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -1278,11 +1319,20 @@
      "vermin": {
       "add": [
        {
+        "at": [
+         0.3,
+         0.1
+        ],
+        "prop": "bones_named"
+       },
+       {
         "at": "wall",
+        "min_side": 12.0,
         "prop": "bone_midden"
        },
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "egg_clutch"
        }
       ],
@@ -1294,10 +1344,12 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "crate_stack"
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "sack_pile"
        },
        {
@@ -1327,6 +1379,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "idol"
        }
       ]
@@ -1334,11 +1387,13 @@
      "beasts": {
       "add": [
        {
-        "at": [
-         0.2,
-         0.75
-        ],
-        "prop": "nest"
+        "at": "wall",
+        "prop": "web_mass"
+       },
+       {
+        "at": "wall",
+        "min_side": 12.0,
+        "prop": "bone_midden"
        }
       ],
       "remove": [
@@ -1359,7 +1414,7 @@
       {
        "at": [
         0.0,
-        0.15
+        0.25
        ],
        "facing": "n",
        "anchor": "wall:w",
@@ -1368,7 +1423,7 @@
      ]
     }
    ],
-   "doc": "A cistern: a stone lip across the room holds back a dark pool under the far wall; a valve on the side, a walkway in front."
+   "doc": "A cistern: a dark pool under the far wall, a stone lip across the room holding it back where the vault is wide; a valve on the side, a walkway in front."
   },
   {
    "id": "sewer_outfall",
@@ -1384,16 +1439,16 @@
    "fight": true,
    "size": {
     "w": [
-     14,
-     17
+     9,
+     12
     ],
     "d": [
-     15,
-     19
+     9,
+     13
     ],
     "h": [
-     6,
-     9
+     4,
+     6
     ]
    },
    "mirror": true,
@@ -1455,9 +1510,10 @@
     },
     {
      "at": [
-      0.88,
+      1.0,
       0.2
      ],
+     "anchor": "wall:e",
      "prop": "mooring_post"
     },
     {
@@ -1493,7 +1549,7 @@
    "cover": [
     {
      "at": [
-      0.06,
+      0.03,
       0.4
      ],
      "kind": "low"
@@ -1541,7 +1597,7 @@
     },
     {
      "at": [
-      0.88,
+      0.95,
       0.2
      ],
      "kind": "rope_marks"
@@ -1562,6 +1618,7 @@
       },
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -1583,11 +1640,20 @@
      "vermin": {
       "add": [
        {
+        "at": [
+         0.3,
+         0.1
+        ],
+        "prop": "bones_named"
+       },
+       {
         "at": "wall",
+        "min_side": 12.0,
         "prop": "bone_midden"
        },
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "egg_clutch"
        }
       ],
@@ -1598,22 +1664,24 @@
      "smugglers": {
       "add": [
        {
-        "at": [
-         0.5,
-         0.15
-        ],
-        "prop": "skiff"
-       },
-       {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "crate_stack"
        },
        {
-        "at": [
-         0.15,
-         0.85
-        ],
+        "at": "wall",
+        "min_side": 10.5,
         "prop": "lantern_post"
+       },
+       {
+        "at": [
+         0.19,
+         0.0
+        ],
+        "facing": "e",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "skiff"
        }
       ]
      },
@@ -1635,6 +1703,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "idol"
        }
       ]
@@ -1643,11 +1712,12 @@
       "add": [
        {
         "at": "wall",
-        "prop": "bone_midden"
+        "prop": "web_mass"
        },
        {
         "at": "wall",
-        "prop": "web_mass"
+        "min_side": 12.0,
+        "prop": "bone_midden"
        }
       ],
       "remove": [
@@ -1670,6 +1740,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -1693,12 +1764,12 @@
    "fight": true,
    "size": {
     "w": [
-     12,
-     15
+     9,
+     12
     ],
     "d": [
-     12,
-     15
+     9,
+     12
     ],
     "h": [
      3.5,
@@ -1724,7 +1795,7 @@
    "props": [
     {
      "at": [
-      0.4,
+      0.18,
       0.0
      ],
      "anchor": "wall:n",
@@ -1750,16 +1821,18 @@
     },
     {
      "at": [
-      0.9,
-      0.08
+      0.93,
+      0.0
      ],
+     "anchor": "wall:n",
      "prop": "barrel"
     },
     {
      "at": [
-      0.75,
-      0.06
+      0.8,
+      0.0
      ],
+     "anchor": "wall:n",
      "prop": "crate"
     },
     {
@@ -1773,7 +1846,7 @@
     },
     {
      "at": [
-      0.06,
+      0.045,
       0.9
      ],
      "prop": "lantern_post"
@@ -1782,7 +1855,7 @@
    "lights": [
     {
      "at": [
-      0.06,
+      0.045,
       0.9
      ],
      "kind": "lantern",
@@ -1804,8 +1877,8 @@
    "cover": [
     {
      "at": [
-      0.75,
-      0.06
+      0.8,
+      0.05
      ],
      "kind": "low"
     }
@@ -1836,8 +1909,8 @@
    "loot": [
     {
      "at": [
-      0.4,
-      0.06
+      0.18,
+      0.08
      ],
      "kind": "bench"
     },
@@ -1852,7 +1925,7 @@
    "clue_spots": [
     {
      "at": [
-      0.4,
+      0.18,
       0.0
      ],
      "kind": "work_orders"
@@ -1873,6 +1946,7 @@
       },
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -1896,7 +1970,15 @@
      "vermin": {
       "add": [
        {
+        "at": [
+         0.4,
+         0.15
+        ],
+        "prop": "bones_named"
+       },
+       {
         "at": "wall",
+        "min_side": 12.0,
         "prop": "bone_midden"
        }
       ]
@@ -1905,10 +1987,12 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "crate_stack"
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "table"
        }
       ]
@@ -1931,6 +2015,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "idol"
        }
       ]
@@ -1939,11 +2024,12 @@
       "add": [
        {
         "at": "wall",
-        "prop": "bone_midden"
+        "prop": "web_mass"
        },
        {
         "at": "wall",
-        "prop": "web_mass"
+        "min_side": 12.0,
+        "prop": "bone_midden"
        }
       ],
       "remove": [
@@ -1963,10 +2049,12 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "crate"
       },
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "sack_pile"
       }
      ]
@@ -1989,16 +2077,16 @@
    "fight": true,
    "size": {
     "w": [
-     14,
-     17
+     9,
+     12
     ],
     "d": [
-     15,
-     19
+     9,
+     13
     ],
     "h": [
-     6,
-     10
+     4,
+     6
     ]
    },
    "mirror": true,
@@ -2023,13 +2111,6 @@
     }
    ],
    "props": [
-    {
-     "at": [
-      0.75,
-      0.3
-     ],
-     "prop": "weir"
-    },
     {
      "at": [
       0.75,
@@ -2070,17 +2151,26 @@
     },
     {
      "at": [
-      0.06,
-      0.85
+      0.045,
+      0.9
      ],
      "prop": "lantern_post"
+    },
+    {
+     "at": [
+      0.75,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "weir"
     }
    ],
    "lights": [
     {
      "at": [
-      0.06,
-      0.85
+      0.045,
+      0.9
      ],
      "kind": "lantern",
      "h": 2.0
@@ -2091,7 +2181,7 @@
       0.5
      ],
      "kind": "storm_grate_light",
-     "h": 8.0
+     "h": 4.0
     }
    ],
    "sight": [
@@ -2120,7 +2210,7 @@
     {
      "at": [
       0.75,
-      0.3
+      0.03
      ],
      "kind": "low"
     }
@@ -2181,6 +2271,7 @@
       },
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -2202,11 +2293,20 @@
      "vermin": {
       "add": [
        {
+        "at": [
+         0.3,
+         0.1
+        ],
+        "prop": "bones_named"
+       },
+       {
         "at": "wall",
+        "min_side": 12.0,
         "prop": "bone_midden"
        },
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "egg_clutch"
        }
       ],
@@ -2218,10 +2318,12 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "crate_stack"
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "sack_pile"
        },
        {
@@ -2259,11 +2361,12 @@
       "add": [
        {
         "at": "wall",
-        "prop": "bone_midden"
+        "prop": "web_mass"
        },
        {
         "at": "wall",
-        "prop": "web_mass"
+        "min_side": 12.0,
+        "prop": "bone_midden"
        }
       ],
       "remove": [
@@ -2743,6 +2846,13 @@
      "vermin": {
       "add": [
        {
+        "at": [
+         0.3,
+         0.1
+        ],
+        "prop": "bones_named"
+       },
+       {
         "at": "wall",
         "prop": "bone_midden"
        },
@@ -2845,12 +2955,12 @@
    "fight": true,
    "size": {
     "w": [
-     12,
-     15
+     9,
+     12
     ],
     "d": [
-     12,
-     15
+     9,
+     12
     ],
     "h": [
      3.5,
@@ -2876,7 +2986,7 @@
    "props": [
     {
      "at": [
-      0.5,
+      0.15,
       0.0
      ],
      "anchor": "wall:n",
@@ -2884,28 +2994,10 @@
     },
     {
      "at": [
-      0.5,
+      0.15,
       0.12
      ],
      "prop": "chair"
-    },
-    {
-     "at": [
-      1.0,
-      0.2
-     ],
-     "facing": "w",
-     "anchor": "wall:e",
-     "prop": "cot"
-    },
-    {
-     "at": [
-      1.0,
-      0.65
-     ],
-     "facing": "w",
-     "anchor": "wall:e",
-     "prop": "map_table"
     },
     {
      "at": [
@@ -2927,7 +3019,7 @@
     },
     {
      "at": [
-      0.2,
+      0.86,
       0.0
      ],
      "anchor": "wall:n",
@@ -2935,16 +3027,26 @@
     },
     {
      "at": [
-      0.8,
-      0.06
+      1.0,
+      0.25
      ],
-     "prop": "lantern_post"
+     "anchor": "wall:e",
+     "min_side": 10.5,
+     "prop": "cot"
+    },
+    {
+     "at": [
+      0.88,
+      0.9
+     ],
+     "min_side": 11.0,
+     "prop": "map_table"
     }
    ],
    "lights": [
     {
      "at": [
-      0.2,
+      0.86,
       0.05
      ],
      "kind": "hearth",
@@ -2952,10 +3054,10 @@
     },
     {
      "at": [
-      0.8,
-      0.06
+      0.0,
+      0.5
      ],
-     "kind": "lantern",
+     "kind": "sconce",
      "h": 2.0
     }
    ],
@@ -2974,8 +3076,8 @@
    "cover": [
     {
      "at": [
-      0.92,
-      0.65
+      0.88,
+      0.9
      ],
      "kind": "low"
     }
@@ -3022,14 +3124,14 @@
    "clue_spots": [
     {
      "at": [
-      0.92,
-      0.65
+      0.88,
+      0.9
      ],
      "kind": "sluice_plan"
     },
     {
      "at": [
-      0.5,
+      0.15,
       0.04
      ],
      "kind": "log_book"
@@ -3037,9 +3139,7 @@
    ],
    "change": {
     "age": {
-     "remove": [
-      "lantern_post"
-     ],
+     "remove": [],
      "add": [
       {
        "at": [
@@ -3049,7 +3149,11 @@
        "prop": "silt_bank"
       },
       {
-       "at": "wall",
+       "at": [
+        0.1,
+        0.92
+       ],
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -3073,26 +3177,33 @@
      "vermin": {
       "add": [
        {
-        "at": "wall",
-        "prop": "bone_midden"
+        "at": [
+         0.3,
+         0.1
+        ],
+        "prop": "bones_named"
        },
        {
-        "at": "wall",
+        "at": [
+         0.1,
+         0.92
+        ],
+        "min_side": 11.0,
         "prop": "egg_clutch"
        }
       ],
-      "remove": [
-       "lantern_post"
-      ]
+      "remove": []
      },
      "smugglers": {
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "crate"
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "lantern_post"
        }
       ]
@@ -3115,6 +3226,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "idol"
        }
       ]
@@ -3123,11 +3235,12 @@
       "add": [
        {
         "at": "wall",
-        "prop": "bone_midden"
+        "prop": "web_mass"
        },
        {
         "at": "wall",
-        "prop": "web_mass"
+        "min_side": 12.0,
+        "prop": "bone_midden"
        }
       ],
       "remove": [
@@ -3148,10 +3261,10 @@
       {
        "at": [
         1.0,
-        0.4
+        0.5
        ],
-       "facing": "w",
        "anchor": "wall:e",
+       "min_side": 10.5,
        "prop": "cot"
       }
      ],
@@ -3176,16 +3289,16 @@
    "fight": true,
    "size": {
     "w": [
-     12,
-     15
+     9,
+     12
     ],
     "d": [
-     12,
-     15
+     9,
+     12
     ],
     "h": [
-     5,
-     8
+     4,
+     6
     ]
    },
    "mirror": true,
@@ -3207,7 +3320,7 @@
    "props": [
     {
      "at": [
-      0.5,
+      0.28,
       0.0
      ],
      "anchor": "wall:n",
@@ -3215,14 +3328,14 @@
     },
     {
      "at": [
-      0.5,
-      0.35
+      0.28,
+      0.5
      ],
      "prop": "channel_trough"
     },
     {
      "at": [
-      0.25,
+      0.5,
       0.0
      ],
      "anchor": "wall:n",
@@ -3238,11 +3351,10 @@
     },
     {
      "at": [
-      0.0,
-      0.3
+      0.08,
+      0.0
      ],
-     "facing": "e",
-     "anchor": "wall:w",
+     "anchor": "wall:n",
      "prop": "winch"
     },
     {
@@ -3252,16 +3364,16 @@
      ],
      "facing": "e",
      "anchor": "wall:w",
-     "prop": "counterweight"
+     "prop": "walkway_rail"
     },
     {
      "at": [
-      1.0,
-      0.25
+      0.92,
+      0.0
      ],
-     "facing": "w",
-     "anchor": "wall:e",
-     "prop": "walkway_rail"
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "counterweight"
     }
    ],
    "lights": [
@@ -3289,8 +3401,8 @@
    "cover": [
     {
      "at": [
-      0.06,
-      0.6
+      0.08,
+      0.05
      ],
      "kind": "low"
     }
@@ -3321,7 +3433,7 @@
    "loot": [
     {
      "at": [
-      0.25,
+      0.5,
       0.06
      ],
      "kind": "wheel_key"
@@ -3330,7 +3442,7 @@
    "clue_spots": [
     {
      "at": [
-      0.5,
+      0.28,
       0.0
      ],
      "kind": "gate_numbers"
@@ -3351,6 +3463,7 @@
       },
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -3369,7 +3482,15 @@
      "vermin": {
       "add": [
        {
+        "at": [
+         0.6,
+         0.2
+        ],
+        "prop": "bones_named"
+       },
+       {
         "at": "wall",
+        "min_side": 12.0,
         "prop": "bone_midden"
        }
       ]
@@ -3378,10 +3499,12 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "crate_stack"
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "sack_pile"
        },
        {
@@ -3411,6 +3534,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "idol"
        }
       ]
@@ -3419,11 +3543,12 @@
       "add": [
        {
         "at": "wall",
-        "prop": "bone_midden"
+        "prop": "web_mass"
        },
        {
         "at": "wall",
-        "prop": "web_mass"
+        "min_side": 12.0,
+        "prop": "bone_midden"
        }
       ],
       "remove": [
@@ -3443,16 +3568,17 @@
      "add": [
       {
        "at": [
-        0.5,
-        0.1
+        0.28,
+        0.12
        ],
        "prop": "silt_bank"
       },
       {
        "at": [
-        0.85,
-        0.85
+        0.9,
+        0.9
        ],
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -3474,16 +3600,16 @@
    "fight": true,
    "size": {
     "w": [
-     22,
-     26
+     13,
+     16
     ],
     "d": [
-     24,
-     30
+     13,
+     17
     ],
     "h": [
-     8,
-     14
+     5.5,
+     6
     ]
    },
    "mirror": true,
@@ -3506,46 +3632,34 @@
    "props": [
     {
      "at": [
-      0.08,
-      0.5
+      0.06,
+      0.0
      ],
-     "repeat": {
-      "along": "v",
-      "n": [
-       4,
-       5
-      ],
-      "span": 0.8
-     },
-     "prop": "pillar"
-    },
-    {
-     "at": [
-      0.92,
-      0.5
-     ],
-     "repeat": {
-      "along": "v",
-      "n": [
-       4,
-       5
-      ],
-      "span": 0.8
-     },
+     "anchor": "wall:n",
      "prop": "pillar"
     },
     {
      "at": [
       0.3,
-      0.06
+      0.0
      ],
+     "anchor": "wall:n",
      "prop": "pillar"
     },
     {
      "at": [
       0.7,
-      0.06
+      0.0
      ],
+     "anchor": "wall:n",
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      0.94,
+      0.0
+     ],
+     "anchor": "wall:n",
      "prop": "pillar"
     },
     {
@@ -3594,6 +3708,40 @@
      "facing": "w",
      "anchor": "wall:e",
      "prop": "outfall_pipe"
+    },
+    {
+     "at": [
+      0.0,
+      0.5
+     ],
+     "anchor": "wall:w",
+     "repeat": {
+      "along": "v",
+      "n": [
+       3,
+       4
+      ],
+      "span": 0.6
+     },
+     "min_side": 14.0,
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      1.0,
+      0.5
+     ],
+     "anchor": "wall:e",
+     "repeat": {
+      "along": "v",
+      "n": [
+       3,
+       4
+      ],
+      "span": 0.6
+     },
+     "min_side": 14.0,
+     "prop": "pillar"
     }
    ],
    "lights": [
@@ -3611,7 +3759,7 @@
       0.06
      ],
      "kind": "shaft_light",
-     "h": 12.0
+     "h": 5.5
     }
    ],
    "sight": [
@@ -3639,22 +3787,22 @@
    "cover": [
     {
      "at": [
-      0.08,
-      0.5
+      0.06,
+      0.03
      ],
      "kind": "high"
     },
     {
      "at": [
-      0.92,
-      0.5
+      0.94,
+      0.03
      ],
      "kind": "high"
     },
     {
      "at": [
       0.3,
-      0.06
+      0.03
      ],
      "kind": "high"
     }
@@ -3680,8 +3828,8 @@
    "ambush": [
     {
      "at": [
-      0.04,
-      0.3
+      0.06,
+      0.1
      ],
      "kind": "behind_pillar"
     },
@@ -3697,7 +3845,7 @@
     {
      "at": [
       0.5,
-      0.06
+      0.08
      ],
      "kind": "ledge"
     },
@@ -3720,19 +3868,22 @@
    ],
    "change": {
     "age": {
-     "remove": [
-      "lantern_post"
-     ],
+     "remove": [],
      "add": [
       {
        "at": [
-        0.5,
+        0.3,
         0.7
        ],
        "prop": "silt_bank"
       },
       {
-       "at": "wall",
+       "at": [
+        0.18,
+        0.0
+       ],
+       "anchor": "wall:n",
+       "min_side": 14.5,
        "prop": "rubble"
       }
      ]
@@ -3754,36 +3905,63 @@
        {
         "at": [
          0.5,
+         0.15
+        ],
+        "prop": "bones_named"
+       },
+       {
+        "at": [
+         0.45,
          0.1
         ],
+        "prop": "candles"
+       },
+       {
+        "at": [
+         0.82,
+         0.0
+        ],
+        "anchor": "wall:n",
+        "min_side": 14.5,
         "prop": "rat_heap"
        },
        {
-        "at": "wall",
+        "at": [
+         0.18,
+         0.0
+        ],
+        "anchor": "wall:n",
+        "min_side": 15.0,
         "prop": "bone_midden"
-       },
-       {
-        "at": "wall",
-        "prop": "loot_pile"
        }
       ]
      },
      "smugglers": {
       "add": [
        {
-        "at": "wall",
-        "prop": "crate_stack"
-       },
-       {
-        "at": "wall",
-        "prop": "sack_pile"
-       },
-       {
         "at": [
          0.3,
          0.3
         ],
         "prop": "bedroll"
+       },
+       {
+        "at": [
+         0.18,
+         0.0
+        ],
+        "anchor": "wall:n",
+        "min_side": 14.0,
+        "prop": "crate_stack"
+       },
+       {
+        "at": [
+         0.82,
+         0.0
+        ],
+        "anchor": "wall:n",
+        "min_side": 14.0,
+        "prop": "sack_pile"
        }
       ]
      },
@@ -3804,7 +3982,11 @@
         "prop": "candles"
        },
        {
-        "at": "wall",
+        "at": [
+         0.18,
+         0.06
+        ],
+        "min_side": 14.0,
         "prop": "idol"
        }
       ]
@@ -3814,13 +3996,27 @@
        {
         "at": [
          0.5,
-         0.2
+         0.15
         ],
-        "prop": "nest"
+        "prop": "bones_named"
        },
        {
-        "at": "wall",
+        "at": [
+         0.18,
+         0.0
+        ],
+        "anchor": "wall:n",
+        "min_side": 15.0,
         "prop": "bone_midden"
+       },
+       {
+        "at": [
+         0.82,
+         0.0
+        ],
+        "anchor": "wall:n",
+        "min_side": 16.0,
+        "prop": "nest"
        }
       ]
      }
@@ -3836,21 +4032,32 @@
      "weight": 1,
      "add": [
       {
-       "at": "wall",
-       "prop": "rubble_heap"
+       "at": [
+        0.75,
+        0.25
+       ],
+       "prop": "silt_bank"
       },
       {
        "at": [
-        0.75,
-        0.2
+        0.25,
+        0.8
+       ],
+       "prop": "silt_bank"
+      },
+      {
+       "at": [
+        0.075,
+        0.5
        ],
        "facing": "e",
+       "min_side": 15.0,
        "prop": "collapsed_beam"
       }
      ]
     }
    ],
-   "doc": "The great cistern: a vast vault on rows of columns down both sides, water standing across the floor, pipes pouring in; the one big room under the city."
+   "doc": "The great cistern: a vast vault, columns along the far wall and, where it is wide, down both sides; water standing across the floor, pipes pouring in; the one big room under the city."
   },
   {
    "id": "sewer_crypt_breach",
@@ -4128,16 +4335,16 @@
    "fight": true,
    "size": {
     "w": [
-     10,
-     13
+     9,
+     12
     ],
     "d": [
-     10,
-     13
+     9,
+     12
     ],
     "h": [
-     6,
-     12
+     4,
+     6
     ]
    },
    "mirror": true,
@@ -4202,7 +4409,7 @@
       0.05
      ],
      "kind": "shaft_light",
-     "h": 8.0
+     "h": 4.0
     }
    ],
    "sight": [
@@ -4292,6 +4499,7 @@
       },
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -4315,11 +4523,20 @@
      "vermin": {
       "add": [
        {
+        "at": [
+         0.3,
+         0.1
+        ],
+        "prop": "bones_named"
+       },
+       {
         "at": "wall",
+        "min_side": 12.0,
         "prop": "bone_midden"
        },
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "egg_clutch"
        }
       ],
@@ -4331,10 +4548,12 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "crate_stack"
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "sack_pile"
        },
        {
@@ -4364,6 +4583,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "idol"
        }
       ]
@@ -4372,11 +4592,12 @@
       "add": [
        {
         "at": "wall",
-        "prop": "bone_midden"
+        "prop": "web_mass"
        },
        {
         "at": "wall",
-        "prop": "web_mass"
+        "min_side": 12.0,
+        "prop": "bone_midden"
        }
       ],
       "remove": [
@@ -4425,16 +4646,16 @@
    "fight": true,
    "size": {
     "w": [
-     18,
-     22
+     9,
+     14
     ],
     "d": [
-     18,
-     22
+     9,
+     14
     ],
     "h": [
-     5,
-     8
+     4,
+     6
     ]
    },
    "mirror": true,
@@ -4461,45 +4682,19 @@
    "props": [
     {
      "at": [
-      0.5,
+      0.3,
       0.0
      ],
      "anchor": "wall:n",
-     "prop": "rat_heap"
+     "prop": "chest"
     },
     {
      "at": [
-      0.15,
+      0.7,
       0.0
      ],
      "anchor": "wall:n",
-     "prop": "bone_midden"
-    },
-    {
-     "at": [
-      0.85,
-      0.0
-     ],
-     "anchor": "wall:n",
-     "prop": "bone_midden"
-    },
-    {
-     "at": [
-      0.0,
-      0.2
-     ],
-     "facing": "e",
-     "anchor": "wall:w",
-     "prop": "loot_pile"
-    },
-    {
-     "at": [
-      1.0,
-      0.2
-     ],
-     "facing": "w",
-     "anchor": "wall:e",
-     "prop": "loot_pile"
+     "prop": "strongbox"
     },
     {
      "at": [
@@ -4511,37 +4706,85 @@
     },
     {
      "at": [
-      0.06,
-      0.88
+      0.5,
+      0.06
      ],
+     "prop": "candles"
+    },
+    {
+     "at": [
+      0.4,
+      0.15
+     ],
+     "prop": "bones_named"
+    },
+    {
+     "at": [
+      0.08,
+      0.92
+     ],
+     "min_side": 10.5,
      "prop": "egg_clutch"
     },
     {
      "at": [
-      0.25,
-      0.3
+      0.86,
+      0.0
      ],
+     "anchor": "wall:n",
+     "min_side": 11.0,
+     "prop": "rat_heap"
+    },
+    {
+     "at": [
+      0.2,
+      0.22
+     ],
+     "min_side": 12.0,
      "prop": "pillar"
     },
     {
      "at": [
-      0.75,
-      0.3
+      0.8,
+      0.22
      ],
+     "min_side": 12.0,
      "prop": "pillar"
     },
     {
      "at": [
-      0.38,
-      0.06
+      0.12,
+      0.0
      ],
-     "prop": "candles"
+     "anchor": "wall:n",
+     "min_side": 12.0,
+     "prop": "bone_midden"
+    },
+    {
+     "at": [
+      0.0,
+      0.75
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "min_side": 12.0,
+     "prop": "loot_pile"
+    },
+    {
+     "at": [
+      1.0,
+      0.35
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 12.0,
+     "prop": "loot_pile"
     }
    ],
    "lights": [
     {
      "at": [
-      0.38,
+      0.5,
       0.06
      ],
      "kind": "stolen_candles",
@@ -4581,15 +4824,15 @@
    "cover": [
     {
      "at": [
-      0.25,
-      0.3
+      0.2,
+      0.22
      ],
      "kind": "high"
     },
     {
      "at": [
-      0.75,
-      0.3
+      0.8,
+      0.22
      ],
      "kind": "high"
     }
@@ -4615,8 +4858,8 @@
    "ambush": [
     {
      "at": [
-      0.3,
-      0.25
+      0.25,
+      0.3
      ],
      "kind": "behind_pillar"
     },
@@ -4632,14 +4875,14 @@
     {
      "at": [
       0.5,
-      0.12
+      0.1
      ],
      "kind": "rat_hoard"
     },
     {
      "at": [
-      0.08,
-      0.2
+      0.3,
+      0.1
      ],
      "kind": "loot"
     }
@@ -4647,7 +4890,7 @@
    "clue_spots": [
     {
      "at": [
-      0.5,
+      0.86,
       0.0
      ],
      "kind": "crown_of_rings"
@@ -4668,6 +4911,7 @@
       },
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -4691,15 +4935,12 @@
      "vermin": {
       "add": [
        {
-        "at": "wall",
-        "prop": "bone_midden"
-       },
-       {
         "at": [
-         0.8,
-         0.8
+         0.92,
+         0.92
         ],
-        "prop": "nest"
+        "min_side": 10.5,
+        "prop": "bone_pile"
        }
       ]
      },
@@ -4707,10 +4948,12 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "crate_stack"
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "sack_pile"
        },
        {
@@ -4740,6 +4983,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "idol"
        }
       ]
@@ -4748,11 +4992,12 @@
       "add": [
        {
         "at": "wall",
-        "prop": "bone_midden"
+        "prop": "web_mass"
        },
        {
         "at": "wall",
-        "prop": "web_mass"
+        "min_side": 12.0,
+        "prop": "bone_midden"
        }
       ],
       "remove": [
@@ -4783,7 +5028,7 @@
      ]
     }
    ],
-   "doc": "The rat court: a heap of gnawed refuse built into a throne against the far wall, middens and stolen shine to either side, a channel across the floor."
+   "doc": "The rat court: a heap of gnawed refuse built into a throne in the far corner, middens and stolen shine along the walls, a channel across the floor."
   },
   {
    "id": "sewer_smugglers_dock",
@@ -4799,16 +5044,16 @@
    "fight": true,
    "size": {
     "w": [
-     18,
-     22
+     9,
+     14
     ],
     "d": [
-     20,
-     26
+     9,
+     14
     ],
     "h": [
-     6,
-     9
+     4,
+     6
     ]
    },
    "mirror": true,
@@ -4843,52 +5088,52 @@
     },
     {
      "at": [
-      0.08,
-      0.4
-     ],
-     "prop": "skiff"
-    },
-    {
-     "at": [
-      0.08,
-      0.7
-     ],
-     "prop": "skiff"
-    },
-    {
-     "at": [
-      0.3,
-      0.35
+      0.085,
+      0.97
      ],
      "prop": "mooring_post"
     },
     {
      "at": [
-      0.3,
-      0.75
+      0.94,
+      0.0
      ],
-     "prop": "mooring_post"
-    },
-    {
-     "at": [
-      0.95,
-      0.06
-     ],
+     "anchor": "wall:n",
      "prop": "crate_stack"
     },
     {
      "at": [
-      0.89,
-      0.06
+      0.83,
+      0.0
      ],
+     "anchor": "wall:n",
      "prop": "crate_stack"
     },
     {
      "at": [
-      0.95,
-      0.14
+      0.33,
+      0.0
      ],
-     "prop": "crate"
+     "anchor": "wall:n",
+     "prop": "lantern_post"
+    },
+    {
+     "at": [
+      0.0,
+      0.455
+     ],
+     "anchor": "wall:w",
+     "min_side": 11.0,
+     "prop": "skiff"
+    },
+    {
+     "at": [
+      0.0,
+      0.786
+     ],
+     "anchor": "wall:w",
+     "min_side": 11.0,
+     "prop": "skiff"
     },
     {
      "at": [
@@ -4897,37 +5142,33 @@
      ],
      "facing": "w",
      "anchor": "wall:e",
+     "min_side": 11.0,
      "prop": "barrel_rack"
     },
     {
      "at": [
-      0.5,
+      0.42,
       0.0
      ],
      "anchor": "wall:n",
+     "min_side": 11.0,
      "prop": "winch"
     },
     {
      "at": [
-      0.35,
-      0.55
-     ],
-     "prop": "lantern_post"
-    },
-    {
-     "at": [
-      0.7,
+      0.66,
       0.0
      ],
      "anchor": "wall:n",
+     "min_side": 11.0,
      "prop": "table"
     }
    ],
    "lights": [
     {
      "at": [
-      0.35,
-      0.55
+      0.33,
+      0.03
      ],
      "kind": "lantern",
      "h": 2.0
@@ -4966,15 +5207,15 @@
    "cover": [
     {
      "at": [
-      0.95,
-      0.06
+      0.94,
+      0.05
      ],
      "kind": "high"
     },
     {
      "at": [
-      0.08,
-      0.4
+      0.04,
+      0.455
      ],
      "kind": "low"
     }
@@ -5007,7 +5248,7 @@
     },
     {
      "at": [
-      0.1,
+      0.04,
       0.55
      ],
      "kind": "in_boat"
@@ -5016,15 +5257,15 @@
    "loot": [
     {
      "at": [
-      0.7,
-      0.06
+      0.66,
+      0.08
      ],
      "kind": "ledger_table"
     },
     {
      "at": [
-      0.9,
-      0.2
+      0.88,
+      0.12
      ],
      "kind": "crates"
     }
@@ -5032,15 +5273,15 @@
    "clue_spots": [
     {
      "at": [
-      0.7,
+      0.66,
       0.0
      ],
      "kind": "manifest"
     },
     {
      "at": [
-      0.3,
-      0.35
+      0.085,
+      0.97
      ],
      "kind": "rope_marks"
     }
@@ -5060,6 +5301,7 @@
       },
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -5081,11 +5323,20 @@
      "vermin": {
       "add": [
        {
+        "at": [
+         0.3,
+         0.1
+        ],
+        "prop": "bones_named"
+       },
+       {
         "at": "wall",
+        "min_side": 12.0,
         "prop": "bone_midden"
        },
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "egg_clutch"
        }
       ],
@@ -5097,10 +5348,12 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "crate_stack"
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "sack_pile"
        },
        {
@@ -5130,6 +5383,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "idol"
        }
       ]
@@ -5138,11 +5392,12 @@
       "add": [
        {
         "at": "wall",
-        "prop": "bone_midden"
+        "prop": "web_mass"
        },
        {
         "at": "wall",
-        "prop": "web_mass"
+        "min_side": 12.0,
+        "prop": "bone_midden"
        }
       ],
       "remove": [
@@ -5165,13 +5420,16 @@
      "add": [
       {
        "at": [
-        0.08,
+        0.0,
         0.55
        ],
+       "anchor": "wall:w",
+       "min_side": 11.0,
        "prop": "skiff"
       },
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "sack_pile"
       }
      ]
