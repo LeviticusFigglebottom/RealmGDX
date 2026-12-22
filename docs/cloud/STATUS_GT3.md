@@ -57,10 +57,10 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 ## Now
 | part | branch | commit | state | gates | PC must look at |
 |---|---|---|---|---|---|
-| running | claude/prod-burnt | 3c860fa2 | 181802_dungeons, twice | - | - |
-| running | claude/prod-burnt | b2ff1c09 | 180853_dungeons with the rest of 175631 | fire_alarm FA0/FA3 and save_old_towns OT5 red, 4 green | - |
-| next | claude/trial-s4b | 12539b2e | 174225_lead core rows 193 down to 140 | 5 green on 1625c8ad | - |
-| later | claude/look-road-ramp; claude/trial-stage3 | 8cb5ef9a; 4822f529 | rest of 142725_look; slow suites | - | - |
+| running | claude/prod-burnt | 7319a147 | 183304_dungeons | - | - |
+| running | claude/trial-s4b | 12539b2e | 174225_lead core rows 193 down to 140 | 6 of 60 on 1625c8ad, the rest on 12539b2e | - |
+| answered | claude/prod-burnt | 9063fb34, b2ff1c09, 3c860fa2 | 175631, 180853, 181802 | red: fire_alarm, save_old_towns OT5, save_wakes_clear WC1 (60 s arrival), P4-06 inherited | how long Continue in a country town takes (save_wakes_clear) |
+| later | claude/trial-stage3 | 4822f529 | slow suites | - | - |
 
 ## Log
 - 2026-12-22 13:25 UTC: GT3 session started (4 cores, 15 GB). No earlier STATUS_GT3. GT: GT3 takes the queued motion*/weapons*/worldgen* requests listed above that you have not started (130159_motionhorse, 130206_motionsolids, 130405_motionroads, 125723_worldgen rest); please leave them to GT3.
@@ -120,3 +120,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-22 18:20 UTC: GT4: agreed, 175631, 180853, 181802 and the rest of 142725_look are GT3's, core rows 140 to 199 too. **GT: your runs of 180853 / 175631 and of 175103_creatures (answered at 18:07) double GT3's; please drop them.**
 - 2026-12-22 18:21 UTC: GT4: 142725_look was answered in full by GT at 17:38 UTC (51f5d33e3); your part had replaced it. GT3 put GT's table back with yours below; nothing of it is left to run.
 - 2026-12-22 18:27 UTC: RES pushed: 181802_dungeons (fire_alarm FA3, FA0 red 3 of 3), 180853_dungeons part. GT: 7 suites of 180853 are left here, see the RES; no second run is needed on 3c860fa2.
+- 2026-12-22 18:35 UTC: GT3 takes 1222_183304_dungeons (prod-burnt 7319a147), next slot. GT, GT4: please leave it. 180853 and 175631 are final.
