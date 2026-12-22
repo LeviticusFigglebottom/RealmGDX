@@ -1470,7 +1470,8 @@ func update_camera(dt: float = -1.0) -> void:
 		return
 	var eff_dt := dt if dt >= 0.0 else (get_process_delta_time() if is_inside_tree() else (1.0 / 60.0))
 	eff_dt = clampf(eff_dt, 0.0, 0.05)
-	var body := actor.get_global_transform_interpolated() if Engine.is_in_physics_frame() == false else actor.global_transform
+	var body := TickSmooth.at(actor)                          # where he is drawn, between two ticks
+	var drawn := body * actor.global_transform.affine_inverse()
 	var trauma := _shake
 	var shake_off := _shake_offset(eff_dt)
 	var kick_rot := _kick_rot(eff_dt, trauma)
@@ -1482,7 +1483,7 @@ func update_camera(dt: float = -1.0) -> void:
 		# and every swing would pass a hand's width from the lens and fill the screen.
 		var cb_fp := Basis.from_euler(Vector3(cam_pitch, cam_yaw, cam_roll_rad))
 		var head: Node3D = actor.rig.bones[&"head"]
-		var eye := head.get_global_transform_interpolated() * FP_EYE
+		var eye := drawn * head.global_transform * FP_EYE
 		if head_bob_offset != Vector3.ZERO or absf(landing_dip_offset) > 0.00001:
 			eye += cb_fp.x * head_bob_offset.x + cb_fp.y * (head_bob_offset.y + landing_dip_offset)
 		# Bow drawn past 60%: a short zoom (spec 2.6).
@@ -1718,7 +1719,7 @@ func update_camera(dt: float = -1.0) -> void:
 	if own_view_t > 0.0:
 		var k := smoothstep(0.0, 1.0, own_view_t)
 		var head_b: Node3D = actor.rig.bones[&"head"]
-		var eye_b := head_b.get_global_transform_interpolated() * FP_EYE
+		var eye_b := drawn * head_b.global_transform * FP_EYE
 		var cb_own := Basis.from_euler(Vector3(cam_pitch, cam_yaw, 0.0))       # the aim itself, without the view's walk
 		if vm != null and vm.visible and not motion_reduction:
 			cb_own = cb_own * Basis.from_euler(vm.view_sway())
