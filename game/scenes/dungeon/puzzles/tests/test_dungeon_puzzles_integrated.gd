@@ -214,7 +214,7 @@ func _run() -> void:
 	var frieze := eng.inspect_acoustic_frieze(0)
 	var target_seq: Array = frieze["target_sequence"]
 	var glyph_seq: Array = frieze["visual_glyph_sequence"]
-	_check(bool(frieze["ok"]) and target_seq.size() == 4 and glyph_seq.size() == 4 and String(frieze["caption_text"]).contains("G-33"),
+	_check(bool(frieze["ok"]) and target_seq.size() == 4 and glyph_seq.size() == 4 and glyph_seq.all(func(g: Variant) -> bool: return String(frieze["caption_text"]).contains(String(g))),
 		"Acoustic bell frieze exposes full 4-glyph G-33 deaf-accessible visual sequence", str(glyph_seq))
 
 	# Step right first stone, then deliberately step WRONG stone -> triggers reset + subterranean rumble + visual warning glyph!
@@ -239,6 +239,13 @@ func _run() -> void:
 			all_visual_cues_present = false
 	_check(all_visual_cues_present and bool(final_step["solved"]) and int(final_step["progress_index"]) == 4,
 		"Full 4-flagstone melody unlocks Seal #5 with G-33 visual & caption cues on every step")
+	# What a player is told holds no ids, arrows, degrees, millimetres or shouted labels ("outer->MOON(...)" stood on the altar's card).
+	var machine := RegEx.create_from_string("->|[a-z0-9]_[a-z0-9]|°|\\bmm\\b|%|#[0-9]|\\[|[A-Z]{4,}|CW\\b")
+	var said := eng.get_caption_log()
+	if OS.get_cmdline_user_args().has("plant=machine"):
+		said.append({"caption_text": "Turns outer rune drum CW (+3): outer->MOON(x)."})
+	var odd: Array = said.map(func(c: Dictionary) -> String: return String(c["caption_text"])).filter(func(t: String) -> bool: return machine.search(t) != null)
+	_check(said.size() >= 12 and odd.is_empty(), "All %d captions of the five locks are in words" % said.size(), str(odd))
 
 	# ------------------------------------------------------------------ 7. Master Reliquary Vault Unlock & Chronicle Discovery Record
 	var vault_5 := eng.get_master_vault_state()
