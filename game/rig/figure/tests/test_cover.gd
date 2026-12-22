@@ -1052,7 +1052,7 @@ func _collar(f: FigureSculpt) -> Array:
 			for i in range(int(neck), mini(int(neck) + 32, 60)):
 				# leather (an apron's strap, a baldric) lies over the shoulder beside the neck without being a collar; above
 				# the joint, where nothing but a collar stands, it counts like any cloth (a jerkin's collar)
-				if strapped and y < 0.5 and i > int(neck) + 10:
+				if strapped and y < 0.5 and i > int(neck) + 6:
 					break
 				if tr[i] != 0 and tr[i] != SKIN and (above or leather or tr[i] != VoxelPalette.Surface.WOOD + 1):
 					cloth = i + 1

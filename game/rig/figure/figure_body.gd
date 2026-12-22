@@ -91,7 +91,7 @@ func _legs() -> void:
 	var kind: String = s.garb
 	var bare := not has(&"boot")
 	var bare_shin: bool = kind in ["kilt", "wrap_skirt"] or s.get("bare_legs", false) or (kind == "dress" and not has(&"trous"))
-	var r := minf(limb, 1.02) if bare_shin else limb        # (a bare knee must stay inside its own skirt)
+	var r := minf(limb, 0.96) if bare_shin else limb        # (a bare knee must stay inside its own skirt)
 	for side: int in [-1, 1]:
 		var b := "_r" if side < 0 else "_l"
 		var up := StringName("upper_leg" + b)
@@ -651,7 +651,7 @@ func _over_nape(mat: int, op: Dictionary) -> void:
 func _armour() -> void:
 	var r := limb
 	if piece("mail_collar", false):
-		o.loft(TORSO, m(&"mail"), 0, 3, [[tt - 1.6, 0, -0.1, half - 1.1, 2.5], [tt - 0.5, 0, -0.2, 2.8, 1.9], [tt + 0.05, 0, -0.2, neck() + 0.28, neck() + 0.26]], {mode = FigureOps.SHELL, thick = 0.26, pat = FigureOps.MAIL, pf = 4.0, ps = 0.6})
+		o.loft(TORSO, m(&"mail"), 0, 3, [[tt - 1.6, 0, -0.1, half - 1.1, 2.5], [tt - 0.5, 0, -0.2, 2.8, 1.9], [tt + 0.05, 0, -0.2, neck() + (0.28 if s.get("extras", {}).is_empty() else 0.6), neck() + 0.26]], {mode = FigureOps.SHELL, thick = 0.26, pat = FigureOps.MAIL, pf = 4.0, ps = 0.6})
 		_over_nape(m(&"mail"), {pat = FigureOps.MAIL, pf = 4.0, ps = 0.6})
 		neckband(m(&"mail"), 0.9, 0.2, {pat = FigureOps.MAIL, pf = 4.0, ps = 0.6, shade = 0.2})
 	if piece("mail_shirt", false):

@@ -157,9 +157,9 @@ func _skull() -> void:
 	var stout: float = f.get("stout", 0.0)          # -1 gaunt .. 1 fat
 	# The neck: a column that fills its collar. Its foot is a ball about the joint, so a turned or bowed head turns
 	# inside the collar and never swings a stump of neck out through the cloth.
-	var nr := neck_r(fem, child, stout) * 0.95      # (a round neck in an eight-sided collar)
-	o.ell(HEAD, skin, v(0, 0.0, -0.12), Vector3(nr * 0.62, nr * 0.2, nr * 0.52), {shade = 0.35})
-	o.loft(HEAD, skin, 0, 2, [[h + 0.28, 0, -0.33, nr * 0.72, nr * 0.56], [h + 0.7, 0, -0.33, nr, nr * 0.98], [h + 2.0, 0, -0.5, nr * 0.96, nr]], {shade = 0.35})
+	var nr := neck_r(fem, child, stout) * 0.98      # (a round neck in an eight-sided collar)
+	o.ell(HEAD, skin, v(0, 0.0, -0.12), Vector3(nr * 0.68, nr * 0.2, nr * 0.58), {shade = 0.35})
+	o.loft(HEAD, skin, 0, 2, [[h + 0.28, 0, -0.33, nr * 0.74, nr * 0.62], [h + 1.0, 0, -0.36, nr, nr * 0.98], [h + 2.0, 0, -0.5, nr * 0.96, nr]], {shade = 0.35})
 	if f.hat == "bascinet" or f.get("sealed", false):
 		return                         # a closed helm holds no head: nothing of one can show
 	var cy := float(n.chin_y)
@@ -201,7 +201,7 @@ func _skull() -> void:
 		if hollow > 0.08 and f.get("beard", "") in ["", "none", "stubble", "moustache", "goatee"]:
 			o.ell(HEAD, skin, v(s * 2.14 * w, 2.1, 2.05), Vector3(0.34 + hollow * 0.14, 0.62, 0.5), {mode = FigureOps.CUT, k = 0.6 + hollow * 0.5})
 	if stout > 0.6 or float(n.jowl) > 0.75:
-		o.ell(HEAD, skin, v(0, cy - 0.12, 1.0), Vector3(1.6, 0.42, 1.1), {k = 0.6, shade = 0.1})
+		o.ell(HEAD, skin, v(0, cy + 0.12, 1.0), Vector3(1.6, 0.4, 1.1), {k = 0.6, shade = 0.1})
 	# the brow: a ledge over the eyes for everyone (a woman's and a child's softer), with the dip at the root of the nose
 	o.ell(HEAD, skin, v(0, 4.84, 2.12 + ridge * 0.6), Vector3(1.95 * w, 0.42, 0.42 + ridge * 0.6), {k = 0.9, shade = 0.1})
 	o.ell(HEAD, skin, v(0, 4.42, 2.78 + ridge * 0.6), Vector3(0.34, 0.22, 0.18), {mode = FigureOps.CUT, k = 0.6})

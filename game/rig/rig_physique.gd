@@ -61,6 +61,7 @@ static func own(look: NpcLook) -> Dictionary:
 			o.stoop = 11.0
 		elif role in ["guard", "noble", "ruler"]:
 			o.stoop = -3.0
+	o.limb *= minf(float(o.tall), 1.0)          # short arms as thick as long ones could not fold
 	o.limb *= 1.0 + maxf(o.stout, -0.6) * 0.06
 	o.stout = clampf(o.stout, -0.9, 1.2)
 	return o
