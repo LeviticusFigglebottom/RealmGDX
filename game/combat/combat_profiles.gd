@@ -140,6 +140,8 @@ static func resolve(archetype: String, profile: String) -> Dictionary:
 	if _cache.has(ck):
 		return _cache[ck]
 	var own := apart(base_key(archetype), archetype.get_slice(":", 1)) if archetype.contains(":") else {}
+	if not own.is_empty():
+		own["weapon_id"] = archetype.get_slice(":", 1)
 	archetype = base_key(archetype)
 	if not _arch_by_key.has(archetype):
 		return {}
@@ -200,9 +202,10 @@ static func resolve(archetype: String, profile: String) -> Dictionary:
 	dodge["iframes_ms"] = _ms(int(dodge["iframes_f"]))
 	out["dodge"] = dodge
 	if not own.is_empty():
+		var measured: Array = (_doc.get("own_reach", {}) as Dictionary).get(String(own["weapon_id"]), [])
 		for k: String in ["reach_m", "thrust_reach_m"]:
 			if out[k] != null:
-				out[k] = snappedf(maxf(0.6, float(out[k]) + float(own["reach"])), 0.01)
+				out[k] = float(measured[0 if k == "reach_m" else 1]) if measured.size() == 2 else snappedf(maxf(0.6, float(out[k]) + float(own["reach"])), 0.01)
 		var st: Dictionary = out["stamina"]
 		for k: Variant in st.keys():
 			if st[k] is float or st[k] is int:
