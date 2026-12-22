@@ -62,6 +62,46 @@ static func _fill(tpl: String, vals: Dictionary) -> String:
 	return s
 
 
+# ------------------------------------------------------------------ the one registry of uniques taken
+
+## The catalogue unique id behind `id_or_name` (an id, or a unique's name, case and spaces ignored), "" when none.
+static func unique_id(id_or_name: String) -> String:
+	var cat := SiteLootCatalog.get_default()
+	var u := cat.section("uniques")
+	if u.has(id_or_name):
+		return id_or_name
+	var want := id_or_name.strip_edges().to_lower()
+	for id: String in SiteLootCatalog._ids(u):
+		if String((u[id] as Dictionary).get("name", "")).to_lower() == want:
+			return id
+	return ""
+
+
+static func _unique_key(id_or_name: String) -> String:
+	var id := unique_id(id_or_name)
+	return id if id != "" else "name:" + id_or_name.strip_edges().to_lower()
+
+
+## API for other parts (the bosses part's `boss_claim_relic`): true when the unique (a catalogue id, a catalogue
+## unique's name, or any other named one-of-a-kind thing by its name) has been taken anywhere in the world.
+static func unique_taken(session: Object, id_or_name: String) -> bool:
+	var save := SiteDungeonSave.of(session)
+	return save != null and id_or_name.strip_edges() != "" and SiteLootBook.is_taken(save, _unique_key(id_or_name))
+
+
+## API for other parts: claims a unique for the world before it is minted. False when it was already taken (do not
+## mint it: it exists already); true when claimed now. `where`: a site id or any short tag (saved, for the record).
+static func claim_unique(session: Object, id_or_name: String, where: String) -> bool:
+	var save := SiteDungeonSave.of(session)
+	if save == null or id_or_name.strip_edges() == "":
+		return false
+	var key := _unique_key(id_or_name)
+	if SiteLootBook.is_taken(save, key):
+		return false
+	SiteLootBook.take(save, key, where)
+	return true
+
+
 # ------------------------------------------------------------------ the find
 
 ## record_site_dungeon_progress hook: the first opening of a reward room gives its slice of the manifest; the boss
@@ -142,7 +182,7 @@ static func _grant(session: Object, slot: int, plan: Dictionary, sl: Dictionary,
 			var id := String(id_v)
 			if taking.has(id):
 				continue
-			if cls in ["unique", "keepsake"] and SiteLootBook.is_taken(save, id):
+			if cls in ["unique", "keepsake"] and (SiteLootBook.is_taken(save, id) or (cls == "unique" and SiteLootBook.is_taken(save, _unique_key(String(cat.row("uniques", id).get("name", id)))))):
 				continue
 			if cls == "set" and (held.ids as Dictionary).has(id):
 				continue

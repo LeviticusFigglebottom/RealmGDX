@@ -85,6 +85,21 @@ One purse: `add_site_find` adds coin to the ledger slot's `coin` and goods to `<
 caller then runs `ValleyPurse.reconcile(slot)`, which carries the ledger's change into `ValleySurfaces` (the
 authority) and mirrors it back, the same road `add_loot_hoard`'s coin takes for errands and caravan raids.
 
+## The one registry of uniques (API for the bosses part)
+
+`SiteLootBook.taken` (DUNG 255 `loot.taken`) is the one place that says a one-of-a-kind thing has been taken. The
+bosses part's `BossEncounterSim.boss_claim_relic` mints named relics on its own; to keep a boss relic and a site
+unique from ever being the same thing twice, call before minting:
+
+- `SiteLoot.claim_unique(session, id_or_name, where) -> bool`: true when claimed now (mint it), false when it was
+  taken already (do not). `id_or_name` is a catalogue unique id (`u_wyrmbane`), a catalogue unique's name
+  (`"Wyrmbane"`, case ignored) or any other relic's full name (kept as `name:<lower>`).
+- `SiteLoot.unique_taken(session, id_or_name) -> bool`: the same question without claiming.
+
+A site never grants a unique whose id or name is taken (its alternate, or nothing). Note: the boss sim's relic
+prefixes include "Wyrmbane", the name of this catalogue's dragon-hoard blade; claiming the full relic name only
+blocks that name, so the bosses part should claim `"Wyrmbane"` too when it mints a relic of that prefix, or rename.
+
 ## Hooks in live code (one line each, function-scoped)
 
 | file | function | what |
@@ -111,10 +126,11 @@ LG6); LDGR items carry `craft_profile.db`.
   shower of 60 goods, 3 goods stacks a room, a boss hoard past its cap, a dragon past the ceiling, 5 boss things,
   a unique with no past, a set of one base twice, a kind with no boss hoard, a keepsake reward past the cap, a value
   outside its band, an unknown tool, a dweller's coin past the room cap, more draws than a room holds).
-- `test_db_loot_roller` 13/13: 900 manifests inside every cap; determinism by seed; fault `no_caps` caught; the
+- `test_db_loot_roller` 15/15: 900 manifests inside every cap; determinism by seed; fault `no_caps` caught; the
   dragon's hoard the biggest and bounded; the ledger grant; uniqueness across sites; all 5 sets worn together and
   warding; a tool not twice; a keepsake promised, returned (Gift) and sold (Betray); the save round trip and the old
-  shape; the key ring once a site, the grapnel, the lantern.
+  shape; the key ring once a site, the grapnel, the lantern; the boss hoard once (boss_slain, then the room); the
+  uniques registry API (a name claimed elsewhere is never minted by a site).
 - `test_db_loot_reach` 8/8 (live, region on, ~3 min): see REACH.md.
 - `tools/dungeon_loot` pytest 22/22 (L01-L09 planted faults) and `loot_lint` 0 errors.
 

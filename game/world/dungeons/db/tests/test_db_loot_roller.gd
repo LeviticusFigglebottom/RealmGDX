@@ -12,6 +12,8 @@ extends SceneTree
 ##   LG5 a keepsake's promise is kept in the save; return_keepsake gives it home for the reward; a sold one is settled
 ##   LG6 the save round-trips the loot rows; a save with no loot keeps the old shape
 ##   LG7 the key ring opens one key lock a site without its key; the grapnel opens a door from the barred side
+##   LG9 claim_unique / unique_taken: the one registry other parts (bosses) call before minting a named thing
+##   LG8 the boss hoard is granted once: on boss_slain; the boss room opened after gives nothing more
 ## godot --headless --path game --script res://world/dungeons/db/tests/test_db_loot_roller.gd
 
 const KINDS := ["barrow", "catacomb", "cave", "mine", "ruin_hideout", "sunken_temple", "delve_hold", "spire", "sewer",
@@ -235,5 +237,23 @@ func _initialize() -> void:
 		and bool(c.ok) and (c.steps as Array).size() == 2, "LG7 the key ring opens one lock a site, the grapnel a barred door (and the shortcut behind it)")
 	var lan := SiteLoot.lantern_line(sess, 0, plan, 0)
 	_ok(lan.contains("draught"), "LG7 the lantern tells the level's hidden way: %s" % lan)
+	# LG9: the one registry of uniques: another part claims a name; the site unique of that name is never minted
+	var c1 := SiteLoot.claim_unique(sess, "Rimeglass", "boss:frost_wyrm")
+	var c2 := SiteLoot.claim_unique(sess, "u_rimeglass", "elsewhere")
+	var c3 := SiteLoot.claim_unique(sess, "Frostbane Runeblade", "boss:wight")
+	var ri := SiteLoot._grant(sess, 0, plan_of("ice_cavern", 2, 1), {room = "r7", cp = 0, goods = [], finds = [{cls = "unique", id = "u_rimeglass", alts = []}]}, save, cat)
+	_ok(c1 and not c2 and c3 and SiteLoot.unique_taken(sess, "frostbane runeblade") and SiteLoot.unique_taken(sess, "u_rimeglass") and (ri.finds as Array).is_empty(),
+		"LG9 claim_unique / unique_taken: a name claimed by another part is taken once, and the site never mints it")
+	# LG8: the boss hoard, once: on boss_slain, then its room gives nothing more
+	var bplan := plan_of("lair", 3, 2, "great_beast")
+	var bsite := String(bplan.site_id)
+	var n0 := led.list_items(0).size()
+	var bs := SiteLoot.after_progress(sess, 0, bsite, "slay", "2/boss/cave_bear", bplan, {ok = true, first = true, events = ["boss_slain"]})
+	var n1 := led.list_items(0).size()
+	var br := SiteLoot.after_progress(sess, 0, bsite, "loot_reward", "boss", bplan, {ok = true, first = true, events = ["looted"]})
+	print("     " + " ".join(PackedStringArray(bs.get("lines", []))))
+	_ok(bool(bs.get("boss", false)) and n1 - n0 == (bs.finds as Array).size() and (bs.finds as Array).size() >= 1 and SiteLootBook.boss_taken(save, bsite)
+		and (br.finds as Array).is_empty() and (br.lines as Array).has(cat.text("boss_taken")) and led.list_items(0).size() == n1,
+		"LG8 the boss slain gives the kind's hoard (%d things, %d cp) once; its room then says it is already yours" % [(bs.finds as Array).size(), int(bs.cp)])
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [passes, passes + fails, fails])
 	quit(0 if fails == 0 else 1)
