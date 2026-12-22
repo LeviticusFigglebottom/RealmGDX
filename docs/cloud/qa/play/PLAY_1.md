@@ -243,7 +243,9 @@ Card policy: fight/challenge/raid/lesson first; never join/hire. Run 1 is below;
 fallen for two game hours (the driver read the lock-on list without its `valid` flag - a driver fault, fixed in
 `qa_play_lib.gd foes()`); the barrow, the wolf den, the defeat and the healer were therefore **not reached by the
 fighter in run 1** (the explorer was downed in the barrow, see above). A re-run with the fix is noted at the end if
-it finished.
+finished. It did not finish in the time box: the re-run with the fix (run 2) repeated run 1 line for line up to the
+mill road at 19:10 (the same five forge presses, the same toasts: the drivers are deterministic on seed 11), and
+was stopped there. Running `qa_play_fighter.gd` to the end is the next step.
 
 ### Timeline (run 1)
 
