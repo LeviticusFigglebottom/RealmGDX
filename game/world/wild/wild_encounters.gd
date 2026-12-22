@@ -21,6 +21,8 @@ extends RefCounted
 ##                    through that spawn yet: see docs/cloud/y/ENCOUNTERS.md).
 ##   left behind      an encounter not spoken to wanders off after pacing.lifetime_min game minutes or when the
 ##                    player is pacing.leave_behind_m away; that too is logged ("passed") and talked of.
+##   save and load    the encounter waiting (or being fought) is saved with the slot's log and stands again after a load
+##                    (_sync_live, _take_up); one already answered is not.
 ## Other providers may offer `encounter_hooks(lv, pos)`; the hook's source hears `on_encounter_outcome`.
 ## Per player slot (lv.local_slot); state lives in the session's WildEncounterLog. No raw RNG: RealmRng only.
 
@@ -90,13 +92,17 @@ func on_valley_tick(lv: Node, _dt: float) -> void:
 	var st := log.slot(slot)
 	var pos: Vector3 = (pa as Node3D).global_position
 	var now := now_min(lv)
+	now = _sync_live(lv, log, slot, now)             # a load brings its own encounter, or nobody
 	if float(st["last_min"]) < 0.0 or now < float(st["last_min"]):
 		st["last_min"] = now                         # a new journey, or the valley clock went back (a load)
 	var p := _pacing()
 	var prev: Vector3 = _last_pos.get(slot, Vector3.INF)
 	_last_pos[slot] = pos
 	log.add_play(slot, _dt)                          # the slot's play clock (the no-repeat window runs on it)
-	var in_town := bool(town_at(lv, pos)["in_town"])
+	var town := town_at(lv, pos)
+	var in_town := bool(town["in_town"])
+	if in_town and int(town["town_idx"]) > 0:         # an outlying town: the road out of it starts quiet
+		log.hold(slot, WildEncounterDirector.hold_s(WildEncounterDirector.doc(), "town", rate_of(s)))
 	var jumped := false
 	if prev.is_finite():
 		var step := Vector2(pos.x - prev.x, pos.z - prev.z).length()
@@ -153,7 +159,8 @@ func check(lv: Node, pos: Vector3, now: float) -> Dictionary:
 	var seed := _seed(s)
 	var rate := rate_of(s) * scout_rate(s, slot)   # cloud SK: scouting.encounter_rate_mult
 	var view := {"walked_m": st["walked_m"], "now_min": now, "last_m": st["last_m"], "last_min": st["last_min"],
-		"checks": st["checks"], "memory": st["memory"], "play_s": float(st.get("play_s", 0.0)), "last_play_s": float(st.get("last_play_s", 0.0))}
+		"checks": st["checks"], "memory": st["memory"], "play_s": float(st.get("play_s", 0.0)), "last_play_s": float(st.get("last_play_s", 0.0)),
+		"hold_until_s": float(st.get("hold_until_s", 0.0))}
 	var place := place_info(lv, pos)
 	_track_direction(slot, place)
 	var du := WildEncounterDirector.due(d, view, rate, seed, slot)
@@ -246,7 +253,7 @@ func _make(lv: Node, kind: String, read: Dictionary, place: Dictionary, hook: Di
 	var d := WildEncounterDirector.doc()
 	var spec: Dictionary = (d.get("kinds", {}) as Dictionary).get(kind, {})
 	var ctx: Dictionary = read["ctx"]
-	var c := WildEncounterDirector.cast(d, kind, ctx, _seed(s), slot, n)
+	var c := WildEncounterDirector.cast_hook(WildEncounterDirector.cast(d, kind, ctx, _seed(s), slot, n), hook)
 	var cs: Dictionary = spec.get("cast", {})
 	if (cs.has("monster") and String(c.get("monster", "")) == "") or (cs.has("quarry") and String(c.get("quarry", "")) == ""):
 		return {}
@@ -298,6 +305,8 @@ func _vars(lv: Node, kind: String, spec: Dictionary, c: Dictionary, read: Dictio
 	v["wanted"] = String(tx.get("wanted", "")) if float(facts.get("infamy", 0.0)) > 0.0 else String(tx.get("not_wanted", ""))
 	v["news"] = _news(w, facts, v)
 	for k: Variant in (hook.get("facts", {}) as Dictionary).keys():
+		if String(k) == "species":                     # an id, not a word: cast_hook has cast it, its name is set above
+			continue
 		v[String(k)] = (hook["facts"] as Dictionary)[k]
 	return v
 
@@ -516,6 +525,100 @@ func roads(lv: Node) -> Dictionary:
 
 func live_of(slot: int) -> Dictionary:
 	return _live.get(slot, {})
+
+
+## The save's side of the live encounter: the log reads it from here when a save is made, and what a load brought is
+## taken up on the first tick after it. Keeps what the save needs and only the valley knows: the age, the fighters.
+## Returns the minute it is: a load turns the sky at once but the valley clock reads the sky after this tick, so it is
+## asked again here (an age worked out from the hour of the journey left behind would be hours off).
+func _sync_live(lv: Node, log: WildEncounterLog, slot: int, now: float) -> float:
+	log.hold_live(_live)
+	if log.has_loaded(slot):
+		var ad: Variant = lv.get(&"ai_director")
+		if ad is Object and is_instance_valid(ad) and (ad as Object).get(&"clock") is ValleyClock:
+			((ad as Object).get(&"clock") as ValleyClock).advance(0.0)
+			now = now_min(lv)
+		_take_up(lv, slot, log.take_loaded(slot), now)
+	var e: Dictionary = _live.get(slot, {})
+	if e.is_empty():
+		return now
+	e["age_min"] = maxf(0.0, now - float(e["born_min"]))
+	if not e.has("sid"):
+		e["sid"] = _sid(lv)
+	if String(e["state"]) == "fighting":
+		var stand: Dictionary = {}
+		var targets := _targets(lv)
+		for fid: Variant in e["fighters"]:
+			var f: Dictionary = targets.get(String(fid), {})
+			if f.is_empty() or String(f.get("state", "")) == "flee":
+				stand[fid] = {"gone": true}
+			else:
+				stand[fid] = {"hp_m": roundi(float(f.get("hp", 0.0)) * 1000.0), "at": f.get("pos", e["pos"])}
+		e["stand"] = stand
+	return now
+
+
+## A load happened: whoever stood on the road of the journey left behind goes, unrecorded (that journey is not this
+## one), and the saved encounter stands where it stood. A fight goes on with those who still stood, as hurt as they
+## were and where they were: the dead stay dead and the choice is not paid or booked again.
+func _take_up(lv: Node, slot: int, row: Dictionary, now: float) -> void:
+	var cur: Dictionary = _live.get(slot, {})
+	if _on_the_field(lv, cur) and RealmRng.canonical_json(WildEncounterLog.pack_live(cur)) == RealmRng.canonical_json(row):
+		return                                          # a load that failed put the same journey back: its fight goes on
+	_clear(lv, slot)
+	for d: Dictionary in [_last_pos, _trip_seen, _next_check, _last_s]:
+		d.erase(slot)                                   # the walk starts from where the save puts him down
+	var e := WildEncounterLog.unpack_live(row)
+	if e.is_empty() or _spec(String(e["kind"])).is_empty():
+		return
+	e["born_min"] = now - float(e["age_min"])
+	_live[slot] = e
+	if not is_country(lv) and int(e["sid"]) != _sid(lv):
+		_leave_behind(lv, slot, e)                      # saved on arrival in another town's valley, on the same ground
+	elif String(e["state"]) == "fighting":
+		_resume_fight(lv, slot, e)
+	else:
+		_build_bodies(lv, e)
+
+
+func _resume_fight(lv: Node, slot: int, e: Dictionary) -> void:
+	var c: Dictionary = {}
+	for c_v: Variant in _spec(String(e["kind"])).get("choices", []):
+		if String((c_v as Dictionary).get("id", "")) == String(e["fight_choice"]):
+			c = c_v
+	var rows: Array = e["rows"]
+	e.erase("rows")
+	e["fight_won"] = c.get("won", {})
+	e["dead"] = {}
+	var want := 0
+	for i in rows.size():
+		var fid := _fighter_id(slot, e, i)
+		(e["fighters"] as Array).append(fid)
+		if bool((rows[i] as Dictionary).get("dead", false)):
+			e["dead"][fid] = true
+		elif not bool((rows[i] as Dictionary).get("gone", false)):
+			want += 1
+	if want > 0 and _spawn_fighters(lv, slot, e, rows).is_empty():
+		_leave_behind(lv, slot, e)                      # no field to stand them on: not a fight won
+
+
+## Whether the encounter's fighters are on the field now, the fallen too.
+static func _on_the_field(lv: Node, e: Dictionary) -> bool:
+	var targets := _targets(lv)
+	for fid: Variant in e.get("fighters", []):
+		if targets.has(String(fid)):
+			return true
+	return false
+
+
+static func _targets(lv: Node) -> Dictionary:
+	var ce: Variant = lv.get(&"combat_encounters")
+	return (ce as Object).get(&"_targets_by_id") if ce is Object and is_instance_valid(ce) else {}
+
+
+static func _sid(lv: Node) -> int:
+	var s: Object = lv.get(&"session")
+	return int(s.get(&"active_settlement_id")) if s != null else 0
 
 
 func _tick_live(lv: Node, slot: int, pos: Vector3, now: float) -> void:
@@ -816,9 +919,29 @@ func _notify_hook(lv: Node, e: Dictionary, choice_id: String, out: Dictionary) -
 # ------------------------------------------------------------------ fights with bodies
 
 func _start_fight(lv: Node, slot: int, e: Dictionary, c: Dictionary) -> bool:
+	var ids := _spawn_fighters(lv, slot, e)
+	if ids.is_empty():
+		return false
+	e["fighters"] = ids
+	e["fight_choice"] = String(c["id"])
+	e["fight_won"] = c.get("won", {})
+	e["dead"] = {}
+	e["state"] = "fighting"
+	_clear_bodies(e)                                # the placeholders give way to the fighters
+	_toast(lv, WildEncounterDirector.fill(String(c.get("outcome", "")), e["vars"]))
+	return true
+
+
+static func _fighter_id(slot: int, e: Dictionary, i: int) -> String:
+	return "wild_%d_%d_%d" % [slot, int(e["id"]), i]
+
+
+## The encounter's fighters set on the field, closing in; returns their ids. `rows` (a load: one per fighter, in
+## order): {dead | gone} is not set down again, {hp_m, at} stands there with that health.
+func _spawn_fighters(lv: Node, slot: int, e: Dictionary, rows: Array = []) -> Array:
 	var ce: Object = lv.get(&"combat_encounters")
 	if ce == null or not is_instance_valid(ce) or not ce.has_method(&"spawn_battle_fighter"):
-		return false
+		return []
 	var fs: Dictionary = _spec(String(e["kind"])).get("fighters", {})
 	var brains: Array = fs.get("brains", ["bandit_skirmisher"])
 	var names: Array = fs.get("names", [])
@@ -828,8 +951,13 @@ func _start_fight(lv: Node, slot: int, e: Dictionary, c: Dictionary) -> bool:
 	for i in n:
 		var ang := TAU * float(i) / float(n)
 		var at := center + Vector3(cos(ang), 0.0, sin(ang)) * BODY_SPACING_M * 1.5
+		var row: Dictionary = rows[i] if i < rows.size() else {}
+		if bool(row.get("dead", false)) or bool(row.get("gone", false)) or (not rows.is_empty() and i >= rows.size()):
+			continue
+		if row.get("at") is Vector3:
+			at = row["at"]
 		at.y = _ground(lv, at.x, at.z, center.y)
-		var fid := "wild_%d_%d_%d" % [slot, int(e["id"]), i]
+		var fid := _fighter_id(slot, e, i)
 		var kit: Dictionary = (WildEncounterDirector.doc().get("fighter_kits", {}) as Dictionary).get(String(brains[i]), {})
 		var spec := kit.duplicate()
 		spec.merge({
@@ -844,17 +972,11 @@ func _start_fight(lv: Node, slot: int, e: Dictionary, c: Dictionary) -> bool:
 			continue
 		f["aggro"] = true
 		f["state"] = "chase"
+		if row.has("hp_m"):
+			f["hp"] = clampf(float(row["hp_m"]) / 1000.0, 1.0, float(f["max_hp"]))
+			(f["actor"] as EncounterActor).vitals.hp = f["hp"]
 		ids.append(fid)
-	if ids.is_empty():
-		return false
-	e["fighters"] = ids
-	e["fight_choice"] = String(c["id"])
-	e["fight_won"] = c.get("won", {})
-	e["dead"] = {}
-	e["state"] = "fighting"
-	_clear_bodies(e)                                # the placeholders give way to the fighters
-	_toast(lv, WildEncounterDirector.fill(String(c.get("outcome", "")), e["vars"]))
-	return true
+	return ids
 
 
 func _tick_fight(lv: Node, slot: int, e: Dictionary, pos: Vector3) -> void:
@@ -938,7 +1060,8 @@ func _build_bodies(lv: Node, e: Dictionary) -> void:
 	var at: Vector3 = e["pos"]
 	var world: Object = lv.get(&"world") as Object
 	var pa: Variant = lv.get(&"player_actor")
-	var face := StandIns.yaw_to(at, (pa as Node3D).global_position) if pa is Node3D else 0.0
+	var face := float(e["face"]) if e.has("face") else StandIns.yaw_to(at, (pa as Node3D).global_position) if pa is Node3D else 0.0
+	e["face"] = face                                # after a load they stand as they stood, wherever he comes from
 	var fwd := Vector3(sin(face), 0.0, cos(face))
 	var side := Vector3(fwd.z, 0.0, -fwd.x)
 	var si := StandIns.make(lv, "WildEncounter_%d" % int(e["id"]))
