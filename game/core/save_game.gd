@@ -678,7 +678,7 @@ static func _parse_header_v2(data: PackedByteArray, pos_ref: Array, env: Diction
 	return {"ok": true}
 
 
-static func _check_sections(chunk: Dictionary, spec: Dictionary, env: Dictionary) -> Dictionary:
+static func _check_sections(chunk: Dictionary, spec: Dictionary, env: Dictionary, keep: bool = true) -> Dictionary:
 	var unp := unpack_sections(chunk["payload"])
 	if not bool(unp["ok"]):
 		return _err(String(unp["code"]), String(unp["error"]))
@@ -711,7 +711,7 @@ static func _check_sections(chunk: Dictionary, spec: Dictionary, env: Dictionary
 			return _err("slot_range", "%s: section for slot %d but player_slot_count = %d" % [tag, key, slot_count])
 		elif key >= SHARED_SECTION:
 			return _err("slot_range", "%s: section key %d is not a player slot" % [tag, key])
-		if (fl & F_JSON) != 0:
+		if (fl & F_JSON) != 0 and keep:
 			var dec := decode_json_payload(s["payload"])
 			if not bool(dec["ok"]):
 				return _err("json", "%s section %s: %s" % [tag, label, dec["error"]])
@@ -744,10 +744,10 @@ static func _check_pslt(chunk: Dictionary, env: Dictionary) -> Dictionary:
 	return {"ok": true}
 
 
-## `keep` false: the same checks to the last one, but nothing of the contents is held on to: a chunk is {tag, version,
-## flags, crc, offset, bytes, migrated}, without its payload, sections or decoded JSON. A decoded save is about ten
+## `keep` false: the header, every length, flag, version and checksum, but the JSON is not decoded and nothing of the
+## contents is held on to: a chunk is {tag, version, flags, crc, offset, bytes, migrated}. A decoded save is about ten
 ## times its file (a land at war: 57 MB on the disk, 490 MB decoded), so whoever only asks "is it whole, and what does
-## its header say" reads it this way.
+## its header say" reads it this way. A load always decodes.
 static func read_envelope(data: PackedByteArray, migrations: Dictionary = {}, keep: bool = true) -> Dictionary:
 	_ensure_tables()
 	var mig_map := DEFAULT_MIGRATIONS if migrations.is_empty() else migrations
@@ -903,10 +903,10 @@ static func read_envelope(data: PackedByteArray, migrations: Dictionary = {}, ke
 		if (flags & F_LZ4) != 0:
 			(env["warnings"] as Array).append("%s: LZ4-compressed payload not decoded by reader (CRC checked)" % tag)
 		elif (flags & F_SECTIONED) != 0:
-			var sc_res := _check_sections(chunk, spec, env)
+			var sc_res := _check_sections(chunk, spec, env, keep)
 			if not bool(sc_res["ok"]):
 				return sc_res
-		elif (flags & F_JSON) != 0:
+		elif (flags & F_JSON) != 0 and keep:
 			var dec := decode_json_payload(chunk["payload"])
 			if not bool(dec["ok"]):
 				return _err("json", "%s: %s" % [tag, dec["error"]])
@@ -1193,7 +1193,8 @@ static var _memo: Dictionary = {}
 static var _memo_mutex := Mutex.new()
 
 
-static func validate_file(path: String, migrations: Dictionary = {}) -> Dictionary:
+## `take`: for the one who asks last (a load): what is remembered is handed over, not copied, and nothing is kept.
+static func validate_file(path: String, migrations: Dictionary = {}, take: bool = false) -> Dictionary:
 	var abs_p := _abs_path(path)
 	_heal_file(abs_p)
 	if not FileAccess.file_exists(abs_p):
@@ -1209,7 +1210,10 @@ static func validate_file(path: String, migrations: Dictionary = {}) -> Dictiona
 		hc.update(data)
 		key = "%s|%d|%s" % [abs_p, data.size(), hc.finish().hex_encode()]
 		_memo_mutex.lock()
-		var hit: Dictionary = _memo.duplicate(true) if key == _memo_key else {}
+		var hit: Dictionary = (_memo if take else _memo.duplicate(true)) if key == _memo_key else {}
+		if take:
+			_memo_key = ""
+			_memo = {}
 		_memo_mutex.unlock()
 		if not hit.is_empty():
 			hit["mtime"] = mtime
@@ -1220,7 +1224,7 @@ static func validate_file(path: String, migrations: Dictionary = {}) -> Dictiona
 	var env: Dictionary = res["envelope"]
 	var serial := int((env["header"] as Dictionary).get("save_serial", -1))
 	var out := {"ok": true, "path": abs_p, "code": "", "error": "", "envelope": env, "mtime": mtime, "serial": serial}
-	if key != "":
+	if key != "" and not take:
 		var keep := out.duplicate(true)
 		_memo_mutex.lock()
 		_memo_key = key
@@ -1248,9 +1252,9 @@ static func validate_or_backup(path: String) -> Dictionary:
 
 ## Loads and validates a save file; if primary is corrupt or truncated, automatically recovers from .bak
 ## (or explicit backup_path, e.g. ironman.prev.rlmsav).
-static func load_file_with_recovery(path: String, backup_path: String = "", migrations: Dictionary = {}) -> Dictionary:
+static func load_file_with_recovery(path: String, backup_path: String = "", migrations: Dictionary = {}, take: bool = false) -> Dictionary:
 	var abs_p := _abs_path(path)
-	var primary := validate_file(abs_p, migrations)
+	var primary := validate_file(abs_p, migrations, take)
 	if bool(primary["ok"]):
 		return {
 			"ok": true,
@@ -1266,7 +1270,7 @@ static func load_file_with_recovery(path: String, backup_path: String = "", migr
 	var bak_code := ""
 	var bak_error := ""
 	if FileAccess.file_exists(bak_p):
-		var bak := validate_file(bak_p, migrations)
+		var bak := validate_file(bak_p, migrations, take)
 		if bool(bak["ok"]):
 			return {
 				"ok": true,
