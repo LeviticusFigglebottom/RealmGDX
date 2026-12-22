@@ -4,9 +4,7 @@
 
 | Part | Branch | Commit | State | Gates | PC must look at |
 | --- | --- | --- | --- | --- | --- |
-| all parts merged: 37 kinds, arena, bank, brew, own, rhythm, sizes | `claude/cloud-ct-work` | `f99a8bcf` | WIP (journey test being finished) | town_lint 37 kinds 0 findings (C01-C13, floor 30 in data CI); model 19/19, kinds1 367, kinds2 528, kinds3 202, sizes 49, bank 94, arena 56, own 50, own_card 17: all pass; theme_lint, save_audit, l10n, input_lint, fork_drift clean; datalint: 510 U201 inherited from `cloud-s-interiors` (dungeon blueprints, clean on u-all and overhaul-integration) | Belorgard's seven business spots (section below, once the journey is green) |
-| kinds batch 1 (14), 2 (10), 3 (9); bank+changer (2); arena (1); +general shop | `claude/cloud-ct-kinds1/2/3`, `-bank`, `-arena` | merged | done | as above | - |
-| rhythm and sizes; own a business | `claude/cloud-ct-rhythm`, `-own` | merged | done | as above | - |
+| town life: 37 kinds, arena, bank, brew, own, rhythm, sizes, Belorgard's seven, the city walk | `claude/cloud-ct-work` (on the tip of `cloud-z-all` 7e1c3003, with u-all, overhaul-integration, s-interiors) | `ec5d7207` | WIP (city walk being re-run) | Godot: model 19, kinds1 367, kinds2 528, kinds3 202, sizes 50, bank 94, arena 56, own 50, own_card 17, brew_live 8, **journey 19/19 driven as a player** (buttons from Title, keys through `Input.parse_input_event`, QA's run, card clicks); data CI 78 gates pass, 4 fail: datalint (510 U201), dungeon_blueprints B01, mod_lint spec cover (19 files) all inherited from `cloud-s-interiors` (fail on its own tip), input_lint fixed here; theme_lint, save_audit, l10n, input_lint --strict-raw, fork_drift clean | `docs/cloud/ct/PHOTOS.md`: Belorgard's seven business spots, times and the look wanted |
 
 ## Log
 
@@ -27,3 +25,10 @@
   to the kind it was built for; region towns now take the world's facts (water, coast, walls, war) through
   `TownSizes`. Found and NOT fixed (other lanes): `datalint` 510 U201 errors on `origin/claude/cloud-s-interiors`
   dungeon blueprint props (lane S).
+- 12:30 UTC: INBOX 04:30 ET orders read (AUDIT1_ORDERS.md). Journeys now driven as QA drives (`game/tests/townlife/
+  town_drive.gd`); the Flagon fallback that called `action_rest_tavern` is gone (the inn's bed is used by its card).
+  First-hour budget (item 7): the rhythm's bells stay silent until the player has first used a business; town life
+  shows nothing else unasked (a business speaks only when walked to and E is pressed). Merged `cloud-z-all` tip
+  7e1c3003 (it now tracks `.uid` files: ours committed too). No walked city exists (region on, seed 11: three
+  hamlets): the 30-kind walk lays a planned city's records into the live valley through `town_life_extra_towns`
+  (scaffolding, named in the test); a siege there through `town_life_crises`.
