@@ -20,6 +20,8 @@ const GRANARY_REACH_M := 6.5
 const BOARD_REACH_M := 3.0
 const STALL_REACH_M := 2.6
 const GUARD_REACH_M := 3.0
+const ARREST_CARD_LEAVE_M := 8.0          # walked this far from the guard, his arrest card is put away
+const RESIST_GRACE_S := 4.0              # after "Resist" the guard comes at you again this many seconds later
 
 var player_slot := 0
 var valley: Node = null                  # LivingValley (session, hud, ai_director, world, player_actor)
@@ -28,6 +30,7 @@ var _card_kind := ""                     # granary | board | stall | arrest
 var _card_ctx: Dictionary = {}
 var _tick_acc := 0.0
 var _announced_arrest := 0
+var _resist_grace := 0.0
 var _proclaimed_seen := 0
 var _last_proclaim_head := ""
 var _board_day := -1
@@ -286,8 +289,14 @@ func open_arrest() -> Dictionary:
 			choices.append(_arrest_row(String(m.id), String(m.label), r))
 	_card_kind = "arrest"
 	_ensure_card()
+	var facts: Array = []
+	if String(r.get("charge_words", "")) != "":
+		# The one wanted record's charge sheet: every crime the town can put to you, named, and what it costs.
+		facts.append({"k": "Charged with", "v": String(r.charge_words)})
+		facts.append({"k": "Fine", "v": "%d %s" % [int(r.get("fine", 0)), ValleyDeeds.COIN_WORD]})
+	facts.append({"k": "Your purse", "v": "%d %s" % [int(r.get("purse", 0)), ValleyDeeds.COIN_WORD]})
 	return _card.present({"title": String(r.guard.guard_name), "subtitle": "The watch of Belorgard",
-		"body": "\n".join(r.lines), "facts": [{"k": "Your purse", "v": "%d %s" % [int(r.get("purse", 0)), ValleyDeeds.COIN_WORD]}],
+		"body": "\n".join(r.lines), "facts": facts,
 		"choices": choices, "show_hints": true, "realm_material": "forge_iron"})
 
 
@@ -351,6 +360,12 @@ func _on_choice(id: String) -> void:
 				law.on_arrest(player_slot, r)        # cloud X B2: a fine answers the bounty; going quietly is a cell and time
 			if bool(r.get("ok", false)) and not (r.lines as Array).is_empty():
 				_toast(String(r.lines[0]))
+			if law != null and bool(r.get("ok", false)) and String(r.get("outcome", "")) == "combat":
+				# Resisting costs (AUDIT_1 item 9): a charge of its own and a higher bounty, the guard's blow, and he
+				# keeps after you (the card comes back once you have had RESIST_GRACE_S to run).
+				var rs := law.resist(player_slot, int((r.get("guard", {}) as Dictionary).get("guard", 0)), pos, observers())
+				_toast(String(rs.get("line", "")))
+				_resist_grace = RESIST_GRACE_S
 			if bool(r.get("paid", false)):
 				_toast("You count %d %s into the guard's hand. Your purse holds %d." % [int(r.fine), ValleyDeeds.COIN_WORD, int(r.purse)])
 
@@ -446,6 +461,12 @@ func _law_holds(dl: Object, pos: Vector3) -> bool:
 		var a: Object = res.call(&"agent", String(g.guard_key))
 		if a != null and not (StringName(a.get(&"phase")) in [&"indoors", &"away"]):
 			gpos = a.get(&"pos") as Vector3        # a guard indoors does not see through walls
+	# Giving yourself up: at the assize the court has you, and the watch lets you go before it (ValleyLawLife).
+	var life := ValleyLawLife.of(valley)
+	if life != null and pos != Vector3.INF:
+		var pl: Dictionary = life.places(valley)
+		if pl.has("court") and Vector2(pos.x - (pl.court as Vector3).x, pos.z - (pl.court as Vector3).z).length() <= ValleyLawLife.COURT_HOLD_M:
+			return true
 	return law.holds_watch(player_slot, pos, gpos)
 
 
@@ -512,6 +533,7 @@ func tick(dt: float) -> void:
 		pursuit.release(_residents())
 	else:
 		pursuit.tick(dt, dl, _residents(), pos)
+	_resist_grace = maxf(0.0, _resist_grace - dt)
 	_tick_acc += dt
 	if _tick_acc < 0.5:
 		return
@@ -535,15 +557,20 @@ func tick(dt: float) -> void:
 			_last_proclaim_head = head
 			_toast("A proclamation is nailed to the notice board: %s" % String((bd.proclamations[0] as Dictionary).title))
 	var g: Dictionary = dl.arrest_goal(player_slot)
+	var res := _residents()
+	var agent: Object = res.call(&"agent", String(g.guard_key)) if res != null and not g.is_empty() else null
+	# The arrest card is a word with the guard at your side: with no warrant left, or once you have walked off from
+	# him, it is put away (he comes after you again).
+	if _card_kind == "arrest" and is_card_open() and pos != Vector3.INF \
+			and (g.is_empty() or (agent != null and (agent.get(&"pos") as Vector3).distance_to(pos) > ARREST_CARD_LEAVE_M)):
+		close_card()
 	if g.is_empty():
 		_announced_arrest = 0
 		return
 	if _announced_arrest != int(g.cause):
 		_announced_arrest = int(g.cause)
 		_toast("%s of the watch is asking after you." % String(g.guard_name))
-	if is_card_open() or pos == Vector3.INF or law_hold:
+	if is_card_open() or pos == Vector3.INF or law_hold or _resist_grace > 0.0:
 		return
-	var res := _residents()
-	var agent: Object = res.call(&"agent", String(g.guard_key)) if res != null else null
 	if agent != null and (agent.get(&"pos") as Vector3).distance_to(pos) <= GUARD_REACH_M:
 		open_arrest()
