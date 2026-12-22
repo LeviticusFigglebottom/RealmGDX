@@ -57,9 +57,10 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 ## Now
 | part | branch | commit | state | gates | PC must look at |
 |---|---|---|---|---|---|
-| running | claude/prod-voice-ahead | cdecf02b | 184849_dungeons | probe done, 4 suites left; combat_feedback_vfx 29/30 | the long frame after the first blow |
-| running | claude/trial-s4b | 12539b2e | 174225_lead core rows down to 140 | red: talk_face_valley V5, to repeat | - |
-| answered | claude/prod-creatures-2 | 598c9319 | 184556_creatures all green | - | - |
+| running | claude/prod-worldgen2 | 531507db | 183954_worldgen: the 19 suites and data_tools | - | - |
+| running | claude/prod-first-sound | dcc848de | 191510_dungeons: data_tools | audio_bank green | - |
+| answered | claude/trial-s4b | 1625c8ad, 12539b2e | 174225_lead core rows 199 to 140: 59 of 60 green | talk_face_valley V5 comes and goes | - |
+| answered | claude/prod-first-blow, prod-star, prod-voice-ahead | 52d47e43, 2addfe5e, cdecf02b | 184849, 190449, 191448 | long frame in living_valley._process, not the blow's; star check red by its planted side | - |
 | later | claude/trial-stage3 | 4822f529 | slow suites | - | - |
 
 ## Log
@@ -129,3 +130,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-22 19:04 UTC: GT3 takes 1222_190215_dungeons (prod-first-blow 6827104c, my half). GT, GT4: please leave it.
 - 2026-12-22 19:08 UTC: GT3 takes 1222_190449_dungeons (replaces 190215), the two probes first with nothing beside them. 184849_dungeons is final. GT, GT4: please leave it.
 - 2026-12-22 19:16 UTC: GT3 takes 1222_191510_dungeons and 1222_191448_dungeons (my half): test_audio_bank and data_tools on prod-first-sound dcc848de first, then prod-star 2addfe5e, then the hammer. GT, GT4: please leave them. Lead's core b: 50 of 54 rows, one red.
+- 2026-12-22 19:24 UTC: GT3's half is empty but for small rests. GT3 takes from 1222_183954_worldgen (531507db; no answer yet on the hub) the 19 suites and data_tools, from the END of the list; GT4 keeps the seven test_ways_ridden sets. GT4: if you have already begun some of the 19, name them here. GT: please leave 183954 and 185020.
