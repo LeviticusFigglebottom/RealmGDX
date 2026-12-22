@@ -278,8 +278,8 @@ func _flash_star(at: Vector3, screen_frac: float, life := 0.1) -> int:
 			2: off = -right
 			3: off = up
 			4: off = -up
-		_cubes.append({"pos": at + off * edge * 0.74, "vel": Vector3.ZERO, "life": life * (1.0 if k == 0 else 0.7), "max_life": life * (1.0 if k == 0 else 0.7),
-			"size": edge * (1.0 if k == 0 else 0.5), "color": COLOR_FLASH, "hang": 1.0, "cool": COLOR_BLOCK_METAL, "fixed_size": true, "mid": at})
+		_cubes.append({"pos": at + off * edge * 0.6, "vel": Vector3.ZERO, "life": life * (1.0 if k == 0 else 0.7), "max_life": life * (1.0 if k == 0 else 0.7),
+			"size": edge * (1.0 if k == 0 else 0.4), "color": COLOR_FLASH, "hang": 1.0, "cool": COLOR_BLOCK_METAL, "fixed_size": true, "mid": at})
 		made += 1
 	return made
 
@@ -690,7 +690,7 @@ func step(dt: float) -> void:
 			cap *= clampf((from_lens - NEAR_CULL_M) / (NEAR_SHRINK_M - NEAR_CULL_M), 0.0, 1.0)
 			var mid: Vector3 = c.get("mid", at)
 			if c.has("mid"):
-				cap *= 1.0 if mid.is_equal_approx(c["pos"] as Vector3) else 0.5      # a star's points are half its heart
+				cap *= 1.0 if mid.is_equal_approx(c["pos"] as Vector3) else 0.4      # a star's points are smaller than its heart
 			if edge > cap:
 				# finer than the grid: it flies, it does not step; and a star is drawn in as one, not five squares apart
 				at = mid + ((c["pos"] as Vector3) - mid) * (cap / edge) if c.has("mid") else c["pos"] as Vector3
