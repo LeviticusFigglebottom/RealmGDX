@@ -75,7 +75,8 @@ static func quiet_bounds(d: Dictionary, rate: float) -> Dictionary:
 	var p := pacing(d)
 	var r := maxf(clamp_rate(rate), 0.001)
 	return {"m": maxf(float(p.get("floor_m", 60.0)), float(p.get("quiet_m", 150.0)) / r),
-		"min": maxf(float(p.get("floor_min", 8.0)), float(p.get("quiet_min", 20.0)) / r)}
+		"min": maxf(float(p.get("floor_min", 8.0)), float(p.get("quiet_min", 20.0)) / r),
+		"play_s": maxf(float(p.get("floor_play_s", 0.0)), float(p.get("quiet_play_s", 0.0)) / r)}
 
 
 ## The chance one check (every check_m walked, once the stretch is over) brings an encounter.
@@ -103,7 +104,8 @@ static func due(d: Dictionary, st: Dictionary, rate: float, world_seed: int, slo
 		return {"due": false, "reason": "rate_zero", "roll": 1.0, "p": 0.0}
 	var q := quiet_bounds(d, r)
 	if float(st.get("walked_m", 0.0)) - float(st.get("last_m", 0.0)) < float(q["m"]) \
-			or float(st.get("now_min", 0.0)) - float(st.get("last_min", 0.0)) < float(q["min"]):
+			or float(st.get("now_min", 0.0)) - float(st.get("last_min", 0.0)) < float(q["min"]) \
+			or (st.has("play_s") and float(st["play_s"]) - float(st.get("last_play_s", 0.0)) < float(q["play_s"])):
 		return {"due": false, "reason": "quiet", "roll": 1.0, "p": 0.0}
 	var pp := check_p(d, r)
 	var roll := RealmRng.draw_f01(world_seed, _ent(slot, SALT_DUE), STREAM, int(st.get("checks", 0)), 0)

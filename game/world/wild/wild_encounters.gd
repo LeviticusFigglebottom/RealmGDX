@@ -118,6 +118,7 @@ func on_valley_tick(lv: Node, _dt: float) -> void:
 	if not party.is_empty():
 		st["last_m"] = st["walked_m"]
 		st["last_min"] = now
+		st["last_play_s"] = float(st.get("play_s", 0.0))
 	if _live.has(slot):
 		var e: Dictionary = _live[slot]
 		if String(e["state"]) == "waiting" and (jumped or not party.is_empty()):
@@ -150,7 +151,7 @@ func check(lv: Node, pos: Vector3, now: float) -> Dictionary:
 	var seed := _seed(s)
 	var rate := rate_of(s)
 	var view := {"walked_m": st["walked_m"], "now_min": now, "last_m": st["last_m"], "last_min": st["last_min"],
-		"checks": st["checks"], "memory": st["memory"]}
+		"checks": st["checks"], "memory": st["memory"], "play_s": float(st.get("play_s", 0.0)), "last_play_s": float(st.get("last_play_s", 0.0))}
 	var place := place_info(lv, pos)
 	_track_direction(slot, place)
 	var du := WildEncounterDirector.due(d, view, rate, seed, slot)
@@ -188,6 +189,7 @@ func check(lv: Node, pos: Vector3, now: float) -> Dictionary:
 	log.remember(slot, kind, _pacing())
 	st["last_m"] = st["walked_m"]
 	st["last_min"] = now
+	st["last_play_s"] = float(st.get("play_s", 0.0))
 	_live[slot] = e
 	_build_bodies(lv, e)
 	return last_draw
@@ -523,8 +525,10 @@ func _tick_live(lv: Node, slot: int, pos: Vector3, now: float) -> void:
 		e["seen"] = true                 # came near enough to see them: only then is their leaving told
 	match String(e["state"]):
 		"waiting":
-			if now - float(e["born_min"]) > float(p.get("lifetime_min", 180.0)) or dist > float(p.get("leave_behind_m", 120.0)):
-				_wander_off(lv, slot, e)
+			if now - float(e["born_min"]) > float(p.get("lifetime_min", 180.0)):
+				_wander_off(lv, slot, e, true)      # they left on their own: told, if they were seen
+			elif dist > float(p.get("leave_behind_m", 120.0)):
+				_wander_off(lv, slot, e, false)     # he walked on past them: he knows, nothing to tell
 		"fighting":
 			_tick_fight(lv, slot, e, pos)
 		_:
@@ -532,11 +536,11 @@ func _tick_live(lv: Node, slot: int, pos: Vector3, now: float) -> void:
 				_clear(lv, slot)
 
 
-func _wander_off(lv: Node, slot: int, e: Dictionary) -> void:
+func _wander_off(lv: Node, slot: int, e: Dictionary, tell := true) -> void:
 	var tx := _texts(String(e["kind"]))
 	var rum := WildEncounterDirector.fill(String(tx.get("rumour_seen", "")), e["vars"])
 	_trace(lv, slot, e, "passed", "passed", rum, 0, "")
-	if bool(e.get("seen", false)):        # QA audit 1: "moved on" toasts for people the player never saw
+	if tell and bool(e.get("seen", false)):        # QA audit 1: "moved on" toasts for people the player never saw
 		_toast(lv, WildEncounterDirector.fill(String((WildEncounterDirector.doc().get("words", {}) as Dictionary).get("toast_wandered", "")), e["vars"]))
 	_notify_hook(lv, e, "passed", {"outcome": "passed"})
 	_clear(lv, slot)
@@ -1017,6 +1021,7 @@ static func travel_encounter(session: Object, slot: int, ent_id: int, tick: int)
 	# last_min is set to the valley clock on the next tick), so nobody waits a few steps past the one just met.
 	st["last_m"] = st["walked_m"]
 	st["last_min"] = -1.0
+	st["last_play_s"] = float(st.get("play_s", 0.0))
 	log.record(slot, {"id": id, "kind": kind, "tick": tick, "road": "", "choice": "travel", "trace": "travelled", "money_delta": 0,
 		"text": text, "rumour": "", "species": String(c.get("species", "")), "count": int(c.get("count", 1)), "where": "travel", "hook": ""}, p)
 	return {"kind": kind, "text": text}

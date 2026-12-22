@@ -53,6 +53,7 @@ func _run() -> void:
 	_hour(d)
 	_country(d)
 	_travel(d)
+	_quiet_play(d)
 
 
 # ------------------------------------------------------------------ the world decides who
@@ -298,6 +299,7 @@ func _walk_played(d: Dictionary, facts: Dictionary, metres: float, rate: float, 
 		(st["recent"] as Dictionary)[String(r["kind"])] = st["play_s"]
 		st["last_m"] = st["walked_m"]
 		st["last_min"] = st["now_min"]
+		st["last_play_s"] = st["play_s"]
 	return out
 
 
@@ -487,3 +489,27 @@ func _travel(d: Dictionary) -> void:
 	_gate("WD12", none and WildEncounterLog.of(s0).entries(0).is_empty(), "rate 0: fast travel meets nobody")
 	_fault("WD12", not kinds.is_empty(), "rate 3 does meet someone", str(kinds.size()))
 	s0.release()
+
+
+## COUNTRY.md: on foot at a sprint the road met someone about once a minute. The play-time stretch keeps it nearer one
+## meeting in three minutes at rate 1 (no two closer than quiet_play_s of play).
+func _quiet_play(d: Dictionary) -> void:
+	var facts := {"on_road": 1.0}
+	var q := D.quiet_bounds(d, 1.0)
+	var encs := _walk_played(d, facts, 12000.0, 1.0, 11, 6.0)
+	var gap := _min_gap(encs)
+	_gate("WD16", float(q["play_s"]) >= 120.0 and encs.size() >= 3 and gap >= float(q["play_s"]) - 0.01,
+		"at rate 1 two meetings are at least %.0f s of play apart (%d in 12 km at 6 m/s, closest %.0f s)" % [float(q["play_s"]), encs.size(), gap])
+	var d0 := d.duplicate(true)
+	(d0["pacing"] as Dictionary)["quiet_play_s"] = 0.0
+	(d0["pacing"] as Dictionary)["floor_play_s"] = 0.0
+	var encs0 := _walk_played(d0, facts, 12000.0, 1.0, 11, 6.0)
+	_fault("WD16", _min_gap(encs0) < float(q["play_s"]), "with no play-time stretch meetings come closer than that",
+		"closest %.0f s, %d meetings" % [_min_gap(encs0), encs0.size()])
+
+
+static func _min_gap(encs: Array) -> float:
+	var g := INF
+	for i in range(1, encs.size()):
+		g = minf(g, float(encs[i]["play_s"]) - float(encs[i - 1]["play_s"]))
+	return g
