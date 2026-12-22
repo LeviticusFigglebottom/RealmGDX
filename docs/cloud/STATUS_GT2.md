@@ -7,10 +7,11 @@
 | answered | claude/trial-stage3 | b033b701 | RES_1222_075632_lead_core.md: 188/193, 3 fail also on base ae62fb98 (crime_chain, phase_r0_ui_triage, ai_round_three timing), 2 load-flaky (rig fp_view, valley_site_dungeon_mount SM8) | 0 SCRIPT ERROR | test_ai_round_three R3-PERF-02 numbers on Windows |
 | answered | claude/trial-stage3 | 295bef01 | RES_1222_094000_lead_core.md: 186/194; NEW config_validator G01 pin (prod-weapons pref); base failures as before; valley_mounts + ai_round_three timing; valley_site_dungeon_mount SM8 flaky | 0 SCRIPT ERROR | valley_mounts ridden-horse tick and ai_round_three numbers on Windows |
 | answered | claude/trial-stage3 | d6028e77 | RES_1222_110734_lead_core.md: 192/194, only ai_round_three and valley_mounts timing budgets (base too) | 0 SCRIPT ERROR | those two numbers on Windows |
-| running | claude/prod-look | d488a9fb | core + overhaul of REQ_1222_122929_look (083226, 100958, 110443, 114147 superseded) | - | - |
+| answered | claude/prod-look | d488a9fb | RES_1222_122929_look_core.md: 187/194; NEW data_packs biome parity, landmarks_dry watermill, draw_call_count 6 MultiMesh without box; overhaul ui_layout FAIL (helm_view) | 0 SCRIPT ERROR | flagon_door crash under load (worker thread propagate_notification) |
 | left | claude/trial-stage3 | - | core of 123958_lead: left per INBOX 07:45 ET (combined tree coming) | - | - |
-| queued | claude/prod-perf-graphics | ca4b03e9 | core of REQ_1222_100708_perf-town2 | - | - |
+| running | claude/prod-perf-graphics | ca4b03e9 | core of REQ_1222_100708_perf-town2 | - | - |
 | queued | claude/prod-nature | a215626b | core of REQ_1222_124642_nature_d | - | - |
+| queued | claude/prod-weapons | 3aecfd70 | core of REQ_1222_132557_weapons | - | - |
 | answered | - | - | 083432_perf core and 090315_look core: pointer to 094000_lead core (INBOX order) | - | - |
 
 ## Log
@@ -49,3 +50,5 @@
 - heartbeat 2026-12-22 13:49 UTC
 - 2026-12-22 14:09 UTC: 122929_look core 187/194
 - heartbeat 2026-12-22 14:09 UTC
+- 2026-12-22 14:26 UTC: RES_1222_122929_look_core.md final. Started core of 100708_perf-town2 (prod-perf-graphics ca4b03e9).
+- heartbeat 2026-12-22 14:26 UTC
