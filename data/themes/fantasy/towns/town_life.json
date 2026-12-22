@@ -83,6 +83,10 @@
   "banned_body": "{keeper} will not serve you after what you did.",
   "act_done": "{text}",
   "caught": "{keeper} catches you at it!",
-  "crisis_prefix": ""
+  "crisis_prefix": "",
+  "settle": "Settle what you owe ({debt} {money})",
+  "settle_hint": "The keeper gave it on trust.",
+  "settled": "You pay the {debt} {money} you owed. \"Good as your word.\"",
+  "owe_first": "{keeper} taps the slate. \"Settle the last first.\""
  }
 }

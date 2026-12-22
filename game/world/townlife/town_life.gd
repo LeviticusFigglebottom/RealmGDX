@@ -330,6 +330,11 @@ func _present_main(lv: Node, extra: String) -> Dictionary:
 			if cost > 0:
 				label += " (%d %s)" % [cost, String(TownCatalog.top().get("money_word", ""))]
 			choices.append({"id": "act:" + String(a["id"]), "text": label, "enabled": bool(e["enabled"]), "hint": String(a.get("hint", ""))})
+	if int(st.get("debt", 0)) > 0 and not banned(st):
+		var dv := v.duplicate()
+		dv["debt"] = int(st["debt"])
+		choices.append({"id": "settle", "text": TownModel.fill(TownCatalog.word("settle"), dv), "enabled": money >= int(st["debt"]),
+			"hint": TownModel.fill(TownCatalog.word("settle_hint"), dv)})
 	for hn: String in handlers.keys():
 		var h: Object = handlers[hn]
 		if h.has_method(&"extra_choices"):
@@ -436,6 +441,9 @@ func choose(lv: Node, id: String) -> Dictionary:
 	elif id.begins_with("sell:"):
 		out = sell(lv, _talk, id.substr(5))
 		_present_sell(lv, String(out.get("text", "")))
+	elif id == "settle":
+		out = settle(lv, _talk)
+		_present_main(lv, String(out.get("text", "")))
 	elif id.begins_with("act:"):
 		out = do_act(lv, _talk, id.substr(4))
 		if not _talk.is_empty() and (_page == "main" or not card_open()):
@@ -525,6 +533,22 @@ func sell(lv: Node, b: Dictionary, good: String) -> Dictionary:
 		"money": String(TownCatalog.top().get("money_word", ""))}), "price": price}
 
 
+## Pays what the slot owes this business (credit taken as the keeper's favour). The keeper warms a little.
+func settle(lv: Node, b: Dictionary) -> Dictionary:
+	var s: Object = lv.get(&"session")
+	var slot := _slot(lv)
+	var st := state_of(lv, b)
+	var owed := int(st.get("debt", 0))
+	if owed <= 0 or money_of(s, slot) < owed:
+		return {"ok": false, "text": ""}
+	pay(lv, -owed)
+	st["debt"] = 0
+	st["till"] = int(st.get("till", 0)) + owed
+	_friend(st, 2)
+	TownLifeLog.of(s).set_biz(slot, String(b["bid"]), st)
+	return {"ok": true, "text": TownModel.fill(TownCatalog.word("settled"), {"debt": owed, "money": String(TownCatalog.top().get("money_word", ""))})}
+
+
 func do_act(lv: Node, b: Dictionary, aid: String) -> Dictionary:
 	var s: Object = lv.get(&"session")
 	var slot := _slot(lv)
@@ -542,6 +566,8 @@ func do_act(lv: Node, b: Dictionary, aid: String) -> Dictionary:
 	if not ok:
 		return {"ok": false, "text": ""}
 	var act: Dictionary = e["act"]
+	if int(st.get("debt", 0)) > 0 and _gives_credit(act):   # no more on credit until the last is paid
+		return {"ok": false, "text": TownModel.fill(TownCatalog.word("owe_first"), vars_of(lv, b))}
 	var role := String(e["role"])
 	var res: Dictionary
 	if String(act.get("handler", "")) != "" and handlers.has(String(act["handler"])):
@@ -564,6 +590,13 @@ func do_act(lv: Node, b: Dictionary, aid: String) -> Dictionary:
 	if role == "thief" and res.get("won", null) == false:
 		text = TownModel.fill(TownCatalog.word("caught"), vars_of(lv, b)) + " " + text
 	return {"ok": bool(res.get("ok", true)), "text": text, "won": res.get("won", null), "role": role, "applied": applied}
+
+
+static func _gives_credit(act: Dictionary) -> bool:
+	for e_v: Variant in (act.get("effects", []) as Array):
+		if e_v is Dictionary and (e_v as Dictionary).has("debt"):
+			return true
+	return false
 
 
 # ------------------------------------------------------------------ effects
