@@ -1,5 +1,5 @@
 # Result 1222_140902_worldgen
-- branch: claude/prod-worldgen2 @ bc60d3950f8e982d5eae1e3c1110affe7171d688; Godot 4.8-beta5 Linux headless (no GPU), isolated XDG_DATA_HOME, 1500 s guard, 3 jobs on 4 cores; answered by GT3 (parts as they finish)
+- branch: claude/prod-worldgen2 @ bc60d3950f8e982d5eae1e3c1110affe7171d688; Godot 4.8-beta5 Linux headless (no GPU), isolated XDG_DATA_HOME, 1500 s guard, 3 jobs on 4 cores; answered by GT3 (all parts done)
 
 ## test_ways_ridden (direct), one run per set
 ### set=0: FAIL (exit 1, 395s), SCRIPT ERROR 0
@@ -148,8 +148,8 @@ SUMMARY 1 FAILED
 | test_region_sites | PASS () | 174 |  |
 | test_region_sweep | PASS () | 328 |  |
 | test_region_callers | PASS (15 checks, 0 failed) | 55 |  |
-| test_region_far | running or queued | - | |
-| test_town_variants | running or queued | - | |
+| test_region_far | PASS () | 206 |  |
+| test_town_variants | PASS () | 13 |  |
 
 test_settlement_dress red lines:
 ```
@@ -166,3 +166,5 @@ FAIL Belorgard's shipped field cache is the one named with the region on and off
 ```
 - test_settlement_dress: the base 97a3168d fails the same two lines (seed 1: 3 breaches there, 1 here; seed 3: 1 breach, the bare plot settlement_hamlet_1_b2, both): so not new, and better by two plots.
 - test_region_pages: the one red line is the same on the base 97a3168d (200 s there). Cause: game/shipped_cache holds field_4fa0e5b5424c790442638d48.bin, but this branch's Belorgard field is keyed bf3cdcfd3d6d463abd1b24de (the user cache this run wrote), so `shipped_cache.find("field", ...)` finds nothing ("shipped -"). The shipped caches are stale for worldgen2's field: rebake with `tools/ci/shipped_cache_check.sh --write` (and bump CONTENT_VERSION if wanted) once the world is final.
+- test_ways_ridden exited by itself in all five sets (275-395 s each): the hang at the end GT saw earlier did not happen on bc60d395.
+- all parts done.
