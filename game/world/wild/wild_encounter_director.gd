@@ -11,7 +11,9 @@ extends RefCounted
 ##           metres that comes up with p = rate * check_m / extra_m (capped at max_check_p). At rate 1 that is
 ##           150 m + about 150 m = about 300 m between encounters.
 ##   loop    each encounter resets the stretch, and its kind goes into the slot's short memory (the last `memory`
-##           kinds are not drawn again), so after a burst the road falls quiet and the next one is something else.
+##           kinds are not drawn again) and is stamped on the slot's play clock (no kind again within
+##           repeat_window_play_min minutes of play: barred()), so after a burst the road falls quiet and the next one
+##           is something else.
 ##           What the player did feeds back as facts (paid tolls draw more toll-takers, killed outlaws fewer, robbed
 ##           travellers bring the watch), and the world's own state (war, famine, lairs) pushes weights, never the
 ##           pacing: a war changes WHO you meet, not how often.
@@ -108,6 +110,23 @@ static func due(d: Dictionary, st: Dictionary, rate: float, world_seed: int, slo
 	return {"due": roll < pp, "reason": "due" if roll < pp else "no_roll", "roll": roll, "p": pp}
 
 
+## The kinds not to draw now: the short memory (the last pacing.memory met) and every kind met less than
+## pacing.repeat_window_play_min minutes of play ago (`recent`: kind -> play seconds when met; `play_s`: the slot's play
+## clock now). Sorted, no duplicates. A window of 0 keeps the short memory only.
+static func barred(p: Dictionary, memory: Array, recent: Dictionary, play_s: float) -> Array:
+	var out: Array = []
+	for k: Variant in memory:
+		if not (String(k) in out):
+			out.append(String(k))
+	var win_s := maxf(0.0, float(p.get("repeat_window_play_min", 0.0))) * 60.0
+	for k: Variant in recent.keys():
+		var ago := play_s - float(recent[k])
+		if ago < win_s and ago >= -1.0 and not (String(k) in out):
+			out.append(String(k))
+	out.sort()
+	return out
+
+
 static func _ent(slot: int, salt: int) -> int:
 	return (salt << 8) ^ (slot & 0xFF)
 
@@ -176,7 +195,7 @@ static func draw(d: Dictionary, facts: Dictionary, hooks: Array, st: Dictionary,
 	var du := due(d, st, rate, world_seed, slot)
 	if not bool(du["due"]):
 		return {"kind": "", "reason": String(du["reason"]), "weights": {}, "hook": {}}
-	var mem: Array = st.get("memory", [])
+	var mem: Array = barred(pacing(d), st.get("memory", []), st.get("recent", {}), float(st.get("play_s", 0.0)))
 	var wts := weights(d, facts, hooks, mem)
 	var k := pick(wts, world_seed, slot, int(st.get("checks", 0)))
 	if k == "":
