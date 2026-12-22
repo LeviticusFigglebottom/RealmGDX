@@ -53,3 +53,6 @@ SUMMARY {"arm":"wpn.short.sickle","enc":"bandits","enemy_swings_per_fight":18.7,
 SUMMARY {"arm":"wpn.blunt.maul","enc":"bandits","enemy_swings_per_fight":15.3,"guard_breaks_per_fight":0.0,"hits_per_fight":7.4,"hits_taken_per_fight":5.2,"mean_hp_left":0.15,"mean_time_s":32.8,"mean_win_s":35.4,"parries_per_fight":0.1,"policy":"skilled","ripostes_per_fight":0.0,"runs":30,"staggers_per_fight":5.0,"win_rate":0.6}
 SUMMARY {"arm":"ash_spear","enc":"bandits","enemy_swings_per_fight":11.9,"guard_breaks_per_fight":0.0,"hits_per_fight":12.1,"hits_taken_per_fight":4.3,"mean_hp_left":0.32,"mean_time_s":29.5,"mean_win_s":30.3,"parries_per_fight":0.2,"policy":"skilled","ripostes_per_fight":2.0,"runs":30,"staggers_per_fight":3.8,"win_rate":0.9}
 ```
+
+## Change (14:22 UTC, from REQ_1222_141521_weapons-point)
+Job 3 (bandits) had only reached run 10 of wpn.blade.great, so it was restarted as `wpn.blade.great,bastard_longsword` (thin and stiletto left out). The two point jobs (thin + stiletto vs aldric and vs bandits, on f2331f51) follow; they are answered in RES_1222_141521_weapons-point.md.
