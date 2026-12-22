@@ -179,22 +179,28 @@ static func apply(p: Dictionary, kind: StringName, t: float, leg_drop_m: float =
 			# Stooped, a chop every 1.8 s (the walk carries the farmer down the row).
 			var u := fposmod(t, 1.8) / 1.8
 			var up := _pulse(u, 0.0, 0.55)
-			# Both hands on the haft, the left above the right (nearer the butt), the blade down and toward the feet when
-			# it bites; raised, the haft comes up level. The tool's head leaves the right fist on the little-finger side
-			# (AiProps.FIT, down), so the grip's axis points back up the haft to the butt. The left hand closes on the haft
-			# above the right, at the tool's own mark (AiProps.FIT grip_l, behind the fist), whatever the body: gear_ik.
-			# Both elbows hang: an elbow lifted out to the side turns the upper arm a quarter round, and its shoulder with it,
-			# out of the yoke. Both fists are within the arms' reach on every body.
-			# The hands are a forearm's length apart. Raised, the fists come up to the breast; the blade is always on the haft's
-			# lower side, half of the way the forearm would have it (AiProps lays it on the wrist's side of the fist).
-			var head := Vector3(0.0, -0.52, 0.85).lerp(Vector3(0.0, 0.5, 0.87), up).normalized()
+			# Both hands on the haft, the left nearer the butt (AiProps.FIT grip_l: gear_ik holds it there), the blade down and
+			# toward the feet when it bites. A fist takes a haft square to the forearm: a haft that runs on in the forearm's own
+			# line, as this one did, breaks the wrist. So the elbows stand out a little and the haft leans across the body, and
+			# the blade sits a quarter round from the wrist (AiProps.FIT roll). Places, turns and elbows are a search's
+			# best: on no body is a wrist bent more than 42 degrees (test_worn_tools WT3).
+			var el := lerpf(-0.54, 0.95, up)
+			var az := lerpf(-0.53, -0.26, up)
+			var head := Vector3(cos(el) * sin(az), sin(el), cos(el) * cos(az))
 			var under := Vector3(0.0, -head.z, head.y)
-			var fist := Vector3(-0.5, 0.5, 7.2).lerp(Vector3(-0.6, 3.8, 7.3), up)
-			var left := fist - head * HOE_HANDS
-			_arms(p, {r = {fist = _bd(fist), fwd = -head, up = (_wrist_dir(-1, fist) + under).normalized(), pole = Vector3(-0.4, -1.0, -0.6)},
-				l = {fist = _bd(left), fwd = -head, up = _wrist_dir(1, left), pole = Vector3(0.4, -1.0, -0.6)}})
+			under = (under - head * under.dot(head)).normalized()
+			var fist := Vector3(-0.5, 1.3, 7.1).lerp(Vector3(-0.1, 3.1, 6.0), up)
+			var sh := RigPoseKit.SHOULDER
+			var elbow_l := Vector3(4.7, 0.5, 1.3).lerp(Vector3(5.1, 0.8, 1.7), up)
+			p[&"grip_pole"] = Vector3(9.0, 0.0, 0.0).lerp(Vector3(7.0, 3.0, -3.0), up) / 16.0     # toward it, on every body (measured on six)
+			_arms(p, {r = {fist = _bd(fist), fwd = -head, up = under.rotated(head, lerpf(-1.42, -1.87, up)),
+					pole = Vector3(-4.3, 2.5, 4.0).lerp(Vector3(-4.9, 3.4, 4.3), up) - Vector3(-sh.x, sh.y, sh.z)},
+				l = {fist = _bd(fist - head * HOE_HANDS), fwd = -head, up = under.rotated(head, lerpf(0.78, 2.05, up)),
+					pole = elbow_l - sh}})
 			# So many degrees whoever it is: a stooped elder's own bend on top put the blade a hand's breadth into the ground.
-			_put(p, &"torso", Vector3(30.0 - 14.0 * up, 0.0, 0.0))
+			# Short legs stand straighter to the same haft (leg_drop_m tells them).
+			var stoop := remap(clampf(leg_drop_m, 0.142, 0.18), 0.142, 0.18, 17.0, 26.0)
+			_put(p, &"torso", Vector3(lerpf(stoop, 9.0, up), 0.0, 0.0))
 			_plus(p, &"head", Vector3(8.0, 0.0, 0.0))
 		&"mow":
 			# The scythe: a slow wind to the right, a level sweep across to the left, 2.2 s a stroke.

@@ -8,6 +8,7 @@ extends RefCounted
 const D := PI / 180.0
 ## Wrists in body voxels in the trunk's frame, for the left arm; the right one is mirrored. `l` / `r` name the arms used.
 ## [wrist, elbow's way]. trunk and head in degrees. soft: the fingers are bent, not laid out flat.
+## An arm raised to the head goes up in front, its elbow forward: lifted out to the side it leaves the shoulder (SG7).
 const HABITS := {
 	&"hips": {both = [Vector3(3.5, -0.3, 0.4), Vector3(1.0, -0.1, -0.5)]},
 	&"hip_one": {l = [Vector3(3.5, -0.3, 0.4), Vector3(1.0, -0.1, -0.5)], trunk = Vector3(0, 0, 3.0)},
@@ -17,7 +18,7 @@ const HABITS := {
 	&"prayer": {both = [Vector3(0.75, 2.4, 3.6), Vector3(1.0, -0.8, 0.1)], head = Vector3(14, 0, 0)},
 	&"chin": {r = [Vector3(-0.7, 4.1, 3.6), Vector3(-0.6, -1.0, 0.2)], l = [Vector3(-1.4, 1.0, 3.2), Vector3(1.0, -0.8, 0.1)], head = Vector3(6, 6, 3), soft = true},
 	&"brow": {r = [Vector3(-1.9, 8.7, 3.6), Vector3(-1.0, 0.1, 0.4)], head = Vector3(-4, 0, 0)},
-	&"head": {r = [Vector3(-2.9, 8.4, 0.9), Vector3(-1.0, 0.6, 0.1)], head = Vector3(8, 0, -5)},
+	&"head": {r = [Vector3(-2.7, 7.9, 1.2), Vector3(-0.35, -0.4, 1.0)], head = Vector3(8, 0, -5)},
 	&"belt": {r = [Vector3(-2.1, -0.5, 2.9), Vector3(-1.0, -0.3, -0.5)], l = [Vector3(2.1, -0.5, 2.9), Vector3(1.0, -0.3, -0.5)], trunk = Vector3(-3, 0, 0), soft = true},
 	&"back": {both = [Vector3(2.0, -0.4, -2.6), Vector3(1.0, 0.0, -0.9)], trunk = Vector3(-9, 0, 0), head = Vector3(-8, 0, 0)},
 	&"purse": {r = [Vector3(-1.5, 1.2, 4.3), Vector3(-0.8, -1.0, -0.2)], head = Vector3(13, -9, 0), beat = 0.35, soft = true},
@@ -27,7 +28,7 @@ const HABITS := {
 	&"look": {head = Vector3(0, 34, 0), trunk = Vector3(0, 9, 0)},
 	&"look_far": {r = [Vector3(-1.8, 8.8, 3.8), Vector3(-1.0, 0.1, 0.5)], head = Vector3(-3, 22, 0), trunk = Vector3(4, 8, 0)},
 	&"rock": {trunk = Vector3(-4, 0, 0), both = [Vector3(1.3, -1.7, -2.9), Vector3(1.0, 0.0, -0.8)], sway = 5.0},
-	&"stretch": {both = [Vector3(3.9, 9.0, 0.2), Vector3(1.0, 0.4, -0.4)], trunk = Vector3(-8, 0, 0), head = Vector3(-14, 0, 0)},
+	&"stretch": {both = [Vector3(2.2, 9.5, 5.6), Vector3(1.0, 0.0, 0.2)], trunk = Vector3(-8, 0, 0), head = Vector3(-14, 0, 0)},
 	&"droop": {trunk = Vector3(5, 0, 2), head = Vector3(12, 0, 4)},
 	&"regal": {trunk = Vector3(-4, 0, 0), head = Vector3(-5, 0, 0), l = [Vector3(1.0, 0.2, 3.3), Vector3(1.0, -0.6, 0.0)], soft = true},
 }
@@ -54,13 +55,13 @@ const EASE_S := 0.75
 const SAID := {
 	&"whittle": {r = [Vector3(-0.9, 1.9, 4.3), Vector3(-1.0, -0.8, 0.0)], l = [Vector3(1.0, 1.3, 4.7), Vector3(1.0, -0.8, 0.0)], head = Vector3(18, -4, 0),
 		things = {r = &"knife_small", l = &"carving"}, stroke = Vector3(0.25, -0.35, 0.55), rate = 3.4},
-	&"drink": {r = [Vector3(-1.7, 1.3, 3.9), Vector3(-1.0, -0.8, 0.0)], up = [Vector3(-0.9, 5.7, 3.8), Vector3(-1.0, -0.5, 0.2)], head_up = Vector3(-17, 0, 0),
+	&"drink": {r = [Vector3(-1.7, 1.3, 3.9), Vector3(-1.0, -0.8, 0.0)], up = [Vector3(-0.6, 6.4, 4.2), Vector3(-1.0, -0.5, 0.2)], head_up = Vector3(-17, 0, 0),
 		every = 6.0, share = 0.36, things = {r = &"flask"}},
 	&"cards": {r = [Vector3(-0.75, 1.9, 4.1), Vector3(-1.0, -0.8, 0.0)], l = [Vector3(0.95, 1.5, 4.1), Vector3(1.0, -0.8, 0.0)], head = Vector3(13, 0, 0),
 		things = {l = &"cards"}, stroke = Vector3(0.0, 0.45, 0.0), rate = 8.0, soft = true},
 	&"candle": {l = [Vector3(1.9, 2.0, 4.6), Vector3(1.0, -0.8, 0.0)], r = [Vector3(-1.7, 3.5, 4.8), Vector3(-1.0, -0.7, 0.0)], head = Vector3(9, 5, 0),
 		things = {l = &"candle"}, soft = true},
-	&"munch": {r = [Vector3(-1.7, 1.5, 3.7), Vector3(-1.0, -0.8, 0.0)], up = [Vector3(-0.9, 5.8, 3.1), Vector3(-1.0, -0.6, 0.2)], every = 3.6, share = 0.42,
+	&"munch": {r = [Vector3(-1.7, 1.5, 3.7), Vector3(-1.0, -0.8, 0.0)], up = [Vector3(-0.7, 6.5, 3.2), Vector3(-1.0, -0.6, 0.2)], every = 3.6, share = 0.42,
 		things = {r = &"morsel"}},
 	&"count": {l = [Vector3(1.0, 2.0, 4.3), Vector3(1.0, -0.8, 0.0)], r = [Vector3(-0.7, 2.5, 4.4), Vector3(-1.0, -0.8, 0.0)], head = Vector3(15, 0, 0),
 		stroke = Vector3(0.4, 0.15, 0.0), rate = 4.0, soft = true},
@@ -69,7 +70,7 @@ const SAID := {
 	&"glance": {head_up = Vector3(2, 46, 0), every = 3.8, share = 0.34, first = 0.3},
 	&"shudder": {r = [Vector3(1.1, 2.2, 3.1), Vector3(-1.0, -0.7, 0.2)], l = [Vector3(-0.8, 1.6, 3.7), Vector3(1.0, -0.8, 0.2)], trunk = Vector3(7, 0, 0),
 		head = Vector3(8, 0, 0), tremble = 0.9, soft = true},
-	&"hair": {r = [Vector3(-3.3, 7.7, -0.6), Vector3(-1.0, 0.0, -0.1)], head = Vector3(5, 6, -7), stroke = Vector3(0.0, 0.2, -0.4), rate = 3.0},
+	&"hair": {r = [Vector3(-2.7, 7.6, 1.3), Vector3(-0.35, -0.5, 1.0)], head = Vector3(5, 6, -7), stroke = Vector3(0.0, 0.2, -0.4), rate = 3.0},
 	&"wrist": {r = [Vector3(0.5, 1.4, 4.0), Vector3(-1.0, -0.8, 0.0)], l = [Vector3(1.4, 0.9, 4.2), Vector3(1.0, -0.8, 0.0)], head = Vector3(15, -4, 0), soft = true},
 	&"sniff": {head = Vector3(-11, 0, 0), head_up = Vector3(-3, 20, 0), every = 2.6, share = 0.45},
 	&"spit": {head_up = Vector3(20, -38, 0), every = 9.0, share = 0.13, first = 0.4},
@@ -112,8 +113,14 @@ static func apply(p: Dictionary, look: NpcLook, t: float, right := true, left :=
 	var mine := list.size() if list.size() <= 3 else 3
 	var h: Dictionary = HABITS[list[(int(pick * 97.0) % mine + sd) % list.size()]]
 	var w := smoothstep(0.0, EASE_S, u) * (1.0 - smoothstep(beat - EASE_S, beat, u))
+	lay(p, h, look, u, w, right, left, 1.0 if turn % 2 == 0 or not h.has("l") else 0.8)
+	return p
+
+
+## One habit over a pose, `u` seconds into it, by the share `w`.
+static func lay(p: Dictionary, h: Dictionary, look: NpcLook, u := 0.0, w := 1.0, right := true, left := true, nod := 1.0) -> void:
 	_plus(p, &"torso", (h.get("trunk", Vector3.ZERO) as Vector3) * w)
-	_plus(p, &"head", (h.get("head", Vector3.ZERO) as Vector3) * w * (1.0 if turn % 2 == 0 or not h.has("l") else 0.8))
+	_plus(p, &"head", (h.get("head", Vector3.ZERO) as Vector3) * w * nod)
 	if h.get("soft", false) and w > 0.5:
 		p[&"soft_hands"] = Vector3.ONE            # fingers bent round the other arm, a belt, a chin (VoxelRig._hands_step)
 	if h.has("sway"):
@@ -135,7 +142,6 @@ static func apply(p: Dictionary, look: NpcLook, t: float, right := true, left :=
 			wr.z += belly
 		wr.y += float(h.get("beat", 0.0)) * sin(u * 5.0 + (0.0 if side < 0 else PI))
 		_arm(p, side, wr, pole, w)
-	return p
 
 
 ## Only what his line or a sentence about him says he does, over a pose of its own (an inn regular on his bench).

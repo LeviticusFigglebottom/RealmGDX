@@ -98,6 +98,12 @@
    "#8a5159",
    "#62393f"
   ],
+  "heath": [
+   "#87778d",
+   "#6a5d70",
+   "#504655",
+   "#352d39"
+  ],
   "heather": [
    "#8d7196",
    "#6f5678",
@@ -1801,9 +1807,9 @@
   },
   "clanfolk": {
    "tint": {
-    "skirt": "forest|navy|crimson|heather|ochre",
+    "skirt": "forest|navy|crimson|heath|ochre",
     "trim": "ink|crimson|forest|ochre",
-    "tunic": "cream|undyed|heather"
+    "tunic": "cream|undyed|heath"
    },
    "any": {
     "legs": "argyle"
@@ -1843,7 +1849,7 @@
     "f": {
      "garb": "dress",
      "tint": {
-      "tunic": "cream|heather|undyed",
+      "tunic": "cream|heath|undyed",
       "over": "forest|navy|crimson"
      },
      "over": "shawl",

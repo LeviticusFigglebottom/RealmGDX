@@ -97,7 +97,7 @@ const FIT := {
 	&"lantern": {size = 0.55, hang = true},
 	&"pail": {size = 0.45, hang = true},
 	&"broom": {down = true, thin = 0.6, grip_l = 0.46, up = 0.5},
-	&"hoe": {down = true, grip_l = -ResidentPoses.HOE_HANDS / 16.0},
+	&"hoe": {down = true, grip_l = -ResidentPoses.HOE_HANDS / 16.0, roll = 90.0},
 	&"scythe": {down = true, grip_l = 0.44, up = 0.375, roll = 90.0},
 	&"hammer": {},
 	&"poker": {thin = 0.6},

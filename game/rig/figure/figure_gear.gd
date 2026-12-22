@@ -385,7 +385,7 @@ func _back() -> void:
 	var strap := m(&"belt") if b.has(&"belt") else m(&"leather")
 	var mid := (b.ty + b.tt) * 0.5 + 0.6
 	# what it hangs by
-	b.band(strap, 0.36, 1, 0.3, {pat = 0, shade = 0.2})
+	b.band(strap, 0.36, 1, 0.3, {pat = 0, shade = 0.2}, true)
 	match kind:
 		"shield":
 			var fm := m(&"trim") if b.has(&"trim") else wood()

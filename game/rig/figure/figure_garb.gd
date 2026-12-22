@@ -126,7 +126,7 @@ static func dress(sp: FigureSpec, look: NpcLook, kit: StringName) -> void:
 		# rags are the colour of dirt, whatever the people wear, and the patches of another cloth: they are seen across a square
 		out.patches = 4
 		_colour(sp, &"tunic", _pick("ash|bark|rag", sd, 46))
-		_colour(sp, &"rag", _pick("sand|cream|russet", sd, 47))
+		_colour(sp, &"rag", _pick("sand|cream|sand", sd, 47))
 		for r: StringName in [&"skirt", &"over", &"sash"]:
 			if out.mats.has(r):
 				out.mats[r] = out.mats.get(&"tunic", 0)

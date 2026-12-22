@@ -49,7 +49,7 @@ const HOE: Array = [
 const SAID: Array = [
 	["*whittles*", 1.2, {role = &"farmer"}],
 	["*takes a swig from a flask*", 1.2, {role = &"woodcutter"}],
-	["*takes a swig from a flask*", 2.1, {role = &"woodcutter"}],
+	["*takes a swig from a flask*", 2.1, {role = &"woodcutter", want = {teeth = "free"}}],
 	["*shuffles a greasy deck of cards*", 1.3, {role = &"merchant"}],
 	["*lights another candle*", 1.2, {role = &"scholar", sex = &"f"}],
 	["*munches on cheese*", 1.7, {role = &"farmer", sex = &"f"}],
@@ -64,6 +64,8 @@ const SAID: Array = [
 	["*spits* Wolves.", 1.0, {}],
 	["*peers at your gear*", 1.2, {}],
 ]
+## Habits of their own that raise an arm to the head or over it (only=raised).
+const RAISED: Array = [[&"head", {}], [&"brow", {role = &"farmer"}], [&"look_far", {role = &"herder", sex = &"f"}], [&"stretch", {}]]
 
 var _keep := Callable()               # run before every frame of a row
 var _out := "user://trade_sheet"
@@ -149,6 +151,12 @@ func _run() -> void:
 		for g: Array in SAID:
 			all.append([g[0], &"", &"", &"", 0.5, false, g[2], g[1]])
 		await _people(stage, cam, all, "said")
+	elif _only == "raised":
+		_dist = [3.0]
+		var all: Array = []
+		for g: Array in RAISED:
+			all.append([String(g[0]), &"", &"", &"", 0.5, false, g[1], 0.0, IdleManners.HABITS[g[0]]])
+		await _people(stage, cam, all, "raised")
 	else:
 		await _people(stage, cam)
 	stage.queue_free()
@@ -198,7 +206,9 @@ func _people(stage: Node3D, cam: Camera3D, who: Array = PEOPLE, sheet := "trades
 		pose = NpcAssembler.apply_posture(pose, look, false, 7.0)
 		ResidentPoses.apply(pose, e[3], float(e[4]), rig.leg_drop_m)
 		_keep = Callable()
-		if e.size() > 7:
+		if e.size() > 8:
+			IdleManners.lay(pose, e[8], look)
+		elif e.size() > 7:
 			rig.say([[e[0], "rest"]])
 			rig._said_seen = Time.get_ticks_msec()
 			rig._said_from = Time.get_ticks_msec() - int(float(e[7]) * 1000.0)
@@ -229,6 +239,7 @@ static func _seek(person: Dictionary, want: Dictionary) -> void:
 			match k:
 				"face": ok = ok and str(l.acc(&"face_items", [])).contains(str(want[k]))
 				"belt": ok = ok and str(l.acc(&"belt_items", [])).contains(str(want[k]))
+				"teeth": ok = ok and not str(l.acc(&"face_items", [])).contains("pipe") and not str(l.acc(&"face_items", [])).contains("straw")
 				"bare": ok = ok and String(l.feature(&"beard", &"")) == ""
 				_: ok = ok and String(l.acc(StringName(k), &"")) == str(want[k])
 		if ok:

@@ -38,6 +38,7 @@ const TELLS := {
 }
 ## What a body at an inn table does by itself (RigAnimator.action) that is the cue already.
 const SEATED := {&"sip": &"drink", &"dice": &"dice"}
+const AT_THE_MOUTH := [&"drink", &"munch", &"sip"]
 
 
 ## The words between the first two asterisks, "" when there are none.
@@ -72,7 +73,17 @@ static func can(rig: VoxelRig, text: String) -> bool:
 	var hips := rig.bones.get(&"hips") as Node3D
 	if hips != null and hips.position.y < (rig.rest[&"hips"] as Vector3).y * 0.8:
 		return false
+	if of(text) in AT_THE_MOUTH and teeth_full(rig):
+		return false
 	return rig.hand_free(&"weapon_r") and rig.hand_free(&"weapon_l")
+
+
+## A pipe or a straw between the teeth: nobody drinks or eats round it. (One lost in a beard is not drawn: FigureGear.)
+static func teeth_full(rig: VoxelRig) -> bool:
+	var look := rig.desc.get("look") as NpcLook
+	if look == null or String(look.feature(&"beard", &"")) in ["short", "full", "long", "forked"]:
+		return false
+	return (look.acc(&"face_items", []) as Array).any(func(i: Variant) -> bool: return String(i) in ["pipe", "straw"])
 
 
 ## `habit` with what an inn regular is at: "yes", "no" (its hands have work, or it is up and about), or "is" when it does so already.
@@ -83,6 +94,8 @@ static func at_table(habit: StringName, actor: RigActor) -> StringName:
 	if SEATED.get(habit, &"-") == act:
 		return &"is"
 	if actor.is_down() or actor.get(&"mode") in [&"walk", &"fight", &"flee", &"fire", &"away"] or act in [&"strum", &"sleep", &"wipe"]:
+		return &"no"
+	if habit in AT_THE_MOUTH and teeth_full(actor.rig):
 		return &"no"
 	return &"yes" if actor.rig.hand_free(&"weapon_r") and actor.rig.hand_free(&"weapon_l") else &"no"
 

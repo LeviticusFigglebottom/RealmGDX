@@ -12,6 +12,7 @@ extends Node3D
 ##   &"shoulder_r" / &"shoulder_l": Vector3 metres (the shoulder rolling toward a far grip, torso frame),
 ##   &"gear_ik": Vector3 (x: how far the left fist is on the main weapon's "GripL" marker, 1 = closed on it, in
 ##                  between = on its way from the pose's own hand to it (combat-anim; was x > 0.5 = on), if it has one;
+##   &"grip_pole": Vector3 metres, torso frame: where that arm's elbow goes (GRIP_POLE);
 ##   y = bow draw 0..1: the right fist takes the string at the bow's "StringNock" and the bow draws to match;
 ##   z = voxels the main hand holds its weapon above the weapon's own grip: the item slides down through the
 ##   fist by that much, as far as puts the butt (meta `butt_m`, only a staff has one) on the ground, so a
@@ -84,6 +85,8 @@ var _bind_inv := {}
 var _body: Node3D        # the whole body (root_rot turns this about the feet)
 var _hands_posed := false
 var _in_gear_ik := false
+const GRIP_POLE := Vector3(0.35, -0.3, 0.35)   # the forward hand's elbow out and forward: the arm passes before the chest
+var _grip_pole := GRIP_POLE
 var _skeleton := RID()   # RenderingServer skeleton shared by the skin meshes
 var _bone_list: Array[Node3D] = []      # RigParts.BONES order
 var _parent_idx := PackedInt32Array()   # index into _bone_list, -1 = child of _body
@@ -938,6 +941,7 @@ func set_pose(pose: Dictionary, far := false) -> void:
 	_hands_posed = pose.has(&"gear_ik")
 	_grip_l = _hands_posed and (pose[&"gear_ik"] as Vector3).x > 0.4
 	_grip_r = _hands_posed and (pose[&"gear_ik"] as Vector3).y > 0.02
+	_grip_pole = pose.get(&"grip_pole", GRIP_POLE)
 	if _hands_posed:
 		_in_gear_ik = true
 		_gear_ik(pose[&"gear_ik"])
@@ -1393,7 +1397,7 @@ func _gear_ik(g: Vector3) -> void:
 				y -= 0.5 * S
 			grip.position = Vector3(0, maxf(y, minf(GRIP_MIN * S, y_full)), 0)
 			var target := grip.global_position
-			var pole := torso.global_transform * Vector3(0.35, -0.3, 0.35)   # elbow out and forward: the arm passes before the chest
+			var pole := torso.global_transform * _grip_pole
 			if g.x < 0.999:
 				# Partly on the haft (combat-anim: a hand letting go or taking it again, a stance blend): the fist
 				# goes part of the way from where the pose put it to the grip, the elbow likewise, so the hand

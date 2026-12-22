@@ -8,7 +8,7 @@ R={ # lit to dark
  "crimson":["#b8302c","#961f21","#701618","#4c0f11"],"royal":["#7a3f92","#5f2e76","#462157","#2f163b"],"sky":["#6fa8c4","#5088a6","#3a6780","#284a5d"],
  "teal":["#2f9a94","#227a77","#195b5a","#113f3f"],"turquoise":["#3fb3b0","#2b908f","#1f6d6d","#154c4d"],"navy":["#34466f","#273657","#1c2740","#131b2d"],
  "slate":["#6c7c88","#53616c","#3d4851","#2a3239"],"ink":["#3b3a40","#2b2a30","#1f1e23","#141317"],"ember":["#d8702e","#b2541f","#863d17","#5c2a10"],
- "rose":["#cf7f86","#b0626b","#8a4851","#623239"],"heather":["#8d6f96","#6f5578","#543f5b","#3a2b3f"],"leaf":["#8aa348","#6c8436","#4f6327","#36441b"],
+ "rose":["#cf7f86","#b0626b","#8a4851","#623239"],"heath":["#87768d","#6a5c70","#504555","#352d39"],"heather":["#8d6f96","#6f5578","#543f5b","#3a2b3f"],"leaf":["#8aa348","#6c8436","#4f6327","#36441b"],
  "bark":["#7c5a3c","#60442c","#46311f","#2f2115"],"ash":["#8f8a80","#706c64","#54514b","#3a3834"],"ivory":["#f1e6cc","#d8c9a6","#b09f7c","#84765a"],
  "ermine":["#f2ece0","#dcd3c2","#b5ab99","#8a8172"],"plumgold":["#8c3a5c","#6e2b47","#511f34","#381524"],"mossy":["#7d8a4a","#626e38","#495229","#32391c"],
 }
@@ -118,10 +118,10 @@ C["imperial"]={
  "guard":{"tint":{"tunic":"crimson","trim":"gold","over":"crimson"},"over":"cloak","extras":["segmentata"],"hat":"galea"},
  "merchant":{"tint":{"tunic":"ochre|teal","trim":"snow","over":"russet|navy"},"bands":[["hem","trim",0.7],["clavi","trim",0]],"extras":["palla","bangles"],"hat":""}}
 C["clanfolk"]={
- "tint":{"skirt":"forest|navy|crimson|heather|ochre","trim":"ink|crimson|forest|ochre","tunic":"cream|undyed|heather"},
+ "tint":{"skirt":"forest|navy|crimson|heath|ochre","trim":"ink|crimson|forest|ochre","tunic":"cream|undyed|heath"},
  "any":{"legs":"argyle"},
  "poor":{"m":{"garb":"kilt","over":"plaid","tint":{"skirt":"ash|mossy|bark","over":"=skirt"},"hat":"|bonnet"},"f":{"garb":"dress","tint":{"tunic":"ash|mossy","over":"bark|ash"},"over":"shawl","hat":"kerchief|"}},
- "common":{"m":{"garb":"kilt","over":"plaid","tint":{"over":"=skirt"},"hat":"bonnet|bonnet|","extras":["brooch"]},"f":{"garb":"dress","tint":{"tunic":"cream|heather|undyed","over":"forest|navy|crimson"},"over":"shawl","extras":["brooch"],"hat":"|kerchief"}},
+ "common":{"m":{"garb":"kilt","over":"plaid","tint":{"over":"=skirt"},"hat":"bonnet|bonnet|","extras":["brooch"]},"f":{"garb":"dress","tint":{"tunic":"cream|heath|undyed","over":"forest|navy|crimson"},"over":"shawl","extras":["brooch"],"hat":"|kerchief"}},
  "wealthy":{"m":{"garb":"kilt","over":"plaid","tint":{"tunic":"snow","over":"=skirt","trim":"ochre"},"extras":["brooch","waistcoat"],"hat":"bonnet","plume":True},"f":{"garb":"dress","tint":{"tunic":"forest|navy","over":"crimson","trim":"ochre"},"over":"shawl","extras":["brooch","fall_collar"],"hat":""}},
  "noble":{"any":{"garb":"kilt","over":"plaid","tint":{"tunic":"snow","skirt":"crimson","over":"=skirt","trim":"gold"},"extras":["brooch","fur_shoulders"],"hat":"bonnet","plume":True}},
  "ruler":{"garb":"kilt","over":"fur_cloak","tint":{"tunic":"snow","skirt":"crimson","trim":"gold","over":"forest"},"extras":["brooch","torc","chain"],"hat":"eagle_bonnet"},

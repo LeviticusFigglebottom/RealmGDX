@@ -414,8 +414,8 @@ def tools():
     out["candle"] = s
 
     s = fine()                                                         # what is left of a heel of bread
-    s.rounded(-2, -2, -1, 1, 1, 4, "loaf", 1)
-    s.box(-1, -1, 4, 0, 0, 4, "page")
+    s.rounded(-2, -2, -4, 1, 1, 1, "loaf", 1)                            # the bitten end at the thumb, toward the mouth
+    s.box(-1, -1, -4, 0, 0, -4, "page")
     out["morsel"] = s
 
     s = held()                                                         # ladle

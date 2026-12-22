@@ -4,10 +4,13 @@ extends SceneTree
 ##   WT1 along the trunk the haft stands off the cloth by less than OFF on the mean, and is nowhere deeper in it than half
 ##       its own thickness: looked at from behind on the finished sculpture, not taken from the numbers it was laid by
 ##   WT2 it is a part of its own: gone while a hoe is in the hand, there again after; with a broom it stays
+##   WT3 hoeing breaks no wrist: hand and forearm stay within WRIST degrees of a line through the whole stroke, the blade
+##       comes to the ground, and the forearms keep clear of each other; a hand bent a quarter round is found
 ## godot --headless --path game --script res://rig/figure/tests/test_worn_tools.gd
 
 const OFF := 0.8                    # units of 1/16 m: 5 cm, for one bulge under a stiff haft (a plaid's knot, a hump of cloth) ...
 const USUAL := 0.4                  # ... and 2.5 cm, a good finger's width, for half of them
+const WRIST := {"_r": 42.0, "_l": 42.0}
 const ROLES: Array = [&"farmer", &"miner", &"woodcutter"]
 const FOLKS: Array = [&"hearthfolk", &"clanfolk", &"fjordfolk", &"wellfolk", &"steppe_riders"]
 var _bad := 0
@@ -44,6 +47,58 @@ func _gaps(f: FigureSculpt) -> Array:
 		least = minf(least, gap)
 		n += 1
 	return [sum / maxi(n, 1), least, n]
+
+
+## Degrees between a hand and its forearm.
+func _bend(rig: VoxelRig, s: String) -> float:
+	return rad_to_deg((rig.bones[StringName("lower_arm" + s)] as Node3D).global_basis.y.angle_to((rig.bones[StringName("hand" + s)] as Node3D).global_basis.y))
+
+
+func _hoeing() -> void:
+	var worst := {"_r": 0.0, "_l": 0.0}
+	var at := {}
+	var bites: Array = []
+	var near := INF
+	var planted := 0.0
+	for i in 6:
+		var look := NpcAssembler.look_for({person_seed = 100 + i * 77, lineage_seed = i, role = &"farmer", culture = FOLKS[i % 3], wealth = &"common", sex = &"m" if i % 2 else &"f",
+				age_band = &"elder" if i % 3 == 0 else &"adult"}, {culture = &"hearthfolk", wealth = &"common", variety = 1.0, gore = "off"})
+		var rig := CrowdRig.from_desc(NpcAssembler.build_rig_desc(look), null, null)
+		root.add_child(rig)
+		rig.hold(&"weapon_r", AiProps.make_prop(&"hoe"))
+		await process_frame
+		var low := INF
+		for k in 18:
+			var anim := RigAnimator.new(load("res://rig/styles/default.tres") as RigStyle)
+			anim.on_floor = true
+			var pose := {}
+			for j in 20:
+				pose = anim.evaluate(1.0 / 60.0)
+			pose = NpcAssembler.apply_posture(pose, look, false, 7.0)
+			ResidentPoses.apply(pose, &"hoe", k * 0.1, rig.leg_drop_m)
+			rig.set_pose(pose)
+			for s: String in ["_r", "_l"]:
+				var b := _bend(rig, s)
+				if b > worst[s]:
+					worst[s] = b
+					at[s] = "person %d, %.1f s" % [i, k * 0.1]
+			var el_r := (rig.bones[&"lower_arm_r"] as Node3D).global_position
+			var el_l := (rig.bones[&"lower_arm_l"] as Node3D).global_position
+			var c := Geometry3D.get_closest_points_between_segments(el_r, (rig.bones[&"hand_r"] as Node3D).global_position, el_l, (rig.bones[&"hand_l"] as Node3D).global_position)
+			near = minf(near, c[0].distance_to(c[1]))
+			for mi: MeshInstance3D in rig.held(&"weapon_r").find_children("*", "MeshInstance3D", true, false):
+				for v: Vector3 in mi.mesh.get_faces():
+					low = minf(low, (rig.global_transform.affine_inverse() * mi.global_transform * v).y)
+			if i == 0 and k == 0:
+				pose[&"hand_r"] = (pose[&"hand_r"] as Vector3) + Vector3(0, 0, PI / 2.0)
+				rig.set_pose(pose)
+				planted = _bend(rig, "_r")
+		bites.append(snappedf(low, 0.001))
+		rig.queue_free()
+	_ok("WT3 a broken wrist is found", planted > WRIST._l, "%.0f degrees" % planted)
+	_ok("WT3 hoeing, no wrist is broken", worst._r < WRIST._r and worst._l < WRIST._l, "most %.0f degrees in front (%s), %.0f behind (%s)" % [worst._r, at._r, worst._l, at._l])
+	_ok("WT3 the forearms keep clear of each other", near > 0.12, "nearest %.3f m" % near)
+	_ok("WT3 the blade bites", bites.all(func(y: float) -> bool: return y < 0.02 and y > -0.12), "lowest point of the hoe, metres over the ground: %s" % str(bites))
 
 
 func _run() -> void:
@@ -123,5 +178,6 @@ func _run() -> void:
 	_ok("WT2 off with the hoe in the hand, on with a broom", on == &"worn_tool" and hoe == &"" and broom == &"worn_tool", "%s, %s, %s" % [on, hoe, broom])
 	rig.queue_free()
 	await process_frame
+	await _hoeing()
 	print("worn_tools: %d checks, %d failed" % [_n, _bad])
 	quit(1 if _bad else 0)

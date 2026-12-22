@@ -202,7 +202,17 @@ func _run() -> void:
 				cam.global_position = eye
 				cam.look_at(Vector3(tgt.x, world.ground_y_at(tgt.x, tgt.y) + 2.0, tgt.y))
 				cam.make_current()
-				var five := await _stand_ranks(world, String(rec.get("culture", "")), at, d) if _ranks and String(v[0]) == "b_square" else null
+				var five: Node3D = null
+				if _ranks and String(v[0]) == "b_square":
+					d = _clear_way(world, at, d)
+					var eye_at := at + (tgt - at).normalized() * 10.0 - d * 10.0
+					if eye_at.distance_to(at) > 0.5:             # a post or a well stands before them from there: from another side
+						at = eye_at
+						tgt = at + d * 20.0
+						world.teleport_player(rider, Vector3(at.x - d.x * 3.0, world.ground_y_at(at.x - d.x * 3.0, at.y - d.y * 3.0) + 0.3, at.y - d.y * 3.0))
+						cam.global_position = Vector3(at.x, world.ground_y_at(at.x, at.y) + EYE_M, at.y)
+						cam.look_at(Vector3(tgt.x, world.ground_y_at(tgt.x, tgt.y) + 2.0, tgt.y))
+					five = await _stand_ranks(world, String(rec.get("culture", "")), at, d)
 				await _seconds(1.5)
 				var name := "%s_%02d_%s" % [hid, hour, v[0]]
 				var calls := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
@@ -225,6 +235,31 @@ func _run() -> void:
 					print("settlement_photos: BREAKDOWN %s %s" % [name, bd["text"]])
 	_write("photos.json", {"gpu": RenderingServer.get_video_adapter_name(), "rows": rows})
 	quit()
+
+
+## The way from which the five, standing round the point 10 m before `at`, are least hidden: `d`, or turned by so much.
+func _clear_way(world: ValleyWorld, at: Vector2, d: Vector2) -> Vector2:
+	var mid := at + d * 10.0
+	var heart := at + d * 6.0                  # b_square looks from 6 m before the centre
+	var space := root.get_world_3d().direct_space_state
+	var best := d
+	var most := -1
+	for turn: float in [0.0, 20.0, -20.0, 40.0, -40.0, 65.0, -65.0, 90.0, -90.0, 120.0, -120.0, 150.0, 180.0]:
+		var w := d.rotated(deg_to_rad(turn))
+		var e := mid - w * 10.0
+		var eye := Vector3(e.x, world.ground_y_at(e.x, e.y) + EYE_M, e.y)
+		var clear := 0
+		for i in RANKS.size():
+			for up: float in [0.5, 1.0, 1.6]:
+				var pt := mid + Vector2(-w.y, w.x) * (i - 2) * 1.5
+				var ray := PhysicsRayQueryParameters3D.create(eye, Vector3(pt.x, world.ground_y_at(pt.x, pt.y) + up, pt.y))
+				# what stands in the middle of the square (a well, a kettle on its tripod) hides somebody even where no body stops a ray
+				clear += int(space.intersect_ray(ray).is_empty() and Geometry2D.get_closest_point_to_segment(heart, e, pt).distance_to(heart) > 1.0)
+		if clear > most:
+			most = clear
+			best = w
+	print("settlement_photos: the clearest side is %.0f degrees round, %d of %d lines free" % [rad_to_deg(d.angle_to(best)), most, RANKS.size() * 3])
+	return best
 
 
 ## The five, in a loose line 10 m before the eye at `at`, turned half to it, posed as whoever stands about.
