@@ -533,6 +533,18 @@ func _is_ruler() -> bool:
 	return false
 
 
+## A day at the inn as a player spends it: the common room until dusk (by day the room is shut), then the night. True when
+## the Chronicle's clock moved on.
+func _day_and_night() -> bool:
+	var t0 := int(v.session.chronicle.call(&"get_tick"))
+	if not await _flagon("sleep"):
+		await _flagon("wait_dusk")
+		await _frames(6)
+		await _close_cards()                      # a campaign card that came in the day: "Fight on"
+		await _flagon("sleep")
+	return int(v.session.chronicle.call(&"get_tick")) > t0
+
+
 func _journey_walls() -> void:
 	print("-- WALLS")
 	if not await _boot("walls", "beset"):
@@ -544,7 +556,7 @@ func _journey_walls() -> void:
 	var nights := 0
 	while nights < 45 and _told("dictated").is_empty() and int(_pol().get("wars", 0)) > 0:
 		await _close_cards()                          # a terms card closed is "Fight on"
-		await _flagon("sleep")
+		await _day_and_night()
 		nights += 1
 		await _frames(10)
 	_ok("WALLS", "the victor stands under the walls and dictates a peace", not _told("dictated").is_empty(), "after %d nights: %s" % [nights, str(_told("dictated"))])
@@ -570,7 +582,7 @@ func _journey_walls() -> void:
 		var before := _told("dictated").size()
 		while spent < 160 and _told("dictated").size() == before and _told("fallen").is_empty() and int(_pol().get("wars", 0)) > 0:
 			await _close_cards()
-			await _flagon("sleep")
+			await _day_and_night()
 			spent += 1
 			await _frames(10)
 		print("  war %d: night %d, treasury %d, wars %s" % [wars_lost, spent, _treasury(), str(_pol().get("wars", 0))])
@@ -583,7 +595,7 @@ func _journey_walls() -> void:
 	await _click("go_on")
 	await _close_cards()
 	var h0 := int(v.session.chronicle.call(&"get_tick"))
-	var slept := await _flagon("sleep")
+	var slept := await _day_and_night()
 	var alive := false
 	for pl: Dictionary in v.session.chronicle.call(&"players"):
 		alive = alive or (int(pl.get("slot", -1)) == v.local_slot and bool(pl.get("active", false)))
