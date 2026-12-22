@@ -145,11 +145,17 @@ static func _with_country(rel: String, doc: Variant) -> Variant:
 		return doc
 	if p.get_file() == "_index.json":
 		if country_on() and doc is Dictionary:
-			var have := doc as Dictionary
-			have["biomes"] = (have.get("biomes", []) as Array) + country_registry().get("add", [])
+			var out := (doc as Dictionary).duplicate()      # a layered document is the resolver's own
+			var list: Array = (out.get("biomes", []) as Array).duplicate()
+			var known := list.map(func(e: Variant) -> String: return String((e as Dictionary).get("id", "")) if e is Dictionary else "")
+			for e: Variant in country_registry().get("add", []):
+				if not String((e as Dictionary).get("id", "")) in known:      # a pack may list one of them itself
+					list.append(e)
+			out["biomes"] = list
+			return out
 		return doc
 	if doc == null and not p.get_file().begins_with("_"):
-		return load_core_json("world/region_biomes/" + p.get_file())
+		return load_json("world/region_biomes/" + p.get_file())      # layered like any other: a pack changes them there
 	return doc
 
 
@@ -163,7 +169,7 @@ static func biome_file(p: String) -> String:
 
 ## data/world/region_registry.json: {add: registry entries, placement: {id: wider envelopes}}.
 static func country_registry() -> Dictionary:
-	var v: Variant = load_core_json("world/region_registry.json")
+	var v: Variant = load_json("world/region_registry.json")
 	return v if v is Dictionary else {}
 
 

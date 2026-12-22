@@ -66,7 +66,10 @@ func _run() -> void:
 				var u := d.normalized()
 				for i in n:
 					var p := poly[k] + d * (float(i) / float(n)) + Vector2(-u.y, u.x) * t
-					if maxf(absf(p.x), absf(p.y)) > 250.0:
+					# The square is a place to go about in, round its well and stalls; a road's last steps end at what it leads to.
+					if maxf(absf(p.x), absf(p.y)) > 250.0 or VoxelTerrainField.square_weight(p.x, p.y) > 0.0 or p.distance_to(poly[poly.size() - 1]) < 5.0:
+						hs.append(INF)
+						at.append(p)
 						continue
 					var g := _ground(space, p, y)
 					hs.append(g)
@@ -77,8 +80,8 @@ func _run() -> void:
 					if t == 0.0 and i % 4 == 0 and is_finite(g):
 						q.transform = Transform3D(Basis(Vector3(u.x, 0, u.y), Vector3.UP, Vector3(-u.y, 0, u.x)), Vector3(p.x, g + 0.6 + 0.75, p.y))
 						if not space.intersect_shape(q, 1).is_empty():
-							if bars.is_empty() or (bars[-1] as Vector2).distance_to(p) > 3.0:
-								bars.append(p.snappedf(0.1))
+							if bars.is_empty() or (bars[-1][0] as Vector2).distance_to(p) > 3.0:
+								bars.append([p.snappedf(0.1), String((space.intersect_shape(q, 1)[0]["collider"] as Node).get_path()).right(60)])
 			for l: Array in _lips(hs, at):
 				all.append([id, t, (l[0] as Vector2).snappedf(0.1), l[1]])
 	for l: Array in all.slice(0, 24):
