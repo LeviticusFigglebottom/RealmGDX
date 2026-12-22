@@ -544,6 +544,8 @@ func _ready() -> void:
 				_hamlet_idx = loaded_idx
 			session.slot_locations[local_slot] = session.active_settlement_id
 			active_theme_id = session.theme_id
+	session_config.erase("chronicle")     # the session has it now; kept here it would outlive the first loaded save
+	SaveGame.forget_read()                # a new journey: the save the title read last is not wanted (hundreds of MB)
 
 	_town_name = _TownName.swap(_town_name, session.recorded_name(session.valley_map.hub_settlement_id()))
 	_rt_mark(&"session_boot_and_load")  # P1 perf: _ready phases
@@ -1453,11 +1455,11 @@ func _refresh_orchestrator_context() -> void:
 		# P1 perf: the pages are built on first open; these reach them then (or now, if built).
 		var host := hud_orchestrator.screens_host
 		var sites := _build_orchestrator_sites()
-		host.with_screen(&"map", func(s: Control) -> void: (s as MapScreen).set_sites(sites))
+		host.with_screen(&"map", func(s: Control) -> void: (s as MapScreen).set_sites(sites), "sites")
 		if world != null and world.region != null:      # PLACES.md: the journey's pins and the waypoint, drawn
 			var wpins := _map_world_pins()
-			host.with_screen(&"map", func(s: Control) -> void: (s as MapScreen).set_world_pins(wpins))
-		host.with_screen(&"chronicle", func(s: Control) -> void: (s as ChronicleViewerScreen).set_settlement(sid))
+			host.with_screen(&"map", func(s: Control) -> void: (s as MapScreen).set_world_pins(wpins), "pins")
+		host.with_screen(&"chronicle", func(s: Control) -> void: (s as ChronicleViewerScreen).set_settlement(sid), "settlement")
 		var actor_id := int(session.game_session.slots.person_of(local_slot)) if session.game_session != null else (1001 + local_slot)
 		var ledger: Variant = ValleyEconomyBinding.of(self).ledger()
 		var mstate: Variant = ValleyEconomyBinding.of(self).market_state()
@@ -1467,7 +1469,7 @@ func _refresh_orchestrator_context() -> void:
 		var slot := local_slot
 		var dk := _in_dungeon
 		host.with_screen(&"market", func(s: Control) -> void: (s as MarketScreen).bind(
-			slot, ledger, mstate, chron, nfeed, bus, actor_id, cult, dk, false))
+			slot, ledger, mstate, chron, nfeed, bus, actor_id, cult, dk, false), "bind")
 
 
 ## Region on (PLACES.md): the local slot's map pins (world x, z in metres, as SettlementReasons lays them) and where
