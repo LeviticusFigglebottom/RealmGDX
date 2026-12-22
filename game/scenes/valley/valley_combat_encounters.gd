@@ -64,6 +64,8 @@ var _wolves: Array[Dictionary] = []
 var _stags: Array[Dictionary] = []
 var _loot_drops: Array[Dictionary] = []
 var _enemy_arrows: Array[Dictionary] = []
+var _call_out_at := 0.0            # nobody calls into a tent before this
+var called_out := 0                # tests
 var _targets_by_id: Dictionary = {}
 
 ## Wolves and stags are frame-swapped voxel models (data/ai/voxel_props.json): one MultiMesh per pose frame in use.
@@ -754,6 +756,36 @@ func friendly_fire_mult() -> float:
 	return CombatRules.friendly_fire_mult(ov)
 
 
+## He has gone into a tent: they are not shaken off. They come round to its mouth, stand before it in a half ring, one
+## of them where his blow reaches in, and call him out.
+func _at_the_mouth(f: Dictionary, was: Vector3, door: Vector2, speed: float, dt: float) -> Vector3:
+	var there: Array = []
+	for o: Dictionary in _fighters:
+		if bool(o["alive"]) and bool(o.get("aggro", false)) and _flat_dist(o["pos"] as Vector3, Vector3(door.x, 0.0, door.y)) < 14.0:
+			there.append(String(o["id"]))
+	there.sort()
+	var k := maxi(0, there.find(String(f["id"])))
+	var here := Vector2(was.x, was.z)
+	var place := door
+	if k > 0:                                        # the others to both sides, further out by twos
+		var out := WalkRound.facing_out(door)
+		var turn := deg_to_rad(38.0) * float((k + 1) / 2) * (1.0 if k % 2 == 1 else -1.0)
+		place = door + out.rotated(clampf(turn, -1.35, 1.35)) * (1.5 + 0.35 * float(k / 4))
+	var to := place - here
+	var to3 := was
+	if to.length() > 0.12:
+		var way := to.normalized() * minf(speed * dt, to.length())
+		to3 = WalkRound.of(f).next(was, was + Vector3(way.x, 0.0, way.y), dt, Vector3(place.x, was.y, place.y))
+	elif sim_time >= _call_out_at and k <= 1 and f.get("actor") is Node3D:
+		_call_out_at = sim_time + 7.0
+		var lines: Array = (_brain.doc.get("states", {}) as Dictionary).get("call_out", [])
+		if not lines.is_empty():
+			var line := String(lines[RealmRng.draw_int_range(world_seed, int(f["eid"]), RealmRng.STREAM_MON_HUNT, 9, int(sim_time) & 0xFFFF, 0, lines.size() - 1)])
+			called_out += 1
+			BarkLabel.spawn(_encounters_root, was + Vector3(0.0, 1.9, 0.0), line, 3.0, 30, int(f["eid"]))
+	return to3
+
+
 ## Takes a battle soldier off the field (its body freed; its tokens given back).
 func remove_battle_fighter(id: String) -> void:
 	var f: Dictionary = _targets_by_id.get(id, {})
@@ -1063,6 +1095,17 @@ func apply_player_melee_hit(
 	var guard_break := bool(moveset.get("guard_break", false))
 	var hit_stop_ms := int(moveset.get("hit_stop_ms", 60))
 	var want_id := String(moveset.get("target_id", ""))
+	# cloud SK: the skill tree's keys for the weapon in the hero's hand, "<family>.<what>" for any of the six families
+	# (SkWeaponFx resolves the family from the loadout; identity with no book or no perk). Bounded by each key's registry.
+	var sk_host: Node = get_parent()
+	var sk := {
+		"damage_mult": SkWeaponFx.fx(sk_host, attacker_slot, ".damage_mult"),
+		"stagger_add_s": SkWeaponFx.fx(sk_host, attacker_slot, ".stagger_add_s"),
+		"kill_stamina": SkWeaponFx.fx(sk_host, attacker_slot, ".kill_stamina"),
+		"shove_m": SkWeaponFx.fx(sk_host, attacker_slot, ".shove_m"),
+		"guard_break": bool(moveset.get("heavy", false)) and SkWeaponFx.fx(sk_host, attacker_slot, ".guard_break") >= 1.0,
+		"through_guard": bool(moveset.get("riposte", false)) and SkWeaponFx.fx(sk_host, attacker_slot, ".riposte_through_guard") >= 1.0,
+	}
 
 	var best_target: Dictionary = {}
 	var best_dist := 9999.0
@@ -1116,7 +1159,12 @@ func apply_player_melee_hit(
 	if moveset.get("contact_point", null) is Vector3:
 		hit_pos = moveset["contact_point"]           # P3: where the edge met the body
 	var is_crit := origin.y >= (best_target["pos"] as Vector3).y + float(best_target.get("head_y", 1.35)) * 0.92
-	return _apply_damage_to_target(best_target, {
+	if ally_struck:
+		sk = {}                                     # cloud SK: no perk on a blow that strays onto a friend
+	else:
+		raw_dmg *= float(sk["damage_mult"])
+		guard_break = guard_break or bool(sk["guard_break"])
+	var res := _apply_damage_to_target(best_target, {
 		"raw_damage": raw_dmg,
 		"armor_pierce": ap,
 		"poise_damage": poise_dmg,
@@ -1133,7 +1181,22 @@ func apply_player_melee_hit(
 		"style": String(moveset.get("style", "simple")),
 		"swing": String(moveset.get("swing", "")),
 		"windup_s": float(moveset.get("windup_s", 1.0)),
+		"sk": sk,
 	})
+	# cloud SK: after the blow, what the tree's keys do with it: a kill gives stamina back, a landed blow drives the
+	# foe back (walls and ground still hold him, nudge_target).
+	if bool(res.get("hit", false)) and not sk.is_empty():
+		if bool(res.get("defeated", false)) and float(sk["kill_stamina"]) > 0.0:
+			var who: Variant = sk_host.call(&"fight_actor", SkWeaponFx.slot_of(sk_host, attacker_slot)) if sk_host != null and sk_host.has_method(&"fight_actor") else null
+			if who is RigActor and (who as RigActor).vitals != null:
+				var vt := (who as RigActor).vitals
+				var before := vt.stamina
+				vt.stamina = minf(vt.max_stamina, vt.stamina + float(sk["kill_stamina"]))
+				res["sk_stamina_given"] = vt.stamina - before
+		if not bool(res.get("defeated", false)) and not bool(res.get("blocked", false)) and float(sk["shove_m"]) > 0.0:
+			nudge_target(String(res["target_id"]), fwd * float(sk["shove_m"]))
+			res["sk_shoved_m"] = float(sk["shove_m"])
+	return res
 
 
 ## Handles `RangedArrowProjectile.impacted(hit_info)` cleanly for both bow arrows and elemental spell bolts!
@@ -1255,6 +1318,10 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 	if body != null and body.fsm.hyper_armour():
 		poise_dmg *= 0.3
 	var guarded := bool(target.get("blocking", false))
+	var sk_p: Dictionary = params.get("sk", {}) if params.get("sk") is Dictionary else {}
+	var sk_stagger := float(sk_p.get("stagger_add_s", 0.0))   # cloud SK: <family>.stagger_add_s (apply_player_melee_hit)
+	if guarded and bool(sk_p.get("through_guard", false)):
+		guarded = false                             # cloud SK: <family>.riposte_through_guard: the riposte goes past the shield
 	if guarded and String(params.get("style", "simple")) == "directional":
 		# He guards the side he reads or guesses; a cut from another side goes past his shield.
 		var from_side := StringName(String(params.get("swing", "")))
@@ -1263,7 +1330,7 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 		target["last_cut"] = String(from_side)
 	if guarded and String(target.get("state", "")) != "staggered":
 		if guard_break or poise_dmg >= 28.0:
-			_stagger_target(target, float(CombatImpactFeel.stagger_rule().get("guard_break_s", 1.0)))
+			_stagger_target(target, float(CombatImpactFeel.stagger_rule().get("guard_break_s", 1.0)) + sk_stagger)
 			guard_broken = true
 		else:
 			blocked = true
@@ -1329,7 +1396,7 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 		if float(target["poise"]) <= 0.0:
 			target["poise"] = float(target["max_poise"])
 			var pb_s := float(CombatImpactFeel.stagger_rule().get("poise_break_s", 0.95))
-			_stagger_target(target, maxf(pb_s, _brain.stagger_min_s()) if _brain != null else pb_s)
+			_stagger_target(target, (maxf(pb_s, _brain.stagger_min_s()) if _brain != null else pb_s) + sk_stagger)
 			staggered = true
 
 		# Ser Aldric friendly spar yield at <= 15% HP (NEVER fatal!)
@@ -1408,6 +1475,8 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 		"loot_drop": drop_info,
 		"source": String(params.get("source", "melee")),
 	}
+	if not sk_p.is_empty():
+		result["sk"] = sk_p.duplicate()             # cloud SK: the tree's numbers this blow carried (tests, fight log)
 	if params.has("credit"):
 		result["credit"] = params["credit"]          # P5: a war band member's blow (apply_ally_melee_hit)
 		ally_hit.emit(result)
@@ -2447,6 +2516,17 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 			if has_target and to_p.length() <= 10.0 and to_p.length() > 0.1:
 				f["yaw"] = _lerp_angle_step(float(f["yaw"]), yaw_to_p, 4.0 * dt)
 
+	# Round tents, engines and houses, not through them.
+	var was: Vector3 = f["pos"]
+	var round_it := WalkRound.of(f)
+	var door := WalkRound.door_of(Vector2(player_pos.x, player_pos.z)) if engaged and has_target else Vector2.INF
+	if door != Vector2.INF and state == "chase":
+		pos = _at_the_mouth(f, was, door, speed, dt)
+		move_speed_actual = Vector2(pos.x - was.x, pos.z - was.z).length() / maxf(dt, 0.001)
+	else:
+		pos = round_it.next(was, pos, dt, player_pos if engaged and closing else (f["home_pos"] as Vector3 if state in ["return", "flee"] else Vector3.INF))
+	if round_it.bent and move_speed_actual > 0.3 and (closing or door != Vector2.INF or not engaged or state in ["return", "flee"]):
+		f["yaw"] = _lerp_angle_step(float(f["yaw"]), atan2(pos.x - was.x, pos.z - was.z), 12.0 * dt)
 	pos.y = _ground_y(pos.x, pos.z, pos.y)
 	f["pos"] = pos
 
@@ -2470,7 +2550,7 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 	f["pose_acc"] = 0.0
 	var step := actor.encounter_tick(pose_dt)
 	if step != Vector3.ZERO:
-		pos += step
+		pos = round_it.next(pos, pos + step, 0.0)
 		pos.y = _ground_y(pos.x, pos.z, pos.y)
 		f["pos"] = pos
 		actor.global_position = pos
@@ -2788,6 +2868,7 @@ func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
 			w["committed"] = false
 			w["cooldown_t"] = 1.4 if role == "runner" else (3.2 if role == "alpha" else 2.4)
 
+	pos = WalkRound.of(w).next(w["pos"], pos, dt)
 	pos.y = _ground_y(pos.x, pos.z, pos.y)
 	w["pos"] = pos
 	w["gait_phase"] = fmod(float(w["gait_phase"]) + dt * (2.2 + move_spd * 2.4), TAU * 16.0)
@@ -2953,6 +3034,7 @@ func _tick_stag(s: Dictionary, dt: float, near: Dictionary) -> void:
 			s["graze_phase"] = fmod(float(s["graze_phase"]) + dt * 0.85, TAU * 16.0)
 	s["walking"] = walking
 
+	pos = WalkRound.of(s).next(s["pos"], pos, dt)
 	pos.y = _ground_y(pos.x, pos.z, pos.y)
 	s["pos"] = pos
 	s["gait_phase"] = fmod(float(s["gait_phase"]) + dt * (1.2 + move_spd * 2.1), TAU * 16.0)

@@ -437,7 +437,10 @@ func travel(slot: int, idx: int, mode: String = "road") -> Dictionary:
 			return _done({"ok": false, "error": word("ferry_cant_pay", {"fare": fare})})
 	var from_id := int(plan["from_id"])
 	var home_board := s.price_board(from_id)
-	var minutes := maxi(int(cfg("trip").get("min_minutes", 30)), roundi(hours * 60.0))
+	# cloud SK: athletics on the walked roads (alone on foot, or the pace of a war band you lead).
+	var band := s.get_meta(WarBandSave.META) as WarBand if s.has_meta(WarBandSave.META) else null
+	var pace := road_pace(SkillBook.of(s), slot, band != null and not band.members(slot).is_empty(), bool(plan.get("mounted", false)), mode)
+	var minutes := maxi(int(cfg("trip").get("min_minutes", 30)), roundi(hours * 60.0 / pace))
 	var clk := _advance_clock(minutes)
 	var cmd := s.submit_sim_command(slot, &"travel_settlement", {"to_settlement_id": sid, "gait": "trot", "advance_chronicle": false, "mode": mode})
 	if not bool(cmd.get("ok", false)):
@@ -458,16 +461,25 @@ func travel(slot: int, idx: int, mode: String = "road") -> Dictionary:
 		"date": String(res.get("date", "")), "arrival_notices": (res.get("arrival_notices", []) as Array).duplicate(true)}
 	out["news"] = _news(slot, out, home_board)
 	_note_trip(slot, {"mode": mode, "fare_cp": fare, "encounter_outcome": "none" if enc == "none" else "met"})
-	last_trip = out.duplicate(true)
 	# Cloud Z: the wild director (cloud Y) chose who is met; its kinds map onto the road scenes staged here.
 	var stage := String(cfg("director_stage").get(enc, enc))
 	if enc != "none" and stage in ENCOUNTER_KINDS:
 		out["stage"] = stage
+	last_trip = out.duplicate(true)   # the trip as the card and the tests read it (with the staged scene, if any; as fb9c58bb)
+	if out.has("stage"):
 		_stage(slot, stage, out, arrive)
 		open_road(slot)
 	else:
 		_present_news(slot, out, String(res.get("encounter_text", "")))
 	return _done(out)
+
+
+## Cloud SK: how much faster than the plan a road trip goes on foot (the athletics tree: "self" alone, "band" when
+## leading a war band; 1.0 mounted, by ferry or with no book). The trip's minutes are divided by it.
+static func road_pace(book: SkillBook, slot: int, leading_band: bool, mounted: bool, mode: String) -> float:
+	if book == null or mounted or mode != "road":
+		return 1.0
+	return book.fx(slot, "athletics.road_mult", "band" if leading_band else "self")
 
 
 ## Runs the living clock on `minutes` (day jobs, banks, estates, prices) and puts the sky at the new hour.
@@ -593,6 +605,7 @@ func _stage(slot: int, kind: String, trip: Dictionary, arrive: Dictionary) -> vo
 	var out_dir: Vector3 = arrive.get("out", Vector3(-1.0, 0.0, 0.0))
 	var at: Vector3 = (arrive.get("at", Vector3.ZERO) as Vector3) + out_dir * float(cfg("trip").get("encounter_out_m", 10.0))
 	if w != null:
+		at = _dry_spot(w, at, out_dir)   # cloud Y: a party set down in a river could not be spoken to (wading wins E)
 		at.y = w.ground_y_at(at.x, at.z)
 	var p := {"kind": kind, "stage": "open", "to_id": int(trip["to_id"]), "to_name": String(trip["to_name"]),
 		"from_name": String(trip["from_name"]), "pos": at, "fighters": [], "caravan": {}, "outcome": "", "lines": [],
@@ -609,6 +622,19 @@ func _stage(slot: int, kind: String, trip: Dictionary, arrive: Dictionary) -> vo
 		"broken_wagon":
 			p["node"] = _prop_node("cart_raided", at + Vector3(-out_dir.z, 0.0, out_dir.x) * 2.5, atan2(out_dir.z, out_dir.x))
 	pending[slot] = p
+
+
+## `at`, or the nearest spot on dry ground round it (back toward the arrival first, then to either side).
+static func _dry_spot(w: ValleyWorld, at: Vector3, out_dir: Vector3) -> Vector3:
+	var side := Vector3(-out_dir.z, 0.0, out_dir.x)
+	for i in 13:
+		var back := float((i + 1) / 2) * 1.5
+		var sgn := 0.0 if i == 0 else (1.0 if i % 2 == 1 else -1.0)
+		for c: Vector3 in [at - out_dir * back, at - out_dir * back + side * sgn * back]:
+			var g := w.ground_y_at(c.x, c.z)
+			if w.query_water_y(Vector3(c.x, g, c.z)) < g + 0.1:
+				return c
+	return at
 
 
 func _prop_node(what: String, at: Vector3, yaw: float) -> Node3D:
@@ -853,14 +879,19 @@ func road_act(slot: int, choice: String) -> Dictionary:
 					var odds := power / (power + float(guards))
 					var roll := RealmRng.draw_f01(s.world_seed, (cid if cid != 0 else int(p["key"])) ^ (slot << 40), RealmRng.STREAM_TRV_ENCOUNTER, STREAM_KEY_ROAD, 2)
 					var bounty := int(cfg("caravan").get("raid_bounty_cp", 60))
-					_fine(slot, "valley_road", bounty, "falling on a caravan")
 					out["faction"] = _faction_deed(slot, "raid_caravan")
-					out["bounty_cp"] = bounty
 					out["odds"] = snappedf(odds, 0.0001)
 					out["roll"] = snappedf(roll, 0.0001)
 					if roll < odds:
+						var posted := int(s.surfaces.player_state(slot).get("bounty", 0))
 						var deed2 := s.perform_deed(slot, "raid_caravan", {"caravan_id": cid, "advance_days": 0}) if cid != 0 else {}
 						out["chronicle_deed_ok"] = bool(deed2.get("ok", false))
+						# One act, one charge: the deed's own (a theft that was seen), or the guards' word when it brought none.
+						var charged := int(s.surfaces.player_state(slot).get("bounty", 0)) - posted
+						if charged > 0:
+							bounty = charged
+						else:
+							_fine(slot, "valley_road", bounty, "falling on a caravan")
 						var led: ItemLedger = s.m9_world.item_ledger if s.m9_world != null else null
 						if led != null and led.is_slot_active(slot):
 							out["loot"] = led.submit_command(slot, "add_loot_hoard", {"hoard_id": ValleyCaravanParties.RAID_HOARD,
@@ -873,9 +904,11 @@ func road_act(slot: int, choice: String) -> Dictionary:
 						out["dest_price_after"] = _price_of(dest_id, _top_cargo(cv))
 						line = word("caravan_plundered", {"bounty": bounty, "dest": dest})
 					else:
+						_fine(slot, "valley_road", bounty, "falling on a caravan")
 						_wound(slot, int(cfg("caravan").get("raid_wound_hp", 12)) * guards)
 						out["outcome"] = "repelled"
 						line = word("caravan_repelled", {"bounty": bounty})
+					out["bounty_cp"] = bounty
 					_clear_party(slot)
 				"news":
 					var said := _market_line(dest_id, "caravan_said", "caravan_said_none", {"dest": dest})

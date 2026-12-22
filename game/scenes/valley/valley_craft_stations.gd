@@ -164,7 +164,7 @@ func choices(station: String) -> Array:
 	if mode == "simple":
 		var r0: Dictionary = (StationCraft.RECIPES[station] as Array)[0]
 		var m0: Dictionary = (StationCraft.MATERIALS[station] as Array)[0]
-		var need0 := StationCraft.needs(station, String(r0["id"]), String(m0["id"]))
+		var need0 := StationCraft.forge_need(sess, slot, station, StationCraft.needs(station, String(r0["id"]), String(m0["id"])))  # cloud SK
 		var short0 := sc.shortfall(sess, slot, need0)
 		out.append({"id": "make", "text": "%s %s" % [_verb(station), String(r0["label"])], "hint": "Takes " + needs_text(need0)
 			+ ("" if short0.is_empty() else " (you are short)"), "enabled": short0.is_empty()})
@@ -174,19 +174,23 @@ func choices(station: String) -> Array:
 		out.append({"id": "cycle:material", "text": "From: %s" % String(m["label"]), "hint": "What it is made of changes its quality and worth"})
 		if mode == "standard":
 			out.append({"id": "cycle:process", "text": "Work: %s" % String(p["label"]), "hint": "How you work it"})
-		var need := StationCraft.needs(station, String(pk["recipe"]), String(pk["material"]))
+		var need := StationCraft.forge_need(sess, slot, station, StationCraft.needs(station, String(pk["recipe"]), String(pk["material"])))  # cloud SK
 		var short := sc.shortfall(sess, slot, need)
 		out.append({"id": "make" if mode == "standard" else "deep:begin", "text": ("%s it" % _verb(station)) if mode == "standard" else "Start the work by hand",
 			"hint": "Takes " + needs_text(need) + ("" if short.is_empty() else " (you are short)"), "enabled": short.is_empty()})
 	var left := sc.supply_left_today(sess, slot, station)
+	# Audit 1 round 2: once the buyer takes no more of your work today, the keeper sells you no more stock today.
+	var full := sc.buyer_full(sess, slot, station)
 	out.append({"id": "buy", "text": "Buy %s (%d copper)" % [String((StationCraft.SUPPLY[station] as Dictionary)["label"]), sc.supply_price(sess, station)],
-		"hint": "From %s's own store: %d more today" % [String(StationCraft.STATION_SPECS[station]["buyer"]), left], "enabled": left > 0})
+		"hint": ("%s takes no more of your work today; come back tomorrow" % String(StationCraft.STATION_SPECS[station]["buyer"]).capitalize()) if full
+			else "From %s's own store: %d more today" % [String(StationCraft.STATION_SPECS[station]["buyer"]), left],
+		"enabled": left > 0 and not full})
 	var best := sc.best_piece(sess, slot, station)
 	if best != null:
 		var q := sc.quote(sess, slot, station, best)
 		out.append({"id": "sell", "text": "Sell %s your %s (%d copper)" % [String(StationCraft.STATION_SPECS[station]["buyer"]), best.display_name, int(q["price"])],
-			"hint": "Fair worth %d; the town pays x%.2f; %d sold here today of %d" % [int(q["fair"]), float(q["town"]) * float(q["glut_factor"]), int(q["sold_today"]), StationCraft.SALES_PER_DAY],
-			"enabled": int(q["sold_today"]) < StationCraft.SALES_PER_DAY and int(q["price"]) <= int(q["purse_left"])})
+			"hint": "Fair worth %d; the buyer pays x%.2f; %d sold here today of %d" % [int(q["fair"]), float(q["glut_factor"]), int(q["sold_today"]), int(q.get("sales_cap", StationCraft.SALES_PER_DAY))],
+			"enabled": int(q["sold_today"]) < int(q.get("sales_cap", StationCraft.SALES_PER_DAY)) and int(q["price"]) <= int(q["purse_left"])})
 	for md: String in StationCraft.MODES:
 		if md != mode:
 			out.append({"id": "mode:" + md, "text": {"simple": "Keep it simple", "standard": "Choose the recipe and materials", "deep": "Work it by hand"}[md],
@@ -303,6 +307,13 @@ func _on_choice(id: String) -> void:
 			if id.begins_with("deep:"):
 				res = send(&"station_craft", {"station": st, "recipe": pk["recipe"], "material": pk["material"], "mode": "deep", "step": id.substr(5)})
 	last_line = outcome_line(st, id, res)
+	if bool(res.get("ok", false)) and res.has("fair_cp"):
+		# Audit 1 round 2: a piece takes its hours; the walked clock runs them on (the land's own way of passing time).
+		var mins := int(StationCraft.WORK_MINUTES.get(st, 60))
+		var land := ValleyLand.of(host) if host != null and is_instance_valid(host) else null
+		if land != null:
+			land.pass_time(mins)
+			last_line += " It took %s." % ("an hour" if mins == 60 else "%s hours" % str(snappedf(mins / 60.0, 0.5)).trim_suffix(".0"))
 	_present({"title": "Done" if bool(res.get("ok", false)) else "Not yet", "text": last_line})
 
 

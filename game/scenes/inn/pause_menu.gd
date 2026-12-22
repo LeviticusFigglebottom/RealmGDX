@@ -811,6 +811,7 @@ func _after_pref(ckey: String, value: Variant) -> void:
 	if ckey == "accessibility.text_size":
 		text_scale = clampf(float(value), 0.85, 1.75)
 		_apply_theme()
+		AccessibilityLive.apply_ui_scale(self, st, player_slot)   # the text size moves the limit on the scale
 	elif ckey == "accessibility.motion_reduction":
 		var mot_on := bool(value)
 		if _head_bob != null:

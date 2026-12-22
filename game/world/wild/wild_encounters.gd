@@ -44,6 +44,7 @@ var last_draw: Dictionary = {}
 
 var _live: Dictionary = {}          # slot -> live encounter Dictionary
 var _last_pos: Dictionary = {}      # slot -> Vector3
+var _trip_seen: Dictionary = {}     # slot -> [world instance id, last trip's arrival tick]
 var _next_check: Dictionary = {}    # slot -> walked_m at which the next check falls
 var _last_s: Dictionary = {}        # slot -> [road, s]
 var _roads: Dictionary = {}         # road id -> {pts, cum, klass, s0, s1}
@@ -92,15 +93,40 @@ func on_valley_tick(lv: Node, _dt: float) -> void:
 	var p := _pacing()
 	var prev: Vector3 = _last_pos.get(slot, Vector3.INF)
 	_last_pos[slot] = pos
-	var in_town := Vector2(pos.x, pos.z).length() < float(p.get("town_clear_m", 85.0))
-	if prev.is_finite() and not in_town:
+	log.add_play(slot, _dt)                          # the slot's play clock (the no-repeat window runs on it)
+	var in_town := bool(town_at(lv, pos)["in_town"])
+	var jumped := false
+	if prev.is_finite():
 		var step := Vector2(pos.x - prev.x, pos.z - prev.z).length()
-		if step < TELEPORT_M:
+		jumped = step >= TELEPORT_M
+		if not in_town and not jumped:
 			st["walked_m"] = float(st["walked_m"]) + step
+	# A trip, also when it sets the body down near where it stood (a hamlet's valley is built on the same ground):
+	# the world was rebuilt, or the road's last trip changed.
+	var w_v: Variant = lv.get(&"world")
+	var wid := (w_v as Object).get_instance_id() if w_v is Object and is_instance_valid(w_v) else 0
+	var rt := ValleyRoadTravel.find(lv)
+	var trip_key := int(rt.last_trip.get("tick_to", -1)) if rt != null else -1
+	var seen_k: Array = _trip_seen.get(slot, [wid, trip_key])
+	if int(seen_k[0]) != wid or int(seen_k[1]) != trip_key:
+		jumped = true
+	_trip_seen[slot] = [wid, trip_key]
+	# One encounter at a time with the road (lane W, OWNERS.md): while the slot's road party from a trip stands,
+	# it is the encounter. Nothing is drawn, and its time and place count as the last encounter, so the quiet
+	# stretch runs from when it is resolved.
+	var party := road_party_of(lv, slot)
+	if not party.is_empty():
+		st["last_m"] = st["walked_m"]
+		st["last_min"] = now
+		st["last_play_s"] = float(st.get("play_s", 0.0))
 	if _live.has(slot):
+		var e: Dictionary = _live[slot]
+		if String(e["state"]) == "waiting" and (jumped or not party.is_empty()):
+			_leave_behind(lv, slot, e)      # a trip carried the body away: they were left behind, untold
+			return
 		_tick_live(lv, slot, pos, now)
 		return
-	if in_town:
+	if in_town or not party.is_empty():
 		return
 	var walked := float(st["walked_m"])
 	var cm := float(p.get("check_m", 15.0))
@@ -110,6 +136,7 @@ func on_valley_tick(lv: Node, _dt: float) -> void:
 		return
 	_next_check[slot] = walked + cm
 	check(lv, pos, now)
+	last_draw["from"] = pos                         # where the player stood for this check
 
 
 # ------------------------------------------------------------------ drawing and placing
@@ -122,9 +149,9 @@ func check(lv: Node, pos: Vector3, now: float) -> Dictionary:
 	var st := log.slot(slot)
 	var d := WildEncounterDirector.doc()
 	var seed := _seed(s)
-	var rate := rate_of(s)
+	var rate := rate_of(s) * scout_rate(s, slot)   # cloud SK: scouting.encounter_rate_mult
 	var view := {"walked_m": st["walked_m"], "now_min": now, "last_m": st["last_m"], "last_min": st["last_min"],
-		"checks": st["checks"], "memory": st["memory"]}
+		"checks": st["checks"], "memory": st["memory"], "play_s": float(st.get("play_s", 0.0)), "last_play_s": float(st.get("last_play_s", 0.0))}
 	var place := place_info(lv, pos)
 	_track_direction(slot, place)
 	var du := WildEncounterDirector.due(d, view, rate, seed, slot)
@@ -132,20 +159,37 @@ func check(lv: Node, pos: Vector3, now: float) -> Dictionary:
 	if not bool(du["due"]):
 		last_draw = {"kind": "", "reason": du["reason"]}
 		return last_draw
-	var read := read_world(lv, place)
+	# Where they would stand, and the ground there: the facts are read at that spot (its biome, its nearest town),
+	# on the road the player walks. In the country nothing is set down inside a town's pad.
+	var at := place_ahead(lv, place)
+	var here := place
+	if is_country(lv):
+		here = place_info(lv, at)
+		if bool(here["in_town"]):
+			last_draw = {"kind": "", "reason": "town_ahead"}
+			return last_draw
+		if bool(place.get("on_road", false)):          # set down along the road he walks: that road, not a nearer one
+			for k: String in ["road", "klass", "road_kind", "on_road", "s", "s_dir", "dir"]:
+				if place.has(k):
+					here[k] = place[k]
+	var read := read_world(lv, here)
 	var hooks := collect_hooks(lv, pos)
-	var wts := WildEncounterDirector.weights(d, read["facts"], hooks, st["memory"])
+	var barred := log.barred(slot, _pacing())
+	var wts := WildEncounterDirector.weights(d, read["facts"], hooks, barred)
 	var kind := WildEncounterDirector.pick(wts, seed, slot, int(view["checks"]))
-	last_draw = {"kind": kind, "reason": "drawn" if kind != "" else "nothing_fits", "weights": wts, "facts": read["facts"]}
+	last_draw = {"kind": kind, "reason": "drawn" if kind != "" else "nothing_fits", "weights": wts, "facts": read["facts"],
+		"barred": barred, "ground": ground_of(here, at, pos)}
 	if kind == "":
 		return last_draw
-	var e := _make(lv, kind, read, place, WildEncounterDirector.hook_for(kind, hooks), int(view["checks"]), now)
+	var e := _make(lv, kind, read, place, WildEncounterDirector.hook_for(kind, hooks), int(view["checks"]), now, at)
 	if e.is_empty():
 		last_draw["reason"] = "nothing_to_cast"
 		return last_draw
+	e["ground"] = last_draw["ground"]
 	log.remember(slot, kind, _pacing())
 	st["last_m"] = st["walked_m"]
 	st["last_min"] = now
+	st["last_play_s"] = float(st.get("play_s", 0.0))
 	_live[slot] = e
 	_build_bodies(lv, e)
 	return last_draw
@@ -189,11 +233,12 @@ func peek(lv: Node) -> Dictionary:
 	var place := place_info(lv, pa.global_position)
 	var read := read_world(lv, place)
 	var st := WildEncounterLog.of(s).slot(slot)
-	var wts := WildEncounterDirector.weights(WildEncounterDirector.doc(), read["facts"], collect_hooks(lv, pa.global_position), st["memory"])
+	var wts := WildEncounterDirector.weights(WildEncounterDirector.doc(), read["facts"], collect_hooks(lv, pa.global_position),
+		WildEncounterLog.of(s).barred(slot, _pacing()))
 	return {"kind": WildEncounterDirector.pick(wts, _seed(s), slot, int(st["checks"])), "weights": wts, "facts": read["facts"]}
 
 
-func _make(lv: Node, kind: String, read: Dictionary, place: Dictionary, hook: Dictionary, n: int, now: float) -> Dictionary:
+func _make(lv: Node, kind: String, read: Dictionary, place: Dictionary, hook: Dictionary, n: int, now: float, at := Vector3.INF) -> Dictionary:
 	var s: Object = lv.get(&"session")
 	var slot := _slot(lv)
 	var d := WildEncounterDirector.doc()
@@ -207,7 +252,7 @@ func _make(lv: Node, kind: String, read: Dictionary, place: Dictionary, hook: Di
 	var id := int(st["seq"])
 	st["seq"] = id + 1
 	var e := {"id": id, "kind": kind, "state": "waiting", "born_min": now, "road": String(place.get("road", "")),
-		"pos": place_ahead(lv, place), "cast": c, "hook": hook, "facts": read["facts"], "fighters": [], "nodes": [],
+		"pos": at if at.is_finite() else place_ahead(lv, place), "cast": c, "hook": hook, "facts": read["facts"], "fighters": [], "nodes": [],
 		"met": false}
 	e["vars"] = _vars(lv, kind, spec, c, read, hook)
 	return e
@@ -273,7 +318,8 @@ static func _count_word(n: int) -> String:
 
 # ------------------------------------------------------------------ the road under the player
 
-## {road, klass, dist, s, dir (Vector2 along the road), on_road, crossroads, in_town, pos}.
+## {road, klass, road_kind, dist, s, dir (Vector2 along the road), on_road, crossroads, in_town, pos}; in the country
+## (REALM_REGION=1) also {country, biome, town_idx, town_sid, town_m}.
 func place_info(lv: Node, pos: Vector3) -> Dictionary:
 	_ensure_roads(lv)
 	var p := _pacing()
@@ -298,7 +344,15 @@ func place_info(lv: Node, pos: Vector3) -> Dictionary:
 		best["road"] = ""
 		best["klass"] = ""
 	best["on_road"] = on_road
-	best["in_town"] = xz.length() < float(p.get("town_clear_m", 85.0))
+	best["road_kind"] = String(_roads[best["road"]].get("kind", "")) if on_road else ""
+	var town := town_at(lv, pos)
+	best["in_town"] = bool(town["in_town"])
+	if is_country(lv):
+		# The ground under him in the country: its biome and the nearest town (the world's hamlet places).
+		best["country"] = true
+		best["biome"] = biome_at(lv, pos.x, pos.z)
+		for k: String in ["town_idx", "town_sid", "town_m"]:
+			best[k] = town[k]
 	var cross := false
 	for j: Variant in _junctions:
 		if xz.distance_to(j as Vector2) <= CROSSROADS_NEAR_M:
@@ -390,6 +444,7 @@ func _ensure_roads(lv: Node) -> void:
 			for i in range(1, pts.size()):
 				cum[i] = cum[i - 1] + pts[i].distance_to(pts[i - 1])
 			_roads[id] = {"pts": pts, "cum": cum, "klass": "", "s0": 0.0, "s1": cum[cum.size() - 1]}
+	_add_country_roads(lv)
 	# Where two roads meet (away from the market cross, where every road begins).
 	var ids: Array = _roads.keys()
 	ids.sort()
@@ -411,6 +466,38 @@ func _ensure_roads(lv: Node) -> void:
 					if Geometry2D.get_closest_point_to_segment(q2, pa[m2 - 1], pa[m2]).distance_to(q2) <= JUNCTION_M:
 						_junctions.append(q2)
 						break
+
+
+## The country's own roads (REALM_REGION=1): the region plan's roads outside the basin (the basin's are the traffic
+## roads above), each with its plan kind and the class data/surfacing/wild_encounters.json gives that kind; the plan's
+## junction nodes are crossroads.
+func _add_country_roads(lv: Node) -> void:
+	var dz := design_of(lv)
+	if dz == null:
+		return
+	var plan: Variant = dz.get(&"plan")
+	if not (plan is Dictionary):
+		return
+	var cfg: Dictionary = WildEncounterDirector.doc().get("country", {})
+	var classes: Dictionary = cfg.get("road_class", {})
+	for rd_v: Variant in ((plan as Dictionary).get("roads", []) as Array):
+		if not (rd_v is Dictionary) or bool((rd_v as Dictionary).get("basin", false)):
+			continue
+		var rd: Dictionary = rd_v
+		var pts := PackedVector2Array(rd.get("points", PackedVector2Array()))
+		if pts.size() < 2:
+			continue
+		var cum := PackedFloat32Array()
+		cum.resize(pts.size())
+		for i in range(1, pts.size()):
+			cum[i] = cum[i - 1] + pts[i].distance_to(pts[i - 1])
+		var kind := String(rd.get("kind", ""))
+		_roads[String(rd["id"])] = {"pts": pts, "cum": cum, "klass": String(classes.get(kind, kind)), "kind": kind, "s0": 0.0,
+			"s1": cum[cum.size() - 1]}
+	var jk: Array = cfg.get("junction_node_kinds", [])
+	for nd_v: Variant in ((plan as Dictionary).get("nodes", []) as Array):
+		if nd_v is Dictionary and String((nd_v as Dictionary).get("kind", "")) in jk and (nd_v as Dictionary).get("pos") is Vector2:
+			_junctions.append((nd_v as Dictionary)["pos"] as Vector2)
 
 
 func junctions(lv: Node) -> Array:
@@ -438,8 +525,10 @@ func _tick_live(lv: Node, slot: int, pos: Vector3, now: float) -> void:
 		e["seen"] = true                 # came near enough to see them: only then is their leaving told
 	match String(e["state"]):
 		"waiting":
-			if now - float(e["born_min"]) > float(p.get("lifetime_min", 180.0)) or dist > float(p.get("leave_behind_m", 120.0)):
-				_wander_off(lv, slot, e)
+			if now - float(e["born_min"]) > float(p.get("lifetime_min", 180.0)):
+				_wander_off(lv, slot, e, true)      # they left on their own: told, if they were seen
+			elif dist > float(p.get("leave_behind_m", 120.0)):
+				_wander_off(lv, slot, e, false)     # he walked on past them: he knows, nothing to tell
 		"fighting":
 			_tick_fight(lv, slot, e, pos)
 		_:
@@ -447,14 +536,29 @@ func _tick_live(lv: Node, slot: int, pos: Vector3, now: float) -> void:
 				_clear(lv, slot)
 
 
-func _wander_off(lv: Node, slot: int, e: Dictionary) -> void:
+func _wander_off(lv: Node, slot: int, e: Dictionary, tell := true) -> void:
 	var tx := _texts(String(e["kind"]))
 	var rum := WildEncounterDirector.fill(String(tx.get("rumour_seen", "")), e["vars"])
 	_trace(lv, slot, e, "passed", "passed", rum, 0, "")
-	if bool(e.get("seen", false)):        # QA audit 1: "moved on" toasts for people the player never saw
+	if tell and bool(e.get("seen", false)):        # QA audit 1: "moved on" toasts for people the player never saw
 		_toast(lv, WildEncounterDirector.fill(String((WildEncounterDirector.doc().get("words", {}) as Dictionary).get("toast_wandered", "")), e["vars"]))
 	_notify_hook(lv, e, "passed", {"outcome": "passed"})
 	_clear(lv, slot)
+
+
+## Left behind by a trip (fast travel set the body down elsewhere): traced as passed, with no "moved on" toast
+## on arrival somewhere else.
+func _leave_behind(lv: Node, slot: int, e: Dictionary) -> void:
+	_trace(lv, slot, e, "passed", "passed", "", 0, "")
+	_notify_hook(lv, e, "passed", {"outcome": "passed"})
+	_clear(lv, slot)
+
+
+## The road party lane W staged for the slot on arrival from a trip ({} when none stands).
+static func road_party_of(lv: Node, slot: int) -> Dictionary:
+	var rt := ValleyRoadTravel.find(lv)
+	var party: Dictionary = rt.party_of(slot) if rt != null else {}
+	return party if String(party.get("stage", "")) in ["open", "fight"] else {}
 
 
 func _clear(lv: Node, slot: int) -> void:
@@ -543,6 +647,7 @@ func choose(lv: Node, choice_id: String) -> Dictionary:
 	var won := true
 	if c.has("odds"):
 		var p := WildEncounterDirector.odds_of(c["odds"], e["facts"], int(v.get("count", 1)))
+		p = minf(0.95, p + scout_odds(s, slot))   # cloud SK: scouting.odds_add (you saw them first)
 		won = WildEncounterDirector.roll_odds(p, _seed(s), slot, int(e["id"]))
 		eff.merge((c.get("win" if won else "lose", {}) as Dictionary), true)
 		e["odds"] = p
@@ -675,7 +780,7 @@ func _trace(lv: Node, slot: int, e: Dictionary, choice_id: String, trace: String
 	WildEncounterLog.of(s).record(slot, {"id": int(e["id"]), "kind": String(e["kind"]), "tick": tick, "road": String(e.get("road", "")),
 		"choice": choice_id, "trace": trace, "money_delta": money_delta, "text": text, "rumour": rumour,
 		"species": String(c.get("species", "")), "count": int(c.get("count", 1)), "where": "road",
-		"hook": String((e.get("hook", {}) as Dictionary).get("source", ""))}, _pacing())
+		"hook": String((e.get("hook", {}) as Dictionary).get("source", ""))}.merged(_ground_row(e)), _pacing())
 	if rumour != "":
 		var ql: Object = s.get(&"quest_log")
 		if ql != null and ql.has_method(&"record_rumor"):
@@ -686,6 +791,14 @@ func _trace(lv: Node, slot: int, e: Dictionary, choice_id: String, trace: String
 			var title := WildEncounterDirector.fill(String((WildEncounterDirector.doc().get("words", {}) as Dictionary).get("journal_title", "")), e["vars"])
 			sf.call(&"submit", slot, &"add_journal", {"kind": &"road", "title": title, "body": text})
 			sf.call(&"flush")
+
+
+## The country's ground in the log row (biome, nearest town's settlement and metres from it); {} in the valley.
+static func _ground_row(e: Dictionary) -> Dictionary:
+	var g: Dictionary = e.get("ground", {})
+	if String(g.get("biome", "")) == "":
+		return {}
+	return {"biome": String(g["biome"]), "town": int(g.get("town_sid", 0)), "town_m": roundi(float(g.get("town_m", 0.0)))}
 
 
 func _notify_hook(lv: Node, e: Dictionary, choice_id: String, out: Dictionary) -> void:
@@ -876,7 +989,7 @@ static func travel_encounter(session: Object, slot: int, ent_id: int, tick: int)
 	var read := WildWorldRead.read(session, slot, {"on_road": true, "klass": "arterial"}, {"hour": hour, "now_min": float(tick)},
 		log.traces(slot, int(p.get("trace_window", 8))), d)
 	var seed := _seed(session)
-	var wts := WildEncounterDirector.weights(d, read["facts"], [], st["memory"])
+	var wts := WildEncounterDirector.weights(d, read["facts"], [], log.barred(slot, p))
 	var keys: Array = wts.keys()
 	keys.sort()
 	var arr: Array = []
@@ -905,12 +1018,36 @@ static func travel_encounter(session: Object, slot: int, ent_id: int, tick: int)
 	st["seq"] = id + 1
 	st["checks"] = int(st["checks"]) + 1
 	log.remember(slot, kind, p)
+	# The trip's encounter counts as the last one: the walk-in's quiet stretch runs from the arrival (a negative
+	# last_min is set to the valley clock on the next tick), so nobody waits a few steps past the one just met.
+	st["last_m"] = st["walked_m"]
+	st["last_min"] = -1.0
+	st["last_play_s"] = float(st.get("play_s", 0.0))
 	log.record(slot, {"id": id, "kind": kind, "tick": tick, "road": "", "choice": "travel", "trace": "travelled", "money_delta": 0,
 		"text": text, "rumour": "", "species": String(c.get("species", "")), "count": int(c.get("count", 1)), "where": "travel", "hook": ""}, p)
 	return {"kind": kind, "text": text}
 
 
 # ------------------------------------------------------------------ helpers
+
+## Cloud SK: the slot's scouting on how often the road brings a meeting: self always, band when his war band has
+## living members with him (scouting.encounter_rate_mult).
+static func scout_rate(s: Object, slot: int) -> float:
+	var bk := SkillBook.of(s) if s != null else null
+	if bk == null:
+		return 1.0
+	var m := bk.fx(slot, "scouting.encounter_rate_mult")
+	var band: WarBand = WarBandSave.band_of(s) if s != null else null
+	if band != null and band.has_slot(slot) and not band.living(slot).is_empty():
+		m *= bk.fx(slot, "scouting.encounter_rate_mult", "band")
+	return m
+
+
+## Cloud SK: chance added to a road encounter's risky answer (scouting.odds_add).
+static func scout_odds(s: Object, slot: int) -> float:
+	var bk := SkillBook.of(s) if s != null else null
+	return bk.fx(slot, "scouting.odds_add") if bk != null else 0.0
+
 
 static func rate_of(s: Object) -> float:
 	return WildEncounterDirector.clamp_rate(float(_JourneyKnobs.overrides_of(s).get("travel.encounter_rate", 1.0)))
@@ -957,9 +1094,80 @@ static func hour_of(lv: Node) -> float:
 
 static func _ground(lv: Node, x: float, z: float, fallback: float) -> float:
 	var w: Object = lv.get(&"world")
+	if w != null and is_instance_valid(w) and w.has_method(&"ground_y_at"):
+		return float(w.call(&"ground_y_at", x, z))       # the world's ground: the basin's, or the country's past it
 	if w != null and is_instance_valid(w) and w.get(&"landscape") != null:
 		return float((w.get(&"landscape") as Object).call(&"ground_y_at", x, z))
 	return fallback
+
+
+# ------------------------------------------------------------------ the country (REALM_REGION=1)
+
+## The world's region design when the country round Belorgard is on (null with the region off: the valley as it was).
+static func design_of(lv: Node) -> Object:
+	var w: Object = lv.get(&"world") if lv != null else null
+	if w == null or not is_instance_valid(w):
+		return null
+	var rg: Variant = w.get(&"region")
+	if not (rg is Object) or rg == null or not is_instance_valid(rg):
+		return null
+	var dz: Variant = (rg as Object).get(&"design")
+	return dz as Object if dz is Object and dz != null else null
+
+
+static func is_country(lv: Node) -> bool:
+	return design_of(lv) != null
+
+
+static func biome_at(lv: Node, x: float, z: float) -> String:
+	var dz := design_of(lv)
+	return String(dz.call(&"biome_at", x, z)) if dz != null else ""
+
+
+## The towns of this world as places: the world's hamlet places ({idx, settlement_id, pos, radius_m}, Belorgard at the
+## origin) in the country; [] with the region off.
+static func towns(lv: Node) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if not is_country(lv):
+		return out
+	var hp: Variant = (lv.get(&"world") as Object).get(&"hamlet_places")
+	if hp is Array:
+		for h: Variant in hp:
+			if h is Dictionary:
+				out.append(h)
+	return out
+
+
+## Whether `pos` is in a town, and in the country which town is nearest: {in_town, town_idx, town_sid, town_m (metres
+## from the edge of its pad, 0 inside)}. Region off: Belorgard's streets only (pacing.town_clear_m from the market cross),
+## as before. Region on: inside any hamlet's pad (radius_m + country.town_pad_m), Belorgard's never less than
+## town_clear_m round the origin.
+static func town_at(lv: Node, pos: Vector3) -> Dictionary:
+	var p := _pacing()
+	var xz := Vector2(pos.x, pos.z)
+	var clear := float(p.get("town_clear_m", 85.0))
+	var ts := towns(lv)
+	if ts.is_empty():
+		return {"in_town": xz.length() < clear, "town_idx": -1, "town_sid": 0, "town_m": -1.0}
+	var pad := float((WildEncounterDirector.doc().get("country", {}) as Dictionary).get("town_pad_m", 20.0))
+	var near := RegionPlaces.nearest(ts, xz.x, xz.y)
+	var inside := false
+	for t: Dictionary in ts:
+		var c: Vector2 = t["pos"]
+		var r := float(t["radius_m"]) + pad
+		if c.length() < 1.0:
+			r = maxf(r, clear)                          # Belorgard's streets reach past its plan pad
+		if xz.distance_to(c) < r:
+			inside = true
+	var edge := maxf(0.0, (near["pos"] as Vector2).distance_to(xz) - float(near["radius_m"]))
+	return {"in_town": inside, "town_idx": int(near["idx"]), "town_sid": int(near["settlement_id"]), "town_m": edge}
+
+
+## What an encounter records of the ground it was drawn on (tests and the dev overlay compare it with the world).
+static func ground_of(place: Dictionary, at: Vector3, from := Vector3.INF) -> Dictionary:
+	return {"at": at, "from": from, "biome": String(place.get("biome", "")), "on_road": bool(place.get("on_road", false)),
+		"road": String(place.get("road", "")), "klass": String(place.get("klass", "")), "road_kind": String(place.get("road_kind", "")),
+		"town_idx": int(place.get("town_idx", -1)), "town_sid": int(place.get("town_sid", 0)), "town_m": float(place.get("town_m", -1.0))}
 
 
 static func _pacing() -> Dictionary:

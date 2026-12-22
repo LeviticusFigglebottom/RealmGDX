@@ -482,6 +482,7 @@ func _tick_slot(b: WarBand, slot: int, dt: float) -> void:
 ## Each living member's place for the order: [Vector3 on the ground, yaw].
 func _spots(b: WarBand, slot: int, order: String, n: int, lp: Vector3, lyaw: float) -> Array:
 	var out: Array = []
+	var taken: Array[Vector2] = []
 	var anchor := lp
 	var yaw := lyaw
 	var key := order
@@ -509,6 +510,9 @@ func _spots(b: WarBand, slot: int, order: String, n: int, lp: Vector3, lyaw: flo
 			if order == "hold":
 				back = float(rank) * float(fm.get("rank_m", 1.4))
 			p = anchor - fwd * back + right * lateral
+		var there := WalkRound.room(Vector2(p.x, p.z), taken, WarBandData.fight_f("apart_m", 1.1))
+		taken.append(there)
+		p = Vector3(there.x, p.y, there.y)
 		p.y = _ground(p.x, p.z, anchor.y)
 		out.append([p, yaw])
 	return out
@@ -570,11 +574,13 @@ func _tick_member(b: WarBand, slot: int, bd: Dictionary, m: Dictionary, spot: Ar
 		actor.move_speed_now = 0.0
 		actor.targets = []
 		actor.encounter_tick(dt)
-		if float(bd["down_t"]) >= WarBandData.fight_f("downed_get_up_s", 12.0):
+		# cloud SK: the leader's medicine for the band (getup_for): sooner up, and with more of their health.
+		var sk_up := getup_for(LoreSk.book(_session()), slot)
+		if float(bd["down_t"]) >= float(sk_up["after_s"]):
 			actor.stand_up(pos, yaw)
 			actor.collision_layer = 0
 			actor.vitals.max_hp = float(m["max_hp"])
-			actor.vitals.hp = float(m["max_hp"]) * WarBandData.fight_f("get_up_hp_frac", 0.35)
+			actor.vitals.hp = float(m["max_hp"]) * float(sk_up["hp_frac"])
 			m["down"] = false
 			bd["down_t"] = 0.0
 			_bark(slot, String(m["id"]), WarBandData.pick(WarBandData.barks("stand_up"), b.world_seed, slot * 1000 + int(m["num"]), 3, 0))
@@ -605,24 +611,30 @@ func _tick_member(b: WarBand, slot: int, bd: Dictionary, m: Dictionary, spot: Ar
 			away = Vector3(lp.x - pos.x, 0.0, lp.z - pos.z)
 		if away.length() > 0.05 and not attacking:
 			var dir := away.normalized()
-			var sp := speed * WarBandData.fight_f("run_speed_mult", 1.45)
-			pos += dir * sp * dt
-			moved = sp
-			yaw = lerp_angle(yaw, atan2(dir.x, dir.z), clampf(8.0 * dt, 0.0, 1.0))
+			var go := _gather(bd, dir * speed * WarBandData.fight_f("run_speed_mult", 1.45), dt)
+			pos += go * dt
+			moved = go.length()
+			yaw = PathWalk.turn(yaw, atan2(dir.x, dir.z), dt, 8.0)
 	elif not tgt.is_empty():
 		state = "engage"
 		var fp: Vector3 = tgt["pos"]
 		var to := Vector3(fp.x - pos.x, 0.0, fp.z - pos.z)
 		var d := to.length()
 		var dir := to / d if d > 0.01 else Vector3(sin(yaw), 0.0, cos(yaw))
+		var round_foe := WalkRound.of(bd)
+		var by := round_foe.aim(Vector2(pos.x, pos.z), Vector2(fp.x, fp.z), dt)
+		if round_foe.bent and d > 1.5:
+			dir = Vector3(by.x - pos.x, 0.0, by.y - pos.z).normalized()
 		var reach := actor.reach_m() + float(tgt.get("radius", 0.45))
 		if not attacking:
 			yaw = lerp_angle(yaw, atan2(dir.x, dir.z), clampf(10.0 * dt, 0.0, 1.0))
-		if not attacking and d > reach - 0.15:
-			var sp := speed * (WarBandData.fight_f("run_speed_mult", 1.45) if d > 3.0 else 1.0)
-			pos += dir * minf(sp * dt, maxf(0.0, d - (reach - 0.35)))
-			moved = sp
-		elif not attacking and float(bd["cooldown"]) <= 0.0 and fs in [ActionFSM.State.IDLE, ActionFSM.State.BLOCK]:
+		# Off the mark and up to reach at their own ease: the pace falls with the last strides, it is not cut off.
+		var short := maxf(0.0, d - (reach - 0.35))
+		var near := not attacking and d > reach - 0.15
+		var go := _gather(bd, dir * minf(speed * (WarBandData.fight_f("run_speed_mult", 1.45) if d > 3.0 else 1.0), 0.5 + short * 4.0) if near else Vector3.ZERO, dt)
+		pos += go.limit_length(short / maxf(dt, 0.001)) * dt
+		moved = go.length()
+		if not near and not attacking and float(bd["cooldown"]) <= 0.0 and fs in [ActionFSM.State.IDLE, ActionFSM.State.BLOCK]:
 			_begin_swing(b, slot, bd, m)
 	else:
 		var to_s := Vector3(spot_p.x - pos.x, 0.0, spot_p.z - pos.z)
@@ -633,6 +645,8 @@ func _tick_member(b: WarBand, slot: int, bd: Dictionary, m: Dictionary, spot: Ar
 		# They keep pace with their place in the line: its own speed and what they are short of it, eased. (At one set
 		# speed until they were there, and then none, they stopped and started behind a walking leader.)
 		var most := speed * (WarBandData.fight_f("run_speed_mult", 1.45) if d > WarBandData.fight_f("catch_up_m", 6.0) else 1.0)
+		var lead := leader(slot)                 # cloud SK: riding.band_pace_mult, the band closes up on a rider
+		most *= band_pace(_sk_book(), slot, lead != null and is_instance_valid(lead.carrier) and lead.carrier is HorseBody)
 		var sv: Vector3 = bd.get("spot_v", Vector3.ZERO)
 		var sw: Vector3 = bd.get("spot_was", spot_p)
 		if dt > 0.0:
@@ -641,7 +655,11 @@ func _tick_member(b: WarBand, slot: int, bd: Dictionary, m: Dictionary, spot: Ar
 		bd["spot_was"] = spot_p
 		var go: Vector3 = bd.get("go", Vector3.ZERO)
 		var want := Vector3.ZERO if attacking or (d < 0.35 and sv.length() < 0.25 and go.length() < 0.2) else (sv + to_s * 1.8).limit_length(most)
-		go = go.move_toward(want, 7.0 * dt)
+		var round_it := WalkRound.of(bd)
+		var by := round_it.aim(Vector2(pos.x, pos.z), Vector2(spot_p.x, spot_p.z), dt)
+		if round_it.bent and want != Vector3.ZERO:
+			want = Vector3(by.x - pos.x, 0.0, by.y - pos.z).normalized() * maxf(want.length(), speed * 0.8)
+		go = go.move_toward(want, (7.0 if not round_it.bent else 14.0) * dt)
 		pos += go * dt
 		moved = go.length()
 		if moved > 0.3:
@@ -662,7 +680,9 @@ func _tick_member(b: WarBand, slot: int, bd: Dictionary, m: Dictionary, spot: Ar
 	var lg := Vector3(pos.x - lp.x, 0.0, pos.z - lp.z)
 	if lg.length() < 1.0 and lg.length() > 0.001:
 		pos = Vector3(lp.x, pos.y, lp.z) + lg.normalized() * 1.0
-	pos.y = _ground(pos.x, pos.z, pos.y)
+	var kept := WalkRound.of(bd)._clear_of(Vector2((bd["pos"] as Vector3).x, (bd["pos"] as Vector3).z), Vector2(pos.x, pos.z), dt) if WalkRound.on else Vector2(pos.x, pos.z)
+	pos = Vector3(kept.x, pos.y, kept.y)
+	pos.y = PathWalk.climb((bd["pos"] as Vector3).y, _ground(pos.x, pos.z, pos.y), moved, dt)
 	bd["pos"] = pos
 	bd["yaw"] = yaw
 	bd["state"] = state
@@ -682,11 +702,19 @@ func _tick_member(b: WarBand, slot: int, bd: Dictionary, m: Dictionary, spot: Ar
 	bd["pose_acc"] = 0.0
 	var step := actor.encounter_tick(pose_dt)
 	if step != Vector3.ZERO:
-		bd["pos"] = actor.global_position
+		bd["pos"] = WalkRound.of(bd).next(pos, actor.global_position, 0.0)
+		actor.global_position = bd["pos"]
 	# The blow lands on the first ACTIVE frame of the swing.
 	if actor.fsm.state == ActionFSM.State.ACTIVE and not bool(bd.get("swing_done", true)):
 		bd["swing_done"] = true
 		_resolve_swing(b, slot, bd, m)
+
+
+## A member's own pace, eased toward `want` (m/s): nobody is at a run, or stock still, from one frame to the next.
+static func _gather(bd: Dictionary, want: Vector3, dt: float) -> Vector3:
+	var go: Vector3 = (bd.get("go", Vector3.ZERO) as Vector3).move_toward(want, 9.0 * dt)
+	bd["go"] = go
+	return go
 
 
 func _begin_swing(b: WarBand, slot: int, bd: Dictionary, m: Dictionary) -> void:
@@ -705,6 +733,10 @@ func _begin_swing(b: WarBand, slot: int, bd: Dictionary, m: Dictionary) -> void:
 	var c := RealmRng.draw_float_range(b.world_seed, slot * 1000 + int(m["num"]) + 1, WarBand.STREAM_FIGHT, n, 0, float(cd[0]), float(cd[1]))
 	if b.morale_state(slot) == "wavering":
 		c *= float(WarBandData.morale().get("wavering_cooldown_mult", 1.5))
+	# cloud SK: the leader's cutthroats strike sooner at a foe turned on him (short.band_flank_rate, scope band).
+	var enc := _enc()
+	var t_slot := int(enc.get_target_status(String(bd.get("target_id", ""))).get("target_slot", -1)) if enc != null else -1
+	c /= flank_rate(_sk_book(), slot, t_slot)
 	bd["cooldown"] = c + float(spec["windup_s"])
 
 
@@ -715,8 +747,11 @@ func _resolve_swing(b: WarBand, slot: int, bd: Dictionary, m: Dictionary) -> voi
 		return
 	var actor := bd["actor"] as EncounterActor
 	var yaw := float(bd["yaw"])
+	# cloud SK: the leader's drill for this member's weapon family ("<family>.band_damage_mult", scope band; any family).
+	var drill := band_drill_mult(host, slot, String(actor.family))
+	bd["drill_mult"] = drill
 	var res := enc.apply_ally_melee_hit(tid, {
-		"damage": float(m["attack_damage"]), "armor_pierce": float(m["armor_pierce"]), "poise_damage": float(m["poise_damage"]),
+		"damage": float(m["attack_damage"]) * drill, "armor_pierce": float(m["armor_pierce"]), "poise_damage": float(m["poise_damage"]),
 		"guard_break": actor.family == &"heavy", "heavy": actor.family == &"heavy",
 		"from": bd["pos"], "dir": Vector3(sin(yaw), 0.0, cos(yaw)),
 		"reach_m": actor.reach_m() + WarBandData.fight_f("reach_slack_m", 0.35), "arc_deg": WarBandData.fight_f("arc_deg", 110.0),
@@ -724,6 +759,12 @@ func _resolve_swing(b: WarBand, slot: int, bd: Dictionary, m: Dictionary) -> voi
 		"credit": {"slot": slot, "member": String(m["id"]), "name": String(m["name"]), "source": String(m["source"])},
 	})
 	bd["last_result"] = res
+
+
+## cloud SK: how much harder the leader's drill makes a band member fighting with `kit_family` (WeaponKit family:
+## blade, heavy, blunt, polearm, short, ...) hit: SkillBook.fx("<skill family>.band_damage_mult", "band"). 1 = none.
+static func band_drill_mult(p_host: Object, slot: int, kit_family: String) -> float:
+	return SkWeaponFx.family_fx(p_host, slot, SkWeaponFx.family_of(p_host, kit_family), ".band_damage_mult", "band")
 
 
 func _overlay(state: String) -> Dictionary:
@@ -963,6 +1004,13 @@ func _map_actor(id: int) -> int:
 			_person_of_actor[id] = p
 			return p
 	return 0
+
+
+## cloud SK: how a downed member of `slot`'s band gets up with the leader's medicine perks (band scope):
+## {after_s: downed_get_up_s x medicine.getup_s_mult, hp_frac: get_up_hp_frac + medicine.getup_hp_add (at most 0.9)}.
+static func getup_for(bk: SkillBook, slot: int) -> Dictionary:
+	return {"after_s": WarBandData.fight_f("downed_get_up_s", 12.0) * LoreSk.fx(bk, slot, "medicine.getup_s_mult", 1.0, "band"),
+		"hp_frac": minf(0.9, WarBandData.fight_f("get_up_hp_frac", 0.35) + LoreSk.fx(bk, slot, "medicine.getup_hp_add", 0.0, "band"))}
 
 
 func _member_fell(b: WarBand, slot: int, bd: Dictionary, m: Dictionary, how: String) -> void:
@@ -1293,7 +1341,7 @@ func muster_choices(slot: int) -> Array:
 	var num := int(b.ensure_slot(slot)["next_num"])
 	for k_v: Variant in WarBandData.retainer_kinds():
 		var k: Dictionary = k_v
-		var cost := int(k.get("cost_cp", 40))
+		var cost := b.hire_cost(slot, k)   # cloud SK: the slot's leadership perk
 		out.append({"id": "hire:" + String(k["id"]), "text": String(mu.get("hire_text", "Hire %s, %s (%d copper)")) % [
 			WarBandData.retainer_name(b.world_seed, slot, num), String(k.get("title", "")), cost],
 			"hint": (WarBandData.caption("full") % b.cap_for(slot)) if full else ("Your purse holds %d copper." % coin),
@@ -1417,3 +1465,25 @@ func _on_card_choice(choice_id: String) -> void:
 func _on_card_dismissed() -> void:
 	if host != null and host.has_method(&"sync_modal_input_state"):
 		host.call(&"sync_modal_input_state", true)
+
+
+# ------------------------------------------------------------------ cloud SK: the leader's finesse
+
+func _sk_book() -> SkillBook:
+	var s := _session()
+	return SkillBook.of(s) if s != null else null
+
+
+## How much sooner a member strikes again at a foe whose target is the leader (`target_slot` == `slot`):
+## short.band_flank_rate at scope band; 1 otherwise, or with no book.
+static func flank_rate(b: SkillBook, slot: int, target_slot: int) -> float:
+	if b == null or target_slot != slot:
+		return 1.0
+	return maxf(1.0, b.fx(slot, "short.band_flank_rate", "band"))
+
+
+## The band's follow pace while the leader rides: riding.band_pace_mult at scope band; 1 on foot, or with no book.
+static func band_pace(b: SkillBook, slot: int, leader_riding: bool) -> float:
+	if b == null or not leader_riding:
+		return 1.0
+	return maxf(1.0, b.fx(slot, "riding.band_pace_mult", "band"))

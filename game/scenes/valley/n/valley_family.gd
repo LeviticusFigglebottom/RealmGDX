@@ -735,6 +735,8 @@ func talk_choice(talk: ResidentTalk, choice: String) -> Dictionary:
 			bonus = int(round(float(E.pole(tr, &"greedy")) * tw))
 		else:
 			bonus = int(round(float(E.pole(tr, &"kind") + E.pole(tr, &"loyal")) * tw * 0.5))
+		var s_sk := _session()
+		bonus += court_perk_bonus(s_sk.game_session.get_subsystem(SkillBook.SUB_NAME) as SkillBook if s_sk != null and s_sk.game_session != null else null, slot)  # cloud SK
 		var r := submit(slot, &"court_npc", args)
 		last_result = r
 		if not bool(r.get("ok", false)):
@@ -765,6 +767,11 @@ func talk_choice(talk: ResidentTalk, choice: String) -> Dictionary:
 		last_result = {"ok": true, "betrothed": npc}
 		outcome = "betrothed"
 	return _resp(talk, npc, lines, _court_menu(slot, npc), outcome)
+
+
+## Cloud SK: approval a courting walk or gift adds for `slot`'s charm perk (0 without the book or the perk).
+static func court_perk_bonus(bk: SkillBook, slot: int) -> int:
+	return roundi(bk.fx(slot, "charm.court_add")) if bk != null and bk.has_slot(slot) else 0
 
 
 func household_line(slot: int) -> String:

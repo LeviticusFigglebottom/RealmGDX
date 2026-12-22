@@ -3249,6 +3249,94 @@
    "collections": []
   },
   {
+   "id": "progression.skill_trees.rules",
+   "match": "progression/skill_trees/rules.json",
+   "collections": [
+    {
+     "path": "attributes",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "skills"
+     ]
+    },
+    {
+     "path": "effect_keys",
+     "kind": "map",
+     "required": [
+      "op",
+      "min",
+      "max",
+      "consumer"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "progression.skill_trees.bots",
+   "match": "progression/skill_trees/bots.json",
+   "collections": [
+    {
+     "path": "paths",
+     "kind": "map",
+     "required": [
+      "lean",
+      "hours",
+      "attrs"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "progression.skill_trees.skill",
+   "match": "progression/skill_trees/*.json",
+   "collections": [
+    {
+     "path": "perks",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "tier",
+      "side"
+     ]
+    },
+    {
+     "path": "sources",
+     "kind": "map",
+     "required": [
+      "skill",
+      "xp",
+      "hook"
+     ]
+    },
+    {
+     "path": "effect_keys",
+     "kind": "map",
+     "required": [
+      "op",
+      "min",
+      "max",
+      "consumer"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "themes.progression.skill_trees",
+   "match": "themes/*/progression/skill_trees/*.json",
+   "collections": [
+    {
+     "path": "perks",
+     "kind": "map",
+     "required": [
+      "name"
+     ]
+    }
+   ]
+  },
+  {
    "id": "travel.road_travel_live",
    "match": "travel/road_travel_live.json",
    "collections": []
@@ -3305,6 +3393,11 @@
      "required": []
     }
    ]
+  },
+  {
+   "id": "surfacing.nature_acts",
+   "match": "surfacing/nature_acts.json",
+   "collections": []
   },
   {
    "id": "surfacing.wild_nests",

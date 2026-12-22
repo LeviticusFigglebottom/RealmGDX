@@ -1149,6 +1149,82 @@ func rebind_keys_replace(slot: int, action_id: String, key_tokens: Array) -> Dic
 	return res
 
 
+## Two keys per action: the key list's first entry is the first key (prompts name it), its second the second key.
+## A list always starts at the first key: with no first key, a second one becomes the first.
+const KEYS_PER_ACTION := 2
+
+
+## The key token in key slot `index` (0 first, 1 second) of (slot, action_id), "" when there is none.
+func key_in_slot(slot: int, action_id: String, index: int) -> String:
+	var keys: Array = get_effective_binding(slot, action_id).get("keys", [])
+	return String(keys[index]) if index >= 0 and index < keys.size() else ""
+
+
+## Puts `token` in key slot `index` of (slot, action_id) and keeps the action's other keys. A token the action already
+## has in its other slot trades places. A clash with another action (either of its keys) is answered by `on_clash`:
+##   ""         refused with code "conflict" (or "conflict_locked") and the other action's id; nothing changes
+##   "swap"     the other action takes the key this slot had, in the place it lost ("nothing_to_swap" when none)
+##   "replace"  the other action loses the key (its second key, if any, becomes its first)
+func set_key_slot(slot: int, action_id: String, index: int, token: String, on_clash: String = "") -> Dictionary:
+	if index < 0 or index >= KEYS_PER_ACTION:
+		return {"ok": false, "code": "invalid_key_slot", "error": "no key slot %d" % index}
+	if not is_valid_slot(slot):
+		return {"ok": false, "code": "invalid_slot", "error": "invalid player slot %d" % slot}
+	if not actions_by_id.has(action_id):
+		return {"ok": false, "code": "unknown_action", "error": "unknown action '%s'" % action_id}
+	if not bool((actions_by_id[action_id] as Dictionary)["remappable"]):
+		return {"ok": false, "code": "not_remappable", "error": "action '%s' is not remappable" % action_id}
+	var tok := token.strip_edges()
+	if not is_valid_key_token(tok):
+		return {"ok": false, "code": "invalid_token", "error": "invalid key/mouse token '%s'" % tok}
+	var keys: Array = (get_effective_binding(slot, action_id)["keys"] as Array).duplicate()
+	var at := mini(index, keys.size())
+	var old := String(keys[at]) if at < keys.size() else ""
+	var had := keys.find(tok)
+	if had >= 0:
+		if at < keys.size():
+			keys[had] = old
+			keys[at] = tok
+		return set_keys_exact(slot, action_id, keys)
+	var other := find_key_conflict(slot, action_id, [tok])
+	var swapped := ""
+	if other != "":
+		var other_def: Dictionary = actions_by_id[other]
+		if not bool(other_def["remappable"]):
+			return {"ok": false, "code": "conflict_locked", "conflict_action": other,
+				"error": "'%s' is locked" % String(other_def["label"])}
+		match on_clash:
+			"swap":
+				if old == "":
+					return {"ok": false, "code": "nothing_to_swap", "conflict_action": other, "error": "this key slot is empty"}
+				var theirs: Array = (get_effective_binding(slot, other)["keys"] as Array).duplicate()
+				theirs[theirs.find(tok)] = old
+				set_keys_exact(slot, other, theirs, false)
+				swapped = other
+			"replace":
+				pass
+			_:
+				return {"ok": false, "code": "conflict", "conflict_action": other,
+					"error": "Already bound to '%s' in same context" % String(other_def["label"])}
+	if at < keys.size():
+		keys[at] = tok
+	else:
+		keys.append(tok)
+	var res := {}
+	if on_clash == "replace":
+		res = rebind_keys_replace(slot, action_id, keys)
+	else:
+		res = set_keys_exact(slot, action_id, keys)
+	res["swapped_with"] = swapped
+	return res
+
+
+## Takes the second key (and any after it) off (slot, action_id); the first stays.
+func clear_second_key(slot: int, action_id: String) -> Dictionary:
+	var keys: Array = get_effective_binding(slot, action_id).get("keys", [])
+	return set_keys_exact(slot, action_id, keys.slice(0, 1))
+
+
 ## The "Replace" answer for a pad clash: the other same-context action loses its pad binding.
 func rebind_gamepad_replace(slot: int, action_id: String, gamepad_token: Variant) -> Dictionary:
 	if not is_valid_slot(slot) or not actions_by_id.has(action_id):

@@ -38,6 +38,12 @@ static func time_scale() -> float:
 	return _scale_cache
 
 
+## The rate the valley clock really runs at (it follows the sky, time.day_length_min).
+static func set_time_scale(scale: float) -> void:
+	if scale > 0.0:
+		_scale_cache = scale
+
+
 ## A walking speed in m/s (what the player sees) as metres per valley-clock minute.
 static func m_per_game_min(speed_mps: float) -> float:
 	return speed_mps * 60.0 / time_scale()

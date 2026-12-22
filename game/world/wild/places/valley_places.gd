@@ -14,7 +14,16 @@ extends RefCounted
 ##            confronts a nest (scout / fight / drive off). The wolf den's fight wakes the valley's own wolf pack
 ##            (ValleyCombatEncounters); each wolf killed is one fewer in the den. Clearing a nest clears its LairSim
 ##            lair (lair_ref) too.
-##   found    a place first come within DISCOVER_M is remembered per slot: a toast, a journal line and a map pin.
+##   found    a place first seen (WildSight: within sight, faced, and a clear line from the eye over the ground and
+##            through walls; owner's order 2026-12-22: no place is found while out of sight) is remembered per slot: a
+##            toast, a journal line and a map pin.
+##   country  REALM_REGION=1: WildCountry plans the wide country's places (along its roads, round its hamlets, one in
+##            each empty page, and the region's farmstead) on the region's design and the seed; they join plan_list and
+##            are offered, found and drawn on exactly as the valley's are.
+##   nature   the PC nature lane's set pieces (RegionPager.places.items_in, read duck-typed: nothing when absent): the
+##            ten kinds of data/surfacing/nature_acts.json that invite a hand get a prompt and a card of their own
+##            (water, a shrine's boon, a reveal, an omen, luck, a find or a bite, a fey rest with a price, honey and
+##            stings, who camped here). They are not "found" or pinned; the other kinds have no button.
 ##   roads    encounter_hooks(lv, pos) offers the "wild" director looters near a fresh battlefield, pilgrims toward
 ##            a shrine, a beast on a kill near a swollen nest, highwaymen near an occupied camp, a ghost at night;
 ##            on_encounter_outcome(lv, hook, choice, outcome) answers back (a nest loses a beast, looters scatter).
@@ -23,7 +32,11 @@ const PROVIDER := "places"
 const CAND := "places:"
 const REACH_DEFAULT_M := 5.0   # a place's prompt is offered this near (flat), unless wild_places.json valley.reach_m says
 const VANTAGE_PREFIX := "vantage:"
-const DISCOVER_M := 16.0       # first time this close: found
+const DISCOVER_M := 16.0       # a valley place is found within this when seen (wild_places.json valley.sight.sight_m)
+const ACTS_REL := "surfacing/nature_acts.json"
+const NAT := "nat:"             # a nature set piece's id: nat:<kind>:<key>
+const NAT_POI := "n:"           # its entry in nature_acts.json places
+const NAT_REACH_LOOK_M := 16.0  # set pieces are looked up this far round the player
 const TICK_S := 0.5            # discovery, the den's wolves and the day are looked at this often
 const WOLF_IDS: Array[String] = ["wolf_alpha", "wolf_stalker", "wolf_runner"]
 const BANDIT_IDS: Array[String] = ["bandit_skirmisher", "bandit_cleaver", "bandit_marksman"]
@@ -40,6 +53,14 @@ const STREAM_HUNT := RealmRng.STREAM_MON_HUNT
 
 var wp: WildPlaces = null
 var wn: WildNests = null
+var wc: WildCountry = null
+var acts: Dictionary = {}        # nature_acts.json
+var country_list: Array = []     # WildCountry rows (also in plan_list), REALM_REGION=1 only
+var country_ms := 0.0            # what planning the country took
+var nature_source: Object = null # tests: an object with items_in(Rect2) in place of the region's set pieces
+var risk_force := -1             # tests: -1 the draw decides; 0 a risk never strikes; 1 it always does
+var _country_key := ""
+var _nature_rows: Dictionary = {}   # nat id -> row, as offered
 var plan_list: Array = []        # WildPlaces.plan rows
 var nest_list: Array = []        # [{id, kind: nest | ground, pos: Vector3}]
 var last_outcome: Dictionary = {}
@@ -57,8 +78,10 @@ var _wolf_alive: Dictionary = {}
 
 
 func _init() -> void:
-	wp = WildPlaces.new()
+	acts = WildPlaces.load_json(ACTS_REL)
+	wp = WildPlaces.new(WildPlaces.with_acts(WildPlaces.load_json(WildPlaces.DATA_REL), acts))
 	wn = WildNests.new()
+	wc = WildCountry.new(wp)
 
 
 # ------------------------------------------------------------------ readers
@@ -147,10 +170,34 @@ func ensure_plan(lv: Node) -> void:
 	var home := _settlement_row(lv)
 	plan_list = wp.plan(_seed(lv), t, rows, int(s.active_settlement_id) if s != null else 0,
 		Vector2(float(home.get("x", 0)), float(home.get("z", 0))), reserved)
+	_plan_country(lv)
+	plan_list.append_array(country_list)
 	_build_markers(lv)
 
 
+## REALM_REGION=1: the country's own places, once a world (they hang on the seed and the region's design only).
+func _plan_country(lv: Node) -> void:
+	var w := _world(lv)
+	var region: Object = w.get(&"region") if w != null else null
+	if region == null or region.get(&"design") == null:
+		country_list = []
+		return
+	var key := "%d:%d" % [w.get_instance_id(), _seed(lv)]
+	if key == _country_key:
+		return
+	_country_key = key
+	var t := WildCountry.RegionTerrain.new(region.get(&"design"), w.get(&"hamlet_places") if w.get(&"hamlet_places") is Array else [])
+	country_list = wc.plan(_seed(lv), t)
+	country_ms = float(wc.stats.get("ms", 0.0))
+
+
 func place_by_id(id: String) -> Dictionary:
+	var p := plan_row(id)
+	return p if not p.is_empty() else (_nature_rows.get(id, {}) as Dictionary)
+
+
+## A planned place (the valley's or the country's), never a set piece.
+func plan_row(id: String) -> Dictionary:
 	for p: Dictionary in plan_list:
 		if String(p["id"]) == id:
 			return p
@@ -225,10 +272,15 @@ func _mirror_lair(lv: Node, id: String, ns: Dictionary) -> void:
 func reach_of(id: String) -> float:
 	var rm: Dictionary = wp.valley.get("reach_m", {})
 	var p := place_by_id(id)
+	if not p.is_empty() and (String(p["poi"]).begins_with(NAT_POI) or String(p["poi"]).begins_with("site:")):
+		var ar: Dictionary = acts.get("reach_m", {})
+		var poi_a := String(p["poi"])
+		return maxf(float(ar.get(poi_a.trim_prefix(NAT_POI), ar.get(poi_a, ar.get("default", REACH_DEFAULT_M)))), float(p.get("radius", 0.0)) + 1.5)
 	if not p.is_empty():
 		var poi := String(p["poi"])
 		var tpl := String((wp.places.get(poi, {}) as Dictionary).get("template", ""))
-		return float((rm.get("places", {}) as Dictionary).get(poi, (rm.get("templates", {}) as Dictionary).get(tpl, rm.get("default", REACH_DEFAULT_M))))
+		var bonus := float((wp.data.get("country", {}) as Dictionary).get("reach_bonus_m", 0.0)) if String(p.get("source", "")) == WildCountry.SOURCE else 0.0
+		return bonus + float((rm.get("places", {}) as Dictionary).get(poi, (rm.get("templates", {}) as Dictionary).get(tpl, rm.get("default", REACH_DEFAULT_M))))
 	var r := wn.rec(id)
 	if not r.is_empty():
 		return float(r.get("reach_m", rm.get("default", REACH_DEFAULT_M)))
@@ -266,6 +318,11 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 		var reach := reach_of(String(n["id"]))
 		if Vector2(at.x - pos.x, at.z - pos.z).length() <= reach:
 			out.append({"id": CAND + String(n["id"]), "pos": Vector3(at.x, pos.y, at.z), "reach": reach, "fixed": true})
+	for r: Dictionary in nature_near(lv, pos):
+		var at: Vector3 = r["pos"]
+		var reach := reach_of(String(r["id"]))
+		if Vector2(at.x - pos.x, at.z - pos.z).length() <= reach:
+			out.append({"id": CAND + String(r["id"]), "pos": Vector3(at.x, pos.y, at.z), "reach": reach, "fixed": true})
 	for v_v: Variant in wp.valley.get("vantages", []):
 		var v: Dictionary = v_v
 		var at := Vector3(float(v["xz"][0]), pos.y, float(v["xz"][1]))
@@ -331,22 +388,84 @@ func _discover(lv: Node) -> void:
 	var st := store(lv)
 	if actor == null or not is_instance_valid(actor) or st == null:
 		return
-	var pos := actor.global_position
 	var found: Dictionary = st.slot(_slot(lv))["discovered"]
+	var keen := discover_m(lv) - DISCOVER_M      # cloud SK: the scout's eye sees a place from farther off
 	for p: Dictionary in plan_list:
-		var at: Vector3 = p["pos"]
-		if not found.has(String(p["id"])) and Vector2(at.x - pos.x, at.z - pos.z).length() <= DISCOVER_M:
+		if not found.has(String(p["id"])) and bool(sees(lv, p["pos"], sight_m_of(String(p["id"])) + keen)["seen"]):
 			discover(lv, String(p["id"]))
 	for n: Dictionary in nest_list:                     # a nest or a ground is found the same way (QA: the den's wolves
-		var at: Vector3 = n["pos"]                        # bit before anything said a den was there)
-		if not found.has(String(n["id"])) and Vector2(at.x - pos.x, at.z - pos.z).length() <= maxf(DISCOVER_M, reach_of(String(n["id"])) + 6.0):
+		if not found.has(String(n["id"])) and bool(sees(lv, n["pos"], sight_m_of(String(n["id"])))["seen"]):   # bit first)
 			discover(lv, String(n["id"]))
+
+
+## How far off a place may be seen and found: a valley place within valley.sight.sight_m, a country place within
+## country.sight_m, a nest or ground within its reach plus 6 m (never under the valley's).
+func sight_m_of(id: String) -> float:
+	var base := float((wp.valley.get("sight", {}) as Dictionary).get("sight_m", DISCOVER_M))
+	var p := plan_row(id)
+	if not p.is_empty():
+		return float((wp.data.get("country", {}) as Dictionary).get("sight_m", base)) if String(p.get("source", "")) == WildCountry.SOURCE else base
+	return maxf(base, reach_of(id) + 6.0)
+
+
+## The way the player looks (flat): the camera's yaw, else the body's facing.
+func facing(lv: Node) -> Vector3:
+	var pc: Variant = lv.get(&"player_ctrl")
+	if pc is Object and is_instance_valid(pc) and (pc as Object).get(&"cam_yaw") != null:
+		var yaw := float((pc as Object).get(&"cam_yaw"))
+		return Vector3(-sin(yaw), 0.0, -cos(yaw))
+	var a := lv.get(&"player_actor") as Node3D
+	if a != null and a.get(&"face_yaw") != null:
+		return Vector3(sin(float(a.get(&"face_yaw"))), 0.0, cos(float(a.get(&"face_yaw"))))
+	return Vector3.ZERO
+
+
+## Does the player see the point `at` from where they stand, within `sight_m` (WildSight: the cone, the ground between,
+## walls through a physics ray)? {seen, why}.
+func sees(lv: Node, at: Vector3, sight_m: float) -> Dictionary:
+	var actor := lv.get(&"player_actor") as Node3D
+	var w := _world(lv)
+	if actor == null or w == null:
+		return {"seen": false, "why": "nobody"}
+	var rules: Dictionary = (wp.valley.get("sight", {}) as Dictionary).duplicate()
+	rules["sight_m"] = sight_m
+	var pos := actor.global_position
+	if Vector2(at.x - pos.x, at.z - pos.z).length() > sight_m:
+		return {"seen": false, "why": "far"}
+	var eye := pos + Vector3(0.0, float(rules.get("eye_h", 1.6)), 0.0)
+	var post := Vector3(at.x, float(w.ground_y_at(at.x, at.z)), at.z)
+	return WildSight.sees(eye, facing(lv), post, Callable(w, &"ground_y_at"), rules, _wall_ray.bind(actor))
+
+
+## A wall, a house, a rock between the eye and the post (the physics world): a hit within 2.5 m of the post is the
+## place's own marker, not a wall.
+func _wall_ray(from: Vector3, to: Vector3, actor: Node3D) -> bool:
+	if not actor.is_inside_tree():
+		return false
+	var space := actor.get_world_3d().direct_space_state if actor.get_world_3d() != null else null
+	if space == null:
+		return false
+	var q := PhysicsRayQueryParameters3D.create(from, to)
+	if actor is CollisionObject3D:
+		q.exclude = [(actor as CollisionObject3D).get_rid()]
+	var hit := space.intersect_ray(q)
+	if hit.is_empty():
+		return false
+	var hp: Vector3 = hit["position"]
+	return Vector2(hp.x - to.x, hp.z - to.z).length() > 2.5
+
+
+## From how far the local slot finds a place at the least: DISCOVER_M + scouting.find_m_add (cloud SK).
+static func discover_m(lv: Node) -> float:
+	var s: Object = lv.get(&"session") as Object if lv != null else null
+	var bk := SkillBook.of(s) if s != null else null
+	return DISCOVER_M + (bk.fx(_slot(lv), "scouting.find_m_add") if bk != null else 0.0)
 
 
 ## Remembers a place as found by this slot: a toast, a journal line, a pin on the map. False when already found.
 func discover(lv: Node, id: String, quiet := false) -> bool:
 	var st := store(lv)
-	var p := place_by_id(id)
+	var p := plan_row(id)                               # a set piece is never "found" (nor pinned)
 	var n := nest_by_id(id) if p.is_empty() else {}
 	if st == null or (p.is_empty() and n.is_empty()):
 		return false
@@ -562,8 +681,8 @@ func open_card(lv: Node, type: String, id: String, notice: Dictionary) -> void:
 	_card.bind(lv.get(&"hud_orchestrator"), _slot(lv))
 	_open = {"type": type, "id": id}
 	live_to_today(lv)
+	discover(lv, id)                                    # what you open a card on you have seen
 	if type == "place":
-		discover(lv, id)
 		_card.present(_place_spec(lv, id, notice))
 	else:
 		_card.present(_nest_spec(lv, id, notice))
@@ -714,7 +833,15 @@ func _place_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 	var s := _session(lv)
 	var day := int(ctx["day"])
 	var w: Dictionary = wp.data.get("words", {})
+	_strike_risk(lv, id, choice_id, r, day)
 	_pay(lv, int(r.get("pay_cp", 0)) - int(r.get("cost_cp", 0)))
+	if float(r.get("drink", 0.0)) > 0.0:
+		var vn := ValleyNeeds.of(lv)
+		if vn != null and vn.active():
+			vn.drink(slot, true)
+			r["drank"] = true
+	if bool(r.get("trace", false)):
+		_read_trace(lv, p, r, day)
 	if String(r.get("item", "")) != "":
 		var got := give(lv, [{"id": String(r["item"]), "count": int(r.get("count", 1))}])
 		if not bool(got.get("ok", false)):
@@ -754,6 +881,107 @@ func _place_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 			r["revealed"] = (r.get("revealed", []) as Array) + rs2
 			r["text"] = (String(r["text"]) + " " + WildPlaces.fill(String(w.get("boon_reveal", "")), {"list": _titles(rs2)})).strip_edges()
 	return r
+
+
+## nature_acts.json `risk`: drawn once a use (RealmRng: the place, the day, the slot, the act); a luck boon held
+## before the act makes it rarer. On a hit its keys replace the act's and its words are what you are told.
+func _strike_risk(lv: Node, id: String, choice_id: String, r: Dictionary, day: int) -> void:
+	var risk: Dictionary = r.get("risk", {})
+	if risk.is_empty():
+		return
+	var pr := float(risk.get("p", 0.0)) * (float(acts.get("luck_risk_mult", 0.6)) if has_boon_kind(lv, "luck") else 1.0)
+	var u := RealmRng.draw_f01(_seed(lv), RealmRng.hash_string(id + "|" + choice_id) & 0x7FFFFFFF, STREAM_HUNT, day, 8192 + _slot(lv))
+	var hit := u < pr if risk_force < 0 else risk_force == 1
+	r["risk_p"] = pr
+	r["risk_hit"] = hit
+	if not hit:
+		return
+	for k: String in ["hurt", "heal", "boon", "boon_days", "item", "count"]:
+		if risk.has(k):
+			r[k] = risk[k]
+	r["boon_days"] = int(r.get("boon_days", 1))
+	r["text"] = String(risk.get("text", r.get("text", "")))
+	r["title"] = String((acts.get("words", {}) as Dictionary).get("risk_title", ""))
+
+
+## nature_acts.json `trace`: who camped here (drawn from `traces`); the road director is offered that kind near here
+## for trace_days (encounter_hooks), and the card says so.
+func _read_trace(lv: Node, p: Dictionary, r: Dictionary, day: int) -> void:
+	var trs: Array = acts.get("traces", [])
+	if trs.is_empty():
+		return
+	var ws: Array = []
+	for t: Dictionary in trs:
+		ws.append(float(t.get("w", 1.0)))
+	var i := RealmRng.pick_weighted_index(ws, _seed(lv), RealmRng.hash_string(String(p["id"])) & 0x7FFFFFFF, STREAM_HUNT, day, 4096 + _slot(lv))
+	var tr: Dictionary = trs[i]
+	var at: Vector3 = p["pos"]
+	var used: Dictionary = store(lv).slot(_slot(lv))["used"]
+	used["trace|%s|%d|%d" % [String(tr["kind"]), roundi(at.x), roundi(at.z)]] = day
+	r["trace_kind"] = String(tr["kind"])
+	r["text"] = String(tr.get("text", ""))
+
+
+## The traces this slot read and that still hold near `pos`: [{kind, xz: Vector2, day, key}].
+func traces_near(lv: Node, pos: Vector3) -> Array:
+	var out: Array = []
+	var st := store(lv)
+	if st == null:
+		return out
+	var d := today(lv)
+	var used: Dictionary = st.slot(_slot(lv))["used"]
+	for k: Variant in used.keys():
+		var parts := String(k).split("|")
+		if parts.size() != 4 or parts[0] != "trace":
+			continue
+		var xz := Vector2(float(parts[2]), float(parts[3]))
+		if d - int(used[k]) < int(acts.get("trace_days", 2)) and xz.distance_to(Vector2(pos.x, pos.z)) <= float(acts.get("trace_m", 420.0)):
+			out.append({"kind": parts[1], "xz": xz, "day": int(used[k]), "key": String(k)})
+	return out
+
+
+# ------------------------------------------------------------------ the nature lane's set pieces (duck-typed)
+
+## The object that answers items_in(Rect2) -> [{kind, pos: Vector2, yaw, radius, key, biome}]: a test's, else the
+## region's set pieces (RegionPager.places, the PC nature lane; absent on a build without it). null when none.
+func nature_api(lv: Node) -> Object:
+	if nature_source != null:
+		return nature_source
+	var w := _world(lv)
+	var region: Object = w.get(&"region") if w != null else null
+	if region == null:
+		return null
+	for prop: StringName in [&"places", &"nature_places"]:
+		var o: Variant = region.get(prop)
+		if o is Object and is_instance_valid(o) and (o as Object).has_method(&"items_in"):
+			return o
+	return null
+
+
+## The set pieces of the ten kinds that invite a hand near `pos` (NAT_REACH_LOOK_M), as place rows (poi n:<kind>).
+func nature_near(lv: Node, pos: Vector3) -> Array:
+	var api := nature_api(lv)
+	if api == null:
+		return []
+	var kinds: Array = acts.get("kinds", [])
+	var r := NAT_REACH_LOOK_M
+	var got: Variant = api.call(&"items_in", Rect2(pos.x - r, pos.z - r, r * 2.0, r * 2.0))
+	var out: Array = []
+	var w := _world(lv)
+	for it_v: Variant in (got if got is Array else []):
+		if not (it_v is Dictionary):
+			continue
+		var it: Dictionary = it_v
+		var kind := String(it.get("kind", ""))
+		if not (kind in kinds) or not wp.places.has(NAT_POI + kind) or not (it.get("pos") is Vector2):
+			continue
+		var q: Vector2 = it["pos"]
+		var id := "%s%s:%s" % [NAT, kind, str(it.get("key", "%d_%d" % [roundi(q.x), roundi(q.y)]))]
+		var row := {"id": id, "poi": NAT_POI + kind, "pos": Vector3(q.x, float(w.ground_y_at(q.x, q.y)) if w != null else 0.0, q.y),
+			"radius": float(it.get("radius", 0.0)), "source": "nature", "anchor": true, "site": {}, "biome": String(it.get("biome", ""))}
+		_nature_rows[id] = row
+		out.append(row)
+	return out
 
 
 ## The copper the slot holds (the valley's one wallet, ValleySurfaces), and a change to it mirrored to ValleyPurse.
@@ -1089,6 +1317,9 @@ func encounter_hooks(lv: Node, pos: Vector3) -> Array:
 			var rw: Dictionary = wn.rec(id).get("words", {})
 			out.append({"kind": "beast_on_kill", "weight": clampf(pr * 2.0, 0.0, 3.0), "source": PROVIDER, "ref": id,
 				"facts": {"species": String(wn.rec(id).get("species", "")), "beasts": String(rw.get("beasts", "")), "den": String(rw.get("name", ""))}})
+	for tr: Dictionary in traces_near(lv, pos):          # a cold camp read: those who camped there are about
+		out.append({"kind": String(tr["kind"]), "weight": float(acts.get("trace_weight", 1.4)), "source": PROVIDER, "ref": String(tr["key"]),
+			"facts": {"place": String((wp.places.get(NAT_POI + "camp_ashes", {}) as Dictionary).get("title", ""))}})
 	for p: Dictionary in plan_list:
 		var at: Vector3 = p["pos"]
 		if Vector2(at.x - pos.x, at.z - pos.z).length() > radius:
@@ -1114,6 +1345,9 @@ func on_encounter_outcome(lv: Node, hook: Dictionary, choice: String, outcome: D
 		return
 	var ref := String(hook.get("ref", ""))
 	var day := today(lv)
+	if ref.begins_with("trace|"):                       # met those whose camp you read: the trace is spent
+		(st.slot(_slot(lv))["used"] as Dictionary).erase(ref)
+		return
 	match String(hook.get("kind", "")):
 		"beast_on_kill":
 			if choice == "fight" and not wn.rec(ref).is_empty():
@@ -1154,7 +1388,7 @@ func _build_markers(lv: Node) -> void:
 	var by_nest: Dictionary = props.get("nests", {})
 	var plain := String(by_tpl.get("wonder", ""))
 	for p: Dictionary in plan_list:
-		if bool(p.get("anchor", false)):
+		if bool(p.get("anchor", false)) or String(p["poi"]).begins_with("site:"):     # the farmstead stands already
 			continue
 		var poi := String(p["poi"])
 		var tpl := String((wp.places.get(poi, {}) as Dictionary).get("template", ""))

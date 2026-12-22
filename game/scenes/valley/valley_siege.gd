@@ -441,7 +441,34 @@ func sneak_chance(slot: int) -> float:
 	var sd: Dictionary = doc().get("sneak", {})
 	var stg := WarTip.standing(s, ValleyBattle.of(host).realm_battle().person_of(slot)) if s != null else 1.0
 	var c := float(sd.get("base_chance", 0.55)) + float(sd.get("per_standing", 0.08)) * (stg - 1.0) + float(sd.get("per_breach", -0.05)) * float(int(state().siege.get("breaches", 0)))
-	return clampf(c, float(sd.get("min_chance", 0.2)), float(sd.get("max_chance", 0.85)))
+	c = clampf(c, float(sd.get("min_chance", 0.2)), float(sd.get("max_chance", 0.85)))
+	return sneak_with(s, slot, c)   # cloud SK: roguery.sneak_add
+
+
+## Cloud SK: a sneak chance `c` with the slot's roguery.sneak_add (at most 0.95).
+static func sneak_with(s: Object, slot: int, c: float) -> float:
+	var bk := SkillBook.of(s) if s != null else null
+	return minf(0.95, c + (bk.fx(slot, "roguery.sneak_add") if bk != null else 0.0))
+
+
+## Cloud SK: the besiegers' pay for a won assault (assault.pay_cp x tactics.assault_pay_mult).
+func assault_pay(slot: int) -> int:
+	return assault_pay_of(_session(), slot)
+
+
+static func assault_pay_of(s: Object, slot: int) -> int:
+	var bk := SkillBook.of(s) if s != null else null
+	return roundi(float(int((doc().get("assault", {}) as Dictionary).get("pay_cp", 60))) * (bk.fx(slot, "tactics.assault_pay_mult") if bk != null else 1.0))
+
+
+## Cloud SK: days of relief a held assault gives (assault.relief_days_on_hold + engineering.relief_add at town scope).
+func relief_on_hold(slot: int) -> int:
+	return relief_of(_session(), slot)
+
+
+static func relief_of(s: Object, slot: int) -> int:
+	var bk := SkillBook.of(s) if s != null else null
+	return int((doc().get("assault", {}) as Dictionary).get("relief_days_on_hold", 1)) + roundi(bk.fx(slot, "engineering.relief_add", "town") if bk != null else 0.0)
 
 
 func ransom_cp() -> int:
@@ -465,12 +492,11 @@ func choices(slot: int) -> Array:
 	var ss := st.slot_state(slot)
 	var truce := truce_on(s, slot)
 	var assault_free := int(st.siege.get("assault_day", -1)) != today and not truce and not ValleyBattle.of(host).is_active()
-	var ad: Dictionary = d.get("assault", {})
 	var sd: Dictionary = d.get("sneak", {})
 	var bd: Dictionary = d.get("bargain", {})
 	out.append({"id": "defend", "text": words("defend"), "hint": "" if assault_free else (words("truce_on") % (int(ss.truce_until_tick) / 1440) if truce else words("once_a_day")),
 		"enabled": assault_free})
-	out.append({"id": "attack", "text": words("attack") % int(ad.get("pay_cp", 60)), "hint": "" if assault_free else words("once_a_day"), "enabled": assault_free})
+	out.append({"id": "attack", "text": words("attack") % assault_pay(slot), "hint": "" if assault_free else words("once_a_day"), "enabled": assault_free})
 	var sneak_free := int(ss.get("sneak_day", -1)) != today
 	out.append({"id": "sneak", "text": words("sneak") % [int(sd.get("cost_cp", 30)), roundi(sneak_chance(slot) * 100.0)],
 		"hint": "" if sneak_free else words("once_a_day"), "enabled": sneak_free and _coin(slot) >= int(sd.get("cost_cp", 30))})
@@ -569,12 +595,11 @@ func _on_assault_closed(outcome: int, _lost: Array, _b: Dictionary, slot: int, d
 	if st.siege.is_empty():
 		return ""
 	var town := String(s.call(&"settlement_name", int(st.siege.sid)))
-	var ad: Dictionary = doc().get("assault", {})
 	var won := outcome == RealmBattle.OUT_OURS
 	var line := ""
 	if defend:
 		if won:
-			st.siege["relief_days"] = int(st.siege.get("relief_days", 0)) + int(ad.get("relief_days_on_hold", 1))
+			st.siege["relief_days"] = int(st.siege.get("relief_days", 0)) + relief_on_hold(slot)
 			line = words("held") % town
 		else:
 			st.siege["breaches"] = mini(int(doc().get("max_breaches", 3)), int(st.siege.get("breaches", 0)) + 1)
@@ -582,7 +607,7 @@ func _on_assault_closed(outcome: int, _lost: Array, _b: Dictionary, slot: int, d
 	else:
 		if won:
 			st.siege["breaches"] = mini(int(doc().get("max_breaches", 3)), int(st.siege.get("breaches", 0)) + 1)
-			var pay := int(ad.get("pay_cp", 60))
+			var pay := assault_pay(slot)
 			_pay(slot, pay)
 			line = words("attack_won") % pay
 		else:

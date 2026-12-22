@@ -30,7 +30,8 @@ const GARRISON_FULL := 120.0
 const CARAVANS_FULL := 24.0
 
 
-## `place`: {road, klass, on_road, crossroads, in_town} from WildEncounters (fast travel passes on_road only).
+## `place`: {road, klass, road_kind, on_road, crossroads, in_town} from WildEncounters (fast travel passes on_road only);
+## in the country also {country, biome, town_sid, town_m}: the ground's biome and the nearest town read by position.
 ## `clock`: {hour, now_min}. `traces`: {trace: count} over the slot's last few encounters.
 static func read(session: Object, slot: int, place: Dictionary, clock: Dictionary, traces: Dictionary, d: Dictionary) -> Dictionary:
 	var f: Dictionary = {}
@@ -46,7 +47,20 @@ static func read(session: Object, slot: int, place: Dictionary, clock: Dictionar
 	f["road_trail"] = 1.0 if klass in ["trail", "lane"] else 0.0
 	var road := String(place.get("road", ""))
 	var rn: Dictionary = d.get("road_names", {})
-	names["road"] = String(rn.get(road, rn.get("", road)))
+	var country: Dictionary = d.get("country", {})
+	var kn: Dictionary = country.get("road_kind_names", {})
+	var rk := String(place.get("road_kind", ""))
+	names["road"] = String(rn.get(road, kn.get(rk, rn.get("", road))) if road != "" else rn.get("", road))
+	# The country (REALM_REGION=1): how far the nearest town is. Near one: its patrols, pilgrims and carts; far
+	# from every town: beasts, the dead, deserters (the weights are data). Absent in the valley: both facts 0.
+	f["near_town"] = 0.0
+	f["far_from_town"] = 0.0
+	if bool(place.get("country", false)) and float(place.get("town_m", -1.0)) >= 0.0:
+		var tm := float(place["town_m"])
+		var near_m := maxf(1.0, float(country.get("near_town_m", 150.0)))
+		var far_m := maxf(near_m + 1.0, float(country.get("far_town_m", 450.0)))
+		f["near_town"] = clampf(1.0 - tm / near_m, 0.0, 1.0)
+		f["far_from_town"] = clampf((tm - near_m) / (far_m - near_m), 0.0, 1.0)
 	# The hour, the season, the weather.
 	var hour := float(clock.get("hour", 12.0))
 	var night := hour >= NIGHT_FROM_H or hour < NIGHT_TO_H
@@ -71,20 +85,28 @@ static func read(session: Object, slot: int, place: Dictionary, clock: Dictionar
 		f["season_" + s] = 1.0 if season == s else 0.0
 	f["storm"] = 1.0 if weather in ["storm", "blizzard", "sandstorm", "rain"] else 0.0
 	f["fog"] = 1.0 if weather == "fog" else 0.0
-	# The biomes: the road's country and the hamlet's.
+	# The biomes: in the country the ground's own (RegionDesign.biome_at where they stand); in the valley the road's
+	# country and the hamlet's.
 	var biomes: Array = []
-	var rb: Dictionary = d.get("road_biomes", {})
-	if rb.has(road):
-		biomes.append(String(rb[road]))
-	var hb := String(session.call(&"active_hamlet_biome")) if session != null and session.has_method(&"active_hamlet_biome") else "temperate_meadow"
-	if not (hb in biomes):
-		biomes.append(hb)
+	var here_biome := String(place.get("biome", ""))
+	if here_biome != "":
+		biomes.append(here_biome)
+		f["biome_" + here_biome] = 1.0
+	else:
+		var rb: Dictionary = d.get("road_biomes", {})
+		if rb.has(road):
+			biomes.append(String(rb[road]))
+		var hb := String(session.call(&"active_hamlet_biome")) if session != null and session.has_method(&"active_hamlet_biome") else "temperate_meadow"
+		if not (hb in biomes):
+			biomes.append(hb)
 	ctx["biomes"] = biomes
 	# The Chronicle.
 	var valley_sid := int(session.get(&"active_settlement_id")) if session != null else 0
 	var locs: Variant = session.get(&"slot_locations") if session != null else null
 	if locs is Dictionary and (locs as Dictionary).has(slot):
 		valley_sid = int((locs as Dictionary)[slot])
+	if int(place.get("town_sid", 0)) > 0:
+		valley_sid = int(place["town_sid"])        # the country: war and hunger as the nearest town knows them
 	names["home"] = String(session.call(&"settlement_name", valley_sid)) if session != null and session.has_method(&"settlement_name") else "the town"
 	var lair_pois: Array = []
 	_read_chronicle(ch, valley_sid, float(p.get("reach_km", 60.0)), tick, session, f, names, lair_pois, d.get("lair_kinds", {}) as Dictionary)

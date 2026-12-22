@@ -1,0 +1,335 @@
+{
+  "schema": "realm-skill-tree/1",
+  "doc": "Mysteries: the magic of water, earth, rot, sanctity and mind (Tide, and composed spells of those schools). Practised by casting; the per-substance magic skill (data/magic/progression.json) stays the M9 arena's own. Cloud SK part lore.",
+  "skill": {
+    "kind": "magic",
+    "schools": [
+      "water",
+      "earth",
+      "rot",
+      "sanctity",
+      "mind"
+    ]
+  },
+  "sources": {
+    "mysteries_cast": {
+      "skill": "mysteries",
+      "xp": 4,
+      "max_per_use": 4,
+      "hook": "game/scenes/valley/sk/hooks/sk_hooks_lore.gd",
+      "doc": "a spell of water, earth, rot, sanctity or mind that left the hand (cast_submitted ok); at most 60 casts a game day count"
+    },
+    "mysteries_cast_matter": {
+      "skill": "mysteries",
+      "xp": 10,
+      "max_per_use": 10,
+      "hook": "game/scenes/valley/sk/hooks/sk_hooks_lore.gd",
+      "doc": "the same spell landing on a matter site (it soaked, raised or warded something real); counted with mysteries_cast"
+    }
+  },
+  "effect_keys": {
+    "mysteries.will_cost_mult": {
+      "op": "mul",
+      "min": 0.5,
+      "max": 1.0,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/valley_spell_caster.gd",
+      "token": "\".will_cost_mult\"",
+      "doc": "Will a water, earth, rot, sanctity or mind spell costs"
+    },
+    "mysteries.will_regen_mult": {
+      "op": "mul",
+      "min": 1.0,
+      "max": 2.2,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/valley_spell_caster.gd",
+      "doc": "how fast Will comes back once it starts to (any school)"
+    },
+    "mysteries.regen_wait_mult": {
+      "op": "mul",
+      "min": 0.2,
+      "max": 1.0,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/valley_spell_caster.gd",
+      "doc": "the wait after a cast before Will starts to come back (3 s x this)"
+    },
+    "mysteries.will_pool_mult": {
+      "op": "mul",
+      "min": 1.0,
+      "max": 1.6,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/valley_spell_caster.gd",
+      "doc": "size of your Will pool (74 x this): more casts before debt, and a deeper debt floor"
+    }
+  },
+  "perks": [
+    {
+      "id": "mysteries_1a",
+      "tier": 1,
+      "side": "a",
+      "effects": [
+        {
+          "key": "mysteries.will_cost_mult",
+          "value": 0.75,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "mysteries_1b",
+      "tier": 1,
+      "side": "b",
+      "effects": [
+        {
+          "key": "mysteries.will_regen_mult",
+          "value": 1.3,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "mysteries_2a",
+      "tier": 2,
+      "side": "a",
+      "effects": [
+        {
+          "key": "mysteries.will_pool_mult",
+          "value": 1.2,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "mysteries_2b",
+      "tier": 2,
+      "side": "b",
+      "effects": [
+        {
+          "key": "mysteries.regen_wait_mult",
+          "value": 0.5,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "mysteries_3a",
+      "tier": 3,
+      "side": "a",
+      "effects": [
+        {
+          "key": "mysteries.will_regen_mult",
+          "value": 1.25,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "mysteries_3b",
+      "tier": 3,
+      "side": "b",
+      "effects": [
+        {
+          "key": "mysteries.will_cost_mult",
+          "value": 0.85,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "mysteries_4a",
+      "tier": 4,
+      "side": "a",
+      "effects": [
+        {
+          "key": "mysteries.regen_wait_mult",
+          "value": 0.6,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "mysteries_4b",
+      "tier": 4,
+      "side": "b",
+      "effects": [
+        {
+          "key": "mysteries.will_pool_mult",
+          "value": 1.25,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "mysteries_5a",
+      "tier": 5,
+      "side": "a",
+      "effects": [
+        {
+          "key": "mysteries.will_cost_mult",
+          "value": 0.9,
+          "scope": "self"
+        },
+        {
+          "key": "mysteries.will_pool_mult",
+          "value": 1.1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "mysteries_5b",
+      "tier": 5,
+      "side": "b",
+      "effects": [
+        {
+          "key": "mysteries.will_regen_mult",
+          "value": 1.15,
+          "scope": "self"
+        },
+        {
+          "key": "mysteries.regen_wait_mult",
+          "value": 0.8,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "mysteries_6a",
+      "tier": 6,
+      "side": "a",
+      "effects": [
+        {
+          "key": "mysteries.will_regen_mult",
+          "value": 1.3,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "mysteries_6b",
+      "tier": 6,
+      "side": "b",
+      "effects": [
+        {
+          "key": "mysteries.will_cost_mult",
+          "value": 0.85,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "mysteries_7a",
+      "tier": 7,
+      "side": "a",
+      "effects": [
+        {
+          "key": "mysteries.will_pool_mult",
+          "value": 1.2,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "mysteries_7b",
+      "tier": 7,
+      "side": "b",
+      "effects": [
+        {
+          "key": "mysteries.will_regen_mult",
+          "value": 1.2,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "mysteries_8a",
+      "tier": 8,
+      "side": "a",
+      "effects": [
+        {
+          "key": "mysteries.will_cost_mult",
+          "value": 0.85,
+          "scope": "self"
+        },
+        {
+          "key": "mysteries.regen_wait_mult",
+          "value": 0.8,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "mysteries_8b",
+      "tier": 8,
+      "side": "b",
+      "effects": [
+        {
+          "key": "mysteries.will_pool_mult",
+          "value": 1.15,
+          "scope": "self"
+        },
+        {
+          "key": "mysteries.will_regen_mult",
+          "value": 1.1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "mysteries_9a",
+      "tier": 9,
+      "side": "a",
+      "effects": [
+        {
+          "key": "mysteries.regen_wait_mult",
+          "value": 0.6,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "mysteries_9b",
+      "tier": 9,
+      "side": "b",
+      "effects": [
+        {
+          "key": "mysteries.will_cost_mult",
+          "value": 0.85,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "mysteries_10a",
+      "tier": 10,
+      "side": "a",
+      "effects": [
+        {
+          "key": "mysteries.will_pool_mult",
+          "value": 1.3,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "mysteries_10b",
+      "tier": 10,
+      "side": "b",
+      "effects": [
+        {
+          "key": "mysteries.will_regen_mult",
+          "value": 1.4,
+          "scope": "self"
+        }
+      ]
+    }
+  ]
+}

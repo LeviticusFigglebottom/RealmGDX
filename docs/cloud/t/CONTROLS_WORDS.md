@@ -61,12 +61,14 @@ are developer documentation and skipped; `print`/`push_warning` lines are logs.
 - **UI scale 2.0 on a 1600x900 window** (an 800x450 canvas) at text 1.75 still cuts words on most pages (measured:
   ~500 findings, mostly windows whose minimum is larger than the canvas). UI scale 2.0 is meant for large screens; the
   gate measures it on 2560x1440. Capping UI scale by window size is a settings decision (settings part).
+  *Done 2026-12-22, and corrected: the canvas is 800x450 at 2.0 in a window of any size, so the scale is limited by the
+  canvas, `UI_SCALE.md`.*
 - **In-world pages at the largest text**: done, 0 cut words, any cut now fails (no baseline). See "In-world pages" below.
   The World Codex keeps its own text cap of 1.30, the hub's tab names and header buttons one of 1.10, the arrival card's
   sentence one of 1.35, the HUD clusters one of 1.35. Names drawn on the valley map's sketch (`_draw_valley_map`) are
   drawn at a fixed size and are not measured (the audit reads controls, not `draw_string`).
-- `HOW_TO_PLAY.txt` (a printed guide, not drawn by the game) still names default keys; it is checked by
-  `test_wave10_codex_and_guide` for those words.
+- `HOW_TO_PLAY.txt` (a printed guide, not drawn by the game) names the default keys and pad buttons and says how to
+  change them; `tools/release_pkg/tests` checks every one of them against `data/input/actions.json`.
 - `UiKeyCap.marker_cap` returns the raw marker for an unbound action; the HUD now asks `InputPrompt.key_for` in that
   case. Suggested for the keycap's owner: return `""` there so every caller falls back the same way.
 

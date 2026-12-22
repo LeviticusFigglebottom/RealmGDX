@@ -22,6 +22,8 @@
   },
   "states": {
     "doc": "Spec 5.2 and 5.8.",
+    "call_out": ["Come out of there!", "He's in the tent! Watch the mouth of it.", "There's one way out, and I'm standing in it.", "Skulk all you like. We can wait.", "Out! Or we bring it down on you."],
+    "call_out_doc": "Said now and then by those who wait at the mouth of a tent the hero has gone into (ValleyCombatEncounters._at_the_mouth).",
     "alert_s": [0.6, 1.2],
     "alert_doc": "turn, call out or howl; no attack. ALERT always comes before the first attack.",
     "group_wake_delay_s": [0.2, 0.8],

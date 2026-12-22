@@ -1,9 +1,9 @@
 extends SceneTree
-## Controls words (cloud T): larger text without cut words on every page (docs/cloud/t/CONTROLS_WORDS.md). At the
-## largest text size the game offers (accessibility.text_size 1.75, set in the player's prefs as Settings saves it)
-## and the largest UI scale (display.ui_scale 2.0: the window's canvas is half the window, so a 1600x900 window lays
-## its pages out in 800x450), every page the pad-reach audit opens is measured by TextFitAudit: no Label or Button
-## whose words are cut, ellipsised, broken mid-word, run over their neighbours or past the page.
+## Controls words (cloud T): larger text without cut words on every page (docs/cloud/t/CONTROLS_WORDS.md). Every row of
+## the interface scale's limit (AccessibilityLive.SMALLEST_CANVAS, docs/cloud/t/UI_SCALE.md) is measured: at its text
+## size, on its canvas (the smallest the limit lets a window's pages have, whatever scale the player chose), every page
+## the pad-reach audit opens goes through TextFitAudit: no Label or Button whose words are cut, ellipsised, broken
+## mid-word, run over their neighbours or past the page. The last row is the largest text the game offers, 1.75.
 ##
 ##   TF1  each Title screen (Title, New Journey's pages and Advanced, Load Journey, Credits, World Codex, Co-op,
 ##        Settings on every tab (RB turns tabs), Mod Manager, the character creator's pages): no cut words
@@ -19,11 +19,9 @@ const WordRowT := preload("res://ui/kit/word_row.gd")
 const Specs := preload("res://ui/ledger/ledger_specs.gd")
 const ValleySessionT := preload("res://scenes/valley/valley_session.gd")
 
-const TEXT_MAX := 1.75
 const UI_MAX := 2.0
-## UI scale 2.0 is for a large screen: on a 2560x1440 window the pages lay out in 1280x720 (the same canvas as a
-## 1280x720 window at 1.0). A 1600x900 window at 2.0 (800x450) is measured too and only reported (CONTROLS_WORDS.md).
-const WINDOW := Vector2i(2560, 1440)
+var TEXT_MAX := 1.75       # the row's text size
+var CANVAS := Vector2i.ZERO
 
 ## Found, measured and left to the part that owns the file, with the reason. Each still counts and is printed; the
 ## check fails if one is fixed and still listed here (so the list only shrinks).
@@ -85,7 +83,7 @@ func _fit(tag: String, page: Control) -> void:
 		else:
 			left.append(f)
 	found = left
-	_ok(found.is_empty(), "TF %s: no cut words at text %.2fx, UI %.1fx (%s)" % [tag, TEXT_MAX, UI_MAX, Fit.summary(found, page, 4) if not found.is_empty() else "all fit"])
+	_ok(found.is_empty(), "TF %s: no cut words at text %.2fx on %s (%s)" % [tag, TEXT_MAX, str(CANVAS), Fit.summary(found, page, 4) if not found.is_empty() else "all fit"])
 
 
 func _run() -> void:
@@ -93,15 +91,31 @@ func _run() -> void:
 	var binder := InputBinder.new(true)
 	binder.apply_slot_to_input_map(0)
 	_vp = SubViewport.new()
-	# The largest UI scale: the window's 2D canvas is the window divided by the factor (AccessibilityLive).
-	_vp.size = Vector2i(int(WINDOW.x / UI_MAX), int(WINDOW.y / UI_MAX))
+	CANVAS = Vector2i(AccessibilityLive.smallest_canvas(TEXT_MAX))
+	_vp.size = CANVAS
 	_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	_vp.gui_disable_input = false
 	root.add_child(_vp)
 	_ok(_vp.get_visible_rect().size == Vector2(_vp.size) and Vector2i(preload("res://ui/kit/ui_metrics.gd").canvas_size(_vp)) == Vector2i(1280, 720),
 		"the pages lay out on a real canvas of %s, not on a headless window without a size" % str(_vp.get_visible_rect().size))
 	await _planted()
+	# OS environment TEXT_FIT_ROW="1.0 1066x600" measures one other row (to try a looser limit); CI runs the table.
+	var rows: Array[Dictionary] = AccessibilityLive.SMALLEST_CANVAS
+	var tries := OS.get_environment("TEXT_FIT_ROW").split(" ", false)
+	if tries.size() == 2:
+		rows = [{"text": float(tries[0]), "canvas": Vector2(float(tries[1].get_slice("x", 0)), float(tries[1].get_slice("x", 1)))}]
+	_ok(is_equal_approx(float(rows[-1]["text"]), 1.75) or tries.size() == 2, "the table's last row is the largest text size offered")
+	for row: Dictionary in rows:
+		TEXT_MAX = float(row["text"])
+		CANVAS = Vector2i(row["canvas"])
+		_vp.size = CANVAS
+		await _pages()
+	print("TEXT_FIT_LARGEST_SUMMARY: passed=%d failed=%d cut=%d" % [_passed, _failed, _all.size()])
+	quit(_failed)
 
+
+func _pages() -> void:
+	print("--- text %.2f on %s" % [TEXT_MAX, str(CANVAS)])
 	var tmp := OS.get_user_data_dir().path_join("words_text_fit")
 	DirAccess.make_dir_recursive_absolute(tmp.path_join("saves/w1"))
 	DirAccess.make_dir_recursive_absolute(tmp.path_join("prefs"))
@@ -110,7 +124,7 @@ func _run() -> void:
 	var r1: Dictionary = prefs.set_pref(0, "accessibility.text_size", TEXT_MAX)
 	var r2: Dictionary = prefs.set_pref(0, "display.ui_scale", UI_MAX)
 	prefs.save_slot(0)
-	_ok(bool(r1.get("ok", false)) and bool(r2.get("ok", false)), "the largest text size (%.2f) and UI scale (%.1f) are offered and saved" % [TEXT_MAX, UI_MAX])
+	_ok(bool(r1.get("ok", false)) and bool(r2.get("ok", false)), "text size %.2f and UI scale %.1f are offered and saved" % [TEXT_MAX, UI_MAX])
 	var env := SaveGame.build_envelope({
 		"world_seed": 42, "tick": 1440 * 2, "theme_id": "fantasy", "registry_hash": 0,
 		"game_build": "test", "schema_version": 2, "knob_table": "", "journal_cursor": 0,
@@ -189,8 +203,6 @@ func _run() -> void:
 	for k: String in OWNED_ELSEWHERE:
 		print("  INFO owned elsewhere: %d cut on %s: %s" % [int(_owned_seen.get(k, 0)), k, String(OWNED_ELSEWHERE[k])])
 		_ok(int(_owned_seen.get(k, 0)) > 0, "TF the owned-elsewhere entry '%s' is still needed (drop it once its owner fixes it)" % k)
-	print("TEXT_FIT_LARGEST_SUMMARY: passed=%d failed=%d cut=%d" % [_passed, _failed, _all.size()])
-	quit(_failed)
 
 
 func _ledger() -> void:
