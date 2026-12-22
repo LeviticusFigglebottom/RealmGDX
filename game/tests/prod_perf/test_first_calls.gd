@@ -2,11 +2,14 @@ extends SceneTree
 ## The caches that workers share, asked for the first time by 8 threads at once: nobody crashes, and all get the same answer.
 ## (DataRoot.dir() without its lock died here, and in 3 of 6 loads of the home valley's ground: every plant worker was its first caller.)
 ##   godot --headless --path game --script res://tests/prod_perf/test_first_calls.gd [-- only=<name>]
+## Without DataRoot's lock this fails every time (5 of 5). All eight begin together and go on asking while others still fill the cache:
+## asked once each, the test passed on the tree that crashed.
 ## A crash is a failure too: the name printed last (`ask ...`) is the cache that died,
 ## or whose first callers wait for the main thread while it waits for them.
 
 const PropBaker := preload("res://world/prop_baker.gd")
 const THREADS := 8
+const ASKING_USEC := 3000
 
 var fails := 0
 
@@ -61,24 +64,34 @@ func _hammer(what: String, forget: Callable, ask: Callable, rounds: int) -> void
 	var right: Variant = ask.call()
 	var each := what.contains(".shared") or what.contains(".material")      # made anew every round: only equal among the eight
 	var wrong := 0
+	var odd: Array[int] = []
+	odd.resize(THREADS)
 	for r in rounds:
 		forget.call()
-		var gate := Semaphore.new()
 		var got: Array = []
 		got.resize(THREADS)
 		var threads: Array[Thread] = []
+		var at := Time.get_ticks_usec() + 1500      # all eight begin in the same microsecond, and go on asking while others still fill it
 		for i in THREADS:
 			var t := Thread.new()
 			t.start(func() -> void:
-				gate.wait()
-				got[i] = ask.call())
+				while Time.get_ticks_usec() < at:
+					pass
+				var first: Variant = ask.call()
+				var differs := 0
+				while Time.get_ticks_usec() < at + ASKING_USEC:
+					if ask.call() != first:
+						differs += 1
+				got[i] = first
+				odd[i] += differs)
 			threads.append(t)
-		gate.post(THREADS)
 		for t: Thread in threads:
 			t.wait_to_finish()
 		for i in THREADS:
 			if got[i] != (got[0] if each else right):
 				wrong += 1
+	for n: int in odd:
+		wrong += n
 	if wrong > 0 or typeof(right) == TYPE_NIL:
 		fails += 1
 	print("%s %s: %d rounds of %d first callers, %d wrong answers" % ["ok  " if wrong == 0 and typeof(right) != TYPE_NIL else "FAIL", what, rounds, THREADS, wrong])
