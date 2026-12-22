@@ -907,6 +907,7 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	# VISION P2: the way the journey began ({id, road}); ValleyOrientation reads the road.
 	if opts.get("experience") is Dictionary and not (opts["experience"] as Dictionary).is_empty():
 		journey["experience"] = (opts["experience"] as Dictionary).duplicate(true)
+		journey["experience_goods"] = _give_experience_goods(int(join_slots[0]) if not join_slots.is_empty() else 0, String(journey["experience"].get("id", "")))
 
 	sync_weather_to_world("", _current_chronicle_tick(), false)
 	var req_weather := String(opts.get("weather", "")).strip_edges().to_lower()
@@ -930,6 +931,26 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 		"data_packs_fingerprint": DataPacks.fingerprint(),
 		"journey": journey.duplicate(true),
 	}
+
+
+## Audit 1 item 5 (cloud W): the way to begin's `start_goods` (data/config/experiences.json) put in the slot's pack
+## once, on a fresh journey (a merchant starts with stock to trade). Returns what was given, {good: qty}.
+func _give_experience_goods(slot: int, experience_id: String) -> Dictionary:
+	var given := {}
+	if experience_id == "" or surfaces == null or not surfaces.has_player(slot):
+		return given
+	var want: Variant = JourneyExperiences.find(experience_id).get("start_goods", {})
+	if not (want is Dictionary):
+		return given
+	for g: Variant in (want as Dictionary):
+		var gn := StringName(str(g))
+		var n := clampi(int((want as Dictionary)[g]), 0, 99)
+		if n > 0 and ValleySurfaces.BASE_PRICES.has(gn):
+			surfaces.credit_goods(slot, gn, n)
+			given[String(gn)] = n
+	if not given.is_empty() and purse != null:
+		purse.adopt(slot)
+	return given
 
 
 ## b-classes: the finalized creators a boot brings, keyed by player slot: `creator` for the first joined slot,
