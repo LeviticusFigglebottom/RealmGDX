@@ -1,5 +1,7 @@
 # Cloud W -> lead status (B3/B4: war, travel and craft at a personal scale)
 
+**2026-12-22 23:02 UTC: new session started.** On the lead's 18:05 ET order: `claude/cloud-w-join` = `cloud-z-all` `48e000a1` + `trial-s4b` `1a96e6f7`.
+
 ## Now (session of 18:06 UTC on; read this first, the Handoff below is the session before)
 Updated 2026-12-22 21:45 UTC. The session before has ended; its branches are taken over. `claude/cloud-w-next-ledger` is only another name for the
 same line (ignore it). The old part branches `-ledger-{law,chest,barter,land,herbs}`, `-fix-luxury` and `-fix-forge` are all inside `cloud-w-ledger`.
