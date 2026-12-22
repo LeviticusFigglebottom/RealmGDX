@@ -24,7 +24,7 @@ const TABLE := {
 	"glances at the shadows": &"glance", "keeps an eye out for ": &"glance", "glances at the temple and away": &"glance",
 	"glances down the lane at someone": &"glance", "looks over a shoulder": &"glance",
 	"shudders": &"shudder", "shivers at the sound of the river": &"shudder", "flinches at the hearth": &"shudder",
-	"adjusts their hair": &"still", "preens": &"still", "touches a cord on their wrist - the oath": &"wrist",
+	"adjusts their hair": &"hair", "preens": &"hair", "touches a cord on their wrist - the oath": &"wrist",
 	"sniffs": &"sniff", "smells the air for smoke": &"sniff", "spits": &"spit", "peers at your gear": &"peer",
 	"does the thing they always do": STILL, "counts your buttons under their breath": STILL, "edges away from the trough": STILL,
 	"smiles dreamily": STILL, "makes a small odd sign with two fingers, then hides it": STILL, "blushes for no reason": STILL,
@@ -33,7 +33,7 @@ const TABLE := {
 ## The cues of a quirk's `tell` (game/people/data/quirks.json), which the inn writes as a sentence (InnCaptions.TELL_PROSE).
 const TELLS := {
 	"hum": SOUND, "sing": SOUND, "rhyme": SOUND, "whistle": SOUND, "count_coins": &"coins", "dice_rattle": &"dice", "fiddle": &"pocket",
-	"flinch": &"shudder", "glance_round": &"glance", "grip_hilt": &"hilt", "nibble": &"munch", "preen": &"still", "sip": &"sip",
+	"flinch": &"shudder", "glance_round": &"glance", "grip_hilt": &"hilt", "nibble": &"munch", "preen": &"hair", "sip": &"sip",
 	"spit": &"spit", "stare": STILL, "whittle": &"whittle",
 }
 ## What a body at an inn table does by itself (RigAnimator.action) that is the cue already.

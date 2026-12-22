@@ -93,12 +93,15 @@ func shot_tells() -> void:
 		b.barks.tell.emit(id, cue)
 		var does: Array = lines.filter(func(l: Array) -> bool: return l[1] == "tell")
 		print("tell %s %s, at %s: %s  %s" % [b.store.first_name(id), cue, n.anim.action, SaidGestures.at_table(SaidGestures.TELLS[cue], n), does])
-		for wait: int in [40, 45]:
+		for wait: float in [0.9, 1.6]:
 			var eye: Vector3 = n.rig.eye_global()
 			var out := Vector3(sin(n.rotation.y - 0.5), 0.1, cos(n.rotation.y - 0.5))
 			cam.global_position = eye + out * 1.9
 			cam.look_at(eye - Vector3(0, 0.3, 0))
-			await frames(wait)
+			var until := Time.get_ticks_msec() + int(wait * 1000.0)      # a gesture runs by the clock on the wall, not by --fixed-fps
+			while Time.get_ticks_msec() < until:
+				await process_frame
+			print("    %s, right hand %s, left %s" % [n.rig.said_now(), n.rig.held(&"weapon_r"), n.rig.held(&"weapon_l")])
 			var im := root.get_viewport().get_texture().get_image()
 			im.convert(Image.FORMAT_RGB8)
 			var side := im.get_height()

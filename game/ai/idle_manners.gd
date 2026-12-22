@@ -69,6 +69,7 @@ const SAID := {
 	&"glance": {head_up = Vector3(2, 46, 0), every = 3.8, share = 0.34, first = 0.3},
 	&"shudder": {r = [Vector3(1.1, 2.2, 3.1), Vector3(-1.0, -0.7, 0.2)], l = [Vector3(-0.8, 1.6, 3.7), Vector3(1.0, -0.8, 0.2)], trunk = Vector3(7, 0, 0),
 		head = Vector3(8, 0, 0), tremble = 0.9, soft = true},
+	&"hair": {r = [Vector3(-3.3, 7.7, -0.6), Vector3(-1.0, 0.0, -0.1)], head = Vector3(5, 6, -7), stroke = Vector3(0.0, 0.2, -0.4), rate = 3.0},
 	&"wrist": {r = [Vector3(0.5, 1.4, 4.0), Vector3(-1.0, -0.8, 0.0)], l = [Vector3(1.4, 0.9, 4.2), Vector3(1.0, -0.8, 0.0)], head = Vector3(15, -4, 0), soft = true},
 	&"sniff": {head = Vector3(-11, 0, 0), head_up = Vector3(-3, 20, 0), every = 2.6, share = 0.45},
 	&"spit": {head_up = Vector3(20, -38, 0), every = 9.0, share = 0.13, first = 0.4},

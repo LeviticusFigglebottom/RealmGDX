@@ -189,7 +189,7 @@ static func apply(p: Dictionary, kind: StringName, t: float, leg_drop_m: float =
 			# lower side, half of the way the forearm would have it (AiProps lays it on the wrist's side of the fist).
 			var head := Vector3(0.0, -0.52, 0.85).lerp(Vector3(0.0, 0.5, 0.87), up).normalized()
 			var under := Vector3(0.0, -head.z, head.y)
-			var fist := Vector3(-0.5, 0.0, 7.2).lerp(Vector3(-0.6, 3.8, 7.3), up)
+			var fist := Vector3(-0.5, 0.5, 7.2).lerp(Vector3(-0.6, 3.8, 7.3), up)
 			var left := fist - head * HOE_HANDS
 			_arms(p, {r = {fist = _bd(fist), fwd = -head, up = (_wrist_dir(-1, fist) + under).normalized(), pole = Vector3(-0.4, -1.0, -0.6)},
 				l = {fist = _bd(left), fwd = -head, up = _wrist_dir(1, left), pole = Vector3(0.4, -1.0, -0.6)}})

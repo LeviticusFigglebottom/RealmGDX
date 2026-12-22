@@ -1974,7 +1974,11 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 	}
 	float cell = 1.0f / (float)cell_res;
 	const float size = S * (bone < (int)scales.size() ? scales[bone] : 1.0f);
-	const float grow = 0.012f; // faces overlap their neighbours by a hair, so merged edges never let light through
+	// Faces overlap their neighbours by a hair, so merged edges never let light through. Hanging cloth bends between its panels:
+	// a long face stays straight where its small neighbours follow the bend (a dark dash on a pale apron), so there they are
+	// short and overlap by a millimetre.
+	const float grow = skinned ? 0.07f : 0.012f;
+	const int longest = skinned ? 4 : 1 << 20;
 	std::vector<uint16_t> mask;
 	int dims[3] = { g.sx, g.sy, g.sz }, org[3] = { g.ox, g.oy, g.oz };
 	const ptrdiff_t strides[3] = { 1, slab, row }; // in occ
@@ -2091,10 +2095,10 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 							continue;
 						}
 						int ww = 1, hh = 1;
-						while (a + ww < nu && mask[(size_t)b * nu + a + ww] == t) {
+						while (ww < longest && a + ww < nu && mask[(size_t)b * nu + a + ww] == t) {
 							ww++;
 						}
-						for (; b + hh < nw; hh++) {
+						for (; hh < longest && b + hh < nw; hh++) {
 							bool ok = true;
 							for (int k = 0; k < ww && ok; k++) {
 								ok = mask[(size_t)(b + hh) * nu + a + k] == t;

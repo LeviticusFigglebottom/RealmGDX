@@ -470,11 +470,15 @@ func take_out(things: Dictionary) -> void:
 
 
 ## Does this for `secs` (a habit of IdleManners.SAID), said by nobody: a sentence of the inn's log tells of it.
-func act_out(habit: StringName, secs: float) -> void:
-	if _said != &"" or not IdleManners.SAID.has(habit):
-		return
+## False when he is still at another.
+func act_out(habit: StringName, secs: float) -> bool:
+	if not IdleManners.SAID.has(habit):
+		return true
+	if not said_now().is_empty():
+		return false
 	_said = habit
 	_said_until = Time.get_ticks_msec() + int(secs * 1000.0)
+	return true
 
 
 func _said_end() -> void:

@@ -1240,13 +1240,11 @@ func _do_tells(dt: float) -> void:
 		var habit: StringName = SaidGestures.TELLS.get(String(e[1]), SaidGestures.STILL)
 		var does := SaidGestures.at_table(habit, n) if n != null else &"yes"
 		e[2] = float(e[2]) - dt
-		if does == &"no":
+		if does == &"no" or (n != null and does == &"yes" and not n.rig.act_out(habit, TELL_S)):
 			if float(e[2]) <= 0.0:
 				_tells.remove_at(i)
 			continue
 		_tells.remove_at(i)
-		if n != null and does == &"yes":
-			n.rig.act_out(habit, TELL_S)
 		caption.emit(InnCaptionsT.tell_prose(store.first_name(int(e[0])), String(e[1])), "tell")   # lane scenes: prose, not "(Mags: stare)"
 
 

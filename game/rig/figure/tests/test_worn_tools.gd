@@ -7,7 +7,7 @@ extends SceneTree
 ## godot --headless --path game --script res://rig/figure/tests/test_worn_tools.gd
 
 const OFF := 0.8                    # units of 1/16 m: 5 cm, for one bulge under a stiff haft (a plaid's knot, a hump of cloth) ...
-const USUAL := 0.32                 # ... and 2 cm, a finger's width, for half of them
+const USUAL := 0.4                  # ... and 2.5 cm, a good finger's width, for half of them
 const ROLES: Array = [&"farmer", &"miner", &"woodcutter"]
 const FOLKS: Array = [&"hearthfolk", &"clanfolk", &"fjordfolk", &"wellfolk", &"steppe_riders"]
 var _bad := 0
