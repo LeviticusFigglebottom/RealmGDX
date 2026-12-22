@@ -268,6 +268,7 @@ static func cast(rec: Dictionary, seed: int, notables: Array = []) -> Dictionary
 		if s.has("piece") and String(s["seller"]) != "":
 			stall_seller[String(s["seller"])] = String(s["piece"])
 	var midday := int(sch.get("midday", 12))
+	var tday: Dictionary = sch.get("town", {}) if not ["", "farmstead", "hamlet"].has(String(rec.get("tier", ""))) else {}
 	for ri in residents.size():
 		var r: Dictionary = residents[ri]
 		var plan: Array = [[0, "home", String(r["home"])]]
@@ -279,6 +280,25 @@ static func cast(rec: Dictionary, seed: int, notables: Array = []) -> Dictionary
 		if is_keeper:
 			plan.append([int(sch.get("wake", 6)), "inn", String(r["work"])])
 			plan.append([int(sch.get("home", 21)) + 2, "home", String(r["home"])])
+		elif not tday.is_empty() and String(r["work"]) != "" and stall_seller.has(String(r["id"])):
+			plan.append([int(tday["stall_from"]), "centre", String(stall_seller[String(r["id"])])])
+			plan.append([int(tday["stall_to"]), "work", String(r["work"])])
+			_evening(plan, r, inn_id, pc_pick, sch, seed, ent, rkey)
+		elif not tday.is_empty() and String(r["work"]) == "":
+			for turn in 2:
+				var span: Array = tday["morning" if turn == 0 else "afternoon"]
+				if RealmRng.draw_f01(seed, ent, S_CAST, 15000 + rkey, turn) >= float(tday["out_p"]):
+					continue
+				var from_h := RealmRng.draw_int_range(seed, ent, S_CAST, 15001 + rkey, turn, 0, int(span[1]) - int(span[0])) + int(span[0])
+				if not works.is_empty() and (pc_pick == "" or RealmRng.draw_f01(seed, ent, S_CAST, 15002 + rkey, turn) < float(tday["shop_p"])):
+					plan.append([from_h, "work", String((works[RealmRng.draw_int_range(seed, ent, S_CAST, 15003 + rkey, turn, 0, works.size() - 1)] as Dictionary)["id"])])
+				elif pc_pick != "":
+					plan.append([from_h, "centre", pc_pick])
+				else:
+					continue
+				plan.append([from_h + int(tday["stay_h"]), "home", String(r["home"])])
+			if r["age_band"] != "child":
+				_evening(plan, r, inn_id, pc_pick, sch, seed, ent, rkey)
 		elif String(r["work"]) != "":
 			plan.append([int(sch.get("work_from", 7)), "work", String(r["work"])])
 			if stall_seller.has(String(r["id"])):
