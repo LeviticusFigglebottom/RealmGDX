@@ -710,7 +710,7 @@ func get_lock_on_candidates(_slot: int = 0, _lockable_only := true) -> Array:
 			"windup_frac": clampf(1.0 - float(rec.hold_t) / _cur_windup(rec), 0.0, 1.0) if winding else 0.0,
 			"windup_sec": _cur_windup(rec),
 			"swing": String(rec.get("side", "")) if winding else "",
-			"heavy": false,
+			"heavy": winding and bool(rec.get("guard_break_blow", false)),   # cloud DB: no guard holds it, shown in the other colour
 			"hostile": true,
 			"aggro": bool(rec.awake),
 			"node": null,
@@ -1309,6 +1309,9 @@ func _blow(rec: Dictionary, target: RigActor, dmg: float, guard_break := false) 
 			or wall_between(Vector3(rec.cell), world_to_cell(tp)):
 		base["result"] = "missed"
 		base["hp_lost"] = 0.0
+		if rec.has("db_boss") and float(rec.recover_s) > 0.0:
+			rec.reel_t = float(rec.recover_s)
+			rec.reel_kind = "recover"
 		enemy_attack_resolved.emit(base)
 		return base
 	var counter := EncounterTuning.counter_mult(target, sim_time - float(rec.get("windup_at", sim_time - float(rec.windup_s))))   # P3: caught mid-swing
@@ -1318,6 +1321,8 @@ func _blow(rec: Dictionary, target: RigActor, dmg: float, guard_break := false) 
 	var behind := dist > 0.01 and target.global_transform.basis.z.dot(-push.normalized()) < 0.0
 	if behind:
 		dmg *= maxf(1.0, float(EncounterTuning.species(String(rec.species)).get("behind_mult", 1.0)))
+	if not guard_break and rec.has("guard_k") and target.fsm != null and target.fsm.state == ActionFSM.State.BLOCK and not behind:
+		dmg *= float(rec.guard_k)                      # cloud DB: a raised guard is an answer to a boss (bosses.json guard_k)
 	var info := {
 		attacker = null, attacker_id = 0, target = target, target_id = target.actor_id, zone = &"torso", bone = &"",
 		point = hit_pt, local_point = target.global_transform.affine_inverse() * hit_pt, zone_gap = 0.0, from = at,
@@ -1342,9 +1347,9 @@ func _blow(rec: Dictionary, target: RigActor, dmg: float, guard_break := false) 
 	(rec.ai as MonsterAI).note_player_defence(int(_slot_by_actor.get(target.actor_id, 0)), String(result))
 	if result == &"parried":
 		rec.hold_t = 0.0
-		rec.reel_t = float(rec.reel_s)          # a parried monster reels: a riposte opening
+		rec.reel_t = float(rec.reel_s) * float(rec.get("parry_reel_k", 1.0))   # a parried monster reels: a riposte opening (longer when the blow asked for it)
 		rec.reel_kind = "staggered"
-	elif result != &"dodged" and result != &"dead" and float(rec.recover_s) > 0.0:
+	elif (result != &"dodged" or rec.has("db_boss")) and result != &"dead" and float(rec.recover_s) > 0.0:   # cloud DB: a boss's blow that finds nobody leaves him open too
 		rec.reel_t = float(rec.recover_s)       # P3: it recovers from its blow (the punish window)
 		rec.reel_kind = "recover"
 	enemy_attack_resolved.emit(base)

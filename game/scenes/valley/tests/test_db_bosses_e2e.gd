@@ -368,7 +368,7 @@ func _fight_site(e: Dictionary) -> void:
 			if String(a) == "ward" and live.fight.phase >= 1:
 				rooms_seen["ward"] = true
 	var all_phases := phases_seen.size() == (c.def.phases as Array).size()
-	var want_hp := float(DbBossBook.body_band(body_hp * float(c.def.hp_k), 1.0, int(vw.site_dungeons.state(slot).plan.tier)).health)   # the body x hp_k, in the tier's band
+	var want_hp := float(DbBossBook.body_band(body_hp * float(c.def.hp_k), 1.0, int(vw.site_dungeons.state(slot).plan.tier)).health) * float(c.def.get("band_k", 1.0))   # the body x hp_k, in the tier's band
 	print("     %d swings, %d on the boss; phases %s; room %s; tells %d (%d with the answer)" % [swings, hits, str(phases_seen.keys()), str(rooms_seen.keys()), tells, known_answers])
 	print("     lines: %s" % str(live.lines.slice(0, 12)))
 	_ok(all_phases and tells > 0 and known_answers > 0 and not rooms_seen.is_empty() and is_equal_approx(ai.max_hp, want_hp),

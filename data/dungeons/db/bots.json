@@ -43,19 +43,20 @@
    "pick": "main_way", "wander_back": 0.0, "peek_dead_ends": 0.9,
    "drink_at": 0.4, "bind_at": 0.8, "breath": true, "retreat_at": 0.2,
    "read_clues": 1.0, "puzzle": ["solve", "force", "skip"], "max_puzzle_len": 99, "search": 0.9, "spot_traps": 0.9, "loot": 1.0,
-   "swing_gap_s": 0.2
+   "swing_gap_s": 0.2, "patient": true, "keep_breath": 0.3
   }
  },
  "duels": {
-  "doc": "Every boss fought twice by the same hero (game/world/dungeons/db/tests/test_db_boss_duels.gd, docs/cloud/db/BOSSES.md): the reader, who knows its weakness, reads its tells and answers them, wins; the stranger, who reads nothing and never raises his guard, loses. tier: the site's tier unless tiers names another for that boss; seconds: how long a won fight may last.",
+  "doc": "Every boss fought in its own room by the same hero (game/world/dungeons/db/tests/test_db_boss_duels.gd, docs/cloud/db/BOSSES.md): readers, who know its weakness and heed its tells, each with one answer of their own (parry, dodge, guard; a stroke shown in the unguardable colour is dodged by all three), and a stranger, who reads nothing and never raises his guard. Every reader wins, the stranger loses. tier: the site's tier unless tiers names another for that boss; seconds: how long a won fight may last.",
   "seed": 7,
   "tier": 2,
   "tiers": {},
   "seconds": [15, 240],
   "reader": {
-   "read_tell": 0.95, "parry_share": 0.3, "choose_weapon": 1.0, "dodge_share": 0.15, "react_jitter_s": 0.08,
-   "drink_at": 0.4, "bind_at": 0.0, "breath": false, "retreat_at": 0.0, "swing_gap_s": 0.25
+   "read_tell": 0.95, "parry_share": 0.0, "choose_weapon": 1.0, "dodge_share": 0.0, "react_jitter_s": 0.05,
+   "drink_at": 0.45, "bind_at": 0.0, "breath": false, "retreat_at": 0.0, "swing_gap_s": 0.25, "patient": true, "keep_breath": 0.4
   },
+  "styles": {"parry": {"parry_share": 1.0}, "dodge": {"dodge_share": 1.0}, "guard": {}},
   "stranger": {
    "read_tell": 0.0, "parry_share": 0.0, "choose_weapon": 1.0, "dodge_share": 0.0, "react_jitter_s": 0.25,
    "drink_at": 0.2, "bind_at": 0.0, "breath": false, "retreat_at": 0.0, "swing_gap_s": 0.45

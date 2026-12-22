@@ -17,6 +17,9 @@ extends SceneTree
 ##   BU12 named strokes (the vault's warden): a round shows them all, the guard-breaking sweep has the longest tell and
 ##        light and knowledge lengthen it; a boss without them is unchanged; planted: an unknown stroke, one without an
 ##        answer, an unfair tell, one without words
+##   BU13 every boss asks for a parry with one stroke and forbids it with another, and says which; the tier's band keeps
+##        a rat's body a fight and a wyrm's winnable; planted: a boss without a parry stroke, without a dodge stroke, an
+##        unknown second signature, a second signature without words
 ##   BU9  names: a named boss's name is the plan's (same seed, same name), an unnamed one is titled by its body
 ## godot --headless --path game --script res://world/dungeons/db/tests/test_db_bosses_unit.gd
 
@@ -311,6 +314,42 @@ func _initialize() -> void:
 		(planted_strokes[want] as Callable).call(DbBossBook.def_of("vault_warden", d3), t3.bosses.vault_warden)
 		caught_s += int(DbBossBook.lint(d3, t3, SP, KINDS, PENDING).any(func(x: String) -> bool: return x.contains(want)))
 	_ok(caught_s == planted_strokes.size(), "BU12 planted stroke faults caught: %d of %d" % [caught_s, planted_strokes.size()])
+	# ---------------------------------------------------------------- BU13
+	var hv := DbBossFight.new(bk).windup(3, 0.6, false)
+	var gl := DbBossFight.new(DbBossBook.def_of("grey_lady"))
+	var g3 := gl.windup(3, 0.6, false)
+	var g6 := gl.windup(6, 0.6, false)
+	var swp: Dictionary = {}
+	var kf := DbBossFight.new(bk)
+	kf.on_hp(0.5)
+	swp = kf.windup(3, 0.6, false)
+	_ok(String(hv.read) == "parry" and float(hv.parry_reel_k) > 1.5 and not bool(hv.guard_break) and String(swp.read) == "dodge" and bool(swp.guard_break)
+			and String(g3.sig) == "gaze" and String(g6.sig) == "heavy",
+		"BU13 a heavy stroke asks for a parry (it opens him x%.1f as long), a sweep forbids one, two signatures of a phase take turns (%s, %s)" % [float(hv.parry_reel_k), g3.sig, g6.sig])
+	var rat := DbBossBook.body_band(18.0, 3.0, 1)
+	var wyrm := DbBossBook.body_band(9600.0, 90.0, 1)
+	var deep := DbBossBook.body_band(9600.0, 90.0, 6)
+	_ok(float(rat.health) >= 200.0 and float(rat.damage) >= 10.0 and float(wyrm.health) <= 500.0 and float(wyrm.damage) <= 25.0 and float(deep.health) > float(wyrm.health) * 2.0,
+		"BU13 the place decides how hard the fight is: a rat's body %d health, a wyrm's %d at tier 1 and %d at tier 6" % [int(rat.health), int(wyrm.health), int(deep.health)])
+	var planted_reads := {
+		"no_parry_read": func(b: Dictionary, _x: Dictionary) -> void:
+			for ph: Dictionary in b.phases:
+				ph.sig = "sweep"
+				ph.erase("sig2"),
+		"no_dodge_read": func(b: Dictionary, _x: Dictionary) -> void:
+			for ph: Dictionary in b.phases:
+				ph.sig = "heavy"
+				ph.erase("sig2"),
+		"unknown_second_signature": func(b: Dictionary, _x: Dictionary) -> void: b.phases[0].sig2 = "cartwheel",
+		"text_no_tell:heavy": func(_b: Dictionary, x: Dictionary) -> void: (x.tells as Dictionary).erase("heavy"),
+	}
+	var caught_r := 0
+	for want: String in planted_reads:
+		var d4: Dictionary = D.duplicate(true)
+		var t4: Dictionary = T.duplicate(true)
+		(planted_reads[want] as Callable).call(DbBossBook.def_of("grey_lady", d4), t4.bosses.grey_lady)
+		caught_r += int(DbBossBook.lint(d4, t4, SP, KINDS, PENDING).any(func(x: String) -> bool: return x.contains(want)))
+	_ok(caught_r == planted_reads.size(), "BU13 planted faults caught: %d of %d" % [caught_r, planted_reads.size()])
 	# ---------------------------------------------------------------- BU9
 	var c2 := DbBossBook.card(plan)
 	var names: Array = T.bosses.barrow_king.names

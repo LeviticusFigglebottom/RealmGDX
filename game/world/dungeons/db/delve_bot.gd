@@ -76,6 +76,11 @@ var _chase_at := -99.0
 var _tries: Dictionary = {}         # room -> walks that ended short of it
 var _epoch := 0                    # grid rebuilds (a path planned before one is stale)
 var _read_room: Dictionary = {}     # stone, patch, gaze or ward -> read or not (_reads)
+var _last_tell := -99.0           # sim time any foe near was last seen winding up
+var _clear_goal := Vector3.INF    # where he goes to have a clear line at a foe behind a corner
+var doors_open := false             # the level stands with every door open (the boss duels: the way to him is won)
+var _open_until := -1.0           # sim time until which the foe that struck at nothing stands open
+var boss_done_at := -1.0           # sim time the boss fell or was settled
 var _hops := 0                      # levels changed since anything new happened (a guard against shuttling)
 
 
@@ -465,6 +470,8 @@ func _tick_now(dt: float) -> void:
 		b.tick_combat(dt, [{"slot": pslot, "actor": hero, "untouchable": false}])
 		var bl := boss_live()
 		if bl != null:
+			if bl.finished and boss_done_at < 0.0:
+				boss_done_at = t
 			bl.step()                             # what its _process does each frame of play: no frame runs in here
 	var keep := hero.global_position
 	var yaw := hero.face_yaw
@@ -482,9 +489,13 @@ func _tick_now(dt: float) -> void:
 		var res := String(ev.get("result", ""))
 		var told := t - float(_seen_tell.get(String(ev.get("attacker_id", "")), -99.0)) <= 3.0
 		_answer.erase(String(ev.get("attacker_id", "")))
+		if res in ["missed", "dodged"]:
+			_open_until = t + 0.5                 # it struck at nothing: now
 		if res == "missed":
 			continue
 		explained += lost
+		if OS.get_environment("REALM_BOTS_VERBOSE") == "1":
+			print("     blow t=%.1f %s %s lost %.0f of %.0f" % [t, String(ev.get("attacker_id", "")), res, lost, float(ev.get("damage", 0.0))])
 		out.blows_taken = int(out.blows_taken) + 1
 		if res == "parried":
 			out.blows_parried = int(out.blows_parried) + 1
@@ -561,6 +572,8 @@ func _refresh_now() -> void:
 	var st := sd.state(slot)
 	var built: Dictionary = st.built
 	var closed := SiteDungeonPlay.closed_blockers(save, site_id, built)
+	if doors_open:
+		closed.clear()
 	if closed.is_empty():
 		closed["-"] = true                        # (an id no blocker has: the lint still lists what it reached)
 	# the flood from where he stands (a lift or a drop can set him down past a door still shut, where the level's
@@ -637,6 +650,8 @@ func _flood_from(from: Vector3i, goal := Vector3i(-999, -999, -999)) -> Dictiona
 
 
 func _flood_now(from: Vector3i, goal: Vector3i) -> Dictionary:
+	if not _nodes.has(from):
+		return {dist = {}, prev = {}}             # off the grid (a step, a ledge): no way is known from here
 	var dist := {from: 0.0}
 	var prev := {}
 	var q: Array = [from]
@@ -1277,7 +1292,7 @@ func _foes() -> Array:
 			continue
 		if (row.pos as Vector3).distance_to(hero.global_position) > LEASH_M:
 			continue
-		if _ignored.has(String(row.id)) or not _can_reach(row.feet as Vector3):
+		if _ignored.has(String(row.id)) or ((row.feet as Vector3).distance_to(hero.global_position) > 2.5 and not _can_reach(row.feet as Vector3)):
 			continue                              # behind a shut door, across a chasm: it cannot come, he cannot go
 		outr.append(row)
 	return outr
@@ -1357,10 +1372,13 @@ func _fight() -> void:
 					hero.face_yaw = atan2(to.x, to.z)
 					hero.rotation.y = hero.face_yaw
 				var want := reach + float(tgt.get("radius", 0.4)) * 0.5
-				if td > want:
-					if not _close_in(f, minf(td - want * 0.8, float(pace.get("walk_mps", 2.6)) * 1.6 * dt)):
+				if _walled(f):
+					if not _step_clear(f, float(pace.get("walk_mps", 2.6)) * 1.6 * dt) and td > 3.5:
+						_ignored[String(tgt.id)] = true
+				elif td > want:
+					if not _close_in(f, minf(td - want * 0.8, float(pace.get("walk_mps", 2.6)) * 1.6 * dt)) and td > 3.5:
 						_ignored[String(tgt.id)] = true   # no way to it from here
-				else:
+				elif _opening(foes, tgt):
 					_swing()
 		_tick(dt)
 		_land_swing()
@@ -1389,6 +1407,8 @@ func _incoming(foes: Array, pw: float) -> String:
 				how = "parry"
 			elif x < float(skill.get("parry_share", 0.0)) + float(skill.get("dodge_share", 0.0)):
 				how = "dodge"
+			if bool(row.get("heavy", false)) and skill.get("heeds_colour", true):
+				how = "dodge"                          # shown in the colour no guard holds
 			var jit := (R.f() * 2.0 - 1.0) * float(skill.get("react_jitter_s", 0.1))
 			_answer[id] = {read = read, how = how, jit = jit}
 		var a: Dictionary = _answer[id]
@@ -1415,6 +1435,23 @@ func _defend(id: String) -> void:
 		_blocking = hero.fsm.state == ActionFSM.State.BLOCK
 
 
+## May he start a blow now? One who fights by answering (skill `patient`) strikes a foe that reels or recovers from its
+## own blow, and otherwise only when nobody near has wound up for a while; the rest strike whenever they can.
+func _opening(foes: Array, tgt: Dictionary) -> bool:
+	if not bool(skill.get("patient", false)):
+		return true
+	for row: Dictionary in foes:
+		if DungeonBestiary.telegraph_shown(row) and int(row.get("target_slot", pslot)) == pslot:
+			_last_tell = t
+	if hero.vitals.stamina < hero.vitals.max_stamina * float(skill.get("keep_breath", 0.0)):
+		return false                              # what is left is for the next guard or roll
+	if _last_tell == t:
+		return false                              # somebody's blow is coming: he waits for it
+	if t < _open_until or String(tgt.get("state", "")) in ["staggered", "recover"]:
+		return true
+	return t - _last_tell > 1.6
+
+
 func _swing() -> void:
 	if hero.fsm.is_busy() or t < _swing_ready_at or _blocking or _threat_s < 0.75:
 		return                                    # a tell he has read is up: he does not start a blow into it
@@ -1434,6 +1471,68 @@ func _land_swing() -> void:
 			_last_exchange = t
 
 
+## A corner stands between him and `f`: no blow passes either way (DungeonBestiary.wall_between).
+func _walled(f: Vector3) -> bool:
+	var b := _best()
+	return b != null and f.distance_to(hero.global_position) < 4.0 and b.wall_between(b.world_to_cell(hero.global_position), b.world_to_cell(f))
+
+
+## Round the corner: to the nearest place of the grid beside the foe that no wall parts from it, else (it stands in a
+## nook) to the nearest open place a few steps off, where it will come out to him.
+func _step_clear(f: Vector3, by: float) -> bool:
+	var b := _best()
+	var fc := b.world_to_cell(f)
+	# he keeps to the place he chose until he stands there, or the foe has moved behind something else
+	if not _clear_goal.is_finite() or hero.global_position.distance_to(_clear_goal) < 0.05 or not _open_line(b, _clear_goal, fc):
+		_clear_goal = Vector3.INF
+		var k0 := _key_of(f)
+		for reach: Array in [[4, 0.6, 2.2], [14, 1.5, 3.5]]:
+			var bd := INF
+			var n := int(reach[0])
+			for dx in range(-n, n + 1):
+				for dz in range(-n, n + 1):
+					for dy in range(-1, 2):
+						var k := k0 + Vector3i(dx, dy, dz)
+						if not _nodes.has(k):
+							continue
+						var w := _world_of(_nodes[k])
+						var d := w.distance_to(hero.global_position)
+						var df := w.distance_to(f)
+						if d < bd and d > 0.2 and df > float(reach[1]) and df < float(reach[2]) and _open_line(b, w, fc):
+							bd = d
+							_clear_goal = w
+			if _clear_goal.is_finite():
+				break
+	if not _clear_goal.is_finite():
+		return false
+	hero.global_position = hero.global_position.move_toward(_clear_goal, by)
+	return true
+
+
+## A clear line from about `w` (a hand's breadth to either side too) to the foe's cell.
+static func _open_line(b: DungeonBestiary, w: Vector3, fc: Vector3) -> bool:
+	for off: Vector3 in [Vector3.ZERO, Vector3(0.15, 0.0, 0.0), Vector3(-0.15, 0.0, 0.0), Vector3(0.0, 0.0, 0.15), Vector3(0.0, 0.0, -0.15)]:
+		if b.wall_between(b.world_to_cell(w + off), fc):
+			return false
+	return true
+
+
+## No way over the coarse grid, but the foe is at hand (on a step, by a pillar): straight at it over whatever floor the
+## dwellers themselves may stand on. False when it is far, or the floor ends.
+func _step_straight(f: Vector3, by: float) -> bool:
+	var b := _best()
+	var to := Vector3(f.x - hero.global_position.x, 0.0, f.z - hero.global_position.z)
+	if b == null or to.length() > 3.5 or to.length() < 0.05:
+		return false
+	for turn: float in [0.0, 0.7, -0.7, 1.4, -1.4]:
+		var c := b.world_to_cell(hero.global_position + to.normalized().rotated(Vector3.UP, turn) * minf(by, to.length()))
+		var st := b._stand_at(c)
+		if st.x >= 0:
+			hero.global_position = b.cell_to_world(Vector3(c.x, float(st.y), c.z))
+			return true
+	return false
+
+
 ## He goes for the foe at `f` by the walkable way (a path over the grid, refreshed twice a second), `by` metres this
 ## tick. False when there is no way to it (then it is let be until something opens).
 func _close_in(f: Vector3, by: float) -> bool:
@@ -1447,7 +1546,7 @@ func _close_in(f: Vector3, by: float) -> bool:
 		_chase_goal = goal
 		_chase_at = t
 		if _chase.is_empty() and here != goal:
-			return false
+			return _step_straight(f, by)
 	var left := by
 	while left > 0.0 and not _chase.is_empty():
 		var k: Vector3i = _chase[0]

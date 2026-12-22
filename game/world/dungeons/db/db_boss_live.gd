@@ -63,6 +63,7 @@ var _lights: Array = []               # [OmniLight3D, energy]
 var _rng: SiteRng = null
 var _burn_acc := 0.0
 var _burn_at := -1.0
+var _adds_called := false             # some phase of his calls the escort by name (else his second phase does)
 
 
 ## The fight for the level of `prep` (ValleySiteDungeons.prepare) standing in `slot`, or null when the plan has no boss.
@@ -123,7 +124,7 @@ func _take_body() -> void:
 	var fit := DbBossBook.body_band(ai.max_hp * k, float(stats.get("damage", 12.0)), int(plan.get("tier", 1)))
 	ai.species_data = ai.species_data.duplicate(true)      # its own: its kin keep their blows
 	(ai.species_data["stats"] as Dictionary)["damage"] = float(fit.damage)
-	ai.max_hp = float(fit.health)
+	ai.max_hp = float(fit.health) * clampf(float(def.get("band_k", 1.0)), 0.5, 2.5)   # (a body that shatters needs more of it)
 	if sealed:
 		ai.max_hp *= float((DbBossBook.rules().get("endings", {}) as Dictionary).get("sealed_hp_k", 0.55))
 	ai.hp = ai.max_hp
@@ -131,14 +132,17 @@ func _take_body() -> void:
 	rec.poise = rec.max_poise
 	rec.display_name = String(card.name)
 	rec["db_boss"] = String(card.id)
+	rec["guard_k"] = float((DbBossBook.rules().get("body_band", {}) as Dictionary).get("guard_k", 1.0))
 	rec["taken_k"] = _taken_k
 	base_windup = float(rec.windup_s)
-	# the escort waits in the walls when a phase is to call it out (at most adds_max of them)
-	var calls := false
+	# the escort waits in the walls until a phase calls it out (at most adds_max of them), or, when none does, until the
+	# boss's first later phase that leaves the room alone: every boss is met alone first, so his tells can be learnt
+	_quiet_escort()
+	_adds_called = false
 	for ph: Variant in def.get("phases", []):
 		if ((ph as Dictionary).get("room", []) as Array).has("adds"):
-			calls = true
-	if calls:
+			_adds_called = true
+	if not add_ids.is_empty():
 		var cap := int(DbBossBook.rules().get("adds_max", 4))
 		for id: String in add_ids.slice(0, cap):
 			var a := best.find(id)
@@ -146,6 +150,24 @@ func _take_body() -> void:
 				a.reel_t = HELD_S
 				a.reel_kind = ""
 				a["db_held"] = true
+
+
+## Those who come at his call are his household, not his equals (rules.body_band.escort).
+func _quiet_escort() -> void:
+	var E: Dictionary = (DbBossBook.rules().get("body_band", {}) as Dictionary).get("escort", {})
+	if E.is_empty():
+		return
+	var low := DbBossBook.body_band(0.0, 0.0, int(plan.get("tier", 1)))
+	for id: String in add_ids:
+		var a := best.find(id)
+		if a.is_empty():
+			continue
+		var ai: MonsterAI = a.ai
+		ai.max_hp = minf(ai.max_hp, float(low.health) * float(E.get("health", 1.0)))
+		ai.hp = minf(ai.hp, ai.max_hp)
+		ai.species_data = ai.species_data.duplicate(true)
+		var st: Dictionary = ai.species_data["stats"]
+		st["damage"] = minf(float(st.get("damage", 12.0)), float(low.damage) * float(E.get("damage", 1.0)))
 
 
 func boss_rec() -> Dictionary:
@@ -218,6 +240,7 @@ func step() -> void:
 		rec.windup_s = float(w.s)
 		rec["deal_k"] = float(w.deal_k)
 		rec["guard_break_blow"] = bool(w.guard_break)
+		rec["parry_reel_k"] = float(w.parry_reel_k)
 		rec["blow_cone_deg"] = float(w.cone_deg)
 		rec["blow_reach_add_m"] = float(w.reach_add_m)
 		rec["stroke"] = String(w.stroke)
@@ -226,12 +249,14 @@ func step() -> void:
 			if not _told.has(w.stroke):
 				_told[w.stroke] = true
 				var ts := DbBossBook.line(card, "tells/%s" % String(w.stroke))
+				if String(w.read) != "":
+					ts += " " + DbBossBook.line(card, "reads/%s" % String(w.read))
 				if known(striker):
 					ts += " " + DbBossBook.line(card, "answer/%s" % String(w.stroke))
 				_say(ts)
 			_cue(fight.phase, "stroke_" + String(w.stroke))
 		if String(w.sig) != "":
-			var t := DbBossBook.line(card, "tells/%s" % String(w.sig))
+			var t := DbBossBook.line(card, "tells/%s" % String(w.sig)) + " " + DbBossBook.line(card, "reads/%s" % String(w.read))
 			if known(striker):
 				t += " " + DbBossBook.line(card, "answer/%s" % String(w.sig))
 			_say(t)
@@ -285,7 +310,11 @@ func on_hit(hit: Dictionary) -> void:
 		_gaze_at = -1.0
 		_say(DbBossBook.line(card, "phases/%d" % int(ev.phase)))
 		_cue(int(ev.phase))
-		_start_room(ev.room, int(hit.get("slot", 0)))
+		var acts: Array = (ev.room as Array).duplicate()
+		if not _adds_called and (fight.phase_row(int(ev.phase)).get("room", []) as Array).is_empty():
+			acts.append("adds")                   # (a phase that has the room itself against him needs nobody more)
+			_adds_called = true
+		_start_room(acts, int(hit.get("slot", 0)))
 	if bool(hit.get("defeated", false)):
 		_finish(rec)
 

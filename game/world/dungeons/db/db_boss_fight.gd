@@ -97,6 +97,8 @@ func windup(n: int, base_s: float, known: bool) -> Dictionary:
 	var row := phase_row()
 	var every := maxi(1, int(row.get("every", R.get("signature_every", 3))))
 	var sig := String(row.get("sig", "")) if n > 0 and n % every == 0 else ""
+	if sig != "" and String(row.get("sig2", "")) != "" and (n / every) % 2 == 0:
+		sig = String(row.get("sig2", ""))          # the phase's two signatures take turns
 	var s := base_s * float(row.get("windup_k", 1.0))
 	var deal := float(row.get("damage_k", 1.0))
 	var gb := false
@@ -109,19 +111,23 @@ func windup(n: int, base_s: float, known: bool) -> Dictionary:
 		gb = bool(st.get("guard_break", false))
 		if known and bool(st.get("big", false)):
 			s += float((R.get("known", {}) as Dictionary).get("tell_extra_s", 0.0))
+	var read := String(st.get("read", "dodge" if gb else ""))
+	var reel_k := float(st.get("parry_reel_k", 1.0))
 	if sig != "":
 		var sr: Dictionary = (R.get("signatures", {}) as Dictionary).get(sig, {})
 		s *= float(sr.get("windup_k", 1.0))
 		deal *= float(sr.get("damage_k", 1.0))
 		gb = bool(sr.get("guard_break", false))
 		gaze = sig == "gaze"
+		read = String(sr.get("read", ""))
+		reel_k = float(sr.get("parry_reel_k", 1.0))
 		if known:
 			s += float((R.get("known", {}) as Dictionary).get("tell_extra_s", 0.0))
 	if dark:
 		s -= float(((R.get("room", {}) as Dictionary).get("dark", {}) as Dictionary).get("windup_less_s", 0.0))
 	s += tell_add_s
 	var band: Array = R.get("tell_s", [0.45, 2.6])
-	return {s = clampf(s, float(band[0]), float(band[1])), sig = sig, deal_k = deal, guard_break = gb, gaze = gaze,
+	return {s = clampf(s, float(band[0]), float(band[1])), sig = sig, deal_k = deal, guard_break = gb, gaze = gaze, read = read, parry_reel_k = reel_k,
 		stroke = String(st.get("id", "")), cone_deg = float(st.get("cone_deg", 0.0)), reach_add_m = float(st.get("reach_add_m", 0.0)),
 		commit_s = float(st.get("commit_s", 0.45))}
 

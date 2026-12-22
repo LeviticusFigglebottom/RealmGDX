@@ -257,6 +257,19 @@ static func lint(D: Dictionary, T: Dictionary, species: Dictionary = {}, kinds: 
 		var ph: Array = b.get("phases", [])
 		if ph.size() < 2 or ph.size() > 3:
 			errs.append("%s:phases_not_2_or_3" % id)
+		var reads := {}
+		for p_v: Variant in ph:
+			for k: String in ["sig", "sig2"]:
+				var sid := String((p_v as Dictionary).get(k, "")) if p_v is Dictionary else ""
+				if sid != "":
+					reads[String((sigs.get(sid, {}) as Dictionary).get("read", ""))] = true
+					if k == "sig2" and not sigs.has(sid):
+						errs.append("%s:unknown_second_signature:%s" % [id, sid])
+			for sq: Variant in (p_v as Dictionary).get("strokes", []) if p_v is Dictionary else []:
+				reads[String((strokes.get(String(sq), {}) as Dictionary).get("read", ""))] = true
+		for want: String in ["parry", "dodge"]:
+			if not reads.has(want):
+				errs.append("%s:no_%s_read" % [id, want])
 		var last := 2.0
 		for i in ph.size():
 			var p: Dictionary = ph[i] if ph[i] is Dictionary else {}
@@ -319,6 +332,9 @@ static func lint(D: Dictionary, T: Dictionary, species: Dictionary = {}, kinds: 
 				errs.append("%s:text_no_tell:%s" % [id, sg])
 			if sg != "" and String((tx.get("answer", {}) as Dictionary).get(sg, "")) == "":
 				errs.append("%s:text_no_answer:%s" % [id, sg])
+			var sg2 := String((ph[i] as Dictionary).get("sig2", ""))
+			if sg2 != "" and (String((tx.get("tells", {}) as Dictionary).get(sg2, "")) == "" or String((tx.get("answer", {}) as Dictionary).get(sg2, "")) == ""):
+				errs.append("%s:text_no_tell:%s" % [id, sg2])
 			if i > 0 and String((tx.get("phases", []) as Array)[i] if i < (tx.get("phases", []) as Array).size() else "") == "":
 				errs.append("%s:text_no_phase_line:%d" % [id, i])
 		if bool(b.get("named", false)) and ((tx.get("names", []) as Array).is_empty() or (tx.get("epithets", []) as Array).is_empty()):

@@ -130,3 +130,18 @@ static func weapon_floor(occupants: Array, floor_k := -1.0) -> int:
 			((ai.species_data["matter"] as Dictionary)["resist"] as Dictionary)[dt] = k
 		n += 1
 	return n
+
+
+## No dweller of a site is blind to a hero beside it: the reach of its sight is at least site_rules tier_rules.sense_floor_m
+## (MonsterAI picks its quarry by sight alone, so a body with none never fought back).
+static func sense_floor(occupants: Array, floor_m := -1.0) -> int:
+	var m := floor_m if floor_m >= 0.0 else float((SiteDungeonPlanner.rules().get("tier_rules", {}) as Dictionary).get("sense_floor_m", 0.0))
+	var n := 0
+	for rec: Dictionary in occupants:
+		var ai: MonsterAI = rec.get("ai", null)
+		if ai == null or float((ai.species_data.get("stats", {}) as Dictionary).get("sight_m", 30.0)) >= m:
+			continue
+		ai.species_data = ai.species_data.duplicate(true)
+		(ai.species_data["stats"] as Dictionary)["sight_m"] = m
+		n += 1
+	return n
