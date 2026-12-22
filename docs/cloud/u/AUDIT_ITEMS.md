@@ -19,3 +19,22 @@ once a day (again after dawn, 06:00), and the card's button goes off and says wh
 - **Not done:** the save check is the section's own round trip (`to_dict` through JSON to `from_dict`), not a whole save
   file (`test_life_skills` SK10 does that for the same section's "shift" bound). The hamlet scene's `groom_steed`
   (`hamlet_activity_stations.gd`) has no bound; it is not on New Journey's path and was left alone.
+
+## 2. The arrival card and the place name (QA PLAY_1)
+
+**Player-facing:** after a waystone trip (or the ferry) the News on arrival card says the day in the game's calendar:
+*"2.5 hours on the road from Belorgard. It is 17 Ciderfall, Year 5."* (was *"It is y  5 m07."*). The HUD's place, its
+banner and the calendar all say *Zanigard* there (the place stayed *Belorgard Village*), and out past the last houses
+*The country round Zanigard* (was *Belorgard Valley*). At home nothing changes.
+
+| File | What |
+| --- | --- |
+| `game/scenes/valley/valley_road_travel.gd` | `date_said(tick)`: the trip's last tick through `PlayerWords.date_words` (the pause menu's words, now with the day); Chronicle dates inside heard news are said the same way |
+| `game/scenes/valley/valley_world.gd` | `_own_district`: on another town's ground (region off, `built_hamlet_idx` not 0) the two districts named after Belorgard take the town's name; every reader of `get_district_at` agrees |
+
+- **Proof:** `game/tests/w_travel/test_arrival_truth.gd`, **6/6**, from New Journey: E at the wayfarers' waystone, `trip_1`,
+  the card, the HUD, out of town, and back home.
+- **Planted faults (AT5):** QA's own date line and place name fail the checks, and so does the walked world when its
+  ground is told it is Belorgard's again.
+- **Not done:** the towns are still the same scene (Z's and the lead's open item). Other lines that name Belorgard
+  outright stay as they are in another town, for example the watch's card ("The watch of Belorgard") and the healer's.
