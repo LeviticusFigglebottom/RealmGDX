@@ -126,6 +126,7 @@ static func on_events(session: Object, slot: int, site_id: String, events: Array
 			"region": bool(c.region), "text": DbBossBook.line(c, "slain_deed"),
 		})
 		n += 1
+	n += record_in_sim(session, slot, c)
 	if bool(c.region):
 		var news := DbBossBook.line(c, "region_slain")
 		n += _emit(session, slot, [{"op": "add_journal", "args": {"kind": "dungeon", "title": String(c.name), "body": _cap(news)}},
@@ -148,3 +149,29 @@ static func _emit(session: Object, slot: int, recs: Array, site_id: String, salt
 
 static func _cap(s: String) -> String:
 	return s.substr(0, 1).to_upper() + s.substr(1) if s != "" else s
+
+
+## A named (or region) boss slain live goes into the one boss engine (BossEncounterSim, game/monsters/bosses): its
+## Chronicle deed (submit_deed), its triumph notice, and its relic minted into the slayer's ItemLedger (claim_relic,
+## provenance: the boss's name and place). One relic a boss; the hoard itself is the loot part's. Returns 1 when
+## recorded.
+static func record_in_sim(session: Object, slot: int, c: Dictionary) -> int:
+	var arch := String((c.def as Dictionary).get("sim_archetype", ""))
+	if arch == "" or session == null or not session.has_method(&"ensure_boss_sim"):
+		return 0
+	var sim: Variant = session.call(&"ensure_boss_sim", slot)
+	if sim == null:
+		return 0
+	var ch: Variant = session.get(&"chronicle")
+	var epithet := String(c.name).trim_prefix(String(c.given)).strip_edges()
+	var r: Dictionary = (sim as Object).call(&"record_live_kill", "site:" + String(c.site_id), arch, String(c.name),
+		epithet if epithet != "" else String(c.name), String(c.place), slot, ch, tick(session))
+	if not bool(r.get("ok", false)):
+		return 0
+	var m9: Variant = session.get(&"m9_world")
+	var led: Variant = (m9 as Object).get(&"item_ledger") if m9 != null else null
+	if led is ItemLedger and (led as ItemLedger).is_slot_active(slot):
+		var cr: Dictionary = (sim as Object).call(&"claim_relic", slot, int(r.boss_id), led, ch)
+		_history(session, {"tick": tick(session), "slot": slot, "settlement_id": 0, "deed_kind": "site_dungeon_boss_relic", "source": "db_bosses",
+			"site_id": String(c.site_id), "boss_name": String(c.name), "relic_item_id": int(cr.get("relic_item_id", 0)), "ok": bool(cr.get("ok", false))})
+	return 1

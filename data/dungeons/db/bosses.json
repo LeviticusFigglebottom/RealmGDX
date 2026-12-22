@@ -1,7 +1,7 @@
 {
  "format": "realm-dungeon-bosses",
  "schema_version": 1,
- "doc": "Cloud DB item 2 (docs/cloud/db/BOSSES.md): the boss layer of site dungeons. `rules` are the theme-neutral numbers every boss fight uses (tells, phases, room use, what a known weakness changes, the other ways out, the dragon's reach over a region). `bosses` binds a fight to the plan's boss pack by the plan's kind id, its faction and the pack's body (species id): a boss applies when the kind is listed and the body is one of `bodies`, or when `any_body` is set (its text then names the body the plan fielded); a boss with no kinds applies by faction. First match in this order wins: kind and body, faction and body, kind with any_body. Names, lines and cues are theme text (data/themes/<theme>/dungeons/boss_text.json, by boss id). Read by game/world/dungeons/db/db_boss_book.gd; checked by DbBossBook.lint (planted faults in game/world/dungeons/db/tests/test_db_bosses_unit.gd).",
+ "doc": "Cloud DB item 2 (docs/cloud/db/BOSSES.md): the boss layer of site dungeons. `rules` are the theme-neutral numbers every boss fight uses (tells, phases, room use, what a known weakness changes, the other ways out, the dragon's reach over a region). `bosses` binds a fight to the plan's boss pack by the plan's kind id, its faction and the pack's body (species id): a boss applies when the kind is listed and the body is one of `bodies`, or when `any_body` is set (its text then names the body the plan fielded); a boss with no kinds applies by faction. First match in this order wins: kind and body, faction and body, kind with any_body. `sim_archetype` (named and region bosses): the BossEncounterSim archetype a live kill is recorded under (game/monsters/bosses: its Chronicle deed, triumph notice and relic). Names, lines and cues are theme text (data/themes/<theme>/dungeons/boss_text.json, by boss id). Read by game/world/dungeons/db/db_boss_book.gd; checked by DbBossBook.lint (planted faults in game/world/dungeons/db/tests/test_db_bosses_unit.gd).",
  "rules": {
   "doc": "Seconds, metres, multipliers. `tell_s` bounds every wind-up a boss shows (a signature wind-up included). `phase_reel_s`: a boss staggers this long as it passes into a new phase (the breath the player gets). `known`: what knowing the weakness changes (blows landed while it winds up deal open_k more when the weakness is `open`; blows of its weak damage type deal weak_k more; its signature wind-ups are shown tell_extra_s longer and the tell line names the answer; a ward needs one anchor fewer). `room`: the room actions a phase may start. `arena`: the fair-arena check against data/dungeons/play_space.json boss_clear and boss_h_min. `endings`: the other ways out. `region`: a boss with region set (the dragon) over the towns about its roost.",
   "tell_s": [0.45, 2.6],
@@ -45,7 +45,7 @@
  },
  "bosses": [
   {
-   "id": "barrow_king", "kinds": ["barrow", "catacomb", "crypt"], "factions": ["restless_dead"], "bodies": ["barrow_wight", "draugr", "mummy", "kurgan_guardian"],
+   "id": "barrow_king", "sim_archetype": "barrow_wight", "kinds": ["barrow", "catacomb", "crypt"], "factions": ["restless_dead"], "bodies": ["barrow_wight", "draugr", "mummy", "kurgan_guardian"],
    "named": true, "hp_k": 3.4, "poise": 70,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "heavy", "room": []},
@@ -56,7 +56,7 @@
    "endings": [{"id": "rest", "kind": "rest", "needs_known": true, "forfeit_reward": true, "result": "gone"}]
   },
   {
-   "id": "bone_lich", "kinds": ["catacomb", "spire", "vault_library", "cult_shrine", "crypt"], "factions": ["cult", "restless_dead"], "bodies": ["lich"],
+   "id": "bone_lich", "sim_archetype": "barrow_wight", "kinds": ["catacomb", "spire", "vault_library", "cult_shrine", "crypt"], "factions": ["cult", "restless_dead"], "bodies": ["lich"],
    "named": true, "hp_k": 3.2, "poise": 50,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "heavy", "room": []},
@@ -67,7 +67,7 @@
    "endings": [{"id": "bargain", "kind": "bargain", "needs_known": true, "cost_cp": 0, "forfeit_reward": true, "result": "gone"}]
   },
   {
-   "id": "bandit_captain", "kinds": ["ruin_hideout", "siege_tunnel", "mine"], "factions": ["bandits", "grave_robbers"], "bodies": ["bandit", "deserters", "raiders", "grave_robbers"],
+   "id": "bandit_captain", "sim_archetype": "troll_matriarch", "kinds": ["ruin_hideout", "siege_tunnel", "mine"], "factions": ["bandits", "grave_robbers"], "bodies": ["bandit", "deserters", "raiders", "grave_robbers"],
    "named": true, "hp_k": 3.0, "poise": 55,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "heavy", "room": []},
@@ -81,7 +81,7 @@
    ]
   },
   {
-   "id": "smuggler_queen", "kinds": ["sewer", "smugglers_cove"], "factions": ["smugglers"], "bodies": ["smugglers", "wreckers", "pirates"],
+   "id": "smuggler_queen", "sim_archetype": "troll_matriarch", "kinds": ["sewer", "smugglers_cove"], "factions": ["smugglers"], "bodies": ["smugglers", "wreckers", "pirates"],
    "named": true, "hp_k": 3.0, "poise": 45,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "sweep", "room": []},
@@ -92,7 +92,7 @@
    "endings": [{"id": "take_a_cut", "kind": "bargain", "needs_known": false, "cost_cp": -40, "forfeit_reward": true, "result": "gone"}]
   },
   {
-   "id": "goblin_warchief", "kinds": ["warren", "mine", "cave", "delve_hold"], "factions": ["goblins"], "bodies": ["goblin_tribe", "hedge_goblin"],
+   "id": "goblin_warchief", "sim_archetype": "troll_matriarch", "kinds": ["warren", "mine", "cave", "delve_hold"], "factions": ["goblins"], "bodies": ["goblin_tribe", "hedge_goblin"],
    "named": true, "hp_k": 3.4, "poise": 40,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "heavy", "room": []},
@@ -148,7 +148,7 @@
    "endings": []
   },
   {
-   "id": "naga_oracle", "kinds": ["sunken_temple", "cult_shrine", "flooded_depth"], "factions": ["drowned", "cult"], "bodies": ["naga", "siren", "serpent_cult"],
+   "id": "naga_oracle", "sim_archetype": "ashwing_wyrm", "kinds": ["sunken_temple", "cult_shrine", "flooded_depth"], "factions": ["drowned", "cult"], "bodies": ["naga", "siren", "serpent_cult"],
    "named": true, "hp_k": 3.1, "poise": 45,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "gaze", "room": []},
@@ -202,7 +202,7 @@
    "endings": []
   },
   {
-   "id": "bog_hag", "kinds": ["cult_shrine", "haunted_manor", "fey_hollow", "sunken_temple"], "factions": ["cult"], "bodies": ["hag", "bog_hag"],
+   "id": "bog_hag", "sim_archetype": "barrow_wight", "kinds": ["cult_shrine", "haunted_manor", "fey_hollow", "sunken_temple"], "factions": ["cult"], "bodies": ["hag", "bog_hag"],
    "named": true, "hp_k": 3.1, "poise": 40,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "gaze", "room": []},
@@ -213,7 +213,7 @@
    "endings": [{"id": "her_price", "kind": "bargain", "needs_known": false, "cost_cp": 40, "forfeit_reward": false, "result": "gone"}]
   },
   {
-   "id": "roost_dragon", "kinds": ["dragon_roost"], "factions": [], "bodies": ["bone_dragon", "frost_wyrm", "magma_wyrm", "sand_wyrm", "hearth_drake", "canyon_wyvern", "prism_drake", "river_drake"], "any_body": true,
+   "id": "roost_dragon", "sim_archetype": "ashwing_wyrm", "kinds": ["dragon_roost"], "factions": [], "bodies": ["bone_dragon", "frost_wyrm", "magma_wyrm", "sand_wyrm", "hearth_drake", "canyon_wyvern", "prism_drake", "river_drake"], "any_body": true,
    "named": true, "region": true, "hp_k": 4.0, "poise": 140,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "sweep", "room": []},
@@ -234,7 +234,7 @@
    "endings": [{"id": "smoke_it_out", "kind": "starve", "needs_known": false, "forfeit_reward": false, "result": "sealed"}]
   },
   {
-   "id": "gaoler", "kinds": ["oubliette"], "factions": [], "bodies": ["bandit", "revenant_soldier", "tyrant_guard", "deserters", "rot_hulk"], "any_body": true,
+   "id": "gaoler", "sim_archetype": "troll_matriarch", "kinds": ["oubliette"], "factions": [], "bodies": ["bandit", "revenant_soldier", "tyrant_guard", "deserters", "rot_hulk"], "any_body": true,
    "named": true, "hp_k": 3.0, "poise": 70,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "heavy", "room": []},
@@ -245,7 +245,7 @@
    "endings": [{"id": "open_the_cells", "kind": "free", "needs_known": true, "forfeit_reward": false, "result": "slain"}]
   },
   {
-   "id": "grey_lady", "kinds": ["haunted_manor", "crypt"], "factions": [], "bodies": ["restless_ghost", "shard_wraith", "echo_spirit", "revenant_soldier"], "any_body": true,
+   "id": "grey_lady", "sim_archetype": "barrow_wight", "kinds": ["haunted_manor", "crypt"], "factions": [], "bodies": ["restless_ghost", "shard_wraith", "echo_spirit", "revenant_soldier"], "any_body": true,
    "named": true, "hp_k": 2.8, "poise": 30,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "gaze", "room": []},
@@ -267,7 +267,7 @@
    "endings": []
   },
   {
-   "id": "thorn_queen", "kinds": ["fey_hollow"], "factions": [], "bodies": ["huldra", "leshy", "green_man", "redcap", "woodwose", "pixie_swarm", "vine_horror"], "any_body": true,
+   "id": "thorn_queen", "sim_archetype": "troll_matriarch", "kinds": ["fey_hollow"], "factions": [], "bodies": ["huldra", "leshy", "green_man", "redcap", "woodwose", "pixie_swarm", "vine_horror"], "any_body": true,
    "named": true, "hp_k": 2.9, "poise": 40,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "gaze", "room": []},
@@ -278,7 +278,7 @@
    "endings": [{"id": "answer_the_riddle", "kind": "trick", "needs_known": true, "forfeit_reward": false, "result": "gone"}]
   },
   {
-   "id": "sapper_captain", "kinds": ["siege_tunnel"], "factions": [], "bodies": ["deserters", "revenant_soldier", "raiders", "bandit", "tyrant_guard"], "any_body": true,
+   "id": "sapper_captain", "sim_archetype": "troll_matriarch", "kinds": ["siege_tunnel"], "factions": [], "bodies": ["deserters", "revenant_soldier", "raiders", "bandit", "tyrant_guard"], "any_body": true,
    "named": true, "hp_k": 3.0, "poise": 60,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "heavy", "room": []},
@@ -289,7 +289,7 @@
    "endings": [{"id": "spare", "kind": "spare", "needs_known": false, "from_phase": 2, "forfeit_reward": false, "result": "gone"}]
   },
   {
-   "id": "cult_hierophant", "kinds": ["cult_shrine", "spire", "catacomb", "ruin_hideout"], "factions": ["cult"], "bodies": ["bone_cult", "serpent_cult", "plague_lord"],
+   "id": "cult_hierophant", "sim_archetype": "barrow_wight", "kinds": ["cult_shrine", "spire", "catacomb", "ruin_hideout"], "factions": ["cult"], "bodies": ["bone_cult", "serpent_cult", "plague_lord"],
    "named": true, "hp_k": 3.1, "poise": 50,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "heavy", "room": []},

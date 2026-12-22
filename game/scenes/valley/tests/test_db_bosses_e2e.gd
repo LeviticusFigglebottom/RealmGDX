@@ -133,21 +133,31 @@ func _run() -> void:
 
 ## BE7: walk up to a resident of the town, the interact key, "Rumours?": a boss's weakness is told and learnt.
 func _hear_rumour() -> void:
-	var talk := SettlementTalk.of(lv)
 	var save := SiteDungeonSave.of(lv.session)
 	var heard := ""
 	var said := ""
 	var tried := 0
+	var stalk := SettlementTalk.of(lv)
+	var vtalk := ValleyTalk.of(lv)
+	var agents: Array = []           # [pos, talk] of who may be talked to: the region's drawn residents, the valley's
 	var t0 := Time.get_ticks_msec()
-	while Time.get_ticks_msec() - t0 < 60000 and talk._candidates().is_empty():
+	while Time.get_ticks_msec() - t0 < 30000:
+		for a: Dictionary in stalk._candidates():
+			agents.append([a.pos, stalk])
+		var res: Variant = lv.ai_director.residents if lv.ai_director != null else null
+		if res != null:
+			for a2: Variant in (res as Object).get(&"agents"):
+				agents.append([(a2 as Object).get(&"pos"), vtalk])
+		if not agents.is_empty():
+			break
 		await _frames(10)
-	var agents: Array = talk._candidates()
 	var me := lv.player_actor.global_position
-	agents.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return (a.pos as Vector3).distance_to(me) < (b.pos as Vector3).distance_to(me))
-	for a: Dictionary in agents.slice(0, 6):
+	agents.sort_custom(func(a: Array, b: Array) -> bool: return (a[0] as Vector3).distance_to(me) < (b[0] as Vector3).distance_to(me))
+	for a: Array in agents.slice(0, 6):
 		tried += 1
-		var ap: Vector3 = a.pos
-		vw.teleport_player(lv.player_actor, ap + Vector3(1.1, 0.3, 0.0))
+		var ap: Vector3 = a[0]
+		var talk: ResidentTalk = a[1]
+		vw.teleport_player(lv.player_actor, ap + Vector3(1.0, 0.3, 0.0))
 		await _frames(4)
 		var to := ap - lv.player_actor.global_position
 		lv.player_actor.face_yaw = atan2(to.x, to.z)
@@ -168,12 +178,12 @@ func _hear_rumour() -> void:
 		await _frames(3)
 		if heard != "":
 			break
-	print("     \"%s\"" % said)
+	print("     %d to talk to; \"%s\"" % [agents.size(), said])
 	_ok(heard != "" and save.boss_known(lv.local_slot, heard).has("rumour"),
 		"BE7 a resident asked \"Rumours?\" (%d tried) tells of a boss's weakness, and it is learnt (site %s)" % [tried, heard])
 
 
-func _talk_button(talk: ValleyTalk, id: String) -> bool:
+func _talk_button(talk: ResidentTalk, id: String) -> bool:
 	if talk.panel == null:
 		return false
 	for b: Button in talk.panel.choice_buttons():
@@ -351,6 +361,18 @@ func _fight_site(e: Dictionary) -> void:
 	var named_ok := not bool(c.named) or lv.session.deed_history.any(func(h: Dictionary) -> bool: return String(h.get("deed_kind", "")) == "site_dungeon_boss_named_slain" and String(h.get("boss_name", "")) == String(c.name))
 	_ok(not bool(rec.alive) and int(st.boss_slain) == 1 and named_ok and live.finished and live.lines.has(DbBossBook.line(live.card, "slain")),
 		"BE5 %s falls: slain in the save, %s, \"%s\"" % [String(c.name), "named in the deed history" if bool(c.named) else "unnamed", DbBossBook.line(live.card, "slain")])
+	# the one boss engine (BossEncounterSim) has it: defeated under its own name, its deed, its relic in the ledger
+	var sim: BossEncounterSim = lv.session.boss_sim
+	var simb := {}
+	if sim != null:
+		for b: Dictionary in sim.list_bosses():
+			if String(b.get("live_key", "")) == "site:" + sid:
+				simb = b
+	var relic := lv.session.deed_history.filter(func(h: Dictionary) -> bool: return String(h.get("deed_kind", "")) == "site_dungeon_boss_relic" and String(h.get("site_id", "")) == sid)
+	var led: ItemLedger = lv.session.m9_world.item_ledger if lv.session.m9_world != null else null
+	var item: ItemModel = led.get_item(lv.local_slot, int(relic[0].relic_item_id)) if led != null and not relic.is_empty() else null
+	_ok(not bool(c.named) or (bool(simb.get("defeated", false)) and String(simb.get("name", "")) == String(c.name) and item != null and sim.deed_log.size() > 0),
+		"BE5 BossEncounterSim records %s defeated (deed %d) and its relic is in the ledger: %s" % [String(simb.get("name", "")), sim.deed_log.size() if sim != null else 0, item.display_name if item != null else "none"])
 
 
 func _tick(dt: float) -> void:
