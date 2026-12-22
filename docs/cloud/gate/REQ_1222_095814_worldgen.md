@@ -1,0 +1,5 @@
+# Request 1222_095814_worldgen
+- lane: worldgen
+- branch: claude/prod-worldgen2
+- commit: 4bad4043542f3d6c2ea1040f346eb42cd822d6ea
+- suites: test_house_room test_region_lay test_culture_forms test_settlement_tiers test_settlement_doors test_settlement_people test_settlement_services test_settlement_start test_settlement_build test_region_readers test_region_valley_build data_tools
