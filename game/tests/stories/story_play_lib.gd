@@ -423,7 +423,16 @@ func go(to: Vector3, stop := 2.2) -> float:
 
 ## A night at the Sunken Flagon: walk to its forecourt, look away from the door, E (the game's own way to sleep).
 ## Returns the Chronicle minutes it moved.
+var want_span := ""                                    # the hours the goal line names for later today ("" = none)
+
+
 func sleep_flagon(why := "") -> int:
+	if want_span != "":                                # a meeting later today: no room till dawn, the wait key into its hours
+		await close_all()
+		var t0w := chron()
+		var w := await wait_key()
+		step("wait for the hours " + why, "wait key: %s; clock +%d min" % [w, chron() - t0w])
+		return chron() - t0w
 	var e := FlagonDoor.of(v).entry()
 	var door: Vector3 = e["door"]
 	var od: Vector3 = e["out_dir"]
@@ -471,7 +480,16 @@ func sleep_flagon(why := "") -> int:
 func wait_key() -> String:
 	await key(KEY_N)
 	await frames(8)
-	return await _press_rest(["wait_dawn", "wait_dusk", "wait_midday", "wait_hour"])
+	var order: Array = ["wait_dawn", "wait_dusk", "wait_midday", "wait_hour"]
+	if want_span != "":
+		# the goal line names hours later today: the wait that lands in them, else an hour at a time
+		order = ["wait_hour"]
+		var now := chron()
+		for o: Dictionary in ValleyRest.wait_options(now):
+			if StoryEngine.hour_in(want_span, float(posmod(now + int(o["minutes"]), 1440)) / 60.0 + 0.1):
+				order = [String(o["id"]), "wait_hour"]
+				break
+	return await _press_rest(order)
 
 
 ## The inn asks first (lane N, ValleyRest): by night a room until first light, by day a wait in the common room
@@ -628,12 +646,15 @@ func play_line(line_id: String, title: String, want: Array, avoid: Array, max_it
 		await close_all()
 		var g0 := goal()
 		var off_hours := false                       # the goal line's hours ("after dark") and the clock on screen disagree
+		want_span = ""
 		if g0.begins_with(title):
 			var keys: Dictionary = StoryEngine.hours_spans()
 			for sid: Variant in keys.keys():
 				var sp: Variant = keys[sid]
 				if sp is Dictionary and String((sp as Dictionary).get("when", "")) != "" and g0.contains(", " + String((sp as Dictionary)["when"])):
 					off_hours = not StoryEngine.hour_in(String(sid), float(posmod(chron(), 1440)) / 60.0 + 0.75)
+					if off_hours and not g0.contains(", tomorrow") and RegEx.create_from_string(", in \\d+ (days|sleeps)").search(g0) == null:
+						want_span = String(sid)      # today, later: wait into those hours, not past them
 		if g0.begins_with(title) and (off_hours or g0.contains(", tomorrow") or RegEx.create_from_string(", in \\d+ (days|sleeps)").search(g0) != null):
 			var hr := posmod(chron(), 1440) / 60
 			if forge_day != day() and hr >= 6 and hr < 17:
