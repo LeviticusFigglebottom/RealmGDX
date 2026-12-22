@@ -2,7 +2,7 @@
 - branch: claude/prod-worldgen2 @ bc60d3950f8e982d5eae1e3c1110affe7171d688; Godot 4.8-beta5 Linux headless (no GPU), isolated XDG_DATA_HOME, 1500 s guard, 3 jobs on 4 cores; answered by GT3 (parts as they finish)
 
 ## test_ways_ridden (direct), one run per set
-### set=0: FAIL (exit 1, 395 s; it exited by itself), SCRIPT ERROR 0
+### set=0: FAIL (exit 1, 395s), SCRIPT ERROR 0
 ```
 ok   set 0: a country opened, seed 1
 ok   its seed is the one asked for, 3 towns
@@ -34,15 +34,49 @@ FAIL road: 46 places a cart would stop at
        set 0: 47 places in all
 SUMMARY 2 FAILED
 ```
-set=1 .. set=4 are running one after another.
+### set=1: FAIL (exit 1, 275s), SCRIPT ERROR 0
+```
+ok   set 1: a country opened, seed 2
+ok   its seed is the one asked for, 3 towns
+       ["town:fenfolk", "city:imperial", "village:hedgefolk"]; 9 gates, 0 bridges
+ok   a sill 0.14 m high across the way is felt
+ok   and is under a horse's bulk
+ok   a sill 0.90 m high across the way is felt
+ok   and stands in the way of a horse's bulk
+         gate: a lip of 0.15 m at (-320.0, 609.2), imperial city hamlet_2 [near: ]
+         gate: a lip of 0.10 m at (-217.5, 500.0), imperial city hamlet_2 [near: lamp_imperial 6.5 m off]
+       3769 m of way felt, three tracks
+ok   every track felt was judged (113073 heights)
+ok   the ground was there under every step (0 places it was not)
+FAIL gate: 2 places a cart would stop at
+ok   bridge: 0 places a cart would stop at
+ok   town: 0 places a cart would stop at
+ok   road: 0 places a cart would stop at
+       set 1: 2 places in all
+SUMMARY 1 FAILED
+```
+### set=2: not finished yet
+### set=3: not finished yet
+### set=4: not finished yet
 
 ## Suites (direct: none is a row in run_godot_headless_ci.ps1)
 | suite | verdict | seconds | notes |
 |---|---|---|---|
-| test_settlement_dress | **FAIL** 2 | 45 | below |
-| test_settlement_placement | PASS | 74 | |
-| test_settlement_tiers | PASS | 159 | |
+| test_settlement_dress | **FAIL** (SETTLEMENT DRESS: 2 FAILED) | 45 |  |
+| test_settlement_placement | PASS (SUMMARY PASS) | 74 |  |
+| test_settlement_tiers | PASS (SUMMARY 21/21 (154164 ms)) | 159 |  |
+| test_settlement_doors | PASS (SUMMARY 30/30) | 333 |  |
+| test_settlement_services | running or queued | - | |
+| test_settlement_people | running or queued | - | |
+| test_settlement_looks | running or queued | - | |
+| test_region_pages | running or queued | - | |
+| test_region_sites | running or queued | - | |
+| test_region_sweep | running or queued | - | |
+| test_region_callers | running or queued | - | |
+| test_region_far | running or queued | - | |
+| test_town_variants | running or queued | - | |
 
+test_settlement_dress red lines:
 ```
      settlement_hamlet_3: the plot of settlement_hamlet_3_b2 is bare (0 pieces)
 FAIL seed 1: the rule holds on 3 settlements (1 breaches)
@@ -50,5 +84,4 @@ FAIL seed 1: the rule holds on 3 settlements (1 breaches)
      settlement_hamlet_1: the plot of settlement_hamlet_1_b2 is bare (0 pieces)
 FAIL seed 3: the rule holds on 3 settlements (1 breaches)
 ```
-- one bare plot per failing seed (GT's 122721 run had 3 breaches on seed 1 and 1 on seed 3). Base not yet run.
-- the other 10 suites are running.
+- test_settlement_dress: the base 97a3168d fails the same two lines (seed 1: 3 breaches there, 1 here; seed 3: 1 breach, the bare plot settlement_hamlet_1_b2, both): so not new, and better by two plots.
