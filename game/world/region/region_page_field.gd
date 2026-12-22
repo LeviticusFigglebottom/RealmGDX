@@ -435,6 +435,7 @@ func _ways(c: Array, ci0: int, cj0: int, nw: int, nh: int, pd: PackedFloat64Arra
 	if sw.is_empty():
 		return c
 	var hq: PackedInt32Array = c[0]
+	var mm: PackedByteArray = c[1]
 	var rr: PackedByteArray = c[2]
 	for lj in lh:
 		for li in lw:
@@ -446,6 +447,8 @@ func _ways(c: Array, ci0: int, cj0: int, nw: int, nh: int, pd: PackedFloat64Arra
 			for j in range(maxi((lj + lj0) * 2 - cj0, 0), mini((lj + lj0) * 2 - cj0 + 1, nh - 1) + 1):
 				for i in range(maxi((li + li0) * 2 - ci0, 0), mini((li + li0) * 2 - ci0 + 1, nw - 1) + 1):
 					var at := j * nw + i
+					if t & 2 and (mm[at] >> 2) == VERGE_M:
+						mm[at] = (DIRT_M << 2) | (mm[at] & 3)      # a road's cut end has a grass shoulder too: not across the way
 					if rr[at] != 0:
 						continue                           # the region's own road
 					if t & 1:
@@ -453,8 +456,13 @@ func _ways(c: Array, ci0: int, cj0: int, nw: int, nh: int, pd: PackedFloat64Arra
 					if t & 2:
 						rr[at] = 1
 	c[0] = hq
+	c[1] = mm
 	c[2] = rr
 	return c
+
+
+const VERGE_M: int = Mat.VERGE
+const DIRT_M: int = Mat.DIRT
 
 
 ## VoxelTerrainField.cells_of for a page: the same rules without Belorgard's hand-drawn places, with the water level

@@ -55,6 +55,15 @@ func _round(rg: RegionPager, space: PhysicsDirectSpaceState3D, d: RegionDesign, 
 	await physics_frame
 	await physics_frame
 	var y := rg.ground_y(c.x, c.y)
+	var barred := true
+	var t1 := Time.get_ticks_msec()
+	while barred and Time.get_ticks_msec() - t1 < 120000:      # the pager's own barriers, till the walls round the square are in
+		barred = false
+		for k2 in 16:
+			var q2 := c + Vector2.from_angle(float(k2) * TAU / 8.0) * (4.0 if k2 < 8 else 8.0)
+			barred = barred or bulk(space, q2, Vector2.RIGHT, rg.ground_y(q2.x, q2.y)).contains(", 90.0, ")
+		if barred:
+			await physics_frame
 	var g := ground(space, c, y)
 	if absf(g - y) < 0.2 and bulk(space, c, Vector2.RIGHT, g) == "":
 		return 0.0
