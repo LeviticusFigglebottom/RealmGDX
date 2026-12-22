@@ -21,7 +21,7 @@ static func load_doc(id: String) -> Dictionary:
 			doc = merged as Dictionary
 	else:
 		var f := FileAccess.open(path, FileAccess.READ)
-		if f != null:
+		if is_instance_valid(f):
 			var parsed: Variant = JSON.parse_string(f.get_as_text())
 			f.close()
 			if parsed is Dictionary:
