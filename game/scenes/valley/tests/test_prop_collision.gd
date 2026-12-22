@@ -96,6 +96,7 @@ func _run() -> void:
 	if st != null:
 		for k2: String in st.placed:
 			props.append([k2, k2, st.placed[k2]])
+	_check_cells()
 	_gate_shape(props)
 	var boxes := _boxes(props)
 	await _gate_walk(sc, st)
@@ -156,7 +157,7 @@ func _gate_shape(props: Array) -> void:
 			var m := AiVoxelModels.model(String(part["model"]))
 			var o: Array = m.get("origin", [0, 0, 0])
 			var pxf: Transform3D = part["xf"]
-			for v_v: Variant in (m.get("voxels", []) as Array):
+			for v_v: Variant in AiVoxelModels.cells_of(String(part["model"])):
 				var v: Array = v_v
 				var c := pxf * (Vector3(float(v[0]) - float(o[0]) + 0.5, float(v[1]) - float(o[1]) + 0.5, float(v[2]) - float(o[2]) + 0.5) * VOX)
 				if c.y < VOX:
@@ -178,6 +179,19 @@ func _gate_shape(props: Array) -> void:
 			String(p[0]), shapes.size(), standing, ", its middle clear" if model == "sparring_ring" else ""],
 			shapes.size() > 1 and layer_ok and placed_ok and inside and uncovered == 0 and middle_clear,
 			"inside=%s uncovered=%d middle_clear=%s" % [str(inside), uncovered, str(middle_clear)])
+
+
+## Every model has cells for whoever builds collision from them, however it ships ("voxels" or "runs").
+func _check_cells() -> void:
+	var none: Array = []
+	var big := 0
+	for m: String in (AiVoxelModels.doc()["models"] as Dictionary):
+		if AiVoxelModels.model(m).has("runs"):
+			big += 1
+		if AiVoxelModels.cells_of(m).is_empty():
+			none.append(m)
+	_ok("CELLS", "every voxel model gives its cells, the %d that ship as runs too" % big, none.is_empty(), str(none))
+	_ok("CELLS", "the stable has its collision boxes", ValleyMounts.stable_boxes().size() > 20, "%d boxes" % ValleyMounts.stable_boxes().size())
 
 
 static func _max_abs(v: Vector3) -> float:

@@ -410,9 +410,9 @@ func _saddle(lv: LivingValley) -> void:
 		await _press_interact()
 	vm._on_card_choice("saddle")
 	await _frames(4)
-	await _equip_spear(lv)
+	await _lend(lv, "ash_spear")
 	var wid := String(lv.weapon_loadout.get_active_loadout().get("weapon_id", ""))
-	_ok("SADDLE", "the armory rack puts an ash spear in hand", wid.begins_with("wpn.polearm."), wid)
+	_ok("SADDLE", "an ash spear is in hand", wid.begins_with("wpn.polearm."), wid)
 	# West of the training yard, on the line through its west gate: whistle her over and mount.
 	var enc := lv.combat_encounters
 	var dummy: Dictionary = {}
@@ -436,8 +436,11 @@ func _saddle(lv: LivingValley) -> void:
 		await _seconds(0.5)
 		t += 0.5
 	_ok("SADDLE", "whistled, she comes", hb.global_position.distance_to(lv.player_actor.global_position) <= 3.5, "%.1f s" % t)
-	await _frames(10)
-	await _press_interact()
+	for i in 6:                        # she may still be stepping up to him: ask again, as a player would
+		await _seconds(0.6)
+		if vm.is_mounted(slot):
+			break
+		await _press_interact()
 	await _frames(20)
 	_ok("SADDLE", "interact puts the rider in the saddle", vm.is_mounted(slot))
 	# Walk her out west along the gate's line, then gallop east at the straw man through the gate: a couched lance.
@@ -459,6 +462,8 @@ func _saddle(lv: LivingValley) -> void:
 		t += 0.05
 		peak = maxf(peak, hb.speed)
 		var to := Vector2(dpos.x - hb.global_position.x, dpos.z - hb.global_position.z)
+		if _film_name == "" and to.length() < 14.0:
+			_film_at(dpos, "lance")
 		if to.length() < MountGear.rule("lance_reach_m", 3.6) + 0.2 and to.x > 0.6:
 			Input.action_press(&"attack")
 			await _frames(2)
@@ -471,27 +476,16 @@ func _saddle(lv: LivingValley) -> void:
 		and bool(vs.last_strike.get("hit", false)) and float(vs.last_strike.get("damage_mult", 0.0)) > 1.5, str(vs.last_strike))
 	_ok("SADDLE", "the charge costs her stamina; the rider stays up", hb.stamina < st0 and vm.is_mounted(slot), "%.1f -> %.1f" % [st0, hb.stamina])
 	var lance_dmg := float(vs.last_strike.get("damage", 0.0))
-	# Turn her to the straw man at a walk and strike: a swing from the saddle.
+	# Turn her to the straw man at a walk and strike: a swing from the saddle, with the spear and with a sword.
 	await _seconds(1.5)
-	strikes0 = vs.strikes
-	var hit_swing := false
-	Input.action_press(&"move_forward")
-	Input.action_press(&"crouch")      # collected: she walks
-	t = 0.0
-	while t < 15.0 and not hit_swing:
-		_look(lv, Vector2(dpos.x - hb.global_position.x, dpos.z - hb.global_position.z))
-		await _seconds(0.2)
-		t += 0.2
-		if Vector2(dpos.x - hb.global_position.x, dpos.z - hb.global_position.z).length() < 2.3:
-			Input.action_press(&"attack")
-			await _frames(2)
-			Input.action_release(&"attack")
-			await _seconds(0.7)
-			hit_swing = bool(vs.last_strike.get("hit", false)) and vs.strikes > strikes0
-	_release_keys()
-	await _frames(4)
-	_ok("SADDLE", "at a walk the attack key swings at the straw man from the saddle", hit_swing and String(vs.last_strike.get("kind", "")) == "swing"
-		and float(vs.last_strike.get("damage", 0.0)) > 0.0 and float(vs.last_strike.get("damage", 0.0)) < lance_dmg, str(vs.last_strike) + " lance=%.1f" % lance_dmg)
+	_film_at(dpos, "")
+	for arch: String in ["ash_spear", "arming_sword"]:
+		await _lend(lv, arch)
+		var hit_swing := await _cut_from_the_saddle(lv, vs, hb, dpos)
+		var held := String(vs.last_strike.get("weapon_id", ""))
+		_ok("SADDLE", "at a walk the attack key swings the %s at the straw man from the saddle" % arch, hit_swing and String(vs.last_strike.get("kind", "")) == "swing"
+			and held.begins_with("wpn.polearm." if arch == "ash_spear" else "wpn.blade.")
+			and float(vs.last_strike.get("damage", 0.0)) > 0.0 and float(vs.last_strike.get("damage", 0.0)) < lance_dmg, str(vs.last_strike) + " lance=%.1f" % lance_dmg)
 	await _seconds(1.0)
 	# GEARSAVE.
 	lv = await _save_and_continue()
@@ -502,18 +496,65 @@ func _saddle(lv: LivingValley) -> void:
 		str(vs.capture_slot(slot)) if vs != null else "")
 
 
-func _equip_spear(lv: LivingValley) -> void:
-	var enc := lv.combat_encounters
-	for _i in 14:
-		if String(lv.weapon_loadout.get_active_loadout().get("weapon_id", "")).begins_with("wpn.polearm.spear"):
-			return
-		if lv.player_actor.is_riding():
-			await _press_interact()      # down from the saddle to reach the rack
-			await _frames(10)
-		var rack := enc._armory_rack_pos
-		await _stand(lv, Vector2(rack.x + 1.2, rack.z), Vector2(rack.x, rack.z))
-		await _press_interact()
-		await _frames(4)
+## With a window and N_WATER_FILM=<dir>: a camera beside the straw man saves every third frame while he rides at it.
+var _film: SubViewport = null
+var _film_name := ""
+var _film_n := 0
+
+
+func _film_at(dpos: Vector3, name: String) -> void:
+	var dir := OS.get_environment("N_WATER_FILM")
+	if dir == "" or DisplayServer.get_name() == "headless":
+		return
+	if _film == null:
+		DirAccess.make_dir_recursive_absolute(dir)
+		_film = SubViewport.new()
+		_film.size = Vector2i(960, 540)
+		_film.own_world_3d = false
+		root.add_child(_film)
+		var cam := Camera3D.new()
+		cam.fov = 50.0
+		_film.add_child(cam)
+		cam.look_at_from_position(dpos + Vector3(-1.5, 2.2, 7.5), dpos + Vector3(-1.5, 1.3, 0.0))
+		cam.current = true
+		process_frame.connect(func() -> void:
+			if _film_name != "" and Engine.get_process_frames() % 3 == 0:
+				_film.get_texture().get_image().save_jpg("%s/%s_%03d.jpg" % [dir, _film_name, _film_n], 0.9)
+				_film_n += 1)
+	_film_name = name
+	_film_n = 0
+	_film.render_target_update_mode = SubViewport.UPDATE_ALWAYS if name != "" else SubViewport.UPDATE_DISABLED
+
+
+func _cut_from_the_saddle(lv: LivingValley, vs: ValleySaddle, hb: HorseBody, dpos: Vector3) -> bool:
+	var strikes0 := vs.strikes
+	var hit := false
+	Input.action_press(&"move_forward")
+	Input.action_press(&"crouch")      # collected: she walks
+	var t := 0.0
+	while t < 20.0 and not hit:
+		_look(lv, Vector2(dpos.x - hb.global_position.x, dpos.z - hb.global_position.z))
+		await _seconds(0.2)
+		t += 0.2
+		if _film_name == "" and hb.global_position.distance_to(dpos) < 4.5:
+			_film_at(dpos, String(lv.weapon_loadout.get_active_loadout().get("archetype", "cut")))
+		if Vector2(dpos.x - hb.global_position.x, dpos.z - hb.global_position.z).length() < 2.3:
+			Input.action_press(&"attack")
+			await _frames(2)
+			Input.action_release(&"attack")
+			await _seconds(0.7)
+			hit = bool(vs.last_strike.get("hit", false)) and vs.strikes > strikes0
+	_release_keys()
+	await _frames(4)
+	_film_at(dpos, "")
+	return hit
+
+
+## The spear and the sword are lent to him: the yard's rack belongs to the smith now, and his card stayed open over the whistle.
+func _lend(lv: LivingValley, arch: String) -> void:
+	lv.action_equip_weapon_in_slot(1, arch, "steel", "")
+	lv.action_select_weapon_slot(1)
+	await _frames(4)
 
 
 func _finish(base_orphans: int) -> void:
@@ -521,6 +562,9 @@ func _finish(base_orphans: int) -> void:
 	var lv := _valley()
 	if lv != null:
 		lv.prepare_for_teardown()
+	if _film != null:
+		_film_name = ""
+		_film.queue_free()
 	if _launcher != null:
 		_launcher.queue_free()
 		_launcher = null

@@ -51,12 +51,15 @@ def camp_tent():
             s.box(-w, y, z, -w + 1, y, z, tone)
             s.box(w - 2, y, z, w - 1, y, z, tone)
     s.box(-1, h - 2, z0 - 2, 0, h - 1, z1 + 2, "wood_d")                   # the ridge pole
-    for z in (z0 - 1, z1 + 1):
-        s.box(-1, 0, z, 0, h - 1, z, "wood_d")
-    for y in range(0, h - 2):                                              # the back wall, and the front either side of the way in
+    s.box(-1, 0, z0 - 1, 0, h - 1, z0 - 1, "wood_d")                       # the back stands on a pole, the front on a pair of
+    for y in range(0, h):                                                  # legs along the cloth: the way in is clear to walk
+        w = max(1, int(round(half * (1.0 - y / float(h)) - 1.2 * math.sin(math.pi * y / h))))
+        s.box(-w, y, z1 + 1, -w + 1, y, z1 + 1, "wood_d")
+        s.box(w - 2, y, z1 + 1, w - 1, y, z1 + 1, "wood_d")
+    for y in range(0, h - 2):                                              # the back wall, and the front flaps tied back
         w = max(1, int(round(half * (1.0 - y / float(h)) - 1.2 * math.sin(math.pi * y / h))))
         s.box(-w, y, z0, w - 1, y, z0, "canvas_d" if y % 9 else "canvas_s")
-        gap = max(0, int(round(9 * (1.0 - y / 30.0))))
+        gap = max(0, (w - 5 + (y > 8) + (y > 13)) if y < 16 else (w - 2 if y < 30 else 0))
         if w > gap:
             s.box(-w, y, z1, -gap - 1, y, z1, "canvas")
             s.box(gap, y, z1, w - 1, y, z1, "canvas")

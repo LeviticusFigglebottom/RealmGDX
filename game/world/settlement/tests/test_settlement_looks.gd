@@ -2,7 +2,7 @@ extends SceneTree
 ## Gates for the settlements' inns, looks and plots (docs/slice/b1/SETTLEMENTS.md 18):
 ##   1 inn variants: every settlement's inn is one of rules.inns, no two inns of a valley share a variant while
 ##     variants last, and over the seeds at least three inn models stand;
-##   2 looks: no house look (model, walls, roof) on more than looks.max_each buildings of a settlement, and the houses of
+##   2 looks: no house look (model, walls, roof) on more than looks.max_each buildings, or a third, of a settlement, and the houses of
 ##     two settlements of a valley do not look alike (their sets of looks differ);
 ##   3 the plot hook: SettlementPlanner.plots_of gives one plot per building with a counter-clockwise polygon that holds
 ##     its house's centre and door, a door cell on the 0.5 m lattice, a path from the door to the street, and keep_free
@@ -71,7 +71,9 @@ func _run() -> void:
 				if String(b["role"]) == "inn":
 					has_inn = true
 					models_seen[String(b["model"])] = true
-					if String(b["model"]) != String(inn_ids.get(inn, "?")):
+					# the variant's model, or the form its people give an inn (rules town_cultures.swap)
+					var own := String((SettlementCity.culture_rules(r, String(rec["culture"])).get("swap", {}) as Dictionary).get(String(b["type"]), ""))
+					if String(b["model"]) != String(inn_ids.get(inn, "?")) and String(b["model"]) != own:
 						plot_bad.append("seed %d %s: inn grows %s, variant %s" % [s, rec["id"], b["model"], inn])
 			if not has_inn:
 				no_inn += 1
@@ -81,7 +83,7 @@ func _run() -> void:
 			var sig: Dictionary = rec["signature"]
 			var looks := {}
 			for mk: String in sig["models"]:
-				if int(sig["models"][mk]) > max_each and mk.contains("/"):
+				if int(sig["models"][mk]) > maxi(max_each, ceili(float((rec["buildings"] as Array).size()) * 0.34)) and mk.contains("/"):
 					over_cap.append("seed %d %s: %s x%d" % [s, rec["id"], mk, int(sig["models"][mk])])
 				if mk.contains("/"):
 					looks[mk.get_slice(" ", 1)] = true
