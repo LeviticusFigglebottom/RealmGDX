@@ -335,6 +335,8 @@ const SHIELDS := {
 }
 
 ## The reins: both fists low and close before the body, the weapon carried low.
+## A couched lance through his own eyes: the fist low at the right, the shaft running out over her ears to the crosshair.
+const LANCE := {fist = [0.80, 0.94, 0.56], tip = [0.555, 0.60], fore = Vector3(0.40, -0.55, 0.72)}
 const RIDE_R := {grip = Vector3(0.24, -0.42, -0.85), blade = Vector3(0.45, -0.50, -0.74), fore = Vector3(0.42, -0.70, 0.58)}
 const RIDE_L := {grip = Vector3(-0.24, -0.42, -0.85), up = Vector3(-0.30, 0.30, -0.90), elbow = Vector3(-0.35, -0.70, 0.62)}
 

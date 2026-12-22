@@ -822,6 +822,9 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 
 	var grip: Vector3 = _cur.grip
 	var riding := player != null and player.has_method(&"is_riding") and bool(player.call(&"is_riding"))
+	var seat: SaddleFight = player.get("saddle") as SaddleFight if player != null else null
+	if seat != null and (seat.hands_busy() or draw > 0.02 or loosed >= 0.0):
+		riding = false                    # the hands are off the reins and at work, as on foot
 	_ride_cur = (1.0 if riding else 0.0) if dt <= 0.0 else lerpf(_ride_cur, 1.0 if riding else 0.0, 1.0 - exp(-8.0 * dt))
 	var rein_nod := Vector3.ZERO
 	if _ride_cur > 0.001:
@@ -836,6 +839,13 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 		rein_nod = Vector3(0.0, -0.05 * post + sin(ph * 2.0) * 0.01 * (1.0 if g == &"trot" else 0.0), -cos(ph) * amp)
 		grip = grip.lerp((ViewStances.RIDE_R.grip as Vector3) + rein_nod, _ride_cur)
 		_cur.blade = (_cur.blade as Vector3).normalized().slerp((ViewStances.RIDE_R.blade as Vector3).normalized(), _ride_cur)
+	if seat != null and seat.lance_down > 0.0:
+		# The lance comes down from the right and lies along her neck, the point on the man; a blow drives it back at him.
+		var ln := ViewStances.lay(ViewStances.LANCE, _length())
+		var lw := smoothstep(0.0, 1.0, seat.lance_down)
+		var led := Basis(Vector3.UP, seat.lance_aim.x - wrapf(seat.look_yaw - seat.hb.heading, -PI, PI)) if seat.hb != null else Basis.IDENTITY
+		grip = grip.lerp((ln.grip as Vector3) + rein_nod * 0.5 + Vector3(0.02, 0.0, 0.20) * seat.shock * seat.shock, lw)
+		_cur.blade = (_cur.blade as Vector3).normalized().slerp((led * (ln.blade as Vector3)).normalized(), lw)
 	# Standing: breath. Walking: a figure of eight in time with the steps. Sprinting: lowered, tipped and pumping.
 	var bob_off := Vector3.ZERO
 	if player != null and player.get("anim") != null:

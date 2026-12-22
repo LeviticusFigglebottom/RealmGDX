@@ -1081,6 +1081,9 @@ func poll(dt: float) -> void:
 	var right := Vector3(cos(cam_yaw), 0, -sin(cam_yaw))
 	# Locked in third person: forward is toward the target, so left and right circle it (spec 2.5).
 	var lock_dir := Vector3.ZERO
+	var seat := actor.saddle
+	if seat != null:
+		seat.locked_id = lock.target_id if is_locked() else ""
 	actor.rival_at = lock.target_point() if is_locked() else Vector3.INF      # whose blows ask for the right side (directional style)
 	if view == &"tp" and is_locked():
 		lock_dir = lock.target_point() - actor.global_position
@@ -1093,6 +1096,12 @@ func poll(dt: float) -> void:
 			lock_dir = Vector3.ZERO
 	var ax := _strength(&"move_right") - _strength(&"move_left")
 	var az := _strength(&"move_forward") - _strength(&"move_back")
+	if seat != null and (seat.hands_busy() or is_locked()):
+		# Both hands and his eyes are on the foe: the reins lie on her neck. She keeps her way; the stick leans her off it,
+		# and does not turn her toward the view (a rider shooting to his left would be carried left).
+		fwd = Vector3(sin(actor.rotation.y), 0.0, cos(actor.rotation.y))
+		right = Vector3(-fwd.z, 0.0, fwd.x)
+		ax *= 0.55 if az > 0.0 else 1.0
 	var d := fwd * az + right * ax
 	var move_dir := d.normalized() if d.length() > 0.01 else Vector3.ZERO
 	var sprint := sprint_active and az > 0.0
@@ -1127,7 +1136,7 @@ func poll(dt: float) -> void:
 		# Locked: the hero faces the target; holding sprint lets him turn and run (as in Souls).
 		yaw = atan2(lock_dir.x, lock_dir.z)
 		rate = 16.0
-	elif first_person_picture() or fighting or ranged_aiming:
+	elif first_person_picture() or fighting or ranged_aiming or seat != null:
 		# (his own view indoors is first person: the body squares to the lens, so the hands and the blow go where he looks)
 		yaw = cam_yaw + PI
 		rate = 40.0 if first_person_picture() else 14.0

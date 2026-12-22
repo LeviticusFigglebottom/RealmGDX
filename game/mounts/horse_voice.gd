@@ -62,11 +62,14 @@ func setup(hb: HorseBody, p_ctx: Object, p_slot: int, p_seed: int = 1) -> void:
 	name = "Voice"
 	if not hb.footfall.is_connected(_on_footfall):
 		hb.footfall.connect(_on_footfall)
+	if not hb.flinched.is_connected(_on_flinched):
+		hb.flinched.connect(_on_flinched)
 
 
 func _exit_tree() -> void:
 	if body != null and is_instance_valid(body) and body.footfall.is_connected(_on_footfall):
 		body.footfall.disconnect(_on_footfall)
+		body.flinched.disconnect(_on_flinched)
 
 
 ## The hoof of `beat` at `gait`, on the ground, in the world.
@@ -142,8 +145,23 @@ func neigh(kind: StringName) -> bool:
 			return false
 		greeted = true
 	_neigh_cue = &"horse_neigh_1" if kind == &"call" else &"horse_neigh_2"
-	_neigh_due = 0.45 if kind == &"call" else 0.25
+	_neigh_due = 0.45 if kind == &"call" else 0.02 if kind == &"hurt" else 0.25
 	return true
+
+
+const FLINCH_EVERY_S := 1.6
+var _flinched_at := -10.0
+
+
+## A blow on her or her rider: she blows and squeals, not at every one of them.
+func _on_flinched(hard: bool) -> void:
+	if _clock - _flinched_at < FLINCH_EVERY_S:
+		return
+	_flinched_at = _clock
+	if hard:
+		neigh(&"hurt")
+	else:
+		alarm()
 
 
 ## Something near has frightened her (a wolf's howl, a fight beside her): one hard blow through the nose.

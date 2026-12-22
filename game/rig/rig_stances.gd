@@ -382,7 +382,48 @@ const RIDE := {
 	blade_r = {fist = Vector3(-3.6, 2.6, 4.0), fwd = Vector3(-0.45, 0.8, 0.4), up = Vector3(-0.19, 0.35, -0.92)},
 	staff_r = {fist = Vector3(-2.4, 1.7, 4.4), fwd = Vector3(-0.22, 0.96, 0.18), up = Vector3(0.0, 0.18, -0.98)},
 	bow_l = {fist = Vector3(2.2, 1.7, 4.4), fwd = Vector3(0.40, 0.62, 0.68), up = Vector3(-0.2, 0.75, -0.62)},
+	# A long haft stands upright by his right hip, the butt outside his boot, as in a lance bucket: held as the rein hand it hung
+	# point down past her knee (the lead, 12-22).
+	haft_r = {fist = Vector3(-7.6, 2.2, 2.6), fwd = Vector3(-0.10, 0.97, 0.20), up = Vector3(0.0, 0.2, -0.97), pole = Vector3(-0.8, -0.3, -0.6)},
 }
+
+## Fighting from the saddle (stage four, round six; SaddleFight, RigAnimator._ride_fight). The seat and the legs are the
+## ride's; here is what the trunk adds to it and where the weapon hand goes. One hand cuts, whatever the weapon: the other
+## has the reins (`l` is given only where it leaves them). Trunk degrees: x + forward, y + to his left, z + tips to his right.
+##   right   up behind the right ear, down past her shoulder, away behind the boot, the trunk leaning out over it
+##   left    up at the right, across over her mane and down on the near side, the trunk turned after it
+##   jab     a haft under the arm, drawn back and thrust down at a man before her shoulder (`aim`: it points at him)
+##   lance   couched under the arm (`aim`), braced: the trunk behind it
+const RIDE_FIGHT := {
+	&"right_wind": {torso = Vector3(-8, -26, 6), head = Vector3(6, 4, -4),
+		r = {fist = Vector3(-9.4, 10.2, -0.6), fwd = Vector3(-0.20, 0.78, -0.59), up = Vector3(0.0, -0.60, -0.80), pole = Vector3(-1.0, 0.1, -0.4)}},
+	&"right_mid": {torso = Vector3(8, 0, 22), head = Vector3(4, -22, -12),
+		r = {fist = Vector3(-10.8, 4.6, 5.6), fwd = Vector3(-0.60, -0.30, 0.74), up = Vector3(-0.19, 0.95, 0.24), pole = Vector3(-0.9, 0.2, -0.5)}},
+	&"right_end": {torso = Vector3(14, -14, 26), head = Vector3(0, -16, -14),
+		r = {fist = Vector3(-11.0, 2.0, 1.6), fwd = Vector3(-0.50, -0.80, -0.33), up = Vector3(-0.42, 0.55, -0.72), pole = Vector3(-0.9, 0.1, -0.5)}},
+	&"left_wind": {torso = Vector3(-6, -14, 3), head = Vector3(4, 32, 0),
+		r = {fist = Vector3(-8.0, 11.4, 1.0), fwd = Vector3(-0.35, 0.80, -0.49), up = Vector3(-0.60, -0.55, -0.58), pole = Vector3(-1.0, 0.2, -0.2)}},
+	&"left_mid": {torso = Vector3(14, 30, -10), head = Vector3(0, 12, 4),
+		r = {fist = Vector3(-0.6, 5.4, 8.4), fwd = Vector3(0.46, 0.02, 0.89), up = Vector3(-0.70, 0.62, 0.35), pole = Vector3(-0.9, -0.2, 0.2)}},
+	&"left_end": {torso = Vector3(18, 50, -16), head = Vector3(-4, 4, 8),
+		r = {fist = Vector3(4.8, 2.6, 7.2), fwd = Vector3(0.80, -0.55, 0.25), up = Vector3(-0.52, -0.83, -0.18), pole = Vector3(-0.7, -0.2, 0.4)}},
+	&"jab_wind": {aim = 1.0, torso = Vector3(-2, -16, 2), head = Vector3(6, 14, 0),
+		r = {fist = Vector3(-7.6, 5.4, -1.6), up = Vector3(0.0, 1.0, 0.0), pole = Vector3(-0.7, 0.1, -1.0)}},
+	&"jab_mid": {aim = 1.0, torso = Vector3(16, 8, 5), head = Vector3(-2, -6, 0),
+		r = {fist = Vector3(-6.2, 5.0, 6.4), up = Vector3(0.0, 1.0, 0.0), pole = Vector3(-0.8, -0.2, -0.6)}},
+	&"jab_end": {aim = 1.0, torso = Vector3(20, 12, 6), head = Vector3(-4, -8, 0),
+		r = {fist = Vector3(-5.8, 4.8, 7.6), up = Vector3(0.0, 1.0, 0.0), pole = Vector3(-0.8, -0.2, -0.6)}},
+	&"lance": {aim = 1.0, torso = Vector3(10, -12, 3), head = Vector3(-4, 10, 0),
+		r = {fist = Vector3(-6.4, 3.8, 1.8), up = Vector3(0.0, 1.0, 0.0), pole = Vector3(-0.6, -0.1, -1.0)}},
+	&"lance_braced": {aim = 1.0, torso = Vector3(24, -6, 3), head = Vector3(-18, 5, 0),
+		r = {fist = Vector3(-6.2, 4.0, 3.0), up = Vector3(0.0, 1.0, 0.0), pole = Vector3(-0.6, -0.1, -1.0)}},
+	&"lance_struck": {aim = 1.0, torso = Vector3(-14, -30, 6), head = Vector3(12, 22, 0),
+		r = {fist = Vector3(-7.4, 4.6, -2.2), up = Vector3(0.0, 1.0, 0.0), pole = Vector3(-0.7, 0.1, -1.0)}},
+}
+
+
+static func ride_fight(name: StringName) -> Dictionary:
+	return RIDE_FIGHT.get(name, {})
 
 ## Swing keys. blade = one hand; the left arm is left out, so it stays where the stance holds it (a shield
 ## stays up through a cut). heavy = two hands: the right is the rear hand and the left follows the haft
