@@ -3138,6 +3138,7 @@ func action_quick_load(quiet := false) -> Dictionary:
 			wilderness_sites.import_state_dict(loaded_wild_state as Dictionary)
 		ValleyEconomyBinding.of(self).after_world_ready()  # WS7: restored position/loadout/roadside state
 		_bind_hud_orchestrator()
+		ValleyOrientation.sky_to_chronicle(self)  # lane N time (QA audit 1 round 2): the sky is the saved hour again
 		apply_live_weather_to_scene()
 		if hud != null:
 			hud.show_toast("Journey restored.")

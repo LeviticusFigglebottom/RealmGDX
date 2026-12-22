@@ -98,6 +98,13 @@ static func after_rest(valley: Node, rest_count_before: int) -> Dictionary:
 	if int(ps.get("rest_count", 0)) <= rest_count_before:
 		return {"ok": false, "reason": "no rest"}
 	var res := sleep_until_morning(valley)
+	# Lane N (QA audit 1 round 2): a night in a bed mends the body, not only the purse's record of it (ValleySurfaces
+	# set its hp to the maximum; the fighter woke at hp 31 of 100 after three paid nights).
+	var pa: Variant = valley.get(&"player_actor")
+	if pa is Object and is_instance_valid(pa) and (pa as Object).get(&"vitals") is Object:
+		var vit: Object = (pa as Object).get(&"vitals")
+		vit.set(&"hp", float(vit.get(&"max_hp")))
+		vit.set(&"stamina", float(vit.get(&"max_stamina")))
 	var o := of(valley)
 	o._event("rested")
 	o._poll_facts()
@@ -147,6 +154,25 @@ static func visible_minute(valley: Node) -> int:
 	if clock is LivingClock and is_instance_valid(clock):
 		return t + int(floor((clock as LivingClock).pending_minutes()))
 	return t
+
+
+## Lane N (QA audit 1 round 2): after a quick load the sky shows the loaded Chronicle's minute (it kept the hour of the
+## moment F9 was pressed, so the sky and the Chronicle stood hours apart and the next sleep counted from the wrong
+## hour); nothing is owed on the living clock any more.
+static func sky_to_chronicle(valley: Node) -> void:
+	var s: Object = valley.get(&"session") as Object if valley != null else null
+	var ch: Object = s.get(&"chronicle") as Object if s != null else null
+	if ch == null:
+		return
+	var t := int(ch.call(&"get_tick"))
+	var rig: Variant = valley.get(&"atmosphere_rig")
+	if rig is AtmosphereRig and is_instance_valid(rig):
+		var r := rig as AtmosphereRig
+		r.set_hour(float(posmod(t, 1440)) / 60.0, r.is_clock_held())
+		r.acknowledge_tick(t)
+	var clock: Variant = valley.get(&"living_clock")
+	if clock is LivingClock and is_instance_valid(clock):
+		(clock as LivingClock).set(&"_pending_minutes", 0.0)
 
 
 ## Lane N (QA audit 1 item 8): the one way the valley's time is passed on purpose (sleep, waiting, a defeat's lost

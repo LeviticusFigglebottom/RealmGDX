@@ -16,9 +16,12 @@ extends SceneTree
 ##                    (QA: 23:54 woke 07:00 two days later, +1866 min)
 ##   TM09 DEFEAT      downed and woken: the hours the toast names pass on the clock the player sees (QA: "Hours
 ##                    have passed" and the sky moved 4 minutes). The blow is a code call (the down itself).
+##   TM12 MEND        a night's room mends the body the defeat hurt (QA round 2: hp 31 of 100 after three nights)
+##   TM11 LOAD        F5, half a day waited, F9: the sky reads the saved hour again (QA round 2: F9 kept the sky)
 ##   TM10 ERRORS      0 script errors
-## Planted faults (TM_PLANT, run with REALM_TM_PLANT=1): the midnight sleep's old arithmetic (the sky's minute added to
-## the Chronicle's day start) is run on the same state and must wake a day late, or the TM08 check would not catch it.
+## Planted fault (TM_PLANT): the midnight sleep's old arithmetic (the sky's minute added to the Chronicle's day start) is
+## run on TM08's state and must land elsewhere than TM08 wants, or TM08 would not catch it. On the unfixed tree TM01-TM09
+## fail by the player's own steps (no wait card, E sleeps at once, the day lost, the defeat's hours off the sky).
 ## Exit code = failures. Run: godot --headless --path game --script res://scenes/valley/n/tests/test_n_time_e2e.gd
 
 const LJ := preload("res://tests/life/life_journey.gd")
@@ -170,12 +173,13 @@ func go(to: Vector3, stop := 0.8) -> String:
 	return "keys+step"
 
 
-## To the Flagon's forecourt as QA's sleep_flagon goes: a few steps out from its door, looking away from it.
+## To the Flagon's forecourt as QA's sleep_flagon goes, but where the HUD offers the rest (two steps out from its door,
+## inside the prompt's 3 m), looking away from the door.
 func to_flagon() -> String:
 	var e := FlagonDoor.of(v).entry()
 	var door: Vector3 = e["door"]
 	var od: Vector3 = e["out_dir"]
-	var via := await go(door + od * 5.5)
+	var via := await go(door + od * 2.2, 0.5)
 	look_at(door + od * 10.0)
 	await _frames(3)
 	return via
@@ -211,7 +215,7 @@ func _run() -> void:
 
 	# Bring the day to morning light if the journey began at night (waiting, the way a player would).
 	var guard := 0
-	while ValleyOrientation.may_sleep(v) and guard < 14:
+	while (posmod(tick(), 1440) >= 18 * 60 or posmod(tick(), 1440) < 7 * 60) and guard < 14:
 		guard += 1
 		await key(KEY_N)
 		await press_card("wait_hour")
@@ -227,7 +231,7 @@ func _run() -> void:
 	await _frames(8)
 	ids = card_ids()
 	_ok("TM03", "E on '%s' by day asks on a card and sleeps nobody" % hp,
-		not ids.is_empty() and not ids.has("sleep") and ids.has("wait_dusk") and tick() - t0 <= 2 and purse() == p0 and rests() == r0,
+		hp.contains("Rest") and not ids.is_empty() and not ids.has("sleep") and ids.has("wait_dusk") and tick() - t0 <= 2 and purse() == p0 and rests() == r0,
 		"via %s, %s, card %s, clock +%d, purse %+d, rests %+d" % [via, hm(tick()), str(ids), tick() - t0, purse() - p0, rests() - r0])
 
 	# TM04: sit until dusk.
@@ -281,6 +285,9 @@ func _run() -> void:
 	var end := Time.get_ticks_msec() + 120000
 	while posmod(tick(), 1440) < 23 * 60 + 40 and posmod(tick(), 1440) >= 12 * 60 and Time.get_ticks_msec() < end:
 		await process_frame
+	# QA's explorer was downed at 23:40 and the Chronicle alone moved 4 hours (the old defeat): the same state here.
+	v.living_clock.advance_minutes(240)   # code: the Chronicle moved alone (the old ValleyDefeat.apply)
+	await _frames(3)
 	await to_flagon()
 	t0 = tick()
 	var c_before := chron()
@@ -301,9 +308,8 @@ func _run() -> void:
 	var want := t0 - posmod(t0, 1440) + 1440 + 7 * 60
 	_ok("TM08", "a sleep at %s (Chronicle %s) wakes at 07:00 the next morning" % [hm(t0), hm(c_before)], t1 == want and t1 - t0 <= 8 * 60,
 		"woke %s (+%d), want %s" % [hm(t1), t1 - t0, hm(want)])
-	if OS.get_environment("REALM_TM_PLANT") == "1":
-		_ok("TM_PLANT", "the old arithmetic on this state is caught by TM08 (it would not wake at %s)" % hm(want), plant_target != want,
-			"old target %s, Chronicle then %s" % [hm(plant_target), hm(c_before)])
+	_ok("TM_PLANT", "planted fault: the old arithmetic on this state wakes elsewhere, so TM08 catches it", plant_target != want,
+		"old target %s, Chronicle then %s, want %s" % [hm(plant_target), hm(c_before), hm(want)])
 
 	# TM09: downed and woken.
 	await close_all()
@@ -319,6 +325,39 @@ func _run() -> void:
 	_ok("TM09", "the defeat's %d hours pass on the clock the player sees" % hours,
 		hours > 0 and absi((tick() - t0) - hours * 60) <= 3 and not v.player_actor.is_down(),
 		"%s -> %s (+%d), outcome %s: %s" % [hm(t0), hm(tick()), tick() - t0, String(woke.get("outcome", "")), String(woke.get("text", ""))])
+
+	# TM12: the defeat left the body hurt; a night's room mends it (QA round 2: hp 31 of 100 after three paid nights).
+	var hurt := v.player_actor.vitals.hp
+	await close_all()
+	await key(KEY_N)
+	if card_ids().has("wait_dusk"):
+		await press_card("wait_dusk")
+	await close_all()
+	await to_flagon()
+	await key(KEY_E)
+	await _frames(8)
+	if card_ids().has("sleep"):
+		await press_card("sleep")
+	await _frames(10)
+	await close_all()
+	_ok("TM12", "a night at the Flagon mends the body", hurt < v.player_actor.vitals.max_hp and is_equal_approx(v.player_actor.vitals.hp, v.player_actor.vitals.max_hp),
+		"hp %.0f -> %.0f of %.0f, %s" % [hurt, v.player_actor.vitals.hp, v.player_actor.vitals.max_hp, hm(tick())])
+
+	# TM11: F5, half a day waited, F9: the sky is the saved hour again (QA round 2: F9 kept the sky of the moment).
+	var saved_at := tick()
+	await key(KEY_F5)
+	await _frames(20)
+	await key(KEY_N)
+	if card_ids().has("wait_midday"):
+		await press_card("wait_midday")
+	await close_all()
+	var waited := tick() - saved_at
+	await key(KEY_F9)
+	await _frames(40)
+	await close_all()
+	_ok("TM11", "F9 after %d min waited: the sky reads the saved hour and agrees with the Chronicle" % waited,
+		waited >= 60 and absi(tick() - saved_at) <= 59 and absi(posmod(tick(), 1440) - posmod(chron(), 1440)) <= 59,
+		"saved %s, after F9 sky %s, Chronicle %s" % [hm(saved_at), hm(tick()), hm(chron())])
 
 	_ok("TM10", "0 script errors", trap.count == 0, str(trap.lines))
 	await LJ.finish(self, j)
