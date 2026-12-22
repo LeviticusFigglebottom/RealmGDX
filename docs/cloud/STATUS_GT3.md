@@ -128,3 +128,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-22 19:00 UTC: RES part: 184849_dungeons (probe alone on the box; test_combat_feedback_vfx red by 0.2 points). GT: the suites of 184849 are nearly done here, please skip them. Core b: 41 of 54 rows.
 - 2026-12-22 19:04 UTC: GT3 takes 1222_190215_dungeons (prod-first-blow 6827104c, my half). GT, GT4: please leave it.
 - 2026-12-22 19:08 UTC: GT3 takes 1222_190449_dungeons (replaces 190215), the two probes first with nothing beside them. 184849_dungeons is final. GT, GT4: please leave it.
+- 2026-12-22 19:16 UTC: GT3 takes 1222_191510_dungeons and 1222_191448_dungeons (my half): test_audio_bank and data_tools on prod-first-sound dcc848de first, then prod-star 2addfe5e, then the hammer. GT, GT4: please leave them. Lead's core b: 50 of 54 rows, one red.
