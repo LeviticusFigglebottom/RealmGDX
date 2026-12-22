@@ -68,15 +68,33 @@ func _seed(b: SkillBook, slot: int, skill: String, lvl: int) -> void:
 
 
 ## Rests by the Flagon's door (the interact key there), then waits for the choice card.
+func _key_interact() -> void:
+	Input.parse_input_event(LJ.action_event(&"interact", true))
+	await _frames(2)
+	Input.parse_input_event(LJ.action_event(&"interact", false))
+	await _frames(2)
+
+
 func _rest(v: LivingValley) -> Dictionary:
 	var slot := v.local_slot
 	var rc0 := int(v.session.surfaces.player_state(slot).get("rest_count", 0))
-	var e := FlagonDoor.of(v).entry()
-	if not e.is_empty():
-		LJ.stand(v, (e["door"] as Vector3) + (e["out_dir"] as Vector3) * 2.4, e["door"] as Vector3)
+	# Where the HUD says "Rest" by the Flagon (test_sk_reach_player's way; a follower beside the door may take the key).
+	var door := FlagonDoor.of(v).rest_point(v.world.world_pos(Vector3(v.world.anchors.tavern_door)))
+	var found := false
+	for r: float in [2.5, 3.5, 4.5, 5.5]:
+		for k in 12:
+			var a := TAU * float(k) / 12.0
+			LJ.stand(v, door + Vector3(cos(a) * r, 0.0, sin(a) * r), door)
+			await physics_frame
+			await _frames(2)
+			if v.interact_prompt().to_lower().contains("rest"):
+				found = true
+				break
+		if found:
+			break
 	await physics_frame
 	await physics_frame
-	await LJ.press(self, v, &"interact")
+	await _key_interact()
 	await _frames(3)
 	await SN.answer_inn(self, v)   # the inn asks first (lane N item 8): Sleep, or wait for dusk and then Sleep
 	var rc1 := int(v.session.surfaces.player_state(slot).get("rest_count", 0))

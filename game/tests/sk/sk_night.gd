@@ -49,6 +49,8 @@ static func answer_inn(tree: SceneTree, v: LivingValley) -> bool:
 			await _key(tree, &"interact")
 		ids = await _ids(tree, v)
 	if not ids.has("sleep") or not LJ.press_card(v, "sleep"):
+		var rq := ValleyRest.of(v)
+		print("  SkNight: no night taken: ids %s choices %s" % [str(ids), str(rq.card_choices) if rq != null else "-"])
 		LJ.press_card(v, "leave")
 		return false
 	for _i in 20:
