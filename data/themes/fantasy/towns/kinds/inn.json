@@ -55,7 +55,7 @@
     "lose_text": "Your tale wanders off and never comes home. A drover yawns, loudly."}
   },
   {
-   "id": "the_haunted_room",
+   "id": "haunted_chamber",
    "label": "Ask for the room nobody takes",
    "hint": "Room seven is half price, they say, because of the knocking. Sleep the night through and the innkeeper owes you a story.",
    "cost": 5,

@@ -1,7 +1,7 @@
 {
  "id": "brewery",
  "doc": "Copper and mash tun, malt floor and cooling troughs, and a smell of warm bread that carries three streets. Sells ale by the barrel and the jug to taverns and households, and runs a tasting room. Buys grain for the malt and timber for the fires and the barrels.",
- "types": ["brewery", "granary", "warehouse"],
+ "types": ["brewery", "granary"],
  "frontage": true,
  "districts": ["works", "craft", "docks"],
  "tier_min": "town",
