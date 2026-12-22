@@ -40,7 +40,7 @@ test_barrow_end    [PASS] BE8 BE5
 
 BE1, BE6 and BE7 are red in all five runs with the same numbers, BM2, BM3 and BM4 in all three: no chance and no load.
 
-## The other suites (23:20 UTC, 22 of 28 runs)
+## The other suites (23:24 UTC, 22 of 28 runs)
 | suite | verdict | seconds | peak GB |
 |---|---|---|---|
 | test_key_as_told | PASS | 151 | 2.5 |
