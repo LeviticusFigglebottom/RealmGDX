@@ -1,0 +1,89 @@
+{
+ "format": "realm-delve-settings",
+ "version": 1,
+ "doc": "Named delve settings (docs/cloud/db/DIFFICULTY.md), knob dungeon.delve_setting. Each setting is a whole way the dwellers below fight and the place provides, on five axes, never health: wits (how far they notice you, how long they follow, whether they circle to your flank, how far a cry for help carries, when they break and run (flee_morale: a body flees at a fifth of its health below 60, never at 60 or more; -1 keeps its species' own), the gap between blows, how many may strike together, whether they lunge in across the room), numbers (bodies per pack, extra wanderers on each level, a boss's escort), damage (a multiplier on every blow), tells (a multiplier on every wind-up, floored at the combat telegraph floor, and whether a heavy blow is called out on screen) and supplies (what a dead delver left on each level's landing, and on the deepest level). Player names, pitch and story text live in the theme (data/themes/<theme>/dungeons/delve_text.json). The planted faults of the lint (DelveSettings.lint) are in game/world/dungeons/db/tests/test_delve_settings.gd.",
+ "default": "wayfarer",
+ "order": ["lantern_lit", "wayfarer", "old_blood", "no_quarter"],
+ "axes": ["wits", "numbers", "damage", "tells", "supplies"],
+ "forbidden_keys": ["hp", "max_hp", "health", "hp_mult", "health_mult", "poise"],
+ "bounds": {
+  "wake_mult": [0.5, 1.6],
+  "leash_mult": [0.5, 1.6],
+  "call_m": [0.0, 24.0],
+  "flee_morale": [-1.0, 100.0],
+  "gap_mult": [0.4, 2.0],
+  "extra_tokens": [0, 1],
+  "pack_mult": [0.5, 1.6],
+  "wanderers": [0, 2],
+  "escort_add": [-1, 2],
+  "damage_mult": [0.6, 1.6],
+  "windup_mult": [0.7, 1.5],
+  "supply_items": [0, 6]
+ },
+ "party": {
+  "doc": "Players who go down together (co-op slots fighting the same occupants) make each pack bigger: pack_mult x (1 + per_extra_player x (players - 1)), never past max_mult, never more than max_players counted. Companions and the war band wait at the mouth (ValleyWarBand hides its bodies below): they are not counted for numbers, they are counted by the defeat story (a companion who drags you out).",
+  "per_extra_player": 0.35,
+  "max_mult": 1.9,
+  "max_players": 4
+ },
+ "settings": {
+  "lantern_lit": {
+   "wits": {"wake_mult": 0.7, "leash_mult": 0.75, "flank": "never", "call_m": 0.0, "flee_morale": 30.0, "gap_mult": 1.6, "extra_tokens": 0, "lunge": false},
+   "numbers": {"pack_mult": 0.67, "wanderers": 0, "escort_add": -1},
+   "damage": {"mult": 0.75},
+   "tells": {"windup_mult": 1.35, "callout": true},
+   "supplies": {"per_level": [["healing_draught", 1], ["bandages", 2], ["bread", 1]], "deepest": [["healing_draught", 1]]},
+   "danger_k": 0.55
+  },
+  "wayfarer": {
+   "wits": {"wake_mult": 1.0, "leash_mult": 1.0, "flank": "data", "call_m": 0.0, "flee_morale": -1.0, "gap_mult": 1.0, "extra_tokens": 0, "lunge": true},
+   "numbers": {"pack_mult": 1.0, "wanderers": 0, "escort_add": 0},
+   "damage": {"mult": 1.0},
+   "tells": {"windup_mult": 1.0, "callout": false},
+   "supplies": {"per_level": [["bandages", 1]], "deepest": [["healing_draught", 1]]},
+   "danger_k": 1.0
+  },
+  "old_blood": {
+   "wits": {"wake_mult": 1.3, "leash_mult": 1.35, "flank": "always", "call_m": 14.0, "flee_morale": 40.0, "gap_mult": 0.75, "extra_tokens": 0, "lunge": true},
+   "numbers": {"pack_mult": 1.3, "wanderers": 1, "escort_add": 1},
+   "damage": {"mult": 1.25},
+   "tells": {"windup_mult": 0.85, "callout": false},
+   "supplies": {"per_level": [], "deepest": [["bandages", 1]]},
+   "danger_k": 1.6
+  },
+  "no_quarter": {
+   "wits": {"wake_mult": 1.5, "leash_mult": 1.5, "flank": "always", "call_m": 22.0, "flee_morale": 100.0, "gap_mult": 0.5, "extra_tokens": 1, "lunge": true},
+   "numbers": {"pack_mult": 1.5, "wanderers": 2, "escort_add": 2},
+   "damage": {"mult": 1.5},
+   "tells": {"windup_mult": 0.75, "callout": false},
+   "supplies": {"per_level": [], "deepest": []},
+   "danger_k": 2.3
+  }
+ },
+ "danger": {
+  "doc": "The reading at the mouth: threat = (base + per_danger x plan danger) x levels_k x setting danger_k x party growth (the pack multiplier of the party over that of one player); might = players x (1 + best weapon skill level / skill_full); ratio = threat / might picks the band (theme text danger_bands, by index). Size from the plan's levels and rooms (size_bands).",
+  "base": 0.4,
+  "per_danger": 1.2,
+  "per_level": 0.08,
+  "skill_full": 40.0,
+  "bands": [0.45, 0.9, 1.5, 2.6],
+  "size_bands": [{"levels": 1, "rooms": 6}, {"levels": 1, "rooms": 99}, {"levels": 3, "rooms": 999}, {"levels": 99, "rooms": 9999}]
+ },
+ "defeat": {
+  "doc": "When the player falls in a site dungeon. The journey's combat.defeat_outcomes say which kinds may happen (rescued -> dragged_out with a companion, else found_by_passerby; debt -> found_by_passerby; robbed -> robbed_at_mouth; captured -> taken_prisoner, only by dwellers the theme says keep prisoners). Weights by setting; hours, health and the share of the purse by outcome. Every outcome sets the hero down a step out of the mouth gone in by, and is remembered (save, journal, notice feed, the nearest settlement's talk). Bounded: never death, at most half the purse, at most 14 hours.",
+  "weights": {
+   "lantern_lit": {"dragged_out": 6, "found_by_passerby": 4, "robbed_at_mouth": 1, "taken_prisoner": 0},
+   "wayfarer": {"dragged_out": 4, "found_by_passerby": 2, "robbed_at_mouth": 3, "taken_prisoner": 2},
+   "old_blood": {"dragged_out": 3, "found_by_passerby": 1, "robbed_at_mouth": 4, "taken_prisoner": 3},
+   "no_quarter": {"dragged_out": 2, "found_by_passerby": 1, "robbed_at_mouth": 4, "taken_prisoner": 5}
+  },
+  "needs": {"dragged_out": "rescued", "found_by_passerby": "rescued|debt", "robbed_at_mouth": "robbed", "taken_prisoner": "captured"},
+  "wake": {
+   "dragged_out": {"hours": 2, "hp": 0.5, "coin_share": 0.0, "debt_cp": 0},
+   "found_by_passerby": {"hours": 6, "hp": 0.4, "coin_share": 0.0, "debt_cp": 20},
+   "robbed_at_mouth": {"hours": 4, "hp": 0.3, "coin_share": 0.5, "debt_cp": 0},
+   "taken_prisoner": {"hours": 14, "hp": 0.25, "coin_share": 0.25, "debt_cp": 0}
+  },
+  "fallback": "found_by_passerby"
+ }
+}

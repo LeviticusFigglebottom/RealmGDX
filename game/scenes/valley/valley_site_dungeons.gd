@@ -21,12 +21,13 @@ extends RefCounted
 ## most); collision, walk lint, play and banners are checked headless (test_valley_site_dungeon_mount).
 
 const S := 1.0 / 16.0
-const CHUNK := 64
+const CHUNK := 32               # one collision shape a chunk: its tree is built on the main thread, a chunk a step
 const VIS_CHUNK := 128             # voxels a side of a drawn piece of a level: what the lens cannot see is not drawn
 const NODE_PREFIX := "DungeonSlot_"
 const POINT_REACH_M := 2.2
 const LINK_REACH_M := 2.6
 const MOUTH_REACH_M := 2.5
+const STAIR_AHEAD_M := 45.0        # a level takes seconds to build since the halls were widened: begun this far from its stair
 const TRAP_TREAD_M := 0.32          # a plate is 6 voxels across
 
 ## Point kinds a player may use (the rest of `mission_points`, such as set pieces and the boss dais, are scenery).
@@ -35,9 +36,11 @@ const USABLE := ["key", "lock", "secret", "oneway", "reward", "trap"]
 var world: Node3D = null
 ## slot -> {site_id, plan, near, level, built, reach_n, walk_ok, occupants, lights, local_off, node, cleared}
 var slots := {}
-## slot -> {level, task, out: Array}
-var _pending := {}                 # Vector2i(slot, level) -> {task, out}: levels being built on workers, ahead of him
-const AHEAD := 2                   # levels built ahead of the one he is in
+## slot -> {level -> job}: levels on their way or standing by, none of them in the tree. A job is {task, out: [prep],
+## slain (the packs it left out), steps (what is left to assemble, null until the worker is done), ctx, ready}.
+var _pending := {}
+## Main-thread milliseconds of each assembly step so far, by name: [count, total, worst] (tests and the perf notes).
+var step_ms := {}
 var _roster_digest := ""
 
 
@@ -91,7 +94,7 @@ static func save_of(session: Object) -> SiteDungeonSave:
 ## Level `level` of `plan`, ready to mount: the built dict with the blocker ids in `opened` cleared, its walk lint
 ## (reach kept), occupants and lights, and (on the same worker) the collision faces per chunk and, with
 ## `want_vis`, the whole-volume mesh. Touches no node and no session state.
-static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool, slain: Array = []) -> Dictionary:
+static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool, slain: Array = [], delve: Dictionary = {}) -> Dictionary:
 	var built := SiteDungeonBuilder.build_level(plan, level)
 	var cleared := {}
 	for id: Variant in opened:
@@ -99,7 +102,8 @@ static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool,
 			cleared[String(id)] = true
 	var walk := SiteDungeonWalk.lint(built, plan, level, {keep_reach = true})
 	var reach: Dictionary = walk.get("reach", {})
-	var occ := SiteDungeonOccupants.plan(plan, level, built, reach)
+	# cloud DB: the journey's delve setting sizes the packs (and the party that goes down together); {} as before
+	var occ := SiteDungeonOccupants.plan(DelveNumbers.packs_for(plan, delve, int(delve.get("players", 1))) if not delve.is_empty() else plan, level, built, reach)
 	var fielded := field_roster(occ.get("occupants", []), slain)
 	var best_seed := (int(plan.get("seed", 1)) * 31 + level) & 0x7fffffff
 	var best_pre := DungeonBestiary.plan_data(built, reach, best_seed, fielded.roster) if not (fielded.roster as Array).is_empty() else {}
@@ -114,15 +118,37 @@ static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool,
 			faces.append(vol.build_collision(Vector2i(cx, cz), Vector2i(mini(sz.x, cx + CHUNK), mini(sz.z, cz + CHUNK)), S, off))
 	var meshes: Array = []
 	if want_vis:
+		DungeonBestiary.warm(fielded.roster)       # the first sight of a species builds its model: 2.3 s in the frame
 		for cz in range(0, sz.z, VIS_CHUNK):
 			for cx in range(0, sz.x, VIS_CHUNK):
 				meshes.append(vis_mesh(vol, Vector2i(cx, cz), off))
+	# The level's pools and flooded runs: a water field of their own (the barrow's kind), so swimming, drowning and
+	# wet feet work there; drawn as the barrow's water is, dry columns sunk out of sight while meshing.
+	var wf: RefCounted = null
+	var wm: ArrayMesh = null
+	var wat := water_of(built)
+	if not (wat.water_pools as Array).is_empty() or not (wat.wet as Array).is_empty():
+		wf = DungeonGrammar.build_water_field(wat, S)
+		if wf != null:
+			wf.set(&"offset", off)
+			_wet_cells(wf, wat)
+			if want_vis:
+				var wet: PackedFloat32Array = wf.get("levels")
+				var sunk := wet.duplicate()
+				for wi in sunk.size():
+					if sunk[wi] <= 0.0:
+						sunk[wi] = -64.0
+				wf.set("levels", sunk)
+				wm = wf.call(&"build_liquid_mesh", 8)
+				wf.set("levels", wet)
 	return {
+		water_field = wf, water_mesh = wm,
 		built = built, level = level, cleared = cleared, local_off = off,
 		walk_ok = bool(walk.get("ok", false)),
 		reach_n = reach.size(), occupants = occ.get("occupants", []), occupants_ok = bool(occ.get("ok", false)),
 		lights = SiteDungeonLights.plan(built), faces = faces, meshes = meshes,
 		reach = reach, roster = fielded.roster, pack_bodies = fielded.pack_bodies, best_seed = best_seed, best_pre = best_pre,
+		delve = delve,
 	}
 
 
@@ -222,7 +248,8 @@ static func clear_blocker(built: Dictionary, id: String) -> bool:
 # ------------------------------------------------------------------ mount
 
 ## Starts building slot `slot` at `level` (-1: the level the slot stands at, else 0) on a worker, if it is not built
-## or building at that level. Called when the player nears a mouth, so going in seldom waits. False: no site there.
+## or building at that level. Called when the player nears a mouth or a stair, so going through seldom waits. False: no
+## site there.
 func prefetch(slot: int, level := -1) -> bool:
 	var site := site_for_slot(slot)
 	if site.is_empty():
@@ -230,23 +257,129 @@ func prefetch(slot: int, level := -1) -> bool:
 	if level < 0 and SiteAfterLive.stale(self, slot, site):   # cloud DB life after: the place changed since it was built
 		_drain(slot)
 		unmount(slot)
-	var lv := level if level >= 0 else int((slots.get(slot, {}) as Dictionary).get("level", 0))
-	lv = clampi(lv, 0, (site.plan.levels as Array).size() - 1)
+	var lv := _level_of(slot, level, site)
 	if slots.has(slot) and int(slots[slot].level) == lv:
 		return true
-	if _pending.has(Vector2i(slot, lv)):
-		return true
-	var plan: Dictionary = site.plan
 	var save := save_of(world.get(&"session"))
-	var opened := open_ids(save, String(site.site_id))
 	var slain: Array = (save.site_state(String(site.site_id)).get("packs_slain", []) as Array).duplicate() if save != null else []
+	var jobs: Dictionary = _pending.get_or_add(slot, {})
+	if jobs.has(lv):
+		if (jobs[lv].slain as Array) == slain:
+			return true
+		_drop_job(slot, lv)                    # packs fell since: they must not stand up again
+	var plan: Dictionary = site.plan
+	var opened := open_ids(save, String(site.site_id))
 	var want_vis := bool(world.get(&"build_visuals_enabled"))
+	var delve := DelveLive.profile_for_world(world)   # cloud DB: the journey's delve setting, read on the main thread
 	var out: Array = [{}]
 	var task := WorkerThreadPool.add_task(func() -> void:
-		out[0] = ValleySiteDungeons.prepare(plan, lv, opened, want_vis, slain),
+		out[0] = ValleySiteDungeons.prepare(plan, lv, opened, want_vis, slain, delve),
 		true, "site dungeon level")
-	_pending[Vector2i(slot, lv)] = {task = task, out = out}
+	jobs[lv] = {level = lv, task = task, out = out, slain = slain, steps = null, ctx = {}, ready = false}
 	return true
+
+
+func _level_of(slot: int, level: int, site: Dictionary) -> int:
+	var lv := level if level >= 0 else int((slots.get(slot, {}) as Dictionary).get("level", 0))
+	return clampi(lv, 0, (site.plan.levels as Array).size() - 1)
+
+
+## True when going into slot `slot` at `level` costs one short step: it stands there, or it is assembled and waits.
+func is_ready(slot: int, level := -1) -> bool:
+	var site := site_for_slot(slot)
+	if site.is_empty():
+		return true                            # nothing to wait for
+	var lv := _level_of(slot, level, site)
+	if slots.has(slot) and int(slots[slot].level) == lv:
+		return true
+	var jobs: Dictionary = _pending.get(slot, {})
+	return jobs.has(lv) and bool(jobs[lv].ready)
+
+
+## Main thread, once a frame: assembles what the workers have finished (nodes, collision shapes, occupants), off the
+## tree, a step at a time until `budget_us` is spent. The level enters the tree in mount().
+func advance(budget_us: int) -> void:
+	var t0 := Time.get_ticks_usec()
+	for slot: Variant in _pending.keys():
+		for lv: Variant in (_pending[slot] as Dictionary).keys():
+			var job: Dictionary = _pending[slot][lv]
+			if bool(job.ready) or (job.steps == null and not WorkerThreadPool.is_task_completed(int(job.task))):
+				continue
+			while _step(int(slot), job):
+				if Time.get_ticks_usec() - t0 >= budget_us:
+					return
+
+
+## One assembly step of `job`; false when it is all done (the job is then ready).
+func _step(slot: int, job: Dictionary) -> bool:
+	if bool(job.ready):
+		return false
+	if job.steps == null:
+		if int(job.task) >= 0:
+			LoadTrace.wait_task(int(job.task))      # a Continue into a dungeon waits here behind its card, which keeps moving
+			job.task = -1
+		job.steps = _assembly(slot, (job.out as Array)[0] as Dictionary, job.ctx as Dictionary)
+	var steps: Array = job.steps
+	if steps.is_empty():
+		job.ready = true
+		return false
+	var st: Array = steps.pop_front()
+	var t := Time.get_ticks_usec()
+	(st[1] as Callable).call()
+	_note(String(st[0]), t)
+	return true
+
+
+func _note(what: String, since_us: int) -> void:
+	var ms := (Time.get_ticks_usec() - since_us) / 1000.0
+	var r: Array = step_ms.get_or_add(what, [0, 0.0, 0.0])
+	r[0] += 1
+	r[1] += ms
+	r[2] = maxf(r[2], ms)
+
+
+## Starts the levels a stair away from where `w` is in slot `slot`, once it is within `reach_m` of the stair, and lets go
+## of assembled levels no stair of this one leads to.
+func prefetch_links(slot: int, w: Vector3, reach_m := STAIR_AHEAD_M) -> void:
+	if not slots.has(slot):
+		return
+	var lps: Dictionary = (slots[slot].built as Dictionary).get("link_points", {})
+	var near := {}
+	for id: Variant in lps.keys():
+		var t := link_target(slot, String(id))
+		if t.is_empty():
+			continue
+		near[int(t.level)] = true
+		if _stand_world(slot, lps[id] as Vector3i).distance_to(w) <= reach_m:
+			prefetch(slot, int(t.level))
+	for lv: Variant in (_pending.get(slot, {}) as Dictionary).keys():
+		if not near.has(int(lv)) and bool(_pending[slot][lv].ready):
+			_drop_job(slot, int(lv))
+
+
+## Lets go of assembled levels that wait at a mouth he has left behind (every slot but `slot` that nobody stands in).
+func keep_only(slot: int) -> void:
+	for s: Variant in _pending.keys():
+		if int(s) == slot or slots.has(s):
+			continue
+		for lv: Variant in (_pending[s] as Dictionary).keys():
+			if bool(_pending[s][lv].ready):
+				_drop_job(int(s), int(lv))
+
+
+func _drop_job(slot: int, lv: int) -> void:
+	var jobs: Dictionary = _pending.get(slot, {})
+	if not jobs.has(lv):
+		return
+	var job: Dictionary = jobs[lv]
+	if int(job.task) >= 0:
+		WorkerThreadPool.wait_for_task_completion(int(job.task))
+	var n: Variant = (job.ctx as Dictionary).get("node", null)
+	if n is Node and is_instance_valid(n):
+		(n as Node).free()
+	jobs.erase(lv)
+	if jobs.is_empty():
+		_pending.erase(slot)
 
 
 ## Every blocker id SiteDungeonSave holds open for `site_id` (lock:, secret:, oneway:), whatever level it is on:
@@ -264,174 +397,153 @@ static func open_ids(save: SiteDungeonSave, site_id: String) -> Array:
 
 
 func _drain(slot: int) -> void:
-	for k: Vector2i in _pending.keys():
-		if k.x == slot:
-			WorkerThreadPool.wait_for_task_completion(int(_pending[k].task))
-			_pending.erase(k)
-
-
-## True when `slot` can be entered at `level` (-1: as it stands, or 0) with no wait.
-func is_ready(slot: int, level := -1) -> bool:
-	var lv := level if level >= 0 else int((slots.get(slot, {}) as Dictionary).get("level", 0))
-	if slots.has(slot) and int(slots[slot].level) == lv:
-		return true
-	return _pending.has(Vector2i(slot, lv)) and WorkerThreadPool.is_task_completed(int(_pending[Vector2i(slot, lv)].task))
-
-
-## Lets go of levels that were built ahead for a mouth he has left behind.
-func keep_only(slot: int) -> void:
-	for k: Vector2i in _pending.keys():
-		if k.x != slot and WorkerThreadPool.is_task_completed(int(_pending[k].task)):
-			WorkerThreadPool.wait_for_task_completion(int(_pending[k].task))
-			_pending.erase(k)
-
-
-## The levels behind the ways out of the one that stands in `slot`, built ahead: the nearest to `pos` first, at most AHEAD
-## of them; one that is built and leads nowhere from here is let go. Call it now and then while he is in there.
-func look_ahead(slot: int, pos: Vector3) -> void:
-	if not slots.has(slot):
-		return
-	var st: Dictionary = slots[slot]
-	var near: Array = []
-	for id: String in (st.built as Dictionary).get("link_points", {}):
-		var t := link_target(slot, id)
-		if not t.is_empty() and int(t.level) != int(st.level):
-			near.append([_stand_world(slot, st.built.link_points[id]).distance_to(pos), int(t.level)])
-	near.sort()
-	var want: Array[int] = []
-	for n: Array in near:
-		if not (int(n[1]) in want) and want.size() < AHEAD:
-			want.append(int(n[1]))
-	for k: Vector2i in _pending.keys():
-		if k.x == slot and not (k.y in want) and WorkerThreadPool.is_task_completed(int(_pending[k].task)):
-			WorkerThreadPool.wait_for_task_completion(int(_pending[k].task))
-			_pending.erase(k)
-	for lv: int in want:
-		prefetch(slot, lv)
+	for lv: Variant in (_pending.get(slot, {}) as Dictionary).keys():
+		_drop_job(slot, int(lv))
 
 
 ## The site level standing in slot `slot` (built at `level`, -1 = as it stands or 0), mounted under `root` at
-## `rel` (the slot's origin less the root's). Null when the slot has no site.
+## `rel` (the slot's origin less the root's). Null when the slot has no site. Finishes here whatever is still to do: a
+## caller who can wait asks is_ready() first (SiteDescent).
 func mount(slot: int, root: Node3D, rel: Vector3, level := -1) -> Node3D:
 	if root == null or not prefetch(slot, level):
 		return null
-	var lv := level if level >= 0 else int((slots.get(slot, {}) as Dictionary).get("level", 0))
-	var site := site_for_slot(slot)
-	lv = clampi(lv, 0, (site.plan.levels as Array).size() - 1)
-	var key := Vector2i(slot, lv)
-	if _pending.has(key):
-		var p: Dictionary = _pending[key]
-		WorkerThreadPool.wait_for_task_completion(int(p.task))
-		_pending.erase(key)
-		_install(slot, root, rel, (p.out as Array)[0] as Dictionary)
-		sync_blockers(slot)                 # what was opened since it was begun
+	var lv := _level_of(slot, level, site_for_slot(slot))
+	var jobs: Dictionary = _pending.get(slot, {})
+	if jobs.has(lv) and not (slots.has(slot) and int(slots[slot].level) == lv):
+		var job: Dictionary = jobs[lv]
+		while _step(slot, job):
+			pass
+		jobs.erase(lv)
+		if jobs.is_empty():
+			_pending.erase(slot)
+		var t := Time.get_ticks_usec()
+		_commit(slot, root, rel, (job.out as Array)[0] as Dictionary, job.ctx as Dictionary)
+		_note("commit", t)
+		sync_blockers(slot)                 # what was opened since the worker began it
 	var st: Dictionary = slots.get(slot, {})
 	var n: Variant = st.get("node", null)
 	return n as Node3D if n is Node3D and is_instance_valid(n) else null
 
 
-func _install(slot: int, root: Node3D, rel: Vector3, prep: Dictionary) -> void:
+## The steps that turn a prepared level into a node ready for the tree: [[name, Callable]]. `ctx` keeps what they make.
+func _assembly(slot: int, prep: Dictionary, ctx: Dictionary) -> Array:
 	var site := site_for_slot(slot)
-	unmount(slot)
 	var n := Node3D.new()
 	n.name = "%s%d" % [NODE_PREFIX, slot]
-	n.position = rel
 	n.set_meta(&"site_id", String(site.site_id))
 	n.set_meta(&"site_level", int(prep.level))
+	ctx.node = n
+	ctx.bestiary = null
 	var body := StaticBody3D.new()
 	body.name = "DungeonCollision"
 	body.collision_layer = 1
 	body.collision_mask = 0
 	n.add_child(body)
+	var steps: Array = []
 	var faces: Array = prep.faces
 	for i in faces.size():
-		var f: PackedVector3Array = faces[i]
-		if f.is_empty():
-			continue
-		var cs := CollisionShape3D.new()
-		cs.name = "Chunk_%d" % i
-		var sh := ConcavePolygonShape3D.new()
-		sh.set_faces(f)
-		sh.backface_collision = true
-		cs.shape = sh
-		body.add_child(cs)
-	var off: Vector3 = prep.local_off
-	var view: Variant = world.get(&"dungeon_view")
+		if not (faces[i] as PackedVector3Array).is_empty():
+			steps.append(["shape", _as_shape.bind(body, i, faces[i])])
 	var meshes: Array = prep.get("meshes", [])
-	var drawn := not meshes.is_empty()
-	if drawn:
+	if not meshes.is_empty():
 		var vis := Node3D.new()
 		vis.name = "DungeonVisuals"
 		n.add_child(vis)
-		for i in meshes.size():
-			if meshes[i] != null:
-				vis.add_child(_vis_node(i, meshes[i], view))
-		var fx := ValleySiteDungeonFx.new()
-		vis.add_child(fx)
-		fx.setup(prep.built, off, SiteDungeonPlanner.mood(String((prep.built as Dictionary).get("kind", ""))))
-		for l: Dictionary in prep.lights:
-			var ol := OmniLight3D.new()
-			ol.position = ((l.pos as Vector3) + off) * S
-			ol.light_color = l.color
-			ol.light_energy = float(l.energy)
-			ol.omni_range = float(l.range)
-			ol.omni_attenuation = 1.6 if not (String(l.kind) in ["fill", "way"]) else 0.9
-			ol.light_specular = 0.0 if String(l.kind) in ["fill", "way"] else 0.4
-			fx.add_light(ol, String(l.kind))
-	# The level's pools and flooded runs: a water field of their own (the barrow's kind), so swimming, drowning and
-	# wet feet work there; drawn as the barrow's water is, dry columns sunk out of sight while meshing.
-	var wf: RefCounted = null
-	var wat := water_of(prep.built)
-	if not (wat.water_pools as Array).is_empty() or not (wat.wet as Array).is_empty():
-		wf = DungeonGrammar.build_water_field(wat, S)
-		if wf != null:
-			wf.set(&"offset", off)
-			_wet_cells(wf, wat)
-			if drawn:
-				var wet: PackedFloat32Array = wf.get("levels")
-				var sunk := wet.duplicate()
-				for wi in sunk.size():
-					if sunk[wi] <= 0.0:
-						sunk[wi] = -64.0
-				wf.set("levels", sunk)
-				var wm: ArrayMesh = wf.call(&"build_liquid_mesh", 8)
-				wf.set("levels", wet)
-				var wmat: Variant = world.get(&"_dungeon_water_mat")
-				var wc := String(SiteDungeonPlanner.mood(String(prep.built.kind)).get("water", ""))
-				if wmat is ShaderMaterial and wc != "":
-					wmat = (wmat as ShaderMaterial).duplicate()
-					var c := Color.html(wc)
-					(wmat as ShaderMaterial).set_shader_parameter(&"scatter_color", c)
-					(wmat as ShaderMaterial).set_shader_parameter(&"scatter", 0.8)
-					(wmat as ShaderMaterial).set_shader_parameter(&"absorption", Vector3(4.5 - 3.5 * c.r, 4.5 - 3.5 * c.g, 4.5 - 3.5 * c.b))
-					(wmat as ShaderMaterial).set_shader_parameter(&"ripple_strength", 0.55)
-					(wmat as ShaderMaterial).set_shader_parameter(&"clarity", 0.8)
-				if wm != null and wm.get_surface_count() > 0:
-					var wmi := MeshInstance3D.new()
-					wmi.name = "SiteWaterMesh"
-					wmi.mesh = wm
-					if wmat is Material:
-						for si in wm.get_surface_count():
-							wmi.set_surface_override_material(si, wmat)
-					n.add_child(wmi)
+		for i2 in meshes.size():
+			if meshes[i2] != null:
+				steps.append(["mesh", func() -> void: vis.add_child(_vis_node(i2, meshes[i2], world.get(&"dungeon_view")))])
+		steps.append(["dressing", _as_dressing.bind(vis, prep)])
+		if prep.get("water_mesh", null) != null:
+			steps.append(["water", _as_water.bind(n, prep)])
 	# The level's occupants: a DungeonBestiary of their own (the barrow's kind: AI, blows, loot, rising bones), standing
 	# in the slot (its parent is at the slot's origin, so its world_base is that origin).
-	var best: DungeonBestiary = null
 	if not (prep.get("roster", []) as Array).is_empty():
-		best = DungeonBestiary.new()
-		n.add_child(best)
-		best.pre_planned = prep.get("best_pre", {})
-		best.setup(prep.built, prep.reach, int(prep.best_seed), ValleyWorld.dungeon_origin(slot), off, drawn, prep.roster)
-		best.combat_hit.connect(_on_site_hit.bind(slot))
+		steps.append(["occupants", _as_occupants.bind(slot, n, prep, ctx)])
+	return steps
+
+
+static func _as_shape(body: StaticBody3D, i: int, f: PackedVector3Array) -> void:
+	var cs := CollisionShape3D.new()
+	cs.name = "Chunk_%d" % i
+	var sh := ConcavePolygonShape3D.new()
+	sh.set_faces(f)
+	sh.backface_collision = true
+	cs.shape = sh
+	body.add_child(cs)
+
+
+## What lives in the level's air (motes, flames, drips) and its lights.
+static func _as_dressing(vis: Node3D, prep: Dictionary) -> void:
+	var off: Vector3 = prep.local_off
+	var fx := ValleySiteDungeonFx.new()
+	vis.add_child(fx)
+	fx.setup(prep.built, off, SiteDungeonPlanner.mood(String((prep.built as Dictionary).get("kind", ""))))
+	for l: Dictionary in prep.lights:
+		var ol := OmniLight3D.new()
+		ol.position = ((l.pos as Vector3) + off) * S
+		ol.light_color = l.color
+		ol.light_energy = float(l.energy)
+		ol.omni_range = float(l.range)
+		ol.omni_attenuation = 1.6 if not (String(l.kind) in ["fill", "way"]) else 0.9
+		ol.light_specular = 0.0 if String(l.kind) in ["fill", "way"] else 0.4
+		fx.add_light(ol, String(l.kind))
+
+
+func _as_water(n: Node3D, prep: Dictionary) -> void:
+	var wm: ArrayMesh = prep.water_mesh
+	if wm.get_surface_count() == 0:
+		return
+	var wmat: Variant = world.get(&"_dungeon_water_mat")
+	var wc := String(SiteDungeonPlanner.mood(String((prep.built as Dictionary).get("kind", ""))).get("water", ""))
+	if wmat is ShaderMaterial and wc != "":
+		wmat = (wmat as ShaderMaterial).duplicate()
+		var c := Color.html(wc)
+		(wmat as ShaderMaterial).set_shader_parameter(&"scatter_color", c)
+		(wmat as ShaderMaterial).set_shader_parameter(&"scatter", 0.8)
+		(wmat as ShaderMaterial).set_shader_parameter(&"absorption", Vector3(4.5 - 3.5 * c.r, 4.5 - 3.5 * c.g, 4.5 - 3.5 * c.b))
+		(wmat as ShaderMaterial).set_shader_parameter(&"ripple_strength", 0.55)
+		(wmat as ShaderMaterial).set_shader_parameter(&"clarity", 0.8)
+	var wmi := MeshInstance3D.new()
+	wmi.name = "SiteWaterMesh"
+	wmi.mesh = wm
+	if wmat is Material:
+		for si in wm.get_surface_count():
+			wmi.set_surface_override_material(si, wmat)
+	n.add_child(wmi)
+
+
+func _as_occupants(slot: int, n: Node3D, prep: Dictionary, ctx: Dictionary) -> void:
+	var best := DungeonBestiary.new()
+	n.add_child(best)
+	best.pre_planned = prep.get("best_pre", {})
+	best.delve = prep.get("delve", {})   # cloud DB: the setting's wits, damage and tells (DelveWits)
+	best.setup(prep.built, prep.reach, int(prep.best_seed), ValleyWorld.dungeon_origin(slot), prep.local_off, not (prep.get("meshes", []) as Array).is_empty(), prep.roster)
+	best.combat_hit.connect(_on_site_hit.bind(slot))
+	ctx.bestiary = best
+
+
+## The assembled level takes the slot: the level that stood there goes, this one enters the tree.
+func _commit(slot: int, root: Node3D, rel: Vector3, prep: Dictionary, ctx: Dictionary) -> void:
+	var site := site_for_slot(slot)
+	unmount(slot)
+	var n: Node3D = ctx.node
+	n.position = rel
 	root.add_child(n)
+	var off: Vector3 = prep.local_off
+	var view: Variant = world.get(&"dungeon_view")
 	var built: Dictionary = prep.built
 	if view is InteriorView:
 		for rm: Dictionary in (built.rooms as Dictionary).values():
 			(view as InteriorView).rooms.append(root.transform * AABB((Vector3(rm.lo as Vector3i) + off) * S + rel, Vector3((rm.hi as Vector3i) - (rm.lo as Vector3i)) * S))
 	slots[slot] = {site_id = String(site.site_id), plan = site.plan, near = site.near, level = int(prep.level), built = built,
 		reach_n = int(prep.reach_n), walk_ok = bool(prep.walk_ok), occupants = prep.occupants, lights = prep.lights,
-		local_off = off, node = n, cleared = prep.cleared, rel = rel, root = root, bestiary = best, water_field = wf,
+		local_off = off, node = n, cleared = prep.cleared, rel = rel, root = root, bestiary = ctx.bestiary, water_field = prep.get("water_field", null),
 		pack_bodies = (prep.get("pack_bodies", {}) as Dictionary).duplicate(true)}
+	# cloud DB: the level's boss fight, its book, survivor, anchors and other ways out (DbBossLive; none without a boss)
+	var boss := DbBossLive.make(self, slot, prep, site, ctx.bestiary, world.get(&"session"))
+	if boss != null:
+		n.add_child(boss)
+		slots[slot]["boss"] = boss
 
 
 static func _vis_node(i: int, mesh: ArrayMesh, view: Variant) -> MeshInstance3D:
@@ -469,25 +581,30 @@ func _on_site_hit(hit: Dictionary, slot: int) -> void:
 		return
 	var st: Dictionary = slots[slot]
 	var pl: Array = (st.pack_bodies as Dictionary).get(String(hit.get("target_kind", "")), [])
-	# cloud DB bots: the kill counts toward the struck body's own pack first (a boss and the guards of its kind are
-	# one species: by plan order alone, the first guard to fall was counted to the boss, "boss slain" with it alive)
-	var own := ""
-	for r_v: Variant in st.get("occupants", []):
-		if r_v is Dictionary and "site_%s" % String((r_v as Dictionary).get("id", "")) == String(hit.get("target_id", "")):
-			own = String((r_v as Dictionary).get("pack_key", ""))
-	if own != "":
-		pl = pl.filter(func(p: Array) -> bool: return String(p[0]) == own and int(p[1]) > 0) + pl.filter(func(p: Array) -> bool: return String(p[0]) != own)
-	for p_v: Variant in pl:
+	# cloud DB: a body's own pack first (its id is "site_<pack key>#n"), so a boss of the same species as the guards
+	# (a bandit captain among bandits) counts toward the boss pack, not the first guard pack standing
+	var tid := String(hit.get("target_id", ""))
+	var own: Array = pl.filter(func(q: Array) -> bool: return int(q[1]) > 0 and tid.begins_with("site_%s#" % String(q[0])))
+	for p_v: Variant in own + pl:
 		var p: Array = p_v
 		if int(p[1]) <= 0:
 			continue
 		p[1] = int(p[1]) - 1
+		if tid == "site_%s#0" % String(p[0]) and _is_boss_pack(st.plan, String(p[0])):
+			p[1] = 0           # cloud DB: the boss itself fell: its pack is slain though its held escort still stands
 		if int(p[1]) == 0:
 			var session: Object = world.get(&"session")
 			if session != null and session.has_method(&"submit_sim_command"):
 				session.call(&"submit_sim_command", int(hit.get("slot", 0)), &"site_dungeon_progress",
 					{site_id = String(st.site_id), action = "slay", arg = String(p[0])})
 		return
+
+
+static func _is_boss_pack(plan: Dictionary, key: String) -> bool:
+	for pk: Variant in (plan.get("occupants", {}) as Dictionary).get("packs", []):
+		if pk is Dictionary and String((pk as Dictionary).get("role", "")) == "boss" and SiteDungeonSave.pack_key(pk) == key:
+			return true
+	return false
 
 
 ## Every occupant bestiary standing in a site level (for the loot wiring and the combat frame).
@@ -512,8 +629,8 @@ func unmount(slot: int) -> void:
 
 ## Waits for every worker and frees every mounted level (the world is being rebuilt or freed).
 func clear() -> void:
-	for k: Vector2i in _pending.keys():
-		_drain(k.x)
+	for s: Variant in _pending.keys():
+		_drain(int(s))
 	for s: Variant in slots.keys():
 		unmount(int(s))
 
@@ -600,6 +717,8 @@ func banner(slot: int, room_id: String, player_slot := 0) -> Dictionary:
 	b["after_line"] = SiteAfterLive.banner_line(world.get(&"session"), String(st.site_id)) if int(st.level) == 0 and room_id == String((st.built as Dictionary).get("entry", "")) else ""   # cloud DB life after
 	b["level"] = int(st.level)
 	b["room_id"] = room_id
+	b["kind_label"] = SiteSize.label(st.plan)          # cloud DB: the kind and its size band ("An ice cavern, a delve")
+	b["size_band"] = SiteSize.band(st.plan)
 	return b
 
 
@@ -641,6 +760,17 @@ func nearest_use(slot: int, w: Vector3) -> Dictionary:
 		if d <= POINT_REACH_M and d < bd:
 			bd = d
 			best = {kind = "s", id = "s|" + String(id), pos = p}
+	# cloud DB: the boss's points (DbBossLive.use_points), id "b|<point id>"
+	var bl: Variant = (slots[slot] as Dictionary).get("boss", null)
+	if bl is DbBossLive and is_instance_valid(bl):
+		var bps := (bl as DbBossLive).use_points()
+		var bids := bps.keys()
+		bids.sort()
+		for id: Variant in bids:
+			var d := (bps[id] as Vector3).distance_to(w)
+			if d <= POINT_REACH_M and d < bd:
+				bd = d
+				best = {kind = "b", id = "b|" + String(id), pos = bps[id]}
 	var lps: Dictionary = built.get("link_points", {})
 	var lids := lps.keys()
 	lids.sort()
@@ -698,6 +828,8 @@ func use_prompt(slot: int, u: Dictionary) -> String:
 		if String(sp.get("kind", "")) == "puzzle" and save != null:
 			solved = save.is_puzzle_solved(String(slots[slot].site_id), String(sp.ref))
 		return SiteLive.prompt(sp, solved)
+	if String(u.kind) == "b" and (slots[slot] as Dictionary).get("boss", null) is DbBossLive:
+		return (slots[slot].boss as DbBossLive).prompt(String(u.id).substr(2))   # cloud DB
 	if String(u.kind) == "link":
 		var t := link_target(slot, String(u.id))
 		return "[E] %s to level %d" % ["Climb" if int(t.get("level", 0)) < int(slots[slot].level) else "Go down", int(t.get("level", 0)) + 1]
@@ -759,6 +891,11 @@ static func point_steps(save: SiteDungeonSave, plan: Dictionary, built: Dictiona
 func use_point(slot: int, point_id: String, player_slot: int, from_room := "") -> Dictionary:
 	if not slots.has(slot):
 		return {ok = false, why = "no_site", opened = [], events = [], results = []}
+	if point_id.begins_with("b|"):   # cloud DB: the boss's book, survivor, anchors and other ways out
+		var bl: Variant = (slots[slot] as Dictionary).get("boss", null)
+		if bl is DbBossLive and is_instance_valid(bl):
+			return (bl as DbBossLive).use(point_id.substr(2), player_slot)
+		return {ok = false, why = "no_boss", opened = [], events = [], results = []}
 	if point_id.begins_with("s|"):
 		# the interact key alone: the first press looks; on a puzzle with a force way, each later press is one
 		# strike at it (noise) until it gives. Its other verbs need the puzzle panel (REACH.md, for the PC UI lane).
@@ -777,7 +914,8 @@ func use_point(slot: int, point_id: String, player_slot: int, from_room := "") -
 	var session: Object = world.get(&"session")
 	var save := save_of(session)
 	var ps := point_steps(save, st.plan, st.built, player_slot, point_id, from_room)
-	var out := {ok = bool(ps.ok), why = String(ps.why), opened = [], events = [], results = []}
+	ps = SiteLoot.tool_steps(session, st.plan, st.built, player_slot, point_id, ps)   # cloud DB loot: the key ring, the grapnel
+	var out := {ok = bool(ps.ok), why = String(ps.why), opened = [], events = [], results = [], text = String(ps.get("text", ""))}
 	if not bool(ps.ok):
 		return out
 	for step: Array in ps.steps:

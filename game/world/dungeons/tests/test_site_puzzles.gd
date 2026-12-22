@@ -1,5 +1,5 @@
 extends SceneTree
-## Site dungeon puzzles (docs/cloud/s/PUZZLES.md): plans dungeons of all 13 kinds at tiers 1-6 over several seeds,
+## Site dungeon puzzles (docs/cloud/s/PUZZLES.md): plans dungeons of all 25 kinds at tiers 1-6 over several seeds,
 ## generates their puzzles, and proves every one honest with SitePuzzleSolver.check: a non-skip way that, replayed
 ## through SitePuzzles.act by player commands only, ends solved; the logic way the shortest the search finds; a priced
 ## skip that always opens; a force, skill or magic way on every main-way puzzle; every clue and key in a room reached

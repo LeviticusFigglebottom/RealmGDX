@@ -3011,6 +3011,26 @@
    ]
   },
   {
+   "id": "dungeons.db.bosses",
+   "match": "dungeons/db/bosses.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dungeons.boss_text",
+   "match": "themes/*/dungeons/boss_text.json",
+   "collections": []
+  },
+  {
+   "id": "dungeons.db.loot_rules",
+   "match": "dungeons/db/loot_rules.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dungeons.loot",
+   "match": "themes/*/dungeons/loot.json",
+   "collections": []
+  },
+  {
    "id": "dungeons.play_space",
    "match": "dungeons/play_space.json",
    "collections": []
@@ -3018,6 +3038,32 @@
   {
    "id": "dungeons.puzzle_rules",
    "match": "dungeons/puzzle_rules.json",
+   "collections": []
+  },
+  {
+   "id": "dungeons.delve_settings",
+   "match": "dungeons/db/delve_settings.json",
+   "collections": [
+    {
+     "path": "settings",
+     "kind": "map",
+     "required": ["wits", "numbers", "damage", "tells", "supplies"]
+    }
+   ]
+  },
+  {
+   "id": "dungeons.db.after_rules",
+   "match": "dungeons/db/after_rules.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dungeons.after",
+   "match": "themes/*/dungeons/after.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dungeons.delve_text",
+   "match": "themes/*/dungeons/delve_text.json",
    "collections": []
   },
   {

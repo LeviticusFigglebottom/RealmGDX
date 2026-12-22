@@ -57,6 +57,9 @@ const DEV_SHORTCUT_ARG := "--dev-shortcuts"
 @export var prefs_dir := ""
 ## Enable host AutosaveManager rotating ring (disabled automatically in --test-sweep / --check-boot).
 @export var enable_autosave := true
+## P1 perf: an autosave is read off the session at once and written on a worker, so play does not stop for it. Off in
+## headless runs: their checks read the file the moment the call returns (test_autosave_background covers the worker).
+var autosave_behind_play := DisplayServer.get_name() != "headless"
 ## Opt-in toggle for legacy village-square booth props (false by default for a clean Belorgard Village Green).
 @export var show_legacy_kiosk_props := false
 
@@ -714,6 +717,7 @@ func prepare_for_teardown() -> void:
 	if is_inside_tree() and get_tree() != null and get_tree().paused:
 		get_tree().paused = false
 
+	AutosaveManager.settle_all()          # P1 perf: a save being written behind play is on disk before this valley goes
 	if autosave_manager != null and autosave_manager.autosave_completed.is_connected(_on_autosave_completed):
 		autosave_manager.autosave_completed.disconnect(_on_autosave_completed)
 
@@ -1598,8 +1602,15 @@ func _plan_defeat() -> void:
 func _wake_from_defeat() -> void:
 	if defeat_plan.is_empty():
 		_plan_defeat()
-	last_defeat = _ValleyDefeat.apply(defeat_plan, player_actor, session, local_slot, living_clock)
+	var fall := DelveLive.fall_story(self, defeat_plan)   # cloud DB: a fall in a site dungeon becomes the place's story
+	if not fall.is_empty():
+		defeat_plan = fall
+	last_defeat = _ValleyDefeat.apply(defeat_plan, player_actor, session, local_slot, null)
+	# The hours pass as a night's rest does, the sky with the Chronicle. (Only the Chronicle went on: "Hours have
+	# passed" stood under a clock that had moved four minutes.)
+	ValleyLawLife.pass_minutes(self, int(last_defeat.get("hours", 0)) * 60)
 	defeat_plan = {}
+	DelveLive.after_fall(self, last_defeat)   # cloud DB: out by the mouth, remembered
 	if hud != null:
 		hud.show_toast(String(last_defeat.get("text", "You get back on your feet.")))
 		if String(last_defeat.get("wound_text", "")) != "":
@@ -1757,9 +1768,10 @@ func _process(dt: float) -> void:
 			or (_wild_foes() != null and _wild_foes().is_player_in_combat(local_slot))
 		autosave_manager.set_slot_blocked(local_slot, AutosaveManager.BLOCK_COMBAT, combat_busy)
 		autosave_manager.tick_timer(dt, session.game_session)
-		if autosave_manager.has_pending() and autosave_manager.can_trigger_now():
+		if autosave_manager.has_pending() and autosave_manager.can_trigger_now() and not _save_may_wait():
 			autosave_manager.flush_pending(session.game_session, {
 				"label": "%s (Autosave)" % session.settlement_name(),
+				"background": autosave_behind_play,
 			})
 
 	_hud_accum += dt
@@ -2219,6 +2231,26 @@ func _on_autosave_completed(result: Dictionary) -> void:
 	last_autosave_result = result.duplicate(false)
 
 
+## A save asked for by the clock or a deed waits for him to stand still (reading the session takes about a tenth of a second,
+## which shows in a ride), a minute and a half at most. Fights hold every save already (BLOCK_COMBAT). What he does himself
+## (a journey, a night's sleep, a dungeon's door, a quicksave) is written there and then.
+const SAVE_WAITS_S := 90.0
+var _rest_at := Vector3.INF
+var _rest_since := 0.0
+
+func _save_may_wait() -> bool:
+	if not autosave_behind_play or player_actor == null or not is_instance_valid(player_actor):
+		return false
+	var asked := autosave_manager.pending_info()
+	if bool(asked.get("force_bypass_gap", false)) or autosave_manager.get_clock_s() - float(asked.get("requested_at_s", 0.0)) > SAVE_WAITS_S:
+		return false
+	var now := autosave_manager.get_clock_s()       # by where he is, not by his velocity: in the saddle that is nothing
+	if player_actor.global_position.distance_to(_rest_at) > 0.4:
+		_rest_at = player_actor.global_position
+		_rest_since = now
+	return now - _rest_since < 1.0
+
+
 func request_valley_autosave(trigger: String, label: String = "", flush_now: bool = true, opts: Dictionary = {}) -> Dictionary:
 	if autosave_manager == null or session == null or session.game_session == null or not enable_autosave or is_automated_mode():
 		return {"ok": false, "saved": false, "reason": "disabled"}
@@ -2241,6 +2273,7 @@ func flush_valley_autosave(label: String = "", opts: Dictionary = {}) -> Diction
 	if autosave_manager == null or session == null or session.game_session == null or not enable_autosave or is_automated_mode():
 		return {"ok": false, "saved": false, "reason": "disabled"}
 	var fl_opts := opts.duplicate(true)
+	fl_opts["background"] = bool(opts.get("background", autosave_behind_play))
 	if label != "":
 		fl_opts["label"] = label
 	return autosave_manager.flush_pending(session.game_session, fl_opts)
@@ -2291,29 +2324,45 @@ func action_toggle_dungeon(restoring := false) -> void:
 	_close_road_encounter_if_open()
 	_close_wilderness_site_if_open()
 	_in_dungeon = not _in_dungeon
+	var lt := Time.get_ticks_usec()         # P1 perf: the way in by its parts (LoadTrace, tools/perf/descent_perf.gd)
 	if player_ctrl != null:
 		player_ctrl.enter_interior(world.dungeon_view if _in_dungeon else null)
 	var by_mouth := SettlementEntrances.bound_for(self) if _in_dungeon else SettlementEntrances.leave(self)   # B1: a mouth's own dungeon
 	if _in_dungeon:
 		world.teleport_player(player_actor, SettlementEntrances.way_in(self, world.dungeon_entrance_world()))
+		LoadTrace.add("enter.place", lt)
+		lt = Time.get_ticks_usec()
 		if audio_bridge != null and is_instance_valid(audio_bridge):
 			audio_bridge.set_biome_ambience("dungeon", 0.0 if is_automated_mode() else 1.0, SoundBank.DEFAULT_AMBIENCE_DB)
 		if caption_strip != null and is_instance_valid(caption_strip):
 			caption_strip.set_dark_override(true, false)
+		LoadTrace.add("enter.sound", lt)
+		lt = Time.get_ticks_usec()
 		apply_site_mood(false)
+		LoadTrace.add("enter.mood", lt)
+		lt = Time.get_ticks_usec()
 		apply_live_weather_to_scene()
+		LoadTrace.add("enter.weather", lt)
+		lt = Time.get_ticks_usec()
 		_refresh_orchestrator_context()
+		LoadTrace.add("enter.context", lt)
+		lt = Time.get_ticks_usec()
 		if hud_orchestrator != null:
 			hud_orchestrator.update_music_context(_build_valley_music_context(), 0.0)
 			hud_orchestrator.set_music_mood(AdaptiveMusicDirector.STATE_DUNGEON_TENSION, 0.0 if is_automated_mode() else 1.2, "valley_dungeon_enter", false)
+		LoadTrace.add("enter.music", lt)
+		lt = Time.get_ticks_usec()
 		if hud != null:
 			hud.refresh(session, world, current_camera_label(), _in_dungeon)
 			if not restoring:
 				hud.show_toast(SettlementEntrances.enter_line(self, "You go down into the Hollowbone Barrow."))  # B1: the site gone in by
 		_site_room = ""
 		_site_level_visited()
+		LoadTrace.add("enter.hud", lt)
+		lt = Time.get_ticks_usec()
 		if not restoring:
 			request_valley_autosave(AutosaveManager.TRIGGER_DUNGEON_ENTRY, "Entered %s" % dungeon_place_name(), true)
+		LoadTrace.add("enter.save", lt)
 	else:
 		var p := world.world_pos(Vector3(world.anchors.dungeon_portal))
 		world.teleport_player(player_actor, by_mouth.get("pos", p + Vector3(-1.5, 0.3, 0.0)))  # B1: out by the mouth gone in by, facing out
@@ -2400,8 +2449,8 @@ func _site_burn_tick(slot: int) -> void:
 	_hud_last_sig = ""
 
 
-## Dungeon levels are built on workers long before he is at their door: outside, the nearest mouth's from MOUTH_AHEAD_M off
-## (a horse at a run needs some 15 s for it); inside, those behind the ways out of the level he is in. Twice a second.
+## A dungeon's first level is built on a worker long before he is at its mouth: from MOUTH_AHEAD_M off (a horse at a run
+## needs some 15 s for it). Twice a second. Inside, ValleySiteDungeons.prefetch_links does the same for the stairs.
 const MOUTH_AHEAD_M := 180.0
 var _ahead_t := 0.0
 
@@ -2413,10 +2462,7 @@ func _dungeon_ahead_tick(dt: float) -> void:
 	_ahead_t = 0.5
 	var pos := player_actor.global_position
 	if ValleyWorld.in_dungeon(pos):
-		var slot := site_dungeon_slot_here()
-		if slot > 0:
-			world.site_dungeons.look_ahead(slot, pos)
-		return
+		return                                    # below, the stairs see to it (prefetch_links in the trap tick)
 	var best := -1
 	var bd := MOUTH_AHEAD_M
 	for e: Dictionary in SettlementEntrances.entrances_of(self):
@@ -2486,15 +2532,19 @@ func site_dungeon_interact() -> bool:
 	if u.is_empty():
 		return false
 	if String(u.kind) == "link":
-		var r := sd.take_link(slot, String(u.id))
-		if bool(r.ok) and (r.at as Vector3).is_finite():
-			world.teleport_player(player_actor, r.at as Vector3)
-			_site_room = ""
-			apply_site_mood()
-			_site_level_visited()
+		var link := String(u.id)
+		SiteDescent.go(self, slot, int(sd.link_target(slot, link).get("level", -1)), String(sd.banner(slot, sd.room_at(slot, pos), local_slot).get("title", "")), func() -> void:
+			var r := sd.take_link(slot, link)
+			if bool(r.ok) and (r.at as Vector3).is_finite():
+				world.teleport_player(player_actor, r.at as Vector3)
+				_site_room = ""
+				apply_site_mood()
+				_site_level_visited())
 		return true
 	var res := sd.use_point(slot, String(u.id), local_slot, sd.room_at(slot, pos))
 	if String(u.id).begins_with("reward:") and bool(res.get("ok", false)):
+		if SiteLoot.on_reward(self, slot, res):   # cloud DB loot: the find said, a chart's site on the map; no old chest
+			return true
 		var st: Dictionary = sd.slots[slot]
 		valley_gear.open_find("%s|%s" % [String(st.site_id), String(u.id)], int(((st.built.mission_points as Dictionary).get(String(u.id), {}) as Dictionary).get("tier", 1)))
 		return true
@@ -2529,6 +2579,10 @@ func _site_level_visited() -> void:
 		return
 	var st := world.site_dungeons.state(slot)
 	session.submit_sim_command(local_slot, &"site_dungeon_progress", {site_id = String(st.site_id), action = "visit_level", arg = int(st.level)})
+	DelveLive.on_level(self)   # cloud DB: the delve setting's supplies on a level reached first
+	var lantern := SiteLoot.lantern_line(session, local_slot, st.plan, int(st.level))   # cloud DB loot: the lantern's tell
+	if lantern != "" and hud != null:
+		hud.show_toast(lantern)
 	site_dungeon_room_tick(1.0)
 
 
@@ -2541,6 +2595,7 @@ func site_dungeon_room_tick(dt: float) -> String:
 	var slot := site_dungeon_slot_here()
 	if slot < 0:
 		return ""
+	world.site_dungeons.prefetch_links(slot, player_actor.global_position)   # the next level builds while they near its stair
 	var rid := world.site_dungeons.room_at(slot, player_actor.global_position)
 	if rid == "" or rid == _site_room:
 		return _site_room
@@ -2550,6 +2605,8 @@ func site_dungeon_room_tick(dt: float) -> String:
 		var line := "%s: %s" % [String(b.get("title", "")), String(b.get("room_label", ""))]
 		if String(b.get("era_line", "")) != "":
 			line += ". " + String(b.era_line)
+			if String(b.get("kind_label", "")) != "" and int(b.get("level", -1)) == 0:
+				line = line.trim_suffix(".") + ". " + String(b.kind_label) + "."   # cloud DB: the kind and its size, once, at the way in
 		if String(b.get("after_line", "")) != "":
 			line += " " + String(b.after_line)   # cloud DB life after: what the place has become since
 		hud.show_toast(line)
@@ -2964,7 +3021,14 @@ func interact_prompt() -> String:
 		"deeds_stall":
 			return "[E] %s" % ThemeData.word("prompt.stall", "Trade at the stall")
 		"dungeon_mouth":
-			return SiteAfterLive.mouth_prompt(session, String(world.site_dungeons.site_for_slot(int((t.get("rec", {}) as Dictionary).get("slot", 0))).get("site_id", "")) if world.site_dungeons != null else "", "[E] Go down into the %s" % String(t.get("name", "dark")))  # cloud DB life after
+			var dm_rec: Dictionary = t.get("rec", {}) as Dictionary
+			var dm: Dictionary = world.site_dungeons.site_for_slot(int(dm_rec.get("slot", 0))) if world.site_dungeons != null else {}
+			var dm_site := String(dm.get("site_id", ""))
+			# cloud DB: one place, one name (the plan's title, as the banner has it; the POI's name only when there is no
+			# plan); life after (what became of the place); the reading (signs; kind and size band from SiteSize; danger)
+			var dm_go := "[E] Go down into %s" % SiteDungeonStory.title_name(dm.plan, dm.get("near", {})) if not dm.is_empty() \
+				else "[E] Go down into the %s" % String(t.get("name", "dark"))
+			return SiteAfterLive.mouth_prompt(session, dm_site, dm_go) + DelveLive.mouth_line(self, dm_rec)
 		"deeds_stall_shut":
 			return "[E] %s" % ThemeData.word("prompt.stall_shut", "Look over the stall")
 		"realm_arrival":
@@ -3090,14 +3154,29 @@ func action_context_interact() -> void:
 	elif act == &"rest":
 		action_rest_tavern()
 	elif act == &"forge":
-		session.surfaces.submit(local_slot, &"day_labour", {workplace = &"smithy"})
-		session.surfaces.flush()
-		if hud_orchestrator != null:
-			hud_orchestrator.play_ui_foley(&"coin_clink")
-		if hud != null:
-			hud.show_toast("You put in a shift at the forge. The smith pays you, and the work goes to market.")
+		action_forge_shift()
 	# WS3: with nothing in reach the key does nothing (it used to buy a measure of grain unseen; the market stall's
 	# card sells grain now).
+
+
+## A shift at the smithy's forge, as the HUD's "Work at the Smithy" offers it. The session's router holds the one
+## rule (ValleySkillLessons "shift": once, then not until the dawn after it ends); taken, the wage is paid once and
+## the skills provider runs the clock on by the shift's hours; refused, the toast says why and when.
+func action_forge_shift() -> Dictionary:
+	if session == null:
+		return {"ok": false}
+	var r := session.submit_sim_command(local_slot, &"day_labour", {workplace = &"smithy"})
+	var res: Dictionary = r.get("result", {}) if r.get("result") is Dictionary else {}
+	if not bool(r.get("ok", false)):
+		if hud != null:
+			hud.show_toast(String(res.get("text", "The smith has no work for you just now.")))
+		return r
+	if hud_orchestrator != null:
+		hud_orchestrator.play_ui_foley(&"coin_clink")
+	if hud != null:
+		var hrs := int((ValleySurfaces.WORKPLACES[&"smithy"] as Dictionary)["hours"])
+		hud.show_toast("You put in a %d-hour shift at the forge. The smith pays you, and the work goes to market." % hrs)
+	return r
 
 
 ## What the interact key's old fallback does at `pos` when nothing is picked: &"barrow" (the stair down), &"rest"

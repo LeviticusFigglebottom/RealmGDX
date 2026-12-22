@@ -12,7 +12,8 @@ extends SceneTree
 ##   BT6 the delve setting is a parameter: with delve_settings.json its rows are read (supplies, defeat hours),
 ##       without it the bots play the place as it is
 ##   BT7 a kill counts toward the struck body's own pack (ValleySiteDungeons._on_site_hit): a guard of the boss's own
-##       species falling is not "boss slain" (the bots found it: by plan order alone the first guard counted to the boss)
+##       species falling is not "boss slain" (the bots found it too: by plan order alone the first guard counted to the
+##       boss; the bosses part's fix keys it on the body's id, this keeps it from coming back)
 ## godot --headless --path game --script res://world/dungeons/db/tests/test_db_bots.gd
 
 var _passed := 0
@@ -167,10 +168,11 @@ func _own_pack() -> void:
 	var bus := _Bus.new()
 	w.session = bus
 	var sd := ValleySiteDungeons.new(w)
-	var rows := [{id = "o1", pack_key = "0/R2/ghast", species = "ghast", role = "boss"},
-		{id = "o2", pack_key = "0/R4/ghast", species = "ghast", role = "guard"}]
-	sd.slots[1] = {site_id = "s", occupants = rows, pack_bodies = ValleySiteDungeons.field_roster(rows, []).pack_bodies}
-	sd._on_site_hit({defeated = true, target_kind = "ghast", target_id = "site_o2", slot = 0}, 1)
+	var rows := [{id = "0/R2/ghast#0", pack_key = "0/R2/ghast", species = "ghast", role = "boss"},
+		{id = "0/R4/ghast#0", pack_key = "0/R4/ghast", species = "ghast", role = "guard"}]
+	var plan := {occupants = {packs = [{level = 0, room = "R2", species = "ghast", role = "boss"}, {level = 0, room = "R4", species = "ghast", role = "guard"}]}}
+	sd.slots[1] = {site_id = "s", plan = plan, occupants = rows, pack_bodies = ValleySiteDungeons.field_roster(rows, []).pack_bodies}
+	sd._on_site_hit({defeated = true, target_kind = "ghast", target_id = "site_0/R4/ghast#0", slot = 0}, 1)
 	var first := String((bus.sent[0] as Array)[2].arg) if not bus.sent.is_empty() else ""
 	# planted: a hit that names no body of the level falls back to the plan's order (the boss's pack first)
 	sd.slots[1].pack_bodies = ValleySiteDungeons.field_roster(rows, []).pack_bodies

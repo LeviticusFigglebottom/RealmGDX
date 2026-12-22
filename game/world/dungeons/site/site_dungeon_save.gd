@@ -18,8 +18,10 @@ const SHARED_FLAGS := ["shortcut_opened", "boss_slain", "cleared"]
 const SLOT_SETS := ["keys_taken", "secrets_found", "rewards_taken", "packs_slain"]
 const SLOT_INT_SETS := ["levels_visited"]
 ## Cloud S (puzzles, clues): sets written only when they hold something, so a save without them stays byte-equal.
-const SHARED_OPT_SETS := ["puzzles_solved", "puzzles_skipped"]
-const SLOT_OPT_SETS := ["clues_read"]
+## cloud DB: delve_falls (falls the place remembers), boss_end (how its boss was settled); delve_marks (supplies found,
+## falls of this player, DelveRecord), boss_known (where its boss's weakness was learnt)
+const SHARED_OPT_SETS := ["puzzles_solved", "puzzles_skipped", "delve_falls", "boss_end"]
+const SLOT_OPT_SETS := ["clues_read", "delve_marks", "boss_known"]
 const STAGES := ["", "open", "done"]
 
 var shared: Dictionary = {}          # site_id -> {SHARED_SETS: Array[String], SHARED_FLAGS: int 0/1}
@@ -27,6 +29,10 @@ var slots: Dictionary = {}           # player_slot (int) -> {site_id -> {SLOT_SE
 ## Cloud DB life after (SiteAfterLive): {day, sites: {site_id -> row}}; written as DUNG[255] `after` only when a site
 ## has a row, so a save without it stays byte-equal.
 var after: Dictionary = {}
+## Cloud DB loot (SiteLootBook, docs/cloud/db/LOOT.md): uniques and keepsakes taken, boss hoards granted (255) and
+## per slot keepsake promises, charts, the key ring's spent locks. Written as "loot" only when not empty.
+var loot_world: Dictionary = {}
+var loot_slots: Dictionary = {}      # player_slot (int) -> SiteLootBook slot row
 
 
 ## Registers the adapter on `session.game_session` (idempotent); null when the session has none.
@@ -248,7 +254,7 @@ func _cleared_events(site_id: String, plan: Dictionary) -> Array:
 		has_boss = has_boss or role == "boss"
 		if role != "wander" and not (st.packs_slain as Array).has(pack_key(pk)):
 			return []
-	if has_boss and int(st.boss_slain) == 0:
+	if has_boss and int(st.boss_slain) == 0 and not boss_settled(site_id):
 		return []
 	st.cleared = 1
 	return ["cleared"]
@@ -273,6 +279,9 @@ func save_shared_dict() -> Dictionary:
 	var aft := SiteAfter.canon(after)   # cloud DB life after: only when a site has a row
 	if not aft.is_empty():
 		out["after"] = aft
+	var lw := SiteLootBook.canon_world(loot_world)   # cloud DB loot: only when something was found
+	if not lw.is_empty():
+		out["loot"] = lw
 	return out
 
 
@@ -280,6 +289,7 @@ func load_shared_dict(d: Variant) -> Dictionary:
 	if not (d is Dictionary):
 		return {"ok": false, "error": "DUNG[255].site_dungeons is not a Dictionary"}
 	var dd: Dictionary = d
+	loot_world = SiteLootBook.clean_world(dd.get("loot", {}))   # cloud DB loot
 	if dd.is_empty():
 		shared = {}
 		after = {}
@@ -312,15 +322,24 @@ func to_dict(player_slot: int) -> Dictionary:
 		row["stage"] = String((mine[id] as Dictionary).get("stage", ""))
 		_canon_opt(mine[id], row, SLOT_OPT_SETS)
 		sites[String(id)] = row
-	if sites.is_empty():
+	var ls := SiteLootBook.canon_slot(loot_slots.get(player_slot, {}))   # cloud DB loot
+	if sites.is_empty() and ls.is_empty():
 		return {}
-	return {"schema_version": SCHEMA_VERSION, "sites": sites}
+	var out := {"schema_version": SCHEMA_VERSION, "sites": sites}
+	if not ls.is_empty():
+		out["loot"] = ls
+	return out
 
 
 func from_dict(player_slot: int, d: Variant) -> Dictionary:
 	if not (d is Dictionary):
 		return {"ok": false, "error": "DUNG[%d].site_dungeons is not a Dictionary" % player_slot}
 	var dd: Dictionary = d
+	var ls := SiteLootBook.clean_slot(dd.get("loot", {}))   # cloud DB loot
+	if ls.is_empty():
+		loot_slots.erase(player_slot)
+	else:
+		loot_slots[player_slot] = ls
 	if dd.is_empty():
 		slots.erase(player_slot)
 		return {"ok": true, "error": ""}
@@ -346,8 +365,14 @@ func from_dict(player_slot: int, d: Variant) -> Dictionary:
 ## A canonical hash of the whole state (tests: equal state, equal hash).
 func state_hash() -> String:
 	var parts := {"shared": save_shared_dict()}
-	for s: Variant in _sorted(slots.keys()):
-		parts[str(s)] = to_dict(int(s))
+	var ids := slots.keys()
+	for ls: Variant in loot_slots.keys():   # cloud DB loot: a slot with loot rows only
+		if not ids.has(ls):
+			ids.append(ls)
+	for s: Variant in _sorted(ids):
+		var d := to_dict(int(s))
+		if not d.is_empty():
+			parts[str(s)] = d
 	return JSON.stringify(parts, "", true).sha256_text()
 
 
@@ -457,3 +482,64 @@ static func _sorted(keys: Array) -> Array:
 	var a := keys.duplicate()
 	a.sort()
 	return a
+
+
+# ------------------------------------------------------------------ cloud DB: bosses (docs/cloud/db/BOSSES.md)
+
+## `player_slot` learnt the weakness of `site_id`'s boss from `source` (rumour, book, survivor): theirs alone.
+func learn_boss(player_slot: int, site_id: String, source: String) -> Dictionary:
+	if not is_valid_slot(player_slot) or site_id == "" or source == "":
+		return _r(false, false)
+	var st := _slot_site(player_slot, site_id)
+	if not st.has("boss_known"):
+		st["boss_known"] = []
+	return _r(true, _add(st["boss_known"], source))
+
+
+## Where `player_slot` learnt the weakness of `site_id`'s boss ([] = not at all).
+func boss_known(player_slot: int, site_id: String) -> Array:
+	return (slot_state(player_slot, site_id).get("boss_known", []) as Array)
+
+
+## How `site_id`'s boss was settled other than by the sword, as tags: an ending id, "sealed@<day>" (shut in to
+## starve), "starved" (it did). One ending a boss: a second, or one after it was slain, is refused (`tag` "starved"
+## follows "sealed@" only). `pack_key` (the boss pack) is marked dealt with unless the tag is a seal; `slain` also
+## marks the boss slain (the story's boss_slain event follows). `forfeit_room`: the boss reward room is emptied.
+func end_boss(player_slot: int, site_id: String, tag: String, pack_key_s: String, slain: bool, forfeit_room: String, plan: Dictionary = {}) -> Dictionary:
+	if not is_valid_slot(player_slot) or site_id == "" or tag == "" or pack_key_s == "":
+		return _r(false, false)
+	var st := _site(site_id)
+	var tags: Array = st.get("boss_end", [])
+	var sealed := tags.any(func(t: Variant) -> bool: return String(t).begins_with("sealed@"))
+	if int(st.boss_slain) != 0 or (not tags.is_empty() and not (tag == "starved" and sealed and not tags.has("starved"))):
+		return _r(false, false)
+	if tag == "starved" and not sealed:
+		return _r(false, false)
+	if not st.has("boss_end"):
+		st["boss_end"] = []
+	_add(st["boss_end"], tag)
+	var ev: Array = ["boss_ended"]
+	if tag.begins_with("sealed@"):
+		return _r(true, true, ev)
+	_add(st.packs_slain, pack_key_s)
+	_add(_slot_site(player_slot, site_id).packs_slain, pack_key_s)
+	if forfeit_room != "":
+		_add(st.rewards_looted, forfeit_room)
+	if slain:
+		st.boss_slain = 1
+		ev.append("boss_slain")
+	ev.append_array(_cleared_events(site_id, plan))
+	return _r(true, true, ev)
+
+
+## The tags of `site_id`'s boss ending ([] when it has none).
+func boss_end_tags(site_id: String) -> Array:
+	return (site_state(site_id).get("boss_end", []) as Array)
+
+
+## True when the boss of `site_id` was settled without being slain (gone, or starved), not merely sealed in.
+func boss_settled(site_id: String) -> bool:
+	for t: Variant in boss_end_tags(site_id):
+		if not String(t).begins_with("sealed@"):
+			return true
+	return false

@@ -41,7 +41,19 @@
   "constructs": "old constructs",
   "smugglers": "smugglers",
   "elementals": "fire spirits",
-  "great_beast": "a great beast"
+  "great_beast": "a great beast",
+  "house_dead": "the house's own dead",
+  "dragon_brood": "a dragon and its brood",
+  "wild_pack": "a hunting pack",
+  "swarm": "a swarm",
+  "gaolers": "gaolers for hire",
+  "forgotten": "the forgotten prisoners",
+  "sea_raiders": "sea raiders",
+  "haunting": "the haunting household",
+  "frost_folk": "the frost-folk",
+  "fey_court": "the fey court",
+  "siege_dead": "the siege dead",
+  "wardens": "the order's wardens"
  },
  "purposes": {},
  "secrets": {

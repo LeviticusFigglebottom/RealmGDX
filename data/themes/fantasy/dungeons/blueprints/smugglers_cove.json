@@ -1,0 +1,3363 @@
+{
+ "format": "realm-dungeon-blueprints",
+ "schema_version": 1,
+ "kind": "smugglers_cove",
+ "props": {
+  "cove_cask_stack": {
+   "size": [
+    2.0,
+    1.0,
+    1.6
+   ],
+   "blocks": true,
+   "cover": "high",
+   "light": false,
+   "climb": false
+  },
+  "cove_net_rack": {
+   "size": [
+    2.4,
+    0.4,
+    1.8
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "cove_mooring_post": {
+   "size": [
+    0.5,
+    0.5,
+    1.2
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false
+  },
+  "cove_wreck_hull": {
+   "size": [
+    5.0,
+    3.0,
+    2.5
+   ],
+   "blocks": true,
+   "cover": "high",
+   "light": false,
+   "climb": true
+  },
+  "cove_quay_edge": {
+   "size": [
+    4.0,
+    1.0,
+    0.0
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false
+  }
+ },
+ "programme": {
+  "built_for": "the tide's caves, improved by free-traders with a quay, stores cut into the rock and a stair up to somewhere respectable",
+  "rooms": [
+   {
+    "purpose": "cliff_stair",
+    "count": [
+     1,
+     1
+    ],
+    "zone": "entry",
+    "roles": [
+     "entrance"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "tidal_quay",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "hall"
+    ]
+   },
+   {
+    "purpose": "contraband_store",
+    "count": [
+     1,
+     3
+    ],
+    "zone": "any",
+    "roles": [
+     "room"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "rum_cellar",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "any",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "lookout_gallery",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "net_loft",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "any",
+    "roles": [
+     "room",
+     "side"
+    ]
+   },
+   {
+    "purpose": "counting_room",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "hidey_hole",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "any",
+    "roles": [
+     "side"
+    ]
+   },
+   {
+    "purpose": "excise_cache",
+    "count": [
+     0,
+     3
+    ],
+    "zone": "deep",
+    "roles": [
+     "reward"
+    ]
+   },
+   {
+    "purpose": "captains_cabin",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "key"
+    ]
+   },
+   {
+    "purpose": "boom_chain_winch",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "lever"
+    ]
+   },
+   {
+    "purpose": "captains_landing",
+    "count": [
+     1,
+     1
+    ],
+    "zone": "deep",
+    "roles": [
+     "boss"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "false_wall_store",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "secret"
+    ]
+   },
+   {
+    "purpose": "rope_stair",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "stair_up",
+     "stair_down"
+    ]
+   },
+   {
+    "purpose": "sea_tunnel",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "stair_up",
+     "stair_down"
+    ]
+   },
+   {
+    "purpose": "wreck_berth",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "set_piece"
+    ]
+   }
+  ],
+  "near": [
+   [
+    "counting_room",
+    "captains_cabin"
+   ],
+   [
+    "rum_cellar",
+    "contraband_store"
+   ],
+   [
+    "boom_chain_winch",
+    "tidal_quay"
+   ],
+   [
+    "excise_cache",
+    "captains_landing"
+   ]
+  ],
+  "far": [
+   [
+    "captains_landing",
+    "cliff_stair"
+   ],
+   [
+    "false_wall_store",
+    "cliff_stair"
+   ]
+  ],
+  "reuse": {
+   "sea_raiders": {
+    "counting_room": "plunder_tally",
+    "net_loft": "pirate_bunks"
+   },
+   "drowned": {
+    "rum_cellar": "drowned_cellar",
+    "tidal_quay": "drowned_quay"
+   }
+  }
+ },
+ "blueprints": [
+  {
+   "id": "cove_cliff_stair",
+   "kinds": [
+    "smugglers_cove"
+   ],
+   "purposes": [
+    "cliff_stair"
+   ],
+   "roles": [
+    "entrance"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "lantern_post",
+     "at": "wall"
+    },
+    {
+     "prop": "cove_mooring_post",
+     "at": "wall"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.1,
+      0.1
+     ],
+     "kind": "lantern",
+     "h": 1.8
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "lantern_hook"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "cove_net_rack",
+      "crate",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "smugglers": {
+      "add": [
+       {
+        "prop": "crate",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "barrel",
+        "at": "wall",
+        "min_side": 9.5
+       }
+      ]
+     },
+     "sea_raiders": {
+      "add": [
+       {
+        "prop": "weapon_rack",
+        "at": "wall"
+       },
+       {
+        "prop": "cove_cask_stack",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "drowned": {
+      "add": [
+       {
+        "prop": "flood_weed",
+        "at": "wall"
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "The stair cut down from the cliff, a rope rail, a lantern hook, and the sea loud below."
+  },
+  {
+   "id": "cove_tidal_quay",
+   "kinds": [
+    "smugglers_cove"
+   ],
+   "purposes": [
+    "tidal_quay"
+   ],
+   "roles": [
+    "hall"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     16
+    ],
+    "d": [
+     9,
+     16
+    ],
+    "h": [
+     4.0,
+     6.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "cove_mooring_post",
+     "at": "wall"
+    },
+    {
+     "prop": "cove_mooring_post",
+     "at": "wall"
+    },
+    {
+     "prop": "crate_stack",
+     "at": "wall",
+     "min_side": 10.0
+    },
+    {
+     "prop": "barrel",
+     "at": "wall",
+     "min_side": 9.5
+    },
+    {
+     "prop": "cove_quay_edge",
+     "at": [
+      0.5,
+      0.2
+     ]
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "tide_marks"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "cove_net_rack",
+      "crate",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "smugglers": {
+      "add": [
+       {
+        "prop": "crate",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "barrel",
+        "at": "wall",
+        "min_side": 9.5
+       }
+      ]
+     },
+     "sea_raiders": {
+      "add": [
+       {
+        "prop": "weapon_rack",
+        "at": "wall"
+       },
+       {
+        "prop": "cove_cask_stack",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "drowned": {
+      "add": [
+       {
+        "prop": "flood_weed",
+        "at": "wall"
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "The quay: a shelf of dressed rock along the tide water, ring bolts and posts, a boat or two pulled up."
+  },
+  {
+   "id": "cove_contraband_store",
+   "kinds": [
+    "smugglers_cove"
+   ],
+   "purposes": [
+    "contraband_store"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "crate_stack",
+     "at": "wall",
+     "min_side": 10.0
+    },
+    {
+     "prop": "cove_cask_stack",
+     "at": "wall",
+     "min_side": 10.0
+    },
+    {
+     "prop": "sack_pile",
+     "at": "wall",
+     "min_side": 10.0
+    },
+    {
+     "prop": "crate",
+     "at": "wall",
+     "min_side": 10.0
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "chalk_marks"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "cove_net_rack",
+      "crate",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "smugglers": {
+      "add": [
+       {
+        "prop": "crate",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "barrel",
+        "at": "wall",
+        "min_side": 9.5
+       }
+      ]
+     },
+     "sea_raiders": {
+      "add": [
+       {
+        "prop": "weapon_rack",
+        "at": "wall"
+       },
+       {
+        "prop": "cove_cask_stack",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "drowned": {
+      "add": [
+       {
+        "prop": "flood_weed",
+        "at": "wall"
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "A store cut back into the rock: bales, casks and crates stacked to the roof with chalk marks for their owners."
+  },
+  {
+   "id": "cove_rum_cellar",
+   "kinds": [
+    "smugglers_cove"
+   ],
+   "purposes": [
+    "rum_cellar"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "barrel_rack",
+     "at": "wall",
+     "min_side": 10.0
+    },
+    {
+     "prop": "barrel_rack",
+     "at": "wall",
+     "min_side": 10.0
+    },
+    {
+     "prop": "barrel",
+     "at": "wall",
+     "min_side": 9.5
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "cask_brands"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "cove_net_rack",
+      "crate",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "smugglers": {
+      "add": [
+       {
+        "prop": "crate",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "barrel",
+        "at": "wall",
+        "min_side": 9.5
+       }
+      ]
+     },
+     "sea_raiders": {
+      "add": [
+       {
+        "prop": "weapon_rack",
+        "at": "wall"
+       },
+       {
+        "prop": "cove_cask_stack",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "drowned": {
+      "add": [
+       {
+        "prop": "flood_weed",
+        "at": "wall"
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "A cellar of casks lying on racks, a tap in one, cups on a barrel head."
+  },
+  {
+   "id": "cove_lookout_gallery",
+   "kinds": [
+    "smugglers_cove"
+   ],
+   "purposes": [
+    "lookout_gallery"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "bench",
+     "at": "wall"
+    },
+    {
+     "prop": "lantern_post",
+     "at": "wall"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.05
+     ],
+     "kind": "lantern",
+     "h": 1.6
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "signal_code"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "cove_net_rack",
+      "crate",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "smugglers": {
+      "add": [
+       {
+        "prop": "crate",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "barrel",
+        "at": "wall",
+        "min_side": 9.5
+       }
+      ]
+     },
+     "sea_raiders": {
+      "add": [
+       {
+        "prop": "weapon_rack",
+        "at": "wall"
+       },
+       {
+        "prop": "cove_cask_stack",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "drowned": {
+      "add": [
+       {
+        "prop": "flood_weed",
+        "at": "wall"
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "A gallery to a slit in the cliff where a lookout watches for the excise cutter, a lamp to signal with."
+  },
+  {
+   "id": "cove_net_loft",
+   "kinds": [
+    "smugglers_cove"
+   ],
+   "purposes": [
+    "net_loft"
+   ],
+   "roles": [
+    "room",
+    "side"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "cove_net_rack",
+     "at": "wall"
+    },
+    {
+     "prop": "cove_net_rack",
+     "at": "wall"
+    },
+    {
+     "prop": "sack_pile",
+     "at": "wall",
+     "min_side": 10.0
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "false_bottom"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "cove_net_rack",
+      "crate",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "smugglers": {
+      "add": [
+       {
+        "prop": "crate",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "barrel",
+        "at": "wall",
+        "min_side": 9.5
+       }
+      ]
+     },
+     "sea_raiders": {
+      "add": [
+       {
+        "prop": "weapon_rack",
+        "at": "wall"
+       },
+       {
+        "prop": "cove_cask_stack",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "drowned": {
+      "add": [
+       {
+        "prop": "flood_weed",
+        "at": "wall"
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "A loft of nets and floats, honest gear for honest fishermen, should anyone ask."
+  },
+  {
+   "id": "cove_counting_room",
+   "kinds": [
+    "smugglers_cove"
+   ],
+   "purposes": [
+    "counting_room"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "desk",
+     "at": "wall",
+     "min_side": 10.0
+    },
+    {
+     "prop": "strongbox",
+     "at": "wall",
+     "min_side": 9.5
+    },
+    {
+     "prop": "shelf",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "bribe_ledger"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "cove_net_rack",
+      "crate",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "smugglers": {
+      "add": [
+       {
+        "prop": "crate",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "barrel",
+        "at": "wall",
+        "min_side": 9.5
+       }
+      ]
+     },
+     "sea_raiders": {
+      "add": [
+       {
+        "prop": "weapon_rack",
+        "at": "wall"
+       },
+       {
+        "prop": "cove_cask_stack",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "drowned": {
+      "add": [
+       {
+        "prop": "flood_weed",
+        "at": "wall"
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "The counting room: a desk, a strongbox, a ledger of who was paid to look the other way."
+  },
+  {
+   "id": "cove_hidey_hole",
+   "kinds": [
+    "smugglers_cove"
+   ],
+   "purposes": [
+    "hidey_hole"
+   ],
+   "roles": [
+    "side"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     10
+    ],
+    "d": [
+     6,
+     10
+    ],
+    "h": [
+     3.0,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "barrel",
+     "at": "wall"
+    },
+    {
+     "prop": "bedroll",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "cask"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "slab_scrape"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "cove_net_rack",
+      "crate",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "smugglers": {
+      "add": [
+       {
+        "prop": "crate",
+        "at": "wall"
+       },
+       {
+        "prop": "barrel",
+        "at": "wall"
+       }
+      ]
+     },
+     "sea_raiders": {
+      "add": [
+       {
+        "prop": "weapon_rack",
+        "at": "wall"
+       },
+       {
+        "prop": "cove_cask_stack",
+        "at": "wall"
+       }
+      ]
+     },
+     "drowned": {
+      "add": [
+       {
+        "prop": "flood_weed",
+        "at": "wall"
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "A hole behind a slab where a man and a cask can wait out a search."
+  },
+  {
+   "id": "cove_excise_cache",
+   "kinds": [
+    "smugglers_cove"
+   ],
+   "purposes": [
+    "excise_cache"
+   ],
+   "roles": [
+    "reward"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     10
+    ],
+    "d": [
+     6,
+     10
+    ],
+    "h": [
+     3.0,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "strongbox",
+     "at": "wall"
+    },
+    {
+     "prop": "cove_cask_stack",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "silks"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "captains_mark"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "cove_net_rack",
+      "crate",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "smugglers": {
+      "add": [
+       {
+        "prop": "crate",
+        "at": "wall"
+       },
+       {
+        "prop": "barrel",
+        "at": "wall"
+       }
+      ]
+     },
+     "sea_raiders": {
+      "add": [
+       {
+        "prop": "weapon_rack",
+        "at": "wall"
+       },
+       {
+        "prop": "cove_cask_stack",
+        "at": "wall"
+       }
+      ]
+     },
+     "drowned": {
+      "add": [
+       {
+        "prop": "flood_weed",
+        "at": "wall"
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "The best of the run, kept back from the buyers: silks, spirits, a strongbox."
+  },
+  {
+   "id": "cove_captains_cabin",
+   "kinds": [
+    "smugglers_cove"
+   ],
+   "purposes": [
+    "captains_cabin"
+   ],
+   "roles": [
+    "key"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     10
+    ],
+    "d": [
+     6,
+     10
+    ],
+    "h": [
+     3.0,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "bunk",
+     "at": "wall"
+    },
+    {
+     "prop": "chest",
+     "at": "wall"
+    },
+    {
+     "prop": "map_table",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "key"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "sea_chart"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "cove_net_rack",
+      "crate",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "smugglers": {
+      "add": [
+       {
+        "prop": "crate",
+        "at": "wall"
+       },
+       {
+        "prop": "barrel",
+        "at": "wall"
+       }
+      ]
+     },
+     "sea_raiders": {
+      "add": [
+       {
+        "prop": "weapon_rack",
+        "at": "wall"
+       },
+       {
+        "prop": "cove_cask_stack",
+        "at": "wall"
+       }
+      ]
+     },
+     "drowned": {
+      "add": [
+       {
+        "prop": "flood_weed",
+        "at": "wall"
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "The captain's cabin, built out of a ship's stern: a bunk, a sea chest, the key to the boom on a lanyard."
+  },
+  {
+   "id": "cove_boom_chain_winch",
+   "kinds": [
+    "smugglers_cove"
+   ],
+   "purposes": [
+    "boom_chain_winch"
+   ],
+   "roles": [
+    "lever"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     10
+    ],
+    "d": [
+     6,
+     10
+    ],
+    "h": [
+     3.0,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "winch",
+     "at": "wall"
+    },
+    {
+     "prop": "chains",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "boom_chain"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "cove_net_rack",
+      "crate",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "smugglers": {
+      "add": [
+       {
+        "prop": "crate",
+        "at": "wall"
+       },
+       {
+        "prop": "barrel",
+        "at": "wall"
+       }
+      ]
+     },
+     "sea_raiders": {
+      "add": [
+       {
+        "prop": "weapon_rack",
+        "at": "wall"
+       },
+       {
+        "prop": "cove_cask_stack",
+        "at": "wall"
+       }
+      ]
+     },
+     "drowned": {
+      "add": [
+       {
+        "prop": "flood_weed",
+        "at": "wall"
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "The winch of the boom chain that closes the sea tunnel to boats that have not paid."
+  },
+  {
+   "id": "cove_captains_landing",
+   "kinds": [
+    "smugglers_cove"
+   ],
+   "purposes": [
+    "captains_landing"
+   ],
+   "roles": [
+    "boss"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     13,
+     18
+    ],
+    "d": [
+     13,
+     18
+    ],
+    "h": [
+     4.5,
+     6.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 4.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "cove_cask_stack",
+     "at": "wall",
+     "min_side": 14.0
+    },
+    {
+     "prop": "crate_stack",
+     "at": "wall",
+     "min_side": 14.0
+    },
+    {
+     "prop": "cove_mooring_post",
+     "at": "wall"
+    },
+    {
+     "prop": "cove_mooring_post",
+     "at": "wall"
+    },
+    {
+     "prop": "cove_quay_edge",
+     "at": [
+      0.5,
+      0.1
+     ]
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "captains_chest"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "ships_papers"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 15.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "cove_net_rack",
+      "crate",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "smugglers": {
+      "add": [
+       {
+        "prop": "crate",
+        "at": "wall",
+        "min_side": 14.0
+       },
+       {
+        "prop": "barrel",
+        "at": "wall",
+        "min_side": 13.5
+       }
+      ]
+     },
+     "sea_raiders": {
+      "add": [
+       {
+        "prop": "weapon_rack",
+        "at": "wall"
+       },
+       {
+        "prop": "cove_cask_stack",
+        "at": "wall",
+        "min_side": 14.0
+       }
+      ]
+     },
+     "drowned": {
+      "add": [
+       {
+        "prop": "flood_weed",
+        "at": "wall"
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 14.5
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 15.0
+      }
+     ]
+    }
+   ],
+   "doc": "The captain's landing: the biggest cave, the ring's boat at its quay, and the captain with his best men round the cargo."
+  },
+  {
+   "id": "cove_false_wall_store",
+   "kinds": [
+    "smugglers_cove"
+   ],
+   "purposes": [
+    "false_wall_store"
+   ],
+   "roles": [
+    "secret"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     10
+    ],
+    "d": [
+     6,
+     10
+    ],
+    "h": [
+     3.0,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "crate",
+     "at": "wall"
+    },
+    {
+     "prop": "strongbox",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "hidden_cargo"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "painted_planks"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "cove_net_rack",
+      "crate",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "smugglers": {
+      "add": [
+       {
+        "prop": "crate",
+        "at": "wall"
+       },
+       {
+        "prop": "barrel",
+        "at": "wall"
+       }
+      ]
+     },
+     "sea_raiders": {
+      "add": [
+       {
+        "prop": "weapon_rack",
+        "at": "wall"
+       },
+       {
+        "prop": "cove_cask_stack",
+        "at": "wall"
+       }
+      ]
+     },
+     "drowned": {
+      "add": [
+       {
+        "prop": "flood_weed",
+        "at": "wall"
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "A store behind a false wall of painted planks, for the cargo the ring keeps from its own buyers."
+  },
+  {
+   "id": "cove_rope_stair",
+   "kinds": [
+    "smugglers_cove"
+   ],
+   "purposes": [
+    "rope_stair",
+    "sea_tunnel"
+   ],
+   "roles": [
+    "stair_up",
+    "stair_down"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "cove_mooring_post",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "tide_table"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "cove_net_rack",
+      "crate",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "smugglers": {
+      "add": [
+       {
+        "prop": "crate",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "barrel",
+        "at": "wall",
+        "min_side": 9.5
+       }
+      ]
+     },
+     "sea_raiders": {
+      "add": [
+       {
+        "prop": "weapon_rack",
+        "at": "wall"
+       },
+       {
+        "prop": "cove_cask_stack",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "drowned": {
+      "add": [
+       {
+        "prop": "flood_weed",
+        "at": "wall"
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "A way between the cove's levels: a rope stair down a chimney in the rock, or a sea tunnel at low tide."
+  },
+  {
+   "id": "cove_wreck_berth",
+   "kinds": [
+    "smugglers_cove"
+   ],
+   "purposes": [
+    "wreck_berth"
+   ],
+   "roles": [
+    "set_piece"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     16
+    ],
+    "d": [
+     9,
+     16
+    ],
+    "h": [
+     4.0,
+     6.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "cove_wreck_hull",
+     "at": "wall",
+     "min_side": 14.0
+    },
+    {
+     "prop": "crate",
+     "at": "wall",
+     "min_side": 10.0
+    },
+    {
+     "prop": "barrel",
+     "at": "wall",
+     "min_side": 9.5
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "ships_bell"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "cove_net_rack",
+      "crate",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "smugglers": {
+      "add": [
+       {
+        "prop": "crate",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "barrel",
+        "at": "wall",
+        "min_side": 9.5
+       }
+      ]
+     },
+     "sea_raiders": {
+      "add": [
+       {
+        "prop": "weapon_rack",
+        "at": "wall"
+       },
+       {
+        "prop": "cove_cask_stack",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "drowned": {
+      "add": [
+       {
+        "prop": "flood_weed",
+        "at": "wall"
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "A sea cave with a wreck in it: a ship the wreckers' false light brought in, broken on the rocks and left to be stripped."
+  }
+ ]
+}

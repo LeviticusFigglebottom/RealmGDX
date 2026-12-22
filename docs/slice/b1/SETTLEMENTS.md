@@ -705,3 +705,45 @@ Tool: `world/settlement/tools/town_plans.gd` (a classic plan's hamlets raised to
 worldgen lane's `bridge_plans.gd` for a v2 journey; both print a `TOWN` line per place and draw walls (gates brown, towers
 black), district frames and anchors (pink crosses). `settlement_draw_calls.gd tiers=2,3,4` counts draws in towns (the
 planner's `tool_tiers`, tools only, raises hamlet_1.. to those tiers).
+
+## 21. Towns, cities and capitals as plans of their own (`settlement_city.gd`, Stage 4; replaces section 20 points 1, 3, 4, 6)
+
+`SettlementPlanner.plan_one` hands every place, farmstead to capital, to `SettlementCity.plan`: one planner lays them all out, so a
+hamlet's houses front its road by the same rules as a city's, and hamlet layouts differ from those of earlier builds.
+Section 20's street layer (`SettlementTown.network`), its quarter-turn wall ring and the shared plot loop are gone;
+`SettlementTown` keeps the tier rules, the layout choice and the district anchors.
+
+1. **Outline.** 24 directions round the centre whose area holds the buildings (`tiers.<tier>.lot_m2`), shaped by the layout's
+   style (`styles`: lobes, aspect along the main road, a square for a grid) and cut back at rivers, steep ground and the rim.
+2. **Mains.** The real roads through it, and streets of the town's own where they leave a side unserved (`mains`).
+3. **Grounds.** The square, then `compounds`: a castle ward with its own wall, gate and towers, a palace court, a temple close, a
+   cloister, a well yard for every 45 homes. Each takes its buildings out of the plan's works, stands near its district's anchor,
+   fronts the nearest main street, and has a lane round it and a way in that its buildings face.
+4. **Streets.** Blocks cut and cut again from the sectors between the mains (organic, linear, scattered, compact, huddled,
+   terraced along the slope), a lattice (grid), or rings and spokes (radial, rings). A cut is a street: wide first, alleys last.
+5. **Plots.** Works on the best frontage near their district's anchor; then homes both ways along both sides of every street from
+   the point nearest the centre, sliding past what is in the way: rows at the heart, room at the rim (`gap_m`, `setback_m`).
+6. **Wall.** A polygon round what was built: a gate square to every main street, a tower where the wall turns, runs at any angle
+   (`part.dir`, stretched by `part.sx` to meet; `RegionSites.part_xf`). A share of the homes (`suburb`) stands outside, on the roads.
+7. **History.** The oldest looks at the heart, the newest at the rim; the sacked quarter in the rebuilt look, some of its houses
+   still black shells (`style.state` "burnt") for about 25 years.
+8. **Peoples** (`town_cultures`). Each culture's homes by wealth and district, `swap` (the form it gives a civic type), looks,
+   paving, square, lamp and wall. The forms are `CultureForms` (26 buildings: yurts and wagon tents, bowed longhouses and a stave
+   hall, court, dome and wind houses, stilt houses, tree houses and saddle roofs, holds cut in rock, villas and insulae,
+   roundhouses, blackhouses and a broch, burrows and hat houses) and `CultureProps` (lamps, shade sails, rune stones, herms). The
+   building keeps its `type` (its work, people and prices); `model` is what is grown. Fences, yards and trees: settlement_dress.json
+   "cultures". The dressing no longer lends a town its trade's style (`SettlementDress._styles`): that made every fishing town one town.
+9. **Repeats** are variants drawn as instances (`SettlementPlanner.assign_variants`, docs/prod/perf). They share their collision
+   too: a prefab's shapes are made once and set down where each repeat stands (`RegionSites.grow_shape`, `set_down`).
+10. **Gates** stand square to the wall with the road through the middle, in the builders' "town" variant: an arch about 2.9 m wide
+   for a rider or a cart, no ditch, stair or notice board in the way.
+11. **The check.** `SettlementAudit.faults` looks at a finished plan for what a visitor would notice: gaps, steps and overlaps in the
+   wall, a gate off its road, houses that do not front a street, props that belong to nothing or face away from their user.
+   `test_settlement_placement` runs it over 21 settlements and plants each fault to see it caught.
+
+Homes by tier (`PLAN_HOMES`): village 14-32, town 44-76, city 90-150, capital 170-240, with works about 60-100, 120-180 and 200-280.
+
+Tools: `tools/town_lab.gd` (plans of real Chronicle places, `tests/site_plans.json`, as JSON; `warm=1` grows their prefabs into the
+cache) with `tools/worldgen/town_plan_draw.py`; `tools/tier_frames.gd` (GPU frames in the game); `tools/culture_kit.gd` (a row of
+buildings a culture, in colour and as a black silhouette: the cultures must be told apart by the silhouette alone).
+Gates: `test_settlement_placement`, `test_settlement_tiers`, `structures/tests/test_culture_forms`.

@@ -126,6 +126,9 @@ func _to_mouth(lv: LivingValley, e: Dictionary) -> void:
 
 func _go_down(lv: LivingValley, slot: int) -> bool:
 	lv.action_context_interact()
+	var t_hold := Time.get_ticks_msec()   # the stepped builder may hold him at the door while the level is finished (SiteDescent)
+	while SiteDescent.is_waiting(lv) and Time.get_ticks_msec() - t_hold < 30000:
+		await physics_frame
 	await _frames(20)
 	return lv._in_dungeon and ValleyWorld.dungeon_slot_at(lv.player_actor.global_position) == slot
 
@@ -348,8 +351,12 @@ func _taken_again(lv: LivingValley, first_slot: int) -> void:
 		String((st.plan as Dictionary).get("faction", "")) == fac and theirs > 0 and alive == theirs and (on_l0 == 0 or occ.size() > 0)
 		and String(b.get("after_line", "")) != "" and int(SiteDungeonSave.of(s).site_state(sid).cleared) == 0)
 	await _come_up(lv)
+	var purse_before := int(s.surfaces.coin_of(lv.local_slot))
 	await _clear(lv, by_slot[taken], taken)
 	var row2 := SiteAfterLive.row(s, sid)
+	var paid := int(s.surfaces.coin_of(lv.local_slot)) - purse_before
+	var thanks := int(SiteAfter.cap("reclear_thanks_cp"))
+	_ok("AR8", "clearing it again pays the town's thanks (%d cp), not the first bounty again (paid %d)" % [thanks, paid], thanks > 0 and paid <= thanks, str(paid))
 	_ok("AR8", "slain again over the CommandBus: cleared again and secured", String(row2.get("state", "")) == "cleared" and int(row2.get("secured", 0)) == 1 and int(row2.get("clears", 0)) == 2, str(row2))
 	var t := ValleyTalk.of(lv)
 	var heard := ""

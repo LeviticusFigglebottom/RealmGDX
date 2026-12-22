@@ -163,6 +163,7 @@ var _caravan_root: Node3D
 var _dungeon_root: Node3D
 ## Region on: the site dungeon levels standing in roster slots (WIRING.md items 5-6); null until a slot asks.
 var site_dungeons: ValleySiteDungeons = null
+const SITE_LEVEL_BUDGET_US := 1500
 var _sim_time := 0.0
 
 var respawns: int:
@@ -1547,6 +1548,8 @@ func sync_caravans_from_session() -> void:
 
 func _process(dt: float) -> void:
 	_sim_time += dt
+	if site_dungeons != null:
+		site_dungeons.advance(SITE_LEVEL_BUDGET_US)      # a prefetched site level is assembled a little a frame
 	if granary_mesh != null:
 		granary_mesh.poll()
 

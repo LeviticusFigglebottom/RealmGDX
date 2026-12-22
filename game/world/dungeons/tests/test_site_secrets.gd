@@ -1,5 +1,5 @@
 extends SceneTree
-## Secrets with fair clues (cloud S, brief item 4; docs/cloud/s/SECRETS.md): over plans of all 13 kinds, tiers 1-6
+## Secrets with fair clues (cloud S, brief item 4; docs/cloud/s/SECRETS.md): over plans of all 25 kinds, tiers 1-6
 ## and many seeds every hidden door has its tell beside it and a second clue away from it, every cache has a tell,
 ## the shortcut back has its mark, each level has lore that reveals something, the fairness check passes, the
 ## result is deterministic and the plan digest is untouched. Planted faults: a clue moved behind its own secret, and a
