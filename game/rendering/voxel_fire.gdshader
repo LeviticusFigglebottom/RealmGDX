@@ -7,14 +7,16 @@ render_mode unshaded, shadows_disabled;
 
 const float VOXEL = 0.0625;
 
+// The heat ramp: core, body, edge, dying tip. An open fire's by default; a corpse-light or a witch-fire sets its own.
+uniform vec3 heat_a = vec3(1.25, 0.70, 0.20);
+uniform vec3 heat_b = vec3(1.20, 0.42, 0.06);
+uniform vec3 heat_c = vec3(0.95, 0.17, 0.02);
+uniform vec3 heat_d = vec3(0.36, 0.03, 0.005);
+
 varying vec3 glow;
 
 vec3 heat(float u) {
-	vec3 a = vec3(1.25, 0.70, 0.20);
-	vec3 b = vec3(1.20, 0.42, 0.06);
-	vec3 c = vec3(0.95, 0.17, 0.02);
-	vec3 d = vec3(0.36, 0.03, 0.005);
-	return u < 0.28 ? mix(a, b, u / 0.28) : (u < 0.62 ? mix(b, c, (u - 0.28) / 0.34) : mix(c, d, (u - 0.62) / 0.38));
+	return u < 0.28 ? mix(heat_a, heat_b, u / 0.28) : (u < 0.62 ? mix(heat_b, heat_c, (u - 0.28) / 0.34) : mix(heat_c, heat_d, (u - 0.62) / 0.38));
 }
 
 void vertex() {

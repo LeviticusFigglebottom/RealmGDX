@@ -1,4 +1,4 @@
-"""Carts, furniture, market goods and held tools as voxel sculpts (1 voxel = 1/16 m).
+"""Carts, furniture, market goods and held tools as voxel sculpts (1 voxel = 1/16 m; worked tools 1/64 m, `voxel_m`).
 
 Vehicles and furniture stand on y = 0 with their origin on the ground under the middle. Held tools: origin = the
 fist, +z out of the top of the fist (the VoxelRig weapon frame); heads, blades and hanging things go toward -y.
@@ -352,14 +352,27 @@ def tools():
     def held():
         return _thing("held", "held")
 
-    s = held()                                                         # smith's cross-peen hammer
-    s.box(0, 0, -2, 0, 0, 8, "wood_l")
-    s.put(0, 0, -2, "wood_d")
-    s.box(-1, -3, 6, 1, 1, 8, "iron")
-    s.box(-1, -4, 6, 1, -4, 8, "steel")                                # the face
-    s.box(-1, 2, 7, 1, 2, 7, "iron")                                   # the peen
-    s.put(0, 3, 7, "iron_d")
-    s.put(0, 0, 9, "wood_d")                                           # wedge in the eye
+    def fine():
+        """A worked tool in cells of 1/64 m, the size a person's face is cut in: at 1/16 m a blade is as thick as a
+        wrist and a hammer head as big as a skull (people lane, 2026-12-21). Its haft is two cells (3.1 cm), which is what
+        a closed fist holds (HandMesh.SHAPES grip), so AiProps.FIT does not have to thin it."""
+        t = held()
+        t.meta["voxel_m"] = 1.0 / 64.0
+        return t
+
+    s = fine()                                                         # smith's cross-peen hammer: a head the size of a fist
+    s.box(-1, -1, -7, 0, 0, 19, "wood_l")
+    s.box(-1, -1, -7, 0, 0, -6, "wood_d")
+    s.box(-2, -4, 15, 1, 2, 18, "iron")                                # 6 x 11 x 6 cm
+    for (x, z) in ((-2, 15), (1, 15), (-2, 18), (1, 18)):
+        s.put(x, -4, z, None)                                          # the face's corners are dressed off
+        s.put(x, 2, z, None)
+    s.box(-1, -5, 16, 0, -5, 17, "steel")                              # the face, worn bright
+    s.box(-2, -4, 16, 1, -4, 17, "steel")
+    s.box(-1, -4, 15, 0, -4, 18, "steel")
+    s.box(-2, 3, 16, 1, 3, 17, "iron_d")                               # the peen, a wedge across the haft
+    s.box(-2, 4, 16, 1, 4, 16, "steel")
+    s.box(-1, -1, 19, 0, 0, 19, "wood_d")                              # the wedge in the eye
     out["hammer"] = s
 
     s = held()                                                         # ladle
@@ -416,25 +429,32 @@ def tools():
         s.box(x, -7, z, x, -6, z, "glow")
     out["lantern"] = s
 
-    s = held()                                                         # hoe
-    s.box(0, 0, -8, 0, 0, 16, "wood_l")
-    s.box(0, -1, 16, 0, 0, 17, "iron_d")                               # socket
-    s.box(-2, -4, 17, 2, -1, 17, "iron")
-    s.box(-2, -4, 17, 2, -4, 17, "steel")                              # worn bright at the edge
+    s = fine()                                                         # hoe: a thin blade a hand's span wide
+    s.box(-1, -1, -18, 0, 0, 67, "wood_l")                             # the butt ends just behind the upper hand, clear of the belly
+    s.box(-1, -1, 60, 0, 0, 67, "iron_d")                              # socket
+    s.box(-1, -2, 65, 0, -2, 67, "iron_d")
+    # The blade: 19 cm wide, 13 cm deep, one flat plate (a dish cut in cells is a flight of steps, each with its shadow).
+    for i in range(8):
+        w = (3, 5, 6, 6, 6, 6, 6, 6)[i]                                # shoulders cut away
+        s.box(-w, -2 - i, 67, w - 1, -2 - i, 67, "steel" if i >= 6 else "iron")
+    s.box(-1, -4, 67, 0, -2, 67, "iron_d")
     out["hoe"] = s
 
-    s = held()                                                         # scythe: snath and a long curved blade
+    s = fine()                                                         # scythe: snath and a long curved blade
     # No nibs: the two fists close on the snath itself (AiProps.FIT), and nibs where no hand takes them read as stubs.
-    s.box(0, 0, -9, 0, 0, 19, "wood_l")
-    s.box(0, 0, 5, 0, 0, 7, "wood")                                    # worn where the fists take it
-    s.box(0, 0, 12, 0, 0, 14, "wood")
-    s.box(0, -1, 19, 0, 0, 20, "iron_d")                               # ring and tang
-    pts = [(-1, 20), (-2, 21), (-3, 21), (-4, 21), (-5, 21), (-6, 21), (-7, 20), (-8, 20), (-9, 19), (-10, 19), (-11, 18), (-12, 17), (-13, 16)]
-    for i, (y, z) in enumerate(pts):
-        deep = 2 if i < 8 else 1
-        for d in range(deep + 1):
-            s.put(0, y, z - d, "iron" if d == 0 else "steel")
-    s.put(0, -13, 15, "steel")
+    s.box(-1, -1, -36, 0, 0, 79, "wood_l")
+    s.box(-1, -1, 20, 0, 0, 30, "wood")                                # worn where the fists take it
+    s.box(-1, -1, 48, 0, 0, 58, "wood")
+    s.box(-2, -2, 74, 1, 1, 79, "iron_d")                              # ring and tang
+    # The blade: 72 cm, an arm's length, leaving the snath square and bending back toward the mower; 9 cm deep at the
+    # heel, a point at the end. One plate, dark along its back, the edge bright on the inside of the curve.
+    n = 46
+    for i in range(n):
+        t = i / (n - 1.0)
+        back = 79 + int(round(3.0 * math.sin(min(t, 0.4) / 0.4 * math.pi * 0.5) - 21.0 * max(0.0, t - 0.22) ** 1.7 / 0.78 ** 1.7))
+        deep = max(1, int(round(6.0 * (1.0 - t) ** 0.55)))
+        s.box(-1, -2 - i, back - deep, -1, -2 - i, back, "iron")
+        s.box(-1, -2 - i, back - deep, -1, -2 - i, back - deep + max(0, deep // 3 - 1), "steel")
     out["scythe"] = s
 
     s = held()                                                         # tankard
@@ -485,24 +505,24 @@ def tools():
     s.box(0, -1, 21, 0, 1, 22, "steel")
     out["spear"] = s
 
-    s = held()                                                         # ledger
-    # An open ledger, modelled at twice the size and shown at half (AiProps.FIT): leather boards, two blocks of pages
-    # with ruled lines, the gutter and a ribbon.
-    s.box(-4, 2, 0, 4, 2, 11, "wood_d")                                # boards: a dark border round a leather panel
-    s.box(-3, 2, 1, 3, 2, 10, "leather")
-    for x in (-4, 4):                                                  # brass corners
-        for z in (0, 11):
-            s.put(x, 2, z, "brass")
-    s.box(0, 1, 0, 0, 1, 11, "leather")                                # the spine
-    s.box(0, 1, 2, 0, 1, 2, "brass")                                   # bands across it
-    s.box(0, 1, 9, 0, 1, 9, "brass")
+    s = fine()                                                         # ledger 
+    # An open account book, 28 by 37 cm: a leather board with brass corners, two leaves of pages that rise from the
+    # gutter and fall away to the edge, ruled lines of writing that end where the words did, and a ribbon.
+    s.box(-9, 1, 0, 8, 1, 23, "leather")
+    s.box(-1, 0, 0, 0, 0, 23, "wood_d")                                # the spine behind
+    for x in (-9, 7):
+        for z in (0, 22):
+            s.box(x, 1, z, x + 1, 1, z + 1, "brass")
+    rise = (2, 3, 4, 4, 3, 3, 2, 2)
     for side in (-1, 1):
-        s.box(side * 1, 3, 1, side * 3, 3, 10, "page")                 # a thick block of pages, its edge seen from the side
-        s.box(side * 1, 4, 1, side * 3, 4, 10, "page")
-        s.box(side * 1, 5, 1, side * 2, 5, 10, "page")                 # the pages rise toward the gutter
-        for z in (3, 5, 7, 9):
-            s.box(side * 1, 5, z, side * 2, 5, z, "leather")           # ruled lines of writing
-    s.box(0, 3, 0, 0, 4, 6, "red")                                     # ribbon in the gutter
+        for k, top in enumerate(rise):
+            x = k if side > 0 else -1 - k
+            s.box(x, 2, 1, x, top, 22, "page")
+            if 1 <= k <= 6:
+                for row in range(4, 21, 2):
+                    if k <= 6 - hash3(row, side, 3, 5) % 3:
+                        s.put(x, top, row, "wood")                     # writing, in brown ink
+    s.box(0, 2, 20, 0, 2, 23, "red")                                   # the ribbon's end in the gutter
     out["ledger"] = s
 
     s = held()                                                         # water pail

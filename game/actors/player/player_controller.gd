@@ -116,6 +116,7 @@ var source: CommandSource
 var slot := 0
 var view := &"fp"                 # &"fp" | &"tp"
 var combat: CombatInput
+var _style_pref := &""        # gameplay.combat_style as last read from the store
 var input_binder: InputBinder
 var prefs_store: ClientPrefsStore
 var cam: Camera3D
@@ -286,6 +287,12 @@ func apply_client_prefs(sync_input_map: bool = false) -> void:
 		readiness.always = bool(prefs_store.get_pref(slot, "gameplay.always_on_guard"))
 	if prefs_store.has_pref("gameplay.guard_linger_s"):
 		readiness.linger_s = clampf(float(prefs_store.get_pref(slot, "gameplay.guard_linger_s")), 0.0, 60.0)
+	# combat.style, live: a change in the settings reaches the fighter at once (it was read only when he was made).
+	var style_pref := StringName(String(prefs_store.get_pref(slot, "gameplay.combat_style")))
+	if combat != null and _style_pref != &"" and style_pref != _style_pref:
+		combat.style = style_pref
+		_send(&"prefs", {"style": style_pref})
+	_style_pref = style_pref
 	motion_reduction = bool(prefs_store.get_pref(slot, "accessibility.motion_reduction"))
 	head_bob = prefs_store.effective_head_bob(slot)
 	if motion_reduction or head_bob <= 0.0:
@@ -569,7 +576,8 @@ func press_lock_on() -> void:
 	var cam_pos := _lock_eye()
 	var seen_yaw := cam_yaw + _int_walk_off      # what the view shows is what he may lock
 	var fwd := Vector3(-sin(seen_yaw), 0.0, -cos(seen_yaw))
-	if not lock.acquire(get_tree() if is_inside_tree() else null, actor.global_position, cam_pos, fwd, space, _sight_exclude()):
+	var faces := Vector3(sin(actor.face_yaw), 0.0, cos(actor.face_yaw)) if in_interior_view() and absf(_int_walk_off) > 0.35 else Vector3.ZERO
+	if not lock.acquire(get_tree() if is_inside_tree() else null, actor.global_position, cam_pos, fwd, space, _sight_exclude(), faces):
 		if view == &"tp":
 			_recentre_yaw = actor.face_yaw + PI
 			_recentre_t = 0.2 if not in_interior_view() else 0.7      # in a room the view walks round: slower
@@ -808,7 +816,9 @@ func _apply_mouse_motion(motion: InputEventMouseMotion) -> void:
 	var rel: Vector2 = motion.relative
 	if view == &"tp" and is_locked():
 		# Locked: the camera follows the target; the mouse only flicks between targets (spec 2.5).
-		var flick := lock.feed_flick(rel.x)
+		# (Directional: the mouse picks the side of a blow or a guard, so it does not also change the target; the
+		# target keys still do.)
+		var flick := lock.feed_flick(rel.x) if combat == null or combat.style != &"directional" else 0
 		if flick != 0:
 			_switch_lock(float(flick))
 		if combat != null:
@@ -999,7 +1009,7 @@ func poll(dt: float) -> void:
 	if view == &"tp" and is_locked():
 		# Locked: the camera follows the target, so the right stick only switches targets: past 0.7 to one
 		# side switches once, and it must come back under 0.3 before it switches again (spec 2.5).
-		var stick := lock.feed_stick(lx)
+		var stick := lock.feed_stick(lx) if combat == null or combat.style != &"directional" else 0
 		if stick != 0:
 			_switch_lock(float(stick))
 		if combat != null and (absf(lx) > 0.001 or absf(ly) > 0.001):
@@ -1391,7 +1401,9 @@ func _lock_view_score(body_origin: Vector3, to_foe: Vector3, dist: float, v: Vec
 	# keeps the foe inside the middle of the frame wins, if it has to come in for it.
 	var half_h := atan(tan(deg_to_rad(_effective_cam_fov() + LOCK_ROOM_FOV_ADD) * 0.5) * _lock_aspect())
 	var off_axis := (-cb.z).angle_to(foe - lens)
-	score -= clampf((off_axis - half_h * 0.7) / (half_h * 0.3), 0.0, 1.0) * 4.0
+	# (Stage four: 4 was less than a long boom could win. From a corner of the cistern the lens stood 3.4 m off, square to the
+	# line, with the locked spider out of the picture: nothing outweighs losing the foe now, his own view included.)
+	score -= clampf((off_axis - half_h * 0.7) / (half_h * 0.3), 0.0, 1.0) * 10.0
 	var space := actor.get_world_3d().direct_space_state
 	# How much of the frame is a wall at the lens: the open distance toward the left and right thirds of the view.
 	var open := 0.0

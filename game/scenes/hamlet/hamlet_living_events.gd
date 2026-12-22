@@ -31,6 +31,7 @@ extends Node3D
 signal event_modal_toggled(is_open: bool, event_id: String, slot_id: int)
 signal event_action_performed(slot_id: int, event_id: String, action_id: String, receipt: Dictionary)
 
+const ModalCard := preload("res://ui/kit/modal_card.gd")
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const PropBakerT := preload("res://world/prop_baker.gd")
 const SkinLib := preload("res://ui/ui_skin.gd")
@@ -61,26 +62,26 @@ const EVENT_ORDER: Array[String] = [
 
 const EVENT_DEFS := {
 	"village_crier": {
-		"title": (RealmTravelSignpost.HAMLET_PLACE_NAME + " Town Crier & Proclamation Bell"),
+		"title": (RealmTravelSignpost.HAMLET_PLACE_NAME + "'s Crier"),
 		"short_label": "Town Crier",
 		"prompt_verb": "Hear Proclamation & Fair News",
-		"subtitle": "Oyez! Seasonal fairground decrees, regional price rumours & Harvest Charity Box.",
+		"subtitle": "A bell, a box for the poor, and the loudest voice in the village.",
 		"actions": [
-			{"id": "hear_proclamation", "label": "Hear Today's Proclamation", "hint": "Seasonal & Chronicle decree"},
-			{"id": "ask_prices_rumours", "label": "Ask Regional Prices & Rumours", "hint": "Caravan & harvest word"},
-			{"id": "donate_charity", "label": "Donate to Charity Box (-5s)", "hint": "+15 Goodwill & bell blessing"},
+			{"id": "hear_proclamation", "label": "Hear the proclamation", "hint": "He has been practising"},
+			{"id": "ask_prices_rumours", "label": "Ask for news of the roads", "hint": "Prices, wagons, weather"},
+			{"id": "donate_charity", "label": "Put 5 silver in the poor box", "hint": "The village sees who gives"},
 		],
 	},
 	"archery_butts": {
-		"title": (RealmTravelSignpost.HAMLET_PLACE_NAME + " Archery Butts & Fairground Shoot"),
+		"title": (RealmTravelSignpost.HAMLET_PLACE_NAME + " Butts"),
 		"short_label": "Archery Butts",
 		"prompt_verb": "Shoot at the Fair Butts",
-		"subtitle": "3-Arrow village green challenge backed by Shire Militia ballistics & Marksman Ribbons.",
+		"subtitle": "Three arrows, one straw target, and everybody watching.",
 		"actions": [
-			{"id": "enter_fair_shoot", "label": "Enter 3-Arrow Fair Shoot (-5s)", "hint": "Draw 3 arrows & gauge wind"},
-			{"id": "loose_steady_arrow", "label": "Loose Arrow — Steady Aim", "hint": "Measured draw, tight spread"},
-			{"id": "loose_snap_arrow", "label": "Loose Arrow — Quick Snap", "hint": "Swift shot, +2 bullseye flair"},
-			{"id": "claim_ribbon_purse", "label": "Claim Marksman Ribbon & Purse", "hint": "Collect fair ribbon & silver"},
+			{"id": "enter_fair_shoot", "label": "Enter the shoot (5 silver)", "hint": "Three arrows, and mind the wind"},
+			{"id": "loose_steady_arrow", "label": "Loose, taking your time", "hint": "Close grouping"},
+			{"id": "loose_snap_arrow", "label": "Loose on the instant", "hint": "Riskier, and the crowd likes it"},
+			{"id": "claim_ribbon_purse", "label": "Claim your ribbon", "hint": "And the silver that goes with it"},
 		],
 	},
 }
@@ -2520,8 +2521,8 @@ func _refresh_modal() -> void:
 			_modal_telemetry_title.text = "PROCLAMATION BELL & CHARITY BOX · GOODWILL %d (%s)" % [
 				int(st["goodwill_points"]), String(st["goodwill_tier"]).to_upper()
 			]
-			_modal_telemetry_body.text = "Proclamation: %s\nMarket Word: %s" % [proc_s, rum_s]
-			_modal_slate_label.text = "Heard: %d · Rumours: %d · Charity Box: %d silver (%d gifts)" % [
+			_modal_telemetry_body.text = "The cry: %s\nThe roads: %s" % [proc_s, rum_s]
+			_modal_slate_label.text = "Heard: %d · Rumours: %d · You gave: %d silver in %d gifts" % [
 				int(st["proclamations_heard"]),
 				int(st["rumours_asked"]),
 				int(st["charity_donated_silver"]),
@@ -2544,7 +2545,7 @@ func _refresh_modal() -> void:
 			var shots_line := "Arrows: " + (", ".join(shot_parts) if not shot_parts.is_empty() else "None loosed this round")
 			_modal_telemetry_title.text = "ARCHERY BUTTS · %s" % round_state
 			_modal_telemetry_body.text = (
-				"Wind: %s (%d dkts) · Round Score: %d pts · High Score: %d pts\n"
+				"Wind: %s (%d)\nThis round: %d points\nYour best: %d points\n"
 				+ "%s"
 			) % [
 				String(st["archery_wind_label"]),
@@ -2554,7 +2555,7 @@ func _refresh_modal() -> void:
 				shots_line,
 			]
 			var ribbons: Array = st["archery_ribbons_won"] as Array
-			_modal_slate_label.text = "Hits: %d/%d · Bullseyes: %d · Ribbons: %d · Won: %ds · Levy: %d%%" % [
+			_modal_slate_label.text = "Hits: %d of %d · Bullseyes: %d · Ribbons: %d · Won: %d silver · Village bowmen: %d%% ready" % [
 				int(st["archery_arrows_hit_total"]),
 				int(st["archery_arrows_shot_total"]),
 				int(st["archery_bullseyes_total"]),
@@ -2593,6 +2594,16 @@ func _refresh_modal() -> void:
 			abtn.visible = false
 
 	_modal_footer_label.text = "Fair actions: %d · [%s] Close" % [int(st["actions_taken"]), _KeyCapKit.action_text(&"menu_back")]
+	if ModalCard.active():
+		var choices: Array = []
+		for i in mini(_modal_action_buttons.size(), acts.size()):
+			choices.append({"id": str(i), "text": _modal_action_buttons[i].text.get_slice("  ·  ", 0), "hint": String((acts[i] as Dictionary)["hint"]),
+				"enabled": not _modal_action_buttons[i].disabled})
+		var facts := ModalCard.facts_of(_modal_telemetry_body.text)
+		facts.append_array(ModalCard.facts_of("\n".join(_modal_slate_label.text.split(" · ", false))) if _modal_slate_label.text.count(": ") > 1 else ModalCard.facts_of(_modal_slate_label.text))
+		ModalCard.present(_modal_layer, _modal_panel, {"title": String(def["title"]), "subtitle": "%s, %s" % [settlement_name, "the fairground"], "body": String(def["subtitle"]),
+			"facts": facts, "notice": {"title": "", "text": last_sum} if last_sum != "" and int(st["actions_taken"]) > 0 else {}, "choices": choices},
+			func(id: String) -> void: _on_action_button_pressed(int(id)), func() -> void: close_modal(true))
 
 
 func hud_status_summary(slot_id: int = -1) -> String:
