@@ -21,8 +21,11 @@ extends RefCounted
 ## The thing made is a real ItemModel in the slot's ItemLedger (saved in LDGR).
 ##
 ## Bounded exits into the economy (VISION 2.1):
-##   - a buyer pays the piece's fair value (its inputs' cost scaled by its quality and material), times the town's
-##     own price index for that trade (the Chronicle's living price, clamped to TOWN_BAND), times the buyer's glut;
+##   - a buyer pays the piece's fair value (what its inputs cost in the town where it was made, the price paid for
+##     them, scaled by its quality and material: 0.35x botched .. 1.6x masterwork), times the buyer's glut. Audit 1
+##     round 2 (QA): the worth was measured at the realm's base prices while the inputs were bought at the town's,
+##     so at Belorgard's dear iron every knife lost 100 copper and its card named a cost nobody paid. The town's
+##     buyer's day purse grows with what the trade's materials cost in the town (price_index);
 ##   - each sale raises the buyer's glut by one; glut falls by GLUT_DECAY_PER_DAY each day (the loop back), and
 ##     the glut factor never drops under GLUT_FLOOR, so prices sag as you sell and recover when you stop;
 ##   - a slot sells at most SALES_PER_DAY pieces a day to each buyer, and each buyer has a day's purse
@@ -54,6 +57,9 @@ const SUPPLY_MARKUP := 1.1
 const SKILL_START := 30
 const SKILL_MAX := 80
 const SKILL_PER_CRAFT := 2
+## In-game minutes a piece takes at each station (audit 1 round 2: making took no time). The walked clock runs them
+## on (ValleyLand.pass_time) when the piece is made.
+const WORK_MINUTES := {"forge": 120, "kitchen": 60, "bench": 90}
 const TICKS_PER_DAY := 1440
 
 ## Each station: its CraftingData station and heat, the buyer, and the market good whose town price its trade
@@ -226,8 +232,8 @@ func shortfall(session: Object, slot: int, need: Dictionary) -> Dictionary:
 	return out
 
 
-## The copper the inputs cost at the realm's ordinary prices (ValleySurfaces.BASE_PRICES): the bar a piece's fair
-## worth is measured against. The town's own price index then moves what a buyer pays (town_factor).
+## The copper the inputs cost at the realm's ordinary prices (ValleySurfaces.BASE_PRICES). Not a piece's worth any
+## more (town_cost is: what was paid); kept for callers that ask for the ordinary price.
 static func base_cost(need: Dictionary) -> int:
 	var c := 0
 	for g: String in (need.get("goods", {}) as Dictionary):
@@ -237,7 +243,8 @@ static func base_cost(need: Dictionary) -> int:
 	return maxi(1, c)
 
 
-## What the inputs cost at this town's prices today (shown on the card).
+## What the inputs cost at this town's prices today (shown on the card): the bar a piece's fair worth is measured
+## against.
 func town_cost(session: Object, need: Dictionary) -> int:
 	var surf := _surfaces(session)
 	var c := 0
@@ -248,9 +255,19 @@ func town_cost(session: Object, need: Dictionary) -> int:
 	return maxi(1, c)
 
 
-## A buyer's purse for today at this town (its trade's price index scales it).
+## A buyer's purse for today at this town: the ordinary purse scaled by what the trade's materials cost here against
+## the realm's ordinary prices (price_index), so a buyer in a dear town can pay for work measured in its dear money.
 func buyer_purse(session: Object, station: String) -> int:
-	return int(round(float(BUYER_PURSE_CP[station]) * town_factor(session, station)))
+	return int(round(float(BUYER_PURSE_CP[station]) * price_index(session, station)))
+
+
+## What the station's own stock (SUPPLY goods) costs in this town against the realm's ordinary prices, 0.25..4 (the
+## surfaces' own floor and ceiling); the trade's Chronicle index (town_factor) for a stock of flora only.
+func price_index(session: Object, station: String) -> float:
+	var g: Dictionary = (SUPPLY.get(station, {}) as Dictionary).get("goods", {})
+	if g.is_empty():
+		return town_factor(session, station)
+	return clampf(float(town_cost(session, {"goods": g, "flora": {}})) / float(base_cost({"goods": g, "flora": {}})), 0.25, 4.0)
 
 
 ## A buyer's state at the slot's settlement after the day's decay: {glut, spent_cp, day}.
@@ -283,7 +300,7 @@ func quote(session: Object, slot: int, station: String, item: ItemModel) -> Dict
 	var b := buyer_state(session, slot, station)
 	var tf := town_factor(session, station)
 	var gf := glut_factor(int(b["glut"]))
-	var price := maxi(1, int(round(float(fair) * tf * gf)))
+	var price := maxi(1, int(round(float(fair) * gf)))
 	return {"fair": fair, "town": snappedf(tf, 0.001), "glut": int(b["glut"]), "glut_factor": snappedf(gf, 0.001), "price": price,
 		"purse_left": buyer_purse(session, station) - int(b["spent_cp"]),
 		"sold_today": int((sales_by_slot.get(slot, {}) as Dictionary).get(station, 0))}
@@ -384,7 +401,7 @@ func _cmd_craft(session: Object, slot: int, a: Dictionary) -> Dictionary:
 	if mode == "simple" or process_of(station, proc_id).is_empty():
 		proc_id = String((PROCESS_CHOICES[station] as Array)[0]["id"])
 	var timing := clampf(float(a.get("timing", 0.75)), 0.0, 1.0)
-	var cost := base_cost(need)
+	var cost := town_cost(session, need)
 	var made := _make(session, slot, station, recipe_id, material_id, proc_id, mode, {"timing": timing})
 	if not bool(made.get("ok", false)):
 		return made
@@ -531,7 +548,7 @@ func _deep(session: Object, slot: int, station: String, recipe_id: String, mater
 		var short := shortfall(session, slot, need)
 		if not short.is_empty():
 			return {"ok": false, "error": "short", "short": short, "station": station}
-		var cost := base_cost(need)
+		var cost := town_cost(session, need)
 		d = {"station": station, "recipe": recipe_id, "material": material_id, "cost_cp": cost, "steps": 0}
 		match station:
 			"forge":
@@ -776,7 +793,7 @@ func _cmd_buy(session: Object, slot: int, a: Dictionary) -> Dictionary:
 	if not SUPPLY.has(station):
 		return {"ok": false, "error": "nothing for sale here"}
 	var left := supply_left_today(session, slot, station)
-	if left <= 0:
+	if left <= 0 or buyer_full(session, slot, station):
 		return {"ok": false, "error": "day cap"}
 	var price := supply_price(session, station)
 	var surf := _surfaces(session)
@@ -804,6 +821,16 @@ func supply_price(session: Object, station: String) -> int:
 	for f: String in (sup.get("flora", {}) as Dictionary):
 		c += float(FLORA_COST_CP * int(sup["flora"][f])) * town_factor(session, station)
 	return maxi(1, int(round(c * SUPPLY_MARKUP)))
+
+
+## True when the station's buyer takes no more of the slot's work today: the day's sales are made, or the buyer's
+## day purse cannot pay for another lot's worth of work. Then the keeper sells no more stock today (audit 1 round 2).
+func buyer_full(session: Object, slot: int, station: String) -> bool:
+	_roll_day(session, slot)
+	if int((sales_by_slot.get(slot, {}) as Dictionary).get(station, 0)) >= SALES_PER_DAY:
+		return true
+	var b := buyer_state(session, slot, station)
+	return buyer_purse(session, station) - int(b["spent_cp"]) < supply_price(session, station)
 
 
 func supply_left_today(session: Object, slot: int, station: String) -> int:
