@@ -185,8 +185,8 @@ func choices(station: String) -> Array:
 	if best != null:
 		var q := sc.quote(sess, slot, station, best)
 		out.append({"id": "sell", "text": "Sell %s your %s (%d copper)" % [String(StationCraft.STATION_SPECS[station]["buyer"]), best.display_name, int(q["price"])],
-			"hint": "Fair worth %d; the town pays x%.2f; %d sold here today of %d" % [int(q["fair"]), float(q["town"]) * float(q["glut_factor"]), int(q["sold_today"]), StationCraft.SALES_PER_DAY],
-			"enabled": int(q["sold_today"]) < StationCraft.SALES_PER_DAY and int(q["price"]) <= int(q["purse_left"])})
+			"hint": "Fair worth %d; the town pays x%.2f; %d sold here today of %d" % [int(q["fair"]), float(q["town"]) * float(q["glut_factor"]), int(q["sold_today"]), int(q.get("sales_cap", StationCraft.SALES_PER_DAY))],
+			"enabled": int(q["sold_today"]) < int(q.get("sales_cap", StationCraft.SALES_PER_DAY)) and int(q["price"]) <= int(q["purse_left"])})
 	for md: String in StationCraft.MODES:
 		if md != mode:
 			out.append({"id": "mode:" + md, "text": {"simple": "Keep it simple", "standard": "Choose the recipe and materials", "deep": "Work it by hand"}[md],

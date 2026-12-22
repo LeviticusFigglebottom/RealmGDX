@@ -1,0 +1,91 @@
+{
+  "schema": "realm-theme-skill-tree/1",
+  "theme": "fantasy",
+  "skill": {
+    "name": "Leadership",
+    "doc": "Raising a band, paying it, and keeping it standing when the fight turns.",
+    "work": "leadership"
+  },
+  "perks": {
+    "leadership_1a": {
+      "name": "Raise the Standard",
+      "doc": "You may lead 2 more swords than your rank allows (never past twenty)."
+    },
+    "leadership_1b": {
+      "name": "Fair Wages",
+      "doc": "Swords you hire agree to 15 in a hundred less a day."
+    },
+    "leadership_2a": {
+      "name": "Rallying Cry",
+      "doc": "Any order you shout rallies a routed band, not only Fall back."
+    },
+    "leadership_2b": {
+      "name": "Steady Ranks",
+      "doc": "A member falling or an ambush shakes the band's morale a fifth less."
+    },
+    "leadership_3a": {
+      "name": "Recruiter's Eye",
+      "doc": "Hiring a sword at the muster costs a fifth less."
+    },
+    "leadership_3b": {
+      "name": "One More Blade",
+      "doc": "You may lead 1 more sword than your rank allows."
+    },
+    "leadership_4a": {
+      "name": "Lean Purse",
+      "doc": "Hired swords agree to 15 in a hundred less a day."
+    },
+    "leadership_4b": {
+      "name": "Veterans' Calm",
+      "doc": "Shocks hit the band's morale 15 in a hundred less."
+    },
+    "leadership_5a": {
+      "name": "Banner of Many",
+      "doc": "You may lead 2 more swords than your rank allows."
+    },
+    "leadership_5b": {
+      "name": "Good Terms",
+      "doc": "Hiring costs a fifth less and wages a tenth less."
+    },
+    "leadership_6a": {
+      "name": "Unshaken",
+      "doc": "Shocks hit the band's morale a fifth less."
+    },
+    "leadership_6b": {
+      "name": "Word Gets Around",
+      "doc": "One more sword than your rank allows, and hiring costs 15 in a hundred less."
+    },
+    "leadership_7a": {
+      "name": "Thrift",
+      "doc": "Hired swords agree to 15 in a hundred less a day."
+    },
+    "leadership_7b": {
+      "name": "Hold the Line",
+      "doc": "Shocks hit the band's morale 15 in a hundred less."
+    },
+    "leadership_8a": {
+      "name": "Host",
+      "doc": "You may lead 2 more swords than your rank allows."
+    },
+    "leadership_8b": {
+      "name": "Paymaster",
+      "doc": "Hired swords agree to 15 in a hundred less a day."
+    },
+    "leadership_9a": {
+      "name": "Hard School",
+      "doc": "Hiring costs a fifth less, and shocks hit morale a tenth less."
+    },
+    "leadership_9b": {
+      "name": "Company Captain",
+      "doc": "One more sword than your rank allows, and wages a tenth less."
+    },
+    "leadership_10a": {
+      "name": "Warlord",
+      "doc": "You may lead 2 more swords than your rank allows."
+    },
+    "leadership_10b": {
+      "name": "Iron Band",
+      "doc": "Shocks hit the band's morale a quarter less."
+    }
+  }
+}
