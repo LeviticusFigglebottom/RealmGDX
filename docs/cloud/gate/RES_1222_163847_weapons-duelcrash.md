@@ -29,3 +29,30 @@
 | new | 3 | 9 | exited normally | none | 20 | 524 |
 
 - 8 processes done, deaths: 0. GT3 stopped here (17:15 UTC) to give its memory to two gate requests; no SIGSEGV, no propagate_notification line in any of them.
+
+## Part 2 (17:53 UTC): 16 gdb processes (8 OLD, 8 NEW), no death; 5 plain runs, no death
+```
+PROC 1 OLD seed=7 status=[exited normally] gdb_rc=0 results=20 secs=471 runner=A
+PROC 2 NEW seed=8 status=[exited normally] gdb_rc=0 results=20 secs=523 runner=B
+PROC 3 OLD seed=9 status=[exited normally] gdb_rc=0 results=20 secs=415 runner=B
+PROC 4 NEW seed=10 status=[exited normally] gdb_rc=0 results=20 secs=485 runner=A
+PROC 5 OLD seed=11 status=[exited normally] gdb_rc=0 results=20 secs=410 runner=A
+PROC 6 NEW seed=12 status=[exited normally] gdb_rc=0 results=20 secs=443 runner=B
+PROC 7 OLD seed=13 status=[exited normally] gdb_rc=0 results=20 secs=441 runner=B
+PROC 8 NEW seed=14 status=[exited normally] gdb_rc=0 results=20 secs=513 runner=A
+PROC 10 NEW seed=16 status=[exited normally] gdb_rc=0 results=20 secs=365 runner=B
+PROC 9 OLD seed=15 status=[exited normally] gdb_rc=0 results=20 secs=354 runner=A
+PROC 12 NEW seed=18 status=[exited normally] gdb_rc=0 results=20 secs=460 runner=A
+PLAIN 21 OLD seed=27 exit=0 results=20 secs=384
+PROC 11 OLD seed=17 status=[exited normally] gdb_rc=0 results=20 secs=578 runner=B
+PLAIN 22 NEW seed=28 exit=0 results=20 secs=425
+PROC 13 OLD seed=19 status=[exited normally] gdb_rc=0 results=20 secs=575 runner=A
+PROC 14 NEW seed=20 status=[exited normally] gdb_rc=0 results=20 secs=666 runner=B
+PLAIN 23 OLD seed=29 exit=0 results=20 secs=400
+PLAIN 24 NEW seed=30 exit=137 results=0 secs=85
+PLAIN 25 OLD seed=31 exit=137 results=0 secs=46
+PROC 16 NEW seed=22 status=[exited normally] gdb_rc=0 results=20 secs=718 runner=A
+PROC 15 OLD seed=21 status=[exited normally] gdb_rc=0 results=20 secs=647 runner=B
+```
+- PLAIN 24 and 25 (exit 137) were killed by the box's memory limit (GT ran too much beside them), not by the bug: they printed nothing. The plain runner is stopped; ignore its 'core' notes (GT's own script bug: there were no core files).
+- No signal 11 in 16 gdb runs + 3 complete plain runs, OLD or NEW, with knife + arming_sword. In the table it was 3 deaths in 8 aldric runs of 30 fights x 4 arms; here each run is 10 fights x 2 arms, so ~4x fewer fights per process. GT finishes the 4 last gdb runs, then gives the box to the vault_fight repeat and the halberd jobs; if you want more death hunting, say which arm/encounter mix died most (job 2: knife/sickle/maul/ash_spear; job 5: arming_sword+heater_shield/curved+buckler/great_dane_axe/heavy.axe+heater_shield).
