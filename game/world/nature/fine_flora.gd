@@ -23,6 +23,7 @@ const HABITS := {
 	"elm": {"wide": 0.36, "stem": 0.40, "up": 1.5, "lean": 0.04, "kink": 0.12, "rings": [[0.60, 0.42, 4, 0.34, 0.80], [0.78, 0.74, 7, 0.34, 0.66], [0.91, 0.42, 5, 0.38, 0.60]]},
 	"poplar": {"wide": 0.105, "stem": 0.12, "up": 3.0, "lean": 0.01, "kink": 0.05, "rings": [[0.27, 0.30, 3, 0.74, 1.7], [0.44, 0.34, 3, 0.78, 1.8], [0.61, 0.30, 3, 0.72, 1.8], [0.77, 0.14, 2, 0.66, 1.9], [0.92, 0.0, 1, 0.46, 2.2]]},
 }
+const HEAD_M := 2.95                 # crowns collide from here up: over a rider's head (3.2 m) on the smallest tree that stands
 const CLEAR_M := 1.95                 # no leaf of a tree hangs lower (2.6 m once scaled): a rider passes under
 
 
@@ -73,7 +74,12 @@ static func boxes(arr: Array, tree: bool) -> Array:
 	if not keep.is_empty():
 		var up := arr.duplicate()
 		up[Mesh.ARRAY_INDEX] = keep
-		out.append_array(bank.call(&"boxes_of", up, 5))
+		for bx: Array in bank.call(&"boxes_of", up, 5):
+			# Leaves stop the lens, never a body: what hangs lower than a rider's head parts round him.
+			var top := (bx[0] as Vector3).y + (bx[1] as Vector3).y * 0.5
+			var bot := maxf((bx[0] as Vector3).y - (bx[1] as Vector3).y * 0.5, HEAD_M)
+			if top - bot > 0.15:
+				out.append([Vector3((bx[0] as Vector3).x, (top + bot) * 0.5, (bx[0] as Vector3).z), Vector3((bx[1] as Vector3).x, top - bot, (bx[1] as Vector3).z)])
 	return out
 
 
