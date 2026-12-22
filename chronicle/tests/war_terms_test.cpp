@@ -11,8 +11,11 @@
 //   [8] under the walls of a player's capital the victor dictates a peace (land, coin) and the reign goes on; only a
 //       realm with one town and an empty chest falls, and the player lives on as a subject.
 //   [9] politics.war_levy_floor_share: a realm's fewest hands follow its people, from 40 to 120; at 0 they are 40.
+//   [10] a player's days at the walls (BP_SIEGE): a storm won does a third of the siege, walls held buy time, a sally won
+//       raises it and counts as a battle won, the gates open only past half; the same act replays the same.
 // Planted faults (by hand, reverted; docs/cloud/u/WAR.md): no enemy host -> [1]/[2] fail; no hold -> [1] fails;
-// no upkeep -> [3] fails; no feed rule -> [4] fails; terms ignoring the score -> [5] fails; war_answer not called -> [7] fails; war_dictate returning false -> [8] fails; the floor left at 40 -> [9] fails.
+// no upkeep -> [3] fails; no feed rule -> [4] fails; terms ignoring the score -> [5] fails; war_answer not called -> [7] fails; war_dictate returning false -> [8] fails; the floor left at 40 -> [9] fails;
+// a storm that gains nothing, a sally that never raises, no rest for the beaten host, gates open at any time -> [10] fails.
 #include <algorithm>
 #include <cstdio>
 #include <string>
@@ -87,6 +90,7 @@ const Event* battle_between(const World& w, EntityId a, EntityId b, Tick since) 
     }
     return nullptr;
 }
+fx F0(i64 a, i64 b) { return FXR(a, b); }
 std::string n(i64 v) { return std::to_string(v); }
 } // namespace
 
@@ -314,6 +318,61 @@ int main() {
                 if (army_alive(m, fid)) break;                          // the realm called out a new host: not this case
             }
             check(days > 0 && days <= m.P.war_siege_days + 1, "siege.a_realm_without_a_host_loses_the_town_in_days", n(days));
+        }
+        {                                                               // [10] a player's days at the walls
+            auto siege_day = [&](Chronicle& x, EntityId host, EntityId at, u8 act, u8 out, bool with_town, i64 n0, i64 l0, i64 n1, i64 l1) {
+                u32 seq = 0;
+                for (auto& q : x.world().slots) if (q.slot == 0) seq = q.last_client_seq;
+                PlayerCommand pc; pc.actor_id = pid; pc.slot = 0; pc.client_seq = seq + 1; pc.op = OP_P_BATTLE;
+                pc.args[0] = (i64)host; pc.args[1] = (i64)at; pc.args[2] = BP_SIEGE | out << 4 | act << 8 | (with_town ? 1 << 12 : 0);
+                pc.args[3] = n0 | l0 << 16 | n1 << 32 | l1 << 48;
+                x.submit_command(pc, x.world().tick + 1);
+                const Tick b0 = x.world().tick;
+                for (Tick t = b0 + 1; x.world().tick == b0 && t < b0 + 120; ++t) x.run_until(t, nullptr);
+            };
+            auto besiege = [&](Chronicle& x, EntityId of, EntityId by, fx done) {   // `by`'s host before a town of `of`
+                x.load_bytes(eve, kSchema, err);
+                World& m = x.world_mut();
+                Party& o = m.party(m.faction(of).army); m.party_died(o); m.faction(of).army = 0; m.faction(of).treasury = 0;
+                Party& h = m.party(m.faction(by).army);
+                const EntityId at = m.faction(of).capital;
+                h.x = m.settlement(at).x; h.z = m.settlement(at).z; h.goal = at; h.created -= 2 * TICKS_PER_DAY; h.troops = 90;
+                m.settlement(at).besieger = h.id; m.settlement(at).siege_progress = done;
+                return std::pair<EntityId, EntityId>(h.id, at);
+            };
+            Chronicle a1(nullptr, 64);
+            auto [h1, t1] = besiege(a1, enemy, fid, F0(1, 10));
+            const u16 g0 = a1.world().settlement(t1).garrison;
+            siege_day(a1, h1, t1, SA_STORM, BO_OURS, false, 8, 2, 8, 8);
+            const fx p1 = a1.world().settlement(t1).siege_progress;
+            check(p1 > F0(4, 10) && p1 < F0(1, 2) && a1.world().party(h1).troops < 90 && a1.world().settlement(t1).garrison <= g0,
+                  "siege.a_storm_won_does_a_third_of_it", n(p1 * 100 / FX_ONE) + "%, " + n(a1.world().party(h1).troops) + " of 90 men");
+            siege_day(a1, h1, t1, SA_YIELD, 0, false, 0, 0, 0, 0);
+            check(a1.world().settlement(t1).owner == enemy && a1.world().settlement(t1).siege_progress < F0(6, 10), "siege.no_gate_opens_before_half");
+            siege_day(a1, h1, t1, SA_PRESS, 0, false, 0, 0, 0, 0);
+            siege_day(a1, h1, t1, SA_YIELD, 0, false, 0, 0, 0, 0);
+            a1.run_until(a1.world().tick + 2 * TICKS_PER_HOUR, nullptr);
+            check(a1.world().settlement(t1).owner == fid, "siege.past_half_the_gates_open");
+            Chronicle a2(nullptr, 64);
+            auto [h2, t2] = besiege(a2, fid, enemy, F0(3, 10));
+            siege_day(a2, h2, t2, SA_STORM, BO_OURS, true, 6, 1, 8, 8);
+            const fx p2 = a2.world().settlement(t2).siege_progress;
+            check(p2 < F0(2, 10) && a2.world().party(h2).troops < 90 && army_alive(a2.world(), enemy), "siege.walls_held_buy_time", n(p2 * 100 / FX_ONE) + "%");
+            std::vector<u8> mid = a2.save_bytes();
+            const i32 s0 = war_score(a2.world(), fid, enemy, nullptr, nullptr, nullptr, nullptr);
+            siege_day(a2, h2, t2, SA_SALLY, BO_OURS, true, 6, 1, 8, 8);
+            check(a2.world().settlement(t2).besieger == 0 && war_score(a2.world(), fid, enemy, nullptr, nullptr, nullptr, nullptr) == s0 + 1,
+                  "siege.a_sally_won_raises_it_and_counts_as_a_battle");
+            const i32 rx = a2.world().party(h2).x, rz = a2.world().party(h2).z;
+            a2.run_until(a2.world().tick + 12 * TICKS_PER_HOUR, nullptr);
+            check(a2.world().party(h2).x == rx && a2.world().party(h2).z == rz, "siege.the_beaten_host_rests_before_it_comes_again");
+            Chronicle a3(nullptr, 64), a4(nullptr, 64);
+            check(a3.load_bytes(mid, kSchema, err) && a4.load_bytes(mid, kSchema, err), "siege.load_mid", err);
+            siege_day(a3, h2, t2, SA_SALLY, BO_THEIRS, true, 6, 6, 8, 1); siege_day(a4, h2, t2, SA_SALLY, BO_THEIRS, true, 6, 6, 8, 1);
+            check(a3.world().settlement(t2).siege_progress > p2 && a3.save_bytes() == a4.save_bytes(), "siege.a_sally_lost_helps_them_and_replays_the_same");
+            siege_day(a3, h2, t2, SA_YIELD, 0, false, 0, 0, 0, 0);
+            const auto& dg = a3.world().diagnostics;
+            check(dg.size() >= 4 && dg.back() == 207, "siege.only_the_host's_own_ruler_orders_it", dg.empty() ? "" : n(dg.back()));
         }
         Chronicle c7(nullptr, 64);
         lost(c7, false);
