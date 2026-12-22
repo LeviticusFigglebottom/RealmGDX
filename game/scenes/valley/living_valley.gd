@@ -1878,6 +1878,16 @@ func _is_any_modal_open() -> bool:
 	return p_open or h_open or s_open or e_open or w_open or o_open or _exchange_open() or ValleyOrientation.is_asking(self)
 
 
+## True while something open closes itself on the back key: a talk, a card, a station, an encounter, a trade window,
+## the road's question. The pause menu asks this before it opens, so it never comes up over them, whatever the order
+## of the nodes in the tree.
+func back_is_taken() -> bool:
+	return is_road_encounter_open() or is_wilderness_site_open() or _exchange_open() or ValleyOrientation.is_asking(self) \
+		or (activity_stations != null and is_instance_valid(activity_stations) and activity_stations.is_modal_open()) \
+		or (pillar_hub != null and is_instance_valid(pillar_hub) and pillar_hub.is_card_open()) \
+		or (hud_orchestrator != null and (hud_orchestrator.is_dialogue_open() or hud_orchestrator.is_interaction_card_open()))
+
+
 ## Items lane: a body, a chest or a keeper's boards are open.
 func _exchange_open() -> bool:
 	return valley_gear != null and is_instance_valid(valley_gear) and valley_gear.is_exchange_open()

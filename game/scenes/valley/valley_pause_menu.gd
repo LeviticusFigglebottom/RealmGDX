@@ -536,6 +536,15 @@ func close(recapture := true) -> void:
 			scene.hud.set_suppressed(false)
 
 
+func _back_is_taken() -> bool:
+	if scene.has_method(&"back_is_taken") and bool(scene.call(&"back_is_taken")):
+		return true
+	for n: Node in get_tree().get_nodes_in_group(&"back_key_takers"):   # windows outside the scene: the waypost's journal
+		if bool(n.call(&"back_is_taken")):
+			return true
+	return false
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if scene == null:
 		return
@@ -593,6 +602,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		if scene.has_method(&"sync_modal_input_state"):
 			scene.call(&"sync_modal_input_state", true)
 		get_viewport().set_input_as_handled()
+		return
+	# A talk, a card, a page or a panel of the place is open: the key is its own to take. The menu asks the scene
+	# (`back_is_taken`) instead of trusting to stand behind it in the tree: every load moves nodes about.
+	if not visible and _back_is_taken():
 		return
 	if scene.hud != null and scene.hud.is_any_overlay_open():
 		scene.hud.close_all_overlays()

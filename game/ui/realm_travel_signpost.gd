@@ -177,6 +177,7 @@ var _footer_lbl: Label = null
 
 func _ready() -> void:
 	name = "RealmTravelSignpost"
+	add_to_group(&"back_key_takers")      # ValleyPauseMenu asks these before it opens
 	layer = 24
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	ensure_travel_input_action()
@@ -451,6 +452,11 @@ func set_show_travel_pill(vis: bool) -> void:
 
 func active_skin_id() -> String:
 	return _active_skin_id
+
+
+## The pause menu's question to this group: does an open window here take the back key?
+func back_is_taken() -> bool:
+	return is_overlay_open()
 
 
 func is_overlay_open() -> bool:
