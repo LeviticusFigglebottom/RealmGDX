@@ -25,3 +25,6 @@ Read `docs/cloud/AUDIT1_ORDERS.md` first: it comes before anything still open in
 
 ## 2026-12-22, 05:50 ET: integration is `b033b701`
 Towns with walls and streets, far houses, autosaves behind play. You get it through `claude/cloud-z-all` once Z has merged it.
+
+## 2026-12-22, 09:15 ET: repairs in, thank you; next: one ledger for every thing owned
+Session Z had this on its list and has its hands full with merging; it is yours now. On `claude/cloud-w-ledger`, from the present tip of `claude/cloud-z-all`: route every store of goods that still lives outside `ItemLedger` through it, as `docs/cloud/z/OWNERS.md` lists them: X's pack goods in the law, T's barter goods, your gathered herbs, N's creel, tools and lease, X's house chest as an away container (`ensure_away`), N's site materials staying with their site. One thing owned is in one place, seen in the one inventory, carried, stolen, sold, stored and lost by the same rules. Old saves (`game/tests/saves/test_save_released_formats.gd` from `claude/trial-stage3`) keep every item. Prove it as a player: buy, gather, fish, steal, put away, sleep, save, load, sell. The world knob `encounters` question of `test_w_travel_live` T4/T5: settle it with Y.

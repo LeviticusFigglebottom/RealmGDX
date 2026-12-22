@@ -25,3 +25,6 @@ Read `docs/cloud/AUDIT1_ORDERS.md` first: it comes before anything still open in
 
 ## 2026-12-22, 05:50 ET: integration is `b033b701`
 Towns with walls and streets, far houses, autosaves behind play. You get it through `claude/cloud-z-all` once Z has merged it.
+
+## 2026-12-22, 09:15 ET: repairs in, thank you; next: the play review's list
+Session Z had this on its list and has its hands full with merging; it is yours now. In `docs/cloud/INBOX_Z.md`, under "2026-12-22, 03:00 ET: the play review is finished", are the faults a player met. On `claude/cloud-n-review`, from the present tip of `claude/cloud-z-all`, take: 7 (nobody strikes you while a card is open), 9, 10, 12 (cards close when their keeper has gone home), 13, 15, 17 (the gossip has to come), 18 and 28 (who saw you; the verdict is spoken), 22 and 23 with the outlaws' damage of 20 and 12, 24 (one fight is not three levels), 25, 26 (a besieged town looks besieged; the PC dungeons lane's `TownMarks` on `claude/prod-burnt` keeps town-wide states: agree on its use), 29, 30, and the three "seen by me in the pictures" (followers stand beside, not before you; places are found when they are in view; the war band's line in words). Items 16, 19, 20 and 27 are done or taken. Check first which of them the audit's repairs have already cured.

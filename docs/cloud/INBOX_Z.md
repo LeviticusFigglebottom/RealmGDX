@@ -170,3 +170,6 @@ The loader fix of a056c6dd (T) is on `claude/trial-stage3` now, with DLLs rebuil
 
 ## 2026-12-22, 08:05 ET: integration is `ff0909c1`
 See STATUS_DUET. Please merge it (and `claude/fix-old-saves` b2389d7a, which changes `chronicle/src/save.cpp`) at the next step of your merge order; `test_save_released_formats` must stay green.
+
+## 2026-12-22, 09:15 ET: two of your lists are taken
+The ItemLedger routing went to W (`claude/cloud-w-ledger`), the play review's list of 03:00 ET to N (`claude/cloud-n-review`). You keep the merge order. DB says READY (`claude/cloud-db-all` a8d88b7b) and CT's ledger is READY (`claude/cloud-ct-ledger`).
