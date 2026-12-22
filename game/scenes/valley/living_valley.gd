@@ -129,6 +129,7 @@ var _ready_done := false
 var _load_timings := {}   # b-load: _ready part -> ms (tools/visual_audit/load_phases.gd prints it)
 var _load_t := 0
 var _torn_down := false
+var _bout_lost := false            # he lies on the ground of a friendly bout (Ser Aldric)
 var _hud_accum := 0.0
 var _hud_last_sig := ""
 var _hud_skipped_refreshes := 0
@@ -3184,7 +3185,7 @@ func use_interact_target(t: Dictionary) -> bool:
 
 
 func action_context_interact() -> void:
-	if player_actor == null or world == null:
+	if player_actor == null or world == null or player_actor.is_down():     # (the HUD shows no prompt then)
 		return
 	var pos := player_actor.global_position
 	if _in_dungeon:
@@ -3458,6 +3459,11 @@ func _mount_combat_stack() -> void:
 		combat_encounters.loot_dropped.connect(_on_loot_dropped)
 	if not combat_encounters.spar_completed.is_connected(_on_spar_completed):
 		combat_encounters.spar_completed.connect(_on_spar_completed)
+		combat_encounters.duelist_said.connect(func(t: String, call_watch: bool) -> void:
+			if hud != null:
+				hud.show_toast(t)
+			if call_watch:
+				_deeds_presenter().struck_aldric())
 	if not combat_encounters.enemy_attack_resolved.is_connected(_on_enemy_attack_resolved):
 		combat_encounters.enemy_attack_resolved.connect(_on_enemy_attack_resolved)
 
@@ -4526,9 +4532,10 @@ func _tick_live_combat(dt: float) -> void:
 		if _downed_t >= 2.5:
 			_downed_t = -1.0
 			_revive_grace_t = 1.0
-			player_actor.get_up(0.4)
+			player_actor.get_up(1.0 if _bout_lost else 0.4)      # a friendly bout costs him nothing, won or lost
 			if hud != null:
-				hud.show_toast("You get back on your feet.")
+				hud.show_toast("You get up, bruised and whole, and catch your breath." if _bout_lost else "You get back on your feet.")
+			_bout_lost = false
 			_hud_last_sig = ""
 	if on_the_road:
 		_revive_grace_t = 0.5                 # nobody strikes a hero who cannot see him for the card
@@ -4786,6 +4793,15 @@ func _on_loot_dropped(drop_info: Dictionary) -> void:
 
 
 func _on_spar_completed(spar_info: Dictionary) -> void:
+	var how := String(spar_info.get("result", "player_victory"))
+	if how != "player_victory":
+		_bout_lost = how == "hero_down"
+		if hud != null:
+			hud.show_toast({"hero_down": "Ser Aldric steps back and lowers his blade. \"Enough. Up with you, and get your breath.\"",
+				"time": "Ser Aldric lowers his blade. \"Enough for one bout. Neither of us has the better of it.\"",
+				"left": "Ser Aldric lets you go. \"Another time, then.\""}.get(how, ""))
+		_hud_last_sig = ""
+		return
 	if player_actor != null and player_actor.vitals != null:
 		player_actor.vitals.hp = player_actor.vitals.max_hp
 		player_actor.vitals.stamina = player_actor.vitals.max_stamina
