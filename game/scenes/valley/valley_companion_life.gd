@@ -520,7 +520,24 @@ func try_recruit(lv: Node, cid: String) -> Dictionary:
 	r["name"] = nm
 	last_result = r
 	_say(lv, slot, cid, nm, "recruit" if bool(r["ok"]) else "refusal", String(r.get("line", "")), candidate_body(cid))
+	if bool(r["ok"]):
+		# Taken on: one line of their own over their head (no second notice); talk opens after a deed (audit 1 item 7).
+		var said := companion_line(lv, cid, "joined", true)
+		if said != "":
+			_bark_only(lv, slot, cid, nm, "joined", said)
 	return r
+
+
+## A line said aloud over `cid`'s head and kept in `spoken`, without a notice on the HUD.
+func _bark_only(lv: Node, slot: int, cid: String, nm: String, kind: String, said: String) -> void:
+	spoken.append({"slot": slot, "cid": cid, "name": nm, "kind": kind, "line": _line("reaction_toast", "%s: \"%s\"") % [nm, said]})
+	if slot != _slot(lv):
+		return
+	var a := _body_actor(lv, slot, cid)
+	if a == null:
+		a = candidate_body(cid)
+	if a != null and is_instance_valid(a) and a.is_inside_tree():
+		BarkLabel.spawn(a.get_parent(), a.global_position + Vector3(0.0, a.figure_height, 0.0), said, 3.0, 30, a.actor_id)
 
 
 func _refusal_for(err: String, nm: String, cp: CompanionParty, slot: int) -> String:

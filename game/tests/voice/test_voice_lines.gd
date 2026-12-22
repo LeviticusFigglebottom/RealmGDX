@@ -218,7 +218,15 @@ func _run() -> void:
 	var n0 := life.spoken.size()
 	var sits: Array = []
 	_set_weather(v, "clear")
-	var said_join := await _talk(v, "comp_maren")
+	# Taken on, she says one line of her own over her head; talk stays shut until a deed (audit 1 item 7).
+	var said_join := ""
+	for e: Dictionary in life.spoken:
+		if String(e["kind"]) == "joined" and String(e["cid"]) == "comp_maren":
+			said_join = _words(String(e["line"]))
+	var n_sits := talk_sits.size()
+	var before_deed := await _talk(v, "comp_maren")
+	talk_sits.resize(n_sits)                              # Talk was shut: it adds no situation of its own
+	talk_sits.append("joined")
 	sits.append(["joined", said_join])
 	cp.apply_deed(slot, "help_poor", 1.0)                 # a kind deed: she says so in her own words
 	await _frames(3)
@@ -251,6 +259,9 @@ func _run() -> void:
 		var want := String(sits[i][0])
 		var sit := String(talk_sits[i]) if i < talk_sits.size() else "?"
 		var line := String(sits[i][1])
+		if i == 0 and before_deed != "":
+			expect_ok = false
+			why.append("talked before a deed: %s" % before_deed)
 		if want in ["joined", "good", "cruel", "rain", "fight", "night"] and want != sit:
 			expect_ok = false
 			why.append("wanted %s, talked of %s" % [want, sit])
