@@ -30,9 +30,7 @@ const MAX_SECONDS := 240.0        # a window's limit
 const FRAMES_AFTER := 3
 
 ## Faults with an owner: what the button is called, the words of its error line, why it stands here.
-const KNOWN := [
-	{"button": "TravelHereButton", "line": "_on_map_travel_requested", "why": "the map's travel button: repaired by the PC's perf lane (claude/prod-perf-card)"},
-]
+const KNOWN: Array[Dictionary] = []      # {button, line, why}: a fault somebody else repairs
 ## Pressed last of all, in this order, because the valley is gone afterwards.
 const LAST := {
 	"MainMenuButton": "goes back to the title",

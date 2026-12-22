@@ -64,9 +64,7 @@ STRICT.update({p: {"Array"} for p in op_lint.PACKED})
 
 
 # Faults somebody else repairs: (script, what the line says) -> who. A row whose fault is gone fails too: take it out.
-KNOWN = {
-    ("ui/screens/map_screen.gd", "_on_map_travel_requested takes 1, is given 3"): "the PC's perf lane, claude/prod-perf-card",
-}
+KNOWN: dict = {}
 
 SELF = ("id", "self", 0)      # one, for good: types are remembered by the expression itself
 
