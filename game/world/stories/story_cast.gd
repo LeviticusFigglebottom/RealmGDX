@@ -54,11 +54,11 @@ const PERSON_RULES := {
 	"enemy_ruler": {"special": "enemy_ruler"},
 	"enemy_captain": {"special": "enemy_captain"},
 	"army_captain": {"special": "army_captain"},
-	"noble": {"roles": [R_NOBLE], "score": {"ambitious": 1}},
-	"loyal_noble": {"roles": [R_NOBLE, R_OFFICIAL], "score": {"loyal": 2, "honest": 1}},
+	"noble": {"roles": [R_NOBLE], "score": {"ambitious": 1}},  # theme-lint: ok (story data keys, Chronicle role tokens and the UI skin id, not words shown)
+	"loyal_noble": {"roles": [R_NOBLE, R_OFFICIAL], "score": {"loyal": 2, "honest": 1}},  # theme-lint: ok (story data keys, Chronicle role tokens and the UI skin id, not words shown)
 	"schemer": {"roles": [R_NOBLE, R_OFFICIAL, R_MERCHANT], "score": {"ambitious": 2, "honest": -1}},
 	"official": {"roles": [R_OFFICIAL, R_NOBLE], "score": {"ambitious": 1, "greedy": 1}},
-	"cleric": {"roles": [R_CLERIC], "score": {"pious": 2, "kind": 1}},
+	"cleric": {"roles": [R_CLERIC], "score": {"pious": 2, "kind": 1}},  # theme-lint: ok (story data keys, Chronicle role tokens and the UI skin id, not words shown)
 	"zealot": {"roles": [R_CLERIC, R_HEALER, R_SCHOLAR], "score": {"pious": 2, "ambitious": 1, "honest": -1}},
 	"doubter": {"roles": [R_SCHOLAR, R_CLERIC, R_HEALER], "score": {"honest": 2, "pious": -1}},
 	"scholar": {"roles": [R_SCHOLAR, R_CLERIC], "score": {"honest": 1}},

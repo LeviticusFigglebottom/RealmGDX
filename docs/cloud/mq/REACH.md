@@ -194,3 +194,14 @@ Other EventKinds a story engine may want: `EK_PLOT_FORMED` 9 / `JOINED` 10 (secr
 4. Rumours can only point at Y's subjects; a story subject needs either a rumour hook or `record_rumor` plus a pin.
 5. War, siege and succession reach the player as heralds and cards, but nothing turns them into a line with a person
    to meet; the region (other towns) is off by default.
+
+## What MQ closed (2026-12-22, `claude/cloud-mq-frame`)
+
+| Gap above | Now | Proof |
+| --- | --- | --- |
+| No authored long lines besides "The Road In" | Seven great lines (`data/stories/lines/`), each met through a person at a valley anchor, one lead at a time | `test_story_lines` 13/13, `test_story_bots` 14/14 |
+| The chosen life is read by nothing after boot (`history_hook`, the tie never escalates, nothing when the partner dies) | "What You Left Behind" casts the creator's tie (journey opening partner) as its first person; every line's vars carry the past (`past`, `tie`, `family`) and offer that life's own choices; the tie's death ends the line in "unsaid" | `test_stories_journey` SJ1, SJ2b; `test_story_bots` adapt plays |
+| Nothing records reaching the deepest room | "The Thing Below" ends at the sunken barrow (-14, 136), which had no interact owner | bots: every ending of `below` |
+| The plot desk only at the map table for sworn slots | The crown line drives R's plot desk (`plot` effect) and can kill the king in the Chronicle (a real succession) | bots: `crowned` reached in three presets; the year-later rulers changed |
+| Story beats were not in the journal | Each open line is a quest `story:<line>` in the J screen (objective = who, where, why; a note per stage; settled or moot at the end) | `test_stories_journey` SJ3, SJ7a |
+| Still open | a fight's body and arena are the villains' (a bandit's kit); the barrow's deepest room is told on the card at the arch, not inside the dungeon; no anchor at the barrow stair, the strongbox or the fence; no hour condition for night scenes | `SETPIECES.md` |

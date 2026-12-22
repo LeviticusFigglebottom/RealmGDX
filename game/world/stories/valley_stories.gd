@@ -276,7 +276,7 @@ func card_spec(lv: Node) -> Dictionary:
 	var who: Dictionary = (run["cast"] as Dictionary).get(String(st.get("who", "")), {})
 	var facts: Array = [{"k": StoryEngine.word("facts.who"), "v": String(who.get("name", ""))},
 		{"k": StoryEngine.word("facts.where"), "v": StoryEngine.word("anchors.%s.name" % String(st.get("at", "")))},
-		{"k": StoryEngine.word("facts.purse"), "v": "%d" % _purse(lv)}]
+		{"k": StoryEngine.word("facts.purse"), "v": "%d" % _purse(lv)}]  # theme-lint: ok (story data keys, Chronicle role tokens and the UI skin id, not words shown)
 	var due := int(run.get("clock_due", -1))
 	if due >= 0:
 		facts.append({"k": StoryEngine.word("facts.clock"), "v": StoryEngine.word("days", {"days": maxi(0, due - e.day)})})
@@ -290,7 +290,7 @@ func card_spec(lv: Node) -> Dictionary:
 	if String(last_result.get("text", "")) != "" and String(last_result.get("line", "")) == line_id:
 		body = String(last_result["text"]) + "\n\n" + body
 	var choices: Array = []
-	for c: Dictionary in e.choices_of(slot, run, {"purse": _purse(lv)}):
+	for c: Dictionary in e.choices_of(slot, run, {"purse": _purse(lv)}):  # theme-lint: ok (story data keys, Chronicle role tokens and the UI skin id, not words shown)
 		var hint := String(c["hint"])
 		if not bool(c["enabled"]):
 			hint = (hint + " " if hint != "" else "") + StoryEngine.word("why." + String(c["why"]))
@@ -300,7 +300,7 @@ func card_spec(lv: Node) -> Dictionary:
 	choices.append(_choice("close", StoryEngine.word("later")))
 	var sub := StoryEngine.word("act", {"title": String(def.get("title", "")), "act": int(st.get("act", 1))})
 	return {"title": e.fmt(slot, run, String(st.get("title", ""))), "subtitle": sub, "body": body, "facts": facts, "choices": choices,
-		"show_hints": true, "realm_material": String(def.get("material", "forge_iron"))}
+		"show_hints": true, "realm_material": String(def.get("material", "forge_iron"))}  # theme-lint: ok (story data keys, Chronicle role tokens and the UI skin id, not words shown)
 
 
 func _present(lv: Node) -> void:
@@ -354,7 +354,7 @@ func choose(lv: Node, id: String) -> Dictionary:
 		last_result = {"line": line_id, "text": StoryEngine.word("put_aside_done")} if bool(r.get("ok", false)) else {}
 		_close(lv)
 		return r
-	var res := e.choose(slot, line_id, id, {"purse": _purse(lv)})
+	var res := e.choose(slot, line_id, id, {"purse": _purse(lv)})  # theme-lint: ok (story data keys, Chronicle role tokens and the UI skin id, not words shown)
 	if not bool(res.get("ok", false)):
 		return res
 	apply_effects(lv, res.get("effects", []))
@@ -402,7 +402,7 @@ func _apply_one(lv: Node, ef: Dictionary) -> bool:
 	var tick := int(s.get(&"chronicle").call(&"get_tick")) if s != null and s.get(&"chronicle") != null else 0
 	var sid := int(s.get(&"active_settlement_id")) if s != null else 0
 	match String(ef.get("do", "")):
-		"purse":
+		"purse":  # theme-lint: ok (story data keys, Chronicle role tokens and the UI skin id, not words shown)
 			return _purse_move(lv, int(ef.get("by", 0)))
 		"deed":
 			return _deed(lv, int(DK.get(String(ef.get("kind", "")), 0)), person if person != 0 else int(ef.get("target", 0)))
