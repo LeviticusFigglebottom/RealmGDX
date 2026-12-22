@@ -168,11 +168,13 @@ func _run() -> void:
 			LJ.press_card(v, "leave")
 			await process_frame
 			print("  a second night: woke at %.1f h" % TownLife.hour_of(v))
-		# The last morning: keep going round the doors still to see while the day goes on (a door that opens at nine
-		# is passed at seven and again later), until each is used or the evening comes.
-		for _lap in (12 if round_i == 2 else 1):
-			if round_i == 2 and (TownLife.hour_of(v) > 18.0 or used.size() >= kinds.size()):
+		# The last day: keep going round the doors still to see while the day goes on (a door that opens at nine, or a
+		# gaming house that opens at dusk), idling in between, until each is used or the night is late.
+		for _lap in (40 if round_i == 2 else 1):
+			if round_i == 2 and (TownLife.hour_of(v) > 23.0 or used.size() >= kinds.size()):
 				break
+			if round_i == 2 and _lap > 0:
+				await D.frames(600)   # the player idles about the square (no keys) while the day goes on
 			for b: Dictionary in biz:
 				if used.has(String(b["kind"])):
 					continue
