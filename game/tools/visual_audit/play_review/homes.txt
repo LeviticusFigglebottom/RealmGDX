@@ -1,0 +1,49 @@
+# A house bought, furnished and slept in; the hall; the lessons; the forge
+coin 600
+hour 10
+go cottage_e 4
+shot ho_sale
+go cottage_e 1.0
+key interact
+shot ho_sale_card
+pick home_buy
+shot ho_bought
+key interact
+pick home_furnish
+shot ho_furnish_note
+pick home_furnish
+key ui_cancel
+go cottage_e 5
+shot ho_furnished
+cam 24.5 1.8 -8 29.5 0.7 -12 50
+shot ho_furnished_side
+cam off
+go cottage_e 1.0
+key interact
+shot ho_home_card
+pick home_let
+shot ho_let
+key interact
+pick home_rest
+wait 1
+shot ho_morning
+key ui_cancel
+go cottage_back_se 5
+shot ho_orchard
+go hall 5
+shot ho_hall
+at 39.5 17.4 43.5 17.4 -0.1
+shot ho_drillmaster
+walk 42 17.4 4
+key interact
+shot ho_lessons
+pick lesson_
+wait 3
+shot ho_lesson_done
+key ui_cancel
+cam 40 1.7 20 43.5 1.1 17.4 40
+shot ho_drillmaster_side
+cam off
+go smithy 4.5
+key interact
+shot ho_forge

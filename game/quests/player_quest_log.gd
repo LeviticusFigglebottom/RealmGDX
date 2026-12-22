@@ -16,6 +16,9 @@ var _slots: Dictionary = {}              # player_slot: int -> Dictionary
 var notice_feed: _NoticeFeed = null      # Optional per-slot NoticeFeed sink
 
 
+## Cloud Z (test_z_long_play, P soak band S8): rumours kept per slot, newest first out of the save.
+const RUMORS_KEEP := 300
+
 func attach_notice_feed(feed: _NoticeFeed) -> void:
 	notice_feed = feed
 
@@ -353,6 +356,8 @@ func record_rumor(player_slot: int, rumor: Dictionary) -> bool:
 		"tick": int(rumor.get("tick", 0)),
 		"text": String(rumor.get("text", "")),
 	})
+	if list.size() > RUMORS_KEEP:       # cloud Z: the newest only (the save grew with every rumour heard)
+		st["discovered_rumors"] = list.slice(list.size() - RUMORS_KEEP)
 	return true
 
 

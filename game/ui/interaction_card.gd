@@ -298,8 +298,8 @@ func _rebuild_choices(choices: Array) -> void:
 		b.name = "Choice_%s" % (id if id != "" else str(_choice_buttons.size()))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.custom_minimum_size = Vector2(0.0, 44.0)
-		b.clip_text = true
-		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		# A choice says all of itself, its price most of all: long ones take a second line instead of an ellipsis.
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.focus_mode = Control.FOCUS_ALL
 		b.add_theme_font_size_override(&"font_size", btn_px)
 		if first:

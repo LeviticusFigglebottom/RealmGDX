@@ -3,28 +3,13 @@
  "schema_version": 1,
  "doc": "Cloud Y parts 3/4 (docs/cloud/y/PLACES.md): a reason to go to each of the 88 point-of-interest types in data/biomes/_pois.json. `places` has one entry per POI id (test_wild_places_data checks all 88 resolve): its card template, the HUD prompt, a distinct line, who is there by state (`occupants`: state -> words; states are computed by game/world/wild/places/wild_places.gd from the hour, the Chronicle and what players did), the story source (`lore`: battle | lair | death | history | story | rumour, filled from Chronicle.get_sites / events_since), the ritual and the boon, an item id for the pack (ledger commodity), the valley fit (`valley.fit`: roadside | meadow | woodland | high | riverside | rocky; absent = does not occur in the walked valley) and the set-piece kind on claude/duet-l-all-wired (`setpiece`, by POI id) so one can be attached later. `templates` are the cards: each choice's `effect` is read by wild_places.gd (cost_cp, pay_cp, heal 0..1 of max health, boon + boon_days, item + count, lore, tend_days, lay_days, loot_days, clear_days, hurt 0..1, hours day|night|dusk|dawn, needs_state, needs_not_state, once_per_day, mark). Words in braces are filled per place. All player-facing words live here.",
  "valley": {
-  "markers": {
-   "doc": "placeholder marker colours (visuals on only) until set pieces land",
-   "place": [
-    0.82,
-    0.74,
-    0.45
-   ],
-   "dark": [
-    0.45,
-    0.4,
-    0.5
-   ],
-   "nest": [
-    0.55,
-    0.42,
-    0.3
-   ],
-   "ground": [
-    0.45,
-    0.62,
-    0.38
-   ]
+  "props": {
+    "doc": "What stands at a place (data/ai/voxel_props.json models, drawn when visuals are on): by the place's own id, else by its template; the nests by id. scale: models drawn at more than 1/16 m a voxel. Set pieces (the setpiece field) take over when that branch lands.",
+    "templates": {"shrine": "waycairn", "wonder": "waycairn", "spring": "waycairn", "dweller": "hut", "work": "hut", "bridge": "waycairn", "ruin": "tower_stump", "entrance": "mine_mouth", "camp": "camp_tent", "battle": "old_spears", "grave": "barrow_mouth", "haunt": "altar", "nest": "den"},
+    "places": {"windmill": "windmill", "fairy_ring": "fairy_ring", "fishing_weir": "reed_hide", "gibbet_cage": "gibbet", "gallows_hill": "gibbet", "hanging_tree": "gibbet", "pirate_gibbets": "gibbet", "execution_block": "gibbet", "haunted_manor": "tower_stump", "necromancer_tower": "tower_stump"},
+    "nests": {"deepwood_wolf_den": "den", "alder_boar_wallow": "wallow", "stag_hollow": "waycairn", "east_warren": "warren", "millpond_reeds": "reed_hide"},
+    "scale": {"windmill": 2.0},
+    "open": ["fairy_ring", "wallow", "old_spears", "reed_hide"]
   },
   "doc": "The walked valley's countryside (valley_landscape_builder.gd, 512 m square round Belorgard). Spacing: a POI's min_spacing_km scales to valley metres by km_to_valley_m and never falls under min_spacing_m. Anchors put a place where the valley already has its landmark (no marker prop is built there).",
   "max_places": 14,

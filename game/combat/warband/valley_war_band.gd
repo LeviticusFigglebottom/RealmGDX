@@ -29,8 +29,10 @@ const LOD_STEP_S := 0.1
 const CORPSE_S := 25.0
 const CALM_POSE_S := 0.05
 const YARD_FALLBACK := Vector3(34.0, 2.64, 16.0)
-## The muster: behind the recruits' drill line, clear of Ser Aldric's spot and the rack (their interact comes first).
-const MUSTER_OFFSET := Vector3(7.0, 0.0, 0.4)
+## The muster: at the yard's south rail, level with Ser Aldric's post (radius 8 m from the yard's centre). Cloud Z
+## (INBOX_Z, PC play review item 6): it stood 2.6 m from the drill-master west of the drill ring, and E there opened
+## one or the other by a step; the lesson keeps that ground.
+const MUSTER_OFFSET := Vector3(1.5, 0.0, 7.6)
 const E := preload("res://people/people_enums.gd")
 
 var host: Node = null
@@ -1008,11 +1010,12 @@ func _spawn_body(slot: int, m: Dictionary, at: Vector3, yaw: float) -> void:
 	if _style == null:
 		_style = ResourceLoader.load("res://rig/styles/default.tres") as RigStyle
 	var seed_i := int(m.get("look_seed", 0))
-	var look: NpcLook = NpcAssembler.look_for({
-		person_seed = seed_i, lineage_seed = seed_i / 3, culture = &"hearthfolk", role = StringName(String(m.get("role", "guard"))),
-		gear_kit = StringName(String(m.get("gear_kit", "watch"))), wealth = &"common",
-		sex = &"f" if (seed_i & 3) == 1 else &"m", age_band = &"adult",
-	}, {culture = &"hearthfolk", wealth = &"common", variety = 1.0, gore = "low"})
+	var look: NpcLook = NpcAssembler.look_for(({
+		"person_seed": seed_i, "lineage_seed": seed_i / 3, "culture": &"hearthfolk", "role": StringName(String(m.get("role", "guard"))),
+		"gear_kit": StringName(String(m.get("gear_kit", "watch"))), "wealth": &"common",
+		"sex": &"f" if (seed_i & 3) == 1 else &"m", "age_band": &"adult",
+	} if ValleyCompanionLife.look_of(String(m["id"])).is_empty() else {"person_seed": seed_i, "lineage_seed": seed_i / 3,
+		"culture": &"hearthfolk", "wealth": &"common", "age_band": &"adult"}.merged(ValleyCompanionLife.look_of(String(m["id"])), true)), {culture = &"hearthfolk", wealth = &"common", variety = 1.0, gore = "low"})
 	var actor := EncounterActor.new()
 	actor.name = "WarBand_%d_%s" % [slot, String(m["id"])]
 	actor.encounter_id = String(m["id"])

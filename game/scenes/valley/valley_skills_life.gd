@@ -141,6 +141,21 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 		apply_felt_mods(lv)
 		_watch_levels(lv)
 	_pump_toasts(lv)
+	_stand_trainer(lv)
+
+
+var _trainer_body: StandIns = null
+
+## The drill-master himself, at his post by the ring, waster in hand, facing the way people come.
+func _stand_trainer(lv: Node) -> void:
+	if not StandIns.shown() or (_trainer_body != null and is_instance_valid(_trainer_body)):
+		return
+	var at := trainer_pos(lv)
+	if not at.is_finite():
+		return
+	_trainer_body = StandIns.make(lv, "DrillMaster")
+	_trainer_body.person("drill_master", {"role": &"guard", "gear_kit": &"sergeant", "sex": &"m", "age_band": &"elder"}, at,
+		StandIns.yaw_to(at, Vector3(at.x - 6.0, 0.0, at.z - 1.0)), &"idle_look", &"waster")
 
 
 # ------------------------------------------------------------------ (a) felt in play
