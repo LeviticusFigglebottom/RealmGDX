@@ -17,6 +17,7 @@ var gate: AmbientBarkGate = null
 var residents: ValleyResidents = null
 var traffic: RoadTraffic = null
 var wildlife: WildlifeHerds = null
+var wild: WildMonsters = null          # the monsters' lairs of the open country (region on)
 var yard: YardAnimals = null
 var voices: CreatureVoices = null      # what the animals say
 ## The outlying settlements' people (region on only; null in Belorgard alone): world/settlement/settlement_crowd.gd.
@@ -127,6 +128,18 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 		wildlife.setup(world, common)
 		if combat != null and combat.has_signal(&"projectile_landed"):
 			combat.connect(&"projectile_landed", wildlife.notify_arrow_impact)
+	if des is RegionDesign and wildlife != null and bool(opts.get("ai_monsters", true)):
+		var m_opts := common.duplicate()
+		var m_ses: Variant = valley.get(&"session") if valley != null else null
+		var gs: Variant = (m_ses as Object).get(&"game_session") if m_ses is Object and is_instance_valid(m_ses) else null
+		var ov: Variant = (gs as Object).get(&"config_overrides") if gs is Object and is_instance_valid(gs) else null
+		m_opts["knobs"] = ov if ov is Dictionary else {}
+		m_opts["towns"] = wildlife.towns
+		wild = WildMonsters.new()
+		wild.name = "WildMonsters"
+		add_child(wild)
+		wild.setup(world, m_opts)
+		world.set(&"wild_monsters", wild)
 	if bool(opts.get("ai_yard", opts.get("ai_wildlife", true))):
 		yard = YardAnimals.new()
 		yard.name = "YardAnimals"
@@ -142,6 +155,11 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 
 ## The barrow's beasts (the valley world's DungeonBestiary, when it has one), for their fight calls.
 func _barrow_fighters() -> Array:
+	if wild != null and not wild.lairs.is_empty():
+		var rows: Array = []
+		for w: Variant in wild.all():
+			rows.append_array((w as WildBestiary).get_lock_on_candidates())
+		return rows
 	var b: Variant = world.get(&"dungeon_bestiary") if world != null and is_instance_valid(world) else null
 	if b != null and is_instance_valid(b) and b is DungeonBestiary:
 		return (b as DungeonBestiary).get_lock_on_candidates()
@@ -234,7 +252,9 @@ func teardown() -> void:
 		combat.disconnect(&"projectile_landed", wildlife.notify_arrow_impact)
 	if rigs != null:
 		rigs.close()
-	for n: Node in [residents, traffic, wildlife, yard, settlement_animals, settlements]:
+	if world != null and is_instance_valid(world) and wild != null:
+		world.set(&"wild_monsters", null)
+	for n: Node in [wild, residents, traffic, wildlife, yard, settlement_animals, settlements]:
 		if n != null and is_instance_valid(n):
 			n.call(&"teardown")
 			if n.get_parent() != null:
@@ -242,6 +262,7 @@ func teardown() -> void:
 			n.free()
 	residents = null
 	traffic = null
+	wild = null
 	wildlife = null
 	yard = null
 	voices = null
@@ -330,6 +351,9 @@ func tick(dt: float, in_dungeon: bool = false) -> void:
 		wildlife.set_carts(traffic.vehicle_points() if traffic != null else [])
 		wildlife.hour = clock.hour_f() if clock != null else 12.0     # shy animals keep to a settlement's edge only at dawn and dusk
 		wildlife.tick(dt, threats)
+	if wild != null:
+		wild.hour = clock.hour_f() if clock != null else 12.0
+		wild.tick(dt, pts)
 	if yard != null:
 		yard.tick(dt, threats)
 	if settlement_animals != null:
@@ -470,7 +494,7 @@ func set_hour(hour: float, day: int = -1) -> void:
 
 ## Shows or hides every AI-drawn character (for measuring their draw calls against the same frame without them).
 func set_characters_visible(on: bool) -> void:
-	for n: Node3D in [residents, traffic, wildlife, yard, settlements, settlement_animals]:
+	for n: Node3D in [wild, residents, traffic, wildlife, yard, settlements, settlement_animals]:
 		if n != null and is_instance_valid(n):
 			n.visible = on
 

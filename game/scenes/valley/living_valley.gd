@@ -1580,7 +1580,11 @@ func _lock_on_candidates(p_slot: int = 0) -> Array:
 		return df.get_lock_on_candidates(p_slot) if df != null else []
 	if combat_encounters == null or not is_instance_valid(combat_encounters):
 		return []
-	return combat_encounters.get_lock_on_candidates(p_slot)
+	var rows := combat_encounters.get_lock_on_candidates(p_slot)
+	var wf := _wild_foes()
+	if wf != null:
+		rows = rows + wf.get_lock_on_candidates(p_slot)
+	return rows
 
 
 ## WS8: the barrow's occupants while the player is inside the dungeon, else null.
@@ -1590,20 +1594,35 @@ func _dungeon_foes() -> DungeonBestiary:
 	return world.bestiary_at(player_actor.global_position)   # a site level's own occupants in its slot, else the barrow's
 
 
+## The monsters' lair of the open country the player has to do with (WildMonsters), or null.
+func _wild_foes() -> WildBestiary:
+	if _in_dungeon or world == null or player_actor == null or world.wild_monsters == null or not is_instance_valid(world.wild_monsters):
+		return null
+	return world.wild_monsters.foes_at(player_actor.global_position)
+
+
 ## WS8: what the player's blows resolve against: the barrow's occupants inside the dungeon, the valley's
 ## encounters outside. Both answer get_lock_on_candidates and apply_player_melee_hit the same way.
 func _melee_foes() -> Variant:
 	if _in_dungeon:
 		return _dungeon_foes()
-	return combat_encounters if (combat_encounters != null and is_instance_valid(combat_encounters)) else null
+	var ce_ok := combat_encounters != null and is_instance_valid(combat_encounters)
+	var wf := _wild_foes()
+	if wf != null and not (ce_ok and combat_encounters.is_player_in_combat(local_slot) and not wf.is_player_in_combat(local_slot)):
+		return wf
+	return combat_encounters if ce_ok else null
 
 
 ## WS8: one combat frame inside the dungeon (the valley's frame is in _tick_live_combat). The occupants' blows land
 ## through RigActor.receive_hit, as the bandits' do; their hits and the hero's report to the same HUD handlers.
 func _tick_dungeon_foes(dt: float, frozen: bool) -> void:
 	var df := _dungeon_foes()
-	if df == null:
-		return
+	if df != null:
+		_tick_foes(df, dt, frozen)
+
+
+## One combat frame of one set of occupants: a dungeon's, or a lair's in the open country.
+func _tick_foes(df: DungeonBestiary, dt: float, frozen: bool) -> void:
 	if not df.combat_hit.is_connected(_on_combat_hit):
 		df.combat_hit.connect(_on_combat_hit)
 		df.enemy_attack_resolved.connect(_on_enemy_attack_resolved)
@@ -1612,7 +1631,7 @@ func _tick_dungeon_foes(dt: float, frozen: bool) -> void:
 				hud.show_toast(t))
 	var res := df.tick_combat(dt, [{
 		"slot": local_slot, "actor": player_actor,
-		"untouchable": _downed_t >= 0.0 or _revive_grace_t > 0.0,
+		"untouchable": _downed_t >= 0.0 or _revive_grace_t > 0.0, "gait": WildlifeHerds.gait_of(player_actor),
 	}], frozen)
 	if float(res.get("player_damage_applied", 0.0)) > 0.0:
 		_hud_last_sig = ""
@@ -1695,7 +1714,8 @@ func _process(dt: float) -> void:
 	if autosave_manager != null and enable_autosave and not is_automated_mode() and session.game_session != null:
 		var combat_busy := (player_actor != null and is_instance_valid(player_actor) \
 			and player_actor.fsm != null and player_actor.fsm.is_attack()) \
-			or (combat_encounters != null and is_instance_valid(combat_encounters) and combat_encounters.is_player_in_combat(local_slot))
+			or (combat_encounters != null and is_instance_valid(combat_encounters) and combat_encounters.is_player_in_combat(local_slot)) \
+			or (_wild_foes() != null and _wild_foes().is_player_in_combat(local_slot))
 		autosave_manager.set_slot_blocked(local_slot, AutosaveManager.BLOCK_COMBAT, combat_busy)
 		autosave_manager.tick_timer(dt, session.game_session)
 		if autosave_manager.has_pending() and autosave_manager.can_trigger_now():
@@ -4173,6 +4193,9 @@ func _tick_live_combat(dt: float) -> void:
 				if player_ctrl != null and player_ctrl.lock != null:
 					player_ctrl.lock.clear()
 				_hud_last_sig = ""
+		if world != null and world.wild_monsters != null and is_instance_valid(world.wild_monsters):
+			for w: Variant in world.wild_monsters.all():
+				_tick_foes(w as WildBestiary, dt, frozen)
 		_tick_combat_feedback(dt)
 	elif _in_dungeon and _dungeon_foes() != null:
 		_tick_dungeon_foes(dt, frozen)

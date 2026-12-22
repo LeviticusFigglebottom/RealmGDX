@@ -166,7 +166,7 @@ func _read(rd: Dictionary, look: NpcLook) -> Dictionary:
 
 
 func _kit(look: NpcLook, kit: StringName, rd: Dictionary) -> void:
-	var k: Dictionary = HERO_KITS.get(StringName(String(rd.get("dress", kit))), NPC_KITS.get(kit, {}))
+	var k: Dictionary = rd.get("kit_def", HERO_KITS.get(StringName(String(rd.get("dress", kit))), NPC_KITS.get(kit, {})))      # kit_def: a foe's own (data/monsters/people.json)
 	var worn: Dictionary = rd.get("worn_kit", {})        # items lane: what this person really has on (WornLook.kit_of)
 	if not worn.is_empty():
 		k = worn
@@ -206,12 +206,16 @@ func _kit(look: NpcLook, kit: StringName, rd: Dictionary) -> void:
 	if k.has("over") and out.over == "":
 		out.over = k.over
 		o.mats.erase(&"over")
-		_mat(&"over", k.over_group)
+		_mat(&"over", k.get("over_group", &""))
 	if p.get("half_mask", false):
 		# some pull the scarf up over the nose; some do not care who sees them
-		p.half_mask = posmod(look.seed, 3) == 0 and not look.feature(&"sculpt", {}).get("bare_face", false)
+		p.half_mask = posmod(look.seed, 3) == 0 and not look.feature(&"sculpt", {}).get("bare_face", false) or bool(look.feature(&"sculpt", {}).get("always_mask", false))
 	if out.age == "child":
 		p.erase("mantle")
+	for role: String in (k.get("ramps", {}) as Dictionary):          # its own colours: role -> [hexes lit to dark, surface]
+		var r: Array = k.ramps[role]
+		o.mats.erase(StringName(role))
+		out.mats[StringName(role)] = o.mat(StringName(role), FigureOps.full_ramp(r[0]), int(r[1]))
 	out.pieces = p
 
 
