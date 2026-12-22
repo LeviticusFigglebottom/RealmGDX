@@ -205,6 +205,10 @@ func _run() -> void:
 	await _ride("after_%d" % offsets.size(), lv, world, rider, cam, path)
 	if OS.get_cmdline_user_args().has("shots=1"):
 		await _coarse_ab(world, rider, cam, c, radius)
+		holder.queue_free()
+		cam.clear_current(true)
+		await _seconds(1.0)
+		await load("res://tools/perf/descent_perf.gd").call("run", self, lv, world, rider)
 	_write("town_stress.json", {"gpu": RenderingServer.get_video_adapter_name(), "town": rec["hamlet_id"],
 		"buildings": (rec["buildings"] as Array).size(), "copies": offsets.size(), "one_town": orig, "one_copy": one,
 		"build_ms": build_ms, "add_ms": add_ms, "rides": _rows})
