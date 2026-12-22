@@ -124,6 +124,8 @@ func headwear() -> void:
 			_nasal(m(&"iron"))
 		"bascinet":
 			_bascinet()
+		_:
+			FigureFoeGear.wear(self, kind)          # masks and helms of the monsters' humans
 	if s.veil:
 		var vl := m(&"veil") if b.has(&"veil") else g
 		o.loft(HEAD, vl, 0, 3, [[h - 1.2, 0, -2.9, 2.9, 0.9], [h + 2.0, 0, -2.9, 3.1, 0.85], [h + 5.6, 0, -2.2, 3.0, 1.3]], {pat = FigureOps.FOLDS, pf = 14.0, ps = 0.5, pd = 0.12})

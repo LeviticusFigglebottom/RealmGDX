@@ -39,7 +39,27 @@ static func coat(creature: String, uid: int, leads: bool) -> int:
 	return i if i < head else i + 1
 
 
-## A size that fits under `headroom` metres of roof, never below 0.45 of its own (a young one), 1.0 in the open.
+## A size that fits under `headroom` metres of roof, never below 0.45 of its own (a young one's half), 1.0 in the open.
 static func fit(creature: String, headroom: float) -> float:
 	var h := float(stature(creature).get("height", DEFAULT["height"]))
-	return clampf(headroom / maxf(h, 0.1), 0.45, 1.0)
+	return clampf(headroom / maxf(h, 0.1), 0.12 if ages(creature).size() > 1 else 0.45, 1.0)
+
+
+## A kind that is met young, grown and ancient ({name: size}); {} for the rest.
+static func ages(creature: String) -> Dictionary:
+	return CreatureLibrary.spec_of(creature).get("ages", {}) as Dictionary
+
+
+## How old this one is: [name, size]. `roll` any number of its own. One in three is young, one in five ancient, a lair's
+## leader never young; none is older than its roof is high.
+static func age(creature: String, roll: int, leads: bool, headroom: float) -> Array:
+	var all := ages(creature)
+	var h := float(stature(creature).get("height", DEFAULT["height"]))
+	if all.is_empty():
+		return ["", fit(creature, headroom)]
+	var r := posmod(roll, 15)
+	var want := "ancient" if r < 3 else ("young" if r < 8 and not leads else "grown")
+	for n: String in [want, "grown", "young"]:
+		if float(all.get(n, 99.0)) <= float(all.get(want, 1.0)) and float(all[n]) * h <= headroom:
+			return [n, float(all[n])]
+	return ["young", minf(float(all["young"]), fit(creature, headroom))]

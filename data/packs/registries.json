@@ -1797,6 +1797,11 @@
    "collections": []
   },
   {
+   "id": "monsters.people",
+   "match": "monsters/people.json",
+   "collections": []
+  },
+  {
    "id": "monsters.species",
    "match": "monsters/species.json",
    "collections": [

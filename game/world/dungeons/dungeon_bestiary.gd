@@ -203,6 +203,9 @@ func get_draw_call_estimate() -> int:
 			n += mm.mesh.get_surface_count()
 	if _matter_mm != null:
 		n += 1
+	for rec: Dictionary in occupants:
+		if rec.get("person") is PersonFoe and (rec.person as PersonFoe).shown:
+			n += 2                         # himself and what he holds
 	return n + _crowds.size()
 
 
@@ -309,9 +312,12 @@ func _spawn_occupants() -> void:
 		var sid := String(o.species)
 		var figure := creature_of(sid)
 		var st := MonsterLook.stature(figure) if MonsterLook.has(figure) else {}
-		var size_k := MonsterLook.fit(figure, _headroom(o.cell as Vector3i) - 0.15) if not st.is_empty() and not IMPACT_MATERIAL.has(sid) else 1.0
 		var leads := not bool(led.get(sid, true))
 		led[sid] = true
+		var aged: Array = ["", 1.0]
+		if not st.is_empty() and not IMPACT_MATERIAL.has(sid):
+			aged = MonsterLook.age(figure, absi(world_seed) / 7 + int(o.uid) * 5, leads, _headroom(o.cell as Vector3i) - 0.15)
+		var size_k := float(aged[1])
 		var resolved := monster_data.resolve_species(sid) if monster_data != null and monster_data.loaded else {}
 		var ai := MonsterAI.new(world_seed, int(o.uid), resolved, monster_data)
 		var cell: Vector3i = o.cell
@@ -337,7 +343,9 @@ func _spawn_occupants() -> void:
 			corpse_t = -1.0,
 			hurt_by_slot = -1,
 			reach_m = clampf(float(a0.get("reach_m", 1.0)), 0.8, 1.4),
-			radius = float(RADIUS_M.get(sid, clampf(float(st.get("radius", 0.4)) * size_k, 0.22, 1.1))),
+			radius = float(RADIUS_M.get(sid, clampf(float(st.get("radius", 0.4)) * size_k, 0.22, 2.2))),
+			front_m = _front_of(st, size_k),       # a long body: from its middle to its jaws (0: as deep as it is wide)
+			age = String(aged[0]),
 			figure = figure,
 			size_k = size_k,
 			height_m = float(st.get("height", 0.0)) * size_k,
@@ -372,7 +380,46 @@ func _spawn_occupants() -> void:
 			max_poise = 0.0,             # 0: never poise-broken
 		}
 		_apply_tuning(rec, ai)
+		if String(rec.age) != "" and String(rec.age) != "grown":
+			_apply_age(rec, ai)
 		occupants.append(rec)
+
+
+## Metres from the middle of a long body to its jaws, of what its figure states; 0 for one about as long as it is wide.
+static func _front_of(st: Dictionary, size_k: float) -> float:
+	var l := float(st.get("length", 0.0)) * size_k
+	return clampf(l * 0.42, 0.0, 9.0) if l > 3.0 else 0.0
+
+
+## How far the surface of a body is from its middle on the side toward `p`: its jaws ahead, its flank beside.
+func _girth(rec: Dictionary, p: Vector3) -> float:
+	var r := float(rec.radius)
+	var f := float(rec.front_m)
+	if f <= r:
+		return r
+	var me := cell_to_world(rec.cell)
+	var to := Vector2(p.x - me.x, p.z - me.z)
+	if to.length() < 0.01:
+		return r
+	to = to.normalized()
+	var c := absf(to.dot(Vector2(sin(float(rec.yaw)), cos(float(rec.yaw)))))
+	return 1.0 / sqrt(c * c / (f * f) + (1.0 - c * c) / (r * r))
+
+
+## A young one has less in it than a grown one of its kind, an ancient one more (its size, not in full measure).
+func _apply_age(rec: Dictionary, ai: MonsterAI) -> void:
+	var k := pow(clampf(float(rec.size_k), 0.1, 2.0), 0.7)
+	ai.max_hp = maxf(20.0, ai.max_hp * k)
+	ai.hp = ai.max_hp
+	rec.max_poise = float(rec.max_poise) * k
+	rec.poise = rec.max_poise
+	rec.windup_s = maxf(CombatProfiles.telegraph_min_sec(), float(rec.windup_s) * lerpf(1.0, k, 0.35))
+	var sd: Dictionary = ai.species_data.duplicate()
+	var st: Dictionary = (sd.get("stats", {}) as Dictionary).duplicate()
+	st["damage"] = float(st.get("damage", 10.0)) * lerpf(1.0, k, 0.8)
+	sd["stats"] = st
+	ai.species_data = sd
+	rec.display_name = "%s %s" % [String(rec.age).capitalize(), String(rec.display_name)]
 
 
 ## P3: the barrow's numbers from data/combat/encounter_tuning.json (windup, recover, reel, poise, hp, damage).
@@ -638,11 +685,11 @@ func apply_player_melee_hit(_origin: Vector3, forward: Vector3, moveset: Diction
 		if absf(tp.y - attacker_pos.y) > 1.8:
 			continue
 		if want_id != "":
-			if String(rec.id) == want_id and dist <= reach + float(rec.radius) + 0.35:
+			if String(rec.id) == want_id and dist <= reach + _girth(rec, attacker_pos) + 0.35:
 				best = rec
 				break
 			continue
-		if dist > reach + float(rec.radius):
+		if dist > reach + _girth(rec, attacker_pos):
 			continue
 		if dist > 0.25 and (to / dist).dot(fwd) < cone_cos:
 			continue
@@ -922,7 +969,6 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 	# (player capsule + this body's radius closer), so it closes to contact and strikes from there.
 	var any := false
 	var my_w := cell_to_world(rec.cell)
-	var gap := (PLAYER_RADIUS_M + float(rec.radius) + STAND_OFF_M) / S
 	for row: Dictionary in rows:
 		var actor := row.get("actor") as RigActor
 		var slot := int(row.get("slot", 0))
@@ -931,6 +977,7 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 		var d := actor.global_position.distance_to(my_w)
 		var noticed := d <= wake_radius(rec, row) or (bool(rec.awake) and d <= LEASH_M) or int(rec.hurt_by_slot) == slot
 		var active := noticed and not bool(row.get("untouchable", false)) and not actor.is_down()
+		var gap := (PLAYER_RADIUS_M + _girth(rec, actor.global_position) + STAND_OFF_M) / S
 		var pc := world_to_cell(actor.global_position)
 		var flat := Vector3(pc.x - float(rec.cell.x), 0.0, pc.z - float(rec.cell.z))
 		var surf := pc - flat.normalized() * minf(gap, flat.length()) if flat.length() > 0.01 else pc
@@ -1140,7 +1187,7 @@ func _blow(rec: Dictionary, target: RigActor, dmg: float, guard_break := false) 
 		"attacker_id": String(rec.id), "attacker_name": String(rec.display_name), "species": String(rec.species),
 		"hit_pos": hit_pt, "spark_pos": at + Vector3(0.0, h * 0.6, 0.0) + push.normalized() * 0.3 if dist > 0.01 else hit_pt,
 	}
-	if dist > float(rec.reach_m) + float(rec.radius) + PLAYER_RADIUS_M + 0.35:
+	if dist > float(rec.reach_m) + _girth(rec, tp) + PLAYER_RADIUS_M + 0.35:
 		base["result"] = "missed"
 		base["hp_lost"] = 0.0
 		enemy_attack_resolved.emit(base)
@@ -1186,7 +1233,7 @@ func _hop_to(rec: Dictionary, tp: Vector3) -> void:
 	var at := cell_to_world(rec.cell)
 	var to := Vector3(tp.x - at.x, 0.0, tp.z - at.z)
 	var dist := to.length()
-	var want := dist - (float(rec.reach_m) + float(rec.radius) + PLAYER_RADIUS_M)
+	var want := dist - (float(rec.reach_m) + _girth(rec, tp) + PLAYER_RADIUS_M)
 	var lunge := float(EncounterTuning.species(String(rec.species)).get("lunge_m", 0.0))
 	if want > 0.0 and dist > 0.01:
 		rec.cell = _move_clamped(rec, Vector3(rec.cell), Vector3(rec.cell) + to.normalized() * minf(want + 0.1, lunge + 0.3) / S)
@@ -1357,7 +1404,7 @@ func _try_lunge(rec: Dictionary, rows: Array) -> bool:
 		if actor == null or not is_instance_valid(actor) or actor.is_down() or bool(row.get("untouchable", false)):
 			continue
 		var hp := actor.global_position
-		var gap := Vector2(hp.x - me.x, hp.z - me.z).length() - PLAYER_RADIUS_M - float(rec.radius)
+		var gap := Vector2(hp.x - me.x, hp.z - me.z).length() - PLAYER_RADIUS_M - _girth(rec, hp)
 		if gap <= float(rec.reach_m) + 0.25 or gap > float(rec.reach_m) + lunge:
 			continue
 		var ai: MonsterAI = rec.ai
@@ -2560,12 +2607,40 @@ func _sync_crowds(dt: float) -> void:
 			play.phase = phase
 		if float(rec.size_k) != 1.0:
 			basis = basis.scaled(Vector3.ONE * float(rec.size_k))
+		if kit and _as_person(rec, key, Transform3D(basis, at), clip, play.phase, dt):
+			continue
 		crowd.add(Transform3D(basis, at), play, int(rec.coat) if kit else int(_crowd_coat.get(key, 0)))
 	for sid: String in _crowds:
 		(_crowds[sid] as CreatureCrowd).finish()
 
 
+## A human foe near a player is drawn as one of the people (PersonFoe) instead of by the crowd. False: the crowd's.
+func _as_person(rec: Dictionary, sid: String, xf: Transform3D, clip: String, phase: float, dt: float) -> bool:
+	if not PersonFoe.has(sid):
+		return false
+	if not rec.has("person"):
+		var names: Array = (CreatureLibrary.spec_of(String(rec.figure)).get("coats", {}) as Dictionary).keys()
+		rec.person = PersonFoe.make(self, sid, String(names[int(rec.coat)]) if int(rec.coat) < names.size() else "", int(rec.uid), world_seed)
+	var who := rec.person as PersonFoe
+	if who == null:
+		return false
+	var m := INF
+	var me := world_base + xf.origin
+	for row: Dictionary in _rows:
+		var actor := row.get("actor") as RigActor
+		if actor != null and is_instance_valid(actor):
+			m = minf(m, actor.global_position.distance_to(me))
+	if not who.near(m):
+		return false
+	who.set_layers((_crowds[sid] as CreatureCrowd).layers)
+	who.show(xf, clip, phase, STRIKE_LANDS, dt, float(rec.get("gait_mps", 0.0)), int(rec.swing_n), Vector3.ZERO, m)
+	return true
+
+
 func prepare_for_teardown() -> void:
+	for rec: Dictionary in occupants:
+		if rec.get("person") is PersonFoe:
+			(rec.person as PersonFoe).free_all()
 	for rid: Variant in arenas.keys():
 		var a: Dictionary = arenas[rid]
 		a.reactor = null

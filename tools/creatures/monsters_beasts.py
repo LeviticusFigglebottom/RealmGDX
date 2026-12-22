@@ -545,12 +545,13 @@ def drake(sid, doc, colors, coats, paint=(), wing=(15, 17, (33, 33, 29, 22)), ho
 def salamander_drake():
     k = drake("salamander_drake", "A salamander drake: black hide cracked red like cooling slag, a throat that lights before it breathes, soot-dark wings. Looks: slag, ember-red.",
               {"coat": "#3a2a27", "deep": "#1c1413", "light": "#7a3d26", "points": "#241a18", "scale": "#120d0c", "membrane": "#5f2a1e", "horn": "#2a211d", "glowin": "#ff7a2a", "claw": "#17110f"},
-              {"slag": {}, "ember": {"colors": {"coat": "#6b2a1e", "deep": "#3a1511", "light": "#b8693a", "membrane": "#8a3f26", "scale": "#2a0f0c"}}}, [{"color": "glowin", "a": .85, "mats": ["coat"], "parts": ["torso", "neck", "tail", "hind_*", "fore_*"], "spots": {"scale": 2.6, "max": .07, "min": -1, "kind": "cells", "seed": 12}}])
+              {"slag": {}, "ember": {"colors": {"coat": "#6b2a1e", "deep": "#3a1511", "light": "#b8693a", "membrane": "#8a3f26", "scale": "#2a0f0c"}}}, [{"color": "glowin", "a": .85, "mats": ["coat"], "parts": ["torso", "neck", "tail", "hind_*", "fore_*"], "spots": {"scale": 2.6, "max": .07, "min": -1, "kind": "cells", "seed": 12}}], size=3.9)
     k.mat("glowin", "glow", grain=.2, top=0, under=0, edge=0)
     for i in range(6):
         t = i / 5
         k.block("gill%d_l" % i, "glowin", "neck1" if i < 3 else "neck2", [lerp(3.0, 1.95, t), lerp(20.6, 29.6, t), lerp(14.0, 20.2, t)], (.12, 1.1, .22), rot=[-40, 0, 0])
     k.block("throat", "glowin", "jaw", [0, 32.4, 24.4], (1.2, .25, 3.0), rot=[14, 0, 0])
+    k.extra["ages"] = {"young": .34, "grown": 1.0, "ancient": 1.3}
     return beast_clips(k, ("breath", "bite"), fly=True)
 
 
@@ -559,11 +560,12 @@ def river_drake():
     k = drake("river_drake", "A river drake: long, sleek and otter-flat, green as a deep pool, finned along the spine, whiskered, its wings half-way to being fins. Looks: green, brown trout.",
               {"coat": "#3f6b58", "deep": "#234237", "light": "#c0bd8a", "points": "#2f5345", "scale": "#1d382f", "membrane": "#5f9a86", "horn": "#8a8560", "scute": "membrane", "eye": "#f0d24a", "gold": "#b8a24c"},
               {"green": {}, "trout": {"colors": {"coat": "#6b5a3a", "deep": "#3f3421", "light": "#d0bf8c", "membrane": "#a07a45", "scale": "#33291a"}, "paint": [{"color": "spot", "a": .9, "mats": ["coat"], "parts": ["torso", "tail", "neck"], "spots": {"scale": 2.2, "min": .70, "seed": 5, "kind": "cells"}}]}},
-              [{"color": "gold", "a": .5, "mats": ["coat"], "parts": ["torso", "neck", "tail"], "spots": {"scale": 1.5, "min": .70, "kind": "cells", "seed": 7}}], wing=(11, 12, (22, 23, 21, 17)), plates=None, size=.95)
+              [{"color": "gold", "a": .5, "mats": ["coat"], "parts": ["torso", "neck", "tail"], "spots": {"scale": 1.5, "min": .70, "kind": "cells", "seed": 7}}], wing=(11, 12, (22, 23, 21, 17)), plates=None, size=3.7)
     k.colors["spot"] = "#8a2f22"
     ridge(k, "fin", "membrane", topline(k), 26, (2.0, 4.6), .16, .9)
     k.tube("tailfin", "membrane", "tail4", [[0, 9.4, -46, .14, 1.0], [0, 9.8, -53, .12, 4.2], [0, 11.0, -60, .08, 5.0], [0, 12.0, -62, .06, 1.2]], up=[0, 1, 0])
     on_head(k, "whisker_l", "horn", [[1.0, -.9, 10.0, .22, .22], [3.4, -1.6, 9.0, .16, .16], [5.4, -.6, 5.6, .1, .1], [6.2, -2.0, 2.0, .04, .04]])
+    k.extra["ages"] = {"young": .34, "grown": 1.0, "ancient": 1.3}
     return beast_clips(k, ("breath", "bite"), fly=True)
 
 
@@ -571,7 +573,7 @@ def river_drake():
 def prism_drake():
     k = drake("prism_drake", "A prism drake: pale and faceted, clear crystal grown down its spine and through its brow, light breaking in its wings. Looks: rose, ice, violet.",
               {"coat": "#a9a3b5", "deep": "#6f6883", "light": "#dcd6e2", "points": "#8a8299", "scale": "#5c5670", "membrane": "#c3a9cf", "horn": "#d9c2e0", "crystal": "#dab6ea", "crystal_deep": "#8f6fb0", "eye": "#8ff0e4", "claw": "#5c5670"},
-              {"rose": {"colors": {"membrane": "#d6a5b4", "crystal": "#eab9c6", "crystal_deep": "#b0708a", "coat": "#b5a3a8"}}, "ice": {"colors": {"membrane": "#a5cbd9", "crystal": "#bfe6f2", "crystal_deep": "#6fa3bd", "coat": "#a3b0b8", "deep": "#667680"}}, "violet": {}}, plates=None, horns=False, size=.92)
+              {"rose": {"colors": {"membrane": "#d6a5b4", "crystal": "#eab9c6", "crystal_deep": "#b0708a", "coat": "#b5a3a8"}}, "ice": {"colors": {"membrane": "#a5cbd9", "crystal": "#bfe6f2", "crystal_deep": "#6fa3bd", "coat": "#a3b0b8", "deep": "#667680"}}, "violet": {}}, plates=None, horns=False, size=3.6)
     k.mat("crystal", "metal", grain=.05, top=.14)
     ridge(k, "shard", "crystal", topline(k), 20, (1.6, 5.0), .7, .6)
     for i, (x, y, z, dx, dy, dz) in enumerate(((1.0, 2.0, 1.4, .8, 5.4, -2.6), (2.0, 1.2, -.4, 2.6, 4.0, -4.6), (2.4, -.2, -1.0, 3.0, .8, -4.6), (.3, 1.6, 3.4, .1, 2.6, -.8))):
@@ -580,6 +582,7 @@ def prism_drake():
         k.tube("tailcryst%d" % i, "crystal", "tail4", [[0, 9.4, -52, .6, .6], [(i - 1) * 2.0, 11.0 + (i % 2) * 1.6, -56, .5, .5], [(i - 1) * 3.2, 12.0 + (i % 2) * 3, -60 - (i % 2) * 2, .05, .05]])
     k.tint("crystal_deep", .5, mats=["crystal"], spots={"scale": 1.0, "min": .55, "seed": 4})
     k.tint("crystal", .5, ["web_*"], spots={"scale": 3.4, "min": .6, "seed": 14})
+    k.extra["ages"] = {"young": .34, "grown": 1.0, "ancient": 1.3}
     return beast_clips(k, ("breath", "bite"), fly=True)
 
 
@@ -609,7 +612,7 @@ def canyon_wyvern():
     k = drake("canyon_wyvern", "A canyon wyvern: two legs, two wings, a barbed tail carried over its back like a scorpion's, red as the rock it drops from. Looks: canyon red, dust, banded black.",
               {"coat": "#8a3f2c", "deep": "#4f2218", "light": "#d0a06a", "points": "#5f2a1d", "scale": "#3a1811", "membrane": "#b5653a", "horn": "#3a2c22", "eye": "#ffd84a", "venom": "#8fae3c"},
               {"red": {}, "dust": {"colors": {"coat": "#9a7a54", "deep": "#5f4830", "light": "#dcc698", "membrane": "#c09a62", "scale": "#4a3724"}}, "black": {"colors": {"coat": "#38302f", "deep": "#1c1817", "light": "#a0785a", "membrane": "#7a3a2a", "scale": "#0f0d0c"}, "paint": [{"color": "band", "a": .9, "parts": ["tail", "neck", "torso"], "spots": {"scale": 5, "min": .55, "seed": 3, "stretch": [0, .2, 1]}}]}},
-              two=True, hind=(3.4, -1.0, 17.0), wing=(16, 19, (37, 37, 32, 23)), plates=(.8, 2.0),
+              two=True, size=4.0, hind=(3.4, -1.0, 17.0), wing=(16, 19, (37, 37, 32, 23)), plates=(.8, 2.0),
               torso=[(-12.0, 18.0, 2.2, 2.6), (-9.5, 17.8, 3.6, 4.2), (-4.0, 18.0, 4.2, 4.8), (2.0, 18.4, 4.6, 5.4), (7.0, 19.2, 4.3, 5.6), (11.0, 20.4, 3.4, 4.6)],
               tail=[(18.4, -11.0, 2.4, 2.6), (17.6, -19.0, 2.0, 2.1), (17.0, -27.0, 1.6, 1.7), (18.0, -35.0, 1.2, 1.3), (20.4, -42.0, .9, .9), (23.0, -47.0, .6, .6)])
     k.colors["band"] = "#a03f26"
@@ -620,6 +623,7 @@ def canyon_wyvern():
     beast_clips(k, ("bite", "sting"), fly=True, rest_curl=1.0)
     for c in ("stand", "walk", "run"):                    # the tail rides high, ready
         k.clips[c]["pose"].update({"tail1": [10, 0, 0], "tail2": [18, 0, 0], "tail3": [22, 0, 0], "tail4": [18, 0, 0]})
+    k.extra["ages"] = {"young": .34, "grown": 1.0, "ancient": 1.3}
     return k
 
 
@@ -627,7 +631,7 @@ def canyon_wyvern():
 def bone_dragon():
     k = drake("bone_dragon", "A bone dragon: a fossil hauled up out of the badlands and walked by a cult's will. Bare skull, bare ribs, wings with no web left but rags, and corpse-light where the heart was. Looks: ivory, iron-stained.",
               {"coat": "#b3a889", "deep": "#6b6250", "light": "#d0c6a8", "points": "#7f7560", "scale": "#4a4336", "membrane": "#4b4238", "horn": "#8a7d62", "eye": "#8dffd0", "ghost": "#7df2c0", "claw": "#5c5340", "tooth": "#d9cfae", "void": "#14110e"},
-              {"ivory": {}, "iron": {"colors": {"coat": "#8a7058", "deep": "#4f3d2e", "light": "#ab8f72", "ghost": "#b48cff", "eye": "#c4a0ff"}}}, plates=None, size=1.9, texel=1.0)
+              {"ivory": {}, "iron": {"colors": {"coat": "#8a7058", "deep": "#4f3d2e", "light": "#ab8f72", "ghost": "#b48cff", "eye": "#c4a0ff"}}}, plates=None, size=4.6, texel=1.0)
     keep = ("head", "chin", "ear_l", "eye_l", "horn", "fang", "lfang", "claw", "wing", "web", "foreclaw", "hindclaw", "forepaw", "hindpaw")
     k.parts = [q for q in k.parts if q["name"].startswith(keep)]
     k.mat("ghost", "glow", grain=.2, top=0, under=0, edge=0)

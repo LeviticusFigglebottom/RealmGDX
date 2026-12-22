@@ -81,10 +81,11 @@ func _stand_at(c: Vector3) -> Vector3i:
 
 
 func wake_radius(rec: Dictionary, row: Dictionary) -> float:
+	var sees := maxf(wake_m, float(rec.front_m) * 3.0)       # a great one sees him from further off
 	var asleep := not bool(rec.awake) and String(rec.get("doing", "")) == "rest"
 	if String(row.get("gait", "")) == "sneak":
-		return SNEAK_WAKES_M if asleep else wake_m * 0.5
-	return wake_m * 0.75 if asleep else wake_m
+		return SNEAK_WAKES_M if asleep else sees * 0.5
+	return sees * 0.75 if asleep else sees
 
 
 func _ai_step(rows: Array, out: Dictionary) -> void:

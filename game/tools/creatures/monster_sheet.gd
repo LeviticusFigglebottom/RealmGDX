@@ -2,12 +2,15 @@ extends SceneTree
 ## Lane creatures: monsters of one group in a line beside a man of the game's own people, all at one scale, under the
 ## valley's kind of daylight; then the same line as black shapes against the sky; then what they do. For judging looks.
 ##   godot --path game --script res://tools/creatures/monster_sheet.gd -- out=<dir> job=<name>:<species[:coat]>,<...> [job=...]
-##       [mode=line,shape,acts,face] [baked=1] [size=1920x1080] [dark=0]
+##       [mode=line,shape,acts,face] [baked=1] [size=1920x1080] [dark=0] [people=1]
+## A species may say its age (salamander_drake:slag@young). Human foes are drawn as the game draws them near: the people's
+## figures (PersonFoe); people=0 shows the crowd bodies that stand in for them far off.
 ## Writes <dir>/<name>_<mode>.png.
 
 const ACTS := [["stand", 0.1], ["walk", 0.12], ["run", 0.2], ["notice", 0.5], ["rear", 1.0], ["strike", 0.58], ["rear2", 1.0], ["strike2", 0.58], ["hurt", 0.35], ["dead", 1.0], ["rest", 0.0], ["feed", 0.0]]
 
-var _a := {"out": "user://", "mode": "line,shape", "baked": "1", "size": "1920x1080", "dark": "0", "yaw": "28"}
+var _a := {"out": "user://", "mode": "line,shape", "baked": "1", "size": "1920x1080", "dark": "0", "yaw": "28", "people": "1"}
+var _folk := {}                       # a CrowdRig -> its PersonFoe
 var _jobs: Array = []
 var _vp: SubViewport = null
 var _world: Node3D = null
@@ -43,7 +46,7 @@ func _run() -> void:
 	key.light_energy = 1.15 if not dark else 0.5
 	key.light_color = Color("#fff0d8") if not dark else Color("#a8c0e0")
 	key.shadow_enabled = true
-	key.directional_shadow_max_distance = 80.0
+	key.directional_shadow_max_distance = 160.0
 	_world.add_child(key)
 	var we := WorldEnvironment.new()
 	_env = Environment.new()
@@ -85,8 +88,59 @@ func _run() -> void:
 	quit(0)
 
 
-func _figure(what: String, clip := "stand", phase := 0.1) -> CreatureRig:
+## A villager of the game as it is now (the sculpted figure), 1.7 m, to measure by.
+func _man() -> Node3D:
+	var got := PersonFoe._describe({"person": {"role": "farmer", "culture": "hearthfolk"}, "kit": FigureSpec.NPC_KITS[&"working"], "acc": {}}, 4242)
+	var r := CrowdRig.from_desc(got["desc"] as Dictionary, RigBake.material(), null)
+	_world.add_child(r)
+	var an := RigAnimator.new(ResourceLoader.load("res://rig/styles/default.tres") as RigStyle)
+	an.on_floor = true
+	an.leg_k = r.leg_k
+	r.set_pose(an.evaluate(0.1))
+	return r
+
+
+func _size_of(what: String) -> float:
+	var sp := what.get_slice("@", 0).get_slice(":", 0)
+	return float(MonsterLook.ages(sp).get(what.get_slice("@", 1), 1.0)) if what.contains("@") else 1.0
+
+
+func _drop(f: Node3D) -> void:
+	_world.remove_child(f)
+	_folk.erase(f)
+	f.free()
+
+
+func _head(f: Node3D) -> Vector3:
+	return (f as CrowdRig).head_global() if f is CrowdRig else f.transform * (f as CreatureRig).point("head")
+
+
+func _person(sp: String, look: String, clip: String, phase: float) -> Node3D:
+	var p := PersonFoe.make(_world, sp, look, 3, 11)
+	if p == null:
+		return null
+	PersonFoe._style = ResourceLoader.load("res://rig/styles/default.tres") as RigStyle
+	if PersonFoe._warm == null:
+		PersonFoe._warm = CrowdRigFactory.new(false)
+	p._got[0] = PersonFoe._describe(p.row, int(p._got[1]))
+	p._raise()
+	if p.rig == null:
+		return null
+	_folk[p.rig] = p
+	p.rig.visible = true
+	for i in 30:
+		p.show(Transform3D.IDENTITY, "stand" if i < 8 and clip != "dead" else clip, phase, 0.58, 0.04, 1.4 if clip == "walk" else (4.0 if clip == "run" else 0.0), 1, Vector3.ZERO, 5.0)
+	return p.rig
+
+
+func _figure(what_in: String, clip := "stand", phase := 0.1) -> Node3D:
+	var what := what_in.get_slice("@", 0)
 	var sp := what.get_slice(":", 0)
+	if _a["people"] == "1" and PersonFoe.has(sp):
+		var look := what.get_slice(":", 1) if what.contains(":") else String((PersonFoe.rows()[sp] as Dictionary).keys()[0])
+		var pn := _person(sp, look, clip, phase)
+		if pn != null:
+			return pn
 	var rig := CreatureRig.new()
 	_world.add_child(rig)
 	rig.setup(sp, [], what.get_slice(":", 1) if what.contains(":") else String((CreatureLibrary.spec_of(sp).get("coats", {"": 0}) as Dictionary).keys()[0]))
@@ -97,6 +151,7 @@ func _figure(what: String, clip := "stand", phase := 0.1) -> CreatureRig:
 			rig.advance(0.02, true)
 			rig._cur_phase = phase
 		rig.advance(0.0, true)
+	rig.scale = Vector3.ONE * _size_of(what_in)
 	return rig
 
 
@@ -105,19 +160,20 @@ func _line(j: Array, mode: String) -> void:
 	var things: Array[Node3D] = []
 	var x := 0.0
 	var top := 1.9
-	var man := NpcAssembler.spawn(NpcAssembler.look_for({"id": 4242, "sex": "m", "age": 34, "role": "farmer"}), _world)
+	var man := _man()
 	man.rotation.y = deg_to_rad(float(_a["yaw"]))
 	things.append(man)
 	x = 0.9
 	for w: String in j[1]:
 		var st := MonsterLook.stature(w.get_slice(":", 0))
-		var half := maxf(float(st.get("radius", 0.4)) + 0.25, float(st.get("length", 0.8)) * 0.36) + 0.2
+		var k := _size_of(w)
+		var half := maxf(float(st.get("radius", 0.4)) + 0.25, float(st.get("length", 0.8)) * 0.36) * k + 0.2
 		var f := _figure(w)
 		x += half
 		f.position.x = x
 		f.rotation.y = deg_to_rad(float(_a["yaw"]))
 		x += half
-		top = maxf(top, float(st.get("height", 1.6)) * 1.12)
+		top = maxf(top, float(st.get("height", 1.6)) * k * 1.12)
 		things.append(f)
 	var asp := float(_vp.size.x) / float(_vp.size.y)
 	var span := maxf(top * 1.12, (x + 1.2) / asp)
@@ -145,8 +201,7 @@ func _line(j: Array, mode: String) -> void:
 		(await _grab()).save_png(String(_a["out"]).path_join("%s_%s.png" % [j[0], mode]))
 	print("saved %s_%s" % [j[0], mode])
 	for t in things:
-		_world.remove_child(t)
-		t.free()
+		_drop(t)
 
 
 ## A row a species: every act of it.
@@ -168,8 +223,7 @@ func _acts(j: Array) -> void:
 			var im := await _grab()
 			im.convert(Image.FORMAT_RGB8)
 			sheet.blit_rect(im, Rect2i(Vector2i.ZERO, cell), Vector2i(c * cell.x, r * cell.y))
-			_world.remove_child(f)
-			f.free()
+			_drop(f)
 	_vp.size = was
 	sheet.save_png(String(_a["out"]).path_join("%s_acts.png" % j[0]))
 	print("saved %s_acts" % j[0])
@@ -187,8 +241,8 @@ func _faces(j: Array) -> void:
 		var st := MonsterLook.stature(w.get_slice(":", 0))
 		var f := _figure(w)
 		f.rotation.y = deg_to_rad(20.0)
-		var hp := f.point("head")
-		var at := f.transform * hp if hp != Vector3.ZERO else Vector3(0.0, float(st.get("height", 1.6)) * 0.88, 0.0)
+		var hp := _head(f)
+		var at := hp if hp.length() > 0.2 else Vector3(0.0, float(st.get("height", 1.6)) * 0.88, 0.0)
 		var span := maxf(0.5, float(st.get("height", 1.6)) * 0.34)
 		var dist := span * 0.5 / tan(deg_to_rad(_cam.fov * 0.5))
 		_cam.position = at + Vector3(0.0, dist * 0.04, dist)
@@ -197,8 +251,7 @@ func _faces(j: Array) -> void:
 		var im := await _grab()
 		im.convert(Image.FORMAT_RGB8)
 		sheet.blit_rect(im, Rect2i(Vector2i.ZERO, cell), Vector2i(i % cols * cell.x, i / cols * cell.y))
-		_world.remove_child(f)
-		f.free()
+		_drop(f)
 	_vp.size = was
 	sheet.save_png(String(_a["out"]).path_join("%s_face.png" % j[0]))
 	print("saved %s_face" % j[0])

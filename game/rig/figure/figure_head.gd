@@ -143,7 +143,7 @@ func _skull() -> void:
 	var nr := neck_r(fem, child, stout)
 	o.ell(HEAD, skin, v(0, 0.0, -0.12), Vector3(nr * 0.62, nr * 0.2, nr * 0.52), {shade = 0.35})
 	o.loft(HEAD, skin, 0, 2, [[h + 0.28, 0, -0.33, nr * 0.72, nr * 0.56], [h + 0.7, 0, -0.33, nr, nr * 0.98], [h + 2.0, 0, -0.5, nr * 0.96, nr]], {shade = 0.35})
-	if f.hat == "bascinet":
+	if f.hat == "bascinet" or f.get("sealed", false):
 		return                         # a closed helm holds no head: nothing of one can show
 	# Cranium, then the mask of the face melted into it.
 	o.ell(HEAD, skin, v(0, 4.75, -0.35), Vector3(2.62 * w, 2.5, 2.85))
