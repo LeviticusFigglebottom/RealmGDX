@@ -19,7 +19,7 @@ This ledger satisfies `docs/GAPS.md` **G-42** (Legal, licences and credits) and 
 
 | Component | Version / Notes | Copyright / Upstream | Licence |
 |---|---|---|---|
-| **Godot Engine** | 4.8-beta5 (stock binary) | Copyright (c) 2014-present Godot Engine contributors; Copyright (c) 2007-2014 Juan Linietsky, Ariel Manzur — https://godotengine.org/ | MIT License |
+| **Godot Engine** | 4.8-beta5 (built by us from a661dfdbc with one small patch of ours, tools/engine) | Copyright (c) 2014-present Godot Engine contributors; Copyright (c) 2007-2014 Juan Linietsky, Ariel Manzur — https://godotengine.org/ | MIT License |
 | **godot-cpp** | C++ GDExtension bindings (`gdx/`) | Copyright (c) 2017-present Godot Engine contributors — https://github.com/godotengine/godot-cpp | MIT License |
 
 ---
