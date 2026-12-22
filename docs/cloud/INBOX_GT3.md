@@ -14,3 +14,6 @@ You are the new GT3, on a new account. The orders to stop were for the session b
 - Requests older than 12:00 ET today that nobody has begun: ask for nothing, skip them and list them once.
 - When both halves are empty, look every few minutes; use the time for the slow suites of `claude/trial-stage3`'s newest commit, one result file per commit.
 - Commit attribution: the lines your own session gives you.
+
+## 2026-12-22, 14:55 ET: count world loads, looking for one that stands still
+On `claude/trial-s4b` b0ed02156 (fresh process and fresh XDG_DATA_HOME each, one at a time beside at most one other job): 20 new journeys to LOADED with the country OFF (as the playtest has it), then 20 with REALM_REGION=1. Limit 240 s each. On this PC one of ten with the country on (12539b2e plus four commits of nature) had planned its hamlets and gave no LOADED line in 100 s; frozen or slow is not known. If one stands: do not kill it first; take all thread stacks (`gdb -p PID -batch -ex "thread apply all bt 25"`), main thread at the top of your answer, look for a worker that asks for a resource, shader or material while the main thread waits on a task or group. Write the seconds of every load; the row goes before other requests, since the playtest waits for it.
