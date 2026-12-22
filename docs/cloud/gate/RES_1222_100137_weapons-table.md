@@ -36,3 +36,12 @@ SUMMARY {"arm":"wpn.polearm.boar_spear","enc":"bandits","enemy_swings_per_fight"
 SUMMARY {"arm":"halberd","enc":"bandits","enemy_swings_per_fight":8.5,"guard_breaks_per_fight":0.0,"hits_per_fight":8.5,"hits_taken_per_fight":2.8,"mean_hp_left":0.55,"mean_time_s":24.3,"mean_win_s":24.3,"parries_per_fight":0.1,"policy":"skilled","ripostes_per_fight":2.0,"runs":30,"staggers_per_fight":4.8,"win_rate":1.0}
 SUMMARY {"arm":"wpn.polearm.glaive","enc":"bandits","enemy_swings_per_fight":9.9,"guard_breaks_per_fight":0.0,"hits_per_fight":10.1,"hits_taken_per_fight":3.3,"mean_hp_left":0.46,"mean_time_s":27.4,"mean_win_s":27.4,"parries_per_fight":0.2,"policy":"skilled","ripostes_per_fight":2.0,"runs":30,"staggers_per_fight":5.1,"win_rate":0.97}
 ```
+
+## Part 5 (13:27 UTC): aldric, group 1 — ran to the end, all four arms accepted, 0 SCRIPT ERROR (its exit code was not captured: GT swapped its runner script while it ran)
+```
+SUMMARY {"arm":"arming_sword+heater_shield","enc":"aldric","enemy_swings_per_fight":5.8,"guard_breaks_per_fight":0.0,"hits_per_fight":13.0,"hits_taken_per_fight":0.6,"mean_hp_left":0.97,"mean_time_s":15.0,"mean_win_s":14.8,"parries_per_fight":0.1,"policy":"skilled","ripostes_per_fight":1.5,"runs":30,"staggers_per_fight":2.0,"win_rate":0.97}
+SUMMARY {"arm":"wpn.blade.curved+buckler","enc":"aldric","enemy_swings_per_fight":8.1,"guard_breaks_per_fight":0.0,"hits_per_fight":13.7,"hits_taken_per_fight":0.8,"mean_hp_left":0.5,"mean_time_s":20.7,"mean_win_s":19.1,"parries_per_fight":0.0,"policy":"skilled","ripostes_per_fight":0.8,"runs":30,"staggers_per_fight":1.2,"win_rate":0.5}
+SUMMARY {"arm":"wpn.blade.thin","enc":"aldric","enemy_swings_per_fight":8.1,"guard_breaks_per_fight":0.0,"hits_per_fight":17.6,"hits_taken_per_fight":1.0,"mean_hp_left":0.53,"mean_time_s":20.3,"mean_win_s":25.0,"parries_per_fight":3.0,"policy":"skilled","ripostes_per_fight":3.0,"runs":30,"staggers_per_fight":0.2,"win_rate":0.53}
+SUMMARY {"arm":"wpn.blade.chopper","enc":"aldric","enemy_swings_per_fight":6.8,"guard_breaks_per_fight":0.0,"hits_per_fight":11.6,"hits_taken_per_fight":0.7,"mean_hp_left":0.83,"mean_time_s":18.8,"mean_win_s":18.0,"parries_per_fight":0.0,"policy":"skilled","ripostes_per_fight":1.5,"runs":30,"staggers_per_fight":2.4,"win_rate":0.83}
+```
+Next: aldric 2, aldric 3 (dagger, stiletto), aldric 4 (mace+heater_shield, flail, lucerne), aldric 5 (boar_spear, halberd, glaive), then the bandits group 1 rerun.
