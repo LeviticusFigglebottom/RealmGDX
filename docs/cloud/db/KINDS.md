@@ -23,9 +23,11 @@ from a one-chamber den to a deep delve of many levels, legible from outside. All
 - Live game: the region's default `dungeon.depth` [1, 3] draws tiers 1-3, so a New Journey shows dens, holds and
   delves; deep delves need `dungeon.depth` up to 5-6 (advanced knob).
 - Words: `site_text.json` `sizes` (name and the mouth line per band), `size_line` (how kind and band join), and
-  every kind's `a_name` ("an ice cavern"). The mouth's prompt reads, for example,
-  `[E] Go down into the Ice Cave near Eskby (an ice cavern; a delve, three levels down: an hour and more)`; the
-  entry room's banner carries `kind_label` ("An ice cavern, a delve") and the toast on the way in ends with it.
+  every kind's `a_name` ("an ice cavern"). At the mouth the prompt names the place by the dungeon's own title, and
+  the reading under it (lane DB difficulty, `DelveDanger`) takes its size from the plan's band and its words from
+  `SiteSize.mouth_line`: `[E] Go down into the Silent Halls of Eskby` / `Old bones scattered at the threshold: an ice
+  cavern; a delve, three levels down: an hour and more; a stern test`. The entry room's banner carries `kind_label`
+  ("An ice cavern, a delve") and the toast on the way in ends with it; the town's rumour says "an ice cavern, a delve".
 
 Note: the entrance pieces (`SiteDungeonEntrance`) are not yet mounted at the region's mouths (those are RegionSites
 prefabs); in the live world the size is read from the prompt and the way-in toast. See REACH.md.
@@ -54,7 +56,7 @@ prefabs); in the live world the size is read from the prompt and the way-in toas
 *A fire-scoured cavern high in the rock where a dragon sleeps on everything it ever took.*
 
 - **History (why it was made)**: Fire: an old lava chamber high in a crag, claimed by a dragon who filled it with everything it ever took. Origin story `cave`; builders none (formed).
-- **Shape**: style `den`, variants hub 4, fork 1.5, chain 0.5; links `drop`; room half-extent [86, 94], pitch 256; room_scale 0.6.
+- **Shape**: style `den`, variants fork 2, branching 2, chain 1.5, hub 0 (a small hub level lost a room: the plan test caught it); two floors; links `drop`; room half-extent [86, 94], pitch 256; room_scale 0.6. Boss bodies: `bone_dragon`, `prism_drake`, `hearth_drake`; by biome `frost_wyrm`, `magma_wyrm`, `sand_wyrm`, `river_drake` (the bosses part's roost dragon).
 - **Programme**: entrance: scorched_ledge; room: slag_hall, bone_ledge, ember_vent_cave, servants_warren, tribute_hall; side: egg_hollow; reward: hoard_spill; key: tribute_keepers_niche; lever: chain_gate; boss: hoard_cavern; secret: dead_knights_cleft; stair_up: updraft_chimney; stair_down: lower_roost; set_piece: burnt_army.
 - **Dwellers**: dragon_brood 6, goblins 1, cult 1.
 - **Hazards**: traps fire_vent 3, rockfall 2, pit 1; mechanics collapse_floor 2, lever_bridge 1.
@@ -255,8 +257,12 @@ prefabs); in the live world the size is read from the prompt and the way-in toas
 - `site/site_dungeon_entrance.gd` `styles()`, `build()`, `_B._init()`, `_B.rr()`, `_B.result()`: the twelve new
   styles (SiteEntranceKinds), the band's width scale, the waymark cairns; result carries `size_band`, `marks`, `scale`.
 - `game/scenes/valley/valley_site_dungeons.gd` `banner()`: `kind_label`, `size_band`.
-- `game/scenes/valley/living_valley.gd` `interact_candidates()` (mouth: `size_line`), `interact_prompt()` (mouth
-  prompt), `site_dungeon_room_tick()` (entry toast).
+- `game/scenes/valley/living_valley.gd` `interact_prompt()` (the mouth: the dungeon's title, after merging the difficulty
+  and life-after parts' prompt), `site_dungeon_room_tick()` (entry toast).
+- `game/world/dungeons/db/delve_danger.gd` `reading()`: size band and size words from SiteSize (one source).
+- `game/world/region/tests/test_region_entrances.gd` N1: the prompt names the dungeon's title (one place, one name).
+- `game/world/dungeons/tests/test_site_dungeon_plan.gd` T: room growth over holds and delves (dens are below tier 1, checked by `test_db_kinds` K2).
+- `game/world/dungeons/tools/s_sampler.gd`: `--dens N` (every N-th sample a den) and the size bands in the report.
 - Tests: `test_site_dungeon_entrance.gd` E0 now pins 25 kinds and P1 builds every kind's den mouth;
   `test_room_blueprints.gd` P0 pins 25 programmes.
 
