@@ -1136,12 +1136,14 @@ func _choose(slot: int, place_id: String, choice_id: String) -> Dictionary:
 				return {"ok": false, "line": "Not yet (%s)." % String(r3.get("error", ""))}
 			var tag := String(r3.get("goods_tag", "grain"))
 			var good := StringName(String((fc3.get("goods", {}) as Dictionary).get(tag, "grain")))
-			var qty := int(r3.get("yield", 1))
+			var cut := int(r3.get("yield", 1))
+			var per_g := maxi(1, int((fc3.get("per_measure", {}) as Dictionary).get(String(good), 1)))
+			var qty := maxi(1, int(cut / per_g))
 			_give(slot, good, qty)
 			rec["harvested"] = int(rec["harvested"]) + qty
 			pass_time(minutes_of("harvest"))
 			return {"ok": true, "good": String(good), "qty": qty,
-				"line": "You bring in %d of %s. It goes with your goods as %s." % [qty, String(r3.get("crop_name", "")), ValleySurfaces.display_name(good)]}
+				"line": "You bring in %d of %s. It goes with your goods as %d %s." % [cut, String(r3.get("crop_name", "")), qty, ValleySurfaces.display_name(good)]}
 		"cast":
 			return _cast(slot)
 		"eat":
