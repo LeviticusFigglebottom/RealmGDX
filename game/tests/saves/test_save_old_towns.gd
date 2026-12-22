@@ -8,13 +8,18 @@ extends SceneTree
 ##   OT2  a month passes, it is saved and opened again: the same settlements in the same places with the same houses
 ##   OT3  planted: laid after that month without the record, at least one of the two countries has changed, so OT2 can fail
 ##   OT5  Belorgard itself, the one place its players know, is the published build's own: all it places, and every
-##        building to its last voxel (fixtures/released/playtest-2026-12-21_belorgard.json, dumped by that build)
+##        building to its last voxel (fixtures/released/playtest-2026-12-21_belorgard.json, dumped by that build), but for
+##        what was moved since on purpose (MOVED)
 ##   OT4  a house burnt after the old save was opened is kept through the next save
 ## `dump` prints each settlement's id, tier, place and houses, for comparing two builds on the same save.
 ## godot --headless --path game --script res://tests/saves/test_save_old_towns.gd [-- dump]
 
 const FIX := "res://tests/saves/fixtures/released/"
 const PLAYTESTS: Array[String] = ["playtest-2026-12-18", "playtest-2026-12-21"]
+
+## Moved since the playtest of 21 December, on purpose: the barn stood in the ramp of the road (8cb5ef9a6), the stack beside
+## it went along, and a signpost stands a centimetre on. {id: where it stands now}.
+const MOVED := {"farmstead_barn": "118.00 12.00 4.25", "hay_b": "134.00 27.50 5.50", "east_caravan_highroad#3": "203.12 -6.77 8.00"}
 
 var _p := 0
 var _f := 0
@@ -77,7 +82,9 @@ func _unlike(pub: Array, sd: int) -> Array:
 				var g: Dictionary = preload("res://world/grammar/voxel_craft.gd").new().grow_structure(String(now[1]), int(now[3]))
 				grown[k] = "" if g.is_empty() else (g["vol"] as VoxelVolume).get_data().hex_encode().sha256_text().left(16)
 			now[6] = grown[k]
-		var was: Array = pub[i]
+		var was: Array = (pub[i] as Array).duplicate()
+		if String(MOVED.get(now[0], "")) == String(now[5]):
+			was[5] = now[5]
 		for f in 7:
 			if str(int(was[f]) if was[f] is float else was[f]) != str(now[f]):
 				out.append("%s: %s, not %s" % [now[0], now[f], was[f]])

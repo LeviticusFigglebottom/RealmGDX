@@ -97,6 +97,8 @@ func _go() -> void:
 ## Ten minutes of standing beside one after the other of those round the house: what the gate lets through.
 func _talk(at: Vector3) -> Array:
 	var said: Array = []
+	var strip: Variant = res.gate._strip
+	res.gate._strip = null                 # (its captions leave in real time; these ten minutes pass at once)
 	var near := res.agents.filter(func(a: ValleyResidents.Agent) -> bool:
 		return a.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK] and a.pos.distance_to(at) < ValleyFireAlarm.HEARD_M)
 	for i in 600:
@@ -110,6 +112,7 @@ func _talk(at: Vector3) -> Array:
 		res.tick_barks(1.0, a.pos + Vector3(1.0, 0.0, 0.0), Vector3.ZERO)
 		if res.gate.shown > n:
 			said.append(String(res.gate.last_record.text))
+	res.gate._strip = strip
 	return said
 
 
