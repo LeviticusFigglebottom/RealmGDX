@@ -66,6 +66,11 @@ func _band_names() -> String:
 	return str(_band().map(func(m: Dictionary) -> String: return String(m.get("name", ""))))
 
 
+## Wages the band holds paid ahead (0 on a tree without them: the planted-fault run).
+func _ahead(wb: WarBand) -> int:
+	return int(wb.call(&"paid_ahead", p.v.local_slot)) if wb != null and wb.has_method(&"paid_ahead") else 0
+
+
 func _choice(card: Dictionary, id: String) -> Dictionary:
 	for c: Dictionary in card.get("choices", []):
 		if String(c.id) == id:
@@ -192,7 +197,7 @@ func _run() -> void:
 	var purse0 := p.purse()
 	var paid := await p.visit(["side:warband_muster"], [["pay_ahead"]], "muster: wages")
 	var wb := WarBandSave.band_of(p.v.session)
-	var ahead := wb.paid_ahead(p.v.local_slot) if wb != null else 0
+	var ahead := _ahead(wb)
 	var pay_row := _choice(paid.get("card", {}) as Dictionary, "pay_ahead")
 	_gate("R4", not pay_row.is_empty() and ahead > 0 and p.purse() == purse0 - ahead,
 		"the muster card pays the band's wages ahead from the purse", "row %s; ahead %d; purse %d -> %d" % [str(pay_row), ahead, purse0, p.purse()])
@@ -206,7 +211,7 @@ func _run() -> void:
 	await p.frames(20)
 	var t9b := p.new_toasts()
 	var wb2 := WarBandSave.band_of(p.v.session)
-	_gate("R4", _band().size() == 3 and _in_force() == force0 and (wb2.paid_ahead(p.v.local_slot) if wb2 != null else -1) == ahead,
+	_gate("R4", _band().size() == 3 and _in_force() == force0 and _ahead(wb2) == ahead,
 		"F5 then F9: the band, its wages paid ahead and every decree in force come back", "band %s; in force %s -> %s; toasts %s %s" % [_band_names(), str(force0), str(_in_force()), str(t5), str(t9b)])
 
 	await p.finish({})
