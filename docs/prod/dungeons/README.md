@@ -41,3 +41,16 @@ Its skeletons were finished but only tools and tests mounted them. They are now 
 
 ## Release check
 The exported flow probe has a `player_keys` step: no developer key on Controls, F12 silent.
+
+## Pictures
+`frames/`: `kinds_a.jpg`, `kinds_b.jpg` (the thirteen kinds), `spell_forms_moving.jpg`, `spell_forms_standing.jpg` (columns: the seven
+schools), `s10_sheet.jpg` (the burning house and the composed casts), `walk_barrow_and_home.jpg`, `vault_playthrough.jpg`, `monster_forms.jpg`.
+
+## Known wrong
+- Burnt remains fall into large striped heaps (MatterSim keeps their volume).
+- Residents sit calmly beside a burning house (people lane).
+- The vault's panels read as consoles (UI lane).
+- A level that was not prefetched takes 1 to 5 s to build (perf lane).
+- `test_ws8c_barrow_fire_save` F6: its "old save without DUNG" always holds DUNG now, because `SiteDungeonSave` writes the same chunk.
+  Both resets it guards still pass; the test needs to leave out that subsystem too.
+- Grand audit G34: the sight line from the inn's door to the gibbet cage is blocked (`los_clear=false`).

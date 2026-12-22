@@ -414,7 +414,8 @@ func _build_fingerpost_arm(
 	_add_box(arm_node, Vector3(0.07, 0.045, 0.044), Vector3(tip_base_x + 0.17, 0.0, 0.0), mat_brass if is_here else mat_iron)
 
 	# Crisp double-sided upright Label3D carved into front (+Z) & back (-Z) faces of plank
-	var label_txt := "%s\n%s" % [_arm_title(spec), "You stand here" if is_here else _arm_sub(spec)]
+	var badge_suffix := ", here" if is_here else ""
+	var label_txt := "%s%s\n%s" % [_arm_title(spec), badge_suffix, _arm_sub(spec)]
 	for side_sign: float in [1.0, -1.0]:
 		var lbl := Label3D.new()
 		lbl.name = "ArmLabel_%s_%s" % [arm_id, "F" if side_sign > 0.0 else "B"]
@@ -436,7 +437,7 @@ func _build_fingerpost_arm(
 
 
 ## The arm's second line with the distance counted from where this post stands (RealmTravelSignpost's road legs),
-## not from the valley: in the hamlet the Flagon is 4 leagues off; the arm of the place itself (marked "You stand here") gives no distance.
+## not from the valley: in the hamlet the Flagon is 4 leagues off; the arm of the place itself (marked [HERE]) gives no distance.
 ## The hamlet's arm takes its name from the one field in RealmTravelSignpost; the others carry their own.
 func _arm_title(spec: Dictionary) -> String:
 	if String(spec["scene_id"]) == "hamlet":
