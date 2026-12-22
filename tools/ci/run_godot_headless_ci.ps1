@@ -231,6 +231,7 @@ $godotSuites = @(
     @{ Name = "test_db_kinds"; Script = "res://world/dungeons/db/tests/test_db_kinds.gd" },
     @{ Name = "test_db_judge"; Script = "res://world/dungeons/db/tests/test_db_judge.gd" },
     @{ Name = "test_db_judge_live"; Script = "res://world/dungeons/db/tests/test_db_judge_live.gd" },
+    @{ Name = "test_site_presets"; Script = "res://world/dungeons/tests/test_site_presets.gd" },
     # Cloud S interiors: settlement room blueprints load, pass I01-I12, agree with the Python lint, realise, pick (pure data).
     @{ Name = "test_interior_blueprints"; Script = "res://world/interiors/tests/test_interior_blueprints.gd" },
     # WS5 deeds, crime and quests in the valley (docs/slice/ws5-deeds/README.md), and the people gates they lean on.

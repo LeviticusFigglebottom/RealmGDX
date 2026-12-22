@@ -1,0 +1,686 @@
+{
+ "format": "realm-site-preset",
+ "schema_version": 1,
+ "id": "drowned_choir",
+ "doc": "The Drowned Choir: a temple that sings under the water. The mirror pool at the door shows the high altar far below, lit, as it was on the last night. Five terraces wind down round one flooded nave; for every sluice you open, one voice falls silent. docs/cloud/db/HANDMADE.md.",
+ "kind": "sunken_temple",
+ "tier": 5,
+ "size": "deep_delve",
+ "faction": "drowned",
+ "danger": 0.8,
+ "boss_id": "bog_hag",
+ "era_layers": [
+  {"era": "builder", "culture": "fenfolk", "years_ago": 520, "style": "concentric"},
+  {"era": "breach", "culture": "", "cause": "flood", "years_ago": 320, "style": ""}
+ ],
+ "ambience": {"fluid": "water", "moisture": 0.95},
+ "place": {
+  "pois": ["sunken_temple", "overgrown_ziggurat", "drowned_village", "oracle_cave", "sinkhole", "buried_city"],
+  "site_tiers": [3, 6],
+  "chance": 50,
+  "reasons": ["drowned_god", "cult_rite", "stolen_relic"],
+  "why": "A temple the water took, near people who still hear it at evening."
+ },
+ "story": {"reason": "drowned_god", "reward": "relic"},
+ "levels": [
+  {
+   "name": "the nave",
+   "size": [840, 280, 720],
+   "entry": "portico",
+   "exit": "west_steps",
+   "rooms": {
+    "portico": {
+     "at": [400, 170],
+     "half": [92, 110],
+     "floor": 200,
+     "ceil": 58,
+     "shape": "rect",
+     "role": "entrance",
+     "purpose": "flooded_portico",
+     "label": "the portico and its pool",
+     "features": ["pillars"]
+    },
+    "west_steps": {
+     "at": [160, 170],
+     "half": [64, 60],
+     "floor": 200,
+     "ceil": 52,
+     "shape": "rect",
+     "role": "stair_down",
+     "purpose": "lower_cloister",
+     "label": "the west steps"
+    },
+    "vestry": {
+     "at": [160, 40],
+     "half": [46, 32],
+     "floor": 200,
+     "ceil": 50,
+     "shape": "rect",
+     "role": "secret",
+     "purpose": "idol_cache",
+     "label": "the vestry nobody drained"
+    },
+    "loft": {
+     "at": [650, 250],
+     "half": [80, 80],
+     "floor": 112,
+     "ceil": 60,
+     "shape": "octagon",
+     "role": "room",
+     "purpose": "cloister_walk",
+     "label": "the singers' gallery"
+    },
+    "loft_steps": {
+     "at": [650, 420],
+     "half": [60, 56],
+     "floor": 112,
+     "ceil": 52,
+     "shape": "rect",
+     "role": "stair_down",
+     "purpose": "lower_cloister",
+     "label": "the gallery steps"
+    },
+    "sump": {
+     "at": [130, 300],
+     "half": [72, 72],
+     "floor": 24,
+     "ceil": 56,
+     "shape": "rect",
+     "role": "lever",
+     "purpose": "sluice_wheel",
+     "label": "the last sluice"
+    },
+    "sump_steps": {
+     "at": [130, 520],
+     "half": [60, 56],
+     "floor": 24,
+     "ceil": 52,
+     "shape": "rect",
+     "role": "stair_up",
+     "purpose": "upper_cloister",
+     "label": "the foot of the terraces"
+    },
+    "treasury": {
+     "at": [330, 570],
+     "half": [56, 52],
+     "floor": 24,
+     "ceil": 52,
+     "shape": "rect",
+     "role": "reward",
+     "purpose": "temple_treasury",
+     "label": "the drowned treasury"
+    },
+    "altar": {
+     "at": [400, 300],
+     "half": [118, 118],
+     "floor": 24,
+     "ceil": 72,
+     "shape": "round",
+     "role": "boss",
+     "purpose": "drowned_altar",
+     "label": "the high altar",
+     "features": ["altar"]
+    }
+   },
+   "edges": [
+    {"a": "portico", "b": "west_steps", "side_a": "w", "side_b": "e", "w": 56},
+    {"a": "west_steps", "b": "vestry", "side_a": "n", "side_b": "s", "w": 36, "h": 40, "secret": {"id": "sec0", "room": "vestry", "tell": "draught"}},
+    {"a": "loft", "b": "loft_steps", "w": 52},
+    {"a": "sump_steps", "b": "sump", "w": 52},
+    {"a": "sump_steps", "b": "treasury", "side_a": "e", "side_b": "w", "w": 40, "h": 44},
+    {"a": "sump", "b": "altar", "kind": "flooded", "w": 60, "lock": {"id": "lock4", "kind": "valve", "key": "sump"}}
+   ],
+   "views": [
+    {"kind": "well", "from": "portico", "to": "altar", "lo": [362, 88, 212], "hi": [438, 200, 274]},
+    {"kind": "window", "from": "loft", "to": "altar", "lo": [438, 126, 232], "hi": [574, 158, 268]}
+   ]
+  },
+  {
+   "name": "the first terrace",
+   "size": [900, 128, 560],
+   "entry": "upper_steps",
+   "exit": "psalm_steps",
+   "rooms": {
+    "upper_steps": {
+     "at": [90, 120],
+     "half": [56, 60],
+     "floor": 56,
+     "ceil": 52,
+     "shape": "rect",
+     "role": "stair_up",
+     "purpose": "upper_cloister",
+     "label": "the washed steps"
+    },
+    "ablution": {
+     "at": [330, 120],
+     "half": [88, 84],
+     "floor": 40,
+     "ceil": 60,
+     "shape": "octagon",
+     "role": "room",
+     "purpose": "ablution_pool",
+     "label": "the washing pool",
+     "features": ["pool"]
+    },
+    "cells": {
+     "at": [330, 400],
+     "half": [88, 80],
+     "floor": 40,
+     "ceil": 56,
+     "shape": "rect",
+     "role": "room",
+     "purpose": "novice_dormitory",
+     "label": "the novices' beds"
+    },
+    "priest": {
+     "at": [90, 400],
+     "half": [56, 60],
+     "floor": 40,
+     "ceil": 50,
+     "shape": "rect",
+     "role": "key",
+     "purpose": "high_priest_cell",
+     "label": "the precentor's cell"
+    },
+    "offering": {
+     "at": [640, 120],
+     "half": [84, 84],
+     "floor": 40,
+     "ceil": 58,
+     "shape": "octagon",
+     "role": "room",
+     "purpose": "offering_room",
+     "label": "the offering room",
+     "features": ["idols"]
+    },
+    "psalm_steps": {
+     "at": [640, 400],
+     "half": [64, 64],
+     "floor": 24,
+     "ceil": 54,
+     "shape": "rect",
+     "role": "stair_down",
+     "purpose": "lower_cloister",
+     "label": "the steps of the first voice"
+    },
+    "idol": {
+     "at": [828, 120],
+     "half": [44, 44],
+     "floor": 40,
+     "ceil": 50,
+     "shape": "rect",
+     "role": "secret",
+     "purpose": "idol_cache",
+     "label": "behind the first idol"
+    }
+   },
+   "edges": [
+    {"a": "upper_steps", "b": "ablution", "w": 52},
+    {"a": "ablution", "b": "cells", "at_a": -36, "at_b": -36, "w": 52},
+    {"a": "ablution", "b": "cells", "loop": true, "at_a": 36, "at_b": 36, "w": 40},
+    {"a": "cells", "b": "priest", "kind": "door", "w": 40, "h": 44},
+    {"a": "ablution", "b": "offering", "at_a": -32, "at_b": -32, "w": 52},
+    {"a": "ablution", "b": "offering", "loop": true, "at_a": 32, "at_b": 32, "w": 40},
+    {"a": "offering", "b": "psalm_steps", "kind": "door", "w": 52, "lock": {"id": "lock0", "kind": "key", "key": "priest"}},
+    {"a": "offering", "b": "idol", "w": 36, "h": 40, "secret": {"id": "sec1", "room": "idol", "tell": "scratches"}}
+   ],
+   "views": []
+  },
+  {
+   "name": "the second terrace",
+   "size": [1000, 128, 600],
+   "entry": "alto_steps",
+   "exit": "tenor_steps",
+   "rooms": {
+    "alto_steps": {
+     "at": [500, 90],
+     "half": [60, 56],
+     "floor": 56,
+     "ceil": 52,
+     "shape": "rect",
+     "role": "stair_up",
+     "purpose": "upper_cloister",
+     "label": "the steps below the gallery"
+    },
+    "sluices": {
+     "at": [500, 330],
+     "half": [108, 100],
+     "floor": 24,
+     "ceil": 66,
+     "shape": "octagon",
+     "role": "set_piece",
+     "purpose": "mirror_pool",
+     "label": "the hall of five sluices",
+     "features": ["pool"]
+    },
+    "scribes": {
+     "at": [180, 330],
+     "half": [88, 84],
+     "floor": 24,
+     "ceil": 58,
+     "shape": "rect",
+     "role": "room",
+     "purpose": "scriptorium",
+     "label": "the scriptorium",
+     "features": ["bookshelves"]
+    },
+    "refectory": {"at": [820, 330], "half": [88, 84], "floor": 24, "ceil": 58, "shape": "rect", "role": "room", "purpose": "refectory", "label": "the refectory"},
+    "alms": {
+     "at": [180, 110],
+     "half": [56, 52],
+     "floor": 24,
+     "ceil": 50,
+     "shape": "rect",
+     "role": "reward",
+     "purpose": "temple_treasury",
+     "label": "the alms chest"
+    },
+    "tenor_steps": {
+     "at": [820, 540],
+     "half": [60, 46],
+     "floor": 24,
+     "ceil": 52,
+     "shape": "rect",
+     "role": "stair_down",
+     "purpose": "lower_cloister",
+     "label": "the steps of the second voice"
+    }
+   },
+   "edges": [
+    {"a": "alto_steps", "b": "sluices", "w": 52},
+    {"a": "sluices", "b": "scribes", "at_a": -34, "at_b": -34, "w": 52},
+    {"a": "sluices", "b": "scribes", "loop": true, "at_a": 34, "at_b": 34, "w": 40},
+    {"a": "sluices", "b": "refectory", "at_a": -34, "at_b": -34, "w": 52},
+    {"a": "sluices", "b": "refectory", "loop": true, "at_a": 34, "at_b": 34, "w": 40},
+    {"a": "scribes", "b": "alms", "kind": "door", "w": 40, "h": 44},
+    {"a": "refectory", "b": "tenor_steps", "kind": "flooded", "w": 52, "lock": {"id": "lock1", "kind": "valve", "key": "sluices"}}
+   ],
+   "views": []
+  },
+  {
+   "name": "the third terrace",
+   "size": [760, 128, 980],
+   "entry": "echo_steps",
+   "exit": "bass_steps",
+   "rooms": {
+    "echo_steps": {
+     "at": [120, 90],
+     "half": [60, 56],
+     "floor": 56,
+     "ceil": 52,
+     "shape": "rect",
+     "role": "stair_up",
+     "purpose": "upper_cloister",
+     "label": "the steps under the gallery"
+    },
+    "colonnade": {
+     "at": [400, 130],
+     "half": [120, 84],
+     "floor": 40,
+     "ceil": 64,
+     "shape": "hall",
+     "role": "hall",
+     "purpose": "inner_sanctum",
+     "label": "the walk of pillars",
+     "features": ["pillars"]
+    },
+    "lamps": {
+     "at": [620, 400],
+     "half": [88, 92],
+     "floor": 24,
+     "ceil": 64,
+     "shape": "octagon",
+     "role": "lever",
+     "purpose": "sluice_wheel",
+     "label": "the room the pool still shows",
+     "features": ["candles"]
+    },
+    "shrine": {
+     "at": [180, 400],
+     "half": [92, 88],
+     "floor": 24,
+     "ceil": 60,
+     "shape": "round",
+     "role": "room",
+     "purpose": "idol_chamber",
+     "label": "the shrine of the drowned",
+     "features": ["idols"]
+    },
+    "penance": {
+     "at": [130, 560],
+     "half": [40, 38],
+     "floor": 24,
+     "ceil": 48,
+     "shape": "rect",
+     "role": "side",
+     "purpose": "penitent_cell",
+     "label": "the penitent"
+    },
+    "singers": {
+     "at": [400, 690],
+     "half": [108, 100],
+     "floor": 24,
+     "ceil": 68,
+     "shape": "octagon",
+     "role": "set_piece",
+     "purpose": "colonnade",
+     "label": "the four singers",
+     "features": ["statues"]
+    },
+    "crypt": {
+     "at": [130, 740],
+     "half": [46, 46],
+     "floor": 24,
+     "ceil": 50,
+     "shape": "rect",
+     "role": "reward",
+     "purpose": "temple_treasury",
+     "label": "the cantor's grave"
+    },
+    "echo_cell": {
+     "at": [640, 740],
+     "half": [46, 44],
+     "floor": 24,
+     "ceil": 50,
+     "shape": "rect",
+     "role": "secret",
+     "purpose": "idol_cache",
+     "label": "the cell with no echo"
+    },
+    "bass_steps": {
+     "at": [400, 908],
+     "half": [64, 48],
+     "floor": 24,
+     "ceil": 52,
+     "shape": "rect",
+     "role": "stair_down",
+     "purpose": "lower_cloister",
+     "label": "the steps of the last voice"
+    }
+   },
+   "edges": [
+    {"a": "echo_steps", "b": "colonnade", "at_b": -40, "w": 52},
+    {"a": "colonnade", "b": "shrine", "side_a": "s", "side_b": "n", "at_a": -80, "at_b": 30, "w": 52, "jog": 0.5},
+    {"a": "colonnade", "b": "lamps", "side_a": "s", "side_b": "n", "at_a": 80, "at_b": -30, "w": 52, "jog": 0.5},
+    {"a": "shrine", "b": "lamps", "loop": true, "w": 44},
+    {"a": "shrine", "b": "penance", "kind": "door", "side_a": "s", "side_b": "n", "at_a": -50, "at_b": 0, "w": 36, "h": 44},
+    {
+     "a": "lamps",
+     "b": "singers",
+     "kind": "lever_gate",
+     "side_a": "s",
+     "side_b": "n",
+     "at_b": 70,
+     "w": 52,
+     "lock": {"id": "lock2", "kind": "lever", "key": "lamps"}
+    },
+    {"a": "singers", "b": "crypt", "kind": "door", "side_a": "w", "side_b": "e", "w": 40, "h": 44},
+    {"a": "singers", "b": "echo_cell", "side_a": "e", "side_b": "w", "w": 36, "h": 40, "secret": {"id": "sec2", "room": "echo_cell", "tell": "bones"}},
+    {"a": "singers", "b": "bass_steps", "kind": "door", "w": 52, "lock": {"id": "lock3", "kind": "seal", "key": "singers"}}
+   ],
+   "views": []
+  },
+  {
+   "name": "the last terrace",
+   "size": [860, 128, 640],
+   "entry": "still_steps",
+   "exit": "nave_steps",
+   "rooms": {
+    "still_steps": {
+     "at": [760, 110],
+     "half": [60, 60],
+     "floor": 56,
+     "ceil": 52,
+     "shape": "rect",
+     "role": "stair_up",
+     "purpose": "upper_cloister",
+     "label": "the still steps"
+    },
+    "drowned": {
+     "at": [460, 110],
+     "half": [100, 84],
+     "floor": 40,
+     "ceil": 60,
+     "shape": "rect",
+     "role": "room",
+     "purpose": "priests_cell",
+     "label": "the choir that stayed"
+    },
+    "stalls": {
+     "at": [460, 430],
+     "half": [100, 96],
+     "floor": 24,
+     "ceil": 62,
+     "shape": "octagon",
+     "role": "set_piece",
+     "purpose": "colonnade",
+     "label": "the empty stalls",
+     "features": ["pillars"]
+    },
+    "bier": {
+     "at": [160, 430],
+     "half": [84, 88],
+     "floor": 24,
+     "ceil": 58,
+     "shape": "rect",
+     "role": "room",
+     "purpose": "ablution_pool",
+     "label": "the room of wet robes",
+     "features": ["pool"]
+    },
+    "relic": {
+     "at": [160, 140],
+     "half": [56, 56],
+     "floor": 24,
+     "ceil": 52,
+     "shape": "rect",
+     "role": "reward",
+     "purpose": "temple_treasury",
+     "label": "the reliquary"
+    },
+    "nave_steps": {
+     "at": [760, 430],
+     "half": [64, 64],
+     "floor": 24,
+     "ceil": 54,
+     "shape": "rect",
+     "role": "stair_down",
+     "purpose": "lower_cloister",
+     "label": "the steps to the nave"
+    }
+   },
+   "edges": [
+    {"a": "still_steps", "b": "drowned", "w": 52},
+    {"a": "drowned", "b": "stalls", "at_a": -42, "at_b": -42, "w": 52},
+    {"a": "drowned", "b": "stalls", "loop": true, "at_a": 42, "at_b": 42, "w": 40},
+    {"a": "stalls", "b": "bier", "at_a": -34, "at_b": -34, "w": 52},
+    {"a": "stalls", "b": "bier", "loop": true, "at_a": 34, "at_b": 34, "w": 40},
+    {"a": "bier", "b": "relic", "kind": "door", "w": 40, "h": 44},
+    {"a": "stalls", "b": "nave_steps", "w": 52}
+   ],
+   "views": []
+  }
+ ],
+ "links": [
+  {"from": "west_steps", "to": "upper_steps", "kind": "stair"},
+  {"from": "psalm_steps", "to": "loft", "kind": "stair"},
+  {"from": "loft_steps", "to": "alto_steps", "kind": "stair"},
+  {"from": "tenor_steps", "to": "echo_steps", "kind": "stair"},
+  {"from": "bass_steps", "to": "still_steps", "kind": "stair"},
+  {"from": "nave_steps", "to": "sump_steps", "kind": "stair"},
+  {"from": "altar", "to": "portico", "kind": "lift", "way_out": true}
+ ],
+ "mission": {
+  "boss": "altar",
+  "rewards": [
+   {"room": "altar", "kind": "relic", "tier": 6},
+   {"room": "alms", "kind": "hoard", "tier": 4},
+   {"room": "crypt", "kind": "relic", "tier": 5},
+   {"room": "relic", "kind": "relic", "tier": 5},
+   {"room": "treasury", "kind": "hoard", "tier": 5},
+   {"room": "vestry", "kind": "cache", "secret": true, "tier": 3},
+   {"room": "idol", "kind": "hoard", "secret": true, "tier": 4},
+   {"room": "echo_cell", "kind": "lore", "secret": true, "tier": 5}
+  ],
+  "traps": [
+   {"room": "cells", "kind": "flood", "dc": 18},
+   {"room": "scribes", "kind": "dart_wall", "dc": 19},
+   {"room": "shrine", "kind": "flood", "dc": 20},
+   {"room": "drowned", "kind": "pit", "dc": 20},
+   {"room": "bier", "kind": "flood", "dc": 20}
+  ],
+  "set_pieces": ["sluices", "singers", "stalls"],
+  "moment": {"type": "reveal", "room": "sluices"},
+  "choice": "her_price",
+  "way_out": "water"
+ },
+ "packs": [
+  {"room": "ablution", "role": "guard", "species": "drowned_dead", "count": [2, 3]},
+  {"room": "cells", "role": "lair", "species": "giant_leech", "count": [2, 3]},
+  {"room": "offering", "role": "guard", "species": "bog_body", "count": [2, 3]},
+  {"room": "scribes", "role": "guard", "species": "drowned_dead", "count": [3, 3]},
+  {"room": "refectory", "role": "lair", "species": "nixie", "count": [1, 2]},
+  {"room": "shrine", "role": "guard", "species": "bog_body", "count": [3, 3]},
+  {"room": "drowned", "role": "guard", "species": "drowned_dead", "count": [3, 4]},
+  {"room": "bier", "role": "lair", "species": "giant_leech", "count": [2, 3]},
+  {"room": "stalls", "role": "guard", "species": "naga", "count": [1, 1]},
+  {"room": "altar", "role": "boss", "species": "hag", "count": [1, 1], "escort": [2, 2], "escort_species": "drowned_dead"}
+ ],
+ "puzzles": [
+  {
+   "id": "hymn",
+   "room": "sluices",
+   "family": "bell_chime",
+   "params": {"pitch": [0, 1, 2, 3, 4], "melody": [4, 1, 3, 0, 2]},
+   "start": [0],
+   "name": "The hymn of five sluices",
+   "intro": "Five sluice wheels stand round the pool, each under a carved face with its mouth open: the child, the widow, the ferryman, the priest, the dead. Water sings in the pipes behind them, five notes at once. Every wheel you turn takes one of them away.",
+   "solved": "The dead, the widow, the priest, the child, the ferryman. The water goes down with a long breath out, and there is one voice less in the walls.",
+   "clues": [
+    {
+     "slot": "hymn",
+     "room": "cells",
+     "text": "A hymn board over the novices' beds, the paint half gone: 'First sing the dead, for they have waited. The widow next. The priest for both. Then let the child be heard, and last the ferryman, who takes us home.'"
+    }
+   ]
+  },
+  {
+   "id": "lamps",
+   "room": "lamps",
+   "family": "brazier_ring",
+   "params": {"links": [[4, 0, 1], [0, 1, 2], [1, 2, 3], [2, 3, 4], [3, 4, 0]]},
+   "start": [0, 0, 0, 0, 0],
+   "name": "The lamps the pool still shows",
+   "intro": "Five stone lamps stand in a ring and all are dark. In the black water at their feet all five still burn, as they did on the last night. Touch a lamp and its reflection changes, and those of the lamps on either side.",
+   "solved": "The last flame goes out in the water, and for the first time the pool shows the room as it is. A gate lifts to the south.",
+   "clues": [
+    {
+     "slot": "rule",
+     "room": "colonnade",
+     "text": "Cut round a pillar: 'What is out up here still burns down there. Each lamp has two neighbours and tells them everything. Let none burn below and she cannot see you come.'"
+    }
+   ]
+  },
+  {
+   "id": "singers",
+   "room": "singers",
+   "family": "statue_push",
+   "params": {"w": 5, "h": 5, "walls": [6, 8, 16, 18], "plate": 12},
+   "start": [2, 11],
+   "name": "The fourth singer",
+   "intro": "Three stone singers stand where the floor is worn to fit them. The fourth has been dragged out of its place toward the west wall. Say a word in the middle of the room and it comes back from three sides only.",
+   "solved": "The fourth singer grinds home. You breathe out, and your breath comes back from four sides as a chord. The seal on the south door hums and splits.",
+   "clues": [
+    {
+     "slot": "floor",
+     "room": "singers",
+     "text": "In the middle of the room, a hollow in the floor the shape of a singer's base. Every echo in the room is bent toward it."
+    }
+   ]
+  },
+  {
+   "id": "last",
+   "room": "sump",
+   "family": "sluice_pools",
+   "params": {"caps": [7, 4], "inlets": [0], "outlets": [1], "sluices": [[0, 1], [1, 0]], "goal_pool": 0, "goal_level": 6},
+   "start": [0, 0],
+   "name": "The last sluice",
+   "intro": "Two tanks feed the last gate, one of seven hands and one of four, and a line is cut at six hands in the greater. Beyond the gate the water sings with one voice, and it is not a singer's.",
+   "solved": "Six hands. The gate goes up under its own weight, the water in the passage falls to your knees, and the last voice stops in the middle of a word.",
+   "clues": [{"slot": "mark", "room": "sump", "text": "Six hands are carved in the wall of the greater tank, one over the other, reaching up."}]
+  }
+ ],
+ "secrets": {
+  "sec0": {
+   "tell": "The wall sweats here, and nowhere else. There is air behind it.",
+   "note_room": "portico",
+   "note": "A sacristan's note under glass: 'Vestments moved to the dry room north of the west steps. If the water comes, start there.' It came."
+  },
+  "sec1": {
+   "tell": "The idol has been turned on its base, often enough to score the floor.",
+   "note_room": "upper_steps",
+   "note": "A thief's chalk on the steps: an idol, an arrow going round it, an arrow going east, and three coins."
+  },
+  "sec2": {
+   "tell": "Small bones are heaped against this wall, fish and bird. Something behind it was fed.",
+   "note_room": "colonnade",
+   "note": "Scratched low on a pillar: 'They put me where I cannot hear them. East of the singers. I can still hear them.'"
+  }
+ },
+ "notes": [
+  {
+   "id": "pool",
+   "room": "portico",
+   "reveals": "",
+   "text": "Round the rim of the pool: 'LOOK DOWN AND SEE US SINGING.' The altar far below is lit, and there are people round it. When you lean closer there is only water, and the light."
+  },
+  {
+   "id": "roll",
+   "room": "cells",
+   "reveals": "sec1",
+   "text": "Over each bed a name and a voice: child, widow, ferryman, priest. The fifth bed has no name, only the word 'dead', and has been slept in most of all."
+  },
+  {
+   "id": "cantor",
+   "room": "crypt",
+   "reveals": "",
+   "text": "On the slab: 'HE GAVE THE NOTE.' A bell-shaped hollow is cut in the stone where his hands would be. It is empty."
+  },
+  {
+   "id": "hag",
+   "room": "stalls",
+   "reveals": "sec2",
+   "text": "Wet footprints go from stall to stall, stopping before each. At each one something has been written in weed: a name, crossed through."
+  },
+  {
+   "id": "loft",
+   "room": "loft",
+   "reveals": "",
+   "text": "From up here you see the altar again, nearer. Somebody is sitting in the choir stalls with her head on one side, listening to what is left."
+  }
+ ],
+ "words": {
+  "name": "the Drowned Choir",
+  "title": "The Drowned Choir",
+  "short": "A temple the water took in one night, in the middle of the hymn. Under the water it is still singing.",
+  "entrance": "Temple steps going down into still water, and the water stops at the door as if it had been told to.",
+  "notice": "{near}: the singing from the drowned temple is louder this year, and children have begun to know the words. Whoever ends it will be paid by every house.",
+  "rumours": [
+   "At evening you can hear them from {near}, under the water. Five voices. My mother says it was more, once.",
+   "In the pool at the door of the Drowned Choir you see the altar as it was on the last night. Do not wave. One of them waved back.",
+   "Every sluice you open down there, a voice stops. Something sits by the altar and collects them. Leave her none."
+  ],
+  "journal_open": "Under the water near {near} a drowned temple is still at its last hymn.",
+  "journal_done": "The Drowned Choir is silent. In {near} they left the windows open all evening, to be sure.",
+  "history": [
+   "The fenfolk built this temple round its own echo, and sang in it for two hundred years.",
+   "The water came in during the hymn. The doors opened inward.",
+   "The second terrace held the sluices. Someone turned them the wrong way.",
+   "The third terrace was for the voices that were still learning.",
+   "Nobody was ever meant to live on the last terrace."
+  ],
+  "moment": "In the still pool the temple shows as it was: every lamp lit, every stall full. They are all singing, and they are all looking up at you.",
+  "way_out_prompt": "[E] Let the rising water carry you up the nave",
+  "shortcut": "A stone float hangs here on a chain at the edge of the pool, high and dry. When the nave below fills again it will rise to this ledge."
+ }
+}

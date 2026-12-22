@@ -3,6 +3,7 @@ extends SceneTree
 ## plan drawn in letters level by level, the plan lint, every level built and walked, the room to fight in, the view, the
 ## puzzles and secrets, and one play of it from door to door behind shut doors (SitePresetProof).
 ##   godot --headless --path game --script res://world/dungeons/tools/preset_check.gd -- [--ids=a,b] [--draw] [--lint]
+##     [--seeds=4242,7:taiga]   the dressing is drawn on the site's own seed and biome: every one must hold
 
 
 func _initialize() -> void:
@@ -15,14 +16,27 @@ func _run() -> void:
 	for x: String in a:
 		if x.begins_with("--ids="):
 			ids = Array(x.substr(6).split(","))
+	var seeds: Array = ["4242:mixed_forest"]
+	for x: String in a:
+		if x.begins_with("--seeds="):
+			seeds = Array(x.substr(8).split(","))
 	var bad := 0
-	for id: String in ids:
-		var p := SitePresetProof.plan_for(id)
+	for sb: String in seeds:
+		for id: String in ids:
+			bad += _one(a, id, int(sb.get_slice(":", 0)), sb.get_slice(":", 1) if sb.contains(":") else "mixed_forest")
+	print("PRESET CHECK faults=%d" % bad)
+	quit(1 if bad > 0 else 0)
+
+
+func _one(a: PackedStringArray, id: String, seed_v: int, biome: String) -> int:
+	var bad := 0
+	for _once in 1:
+		var p := SitePresetProof.plan_for(id, seed_v, biome)
 		if p.is_empty():
 			print("%s: NO PLAN" % id)
 			bad += 1
 			continue
-		print("== %s: %s, %d rooms, %d levels, digest %s" % [id, SiteDungeonStory.title_name(p), int(p.stats.rooms), int(p.stats.levels), String(p.digest).left(12)])
+		print("== %s (seed %d, %s): %s, %d rooms, %d levels, digest %s" % [id, seed_v, biome, SiteDungeonStory.title_name(p), int(p.stats.rooms), int(p.stats.levels), String(p.digest).left(12)])
 		if a.has("--draw"):
 			for li in (p.levels as Array).size():
 				print(SitePresetProof.draw(p, li))
@@ -38,5 +52,4 @@ func _run() -> void:
 				["view", SitePresetProof.view_faults(p, built)], ["play", SitePresetProof.play(p, built).why]]:
 			print("  %s: %s" % [part[0], "ok" if (part[1] as Array).is_empty() else str(part[1])])
 			bad += (part[1] as Array).size()
-	print("PRESET CHECK faults=%d" % bad)
-	quit(1 if bad > 0 else 0)
+	return bad

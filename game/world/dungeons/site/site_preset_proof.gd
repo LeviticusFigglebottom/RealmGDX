@@ -208,12 +208,13 @@ static func play(p: Dictionary, built: Array) -> Dictionary:
 	var rounds := 0
 	var reach := {}                                                   # level -> {rooms, points, links}
 	var leaks: Array = []
+	var memo := {}                                                    # a level walked before with the same doors shut
 	var go := true
 	while go and rounds < 80:
 		go = false
 		rounds += 1
 		for li: int in starts.keys():
-			var got := _walk(p, built[li], li, save, starts[li])
+			var got := _walk(p, built[li], li, save, starts[li], memo)
 			reach[li] = got
 			for pid: String in _puzzles_in(p, li, got.rooms):
 				if solved.has(pid):
@@ -271,7 +272,7 @@ static func play(p: Dictionary, built: Array) -> Dictionary:
 	# the secrets, found where he can stand
 	for _k in 4:
 		for li2: int in starts.keys():
-			var g2 := _walk(p, built[li2], li2, save, starts[li2])
+			var g2 := _walk(p, built[li2], li2, save, starts[li2], memo)
 			reach[li2] = g2
 			for pt2: String in (g2.points as Dictionary).keys():
 				if pt2.begins_with("secret:"):
@@ -341,9 +342,14 @@ static func _join(adj: Dictionary, a: String, b: String, link: String) -> void:
 	(adj.get_or_add(b, []) as Array).append([a, link])
 
 
-static func _walk(p: Dictionary, b: Dictionary, li: int, save: SiteDungeonSave, from: Array) -> Dictionary:
+static func _walk(p: Dictionary, b: Dictionary, li: int, save: SiteDungeonSave, from: Array, memo: Dictionary) -> Dictionary:
 	var closed := SiteDungeonPlay.closed_blockers(save, String(p.site_id), b)
 	closed["-"] = true
+	var ck: Array = closed.keys()
+	ck.sort()
+	var key := "%d|%s|%s" % [li, str(ck), str(from)]
+	if memo.has(key):
+		return memo[key]
 	var out := {rooms = {}, points = {}, links = {}}
 	for at: Vector3i in from:
 		var c := b.duplicate()
@@ -356,6 +362,7 @@ static func _walk(p: Dictionary, b: Dictionary, li: int, save: SiteDungeonSave, 
 			out.points[x] = true
 		for x2: String in w.reached_links:
 			out.links[x2] = true
+	memo[key] = out
 	return out
 
 
