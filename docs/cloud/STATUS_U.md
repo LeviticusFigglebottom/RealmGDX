@@ -117,6 +117,8 @@ the place name after the trip). AUDIT_2 #2 names U for the trip card.
 
 | Part | Branch | Commit | State | Gates | PC must look at |
 | --- | --- | --- | --- | --- | --- |
+| **war** (INBOX 11:50 ET, order 1) | `claude/cloud-u-war` | `800b16899b997de7f202f4953bd3d8aa419e7024` (on `cloud-z-step34` 42ccc890) | **READY** | campaign journey 44/44; W's war band, walked siege, sellsword-muster journeys green; released saves, ruler_war, ruler_save green; data_tools 86/86 and overhaul OK on the merge before two small GDScript fixes; Chronicle CI unchanged from the Handoff | `chronicle/` changed: rebuild the DLLs. Photos in WAR.md |
+| losing a war, three crowns, knobs, audit items (orders 2-6) | `claude/cloud-u-warloss` (holds `cloud-u-war`, `cloud-u-crowns`, `cloud-u-audit`) | see log | WIP | Chronicle CI green, goldens unchanged; lost by play from New Journey 9/9 | `chronicle/` changed again |
 | all (merge of 1-6) | `claude/cloud-u-all` | `f97d0ee9` (on `cloud-z-all` `c2c1212d`) | **READY** (gates run on `a0ee959f` = z-all `7f185fd3`; the last z-all commits after it change docs and two W tests only) | Results on the fresh merge, below this table | Merge this one branch. See "For the PC" below the table |
 | 1 traffic | `claude/cloud-u-traffic` | `baa42fba` | done, in `all` | model 37/37, journey 23/23 | `docs/cloud/u/TRAFFIC.md` |
 | 2+3 wayside, animals | `claude/cloud-u-wayside` | `d5d3c475` | done, in `all` (its journey test was fixed on `all`) | model 30/30, journey 25/25 | `docs/cloud/u/WAYSIDE.md` |
@@ -240,3 +242,13 @@ the place name after the trip). AUDIT_2 #2 names U for the trip card.
     PORTABLE GATES PASS, goldens 6/6 and 18/18 unchanged, no bless. In the valley: WIP, journeys running.
   - In parallel worktrees: `claude/cloud-u-crowns` (three crowns on New Journey), `claude/cloud-u-audit` (AUDIT_1's two items, the
     map at market stalls, region roads).
+- **2026-12-22 ~18:35 UTC: `claude/cloud-u-war` is READY** (row above).
+  - Re-running W's journeys found one real fault of the campaign, fixed: in a war others brought, a pledge at the muster field no
+    longer opened the battle (`test_sellsword_muster_journey` 33/34, now green). A second one, fixed: a decree issued mid-hour
+    could stay "on its way to the court".
+  - Planted faults of the campaign journey, each in its own copy: never asked to march (caught, 10 checks), no terms (caught),
+    the price in words only (caught). **Not caught:** the battle opening round a sleeper; the hosts now wait until 08:00, so the
+    07:00 check cannot see it. A stronger check is on `cloud-u-warloss`, not yet run.
+  - `cloud-u-warloss`: from New Journey with the beset crown, declaring on the empire next door loses the battle, and the tribute
+    ends the war (9/9, no test setup). The peace under the walls did not come in 45 nights: the siege was too slow. A knob now
+    bounds it (6 days once the realm has no host); that journey is running again.
