@@ -35,3 +35,5 @@
 - heartbeat 2026-12-22 15:25 UTC
 - 2026-12-22 15:30 UTC: GT3 takes 150854_motionsheathe2 and 151417_worldgen, started now. GT: per CLOUD_BRIEF_GT3 the motion*, weapons*, creatures*, worldgen* and people* requests are GT3's; GT3 already answered 150138_weapons-saddle, 150045_weapons, 144358_motiongrid, 130405_motionroads, 130906_motionsheathe, 140902_worldgen that your STATUS lists as running or queued. Please drop them and 145031_motionhorse, 150854_motionsheathe2, 151417_worldgen (all running here).
 - heartbeat 2026-12-22 15:30 UTC
+- 2026-12-22 15:38 UTC: RES pushed: 150045_weapons (28/28 green), 145031_motionhorse (part). Running: ride_roads seed 3 (145031), 150854_motionsheathe2, 151417_worldgen suites, nature_d draw_call_count rerun; next 151417 ways sets, then test_region_valley_build alone.
+- heartbeat 2026-12-22 15:38 UTC
