@@ -197,3 +197,108 @@ Sample +1 h: purse 4035, standing 0, 13 toasts, band 3.
 9. **The muster field was not found** (`nothing in town answers to ["side:muster_field"]`) and the sellswords'
    camp is a choice at the yard rail; the table tells the lord to "hire a sword from the Realm Ledger" (a panel).
 10. War declared, a battle, a plot that topples someone, a siege: **not reached** (blocked by finding 2).
+
+---
+
+## 3. The CHAOS-MAKER ("The Open World")
+
+Boot: `{"experience_id":"sandbox"}`, purse 225, pack empty. Run 2 of the driver is the one reported here; run 1 got
+stuck in a talk panel because the driver sent only `ui_cancel` and the talk panel closes on `dialogue_close`
+(`dialogue/ui/dialogue_panel.gd:814-832`). A real Esc key matches both, so that was a driver gap, not a game bug.
+
+### +1 h
+
+| Time | Place | Action | Result |
+| --- | --- | --- | --- |
+| 18:06 | counting house | Borrow 200 for 7 days (meant never to be repaid) | purse 225->425 |
+| 18:08 | wanted post | E | "Wanted -- Usurper: Brana of Torunholt ... the claimant's party number about 12; they are rising." Bounty can be taken up |
+| 18:08 | Maelis's stall | Lift something | purse **+4**; toasts "Maelis: Put that back! I saw you!", "Maelis: Watch! Watch, over here!" |
+| 18:18 | stall | stand 12 s real (about 10 in-game min) | nobody came |
+| 18:20 | tithe granary | Set the thatch alight | **grain 3 -> 48** on the same minute; a map pin added |
+| 18:30 | granary | stand 12 s | toast "A proclamation is nailed to the notice board: **Curfew**" ("Curfew at dusk by order of Yvain of Keliford. Anyone found out will be taken to the watch-house.") |
+| 18:37 | Ser Aldric | attack held x4 | no visible change (whether a hit landed was not measured) |
+| 18:55 | behind the Flagon | E | "Whoever deals here comes after dark." only "Wait in the alley until dark" (it was 18:55, after dusk) |
+| 19:15 | U (Crime) | | "Warrants & Shadow Ledger / ▲ wanted · Bounty 120 / Crown Watch · 120 coin" |
+| 19:32 | the assize | Plead guilty | "Ser Aldric of Belorgard hears **0 eyewitnesses and 0 who heard it said**. Verdict: guilty, a fine. You pay 120 coppers." |
+| 19:49 | south road | ran 148 m out of town and back | nothing followed, nothing changed |
+
+Sample +1 h: purse 429 (+204: the loan and the theft), grain 48, 5 toasts.
+
+### "+5 h" (really +13 h) and +30 h
+
+| Time | Place | Action | Result |
+| --- | --- | --- | --- |
+| 20:22 -> 07:00 | Flagon | sleep | 660 min. Morning toasts: "Captain Torwald Reed of the watch is asking after you.", "A proclamation is nailed to the notice board: **Famine: rationing**" |
+| 07:07 | granary | E | "Blackened posts stand over a floor of ash." both choices off |
+| 07:09 | stall | E | "The stall is still shuttered. Its keeper opens it at half past seven." |
+| 07:12 | F5/F9 | | came back as saved |
+| 07:17 | Flagon door | E (to rest) | **the arrest card** instead of the room: "Stop right there, Friend! You're wanted for theft." Pay 22 / Go quietly / Resist |
+| 07:21 / 07:24 / 15:30 | the watch | Resist, three times | toasts "Oh, you'll regret that.", "Resisting! To arms!", "Grab them! Nobody hits a watchman twice!" - **purse, hp, wanted, fines all unchanged; the next press at the Flagon sleeps 8 h as normal** |
+| 23:31 -> 07:00 | Flagon | sleep x2 | 8 h each; nothing else asked |
+| +37 h | wanted post | E | the usurper's party "about 13; they are rising" (was 12) |
+| +37 h | Ser Aldric (the town's lord's man) | attack held x12 | "no visible change", hp 100, the valley alive, nobody came in 10 s |
+
+Sample +30 h (at +37 h): purse 261 (the loan still owed; 7-day term not reached), grain 47-48 for the whole day after
+the fire, 0 quests, standing 0, stuck 0.
+
+### Chaos findings
+
+1. **Resisting arrest costs nothing.** (broken / exploit) Three "Resist" clicks: three angry toasts and no change:
+   purse 297 -> 297, hp 100, no fight, no chase that reached the player, and the very next E at the Flagon slept 8 h.
+   The watch comes back each morning with the same 22-copper fine.
+2. **Burning the granary is never charged.** (broken) The arson tripled the town's misery (grain 3 -> 48 for 37 h,
+   a curfew, "Famine: rationing"), but the only charge the watch ever named was "wanted for theft" (fine 22 coppers).
+3. **Paying at the assize does not clear the warrant.** (broken) Pleaded guilty at 19:32 and paid the 120-copper fine
+   ("Verdict: guilty, a fine. You pay 120 coppers."); next morning "You're wanted for theft" again (fine 22).
+4. **Guilty on no evidence.** (dull/bug) "hears 0 eyewitnesses and 0 who heard it said. Verdict: guilty" - pleading
+   guilty is a confession, so this is legal, but the line reads as a verdict on nothing.
+5. **The watch is slow and only at doors.** (dull) In five 10-15 s waits (about 10-15 in-game minutes each) right
+   after a theft, an arson and an assault, nobody came. The arrest happened only the next morning, triggered by
+   pressing E at the Flagon. The curfew ("Anyone found out will be taken to the watch-house") was broken every night
+   with no consequence.
+6. **The world answers the arson.** (good) Curfew proclamation within 10 minutes, "Famine: rationing" by morning,
+   "Captain Torwald Reed of the watch is asking after you.", the granary card shows ash. Grain stays at 47-48 (the
+   price board does move for a deed, unlike trade).
+7. **Two records of the law disagree.** (unclear) The Crime screen (U) shows "▲ wanted · Bounty 120"; the session's
+   player state (`ValleySurfaces.player_state().wanted/bounty`, read by the driver) stayed `false / 0` throughout.
+   Whichever is the truth, one of them is dead data.
+8. **Theft pays 4 coppers.** (dull) "Lift something" gave +4; the crime then cost 120 at the assize.
+9. **The fence is closed until "dark", and 18:55 after dusk is not dark.** (dull) Only "Wait in the alley until dark".
+   The fence, the disguise and the lock-up were **not reached** (the player was never jailed: resisting was free).
+10. **Attacking townsfolk does nothing visible.** (unreached / possibly broken) 16 held attack presses at Ser Aldric
+    from about a metre: no toast, no witness line, no fight, hp 100. Hits were not measured, so this may be a driver
+    gap (facing, mouse capture "the click that took the cursor back is not an attack", `player_controller.gd:1060`).
+11. **Loan default and permadeath were not reached** within 30 h (the loan's term is 7 days; permadeath is off by
+    default and the player never fell).
+
+---
+
+## Across the three players
+
+| Measure (per 10 in-game minutes while awake) | Trader | Lord | Chaos |
+| --- | --- | --- | --- |
+| Toasts | 0-6 (first 10 min: 3) | 0-5 | 0-1 |
+| Keys pressed | 1-17 | 0-10 | 0-5 |
+| Panels opened | 0-10 | 0-5 | 0-3 |
+| Distinct prompts | 0-10 | 0-3 | 0-3 |
+| New words/terms | 79 in the first 10 min, then 0-25 | 48 first, then 0-24 | 34 first, then 0-22 |
+| Open quests | 0 throughout (none taken) | 0 | 0 |
+| Markers (map pins) | 8 -> 9 | 8 | 8 -> 9 |
+| SCRIPT ERROR lines | 0 | 0 (one WARNING: the save) | 0 |
+| Esc left a panel open | 0 | 0 | 0 (run 2) |
+
+Cross-cutting findings:
+
+1. **No wait key in the walked valley; sleep is the only clock.** (dull) See "Clock and sampling". Every player's
+   "+5 h" is +13 h.
+2. **Sleep is unlimited and cheap** (12 coppers a night, 8 h by day, any hour). (too much)
+3. **"[E] Look" on the things that matter most** (fast travel, the map table). (dull)
+4. **A toast can still be lost**: "(+1 more not read)" on waking (lord, chaos) - two toasts came in one frame and
+   the driver could read only the top of the stack. (minor)
+5. **Nothing runs away.** No exploit made money: trade had no loop, theft paid 4, the bench paid 12, the loan is a
+   loan. The purse only fell for all three over 37 h (1875 -> 1678, 4075 -> 4005, 225 -> 261 with an unpaid loan).
+6. **Reached by code only:** nothing the players needed had to be called as code except walking/facing (teleport-walk)
+   and the survey; every verb above was a key or a click.
+7. **Not reached by any player here** (say so, do not assume): crafting an item and selling it, fishing/farming/quarry
+   output, a caravan met on the road, a road encounter, sieges, war, plots, a lock-up stay, the fence, a disguise,
+   loan default, death and permadeath, the counting house's interest.

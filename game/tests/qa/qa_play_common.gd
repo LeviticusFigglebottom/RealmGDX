@@ -426,10 +426,16 @@ func close_all() -> void:
 	for _i in 6:
 		if not v._is_any_modal_open():
 			break
-		Input.parse_input_event(LJ.action_event(&"ui_cancel", true))
-		await frames(2)
-		Input.parse_input_event(LJ.action_event(&"ui_cancel", false))
-		await frames(2)
+		# Esc is bound to ui_cancel, menu_back and dialogue_close: a real key press matches all three.
+		for act: StringName in [&"dialogue_close", &"ui_cancel"]:
+			Input.parse_input_event(LJ.action_event(act, true))
+			await frames(2)
+			Input.parse_input_event(LJ.action_event(act, false))
+			await frames(2)
+			if not v._is_any_modal_open():
+				break
+		if not v._is_any_modal_open():
+			break
 		v._unhandled_input(LJ.action_event(&"ui_cancel", true))
 		await frames(1)
 		v._unhandled_input(LJ.action_event(&"ui_cancel", false))
