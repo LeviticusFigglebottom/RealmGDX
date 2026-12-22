@@ -45,6 +45,7 @@ const RACE_HALF: PackedFloat32Array = [2.4, 1.9, 1.6, 1.4, 1.2, 1.0, 0.8, 0.75, 
 ## next]. One level crest, half a metre up; it stands a course higher along the wheel, whose outer bearing it carries.
 const MILL_WALL: Array = [[Vector2(-83.0, 21.0), 0.5], [Vector2(-86.2, 20.2), 0.5], [Vector2(-88.6, 20.5), 0.5], [Vector2(-90.2, 21.2), 0.5], [Vector2(-91.6, 22.2), 0.5],
 	[Vector2(-92.5, 23.0), 1.0], [Vector2(-92.5, 27.5), 1.0], [Vector2(-92.4, 28.9), 0.5], [Vector2(-91.5, 31.0), 0.5], [Vector2(-90.0, 33.0), 0.5], [Vector2(-88.2, 34.6), 0.5]]
+const MILL_LANDING := Vector2(-88.5, 22.25)
 const MILL_WALL_R := 0.5            # half its thickness: two half-metre blocks, whole where it runs aslant
 ## The road above the race stood on a sheer wall 3 m high. Its shoulder is a bank now, down to the water: points along the road's
 ## edge, the bank falling away from each.
@@ -220,6 +221,8 @@ func compute(landscape: ValleyLandscapeBuilder, world_seed: int) -> void:
 		for q in wn:
 			var wt := float(q) / float(wn)
 			extra_pads.append([wa.lerp(wb, wt), 0.0, F.Mat.FLAG, wl + float(MILL_WALL[k][1]), Vector2(MILL_WALL_R, MILL_WALL_R), 0.001])      # no apron: a rim cell between wall and bed kept the bed's sand, a bite with a yellow block in it
+	# The landing on the weir, level with its crest: where a traveller stands to look at the mill (test_landmarks_dry: 14 m before it).
+	extra_pads.append([MILL_LANDING, 0.0, F.Mat.FLAG, wl + 0.5, Vector2(1.5, 1.25), 0.001])
 	extra_pads.append([MILL_POS + Vector2(3.5, 0.0), 0.0, F.Mat.FLAG, mill_y, Vector2(0.625, 2.0), 0.05])      # the wheel's outer bearing
 	extra_pads.append([MILL_POS + Vector2(2.125, 0.75), 0.0, F.Mat.GRAVEL, wl - 1.25, Vector2(0.75, 4.35), 0.05])
 	_prop("mill_sacks", "crates", MILL_POS + Vector2(-2.5, 4.75), 2, 52, 0.0)

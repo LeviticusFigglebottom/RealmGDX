@@ -648,6 +648,13 @@ func _prepare_road_beds() -> void:
 			var prev := hs.duplicate()
 			for k in range(1, poly.size() - 1):
 				hs[k] = prev[k - 1] * 0.25 + prev[k] * 0.5 + prev[k + 1] * 0.25
+		# West of the stone bridge the ground falls to the river beside the road; the bed runs level with the deck's end over it, or a rider
+		# goes down into a hole two metres deep and meets the deck half a metre up.
+		if rid == "west_bridge_mill":
+			var west := ValleyLandscapeBuilder.BRIDGE_CENTER.x - ValleyLandscapeBuilder.BRIDGE_HALF_LEN
+			for k in poly.size():
+				if poly[k].x < ValleyLandscapeBuilder.BRIDGE_CENTER.x:
+					hs[k] = lerpf(hs[k], ValleyLandscapeBuilder.BRIDGE_END_Y, 1.0 - _sstep(9.0, 17.0, west - poly[k].x))
 		for k in poly.size() - 1:
 			var seg: Dictionary = segs[si]
 			_seg_a[si] = seg["a"]

@@ -346,7 +346,8 @@ func _build_splines_and_buckets() -> void:
 			"kind": 2,
 			"hw": 2.3,
 			"pts": [
-				Vector2(88.0, -6.0), Vector2(104.0, 12.0), Vector2(124.0, 34.0),
+				# past the barn's door and round its east side (it ran through the barn, 9 m square round (112, 18))
+				Vector2(88.0, -6.0), Vector2(105.0, 3.0), Vector2(121.0, 13.0), Vector2(128.0, 34.0),
 				Vector2(142.0, 64.0), Vector2(146.0, 92.0),
 			],
 		},
