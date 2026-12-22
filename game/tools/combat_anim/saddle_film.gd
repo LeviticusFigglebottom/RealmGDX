@@ -117,7 +117,7 @@ func _main() -> void:
 	_cam.make_current()
 	for i in 90:
 		await process_frame
-	var ground: HorseTerrain = ValleyMounts.find(_lv).terrain
+	var ground: HorseTerrain = ValleyMounts.of(_lv).terrain
 	for act: String in _acts:
 		var what := act.get_slice(":", 0)
 		var arg := float(act.get_slice(":", 1)) if act.contains(":") else 0.0
