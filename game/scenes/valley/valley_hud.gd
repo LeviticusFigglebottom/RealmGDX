@@ -143,6 +143,7 @@ var _status_toast_timer: float = 0.0
 
 var _crosshair: _Crosshair
 var _crosshair_style: StringName = CROSSHAIR_NONE
+var _side_mark: _SideMark
 var _lock_marker: _ArtPiece
 var _lock_active: bool = false
 var _lock_world: Vector3 = Vector3.ZERO
@@ -329,6 +330,8 @@ func _sync_ambient_visibility() -> void:
 		_status_toast_panel.visible = (not hide_talk) and (_status_toast_timer > 0.0)
 	if _crosshair != null:
 		_crosshair.visible = (not hide_talk) and _crosshair_style != CROSSHAIR_NONE
+	if _side_mark != null:
+		_side_mark.visible = (not hide_talk) and _side_mark.on
 	if _lock_marker != null:
 		_lock_marker.visible = (not hide_talk) and _lock_active
 	if toast_bar != null:
@@ -525,6 +528,22 @@ func set_crosshair(style: StringName) -> void:
 		_crosshair.style = _crosshair_style
 		_crosshair.queue_redraw()
 	_sync_ambient_visibility()
+
+
+## combat.style = directional: four small barbs round the screen centre. `mine` is the side of the hero's next blow, or of
+## his raised guard (`guarding`); `theirs` the side the winding foe's blow comes from. `on` false takes them away.
+func set_combat_sides(on: bool, mine: StringName = &"", guarding := false, theirs: StringName = &"") -> void:
+	if _side_mark == null:
+		return
+	if _side_mark.on != on or _side_mark.mine != mine or _side_mark.guarding != guarding or _side_mark.theirs != theirs:
+		var was := _side_mark.on
+		_side_mark.on = on
+		_side_mark.mine = mine
+		_side_mark.guarding = guarding
+		_side_mark.theirs = theirs
+		_side_mark.queue_redraw()
+		if was != on:
+			_sync_ambient_visibility()
 
 
 func is_crosshair_visible() -> bool:
@@ -1273,6 +1292,11 @@ func _build_hud() -> void:
 	_crosshair.visible = false
 	_root.add_child(_crosshair)
 	_pin(_crosshair, 0.5, 0.5, Vector2.ZERO)
+	_side_mark = _SideMark.new()
+	_side_mark.name = "CombatSides"
+	_side_mark.visible = false
+	_root.add_child(_side_mark)
+	_pin(_side_mark, 0.5, 0.5, Vector2.ZERO)
 	_lock_marker = _ArtPiece.new("hud_iron/lock_on", 1.0, false)
 	_lock_marker.name = "LockOnMarker"
 	_lock_marker.visible = false
@@ -1330,6 +1354,7 @@ func _apply_skins() -> void:
 	_weapon_lbl.custom_minimum_size = Vector2(320.0 * s, 0.0)
 	_prompt_key.apply(full, ink)
 	_crosshair.apply(s)
+	_side_mark.apply(s)
 
 
 ## The one place that writes a position: the HUD frame follows the canvas (safe rect, 16:9 on wide screens).
@@ -2194,6 +2219,53 @@ class _WeaponSlot extends Control:
 
 
 ## Crosshair: a dot (first person) or four ticks and a dot that open with spread (aiming).
+## The four sides of directional combat: iron barbs pointing out from the centre. The hero's side is gilt (his guard's a bar
+## across it), the side a blow comes from is enamel red and stands further out, so shape tells them apart as well as colour.
+class _SideMark extends Control:
+	const DIRS := {&"left": Vector2.LEFT, &"right": Vector2.RIGHT, &"overhead": Vector2.UP, &"thrust": Vector2.DOWN}
+	const R_IN := 34.0
+	const IRON := Color(0.10, 0.10, 0.12, 0.45)
+	var on := false
+	var mine: StringName = &""
+	var theirs: StringName = &""
+	var guarding := false
+	var _s := 1.0
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		apply(1.0)
+
+	func apply(s: float) -> void:
+		_s = s
+		custom_minimum_size = Vector2(176.0, 176.0) * s
+		size = custom_minimum_size
+		pivot_offset = size * 0.5
+		queue_redraw()
+
+	func _barb(d: Vector2, r: float, w: float, h: float, col: Color) -> void:
+		var c := size * 0.5
+		var n := Vector2(-d.y, d.x)
+		var pts := PackedVector2Array([c + (d * (r + h)) * _s, c + (d * r + n * w) * _s, c + (d * (r + h * 0.35)) * _s, c + (d * r - n * w) * _s])
+		var back := PackedVector2Array()
+		for p: Vector2 in pts:
+			back.append(p + (p - (c + d * (r + h * 0.4) * _s)).normalized() * 1.6 * _s)
+		draw_colored_polygon(back, Color(0.04, 0.04, 0.05, col.a * 0.75))
+		draw_colored_polygon(pts, col)
+
+	func _draw() -> void:
+		for k: StringName in DIRS:
+			var d: Vector2 = DIRS[k]
+			if k == mine and guarding:
+				var c := size * 0.5
+				var n := Vector2(-d.y, d.x)
+				draw_line(c + (d * (R_IN + 3.0) - n * 17.0) * _s, c + (d * (R_IN + 3.0) + n * 17.0) * _s, Color(0.04, 0.04, 0.05, 0.8), 9.0 * _s)
+				draw_line(c + (d * (R_IN + 3.0) - n * 15.5) * _s, c + (d * (R_IN + 3.0) + n * 15.5) * _s, GILT, 5.5 * _s)
+			else:
+				_barb(d, R_IN, 8.0, 14.0, GILT if k == mine else IRON)
+			if k == theirs:
+				_barb(-d, -(R_IN + 40.0), 12.0, 20.0, Color("#d0483a"))
+
+
 class _Crosshair extends Control:
 	var style: StringName = &"none"
 	var _spread: float = 0.0

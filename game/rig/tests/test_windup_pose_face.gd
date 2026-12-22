@@ -35,6 +35,7 @@ const HOLD_S := 0.85          # held this long the charge is full (ActionFSM.cha
 ## `-- family=<blade|heavy> dir=<overhead|right|left|thrust> [gesture=<flame|tide|storm>]` looks at one wind-up.
 var _cases: Array = CASES
 var _bow := true
+var inset_k := 0.1            # how much of the face's outline is drawn in (key_search looks at the whole of it, for a margin)
 var _arms := ""               # survey: "r" or "l" looks at one arm only
 
 
@@ -302,7 +303,7 @@ func _samples_over_face(cam_pos: Vector3, look_at: Vector3, face: Dictionary, sa
 		lo = Vector2(minf(lo.x, q.x), minf(lo.y, q.y))
 		hi = Vector2(maxf(hi.x, q.x), maxf(hi.y, q.y))
 		face_depth = minf(face_depth, q.z)
-	var inset := (hi - lo) * 0.1
+	var inset := (hi - lo) * inset_k
 	var rect := Rect2(lo + inset, hi - lo - inset * 2.0)
 	var hits := 0
 	for s: Vector3 in samples:
