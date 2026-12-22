@@ -584,13 +584,19 @@ func _last_deed_event(agent: int, deed_kind: int) -> int:
 	return best
 
 
+## Cloud SK: the coin a stall theft of `coin` takes for `slot` (x roguery.lift_mult; the keeper's purse still caps it).
+static func lift_coin(p_session: Object, slot: int, coin: int) -> int:
+	var bk := SkillBook.of(p_session) if p_session != null else null
+	return roundi(float(coin) * (bk.fx(slot, "roguery.lift_mult") if bk != null else 1.0))
+
+
 ## Lifting goods from a market stall: Theft from its keeper (the nearest stall-keeper in `observers`).
 func steal_from_stall(slot: int, pos: Vector3, observers: Array, los: Callable = Callable(), coin: int = THEFT_COIN) -> Dictionary:
 	ensure()
 	var keeper := People.stall_keeper_near(store, observers, pos)
 	if keeper == 0:
 		return {"ok": false, "error": "no stall-keeper within reach"}
-	var take := mini(coin, int(store.persons[keeper].wealth / E.FX_ONE))
+	var take := mini(lift_coin(session, slot, coin), int(store.persons[keeper].wealth / E.FX_ONE))
 	if take <= 0:
 		return {"ok": false, "error": "nothing worth lifting"}
 	var rec := record(slot, &"Theft", {"victim": keeper, "pos": pos, "observers": observers, "los": los,

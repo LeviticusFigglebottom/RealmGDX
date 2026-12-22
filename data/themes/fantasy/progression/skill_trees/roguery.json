@@ -1,0 +1,91 @@
+{
+  "schema": "realm-theme-skill-tree/1",
+  "theme": "fantasy",
+  "skill": {
+    "name": "Roguery",
+    "doc": "Lifting from stalls, selling to the fence, the hood and coat, the syndicate's errands.",
+    "work": "light-fingered work"
+  },
+  "perks": {
+    "roguery_1a": {
+      "name": "Quick Fingers",
+      "doc": "A stall theft takes a quarter more coin (never more than the keeper has)."
+    },
+    "roguery_1b": {
+      "name": "The Fence's Friend",
+      "doc": "The hooded man pays a fifth more for stolen goods."
+    },
+    "roguery_2a": {
+      "name": "A Face in the Crowd",
+      "doc": "Without a hood, only someone within about 11 m can put a name to you; farther off they saw a thief, not you."
+    },
+    "roguery_2b": {
+      "name": "Deep Hood",
+      "doc": "Hooded, a witness or a guard must come within 1.5 m, not 2.5 m, to see whose face it is."
+    },
+    "roguery_3a": {
+      "name": "Short Memories",
+      "doc": "A named crime posts a bounty three tenths smaller."
+    },
+    "roguery_3b": {
+      "name": "Model Prisoner",
+      "doc": "Going quietly, your time in the lock-up is four tenths shorter."
+    },
+    "roguery_4a": {
+      "name": "Careful Seams",
+      "doc": "Each crime wears the hood and coat half as much: about five crimes before it is thrown away, not two."
+    },
+    "roguery_4b": {
+      "name": "Runner",
+      "doc": "The syndicate pays 10 coppers more for a carried parcel."
+    },
+    "roguery_5a": {
+      "name": "Through the Lines",
+      "doc": "Slipping past siege lines with grain works 15 in a hundred more often."
+    },
+    "roguery_5b": {
+      "name": "Heavy Purse",
+      "doc": "A stall theft takes a fifth more coin."
+    },
+    "roguery_6a": {
+      "name": "Nobody's Face",
+      "doc": "Unhooded, only a witness within about 13 m names you; hooded, one must come within 2 m."
+    },
+    "roguery_6b": {
+      "name": "Haggler in the Dark",
+      "doc": "The fence pays 15 in a hundred more, and the syndicate 5 coppers more a job."
+    },
+    "roguery_7a": {
+      "name": "Old Debts",
+      "doc": "A named crime posts a quarter less bounty."
+    },
+    "roguery_7b": {
+      "name": "Friends Inside",
+      "doc": "Three tenths less time in the lock-up when you go quietly."
+    },
+    "roguery_8a": {
+      "name": "Light Step",
+      "doc": "Unhooded, witnesses must stand three tenths closer to name you."
+    },
+    "roguery_8b": {
+      "name": "Tailor's Eye",
+      "doc": "The hood and coat wear three tenths slower."
+    },
+    "roguery_9a": {
+      "name": "Master Fence",
+      "doc": "The fence pays a fifth more."
+    },
+    "roguery_9b": {
+      "name": "Long Fingers",
+      "doc": "A stall theft takes a fifth more coin."
+    },
+    "roguery_10a": {
+      "name": "Ghost of the Market",
+      "doc": "Unhooded, witnesses must stand four tenths closer to name you, and a named crime posts a fifth less bounty."
+    },
+    "roguery_10b": {
+      "name": "Prince of Cutpurses",
+      "doc": "The syndicate pays 10 coppers more a job and the fence a tenth more."
+    }
+  }
+}

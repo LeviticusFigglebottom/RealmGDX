@@ -1,0 +1,14 @@
+{
+  "schema": "realm-theme-skill-tree/1",
+  "theme": "prehistoric",
+  "skill": {
+    "name": "Tracking",
+    "doc": "Reading the land and seeing far.",
+    "work": "tracking"
+  },
+  "perks": {
+    "scouting_10a": {
+      "name": "Land-Knower"
+    }
+  }
+}

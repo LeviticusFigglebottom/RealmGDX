@@ -1,0 +1,91 @@
+{
+  "schema": "realm-theme-skill-tree/1",
+  "theme": "fantasy",
+  "skill": {
+    "name": "Engineering",
+    "doc": "Raising a house from a plan, timber and stone, and shoring a town's walls.",
+    "work": "building"
+  },
+  "perks": {
+    "engineering_1a": {
+      "name": "Foreman",
+      "doc": "You run the site yourself: builders' wages a quarter lower."
+    },
+    "engineering_1b": {
+      "name": "Quick Builder",
+      "doc": "The two-day stages (the frame, the walls and roof) take the builders one day."
+    },
+    "engineering_2a": {
+      "name": "Salvager",
+      "doc": "A finished stage gives a fifth of its timber and stone back to your pack."
+    },
+    "engineering_2b": {
+      "name": "Joiner",
+      "doc": "You fit your own furniture: furnishing costs three tenths less."
+    },
+    "engineering_3a": {
+      "name": "Wall Warden",
+      "doc": "When the town holds an assault, it gets a day more relief from the shortage."
+    },
+    "engineering_3b": {
+      "name": "Master Builder",
+      "doc": "The mason draws your plan for half his fee."
+    },
+    "engineering_4a": {
+      "name": "Thrifty Crew",
+      "doc": "Builders' wages a fifth lower."
+    },
+    "engineering_4b": {
+      "name": "Scrap Hoarder",
+      "doc": "15 in a hundred of a stage's materials come back to your pack."
+    },
+    "engineering_5a": {
+      "name": "Cabinet-maker",
+      "doc": "Furnishing costs a quarter less."
+    },
+    "engineering_5b": {
+      "name": "Shoring Crew",
+      "doc": "A held assault gives the town a day more relief."
+    },
+    "engineering_6a": {
+      "name": "Draughtsman",
+      "doc": "Plans cost three tenths less and builders' wages a tenth less."
+    },
+    "engineering_6b": {
+      "name": "Reclaimer",
+      "doc": "15 in a hundred of a stage's materials come back, and furnishing costs 15 in a hundred less."
+    },
+    "engineering_7a": {
+      "name": "Fair Overseer",
+      "doc": "Builders' wages a fifth lower."
+    },
+    "engineering_7b": {
+      "name": "Rampart Builder",
+      "doc": "A held assault gives the town a day more relief."
+    },
+    "engineering_8a": {
+      "name": "Plumb and Line",
+      "doc": "The two-day stages take the builders one day."
+    },
+    "engineering_8b": {
+      "name": "Carpenter",
+      "doc": "Furnishing costs a fifth less."
+    },
+    "engineering_9a": {
+      "name": "Waste Nothing",
+      "doc": "15 in a hundred of a stage's materials come back to your pack."
+    },
+    "engineering_9b": {
+      "name": "Hard Bargain",
+      "doc": "Builders' wages a fifth lower."
+    },
+    "engineering_10a": {
+      "name": "Master of Works",
+      "doc": "A held assault gives the town a day more relief, and the two-day stages take one day."
+    },
+    "engineering_10b": {
+      "name": "Guild Builder",
+      "doc": "Wages 15 in a hundred lower and a tenth of a stage's materials come back."
+    }
+  }
+}

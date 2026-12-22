@@ -1,0 +1,91 @@
+{
+  "schema": "realm-theme-skill-tree/1",
+  "theme": "fantasy",
+  "skill": {
+    "name": "Tactics",
+    "doc": "Setting a line, holding it, breaking theirs, and the work on the walls in a siege.",
+    "work": "battle sense"
+  },
+  "perks": {
+    "tactics_1a": {
+      "name": "Shield Wall",
+      "doc": "Your side's line holds until six in ten are down, not half."
+    },
+    "tactics_1b": {
+      "name": "Press Them",
+      "doc": "The enemy line breaks when four in ten are down, not half."
+    },
+    "tactics_2a": {
+      "name": "Call the Reserves",
+      "doc": "Two more men stand in your line when a battle or an assault is set."
+    },
+    "tactics_2b": {
+      "name": "Quick Strike",
+      "doc": "Your line goes forward while the enemy still dresses theirs: they wait 3 s longer."
+    },
+    "tactics_3a": {
+      "name": "Carry the Wounded",
+      "doc": "A fifth of your side's fallen are sent home wounded, not counted lost."
+    },
+    "tactics_3b": {
+      "name": "Hold the Line",
+      "doc": "Your line holds until six in ten are down."
+    },
+    "tactics_4a": {
+      "name": "Sword for Hire",
+      "doc": "The besiegers pay a quarter more for a won assault on the walls."
+    },
+    "tactics_4b": {
+      "name": "Ambush",
+      "doc": "The enemy waits 3 s longer before it comes on."
+    },
+    "tactics_5a": {
+      "name": "Break Them",
+      "doc": "The enemy breaks a little sooner (at about four in ten down)."
+    },
+    "tactics_5b": {
+      "name": "More Spears",
+      "doc": "Two more men in your line."
+    },
+    "tactics_6a": {
+      "name": "Field Dressing",
+      "doc": "A fifth of your fallen are sent home wounded."
+    },
+    "tactics_6b": {
+      "name": "First to Close",
+      "doc": "The enemy waits 2 s longer before it comes on."
+    },
+    "tactics_7a": {
+      "name": "Iron Line",
+      "doc": "Your line holds a little longer and a tenth of your fallen come home wounded."
+    },
+    "tactics_7b": {
+      "name": "Hammer and Anvil",
+      "doc": "The enemy breaks a little sooner and one more man stands in your line."
+    },
+    "tactics_8a": {
+      "name": "Siege Captain",
+      "doc": "The besiegers pay a fifth more for a won assault."
+    },
+    "tactics_8b": {
+      "name": "Steady",
+      "doc": "Your line holds a little longer."
+    },
+    "tactics_9a": {
+      "name": "Muster the Spare",
+      "doc": "Two more men in your line."
+    },
+    "tactics_9b": {
+      "name": "Surgeon's Cart",
+      "doc": "A fifth of your fallen come home wounded."
+    },
+    "tactics_10a": {
+      "name": "Rout Master",
+      "doc": "The enemy breaks at about four in ten down and waits 2 s longer before it comes."
+    },
+    "tactics_10b": {
+      "name": "Unbroken",
+      "doc": "Your line holds until six in ten are down and a tenth of your fallen come home wounded."
+    }
+  }
+}
