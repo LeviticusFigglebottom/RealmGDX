@@ -53,7 +53,7 @@ static func add_site_find(led: ItemLedger, player_slot: int, st: Dictionary, arg
 			return r
 		ids.append(int(r.item_id))
 		names.append(it.display_name)
-	st["coin"] = int(st.get("coin", 0)) + cp
+	st["coin"] = int(st.get("coin", 0)) + cp   # theme-lint: ok (ItemLedger slot key, mirrored by ValleyPurse)
 	var comms: Dictionary = st["commodities"]
 	var got_goods: Array = []
 	for g_v: Variant in goods_v:
@@ -79,7 +79,7 @@ static func return_keepsake(led: ItemLedger, player_slot: int, st: Dictionary, a
 		return {"ok": false, "error": "return_keepsake: no such keepsake in the pack"}
 	var cp := clampi(int(args.get("reward_cp", 0)), 0, SiteLootCatalog.get_default().cap("keepsake_reward_max", 200))
 	led.remove_item(player_slot, iid)
-	st["coin"] = int(st.get("coin", 0)) + cp
+	st["coin"] = int(st.get("coin", 0)) + cp   # theme-lint: ok (ItemLedger slot key, mirrored by ValleyPurse)
 	return {"ok": true, "cp": cp, "item_id": iid, "name": it.display_name}
 
 
@@ -91,10 +91,10 @@ static func make(led: ItemLedger, cat: SiteLootCatalog, f: Dictionary, site_id: 
 	if row.is_empty():
 		return null
 	var who := RealmRng.hash_string("dbfind:%s:%s" % [site_id, id]) & 0x7FFFFFFFFFFF
-	var ctx := {"seed": led.world_seed, "person": who, "biome": "temperate_meadow", "place": place, "wealth": "rich",
-		"salt": 0, "culture": "hearthfolk", "year": led.current_year, "tick": led.current_tick}
-	if cls == "unique":
-		ctx["wealth"] = "noble"
+	var wl: Dictionary = cat.section("wealth")
+	var ctx := {"seed": led.world_seed, "person": who, "biome": "temperate_meadow", "place": place,
+		"wealth": String(wl.get(cls, wl.get("_default", "middling"))), "salt": 0, "culture": "hearthfolk",
+		"year": led.current_year, "tick": led.current_tick}
 	var base := String(row.get("base", (cat.section("bases") as Dictionary).get(cls, "")))
 	var name := String(row.get("name", id))
 	if cls == "chart":

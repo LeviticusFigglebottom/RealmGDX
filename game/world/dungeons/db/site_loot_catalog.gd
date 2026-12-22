@@ -312,7 +312,7 @@ func check(kinds: Array = []) -> Array[String]:
 		if boss_uniques(ks, 6).is_empty():
 			e.append("kind %s has no unique" % ks)
 		if candidates("lore", ks, 6, "", "").is_empty():
-			e.append("kind %s has no book" % ks)
+			e.append("kind %s has no lore" % ks)
 	return e
 
 

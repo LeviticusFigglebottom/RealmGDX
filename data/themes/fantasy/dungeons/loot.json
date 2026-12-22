@@ -4,6 +4,7 @@
  "theme": "fantasy",
  "doc": "Cloud DB part 3 (docs/cloud/db/LOOT.md): the things a site dungeon gives, each meant. Bounds and draw rules: data/dungeons/db/loot_rules.json. kinds: dungeon kind ids (kinds.json, today's 13 and the 12 the kinds part adds); dwellers: who lived there (by the plan's faction, else the kind's builders). base: a GearCatalog id (wpn.*, arm.*, shd.*, clo.*, or 'curio' for a thing with no gear row). value: 1.0 = 110 cp. Goods ids are ItemLedger commodity ids: the market's eight goods (they reach the one purse's goods) or a non-unique data/monsters/loot.json item. Owners of keepsakes are valley_cast.json keys (the first one alive in the town's people is the one who asks). book_teaches: a boss species id whose weakness the book teaches, read by the bosses part (empty: lore only).",
  "bases": {"_doc": "The GearCatalog thing a class of find is made as when its row names no base ('curio': a thing with no gear row).", "lore": "books", "chart": "papers", "relic": "curio", "keepsake": "curio"},
+ "wealth": {"_doc": "The GearMaker wealth band a find of each class is made at (the smith's skill and the metal).", "_default": "rich", "unique": "noble"},
  "uniques": {
   "u_sorrowmere": {"name": "Sorrowmere", "base": "wpn.blade.long", "maker": "Aud the Grave-Smith", "made_ago": 340, "past": "Laid across the knees of the last mound-king, who swore he would rise if his line ever failed.", "kinds": ["barrow", "crypt"], "min_tier": 2, "value": 9.0},
   "u_lanternjaw": {"name": "Lanternjaw, the Ossuary Maul", "base": "wpn.blunt.warhammer", "maker": "the Bone-Wardens of the low vaults", "made_ago": 210, "past": "The bone-wardens broke the risen dead with it; the head is packed with the ashes of the first warden.", "kinds": ["catacomb", "crypt", "haunted_manor"], "min_tier": 1, "value": 7.0},
@@ -175,6 +176,7 @@
   "grapnel": "You throw the grapnel over the top and climb: the bar gives from the far side.",
   "keepsake_returned_title": "Returned: {item}",
   "keepsake_kept_title": "Kept: {item}",
-  "keepsake_sold_title": "Sold: {item}"
+  "keepsake_sold_title": "Sold: {item}",
+  "goods_names": {"luxury": "fine goods", "cloth": "bolts of cloth", "tools_weapons": "tools and blades", "iron": "iron ingots", "stone": "dressed stone", "grave_dust": "grave dust", "smuggled_goods": "smuggled casks", "beast_hide": "hides", "beast_bone": "bones", "drowned_pearl": "pearls", "resonant_shard": "singing shards", "fey_dust": "pinches of glimmer", "drake_scale": "drake scales"}
  }
 }

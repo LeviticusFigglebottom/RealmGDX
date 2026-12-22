@@ -185,7 +185,7 @@ static func _grant(session: Object, slot: int, plan: Dictionary, sl: Dictionary,
 		out.ok = false
 		out["error"] = String(r.get("error", ""))
 		return out
-	var purse: Object = session.get(&"purse")
+	var purse: Object = session.get(&"purse")   # theme-lint: ok (ValleySession member name: the one purse)
 	if purse != null:
 		purse.call(&"reconcile", slot)
 	var ids: Array = r.get("item_ids", [])
@@ -217,8 +217,9 @@ static func _grant(session: Object, slot: int, plan: Dictionary, sl: Dictionary,
 	out.goods = (r.get("goods", []) as Array).duplicate(true)
 	if int(out.cp) > 0:
 		said.append(_fill(cat.text("took_cp"), {"cp": int(out.cp)}))
+	var gnames: Dictionary = cat.section("text").get("goods_names", {})
 	for gd: Dictionary in out.goods:
-		said.append("%d %s" % [int(gd.count), String(gd.id).replace("_", " ")])
+		said.append("%d %s" % [int(gd.count), String(gnames.get(String(gd.id), String(gd.id).replace("_", " ")))])
 	if not said.is_empty():
 		(out.lines as Array).push_front(_fill(cat.text("took"), {"list": ", ".join(PackedStringArray(said))}))
 	var dh: Variant = session.get(&"deed_history")
@@ -432,7 +433,7 @@ static func give_back(session: Object, slot: int, npc: int, kid: String) -> Dict
 	var r := led.submit_command(slot, "return_keepsake", {"item_id": int(pf.item_id), "reward_cp": int(krow.get("reward_cp", 0))})
 	if not bool(r.get("ok", false)):
 		return r
-	var purse: Object = session.get(&"purse")
+	var purse: Object = session.get(&"purse")   # theme-lint: ok (ValleySession member name: the one purse)
 	if purse != null:
 		purse.call(&"reconcile", slot)
 	var p: Dictionary = pf.promise
