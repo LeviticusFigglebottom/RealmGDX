@@ -156,6 +156,8 @@ const READ_WPS := 3.8
 const READ_MIN_S := 6.0
 const READ_MAX_S := 30.0
 var compact_quest := false
+var _in_fight := false                   # in a fight the step is its one line (`set_in_fight`)
+var _unread := false                     # a step that began in the fight: it has its reading time after it
 var _quest_sig: Dictionary = {}          # slot -> quest id and step of the beat last shown in full
 var _full_left_s := 0.0
 var _foot_row: HBoxContainer
@@ -328,8 +330,9 @@ func set_quest_beat(slot: int, beat: Dictionary) -> void:
 		if slot == player_slot:
 			_full_left_s = reading_seconds(String(beat.get("title", "")) + " " + String(beat.get("body", "")) + " "
 				+ String(beat.get("checklist", "")) + " " + String(beat.get("hint_resolved", "")))
-			compact_quest = false
-			set_process(true)
+			_unread = _in_fight
+			compact_quest = _in_fight
+			set_process(not _in_fight)
 	if slot == player_slot:
 		_render_slot()
 
@@ -338,6 +341,23 @@ func clear_quest_beat(slot: int) -> void:
 	_quest_beats.erase(slot)
 	if slot == player_slot:
 		_render_slot()
+
+
+## A fight begins: the step folds to its one line, out of the way of who stands before him, and stays folded after it (the
+## journal has it in full). Only a step that began in the fight is shown in full once the fight is over.
+func set_in_fight(on: bool) -> void:
+	if on == _in_fight:
+		return
+	_in_fight = on
+	if not has_quest_beat(player_slot) or String((_quest_beats[player_slot] as Dictionary).get("next_action", "")) == "begin":
+		return
+	if on:
+		compact_quest = true
+	elif _unread:
+		compact_quest = false
+		_unread = false
+	set_process(not compact_quest)
+	_render_slot()
 
 
 ## A player's reading time for `text`: about 230 words a minute, never under 6 s nor over 30 s.

@@ -195,6 +195,8 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 			if not n.is_empty():
 				_offer[npc] = n
 				_hook_lines(out, npc, n)
+	if _resident_key(npc) == "marta_quillfeather" and not String(out.get("outcome", "")).begins_with("room"):
+		out["menu"] = FlagonRoom.with_row(out.get("menu", []))
 	if _offer.has(npc):
 		var menu: Array = (out.get("menu", []) as Array).duplicate()
 		var at := menu.size()
@@ -317,6 +319,8 @@ func _maud_trade(slot: int) -> void:
 func _scene_choice(choice: String) -> Dictionary:
 	if choice.begins_with("maud:") and _is_maud(talking):
 		return _maud_choice(choice)
+	if choice.begins_with(FlagonRoom.ASK) and _resident_key(talking) == "marta_quillfeather":
+		return _room_choice(choice)
 	if choice != "hook:accept":
 		return {}
 	var npc := talking
@@ -341,6 +345,25 @@ func _scene_choice(choice: String) -> Dictionary:
 	var menu: Array = svc.call(&"_menu", pid, npc, c, sess)
 	return {"npc": npc, "player": pid, "speaker": _giver_name(npc), "lines": lines, "menu": menu, "closed": false,
 		"outcome": "accepted" if bool(res.get("ok", false)) else "", "accept": res}
+
+
+## Marta's room, asked for in the village: her price and hour, then the night itself.
+func _room_choice(choice: String) -> Dictionary:
+	var s := _session()
+	var pid := _player_person()
+	var svc := _service()
+	var c: Dictionary = Ctx.build(_store(), talking, pid, svc.call(&"memory", pid), svc.call(&"overrides_for", pid))
+	var sess: Dictionary = (svc.get(&"sessions") as Dictionary).get("%d:%d" % [pid, talking], {})
+	var resp := {"npc": talking, "player": pid, "speaker": _giver_name(talking), "lines": [], "menu": [], "closed": true, "outcome": "room"}
+	if choice == FlagonRoom.TAKE:
+		(func() -> void:
+			close()
+			host.call(&"action_rest_tavern")).call_deferred()
+		return resp
+	var sf: ValleySurfaces = s.get(&"surfaces")
+	var out := FlagonRoom.answer(resp, choice, svc.call(&"_menu", pid, talking, c, sess), sf.room_rate(FlagonRoom.INN_ID), sf.coin_of(player_slot), ValleyOrientation.wake_text(host))
+	out["outcome"] = "room"
+	return out
 
 
 func _modal_changed(_open: bool) -> void:

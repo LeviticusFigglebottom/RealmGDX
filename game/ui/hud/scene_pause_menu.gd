@@ -34,6 +34,13 @@ class Host extends Node:
 	func back_is_taken() -> bool:
 		return on_back_taken.is_valid() and bool(on_back_taken.call())
 
+	## A place of its own that writes no save (the vault): leaving it always leaves play behind.
+	func unsaved_play_s() -> float:
+		return INF if keeps_no_save() else 0.0
+
+	func keeps_no_save() -> bool:
+		return on_return.is_valid()
+
 	func can_return_to_menu() -> bool:
 		return on_return.is_valid()
 
