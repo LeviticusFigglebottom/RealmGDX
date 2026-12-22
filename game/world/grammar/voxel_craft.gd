@@ -168,6 +168,29 @@ class Pen:
 			set_v(cap, x, tall + 1, z)
 
 
+## P1 perf (round ten): a prefab's mesh through the merged mesher (VoxelVolume.build_mesh_merged: runs of
+## same-looking solid faces as one quad, borders only where another face has a corner). The same picture with far
+## fewer vertices, which a town pays for once a building in memory and again in every shadow pass. Sway and glow
+## faces are emitted voxel by voxel as before. On by default (see merged_on); REALM_NO_MERGED_MESH=1,
+## or a native library without the merged mesher, keeps one quad a voxel face.
+static var _merged := -1
+
+
+static func merged_on() -> bool:
+	if _merged < 0:
+		# On since round eleven (the town photos A/B: buildings the same; docs/prod/perf/README.md). Off with
+		# REALM_NO_MERGED_MESH=1 or REALM_MERGED_CRAFT=0.
+		_merged = 1 if ClassDB.class_has_method(&"VoxelVolume", &"build_mesh_merged") and OS.get_environment("REALM_MERGED_CRAFT") != "0" \
+			and OS.get_environment("REALM_NO_MERGED_MESH") == "" else 0
+	return _merged == 1
+
+
+static func mesh_of(vol: VoxelVolume, from: Vector2i, to: Vector2i, scale: float, offset: Vector3) -> ArrayMesh:
+	if merged_on():
+		return vol.call(&"build_mesh_merged", from, to, scale, offset)
+	return vol.build_mesh(from, to, scale, offset)
+
+
 ## VoxelVolume.build_mesh / build_collision take their offset in voxels (it is scaled with the mesh); `off` here
 ## and in build_structure is the same offset in metres, which lights, doors and chimney tops are written in.
 ## Collision triangles INSIDE solid masses: one horizontal sheet every half metre wherever two stacked voxels are
@@ -213,7 +236,7 @@ static func solid_slices(vol: VoxelVolume, off: Vector3, out: PackedVector3Array
 func _finish(p: Pen, _with_collision := true) -> Dictionary:
 	p.footing()
 	var off := Vector3(-float(p.cx) - 0.5, -float(p.gy), -float(p.cz) - 0.5) * S
-	var mesh: ArrayMesh = p.vol.build_mesh(Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off / S)
+	var mesh: ArrayMesh = mesh_of(p.vol, Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off / S)
 	var col := PackedVector3Array()
 	var faces: Variant = p.vol.build_collision(Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off / S)
 	if faces is PackedVector3Array:
@@ -383,7 +406,7 @@ func finish_structure(g: Dictionary) -> Dictionary:
 				"color": Color(float(l[3]), float(l[4]), float(l[5]), float(l[6])), "energy": 1.5, "range": 6.0})
 		var scol: PackedVector3Array = vol.build_collision(Vector2i(0, 0), Vector2i(lot.x + 4, lot.z + 4), S, off / S)
 		solid_slices(vol, off, scol)
-		out.merge({"mesh": vol.build_mesh(Vector2i(0, 0), Vector2i(lot.x + 4, lot.z + 4), S, off / S),
+		out.merge({"mesh": mesh_of(vol, Vector2i(0, 0), Vector2i(lot.x + 4, lot.z + 4), S, off / S),
 			"col": scol,
 			"size": Vector3(lot) * S, "lights": lights, "hooks": [], "top": _chimney_top(vol, off)})
 		if meta.has("door"):
@@ -398,7 +421,7 @@ func finish_structure(g: Dictionary) -> Dictionary:
 	var off2 := Vector3(-float(lo2.x + hi2.x + 1) * 0.5, -float(y0), -float(lo2.z + hi2.z + 1) * 0.5) * S
 	var ccol: PackedVector3Array = vol.build_collision(Vector2i(0, 0), Vector2i(sz.x, sz.z), S, off2 / S)
 	solid_slices(vol, off2, ccol)
-	var out2 := {"mesh": vol.build_mesh(Vector2i(0, 0), Vector2i(sz.x, sz.z), S, off2 / S),
+	var out2 := {"mesh": mesh_of(vol, Vector2i(0, 0), Vector2i(sz.x, sz.z), S, off2 / S),
 		"col": ccol,
 		"size": Vector3(hi2 - lo2 + Vector3i.ONE) * S, "lights": [{"pos": Vector3(0.0, 1.4, 0.0), "color": Color(1.0, 0.70, 0.38), "energy": 1.4, "range": 6.5}],
 		"hooks": [], "top": _chimney_top(vol, off2)}
@@ -408,6 +431,32 @@ func finish_structure(g: Dictionary) -> Dictionary:
 		out2["front_door"] = {"at": Vector3(float(fd[0]), float(fd[1]), float(fd[2]) + 1.0) * S + off2,
 			"w": float(fd[3]) * S, "h": float(fd[4]) * S}
 	return out2
+
+
+## P1 perf, town scale: a building's coarse mesh for far eyes, from `half`, its volume in voxels twice the size
+## (VoxelCraftJob.halved): a quarter of the faces. [solid arrays, lit arrays], either null; [] when `half` is null. In
+## the prefab's own space, as finish_structure places it.
+func coarse_arrays(g: Dictionary, half: VoxelVolume) -> Array:
+	if half == null:
+		return []
+	var meta: Dictionary = g["meta"]
+	var off := Vector3.ZERO
+	if int(meta["m"]) == 1:
+		var lot := _v3i(meta["lot"])
+		off = Vector3(-float(lot.x + 4) * 0.5, -float(int(meta["gy"])), -float(lot.z + 4) * 0.5) * S
+	else:
+		var lo2 := _v3i(meta["lo"])
+		var hi2 := _v3i(meta["hi"])
+		off = Vector3(-float(lo2.x + hi2.x + 1) * 0.5, -float(int(meta["y0"])), -float(lo2.z + hi2.z + 1) * 0.5) * S
+	var hs := half.get_size()
+	var m := mesh_of(half, Vector2i.ZERO, Vector2i(hs.x, hs.z), S * 2.0, off / (S * 2.0))
+	var bt := Kit.Batch.new()
+	if m != null:
+		bt.add_mesh(m, Transform3D.IDENTITY)
+	var out: Array = [null, null]
+	for sf: Array in RegionPager.batch_surfaces(bt, null, null):
+		out[1 if bool(sf[2]) else 0] = sf[0]
+	return out
 
 
 ## Where smoke leaves a building: the centre of its highest voxels when that is a chimney-sized cap (m, prefab
@@ -2084,7 +2133,7 @@ func _jetty(sd: int) -> Dictionary:
 	p.fill(p.one(&"oak", 0), -58, wl + 1, 49, -56, wl + 1, 52)
 	p.fill(p.one(&"rope", 0), -64, wl + 4, 44, -64, wl + 4, 48)
 	var faces: Variant = p.vol.build_collision(Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off / S)
-	var mesh: ArrayMesh = p.vol.build_mesh(Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off / S)
+	var mesh: ArrayMesh = mesh_of(p.vol, Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off / S)
 	var fcol: PackedVector3Array = faces if faces is PackedVector3Array else PackedVector3Array()
 	solid_slices(p.vol, off, fcol)
 	return {"mesh": mesh, "col": fcol, "size": Vector3(p.size) * S, "lights": _lights_at(p, off), "hooks": p.hooks}
@@ -2157,7 +2206,7 @@ func _bridge(sd: int) -> Dictionary:
 			if lz < 0:
 				p.light(p.cx + lx, ly + 22 + p.gy, p.cz, Color(1.0, 0.80, 0.44), 2.0, 10.0)
 	var faces: Variant = p.vol.build_collision(Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off / S)
-	var mesh: ArrayMesh = p.vol.build_mesh(Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off / S)
+	var mesh: ArrayMesh = mesh_of(p.vol, Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off / S)
 	var fcol: PackedVector3Array = faces if faces is PackedVector3Array else PackedVector3Array()
 	solid_slices(p.vol, off, fcol)
 	return {"mesh": mesh, "col": fcol, "size": Vector3(p.size) * S, "lights": _lights_at(p, off), "hooks": p.hooks}
@@ -2192,7 +2241,7 @@ func mill_wheel(spec: Dictionary) -> ArrayMesh:
 			if d <= 3.0:
 				p.vol.fill_box(Vector3i(0, c + dy, c + dz), Vector3i(wid + 3, c + dy, c + dz), iron if d > 1.5 else oak)
 	var off := Vector3(-float(wid + 4) * 0.5, -float(c) - 0.5, -float(c) - 0.5) * S
-	return p.vol.build_mesh(Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off / S)
+	return mesh_of(p.vol, Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off / S)
 
 
 # ------------------------------------------------------------------ the Sunken Flagon (walkable)

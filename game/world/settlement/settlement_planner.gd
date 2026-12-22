@@ -1403,7 +1403,8 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 			if String(wp["variant"]) != "":
 				wstyle = style.duplicate()
 				wstyle["variant"] = String(wp["variant"])     # a plain run of wall (the builders' variant, keyed in the prefab)
-			_part(cx, wg, "%s_w%d" % [sid, wn], "structure", String(wp["type"]), wp["pos"], int(wp["rot"]), 211 + (cx.s % 53), float(wp["y"]), wstyle)
+			var wpart := _part(cx, wg, "%s_w%d" % [sid, wn], "structure", String(wp["type"]), wp["pos"], int(wp["rot"]), 211 + (cx.s % 53), float(wp["y"]), wstyle)
+			wpart["wall"] = "gate" if bool(wp["gate"]) else "run"
 			cx.occupied.append(Rect2((wp["pos"] as Vector2) - wwh, wwh * 2.0))
 			wall_recs.append({"type": String(wp["type"]), "pos": wp["pos"], "rot": int(wp["rot"]), "y": float(wp["y"]), "gate": bool(wp["gate"]),
 				"side": String(wp["side"]), "half": wwh})
@@ -1617,6 +1618,82 @@ static func plan_all(design: RegionDesign, facts: Dictionary = {}, knobs: Dictio
 			design.sites.append(st)
 			design.site_pads.append_array(st["pads"])
 	return recs
+
+
+## A town's houses and wall runs as variants (requests/worldgen.md; settlement_rules.json tiers.variants), after the
+## dressing has given each house its materials: the houses of one (type, culture, wealth, look) take at most per_type
+## prefabs, the place at most prefabs_max, and each carries its own tint and wear, so a city of hundreds of houses grows
+## and holds a few dozen. RegionSites draws a part with `variant` as an instance of its prefab. The biome is no part of
+## the group: with an explicit look it only shades a few boards, and houses that differed by it alone were grown twice.
+## Hamlets keep a prefab a house (each is its own already); inns, landmarks, work and gates stay one of a kind.
+static func assign_variants(design: RegionDesign, rec: Dictionary) -> void:
+	if not rec.has("tier"):
+		return
+	var vr: Dictionary = (rules().get("tiers", {}) as Dictionary).get("variants", {})
+	if vr.is_empty():
+		return
+	var role := {}
+	for b: Dictionary in rec["buildings"]:
+		role[String(b["id"])] = b
+	var by_tier: Dictionary = vr["prefabs_max"]
+	var max_all := int(by_tier.get(String(rec["tier"]), by_tier.get("default", 40)))
+	var per := maxi(int(vr["per_type"]), 1)
+	var tint: Array = vr["tint"]
+	var ent := RealmRng.hash_string(String(rec["id"])) % 1000000
+	var groups := {}                                  # type|culture|wealth|look -> the parts' {seed, style} so far
+	var by_type := {}                                 # type -> its groups' keys, in order
+	var last := {}                                    # group -> the variant the house before took
+	var total := 0
+	var n := 0
+	for st: Dictionary in design.sites:
+		if String(st.get("settlement", "")) != String(rec["id"]):
+			continue
+		for p: Dictionary in st["parts"]:
+			if String(p["kind"]) != "structure":
+				continue
+			if not role.has(String(p["id"])):
+				if String(p.get("wall", "")) == "run":
+					p["variant"] = 0                  # the wall's runs and towers: one prefab each, all round the town
+				continue
+			var bld: Dictionary = role[String(p["id"])]
+			if String(bld["role"]) != "home":
+				continue
+			var field := "look" if p.has("look") else "style"
+			var sty: Dictionary = p.get(field, {})
+			var lk: Dictionary = sty.get("look", {})
+			var g := "%s|%s|%d|%s/%s" % [p["type"], sty.get("culture", ""), int(sty.get("wealth", 1)), lk.get("walls", ""), lk.get("roof", "")]
+			if not groups.has(g) and total >= max_all and by_type.has(p["type"]):
+				var gs: Array = by_type[p["type"]]        # the place has its prefabs: a look already standing in it
+				g = gs[int(RealmRng.draw_f01(design.seed_val, ent, S_LOOK, n, 0) * gs.size()) % gs.size()]
+			if not groups.has(g):
+				groups[g] = []
+				(by_type.get_or_add(p["type"], []) as Array).append(g)
+			var have: Array = groups[g]
+			var v := have.size()
+			if have.is_empty() or (v < per and total < max_all):
+				if v > 0:
+					p["seed"] = 101 + (absi(RealmRng.hash_string("%s|v%d" % [g, v])) % 9973) * 13 + (design.seed_val % 89)
+				have.append({"seed": int(p["seed"]), "style": (sty as Dictionary).duplicate(true)})
+				total += 1
+			else:
+				v = int(RealmRng.draw_f01(design.seed_val, ent, S_LOOK, n, 1) * have.size()) % have.size()
+				if have.size() > 1 and v == int(last.get(g, -1)):
+					v = (v + 1) % have.size()          # never the house next door again
+			last[g] = v
+			p["seed"] = have[v]["seed"]
+			p[field] = (have[v]["style"] as Dictionary).duplicate(true)
+			p["variant"] = v
+			if not (bld.get("look", {}) as Dictionary).is_empty():
+				bld["look"] = ((p[field] as Dictionary).get("look", {}) as Dictionary).duplicate()
+			var dv := RealmRng.draw_f01(design.seed_val, ent, S_LOOK, n, 2) * 2.0 - 1.0
+			var dw := RealmRng.draw_f01(design.seed_val, ent, S_LOOK, n, 3) * 2.0 - 1.0
+			var val := 1.0 + dv * float(tint[0])
+			var warm := dw * float(tint[1])
+			p["tint"] = Color(val * (1.0 + warm), val, val * (1.0 - warm))
+			var wear: Array = vr["wear"]
+			p["wear"] = clampf(float(wear[clampi(int(sty.get("wealth", 1)), 0, wear.size() - 1)])
+					+ (RealmRng.draw_f01(design.seed_val, ent, S_LOOK, n, 4) * 2.0 - 1.0) * float(vr["wear_spread"]), 0.0, 1.0)
+			n += 1
 
 
 ## A form signature (SETTLEMENTS.md section 3): what a level designer would call its shape, as numbers.

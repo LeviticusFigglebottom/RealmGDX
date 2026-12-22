@@ -66,6 +66,10 @@ var grow_delay_ms := 0                 # tests only: every growth takes this muc
 ## rendering server), one surface a step: key -> [[arrays, glow]]. Once every prefab of the plan is read (`_ready`),
 ## a block's task merges its sites per material and the far stand-ins can be built.
 var _surfs := {}
+var _used := {}                        # prefab key -> when its surfaces were last asked for (pack_idle)
+var _zipped := {}                      # prefab key -> its surfaces compressed (_zip)
+var _read := {}                        # ArrayMesh -> its surfaces read back once (mesh_arrays)
+var _inst_mesh := {}                   # variant prefab key -> WeakRef of its shared mesh (_instance_layer)
 var _keep := {}                        # prefab keys drawn by their own mesh (SettlementDress): never let go
 var decode_ms := {}                    # prefab key -> ms its raw surfaces took to decode (once, on a site's worker)
 var drop_meshes := false               # let a prefab's own mesh go once read (when sites are merged, nothing draws it)
@@ -107,6 +111,8 @@ static func plan(design: RegionDesign) -> void:
 	# plan on the design's own heights (the pad index is still empty), and are indexed with the farmstead below.
 	design.settlement_recs = SettlementPlanner.plan_all(design, design.settlement_facts, design.settlement_knobs)
 	SettlementDress.plan_all(design)          # what stands round them (settlement/dress): yards, props, worn ground
+	for rec: Dictionary in design.settlement_recs:
+		SettlementPlanner.assign_variants(design, rec)
 	design.index_site_pads()
 
 
@@ -618,6 +624,11 @@ func prefab(part: Dictionary) -> Dictionary:
 	if out.has("surfaces") and out.get("mesh") == null:
 		# Read whole from the craft job's finished-prefab cache: its surfaces are here already, nothing to read back.
 		_surfs[key] = out["surfaces"]
+	if out.get("coarse") is Array:
+		var cs: Array = out["coarse"]
+		_surfs[key + "|coarse"] = [[cs[0], false], [cs[1], true]].filter(func(sf: Array) -> bool: return sf[0] != null)
+		_used[key + "|coarse"] = Time.get_ticks_msec()
+		out["coarse"] = true                 # with the other surfaces, so they are packed away alike
 	grow_ms[key] = (Time.get_ticks_usec() - t0) / 1000.0
 	_mutex.unlock()
 	kl.unlock()
@@ -668,6 +679,7 @@ func read_surface(key: String, si: int) -> void:
 func mark_key_ready(key: String, no_visuals := false) -> void:
 	_mutex.lock()
 	_ready[key] = true
+	_used[key] = Time.get_ticks_msec()
 	if _prefabs.has(key) and not _keep.has(key) and (no_visuals or (drop_meshes and _surfs.has(key))):    # nothing will draw it
 		(_prefabs[key] as Dictionary)["mesh"] = null
 	_mutex.unlock()
@@ -708,6 +720,128 @@ func _mesh_of(key: String, pf: Dictionary) -> ArrayMesh:
 	return m
 
 
+## The surfaces of a mesh that sites merge by hand (SettlementDress's props) as [[arrays, glow]], read back once: from a
+## worker each read waits for the main thread's next flush, a frame a surface, and a town's dressing is hundreds of props.
+func mesh_arrays(m: ArrayMesh) -> Array:
+	if m == null:
+		return []
+	_mutex.lock()
+	var have: Variant = _read.get(m)
+	_mutex.unlock()
+	if have != null:
+		return have
+	var out: Array = []
+	for si in m.get_surface_count():
+		out.append([m.surface_get_arrays(si), m.surface_get_name(si) == "glow"])
+	_mutex.lock()
+	_read[m] = out
+	_mutex.unlock()
+	return out
+
+
+## From this far to the middle of a site's instances of one prefab, they are drawn in coarse voxels (VoxelCraft.coarse_arrays).
+const COARSE_M := 140.0
+
+
+## Building variants drawn as instances (settlement_rules.json "variants"); REALM_NO_VARIANTS=1 batches them (the A/B photos).
+static func variants_on() -> bool:
+	return OS.get_environment("REALM_NO_VARIANTS") == ""
+
+
+## One prefab's variants in a site: a MultiMeshInstance3D of the prefab's one shared mesh, which every site in reach
+## shares and which goes when the last of them does (_inst_mesh holds it weakly; its surfaces stay in memory for the
+## next time). One surface, so one draw a pass. Returns the draws.
+func _instance_layer(node: Node3D, key: String, g: Dictionary, mat: Material, glow_mat: Material, ups: Variant) -> int:
+	var xfs: Array = g["xfs"]
+	var buf := PackedFloat32Array()
+	buf.resize(xfs.size() * 20)
+	for i in xfs.size():
+		var x: Transform3D = xfs[i]
+		var c: Color = g["tints"][i]
+		var o := i * 20
+		for r in 3:
+			buf[o + r * 4] = x.basis.x[r]
+			buf[o + r * 4 + 1] = x.basis.y[r]
+			buf[o + r * 4 + 2] = x.basis.z[r]
+			buf[o + r * 4 + 3] = x.origin[r]
+		buf[o + 12] = c.r
+		buf[o + 13] = c.g
+		buf[o + 14] = c.b
+		buf[o + 15] = 1.0                 # the vertex colour's alpha is the sky openness: never tinted
+		buf[o + 16] = float(g["wears"][i])
+	var solid: Variant = (g["solid"] as Array)[0]
+	if solid == null:
+		return 0
+	var coarse: Variant = null
+	for cf: Array in g["coarse"]:
+		if not bool(cf[1]):
+			coarse = cf[0]
+	var near := _instances(node, key, solid as Array, xfs.size(), buf, mat, ups)
+	if coarse == null:
+		return 1
+	# Far off, the same houses in voxels twice the size: past COARSE_M the nearest of them is some 100 m from the eye,
+	# where such a voxel is about a pixel. Only one of the two is ever drawn.
+	near.visibility_range_end = COARSE_M
+	var far := _instances(node, key + "|coarse", coarse as Array, xfs.size(), buf, mat, ups)
+	far.visibility_range_begin = COARSE_M
+	return 1
+
+
+func _instances(node: Node3D, key: String, solid: Array, count: int, buf: PackedFloat32Array, mat: Material, ups: Variant) -> MultiMeshInstance3D:
+	_mutex.lock()
+	var wr: WeakRef = _inst_mesh.get(key)
+	var mesh: ArrayMesh = wr.get_ref() if wr != null else null
+	if mesh == null:
+		mesh = ArrayMesh.new()
+		_inst_mesh[key] = weakref(mesh)
+	_mutex.unlock()
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.use_custom_data = true
+	# Every site hands the mesh's buffers over; the first upload fills it and the rest find it full.
+	var up_mesh := [mesh, [solid], mat, RegionPager.arrays_bytes(solid as Array)]
+	var up_inst := [mm, count, buf, mesh, buf.size() * 4]
+	if ups == null:
+		RegionPager.upload(up_mesh)
+		RegionPager.upload(up_inst)
+	else:
+		(ups as Array).append(up_mesh)
+		(ups as Array).append(up_inst)
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = "Variants_%d" % node.get_child_count()
+	mmi.multimesh = mm
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	node.add_child(mmi)
+	return mmi
+
+
+## A variant's surfaces as [solid arrays or null, lit arrays or null]: the mesher's solid and swaying surfaces share a
+## material, so they are joined once and kept in the prefab's surfaces' place (merging and the stand-ins read them too).
+func _variant_arrays(key: String, pf: Dictionary) -> Array:
+	var s := _surface_arrays(key)
+	var fresh := s.is_empty() and pf.get("mesh") != null
+	if fresh:                                  # tools and tests: not read back yet
+		var m: ArrayMesh = pf["mesh"]
+		for si in m.get_surface_count():
+			s.append([m.surface_get_arrays(si), m.surface_get_name(si) == "glow"])
+	if s.size() > 2 or fresh or (s.size() == 2 and bool(s[0][1]) == bool(s[1][1])):
+		var bt := Kit.Batch.new()
+		for sf: Array in s:
+			bt.add_arrays(sf[0] as Array, Transform3D.IDENTITY, bool(sf[1]))
+		s = []
+		for bs: Array in RegionPager.batch_surfaces(bt, null, null):
+			s.append([bs[0], bs[2]])
+		_mutex.lock()
+		_surfs[key] = s
+		_zipped.erase(key)
+		_mutex.unlock()
+	var out: Array = [null, null]
+	for sf2: Array in s:
+		out[1 if bool(sf2[1]) else 0] = sf2[0]
+	return out
+
+
 ## True when every prefab of `st` has grown and been read back.
 func site_ready(st: Dictionary) -> bool:
 	_mutex.lock()
@@ -720,9 +854,93 @@ func site_ready(st: Dictionary) -> bool:
 
 func _surfaces(key: String) -> Array:
 	_mutex.lock()
+	_used[key] = Time.get_ticks_msec()
 	var s: Array = _surfs.get(key, [])
+	var z: Variant = _zipped.get(key) if s.is_empty() else null
+	_mutex.unlock()
+	if z == null:
+		return s
+	s = _unzip(z as Array)                     # on the worker that asks: some 20 ms a house
+	_mutex.lock()
+	_surfs[key] = s
 	_mutex.unlock()
 	return s
+
+
+## Low-priority worker (RegionPager, now and then): the surfaces no site has asked for in `idle_ms` are held compressed
+## until one does. A grown house is about 20 MB of arrays, a city's prefabs near a gigabyte, and every town the player
+## has passed stays grown; most of it is only wanted again when a block comes back. Returns how many were put away.
+func pack_idle(idle_ms: int) -> int:
+	var now := Time.get_ticks_msec()
+	_mutex.lock()
+	var keys: Array = _surfs.keys().filter(func(k: String) -> bool: return now - int(_used.get(k, now)) >= idle_ms and (_ready.has(k) or k.ends_with("|coarse")))
+	_mutex.unlock()
+	var saved := 0
+	for key: String in keys:
+		_mutex.lock()
+		var s: Array = _surfs.get(key, [])
+		var have := _zipped.has(key)
+		_mutex.unlock()
+		if not have:
+			var z := _zip(s)
+			_mutex.lock()
+			_zipped[key] = z                   # kept from then on: the surfaces of a ready prefab never change
+			_mutex.unlock()
+		_mutex.lock()
+		if now - int(_used.get(key, now)) >= idle_ms and is_same(_surfs.get(key), s):
+			_surfs.erase(key)
+			saved += 1
+		_mutex.unlock()
+	return saved
+
+
+## Surfaces with every buffer compressed: [[slots or raw dictionary, glow]], a buffer as [type, bytes, zstd bytes].
+static func _zip(s: Array) -> Array:
+	var out: Array = []
+	for sf: Array in s:
+		if sf[0] is Dictionary:
+			var raw: Dictionary = ((sf[0] as Dictionary)["raw"] as Dictionary).duplicate()
+			for k: String in raw:
+				if raw[k] is PackedByteArray:
+					raw[k] = _zip_buffer(raw[k])
+			out.append([raw, sf[1]])
+		else:
+			out.append([(sf[0] as Array).map(_zip_buffer), sf[1]])
+	return out
+
+
+static func _zip_buffer(v: Variant) -> Variant:
+	var t := typeof(v)
+	if t < TYPE_PACKED_BYTE_ARRAY:
+		return v
+	var b: PackedByteArray = v if t == TYPE_PACKED_BYTE_ARRAY else v.to_byte_array()
+	return [t, b.size(), b.compress(FileAccess.COMPRESSION_ZSTD)] if not b.is_empty() else v
+
+
+static func _unzip(z: Array) -> Array:
+	var out: Array = []
+	for sf: Array in z:
+		if sf[0] is Dictionary:
+			var raw: Dictionary = (sf[0] as Dictionary).duplicate()
+			for k: String in raw:
+				raw[k] = _unzip_buffer(raw[k])
+			out.append([{"raw": raw}, sf[1]])
+		else:
+			out.append([(sf[0] as Array).map(_unzip_buffer), sf[1]])
+	return out
+
+
+static func _unzip_buffer(v: Variant) -> Variant:
+	if not (v is Array) or (v as Array).size() != 3 or not (v[2] is PackedByteArray):
+		return v
+	var b: PackedByteArray = (v[2] as PackedByteArray).decompress(int(v[1]), FileAccess.COMPRESSION_ZSTD)
+	match int(v[0]):
+		TYPE_PACKED_VECTOR3_ARRAY: return b.to_vector3_array()
+		TYPE_PACKED_VECTOR2_ARRAY: return b.to_vector2_array()
+		TYPE_PACKED_COLOR_ARRAY: return b.to_color_array()
+		TYPE_PACKED_INT32_ARRAY: return b.to_int32_array()
+		TYPE_PACKED_FLOAT32_ARRAY: return b.to_float32_array()
+	return b
 
 
 ## A prefab's surfaces as whole mesh arrays ([[arrays, glow]]), raw ones decoded once (on the worker that first asks)
@@ -744,6 +962,7 @@ func _surface_arrays(key: String) -> Array:
 	if changed:
 		_mutex.lock()
 		_surfs[key] = out
+		_zipped.erase(key)                     # the decoded ones are what is packed away next time
 		_mutex.unlock()
 	return out
 
@@ -878,6 +1097,9 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 	var dressed := st.has("dress")
 	var dbatch := Kit.Batch.new()
 	var sbatch := Kit.Batch.new()
+	var inst := {}                       # prefab key -> {solid, xfs, tints, wears}: the variants (_instance_layer)
+	var pbatch := Kit.Batch.new()        # the variants' panes at a site drawn part by part
+	var fbatch := Kit.Batch.new()        # ... and the panes of their coarse forms, whose walls stand a little further out
 	var chimneys := PackedVector3Array()
 	for p: Dictionary in st["parts"]:
 		var pf := prefab(p)
@@ -891,9 +1113,25 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 			faces.append_array(xf * door_ramp(pf))
 		if not visuals or not (pf.has("mesh") or pf.has("surfaces")):
 			continue
-		if dressed and String(p["kind"]) == "structure" and (pf.get("top", Vector3.INF) as Vector3) != Vector3.INF:
+		# A town's wall pieces (`wall`): their caps look like chimney tops to _chimney_top, and nothing burns under them.
+		if dressed and String(p["kind"]) == "structure" and not p.has("wall") and (pf.get("top", Vector3.INF) as Vector3) != Vector3.INF:
 			chimneys.append(xf * (pf["top"] as Vector3))
-		if merged or dressed:
+		if p.has("variant") and variants_on():
+			# P1 perf: a variant is an instance of its prefab's one mesh (no vertices copied), with the plot's tint and
+			# wear; grouped per prefab below.
+			var ik := part_key(p)
+			if not inst.has(ik):
+				inst[ik] = {"solid": _variant_arrays(ik, pf), "coarse": _surfaces(ik + "|coarse") if pf.has("coarse") else [], "xfs": [], "tints": [], "wears": []}
+			var lit: Variant = (inst[ik]["solid"] as Array)[1]
+			if lit != null:                     # its few lit panes join the site's one glow mesh, not a draw a house
+				(sbatch if dressed else batch if merged else pbatch).add_arrays(lit as Array, xf, true)
+			for cf2: Array in inst[ik]["coarse"]:
+				if bool(cf2[1]):
+					fbatch.add_arrays(cf2[0] as Array, xf, true)
+			(inst[ik]["xfs"] as Array).append(xf)
+			(inst[ik]["tints"] as Array).append(p.get("tint", Color.WHITE))
+			(inst[ik]["wears"] as Array).append(float(p.get("wear", 0.0)))
+		elif merged or dressed:
 			var into := batch
 			if dressed:
 				into = sbatch if String(p["kind"]) == "structure" else dbatch
@@ -927,6 +1165,23 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 	# The hedge and the gateway's posts: Belorgard's boundary pieces, standing on the yard's level.
 	var craft := Craft.new()
 	var draws := 0
+	for ik2: String in inst:
+		draws += _instance_layer(node, ik2, inst[ik2], mat, glow_mat, ups)
+	if not fbatch.is_empty():
+		var fmi := MeshInstance3D.new()
+		fmi.name = "PanesFar"
+		fmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		fmi.visibility_range_begin = COARSE_M
+		RegionPager.pend_mesh(fmi, RegionPager.batch_surfaces(fbatch, mat, glow_mat), ups)
+		draws += 1
+		node.add_child(fmi)
+	if not pbatch.is_empty():
+		var pmi := MeshInstance3D.new()
+		pmi.name = "Panes"
+		pmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		RegionPager.pend_mesh(pmi, RegionPager.batch_surfaces(pbatch, mat, glow_mat), ups)
+		draws += 1
+		node.add_child(pmi)
 	if dressed and visuals and not sbatch.is_empty():
 		var stmi := MeshInstance3D.new()
 		stmi.name = "Structures"
@@ -935,7 +1190,7 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 		draws += ssurf.size()
 		node.add_child(stmi)
 	if dressed:
-		faces = SettlementDress.build(st, self, node, faces, visuals, mat, glow_mat, craft, dbatch, chimneys)
+		faces = SettlementDress.build(st, self, node, faces, visuals, mat, glow_mat, craft, dbatch, chimneys, ups)
 	var hedge := Kit.Batch.new() if not merged else batch
 	_boundaries(st, craft, hedge if visuals else null, faces)
 	if merged and not batch.is_empty():
@@ -1013,7 +1268,7 @@ static func _boundaries(st: Dictionary, craft: Craft, batch: Kit.Batch, faces: P
 func chimneys(st: Dictionary) -> Array[Vector3]:
 	var out: Array[Vector3] = []
 	for p: Dictionary in st["parts"]:
-		if String(p["kind"]) != "structure":
+		if String(p["kind"]) != "structure" or p.has("wall"):
 			continue
 		var pf := prefab(p)
 		if pf.has("top") and (pf["top"] as Vector3).is_finite():

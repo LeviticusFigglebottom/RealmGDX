@@ -199,6 +199,49 @@ static func _gates_ok(d: RegionDesign, rec: Dictionary) -> bool:
 	return true
 
 
+## The town's houses as variants (SettlementPlanner.assign_variants): [faults, houses, prefabs, hash of what they were given].
+func _variants(d: RegionDesign, rec: Dictionary) -> Array:
+	var vr: Dictionary = SettlementPlanner.rules()["tiers"]["variants"]
+	var by_tier: Dictionary = vr["prefabs_max"]
+	var cap := int(by_tier.get(String(rec["tier"]), by_tier["default"]))
+	var homes := {}
+	for b: Dictionary in rec["buildings"]:
+		if String(b["role"]) == "home":
+			homes[String(b["id"])] = b
+	var keys := {}
+	var groups := {}
+	var seen := []
+	var faults := 0
+	var n := 0
+	for st: Dictionary in d.sites:
+		if String(st.get("settlement", "")) != String(rec["id"]):
+			continue
+		for p: Dictionary in st["parts"]:
+			var b: Dictionary = homes.get(String(p["id"]), {})
+			if b.is_empty():
+				faults += 1 if p.has("tint") else 0          # only a house is tinted; inns, work and landmarks are one of a kind
+				continue
+			n += 1
+			var k := RegionSites.part_key(p)
+			keys[k] = true
+			var t: Color = p.get("tint", Color.BLACK)
+			var w := float(p.get("wear", -1.0))
+			faults += 0 if p.has("variant") and absf(t.g - 1.0) <= float(vr["tint"][0]) + 0.001 and absf(t.r / t.g - 1.0) <= float(vr["tint"][1]) + 0.001 and w >= 0.0 and w <= 1.0 else 1
+			var sty: Dictionary = p.get("look", p.get("style", {}))
+			var g := "%s|%s|%d|%s" % [p["type"], sty.get("culture", ""), int(sty.get("wealth", 1)), str(sty.get("look", {}))]
+			(groups.get_or_add(g, {}) as Dictionary)[int(p["variant"])] = k
+			faults += 0 if String((groups[g] as Dictionary)[int(p["variant"])]) == k and str(b["look"]) == str(sty.get("look", {})) else 1
+			seen.append([p["id"], k, t, w])
+	for g2: String in groups:
+		faults += 1 if (groups[g2] as Dictionary).size() > int(vr["per_type"]) else 0
+	# Past the cap a kind of house the place has none of still gets its first prefab.
+	var types := {}
+	for g3: String in groups:
+		types[g3.get_slice("|", 0)] = true
+	faults += 1 if keys.size() > cap + types.size() else 0
+	return [faults, n, keys.size(), str(seen).md5_text()]
+
+
 func _run() -> void:
 	var t_all := Time.get_ticks_msec()
 	# ---- 1 hamlets as they were
@@ -220,17 +263,26 @@ func _run() -> void:
 	var work_in := 0
 	var work_n := 0
 	var plan_ms := 0.0
+	var v_faults := 0
+	var v_homes := 0
+	var v_keys := 0
 	for seed_v: int in [1, 2, 3, 4]:
 		var t0 := Time.get_ticks_usec()
 		var d := _design(seed_v, [2, 3, 4])
 		plan_ms += (Time.get_ticks_usec() - t0) / 1000.0
 		if seed_v == 1:
 			_ok(TP.digest(d) == TP.digest(_design(1, [2, 3, 4])), "the same seed gives the same towns (digest %s)" % TP.digest(d))
+			var va := _variants(d, d.settlement_recs[1])
+			_ok(va == _variants(_design(1, [2, 3, 4]), d.settlement_recs[1]), "the same seed gives a town's houses the same prefabs, tints and wear")
 		bad += _sound(d, "seed %d" % seed_v)
 		for rec: Dictionary in d.settlement_recs:
 			if not rec.has("tier"):
 				continue
 			places += 1
+			var vres := _variants(d, rec)
+			v_faults += int(vres[0])
+			v_homes += int(vres[1])
+			v_keys += int(vres[2])
 			var want: Array = SettlementPlanner.PLAN_HOMES.get(String(rec["tier"]), [12, 26])
 			var homes := (rec["buildings"] as Array).filter(func(b: Dictionary) -> bool: return String(b["role"]) == "home").size()
 			if float(homes) < float(want[0]) * 0.75:
@@ -263,6 +315,7 @@ func _run() -> void:
 	_ok(places == 12, "every raised place takes the town layer (%d of 12)" % places)
 	_ok(bad == 0, "every town, city and metropolis of seeds 1 to 4 is sound (%d faults)" % bad)
 	_ok(homes_short <= 1, "they hold their homes: %d of %d below three quarters of their tier's least" % [homes_short, places])
+	_ok(v_faults == 0 and v_keys < v_homes, "every town house is a variant within its caps, tint and wear in range (%d houses of %d prefabs, %d faults)" % [v_homes, v_keys, v_faults])
 	# Measured, said plainly: the strict "denser at the heart" (more buildings an area within half the reach than
 	# beyond, the square not counted) holds in dense_strict of them; the lanes converging on the square leave a thin
 	# band round it. The gate asks that the heart be no thinner than three quarters of the edge.

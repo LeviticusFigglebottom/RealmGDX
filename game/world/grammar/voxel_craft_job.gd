@@ -97,6 +97,10 @@ func _grow(i: int) -> void:
 			cache_hits += 1
 			_hits_mutex.unlock()
 		pf = craft.finish_structure(g)
+		if st.has("variant"):                 # a town's house or wall, drawn as instances (RegionSites._instance_layer)
+			var coarse := craft.coarse_arrays(g, halved(g, ctx))
+			if not coarse.is_empty():
+				pf["coarse"] = coarse
 	else:
 		pf = craft.build_prop(String(st["type"]), int(st["seed"]))
 	pf["grow_ms"] = Time.get_ticks_msec() - t0
@@ -153,7 +157,7 @@ func _notification(what: int) -> void:
 # after the overworld has read a miss back. Not shipped: the default world's 130 prefabs come to 74 MB.
 
 const PF_MAGIC := 0x43504631             # "CPF1"
-const PF_VERSION := 1
+const PF_VERSION := 2                    # 2: prefabs through the merged mesher (round ten)
 const PF_PREFIX := "craftpf_"
 const PF_SLOTS: Array[int] = [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_COLOR, Mesh.ARRAY_TEX_UV,
 	Mesh.ARRAY_TEX_UV2, Mesh.ARRAY_INDEX]
@@ -184,7 +188,7 @@ func _pf_path(key: String) -> String:
 		return ""
 	var ctx := HashingContext.new()
 	ctx.start(HashingContext.HASH_SHA256)
-	ctx.update(("%s|pf v%d|%s|%s" % [_src_hash, PF_VERSION, _native_stamp(), key]).to_utf8_buffer())
+	ctx.update(("%s|pf v%d%s|%s|%s" % [_src_hash, PF_VERSION, "m" if Craft.merged_on() else "", _native_stamp(), key]).to_utf8_buffer())
 	return "%s/%s%s.bin" % [CACHE_DIR, PF_PREFIX, ctx.finish().hex_encode().substr(0, 24)]
 
 
@@ -455,14 +459,82 @@ func _cache_read(path: String, kind: String, style := {}) -> Dictionary:
 	var meta: Dictionary = meta_v
 	var vol := VoxelVolume.new()
 	vol.create(size)
+	_bind_palette(vol, meta, style)
+	vol.set_data(data)
+	return {"vol": vol, "meta": meta}
+
+
+static func _bind_palette(vol: VoxelVolume, meta: Dictionary, style: Dictionary) -> void:
 	if int(meta.get("m", 0)) == 1:
 		var prof := M4BiomeData.profile(StringName(String(style.get("biome", "temperate_meadow"))),
 				StringName(String(style.get("culture", "hearthfolk"))), "")
 		M4BiomeData.bind_palette_to_volume(vol, prof)
 	else:
 		VoxelPalette.new(&"cottage").apply_to(vol)
-	vol.set_data(data)
-	return {"vol": vol, "meta": meta}
+
+
+## A grown volume in voxels twice the size, for VoxelCraft.coarse_arrays: a coarse voxel stands where at least three of
+## its eight do (a wall or a board one voxel thick stays, a single post goes), in the colour most of them carry, the
+## upper of two as common. About 0.1 s a house on a worker, once. Null when the volume's palette is not known.
+static func halved(g: Dictionary, style: Dictionary) -> VoxelVolume:
+	var vol: VoxelVolume = g["vol"]
+	var meta: Dictionary = g["meta"]
+	if bool(meta.get("m5", false)) and not vol.has_meta(&"m4_palette"):
+		return null
+	var sz := vol.get_size()
+	var hs := (sz + Vector3i.ONE) / 2
+	var src := vol.get_data()
+	var even := Vector3i(hs.x * 2, hs.y * 2, hs.z * 2)
+	if even != sz:                             # one more empty layer where a side is odd, so every cell has its eight
+		var pad := PackedByteArray()
+		pad.resize(even.x * even.y * even.z)
+		for y in sz.y:
+			for z in sz.z:
+				var o := sz.x * (z + sz.z * y)
+				var d := even.x * (z + even.z * y)
+				for x in sz.x:
+					pad[d + x] = src[o + x]
+		src = pad
+	var out := PackedByteArray()
+	out.resize(hs.x * hs.y * hs.z)
+	var row := even.x
+	var lay := even.x * even.z
+	var i := 0
+	for y in hs.y:
+		for z in hs.z:
+			var b := (y * 2) * lay + (z * 2) * row
+			for x in hs.x:
+				# The four 2-voxel runs of the cell, the upper ones first: most cells are empty or all one voxel.
+				var a0 := src.decode_u16(b + lay)
+				var a1 := src.decode_u16(b + lay + row)
+				var a2 := src.decode_u16(b)
+				var a3 := src.decode_u16(b + row)
+				b += 2
+				if (a0 | a1 | a2 | a3) != 0:
+					if a0 == a1 and a0 == a2 and a0 == a3 and (a0 & 255) == (a0 >> 8):
+						out[i] = a0 & 255
+					else:
+						var ids := [a0 >> 8, a0 & 255, a1 >> 8, a1 & 255, a2 >> 8, a2 & 255, a3 >> 8, a3 & 255]
+						var solid := 8 - ids.count(0)
+						if solid >= 3:
+							var best := 0
+							var best_n := 0
+							for id: int in ids:
+								if id != 0 and id != best:
+									var c := ids.count(id)
+									if c > best_n:
+										best_n = c
+										best = id
+							out[i] = best
+				i += 1
+	var half := VoxelVolume.new()
+	half.create(hs)
+	if vol.has_meta(&"m4_palette"):            # the M4 and later builders leave the palette they bound on the volume
+		(vol.get_meta(&"m4_palette") as VoxelPalette).apply_to(half)
+	else:
+		_bind_palette(half, meta, style)
+	half.set_data(out)
+	return half
 
 
 ## Written beside the final name and renamed, so two processes growing the same prefab cannot tear the file.
