@@ -1,4 +1,5 @@
 #include "voxel_jobs.h"
+#include "thread_start.h"
 #include <godot_cpp/core/class_db.hpp>
 #include <godot_cpp/classes/time.hpp>
 #include <godot_cpp/classes/concave_polygon_shape3d.hpp>
@@ -8,17 +9,14 @@ using namespace godot;
 static inline uint64_t now_us() { return Time::get_singleton()->get_ticks_usec(); }
 
 VoxelCollisionJob::~VoxelCollisionJob() {
-	for (auto &t : workers)
-		if (t.joinable()) t.join();
+	workers.finish();
 }
 
 bool VoxelCollisionJob::start(const Ref<VoxelVolume> &vol, const Vector2i &p_from, const Vector2i &p_to, int p_chunk, float p_scale, const Vector3 &p_offset, bool reverse_winding, bool p_make_shapes, int threads) {
 	ERR_FAIL_COND_V_MSG(running, false, "VoxelCollisionJob: already running; wait() or take_results() first.");
 	ERR_FAIL_COND_V(vol.is_null() || vol->vox.empty(), false);
 	ERR_FAIL_COND_V(p_chunk < 1, false);
-	for (auto &t : workers)
-		if (t.joinable()) t.join();
-	workers.clear();
+	workers.finish();
 	uint64_t t0 = now_us();
 	t_start = t0;
 	from = Vector2i(MAX(p_from.x, 0), MAX(p_from.y, 0));
@@ -43,7 +41,7 @@ bool VoxelCollisionJob::start(const Ref<VoxelVolume> &vol, const Vector2i &p_fro
 	work_us = 0;
 	running = true;
 	int nt = MAX(1, MIN(threads, (int)origins.size()));
-	for (int t = 0; t < nt; t++) workers.emplace_back(&VoxelCollisionJob::_work, this);
+	if (workers.start(nt, [this]() { _work(); }) == 0) _work();      // no thread to be had: here and now
 	return true;
 }
 
@@ -73,9 +71,7 @@ bool VoxelCollisionJob::is_done() const { return !running || done.load() >= (int
 float VoxelCollisionJob::get_progress() const { return origins.empty() ? 1.0f : (float)done.load() / (float)origins.size(); }
 
 void VoxelCollisionJob::wait() {
-	for (auto &t : workers)
-		if (t.joinable()) t.join();
-	workers.clear();
+	workers.finish();
 	if (running) {
 		wall_us = now_us() - t_start;
 		running = false;
