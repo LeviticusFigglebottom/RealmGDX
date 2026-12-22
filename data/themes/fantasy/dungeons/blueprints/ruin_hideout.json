@@ -364,16 +364,16 @@
    "fight": true,
    "size": {
     "w": [
-     13,
-     17
+     9,
+     12
     ],
     "d": [
-     12,
-     16
+     9,
+     12
     ],
     "h": [
-     5,
-     8
+     4,
+     6
     ]
    },
    "mirror": true,
@@ -422,12 +422,13 @@
     },
     {
      "at": [
-      0.15,
+      0.12,
       0.0
      ],
      "facing": "s",
      "anchor": "wall:n",
-     "prop": "rubble_heap"
+     "min_side": 10.5,
+     "prop": "rubble"
     },
     {
      "at": [
@@ -436,6 +437,7 @@
      ],
      "facing": "w",
      "anchor": "wall:e",
+     "min_side": 11.0,
      "prop": "campfire"
     },
     {
@@ -473,7 +475,7 @@
       0.95
      ],
      "kind": "daylight",
-     "h": 5.0
+     "h": 4.0
     },
     {
      "at": [
@@ -514,8 +516,8 @@
     },
     {
      "at": [
-      0.15,
-      0.1
+      0.04,
+      0.72
      ],
      "kind": "high"
     }
@@ -554,7 +556,7 @@
     {
      "at": [
       0.85,
-      0.12
+      0.08
      ],
      "kind": "weapon_rack"
     }
@@ -577,12 +579,14 @@
      ],
      "add": [
       {
-       "at": "wall",
+       "at": [
+        1.0,
+        0.85
+       ],
+       "facing": "w",
+       "anchor": "wall:e",
+       "min_side": 11.0,
        "prop": "rubble"
-      },
-      {
-       "at": "wall",
-       "prop": "collapsed_beam"
       }
      ]
     },
@@ -606,12 +610,14 @@
      "bandits": {
       "add": [
        {
-        "at": "wall",
+        "at": [
+         1.0,
+         0.85
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 11.0,
         "prop": "campfire"
-       },
-       {
-        "at": "wall",
-        "prop": "loot_pile"
        },
        {
         "at": "wall",
@@ -630,7 +636,13 @@
         "prop": "ritual_circle"
        },
        {
-        "at": "wall",
+        "at": [
+         1.0,
+         0.85
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 11.0,
         "prop": "idol"
        },
        {
@@ -645,12 +657,18 @@
      "goblins": {
       "add": [
        {
-        "at": "wall",
-        "prop": "bone_midden"
+        "at": [
+         1.0,
+         0.85
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 11.0,
+        "prop": "sack_pile"
        },
        {
         "at": "wall",
-        "prop": "sack_pile"
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -673,13 +691,23 @@
      ],
      "add": [
       {
-       "at": "wall",
+       "at": [
+        0.0,
+        0.5
+       ],
+       "facing": "e",
+       "anchor": "wall:w",
+       "min_side": 11.0,
        "prop": "rubble"
+      },
+      {
+       "at": "wall",
+       "prop": "bones_named"
       }
      ]
     }
    ],
-   "doc": "The gatehouse of the old keep, its gate long gone: the breach stopped with a palisade, a guard fire by the wall."
+   "doc": "The gatehouse of the old keep, its gate long gone: the breach stopped with a palisade; fallen masonry and a guard fire by the wall once the gatehouse is wide."
   },
   {
    "id": "ruin_yard",
@@ -695,16 +723,16 @@
    "fight": true,
    "size": {
     "w": [
-     20,
-     26
+     9,
+     12
     ],
     "d": [
-     20,
-     28
+     9,
+     14
     ],
     "h": [
-     8,
-     14
+     4,
+     6
     ]
    },
    "mirror": true,
@@ -737,7 +765,7 @@
     {
      "at": [
       0.0,
-      0.3
+      0.35
      ],
      "facing": "e",
      "anchor": "wall:w",
@@ -746,7 +774,7 @@
     {
      "at": [
       0.0,
-      0.6
+      0.75
      ],
      "facing": "e",
      "anchor": "wall:w",
@@ -759,20 +787,22 @@
      ],
      "facing": "w",
      "anchor": "wall:e",
+     "min_side": 11.0,
      "prop": "well"
     },
     {
      "at": [
-      1.0,
-      0.6
+      0.85,
+      0.0
      ],
-     "facing": "w",
-     "anchor": "wall:e",
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 11.0,
      "prop": "cage"
     },
     {
      "at": [
-      0.7,
+      0.2,
       0.0
      ],
      "facing": "s",
@@ -781,21 +811,13 @@
     },
     {
      "at": [
-      0.3,
-      0.0
+      0.0,
+      0.55
      ],
-     "facing": "s",
-     "anchor": "wall:n",
+     "facing": "e",
+     "anchor": "wall:w",
+     "min_side": 11.0,
      "prop": "campfire"
-    },
-    {
-     "at": [
-      0.12,
-      0.0
-     ],
-     "facing": "s",
-     "anchor": "wall:n",
-     "prop": "palisade"
     },
     {
      "at": [
@@ -804,15 +826,17 @@
      ],
      "facing": "n",
      "anchor": "wall:w",
+     "min_side": 11.0,
      "prop": "cart"
     },
     {
      "at": [
       1.0,
-      0.9
+      0.95
      ],
      "facing": "w",
      "anchor": "wall:e",
+     "min_side": 11.0,
      "prop": "lantern_post"
     },
     {
@@ -832,12 +856,12 @@
       0.5
      ],
      "kind": "daylight",
-     "h": 10.0
+     "h": 4.0
     },
     {
      "at": [
-      0.3,
-      0.03
+      0.03,
+      0.55
      ],
      "kind": "campfire",
      "h": 0.5
@@ -868,17 +892,17 @@
    "cover": [
     {
      "at": [
-      0.92,
-      0.3
+      0.2,
+      0.03
      ],
      "kind": "low"
     },
     {
      "at": [
-      0.12,
-      0.03
+      0.03,
+      0.75
      ],
-     "kind": "high"
+     "kind": "low"
     }
    ],
    "patrol": [
@@ -918,15 +942,15 @@
    "loot": [
     {
      "at": [
-      0.9,
-      0.6
+      0.85,
+      0.25
      ],
      "kind": "cage"
     },
     {
      "at": [
-      0.1,
-      0.85
+      0.06,
+      0.9
      ],
      "kind": "cart"
     }
@@ -949,12 +973,14 @@
      ],
      "add": [
       {
-       "at": "wall",
+       "at": [
+        0.2,
+        1.0
+       ],
+       "facing": "n",
+       "anchor": "wall:s",
+       "min_side": 11.5,
        "prop": "rubble"
-      },
-      {
-       "at": "wall",
-       "prop": "collapsed_beam"
       }
      ]
     },
@@ -978,12 +1004,14 @@
      "bandits": {
       "add": [
        {
-        "at": "wall",
+        "at": [
+         0.2,
+         1.0
+        ],
+        "facing": "n",
+        "anchor": "wall:s",
+        "min_side": 11.5,
         "prop": "campfire"
-       },
-       {
-        "at": "wall",
-        "prop": "loot_pile"
        },
        {
         "at": "wall",
@@ -1002,7 +1030,13 @@
         "prop": "ritual_circle"
        },
        {
-        "at": "wall",
+        "at": [
+         0.2,
+         1.0
+        ],
+        "facing": "n",
+        "anchor": "wall:s",
+        "min_side": 11.5,
         "prop": "idol"
        },
        {
@@ -1017,12 +1051,18 @@
      "goblins": {
       "add": [
        {
-        "at": "wall",
-        "prop": "bone_midden"
+        "at": [
+         0.2,
+         1.0
+        ],
+        "facing": "n",
+        "anchor": "wall:s",
+        "min_side": 11.5,
+        "prop": "sack_pile"
        },
        {
         "at": "wall",
-        "prop": "sack_pile"
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -1043,40 +1083,51 @@
      "add": [
       {
        "at": [
-        0.0,
-        0.45
-       ],
-       "facing": "e",
-       "anchor": "wall:w",
-       "prop": "training_dummy"
-      },
-      {
-       "at": [
-        0.2,
+        0.8,
         1.0
        ],
        "facing": "n",
        "anchor": "wall:s",
+       "min_side": 11.0,
        "prop": "weapon_rack"
+      },
+      {
+       "at": [
+        0.92,
+        1.0
+       ],
+       "facing": "n",
+       "anchor": "wall:s",
+       "min_side": 11.0,
+       "prop": "training_dummy"
       }
      ]
     },
     {
      "id": "overgrown",
      "weight": 1,
+     "remove": [
+      "cage"
+     ],
      "add": [
       {
-       "at": "wall",
+       "at": [
+        0.85,
+        0.0
+       ],
+       "facing": "s",
+       "anchor": "wall:n",
+       "min_side": 11.0,
        "prop": "root_mass"
       },
       {
        "at": "wall",
-       "prop": "rubble"
+       "prop": "bones_named"
       }
      ]
     }
    ],
-   "doc": "The keep's yard, open to the sky: a well, a cage and the stocks for whoever crossed the chief, a fire, targets for practice."
+   "doc": "The keep's yard, open to the sky: the stocks for whoever crossed the chief, targets for practice; a well, a cage and a fire once the yard is wide."
   },
   {
    "id": "ruin_barracks",
@@ -1092,12 +1143,12 @@
    "fight": true,
    "size": {
     "w": [
-     13,
-     16
+     9,
+     12
     ],
     "d": [
-     14,
-     18
+     9,
+     13
     ],
     "h": [
      3.5,
@@ -1119,35 +1170,39 @@
     {
      "at": [
       0.0,
-      0.5
+      0.15
      ],
-     "facing": "e",
+     "facing": "n",
      "anchor": "wall:w",
-     "repeat": {
-      "along": "v",
-      "n": [
-       2,
-       3
-      ],
-      "span": 0.55
-     },
+     "prop": "bunk"
+    },
+    {
+     "at": [
+      0.0,
+      0.85
+     ],
+     "facing": "n",
+     "anchor": "wall:w",
      "prop": "bunk"
     },
     {
      "at": [
       1.0,
-      0.5
+      0.15
      ],
-     "facing": "w",
+     "facing": "n",
      "anchor": "wall:e",
-     "repeat": {
-      "along": "v",
-      "n": [
-       2,
-       3
-      ],
-      "span": 0.55
-     },
+     "min_side": 11.0,
+     "prop": "bunk"
+    },
+    {
+     "at": [
+      1.0,
+      0.85
+     ],
+     "facing": "n",
+     "anchor": "wall:e",
+     "min_side": 11.0,
      "prop": "bunk"
     },
     {
@@ -1203,15 +1258,15 @@
    "cover": [
     {
      "at": [
-      0.1,
-      0.5
+      0.06,
+      0.15
      ],
      "kind": "high"
     },
     {
      "at": [
-      0.9,
-      0.5
+      0.06,
+      0.85
      ],
      "kind": "high"
     }
@@ -1230,7 +1285,7 @@
     {
      "at": [
       0.12,
-      0.2
+      0.3
      ],
      "kind": "behind_bunk"
     }
@@ -1245,8 +1300,8 @@
     },
     {
      "at": [
-      0.15,
-      0.5
+      0.12,
+      0.15
      ],
      "kind": "under_bunk"
     }
@@ -1269,12 +1324,14 @@
      ],
      "add": [
       {
-       "at": "wall",
+       "at": [
+        0.0,
+        0.5
+       ],
+       "facing": "e",
+       "anchor": "wall:w",
+       "min_side": 11.0,
        "prop": "rubble"
-      },
-      {
-       "at": "wall",
-       "prop": "collapsed_beam"
       }
      ]
     },
@@ -1298,12 +1355,14 @@
      "bandits": {
       "add": [
        {
-        "at": "wall",
+        "at": [
+         0.0,
+         0.5
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
         "prop": "campfire"
-       },
-       {
-        "at": "wall",
-        "prop": "loot_pile"
        },
        {
         "at": "wall",
@@ -1322,7 +1381,13 @@
         "prop": "ritual_circle"
        },
        {
-        "at": "wall",
+        "at": [
+         0.0,
+         0.5
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
         "prop": "idol"
        },
        {
@@ -1337,8 +1402,14 @@
      "goblins": {
       "add": [
        {
-        "at": "wall",
-        "prop": "bone_midden"
+        "at": [
+         0.0,
+         0.5
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "sack_pile"
        },
        {
         "at": "wall",
@@ -1400,7 +1471,7 @@
      ]
     }
    ],
-   "doc": "The garrison's barracks, slept in again: bunks down both long walls, the arms rack at the end, a chest of someone's winnings."
+   "doc": "The garrison's barracks, slept in again: bunks down the long walls (both, once the room is wide), the arms rack at the end, a chest of someone's winnings."
   },
   {
    "id": "ruin_mess",
@@ -1416,12 +1487,12 @@
    "fight": true,
    "size": {
     "w": [
-     13,
-     16
+     9,
+     12
     ],
     "d": [
-     13,
-     17
+     9,
+     12
     ],
     "h": [
      3.5,
@@ -1447,20 +1518,22 @@
    "props": [
     {
      "at": [
-      0.3,
+      0.25,
       0.0
      ],
      "facing": "s",
      "anchor": "wall:n",
+     "min_side": 10.5,
      "prop": "long_table"
     },
     {
      "at": [
-      0.72,
+      0.75,
       0.0
      ],
      "facing": "s",
      "anchor": "wall:n",
+     "min_side": 10.5,
      "prop": "long_table"
     },
     {
@@ -1485,15 +1558,6 @@
      "at": [
       1.0,
       0.4
-     ],
-     "facing": "w",
-     "anchor": "wall:e",
-     "prop": "bench"
-    },
-    {
-     "at": [
-      1.0,
-      0.7
      ],
      "facing": "w",
      "anchor": "wall:e",
@@ -1506,6 +1570,7 @@
      ],
      "facing": "w",
      "anchor": "wall:e",
+     "min_side": 11.0,
      "prop": "barrel"
     },
     {
@@ -1543,7 +1608,7 @@
    "cover": [
     {
      "at": [
-      0.3,
+      0.25,
       0.05
      ],
      "kind": "low"
@@ -1571,8 +1636,8 @@
    "loot": [
     {
      "at": [
-      0.3,
-      0.12
+      0.25,
+      0.08
      ],
      "kind": "table"
     },
@@ -1587,7 +1652,7 @@
    "clue_spots": [
     {
      "at": [
-      0.72,
+      0.75,
       0.05
      ],
      "kind": "knife_marks"
@@ -1602,12 +1667,14 @@
      ],
      "add": [
       {
-       "at": "wall",
+       "at": [
+        1.0,
+        0.62
+       ],
+       "facing": "w",
+       "anchor": "wall:e",
+       "min_side": 11.0,
        "prop": "rubble"
-      },
-      {
-       "at": "wall",
-       "prop": "collapsed_beam"
       }
      ]
     },
@@ -1631,16 +1698,18 @@
      "bandits": {
       "add": [
        {
-        "at": "wall",
-        "prop": "barrel"
-       },
-       {
-        "at": "wall",
+        "at": [
+         1.0,
+         0.62
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 11.0,
         "prop": "campfire"
        },
        {
         "at": "wall",
-        "prop": "loot_pile"
+        "prop": "bedroll"
        }
       ]
      },
@@ -1655,7 +1724,13 @@
         "prop": "ritual_circle"
        },
        {
-        "at": "wall",
+        "at": [
+         1.0,
+         0.62
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 11.0,
         "prop": "idol"
        },
        {
@@ -1670,12 +1745,18 @@
      "goblins": {
       "add": [
        {
-        "at": "wall",
-        "prop": "bone_midden"
+        "at": [
+         1.0,
+         0.62
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 11.0,
+        "prop": "sack_pile"
        },
        {
         "at": "wall",
-        "prop": "sack_pile"
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -1698,17 +1779,28 @@
      ],
      "add": [
       {
-       "at": "wall",
+       "at": [
+        0.17,
+        0.0
+       ],
+       "facing": "s",
+       "anchor": "wall:n",
        "prop": "table"
       },
       {
-       "at": "wall",
+       "at": [
+        0.8,
+        0.0
+       ],
+       "facing": "s",
+       "anchor": "wall:n",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
     }
    ],
-   "doc": "The garrison mess: trestles along the far wall, benches down the sides, a barrel of whatever the bandits drink."
+   "doc": "The garrison mess: benches down the sides, trestles along the far wall and a barrel of whatever the bandits drink once the room is wide."
   },
   {
    "id": "ruin_feast_hall",
@@ -1724,16 +1816,16 @@
    "fight": true,
    "size": {
     "w": [
-     18,
-     24
+     9,
+     12
     ],
     "d": [
-     20,
-     28
+     9,
+     14
     ],
     "h": [
-     6,
-     9
+     4,
+     6
     ]
    },
    "mirror": true,
@@ -1765,46 +1857,59 @@
     {
      "at": [
       0.5,
-      0.04
+      0.0
      ],
      "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 10.5,
      "prop": "throne"
     },
     {
      "at": [
       0.0,
-      0.4
+      0.5
      ],
      "facing": "e",
      "anchor": "wall:w",
+     "min_side": 11.0,
+     "prop": "long_table"
+    },
+    {
+     "at": [
+      1.0,
+      0.55
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 11.0,
      "prop": "long_table"
     },
     {
      "at": [
       0.0,
-      0.72
+      0.2
      ],
      "facing": "e",
      "anchor": "wall:w",
-     "prop": "long_table"
+     "prop": "bench"
+    },
+    {
+     "at": [
+      0.0,
+      0.8
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "bench"
     },
     {
      "at": [
       1.0,
-      0.4
+      0.85
      ],
      "facing": "w",
      "anchor": "wall:e",
-     "prop": "long_table"
-    },
-    {
-     "at": [
-      1.0,
-      0.72
-     ],
-     "facing": "w",
-     "anchor": "wall:e",
-     "prop": "long_table"
+     "prop": "bench"
     },
     {
      "at": [
@@ -1849,6 +1954,7 @@
      ],
      "facing": "n",
      "anchor": "wall:s",
+     "min_side": 11.0,
      "prop": "hearth"
     },
     {
@@ -1858,6 +1964,7 @@
      ],
      "facing": "n",
      "anchor": "wall:s",
+     "min_side": 11.0,
      "prop": "barrel_rack"
     }
    ],
@@ -1902,15 +2009,15 @@
    "cover": [
     {
      "at": [
-      0.06,
-      0.4
+      0.04,
+      0.2
      ],
      "kind": "low"
     },
     {
      "at": [
-      0.94,
-      0.72
+      0.04,
+      0.8
      ],
      "kind": "low"
     }
@@ -1946,7 +2053,7 @@
     {
      "at": [
       0.5,
-      0.12
+      0.08
      ],
      "kind": "throne"
     },
@@ -1976,12 +2083,14 @@
      ],
      "add": [
       {
-       "at": "wall",
+       "at": [
+        0.83,
+        0.0
+       ],
+       "facing": "s",
+       "anchor": "wall:n",
+       "min_side": 11.0,
        "prop": "rubble"
-      },
-      {
-       "at": "wall",
-       "prop": "collapsed_beam"
       }
      ]
     },
@@ -2005,12 +2114,14 @@
      "bandits": {
       "add": [
        {
-        "at": "wall",
+        "at": [
+         0.83,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
         "prop": "campfire"
-       },
-       {
-        "at": "wall",
-        "prop": "loot_pile"
        },
        {
         "at": "wall",
@@ -2029,7 +2140,13 @@
         "prop": "ritual_circle"
        },
        {
-        "at": "wall",
+        "at": [
+         0.83,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
         "prop": "idol"
        },
        {
@@ -2045,12 +2162,18 @@
      "goblins": {
       "add": [
        {
-        "at": "wall",
-        "prop": "bone_midden"
+        "at": [
+         0.83,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "sack_pile"
        },
        {
         "at": "wall",
-        "prop": "sack_pile"
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -2074,16 +2197,22 @@
      "add": [
       {
        "at": "wall",
-       "prop": "bone_pile"
+       "prop": "bones_named"
       },
       {
-       "at": "wall",
+       "at": [
+        0.8,
+        1.0
+       ],
+       "facing": "n",
+       "anchor": "wall:s",
+       "min_side": 11.0,
        "prop": "barrel"
       }
      ]
     }
    ],
-   "doc": "The old lord's hall turned feasting hall: a stolen chair on the dais, tables down both walls, the middle cleared for the fights."
+   "doc": "The old lord's hall turned feasting hall: benches down the walls and the middle cleared for the fights; the stolen chair on the dais, the tables, hearth and barrels once the hall is wide."
   },
   {
    "id": "ruin_kitchen",
@@ -2099,12 +2228,12 @@
    "fight": true,
    "size": {
     "w": [
-     13,
-     16
+     9,
+     12
     ],
     "d": [
-     13,
-     16
+     9,
+     12
     ],
     "h": [
      3.5,
@@ -2130,16 +2259,17 @@
    "props": [
     {
      "at": [
-      0.3,
+      0.2,
       0.0
      ],
      "facing": "s",
      "anchor": "wall:n",
+     "min_side": 10.5,
      "prop": "hearth"
     },
     {
      "at": [
-      0.5,
+      0.8,
       0.0
      ],
      "facing": "s",
@@ -2148,17 +2278,18 @@
     },
     {
      "at": [
-      0.72,
+      0.5,
       0.0
      ],
      "facing": "s",
      "anchor": "wall:n",
+     "min_side": 11.0,
      "prop": "oven"
     },
     {
      "at": [
       0.0,
-      0.4
+      0.2
      ],
      "facing": "e",
      "anchor": "wall:w",
@@ -2180,6 +2311,7 @@
      ],
      "facing": "w",
      "anchor": "wall:e",
+     "min_side": 11.0,
      "prop": "barrel"
     },
     {
@@ -2189,6 +2321,7 @@
      ],
      "facing": "w",
      "anchor": "wall:e",
+     "min_side": 11.0,
      "prop": "shelf"
     },
     {
@@ -2198,24 +2331,25 @@
      ],
      "facing": "n",
      "anchor": "wall:s",
+     "min_side": 11.0,
      "prop": "sack_pile"
     }
    ],
    "lights": [
     {
      "at": [
-      0.3,
+      0.8,
       0.04
      ],
-     "kind": "hearth",
+     "kind": "cauldron_fire",
      "h": 1.0
     },
     {
      "at": [
-      0.72,
-      0.05
+      0.2,
+      0.04
      ],
-     "kind": "oven",
+     "kind": "hearth",
      "h": 1.0
     }
    ],
@@ -2234,8 +2368,8 @@
    "cover": [
     {
      "at": [
-      0.1,
-      0.4
+      0.06,
+      0.2
      ],
      "kind": "low"
     }
@@ -2262,23 +2396,23 @@
    "loot": [
     {
      "at": [
-      0.95,
-      0.6
+      0.8,
+      0.1
      ],
-     "kind": "shelf"
+     "kind": "cauldron"
     },
     {
      "at": [
-      0.2,
-      0.92
+      0.06,
+      0.2
      ],
-     "kind": "sack"
+     "kind": "block"
     }
    ],
    "clue_spots": [
     {
      "at": [
-      0.3,
+      0.2,
       0.0
      ],
      "kind": "flue_draught"
@@ -2293,12 +2427,14 @@
      ],
      "add": [
       {
-       "at": "wall",
+       "at": [
+        0.0,
+        0.65
+       ],
+       "facing": "e",
+       "anchor": "wall:w",
+       "min_side": 11.0,
        "prop": "rubble"
-      },
-      {
-       "at": "wall",
-       "prop": "collapsed_beam"
       }
      ]
     },
@@ -2322,12 +2458,14 @@
      "bandits": {
       "add": [
        {
-        "at": "wall",
+        "at": [
+         0.0,
+         0.65
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
         "prop": "campfire"
-       },
-       {
-        "at": "wall",
-        "prop": "loot_pile"
        },
        {
         "at": "wall",
@@ -2346,7 +2484,13 @@
         "prop": "ritual_circle"
        },
        {
-        "at": "wall",
+        "at": [
+         0.0,
+         0.65
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
         "prop": "idol"
        },
        {
@@ -2361,12 +2505,18 @@
      "goblins": {
       "add": [
        {
-        "at": "wall",
-        "prop": "bone_midden"
+        "at": [
+         0.0,
+         0.65
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "sack_pile"
        },
        {
         "at": "wall",
-        "prop": "sack_pile"
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -2392,16 +2542,23 @@
        ],
        "facing": "w",
        "anchor": "wall:e",
+       "min_side": 11.0,
        "prop": "barrel"
       },
       {
-       "at": "wall",
+       "at": [
+        0.0,
+        0.45
+       ],
+       "facing": "e",
+       "anchor": "wall:w",
+       "min_side": 11.0,
        "prop": "crate"
       }
      ]
     }
    ],
-   "doc": "The keep's kitchen, by the mess and the stores: hearth, cauldron, a bread oven, a block and the hooks over it."
+   "doc": "The keep's kitchen, by the mess and the stores: a cauldron, a block and the hooks over it; the hearth, the bread oven and the stores once the kitchen is wide."
   },
   {
    "id": "ruin_armoury",
@@ -2417,12 +2574,12 @@
    "fight": true,
    "size": {
     "w": [
-     13,
-     16
+     9,
+     12
     ],
     "d": [
-     13,
-     16
+     9,
+     12
     ],
     "h": [
      3.5,
@@ -2461,11 +2618,21 @@
     },
     {
      "at": [
+      0.15,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "armour_stand"
+    },
+    {
+     "at": [
       1.0,
       0.25
      ],
      "facing": "w",
      "anchor": "wall:e",
+     "min_side": 11.0,
      "prop": "armour_stand"
     },
     {
@@ -2475,6 +2642,7 @@
      ],
      "facing": "w",
      "anchor": "wall:e",
+     "min_side": 11.0,
      "prop": "armour_stand"
     },
     {
@@ -2484,6 +2652,7 @@
      ],
      "facing": "w",
      "anchor": "wall:e",
+     "min_side": 11.0,
      "prop": "armour_stand"
     },
     {
@@ -2506,7 +2675,7 @@
     },
     {
      "at": [
-      0.72,
+      0.82,
       0.0
      ],
      "facing": "s",
@@ -2558,7 +2727,7 @@
    "ambush": [
     {
      "at": [
-      0.9,
+      0.15,
       0.1
      ],
      "kind": "behind_stand"
@@ -2583,7 +2752,7 @@
    "clue_spots": [
     {
      "at": [
-      0.72,
+      0.82,
       0.0
      ],
      "kind": "maker_mark"
@@ -2598,12 +2767,14 @@
      ],
      "add": [
       {
-       "at": "wall",
+       "at": [
+        0.0,
+        0.5
+       ],
+       "facing": "e",
+       "anchor": "wall:w",
+       "min_side": 11.0,
        "prop": "rubble"
-      },
-      {
-       "at": "wall",
-       "prop": "collapsed_beam"
       }
      ]
     },
@@ -2627,12 +2798,18 @@
      "bandits": {
       "add": [
        {
-        "at": "wall",
+        "at": [
+         0.0,
+         0.5
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
         "prop": "loot_pile"
        },
        {
         "at": "wall",
-        "prop": "crate"
+        "prop": "bedroll"
        }
       ],
       "remove": [
@@ -2650,7 +2827,13 @@
         "prop": "ritual_circle"
        },
        {
-        "at": "wall",
+        "at": [
+         0.0,
+         0.5
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
         "prop": "idol"
        },
        {
@@ -2665,12 +2848,18 @@
      "goblins": {
       "add": [
        {
-        "at": "wall",
-        "prop": "bone_midden"
+        "at": [
+         0.0,
+         0.5
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "sack_pile"
        },
        {
         "at": "wall",
-        "prop": "sack_pile"
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -2693,13 +2882,18 @@
      ],
      "add": [
       {
-       "at": "wall",
+       "at": [
+        0.15,
+        0.0
+       ],
+       "facing": "s",
+       "anchor": "wall:n",
        "prop": "crate"
       }
      ]
     }
    ],
-   "doc": "The armoury near the barracks: racks of spears and bows, the keep's old mail on stands, a bench for mending."
+   "doc": "The armoury near the barracks: racks of spears and bows, the keep's old mail on a stand (a row of them once the room is wide), a bench for mending."
   },
   {
    "id": "ruin_storeroom",
@@ -2717,12 +2911,12 @@
    "fight": true,
    "size": {
     "w": [
-     13,
-     16
+     9,
+     12
     ],
     "d": [
-     13,
-     16
+     9,
+     12
     ],
     "h": [
      3.5,
@@ -2752,7 +2946,7 @@
     },
     {
      "at": [
-      0.3,
+      0.85,
       0.0
      ],
      "facing": "s",
@@ -2761,17 +2955,18 @@
     },
     {
      "at": [
-      0.7,
+      0.5,
       0.0
      ],
      "facing": "s",
      "anchor": "wall:n",
+     "min_side": 10.5,
      "prop": "barrel_rack"
     },
     {
      "at": [
       0.0,
-      0.4
+      0.2
      ],
      "facing": "e",
      "anchor": "wall:w",
@@ -2780,7 +2975,7 @@
     {
      "at": [
       0.0,
-      0.7
+      0.8
      ],
      "facing": "e",
      "anchor": "wall:w",
@@ -2793,6 +2988,7 @@
      ],
      "facing": "w",
      "anchor": "wall:e",
+     "min_side": 11.0,
      "prop": "crate"
     },
     {
@@ -2802,23 +2998,24 @@
      ],
      "facing": "w",
      "anchor": "wall:e",
+     "min_side": 11.0,
      "prop": "barrel"
     },
     {
      "at": [
-      1.0,
-      0.85
+      0.65,
+      0.0
      ],
-     "facing": "w",
-     "anchor": "wall:e",
+     "facing": "s",
+     "anchor": "wall:n",
      "prop": "lantern_post"
     }
    ],
    "lights": [
     {
      "at": [
-      0.97,
-      0.85
+      0.65,
+      0.03
      ],
      "kind": "lantern",
      "h": 2.0
@@ -2867,7 +3064,7 @@
    "loot": [
     {
      "at": [
-      0.3,
+      0.15,
       0.1
      ],
      "kind": "crate"
@@ -2875,7 +3072,7 @@
     {
      "at": [
       0.08,
-      0.7
+      0.8
      ],
      "kind": "sack"
     }
@@ -2883,7 +3080,7 @@
    "clue_spots": [
     {
      "at": [
-      0.7,
+      0.5,
       0.0
      ],
      "kind": "merchant_marks"
@@ -2898,12 +3095,14 @@
      ],
      "add": [
       {
-       "at": "wall",
+       "at": [
+        0.2,
+        1.0
+       ],
+       "facing": "n",
+       "anchor": "wall:s",
+       "min_side": 11.0,
        "prop": "rubble"
-      },
-      {
-       "at": "wall",
-       "prop": "collapsed_beam"
       }
      ]
     },
@@ -2927,12 +3126,14 @@
      "bandits": {
       "add": [
        {
-        "at": "wall",
+        "at": [
+         0.2,
+         1.0
+        ],
+        "facing": "n",
+        "anchor": "wall:s",
+        "min_side": 11.0,
         "prop": "campfire"
-       },
-       {
-        "at": "wall",
-        "prop": "loot_pile"
        },
        {
         "at": "wall",
@@ -2951,7 +3152,13 @@
         "prop": "ritual_circle"
        },
        {
-        "at": "wall",
+        "at": [
+         0.2,
+         1.0
+        ],
+        "facing": "n",
+        "anchor": "wall:s",
+        "min_side": 11.0,
         "prop": "idol"
        },
        {
@@ -2966,12 +3173,18 @@
      "goblins": {
       "add": [
        {
-        "at": "wall",
-        "prop": "bone_midden"
+        "at": [
+         0.2,
+         1.0
+        ],
+        "facing": "n",
+        "anchor": "wall:s",
+        "min_side": 11.0,
+        "prop": "loot_pile"
        },
        {
         "at": "wall",
-        "prop": "loot_pile"
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -2990,17 +3203,29 @@
      "weight": 2,
      "add": [
       {
-       "at": "wall",
-       "prop": "loot_pile"
+       "at": [
+        0.0,
+        0.5
+       ],
+       "facing": "e",
+       "anchor": "wall:w",
+       "min_side": 11.0,
+       "prop": "chest"
       },
       {
-       "at": "wall",
-       "prop": "chest"
+       "at": [
+        1.0,
+        0.85
+       ],
+       "facing": "w",
+       "anchor": "wall:e",
+       "min_side": 11.0,
+       "prop": "loot_pile"
       }
      ]
     }
    ],
-   "doc": "The stores by the kitchen: crates stacked high, a barrel rack, sacks of grain; where the band heaps what it takes."
+   "doc": "The stores by the kitchen: crates stacked high, sacks of grain, a barrel rack once the room is wide; where the band heaps what it takes."
   },
   {
    "id": "ruin_kennels",
@@ -3016,12 +3241,12 @@
    "fight": true,
    "size": {
     "w": [
-     13,
-     16
+     9,
+     12
     ],
     "d": [
-     13,
-     16
+     9,
+     12
     ],
     "h": [
      3.5,
@@ -3043,20 +3268,20 @@
     {
      "at": [
       0.0,
-      0.3
+      0.25
      ],
      "facing": "e",
      "anchor": "wall:w",
-     "prop": "cage"
+     "prop": "cell_bars"
     },
     {
      "at": [
       0.0,
-      0.7
+      0.75
      ],
      "facing": "e",
      "anchor": "wall:w",
-     "prop": "cage"
+     "prop": "cell_bars"
     },
     {
      "at": [
@@ -3065,12 +3290,32 @@
      ],
      "facing": "w",
      "anchor": "wall:e",
+     "prop": "cell_bars"
+    },
+    {
+     "at": [
+      0.15,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 11.0,
+     "prop": "cage"
+    },
+    {
+     "at": [
+      0.85,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 11.0,
      "prop": "cage"
     },
     {
      "at": [
       1.0,
-      0.7
+      0.8
      ],
      "facing": "w",
      "anchor": "wall:e",
@@ -3083,7 +3328,17 @@
      ],
      "facing": "s",
      "anchor": "wall:n",
+     "min_side": 10.5,
      "prop": "bone_pile"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "bones_named"
     },
     {
      "at": [
@@ -3129,8 +3384,8 @@
    "cover": [
     {
      "at": [
-      0.1,
-      0.3
+      0.15,
+      0.1
      ],
      "kind": "high"
     }
@@ -3148,17 +3403,17 @@
    "ambush": [
     {
      "at": [
-      0.15,
-      0.5
+      0.05,
+      0.25
      ],
-     "kind": "cage_door"
+     "kind": "pen_door"
     }
    ],
    "loot": [
     {
      "at": [
       0.5,
-      0.15
+      0.12
      ],
      "kind": "bones"
     }
@@ -3167,7 +3422,7 @@
     {
      "at": [
       0.95,
-      0.7
+      0.8
      ],
      "kind": "claw_marks"
     }
@@ -3181,12 +3436,14 @@
      ],
      "add": [
       {
-       "at": "wall",
+       "at": [
+        0.0,
+        0.5
+       ],
+       "facing": "e",
+       "anchor": "wall:w",
+       "min_side": 11.0,
        "prop": "rubble"
-      },
-      {
-       "at": "wall",
-       "prop": "collapsed_beam"
       }
      ]
     },
@@ -3210,12 +3467,14 @@
      "bandits": {
       "add": [
        {
-        "at": "wall",
+        "at": [
+         0.0,
+         0.5
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
         "prop": "campfire"
-       },
-       {
-        "at": "wall",
-        "prop": "loot_pile"
        },
        {
         "at": "wall",
@@ -3234,7 +3493,13 @@
         "prop": "ritual_circle"
        },
        {
-        "at": "wall",
+        "at": [
+         0.0,
+         0.5
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
         "prop": "idol"
        },
        {
@@ -3249,13 +3514,23 @@
      "goblins": {
       "add": [
        {
-        "at": "wall",
-        "prop": "nest"
+        "at": [
+         0.0,
+         0.5
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "sack_pile"
        },
        {
         "at": "wall",
-        "prop": "bone_midden"
+        "prop": "bones_named"
        }
+      ],
+      "remove": [
+       "banner",
+       "tapestry"
       ]
      }
     }
@@ -3274,11 +3549,11 @@
      "add": [
       {
        "at": [
-        0.0,
-        0.5
+        0.15,
+        0.0
        ],
-       "facing": "e",
-       "anchor": "wall:w",
+       "facing": "s",
+       "anchor": "wall:n",
        "prop": "feed_trough"
       },
       {
@@ -3288,7 +3563,7 @@
      ]
     }
    ],
-   "doc": "The kennels off the yard: dog cages along the walls, a trough, the bones thrown in at feeding."
+   "doc": "The kennels off the yard: barred pens along the walls, a trough, the bones thrown in at feeding; dog cages in the corners once the room is wide."
   },
   {
    "id": "ruin_watch_post",
@@ -3306,16 +3581,16 @@
    "fight": true,
    "size": {
     "w": [
-     13,
-     16
+     9,
+     12
     ],
     "d": [
-     13,
-     16
+     9,
+     12
     ],
     "h": [
      4,
-     7
+     6
     ]
    },
    "mirror": true,
@@ -3337,7 +3612,7 @@
    "props": [
     {
      "at": [
-      0.5,
+      0.82,
       0.0
      ],
      "facing": "s",
@@ -3346,16 +3621,17 @@
     },
     {
      "at": [
-      0.2,
+      0.35,
       0.0
      ],
      "facing": "s",
      "anchor": "wall:n",
+     "min_side": 10.5,
      "prop": "counterweight"
     },
     {
      "at": [
-      0.75,
+      0.7,
       0.0
      ],
      "facing": "s",
@@ -3364,7 +3640,7 @@
     },
     {
      "at": [
-      0.35,
+      0.5,
       0.0
      ],
      "facing": "s",
@@ -3408,11 +3684,11 @@
     },
     {
      "at": [
-      0.0,
-      0.75
+      0.15,
+      0.0
      ],
-     "facing": "e",
-     "anchor": "wall:w",
+     "facing": "s",
+     "anchor": "wall:n",
      "prop": "barrel"
     }
    ],
@@ -3441,8 +3717,8 @@
    "cover": [
     {
      "at": [
-      0.2,
-      0.05
+      0.82,
+      0.04
      ],
      "kind": "low"
     }
@@ -3473,8 +3749,8 @@
    "loot": [
     {
      "at": [
-      0.75,
-      0.12
+      0.7,
+      0.1
      ],
      "kind": "lever_ledge"
     },
@@ -3504,12 +3780,14 @@
      ],
      "add": [
       {
-       "at": "wall",
+       "at": [
+        1.0,
+        0.5
+       ],
+       "facing": "w",
+       "anchor": "wall:e",
+       "min_side": 11.0,
        "prop": "rubble"
-      },
-      {
-       "at": "wall",
-       "prop": "collapsed_beam"
       }
      ]
     },
@@ -3533,12 +3811,14 @@
      "bandits": {
       "add": [
        {
-        "at": "wall",
+        "at": [
+         1.0,
+         0.5
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 11.0,
         "prop": "campfire"
-       },
-       {
-        "at": "wall",
-        "prop": "loot_pile"
        },
        {
         "at": "wall",
@@ -3557,7 +3837,13 @@
         "prop": "ritual_circle"
        },
        {
-        "at": "wall",
+        "at": [
+         1.0,
+         0.5
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 11.0,
         "prop": "idol"
        },
        {
@@ -3572,12 +3858,18 @@
      "goblins": {
       "add": [
        {
-        "at": "wall",
-        "prop": "bone_midden"
+        "at": [
+         1.0,
+         0.5
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 11.0,
+        "prop": "sack_pile"
        },
        {
         "at": "wall",
-        "prop": "sack_pile"
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -3603,6 +3895,7 @@
        ],
        "facing": "n",
        "anchor": "wall:s",
+       "min_side": 11.0,
        "prop": "table"
       },
       {
@@ -3617,7 +3910,7 @@
      ]
     }
    ],
-   "doc": "The watch room over the gate: the winch that raised the portcullis, a murder hole in the floor, crossbows racked by the ladder up."
+   "doc": "The watch room over the gate: the winch that raised the portcullis (its counterweight once the room is wide), a murder hole in the floor, crossbows racked by the ladder up."
   },
   {
    "id": "ruin_cells",
@@ -3633,12 +3926,12 @@
    "fight": true,
    "size": {
     "w": [
-     13,
-     16
+     9,
+     12
     ],
     "d": [
-     13,
-     17
+     9,
+     13
     ],
     "h": [
      3.5,
@@ -3668,7 +3961,7 @@
       "along": "v",
       "n": [
        2,
-       3
+       2
       ],
       "span": 0.6
      },
@@ -3685,7 +3978,7 @@
       "along": "v",
       "n": [
        2,
-       3
+       2
       ],
       "span": 0.6
      },
@@ -3711,7 +4004,7 @@
     },
     {
      "at": [
-      0.5,
+      0.2,
       0.0
      ],
      "facing": "s",
@@ -3725,15 +4018,16 @@
      ],
      "facing": "n",
      "anchor": "wall:s",
+     "min_side": 11.0,
      "prop": "desk"
     },
     {
      "at": [
       0.8,
-      1.0
+      0.0
      ],
-     "facing": "n",
-     "anchor": "wall:s",
+     "facing": "s",
+     "anchor": "wall:n",
      "prop": "lantern_post"
     }
    ],
@@ -3741,7 +4035,7 @@
     {
      "at": [
       0.8,
-      0.97
+      0.03
      ],
      "kind": "lantern",
      "h": 2.0
@@ -3806,12 +4100,14 @@
      ],
      "add": [
       {
-       "at": "wall",
+       "at": [
+        0.8,
+        1.0
+       ],
+       "facing": "n",
+       "anchor": "wall:s",
+       "min_side": 11.0,
        "prop": "rubble"
-      },
-      {
-       "at": "wall",
-       "prop": "collapsed_beam"
       }
      ]
     },
@@ -3835,12 +4131,18 @@
      "bandits": {
       "add": [
        {
-        "at": "wall",
-        "prop": "bedroll"
+        "at": [
+         0.8,
+         1.0
+        ],
+        "facing": "n",
+        "anchor": "wall:s",
+        "min_side": 11.0,
+        "prop": "campfire"
        },
        {
         "at": "wall",
-        "prop": "cage"
+        "prop": "bedroll"
        }
       ]
      },
@@ -3849,30 +4151,45 @@
        {
         "at": [
          0.5,
-         0.5
+         0.55
         ],
         "facing": "n",
         "prop": "ritual_circle"
        },
        {
-        "at": "wall",
-        "prop": "candles"
+        "at": [
+         0.8,
+         1.0
+        ],
+        "facing": "n",
+        "anchor": "wall:s",
+        "min_side": 11.0,
+        "prop": "idol"
        },
        {
         "at": "wall",
-        "prop": "idol"
+        "prop": "candles"
        }
+      ],
+      "remove": [
+       "banner"
       ]
      },
      "goblins": {
       "add": [
        {
-        "at": "wall",
-        "prop": "bone_midden"
+        "at": [
+         0.8,
+         1.0
+        ],
+        "facing": "n",
+        "anchor": "wall:s",
+        "min_side": 11.0,
+        "prop": "sack_pile"
        },
        {
         "at": "wall",
-        "prop": "sack_pile"
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -3907,7 +4224,7 @@
      ]
     }
    ],
-   "doc": "The cells, as far from the gate as the keep allows: barred cells down both walls, chains, the stocks, the jailer's desk by the door."
+   "doc": "The cells, as far from the gate as the keep allows: barred cells down both walls, chains, the stocks, the jailer's desk by the door once the room is wide."
   },
   {
    "id": "ruin_ransom_cell",
@@ -3923,16 +4240,16 @@
    "fight": true,
    "size": {
     "w": [
-     16,
-     22
+     9,
+     12
     ],
     "d": [
-     16,
-     22
+     9,
+     12
     ],
     "h": [
      4,
-     7
+     6
     ]
    },
    "mirror": true,
@@ -3954,35 +4271,28 @@
    "props": [
     {
      "at": [
-      0.25,
+      0.15,
       0.0
      ],
      "facing": "s",
      "anchor": "wall:n",
-     "prop": "cage"
-    },
-    {
-     "at": [
-      0.75,
-      0.0
-     ],
-     "facing": "s",
-     "anchor": "wall:n",
+     "min_side": 11.0,
      "prop": "cage"
     },
     {
      "at": [
       0.0,
-      0.5
+      0.8
      ],
      "facing": "e",
      "anchor": "wall:w",
+     "min_side": 11.0,
      "prop": "cage"
     },
     {
      "at": [
       1.0,
-      0.35
+      0.45
      ],
      "facing": "w",
      "anchor": "wall:e",
@@ -3991,7 +4301,7 @@
     {
      "at": [
       1.0,
-      0.7
+      0.8
      ],
      "facing": "w",
      "anchor": "wall:e",
@@ -3999,7 +4309,7 @@
     },
     {
      "at": [
-      0.5,
+      0.78,
       0.0
      ],
      "facing": "s",
@@ -4013,33 +4323,35 @@
      ],
      "facing": "n",
      "anchor": "wall:s",
+     "min_side": 11.0,
      "prop": "table"
     },
     {
      "at": [
-      0.0,
-      0.85
+      0.3,
+      0.0
      ],
-     "facing": "e",
-     "anchor": "wall:w",
+     "facing": "s",
+     "anchor": "wall:n",
      "prop": "chest"
     },
     {
      "at": [
       0.0,
-      0.2
+      0.4
      ],
      "facing": "e",
      "anchor": "wall:w",
+     "min_side": 11.0,
      "prop": "campfire"
     },
     {
      "at": [
-      0.8,
-      1.0
+      0.55,
+      0.0
      ],
-     "facing": "n",
-     "anchor": "wall:s",
+     "facing": "s",
+     "anchor": "wall:n",
      "prop": "lantern_post"
     }
    ],
@@ -4047,15 +4359,15 @@
     {
      "at": [
       0.04,
-      0.2
+      0.4
      ],
      "kind": "campfire",
      "h": 0.5
     },
     {
      "at": [
-      0.8,
-      0.97
+      0.55,
+      0.03
      ],
      "kind": "lantern",
      "h": 2.0
@@ -4076,14 +4388,14 @@
    "cover": [
     {
      "at": [
-      0.25,
-      0.06
+      0.78,
+      0.04
      ],
-     "kind": "high"
+     "kind": "low"
     },
     {
      "at": [
-      0.75,
+      0.15,
       0.06
      ],
      "kind": "high"
@@ -4115,17 +4427,17 @@
    "loot": [
     {
      "at": [
-      0.06,
-      0.85
+      0.3,
+      0.08
      ],
      "kind": "chest"
     },
     {
      "at": [
-      0.25,
-      0.15
+      0.9,
+      0.6
      ],
-     "kind": "cage"
+     "kind": "stall"
     }
    ],
    "clue_spots": [
@@ -4146,12 +4458,14 @@
      ],
      "add": [
       {
-       "at": "wall",
+       "at": [
+        0.45,
+        0.0
+       ],
+       "facing": "s",
+       "anchor": "wall:n",
+       "min_side": 11.0,
        "prop": "rubble"
-      },
-      {
-       "at": "wall",
-       "prop": "collapsed_beam"
       }
      ]
     },
@@ -4175,12 +4489,14 @@
      "bandits": {
       "add": [
        {
-        "at": "wall",
+        "at": [
+         0.45,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
         "prop": "campfire"
-       },
-       {
-        "at": "wall",
-        "prop": "loot_pile"
        },
        {
         "at": "wall",
@@ -4193,30 +4509,45 @@
        {
         "at": [
          0.5,
-         0.5
+         0.55
         ],
         "facing": "n",
         "prop": "ritual_circle"
        },
        {
-        "at": "wall",
+        "at": [
+         0.45,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
         "prop": "idol"
        },
        {
         "at": "wall",
         "prop": "candles"
        }
+      ],
+      "remove": [
+       "banner"
       ]
      },
      "goblins": {
       "add": [
        {
-        "at": "wall",
-        "prop": "bone_midden"
+        "at": [
+         0.45,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "sack_pile"
        },
        {
         "at": "wall",
-        "prop": "sack_pile"
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -4237,11 +4568,12 @@
      "add": [
       {
        "at": [
-        1.0,
-        0.9
+        0.85,
+        1.0
        ],
-       "facing": "w",
-       "anchor": "wall:e",
+       "facing": "e",
+       "anchor": "wall:s",
+       "min_side": 11.0,
        "prop": "bed"
       },
       {
@@ -4251,7 +4583,7 @@
      ]
     }
    ],
-   "doc": "Where the band keeps the people worth a ransom: cages and barred stalls round a guard fire, the letters on the table."
+   "doc": "Where the band keeps the people worth a ransom: barred stalls, the stocks, a chest of their goods; cages round a guard fire and the letters on the table once the room is wide."
   },
   {
    "id": "ruin_collapsed_wing",
@@ -4489,16 +4821,16 @@
    "fight": true,
    "size": {
     "w": [
-     13,
-     15
+     9,
+     12
     ],
     "d": [
-     13,
-     15
+     9,
+     12
     ],
     "h": [
      3.5,
-     5
+     4.5
     ]
    },
    "mirror": true,
@@ -4516,16 +4848,16 @@
     {
      "at": [
       0.0,
-      0.25
+      0.15
      ],
-     "facing": "e",
+     "facing": "n",
      "anchor": "wall:w",
      "prop": "bed"
     },
     {
      "at": [
       0.0,
-      0.6
+      0.8
      ],
      "facing": "e",
      "anchor": "wall:w",
@@ -4533,7 +4865,7 @@
     },
     {
      "at": [
-      0.5,
+      0.78,
       0.0
      ],
      "facing": "s",
@@ -4556,6 +4888,7 @@
      ],
      "facing": "w",
      "anchor": "wall:e",
+     "min_side": 11.0,
      "prop": "map_table"
     },
     {
@@ -4565,6 +4898,7 @@
      ],
      "facing": "w",
      "anchor": "wall:e",
+     "min_side": 11.0,
      "prop": "weapon_rack"
     },
     {
@@ -4578,7 +4912,7 @@
     },
     {
      "at": [
-      0.8,
+      0.5,
       0.0
      ],
      "facing": "s",
@@ -4589,7 +4923,7 @@
    "lights": [
     {
      "at": [
-      0.8,
+      0.5,
       0.03
      ],
      "kind": "candles",
@@ -4611,8 +4945,8 @@
    "cover": [
     {
      "at": [
-      0.9,
-      0.4
+      0.06,
+      0.15
      ],
      "kind": "low"
     }
@@ -4639,15 +4973,15 @@
    "loot": [
     {
      "at": [
-      0.5,
-      0.1
+      0.78,
+      0.08
      ],
      "kind": "desk"
     },
     {
      "at": [
       0.08,
-      0.6
+      0.8
      ],
      "kind": "chest"
     }
@@ -4655,7 +4989,7 @@
    "clue_spots": [
     {
      "at": [
-      0.5,
+      0.78,
       0.05
      ],
      "kind": "orders"
@@ -4677,12 +5011,14 @@
      ],
      "add": [
       {
-       "at": "wall",
+       "at": [
+        0.0,
+        0.5
+       ],
+       "facing": "e",
+       "anchor": "wall:w",
+       "min_side": 11.0,
        "prop": "rubble"
-      },
-      {
-       "at": "wall",
-       "prop": "collapsed_beam"
       }
      ]
     },
@@ -4706,12 +5042,14 @@
      "bandits": {
       "add": [
        {
-        "at": "wall",
+        "at": [
+         0.0,
+         0.5
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
         "prop": "campfire"
-       },
-       {
-        "at": "wall",
-        "prop": "loot_pile"
        },
        {
         "at": "wall",
@@ -4730,7 +5068,13 @@
         "prop": "ritual_circle"
        },
        {
-        "at": "wall",
+        "at": [
+         0.0,
+         0.5
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
         "prop": "idol"
        },
        {
@@ -4745,12 +5089,18 @@
      "goblins": {
       "add": [
        {
-        "at": "wall",
-        "prop": "bone_midden"
+        "at": [
+         0.0,
+         0.5
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "sack_pile"
        },
        {
         "at": "wall",
-        "prop": "sack_pile"
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -4770,13 +5120,19 @@
      "weight": 1,
      "add": [
       {
-       "at": "wall",
+       "at": [
+        0.2,
+        1.0
+       ],
+       "facing": "n",
+       "anchor": "wall:s",
+       "min_side": 11.0,
        "prop": "loot_pile"
       }
      ]
     }
    ],
-   "doc": "The lieutenant's room, the old steward's chamber: a real bed, a desk with the chief's orders, the map of the roads they rob."
+   "doc": "The lieutenant's room, the old steward's chamber: a real bed, a desk with the chief's orders, the map of the roads they rob on its table once the room is wide."
   },
   {
    "id": "ruin_chieftain_hall",
@@ -4792,16 +5148,16 @@
    "fight": true,
    "size": {
     "w": [
-     22,
-     28
+     13,
+     16
     ],
     "d": [
-     22,
-     30
+     13,
+     16
     ],
     "h": [
-     7,
-     10
+     5,
+     6
     ]
    },
    "mirror": true,
@@ -4828,27 +5184,31 @@
     {
      "at": [
       0.5,
-      0.04
+      0.0
      ],
      "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 14.5,
      "prop": "throne"
     },
     {
      "at": [
-      0.22,
+      0.2,
       0.0
      ],
      "facing": "s",
      "anchor": "wall:n",
+     "min_side": 14.0,
      "prop": "loot_pile"
     },
     {
      "at": [
-      0.78,
+      0.8,
       0.0
      ],
      "facing": "s",
      "anchor": "wall:n",
+     "min_side": 14.0,
      "prop": "loot_pile"
     },
     {
@@ -4889,6 +5249,15 @@
     },
     {
      "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "banner"
+    },
+    {
+     "at": [
       0.0,
       0.55
      ],
@@ -4907,11 +5276,12 @@
     },
     {
      "at": [
-      0.15,
-      1.0
+      0.0,
+      0.2
      ],
-     "facing": "n",
-     "anchor": "wall:s",
+     "facing": "e",
+     "anchor": "wall:w",
+     "min_side": 14.5,
      "prop": "cage"
     },
     {
@@ -4921,38 +5291,45 @@
      ],
      "facing": "n",
      "anchor": "wall:s",
+     "min_side": 14.0,
      "prop": "chest"
     },
     {
      "at": [
-      0.1,
-      0.3
+      0.06,
+      0.0
      ],
-     "facing": "n",
+     "facing": "s",
+     "anchor": "wall:n",
      "prop": "pillar"
     },
     {
      "at": [
-      0.9,
-      0.3
+      0.94,
+      0.0
      ],
-     "facing": "n",
+     "facing": "s",
+     "anchor": "wall:n",
      "prop": "pillar"
     },
     {
      "at": [
-      0.1,
-      0.7
+      0.06,
+      1.0
      ],
      "facing": "n",
+     "anchor": "wall:s",
+     "min_side": 14.5,
      "prop": "pillar"
     },
     {
      "at": [
-      0.9,
-      0.7
+      0.94,
+      1.0
      ],
      "facing": "n",
+     "anchor": "wall:s",
+     "min_side": 14.5,
      "prop": "pillar"
     }
    ],
@@ -4989,31 +5366,31 @@
    "cover": [
     {
      "at": [
-      0.1,
-      0.3
+      0.06,
+      0.04
      ],
      "kind": "high"
     },
     {
      "at": [
-      0.9,
-      0.3
+      0.94,
+      0.04
      ],
      "kind": "high"
     },
     {
      "at": [
-      0.1,
-      0.7
+      0.04,
+      0.55
      ],
-     "kind": "high"
+     "kind": "low"
     },
     {
      "at": [
-      0.9,
-      0.7
+      0.96,
+      0.55
      ],
-     "kind": "high"
+     "kind": "low"
     }
    ],
    "patrol": [
@@ -5034,14 +5411,14 @@
     {
      "at": [
       0.06,
-      0.3
+      0.08
      ],
      "kind": "behind_pillar"
     },
     {
      "at": [
       0.94,
-      0.7
+      0.08
      ],
      "kind": "behind_pillar"
     }
@@ -5049,7 +5426,7 @@
    "loot": [
     {
      "at": [
-      0.22,
+      0.2,
       0.1
      ],
      "kind": "loot_pile"
@@ -5081,11 +5458,7 @@
      "add": [
       {
        "at": "wall",
-       "prop": "rubble"
-      },
-      {
-       "at": "wall",
-       "prop": "collapsed_beam"
+       "prop": "bones_named"
       }
      ]
     },
@@ -5109,12 +5482,14 @@
      "bandits": {
       "add": [
        {
-        "at": "wall",
+        "at": [
+         0.3,
+         1.0
+        ],
+        "facing": "n",
+        "anchor": "wall:s",
+        "min_side": 14.5,
         "prop": "campfire"
-       },
-       {
-        "at": "wall",
-        "prop": "loot_pile"
        },
        {
         "at": "wall",
@@ -5133,7 +5508,13 @@
         "prop": "ritual_circle"
        },
        {
-        "at": "wall",
+        "at": [
+         0.3,
+         1.0
+        ],
+        "facing": "n",
+        "anchor": "wall:s",
+        "min_side": 14.5,
         "prop": "idol"
        },
        {
@@ -5148,12 +5529,18 @@
      "goblins": {
       "add": [
        {
-        "at": "wall",
-        "prop": "bone_midden"
+        "at": [
+         0.3,
+         1.0
+        ],
+        "facing": "n",
+        "anchor": "wall:s",
+        "min_side": 14.5,
+        "prop": "sack_pile"
        },
        {
         "at": "wall",
-        "prop": "sack_pile"
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -5176,13 +5563,18 @@
      ],
      "add": [
       {
-       "at": "wall",
+       "at": [
+        0.0,
+        0.82
+       ],
+       "facing": "e",
+       "anchor": "wall:w",
        "prop": "palisade"
       }
      ]
     }
    ],
-   "doc": "The chief's hall in the old keep's great room: a chair on the dais flanked by the best of the loot, the band's colours on the pillars."
+   "doc": "The chief's hall in the old keep's great room: the dais between braziers under the band's colours, pillars at the corners; the chief's chair, the best of the loot, a cage and a chest once the hall is wide."
   },
   {
    "id": "ruin_cellar_stair",
@@ -5435,8 +5827,8 @@
      9
     ],
     "d": [
-     10,
-     14
+     9,
+     13
     ],
     "h": [
      3,
@@ -5673,12 +6065,12 @@
    "fight": true,
    "size": {
     "w": [
-     13,
-     16
+     9,
+     12
     ],
     "d": [
-     13,
-     16
+     9,
+     12
     ],
     "h": [
      4,
@@ -5704,11 +6096,12 @@
    "props": [
     {
      "at": [
-      0.5,
+      0.18,
       0.0
      ],
      "facing": "s",
      "anchor": "wall:n",
+     "min_side": 10.5,
      "prop": "well"
     },
     {
@@ -5723,16 +6116,17 @@
     {
      "at": [
       0.0,
-      0.4
+      0.5
      ],
      "facing": "e",
      "anchor": "wall:w",
+     "min_side": 11.0,
      "prop": "basin"
     },
     {
      "at": [
       1.0,
-      0.35
+      0.3
      ],
      "facing": "w",
      "anchor": "wall:e",
@@ -5741,7 +6135,7 @@
     {
      "at": [
       1.0,
-      0.5
+      0.72
      ],
      "facing": "w",
      "anchor": "wall:e",
@@ -5749,17 +6143,17 @@
     },
     {
      "at": [
-      0.0,
-      0.7
+      0.77,
+      0.0
      ],
-     "facing": "e",
-     "anchor": "wall:w",
+     "facing": "s",
+     "anchor": "wall:n",
      "prop": "feed_trough"
     },
     {
      "at": [
       1.0,
-      0.8
+      0.88
      ],
      "facing": "w",
      "anchor": "wall:e",
@@ -5770,7 +6164,7 @@
     {
      "at": [
       0.97,
-      0.8
+      0.88
      ],
      "kind": "lantern",
      "h": 2.0
@@ -5791,8 +6185,8 @@
    "cover": [
     {
      "at": [
-      0.5,
-      0.06
+      0.77,
+      0.04
      ],
      "kind": "low"
     }
@@ -5819,8 +6213,8 @@
    "loot": [
     {
      "at": [
-      0.5,
-      0.15
+      0.18,
+      0.12
      ],
      "kind": "well_bucket"
     }
@@ -5828,7 +6222,7 @@
    "clue_spots": [
     {
      "at": [
-      0.5,
+      0.18,
       0.05
      ],
      "kind": "rope_down_the_well"
@@ -5843,12 +6237,14 @@
      ],
      "add": [
       {
-       "at": "wall",
+       "at": [
+        0.0,
+        0.8
+       ],
+       "facing": "e",
+       "anchor": "wall:w",
+       "min_side": 11.0,
        "prop": "rubble"
-      },
-      {
-       "at": "wall",
-       "prop": "collapsed_beam"
       }
      ]
     },
@@ -5872,12 +6268,14 @@
      "bandits": {
       "add": [
        {
-        "at": "wall",
+        "at": [
+         0.0,
+         0.8
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
         "prop": "campfire"
-       },
-       {
-        "at": "wall",
-        "prop": "loot_pile"
        },
        {
         "at": "wall",
@@ -5896,7 +6294,13 @@
         "prop": "ritual_circle"
        },
        {
-        "at": "wall",
+        "at": [
+         0.0,
+         0.8
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
         "prop": "idol"
        },
        {
@@ -5911,12 +6315,18 @@
      "goblins": {
       "add": [
        {
-        "at": "wall",
-        "prop": "bone_midden"
+        "at": [
+         0.0,
+         0.8
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "sack_pile"
        },
        {
         "at": "wall",
-        "prop": "sack_pile"
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -5937,6 +6347,16 @@
      "add": [
       {
        "at": "wall",
+       "prop": "bones_named"
+      },
+      {
+       "at": [
+        1.0,
+        0.5
+       ],
+       "facing": "w",
+       "anchor": "wall:e",
+       "min_side": 11.0,
        "prop": "bone_pile"
       }
      ],
@@ -5945,7 +6365,7 @@
      ]
     }
    ],
-   "doc": "The keep's well house, the water that made a siege bearable: the well head, a trough, barrels being filled."
+   "doc": "The keep's well house, the water that made a siege bearable: a trough, barrels being filled, the well head in its corner once the house is wide."
   }
  ]
 }
