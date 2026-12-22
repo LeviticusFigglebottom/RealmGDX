@@ -416,7 +416,7 @@ func _setup_roads() -> void:
 		if bool(bg["basin"]):
 			continue
 		var rec := {"pos": bg["pos"], "dir": (bg["dir"] as Vector2).normalized(), "half_len": float(bg["length_m"]) * 0.5,
-			"half_width": float(bg["half_width"]), "deck_y": float(bg["deck_y"]), "water_y": float(bg["water_y"]), "id": String(bg["id"])}
+			"half_width": float(bg["half_width"]), "deck_y": ceilf(float(bg["deck_y"]) * 4.0) * 0.25, "water_y": float(bg["water_y"]), "id": String(bg["id"])}
 		bridges.append(rec)
 		if not bridge_by_road.has(String(bg["road"])):
 			bridge_by_road[String(bg["road"])] = []
@@ -979,7 +979,11 @@ static func plan_for(session: Object, settlement_id: int, seed_v: int, opts: Dic
 			var over: Dictionary = {}
 			if gs is Object and (gs as Object).get("config_overrides") is Dictionary:
 				over = (gs as Object).get("config_overrides")
-			var p := make_plan(seed_v, (ch as Object).call(&"get_settlements"), settlement_id, over)
+			var rows: Array = (ch as Object).call(&"get_settlements")
+			var lay := RegionLay.register(session)            # the numbers this journey's country was first laid from
+			if lay != null:
+				rows = lay.rows(RegionLay.key_of(seed_v, settlement_id), rows)
+			var p := make_plan(seed_v, rows, settlement_id, over)
 			if not p.has("error"):
 				return p
 			push_warning("region plan from the journey failed (%s); planning from the seed alone" % str(p["error"]))
