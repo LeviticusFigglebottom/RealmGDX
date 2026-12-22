@@ -7,6 +7,8 @@ extends RefCounted
 ##
 ## Pure: a function of the design, the point, its lattice cell and the page seed. Any thread.
 
+const SHORE := {"reed_clump": 3, "rocks": 1}      # what lines the water where a biome names nothing ("shore")
+
 var design: RegionDesign
 var data := {}
 var salt := 17
@@ -37,7 +39,7 @@ func _init(p_design: RegionDesign, p_data: Dictionary) -> void:
 		if e is Dictionary:
 			var ed := _prepare(e)
 			entries.append(ed)
-			for key in ["trees", "under", "rocks", "waterside"]:
+			for key in ["trees", "under", "rocks", "waterside", "shore"]:
 				for v: String in (ed[key] as Array)[0]:
 					seen[v] = true
 		else:
@@ -62,7 +64,10 @@ static func _h2(ix: int, iz: int, s: int) -> float:
 ## Lists as [names, cumulative weights] for weighted draws.
 static func _prepare(e: Dictionary) -> Dictionary:
 	var out := e.duplicate()
-	for key in ["trees", "under", "rocks", "waterside"]:
+	if not e.has("shore"):
+		e = e.duplicate()
+		e["shore"] = SHORE
+	for key in ["trees", "under", "rocks", "waterside", "shore"]:
 		var src: Dictionary = e.get(key, {})
 		var ks: Array = src.keys()
 		ks.sort()
@@ -161,6 +166,11 @@ func choose(x: float, z: float, gi: int, gj: int, s: int, b: Dictionary, road: f
 		var v := _draw(e["waterside"] if waterside else e["trees"], clampf(u, 0.0, 0.9999))
 		return [v, true] if v != "" else [""]
 	var p_under := (fw * 0.30 + (0.10 if copse > 0.7 else 0.012) + rw * 0.05) * float(e.get("under_mul", 1.0)) + float(e.get("under_add", 0.0))
+	if float(b.get("reed_weight", 0.0)) > 0.25:
+		# Along the water: reeds in stands and a stone here and there, so a bank is never a bare lip.
+		var stand := ValleyLandscapeBuilder._vnoise(x * 0.16 + 6.0, z * 0.16 - 2.0, s + 241)
+		if roll < p_tree + (0.42 if stand > 0.52 else 0.07) * flora_k:
+			return [_draw(e["shore"], _h2(gi, gj, s + 10)), false]
 	if flora_k != 1.0:
 		p_under *= flora_k
 	if roll < p_tree + p_under:
