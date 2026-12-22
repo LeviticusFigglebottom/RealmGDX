@@ -1983,7 +1983,7 @@ func _present_card(v: Dictionary, mechs: Dictionary) -> void:
 				else "An iron-bound coffer behind five seals. Each answers to something in this room."
 			spec["facts"] = [{"k": "The seals", "v": "all five broken" if open_now else "%d of 5 broken" % int(v.get("locks_engaged_count", 0))}]
 			for r_v: Variant in got:
-				(spec["facts"] as Array).append({"k": "In your pack", "v": "%s, worth %d copper" % [String((r_v as Dictionary)["label"]), int((r_v as Dictionary)["value_pence"])]})
+				(spec["facts"] as Array).append({"k": "In your pack", "v": "%s, worth %d copper" % [String(GearCatalog.thing_row(String((r_v as Dictionary)["item_id"])).get("name", (r_v as Dictionary)["label"])), int((r_v as Dictionary)["value_pence"])]})
 			for row: Array in [["rune_dial_obelisk", "The rune dial"], ["counterweight_portcullis", "The portcullis"], ["floodgate_sluice_cistern", "The sluice"], ["brazier_mirror_relay", "The mirrors"], ["acoustic_bell_flagstones", "The bell stones"]]:
 				(spec["choices"] as Array).append(["go:" + String(row[0]), row[1], "Its seal is broken" if solved.call(row[0]) else "Its seal holds"])
 	if _card_mech != "":
