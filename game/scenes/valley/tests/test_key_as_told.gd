@@ -5,7 +5,7 @@ extends SceneTree
 ##   KT2  where the words "Rest at the Tavern" stand, E asks: a card with the price and the hour he wakes; "Not now"
 ##        and Esc cost nothing
 ##   KT3  "sleep" takes the room's price once and he wakes at the hour the card named
-##   KT4  a purse too light for the room cannot press "sleep"
+##   KT4  by day no bed is offered; by night a purse too light for the room cannot press "sleep"
 ##   KT5  all round the Flagon's door, the forge and the barrow's stair, 1 to 9 m out: wherever the HUD is empty, E changes
 ##        nothing (hour, purse, goods, windows, above or below ground)
 ##   KT6  the smithy and the barrow still answer where their words stand; below, the HUD names the way out and E takes it
@@ -141,15 +141,22 @@ func _run() -> void:
 	_ok("KT3", slept and _purse() == c2 - rate and _tick() > t2 and hour == 7 * 60 and _card() == null, "he sleeps when he says so: one price, awake at the hour named",
 		"%d -> %d copper, %d min on, %02d:%02d" % [c2, _purse(), _tick() - t2, hour / 60, hour % 60])
 
+	await _stand(door + out * 2.4, door)
+	await _key(KEY_E)
+	_ok("KT4", _card() != null and _card().call(&"choice_button", "sleep") == null, "by day the card offers no bed (ValleyRest: rooms are let by night)", _state())
+	await _choose("leave")
+	ValleyOrientation.pass_minutes(lv, 12 * 60)          # to 19:00: the rooms are let again
 	var have := _purse()
 	(lv.session.surfaces._players[0] as Dictionary)["coin"] = rate - 1
 	await _stand(door + out * 2.4, door)
 	await _key(KEY_E)
-	var shut := _card() != null and (_card().call(&"choice_button", "sleep") as Button).disabled
+	var bed := _card().call(&"choice_button", "sleep") as Button if _card() != null else null
+	var shut := bed != null and bed.disabled
 	_ok("KT4", shut, "a purse of %d cannot press sleep" % (rate - 1), _state())
 	await _choose("leave")
 	(lv.session.surfaces._players[0] as Dictionary)["coin"] = have
 	await _clear()
+	ValleyOrientation.pass_minutes(lv, 12 * 60)          # to 07:00, the forge's working day
 
 	var forge: Vector3 = lv.world.smithy_pos
 	var stair := lv.world.world_pos(Vector3(lv.world.anchors.dungeon_portal))
