@@ -1,13 +1,13 @@
 # Cloud DB -> lead status (dungeon kinds and sizes, bosses, loot, difficulty, life after)
 
 ## Now
-Updated 2026-12-22 10:30 UTC. Session started; base merged and pushed.
+Updated 2026-12-22 11:40 UTC. Session started; base merged and pushed.
 
 | Part | Branch | Commit | State | Gates | PC must look at |
 |---|---|---|---|---|---|
 | base | `claude/cloud-db-all` | `18a1dfb3` | base: `cloud-u-all` + `cloud-z-all` + `overhaul-integration` + `prod-dungeons-wide` + `cloud-s-blueprints`, all merged clean | Linux toolchain OK; data_tools_ci 80/80; site suites 7/8 (below) | SM8 orphan, below |
 | 1 kinds and sizes | `claude/cloud-db-kinds` | - | WIP | - | - |
-| 2 bosses | `claude/cloud-db-bosses` | - | WIP | - | - |
+| 2 bosses | `claude/cloud-db-bosses` (merged into `claude/cloud-db-all`) | `c1cd37b4` | done, not READY until fresh-merge gates | test_db_bosses_unit 21/21, test_db_bosses_e2e 10/10, mount 19/19, story 76/76, boss_encounters 25/25, lints clean | BOSSES.md: slot 1 Black Wenna (survivor, intro, phase 2 side doors and escort, phase 3 fire), slot 3 Quorrin the lich (ward anchors, falling stones) |
 | 3 loot | `claude/cloud-db-loot` (merged into `claude/cloud-db-all` @ `4f9390e0`) | `f2e6d2d3` | done, not READY until fresh-merge gates | test_db_loot_rules 15/15, test_db_loot_roller 15/15, test_db_loot_reach 8/8, loot_lint pytest 22/22, lints clean | LOOT.md photo list: reward toast L0R05 slot 1, boss toast L0R03, keepsake returned to Orin Forge, set ward line |
 | 4 difficulty | `claude/cloud-db-difficulty` (merged into `claude/cloud-db-all`) | `5da9e4c8` | done, not READY until fresh-merge gates | test_delve_settings 65/65, test_delve_e2e 22/22 (also green on the merge with part 5), config_reach 0 errors, lints clean | **`chronicle/src/knob_ids.h` changed (new knob `dungeon.delve_setting`, id 324): the PC rebuilds the DLLs.** New Journey row "The places below"; two-line mouth prompt |
 | 5 life after | `claude/cloud-db-after` (merged into `claude/cloud-db-all`) | `2bbac420` | done, not READY until the fresh-merge gates | test_db_site_after 36/36, test_db_after_reach 21/21, live_backend 8/8; datalint, save_audit, theme_lint, raw_rng, l10n strict, input strict, config_reach, fork_drift all clean | `docs/cloud/db/AFTER.md` photo list: a guarded mouth (brazier, guard), a resettled mine (lamps, cart), spoil heaps at a looted barrow, cold mist at a haunted crypt |
@@ -25,6 +25,13 @@ Updated 2026-12-22 10:30 UTC. Session started; base merged and pushed.
   player or the pager's blocks are not freed or parented when the test counts orphans. DB does not loosen SM8.
 
 ## Log
+- 2026-12-22 11:40 UTC: part 2 (bosses) done and merged: 23 bosses keyed by kind/faction/body (`data/dungeons/db/bosses.json`),
+  2-3 phases each with tells and room actions (adds, dark, collapse, flood, fire, ward), a weakness learnt from a rumour,
+  a book (loot's `book_teaches`), a survivor or a record in the level; other ways out (bargain, spare, leave, seal and
+  starve) saved; named kills reach BossEncounterSim (one owner of named bosses and relics; relics claim through loot's
+  uniques registry; prefix "Wyrmbane" renamed "Wyrmsorrow"); the dragon over its towns (prices x1.15 at most, 3 towns,
+  raid days, news). DB lead fix on `cloud-db-all`: a site re-cleared after life after retook it paid the first
+  bounty again (250 cp); now the town's thanks, 40 cp (`after_rules.json` caps), checked by AR8 with a planted fault.
 - 2026-12-22 10:30 UTC: parts 3 (loot) and 4 (difficulty) done and merged into `claude/cloud-db-all` with part 5.
   Difficulty: knob `dungeon.delve_setting` (Lantern lit, Wayfarer = as before, Old blood, No quarter) changes foes'
   wits, numbers, damage, tells and supplies, never health; reading at the mouth; party scaling; a fall below becomes
