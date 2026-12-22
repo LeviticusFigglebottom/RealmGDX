@@ -63,6 +63,7 @@ var side := &"right"             # the side of the cut in hand
 var last := {}                   # what the last blow met
 var _seg := []                   # the shaft last tick [butt, point]
 var _announced := false
+var _spent := false              # the lance has struck and is not up again yet
 var _wait_t := 0.0
 var _swing := -1                 # the FSM swing whose end is still to be told
 var _landed := -1
@@ -151,6 +152,8 @@ func look(yaw: float, pitch: float) -> void:
 
 ## The attack key. True: the lance took it (nothing for the body's own blow to do).
 func press() -> bool:
+	if _spent:
+		return true                      # (it has just struck: it is lifted before it strikes again, however fast he presses)
 	if hafted() and lance_down > 0.35 and hb.speed >= BRACE_MPS:
 		brace_t = BRACE_S
 		return true
@@ -257,6 +260,7 @@ func _turn(dt: float) -> void:
 func _tick_lance(dt: float) -> void:
 	var seg: Array = rider.weapon_segment() if rider.weapon != null and is_instance_valid(rider.weapon) else []
 	if not hafted():
+		_spent = false
 		lance_down = 0.0
 		brace_t = 0.0
 		_seg = []
@@ -270,6 +274,8 @@ func _tick_lance(dt: float) -> void:
 	if not on and brace_t <= 0.0:
 		_announced = false
 	lance_down = move_toward(lance_down, 1.0 if on or brace_t > 0.0 else 0.0, dt / (LOWER_S if on or brace_t > 0.0 else RAISE_S))
+	if lance_down < 0.3:
+		_spent = false
 	# The point is led onto the man in her way.
 	var row := _in_the_way()
 	var want := Vector2(0.0, 0.10)
@@ -361,6 +367,7 @@ func _strike(row: Dictionary, point: Vector3) -> void:
 	brace_t = 0.0
 	run_up = 0.0
 	_announced = false
+	_spent = true
 	shock = 1.0
 	hb.checked(SHOCK_SPEED)
 	var res: Dictionary = land_lance.call(row, point, speed) if land_lance.is_valid() else {"hit": true, "target_id": String(row.get("id", "")), "damage": 0.0}
