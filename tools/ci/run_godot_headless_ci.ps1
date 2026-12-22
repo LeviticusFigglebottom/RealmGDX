@@ -371,6 +371,14 @@ $godotSuites = @(
     @{ Name = "test_villain_roll"; Script = "res://tests/wild/test_villain_roll.gd" },
     # Cloud Y part 2: villains from New Journey by player commands (board, lookout, patrol, resistance, fight, save).
     @{ Name = "test_villains_journey"; Script = "res://tests/wild/test_villains_journey.gd" },
+    # Cloud MQ: the great lines are sound (8-12 stages, 3+ endings, all reachable), with 9 planted faults (seconds).
+    @{ Name = "test_story_lines"; Script = "res://tests/stories/test_story_lines.gd" },
+    # Cloud MQ: the story engine on a real Chronicle: casting, one lead at a time, clocks, the world's answers, save (about 15 s).
+    @{ Name = "test_story_engine"; Script = "res://tests/stories/test_story_engine.gd" },
+    # Cloud MQ: a great line from New Journey by player commands (the Flagon, the green, the hall, the bridge, the singer, save).
+    @{ Name = "test_stories_journey"; Script = "res://tests/stories/test_stories_journey.gd" },
+    # Cloud MQ: bots play every branch of the seven lines in three presets, with saves, cast deaths, a year later (about 4 min).
+    @{ Name = "test_story_bots"; Script = "res://tests/stories/test_story_bots.gd" },
     # Cloud U parts 2/3: life beside the road and animals crossing it, pure model (mean, hour, season, war, fair, bounds; seconds).
     @{ Name = "test_wayside_model"; Script = "res://tests/wayside/test_wayside_model.gd" },
     # Cloud U parts 2/3: from New Journey, walk every road, ask, rest, a hanging, war, animals crossing and fleeing, save (about 3 min).

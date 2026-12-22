@@ -1,0 +1,308 @@
+{
+  "schema": "realm-story-line/1",
+  "id": "guilds",
+  "title": "The Guilds and the Knife",
+  "summary": "Money, crime and who really runs {home}: the guild and the Knife turn out to be one purse, and the reeve is paid by both.",
+  "lead": {"priority": 45},
+  "requires": [],
+  "material": "forge_iron",
+  "orphan": "knife_rules",
+  "args": {
+    "guild": "the Scale Guild",
+    "knife": "the Knife",
+    "box": "the guild strongbox"
+  },
+  "roles": {
+    "pip": {"rule": "figure:child", "label": "the cutpurse", "no_recast": true,
+      "look": {"role": "child", "wealth": "poor"}, "pose": "idle_look"},
+    "smith": {"rule": "honest_merchant", "fallback": "figure:townsfolk", "label": "the craftsman", "no_recast": true,
+      "look": {"role": "artisan", "wealth": "poor"}, "holds": "hammer"},
+    "master": {"rule": "merchant", "fallback": "figure:merchant", "label": "the guild master",
+      "look": {"role": "merchant", "wealth": "rich"}},
+    "boss": {"rule": "criminal", "fallback": "figure:criminal", "label": "the Knife",
+      "look": {"role": "criminal", "wealth": "comfortable"}},
+    "reeve": {"rule": "official", "fallback": "figure:official", "label": "the reeve",
+      "look": {"role": "official", "wealth": "comfortable"}},
+    "lord": {"rule": "realm_ruler", "fallback": "figure:ruler", "label": "the lord",
+      "look": {"role": "noble", "gear_kit": "noble", "wealth": "rich"}}
+  },
+  "start": "g1",
+  "stages": {
+    "g1": {
+      "act": 1, "at": "fountain", "who": "pip",
+      "title": "A Hand in Your Purse",
+      "body": "A small cold hand is in your purse, and your hand is round its wrist. {pip} does not cry. {pip} does sums. \"Don't shout. If you shout, the watch comes, and the watch takes me to the guild, and the guild takes a finger. Guild's rule.\" A sniff. \"Or the Knife takes two. Knife's rule. I owe dues to both, see. Everyone in the back lane does. Ask the hammer man if you don't believe me.\"",
+      "journal": "A child cutpurse says the back lane pays dues to the guild and to the Knife both. The craftsman in the back lane will say the same.",
+      "choices": [
+        {"id": "ask", "text": "Let go. Which hammer man?", "hint": "You keep your purse. {pip} keeps the fingers.",
+          "result": "{pip} points down the back lane and is gone before you can change your mind.", "next": "g2"},
+        {"id": "pay", "text": "Give the kid a few coppers.", "hint": "A little coin for a friend in the gutters.", "cost": 15,
+          "result": "\"You're soft,\" says {pip}, and pockets it very fast. \"I like soft. Hammer man's in the back lane. I'll be about.\"",
+          "next": "g2", "set": {"pip_owes": 1}},
+        {"id": "watch", "text": "Haul the kid to the reeve.", "hint": "The law takes the child. The child will not forget it.",
+          "result": "The reeve takes {pip} by the collar, takes a look at you, and lets {pip} go round the corner. \"Paperwork.\" Nobody is fooled.",
+          "next": "g8", "set": {"pip_hates": 1}, "effects": [{"do": "deed", "kind": "ACCUSE", "on": "pip"}]},
+        {"id": "later", "text": "Not today, kid.", "stay": true},
+        {"id": "no", "text": "Keep your hands home. Walk on.", "hint": "The lanes keep their secrets.", "next": "end:refused"}
+      ]
+    },
+    "g2": {
+      "act": 1, "at": "cottage", "who": "smith",
+      "title": "Two Rents",
+      "body": "The shop door hangs by one hinge. {smith} is sweeping up a week's work. \"Guild dues on the first. Then the Knife's lads come on the second for 'rent'. Rent on what? I own the roof.\" The broom stops. \"I paid the guild this month. So.\" A nod at the floor. \"I can pay one or eat. I can't pay two. Somebody holds both purses, and I want to see the face on it.\"",
+      "journal": "{smith} pays the guild and the Knife and cannot pay both. The guild master at the realm hall collects the first rent.",
+      "choices": [
+        {"id": "look", "text": "I'll find out who holds the purses.", "hint": "Start at the top: the guild master.",
+          "result": "\"Start with the guild,\" says {smith}. \"They're polite. It's worse.\"", "next": "g3"},
+        {"id": "rent", "text": "Pay this month's rent for the shop.", "hint": "The Knife's lads leave the shop be a while. Your purse is lighter.", "cost": 40,
+          "result": "{smith} looks at the coin a long time before taking it. \"I'll owe you. I hate owing.\"",
+          "next": "g3", "set": {"smith_speaks": 1}, "effects": [{"do": "deed", "kind": "GIFT", "on": "smith"}, {"do": "mood", "by": 1}]},
+        {"id": "knife", "text": "Skip the guild. Where does the Knife drink?", "hint": "Behind the Flagon, after dark. You go without knowing the guild's side.",
+          "result": "\"Behind the Flagon, when the lamps are out. Take nothing you'd miss.\"", "next": "g4"}
+      ]
+    },
+    "g3": {
+      "act": 1, "at": "hall", "who": "master",
+      "title": "The Guild Master's Courtesy",
+      "body": "{master} receives you on the hall steps, as if the steps were private property. Rings, good gloves, a voice like warm oil. \"The back lane? Dreadful. Lawless. That is why we keep dues: for order, for the widows' fund, for the lamps.\" There are no lamps in the back lane. \"Now. You look capable. Collect our dues down there for a month and I'll pay you better than the Knife would. We do want the same things, you and I.\"",
+      "journal": "{master} offers you work collecting guild dues. The Knife meets people behind the Flagon at night.",
+      "choices": [
+        {"id": "work", "text": "Take the coin. Collect a month.", "hint": "Paid now. The back lane will know your face as a collector.",
+          "result": "\"Splendid.\" The coins go into your palm one at a time, so you can see exactly how far you are trusted.",
+          "next": "g4", "set": {"guild_paid": 1}, "effects": [{"do": "purse", "by": 40}, {"do": "mood", "by": -1}]},
+        {"id": "press", "text": "Who collects the second rent, then?", "hint": "A smile. A long memory.",
+          "result": "\"Ruffians,\" says {master}, and the smile stays exactly where it was. \"Ask behind the Flagon. Bring a friend.\"", "next": "g4"},
+        {"id": "tally", "text": "Those tally marks. Smuggler's count, aren't they?", "hidden": true, "needs": {"var": {"past": "smuggler"}},
+          "hint": "Your old life knows the hand in that ledger.",
+          "result": "A glove slides over the open page. Too late. You know that notching: the salt runners' count, the one you learned at fourteen. No honest guild keeps books like that.",
+          "next": "g4", "set": {"knows_ledger": 1}}
+      ]
+    },
+    "g4": {
+      "act": 1, "at": "flagon", "who": "boss",
+      "title": "Behind the Flagon",
+      "body": "Night. Behind the Flagon the fence keeps a lamp low and {boss} keeps a stool by the barrels. \"Sit. No, the other stool, that one's for people I like.\" A grin with a gap in it. \"My mother says I should be nicer to new faces. So: nice. You've been asking about rents. I have a job for a curious face. {box}, behind the granary. Bring me the ledger inside. Keep the silver. I'm not greedy. I'm thorough.\"",
+      "journal": "{boss} wants the ledger from {box} behind the granary. Keep the silver, bring back the book.",
+      "choices": [
+        {"id": "job", "text": "I'll take the job.", "hint": "A break-in at night. If it goes wrong, the guild and the Knife both hunt you.",
+          "result": "\"Lovely. {pip} knows the back way. If {pip} doesn't come back, I'll know whose fault.\"", "next": "g5"},
+        {"id": "threat", "text": "Lean hard. Who pays you?", "hint": "The Knife has more friends than you. Expect the back lane after dark.",
+          "result": "{boss} laughs to the point of coughing. \"Oh, I like you. I'll be so sorry later.\" The lamp goes out.",
+          "next": "g6", "effects": [{"do": "deed", "kind": "THREATEN", "on": "boss"}]},
+        {"id": "inform", "text": "Smile, leave, and tell the reeve.", "hint": "The law hears it. The law may not be the law.",
+          "result": "The reeve writes it all down very slowly, and is not surprised by any of it.",
+          "next": "g8", "effects": [{"do": "deed", "kind": "INFORM", "on": "boss"}]}
+      ]
+    },
+    "g5": {
+      "act": 2, "at": "granary", "who": "pip",
+      "title": "The Strongbox",
+      "body": "Past midnight behind the granary. {pip} is a shadow with elbows. \"Back shutter's rotten. Box is under the counting desk. Two locks. Guard sleeps from the second bell, unless his wife's been at him.\" A pause. \"Funny thing. The Knife's lads never rob this house. Rob everyone else. Never this one.\" Inside, the dark smells of wax and money.",
+      "journal": "Break into {box} behind the granary at night with {pip}, and take the ledger.",
+      "choices": [
+        {"id": "crack", "text": "Do it quietly.", "hint": "A real risk. Knowing the ledger's hand or a willing lookout helps.",
+          "check": {"base": 0.45, "vars": {"knows_ledger": 0.2, "pip_owes": 0.15, "pip_hates": -0.2}, "win": "g7", "lose": "g6"},
+          "result": "You go in through the rotten shutter."},
+        {"id": "pay_pip", "text": "Pay {pip} to keep a sharp watch.", "hint": "A lookout who is paid looks harder.", "cost": 20,
+          "needs": {"not_var": {"pip_owes": 1}},
+          "result": "\"Now you're talking like a grown-up.\"", "next": "g5", "set": {"pip_owes": 1, "pip_hates": 0}},
+        {"id": "back", "text": "Walk away. Tell the reeve instead.", "hint": "No break-in. The reeve will want something for listening.",
+          "result": "{pip} spits. \"Thought so.\"", "next": "g8"}
+      ],
+      "clock": {"days": 4, "next": "g6", "text": "{pip} tried {box} alone and was caught. {pip} gave them your name. The Knife wants a word, after dark."}
+    },
+    "g6": {
+      "act": 2, "at": "cottage", "who": "boss",
+      "title": "The Back Lane, After Dark",
+      "body": "No moon. The back lane is narrow enough to touch both walls. {boss} steps out of a doorway with two shapes behind, sounding sad. \"I do my own collecting when it's personal. My mother says it builds character.\" A short knife turns, so the window-light runs along it. \"You can give me what you've got, or I can take it, and then I'll have to tell her I was rude.\"",
+      "journal": "{boss} waits for you in the back lane at night.",
+      "choices": [
+        {"id": "fight", "text": "Fight. Here.", "hint": "Win and the ledger is yours to read. Lose and you wake in the lock-up.",
+          "fight": {"role": "boss", "hp": 90, "damage": 13, "win": "g7", "lose": "g8"}},
+        {"id": "sword", "text": "I've done this for pay. Name a price.", "hidden": true, "needs": {"var": {"past": "sellsword"}},
+          "hint": "Your old trade buys you a talk instead of a knife. You will owe the Knife.",
+          "result": "{boss} looks at how you stand, and the knife goes away. \"Professional. Lovely. Come and see me properly.\"", "next": "g10"},
+        {"id": "run", "text": "Run.", "hint": "You keep your skin. They keep your name.",
+          "result": "You make the end of the lane. Somebody tells the reeve it was you who broke the shutter.", "next": "g8",
+          "effects": [{"do": "bounty", "by": 40, "crime": "Theft"}]}
+      ]
+    },
+    "g7": {
+      "act": 2, "at": "cottage", "who": "smith",
+      "title": "Two Columns, One Hand",
+      "body": "{smith} reads by a stub of tallow, mouth moving. Then the ledger goes down flat. \"Guild dues, this column. Knife's rent, that one. Same hand. Same box.\" A thick finger slides down. \"And here. 'The reeve, for patience.' Paid by the guild on the first. Paid by the Knife on the second.\" One laugh, without any fun in it. \"One purse. They just charge us twice for the pleasure of being robbed.\"",
+      "journal": "The ledger shows the guild and the Knife are one purse, and the reeve is paid by both. Decide who sees it.",
+      "choices": [
+        {"id": "master", "text": "Take it to the guild master.", "hint": "The guild survives by cutting off the Knife. Prices will climb.",
+          "result": "{smith} wraps the book in sacking. \"Count your fingers after.\"", "next": "g9"},
+        {"id": "boss", "text": "Take it to the Knife.", "hint": "The Knife swallows the guild. Cheap goods, and fear.",
+          "result": "\"You'll be a long time washing that off,\" says {smith}.", "next": "g10"},
+        {"id": "lord", "text": "Take it to {lord}.", "hint": "Real justice is hangings, and the reeve may bend the trial.",
+          "result": "\"The lord,\" says {smith}. \"Oh, the lord will be so surprised.\"", "next": "g11"},
+        {"id": "green", "text": "Read it out on the green.", "hint": "Everyone knows at once. Nobody is safe, you least.",
+          "result": "{smith} grins for the first time. \"Noon. When the green is full.\"", "next": "g12"},
+        {"id": "keep", "text": "Keep it. Let them both pay you.", "hint": "A fortune, if they pay. A grave, if they don't.",
+          "result": "{smith} goes still. \"So it's three purses now.\"", "next": "g10", "set": {"keep": 1}, "effects": [{"do": "mood", "by": -1}]}
+      ],
+      "clock": {"days": 6, "next": "g10", "text": "Word got out that you have a book that isn't yours. The Knife sent a boy with a polite note and a dead rat."}
+    },
+    "g8": {
+      "act": 2, "at": "highroad", "who": "reeve",
+      "title": "The Lock-Up",
+      "body": "The lock-up behind the road-watch smells of old straw. {reeve} sits outside your bars on an upturned bucket. \"I'm not a bad man. I'm a tired one. My roof leaks. My daughter wants a dowry.\" A sigh. \"Everyone pays me. The guild on the first, the Knife on the second. I keep a copy of both books, for when they turn on me.\" A look at your purse. \"You could pay me on the third.\"",
+      "journal": "{reeve} has you in the lock-up, and a copy of the ledger that pays the reeve.",
+      "choices": [
+        {"id": "bribe", "text": "Pay up. Out, with the copy.", "hint": "A bribe on your name, and the reeve's copy in your hand.", "cost": 60,
+          "result": "{reeve} counts it twice, unlocks the door, and hands you a damp book. \"I never saw you. I never see anybody.\"",
+          "next": "g7", "set": {"reeve_copy": 1}, "effects": [{"do": "deed", "kind": "BRIBE", "on": "reeve"}, {"do": "nudge", "on": "reeve", "trait": "greedy", "by": 1}]},
+        {"id": "salt", "text": "You don't want me talking about salt boats.", "hidden": true, "needs": {"var": {"past": "smuggler"}},
+          "hint": "You know which river officers the reeve drank with. No coin, but an enemy.",
+          "result": "The reeve goes grey. The door opens. The copy of the book comes through the bars by itself.",
+          "next": "g7", "set": {"reeve_copy": 1}, "effects": [{"do": "deed", "kind": "THREATEN", "on": "reeve"}]},
+        {"id": "wait", "text": "Sit it out.", "hint": "Days in the straw. Someone else will buy your door.",
+          "stay": true}
+      ],
+      "clock": {"days": 3, "next": "g10", "text": "Nobody you know paid. Somebody you don't did. You were let out at dawn, and told the Knife would like to see the new property."}
+    },
+    "g9": {
+      "act": 3, "at": "hall", "who": "master",
+      "title": "The Guild's Offer",
+      "body": "{master} reads two pages and closes the book gently, like a coffin. \"Of course it's one purse. Who else could keep order down there? Violence is a service. We bought the best.\" The gloves come off, finger by finger. \"But a partner who gets this sloppy is a partner who swings. Give me the book. I hand {boss} to the reeve, the guild cleans the lanes, and you are paid. Prices will rise. Order is not cheap.\"",
+      "journal": "{master} will break the Knife in return for the ledger.",
+      "choices": [
+        {"id": "deal", "text": "Take the deal. Break the Knife.", "hint": "Safer streets, a guild monopoly, and higher prices for everyone.",
+          "result": "\"Splendid.\" A name is already being written down for the reeve.", "next": "end:guild_rules",
+          "effects": [{"do": "purse", "by": 80}, {"do": "deed", "kind": "INFORM", "on": "boss"}]},
+        {"id": "squeeze", "text": "The book stays mine. You'll pay monthly.", "hint": "Blackmail. If the bluff is called, the guild is your enemy.",
+          "check": {"base": 0.4, "vars": {"knows_ledger": 0.2, "reeve_copy": 0.15}, "win": "end:yours", "lose": "g6"},
+          "effects": [{"do": "deed", "kind": "THREATEN", "on": "master"}]},
+        {"id": "lord", "text": "No. {lord} will see this.", "hint": "A trial. And the guild knows what you hold.",
+          "result": "The smile stays. \"Then I shall see you in court. I own the bench.\"", "next": "g11"}
+      ]
+    },
+    "g10": {
+      "act": 3, "at": "flagon", "who": "boss",
+      "title": "The Knife's Offer",
+      "body": "Behind the Flagon {boss} has two stools out, and both are for friends. \"So you know. The guild's my mother's other child, you could say. The guild does the talking. I do the rest.\" A coin goes to the teeth, picking. \"I'm tired of splitting. Give me that book, or what's in your head, and I'll eat the guild whole. Bread for half. Rent for everybody. Safe as houses, if you pay for the house.\"",
+      "journal": "{boss} will swallow the guild with your help. Or you could try your own luck.",
+      "choices": [
+        {"id": "deal", "text": "Shake on it. Eat the guild.", "hint": "Cheap goods and protection money. The lanes will be afraid.",
+          "result": "The hand is warm and dry. \"Mother will be thrilled.\"", "next": "end:knife_rules",
+          "effects": [{"do": "deed", "kind": "BETRAY", "on": "master"}, {"do": "purse", "by": 60}]},
+        {"id": "mine", "text": "It's my book now. You work for me.", "hint": "Take the whole purse. A bounty and a grudge will follow you.",
+          "check": {"base": 0.35, "vars": {"keep": 0.15, "knows_ledger": 0.15, "reeve_copy": 0.1}, "win": "end:yours", "lose": "g8"},
+          "effects": [{"do": "deed", "kind": "THREATEN", "on": "boss"}]},
+        {"id": "betray", "text": "Shake, then sell the Knife to {lord}.", "hint": "A trial, and a man who will never forgive it.",
+          "result": "A handshake. Belief, real belief. That is the worst part.", "next": "g11",
+          "effects": [{"do": "deed", "kind": "BETRAY", "on": "boss"}]}
+      ]
+    },
+    "g11": {
+      "act": 3, "at": "hall", "who": "lord",
+      "title": "The Lord's Justice",
+      "body": "{lord} hears you at the hall door, cup in hand. \"In my {home}? Impossible. I rule {home}. I should know if someone else did.\" Reading. That face works through surprise, insult, and appetite. \"The reeve sits on the assize. If the reeve judges this, the paymasters walk. If I sit, I want witnesses, not stories.\" Behind, {reeve} is pretending to read a wall.",
+      "journal": "Bring the guild and the Knife before {lord}. The reeve will try to bend the trial.",
+      "choices": [
+        {"id": "witness", "text": "Pay the lanes to stand up and swear.", "hint": "Frightened people speak if they can afford a week off work.", "cost": 80,
+          "needs": {"not_var": {"witness": 1}},
+          "result": "Six names. Then nine. {smith} is the first.", "next": "g11", "set": {"witness": 1}},
+        {"id": "trial", "text": "Try them. All of them.", "hint": "Hangings if it holds. If the reeve bends it, the Knife walks free.",
+          "check": {"base": 0.35, "vars": {"witness": 0.2, "smith_speaks": 0.15, "reeve_copy": 0.15, "new_lord": 0.1}, "win": "end:justice", "lose": "end:knife_rules"},
+          "effects": [{"do": "deed", "kind": "ACCUSE", "on": "master"}, {"do": "deed", "kind": "ACCUSE", "on": "boss"}]},
+        {"id": "charter", "text": "Skip the rope. Give the lanes a charter.", "hint": "No hangings. The honest folk run themselves, if they can.",
+          "result": "{lord} likes the sound of a charter. It has a lordly name on it.", "next": "g12"}
+      ]
+    },
+    "g12": {
+      "act": 3, "at": "green", "who": "smith",
+      "title": "Noon on the Green",
+      "body": "The green is full. {smith} stands on a cart with the ledger open, reading names and sums in a flat voice until people stop talking. Weavers. Bakers. {pip}, on a wall, mouthing the numbers. At the back, {boss}'s lads, very still. \"One purse,\" says {smith}. \"So one answer. We stop paying. All of us, same day. They can't break every door.\" A look at you. \"Can they?\"",
+      "journal": "{smith} reads the ledger to {home} on the green. The lanes could stand together.",
+      "choices": [
+        {"id": "commune", "text": "Climb up on the cart too.", "hint": "The lanes run themselves. The Knife's men will remember your face.",
+          "result": "You climb up. A baker climbs up. Then it's a crowd.", "next": "end:commune",
+          "effects": [{"do": "deed", "kind": "MEDIATE", "on": "smith"}]},
+        {"id": "fund", "text": "Put coin in the lane's common box.", "hint": "Your money starts the strike fund. It won't come back.", "cost": 50,
+          "result": "Your coin is first in the box. It isn't last.", "next": "end:commune",
+          "effects": [{"do": "deed", "kind": "GIFT", "on": "smith"}, {"do": "mood", "by": 2}]},
+        {"id": "sell", "text": "Slip off. Sell the crowd's names to the guild.", "hint": "Coin from {master}. The lanes are broken, the guild is grateful.",
+          "result": "Nobody sees you go but {pip}.", "next": "end:guild_rules",
+          "effects": [{"do": "purse", "by": 50}, {"do": "deed", "kind": "BETRAY", "on": "smith"}]}
+      ]
+    }
+  },
+  "endings": {
+    "guild_rules": {
+      "title": "The Scales Hold",
+      "text": "{boss}'s lads are taken one by one, quietly, by the watch. The back lane gets lamps at last, with the guild's mark on every one. The second rent stops. The first rent goes up. \"Order,\" says {master}, \"is not cheap.\"",
+      "later": "A year later the lanes are safe and nobody in them can afford a new coat. The guild sets the price of bread, nails and rope. {pip} works for the guild now, carrying a ledger.",
+      "effects": [
+        {"do": "price", "by": 1200},
+        {"do": "mood", "by": 3},
+        {"do": "mark", "key": "guilds.boss", "value": "master"},
+        {"do": "nudge", "on": "master", "trait": "greedy", "by": 1},
+        {"do": "rumour", "text": "{master} cleaned the back lane. Everybody's paying for the soap."},
+        {"do": "song", "text": "Lamps in the lane and a lock on the door, and the price of a loaf is a penny more."}
+      ]
+    },
+    "knife_rules": {
+      "title": "The Knife Eats the Guild",
+      "text": "The guild hall changes hands without a single paper signed. Goods come cheap: nobody asks from where. Every shop pays {boss} on the second, and nobody pays on the first. The streets are quiet, the way a held breath is quiet.",
+      "later": "A year later bread is cheap, the watch drinks free, and a weaver who said no is still missing. {boss} sends flowers to the widows. Everybody says how kind.",
+      "effects": [
+        {"do": "price", "by": -1500},
+        {"do": "mood", "by": -10},
+        {"do": "mark", "key": "guilds.boss", "value": "boss"},
+        {"do": "nudge", "on": "reeve", "trait": "greedy", "by": 1},
+        {"do": "rumour", "text": "Pay on the second, and nothing burns."},
+        {"do": "song", "text": "Cheap is the bread and cheap is the wine, and dear is the neck that is late with its fine."}
+      ]
+    },
+    "yours": {
+      "title": "Your Purse Now",
+      "text": "The book is yours, and so is the box. The guild bows. The Knife bows lower. Coin comes to you on the third of the month, after everyone else has been paid. You are, it turns out, who really runs {home}.",
+      "later": "A year later {you} is a name said quietly in the lanes. The watch keeps a bounty on you it never collects. Somebody you broke is saving up. You can tell by how politely they nod.",
+      "effects": [
+        {"do": "mark", "key": "guilds.boss", "value": "you"},
+        {"do": "mark", "key": "guilds.grudge", "value": "boss"},
+        {"do": "renown", "by": 3},
+        {"do": "purse", "by": 150},
+        {"do": "bounty", "by": 80, "crime": "Theft"},
+        {"do": "mood", "by": -4},
+        {"do": "rumour", "text": "The guild and the Knife both pay {you} now."}
+      ]
+    },
+    "justice": {
+      "title": "The Lord's Justice",
+      "text": "{lord} sits the assize in person, and is pleased with how it sounds. {boss} hangs at the crossroads, still joking. {reeve} goes in the very lock-up that used to be for rent. {master} pays a fine large enough to weep over, and is let go, and dines with the lord.",
+      "later": "A year later the watch is harder and faster to hang. The lanes are quieter and much less friendly. Children are told: steal, and you end at the crossroads, like {boss}.",
+      "effects": [
+        {"do": "kill", "on": "boss"},
+        {"do": "deed", "kind": "IMPRISON", "on": "reeve"},
+        {"do": "mood", "by": -5},
+        {"do": "price", "by": 400},
+        {"do": "renown", "by": 2},
+        {"do": "mark", "key": "guilds.hanged", "value": true},
+        {"do": "proclaim", "title": "By the lord's justice", "text": "{boss} is hanged for theft and murder. {reeve} is put away for selling the law. Let {home} take note."}
+      ]
+    },
+    "commune": {
+      "title": "The Lanes Stand Up",
+      "text": "On one day nobody in the back lane pays anybody. The guild threatens fines; the Knife threatens fire. Neither can break every door at once. {boss} leaves by the south road with three carts and a grudge. {master} lowers the dues and calls it charity.",
+      "later": "A year later the lanes keep a common box and elect their own collector, who is honest and very boring. Prices are down. {smith} has a new door, with two good hinges.",
+      "effects": [
+        {"do": "mood", "by": 12},
+        {"do": "price", "by": -800},
+        {"do": "mark", "key": "guilds.boss", "value": "gone"},
+        {"do": "mark", "key": "guilds.commune", "value": true},
+        {"do": "nudge", "on": "smith", "trait": "bold", "by": 1},
+        {"do": "song", "text": "One purse, one hand, and one by one we said no, and the Knife took the south road and the dues fell low."}
+      ]
+    }
+  },
+  "adapt": [
+    {"when": "dead:boss", "note": "{boss} was pulled out of the mill race this morning. {master} sent for you before the body was dry.", "goto": "g9"},
+    {"when": "dead:master", "note": "{master} died. {boss} was at the funeral wearing the rings.", "goto": "g10"},
+    {"when": "ruler_changed", "note": "{realm} has a new ruler. New rulers like hangings: it shows who's in charge.", "effects": [{"do": "var", "set": {"new_lord": 1}}]}
+  ]
+}

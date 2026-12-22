@@ -1,0 +1,274 @@
+extends SceneTree
+## Cloud MQ, SE: the story engine on a real Chronicle (ValleySession booted headless, old_empire seed 13), pure
+## model calls only (the walked path is test_stories_journey).
+##   SE1  cast from the living world: the first lead is "past" (priority 10); every role has a name; people are
+##        living notables; distinct people within a line
+##   SE2  one gentle lead at a time: one lead meeting, no journal entry before yes; turning it down holds the next
+##        lead back LEAD_GAP_DAYS, then offers another
+##   SE3  choices: a cost the purse cannot meet is refused; a hidden choice for another life is not shown; a taken
+##        choice moves the stage and hands back its cost as a purse effect
+##   SE4  a clock: left alone at the bridge, the story moves on without the player (stage s7, mood down, a rumour
+##        queued for the provider)
+##   SE5  the world answers: a cast person who dies is recast by rule (default) or the line's adapt rule fires
+##        (fixture: dead:b goes to s8); a dead no_recast role ends the line in its orphan ending
+##   SE6  endings change the world: marks, mood, songs, renown, the shared record; bounded (mood clamp, MAX_ACTIVE)
+##   SE7  save and load through the session's save file keep the engine exactly (digest)
+##   SE8  deterministic: the same snapshots and choices give the same digest
+##   SE9  planted faults: a forged choice and a choice at a stage not offered are refused and change nothing; a save
+##        with a bad state or an unknown line is refused
+##   godot --headless --path game --script res://tests/stories/test_story_engine.gd   (exit = failures)
+
+const SL := preload("res://tests/stories/test_story_lines.gd")
+const SEED := 13
+
+var checks := 0
+var fails := 0
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _gate(id: String, ok: bool, what: String, detail: Variant = "") -> void:
+	checks += 1
+	if not ok:
+		fails += 1
+	var d := str(detail)
+	print("%s %s %s%s" % ["PASS" if ok else "FAIL", id, what, ("  [" + d.left(800) + "]") if d != "" else ""])
+
+
+func _at(snap: Dictionary, d: int) -> Dictionary:
+	var s := snap.duplicate()
+	s["day"] = d
+	s.erase("_by_id")
+	return s
+
+
+func _without(snap: Dictionary, pid: int) -> Dictionary:
+	var s := snap.duplicate()
+	var keep: Array = []
+	for n: Dictionary in snap["notables"]:
+		if int(n.get("id", 0)) != pid:
+			keep.append(n)
+	s["notables"] = keep
+	s.erase("_by_id")
+	return s
+
+
+func _play(e: StoryEngine, line_id: String, seq: Array, ctx := {"purse": 9999}) -> Dictionary:
+	var last := {}
+	for c: Variant in seq:
+		last = e.choose(0, line_id, String(c), ctx)
+		if not bool(last.get("ok", false)):
+			return last
+	return last
+
+
+func _run() -> void:
+	var s := ValleySession.new()
+	var boot := s.boot({"preset": "old_empire", "seed": SEED, "jump_in_year": 2, "player_slots": [0], "threads": 2})
+	_gate("SE0", bool(boot.get("ok", false)), "a real Chronicle boots headless", boot.get("error", ""))
+	if not bool(boot.get("ok", false)):
+		_end(s)
+		return
+	var snap := ValleyStories.snapshot(s)
+	var d0 := int(snap["day"])
+
+	# ---- SE1 cast
+	var e := StoryEngine.new()
+	e.join(0)
+	e.advance(snap)
+	var lead := String(e.slots[0]["lead"])
+	var run := e.run_of(0, lead)
+	var cast: Dictionary = run.get("cast", {})
+	var named := true
+	var people_ok := true
+	var seen := {}
+	for r: String in cast.keys():
+		var ce: Dictionary = cast[r]
+		named = named and String(ce.get("name", "")) != ""
+		if String(ce.get("kind", "")) == "person":
+			people_ok = people_ok and StoryCast.alive(snap, int(ce["ref"])) and not seen.has(int(ce["ref"]))
+			seen[int(ce["ref"])] = true
+	_gate("SE1", lead == "past" and named and people_ok, "the first lead is 'past', cast from the living world",
+		"lead=%s cast=%s" % [lead, str(cast).left(400)])
+	# every line casts in this world
+	var all_named := true
+	var casts: Array[String] = []
+	for lid: String in StoryEngine.line_ids():
+		var c := e.cast_line(snap, lid)
+		var nm: Array[String] = []
+		for r: String in c.keys():
+			all_named = all_named and String((c[r] as Dictionary).get("name", "")) != ""
+			nm.append("%s=%s(%s)" % [r, String((c[r] as Dictionary).get("name", "")), String((c[r] as Dictionary).get("kind", ""))])
+		casts.append("%s: %s" % [lid, ", ".join(nm)])
+	print("  casts: " + " | ".join(casts))
+	_gate("SE1b", all_named, "every line casts every role in this world")
+
+	# ---- SE2 one lead at a time
+	var ms := e.meetings(0)
+	var leads := 0
+	for m: Dictionary in ms:
+		leads += int(bool(m["lead"]))
+	_gate("SE2a", leads == 1 and e.journal(0).size() == 1 and String(e.journal(0)[0]["state"]) == "lead", "one lead meeting, nothing open in the journal", ms)
+	var refused := e.choose(0, "past", "refuse")
+	e.advance(_at(snap, d0 + 1))
+	var none_yet := String(e.slots[0]["lead"]) == ""
+	e.advance(_at(snap, d0 + StoryEngine.LEAD_GAP_DAYS))
+	var next_lead := String(e.slots[0]["lead"])
+	_gate("SE2b", bool(refused.get("ok", false)) and String(e.run_of(0, "past")["state"]) == "refused" and none_yet and next_lead != "" and next_lead != "past",
+		"turning a lead down holds the next one back %d days" % StoryEngine.LEAD_GAP_DAYS, "next=%s" % next_lead)
+
+	# ---- SE3 choices (a fresh engine, the past line)
+	var e2 := StoryEngine.new()
+	e2.join(0)
+	e2.advance(snap)
+	(e2.run_of(0, "past")["vars"] as Dictionary)["past"] = "pilgrim"
+	var shown: Array[String] = []
+	for c: Dictionary in e2.choices_of(0, e2.run_of(0, "past"), {"purse": 0}):
+		shown.append(String(c["id"]))
+	var r1 := _play(e2, "past", ["listen"], {"purse": 0})
+	var poor := e2.choose(0, "past", "pay", {"purse": 10})
+	var paid := e2.choose(0, "past", "pay", {"purse": 100})
+	var purse_eff := false
+	for ef: Dictionary in paid.get("effects", []):
+		purse_eff = purse_eff or (String(ef.get("do", "")) == "purse" and int(ef.get("by", 0)) == -60)
+	_gate("SE3", not ("sellsword" in shown) and "listen" in shown and bool(r1.get("ok", false)) and String(poor.get("why", "")) == "purse"
+		and bool(paid.get("ok", false)) and purse_eff and String(e2.run_of(0, "past")["stage"]) == "s3" and String(e2.run_of(0, "past")["state"]) == "active",
+		"a cost the purse cannot meet is refused; another life's choice is hidden; paying moves on and costs 60", "%s %s" % [str(shown), str(poor)])
+
+	# ---- SE4 a clock
+	_play(e2, "past", ["truth", "thank", "forgive"])
+	var at6 := String(e2.run_of(0, "past")["stage"]) == "s6"
+	var mood0 := e2.mood
+	var dd := e2.day
+	for k in range(1, 7):
+		e2.advance(_at(snap, dd + k))
+	var ob: Array = e2.drain(0)
+	var rumour := false
+	for o: Dictionary in ob:
+		for ef: Dictionary in o.get("effects", []):
+			rumour = rumour or String(ef.get("do", "")) == "rumour"
+	_gate("SE4", at6 and String(e2.run_of(0, "past")["stage"]) == "s7" and e2.mood == mood0 - 3 and rumour,
+		"left alone at the bridge, the story moves on: s7, mood down, a rumour", "stage=%s mood=%d" % [String(e2.run_of(0, "past")["stage"]), e2.mood])
+
+	# ---- SE5 the world answers (fixture line; and the past line's tie)
+	StoryEngine.inject(SL.good_line())
+	var e3 := StoryEngine.new()
+	e3.join(0)
+	e3.advance(snap)
+	e3.slots[0]["runs"] = {}
+	e3.slots[0]["lead"] = ""
+	var fx := {"line": "fixture_good", "state": "active", "stage": "s2", "cast": e3.cast_line(snap, "fixture_good"), "vars": {}, "started": e3.day,
+		"stage_day": e3.day, "clock_due": -1, "history": [], "ending": "", "notes": [], "world": {}, "seen": 0}
+	fx["world"] = e3._watch_state(snap, fx["cast"])
+	e3.runs(0)["fixture_good"] = fx
+	var b_pid := int((fx["cast"]["b"] as Dictionary).get("ref", 0))
+	var a_pid := int((fx["cast"]["a"] as Dictionary).get("ref", 0))
+	var dead_b := _without(_at(snap, e3.day + 1), b_pid)
+	e3.advance(dead_b)
+	var went := String(fx["stage"]) == "s8"
+	# default: no rule for a -> recast by the same rule
+	var dead_a := _without(_without(_at(snap, e3.day + 1), b_pid), a_pid)
+	e3.advance(dead_a)
+	var new_a := int((fx["cast"]["a"] as Dictionary).get("ref", 0))
+	var recast := new_a != a_pid and String((fx["cast"]["a"] as Dictionary).get("name", "")) != ""
+	var noted := false
+	for n: Dictionary in fx["notes"]:
+		noted = noted or String(n.get("text", "")).contains("stands where they stood")
+	_gate("SE5a", b_pid != 0 and went and recast and noted, "a dead cast member: the adapt rule fires (dead:b -> s8); without a rule the role is recast and noted",
+		"b=%d went=%s a %d->%d" % [b_pid, str(went), a_pid, new_a])
+	# no_recast: the orphan ending
+	var def: Dictionary = SL.good_line()
+	def["id"] = "fixture_orphan"
+	(def["roles"]["a"] as Dictionary)["no_recast"] = true
+	def["adapt"] = []
+	StoryEngine.inject(def)
+	var fo := fx.duplicate(true)
+	fo["line"] = "fixture_orphan"
+	fo["stage"] = "s3"
+	fo["cast"] = e3.cast_line(snap, "fixture_orphan")
+	fo["world"] = e3._watch_state(snap, fo["cast"])
+	e3.runs(0)["fixture_orphan"] = fo
+	var oa := int((fo["cast"]["a"] as Dictionary).get("ref", 0))
+	e3.advance(_without(_at(snap, e3.day + 1), oa))
+	_gate("SE5b", String(e3.run_of(0, "fixture_orphan")["state"]) == "done" and String(e3.run_of(0, "fixture_orphan")["ending"]) == "one",
+		"a dead no_recast role ends the line in its orphan ending", e3.run_of(0, "fixture_orphan").get("ending", ""))
+
+	# ---- SE6 endings change the world; bounded
+	var e4 := StoryEngine.new()
+	e4.join(0)
+	e4.advance(snap)
+	var fin := _play(e4, "past", ["listen", "time", "truth", "thank", "forgive", "talk"], {"purse": 9999, "force_check": true})
+	fin = _play(e4, "past", ["say"])
+	var marked := String(e4.marks.get("past.ending", "")) == "named" and String(e4.marks.get("past.name", "")) == "spoken"
+	var world_effs: Array[String] = []
+	for ef: Dictionary in fin.get("effects", []):
+		world_effs.append(String(ef.get("do", "")))
+	_gate("SE6a", String(fin.get("ending", "")) == "named" and marked and e4.songs.size() == 1 and int(e4.slots[0]["renown"]) >= 3
+		and "nudge" in world_effs and "proclaim" in world_effs and e4.endings.size() == 1,
+		"an ending marks the world, sings a song, raises renown and hands the Chronicle's part to the provider", "%s %s" % [str(world_effs), str(e4.marks)])
+	for k in 20:
+		e4._apply_pure(0, e4.run_of(0, "past"), [{"do": "mood", "by": 9}, {"do": "price", "by": 900}])
+	_gate("SE6b", e4.mood == StoryEngine.MOOD_CAP and e4.price_bp == StoryEngine.PRICE_CAP_BP, "the mood and price terms stay inside their caps", "%d %d" % [e4.mood, e4.price_bp])
+	var opened := 0
+	var e5 := StoryEngine.new()
+	e5.join(0)
+	for k in 40:
+		e5.advance(_at(snap, d0 + k))
+		var ld := String(e5.slots[0]["lead"])
+		if ld != "":
+			var st0 := e5.stage_of(e5.run_of(0, ld))
+			for c: Dictionary in st0.get("choices", []):
+				if String(c.get("next", "")) != "end:refused" and not bool(c.get("stay", false)) and not bool(c.get("hidden", false)) and int(c.get("cost", 0)) == 0 and not c.has("check") and not c.has("fight"):
+					if bool(e5.choose(0, ld, String(c["id"]), {"purse": 0}).get("ok", false)):
+						opened += 1
+					break
+	_gate("SE6c", e5.active_count(0) <= StoryEngine.MAX_ACTIVE and opened >= 1, "taking every lead offered never opens more than %d lines" % StoryEngine.MAX_ACTIVE,
+		"opened=%d active=%d" % [opened, e5.active_count(0)])
+
+	# ---- SE7 save and load through the session
+	var se := StoryEngine.of(s)
+	se.join(0)
+	se.advance(snap)
+	_play(se, "past", ["listen", "time", "truth"])
+	var path := ProjectSettings.globalize_path("user://story_engine_test.rlmsav")
+	var dg := se.digest()
+	var sv: Dictionary = s.save_valley(path)
+	var s2 := ValleySession.new()
+	var ld2: Dictionary = s2.load_valley(path)
+	var se2 := StoryEngine.of(s2)
+	_gate("SE7", bool(sv.get("ok", false)) and bool(ld2.get("ok", false)) and se2 != null and se2.digest() == dg and String(se2.run_of(0, "past")["stage"]) == "s4",
+		"save and load keep the stories exactly", "%s %s %s" % [str(sv.get("error", "")), str(ld2.get("error", "")), se2.digest() if se2 != null else "null"])
+	s2.release()
+
+	# ---- SE8 deterministic
+	var ea := StoryEngine.new()
+	var eb := StoryEngine.new()
+	for x: StoryEngine in [ea, eb]:
+		x.join(0)
+		x.advance(snap)
+		_play(x, "past", ["listen", "time", "truth", "thank", "cast_out", "talk"])
+		x.advance(_at(snap, d0 + 5))
+	_gate("SE8", ea.digest() == eb.digest(), "the same snapshots and choices give the same state")
+
+	# ---- SE9 planted faults
+	var before := ea.digest()
+	var forged := ea.choose(0, "past", "forged_choice", {"purse": 9999})
+	var wrong := ea.choose(0, "past", "listen", {"purse": 9999})
+	var bad := ea.to_dict(0)
+	(bad["runs"]["past"] as Dictionary)["state"] = "haunted"
+	var rb := StoryEngine.new().from_dict(0, bad)
+	var bad2 := ea.to_dict(0)
+	(bad2["runs"] as Dictionary)["no_such_line"] = (bad2["runs"]["past"] as Dictionary).duplicate(true)
+	var rb2 := StoryEngine.new().from_dict(0, bad2)
+	_gate("SE9", not bool(forged.get("ok", true)) and not bool(wrong.get("ok", true)) and ea.digest() == before and not bool(rb.get("ok", true)) and not bool(rb2.get("ok", true)),
+		"planted: a forged choice, a choice from another stage, a bad state and an unknown line are refused; nothing moves", "%s %s %s" % [str(forged), str(rb), str(rb2)])
+	_end(s)
+
+
+func _end(s: ValleySession) -> void:
+	if s != null:
+		s.release()
+	print("SUMMARY %d/%d" % [checks - fails, checks])
+	quit(fails)

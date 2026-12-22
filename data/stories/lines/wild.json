@@ -1,0 +1,288 @@
+{
+  "schema": "realm-story-line/1",
+  "id": "wild",
+  "title": "The Wild",
+  "summary": "The land's own side against the axe and the plough: a farmer needs fields, a buyer needs timber, the wood needs nobody, and the land answers.",
+  "lead": {"priority": 60},
+  "requires": [],
+  "material": "forge_iron",
+  "orphan": "plough",
+  "args": {
+    "stag": "the white stag",
+    "mother": "the Green Mother",
+    "slope": "the deepwood slope"
+  },
+  "roles": {
+    "farmer": {"rule": "farmer", "fallback": "figure:farmer", "label": "the farmer",
+      "look": {"role": "farmer", "wealth": "poor"}, "holds": "hoe"},
+    "speaker": {"rule": "woodfolk", "fallback": "figure:woodfolk", "label": "the speaker for the wood", "no_recast": true,
+      "look": {"role": "herder", "wealth": "poor"}},
+    "buyer": {"rule": "merchant", "fallback": "figure:merchant", "label": "the timber buyer",
+      "look": {"role": "merchant", "wealth": "comfortable"}},
+    "miner": {"rule": "miner", "fallback": "figure:miner", "label": "the digger",
+      "look": {"role": "miner", "wealth": "poor"}, "holds": "pick"},
+    "land": {"rule": "wild_site", "fallback": "figure:woodfolk", "label": "the old place of the wood", "no_recast": true}
+  },
+  "start": "w1",
+  "stages": {
+    "w1": {
+      "act": 1, "at": "terraces", "who": "farmer",
+      "title": "Four Mouths, Three Fields",
+      "body": "{farmer} kicks the terrace dirt and it goes up as dust. \"Third year of thin wheat. Four mouths. Three fields, and they're tired.\" A thumb at the dark line of trees above. \"Good black soil up there under the deepwood. I set stakes, they're pulled out by morning. Woodfolk. Go and tell them a field is not a crime. Or tell me who to pay, and I'll pay them.\"",
+      "journal": "{farmer} wants new fields from {slope}. The woodfolk keep pulling the stakes. Their speaker is on the deepwood trail.",
+      "choices": [
+        {"id": "talk", "text": "I'll talk to the woodfolk.", "hint": "You go as the farmer's messenger. They'll know it.",
+          "result": "\"Take them bread,\" says {farmer}. \"Or don't. They'd only count it.\"", "next": "w2"},
+        {"id": "seed", "text": "Here. Buy better seed before you buy axes.", "hint": "It buys a season. It does not buy a field.", "cost": 30,
+          "result": "{farmer} looks at the coin as if it might bite. \"A season. All right. A season.\"",
+          "next": "w2", "set": {"seed": 1}, "effects": [{"do": "deed", "kind": "GIFT", "on": "farmer"}]},
+        {"id": "later", "text": "Not today. Ask me after harvest.", "stay": true},
+        {"id": "no", "text": "Your fields, your trouble.", "hint": "The slope will be decided without you.", "next": "end:refused"}
+      ]
+    },
+    "w2": {
+      "act": 1, "at": "deepwood", "who": "speaker",
+      "title": "The Stake-Puller",
+      "body": "{speaker} is sitting on a stump, mending a snare, and does not get up. \"Every spring, one more of you. You're taller than last year's.\" Snap of twine. \"It's not about the trees. I don't love trees. It's the water. Forty-one springs come out of that slope. I counted. Cut it, and the rain runs off it like off a roof, straight down to the mill.\" A shrug. \"I've told your lot that. They hear 'fairy story'.\"",
+      "journal": "{speaker} says cutting {slope} will kill the springs and flood the mill. The old place above the wood may show you why.",
+      "choices": [
+        {"id": "show", "text": "Then show me.", "hint": "A long walk to the stones, and maybe nothing at the end of it.",
+          "result": "\"Not me. I'm busy. Go to the stones at dusk and stand still for once.\"", "next": "w3"},
+        {"id": "eat", "text": "Children eat. Your springs don't.", "hint": "You side with the plough. The woodfolk will remember.",
+          "result": "{speaker} nods as if you'd said it would rain. \"Then go and see who's buying.\"", "next": "w4",
+          "set": {"axe": 1}},
+        {"id": "witch", "text": "I know whose mark is on your door.", "hidden": true, "needs": {"var": {"past": "hedge_witch"}},
+          "hint": "Your old craft opens a door the town can't.",
+          "result": "{speaker} looks at you properly for the first time. \"Huh. One of the hedge lot.\" A long breath. \"Then you'll want to see {mother}'s place. Come. I'll walk you.\"",
+          "next": "w3", "set": {"heard": 1, "trusted": 1}}
+      ]
+    },
+    "w3": {
+      "act": 1, "at": "stones", "who": "land", "prompt": "Stand still among the stones",
+      "title": "What the Land Says",
+      "body": "Dusk at {land}. No voice. There never is. A stream that should be running is a string of puddles. Three dead starlings in a row on the stone, neat as a market stall. Then, between the trees, {stag}: white as washing, too big, too still. It looks at you the way a landlord looks at a tenant. Then it turns and walks downhill, slowly, so you can follow.",
+      "journal": "At {land}: dead birds, a dry stream, and {stag}. It wants to be followed.",
+      "choices": [
+        {"id": "follow", "text": "Follow the stag.", "hint": "Away from the road, toward the quarry, in the dark.",
+          "result": "It never hurries. It never lets you close. It stops at the quarry road and is simply not there.", "next": "w5",
+          "set": {"heard": 1}},
+        {"id": "gift", "text": "Leave something of yours on the stone.", "hint": "The land doesn't take coin. You leave it anyway.", "cost": 20,
+          "result": "In the morning the coins are gone and there is water in the stream again. Probably rain. Probably.",
+          "next": "w5", "set": {"heard": 1, "gift": 1}, "effects": [{"do": "deed", "kind": "GIFT", "on": "land"}]},
+        {"id": "pretty", "text": "Pretty animal. Back to town.", "hint": "You trust a buyer's ledger over a deer.",
+          "result": "Behind you something big breathes out, once.", "next": "w4"}
+      ]
+    },
+    "w4": {
+      "act": 2, "at": "highroad", "who": "buyer",
+      "title": "Money Grows on Trees",
+      "body": "{buyer} has a contract from {realm} with a seal like a fried egg. \"Ship timber. Keels, masts, beams. The crown pays me by the log. I pay the farmer by the log. Logs don't pay anybody, that's the beauty of them.\" A beam. \"Now. Those woodfolk are a bit of a snag. Clear the path for my crews, and there's a log's worth in it for you. A big log.\"",
+      "journal": "{buyer} holds {realm}'s timber contract and wants {slope} cleared.",
+      "choices": [
+        {"id": "coin", "text": "Take the coin. Clear the path.", "hint": "Paid now. The first trees fall, and the woodfolk know who helped.",
+          "result": "\"Splendid. Crews start at the bottom tomorrow. Top's always more fun.\"", "next": "w6",
+          "set": {"axe": 1}, "effects": [{"do": "purse", "by": 60}, {"do": "nudge", "on": "buyer", "trait": "greedy", "by": 1}]},
+        {"id": "fair", "text": "Pay the farmer double, and replant.", "hint": "Agreed, to shame you. The cutting goes on, just slower.",
+          "result": "{buyer} sighs like a martyr. \"Double. Replant. Next you'll want me to apologise to the squirrels.\"", "next": "w6",
+          "set": {"fair": 1}, "effects": [{"do": "nudge", "on": "buyer", "trait": "kind", "by": 1}]},
+        {"id": "not", "text": "The slope isn't for sale.", "hint": "The seal beats an opinion. The cutting goes on.",
+          "result": "\"Everything's for sale,\" says {buyer}, kindly. \"Some of it just doesn't know yet.\"", "next": "w6"}
+      ]
+    },
+    "w5": {
+      "act": 2, "at": "quarry", "who": "miner",
+      "title": "Wolves on the Quarry Road",
+      "body": "{miner} has a bandaged forearm and a dog with three legs. \"Wolves. Back since they started cutting the low slope. Nowhere else to go, see, so they come here.\" A scratch for the dog. \"Took two dogs and a boy's coat. Boy wasn't in the coat. Lucky.\" A nod at the brush. \"Burn the hill, the wolves go, I get at the seam. Or I get eaten. Choices.\"",
+      "journal": "{miner} wants to burn the brush on the hill to drive the wolves off.",
+      "choices": [
+        {"id": "burn", "text": "Burn the brush. Drive them off.", "hint": "Wolves gone, seam open. Fire on the hill is fire on the springs.",
+          "result": "The fire runs uphill faster than anyone likes. By morning the wolves are gone, and so is a lot else.", "next": "w6",
+          "set": {"burned": 1}, "effects": [{"do": "deed", "kind": "ARSON", "on": "land"}, {"do": "rumour", "text": "Smoke on the quarry road. They burned the hill for the wolves."}]},
+        {"id": "spare", "text": "Leave the wolves. Move your dogs.", "hint": "More dogs lost, maybe worse. The wood stays whole.",
+          "result": "{miner} spits. \"Easy said by someone with all their dogs.\" But the dogs get moved.", "next": "w6",
+          "set": {"spared": 1}},
+        {"id": "heal", "text": "Let me see that bite.", "hidden": true, "needs": {"var": {"past": "hedge_witch"}},
+          "hint": "Your old craft. The arm heals clean, and the digger listens.",
+          "result": "Moss, spit, a word you don't say in town. The swelling goes down by evening. \"All right,\" says {miner}. \"I'll leave the hill be. For now.\"",
+          "next": "w6", "set": {"spared": 1, "miner_owes": 1}, "effects": [{"do": "deed", "kind": "HEAL", "on": "miner"}]}
+      ]
+    },
+    "w6": {
+      "act": 2, "at": "mill", "who": "buyer",
+      "title": "Water at the Mill",
+      "body": "The first logs from the low slope were floated down. Now they're jammed in the mill race like teeth in a bad mouth, and last night's rain is piling up behind them. The wheel groans. {buyer} stands on the bank in good boots, frowning at the water as if it owed money. \"Bad luck. Rivers are like that.\" The miller is shouting. Nobody is listening to the miller.",
+      "journal": "Logs from the cut slope have jammed the mill race. The water is rising.",
+      "choices": [
+        {"id": "pay", "text": "Pay men to clear the race now.", "hint": "Your coin saves the wheel. {buyer} keeps every copper.", "cost": 50,
+          "result": "Six men, ropes, one broken arm. The logs go through with a crack like thunder. The wheel turns.", "next": "w7"},
+        {"id": "make", "text": "Make {buyer} clear those logs.", "hint": "You may get laughed at. Then the mill is on its own.",
+          "check": {"base": 0.45, "vars": {"fair": 0.25, "axe": -0.1}, "win": "w7", "lose": "w11"},
+          "result": "You put it plainly in front of the miller and everyone on the bank."},
+        {"id": "let", "text": "Let it go. Not your mill.", "hint": "The water decides.",
+          "result": "You walk back up the lane. Behind you the wheel goes quiet.", "next": "w11"}
+      ],
+      "clock": {"days": 4, "next": "w11", "text": "The rain kept on. In the night the race burst its banks and the mill wheel went over."}
+    },
+    "w7": {
+      "act": 2, "at": "terraces", "who": "farmer",
+      "title": "Black in the Barley",
+      "body": "{farmer}'s new strip at the wood's edge has come up black. Rot from the root. A stalk held out like evidence. \"First good soil in years, and it goes like this. My wife says it's the wood's curse. I say it's damp.\" A jaw working. \"I don't care which. Tell me what to do. Burn the whole slope and plough it, or go crawling to the woodfolk. I'll do either. I won't do nothing.\"",
+      "journal": "Blight on {farmer}'s new strip. An answer is wanted: plough the whole slope, or make terms with the wood.",
+      "choices": [
+        {"id": "plough", "text": "Cut it all. Plough it all.", "hint": "Fields for every family. The springs pay later.",
+          "result": "\"Right,\" says {farmer}. \"Right.\" It sounds as if the other answer was the one hoped for.", "next": "w9",
+          "set": {"axe": 1}},
+        {"id": "terms", "text": "Go to the woodfolk with an offer.", "hint": "Slower fields, rules on cutting. Nobody gets all they want.",
+          "result": "\"Terms. Fine. Not on my knees.\"", "next": "w8"},
+        {"id": "stones", "text": "Ask the stones what they want.", "hint": "The land may ask more of you than of the farmer.",
+          "needs": {"var": {"heard": 1}},
+          "result": "{farmer} stares. \"Ask the stones. Right. You do that. I'll sharpen my axe.\"", "next": "w10"}
+      ]
+    },
+    "w8": {
+      "act": 3, "at": "deepwood", "who": "speaker",
+      "title": "Terms",
+      "body": "{speaker} hears the offer out, chewing a grass stem. \"Rules. Not prayers. Rules I can hold a man to.\" Fingers count it off. \"One tree down, two trees in. Nothing cut above the springs. Nothing cut in the nesting months. And one day a year {home} comes up here and sees what it's eating.\" The stem gets spat out. \"Or buy the slope outright from the crown's man, and nobody cuts at all. Dearer. Simpler.\"",
+      "journal": "{speaker} offers terms for cutting, or a price to keep the slope whole.",
+      "choices": [
+        {"id": "covenant", "text": "Write the rules down. Bring them to the green.", "hint": "The buyer and the farmer must swallow it in public.",
+          "result": "{speaker} writes in charcoal on bark, in a hand much neater than yours.", "next": "w9",
+          "set": {"covenant": 1}, "effects": [{"do": "deed", "kind": "MEDIATE", "on": "speaker"}]},
+        {"id": "buy", "text": "Buy out the timber contract.", "hint": "Nobody cuts. Your purse is empty and the farmer has no field.", "cost": 120,
+          "result": "{buyer} takes your coin and tears the contract with real grief. \"Masts. They'd have been beautiful masts.\"",
+          "next": "end:kept", "effects": [{"do": "nudge", "on": "buyer", "trait": "greedy", "by": -1}]},
+        {"id": "nothing", "text": "No terms. Not one more tree.", "hint": "You stand in the road with nothing but your body.",
+          "result": "\"That's not terms,\" says {speaker}. \"That's a fight. All right. I'll bring cousins.\"", "next": "w9",
+          "set": {"stand": 1}}
+      ],
+      "clock": {"days": 6, "next": "w9", "text": "{buyer} stopped waiting. The crews are mustering on the green with axes."}
+    },
+    "w9": {
+      "act": 3, "at": "green", "who": "buyer",
+      "title": "The Axe Day",
+      "body": "Two carts of axes and saws on the green, and men eating breakfast on them. {buyer} has a list. {farmer} has a hoe and a face like a closed door. Woodfolk stand at the edge of the green in a line, saying nothing, which is louder than saying something. \"Lovely morning for it,\" says {buyer}, to nobody. Then, to you: \"Well? Are we cutting, or are we having a meeting?\"",
+      "journal": "The crews are on the green. Cut, make terms, or stand in the road.",
+      "choices": [
+        {"id": "cut", "text": "Let them cut.", "hint": "Fields, timber money, full bellies. The springs fail later.",
+          "result": "The carts move off. By evening you can hear the slope coming down, one long crack at a time.", "next": "end:plough"},
+        {"id": "rules", "text": "Read out the rules for cutting.", "hint": "Everyone gets less than they wanted, in front of everyone.",
+          "needs": {"var": {"covenant": 1}},
+          "result": "You read. {buyer} groans. {farmer} laughs out loud at 'nesting months'. Then {farmer} signs, and the buyer has to.", "next": "end:covenant"},
+        {"id": "road", "text": "Stand in the road.", "hint": "If the crowd stands with you, the wood is kept. If not, the land answers.",
+          "check": {"base": 0.35, "vars": {"stand": 0.15, "spared": 0.1, "trusted": 0.15, "seed": 0.1, "burned": -0.2}, "win": "end:kept", "lose": "w11"},
+          "effects": [{"do": "nudge", "on": "farmer", "trait": "bold", "by": 1}]}
+      ]
+    },
+    "w10": {
+      "act": 3, "at": "stones", "who": "land", "prompt": "Put your hand on the warm stone",
+      "title": "The Warden's Stone",
+      "body": "{land} at midnight. The stone under your hand is warm, like a sleeping animal. {stag} is there, closer than before, close enough to smell: moss and iron. Nobody says anything. Then you understand anyway: somebody has to stand between the town and the wood, and listen to both, and be blamed by both. {mother} does not ask twice. You will not be thanked.",
+      "journal": "At {land}, the land offers you the wood's wardenship.",
+      "choices": [
+        {"id": "warden", "text": "Keep your hand on the stone.", "hint": "You become the wood's warden. Both sides will blame you forever.",
+          "result": "The stag lowers its head. When you look again, it's a white rock in the moonlight. It always was.", "next": "end:warden"},
+        {"id": "no", "text": "Take your hand away. It's theirs to settle.", "hint": "You go back to the people instead.",
+          "result": "The stone is cold at once. Somewhere a wolf laughs.", "next": "w8"}
+      ]
+    },
+    "w11": {
+      "act": 3, "at": "mill", "who": "speaker",
+      "title": "Downhill",
+      "body": "The mill race is a brown river and the mill is standing in it. Sacks float out the door. {speaker} is knee-deep, hauling a child's goat by the horns. \"It doesn't hate you,\" {speaker} shouts over the water. \"It's not that clever. It's just downhill.\" The goat is shoved at you. \"Dig, or don't. The next rain's tomorrow.\"",
+      "journal": "The mill is flooding. {speaker} is there, digging.",
+      "choices": [
+        {"id": "dig", "text": "Dig. All night.", "hint": "Save the mill if you can. A burned hill makes it harder.",
+          "check": {"base": 0.4, "vars": {"burned": -0.2, "spared": 0.1, "miner_owes": 0.2}, "win": "w7", "lose": "end:revenge"},
+          "result": "You dig with a shovel, then a plank, then your hands."},
+        {"id": "pay", "text": "Pay every pair of hands in {home} to dig.", "hint": "Coin buys shovels. Shovels buy time.", "cost": 70,
+          "result": "Forty people by midnight. The race holds, just. The mill stinks for a month, but it stands.", "next": "w7",
+          "effects": [{"do": "mood", "by": 2}]},
+        {"id": "go", "text": "Let it go.", "hint": "The mill goes under. The land has made its point.",
+          "result": "You carry the goat up the hill. It is the only thing anybody thanks you for.", "next": "end:revenge"}
+      ]
+    }
+  },
+  "endings": {
+    "kept": {
+      "title": "The Wood Kept",
+      "text": "The slope stays whole. {buyer} takes the contract to another valley, sulking. {farmer} plants the tired fields again and does not speak to you at the Flagon. In the deepwood, at night, the wolves start singing again.",
+      "later": "A year later timber is dear and bread is dearer; the springs run clear and the mill turns fat and slow. Half of {home} says you saved the valley. The other half says you starved it.",
+      "effects": [
+        {"do": "price", "by": 1000},
+        {"do": "mood", "by": -2},
+        {"do": "mark", "key": "wild.kept", "value": true},
+        {"do": "mark", "key": "wild.wolves", "value": true},
+        {"do": "nudge", "on": "farmer", "trait": "kind", "by": -1},
+        {"do": "rumour", "text": "Wolves on the deepwood trail again. Some folk are pleased about it."},
+        {"do": "song", "text": "Not a tree fell and not a field grew, and the wolves came home, and the springs ran true."}
+      ]
+    },
+    "plough": {
+      "title": "The Plough Wins",
+      "text": "The slope comes down. The logs go off to be masts, the stumps are burned, and {farmer}'s children eat bread from black soil. There's money at the Flagon and fat in the soup. {speaker} is not seen in town again.",
+      "later": "A year later {home} is fat and loud. Three years later the first spring on the slope runs dry, then the second. The mill wheel turns slower every summer. Nobody can say exactly when it started.",
+      "effects": [
+        {"do": "price", "by": -1000},
+        {"do": "mood", "by": 8},
+        {"do": "mark", "key": "wild.springs", "value": "failing"},
+        {"do": "mark", "key": "wild.cut", "value": true},
+        {"do": "nudge", "on": "buyer", "trait": "greedy", "by": 1},
+        {"do": "renown", "by": 1},
+        {"do": "rumour", "text": "Good black soil up where the deepwood was. Plenty for everybody."}
+      ]
+    },
+    "covenant": {
+      "title": "The Covenant of the Slope",
+      "text": "The rules are cut into a post at the trail head: one down, two in; nothing above the springs; nothing in the nesting months. {farmer} gets two fields, not five. {buyer} gets half the masts. And once a year, on the Green Day, {home} walks up into the deepwood and eats there, and looks.",
+      "later": "A year later the Green Day is the town's favourite feast, mostly for the beer. The post at the trail head has been argued over, kicked, and repainted. Nobody has broken it. The springs run.",
+      "effects": [
+        {"do": "mood", "by": 6},
+        {"do": "price", "by": 300},
+        {"do": "mark", "key": "wild.covenant", "value": true},
+        {"do": "mark", "key": "wild.feast", "value": "the Green Day"},
+        {"do": "renown", "by": 2},
+        {"do": "proclaim", "title": "The Covenant of the Slope", "text": "On the deepwood slope: one tree down, two in. Nothing cut above the springs nor in the nesting months. The Green Day is kept by all of {home}."},
+        {"do": "song", "text": "One down, two in, and none by the spring, and come the Green Day we go up and we sing."}
+      ]
+    },
+    "revenge": {
+      "title": "The Land's Answer",
+      "text": "The mill is gone: a wheel on its side in the mud and a miller sitting on it. The low terraces silt over. The water that came off the cut slope had nowhere else to go, and it went through {home}. {speaker} says nothing. There is no need.",
+      "later": "A year later the mill is a ruin the children dare each other into. Flour comes in by cart from the next valley, dear. The slope above it is bare and gullied, and every hard rain, people look up.",
+      "effects": [
+        {"do": "mood", "by": -10},
+        {"do": "price", "by": 1500},
+        {"do": "mark", "key": "wild.mill", "value": "ruined"},
+        {"do": "mark", "key": "wild.revenge", "value": true},
+        {"do": "rumour", "text": "The mill went under in one night. They say the wood did it. They say it quietly."},
+        {"do": "song", "text": "We cut the hill and the hill came down, and the mill went under, and half the town."}
+      ]
+    },
+    "warden": {
+      "title": "Warden of the Wood",
+      "text": "You come down from the stones different, and people can tell. Woodfolk nod to you on the trail. {farmer} brings you quarrels with the slope; {buyer} brings you contracts, and complaints. You say yes to some and no to more. Both sides blame you. That is the job.",
+      "later": "A year later the slope is cut a little, carefully, by your say-so. {stag} has been seen twice, once at the edge of the green. Children ask you if you talk to it. You tell them the truth: no. It talks to you.",
+      "effects": [
+        {"do": "mark", "key": "wild.warden", "value": "you"},
+        {"do": "renown", "by": 3},
+        {"do": "mood", "by": 2},
+        {"do": "price", "by": 500},
+        {"do": "proclaim", "title": "The wood has a warden", "text": "{you} keeps the deepwood now. Ask before you cut."},
+        {"do": "song", "text": "Ask the warden, ask the stone, and the stag goes white where the wood is grown."}
+      ]
+    },
+    "reclaimed": {
+      "title": "The Wood Walks In",
+      "text": "{home} fell, and the people who could leave, left. Nobody cuts a slope for a town that isn't there. By the next spring there are saplings in the terraces and fox-tracks on the green.",
+      "later": "A year later the deepwood has taken the first street. {speaker} was seen on the old green, counting saplings, not smiling, not sad.",
+      "effects": [
+        {"do": "mark", "key": "wild.reclaimed", "value": true},
+        {"do": "song", "text": "The town went down and the wood came in, and the green grew green the way it had been."}
+      ]
+    }
+  },
+  "adapt": [
+    {"when": "dead:speaker", "note": "{speaker} was found dead on the deepwood trail. Nobody speaks for the wood now. {buyer}'s crews are already sharpening.", "goto": "w9"},
+    {"when": "town_fallen", "end": "reclaimed"}
+  ]
+}
