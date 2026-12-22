@@ -274,8 +274,11 @@ func _run() -> void:
 			if not joined.is_empty():
 				door_shut_after_join = true
 			await _press("leave")
-			# The Flagon's room: walk up to its door and press E, a night at a time, until the day turns.
-			await LJ.walk_to(self, v, FlagonDoor.of(v).rest_point(v.world.world_pos(Vector3(v.world.anchors.tavern_door))), 3.0)
+			# The Flagon's room: walk up to its door, where the HUD offers the rest (2 m out: at 1.2 m the door's own
+			# "Enter" is the pick, past 3 m the HUD names nothing), and press E, a night at a time, until the day turns.
+			await LJ.walk_to(self, v, FlagonDoor.of(v).rest_point(v.world.world_pos(Vector3(v.world.anchors.tavern_door))), 2.0)
+			for _i in 4:
+				await process_frame
 			rest_prompt = v.hud.prompt_text() if v.hud != null and v.hud.is_prompt_visible() else ""
 			var d0 := c.today()
 			for _n in 4:
