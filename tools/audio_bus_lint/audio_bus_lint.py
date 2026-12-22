@@ -13,6 +13,7 @@ import argparse, pathlib, re, sys
 UNLOCKED = ("set_bus_send", "add_bus", "move_bus", "set_bus_effect_enabled")
 ONE_PLACE = ("set_bus_count", "remove_bus", "set_bus_name", "set_bus_layout")
 HOME = "game/audio/audio_buses.gd"
+PLANTED = ("game/audio/tests/test_audio_buses.gd", "AudioServer.set_bus_send(i, &\"Master\")")   # the test that shows the crash on request (plant=1): this one line of it
 CALL = re.compile(r"\b(%s)\b" % "|".join(UNLOCKED + ONE_PLACE))
 COUNT = re.compile(r"\bAudioServer\s*\.\s*bus_count\s*(?:[-+*/%]?=)(?!=)|[\"']bus_count[\"']")
 
@@ -44,6 +45,8 @@ def findings(root):
         rel = path.relative_to(root).as_posix()
         for n, line in enumerate(path.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
             code = code_of(line)
+            if (rel, code.strip()) == PLANTED:
+                continue
             names = [m.group(1) for m in CALL.finditer(code)] + (["bus_count ="] if COUNT.search(code) else [])
             for name in names:
                 if name in UNLOCKED:
