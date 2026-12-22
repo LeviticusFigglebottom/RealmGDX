@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # probes.sh REPO OUT : headless overhaul probes + run_checks report-only
-REPO=$1; OUT=$2; G="${REALMGDX_CLOUD_CACHE:-$HOME/.cache/realmgdx-cloud}/godot/godot"
+REPO=$1; OUT=$2; G="${REALMGDX_CLOUD_CACHE:-/home/user/.cache/realmgdx-cloud}/godot/godot"
 mkdir -p "$OUT/terrain"; ud=$(mktemp -d "${TMPDIR:-/tmp}/gt2_ud.XXXXXX")
 cd "$REPO"
 for p in "gear_clearance_probe.gd out=$OUT/gear_clearance.json" "terrain_dump_probe.gd out=$OUT" "world_layout_probe.gd out=$OUT/world_layout.json"; do

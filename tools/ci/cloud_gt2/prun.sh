@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # prun.sh REPO OUTDIR JOBS [profile] [--names-file F]  : parallel runner over the CI list
 REPO=$1; OUT=$2; JOBS=$3; PROFILE=${4:-core}; NAMESF=${5:-}
-GODOT="${GODOT_EXE:-${REALMGDX_CLOUD_CACHE:-$HOME/.cache/realmgdx-cloud}/godot/godot}"
+GODOT="${GODOT_EXE:-${REALMGDX_CLOUD_CACHE:-/home/user/.cache/realmgdx-cloud}/godot/godot}"
 mkdir -p "$OUT/logs"
 bash "$REPO/tools/ci/run_godot_headless_ci.sh" --list --profile "$PROFILE" | grep -E '^(PY|GODOT)' > "$OUT/list.txt"
 if [ -n "$NAMESF" ]; then grep -wFf "$NAMESF" "$OUT/list.txt" > "$OUT/list2.txt"; mv "$OUT/list2.txt" "$OUT/list.txt"; fi

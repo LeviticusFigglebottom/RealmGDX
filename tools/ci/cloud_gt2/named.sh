@@ -15,7 +15,7 @@ runone() {
   set -- $1; kind=$1; name=$2; payload=$3; log="$OUT/logs/$name.log"
   if [ "$kind" = MISSING ]; then printf '%s\t%s\tNA\t0\t0\t0\n' "$name" "$kind" >> "$OUT/results.tsv"; return; fi
   ud=$(mktemp -d "${TMPDIR:-/tmp}/gt2_ud.XXXXXX"); t0=$(date +%s.%N)
-  (cd "$REPO" && XDG_DATA_HOME=$ud timeout -k 10 900 "${REALMGDX_CLOUD_CACHE:-$HOME/.cache/realmgdx-cloud}/godot/godot" --headless --path "$REPO/game" --script "$payload") >"$log" 2>&1 </dev/null; rc=$?
+  (cd "$REPO" && XDG_DATA_HOME=$ud timeout -k 10 900 "${REALMGDX_CLOUD_CACHE:-/home/user/.cache/realmgdx-cloud}/godot/godot" --headless --path "$REPO/game" --script "$payload") >"$log" 2>&1 </dev/null; rc=$?
   secs=$(awk -v a="$t0" -v b="$(date +%s.%N)" 'BEGIN{printf "%.1f", b-a}'); rm -rf "$ud"
   printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$name" "$kind" "$rc" "$secs" "$(grep -c 'SCRIPT ERROR' "$log")" "$(grep -c 'leaked at exit' "$log")" >> "$OUT/results.tsv"
 }
