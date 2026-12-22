@@ -1,17 +1,32 @@
 # Cloud DB -> lead status (dungeon kinds and sizes, bosses, loot, difficulty, life after)
 
 ## Now
-Updated 2026-12-22 16:20 UTC. Session started; base merged and pushed.
+Updated 2026-12-22 20:40 UTC. **READY: `claude/cloud-db-all` @ `a8d88b7b`** (parts 1-5). It holds `cloud-u-all`,
+`cloud-z-all` (with integration `b033b701`), `overhaul-integration` (nothing newer), `cloud-s-blueprints`, the five
+parts, and the PC's `5d8c2219` (cherry-picked as asked). Gates on that head, all green, 0 SCRIPT ERROR:
+data_tools_ci 82/82, overhaul_checks_ci OK, chronicle_ci ALL PORTABLE GATES PASS (goldens 6/6 and long unchanged),
+DB tests: kinds 21/21 + e2e 8/8, bosses 21/21 + e2e 10/10, after 36/36 + e2e 22/22, delve 65/65 + e2e 22/22, loot
+15/15 + 15/15 + e2e 8/8; `--only site` all PASS (mount 21/21, S reach 7/7, live backend 8/8, secrets, puzzles, draw);
+room_blueprints PASS; region_entrances 35/35; config_live_defeat 8/8. Lints (inside data_tools_ci): theme_lint 0 at
+baseline, raw_rng 0, l10n --strict 0/0, input_lint --strict-raw 0, save_audit OK, datalint 0, config_reach 0 errors,
+fork_drift fresh, mod_lint, blueprint_lint 0 (426), loot_lint 0. All software runs: llvmpipe / NOT GPU-verified.
+
+**`chronicle/src/knob_ids.h` changed** (knob `dungeon.delve_setting`, id 324, player scope, not in the hash): the PC
+rebuilds the DLLs. No other `chronicle/` change.
 
 | Part | Branch | Commit | State | Gates | PC must look at |
 |---|---|---|---|---|---|
-| base | `claude/cloud-db-all` | `18a1dfb3` | base: `cloud-u-all` + `cloud-z-all` + `overhaul-integration` + `prod-dungeons-wide` + `cloud-s-blueprints`, all merged clean | Linux toolchain OK; data_tools_ci 80/80; site suites 7/8 (below) | SM8 orphan, below |
-| 1 kinds and sizes | `claude/cloud-db-kinds` (merged into `claude/cloud-db-all`) | `e87c589d` | done, not READY until fresh-merge gates | test_db_kinds 21/21, test_db_kinds_e2e 8/8, plan 109/109, entrance 129/129, story 112/112, room_blueprints 168/168, secrets 84/84, puzzles 23/23, region_entrances 35/35, sampler 300 dungeons 0 faults, blueprint_lint 426 / 0 errors | KINDS.md: the 12 entrance pieces in `site_entrance_frames.gd` as den and deep delve, temperate/cold/volcanic, day and dusk; slot 1 Fenunmere Court (haunted manor) mouth at noon, entry and boss rooms |
-| 2 bosses | `claude/cloud-db-bosses` (merged into `claude/cloud-db-all`) | `c1cd37b4` | done, not READY until fresh-merge gates | test_db_bosses_unit 21/21, test_db_bosses_e2e 10/10, mount 19/19, story 76/76, boss_encounters 25/25, lints clean | BOSSES.md: slot 1 Black Wenna (survivor, intro, phase 2 side doors and escort, phase 3 fire), slot 3 Quorrin the lich (ward anchors, falling stones) |
-| 3 loot | `claude/cloud-db-loot` (merged into `claude/cloud-db-all` @ `4f9390e0`) | `f2e6d2d3` | done, not READY until fresh-merge gates | test_db_loot_rules 15/15, test_db_loot_roller 15/15, test_db_loot_reach 8/8, loot_lint pytest 22/22, lints clean | LOOT.md photo list: reward toast L0R05 slot 1, boss toast L0R03, keepsake returned to Orin Forge, set ward line |
-| 4 difficulty | `claude/cloud-db-difficulty` (merged into `claude/cloud-db-all`) | `5da9e4c8` | done, not READY until fresh-merge gates | test_delve_settings 65/65, test_delve_e2e 22/22 (also green on the merge with part 5), config_reach 0 errors, lints clean | **`chronicle/src/knob_ids.h` changed (new knob `dungeon.delve_setting`, id 324): the PC rebuilds the DLLs.** New Journey row "The places below"; two-line mouth prompt |
-| 5 life after | `claude/cloud-db-after` (merged into `claude/cloud-db-all`) | `2bbac420` | done, not READY until the fresh-merge gates | test_db_site_after 36/36, test_db_after_reach 21/21, live_backend 8/8; datalint, save_audit, theme_lint, raw_rng, l10n strict, input strict, config_reach, fork_drift all clean | `docs/cloud/db/AFTER.md` photo list: a guarded mouth (brazier, guard), a resettled mine (lamps, cart), spoil heaps at a looted barrow, cold mist at a haunted crypt |
-| 6 proof bots | `claude/cloud-db-bots` | - | WIP | - | - |
+| 1 kinds and sizes | `claude/cloud-db-kinds` -> `cloud-db-all` | `e87c589d` | READY on `a8d88b7b` | above | KINDS.md: the 12 entrance pieces (`site_entrance_frames.gd`) as den and deep delve, temperate/cold/volcanic, day and dusk; slot 1 Fenunmere Court mouth at noon, entry and boss rooms |
+| 2 bosses | `claude/cloud-db-bosses` -> `cloud-db-all` | `c1cd37b4` | READY on `a8d88b7b` | above | BOSSES.md: Black Wenna (slot 1: survivor, intro, phase 2 side doors and escort, phase 3 fire); Quorrin the lich (slot 3, level 3: ward anchors, falling stones) |
+| 3 loot | `claude/cloud-db-loot` -> `cloud-db-all` | `f2e6d2d3` | READY on `a8d88b7b` | above | LOOT.md: reward toast slot 1 L0R05; boss toast L0R03 and the knife's card; keepsake to Orin Forge; set ward line |
+| 4 difficulty | `claude/cloud-db-difficulty` -> `cloud-db-all` | `5da9e4c8` | READY on `a8d88b7b` | above | DIFFICULTY.md: New Journey row "The places below"; the two-line mouth prompt at dusk under each setting; heavy-blow toast; a fall told at the mouth |
+| 5 life after | `claude/cloud-db-after` -> `cloud-db-all` | `2bbac420` | READY on `a8d88b7b` | above | AFTER.md: a guarded mouth, a resettled mine, a looted barrow, a haunted crypt (looks to make) |
+| 6 proof bots | `claude/cloud-db-bots` | WIP | WIP: being merged with `cloud-db-all` for the measured run over 25 kinds, 4 sizes, 4 settings | - | - |
+
+Lead decisions on the merge, for the record: `valley_site_dungeons.gd` is the stepped builder as `claude/prod-dungeons`
+has it (DB's hooks on top: delve on the bestiary in `_as_occupants`, the boss in `_commit`, life after's stale level in
+`prefetch`); `living_valley._dungeon_ahead_tick` and `keep_only` and `test_valley_site_dungeon_mount.gd` are taken as
+`prod-dungeons` has them (it holds `prod-dungeons-wide`). When INBOX_DB says to merge `prod-dungeons`, those should merge clean.
 
 ### Decision asked of the lead now
 - **The region is still off by default** (`ValleyWorld.region_on()` reads `REALM_REGION=1`; nothing in the menu sets
@@ -25,6 +40,10 @@ Updated 2026-12-22 16:20 UTC. Session started; base merged and pushed.
   player or the pager's blocks are not freed or parented when the test counts orphans. DB does not loosen SM8.
 
 ## Log
+- 2026-12-22 20:40 UTC: parts 1-5 READY on `claude/cloud-db-all` @ `a8d88b7b` (gates in "Now"). Merged `cloud-z-all`:
+  the stepped level assembly holds the player at the door while a level is finished, so the four DB e2e tests now
+  wait out `SiteDescent` after a mouth's or a stair's key, as a player does. Lead slip, fixed: a cleanup command
+  deleted 53 working-tree files listed in a merge's stat; restored from HEAD before any commit (nothing pushed wrong).
 - 2026-12-22 16:20 UTC: part 1 (kinds and sizes) done and merged: 12 new kinds (crypt, dragon_roost, beast_nest,
   insect_hive, oubliette, smugglers_cove, haunted_manor, ice_cavern, fey_hollow, cult_shrine, siege_tunnel,
   vault_library), 12 new factions on existing species, 177 new blueprints (~55 new props for the PC), size bands den /
