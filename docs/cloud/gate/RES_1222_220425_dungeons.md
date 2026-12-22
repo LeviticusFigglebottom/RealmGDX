@@ -40,7 +40,7 @@ test_barrow_end    [PASS] BE8 BE5
 
 BE1, BE6 and BE7 are red in all five runs with the same numbers, BM2, BM3 and BM4 in all three: no chance and no load.
 
-## The other suites (22:56 UTC, 13 of 28 runs)
+## The other suites (23:00 UTC, 15 of 28 runs)
 | suite | verdict | seconds | peak GB |
 |---|---|---|---|
 | test_key_as_told | PASS | 151 | 2.5 |
@@ -56,6 +56,8 @@ BE1, BE6 and BE7 are red in all five runs with the same numbers, BM2, BM3 and BM
 | test_ui_safe_zone | PASS | 46 | 1.9 |
 | test_valley_mounts | **red** (rc=1) | 215 | 3.0 |
 | test_way_back+ledge | **red** (rc=1) | 58 | 1.7 |
+| test_ws8b_valley_barrow | PASS | 169 | 2.7 |
+| test_valley_site_dungeon_mount | **red** (rc=1) | 298 | 3.0 |
 
 test_live_play_fixes_b:
 ```
@@ -81,6 +83,12 @@ test_valley_mounts:
 test_way_back+ledge:
 ```
   [FAIL] WB1 the barrow: 2 built, 351243 cells, a way back from each -- NOT: seed 4001 level 0: 185379 cells without a way back, one at (573, 40, 576); walk clean true
+```
+
+test_valley_site_dungeon_mount:
+```
+  [FAIL] SM14 the level behind the stair was built ahead of him; going down took 1932 ms on the main thread
+SUMMARY: 20/21 PASS, 1 FAIL
 ```
 
 SCRIPT ERROR 0
