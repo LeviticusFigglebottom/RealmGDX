@@ -3,7 +3,7 @@ extends SceneTree
 ## with a book that has the perk and with one that chose the other side of the same tier (the planted fault), and
 ## with no book at all (the default path: identity). Keys the live test (test_sk_lore.gd) reaches by player input are
 ## proven there too; the rest are here because their place in play is slow or knob-gated to reach from New Journey
-## (the needs' fever and healer need `player.needs = full`; a ward needs a composed spell, which has no key yet; a
+## (the needs' fever and healer need `player.needs = full`; a
 ## repossession needs weeks of unpaid upkeep; a band member must be knocked down in a fight).
 ##   LORE20 medicine.brew_potency_mult  StationCraft.tree_potency_mult (_make's bench brew): the bench only, not the forge
 ##   LORE21 medicine.catch_mult         ValleyNeeds.catch_prob_for (drain_to_now's exposure to a sick resident)
@@ -19,7 +19,7 @@ extends SceneTree
 ##   LORE31 elements.overcast_add       ValleySpellCaster.charge_will: a cast deep in Will debt goes through
 ##   LORE32 elements.backlash_mult / elements.bolt_damage_mult  sk_school_fx (cast's will_over, the bolt's damage)
 ##   LORE33 mysteries.will_regen_mult / mysteries.regen_wait_mult  ValleySpellCaster._regen_will
-##   LORE34 mysteries.ward_mult         ValleySpellCaster.sk_ward_result (evaluate_ward)
+##   LORE34 mysteries.will_pool_mult    ValleySpellCaster.will_of (the pool every cast and Will's comeback read)
 ##   LORE35 every key the four skill files register is proven above
 ## Run: godot --headless --path game --script res://tests/sk/test_sk_lore_keys.gd
 
@@ -242,18 +242,22 @@ func _run() -> void:
 		"regen %.3f vs %.3f; 2 s after: %.3f / %.3f / %.3f" % [g_rg, g_no, w_wt, w_wtf, w_no])
 	_prove(["mysteries.will_regen_mult", "mysteries.regen_wait_mult"])
 
-	# LORE34: a ward's share.
-	var res := {"ok": true, "warded": true, "ward_id": 1, "mitigation_frac": 0.35, "absorbed": 35.0, "final_damage": 65.0}
-	var wr := ValleySpellCaster.sk_ward_result(_with("mysteries_2a"), 0, res, 100.0)
-	var wf := ValleySpellCaster.sk_ward_result(_other("mysteries_2a"), 0, res, 100.0)
-	var big := ValleySpellCaster.sk_ward_result(_with("mysteries_4b"), 0, {"warded": true, "mitigation_frac": 0.9}, 100.0)
-	_gate("LORE34", is_equal_approx(float(wr["final_damage"]), 58.0) and is_equal_approx(float(wf["final_damage"]), 65.0)
-		and float(big["final_damage"]) >= 5.0 - 0.001 and ValleySpellCaster.sk_ward_result(null, 0, res, 100.0) == res,
-		"mysteries.ward_mult: a 35% ward takes 42% (100 -> 58); other side 65; never more than 95%",
-		"%.1f / %.1f / %.1f" % [float(wr["final_damage"]), float(wf["final_damage"]), float(big["final_damage"])])
-	_prove(["mysteries.ward_mult"])
+	# LORE34: the pool's size.
+	var c_pl := _caster_with(_with("mysteries_2a"))
+	var c_plf := _caster_with(_other("mysteries_2a"))
+	var mx_on := float(c_pl.will_of(7).max)
+	var mx_off := float(c_plf.will_of(7).max)
+	var mx_no := float(c_no.will_of(7).max)
+	c_pl.will_of(7).cur = 10.0
+	c_pl.will_of(7).last_cast = c_pl._will_t - 10.0
+	c_pl._regen_will(200.0)
+	_gate("LORE34", is_equal_approx(mx_on, 74.0 * 1.2) and is_equal_approx(mx_off, 74.0) and is_equal_approx(mx_no, 74.0)
+		and is_equal_approx(float(c_pl.will_of(7).cur), mx_on),
+		"mysteries.will_pool_mult: the Will pool holds a fifth more (88.8) and fills to it; other side and no book 74",
+		"%.1f / %.1f / %.1f filled %.1f" % [mx_on, mx_off, mx_no, float(c_pl.will_of(7).cur)])
+	_prove(["mysteries.will_pool_mult"])
 
-	for c: ValleySpellCaster in [c_el, c_my, c_no, c_ov, c_ovf, c_rg, c_wt, c_wtf]:
+	for c: ValleySpellCaster in [c_el, c_my, c_no, c_ov, c_ovf, c_rg, c_wt, c_wtf, c_pl, c_plf]:
 		c.free()
 
 	# LORE35

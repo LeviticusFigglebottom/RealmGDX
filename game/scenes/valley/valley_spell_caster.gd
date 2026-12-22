@@ -214,8 +214,6 @@ func evaluate_ward(world_point: Vector3, incoming_substance: String, raw_damage:
 		return {"ok": true, "warded": false, "final_damage": raw_damage}
 	var res := m9_bridge.evaluate_ward_mitigation(site.site_id, site.to_local(world_point), incoming_substance, raw_damage)
 	if bool(res.get("warded", false)):
-		# cloud SK: the ward's caster's mysteries.ward_mult (sk_ward_result).
-		res = sk_ward_result(sk_book(), int(m9_bridge.get_ward(int(res.ward_id)).get("caster_slot", -1)), res, raw_damage)
 		ward_turned.emit(int(res.ward_id), world_point, res)
 	return res
 
@@ -335,20 +333,9 @@ static func sk_regen(b: SkillBook, player_slot: int) -> Dictionary:
 	return {"rate_mult": b.fx(player_slot, "mysteries.will_regen_mult"), "wait_s": 3.0 * b.fx(player_slot, "mysteries.regen_wait_mult")}
 
 
-## cloud SK: a ward's answer with its caster's mysteries.ward_mult: the share it absorbs is scaled (at most 95 % of the
-## blow). `res` is the bridge's evaluate_ward_mitigation result; unchanged when not warded or without the perk.
-static func sk_ward_result(b: SkillBook, caster_slot: int, res: Dictionary, raw_damage: float) -> Dictionary:
-	if b == null or caster_slot < 0 or not bool(res.get("warded", false)):
-		return res
-	var m := b.fx(caster_slot, "mysteries.ward_mult")
-	if is_equal_approx(m, 1.0):
-		return res
-	var out := res.duplicate()
-	var frac := minf(0.95, float(res.get("mitigation_frac", 0.0)) * m)
-	out["mitigation_frac"] = frac
-	out["absorbed"] = raw_damage * frac
-	out["final_damage"] = maxf(0.0, raw_damage - raw_damage * frac)
-	return out
+## cloud SK: the size of a slot's Will pool: MagicSystem's 74 x mysteries.will_pool_mult.
+static func sk_pool_max(b: SkillBook, player_slot: int) -> float:
+	return 74.0 * (b.fx(player_slot, "mysteries.will_pool_mult") if b != null and player_slot >= 0 else 1.0)
 
 
 # ------------------------------------------------------------------ sites
@@ -758,7 +745,13 @@ func _execute(cmd: GameCommand) -> void:
 func will_of(actor_id: int) -> Dictionary:
 	if not will.has(actor_id):
 		will[actor_id] = {cur = 74.0, max = 74.0, last_cast = -1e9}   # MagicSystem.will_of's default pool
-	return will[actor_id]
+	# cloud SK: the caster's mysteries.will_pool_mult sets the pool's size (sk_pool_max); Will held is kept within it.
+	var w: Dictionary = will[actor_id]
+	var mx := sk_pool_max(sk_book(), _slot_of_actor(actor_id))
+	if not is_equal_approx(float(w.max), mx):
+		w.max = mx
+		w.cur = minf(float(w.cur), mx)
+	return w
 
 
 ## True when the slot's readied bolt would be refused for Will (charge_will's own rule), so the staff strikes instead.
@@ -815,7 +808,7 @@ func _regen_will(dt: float) -> void:
 	_will_t += dt
 	var b := sk_book()
 	for id: int in will:
-		var w: Dictionary = will[id]
+		var w: Dictionary = will_of(id)   # cloud SK: will_of keeps the pool's size (mysteries.will_pool_mult)
 		# cloud SK: the caster's mysteries perks (sk_regen): how soon and how fast Will comes back.
 		var rg := sk_regen(b, _slot_of_actor(id))
 		if _will_t - float(w.last_cast) >= float(rg.wait_s) and float(w.cur) < float(w.max):

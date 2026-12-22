@@ -34,9 +34,9 @@ forms and cells per cast. In the walked valley that table is not advanced: a val
 default 3); only `M9SpellComposer.cast_spell` (the M9 arena, bosses) advances `skills[substance]`. So the tree does
 not replace or mirror it: elements and mysteries are the walked valley's practice by school group (the skill files
 list their `schools`; `ValleySpellCaster.sk_skill_of` reads them), and their perks act on the caster's own rules:
-Will price, the Will-debt floor that refuses a cast, the overspend backlash is rolled on, Will's comeback, a ward's
-share, a bolt's damage. Ranks, forms and cells per cast are left to the M9 table (no perk touches them), so the
-existing magic tests keep their numbers (no book in a rig: every key is identity).
+Will price, the Will-debt floor that refuses a cast, the overspend backlash is rolled on, Will's comeback, the pool's
+size, a bolt's damage. Wards are not given a perk: `evaluate_ward` is called by nothing in play yet. Ranks, forms
+and cells per cast are left to the M9 table (no perk touches them), so the existing magic tests keep their numbers (no book in a rig: every key is identity).
 
 ## Keys and consumers
 
@@ -58,7 +58,7 @@ existing magic tests keep their numbers (no book in a rig: every key is identity
 | elements.backlash_mult | self | valley_spell_caster.gd: `cast`, `cast_composed` (the overspend passed as `will_over`) | keys LORE32 |
 | elements.bolt_damage_mult | self | game/scenes/valley/living_valley.gd: `action_cast_spell_bolt` | keys LORE32 |
 | mysteries.will_regen_mult, mysteries.regen_wait_mult | self | valley_spell_caster.gd: `_regen_will` via `sk_regen` | live LORE10 (rate), keys LORE33 |
-| mysteries.ward_mult | self | valley_spell_caster.gd: `evaluate_ward` via `sk_ward_result` (the ward's caster) | keys LORE34 |
+| mysteries.will_pool_mult | self | valley_spell_caster.gd: `will_of` (the pool every charge, refusal and comeback reads) via `sk_pool_max` | keys LORE34 |
 
 ## What is reachable, what is a panel, what is missing
 
@@ -69,8 +69,9 @@ existing magic tests keep their numbers (no book in a rig: every key is identity
 - Knob-gated: the healer, the fever and the needs' slowdown exist only with `player.needs = full` (default
   `wet_cold`): the remedy source and four medicine keys are proven at their consumer functions, not live.
 - A panel: foraging (`gather_forage`) is the camp gather panel's command; there is no walked forage verb in Belorgard.
-- Slow to reach: a ward (a composed spell: `LivingValley.action_cast_composed` has no key binding yet, the composer
-  is a UI model), a repossession (weeks unpaid), a downed band member (a fight with a hired band). Proven at the
+- Slow to reach: a larger Will pool is felt only after many casts (proven at `will_of`); composed spells
+  (`LivingValley.action_cast_composed`) have no key binding yet, so their casts teach and are priced by the same rules
+  but are not reached by a key; a repossession (weeks unpaid), a downed band member (a fight with a hired band). Proven at the
   consumer function.
 - Missing: there is no bandage or injury verb in the valley and the player's own health does not mend over time (only
   a won spar restores it), so medicine has no "heal yourself after a fight" perk; there is no steward companion
@@ -86,7 +87,7 @@ school group, each bounded); 20 keys read where they act, each identity without 
 ## Edits outside the SK area (each small, function-scoped, commented `# cloud SK`)
 
 - game/scenes/valley/valley_spell_caster.gd: helpers `sk_book`, `sk_skill_of`, `sk_school_fx`, `sk_debt_floor`,
-  `sk_regen`, `sk_ward_result`; reads in `evaluate_ward`, `cast`, `cast_composed`, `_charge_will_cost` (optional
+  `sk_regen`, `sk_pool_max`; reads in `will_of`, `cast`, `cast_composed`, `_charge_will_cost` (optional
   `substance` argument), `will_short`, `charge_will`, `_regen_will`. Logic only, no visuals.
 - game/scenes/valley/living_valley.gd: `action_cast_spell_bolt` (the bolt's damage).
 - game/crafting/station_craft.gd: `tree_potency_mult`, two lines in `_make` (the bench brew's potency).
