@@ -9,9 +9,9 @@ extends SceneTree
 ##
 ## What is counted, by ten minutes of PLAYED time (physics frames / ticks per second: the time the body lived through,
 ## whatever the wall clock did; run with --fixed-fps 60 so a slow frame is still one 60th of a second of play):
-##   look: a toast line; an encounter drawn within sight (80 m) or met (within 40 m); a road party; a place found; a
-##         set piece passed within 30 m (the design's sites, Y's places and nests); a town entered; a traveller of the
-##         road traffic passed within 20 m
+##   look: a toast line; an encounter once in sight (80 m; passing within 40 m is logged, not counted); a road party; a place found; a
+##         set piece passed within 30 m (the design's sites, Y's places and nests); a town entered; a moving group of the
+##         road traffic passed within 20 m (headless draws no one, so moving and placed is what is counted)
 ##   act:  each interact prompt as it appears on the HUD (the same words again only after 30 s without them); each
 ##         card or panel that opens by itself on the way
 ##   nothing: the gaps between any two of these (seconds), the longest per bin and overall, with where it was
@@ -178,7 +178,9 @@ func watch() -> void:
 		traffic_max["groups"] = tr.groups.size()
 		traffic_max["roads"] = tr.roads.keys()
 		for g: RoadTraffic.Group in tr.groups:
-			if g.drawn and Vector2(g.pos.x, g.pos.z).distance_to(xz) <= TRAVELLER_M and played_s() - float(_travellers.get(g.id, -999.0)) > 120.0:
+			# Moving and placed (headless draws nobody: the valley turns the traffic's visuals off without a display,
+			# so "drawn" is never true here; a player with a screen sees a moving group inside its 160 m draw ring).
+			if g.moving and g.pos != Vector3.ZERO and Vector2(g.pos.x, g.pos.z).distance_to(xz) <= TRAVELLER_M and played_s() - float(_travellers.get(g.id, -999.0)) > 120.0:
 				if not _travellers.has(g.id) or played_s() - float(_travellers[g.id]) > 120.0:
 					_ev("look", "traveller", "%s on %s (%d people%s)" % [g.type, g.road, g.people, ", cart" if g.is_cart else ""], Vector2(g.pos.x, g.pos.z))
 				_travellers[g.id] = played_s()
