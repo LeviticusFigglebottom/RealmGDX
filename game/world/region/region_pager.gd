@@ -1447,6 +1447,9 @@ func _flora(b: Block, gen: VoxelOverworld, root: Node3D, ups: Array) -> void:
 	var buckets := {}
 	gen.scatter_flora(buckets, b.rect)
 	SettlementDress.add_trees(design.sites, gen, buckets, b.rect)      # the settlements' own trees and shrubs
+	if places != null:
+		var pf := b.page.field
+		places.add_trees(buckets, b.rect, func(x: float, z: float) -> float: return pf.height_at(x, z))
 	var centre := Vector3(b.rect.get_center().x, 0.0, b.rect.get_center().y)
 	var under := Kit.Batch.new()
 	var under_n := {}                    # variant -> [Transform3D] relative to the centre (under_instanced)
@@ -2077,6 +2080,8 @@ func _quad_task(q: Quad, f: RegionPageField) -> void:
 		gen.keep_clear = ko[1] + (roadside.keep_clear(br) if roadside != null else []) + (places.keep_clear(br) if places != null else [])    # and off the roadside props and the set pieces
 		gen.scatter_flora(buckets, br)
 		SettlementDress.add_trees(design.sites, gen, buckets, br)
+		if places != null:
+			places.add_trees(buckets, br, func(x: float, z: float) -> float: return f.height_at(x, z))
 		for key: String in buckets:
 			var vname := key.get_slice("|", 2)
 			if not overworld.bank.is_tree(vname):

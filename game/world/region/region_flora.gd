@@ -61,6 +61,9 @@ func _init(p_design: RegionDesign, p_data: Dictionary) -> void:
 			for w: Variant in ages.get(v2, []):
 				if String(w) != "":
 					seen[String(w)] = true
+		for pt: String in NaturePlaces.TREES:
+			if (data.get("variants", {}) as Dictionary).has(pt):
+				seen[pt] = true
 		for id2: Variant in design.biome_ids:
 			if (moods.get("fey_in", []) as Array).has(String(id2)):
 				seen["blossom"] = true
@@ -247,6 +250,12 @@ func choose(x: float, z: float, gi: int, gj: int, s: int, b: Dictionary, road: f
 			return [_draw(e["shore"], _h2(gi, gj, s + 10)), false]
 	if nature != null:
 		p_under *= 1.0 + 2.2 * thick                     # thickets: real obstacles, off the paths
+		# The wood's mantle: shrubs crowd where trees meet the open, round a copse and along a glade's rim.
+		var rim := clampf(1.0 - absf(fw - 0.42) / 0.26, 0.0, 1.0)
+		var ge := nature.glade_edge(x, z)
+		if ge > 1.0 and ge < 6.0:
+			rim = maxf(rim, 0.8 * fw)
+		p_under += 0.17 * rim * float(e.get("under_mul", 1.0))
 	if flora_k != 1.0:
 		p_under *= flora_k
 	if roll < p_tree + p_under:

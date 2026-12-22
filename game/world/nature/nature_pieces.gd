@@ -4,12 +4,12 @@ extends "res://world/nature/fine_mesh.gd"
 ## hedgerows, bones and burnt ground. Real metres, y 0 on the ground, turned and placed by NaturePlaces.
 ## `solids` gathers what a body cannot walk through: [centre, size, yaw].
 
-const FineFlora := preload("res://world/nature/fine_flora.gd")
 const Plants := preload("res://world/nature/plant_meshes.gd")   # its palette() is the theme's: lands/nature_palette.json `pieces`
 const KINDS := ["mushroom_ring", "fallen_giant", "boulders", "root_arch", "old_tree", "stump_ring", "ant_hill", "old_well", "old_wall", "standing_stones", "pool",
 	"camp_ashes", "cairn", "orchard", "hives", "hedgerow", "bones", "burnt", "battle", "thorn_arch", "glow_ring", "blossom_ring", "shrine", "dolmen", "brook"]
 
 var solids: Array = []
+var trees: Array = []                  # [variant, where, size]: the piece's own trees, drawn with the rest of the flora
 var water := PackedVector3Array()      # triangles of still or slow water, drawn with nature_pool.gdshader
 
 
@@ -23,6 +23,7 @@ static func make(kind: String, key: int, level := NEAR) -> Dictionary:
 	var out: Dictionary = m.call(&"result")
 	out["solids"] = m.get(&"solids")
 	out["water"] = m.get(&"water")
+	out["trees"] = m.get(&"trees")
 	return out
 
 
@@ -100,30 +101,10 @@ func _fern(o: Vector3, s: float) -> void:
 		leaf(mid, u + Vector3(0, -0.25, 0), 0.36 * s, 0.15 * s, (Vector3.UP + u * 0.5).normalized(), col("fern", r(), 0.95), col("fern", r(), 1.3), 0.6)
 
 
-## A whole tree from FineFlora set into the piece, scaled.
-func _tree(o: Vector3, yaw: float, scale: float, form: String, key: int, params: Dictionary, groups: Dictionary, trunk_w := 0.6) -> void:
-	var gg := {}
-	var pal: Dictionary = Plants.palette()["pieces"]
-	for role: String in groups:
-		gg[role] = pal[groups[role]]
-	gg["moss"] = pal["moss"]
-	var t: Dictionary = FineFlora.build(form, key, params, gg, {}, lod)
-	var a: Array = t["arrays"]
-	var base := v.size()
-	var b := Basis(Vector3.UP, yaw)
-	for q: Vector3 in a[Mesh.ARRAY_VERTEX]:
-		v.append(b * (q * scale) + o)
-	for q2: Vector3 in a[Mesh.ARRAY_NORMAL]:
-		n.append(b * q2)
-	c.append_array(a[Mesh.ARRAY_COLOR])
-	uv.append_array(a[Mesh.ARRAY_TEX_UV])
-	for q3: Vector2 in a[Mesh.ARRAY_TEX_UV2]:
-		var w := b * Vector3(q3.x * scale, 0, q3.y * scale) + o
-		uv2.append(Vector2(w.x, w.z))
-	for i: int in a[Mesh.ARRAY_INDEX]:
-		ix.append(base + i)
-	if trunk_w > 0.0:
-		_solid(o + Vector3(0, 1.5, 0), Vector3(trunk_w, 3.0, trunk_w))
+## A whole tree of the piece: one of the flora's own variants, so it has its levels, its shade and its collision like any
+## other tree (NaturePlaces.add_trees). `k` its size against the usual one.
+func _tree(o: Vector3, variant: String, k: float) -> void:
+	trees.append([variant, org + o.rotated(Vector3.UP, turn_y), k])
 
 
 func _piece(kind: String) -> void:
@@ -228,14 +209,14 @@ func _boulders() -> void:
 	for i in 5:
 		_fern(_ring_pt(r() * TAU, big * rr(1.3, 2.1)), rr(0.7, 1.2))
 	if r() > 0.5:                                      # a birch that found a crack
-		_tree(_ring_pt(r() * TAU, big * 0.95), 0.0, 0.85, "birch", sd, {"height": 60, "marks": 12}, {"bark": "white", "mark": "char", "leaf": "leaf"}, 0.25)
+		_tree(_ring_pt(r() * TAU, big * 1.25), "birch_young", 1.0)
 
 
 ## Two old trees whose roots grew over a bank long gone: an arch 3.4 m wide and 3.2 m high, a way through for a rider.
 func _root_arch() -> void:
 	for side: float in [-1.0, 1.0]:
 		var o := Vector3(side * 2.7, 0, 0)
-		_tree(o, r() * TAU, 1.55, "round", sd + int(side) * 5, {"height": 66, "crown": 24, "limbs": 5, "girth": 0.24, "kink": 0.7, "moss": 1.0, "roots": 7}, {"bark": "bark", "leaf": "leaf"}, 1.0)  # theme-lint: ok (a tree's crown)
+		_tree(o, "oak_b", 1.45)
 	for i in 7:
 		var z := rr(-0.55, 0.55)
 		var h := rr(3.1, 3.9)
@@ -248,18 +229,9 @@ func _root_arch() -> void:
 		_fern(Vector3((2.0 + r()) * (1.0 if i % 2 == 0 else -1.0), 0, rr(-1.6, 1.6)), rr(0.7, 1.1))
 
 
-## One great tree, hollow at the foot, older than the road.
+## One great tree, older than the road, ferns and toadstools at its feet.
 func _old_tree() -> void:
-	_tree(Vector3.ZERO, r() * TAU, 2.05, "round", sd, {"height": 70, "crown": 34, "limbs": 7, "girth": 0.30, "kink": 0.9, "moss": 0.9, "roots": 9, "flat": 0.62, "dens": 17.0}, {"bark": "bark", "leaf": "leaf"}, 1.7)  # theme-lint: ok (a tree's crown)
-	for i in 9:                                        # the dark mouth of the hollow
-		var a := lerpf(-0.36, 0.36, float(i) / 8.0)
-		var hh := 1.5 * cos(a * 3.2) + 0.12
-		var u := Vector3(sin(a), 0, cos(a)) * 1.02
-		var u2 := Vector3(sin(a + 0.09), 0, cos(a + 0.09)) * 1.02
-		var cc := col("char", 0.1, 0.6)
-		cc.a = 0.2
-		tri(u, u + Vector3(0, hh, 0), u2, Vector3(sin(a), 0, cos(a)), cc, cc, cc, Vector3.ZERO, WOOD, Vector2.ZERO)
-		tri(u + Vector3(0, hh, 0), u2 + Vector3(0, hh * 0.97, 0), u2, Vector3(sin(a), 0, cos(a)), cc, cc, cc, Vector3.ZERO, WOOD, Vector2.ZERO)
+	_tree(Vector3.ZERO, "oak_old", 1.3)
 	for i in 7:
 		_fern(_ring_pt(r() * TAU, rr(1.9, 3.4)), rr(0.8, 1.2))
 	for i in 6:
@@ -381,7 +353,7 @@ func _standing_stones() -> void:
 			_solid(o + Vector3(0, 0.22, 0), Vector3(h, 0.44, 0.85), a + 0.6)
 			continue
 		var tilt := rr(-0.14, 0.14)
-		_block(o + Vector3(0, h * 0.45, 0), Vector3(0.44, h * 1.1, 0.95), -a, "stone", 0.35, tilt)
+		mass(o + Vector3(sin(tilt), h * 0.46, 0), Vector3(0.36, h * 0.62, 0.62), "stone", 0.30, 1.0, 0.0, 0.95, STONE, -0.76, "moss", 0.72)
 		_solid(o + Vector3(0, h * 0.5, 0), Vector3(0.6, h, 1.0), -a)
 	_block(Vector3(0, 0.24, 0), Vector3(1.6, 0.48, 1.0), r() * TAU, "dark", 0.5)
 	_solid(Vector3(0, 0.24, 0), Vector3(1.3, 0.48, 1.3))
@@ -464,7 +436,7 @@ func _orchard() -> void:
 			if (i * 3 + j * 5 + sd) % 7 == 3:
 				continue
 			var o := Vector3((float(i) - 1.0) * 6.2 + rr(-0.4, 0.4), 0, (float(j) - 1.0) * 6.2 + rr(-0.4, 0.4))
-			_tree(o, r() * TAU, 1.15, "round", sd + i * 7 + j, {"height": 40, "crown": 22, "limbs": 5, "girth": 0.19, "kink": 0.8, "berries": 0.06, "flat": 0.78, "dens": 13.0}, {"bark": "bark", "leaf": "leaf", "berry": "apple"}, 0.45)  # theme-lint: ok (a tree's crown)
+			_tree(o, "apple_wild", 0.95)
 			for k in 7:
 				gem(o + _ring_pt(r() * TAU, rr(0.6, 2.0)) + Vector3(0, 0.045, 0), 0.045, 0.05, "apple", false)
 	for s: float in [-1.0, 1.0]:
@@ -509,7 +481,7 @@ func _hedgerow() -> void:
 	_hedge(13.0)
 	for i in 5:
 		_solid(Vector3((float(i) - 2.0) * 2.6, 0.75, 0), Vector3(2.6, 1.5, 1.1))
-	_tree(Vector3(rr(-3.0, 3.0), 0, 0), 0.0, 1.3, "round", sd, {"height": 58, "crown": 21, "tall": 1.1}, {"bark": "bark", "leaf": "leaf"}, 0.5)  # theme-lint: ok (a tree's crown)
+	_tree(Vector3(rr(-3.0, 3.0), 0, 0), "oak_b", 0.95)
 
 
 ## What the wolves or the winter left: a great beast's ribs in the grass.
@@ -538,7 +510,7 @@ func _bones() -> void:
 func _burnt() -> void:
 	for i in 7:
 		var o := _ring_pt(2.4 * float(i) + r(), rr(0.8, 5.2))
-		_tree(o, r() * TAU, rr(0.9, 1.5), "snag", sd + i, {"height": rr(40, 84), "roots": 4}, {"bark": "char"}, 0.4)
+		_tree(o, "charred_snag", rr(0.7, 1.3))
 	for i in 6:
 		mass(_ring_pt(r() * TAU, rr(0.5, 4.5)) + Vector3(0, 0.02, 0), Vector3(rr(0.6, 1.2), 0.07, rr(0.5, 1.1)), "char", 0.3, rr(0.9, 2.2), 0.0, 1.0, STONE, -0.2)
 	for i in 3:
@@ -580,21 +552,27 @@ func _battle() -> void:
 
 ## A tunnel of thorn over the path: 3.2 m wide, 3 m high.
 func _thorn_arch() -> void:
-	for ring in 5:
-		var z := (float(ring) - 2.0) * 1.05
-		for i in 3:
-			var h := rr(3.05, 3.6)
-			var w := rr(1.9, 2.4)
-			var pts := PackedVector3Array([Vector3(-w, -0.1, z + rr(-0.2, 0.2)), Vector3(-w * 0.92, h * 0.62, z + rr(-0.2, 0.2)), Vector3(-w * 0.40, h, z + rr(-0.3, 0.3)), Vector3(w * 0.40, h * rr(0.96, 1.04), z + rr(-0.3, 0.3)), Vector3(w * 0.92, h * 0.6, z + rr(-0.2, 0.2)), Vector3(w, -0.1, z + rr(-0.2, 0.2))])
-			limb(pts, PackedFloat32Array([0.10, 0.08, 0.055, 0.055, 0.08, 0.10]), "thorn", 5, 0.2)
-			for k in 12:
-				var o := along(pts, rr(0.12, 0.88))
-				var out := Vector3(o.x, maxf(o.y - 1.2, 0.0), 0).normalized()
-				var d := (out + Vector3(rr(-0.7, 0.7), rr(-0.3, 0.7), rr(-0.7, 0.7))).normalized()
-				var cc := col("thorn", r(), 1.6)
-				tri(o - Vector3(0, 0.02, 0), o + Vector3(0, 0.02, 0), o + d * 0.22, d.cross(Vector3.RIGHT).normalized(), cc, cc, cc, Vector3.ZERO, WOOD, Vector2.ZERO, true)
-				if k % 3 == 0:
-					leaf(o, d, 0.20, 0.10, out, col("leaf", r(), 0.45), col("cloth", r(), 0.9), 0.3)
+	for i in 26:
+		var z := rr(-2.5, 2.5)
+		var drift := rr(-1.7, 1.7)
+		var h := rr(3.05, 4.1)
+		var w := rr(1.95, 2.9)
+		var rise := rr(0.45, 0.75)
+		var from := 1.0 if i % 2 == 0 else -1.0
+		var stop := 5 if r() < 0.55 else 4                  # some canes die back before they come down
+		var pts := PackedVector3Array([Vector3(-w * from, -0.1, z), Vector3(-w * 0.95 * from, h * rise, z + drift * 0.2 + rr(-0.2, 0.2)), Vector3(-w * 0.45 * from, h, z + drift * 0.45 + rr(-0.3, 0.3)),
+			Vector3(w * 0.35 * from, h * rr(0.93, 1.05), z + drift * 0.7 + rr(-0.3, 0.3)), Vector3(w * 0.95 * from, h * rr(0.62, 0.75), z + drift * 0.9), Vector3(w * rr(1.0, 1.15) * from, rr(-0.1, 0.8), z + drift)]).slice(0, stop + 1)
+		var q0 := rr(0.045, 0.10)
+		limb(pts, PackedFloat32Array([q0, q0 * 0.85, q0 * 0.65, q0 * 0.5, q0 * 0.35, 0.01]).slice(0, stop + 1), "thorn", 5, 0.3)
+		for k in 15:
+			var o := along(pts, rr(0.12, 1.0))
+			var out := Vector3(o.x, maxf(o.y - 1.2, 0.0), 0).normalized()
+			var d := (out + Vector3(rr(-0.7, 0.7), rr(-0.2, 0.7), rr(-0.7, 0.7))).normalized()
+			if k % 3 == 0:
+				var cc := col("thorn", r(), 1.7)
+				tri(o - Vector3(0, 0.018, 0), o + Vector3(0, 0.018, 0), o + d * 0.17, d.cross(Vector3.RIGHT).normalized(), cc, cc, cc, Vector3.ZERO, WOOD, Vector2.ZERO, true)
+			else:
+				leaf(o, d, rr(0.16, 0.30), rr(0.09, 0.15), out, col("leaf", r(), 0.45), col("leaf" if k % 5 != 0 else "cloth", r(), 0.85), 0.35)
 	for s: float in [-1.0, 1.0]:
 		_solid(Vector3(2.3 * s, 1.2, 0), Vector3(0.8, 2.4, 4.6))
 
@@ -602,7 +580,7 @@ func _thorn_arch() -> void:
 func _blossom_ring() -> void:
 	for i in 6:
 		var a := TAU * float(i) / 6.0
-		_tree(_ring_pt(a, 6.0), r() * TAU, rr(1.05, 1.35), "round", sd + i, {"height": 46, "crown": 23, "limbs": 5, "girth": 0.17, "kink": 0.8, "tall": 0.95, "dens": 18.0, "leaf_m": 0.24}, {"bark": "bark", "leaf": "blossom"}, 0.45)  # theme-lint: ok (a tree's crown)
+		_tree(_ring_pt(a, 6.0), "blossom", rr(0.9, 1.15))
 	for i in 150:                                      # petals on the grass
 		var o := _ring_pt(r() * TAU, 7.5 * sqrt(r())) + Vector3(0, 0.02, 0)
 		leaf(o, Vector3(rr(-1, 1), 0.05, rr(-1, 1)), 0.09, 0.07, Vector3.UP, col("blossom", r(), 0.95), col("blossom", r(), 1.0), 0.0)
@@ -615,7 +593,7 @@ func _blossom_ring() -> void:
 ## A wayside saint older than her name: a niche, candle ends, flowers left yesterday.
 func _shrine() -> void:
 	_block(Vector3(0, 0.16, 0), Vector3(1.5, 0.34, 1.1), 0.0, "stone", 0.6)
-	_block(Vector3(0, 0.95, -0.25), Vector3(0.95, 1.3, 0.42), 0.0, "stone", 0.3)
+	_block(Vector3(0, 0.95, -0.25), Vector3(0.95, 1.3, 0.42), 0.0, "stone", 0.0)
 	for s: float in [-1.0, 1.0]:
 		_block(Vector3(0.24 * s, 1.72, -0.12), Vector3(0.70, 0.14, 0.75), 0.0, "dark", 0.7, -0.62 * s)
 	var cc := col("char", 0.3, 1.0)

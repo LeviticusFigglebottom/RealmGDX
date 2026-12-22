@@ -146,6 +146,28 @@ static func in_bare(list: Array, x: float, z: float) -> bool:
 	return false
 
 
+## The pieces' own trees of a block, added to its flora's buckets (VoxelOverworld._scatter_flora's keys), so near, middle
+## and far, shade and collision come as for every tree. The block's task and the far quad's ask alike.
+func add_trees(buckets: Dictionary, r: Rect2, ground: Callable) -> void:
+	for it: Dictionary in items_in(r):
+		if not String(it["kind"]) in WOODED:
+			continue
+		var p: Vector2 = it["pos"]
+		var b := Basis(Vector3.UP, float(it["yaw"]))
+		for t: Array in Pieces.make(String(it["kind"]), int(it["key"]))["trees"]:
+			var o := b * (t[1] as Vector3)
+			var at := Vector3(p.x + o.x, 0.0, p.y + o.z)
+			at.y = RegionRoadside.stand_y(ground, Vector2(at.x, at.z), 0.7) - 0.05
+			var key := "0|0|" + String(t[0])
+			if not buckets.has(key):
+				buckets[key] = []
+			(buckets[key] as Array).append(Transform3D(Basis().scaled(Vector3.ONE * 1.36 * float(t[2])), at))      # VoxelFloraBank.TREE_SCALE
+
+
+const WOODED := ["root_arch", "old_tree", "orchard", "hedgerow", "burnt", "blossom_ring", "boulders"]
+const TREES := ["birch_young", "oak_b", "oak_old", "apple_wild", "charred_snag", "blossom"]
+
+
 ## Builds the pieces of a block off the tree: {kids: [Node3D], boxes: [[key, size, Transform3D]]}. `ground`: (x, z) ->
 ## height. One mesh a block for the pieces and one for their water.
 func build_block(r: Rect2, ground: Callable, visuals: bool, mat: Material, glow_mat: Material, pool_mat: Material) -> Dictionary:
