@@ -145,3 +145,30 @@ static func sense_floor(occupants: Array, floor_m := -1.0) -> int:
 		(ai.species_data["stats"] as Dictionary)["sight_m"] = m
 		n += 1
 	return n
+
+
+## An ordinary dweller is no stronger than the place (site_rules tier_rules.dweller_band): its health and its plain blow at
+## most the tier's. The boss himself (`boss_id`) is left to DbBossLive. Returns how many it changed.
+static func dweller_band(occupants: Array, tier: int, boss_id: String) -> int:
+	var B: Dictionary = (SiteDungeonPlanner.rules().get("tier_rules", {}) as Dictionary).get("dweller_band", {})
+	if B.is_empty():
+		return 0
+	var i := clampi(tier, 1, 6) - 1
+	var hp := float((B.health as Array)[i])
+	var dmg_at := float((B.damage as Array)[i])
+	var n := 0
+	for rec: Dictionary in occupants:
+		var ai: MonsterAI = rec.get("ai", null)
+		if ai == null or String(rec.id) == boss_id:
+			continue
+		var dmg := dmg_at * float(rec.get("dmg_k", 1.0))     # the delve setting's weight stays on top
+		var was := float((ai.species_data.get("stats", {}) as Dictionary).get("damage", 12.0))
+		if ai.max_hp <= hp and was <= dmg:
+			continue
+		n += 1
+		ai.max_hp = minf(ai.max_hp, hp)
+		ai.hp = minf(ai.hp, ai.max_hp)
+		if was > dmg:
+			ai.species_data = ai.species_data.duplicate(true)
+			(ai.species_data["stats"] as Dictionary)["damage"] = dmg
+	return n

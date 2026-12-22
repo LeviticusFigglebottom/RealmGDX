@@ -519,6 +519,8 @@ func _as_occupants(slot: int, n: Node3D, prep: Dictionary, ctx: Dictionary) -> v
 	best.pre_planned = prep.get("best_pre", {})
 	best.delve = prep.get("delve", {})   # cloud DB: the setting's wits, damage and tells (DelveWits)
 	best.setup(prep.built, prep.reach, int(prep.best_seed), ValleyWorld.dungeon_origin(slot), prep.local_off, not (prep.get("meshes", []) as Array).is_empty(), prep.roster)
+	var here_plan: Dictionary = site_for_slot(slot).get("plan", {})
+	DelveNumbers.dweller_band(best.occupants, int(here_plan.get("tier", 1)), "site_%s#0" % SiteDungeonSave.pack_key(DbBossBook.boss_pack(here_plan)))
 	DelveNumbers.sense_floor(best.occupants)    # cloud DB: a body without sight feels who stands by it
 	DelveNumbers.weapon_floor(best.occupants)   # cloud DB: a haunting feels steel a little (site_rules weapon_floor)
 	best.combat_hit.connect(_on_site_hit.bind(slot))

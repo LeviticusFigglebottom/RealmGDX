@@ -120,10 +120,11 @@ func _take_body() -> void:
 	var ai: MonsterAI = rec.ai
 	var k := clampf(float(def.get("hp_k", 1.0)), 1.0, float(DbBossBook.rules().get("hp_k_max", 4.0)))
 	body_hp = ai.max_hp
+	var dk := float(rec.get("dmg_k", 1.0))                # the delve setting's weight, on top of the band
 	var stats: Dictionary = ai.species_data.get("stats", {})
-	var fit := DbBossBook.body_band(ai.max_hp * k, float(stats.get("damage", 12.0)), int(plan.get("tier", 1)))
+	var fit := DbBossBook.body_band(ai.max_hp * k, float(stats.get("damage", 12.0)) / maxf(dk, 0.01), int(plan.get("tier", 1)))
 	ai.species_data = ai.species_data.duplicate(true)      # its own: its kin keep their blows
-	(ai.species_data["stats"] as Dictionary)["damage"] = float(fit.damage)
+	(ai.species_data["stats"] as Dictionary)["damage"] = float(fit.damage) * dk
 	ai.max_hp = float(fit.health) * clampf(float(def.get("band_k", 1.0)), 0.5, 2.5)   # (a body that shatters needs more of it)
 	if sealed:
 		ai.max_hp *= float((DbBossBook.rules().get("endings", {}) as Dictionary).get("sealed_hp_k", 0.55))
@@ -167,7 +168,7 @@ func _quiet_escort() -> void:
 		ai.hp = minf(ai.hp, ai.max_hp)
 		ai.species_data = ai.species_data.duplicate(true)
 		var st: Dictionary = ai.species_data["stats"]
-		st["damage"] = minf(float(st.get("damage", 12.0)), float(low.damage) * float(E.get("damage", 1.0)))
+		st["damage"] = minf(float(st.get("damage", 12.0)), float(low.damage) * float(E.get("damage", 1.0)) * float(a.get("dmg_k", 1.0)))
 
 
 func boss_rec() -> Dictionary:
@@ -221,6 +222,7 @@ func step() -> void:
 			return
 		engaged = true
 		rec.awake = true
+		rec.lurk = false                       # a boss does not hide on his ceiling from one who has come for him
 		rec.hurt_by_slot = int(who.slot)
 		var intro := DbBossBook.line(card, "intro")
 		if known(int(who.slot)):

@@ -83,6 +83,7 @@ var _open_until := -1.0           # sim time until which the foe that struck at 
 var boss_done_at := -1.0           # sim time the boss fell or was settled
 var _flee_to := Vector3.INF        # where he runs from under a stone or off a fire, and until when he holds to it
 var _flee_until := -1.0
+var _hunted: Dictionary = {}       # dweller id -> times he went after it when nothing else was left
 var _hops := 0                      # levels changed since anything new happened (a guard against shuttling)
 
 
@@ -100,7 +101,9 @@ func _init(p_world: DelveBotWorld, p_site_id: String, p_skill_id: String, p_cfg:
 	skill = (cfg.get("skills", {}) as Dictionary).get(skill_id, {})
 	setting = p_setting
 	pslot = int(cfg.get("player_slot", 0))
-	R = SiteRng.new(seed_v, RealmRng.hash_string("delve_bot:" + skill_id) & 0x7fffffff)
+	# the place is in the draw too: with the row's seed alone every place gave a skill the same luck (no steady bot
+	# ever brought the weapon the town had named)
+	R = SiteRng.new(seed_v ^ (RealmRng.hash_string("%s|%s|%d" % [String(plan.get("kind", "")), String(plan.get("size", "")), int(plan.get("tier", 0))]) & 0x3fffffff), RealmRng.hash_string("delve_bot:" + skill_id) & 0x7fffffff)
 	var f := FileAccess.open(GearCatalog.DATA, FileAccess.READ)
 	var items: Variant = JSON.parse_string(f.get_as_text()) if f != null else {}
 	if not (items is Dictionary):
@@ -195,10 +198,33 @@ func _step() -> bool:
 	if room != "":
 		_walk_to_room(room)
 		return true
+	# 2b. somebody still about on this level whom he fought and lost sight of: he goes after him (three times each)
+	if _hunt():
+		return true
 	# 3. another level with work left
 	var link := _pick_link()
 	if link != "" and _hops <= 3 * (plan.levels as Array).size() + 4:
 		_take_link(link)
+		return true
+	return false
+
+
+func _hunt() -> bool:
+	var b := _best()
+	if b == null:
+		return false
+	var here := _key_of(hero.global_position)
+	var fl := _flood_from(here)
+	for row: Dictionary in b.get_lock_on_candidates(pslot, false):
+		var id := String(row.id)
+		if bool(row.get("fallen", false)) or int(_hunted.get(id, 0)) >= 3 or not _can_reach(row.feet as Vector3):
+			continue
+		var goal := _key_of(row.feet as Vector3)
+		if not (fl.dist as Dictionary).has(goal):
+			continue
+		_hunted[id] = int(_hunted.get(id, 0)) + 1
+		_ignored.erase(id)
+		_do_task({kind = "foe", id = id, room = sd.room_at(slot, row.feet as Vector3), goal = goal, fl = fl})
 		return true
 	return false
 
@@ -505,8 +531,8 @@ func _tick_now(dt: float) -> void:
 	hero.face_yaw = yaw
 	hero.rotation.y = yaw
 	var explained := 0.0
-	if not _blows.is_empty():
-		_last_exchange = t
+	if _blows.any(func(e: Dictionary) -> bool: return not String(e.get("result", "")) in ["missed", "dodged"]):
+		_last_exchange = t                          # (two who only strike at air are at a stand-off)
 	for ev: Dictionary in _blows:
 		var lost := float(ev.get("hp_lost", 0.0))
 		var res := String(ev.get("result", ""))
@@ -1486,7 +1512,7 @@ func _opening(foes: Array, tgt: Dictionary) -> bool:
 		return false                              # somebody's blow is coming: he waits for it
 	if t < _open_until or String(tgt.get("state", "")) in ["staggered", "recover"]:
 		return true
-	return t - _last_tell > 1.6
+	return t - _last_tell > 1.6 or t - _last_exchange > 6.0     # long enough at a stand-off: he takes the first step
 
 
 func _swing() -> void:
