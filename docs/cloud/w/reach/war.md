@@ -154,13 +154,13 @@ realm was at peace on arrival and at war again after 82 days in the valley.
    notice board toward the camp).
 3. The siege card and the Market page's "closed" state on day 3 of the siege.
 4. The muster card with Wages/Owed facts and the "Pay the wages you owe" choice; the band panel's first line.
-6. The sellswords' camp: New Journey, "A Land at War", seed 7, Quick Begin; from the training yard's rail walk about
-   12 m west-south-west to the tents and banner; the captain at 10:00; then the contract card, and the band panel's
-   "Contract:" line with the company following in column.
-7. The muster field: same journey, about 82 days in (the realm's host out): the blue banner 48-72 m off the notice
-   board (the atlas/compass toward it); before and after choosing "March with the levy" (the levy's line of 4-12).
 5. A battle opened by "March with the levy" (seed 7, about 82 + 13 days in): the CHARGE and the close caption with the
    tip line.
+6. The sellswords' camp: New Journey, "A Land at War", seed 7, Quick Begin; from the training yard's centre walk to
+   centre + (-9, 0, +7.5) m (about 12 m; the tents and the grey banner stand behind the captain); the captain at 10:00; then the contract card, and the band panel's
+   "Contract:" line with the company following in column.
+7. The muster field: same journey, about 82 days in (the realm's host out): the blue banner at world (51.8, -67.8),
+   about 64 m from the notice board (6.5, -22.5) toward +x/-z, two tents behind it; before and after choosing "March with the levy" (the levy's line of 4-12).
 
 ## 5. Still missing
 
