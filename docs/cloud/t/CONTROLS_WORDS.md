@@ -92,7 +92,7 @@ Cut words at text 1.75, 1280x720, seed 42 (base `8d9c498f` measured with the old
 The audit is stricter than it was and still finds none: it now follows a `ScrollContainer` up to the window (`box_*`: the
 box itself is past the edge, so no scrolling shows the words), a box squeezed below one line (`squeezed`: the Codex contents had no height at all), speeches
 (`RichTextLabel`), a field's hint, and the arrow in an option list. Planted faults: TF4. On the same base the stricter audit
-counts inventory 11, map 3, market 1, crafting 5, chronicle 25 and the road question 5; and all 54 cards, the talk and the
+counts inventory 11, map 3, market 1, crafting 5, chronicle 25 and the road question 5; and all 52 card states, the talk and the
 arrival card stood at text 1.0. On that base the market's "+" was out of the d-pad's reach at 1.75; it is reached now.
 
 What was changed, and why it looks the same at text 1.0:
