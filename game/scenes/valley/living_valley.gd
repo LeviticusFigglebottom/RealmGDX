@@ -169,6 +169,7 @@ var _last_swing_id_resolved: int:
 		dungeon_fight().set_last_swing_id_resolved(local_slot, v)
 var last_enemy_attack_event: Dictionary = {}
 var _downed_t := -1.0
+const UP_AFTER_FALL := 0.4       # his health when he is back on his feet
 var _revive_grace_t := 0.0
 var _target_bar_t := 0.0
 var _telegraph_cued: Dictionary = {}
@@ -1563,6 +1564,7 @@ func _spawn_local_player() -> void:
 	var hero_desc: Dictionary = valley_gear.spawn_desc(CreatorJourney.hero_desc(session_config, local_slot, session))
 	player_actor = RigWorld.spawn_actor(world, spawn_w, PI, mat, glow, hero_desc, &"", 1001 + local_slot)
 	player_actor.slot = local_slot
+	_downed_t = -1.0                # a new body stands: a fall before the load is not this one's
 	world.add_player_body(player_actor)
 	HeroVoice.mount(player_actor, local_slot)   # P5: the character's voice for the player's barks
 
@@ -4378,7 +4380,7 @@ func _tick_live_combat(dt: float) -> void:
 		if _downed_t >= 2.5:
 			_downed_t = -1.0
 			_revive_grace_t = 1.0
-			player_actor.get_up(0.4)
+			player_actor.get_up(UP_AFTER_FALL)
 			if hud != null:
 				hud.show_toast("You get back on your feet.")
 			_hud_last_sig = ""
