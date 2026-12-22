@@ -1,16 +1,36 @@
 # STATUS X (cloud lead X: milestone B2, a life in the world)
 
-**2026-12-22 17:45 UTC: new session started.** Handoff shas checked against the repository.
+## Handoff 2 (2026-12-22, second X session): the 13:35 ET order is done
 
-### This session, now (2026-12-22 ~19:20 UTC)
+**READY for Z: `claude/cloud-x-next` `183c7666e13d5169ca58c0749c8031cfe028ba68`.** One branch with all four items: crime, the defeat frame, lessons and words, the voice. It contains `cloud-z-all` `fbef1350`, the tip when this was written. **`chronicle/` changed: the PC rebuilds the DLLs** (goldens unchanged; decree cards show no sum until then).
+
+**Green on that sha (headless Linux, not GPU-verified):** data_tools 80/80; overhaul_checks OK (report-only); defeat_frame 19/19 (run alone: it times frames); life_law 22/22, fix_defeat 19/19, life_companions 11/11, first_ten_minutes 9/9, crime_seen 9/9, fix_crime 13/13, fix_lessons, ws5b_watch_pursuit, ws5c_one_purse, valley_deeds_live, config_live_defeat 7/7, living_clock 21/21, valley_save_behind_play, voice_lines, voice_names, valley_crime_chain, m4_proof; input_lint `--scan game --strict-raw` 0.
+**On its earlier merge `d97748d50`, not repeated:** life_skills, voice_slips.
+**Red on the base too:** unified_playable_audit MENU_UX and player_words PW3 (on plain `fbef1350`); w_travel_live T4/T5, theme_fantasy_digest m4/m5, theme_data contest prize, quests_integrated M4-Q2, playable_wave3_wiring 1F (on `aa5df794`).
+**Not run:** the full core profile, the full chronicle_ci, anything in a window.
+
+**The defeat's frame.** The four hours were not the cause (about 10 ms, 0.1-0.3 s over midnight). It was the **autosave** the fight held back, written inside the wake's frame when headless: 3.4 and 12.4 s measured on the base with a save waiting; 7.3 s itself was not reproduced. In a window a worker writes the save, so a player's hitch was nearer 0.35 s. Now the hours pass behind the loading card (`valley_passage.gd`) and autosaves wait for the end of the 8 s grace.
+- Longest frame: midnight defeat 59-99 ms (was 118-268), barrow with a save waiting 72-86 ms. Main-thread CPU time, best of up to three tries; under load the same work passed 0.1 s. The biggest single step is `day_rolled`, 40-50 ms quiet and up to 129 ms seen under load.
+- Same Chronicle hash as the base after defeats from 18:00, 22:00 and 02:00 (seed 11).
+- A second defeat is ignored; a save finishes the hours first; a load or leaving to the title drops the defeat.
+- **Still there:** headless, that multi-second save frame now falls just after the grace. Sleep still runs in one call; QA's 2-9 s waking frames may be the same autosave (not measured).
+
+**Known, not solved:** one signal 11 at boot in a scratch copy, on a worker in `voxel_craft_job.gd` `_native_stamp`, seen once, before any of our code ran. For whoever owns that job.
+
+**PC must look at** (besides the lists below): the defeat's card fading in and out, its words "Darkness" / "The hours go by without you."; the tree is paused during it (matters for co-op); hub pages refresh over four frames at a door.
+**Edits outside X's files, defeat part:** `living_valley.gd` (defeat, save/load/exit, autosave and page-refresh functions), `living_clock.gd`, `game_session.gd` (`before_save`), `valley_orientation.gd`, `valley_session.gd`, `game/ui/world_hud_orchestrator.gd` (`set_culture_context`).
+
+**Next, if X goes on:** 1. what a burnt household is owed, once `claude/prod-burnt` (`TownMarks`, `valley_fire_alarm.gd`) is merged; 2. sleep's long frame, measured first, then through `valley_passage.gd`; 3. the follow-ups in `docs/cloud/x/law.md`.
+
+### This session, part by part
 
 | Part | Branch | State |
 | --- | --- | --- |
 | Voice | `claude/cloud-x-voice` `aa5df794e` | **READY for Z.** Already contains `cloud-z-all` `fbef1350`. Two suites are red and **not ours, proved on plain `fbef1350`**: `test_unified_playable_audit` 27/28 (MENU_UX "navigates cleanly", the same check) and `test_player_words` 10/11 (PW3, the same check) |
 | Crime (QA audit 2 #4, lead 10:15 item 1) | `claude/cloud-x-crime2` `455120362` (on the voice) | **READY for Z.** Gates below |
-| Defeat frame | `claude/cloud-x-defeat-frame` | WIP: its suites are running |
+| Defeat frame | `claude/cloud-x-defeat-frame` `b6888fff9` | READY, merged in `cloud-x-next` `183c7666e` |
 | Lessons + AUDIT_2 #9 words | `claude/cloud-x-lessons` `c278f1be5` (on the voice) | **READY**, merged below |
-| **All of the above in one** | **`claude/cloud-x-next` `d97748d50`** = voice + crime + lessons | **READY for Z: take this one.** On this sha: data_tools 80/80; crime_seen 9/9, fix_crime 13/13, fix_lessons, voice_slips, life_law 22/22, life_skills 13/13, ws5c_one_purse exit 0; voice/theme lint at baseline, save_audit OK, input_lint `--scan game --strict-raw` 0 in 1216 files |
+| **All of the above in one** | **`claude/cloud-x-next` `d97748d50`** = voice + crime + lessons | superseded by `183c7666e` (top of this file). On this sha: data_tools 80/80; crime_seen 9/9, fix_crime 13/13, fix_lessons, voice_slips, life_law 22/22, life_skills 13/13, ws5c_one_purse exit 0; voice/theme lint at baseline, save_audit OK, input_lint `--scan game --strict-raw` 0 in 1216 files |
 
 **`chronicle/` changed (lessons part): the PC rebuilds the DLLs.** A refactor plus two read-only fields (`directive_cost` both charges and quotes a decree); goldens 6/6 and 18/18 unchanged. Until the rebuild decree cards show the old words without a sum.
 
@@ -28,7 +48,7 @@
 **Not done:** what a burnt household is owed (`TownMarks` is on `claude/prod-burnt`, not in this tree).
 **PC must look at:** granary (x24 z-20) at 18:00, burn it and stay: who cries out, and the guard's stride as he follows you round the square.
 
-## Handoff
+## Handoff 1 (the session before; its next steps 1-5 are done, see above)
 
 Written 2026-12-22 ~17:45 UTC at the lead's HANDOFF order (INBOX 10:40 ET). A stranger can go on from here.
 
