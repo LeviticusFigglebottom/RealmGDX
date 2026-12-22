@@ -354,6 +354,7 @@ $godotSuites = @(
     @{ Name = "test_sk_lore"; Script = "res://tests/sk/test_sk_lore.gd" },
     # Cloud SK magic, core: a spell learned, written, readied and cast from New Journey by keys and cards.
     @{ Name = "test_sk_magic_core"; Script = "res://tests/sk/test_sk_magic_core.gd" },
+    @{ Name = "test_sk_magic_places"; Script = "res://tests/sk/test_sk_magic_places.gd" },
     # Cloud SK part finesse: short blades, bows, riding learned by doing and their perks felt live, from New Journey.
     @{ Name = "test_sk_finesse"; Script = "res://tests/sk/test_sk_finesse.gd" },
     # Cloud SK part finesse: the finesse keys' consumers called with and without each perk (no valley).

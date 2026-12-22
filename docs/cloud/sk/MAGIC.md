@@ -30,8 +30,8 @@ some practice in Elements or Mysteries (the skill trees; there is no second skil
 
 | Place | Teaches | Price |
 | --- | --- | --- |
-| the writing table by the wise-woman's bench | cold, earth; the shapes fan, wall, sigil, line, mantle; here spells are written | coin, an hour |
-| the wayside shrine (88, -16) | sanctity | an offering and a vigil |
+| the writing table by the wise-woman's bench | a plain staff (the default start has none); cold, earth; the shapes fan, wall, sigil, line, mantle; here spells are written | coin, an hour |
+| the wayside shrine (88, -16), on its own card (cloud Y) | sanctity | an offering and a two-hour vigil |
 | the alley behind the Flagon, after dark | rot | coin, and it is banned |
 
 A written spell goes into a book of six (ink: a few coppers, half an hour). Tab brings it to the hand after the known

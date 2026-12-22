@@ -3,7 +3,7 @@ extends RefCounted
 ## Cloud SK magic (docs/cloud/sk/MAGIC.md): the places of the walked valley where magic is learned and spells are
 ## written, on the interact key (a ValleyLife provider, "magic"). The rules are SpellCraft's; the words the theme's.
 ##   table   the writing table by the wise-woman's bench: schools, shapes, and the writing of spells;
-##   shrine  the wayside shrine;
+##   shrine  a wayside shrine: a choice on that place's own card (cloud Y's ValleyPlaces; shrine_choices, keep_vigil);
 ##   alley   the back alley, while the man who deals there is about.
 ## Each card is one step: what is here -> a school -> a shape -> plain or a flourish. Per player slot (lv.local_slot).
 
@@ -49,8 +49,6 @@ func places(lv: Node) -> Dictionary:
 		elif r.has("law_place"):
 			var ll := ValleyLawLife.of(lv)
 			base = ll.places(lv).get(String(r["law_place"]), null) if ll != null else null
-		elif r.has("pos"):
-			base = Vector3(float(r["pos"][0]), 0.0, float(r["pos"][1]))
 		if not (base is Vector3):
 			continue
 		var off: Array = r.get("offset", [0.0, 0.0])
@@ -116,6 +114,38 @@ static func plain_recipe(school: String, form: String) -> Dictionary:
 		"legality_class": "harmful" if form == "bolt" and school != "water" else "benign"}
 
 
+# ------------------------------------------------------------------ the shrine's own card (ValleyPlaces, cloud Y)
+
+const VIGIL := "magic_vigil:"
+
+## What a wayside shrine teaches, as choices for its card: [{id, text, hint, enabled}]; [] once it is known.
+static func shrine_choices(lv: Node) -> Array:
+	var out: Array = []
+	var c := craft(lv)
+	if c == null or not _magic_on(lv):
+		return out
+	var slot := int(lv.get(&"local_slot"))
+	for t: Dictionary in c.taught_at("shrine"):
+		var id := String(t["id"])
+		if c.knows(slot, String(t["kind"]), id):
+			continue
+		var r := c.check(slot, String(t["kind"]), id, "shrine")
+		out.append({"id": VIGIL + id, "text": _place_word(c, "shrine", "vigil").format({"name": school_name(id)}), "enabled": bool(r["ok"]),
+			"hint": "%s %s" % [c.word("effects", id), _cost(c, r) if bool(r["ok"]) else refusal(c, r)]})
+	return out
+
+
+## Takes a vigil: pays, learns, lets the hours pass. {ok, title, text} as ValleyPlaces' own outcomes are.
+static func keep_vigil(lv: Node, choice_id: String) -> Dictionary:
+	var c := craft(lv)
+	var id := choice_id.trim_prefix(VIGIL)
+	var r := c.learn(int(lv.get(&"local_slot")), "schools", id, "shrine")
+	if bool(r["ok"]):
+		ValleyLawLife.pass_minutes(lv, int(r["minutes"]))
+	return {"ok": bool(r["ok"]), "title": _place_word(c, "shrine", "title"),
+		"text": c.word("learned", "", {"name": school_name(id)}) if bool(r["ok"]) else refusal(c, r)}
+
+
 # ------------------------------------------------------------------ names
 
 static func _names(section: String, id: String, field: String) -> String:
@@ -148,7 +178,7 @@ static func _time_words(m: int) -> String:
 	return "an hour" if m == 60 else "%d hours" % int(round(m / 60.0))
 
 
-func refusal(c: SpellCraft, r: Dictionary) -> String:
+static func refusal(c: SpellCraft, r: Dictionary) -> String:
 	var why := String(r.get("reason", ""))
 	var b := LoreSk.book(c.session)
 	var sk := String(r.get("skill", ""))
@@ -209,6 +239,9 @@ func open_place(lv: Node) -> void:
 	var c := craft(lv)
 	var slot := int(lv.get(&"local_slot"))
 	var choices: Array = []
+	if _place == "table" and _gear(lv) != null and _gear(lv).spells().is_empty():
+		choices.append({"id": "staff", "text": c.word("staff", ""), "enabled": c.coin(slot) >= c.staff_price(),
+			"hint": c.word("staff_hint", "", {"price": c.staff_price(), "coin": c.word("coin", "")})})
 	if _place == "table":
 		var full := c.bridge().spellbook_of(slot).size() >= c.book_max()
 		var w: Dictionary = SpellCraft.rules().get("write", {})
@@ -230,6 +263,11 @@ func open_place(lv: Node) -> void:
 		"body": _place_word(c, _place, "body"), "choices": choices,
 		"facts": [{"k": c.word("know", ""), "v": _names_line(c, slot)}, {"k": c.word("book", ""), "v": _book_line(c, slot)},
 			{"k": c.word("purse", ""), "v": "%d %s" % [c.coin(slot), c.word("coin", "")]}]})
+
+
+static func _gear(lv: Node) -> PlayerGear:
+	var g: Variant = lv.get(&"valley_gear")
+	return (g as ValleyGear).gear if g is ValleyGear and is_instance_valid(g) else null
 
 
 static func _cost(c: SpellCraft, r: Dictionary) -> String:
@@ -277,6 +315,9 @@ func _on_choice(id: String, lv_ref: WeakRef) -> void:
 	close_card()
 	var part := id.split(":")
 	match part[0]:
+		"staff":
+			var bought := c.buy_staff(slot, _gear(lv))
+			_say(lv, c.word("staff_bought", "") if bool(bought["ok"]) else refusal(c, bought))
 		"write":
 			_open_step(lv, "school")
 		"strike":
