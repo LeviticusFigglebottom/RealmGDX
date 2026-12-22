@@ -64,3 +64,10 @@ SUMMARY {"arm":"wpn.blunt.mace+heater_shield","enc":"aldric","enemy_swings_per_f
 SUMMARY {"arm":"wpn.blunt.flail","enc":"aldric","enemy_swings_per_fight":1.9,"guard_breaks_per_fight":0.0,"hits_per_fight":8.5,"hits_taken_per_fight":0.4,"mean_hp_left":1.0,"mean_time_s":11.1,"mean_win_s":11.1,"parries_per_fight":0.1,"policy":"skilled","ripostes_per_fight":2.8,"runs":30,"staggers_per_fight":4.2,"win_rate":1.0}
 SUMMARY {"arm":"wpn.polearm.lucerne","enc":"aldric","enemy_swings_per_fight":2.0,"guard_breaks_per_fight":0.0,"hits_per_fight":5.1,"hits_taken_per_fight":0.7,"mean_hp_left":1.0,"mean_time_s":7.8,"mean_win_s":7.8,"parries_per_fight":0.1,"policy":"skilled","ripostes_per_fight":0.9,"runs":30,"staggers_per_fight":2.2,"win_rate":1.0}
 ```
+
+## Part 5 (14:37 UTC): job 3 (bandits; great, bastard_longsword — thin and stiletto left out as asked) — exit 0, 1031 s, 0 SCRIPT ERROR
+```
+SUMMARY {"arm":"wpn.blade.great","enc":"bandits","enemy_swings_per_fight":8.5,"guard_breaks_per_fight":0.0,"hits_per_fight":6.4,"hits_taken_per_fight":3.1,"mean_hp_left":0.5,"mean_time_s":31.2,"mean_win_s":31.5,"parries_per_fight":0.4,"policy":"skilled","ripostes_per_fight":1.1,"runs":30,"staggers_per_fight":2.7,"win_rate":0.97}
+SUMMARY {"arm":"bastard_longsword","enc":"bandits","enemy_swings_per_fight":11.2,"guard_breaks_per_fight":0.0,"hits_per_fight":9.6,"hits_taken_per_fight":4.2,"mean_hp_left":0.36,"mean_time_s":28.4,"mean_win_s":30.1,"parries_per_fight":0.8,"policy":"skilled","ripostes_per_fight":1.8,"runs":30,"staggers_per_fight":3.7,"win_rate":0.83}
+```
+Still to come: job 5 and 7 (runner A, after the weapons-point aldric job), job 8 (runner B), then the weapons-point bandits job and one more try of job 2.
