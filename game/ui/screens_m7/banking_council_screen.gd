@@ -891,6 +891,11 @@ func _update_header_text() -> void:
 		_slot_badge_lbl.text = rline if tot_dep < 1.0 else "%s · %s" % [rline, _slot_badge_lbl.text]
 
 
+## The hub window's subtitle: the badge as written (the host's plain-badge pass would lower the realm's name).
+func page_subtitle() -> String:
+	return _slot_badge_lbl.text if _slot_badge_lbl != null else ""
+
+
 func _sync_error_banner() -> void:
 	if not _ui_built:
 		return
