@@ -11,8 +11,9 @@ Runs of `tools/world_vitality/world_vitality.py` on `chronicle_cli` built from `
 | E. Before C23 (C22) | the same; burnt towns rebuild by hand; a ruler's war held to the extremes bands | 6 of 6, with the Rise and fall table |
 | F. C23, cloud R: the roads up | the same; a small realm's roads up and their loops back (leagues, momentum, able rulers, claims and unions by marriage, hired swords, breakaways); the per-realm rise measure | **6 of 6**; a rise in 2-10 of 10 runs by preset (target met in 2 of 6) |
 | G. cloud R, plots alone (before the roads up): plots against a ruler | the same, with the claimant probe (a lord backs a claimant at year 5, SIM_CONTRACT §20.12) held to the extremes bands | **6 of 6** |
-| H. **Now: what New Journey makes (cloud R, F and G together)** | the roads up and plots against a ruler, with the claimant probe | **6 of 6**; rise target met in 2 of 6 (run H) |
+| H. What New Journey made before cloud Z (cloud R, F and G together) | the roads up and plots against a ruler, with the claimant probe | **6 of 6**; rise target met in 2 of 6 (run H) |
 | I. **The v2 map with living politics and economy** (cloud V, before R merged) | `world.generator = v2`, `politics.model = living`, `economy.model = living` | 3 of 6 before; **6 of 6** after |
+| Z. **Now: the merged tree (cloud Z, `claude/cloud-z-all`)** | R + V + P + X + Y + W + N + T merged, living politics and economy, with a feared realm's peace (`160c803b`); classic and v2 | classic **5 of 6**, v2 **5 of 6** (see run Z) |
 
 Regenerate:
 
@@ -26,7 +27,169 @@ python3 tools/world_vitality/world_vitality.py --set world.generator=v2 --out /t
 python3 tools/world_vitality/world_vitality.py --set world.generator=v2 --set politics.model=living --set economy.model=living --out /tmp/v2_living.md   # run I
 ```
 
-## H. Now: what New Journey makes (cloud R: the roads up and plots against a ruler together)
+
+## Z. Now: the merged tree (cloud Z, 2026-12-22)
+
+`claude/cloud-z-all` (all of today's lanes) with `160c803b` (a feared realm sues for peace more readily, living
+politics only), 6 presets x 10 seeds x 300 years, every probe (temper, fire, player, ruler, claimant), living politics
+and economy. Before `160c803b` the same tree gave classic 6 of 6 and v2 4 of 6: on v2 shattered_provinces missed the
+player probe's top share in every seed (seed 1: a league wore down the leading realm, the second took it whole over
+four years and held 0.81 at year 100; V alone and V + R's plots pass, V + R's roads up miss) and frontier_colonies
+missed eff_realms in seeds 1 and 8.
+
+With `160c803b`: classic 5 of 6 (frontier_colonies eff_realms in seeds 6 and 10, 1.44 and 1.35 at year 200, back to
+2.6-3.0 by 300; seeds 11-20 within band with and without the change); v2 5 of 6 (dark_age's butterfly bands: the
+probes' shifts are the size they were before, 0.07 vs 0.05 in top share, but the base runs are steadier, so the band's
+limit, built from the base runs' spread alone, fell from 0.119 to 0.046). Open for the PC and the owner: rise rates
+are the owner's call (R), and the butterfly bands' limit ignores the probe runs' own spread.
+
+Regenerate: `python3 tools/world_vitality/world_vitality.py --set world.generator=classic|v2 --set politics.model=living --set economy.model=living`.
+
+### Z1. Classic map
+
+
+Bands: `docs/VISION.md` section 4.2. Small causes at year 5: temper `--nudge ruler:ambitious:40@y5`, fire `--ignite hamlet@y5`, player `--players /tmp/world_vitality_deeds.txt`, ruler `--players /tmp/world_vitality_ruler.txt`, claimant `--players /tmp/world_vitality_claimant.txt`. Seeds [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]. Knobs: `world.generator=classic`, `politics.model=living`, `economy.model=living`. A preset fails a band when more than 1 seed(s) miss it.
+
+| Preset | Year | Realms (median) | Effective realms (min / median) | Top share (median / max) | Pop vs y10 (min) | Events/yr (median) | Conflicts/century (min) | Small cause: rulers changed (median) | Small cause: realm map moved (median / max) | Small cause: pop / eff. realms / top share moved (median) | Glutted prices (median / max) | Tools at the floor (median) | Player's year: rulers changed / realm map moved / pop moved (median) | Ruler's year: same (median) | Claimant's year: same (median) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `old_empire` | 10 | 10.5 | 1.23 / 2.06 | 0.69 / 0.90 | 1.00 | 251 | 10.0 | - | - | - | 0.12 / 0.14 | 0.00 | - | - | - |
+| `old_empire` | 50 | 6 | 1.17 / 2.80 | 0.54 / 0.93 | 1.13 | 255 | 47.5 | 1.00 | 0.68 / 0.97 | 0.02 / 1.73 / 0.16 | 0.15 / 0.17 | 0.00 | 0.97 / 0.29 / 0.01 | 0.97 / 0.53 / 0.01 | 0.85 / 0.51 / 0.01 |
+| `old_empire` | 100 | 6.5 | 1.17 / 3.46 | 0.40 / 0.93 | 1.12 | 286 | 32.0 | 1.00 | 0.78 / 1.00 | 0.03 / 1.59 / 0.15 | 0.13 / 0.21 | 0.00 | 1.00 / 0.65 / 0.01 | 1.00 / 0.70 / 0.02 | 1.00 / 0.60 / 0.01 |
+| `old_empire` | 200 | 6.5 | 3.24 / 4.57 | 0.30 / 0.40 | 0.99 | 319 | 208.0 | 1.00 | 1.00 / 1.00 | 0.07 / 1.60 / 0.14 | 0.13 / 0.23 | 0.00 | 1.00 / 0.85 / 0.03 | 1.00 / 0.84 / 0.04 | 1.00 / 0.76 / 0.02 |
+| `old_empire` | 300 | 6 | 2.81 / 3.73 | 0.38 / 0.50 | 0.89 | 301 | 207.0 | 1.00 | 1.00 / 1.00 | 0.12 / 1.95 / 0.14 | 0.17 / 0.22 | 0.00 | 1.00 / 0.99 / 0.08 | 1.00 / 0.91 / 0.05 | 1.00 / 0.82 / 0.04 |
+| `dark_age` | 10 | 4 | 1.92 / 2.96 | 0.40 / 0.60 | 1.00 | 121 | 20.0 | - | - | - | 0.13 / 0.16 | 0.00 | - | - | - |
+| `dark_age` | 50 | 4 | 1.92 / 2.90 | 0.43 / 0.60 | 1.13 | 104 | 20.0 | 0.95 | 0.15 / 0.40 | 0.02 / 0.50 / 0.10 | 0.17 / 0.26 | 0.00 | 0.78 / 0.12 / 0.01 | 0.60 / 0.12 / 0.00 | 0.45 / 0.10 / 0.01 |
+| `dark_age` | 100 | 4 | 1.98 / 2.88 | 0.43 / 0.55 | 1.12 | 119 | 12.0 | 1.00 | 0.35 / 0.65 | 0.05 / 0.49 / 0.10 | 0.16 / 0.21 | 0.00 | 1.00 / 0.18 / 0.04 | 1.00 / 0.33 / 0.01 | 1.00 / 0.15 / 0.03 |
+| `dark_age` | 200 | 4 | 2.60 / 3.08 | 0.40 / 0.50 | 1.00 | 136 | 14.0 | 1.00 | 0.60 / 1.00 | 0.11 / 0.57 / 0.10 | 0.18 / 0.25 | 0.00 | 1.00 / 0.43 / 0.07 | 1.00 / 0.35 / 0.05 | 1.00 / 0.55 / 0.04 |
+| `dark_age` | 300 | 4 | 2.41 / 2.99 | 0.40 / 0.50 | 0.93 | 128 | 11.0 | 1.00 | 0.80 / 1.00 | 0.12 / 1.04 / 0.15 | 0.20 / 0.25 | 0.00 | 1.00 / 0.70 / 0.10 | 1.00 / 0.57 / 0.07 | 1.00 / 0.55 / 0.09 |
+| `frontier_colonies` | 10 | 5 | 2.43 / 3.59 | 0.40 / 0.53 | 1.00 | 147 | 10.0 | - | - | - | 0.11 / 0.15 | 0.00 | - | - | - |
+| `frontier_colonies` | 50 | 3.5 | 1.91 / 2.65 | 0.46 / 0.61 | 1.18 | 147 | 45.0 | 0.88 | 0.46 / 0.82 | 0.01 / 0.73 / 0.13 | 0.17 / 0.21 | 0.00 | 0.70 / 0.16 / 0.01 | 0.84 / 0.45 / 0.01 | 0.52 / 0.18 / 0.01 |
+| `frontier_colonies` | 100 | 4 | 2.25 / 2.69 | 0.46 / 0.54 | 1.21 | 164 | 32.0 | 1.00 | 0.68 / 1.00 | 0.04 / 1.02 / 0.14 | 0.16 / 0.19 | 0.00 | 1.00 / 0.45 / 0.02 | 1.00 / 0.66 / 0.03 | 1.00 / 0.45 / 0.03 |
+| `frontier_colonies` | 200 | 4 | 1.35 / 2.45 | 0.52 / 0.86 | 1.15 | 170 | 42.0 | 1.00 | 1.00 / 1.00 | 0.09 / 1.98 / 0.27 | 0.16 / 0.20 | 0.00 | 1.00 / 0.75 / 0.04 | 1.00 / 0.89 / 0.05 | 1.00 / 0.86 / 0.04 |
+| `frontier_colonies` | 300 | 4 | 2.60 / 2.94 | 0.41 / 0.50 | 1.09 | 166 | 42.0 | 1.00 | 1.00 / 1.00 | 0.12 / 1.04 / 0.14 | 0.20 / 0.24 | 0.00 | 1.00 / 1.00 / 0.06 | 1.00 / 1.00 / 0.08 | 1.00 / 1.00 / 0.04 |
+| `free_cities` | 10 | 4.5 | 2.88 / 3.45 | 0.39 / 0.43 | 1.00 | 120 | 50.0 | - | - | - | 0.11 / 0.15 | 0.00 | - | - | - |
+| `free_cities` | 50 | 4.5 | 2.51 / 3.17 | 0.43 / 0.57 | 1.05 | 105 | 32.5 | 1.00 | 0.36 / 0.50 | 0.02 / 0.78 / 0.11 | 0.14 / 0.21 | 0.00 | 0.50 / 0.11 / 0.01 | 0.93 / 0.32 / 0.01 | 0.57 / 0.14 / 0.01 |
+| `free_cities` | 100 | 4 | 2.00 / 2.93 | 0.46 / 0.64 | 0.97 | 110 | 12.0 | 1.00 | 0.39 / 0.64 | 0.05 / 0.80 / 0.14 | 0.08 / 0.18 | 0.00 | 1.00 / 0.21 / 0.04 | 1.00 / 0.36 / 0.03 | 1.00 / 0.29 / 0.02 |
+| `free_cities` | 200 | 3.5 | 2.28 / 2.58 | 0.50 / 0.57 | 0.91 | 108 | 21.0 | 1.00 | 0.54 / 0.71 | 0.07 / 0.93 / 0.14 | 0.13 / 0.17 | 0.00 | 1.00 / 0.36 / 0.04 | 1.00 / 0.46 / 0.04 | 1.00 / 0.25 / 0.02 |
+| `free_cities` | 300 | 4 | 2.18 / 2.97 | 0.43 / 0.57 | 0.87 | 98 | 10.0 | 1.00 | 0.61 / 0.79 | 0.07 / 0.72 / 0.14 | 0.17 / 0.24 | 0.00 | 1.00 / 0.39 / 0.06 | 1.00 / 0.54 / 0.05 | 1.00 / 0.32 / 0.06 |
+| `shattered_provinces` | 10 | 8 | 3.83 / 4.88 | 0.31 / 0.35 | 1.00 | 501 | 520.0 | - | - | - | 0.11 / 0.15 | 0.00 | - | - | - |
+| `shattered_provinces` | 50 | 7.5 | 2.96 / 4.00 | 0.31 / 0.48 | 1.15 | 346 | 130.0 | 1.00 | 0.43 / 0.71 | 0.01 / 0.74 / 0.06 | 0.16 / 0.20 | 0.00 | 0.73 / 0.31 / 0.01 | 0.71 / 0.35 / 0.01 | 0.67 / 0.28 / 0.01 |
+| `shattered_provinces` | 100 | 6.5 | 2.21 / 3.71 | 0.38 / 0.60 | 1.12 | 395 | 78.0 | 1.00 | 0.74 / 0.85 | 0.04 / 0.95 / 0.08 | 0.15 / 0.18 | 0.00 | 1.00 / 0.56 / 0.02 | 1.00 / 0.69 / 0.03 | 1.00 / 0.53 / 0.02 |
+| `shattered_provinces` | 200 | 8 | 3.46 / 4.57 | 0.31 / 0.38 | 0.99 | 414 | 228.0 | 1.00 | 0.99 / 1.00 | 0.06 / 0.97 / 0.06 | 0.18 / 0.24 | 0.00 | 1.00 / 0.74 / 0.04 | 1.00 / 0.79 / 0.02 | 1.00 / 0.76 / 0.02 |
+| `shattered_provinces` | 300 | 8 | 3.33 / 4.35 | 0.33 / 0.38 | 0.86 | 388 | 216.0 | 1.00 | 1.00 / 1.00 | 0.08 / 1.23 / 0.08 | 0.21 / 0.26 | 0.00 | 1.00 / 0.99 / 0.04 | 1.00 / 0.94 / 0.04 | 1.00 / 0.82 / 0.01 |
+| `daggerfall_classic` | 10 | 7 | 3.07 / 4.26 | 0.34 / 0.42 | 1.00 | 930 | 200.0 | - | - | - | 0.11 / 0.15 | 0.00 | - | - | - |
+| `daggerfall_classic` | 50 | 8.5 | 4.05 / 4.82 | 0.32 / 0.42 | 1.14 | 931 | 290.0 | 1.00 | 0.67 / 0.91 | 0.02 / 1.97 / 0.16 | 0.14 / 0.18 | 0.00 | 1.00 / 0.56 / 0.01 | 1.00 / 0.52 / 0.00 | 0.93 / 0.61 / 0.01 |
+| `daggerfall_classic` | 100 | 8 | 1.29 / 4.62 | 0.32 / 0.88 | 1.08 | 982 | 204.0 | 1.00 | 0.85 / 1.00 | 0.04 / 2.05 / 0.14 | 0.12 / 0.14 | 0.00 | 1.00 / 0.72 / 0.02 | 1.00 / 0.76 / 0.02 | 1.00 / 0.76 / 0.02 |
+| `daggerfall_classic` | 200 | 9 | 3.45 / 4.62 | 0.29 / 0.48 | 0.96 | 956 | 376.0 | 1.00 | 0.99 / 1.00 | 0.08 / 2.96 / 0.17 | 0.13 / 0.18 | 0.00 | 1.00 / 0.94 / 0.04 | 1.00 / 0.97 / 0.04 | 1.00 / 0.93 / 0.03 |
+| `daggerfall_classic` | 300 | 9.5 | 2.90 / 5.63 | 0.27 / 0.39 | 0.87 | 892 | 490.0 | 1.00 | 1.00 / 1.00 | 0.08 / 2.50 / 0.15 | 0.18 / 0.20 | 0.00 | 1.00 / 0.99 / 0.07 | 1.00 / 1.00 / 0.05 | 1.00 / 1.00 / 0.03 |
+
+## Rise and fall
+
+Seeds in which a great realm broke (share of towns down 0.25+ between checkpoints) / one rose (from under 0.25 to over 0.4); realm count swing (median of max - min); population swing (median of max / min); then by year 300, the median run's wars, realms fallen, towns captured, breakaway realms, successions, plots revealed, famines, fires and the share of fire-burned streets rebuilt.
+
+One rose (realm) follows each realm by name through every decade: it held settlements but under 0.25 of them at some decade and over 0.40 at 2 decades running later; rose to the top: under 0.25, later the single largest realm (2 decades running). Presets with enough realms (median realms at year 10 >= 4) aim for a rise in 25% to 50% of runs (`world_vitality.py` RISE_*).
+
+| Preset | Great realm broke | One rose | One rose (realm) | Rose to the top | Enough realms | Realm count swing | Pop swing | Wars | Realms fallen | Towns captured | Breakaways | Successions | Plots revealed | Famines | Fires (rebuilt) |
+| --- | ---: | ---: | ---: | ---: | :---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `old_empire` | 10 of 10 | 1 of 10 | 7 of 10 | 10 of 10 | yes | 7 | 1.35 | 542.5 | 116.5 | 443.5 | 48.5 | 84.5 | 30.5 | 576.5 | 416 (97%) |
+| `dark_age` | 0 of 10 | 0 of 10 | 3 of 10 | 4 of 10 | yes | 1 | 1.33 | 126.5 | 32.5 | 48.5 | 16 | 46 | 1 | 245.5 | 204.5 (98%) |
+| `frontier_colonies` | 2 of 10 | 0 of 10 | 10 of 10 | 10 of 10 | yes | 2.5 | 1.41 | 247.5 | 43 | 148.5 | 18 | 48.5 | 9.5 | 301 | 221.5 (97%) |
+| `free_cities` | 0 of 10 | 0 of 10 | 6 of 10 | 5 of 10 | yes | 2 | 1.42 | 81 | 15.5 | 29 | 6 | 44 | 0 | 134 | 140.5 (97%) |
+| `shattered_provinces` | 1 of 10 | 0 of 10 | 2 of 10 | 10 of 10 | yes | 4 | 1.29 | 616.5 | 162.5 | 442 | 57.5 | 101.5 | 28.5 | 740.5 | 479 (97%) |
+| `daggerfall_classic` | 3 of 10 | 2 of 10 | 3 of 10 | 10 of 10 | yes | 4.5 | 1.27 | 1263.5 | 216 | 1535.5 | 85 | 144.5 | 60.5 | 1496.5 | 1068 (97%) |
+
+## Verdict
+
+- `old_empire`: within every band
+- `dark_age`: within every band
+- `frontier_colonies`: **MISSES** eff_realms (seeds [6, 10])
+- `free_cities`: within every band
+- `shattered_provinces`: within every band
+- `daggerfall_classic`: within every band
+
+Rise target (a small realm rose in 25% to 50% of runs; presets with enough realms):
+
+- `old_empire`: 7 of 10, over
+- `dark_age`: 3 of 10, met
+- `frontier_colonies`: 10 of 10, over
+- `free_cities`: 6 of 10, over
+- `shattered_provinces`: 2 of 10, under
+- `daggerfall_classic`: 3 of 10, met
+
+
+### Z2. The v2 map
+
+
+Bands: `docs/VISION.md` section 4.2. Small causes at year 5: temper `--nudge ruler:ambitious:40@y5`, fire `--ignite hamlet@y5`, player `--players /tmp/world_vitality_deeds.txt`, ruler `--players /tmp/world_vitality_ruler.txt`, claimant `--players /tmp/world_vitality_claimant.txt`. Seeds [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]. Knobs: `world.generator=v2`, `politics.model=living`, `economy.model=living`. A preset fails a band when more than 1 seed(s) miss it.
+
+| Preset | Year | Realms (median) | Effective realms (min / median) | Top share (median / max) | Pop vs y10 (min) | Events/yr (median) | Conflicts/century (min) | Small cause: rulers changed (median) | Small cause: realm map moved (median / max) | Small cause: pop / eff. realms / top share moved (median) | Glutted prices (median / max) | Tools at the floor (median) | Player's year: rulers changed / realm map moved / pop moved (median) | Ruler's year: same (median) | Claimant's year: same (median) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `old_empire` | 10 | 10 | 1.29 / 1.99 | 0.70 / 0.88 | 1.00 | 170 | 10.0 | - | - | - | 0.11 / 0.16 | 0.00 | - | - | - |
+| `old_empire` | 50 | 5.5 | 1.37 / 2.85 | 0.46 / 0.85 | 1.22 | 229 | 35.0 | 1.00 | 0.68 / 0.95 | 0.01 / 1.40 / 0.11 | 0.18 / 0.22 | 0.00 | 0.95 / 0.33 / 0.00 | 0.97 / 0.41 / 0.01 | 0.68 / 0.36 / 0.01 |
+| `old_empire` | 100 | 6 | 1.29 / 3.38 | 0.41 / 0.88 | 1.25 | 260 | 26.0 | 1.00 | 0.79 / 1.00 | 0.04 / 1.76 / 0.17 | 0.16 / 0.18 | 0.00 | 1.00 / 0.61 / 0.02 | 1.00 / 0.57 / 0.03 | 0.94 / 0.59 / 0.02 |
+| `old_empire` | 200 | 7 | 3.32 / 4.35 | 0.31 / 0.40 | 1.21 | 274 | 128.0 | 1.00 | 1.00 / 1.00 | 0.07 / 1.76 / 0.14 | 0.16 / 0.17 | 0.00 | 1.00 / 0.75 / 0.03 | 1.00 / 0.75 / 0.05 | 1.00 / 0.70 / 0.03 |
+| `old_empire` | 300 | 5.5 | 2.44 / 3.66 | 0.40 / 0.50 | 1.19 | 272 | 158.0 | 1.00 | 1.00 / 1.00 | 0.09 / 1.25 / 0.11 | 0.16 / 0.21 | 0.00 | 1.00 / 0.78 / 0.03 | 1.00 / 0.88 / 0.07 | 1.00 / 0.80 / 0.05 |
+| `dark_age` | 10 | 4.5 | 1.98 / 3.23 | 0.43 / 0.55 | 1.00 | 94 | 30.0 | - | - | - | 0.10 / 0.14 | 0.00 | - | - | - |
+| `dark_age` | 50 | 3.5 | 1.98 / 2.41 | 0.55 / 0.60 | 1.18 | 102 | 37.5 | 0.88 | 0.15 / 0.30 | 0.01 / 0.39 / 0.08 | 0.20 / 0.24 | 0.00 | 0.88 / 0.05 / 0.01 | 0.60 / 0.10 / 0.01 | 0.65 / 0.05 / 0.01 |
+| `dark_age` | 100 | 4 | 2.15 / 2.80 | 0.47 / 0.55 | 1.23 | 105 | 16.0 | 1.00 | 0.32 / 0.60 | 0.04 / 0.56 / 0.10 | 0.17 / 0.22 | 0.00 | 1.00 / 0.22 / 0.02 | 1.00 / 0.25 / 0.03 | 1.00 / 0.25 / 0.02 |
+| `dark_age` | 200 | 4 | 2.41 / 2.74 | 0.45 / 0.55 | 1.19 | 107 | 30.0 | 1.00 | 0.53 / 1.00 | 0.09 / 0.66 / 0.13 | 0.17 / 0.24 | 0.00 | 1.00 / 0.50 / 0.05 | 1.00 / 0.38 / 0.05 | 1.00 / 0.38 / 0.05 |
+| `dark_age` | 300 | 4 | 2.20 / 2.74 | 0.47 / 0.55 | 1.20 | 111 | 21.0 | 1.00 | 0.52 / 1.00 | 0.12 / 0.68 / 0.10 | 0.21 / 0.24 | 0.00 | 1.00 / 0.40 / 0.07 | 1.00 / 0.45 / 0.03 | 1.00 / 0.47 / 0.09 |
+| `frontier_colonies` | 10 | 3 | 1.66 / 2.58 | 0.50 / 0.73 | 1.00 | 74 | 0.0 | - | - | - | 0.11 / 0.18 | 0.00 | - | - | - |
+| `frontier_colonies` | 50 | 2 | 1.49 / 1.96 | 0.57 / 0.81 | 1.22 | 83 | 5.0 | 0.55 | 0.05 / 0.33 | 0.01 / 0.11 / 0.02 | 0.19 / 0.26 | 0.00 | 0.50 / 0.02 / 0.01 | 0.52 / 0.02 / 0.01 | 0.10 / 0.00 / 0.01 |
+| `frontier_colonies` | 100 | 3 | 1.96 / 2.12 | 0.55 / 0.62 | 1.28 | 94 | 6.0 | 1.00 | 0.29 / 0.71 | 0.03 / 0.84 / 0.14 | 0.17 / 0.23 | 0.00 | 1.00 / 0.19 / 0.02 | 1.00 / 0.19 / 0.02 | 1.00 / 0.17 / 0.02 |
+| `frontier_colonies` | 200 | 3 | 1.89 / 2.17 | 0.52 / 0.62 | 1.21 | 103 | 18.0 | 1.00 | 0.88 / 1.00 | 0.06 / 1.04 / 0.24 | 0.18 / 0.23 | 0.00 | 1.00 / 0.52 / 0.04 | 1.00 / 0.43 / 0.04 | 1.00 / 0.52 / 0.04 |
+| `frontier_colonies` | 300 | 4 | 1.21 / 2.27 | 0.52 / 0.90 | 1.22 | 103 | 29.0 | 1.00 | 1.00 / 1.00 | 0.15 / 1.02 / 0.19 | 0.19 / 0.24 | 0.00 | 1.00 / 0.64 / 0.06 | 1.00 / 0.79 / 0.06 | 1.00 / 0.88 / 0.07 |
+| `free_cities` | 10 | 4 | 2.28 / 3.16 | 0.43 / 0.57 | 1.00 | 88 | 70.0 | - | - | - | 0.12 / 0.16 | 0.00 | - | - | - |
+| `free_cities` | 50 | 4 | 1.85 / 2.61 | 0.50 / 0.64 | 1.25 | 85 | 32.5 | 1.00 | 0.18 / 0.50 | 0.01 / 0.55 / 0.07 | 0.15 / 0.21 | 0.00 | 0.64 / 0.07 / 0.00 | 0.61 / 0.14 / 0.01 | 0.96 / 0.14 / 0.00 |
+| `free_cities` | 100 | 4 | 2.18 / 2.84 | 0.50 / 0.57 | 1.27 | 96 | 12.0 | 1.00 | 0.32 / 0.50 | 0.04 / 0.41 / 0.07 | 0.16 / 0.20 | 0.00 | 1.00 / 0.21 / 0.01 | 1.00 / 0.25 / 0.02 | 1.00 / 0.21 / 0.02 |
+| `free_cities` | 200 | 4 | 2.51 / 2.65 | 0.46 / 0.57 | 1.33 | 94 | 26.0 | 1.00 | 0.50 / 0.64 | 0.07 / 0.61 / 0.07 | 0.13 / 0.18 | 0.00 | 1.00 / 0.39 / 0.03 | 1.00 / 0.32 / 0.05 | 1.00 / 0.29 / 0.04 |
+| `free_cities` | 300 | 3 | 2.39 / 2.65 | 0.50 / 0.57 | 1.34 | 100 | 27.0 | 1.00 | 0.64 / 0.86 | 0.11 / 0.53 / 0.11 | 0.12 / 0.21 | 0.00 | 1.00 / 0.39 / 0.05 | 1.00 / 0.57 / 0.05 | 1.00 / 0.36 / 0.05 |
+| `shattered_provinces` | 10 | 8.5 | 3.31 / 4.84 | 0.29 / 0.48 | 1.00 | 304 | 410.0 | - | - | - | 0.11 / 0.15 | 0.00 | - | - | - |
+| `shattered_provinces` | 50 | 6 | 3.32 / 3.77 | 0.34 / 0.44 | 1.23 | 291 | 97.5 | 0.92 | 0.34 / 0.65 | 0.01 / 0.75 / 0.05 | 0.18 / 0.23 | 0.00 | 0.75 / 0.20 / 0.01 | 0.77 / 0.26 / 0.00 | 0.88 / 0.30 / 0.00 |
+| `shattered_provinces` | 100 | 7 | 2.94 / 3.81 | 0.36 / 0.52 | 1.22 | 339 | 110.0 | 1.00 | 0.53 / 0.73 | 0.03 / 1.60 / 0.11 | 0.17 / 0.21 | 0.00 | 1.00 / 0.41 / 0.02 | 1.00 / 0.49 / 0.02 | 1.00 / 0.42 / 0.02 |
+| `shattered_provinces` | 200 | 5.5 | 3.46 / 4.00 | 0.35 / 0.40 | 1.26 | 336 | 113.0 | 1.00 | 0.78 / 1.00 | 0.04 / 1.23 / 0.10 | 0.19 / 0.22 | 0.00 | 1.00 / 0.58 / 0.03 | 1.00 / 0.72 / 0.03 | 1.00 / 0.72 / 0.03 |
+| `shattered_provinces` | 300 | 8 | 2.46 / 4.07 | 0.32 / 0.60 | 1.20 | 340 | 116.0 | 1.00 | 1.00 / 1.00 | 0.07 / 1.21 / 0.10 | 0.21 / 0.22 | 0.00 | 1.00 / 0.77 / 0.05 | 1.00 / 0.82 / 0.05 | 1.00 / 0.92 / 0.04 |
+| `daggerfall_classic` | 10 | 7 | 2.92 / 3.62 | 0.40 / 0.43 | 1.00 | 570 | 210.0 | - | - | - | 0.11 / 0.13 | 0.00 | - | - | - |
+| `daggerfall_classic` | 50 | 7 | 3.50 / 4.38 | 0.35 / 0.44 | 1.20 | 729 | 192.5 | 1.00 | 0.57 / 0.87 | 0.02 / 1.52 / 0.13 | 0.15 / 0.20 | 0.00 | 0.93 / 0.42 / 0.01 | 0.95 / 0.54 / 0.01 | 0.81 / 0.51 / 0.01 |
+| `daggerfall_classic` | 100 | 8 | 2.17 / 4.24 | 0.39 / 0.59 | 1.18 | 781 | 136.0 | 1.00 | 0.79 / 1.00 | 0.03 / 1.54 / 0.18 | 0.13 / 0.15 | 0.00 | 1.00 / 0.76 / 0.02 | 1.00 / 0.69 / 0.02 | 1.00 / 0.58 / 0.01 |
+| `daggerfall_classic` | 200 | 8 | 3.43 / 4.57 | 0.33 / 0.43 | 1.16 | 815 | 293.0 | 1.00 | 1.00 / 1.00 | 0.04 / 2.15 / 0.14 | 0.13 / 0.17 | 0.00 | 1.00 / 0.96 / 0.02 | 1.00 / 0.89 / 0.03 | 1.00 / 0.95 / 0.02 |
+| `daggerfall_classic` | 300 | 9 | 2.96 / 4.73 | 0.33 / 0.48 | 1.18 | 802 | 369.0 | 1.00 | 1.00 / 1.00 | 0.05 / 2.16 / 0.14 | 0.16 / 0.18 | 0.00 | 1.00 / 1.00 / 0.04 | 1.00 / 0.92 / 0.03 | 1.00 / 0.99 / 0.02 |
+
+## Rise and fall
+
+Seeds in which a great realm broke (share of towns down 0.25+ between checkpoints) / one rose (from under 0.25 to over 0.4); realm count swing (median of max - min); population swing (median of max / min); then by year 300, the median run's wars, realms fallen, towns captured, breakaway realms, successions, plots revealed, famines, fires and the share of fire-burned streets rebuilt.
+
+One rose (realm) follows each realm by name through every decade: it held settlements but under 0.25 of them at some decade and over 0.40 at 2 decades running later; rose to the top: under 0.25, later the single largest realm (2 decades running). Presets with enough realms (median realms at year 10 >= 4) aim for a rise in 25% to 50% of runs (`world_vitality.py` RISE_*).
+
+| Preset | Great realm broke | One rose | One rose (realm) | Rose to the top | Enough realms | Realm count swing | Pop swing | Wars | Realms fallen | Towns captured | Breakaways | Successions | Plots revealed | Famines | Fires (rebuilt) |
+| --- | ---: | ---: | ---: | ---: | :---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `old_empire` | 10 of 10 | 0 of 10 | 7 of 10 | 10 of 10 | yes | 5 | 1.42 | 470 | 108.5 | 322 | 42 | 86 | 22.5 | 458 | 371 (96%) |
+| `dark_age` | 0 of 10 | 0 of 10 | 3 of 10 | 3 of 10 | yes | 2 | 1.40 | 119.5 | 27.5 | 41 | 10 | 47 | 0 | 210.5 | 175.5 (98%) |
+| `frontier_colonies` | 3 of 10 | 0 of 10 | 6 of 10 | 6 of 10 | no | 1.5 | 1.42 | 111 | 14.5 | 33.5 | 6.5 | 40.5 | 3.5 | 164.5 | 132 (93%) |
+| `free_cities` | 0 of 10 | 0 of 10 | 5 of 10 | 4 of 10 | yes | 2 | 1.52 | 98 | 17 | 34.5 | 7 | 46 | 0 | 120 | 134 (98%) |
+| `shattered_provinces` | 1 of 10 | 0 of 10 | 4 of 10 | 10 of 10 | yes | 4.5 | 1.36 | 487.5 | 134.5 | 349 | 47.5 | 96.5 | 19.5 | 584 | 420.5 (96%) |
+| `daggerfall_classic` | 1 of 10 | 1 of 10 | 2 of 10 | 10 of 10 | yes | 5 | 1.37 | 957.5 | 173.5 | 1128.5 | 63.5 | 155 | 52 | 1118.5 | 939 (97%) |
+
+## Verdict
+
+- `old_empire`: within every band
+- `dark_age`: **MISSES** butterfly_blowup_fire_eff_realms (seeds [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]); butterfly_blowup_player_top_share (seeds [1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+- `frontier_colonies`: within every band
+- `free_cities`: within every band
+- `shattered_provinces`: within every band
+- `daggerfall_classic`: within every band
+
+Rise target (a small realm rose in 25% to 50% of runs; presets with enough realms):
+
+- `old_empire`: 7 of 10, over
+- `dark_age`: 3 of 10, met
+- `frontier_colonies`: 6 of 10, not held (too few realms)
+- `free_cities`: 5 of 10, met
+- `shattered_provinces`: 4 of 10, met
+- `daggerfall_classic`: 2 of 10, under
+
+
+## H. Before cloud Z: what New Journey made (cloud R: the roads up and plots against a ruler together)
 
 Run 2026-12-22 on `claude/cloud-r-all` (runs F and G merged), `--set politics.model=living --set economy.model=living`,
 6 presets x 10 seeds x 300 years, all five causes (temper, fire, player, ruler, claimant; ruler and claimant held to
