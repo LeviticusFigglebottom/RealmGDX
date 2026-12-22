@@ -22,7 +22,7 @@ const ZF := preload("res://tests/z/test_z_belorgard_fit.gd")
 
 ## The bands where the old uses acted with no words: {act: [from m, to m]} from the use's point (flat).
 const SILENT_BANDS := {"rest": [3.6, 7.6], "barrow": [3.6, 5.6], "forge": [6.6, 6.95]}
-const WORDS := {"rest": "Rest at the Tavern", "forge": "Work at the Smithy", "barrow": "Descend into"}
+const WORDS := {"rest": "Rest at the tavern", "forge": "Work at the smithy", "barrow": "Descend into"}
 
 var checks := 0
 var fails := 0

@@ -86,7 +86,7 @@ func _run() -> void:
 	lv.player_actor.face_yaw = yaw_r + deg_to_rad(20.0) * toward
 	var t2 := lv.interact_target()
 	u.check(String(t2.get("kind", "")) == "talk" and String(t2.get("key", "")) == who.key, "turned away from the board to the resident: the key talks to them", t2)
-	u.check(lv.interact_prompt().begins_with("[E] Talk to"), "and the prompt names the talk", lv.interact_prompt())
+	u.check(lv.interact_prompt().begins_with("[@interact] Talk to"), "and the prompt names the talk", lv.interact_prompt())
 	# The key itself, facing the board: the board's card opens, no conversation.
 	_face(lv, board_at)
 	lv.action_context_interact()

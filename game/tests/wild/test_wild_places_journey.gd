@@ -87,7 +87,7 @@ func _run() -> void:
 		and String(pl.last_found.get("journal", "x")) == "" and String(pl.last_found.get("pin", "x")) == "",
 		"walking out to the shrine finds it: a toast, a journal line and a map pin", "toasts %s found %s" % [str(pl.toast_log), str(pl.last_found)])
 	var t := v.interact_target()
-	_gate("WJ3", String(t.get("provider", "")) == "places" and LJ.prompt(v) == "[E] Kneel at the wayside shrine", "the prompt names the shrine", LJ.prompt(v))
+	_gate("WJ3", String(t.get("provider", "")) == "places" and LJ.prompt(v) == "[@interact] Kneel at the wayside shrine", "the prompt names the shrine", LJ.prompt(v))
 	v.player_actor.vitals.hp = v.player_actor.vitals.max_hp * 0.5     # the road has hurt them (setup, not a command)
 	await LJ.press(self, v, &"interact")
 	var ids := LJ.card_ids(v)
