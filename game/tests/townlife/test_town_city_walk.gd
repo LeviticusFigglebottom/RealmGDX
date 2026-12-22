@@ -14,6 +14,9 @@ extends SceneTree
 ## Run: godot --headless --path game --script res://tests/townlife/test_town_city_walk.gd
 
 const LJ := preload("res://tests/life/life_journey.gd")
+const TD := preload("res://tests/townlife/town_drive.gd")
+
+var D: RefCounted = null
 const ORIGIN := Vector3(70.0, 0.0, 60.0)
 const STEP := 9.0
 const COLS := 7
@@ -57,17 +60,13 @@ func _city(seed: int, v: LivingValley) -> Dictionary:
 	return best
 
 
-func _go(v: LivingValley, b: Dictionary) -> void:
-	var p: Vector3 = b["pos"]
-	await LJ.walk_to(self, v, p + Vector3(0.0, 0.0, 1.4), 0.0)
-	LJ.stand(v, v.player_actor.global_position, p)
-	for _i in 2:
-		await process_frame
+func _go(_v: LivingValley, b: Dictionary) -> void:
+	await D.go_to(b)
 
 
 ## Opens the business's card and does one thing: a plain act, else a buy, else a part's act. True when it went.
 func _use(v: LivingValley, tl: TownLife, b: Dictionary) -> bool:
-	await LJ.press(self, v, &"interact")
+	await D.press(&"interact")
 	var ids := LJ.card_ids(v)
 	var did := false
 	for cid: String in ids:
@@ -106,9 +105,11 @@ func _use(v: LivingValley, tl: TownLife, b: Dictionary) -> bool:
 
 
 func _run() -> void:
-	var j: Dictionary = await LJ.begin(self, "town_city_walk")
-	var v: LivingValley = j.get("v")
-	_gate("CW0", bool(j.get("ok", false)), "New Journey boots the valley", String(j.get("error", "")))
+	D = TD.new(self, "town_city_walk")
+	var j: Dictionary = await D.boot()
+	var v: LivingValley = D.v
+	j["tmp"] = D.tmp
+	_gate("CW0", bool(j.get("ok", false)), "Title -> New Journey -> Begin Journey by the buttons boots the valley", str(j))
 	if not bool(j.get("ok", false)):
 		await _end(j)
 		return
@@ -135,7 +136,7 @@ func _run() -> void:
 	var t0 := TownLife.now_min(v)
 	if not inn.is_empty():
 		await _go(v, inn)
-		await LJ.press(self, v, &"interact")
+		await D.press(&"interact")
 		LJ.press_card(v, "buy")
 		await process_frame
 		for cid: String in LJ.card_ids(v):   # the first row on the board that is a night's sleep
@@ -154,7 +155,7 @@ func _run() -> void:
 	for round_i in 3:
 		if round_i == 2 and not inn.is_empty():   # what was shut all day: another night at the inn, and back in the morning
 			await _go(v, inn)
-			await LJ.press(self, v, &"interact")
+			await D.press(&"interact")
 			LJ.press_card(v, "buy")
 			await process_frame
 			for cid: String in LJ.card_ids(v):
@@ -204,7 +205,7 @@ func _run() -> void:
 	var mean_before := TownModel.stock_mean(seed, shop)
 	s.set_meta(&"town_life_crises", {"citywalk": ["siege"]})
 	await _go(v, shop)
-	await LJ.press(self, v, &"interact")
+	await D.press(&"interact")
 	var body := String(tl.last_card.get("body", ""))
 	var p_siege := TownModel.price_of(shop, row, tl.crises_at(v, "citywalk"))
 	var mean_siege := TownModel.stock_mean(seed, shop, ["siege"])
@@ -252,6 +253,6 @@ func _run() -> void:
 
 
 func _end(j: Dictionary) -> void:
-	await LJ.finish(self, j)
+	await D.finish()
 	print("TOWN CITY WALK: %d/%d passed" % [checks - fails, checks])
 	quit(1 if fails > 0 else 0)

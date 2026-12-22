@@ -329,6 +329,11 @@ func tick(tl: Object, lv: Node, _dt: float) -> void:
 			_rung.erase(k)
 	if ring.is_empty():
 		return
+	# The first hour's notice budget (docs/cloud/AUDIT1_ORDERS.md item 7): the bells are this system's words, so they
+	# stay silent until the player has first used one of the town's businesses.
+	var slot := TownLife._slot(lv)
+	if s == null or (TownLifeLog.of(s).slot(slot)["biz"] as Dictionary).is_empty():
+		return
 	var hud: Variant = lv.get(&"hud")
 	if hud is Object and hud != null and (hud as Object).has_method(&"show_toast") and String(ring.get("words", "")) != "":
 		(hud as Object).call(&"show_toast", String(ring["words"]))

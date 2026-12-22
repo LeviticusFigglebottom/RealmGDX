@@ -11,6 +11,9 @@ extends SceneTree
 ## Run: godot --headless --path game --script res://tests/townlife/test_town_life_journey.gd
 
 const LJ := preload("res://tests/life/life_journey.gd")
+const TD := preload("res://tests/townlife/town_drive.gd")
+
+var D: RefCounted = null
 
 var checks := 0
 var fails := 0
@@ -36,15 +39,8 @@ func _biz_of_kind(tl: TownLife, v: LivingValley, kind: String) -> Dictionary:
 
 
 ## Walks to a business's door and faces it (player commands: the walk and the facing).
-func _go(v: LivingValley, b: Dictionary) -> void:
-	var p: Vector3 = b["pos"]
-	var from := v.player_actor.global_position
-	var dir := Vector2(from.x - p.x, from.z - p.z)
-	var stand := p + (Vector3(dir.x, 0.0, dir.y).normalized() * 1.4 if dir.length() > 0.1 else Vector3(0, 0, 1.4))
-	await LJ.walk_to(self, v, stand, 0.2)
-	LJ.stand(v, v.player_actor.global_position, p)
-	for _i in 2:
-		await process_frame
+func _go(_v: LivingValley, b: Dictionary) -> void:
+	await D.go_to(b)
 
 
 func _money(v: LivingValley) -> int:
@@ -52,9 +48,11 @@ func _money(v: LivingValley) -> int:
 
 
 func _run() -> void:
-	var j: Dictionary = await LJ.begin(self, "townlife_journey")
-	var v: LivingValley = j.get("v")
-	_gate("TJ0", bool(j.get("ok", false)), "New Journey boots the valley", String(j.get("error", "")))
+	D = TD.new(self, "townlife_journey")
+	var j: Dictionary = await D.boot()
+	var v: LivingValley = D.v
+	j["tmp"] = D.tmp
+	_gate("TJ0", bool(j.get("ok", false)), "Title -> New Journey -> Begin Journey by the buttons boots the valley", str(j))
 	if not bool(j.get("ok", false)):
 		await _end(j)
 		return
@@ -75,7 +73,7 @@ func _run() -> void:
 	var hour := TownLife.hour_of(v)
 	var shut := not tl.is_open_now(v, shop)
 	_gate("TJ3", pr.contains(String(shop["name"])) and (not shut or pr.contains("07:00")), "facing the shop at %.1f h, the HUD names it%s" % [hour, " and when it opens" if shut else ""], pr)
-	await LJ.press(self, v, &"interact")
+	await D.press(&"interact")
 	var ids := LJ.card_ids(v)
 	_gate("TJ4", Array(ids).has("leave") and (not shut or not Array(ids).has("buy")), "interact opens its card%s" % (" (shut: nothing for sale)" if shut else ""), str(ids))
 	LJ.press_card(v, "leave")
@@ -86,7 +84,7 @@ func _run() -> void:
 	var slept := false
 	if not inn.is_empty():
 		await _go(v, inn)
-		await LJ.press(self, v, &"interact")
+		await D.press(&"interact")
 		for id: String in LJ.card_ids(v):
 			if id.begins_with("act:") and (id.contains("bed") or id.contains("room") or id.contains("sleep")):
 				slept = LJ.press_card(v, id)
@@ -103,19 +101,14 @@ func _run() -> void:
 		await process_frame
 		LJ.press_card(v, "leave")
 		await process_frame
-	if not slept:
-		var door := FlagonDoor.of(v).rest_point(v.world.world_pos(Vector3(v.world.anchors.tavern_door)))
-		await LJ.walk_to(self, v, door, 3.0)
-		v.action_rest_tavern()   # the Flagon's room: what its rest prompt does (as test_life_factions does)
-		slept = true
 	for _i in 4:
 		await process_frame
 	var hour2 := TownLife.hour_of(v)
-	_gate("TJ5", slept and TownLife.now_min(v) > t0 + 300.0 and hour2 >= 6.5 and hour2 < 9.0, "a night's sleep: the player wakes at %.1f h" % hour2, "%s" % ("the inn" if not inn.is_empty() else "the Flagon's room"))
+	_gate("TJ5", slept and TownLife.now_min(v) > t0 + 300.0 and hour2 >= 6.5 and hour2 < 9.0, "a night's sleep: the player wakes at %.1f h" % hour2, "the inn's bed")
 	# ---- morning: open; buy bread
 	await _go(v, shop)
 	_gate("TJ6", tl.is_open_now(v, shop) and LJ.prompt(v).contains(String(TownCatalog.kind("general_shop")["words"]["verb"])), "at first light the shop is open", LJ.prompt(v))
-	await LJ.press(self, v, &"interact")
+	await D.press(&"interact")
 	ids = LJ.card_ids(v)
 	var greet := String(tl.last_card.get("body", ""))
 	_gate("TJ7", Array(ids).has("buy") and Array(ids).has("sell") and Array(ids).has("act:haggle") and Array(ids).has("act:odd_job") and greet != "",
@@ -187,7 +180,7 @@ func _run() -> void:
 		if not p2.contains(String(b["name"])):
 			print("  note: facing %s the HUD says %s" % [String(b["name"]), p2])
 			continue
-		await LJ.press(self, v, &"interact")
+		await D.press(&"interact")
 		var cids := LJ.card_ids(v)
 		var did := false
 		for cid: String in cids:
@@ -213,7 +206,7 @@ func _run() -> void:
 	_gate("TJ17", used.size() == mine.size(), "every business in Belorgard is walked to, opened and used (%d of %d)" % [used.size(), mine.size()], "%s of %s" % [str(used), str(tried)])
 	# ---- a theft: the world answers either way
 	await _go(v, shop)
-	await LJ.press(self, v, &"interact")
+	await D.press(&"interact")
 	var fb := int(TownLifeLog.of(s).biz(slot, String(shop["bid"])).get("friend", 0))
 	var bag0 := TownLifeLog.of(s).bag(slot).duplicate()
 	LJ.press_card(v, "act:lift")
@@ -231,6 +224,6 @@ func _run() -> void:
 
 
 func _end(j: Dictionary) -> void:
-	await LJ.finish(self, j)
+	await D.finish()
 	print("TOWNLIFE JOURNEY: %d/%d passed" % [checks - fails, checks])
 	quit(1 if fails > 0 else 0)

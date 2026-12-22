@@ -268,6 +268,14 @@ func _walked(tl: TownLife, day: int) -> void:
 	var rh := tl.rhythm_at(lv, TownLife.VALLEY_SID)
 	_check(not rh.is_empty() and rh.has("hours") and rh.has("bells"), "rhythm_at answers for Belorgard")
 	var dawn := int((rh["bells"] as Array)[0]["hour"])
+	# Planted: before the player has used any business, the bells are silent (the first hour's notice budget).
+	ch.t = (day - 1) * 1440 + dawn * 60 + 10
+	tl.on_valley_tick(lv, 0.1)
+	_check(lv.hud.toasts.is_empty(), "the bells are silent until the player has used a business (%s)" % [lv.hud.toasts])
+	TownLifeLog.of(lv.session).set_biz(0, "valley:general_shop", {"day": day - 1})
+	ch.t = day * 1440 + 5 * 60 + 30
+	tl.on_valley_tick(lv, 0.1)
+	lv.hud.toasts.clear()   # the night's dusk bell, rung on the way here
 	ch.t = day * 1440 + dawn * 60 + 10
 	tl.on_valley_tick(lv, 0.1)
 	_check(lv.hud.toasts.size() == 1, "the dawn bell rings on the HUD (%s)" % [lv.hud.toasts])
