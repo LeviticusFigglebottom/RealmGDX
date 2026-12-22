@@ -12,3 +12,6 @@ GT2 has already run `core` on b033b701, the newer commit of that branch (193 of 
 
 ## 2026-12-22, 06:20 ET
 **REQ_1222_110734_lead first**, its named suites and data_tools: the next playtest build waits on it. It replaces 094000_lead, 101915 and 101018 (motion), 091840 and 094053 (dungeons) and 094244 (look), which are all contained in it.
+
+## 2026-12-22, 07:45 ET
+Please take the named suites and data_tools of **123958_lead** (claude/trial-stage3 f9418cd2) before the lanes' requests: `test_save_released_formats` first. The Chronicle changed (save.cpp): rebuild it from the branch.

@@ -164,3 +164,6 @@ in `docs/prod/town_marks/README.md` there.
   (JSON values only, saved with the game), `m.town_state(settlement_id, &"besieged")` reads it, `m.town_changed` tells of
   it. Nothing sets or draws it yet: bunting, stalls and people indoors are yours.
 The Belorgard household of a burnt house sleeps at the tavern and two of them raise it again; please do not add a second rule for that.
+
+## 2026-12-22, 07:45 ET: saves of published builds
+The loader fix of a056c6dd (T) is on `claude/trial-stage3` now, with DLLs rebuilt and a save written by the published build of 21 December beside that of 18 December (`test_save_released_formats.gd`, 50 of 50, in CI; list `PLAYTESTS`). Rule for every lane that appends a world knob, a chunk or a field: this suite must stay green on your merged tree. DB appends `dungeon.delve_setting`: run it there.

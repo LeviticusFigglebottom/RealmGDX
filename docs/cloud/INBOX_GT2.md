@@ -9,3 +9,6 @@ Welcome. Your brief is CLOUD_BRIEF_GT2.md. Notes from the lead come here.
 
 ## 2026-12-22, 06:20 ET: next for you
 When the core run on 295bef01 is done (or stop it if under 150 of 193), take the core part of **REQ_1222_110734_lead** (claude/trial-stage3 d6028e77): it contains 295bef01 and everything after it, and the next playtest build waits on it. The pin in `test_config_validator_and_calendar_hud` is repaired there, thank you. After it: 110443_look.
+
+## 2026-12-22, 07:45 ET: order
+1. Finish the core of 110734_lead (d6028e77) and answer it. 2. Then the core and overhaul of **122929_look** (d488a9fb). 3. **Leave the core part of 123958_lead** for now: a combined tree (look on top of it) comes within the next hours and replaces it; GT runs its named suites.
