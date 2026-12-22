@@ -327,22 +327,13 @@ static func _web_hollow(b: DungeonBuilder, k: BedroomKit, plan: DungeonGrammar.P
 
 # ------------------------------------------------------------------ the end of it: the hero on his bier
 
-## Letters three wide (four for an N) and five high, a row a string, for words cut in stone.
-const LETTERS := {
-	"A": ["010", "101", "111", "101", "101"], "D": ["110", "101", "101", "101", "110"], "E": ["111", "100", "110", "100", "111"],
-	"F": ["111", "100", "110", "100", "100"], "H": ["101", "101", "111", "101", "101"], "I": ["111", "010", "010", "010", "111"],
-	"L": ["100", "100", "100", "100", "111"], "N": ["1001", "1101", "1011", "1001", "1001"], "O": ["111", "101", "101", "101", "111"],
-	"R": ["110", "101", "110", "101", "101"], "S": ["111", "100", "111", "001", "111"], "T": ["111", "010", "010", "010", "010"],
-}
 const HERO_TEXT := "dungeons/hollowbone.json"
 
 
-## The hero of the barrow on his bier at `c` (on the floor), the stone with his name at his head-wall, `toward` the way
+## The bier of the barrow's hero at `c` (on the floor) and the stone behind it (BarrowHero lies on it), `toward` the way
 ## from the doors to him. The chest itself is BarrowEnd's (it opens); its place is left free. Fills `r.bier`.
 static func lay_the_hero(b: DungeonBuilder, k: BedroomKit, plan: DungeonGrammar.Plan, r: Dictionary, c: Vector3i, toward: Vector3i) -> void:
 	var t := ThemeData.table(HERO_TEXT)
-	var mail := StringName(String((t["stuff"] as Dictionary)["mail"]))
-	var boss := StringName(String((t["stuff"] as Dictionary)["boss"]))
 	var right := Vector3i(-toward.z, 0, toward.x)       # of one who stands before him and looks at him
 	var put := func(across: int, deep: int, up: int, group: StringName, shade: int) -> void:
 		var p := c + right * across + toward * deep + Vector3i(0, up, 0)
@@ -365,72 +356,16 @@ static func lay_the_hero(b: DungeonBuilder, k: BedroomKit, plan: DungeonGrammar.
 	# A cloth under him, over the edge toward whoever comes.
 	for across in range(-15, 16):
 		for deep in range(-6, 7):
-			put.call(across, deep, 10, &"rug", 0 if absi(across) == 15 or absi(deep) == 6 else 1 + posmod(across / 3 + deep / 3, 2))
+			put.call(across, deep, 10, &"rug", 0 if absi(across) == 15 or absi(deep) == 6 else 1 + int(VoxelVolume.value_noise(across / 5.0, deep / 4.0, 17) * 1.6))
 	for across in range(-6, 7):
 		for up in range(4, 11):
-			put.call(across, -10, up, &"rug", 0 if absi(across) == 6 or up == 4 else 1 + posmod(across / 3 + up / 3, 2))
-	# He lies with his head to the left: boots, mail, hands folded on nothing, helm.
-	for across in range(-13, 14):
-		for deep in range(-4, 5):
-			for up in range(11, 17):
-				var g := &""
-				var s := 1
-				var d := absf(deep + 0.0)
-				var h := float(up - 11)
-				if across >= 11:                                              # feet
-					if (deep in [-2, -1, 1, 2]) and h < (5.0 if across == 13 else 3.0):
-						g = &"dcloth"
-				elif across >= 1:                                             # legs, bones under what is left of the mail
-					if absi(deep) in [1, 2] and h < 2.0:
-						g = &"bone" if across > 5 else mail
-						s = 1 + posmod(across, 2)
-				elif across >= -7:                                            # the mail coat
-					if Vector2(d / 4.0, h / 3.4).length() <= 1.0:
-						g = mail
-						s = posmod(across + deep + up, 3)
-				elif across == -8:
-					if d <= 1.0 and h < 2.0:
-						g = &"bone"
-				elif Vector3((across + 11) / 2.6, (h - 2.0) / 2.6, d / 2.6).length() <= 1.05:      # skull in an open helm
-					g = mail if across < -11 or h >= 4.0 else &"bone"
-					s = 1 if g == mail else 2
-				if g != &"":
-					put.call(across, deep, up, g, s)
-	for q: Array in [[-3, -3], [-3, -2], [-2, -1], [-3, 0], [-2, 1], [-3, 2], [-3, 3]]:                    # arms, and the hands together
-		put.call(int(q[0]), int(q[1]), 15 if absi(int(q[1])) < 2 else 14, &"bone", 2)
-	put.call(-11, -1, 15, &"dark", 0)
-	put.call(-11, 1, 15, &"dark", 0)
-	# His shield, leant against the slab at the feet.
-	for up in range(-6, 7):
-		for across in range(-6, 7):
-			var ring := Vector2(across, up).length()
-			if ring <= 6.4:
-				put.call(16 + across, -11, 8 + up, mail if ring > 5.4 else (boss if ring < 1.5 else &"dtimber"), 1 + (0 if ring > 5.4 else posmod(across, 2)))
-	# The stone at his back, and what is cut in it.
-	var words: Array = t["cut"]
+			put.call(across, -10, up, &"rug", 0 if absi(across) == 6 or up == 4 else 1 + int(VoxelVolume.value_noise(across / 5.0, up / 4.0, 17) * 1.6))
+	# The body of the stone at his back. Its face, the words in it, himself and his shield are BarrowHero's.
 	for up in 54:
-		for across in range(-19, 20):
-			var round_top := 0 if up < 44 else (up - 43) * (up - 43) / 8
-			if absi(across) > 19 - round_top:
-				continue
-			for deep in range(15, 20):
-				var chip := VoxelVolume.hash3(across / 2, up / 2, 5) < 0.06 and (absi(across) > 15 or up > 48)
-				if deep == 15 and chip:
-					continue
-				put.call(across, deep, up, &"cstone", 2 + int(VoxelVolume.hash3(across / 4, up / 3, 9) * 1.99))
-	for li in words.size():
-		var line := String(words[li])
-		var wide := -1
-		for ci in line.length():
-			wide += String((LETTERS[line[ci]] as Array)[0]).length() + 1
-		var at := -wide / 2
-		for ci in line.length():
-			var rows: Array = LETTERS[line[ci]]
-			for row in rows.size():
-				for col in String(rows[row]).length():
-					if String(rows[row])[col] == "1":
-						put.call(at + col, 15, 46 - li * 7 - row, &"dark", 0)
-			at += String(rows[0]).length() + 1
+		var half := BarrowHero.stone_half(up)
+		for across in range(-half, half + 1):
+			for deep in range(16, 20):
+				put.call(across, deep, up, &"cstone", int(VoxelVolume.hash3(across / 4, up / 3, 9) * 1.99))
 	# Candles that should have gone out long ago, and their light on him.
 	var lamp: Array = (t["lights"] as Dictionary)["candle"]
 	var over: Array = (t["lights"] as Dictionary)["over_him"]

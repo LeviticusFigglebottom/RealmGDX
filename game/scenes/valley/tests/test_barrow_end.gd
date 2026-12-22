@@ -5,8 +5,11 @@ extends SceneTree
 ##   BE3  the key does what the prompt says, and far from the way out it does not carry him up
 ##   BE4  the chest gives Fordkeeper by its name, with its story, two draughts and coin; once
 ##   BE6  out of the water of every pool, by the keys, back to the dry floor: nobody is shut in
+##   BE7  a chest keeps what is left and put in it, over a save and a load, and nothing lies beside it
+##   BE8  a save made below, loaded: he stands on floor from which the stair is reached
 ##   BE5  after a save and a load the chest is open, the blade is in the pack, and a second go gives nothing
-## Plants (`-- plant=<name>`, must go red): `anywhere` (the way out reaches 40 m), `forget` (the chest is not remembered).
+## Plants (`-- plant=<name>`, must go red): `anywhere` (the way out reaches 40 m), `forget` (the chest is not remembered),
+## `afloat` (he hangs over the bier), `leak` (something is missing from the chest after the load), `aloft`.
 ## Run: godot --headless --path game --script res://scenes/valley/tests/test_barrow_end.gd
 
 const VALLEY_SCENE := "res://scenes/valley/living_valley.tscn"
@@ -152,18 +155,28 @@ func _run() -> void:
 	var d := func(a: Vector3, b: Vector3) -> float: return Vector2(a.x - b.x, a.z - b.z).length()
 	var hero_room: Dictionary = (lv.world.dungeon_built["plan"] as DungeonGrammar.Plan).rooms["hero_room"]
 	var cell := Vector3i((hero_room["bier"] as Dictionary)["at"] as Vector3i)
-	var vol: VoxelVolume = lv.world.dungeon_built["volume"]
-	var hollow := 0
-	var right: Vector3i = (hero_room["bier"] as Dictionary)["right"]
-	var deep: Vector3i = (hero_room["bier"] as Dictionary)["toward"]
-	for i in range(-13, 14):
-		var filled := false
-		for k in range(-3, 4):
-			var c := cell + right * i + deep * k + Vector3i(0, 11, 0)
-			filled = filled or vol.get_voxel(c.x, c.y, c.z) != 0
-		hollow += 0 if filled else 1
-	_ok("BE1", hollow <= 3 and d.call(by_chest, end.chest_at) < 1.7 and d.call(by_stone, end.stone_at) < 2.9 and absf(d.call(before, end.stone_at) - 6.0) < 0.6,
-		"he lies there (%d of 27 empty along him); a player stands %.2f m from the chest, %.2f m from the stone, %.2f m before it" % [hollow, d.call(by_chest, end.chest_at), d.call(by_stone, end.stone_at), d.call(before, end.stone_at)])
+	var row: Dictionary = (BarrowEnd.text()["hero"] as Dictionary).duplicate(true)
+	if _plant == "afloat":
+		row["lies_at"] = 10.0
+	FigureModel.enabled = true
+	var him := BarrowHero.lay(end, hero_room["bier"], row, BarrowEnd.text()["cut"], lv.world.dungeon_world_pos, (lv.world.dungeon_built["plan"] as DungeonGrammar.Plan).biome, null)
+	var t0 := Time.get_ticks_msec()
+	while him.rig == null and Time.get_ticks_msec() - t0 < 30000:
+		await process_frame
+	FigureModel.enabled = false
+	var off: Array[String] = []
+	var right := Vector3((hero_room["bier"] as Dictionary)["right"] as Vector3i)
+	if him.rig == null:
+		off.append("no figure")
+	else:
+		for part: StringName in [&"head", &"hips", &"foot_l", &"foot_r", &"hand_l", &"hand_r"]:
+			var at: Vector3 = (him.rig.bones[part] as Node3D).global_position - lv.world.dungeon_world_pos(Vector3(cell) + Vector3(0.5, 0.0, 0.5))
+			var along := at.dot(right)
+			if absf(along) > 1.2 or absf(at.dot(right.cross(Vector3.UP))) > 0.55 or at.y < 0.72 or at.y > 1.1 or (part == &"head" and along > -0.5) or (String(part).begins_with("foot") and along < 0.5):
+				off.append("%s at %s" % [part, str(at.snapped(Vector3.ONE * 0.01))])
+	him.queue_free()
+	_ok("BE1", off.is_empty() and d.call(by_chest, end.chest_at) < 1.7 and d.call(by_stone, end.stone_at) < 2.9 and absf(d.call(before, end.stone_at) - 6.0) < 0.6,
+		"he lies on it, head to the left, hands on his breast (off: %s); a player stands %.2f m from the chest, %.2f m from the stone, %.2f m before it" % [str(off), d.call(by_chest, end.chest_at), d.call(by_stone, end.stone_at), d.call(before, end.stone_at)])
 
 	if _plant == "anywhere":
 		end.way_out_at = far
@@ -193,10 +206,22 @@ func _run() -> void:
 	var coin1 := lv.session.purse.coin(lv.local_slot)
 	if _plant == "forget":
 		lv.session.journey.erase(BarrowEnd.MARK)
+		(led.slot_state(lv.local_slot)["containers"] as Dictionary).erase(BarrowEnd.CHEST_ID)
 	lv.action_context_interact()
 	await _settle()
 	_ok("BE4", b.size() == 1 and told and n1 >= n0 + 2 and coin1 > coin0 and _blades(lv).size() == 1 and lv.session.purse.coin(lv.local_slot) == coin1,
 		"Fordkeeper %d (story %s), %d things more, coin %d to %d; a second go: %d blades" % [b.size(), str(told), n1 - n0, coin0, coin1, _blades(lv).size()])
+
+	# Another chest: he takes one thing, leaves the rest, and puts a draught in.
+	var fill := func() -> LootBody: return LootBody.dungeon_chest(lv.session, "test", 3)
+	var c := LootBody.found_chest(lv.session, lv.local_slot, "find.test", fill)
+	var inside := c.items.size()
+	var in_pack := lv.valley_gear.gear.heaps().size()
+	c.take(c.items[inside - 1], lv.local_slot)
+	for it: ItemModel in led.list_items(lv.local_slot):
+		if it.base_id == "healing_draught" and c.items.size() < inside:
+			c.put(it.item_id, lv.local_slot)
+	var left := LootBody.found_chest(lv.session, lv.local_slot, "find.test", fill)
 
 	var path := base.path_join("barrow_end.rlmsav")
 	lv.quick_save_base = path
@@ -206,11 +231,22 @@ func _run() -> void:
 	await _settle(6)
 	_still(lv)
 	end = lv.world.barrow_end
+	var where := lv.player_actor.global_position + (Vector3(0.0, 40.0, 0.0) if _plant == "aloft" else Vector3.ZERO)
+	var home := INF                        # to the nearest place of the floor the stair can be reached from
+	for c: Vector3i in _reach:
+		home = minf(home, where.distance_to(lv.world.dungeon_world_pos(Vector3(c) + Vector3(0.5, 0.0, 0.5))))
+	_ok("BE8", lv._in_dungeon and home < 0.7, "loaded below (%s), he stands %.2f m from floor that leads to the stair" % [lv._in_dungeon, home])
 	await _go(lv, by_chest)
 	var open := end.opened()
 	lv.action_context_interact()
 	await _settle()
 	_ok("BE5", saved and open and _blades(lv).size() == 1, "after a load the chest is open (%s) and there is %d Fordkeeper" % [str(open), _blades(lv).size()])
+
+	var after := LootBody.found_chest(lv.session, lv.local_slot, "find.test", func() -> LootBody: return LootBody.dungeon_chest(lv.session, "test", 3))
+	if _plant == "leak":
+		after.take(after.items[0], lv.local_slot)
+	_ok("BE7", inside >= 1 and left.items.size() == inside and after.items.size() == inside and after.items.any(func(i: ItemModel) -> bool: return i.base_id == "healing_draught") and after.coin_cp == 0 and lv.valley_gear.gear.heaps().size() == in_pack,
+		"a chest of %d: one out, his own in, %d; after a load %d, nothing on the floor (%d heaps)" % [inside, left.items.size(), after.items.size(), lv.valley_gear.gear.heaps().size()])
 
 	await _pools(lv)
 	await _go(lv, by_door)

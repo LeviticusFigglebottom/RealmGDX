@@ -1,9 +1,28 @@
 {
-  "doc": "The end of the Hollowbone Barrow (BarrowEnd): who lies there, what is cut in the stone at his head, and what they laid at his feet. `cut`: one line of the stone each, seven letters at most, in the letters BarrowHalls.LETTERS knows.",
+  "doc": "The end of the Hollowbone Barrow (BarrowEnd): who lies there, what is cut in the stone at his head, and what they laid at his feet. `cut`: one line of the stone each, seven letters at most, in the letters BarrowHero.LETTERS knows. `hero`: the figure on the bier (a row as in data/monsters/people.json), how far he sinks into the cloth (voxels), the sword under his hands and the shield at his feet (kind, metal, degrees it has slipped).",
   "cut": ["ORRIN", "HELD", "THE", "FORD"],
-  "stuff": {"mail": "iron", "boss": "brass"},
+  "hero": {
+    "figure": {
+      "person": {"wealth": "wealthy", "culture": "fjordfolk", "age_band": "elder"},
+      "acc": {"hat": "nasal_helm"},
+      "sculpt": {"skin": ["#7a5c48", "#5f4536", "#453127", "#2f211b"], "hair": ["#a39a86", "#857c6a", "#665f51", "#48433a"], "hair_style": "long", "beard": "full", "stout": -0.9, "bare_face": true},
+      "kit": {
+        "pieces": {"boots": 3, "arms": "mail", "mail_collar": true, "mail_shirt": true, "spaulder_r": 1, "spaulder_l": 1},
+        "tunic": "gear_mail",
+        "over": "cloak",
+        "ramps": {
+          "trous": [["#4a4038", "#3a322c", "#2b2521", "#1e1a17"], 7],
+          "over": [["#8a5a4c", "#6f473c", "#56372f", "#3f2822"], 7],
+          "metal": [["#8a6c36", "#694f27", "#483619"], 4]
+        }
+      }
+    },
+    "lies_at": 2.6,
+    "sword": ["bastard_longsword", "iron"],
+    "shield": ["heater_shield", "iron", 5]
+  },
   "lights": {"candle": ["#ffb361", 3.0, 5.5], "over_him": ["#ffd194", 2.6, 6.0]},
-  "read": "ORRIN HELD THE FORD. Below, smaller: Nine came over the water and none went home. We laid his sword at his feet, so that he must rise for it.",
+  "read": "ORRIN HELD THE FORD. Below, smaller: Nine came over the water and none went home. The sword in his hands was the last of theirs. His own we laid at his feet, so that he must rise for it.",
   "chest": {"title": "Orrin's chest", "subtitle": "Oak, bound in iron. The lid is not locked"},
   "chest_empty": "Orrin's chest is empty.",
   "prompts": {"chest": "Open the chest", "stone": "Read the stone", "way_out": "Climb back up"},

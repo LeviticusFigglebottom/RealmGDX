@@ -7,6 +7,7 @@ extends Node3D
 
 const S := 1.0 / 16.0
 const MARK := "barrow_end"
+const CHEST_ID := "find.barrow_hero"
 const CHEST_REACH_M := 1.9
 const STONE_REACH_M := 3.0
 const WAY_OUT_REACH_M := 3.0
@@ -17,6 +18,7 @@ var chest_at := Vector3.ZERO                 # world, at the lid
 var stone_at := Vector3.ZERO
 var way_out_at := Vector3.ZERO
 var facing := Vector3.FORWARD
+var hero: BarrowHero = null
 var _shut: MeshInstance3D = null
 var _open: MeshInstance3D = null
 
@@ -44,6 +46,9 @@ static func mount(world: Node, root: Node3D, p_session: Object, visuals: bool) -
 	n.chest_at = world.call(&"dungeon_world_pos", chest + Vector3(0.5, 5.0, 0.5))
 	n.stone_at = world.call(&"dungeon_world_pos", Vector3(bier["stone"] as Vector3i) + Vector3(0.5, 20.0, 0.5))
 	n._build_chest(world.call(&"dungeon_world_pos", chest + Vector3(0.5, 0.0, 0.5)) as Vector3, visuals, world.get(&"dungeon_view"))
+	if visuals:
+		n.hero = BarrowHero.lay(n, bier, text()["hero"] as Dictionary, text()["cut"] as Array, func(v: Vector3) -> Vector3: return world.call(&"dungeon_world_pos", v) as Vector3,
+			(built["plan"] as DungeonGrammar.Plan).biome, world.get(&"dungeon_view"))
 	n.show_state()
 	return n
 
@@ -136,15 +141,15 @@ func use(valley: Node, pos: Vector3) -> bool:
 
 
 func _open_chest(valley: Node) -> void:
-	if opened():
-		_say(valley, String(text()["chest_empty"]), 3.5)
-		return
 	var gear: Variant = valley.get(&"valley_gear")
 	if not (gear is ValleyGear) or not (session.get(&"journey") is Dictionary):
 		return
+	if opened() and (gear as ValleyGear).kept_in(CHEST_ID).is_empty():
+		_say(valley, String(text()["chest_empty"]), 3.5)
+		return
 	(session.get(&"journey") as Dictionary)[MARK] = {"opened": true}
 	show_state()
-	(gear as ValleyGear).open_body(LootBody.barrow_chest(session as ValleySession, text()))
+	(gear as ValleyGear).open_found(CHEST_ID, func() -> LootBody: return LootBody.barrow_chest(session as ValleySession, text()))
 
 
 static func _say(valley: Node, line: String, secs: float) -> void:
