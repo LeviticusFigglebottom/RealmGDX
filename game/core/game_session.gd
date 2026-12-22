@@ -38,6 +38,9 @@ var _chronicle_ready: bool = false
 var _chronicle_threads: int = 0
 var _schema_cache: Dictionary = {}
 var _schema_cache_path: String = ""
+## Called before anything of this session is read for a save: whoever holds a change half made (hours passing behind a
+## card, ValleyPassage) finishes it here, so no file holds half of it.
+var before_save: Callable = Callable()
 var _biome_ids_cache: Array[String] = []
 
 
@@ -731,6 +734,7 @@ func _apply_subsystem_chunks(env: Dictionary) -> Dictionary:
 ## `format`: 3 = native Format-3 TLV envelope (default); 2 = Format-2 Chronicle bridge.
 func save_to_file(path: String, opts: Dictionary = {}) -> Dictionary:
 	AutosaveManager.settle_all()                # P1 perf: a save still being written behind play comes first
+	_settle_for_save()
 	var fmt := int(opts.get("format", SaveGame.FORMAT_VERSION))
 	if fmt != SaveGame.FORMAT_VERSION and fmt != SaveGame.LEGACY_FORMAT_V2:
 		return {"ok": false, "code": "format_unknown", "error": "unsupported save format %d" % fmt}
@@ -739,9 +743,15 @@ func save_to_file(path: String, opts: Dictionary = {}) -> Dictionary:
 	return write_taken(path, take_for_save(ProjectSettings.globalize_path(path) + ".chron" + SaveGame.TMP_SUFFIX, opts), opts)
 
 
+func _settle_for_save() -> void:
+	if before_save.is_valid():
+		before_save.call()
+
+
 ## P1 perf: a save in two parts. take_for_save reads this session whole, on the main thread, between ticks; what it
 ## returns is a copy (with `own`), so write_taken can make and write the file on a worker while play goes on.
 func take_for_save(chron_tmp: String, opts: Dictionary = {}, own: bool = false) -> Dictionary:
+	_settle_for_save()
 	RealmRng.hold_encoding = own                # their JSON-safe forms too are made by whoever writes it
 	var plan := _collect_game_plan()
 	RealmRng.hold_encoding = false

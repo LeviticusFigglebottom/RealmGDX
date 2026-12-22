@@ -2164,6 +2164,9 @@ func _on_p5_day(day_start: int, days: int) -> void:
 
 
 func _p5_frame() -> void:
+	var clock: Object = _p5_clock.get_ref() if _p5_clock != null else null
+	if clock is LivingClock and (clock as LivingClock).passing():
+		return                             # hours passing behind a card: the day's work follows them, as in one go
 	pump_p5_day(P5_DAY_FRAME_BUDGET_USEC)
 
 

@@ -170,6 +170,8 @@ var _revive_grace_t := 0.0
 ## Cloud T config: what the hero wakes to after being downed (ValleyDefeat; the journey's defeat rules).
 var defeat_plan: Dictionary = {}
 var last_defeat: Dictionary = {}
+## The defeat's hours pass a little a frame behind the loading card (ValleyPassage); false: in one call (tests compare).
+var defeat_behind_fade := true
 var _down_info: Dictionary = {}
 var _defeat_seq := 0
 var _target_bar_t := 0.0
@@ -271,6 +273,7 @@ func _journey_boot_opts(base: Dictionary) -> Dictionary:
 ## The journey as realm travel carries it (WS1): seed, preset, overrides, start settlement, background, the OPENING
 ## preset for the inn, and the theme. The launcher merges this into every hop so no realm boots seed 1 by default.
 func journey_state() -> Dictionary:
+	ValleyPassage.finish(self)             # a defeat's hours are whole before anything is carried on
 	var out := {
 		"seed": valley_seed,
 		"preset": String(session_config.get("preset", "old_empire")),
@@ -322,6 +325,7 @@ func _register_hero_name() -> void:
 func export_travel_snapshot(path: String) -> Dictionary:
 	if session == null or session.chronicle == null:
 		return {"ok": false, "error": "session not booted"}
+	ValleyPassage.finish(self)
 	var summary := session.last_voxel_state_summary.duplicate(true)
 	if road_encounters != null and is_instance_valid(road_encounters):
 		summary["road_encounters_state"] = road_encounters.export_state_dict()
@@ -707,6 +711,7 @@ func _notification(what: int) -> void:
 func prepare_for_teardown() -> void:
 	if _torn_down:
 		return
+	ValleyPassage.drop(self)              # a defeat's hours half passed go with the journey being left
 	_torn_down = true
 	_ready_done = false
 	_town_name = _TownName.swap(_town_name, "")
@@ -1597,11 +1602,27 @@ func _plan_defeat() -> void:
 	_down_info = {}
 
 
-## Cloud T config: the down is over; carry out the plan (purse, clock, wound) and say what happened.
+## Cloud T config: the down is over; carry out the plan (purse, clock, wound) and say what happened. The plan's hours
+## pass on the sky too (lane N time), behind the loading card: he stays down (_downed_t) until `_rise_from_defeat`.
 func _wake_from_defeat() -> void:
+	if ValleyPassage.is_running(self):
+		return                                 # one defeat, one consequence
 	if defeat_plan.is_empty():
 		_plan_defeat()
-	last_defeat = _ValleyDefeat.apply(defeat_plan, player_actor, session, local_slot, self)  # lane N time: the hours pass on the sky too
+	var plan := defeat_plan
+	_ValleyDefeat.pay(plan, session, local_slot)
+	var minutes := int(plan.get("hours", 0)) * 60
+	if minutes > 0 and defeat_behind_fade:
+		ValleyPassage.go(self, minutes, _ValleyDefeat.HOURS_TITLE, _ValleyDefeat.HOURS_LINE, _rise_from_defeat.bind(plan))
+		return
+	ValleyOrientation.pass_minutes(self, minutes)
+	_rise_from_defeat(plan)
+
+
+func _rise_from_defeat(plan: Dictionary) -> void:
+	_downed_t = -1.0
+	_hud_last_sig = ""
+	last_defeat = _ValleyDefeat.rise(plan, player_actor, session, local_slot)
 	defeat_plan = {}
 	if hud != null:
 		hud.show_toast(String(last_defeat.get("text", "You get back on your feet.")))
@@ -1814,7 +1835,7 @@ func _process(dt: float) -> void:
 
 	# Advance host AutosaveManager timer & flush any pending autosave cleanly at tick boundary.
 	if autosave_manager != null and enable_autosave and not is_automated_mode() and session.game_session != null:
-		var combat_busy := (player_actor != null and is_instance_valid(player_actor) \
+		var combat_busy := _downed_t >= 0.0 or (player_actor != null and is_instance_valid(player_actor) \
 			and player_actor.fsm != null and player_actor.fsm.is_attack()) \
 			or (combat_encounters != null and is_instance_valid(combat_encounters) and combat_encounters.is_player_in_combat(local_slot)) \
 			or (_wild_foes() != null and _wild_foes().is_player_in_combat(local_slot))
@@ -3338,6 +3359,7 @@ func action_quick_save(quiet := false) -> Dictionary:
 		if hud != null:
 			hud.show_toast("This journey keeps itself: there is no quick save in Ironman.")
 		return err_res
+	ValleyPassage.finish(self)             # a defeat's hours are whole before they are written
 	var save_summary := session.last_voxel_state_summary.duplicate(true)
 	if road_encounters != null and is_instance_valid(road_encounters):
 		save_summary["road_encounters_state"] = road_encounters.export_state_dict()
@@ -3355,6 +3377,7 @@ func action_quick_load(quiet := false) -> Dictionary:
 	var res := session.load_valley(quick_save_path())
 	_town_name = _TownName.swap(_town_name, session.recorded_name(session.valley_map.hub_settlement_id()))
 	if bool(res.get("ok", false)):
+		_forget_defeat()
 		var idx := hamlet_index_for(session.active_settlement_id)
 		if idx < 0:
 			idx = clampi(_hamlet_idx, 0, session.valley_map.hamlets.size() - 1)
@@ -3386,6 +3409,16 @@ func action_quick_load(quiet := false) -> Dictionary:
 		if hud != null:
 			hud.show_toast("There is no quick save to go back to." if not FileAccess.file_exists(quick_save_path()) else "The saved journey could not be opened.")
 	return res
+
+
+## A journey was loaded over a down or its lost hours: that defeat belongs to the journey left behind. The hero stands
+## in the loaded one, owing it nothing.
+func _forget_defeat() -> void:
+	ValleyPassage.drop(self)
+	defeat_plan = {}
+	_downed_t = -1.0
+	if player_actor != null and is_instance_valid(player_actor) and player_actor.downed_t >= 0.0:
+		player_actor.get_up(1.0)
 
 
 static func _action_pressed(event: InputEvent, action_id: StringName, exact_match := false) -> bool:
@@ -4516,9 +4549,7 @@ func _tick_live_combat(dt: float) -> void:
 	if _downed_t >= 0.0:
 		_downed_t += dt
 		if _downed_t >= 2.5:
-			_downed_t = -1.0
-			_wake_from_defeat()   # sets the grace (DEFEAT_WAKE_GRACE_S) once the hero is clear of the foes
-			_hud_last_sig = ""
+			_wake_from_defeat()   # _rise_from_defeat ends the down and sets the grace (DEFEAT_WAKE_GRACE_S), clear of the foes
 	if _revive_grace_t > 0.0:
 		_revive_grace_t = maxf(0.0, _revive_grace_t - dt)
 

@@ -1,0 +1,167 @@
+class_name ValleyPassage
+extends Node
+## Hours that pass while the player lies downed, a little a frame behind the loading card. ValleyOrientation.pass_minutes
+## moves the same hours in one call: at a defeat that was one frame of several seconds.
+##
+## The world holds while it runs (the tree is paused, as under the pause menu): nothing else sees a half-moved clock,
+## no autosave falls in the middle, and the end is the end pass_minutes gives (the same Chronicle hash, sky and carry).
+## The steps are LivingClock.step_passage's; the card is the launcher's LoadingVeil, which also swallows the keys.
+##
+## One at a time a host. A save asked for meanwhile finishes it first (GameSession.before_save), so no file holds half
+## a defeat; a load that succeeds, or the valley going, drops it (`drop`): it belongs to the journey being left.
+
+const NODE_NAME := "ValleyPassage"
+const LoadingVeilT := preload("res://ui/loading_veil.gd")
+## No new step is begun in a frame that has worked this long.
+const BUDGET_US := 8000
+
+var _host: Node = null
+var _done := Callable()
+var _move := {}                    # ValleyOrientation.begin_minutes' plan
+var _veil: CanvasLayer = null
+var _drawn := false                # the card hides the world: the work may begin
+var _over := false
+var _paused := false               # this passage paused the tree (and gives it back)
+## Tools and tests: frames of work and the longest of them.
+var frames := 0
+var max_frame_usec := 0
+
+
+## Passes `minutes` behind the card (`title`, `line`), then calls `done`. Without a living clock or a tree, at once.
+static func go(host: Node, minutes: int, title: String, line: String, done: Callable) -> void:
+	finish(host)
+	var move := ValleyOrientation.begin_minutes(host, minutes) if host.is_inside_tree() else {}
+	if move.is_empty():
+		ValleyOrientation.pass_minutes(host, minutes)
+		done.call()
+		return
+	var p := ValleyPassage.new()
+	p.name = NODE_NAME
+	p.process_mode = Node.PROCESS_MODE_ALWAYS
+	p._host = host
+	p._done = done
+	p._move = move
+	host.add_child(p)
+	p._begin(title, line)
+
+
+## The passage running on `host`, or null.
+static func of(host: Node) -> ValleyPassage:
+	return host.get_node_or_null(NodePath(NODE_NAME)) as ValleyPassage if host != null and is_instance_valid(host) else null
+
+
+static func is_running(host: Node) -> bool:
+	return of(host) != null
+
+
+## Runs what is left of the host's passage now, its `done` with it. True when there was one.
+static func finish(host: Node) -> bool:
+	var p := of(host)
+	if p == null:
+		return false
+	(p._move["clock"] as LivingClock).finish_passage()
+	p._end()
+	var s: Object = host.get(&"session") as Object
+	if s != null and s.has_method(&"flush_p5_day"):
+		s.call(&"flush_p5_day")            # a midnight crossed just now is finished with it
+	return true
+
+
+## Lets the host's passage go undone (its journey is being left). True when there was one.
+static func drop(host: Node) -> bool:
+	var p := of(host)
+	if p == null:
+		return false
+	p._leave()
+	return true
+
+
+func _begin(title: String, line: String) -> void:
+	if not get_tree().paused:
+		get_tree().paused = true
+		_paused = true
+	var gs := _game_session()
+	if gs != null:
+		gs.before_save = finish.bind(_host)
+	var l := FlagonDoor.launcher_of(_host)
+	if l != null and l.has_method(&"loading_veil"):
+		_veil = l.call(&"loading_veil")
+		l.move_child(_veil, -1)
+	else:
+		_veil = LoadingVeilT.new()
+		_host.add_child(_veil)
+	_veil.call(&"raise", title, line)
+	await _veil.call(&"drawn")
+	_drawn = true
+
+
+func _process(_dt: float) -> void:
+	if _over:                              # a card of its own goes with it; the launcher's looks after itself
+		if _veil == null or not is_instance_valid(_veil) or not _veil.visible:
+			if is_instance_valid(_veil):
+				_veil.queue_free()
+			queue_free()
+		return
+	if not _drawn:
+		return
+	var clock: Variant = _move.get("clock")
+	var us0 := Time.get_ticks_usec()
+	if not is_instance_valid(clock) or not (clock as LivingClock).passing():
+		_end()                             # the wake has a frame of its own
+	else:
+		while not (clock as LivingClock).step_passage():
+			if Time.get_ticks_usec() - us0 > BUDGET_US:
+				break
+	frames += 1
+	max_frame_usec = maxi(max_frame_usec, Time.get_ticks_usec() - us0)
+
+
+## The hours have passed: the sky is set, the world goes on, the host carries on with `_done`, the card goes.
+func _end() -> void:
+	if _over:
+		return
+	_close()
+	ValleyOrientation.end_minutes(_host, _move)
+	_done.call()
+	_lower()
+
+
+func _leave() -> void:
+	if _over:
+		return
+	var clock: Variant = _move.get("clock")
+	if is_instance_valid(clock):
+		(clock as LivingClock).cancel_passage()
+	_close()
+	_lower()
+
+
+func _close() -> void:
+	_over = true
+	name = NODE_NAME + "Done"              # the next one may begin while this card fades
+	var gs := _game_session()
+	if gs != null:
+		gs.before_save = Callable()
+	if _paused and is_inside_tree():
+		get_tree().paused = false
+	_paused = false
+
+
+func _lower() -> void:
+	if _veil == null or not is_instance_valid(_veil):
+		return
+	var l := _veil.get_parent()
+	# A world swap that has raised the launcher's card for itself lowers it itself.
+	if _veil.is_inside_tree() and (l == _host or not bool(l.get(&"_veiled_busy"))):
+		_veil.call(&"lower", 3)
+	if l != _host:
+		_veil = null
+
+
+func _game_session() -> GameSession:
+	var s: Variant = _host.get(&"session") if is_instance_valid(_host) else null
+	return (s as Object).get(&"game_session") as GameSession if s is Object and is_instance_valid(s) else null
+
+
+func _exit_tree() -> void:
+	_leave()                               # the valley went under it: no card left up, no paused tree
