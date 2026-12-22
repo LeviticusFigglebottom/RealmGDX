@@ -2,7 +2,18 @@
 
 ## Now
 
-**Voice (INBOX 08:15 ET): in progress on `claude/cloud-x-voice`** from `cloud-z-all` `c43a2c12`. Style sheet `docs/cloud/x/VOICE.md` and `VoiceWords` (one money word, read from the theme's lexicon: the copper) pushed at `b7233447`. Voice lint done and merged (`claude/cloud-x-voice-lint` `161fe983`: V01-V07, 731 findings in 128 files as baseline, 13 planted-fault self tests, data_tools_ci 78/78). Running: names (`-voice-names`), repeated lines (`-voice-lines`), text pass valley (`-voice-text-valley`) and wide (`-voice-text-wide`). Not READY.
+**Voice (INBOX 08:15 ET): in progress on `claude/cloud-x-voice` @ `795a0c04`** (from `cloud-z-all` `c43a2c12`; re-merge of `8ad22a4b` pending). Not READY: the valley text pass is still running.
+
+| Part | Branch | Commit | State | Gates |
+| --- | --- | --- | --- | --- |
+| style sheet + one money word | `claude/cloud-x-voice` | `b7233447` | merged | `docs/cloud/x/VOICE.md`; `VoiceWords.money/count` read the theme lexicon (fantasy: copper/coppers, was crown/penny) |
+| voice lint (item 5) | `-voice-lint` | `161fe983` | merged | `tools/voice_lint` V01-V07 in data_tools_ci 78/78, 13 planted-fault self tests; baseline 731 -> **474** now (can only go down) |
+| repeated lines (item 4) | `-voice-lines` | `973b02e2` | merged | `LineMemory` (saved, PLYR `line_memory`): no line twice a day, picked by weather, time, mood, what just happened; companions 8 pools x 6; road lines name the real road; thin pools filled (V07 74 -> 0); `test_voice_lines` 9/9 with two planted faults |
+| names (item 3) | `-voice-names` | `7dc6fbfb` | merged | `data/names/canon.json`, `ValleyNames` filter on every drawn pool; no first name twice (Bram, Hilda, Aldric, Marta...); job-pun names gone; Belongard -> Belorgard; `test_voice_names` 9/9 with planted twin |
+| text pass, wide (item 2) | `-voice-text-wide` | `3263aa6e` | merged | creator, items, hamlet, inn, dungeons, codex, quests: one money word, no caps/ids/units/(s)/[E]; creator 31/31, all_31_models 25/25, first_ten_minutes 9/9, inn/hamlet/reliquary suites green |
+| text pass, valley (item 2) | `-voice-text-valley` | - | running | - |
+
+**PC must look at:** New Journey summary line (coppers, not crowns); the inn's bounty board card (sentence case); a companion's talk across a day (no repeats); guard barks in rain. PC-lane files touched (strings only): `game/ui/{items/exchange_window, screens/inventory_screen, screens/journal_screen, screens/chronicle_viewer_screen, chronicle_book, notice_toast_bar, models/character_inventory_model, models/crafting_workshop_model, codex/world_codex_model, codex/codex_words}.gd`, `en_ui.json`, menu `main_menu, spawn_picker, watch_mode, schema_config, creator/character_creator`, dungeon `dungeon_reliquary_bridge, dungeon_alchemy_alcove, dungeon_hazards_warden, puzzles/dungeon_puzzle_engine`. Not ours, seen: `test_config_live_people` hangs (fake chronicle lacks `event_count`, unchanged line); `test_player_words` PW3, `test_wave10_codex_and_guide`, `test_ui_strings` plural fail on the base too. Left for U: "bound for Uloholt" lines live in U's `road_life`, not in this tree.
 
 ### Repairs after QA audit 1 (all READY, merged or with Z)
 
@@ -77,3 +88,4 @@ calls `action_rest_tavern()` after walking to the Flagon's rest point instead of
 - **2026-12-22 ~16:00 UTC:** fix-factions READY (`6d1da4cb`). Every X repair from audit 1 and round 2 is READY. Open, not X's: the Flagon E range (Z, item 3); the defeat's clock (N's `cloud-n-fix-time`); wolves robbing (victor kinds); striking townsfolk (owner decision).
 - **2026-12-22 ~13:20 UTC:** New session. INBOX_X 08:15 ET read: next job the game's voice on `claude/cloud-x-voice` (from `cloud-z-all` `c43a2c12`). VOICE.md and `VoiceWords` pushed (`b7233447`); fantasy lexicon currency now copper/coppers (was crown/penny, which the character creator showed). CT's hide list (`data/ui/out_of_play.json`) is on `cloud-ct-ledger`, not yet in `cloud-z-all`: the lint reads it when present. Toolchain building.
 - **2026-12-22 ~13:55 UTC:** Voice lint merged into `claude/cloud-x-voice`. It found twin first names Bram (companion vs a watchman) and Hilda (companion vs a road name); the names part takes them. `cloud-z-all` moved to `8ad22a4b`: re-merge before READY.
+- **2026-12-22 ~14:45 UTC:** lines, names and the wide text pass merged into `claude/cloud-x-voice` (`795a0c04`); voice_lint 474 findings (from 731). The lint now checks drawn name pools for twins only (canon lists hand-written people).
