@@ -3,7 +3,11 @@
 One page. Read with `docs/MAGIC.md` (the full design) and `docs/VISION.md` sections 2 and 2.1. Base:
 `cloud-z-step34` 42ccc890 (Z's candidate) + `cloud-sk-all` d187dcf9.
 
-## What exists
+**State, 2026-12-22 22:05 UTC:** all four parts are built and merged on `claude/cloud-sk-magic-all`. The two tables below are what was
+found at the start. What is reachable now, what is proved and the photo lists: `docs/cloud/sk/reach/magic_core.md`, `magic_bodies.md`,
+`magic_law.md`, `magic_foes.md`.
+
+## What existed at the start
 
 | Thing | Where | A player meets it? |
 | --- | --- | --- |
@@ -16,7 +20,7 @@ One page. Read with `docs/MAGIC.md` (the full design) and `docs/VISION.md` secti
 | Practice and perks | `elements`, `mysteries` in the skill trees | yes |
 | Foes that cast | `data/magic/npc_casters.json` (data only) | no |
 
-## What is missing
+## What was missing
 
 1. No key brings a made spell to the hand. 2. A made spell cast anywhere but on a cottage's matter does nothing, and
 never touches a foe. 3. Everything is known from the start and free. 4. Rot and Sanctity are paint. 5. Nobody minds.
