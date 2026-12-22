@@ -86,7 +86,7 @@ x a landed blow's star from 0.95 to 2 m before the lens is at most 10.2% of the 
 | test_character_creator | PASS, **leaks at exit** | 89 | direct; `WARNING: 122 ObjectDB instances were leaked at exit` |
 | test_ws8c_lurk_lock | PASS | 17 | |
 | test_vault_fight | PASS | 39 | direct |
-| test_overhaul_p6b_live_combat | PASS | 90 | ends with an engine cleanup warning |
+| test_overhaul_p6b_live_combat | PASS, **leaks at exit** | 90 | `WARNING: 122 ObjectDB instances were leaked at exit` (its own P6B-10 orphan check passes) |
 | test_foes_come | PASS, **leaks at exit** | 329 | `WARNING: 122 ObjectDB instances were leaked at exit` (none on prod-weapons ff18795d) |
 
 - SCRIPT ERROR: 0
