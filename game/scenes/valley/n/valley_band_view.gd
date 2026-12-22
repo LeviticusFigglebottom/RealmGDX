@@ -198,16 +198,26 @@ func place_spots(wb: Object, slot: int, live: Array, out: Array, lp: Vector3) ->
 	var clear := place_f("clear_m", 1.4)
 	var yaw := atan2(dir.x, dir.z)
 	var k := 0
+	var rows := {1: 0, -1: 0}
 	for i in out.size():
 		var bd: Dictionary = wb.call(&"body_of", slot, String((live[i] as Dictionary)["id"])) if i < live.size() else {}
 		var bp: Variant = bd.get("pos")
 		if bp is Vector3 and Vector2((bp as Vector3).x - focus.x, (bp as Vector3).z - focus.z).length() < 1.0:
 			out[i] = [bp, yaw]                     # the one met is this member: he stays where he is
 			continue
-		var side := 1.0 if k % 2 == 0 else -1.0
-		var row := k / 2
-		var p := lp - dir * (back + float(row) * 0.9) + right * side * (aside + float(row) * 1.3)
-		p = off_lines(p, segs, clear, right * side)
+		# Each keeps to the side he is on (never across behind the hero, through the camera's line); one in the
+		# middle takes the side with fewer.
+		var side := 1 if k % 2 == 0 else -1
+		if bp is Vector3:
+			var lat := ((bp as Vector3) - lp).dot(right)
+			if absf(lat) > 0.4:
+				side = 1 if lat > 0.0 else -1
+			elif rows[1] != rows[-1]:
+				side = 1 if rows[1] < rows[-1] else -1
+		var row: int = rows[side]
+		rows[side] = row + 1
+		var p := lp - dir * (back + float(row) * 0.9) + right * float(side) * (aside + float(row) * 1.3)
+		p = off_lines(p, segs, clear, right * float(side))
 		p.y = (out[i] as Array)[0].y
 		out[i] = [p, yaw]
 		k += 1

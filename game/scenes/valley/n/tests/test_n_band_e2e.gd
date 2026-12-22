@@ -424,18 +424,28 @@ func _hidden_place(pl: ValleyPlaces) -> void:
 	var at: Vector3 = p["pos"]
 	at.y = float(v.world.ground_y_at(at.x, at.z))
 	var dir: Vector3 = pick[3]
-	# The wall: 8 m wide, 6 m high, 6 m before the place on the town side (as a wood stands in the way).
+	# The wall: a ring of solid panels 6 m round the place (as a wood stands round it), open only toward the step
+	# aside: from the town side and the stand it is hidden; from the step aside it is in view through the gap.
 	var wall := StaticBody3D.new()
 	wall.name = "BandTestWall"
 	wall.collision_layer = 1
-	var cs := CollisionShape3D.new()
-	var bx := BoxShape3D.new()
-	bx.size = Vector3(8.0, 6.0, 0.6)
-	cs.shape = bx
-	wall.add_child(cs)
 	v.world.add_child(wall)
-	var wc := at + dir * 6.0
-	wall.global_transform = Transform3D(Basis(Vector3.UP, atan2(dir.x, dir.z)), Vector3(wc.x, at.y + 3.0, wc.z))
+	var s2: Vector3 = pick[2]
+	var gap := atan2(s2.x - at.x, s2.z - at.z)
+	var base := atan2(dir.x, dir.z)
+	var gap_k := posmod(roundi(wrapf(gap - base, 0.0, TAU) / (TAU / 8.0)), 8)
+	for k in 8:
+		if k == gap_k:
+			continue
+		var ang := base + float(k) * TAU / 8.0
+		var rad := Vector3(sin(ang), 0.0, cos(ang))
+		var pc := at + rad * 6.0
+		var cs := CollisionShape3D.new()
+		var bx := BoxShape3D.new()
+		bx.size = Vector3(5.4, 7.0, 0.6)
+		cs.shape = bx
+		wall.add_child(cs)
+		cs.global_transform = Transform3D(Basis(Vector3.UP, ang), Vector3(pc.x, float(v.world.ground_y_at(pc.x, pc.z)) + 2.5, pc.z))
 	await phys(2)
 	print("    place %s at (%.0f, %.0f); stand (%.0f, %.0f), aside (%.0f, %.0f)" % [id, at.x, at.z, (pick[1] as Vector3).x, (pick[1] as Vector3).z, (pick[2] as Vector3).x, (pick[2] as Vector3).z])
 	var via := await go(pick[1], 0.8)
@@ -492,8 +502,9 @@ func _gate_panel() -> void:
 	_ok("PANEL", "Sister Maren joins by E and her card", joined, cname("comp_maren"))
 	_ok("PANEL", "the band's panel comes up in words: '%s'" % txt.replace("\n", " / "),
 		bv.shown and txt.begins_with("One with you, following; in good heart."), "log %s" % str(after))
-	var numbers_on := wb._hud_label != null and wb._hud_label.visible
-	_ok("PANEL", "the numbers line ('War band 1/6 FOLLOW Morale ...') is not on the screen", not numbers_on and not txt.contains("Morale") and not txt.contains("/"),
+	# The numbers label is drawn only with a window; what decides it is the war band's debug switch.
+	var numbers_on: bool = (wb._hud_label != null and wb._hud_label.visible) or wb.get(&"debug_numbers") != false
+	_ok("PANEL", "the numbers line ('War band 1/6 FOLLOW Morale ...') is not for the screen (a debug switch, off)", not numbers_on and not txt.contains("Morale") and not txt.contains("/"),
 		"numbers '%s'" % wb.last_hud_text.replace("\n", " | "))
 	await secs(float(ValleyBandView.sec().get("show_s", 6.0)) + 1.0)
 	_ok("PANEL", "after a calm while it goes", not bv.shown, "shown=%s" % str(bv.shown))
@@ -531,8 +542,8 @@ func _gate_walk() -> void:
 	var samples := [0, 0, 0]     # [taken, beside and behind, on the camera's line]
 	var bad: Array = []
 	var each := func(n: int) -> void:
-		if n < 150 or n % 10 != 0:
-			return
+		if n < 150 or n % 10 != 0 or v.player_actor.velocity.length() < 1.0:
+			return                                  # walking only: a hero stopped short is MEET's matter
 		var h := hero()
 		var fwd := Vector3(sin(v.player_actor.rotation.y), 0.0, cos(v.player_actor.rotation.y))
 		var right := Vector3(fwd.z, 0.0, -fwd.x)
@@ -542,8 +553,13 @@ func _gate_walk() -> void:
 		var lat := absf(rel.dot(right))
 		if along < 0.3 and lat >= 1.0:
 			samples[1] += 1
-		elif bad.size() < 4:
-			bad.append("along %.1f lat %.1f" % [along, lat])
+		elif bad.size() < 6:
+			var b := wb.band()
+			var lead := v.player_actor
+			var sp: Array = wb._spots(b, slot, b.order_of(slot), b.living(slot).size(), lead.global_position, lead.rotation.y)
+			var srel: Vector3 = (sp[0][0] as Vector3) - h
+			bad.append("f%d along %.1f lat %.1f (spot along %.1f lat %.1f, focus %s, speed %.1f)" % [n, along, lat, srel.dot(fwd), srel.dot(right),
+				str(bv.focus_active), v.player_actor.velocity.length()])
 		if ray_through(cam_pos(), h + Vector3(0, 1.3, 0), maren.global_position):
 			samples[2] += 1
 	await walk_keys(to, 6.0, 30.0, each)
@@ -631,22 +647,25 @@ func _gate_fight() -> void:
 				said.append(pr)
 	var maren := life._body_actor(v, slot, "comp_maren")
 	var fight_seen := false
-	for _leg in 3:
+	var pressed := []           # [distance, card title] for each E pressed beside Maren while the fight was on
+	for _leg in 5:
 		if maren == null or not ValleyBandView.foes_engaged(v, slot):
 			break
-		await walk_keys(maren.global_position, 1.0, 3.0, listen)
+		await walk_keys(maren.global_position, 1.2, 3.0, listen)
 		fight_seen = fight_seen or (bv.shown and bv.panel_text != "")
+		var dm := Vector2(maren.global_position.x - hero().x, maren.global_position.z - hero().z).length()
+		if dm <= 2.0 and ValleyBandView.foes_engaged(v, slot) and pressed.is_empty():
+			look_at(maren.global_position)
+			await key(KEY_E)
+			await frames(4)
+			pressed.append([dm, card_title(), ValleyBandView.foes_engaged(v, slot)])
+			await close_all()
 		for _f in 20:
 			await physics_frame
 			listen.call(0)
-	var near_m := Vector2(maren.global_position.x - hero().x, maren.global_position.z - hero().z).length() if maren != null else -1.0
-	var still := ValleyBandView.foes_engaged(v, slot)
 	_ok("FIGHT", "no follower's 'Speak with' is the prompt in %d frames of the fight" % frames_n[0], frames_n[0] > 30 and said.is_empty(), str(said))
-	var c0 := card_title()
-	await key(KEY_E)
-	await frames(4)
-	var c1 := card_title()
-	_ok("FIGHT", "E beside Maren (%.1f m) in the fight opens no follower's card" % near_m, not still or (c1 == c0 or not names.any(func(nm: String) -> bool: return c1.contains(nm))),
-		"card '%s' (fight still on: %s)" % [c1, str(still)])
+	var c1 := String(pressed[0][1]) if not pressed.is_empty() else ""
+	_ok("FIGHT", "E beside Maren in the fight opens no follower's card", not pressed.is_empty() and not names.any(func(nm: String) -> bool: return c1.contains(nm)),
+		"pressed %s" % str(pressed))
 	_ok("FIGHT", "the band's panel is up for the fight: '%s'" % bv.panel_text.replace("\n", " / "), fight_seen)
 	await close_all()
