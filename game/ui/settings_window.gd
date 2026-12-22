@@ -122,7 +122,7 @@ const PREF_DOCS := {
 	"display.render_distance": "How far terrain and landmarks are drawn.",
 	"display.window_mode": "Windowed, borderless fullscreen or exclusive fullscreen.",
 	"display.vsync": "Matches frames to the monitor so the picture does not tear.",
-	"display.ui_scale": "Overall size of menus and banners.",
+	"display.ui_scale": "Size of menus, banners and their words.",
 	"accessibility.text_size": "Text in books, dialogue and menus. 85% to 175%.",
 	"accessibility.motion_reduction": "Softens camera shake, sprint zoom and walking sway.",
 	"accessibility.subtitles": "Shows what is said in dialogue and narration.",
@@ -198,6 +198,7 @@ var _dragging_text: bool = false
 var _defaults_armed_ms: int = -1
 var _is_setup: bool = false
 var _controls_page: ControlsPage = null
+var _scale_notice: Label = null
 
 
 func _init() -> void:
@@ -207,7 +208,16 @@ func _init() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 
+func _enter_tree() -> void:
+	var w := get_window()
+	if w != null and not w.size_changed.is_connected(_refresh_scale_notice):
+		w.size_changed.connect(_refresh_scale_notice)
+
+
 func _exit_tree() -> void:
+	var w := get_window()
+	if w != null and w.size_changed.is_connected(_refresh_scale_notice):
+		w.size_changed.disconnect(_refresh_scale_notice)
 	_flush_save()
 
 
@@ -347,6 +357,7 @@ func _build() -> void:
 	_page_boxes.clear()
 	_rows.clear()
 	_controls_page = null
+	_scale_notice = null
 	_opt_quality = null
 	_opt_fps = null
 	_preview = null
@@ -626,7 +637,8 @@ func _build_pref_row(box: VBoxContainer, tab: String, pd: Dictionary) -> void:
 					_dragging_text = false
 					var cur: Variant = _read(key)
 					if cur is float or cur is int:
-						set_text_scale(float(cur)))
+						set_text_scale(float(cur))
+						_show_scale())
 			right.add_child(sl)
 			right.add_child(val)
 			rec["slider"] = sl
@@ -652,7 +664,33 @@ func _build_pref_row(box: VBoxContainer, tab: String, pd: Dictionary) -> void:
 			var unknown := Label.new()
 			unknown.text = str(_read(key))
 			right.add_child(unknown)
+	if key == AccessibilityLive.SCALE_KEY:
+		_scale_notice = Label.new()
+		_scale_notice.name = "ScaleNotice"
+		_scale_notice.custom_minimum_size = Vector2(200, 0)
+		_scale_notice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_scale_notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_scale_notice.visible = false
+		right.get_parent().get_child(0).add_child(_scale_notice)
 	_rows[key] = rec
+
+
+func _show_scale() -> void:
+	if prefs != null:
+		AccessibilityLive.apply_ui_scale(self, prefs, player_slot)
+	_refresh_scale_notice()
+
+
+## Says beside the Interface Scale slider why the scale shown is smaller than the one chosen; hidden when it is not.
+func _refresh_scale_notice() -> void:
+	if _scale_notice == null or not is_instance_valid(_scale_notice):
+		return
+	_scale_notice.text = AccessibilityLive.scale_notice(self, prefs, player_slot)
+	_scale_notice.visible = _scale_notice.text != ""
+
+
+func scale_notice_text() -> String:
+	return _scale_notice.text if _scale_notice != null and _scale_notice.visible else ""
 
 
 ## Settings > Controls: the remapping page (res://ui/settings_controls_page.gd), per player slot.
@@ -774,6 +812,7 @@ func _refresh_all() -> void:
 	if _opt_fps != null:
 		_opt_fps.select(FPS_CAP_VALUES.find(Engine.max_fps))
 	_refresh_binding_modes()
+	_refresh_scale_notice()
 	_syncing = false
 
 
@@ -829,8 +868,8 @@ func _apply_live(key: String, value: Variant) -> void:
 				DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 			"fullscreen":
 				DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN)
-	if key == "display.ui_scale" and prefs != null:
-		AccessibilityLive.apply_ui_scale(self, prefs, player_slot)    # B9: the option had no live consumer
+	if key == AccessibilityLive.SCALE_KEY or (key == AccessibilityLive.TEXT_KEY and not _dragging_text):
+		_show_scale()                          # the text size moves the limit on the scale
 	if key.begins_with("input.") and input_binder != null and prefs != null:
 		input_binder.sync_from_client_prefs(player_slot, prefs)
 		_refresh_binding_modes()

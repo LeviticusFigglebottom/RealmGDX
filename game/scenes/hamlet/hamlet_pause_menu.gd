@@ -336,6 +336,7 @@ func set_pref_value(key: String, value: Variant) -> void:
 	if ckey == "accessibility.text_size":
 		text_scale = clampf(float(res["value"]), 0.85, 1.75)
 		_apply_theme()
+		AccessibilityLive.apply_ui_scale(self, st, player_slot)   # the text size moves the limit on the scale
 	if ckey.begins_with("audio."):
 		PrefsT.apply_audio_buses(st, player_slot)
 	if input_binder != null and (ckey.begins_with("input.toggle_") or ckey == "input.gamepad_deadzone"):

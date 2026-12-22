@@ -61,6 +61,8 @@ are developer documentation and skipped; `print`/`push_warning` lines are logs.
 - **UI scale 2.0 on a 1600x900 window** (an 800x450 canvas) at text 1.75 still cuts words on most pages (measured:
   ~500 findings, mostly windows whose minimum is larger than the canvas). UI scale 2.0 is meant for large screens; the
   gate measures it on 2560x1440. Capping UI scale by window size is a settings decision (settings part).
+  *Done 2026-12-22, and corrected: the canvas is 800x450 at 2.0 in a window of any size, so the scale is limited by the
+  canvas, `UI_SCALE.md`.*
 - **In-world pages at the largest text** (`test_text_fit_in_world`, 66 cut words left, a ratchet): the pause menu is
   clean; window subtitles now wrap instead of "..." (all windows). Left, per page, in files of the hub lanes: each
   hub page has one row wider than the window at 1.75 (journal: the tab row "Rumours & Notices (9)" and the hint
@@ -71,8 +73,8 @@ are developer documentation and skipped; `print`/`push_warning` lines are logs.
   page-turn row 95 px below. The fix for each is the one used here: `autowrap_mode = AUTOWRAP_WORD_SMART` plus
   `WholeWords.keep` (game/ui/kit/whole_words.gd) on the row's buttons, or an `HFlowContainer` for the row.
   Dialogue and interaction cards are not walked at 1.75 yet. The World Codex keeps its own text cap of 1.30.
-- `HOW_TO_PLAY.txt` (a printed guide, not drawn by the game) still names default keys; it is checked by
-  `test_wave10_codex_and_guide` for those words.
+- `HOW_TO_PLAY.txt` (a printed guide, not drawn by the game) names the default keys and pad buttons and says how to
+  change them; `tools/release_pkg/tests` checks every one of them against `data/input/actions.json`.
 - `UiKeyCap.marker_cap` returns the raw marker for an unbound action; the HUD now asks `InputPrompt.key_for` in that
   case. Suggested for the keycap's owner: return `""` there so every caller falls back the same way.
 
