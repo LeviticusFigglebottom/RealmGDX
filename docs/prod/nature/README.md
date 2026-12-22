@@ -40,10 +40,15 @@ Data (`data/themes/fantasy/lands/`): `ground_plants.json` (sward, drifts of plan
 | Ride Belorgard to Fenothas, median frame | 17.1 ms | 18.8 ms |
 | the same, 99th percentile | 47.6 ms | 51.8 ms |
 | the same, draw calls median / most | 223 / 380 | 269 / 468 (before village greens were thinned) |
-| Standing views, draw calls with shadows (22 spots) | not split | 121 to 349 |
+| Standing views, draw calls with shadows (22 pictures) | not split | 122 to 349 |
 | Ground plants in a view | a few dozen voxel tufts | 40 000 to 85 000 plants, 1.9 to 5.8 million triangles |
 
 The 60 fps 1 % low could not be judged: both runs hold stalls of seconds from the shared machine.
+
+## Not yet seen on the GPU (2026-12-22 04:50)
+
+Everything after the third tour: plants coming first on an arrival, darker pool and brook water, short grass about the set pieces, fewer
+plant kinds round villages, and the whole tree after merging prod-look 3dbbd2ac4 (its new water, packed ground, walking people). Headless gates only.
 
 ## Known faults
 
