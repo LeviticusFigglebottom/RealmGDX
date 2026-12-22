@@ -439,7 +439,9 @@ func _apply_prompt(raw: String) -> void:
 			if close > 1:
 				# The marker names an action ("[E]" is interact, "[@call_horse]" any action): the cap shows the key
 				# the player has bound to it, never the marker's letter.
+				# A mouse button is said in words: this HUD's cap draws no mouse ("@mouse_right").
 				key = _KeyCapKit.marker_cap(words.substr(1, close - 1), _KeyCapKit.pad_connected())
+				key = String(_KeyCapKit.MOUSE_WORDS.get(key, key))
 				words = words.substr(close + 1).strip_edges()
 		_prompt_lbl.text = words
 		_prompt_lbl.tooltip_text = _prompt_text

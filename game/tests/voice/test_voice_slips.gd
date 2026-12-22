@@ -54,7 +54,7 @@ func _visible_texts() -> Array[String]:
 			out.append(String(n.get(&"text")))
 		elif n is RichTextLabel:
 			out.append((n as RichTextLabel).get_parsed_text())
-		elif n.get_script() == Cap:
+		elif n is Control and n.get(&"key") is String:      # a key cap (the kit's and the valley HUD's own) draws its key
 			out.append(String(n.get(&"key")))
 	return out
 
@@ -109,18 +109,29 @@ func _run() -> void:
 	v.hud.show_prompt("[@interact] Hire swords")
 	await _frames(3)
 	var unbound := _raw_markers()
-	var unbound_txt := "cap '%s' visible=%s words '%s'" % [cap.get(&"key"), str(cap.visible), lbl.text]
+	var unbound_txt := "panel %s cap '%s' visible=%s words '%s'" % [str(lbl.is_visible_in_tree()), cap.get(&"key"), str(cap.visible), lbl.text]
+	var mouse := InputEventMouseButton.new()
+	mouse.button_index = MOUSE_BUTTON_MIDDLE
+	InputMap.action_add_event(&"interact", mouse)
+	v.hud.show_prompt("[@interact] Hire swords")
+	await _frames(3)
+	var on_mouse := String(cap.get(&"key"))
+	InputMap.action_erase_events(&"interact")
 	for ev: InputEvent in keep:
 		InputMap.action_add_event(&"interact", ev)
 	v.hud.clear_prompt()
-	_gate("VS1", unbound.is_empty(), "with no key bound to interact the marker is not shown either", unbound_txt)
+	_gate("VS1", unbound.is_empty() and on_mouse == "Middle Click", "with no key bound to interact, or a mouse button, no marker is shown either", "%s; mouse '%s'" % [unbound_txt, on_mouse])
 	var bad := Label.new()
 	bad.text = "[@interact] Hire swords"
 	v.hud.add_child(bad)
 	await _frames(1)
+	cap.call(&"set_key", "@interact")      # what an unbound key wrote on the cap before the fix
+	cap.visible = true
+	v.hud.get(&"_prompt_panel").visible = true
 	var caught := _raw_markers()
 	bad.free()
-	_gate("VS1", caught.size() == 1, "planted: a label with the raw marker is found by the same reader", str(caught))
+	v.hud.clear_prompt()
+	_gate("VS1", caught.size() == 2, "planted: a label and a key cap with the raw marker are both found by the same reader", str(caught))
 
 	# ---- VS2: the places' words
 	var wp := WildPlaces.new()

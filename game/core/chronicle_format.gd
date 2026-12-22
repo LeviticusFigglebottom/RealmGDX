@@ -347,7 +347,7 @@ static func prose(tag: String, body: String) -> String:
 			"moot":
 				b = "the %s in %s comes to nothing" % [kind, place]
 			"resolved":
-				b = "the %s in %s is laid to rest" % [kind, place]
+				b = "the %s in %s is %s" % [kind, place, "found" if kind.begins_with("missing") else "laid to rest"]
 			"failed":
 				b = "the %s in %s ends badly" % [kind, place]
 			"expired":
