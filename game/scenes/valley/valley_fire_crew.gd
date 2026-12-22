@@ -17,6 +17,8 @@ const HOME_BONUS := 15
 
 var caster: ValleySpellCaster
 var residents: ValleyResidents
+var alarm: ValleyFireAlarm          # who leaves what they were at when a house burns, and what they cry
+var _alarm_t := 0
 var _was := {}                      # resident id -> where the crew's brain had them a step ago
 var by_id := {}                     # resident id (Agent.eid) -> Agent
 ## A bucket is emptied: from the hands, toward the fire (the scene draws the water and sounds it).
@@ -30,10 +32,17 @@ func bind(p_caster: ValleySpellCaster, p_residents: ValleyResidents) -> void:
 	caster = p_caster
 	residents = p_residents
 	caster.crew_sync = sync
+	alarm = ValleyFireAlarm.new()
+	alarm.bind(residents)
 	caster.site_added.connect(_on_site)
 
 
 func _on_site(site: ValleyMatterSite) -> void:
+	_join(site)
+
+
+## Everybody out and about near `site` who is not of the crew yet (a fire calls more of them later).
+func _join(site: ValleyMatterSite) -> void:
 	if residents == null or not is_instance_valid(residents):
 		return
 	for a: ValleyResidents.Agent in residents.agents:
@@ -55,6 +64,7 @@ func _on_site(site: ValleyMatterSite) -> void:
 func sync(_c: ValleySpellCaster) -> void:
 	if residents == null or not is_instance_valid(residents):
 		return
+	_call_out()
 	for eid: int in by_id:
 		var a: ValleyResidents.Agent = by_id[eid]
 		var st := caster.resident_state(eid)
@@ -81,6 +91,21 @@ func sync(_c: ValleySpellCaster) -> void:
 				a.speed_now = 0.0
 				_was.erase(eid)
 			caster.set_resident_position(eid, a.pos)
+
+
+## A few times a second: which sites burn, for the alarm; and whoever the alarm has brought near joins the crew.
+func _call_out() -> void:
+	var now := Time.get_ticks_msec()
+	if now - _alarm_t < 250:
+		return
+	_alarm_t = now
+	var burning := {}
+	for s: ValleyMatterSite in caster.sites:
+		if s.watch.fires.is_empty():
+			continue
+		burning[s.site_id] = s.to_world((s.watch.fires.values()[0] as Dictionary).pos as Vector3)
+		_join(s)
+	alarm.sees(burning)
 
 
 ## The bucket in a responder's hands from the butt to the fire (`st` {} or a flight: none), and the throw when it empties.

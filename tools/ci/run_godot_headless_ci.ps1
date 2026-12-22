@@ -393,6 +393,7 @@ if ($Profile -eq "full") {
         @{ Name = "test_valley_town_marks"; Script = "res://scenes/valley/tests/test_valley_town_marks.gd" },
         @{ Name = "test_burnt_household"; Script = "res://scenes/valley/tests/test_burnt_household.gd" },
         @{ Name = "test_spell_burns_house"; Script = "res://scenes/valley/tests/test_spell_burns_house.gd" },
+        @{ Name = "test_fire_alarm"; Script = "res://scenes/valley/tests/test_fire_alarm.gd" },
         @{ Name = "test_barrow_keeps_him"; Script = "res://scenes/valley/tests/test_barrow_keeps_him.gd" },
         # WS8: the Sunken Vault scene mounts the shared WorldHudOrchestrator (generates the vault, about 40 s).
         @{ Name = "test_ws8_vault_hud"; Script = "res://scenes/dungeon/tests/test_ws8_vault_hud.gd" },

@@ -153,7 +153,7 @@ func say(speaker: String, text: String, opts: Dictionary = {}) -> bool:
 		var dist := to.length()
 		var fwd: Vector3 = opts.get("listener_forward", Vector3.ZERO)
 		var in_front := fwd == Vector3.ZERO or to.normalized().dot(fwd.normalized()) > 0.0
-		if dist > caption_radius_m or (not in_front and dist > behind_radius_m):
+		if dist > float(opts.get("radius_m", caption_radius_m)) or (not in_front and dist > float(opts.get("behind_m", behind_radius_m))):
 			dropped += 1
 			return false
 	var near_m := INF
@@ -162,7 +162,7 @@ func say(speaker: String, text: String, opts: Dictionary = {}) -> bool:
 	var busy := visible_count() > 0 or now_s < _current_until_s
 	if priority <= PRIORITY_BARK:
 		# Ambient lines never interrupt, and wait their gap after the last caption has left.
-		if busy or now_s < _last_caption_end_s + gap_after_caption_s:
+		if busy or now_s < _last_caption_end_s + float(opts.get("gap_s", gap_after_caption_s)):
 			dropped += 1
 			return false
 		if now_s < float(_speaker_last.get(sp, -1000.0)) + speaker_cooldown_s:
@@ -228,6 +228,11 @@ func pick_line(speaker: String, activity: String, hour_f: float, entity_id: int)
 		band = "dusk"
 	pool.append_array(greet.get(band, []) as Array)
 	return _pick_fitting(speaker, pool, entity_id)
+
+
+## What is cried at a fire: `words` own | buckets | watch | cry | fear | out (ValleyFireAlarm.words_of).
+func pick_fire_line(speaker: String, words: String, entity_id: int) -> String:
+	return _pick_fitting(speaker, ((_doc.get("fire", {}) as Dictionary).get(words, []) as Array), entity_id)
 
 
 func pick_road_line(speaker: String, group_type: String, entity_id: int) -> String:

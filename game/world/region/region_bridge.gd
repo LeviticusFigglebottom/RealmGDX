@@ -19,8 +19,10 @@ static func parts(id: String, half_len: float, half_width: float, drop: float) -
 	var sd := absi(RealmRng.hash_string(id))
 	var draw := func(k: int) -> float: return RealmRng.draw_f01(sd % 1000003, 7, RealmRng.STREAM_GEN_LOOK, k)
 	var pick := func(a: Array, k: int) -> Color:
-		var c := Color(String(a[posmod(int(float(draw.call(k)) * float(a.size())), a.size())]))
-		return c.lightened(0.05 * float(draw.call(k + 50000))) if float(draw.call(k + 90000)) < 0.5 else c.darkened(0.08 * float(draw.call(k + 50000)))
+		var at: float = draw.call(k)
+		var up2: float = draw.call(k + 90000)
+		var c := Color(String(a[mini(int(at * float(a.size())), a.size() - 1)]))
+		return c.lightened(0.05 * float(draw.call(k + 50000))) if up2 < 0.5 else c.darkened(0.08 * float(draw.call(k + 50000)))
 	# ---- the planks
 	var x := -half_len
 	var n := 0

@@ -287,6 +287,8 @@ const RAISING_HOURS := Vector2i(8 * 60, 17 * 60)     # ... between these minutes
 ## What has befallen a house (TownMarks.variant_of bound to the town): (home: String) -> StringName. Unset: all stand.
 var house_state := Callable()
 const LODGING := "sunken_flagon_tavern"
+## A house on fire and whom it calls (scenes/valley/valley_fire_alarm.gd): plan_for(eid), words_of(agent), hears(pos).
+var alarm: RefCounted = null
 const CLIMB_S := 3.0
 ## The scaffold's ladder at a house, for the first of its hands: (home: String) -> {foot, top} in world metres, or {}.
 var house_ladder := Callable()
@@ -300,6 +302,10 @@ func lodging_of(a: Agent) -> String:
 
 ## His day by the table, but that two of a household whose house is being raised are at it by day.
 func plan_of(a: Agent, minute: int, market: bool) -> Dictionary:
+	if alarm != null:
+		var call_: Dictionary = alarm.plan_for(a.eid)
+		if not call_.is_empty():
+			return call_
 	var plan := table.at_person(a.person, minute, market)
 	if not house_state.is_valid() or minute < RAISING_HOURS.x or minute >= RAISING_HOURS.y or String(plan.get("source", "")) == "absent":
 		return plan
@@ -402,6 +408,11 @@ func _begin(a: Agent, plan: Dictionary, snap: bool) -> void:
 	elif bool(a.act.get("away", false)):
 		target = places.anchor("crossroads", "caravan_check")
 		a.final_phase = PH_AWAY
+	elif plan.has("at"):                     # called to a fire: a spot of their own, facing it
+		target = plan["at"] as Vector2
+		var look: Vector2 = plan["look"]
+		a.target_yaw = atan2(look.x - target.x, look.y - target.y)
+		a.face_yaw_set = true
 	elif bool(a.act.get("patrol", false)):
 		var posts := places.loop_posts(String(plan.get("loop", a.person.get("patrol_loop", "A"))))
 		if posts.is_empty():
@@ -606,6 +617,8 @@ func tick(dt: float, players: Array = []) -> void:
 		settle()
 		_fs["settle_us"] = Time.get_ticks_usec() - ts
 	var minute := clock.minute_of_day()
+	if alarm != null:
+		alarm.tick(dt)
 	_plan_t += dt
 	if minute != _last_minute or _plan_t >= 1.0:
 		_plan_t = 0.0
@@ -1224,6 +1237,10 @@ func tick_barks(dt: float, listener_pos: Vector3, listener_forward: Vector3) -> 
 			a.near_last = false
 			continue
 		var d := Vector2(a.pos.x - listener_pos.x, a.pos.z - listener_pos.z).length()
+		var words: String = alarm.words_of(a) if alarm != null else ""
+		if words != "":
+			_shout(a, words, dt, d, rules.get("fire", {}) as Dictionary, listener_pos, listener_forward)
+			continue
 		var near := d <= float(pass_r.get("range_m", 3.0))
 		var fire := false
 		if near and not a.near_last:
@@ -1245,6 +1262,24 @@ func tick_barks(dt: float, listener_pos: Vector3, listener_forward: Vector3) -> 
 					"head_node": a.rig if (a.drawn and a.rig != null) else null,
 					"head_height": (a.rig.height if a.rig != null else 1.7) * (0.74 if a.seated else 1.0),
 				})
+
+
+## A house burns: they cry out about that, further than small talk carries, and say nothing else.
+func _shout(a: Agent, words: String, dt: float, d: float, rule: Dictionary, listener_pos: Vector3, listener_forward: Vector3) -> void:
+	a.bark_t += dt
+	var far := float(rule.get("range_m", 30.0))
+	if a.bark_t < float(rule.get("every_s", 3.0)) or d > far:
+		return
+	a.bark_t = 0.0
+	if not RealmRng.draw_chance(world_seed, a.eid, RealmRng.STREAM_CNT_TEXT, clock.minute_of_day(), (int(a.t) & 0xFFFF) + 13, float(rule.get("chance", 0.4))):
+		return
+	var line := gate.pick_fire_line(a.speaker, words, a.eid)
+	if line != "":
+		gate.say(a.speaker, line, {
+			"speaker_pos": a.pos, "listener_pos": listener_pos, "listener_forward": listener_forward, "radius_m": far, "behind_m": far * 0.5,
+			"priority": AmbientBarkGate.PRIORITY_BARK, "gap_s": float(rule.get("gap_s", 1.5)),
+			"head_node": a.rig if (a.drawn and a.rig != null) else null, "head_height": a.rig.height if a.rig != null else 1.7,
+		})
 
 
 # ------------------------------------------------------------------ queries (tests, director, captures)

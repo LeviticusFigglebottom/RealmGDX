@@ -976,7 +976,7 @@ func _setup_roads() -> void:
 		if bool(bg["basin"]):
 			continue
 		var rec := {"pos": bg["pos"], "dir": (bg["dir"] as Vector2).normalized(), "half_len": float(bg["length_m"]) * 0.5,
-			"half_width": float(bg["half_width"]), "deck_y": ceilf(float(bg["deck_y"]) * 4.0) * 0.25, "water_y": float(bg["water_y"]), "id": String(bg["id"])}
+			"half_width": float(bg["half_width"]), "deck_y": float(bg["deck_y"]), "water_y": float(bg["water_y"]), "id": String(bg["id"])}
 		if not _lift.is_empty():
 			# A bridge over the lifted river keeps its clearance over the water.
 			var bo := PackedFloat64Array()
@@ -984,8 +984,9 @@ func _setup_roads() -> void:
 			_river(float((bg["pos"] as Vector2).x), float((bg["pos"] as Vector2).y), bo)
 			if bo[O_EDGE] < 12.0 and bo[O_S] >= _s_mid:
 				var up := maxf(_level(bo[O_S]) - float(rec["water_y"]), 0.0)
-				rec["deck_y"] = ceilf((float(rec["deck_y"]) + up) * 4.0) * 0.25
+				rec["deck_y"] = float(rec["deck_y"]) + up
 				rec["water_y"] = float(rec["water_y"]) + up
+		rec["deck_y"] = ceilf(float(rec["deck_y"]) * 4.0) * 0.25      # once, last: over a lifted river too
 		bridges.append(rec)
 		if not bridge_by_road.has(String(bg["road"])):
 			bridge_by_road[String(bg["road"])] = []

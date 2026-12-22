@@ -941,6 +941,10 @@
         18
       ]
     },
+    "fire_watch": {
+      "pose": "idle_look",
+      "speed_mps": 2.9
+    },
     "browsing": {
       "anchor": "browse",
       "cycle": "browse",

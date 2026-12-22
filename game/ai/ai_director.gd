@@ -439,7 +439,7 @@ func tick(dt: float, in_dungeon: bool = false) -> void:
 	if not listener.is_empty():
 		if residents != null:
 			residents.tick_barks(dt, listener["pos"] as Vector3, listener["fwd"] as Vector3)
-		if traffic != null:
+		if traffic != null and not (residents != null and residents.alarm != null and residents.alarm.hears(listener["pos"] as Vector3)):
 			traffic.tick_barks(listener["pos"] as Vector3, listener["fwd"] as Vector3)
 	tp = _part(parts, "barks", tp)
 	_perf_record(parts, tp - t0)
