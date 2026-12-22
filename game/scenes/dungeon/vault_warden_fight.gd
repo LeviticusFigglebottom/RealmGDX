@@ -25,7 +25,7 @@ const POSES := {
 	"overhead": [Vector3(-58, 0, 0), Vector3(102, 0, 0), 0.0, 0.0, -9.0, 16.0, 0.0, 0.12],
 	"left_cut": [Vector3(78, 96, 0), Vector3(84, -74, 0), 24.0, -26.0, 0.0, 6.0, 0.0, 0.05],
 	"right_cut": [Vector3(78, -104, 0), Vector3(84, 66, 0), -30.0, 26.0, 0.0, 6.0, 0.0, 0.05],
-	"thrust": [Vector3(86, 6, 0), Vector3(88, 0, 0), -22.0, 10.0, 8.0, 12.0, -0.42, 0.62],
+	"thrust": [Vector3(70, 6, 0), Vector3(66, 0, 0), -22.0, 10.0, 8.0, 12.0, -0.42, 0.62],
 	"great_sweep": [Vector3(104, -150, 0), Vector3(100, 120, 0), -58.0, 50.0, 12.0, 8.0, 0.0, 0.1],
 }
 
@@ -191,7 +191,9 @@ func _say(t: String) -> void:
 		if strip == null:
 			strip = hz.ensure_slot_caption_strip(_striker)
 		if strip != null:
-			strip.push_caption(&"warden_line", t.strip_edges(), SoundBank.BUS_SFX)
+			var line := t.strip_edges()
+			strip.clear_captions()          # a warning is of now: the one before it must not still stand there
+			strip.push_caption(&"warden_line", line.left(1).to_upper() + line.substr(1), SoundBank.BUS_SFX)
 
 
 # ------------------------------------------------------------------ the statue
@@ -210,9 +212,7 @@ func _drop_shield() -> void:
 
 
 func _shield() -> Node3D:
-	if _shield_parent != null:
-		return hz._warden_root.get_node_or_null("TowerShield") as Node3D
-	return hz._warden_shield_arm.get_node_or_null("TowerShield") as Node3D if is_instance_valid(hz._warden_shield_arm) else null
+	return hz._warden_shield if is_instance_valid(hz._warden_shield) else null
 
 
 func _take_shield_up() -> void:
@@ -263,6 +263,8 @@ func _draw(dt: float) -> void:
 			_take_shield_up()
 			hz._sync_warden_visual(_striker)
 		return
+	if not _posed and is_instance_valid(hz._warden_seal_ring):
+		hz._warden_seal_ring.visible = false
 	_posed = true
 	var rec := boss_rec() if active else {}
 	var target := Vector3(0.0, PLINTH_Y, 0.0)
@@ -289,6 +291,6 @@ func _draw(dt: float) -> void:
 	var arm: Node3D = hz._warden_weapon_arm
 	arm.rotation_degrees = (_pose.arm as Vector3)
 	arm.position = Vector3(0.46, 1.44, 0.04 + float(_pose.out))
-	piv.scale = Vector3(1.0, 1.0 - 0.16 * kneel, 1.0)
+	piv.scale = Vector3(1.0, 1.0 - 0.28 * kneel, 1.0)
 	if is_instance_valid(hz._warden_shield_arm):
 		hz._warden_shield_arm.rotation_degrees = Vector3(0, 0, 0) if fight == null or fight.phase == 0 else Vector3(-38, 30, 0)

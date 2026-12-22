@@ -129,6 +129,9 @@ func _run() -> void:
 	_hit_to(0.45)
 	_tick(5)
 	var down := wf._shield_parent != null and wf.fight.phase == 1
+	var sh := hz._warden_shield
+	var drawn := sh.find_children("*", "MeshInstance3D", true, false).filter(func(m: Node) -> bool: return (m as MeshInstance3D).visible and (m as MeshInstance3D).mesh != null and (m as MeshInstance3D).mesh.get_surface_count() > 0)
+	down = down and not drawn.is_empty() and absf(sh.global_position.y - hz.get_warden_position().y) < 0.2 and absf(sh.global_basis.y.normalized().y) < 0.1
 	_ok(down, "VW6 at half his health the shield is on the floor and the second phase is on")
 	var mid := hz.export_state_dict()
 	var victories := int(hz.get_slot_profile(0).get("warden_victories", 0))

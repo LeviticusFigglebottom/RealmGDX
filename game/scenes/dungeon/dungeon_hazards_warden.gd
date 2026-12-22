@@ -173,6 +173,7 @@ var _warden_visor_mat: StandardMaterial3D = null
 var _warden_visor_light: OmniLight3D = null
 var _warden_weapon_arm: Node3D = null
 var _warden_shield_arm: Node3D = null
+var _warden_shield: Node3D             # held, so the baker leaves it a part of its own: it falls from his arm
 var _warden_seal_ring: MeshInstance3D = null
 
 # Upright Dark-Stone UiSkin Overlay handles (`CanvasLayer`)
@@ -2121,6 +2122,7 @@ func _build_vault_warden(world_pos: Vector3) -> void:
 	_add_box(_warden_shield_arm, "ArmL", Vector3(0.16, 0.44, 0.16), Vector3(0.0, -0.22, 0.08), iron_dark)
 	var shield_p := Node3D.new()
 	shield_p.name = "TowerShield"
+	_warden_shield = shield_p
 	shield_p.position = Vector3(-0.12, -0.34, 0.24)
 	shield_p.rotation.y = deg_to_rad(-22.0)
 	_warden_shield_arm.add_child(shield_p)
@@ -2296,7 +2298,7 @@ func _sync_warden_visual(slot_id: int) -> void:
 			_warden_shield_arm.rotation_degrees = Vector3(0.0, 0.0, 0.0)
 
 	if is_instance_valid(_warden_seal_ring):
-		_warden_seal_ring.visible = seal_ok
+		_warden_seal_ring.visible = seal_ok and not live_posed
 
 
 func step_visuals(delta: float) -> void:
