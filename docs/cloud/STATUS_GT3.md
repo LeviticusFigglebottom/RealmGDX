@@ -49,3 +49,5 @@
 - heartbeat 2026-12-22 16:50 UTC
 - 2026-12-22 17:04 UTC: duelcrash extra samples: 4 processes, no death (appended to GT4's RES). Handoff section at ~17:50 UTC.
 - heartbeat 2026-12-22 17:04 UTC
+- 2026-12-22 17:09 UTC: GT3 takes 170355_creatures (its lane) and 170854_dungeons (newer than the 10:40 ET note), started now; both should be answered before the handoff. GT, GT2, GT4: please leave them.
+- heartbeat 2026-12-22 17:09 UTC
