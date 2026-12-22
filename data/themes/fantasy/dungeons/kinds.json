@@ -1738,16 +1738,15 @@
     58,
     64
    ],
-   "corridor_h": 58,
+   "corridor_h": 54,
    "loop_bias": 0.35,
    "occupancy": 0.75,
    "floors": [
     24,
-    40,
-    56
+    40
    ],
    "ceil": [
-    64,
+    60,
     80
    ],
    "builder_cultures": {
@@ -1843,9 +1842,10 @@
    "storeys_per_level": 1,
    "links": "drop",
    "variants": {
-    "hub": 4,
-    "fork": 1.5,
-    "chain": 0.5
+    "fork": 2,
+    "branching": 2,
+    "chain": 1.5,
+    "hub": 0
    },
    "room_scale": 0.6,
    "merge": 0.35
@@ -3478,8 +3478,9 @@
     "bat_swarm"
    ],
    "boss": [
+    "bone_dragon",
     "prism_drake",
-    "bone_dragon"
+    "hearth_drake"
    ],
    "live": "giant_spider",
    "biome_swap": {
@@ -3664,9 +3665,9 @@
     "giant_rat"
    ],
    "boss": [
-    "hag",
-    "revenant_soldier",
-    "shrieker"
+    "restless_ghost",
+    "echo_spirit",
+    "revenant_soldier"
    ],
    "live": "skeleton"
   },
