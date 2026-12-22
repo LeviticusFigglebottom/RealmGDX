@@ -2,16 +2,21 @@
 
 **2026-12-22 17:45 UTC: new session started.** Handoff shas checked against the repository.
 
-### This session, now (2026-12-22 ~19:05 UTC)
+### This session, now (2026-12-22 ~19:20 UTC)
 
 | Part | Branch | State |
 | --- | --- | --- |
-| Crime (QA audit 2 #4) | `claude/cloud-x-crime2` | WIP: `test_crime_seen` 9/9, data_tools 80/80; `test_life_law` and `test_fix_crime` being re-run after test fits |
-| Defeat frame | `claude/cloud-x-defeat-frame` | WIP: the lost hours pass a step a frame behind the card; its suites are running |
+| Voice | `claude/cloud-x-voice` `aa5df794e` | **READY for Z.** Already contains `cloud-z-all` `fbef1350`. Two suites are red and **not ours, proved on plain `fbef1350`**: `test_unified_playable_audit` 27/28 (MENU_UX "navigates cleanly", the same check) and `test_player_words` 10/11 (PW3, the same check) |
+| Crime (QA audit 2 #4, lead 10:15 item 1) | `claude/cloud-x-crime2` `455120362` (on the voice) | **READY for Z.** Gates below |
+| Defeat frame | `claude/cloud-x-defeat-frame` | WIP: its suites are running |
 | Lessons + AUDIT_2 #9 words | `claude/cloud-x-lessons` | WIP: `test_fix_lessons` 9/9; wider suites running |
-| Voice | `claude/cloud-x-voice` `aa5df794` | already contains `cloud-z-all` `fbef1350`; the two red suites are being run on the plain base |
 
-All three parts are based on `cloud-x-voice` `aa5df794`.
+**Crime, what changed** (`docs/cloud/x/law.md`, last section): an arsonist seen in the 20 s a fire takes to catch is charged there and then; unseen is uncharged (the absent keeper no longer names you at night; the PC dungeons lane's note is followed: who only comes to the fire is no witness of the hand). A burnt granary costs its bread, 160..300 (300 measured in both test journeys), on top of the petty cap of 120; a plea does not halve it. The guard told takes the warrant at once and catches a walking player (8 s in the test); a sprint gets away. A robbed keeper counts the till on the hour and tells the captain. The assize shelters you 30 s, not for ever. Its card shows the whole sheet before the plea. The stocks take their two hours. Crimes answered in the cells are not charged again.
+
+**Crime gates (headless Linux):** `test_crime_seen` 9/9 (new, in CI; run before the last commits, which touch only the two tests named next), `test_fix_crime` 13/13, `test_life_law` 22/22 on `455120362`; `data_tools_ci` 80/80 (run while that commit's test edits were being made); ws5b_watch_pursuit, valley_crime_chain, ws5c_one_purse, m4_proof, m4_proof_live_clock, m_deeds_live, valley_deeds_live, ws5b_people_save, spell_granary, town_voices exit 0, the last seven on earlier commits of this branch.
+**Tests changed on purpose:** ws5b_watch_pursuit and ws5c_one_purse now tell the keeper who did it (they relied on his knowing an unseen arsonist); one_purse's purse covers the new fine; fix_crime CR7/CR10 and life_law LW10/LW16/LW19 fit the new fine, the watch coming mid-spree and the stocks served at once.
+**Not done:** what a burnt household is owed (`TownMarks` is on `claude/prod-burnt`, not in this tree).
+**PC must look at:** granary (x24 z-20) at 18:00, burn it and stay: who cries out, and the guard's stride as he follows you round the square.
 
 ## Handoff
 
