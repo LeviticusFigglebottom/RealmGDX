@@ -3784,9 +3784,34 @@ func _toward_camera(from: Vector3) -> Vector3:
 
 ## Where a shot should leave from and how fast, so that it lands under the crosshair (AimSolver, spec 5.2):
 ## {muzzle, velocity, aim_point, aim_hit, soft_locked}.
+## In third person the lens slides out over his shoulder as he draws or casts. A shot that is let go at once leaves before
+## the player can lay the crosshair on again, and went 0.8 m past what he had it on: it goes from where the lens stood
+## when he pressed (turned as he has turned it since). A shot he holds goes where the crosshair is.
+const QUICK_SHOT_S := 0.5
+var _press_id := -1
+var _press_t := 0.0
+var _press_lens := Vector3.ZERO     # the lens from his feet
+
+
+func _note_press(fsm: ActionFSM, dt: float) -> void:
+	if fsm.state != ActionFSM.State.WINDUP:
+		return
+	if fsm.swing_id != _press_id:
+		_press_id = fsm.swing_id
+		_press_t = 0.0
+		_press_lens = (_player_aim_ray()["origin"] as Vector3) - player_actor.global_position
+	_press_t += dt
+
+
+func _quick_shot() -> bool:
+	var fsm := player_actor.fsm
+	return fsm != null and fsm.swing_id == _press_id and _press_t < QUICK_SHOT_S \
+		and fsm.state in [ActionFSM.State.WINDUP, ActionFSM.State.ACTIVE] and player_ctrl != null and player_ctrl.view == &"tp"
+
+
 func _solve_shot(speed: float, gravity: float, muzzle_forward := 0.55) -> Dictionary:
 	var aim := _player_aim_ray()
-	var origin: Vector3 = aim["origin"]
+	var origin: Vector3 = aim["origin"] if not _quick_shot() else player_actor.global_position + _press_lens
 	var fwd: Vector3 = (aim["forward"] as Vector3).normalized()
 	var space: PhysicsDirectSpaceState3D = player_actor.get_world_3d().direct_space_state if player_actor.is_inside_tree() else null
 	var exclude := _player_shot_exclude()
@@ -3814,7 +3839,13 @@ func _solve_shot(speed: float, gravity: float, muzzle_forward := 0.55) -> Dictio
 	var wanted := chest + face * muzzle_forward + Vector3(0.0, 0.12, 0.0)
 	var muzzle := AimSolver.clear_muzzle(space, chest, wanted, exclude)
 	var vel := AimSolver.launch_velocity(muzzle, aim_pt, speed, gravity)
-	return {"muzzle": muzzle, "velocity": vel, "aim_point": aim_pt, "aim_hit": bool(ap["hit"]), "soft_locked": soft}
+	return {"muzzle": muzzle, "velocity": vel, "aim_point": aim_pt, "aim_hit": bool(ap["hit"]), "soft_locked": soft,
+		"on_body": soft or _is_body(ap["collider"])}
+
+
+## Something a missile wounds: a combat target's hit body (a straw man too) or somebody's own.
+static func _is_body(collider: Variant) -> bool:
+	return is_instance_valid(collider) and (collider is Hurtbox or collider is RigActor or (collider is Node and (collider as Node).has_meta(&"combat_target_id")))
 
 
 ## The hero's melee swing (DungeonFight, lane scenes round seven: one component for the valley, its barrow and the
@@ -4220,12 +4251,13 @@ func spell_touch_reach() -> float:
 	return SPELL_TOUCH_REACH_TP_M if player_ctrl != null and is_instance_valid(player_ctrl) and player_ctrl.view == &"tp" else SPELL_TOUCH_REACH_M
 
 
-## True when the readied spell should be the touch form: the crosshair rests on something within SPELL_TOUCH_REACH_M.
+## True when the readied spell should be the touch form: the crosshair rests on some thing within SPELL_TOUCH_REACH_M.
+## A touch hurts nobody, so a foe or a straw man takes the bolt however near he stands.
 func spell_touch_wanted() -> bool:
 	if player_actor == null:
 		return false
 	var shot := _solve_shot(34.0, 0.0, 0.4)
-	return (shot["muzzle"] as Vector3).distance_to(shot["aim_point"] as Vector3) <= spell_touch_reach()
+	return not bool(shot["on_body"]) and (shot["muzzle"] as Vector3).distance_to(shot["aim_point"] as Vector3) <= spell_touch_reach()
 
 
 ## The one cast: with the staff in hand, the readied spell as a touch up close or a bolt further off; without it, the
@@ -4234,6 +4266,8 @@ func action_cast_spell(charge_amount: float = 1.0) -> Dictionary:
 	if weapon_loadout == null or String(weapon_loadout.get_active_loadout().get("archetype", "")) != "spell_staff":
 		if player_actor != null and player_actor.anim != null:
 			player_actor.anim.hit_react(Vector3(0.0, 0.0, -0.15), 0.2)
+		if hud != null:
+			hud.show_toast("A spell needs a staff in your hand.")
 		return {"ok": false, "why": "no staff in hand"}
 	if spell_touch_wanted():
 		return action_cast_spell_touch()
@@ -4476,6 +4510,8 @@ func _tick_live_combat(dt: float) -> void:
 		if hud != null:
 			hud.show_toast("You are still winding the crossbow.")
 	if fsm != null and not frozen:
+		if ranged:
+			_note_press(fsm, dt)
 		if active_arch == "recurve_bow" and fsm.state == ActionFSM.State.WINDUP:
 			drawing = true
 			_bow_draw_t = fsm.draw_amount() if not fsm.tuning.is_empty() else clampf(_bow_draw_t + dt * 1.4, 0.0, 1.0)
