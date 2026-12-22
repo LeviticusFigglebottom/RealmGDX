@@ -91,7 +91,7 @@ static func word(key: String, args: Dictionary = {}) -> String:
 	var v: Variant = (cfg().get("words", {}) as Dictionary).get(key, key)
 	if v is Array:
 		return String((v as Array)[0]) if not (v as Array).is_empty() else key
-	return String(v).format(args)
+	return VoiceWords.fill(String(v), args)
 
 
 static func lines(key: String) -> Array:

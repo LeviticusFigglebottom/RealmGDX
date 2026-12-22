@@ -1041,7 +1041,7 @@ func perform_action(station_id: String, action_id: String, slot_id: int = -1, ex
 	if bool(res.get("ok", false)):
 		var ac: Dictionary = st["action_counts"] as Dictionary
 		ac[st_id] = int(ac.get(st_id, 0)) + 1
-	var badge := String(res.get("badge", "ACTION" if bool(res.get("ok", false)) else "REFUSED"))
+	var badge := String(res.get("badge", "Action" if bool(res.get("ok", false)) else "Refused"))
 	var detail := String(res.get("detail", String(res.get("error", ""))))
 	var cues_played: Array = res.get("cues", []) as Array
 	var cue_str := ", ".join(cues_played) if not cues_played.is_empty() else "page_turn"
@@ -1062,13 +1062,13 @@ func _exec_peddler_action(sid: int, st: Dictionary, act_id: String) -> Dictionar
 	match act_id:
 		"buy_flint_tinder":
 			if not _adjust_silver(sid, -PRICE_FLINT_TINDER):
-				return {"ok": false, "error": "insufficient_silver", "badge": "PURSE TOO LIGHT", "detail": "Need %d coppers for Flint-and-Tinder Kit (have %d)." % [PRICE_FLINT_TINDER, int(st["silver"])], "cues": ["ui_coin_clink"]}
+				return {"ok": false, "error": "insufficient_silver", "badge": "Purse too light", "detail": "Need %s for Flint-and-Tinder Kit (have %d)." % [VoiceWords.money(PRICE_FLINT_TINDER), int(st["silver"])], "cues": ["ui_coin_clink"]}
 			kit["flint_tinder"] = int(kit["flint_tinder"]) + 1
 			st["peddler_purchases"] = int(st["peddler_purchases"]) + 1
 			var ledger_qty := _sync_ledger_commodity(sid, "peddler_flint_tinder_kit", 1, 0.35)
 			var car_trade := caravan_sim.trade_enroute(sid, _peddler_caravan_id, "tools", 1, null)
 			var cues := [_play_sfx(sid, &"ui_coin_clink"), _play_sfx(sid, &"page_turn")]
-			var line := "Bought Flint-and-Tinder Kit (-%d coppers): stowed in pack (qty %d) via Belorgard peddler train." % [PRICE_FLINT_TINDER, int(kit["flint_tinder"])]
+			var line := "You buy a flint-and-tinder kit from the peddler for %s. You now carry %d." % [VoiceWords.money(PRICE_FLINT_TINDER), int(kit["flint_tinder"])]
 			var notice := _post_notice(sid, "inn_peddler_pack", line)
 			return {
 				"ok": true,
@@ -1078,7 +1078,7 @@ func _exec_peddler_action(sid: int, st: Dictionary, act_id: String) -> Dictionar
 				"ledger_qty": ledger_qty,
 				"caravan_id": _peddler_caravan_id,
 				"caravan_trade_ok": bool(car_trade.get("ok", false)),
-				"badge": "FLINT-AND-TINDER KIT (-%d COPPERS)" % PRICE_FLINT_TINDER,
+				"badge": "Flint-and-tinder kit (-%s)" % VoiceWords.money(PRICE_FLINT_TINDER),
 				"detail": line,
 				"cues": cues,
 				"notice": notice,
@@ -1086,7 +1086,7 @@ func _exec_peddler_action(sid: int, st: Dictionary, act_id: String) -> Dictionar
 
 		"buy_cloak_patch":
 			if not _adjust_silver(sid, -PRICE_CLOAK_PATCH):
-				return {"ok": false, "error": "insufficient_silver", "badge": "PURSE TOO LIGHT", "detail": "Need %d coppers for Waxed Travel Cloak Patch (have %d)." % [PRICE_CLOAK_PATCH, int(st["silver"])], "cues": ["ui_coin_clink"]}
+				return {"ok": false, "error": "insufficient_silver", "badge": "Purse too light", "detail": "Need %s for Waxed Travel Cloak Patch (have %d)." % [VoiceWords.money(PRICE_CLOAK_PATCH), int(st["silver"])], "cues": ["ui_coin_clink"]}
 			kit["cloak_patch"] = int(kit["cloak_patch"]) + 1
 			st["peddler_purchases"] = int(st["peddler_purchases"]) + 1
 			var gb: Dictionary = st["guestbook"] as Dictionary
@@ -1094,7 +1094,7 @@ func _exec_peddler_action(sid: int, st: Dictionary, act_id: String) -> Dictionar
 			var ledger_qty := _sync_ledger_commodity(sid, "peddler_waxed_cloak_patch", 1, 0.45)
 			var car_trade := caravan_sim.trade_enroute(sid, _peddler_caravan_id, "cloth", 1, null)
 			var cues := [_play_sfx(sid, &"ui_coin_clink"), _play_sfx(sid, &"page_turn")]
-			var line := "Bought Waxed Travel Cloak Patch (-%d coppers): sealed seams (+8%% warmth, qty %d)." % [PRICE_CLOAK_PATCH, int(kit["cloak_patch"])]
+			var line := "You buy a waxed cloak patch for %s. It seals the seams and keeps you a little warmer. You now carry %d." % [VoiceWords.money(PRICE_CLOAK_PATCH), int(kit["cloak_patch"])]
 			var notice := _post_notice(sid, "inn_peddler_pack", line)
 			return {
 				"ok": true,
@@ -1105,7 +1105,7 @@ func _exec_peddler_action(sid: int, st: Dictionary, act_id: String) -> Dictionar
 				"warmth_pct": int(gb["warmth_pct"]),
 				"caravan_id": _peddler_caravan_id,
 				"caravan_trade_ok": bool(car_trade.get("ok", false)),
-				"badge": "WAXED CLOAK PATCH (-%d COPPERS)" % PRICE_CLOAK_PATCH,
+				"badge": "Waxed cloak patch (-%s)" % VoiceWords.money(PRICE_CLOAK_PATCH),
 				"detail": line,
 				"cues": cues,
 				"notice": notice,
@@ -1113,13 +1113,13 @@ func _exec_peddler_action(sid: int, st: Dictionary, act_id: String) -> Dictionar
 
 		"buy_torch_oil":
 			if not _adjust_silver(sid, -PRICE_TORCH_OIL):
-				return {"ok": false, "error": "insufficient_silver", "badge": "PURSE TOO LIGHT", "detail": "Need %d coppers for Vault Torch-Oil Vial (have %d)." % [PRICE_TORCH_OIL, int(st["silver"])], "cues": ["ui_coin_clink"]}
+				return {"ok": false, "error": "insufficient_silver", "badge": "Purse too light", "detail": "Need %s for Vault Torch-Oil Vial (have %d)." % [VoiceWords.money(PRICE_TORCH_OIL), int(st["silver"])], "cues": ["ui_coin_clink"]}
 			kit["torch_oil"] = int(kit["torch_oil"]) + 1
 			st["peddler_purchases"] = int(st["peddler_purchases"]) + 1
 			var ledger_qty := _sync_ledger_commodity(sid, "peddler_vault_torch_oil", 1, 0.30)
 			var car_trade := caravan_sim.trade_enroute(sid, _peddler_caravan_id, "spices", 1, null)
 			var cues := [_play_sfx(sid, &"ui_coin_clink"), _play_sfx(sid, &"page_turn")]
-			var line := "Bought Vault Torch-Oil Vial (-%d coppers): amber oil flask stowed (qty %d)." % [PRICE_TORCH_OIL, int(kit["torch_oil"])]
+			var line := "You buy a vial of torch oil for %s, for the dark under the vault. You now carry %d." % [VoiceWords.money(PRICE_TORCH_OIL), int(kit["torch_oil"])]
 			var notice := _post_notice(sid, "inn_peddler_pack", line)
 			return {
 				"ok": true,
@@ -1129,7 +1129,7 @@ func _exec_peddler_action(sid: int, st: Dictionary, act_id: String) -> Dictionar
 				"ledger_qty": ledger_qty,
 				"caravan_id": _peddler_caravan_id,
 				"caravan_trade_ok": bool(car_trade.get("ok", false)),
-				"badge": "VAULT TORCH-OIL VIAL (-%d COPPERS)" % PRICE_TORCH_OIL,
+				"badge": "Vault torch-oil vial (-%s)" % VoiceWords.money(PRICE_TORCH_OIL),
 				"detail": line,
 				"cues": cues,
 				"notice": notice,
@@ -1141,7 +1141,7 @@ func _exec_peddler_action(sid: int, st: Dictionary, act_id: String) -> Dictionar
 				return {
 					"ok": false,
 					"error": "no_road_curios",
-					"badge": "NO ROAD CURIOS LEFT",
+					"badge": "No road curios left",
 					"detail": "You have no road curios left to trade with the peddler.",
 					"cues": ["page_turn"],
 				}
@@ -1153,14 +1153,14 @@ func _exec_peddler_action(sid: int, st: Dictionary, act_id: String) -> Dictionar
 				var s1: Dictionary = caravan_sim.settlements[1] as Dictionary
 				s1["merchant_wealth_cp"] = int(s1["merchant_wealth_cp"]) + SELL_CURIO_SILVER * 10
 			var cues := [_play_sfx(sid, &"ui_coin_clink"), _play_sfx(sid, &"page_turn")]
-			var line := "Sold Found Road Curio (+%d coppers): purse now %d coppers (%d curios remaining)." % [SELL_CURIO_SILVER, int(st["silver"]), int(st["road_curios"])]
+			var line := "The peddler gives you %s for a curio from the road. Your purse holds %s; you have %s left." % [VoiceWords.money(SELL_CURIO_SILVER), VoiceWords.money(int(st["silver"])), VoiceWords.count(int(st["road_curios"]), "curio")]
 			var notice := _post_notice(sid, "inn_peddler_pack", line)
 			return {
 				"ok": true,
 				"payout_silver": SELL_CURIO_SILVER,
 				"curios_remaining": int(st["road_curios"]),
 				"curios_sold": int(st["curios_sold"]),
-				"badge": "CURIO SOLD (+%d COPPERS)" % SELL_CURIO_SILVER,
+				"badge": "Curio sold (+%s)" % VoiceWords.money(SELL_CURIO_SILVER),
 				"detail": line,
 				"cues": cues,
 				"notice": notice,
@@ -1211,7 +1211,7 @@ func _exec_skald_action(sid: int, st: Dictionary, act_id: String) -> Dictionary:
 					"text": hint_txt,
 				})
 			var cues := [_play_sfx(sid, &"page_turn"), _play_sfx(sid, &"ui_notice_chime")]
-			var line := "Ballad of the Sunken Vault (+14 morale): \"%s\"" % hint_txt
+			var line := "The skald sings the ballad of the Sunken Vault, and your spirits rise: \"%s\"" % hint_txt
 			var notice := _post_notice(sid, "inn_hearth_skald", line)
 			return {
 				"ok": true,
@@ -1220,7 +1220,7 @@ func _exec_skald_action(sid: int, st: Dictionary, act_id: String) -> Dictionary:
 				"lore_hint": hint_txt,
 				"morale_bonus": int(sk["morale_bonus"]),
 				"music_receipt": music_r,
-				"badge": "BALLAD OF THE SUNKEN VAULT (+14 MORALE)",
+				"badge": "The ballad of the Sunken Vault",
 				"detail": line,
 				"cues": cues,
 				"notice": notice,
@@ -1254,7 +1254,7 @@ func _exec_skald_action(sid: int, st: Dictionary, act_id: String) -> Dictionary:
 			var music_r := _trigger_music_mood(sid, AdaptiveMusicT.STATE_TAVERN_HEARTH, 1.0, "skald_belorgard_harvest_air")
 			sk["last_music_mood"] = String(music_r.get("mood", "tavern_hearth"))
 			var cues := [_play_sfx(sid, &"cheer"), _play_sfx(sid, &"ui_notice_chime")]
-			var line := "Belorgard Harvest Air (+15 regulars' mood): \"%s\"" % verse
+			var line := "The skald plays a Belorgard harvest air, and the room warms to it: \"%s\"" % verse
 			var notice := _post_notice(sid, "inn_hearth_skald", line)
 			return {
 				"ok": true,
@@ -1263,7 +1263,7 @@ func _exec_skald_action(sid: int, st: Dictionary, act_id: String) -> Dictionary:
 				"regulars_mood_bonus": int(sk["regulars_mood_bonus"]),
 				"morale_bonus": int(sk["morale_bonus"]),
 				"music_receipt": music_r,
-				"badge": "BELORGARD HARVEST AIR (+15 MOOD)",
+				"badge": "A Belorgard harvest air",
 				"detail": line,
 				"cues": cues,
 				"notice": notice,
@@ -1283,7 +1283,7 @@ func _exec_skald_action(sid: int, st: Dictionary, act_id: String) -> Dictionary:
 			sk["choruses_led"] = chorus_no
 			sk["morale_bonus"] = int(sk["morale_bonus"]) + 18
 			sk["regulars_mood_bonus"] = int(sk["regulars_mood_bonus"]) + 20
-			var refrain := String(ballad.get("refrain", "Raise every horn to the Sunken Flagon's hearth — the Chronicle rings in chorus tonight!"))
+			var refrain := String(ballad.get("refrain", "Raise every horn to the Sunken Flagon's hearth, and let the whole room ring tonight!"))
 			var b_title := String(ballad.get("title", "Dusk Drinking Chorus"))
 			var chorus_verse := "Chorus #%d (%s): %s" % [chorus_no, b_title, refrain]
 			sk["last_verse"] = chorus_verse
@@ -1298,7 +1298,7 @@ func _exec_skald_action(sid: int, st: Dictionary, act_id: String) -> Dictionary:
 					"text": chorus_verse,
 				})
 			var cues := [_play_sfx(sid, &"cheer"), _play_sfx(sid, &"ui_notice_chime")]
-			var line := "Led Dusk Drinking Chorus (victory_flourish swell!): %s" % chorus_verse
+			var line := "You lead the room in a drinking chorus: %s" % chorus_verse
 			var notice := _post_notice(sid, "inn_hearth_skald", line, true)
 			return {
 				"ok": true,
@@ -1308,7 +1308,7 @@ func _exec_skald_action(sid: int, st: Dictionary, act_id: String) -> Dictionary:
 				"regulars_mood_bonus": int(sk["regulars_mood_bonus"]),
 				"morale_bonus": int(sk["morale_bonus"]),
 				"music_receipt": music_r,
-				"badge": "DUSK DRINKING CHORUS (FLOURISH SWELL!)",
+				"badge": "A drinking chorus",
 				"detail": line,
 				"cues": cues,
 				"notice": notice,
@@ -1350,7 +1350,7 @@ func _exec_guestbook_action(sid: int, st: Dictionary, act_id: String, extra: Dic
 			(gb["entries"] as Array).append(entry)
 			var hex_tag := RealmRng.to_hex64(entry_id)
 			var cues := [_play_sfx(sid, &"page_turn"), _play_sfx(sid, &"ui_notice_chime")]
-			var line := "Signed Sunken Flagon Guest-Book (#%d · Seal 0x%s): \"%s\"" % [next_seq, hex_tag, custom_note]
+			var line := "You sign the Sunken Flagon's guest-book, the %s name in it: \"%s\"" % [_nth(next_seq), custom_note]
 			var notice := _post_notice(sid, "inn_guestbook_chest", line)
 			return {
 				"ok": true,
@@ -1358,7 +1358,7 @@ func _exec_guestbook_action(sid: int, st: Dictionary, act_id: String, extra: Dic
 				"entry_hex": hex_tag,
 				"entry_seq": next_seq,
 				"entry": entry.duplicate(true),
-				"badge": "GUEST-BOOK SIGNED (#%d · $i64 SEAL)" % next_seq,
+				"badge": "Guest-book signed (%d)" % next_seq,
 				"detail": line,
 				"cues": cues,
 				"notice": notice,
@@ -1373,8 +1373,8 @@ func _exec_guestbook_action(sid: int, st: Dictionary, act_id: String, extra: Dic
 				enc_kg = float(lst.get("encumbrance_kg", 0.0))
 				comm_types = (lst.get("commodities", {}) as Dictionary).size()
 			var cues := [_play_sfx(sid, &"page_turn")]
-			var line := "Wayfarer Stash: %d coppers · %d Flint-Tinder · %d Cloak Patch · %d Torch-Oil · %d Curios · %.2f kg (%d packs)." % [
-				int(st["silver"]),
+			var line := "Your kit: %s · %d flint-and-tinder · %d cloak patch · %d torch oil · %d curios · %.1f kg (%d kinds of goods)." % [
+				VoiceWords.money(int(st["silver"])),
 				int(kit["flint_tinder"]),
 				int(kit["cloak_patch"]),
 				int(kit["torch_oil"]),
@@ -1391,7 +1391,7 @@ func _exec_guestbook_action(sid: int, st: Dictionary, act_id: String, extra: Dic
 				"encumbrance_kg": snappedf(enc_kg, 0.01),
 				"commodity_stacks": comm_types,
 				"guestbook_count": (gb["entries"] as Array).size(),
-				"badge": "WAYFARER STASH INSPECTED (#%d)" % int(gb["stash_inspections"]),
+				"badge": "You look through your kit",
 				"detail": line,
 				"cues": cues,
 			}
@@ -1410,7 +1410,7 @@ func _exec_guestbook_action(sid: int, st: Dictionary, act_id: String, extra: Dic
 				actor.vitals.hp = minf(actor.vitals.max_hp, actor.vitals.hp + 25.0)
 				actor_restored = true
 			var cues := [_play_sfx(sid, &"ui_notice_chime"), _play_sfx(sid, &"page_turn")]
-			var line := "First Light at The Sunken Flagon (Rest #%d): %s rises beside the warm embers — 100%% Warmth & 100%% Stamina restored! Morning toast raised!" % [rest_no, String(st["display_name"])]
+			var line := "First light at the Sunken Flagon: %s wakes by the embers, warm and rested (night %d here)." % [String(st["display_name"]), rest_no]
 			var notice := _post_notice(sid, "inn_guestbook_chest", line, true)
 			return {
 				"ok": true,
@@ -1418,7 +1418,7 @@ func _exec_guestbook_action(sid: int, st: Dictionary, act_id: String, extra: Dic
 				"warmth_pct": 100,
 				"stamina_pct": 100,
 				"actor_vitals_restored": actor_restored,
-				"badge": "RESTED UNTIL FIRST LIGHT (100% WARMTH & STAMINA)",
+				"badge": "Rested until first light",
 				"detail": line,
 				"cues": cues,
 				"notice": notice,
@@ -1675,7 +1675,7 @@ func _ensure_modal_built() -> void:
 
 	_modal_eyebrow = Label.new()
 	_modal_eyebrow.name = "TalesGearEyebrow"
-	_modal_eyebrow.text = "THE SUNKEN FLAGON"
+	_modal_eyebrow.text = "The Sunken Flagon"
 	_modal_eyebrow.theme_type_variation = &"SectionLabel"
 	_modal_eyebrow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_modal_eyebrow.add_theme_font_override(&"font", label_font)
@@ -1866,7 +1866,7 @@ func _ensure_modal_built() -> void:
 
 	_feed_badge_lbl = Label.new()
 	_feed_badge_lbl.name = "TalesGearOutcomeBadge"
-	_feed_badge_lbl.text = "TAPROOM LANDMARK READY"
+	_feed_badge_lbl.text = "Taproom landmark ready"
 	_feed_badge_lbl.add_theme_font_override(&"font", label_font)
 	_feed_badge_lbl.add_theme_font_size_override(&"font_size", 11)
 	_feed_badge_lbl.add_theme_color_override(&"font_color", Color("#f2cf74"))
@@ -2002,10 +2002,10 @@ func _build_telemetry_tiles(station_id: String, slot_id: int) -> Array[Dictionar
 			if caravan_sim != null and caravan_sim.is_slot_active(slot_id):
 				car_trades = int(caravan_sim.get_slot_state(slot_id).get("enroute_trades", 0))
 			return [
-				{"k": "PURSE", "v": "%d Coppers · %d Road Curios (%d Sold)" % [silver, int(st["road_curios"]), int(st["curios_sold"])]},
-				{"k": "ROAD KIT", "v": "%d Flint · %d Cloak Patch · %d Torch-Oil" % [int(kit["flint_tinder"]), int(kit["cloak_patch"]), int(kit["torch_oil"])]},
-				{"k": "CARAVAN ROUTE", "v": "Belorgard Mule Train · %d Trades" % car_trades},
-				{"k": "THE PEDDLER", "v": "%d bought from him" % int(st["peddler_purchases"])},
+				{"k": "Purse", "v": "%s · %s (%d sold)" % [VoiceWords.money(silver), VoiceWords.count(int(st["road_curios"]), "road curio"), int(st["curios_sold"])]},
+				{"k": "Road kit", "v": "%d flint · %d cloak patch · %d torch oil" % [int(kit["flint_tinder"]), int(kit["cloak_patch"]), int(kit["torch_oil"])]},
+				{"k": "Caravan route", "v": "The Belorgard mule train · %s" % VoiceWords.count(car_trades, "trade")},
+				{"k": "The peddler", "v": "%d bought from him" % int(st["peddler_purchases"])},
 			]
 
 		"inn_hearth_skald":
@@ -2013,23 +2013,23 @@ func _build_telemetry_tiles(station_id: String, slot_id: int) -> Array[Dictionar
 			if mood_lbl == "":
 				mood_lbl = "tavern_hearth"
 			return [
-				{"k": "SONGS HEARD", "v": "%d vault ballads · %d harvest airs" % [int(sk["ballads_heard"]), int(sk["harvest_airs_heard"])]},
-				{"k": "THE ROOM", "v": "%d choruses led · %d warmer for it" % [int(sk["choruses_led"]), int(sk["regulars_mood_bonus"])]},
-				{"k": "YOU TAKE AWAY", "v": "%d spirits · %d hints about the vault" % [int(sk["morale_bonus"]), (sk["lore_hints"] as Array).size()]},
-				{"k": "THE MUSIC", "v": "The tune: %s" % mood_lbl.replace("_", " ")},
+				{"k": "Songs heard", "v": "%d vault ballads · %d harvest airs" % [int(sk["ballads_heard"]), int(sk["harvest_airs_heard"])]},
+				{"k": "The room", "v": "%d choruses led · %d warmer for it" % [int(sk["choruses_led"]), int(sk["regulars_mood_bonus"])]},
+				{"k": "You take away", "v": "%d spirits · %d hints about the vault" % [int(sk["morale_bonus"]), (sk["lore_hints"] as Array).size()]},
+				{"k": "The music", "v": "The tune: %s" % mood_lbl.replace("_", " ")},
 			]
 
 		_: # inn_guestbook_chest
 			var entries: Array = gb["entries"] as Array
-			var latest_seal := "UNSIGNED"
+			var latest_seal := "nobody yet"
 			if not entries.is_empty():
 				var last_e: Dictionary = entries[-1] as Dictionary
-				latest_seal = "0x%s" % RealmRng.to_hex64(int(last_e.get("entry_id", 0))).right(8)
+				latest_seal = String(last_e.get("signer_name", "yours"))
 			return [
-				{"k": "NAMES", "v": "%d signed, the latest %s" % [entries.size(), latest_seal]},
-				{"k": "YOU", "v": "%d%% warm · %d%% rested" % [int(gb["warmth_pct"]), int(gb["stamina_pct"])]},
-				{"k": "NIGHTS HERE", "v": "%d nights by the fire · %d looks through your kit" % [int(gb["hearth_rests"]), int(gb["stash_inspections"])]},
-				{"k": "YOU CARRY", "v": "%d Coppers · %d Gear · %d Curios" % [silver, int(kit["flint_tinder"]) + int(kit["cloak_patch"]) + int(kit["torch_oil"]), int(st["road_curios"])]},
+				{"k": "Names", "v": ("%d signed, the latest by %s" % [entries.size(), latest_seal]) if not entries.is_empty() else "No names yet"},
+				{"k": "You", "v": "%d%% warm · %d%% rested" % [int(gb["warmth_pct"]), int(gb["stamina_pct"])]},
+				{"k": "Nights here", "v": "%d nights by the fire · %d looks through your kit" % [int(gb["hearth_rests"]), int(gb["stash_inspections"])]},
+				{"k": "You carry", "v": "%s · %d gear · %d curios" % [VoiceWords.money(silver), int(kit["flint_tinder"]) + int(kit["cloak_patch"]) + int(kit["torch_oil"]), int(st["road_curios"])]},
 			]
 
 
@@ -2040,7 +2040,7 @@ func _refresh_modal() -> void:
 	var st := _slot_ref(_active_slot_id)
 	var accent := Color.html(String(spec["accent_hex"]))
 
-	_modal_eyebrow.text = "THE SUNKEN FLAGON"
+	_modal_eyebrow.text = "The Sunken Flagon"
 	_modal_title.text = String(spec["title"])
 	_modal_subtitle.text = String(spec["subtitle"])
 
@@ -2084,11 +2084,11 @@ func _refresh_modal() -> void:
 	if last_b != "":
 		_feed_badge_lbl.text = last_b
 		_feed_detail_lbl.text = last_d
-		_feed_meta_lbl.text = "Purse: %d coppers" % int(st["silver"])
+		_feed_meta_lbl.text = "Purse: %s" % VoiceWords.money(int(st["silver"]))
 	else:
 		_feed_badge_lbl.text = "Ready when you are"
 		_feed_detail_lbl.text = String(spec["motto"])
-		_feed_meta_lbl.text = "Purse: %d coppers" % int(st["silver"])
+		_feed_meta_lbl.text = "Purse: %s" % VoiceWords.money(int(st["silver"]))
 
 	if ModalCard.active():
 		var facts: Array = []
@@ -2236,3 +2236,12 @@ func state_digest() -> String:
 		"caravan_hash": caravan_sim.state_hash(),
 		"festival_hash": festival_sim.state_hash(),
 	})
+
+
+## 1 -> "first", 2 -> "second", ... 11 -> "11th" (the guest-book's line).
+static func _nth(n: int) -> String:
+	var w := ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth"]
+	if n >= 1 and n <= w.size():
+		return w[n - 1]
+	var suf: String = "th" if (n % 100) in [11, 12, 13] else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+	return "%d%s" % [n, suf]

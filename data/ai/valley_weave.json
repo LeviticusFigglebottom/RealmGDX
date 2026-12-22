@@ -114,8 +114,8 @@
       "two_down": "{a} and {b} are down.",
       "many_down": "{n} of them are down.",
       "hurt": "{name} is hurt.",
-      "owed": "They are owed {cp} copper.",
-      "wages": "Their wages are {cp} copper a day.",
+      "owed": "They are owed {due|money}.",
+      "wages": "Their wages are {wage|money} a day.",
       "contract": "Sworn to you with {company} until day {day}."
     },
     "place": {

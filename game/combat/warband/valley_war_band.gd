@@ -384,6 +384,7 @@ func frame(dt: float) -> void:
 		ValleyBattle.of(host).frame(dt)            # lane M: the instanced battle (its trigger and its field)
 		ValleySellswords.of(host).frame(dt)        # the sellsword company's camp by the yard (contracts)
 		ValleyMusterField.of(host).frame(dt)       # the realm's host gathering at the muster field
+		ValleyWarCampaign.of(host).frame(dt)       # cloud U: the war as the player meets it (march, news, terms)
 
 
 func tick(dt: float) -> void:
@@ -1350,11 +1351,14 @@ func muster_choices(slot: int) -> Array:
 	var coin := _purse_coin(slot)
 	var full := b.living(slot).size() >= b.cap_for(slot)
 	var num := int(b.ensure_slot(slot)["next_num"])
+	var in_use: Array = []
+	for lm: Dictionary in b.living(slot):
+		in_use.append(String(lm["name"]))
 	for k_v: Variant in WarBandData.retainer_kinds():
 		var k: Dictionary = k_v
 		var cost := b.hire_cost(slot, k)   # cloud SK: the slot's leadership perk
 		out.append({"id": "hire:" + String(k["id"]), "text": String(mu.get("hire_text", "Hire %s, %s (%d copper)")) % [
-			WarBandData.retainer_name(b.world_seed, slot, num), String(k.get("title", "")), cost],
+			WarBandData.retainer_name(b.world_seed, slot, num, in_use), String(k.get("title", "")), cost],
 			"hint": (WarBandData.caption("full") % b.cap_for(slot)) if full else ("Your purse holds %d copper." % coin),
 			"enabled": not full and coin >= cost})
 	var waiting := 0

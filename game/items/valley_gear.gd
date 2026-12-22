@@ -307,7 +307,7 @@ func search_body(rec: Dictionary) -> Dictionary:
 		var r := b.take_all(slot)
 		_done_with(id)
 		r["kind"] = "loot_drop"
-		_say("You take %d coin and %d things." % [int(r["coin_cp"]), int(r["count"])])
+		_say("You take %s and %s." % [VoiceWords.money(int(r["coin_cp"])), VoiceWords.count(int(r["count"]), "thing")])
 		sync(true, true)
 		return r
 	_open(ExchangeWindow.open_body(self, host.get("session"), slot, b, _text_scale()))

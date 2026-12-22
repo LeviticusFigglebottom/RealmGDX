@@ -1446,6 +1446,11 @@
    ]
   },
   {
+   "id": "names.canon",
+   "match": "names/canon.json",
+   "collections": []
+  },
+  {
    "id": "magic.budgets",
    "match": "magic/budgets.json",
    "collections": [
@@ -3349,6 +3354,16 @@
   {
    "id": "surfacing.realm_heralds",
    "match": "surfacing/realm_heralds.json",
+   "collections": []
+  },
+  {
+   "id": "themes.realm.decree_words",
+   "match": "themes/*/realm/decree_words.json",
+   "collections": []
+  },
+  {
+   "id": "themes.realm.war_words",
+   "match": "themes/*/realm/war_words.json",
    "collections": []
   },
   {

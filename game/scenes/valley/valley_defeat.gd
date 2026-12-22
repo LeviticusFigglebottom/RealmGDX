@@ -140,22 +140,15 @@ static func resolve(victor_kind: StringName, traits: Dictionary, ov: Dictionary,
 	}
 
 
-## Carries the plan out on the hero, the purse and the clock. Returns the plan with what was applied.
+## The card over the lost hours (LivingValley, ValleyPassage).
+const HOURS_TITLE := "Darkness"
+const HOURS_LINE := "The hours go by without you."
+
+
+## Carries the plan out on the hero, the purse and the clock in one call. Returns the plan with what was applied.
+## LivingValley does the same in three: `pay`, the hours behind a card (ValleyPassage), `rise`.
 static func apply(plan: Dictionary, actor: Object, session: Object, slot: int, clock: Object) -> Dictionary:
-	var done := plan.duplicate(true)
-	var wound := StringName(plan.get("wound", &""))
-	if actor != null:
-		var vit: Object = actor.get(&"vitals")
-		if wound != &"" and vit != null:
-			vit.set(&"max_hp", float(vit.get(&"max_hp")) * float(WOUND_MAX_HP.get(wound, 1.0)))
-		actor.call(&"get_up", float(plan.get("hp", 0.4)))
-	var taken := int(plan.get("coin_taken", 0))
-	if taken > 0 and session != null:
-		var surf: Object = session.get(&"surfaces")
-		if surf != null and surf.has_method(&"credit_coin"):
-			surf.call(&"credit_coin", slot, -taken)
-			if session.has_method(&"reconcile_purses"):
-				session.call(&"reconcile_purses")
+	pay(plan, session, slot)
 	var hours := int(plan.get("hours", 0))
 	if hours > 0 and clock is Node and not clock.has_method(&"advance_minutes"):
 		# Lane N (QA audit 1 item 8): `clock` is the valley; the hours pass where the player sees them (the sky with
@@ -163,12 +156,35 @@ static func apply(plan: Dictionary, actor: Object, session: Object, slot: int, c
 		ValleyOrientation.pass_minutes(clock as Node, hours * 60)
 	elif hours > 0 and clock != null and clock.has_method(&"advance_minutes"):
 		clock.call(&"advance_minutes", hours * 60)
+	return rise(plan, actor, session, slot)
+
+
+## What the defeat takes from the purse.
+static func pay(plan: Dictionary, session: Object, slot: int) -> void:
+	var taken := int(plan.get("coin_taken", 0))
+	if taken > 0 and session != null:
+		var surf: Object = session.get(&"surfaces")
+		if surf != null and surf.has_method(&"credit_coin"):
+			surf.call(&"credit_coin", slot, -taken)
+			if session.has_method(&"reconcile_purses"):
+				session.call(&"reconcile_purses")
+
+
+## The hours are over: the wound, the hero on his feet, the row in journey.defeats.
+static func rise(plan: Dictionary, actor: Object, session: Object, slot: int) -> Dictionary:
+	var done := plan.duplicate(true)
+	var wound := StringName(plan.get("wound", &""))
+	if actor != null:
+		var vit: Object = actor.get(&"vitals")
+		if wound != &"" and vit != null:
+			vit.set(&"max_hp", float(vit.get(&"max_hp")) * float(WOUND_MAX_HP.get(wound, 1.0)))
+		actor.call(&"get_up", float(plan.get("hp", 0.4)))
 	if session != null and session.get(&"journey") is Dictionary:
 		var j: Dictionary = session.get(&"journey")
 		var log_v: Variant = j.get("defeats", [])
 		var log: Array = log_v as Array if log_v is Array else []
 		log.append({"slot": slot, "outcome": String(plan.get("outcome", "")), "victor": String(plan.get("victor", "")),
-			"coin_taken": taken, "hours": hours, "wound": String(wound)})
+			"coin_taken": int(plan.get("coin_taken", 0)), "hours": int(plan.get("hours", 0)), "wound": String(wound)})
 		j["defeats"] = log
 	return done
 

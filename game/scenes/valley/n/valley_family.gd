@@ -1048,7 +1048,19 @@ func interact_target(slot: int) -> Dictionary:
 	var t := _own_interact_target(slot)
 	if not t.is_empty() and ValleyKeyGate.yields(host, float(t.get("distance_m", 0.0))):
 		return {}
+	if String(t.get("kind", "")) == "pet" and not ValleyKeyGate.planted_off and _standing_use():
+		return {}
 	return t
+
+
+## A pet at the player's heels gives way to any thing that stands there (the Flagon's door, a stall, the forge): it
+## comes along to every door, and took the key for its own card where the inn should have asked about a room. With a
+## resident the nearer of the two still has the key.
+func _standing_use() -> bool:
+	if host == null or not host.has_method(&"key_use"):
+		return false
+	var u: Dictionary = host.call(&"key_use")
+	return u.has("act") or bool((u.get("pick", {}) as Dictionary).get("fixed", false))
 
 
 func _own_interact_target(slot: int) -> Dictionary:
@@ -1235,7 +1247,7 @@ func _present(notice: Dictionary) -> void:
 		"wedding":
 			title = word("wedding_title")
 			body = word("wedding_body") % String(betrothed(slot).get("name", ""))
-	_card.present({"title": title, "subtitle": sub, "body": body, "facts": [{"k": "Purse", "v": "%d copper" % coin(slot)}],
+	_card.present({"title": title, "subtitle": sub, "body": body, "facts": [{"k": "Purse", "v": VoiceWords.money(coin(slot))}],
 		"notice": notice, "choices": card_choices(slot), "show_hints": true, "realm_material": "forge_iron"})
 
 

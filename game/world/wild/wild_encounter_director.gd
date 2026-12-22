@@ -79,6 +79,11 @@ static func quiet_bounds(d: Dictionary, rate: float) -> Dictionary:
 		"play_s": maxf(float(p.get("floor_play_s", 0.0)), float(p.get("quiet_play_s", 0.0)) / r)}
 
 
+## How long a find or a town just left holds the road quiet at `rate` (pacing.hold_<what>_s, seconds of play).
+static func hold_s(d: Dictionary, what: String, rate: float) -> float:
+	return maxf(0.0, float(pacing(d).get("hold_%s_s" % what, 0.0))) / maxf(1.0, clamp_rate(rate))
+
+
 ## The chance one check (every check_m walked, once the stretch is over) brings an encounter.
 static func check_p(d: Dictionary, rate: float) -> float:
 	var p := pacing(d)
@@ -105,6 +110,7 @@ static func due(d: Dictionary, st: Dictionary, rate: float, world_seed: int, slo
 	var q := quiet_bounds(d, r)
 	if float(st.get("walked_m", 0.0)) - float(st.get("last_m", 0.0)) < float(q["m"]) \
 			or float(st.get("now_min", 0.0)) - float(st.get("last_min", 0.0)) < float(q["min"]) \
+			or (st.has("play_s") and float(st["play_s"]) < float(st.get("hold_until_s", 0.0))) \
 			or (st.has("play_s") and float(st["play_s"]) - float(st.get("last_play_s", 0.0)) < float(q["play_s"])):
 		return {"due": false, "reason": "quiet", "roll": 1.0, "p": 0.0}
 	var pp := check_p(d, r)
@@ -299,6 +305,16 @@ static func cast(d: Dictionary, kind: String, ctx: Dictionary, world_seed: int, 
 			if key == "monster":
 				out["species"] = mon
 	return out
+
+
+## The cast a hook asks for: a den near the road sends its own beasts, not any beast of the land. Only for kinds that
+## cast a monster, and only a species that exists.
+static func cast_hook(c: Dictionary, hook: Dictionary) -> Dictionary:
+	var sid := String((hook.get("facts", {}) as Dictionary).get("species", ""))
+	if c.has("monster") and species_doc().has(sid):
+		c["monster"] = sid
+		c["species"] = sid
+	return c
 
 
 # ------------------------------------------------------------------ outcomes (pure parts)

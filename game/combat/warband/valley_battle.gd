@@ -223,7 +223,10 @@ func _maybe_trigger() -> void:
 	if not auto_trigger or _in_dungeon():
 		return
 	var slot := local_slot()
-	var m := rb.find_meeting(slot, int(marching.get(slot, 0)))
+	# Cloud U: "March with the levy" opens the battle only while the slot is on the road with the host
+	# (ValleyWarCampaign's march); one asleep at the inn or at the forge hears the news instead.
+	var on_road := ValleyWarCampaign.on_march(host, slot) if host != null else true
+	var m := rb.find_meeting(slot, int(marching.get(slot, 0)) if on_road else 0)
 	if not m.is_empty():
 		open_battle(slot, m)
 

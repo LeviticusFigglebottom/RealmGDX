@@ -26,7 +26,8 @@ const UNLOCK_RANK_INDEX := 4            # FactionLedger.RANK_LADDER "elder"
 const UNLOCK_RANK_LABEL := "Elder"
 
 ## Directive kinds in Chronicle order (DirectiveKind, core_tokens.h): id, kind, player-facing words.
-## "price": what the measure costs while it holds (the card shows it with the hint). Several measures hold at once,
+## "price": what the measure costs while it holds (the card shows it with the hint, after the sum the Chronicle will
+## take from the treasury at once: price_words). Several measures hold at once,
 ## one of each kind (Chronicle directive_check); raising the taxes repeals a lowering and the reverse.
 const KINDS: Array[Dictionary] = [
 	{"id": "raise_taxes", "kind": 1, "label": "Raise the taxes", "hint": "More coin for the treasury", "price": "the towns grow restless"},
@@ -50,6 +51,8 @@ static func is_directive(directive_id: String) -> bool:
 	for k: Dictionary in KINDS:
 		if String(k["id"]) == directive_id:
 			return true
+	if directive_id.begins_with("terms_") and directive_id.get_slice(":", 1).is_valid_int():
+		return TERMS.any(func(t: Dictionary) -> bool: return String(t["id"]) == kind_of(directive_id))
 	return directive_id.begins_with(WAR_ID + ":") and directive_id.get_slice(":", 1).is_valid_int()
 
 
@@ -73,7 +76,21 @@ const REASONS := {
 	"at_war": "You are already at war with them.",
 	"pacted": "A pact binds you to them; break it first by other means.",
 	"no_neighbour": "No realm borders yours.",
+	"cant_feed": "The treasury cannot keep another host: a second war needs a season's upkeep for every war.",
+	"terms": "They will not hear of these terms now.",
 }
+
+## Terms of peace (cloud U, AUDIT_2 #1): Chronicle directive kinds 7-11, applied at once (players.cpp terms_check
+## decides by the war's score: battles won less lost, and two for each town taken). One choice per open term and war,
+## "terms_<token>:<enemy town>"; the label says the price.
+static var TERMS: Array[Dictionary] = [
+	{"id": "terms_take_tribute", "kind": 8, "label": ValleyWarCampaign.words("terms_take_tribute.label"), "price": "the court is pleased; theirs is shamed"},
+	{"id": "terms_take_town", "kind": 10, "label": "Make peace with %s: they give up %s", "price": ValleyWarCampaign.words("terms_take_town.price")},
+	{"id": "terms_white", "kind": 7, "label": "Make peace with %s; nothing changes hands", "price": "the war ends; its cost is not repaid"},
+	{"id": "terms_pay_tribute", "kind": 9, "label": ValleyWarCampaign.words("terms_pay_tribute.label"), "price": ValleyWarCampaign.words("terms_pay_tribute.price")},
+	{"id": "terms_recall_war", "kind": 12, "label": ValleyWarCampaign.words("terms_recall_war.label"), "price": ValleyWarCampaign.words("terms_recall_war.price")},
+	{"id": "terms_cede_town", "kind": 11, "label": "Buy peace from %s with the town of %s", "price": ValleyWarCampaign.words("terms_cede_town.price")},
+]
 
 var session: Object = null              # ValleySession (duck-typed: chronicle, game_session, progression, slot_locations)
 var _sink: Callable = Callable()
@@ -162,8 +179,10 @@ func options(player_slot: int) -> Array[Dictionary]:
 	for k: Dictionary in KINDS:
 		if String(k["id"]) == WAR_ID:
 			out.append_array(_war_options(player_slot, k))
+			out.append_array(terms_options(player_slot))
 			continue
 		var row := k.duplicate()
+		var quote := {}
 		var why := ""
 		if ch == null or not ch.has_method(&"directive_check"):
 			why = "no_binding"
@@ -172,6 +191,7 @@ func options(player_slot: int) -> Array[Dictionary]:
 		else:
 			var target := home_settlement(player_slot) if String(k["id"]) == "build_wall" else 0
 			var chk: Dictionary = ch.call(&"directive_check", pid, int(k["kind"]), target)
+			quote = chk
 			why = "" if bool(chk.get("ok", false)) else String(chk.get("reason", "bad_kind"))
 			if why == "" or why == "active" or why == "at_peace" or why == "treasury" or why == "walls_max" or why == "bad_settlement":
 				# The officer test passed in Chronicle; a commoner directing by fame alone also needs the ledger rank.
@@ -181,9 +201,82 @@ func options(player_slot: int) -> Array[Dictionary]:
 		row["enabled"] = why == ""
 		row["reason"] = why
 		row["reason_text"] = _reason_with_days(why, String(k["id"]), held)
-		row["hint"] = "%s. Price: %s." % [String(k["hint"]), String(k["price"])]
+		row["cost"] = int(quote.get("cost", 0))
+		row["hint"] = "%s. Price: %s." % [String(k["hint"]), price_text(player_slot, String(k["id"]), price_words(k, quote), quote)]
 		out.append(row)
 	return out
+
+
+## A decree's price in words: the sum the Chronicle takes from the treasury when it is enacted, then what it costs
+## while it holds. `quote` is the Chronicle's own answer (directive_check / war_targets: "cost" and "host", the figure
+## its applier charges), never reckoned here; an older binding without it leaves the words alone.
+static func price_words(k: Dictionary, quote: Dictionary) -> String:
+	var cost := int(quote.get("cost", 0))
+	var host := int(quote.get("host", 0))
+	if cost <= 0:
+		return String(k["price"])
+	if host > 0:
+		return "%d from the treasury to raise %d men; %s" % [cost, host, String(k["price"])]
+	return "%d from the treasury; %s" % [cost, String(k["price"])]
+
+
+const COIN_PER_MAN := 2                 # Chronicle raise_realm_army: the treasury pays this for each man called up
+const HOST_MIN_MEN := 40                # raise_realm_army raises no host smaller than this
+const LEVY_PER_THOUSAND := 25           # apply_directive: the men a realm can call, before cohesion and the muster
+
+
+## The price of a decree in numbers, for its card before the click (AUDIT_2 lord R3-L2; cloud W). The sums follow
+## chronicle/src/players.cpp apply_directive; a decree this cannot reckon keeps its words (`fallback`). Where the Chronicle
+## itself names the sum (`quote`, price_words) that one is told, with what the treasury holds beside it: one source.
+func price_text(player_slot: int, directive_id: String, fallback: String, quote: Dictionary = {}) -> String:
+	var rs := realm_state(player_slot)
+	if int(rs.get("faction", 0)) == 0 or not rs.has("treasury") or _dw("held") == "":
+		return fallback                 # no realm to reckon with, or a theme without the words
+	var held := _dw("held") % int(rs["treasury"])
+	if int(quote.get("cost", 0)) > 0:
+		return "%s; %s" % [fallback, held]
+	match directive_id:
+		"build_wall":
+			return _dw("wall") % [int(RealmKnobs.value(session, RealmKnobs.DIRECTIVE_WALL_COST)), held]
+		"muster":
+			if int(rs.get("army_troops", 0)) > 0:
+				return _dw("muster_kept") % int(rs["army_troops"])
+			var men := muster_men(player_slot, rs)
+			if men < HOST_MIN_MEN:
+				return _dw("muster_none")
+			return _dw("muster") % [men * COIN_PER_MAN, men, COIN_PER_MAN, held]
+		"raise_taxes", "lower_taxes":
+			var up := directive_id == "raise_taxes"
+			var base := float(rs.get("tax_rate", 0.0))
+			for d_v: Variant in (rs.get("directives", []) as Array):
+				match String((d_v as Dictionary).get("kind_token", "")):
+					"raise_taxes":
+						base /= maxf(0.01, float(RealmKnobs.value(session, RealmKnobs.DIRECTIVE_TAX_RAISE)))
+					"lower_taxes":
+						base /= maxf(0.01, float(RealmKnobs.value(session, RealmKnobs.DIRECTIVE_TAX_LOWER)))
+			var to := base * float(RealmKnobs.value(session, RealmKnobs.DIRECTIVE_TAX_RAISE if up else RealmKnobs.DIRECTIVE_TAX_LOWER))
+			var txt := _dw("tax") % [float(rs.get("tax_rate", 0.0)) * 100.0, to * 100.0]
+			if up:
+				txt += _dw("tax_unrest") % int(round(float(RealmKnobs.value(session, RealmKnobs.DIRECTIVE_UNREST_RAISE)) * 100.0))
+			return txt
+	return fallback
+
+
+static func _dw(key: String) -> String:
+	return String((ThemeData.table("realm/decree_words.json").get("words", {}) as Dictionary).get(key, ""))
+
+
+## The men a muster would call up now: the realm's people, its cohesion and the muster's levy, never more than half
+## the treasury counts coins.
+func muster_men(player_slot: int, rs: Dictionary = {}) -> int:
+	if rs.is_empty():
+		rs = realm_state(player_slot)
+	var pop := 0
+	for r_v: Variant in _chronicle().call(&"get_realms"):
+		if int((r_v as Dictionary).get("id", 0)) == int(rs.get("faction", 0)):
+			pop = int((r_v as Dictionary).get("population", 0))
+	var levy := (0.6 + 0.4 * float(rs.get("cohesion", 0.0))) * float(RealmKnobs.value(session, RealmKnobs.DIRECTIVE_MUSTER_LEVY))
+	return clampi(int(floor(float(pop * LEVY_PER_THOUSAND / 1000) * levy)), 0, maxi(0, int(float(rs.get("treasury", 0.0)) / 2.0)))
 
 
 ## The decrees the slot's realm holds now (Chronicle get_realm_policy "directives"; an older binding gives one).
@@ -221,11 +314,19 @@ func _war_options(player_slot: int, k: Dictionary) -> Array[Dictionary]:
 			row["label"] = "Declare war on %s" % String(t.get("realm_name", ""))
 			row["realm_name"] = String(t.get("realm_name", ""))
 			row["town_name"] = String(t.get("town", ""))
-			row["hint"] = "%s borders your realm; the host follows. Price: %s." % [String(t.get("town", "")), String(k["price"])]
+			row["cost"] = int(t.get("cost", 0))
+			row["hint"] = "%s borders your realm; the host follows. Price: %s." % [String(t.get("town", "")), price_words(k, t)]
+			if t.has("cost_now"):           # cloud U: the price in numbers, before the click
+				row["hint"] = war_price_text(t)
+				row["cost_now"] = int(t.get("cost_now", 0))
+				row["upkeep_week"] = int(t.get("upkeep_week", 0))
 			var r := "" if bool(t.get("ok", false)) else String(t.get("reason", "bad_kind"))
 			row["enabled"] = r == ""
 			row["reason"] = r
 			row["reason_text"] = _reason_with_days(r, WAR_ID, decrees_in_force(player_slot) if r == "active" else [], int(t.get("settlement", 0)))
+			if r == "cant_feed":
+				row["reason_text"] = ValleyWarCampaign.words("cant_feed") % [
+					int(t.get("feed_need", 0)), int(t.get("treasury", 0))]
 			row["target"] = int(t.get("settlement", 0))
 			row["realm_name"] = String(t.get("realm_name", ""))
 			row["town"] = String(t.get("town", ""))
@@ -247,10 +348,13 @@ func _war_options(player_slot: int, k: Dictionary) -> Array[Dictionary]:
 func issue(player_slot: int, directive_id: String, opts: Dictionary = {}) -> Dictionary:
 	var kind_row := {}
 	var war_town := 0
-	if directive_id.begins_with(WAR_ID + ":"):
+	if directive_id.begins_with(WAR_ID + ":") or directive_id.begins_with("terms_"):
 		war_town = int(directive_id.get_slice(":", 1))
+	for k: Dictionary in TERMS:
+		if String(k["id"]) == kind_of(directive_id):
+			kind_row = k
 	for k: Dictionary in KINDS:
-		if String(k["id"]) == directive_id or (war_town != 0 and String(k["id"]) == WAR_ID):
+		if String(k["id"]) == directive_id or (directive_id.begins_with(WAR_ID + ":") and String(k["id"]) == WAR_ID):
 			kind_row = k
 	if kind_row.is_empty():
 		return _fail(player_slot, "bad_kind")
@@ -275,7 +379,13 @@ func issue(player_slot: int, directive_id: String, opts: Dictionary = {}) -> Dic
 	else:
 		_to_chronicle(player_slot, int(kind_row["kind"]), target)     # no bus slot (a bare Chronicle test host)
 	if bool(opts.get("apply_now", true)):
-		ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 1)
+		# get_tick is the last minute that was stepped, up to an hour behind the valley's clock: the order is taken at
+		# the first minute not yet passed, so the Chronicle goes on, minute by minute, until the court has answered.
+		var t0 := int(ch.call(&"get_tick"))
+		for i in range(1, 62):
+			ch.call(&"run_to_tick", t0 + i)
+			if int(ch.call(&"get_tick")) > t0:
+				break
 	var res := {"ok": false, "directive": directive_id}
 	for ev_v: Variant in ch.call(&"events_since", ev_before, 0.0, false):
 		var ev: Dictionary = ev_v
@@ -311,7 +421,7 @@ func _ensure_sink(gs: Object) -> void:
 	var bus: CommandBus = gs.get(&"bus") as CommandBus
 	if bus == null:
 		return
-	if _sink.is_valid() and bus.sim_sink == _sink:
+	if bus.sink_has(self):
 		return
 	_prev_sink = bus.sim_sink
 	_sink = _on_sim_command
@@ -341,3 +451,80 @@ static func _event_kind_name(kind: int) -> StringName:
 static func _body(text: String, tick: int) -> String:
 	var fmt: GDScript = load("res://core/chronicle_format.gd")
 	return String((fmt.call(&"parse_event_line", text, tick) as Dictionary).get("body", text))
+
+
+# ------------------------------------------------------------------ cloud U: a war's price and its terms
+
+## The declare-war row's hint in numbers: "Price: 366 from the treasury now (183 men at 2 a man), about 1281 a week while it
+## lasts; Corobrook calls out about 56 men. The treasury holds 25830."
+static func war_price_text(t: Dictionary) -> String:
+	var txt := ValleyWarCampaign.words("war_price") % [
+		String(t.get("town", "")), int(t.get("cost_now", 0)), int(t.get("levy", 0)), int(t.get("upkeep_week", 0)),
+		String(t.get("realm_name", "their realm")), int(t.get("enemy_levy", 0)), int(t.get("treasury", 0))]
+	var answer: Array = t.get("answer", [])
+	if not answer.is_empty():
+		txt += ValleyWarCampaign.words("war_price_answer") % [answer_names(answer), int(t.get("enemy_levy", 0)) + answer_men(answer), int(t.get("own_men", 0))]
+	if int(t.get("wars", 0)) > 0:
+		txt += ValleyWarCampaign.words("war_price_second") % int(t.get("feed_need", 0))
+	return txt
+
+
+## The realms of an "answer" list ([{realm, realm_name, men}], Chronicle war_targets / war_terms) in one phrase.
+static func answer_names(answer: Array) -> String:
+	return ValleyWarCampaign.words("answer_join").join(PackedStringArray(answer.map(func(a: Dictionary) -> String: return String(a.get("realm_name", "")))))
+
+
+static func answer_men(answer: Array) -> int:
+	var n := 0
+	for a: Dictionary in answer:
+		n += int(a.get("men", 0))
+	return n
+
+
+## The realm's wars with their score and terms (Chronicle.war_terms), [] without a binding or a person.
+func wars(player_slot: int) -> Array:
+	var ch := _chronicle()
+	var pid := person_of(player_slot)
+	if ch == null or pid == 0 or not ch.has_method(&"war_terms"):
+		return []
+	return ch.call(&"war_terms", pid)
+
+
+## The terms the slot's ruler may offer or accept now: one enabled row per open term of each war; for a war with
+## none open, one refused row saying why ("No terms yet: ..."). Only the ruler is shown terms.
+func terms_options(player_slot: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for w_v: Variant in wars(player_slot):
+		var w: Dictionary = w_v
+		var any := false
+		var not_ruler := false
+		for t_v: Variant in (w.get("terms", []) as Array):
+			var t: Dictionary = t_v
+			if String(t.get("reason", "")) == "not_ruler":
+				not_ruler = true
+			if not bool(t.get("ok", false)):
+				continue
+			for k: Dictionary in TERMS:
+				if int(k["kind"]) != int(t.get("kind", 0)):
+					continue
+				var label := String(k["label"])
+				var en := String(w.get("realm_name", "them"))
+				var tn := String(t.get("town_name", ""))
+				label = label % ([en, int(t.get("amount", 0))] if label.count("%d") == 1 else ([en, tn] if label.count("%s") == 2 else [en]))
+				out.append({"id": "%s:%d" % [String(k["id"]), int(w.get("town", 0))], "kind": int(k["kind"]), "label": label,
+					"hint": "%s. The war's score: %s. Price: %s." % [_score_text(w), str(int(w.get("score", 0))), String(k["price"])],
+					"enabled": true, "reason": "", "reason_text": "", "amount": int(t.get("amount", 0)), "realm_name": en,
+					"terms": true, "town_name": tn})
+				any = true
+		if not any and not not_ruler:
+			out.append({"id": "terms_none:%d" % int(w.get("town", 0)), "kind": 0, "label": "No terms with %s yet" % String(w.get("realm_name", "them")),
+				"hint": "", "enabled": false, "reason": "terms", "terms": true,
+				"reason_text": "%s. Terms come after a battle won or lost; an even war may end in a plain peace after a week (%d days so far)." % [
+					_score_text(w), int(w.get("days", 0))]})
+	return out
+
+
+static func _score_text(w: Dictionary) -> String:
+	return ValleyWarCampaign.words("score") % [
+		int(w.get("days", 0)), String(w.get("realm_name", "them")), int(w.get("won", 0)), int(w.get("lost", 0)),
+		int(w.get("took", 0)), int(w.get("gave", 0)), int(w.get("upkeep_day", 0))]

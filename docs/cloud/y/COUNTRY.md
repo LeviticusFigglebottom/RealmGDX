@@ -425,3 +425,37 @@ What changed for the player:
   Not yet: travellers on the region's roads (road traffic is basin-only, not Y's) and a word on arriving in an
   outlying town (not Y's). The ten nature kinds' acts are proved only in a local merge with `claude/prod-nature`
   (PLACES.md); they add to the count once that lane is merged.
+
+## After, second pass: quiet stretches and variety (2026-12-22, `claude/cloud-y-country` `d2a756b3`)
+
+Same tool, seeds and loops, on foot, sprint held the whole way (5.0 m/s), headless, no frames. `prod-nature` not merged.
+
+| Seed | Look moments (mean s between) before -> after -> now | Longest nothing (s) | Y's own looks (places, dens, encounters), now | Encounters | Acts / 10 min |
+|---|---|---|---|---|---|
+| 11 | 39 -> 59 -> 68 | 72 -> 104 -> 104 | 6 in 13.7 min: one in 134 s | 13 -> 3 -> 2 | 3.7 -> 6.6 -> 4.4 |
+| 13 | 41 -> 49 -> 52 | 58 -> 99 -> 95 | 9 in 17.3 min: one in 114 s | 14 -> 4 -> 3 | 6.9 -> 13.3 -> 9.8 |
+| 5 | 37 -> 39 -> 51 | 67 -> 95 -> 111 | 7 in 11.1 min: one in 94 s | 9 -> 3 -> 2 | 2.7 -> 9.0 -> 7.2 |
+
+**Against the aim** (a look every 2-3 min, an act every five or so): what lane Y puts on the road is now at one in 1.6-2.2
+minutes for a player who sprints without a stop, and at a walk (measured below) at one in 2.7-3.9 minutes: on the aim. All looks
+together are still above it by number at a sprint. The rest is not the wild's: entering a town (4-6 a loop), the bridge toll, thirst, a
+fever notice, and the basin's own carts and hunters. Most of the acts on seed 13 are Belorgard's street, crossed twice. Thinning
+the wild further would empty the roads to make up for the towns, so it stops here.
+
+At a walk (`gait=walk`, 2.8 m/s), same loops:
+
+| Seed | Played | Mean s between looks (all) | Y's own looks | Longest nothing (s) | Acts / 10 min |
+|---|---|---|---|---|---|
+| 11 | 24.2 min | 104 | 6: one in 236 s | 185 | 3.3 |
+| 13 | 30.6 min | 80 | 11: one in 166 s | 161 | 8.5 |
+| 5 | 19.3 min | 72 | 7: one in 163 s | 196 | 4.2 |
+
+What makes the difference, by quiet and variety and not by a plain cut:
+- **Uneven gaps** between road places (300, 600, 900 or 1300 m, `road_gaps_m`) where there was one every 320 m.
+- **One thing at a time:** after a find nobody is met for 75 s of play, and for 45 s after an outlying town (`hold_place_s`,
+  `hold_town_s`); 210 s of play between two meetings (`quiet_play_s`, was 150), now kept over a save.
+- **No kind of place twice** in the country, nor one the valley already has (the wayside shrine stood on two roads of seed 5).
+- **Running past is not asking:** over 3.6 m/s a place's words come only within 3 m of it.
+- **Dens and hunting grounds** (new, 3-5 a country) keep 260 m from the road's places; about half stand out in the pages for those who
+  leave the road. A first count with 4-7 of them, 80 m clear, put seeds 5 and 13 back to a look every 45 s, hence these numbers.
+

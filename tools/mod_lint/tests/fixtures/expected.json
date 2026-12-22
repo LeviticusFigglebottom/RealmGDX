@@ -5011,7 +5011,7 @@
      "schema": "realm-ai/1",
      "id": "ambient_barks",
      "version": 1,
-     "doc": "Ambient lines for the valley's named people (AI spec 2.8). game/ai/ambient_bark_gate.gd shows at most one caption at a time, always under the speaker's own name, and drops a line whose 'Name: line' is longer than max_chars. Lines are picked through RealmRng STREAM_CNT_TEXT. Keep lines short: the longest speaker name leaves about 24 characters.",
+     "doc": "Ambient lines for the valley's named people (AI spec 2.8). game/ai/ambient_bark_gate.gd shows at most one caption at a time, always under the speaker's own name, and drops a line whose 'Name: line' is longer than max_chars. Lines are picked through RealmRng STREAM_CNT_TEXT. Keep lines short: the longest speaker name leaves about 24 characters. A line is a string or {t, tags}: a weather (rain, dry) or time (dawn, day, dusk, night) tag says it only then (LineMemory); no line is said to the player twice in a game day, and a person with nothing new to say says nothing. Road lines fill {to} from the road and the way the walker faces (road_ends). Every pool has at least four lines (docs/cloud/x/VOICE.md section 6).",
      "rules": {
       "max_visible": 1,
       "max_chars": 48,
@@ -5079,164 +5079,431 @@
      "greetings": {
       "dawn": [
        "Early to rise, I see.",
-       "Morning. Dew's still down."
+       "Morning. Dew's still down.",
+       "Up with the larks, then?",
+       "Cold start to the day.",
+       {
+        "t": "Wet dawn. Mind the mud.",
+        "tags": [
+         "rain"
+        ]
+       },
+       {
+        "t": "Grey morning, this.",
+        "tags": [
+         "rain"
+        ]
+       }
       ],
       "day": [
        "Good day to you.",
-       "Fair weather for it.",
-       "Mind how you go."
+       {
+        "t": "Fair weather for it.",
+        "tags": [
+         "dry"
+        ]
+       },
+       "Mind how you go.",
+       "Well met.",
+       "Busy day in town.",
+       {
+        "t": "Wet enough for you?",
+        "tags": [
+         "rain"
+        ]
+       },
+       {
+        "t": "Get in out of the rain.",
+        "tags": [
+         "rain"
+        ]
+       },
+       {
+        "t": "Sun's out, for once.",
+        "tags": [
+         "dry"
+        ]
+       }
       ],
       "dusk": [
        "Evening.",
-       "Light's going. Mind the road."
+       "Light's going. Mind the road.",
+       "Nearly lamp-lighting time.",
+       "Long day, that.",
+       {
+        "t": "Wet evening for it.",
+        "tags": [
+         "rain"
+        ]
+       },
+       "Home soon, I hope."
       ],
       "night": [
        "Late to be abroad.",
-       "Keep to the lamps."
+       "Keep to the lamps.",
+       "Can't sleep either?",
+       "Quiet night.",
+       {
+        "t": "Foul night to be out.",
+        "tags": [
+         "rain"
+        ]
+       },
+       "Mind the dark lanes."
       ]
      },
      "by_activity": {
       "smith_hammering": [
        "Mind the sparks.",
        "Iron won't wait.",
-       "Blade or plough?"
+       "Blade or plough?",
+       "Hot work, this.",
+       "Stand back a pace.",
+       {
+        "t": "Rain hisses on the iron.",
+        "tags": [
+         "rain"
+        ]
+       }
       ],
       "lighting_forge": [
        "Fire first, then iron.",
-       "She draws well today."
+       "She draws well today.",
+       "Pump the bellows, lad.",
+       {
+        "t": "Coal's damp again.",
+        "tags": [
+         "rain"
+        ]
+       },
+       "Give her a moment.",
+       "Fire's catching now."
       ],
       "stall_front": [
        "Fresh this morning!",
        "Fine goods, fair weight.",
-       "Come, have a look."
+       "Come, have a look.",
+       "Best in the valley!",
+       {
+        "t": "Dry goods, under cover!",
+        "tags": [
+         "rain"
+        ]
+       },
+       "Fair prices here."
       ],
       "closing_stall": [
        "Shutting up for the day.",
-       "Come back tomorrow."
+       "Come back tomorrow.",
+       "That's me done.",
+       "Last one, going cheap.",
+       "Packing up now."
       ],
       "browsing": [
        "Prices climb each week.",
        "Is that the best cut?",
-       "I'll take two."
+       "I'll take two.",
+       "Too dear for me.",
+       "Let me think on it."
       ],
       "innkeeper_tending": [
        "Another round, is it?",
        "Stew's on. Sit down.",
-       "Mind the bench."
+       "Mind the bench.",
+       "Fire's lit. Warm up.",
+       "What'll it be?",
+       {
+        "t": "Dry off by the fire.",
+        "tags": [
+         "rain"
+        ]
+       }
       ],
       "wiping_down": [
        "Last orders are done.",
-       "We're shut. Tomorrow."
+       "We're shut. Tomorrow.",
+       "Mind, the floor's wet.",
+       "Chairs up, lads.",
+       "Long night, that."
       ],
       "seated_drinking": [
        "To the harvest!",
        "One more, then home.",
-       "Marta, another!"
+       "Marta, another!",
+       "Good ale tonight.",
+       "Who's buying?",
+       "Your health."
       ],
       "watch_patrol": [
        "All quiet.",
        "Keep to the road.",
-       "Seen wolves by the wood."
+       "Seen wolves by the wood.",
+       "Move along.",
+       "Watch yourself.",
+       {
+        "t": "Wet watch tonight.",
+        "tags": [
+         "rain",
+         "night"
+        ]
+       },
+       {
+        "t": "Lamps lit. All's well.",
+        "tags": [
+         "night"
+        ]
+       }
       ],
       "posting_watch": [
-       "Day watch, to your posts."
+       "Day watch, to your posts.",
+       "Spears up.",
+       "Look sharp, now.",
+       "Gate and wall, both.",
+       "Eyes open."
       ],
       "handing_over": [
-       "Quiet day. It's yours."
+       "Quiet day. It's yours.",
+       "All yours.",
+       "Nothing to report.",
+       "Mind the east lane.",
+       "Keep the lamp lit."
       ],
       "taking_watch": [
-       "I have the watch."
+       "I have the watch.",
+       "Relieved. Go and eat.",
+       "Right. My turn.",
+       "Off you go.",
+       "Seen anything?"
       ],
       "kneeling_prayer": [
-       "Light keep this road."
+       "Light keep this road.",
+       "Keep them safe.",
+       "Forgive us.",
+       "Bless this house.",
+       "Mercy on us all."
       ],
       "tending_shrine": [
-       "Leave a coin for luck."
+       "Leave a coin for luck.",
+       "Peace be with you.",
+       "The candles need trimming.",
+       "Kneel, if you like.",
+       "Bless you, friend."
       ],
       "bench_alms": [
-       "Bread for any in need."
+       "Bread for any in need.",
+       "Take what you need.",
+       "Eat. There's enough.",
+       "Bread's still warm.",
+       "Bless you, friend."
       ],
       "bench_tending": [
-       "Hold still, little one."
+       "Hold still, little one.",
+       "There, all better.",
+       "Let me see that knee.",
+       "Brave thing, you.",
+       "Nearly done."
       ],
       "bench_sitting": [
-       "Sit. The day is long."
+       "Sit. The day is long.",
+       "My old bones.",
+       "Fine view from here.",
+       "Seen better days.",
+       {
+        "t": "Sun's warm on the bench.",
+        "tags": [
+         "dry"
+        ]
+       }
       ],
       "seated_home_door": [
-       "My knees know rain."
+       "My knees know rain.",
+       {
+        "t": "Evening's drawing in.",
+        "tags": [
+         "dusk"
+        ]
+       },
+       "Sit a while?",
+       {
+        "t": "Told you it'd rain.",
+        "tags": [
+         "rain"
+        ]
+       },
+       "Kettle's on."
       ],
       "home_doors": [
        "Tag! You're it!",
-       "Not fair, you peeked!"
+       "Not fair, you peeked!",
+       "Supper soon!",
+       "Mum's calling.",
+       "Can't catch me!"
       ],
       "children_playing": [
        "Can't catch me!",
-       "Tag! You're it!"
+       "Tag! You're it!",
+       "My turn now!",
+       "You're cheating!",
+       "Ready or not!"
       ],
       "farmer_rows": [
        "Good soil this year.",
-       "Rain by dusk, I say."
+       "Rain by dusk, I say.",
+       "Weeds again.",
+       "Hard row to hoe.",
+       {
+        "t": "Rain's good for it.",
+        "tags": [
+         "rain"
+        ]
+       },
+       {
+        "t": "Needs rain, this.",
+        "tags": [
+         "dry"
+        ]
+       }
       ],
       "drilling": [
        "Again. Feet first.",
-       "Guard up!"
+       "Guard up!",
+       "Hold the line!",
+       "Shields, together!",
+       "Again, and slower."
       ],
       "tallying": [
        "Forty sacks. No, more.",
-       "Short again."
+       "Short again.",
+       "Count it twice.",
+       "That's not right.",
+       "Ink's running dry."
       ],
       "loading_cart": [
        "Mind the axle.",
-       "Heave!"
+       "Heave!",
+       "Steady, steady.",
+       "One more crate.",
+       "Rope it tight."
       ],
       "hitching_mule": [
-       "Easy, girl. Easy."
+       "Easy, girl. Easy.",
+       "Stand still, you.",
+       "Good girl.",
+       "Don't you bite.",
+       "There we go."
       ],
       "checking_caravan": [
-       "Papers and tally."
+       "Papers and tally.",
+       "Open the back.",
+       "All in order.",
+       "What's in the crates?",
+       "Move along, then."
       ],
       "queuing": [
        "Back of the line, you.",
        "Is there any left?",
        "Keep your place.",
-       "Been here since dawn."
+       "Been here since dawn.",
+       "Won't be long now."
       ],
       "quarrelling": [
        "That was mine!",
        "Liar! I saw you!",
        "Don't you dare.",
-       "Say that again."
+       "Say that again.",
+       "Fine. Keep it, then."
       ],
       "fire_watch": [
        "Is anyone still in there?",
        "Wet that roof!",
        "Stand back from it!",
-       "Oh, the poor souls."
+       "Oh, the poor souls.",
+       "Fetch more buckets."
       ],
       "rebuilding": [
        "Hold that beam.",
        "Nails! Pass the nails.",
        "Up she goes.",
-       "One more wall."
+       "One more wall.",
+       "Mind your thumbs."
       ]
      },
      "road": {
       "traveller": [
        "Well met on the road.",
-       "Is the inn far?"
+       "Is the inn far?",
+       "Bound for {to}. Far yet?",
+       "On to {to}, then home.",
+       {
+        "t": "Wet road to {to}.",
+        "tags": [
+         "rain"
+        ]
+       },
+       {
+        "t": "Fair road today.",
+        "tags": [
+         "dry"
+        ]
+       },
+       {
+        "t": "Morning. On to {to}.",
+        "tags": [
+         "dawn"
+        ]
+       },
+       {
+        "t": "Late to {to}, as ever.",
+        "tags": [
+         "dusk"
+        ]
+       }
       ],
       "cart": [
        "Make way for the cart!",
-       "Whoa. Easy now."
+       "Whoa. Easy now.",
+       "Loads for {to}.",
+       "Mind the wheels!",
+       "Clear the road, friend.",
+       {
+        "t": "Mud to the axle.",
+        "tags": [
+         "rain"
+        ]
+       }
       ],
       "pilgrim": [
-       "Light on your road."
+       "Light on your road.",
+       "We walk to {to}.",
+       "Peace go with you.",
+       "Pray for us.",
+       "Blessings, friend.",
+       {
+        "t": "Rain is a penance too.",
+        "tags": [
+         "rain"
+        ]
+       }
       ],
       "hunter": [
-       "Deer are shy today."
+       "Deer are shy today.",
+       "Off to {to} with these.",
+       "Quiet, you'll spook them.",
+       "Good hunting to you.",
+       {
+        "t": "Tracks wash out in this.",
+        "tags": [
+         "rain"
+        ]
+       },
+       "Saw a fox back there."
       ],
       "mule_train": [
-       "Hup! Walk on."
+       "Hup! Walk on.",
+       "Packs for {to}.",
+       "Mind the mules, they kick.",
+       "Walk on, girls.",
+       "Long way to {to}."
       ]
      },
      "road_names": {
@@ -5249,7 +5516,7 @@
        "Edric",
        "Fenna",
        "Godric",
-       "Hilda",
+       "Hawise",
        "Ivo",
        "Joan",
        "Kenric",
@@ -5280,6 +5547,19 @@
        "Wainwright",
        "Yarrow"
       ]
+     },
+     "road_ends": {
+      "doc": "Where a road person is bound, filled into {to}: 'in' walking toward the town, 'out' walking away from it (the far end of that road).",
+      "in": "town",
+      "out": {
+       "west_bridge_mill": "the mill",
+       "east_caravan_highroad": "the east towns",
+       "north_quarry_road": "the quarry",
+       "south_watchtower_switchback": "the watchtower",
+       "east_farmland_lane": "the farms",
+       "deepwood_glade_trail": "the deepwood",
+       "": "the next town"
+      }
      }
     },
     "ai/belorgard_places.json": {
@@ -14871,7 +15151,7 @@
      "schema": "realm-ai/1",
      "id": "ambient_barks",
      "version": 1,
-     "doc": "Ambient lines for the valley's named people (AI spec 2.8). game/ai/ambient_bark_gate.gd shows at most one caption at a time, always under the speaker's own name, and drops a line whose 'Name: line' is longer than max_chars. Lines are picked through RealmRng STREAM_CNT_TEXT. Keep lines short: the longest speaker name leaves about 24 characters.",
+     "doc": "Ambient lines for the valley's named people (AI spec 2.8). game/ai/ambient_bark_gate.gd shows at most one caption at a time, always under the speaker's own name, and drops a line whose 'Name: line' is longer than max_chars. Lines are picked through RealmRng STREAM_CNT_TEXT. Keep lines short: the longest speaker name leaves about 24 characters. A line is a string or {t, tags}: a weather (rain, dry) or time (dawn, day, dusk, night) tag says it only then (LineMemory); no line is said to the player twice in a game day, and a person with nothing new to say says nothing. Road lines fill {to} from the road and the way the walker faces (road_ends). Every pool has at least four lines (docs/cloud/x/VOICE.md section 6).",
      "rules": {
       "max_visible": 1,
       "max_chars": 48,
@@ -14939,164 +15219,431 @@
      "greetings": {
       "dawn": [
        "Early to rise, I see.",
-       "Morning. Dew's still down."
+       "Morning. Dew's still down.",
+       "Up with the larks, then?",
+       "Cold start to the day.",
+       {
+        "t": "Wet dawn. Mind the mud.",
+        "tags": [
+         "rain"
+        ]
+       },
+       {
+        "t": "Grey morning, this.",
+        "tags": [
+         "rain"
+        ]
+       }
       ],
       "day": [
        "Good day to you.",
-       "Fair weather for it.",
-       "Mind how you go."
+       {
+        "t": "Fair weather for it.",
+        "tags": [
+         "dry"
+        ]
+       },
+       "Mind how you go.",
+       "Well met.",
+       "Busy day in town.",
+       {
+        "t": "Wet enough for you?",
+        "tags": [
+         "rain"
+        ]
+       },
+       {
+        "t": "Get in out of the rain.",
+        "tags": [
+         "rain"
+        ]
+       },
+       {
+        "t": "Sun's out, for once.",
+        "tags": [
+         "dry"
+        ]
+       }
       ],
       "dusk": [
        "Evening.",
-       "Light's going. Mind the road."
+       "Light's going. Mind the road.",
+       "Nearly lamp-lighting time.",
+       "Long day, that.",
+       {
+        "t": "Wet evening for it.",
+        "tags": [
+         "rain"
+        ]
+       },
+       "Home soon, I hope."
       ],
       "night": [
        "Late to be abroad.",
-       "Keep to the lamps."
+       "Keep to the lamps.",
+       "Can't sleep either?",
+       "Quiet night.",
+       {
+        "t": "Foul night to be out.",
+        "tags": [
+         "rain"
+        ]
+       },
+       "Mind the dark lanes."
       ]
      },
      "by_activity": {
       "smith_hammering": [
        "Mind the sparks.",
        "Iron won't wait.",
-       "Blade or plough?"
+       "Blade or plough?",
+       "Hot work, this.",
+       "Stand back a pace.",
+       {
+        "t": "Rain hisses on the iron.",
+        "tags": [
+         "rain"
+        ]
+       }
       ],
       "lighting_forge": [
        "Fire first, then iron.",
-       "She draws well today."
+       "She draws well today.",
+       "Pump the bellows, lad.",
+       {
+        "t": "Coal's damp again.",
+        "tags": [
+         "rain"
+        ]
+       },
+       "Give her a moment.",
+       "Fire's catching now."
       ],
       "stall_front": [
        "Fresh this morning!",
        "Fine goods, fair weight.",
-       "Come, have a look."
+       "Come, have a look.",
+       "Best in the valley!",
+       {
+        "t": "Dry goods, under cover!",
+        "tags": [
+         "rain"
+        ]
+       },
+       "Fair prices here."
       ],
       "closing_stall": [
        "Shutting up for the day.",
-       "Come back tomorrow."
+       "Come back tomorrow.",
+       "That's me done.",
+       "Last one, going cheap.",
+       "Packing up now."
       ],
       "browsing": [
        "Prices climb each week.",
        "Is that the best cut?",
-       "I'll take two."
+       "I'll take two.",
+       "Too dear for me.",
+       "Let me think on it."
       ],
       "innkeeper_tending": [
        "Another round, is it?",
        "Stew's on. Sit down.",
-       "Mind the bench."
+       "Mind the bench.",
+       "Fire's lit. Warm up.",
+       "What'll it be?",
+       {
+        "t": "Dry off by the fire.",
+        "tags": [
+         "rain"
+        ]
+       }
       ],
       "wiping_down": [
        "Last orders are done.",
-       "We're shut. Tomorrow."
+       "We're shut. Tomorrow.",
+       "Mind, the floor's wet.",
+       "Chairs up, lads.",
+       "Long night, that."
       ],
       "seated_drinking": [
        "To the harvest!",
        "One more, then home.",
-       "Marta, another!"
+       "Marta, another!",
+       "Good ale tonight.",
+       "Who's buying?",
+       "Your health."
       ],
       "watch_patrol": [
        "All quiet.",
        "Keep to the road.",
-       "Seen wolves by the wood."
+       "Seen wolves by the wood.",
+       "Move along.",
+       "Watch yourself.",
+       {
+        "t": "Wet watch tonight.",
+        "tags": [
+         "rain",
+         "night"
+        ]
+       },
+       {
+        "t": "Lamps lit. All's well.",
+        "tags": [
+         "night"
+        ]
+       }
       ],
       "posting_watch": [
-       "Day watch, to your posts."
+       "Day watch, to your posts.",
+       "Spears up.",
+       "Look sharp, now.",
+       "Gate and wall, both.",
+       "Eyes open."
       ],
       "handing_over": [
-       "Quiet day. It's yours."
+       "Quiet day. It's yours.",
+       "All yours.",
+       "Nothing to report.",
+       "Mind the east lane.",
+       "Keep the lamp lit."
       ],
       "taking_watch": [
-       "I have the watch."
+       "I have the watch.",
+       "Relieved. Go and eat.",
+       "Right. My turn.",
+       "Off you go.",
+       "Seen anything?"
       ],
       "kneeling_prayer": [
-       "Light keep this road."
+       "Light keep this road.",
+       "Keep them safe.",
+       "Forgive us.",
+       "Bless this house.",
+       "Mercy on us all."
       ],
       "tending_shrine": [
-       "Leave a coin for luck."
+       "Leave a coin for luck.",
+       "Peace be with you.",
+       "The candles need trimming.",
+       "Kneel, if you like.",
+       "Bless you, friend."
       ],
       "bench_alms": [
-       "Bread for any in need."
+       "Bread for any in need.",
+       "Take what you need.",
+       "Eat. There's enough.",
+       "Bread's still warm.",
+       "Bless you, friend."
       ],
       "bench_tending": [
-       "Hold still, little one."
+       "Hold still, little one.",
+       "There, all better.",
+       "Let me see that knee.",
+       "Brave thing, you.",
+       "Nearly done."
       ],
       "bench_sitting": [
-       "Sit. The day is long."
+       "Sit. The day is long.",
+       "My old bones.",
+       "Fine view from here.",
+       "Seen better days.",
+       {
+        "t": "Sun's warm on the bench.",
+        "tags": [
+         "dry"
+        ]
+       }
       ],
       "seated_home_door": [
-       "My knees know rain."
+       "My knees know rain.",
+       {
+        "t": "Evening's drawing in.",
+        "tags": [
+         "dusk"
+        ]
+       },
+       "Sit a while?",
+       {
+        "t": "Told you it'd rain.",
+        "tags": [
+         "rain"
+        ]
+       },
+       "Kettle's on."
       ],
       "home_doors": [
        "Tag! You're it!",
-       "Not fair, you peeked!"
+       "Not fair, you peeked!",
+       "Supper soon!",
+       "Mum's calling.",
+       "Can't catch me!"
       ],
       "children_playing": [
        "Can't catch me!",
-       "Tag! You're it!"
+       "Tag! You're it!",
+       "My turn now!",
+       "You're cheating!",
+       "Ready or not!"
       ],
       "farmer_rows": [
        "Good soil this year.",
-       "Rain by dusk, I say."
+       "Rain by dusk, I say.",
+       "Weeds again.",
+       "Hard row to hoe.",
+       {
+        "t": "Rain's good for it.",
+        "tags": [
+         "rain"
+        ]
+       },
+       {
+        "t": "Needs rain, this.",
+        "tags": [
+         "dry"
+        ]
+       }
       ],
       "drilling": [
        "Again. Feet first.",
-       "Guard up!"
+       "Guard up!",
+       "Hold the line!",
+       "Shields, together!",
+       "Again, and slower."
       ],
       "tallying": [
        "Forty sacks. No, more.",
-       "Short again."
+       "Short again.",
+       "Count it twice.",
+       "That's not right.",
+       "Ink's running dry."
       ],
       "loading_cart": [
        "Mind the axle.",
-       "Heave!"
+       "Heave!",
+       "Steady, steady.",
+       "One more crate.",
+       "Rope it tight."
       ],
       "hitching_mule": [
-       "Easy, girl. Easy."
+       "Easy, girl. Easy.",
+       "Stand still, you.",
+       "Good girl.",
+       "Don't you bite.",
+       "There we go."
       ],
       "checking_caravan": [
-       "Papers and tally."
+       "Papers and tally.",
+       "Open the back.",
+       "All in order.",
+       "What's in the crates?",
+       "Move along, then."
       ],
       "queuing": [
        "Back of the line, you.",
        "Is there any left?",
        "Keep your place.",
-       "Been here since dawn."
+       "Been here since dawn.",
+       "Won't be long now."
       ],
       "quarrelling": [
        "That was mine!",
        "Liar! I saw you!",
        "Don't you dare.",
-       "Say that again."
+       "Say that again.",
+       "Fine. Keep it, then."
       ],
       "fire_watch": [
        "Is anyone still in there?",
        "Wet that roof!",
        "Stand back from it!",
-       "Oh, the poor souls."
+       "Oh, the poor souls.",
+       "Fetch more buckets."
       ],
       "rebuilding": [
        "Hold that beam.",
        "Nails! Pass the nails.",
        "Up she goes.",
-       "One more wall."
+       "One more wall.",
+       "Mind your thumbs."
       ]
      },
      "road": {
       "traveller": [
        "Well met on the road.",
-       "Is the inn far?"
+       "Is the inn far?",
+       "Bound for {to}. Far yet?",
+       "On to {to}, then home.",
+       {
+        "t": "Wet road to {to}.",
+        "tags": [
+         "rain"
+        ]
+       },
+       {
+        "t": "Fair road today.",
+        "tags": [
+         "dry"
+        ]
+       },
+       {
+        "t": "Morning. On to {to}.",
+        "tags": [
+         "dawn"
+        ]
+       },
+       {
+        "t": "Late to {to}, as ever.",
+        "tags": [
+         "dusk"
+        ]
+       }
       ],
       "cart": [
        "Make way for the cart!",
-       "Whoa. Easy now."
+       "Whoa. Easy now.",
+       "Loads for {to}.",
+       "Mind the wheels!",
+       "Clear the road, friend.",
+       {
+        "t": "Mud to the axle.",
+        "tags": [
+         "rain"
+        ]
+       }
       ],
       "pilgrim": [
-       "Light on your road."
+       "Light on your road.",
+       "We walk to {to}.",
+       "Peace go with you.",
+       "Pray for us.",
+       "Blessings, friend.",
+       {
+        "t": "Rain is a penance too.",
+        "tags": [
+         "rain"
+        ]
+       }
       ],
       "hunter": [
-       "Deer are shy today."
+       "Deer are shy today.",
+       "Off to {to} with these.",
+       "Quiet, you'll spook them.",
+       "Good hunting to you.",
+       {
+        "t": "Tracks wash out in this.",
+        "tags": [
+         "rain"
+        ]
+       },
+       "Saw a fox back there."
       ],
       "mule_train": [
-       "Hup! Walk on."
+       "Hup! Walk on.",
+       "Packs for {to}.",
+       "Mind the mules, they kick.",
+       "Walk on, girls.",
+       "Long way to {to}."
       ]
      },
      "road_names": {
@@ -15109,7 +15656,7 @@
        "Edric",
        "Fenna",
        "Godric",
-       "Hilda",
+       "Hawise",
        "Ivo",
        "Joan",
        "Kenric",
@@ -15140,6 +15687,19 @@
        "Wainwright",
        "Yarrow"
       ]
+     },
+     "road_ends": {
+      "doc": "Where a road person is bound, filled into {to}: 'in' walking toward the town, 'out' walking away from it (the far end of that road).",
+      "in": "town",
+      "out": {
+       "west_bridge_mill": "the mill",
+       "east_caravan_highroad": "the east towns",
+       "north_quarry_road": "the quarry",
+       "south_watchtower_switchback": "the watchtower",
+       "east_farmland_lane": "the farms",
+       "deepwood_glade_trail": "the deepwood",
+       "": "the next town"
+      }
      }
     },
     "ai/hostile_dupkeys_ok.json": {

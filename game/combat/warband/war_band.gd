@@ -348,7 +348,10 @@ func _hire(slot: int, kind: String) -> Dictionary:
 	if not purse_debit_fn.is_valid() or not bool(purse_debit_fn.call(slot, cost)):
 		return {"ok": false, "error": "purse refused", "cost": cost, "purse": have}
 	var num := int(st["next_num"])
-	var nm := WarBandData.retainer_name(world_seed, slot, num)
+	var in_use: Array = []
+	for lm: Dictionary in living(slot):
+		in_use.append(String(lm["name"]))
+	var nm := WarBandData.retainer_name(world_seed, slot, num, in_use)
 	var m := _make_member(slot, "retainer", kd, {"name": nm, "kind": kind})
 	m["wage_cp"] = wage_for_kind(kd, slot)
 	m["owed_cp"] = 0

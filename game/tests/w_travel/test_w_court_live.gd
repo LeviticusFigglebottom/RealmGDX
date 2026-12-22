@@ -349,7 +349,7 @@ func _run() -> void:
 			_gate("C2", cids.has("v_acquit") and cids.has("v_fine") and cids.has("v_stocks") and cids.has("v_gaol") and cids.has("v_pardon")
 				and ctext.contains(String(cs.get("name", "?"))) and ctext.contains("Charged with"), "a case's card: the accused, the charge, five verdicts",
 				"%s | %s" % [str(cids), ctext.replace("\n", " | ").left(300)])
-			_gate("C2", absf(float(tm.get("harshness", 0.0)) - 2.0) < 0.001 and int(tm.get("fine", -1)) == want_fine and (ctext.contains("%d cp" % want_fine) or ctext.contains("%d coin" % want_fine)),   # cloud Z: T's B5 words the money "coin"
+			_gate("C2", absf(float(tm.get("harshness", 0.0)) - 2.0) < 0.001 and int(tm.get("fine", -1)) == want_fine and (ctext.contains(VoiceWords.money(want_fine)) or ctext.contains("%d cp" % want_fine) or ctext.contains("%d coin" % want_fine)),   # cloud Z: T's B5 words the money "coin"
 				"the fine is the charge's fine x the host's law_harshness, capped", "source %s fine %s want %d" % [str(cs.get("source", "")), str(tm.get("fine", "")), want_fine])
 			_click(v, "back")
 			await _frames(3)
