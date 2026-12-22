@@ -8,5 +8,5 @@
 | test_valley_mounts | 99/100: only PERF, timing, no verdict | 244 | row; ridden 100.5 us (bar 100), idle 5.9 us, live average 224.4 us, with 4 jobs on 4 cores |
 | test_ride_pose | PASS 37/37 | 5 | row |
 
-- test_valley_mounts PERF is the known load-sensitive budget (GT2 saw it on trial-stage3 cores too; it passed at 278a9b1f with 3 jobs). Judge it on the PC.
+- test_valley_mounts PERF is the known load-sensitive budget (GT2 saw it on trial-stage3 cores too; it passed 100/100 on prod-motion-sheathe 51363695 here an hour ago under 3-4 jobs). Judge it on the PC.
 - SCRIPT ERROR: 0 in every suite; orphans: none reported.
