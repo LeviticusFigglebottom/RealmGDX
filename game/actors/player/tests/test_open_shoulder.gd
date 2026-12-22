@@ -67,7 +67,8 @@ func _run() -> void:
 	var clear := _apart()
 	_ok("he is on his guard and a foe stands before him: the lens is over a shoulder", a.anim.ready and absf(pc._tp_shoulder_cur) > 0.5 and absf(pc._fight_turn) > 0.15,
 		"ready %s, %.2f m, %.2f rad" % [a.anim.ready, pc._tp_shoulder_cur, pc._fight_turn])
-	_ok("the foe stands clear beside his head", clear > 9.0 and clear > still + 5.0, "%.1f degrees apart, %.1f before" % [clear, still])
+	# (half his own head is 3.6 degrees at four metres, half the foe's 2.5)
+	_ok("the foe stands clear beside his head", clear > 7.0 and clear > still + 5.0, "%.1f degrees apart, %.1f before" % [clear, still])
 	var ray := pc.aim_ray()
 	var aim: Vector3 = ray.forward
 	_ok("his aim has not turned with it", is_equal_approx(pc.cam_yaw, yaw) and absf(angle_difference(atan2(-aim.x, -aim.z), yaw)) < 0.01, "%.3f" % angle_difference(atan2(-aim.x, -aim.z), yaw))

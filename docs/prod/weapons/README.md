@@ -47,7 +47,7 @@ A buckler in the left fist therefore faces what the fist punches at, not the fig
   scabbard, cut to the section of that very blade. Gate: `game/rig/tests/test_arms_worn.gd`. Fighters lose the sculpted shield, bow case and dirk that did not match their hands.
 
 - **The lens outdoors** (`PlayerController._track_open`): on his guard, not locked, with a foe before him within 2.4 m, the lens goes over the roomier shoulder
-  and turns 0.2 rad, as it does indoors; the aim does not turn. Not in the saddle, and not for somebody he only talks to. Gate: `game/actors/player/tests/test_open_shoulder.gd`.
+  and turns 0.3 rad, as it does indoors; the aim does not turn. Not in the saddle, and not for somebody he only talks to. Gate: `game/actors/player/tests/test_open_shoulder.gd`.
 - `measure_weapon_reach.gd -- items=<ids>` prints how far a weapon's own model reaches beside what the table says.
 
 ## Stage four, round five (2026-12-21)

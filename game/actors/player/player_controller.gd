@@ -1287,7 +1287,6 @@ const FP_DOWN_EYE_M := 0.38               # first person, downed: the lens is at
 ## Only the view turns, never cam_yaw: his aim and his steps stay the player's.
 const INTERIOR_FIGHT_TURN := 0.30
 const INTERIOR_FIGHT_RATE := 1.2          # rad/s
-const OPEN_FIGHT_TURN := 0.20               # outdoors the boom is longer: less turn shows as much of the foe
 const OPEN_FIGHT_HOLD_S := 1.2            # a foe who steps out of reach and in again does not swing the view each time
 var _open_hold := 0.0
 var _fight_side := 0.0                    # +1 right, -1 left, 0 nobody on him
@@ -1613,7 +1612,7 @@ func update_camera(dt: float = -1.0) -> void:
 		_fight_side = _roomier_side(body.origin)
 	if on_him:
 		want_shoulder = float(TP_PROFILES[&"locked"]["shoulder"]) * _fight_side
-	var turn := (INTERIOR_FIGHT_TURN if inside else OPEN_FIGHT_TURN) * _fight_side
+	var turn := INTERIOR_FIGHT_TURN * _fight_side
 	_fight_turn = turn if snap else move_toward(_fight_turn, turn, INTERIOR_FIGHT_RATE * (5.0 if ranged_aiming else 1.0) * eff_dt)
 	if inside and tp_profile != &"locked":
 		var near := 1.0 - smoothstep(INTERIOR_SIDE_FROM_M, INTERIOR_SIDE_AT_M, _tp_smooth_dist / body_scale)
