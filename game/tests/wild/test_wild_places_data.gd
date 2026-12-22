@@ -11,6 +11,7 @@ extends SceneTree
 ##   WD8  planted fault: a planner without the spacing rule would crowd places (the spacing check fails)
 ##   WD9  every place has, at every hour, a free act with a consequence (QA audit 1 #10)
 ##   WD10 planted fault: a shrine whose prayer only talks is caught
+##   WD14 running past a place is told from standing at it, a hitch included
 ##   WD12 no act of any place reads "the a ..." or keeps a brace; planted: the old "stow the {item_name}"
 ##   WD13 a Chronicle line is told as a sentence (ValleyPlaces.told)
 ##   WD11 a prayer points you on (reveal); a boon's result says what it does
@@ -155,6 +156,17 @@ func _run() -> void:
 		"a prayer points you on (reveal); a boon says what it does", "%s | %s" % [str(r9.get("reveal")), String(r10.text)])
 
 
+	# WD14: running past is told from standing, and a hitch does not keep the words away once he stands
+	var run := 0.0
+	for _i in 30:
+		run = ValleyPlaces.eased_speed(run, 5.0 / 60.0, 1.0 / 60.0)
+	var hitch := ValleyPlaces.eased_speed(run, 3.0, 0.02)          # 3 m in a short frame
+	var loose := lerpf(run, 3.0 / 0.02, 0.2)                       # planted fault: the same without the bound
+	for _i in 6:
+		hitch = ValleyPlaces.eased_speed(hitch, 0.0, 1.0 / 60.0)
+		loose = lerpf(loose, 0.0, 1.0 / 6.0)
+	_gate("WD14", run > ValleyPlaces.RUN_MPS and hitch < ValleyPlaces.RUN_MPS and loose > ValleyPlaces.RUN_MPS,
+		"running is known; a tenth of a second after he stops the words are back, even after a hitch (planted: unbounded they are not)", "run %.1f, stopped %.1f, unbounded %.1f" % [run, hitch, loose])
 	var slips := _slips(wp, ids)
 	var old: Dictionary = wp.data.duplicate(true)
 	for c_v: Variant in (old["templates"]["work"] as Dictionary)["choices"]:

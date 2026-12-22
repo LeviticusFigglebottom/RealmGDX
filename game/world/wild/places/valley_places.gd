@@ -380,10 +380,17 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 	return false
 
 
+const SPEED_CAP_MPS := 6.0       # no more is needed to know that he runs or rides
 const RUN_MPS := 3.6            # faster than a walk: he is passing, not looking
 
-var _speed := 0.0               # the player's flat speed, eased over about a quarter of a second
+var _speed := 0.0               # the player's flat speed, eased over about a tenth of a second
 var _speed_at := Vector3.INF
+
+
+## The next eased speed after `moved_m` in `dt`. Bounded: a hitch crams several physics steps into one short frame, and a trip
+## moves the body a long way in one; either would keep a place's words away after he has long stood still.
+static func eased_speed(was: float, moved_m: float, dt: float) -> float:
+	return lerpf(was, minf(moved_m / maxf(dt, 0.0001), SPEED_CAP_MPS), clampf(dt * 10.0, 0.0, 1.0))
 
 
 func _track_speed(lv: Node, dt: float) -> void:
@@ -392,9 +399,7 @@ func _track_speed(lv: Node, dt: float) -> void:
 		return
 	var at := a.global_position
 	if _speed_at.is_finite():
-		var v := Vector2(at.x - _speed_at.x, at.z - _speed_at.z).length() / dt
-		if v < 40.0:                                # not a trip
-			_speed = lerpf(_speed, v, clampf(dt * 6.0, 0.0, 1.0))
+		_speed = eased_speed(_speed, Vector2(at.x - _speed_at.x, at.z - _speed_at.z).length(), dt)
 	_speed_at = at
 
 
