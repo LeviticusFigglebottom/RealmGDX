@@ -219,3 +219,45 @@ SUMMARY: 2/3 PASS, 1 FAIL
 WARNING: 122 ObjectDB instances were leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2609)
 ```
+
+### The repaired scratch copy, EF_SEED=1
+```
+foes: ["bandit_skirmisher", "bandit_cleaver", "bandit_marksman", "wolf_alpha", "wolf_stalker", "wolf_runner", "stag_hart", "stag_buck", "stag_yearling"]
+    bandit_skirmisher bolt try 1: hp 85.0 -> 58.9, state chase, he (-41.8083, 20.5, 166.3308), me (-42.0, 20.5002, 169.0), met {  }
+    bandit_cleaver bolt try 1: hp 130.0 -> 106.0, state chase, he (-33.3394, 20.75, 173.6799), me (-34.0, 20.7502, 177.0), met {  }
+    bandit_marksman bolt try 1: hp 60.0 -> 33.0, state chase, he (-48.0, 20.5, 176.8078), me (-48.0, 20.7502, 183.0), met {  }
+    wolf_alpha bolt try 1: hp 58.0 -> 20.0, state staggered, he (98.0, 5.5, 129.5799), me (98.0, 5.500195, 135.0), met {  }
+    wolf_stalker bolt try 1: hp 46.0 -> 8.0, state staggered, he (114.5068, 8.0, 142.0907), me (113.9853, 8.114719, 147.0), met {  }
+    wolf_runner bolt try 1: hp 46.0 -> 8.2, state staggered, he (108.8959, 6.5, 151.3935), me (108.8535, 6.719234, 154.908), met {  }
+    stag_hart bolt try 1: hp 42.0 -> 42.0, state fleeing, he (150.0, 7.5, 97.68968), me (150.0, 7.500195, 103.0), met {  }
+    stag_hart bolt try 2: hp 42.0 -> 42.0, state fleeing, he (150.0, 7.5, 97.68968), me (150.0, 7.500195, 102.6897), met {  }
+    stag_hart bolt try 3: hp 42.0 -> 42.0, state fleeing, he (150.0, 7.5, 97.68968), me (150.0, 7.500195, 102.6897), met {  }
+    stag_hart bolt try 4: hp 42.0 -> 42.0, state fleeing, he (150.0, 7.5, 97.68968), me (150.0, 7.500195, 102.6897), met {  }
+    stag_buck bolt try 1: hp 36.0 -> 36.0, state fleeing, he (168.0, 9.5, 113.7014), me (168.0, 9.500196, 119.0), met {  }
+    stag_buck bolt try 2: hp 36.0 -> 36.0, state fleeing, he (168.0, 9.5, 113.7014), me (168.0, 9.500196, 118.7014), met {  }
+    stag_buck bolt try 3: hp 36.0 -> 36.0, state fleeing, he (168.0, 9.5, 113.7014), me (168.0, 9.500196, 118.7014), met {  }
+    stag_buck bolt try 4: hp 36.0 -> 36.0, state fleeing, he (168.0, 9.5, 113.7014), me (168.0, 9.500196, 118.7014), met {  }
+    stag_yearling bolt try 1: hp 36.0 -> 6.9, state fleeing, he (147.8775, 8.5, 121.7044), me (149.9134, 9.000196, 126.6194), met {  }
+  [FAIL] EF1 the bolt takes health from every foe: { "bandit_skirmisher": 26.1, "bandit_cleaver": 24.0, "bandit_marksman": 27.0, "wolf_alpha": 38.0, "wolf_stalker": 38.0, "wolf_runner": 37.8, "stag_hart": 0.0, "stag_buck": 0.0, "stag_yearling": 29.1 } UNHURT ["stag_hart", "stag_buck"]
+    bandit_skirmisher cut try 1: hp 85.0 -> 74.1, state windup, he (-42.16162, 20.5, 164.4674), me (-41.8889, 20.50943, 165.9787), met {  }
+    bandit_cleaver cut try 1: hp 130.0 -> 116.3, state chase, he (-34.87889, 20.5, 172.1654), me (-34.42618, 20.60638, 173.8764), met {  }
+    bandit_marksman cut try 1: hp 60.0 -> 42.3, state chase, he (-48.00007, 20.5, 175.4706), me (-47.99984, 20.50936, 178.0012), met {  }
+    wolf_alpha cut try 1: hp 58.0 -> 41.8, state circle, he (110.718, 7.0, 138.4759), me (110.6027, 7.055859, 139.9688), met {  }
+    wolf_stalker cut try 1: hp 46.0 -> 28.9, state circle, he (105.2609, 6.25, 137.4428), me (105.6415, 6.259089, 141.1575), met {  }
+    wolf_runner cut try 1: hp 46.0 -> 20.8, state recover, he (102.4452, 6.0, 139.4652), me (102.4452, 6.008383, 138.4552), met {  }
+    stag_hart cut try 1: hp 42.0 -> 16.8, state fleeing, he (150.0, 8.0, 60.4129), me (149.9964, 7.791263, 61.53735), met {  }
+    stag_buck cut try 1: hp 36.0 -> 36.0, state fleeing, he (168.0, 8.75, 71.91083), me (168.0, 8.759449, 73.0348), met {  }
+    stag_buck cut try 2: hp 36.0 -> 0.0, state defeated, he (168.0, 8.75, 71.91083), me (168.0001, 8.759359, 73.04249), met {  }
+    stag_yearling cut try 1: hp 36.0 -> 36.0, state fleeing, he (132.446, 6.0, 84.09725), me (132.4441, 6.157193, 85.20466), met {  }
+    stag_yearling cut try 2: hp 36.0 -> 0.1, state fleeing, he (132.446, 6.0, 84.09725), me (132.4277, 6.15458, 85.21641), met {  }
+  [PASS] EF2 the cut takes health from every foe: { "bandit_skirmisher": 10.9, "bandit_cleaver": 13.7, "bandit_marksman": 17.7, "wolf_alpha": 16.2, "wolf_stalker": 17.1, "wolf_runner": 25.2, "stag_hart": 25.2, "stag_buck": 36.0, "stag_yearling": 35.9 }
+  no open side: []
+    bandit_skirmisher bolt try 1: hp 85.0 -> 85.0, state chase, he (-42.06794, 20.5, 166.4109), me (-40.64041, 20.50356, 169.1468), met {  }
+    bandit_skirmisher bolt try 2: hp 85.0 -> 85.0, state staggered, he (-40.87479, 20.5, 167.1841), me (-38.5324, 20.5002, 169.9464), met {  }
+    bandit_skirmisher bolt try 3: hp 85.0 -> 85.0, state chase, he (-40.01414, 20.5, 168.077), me (-37.49385, 20.50881, 170.532), met {  }
+    bandit_skirmisher bolt try 4: hp 85.0 -> 85.0, state windup, he (-38.75819, 20.5, 171.1555), me (-38.16618, 20.50868, 172.5515), met {  }
+  [PASS] EF3 planted: bandit_skirmisher, given his health back, is told apart
+SUMMARY: 2/3 PASS, 1 FAIL
+WARNING: 122 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+```
