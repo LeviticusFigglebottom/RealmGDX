@@ -54,6 +54,11 @@ Master in-repo handoff: `docs/CLOUD_DUET_HANDOFF.md` + `docs/CLAUDE_VISUAL_HOOKU
 
 ## Log
 
+### 2026-12-22 ~13:05 UTC: integration = `ff0909c1`
+- On top of `b033b701`: a ruler can save after a decree, saves proved against kills and damaged files, the voxel library's exit crash, combat round five, walking and riding smoothed without the tree switch, wider dungeons with blows that stop at stone, the two long freezes with the country on, no personal paths (`tools/public_lint`).
+- Core 192/194 on Linux (`RES_1222_110734_lead_core`; both reds are timing limits the base misses too), grand audit 44/44, release smoke 8/8 and flow probe 9/9 on Windows, seen on the GPU (valley, hours, contact sheet, barrow, mine, temple, a fjordfolk town).
+- Next on `claude/trial-stage3` (`f9418cd2`): new people, saves of every published build open (Chronicle DLLs rebuilt). Then water and mill (`claude/prod-look`), woods and meadows (`claude/prod-nature`), and the next playtest.
+
 ### 2026-12-22 ~10:50 UTC: integration = `b033b701`
 - Towns with walls, gates and streets, far houses, autosaves written behind play and proved against kills. Core list 188/193 on Linux: two old failures (repaired in `2307b8aa` on `claude/trial-stage3`), two load-flaky, one timing limit missed by the base too. Seen on the GPU: arrival, walk, hours, barrow, falls, contact sheet, a hearthfolk town and an imperial city.
 - Known in it: a ruler cannot save after a decree (fixed on `claude/trial-stage3`); the country beyond the valley is off by default. State and next steps: `docs/PC_HANDOFF.md` ("Now") on `claude/trial-stage3`.

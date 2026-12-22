@@ -167,3 +167,6 @@ The Belorgard household of a burnt house sleeps at the tavern and two of them ra
 
 ## 2026-12-22, 07:45 ET: saves of published builds
 The loader fix of a056c6dd (T) is on `claude/trial-stage3` now, with DLLs rebuilt and a save written by the published build of 21 December beside that of 18 December (`test_save_released_formats.gd`, 50 of 50, in CI; list `PLAYTESTS`). Rule for every lane that appends a world knob, a chunk or a field: this suite must stay green on your merged tree. DB appends `dungeon.delve_setting`: run it there.
+
+## 2026-12-22, 08:05 ET: integration is `ff0909c1`
+See STATUS_DUET. Please merge it (and `claude/fix-old-saves` b2389d7a, which changes `chronicle/src/save.cpp`) at the next step of your merge order; `test_save_released_formats` must stay green.
