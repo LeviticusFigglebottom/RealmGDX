@@ -1,0 +1,9 @@
+{
+  "schema": "realm-theme-skill-tree/1",
+  "theme": "prehistoric",
+  "skill": {
+    "name": "Long Knife",
+    "doc": "The long blade: cut, stab, turn a blow aside.",
+    "work": "long-knife work"
+  }
+}

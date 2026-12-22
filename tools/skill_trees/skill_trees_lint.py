@@ -34,7 +34,7 @@ def _load(path):
         return json.load(f)
 
 
-def lint(root: str) -> list[dict]:
+def lint(root: str, only: set[str] | None = None) -> list[dict]:
     out: list[dict] = []
 
     def add(code, where, msg):
@@ -60,12 +60,16 @@ def lint(root: str) -> list[dict]:
         for s in sk:
             skill_ids.append(s)
             p = os.path.join(base, f"{s}.json")
+            if only and s not in only:
+                continue
             if not os.path.exists(p):
                 add("ST01", f"{s}.json", "skill file missing")
                 continue
             files[s] = _load(p)
             keys.update(files[s].get("effect_keys", {}))
-    if not 18 <= len(skill_ids) <= 22:
+    if only:
+        skill_ids = [s for s in skill_ids if s in only]
+    elif not 18 <= len(skill_ids) <= 22:
         add("ST01", "rules.json", f"{len(skill_ids)} skills, want about 20")
     legacy_ids = set()
     lp = os.path.join(root, "data", "combat", "perks.json")
@@ -207,8 +211,9 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--root", default=os.path.join(os.path.dirname(__file__), "..", ".."))
     ap.add_argument("--json", default="")
+    ap.add_argument("--only", default="", help="comma-separated skill ids: check only these skills (a part in progress)")
     a = ap.parse_args(argv)
-    findings = lint(os.path.abspath(a.root))
+    findings = lint(os.path.abspath(a.root), set(x for x in a.only.split(",") if x) or None)
     for f in findings:
         print(f"{f['code']} {f['where']}: {f['msg']}")
     if a.json:

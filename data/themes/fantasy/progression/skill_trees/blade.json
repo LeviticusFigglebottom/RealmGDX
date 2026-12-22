@@ -1,0 +1,91 @@
+{
+  "schema": "realm-theme-skill-tree/1",
+  "theme": "fantasy",
+  "skill": {
+    "name": "Blades",
+    "doc": "Swords for one hand: cut, thrust, parry and answer.",
+    "work": "blade work"
+  },
+  "perks": {
+    "blade_1a": {
+      "name": "Flowing Edge",
+      "doc": "Chains may start with a thrust and the thrust key carries a chain on."
+    },
+    "blade_1b": {
+      "name": "Iron Wrist",
+      "doc": "Your cuts land heavy: a fifth more poise broken a blow."
+    },
+    "blade_2a": {
+      "name": "The Bind",
+      "doc": "A parry binds the blades: follow with a shove or a grapple."
+    },
+    "blade_2b": {
+      "name": "Long Lunge",
+      "doc": "You fight from farther out: 0.15 m more reach."
+    },
+    "blade_3a": {
+      "name": "Through the Rings",
+      "doc": "Your point finds the gaps in mail."
+    },
+    "blade_3b": {
+      "name": "Even Breath",
+      "doc": "A long fight costs you less: an eighth less stamina a swing."
+    },
+    "blade_4a": {
+      "name": "Master's Answer",
+      "doc": "Your riposte comes through a raised shield."
+    },
+    "blade_4b": {
+      "name": "Mail-Splitter",
+      "doc": "Cut through what they wear: +0.12 armour pierce."
+    },
+    "blade_5a": {
+      "name": "Dancer's Distance",
+      "doc": "Stay just out of their reach: 0.12 m more reach and a tenth less stamina."
+    },
+    "blade_5b": {
+      "name": "Shoulder In",
+      "doc": "Close and crowd them: a quarter more poise broken."
+    },
+    "blade_6a": {
+      "name": "Tireless Guard",
+      "doc": "Hold your ground all day: a sixth less stamina a swing."
+    },
+    "blade_6b": {
+      "name": "Point First",
+      "doc": "Lead with the point: +0.1 armour pierce and 0.1 m reach."
+    },
+    "blade_7a": {
+      "name": "Hammer Cut",
+      "doc": "Your edge breaks a stance: a fifth more poise broken and +0.08 pierce."
+    },
+    "blade_7b": {
+      "name": "Second Wind",
+      "doc": "An eighth less stamina a swing."
+    },
+    "blade_8a": {
+      "name": "Long Arm",
+      "doc": "A tall man's reach: 0.15 m more."
+    },
+    "blade_8b": {
+      "name": "Through the Plate",
+      "doc": "+0.12 armour pierce."
+    },
+    "blade_9a": {
+      "name": "Unbroken",
+      "doc": "A tenth less stamina and a fifth more poise broken."
+    },
+    "blade_9b": {
+      "name": "Reaching Point",
+      "doc": "0.12 m more reach and +0.08 pierce."
+    },
+    "blade_10a": {
+      "name": "Sword Saint",
+      "doc": "A fifth less stamina a swing."
+    },
+    "blade_10b": {
+      "name": "Breaker of Lines",
+      "doc": "Half again the poise broken."
+    }
+  }
+}

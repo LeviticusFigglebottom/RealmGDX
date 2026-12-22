@@ -1,0 +1,265 @@
+{
+  "schema": "realm-skill-tree/1",
+  "doc": "Blades (one-handed swords). Worked example; cloud SK part might.",
+  "skill": {
+    "kind": "weapon"
+  },
+  "sources": {
+    "weapon_hit:blade": {
+      "skill": "blade",
+      "xp": 1.0,
+      "max_per_use": 200,
+      "hook": "game/scenes/valley/sk/valley_skill_book_life.gd",
+      "token": "weapon_hit:",
+      "doc": "XP of a counted blow with a blade (WeaponSkills.use_recorded: the anti-cheese rules hold)"
+    }
+  },
+  "effect_keys": {},
+  "perks": [
+    {
+      "id": "blade_1a",
+      "tier": 1,
+      "side": "a",
+      "legacy": "blade_25",
+      "effects": []
+    },
+    {
+      "id": "blade_1b",
+      "tier": 1,
+      "side": "b",
+      "effects": [
+        {
+          "key": "blade.poise_mult",
+          "value": 1.2,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "blade_2a",
+      "tier": 2,
+      "side": "a",
+      "legacy": "blade_50",
+      "effects": []
+    },
+    {
+      "id": "blade_2b",
+      "tier": 2,
+      "side": "b",
+      "effects": [
+        {
+          "key": "blade.reach_add_m",
+          "value": 0.15,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "blade_3a",
+      "tier": 3,
+      "side": "a",
+      "legacy": "blade_75",
+      "effects": []
+    },
+    {
+      "id": "blade_3b",
+      "tier": 3,
+      "side": "b",
+      "effects": [
+        {
+          "key": "blade.stamina_mult",
+          "value": 0.88,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "blade_4a",
+      "tier": 4,
+      "side": "a",
+      "legacy": "blade_100",
+      "effects": []
+    },
+    {
+      "id": "blade_4b",
+      "tier": 4,
+      "side": "b",
+      "effects": [
+        {
+          "key": "blade.pierce_add",
+          "value": 0.12,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "blade_5a",
+      "tier": 5,
+      "side": "a",
+      "effects": [
+        {
+          "key": "blade.reach_add_m",
+          "value": 0.12,
+          "scope": "self"
+        },
+        {
+          "key": "blade.stamina_mult",
+          "value": 0.9,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "blade_5b",
+      "tier": 5,
+      "side": "b",
+      "effects": [
+        {
+          "key": "blade.poise_mult",
+          "value": 1.25,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "blade_6a",
+      "tier": 6,
+      "side": "a",
+      "effects": [
+        {
+          "key": "blade.stamina_mult",
+          "value": 0.84,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "blade_6b",
+      "tier": 6,
+      "side": "b",
+      "effects": [
+        {
+          "key": "blade.pierce_add",
+          "value": 0.1,
+          "scope": "self"
+        },
+        {
+          "key": "blade.reach_add_m",
+          "value": 0.1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "blade_7a",
+      "tier": 7,
+      "side": "a",
+      "effects": [
+        {
+          "key": "blade.poise_mult",
+          "value": 1.2,
+          "scope": "self"
+        },
+        {
+          "key": "blade.pierce_add",
+          "value": 0.08,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "blade_7b",
+      "tier": 7,
+      "side": "b",
+      "effects": [
+        {
+          "key": "blade.stamina_mult",
+          "value": 0.88,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "blade_8a",
+      "tier": 8,
+      "side": "a",
+      "effects": [
+        {
+          "key": "blade.reach_add_m",
+          "value": 0.15,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "blade_8b",
+      "tier": 8,
+      "side": "b",
+      "effects": [
+        {
+          "key": "blade.pierce_add",
+          "value": 0.12,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "blade_9a",
+      "tier": 9,
+      "side": "a",
+      "effects": [
+        {
+          "key": "blade.stamina_mult",
+          "value": 0.9,
+          "scope": "self"
+        },
+        {
+          "key": "blade.poise_mult",
+          "value": 1.2,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "blade_9b",
+      "tier": 9,
+      "side": "b",
+      "effects": [
+        {
+          "key": "blade.reach_add_m",
+          "value": 0.12,
+          "scope": "self"
+        },
+        {
+          "key": "blade.pierce_add",
+          "value": 0.08,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "blade_10a",
+      "tier": 10,
+      "side": "a",
+      "effects": [
+        {
+          "key": "blade.stamina_mult",
+          "value": 0.8,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "blade_10b",
+      "tier": 10,
+      "side": "b",
+      "effects": [
+        {
+          "key": "blade.poise_mult",
+          "value": 1.5,
+          "scope": "self"
+        }
+      ]
+    }
+  ]
+}
