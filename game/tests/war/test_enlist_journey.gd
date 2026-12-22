@@ -157,11 +157,7 @@ func _close_cards() -> void:
 func _to_post() -> bool:
 	await _close_cards()
 	var at := _sv().post_pos()
-	var cands := p.find(["side:service_post"])
-	if not cands.is_empty():
-		await p.go_to_point(cands[0])
-	else:
-		await p.run_to(at, 1.4)
+	await p.run_to(at, 1.4)
 	LJ.face(v, at)
 	for _i in 60:
 		await _frames(1)
@@ -517,11 +513,12 @@ func _journey_walk() -> void:
 		"regard %d -> %d, charge %s" % [regard0, _regard(rid), str(_sv().charge(v.local_slot))])
 	await _close_cards()
 	var g: Dictionary = {}
-	for _i in 900:                                      # the watch was told: a guard takes the warrant and comes
-		await _frames(1)
+	for _h in 3:                                        # the watch was told: within the hour a guard takes the warrant
 		g = v.session.deeds.arrest_goal(v.local_slot)
 		if not g.is_empty():
 			break
+		await _flagon("wait_hour")
+	g = v.session.deeds.arrest_goal(v.local_slot)
 	_ok("WATCH", "a guard of the watch is after him", not g.is_empty(), str(g))
 	await _close_cards()
 	var before := _st().duplicate(true)

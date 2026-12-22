@@ -891,7 +891,7 @@ func _journal(slot: int, title: String, body: String) -> void:
 func post_pos() -> Vector3:
 	var wb := _wb()
 	var yard := (wb._yard_pos() - ValleyWarBand.MUSTER_OFFSET) if wb != null else ValleyWarBand.YARD_FALLBACK
-	var off: Array = ServiceTerms.sub("post").get("offset_from_yard", [13.0, 0.0, 7.5])
+	var off: Array = ServiceTerms.sub("post").get("offset_from_yard", [17.0, 0.0, 9.5])
 	var p := yard + Vector3(float(off[0]), float(off[1]), float(off[2]))
 	p.y = _ground(p.x, p.z, yard.y)
 	return p
@@ -1086,7 +1086,7 @@ func _spec_serving(slot: int, st: Dictionary, name: String) -> Dictionary:
 		choices.append(_row("desert", W("desert"), W("desert_hint") % [int(st.owed), ServiceTerms.desert_fine(int(st.bounty), mult)]))
 	choices.append(_row("leave", W("leave")))
 	return {"title": W("title"), "subtitle": W("subtitle") % [name, String(st.realm_name)],
-		"body": W("serving_body") % [name, String(st.realm_name), ServiceTerms.rank_word(rank), String(st.realm_name), int(st.end)] + W("serving_war") % _war_line(war),
+		"body": W("serving_body") % [_cap(ServiceTerms.rank_word(rank)), String(st.realm_name), int(st.end), name] + W("serving_war") % _war_line(war),
 		"facts": facts, "choices": choices}
 
 

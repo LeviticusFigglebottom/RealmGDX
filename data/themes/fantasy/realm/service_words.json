@@ -30,7 +30,7 @@
     "war.out": "At war with %s. Its host is %d strong; no enemy host is in the field yet.",
     "war.near": "At war with %s: %d men against %d, %.1f km apart. The drum may beat any day.",
     "signed": "You put your hand to the roll of %s for %d days and take %d copper. You are a footman at %d copper a day; answer the roll here by day %d.",
-    "serving_body": "\"%s,\" says %s, and finds your name. \"%s of %s, until day %d.\"",
+    "serving_body": "\"%s in the host of %s, until day %d,\" %s reads from the roll.",
     "serving_war": " %s",
     "fact.rank": "Your rank",
     "fact.owed": "Pay due", "fact.owed_v": "%d copper",

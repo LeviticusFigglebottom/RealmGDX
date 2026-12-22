@@ -6,7 +6,7 @@
   "pay_mult": 1.0,
   "post": {
     "doc": "Where the serjeant stands: offset_from_yard from the training yard's centre; the key works within reach_m.",
-    "offset_from_yard": [13.0, 0.0, 7.5],
+    "offset_from_yard": [17.0, 0.0, 9.5],
     "reach_m": 2.4,
     "kit": {"gear_kit": "sergeant", "archetype": "arming_sword", "tier": "iron", "shield": ""},
     "banner_rgb": [0.2, 0.32, 0.62]
