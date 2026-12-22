@@ -84,7 +84,8 @@ static func kinds_for_type(t: String) -> Array[String]:
 ## C03 a stock row is malformed (id, words, price > 0, qty [lo, hi] lo <= hi); C04 an effect key is unknown;
 ## C05 an act is malformed (id, label, chance p in 0..1, win and lose lists); C06 hours out of 0..24;
 ## C07 a duplicate stock or act id in one kind; C08 a wealth table is not four rows; C09 a crisis id is not in
-## crisis_order; C10 fewer than two fun acts.
+## crisis_order; C10 fewer than two fun acts; C13 a law deed that is not a deed kind (PeopleEnums.DEED_KINDS), or a
+## standing deed that is neither a deed kind nor a FactionLedger.DEED_ALIASES key.
 static func validate(top_doc: Dictionary = {}, kind_docs: Dictionary = {}) -> Array[String]:
 	if top_doc.is_empty():
 		top_doc = top()
@@ -170,6 +171,11 @@ static func _check_effects(id: String, aid: String, list_v: Variant) -> Array[St
 		var ek := String((e_v as Dictionary).keys()[0])
 		if not (ek in EFFECT_KEYS):
 			out.append("C04 %s: act %s uses unknown effect %s" % [id, aid, ek])
+		var ev := String((e_v as Dictionary)[ek]) if ek in ["law", "standing"] else ""
+		if ek == "law" and not PeopleEnums.DEED_KINDS.has(StringName(ev)):
+			out.append("C13 %s: act %s law deed %s is not a deed kind" % [id, aid, ev])
+		if ek == "standing" and not PeopleEnums.DEED_KINDS.has(StringName(ev)) and not FactionLedger.DEED_ALIASES.has(ev):
+			out.append("C13 %s: act %s standing deed %s is not a deed kind or alias" % [id, aid, ev])
 	return out
 
 

@@ -22,7 +22,7 @@
   {"role": "keeper", "shift": "day", "n": 1},
   {"role": "hand", "shift": "day", "n": [0, 1]}
  ],
- "hours": {"open": 8, "close": 18},
+ "hours": {"open": 7, "close": 18},
  "stock": [
   {"id": "trail_bread", "words": "a loaf of trail bread", "price": 4, "qty": [6, 14], "use": {"eat": {"nutrition": 35.0}}},
   {"id": "lamp_oil", "words": "a flask of lamp oil", "price": 6, "qty": [3, 8], "use": {"buff": {"id": "lit_lamp", "label": "Oil for the lamp", "hours": 12}}},
@@ -68,7 +68,7 @@
   "hint": "Easier when the shop is busy. Get caught and the whole town hears.",
   "chance": {"p": 0.55, "friend_bp": 0, "busy_bp": 1500,
    "win": [{"steal": 1}],
-   "lose": [{"friend": -45}, {"law": "theft"}, {"fame": -3}],
+   "lose": [{"friend": -45}, {"law": "Theft"}, {"fame": -3}],
    "win_text": "Nobody saw. Probably.",
    "lose_text": "\"Thief!\" The keeper has you by the wrist."}
  },
@@ -78,7 +78,7 @@
   "hint": "Your right as the town's lord. They will pay, and remember.",
   "rank_min": 3,
   "once_per_day": true,
-  "effects": [{"till_take": 0.2}, {"friend": -8}, {"standing": "tax_collected"}],
+  "effects": [{"till_take": 0.2}, {"friend": -8}, {"standing": "civic_service"}],
   "text": "The keeper counts out the levy without a word."
  },
  "friend": {

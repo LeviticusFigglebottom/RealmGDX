@@ -580,7 +580,7 @@ func apply_effects(lv: Node, b: Dictionary, st: Dictionary, effs: Array) -> Arra
 				if nd != null and nd.has_method(&"note_work"):
 					nd.call(&"note_work", slot, 0.6, float(v))
 			"sleep":
-				ok = bool(ValleyOrientation.sleep_until_morning(lv).get("ok", false)) if lv.has_method(&"get_node") else false
+				ok = _sleep(lv, slot, b)
 			"cure":
 				var r: Variant = s.call(&"submit_sim_command", slot, &"cure_disease", {"remedy_id": String(v)}) if s.has_method(&"submit_sim_command") else {}
 				ok = r is Dictionary and bool((r as Dictionary).get("ok", false))
@@ -620,6 +620,27 @@ func apply_effects(lv: Node, b: Dictionary, st: Dictionary, effs: Array) -> Arra
 				pass
 		done.append({"key": k, "value": v, "ok": ok})
 	return done
+
+
+## The one way to sleep (docs/cloud/z/OWNERS.md): the surfaces' rest, then the living clock to first light
+## (ValleyOrientation.after_rest), then the needs' night (ValleyNeeds.after_sleep), then the sleep autosave, as the
+## Flagon's room does. The bed was paid for by the act or row that named this effect.
+func _sleep(lv: Node, slot: int, b: Dictionary) -> bool:
+	var s: Object = lv.get(&"session")
+	var sf: Object = s.get(&"surfaces") if s != null else null
+	if sf == null or not bool(sf.call(&"has_player", slot)):
+		return false
+	var before := int((sf.call(&"player_state", slot) as Dictionary).get("rest_count", 0))
+	sf.call(&"submit", slot, &"rest", {"kind": &"sleep", "hours": 8})
+	sf.call(&"flush")
+	ValleyOrientation.after_rest(lv, before)
+	var after := int((sf.call(&"player_state", slot) as Dictionary).get("rest_count", 0))
+	if after <= before:
+		return false
+	ValleyNeeds.of(lv).after_sleep(slot, before)
+	if lv.has_method(&"request_valley_autosave"):
+		lv.call(&"request_valley_autosave", AutosaveManager.TRIGGER_SLEEP, String(b.get("name", "")), true)
+	return true
 
 
 static func _buff_arg(v: Dictionary) -> Dictionary:
