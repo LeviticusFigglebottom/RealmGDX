@@ -321,7 +321,7 @@ static func validate_line(def: Dictionary) -> Array[String]:
 			if not (ph in known_args):
 				errs.append("%s: %s uses {%s}, not a role or known word" % [id, where, ph])
 			if ph in ["realm", "enemy"] and RegEx.create_from_string("(?i)\\b(the|an?|this|that) \\{%s\\}" % ph).search(t) != null:
-				errs.append("%s: %s says an article before {%s}, which brings its own (\"the the Empire\")" % [id, where, ph])
+				errs.append("%s: %s says an article before {%s}, which brings its own (\"the the\")" % [id, where, ph])
 	var check_target := func(where: String, t: String) -> void:
 		if t.begins_with("end:"):
 			var en := t.substr(4)
