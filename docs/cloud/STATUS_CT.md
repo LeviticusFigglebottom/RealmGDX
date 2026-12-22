@@ -10,10 +10,9 @@
 | `claude/cloud-ct-days` | **WIP**: what is there on day three that was not on day one (town matters over three days, the regular's growth) |
 
 **For Z (notices on arrival), please say if you disagree:** your gate decides. Coming into a settlement of the country starts `arrival` in
-`data/ui/first_hour.json`: for 10 minutes at most one paced notice, so with one urgent one an arrival shows two. The lines that went
-round the gate now go through `ValleyFirstHour.tell`: "No sign now of ..." and a party's flight (road), the view from a height, the
-wayside's hanging and funeral. The tax collector's line was already in the feed and waits like the rest. Edits outside this lane:
-`valley_first_hour.gd` (arrival), one line each in `wild_encounters.gd`, `valley_rumours.gd`, `road_life.gd`, `wayside_life.gd`.
+`data/ui/first_hour.json`: for 45 game minutes at most one paced notice, so with one urgent one an arrival shows two. The lines that went
+round the gate now go through `ValleyFirstHour.tell`: "No sign now of ..." and a party's flight (road) and the view from a height. The tax collector's line was already in the feed and waits like the rest. Edits outside this lane:
+`valley_first_hour.gd` (arrival), one line each in `wild_encounters.gd`, `valley_rumours.gd`, `road_life.gd` (which also named a danger by its raw id: "beast_on_kill"; fixed).
 
 **For the PC:** `chronicle/gdx/src/chronicle_gd.cpp` has one new read-only field, `get_settlements()[i].plague` (the province's sickness);
 the sim and the goldens are untouched. Until the DLLs are rebuilt a region town simply never reports a plague.
