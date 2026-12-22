@@ -80,6 +80,7 @@ static var _weapons_ordered: Array[Dictionary] = []
 static var _shields_by_id: Dictionary = {}
 static var _shields_ordered: Array[Dictionary] = []
 static var _movesets_by_family: Dictionary = {}
+static var _data_lock := Mutex.new()      # workers may ask first
 
 var owner_slot_id: int = 0
 var active_slot: int = 1
@@ -100,6 +101,12 @@ func _init(p_owner_slot_id: int = 0) -> void:
 # ==============================================================================
 
 static func _ensure_data_loaded() -> void:
+	_data_lock.lock()
+	_ensure_data_loaded_locked()
+	_data_lock.unlock()
+
+
+static func _ensure_data_loaded_locked() -> void:
 	if _data_loaded:
 		return
 	_data_loaded = true
@@ -653,6 +660,17 @@ static func _step_kind(wrow: Dictionary, step: Dictionary) -> String:
 			most = float(prof[t])
 			best = t
 	return best
+
+
+## How much more a thrust is worth than the edge the weapon's one damage number is taken from: a rapier's point is twice its
+## edge. Never less than 1 (a sword's thrust keeps the sword's number), and 1 for what is listed by its point already.
+static func point_mult(weapon_id: String) -> float:
+	var wrow := get_weapon_entry(weapon_id)
+	if not (wrow.has("thrust") and wrow.has("swing")):
+		return 1.0
+	if String(_archetype_spec(WeaponMeshFactory.map_weapon_id_to_archetype(weapon_id, wrow)).get("dmg_mode", "swing")) != "swing":
+		return 1.0
+	return maxf(1.0, _primary_weapon_damage(wrow, "thrust") / _primary_weapon_damage(wrow, "swing"))
 
 
 static func _primary_weapon_damage(wrow: Dictionary, mode: String) -> float:

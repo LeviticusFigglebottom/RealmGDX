@@ -240,6 +240,22 @@ Targets (proposed):
 - Total time: under 1 s off-thread.
 - Load: under 3 s.
 
+**What a save leaves in memory** (measured 2026-12-22, Linux headless, `tests/saves/probe_save_memory.gd`):
+
+A decoded save is about ten times its file: 4.7 MB on the disk is 37 MB decoded in the home valley, and 57 MB is
+490 MB in "A Land at War" (its quest director holds 8,243 quests, 47 MB of the file). So nobody keeps one:
+
+- The result of a save (`last_autosave_result`, `save_valley`) has an `envelope` without contents: the header, and per
+  chunk its tag, version, flags, CRC, offset and size.
+- "Is this file whole, and what is its serial?" (the ring, the next serial, the `.bak`, the check after a write) is
+  `SaveGame.check_file`: every length, flag, version and CRC, but the JSON is not decoded. Its answer is remembered
+  by the bytes (size and MD5, 32 of them, some 200 KB). A load still decodes and checks everything.
+- What `validate_file` remembers for the title and the launcher is handed to the load, not copied, and let go once a
+  journey has begun.
+- The copy of the session goes part by part as it becomes words, and is written without a second copy in between.
+
+`tests/saves/test_save_memory.gd` holds this: seven autosaves add at most 8 MB, ten saves with three F5 at most 40.
+
 **Size budget** (proposed; §15.1 already plans LZ4 per chunk above 50 MB):
 
 | Part | Budget | Notes |
@@ -375,7 +391,7 @@ folders) to a chunk.
 | `game/crime/simple_craft_sim.gd` | `LDGR` | slot | per-slot craft sessions and finished item ledger records |
 | `game/progression/progression_world.gd` | `PROG` | mixed | per-slot skills/companions/deeds/reputation + shared council votes (255) |
 | `game/scenes/valley/valley_map.gd` | `TRVL` | mixed | 2x2 km Living Valley topology, caravans, and biome seed state |
-| `game/scenes/valley/valley_session.gd` | `ENVELOPE` | - | composite Living Valley single-file Format-3 `.rlmsav` (`CHRN`, `PLYR`, `QDIR`, `TRVL`, `ECON`, `LDGR`, `PROG`, `CRIM`, `NOTB`, `VOXD`, `RSCH`, `KEYF`, `BUBL`, `GATH`, `LAIR`) |
+| `game/scenes/valley/valley_session.gd` | `ENVELOPE` | - | composite Living Valley single-file Format-3 `.rlmsav` (`CHRN`, `PLYR`, `QDIR`, `TRVL`, `ECON`, `LDGR`, `PROG`, `CRIM`, `NOTB`, `VOXD`, `RSCH`, `KEYF`, `BUBL`, `GATH`, `LAIR`). `TRVL` "home_land_seed": the seed of Belorgard's ground, decided when the journey begins (1; its own seed when the country is on) and only read afterwards; a save without it stands on the ground of its own world_seed |
 | `game/scenes/valley/valley_extended_save.gd` | `ENVELOPE` | - | Wave 6–10 extended Format-3 adapters (`VOXD` M13+gather voxels, `RSCH` Post-M14+core pillars+all 66/66 M12 sims across `InstitutionalRealmHub`/`RealmEnterpriseHub`/`RealmCivicMartialHub`/`RealmArtisansHub`/`RealmAgrarianHub`/`RealmCourtSpectacleHub`, `KEYF` EpochScrubber, `BUBL/STLH` stealth+heist, `GATH` full gather, `LAIR` lairs, `PLYR` hardship+prefs mirror) |
 | `game/world/institutions/institutional_realm_hub.gd` | `RSCH` | world | lazy facade over 12 flagship Tier-2 M12 institutional simulations (`to_dict`/`from_dict` with transactional rollback inside `ValleyExtendedSave` `RSCH`) |
 | `game/world/enterprise/realm_enterprise_hub.gd` | `RSCH` | world | lazy facade over 12 flagship Tier-2 M12 frontier/estate/craft/trade/mercenary simulations (`to_dict`/`from_dict` with transactional rollback inside `ValleyExtendedSave` `RSCH`) |
@@ -463,6 +479,7 @@ folders) to a chunk.
 | `game/core/load_trace.gd` | `none:debug-log` | - | b-load: in-memory per-phase load timing trace (`snapshot()`) |
 | `game/rig/figure/tools/face_board.gd` | `none:tooling` | - | People lane: a picture tool; writes a sheet of faces to the path given on its command line |
 | `game/tools/combat_anim/pose_dump.gd` | `none:tooling` | - | weapons lane: joint positions of a pose, binary dump to compare two trees |
+| `game/tools/combat_anim/saddle_dump.gd` | `none:tooling` | - | weapons lane: the same for a rider fighting from the saddle |
 | `game/tools/perf/title_save_notice.gd` | `none:tooling` | - | perf: plants a damaged save in a folder of its own and photographs the title |
 | `game/tools/perf/shipped_bake.gd` | `none:tooling` | - | P1 perf: writes the shipped caches' `manifest.json` at export (run by `tools/perf/bake_shipped_cache.gd` from `tools/ci/shipped_cache_check.sh`, and by `tests/prod_perf/test_shipped_cache_fresh.gd`) |
 | `game/tools/perf/load_digest_probe.gd` | `none:tooling` | - | b-load: load digest probe writing JSON report |

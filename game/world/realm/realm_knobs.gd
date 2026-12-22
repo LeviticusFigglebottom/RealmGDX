@@ -44,9 +44,17 @@ const FALLBACK := {
 }
 
 static var _defaults: Dictionary = {}
+static var _defaults_lock := Mutex.new()  # a dungeon level built on a worker asks too
 
 
 static func _schema_defaults() -> Dictionary:
+	_defaults_lock.lock()
+	var d := _defaults_locked()
+	_defaults_lock.unlock()
+	return d
+
+
+static func _defaults_locked() -> Dictionary:
 	if not _defaults.is_empty():
 		return _defaults
 	var out := FALLBACK.duplicate()

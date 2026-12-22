@@ -45,10 +45,18 @@ var _re_var := RegEx.new()
 var missing_log: Array = []       # symbols that were asked for but do not exist (lint/test aid)
 
 static var _shared: Object = null
+static var _shared_lock := Mutex.new()      # workers may ask first
 
 
 ## One grammar per process (the theme files are ~250 KB); `theme` selects data/themes/<theme>/dialogue.
 static func shared(theme: String = "") -> Object:
+	_shared_lock.lock()
+	var got := _shared_locked(theme)
+	_shared_lock.unlock()
+	return got
+
+
+static func _shared_locked(theme: String = "") -> Object:
 	if not is_instance_valid(_shared):
 		_shared = load("res://dialogue/text_grammar.gd").new(theme if theme != "" else DataPacks.active_theme())
 	return _shared
