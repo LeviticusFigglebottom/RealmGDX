@@ -342,6 +342,8 @@ $godotSuites = @(
     @{ Name = "test_story_lines"; Script = "res://tests/stories/test_story_lines.gd" },
     # Cloud MQ: the story engine on a real Chronicle: casting, one lead at a time, clocks, the world's answers, save (about 15 s).
     @{ Name = "test_story_engine"; Script = "res://tests/stories/test_story_engine.gd" },
+    # Cloud MQ: night scenes at night (through a save), the first hour's quiet, asking the innkeeper for work (about 15 s).
+    @{ Name = "test_story_hours"; Script = "res://tests/stories/test_story_hours.gd" },
     # Cloud MQ: a great line from New Journey by player commands (the Flagon, the green, the hall, the bridge, the singer, save).
     @{ Name = "test_stories_journey"; Script = "res://tests/stories/test_stories_journey.gd" },
     # Cloud MQ: bots play every branch of the seven lines in three presets, with saves, cast deaths, a year later (about 4 min).

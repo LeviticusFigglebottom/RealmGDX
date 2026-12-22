@@ -58,7 +58,7 @@
       ]
     },
     "w3": {
-      "act": 1, "at": "stones", "who": "land", "prompt": "Stand still among the stones",
+      "act": 1, "at": "stones", "hours": "dusk", "who": "land", "prompt": "Stand still among the stones",
       "title": "What the Land Says",
       "body": "Dusk at {land}. No voice. There never is. A stream that should be running is a string of puddles. Three dead starlings in a row on the stone, neat as a market stall. Then, between the trees, {stag}: white as washing, too big, too still. It looks at you the way a landlord looks at a tenant. Then it turns and walks downhill, slowly, so you can follow.",
       "journal": "At {land}: dead birds, a dry stream, and {stag}. It wants to be followed.",
@@ -108,7 +108,7 @@
       ]
     },
     "w6": {
-      "act": 2, "at": "mill", "who": "buyer",
+      "act": 2, "at": "mill", "hours": "day", "who": "buyer",
       "title": "Water at the Mill",
       "body": "The first logs from the low slope were floated down. Now they're jammed in the mill race like teeth in a bad mouth, and last night's rain is piling up behind them. The wheel groans. {buyer} stands on the bank in good boots, frowning at the water as if it owed money. \"Bad luck. Rivers are like that.\" The miller is shouting. Nobody is listening to the miller.",
       "journal": "Logs from the cut slope have jammed the mill race. The water is rising.",
@@ -158,7 +158,7 @@
       "clock": {"days": 6, "next": "w9", "text": "{buyer} stopped waiting. The crews are mustering on the green with axes."}
     },
     "w9": {
-      "act": 3, "at": "green", "who": "buyer",
+      "act": 3, "at": "green", "hours": "morning", "who": "buyer",
       "title": "The Axe Day",
       "body": "Two carts of axes and saws on the green, and men eating breakfast on them. {buyer} has a list. {farmer} has a hoe and a face like a closed door. Woodfolk stand at the edge of the green in a line, saying nothing, which is louder than saying something. \"Lovely morning for it,\" says {buyer}, to nobody. Then, to you: \"Well? Are we cutting, or are we having a meeting?\"",
       "journal": "The crews are on the green. Cut, make terms, or stand in the road.",
@@ -174,7 +174,7 @@
       ]
     },
     "w10": {
-      "act": 3, "at": "stones", "who": "land", "prompt": "Put your hand on the warm stone",
+      "act": 3, "at": "stones", "hours": "midnight", "who": "land", "prompt": "Put your hand on the warm stone",
       "title": "The Warden's Stone",
       "body": "{land} at midnight. The stone under your hand is warm, like a sleeping animal. {stag} is there, closer than before, close enough to smell: moss and iron. Nobody says anything. Then you understand anyway: somebody has to stand between the town and the wood, and listen to both, and be blamed by both. {mother} does not ask twice. You will not be thanked.",
       "journal": "At {land}, the land offers you the wood's wardenship.",

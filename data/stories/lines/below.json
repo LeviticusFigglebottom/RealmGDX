@@ -87,7 +87,7 @@
       ]
     },
     "s5": {
-      "act": 2, "at": "barrow", "who": "scholar",
+      "act": 2, "at": "barrow", "hours": "night", "who": "scholar",
       "title": "The Arch",
       "body": "The sunken arch sits in the hill like a mouth somebody forgot to close. {scholar} has brought two lamps, a ball of string and a look of deep regret. 'I wrote everything down. If neither of us comes back, someone will at least know we were wrong in an orderly way.' Cold air sighs out of the dark. Not wind. 'Tonight, or not at all. Every night we wait, more of it is awake.'",
       "journal": "Meet {scholar} at the sunken arch and go down.",
@@ -122,7 +122,7 @@
       ]
     },
     "s6": {
-      "act": 3, "at": "barrow", "who": "scholar",
+      "act": 3, "at": "barrow", "hours": "night", "who": "scholar",
       "title": "The Long Stair",
       "body": "The steps go down further than the hill is tall. The walls are carved: a crowned figure, then a body covered in sores, then a kneeling crowd, then something nobody carved with a steady hand. {scholar} reads aloud to stop shaking. 'King. Plague. Bargain. Each of them wrote what they believed, one on top of the other.' The string runs out. The lamps hiss. Below, something breathes, slow, in and out, just as {miner} said.",
       "journal": "Find the way down through the carved dark with {scholar}.",

@@ -78,7 +78,7 @@
       ]
     },
     "f4": {
-      "act": 2, "at": "mill", "who": "doubter",
+      "act": 2, "at": "mill", "hours": "day", "who": "doubter",
       "title": "The Doubter's Sum",
       "body": "{doubter} has a slate covered in chalk. 'The mill ground three hundred loaves' worth this month. {zealot} gave out five hundred at the shrine. I counted. So either two hundred loaves came from heaven, or they came from somewhere with a door.' A shrug. 'I'd love it to be heaven. Heaven doesn't bother me. Lies do. Sit up with me tonight on the shrine path and we'll see what walks up it.'",
       "journal": "Watch the shrine path all night with {doubter}.",
@@ -91,9 +91,9 @@
       ]
     },
     "f5": {
-      "act": 2, "at": "shrine", "who": "doubter",
+      "act": 2, "at": "shrine", "hours": "dawn", "who": "doubter",
       "title": "What Came Up the Path",
-      "body": "Before dawn a handcart comes up the shrine path, its wheels wrapped in sacking. Six grain sacks. The carter wears {merchant}'s colours and does not look round. {zealot} meets the cart, lays a hand on each sack, and the carter weeps and goes. {doubter} is grinning in the dark. 'There. Theft, or a bribe, or a granary hand who believes. Any of those. Not heaven.' A pause. 'Probably not heaven.'",
+      "body": "In the grey before sunrise a handcart comes up the shrine path, its wheels wrapped in sacking. Six grain sacks. The carter wears {merchant}'s colours and does not look round. {zealot} meets the cart, lays a hand on each sack, and the carter weeps and goes. {doubter} is grinning in the half-light. 'There. Theft, or a bribe, or a granary hand who believes. Any of those. Not heaven.' A pause. 'Probably not heaven.'",
       "journal": "You saw the cart on the shrine path. Decide who to tell.",
       "choices": [
         {"id": "keep", "text": "Keep it to yourself, for now.", "hint": "You hold the proof. Nobody knows you have it.",
@@ -106,7 +106,7 @@
       ]
     },
     "f5n": {
-      "act": 2, "at": "shrine", "who": "doubter",
+      "act": 2, "at": "shrine", "hours": "dawn", "who": "doubter",
       "title": "Nothing on the Path",
       "body": "The night is long and empty. Nobody comes up the shrine path. At dawn {zealot} kneels by the basket, and when the crowd arrives it is full. {doubter} has gone pale. 'I watched. You watched. I counted what went in yesterday, and nothing did.' The slate is wiped clean with a sleeve. 'I don't know what I believe. I know what I saw, and I saw nothing, and they're eating.'",
       "journal": "You saw nothing. The basket was full anyway.",

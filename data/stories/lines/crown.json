@@ -67,9 +67,9 @@
       ]
     },
     "hand": {
-      "act": 1, "at": "granary", "who": "hand", "wait_days": 0,
+      "act": 1, "at": "granary", "hours": "day", "who": "hand", "wait_days": 0,
       "title": "The Hand at the Granary",
-      "body": "{hand} is overseeing the tithe count. A man who shorted it is in the stocks nearby; the count has been perfect all morning. \"The raids. Yes.\" No heat in the voice, ever. \"{raiders} raids because {king} writes letters. {claimant} grows because {king} writes letters. I can end both. I need the claimant's camp, and I need {king} to stop flinching. You can help with one.\"",
+      "body": "{hand} is overseeing the tithe count. A man who shorted it is in the stocks nearby; the count has been perfect since first light. \"The raids. Yes.\" No heat in the voice, ever. \"{raiders} raids because {king} writes letters. {claimant} grows because {king} writes letters. I can end both. I need the claimant's camp, and I need {king} to stop flinching. You can help with one.\"",
       "journal": "{hand} keeps order at the granary, and wants to find {claimant}'s camp.",
       "choices": [
         {"id": "map", "text": "Find the claimant's camp for {hand}.",
@@ -227,7 +227,7 @@
       ]
     },
     "feast": {
-      "act": 3, "at": "mill", "who": "claimant", "wait_days": 2,
+      "act": 3, "at": "mill", "hours": "night", "who": "claimant", "wait_days": 2,
       "title": "The Night of the Feast",
       "body": "Moon on the millrace. {claimant}'s people at the mill in dark cloaks, too many to be quiet. The hall's lights burn in the distance; {king} is toasting the harvest that {raiders} burned. {claimant} hands you a key. \"The back door. A friend opens it, then you hold it. What happens inside happens.\" Lower: \"If you'd stop it, now is when.\"",
       "journal": "The rising goes tonight. {claimant} has given you the key to the hall's back door.",
