@@ -1,6 +1,7 @@
 # Result 1222_230120_weapons-foes (part 1, 23:04 UTC: dbg_p6b; test_every_foe_hurts is running)
 - branch: claude/wip-foe-hurts @ 3fcde7e3; Godot 4.8-beta5 Linux headless, own XDG_DATA_HOME
 - **The merge that turned P6B-08 red is claude/prod-home-land bf8dbfa4 (f40ab503).** 2d56f5a5 before it is green, that branch alone and everything after it is red (table in RES_1222_225055_weapons-p6b.md). It changed the ground: Belorgard now always stands on `HOME_LAND` seed 1, no longer on the journey's seed, so the wolves of the test stand on other land.
+- **P6B-08 is no foe who cannot be hurt.** The bolt never gets to the wolf: `DBG hit` is `Flora_2_3` (a plant's or rock's collider, `impact_material` stone) at (114.0, 9.38, 147.86), 0.14 m in front of the muzzle (114.0, 9.4, 148.0). The wolf stands 6 m away at z 142. The test teleports the hero to `wolf + (0, 0.2, 6)`, and on the new home land something solid stands right there. Repair in the test: pick a free place with a clear line; a player who stood behind a rock would see the same.
 
 ## dbg_p6b: the DBG lines
 ```
