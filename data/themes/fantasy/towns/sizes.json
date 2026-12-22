@@ -28,7 +28,7 @@
   "cultures": ["hearthfolk", "fjordfolk", "imperial", "clanfolk", "fenfolk", "wellfolk", "forgefolk", "hedgefolk"],
   "trades": ["farming", "herding", "fishing", "timber", "mining", "weaving", "smithing", "brewing", "trade"],
   "coast": {"types": ["wharf", "shipyard", "fishery", "sea_wall", "warehouse"], "district": "docks", "tier_min": "village"},
-  "biomes": {"coast": "coastal_cliffs", "inland": "temperate_meadow"},
+  "biome_by_shore": {"coast": "coastal_cliffs", "inland": "temperate_meadow"},
   "tiers": {
    "hamlet": {
     "wealth": [0, 1],

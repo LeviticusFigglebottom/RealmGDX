@@ -231,7 +231,7 @@ static func synth(seed: int, tier: String, i: int, opts: Dictionary = {}) -> Dic
 		"wealth": int(opts.get("wealth", RealmRng.draw_int_range(seed, ent, RealmRng.STREAM_TWN_LIFE, key + 3, N_SIZES, int(wr[0]), int(wr[1])))),
 		"culture": String(opts.get("culture", RealmRng.pick_from(cultures, seed, ent, RealmRng.STREAM_TWN_LIFE, key + 4, N_SIZES))),
 		"trade": String(opts.get("trade", RealmRng.pick_from(trades, seed, ent, RealmRng.STREAM_TWN_LIFE, key + 5, N_SIZES))),
-		"biome": String((sy.get("biomes", {}) as Dictionary).get("coast" if coast else "inland", "")), "fit": {"river": RealmRng.draw_f01(seed, ent, RealmRng.STREAM_TWN_LIFE, key + 6, N_SIZES)},
+		"biome": String((sy.get("biome_by_shore", {}) as Dictionary).get("coast" if coast else "inland", "")), "fit": {"river": RealmRng.draw_f01(seed, ent, RealmRng.STREAM_TWN_LIFE, key + 6, N_SIZES)},
 		"districts": dists, "walls": [], "buildings": bs}
 
 

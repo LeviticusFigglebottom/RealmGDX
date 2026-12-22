@@ -649,11 +649,11 @@ func _sleep(lv: Node, slot: int, b: Dictionary) -> bool:
 	var before := int((sf.call(&"player_state", slot) as Dictionary).get("rest_count", 0))
 	# The surfaces' rest needs a room lease: take one night under this business's id, its fee handed back first (the
 	# bed was paid by the act or row that named the sleep), so the one rest path runs and the law sees a lodger.
-	var inn_key := StringName(String(b.get("bid", "")))
-	sf.call(&"credit_coin", slot, int(sf.call(&"room_rate", inn_key)))  # theme-lint: ok (existing one-purse API name)
-	sf.call(&"submit", slot, &"rent_room", {"inn_id": inn_key, "nights": 1})
+	var lease_key := StringName(String(b.get("bid", "")))
+	sf.call(&"credit_coin", slot, int(sf.call(&"room_rate", lease_key)))  # theme-lint: ok (existing one-purse API name)
+	sf.call(&"submit", slot, &"rent_room", {"inn_id": lease_key, "nights": 1})  # theme-lint: ok (the surfaces' lease argument name)
 	sf.call(&"flush")
-	sf.call(&"submit", slot, &"rest", {"kind": &"sleep", "hours": 8, "inn_id": inn_key})
+	sf.call(&"submit", slot, &"rest", {"kind": &"sleep", "hours": 8, "inn_id": lease_key})  # theme-lint: ok (the surfaces' lease argument name)
 	sf.call(&"flush")
 	ValleyOrientation.after_rest(lv, before)
 	var after := int((sf.call(&"player_state", slot) as Dictionary).get("rest_count", 0))
