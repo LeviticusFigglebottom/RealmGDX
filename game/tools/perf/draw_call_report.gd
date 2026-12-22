@@ -333,7 +333,7 @@ class Runner extends RefCounted:
 				var r: Dictionary = dc.call(&"count", eye_camera((v["at"] as Vector2).x, (v["at"] as Vector2).y, v["dir"]))
 				tot.append(int(r["total"]))
 				say("  %s: %d  [%s]  shadow %s" % [v["name"], int(r["total"]), cats_line(r["by_cat"]), str(r["shadow"])])
-		var out := {"crossroads": tot, "unknown_aabb": (dc.get(&"unknown_aabb") as Array).size(), "instances": dc.call(&"size")}
+		var out := {"crossroads": tot, "unknown_aabb": (dc.get(&"unknown_aabb") as Array).size(), "unknown_names": dc.get(&"unknown_aabb"), "instances": dc.call(&"size")}
 		vw.queue_free()
 		vw = null
 		await tree.process_frame
