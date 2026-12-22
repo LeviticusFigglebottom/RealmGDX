@@ -422,7 +422,7 @@
   {"room": "orrery", "role": "guard", "species": "crystal_golem", "count": [1, 1]},
   {"room": "calling", "role": "guard", "species": "bone_cult", "count": [1, 2]},
   {"room": "circle", "role": "lair", "species": "shard_wraith", "count": [1, 2]},
-  {"room": "sanctum", "role": "boss", "species": "lich", "count": [1, 1], "escort": [1, 1], "escort_species": "bone_cult"}
+  {"room": "sanctum", "role": "boss", "species": "lich", "count": [1, 1], "escort": [0, 0], "escort_species": "bone_cult"}
  ],
  "puzzles": [
   {
