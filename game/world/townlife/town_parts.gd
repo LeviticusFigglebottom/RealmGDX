@@ -11,3 +11,4 @@ extends RefCounted
 
 static func register_all(_tl: Object) -> void:
 	pass
+	(_tl as Object).call(&"add_handler", "arena", TownArena.new())
