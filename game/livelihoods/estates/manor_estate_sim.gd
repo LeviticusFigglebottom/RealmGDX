@@ -323,10 +323,10 @@ const SEASON_RENT_MULT_BP := {
 ## Plain names, one first name each; a hire never takes a hand-written valley person's first name nor one another of
 ## the estate's retainers wears (ValleyNames, docs/cloud/x/VOICE.md section 6).
 const RETAINER_NAMES := {
-	"steward":  ["Aldwin Pellew", "Beatrice Combe", "Godfrey Ames", "Margery Tully"],
-	"cook":     ["Hester Hurst", "Simon Lyle", "Joan Rook", "Agatha Penrose"],
+	"steward":  ["Adam Pellew", "Beatrice Combe", "Godfrey Ames", "Margery Tully"],
+	"cook":     ["Hester Hurst", "Simon Lyle", "Juliana Rook", "Agatha Penrose"],
 	"watchman": ["Garrett Moss", "Ralf Kemp", "Halvard Brome", "Cora Lisle"],
-	"groom":    ["Oswin Fry", "Nan Crane", "Sybilla Hart", "Toby Ware"],
+	"groom":    ["Osmund Fry", "Nan Crane", "Isabel Hart", "Thurstan Ware"],
 }
 
 ## Authoritative Pure-Integer State Tables (ZERO floats!)
