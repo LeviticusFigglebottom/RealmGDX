@@ -8,6 +8,7 @@
 #include <limits>
 #include <mutex>
 #include <thread>
+#include "../thread_start.h"
 
 namespace nav {
 
@@ -730,8 +731,7 @@ void Graph::run_tiles(const std::vector<int> &ts, int threads, bool stands) {
 		}
 	};
 	std::vector<std::thread> th;
-	th.reserve((size_t)(threads - 1));
-	for (int k = 1; k < threads; k++) th.emplace_back(worker);
+	realm::start_workers(th, threads - 1, worker);
 	worker();
 	for (auto &t : th) t.join();
 }

@@ -328,8 +328,8 @@ static func build_tile(field: F, t: int) -> Array:
 						cls = _class[mb >> 2]
 						if cls == 0 and not lp.is_empty():
 							dr = lip_drape(lp, x_org + (float(i) + 0.5) * cs, z_org + (float(j) + 0.5) * cs)
-				if run_start >= 0 and (not has or c != run_c or nh != run_n or cls != run_cls or (cls == 0 and (mb != run_mb or dr != run_dr))):
-					_emit_riser(buf, dir, a, run_start, b, run_c, run_n, run_cls, run_mb, x_org, z_org, run_dr)
+				if run_start >= 0 and (not has or c != run_c or nh != run_n or cls != run_cls or ((cls == 0 or (cls == 1 and not lp.is_empty())) and (mb != run_mb or dr != run_dr))):
+					_emit_riser(buf, dir, a, run_start, b, run_c, run_n, run_cls, run_mb, x_org, z_org, run_dr, not lp.is_empty())
 					run_start = -1
 				if has and run_start < 0:
 					run_start = b
@@ -360,16 +360,22 @@ static func lip_drape(lp: PackedFloat64Array, x: float, z: float) -> int:
 	return 1
 
 
-static func _emit_riser(buf: _Buf, dir: int, a: int, b0: int, b1: int, c: int, nh: int, cls: int, mb: int, x_org: float, z_org: float, drape := 1) -> void:
+static func _emit_riser(buf: _Buf, dir: int, a: int, b0: int, b1: int, c: int, nh: int, cls: int, mb: int, x_org: float, z_org: float, drape := 1, land := false) -> void:
 	var cs := F.CELL
 	var top_col := _top[mb]
+	# Region pages (`land`): a step of one or two cells in turf or soil is the ground itself bending (kind + 0.25, the
+	# shader rounds it), in the colour of its own top, not a dark lip over earth: every contour was a row of dark teeth.
+	var soft := land and cls <= 1 and c - nh <= 2
 	var y_hi := c
 	var first := true
 	while y_hi > nh:
 		var y_lo := nh
 		var col: Color
 		var kind := KIND_SOIL
-		if cls == 0 and first:
+		if soft:
+			col = top_col
+			kind = _kind[mb >> 2] + 0.25
+		elif cls == 0 and first:
 			# Turf edge: one voxel of darker grass at the lip (`drape` voxels on a region page, `lip_drape`).
 			y_lo = maxi(nh, c - drape)
 			col = Color(top_col.r * 0.74, top_col.g * 0.74, top_col.b * 0.74, 1.0)
@@ -390,10 +396,12 @@ static func _emit_riser(buf: _Buf, dir: int, a: int, b0: int, b1: int, c: int, n
 			var band2 := int(floor(float(y_hi - 1) / 2.0))
 			y_lo = maxi(nh, band2 * 2)
 			col = _earth[posmod(band2, _earth.size())]
+		var um := mb if land and (soft or (cls == 0 and first)) else 0
 		first = false
 		var lo_col := col
 		if y_lo == nh:
-			lo_col = Color(col.r * 0.70, col.g * 0.70, col.b * 0.70, 1.0)   # contact shade at the foot
+			var foot := 0.88 if soft else 0.70                              # contact shade at the foot
+			lo_col = Color(col.r * foot, col.g * foot, col.b * foot, 1.0)
 		var yt := float(y_hi) * cs
 		var yb := float(y_lo) * cs
 		match dir:
@@ -401,22 +409,22 @@ static func _emit_riser(buf: _Buf, dir: int, a: int, b0: int, b1: int, c: int, n
 				var x := x_org + float(a) * cs
 				var za := z_org + float(b0) * cs
 				var zb := z_org + float(b1) * cs
-				buf.quad(Vector3(x, yt, za), Vector3(x, yt, zb), Vector3(x, yb, zb), Vector3(x, yb, za), Vector3.LEFT, col, col, lo_col, lo_col, kind, false)
+				buf.quad(Vector3(x, yt, za), Vector3(x, yt, zb), Vector3(x, yb, zb), Vector3(x, yb, za), Vector3.LEFT, col, col, lo_col, lo_col, kind, false, um)
 			1:
 				var x2 := x_org + float(a + 1) * cs
 				var za2 := z_org + float(b0) * cs
 				var zb2 := z_org + float(b1) * cs
-				buf.quad(Vector3(x2, yt, zb2), Vector3(x2, yt, za2), Vector3(x2, yb, za2), Vector3(x2, yb, zb2), Vector3.RIGHT, col, col, lo_col, lo_col, kind, false)
+				buf.quad(Vector3(x2, yt, zb2), Vector3(x2, yt, za2), Vector3(x2, yb, za2), Vector3(x2, yb, zb2), Vector3.RIGHT, col, col, lo_col, lo_col, kind, false, um)
 			2:
 				var z := z_org + float(a) * cs
 				var xa := x_org + float(b0) * cs
 				var xb := x_org + float(b1) * cs
-				buf.quad(Vector3(xb, yt, z), Vector3(xa, yt, z), Vector3(xa, yb, z), Vector3(xb, yb, z), Vector3.FORWARD, col, col, lo_col, lo_col, kind, false)
+				buf.quad(Vector3(xb, yt, z), Vector3(xa, yt, z), Vector3(xa, yb, z), Vector3(xb, yb, z), Vector3.FORWARD, col, col, lo_col, lo_col, kind, false, um)
 			3:
 				var z2 := z_org + float(a + 1) * cs
 				var xa2 := x_org + float(b0) * cs
 				var xb2 := x_org + float(b1) * cs
-				buf.quad(Vector3(xa2, yt, z2), Vector3(xb2, yt, z2), Vector3(xb2, yb, z2), Vector3(xa2, yb, z2), Vector3.BACK, col, col, lo_col, lo_col, kind, false)
+				buf.quad(Vector3(xa2, yt, z2), Vector3(xb2, yt, z2), Vector3(xb2, yb, z2), Vector3(xa2, yb, z2), Vector3.BACK, col, col, lo_col, lo_col, kind, false, um)
 		y_hi = y_lo
 
 

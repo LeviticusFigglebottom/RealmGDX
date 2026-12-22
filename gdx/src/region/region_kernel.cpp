@@ -452,8 +452,11 @@ void emit_graded(Buf &buf, const Tables &tb, int i, int j, const std::vector<flo
 	}
 }
 
-void emit_riser(Buf &buf, const Tables &tb, int dir, int a, int b0, int b1, int c, int nh, int cls, int mb, double xo, double zo, int drape) {
+void emit_riser(Buf &buf, const Tables &tb, int dir, int a, int b0, int b1, int c, int nh, int cls, int mb, double xo, double zo, int drape, bool land) {
 	const Color top = tb.top[mb];
+	// Region pages: a step of one or two cells in turf or soil is the ground itself bending (kind + 0.25, the shader
+	// rounds it), in the colour of its own top, not a dark lip over earth.
+	const bool soft = land && cls <= 1 && c - nh <= 2;
 	int y_hi = c;
 	bool first = true;
 	while (y_hi > nh) {
@@ -461,7 +464,10 @@ void emit_riser(Buf &buf, const Tables &tb, int dir, int a, int b0, int b1, int 
 		Color col;
 		double kind = KIND_SOIL;
 		int band = floordiv2(y_hi - 1);
-		if (cls == 0 && first) {
+		if (soft) {
+			col = top;
+			kind = (double)tb.kind[mb >> 2] + 0.25;
+		} else if (cls == 0 && first) {
 			y_lo = MAX(nh, c - drape);
 			col = scale(top, 0.74);
 			kind = KIND_GRASS;
@@ -477,17 +483,18 @@ void emit_riser(Buf &buf, const Tables &tb, int dir, int a, int b0, int b1, int 
 			y_lo = MAX(nh, band * 2);
 			col = tb.earth[posmod(band, (int)tb.earth.size())];
 		}
+		const int um = land && (soft || (cls == 0 && first)) ? mb : 0;
 		first = false;
-		Color lo = y_lo == nh ? scale(col, 0.70) : col;
+		Color lo = y_lo == nh ? scale(col, soft ? 0.88 : 0.70) : col;
 		double yt = (double)y_hi * CELL, yb = (double)y_lo * CELL;
 		if (dir < 2) {
 			double x = xo + (double)(a + dir) * CELL, za = zo + (double)b0 * CELL, zb = zo + (double)b1 * CELL;
-			if (dir == 0) buf.quad(V(x, yt, za), V(x, yt, zb), V(x, yb, zb), V(x, yb, za), Vector3(-1, 0, 0), col, col, lo, lo, kind, false);
-			else buf.quad(V(x, yt, zb), V(x, yt, za), V(x, yb, za), V(x, yb, zb), Vector3(1, 0, 0), col, col, lo, lo, kind, false);
+			if (dir == 0) buf.quad(V(x, yt, za), V(x, yt, zb), V(x, yb, zb), V(x, yb, za), Vector3(-1, 0, 0), col, col, lo, lo, kind, false, um);
+			else buf.quad(V(x, yt, zb), V(x, yt, za), V(x, yb, za), V(x, yb, zb), Vector3(1, 0, 0), col, col, lo, lo, kind, false, um);
 		} else {
 			double z = zo + (double)(a + dir - 2) * CELL, xa = xo + (double)b0 * CELL, xb = xo + (double)b1 * CELL;
-			if (dir == 2) buf.quad(V(xb, yt, z), V(xa, yt, z), V(xa, yb, z), V(xb, yb, z), Vector3(0, 0, -1), col, col, lo, lo, kind, false);
-			else buf.quad(V(xa, yt, z), V(xb, yt, z), V(xb, yb, z), V(xa, yb, z), Vector3(0, 0, 1), col, col, lo, lo, kind, false);
+			if (dir == 2) buf.quad(V(xb, yt, z), V(xa, yt, z), V(xa, yb, z), V(xb, yb, z), Vector3(0, 0, -1), col, col, lo, lo, kind, false, um);
+			else buf.quad(V(xa, yt, z), V(xb, yt, z), V(xb, yb, z), V(xa, yb, z), Vector3(0, 0, 1), col, col, lo, lo, kind, false, um);
 		}
 		y_hi = y_lo;
 	}
@@ -571,8 +578,8 @@ void build_tile(Buf &buf, const Grid &g, const uint8_t *own_m, const Tables &tb,
 						if (cls == 0 && lip) dr = lip_drape(tb.lip, xo + ((double)i + 0.5) * CELL, zo + ((double)j + 0.5) * CELL);
 					}
 				}
-				if (start >= 0 && (!has || c != rc || nh != rn || cls != rcls || (cls == 0 && (mb != rmb || dr != rdr)))) {
-					emit_riser(buf, tb, dir, a, start, b, rc, rn, rcls, rmb, xo, zo, rdr);
+				if (start >= 0 && (!has || c != rc || nh != rn || cls != rcls || ((cls == 0 || (lip && cls == 1)) && (mb != rmb || dr != rdr)))) {
+					emit_riser(buf, tb, dir, a, start, b, rc, rn, rcls, rmb, xo, zo, rdr, lip);
 					start = -1;
 				}
 				if (has && start < 0) { start = b; rc = c; rn = nh; rcls = cls; rmb = mb; rdr = dr; }
