@@ -1,0 +1,138 @@
+{
+ "id": "alchemist",
+ "doc": "Glassware, a reek of sulphur and a keeper with singed eyebrows. Sells tinctures, elixirs and things in stoppered bottles that should not be shaken; rents the bench by the day to anyone who brings herbs or can buy them. Buys luxury goods (salts, quicksilver, rare earths) and iron for the furnace.",
+ "types": ["alchemist", "apothecary", "mystery_sanctum"],
+ "frontage": true,
+ "districts": ["noble", "market", "temple", "craft"],
+ "tier_min": "town",
+ "rarity": 0.4,
+ "needs": {"wealth_min": 1},
+ "why": "{town} is rich and curious enough to keep a furnace burning for questions nobody else asks.",
+ "words": {
+  "noun": "alchemist",
+  "verb": "Enter",
+  "names": ["{owner}'s Athanor", "The Green Lion", "The Philosopher's Alembic", "{owner}, Artist of Fire", "The Crucible", "The Sign of the Ouroboros"],
+  "greet": ["\"Close the door — draughts ruin the calcination.\"", "\"Don't breathe near the blue flask. Don't breathe much at all, really.\"", "\"Solve et coagula. Also, buy something.\"", "\"Ah, a seeker! Or a customer. I prefer customers.\""],
+  "crisis": {
+   "siege": "\"They want fire that burns on water. I want quicksilver. Neither of us is getting our wish.\"",
+   "fire": "\"It was NOT my furnace. Probably.\"",
+   "plague": "\"Vinegar of the four thieves, at triple the price, and worth it.\"",
+   "famine": "\"I cannot turn lead into bread. Gold, maybe, on a good day. Not bread.\"",
+   "war": "\"The general wants a powder that goes bang. I have one. Stand back.\"",
+   "unrest": "\"The mob thinks I poisoned the well. I poison nothing I am not paid to.\""
+  }
+ },
+ "staff": [
+  {"role": "alchemist", "shift": "day", "n": 1},
+  {"role": "furnace tender", "shift": "always", "n": 1},
+  {"role": "assistant", "shift": "day", "n": [0, 1]}
+ ],
+ "hours": {"open": 10, "close": 20},
+ "stock": [
+  {"id": "vigour_elixir", "words": "an elixir of vigour, faintly fizzing", "price": 18, "qty": [2, 5], "use": {"buff": {"id": "vigour", "label": "Fizzing with vigour", "hours": 6}, "heal": 0.1}},
+  {"id": "red_tincture", "words": "a red tincture that closes wounds", "price": 26, "qty": [1, 4], "use": {"heal": 0.45}},
+  {"id": "cats_eye", "words": "a vial of cat's-eye drops for the dark", "price": 14, "qty": [2, 5], "use": {"buff": {"id": "night_eyes", "label": "Eyes like a cat's", "hours": 8}}},
+  {"id": "fire_salts", "words": "a pouch of fire salts that light in the wet", "price": 9, "qty": [3, 8], "use": {"buff": {"id": "lit_lamp", "label": "Fire salts in your pouch", "hours": 24}, "keep": "fire_salts"}},
+  {"id": "universal_purge", "words": "the universal purge in a blue bottle", "price": 40, "qty": [1, 3], "use": {"cure": "apothecary_purge"}},
+  {"id": "quicksilver", "words": "a stoppered flask of quicksilver", "price": 100, "qty": [0, 2], "use": {"good": ["luxury", 1]}}
+ ],
+ "buys": ["luxury", "iron"],
+ "buy_bp": 9000,
+ "till": [200, 450, 900, 1800],
+ "acts": [
+  {
+   "id": "rent_bench",
+   "label": "Rent the bench and brew a draught yourself (6 copper)",
+   "hint": "A day at the alembic. Bring two bunches of herbs, or the alchemist sells you some. What you brew is yours to keep or sell.",
+   "cost": 6,
+   "once_per_day": true,
+   "handler": "brew",
+   "brew": {
+    "station": "bench",
+    "recipe": "draught",
+    "material": "herbs",
+    "mode": "simple",
+    "buy_supply": true,
+    "bands": ["cloudy and weak", "fair", "clear and strong", "flawless"],
+    "bought": "The alchemist weighs out {lot} for {price} {money}.",
+    "made": "You steep, strain and stopper. {item}: {band}, worth about {worth} {money}. The bench cost you {rent}.",
+    "short_herbs": "You have no herbs to brew with, and the alchemist has none left to sell you today.",
+    "short_funds": "The herbs cost {price} {money} on top of the bench. You cannot cover both.",
+    "failed": "The flask clouds and cracks. Nothing comes of it, and the bench is not charged."
+   },
+   "effects": [{"friend": 1}, {"tire": 40.0}],
+   "text": "The alchemist clears a corner of the bench and lights the lamp under the alembic."
+  },
+  {
+   "id": "test_elixir",
+   "label": "Volunteer to taste the new elixir (paid 6 copper)",
+   "hint": "The alchemist needs a subject. Six copper either way. It might make you stronger. It might turn your tongue blue.",
+   "once_per_day": true,
+   "chance": {"p": 0.5, "friend_bp": 20,
+    "win": [{"coin": 6}, {"buff": {"id": "vigour", "label": "The new elixir works!", "hours": 12}}, {"heal": 0.2}],
+    "lose": [{"coin": 6}, {"buff": {"id": "blue_tongue", "label": "A blue tongue and hiccups", "hours": 6}}],
+    "win_text": "Warmth spreads to your fingertips. The alchemist scribbles furiously. \"Dose: correct. Subject: alive. Excellent.\"",
+    "lose_text": "Hic. Your tongue is bright blue. \"Fascinating,\" says the alchemist, and pays you."}
+  },
+  {
+   "id": "transmutation",
+   "label": "Stake 10 copper on the great transmutation",
+   "hint": "Your coin goes in the crucible with the lead. If the work succeeds, you share the gold. It rarely does. It's a show worth watching anyway.",
+   "cost": 10,
+   "once_per_day": true,
+   "chance": {"p": 0.22, "friend_bp": 0,
+    "win": [{"coin": 35}, {"fame": 2}, {"rumour": true}],
+    "lose": [{"buff": {"id": "singed", "label": "Singed eyebrows", "hours": 12}}],
+    "win_text": "The melt glows, flashes — and there, a bead of something yellow and bright. The alchemist weeps and pays you three times over.",
+    "lose_text": "A green flash, a bang, and a smell like eggs. Your coin is now part of the ceiling."}
+  }
+ ],
+ "thief": {
+  "id": "pocket_vial",
+  "label": "Pocket a stoppered vial while the alchemist stirs",
+  "hint": "Some of these are worth a fortune. Some of them explode. The furnace tender never sleeps.",
+  "chance": {"p": 0.4, "friend_bp": 0, "busy_bp": 500,
+   "win": [{"steal": 1}],
+   "lose": [{"friend": -55}, {"law": "Theft"}, {"fame": -3}, {"buff": {"id": "singed", "label": "Singed by a cracked vial", "hours": 12}}],
+   "win_text": "Into the coat, gently, gently. It's warm.",
+   "lose_text": "The vial cracks in your fist. Smoke, shouting, and the furnace tender's tongs at your throat."}
+ },
+ "lord": {
+  "id": "licence_fee",
+  "label": "Demand the alchemist's licence fee",
+  "hint": "Fire-work inside the walls needs the lord's licence. Yours to grant, and to charge for.",
+  "rank_min": 3,
+  "once_per_day": true,
+  "effects": [{"till_take": 0.2}, {"friend": -10}, {"standing": "Threaten"}],
+  "text": "The alchemist signs, pays, and mutters something that may be a formula or a curse."
+ },
+ "friend": {
+  "id": "private_formula",
+  "label": "Ask to be shown a private formula",
+  "hint": "For a trusted friend: the elixir the alchemist keeps for themself.",
+  "min_friend": 50,
+  "once_per_day": true,
+  "effects": [{"buff": {"id": "vigour", "label": "The alchemist's own elixir", "hours": 24}}, {"heal": 0.3}, {"keep": "formula_page"}],
+  "text": "A page torn from the notebook, and a sip from a flask with no label. \"Never write it down. Oh — I just did.\""
+ },
+ "wealth": [
+  {"price_bp": 9500, "stock_bp": 6000, "drop": ["quicksilver", "universal_purge"], "add": [{"id": "smelling_salts", "words": "a twist of smelling salts", "price": 4, "qty": [3, 8], "use": {"heal": 0.05, "buff": {"id": "alert", "label": "Sharp as salts", "hours": 2}}}]},
+  {"price_bp": 10000, "stock_bp": 10000},
+  {"price_bp": 12000, "stock_bp": 12000, "add": [{"id": "aqua_vitae", "words": "a flask of aqua vitae", "price": 22, "qty": [1, 4], "use": {"drink": 20.0, "heal": 0.2, "buff": {"id": "warmed", "label": "The water of life", "hours": 6}}}]},
+  {"price_bp": 14000, "stock_bp": 13000, "drop": ["fire_salts"], "add": [{"id": "golden_draught", "words": "a draught of potable gold", "price": 90, "qty": [1, 2], "use": {"heal": 0.8, "buff": {"id": "vigour", "label": "Potable gold", "hours": 48}}}, {"id": "phoenix_ash", "words": "a pinch of so-called phoenix ash", "price": 120, "qty": [0, 1], "use": {"good": ["luxury", 1], "keep": "phoenix_ash"}}]}
+ ],
+ "culture": {
+  "latin": {"add": [{"id": "theriac_pill", "words": "a gilded theriac pill", "price": 30, "qty": [1, 3], "use": {"cure": "apothecary_purge", "heal": 0.15}}], "words": {"greet": ["\"As the ancients wrote: by fire, by water, by patience. Mostly by fire.\""]}},
+  "fey": {"drop": ["quicksilver"], "add": [{"id": "glamour_drop", "words": "a drop of glamour in a seed-pearl", "price": 35, "qty": [1, 2], "use": {"buff": {"id": "glamoured", "label": "Faintly glamoured", "hours": 12}}}], "words": {"greet": ["\"Iron makes my teeth ache. Leave your knife at the door and step into the green light.\""]}},
+  "forgefolk": {"price_bp": 9500, "add": [{"id": "blasting_powder", "words": "a keg of blasting powder", "price": 45, "qty": [1, 2], "use": {"keep": "blasting_powder"}}], "words": {"greet": ["\"Powder for the mines, salts for the smelt. We leave gold-making to the dreamers.\""]}},
+  "wellfolk": {"add": [{"id": "sweet_water", "words": "a vial of distilled sweet water", "price": 6, "qty": [3, 8], "use": {"drink": 60.0, "heal": 0.05}}]}
+ },
+ "crisis": {
+  "siege": {"price_bp": 15000, "stock_bp": 6000, "drop": ["quicksilver"]},
+  "fire": {"stock_bp": 4000, "hours": {"open": 12, "close": 16}},
+  "plague": {"price_bp": 18000},
+  "famine": {"price_bp": 11000},
+  "war": {"price_bp": 14000, "stock_bp": 6000},
+  "unrest": {"hours": {"open": 12, "close": 17}}
+ }
+}
