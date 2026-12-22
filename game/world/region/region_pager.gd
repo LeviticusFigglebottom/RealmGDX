@@ -159,7 +159,7 @@ var stats := {"commit_us_max": 0, "step_max": "", "blocks_live": 0, "loaded": 0,
 var _frame_bytes := 0                 # buffers uploaded this frame
 var _up_batch: Array = []             # this frame's uploads
 var _up_task := -1                    # the last frame's uploads, at work on a worker
-const _SHOWS: Array[StringName] = [&"_step_show", &"_step_quad_show", &"_step_site_commit"]
+const _SHOWS: Array[StringName] = [&"_step_show", &"_step_quad_show", &"_step_site_place", &"_step_site_commit"]
 const _UPLOADS: Array[StringName] = [&"_step_upload", &"_step_site_upload"]
 # Steps that end the frame's steps: reading a prefab's surface back makes the GPU wait for everything before it
 # (a stall on a real card, a copy headless), so one a frame and nothing after it.
