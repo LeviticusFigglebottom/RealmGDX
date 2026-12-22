@@ -725,10 +725,10 @@ func _seek_edge(before: Vector3, want: Vector3, jumps: bool, dt: float) -> void:
 		var key := SwimController.actor_key(slot, actor_id)
 		_wet_level = float((swim_controller.state_of(key) if slot >= 0 else swim_controller.npc_state_of(actor_id)).get("water_y", -INF))
 		_wet_at = global_position
-	elif _wet_level > -INF and (is_on_floor() and global_position.y > _wet_level - 0.05 or global_position.distance_to(_wet_at) > CLIMB_WET_M):
+	elif _wet_level > -INF and (is_on_floor() and global_position.y > _wet_level + SwimController.CLIMB_EDGE or global_position.distance_to(_wet_at) > CLIMB_WET_M):
 		_wet_level = -INF
 	var flat := Vector3(want.x, 0.0, want.z)
-	var low := _wet_level > -INF and global_position.y < _wet_level - 0.05
+	var low := _wet_level > -INF and global_position.y < _wet_level + SwimController.CLIMB_EDGE
 	if not low or flat.length() < 0.1 or is_down() or swim_vertical < -0.05:
 		_push_t = 0.0
 		return

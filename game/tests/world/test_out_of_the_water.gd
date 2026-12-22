@@ -21,6 +21,7 @@ const PLACES: Array[Vector2] = [
 	Vector2(-119.7, 90.8), Vector2(-69.4, 5.9), Vector2(-73.8, 9.1), Vector2(-85.6, 19.3), Vector2(-93.2, 29.7), Vector2(-135.4, 141.4),
 ]
 const PLATE_KG := 45.0
+const ASIDE: Array[float] = [1.5, -1.5, 2.6, -2.6]
 const FEET_M := 1.07
 const MOST_S := 40.0
 const OVER_M := 0.3                 # so far over the water he must stand: a shoal at a bank's foot is no way out
@@ -71,12 +72,10 @@ func _go(to: Vector2, level: float, over := OVER_M) -> Dictionary:
 	var i := 0
 	while i < int(MOST_S * 60.0):
 		var d := to + beyond - Vector2(_a.global_position.x, _a.global_position.z)
-		# held for eight seconds he tries a little to one side, then to the other, as anybody does before a pile
-		if i % 480 == 479 and climbs == 0:
-			aside = -signf(aside) * 1.1 if aside != 0.0 else 1.1
-		if i % 480 == 120:
-			aside *= 0.999
-		d = d.rotated(aside if i % 480 < 120 else 0.0)
+		# held for eight seconds he swims to one side for three, then to the other, as anybody does under a jetty
+		if i % 480 == 0 and i > 0:
+			aside = ASIDE[mini(i / 480 - 1, ASIDE.size() - 1)]
+		d = d.rotated(aside if i % 480 < 180 else 0.0)
 		_lv.player_ctrl.cam_yaw = atan2(-d.x, -d.y)
 		_lv.player_ctrl.cam_pitch = -0.09
 		await physics_frame
@@ -85,7 +84,7 @@ func _go(to: Vector2, level: float, over := OVER_M) -> Dictionary:
 			climbs += 1
 		was = _a.climbing()
 		dry = dry + 1 if not _wet() and _a.is_on_floor() and _a.global_position.y > level + over else 0
-		if d.length() < 0.3 or dry > 20:
+		if d.length() < 0.3 or dry > 6:
 			break
 	Input.action_release(&"move_forward")
 	await _wait(25)

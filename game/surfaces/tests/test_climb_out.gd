@@ -9,6 +9,7 @@ extends SceneTree
 ##   CO6  staying down still drowns; in open water plate still sinks him
 ##   CO7  weight makes it slower and costs wind; an empty wind does not forbid it
 ##   CO8  from wading depth, and from a bank the water query calls dry though it lies under the water's level
+##   CO10 from a shoal at the water's edge he reaches as high as a standing man, no higher
 ##   CO9  planted: without the rule he stays in the water at the very same landing
 ##   godot --headless --path game --script res://surfaces/tests/test_climb_out.gd
 
@@ -93,6 +94,15 @@ func _go(a: RigActor, s: float, jump := false, dive := false) -> Dictionary:
 		r.breath = minf(float(r.breath), float(_swim.state_of(a.slot).get("breath", 100.0)))
 		await physics_frame
 	return r
+
+
+## Holds the stick east all the time, climb after climb, until he stands well over the water.
+func _go_on(a: RigActor, s: float) -> void:
+	for _i in int(s / DT):
+		a.move_dir = Vector3(1, 0, 0) if a.climbing() or a.global_position.y < WATER + 0.5 else Vector3.ZERO
+		a.face_yaw = PI * 0.5
+		a.tick(DT)
+		await physics_frame
 
 
 func _stands(a: RigActor, y: float) -> bool:
@@ -180,6 +190,17 @@ func _run() -> void:
 		var a := _man(x, 0.0, WATER - 0.7, 2.5)
 		await _go(a, 5.0)
 		_ok("CO8", _stands(a, WATER + 0.5), "wading%s: stands at %.2f over the water" % [", the shore called dry" if dry else "", a.global_position.y - WATER])
+
+	# a shoal a hand over the water, a metre wide, and a bank behind it: 1.4 m can be climbed from there, 1.9 m cannot
+	_swim.water_query = func(p: Vector3) -> float: return WATER if p.y < WATER and p.x < x - 1.0 else -INF
+	for high: float in [1.4, 1.9]:
+		x += 20.0
+		_pond(x, 0.1 + high)
+		_box(Vector3(x - 1.0, 0, -4), Vector3(x, WATER + 0.1, 4))
+		await physics_frame
+		var a := _man(x, 0.0, WATER - 1.07, 3.0)
+		await _go_on(a, 8.0)
+		_ok("CO10", _stands(a, WATER + 0.1 + high) == (high < 1.5), "from a shoal, a bank %.1f m over it: stands at %.2f over the water" % [high, a.global_position.y - WATER])
 
 	x += 20.0
 	_swim.water_query = func(p: Vector3) -> float: return WATER if p.y < WATER and p.x < x else -INF

@@ -9,34 +9,43 @@ var _level := 0.0
 
 
 func _belorgard(_ai: AiDirector) -> void:
-	_find_bank()
+	await _find_bank()
 	print("CLIMB: from %s to the bank %s, the water at %.2f" % [_from, _bank, _level])
 	if _from == Vector2.INF:
 		return
+	_hour(12.5)
 	for a: Array in [[&"tp", 0.0], [&"side", 0.0], [&"fp", 0.0], [&"side", 45.0]]:
 		await _climb(a[0], a[1])
 
 
-## A bank 0.4 to 0.9 m over deep water, by the valley's own river.
+## The first wall by the valley's own river he can climb straight up out of deep water, by the game's own rule.
 func _find_bank() -> void:
+	var spots := []
 	for c: Vector2 in _world.landscape.river_spline:
-		for k in 24:
-			var way := Vector2.from_angle(TAU * float(k) / 24.0)
-			var last := -INF
+		for k in 16:
+			var way := Vector2.from_angle(TAU * float(k) / 16.0)
 			for r in range(2, 60):
 				var q := c + way * float(r) * 0.25
 				var g: float = _world.ground_y_at(q.x, q.y)
 				var w: float = _world.query_water_y(Vector3(q.x, g, q.y))
-				if is_finite(w) and w - g > 1.2:
-					last = w
-					continue
-				if last > -INF and g > last + 0.4 and g < last + 0.9:
-					_level = last
-					_bank = q
-					_from = q - way * 2.0
-					return
-				if last == -INF or g > last + 0.9:
+				if not is_finite(w) or w - g < 1.1:
+					var back := q - way * 0.45
+					var gb: float = _world.ground_y_at(back.x, back.y)
+					if g > w + 0.4 and w - gb > 1.1:
+						spots.append([back, way, w])
 					break
+	print("CLIMB: ", spots.size(), " walls over deep water")
+	for s: Array in spots:
+		var at: Vector2 = s[0]
+		_world.teleport_player(_rider, Vector3(at.x, float(s[2]) - 1.05, at.y))
+		await physics_frame
+		var way: Vector2 = s[1]
+		var e := SwimController.edge_over(_rider, Vector3(way.x, 0.0, way.y), s[2], RigActor.RADIUS)
+		if not e.is_empty() and float(e.rise) > 1.5 and float(e.rise) < 1.95:
+			_level = s[2]
+			_bank = at + way * 0.5
+			_from = at - way * 1.2
+			return
 
 
 func _climb(eye: StringName, kg: float) -> void:
@@ -56,15 +65,15 @@ func _climb(eye: StringName, kg: float) -> void:
 		root.add_child(cam)
 	var n := 0
 	var over := -1
-	for i in 900:
+	for i in 700:
 		_rider.move_dir = Vector3(d.x, 0.0, d.y) if over < 0 else Vector3.ZERO
 		if cam != null:
 			var c := _rider.global_position + Vector3(0.0, 1.0, 0.0)
 			cam.look_at_from_position(c + Vector3(-d.y, 0.25, d.x) * 3.4 - Vector3(d.x, 0.0, d.y) * 0.6, c)
 			cam.current = true
 		await process_frame
-		if _rider.climbing() or over >= 0 or _rider.is_on_wall():
-			if i % 5 == 0:
+		if _rider.climbing() or over >= 0:
+			if i % 4 == 0:
 				await RenderingServer.frame_post_draw
 				root.get_texture().get_image().save_jpg(_out.path_join("%s_%02d_%02d.jpg" % [eye, int(kg), n]), 0.9)
 				n += 1
