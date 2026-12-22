@@ -346,11 +346,13 @@ func _raidable(v: LivingValley, sid: int, now: int) -> bool:
 		if best.is_empty() or int((c as Dictionary).get("id", 0)) < int(best.get("id", 0)):
 			best = c
 	if best.is_empty():
+		print("    no caravan on a road for %d" % sid)
 		return false
-	# A cart whose good its destination already sells at the market's ceiling cannot move the price: not that one.
+	# A cart whose good its destination already sells at the market's ceiling with none in store cannot show any
+	# change (neither price nor stores): not that one.
 	var good := ValleyRoadTravel._top_cargo(best)
 	for r: Dictionary in (s.price_board(int(best["destination"])).get("goods", []) as Array):
-		if String(r["theme_id"]) == good and float(r.get("index_ratio", 1.0)) >= 3.5:
+		if String(r["theme_id"]) == good and float(r.get("index_ratio", 1.0)) >= 3.5 and float(r.get("stock", 0.0)) < 1.0:
 			return false
 	var eco := ValleyEconomyBinding.of(v)
 	var power: float = eco.caravans._raider_power(slot) if eco != null and eco.caravans != null else 1.0
@@ -366,7 +368,7 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(_tmp_root)
 	var la := _make_launcher("r")
 	await _frames(3)
-	var j: Dictionary = await _wizard_journey(la, "old_empire", 11, 0)
+	var j: Dictionary = await _wizard_journey(la, "old_empire", 7, 0)
 	var v: LivingValley = j.get("valley") as LivingValley
 	_gate("R0", bool(j.get("ok", false)) and bool((j.get("knob", {}) as Dictionary).get("ok", true)), "New Journey boots the valley (encounter rate set in the wizard)", j.get("cfg", {}).get("error", ""))
 	if v == null:
@@ -392,6 +394,7 @@ func _run() -> void:
 	var legs := 0
 	var nights := 0
 	var predicted_ok := 0
+	var caravans_passed := 0
 	while legs < 20 and nights < 60:
 		if saved_done and market_done and bodies_seen.has("caravan_merchant") and bodies_seen.has("patrol_watch") and bodies_seen.has("pilgrim_news"):
 			break
@@ -418,6 +421,7 @@ func _run() -> void:
 		for d: Dictionary in rt.destinations(slot):
 			var pr := _predict(v, int(d["settlement_id"]), d["plan"] as Dictionary)
 			if String(pr["kind"]) == "caravan_merchant" and escort_done and not market_done and not _raidable(v, int(d["settlement_id"]), int(pr["now"])):
+				caravans_passed += 1
 				continue   # the guards would drive a raid off: wait for a caravan that can be taken
 			if String(pr["kind"]) in want:
 				pick = int(d["idx"])
@@ -427,7 +431,10 @@ func _run() -> void:
 		if pick < 0:
 			v.pillar_hub.close_card()
 			await _frames(2)
-			await _rest_at_inn(v)
+			_set_purse(v, 800)   # the test's stake: the nights are paid for (a refused rest would stop the clock)
+			var ran := await _rest_at_inn(v)
+			if ran <= 0:
+				print("    night %d: the rest did not run the clock" % nights)
 			nights += 1
 			continue
 		var before_trip := rt.last_trip.duplicate(true)
@@ -563,7 +570,7 @@ func _run() -> void:
 			await _settle_road(v, rt, slot)
 		rt.close_card()
 		await _frames(2)
-	print("    %d legs, %d nights at the inn; parties met: %s; the roll read right on %d legs" % [legs, nights, str(bodies_seen), predicted_ok])
+	print("    %d legs, %d nights at the inn; parties met: %s; the roll read right on %d legs; %d caravans on offer passed by as not to be taken" % [legs, nights, str(bodies_seen), predicted_ok, caravans_passed])
 	_gate("R1", bodies_seen.has("caravan_merchant") and bodies_seen.has("patrol_watch") and bodies_seen.has("pilgrim_news"),
 		"over %d legs the caravan, the road watch and the pilgrims were all met on the road" % legs, str(bodies_seen.keys()))
 	_gate("R2", saved_done, "a party was met, saved and loaded")

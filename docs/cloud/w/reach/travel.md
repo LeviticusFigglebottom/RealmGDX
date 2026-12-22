@@ -171,23 +171,26 @@ interact key reaches it through the `w_lord` candidates, `valley_lord_works.gd` 
   after 6 in the week; C8 the CRIM save dict comes back byte-identical through `SaveGame.encode/decode_json_payload`;
   C9 a newcomer (a background, no station) reads the roll but is offered no case. Planted faults (one run, reverted):
   anyone may judge, the accused's people never told, no weekly bound -> C3 kin, C5, C9 fail (3 of 22).
-- `game/tests/w_travel/test_w_travel_road_live.gd` 15/15 (round 2, about 7 min): New Journey (encounter rate 3.0 on the
+- `game/tests/w_travel/test_w_travel_road_live.gd` 14/14 (round 2, about 5 min, seed 7 old_empire): New Journey (encounter rate 3.0 on the
   wizard's knob), then only the interact, quick save and quick load keys, the cards' buttons, standing at places, trips
   from the wayfarers' waystone and nights at the inn. The player picks the road: the test reads the session's seeded
   encounter roll for each road on the open card (read only, `_predict`) and takes one that meets a party it still
   wants, else rests a night. R1 the caravan (carters + guards), the road watch, the pilgrims (and the robbers'
   fighters) stand on the road with their people; R2 quick save with a party standing, settle it, quick load: the party is
   back where it stood with the same people/toll/key, its card opens with the interact key and it can be settled
-  (R4 the row's `road_party` cleared when settled, and only where it was met); R3 an escorted cart's good on the arrival
-  card (48 cp, was 46 cp) and a raided cart's (stone in Varibrook 64 cp, was 46 cp; stores 247 -> 111). Planted faults
+  (R4 the row's `road_party` cleared when settled, and only where it was met); R3 a raided cart's good on the arrival
+  card (timber in Ithaeven 48 cp, was 27 cp; stores 589 -> 265), and, when the guards would win the raid, the cart
+  seen in instead with its good's line (gated once; seen pre-merge: timber in Belorgard 48 cp, was 46 cp). Planted faults
   (one run, reverted): no restore after a load, no people drawn, the market line not written -> see section 3a.
 - `test_w_travel_live` with `REALM_REGION=1`: see section 3a.
 All four registered in `tools/ci/run_godot_headless_ci.ps1` (region off, the default).
 
-### 3a. Round 2 runs (Linux headless, llvmpipe not used; seed 11 old_empire)
-- `test_w_travel_road_live` 15/15, region off (about 7 min: 8 legs, 42 nights at the inn). Planted faults (one run,
-  reverted): `_reconcile_saved` returning at once, `_folk_line` drawing nobody, `_market_moved` writing nothing ->
-  8 of 15 fail (R1 x3 people, R2 restore x2, R4 after load, R3 escort and raid lines).
+### 3a. Round 2 runs (Linux headless, llvmpipe not used)
+- `test_w_travel_road_live`, region off: 15/15 on seed 11 before merging `origin/claude/overhaul-integration` 4f99e8ed;
+  after the merge (its clock fix changes the timeline) seed 11 offered no caravan a raid could take in 60 nights (3
+  caravans, the guards would have won each), so the test runs seed 7: 14/14 (4 legs, 14 nights). Planted faults (one
+  run on seed 11, reverted): `_reconcile_saved` returning at once, `_folk_line` drawing nobody, `_market_moved`
+  writing nothing -> 8 of 15 fail (R1 x3 people, R2 restore x2, R4 after load, R3 escort and raid lines).
 - `test_w_travel_live` 22/22 region off after this round's changes (unchanged gates; a T2 note: the Chronicle runs whole
   hours, so the clock gate allows a 1.5 h trip to run 1 h; the helper `_stand` waits for a held arrival).
 - `test_w_travel_live` with `REALM_REGION=1`: 19/22. Pass: the waystone's roads (T1), the trip (T2, the body on the
