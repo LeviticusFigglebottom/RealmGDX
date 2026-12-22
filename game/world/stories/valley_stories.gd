@@ -332,6 +332,8 @@ func card_spec(lv: Node) -> Dictionary:
 		var en: Dictionary = (def.get("endings", {}) as Dictionary).get(String(run.get("ending", "")), {})
 		if not en.is_empty():
 			body = (body + "\n\n" if body != "" else "") + e.fmt(slot, run, String(en.get("text", "")))
+		if body == "" and String(run.get("state", "")) == "refused":
+			body = StoryEngine.word("refused_done")  # play: a "no" with no words of its own left the card blank
 		return {"title": e.fmt(slot, run, String(en.get("title", def.get("title", "")))) if not run.is_empty() else "", "subtitle": String(def.get("title", "")),
 			"body": body, "choices": [_choice("close", StoryEngine.word("leave"))], "show_hints": true}
 	var st := e.stage_of(run)
