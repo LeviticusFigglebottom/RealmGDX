@@ -312,14 +312,14 @@ func _animals(d: Dictionary) -> void:
 	var w_noon := A.weights(d, "temperate_meadow", 12.0, "summer")
 	var w_night := A.weights(d, "temperate_meadow", 23.0, "summer")
 	var w_dawn := A.weights(d, "temperate_meadow", 6.0, "summer")
-	_gate("WA1", float(w_night.get("fox", 0)) > float(w_noon.get("fox", 0)) and float(w_dawn.get("deer", 0)) > 2.0 * float(w_noon.get("deer", 0)) and not w_night.has("birds"),
+	_gate("WA1", float(w_night.get("fox", 0)) > float(w_noon.get("fox", 0)) and float(w_dawn.get("deer", 0)) > 2.0 * float(w_noon.get("deer", 0)) and not w_night.has("songbird"),
 		"by hour: foxes by night, deer at dawn, no songbirds in the dark", "fox %.2f/%.2f deer %.2f/%.2f" % [w_night.get("fox", 0), w_noon.get("fox", 0), w_dawn.get("deer", 0), w_noon.get("deer", 0)])
 	var sp := A.weights(d, "temperate_meadow", 12.0, "spring")
 	var su := A.weights(d, "temperate_meadow", 12.0, "summer")
 	var winter_deer := A.draw({"animals": {"species": {"deer": d["animals"]["species"]["deer"]}}}, "mixed_forest", 6.0, "winter", 11, 0, 1)
 	var summer_deer := A.draw({"animals": {"species": {"deer": d["animals"]["species"]["deer"]}}}, "mixed_forest", 6.0, "summer", 11, 0, 1)
-	_gate("WA2", float(sp["birds"]) > 2.0 * float(su["birds"]) and int(winter_deer["count"]) == int(summer_deer["count"]) + 2 and String(winter_deer["line"]).contains("winter"),
-		"by season: migrating birds in spring, winter herds larger and nearer the road", "birds %.2f/%.2f, deer %d/%d" % [sp["birds"], su["birds"], winter_deer["count"], summer_deer["count"]])
+	_gate("WA2", float(sp["songbird"]) > 2.0 * float(su["songbird"]) and int(winter_deer["count"]) == int(summer_deer["count"]) + 2 and String(winter_deer["line"]).contains("winter"),
+		"by season: migrating birds in spring, winter herds larger and nearer the road", "birds %.2f/%.2f, deer %d/%d" % [sp["songbird"], su["songbird"], winter_deer["count"], summer_deer["count"]])
 	var meadow := A.weights(d, "temperate_meadow", 18.0, "autumn")
 	var deep := A.weights(d, "deepwood", 18.0, "autumn")
 	_gate("WA3", float(meadow["rabbit"]) > float(deep["rabbit"]) and float(deep["boar"]) > float(meadow["boar"]), "by biome: rabbits on the meadow, boar in the deepwood")

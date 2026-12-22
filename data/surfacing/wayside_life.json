@@ -283,6 +283,14 @@
     "rumour_funeral": "They buried {dead} out by {road}.",
     "seasons": {"spring": "Spring", "summer": "Summer", "autumn": "Autumn", "winter": "Winter"}
   },
+  "looks": {
+    "doc": "Placeholder looks (no theme colours in code): the trace markers' colour by trace kind, the camp fire's light, and the crowd rig role each scene role is dressed as (NpcAssembler roles).",
+    "fire_light": [1.0, 0.6, 0.3],
+    "smoke": {"colour": [0.55, 0.53, 0.5, 0.35], "amount": 10, "amount_thick": 24, "lifetime_s": 6.0},
+    "marker_default": [0.18, 0.15, 0.13],
+    "markers": {"battle": [0.33, 0.28, 0.2], "plague": [0.33, 0.28, 0.2], "abandoned_field": [0.45, 0.4, 0.25]},
+    "rig_roles": {"pilgrim": "priest", "mourner": "priest", "guard": "guard", "default": "commoner"}
+  },
   "animals": {
     "doc": "Part 3. The mean: one animal sighting (a herd or one beast crossing the road ahead, or a flock going over) every quiet_m + extra_m of road walked outside the town at the knob's 1 (about 300 m), never closer than floor_m, at most max_live crossings at a time. A check every check_m comes up with p = knob * activity * check_m / extra_m (p <= max_check_p); activity is the sum of the species' weights for this biome, hour and season over norm, clamped to activity_band. Winter herds come nearer the roads (winter_activity), dawn and dusk are the crossing hours. A crossing herd is placed ahead_m along the road and side_m to one side and walks across (WildlifeHerds.add_crossing); it then grazes there and flees from the player, riders, carts, noise and arrows like any herd of WildlifeHerds. It goes after lifetime_s or leave_m behind. The knob is the journey override travel.wildlife (0..3).",
     "knob_key": "travel.wildlife",
@@ -333,7 +341,7 @@
         "season_count": {"spring": 1},
         "words": {"name": "rabbit", "plural": "rabbits", "one": "a rabbit"},
         "season_lines": {"spring": "Young rabbits everywhere on the verge, too new to be afraid.", "summer": "Rabbits feeding on the verge, white scuts bobbing.", "autumn": "Rabbits at the field edge, fat on the gleanings.", "winter": "A rabbit or two out on the snow, close to the burrows."}},
-      "birds": {"body": "birds", "count": [6, 12], "speed": [5.0, 7.0], "flock": true,
+      "songbird": {"body": "birds", "count": [6, 12], "speed": [5.0, 7.0], "flock": true,
         "biomes": {"temperate_meadow": 1.0, "mixed_forest": 0.8, "birch_hills": 0.8, "deepwood": 0.5},
         "hours": {"dawn": 1.4, "dusk": 1.0, "day": 1.0, "night": 0.0},
         "seasons": {"spring": 1.6, "summer": 0.6, "autumn": 1.6, "winter": 0.4},

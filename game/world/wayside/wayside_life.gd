@@ -259,7 +259,7 @@ func animals_near(lv: Node, pos: Vector3, radius_m: float) -> Array:
 		if a.pos.distance_to(p2) > radius_m:
 			continue
 		if not herds.has(a.herd):
-			herds[a.herd] = {"id": "herd:%d" % a.herd, "species": a.species, "pos": Vector3(a.pos.x, a.y, a.pos.y), "count": 0,
+			herds[a.herd] = {"id": "herd:%d" % a.herd, "kind": a.species, "species": a.species, "pos": Vector3(a.pos.x, a.y, a.pos.y), "count": 0,
 				"state": ["graze", "wary", "flee"][clampi(a.state, 0, 2)], "crossing": a.cell == -1}
 		herds[a.herd]["count"] = int(herds[a.herd]["count"]) + 1
 	var out: Array = herds.values()
@@ -349,6 +349,10 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 
 
 # ------------------------------------------------------------------ the card
+
+static func _looks() -> Dictionary:
+	return WaysideModel.doc().get("looks", {}) as Dictionary
+
 
 static func _trace_doc(tk: String) -> Dictionary:
 	return ((WaysideModel.doc().get("traces", {}) as Dictionary).get("kinds", {}) as Dictionary).get(tk, {})
@@ -671,9 +675,12 @@ func _make_body(lv: Node, sc: Dictionary) -> Dictionary:
 	var d := WaysideModel.doc()
 	if String(sc["kind"]) == "trace":
 		_trace_marker(root, String(sc["trace_kind"]))
-	elif bool(sc["fire"]):
+	if String(sc["kind"]) == "charcoal" or bool(sc["fire"]) or String(sc["trace_kind"]) == "burned_camp":
+		_smoke(root, String(sc["kind"]) == "charcoal")
+	if bool(sc["fire"]):
 		var fire := OmniLight3D.new()
-		fire.light_color = Color(1.0, 0.6, 0.3)
+		var fl: Array = _looks().get("fire_light", [1, 1, 1])
+		fire.light_color = Color(float(fl[0]), float(fl[1]), float(fl[2]))
 		fire.light_energy = 1.6
 		fire.omni_range = 7.0
 		fire.position = Vector3(0, 0.5, 0)
@@ -681,19 +688,46 @@ func _make_body(lv: Node, sc: Dictionary) -> Dictionary:
 	return {"root": root, "rigs": [], "anims": [], "looks": [], "key": _res_key, "doc": d.get("version", 1)}
 
 
+## A column of smoke (a charcoal clamp's thick and slow, a camp fire's thin): one CPUParticles3D, a few quads.
+func _smoke(root: Node3D, thick: bool) -> void:
+	var sm: Dictionary = _looks().get("smoke", {})
+	var p := CPUParticles3D.new()
+	p.name = "Smoke"
+	p.amount = int(sm.get("amount_thick", 24)) if thick else int(sm.get("amount", 10))
+	p.lifetime = float(sm.get("lifetime_s", 6.0))
+	p.direction = Vector3.UP
+	p.spread = 12.0
+	p.gravity = Vector3(0.25, 0.35, 0.0)
+	p.initial_velocity_min = 0.3
+	p.initial_velocity_max = 0.6
+	p.scale_amount_min = 0.6
+	p.scale_amount_max = 1.8 if thick else 1.0
+	var qm := QuadMesh.new()
+	qm.size = Vector2(0.8, 0.8)
+	var mat := StandardMaterial3D.new()
+	var cv: Array = sm.get("colour", [0.5, 0.5, 0.5, 0.35])
+	mat.albedo_color = Color(float(cv[0]), float(cv[1]), float(cv[2]), float(cv[3]))
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	qm.material = mat
+	p.mesh = qm
+	p.position = Vector3(0, 0.6, 0)
+	root.add_child(p)
+
+
 func _trace_marker(root: Node3D, tk: String) -> void:
 	var mi := MeshInstance3D.new()
 	var bm := BoxMesh.new()
-	var col := Color(0.18, 0.15, 0.13)
 	match tk:
 		"battle", "plague":
 			bm.size = Vector3(1.0, 0.35, 2.0)
-			col = Color(0.33, 0.28, 0.2)
 		"abandoned_field":
 			bm.size = Vector3(4.0, 0.1, 3.0)
-			col = Color(0.45, 0.4, 0.25)
 		_:
 			bm.size = Vector3(2.2, 0.25, 2.2)
+	var cv: Array = (_looks().get("markers", {}) as Dictionary).get(tk, _looks().get("marker_default", [0.2, 0.2, 0.2]))
+	var col := Color(float(cv[0]), float(cv[1]), float(cv[2]))
 	mi.mesh = bm
 	mi.position = Vector3(0, bm.size.y * 0.5, 0)
 	var mat := StandardMaterial3D.new()
@@ -709,12 +743,13 @@ func _fill_body(lv: Node, b: Dictionary, sc: Dictionary, rigs: CrowdRigFactory) 
 		return
 	var culture := StringName(String((lv.get(&"world") as Object).get(&"culture_id"))) if lv.get(&"world") != null else &"hearthfolk"
 	var mat := RigBake.material()
+	var rr: Dictionary = _looks().get("rig_roles", {})
 	for i in range(rs.size(), cast.size()):
 		var c: Dictionary = cast[i]
 		var rid := "wayside:%s:%d" % [String(sc["id"]), i]
 		var pid := RealmRng.hash_string(rid) & 0xffffff
 		rigs.request(rid, {person_seed = _seed(lv) * 6151 + pid, lineage_seed = pid + 1, culture = culture,
-			role = &"priest" if String(c["role"]) in ["pilgrim", "mourner"] else (&"guard" if String(c["role"]) == "guard" else &"commoner"),
+			role = StringName(String(rr.get(String(c["role"]), rr.get("default", "")))),
 			wealth = &"common", sex = &"m" if (pid & 1) == 0 else &"f", age_band = &"child" if bool(c["child"]) else &"adult"},
 			{culture = culture, wealth = &"common", variety = 1.0, gore = "off"})
 		var got := rigs.take(rid, mat, null)

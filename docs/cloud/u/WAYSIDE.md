@@ -89,7 +89,7 @@ lead: append `travel.wayside_life` and `travel.wildlife` (float 0..3, default 1)
 | `game/world/wayside/wayside_model.gd` (`WaysideModel`) | pure: `sites_for`, `scenes`, `density`, `traces_from`, `fill` |
 | `game/world/wayside/wayside_animals.gd` (`WaysideAnimals`) | pure: `weights`, `activity`, `due`, `draw` |
 | `game/world/wayside/wayside_log.gd` (`WaysideLog`) | per-slot saved state (GameSession subsystem `wayside`, PLYR, slot) |
-| `game/world/wayside/wayside_life.gd` (`WaysideLife`) | the ValleyLife provider `"wayside"`: facts from the world, scenes, rigs, prompts, card, choices, rumours, crossings, `features_near`, `animals_near` |
+| `game/world/wayside/wayside_life.gd` (`WaysideLife`) | the ValleyLife provider `"wayside"`: facts from the world, scenes, rigs, prompts, card, choices, rumours, crossings, `features_near`, `animals_near` (one row per herd or flock: `id` "herd:N", `kind` = species, `pos`, `count`) |
 
 Randomness: RealmRng only (`STREAM_TRV_ENCOUNTER` for scenes keyed by a salted hash of the site and the 2-hour block;
 `STREAM_MON_SPAWN` for animals keyed by the slot's check counter and sighting id). Determinism: the same seed, day and
@@ -142,6 +142,37 @@ Old Empire seed 11 New Journey (starts 18:00, day 0). Valley x, z in metres.
    Placeholder markers only: they want real props (PC look lane).
 7. **Deer crossing.** Walk the mill road or the switchback at dawn (05-08) in autumn with `travel.wildlife` 3: a herd
    trots across 25-30 m ahead; walk at them and they bolt.
+
+## Look spec for the PC (owner's note: voxels are the base, not a limit)
+
+Built here, cheap and in lane: a fire light (warm OmniLight3D, 7 m) at every camp lit at night and at the charcoal
+clamp; a smoke column (one CPUParticles3D of 10-24 billboard quads, colour from `looks.smoke`) over charcoal clamps
+(thick, slow), lit camps (thin) and burned camps; people in real crowd rigs with different poses per person (never two
+neighbours in the same pose: poses cycle through each kind's list, offsets and facings differ by a seeded jitter);
+crossing animals trot at their own species' speed (deer 3.2-4.4 m/s in a staggered file, boar 2.6-3.6, rabbits
+zig-zag, birds and crows lift and fly over), and once across they amble and graze with WildlifeHerds' own per-species
+gaits. Everything else is for the PC's look lanes:
+
+- **Trace markers** are placeholder boxes. Wanted: grave mounds (smoothed earth, a split shield on a post, a few
+  crows), a burned croft (charred posts with finer cells, ash ground, one beam still smoking for a fresh raid), a
+  plague cross cut in a gatepost (lime-white threshold), torn fences, a broken wagon half in the ditch, a flood line on
+  stones. Detail by distance: mound silhouettes from 90 m, the shield and post from 20 m, the carved year at 3 m.
+- **The camp fire**: flames as a few animated emissive quads with flicker on the light (energy 1.2-1.8, 6-9 Hz noise),
+  embers drifting up; by day a cold ring of stones with a thin thread of smoke.
+- **The charcoal clamp**: a turf-covered dome (smoothed mesh, not cubes), smoke leaking from vents at its foot, a glow
+  through cracks at night. The collier's rake.
+- **Field work**: tools in hand (hoe, scythe, sheaf) as rig props; stooks in autumn, cut swathes in summer, furrows in
+  spring as a ground decal.
+- **Washing at a ford**: linen on the stones (cloth with a little sway), a wet sheen on the flat rocks, a basket.
+- **The fair**: trestle stalls with awnings of different cloths (no two neighbours alike), a fiddler on a barrel,
+  bunting, a cart; FestivalVoxelBuilder's `harvest_maypole_square` could stand at the fair's junction on fair days.
+- **The hanging**: a cart under the gallows beam (the gallows vignette already stands), a rope with secondary motion,
+  the crowd facing it; at dusk the body is gone and a crow sits on the beam.
+- **Animals**: a stag with antlers in the autumn rut (WildlifeHerds draws `deer` only; the creature library has `stag`),
+  fawns smaller than hinds in spring (no per-animal scale yet), a winter coat; songbird flocks in migration as a long
+  ragged skein high up. Owls and bats need bodies (the library has `bat`; WildlifeHerds needs its frames).
+- **Cost**: per scene within 95 m: its rigs (1-10, built one a frame by the shared factory), one light at night, one
+  particle emitter; at most 64 people in the valley at once and only those within 95 m are built.
 
 ## Not done / limits
 
