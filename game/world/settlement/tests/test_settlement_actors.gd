@@ -225,9 +225,6 @@ func _run() -> void:
 		var d2 := _director(w2, 10.0 * 60.0)
 		(w2.players[0] as Viewer).position = v.position
 		d2.tick(0.05)
-		while d2.settlements.towns.any(func(t: SettlementCrowd.Town) -> bool: return t.waking):      # its people come over a few frames
-			d2.tick(0.0)
-			OS.delay_msec(1)
 		var same := true
 		for m: float in [7.0 * 60.0 + 20.0, 10.0 * 60.0 + 30.0, 18.0 * 60.0 + 10.0]:
 			var r1 := sc.roster_at(m)

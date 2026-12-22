@@ -78,6 +78,9 @@ var _sun_alt_deg: float = 0.0
 var _night_t: float = 0.0
 var _sun_energy_now: float = 0.0
 var _amb_energy_now: float = 0.0
+## The light and air of the place under ground a player is in (a site dungeon kind's mood, data themes/.../moods.json:
+## ambient, fog, vfog); {} keeps the common underground look. Read when the biome is an underground one.
+var interior_mood: Dictionary = {}
 var _fog_on_now: bool = false
 var _fog_dens_now: float = 0.0
 var _vfog_on_now: bool = false
@@ -558,6 +561,18 @@ func _apply_lighting(hour_f: float) -> void:
 		vfog_dens = 0.014 if w_state == "fog" else 0.006
 		vfog_albedo = Color("#263446")
 		vfog_emiss = Color("#050810")
+		if interior_mood.has_all(["ambient", "fog", "vfog"]):
+			var im: Array = interior_mood["ambient"]
+			env.ambient_light_color = Color.html(String(im[0]))
+			amb_energy = float(im[1])
+			im = interior_mood["fog"]
+			fog_col = Color.html(String(im[0]))
+			fog_dens = float(im[1])
+			env.background_color = fog_col.darkened(0.5)
+			im = interior_mood["vfog"]
+			vfog_albedo = Color.html(String(im[0]))
+			vfog_dens = float(im[1])
+			vfog_emiss = vfog_albedo * 0.10
 	else:
 		env.background_mode = Environment.BG_SKY
 		env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY

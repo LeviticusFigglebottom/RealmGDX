@@ -202,10 +202,11 @@ func tick(dt: float, viewers: Array) -> void:
 		var want := SettlementPeople.lod(tw.rec, viewers, DROP_M if tw.live else LIVE_M) == "live"
 		if want and not tw.live:
 			# P1 perf: a city's street graph is laid on a worker and its residents come a few a frame: some 60 people
-			# and 30 streets in one frame was a hitch as a rider neared the walls. With nothing drawn, all at once.
+			# and 30 streets in one frame was a hitch as a rider neared the walls. With nothing drawn, or a caller that asked
+			# for no threads (threaded_rigs false: the checks), all at once.
 			if not tw.waking:
 				_wake_begin(tw)
-			if _wake_some(tw, WAKE_US if visuals else -1):
+			if _wake_some(tw, WAKE_US if visuals and _rigs != null and _rigs.threaded else -1):
 				changed = true
 		elif not want and (tw.live or tw.waking):
 			changed = changed or tw.live

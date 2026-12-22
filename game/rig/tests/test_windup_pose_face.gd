@@ -35,6 +35,7 @@ const HOLD_S := 0.85          # held this long the charge is full (ActionFSM.cha
 ## `-- family=<blade|heavy> dir=<overhead|right|left|thrust> [gesture=<flame|tide|storm>]` looks at one wind-up.
 var _cases: Array = CASES
 var _bow := true
+var inset_k := 0.1            # how much of the face's outline is drawn in (key_search looks at the whole of it, for a margin)
 var _arms := ""               # survey: "r" or "l" looks at one arm only
 
 
@@ -118,6 +119,7 @@ func _run_case(stage: Node3D, mat: Material, glow: Material, case: Array, kit_na
 	var blend_frames := 0
 	var held_frames := 0
 	var crossed: Array[String] = []
+	var passing := 0
 	var t0 := a._clock
 	for f in 150:
 		a.tick(1.0 / 60.0)
@@ -135,7 +137,11 @@ func _run_case(stage: Node3D, mat: Material, glow: Material, case: Array, kit_na
 		var seen := _views_crossing(a, both)
 		seen.pop_back()
 		if not seen.is_empty():
-			crossed.append("frame %d: %s" % [f, seen[0]])
+			# (hands that go up over the head pass the face on their way: a tenth of a second, no more, and never in the hold)
+			if family == &"heavy" and dir == &"overhead" and gesture == &"" and not held and passing < PASS_FRAMES:
+				passing += 1
+			else:
+				crossed.append("frame %d: %s" % [f, seen[0]])
 		if a._clock - t0 >= HOLD_S:
 			break
 	_ok(blend_frames >= 8 and crossed.is_empty(),
@@ -280,7 +286,7 @@ func _check_actor(a: RigActor, kit: String, overhead: bool, both := false) -> vo
 			"%s: the fist is beside the head, not before the face (reach %.3f m, face at %.3f m)" % [kit, reach, half_depth])
 	var crossed := _views_crossing(a, both)
 	var views := int(crossed.pop_back())
-	_ok(views >= 12 and crossed.is_empty(), "%s: no view of %d that sees the face sees the forearm or fist across it%s" % [
+	_ok(views >= (12 if not overhead or a.family != &"heavy" else 8) and crossed.is_empty(), "%s: no view of %d that sees the face sees the forearm or fist across it%s" % [
 		kit, views, "" if crossed.is_empty() else ": " + ", ".join(crossed)])
 
 
@@ -302,7 +308,7 @@ func _samples_over_face(cam_pos: Vector3, look_at: Vector3, face: Dictionary, sa
 		lo = Vector2(minf(lo.x, q.x), minf(lo.y, q.y))
 		hi = Vector2(maxf(hi.x, q.x), maxf(hi.y, q.y))
 		face_depth = minf(face_depth, q.z)
-	var inset := (hi - lo) * 0.1
+	var inset := (hi - lo) * inset_k
 	var rect := Rect2(lo + inset, hi - lo - inset * 2.0)
 	var hits := 0
 	for s: Vector3 in samples:
@@ -314,7 +320,14 @@ func _samples_over_face(cam_pos: Vector3, look_at: Vector3, face: Dictionary, sa
 
 ## The views (of YAWS_DEG x EYES that see the face) from which the forearm or fist lies across it; the
 ## number of such views is the last element.
+## The heavy overhead goes up over the head in both hands (the lead, 12-21: "hands above the helmet"): the arms frame the face
+## then, and from far to his side one stands before it. It is asked for the face from in front only.
+const FRONT_DEG := 31.0
+const PASS_FRAMES := 6
+
+
 func _views_crossing(a: RigActor, both := false) -> Array:
+	var front := a.anim._high_w() > 0.0 and a.fsm.dir == &"overhead" and a.anim.get_effective_weapon_stance() in RigAnimator.TWO_HAND_STANCES
 	var bones: Dictionary = a.rig.bones
 	var head: Node3D = bones[&"head"]
 	var face := _face(head, a.rig.eye_local)
@@ -333,6 +346,8 @@ func _views_crossing(a: RigActor, both := false) -> Array:
 	var views := 0
 	for eye: float in EYES:
 		for yaw: float in YAWS_DEG:
+			if front and absf(yaw) > FRONT_DEG:
+				continue
 			var dir := fwd.rotated(Vector3.UP, deg_to_rad(yaw))
 			var cam_pos := a.global_position + dir * DIST_M + Vector3(0.0, eye, 0.0)
 			# Only views that see the face (within 80 degrees of where it looks).

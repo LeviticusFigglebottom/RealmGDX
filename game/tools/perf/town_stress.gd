@@ -64,6 +64,8 @@ func _run() -> void:
 		orient.choose("hide")
 		await _seconds(0.5)
 	load("res://polish/graphics_quality.gd").call("apply_preset", "High", lv, root)
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)      # the preset turns it on
+	root.scaling_3d_scale = 1.0
 	lv.call("set_live_weather", "clear")
 	# The largest settlement of this plan.
 	var rec: Dictionary = {}
@@ -111,6 +113,13 @@ func _run() -> void:
 	var reach := spacing * (1.5 if _copies > 8 else 1.0) + radius
 	var path := PackedVector2Array([c + Vector2(-reach, -spacing * 0.25), c + Vector2(reach, -spacing * 0.25), c + Vector2(reach, spacing * 0.25),
 		c + Vector2(-reach, spacing * 0.25)])
+	if OS.get_cmdline_user_args().has("shots=1"):          # before the copies: these want the town alone
+		await load("res://tools/perf/descent_perf.gd").call("run", self, lv, world, rider)
+		await _coarse_ab(lv, world, rider, cam, c, radius, rec["arrival"], snap)
+		snap["hour"] = _hour
+		if OS.get_cmdline_user_args().has("rides=0"):         # the pictures only
+			quit()
+			return
 	await _ride("before", lv, world, rider, cam, path)
 	# The copies: sites built on a worker as the pager builds a block's sites, then added on the main thread.
 	var holder := Node3D.new()
@@ -150,11 +159,18 @@ func _run() -> void:
 			copy.add_child(res["node"] as Node3D)
 			copy.add_child(res["body"] as Node3D)
 		add_ms.append(snappedf((Time.get_ticks_usec() - ta) / 1000.0, 0.1))
-		for res: Dictionary in out:             # its collision, a shape a frame, as the pager's steps add it
+		var t_sh := Time.get_ticks_usec()
+		var t_all := Time.get_ticks_msec()
+		var n_shapes := 0
+		for res: Dictionary in out:             # its collision, 6 ms of shapes a frame (the pager has 1 ms)
 			var faces: PackedVector3Array = res["faces"]
 			for f0 in range(0, faces.size(), RegionSites.SHAPE_TRIS * 3):
 				RegionSites.add_shape(res["body"] as StaticBody3D, faces, f0)
-				await process_frame
+				n_shapes += 1
+				if Time.get_ticks_usec() - t_sh > 6000:
+					await process_frame
+					t_sh = Time.get_ticks_usec()
+		print("TOWN_STRESS copy %d: built in %.0f ms, %d collision shapes in %d ms" % [k + 1, wall, n_shapes, Time.get_ticks_msec() - t_all])
 		if crowd != null:
 			var tw := SettlementCrowd.Town.new()
 			tw.idx = crowd.towns.size()
@@ -188,27 +204,7 @@ func _run() -> void:
 			await process_frame
 	print("TOWN_STRESS build per copy (worker wall ms, sum of sites ms) %s; main-thread add ms %s" % [str(build_ms), str(add_ms)])
 	await _seconds(2.0)
-	# shots=1: the original town and the first copy from the same relative eye (the copy's buildings as variants
-	# with variants=1: their tint should read as the same houses in slightly different light, nothing more).
-	if OS.get_cmdline_user_args().has("shots=1") and not offsets.is_empty():
-		for pair: Array in [["town", Vector2.ZERO], ["copy0", offsets[0]]]:
-			var o: Vector2 = pair[1]
-			var eye2 := c + o + Vector2(-radius * 0.6, -radius * 0.6)
-			world.teleport_player(rider, Vector3(eye2.x - 3.0, world.ground_y_at(eye2.x - 3.0, eye2.y - 3.0) + 0.3, eye2.y - 3.0))
-			await _until(func() -> bool: return rg.collision_live(eye2.x, eye2.y), 30.0)
-			await _seconds(2.0)
-			cam.global_position = Vector3(eye2.x, world.ground_y_at(eye2.x, eye2.y) + 6.0, eye2.y)
-			cam.look_at(Vector3(c.x + o.x, world.ground_y_at(c.x + o.x, c.y + o.y) + 2.0, c.y + o.y))
-			cam.make_current()
-			await _seconds(1.5)
-			await _save("town_stress_%s" % pair[0])
 	await _ride("after_%d" % offsets.size(), lv, world, rider, cam, path)
-	if OS.get_cmdline_user_args().has("shots=1"):
-		await _coarse_ab(lv, world, rider, cam, c, radius, rec["arrival"], snap)
-		holder.queue_free()
-		cam.clear_current(true)
-		await _seconds(1.0)
-		await load("res://tools/perf/descent_perf.gd").call("run", self, lv, world, rider)
 	_write("town_stress.json", {"gpu": RenderingServer.get_video_adapter_name(), "town": rec["hamlet_id"],
 		"buildings": (rec["buildings"] as Array).size(), "copies": offsets.size(), "one_town": orig, "one_copy": one,
 		"build_ms": build_ms, "add_ms": add_ms, "rides": _rows})
@@ -219,7 +215,6 @@ func _run() -> void:
 ## from the edge of the town at eye height, from above, and from the road 120 and 160 m short of its arrival point at a
 ## rider's height, at noon and at dusk (most of the houses are then past RegionSites.COARSE_M).
 func _coarse_ab(lv: Node, world: ValleyWorld, rider: RigActor, cam: Camera3D, c: Vector2, radius: float, arr: Vector2, snap: Dictionary) -> void:
-	var layers := world.find_children("Variants_*", "MultiMeshInstance3D", true, false)
 	var vr := root.get_viewport_rid()
 	var out_d := (arr - c).normalized()
 	for v: Array in [["street_12", Vector2(-radius * 1.1, 6.0), 1.7, 12], ["above_12", Vector2(-radius * 1.4, -radius), 40.0, 12],
@@ -235,8 +230,13 @@ func _coarse_ab(lv: Node, world: ValleyWorld, rider: RigActor, cam: Camera3D, c:
 		cam.look_at(Vector3(tgt.x, world.ground_y_at(c.x, c.y) + 3.0, tgt.y))
 		cam.make_current()
 		await _seconds(4.0)
+		await _until(func() -> bool: return sites_live(world.region, c, radius + 60.0), 60.0)
+		var layers := world.find_children("Variants_*", "MultiMeshInstance3D", true, false)      # afresh: blocks come and go
 		for coarse: bool in [true, false]:
-			for l: MultiMeshInstance3D in layers:
+			for ln: Variant in layers:
+				if not is_instance_valid(ln):
+					continue
+				var l := ln as MultiMeshInstance3D
 				if l.visibility_range_begin > 0.0 or (l.has_meta(&"far") and coarse):
 					l.set_meta(&"far", true)
 					l.visible = coarse

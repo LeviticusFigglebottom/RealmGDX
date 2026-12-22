@@ -169,6 +169,14 @@ func begin_swing(slot: int, heavy: bool) -> Dictionary:
 	var swing_dir := StringName(String(step.get("direction", "right")))
 	if actor.fsm != null and actor.fsm.is_attack():
 		swing_dir = actor.fsm.dir           # the cut the body is playing
+	if actor.input_style == &"directional":
+		# combat.style = directional: the side matters (input_modes direction_bias; a foe's guard must meet it).
+		var wid := String(mv.get("weapon_id", ""))
+		var kin := StringName(String(CombatData.weapon(wid).get("family", mv.get("audio_family", "blade")))) if wid != "" else StringName(String(mv.get("audio_family", "blade")))
+		swing_mv["dmg_mult"] = float(swing_mv["dmg_mult"]) * CombatData.direction_bias(kin, swing_dir)
+		swing_mv["style"] = "directional"
+		swing_mv["swing"] = String(swing_dir)
+		swing_mv["windup_s"] = actor.fsm.windup_sec()
 
 	var trail: WeaponTrailVfx = host.call(&"fight_trail", slot)
 	if trail != null and is_instance_valid(trail):
