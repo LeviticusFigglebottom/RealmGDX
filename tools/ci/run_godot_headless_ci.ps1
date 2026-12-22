@@ -354,6 +354,9 @@ $godotSuites = @(
     @{ Name = "test_sk_lore"; Script = "res://tests/sk/test_sk_lore.gd" },
     # Cloud SK magic, core: a spell learned, written, readied and cast from New Journey by keys and cards.
     @{ Name = "test_sk_magic_core"; Script = "res://tests/sk/test_sk_magic_core.gd" },
+    # Cloud SK magic, bodies: what each school does to a body at its consumer (no valley), and lived from New Journey.
+    @{ Name = "test_sk_magic_bodies_keys"; Script = "res://tests/sk/test_sk_magic_bodies_keys.gd" },
+    @{ Name = "test_sk_magic_bodies"; Script = "res://tests/sk/test_sk_magic_bodies.gd" },
     @{ Name = "test_sk_magic_places"; Script = "res://tests/sk/test_sk_magic_places.gd" },
     # Cloud SK magic, foes: the rules, bodies and the bone lich without a valley; then a hedge-caster met on the road, live.
     @{ Name = "test_sk_magic_foes_keys"; Script = "res://tests/sk/test_sk_magic_foes_keys.gd" },

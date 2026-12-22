@@ -1261,7 +1261,7 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 	var kind := String(target["kind"])
 	var raw_dmg := maxf(1.0, float(params.get("raw_damage", 18.0)))
 	var ap := clampf(float(params.get("armor_pierce", 0.10)), 0.0, 0.90)
-	var armor_dr := clampf(float(target.get("armor_dr", 0.0)), 0.0, 0.85)
+	var armor_dr := clampf(float(target.get("armor_dr", 0.0)) - float(target.get("sf_bare", 0.0)), 0.0, 0.85)   # cloud SK magic: eaten armour
 	var poise_dmg := float(params.get("poise_damage", 16.0))
 	var guard_break := bool(params.get("guard_break", false))
 	var is_hs := bool(params.get("is_headshot", false))
@@ -1842,6 +1842,15 @@ func nudge_target(id: String, delta: Vector3) -> void:
 		actor.global_position = p
 
 
+## cloud SK magic: a spell stops this body for `seconds` (frozen fast). False when it is not one that can be stopped.
+func spell_stagger(id: String, seconds: float) -> bool:
+	var t: Dictionary = _targets_by_id.get(id, {})
+	if t.is_empty() or not bool(t.get("alive", false)) or String(t.get("kind", "")) in ["dummy", "stag"]:
+		return false
+	_stagger_target(t, seconds)
+	return true
+
+
 ## P3: a riposte ends the opening it punished: the target stops reeling within `left` seconds.
 func cut_stagger(id: String, left: float) -> void:
 	var t: Dictionary = _targets_by_id.get(id, {})
@@ -2136,7 +2145,7 @@ func _attack_spec(f: Dictionary) -> Dictionary:
 	var spec := {
 		"id": aid,
 		"windup_s": float(f["windup_sec"]), "active_s": float(f["active_sec"]), "recover_s": float(f["recover_sec"]),
-		"damage": float(f["attack_damage"]), "poise": float(f["attack_poise"]),
+		"damage": float(f["attack_damage"]) * float(f.get("sf_deal", 1.0)), "poise": float(f["attack_poise"]),   # sf_deal: cloud SK magic
 		"guard_break": bool(f.get("guard_break", false)),
 		"dir": "right", "heavy": false, "kind": &"swing", "seg": &"", "ranged": false,
 	}
@@ -2499,6 +2508,8 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 			if has_target and to_p.length() <= 10.0 and to_p.length() > 0.1:
 				f["yaw"] = _lerp_angle_step(float(f["yaw"]), yaw_to_p, 4.0 * dt)
 
+	if f.has("sf_pace"):
+		pos = (f["pos"] as Vector3).lerp(pos, float(f["sf_pace"]))   # cloud SK magic: a slowed body
 	pos.y = _ground_y(pos.x, pos.z, pos.y)
 	f["pos"] = pos
 
@@ -2842,6 +2853,8 @@ func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
 			w["committed"] = false
 			w["cooldown_t"] = 1.4 if role == "runner" else (3.2 if role == "alpha" else 2.4)
 
+	if w.has("sf_pace"):
+		pos = (w["pos"] as Vector3).lerp(pos, float(w["sf_pace"]))   # cloud SK magic: a slowed body
 	pos.y = _ground_y(pos.x, pos.z, pos.y)
 	w["pos"] = pos
 	w["gait_phase"] = fmod(float(w["gait_phase"]) + dt * (2.2 + move_spd * 2.4), TAU * 16.0)
@@ -2929,7 +2942,7 @@ func _fire_marksman_arrow(f: Dictionary, player_pos: Vector3) -> void:
 		aim_vel,
 		"arrow",
 		"steel",
-		float(f.get("attack_damage", 16.0)),
+		float(f.get("attack_damage", 16.0)) * float(f.get("sf_deal", 1.0)),   # cloud SK magic: a weakened arm
 		0.15,
 		9000 + _fighters.find(f)
 	)

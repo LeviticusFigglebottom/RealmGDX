@@ -66,8 +66,8 @@ ward, and a hit during the wind-up breaks it. A foe pays Will too and runs dry.
 - `SpellCraft.of(session)`: PLYR subsystem `spell_craft`. `knows(slot, "schools"|"forms", id)`, `check(slot, kind, id)`,
   `learn(...)`, `write(slot, school, form, mods)`, `forget(slot, i)`, `licensed(slot)`, `note_rot(slot)`,
   `rot_today(slot)`. The bridge asks it before anything enters the book (`ValleyM9SpellBridge.book_gate`).
-- `SpellField.of(lv)`: `strike(slot, recipe, from, to)` for a player's cast; `statuses`; `ward_turns(point, school, damage)`
-  for anything that would hurt a body behind a ward. Free runes and wards live in the bridge with site id `"world"`.
+- `SpellField.of(lv)`: `strike(slot, recipe, from, to)` for a player's cast; `statuses`; `ward_turns(point, school, damage, from)`
+  -> {final, turned, ward} for anything that would hurt a body behind a ward. Free runes and wards live in the bridge with site id `"world"`.
 - `MagicLaw.on_cast(lv, slot, recipe, pos, hit)`: called once for every spell that leaves a player's hand.
 - `FoeCaster`: wind-up, bolt and Will of a foe; its bolt lands through `RigActor.receive_hit` after `ward_turns`.
 

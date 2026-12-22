@@ -53,6 +53,16 @@
   "ward": "A wall that stands for a minute.",
   "aura": "About you, for a few breaths."
  },
+ "statuses": {
+  "burning": "Alight",
+  "chilled": "Chilled",
+  "frozen": "Frozen fast",
+  "wet": "Soaked",
+  "off_balance": "Off balance",
+  "rotted": "Armour eaten",
+  "awed": "Recoils"
+ },
+ "stilled": "The bones lie quiet. This one will not rise again.",
  "staff": "Buy a plain ash staff",
  "staff_hint": "Without a staff no spell leaves the hand. {price} {coin}.",
  "staff_bought": "The staff is yours. Take it up from your quick bar and cast with [@cast_bolt].",
@@ -76,6 +86,7 @@
   "broke": "You need {price} {coin}.",
   "known": "You know this already.",
   "book_full": "Your book holds {max} spells. Strike one out first.",
+  "cast_rot_today": "Nothing answers. Your hand has done rot's work today.",
   "rot_today": "Your hands still smell of rot. Come back tomorrow.",
   "not_here": "You cannot learn that here.",
   "unknown_school": "You have not learned that school.",

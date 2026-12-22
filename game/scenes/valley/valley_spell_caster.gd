@@ -210,9 +210,9 @@ func evaluate_ward(world_point: Vector3, incoming_substance: String, raw_damage:
 	if m9_bridge == null:
 		return {"ok": true, "warded": false, "final_damage": raw_damage}
 	var site := site_near(world_point)
-	if site == null:
-		return {"ok": true, "warded": false, "final_damage": raw_damage}
-	var res := m9_bridge.evaluate_ward_mitigation(site.site_id, site.to_local(world_point), incoming_substance, raw_damage)
+	# cloud SK magic: with no site here, the wards that stand on open ground answer (SpellField)
+	var res := m9_bridge.evaluate_ward_mitigation(site.site_id if site != null else _M9Bridge.WORLD_SITE,
+		site.to_local(world_point) if site != null else world_point, incoming_substance, raw_damage)
 	if bool(res.get("warded", false)):
 		ward_turned.emit(int(res.ward_id), world_point, res)
 	return res
@@ -293,6 +293,9 @@ func element_of(player_slot: int) -> String:
 ## (120 > 50)", "op paint not available yet (p2)"); the toast says what it means in the world.
 static func refusal_line(why: String) -> String:
 	var w := why.strip_edges().to_lower()
+	if w == "rot_today":                       # cloud SK magic: the theme's words (magic/walked.json)
+		var d: Variant = DataPacks.theme_json("magic/walked.json")
+		return String(((d as Dictionary).get("refuse", {}) as Dictionary).get("cast_rot_today", "")) if d is Dictionary else ""
 	if w.begins_with("not enough will"):
 		return "The spell fizzles: your will is spent."
 	if w.begins_with("too many cells"):
@@ -604,6 +607,8 @@ func cast(player_slot: int, world_origin: Vector3, world_point: Vector3, touch :
 	# at a cottage). A site's own MagicSystem checks the cast first, so a cast it would refuse costs nothing.
 	var pre := (magic_of[site.site_id] as MagicSystem)._validate(int(p.actor), data.spell(spell)) if site != null else _validate_free(spell)
 	if pre == "":
+		pre = _hand_refuses(player_slot, String(sp.school))   # cloud SK magic
+	if pre == "":
 		var charged := charge_will(int(p.actor), spell)
 		pre = String(charged.why)
 		out["will_over"] = float(charged.get("over", 0.0))
@@ -669,6 +674,8 @@ func cast_composed(
 	var body := site.actors.body(actor_id) if (site != null and site.actors != null) else {}
 	var pre := m9_bridge.validate_recipe(recipe, knobs, body)
 	if pre == "":
+		pre = _hand_refuses(player_slot, sub)                 # cloud SK magic
+	if pre == "":
 		var charged := _charge_will_cost(actor_id, float(recipe.get("will_cost", 1.0)), sub)
 		pre = String(charged.why)
 		out["will_over"] = float(charged.get("over", 0.0))
@@ -714,6 +721,22 @@ func cast_composed(
 		form_cast.emit(player_slot, sub, form, world_origin, world_point, out)
 	cast_submitted.emit(player_slot, out)
 	return out
+
+
+## cloud SK magic: a school that does not answer this hand today ("" = it does), asked before any Will is paid.
+func _hand_refuses(player_slot: int, school: String) -> String:
+	if school != "sanctity" or _session_w == null:
+		return ""
+	var s: Object = _session_w.get_ref()
+	var gs := s.get(&"game_session") as GameSession if s != null else null
+	var c := gs.get_subsystem(SpellCraft.SUB_NAME) as SpellCraft if gs != null else null   # (only looked at: a rig without it has no such rule)
+	return "rot_today" if c != null and c.rot_today(player_slot) else ""
+
+
+## cloud SK magic: sanctity's price: no Will comes back to this caster for `seconds`, whatever he casts meanwhile.
+func hush_will(actor_id: int, seconds: float) -> void:
+	var w := will_of(actor_id)
+	w["hushed_until"] = maxf(float(w.get("hushed_until", -1e9)), _will_t + seconds)
 
 
 func _charge_will_cost(actor_id: int, base_cost: float, substance := "") -> Dictionary:
@@ -826,6 +849,8 @@ func _regen_will(dt: float) -> void:
 		var w: Dictionary = will_of(id)   # cloud SK: will_of keeps the pool's size (mysteries.will_pool_mult)
 		# cloud SK: the caster's mysteries perks (sk_regen): how soon and how fast Will comes back.
 		var rg := sk_regen(b, _slot_of_actor(id))
+		if _will_t < float(w.get("hushed_until", -1e9)):
+			continue                             # cloud SK magic: hush_will
 		if _will_t - float(w.last_cast) >= float(rg.wait_s) and float(w.cur) < float(w.max):
 			w.cur = minf(float(w.max), float(w.cur) + float(w.max) * 0.015 * float(knobs["magic.will_regen"]) * float(rg.rate_mult) * dt)
 
