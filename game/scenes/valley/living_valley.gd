@@ -4690,10 +4690,15 @@ func _on_parry_triggered(parry_info: Dictionary) -> void:
 	_hud_last_sig = ""
 
 
+## A weapon has fallen: told by whose it was. The hero's own names the key that takes it up; a foe's (`source_id`) is only
+## said to lie there, briefly (by the body the prompt says "Search").
 func _on_loot_dropped(drop_info: Dictionary) -> void:
 	if hud != null:
 		var arch := String(drop_info.get("archetype", "weapon")).replace("_", " ").to_lower()
 		var tier := String(drop_info.get("material_tier", "steel")).replace("_", " ").to_lower()
+		if String(drop_info.get("source_id", "")) != "":
+			hud.show_toast("%s %s %s lies on the ground." % ["An" if tier.left(1) in ["a", "e", "i", "o", "u"] else "A", tier, arch], 2.0)
+			return
 		hud.show_toast("You let the %s %s fall. Press %s to take it up." % [tier, arch, preload("res://ui/kit/ui_keycap.gd").action_text(&"interact", preload("res://ui/kit/ui_keycap.gd").pad_connected())])
 
 
