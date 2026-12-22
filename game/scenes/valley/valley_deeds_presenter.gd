@@ -230,14 +230,16 @@ func open_board() -> Dictionary:
 	var choices: Array = []
 	var facts: Array = []
 	for n: Dictionary in rows.slice(0, 5):
-		var label := "%s (%s)" % [String(n.title), String(n.clock)]
+		var clock := String(n.clock)
+		if clock != "":
+			clock = clock.left(1).to_upper() + clock.substr(1) + ". "      # under the button with the offer: the button is the work's name
 		if bool(n.get("ready", false)):
 			# An errand whose goal the player carries is handed in here (ValleyErrands).
 			choices.append({"id": "turn_in:" + String(n.quest_id), "text": "Hand in: " + String(n.title), "enabled": true,
 				"hint": String(n.objective)})
 			continue
-		choices.append({"id": "accept:" + String(n.quest_id), "text": ("Accepted: " if bool(n.accepted) else "Take on: ") + label,
-			"enabled": not bool(n.accepted), "hint": String(n.offer) if String(n.offer) != "" else String(n.objective)})
+		choices.append({"id": "accept:" + String(n.quest_id), "text": ("Accepted: " if bool(n.accepted) else "Take on: ") + String(n.title),
+			"enabled": not bool(n.accepted), "hint": clock + (String(n.offer) if String(n.offer) != "" else String(n.objective))})
 	var notice := {}
 	if not bd.proclamations.is_empty():
 		var p: Dictionary = bd.proclamations[0]

@@ -54,6 +54,7 @@
     "money_word": "coppers",
     "journal_title": "On {road}",
     "fight_won": "The last of them falls. The road is quiet again.",
+    "fight_lost": "They leave you in the road and go on their way.",
     "fight_fled": "You leave the fight behind you on {road}.",
     "news_war": "They speak of {realm} at war with {enemy}.",
     "news_peace": "They say the realms are at peace, for now.",
@@ -804,6 +805,7 @@
           "bandit_cleaver"
         ],
         "kit": "sergeant",
+        "sex": "f",
         "hostile": true,
         "names": [
           "Challenger"
@@ -1522,7 +1524,7 @@
     "caravan": {"people": [[{"role": "merchant", "wealth": "wealthy"}, "ledger"], [{"role": "farmer"}, "staff"], [{"role": "guard", "gear_kit": "watch"}, "spear"]], "beside": "cart"},
     "broken_cart": {"people": [[{"role": "merchant", "wealth": "common", "sex": "m"}, "hammer"], [{"role": "farmer"}, ""]], "beside": "cart_raided"},
     "looters": {"people": [[{"role": "commoner", "gear_kit": "outlaw", "wealth": "poor"}, "sack"], [{"role": "commoner", "wealth": "poor"}, "poker"]]},
-    "cultists": {"people": [[{"role": "priest", "wealth": "poor"}, "lantern"], [{"role": "priest", "wealth": "poor"}, "staff"]]}
+    "cultists": {"robed": true, "people": [[{"role": "priest", "wealth": "poor"}, "lantern"], [{"role": "priest", "wealth": "poor"}, "staff"]]}
   },
   "names_path": "monsters/species.json",
   "fighter_kits": {
