@@ -643,6 +643,7 @@ func _ready() -> void:
 
 	_rt_mark(&"weather_quality_hud")  # P1 perf: _ready phases
 	_ready_done = true
+	_warm_spell_looks()
 	if _sweep_mode:
 		_run_test_sweep.call_deferred()
 	else:
@@ -922,7 +923,7 @@ func apply_live_weather_to_scene(opts: Dictionary = {}) -> Dictionary:
 		if session.chronicle != null:
 			hud_orchestrator.update_calendar_from_chronicle(
 				session.chronicle,
-				"Hollowbone Barrow" if _in_dungeon else session.settlement_name(),
+				dungeon_place_name() if _in_dungeon else session.settlement_name(),
 				cal_extra
 			)
 		var near_h := false
@@ -1307,7 +1308,7 @@ func _bind_hud_orchestrator() -> void:
 		"on_needs_mode": Callable(self, &"_on_orchestrator_needs_mode"),
 		"on_weather_changed": Callable(self, &"_on_orchestrator_weather_changed"),
 		"settlement_id": sid,
-		"place_name": "Hollowbone Barrow" if _in_dungeon else sname,
+		"place_name": dungeon_place_name() if _in_dungeon else sname,
 		"origin_culture": cult,
 		"settlement_culture": cult,
 		"is_dark_place": _in_dungeon,
@@ -1340,7 +1341,7 @@ func _bind_hud_orchestrator() -> void:
 				session.sync_weather_to_world("underdeep" if _in_dungeon else "", new_tick, true)
 				apply_live_weather_to_scene()
 			if hud_orchestrator != null:
-				hud_orchestrator.update_calendar_from_tick(new_tick, "Hollowbone Barrow" if _in_dungeon else session.settlement_name(), _current_calendar_weather_extra())
+				hud_orchestrator.update_calendar_from_tick(new_tick, dungeon_place_name() if _in_dungeon else session.settlement_name(), _current_calendar_weather_extra())
 			if hud != null:
 				hud.refresh(session, world, current_camera_label(), _in_dungeon)
 		)
@@ -1397,7 +1398,7 @@ func _refresh_orchestrator_context() -> void:
 	if hud_orchestrator == null or session == null:
 		return
 	var sid := session.active_settlement_id
-	var sname := "Hollowbone Barrow" if _in_dungeon else session.settlement_name(sid)
+	var sname := dungeon_place_name() if _in_dungeon else session.settlement_name(sid)
 	var cult := session.settlement_culture(sid)
 	hud_orchestrator.set_culture_context(cult, cult, _in_dungeon, false)
 	if session.chronicle != null:
@@ -1634,6 +1635,8 @@ func _process(dt: float) -> void:
 		return
 	if _in_dungeon:
 		site_dungeon_room_tick(dt)
+		site_dungeon_trap_tick()
+	_sync_form_vfx(dt)
 	if player_actor != null and is_instance_valid(player_actor):
 		var sst: Dictionary = session.swim.state_of(local_slot)
 		var hearth_w := ValleyGround.on_ground(world, ValleyWorld.SWIM_HEARTH_VOX)   # B1 readers: on the ground, not at GROUND_Y
@@ -1698,7 +1701,7 @@ func _process(dt: float) -> void:
 		if hud_orchestrator != null and session.chronicle != null:
 			hud_orchestrator.update_calendar_from_chronicle(
 				session.chronicle,
-				"Hollowbone Barrow" if _in_dungeon else session.settlement_name(),
+				dungeon_place_name() if _in_dungeon else session.settlement_name(),
 				_current_calendar_weather_extra()
 			)
 			hud_orchestrator.update_music_context(_build_valley_music_context(), 0.25)
@@ -2220,6 +2223,7 @@ func action_toggle_dungeon(restoring := false) -> void:
 			audio_bridge.set_biome_ambience("dungeon", 0.0 if is_automated_mode() else 1.0, SoundBank.DEFAULT_AMBIENCE_DB)
 		if caption_strip != null and is_instance_valid(caption_strip):
 			caption_strip.set_dark_override(true, false)
+		apply_site_mood(false)
 		apply_live_weather_to_scene()
 		_refresh_orchestrator_context()
 		if hud_orchestrator != null:
@@ -2232,7 +2236,7 @@ func action_toggle_dungeon(restoring := false) -> void:
 		_site_room = ""
 		_site_level_visited()
 		if not restoring:
-			request_valley_autosave(AutosaveManager.TRIGGER_DUNGEON_ENTRY, "Entered Hollowbone Barrow", true)
+			request_valley_autosave(AutosaveManager.TRIGGER_DUNGEON_ENTRY, "Entered %s" % dungeon_place_name(), true)
 	else:
 		var p := world.world_pos(Vector3(world.anchors.dungeon_portal))
 		world.teleport_player(player_actor, by_mouth.get("pos", p + Vector3(-1.5, 0.3, 0.0)))  # B1: out by the mouth gone in by, facing out
@@ -2245,6 +2249,7 @@ func action_toggle_dungeon(restoring := false) -> void:
 			audio_bridge.set_biome_ambience(String(world.biome_id), 0.0 if is_automated_mode() else 1.0, SoundBank.DEFAULT_AMBIENCE_DB)
 		if caption_strip != null and is_instance_valid(caption_strip):
 			caption_strip.set_dark_override(false, false)
+		apply_site_mood(false)
 		apply_live_weather_to_scene()
 		_refresh_orchestrator_context()
 		if hud_orchestrator != null:
@@ -2264,6 +2269,90 @@ func site_dungeon_slot_here() -> int:
 		return -1
 	var slot := ValleyWorld.dungeon_slot_at(player_actor.global_position)
 	return slot if world.site_dungeons.has_site(slot) else -1
+
+
+## The name of the place under ground the player is in: the site's own, else the barrow's.
+func dungeon_place_name() -> String:
+	var slot := site_dungeon_slot_here()
+	var t := world.site_dungeons.title(slot) if slot >= 0 else ""
+	return t if t != "" else "Hollowbone Barrow"
+
+
+## Puts the light and air of the site level the player stands in into the atmosphere (none: the common underground).
+func apply_site_mood(relight := true) -> void:
+	var slot := site_dungeon_slot_here()
+	if hud != null:
+		hud.dungeon_name = dungeon_place_name() if _in_dungeon else ""
+		hud.dungeon_line = String(world.site_dungeons.mood(slot).get("line", "")) if slot >= 0 else ""
+	if atmosphere_rig == null or not is_instance_valid(atmosphere_rig):
+		return
+	atmosphere_rig.interior_mood = world.site_dungeons.mood(slot) if slot >= 0 else {}
+	if relight:
+		apply_live_weather_to_scene()
+
+
+## What a sprung trap does to the one who trod on it: [hp, the school whose look it has, the form, the line]. No trap
+## kills: like the barrow's fires it leaves at least a breath.
+const SITE_TRAPS := {
+	"dart_wall": [14.0, "earth", "burst", "Darts spit from the wall and find you."],
+	"pit": [10.0, "earth", "burst", "The floor gives. You catch the edge and haul yourself out."],
+	"falling_stone": [18.0, "earth", "fall", "A stone comes down out of the dark onto your shoulder."],
+	"rockfall": [18.0, "earth", "fall", "The roof lets go above you."],
+	"gas": [9.0, "rot", "cloud", "The plate hisses. The air turns green and bitter."],
+	"fire_vent": [16.0, "heat", "vent", "Fire stands up out of the floor."],
+	"flood": [6.0, "water", "vent", "Black water bursts up through the plate."],
+	"spirit_ward": [12.0, "cold", "burst", "Something cold passes through you."],
+	"rune_ward": [15.0, "charge", "burst", "The rune under your foot goes off."],
+	"snare": [5.0, "earth", "burst", "A noose snaps shut on your ankle."],
+	"tripwire": [8.0, "earth", "fall", "A wire parts at your shin, and what it held comes down."],
+	"alarm_bell": [0.0, "", "", "A bell clatters in the dark. Something has heard."],
+}
+
+
+var _site_burn_t := 0.0
+
+
+## Molten rock underfoot burns: twice a second, never the last breath.
+func _site_burn_tick(slot: int) -> void:
+	_site_burn_t -= get_process_delta_time()
+	if _site_burn_t > 0.0 or player_actor.vitals == null or not world.site_dungeons.on_fire_floor(slot, player_actor.global_position):
+		return
+	_site_burn_t = 0.5
+	player_actor.vitals.hp = maxf(1.0, player_actor.vitals.hp - 7.0)
+	spell_form_vfx().play("heat", "touch", player_actor.global_position + Vector3(0.0, 0.6, 0.0), player_actor.global_position, {scale = 1.2})
+	_hud_last_sig = ""
+
+
+## Springs the trap whose plate the player treads on: marked sprung for everyone over the bus, then its hurt, its look
+## and its line. Returns the trap's kind, "" when none went off.
+func site_dungeon_trap_tick() -> String:
+	var slot := site_dungeon_slot_here()
+	if slot < 0 or world.is_held(player_actor):
+		return ""
+	_site_burn_tick(slot)
+	var t := world.site_dungeons.trap_underfoot(slot, player_actor.global_position)
+	if t.is_empty():
+		return ""
+	var res := world.site_dungeons.use_point(slot, String(t.id), local_slot)
+	if not bool(res.ok):
+		return ""
+	var row: Array = SITE_TRAPS.get(String(t.trap), SITE_TRAPS["dart_wall"])
+	if player_actor.vitals != null and float(row[0]) > 0.0:
+		player_actor.vitals.hp = maxf(1.0, player_actor.vitals.hp - float(row[0]))
+		if player_actor.anim != null:
+			player_actor.anim.hit_react(Vector3(0.0, 0.0, -0.2), 0.35)
+	var at := t.pos as Vector3
+	if String(row[1]) != "":
+		var fx := spell_form_vfx()
+		match String(row[2]):
+			"fall": fx.play(String(row[1]), "bolt", at + Vector3(0.1, 2.6, 0.0), at, {speed = 9.0, scale = 1.3})
+			"vent": fx.play(String(row[1]), "cone", at, at + Vector3(0.0, 2.4, 0.0), {scale = 1.2})
+			"cloud": fx.play(String(row[1]), "aura", at, at, {life = 4.0})
+			_: fx.play(String(row[1]), "touch", at + Vector3(0.0, 1.0, 0.0), at + Vector3(0.0, 0.1, 0.0), {scale = 2.2})
+	if hud != null:
+		hud.show_toast(String(row[3]))
+	_hud_last_sig = ""
+	return String(t.trap)
 
 
 ## The interact prompt in a site level ("" when nothing is in reach: the key is then the way out).
@@ -2294,6 +2383,7 @@ func site_dungeon_interact() -> bool:
 		if bool(r.ok) and (r.at as Vector3).is_finite():
 			world.teleport_player(player_actor, r.at as Vector3)
 			_site_room = ""
+			apply_site_mood()
 			_site_level_visited()
 		return true
 	var res := sd.use_point(slot, String(u.id), local_slot, sd.room_at(slot, pos))
@@ -2676,7 +2766,8 @@ func interact_candidates() -> Array:
 			var shut := dp.shut_stall_near(pos)
 			if shut >= 0:
 				out.append({"id": "deeds:stall_shut:%d" % shut, "kind": "deeds_stall_shut", "ref": shut,
-					"pos": dp.stall_front_at(shut, pos.y), "reach": ValleyDeedsPresenter.STALL_REACH_M, "fixed": true})
+					"pos": dp.stall_front_at(shut, pos.y), "reach": ValleyDeedsPresenter.STALL_REACH_M, "fixed": true,
+					"bias_deg": -InteractPick.PRIORITY_DEG})     # it only says "closed": anything that answers goes first
 	return out
 
 
@@ -2980,7 +3071,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		action_select_weapon_slot(4)
 	elif _action_pressed(event, &"cast_bolt"):
 		# The cast key (G, pad LB), like the staff's own attack: the readied spell, a touch up close, a bolt further off.
-		action_cast_spell()
+		action_press_cast()
 	elif _action_pressed(event, &"spell_slot_1"):
 		action_select_spell(0)
 	elif _action_pressed(event, &"spell_slot_2"):
@@ -3297,7 +3388,7 @@ func _staff_strikes(fsm: ActionFSM) -> bool:
 		return false
 	if fsm.swing_id != _staff_blow_id:
 		_staff_blow_id = fsm.swing_id
-		_staff_blow = staff_blow_wanted(fsm.heavy)
+		_staff_blow = staff_blow_wanted(fsm.heavy) and fsm.swing_id != _cast_press_id
 	return _staff_blow
 
 
@@ -3505,6 +3596,127 @@ func action_fire_recurve_bow(draw_amount: float = 1.0, arrow_variant: String = "
 	return last_projectile_fired
 
 
+## The look of spells by form and school (magic/fx/spell_form_vfx.gd): the composed spells, the valley's three, traps.
+var _form_vfx: SpellFormVfx = null
+var _form_sync_t := 0.0
+
+
+func spell_form_vfx() -> SpellFormVfx:
+	if _form_vfx == null or not is_instance_valid(_form_vfx):
+		_form_vfx = SpellFormVfx.new()
+		_form_vfx.name = "SpellFormVfx"
+		add_child(_form_vfx)
+		_form_vfx.staged.connect(_on_spell_staged)
+	return _form_vfx
+
+
+## Fire, smoke, steam and the spell cubes are drawn once, a pixel wide, while the loading cover is up: their pipelines
+## are then built, and the first cast in anger does not stop the game for a second and a half (S10 measured 1.52 s).
+func _warm_spell_looks() -> void:
+	if DisplayServer.get_name() == "headless" or player_ctrl == null or player_ctrl.cam == null:
+		return
+	spell_form_vfx()
+	var hold := Node3D.new()
+	hold.name = "SpellWarm"
+	player_ctrl.cam.add_child(hold)
+	hold.position = Vector3(0.0, 0.0, -1.0)
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO])
+	arr[Mesh.ARRAY_NORMAL] = PackedVector3Array([Vector3.BACK, Vector3.BACK, Vector3.BACK, Vector3.BACK])
+	arr[Mesh.ARRAY_COLOR] = PackedColorArray([Color.BLACK, Color.BLACK, Color.BLACK, Color.BLACK])
+	arr[Mesh.ARRAY_TEX_UV] = PackedVector2Array([Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)])
+	arr[Mesh.ARRAY_TEX_UV2] = PackedVector2Array([Vector2(0.002, 0.0), Vector2(0.002, 0.0), Vector2(0.002, 0.0), Vector2(0.002, 0.0)])
+	arr[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2, 0, 2, 3])
+	for path: String in ["res://matter/shaders/matter_gas.gdshader", "res://matter/shaders/matter_gas_add.gdshader", "res://matter/shaders/matter_liquid.gdshader"]:
+		var am := ArrayMesh.new()
+		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		var m := ShaderMaterial.new()
+		m.shader = load(path)
+		am.surface_set_material(0, m)
+		var mi := MeshInstance3D.new()
+		mi.mesh = am
+		mi.custom_aabb = AABB(-Vector3.ONE * 0.2, Vector3.ONE * 0.4)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		hold.add_child(mi)
+	var lamp := OmniLight3D.new()                   # a shadowed fire light, as the first burning site makes
+	lamp.light_energy = 0.001
+	lamp.omni_range = 1.5
+	lamp.shadow_enabled = true
+	hold.add_child(lamp)
+	get_tree().create_timer(0.6).timeout.connect(func() -> void:
+		if is_instance_valid(hold):
+			hold.queue_free())
+
+
+## The sound of each stage of a form (SpellFormVfx.staged), through the audio bridge's spell cues.
+func _on_spell_staged(school: String, form: String, stage: String, pos: Vector3) -> void:
+	if audio_bridge == null or not is_instance_valid(audio_bridge) or stage == "end":
+		return
+	var was_m := AudioServer.is_bus_mute(0)
+	audio_bridge.on_spell_event(school, "impact" if stage in ["impact", "spring", "turn"] else "cast", pos, local_slot, "%s_%s" % [school, form])
+	if was_m or DisplayServer.get_name() == "headless":
+		AudioServer.set_bus_mute(0, true)
+
+
+## A composed spell leaves a player's hand (ValleySpellCaster.form_cast). Runes and wards on a matter site are drawn from
+## the bridge's own records instead (sync_standing), so they are what a loaded game shows too.
+func _on_form_cast(_ps: int, school: String, form: String, origin: Vector3, point: Vector3, res: Dictionary) -> void:
+	if form in ["rune", "ward"] and bool(res.get("matter", false)):
+		_form_sync_t = 0.0
+		return
+	var who: Node3D = player_actor if form == "aura" and _ps == local_slot else null
+	spell_form_vfx().play(school, form, origin, (who.global_position if who != null else point), {follow = who, life = 6.0})
+
+
+func _sync_form_vfx(dt: float) -> void:
+	_form_sync_t -= dt
+	if _form_sync_t > 0.0 or _spells == null or not is_instance_valid(_spells) or _spells.m9_bridge == null:
+		return
+	_form_sync_t = 0.2
+	var xf := {}
+	for s: ValleyMatterSite in _spells.sites:
+		xf[s.site_id] = s.xf
+	spell_form_vfx().sync_standing(_spells.m9_bridge, xf)
+
+
+## Casts the slot's selected composed spell (its spellbook, ValleySpellCaster.spellbook_of) where the crosshair rests: at
+## arm's length for a touch, on the ground before him for a rune or ward, about him for an aura, else as far as it carries.
+func action_cast_composed(index: int = -1) -> Dictionary:
+	if player_actor == null or weapon_loadout == null or _active_archetype() != "spell_staff":
+		return {"ok": false, "why": "no staff in hand"}
+	var sp := _valley_spells()
+	var recipe := sp.select_composed_spell(local_slot, index) if index >= 0 else (sp.m9_bridge.selected_composed_of(local_slot) if sp.m9_bridge != null else {})
+	if recipe.is_empty():
+		return {"ok": false, "why": "no composed spell"}
+	var shot := _solve_shot(34.0, 0.0, 0.4)
+	var from: Vector3 = shot["muzzle"]
+	var to: Vector3 = shot["aim_point"]
+	var feet := player_actor.global_position
+	var way := Vector3(to.x - feet.x, 0.0, to.z - feet.z).normalized()
+	match String(recipe.get("form", "")):
+		"touch": to = from + (to - from).limit_length(1.5)
+		"cone": to = from + (to - from).normalized() * 4.0
+		"wave":
+			from = _ground_under(feet + way * 0.6)
+			to = _ground_under(feet + way * 8.0)
+		"rune", "ward":
+			to = _ground_under(feet + way * clampf(Vector2(to.x - feet.x, to.z - feet.z).length(), 1.2, 2.4))
+			from = _ground_under(feet)
+		"aura": to = feet
+	var res := sp.cast_composed(local_slot, from, to, recipe)
+	if player_ctrl != null and player_ctrl.vm != null and is_instance_valid(player_ctrl.vm):
+		player_ctrl.vm.trigger_swing_impulse(&"thrust", false)
+	return res
+
+
+func _ground_under(p: Vector3) -> Vector3:
+	var q := PhysicsRayQueryParameters3D.create(p + Vector3(0.0, 1.6, 0.0), p - Vector3(0.0, 3.0, 0.0), 1)
+	q.exclude = _player_shot_exclude()
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	return hit.position if not hit.is_empty() else p
+
+
 ## WS6 (R15): the valley's Flame, Tide and Storm on MatterSim. Built on first use; see valley_spell_caster.gd.
 var _spells: ValleySpellCaster = null
 var _fire_crew: ValleyFireCrew = null
@@ -3536,6 +3748,10 @@ func _valley_spells() -> ValleySpellCaster:
 	add_child(_spells)
 	_spells.bind_session(session)
 	_bind_spells_ws6b(_spells)
+	_spells.form_cast.connect(_on_form_cast)
+	_spells.ward_turned.connect(func(wid: int, at: Vector3, _res: Dictionary) -> void:
+		var fx := spell_form_vfx()
+		fx.turn_blow(fx.standing_id("ward", wid), at))
 	if world != null and world.landscape != null and world.landscape.site_plan != null:
 		_spells.plan_sites = world.landscape.site_plan.sites
 		_spells.view_parent = world
@@ -3549,6 +3765,8 @@ func _valley_spells() -> ValleySpellCaster:
 	if ai_director != null and is_instance_valid(ai_director) and ai_director.residents != null:
 		_fire_crew = ValleyFireCrew.new()
 		_fire_crew.bind(_spells, ai_director.residents)
+		_fire_crew.thrown.connect(func(from: Vector3, to: Vector3) -> void:
+			spell_form_vfx().play("water", "cone", from, from + (to - from).limit_length(4.0), {}))
 	_spells.spell_selected.connect(func(_ps: int, _i: int, spell_name: String) -> void:
 		if hud != null:
 			hud.show_toast("%s is ready." % spell_name))
@@ -3599,6 +3817,13 @@ func _mount_spell_hud(sp: ValleySpellCaster) -> ValleySpellHud:
 ## Reach of the touch form: what the crosshair rests on within this many metres of the staff takes the touch (kindle,
 ## douse, spark); anything further off takes the bolt. One cast input, no separate touch key (Stage 3).
 const SPELL_TOUCH_REACH_M := 1.8
+## In third person the same reach asked him to look almost straight down (55 degrees) at a fire before his feet: the lens
+## stands behind and above him. Half a metre more, and what lies one step ahead of him takes the touch.
+const SPELL_TOUCH_REACH_TP_M := 2.3
+
+
+func spell_touch_reach() -> float:
+	return SPELL_TOUCH_REACH_TP_M if player_ctrl != null and is_instance_valid(player_ctrl) and player_ctrl.view == &"tp" else SPELL_TOUCH_REACH_M
 
 
 ## True when the readied spell should be the touch form: the crosshair rests on something within SPELL_TOUCH_REACH_M.
@@ -3606,7 +3831,7 @@ func spell_touch_wanted() -> bool:
 	if player_actor == null:
 		return false
 	var shot := _solve_shot(34.0, 0.0, 0.4)
-	return (shot["muzzle"] as Vector3).distance_to(shot["aim_point"] as Vector3) <= SPELL_TOUCH_REACH_M
+	return (shot["muzzle"] as Vector3).distance_to(shot["aim_point"] as Vector3) <= spell_touch_reach()
 
 
 ## The one cast: with the staff in hand, the readied spell as a touch up close or a bolt further off; without it, the
@@ -3621,6 +3846,23 @@ func action_cast_spell(charge_amount: float = 1.0) -> Dictionary:
 	return action_cast_spell_bolt(charge_amount, _valley_spells().element_of(local_slot))
 
 
+## The cast key pressed: the hero makes the spell's gesture (the staff's own swing, whatever stands before him) and the
+## spell leaves the staff as the gesture lands (_tick_live_combat). Before, the spell went off at once from a still body.
+## Without the staff, or with no body to move, it is the plain cast.
+var _cast_press_id := -1
+
+
+func action_press_cast() -> void:
+	if player_actor == null or player_actor.fsm == null or _active_archetype() != "spell_staff":
+		action_cast_spell()
+		return
+	if _valley_spells().will_short(local_slot):
+		action_cast_spell()                    # refused, and said so
+		return
+	if player_actor.fsm.begin_attack(&"thrust", false, false):
+		_cast_press_id = player_actor.fsm.swing_id
+
+
 func action_cast_spell_touch() -> Dictionary:
 	if player_actor == null or weapon_loadout == null:
 		return {"ok": false}
@@ -3631,8 +3873,17 @@ func action_cast_spell_touch() -> Dictionary:
 	var shot := _solve_shot(34.0, 0.0, 0.4)
 	var from: Vector3 = shot["muzzle"]
 	var to: Vector3 = shot["aim_point"]
-	var reach := minf(from.distance_to(to), 1.5)
-	var res := _valley_spells().cast(local_slot, from, from + (to - from).normalized() * reach, true)
+	var reach := minf(from.distance_to(to), spell_touch_reach())     # onto the thing itself (it stopped at 1.5 m, short of what it was aimed at)
+	var at := from + (to - from).normalized() * reach
+	var res := _valley_spells().cast(local_slot, from, at, true)
+	_set_staff_rig_charge(0.0)
+	_staff_charge_t = 0.0
+	if bool(res.get("ok", false)):
+		# Seen and heard where it touches, also on bare stone that does not burn.
+		var el := String(res.get("element", "fire"))
+		spell_form_vfx().play(el, "touch", from, at, {quiet = true})
+		if audio_bridge != null and is_instance_valid(audio_bridge) and DisplayServer.get_name() != "headless":
+			audio_bridge.on_spell_event(String(res.get("school", el)), "cast", at, local_slot, String(res.get("spell", "")), player_actor.actor_id)
 	if player_ctrl != null and player_ctrl.vm != null and is_instance_valid(player_ctrl.vm):
 		player_ctrl.vm.trigger_swing_impulse(&"thrust", false)
 	return res
@@ -3680,6 +3931,8 @@ func action_cast_spell_bolt(charge_amount: float = 1.0, element: String = "arcan
 	# The spell itself: a cast command for this slot onto the MatterSim site the bolt lands on (if any).
 	var spell_res := _valley_spells().cast(local_slot, shot["muzzle"] as Vector3, shot["aim_point"] as Vector3)
 
+	if bool(spell_res.get("ok", false)):
+		spell_form_vfx().play(element, "bolt", shot["muzzle"], shot["aim_point"], {speed = speed, quiet = true})
 	_set_staff_rig_charge(0.0)
 	_staff_charge_t = 0.0
 	if player_ctrl != null and player_ctrl.vm != null and is_instance_valid(player_ctrl.vm):
@@ -3918,8 +4171,13 @@ func _tick_combat_feedback(dt: float) -> void:
 		var arch := _active_archetype()
 		var ranged := arch == "recurve_bow" or arch == "spell_staff"
 		var fp := player_ctrl.first_person_picture()      # (his own view indoors is first person too)
+		# (The HUD is made after the hero is bound, so the widget is taken here the first time it is there: bound once at the
+		# start it never was, and the valley had no crosshair and no lock marker.)
+		if not aim_hud.is_forwarding() and hud != null:
+			aim_hud.bind_widget(hud)
 		# Crosshair: always in first person, in third person with a ranged weapon out or while aiming.
 		aim_hud.set_crosshair(fp or ranged or player_ctrl.ranged_aiming, player_ctrl.ranged_draw, not fp)
+		_show_combat_sides(rows, ranged)
 		aim_hud.set_lock_marker(locked, player_ctrl.lock.target_point() if locked else Vector3.ZERO, player_ctrl.cam)
 	if hud != null and hud.steady_cues != bool(player_ctrl.motion_reduction):
 		hud.steady_cues = bool(player_ctrl.motion_reduction)   # P4: HUD warnings hold steady under reduced motion
@@ -3945,6 +4203,30 @@ func _tick_combat_feedback(dt: float) -> void:
 	elif _lock_plate_on and aim_hud != null and is_instance_valid(aim_hud):
 		aim_hud.set_lock_target(false)
 	_lock_plate_on = locked
+
+
+## combat.style = directional: which side the next blow or the raised guard is on, and where the nearest wound-up blow is
+## coming from, round the screen centre while a fight is on.
+func _show_combat_sides(rows: Array, ranged: bool) -> void:
+	var on := player_ctrl.combat != null and player_ctrl.combat.style == &"directional" and not ranged \
+			and (player_ctrl.is_locked() or player_actor.fsm.is_attack() or player_actor.fsm.state == ActionFSM.State.BLOCK
+				or bool(_melee_foes().is_player_in_combat(local_slot)))
+	if not on:
+		aim_hud.set_combat_sides(false)
+		return
+	var guarding := player_actor.fsm.state == ActionFSM.State.BLOCK
+	var mine: StringName = player_actor.block_dir if guarding else (player_actor.fsm.dir if player_actor.fsm.is_attack() else player_ctrl.combat.pick_dir())
+	var theirs := &""
+	var near := 5.0
+	for row: Dictionary in rows:
+		var foe: Variant = row.get("node", null)
+		if String(row.get("state", "")) != "windup" or not (foe is RigActor) or not is_instance_valid(foe):
+			continue
+		var d := (foe as RigActor).global_position.distance_to(player_actor.global_position)
+		if d < near and (foe as RigActor).fsm.is_attack():
+			near = d
+			theirs = CombatRules.guard_side((foe as RigActor).fsm.dir)
+	aim_hud.set_combat_sides(true, mine, guarding, theirs)
 
 
 func _on_combat_hit(hit_info: Dictionary) -> void:
@@ -4119,7 +4401,7 @@ func _on_enemy_attack_resolved(event_info: Dictionary) -> void:
 func _sync_district_banner(force: bool = false) -> bool:
 	if world == null or hud == null or player_actor == null or not is_instance_valid(player_actor):
 		return false
-	var dist_name := "Hollowbone Barrow" if _in_dungeon else world.get_district_at(player_actor.global_position, _last_district_name)
+	var dist_name := dungeon_place_name() if _in_dungeon else world.get_district_at(player_actor.global_position, _last_district_name)
 	if not force and dist_name == _last_district_name:
 		return false
 	_last_district_name = dist_name

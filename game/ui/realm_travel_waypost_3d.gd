@@ -414,7 +414,7 @@ func _build_fingerpost_arm(
 	_add_box(arm_node, Vector3(0.07, 0.045, 0.044), Vector3(tip_base_x + 0.17, 0.0, 0.0), mat_brass if is_here else mat_iron)
 
 	# Crisp double-sided upright Label3D carved into front (+Z) & back (-Z) faces of plank
-	var badge_suffix := " [HERE]" if is_here else ""
+	var badge_suffix := ", here" if is_here else ""
 	var label_txt := "%s%s\n%s" % [_arm_title(spec), badge_suffix, _arm_sub(spec)]
 	for side_sign: float in [1.0, -1.0]:
 		var lbl := Label3D.new()

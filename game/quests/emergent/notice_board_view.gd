@@ -403,7 +403,9 @@ class _ClueWebCanvas extends Control:
 				detail_txt = "Their alibi does not hold"
 			else:
 				detail_txt = String(s.get("alibi_claim", ""))
-			draw_string(f_reg, Vector2(r.position.x + 8.0, r.position.y + 80.0), _clip_text(detail_txt, max_ch + 6), HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 16.0, 12, Color.html("#2e241b"))
+			# What they say for themselves, whole: it wraps into the room under it instead of being cut mid-word.
+			var rows := maxi(1, int((r.size.y - 68.0) / 17.0))
+			draw_multiline_string(f_reg, Vector2(r.position.x + 8.0, r.position.y + 80.0), detail_txt, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 16.0, 13, rows, Color.html("#2e241b"))
 
 
 
@@ -748,7 +750,7 @@ func _rebuild_clue_web_panel() -> void:
 		int(c["full_evidence_bonus_cp"]),
 	]
 	_case_conf_bar.value = float(conf_pct)
-	_case_conf_lbl.text = "%d of %d leads followed · %d%% sure" % [g_cnt, tot_cnt, conf_pct]
+	_case_conf_lbl.text = ("%d of %d leads followed" % [g_cnt, tot_cnt]) + ("" if g_cnt == 0 else ", %d%% sure" % conf_pct)
 
 	var f_body: Font = _Skin.load_font(_Skin.FONT_BODY_REGULAR)
 	var f_bold: Font = _Skin.load_font(_Skin.FONT_BODY_SEMIBOLD)

@@ -172,6 +172,8 @@ static func mix(a: Dictionary, b: Dictionary, t: float) -> Dictionary:
 			out[k] = a[k]
 		elif b.has(k):
 			out[k] = b[k]
+	if a.has("slide_l") or b.has("slide_l"):
+		out["slide_l"] = lerpf(float(a.get("slide_l", 0.0)), float(b.get("slide_l", 0.0)), t)
 	if a.has("gear_ik") or b.has("gear_ik"):
 		out["gear_ik"] = (a.get("gear_ik", Vector3.ZERO) as Vector3).lerp(b.get("gear_ik", Vector3.ZERO), t)
 	return out

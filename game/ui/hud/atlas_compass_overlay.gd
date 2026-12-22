@@ -20,6 +20,7 @@ signal survey_requested(slot: int, gx: int, gz: int)
 signal pin_requested(slot: int, gx: int, gz: int, pin_type: String, label: String)
 
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
+const PlayerWords := preload("res://ui/kit/player_words.gd")
 const MAP_IMG_W := 640
 const MAP_IMG_H := 440
 const MOON_ICON_PX := 40
@@ -218,9 +219,9 @@ func apply_skin(p_skin_id: String, p_text_scale: float = 0.88, p_viewport_h: int
 
 	# Illuminated walnut map plate frame
 	var map_sb := StyleBoxFlat.new()
-	map_sb.bg_color = Color(0.15, 0.11, 0.08, 1.0)
+	map_sb.bg_color = Color(bg_col.darkened(0.12), 0.55)      # beside a map of another shape the page shows, not a black bar
 	map_sb.border_color = Color(0.68, 0.52, 0.26, 1.0)
-	map_sb.set_border_width_all(2)
+	map_sb.set_border_width_all(1)
 	map_sb.set_corner_radius_all(4)
 	map_sb.content_margin_left = 6
 	map_sb.content_margin_right = 6
@@ -325,34 +326,28 @@ func refresh() -> void:
 		_moon_icon_rect.texture = _moon_texture
 
 	if _moon_lbl != null:
-		_moon_lbl.text = "LUNAR PHASE: %s (%d%%) · Day %d/%d · %s Y%d D%d" % [
-			_humanize(phase_key), illum_pct, lunar_day + 1, AstronomyOmensSim.LUNAR_CYCLE_DAYS,
-			cal_season, cal_year, cal_day,
-		]
+		_moon_lbl.text = ScreenWords.w("screen.atlas.moon", {"phase": _humanize(phase_key), "season": cal_season, "sky": _humanize(astro_weather).to_lower()})
 	if _tide_lbl != null:
-		_tide_lbl.text = "TIDE: %s (%.2fm) · Sea Cave: %s · Shoal Bar: %s · Sky: %s" % [
-			_humanize(tide_regime), float(tide_mm) / 1000.0,
-			"OPEN" if sea_cave_ok else "Flooded",
-			"PASSABLE" if bar_ok else "Low",
-			_humanize(astro_weather),
-		]
+		_tide_lbl.text = "%s. %s %s" % [_humanize(tide_regime),
+			ScreenWords.w("screen.atlas.sea_caves_open" if sea_cave_ok else "screen.atlas.sea_caves_shut"),
+			ScreenWords.w("screen.atlas.bar_open" if bar_ok else "screen.atlas.bar_shut")]
 	if _zenith_lbl != null:
 		var z_txt := ", ".join(zenith_names) if not zenith_names.is_empty() else "Circumpolar Crown"
-		_zenith_lbl.text = "ZENITH CONSTELLATIONS: %s" % z_txt
+		_zenith_lbl.text = ScreenWords.w("screen.atlas.overhead", {"stars": z_txt})
 
-	var omen_text := "OMEN: Clear Heavens"
+	var omen_text := ScreenWords.w("screen.atlas.omen_none")
 	var omen_bg := Color(0.16, 0.30, 0.24, 0.95)
 	var omen_border := Color(0.45, 0.78, 0.60, 0.95)
 	if is_blood:
-		omen_text = "OMEN: BLOOD MOON (Undead x1.65)"
+		omen_text = ScreenWords.w("screen.atlas.omen_blood")
 		omen_bg = Color(0.46, 0.10, 0.11, 0.98)
 		omen_border = Color(0.95, 0.42, 0.38, 1.0)
 	elif is_eclipse:
-		omen_text = "OMEN: SOLAR ECLIPSE (Totality)"
+		omen_text = ScreenWords.w("screen.atlas.omen_eclipse")
 		omen_bg = Color(0.32, 0.16, 0.42, 0.98)
 		omen_border = Color(0.88, 0.68, 0.32, 1.0)
 	elif is_comet:
-		omen_text = "OMEN: COMET (%s)" % (comet_name if comet_name != "" else "Herald Star")
+		omen_text = ScreenWords.w("screen.atlas.omen_comet", {"name": comet_name if comet_name != "" else "the Herald Star"})
 		omen_bg = Color(0.15, 0.26, 0.44, 0.98)
 		omen_border = Color(0.62, 0.84, 0.98, 1.0)
 
@@ -381,7 +376,7 @@ func refresh() -> void:
 	var cov_bps := 0
 	var sight_info := {}
 	var pins: Array[Dictionary] = []
-	var bearing_txt := "No charted settlements within survey ledger"
+	var bearing_txt := ScreenWords.w("screen.atlas.no_bearing")
 
 	if cartography_sim != null:
 		if not cartography_sim.is_slot_active(viewer_slot):
@@ -422,7 +417,7 @@ func refresh() -> void:
 				best_dist = d2
 				best_target_x = px
 				best_target_z = pz
-				best_label = "Pin: %s" % String(p.get("label", "Mark"))
+				best_label = String(p.get("label", "Mark"))
 		if best_label == "":
 			for sid_k in cartography_sim.settlements.keys():
 				var st: Dictionary = cartography_sim.settlements[sid_k]
@@ -437,12 +432,8 @@ func refresh() -> void:
 		if best_label != "":
 			var comp := cartography_sim.query_compass(viewer_slot, best_target_x, best_target_z, best_label)
 			if bool(comp.get("ok", false)):
-				bearing_txt = "%03d deg %s · %dm to %s" % [
-					int(comp.get("bearing_deg", 0)),
-					String(comp.get("cardinal", "N")),
-					int(comp.get("distance_m", 0)),
-					best_label,
-				]
+				bearing_txt = ScreenWords.w("screen.atlas.bearing", {"place": best_label, "metres": int(comp.get("distance_m", 0)),
+					"way": {"N": "north", "NE": "north-east", "E": "east", "SE": "south-east", "S": "south", "SW": "south-west", "W": "west", "NW": "north-west"}.get(String(comp.get("cardinal", "N")), "north")})
 
 	var sight_tenths := int(sight_info.get("sight_radius_tenths", CartographySim.BASE_SIGHT_RADIUS_TENTHS))
 	var sight_m := int(sight_info.get("sight_radius_m", 320))
@@ -472,28 +463,20 @@ func refresh() -> void:
 	var ptitle := place_name if place_name != "" else "Living Valley Chronicle"
 	if _subtitle_lbl != null:
 		var cdate := cartography_sim.chronicle_date if (cartography_sim != null and cartography_sim.chronicle_date != "") else ("%s, Year %d" % [cal_season, cal_year])
-		_subtitle_lbl.text = "%s · %s · %d Realms · %d Settlements" % [
-			ptitle, cdate,
-			cartography_sim.factions.size() if cartography_sim != null else 0,
-			cartography_sim.settlements.size() if cartography_sim != null else 0,
-		]
+		_subtitle_lbl.text = ScreenWords.w("screen.atlas.subtitle", {"place": ptitle, "date": PlayerWords.date_words(cdate).strip_edges()})
 	if _slot_badge_lbl != null:
 		_slot_badge_lbl.text = ScreenWords.w("screen.atlas.charted", {"pct": int(round(cov_pct))})
 
 	if _coords_lbl != null:
 		_coords_lbl.text = "You stand in %s, %d m up." % [_humanize(biome_id).to_lower(), elev_m]
 	if _sight_lbl != null:
-		_sight_lbl.text = "SIGHT: %.1f tiles (%dm) · %s · Weather %d%%" % [
-			float(sight_tenths) / 10.0, sight_m, vantage_lbl, weather_bps / 100,
-		]
+		_sight_lbl.text = ScreenWords.w("screen.atlas.sight" if weather_bps >= 9000 else "screen.atlas.sight_dimmed", {"metres": sight_m})
 	if _coverage_lbl != null:
-		_coverage_lbl.text = "CHARTED: %d / %d cells (%.1f%%) · Rumored: %d" % [
-			charted, CartographySim.TOTAL_CELLS, cov_pct, rumored,
-		]
+		_coverage_lbl.text = ScreenWords.w("screen.atlas.coverage", {"charted": charted, "rumoured": rumored})
 	if _coverage_bar != null:
 		_coverage_bar.value = clampf(cov_pct, 0.0, 100.0)
 	if _bearing_lbl != null:
-		_bearing_lbl.text = "COMPASS: %s" % bearing_txt
+		_bearing_lbl.text = bearing_txt
 
 	_rebuild_pins_list(pins)
 
@@ -555,15 +538,15 @@ func _ensure_ui() -> void:
 
 	_title_lbl = Label.new()
 	_title_lbl.name = "AtlasTitle"
-	_title_lbl.text = "CARTOGRAPHER'S FOG-OF-WAR ATLAS & CELESTIAL COMPASS"
+	_title_lbl.text = ScreenWords.w("screen.atlas.title")
 	_title_lbl.add_theme_font_size_override(&"font_size", 22)
 	_title_lbl.rotation = 0.0
 	title_box.add_child(_title_lbl)
 
 	_subtitle_lbl = Label.new()
 	_subtitle_lbl.name = "AtlasSubtitle"
-	_subtitle_lbl.text = "Living Valley Chronicle · Illuminated Fog-of-War Survey"
-	_subtitle_lbl.add_theme_font_size_override(&"font_size", 14)
+	_subtitle_lbl.text = ""
+	_subtitle_lbl.add_theme_font_size_override(&"font_size", 16)
 	_subtitle_lbl.rotation = 0.0
 	title_box.add_child(_subtitle_lbl)
 
@@ -576,30 +559,30 @@ func _ensure_ui() -> void:
 	_slot_badge_lbl = Label.new()
 	_slot_badge_lbl.name = "SlotCoverageBadge"
 	_slot_badge_lbl.text = ScreenWords.w("screen.atlas.charted", {"pct": 0})
-	_slot_badge_lbl.add_theme_font_size_override(&"font_size", 14)
+	_slot_badge_lbl.add_theme_font_size_override(&"font_size", 16)
 	_slot_badge_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_slot_badge_lbl.rotation = 0.0
 	actions_box.add_child(_slot_badge_lbl)
 
 	_survey_btn = Button.new()
 	_survey_btn.name = "SurveyHereBtn"
-	_survey_btn.text = "Survey Area"
-	_survey_btn.focus_mode = Control.FOCUS_NONE
+	_survey_btn.text = ScreenWords.w("screen.atlas.survey")
+	_survey_btn.focus_mode = Control.FOCUS_ALL
 	_survey_btn.rotation = 0.0
 	_survey_btn.pressed.connect(_on_survey_pressed)
 	actions_box.add_child(_survey_btn)
 
 	_pin_btn = Button.new()
 	_pin_btn.name = "DropPinBtn"
-	_pin_btn.text = "Drop Pin"
-	_pin_btn.focus_mode = Control.FOCUS_NONE
+	_pin_btn.text = ScreenWords.w("screen.atlas.drop_pin")
+	_pin_btn.focus_mode = Control.FOCUS_ALL
 	_pin_btn.rotation = 0.0
 	_pin_btn.pressed.connect(_on_drop_pin_pressed)
 	actions_box.add_child(_pin_btn)
 
 	_close_btn = Button.new()
 	_close_btn.name = "CloseAtlasBtn"
-	_close_btn.text = "Close [M / Esc]"
+	_close_btn.text = "Close"
 	_close_btn.focus_mode = Control.FOCUS_NONE
 	_close_btn.rotation = 0.0
 	_close_btn.pressed.connect(func() -> void: close_requested.emit())
@@ -634,22 +617,22 @@ func _ensure_ui() -> void:
 
 	_moon_lbl = Label.new()
 	_moon_lbl.name = "LunarPhaseLabel"
-	_moon_lbl.text = "LUNAR PHASE: Full Moon (100%)"
-	_moon_lbl.add_theme_font_size_override(&"font_size", 14)
+	_moon_lbl.text = ""
+	_moon_lbl.add_theme_font_size_override(&"font_size", 16)
 	_moon_lbl.rotation = 0.0
 	astro_mid.add_child(_moon_lbl)
 
 	_tide_lbl = Label.new()
 	_tide_lbl.name = "TideStateLabel"
-	_tide_lbl.text = "TIDE: Moderate Tide (1.50m)"
-	_tide_lbl.add_theme_font_size_override(&"font_size", 13)
+	_tide_lbl.text = ""
+	_tide_lbl.add_theme_font_size_override(&"font_size", 16)
 	_tide_lbl.rotation = 0.0
 	astro_mid.add_child(_tide_lbl)
 
 	_zenith_lbl = Label.new()
 	_zenith_lbl.name = "ZenithConstellationLabel"
-	_zenith_lbl.text = "ZENITH CONSTELLATIONS: The Great Hearth"
-	_zenith_lbl.add_theme_font_size_override(&"font_size", 13)
+	_zenith_lbl.text = ""
+	_zenith_lbl.add_theme_font_size_override(&"font_size", 16)
 	_zenith_lbl.rotation = 0.0
 	astro_mid.add_child(_zenith_lbl)
 
@@ -661,8 +644,8 @@ func _ensure_ui() -> void:
 
 	_omen_lbl = Label.new()
 	_omen_lbl.name = "CelestialOmenLabel"
-	_omen_lbl.text = "OMEN: Clear Heavens"
-	_omen_lbl.add_theme_font_size_override(&"font_size", 14)
+	_omen_lbl.text = ScreenWords.w("screen.atlas.omen_none")
+	_omen_lbl.add_theme_font_size_override(&"font_size", 16)
 	_omen_lbl.rotation = 0.0
 	_omen_badge_panel.add_child(_omen_lbl)
 
@@ -701,8 +684,8 @@ func _ensure_ui() -> void:
 
 	_map_legend_lbl = Label.new()
 	_map_legend_lbl.name = "MapLegendLabel"
-	_map_legend_lbl.text = "LEGEND:  Full Color = Charted Terrain   |   Sepia Mist = Rumored Halo   |   Parchment Clouds = Unexplored   |   Gold Ring = Sight Radius   |   Diamonds = Custom Pins"
-	_map_legend_lbl.add_theme_font_size_override(&"font_size", 12)
+	_map_legend_lbl.text = ScreenWords.w("screen.atlas.legend")
+	_map_legend_lbl.add_theme_font_size_override(&"font_size", 15)
 	_map_legend_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_map_legend_lbl.rotation = 0.0
 	map_col.add_child(_map_legend_lbl)
@@ -718,28 +701,28 @@ func _ensure_ui() -> void:
 	body.add_child(side_col)
 
 	var ledger_hdr := Label.new()
-	ledger_hdr.text = "SURVEYOR'S FIELD LEDGER"
-	ledger_hdr.add_theme_font_size_override(&"font_size", 15)
+	ledger_hdr.text = ScreenWords.w("screen.atlas.where_you_stand")
+	ledger_hdr.theme_type_variation = &"HeadingLabel"
 	ledger_hdr.rotation = 0.0
 	side_col.add_child(ledger_hdr)
 
 	_coords_lbl = Label.new()
 	_coords_lbl.name = "SurveyCoordsLabel"
 	_coords_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_coords_lbl.add_theme_font_size_override(&"font_size", 13)
+	_coords_lbl.add_theme_font_size_override(&"font_size", 16)
 	_coords_lbl.rotation = 0.0
 	side_col.add_child(_coords_lbl)
 
 	_sight_lbl = Label.new()
 	_sight_lbl.name = "SurveySightLabel"
 	_sight_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_sight_lbl.add_theme_font_size_override(&"font_size", 13)
+	_sight_lbl.add_theme_font_size_override(&"font_size", 16)
 	_sight_lbl.rotation = 0.0
 	side_col.add_child(_sight_lbl)
 
 	_coverage_lbl = Label.new()
 	_coverage_lbl.name = "SurveyCoverageLabel"
-	_coverage_lbl.add_theme_font_size_override(&"font_size", 13)
+	_coverage_lbl.add_theme_font_size_override(&"font_size", 16)
 	_coverage_lbl.rotation = 0.0
 	side_col.add_child(_coverage_lbl)
 
@@ -756,7 +739,7 @@ func _ensure_ui() -> void:
 	_bearing_lbl = Label.new()
 	_bearing_lbl.name = "CompassBearingLabel"
 	_bearing_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_bearing_lbl.add_theme_font_size_override(&"font_size", 13)
+	_bearing_lbl.add_theme_font_size_override(&"font_size", 16)
 	_bearing_lbl.rotation = 0.0
 	side_col.add_child(_bearing_lbl)
 
@@ -766,8 +749,8 @@ func _ensure_ui() -> void:
 
 	_pin_count_lbl = Label.new()
 	_pin_count_lbl.name = "PinLedgerHeader"
-	_pin_count_lbl.text = "CUSTOM MAP PINS (0)"
-	_pin_count_lbl.add_theme_font_size_override(&"font_size", 14)
+	_pin_count_lbl.text = ScreenWords.w("screen.atlas.pins")
+	_pin_count_lbl.theme_type_variation = &"HeadingLabel"
 	_pin_count_lbl.rotation = 0.0
 	side_col.add_child(_pin_count_lbl)
 
@@ -782,7 +765,7 @@ func _ensure_ui() -> void:
 		var b := Button.new()
 		b.name = "PinType_%s" % pt
 		b.text = pt.capitalize()
-		b.focus_mode = Control.FOCUS_NONE
+		b.focus_mode = Control.FOCUS_ALL
 		b.rotation = 0.0
 		var pt_cap := pt
 		b.pressed.connect(func() -> void:
@@ -846,15 +829,15 @@ func _rebuild_pins_list(pins: Array[Dictionary]) -> void:
 		return
 	_clear_children_immediate(_pins_vbox)
 	if _pin_count_lbl != null:
-		_pin_count_lbl.text = "CUSTOM MAP PINS (%d)" % pins.size()
+		_pin_count_lbl.text = ScreenWords.w("screen.atlas.pins")
 	var bg_col := _spec_color("ground_color", Color(0.93, 0.88, 0.76))
 	var ink_primary := _spec_color("ink_color", Color(0.14, 0.10, 0.07))
 	var ink_muted := ink_primary.lerp(bg_col, 0.28)
 	if pins.is_empty():
 		var empty_lbl := Label.new()
-		empty_lbl.text = "No pins placed for Slot %d yet. Click 'Drop Pin' or run `atlas pin <type> <label>`." % viewer_slot
+		empty_lbl.text = ScreenWords.w("screen.atlas.no_pins")
 		empty_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		empty_lbl.add_theme_font_size_override(&"font_size", 12)
+		empty_lbl.add_theme_font_size_override(&"font_size", 15)
 		empty_lbl.add_theme_color_override(&"font_color", ink_muted)
 		empty_lbl.rotation = 0.0
 		_pins_vbox.add_child(empty_lbl)
@@ -870,7 +853,7 @@ func _rebuild_pins_list(pins: Array[Dictionary]) -> void:
 		var row := Label.new()
 		row.text = "%s: %s" % [pt.capitalize(), lbl_txt]
 		row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		row.add_theme_font_size_override(&"font_size", 13)
+		row.add_theme_font_size_override(&"font_size", 16)
 		row.add_theme_color_override(&"font_color", ink_primary)
 		row.rotation = 0.0
 		_pins_vbox.add_child(row)
@@ -886,7 +869,7 @@ func _on_drop_pin_pressed() -> void:
 	var gx := int(_last_survey.get("gx", CartographySim.GRID_W / 2))
 	var gz := int(_last_survey.get("gz", CartographySim.GRID_H / 2))
 	var pcount := int(_last_survey.get("pin_count", 0))
-	var label := "%s Survey #%d" % [selected_pin_type.capitalize(), pcount + 1]
+	var label := "%s %d" % [ScreenWords.w("screen.atlas.pin_mark"), pcount + 1]
 	pin_requested.emit(viewer_slot, gx, gz, selected_pin_type, label)
 
 

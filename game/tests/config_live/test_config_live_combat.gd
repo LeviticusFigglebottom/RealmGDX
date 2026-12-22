@@ -106,7 +106,7 @@ func _fight(ov: Dictionary) -> Dictionary:
 		pl.vitals.hp = 1000.0
 		pl.vitals.stamina = 1000.0
 		pl._set_block(false, &"")
-		pl._set_block(true, &"left")
+		pl._set_block(true, &"right")        # (a cut from the attacker's right comes at the player's left)
 		pl._block_t = 0.0
 		var push := -pl.global_transform.basis.z
 		var res := pl.receive_hit({attacker = npc, attacker_id = npc.actor_id, target = pl, target_id = pl.actor_id, zone = &"torso",

@@ -42,7 +42,7 @@ func property_cards() -> Dictionary:
 	for id_v: Variant in ids:
 		var p: Dictionary = pd.properties[id_v]
 		var bid := int(p.get("building_id", id_v))
-		var title := String(p.get("label", t("card.property.untitled")))
+		var title := RegEx.create_from_string("\\s*#\\d+$").sub(String(p.get("label", t("card.property.untitled"))), "")   # the building's number is the register's
 		if int(p.get("owner_slot", -1)) == player_slot:
 			var arrears := int(p.get("tax_arrears_cp", 0))
 			var upkeep := int(round(float(p.get("upkeep_cp", 0)) * pd.property_upkeep_mult))
@@ -161,7 +161,14 @@ func directive_cards() -> Array:
 		if not enabled:
 			reason = t("directive.reason.%s" % why) if strings.has_key("directive.reason.%s" % why) else String(error_message(why)["text"])
 		var st := status("ready", "card.directive.may_issue") if enabled else status("blocked", "card.directive.refused")
-		var c := card("directive.%s" % did, t("directive.kind.%s" % did), [t("directive.hint.%s" % did)], st, enabled, reason)
+		# A decree with a target ("declare_war:<town>") is worded by its kind and names the realm it is aimed at.
+		var kind := DirectiveDesk.kind_of(did)
+		var title := t("directive.kind.%s" % kind)
+		var hint := t("directive.hint.%s" % kind)
+		if String(o.get("realm_name", "")) != "":
+			title = t("directive.target.%s" % kind, {"realm": String(o["realm_name"])})
+			hint = t("directive.target_hint.%s" % kind, {"town": String(o.get("town_name", ""))})
+		var c := card("directive.%s" % did, title, [hint], st, enabled, reason)
 		c["directive"] = did
 		c["reason_code"] = why
 		out.append(c)

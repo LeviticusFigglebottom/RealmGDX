@@ -18,11 +18,13 @@ extends Control
 const UiWindow := preload("res://ui/kit/ui_window.gd")
 const Art := preload("res://ui/kit/ui_art.gd")
 const Metrics := preload("res://ui/kit/ui_metrics.gd")
+const PlainWords := preload("res://ui/kit/plain_words.gd")
+const FACT_KEY_W := 170.0
 
 signal choice_selected(id: String)
 signal dismissed
 
-const MAX_SIZE := Vector2(520.0, 700.0)
+const MAX_SIZE := Vector2(540.0, 780.0)
 const SCRIM_ALPHA := 0.25
 const BODY_FONT_DU := 17.0
 const HINT_FONT_DU := 14.0
@@ -191,17 +193,17 @@ func configure_card(spec: Dictionary) -> void:
 func _apply_spec() -> void:
 	var th: Variant = _spec.get("theme_override", null)
 	window.configure({realm_material = realm_material, text_scale = text_scale, theme_override = th as Theme})
-	window.set_title(String(_spec.get("title", "")), String(_spec.get("subtitle", "")))
-	body_label.text = String(_spec.get("body", ""))
+	window.set_title(PlainWords.line(String(_spec.get("title", ""))), String(_spec.get("subtitle", "")))
+	body_label.text = PlainWords.line(String(_spec.get("body", "")))
 	body_label.visible = body_label.text.strip_edges() != ""
 	footer_label.text = String(_spec.get("footer", ""))
 	footer_label.visible = footer_label.text.strip_edges() != ""
 	_apply_fonts()
 	_rebuild_facts(_spec.get("facts", []) as Array)
 	var note: Dictionary = _spec.get("notice", {}) as Dictionary
-	notice_title.text = String(note.get("title", ""))
+	notice_title.text = PlainWords.line(String(note.get("title", "")))
 	notice_title.visible = notice_title.text.strip_edges() != ""
-	notice_text.text = String(note.get("text", ""))
+	notice_text.text = PlainWords.line(String(note.get("text", "")))
 	notice_text.visible = notice_text.text.strip_edges() != ""
 	notice_panel.visible = notice_title.visible or notice_text.visible
 	_rebuild_choices(_spec.get("choices", []) as Array)
@@ -243,22 +245,26 @@ func _rebuild_facts(facts: Array) -> void:
 		if not (f_v is Dictionary):
 			continue
 		var f := f_v as Dictionary
-		var row := VBoxContainer.new()
-		row.add_theme_constant_override(&"separation", 0)
+		var said := PlainWords.fact(String(f.get("v", "")))
+		if said == "":
+			continue                                 # nothing to tell yet
+		var row := HBoxContainer.new()               # what it is on the left, how it stands on the right
+		row.add_theme_constant_override(&"separation", 14)
 		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var k := Label.new()
-		k.text = String(f.get("k", ""))
+		k.text = PlainWords.line(String(f.get("k", "")))
 		k.theme_type_variation = &"SectionLabel"
 		k.add_theme_font_size_override(&"font_size", key_px)
-		k.clip_text = true
-		k.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		k.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		k.custom_minimum_size = Vector2(FACT_KEY_W, 0.0)
 		k.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_child(k)
 		var v := Label.new()
-		v.text = String(f.get("v", ""))
+		v.text = said
 		v.add_theme_font_size_override(&"font_size", val_px)
 		v.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		v.custom_minimum_size = Vector2(_inner_width(), 0.0)
+		v.custom_minimum_size = Vector2(_inner_width() - FACT_KEY_W - 14.0, 0.0)
+		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_child(v)
 		facts_box.add_child(row)
@@ -328,11 +334,11 @@ func _rebuild_choices(choices: Array) -> void:
 func _fill_choice(b: Button, hint: Label, c: Dictionary) -> void:
 	if b == null or not is_instance_valid(b):
 		return
-	b.text = String(c.get("text", String(c.get("id", ""))))
+	b.text = PlainWords.line(String(c.get("text", String(c.get("id", "")))))
 	b.tooltip_text = String(c.get("hint", ""))
 	b.disabled = not bool(c.get("enabled", true))
 	if hint != null and is_instance_valid(hint):
-		hint.text = String(c.get("hint", ""))
+		hint.text = PlainWords.line(String(c.get("hint", "")))
 		hint.visible = hint.text.strip_edges() != ""
 
 

@@ -29,7 +29,8 @@ const EVENTS: Array[StringName] = [&"windup_start", &"windup_full", &"heavy_comm
 const KNOCKDOWN_T := 1.35       # a stagger this long or longer is a knockdown (vitals knockdown 1.4 s); a 1.2 s parry/guard-break reel stays on its feet (the riposte opening, P3)
 const STRIKE_POW := 1.5       # the strike is explosive out of the coil and slows into the end of its arc
 const HOLD_LIGHT := 0.06       # share of the recovery the arm sticks at the end of its arc (short: the lead, 12-17)
-const HOLD_HEAVY := 0.14
+const HOLD_HEAVY := 0.24       # (0.14 until stage four round five: the lead asks for a deep, slow recovery)
+const TOP_AT := 0.72           # a heavy is at its top after this share of the wind-up and stands there for the rest: the beat before it falls
 const HEAVY_K := 1.5           # a heavy's body moves this much more
 const DRIVE_LIVE := 0.4        # share of the drive reached by the end of the active frames
 const DIRS: Array[StringName] = [&"right", &"left", &"overhead", &"thrust"]
@@ -88,7 +89,7 @@ static func key_at(c: Dictionary, ct: float, heavy := false) -> Array:
 	if ct <= 0.0:
 		return [0, 0.0]
 	if ct < w:
-		return [0, smootherstep(ct / w)]
+		return [0, smootherstep(ct / w / (TOP_AT if heavy else 1.0))]
 	if ct < a1:
 		# The sweep fills the live frames (the lead, 12-17: the blade crossed in one or two of six): a firm start, the
 		# blade before the body at the middle of the window (the mid key), and on to the end of the arc at its close.
@@ -110,7 +111,7 @@ static func envelopes(c: Dictionary, ct: float, heavy := false) -> Vector3:
 	var a1 := float((c.active as Array)[1])
 	var length := float(c.length)
 	if ct < w:
-		return Vector3(smootherstep(ct / w), 0.0, 0.0)
+		return Vector3(smootherstep(ct / w / (TOP_AT if heavy else 1.0)), 0.0, 0.0)
 	# The blow is aimed by the arm: while the edge is live the body only uncoils and starts its step (DRIVE_LIVE
 	# of the drive), so a cut lands where its keys aim it (overhead -> head, thrust -> chest); the weight lands
 	# just after, as the blade passes through.
