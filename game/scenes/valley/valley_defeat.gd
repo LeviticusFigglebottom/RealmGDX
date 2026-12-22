@@ -26,13 +26,15 @@ const WAKE := {
 	&"left": {"hours": 6, "hp": 0.1, "coin_share": 0.0, "debt_cp": 0},
 }
 const WOUND_MAX_HP := {&"minor": 0.9, &"moderate": 0.8, &"major": 0.7, &"maimed": 0.6}
+## Cloud X (QA audit 1 round 2 #2): the words say where he wakes (LivingValley._wake_clear_of_foes): never among the
+## foes that downed him. Rescued or patched up: brought to safety; otherwise left clear of the fight.
 const WAKE_TEXT := {
-	&"rescued": "Someone found you and tended your hurts. Hours have passed.",
-	&"robbed": "You come to with a lighter purse.",
-	&"debt": "You were patched up on credit; the debt is paid from your purse.",
-	&"captured": "You were held until a ransom was paid. Half a day is gone.",
-	&"none": "You get back on your feet.",
-	&"left": "No one spared you a glance. You wake where you fell, hours later.",
+	&"rescued": "Someone found you, carried you to safety and tended your hurts. Hours have passed.",
+	&"robbed": "You come to with a lighter purse, dumped well clear of the fight.",
+	&"debt": "A stranger patched you up on credit and brought you to safety; the debt is paid from your purse.",
+	&"captured": "You were held until a ransom was paid, then turned loose. Half a day is gone.",
+	&"none": "You get back on your feet, clear of the fight.",
+	&"left": "No one spared you a glance. You crawled clear of the fight and woke hours later.",
 }
 const WOUND_TEXT := {
 	&"minor": "A wound from the fight still aches.",
