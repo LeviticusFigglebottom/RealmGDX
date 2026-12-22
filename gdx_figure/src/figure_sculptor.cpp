@@ -3,7 +3,9 @@
 #include <algorithm>
 #include <climits>
 #include <cmath>
+#include <cstdlib>
 #include <cstring>
+#include <memory>
 
 using namespace godot;
 
@@ -1372,6 +1374,36 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 			}
 		}
 	}
+	// Where the solid cells of each row lie: a grid is mostly air, and none of what follows has to ask the air.
+	std::vector<int> r_lo((size_t)g.sy * g.sz, INT_MAX), r_hi(r_lo.size(), -1);
+	int box_lo[3] = { INT_MAX, INT_MAX, INT_MAX }, box_hi[3] = { -1, -1, -1 };
+	for (int y = 0; y < g.sy; y++) {
+		for (int z = 0; z < g.sz; z++) {
+			const uint8_t *q = &g.mat[g.at(0, y, z)];
+			int a = 0, b = g.sx - 1;
+			while (a < g.sx && !q[a]) {
+				a++;
+			}
+			if (a == g.sx) {
+				continue;
+			}
+			while (!q[b]) {
+				b--;
+			}
+			const size_t k = (size_t)z + (size_t)g.sz * y;
+			r_lo[k] = a;
+			r_hi[k] = b;
+			box_lo[0] = std::min(box_lo[0], a);
+			box_hi[0] = std::max(box_hi[0], b);
+			box_lo[1] = std::min(box_lo[1], y);
+			box_hi[1] = y;
+			box_lo[2] = std::min(box_lo[2], z);
+			box_hi[2] = std::max(box_hi[2], z);
+		}
+	}
+	if (box_hi[0] < 0) {
+		return;
+	}
 	ptrdiff_t near_o[26], far_o[26];
 	const ptrdiff_t row = px, slab = (ptrdiff_t)px * pz;
 	for (int k = 0; k < 26; k++) {
@@ -1381,7 +1413,7 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 	}
 	for (int y = 0; y < g.sy; y++) {
 		for (int z = 0; z < g.sz; z++) {
-			for (int x = 0; x < g.sx; x++) {
+			for (int x = r_lo[(size_t)z + (size_t)g.sz * y]; x <= r_hi[(size_t)z + (size_t)g.sz * y]; x++) {
 				size_t i = g.at(x, y, z);
 				uint8_t m = g.mat[i];
 				if (!m) {
@@ -1666,7 +1698,12 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 		bool on = false, moved = false;
 		uint8_t snap = 0; // axes along which the corner stays on its plane: a cut edge, or the line between two colours
 	};
-	std::vector<Corner> net;
+	struct Free {
+		void operator()(void *p) const { std::free(p); }
+	};
+	std::unique_ptr<Corner[], Free> net; // zeroed pages: only those a surface runs through are ever touched
+	std::vector<size_t> lit_up;          // the corners on the surface, in order
+	size_t corners = 0;
 	const int mr = relax > 0 ? 1 : 0, cx = g.sx + 1, cz = g.sz + 1, cy = g.sy + 1;
 	auto corner = [&](int x, int y, int z) -> Corner & { return net[(size_t)x + (size_t)cx * ((size_t)z + (size_t)cz * (size_t)y)]; };
 	if (mr > 0) {
@@ -1674,10 +1711,31 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 		const float small = 0.04f / (float)cell_res, big = 1.5f / (float)cell_res;
 		const int fx = g.sx + 2, fz = g.sz + 2, fy = g.sy + 2;
 		std::vector<float> vo((size_t)fx * fy * fz, big);
+		// what of a row of cells, or of corners, can lie on the surface: the solid part of the rows round it
+		const bool alone = lay.size() == 1;
+		auto span = [&](int y0, int y1, int z0, int z1, int &a, int &b) {
+			a = INT_MAX;
+			b = -1;
+			for (int y = std::max(y0, 0); y <= std::min(y1, g.sy - 1); y++) {
+				for (int z = std::max(z0, 0); z <= std::min(z1, g.sz - 1); z++) {
+					a = std::min(a, r_lo[(size_t)z + (size_t)g.sz * y]);
+					b = std::max(b, r_hi[(size_t)z + (size_t)g.sz * y]);
+				}
+			}
+			return b >= 0;
+		};
 		for (int y = -1; y <= g.sy; y++) {
 			for (int z = -1; z <= g.sz; z++) {
 				float *to = &vo[(size_t)fx * ((size_t)(z + 1) + (size_t)fz * (size_t)(y + 1))];
-				for (int x = -1; x <= g.sx; x++) {
+				int from = -1, till = g.sx;
+				if (alone) {
+					if (!span(y - 1, y + 1, z - 1, z + 1, from, till)) {
+						continue;
+					}
+					from = std::max(from - 1, -1);
+					till = std::min(till + 1, g.sx);
+				}
+				for (int x = from; x <= till; x++) {
 					float val = big;
 					bool solid = false;
 					for (const Grid *e : lay) {
@@ -1698,11 +1756,19 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 				}
 			}
 		}
-		net.resize((size_t)cx * cy * cz);
+		corners = (size_t)cx * cy * cz;
+		net.reset((Corner *)std::calloc(corners, sizeof(Corner)));
 		const ptrdiff_t ox = 1, oz = fx, oy = (ptrdiff_t)fx * fz;
 		for (int y = 0; y < cy; y++) {
 			for (int z = 0; z < cz; z++) {
-				for (int x = 0; x < cx; x++) {
+				int from = 0, till = cx - 1;
+				if (alone) {
+					if (!span(y - 1, y, z - 1, z, from, till)) {
+						continue;
+					}
+					till = std::min(till + 1, cx - 1);
+				}
+				for (int x = from; x <= till; x++) {
 					// the eight cells round the corner: bit 0 x, bit 1 y, bit 2 z
 					const float *q = &vo[(size_t)x + (size_t)fx * ((size_t)z + (size_t)fz * (size_t)y)];
 					const float f[8] = { q[0], q[ox], q[oy], q[ox + oy], q[oz], q[ox + oz], q[oy + oz], q[ox + oy + oz] };
@@ -1715,6 +1781,7 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 					}
 					Corner &c = corner(x, y, z);
 					c.on = true;
+					lit_up.push_back((size_t)x + (size_t)cx * ((size_t)z + (size_t)cz * (size_t)y));
 					int cross = 0;
 					uint8_t ms[8], rm[8];
 					bool seen[8];
@@ -1820,7 +1887,7 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 	// One easing of the net along the surface: an edge cut slantwise through the cells is a line, not a stair. Metal and
 	// the painted face keep every corner where it was carved.
 	if (mr > 0) {
-		std::vector<uint8_t> hard(net.size(), 0);
+		std::vector<uint8_t> hard(corners, 0);
 		for (size_t i : face) {
 			if (mats[std::min((size_t)(g.mat[i] - 1), mats.size() - 1)].surface == 4.0f || (bone >= 15 && bone != skirt)) {
 				int y = (int)(i / ((size_t)g.sx * g.sz)), z = (int)((i / g.sx) % g.sz), x = (int)(i % g.sx);
@@ -1835,14 +1902,13 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 		std::vector<std::pair<size_t, Vector3>> to;
 		for (int pass = 0; pass < 3; pass++) {
 			to.clear();
-			for (int y = 0; y < cy; y++) {
-				for (int z = 0; z < cz; z++) {
-					for (int x = 0; x < cx; x++) {
-						size_t i = (size_t)x + (size_t)cx * ((size_t)z + (size_t)cz * (size_t)y);
-						if (!net[i].on || hard[i]) {
+			{
+				{
+					for (const size_t i : lit_up) {
+						if (hard[i]) {
 							continue;
 						}
-						const int at[3] = { x, y, z };
+						const int at[3] = { (int)(i % cx), (int)(i / ((size_t)cx * cz)), (int)((i / cx) % cz) };
 						Vector3 sum;
 						float n = 0.0f;
 						for (int a = 0; a < 3; a++) {
@@ -1882,7 +1948,7 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 	}
 	std::vector<Vector3> bent; // the head's own: a normal to a corner, so a cell is lit across and not as one tile
 	if (soft) {
-		bent.assign(net.size(), Vector3());
+		bent.assign(corners, Vector3());
 		for (size_t i : face) {
 			if (mats[std::min((size_t)(g.mat[i] - 1), mats.size() - 1)].surface == 4.0f) {
 				continue;
@@ -1906,16 +1972,16 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 		int nu = dims[u], nw = dims[w];
 		mask.assign((size_t)nu * nw, 0);
 		for (int sgn = -1; sgn <= 1; sgn += 2) {
-			for (int s = 0; s < dims[axis]; s++) {
+			for (int s = box_lo[axis]; s <= box_hi[axis]; s++) {
 				bool any = false;
 				const uint8_t *oc = &occ[(size_t)fr + (size_t)px * ((size_t)fr + (size_t)pz * (size_t)fr)] + strides[axis] * s;
 				const uint16_t *tn = &tone[0] + gs[axis] * s;
 				const ptrdiff_t su = strides[u], nb = strides[axis] * sgn, tu = gs[u];
-				for (int cw = 0; cw < nw; cw++) {
-					const uint8_t *ow = oc + strides[w] * cw;
-					const uint16_t *tw = tn + gs[w] * cw;
+				for (int cw = box_lo[w]; cw <= box_hi[w]; cw++) {
+					const uint8_t *ow = oc + strides[w] * cw + su * box_lo[u];
+					const uint16_t *tw = tn + gs[w] * cw + tu * box_lo[u];
 					uint16_t *mk = &mask[(size_t)cw * nu];
-					for (int cu = 0; cu < nu; cu++, ow += su, tw += tu) {
+					for (int cu = box_lo[u]; cu <= box_hi[u]; cu++, ow += su, tw += tu) {
 						uint16_t t = (ow[0] && !ow[nb]) ? *tw : 0;
 						mk[cu] = t;
 						any |= t != 0;
@@ -1926,8 +1992,8 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 				}
 				// first the cells that lie on a curve, one by one; then what is left, flat, merged by colour
 				for (int pass = mr > 0 ? 0 : 1; pass < 2; pass++)
-				for (int b = 0; b < nw; b++) {
-					for (int a = 0; a < nu;) {
+				for (int b = box_lo[w]; b <= box_hi[w]; b++) {
+					for (int a = box_lo[u]; a <= box_hi[u];) {
 						uint16_t t = mask[(size_t)b * nu + a];
 						if (!t) {
 							a++;

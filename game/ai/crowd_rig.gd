@@ -33,6 +33,12 @@ static func coarse_of(desc: Dictionary) -> Dictionary:
 	return {&"torso": RigPhysique.part_mesh(desc.parts[&"torso"]), &"hips": RigPhysique.part_mesh(desc.parts[&"hips"])}
 
 
+## Behind every camera and without a shadow that might fall before one: not drawn, so not moved either. Whoever poses him
+## may take his time (`overlooked`); the frame somebody turns round, he goes on.
+func _nobody_sees() -> bool:
+	return not _casts and is_inside_tree() and get_viewport() == get_tree().root and FigureModel.out_of_sight(get_tree(), global_position)
+
+
 ## Comes into the picture and goes out of it (a doorway, the far edge of who is drawn) over COME_S instead of in one
 ## frame. Call it every frame until it says false: then the figure is gone.
 const COME_S := 0.35

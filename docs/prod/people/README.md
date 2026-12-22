@@ -53,6 +53,26 @@ means, not one run):
 One mesh, one material and one draw per person; 15 body bones plus 16 for the face and hands. Residents more than 25 m
 away pose only hips, torso and legs (`VoxelRig.set_pose_at`, 8 of 15 bones); what that saves in physics is not measured.
 
+## Round six (2026-12-22): a crowd that costs little, faces that answer the words
+
+- **The bones are set in the library** (`gdx_figure/src/figure_bones.cpp`, class FigureBones): `set_pose`, the walk's and the
+  stance's legs, the skin's bones, the parts of the hands that show, face, skirt and sway. The script's own sums stay (a game
+  without the library) and `test_figure_bones.gd` holds the two together: the same to a hundredth of a millimetre.
+- **Gliding** (`VoxelRig.glide`): somebody a few steps off is posed 16 to 20 times a second and drawn on his way from pose to pose
+  in every frame. Nobody who carries a thing: things hang on the bones themselves.
+- **Overlooked** (`CrowdRig._nobody_sees`): behind every camera and without a shadow a person is neither drawn on nor posed but
+  2.5 times a second.
+- **The sculptor** works out which way a cell faces once, at the end, and does not ask the air: the same people to the last bit.
+- **Faces answer the words.** The dialogue service says how each line is meant (`feel`), and in every scene the speaker's face
+  plays the lines in turn (`ResidentTalk.play_lines`). Who lies (Odile, asked about Harl) smiles with the mouth only and looks away.
+  The talk's lens is a third closer and stays for the last words.
+- Fixed: the straight line across a shaven face (a second beard shadow, not the stubble as round five had it), the dark slits in
+  aprons at the tunic's hem, flat hands in folded and clasped arms, the shawl over a rolled sleeve.
+- `test_talk_face_hamlet` H1: a resident who walks without a body gets it at once when somebody speaks to him, and is not thrown
+  aside by another who stands in him (`hamlet_shadow_casters.gd`, `wake`, `let_go`).
+
+@@SIX@@
+
 ## Round five (2026-12-21): faces that move, bodies of their own, ten peoples
 
 Sheets: `frames/faces.png`, `moods.png`, `speech.png`, `bodies.png`, `cultures.png`, `crowd.png`, `walk.png`
@@ -161,6 +181,8 @@ Round five, on the merge with trial/s4b d6028e77 (6831dc50). Every run ended wit
 
 | file | what |
 |---|---|
+| `talk_inn.jpg`, `talk_valley.jpg` | round six: real talks in the real scenes, the faces answering the words |
+| `shawl.png` | round six: the clanfolk miner in her shawl, arms down and wound up to strike |
 | `faces.png` | round five: all 31 faces, front and three-quarter, 2.5 m |
 | `moods.png`, `speech.png` | round five: six people through fourteen moods; two people talking and glancing |
 | `bodies.png` | round five: forty people of every calling side by side, idling |
@@ -178,10 +200,6 @@ Round five, on the merge with trial/s4b d6028e77 (6831dc50). Every run ended wit
 
 ## Not done
 
-- **The round five sheets are one step older than the code.** After they were shot: stubble that follows the beard's edge (on the
-  sheets it ends in a straight line across the face), whole brow ends, a straw that starts between the lips, a hand over the
-  eyes that reaches the eyes. Those four were only looked at with the offline rasteriser.
-- Thin dark slits in an apron or a tabard at the height of the tunic's hem behind it (`trades.png`, hoe raised, 2.2 m).
 - Peoples meet in one valley as single persons too: a guard of another people keeps that people's arms.
 - The Linux library of `gdx_figure` builds (`build.sh linux template_debug`) but is not committed.
 - Toes come up to the shin in `sneak` (the pose is the motion lane's); bare legs therefore wear no calf straps.

@@ -595,6 +595,9 @@ func _process(dt: float) -> void:
 	if FigureModel.enabled and FigureModel.usable():
 		_figure_step()
 		if figure != null:
+			overlooked = _nobody_sees()
+			if overlooked:
+				return                       # as they were, until somebody looks round
 			if _hands_due:
 				_hands_due = false
 				_hands_step()
@@ -610,6 +613,12 @@ func _process(dt: float) -> void:
 	_slept = 0.0
 
 
+## Whether this one need not be kept up for the picture now. Only people of the crowd say so (CrowdRig).
+func _nobody_sees() -> bool:
+	return false
+
+
+var overlooked := false
 const HALF_RATE_M := 40.0
 var _slept := 0.0
 var now_s := -1.0                 # the wind's clock (a test holds it)

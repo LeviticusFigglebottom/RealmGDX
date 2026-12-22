@@ -97,8 +97,71 @@ func _run() -> void:
 			check(a._put.size() >= 15, "%s: bones were set" % p.role)
 		a.free()
 		b.free()
+	await _glide(style)
 	print("FIGURE BONES: %d checks, %d failed, worst apart %.6f" % [_checks, _failed, worst])
 	quit(_failed)
+
+
+## Somebody posed sixteen or twenty times a second and gliding from pose to pose is drawn moving in every frame, no more
+## unevenly than one posed in each, and never far from him. Not gliding he stands and jumps: that must be found.
+func _glide(style: RigStyle) -> void:
+	var look := NpcAssembler.look_for({person_seed = 12, role = &"commoner", sex = &"m"}, {culture = &"hearthfolk"})
+	var rd := NpcAssembler.build_rig_desc(look)
+	rd["figure_model"] = FigureModel.make(rd, false)
+	for speed: float in [1.3, 0.0]:
+		var rigs: Array[CrowdRig] = []
+		var ans: Array[RigAnimator] = []
+		for k in 3:                                  # posed every frame; gliding; posed seldom and not gliding
+			var r := CrowdRig.from_desc(rd, null, null)
+			root.add_child(r)
+			r.set_process(false)
+			rigs.append(r)
+			var an := RigAnimator.new(style)
+			an.on_floor = true
+			an.speed = speed
+			an.local_vel = Vector3(0, 0, speed)
+			ans.append(an)
+		var every := ValleyResidents.pose_step_gliding(15.0, speed > 0.0)
+		var acc := [0.0, 0.0, 0.0]
+		var last := [[], [], []]
+		var most := [0.0, 0.0, 0.0]
+		var stood := [0, 0, 0]
+		var off := 0.0
+		for f in 300:
+			var now := [[], [], []]
+			for k in 3:
+				acc[k] += 1.0 / 60.0
+				if k == 0 or acc[k] >= every:
+					var pose := ans[k].evaluate(acc[k])
+					if speed == 0.0:
+						IdleManners.apply(pose, look, f / 60.0)
+					if k == 1:
+						rigs[k].glide(every + 1.0 / 60.0)
+					rigs[k].set_pose(pose)
+					acc[k] = 0.0
+				rigs[k].sync_skin(1.0 / 60.0)
+				for b: int in [2, 5, 8, 11, 14]:
+					now[k].append(rigs[k].drawn_bone(b).origin)
+			if f > 60:
+				for k in 3:
+					var step := 0.0
+					for i in 5:
+						step = maxf(step, (now[k][i] as Vector3).distance_to(last[k][i]))
+						if k == 1:
+							off = maxf(off, (now[1][i] as Vector3).distance_to(now[0][i]))
+					most[k] = maxf(most[k], step)
+					stood[k] += int(step < 1e-6)
+			last = now
+		var who := "walking" if speed > 0.0 else "standing"
+		print("  glide, %s: longest step of head, hands and feet %.1f mm posed always, %.1f gliding, %.1f neither; frames stood still %s; at most %.0f mm from the one posed always" % [who, most[0] * 1000.0, most[1] * 1000.0, most[2] * 1000.0, stood, off * 1000.0])
+		check(rigs[1].glides, "%s: one who carries nothing glides" % who)
+		check(most[1] <= most[0] * 1.5 + 0.002, "%s: gliding, no frame is a jump" % who)
+		check(stood[1] <= stood[0] + 6, "%s: gliding, no frame is a stand" % who)
+		check(off < (0.16 if speed > 0.0 else 0.05), "%s: gliding stays near the pose of the moment" % who)
+		if speed > 0.0:
+			check(most[2] > most[0] * 1.5 + 0.002 and stood[2] > stood[0] + 6, "posed seldom and not gliding is found out")
+		for r in rigs:
+			r.free()
 
 
 static func _apart(a: Transform3D, b: Transform3D) -> float:
