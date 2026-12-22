@@ -96,12 +96,12 @@ cross (their distance is measured from it).
 
 ## Tests
 
-- `game/tests/roadlife/test_road_life_model.gd` (pure, about 10 s, **35 checks**, 14 with planted faults): the named
+- `game/tests/roadlife/test_road_life_model.gd` (pure, about 10 s, **37 checks**, 15 with planted faults): the named
   mean per class (fault: base x2.5), determinism (fault: another seed), walking speed, war empties (fault: war x1) and
   brings the levy and the watch, a fair fills (fault: fair x1), night camps (fault: camps from 02:00), rain shelter
   (fault: no rain spell), flight (fault: no flight delta), danger thins and fades (fault: danger x1), caps and knob
   0/3/9 (fault: cap 999), a round trip is one party both ways, real named places, Chronicle caravan and army mapping,
-  the view's sight rule (fault: zero cone) and body caps (fault: caps lifted), the pedlar's pack, cost.
+  the view's sight rule (fault: zero cone) and body caps (fault: caps lifted), the pedlar's pack, cost, 13 distinct looks with known poses (fault: an unknown pose).
 - `game/tests/roadlife/test_road_life_journey.gd` (New Journey, **23 checks**, several minutes): walk the valley roads
   and meet several kinds (seed 11: a Chronicle caravan, a family, the watch, a rider in 444 m), bodies drawn under the
   caps, none popping up in view, the prompt names the party and its destination, interact opens the card, the party
@@ -133,6 +133,40 @@ Both registered in `tools/ci/run_godot_headless_ci.ps1` after `test_wild_encount
 - `game/scenes/valley/valley_session.gd`: one line (`RoadLifeLog.register(self)`).
 - `tools/ci/run_godot_headless_ci.ps1`: two test rows. `docs/SAVES.md`: one row.
 - No edits in `game/rig/`, `game/ui/`, `game/world/settlement/`, `game/world/region/`, `chronicle/`.
+
+## Look spec (owner's note: "nothing should look or play the same as its neighbour")
+
+Done here, cheaply (data `kinds.*` + `RoadLifeView`): each of the 13 kinds has its own signature of pace (0.8 m/s
+family and shepherd .. 4.2 m/s courier), number (1 .. 7), animals (a flock of 6-12 sheep in rows of three with a dog
+at the side; one or two pack mules for carters, pedlars, farmers, families; a horse under a courier or rider), prop
+in the right hand (sack, staff, spear) and carriage over the walk cycle (`ResidentPoses` overlay: `carry` under a
+load for carters, pedlars, farmers (all of them), families; `patrol` for hunters, the watch and the levy (all)); after
+dark a lantern held up in the left hand (AiProps lantern, shown only at night) by carters, pedlars, shepherds,
+pilgrims, brothers of the road, couriers and the watch. Model check RL18: 13 kinds, 13 distinct signatures, every
+pose known (planted fault: an unknown pose). Night camps sit in a ring; shelterers stand at the verge.
+
+For the PC (form, finer cells, light; not done here):
+
+| Kind | Silhouette and load | Gait / secondary motion | Light and material |
+| --- | --- | --- | --- |
+| carter | broad back, sacks lashed on the mules, a whip | heavy steady step, mules' loads sway | lantern on a pole at night; dusty wool, leather |
+| farmer | baskets or a yoke with two pails | brisk to market, slower home (lighter load after market: drop the baskets on the return leg, `heading` < 0) | straw hat, undyed linen |
+| shepherd | crook taller than the head, the flock as a moving blob | slow amble, flock drifts and bunches, dog circles (secondary loop) | sheepskin; lantern low at dusk |
+| pedlar | towering back-frame pack, hung pots that glint | stooped, short steps; pots swing | bright patched cloth: the most colourful kind |
+| pilgrim | staff, wide hat, shell badge | slow even pace, stop at shrines (RoadTraffic stops) | grey robes; candle-lantern at night |
+| courier | lean rider, satchel, pennant on a short staff | trot/canter, overtakes everything | lantern and a reflective badge at night; the realm's colour |
+| rider | mounted, cloak | walk or trot | cloak colour per wealth |
+| hunter | bow or spear, game over the shoulder on the way home | quick quiet step, looks to the trees | greens and browns |
+| brother of the road | hooded habit, rope belt, begging bowl | slow, hands folded | undyed habit; small lantern |
+| minstrel | lute on the back, feathered cap | jaunty, bouncy step; plays when halted (a strum pose) | the brightest hat on the road |
+| family on the move | adults with bundles, children, a mule piled high (bedding, a chair) | uneven pace, children lag and catch up | faded colours; no lantern (they fear the light) |
+| the watch | spears upright in step, a captain in front | marching cadence, synchronised | the realm's tabard; torches at night |
+| levy | mixed spears and tools, no uniform | ragged column | home clothes with one tabard piece |
+| caravan (Chronicle) | 2-4 guards, 2-3 pack mules, a pennant | as carter, guards flank | the house's colours (ValleyGroundedProps pennant) |
+| army (Chronicle) | a column of 8-12, banners | cadence, dust | banners, torches |
+
+Detail by distance: inside 40 m full rigs and props; 40-150 m the rig without props, lantern as a point light only
+when dark; beyond 150 m nothing (abstract). Cost to measure on the GPU: 6 parties x up to 16 people + 28 animals.
 
 ## Not done
 

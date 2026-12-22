@@ -312,3 +312,20 @@ func _run() -> void:
 		RoadParties.parties_on(d, _road("arterial", "valley_like", 250.0), _ctx(3.0 * 1440.0 + 700.0 + float(i), _peace()))
 	var per := float(Time.get_ticks_usec() - t0) / 20.0
 	_gate("RL17", per < 4000.0, "a 250 m road's parties cost %.0f us to work out (headless)" % per)
+	# ---- RL18 every kind reads differently: each has its own pace, size, load or carriage, and every pose is known
+	var sigs: Dictionary = {}
+	var poses_ok := true
+	var ks := RoadLifeMix.kinds(d)
+	for id: String in ks.keys():
+		var k: Dictionary = ks[id]
+		for f: String in ["walk_pose", "night_pose"]:
+			poses_ok = poses_ok and ResidentPoses.is_known(StringName(String(k.get(f, ""))))
+		sigs["%s|%s|%s|%s|%s|%s" % [str(k.get("speed_mps")), str(k.get("people")), str(k.get("animals", {}).get("species", "")), str(k.get("prop", "")),
+			str(k.get("walk_pose", "")), str(k.get("rides", false))]] = id
+	var bad_k: Dictionary = ks.duplicate(true)
+	(bad_k["pedlar"] as Dictionary)["walk_pose"] = "moonwalk"
+	var bad_ok := true
+	for id: String in bad_k.keys():
+		bad_ok = bad_ok and ResidentPoses.is_known(StringName(String((bad_k[id] as Dictionary).get("walk_pose", ""))))
+	_pair("RL18", "%d kinds, %d distinct looks (pace, size, animals, prop, carriage, mount); every pose known" % [ks.size(), sigs.size()],
+		poses_ok and sigs.size() == ks.size(), bad_ok)

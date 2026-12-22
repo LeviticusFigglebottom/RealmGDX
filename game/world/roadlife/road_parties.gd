@@ -295,7 +295,8 @@ static func _place(d: Dictionary, road: Dictionary, spec: Dictionary, kind: Stri
 		"outfit": String(an.get("outfit", "")), "dog": bool(an.get("dog", false)), "rides": bool(spec.get("rides", false)),
 		"trades": bool(spec.get("trades", false)), "chronicle": false, "speed_mps": float(spec.get("speed_mps", 1.0)),
 		"round_trip": rt, "came_on": tau, "role": String(spec.get("role", "commoner")), "prop": String(spec.get("prop", "")),
-		"teller": String(spec.get("teller", "traveller"))}
+		"teller": String(spec.get("teller", "traveller")), "walk_pose": String(spec.get("walk_pose", "")), "walk_pose_all": bool(spec.get("walk_pose_all", false)),
+		"night_pose": String(spec.get("night_pose", "")), "lantern": bool(spec.get("lantern", false))}
 
 
 ## Which of the road's places a party of this kind is bound for (or comes from).

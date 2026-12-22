@@ -23,6 +23,7 @@ class Body extends RefCounted:
 	var ghost := false
 	var t := 0.0
 	var rolled := 0.0
+	var lantern: Node3D = null           # carried by the first of a party whose kind goes lit at night
 
 
 var world_seed := 1
@@ -246,6 +247,9 @@ func _ensure_people(b: Body) -> void:
 		var prop := String(b.party.get("prop", ""))
 		if prop != "" and i == 0:
 			rig.hold(&"weapon_r", AiProps.make_prop(StringName(prop)))
+		if i == 0 and bool(b.party.get("lantern", false)):
+			b.lantern = AiProps.make_prop(&"lantern")
+			rig.hold(&"weapon_l", b.lantern)
 		b.rigs.append(rig)
 		b.anims.append(RigAnimator.new(_style))
 		b.looks.append(got["look"] as NpcLook)
@@ -285,6 +289,7 @@ func _place(b: Body, dt: float, eye: Vector3, shadow: bool) -> void:
 	var fwd := Vector3(sin(b.yaw), 0.0, cos(b.yaw))
 	var right := Vector3(fwd.z, 0.0, -fwd.x)
 	var rides := bool(p.get("rides", false))
+	var night := bool(p.get("night", false))
 	for i in b.rigs.size():
 		var rig := b.rigs[i]
 		var off := fwd * (-1.1 * float(i)) + right * (0.55 * float(i % 2))
@@ -310,6 +315,16 @@ func _place(b: Body, dt: float, eye: Vector3, shadow: bool) -> void:
 		rig.rotation.y = yaw
 		rig.visible = true
 		rig.set_casts_shadow(shadow and i == 0)
+		# How a kind reads at a distance while it walks: its own carriage (the watch's march, a pedlar under his
+		# pack, a pilgrim's slow step) and, at night, the lantern held up.
+		var overlay: StringName = &""
+		if pose_name == &"" and not rides:
+			if night and i == 0 and String(p.get("night_pose", "")) != "":
+				overlay = StringName(String(p["night_pose"]))
+			elif String(p.get("walk_pose", "")) != "" and (i == 0 or bool(p.get("walk_pose_all", false))):
+				overlay = StringName(String(p["walk_pose"]))
+		if i == 0 and b.lantern != null and is_instance_valid(b.lantern):
+			b.lantern.visible = night
 		var anim := b.anims[i]
 		var walk := 0.0 if (pose_name != &"" or rides) else speed
 		anim.speed = walk
@@ -319,6 +334,8 @@ func _place(b: Body, dt: float, eye: Vector3, shadow: bool) -> void:
 		pose = NpcAssembler.apply_posture(pose, b.looks[i], false, 7.0)
 		if pose_name != &"":
 			ResidentPoses.apply(pose, pose_name, b.t + float(i) * 1.7, rig.leg_drop_m)
+		elif overlay != &"":
+			ResidentPoses.apply(pose, overlay, b.t + float(i) * 1.7)
 		rig.set_pose(pose)
 
 
