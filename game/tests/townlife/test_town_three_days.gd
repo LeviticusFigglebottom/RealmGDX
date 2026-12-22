@@ -21,7 +21,6 @@ extends SceneTree
 const LJ := preload("res://tests/life/life_journey.gd")
 const TD := preload("res://tests/townlife/town_drive.gd")
 const SEED := 5
-const KNOBS := {"world.generator": "v2", "settlement.size_distribution": "few_large"}
 const DOORS := 8        # at most this many doors a day (a city has thirty)
 
 var D: RefCounted = null
@@ -55,20 +54,16 @@ func _wait_open(b: Dictionary) -> bool:
 	return tl.is_open_now(v, b)
 
 
-## Walks to `b` and opens its card with the key. When something else is up (a person who spoke to him on the way), the
-## player reads what it is, closes it with Esc and presses the key again.
+## Walks to `b` and opens its card with the key.
 func _open(b: Dictionary) -> bool:
-	for _try in 3:
-		await D.go_to(b)
-		await D.press(&"interact")
-		await D.frames(2)
-		if tl.card_open() and String(tl.last_card.get("title", "")).contains(String(b["name"])):
-			return true
-		print("  [no card at %s: prompt '%s', up: %s, rows %s, hp %.0f, at %.1f h; Esc]" % [b["name"], v.interact_prompt(),
-			str(v.hud_orchestrator.get_active_suppression_reasons()), str(D.card_ids()).left(200), float(v.player_actor.get(&"hp")), TownLife.hour_of(v)])
-		await D.press(&"menu_back")
-		await D.frames(30)
-	return false
+	await D.go_to(b)
+	await D.press(&"interact")
+	await D.frames(2)
+	var ok := tl.card_open() and String(tl.last_card.get("title", "")).contains(String(b["name"]))
+	if not ok:
+		print("  [no card at %s: prompt '%s', up: %s, rows %s, at %.1f h]" % [b["name"], v.interact_prompt(),
+			str(v.hud_orchestrator.get_active_suppression_reasons()), str(D.card_ids()).left(200), TownLife.hour_of(v)])
+	return ok
 
 
 func _leave() -> void:
@@ -120,7 +115,7 @@ func _run() -> void:
 		if a.begins_with("place="):
 			want = a.get_slice("=", 1)
 	D = TD.new(self, "town_three_days")
-	var j: Dictionary = await D.boot("", SEED, KNOBS)
+	var j: Dictionary = await D.boot("", SEED, TD.COUNTRY)
 	v = D.v
 	var place: Dictionary = {}
 	if bool(j.get("ok", false)):
