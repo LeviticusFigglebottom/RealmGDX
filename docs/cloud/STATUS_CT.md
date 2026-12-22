@@ -2,6 +2,25 @@
 
 **2026-12-22 17:05 UTC: new session started.** Shas of the Handoff checked against the repository: `cloud-ct-ready`, `cloud-ct-ledger`, `cloud-ct-towns-culture` match; `cloud-ct-towns` is one commit further, `5f659536` (a probe's uid file). Next: steps 2 to 6 on `claude/cloud-z-step34`.
 
+### This session, now (17:35 UTC)
+
+| Branch | State |
+| --- | --- |
+| `claude/cloud-ct-towns` | **WIP**: `cloud-z-step34` 42ccc890 merged; `town_life_extra_towns` and `town_life_crises` are out of the game; crises read live from the Chronicle (`test_town_crises` 7/7: a real siege begins and ends with no replan); the city walk and the two joins suites now use the generated city (running) |
+| `claude/cloud-ct-days` | **WIP**: what is there on day three that was not on day one (town matters over three days, the regular's growth) |
+
+**For Z (notices on arrival), please say if you disagree:** your gate decides. Coming into a settlement of the country starts `arrival` in
+`data/ui/first_hour.json`: for 10 minutes at most one paced notice, so with one urgent one an arrival shows two. The lines that went
+round the gate now go through `ValleyFirstHour.tell`: "No sign now of ..." and a party's flight (road), the view from a height, the
+wayside's hanging and funeral. The tax collector's line was already in the feed and waits like the rest. Edits outside this lane:
+`valley_first_hour.gd` (arrival), one line each in `wild_encounters.gd`, `valley_rumours.gd`, `road_life.gd`, `wayside_life.gd`.
+
+**For the PC:** `chronicle/gdx/src/chronicle_gd.cpp` has one new read-only field, `get_settlements()[i].plague` (the province's sickness);
+the sim and the goldens are untouched. Until the DLLs are rebuilt a region town simply never reports a plague.
+
+**Found and fixed:** houses raised for a trade stood empty (Quenarbrook's market hall, brewery, armourer and exchange, Corathas's inn):
+the rarity draw or the trade rule refused the kind. A house raised for a kind is now reason enough.
+
 ## Handoff
 
 Written 2026-12-22 about 16:45 UTC by the CT session that began 15:03 UTC, on the lead's order of 10:40 ET (INBOX).
