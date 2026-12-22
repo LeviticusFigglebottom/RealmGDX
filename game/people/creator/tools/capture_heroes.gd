@@ -57,7 +57,7 @@ func _pregens(p: HeroPreview) -> void:
 			p._cam.transform = p._framing_transform()
 			for n in 60:                    # the full body comes in over some frames; and no blink
 				await process_frame
-				if n > 24 and p._rigs[0]._full and p._rigs[0]._shown.get(&"eyes", &"eyes_open") == &"eyes_open":
+				if n > 24 and p._rigs[0]._full and p._rigs[0].face.blink < 0.05:
 					break
 			await RenderingServer.frame_post_draw
 			var im := p.picture()

@@ -38,8 +38,54 @@ Measured with `rig/figure/tools/bench_figures.gd` (50 villagers through `CrowdRi
 | 50 people ready after | 4.75 s | 0.50 s |
 | vertices per person | 31 515 | 7 189 |
 
+**Round five** against its starting point (0977ea4b), same PC, runs taken in turn while other lanes were working (so read the
+means, not one run):
+
+| | before | after |
+|---|---|---|
+| worker thread, per person | 125 to 184 ms, mean 148 | 148 to 268 ms, mean 184 |
+| main thread, per person | 4.4 to 9.8 ms | 4.6 to 8.1 ms |
+| vertices per person (everybody) | 31 935 | 34 899 |
+| near level, 1/64 m, 8 callings | 102 528 | 101 073 |
+| living, per person per frame, far | not measured | skin 49 to 54 us |
+| living, near: face, hair, skirt, skin | not measured | 79 to 183 us |
+
 One mesh, one material and one draw per person; 15 body bones plus 16 for the face and hands. Residents more than 25 m
 away pose only hips, torso and legs (`VoxelRig.set_pose_at`, 8 of 15 bones); what that saves in physics is not measured.
+
+## Round five (2026-12-21): faces that move, bodies of their own, ten peoples
+
+Sheets: `frames/faces.png`, `moods.png`, `speech.png`, `bodies.png`, `cultures.png`, `crowd.png`, `walk.png`
+(`rig/figure/tools/people_sheet.gd`; for finding a shape without a window: `face_dump.gd`).
+
+- **A face is a rig, not plates** (`face_mesh.gd`, `face_play.gd`). Eyeballs with irises that turn, upper and lower lids, brows,
+  two lips with teeth and tongue between them, on the first twelve extra bones. The jaw, chin and beard go down with the lower
+  lip. Twenty moods as sets of channels that flow into one another; speech, blinks, glances at whoever speaks, at the player
+  who stands before them, and small wandering looks. `FacePlay.mood_of(text, feeling)` picks the mood of a line.
+- **31 whole faces** (`figure_faces.gd`: 14 men, 12 women, 5 children) in some 45 numbers, bent by the look's own words, age, sex
+  and weight, plus a little of everything by seed; kin mostly share a face. On top: moles, freckles, pocks, a broken nose,
+  gaps in the teeth, age spots, weather, beard shadow. Nobody frowns at rest; each has one of eight resting tempers.
+- **Round heads.** The sculptor cuts the head bone as true curves with melted joins and light eased across a cell
+  (`FigureSculptor.set_round`); metal keeps its planes. Hair is full tapering strands instead of slabs.
+- **What hangs moves** (`VoxelRig._sway_step`): long hair, tails, plaits, veils, beards and cloaks hang from a swaying bone, near
+  a camera only.
+- **A skirt is one cloth** (`gdx_figure/src/figure_cloth.cpp`, `FigureBody.skirt`). Gowns, robes, kilts, coats, aprons and tunic
+  hems are carved on a bone of their own (`skirt`, in the hips' space), no longer half on each thigh, and hung on eight panels
+  with a bend at the knee. The legs push the panels from inside, the cloth between two legs is stretched from one to the other,
+  and what is let go swings back; a lap is gathered in to the knees. It runs for everybody with a skirt at any distance, in C++.
+  Gate: `test_skirts.gd` (closed all round in walk, run and seat; no leg outside it; a skirt that does not move is caught).
+- **Bodies** (`RigPhysique.own`): height, shoulders, girth, weight and bearing by seed, people, calling and age.
+- **Idle manners** (`game/ai/idle_manners.gd`): 21 habits (folded arms, hands on hips, a purse weighed, a sore back, begging,
+  prayer, a hand over the eyes), by calling and person.
+- **Dress** (`figure_garb.gd`, `people/data/garb.json`): cut, weave, trims, jewellery and about 60 hats for the ten peoples, by
+  poor / common / wealthy / noble and by ruler / priest / guard / merchant; beggars in rags with their people's hat.
+- **Human foes** are the monsters lane's (`person_foe.gd`); the split and what this round gives them are in the creatures notes.
+- **Left from round four, done:** notches on a level forearm (`rig_voxel.gdshader`), canary hair at noon, a Linux build of
+  `gdx_figure` (`build.sh linux template_debug` works; the .so is not committed, as before).
+
+Decisions: a guard of another people wears that people's arms, the valley's own watch keeps its livery. A coat's pattern stops at
+the sleeves. A named person's clothes follow the people's cut, the face stays as written. `test_cover`: straps of an apron or an
+apron dress, and collars broad on purpose (ruff, toga, fur), are not held to the collar rule; the collar under them is.
 
 ## Round two (2026-12-18), what changed
 
@@ -88,31 +134,40 @@ Sheets to judge: `frames/creator_faces_noon.png`, `_dusk.png`, `_inn.png`, `trad
 
 ## Where I stopped (keep current)
 
-- **Branch:** `claude/prod-people`, with `trial/stage3` merged; it merges without conflict into `trial/stage3` and `claude/prod-weapons` (33381b09).
-- **Round four is done**; the sheets above are for the lead to judge.
-- `realm_figure` was rebuilt for Windows, debug and release, from the source on this branch.
+- **Branch:** `claude/prod-people`, with `trial/s4b` (d6028e77) merged.
+- **Round five is done**; its sheets are for the lead to judge.
+- `realm_figure` was rebuilt for Windows, debug and release, from the source on this branch (`skirt` and its panels are new
+  bones: a scene cache made before has to be made again).
 
 ## Gates
 
-Round four, run on the code of 572bc6c3. Every run ended with no script errors.
+Round five, on the merge with trial/s4b d6028e77 (6831dc50). Every run ended with no script errors.
 
 | gate | result |
 |---|---|
-| `test_cover.gd -- all` (179 people, every pose) | 891 / 0; worst collar gap 18.8 mm (the rule is 20.5) |
-| `test_cover.gd` default | 876 / 0 |
-| test_figure_sculpt | 16 / 0 |
-| test_body_rules (now with hand and sleeve colours, and shoulders in the trades) | 2528 / 0 |
-| test_headgear | 557 / 0 |
-| test_figures | 95 / 0 |
+| `test_cover.gd -- all` (245 people, every pose, half-way poses, work loops) | 1165 / 0 |
+| `test_skirts.gd` (new) | 27 / 0 |
+| test_headgear, test_body_rules | 557 / 0, 3368 / 0 |
+| test_figure_sculpt, test_figures | 21 / 0, 95 / 0 |
+| test_shoulder_attach, test_arm_clear, test_soles, test_npc_kits | 302 / 0, 604 / 0, 136 / 0, 8 / 0 |
 | test_hero_look, test_character_creator, test_creator_pregens | 301 / 301, 31 / 31, 11 / 11 |
-| test_valley_life | 17 / 0 |
-| `tools/ai_props` pytest | 333 / 0 |
-| test_hand_grip | **777 checks, 32 failed**: every one a wrist angle in a weapon swing. Those poses are the weapons lane's |
+| test_valley_life, test_resident_schedules | 17 / 0, 13 / 0 |
+| test_person_foe, test_culture_order | 8 / 0, 10 / 0 |
+| talk_face valley | 15 / 0 |
+| talk_face hamlet | 14 / 0 in three runs of four; once a resident took 20 frames and 31 cm to stop (H1), cause not found |
+| census hamlet, inn, valley | 18 / 0, 11 / 0, 17 / 0 |
 
 ## Frames
 
 | file | what |
 |---|---|
+| `faces.png` | round five: all 31 faces, front and three-quarter, 2.5 m |
+| `moods.png`, `speech.png` | round five: six people through fourteen moods; two people talking and glancing |
+| `bodies.png` | round five: forty people of every calling side by side, idling |
+| `cultures.png` | round five: ten peoples: poor, common, rich, ruler (man and woman), priest, soldier, merchant, beggar |
+| `crowd.png` | round five: a market of the hearthfolk, the wellfolk and the hedgefolk |
+| `foes_offline.png` | round five: the 41 human foes of people.json on these figures, offline renderer, without weapons |
+| `walk.png` | round five: cloak, gowns, apron and long hair in a walk and a turn |
 | `creator_faces_noon.png`, `_dusk.png`, `_inn.png` | round four: the eight creator presets, front, three-quarter, side and back, in three lights |
 | `trades.png` | round four: two smiths, hoe raised and biting, two clerks, hoe and scythe carried; 2.2 m and 5 m, three headings |
 | `cloaks.png` | round four: hood and mantle, coat, cloak, plaid, fur cloak; front, three-quarter, back |
@@ -123,6 +178,10 @@ Round four, run on the code of 572bc6c3. Every run ended with no script errors.
 
 ## Not done
 
-- **No Linux build** of `gdx_figure`; without one people fall back to the coarse parts.
-- **Shadow edges on a bare forearm** held level under a high sun: a row of small hard notches (Wendel, hoe raised, at 2 m). The
-  arm's mesh and paint are clean; it is the shadow map on a grazing plane.
+- **The round five sheets are one step older than the code.** After they were shot: stubble that follows the beard's edge (on the
+  sheets it ends in a straight line across the face), whole brow ends, a straw that starts between the lips, a hand over the
+  eyes that reaches the eyes. Those four were only looked at with the offline rasteriser.
+- Thin dark slits in an apron or a tabard at the height of the tunic's hem behind it (`trades.png`, hoe raised, 2.2 m).
+- Peoples meet in one valley as single persons too: a guard of another people keeps that people's arms.
+- The Linux library of `gdx_figure` builds (`build.sh linux template_debug`) but is not committed.
+- Toes come up to the shin in `sneak` (the pose is the motion lane's); bare legs therefore wear no calf straps.
