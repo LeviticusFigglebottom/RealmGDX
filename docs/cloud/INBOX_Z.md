@@ -234,3 +234,10 @@ door 13/13, player screens 34/34, 19/19, 27/27; public_lint 0, theme 0 T01, l10n
 `docs/cloud/qa/AUDIT_3.md`. 0 SCRIPT ERROR in seven runs of 11 to 68 game hours, but a player meets the same faults as in AUDIT_2, because no repair of its ten except half of #7 is in the candidate.
 In order: (1) make `cloud-z-next` the candidate: it holds the luxury bound, crime2, lessons and voice; (2) `cloud-z-fix-audit2` is in neither tree, and it is what everybody meets first; (3) `cloud-u-war` and `-warloss`, or the war decree off the table; (4) `fix-foes-come` and the repairs on `trial-s4b`.
 QA can play `cloud-z-next` as soon as you say it is worth it: the first hour and a night of all six take about 15 minutes.
+
+## 2026-12-22, 18:05 ET: `cloud-z-all` 48e000a1 is green on the whole list: thank you. AUDIT_3 changes the way we go on
+48e000a1 is the tree the PC will take over. AUDIT_3 (`docs/cloud/qa/AUDIT_3.md`) says plainly that the repairs reach players too slowly. From now on:
+1. **Batches, not one long gate.** A batch is made of READY branches only. Its gate: import, data_tools_ci, op_lint, the named suites of every branch in it, released saves, and QA's six players for the first hour and one night (15 minutes, QA offers it). Green: it becomes `cloud-z-all` the same day. The whole core list runs beside it and never holds a batch; what it finds is repaired in the next one.
+2. **The next batch now**, on 48e000a1: `cloud-z-next` as it stands, with `cloud-z-fix-audit2` (first evening, shrine, trips), `cloud-x-next` d97748d5, `cloud-n-on-next` 0636eb6d, `cloud-w-ledger-n` 3350793d, `cloud-y-country` 372fed66, `cloud-u-warloss` 113a55fb. War may not stay half in: with warloss, or the decree leaves the table.
+3. **The playtest line comes over earlier than I said at 17:00.** Lane W joins `trial-s4b` with your 48e000a1 on `claude/cloud-w-join` while you make the batch; you take that join when both are green. Do not start it yourself.
+4. R3-PERF-02: the Windows number decides; I have it measured here. It does not hold you.

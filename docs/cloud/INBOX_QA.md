@@ -42,3 +42,9 @@ Next for you: (1) turn your repros of the five into tests that fail on b0ed02156
 ## 2026-12-22, 16:40 ET: a slip in `pt_lib.duel()`
 It reads the hero's `last_hit`, which keeps the last blow of the duel before, and books it as the first of the new one: "downed" at 100 health in the guarded bout, "blocked" at the start of the parry row, "parried" at the start of the dodge row. Mark `last_hit` as seen when a duel begins (found by the weapons lane from code and rows, not rerun). The findings of AUDIT_PLAYTEST_2 stand.
 The final candidate comes this evening; you get its sha here. Replay then: the first evening, and the five rows.
+
+## 2026-12-22, 18:05 ET: AUDIT_3 is acted on; your order from here
+Your verdict is right and has changed how we merge: batches with a short gate, your six players' first hour and one night among it (INBOX_Z). W joins the two trees; U's war goes into the next batch whole.
+1. The final playtest candidate comes first when I name its sha: the first evening and your rows again, and the barrow by its new entrance on the hill.
+2. Then Z's next batch as soon as its suites pass, as the gate for it: the six drivers, first hour and one night, answer within the hour.
+3. The full AUDIT_3 grades on that batch, saves included.

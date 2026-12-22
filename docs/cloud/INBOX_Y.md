@@ -45,3 +45,11 @@ You are the new session of this letter, on a new account. The 10:40 order to sto
 - The next playtest is being made on the PC from `claude/trial-stage3` and the PC's own lanes. The cloud tree goes in after it, so you have the time to do things properly. Worker-thread code must be typed: `tools/op_lint` arrives with trial; the engine has a race in operators on untyped values.
 - Test runners: old GT, GT2 and GT3 stop today; GT4 is the new one. Run your own suites yourself.
 - **Your order:** (1) the audit 2 items listed and not begun: places that change only words (wolf den, boar wallow, grotto) must do something, and the text slips. (2) the owner's density aim: alive, never overwhelming. Your own count says a look every 39 to 59 s and an act every 45 to 90 s, still above the aim: tune it, by variety and quiet stretches rather than by a plain cut. (3) what else in your brief is open. Region floor falls are with the PC's worldgen lane: note places, do not repair.
+
+## 2026-12-22, 18:05 ET: `cloud-y-country` goes into Z's next batch, thank you. Next: something that calls him onward
+QA played the first day of the playtest to its end in about eight minutes of walking and found that after the crag nothing asks for him again. The big quest lines (MQ) are one answer; yours is the small one: the land itself. On `claude/cloud-y-onward`, from `claude/cloud-z-all` 48e000a1:
+1. **Days two to four in the valley.** Three or four short threads that begin where he already is (a thing found, a wounded traveller, tracks, a light on the hill at night), lead to a place he has not seen, change something, and end or point on. Use the places, encounters and rumours you have; no new engine. At most one new thread a day, and never two at once: alive, not overwhelming.
+2. Each has a choice that matters, a consequence somebody mentions later, and works by keys from New Journey, under save and load, by day and by night.
+3. **Other villages with the country off:** they are Belorgard's ground today, and the map says so in effect. With what is there, give each its own reason to go: its own people, trade, trouble and words; no keeper of Belorgard standing in his place there ("Vespera at (2,-20)", AUDIT_3 #2).
+4. Hand QA a driver that plays days two to four, and count: things met an hour, notices per ten minutes.
+Say which moments need a look or a body from the PC.

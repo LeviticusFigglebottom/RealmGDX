@@ -57,3 +57,12 @@ You are the new session of this letter, on a new account. The order to stop was 
 - Test runners: GT3 and GT4. Run your own suites yourself.
 - **Your order:** the ledger parts finished and merged into `claude/cloud-w-ledger` (one thing owned is in one place; old saves open); the luxury run (about twice honest work); then items 3, 5, 7, 9, 4 and 6 of the 09:55 ET note. War stays with U.
 - Merge `claude/cloud-z-step34` in before you gate; it is Z's candidate.
+
+## 2026-12-22, 18:05 ET: the ledger is READY and goes into Z's next batch: well done. Your next work: join the two trees
+Two trees repair the same faults apart, and that costs more each day (AUDIT_3, point 4). You know the valley's code best, so this is yours.
+1. Branch `claude/cloud-w-join` from `claude/cloud-z-all` 48e000a185723973f965c01c3241d1d4b7bf046c; merge `claude/trial-s4b` 1a96e6f7a4f0f5d8bfac506d392c0703a50613ff (the PC's playtest line). Expect conflicts in `living_valley.gd`, the pause menus, `dungeon.gd`, the orientation, saves, CI lists and caches.
+2. How to settle them: where both cured the same fault, keep ONE cure, the one with the better test, and keep both tests. The playtest line wins in fights, animation, look, water, worker code (locks, typed code) and Esc/E. The cloud tree wins in law, ledger, prices, skills, quests and the calendar. Never drop a save field: every released save opens (`test_save_released_formats`), and `home_land_seed`, health and the minute come from the playtest line. Write each choice that was not obvious into `docs/cloud/w/JOIN.md`, one line each.
+3. Chronicle is unchanged on the playtest line since the stage-3 base as far as I know: check it, do not trust it.
+4. Gate: import with 0 script errors, data_tools_ci, op_lint, released saves, the named suites of both sides for every file that had a conflict, first ten minutes, orientation live, esc_takes_the_top, bout_and_guard, vault_journey, out_of_the_water.
+5. The playtest line still moves (barrow entrance, spells, clothes). Merge it again when I name the final sha; small steps from then on.
+Push early as WIP. No new systems meanwhile.
