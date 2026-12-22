@@ -5,7 +5,7 @@ rooms, stair halls, cisterns, caches, antechambers, rest rooms, galleries, shaft
 treasuries, lore rooms, trap corridors, puzzle chambers. Purposes are generic ids. No programme: the kinds' own
 programmes take these purposes when they list them, and a pick by role falls back to them.
 """
-import json, sys
+import glob, json, math, os, sys
 
 
 def ent(side, at=0.5, w=2.2, main=False, optional=False):
@@ -48,6 +48,7 @@ def bp(id, purposes, roles, size, entrances, props, lights, patrol, loot, change
     B.append(r)
 
 
+ROOM = ([9, 12], [9, 12], [3.5, 5.0])   # a fight room: the generator's 9 to 11.75 m box
 SMALL_AGE = {"remove": ["torch_sconce", "candles"], "add": [{"id": "bones_named", "at": "wall"}]}
 
 # ---------------------------------------------------------------- ways
@@ -80,7 +81,7 @@ bp("shared_tee_junction", ["crossing", "waymark_hall"], ["junction"], ([7, 10], 
    sight=[[[0.0, 0.5], [1.0, 0.5]]], ambush=[{"at": [0.3, 0.12], "kind": "behind_statue"}],
    clue=[{"at": [0.5, 0.0], "kind": "inscription"}])
 
-bp("shared_trap_corridor", ["trap_corridor"], ["junction", "side"], ([4, 5], [12, 18], [3.0, 4.0]),
+bp("shared_trap_corridor", ["trap_corridor"], ["junction", "side"], ([4, 5], [9, 14], [3.0, 4.0]),
    [ent("s", 0.5, 2.2, main=True), ent("n", 0.5, 2.2)],
    [{"id": "pressure_plate", "at": [0.5, 0.3]}, {"id": "pressure_plate", "at": [0.5, 0.55]}, {"id": "pressure_plate", "at": [0.5, 0.75]},
     {"id": "murder_hole", "at": [0.5, 0.42]}, {"id": "torch_sconce", "at": [0.05, 0.9]}],
@@ -99,8 +100,8 @@ bp("shared_secret_passage", ["secret_passage"], ["secret", "junction"], ([3, 4],
    "A passage behind the walls, narrow and dusty, footprints in the dust that are not yours.",
    sight=[[[0.5, 1.0], [0.5, 0.0]]], clue=[{"at": [0.5, 0.7], "kind": "footprints"}])
 
-bp("shared_shaft_bridge", ["shaft_bridge"], ["junction", "room"], ([11, 14], [10, 14], [6.0, 12.0]),
-   [ent("s", 0.5, 3.0, main=True), ent("n", 0.5, 3.0)],
+bp("shared_shaft_bridge", ["shaft_bridge"], ["junction", "room"], ([9, 13], [9, 13], [4.0, 6.0]),
+   [ent("s", 0.5, 2.0, main=True), ent("n", 0.5, 2.0)],
    [{"id": "shared_shaft", "at": [0.0, 0.5], "facing": "s", "anchor": "wall:w"}, {"id": "shared_shaft", "at": [1.0, 0.5], "facing": "s", "anchor": "wall:e"},
     {"id": "bridge_deck", "at": [0.5, 0.5]}, {"id": "torch_sconce", "at": [0.5, 0.02]}],
    [{"at": [0.5, 0.02], "kind": "sconce", "h": 2.0}, {"at": [0.15, 0.5], "kind": "shaft_dark", "h": -10.0}],
@@ -110,7 +111,7 @@ bp("shared_shaft_bridge", ["shaft_bridge"], ["junction", "room"], ([11, 14], [10
    "A bridge over a shaft that drops out of the lamplight: no rails, and something has gnawed the far end.",
    sight=[[[0.5, 1.0], [0.5, 0.0]]], ambush=[{"at": [0.5, 0.05], "kind": "far_end"}], clue=[{"at": [0.15, 0.5], "kind": "echo"}])
 
-bp("shared_flooded_passage", ["flooded_passage"], ["junction", "side"], ([6, 9], [10, 14], [3.0, 4.0]),
+bp("shared_flooded_passage", ["flooded_passage"], ["junction", "side"], ([6, 9], [9, 13], [3.0, 4.0]),
    [ent("s", 0.5, 2.4, main=True), ent("n", 0.5, 2.2)],
    [{"id": "pool", "at": [0.5, 0.5]}, {"id": "drain_grate", "at": [0.5, 0.15]}, {"id": "rubble", "at": [0.0, 0.8], "facing": "e", "anchor": "wall:w"}],
    [], [[0.5, 0.85], [0.5, 0.15]], [{"at": [0.5, 0.5], "kind": "under_water"}],
@@ -118,7 +119,7 @@ bp("shared_flooded_passage", ["flooded_passage"], ["junction", "side"], ([6, 9],
    "A dip in the passage gone full of standing water, cold to the waist, the floor out of sight.",
    sight=[[[0.5, 1.0], [0.5, 0.0]]], ambush=[{"at": [0.5, 0.5], "kind": "under_water"}], clue=[{"at": [0.0, 0.4], "kind": "water_line"}])
 
-bp("shared_stair_hall", ["stair_hall"], ["stair_up", "stair_down", "room"], ([10, 14], [10, 14], [5.0, 8.0]),
+bp("shared_stair_hall", ["stair_hall"], ["stair_up", "stair_down", "room"], ([9, 13], [9, 13], [4.0, 6.0]),
    [ent("s", 0.5, 3.0, main=True), ent("n", 0.6, 2.4), ent("e", 0.75, 2.2, optional=True)],
    [{"id": "stair_flight", "at": [0.0, 0.4], "facing": "n", "anchor": "wall:w"}, {"id": "walkway_rail", "at": [0.3, 0.75], "facing": "e"},
     {"id": "torch_sconce", "at": [0.98, 0.3]}, {"id": "statue", "at": [0.92, 0.1]}],
@@ -130,77 +131,77 @@ bp("shared_stair_hall", ["stair_hall"], ["stair_up", "stair_down", "room"], ([10
    clue=[{"at": [0.92, 0.1], "kind": "statue_plaque"}])
 
 # ---------------------------------------------------------------- guards and fighters
-bp("shared_guard_post", ["guard_post"], ["room", "side", "junction"], ([11, 14], [11, 14], [3.5, 5.0]),
+bp("shared_guard_post", ["guard_post"], ["room", "side", "junction"], (ROOM[0], ROOM[1], [3.0, 4.5]),
    [ent("s", 0.5, 2.4, main=True), ent("n", 0.5, 2.2), ent("e", 0.5, 1.6, optional=True)],
-   [{"id": "table", "at": [0.0, 0.25], "facing": "e", "anchor": "wall:w"}, {"id": "bench", "at": [0.0, 0.6], "facing": "e", "anchor": "wall:w"},
-    {"id": "weapon_rack", "at": [1.0, 0.2], "facing": "w", "anchor": "wall:e"}, {"id": "brazier", "at": [0.92, 0.85]}, {"id": "gong", "at": [0.2, 0.0], "facing": "s", "anchor": "wall:n"}],
-   [{"at": [0.92, 0.85], "kind": "brazier", "h": 1.0}],
-   [[0.5, 0.8], [0.5, 0.2], [0.3, 0.5]], [{"at": [0.08, 0.25], "kind": "table"}, {"at": [0.9, 0.2], "kind": "rack"}],
+   [{"id": "table", "at": [0.0, 0.12], "facing": "e", "anchor": "wall:w", "min_side": 10.0}, {"id": "bench", "at": [0.0, 0.6], "facing": "e", "anchor": "wall:w"},
+    {"id": "weapon_rack", "at": [1.0, 0.2], "facing": "w", "anchor": "wall:e"}, {"id": "brazier", "at": [0.85, 0.0], "anchor": "wall:n"},
+    {"id": "gong", "at": [0.2, 0.0], "facing": "s", "anchor": "wall:n"}],
+   [{"at": [0.85, 0.04], "kind": "brazier", "h": 1.0}],
+   [[0.5, 0.8], [0.5, 0.2], [0.3, 0.5]], [{"at": [0.1, 0.15], "kind": "table"}, {"at": [0.9, 0.2], "kind": "rack"}],
    ch(), [{"id": "table_and_gong", "weight": 3}, {"id": "barricaded", "weight": 1, "add": [{"id": "palisade", "at": "wall"}]}],
-   "A guard post: a table for dice, a rack, a brazier, and a gong to wake the rest.",
-   fight=True, sight=[[[0.5, 1.0], [0.5, 0.0]]], cover=[{"at": [0.08, 0.25], "kind": "low"}],
-   ambush=[{"at": [0.9, 0.05], "kind": "corner"}], clue=[{"at": [0.08, 0.25], "kind": "duty_roster"}])
-
-bp("shared_gate_room", ["gate_room", "guard_post"], ["room", "lever"], ([12, 15], [11, 14], [5.0, 7.0]),
+   "A guard post: a bench and a table for dice, a rack, a brazier, and a gong to wake the rest.",
+   fight=True, sight=[[[0.5, 1.0], [0.5, 0.0]]], cover=[{"at": [0.06, 0.12], "kind": "low"}],
+   ambush=[{"at": [0.9, 0.05], "kind": "corner"}], clue=[{"at": [0.06, 0.12], "kind": "duty_roster"}])
+bp("shared_gate_room", ["gate_room", "guard_post"], ["room", "lever"], (ROOM[0], ROOM[1], [4.0, 6.0]),
    [ent("s", 0.5, 3.0, main=True), ent("n", 0.5, 3.0)],
    [{"id": "winch", "at": [0.0, 0.2], "facing": "e", "anchor": "wall:w"}, {"id": "lever", "at": [0.05, 0.4]},
     {"id": "murder_hole", "at": [0.5, 0.5]}, {"id": "murder_hole", "at": [0.5, 0.7]},
-    {"id": "weapon_rack", "at": [1.0, 0.5], "facing": "w", "anchor": "wall:e"}, {"id": "brazier", "at": [0.92, 0.12]}],
-   [{"at": [0.92, 0.12], "kind": "brazier", "h": 1.0}],
+    {"id": "weapon_rack", "at": [1.0, 0.5], "facing": "w", "anchor": "wall:e", "min_side": 10.0}, {"id": "brazier", "at": [0.9, 0.0], "anchor": "wall:n"}],
+   [{"at": [0.9, 0.04], "kind": "brazier", "h": 1.0}],
    [[0.5, 0.85], [0.5, 0.15]], [{"at": [0.1, 0.2], "kind": "winch"}, {"at": [0.9, 0.5], "kind": "rack"}],
    ch(), [{"id": "portcullis", "weight": 3}, {"id": "bars", "weight": 1, "add": [{"id": "chains", "at": [0.5, 0.05]}]}],
    "A gate room: a winch for the portcullis at the inner door, murder holes over the floor between.",
    fight=True, sight=[[[0.5, 1.0], [0.5, 0.0]]], ambush=[{"at": [0.5, 0.6], "kind": "from_above"}],
    clue=[{"at": [0.0, 0.2], "kind": "winch_marks"}])
-
-bp("shared_barracks", ["barracks"], ["room"], ([14, 18], [12, 16], [3.5, 5.0]),
+bp("shared_barracks", ["barracks"], ["room"], ([9, 13], [9, 12], [3.5, 5.0]),
    [ent("s", 0.5, 2.4, main=True), ent("n", 0.5, 2.2)],
-   [{"id": "bunk", "at": [0.0, 0.5], "facing": "e", "anchor": "wall:w", "repeat": {"along": "v", "n": [3, 4], "span": 0.7}},
-    {"id": "bunk", "at": [1.0, 0.5], "facing": "w", "anchor": "wall:e", "repeat": {"along": "v", "n": [3, 4], "span": 0.7}},
+   [{"id": "bunk", "at": [0.0, 0.5], "facing": "e", "anchor": "wall:w", "repeat": {"along": "v", "n": [3, 4], "span": 0.7}, "min_side": 12.0},
+    {"id": "bedroll", "at": [1.0, 0.5], "facing": "w", "anchor": "wall:e", "repeat": {"along": "v", "n": [3, 4], "span": 0.6}},
+    {"id": "bedroll", "at": [0.0, 0.5], "facing": "e", "anchor": "wall:w", "repeat": {"along": "v", "n": [2, 2], "span": 0.5}},
     {"id": "chest", "at": [0.25, 0.0], "facing": "s", "anchor": "wall:n"}, {"id": "chest", "at": [0.75, 0.0], "facing": "s", "anchor": "wall:n"},
-    {"id": "lantern_post", "at": [0.2, 0.95]}],
-   [{"at": [0.2, 0.95], "kind": "lantern", "h": 2.0}],
+    {"id": "lantern_post", "at": [0.0, 0.95], "anchor": "wall:w"}],
+   [{"at": [0.02, 0.95], "kind": "lantern", "h": 2.0}],
    [[0.5, 0.85], [0.5, 0.2], [0.3, 0.5], [0.7, 0.5]], [{"at": [0.25, 0.08], "kind": "footlocker"}, {"at": [0.75, 0.08], "kind": "footlocker"}],
    ch(), [{"id": "bunks", "weight": 3}, {"id": "drill_floor", "weight": 1, "add": [{"id": "training_dummy", "at": "wall"}, {"id": "weapon_rack", "at": "wall"}]}],
-   "Bunks down both long walls, a footlocker or two, the floor between left clear for kit and drill.",
-   fight=True, cover=[{"at": [0.08, 0.3], "kind": "high"}, {"at": [0.92, 0.7], "kind": "high"}],
+   "Bedrolls down both long walls (bunks along one when the room is wide), a footlocker or two, the floor between left clear for kit and drill.",
+   fight=True, cover=[{"at": [0.08, 0.3], "kind": "high"}],
    ambush=[{"at": [0.08, 0.1], "kind": "behind_bunk"}], clue=[{"at": [0.25, 0.0], "kind": "letter_home"}])
-
-bp("shared_armoury", ["armoury"], ["room", "side"], ([12, 15], [12, 15], [3.5, 5.0]),
+bp("shared_armoury", ["armoury"], ["room", "side"], ROOM,
    [ent("s", 0.5, 2.4, main=True)],
    [{"id": "weapon_rack", "at": [0.0, 0.3], "facing": "e", "anchor": "wall:w"}, {"id": "weapon_rack", "at": [0.0, 0.7], "facing": "e", "anchor": "wall:w"},
-    {"id": "armour_stand", "at": [0.3, 0.05]}, {"id": "armour_stand", "at": [0.5, 0.05]}, {"id": "armour_stand", "at": [0.7, 0.05]},
-    {"id": "workbench", "at": [1.0, 0.4], "facing": "w", "anchor": "wall:e"}, {"id": "torch_sconce", "at": [0.98, 0.8]}],
+    {"id": "armour_stand", "at": [0.15, 0.0], "anchor": "wall:n"}, {"id": "armour_stand", "at": [0.5, 0.0], "anchor": "wall:n", "min_side": 9.5},
+    {"id": "armour_stand", "at": [0.85, 0.0], "anchor": "wall:n"},
+    {"id": "workbench", "at": [1.0, 0.4], "facing": "w", "anchor": "wall:e", "min_side": 10.0}, {"id": "torch_sconce", "at": [0.98, 0.8]}],
    [{"at": [0.98, 0.8], "kind": "sconce", "h": 2.0}],
-   [[0.5, 0.85], [0.5, 0.3]], [{"at": [0.08, 0.3], "kind": "rack"}, {"at": [0.5, 0.12], "kind": "armour"}],
+   [[0.5, 0.85], [0.5, 0.3]], [{"at": [0.08, 0.3], "kind": "rack"}, {"at": [0.15, 0.12], "kind": "armour"}],
    ch(), [{"id": "racks", "weight": 3}, {"id": "looted", "weight": 1, "remove": ["armour_stand"], "add": [{"id": "crate", "at": "wall"}]}],
    "Weapon racks and armour stands, a bench for repairs; whoever held this place kept their steel here.",
    fight=True, ambush=[{"at": [0.9, 0.1], "kind": "corner"}], clue=[{"at": [0.0, 0.5], "kind": "inventory"}])
-
-bp("shared_antechamber", ["antechamber"], ["room", "key"], ([13, 17], [12, 16], [5.0, 8.0]),
+bp("shared_antechamber", ["antechamber"], ["room", "key"], ([9, 13], [9, 12], [3.5, 6.0]),
    [ent("s", 0.5, 3.0, main=True), ent("n", 0.5, 3.5)],
-   [{"id": "statue", "at": [0.25, 0.08]}, {"id": "statue", "at": [0.75, 0.08]}, {"id": "brazier", "at": [0.06, 0.3]}, {"id": "brazier", "at": [0.94, 0.3]},
+   [{"id": "statue", "at": [0.25, 0.0], "anchor": "wall:n", "min_side": 10.5}, {"id": "statue", "at": [0.75, 0.0], "anchor": "wall:n", "min_side": 10.5},
+    {"id": "brazier", "at": [0.1, 0.0], "anchor": "wall:n"}, {"id": "brazier", "at": [0.9, 0.0], "anchor": "wall:n"},
     {"id": "carved_relief", "at": [0.0, 0.6], "facing": "e", "anchor": "wall:w"}, {"id": "bench", "at": [1.0, 0.65], "facing": "w", "anchor": "wall:e"}],
-   [{"at": [0.06, 0.3], "kind": "brazier", "h": 1.0}, {"at": [0.94, 0.3], "kind": "brazier", "h": 1.0}],
+   [{"at": [0.1, 0.04], "kind": "brazier", "h": 1.0}, {"at": [0.9, 0.04], "kind": "brazier", "h": 1.0}],
    [[0.5, 0.8], [0.5, 0.35]], [{"at": [0.85, 0.65], "kind": "bench"}, {"at": [0.25, 0.16], "kind": "statue_foot"}],
    ch(), [{"id": "guardians", "weight": 3}, {"id": "warded", "weight": 1, "add": [{"id": "ritual_circle", "at": [0.5, 0.5]}]}],
-   "The room before the last door: two guardians flank it, braziers lit by no one, a bench for a last breath.",
-   fight=True, sight=[[[0.5, 1.0], [0.5, 0.0]]], cover=[{"at": [0.25, 0.08], "kind": "high"}, {"at": [0.75, 0.08], "kind": "high"}],
+   "The room before the last door: braziers lit by no one either side of it (two guardians flanking it where the room is wide), a bench for a last breath.",
+   fight=True, sight=[[[0.5, 1.0], [0.5, 0.0]]], cover=[{"at": [0.25, 0.06], "kind": "high"}, {"at": [0.75, 0.06], "kind": "high"}],
    ambush=[{"at": [0.12, 0.08], "kind": "behind_statue"}], clue=[{"at": [0.0, 0.6], "kind": "relief"}])
 
 # ---------------------------------------------------------------- living and keeping
-bp("shared_store_room", ["store"], ["room", "side"], ([11, 14], [11, 14], [3.5, 5.0]),
+bp("shared_store_room", ["store"], ["room", "side"], ROOM,
    [ent("s", 0.5, 2.4, main=True), ent("e", 0.7, 1.6, optional=True)],
-   [{"id": "crate_stack", "at": [0.06, 0.06]}, {"id": "crate", "at": [0.16, 0.06]}, {"id": "barrel_rack", "at": [0.5, 0.0], "facing": "s", "anchor": "wall:n"},
-    {"id": "shelf", "at": [0.0, 0.5], "facing": "e", "anchor": "wall:w"}, {"id": "sack_pile", "at": [1.0, 0.3], "facing": "w", "anchor": "wall:e"},
-    {"id": "barrel", "at": [0.94, 0.94]}],
+   [{"id": "crate_stack", "at": [0.06, 0.0], "anchor": "wall:n"}, {"id": "crate", "at": [0.17, 0.0], "anchor": "wall:n"},
+    {"id": "barrel_rack", "at": [0.5, 0.0], "facing": "s", "anchor": "wall:n", "min_side": 10.0},
+    {"id": "shelf", "at": [0.0, 0.5], "facing": "e", "anchor": "wall:w"}, {"id": "sack_pile", "at": [1.0, 0.3], "facing": "w", "anchor": "wall:e", "min_side": 10.0},
+    {"id": "barrel", "at": [1.0, 0.94], "anchor": "wall:e", "min_side": 10.0}],
    [{"at": [0.5, 0.9], "kind": "lantern", "h": 2.0}],
-   [[0.5, 0.85], [0.5, 0.3], [0.7, 0.55]], [{"at": [0.08, 0.5], "kind": "shelf"}, {"at": [0.5, 0.08], "kind": "barrel"}],
+   [[0.5, 0.85], [0.5, 0.3], [0.7, 0.55]], [{"at": [0.08, 0.5], "kind": "shelf"}, {"at": [0.17, 0.12], "kind": "crate"}],
    ch(), [{"id": "stocked", "weight": 3}, {"id": "picked_over", "weight": 1, "remove": ["crate_stack", "barrel_rack"], "add": [{"id": "rubble", "at": "wall"}]}],
-   "A store: crates stacked in a corner, a rack of barrels, shelves and sacks, a lane down the middle.",
+   "A store: crates stacked in a corner, shelves, a rack of barrels and sacks when there is room, a lane down the middle.",
    fight=True, cover=[{"at": [0.06, 0.06], "kind": "high"}], ambush=[{"at": [0.12, 0.15], "kind": "behind_crates"}],
    clue=[{"at": [0.0, 0.5], "kind": "tally"}])
-
 bp("shared_small_store", ["store", "cache"], ["side", "secret"], ([5, 7], [6, 8], [3.0, 3.5]),
    [ent("s", 0.5, 2.0, main=True)],
    [{"id": "crate", "at": [0.0, 0.25], "facing": "e", "anchor": "wall:w"}, {"id": "barrel", "at": [0.9, 0.15]}, {"id": "shelf", "at": [0.5, 0.0], "facing": "s", "anchor": "wall:n"}],
@@ -228,43 +229,45 @@ bp("shared_treasury", ["treasury"], ["reward", "secret"], ([8, 11], [8, 11], [3.
    "A treasury: strongboxes against the far wall, chests either side, the prize on a plinth, a plate before it.",
    clue=[{"at": [0.5, 0.15], "kind": "plinth_inscription"}])
 
-bp("shared_kitchen", ["kitchen"], ["room"], ([12, 15], [12, 15], [3.5, 5.0]),
+bp("shared_kitchen", ["kitchen"], ["room"], ROOM,
    [ent("s", 0.5, 2.4, main=True), ent("e", 0.75, 1.6)],
-   [{"id": "hearth", "at": [0.4, 0.0], "facing": "s", "anchor": "wall:n"}, {"id": "oven", "at": [0.8, 0.0], "facing": "s", "anchor": "wall:n"},
-    {"id": "table", "at": [0.0, 0.4], "facing": "e", "anchor": "wall:w"}, {"id": "butcher_block", "at": [0.0, 0.75], "facing": "e", "anchor": "wall:w"},
-    {"id": "barrel", "at": [0.94, 0.4]}, {"id": "meat_hooks", "at": [1.0, 0.55], "facing": "w", "anchor": "wall:e"}, {"id": "cauldron", "at": [0.12, 0.08]}],
-   [{"at": [0.4, 0.04], "kind": "hearth", "h": 1.0}, {"at": [0.8, 0.04], "kind": "oven", "h": 1.0}],
-   [[0.5, 0.85], [0.5, 0.3], [0.3, 0.55]], [{"at": [0.08, 0.4], "kind": "table"}, {"at": [0.9, 0.4], "kind": "barrel"}],
+   [{"id": "hearth", "at": [0.15, 0.0], "facing": "s", "anchor": "wall:n"}, {"id": "oven", "at": [0.8, 0.0], "facing": "s", "anchor": "wall:n", "min_side": 11.0},
+    {"id": "table", "at": [0.0, 0.4], "facing": "e", "anchor": "wall:w", "min_side": 10.0},
+    {"id": "butcher_block", "at": [0.0, 0.75], "facing": "e", "anchor": "wall:w", "min_side": 10.0},
+    {"id": "barrel", "at": [1.0, 0.1], "anchor": "wall:e"}, {"id": "meat_hooks", "at": [1.0, 0.55], "facing": "w", "anchor": "wall:e"},
+    {"id": "cauldron", "at": [0.1, 1.0], "anchor": "wall:s", "min_side": 10.5}, {"id": "hearth_fire", "at": [0.15, 0.08]}],
+   [{"at": [0.15, 0.04], "kind": "hearth", "h": 1.0}, {"at": [0.8, 0.04], "kind": "oven", "h": 1.0}],
+   [[0.5, 0.85], [0.5, 0.3], [0.3, 0.55]], [{"at": [0.08, 0.4], "kind": "table"}, {"at": [0.9, 0.12], "kind": "barrel"}],
    ch(), [{"id": "hearth_and_oven", "weight": 3}, {"id": "pantry", "weight": 1, "add": [{"id": "shelf", "at": "wall"}, {"id": "sack_pile", "at": "wall"}]}],
-   "A kitchen: hearth and bread oven on the far wall, a stewpot, hooks and a block, tables along the side.",
-   fight=True, cover=[{"at": [0.08, 0.4], "kind": "low"}], ambush=[{"at": [0.9, 0.9], "kind": "corner"}],
+   "A kitchen: a hearth on the far wall (a bread oven beside it, tables, a block and a stewpot where the room is wide), hooks for the meat.",
+   fight=True, cover=[{"at": [0.15, 0.05], "kind": "low"}], ambush=[{"at": [0.9, 0.9], "kind": "corner"}],
    clue=[{"at": [0.0, 0.4], "kind": "bill_of_fare"}])
-
-bp("shared_mess_hall", ["mess_hall"], ["room", "hall"], ([16, 22], [14, 20], [4.0, 6.0]),
+bp("shared_mess_hall", ["mess_hall"], ["room", "hall"], ([9, 14], [9, 13], [3.5, 6.0]),
    [ent("s", 0.5, 3.0, main=True), ent("n", 0.5, 2.4), ent("e", 0.3, 2.0)],
-   [{"id": "long_table", "at": [0.2, 0.5], "facing": "e"}, {"id": "long_table", "at": [0.8, 0.5], "facing": "e"},
-    {"id": "bench", "at": [0.12, 0.5], "facing": "e"}, {"id": "bench", "at": [0.88, 0.5], "facing": "w"},
-    {"id": "hearth", "at": [0.25, 0.0], "facing": "s", "anchor": "wall:n"}, {"id": "banner", "at": [0.75, 0.0], "anchor": "wall:n"}],
-   [{"at": [0.25, 0.04], "kind": "hearth", "h": 1.0}],
-   [[0.5, 0.85], [0.5, 0.2], [0.3, 0.5], [0.7, 0.5]], [{"at": [0.2, 0.4], "kind": "table"}],
+   [{"id": "long_table", "at": [0.0, 0.5], "facing": "e", "anchor": "wall:w", "min_side": 10.5},
+    {"id": "long_table", "at": [1.0, 0.65], "facing": "e", "anchor": "wall:e", "min_side": 10.5},
+    {"id": "bench", "at": [0.125, 0.5], "facing": "e", "min_side": 12.0}, {"id": "bench", "at": [0.875, 0.65], "facing": "w", "min_side": 12.0},
+    {"id": "bench", "at": [0.0, 0.15], "facing": "e", "anchor": "wall:w"},
+    {"id": "hearth", "at": [0.85, 0.0], "facing": "s", "anchor": "wall:n"}, {"id": "banner", "at": [0.25, 0.0], "anchor": "wall:n"}],
+   [{"at": [0.85, 0.04], "kind": "hearth", "h": 1.0}],
+   [[0.5, 0.85], [0.5, 0.2], [0.3, 0.5], [0.7, 0.5]], [{"at": [0.1, 0.5], "kind": "table"}],
    ch(), [{"id": "two_tables", "weight": 3}, {"id": "overturned", "weight": 1, "add": [{"id": "collapsed_beam", "at": "wall"}]}],
-   "A mess hall: two long tables along the sides, a hearth at the head, the aisle wide enough to fight down.",
-   fight=True, sight=[[[0.5, 1.0], [0.5, 0.0]]], cover=[{"at": [0.2, 0.5], "kind": "low"}, {"at": [0.8, 0.5], "kind": "low"}],
-   ambush=[{"at": [0.08, 0.1], "kind": "corner"}], clue=[{"at": [0.75, 0.0], "kind": "banner"}])
-
-bp("shared_workshop", ["workshop"], ["room"], ([12, 15], [12, 15], [4.0, 6.0]),
+   "A mess hall: benches along the sides (long tables at them where the hall is wide), a hearth at the head, the aisle wide enough to fight down.",
+   fight=True, sight=[[[0.5, 1.0], [0.5, 0.0]]], cover=[{"at": [0.06, 0.5], "kind": "low"}, {"at": [0.94, 0.65], "kind": "low"}],
+   ambush=[{"at": [0.08, 0.1], "kind": "corner"}], clue=[{"at": [0.25, 0.0], "kind": "banner"}])
+bp("shared_workshop", ["workshop"], ["room"], ROOM,
    [ent("s", 0.5, 2.4, main=True), ent("w", 0.6, 1.6)],
-   [{"id": "workbench", "at": [0.3, 0.0], "facing": "s", "anchor": "wall:n"}, {"id": "workbench", "at": [0.7, 0.0], "facing": "s", "anchor": "wall:n"},
-    {"id": "tool_rack", "at": [1.0, 0.4], "facing": "w", "anchor": "wall:e"}, {"id": "forge", "at": [0.9, 0.85]}, {"id": "anvil", "at": [0.75, 0.88]},
-    {"id": "crate", "at": [0.06, 0.15]}],
-   [{"at": [0.9, 0.85], "kind": "forge", "h": 1.2}],
-   [[0.5, 0.85], [0.5, 0.25], [0.3, 0.5]], [{"at": [0.3, 0.08], "kind": "bench"}, {"at": [0.9, 0.4], "kind": "tools"}],
+   [{"id": "workbench", "at": [0.17, 0.0], "facing": "s", "anchor": "wall:n"}, {"id": "workbench", "at": [0.83, 0.0], "facing": "s", "anchor": "wall:n"},
+    {"id": "tool_rack", "at": [1.0, 0.4], "facing": "w", "anchor": "wall:e"},
+    {"id": "forge", "at": [0.85, 1.0], "facing": "n", "anchor": "wall:s", "min_side": 12.0}, {"id": "anvil", "at": [0.7, 1.0], "anchor": "wall:s", "min_side": 10.0},
+    {"id": "crate", "at": [0.0, 0.2], "anchor": "wall:w", "min_side": 10.0}],
+   [{"at": [0.85, 0.94], "kind": "forge", "h": 1.2}],
+   [[0.5, 0.85], [0.5, 0.25], [0.3, 0.5]], [{"at": [0.17, 0.12], "kind": "bench"}, {"at": [0.9, 0.4], "kind": "tools"}],
    ch(), [{"id": "benches", "weight": 3}, {"id": "loom_room", "weight": 1, "remove": ["forge", "anvil"], "add": [{"id": "loom", "at": "wall"}]}],
-   "A workshop: benches under the far wall, tools racked, a small forge in the corner by the door.",
-   fight=True, cover=[{"at": [0.9, 0.85], "kind": "low"}], ambush=[{"at": [0.08, 0.3], "kind": "behind_crate"}],
-   clue=[{"at": [0.7, 0.0], "kind": "half_finished_work"}])
-
-bp("shared_infirmary", ["infirmary"], ["room", "side"], ([10, 13], [10, 13], [3.5, 4.5]),
+   "A workshop: benches under the far wall, tools racked, a small forge in the corner by the door where the room is wide.",
+   fight=True, cover=[{"at": [0.17, 0.06], "kind": "low"}], ambush=[{"at": [0.08, 0.3], "kind": "behind_crate"}],
+   clue=[{"at": [0.83, 0.0], "kind": "half_finished_work"}])
+bp("shared_infirmary", ["infirmary"], ["room", "side"], ([9, 12], [9, 12], [3.5, 4.5]),
    [ent("s", 0.5, 2.2, main=True)],
    [{"id": "cot", "at": [0.0, 0.3], "facing": "e", "anchor": "wall:w"}, {"id": "cot", "at": [0.0, 0.65], "facing": "e", "anchor": "wall:w"},
     {"id": "cot", "at": [1.0, 0.3], "facing": "w", "anchor": "wall:e"}, {"id": "jar_shelf", "at": [0.5, 0.0], "facing": "s", "anchor": "wall:n"},
@@ -294,30 +297,30 @@ bp("shared_well_room", ["well_room"], ["room", "side"], ([9, 12], [9, 12], [3.5,
    "A well and its windlass, a trough, a barrel: the place's water, and a way down for anything small.",
    ambush=[{"at": [0.5, 0.35], "kind": "in_well"}], clue=[{"at": [0.5, 0.35], "kind": "well_rim_marks"}])
 
-bp("shared_cistern", ["cistern"], ["room"], ([12, 16], [12, 16], [5.0, 8.0]),
+bp("shared_cistern", ["cistern"], ["room"], ([9, 13], [9, 13], [4.0, 6.0]),
    [ent("s", 0.5, 2.4, main=True), ent("e", 0.65, 2.0), ent("w", 0.65, 2.0)],
-   [{"id": "shared_basin_water", "at": [0.5, 0.0], "facing": "s", "anchor": "wall:n"}, {"id": "cistern_lip", "at": [0.25, 0.28]}, {"id": "cistern_lip", "at": [0.75, 0.28]},
-    {"id": "valve_wheel", "at": [0.06, 0.5]}, {"id": "pillar", "at": [0.06, 0.9]}, {"id": "pillar", "at": [0.94, 0.5]}],
+   [{"id": "shared_basin_water", "at": [0.5, 0.0], "facing": "s", "anchor": "wall:n"}, {"id": "cistern_lip", "at": [0.3, 0.37]}, {"id": "cistern_lip", "at": [0.7, 0.37]},
+    {"id": "valve_wheel", "at": [0.06, 0.5]}, {"id": "pillar", "at": [0.06, 0.9]}, {"id": "pillar", "at": [0.94, 0.45]}],
    [{"at": [0.5, 0.12], "kind": "water_shimmer", "h": 0.0}],
-   [[0.5, 0.85], [0.5, 0.45], [0.2, 0.6]], [{"at": [0.1, 0.5], "kind": "valve"}],
+   [[0.5, 0.85], [0.5, 0.55], [0.2, 0.6]], [{"at": [0.1, 0.5], "kind": "valve"}],
    ch(flood={"water": 0.8}), [{"id": "full", "weight": 3}, {"id": "drained", "weight": 1, "remove": ["shared_basin_water"], "add": [{"id": "drain_grate", "at": [0.5, 0.12]}]}],
-   "A cistern: a tank of still water under the far wall behind a low lip, pillars holding up the vault, a valve to drain it.",
-   fight=True, sight=[[[0.0, 0.8], [1.0, 0.8]]], cover=[{"at": [0.25, 0.28], "kind": "low"}],
+   "A cistern: a tank of still water under the far wall behind a low lip, pillars holding up the vault, a valve to drain it. The tank is half the room: not a room to fight in.",
+   fight=False, sight=[[[0.0, 0.8], [1.0, 0.8]]], cover=[{"at": [0.3, 0.37], "kind": "low"}],
    ambush=[{"at": [0.5, 0.12], "kind": "under_water"}], clue=[{"at": [0.0, 0.3], "kind": "water_marks"}])
-
-bp("shared_prison_cells", ["prison"], ["room", "key"], ([14, 18], [12, 16], [3.5, 5.0]),
+bp("shared_prison_cells", ["prison"], ["room", "key"], ([9, 13], [9, 12], [3.5, 5.0]),
    [ent("s", 0.5, 2.4, main=True), ent("e", 0.75, 1.6, optional=True)],
-   [{"id": "cell_bars", "at": [0.2, 0.22], "facing": "s"}, {"id": "cell_bars", "at": [0.5, 0.22], "facing": "s"}, {"id": "cell_bars", "at": [0.8, 0.22], "facing": "s"},
-    {"id": "cot", "at": [0.1, 0.0], "facing": "s", "anchor": "wall:n"}, {"id": "chains", "at": [0.5, 0.05]}, {"id": "bones_named", "at": [0.8, 0.08]},
-    {"id": "desk", "at": [0.0, 0.7], "facing": "e", "anchor": "wall:w"}, {"id": "stocks", "at": [1.0, 0.55], "facing": "w", "anchor": "wall:e"},
+   [{"id": "cell_bars", "at": [0.25, 0.0], "anchor": "wall:n"}, {"id": "cell_bars", "at": [0.75, 0.0], "anchor": "wall:n"},
+    {"id": "cell_bars", "at": [0.5, 0.0], "anchor": "wall:n", "min_side": 12.0},
+    {"id": "chains", "at": [0.5, 0.05]}, {"id": "bones_named", "at": [0.8, 0.08]},
+    {"id": "desk", "at": [0.0, 0.7], "facing": "e", "anchor": "wall:w", "min_side": 10.0},
+    {"id": "stocks", "at": [1.0, 0.55], "facing": "w", "anchor": "wall:e", "min_side": 9.5},
     {"id": "torch_sconce", "at": [0.02, 0.5]}],
    [{"at": [0.02, 0.5], "kind": "sconce", "h": 2.0}],
    [[0.5, 0.85], [0.3, 0.45], [0.7, 0.45]], [{"at": [0.08, 0.7], "kind": "jailer_desk"}],
    ch(), [{"id": "three_cells", "weight": 3}, {"id": "torture", "weight": 1, "add": [{"id": "cage", "at": "wall"}]}],
-   "Three barred cells along the far wall, the jailer's desk by the door with the keys in it.",
+   "Barred cells cut into the far wall (two, three where the wall is long), the jailer's desk by the door with the keys in it.",
    fight=True, cover=[{"at": [0.95, 0.55], "kind": "low"}], ambush=[{"at": [0.9, 0.9], "kind": "corner"}],
-   clue=[{"at": [0.2, 0.1], "kind": "scratched_days"}, {"at": [0.08, 0.7], "kind": "prisoner_list"}])
-
+   clue=[{"at": [0.2, 0.05], "kind": "scratched_days"}, {"at": [0.08, 0.7], "kind": "prisoner_list"}])
 bp("shared_rest_room", ["rest_room"], ["side", "room"], ([7, 10], [7, 10], [3.0, 4.0]),
    [ent("s", 0.5, 2.0, main=True)],
    [{"id": "bench", "at": [0.0, 0.4], "facing": "e", "anchor": "wall:w"}, {"id": "bedroll", "at": [1.0, 0.4], "facing": "w", "anchor": "wall:e"},
@@ -352,41 +355,42 @@ bp("shared_lore_room", ["lore_room"], ["room", "side", "key"], ([9, 13], [9, 13]
          {"at": [0.5, 0.2], "kind": "book"}])
 
 # ---------------------------------------------------------------- ruin, fire, puzzles
-bp("shared_collapsed_room", ["collapsed_room"], ["room", "side"], ([12, 15], [12, 15], [3.5, 6.0]),
+bp("shared_collapsed_room", ["collapsed_room"], ["room", "side"], (ROOM[0], ROOM[1], [3.5, 6.0]),
    [ent("s", 0.5, 2.4, main=True), ent("n", 0.7, 1.6)],
-   [{"id": "rubble_heap", "at": [0.2, 0.0], "facing": "s", "anchor": "wall:n"}, {"id": "collapsed_beam", "at": [0.0, 0.55], "facing": "e", "anchor": "wall:w"},
-    {"id": "rubble", "at": [0.92, 0.3]}, {"id": "rubble", "at": [0.92, 0.88]}],
-   [{"at": [0.2, 0.05], "kind": "daylight_crack", "h": 5.0}],
+   [{"id": "rubble_heap", "at": [0.15, 0.0], "facing": "s", "anchor": "wall:n", "min_side": 12.0},
+    {"id": "collapsed_beam", "at": [0.0, 0.8], "facing": "e", "anchor": "wall:w"}, {"id": "ash_drift", "at": [0.3, 0.15]},
+    {"id": "rubble", "at": [1.0, 0.1], "anchor": "wall:e", "min_side": 11.0}, {"id": "rubble", "at": [0.9, 1.0], "anchor": "wall:s", "min_side": 11.0}],
+   [{"at": [0.2, 0.05], "kind": "daylight_crack", "h": 3.5}],
    [[0.5, 0.85], [0.5, 0.4], [0.7, 0.6]], [{"at": [0.25, 0.2], "kind": "under_rubble"}],
    ch(age={"add": [{"id": "rubble", "at": "wall"}, {"id": "root_mass", "at": "wall"}]}),
    [{"id": "fallen_corner", "weight": 3}, {"id": "split_floor", "weight": 1, "add": [{"id": "trapdoor", "at": [0.5, 0.5]}]}],
-   "A room whose ceiling came down in one corner: a heap of fallen stone, a beam across the floor, something under it.",
-   fight=True, cover=[{"at": [0.2, 0.1], "kind": "high"}, {"at": [0.92, 0.3], "kind": "low"}],
+   "A room whose ceiling came down in one corner: dust and fallen plaster, a beam along the wall, heaps of stone where the room is wide, something under it.",
+   fight=True, cover=[{"at": [0.15, 0.1], "kind": "high"}, {"at": [0.92, 0.1], "kind": "low"}],
    ambush=[{"at": [0.4, 0.08], "kind": "behind_heap"}], clue=[{"at": [0.25, 0.2], "kind": "crushed_hand"}])
-
-bp("shared_burnt_room", ["burnt_room"], ["room", "side"], ([12, 15], [12, 15], [3.5, 5.0]),
+bp("shared_burnt_room", ["burnt_room"], ["room", "side"], ROOM,
    [ent("s", 0.5, 2.4, main=True), ent("w", 0.4, 1.6)],
-   [{"id": "collapsed_beam", "at": [0.5, 0.0], "facing": "s", "anchor": "wall:n"}, {"id": "table", "at": [1.0, 0.4], "facing": "w", "anchor": "wall:e"},
-    {"id": "bones_named", "at": [0.3, 0.6]}, {"id": "rubble", "at": [0.92, 0.85]}, {"id": "shelf", "at": [0.0, 0.75], "facing": "e", "anchor": "wall:w"}],
+   [{"id": "collapsed_beam", "at": [0.2, 0.0], "facing": "s", "anchor": "wall:n"},
+    {"id": "table", "at": [1.0, 0.4], "facing": "w", "anchor": "wall:e", "min_side": 10.0},
+    {"id": "bones_named", "at": [0.3, 0.6]}, {"id": "ash_drift", "at": [0.6, 0.3]},
+    {"id": "rubble", "at": [1.0, 0.88], "anchor": "wall:e", "min_side": 11.0}, {"id": "shelf", "at": [0.0, 0.75], "facing": "e", "anchor": "wall:w"}],
    [], [[0.5, 0.85], [0.5, 0.35]], [{"at": [0.9, 0.4], "kind": "charred_table"}, {"at": [0.3, 0.6], "kind": "body"}],
    ch(fire={"char": True, "remove": ["shelf"]}),
    [{"id": "charred", "weight": 3}, {"id": "smouldering", "weight": 1, "add": [{"id": "campfire", "at": "wall"}]}],
    "A room that burned: soot to the ceiling, a fallen beam, the shapes of furniture in charcoal, someone who did not get out.",
-   fight=True, ambush=[{"at": [0.1, 0.1], "kind": "smoke"}], clue=[{"at": [0.3, 0.6], "kind": "body"}, {"at": [0.5, 0.0], "kind": "scorch_pattern"}])
-
-bp("shared_puzzle_chamber", ["puzzle_chamber"], ["room", "lever", "set_piece"], ([14, 18], [14, 18], [6.0, 9.0]),
+   fight=True, ambush=[{"at": [0.1, 0.1], "kind": "smoke"}], clue=[{"at": [0.3, 0.6], "kind": "body"}, {"at": [0.2, 0.0], "kind": "scorch_pattern"}])
+bp("shared_puzzle_chamber", ["puzzle_chamber"], ["room", "lever", "set_piece"], ([9, 13], [9, 13], [4.0, 6.0]),
    [ent("s", 0.5, 2.6, main=True), ent("n", 0.5, 2.4)],
    [{"id": "pressure_plate", "at": [0.35, 0.35]}, {"id": "pressure_plate", "at": [0.65, 0.35]}, {"id": "pressure_plate", "at": [0.35, 0.65]},
     {"id": "pressure_plate", "at": [0.65, 0.65]}, {"id": "mirror_stand", "at": [0.0, 0.3], "facing": "e", "anchor": "wall:w"},
     {"id": "mirror_stand", "at": [1.0, 0.7], "facing": "w", "anchor": "wall:e"}, {"id": "lever", "at": [0.06, 0.85]}, {"id": "lever", "at": [0.94, 0.15]},
     {"id": "seal_stone", "at": [0.25, 0.0], "anchor": "wall:n"}, {"id": "carved_relief", "at": [0.75, 0.0], "anchor": "wall:n"}],
-   [{"at": [0.5, 0.0], "kind": "shaft_light", "h": 8.0}],
+   [{"at": [0.5, 0.0], "kind": "shaft_light", "h": 5.0}],
    [[0.5, 0.85], [0.5, 0.15], [0.2, 0.5], [0.8, 0.5]], [{"at": [0.25, 0.08], "kind": "behind_seal"}],
-   ch(), [{"id": "plates", "weight": 3}, {"id": "statues", "weight": 2, "add": [{"id": "statue", "at": [0.08, 0.08]}, {"id": "statue", "at": [0.92, 0.92]}]}],
+   ch(), [{"id": "plates", "weight": 3}, {"id": "statues", "weight": 2, "add": [{"id": "statue", "at": [0.08, 0.0], "anchor": "wall:n", "min_side": 10.5},
+                                                                             {"id": "statue", "at": [0.92, 1.0], "anchor": "wall:s", "min_side": 10.5}]}],
    "A chamber kept open around four floor plates; mirrors on the walls, two levers, a relief that tells the order. Get it wrong and the seal stays shut.",
    fight=True, sight=[[[0.5, 1.0], [0.5, 0.0]], [[0.0, 0.3], [1.0, 0.7]]], ambush=[],
    clue=[{"at": [0.75, 0.0], "kind": "puzzle_relief"}, {"at": [0.0, 0.3], "kind": "mirror_angle"}])
-
 bp("shared_lever_room", ["lever_room"], ["lever"], ([8, 11], [8, 11], [3.5, 6.0]),
    [ent("s", 0.5, 2.2, main=True), ent("e", 0.5, 1.4, optional=True)],
    [{"id": "lever", "at": [0.3, 0.05]}, {"id": "lever", "at": [0.5, 0.05]}, {"id": "lever", "at": [0.7, 0.05]},
@@ -397,7 +401,7 @@ bp("shared_lever_room", ["lever_room"], ["lever"], ([8, 11], [8, 11], [3.5, 6.0]
    "A small room of levers on the far wall and the counterweight they pull, chains running up into the ceiling.",
    ambush=[{"at": [0.9, 0.9], "kind": "corner"}], clue=[{"at": [0.5, 0.0], "kind": "lever_marks"}])
 
-bp("shared_gallery_overlook", ["gallery"], ["room", "set_piece", "side"], ([14, 20], [9, 12], [5.0, 8.0]),
+bp("shared_gallery_overlook", ["gallery"], ["room", "set_piece", "side"], ([9, 14], [9, 12], [4.0, 6.0]),
    [ent("s", 0.5, 2.4, main=True), ent("e", 0.7, 2.0), ent("w", 0.7, 2.0)],
    [{"id": "shared_drop", "at": [0.5, 0.0], "facing": "s", "anchor": "wall:n"},
     {"id": "walkway_rail", "at": [0.25, 0.36]}, {"id": "walkway_rail", "at": [0.75, 0.36]},
@@ -409,20 +413,23 @@ bp("shared_gallery_overlook", ["gallery"], ["room", "set_piece", "side"], ([14, 
    sight=[[[0.5, 1.0], [0.5, 0.0]], [[0.1, 0.4], [0.9, 0.4]]], cover=[{"at": [0.25, 0.36], "kind": "low"}, {"at": [0.75, 0.36], "kind": "low"}],
    ambush=[{"at": [0.05, 0.6], "kind": "gallery_end"}], clue=[{"at": [0.5, 0.36], "kind": "view"}])
 
-bp("shared_pillared_hall", ["pillar_hall"], ["hall", "room"], ([18, 26], [18, 26], [6.0, 10.0]),
+bp("shared_pillared_hall", ["pillar_hall"], ["hall", "room"], ([9, 14], [9, 14], [4.0, 6.0]),
    [ent("s", 0.5, 3.5, main=True), ent("n", 0.5, 3.0), ent("e", 0.5, 2.2), ent("w", 0.5, 2.2)],
-   [{"id": "pillar", "at": [0.15, 0.2]}, {"id": "pillar", "at": [0.15, 0.4]}, {"id": "pillar", "at": [0.15, 0.62]}, {"id": "pillar", "at": [0.15, 0.82]},
-    {"id": "pillar", "at": [0.85, 0.2]}, {"id": "pillar", "at": [0.85, 0.4]}, {"id": "pillar", "at": [0.85, 0.62]}, {"id": "pillar", "at": [0.85, 0.82]},
-    {"id": "brazier", "at": [0.3, 0.06]}, {"id": "banner", "at": [0.3, 0.0], "anchor": "wall:n"}, {"id": "banner", "at": [0.7, 0.0], "anchor": "wall:n"}],
-   [{"at": [0.3, 0.06], "kind": "brazier", "h": 1.0}],
-   [[0.5, 0.85], [0.5, 0.2], [0.25, 0.5], [0.75, 0.5]], [{"at": [0.3, 0.12], "kind": "brazier_foot"}],
+   [{"id": "pillar", "at": [0.2, 0.0], "anchor": "wall:n"}, {"id": "pillar", "at": [0.8, 0.0], "anchor": "wall:n"},
+    {"id": "pillar", "at": [0.2, 1.0], "anchor": "wall:s", "min_side": 10.0}, {"id": "pillar", "at": [0.8, 1.0], "anchor": "wall:s", "min_side": 10.0},
+    {"id": "pillar", "at": [0.15, 0.2], "min_side": 14.0}, {"id": "pillar", "at": [0.15, 0.4], "min_side": 14.0},
+    {"id": "pillar", "at": [0.15, 0.62], "min_side": 14.0}, {"id": "pillar", "at": [0.15, 0.82], "min_side": 14.0},
+    {"id": "pillar", "at": [0.85, 0.2], "min_side": 14.0}, {"id": "pillar", "at": [0.85, 0.4], "min_side": 14.0},
+    {"id": "pillar", "at": [0.85, 0.62], "min_side": 14.0}, {"id": "pillar", "at": [0.85, 0.82], "min_side": 14.0},
+    {"id": "brazier", "at": [0.1, 0.0], "anchor": "wall:n"}, {"id": "banner", "at": [0.3, 0.0], "anchor": "wall:n"}, {"id": "banner", "at": [0.7, 0.0], "anchor": "wall:n"}],
+   [{"at": [0.1, 0.04], "kind": "brazier", "h": 1.0}],
+   [[0.5, 0.85], [0.5, 0.2], [0.25, 0.5], [0.75, 0.5]], [{"at": [0.1, 0.12], "kind": "brazier_foot"}],
    ch(), [{"id": "two_rows", "weight": 3}, {"id": "fallen_pillar", "weight": 1, "add": [{"id": "collapsed_beam", "at": "wall"}]}],
-   "A hall of two pillar rows with aisles behind them: fight in the nave or slip down the aisles.",
+   "A pillared hall: half-pillars in the walls, and where the hall is wide two pillar rows with aisles behind them: fight in the nave or slip down the aisles.",
    fight=True, sight=[[[0.5, 1.0], [0.5, 0.0]], [[0.0, 0.5], [1.0, 0.5]]],
-   cover=[{"at": [0.15, 0.4], "kind": "high"}, {"at": [0.85, 0.62], "kind": "high"}],
+   cover=[{"at": [0.2, 0.05], "kind": "high"}, {"at": [0.8, 0.05], "kind": "high"}],
    ambush=[{"at": [0.07, 0.3], "kind": "behind_pillar"}, {"at": [0.93, 0.7], "kind": "behind_pillar"}],
    clue=[{"at": [0.3, 0.0], "kind": "banner"}])
-
 bp("shared_den_nook", ["den", "nest_nook"], ["side", "secret"], ([6, 9], [6, 9], [3.0, 4.0]),
    [ent("s", 0.5, 2.0, main=True)],
    [{"id": "bone_pile", "at": [0.0, 0.3], "facing": "e", "anchor": "wall:w"}, {"id": "bedroll", "at": [1.0, 0.3], "facing": "w", "anchor": "wall:e"},
@@ -433,13 +440,48 @@ bp("shared_den_nook", ["den", "nest_nook"], ["side", "secret"], ([6, 9], [6, 9],
    ambush=[{"at": [0.15, 0.15], "kind": "sleeper"}], clue=[{"at": [0.1, 0.3], "kind": "bones"}])
 
 PROPS = {
-    "shared_drop": {"size": [12.0, 3.0, 0.0], "blocks": True, "cover": "", "light": False, "climb": False},
+    "shared_drop": {"size": [9.0, 3.0, 0.0], "blocks": True, "cover": "", "light": False, "climb": False},
     "shared_shaft": {"size": [3.5, 8.0, 0.0], "blocks": True, "cover": "", "light": False, "climb": False},
-    "shared_basin_water": {"size": [10.0, 3.0, 0.0], "blocks": True, "cover": "", "light": False, "climb": False},
+    "shared_basin_water": {"size": [8.0, 3.0, 0.0], "blocks": True, "cover": "", "light": False, "climb": False},
 }
 
 doc = {"format": "realm-dungeon-blueprints", "schema_version": 1, "kind": "*", "props": PROPS, "blueprints": B}
+
+def fit_wall_adds(doc):
+    """Fight and boss rooms keep a clear disc and a clear square at their middle (B04, B10, B11): a blocking prop
+    that goes to a free wall slot ("at": "wall") in a change or variant comes only once the room's smaller side
+    leaves room for it, side >= clear + 2 x its depth (sets "min_side" unless the placement has one)."""
+    base = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "data", "themes", "fantasy", "dungeons")
+    vocab = {}
+    for p in [os.path.join(base, "props.json")] + sorted(glob.glob(os.path.join(base, "blueprints", "*.json"))):
+        with open(p, encoding="utf-8") as f:
+            vocab.update(json.load(f).get("props", {}))   # the game merges every file's props
+    vocab.update(doc["props"])
+    for bp in doc["blueprints"]:
+        bp["change"] = json.loads(json.dumps(bp["change"]))   # the change blocks are shared between blueprints
+        bp["variants"] = json.loads(json.dumps(bp["variants"]))
+        boss = "boss" in bp["roles"]
+        if not (bp.get("fight") or boss):
+            continue
+        clear = 12.0 if boss else 8.0
+        adds = [p for v in bp["variants"] for p in v.get("add", [])]
+        for k, c in bp["change"].items():
+            if isinstance(c, dict):
+                for blk in (c.values() if k == "occupant" else [c]):
+                    if isinstance(blk, dict):
+                        adds += blk.get("add", [])
+        for p in adds:
+            rec = vocab[p.get("prop", p.get("id"))]
+            if p.get("at") != "wall" or "min_side" in p or not p.get("blocks", rec["blocks"]):
+                continue
+            depth = math.ceil(float(rec["size"][1]) * 4.0 - 1e-6) / 4.0   # on the validator's 0.25 m grid
+            side = clear + 2.0 * depth
+            if side > min(bp["size"]["w"][0], bp["size"]["d"][0]):
+                p["min_side"] = side
+    return doc
+
+
 sys.path.insert(0, __import__("os").path.dirname(__import__("os").path.abspath(__file__)))
 from _placements import placements  # noqa: E402
-json.dump(placements(doc), sys.stdout, indent=1)
+json.dump(placements(fit_wall_adds(doc)), sys.stdout, indent=1)
 print()
