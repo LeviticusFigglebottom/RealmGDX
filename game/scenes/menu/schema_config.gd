@@ -1792,8 +1792,9 @@ func _deep_copy_typed(kd: Dictionary, val: Variant) -> Variant:
 	return _deep_copy(val)
 
 
-func _to_chronicle_json_value(key: String, val: Variant) -> String:
+func _to_chronicle_json_value(key: String, raw_val: Variant) -> String:
 	var ktype := String((knobs_by_key.get(key, {}) as Dictionary).get("type", ""))
+	var val: Variant = DataPacks.chronicle_value(knobs_by_key.get(key, {}) as Dictionary, raw_val)   # B8: pack biomes stay GDScript-side
 	if ktype == "int":
 		return str(int(val))
 	if ktype == "int_range" and val is Array and (val as Array).size() == 2:

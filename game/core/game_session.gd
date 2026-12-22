@@ -90,8 +90,8 @@ func create_world(
 	var sets := {}
 	for k in overrides.keys():
 		var ks := String(k)
-		var v: Variant = overrides[k]
 		var ktype := String((knobs_meta.get(ks, {}) as Dictionary).get("type", ""))
+		var v: Variant = DataPacks.chronicle_value(knobs_meta.get(ks, {}) as Dictionary, overrides[k])   # B8: pack biomes stay GDScript-side
 		if v is bool:
 			sets[ks] = "true" if v else "false"
 		elif ktype == "int" and v is float:
@@ -158,7 +158,7 @@ func _load_schema_for_validation(schema_path_override: String = "") -> Dictionar
 		if bd != null:
 			bfiles = bd.get_files()
 	elif DirAccess.dir_exists_absolute(bdir):
-		bfiles = DirAccess.get_files_at(bdir)
+		bfiles = DataPacks.files_at(bdir)   # B8: a data pack's biome files count (DataPacks.chronicle_value keeps them off the Chronicle)
 	for fn: String in bfiles:
 		if fn.ends_with(".json") and not fn.begins_with("_"):
 			biomes.append(fn.trim_suffix(".json"))

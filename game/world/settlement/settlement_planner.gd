@@ -1155,7 +1155,7 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 					homes_here = dh2
 			var hi := mini(int(RealmRng.draw_f01(cx.s, cx.ent, S_MIX, buildings.size()) * homes_here.size()), homes_here.size() - 1)
 			type2 = String(homes_here[hi])
-		var model := type2
+		var model := String(StructureRegistry.model_of(StringName(type2)))   # B8: a pack's type is raised as its model
 		if role == "inn" and String(inn_v.get("model", "")) != "":
 			model = String(inn_v["model"])
 		var fp: Array = r["footprints"].get(model, [3.6, 4.2])

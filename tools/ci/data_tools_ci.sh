@@ -34,7 +34,7 @@
 #  (21) theme_lint tests + check        hardcoded fantasy nouns/rules/palettes/theme paths/branches in core,
 #                                       planners and UI must not rise above tools/theme_lint/baseline.json
 #  (21) datalint tests + data check     cross-area rules over data/ (S003/S004 keys come from data/packs/registries.json)
-#  (22) mod_lint tests + example pack   pack resolver twin, hostile fixtures; example pack lints clean (--strict)
+#  (22) mod_lint tests + example packs  pack resolver twin, hostile fixtures; example_pack and heathland_kit lint clean (--strict)
 #                                       and the Python/GDScript parity fixture is current
 #  (23) world_vitality tests            the Rise and fall table's per-realm rise measure (planted histories)
 # Each pytest suite runs in its own invocation because the tools' tests/conftest.py files clash.
@@ -296,6 +296,7 @@ gate "datalint tests"                                             pytest_suite t
 gate "datalint data (baseline)"                                   $PY -I -B tools/datalint/datalint.py data --contract docs/SIM_CONTRACT.md --schema data/config/schema.json --baseline tools/datalint/baseline.json --no-info --json "$OUT/datalint.json"
 gate "mod_lint tests"                                             pytest_suite tools/mod_lint/tests
 gate "mod_lint example pack (--strict)"                           $PY -I -B tools/mod_lint/mod_lint.py tools/mod_lint/examples/example_pack --strict --out "$OUT/mod_lint_example.txt" --json "$OUT/mod_lint_example.json"
+gate "mod_lint heathland_kit example (--strict)"                 $PY -I -B tools/mod_lint/mod_lint.py tools/mod_lint/examples/heathland_kit --strict --out "$OUT/mod_lint_heathland.txt" --json "$OUT/mod_lint_heathland.json"
 gate "mod_lint parity fixture --check"                            $PY -I -B tools/mod_lint/tests/gen_expected.py --check
 gate "worldgen_audit tests"                                       pytest_suite tools/worldgen_audit/tests
 gate "worldgen_audit static biome envelope (--strict)"            $PY -I -B tools/worldgen_audit/worldgen_audit.py --root . --out "$OUT/worldgen_audit.md" --json "$OUT/worldgen_audit.json" --strict

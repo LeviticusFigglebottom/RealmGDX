@@ -74,10 +74,15 @@ static var _dispatch_map: Dictionary = {}         # StringName type_id -> String
 static var _duplicate_ownership: Array[String] = []
 static var _dispatch_ready := false
 static var _hamlet_pal_cache: HamletPalette = null
+static var _model_memo: Dictionary = {}           # type id -> model type id (model_of), for types no builder owns
+static var _model_lock := Mutex.new()
 
 
 static func clear_cache() -> void:
 	_catalog_cache.clear()
+	_model_lock.lock()
+	_model_memo.clear()
+	_model_lock.unlock()
 	_furnish_lock.lock()
 	_furnish_cache = {}
 	_furnish_cache_theme = ""
@@ -213,7 +218,7 @@ static func load_catalog(data_dir := "") -> Dictionary:
 		var rollout := String(row.get("rollout", tdef.get("rollout", ""))).strip_edges().to_upper()
 		var is_dark := bool(row.get("dark", tdef.get("dark", false)))
 		var is_tall := bool(tdef.get("tall", false))
-		var bkey: StringName = _dispatch_map.get(tid, &"")
+		var bkey: StringName = _dispatch_map.get(tid, _dispatch_map.get(_norm_id(tdef.get("model", "")), &""))
 		catalog[tid] = {
 			id = tid,
 			group = grp,
@@ -258,16 +263,42 @@ static func list_types(filter_rollout := "", filter_group := "") -> Array[String
 	return _sort_string_names(out)
 
 
-## Returns the owning native builder key for `type_id`, or `&""` if unknown.
+## Returns the owning native builder key for `type_id`, or `&""` if unknown. A type with no builder of its own (a
+## data pack's) is raised by the builder of its `model` (model_of).
 static func builder_for(type_id: StringName) -> StringName:
 	_ensure_dispatch()
 	var sn := _norm_id(type_id)
-	return _dispatch_map.get(sn, &"")
+	if _dispatch_map.has(sn):
+		return _dispatch_map[sn]
+	return _dispatch_map.get(model_of(sn), &"")
+
+
+## The type a structure is built as: itself when a native builder owns it; otherwise the `model` its registry row
+## names (data/structures/types/*.json), when a native builder owns that one. So a data pack adds a building type
+## with no code: its own id, role, tags and words, raised as an existing model. `&""`-safe; unknown ids map to
+## themselves.
+static func model_of(type_id: StringName) -> StringName:
+	_ensure_dispatch()
+	var sn := _norm_id(type_id)
+	if sn == &"" or _dispatch_map.has(sn):
+		return sn
+	_model_lock.lock()
+	var hit: Variant = _model_memo.get(sn)
+	_model_lock.unlock()
+	if hit is StringName:
+		return hit
+	var entry: Dictionary = load_catalog().get(sn, {})
+	var m := _norm_id((entry.get("type_def", {}) as Dictionary).get("model", ""))
+	var out := m if m != &"" and _dispatch_map.has(m) else sn
+	_model_lock.lock()
+	_model_memo[sn] = out
+	_model_lock.unlock()
+	return out
 
 
 ## Returns the canonical lot size (in voxels) for `type_id` under cardinal `facing`.
 static func lot_size_for(type_id: StringName, facing: Vector3i = Vector3i(0, 0, 1)) -> Vector3i:
-	var sn := _norm_id(type_id)
+	var sn := model_of(_norm_id(type_id))
 	var bkey := builder_for(sn)
 	if bkey == &"":
 		return Vector3i.ZERO
@@ -420,7 +451,8 @@ static func verify_catalog_coverage(data_dir := "") -> Dictionary:
 ## Generates a pure, deterministic structure plan via the exact owning builder for `type_id`.
 ## Returns `{}` if `type_id` is not in the canonical 132-structure catalog.
 static func plan_for(type_id: StringName, spec: Dictionary = {}) -> Variant:
-	var sn := _norm_id(type_id)
+	var reg_id := _norm_id(type_id)
+	var sn := model_of(reg_id)
 	var bkey := builder_for(sn)
 	if bkey == &"":
 		return {}
@@ -457,8 +489,10 @@ static func plan_for(type_id: StringName, spec: Dictionary = {}) -> Variant:
 			plan = M12GrandSacredBuilder.plan_for(b, ctx)
 
 	var cat := load_catalog(str(ctx.get("data_dir", "")))
-	var entry: Dictionary = cat.get(sn, {})
-	plan["registry_type_id"] = sn
+	var entry: Dictionary = cat.get(reg_id, {})
+	plan["registry_type_id"] = reg_id
+	if reg_id != sn:
+		plan["model_type_id"] = sn
 	plan["builder_key"] = bkey
 	plan["rollout"] = String(entry.get("rollout", ""))
 	if not plan.has("group"):

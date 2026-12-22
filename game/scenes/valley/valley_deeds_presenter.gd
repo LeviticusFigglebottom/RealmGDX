@@ -231,6 +231,11 @@ func open_board() -> Dictionary:
 	var facts: Array = []
 	for n: Dictionary in rows.slice(0, 5):
 		var label := "%s (%s)" % [String(n.title), String(n.clock)]
+		if bool(n.get("ready", false)):
+			# An errand whose goal the player carries is handed in here (ValleyErrands).
+			choices.append({"id": "turn_in:" + String(n.quest_id), "text": "Hand in: " + String(n.title), "enabled": true,
+				"hint": String(n.objective)})
+			continue
 		choices.append({"id": "accept:" + String(n.quest_id), "text": ("Accepted: " if bool(n.accepted) else "Take on: ") + label,
 			"enabled": not bool(n.accepted), "hint": String(n.offer) if String(n.offer) != "" else String(n.objective)})
 	var notice := {}
@@ -315,6 +320,10 @@ func _on_choice(id: String) -> void:
 			if id.begins_with("accept:"):
 				var res: Dictionary = _board().accept(player_slot, id.trim_prefix("accept:"))
 				_toast("The notice is yours. It is written in your journal." if bool(res.get("ok", false)) else "You cannot take that one.")
+				open_board()
+			elif id.begins_with("turn_in:"):
+				var tr: Dictionary = _board().turn_in(player_slot, id.trim_prefix("turn_in:"))
+				_toast(String(tr.get("line", "")) if bool(tr.get("ok", false)) and String(tr.get("line", "")) != "" else "Done." if bool(tr.get("ok", false)) else "Not yet.")
 				open_board()
 		"stall":
 			if id == "steal":

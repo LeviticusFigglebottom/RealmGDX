@@ -1,0 +1,12 @@
+{
+ "biomes": [
+  {
+   "id": "ember_heath",
+   "name": "Ember Heath",
+   "family": "temperate",
+   "rollout": "v1",
+   "overlay": false,
+   "layer": "surface"
+  }
+ ]
+}
