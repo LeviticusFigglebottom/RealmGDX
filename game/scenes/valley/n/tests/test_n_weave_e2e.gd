@@ -324,14 +324,27 @@ func _night(lv: LivingValley, hs: ValleyHomestead) -> void:
 	var vf := ValleyFamily.of(lv)
 	var d0 := vf.day()
 	for _n in 4:
+		# Lane N time (QA audit 1 item 8): beds are for the night; the wait key (rest_wait) passes the day to dusk first.
+		var rq := ValleyRest.of(lv)
+		var guard := 0
+		while not ValleyOrientation.may_sleep(lv) and guard < 14:
+			guard += 1
+			await _press(&"rest_wait")
+			if not rq.card_open():
+				break
+			rq._card.choice_selected.emit("wait_dusk" if rq.choice_ids().has("wait_dusk") else "wait_hour")
+			await _frames(2)
 		var t0 := int(lv.session.chronicle.call(&"get_tick"))
 		if hs.phase(lv.local_slot) in ["plans", "building"]:
 			if await _hs_table(lv, hs):
 				await _hs_pick(hs, "camp")
 		else:
 			var e := FlagonDoor.of(lv).entry()
-			await _stand(lv, (e["door"] as Vector3) + (e["out_dir"] as Vector3) * 4.0, e["door"] as Vector3)
+			await _stand(lv, (e["door"] as Vector3) + (e["out_dir"] as Vector3) * 2.2, e["door"] as Vector3)
 			await _press(&"interact")
+			if rq.card_open() and rq.choice_ids().has("sleep"):   # the Flagon asks first: take the room
+				rq._card.choice_selected.emit("sleep")
+				await _frames(3)
 		await _until(func() -> bool: return int(lv.session.chronicle.call(&"get_tick")) >= t0 + 240, 10.0)
 		await _frames(6)
 		if vf.day() > d0 and vf.minute_of_day() < 12 * 60:

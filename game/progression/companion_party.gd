@@ -64,7 +64,11 @@ var notice_feed: NoticeFeed = null
 var _judgement_deeds: Dictionary = {}
 var _default_ids: Dictionary = {}       # companion_id -> true (for separating Chronicle extra catalog on save)
 var catalog: Dictionary = {}            # companion_id -> template Dictionary
-var _slots: Dictionary = {}             # player_slot (0..254) -> {player_slot, roster, departed, banter_log, last_order}
+var _slots: Dictionary = {}             # player_slot (0..254) -> {player_slot, roster, departed, banter_log, last_order[, earned]}
+## Audit 1 item 7 (cloud X): the host's terms for a recruit. (player_slot, companion_id) -> {ok, error}; refused
+## recruits are not taken on. The walked valley sets it (ValleyCompanionLife: a companion is asked in person, and only
+## when their terms are met), so every way to recruit (the card, the Realm Ledger's verb) keeps one rule. Unset: no terms.
+var recruit_gate: Callable = Callable()
 
 
 func _init(seed_val: int = 1) -> void:
@@ -391,6 +395,10 @@ func recruit_companion(player_slot: int, companion_id: String, tick: int = 0) ->
 			"max_party_size": companion_cap,
 			"current_size": roster.size(),
 		}
+	if recruit_gate.is_valid():
+		var g: Variant = recruit_gate.call(player_slot, companion_id)
+		if g is Dictionary and not bool((g as Dictionary).get("ok", false)):
+			return {"ok": false, "error": String((g as Dictionary).get("error", "terms_unmet")), "companion_id": companion_id}
 
 	var tpl: Dictionary = catalog[companion_id]
 	var init_app := int(tpl.get("initial_approval", 20))
@@ -908,6 +916,27 @@ func banter_since(player_slot: int, from: int) -> Array:
 	return log_a.slice(clampi(from, 0, log_a.size())).duplicate(true)
 
 
+## Audit 1 item 7: `companion_id`'s terms (a deed, a talk) were earned by `player_slot`'s player; `why` says how. Kept
+## per slot under "earned" (written only once something is earned, so an untouched slot saves and hashes as before).
+func earn_terms(player_slot: int, companion_id: String, why: String) -> bool:
+	if not has_slot(player_slot) or not catalog.has(companion_id) or why == "":
+		return false
+	var sd: Dictionary = _slots[player_slot]
+	if not sd.has("earned"):
+		sd["earned"] = {}
+	if (sd["earned"] as Dictionary).has(companion_id):
+		return false
+	(sd["earned"] as Dictionary)[companion_id] = why.left(48)
+	return true
+
+
+## How `companion_id`'s terms were earned by `player_slot`'s player ("" when not yet).
+func terms_earned(player_slot: int, companion_id: String) -> String:
+	if not has_slot(player_slot):
+		return ""
+	return String((_slots[player_slot].get("earned", {}) as Dictionary).get(companion_id, ""))
+
+
 ## B2 companions: the weapon a companion carries for the player ({} takes it back). `gear`: {item_id: int, base_id,
 ## name, family, archetype: String}. Kept on the member (saved with the roster in the PROG chunk).
 func set_companion_gear(player_slot: int, companion_id: String, gear: Dictionary) -> Dictionary:
@@ -1189,16 +1218,27 @@ func _validate_and_parse_slot(slot_id: int, sd: Dictionary, cap_val: int, ref_ca
 	if not (sd.get("last_order", "follow") is String) or not VALID_ORDERS.has(String(sd.get("last_order", "follow"))):
 		return {"ok": false, "error": "invalid last_order: %s" % str(sd.get("last_order", ""))}
 	var lo := String(sd.get("last_order", "follow"))
+	var st := {
+		"player_slot": slot_id,
+		"roster": clean_roster,
+		"departed": clean_dep,
+		"banter_log": clean_bl,
+		"last_order": lo,
+	}
+	if sd.has("earned"):
+		if not (sd["earned"] is Dictionary):
+			return {"ok": false, "error": "earned must be a Dictionary"}
+		var ce: Dictionary = {}
+		for ek: Variant in (sd["earned"] as Dictionary).keys():
+			var ev: Variant = (sd["earned"] as Dictionary)[ek]
+			if not (ek is String) or not ref_catalog.has(String(ek)) or not (ev is String) or String(ev) == "" or String(ev).length() > 48:
+				return {"ok": false, "error": "invalid earned entry for %s" % str(ek)}
+			ce[String(ek)] = String(ev)
+		st["earned"] = ce
 
 	return {
 		"ok": true,
-		"slot_state": {
-			"player_slot": slot_id,
-			"roster": clean_roster,
-			"departed": clean_dep,
-			"banter_log": clean_bl,
-			"last_order": lo,
-		},
+		"slot_state": st,
 	}
 
 

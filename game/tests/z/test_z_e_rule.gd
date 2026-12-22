@@ -209,6 +209,8 @@ func _run() -> void:
 				continue
 			var before := _state()
 			await _key_e()
+			if act == "rest":
+				await LJ.answer_inn(self, v)   # lane N time: the words' act is the Flagon's question; a player answers it
 			did = _changed(before, _state())
 			break
 		var ok := false
