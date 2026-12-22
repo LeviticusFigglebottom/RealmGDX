@@ -537,11 +537,11 @@ def _people_json(node, rel, out, path):
             if k in ("name_pool",) and v[0] == "list":
                 for it in v[1]:
                     if it[0] == "str":
-                        out.append((rel, it[2], it[1]))
+                        out.append((rel, it[2], it[1], True))
             elif k == "given" and path and path[-1].endswith("names") and v[0] == "list":
                 for it in v[1]:
                     if it[0] == "str":
-                        out.append((rel, it[2], it[1]))
+                        out.append((rel, it[2], it[1], True))
             else:
                 _people_json(v, rel, out, path + (k,))
     elif kind == "list":
@@ -553,7 +553,7 @@ def people_hits(root: Path, scope: dict, canon: dict | None) -> dict:
     """{rel: [(line, 'V05', snippet)]} for twins and (with canon people) names not on the canon list."""
     ps = people(root, scope)
     by_first: dict[str, dict[str, list]] = {}
-    for rel, line, full in ps:
+    for rel, line, full, *_ in ps:
         fn = first_name(full)
         if fn:
             by_first.setdefault(fn.lower(), {}).setdefault(person_key(full), []).append((rel, line, full))
@@ -572,7 +572,11 @@ def people_hits(root: Path, scope: dict, canon: dict | None) -> dict:
         if nm:
             canon_people.add(person_key(nm))
     if canon_people:
-        for rel, line, full in ps:
+        # Drawn name pools (name_pool, *names.given) are not hand-written people: canon lists only those; the pools are
+        # still in the twin check above and in test_voice_names VN3-VN6.
+        for rel, line, full, *pooled in ps:
+            if pooled and pooled[0]:
+                continue
             if person_key(full) not in canon_people and first_name(full):
                 res.setdefault(rel, []).append((line, "V05", f"not on canon: {full}"))
     return res

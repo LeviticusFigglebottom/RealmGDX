@@ -176,7 +176,7 @@ const STATION_SPECS: Array[Dictionary] = [
 
 const BELORGARD_CONTRACTS: Array[Dictionary] = [
 	{
-		"contract_code": "belongard_road_salt_escort",
+		"contract_code": "belongard_road_salt_escort",  # voice-lint: ok (stored contract id, never shown)
 		"title": "Salt-Road Escort",
 		"patron": "Marta Quillfeather & Salt Factor",
 		"reward_silver": 18,
