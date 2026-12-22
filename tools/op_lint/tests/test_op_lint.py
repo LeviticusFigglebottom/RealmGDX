@@ -114,3 +114,48 @@ def test_the_baseline_may_only_shrink(tmp_path):
     assert run("--update").returncode == 1 and json.loads(base.read_text())["total"] == 1
     (g / "a.gd").write_text((one % "").replace("d.n += 1", "d.n = int(d.n) + 1"), encoding="utf-8")
     assert run("--update").returncode == 0 and json.loads(base.read_text())["total"] == 0
+
+
+def test_cold_starts_are_listed_until_marked(tmp_path):
+    g = tmp_path / "g"
+    g.mkdir()
+    src = "extends Node\nfunc h(i: int) -> int:\n\treturn i / 3\nfunc f(i: int) -> void:\n\th(i)\nfunc plain() -> void:\n\tpass\nfunc go() -> void:\n%s\tWorkerThreadPool.add_group_task(f, 9)\n\tWorkerThreadPool.add_task(plain)\n"
+
+    def cold():
+        return subprocess.run([sys.executable, TOOL, "--root", str(g), "--cold"], capture_output=True, text=True).stdout
+
+    (g / "a.gd").write_text(src % "", encoding="utf-8")
+    out = cold()
+    assert "1 of them are not warmed (1 are group tasks" in out and "a.gd:9" in out and "plain" not in out      # through a call; not a task without any
+    (g / "a.gd").write_text(src % "\t# op_lint: warmed by _ready\n", encoding="utf-8")
+    assert "0 of them are not warmed" in cold() and "warmed by _ready" in cold()
+
+
+def test_match_on_a_name_is_open_whatever_its_type(tmp_path):
+    """PT_EXPRESSION in gdscript_compiler.cpp: the pattern's type sits in a temporary of no type. Found by a crash, not by reading."""
+    g = tmp_path / "g"
+    g.mkdir()
+    src = "extends Node\nconst A := 1\nfunc f(i: int) -> void:\n\tmatch i:\n\t\t%s:\n\t\t\tpass\n\t\t_:\n\t\t\tpass\nfunc go() -> void:\n\tWorkerThreadPool.add_task(f.bind(1))\n"
+
+    def run():
+        return subprocess.run([sys.executable, TOOL, "--root", str(g), "--baseline", str(tmp_path / "none.json")], capture_output=True, text=True)
+
+    for pattern, code in (("A", 1), ("TYPE_INT", 1), ("-1", 1), ("1", 0), ("1, 2", 0)):
+        (g / "a.gd").write_text(src % pattern, encoding="utf-8")
+        assert run().returncode == code, pattern
+
+
+def test_a_task_nobody_keeps_the_id_of(tmp_path):
+    g = tmp_path / "g"
+    (g / "tests").mkdir(parents=True)
+    src = "extends Node\nfunc f() -> void:\n\tpass\nfunc go() -> void:\n\t%sWorkerThreadPool.add_task(f)\n"
+
+    def run():
+        return subprocess.run([sys.executable, TOOL, "--root", str(g), "--baseline", str(tmp_path / "none.json")], capture_output=True, text=True)
+
+    (g / "tests" / "t.gd").write_text(src % "", encoding="utf-8")
+    (g / "a.gd").write_text(src % "var id := ", encoding="utf-8")
+    assert run().returncode == 0
+    (g / "a.gd").write_text(src % "", encoding="utf-8")
+    r = run()
+    assert r.returncode == 1 and "UNCLAIMED a.gd:5" in r.stdout

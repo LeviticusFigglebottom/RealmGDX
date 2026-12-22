@@ -23,9 +23,9 @@ static func _h3(x: int, y: int, z: int) -> float:
 ## foliage and wood to one colour with clump shades (trees), so large faces merge.
 ## Returns mesh arrays (or an empty array when nothing is solid).
 static func greedy(data: PackedByteArray, size: Vector3i, entries: Array, down: int, pivot: Vector3, canonical: bool, voxel_m := 1.0 / 16.0) -> Array:
-	var gx := size.x / down
-	var gy := size.y / down
-	var gz := size.z / down
+	var gx := int(size.x / float(down))
+	var gy := int(size.y / float(down))
+	var gz := int(size.z / float(down))
 	var n_ids := entries.size()
 	var is_sway := PackedByteArray()
 	is_sway.resize(256)
@@ -36,8 +36,8 @@ static func greedy(data: PackedByteArray, size: Vector3i, entries: Array, down: 
 	var g := PackedByteArray()
 	g.resize(gx * gy * gz)
 	var sxz := size.x * size.z
-	var need := maxi(1, (down * down * down) / 2)
-	var need_solid := maxi(1, (down * down * down) / 4)
+	var need := maxi(1, int(down * down * down / 2.0))
+	var need_solid := maxi(1, int(down * down * down / 4.0))
 	var sum_leaf := Vector3.ZERO
 	var n_leaf := 0
 	var sum_wood := Vector3.ZERO
@@ -92,11 +92,11 @@ static func greedy(data: PackedByteArray, size: Vector3i, entries: Array, down: 
 					continue
 				if canonical:
 					if is_sway[id] != 0:
-						key[i] = 5 + clampi(int(_h3(x / 3, y / 2, z / 3) * 4.0), 0, 3)
-					elif pale_bark and _h3(x / 2, y, z / 2 + 17) < 0.17:
+						key[i] = 5 + clampi(int(_h3(int(x / 3.0), int(y / 2.0), int(z / 3.0)) * 4.0), 0, 3)
+					elif pale_bark and _h3(int(x / 2.0), y, int(z / 2.0) + 17) < 0.17:
 						key[i] = 4          # a birch's dark bark mark: a dash two cells wide, one high
 					else:
-						key[i] = 1 + clampi(int(_h3(x / 2, y / 4, z / 2) * 3.0), 0, 2)
+						key[i] = 1 + clampi(int(_h3(int(x / 2.0), int(y / 4.0), int(z / 2.0)) * 3.0), 0, 2)
 				else:
 					key[i] = id
 	var leaf_c := Color(1, 1, 1)
@@ -120,8 +120,8 @@ static func greedy(data: PackedByteArray, size: Vector3i, entries: Array, down: 
 	var strides: Array[int] = [1, gx * gz, gx]
 	var axes: Array[Vector3] = [Vector3.RIGHT, Vector3.UP, Vector3.BACK]
 	for a in 3:
-		var ua := (a + 1) % 3
-		var va := (a + 2) % 3
+		var ua := posmod(a + 1, 3)
+		var va := posmod(a + 2, 3)
 		var na := dims[a]
 		var nu := dims[ua]
 		var nv := dims[va]

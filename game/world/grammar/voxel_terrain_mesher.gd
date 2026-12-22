@@ -69,19 +69,18 @@ static func ensure_tables() -> void:
 			top[m * 4 + s] = Color(String(ramp[s])).srgb_to_linear() * Color(TONE, TONE, TONE, 1.0)
 		var k := KIND_GRASS
 		var c := 0
-		match m:
-			F.Mat.DIRT, F.Mat.RUT, F.Mat.SOIL, F.Mat.YARD, F.Mat.SAND, F.Mat.SILT:
-				k = KIND_SOIL
-				c = 1
-			F.Mat.MUD:
-				k = KIND_MUD
-				c = 1
-			F.Mat.COBBLE, F.Mat.COBBLE_Z, F.Mat.KERB, F.Mat.FLAG, F.Mat.GRAVEL, F.Mat.ROCK, F.Mat.SCREE:
-				k = KIND_STONE
-				c = 2
-			F.Mat.WET:
-				k = KIND_STONE
-				c = 3
+		if m == F.Mat.DIRT or m == F.Mat.RUT or m == F.Mat.SOIL or m == F.Mat.YARD or m == F.Mat.SAND or m == F.Mat.SILT:
+			k = KIND_SOIL
+			c = 1
+		elif m == F.Mat.MUD:
+			k = KIND_MUD
+			c = 1
+		elif m == F.Mat.COBBLE or m == F.Mat.COBBLE_Z or m == F.Mat.KERB or m == F.Mat.FLAG or m == F.Mat.GRAVEL or m == F.Mat.ROCK or m == F.Mat.SCREE:
+			k = KIND_STONE
+			c = 2
+		elif m == F.Mat.WET:
+			k = KIND_STONE
+			c = 3
 		kind[m] = k
 		cls[m] = c
 	var st := PackedColorArray()
@@ -162,8 +161,8 @@ class _Buf:
 static func _padded_heights(field: F, t: int) -> PackedInt32Array:
 	const T := F.TILE
 	const W := T + 2
-	var gi0 := (t % F.TILES) * T
-	var gj0 := (t / F.TILES) * T
+	var gi0 := posmod(t, F.TILES) * T
+	var gj0 := int(t / float(F.TILES)) * T
 	var hh := PackedInt32Array()
 	hh.resize(W * W)
 	var own_h: PackedInt32Array = field.tiles_h[t]
@@ -186,7 +185,7 @@ static func _padded_heights(field: F, t: int) -> PackedInt32Array:
 static func road_grade_flags(field: F, t: int) -> PackedByteArray:
 	const T := F.TILE
 	const W := T + 2
-	var sm: PackedByteArray = _road_grade(field, (t % F.TILES) * T, (t / F.TILES) * T, _padded_heights(field, t))[0]
+	var sm: PackedByteArray = _road_grade(field, posmod(t, F.TILES) * T, int(t / float(F.TILES)) * T, _padded_heights(field, t))[0]
 	var out := PackedByteArray()
 	out.resize(T * T)
 	for j in T:
@@ -199,8 +198,8 @@ static func road_grade_flags(field: F, t: int) -> PackedByteArray:
 static func build_tile(field: F, t: int) -> Array:
 	const T := F.TILE
 	const W := T + 2
-	var ti := t % F.TILES
-	var tj := t / F.TILES
+	var ti := posmod(t, F.TILES)
+	var tj := int(t / float(F.TILES))
 	var gi0 := ti * T
 	var gj0 := tj * T
 	var hh := _padded_heights(field, t)

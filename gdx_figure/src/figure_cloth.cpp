@@ -1,0 +1,246 @@
+#define _USE_MATH_DEFINES
+#include "figure_cloth.h"
+#include <godot_cpp/classes/rendering_server.hpp>
+#include <godot_cpp/core/class_db.hpp>
+#include <algorithm>
+#include <cmath>
+
+using namespace godot;
+
+static inline float clampf(float v, float a, float b) { return v < a ? a : (v > b ? b : v); }
+
+void FigureCloth::set_shape(const PackedFloat32Array &g, const PackedVector3Array &rest) {
+	if (g.size() < 12 || rest.size() < 6) {
+		return;
+	}
+	waist = g[0];
+	ring = g[1];
+	hem = std::min(g[2], ring - 0.005f);
+	cz = g[3];
+	for (int l = 0; l < 3; l++) {
+		rx[l] = g[4 + l * 2];
+		rz[l] = g[5 + l * 2];
+	}
+	thigh = g[10];
+	shin = g[11];
+	ready = true;
+	for (int i = 0; i < PANELS; i++) {
+		base_a[i] = base_b[i] = 0.0f;
+	}
+	float a[PANELS], b[PANELS];
+	need(rest, a, b);
+	for (int i = 0; i < PANELS; i++) {
+		base_a[i] = std::max(a[i], 0.0f); // where the legs stand at rest the cloth is as it was cut
+		base_b[i] = std::max(b[i], 0.0f);
+	}
+	reset();
+}
+
+void FigureCloth::reset() {
+	for (int i = 0; i < PANELS; i++) {
+		at_a[i] = at_b[i] = v_a[i] = v_b[i] = 0.0f;
+	}
+	was_still = false;
+}
+
+Vector3 FigureCloth::on(int i, int level) const {
+	const float t = (float)i * 6.2831853f / (float)PANELS;
+	return Vector3(std::sin(t) * rx[level], level == 0 ? waist : (level == 1 ? ring : hem), std::cos(t) * rz[level] + cz);
+}
+
+// How far each panel has to turn outward from where it was cut, its upper and its lower half, so that both legs are inside:
+// the cloth is stretched round the two of them like a string round two posts.
+void FigureCloth::need(const PackedVector3Array &p, float *a, float *b) const {
+	// p: hip, knee, ankle of the right leg, then of the left, in the hips' space
+	const float TURN = 6.2831853f;
+	// the angle from straight down at which a line from (0, 0) clears a round of radius r at (out, down)
+	auto clear = [](float out_, float down, float r) {
+		const float d = std::sqrt(out_ * out_ + down * down);
+		return d <= r ? -1.6f : std::atan2(out_, down) + std::asin(r / d);
+	};
+	struct Round {
+		Vector3 at;
+		float r;
+	};
+	Round high[6], deep[14];
+	for (int l = 0; l < 2; l++) {
+		const Vector3 hip = p[l * 3], knee = p[l * 3 + 1], ankle = p[l * 3 + 2];
+		high[l * 3] = { hip.lerp(knee, 0.6f), thigh * 1.08f };
+		high[l * 3 + 1] = { knee, thigh };
+		high[l * 3 + 2] = { knee.lerp(ankle, 0.35f), shin };
+		Round *q = deep + l * 7;
+		q[0] = { knee.lerp(ankle, 0.2f), shin };
+		q[1] = { knee.lerp(ankle, 0.45f), shin };
+		q[2] = { knee.lerp(ankle, 0.75f), shin };
+		q[3] = { ankle, shin * 0.7f };
+		q[4] = { hip.lerp(knee, 0.6f), thigh * 1.08f }; // under a short skirt's bend there is still thigh
+		q[5] = { hip.lerp(knee, 0.8f), thigh * 1.04f };
+		q[6] = { knee, thigh };
+	}
+	float rest_a[PANELS], rest_b[PANELS], want[PANELS];
+	Vector3 d[PANELS], w[PANELS], k[PANELS];
+	for (int i = 0; i < PANELS; i++) {
+		const float t = (float)i * TURN / (float)PANELS;
+		d[i] = Vector3(std::sin(t), 0.0f, std::cos(t));
+		w[i] = on(i, 0);
+		k[i] = on(i, 1);
+		rest_a[i] = std::atan2(k[i].dot(d[i]) - w[i].dot(d[i]), waist - ring);
+		rest_b[i] = std::atan2(on(i, 2).dot(d[i]) - k[i].dot(d[i]), ring - hem);
+		want[i] = -1.6f;
+	}
+	// A leg between two panels is held by the cloth from one to the other: both go out until that cloth clears it.
+	auto between = [&](const Round &q, const float *from_out, const float *from_y, float *angle) {
+		const Vector3 c(q.at.x, 0.0f, q.at.z);
+		const float far_ = c.length();
+		if (far_ < 0.02f) {
+			return;
+		}
+		float t = std::atan2(q.at.x, q.at.z) / TURN * (float)PANELS;
+		t = t < 0.0f ? t + (float)PANELS : t;
+		const int i = (int)std::floor(t) % PANELS, j = (i + 1) % PANELS;
+		const float down = std::max(0.5f * (from_y[i] + from_y[j]) - q.at.y, 0.0f);
+		// the chord from panel to panel is nearest the middle by this much
+		const Vector3 way = c / far_;
+		const float u = t - std::floor(t), mid = std::cos((float)M_PI / (float)PANELS) / std::cos((u - 0.5f) * TURN / (float)PANELS);
+		const float base = 0.5f * (from_out[i] + from_out[j]) * mid;
+		const float turn = clear(far_ - base, down, q.r / mid);
+		if (way.dot(d[i]) > 0.0f) {
+			angle[i] = std::max(angle[i], turn);
+			angle[j] = std::max(angle[j], turn);
+		}
+	};
+	float out_w[PANELS], y_w[PANELS];
+	for (int i = 0; i < PANELS; i++) {
+		out_w[i] = w[i].dot(d[i]);
+		y_w[i] = waist;
+	}
+	for (const Round &q : high) {
+		if (&q - high == 2 || &q - high == 5) {
+			if (q.at.y < ring - 0.02f) {
+				continue; // that is the lower half's
+			}
+		}
+		between(q, out_w, y_w, want);
+		for (int i = 0; i < PANELS; i++) {
+			want[i] = std::max(want[i], clear(q.at.dot(d[i]) - out_w[i], std::max(waist - q.at.y, 0.0f), q.r));
+		}
+	}
+	float out_k[PANELS], y_k[PANELS], low[PANELS];
+	for (int i = 0; i < PANELS; i++) {
+		a[i] = want[i] - rest_a[i];
+		const float da = clampf(std::max(a[i] - base_a[i], 0.0f), 0.0f, 1.9f);
+		const Vector3 end = w[i] + (k[i] - w[i]).rotated(Vector3(d[i].z, 0.0f, -d[i].x), -da); // where the end of the upper half has gone
+		out_k[i] = end.dot(d[i]);
+		y_k[i] = end.y;
+		low[i] = -1.6f;
+	}
+	const float drop = ring - hem;
+	for (const Round &q : deep) {
+		float held[PANELS];
+		for (float &h : held) {
+			h = -1.6f;
+		}
+		between(q, out_k, y_k, held);
+		for (int i = 0; i < PANELS; i++) {
+			held[i] = std::max(held[i], clear(q.at.dot(d[i]) - out_k[i], y_k[i] - q.at.y, q.r));
+			const float down = y_k[i] - q.at.y;
+			const bool kicked = down > -0.16f && q.at.dot(d[i]) - out_k[i] > 0.02f; // a runner's heel comes up as high as the knee, and the cloth goes over it
+			if ((down > 0.05f || kicked) && down < drop + 0.10f) { // neither over the bend nor bare below the hem
+				low[i] = std::max(low[i], held[i]);
+			}
+		}
+	}
+	for (int i = 0; i < PANELS; i++) {
+		b[i] = low[i] - rest_b[i];
+	}
+}
+
+bool FigureCloth::step(const RID &skeleton, int first, const Transform3D &hips, const PackedVector3Array &legs, const Vector3 &drag, float dt) {
+	if (!ready || legs.size() < 6) {
+		return false;
+	}
+	float a[PANELS], b[PANELS];
+	need(legs, a, b);
+	float open = 0.0f;
+	for (int i = 0; i < PANELS; i++) {
+		a[i] = clampf(a[i] - base_a[i], 0.0f, 1.9f);
+		b[i] = clampf(b[i] - base_b[i], 0.0f, 1.8f);
+		const float t = (float)i * 6.2831853f / (float)PANELS;
+		open += a[i] * std::fabs(std::cos(t)) / (float)PANELS;
+	}
+	float moved = 0.0f;
+	for (int i = 0; i < PANELS; i++) {
+		const float t = (float)i * 6.2831853f / (float)PANELS;
+		const Vector3 d(std::sin(t), 0.0f, std::cos(t));
+		const float push = d.dot(drag);
+		// cloth stretched fore and aft is drawn in at the sides
+		const float side = -0.32f * open * std::fabs(std::sin(t));
+		const float to_a = std::max(a[i], push * 0.35f + side), to_b = std::max(b[i], push * 0.8f + side * 0.6f - at_a[i] * 0.12f);
+		float *at[2] = { &at_a[i], &at_b[i] }, *v[2] = { &v_a[i], &v_b[i] };
+		const float to[2] = { to_a, to_b }, hold[2] = { a[i], b[i] }, pull[2] = { 150.0f, 85.0f }, damp[2] = { 17.0f, 9.0f };
+		for (int q = 0; q < 2; q++) {
+			const float was = *at[q];
+			if (dt <= 0.0f) {
+				*at[q] = to[q];
+				*v[q] = 0.0f;
+			} else {
+				*v[q] += ((to[q] - *at[q]) * pull[q] - *v[q] * damp[q]) * dt;
+				*at[q] += *v[q] * dt;
+				if (*at[q] < hold[q]) { // the leg is there: the cloth goes with it, and has its speed when it is let go
+					*v[q] = dt > 0.0f ? clampf((hold[q] - was) / dt, -6.0f, 6.0f) * 0.5f : 0.0f;
+					*at[q] = hold[q];
+				}
+				*at[q] = clampf(*at[q], -0.5f, 1.9f);
+			}
+			moved = std::max(moved, std::fabs(*at[q] - was));
+		}
+	}
+	RenderingServer *rs = RenderingServer::get_singleton();
+	for (int i = 0; i < PANELS; i++) {
+		const float t = (float)i * 6.2831853f / (float)PANELS;
+		const Vector3 d(std::sin(t), 0.0f, std::cos(t)), axis(d.z, 0.0f, -d.x);
+		const Vector3 w = on(i, 0), k = on(i, 1);
+		Basis ba(axis, -at_a[i]), bb(axis, -at_b[i]);
+		// A lap is no wider than the knees in it: the panels beside a lifted one are gathered in toward the leg.
+		const float lift = clampf((at_a[i] - 0.55f) / 0.6f, 0.0f, 1.0f);
+		if (lift > 0.0f && std::fabs(d.x) > 0.1f) {
+			const Vector3 arm = ba.xform(k - w);
+			const float reach = std::sqrt(arm.x * arm.x + arm.z * arm.z);
+			float knee = 0.0f;
+			for (int l = 0; l < 2; l++) {
+				knee = std::max(knee, legs[l * 3 + 1].x * (d.x > 0.0f ? 1.0f : -1.0f));
+			}
+			const float want = (knee + thigh) * (d.x > 0.0f ? 1.0f : -1.0f) - w.x;
+			if (reach > 0.05f && std::fabs(want) < std::fabs(arm.x) && std::fabs(want) < reach) {
+				const float now = std::atan2(arm.x, arm.z), front = arm.z >= 0.0f ? std::asin(want / reach) : (d.x > 0.0f ? (float)M_PI : -(float)M_PI) - std::asin(want / reach);
+				const Basis yaw(Vector3(0, 1, 0), (front - now) * lift);
+				ba = yaw * ba;
+				bb = yaw * bb;
+			}
+		}
+		const Transform3D ta(ba, w - ba.xform(w));
+		const Transform3D tb(bb, ta.xform(k) - bb.xform(k));
+		out[i] = ta;
+		out[PANELS + i] = tb;
+		if (rs && skeleton.is_valid()) {
+			rs->skeleton_bone_set_transform(skeleton, first + i, hips * ta);
+			rs->skeleton_bone_set_transform(skeleton, first + PANELS + i, hips * tb);
+		}
+	}
+	return moved > 0.0004f;
+}
+
+TypedArray<Transform3D> FigureCloth::panels() const {
+	TypedArray<Transform3D> r;
+	for (const Transform3D &t : out) {
+		r.push_back(t);
+	}
+	return r;
+}
+
+void FigureCloth::_bind_methods() {
+	ClassDB::bind_method(D_METHOD("set_shape", "measures", "legs"), &FigureCloth::set_shape);
+	ClassDB::bind_method(D_METHOD("reset"), &FigureCloth::reset);
+	ClassDB::bind_method(D_METHOD("step", "skeleton", "first", "hips", "legs", "drag", "dt"), &FigureCloth::step);
+	ClassDB::bind_method(D_METHOD("panels"), &FigureCloth::panels);
+}

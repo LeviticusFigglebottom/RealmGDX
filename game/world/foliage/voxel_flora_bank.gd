@@ -276,8 +276,8 @@ func _tufts(vol: VoxelVolume, sd: int, count: int, r: int, tall: int, group: Str
 	for t in count:
 		var cx := clampi(24 + ox + int((Flora.rnd(sd, t * 3 + 1) - 0.5) * float(spread)), 9, 38)
 		var cz := clampi(24 + oz + int((Flora.rnd(sd, t * 3 + 2) - 0.5) * float(spread)), 9, 38)
-		var rr := maxi(r - (t % 2), 1)
-		var shade: int = blade[t % blade.size()]
+		var rr := maxi(r - posmod(t, 2), 1)
+		var shade: int = blade[posmod(t, blade.size())]
 		for dz in range(-rr, rr + 1):
 			for dx in range(-rr, rr + 1):
 				var d := sqrt(float(dx * dx + dz * dz))
@@ -291,9 +291,9 @@ func _tufts(vol: VoxelVolume, sd: int, count: int, r: int, tall: int, group: Str
 					h = maxi(h, tall - 1)
 				if vol.get_column_top(cx + dx, cz + dz) < 2 + h:
 					vol.fill_column(cx + dx, cz + dz, 3, 2 + h, shade)
-		if not caps.is_empty() and (t % cap_every) == 0:
+		if not caps.is_empty() and posmod(t, cap_every) == 0:
 			var top := vol.get_column_top(cx, cz)
-			var cid: int = caps[(sd + t / cap_every) % caps.size()]
+			var cid: int = caps[posmod(sd + int(t / float(cap_every)), caps.size())]
 			vol.fill_box(Vector3i(cx, top + 1, cz), Vector3i(cx, top + 2, cz), cid)
 
 

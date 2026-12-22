@@ -22,6 +22,21 @@ const ARM := {
 	"giant_spider": {"back": -0.85, "hit": 0.30, "end": 0.42, "reach": 1.05, "coil": 0.0, "stride": 0.5},
 }
 const STEP_MAX_M := 0.75
+## Stage four, round five: a blow comes from a side (combat.style = directional reads it; both styles see it). [arm, out, twist]
+## at the coil, at the meeting and at the end: `arm` as above, `out` lifts the weapon arm away from the body (below 0 across it),
+## `twist` turns the trunk. Their weapon is in the LEFT hand, so &"left" is the plain cut and &"right" the backhand.
+const SIDES := {
+	&"left": [[-0.55, 1.25, 0.85], [-1.25, 0.30, -0.35], [-1.00, -0.35, -0.95]],
+	&"right": [[-1.15, -0.65, -0.90], [-1.30, 0.05, 0.05], [-0.95, 0.95, 0.75]],
+}
+
+
+## Which side its next blow comes from: the plain cut, the backhand or over the head, the same every time a journey is replayed.
+static func side_of(rec: Dictionary, blow: int) -> StringName:
+	if float((ARM.get(String(rec.species), {}) as Dictionary).get("coil", 0.0)) <= 0.0:   # no weapon arm to coil: it has no sides
+		return &""
+	var h := hash("%s/%d" % [String(rec.id), blow]) % 10
+	return &"left" if h < 4 else (&"right" if h < 7 else &"overhead")
 
 
 static func material(sid: String, glow: bool) -> ShaderMaterial:
@@ -110,7 +125,7 @@ static func _append(a: Dictionary, src: Array, xf: Transform3D, joint: Vector3, 
 
 
 static func fresh(at: Vector3, yaw: float) -> Dictionary:
-	return {"pos": at, "yaw": yaw, "arm": 0.0, "twist": 0.0, "lean": 0.0, "step": 0.0, "phase": 0.0, "go": 0.0}
+	return {"pos": at, "yaw": yaw, "arm": 0.0, "twist": 0.0, "lean": 0.0, "step": 0.0, "phase": 0.0, "go": 0.0, "out": 0.0}
 
 
 ## Advances the drawn body of `rec` toward where the rules have it (`at`, the same frame as the multimesh) and returns
@@ -140,35 +155,50 @@ static func pose(rec: Dictionary, at: Vector3, dt: float, now: float, w: float, 
 	if dt > 0.0:
 		b.phase = fmod(float(b.phase) + moved / float(k.stride) * PI, TAU)
 		b.go = lerpf(float(b.go), clampf(moved / dt / 1.0, 0.0, 1.0), 1.0 - exp(-dt * 10.0))
+	var sided: Array = SIDES.get(StringName(String(rec.get("side", ""))), [])
 	var need := clampf(foe_gap - 0.28 - float(k.reach), 0.0, STEP_MAX_M) if foe_gap < 3.5 else 0.2
 	if dt > 0.0:
 		if striking:
 			var s := 1.0 - float(rec.hold_t) / STRIKE_S
 			if not b.has("from"):
-				b["from"] = [float(b.arm), float(b.twist), float(b.lean), float(b.step)]
+				b["from"] = [float(b.arm), float(b.twist), float(b.lean), float(b.step), float(b.get("out", 0.0))]
 			var f: Array = b["from"]
 			var e := pow(s, 1.7)
 			b.arm = lerpf(float(f[0]), float(k.hit), e)
 			b.twist = lerpf(float(f[1]), -0.55 * float(k.coil), e)
 			b.lean = lerpf(float(f[2]), 0.26, e)
 			b.step = lerpf(float(f[3]), need, smoothstep(0.0, 1.0, s))
+			b["out"] = 0.0
+			if not sided.is_empty():
+				b.arm = lerpf(float(f[0]), float(sided[1][0]), e)
+				b["out"] = lerpf(float(f[4]), float(sided[1][1]), e)
+				b.twist = lerpf(float(f[1]), float(sided[1][2]), e)
 		elif float(rec.attack_t) >= 0.0:
 			b.erase("from")
 			var s2 := clampf(float(rec.attack_t) / FOLLOW_S, 0.0, 1.0)
 			b.arm = lerpf(float(k.hit), float(k.end), 1.0 - (1.0 - s2) * (1.0 - s2))
 			b.twist = lerpf(-0.55 * float(k.coil), -0.8 * float(k.coil), s2)
 			b.lean = lerpf(0.26, 0.32, s2)
+			if not sided.is_empty():
+				b.arm = lerpf(float(sided[1][0]), float(sided[2][0]), s2)
+				b["out"] = lerpf(float(sided[1][1]), float(sided[2][1]), s2)
+				b.twist = lerpf(float(sided[1][2]), float(sided[2][2]), s2)
 		else:
 			b.erase("from")
 			var arm := 0.0
 			var twist := 0.0
 			var lean := 0.04 * float(b.go)
 			var step := 0.0
+			var out := 0.0
 			var rate := 5.5
 			if float(rec.hold_t) > 0.0 and w < 100.0:
 				var u := clampf((w - float(rec.hold_t)) / maxf(w - STRIKE_S, 0.05), 0.0, 1.0)
 				arm = float(k.back) + sin(now * 34.0) * 0.03 * u      # held back, shaking with it
 				twist = float(k.coil)
+				if not sided.is_empty():
+					arm = float(sided[0][0]) + sin(now * 34.0) * 0.03 * u
+					out = float(sided[0][1])
+					twist = float(sided[0][2])
 				lean = -0.16
 				step = -0.10
 				rate = 9.0
@@ -187,6 +217,7 @@ static func pose(rec: Dictionary, at: Vector3, dt: float, now: float, w: float, 
 			b.twist = lerpf(float(b.twist), twist, q)
 			b.lean = lerpf(float(b.lean), lean, q)
 			b.step = lerpf(float(b.step), step, q)
+			b["out"] = lerpf(float(b.get("out", 0.0)), out, q)
 	var fwd := Vector3(sin(float(b.yaw)), 0.0, cos(float(b.yaw)))
 	var pos: Vector3 = b.pos
 	var lean_now := float(b.lean)
@@ -201,7 +232,7 @@ static func pose(rec: Dictionary, at: Vector3, dt: float, now: float, w: float, 
 	if sid == "giant_spider":
 		swing *= 0.6
 	var basis := Basis(Vector3.UP, float(b.yaw)) * Basis(Vector3.RIGHT, lean_now)
-	return [Transform3D(basis, pos), Color(float(b.arm) + idle * 0.05, float(b.twist) + idle * 0.03, swing, 0.0)]
+	return [Transform3D(basis, pos), Color(float(b.arm) + idle * 0.05, float(b.twist) + idle * 0.03, swing, -1.0 - float(b.get("out", 0.0)) if absf(float(b.get("out", 0.0))) > 0.001 else 0.0)]
 
 
 static func _dead(rec: Dictionary, b: Dictionary, dt: float, now: float, corpse_s: float) -> Array:

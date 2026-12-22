@@ -314,11 +314,11 @@ static func _pf_write(path: String, _key: String, pf: Dictionary, surfs: Array) 
 		for slot: int in PF_SLOTS:
 			var v: Variant = a[slot] if slot < a.size() else null
 			var tag := 0
-			match typeof(v):
-				TYPE_PACKED_VECTOR3_ARRAY: tag = 3
-				TYPE_PACKED_VECTOR2_ARRAY: tag = 2
-				TYPE_PACKED_COLOR_ARRAY: tag = 4
-				TYPE_PACKED_INT32_ARRAY: tag = 5
+			var which: int = typeof(v)
+			if which == TYPE_PACKED_VECTOR3_ARRAY: tag = 3
+			elif which == TYPE_PACKED_VECTOR2_ARRAY: tag = 2
+			elif which == TYPE_PACKED_COLOR_ARRAY: tag = 4
+			elif which == TYPE_PACKED_INT32_ARRAY: tag = 5
 			f.store_8(tag)
 			if tag != 0:
 				var b: PackedByteArray = v.to_byte_array()
@@ -334,38 +334,38 @@ static func _pf_write(path: String, _key: String, pf: Dictionary, surfs: Array) 
 
 
 static func _pf_supported(v: Variant) -> bool:
-	match typeof(v):
-		TYPE_NIL, TYPE_BOOL, TYPE_INT, TYPE_FLOAT, TYPE_STRING, TYPE_STRING_NAME, TYPE_VECTOR3, TYPE_VECTOR3I, TYPE_VECTOR2, TYPE_COLOR:
-			return true
-		TYPE_ARRAY:
-			for x: Variant in v:
-				if not _pf_supported(x):
-					return false
-			return true
-		TYPE_DICTIONARY:
-			for k: Variant in v:
-				if not (k is String) or not _pf_supported(v[k]):
-					return false
-			return true
+	var which: int = typeof(v)
+	if which == TYPE_NIL or which == TYPE_BOOL or which == TYPE_INT or which == TYPE_FLOAT or which == TYPE_STRING or which == TYPE_STRING_NAME or which == TYPE_VECTOR3 or which == TYPE_VECTOR3I or which == TYPE_VECTOR2 or which == TYPE_COLOR:
+		return true
+	elif which == TYPE_ARRAY:
+		for x: Variant in v:
+			if not _pf_supported(x):
+				return false
+		return true
+	elif which == TYPE_DICTIONARY:
+		for k: Variant in v:
+			if not (k is String) or not _pf_supported(v[k]):
+				return false
+		return true
 	return false
 
 
 ## JSON with tags for the types a prefab's metadata holds (ints, non-finite floats, vectors, colours).
 static func _pf_encode(v: Variant) -> Variant:
-	match typeof(v):
-		TYPE_INT: return {"_i": v}
-		TYPE_FLOAT: return v if is_finite(v) else {"_f": "inf" if float(v) > 0.0 else ("-inf" if float(v) < 0.0 else "nan")}
-		TYPE_VECTOR3: return {"_v3": [_pf_encode(v.x), _pf_encode(v.y), _pf_encode(v.z)]}
-		TYPE_VECTOR3I: return {"_v3i": [v.x, v.y, v.z]}
-		TYPE_VECTOR2: return {"_v2": [_pf_encode(v.x), _pf_encode(v.y)]}
-		TYPE_COLOR: return {"_c": [v.r, v.g, v.b, v.a]}
-		TYPE_ARRAY:
-			return (v as Array).map(func(x: Variant) -> Variant: return _pf_encode(x))
-		TYPE_DICTIONARY:
-			var o := {}
-			for k: Variant in v:
-				o[String(k)] = _pf_encode(v[k])
-			return o
+	var which: int = typeof(v)
+	if which == TYPE_INT: return {"_i": v}
+	elif which == TYPE_FLOAT: return v if is_finite(v) else {"_f": "inf" if float(v) > 0.0 else ("-inf" if float(v) < 0.0 else "nan")}
+	elif which == TYPE_VECTOR3: return {"_v3": [_pf_encode(v.x), _pf_encode(v.y), _pf_encode(v.z)]}
+	elif which == TYPE_VECTOR3I: return {"_v3i": [v.x, v.y, v.z]}
+	elif which == TYPE_VECTOR2: return {"_v2": [_pf_encode(v.x), _pf_encode(v.y)]}
+	elif which == TYPE_COLOR: return {"_c": [v.r, v.g, v.b, v.a]}
+	elif which == TYPE_ARRAY:
+		return (v as Array).map(func(x: Variant) -> Variant: return _pf_encode(x))
+	elif which == TYPE_DICTIONARY:
+		var o := {}
+		for k: Variant in v:
+			o[String(k)] = _pf_encode(v[k])
+		return o
 	return v
 
 

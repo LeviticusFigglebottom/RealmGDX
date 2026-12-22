@@ -3,7 +3,7 @@ extends SceneTree
 ## Towpath Cargo Barges, Navigable Aqueducts & Inland Staple-Port Tolls (`game/travel/canals/`).
 ##
 ## Run TWICE after `--import` for 100% bit-identical SHA-256 CANAL_DIGEST:
-##   C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe --headless --path game -s res://travel/canals/tests/test_canal_locks_integrated.gd
+##   godot --headless --path game -s res://travel/canals/tests/test_canal_locks_integrated.gd
 
 const LOT_MARGIN := 8
 const WORLD_SEED := 8401840184018401  # > 2^52, exercises lossless $i64

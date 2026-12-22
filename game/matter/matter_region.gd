@@ -408,11 +408,11 @@ func count_box(from_cell: Vector3i, to_cell: Vector3i, stride := 1) -> Dictionar
 				if m == 0:
 					out.air = int(out.air) + 1
 				else:
-					match phase_of[m]:
-						PHASE_SOLID: out.solid = int(out.solid) + 1
-						PHASE_POWDER: out.powder = int(out.powder) + 1
-						PHASE_LIQUID: out.liquid = int(out.liquid) + 1
-						_: out.gas = int(out.gas) + 1
+					var which: int = phase_of[m]
+					if which == PHASE_SOLID: out.solid = int(out.solid) + 1
+					elif which == PHASE_POWDER: out.powder = int(out.powder) + 1
+					elif which == PHASE_LIQUID: out.liquid = int(out.liquid) + 1
+					else: out.gas = int(out.gas) + 1
 	return out
 
 

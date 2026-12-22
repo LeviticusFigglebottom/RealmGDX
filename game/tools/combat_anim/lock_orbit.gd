@@ -3,12 +3,13 @@ extends SceneTree
 ## bones of the Sunken Vault. The hero walks three quarters of a circle at 2.5 m and at 4 m; at every sample it is asked
 ## whether the lock holds, whether he and the foe are both in the frame, and whether the lens has a clear line to him (it
 ## stands in the room and not past a wall). Occupants are held still, a lurking spider set down first.
-##   godot --path game --fixed-fps 60 --script res://tools/combat_anim/lock_orbit.gd -- out=<dir> [where=barrow,vault]
+##   godot --path game --fixed-fps 60 --script res://tools/combat_anim/lock_orbit.gd -- out=<dir> [where=barrow,vault] [kinds=goblin,spider,skeleton]
 ## Headless it judges the lock alone (no pictures). Exit = kinds whose lock did not take or did not hold.
 
 const RES := Vector2i(1280, 720)
 var _out := ""
 var _where: PackedStringArray = ["barrow", "vault"]
+var _kinds: PackedStringArray = ["goblin", "spider", "skeleton"]
 var _bad := 0
 var _pc: PlayerController
 var _a: RigActor
@@ -18,6 +19,8 @@ func _initialize() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("out="):
 			_out = a.substr(4)
+		elif a.begins_with("kinds="):
+			_kinds = a.substr(6).split(",")
 		elif a.begins_with("where="):
 			_where = a.substr(6).split(",")
 	_main.call_deferred()
@@ -70,7 +73,7 @@ func _barrow() -> void:
 		rec.lurk = false
 	await _wait(10)
 	var teleport := func(p: Vector3) -> void: world.teleport_player(_a, p)
-	for kind: String in ["goblin", "spider", "skeleton"]:
+	for kind: String in _kinds:
 		# The one of its kind with the most room round it: the fight is judged where it is fought, not in a doorway.
 		var pick: Dictionary = {}
 		var most := 5
@@ -219,12 +222,14 @@ func _circle(tag: String, foe: Dictionary, teleport: Callable) -> void:
 				var k := tan(deg_to_rad(cam.fov) * 0.5)
 				return absf(l.y / -l.z) < k * 0.96 and absf(l.x / -l.z) < k * vp.x / vp.y * 0.96
 			var chest := p + Vector3(0, 1.15, 0)
-			var in_both: bool = seen.call(chest) and seen.call(at)
+			# In his own view (a wall at his back) there is no hero to see: the foe alone counts.
+			var see_foe: bool = seen.call(at)
+			var in_both: bool = see_foe and (_pc.own_view_t > 0.5 or bool(seen.call(chest)))
 			both += 1 if in_both else 0
 			var wall := _a.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(chest, cam.global_position, 1, [_a.get_rid()]))
 			clear += 1 if wall.is_empty() else 0
 			if not in_both or not wall.is_empty() or not _pc.is_locked():
-				print("LOCK_ORBIT   %s r %.1f sample %d: locked %s, both in frame %s, lens clear %s, boom %.2f, own view %.2f" % [tag, rad, samples, str(_pc.is_locked()), str(in_both), str(wall.is_empty()),
+				print("LOCK_ORBIT   %s r %.1f sample %d: locked %s, both in frame %s, foe in frame %s, lens clear %s, boom %.2f, own view %.2f" % [tag, rad, samples, str(_pc.is_locked()), str(in_both), str(see_foe), str(wall.is_empty()),
 					cam.global_position.distance_to(chest), _pc.own_view_t])
 			if _out != "" and DisplayServer.get_name() != "headless" and i % 48 == 0:
 				await RenderingServer.frame_post_draw

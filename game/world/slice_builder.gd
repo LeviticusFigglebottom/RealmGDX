@@ -268,7 +268,8 @@ func _terrain() -> void:
 				elif depth < 4 and m != 4:
 					p = _subsurface_voxel(m, x, y, z)
 				else:
-					var band := int((y + 3.0 * vnoise(x / 14.0, z / 14.0, 4)) / 6.0) % 4
+					var band := int((y + 3.0 * vnoise(x / 14.0, z / 14.0, 4)) / 6.0)
+					band -= int(band / 4.0) * 4
 					p = pal.pick(&"strata" if band == 1 else (&"dstone" if band == 3 else &"stone"), x, y, z)
 				volume.set_voxel(x, y, z, p)
 		mrows[z] = mr
