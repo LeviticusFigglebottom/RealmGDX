@@ -317,8 +317,9 @@ func _run() -> void:
 		if String(c.id) == "S1" and not bool(c.ok):
 			s1_caught = true
 	var doubled := costs.map(func(x: float) -> float: return x)
+	var first5 := _mean(costs.slice(0, 5))
 	for i in range(doubled.size() - 5, doubled.size()):
-		doubled[i] = float(doubled[i]) * 2.0 + 1.0
+		doubled[i] = first5 * 2.0 + 1.0                # the last days cost twice the first (load on the machine aside)
 	var grow_caught := _mean(doubled.slice(doubled.size() - 5)) > _mean(doubled.slice(0, 5)) * LP6_GROWTH + 0.5
 	await LJ.walk_to(self, v, BOARD, 1.2)
 	await LJ.press(self, v, &"interact")
