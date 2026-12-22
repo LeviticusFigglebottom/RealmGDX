@@ -654,6 +654,13 @@ void resolve_directive_params(World& w, const Knobs& k) {
     P.dir_wall_cost = fxl_from_int(std::max<i32>(0, fx_floor(k.fixed(KnobId::politics_directive_wall_cost, fx_from_int(1000)))));
     P.dir_wall_max = std::max<i32>(1, fx_floor(k.fixed(KnobId::politics_directive_wall_max, fx_from_int(3))));
     P.dir_min_fame = k.fixed(KnobId::politics_directive_min_fame, FX_ONE);
+    P.war_upkeep = fx_clamp(k.fixed(KnobId::politics_war_upkeep, FX_ONE), 0, fx_from_int(10));
+    P.war_feed_days = std::clamp<i32>(fx_floor(k.fixed(KnobId::politics_war_feed_days, fx_from_int(90))), 0, 360);
+    P.war_white_days = std::clamp<i32>(fx_floor(k.fixed(KnobId::politics_war_white_peace_days, fx_from_int(7))), 0, 90);
+    P.war_march_hour = std::clamp<i32>(fx_floor(k.fixed(KnobId::politics_war_march_hour, fx_from_int(8))), 0, 23);
+    P.war_tribute = fx_clamp(k.fixed(KnobId::politics_war_tribute_share, F(1, 10)), 0, F(3, 10));
+    P.war_answer_max = std::clamp<i32>(fx_floor(k.fixed(KnobId::politics_war_answer_max, fx_from_int(2))), 0, 6);
+    P.war_fear = fx_clamp(k.fixed(KnobId::politics_war_answer_fear, F(3, 2)), FX_ONE, fx_from_int(10));
 }
 
 // Live cadence (§20.9): staged world knobs read only while a player slot is active (World::live_politics,
@@ -676,7 +683,8 @@ void resolve_live_params(World& w, const Knobs& k) {
 
 const char* directive_kind_token(u8 kind) {
     static const char* n[] = {"none", "raise_taxes", "lower_taxes", "make_peace", "muster", "build_wall", "declare_war",
-                              "terms_white", "terms_take_tribute", "terms_pay_tribute", "terms_take_town", "terms_cede_town"};
+                              "terms_white", "terms_take_tribute", "terms_pay_tribute", "terms_take_town", "terms_cede_town",
+                              "recall_war", "terms_dictated"};
     return kind < DIR_COUNT ? n[kind] : "unknown";
 }
 const char* directive_reject_token(u8 r) {
@@ -810,6 +818,7 @@ void apply_directive(World& w, const Command& c) {
             i64 troops = fxl_floor(fxl_mul(fxl_from_int(pop * 25 / 1000), levy));
             const i64 afford = fxl_floor(f.treasury) / 2;
             if (troops > afford) troops = afford;
+            if (kind == DIR_DECLARE_WAR) troops = war_levy_estimate(w, fid);   // a small crown calls out its townsfolk, as its card says
             if (troops > 0) raise_realm_army(w, fid, (u32)troops, ev);
         }
     }
@@ -1471,23 +1480,23 @@ void release_plot_prisoners(World& w, Tick t) {
 // so a world without directives (every golden, every AI-only run) is unchanged. No draw anywhere: the order of events
 // decides, so replay and save/load stay exact.
 namespace {
-constexpr i64 kWarUpkeepPerManDay = 1;     // coin a day for each man of a decree war's host
-constexpr i64 kWarFeedDays = 90;           // a second war needs a season of upkeep for every war, in the treasury
-constexpr i64 kWarWhiteDays = 7;           // an even war (score 0) may end in a plain peace after a week
-constexpr i64 kWarMarchHour = 8;           // a decree war's hosts march at 08:00 the next morning (after the inn's 07:00)
-constexpr i64 kTributePctPerScore = 10;    // tribute: 10% of the payer's treasury per point of score, up to 3
+// Tunable (politics.war_*, staged knobs, World::Params): upkeep a man a day, the days a second war must be fed, the days
+// before an even war may end plainly, the hour the hosts march (after the inn's 07:00), the tribute's share of the
+// payer's treasury per point of score (up to 3), how many neighbours answer a declaration and what makes them afraid.
 constexpr i64 kTributeMin = 50;
 constexpr fx kTermsLiftTribute = FXR(5, 100), kTermsLiftTown = FXR(8, 100), kTermsLossTown = FXR(10, 100);
+constexpr fx kRecallLoss = FXR(3, 100), kDictatedLoss = FXR(15, 100);
+constexpr i32 kFriendOpinion = 300;        // a ruler who thinks this well of the declaring crown stays at home (-1000..1000)
 
 const War* war_between(const World& w, EntityId a, EntityId b) {
     if (!faction_alive_u(w, a)) return nullptr;
     for (const War& x : w.faction(a).wars) if (x.other == b) return &x;
     return nullptr;
 }
-i64 tribute_of(fxl treasury, i32 score) {
+i64 tribute_of(const World& w, fxl treasury, i32 score) {
     const i64 t = fxl_floor(treasury);
     if (t <= 0) return 0;
-    const i64 amt = t * kTributePctPerScore * std::min<i32>(std::max<i32>(score, 1), 3) / 100;
+    const i64 amt = fxl_floor(fxl_mul(fxl_from_int(t * std::min<i32>(std::max<i32>(score, 1), 3)), w.P.war_tribute));
     return std::min<i64>(t, std::max<i64>(amt, kTributeMin));
 }
 // The town the loser gives up: its own town nearest to the winner's capital, never its own capital.
@@ -1523,13 +1532,13 @@ i64 war_levy_estimate(const World& w, EntityId fid, bool defend) {
 i64 war_upkeep_day(const World& w, EntityId fid) {
     if (!faction_alive_u(w, fid)) return 0;
     const Faction& f = w.faction(fid);
-    return party_alive_u(w, f.army) ? (i64)w.party(f.army).troops * kWarUpkeepPerManDay : 0;
+    return party_alive_u(w, f.army) ? fxl_floor(fxl_mul(fxl_from_int(w.party(f.army).troops), w.P.war_upkeep)) : 0;
 }
 
 i64 war_feed_need(const World& w, EntityId fid) {
     if (!faction_alive_u(w, fid) || w.faction(fid).wars.empty()) return 0;
     const i64 men = (party_alive_u(w, w.faction(fid).army) ? (i64)w.party(w.faction(fid).army).troops : 0) + war_levy_estimate(w, fid);
-    return men * kWarUpkeepPerManDay * kWarFeedDays * (i64)(w.faction(fid).wars.size() + 1);
+    return fxl_floor(fxl_mul(fxl_from_int(men * w.P.war_feed_days * (i64)(w.faction(fid).wars.size() + 1)), w.P.war_upkeep));
 }
 
 i32 war_score(const World& w, EntityId a, EntityId b, i32* won, i32* lost, i32* took, i32* gave) {
@@ -1572,14 +1581,14 @@ WarTerms terms_check(const World& w, EntityId fid, u8 kind, EntityId enemy_town)
     const i32 sc = war_score(w, fid, enemy);
     switch (kind) {
     case DIR_TERMS_WHITE:
-        if (sc < 0 || (sc == 0 && w.tick - war->since < kWarWhiteDays * TICKS_PER_DAY)) r.why = DR_TERMS;
+        if (sc < 0 || (sc == 0 && w.tick - war->since < w.P.war_white_days * TICKS_PER_DAY)) r.why = DR_TERMS;
         break;
     case DIR_TERMS_TAKE_TRIBUTE:
-        r.amount = sc >= 1 ? tribute_of(e.treasury, sc) : 0;
+        r.amount = sc >= 1 ? tribute_of(w, e.treasury, sc) : 0;
         if (r.amount <= 0) r.why = DR_TERMS;
         break;
     case DIR_TERMS_PAY_TRIBUTE:
-        r.amount = sc <= -1 ? tribute_of(f.treasury, -sc) : 0;
+        r.amount = sc <= -1 ? tribute_of(w, f.treasury, -sc) : 0;
         if (r.amount <= 0) r.why = sc <= -1 ? DR_TREASURY : DR_TERMS;
         break;
     case DIR_TERMS_TAKE_TOWN:
@@ -1591,6 +1600,15 @@ WarTerms terms_check(const World& w, EntityId fid, u8 kind, EntityId enemy_town)
         r.town = sc <= -2 ? cede_town(w, fid, enemy) : 0;
         if (!r.town) r.why = DR_TERMS;
         break;
+    case DIR_RECALL_WAR: {                                          // the heralds called back before the hosts march
+        r.why = DR_TERMS;
+        i32 nw = 0, nl = 0;
+        war_score(w, fid, enemy, &nw, &nl);
+        for (const Directive& d : w.directives)
+            if (d.faction == fid && d.kind == DIR_DECLARE_WAR && directive_war_target(w, d.target) == enemy && nw + nl == 0 &&
+                w.tick < war_march_tick(w, d.since)) r.why = DR_OK;
+        break;
+    }
     default: r.why = DR_BAD_KIND;
     }
     return r;
@@ -1628,6 +1646,7 @@ void apply_terms(World& w, const Command& c, u8 kind, EntityId fid, EntityId tow
         w.set_settlement_owner(t.town, enemy, ev);
         lift(w.faction(fid), -kTermsLossTown); lift(w.faction(enemy), kTermsLiftTown);
         break;
+    case DIR_RECALL_WAR: lift(f, -kRecallLoss); break;
     default: break;
     }
     w.witness(ev);
@@ -1648,9 +1667,111 @@ bool war_host_holds(const World& w, const Party& a) {
     bool decree = false;
     for (const War& x : w.faction(a.owner).wars) if (directive_war(w, a.owner, x.other)) { decree = true; break; }
     if (!decree) return false;
-    Tick dawn = a.created - minute_of_day(a.created) + kWarMarchHour * TICKS_PER_HOUR;
-    if (a.created >= dawn) dawn += TICKS_PER_DAY;
-    return w.tick < dawn;
+    return w.tick < war_march_tick(w, a.created);
+}
+
+Tick war_march_tick(const World& w, Tick since) {
+    Tick dawn = since - minute_of_day(since) + w.P.war_march_hour * TICKS_PER_HOUR;
+    if (since >= dawn) dawn += TICKS_PER_DAY;
+    return dawn;
+}
+
+i64 war_power(const World& w, EntityId fid) {
+    if (!faction_alive_u(w, fid)) return 0;
+    const EntityId a = w.faction(fid).army;
+    return party_alive_u(w, a) ? (i64)w.party(a).troops : war_levy_estimate(w, fid, true);
+}
+
+// Who would stand beside `enemy` if `fid` marches on it: realms bordering either, at peace with everyone, bound by no
+// pact to `fid` and with no warm feeling for its ruler, that `fid` outweighs by politics.war_answer_fear. An enemy that
+// is not itself outweighed so needs no help and gets none. The strongest come first, then the lowest id. No draw.
+std::vector<EntityId> war_answerers(const World& w, EntityId fid, EntityId enemy) {
+    std::vector<EntityId> out;
+    if (w.P.war_answer_max <= 0 || !faction_alive_u(w, fid) || !faction_alive_u(w, enemy) || fid == enemy) return out;
+    const i64 mine = war_power(w, fid);
+    auto afraid = [&](EntityId x) { return fxl_from_int(mine) >= fxl_mul(fxl_from_int(war_power(w, x)), w.P.war_fear); };
+    if (!afraid(enemy)) return out;
+    std::vector<EntityId> near;
+    for (EntityId side : {fid, enemy})
+        for (EntityId s : w.faction(side).settlements)
+            for (u32 j : w.routes[id_index(s)]) {
+                const EntityId o = w.settlements[j].owner;
+                if (o && o != fid && o != enemy && faction_alive_u(w, o) && w.faction(o).kind == FK_REALM) near.push_back(o);
+            }
+    std::sort(near.begin(), near.end()); near.erase(std::unique(near.begin(), near.end()), near.end());
+    std::vector<std::pair<i64, EntityId>> k;
+    for (EntityId x : near) {
+        const Faction& f = w.faction(x);
+        if (!f.wars.empty() || !f.leader || w.pacted(x, fid) || !afraid(x)) continue;
+        if (w.faction(fid).leader && w.opinion(w.person(f.leader), w.faction(fid).leader) > kFriendOpinion) continue;
+        k.push_back({-war_power(w, x), x});
+    }
+    std::sort(k.begin(), k.end());
+    for (size_t i = 0; i < k.size() && (i32)i < w.P.war_answer_max; ++i) out.push_back(k[i].second);
+    return out;
+}
+
+i64 war_levy_cost(const World& w, EntityId fid, Tick since) {
+    i64 n = 0;
+    for (size_t i = w.events.size(); i-- > 0 && w.events[i].tick >= since;)
+        if (w.events[i].kind == EK_ARMY_RAISED && w.events[i].actors[0].id == fid) n += 2 * w.events[i].payload[0];
+    return n;
+}
+
+// At the hour the hosts of a decree war march, the neighbours who fear the declaring realm send their men to the
+// realm it named: one joint host, so the war stays one large event. Each pays its own men's hire.
+void war_answer(World& w, Tick t) {
+    bool any = false;
+    for (size_t i = 0; i < w.directives.size(); ++i) {
+        const Directive d = w.directives[i];
+        if (d.kind != DIR_DECLARE_WAR || t != war_march_tick(w, d.since)) continue;
+        const EntityId enemy = directive_war_target(w, d.target);
+        if (!enemy || !w.at_war(d.faction, enemy) || !party_alive_u(w, w.faction(enemy).army)) continue;
+        const EntityId host = w.faction(enemy).army;
+        if (w.party(host).flags & PTF_IN_BUBBLE) continue;
+        for (EntityId x : war_answerers(w, d.faction, enemy)) {
+            const i64 men = war_power(w, x);
+            if (men <= 0) continue;
+            w.faction(x).treasury -= fxl_from_int(men * 2);
+            Party& p = w.party(host);
+            p.troops += (u32)men;
+            p.strength = fx_mul(fx_from_int((i32)p.troops), p.morale);
+            const EventId ev = w.emit(EK_ALLIANCE_CALL, w.faction(enemy).capital, {{enemy, AR_AGENT}, {d.faction, AR_TARGET}, {x, AR_AGENT}},
+                                      d.event, 0, FX_ONE, F(5, 10), men);
+            w.events.back().subkind = AC_WAR_ANSWERED;
+            w.witness(ev);
+            any = true;
+        }
+    }
+    if (any) ++w.faction_gen;
+}
+
+// The siege of a player's capital has succeeded: while the realm has a town besides it or coin to pay with, the victor
+// takes those and a peace, and the reign goes on, poorer. False: nothing is left, and the town falls (apply.cpp OP_SIEGE).
+bool war_dictate(World& w, EntityId winner, EntityId loser, EventId cause) {
+    if (!faction_alive_u(w, winner) || !faction_alive_u(w, loser)) return false;
+    const EntityId town = cede_town(w, loser, winner), cap = w.faction(loser).capital, lead = w.faction(loser).leader;
+    const i64 coin = w.faction(loser).treasury >= fxl_from_int(kTributeMin) ? tribute_of(w, w.faction(loser).treasury, 3) : 0;
+    if (!town && coin <= 0) return false;
+    EventId ev = w.emit(EK_POLICY_ENACTED, cap, {{lead, AR_AGENT}, {loser, AR_BENEFICIARY}, {winner, AR_TARGET}, {town, AR_TARGET}},
+                        cause, 0, FX_ONE, F(9, 10), (i64)DIR_TERMS_DICTATED, coin, EF_PLAYER, EO_CHRONICLE);
+    w.events.back().subkind = DIR_TERMS_DICTATED;
+    w.faction(loser).treasury -= fxl_from_int(coin);
+    w.faction(winner).treasury += fxl_from_int(coin);
+    if (town) w.set_settlement_owner(town, winner, ev);
+    Faction& f = w.faction(loser);
+    Faction& e = w.faction(winner);
+    f.legitimacy = fx_clamp(fx_sub(f.legitimacy, kDictatedLoss), 0, FX_ONE);
+    e.legitimacy = fx_clamp(fx_add(e.legitimacy, kTermsLiftTown), 0, FX_ONE);
+    for (auto& s : w.settlements)                                  // the lines before every town of the loser are struck
+        if (s.owner == loser && s.besieger && id_index(s.besieger) < w.parties.size() && w.party(s.besieger).owner == winner) {
+            s.besieger = 0; s.siege_progress = 0;
+        }
+    w.witness(ev);
+    Command pc{winner, 0, OP_MAKE_PEACE, 0, loser, {(i64)ev, 0, 0, 0}, cause, 0, 0, 0};
+    apply_command(w, pc, nullptr);
+    ++w.faction_gen;
+    return true;
 }
 
 EntityId war_intercept(const World& w, const Party& a) {

@@ -5,9 +5,13 @@
 //   [4] a second war is refused while the treasury cannot keep the hosts for a season (cant_feed);
 //   [5] terms by the war's score: nothing before a battle; after it the winner takes tribute (or the loser pays);
 //       the peace drops the decree, ends the upkeep, moves the coin; a town is taken or ceded at a score of 2;
-//   [6] save/load in mid-war continues bit-identically.
+//   [6] save/load in mid-war continues bit-identically;
+//   [7] neighbours who fear the declaring realm are named before the march, join the enemy's host at it, once, and
+//       leave an equal alone; the heralds may be called back until then, at the cost of standing;
+//   [8] under the walls of a player's capital the victor dictates a peace (land, coin) and the reign goes on; only a
+//       realm with one town and an empty chest falls, and the player lives on as a subject.
 // Planted faults (by hand, reverted; docs/cloud/u/WAR.md): no enemy host -> [1]/[2] fail; no hold -> [1] fails;
-// no upkeep -> [3] fails; no feed rule -> [4] fails; terms ignoring the score -> [5] fails.
+// no upkeep -> [3] fails; no feed rule -> [4] fails; terms ignoring the score -> [5] fails; war_answer not called -> [7] fails; war_dictate returning false -> [8] fails.
 #include <cstdio>
 #include <string>
 #include <vector>
@@ -109,6 +113,7 @@ int main() {
     check(army_alive(w, fid), "declare.own_host");
     check(army_alive(w, enemy), "declare.enemy_answers_in_arms", "troops " + (army_alive(w, enemy) ? n(w.party(w.faction(enemy).army).troops) : "0"));
     if (!army_alive(w, fid) || !army_alive(w, enemy)) { std::printf("war_terms: %d failures\n", g_fails + 1); return 1; }
+    std::vector<u8> eve = ch.save_bytes();                    // the evening of the declaration, for [7] and [8]
     const EntityId ha = w.faction(fid).army, hb = w.faction(enemy).army;
     const i32 ax = w.party(ha).x, bx = w.party(hb).x;
     const Tick dawn = t_decl - minute_of_day(t_decl) + TICKS_PER_DAY + 8 * TICKS_PER_HOUR;   // the march hour
@@ -213,6 +218,83 @@ int main() {
         directive(c3, pid, fid, DIR_TERMS_CEDE_TOWN, town);
         check(!w3.at_war(fid, enemy) && ct.town && w3.settlement(ct.town).owner == enemy, "lose.town_ceded_and_peace");
         check(w3.faction(fid).legitimacy < leg0, "lose.the_crown_suffers");
+    }
+    // ---------------------------------------------------------------- [7] the neighbours answer together
+    {
+        Chronicle c4(nullptr, 64); std::string err;
+        check(c4.load_bytes(eve, kSchema, err), "answer.load", err);
+        const World& w4 = c4.world();
+        JournalEntry e; e.arrival = w4.tick + 1; e.kind = JK_COMMAND;  // a great host: every neighbour is afraid
+        e.payload[0] = OP_DEBUG_HOST; e.payload[1] = (i64)w4.faction(fid).army; e.payload[2] = 4000;
+        c4.submit(e);
+        c4.run_until(w4.tick + 60, nullptr);
+        const std::vector<EntityId> who = war_answerers(w4, fid, enemy);
+        check(!who.empty() && (i32)who.size() <= w4.P.war_answer_max, "answer.neighbours_named_before_the_march", n((i64)who.size()) + " would answer");
+        i64 men = 0;
+        for (EntityId x : who) men += war_power(w4, x);
+        const i64 before = w4.party(w4.faction(enemy).army).troops;
+        check(terms_check(w4, fid, DIR_RECALL_WAR, town).why == DR_OK, "answer.recall_open_before_the_march");
+        std::vector<u8> night = c4.save_bytes();
+        c4.run_until(dawn, nullptr);
+        // An unpaid host melts by up to a twentieth at midnight.
+        const i64 after = w4.party(w4.faction(enemy).army).troops;
+        check(after >= before - before / 20 + men, "answer.joined_at_the_march", n(before) + " + " + n(men) + " -> " + n(after));
+        i64 told = 0;
+        for (auto& ev : w4.events) if (ev.kind == EK_ALLIANCE_CALL && ev.subkind == AC_WAR_ANSWERED && ev.actors[1].id == fid) ++told;
+        check(told == (i64)who.size(), "answer.history_names_each", n(told));
+        check(terms_check(w4, fid, DIR_RECALL_WAR, town).why == DR_TERMS, "answer.no_recall_after_the_march");
+        c4.run_until(dawn + TICKS_PER_HOUR, nullptr);
+        i64 told2 = 0;
+        for (auto& ev : w4.events) if (ev.kind == EK_ALLIANCE_CALL && ev.subkind == AC_WAR_ANSWERED && ev.actors[1].id == fid) ++told2;
+        check(told2 == told, "answer.once");
+        Chronicle c5(nullptr, 64);
+        check(c5.load_bytes(night, kSchema, err), "recall.load", err);
+        const World& w5 = c5.world();
+        const fx leg = w5.faction(fid).legitimacy;
+        directive(c5, pid, fid, DIR_RECALL_WAR, town);
+        check(!w5.at_war(fid, enemy) && w5.faction(fid).legitimacy < leg && !w5.directive_of(fid, DIR_DECLARE_WAR), "recall.peace_at_the_cost_of_standing");
+        // An enemy who is no weaker gets no help: a small crown is not ganged up on.
+        Chronicle c6(nullptr, 64);
+        check(c6.load_bytes(eve, kSchema, err), "answer.load_even", err);
+        JournalEntry e6 = e; e6.arrival = c6.world().tick + 1; e6.payload[2] = 40;
+        c6.submit(e6);
+        c6.run_until(c6.world().tick + 60, nullptr);
+        check(war_answerers(c6.world(), fid, enemy).empty(), "answer.none_against_an_equal");
+    }
+    // ---------------------------------------------------------------- [8] a lost war: a player's capital under siege
+    {
+        std::string err;
+        auto lost = [&](Chronicle& c, bool bare) {                      // our host gone, theirs before the capital
+            check(c.load_bytes(eve, kSchema, err), "fall.load", err);
+            World& m = c.world_mut();
+            Party& o = m.party(m.faction(fid).army); m.party_died(o); m.faction(fid).army = 0;
+            if (bare) {                                                 // one town and an empty chest
+                std::vector<EntityId> all = m.faction(fid).settlements;
+                for (EntityId s : all) if (s != m.faction(fid).capital) m.set_settlement_owner(s, enemy, 0);
+                m.faction(fid).treasury = 0;
+            }
+            Party& h = m.party(m.faction(enemy).army);
+            const Settlement& cap = m.settlement(m.faction(fid).capital);
+            h.troops = 4000; h.x = cap.x; h.z = cap.z; h.goal = cap.id; h.created -= 2 * TICKS_PER_DAY;
+            m.settlement(cap.id).siege_progress = FX_ONE - 1;
+            c.run_until(m.tick + 3 * TICKS_PER_HOUR, nullptr);
+        };
+        Chronicle c7(nullptr, 64);
+        lost(c7, false);
+        const World& w7 = c7.world();
+        const Event* dic = nullptr;
+        for (auto& ev : w7.events) if (ev.kind == EK_POLICY_ENACTED && ev.subkind == DIR_TERMS_DICTATED) dic = &ev;
+        check(dic && !w7.at_war(fid, enemy), "fall.peace_is_dictated_under_the_walls");
+        check(w7.settlement(w7.faction(fid).capital).owner == fid && (w7.faction(fid).flags & FF_ALIVE) && w7.faction(fid).leader == pid, "fall.the_reign_goes_on");
+        check(dic && dic->actors[3].id && w7.settlement(dic->actors[3].id).owner == enemy && dic->payload[1] > 0, "fall.land_and_coin_are_the_price",
+              dic ? "coin " + n(dic->payload[1]) : "");
+        Chronicle c8(nullptr, 64);
+        lost(c8, true);
+        const World& w8 = c8.world();
+        check(!(w8.faction(fid).flags & FF_ALIVE), "fall.a_realm_with_nothing_left_falls");
+        check((w8.person(pid).flags & PF_ALIVE) && w8.person(pid).liege == enemy && w8.person(pid).role != ROLE_RULER, "fall.life_goes_on_without_a_crown");
+        c8.run_until(w8.tick + 3 * TICKS_PER_DAY, nullptr);
+        check((w8.person(pid).flags & PF_ALIVE) && w8.person(pid).liege != fid, "fall.the_world_runs_on");
     }
     // ---------------------------------------------------------------- [6] save/load bit-identical
     {

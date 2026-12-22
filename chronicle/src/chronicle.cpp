@@ -1113,6 +1113,7 @@ void Chronicle::step(Tick t, const std::function<void(const Chronicle&)>& on_dec
     if (t % TICKS_PER_HOUR != 0) return;
     std::vector<EntityId>& ids = ids_;
     // P4 World.Hourly: armies, then burning settlements.
+    if (!w.directives.empty()) war_answer(w, t);              // players.cpp: neighbours join a decree war's enemy (cloud U)
     if (!w.live_armies.empty()) {
         ids = w.live_armies;
         run_pass(ids, intent_army, SYS_ARMY);

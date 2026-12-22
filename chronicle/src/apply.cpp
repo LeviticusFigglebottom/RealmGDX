@@ -510,6 +510,7 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         EntityId a = c.issuer, b = c.target;
         if (!faction_alive(w, a) || !faction_alive(w, b) || w.at_war(a, b)) return;
         if (w.realm_population(b) * 4 >= w.realm_population(a)) return;
+        if (w.is_player(w.faction(b).leader)) return;             // a player's crown is not signed away behind their back
         EventId ev = w.emit(EK_ANNEXED, w.faction(b).capital, {{a, AR_AGENT}, {b, AR_VICTIM}}, 0, 0, FX_ONE, F(9, 10),
                             (i64)w.faction(b).settlements.size());
         std::vector<EntityId> lands = w.faction(b).settlements;
@@ -777,6 +778,10 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         a.troops -= a.troops / 2000;                          // hourly attrition
         if (s.siege_progress < FX_ONE) return;
         EntityId loser = s.owner, sid = s.id, aid = a.id, owner = a.owner;
+        // A player's realm does not end while it has anything left to give (cloud U): under the walls of its capital
+        // the victor dictates a peace instead (land, coin, standing). With nothing left the town falls, and the crown.
+        if (loser && faction_alive(w, loser) && w.faction(loser).capital == sid && w.is_player(w.faction(loser).leader) &&
+            war_dictate(w, owner, loser, c.cause)) return;
         EventId ev = w.emit(EK_SETTLEMENT_CAPTURED, sid, {{owner, AR_AGENT}, {loser, AR_VICTIM}, {aid, AR_INSTRUMENT}}, c.cause, 0,
                             FX_ONE, fx_add(F(3, 10), FXR(s.tier * 15, 100)), s.tier, (i64)s.population);
         w.witness(ev);

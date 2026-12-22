@@ -52,7 +52,7 @@ enum Bond : u16 { BOND_KIN = 1, BOND_SPOUSE = 2, BOND_RIVAL = 4, BOND_OATH = 8, 
 // treaty's cause event (EK_ALLIANCE_CALL subkind AC_LEAGUE_FORMED). APPEND-ONLY.
 enum TreatyKind : u8 { TK_MARRIAGE_PACT = 1, TK_LEAGUE = 2 };
 // EK_ALLIANCE_CALL.subkind and EK_INHERITANCE.subkind (politics.model=living, sys_politics.cpp "Roads up"). APPEND-ONLY.
-enum AllianceCallKind : u8 { AC_LEAGUE_FORMED = 1, AC_LEAGUE_DISBANDED = 2 };
+enum AllianceCallKind : u8 { AC_LEAGUE_FORMED = 1, AC_LEAGUE_DISBANDED = 2, AC_WAR_ANSWERED = 3 };
 enum InheritanceKind : u8 { IK_CLAIM = 1, IK_UNION = 2 };
 enum FireResponse : u8 { FRS_NONE = 0, FRS_BASIC = 1, FRS_ORGANISED = 2 };
 
@@ -156,6 +156,9 @@ enum DirectiveKind : u8 {
     // terms the enemy accepts (players.cpp terms_check).
     DIR_TERMS_WHITE = 7, DIR_TERMS_TAKE_TRIBUTE = 8, DIR_TERMS_PAY_TRIBUTE = 9, DIR_TERMS_TAKE_TOWN = 10,
     DIR_TERMS_CEDE_TOWN = 11,
+    // Before the hosts march the crown may call its heralds back (its standing pays). A peace dictated under the walls
+    // of a player's capital is never a directive anyone issues: it is only an event's subkind (players.cpp war_dictate).
+    DIR_RECALL_WAR = 12, DIR_TERMS_DICTATED = 13,
     DIR_COUNT
 };
 // Why a directive was refused (players.cpp directive_check; diagnostics reason = 100 + code). APPEND-ONLY.

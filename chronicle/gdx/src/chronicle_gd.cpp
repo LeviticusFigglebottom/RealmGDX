@@ -1195,9 +1195,17 @@ Array Chronicle::war_targets(int64_t actor_id) const {
         // the treasury a second war needs; the enemy's own levy, which answers in arms).
         const int64_t levy = chr::war_levy_estimate(w, fid);
         const int64_t men = levy + (f.army && chr::id_index(f.army) < w.parties.size() && (w.party(f.army).flags & chr::PTF_ALIVE) ? (int64_t)w.party(f.army).troops : 0);
-        d["levy"] = levy; d["cost_now"] = levy * 2; d["upkeep_week"] = men * 7; d["feed_need"] = chr::war_feed_need(w, fid);
+        d["levy"] = levy; d["cost_now"] = levy * 2; d["upkeep_week"] = (int64_t)(chr::fxl_floor(chr::fxl_mul(chr::fxl_from_int(men * 7), w.P.war_upkeep))); d["feed_need"] = chr::war_feed_need(w, fid);
         d["treasury"] = (int64_t)(f.treasury >> 16); d["wars"] = (int64_t)f.wars.size();
         d["enemy_levy"] = chr::war_levy_estimate(w, kv.first, true);
+        // The neighbours who would answer beside it: [{realm, realm_name, men}] (the same rule the march applies).
+        Array answer;
+        for (chr::EntityId x : chr::war_answerers(w, fid, kv.first)) {
+            Dictionary a;
+            a["realm"] = (int64_t)x; a["realm_name"] = S(theme::realm_name(w, x)); a["men"] = (int64_t)chr::war_power(w, x);
+            answer.push_back(a);
+        }
+        d["answer"] = answer; d["own_men"] = men;
         out.push_back(d);
     }
     return out;
@@ -1235,6 +1243,20 @@ Array Chronicle::war_terms(int64_t actor_id) const {
         d["days"] = (int64_t)((w.tick - war.since) / chr::TICKS_PER_DAY); d["since"] = (int64_t)war.since;
         d["decree"] = chr::directive_war(w, fid, e); d["upkeep_day"] = chr::war_upkeep_day(w, fid);
         d["enemy_army"] = (int64_t)w.faction(e).army;
+        d["levy_cost"] = (int64_t)chr::war_levy_cost(w, fid, war.since);
+        // Until the march of a decree war: when it is, and who would answer beside the enemy.
+        Array answer;
+        for (const chr::Directive& dv : w.directives)
+            if (dv.faction == fid && dv.kind == chr::DIR_DECLARE_WAR && chr::directive_war(w, fid, e) && w.settlement(dv.target).owner == e) {
+                d["march_tick"] = (int64_t)chr::war_march_tick(w, dv.since);
+                if (w.tick < chr::war_march_tick(w, dv.since))
+                    for (chr::EntityId x : chr::war_answerers(w, fid, e)) {
+                        Dictionary a;
+                        a["realm"] = (int64_t)x; a["realm_name"] = S(theme::realm_name(w, x)); a["men"] = (int64_t)chr::war_power(w, x);
+                        answer.push_back(a);
+                    }
+            }
+        d["answer"] = answer;
         Array terms;
         for (int k = chr::DIR_TERMS_WHITE; k < chr::DIR_COUNT; ++k) {
             const chr::WarTerms t = chr::terms_check(w, fid, (chr::u8)k, town);

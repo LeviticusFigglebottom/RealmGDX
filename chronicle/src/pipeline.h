@@ -177,6 +177,13 @@ bool directive_war(const World& w, EntityId a, EntityId b);    // a and b are at
 WarTerms terms_check(const World& w, EntityId faction, u8 kind, EntityId enemy_town);
 bool war_host_holds(const World& w, const Party& army);        // a decree war's host waits at home until 08:00 next morning
 EntityId war_intercept(const World& w, const Party& army);     // the enemy host a defender marches to meet (0: none)
+Tick war_march_tick(const World& w, Tick since);                // the morning a decree war's hosts march
+i64 war_power(const World& w, EntityId faction);               // men under arms, else the men it could call out in defence
+// The neighbours who would answer a declaration together with `enemy` (at most politics.war_answer_max), and their men.
+std::vector<EntityId> war_answerers(const World& w, EntityId faction, EntityId enemy);
+i64 war_levy_cost(const World& w, EntityId faction, Tick since);   // coin its hosts cost to raise since then
+void war_answer(World& w, Tick t);                              // hourly, serial: at the march the neighbours' men join
+bool war_dictate(World& w, EntityId winner, EntityId loser, EventId cause);   // a peace under a player's walls (false: nothing left)
 void war_upkeep(World& w, Tick t);                              // daily, serial: the hosts of decree wars are paid
 void drop_war_directives(World& w, EntityId a, EntityId b);   // at the peace: the decree war between a and b ends
 // Tax at the collector (players.cpp, OP_P_TAX, §20.10). Diagnostics reason = 300 + TaxReject.

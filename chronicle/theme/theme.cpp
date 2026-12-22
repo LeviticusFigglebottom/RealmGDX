@@ -173,6 +173,9 @@ std::string describe(const World& w, const Event& e) {
     case EK_ALLIANCE_CALL:      // politics.model=living: leagues against the strongest realm (sys_politics.cpp "Roads up")
         if (e.subkind == AC_LEAGUE_DISBANDED)
             std::snprintf(b, sizeof b, "LEAGUE    the league against %s disbands (%lld realms)", realm_name(w, A(1)).c_str(), (long long)e.payload[0]);
+        else if (e.subkind == AC_WAR_ANSWERED)
+            std::snprintf(b, sizeof b, "WAR       %s answers beside %s against %s with %lld men", realm_name(w, A(2)).c_str(),
+                          realm_name(w, A(0)).c_str(), realm_name(w, A(1)).c_str(), (long long)e.payload[0]);
         else
             std::snprintf(b, sizeof b, "LEAGUE    %s and %s league against %s, who holds %lld%% of the towns (%lld realms)", realm_name(w, A(0)).c_str(),
                           realm_name(w, A(2)).c_str(), realm_name(w, A(1)).c_str(), (long long)(e.payload[0] * 100 / 65536), (long long)e.payload[1]);
@@ -288,6 +291,16 @@ std::string describe(const World& w, const Event& e) {
                                                 realm.c_str(), realm_name(w, A(2)).c_str(), town(w, e.place).c_str()); break;
         case DIR_TERMS_CEDE_TOWN: std::snprintf(b, sizeof b, "PEACE     %s buys peace for %s from %s with the town of %s", who.c_str(),
                                                 realm.c_str(), realm_name(w, A(2)).c_str(), town(w, e.place).c_str()); break;
+        case DIR_RECALL_WAR: std::snprintf(b, sizeof b, "PEACE     %s calls the heralds of %s back from %s before a blow is struck", who.c_str(),
+                                           realm.c_str(), realm_name(w, A(2)).c_str()); break;
+        case DIR_TERMS_DICTATED:                 // payload 1: coin; actor 3: the town given up (0: none)
+            if (A(3))
+                std::snprintf(b, sizeof b, "PEACE     under the walls of %s, %s dictates peace to %s: the town of %s and %lld coin", town(w, e.place).c_str(),
+                              realm_name(w, A(2)).c_str(), realm.c_str(), town(w, A(3)).c_str(), (long long)e.payload[1]);
+            else
+                std::snprintf(b, sizeof b, "PEACE     under the walls of %s, %s dictates peace to %s for %lld coin", town(w, e.place).c_str(),
+                              realm_name(w, A(2)).c_str(), realm.c_str(), (long long)e.payload[1]);
+            break;
         default: std::snprintf(b, sizeof b, "DECREE    %s issues a decree for %s", who.c_str(), realm.c_str()); break;
         }
         break;
