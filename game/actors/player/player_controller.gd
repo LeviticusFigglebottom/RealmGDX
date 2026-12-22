@@ -1081,6 +1081,7 @@ func poll(dt: float) -> void:
 	var right := Vector3(cos(cam_yaw), 0, -sin(cam_yaw))
 	# Locked in third person: forward is toward the target, so left and right circle it (spec 2.5).
 	var lock_dir := Vector3.ZERO
+	actor.rival_at = lock.target_point() if is_locked() else Vector3.INF      # whose blows ask for the right side (directional style)
 	if view == &"tp" and is_locked():
 		lock_dir = lock.target_point() - actor.global_position
 		lock_dir.y = 0.0

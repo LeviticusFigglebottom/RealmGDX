@@ -55,14 +55,15 @@ func _run() -> void:
 		var board := kit.get_slice("+", 1) if kit.contains("+") else ""
 		var actor: RigActor = RigWorld.spawn_actor(root, Vector3.ZERO, 0.0, mat, mat, GearLayers.hero_desc(&"soldier"))
 		actor.standalone = false
-		var mv := WeaponLoadoutController.get_moveset_profile(arch, "", board != "", "steel")
-		var fam: StringName = &"heavy" if int(mv.get("hands", 1)) >= 2 else &"blade"
+		var mv := WeaponLoadoutController.get_moveset_profile(GearHolds.archetype(arch), "", board != "", "steel")
+		var bare := arch == "unarmed"
+		var fam: StringName = &"" if bare else &"heavy" if int(mv.get("hands", 1)) >= 2 else &"blade"
 		actor.family = fam
-		actor.fsm.family = fam
+		actor.fsm.family = fam if not bare else &"blade"
 		actor.anim.family = fam
 		actor.anim.buckler = board == "buckler"
 		actor.set_weapon_stance(StringName(String(mv.get("stance_id", "blade_1h"))))
-		var item := WeaponKit.make_archetype(arch)
+		var item: Node3D = GearHolds.make(arch) if not bare else null
 		actor.rig.hold(&"weapon_r", item)
 		actor.weapon = item
 		if board != "":
@@ -74,8 +75,8 @@ func _run() -> void:
 			vm = ViewModel.new(actor, actor.rig.desc, null, null)
 			root.add_child(vm)
 			vm.attach_to_camera(cam, true)
-			var w := WeaponKit.make_archetype(arch)
-			vm.set_weapon(w, w.get_meta(&"family", &"blade"))
+			var w: Node3D = GearHolds.make(arch) if not bare else null
+			vm.set_weapon(w, w.get_meta(&"family", &"blade") if w != null else &"")
 			if board != "":
 				vm.set_shield(WeaponKit.make_shield(board))
 			for i in 600:
@@ -92,6 +93,30 @@ func _run() -> void:
 			actor.fsm.set_block(b == "guard")
 			for i in 90:
 				step.call()
+			if b in ["drawn", "loosed", "wind", "wound", "relaxed"]:
+				actor.anim.ready = b != "relaxed"
+				actor.anim.wind_w = {"wind": 0.25, "wound": 0.82}.get(b, 0.0)
+				if b in ["drawn", "loosed"]:
+					actor.fsm.begin_attack(&"right", true)
+					for i in 40:
+						actor.anim.bow_draw_weight = minf(i / 24.0, 1.0)
+						step.call()
+				if b == "loosed":
+					actor.fsm.release_attack()
+					for i in 6:
+						step.call()
+						if actor.fsm.state != ActionFSM.State.WINDUP:
+							actor.anim.bow_draw_weight = 0.0
+				if b in ["wind", "wound", "relaxed"]:
+					for i in 30:
+						step.call()
+				_dump("%s %s" % [kit, b], actor, foe, vm, cam)
+				actor.anim.wind_w = 0.0
+				actor.anim.bow_draw_weight = 0.0
+				actor.anim.ready = true
+				for i in 60:
+					step.call()
+				continue
 			if not b.contains(":"):
 				_dump("%s %s" % [kit, b], actor, foe, vm, cam)
 				continue

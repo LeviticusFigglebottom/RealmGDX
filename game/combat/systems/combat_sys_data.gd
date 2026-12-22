@@ -136,7 +136,7 @@ static func combo_archetypes() -> Array[String]:
 
 
 static func combo(archetype: String) -> Array:
-	return ((section("combos").get("archetypes", {}) as Dictionary).get(archetype, {}) as Dictionary).get("steps", []) as Array
+	return ((section("combos").get("archetypes", {}) as Dictionary).get(CombatProfiles.base_key(archetype), {}) as Dictionary).get("steps", []) as Array
 
 
 # ------------------------------------------------------------------ telegraphs

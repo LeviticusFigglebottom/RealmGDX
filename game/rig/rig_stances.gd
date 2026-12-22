@@ -113,6 +113,8 @@ const _R_STAFF := {fist = Vector3(-9.0, 1.4, 3.9), fwd = Vector3(0.0, 1.0, 0.0),
 ## forward 60 degrees from upright, head before him, low enough to pass a door.
 const _R_POLE_LOW := {fist = Vector3(-8.6, 2.2, 4.6), fwd = Vector3(0.0, 0.5, 0.866), up = Vector3(0.0, 0.866, -0.5)}
 
+const _R_CARRY_SLING := {fist = Vector3(-6.40, 1.40, 2.00), fwd = Vector3(0.00, 1.00, 0.10), up = Vector3(-0.20, 0.10, -0.97), pole = Vector3(-0.70, -0.70, -0.40)}
+
 const STANCES := {
 	&"blade_1h": {
 		# Round eleven: carried low at the side as the sword behind a board (_R_CARRY_UP held the fist on the hip).
@@ -216,6 +218,57 @@ const STANCES := {
 			l = _L_WARD},
 		block = {torso = Vector3(0, 10, 0), head = Vector3(0, -10, 0), feet = _FEET_LONE,
 			r = {fist = Vector3(-3.6, 6.0, 6.2), fwd = Vector3(0.82, 0.52, 0.22), up = Vector3(-0.15, 0.58, -0.80), pole = Vector3(-1.00, -0.10, -0.20)}, l = _L_GUARD},
+	},
+	# Bare hands (stage four, round five; a beggar starts with nothing else): a fighter's guard, left side to the foe, the lead
+	# fist out before the chin, the other by the cheek, elbows down. At rest the arms are left to the walk (RigAnimator._stance).
+	&"fists": {
+		rest = {r = {wrist = Vector3(-6.4, 1.2, 2.0), out = Vector3(-1.0, 0.0, 0.0)}, l = _L_HANG},
+		ready = {hips = Vector3(0, -20, 0), torso = Vector3(6, -14, 0), head = Vector3(-4, 32, 0), hips_offset = Vector3(0, -0.6, -0.2), feet = _FEET_LONE,
+			r = {fist = Vector3(-2.90, 5.70, 5.00), fwd = Vector3(0.25, 0.45, -0.86), up = Vector3(-0.35, -0.80, -0.49), pole = Vector3(-0.70, -1.00, -0.20)},
+			l = {fist = Vector3(2.40, 6.10, 7.40), fwd = Vector3(-0.25, 0.55, -0.79), up = Vector3(0.35, -0.75, -0.56), pole = Vector3(0.70, -1.00, -0.20)}},
+		# Covered: both forearms up before the face, the chin down behind them.
+		block = {torso = Vector3(12, -8, 0), head = Vector3(10, 8, 0), hips_offset = Vector3(0, -0.7, -0.3), feet = _FEET_LONE,
+			r = {fist = Vector3(-1.90, 7.60, 5.80), fwd = Vector3(0.35, 0.14, -0.93), up = Vector3(-0.15, -0.97, -0.20), pole = Vector3(-0.60, -1.00, 0.20)},
+			l = {fist = Vector3(1.90, 7.60, 6.20), fwd = Vector3(-0.35, 0.14, -0.93), up = Vector3(0.15, -0.97, -0.20), pole = Vector3(0.60, -1.00, 0.20)}},
+	},
+	# A crossbow (the bow's clock, RigAnimator._shooter_spec): the stock by the trigger hand, the other under the tiller; shouldered
+	# to shoot, the cheek down to it; wound standing in its stirrup, both hands hauling the string up.
+	&"crossbow": {
+		rest = {torso = Vector3(2, 6, 0),
+			r = {fist = Vector3(-5.40, 1.60, 3.60), fwd = Vector3(0.19, 0.77, 0.61), up = Vector3(-0.42, 0.62, -0.66), pole = Vector3(-0.90, -0.80, -0.40)},
+			l = {fist = Vector3(-3.66, -0.40, 6.51), fwd = Vector3(0.42, -0.62, 0.66), up = Vector3(0.34, -0.57, -0.75), pole = Vector3(0.50, -1.00, 0.10)}},
+		ready = {hips = Vector3(0, -16, 0), torso = Vector3(4, -10, 0), head = Vector3(-2, 26, 0), hips_offset = Vector3(0, -0.4, -0.2), feet = _FEET_LONE,
+			r = {fist = Vector3(-3.80, 2.60, 3.60), fwd = Vector3(0.04, 1.00, 0.07), up = Vector3(-0.46, 0.08, -0.88), pole = Vector3(-0.90, -0.80, -0.40)},
+			l = {fist = Vector3(-1.98, 2.84, 7.08), fwd = Vector3(0.46, -0.08, 0.88), up = Vector3(0.50, -0.80, -0.33), pole = Vector3(0.50, -1.00, 0.10)}},
+		block = {torso = Vector3(4, 0, 0), feet = _FEET_LONE,
+			r = {fist = Vector3(-3.40, 4.40, 4.60), fwd = Vector3(-0.40, 0.89, -0.20), up = Vector3(-0.80, -0.45, -0.40), pole = Vector3(-0.90, -0.80, -0.40)},
+			l = {fist = Vector3(-0.50, 6.64, 6.05), fwd = Vector3(0.80, 0.45, 0.40), up = Vector3(0.58, -0.76, -0.29), pole = Vector3(0.50, -1.00, 0.10)}},
+		drawn = {hips = Vector3(0, -24, 0), torso = Vector3(4, -16, 0), head = Vector3(6, 40, -8), hips_offset = Vector3(0, -0.4, 0.0), feet = _FEET_LONE,
+			r = {fist = Vector3(-3.10, 5.90, 3.80), fwd = Vector3(0.00, 1.00, 0.00), up = Vector3(-0.62, -0.00, -0.78), pole = Vector3(-0.90, -0.80, -0.40)},
+			l = {fist = Vector3(-0.67, 6.45, 6.85), fwd = Vector3(0.62, 0.00, 0.78), up = Vector3(0.47, -0.80, -0.37), pole = Vector3(0.50, -1.00, 0.10)}},
+		loosed = {hips = Vector3(0, -24, 0), torso = Vector3(-1, -18, 0), head = Vector3(3, 42, -6), hips_offset = Vector3(0, -0.4, -0.5), feet = _FEET_LONE,
+			r = {fist = Vector3(-3.30, 6.30, 3.20), fwd = Vector3(-0.10, 0.99, -0.13), up = Vector3(-0.60, -0.16, -0.78), pole = Vector3(-0.90, -0.80, -0.40)},
+			l = {fist = Vector3(-1.01, 7.47, 6.18), fwd = Vector3(0.60, 0.16, 0.78), up = Vector3(0.55, -0.79, -0.26), pole = Vector3(0.50, -1.00, 0.10)}},
+		wind = {hips_offset = Vector3(0, -1.8, -0.6), torso = Vector3(38, 0, 0), head = Vector3(-12, 0, 0), feet = _FEET_LONE,
+			r = {fist = Vector3(-1.40, 1.60, 5.80), fwd = Vector3(0.10, 0.39, 0.92), up = Vector3(-0.10, 0.92, -0.38), pole = Vector3(-1.00, 0.30, -0.40)},
+			l = {fist = Vector3(1.30, -0.80, 7.40), fwd = Vector3(-0.95, 0.00, 0.31), up = Vector3(0.24, 0.64, -0.73), pole = Vector3(1.00, 0.30, -0.40)}},
+		wound = {hips_offset = Vector3(0, -0.4, -0.4), torso = Vector3(12, 0, 0), head = Vector3(8, 0, 0), feet = _FEET_LONE,
+			r = {fist = Vector3(-1.40, 2.40, 5.20), fwd = Vector3(0.10, 0.39, 0.92), up = Vector3(-0.10, 0.92, -0.38), pole = Vector3(-1.00, 0.10, -0.60)},
+			l = {fist = Vector3(1.20, 2.60, 6.00), fwd = Vector3(-0.95, 0.00, 0.31), up = Vector3(0.24, 0.56, -0.79), pole = Vector3(1.00, 0.10, -0.60)}},
+	},
+	# A sling: the cords doubled hanging from the right hand; whirled over the head (RigActor turns the cords), let go at the foe.
+	&"sling": {
+		rest = {r = _R_CARRY_SLING, l = _L_HANG},
+		ready = {hips = Vector3(0, -24, 0), torso = Vector3(2, -10, 0), head = Vector3(0, 34, 0), hips_offset = Vector3(0, -0.4, -0.2), feet = _FEET_LONE,
+			r = {fist = Vector3(-6.60, 2.60, 2.60), fwd = Vector3(0.10, 0.99, 0.10), up = Vector3(-0.20, 0.12, -0.97), pole = Vector3(-0.70, -0.60, -0.60)},
+			l = _L_WARD_LOW},
+		block = {torso = Vector3(6, 4, 0), feet = _FEET_LONE,
+			r = {fist = Vector3(-5.60, 4.60, 4.40), fwd = Vector3(0.10, 0.99, 0.10), up = Vector3(-0.30, 0.13, -0.95), pole = Vector3(-0.80, -0.80, -0.20)}, l = _L_GUARD},
+		drawn = {hips = Vector3(0, -30, 0), torso = Vector3(-6, -14, 0), head = Vector3(4, 44, 0), hips_offset = Vector3(0, -0.4, -0.4), feet = _FEET_LONE,
+			r = {fist = Vector3(-6.60, 10.60, 1.60), fwd = Vector3(0.00, 0.35, 0.94), up = Vector3(0.10, -0.94, 0.33), pole = Vector3(-1.00, -0.20, 0.20)},
+			l = {wrist = Vector3(5.6, 4.6, 5.8), out = Vector3(0.3, 0.9, 0.2), pole = Vector3(0.5, -1.0, 0.1)}},
+		loosed = {hips = Vector3(0, 6, 0), torso = Vector3(16, 18, 0), head = Vector3(-10, -20, 0), hips_offset = Vector3(0, -0.6, 1.0), feet = _FEET_LONE,
+			r = {fist = Vector3(-3.60, 7.00, 8.40), fwd = Vector3(0.10, 0.97, 0.20), up = Vector3(-0.05, 0.21, -0.98), pole = Vector3(-0.90, -0.60, 0.00)}, l = _L_GUARD},
 	},
 	&"staff_channel": {
 		# A walking staff at rest; channelling, it is planted forward and the free hand is raised to cast.
@@ -487,7 +540,7 @@ const STANCE_SWINGS := {&"staff_channel": "staff"}
 
 ## Blows drawn per weapon class (the owner's direction, 12-17: Dark Souls weight). A stance here looks up
 ## "<prefix>_<dir>_<part>" first and falls back to its family's key; the timing stays the moveset's.
-const CLASS_SWINGS := {&"shield_guard": "shield", &"blade_2h": "great", &"polearm": "spear", &"blade_1h": "lone"}
+const CLASS_SWINGS := {&"shield_guard": "shield", &"blade_2h": "great", &"polearm": "spear", &"blade_1h": "lone", &"fists": "fist"}
 
 ## The class blows. Every hand's `up` (the way its forearm leaves the wrist) points back toward its own shoulder, so the
 ## wrist is near straight and the elbow free (the lead's wrist limit, 12-17); the edge is turned to lead by the live
@@ -495,6 +548,44 @@ const CLASS_SWINGS := {&"shield_guard": "shield", &"blade_2h": "great", &"polear
 ## body after it with a step onto the front foot (mid, the contact); the mass carries on well past the target (end, the
 ## follow-through); the recovery is the clip's return to the stance.
 const CLASS_ATTACKS := {
+	# Bare hands: the straight right (right), the LEFT hook (left; RigActor._segment and ViewModel strike with that hand too),
+	# the uppercut (overhead) and the straight right to the body (thrust). The other fist stays home by the cheek.
+	&"fist_right_wind": {hips = Vector3(0, -26, 0), torso = Vector3(4, -26, 0), head = Vector3(-2, 48, 0), hips_offset = Vector3(0, -0.6, -0.6),
+		r = {fist = Vector3(-4.60, 5.00, 2.80), fwd = Vector3(0.30, 0.62, -0.72), up = Vector3(-0.25, -0.68, -0.69), pole = Vector3(-0.90, -0.90, -0.40)},
+		l = {fist = Vector3(2.40, 6.10, 7.40), fwd = Vector3(-0.25, 0.55, -0.79), up = Vector3(0.35, -0.75, -0.56), pole = Vector3(0.70, -1.00, -0.20)}},
+	&"fist_right_mid": {hips = Vector3(0, 2, 0), torso = Vector3(8, 10, 0), head = Vector3(-6, -8, 0), hips_offset = Vector3(0, -0.6, 0.9),
+		r = {fist = Vector3(-2.60, 5.50, 8.80), fwd = Vector3(0.80, 0.60, 0.00), up = Vector3(-0.14, -0.08, -0.99), pole = Vector3(-0.90, -0.80, 0.00)},
+		l = {fist = Vector3(3.00, 6.20, 5.00), fwd = Vector3(-0.25, 0.45, -0.86), up = Vector3(0.35, -0.80, -0.49), pole = Vector3(0.70, -1.00, -0.20)}},
+	&"fist_right_end": {hips = Vector3(0, 10, 0), torso = Vector3(10, 24, 0), head = Vector3(-8, -28, 0), hips_offset = Vector3(0, -0.7, 1.3),
+		r = {fist = Vector3(-2.00, 5.40, 10.00), fwd = Vector3(0.90, 0.42, 0.10), up = Vector3(-0.16, -0.06, -0.98), pole = Vector3(-0.90, -0.80, 0.00)},
+		l = {fist = Vector3(3.00, 6.20, 5.00), fwd = Vector3(-0.25, 0.45, -0.86), up = Vector3(0.35, -0.80, -0.49), pole = Vector3(0.70, -1.00, -0.20)}},
+	&"fist_left_wind": {hips = Vector3(0, 8, 0), torso = Vector3(6, 26, 0), head = Vector3(-4, -26, 0), hips_offset = Vector3(0, -0.8, -0.3),
+		r = {fist = Vector3(-2.90, 5.70, 5.00), fwd = Vector3(0.25, 0.45, -0.86), up = Vector3(-0.35, -0.80, -0.49), pole = Vector3(-0.70, -1.00, -0.20)},
+		l = {fist = Vector3(6.40, 4.60, 4.40), fwd = Vector3(-0.30, 0.80, -0.52), up = Vector3(0.55, -0.30, -0.78), pole = Vector3(1.20, -0.30, -0.60)}},
+	&"fist_left_mid": {hips = Vector3(0, -8, 0), torso = Vector3(8, -4, 0), head = Vector3(-6, 10, 0), hips_offset = Vector3(0, -0.7, 0.8),
+		r = {fist = Vector3(-2.90, 5.70, 5.00), fwd = Vector3(0.25, 0.45, -0.86), up = Vector3(-0.35, -0.80, -0.49), pole = Vector3(-0.70, -1.00, -0.20)},
+		l = {fist = Vector3(3.20, 5.80, 8.40), fwd = Vector3(-0.20, 0.97, -0.14), up = Vector3(0.78, 0.07, -0.62), pole = Vector3(1.40, 0.10, 0.00)}},
+	&"fist_left_end": {hips = Vector3(0, -22, 0), torso = Vector3(6, -30, 0), head = Vector3(-4, 48, 0), hips_offset = Vector3(0, -0.6, 0.9),
+		r = {fist = Vector3(-2.90, 5.70, 5.00), fwd = Vector3(0.25, 0.45, -0.86), up = Vector3(-0.35, -0.80, -0.49), pole = Vector3(-0.70, -1.00, -0.20)},
+		l = {fist = Vector3(0.80, 6.00, 8.00), fwd = Vector3(-0.10, 0.99, -0.10), up = Vector3(0.88, 0.04, -0.47), pole = Vector3(1.40, 0.10, 0.00)}},
+	&"fist_overhead_wind": {hips = Vector3(0, -20, 0), torso = Vector3(16, -26, 0), head = Vector3(-14, 44, 0), hips_offset = Vector3(0, -1.6, -0.2),
+		r = {fist = Vector3(-5.00, 1.80, 4.20), fwd = Vector3(-0.60, 0.79, 0.06), up = Vector3(-0.30, -0.16, -0.94), pole = Vector3(-0.80, -0.40, -1.00)},
+		l = {fist = Vector3(2.40, 6.10, 7.40), fwd = Vector3(-0.25, 0.55, -0.79), up = Vector3(0.35, -0.75, -0.56), pole = Vector3(0.70, -1.00, -0.20)}},
+	&"fist_overhead_mid": {hips = Vector3(0, 0, 0), torso = Vector3(4, 8, 0), head = Vector3(-4, -8, 0), hips_offset = Vector3(0, -0.4, 0.8),
+		r = {fist = Vector3(-2.40, 5.20, 8.00), fwd = Vector3(-0.95, 0.10, 0.28), up = Vector3(-0.10, -0.80, -0.59), pole = Vector3(-0.60, -1.00, -0.20)},
+		l = {fist = Vector3(3.00, 6.20, 5.00), fwd = Vector3(-0.25, 0.45, -0.86), up = Vector3(0.35, -0.80, -0.49), pole = Vector3(0.70, -1.00, -0.20)}},
+	&"fist_overhead_end": {hips = Vector3(0, 10, 0), torso = Vector3(-6, 22, 0), head = Vector3(6, -30, 0), hips_offset = Vector3(0, 0.3, 1.0),
+		r = {fist = Vector3(-1.80, 9.00, 7.00), fwd = Vector3(-0.96, 0.22, 0.17), up = Vector3(-0.24, -0.93, -0.28), pole = Vector3(-0.60, -1.00, -0.20)},
+		l = {fist = Vector3(3.00, 6.20, 5.00), fwd = Vector3(-0.25, 0.45, -0.86), up = Vector3(0.35, -0.80, -0.49), pole = Vector3(0.70, -1.00, -0.20)}},
+	&"fist_thrust_wind": {hips = Vector3(0, -26, 0), torso = Vector3(14, -26, 0), head = Vector3(-12, 48, 0), hips_offset = Vector3(0, -1.8, -0.6),
+		r = {fist = Vector3(-4.80, 3.60, 3.00), fwd = Vector3(0.30, 0.70, -0.65), up = Vector3(-0.25, -0.58, -0.78), pole = Vector3(-0.90, -0.80, -0.60)},
+		l = {fist = Vector3(2.40, 6.10, 7.40), fwd = Vector3(-0.25, 0.55, -0.79), up = Vector3(0.35, -0.75, -0.56), pole = Vector3(0.70, -1.00, -0.20)}},
+	&"fist_thrust_mid": {hips = Vector3(0, 2, 0), torso = Vector3(14, 10, 0), head = Vector3(-12, -8, 0), hips_offset = Vector3(0, -1.8, 1.0),
+		r = {fist = Vector3(-2.60, 4.60, 8.90), fwd = Vector3(0.80, 0.60, -0.05), up = Vector3(-0.14, 0.05, -0.99), pole = Vector3(-0.90, -0.80, 0.00)},
+		l = {fist = Vector3(3.00, 6.20, 5.00), fwd = Vector3(-0.25, 0.45, -0.86), up = Vector3(0.35, -0.80, -0.49), pole = Vector3(0.70, -1.00, -0.20)}},
+	&"fist_thrust_end": {hips = Vector3(0, 10, 0), torso = Vector3(16, 24, 0), head = Vector3(-14, -28, 0), hips_offset = Vector3(0, -1.8, 1.4),
+		r = {fist = Vector3(-2.00, 4.60, 10.00), fwd = Vector3(0.90, 0.42, 0.10), up = Vector3(-0.16, 0.05, -0.98), pole = Vector3(-0.90, -0.80, 0.00)},
+		l = {fist = Vector3(3.00, 6.20, 5.00), fwd = Vector3(-0.25, 0.45, -0.86), up = Vector3(0.35, -0.80, -0.49), pole = Vector3(0.70, -1.00, -0.20)}},
 	# A buckler in the fist: the lone sword's backhand, the buckler carried out to the left with its face to the foe (the
 	# family's free hand hangs palm down there, and the buckler lay flat in it like a tray).
 	&"buckler_left_wind": {torso = Vector3(4, 38, 0), head = Vector3(0, -28, 0),
@@ -621,14 +712,16 @@ static func stance_spec(stance: StringName, kind: StringName) -> Dictionary:
 	var key := StringName("spec/%s/%s" % [stance, kind])
 	if not _cache.has(key):
 		var st: Dictionary = STANCES.get(stance, {})
-		if kind == &"drawn":
+		if st.has(kind):
+			_cache[key] = RigPoseKit.canon(st[kind])                      # (crossbow and sling bring their own)
+		elif kind == &"drawn":
 			_cache[key] = RigPoseKit.canon(BOW_DRAWN)
 		elif kind == &"nock":
 			_cache[key] = RigPoseKit.canon(BOW_NOCK)
 		elif kind == &"loosed":
 			_cache[key] = RigPoseKit.canon(BOW_LOOSED)
 		else:
-			_cache[key] = RigPoseKit.canon(st[kind]) if st.has(kind) else {}
+			_cache[key] = {}
 	return _cache[key]
 
 

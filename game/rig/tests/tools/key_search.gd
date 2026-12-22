@@ -245,12 +245,12 @@ func _play(actor: RigActor, item: Node3D, sh: Node3D, run_: String, said: Array[
 	var edge := 0.0
 	if dir == &"thrust":
 		edge = Fit._deg((best.basis as Basis).y, best.vel)
-	elif not (arch in Fit.NO_EDGE):
+	elif GearHolds.edge_of(arch) != &"none":
 		for p: Array in [[best.basis, best.vel], [best.meet_basis, best.meet_vel]]:
 			var b: Basis = p[0]
 			var vv: Vector3 = p[1]
 			var e := Fit._deg(b.z, vv - b.y * vv.dot(b.y))
-			edge = maxf(edge, minf(e, 180.0 - e) if arch in Fit.TWO_EDGED else e)
+			edge = maxf(edge, minf(e, 180.0 - e) if Fit.either(arch) else e)
 	if not _base.has(run_):
 		_base[run_] = best.get("at", Vector3.ZERO)
 	var off := (best.get("at", Vector3.ZERO) as Vector3).distance_to(_base[run_])

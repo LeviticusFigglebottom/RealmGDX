@@ -65,6 +65,14 @@ const HOLDS := {
 		block = {fist = [0.70, 0.84, 0.62], tip = [0.42, 0.20], fore = Vector3(0.45, -0.70, 0.55)},
 		lowered = {fist = [0.86, 1.12, 0.62], tip = [0.92, 0.25], fore = Vector3(0.45, -0.70, 0.55)},
 	},
+	# Bare hands: both fists low in the corners, up before the lens on guard, away when there is no fight.
+	&"fists": {
+		ready = {fist = [0.74, 0.93, 0.50], blade = Vector3(-0.42, 0.86, -0.28), fore = Vector3(0.42, -0.70, 0.58)},
+		sprint = {fist = [0.80, 1.04, 0.50], blade = Vector3(-0.42, 0.86, -0.28), fore = Vector3(0.42, -0.70, 0.58)},
+		relaxed = {fist = [0.86, 1.40, 0.52], blade = Vector3(-0.42, 0.86, -0.28), fore = Vector3(0.42, -0.70, 0.58)},
+		block = {fist = [0.645, 0.70, 0.44], blade = Vector3(-0.30, 0.55, 0.78), fore = Vector3(0.22, -0.92, 0.32)},
+		lowered = {fist = [0.80, 1.16, 0.50], blade = Vector3(-0.42, 0.86, -0.28), fore = Vector3(0.42, -0.70, 0.58)},
+	},
 	# the string hand, waiting below the view; drawn, it is on the string (ViewModel)
 	&"bow": {
 		ready = {fist = [0.88, 1.35, 0.60], blade = Vector3(-0.25, 0.25, -0.94), fore = FORE},
@@ -149,7 +157,7 @@ const SWINGS := {
 		&"left_wind": {fist = [0.17, 0.78, 0.56], blade = Vector3(-0.36, 0.86, 0.36), fore = Vector3(0.74, -0.60, 0.30)},
 		&"left_mid": {fist = [0.38, 0.84, 0.46], blade = Vector3(0.56, 0.46, -0.69), fore = Vector3(0.35, -0.82, 0.45)},
 		&"left_end": {fist = [0.90, 0.95, 0.46], blade = Vector3(0.92, -0.05, -0.38), fore = Vector3(0.35, -0.78, 0.52)},
-		&"overhead_wind": {fist = [0.70, 0.18, 0.46], blade = Vector3(0.30, 0.70, 0.64), fore = Vector3(0.26, -0.86, 0.44)},
+		&"overhead_wind": {fist = [0.84, 0.17, 0.48], blade = Vector3(0.12, 0.80, 0.58), fore = Vector3(0.42, -0.78, 0.46)},      # (further right and steeper: the butt hand hung before the foe)
 		&"overhead_mid": {fist = [0.62, 0.62, 0.46], blade = Vector3(-0.32, 0.56, -0.76), fore = Vector3(0.32, -0.82, 0.47)},
 		# the head falls on out through the bottom edge and does not shrink away to the middle of the road; the haft stays
 		# ahead of the eye (a steeper end swept the forward hand across the lens)
@@ -159,6 +167,21 @@ const SWINGS := {
 		&"thrust_end": {fist = [0.56, 0.67, 1.05], blade = Vector3(-0.17, 0.05, -0.98), fore = Vector3(0.40, -0.42, 0.81)},
 		&"shove_wind": {fist = [0.74, 0.92, 0.46], blade = Vector3(-0.80, 0.55, -0.20), fore = FORE},
 		&"shove_hit": {fist = [0.66, 0.78, 0.80], blade = Vector3(-0.85, 0.50, -0.20), fore = FORE},
+	},
+	# Bare hands, all written for the right; the left hook is played mirrored by the left (ViewModel).
+	&"fists": {
+		&"right_wind": {fist = [0.86, 0.90, 0.40], blade = Vector3(-0.50, 0.80, -0.30), fore = Vector3(0.40, -0.55, 0.73)},
+		&"right_mid": {fist = [0.60, 0.66, 0.78], blade = Vector3(-0.86, 0.50, 0.00), fore = Vector3(0.34, -0.36, 0.87)},
+		&"right_end": {fist = [0.53, 0.60, 0.92], blade = Vector3(-0.92, 0.38, 0.00), fore = Vector3(0.32, -0.34, 0.88)},
+		&"left_wind": {fist = [0.98, 0.76, 0.42], blade = Vector3(-0.45, 0.84, -0.30), fore = Vector3(0.62, -0.50, 0.60)},
+		&"left_mid": {fist = [0.66, 0.60, 0.66], blade = Vector3(-0.10, 0.97, 0.10), fore = Vector3(0.88, -0.24, 0.40)},
+		&"left_end": {fist = [0.36, 0.60, 0.66], blade = Vector3(-0.05, 0.98, 0.10), fore = Vector3(0.92, -0.26, 0.28)},
+		&"overhead_wind": {fist = [0.80, 1.14, 0.46], blade = Vector3(0.80, 0.50, -0.20), fore = Vector3(0.34, -0.70, 0.62)},
+		&"overhead_mid": {fist = [0.60, 0.72, 0.62], blade = Vector3(0.93, 0.18, 0.20), fore = Vector3(0.22, -0.88, 0.42)},
+		&"overhead_end": {fist = [0.56, 0.30, 0.62], blade = Vector3(0.94, 0.14, 0.20), fore = Vector3(0.20, -0.95, 0.26)},
+		&"thrust_wind": {fist = [0.86, 1.04, 0.40], blade = Vector3(-0.50, 0.80, -0.30), fore = Vector3(0.40, -0.55, 0.73)},
+		&"thrust_mid": {fist = [0.60, 0.80, 0.78], blade = Vector3(-0.86, 0.50, 0.00), fore = Vector3(0.34, -0.36, 0.87)},
+		&"thrust_end": {fist = [0.54, 0.76, 0.92], blade = Vector3(-0.92, 0.38, 0.00), fore = Vector3(0.32, -0.34, 0.88)},
 	},
 	# The staff's held casting coils (combat-anim r2): the charge is held here while the glow fills, in sight.
 	&"staff": {
@@ -310,7 +333,7 @@ static func hold(kit: StringName, item: StringName, state: StringName, length: f
 ## `face`: -1 turns the other working side forward (the war hammer's heavy blows land with the beak, behind its hammer).
 static func key(kit: StringName, tail: StringName, length: float, item := &"", face := 1.0) -> Dictionary:
 	var two := kit in [&"two_hand", &"polearm", &"staff"]
-	var row: Dictionary = (SWINGS.staff as Dictionary).get(tail, {}) if kit == &"staff" else {}
+	var row: Dictionary = (SWINGS[kit] as Dictionary).get(tail, {}) if kit in [&"staff", &"fists"] else {}
 	if row.is_empty():
 		row = (SWINGS.two if two else SWINGS.one).get(tail, {})
 	if row.is_empty():

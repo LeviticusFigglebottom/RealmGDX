@@ -8,7 +8,7 @@ extends SceneTree
 ##   seen    it is on the screen at all
 ##   edge    the fist is at or under the bottom edge of the view or in its lowest quarter, never in the middle distance
 ## Poses the kit's frames and rasterises the real triangles with ViewModel.coverage(). Headless:
-##   godot --headless --path game --script res://rig/tests/test_viewmodel_coverage.gd [-- out=<file.json>]
+##   godot --headless --path game --script res://rig/tests/test_viewmodel_coverage.gd [-- models=1 (the rest of the armoury) out=<file.json>]
 
 const REST := 0.25
 const REST_SHIELD := 0.45
@@ -54,15 +54,21 @@ func _run() -> void:
 	var actor: RigActor = RigWorld.spawn_actor(root, Vector3(0, 0, 40), 0.0, mat, mat, GearLayers.hero_desc(&"soldier"))
 	var desc: Dictionary = actor.rig.desc
 	var rows: Array = []
-	for arch: String in WeaponMeshFactory.list_archetypes():
-		var probe := WeaponMeshFactory.build_weapon(arch)
+	var arms := WeaponMeshFactory.list_archetypes()
+	if "models=1" in OS.get_cmdline_user_args():
+		arms.clear()
+		for e: Array in GearHolds.every_weapon():
+			if e[0] != e[1]:
+				arms.append(e[0])
+	for arch: String in arms:
+		var probe := GearHolds.make(arch)
 		var one_handed := ViewModel.kit_for(probe, &"blade", true) == &"shield"
 		probe.free()
 		for board: String in (["", "heater_shield", "kite_shield", "buckler"] if one_handed else [""]):
 			var vm := ViewModel.new(null, desc, null, null)
 			root.add_child(vm)
 			vm.attach_to_camera(cam, true)
-			var w := WeaponMeshFactory.build_weapon(arch)
+			var w := GearHolds.make(arch)
 			vm.set_weapon(w, w.get_meta(&"family", &"blade"))
 			if board != "":
 				vm.set_shield(WeaponMeshFactory.build_shield(board))

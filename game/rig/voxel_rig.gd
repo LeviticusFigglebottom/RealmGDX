@@ -105,6 +105,7 @@ var _actor: Node         # the RigActor this is the body of, once found
 var reins := false       # in the saddle: an empty hand closes on the reins (RigAnimator)
 var _grip_l := false     # the pose itself closes a hand: on a haft, on a bowstring
 var _grip_r := false
+var fists := false       # bare hands on guard: closed (RigActor._pose)
 
 
 func build(d: Dictionary, mat: Material, glow: Material) -> void:
@@ -452,6 +453,11 @@ func _hands_step() -> void:
 			left = right
 		elif main != null and float(main.get(&"charge_amount") if main.get(&"charge_amount") != null else 0.0) > 0.05:
 			left = &"cast"
+	if main != null and off == null and GearHolds.model(main) == "crossbow":
+		left = &"haft"                   # under the tiller
+	if fists:
+		right = &"thin" if main == null else right
+		left = &"thin" if off == null else left
 	if thrust_grip > 0.5 and (right == &"grip" or right == &"haft"):
 		right = StringName(String(right) + "_thrust")
 	if not _full:

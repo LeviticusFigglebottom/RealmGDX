@@ -1020,7 +1020,7 @@ func _blow(rec: Dictionary, target: RigActor, dmg: float, guard_break := false) 
 		swing = &"thrust", heavy = false, family = &"fist", kind = &"swing", style = &"simple", stance = &"guard",
 		from_back = behind, damage = dmg, dtype = "pierce" if String(rec.species) == "giant_spider" else "cut",
 		knock = 0.9, guard_break = guard_break, poise = 12.0 * (EncounterTuning.counter_poise_mult() if counter > 1.0 else 1.0),
-		riposte = false, clip_t = 0.0, counter = counter > 1.0,
+		riposte = false, clip_t = 0.0, counter = counter > 1.0, foe_id = String(rec.id),
 		attack_id = "%s_strike" % String(rec.species), attacker_name = String(rec.display_name),
 	}
 	var side := StringName(String(rec.get("side", "")))
