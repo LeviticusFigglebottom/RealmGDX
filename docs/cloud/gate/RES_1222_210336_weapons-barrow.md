@@ -1,4 +1,4 @@
-# Result 1222_210336_weapons-barrow (part, 22:06 UTC)
+# Result 1222_210336_weapons-barrow (part, 22:07 UTC)
 - branch: claude/fix-playtest2-fights @ fb787b79 and two more trees, see below; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
 - 12 pass, 0 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 12 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
 
