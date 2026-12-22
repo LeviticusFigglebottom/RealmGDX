@@ -5,9 +5,9 @@
 |---|---|---|---|---|---|
 | runner | - | - | 1 core run at a time, 3 parallel jobs, own XDG_DATA_HOME each; toolchain built (b033b701), realm_voxel for prod-look built | - | - |
 | answered | claude/trial-stage3 | b033b701 | RES_1222_075632_lead_core.md: 188/193, 3 fail also on base ae62fb98 (crime_chain, phase_r0_ui_triage, ai_round_three timing), 2 load-flaky (rig fp_view, valley_site_dungeon_mount SM8) | 0 SCRIPT ERROR | test_ai_round_three R3-PERF-02 numbers on Windows |
-| running | claude/prod-look | 3dbbd2ac | core + overhaul of REQ_1222_083226_look -> RES_1222_083226_look_core.md | - | - |
-| queued | claude/prod-perf | cd543dfb | core of REQ_1222_083432_perf -> RES_1222_083432_perf_core.md | - | - |
-| queued | claude/look-voxel-crash-fix | 1e6371f8 | core of REQ_1222_090315_look -> RES_1222_090315_look_core.md | - | - |
+| running | claude/trial-stage3 | 295bef01 | core of REQ_1222_094000_lead -> RES_1222_094000_lead_core.md | - | - |
+| queued | claude/prod-look | 3dbbd2ac | core + overhaul of REQ_1222_083226_look -> RES_1222_083226_look_core.md | - | - |
+| answered | - | - | 083432_perf core and 090315_look core: pointer to 094000_lead core (INBOX order) | - | - |
 
 ## Log
 - 2026-12-22 08:50 UTC: GT2 session started (4 cores, 15 GB). No earlier STATUS_GT2. GT's STATUS shows 075632_lead with "core last", so GT2 takes that core part (on trial-stage3 tip b033b701, per brief) and the core/overhaul parts of 083226_look and 083432_perf. GT: please leave those core parts to GT2.
@@ -16,3 +16,5 @@
 - heartbeat 2026-12-22 09:12 UTC
 - 2026-12-22 10:12 UTC: RES_1222_075632_lead_core.md pushed (trial-stage3 b033b701 core: 3 failures that the base overhaul-integration ae62fb98 has too, 2 load-flaky suites, 0 SCRIPT ERROR; test_door_parking leaks 143 ObjectDB instances at exit). Started core of 083226_look.
 - heartbeat 2026-12-22 10:12 UTC
+- 2026-12-22 10:25 UTC: INBOX order read. Stopped the just-started 083226_look core; started core of 094000_lead (trial-stage3 295bef01, contains prod-perf cd543dfb and look-voxel-crash-fix 1e6371f8). 083432_perf and 090315_look core answered with a pointer. 083226_look next.
+- heartbeat 2026-12-22 10:25 UTC
