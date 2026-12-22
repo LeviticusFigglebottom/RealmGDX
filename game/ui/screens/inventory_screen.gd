@@ -41,7 +41,7 @@ const UI_EQUIP_SLOTS: Array[Dictionary] = [
 ]
 const PACK_COLS := 6
 ## The figure gives some of its width to the words beside it at a large text size.
-const PACK_COLS_MIN := 2
+const PACK_COLS_MIN := 3
 const DOLL_W := 212.0
 const DOLL_W_LARGE_TEXT := 176.0
 
@@ -765,12 +765,12 @@ func _ensure_ui() -> void:
 	_error_panel.add_child(_error_lbl)
 
 	# Main split: himself, his pack, the maker's tag.
-	var split := HBoxContainer.new()
+	var split := Page.WordRow.new()            # where the three do not fit beside each other the maker's tag goes under them
 	split.name = "InventorySplit"
 	split.minimum_size_changed.connect(func() -> void: _fit_pack_cols.call_deferred())
 	split.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	split.add_theme_constant_override("separation", 16)
+	split.separation = 16
 	root_v.add_child(split)
 
 	var him := VBoxContainer.new()
@@ -1100,10 +1100,12 @@ var _pack_cols := PACK_COLS
 func _fit_pack_cols() -> void:
 	if _bag_list == null or size.x < 1.0:
 		return
-	var split := _bag_list.find_parent("InventorySplit") as Control
+	var split := _bag_list.find_parent("InventorySplit") as Page.WordRow
 	_card_panel.custom_minimum_size.x = 290.0 if size.x >= 900.0 else 250.0
 	var step := 61.0                                     # one place and its gap
-	var others := split.get_combined_minimum_size().x - maxf(0.0, float(_bag_list.columns - 1)) * step - (_doll.custom_minimum_size.x - DOLL_W_LARGE_TEXT)
+	if split.row_words_px() > size.x:
+		Page.wrap_lines(split)                           # first the one-line words wrap, then the pack gives columns
+	var others := split.row_words_px() - maxf(0.0, float(_bag_list.columns - 1)) * step - (_doll.custom_minimum_size.x - DOLL_W_LARGE_TEXT)
 	var doll_room := size.x - others - float(PACK_COLS - 1) * step
 	var wide := text_scale <= 1.25 and doll_room >= DOLL_W - DOLL_W_LARGE_TEXT
 	_doll.custom_minimum_size.x = DOLL_W if wide else DOLL_W_LARGE_TEXT
