@@ -386,6 +386,14 @@ func collision_live(x: float, z: float) -> bool:
 	for run in site_runs:
 		if run.state != LIVE and run.rect.has_point(Vector2(x, z)):
 			return false
+	# A bridge's deck comes with the block its middle stands in: over the water of the next one there is nothing to stand on till then.
+	for bg: Dictionary in design.bridges:
+		var rel := Vector2(x, z) - (bg["pos"] as Vector2)
+		var bd: Vector2 = bg["dir"]
+		if absf(rel.dot(bd)) <= float(bg["half_len"]) + 0.5 and absf(rel.cross(bd)) <= float(bg["half_width"]):
+			var mid := block_at((bg["pos"] as Vector2).x, (bg["pos"] as Vector2).y)
+			if mid == null or mid.state != LIVE:
+				return false
 	return true
 
 

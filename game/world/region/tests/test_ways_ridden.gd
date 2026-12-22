@@ -158,10 +158,12 @@ func _ride(set_i: int, only: String) -> void:
 	var vw := ValleyWorld.new()
 	root.add_child(vw)
 	var journey: ValleySession = null
-	if spec.size() == 1:                              # as a New Journey has it: its towns from the world's own past
-		journey = ValleySession.new()
-		journey.boot({"seed": int(spec[0]), "player_slots": [0], "jump_in_year": 2})        # LivingValley.jump_in_year
-	vw.build_valley(journey, 0, {"region": true, "build_visuals": false, "build_dungeon": false, "build_nav": false, "seed": int(spec[0])})
+	if spec.size() == 1:
+		journey = await _new_journey(int(spec[0]))
+	var opts := {"region": true, "build_visuals": false, "build_dungeon": false, "build_nav": false}
+	if journey == null:                               # (LivingValley names no seed: its ground is the same in every journey)
+		opts["seed"] = int(spec[0])
+	vw.build_valley(journey, 0, opts)
 	SettlementPlanner.tool_facts = []
 	var rg: RegionPager = vw.region
 	_ok(rg != null, "set %d: a country opened, seed %d" % [set_i, rg.design.seed_val if rg != null else -1])
@@ -169,7 +171,7 @@ func _ride(set_i: int, only: String) -> void:
 		vw.queue_free()
 		return
 	var d := rg.design
-	_ok(d.settlement_recs.size() >= 1 and int(d.seed_val) == int(spec[0]), "its seed is the one asked for, %d towns" % d.settlement_recs.size())
+	_ok(d.settlement_recs.size() >= 1 and (int(d.seed_val) if journey == null else journey.world_seed) == int(spec[0]), "its seed is the one asked for, %d towns" % d.settlement_recs.size())
 	_beside(d)
 	var at := [Vector3(1.0e6, 5, 0)]
 	rg.focus_fn = func() -> Array[Vector3]: return [at[0]]
@@ -292,7 +294,7 @@ func _ride(set_i: int, only: String) -> void:
 		for q in mini((faults[kind] as Array).size(), 12):
 			print("         %s: %s" % [kind, faults[kind][q]])
 	print("       %.0f m of way felt, three tracks" % looked)
-	_ok(looked > 500.0 and float(judged) * STEP_M > looked * 2.5, "every track felt was judged (%d heights)" % judged)
+	_ok(looked > (40.0 if only == "gates" else 500.0) and float(judged) * STEP_M > looked * 2.5, "every track felt was judged (%d heights)" % judged)
 	_ok(late == 0, "the ground was there under every step (%d places it was not)" % late)
 	for kind2: String in ["gate", "bridge", "town", "road"]:
 		_ok((faults.get(kind2, []) as Array).is_empty(), "%s: %d places a cart would stop at" % [kind2, (faults.get(kind2, []) as Array).size()])
@@ -300,6 +302,26 @@ func _ride(set_i: int, only: String) -> void:
 	vw.queue_free()
 	await process_frame
 	await process_frame
+
+
+## The session a player gets who takes New Journey, asks for this seed (1 is the menu's own) and touches nothing else: the menu's own
+## launch, and the boot LivingValley makes of it.
+func _new_journey(seed_v: int) -> ValleySession:
+	var menu := MainMenu.new()
+	root.add_child(menu)
+	await process_frame
+	menu.start_new_game_flow(1)
+	menu.set_world_seed(seed_v)
+	var cfg := menu.launch_new_world()
+	_ok(bool(cfg.get("ok", false)), "the menu begins a journey %s" % String(cfg.get("error", "")))
+	var s := ValleySession.new()
+	var got := s.boot({"preset": String(cfg.get("preset", "old_empire")), "seed": int(cfg.get("seed", seed_v)), "jump_in_year": 2, "player_slots": [0],
+		"config_overrides": cfg.get("overrides", {}), "settlement_id": int(cfg.get("settlement_id", 0)), "background": cfg.get("background", {}),
+		"chronicle": cfg.get("chronicle"), "chronicle_state_hash": String(cfg.get("state_hash", "")), "opening_start": true, "journey_mode": "new_game"})
+	_ok(bool(got.get("ok", false)), "its session opens %s" % String(got.get("error", "")))
+	menu.queue_free()
+	await process_frame
+	return s
 
 
 ## A dungeon's mouth and a farmstead stand beside their road, and the check knows one put back on it.

@@ -1522,7 +1522,7 @@ func cave_mouths() -> Array:
 	return _caves
 
 
-const LANE_GRADE := 0.25
+const LANE_GRADE := 0.225             # a lane or trail. Drawn, a way's cells stand in quarter metres and are graded over 2.8 m, which adds up to 0.09: a cart takes 0.32
 
 
 static func _node_key(p: Vector2) -> Vector2i:
