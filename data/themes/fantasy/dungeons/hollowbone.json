@@ -1,5 +1,5 @@
 {
-  "doc": "The end of the Hollowbone Barrow (BarrowEnd): who lies there, what is cut in the stone at his head, and what they laid at his feet. `cut`: one line of the stone each, seven letters at most, in the letters BarrowHero.LETTERS knows. `hero`: the figure on the bier (a row as in data/monsters/people.json), how far he sinks into the cloth (voxels), the sword under his hands and the shield at his feet (kind, metal, degrees it has slipped).",
+  "doc": "The end of the Hollowbone Barrow (BarrowEnd): who lies there, what is cut in the stone at his head, and what they laid at his feet. `cut`: one line of the stone each, seven letters at most, in the letters BarrowHero.LETTERS knows. `hero`: the figure on the bier (a row as in data/monsters/people.json), the stone he is carved in, how high the middle of him lies over the cloth (voxels), the sword under his hands and the shield at his feet (kind, metal, degrees it has slipped).",
   "name": "Hollowbone Barrow",
   "going_in": "You go down into Hollowbone Barrow.",
   "coming_out": "You come up out of Hollowbone Barrow.",
@@ -12,16 +12,15 @@
       "kit": {
         "pieces": {"boots": 3, "arms": "mail", "mail_collar": true, "mail_shirt": true, "spaulder_r": 1, "spaulder_l": 1},
         "tunic": "gear_mail",
-        "over": "cloak",
         "ramps": {
           "trous": [["#4a4038", "#3a322c", "#2b2521", "#1e1a17"], 7],
-          "over": [["#8a5a4c", "#6f473c", "#56372f", "#3f2822"], 7],
           "metal": [["#8a6c36", "#694f27", "#483619"], 4]
         }
       }
     },
     "lies_at": 2.6,
-    "sword": ["bastard_longsword", "iron"],
+    "stone": "#5b6065",
+    "sword": ["arming_sword", "iron"],
     "shield": ["heater_shield", "iron", 5]
   },
   "lights": {"candle": ["#ffb361", 3.0, 5.5], "over_him": ["#ffd194", 2.6, 6.0]},
@@ -29,7 +28,7 @@
   "chest": {"title": "Orrin's chest", "subtitle": "Oak, bound in iron. The lid is not locked"},
   "chest_empty": "Orrin's chest is empty.",
   "prompts": {"mouth": "Go down into Hollowbone Barrow", "chest": "Open the chest", "stone": "Read the stone", "way_out": "Climb back up"},
-  "blade": {"base": "wpn.blade.arming", "tier": "steel", "name": "Fordkeeper", "place": "the Hollowbone Barrow",
+  "blade": {"base": "wpn.blade.arming", "tier": "steel", "name": "Fordkeeper", "place": "Hollowbone Barrow",
     "story": "Orrin's sword. It held a ford against nine, and then it was laid where he would have to rise for it."},
   "things": ["healing_draught", "healing_draught"],
   "coin_cp": 90

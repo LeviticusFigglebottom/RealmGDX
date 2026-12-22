@@ -1,9 +1,9 @@
 class_name BarrowHero
 extends Node3D
 ## Dungeons lane: who lies on the bier at the end of the Hollowbone Barrow, and the stone at his head with its words.
-## He is one of the people's own figures (PersonFoe's way: a description, sculpted once on a worker), laid on his back in
-## one still pose: hands crossed over the hilt of a sword on his breast, his shield against the bier. He is no foe and
-## never moves: when his face has closed its eyes the rig is put to sleep. Without the sculptor (headless) the bier is bare.
+## He is carved: one of the people's own figures (PersonFoe's way: a description, sculpted once on a worker) in one worn
+## stone, half sunk in the slab it was cut from, hands folded over the hilt of a true sword, his shield against the bier.
+## He never moves: when his face has closed its eyes the rig is put to sleep. Without the sculptor (headless) the bier is bare.
 ## The stone's face is cut in cells half the level's size. All of it is dressed by data/themes/<theme>/dungeons/hollowbone.json.
 ## Under BarrowEnd. BarrowHalls.lay_the_hero built the bier and the body of the stone, and left the place for both.
 
@@ -12,6 +12,8 @@ const F := S * 0.5                    # a cell of the stone's face
 const FACE := Vector3i(78, 108, 4)    # the stone's face in those cells: as wide and high as its body, and room for moss before it
 const SETTLE_S := 2.5                 # drawn for this long he has shut his eyes, and is left as he is
 const TOP := 11.0                     # the cloth he lies on, in voxels over the floor
+const SLAB := Vector3(32.0, 1.9, 11.0)    # the slab he was cut from, on the cloth (voxels: along him, up, across)
+const CARVED := preload("res://scenes/valley/stone_figure.gdshader")
 ## Letters five wide and seven high (an I three wide), a row a string.
 const LETTERS := {
 	"A": ["01110", "10001", "10001", "11111", "10001", "10001", "10001"], "D": ["11110", "10001", "10001", "10001", "10001", "10001", "11110"],
@@ -28,6 +30,7 @@ var _bier: Dictionary = {}
 var _got: Array = [null]
 var _task := -1
 var _seen_s := 0.0
+var _stone: ShaderMaterial = null
 
 
 ## `at`: world place of a voxel position of the level. `biome`: the level's, whose stone the walls are of.
@@ -80,6 +83,7 @@ func _process(dt: float) -> void:
 	if rig == null:
 		set_process(false)
 		return
+	_carve()                            # a mesh for near by comes a little later, with paint on it
 	_seen_s += dt
 	if _seen_s > SETTLE_S:
 		rig.set_process(false)
@@ -91,12 +95,13 @@ func _raise(desc: Dictionary) -> void:
 	rig.name = "Orrin"
 	add_child(rig)
 	rig.set_mood(&"asleep")
+	_carve()
 	rig.fists = true
 	var sword := WeaponKit.make_archetype(String(_row["sword"][0]), String(_row["sword"][1]))
 	if sword != null:
 		# On his breast, the point to his feet, flat on the mail: under his hands, in the trunk's own frame.
 		(rig.bones[&"torso"] as Node3D).add_child(sword)
-		sword.transform = Transform3D(Basis(Vector3(0, 0, 1), Vector3(0, -1, 0), Vector3(1, 0, 0)), Vector3(0.0, 1.9, 2.85) * S) * Transform3D(Basis(Vector3(0, 0, 1), deg_to_rad(5.0)), Vector3.ZERO)
+		sword.transform = Transform3D(Basis(Vector3(0, 0, 1), Vector3(0, -1, 0), Vector3(1, 0, 0)), Vector3(0.0, 1.9, 2.85) * S) * Transform3D(Basis(Vector3(0, 0, 1), deg_to_rad(6.5)), Vector3.ZERO)
 	rig.set_pose(RigAnimator._to_radians(pose()))
 	# He looks up, his head to the left of one who stands before him.
 	var right := Vector3(_bier["right"] as Vector3i)
@@ -105,6 +110,27 @@ func _raise(desc: Dictionary) -> void:
 	b.z = Vector3.UP
 	b.x = b.y.cross(b.z)
 	rig.transform = Transform3D(b, right * 13.5 * S + Vector3.UP * (TOP + float(_row["lies_at"])) * S)
+
+
+## All of him and the slab under him in one stone. The sword keeps its own material.
+func _carve() -> void:
+	if _stone == null:
+		_stone = ShaderMaterial.new()
+		_stone.shader = CARVED
+		_stone.set_shader_parameter(&"stone", Color.html(String(_row["stone"])))
+		var right := Vector3(_bier["right"] as Vector3i)
+		for piece: Array in [[SLAB, 0.0, 0.0], [Vector3(6.5, 1.0, 8.5), SLAB.y, -11.5]]:      # and the cushion under his head
+			var size: Vector3 = piece[0]
+			var box := BoxMesh.new()
+			box.size = size * S
+			var m := MeshInstance3D.new()
+			m.mesh = box
+			m.material_override = _stone
+			add_child(m)
+			m.basis = Basis(right, Vector3.UP, right.cross(Vector3.UP))
+			m.position = right * float(piece[2]) * S + Vector3.UP * (TOP + float(piece[1]) + size.y * 0.5) * S
+	for sk in rig.skins:
+		sk.material_override = _stone
 
 
 ## The one pose he has: straight, the feet fallen a little apart, both hands over the hilt.

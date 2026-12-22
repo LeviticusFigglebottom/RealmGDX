@@ -118,18 +118,23 @@ func _run() -> void:
 		w.add_child(body)
 		body.global_position = bp - out * 1.5
 	await _at(lv, on.call(12.0))
-	var top := bp.y
-	var in_m := await _walk(lv, on.call(-4.4))
+	var top: float = (on.call(2.0) as Vector3).y - 0.1
+	var in_m := await _walk(lv, on.call(-4.8))
 	var foot_y := lv.player_actor.global_position.y
 	await _walk(lv, on.call(0.8))
 	var out_m := await _walk(lv, on.call(10.0))
-	_ok("BM2", in_m < 0.5 and foot_y < top - 1.7 and out_m < 0.5, "from the road to the foot of the stair (%.2f m short, %.2f m below the sill) and out again (%.2f m short)" % [in_m, top - foot_y, out_m])
+	_ok("BM2", in_m < 0.5 and foot_y < top - 1.85 and out_m < 0.5, "from the road to the foot of the stair (%.2f m short, %.2f m below the sill) and out again (%.2f m short)" % [in_m, top - foot_y, out_m])
 
 	var m := ValleyMounts.of(lv)
 	var slot := lv.local_slot
 	m.grant_horse(slot)
+	m.saddle_horse(slot)
 	var hb := m.body(slot)
 	hb.place(on.call(4.6, 1.2), PI)
+	await _at(lv, on.call(5.2, -0.4))
+	var rode := bool(m.mount(slot).get("ok", false))      # he comes riding and gets down before the arch
+	await _settle(20)
+	rode = bool(m.dismount(slot).get("ok", false)) and rode and String(m.horse_state(slot, "bramble")["state"]) == "at_large"
 	await _settle(20)
 	var horse := hb.global_position
 	await _at(lv, on.call(5.2, -0.4))
@@ -146,8 +151,8 @@ func _run() -> void:
 	var way := w.barrow_way_up()
 	var facing := Vector3(sin(lv.player_actor.face_yaw), 0.0, cos(lv.player_actor.face_yaw)).dot(out)
 	var off := lv.player_actor.global_position.distance_to(way["pos"])
-	_ok("BM3", below and by_her == "mount" and by_arch == "" and not lv._in_dungeon and off < 0.5 and lv.player_actor.is_on_floor() and facing > 0.99 and hb.global_position.distance_to(horse) < 0.5,
-		"down %s; up %.2f m from the sill, looking out %.2f, the horse moved %.2f m; beside her the key is '%s', in the arch '%s'" % [below, off, facing, hb.global_position.distance_to(horse), by_her, by_arch])
+	_ok("BM3", rode and below and by_her == "mount" and by_arch == "" and not lv._in_dungeon and off < 0.5 and lv.player_actor.is_on_floor() and facing > 0.99 and hb.global_position.distance_to(horse) < 0.5,
+		"rode there %s, down %s; up %.2f m from the sill, looking out %.2f, the horse moved %.2f m; beside her the key is '%s', in the arch '%s'" % [rode, below, off, facing, hb.global_position.distance_to(horse), by_her, by_arch])
 
 	lv.action_context_interact()
 	await _settle(4)
@@ -155,9 +160,21 @@ func _run() -> void:
 	lv.quick_save_base = path
 	var saved := lv._in_dungeon and bool(lv.action_quick_save(true).get("ok", false))
 	await _free(lv)
+	lv = _spawn(base, {"save_path": path, "enable_autosave": false})      # what Continue on the title page does
+	await _settle(10)
+	lv.quick_save_base = path                      # and saved and loaded once more, from what was loaded
+	saved = saved and lv._in_dungeon and bool(lv.action_quick_save(true).get("ok", false))
+	await _free(lv)
 	lv = _spawn(base, {"save_path": path, "enable_autosave": false})
 	await _settle(10)
+	lv.quick_save_base = path
 	w = lv.world
+	if _plant == "stray":
+		ValleyMounts.of(lv).body(slot).place(green, 0.0)
+		saved = saved and bool(lv.action_quick_save(true).get("ok", false))
+	ValleyMounts.of(lv).body(slot).place(green, 0.0)
+	saved = bool(lv.action_quick_load().get("ok", false)) and saved      # the quick load of the same journey brings her back too
+	await _settle(10)
 	var inside := lv._in_dungeon
 	lv.action_context_interact()
 	await _settle(30)
@@ -166,7 +183,7 @@ func _run() -> void:
 	off = lv.player_actor.global_position.distance_to(w.barrow_way_up()["pos"])
 	var hb2 := ValleyMounts.of(lv).body(slot)
 	var strayed := hb2.global_position.distance_to(horse)
-	_ok("BM4", saved and inside and not lv._in_dungeon and off < 0.5 and strayed < 0.5, "saved below %s, loaded below %s, up %.2f m from the sill, the horse %.2f m from where he left her" % [saved, inside, off, strayed])
+	_ok("BM4", saved and inside and not lv._in_dungeon and off < 0.5 and strayed < 0.5, "saved below twice %s, loaded below %s, up %.2f m from the sill, the horse %.2f m from where he left her" % [saved, inside, off, strayed])
 
 	var name_v := String(BarrowEnd.text()["name"])
 	var road := FileAccess.get_file_as_string("res://quests/data/orientation.json")

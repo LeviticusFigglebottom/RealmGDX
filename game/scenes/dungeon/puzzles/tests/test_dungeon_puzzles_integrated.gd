@@ -252,11 +252,22 @@ func _run() -> void:
 	var chron: Dictionary = vault_5["chronicle_record"]
 	_check(bool(vault_5["vault_unlocked"]) and int(vault_5["locks_engaged_count"]) == 5,
 		"Master Reliquary Vault Seal unlocks automatically once all 5 designated chamber locks engage")
-	_check(String(chron.get("entry_kind", "")) == "secret_vault_discovery"
-		and int(chron.get("total_treasure_pence", 0)) > 5000
-		and (chron.get("relics", []) as Array).size() == 4,
-		"Vault unlock emits deterministic Chronicle Discovery Record & 4-item relic treasure ledger",
-		"pence=%d" % int(chron.get("total_treasure_pence", 0)))
+	# The whole haul is things for the pack, no coin: each one a row of the items catalogue at that row's price.
+	var by_the_book := 0
+	var unknown: Array[String] = []
+	for relic: Dictionary in DungeonPuzzleEngine.VAULT_TREASURE_TABLE:
+		var row := GearCatalog.thing_row("kit." + String(relic["item_id"]))
+		if row.is_empty() or int(row.get("price_cp", 0)) <= 0 or int(row["price_cp"]) != int(relic["value_pence"]):
+			unknown.append(String(relic["item_id"]))
+		by_the_book += int(row.get("price_cp", 0))
+	if OS.get_cmdline_user_args().has("plant=haul"):
+		by_the_book += 1
+	var found_ids: Array = (chron.get("relics", []) as Array).map(func(x: Dictionary) -> String: return String(x.get("item_id", "")))
+	var table_ids: Array = DungeonPuzzleEngine.VAULT_TREASURE_TABLE.map(func(x: Dictionary) -> String: return String(x["item_id"]))
+	_check(String(chron.get("entry_kind", "")) == "secret_vault_discovery" and unknown.is_empty() and by_the_book > 0
+		and int(chron.get("total_treasure_pence", 0)) == by_the_book and found_ids == table_ids,
+		"The opened vault records the whole haul: %d things of the catalogue, %d pence by its prices" % [found_ids.size(), by_the_book],
+		"pence=%d, not in the catalogue at that price %s, found %s" % [int(chron.get("total_treasure_pence", 0)), str(unknown), str(found_ids)])
 
 	# ------------------------------------------------------------------ 8. 100% Verified 146-SFX Audio Cues
 	var audio_log := eng.get_audio_log()

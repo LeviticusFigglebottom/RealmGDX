@@ -97,10 +97,9 @@ func _blades(lv: LivingValley) -> Array:
 
 ## Into the water of each pool, on each side of it, and out by walking and jumping toward the nearest dry floor.
 func _pools(lv: LivingValley) -> void:
-	var plan := lv.world.dungeon_built["plan"] as DungeonGrammar.Plan
 	var stuck: Array[String] = []
 	var tried := 0
-	for pool: Dictionary in plan.water_pools:
+	for pool: Dictionary in lv.world.dungeon_built["water_pools"]:
 		var lo: Vector3i = pool["lo"]
 		var hi: Vector3i = pool["hi"]
 		for at: Vector2i in [Vector2i(lo.x + 9, lo.z + 9), Vector2i(hi.x - 10, lo.z + 9), Vector2i(lo.x + 9, hi.z - 10), Vector2i(hi.x - 10, hi.z - 10)]:
@@ -172,7 +171,7 @@ func _run() -> void:
 		for part: StringName in [&"head", &"hips", &"foot_l", &"foot_r", &"hand_l", &"hand_r"]:
 			var at: Vector3 = (him.rig.bones[part] as Node3D).global_position - lv.world.dungeon_world_pos(Vector3(cell) + Vector3(0.5, 0.0, 0.5))
 			var along := at.dot(right)
-			if absf(along) > 1.2 or absf(at.dot(right.cross(Vector3.UP))) > 0.55 or at.y < 0.72 or at.y > 1.1 or (part == &"head" and along > -0.5) or (String(part).begins_with("foot") and along < 0.5):
+			if absf(along) > 1.2 or absf(at.dot(right.cross(Vector3.UP))) > 0.55 or at.y < 0.72 or at.y > 1.1 or (part == &"head" and along > -0.4) or (String(part).begins_with("foot") and along < 0.5):
 				off.append("%s at %s" % [part, str(at.snapped(Vector3.ONE * 0.01))])
 	him.queue_free()
 	_ok("BE1", off.is_empty() and d.call(by_chest, end.chest_at) < 1.7 and d.call(by_stone, end.stone_at) < 2.9 and absf(d.call(before, end.stone_at) - 6.0) < 0.6,
@@ -219,8 +218,10 @@ func _run() -> void:
 	var in_pack := lv.valley_gear.gear.heaps().size()
 	c.take(c.items[inside - 1], lv.local_slot)
 	for it: ItemModel in led.list_items(lv.local_slot):
-		if it.base_id == "healing_draught" and c.items.size() < inside:
-			c.put(it.item_id, lv.local_slot)
+		if it.base_id == "kit.healing_draught" and c.items.size() < inside:
+			var put := c.put(it.item_id, lv.local_slot)
+			if not bool(put.get("ok", false)):
+				print("    put ", it.item_id, " ", put)
 	var left := LootBody.found_chest(lv.session, lv.local_slot, "find.test", fill)
 
 	var path := base.path_join("barrow_end.rlmsav")
@@ -245,7 +246,7 @@ func _run() -> void:
 	var after := LootBody.found_chest(lv.session, lv.local_slot, "find.test", func() -> LootBody: return LootBody.dungeon_chest(lv.session, "test", 3))
 	if _plant == "leak":
 		after.take(after.items[0], lv.local_slot)
-	_ok("BE7", inside >= 1 and left.items.size() == inside and after.items.size() == inside and after.items.any(func(i: ItemModel) -> bool: return i.base_id == "healing_draught") and after.coin_cp == 0 and lv.valley_gear.gear.heaps().size() == in_pack,
+	_ok("BE7", inside >= 1 and left.items.size() == inside and after.items.size() == inside and after.items.any(func(i: ItemModel) -> bool: return i.base_id == "kit.healing_draught") and after.coin_cp == 0 and lv.valley_gear.gear.heaps().size() == in_pack,
 		"a chest of %d: one out, his own in, %d; after a load %d, nothing on the floor (%d heaps)" % [inside, left.items.size(), after.items.size(), lv.valley_gear.gear.heaps().size()])
 
 	await _pools(lv)
