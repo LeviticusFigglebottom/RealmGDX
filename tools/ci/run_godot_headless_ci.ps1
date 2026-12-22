@@ -570,7 +570,7 @@ if ($Profile -eq "full") {
         @{ Name = "test_town_city_walk"; Script = "res://tests/townlife/test_town_city_walk.gd" },
         # Cloud CT towns (INBOX 11:05 ET): from New Journey with the country on (the suite sets REALM_REGION=1 and two rules), two towns and a village of other cultures by player commands: own keepers, told apart, quiet arrival, sleep, next day, quick save/load (about 12 min).
         @{ Name = "test_town_towns_journey"; Script = "res://tests/townlife/test_town_towns_journey.gd" },
-        # Cloud CT days: a stranger lives three days in a country town by player commands; day 3 has what day 1 had not (about 8 minutes).
+        # Cloud CT days: a stranger lives three days in a country town by player commands; day 3 has what day 1 had not (about 15 to 25 minutes: run it with --timeout 2400).
         @{ Name = "test_town_three_days"; Script = "res://tests/townlife/test_town_three_days.gd" },
         # AI track: the whole valley (about a minute each) and the five-minute soak with a fight in it.
         # Motion: everybody who walks, measured as drawn, at 30, 60 and 144 fps (starts itself once a rate; about 6 minutes).

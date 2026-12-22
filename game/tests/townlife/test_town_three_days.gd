@@ -12,6 +12,7 @@ extends SceneTree
 ##   TD3  day 2: the second person has the choice, and it costs what it says
 ##   TD4  day 3: the third tells how it came out; the mark is on the town (what keepers say; prices where it says so)
 ##   TD5  what was on offer on days 1, 2 and 3 is listed: day 3 has at least three things that day 1 had not
+##   TD5b the matter's second beat is first on offer on day 2, and its end on day 3
 ##   TD6  a keeper visited on three days keeps the usual back, at half its price, once a day
 ##   TD7  the matter rests after its end; quick save, quick load: the record and the mark are as saved
 ##   TD8  the other towns of the country have a matter of their own, each another one
@@ -260,6 +261,11 @@ func _run() -> void:
 		read1[k1.get_slice(": ", 0)] = true
 	var fresh: Array = (offers[3] as Dictionary).keys().filter(func(k: String) -> bool: return not (offers[1] as Dictionary).has(k) and read1.has(k.get_slice(": ", 0)))
 	_gate("TD5", fresh.size() >= 3, "day 3 has %d things on offer that day 1 had not" % fresh.size(), str(fresh))
+	var beat_of := func(di: int, key: String) -> bool:   # the matter's own row, not only a regular's usual
+		var row_w := TownModel.fill(TownMatter.word(key), {"name": String(TownMatter.matter(String(on["id"])).get("name", ""))})
+		return (offers[di] as Dictionary).keys().any(func(k: String) -> bool: return k.ends_with(": " + row_w))
+	_gate("TD5b", beat_of.call(2, "step_label") and beat_of.call(3, "end_label") and not beat_of.call(1, "step_label") and not beat_of.call(1, "end_label") and not beat_of.call(2, "end_label"),
+		"the matter's second beat is on offer first on day 2, its end first on day 3")
 	# ---- the usual
 	var u_ok := false
 	var u_what := "none"

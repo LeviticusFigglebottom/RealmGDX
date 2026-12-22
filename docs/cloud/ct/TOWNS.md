@@ -102,4 +102,5 @@ than three keepers of the kinds a matter asks for has none. Lint rules M01-M09 (
 A part may now also have `extra_body`, `price_bp` and `about_more` (see `town_parts.gd`).
 
 Proof: `test_town_matter` (pure, core profile) and `test_town_three_days` (full profile: three days lived in a country
-town by player commands, the offers of each day listed).
+town by player commands, the offers of each day listed; `-- place=city` plays the matter whose second beat is in the
+neighbour town). Not played by a player command suite: the crisis matters, and a matter left to settle by itself.
