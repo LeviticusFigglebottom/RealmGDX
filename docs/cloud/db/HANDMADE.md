@@ -55,7 +55,7 @@ earlier dungeons stay put. The region plan is not touched: its digest is the sam
 | `house_that_counts` | haunted manor, crypt, mausoleum row, ossuary, buried city | 1-3 |
 | `last_shift` | abandoned mine, tor, hillfort, cliff dwellings, obsidian quarry | 2 and deeper |
 | `tower_downward` | ruined tower, necromancer tower, resonance spire | 2 and deeper |
-| `drowned_choir` | sunken temple, overgrown ziggurat, drowned village, oracle cave, sinkhole, buried city | 3 and deeper |
+| `drowned_choir` | sunken temple, overgrown ziggurat, drowned village, oracle cave, sinkhole, buried city | 2 and deeper |
 
 The preset brings its own tier. A region only draws depths 1 to 3, so the tier 4 and 5 dungeons stand at its deepest
 mouths. The town and the mouth say how dangerous that is, as they do for any place (`DelveDanger`).

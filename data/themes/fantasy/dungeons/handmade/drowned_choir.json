@@ -16,7 +16,7 @@
  "ambience": {"fluid": "water", "moisture": 0.95},
  "place": {
   "pois": ["sunken_temple", "overgrown_ziggurat", "drowned_village", "oracle_cave", "sinkhole", "buried_city"],
-  "site_tiers": [3, 6],
+  "site_tiers": [2, 6],
   "chance": 50,
   "reasons": ["drowned_god", "cult_rite", "stolen_relic"],
   "why": "A temple the water took, near people who still hear it at evening."
@@ -535,16 +535,16 @@
   "way_out": "water"
  },
  "packs": [
-  {"room": "ablution", "role": "guard", "species": "drowned_dead", "count": [2, 3]},
-  {"room": "cells", "role": "lair", "species": "giant_leech", "count": [2, 3]},
-  {"room": "offering", "role": "guard", "species": "bog_body", "count": [2, 3]},
-  {"room": "scribes", "role": "guard", "species": "drowned_dead", "count": [3, 3]},
-  {"room": "refectory", "role": "lair", "species": "nixie", "count": [1, 2]},
-  {"room": "shrine", "role": "guard", "species": "bog_body", "count": [3, 3]},
-  {"room": "drowned", "role": "guard", "species": "drowned_dead", "count": [3, 4]},
-  {"room": "bier", "role": "lair", "species": "giant_leech", "count": [2, 3]},
+  {"room": "ablution", "role": "guard", "species": "drowned_dead", "count": [2, 2]},
+  {"room": "cells", "role": "lair", "species": "giant_leech", "count": [1, 2]},
+  {"room": "offering", "role": "guard", "species": "bog_body", "count": [2, 2]},
+  {"room": "scribes", "role": "guard", "species": "drowned_dead", "count": [2, 2]},
+  {"room": "refectory", "role": "lair", "species": "nixie", "count": [1, 1]},
+  {"room": "shrine", "role": "guard", "species": "bog_body", "count": [2, 2]},
+  {"room": "drowned", "role": "guard", "species": "drowned_dead", "count": [2, 3]},
+  {"room": "bier", "role": "lair", "species": "giant_leech", "count": [1, 2]},
   {"room": "stalls", "role": "guard", "species": "naga", "count": [1, 1]},
-  {"room": "altar", "role": "boss", "species": "hag", "count": [1, 1], "escort": [2, 2], "escort_species": "drowned_dead"}
+  {"room": "altar", "role": "boss", "species": "hag", "count": [1, 1], "escort": [1, 1], "escort_species": "drowned_dead"}
  ],
  "puzzles": [
   {
@@ -643,13 +643,19 @@
   {
    "id": "cantor",
    "room": "crypt",
-   "reveals": "",
-   "text": "On the slab: 'HE GAVE THE NOTE.' A bell-shaped hollow is cut in the stone where his hands would be. It is empty."
+   "reveals": "sec2",
+   "text": "On the slab: 'HE GAVE THE NOTE.' A bell-shaped hollow is cut in the stone where his hands would be. It is empty. Scratched beside it: 'He is not here. He is across from here, where it is quiet.'"
+  },
+  {
+   "id": "sacristan",
+   "room": "west_steps",
+   "reveals": "sec0",
+   "text": "A row of pegs for wet cloaks, all empty but one. The cloak on it is bone dry."
   },
   {
    "id": "hag",
    "room": "stalls",
-   "reveals": "sec2",
+   "reveals": "",
    "text": "Wet footprints go from stall to stall, stopping before each. At each one something has been written in weed: a name, crossed through."
   },
   {

@@ -222,10 +222,10 @@
   "way_out": "hoist"
  },
  "packs": [
-  {"room": "elders", "role": "guard", "species": "skeleton", "count": [2, 2]},
+  {"room": "elders", "role": "guard", "species": "skeleton", "count": [1, 2]},
   {"room": "loculi", "role": "guard", "species": "restless_ghost", "count": [1, 1]},
-  {"room": "younger", "role": "lair", "species": "ghoul", "count": [1, 2]},
-  {"room": "tomb", "role": "boss", "species": "revenant_soldier", "count": [1, 1], "escort": [1, 1], "escort_species": "skeleton"}
+  {"room": "younger", "role": "lair", "species": "ghoul", "count": [1, 1]},
+  {"room": "tomb", "role": "boss", "species": "revenant_soldier", "count": [1, 1], "escort": [0, 0], "escort_species": "skeleton"}
  ],
  "puzzles": [
   {
@@ -284,9 +284,15 @@
   },
   {
    "id": "count",
-   "room": "younger",
+   "room": "loculi",
+   "reveals": "sec1",
+   "text": "Tallies, hundreds of them, in the same hand, and every line ends one short. Low down beside the last one somebody small has drawn a face, and an arrow to the wall of the elder line."
+  },
+  {
+   "id": "mason",
+   "room": "ante",
    "reveals": "sec0",
-   "text": "Tallies, hundreds of them, in the same hand. Every line of them ends one short, and every line ends with the same small arrow toward the last stair."
+   "text": "A mason's chalk by the last stair: 'One more, north side. Ordered before I was born. Paid for this spring.'"
   }
  ],
  "words": {

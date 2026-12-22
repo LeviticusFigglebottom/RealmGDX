@@ -285,11 +285,11 @@
  },
  "packs": [
   {"room": "guard", "role": "guard", "species": "goblin_tribe", "count": [2, 2]},
-  {"room": "hall", "role": "guard", "species": "goblin_tribe", "count": [2, 3]},
-  {"room": "brew", "role": "lair", "species": "giant_rat", "count": [2, 2]},
-  {"room": "smelter", "role": "guard", "species": "hedge_goblin", "count": [2, 3]},
-  {"room": "casting", "role": "lair", "species": "wolf", "count": [2, 2]},
-  {"room": "forge", "role": "boss", "species": "hill_troll", "count": [1, 1], "escort": [1, 1], "escort_species": "hedge_goblin"}
+  {"room": "hall", "role": "guard", "species": "goblin_tribe", "count": [2, 2]},
+  {"room": "brew", "role": "lair", "species": "giant_rat", "count": [1, 2]},
+  {"room": "smelter", "role": "guard", "species": "hedge_goblin", "count": [2, 2]},
+  {"room": "casting", "role": "lair", "species": "wolf", "count": [1, 2]},
+  {"room": "forge", "role": "boss", "species": "hill_troll", "count": [1, 1], "escort": [0, 0], "escort_species": "hedge_goblin"}
  ],
  "puzzles": [
   {
@@ -345,6 +345,12 @@
   }
  },
  "notes": [
+  {
+   "id": "watch",
+   "room": "guard",
+   "reveals": "sec0",
+   "text": "The watch roll, last night: 'Tally-master went north through the wall with the book under his arm. Did not come back through. Did not see it. Signed.'"
+  },
   {
    "id": "names",
    "room": "names",

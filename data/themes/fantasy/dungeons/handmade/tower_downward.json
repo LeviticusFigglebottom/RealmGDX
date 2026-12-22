@@ -413,15 +413,15 @@
   "way_out": "descent"
  },
  "packs": [
-  {"room": "hub", "role": "guard", "species": "bone_cult", "count": [2, 2]},
-  {"room": "library", "role": "lair", "species": "restless_ghost", "count": [1, 2]},
-  {"room": "lab", "role": "guard", "species": "bone_cult", "count": [2, 3]},
-  {"room": "glass", "role": "guard", "species": "arcane_wisp", "count": [2, 3]},
-  {"room": "beds", "role": "lair", "species": "ghoul", "count": [2, 3]},
+  {"room": "hub", "role": "guard", "species": "bone_cult", "count": [1, 2]},
+  {"room": "library", "role": "lair", "species": "restless_ghost", "count": [1, 1]},
+  {"room": "lab", "role": "guard", "species": "bone_cult", "count": [1, 2]},
+  {"room": "glass", "role": "guard", "species": "arcane_wisp", "count": [2, 2]},
+  {"room": "beds", "role": "lair", "species": "ghoul", "count": [1, 2]},
   {"room": "orrery", "role": "guard", "species": "crystal_golem", "count": [1, 1]},
-  {"room": "calling", "role": "guard", "species": "bone_cult", "count": [2, 3]},
-  {"room": "circle", "role": "lair", "species": "shard_wraith", "count": [2, 2]},
-  {"room": "sanctum", "role": "boss", "species": "lich", "count": [1, 1], "escort": [2, 2], "escort_species": "bone_cult"}
+  {"room": "calling", "role": "guard", "species": "bone_cult", "count": [1, 2]},
+  {"room": "circle", "role": "lair", "species": "shard_wraith", "count": [1, 2]},
+  {"room": "sanctum", "role": "boss", "species": "lich", "count": [1, 1], "escort": [1, 1], "escort_species": "bone_cult"}
  ],
  "puzzles": [
   {
@@ -479,6 +479,12 @@
   }
  },
  "notes": [
+  {
+   "id": "paces",
+   "room": "west",
+   "reveals": "sec0",
+   "text": "Paced out in ink on the floor: forty, forty, forty, and then the wall, and beyond the wall, in the same hand, forty more."
+  },
   {
    "id": "door",
    "room": "vestibule",
