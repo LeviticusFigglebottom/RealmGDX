@@ -126,6 +126,8 @@ func headwear() -> void:
 			_nasal(m(&"iron"))
 		"bascinet":
 			_bascinet()
+		_:
+			FigureFoeGear.wear(self, kind)          # masks and helms of the monsters' humans
 	if s.veil:
 		# a veil is cloth: under an iron cap (fjordfolk) the cap's own stuff made it a metal wimple, and a dull one
 		var vl := m(&"veil") if b.has(&"veil") else (g if int(o._surfaces[g]) % 256 == VoxelPalette.Surface.CLOTH else m(&"linen"))

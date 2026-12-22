@@ -330,7 +330,7 @@ func sync_swim_armour_mass(player_slot: int) -> float:
 	var mass_kg := 0.0
 	if m9_world != null and m9_world.item_ledger != null and m9_world.item_ledger.is_slot_active(player_slot):
 		var st := m9_world.item_ledger.slot_state(player_slot)
-		var eq: Variant = st.get("equipped", {})
+		var eq: Variant = st.get("equipment", {})
 		if eq is Dictionary:
 			for slot_key: Variant in (eq as Dictionary).keys():
 				var iid := int((eq as Dictionary)[slot_key])
@@ -827,6 +827,10 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	# b-classes: a New Journey's character creator (SCHEMA.md 5) sets the lead slot's purse; other slots may bring
 	# their own in `creator_slots` {"<slot>": creator}.
 	var creators := _creators_from_opts(opts, join_slots)
+	_start_who.clear()
+	for slot_v: Variant in join_slots:
+		var lead := int(slot_v) == int(join_slots[0])
+		_start_who[int(slot_v)] = {"creator": creators.get(int(slot_v), {}), "background": bg_in if lead else {}}
 	for slot_v in join_slots:
 		var sl := int(slot_v)
 		var coin := int(opts.get("starting_coin", 120))
@@ -1032,34 +1036,41 @@ func _join_progression(player_slot: int, person_id: int, tick: int) -> void:
 		progression.on_join_slot(player_slot, person_id, tick)
 	var led: ItemLedger = m9_world.item_ledger if m9_world != null else null
 	if led != null and led.is_slot_active(player_slot) and led.list_items(player_slot).is_empty():
-		_grant_starting_kit(player_slot, person_id, tick)
+		_grant_starting_gear(player_slot, person_id)
 	if purse != null:
 		purse.bind(surfaces, led, progression)
 		purse.adopt(player_slot)
 
 
-## The sword on the traveller's hip (loadout slot 1, the arming sword) as a real ItemModel with provenance:
-## forged by a smith of the hub hamlet, rolled through LootRoller from the seed, so every journey's is the same.
-func _grant_starting_kit(player_slot: int, person_id: int, tick: int) -> Dictionary:
-	var led: ItemLedger = m9_world.item_ledger if m9_world != null else null
-	if led == null:
-		return {"ok": false, "error": "no ledger"}
-	var biome := active_hamlet_biome()
-	if not led.data.biome_profiles.has(biome):
-		var keys := led.data.biome_profiles.keys()
-		keys.sort()
-		if keys.is_empty():
-			return {"ok": false, "error": "no biome profiles"}
-		biome = String(keys[0])
-	var year := int(chronicle.call(&"get_year")) if (chronicle != null and chronicle.has_method(&"get_year")) else 100
-	var rolled := LootRoller.roll_npc_weapon(led.data, biome, recorded_name(active_settlement_id), person_id,
-		"Wayfarer", "middling", world_seed, year, tick, "wpn.blade.arming")
-	if not bool(rolled.get("ok", false)):
-		return rolled
-	var it: ItemModel = rolled["item"]
-	it.holder_id = person_id
-	it.owner_of_record = person_id
-	return led.add_item(player_slot, it, "main_hand")
+## Items lane: a fresh slot owns what the person it steps into owns, and nothing else (StartGear): by discipline, ready-made
+## character, the taken-over person's role and standing, or the made-up life's own list. No default weapon.
+var _start_who := {}                  # player_slot -> {creator, background}, set by boot before the slots join
+
+
+func _grant_starting_gear(player_slot: int, person_id: int) -> Dictionary:
+	var who: Dictionary = (_start_who.get(player_slot, {}) as Dictionary).duplicate()
+	who["person"] = person_id
+	who["seed"] = world_seed
+	who["biome"] = active_hamlet_biome()
+	who["culture"] = settlement_culture(active_settlement_id)
+	who["role"] = _role_of(person_id)
+	var plan := StartGear.plan(who)
+	var kind := StartGear.kind_of(who.get("creator", {}), who.get("background", {}))
+	var wealth := StartGear.wealth_of(String(who["role"])) if kind == "takeover" else "middling"
+	var ctx := GearMaker.context(self, person_id, wealth)
+	if kind == "creator":
+		ctx["spells"] = (((who["creator"] as Dictionary).get("derived", {}) as Dictionary).get("spells", []) as Array).duplicate()
+	var res := StartGear.grant(self, player_slot, plan, ctx)
+	res["kind"] = kind
+	return res
+
+
+func _role_of(person_id: int) -> String:
+	if chronicle != null and person_id != 0:
+		for n: Variant in chronicle.call(&"get_notables", 0):
+			if n is Dictionary and int((n as Dictionary).get("id", 0)) == person_id:
+				return String((n as Dictionary).get("role", ""))
+	return ""
 
 
 ## WS7: builds the Council's counting houses (M8Session seeded from the Chronicle) and the Crime page's
@@ -2196,7 +2207,7 @@ func settlement_name(settlement_id: int = 0) -> String:
 	if chronicle != null:
 		for s in chronicle.call(&"get_settlements"):
 			if s is Dictionary and int((s as Dictionary)["id"]) == sid:
-				return String((s as Dictionary).get("name", "Valley"))
+				return ChronicleFormat.tell_twin(String((s as Dictionary).get("name", "Valley")))
 	return "Valley"
 
 
@@ -2237,6 +2248,26 @@ func sync_all() -> Dictionary:
 		return {}
 	valley_map.sync_from_chronicle(chronicle, structure_states)
 	var q_sync := quest_director.sync(chronicle, quest_log, 0)
+	_sync_market_prices_from_chronicle(active_settlement_id)
+	if quest_board != null:
+		quest_board.on_sync(q_sync)
+	if deeds != null:
+		deeds.sync()
+	return q_sync
+
+
+## The hero has walked into another settlement: everything that hangs on that place is brought up to the Chronicle's minute, its
+## quests (worded, escalated, closed), the map, its prices, the board and the deeds. sync_all does the same for every settlement of
+## the realm, 700 quests: 2 to 3 s in one frame at a town's gate. The others' come with the living clock's day (LivingClock,
+## a few settlements a frame).
+func sync_place() -> Dictionary:
+	if chronicle == null or not game_session.is_chronicle_ready():
+		return {}
+	valley_map.sync_from_chronicle(chronicle, structure_states)
+	var was := quest_director.skip_settled_closed
+	quest_director.skip_settled_closed = true           # a quest that closed before today is as it was
+	var q_sync := quest_director.sync(chronicle, quest_log, active_settlement_id)
+	quest_director.skip_settled_closed = was
 	_sync_market_prices_from_chronicle(active_settlement_id)
 	if quest_board != null:
 		quest_board.on_sync(q_sync)

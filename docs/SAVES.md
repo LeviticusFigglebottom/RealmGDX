@@ -123,12 +123,12 @@ chunk (§15.1).
 
 | Tag | Owner | Scope | Status |
 |---|---|---|---|
-| `KNOB` `MAP_` `PERS` `HOUS` `SETL` `BLDG` `PROV` `FCTN` `PRTY` `SITE` `ITEM` `EVNT` `INFO` `RELN` `SKIL` `SITU` `QUST` `POLI` `ROUT` `ANML` `PSLT` `STND` `SCHD` | Chronicle §6 tables (contract, hashed) | world | §15.2 (decided or staged) |
+| `KNOB` `MAP_` `PERS` `HOUS` `SETL` `BLDG` `PROV` `FCTN` `PRTY` `SITE` `ITEM` `EVNT` `INFO` `RELN` `SKIL` `SITU` `QUST` `POLI` `ROUT` `ANML` `PSLT` `DIRV` `STND` `SCHD` | Chronicle §6 tables (contract, hashed) | world | §15.2 (decided or staged) |
 | `JRNL` | Chronicle journal of external input since the last keyframe | world | §15.3 |
 | `KEYF` | Chronicle decadal keyframes, `DLT2` | world | §15.2 (staged) |
 | `VOXD` | VoxelWorld edits per 64³ section | world | §15.3 (staged) |
 | `BUBL` | Bubble: `ACTR` actors, `BLAM` blame table, `MATR` MatterSim, `MNST` monster AI, `STLH` stealth and pickpocket, `PSTR` local person store | world, sectioned by subsystem | §15.2 (staged); section split proposed |
-| `LDGR` | per-player item ledgers (CRAFTING §13) | **per slot** | §15.2 (staged) |
+| `LDGR` | per-player item ledgers (CRAFTING §13) | **per slot** | §15.2 (staged); since 2026-12-21 also `quickbar` (7 cells, written only when something stands on it) and off-body containers with a `place` (home chest `chest.*`, heaps `ground.*`) |
 | `PLYR` | per-player UI: quest log, notes, map marks, recipes, dialogue memory, player-scope knob values | **per slot** | §15.2 (staged) |
 | `QDIR` | quest director bindings, beat engine, density director | mixed | proposed |
 | `DUNG` | dungeon mechanics per dungeon site (gates, keys, puzzles, traps, ladders) | mixed | proposed |
@@ -414,7 +414,7 @@ folders) to a chunk.
 | `game/world/dungeons/dungeon_grammar.gd` | `none:plan-cache` | - | §15.4 deterministic dungeon plan cache |
 | `game/world/dungeons/mission_graph.gd` | `none:plan-cache` | - | §15.4 deterministic M5 MissionGraph plan cache |
 | `game/world/dungeons/dungeon_mechanics.gd` | `DUNG` | mixed | shared dungeon mechanism states (255) + per-slot keyrings/discoveries |
-| `game/world/dungeons/dungeon_barrow_save.gd` | `DUNG` | mixed | WS8b valley adapter "barrow": the Hollowbone Barrow's occupant faction (255: alive/dead, hp, coarse cell, facing, loot taken, skeleton rise; lair silk/straw/ash cells) + per-slot kills and hoards taken; staged until ValleyWorld mounts the barrow. WS8c (schema 2; 1 still loads): + per lair its flame cells, fuel cells alight, whole-degree temperatures of non-ambient cells and the spell's focus; + per occupant its awareness (awake, quarry slot, hurt-by slot, AI state, aggro x1000, last sight in whole cells); a load whose save has no barrow resets it to the fresh faction |
+| `game/world/dungeons/dungeon_barrow_save.gd` | `DUNG` | mixed | WS8b valley adapter "barrow": the Hollowbone Barrow's occupant faction (255: alive/dead, hp, coarse cell, facing, loot taken, skeleton rise; lair silk/straw/ash cells) + per-slot kills and hoards taken; staged until ValleyWorld mounts the barrow. WS8c (schema 2; 1 still loads): + per lair its flame cells, fuel cells alight, whole-degree temperatures of non-ambient cells and the spell's focus; + per occupant its awareness (awake, quarry slot, hurt-by slot, AI state, aggro x1000, last sight in whole cells); a load whose save has no barrow resets it to the fresh faction. Schema 4 (12-22, the halls widened; 1 to 3 still load): an older save keeps who lives, their health and their loot, and puts them at their places in the new halls; a player saved where a level has no floor now stands at its entrance (`ValleyWorld.dungeon_stand_ok`) |
 | `game/world/dungeons/site/site_dungeon_save.gd` | `DUNG` | mixed | cloud K site dungeons, GameSession subsystem "site_dungeons" beside "barrow" (schema 1): 255 keyed by site id: locks opened, secret doors opened, traps sprung, reward rooms emptied, packs slain (`level/room/species`), shortcut opened, boss slain, cleared; per slot keyed by site id: keys taken, secrets found, rewards taken, packs slain, levels visited, errand stage (`""`/`open`/`done`). Sorted sets, whole numbers and strings only; a bad section is refused without touching the state. Registered only when the region is on (docs/slice/site-dungeons/WIRING.md 1); with it off nothing is written |
 | `game/world/dungeons/site/site_dungeon_save.gd` | `DUNG` | mixed | site dungeons adapter "site_dungeons" (schema 1, canonical JSON, no `var_to_bytes`): 255 = per site id the locks opened, secret doors opened, shortcut opened, traps sprung, reward rooms emptied, packs slain, boss slain, cleared; per slot = per site id the keys taken, secrets found, levels visited, rewards taken, packs slain and the errand stage (`""`/`open`/`done`); docs/slice/site-dungeons/STORY.md |
 | `game/world/dungeons/site/site_dungeon_record.gd` | `none:plan-cache` | - | frozen site dungeon record (plan input) normalised from a world site row; regenerated from the world records, never saved |
@@ -462,12 +462,17 @@ folders) to a chunk.
 | `game/tools/golden/oracle.gd` | `none:tooling` | - | |
 | `game/core/load_trace.gd` | `none:debug-log` | - | b-load: in-memory per-phase load timing trace (`snapshot()`) |
 | `game/rig/figure/tools/face_board.gd` | `none:tooling` | - | People lane: a picture tool; writes a sheet of faces to the path given on its command line |
+| `game/tools/combat_anim/pose_dump.gd` | `none:tooling` | - | weapons lane: joint positions of a pose, binary dump to compare two trees |
+| `game/tools/perf/title_save_notice.gd` | `none:tooling` | - | perf: plants a damaged save in a folder of its own and photographs the title |
 | `game/tools/perf/shipped_bake.gd` | `none:tooling` | - | P1 perf: writes the shipped caches' `manifest.json` at export (run by `tools/perf/bake_shipped_cache.gd` from `tools/ci/shipped_cache_check.sh`, and by `tests/prod_perf/test_shipped_cache_fresh.gd`) |
 | `game/tools/perf/load_digest_probe.gd` | `none:tooling` | - | b-load: load digest probe writing JSON report |
 | `game/tools/perf/loaded_scripts_probe.gd` | `none:tooling` | - | b-load: loaded scripts probe writing text report |
 | `game/tools/perf/draw_call_report.gd` | `none:tooling` | - | cloud D: headless draw-call report, JSON to the path in `DRAW_CALL_JSON` (docs/slice/b1/DRAW_CALLS.md) |
 | `game/tools/perf/visual_digest_probe.gd` | `none:tooling` | - | cloud D: digest of what the overworld draws; node lines as text to the path in `VISUAL_DIGEST_DUMP`, to compare two runs |
 | `game/tools/perf/settlement_draw_calls.gd` | `none:tooling` | - | cloud D: settlement views' draw calls by source, before and after, JSON report (docs/slice/b1/DRAW_CALLS.md section 10) |
+| `game/world/settlement/tools/tier_frames.gd` | `none:tooling` | - | worldgen: `dump=` writes the parts of a run's towns, for town_lab.gd to grow into the craft cache before pictures |
+| `game/world/settlement/tools/town_lab.gd` | `none:tooling` | - | worldgen: plans of real Chronicle places as JSON, for tools/worldgen/town_plan_draw.py |
+| `game/world/worldgen/tools/site_plans_dump.gd` | `none:tooling` | - | worldgen: a Chronicle's site plans as JSON (settlement/tests/site_plans.json) |
 | `game/tools/visual_audit/capture_contact_sheet.gd` | `none:tooling` | - | |
 | `game/tools/visual_audit/draw_call_calibration.gd` | `none:tooling` | - | |
 | `game/tools/visual_audit/door_perf.gd` | `none:tooling` | - | P1 perf: doors.json and frames under its out= folder; scratch saves under it (--saves-root), never the player's |
@@ -486,6 +491,7 @@ folders) to a chunk.
 | `game/tools/visual_audit/ws3_talk_frames.gd` | `none:tooling` | - | WS3 frames: the S09 measures beside the PNGs |
 | `game/tools/visual_audit/talk_face_frames.gd` | `none:tooling` | - | talk-face frames: the facing / hold measures beside the PNGs |
 | `game/tools/walkability.gd` | `none:tooling` | - | |
+| `game/tools/ui_plates/dump_models.gd` | `none:tooling` | - | ui lane: the models and pages the plate engraver draws from, written as JSON under its out= folder; no player data |
 | `spikes/chronicle_view/hash_check.gd` | `none:tooling` | - | |
 | `spikes/chronicle_view/main.gd` | `none:tooling` | - | captures |
 | `spikes/cottages/tools/gates.gd` | `none:tooling` | - | |

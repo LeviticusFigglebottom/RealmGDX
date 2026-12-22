@@ -5,7 +5,8 @@ shader_type spatial;
 //
 // One animal: skinned by a skeleton, coat and tint per instance. A herd (`crowd`): one MultiMesh whose every animal
 // is posed on its own from `clip_tex`, the species' clips sampled into a texture (rows: samples; three texels a bone).
-// INSTANCE_CUSTOM = (phase a, phase b, blend a to b, clip a + 16 * clip b + 256 * coat), COLOR.rgb = the tint.
+// INSTANCE_CUSTOM = (phase a, phase b, blend a to b, clip a + 16 * clip b + 256 * coat), COLOR.rgb = the tint,
+// COLOR.a = 1 less how far this one is faded for the lens (ActorFader).
 render_mode diffuse_lambert, specular_schlick_ggx, cull_back;
 
 #include "res://shaders/include/clouds.gdshaderinc"
@@ -17,6 +18,7 @@ uniform int samples = 32;
 uniform int loop_mask = 0;
 uniform float glow_energy = 1.7;
 uniform float rim = 0.0;         // how far the sky pales the edges that face it: a share of the light there is, never a glow
+uniform bool crisp_cut = false;  // looks share a mesh: what a coat cuts is cut in the full picture, not only in its far mipmaps
 uniform float eye_shine = 0.0;   // eyes give a little light back to whoever they look at
 instance uniform float coat_layer = 0.0;
 instance uniform vec3 tint = vec3(1.0);
@@ -26,6 +28,7 @@ varying vec3 world_pos;
 varying flat float kind;
 varying flat float layer;
 varying flat vec3 tinted;
+varying flat float ghost;
 varying float v_sheen;
 varying float v_spec;
 varying float v_rough;
@@ -51,6 +54,7 @@ void vertex() {
 	kind = UV2.y;
 	layer = coat_layer;
 	tinted = tint;
+	ghost = fade;
 	if (crowd) {
 		int code = int(INSTANCE_CUSTOM.w + 0.5);
 		int bone = int(UV2.x + 0.5);
@@ -62,20 +66,21 @@ void vertex() {
 		NORMAL = normalize(mat3(m) * NORMAL);
 		layer = float(code >> 8);
 		tinted = COLOR.rgb;
+		ghost = max(fade, 1.0 - COLOR.a);
 	}
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
 void fragment() {
-	if (fade > 0.001 && !IN_SHADOW_PASS) {
+	if (ghost > 0.001 && !IN_SHADOW_PASS) {
 		const mat4 bayer = mat4(vec4(0.0, 12.0, 3.0, 15.0), vec4(8.0, 4.0, 11.0, 7.0), vec4(2.0, 14.0, 1.0, 13.0), vec4(10.0, 6.0, 9.0, 5.0));
 		ivec2 cell = ivec2(FRAGCOORD.xy) & ivec2(3);
-		if (fade > (bayer[cell.x][cell.y] + 0.5) / 16.0) {
+		if (ghost > (bayer[cell.x][cell.y] + 0.5) / 16.0) {
 			discard;
 		}
 	}
 	vec4 c = texture(coats, vec3(UV, layer));
-	if (c.a < 0.5) {
+	if (c.a < 0.5 || (crisp_cut && textureLod(coats, vec3(UV, layer), 0.0).a < 0.5)) {
 		discard;
 	}
 	int k = int(kind + 0.5);

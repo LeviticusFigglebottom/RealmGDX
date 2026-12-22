@@ -94,6 +94,9 @@ func _fname() -> String:
 
 func _spell_select(lv: LivingValley) -> void:
 	var sc: ValleySpellCaster = lv._valley_spells()
+	lv.action_equip_weapon_in_slot(4, "spell_staff", "steel", "")      # a caster's bar: the staff on 4, his spells on 5 to 7
+	for sp: String in ValleyGear.SPELLS:
+		lv.valley_gear.gear.quick_spell(sp)
 	lv.action_select_spell(0)
 	var i0 := int(sc.selection.get(lv.local_slot, -1))
 	await _pad(JOY_BUTTON_DPAD_RIGHT)

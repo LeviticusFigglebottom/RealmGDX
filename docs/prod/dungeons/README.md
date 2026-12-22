@@ -16,8 +16,8 @@ A level is built as before (plan, builder, walk lint). This lane added what the 
   mushrooms, trophy poles, roots. Flooded: broken columns, boats, lit weed. Lava: falls, obsidian, fissures. Lair: ribs, skulls.
 - **Motion** (`valley_site_dungeon_fx.gd`): flames in one MultiMesh, flicker, beams, falling water, sparks, motes.
 - **Foes**: every pack stands in the room it was planned for (`ValleySiteDungeons.layout_of`; the barrow's placer had put each species
-  in one room) and has a body. `MonsterForms` (`data/monsters/forms.json`, 48 species) builds the ones without a hand-made rig: before
-  it bandits, wights, cults, trolls and golems fought **unseen**, because the bestiary skips a species whose rig does not build.
+  in one room) and has a body: the creature kit's (`data/creatures/<id>.json`, docs/prod/creatures/README.md), one draw call a species.
+  Before it bandits, wights, cults, trolls and golems fought **unseen**. (This lane's own stand-ins, `MonsterForms`, are gone.)
 - **Traps bite** (`LivingValley.SITE_TRAPS`): a tread springs the plate; the interact key makes it safe. Open lava burns. Neither kills.
 - The level is drawn in 128-voxel pieces of merged mesh: about half the vertices, what is behind the lens is not drawn, and an opened
   lock redraws one piece.
@@ -37,20 +37,34 @@ Its skeletons were finished but only tools and tests mounted them. They are now 
 
 ## Tools (all under `game/tools/visual_audit/`)
 `dungeon_kind_frames.gd` (every kind in the living valley; `walk=<s>` walks a level by real input, `kinds=home` the barrow),
-`spell_form_frames.gd`, `s10_spell_frames.gd`, `monster_forms_sheet.gd`, `scenes_lane_frames.gd playthrough play_s=<s>`.
+`spell_form_frames.gd`, `s10_spell_frames.gd`, `scenes_lane_frames.gd playthrough play_s=<s>`.
 
 ## Release check
 The exported flow probe has a `player_keys` step: no developer key on Controls, F12 silent.
 
+## Room to fight (12-22; sizes and reasons in `SPACE.md`)
+- `DungeonSpace` holds the sizes and the check. The site kinds take theirs from `kinds.json` (pitch, room_half, corridor_w) and
+  `site_rules.json` (side_w, boss_half, max_level_xz); `SiteLayouts` marks the main way (`edge.main`), lines the boss's room up with it, and
+  keeps one crawl a level. `BarrowHalls.widen` gives the Hollowbone Barrow the same sizes. Its flooded crypt has an island to fight on.
+- Props, water, lava and columns keep off `rm.clear`, the floor a room is fought on; two columns always leave a man room between them.
+- Square rooms are laid in whole stones before the ways are cut (`_lay_room`): a voxel at a time this was most of a level's build.
+- Levels are built ahead: from 180 m off a mouth, and behind the ways out of the level he is in (`ValleySiteDungeons.look_ahead`).
+- Light grows with the room (`SiteDungeonLights`): tuned from frames of the widened rooms.
+- Saves: barrow schema 4 sends its creatures to their places in the new halls; a player saved where there is no floor now stands at the entrance.
+
+## Softer than voxels
+Banners are cloth, chains are links, webs are spun (`dungeon_soft.gdshader`, `ValleySiteDungeonFx`). Each spell school has a body of its own
+(`SpellBody`): flame, ice, lightning, water, stone, tendrils, light; the cubes are what flies off it.
+
 ## Pictures
 `frames/`: `kinds_a.jpg`, `kinds_b.jpg` (the thirteen kinds), `spell_forms_moving.jpg`, `spell_forms_standing.jpg` (columns: the seven
-schools), `s10_sheet.jpg` (the burning house and the composed casts), `walk_barrow_and_home.jpg`, `vault_playthrough.jpg`, `monster_forms.jpg`.
+schools), `s10_sheet.jpg` (the burning house and the composed casts), `walk_barrow_and_home.jpg`, `vault_playthrough.jpg`.
 
 ## Known wrong
 - Burnt remains fall into large striped heaps (MatterSim keeps their volume).
 - Residents sit calmly beside a burning house (people lane).
-- The vault's panels read as consoles (UI lane).
-- A level that was not prefetched takes 1 to 5 s to build (perf lane).
-- `test_ws8c_barrow_fire_save` F6: its "old save without DUNG" always holds DUNG now, because `SiteDungeonSave` writes the same chunk.
-  Both resets it guards still pass; the test needs to leave out that subsystem too.
-- Grand audit G34: the sight line from the inn's door to the gibbet cage is blocked (`los_clear=false`).
+- The vault's hall has 7.9 m clear in its voxels, but the altar, a scene of its own, stands in that floor. At the altar the two pillars frame the lens.
+- The gaol approach is 1.6 m wide: the hall's wall and the collapsed tunnel are right behind its sides.
+- The interior view's cut-away took a whole wall in one frame (camera lane, requests/weapons.md).
+- Houses have about 2 m of clear floor (worldgen lane, requests/worldgen.md).
+- A level that was not built ahead takes some 2 to 9 s on a loaded PC; lava and flooded depths are the slowest (requests/perf.md).

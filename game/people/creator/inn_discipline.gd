@@ -61,18 +61,16 @@ static func mount(player_actor: RigActor, slot_id: int) -> InnDiscipline:
 
 
 func equip(creator: Dictionary) -> void:
-	_loadout = WeaponLoadoutController.new(slot)
-	if CreatorJourney.apply_loadout(_loadout, creator) == 0:
-		return
+	_loadout = SceneGear.loadout(SceneGear.for_slot(slot))
 	var st := _loadout.get_active_loadout()
 	var mv := _loadout.get_active_moveset()
 	archetype = String(st.get("archetype", ""))
 	tier = String(st.get("material_tier", "iron"))
 	shield = String(st.get("shield_kind", ""))
-	var fam: StringName = &"heavy" if int(mv.get("hands", 1)) >= 2 else &"blade"
+	var fam := SceneGear.family_of(_loadout)
 	actor.family = fam
 	if actor.fsm != null:
-		actor.fsm.family = fam
+		actor.fsm.family = fam if fam != &"" else &"blade"
 	if actor.anim != null:
 		actor.anim.family = fam
 		actor.anim.bow_draw_weight = 0.0

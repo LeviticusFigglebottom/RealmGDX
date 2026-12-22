@@ -158,6 +158,7 @@ func _region_on() -> void:
 	lv.player_actor.rotation.y = lv.player_actor.face_yaw
 	var kind := String(lv.interact_target().get("kind", ""))
 	lv.action_context_interact()
+	await _through_door(lv)
 	await _frames(20)
 	var inside := lv.player_actor.global_position
 	_ok(rel and kind == "dungeon_mouth" and lv._in_dungeon and ValleyWorld.dungeon_slot_at(inside) == slot and inside.distance_to(entry) < 2.0,
@@ -317,6 +318,39 @@ func _region_on() -> void:
 				and vw.ensure_dungeon(lslot) == sd.state(lslot).node and ValleyWorld.dungeon_slot_at(r.at as Vector3) == lslot,
 			"SM6 slot %d link %s: level %d -> %d (floor %.2f m under the stand point) and back (%.2f m)" % [lslot, link_id, lv0, lv1, gap2, gap3])
 
+	# SM12: a stair taken before its level is built: the call comes straight back, the level is built on a worker and
+	# assembled in steps while the hold waits, and the player stands on it afterwards. Nothing is built in the call.
+	if lslot > 0:
+		sd._drain(lslot)
+		var was := int(sd.state(lslot).level)
+		var stood := lv.player_actor.global_position
+		var was_in := lv._in_dungeon
+		var tgt := sd.link_target(lslot, link_id)
+		vw.teleport_player(lv.player_actor, sd._stand_world(lslot, ((sd.state(lslot).built as Dictionary).link_points as Dictionary)[link_id] as Vector3i))
+		lv._in_dungeon = true
+		await _frames(2)
+		sd._drain(lslot)
+		sd.step_ms.clear()
+		var used := sd.nearest_use(lslot, lv.player_actor.global_position)
+		var tc := Time.get_ticks_usec()
+		var took := lv.site_dungeon_interact()
+		var call_ms := (Time.get_ticks_usec() - tc) / 1000.0
+		var waiting := SiteDescent.is_waiting(lv)
+		var worst := 0.0
+		var t12 := Time.get_ticks_msec()
+		while SiteDescent.is_waiting(lv) and Time.get_ticks_msec() - t12 < 60000:
+			await process_frame
+		for sk: String in sd.step_ms:
+			worst = maxf(worst, float(sd.step_ms[sk][2]))
+		await _frames(3)
+		print("     stair %s: the call %.1f ms, held %d ms, steps %s" % [str(used), call_ms, Time.get_ticks_msec() - t12, str(sd.step_ms)])
+		_ok(took and waiting and int(sd.state(lslot).level) == int(tgt.level) and was != int(tgt.level) and _floor_under(vw, lv.player_actor.global_position) < 1.5,
+			"SM12 a stair taken before its level is built waits for it and arrives (level %d -> %d, worst step %.1f ms)" % [was, int(sd.state(lslot).level), worst])
+		sd.take_link(lslot, link_id)
+		sd._drain(lslot)
+		lv._in_dungeon = was_in
+		vw.teleport_player(lv.player_actor, stood)
+
 	# SM11: a site level's pools hold water (swim, drown, wet feet), edge to edge; a dry floor reads dry
 	var wet_slot := -1
 	var pool: Dictionary = {}
@@ -350,6 +384,42 @@ func _region_on() -> void:
 		_ok(sd.state(wet_slot).get("water_field", null) != null and is_finite(got_y) and absf(got_y - want_y) < 0.01 and not is_finite(dry_y),
 			"SM11 slot %d's pool in %s holds water at its centre (y %.3f, want %.3f); a stride past its rim reads dry" % [wet_slot, String(pool.get("room", "")), got_y, want_y])
 
+	# SM14: nobody waits at a door: the levels behind the ways out of this one are built on workers while he is in it
+	if lslot > 0:
+		var sts: Dictionary = sd.state(lslot)
+		var here := int(sts.level)
+		sd.prefetch_links(lslot, vw.dungeon_entry(lslot).origin, 1000.0)
+		var next := -1
+		var by := ""
+		for id: String in (sts.built as Dictionary).get("link_points", {}):
+			var t := sd.link_target(lslot, id)
+			if not t.is_empty():
+				next = int(t.level)
+				by = id
+		for _i in 1800:
+			if sd.is_ready(lslot, next):
+				break
+			await process_frame
+		var ready := next >= 0 and sd.is_ready(lslot, next) and int(sd.state(lslot).level) == here
+		var t0 := Time.get_ticks_msec()
+		var r := sd.take_link(lslot, by)
+		var took := Time.get_ticks_msec() - t0
+		_ok(ready and bool(r.ok) and int(r.level) == next, "SM14 the level behind the stair was built ahead of him; going down took %d ms on the main thread" % took)
+		sd.take_link(lslot, by)
+
+	# SM13: a save from before a level changed its shape: where he stood there is rock now, so he stands at its entrance;
+	# where there is still floor he stays (the barrow's slot and a site's)
+	var kept := true
+	var moved := true
+	for s13: int in [0, wet_slot]:
+		var door13: Vector3 = vw.dungeon_entry(s13).origin
+		var bad13 := ValleyWorld.dungeon_origin(s13) + Vector3(0.0, 0.2, 0.0)          # bedrock under every level
+		kept = kept and vw.dungeon_stand_ok(door13)
+		moved = moved and not vw.dungeon_stand_ok(bad13)
+		var r13 := vw.restore_place({"pos": [bad13.x, bad13.y, bad13.z], "x": bad13.x, "y": bad13.y, "z": bad13.z, "pos_mm": [roundi(bad13.x * 1000), roundi(bad13.y * 1000), roundi(bad13.z * 1000)]}, 0)
+		moved = moved and bool(r13.ok) and (r13.pos as Vector3).distance_to(door13) < 0.01
+	_ok(kept and moved, "SM13 a player saved where the level has rock now stands at its entrance; on a floor he stays (kept %s, moved %s)" % [kept, moved])
+
 	# SM7: the barrow
 	_ok(vw.ensure_dungeon(0) == barrow_root and vw.dungeon_built == barrow_built and not barrow_root.has_meta(&"site_id")
 			and barrow_root.get_child_count() - _site_kids(barrow_root) == barrow_kids,
@@ -366,7 +436,12 @@ func _region_on() -> void:
 	var had := _loose(vw)
 	sd.clear()
 	await process_frame
+	# a block the pager's workers are making just now is nobody's yet; it is somebody's a moment later. A leak stays.
 	var left := _new_loose(vw, had)
+	var t_loose := Time.get_ticks_msec()
+	while not left.is_empty() and Time.get_ticks_msec() - t_loose < 8000:
+		await process_frame
+		left = _new_loose(vw, had)
 	_ok(sd.slots.is_empty() and left.is_empty() and _site_kids(barrow_root) == 0,
 		"SM8 unmounting every level leaves no site node and no orphan %s" % ", ".join(left))
 	# ... and the count still sees one: a level's node let go without its free, and a stray that only bears the name of the
@@ -441,3 +516,10 @@ func _region_off() -> void:
 			"SM9 no site levels with the region off; the barrow stands")
 	await _drop(lv)
 	OS.set_environment("REALM_REGION", "")
+
+
+## The door's hold (SiteDescent): a level still building when the key is pressed is gone into when it stands.
+func _through_door(lv: Node) -> void:
+	var t0 := Time.get_ticks_msec()
+	while SiteDescent.is_waiting(lv) and Time.get_ticks_msec() - t0 < 60000:
+		await process_frame

@@ -358,7 +358,7 @@
     },
     {
       "id": "spell_slot_1",
-      "label": "Spell Slot 1 (Flame)",
+      "label": "Quick Slot 5",
       "group": "magic",
       "context": "world",
       "default_keys": ["KEY_5"],
@@ -366,11 +366,11 @@
       "mode": "press",
       "allow_toggle": false,
       "remappable": true,
-      "doc": "Select quick spell slot 1 (Flame in M2 Inn; replaces raw KEY_4 in inn_evening.gd; gamepad selects via spell_radial)."
+      "doc": "Quick bar cell 5 (QuickBar): like cells 1 to 4, anything the player put there; a character who knows Flame starts with it here. In the inn, which has no quick bar, it readies Flame. A controller readies spells with spell_radial."
     },
     {
       "id": "spell_slot_2",
-      "label": "Spell Slot 2 (Tide)",
+      "label": "Quick Slot 6",
       "group": "magic",
       "context": "world",
       "default_keys": ["KEY_6"],
@@ -378,11 +378,11 @@
       "mode": "press",
       "allow_toggle": false,
       "remappable": true,
-      "doc": "Select quick spell slot 2 (Tide in M2 Inn; replaces raw KEY_5 in inn_evening.gd; gamepad selects via spell_radial)."
+      "doc": "Quick bar cell 6 (QuickBar): like cells 1 to 4, anything the player put there; a character who knows Tide starts with it here. In the inn, which has no quick bar, it readies Tide. A controller readies spells with spell_radial."
     },
     {
       "id": "spell_slot_3",
-      "label": "Spell Slot 3 (Storm)",
+      "label": "Quick Slot 7",
       "group": "magic",
       "context": "world",
       "default_keys": ["KEY_7"],
@@ -390,7 +390,7 @@
       "mode": "press",
       "allow_toggle": false,
       "remappable": true,
-      "doc": "Select quick spell slot 3 (Storm in M2 Inn; replaces raw KEY_6 in inn_evening.gd; gamepad selects via spell_radial)."
+      "doc": "Quick bar cell 7 (QuickBar): like cells 1 to 4, anything the player put there; a character who knows Storm starts with it here. In the inn, which has no quick bar, it readies Storm. A controller readies spells with spell_radial."
     },
     {
       "id": "spell_radial",
@@ -1065,8 +1065,20 @@
       "doc": "Switch the lock to the nearest target on the right. A mouse or right-stick flick does the same; the key is for players who want one."
     },
     {
+      "id": "use_quick_item",
+      "label": "Use Quick Item",
+      "group": "combat",
+      "context": "world",
+      "default_keys": ["KEY_EQUAL"],
+      "gamepad": "JOY_BUTTON_DPAD_UP",
+      "mode": "press",
+      "allow_toggle": false,
+      "remappable": true,
+      "doc": "Uses the first food, drink or dressing on the quick bar: a dressing or a draught first when hurt, food first when not (QuickBar.first_use). For a controller, whose number keys are elsewhere."
+    },
+    {
       "id": "weapon_slot_1",
-      "label": "Weapon Slot 1",
+      "label": "Quick Slot 1",
       "group": "combat",
       "context": "world",
       "default_keys": ["KEY_1"],
@@ -1074,11 +1086,11 @@
       "mode": "press",
       "allow_toggle": false,
       "remappable": true,
-      "doc": "Draw the weapon in loadout slot 1 (WeaponLoadoutController). Changes the slot only, never the stance. On a controller: back paddle 1; pads without paddles step through the slots with Swap Weapon (D-Left)."
+      "doc": "Quick bar cell 1 (QuickBar, PlayerGear.press): whatever the player put there. A weapon comes to hand, or is put away when it is already there; a shield goes on or off the arm; food, drink and dressings are used; a spell is readied. On a controller: back paddle 1; pads without paddles step through the weapons with Swap Weapon (D-Left) and use food and dressings with Use Quick Item (D-Up)."
     },
     {
       "id": "weapon_slot_2",
-      "label": "Weapon Slot 2",
+      "label": "Quick Slot 2",
       "group": "combat",
       "context": "world",
       "default_keys": ["KEY_2"],
@@ -1086,11 +1098,11 @@
       "mode": "press",
       "allow_toggle": false,
       "remappable": true,
-      "doc": "Draw the weapon in loadout slot 2 (WeaponLoadoutController). Changes the slot only, never the stance. On a controller: back paddle 2; pads without paddles step through the slots with Swap Weapon (D-Left)."
+      "doc": "Quick bar cell 2 (QuickBar, PlayerGear.press): whatever the player put there. A weapon comes to hand, or is put away when it is already there; a shield goes on or off the arm; food, drink and dressings are used; a spell is readied. On a controller: back paddle 2; pads without paddles step through the weapons with Swap Weapon (D-Left) and use food and dressings with Use Quick Item (D-Up)."
     },
     {
       "id": "weapon_slot_3",
-      "label": "Weapon Slot 3",
+      "label": "Quick Slot 3",
       "group": "combat",
       "context": "world",
       "default_keys": ["KEY_3"],
@@ -1098,11 +1110,11 @@
       "mode": "press",
       "allow_toggle": false,
       "remappable": true,
-      "doc": "Draw the weapon in loadout slot 3 (WeaponLoadoutController). Changes the slot only, never the stance. On a controller: back paddle 3; pads without paddles step through the slots with Swap Weapon (D-Left)."
+      "doc": "Quick bar cell 3 (QuickBar, PlayerGear.press): whatever the player put there. A weapon comes to hand, or is put away when it is already there; a shield goes on or off the arm; food, drink and dressings are used; a spell is readied. On a controller: back paddle 3; pads without paddles step through the weapons with Swap Weapon (D-Left) and use food and dressings with Use Quick Item (D-Up)."
     },
     {
       "id": "weapon_slot_4",
-      "label": "Weapon Slot 4",
+      "label": "Quick Slot 4",
       "group": "combat",
       "context": "world",
       "default_keys": ["KEY_4"],
@@ -1110,7 +1122,7 @@
       "mode": "press",
       "allow_toggle": false,
       "remappable": true,
-      "doc": "Draw the weapon in loadout slot 4 (WeaponLoadoutController). Changes the slot only, never the stance. On a controller: back paddle 4; pads without paddles step through the slots with Swap Weapon (D-Left)."
+      "doc": "Quick bar cell 4 (QuickBar, PlayerGear.press): whatever the player put there. A weapon comes to hand, or is put away when it is already there; a shield goes on or off the arm; food, drink and dressings are used; a spell is readied. On a controller: back paddle 4; pads without paddles step through the weapons with Swap Weapon (D-Left) and use food and dressings with Use Quick Item (D-Up)."
     },
     {
       "id": "open_companions",

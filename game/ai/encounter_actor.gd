@@ -44,7 +44,7 @@ var _lunge_left := 0.0
 
 
 ## Builds the body in its kit with its weapon in hand. `desc` is NpcAssembler.build_rig_desc(look).
-func setup_fighter(desc: Dictionary, p_style: RigStyle, arch: String, tier: String, shield_kind: String, id: int) -> void:
+func setup_fighter(desc: Dictionary, p_style: RigStyle, arch: String, tier: String, shield_kind: String, id: int, weapon_id := "") -> void:
 	standalone = false
 	archetype = arch
 	setup(desc, p_style, RigBake.material(), null, &"", id)
@@ -59,7 +59,8 @@ func setup_fighter(desc: Dictionary, p_style: RigStyle, arch: String, tier: Stri
 	family = fam
 	fsm.family = fam
 	anim.family = fam
-	weapon = WeaponKit.make_archetype(arch, tier)
+	# (items lane) the thing in his hand is his own kind of it: a pitchfork is fought with as a spear and looks like a fork
+	weapon = WeaponMeshFactory.build_item(WeaponMeshFactory.model_of(weapon_id, arch) if weapon_id != "" else "", arch, tier)
 	if weapon != null:
 		rig.hold(&"weapon_r", weapon)
 	if not shield_kind.is_empty():

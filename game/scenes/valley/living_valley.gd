@@ -56,6 +56,9 @@ const DEV_SHORTCUT_ARG := "--dev-shortcuts"
 @export var prefs_dir := ""
 ## Enable host AutosaveManager rotating ring (disabled automatically in --test-sweep / --check-boot).
 @export var enable_autosave := true
+## P1 perf: an autosave is read off the session at once and written on a worker, so play does not stop for it. Off in
+## headless runs: their checks read the file the moment the call returns (test_autosave_background covers the worker).
+var autosave_behind_play := DisplayServer.get_name() != "headless"
 ## Opt-in toggle for legacy village-square booth props (false by default for a clean Belorgard Village Green).
 @export var show_legacy_kiosk_props := false
 
@@ -80,6 +83,7 @@ var wilderness_sites: ValleyWildernessSites = null
 var last_wilderness_receipt: Dictionary = {}
 var combat_encounters: ValleyCombatEncounters = null
 var weapon_loadout: WeaponLoadoutController = null
+var valley_gear: ValleyGear = null   # items lane: the slot's things in this scene (ledger -> hands, body, quick bar)
 var weapon_trail_vfx: WeaponTrailVfx = null
 var player_projectiles_root: Node3D = null
 var graphics_quality_summary: Dictionary = {}
@@ -286,6 +290,8 @@ func journey_state() -> Dictionary:
 		var op_preset := session.opening_preset_id()
 		if op_preset != "":
 			out["opening_preset"] = op_preset
+		if valley_gear != null and is_instance_valid(valley_gear) and valley_gear.ledger() != null:
+			SceneGear.remember(local_slot, valley_gear.ledger().to_slot_save_dict(local_slot))
 		if session.journey.get("creator") is Dictionary:
 			out["creator"] = (session.journey["creator"] as Dictionary).duplicate(true)
 		if session.journey.get("experience") is Dictionary:
@@ -701,6 +707,7 @@ func prepare_for_teardown() -> void:
 	if is_inside_tree() and get_tree() != null and get_tree().paused:
 		get_tree().paused = false
 
+	AutosaveManager.settle_all()          # P1 perf: a save being written behind play is on disk before this valley goes
 	if autosave_manager != null and autosave_manager.autosave_completed.is_connected(_on_autosave_completed):
 		autosave_manager.autosave_completed.disconnect(_on_autosave_completed)
 
@@ -786,6 +793,9 @@ func prepare_for_teardown() -> void:
 	combat_encounters = null
 	combat_sys = null
 	weapon_loadout = null
+	if valley_gear != null and is_instance_valid(valley_gear):
+		valley_gear.free()
+	valley_gear = null
 	_equipped_world_weapon = null
 	_equipped_world_shield = null
 	_equipped_vm_weapon = null
@@ -1080,6 +1090,7 @@ func _bind_road_encounters() -> void:
 		"world": world,
 		"session": session,
 		"item_ledger": session.m9_world.item_ledger if (session != null and session.m9_world != null) else null,
+		"gear_host": valley_gear,
 		"sound_bank": sound_bank,
 		"audio_bridge": audio_bridge,
 		"caption_strip": caption_strip,
@@ -1104,6 +1115,7 @@ func _bind_wilderness_sites() -> void:
 		"world": world,
 		"session": session,
 		"item_ledger": session.m9_world.item_ledger if (session != null and session.m9_world != null) else null,
+		"gear_host": valley_gear,
 		"sound_bank": sound_bank,
 		"audio_bridge": audio_bridge,
 		"caption_strip": caption_strip,
@@ -1511,7 +1523,8 @@ func _spawn_local_player() -> void:
 	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	# The hero is the villagers' body at the villagers' size (scale 1.0), dressed in voxels (GearLayers).
 	# P5: the character the player made (journey.creator; today's soldier hero without one).
-	var hero_desc: Dictionary = CreatorJourney.hero_desc(session_config, local_slot, session)
+	_ensure_gear()
+	var hero_desc: Dictionary = valley_gear.spawn_desc(CreatorJourney.hero_desc(session_config, local_slot, session))
 	player_actor = RigWorld.spawn_actor(world, spawn_w, PI, mat, glow, hero_desc, &"", 1001 + local_slot)
 	player_actor.slot = local_slot
 	world.add_player_body(player_actor)
@@ -1571,7 +1584,11 @@ func _lock_on_candidates(p_slot: int = 0) -> Array:
 		return df.get_lock_on_candidates(p_slot) if df != null else []
 	if combat_encounters == null or not is_instance_valid(combat_encounters):
 		return []
-	return combat_encounters.get_lock_on_candidates(p_slot)
+	var rows := combat_encounters.get_lock_on_candidates(p_slot)
+	var wf := _wild_foes()
+	if wf != null:
+		rows = rows + wf.get_lock_on_candidates(p_slot)
+	return rows
 
 
 ## WS8: the barrow's occupants while the player is inside the dungeon, else null.
@@ -1581,20 +1598,35 @@ func _dungeon_foes() -> DungeonBestiary:
 	return world.bestiary_at(player_actor.global_position)   # a site level's own occupants in its slot, else the barrow's
 
 
+## The monsters' lair of the open country the player has to do with (WildMonsters), or null.
+func _wild_foes() -> WildBestiary:
+	if _in_dungeon or world == null or player_actor == null or world.wild_monsters == null or not is_instance_valid(world.wild_monsters):
+		return null
+	return world.wild_monsters.foes_at(player_actor.global_position)
+
+
 ## WS8: what the player's blows resolve against: the barrow's occupants inside the dungeon, the valley's
 ## encounters outside. Both answer get_lock_on_candidates and apply_player_melee_hit the same way.
 func _melee_foes() -> Variant:
 	if _in_dungeon:
 		return _dungeon_foes()
-	return combat_encounters if (combat_encounters != null and is_instance_valid(combat_encounters)) else null
+	var ce_ok := combat_encounters != null and is_instance_valid(combat_encounters)
+	var wf := _wild_foes()
+	if wf != null and not (ce_ok and combat_encounters.is_player_in_combat(local_slot) and not wf.is_player_in_combat(local_slot)):
+		return wf
+	return combat_encounters if ce_ok else null
 
 
 ## WS8: one combat frame inside the dungeon (the valley's frame is in _tick_live_combat). The occupants' blows land
 ## through RigActor.receive_hit, as the bandits' do; their hits and the hero's report to the same HUD handlers.
 func _tick_dungeon_foes(dt: float, frozen: bool) -> void:
 	var df := _dungeon_foes()
-	if df == null:
-		return
+	if df != null:
+		_tick_foes(df, dt, frozen)
+
+
+## One combat frame of one set of occupants: a dungeon's, or a lair's in the open country.
+func _tick_foes(df: DungeonBestiary, dt: float, frozen: bool) -> void:
 	if not df.combat_hit.is_connected(_on_combat_hit):
 		df.combat_hit.connect(_on_combat_hit)
 		df.enemy_attack_resolved.connect(_on_enemy_attack_resolved)
@@ -1603,7 +1635,7 @@ func _tick_dungeon_foes(dt: float, frozen: bool) -> void:
 				hud.show_toast(t))
 	var res := df.tick_combat(dt, [{
 		"slot": local_slot, "actor": player_actor,
-		"untouchable": _downed_t >= 0.0 or _revive_grace_t > 0.0,
+		"untouchable": _downed_t >= 0.0 or _revive_grace_t > 0.0, "gait": WildlifeHerds.gait_of(player_actor),
 	}], frozen)
 	if float(res.get("player_damage_applied", 0.0)) > 0.0:
 		_hud_last_sig = ""
@@ -1636,6 +1668,7 @@ func _process(dt: float) -> void:
 	if _in_dungeon:
 		site_dungeon_room_tick(dt)
 		site_dungeon_trap_tick()
+	_dungeon_ahead_tick(dt)
 	_sync_form_vfx(dt)
 	if player_actor != null and is_instance_valid(player_actor):
 		var sst: Dictionary = session.swim.state_of(local_slot)
@@ -1686,12 +1719,14 @@ func _process(dt: float) -> void:
 	if autosave_manager != null and enable_autosave and not is_automated_mode() and session.game_session != null:
 		var combat_busy := (player_actor != null and is_instance_valid(player_actor) \
 			and player_actor.fsm != null and player_actor.fsm.is_attack()) \
-			or (combat_encounters != null and is_instance_valid(combat_encounters) and combat_encounters.is_player_in_combat(local_slot))
+			or (combat_encounters != null and is_instance_valid(combat_encounters) and combat_encounters.is_player_in_combat(local_slot)) \
+			or (_wild_foes() != null and _wild_foes().is_player_in_combat(local_slot))
 		autosave_manager.set_slot_blocked(local_slot, AutosaveManager.BLOCK_COMBAT, combat_busy)
 		autosave_manager.tick_timer(dt, session.game_session)
-		if autosave_manager.has_pending() and autosave_manager.can_trigger_now():
+		if autosave_manager.has_pending() and autosave_manager.can_trigger_now() and not _save_may_wait():
 			autosave_manager.flush_pending(session.game_session, {
 				"label": "%s (Autosave)" % session.settlement_name(),
+				"background": autosave_behind_play,
 			})
 
 	_hud_accum += dt
@@ -1728,7 +1763,12 @@ func _is_any_modal_open() -> bool:
 	var e_open := is_road_encounter_open()
 	var w_open := is_wilderness_site_open()
 	var o_open := hud_orchestrator != null and hud_orchestrator.is_any_modal_open()
-	return p_open or h_open or s_open or e_open or w_open or o_open or ValleyOrientation.is_asking(self)
+	return p_open or h_open or s_open or e_open or w_open or o_open or _exchange_open() or ValleyOrientation.is_asking(self)
+
+
+## Items lane: a body, a chest or a keeper's boards are open.
+func _exchange_open() -> bool:
+	return valley_gear != null and is_instance_valid(valley_gear) and valley_gear.is_exchange_open()
 
 
 func sync_modal_input_state(recapture_mouse := true) -> void:
@@ -1748,10 +1788,11 @@ func sync_modal_input_state(recapture_mouse := true) -> void:
 	)
 	var talk_open := hud_orchestrator != null and hud_orchestrator.is_dialogue_open()  # WS3: the talk panel
 	var choice_open := ValleyOrientation.is_asking(self)  # prod-first-look: the start choice
-	var any_modal := pause_open or valley_overlay_open or station_open or encounter_open or wild_open or orch_modal_open or talk_open or choice_open
+	var exchange_open := _exchange_open()
+	var any_modal := exchange_open or pause_open or valley_overlay_open or station_open or encounter_open or wild_open or orch_modal_open or talk_open or choice_open
 
 	if hud != null:
-		hud.set_suppressed(pause_open or orch_modal_open or station_open or encounter_open or wild_open or choice_open)
+		hud.set_suppressed(exchange_open or pause_open or orch_modal_open or station_open or encounter_open or wild_open or choice_open)
 		hud.set_dialogue_open(talk_open)   # P4: the talk panel takes the layout's dialogue region
 
 	if hud_orchestrator != null:
@@ -1763,7 +1804,7 @@ func sync_modal_input_state(recapture_mouse := true) -> void:
 			hud_orchestrator.screens_host.input_enabled = (
 				(not pause_open) and (not valley_overlay_open) and (not station_open) and (not encounter_open) and (not wild_open)
 				and (not hud_orchestrator.is_dev_console_open())
-				and (not photo_open) and (not codex_open) and (not notice_open) and (not atlas_open) and (not choice_open)
+				and (not photo_open) and (not codex_open) and (not notice_open) and (not atlas_open) and (not choice_open) and (not exchange_open)
 			)
 
 	if caption_strip != null:
@@ -1781,6 +1822,7 @@ func sync_modal_input_state(recapture_mouse := true) -> void:
 	if mo != null:
 		mo.os_writes_enabled = not is_automated_mode()
 		mo.set_reason(&"pause", self, pause_open)
+		mo.set_reason(&"exchange", self, exchange_open)
 		mo.set_reason(&"valley_overlay", self, valley_overlay_open)
 		mo.set_reason(&"station", self, station_open)
 		mo.set_reason(&"road_encounter", self, encounter_open)
@@ -2116,6 +2158,8 @@ func action_toggle_realm_ledger(page_id: StringName = &"") -> void:
 		hud_orchestrator.close_codex()
 		hud_orchestrator.close_notice_board()
 		hud_orchestrator.close_atlas()
+	if hud_orchestrator != null:
+		hud.set_text_scale(hud_orchestrator.text_scale)      # the player's text size reaches the valley's own windows here
 	hud.toggle_realm_ledger(session, page_id)
 	sync_modal_input_state(true)
 
@@ -2142,6 +2186,26 @@ func _on_autosave_completed(result: Dictionary) -> void:
 	last_autosave_result = result.duplicate(false)
 
 
+## A save asked for by the clock or a deed waits for him to stand still (reading the session takes about a tenth of a second,
+## which shows in a ride), a minute and a half at most. Fights hold every save already (BLOCK_COMBAT). What he does himself
+## (a journey, a night's sleep, a dungeon's door, a quicksave) is written there and then.
+const SAVE_WAITS_S := 90.0
+var _rest_at := Vector3.INF
+var _rest_since := 0.0
+
+func _save_may_wait() -> bool:
+	if not autosave_behind_play or player_actor == null or not is_instance_valid(player_actor):
+		return false
+	var asked := autosave_manager.pending_info()
+	if bool(asked.get("force_bypass_gap", false)) or autosave_manager.get_clock_s() - float(asked.get("requested_at_s", 0.0)) > SAVE_WAITS_S:
+		return false
+	var now := autosave_manager.get_clock_s()       # by where he is, not by his velocity: in the saddle that is nothing
+	if player_actor.global_position.distance_to(_rest_at) > 0.4:
+		_rest_at = player_actor.global_position
+		_rest_since = now
+	return now - _rest_since < 1.0
+
+
 func request_valley_autosave(trigger: String, label: String = "", flush_now: bool = true, opts: Dictionary = {}) -> Dictionary:
 	if autosave_manager == null or session == null or session.game_session == null or not enable_autosave or is_automated_mode():
 		return {"ok": false, "saved": false, "reason": "disabled"}
@@ -2164,6 +2228,7 @@ func flush_valley_autosave(label: String = "", opts: Dictionary = {}) -> Diction
 	if autosave_manager == null or session == null or session.game_session == null or not enable_autosave or is_automated_mode():
 		return {"ok": false, "saved": false, "reason": "disabled"}
 	var fl_opts := opts.duplicate(true)
+	fl_opts["background"] = bool(opts.get("background", autosave_behind_play))
 	if label != "":
 		fl_opts["label"] = label
 	return autosave_manager.flush_pending(session.game_session, fl_opts)
@@ -2214,29 +2279,40 @@ func action_toggle_dungeon(restoring := false) -> void:
 	_close_road_encounter_if_open()
 	_close_wilderness_site_if_open()
 	_in_dungeon = not _in_dungeon
+	var lt := Time.get_ticks_usec()         # P1 perf: the way in by its parts (LoadTrace, tools/perf/descent_perf.gd)
 	if player_ctrl != null:
 		player_ctrl.enter_interior(world.dungeon_view if _in_dungeon else null)
 	var by_mouth := SettlementEntrances.bound_for(self) if _in_dungeon else SettlementEntrances.leave(self)   # B1: a mouth's own dungeon
 	if _in_dungeon:
 		world.teleport_player(player_actor, SettlementEntrances.way_in(self, world.dungeon_entrance_world()))
+		LoadTrace.add("enter.place", lt)
+		lt = Time.get_ticks_usec()
 		if audio_bridge != null and is_instance_valid(audio_bridge):
 			audio_bridge.set_biome_ambience("dungeon", 0.0 if is_automated_mode() else 1.0, SoundBank.DEFAULT_AMBIENCE_DB)
 		if caption_strip != null and is_instance_valid(caption_strip):
 			caption_strip.set_dark_override(true, false)
+		LoadTrace.add("enter.sound", lt)
+		lt = Time.get_ticks_usec()
 		apply_site_mood(false)
+		LoadTrace.add("enter.mood", lt)
+		lt = Time.get_ticks_usec()
 		apply_live_weather_to_scene()
-		_refresh_orchestrator_context()
-		if hud_orchestrator != null:
-			hud_orchestrator.update_music_context(_build_valley_music_context(), 0.0)
-			hud_orchestrator.set_music_mood(AdaptiveMusicDirector.STATE_DUNGEON_TENSION, 0.0 if is_automated_mode() else 1.2, "valley_dungeon_enter", false)
+		LoadTrace.add("enter.weather", lt)
+		lt = Time.get_ticks_usec()
+		_pages_and_music(AdaptiveMusicDirector.STATE_DUNGEON_TENSION, "valley_dungeon_enter")
+		LoadTrace.add("enter.pages", lt)
+		lt = Time.get_ticks_usec()
 		if hud != null:
 			hud.refresh(session, world, current_camera_label(), _in_dungeon)
 			if not restoring:
 				hud.show_toast(SettlementEntrances.enter_line(self, "You go down into the Hollowbone Barrow."))  # B1: the site gone in by
 		_site_room = ""
 		_site_level_visited()
+		LoadTrace.add("enter.hud", lt)
+		lt = Time.get_ticks_usec()
 		if not restoring:
 			request_valley_autosave(AutosaveManager.TRIGGER_DUNGEON_ENTRY, "Entered %s" % dungeon_place_name(), true)
+		LoadTrace.add("enter.save", lt)
 	else:
 		var p := world.world_pos(Vector3(world.anchors.dungeon_portal))
 		world.teleport_player(player_actor, by_mouth.get("pos", p + Vector3(-1.5, 0.3, 0.0)))  # B1: out by the mouth gone in by, facing out
@@ -2251,14 +2327,29 @@ func action_toggle_dungeon(restoring := false) -> void:
 			caption_strip.set_dark_override(false, false)
 		apply_site_mood(false)
 		apply_live_weather_to_scene()
-		_refresh_orchestrator_context()
-		if hud_orchestrator != null:
-			hud_orchestrator.update_music_context(_build_valley_music_context(), 0.0)
-			hud_orchestrator.set_music_mood(AdaptiveMusicDirector.STATE_WILDERNESS_TRAVEL, 0.0 if is_automated_mode() else 1.2, "valley_dungeon_exit", false)
+		_pages_and_music(AdaptiveMusicDirector.STATE_WILDERNESS_TRAVEL, "valley_dungeon_exit")
 		if hud != null:
 			hud.refresh(session, world, current_camera_label(), _in_dungeon)
 			if not restoring:
 				hud.show_toast(SettlementEntrances.out_line(self, "You come back up into %s." % session.settlement_name()))  # B1: the mouth come out by
+
+
+## The pages' dress for where he is now, then the music's mood: some 50 and 100 ms, so in play each has a frame of its own
+## after the one that carries him through the door. Headless they are done when this returns.
+func _pages_and_music(mood: StringName, why: String) -> void:
+	var here := _in_dungeon
+	if autosave_behind_play and not is_automated_mode() and is_inside_tree():
+		await get_tree().process_frame
+		if _torn_down or not is_inside_tree() or _in_dungeon != here:
+			return
+	_refresh_orchestrator_context()
+	if autosave_behind_play and not is_automated_mode() and is_inside_tree():
+		await get_tree().process_frame
+		if _torn_down or not is_inside_tree() or _in_dungeon != here:
+			return
+	if hud_orchestrator != null:
+		hud_orchestrator.update_music_context(_build_valley_music_context(), 0.0)
+		hud_orchestrator.set_music_mood(mood, 0.0 if is_automated_mode() else 1.2, why, false)
 
 
 # ===================================================================== Site dungeons in the valley (WIRING.md 5-6)
@@ -2323,6 +2414,33 @@ func _site_burn_tick(slot: int) -> void:
 	_hud_last_sig = ""
 
 
+## A dungeon's first level is built on a worker long before he is at its mouth: from MOUTH_AHEAD_M off (a horse at a run
+## needs some 15 s for it). Twice a second. Inside, ValleySiteDungeons.prefetch_links does the same for the stairs.
+const MOUTH_AHEAD_M := 180.0
+var _ahead_t := 0.0
+
+
+func _dungeon_ahead_tick(dt: float) -> void:
+	_ahead_t -= dt
+	if _ahead_t > 0.0 or world == null or world.region == null or player_actor == null:
+		return
+	_ahead_t = 0.5
+	var pos := player_actor.global_position
+	if ValleyWorld.in_dungeon(pos):
+		return                                    # below, the stairs see to it (prefetch_links in the trap tick)
+	var best := -1
+	var bd := MOUTH_AHEAD_M
+	for e: Dictionary in SettlementEntrances.entrances_of(self):
+		var d := Vector2(pos.x, pos.z).distance_to(e["mouth"] as Vector2)
+		if d < bd and int(e.get("slot", 0)) > 0:
+			bd = d
+			best = int(e["slot"])
+	if best > 0:
+		world.prefetch_site_dungeon(best)
+	if world.site_dungeons != null:
+		world.site_dungeons.keep_only(best)
+
+
 ## Springs the trap whose plate the player treads on: marked sprung for everyone over the bus, then its hurt, its look
 ## and its line. Returns the trap's kind, "" when none went off.
 func site_dungeon_trap_tick() -> String:
@@ -2379,14 +2497,20 @@ func site_dungeon_interact() -> bool:
 	if u.is_empty():
 		return false
 	if String(u.kind) == "link":
-		var r := sd.take_link(slot, String(u.id))
-		if bool(r.ok) and (r.at as Vector3).is_finite():
-			world.teleport_player(player_actor, r.at as Vector3)
-			_site_room = ""
-			apply_site_mood()
-			_site_level_visited()
+		var link := String(u.id)
+		SiteDescent.go(self, slot, int(sd.link_target(slot, link).get("level", -1)), String(sd.banner(slot, sd.room_at(slot, pos), local_slot).get("title", "")), func() -> void:
+			var r := sd.take_link(slot, link)
+			if bool(r.ok) and (r.at as Vector3).is_finite():
+				world.teleport_player(player_actor, r.at as Vector3)
+				_site_room = ""
+				apply_site_mood()
+				_site_level_visited())
 		return true
 	var res := sd.use_point(slot, String(u.id), local_slot, sd.room_at(slot, pos))
+	if String(u.id).begins_with("reward:") and bool(res.get("ok", false)):
+		var st: Dictionary = sd.slots[slot]
+		valley_gear.open_find("%s|%s" % [String(st.site_id), String(u.id)], int(((st.built.mission_points as Dictionary).get(String(u.id), {}) as Dictionary).get("tier", 1)))
+		return true
 	if hud != null:
 		hud.show_toast(_site_use_line(res))
 	return true
@@ -2425,6 +2549,7 @@ func site_dungeon_room_tick(dt: float) -> String:
 	var slot := site_dungeon_slot_here()
 	if slot < 0:
 		return ""
+	world.site_dungeons.prefetch_links(slot, player_actor.global_position)   # the next level builds while they near its stair
 	var rid := world.site_dungeons.room_at(slot, player_actor.global_position)
 	if rid == "" or rid == _site_room:
 		return _site_room
@@ -2726,6 +2851,8 @@ func interact_candidates() -> Array:
 				# Each list already holds its thing to its own radius; the rule only weighs which is looked at.
 				out.append({"id": "%s:%s" % [f[0], String(d["id"])], "kind": String(f[0]), "ref": String(d["id"]),
 					"pos": _flat_at(d.get("world_pos", pos), pos), "reach": INF, "fixed": f[0] != "road_encounter"})
+	if valley_gear != null:
+		out.append_array(valley_gear.candidates(pos))
 	var door := FlagonDoor.of(self)
 	if door.at_door(pos):
 		var e := door.entry()
@@ -2788,7 +2915,8 @@ func interact_target() -> Dictionary:
 ## (ValleyHUD resolves its own nearest-thing prompt today; the request to read this instead is with its lane.)
 func interact_prompt() -> String:
 	if _in_dungeon:
-		return site_dungeon_prompt()
+		var lying := valley_gear.candidate(player_actor.global_position) if valley_gear != null and player_actor != null else {}
+		return "[E] Take up %s" % String(lying["name"]) if not lying.is_empty() else site_dungeon_prompt()
 	var t := interact_target()
 	match String(t.get("kind", "")):
 		"combat":
@@ -2814,6 +2942,10 @@ func interact_prompt() -> String:
 			return "[E] Trade" if String(sp.get("seller", "")) == "" else "[E] Trade with %s" % String(sp["seller"])
 		"talk":
 			return "[E] Talk to %s" % String(t.get("name", "them"))
+		"gear_heap":
+			return "[E] Take up %s" % String(t.get("name", "your things"))
+		"home_chest":
+			return "[E] Open your chest"
 		"deeds_board":
 			return "[E] Read the notice board"
 		"deeds_granary":
@@ -2835,12 +2967,16 @@ func use_interact_target(t: Dictionary) -> bool:
 	var pos := player_actor.global_position
 	match kind:
 		"combat":
+			var rec := combat_encounters.loot_record(String(t.ref))
+			if not rec.is_empty():
+				last_combat_interact_receipt = valley_gear.search_body(rec)
+				return true
 			var ce_res := combat_encounters.interact_with(String(t.ref), weapon_loadout)
 			last_combat_interact_receipt = ce_res.duplicate(true)
 			if bool(ce_res.get("ok", false)):
 				var ce_kind := String(ce_res.get("kind", ""))
-				if ce_kind == "armory_rack" or ce_kind == "loot_drop":
-					_apply_active_weapon_loadout_to_player(true)
+				if ce_kind == "armory_rack":
+					valley_gear.open_shop(String(ce_res.get("keeper", "smith")))
 				if hud_orchestrator != null:
 					hud_orchestrator.play_ui_foley(&"button_click")
 				if hud != null and not String(ce_res.get("notice", "")).is_empty():
@@ -2869,6 +3005,10 @@ func use_interact_target(t: Dictionary) -> bool:
 			return FlagonDoor.of(self).try_interact(pos)
 		"settlement_service":
 			return SettlementServices.of(self).use_point(t.get("pt", {}) as Dictionary)
+		"gear_heap":
+			return valley_gear.take_heap(String(t.ref)) > 0
+		"home_chest":
+			return valley_gear.open_chest(session.active_settlement_id) != null
 		"talk":
 			return ValleyTalk.of(self).interact_from_player()     # the same resident: the candidate came from its nearest()
 		"dungeon_mouth":
@@ -2912,6 +3052,9 @@ func action_context_interact() -> void:
 	# The smithy's work is at the forge (world.smithy_pos), not the old green anchor mid-square (prod-ui).
 	var smithy_w: Vector3 = world.smithy_pos if world.smithy_pos != Vector3.ZERO else world.world_pos(Vector3(world.anchors.smithy_yard))
 	var portal_w := world.world_pos(Vector3(world.anchors.dungeon_portal))
+	if _in_dungeon and valley_gear != null and not valley_gear.candidate(pos).is_empty():   # what he laid down below
+		valley_gear.take_heap(String(valley_gear.candidate(pos)["ref"]))
+		return
 	if _in_dungeon and site_dungeon_interact():  # WIRING.md item 6: a site level's key, lock, lever, secret or stair
 		return
 	if pos.distance_to(portal_w) < 6.0 or _in_dungeon:
@@ -3001,7 +3144,7 @@ static func _action_pressed(event: InputEvent, action_id: StringName, exact_matc
 func _unhandled_input(event: InputEvent) -> void:
 	if not _ready_done or is_automated_mode():
 		return
-	if pause_menu != null and pause_menu.visible:
+	if pause_menu != null and pause_menu.visible or _exchange_open():
 		return
 	# A station, road encounter, wilderness site or waystone is on the interaction card: the back keys leave it.
 	# (These come before the orchestrator check below because the card counts as one of its modals.)
@@ -3061,23 +3204,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		action_context_interact()
 	elif _action_pressed(event, &"swap_weapon"):
 		action_cycle_weapon_slot(1)
-	elif _action_pressed(event, &"weapon_slot_1"):
-		action_select_weapon_slot(1)
-	elif _action_pressed(event, &"weapon_slot_2"):
-		action_select_weapon_slot(2)
-	elif _action_pressed(event, &"weapon_slot_3"):
-		action_select_weapon_slot(3)
-	elif _action_pressed(event, &"weapon_slot_4"):
-		action_select_weapon_slot(4)
+	elif _action_pressed(event, &"use_quick_item"):
+		valley_gear.use_first()
+	elif QuickBar.cell_of_event(event) != 0:
+		action_press_quick(QuickBar.cell_of_event(event))
 	elif _action_pressed(event, &"cast_bolt"):
 		# The cast key (G, pad LB), like the staff's own attack: the readied spell, a touch up close, a bolt further off.
 		action_press_cast()
-	elif _action_pressed(event, &"spell_slot_1"):
-		action_select_spell(0)
-	elif _action_pressed(event, &"spell_slot_2"):
-		action_select_spell(1)
-	elif _action_pressed(event, &"spell_slot_3"):
-		action_select_spell(2)
 	elif _action_pressed(event, &"spell_radial"):
 		action_select_spell(-1)
 	elif _dev_shortcuts and _action_pressed(event, &"debug_deed_burn"):
@@ -3102,14 +3235,12 @@ func _unhandled_input(event: InputEvent) -> void:
 # ================================================================== Phase 6B Live Combat, 4-Slot Loadout, Dirty-Flag HUD & GraphicsQuality
 
 func _mount_combat_stack() -> void:
-	if weapon_loadout == null:
-		weapon_loadout = WeaponLoadoutController.new(local_slot)
-		# P5 creator: a new journey starts with the discipline's weapons (a loaded save keeps its own loadout).
-		if String(session_config.get("mode", "")) == "new_game" and _initial_load_path == "":
-			var cr := CreatorJourney.creator_from(session_config, session)
-			if not cr.is_empty():
-				CreatorJourney.apply_loadout(weapon_loadout, cr)
-				CreatorRules.apply_to_session(session, local_slot, cr)
+	_ensure_gear()
+	# P5 creator: the purse, the skills and the tie of a new journey's character (what he owns, StartGear gave at boot).
+	if String(session_config.get("mode", "")) == "new_game" and _initial_load_path == "":
+		var cr := CreatorJourney.creator_from(session_config, session)
+		if not cr.is_empty():
+			CreatorRules.apply_to_session(session, local_slot, cr)
 
 	player_projectiles_root = Node3D.new()
 	player_projectiles_root.name = "PlayerProjectiles"
@@ -3211,12 +3342,19 @@ func _apply_initial_graphics_quality() -> void:
 func _on_player_actor_noise(kind: StringName, _at: Vector3) -> void:
 	if kind == &"winded" and hud != null:
 		hud.refuse_stamina()
+	elif kind == &"disarm" and valley_gear != null:
+		valley_gear.disarmed.call_deferred()
 
 
 func _on_player_actor_executed(cmd: GameCommand) -> void:
 	if cmd == null:
 		return
-	if cmd.op == &"equip":
+	if cmd.op == &"equip" and cmd.args.has("item_id"):
+		# The inventory page put a thing on or took it off: the ledger has it, and the hands show the ledger, whatever the
+		# body made of the command's family.
+		if valley_gear != null and is_instance_valid(valley_gear):
+			valley_gear.show_again()
+	elif cmd.op == &"equip":
 		if Engine.get_physics_frames() - _slot_swap_frame > 1:
 			action_cycle_weapon_slot(1)
 		elif player_actor != null and player_actor.weapon != _equipped_world_weapon:
@@ -3234,37 +3372,70 @@ func ensure_viewmodel_attached() -> ViewModel:
 
 
 func action_select_weapon_slot(slot_num: int) -> Dictionary:
+	_ensure_gear()
+	_slot_swap_frame = Engine.get_physics_frames()
+	var v := valley_gear.gear.quick_verb(slot_num)
+	if String(v["do"]) in ["hold", "wear"]:
+		valley_gear.press(slot_num)
+	return weapon_loadout.get_active_loadout()
+
+
+## Items lane: a quick key (1 to 7), whatever the player put there: a weapon to hold or put away, a shield, bread, a spell.
+func action_press_quick(cell: int) -> Dictionary:
+	_ensure_gear()
+	_slot_swap_frame = Engine.get_physics_frames()
+	return valley_gear.press(cell)
+
+
+func _ensure_gear() -> void:
 	if weapon_loadout == null:
 		weapon_loadout = WeaponLoadoutController.new(local_slot)
-	_slot_swap_frame = Engine.get_physics_frames()
-	var st := weapon_loadout.select_slot(slot_num)
-	_apply_active_weapon_loadout_to_player(true)
-	return st
+	if valley_gear == null or not is_instance_valid(valley_gear):
+		valley_gear = ValleyGear.new()
+		add_child(valley_gear)
+		valley_gear.bind(self, local_slot)
 
 
 func action_cycle_weapon_slot(delta: int = 1) -> Dictionary:
-	if weapon_loadout == null:
-		weapon_loadout = WeaponLoadoutController.new(local_slot)
+	_ensure_gear()
 	_slot_swap_frame = Engine.get_physics_frames()
-	var st := weapon_loadout.cycle_slot(delta)
-	_apply_active_weapon_loadout_to_player(true)
-	return st
+	if valley_gear.gear.cycle(delta) != 0:
+		valley_gear.sync(true, true)
+	return weapon_loadout.get_active_loadout()
 
 
+## Tests, films and tools: makes a weapon (and shield) real in the ledger and puts it on quick cell `slot_num`, replacing
+## what an earlier call put there. Play gives things through StartGear, ItemTrade and LootBody.
 func action_equip_weapon_in_slot(
 	slot_num: int,
 	archetype_or_id: String,
 	material_tier: String = "steel",
 	shield_kind: String = ""
 ) -> Dictionary:
-	if weapon_loadout == null:
-		weapon_loadout = WeaponLoadoutController.new(local_slot)
-	var st := weapon_loadout.equip_slot(slot_num, archetype_or_id, material_tier, shield_kind)
-	if clampi(slot_num, 1, WeaponLoadoutController.SLOT_COUNT) == weapon_loadout.get_active_slot():
-		_apply_active_weapon_loadout_to_player(true)
-	else:
-		_sync_hud_weapon_bar()
-	return st
+	_ensure_gear()
+	var g := valley_gear.gear
+	var wid := String(WeaponLoadoutController.ARCHETYPE_DEFAULT_WEAPON_ID.get(archetype_or_id, archetype_or_id))
+	var ctx := GearMaker.context(session, int(g.ledger.slot_state(local_slot).get("person_id", 0)), "middling", g.ledger.revision)
+	var it := GearMaker.make(g.ledger.data, wid, ctx, {"tier": material_tier, "focus": archetype_or_id == "spell_staff"})
+	if it == null:
+		return {}
+	it.craft_spec["given"] = true
+	var cell := clampi(slot_num, 1, WeaponLoadoutController.SLOT_COUNT)
+	var held := g.in_hand() == null or g.quick_cell_of(g.in_hand().item_id) == cell
+	for old: ItemModel in [g.item(int(g.quick(cell).get("item_id", 0))), g.worn("off_hand")]:
+		if old != null and bool(old.craft_spec.get("given", false)) and (old != g.worn("off_hand") or GearCatalog.hands_of(it) == 1):
+			g.ledger.remove_item(local_slot, old.item_id)
+	var iid := int(g.ledger.add_item(local_slot, it).get("item_id", 0))
+	g.set_quick(cell, {"kind": "item", "item_id": iid})
+	if shield_kind != "":
+		var sh := GearMaker.make(g.ledger.data, String(WeaponLoadoutController.SHIELD_KIND_DEFAULT_ID.get(shield_kind, shield_kind)), ctx, {"tier": material_tier})
+		if sh != null:
+			sh.craft_spec["given"] = true
+			g.ledger.add_item(local_slot, sh, "off_hand")
+	if held:
+		g.equip(iid, "main_hand")
+	valley_gear.sync(true, true)
+	return weapon_loadout.get_slot(cell)
 
 
 func _apply_active_weapon_loadout_to_player(play_sfx: bool = false) -> void:
@@ -3273,11 +3444,11 @@ func _apply_active_weapon_loadout_to_player(play_sfx: bool = false) -> void:
 	var st := weapon_loadout.get_active_loadout()
 	var mv := weapon_loadout.get_active_moveset()
 	var hands := int(mv.get("hands", 1))
-	var rig_fam: StringName = &"heavy" if hands >= 2 else &"blade"
+	var rig_fam: StringName = &"heavy" if hands >= 2 else (&"blade" if weapon_loadout.is_armed() else &"")
 
 	player_actor.family = rig_fam
 	if player_actor.fsm != null:
-		player_actor.fsm.family = rig_fam
+		player_actor.fsm.family = rig_fam if rig_fam != &"" else &"blade"     # (as RigActor.set_family)
 	if player_actor.anim != null:
 		player_actor.anim.family = rig_fam
 		player_actor.anim.shield_raised = false
@@ -3314,7 +3485,8 @@ func _apply_active_weapon_loadout_to_player(play_sfx: bool = false) -> void:
 	if weapon_trail_vfx != null and is_instance_valid(weapon_trail_vfx):
 		var trail_target := vm_wpn if (vm_wpn != null and player_ctrl != null and player_ctrl.view == &"fp") else world_wpn
 		weapon_trail_vfx.end_swing()
-		weapon_trail_vfx.attach_to_weapon(trail_target)
+		if trail_target != null:
+			weapon_trail_vfx.attach_to_weapon(trail_target)
 		weapon_trail_vfx.set_trail_color(mv.get("trail_color", WeaponTrailVfx.TRAIL_PRESETS["steel"]) as Color)
 
 	if play_sfx and hud_orchestrator != null:
@@ -3328,12 +3500,7 @@ func _apply_active_weapon_loadout_to_player(play_sfx: bool = false) -> void:
 func _sync_hud_weapon_bar() -> void:
 	if hud == null or weapon_loadout == null:
 		return
-	var labels: Array[String] = []
-	for s in range(1, WeaponLoadoutController.SLOT_COUNT + 1):
-		var slot_d := weapon_loadout.get_slot(s)
-		labels.append(HeroPlates.short_name(String(slot_d.get("archetype", "arming_sword"))))
-	var active := weapon_loadout.get_active_loadout()
-	hud.set_weapon_loadout(weapon_loadout.get_active_slot(), labels, HeroPlates.title_of(active))
+	hud.set_quick_bar(QuickBar.cells(valley_gear.gear if valley_gear != null else null), HeroPlates.title_of(weapon_loadout.get_active_loadout()))
 
 
 ## The ray under the crosshair (the lens through the screen centre, either view). With no camera (headless
@@ -3356,10 +3523,14 @@ func _active_combat_profile() -> String:
 	return CombatProfiles.view_profile(player_ctrl.view if (player_ctrl != null and is_instance_valid(player_ctrl)) else &"tp")
 
 
+var _reload_s := 0.0             # ... and how long winding it takes
+var _reload_t := 0.0             # s until the crossbow in hand is wound again
+
+
 func _active_archetype() -> String:
 	if weapon_loadout == null:
-		return CombatProfiles.ARCHETYPE_DEFAULT
-	return String(weapon_loadout.get_active_loadout().get("archetype", CombatProfiles.ARCHETYPE_DEFAULT))
+		return WeaponLoadoutController.UNARMED
+	return String(weapon_loadout.get_active_loadout().get("archetype", WeaponLoadoutController.UNARMED))
 
 
 ## The staff is also a stick (combat-feel round seven). Its attack is a blow, not a cast, when the Will is too short for
@@ -3474,6 +3645,11 @@ func fight_profile(_slot: int) -> String:
 	return _active_combat_profile()
 
 
+## The weapon in hand as CombatProfiles knows it: its archetype, and which weapon of that kind (held_key).
+func fight_weapon_key(_slot: int) -> String:
+	return CombatProfiles.held_key(_active_archetype(), String(weapon_loadout.get_active_moveset().get("weapon_id", "")) if weapon_loadout != null else "")
+
+
 func fight_archetype(_slot: int) -> String:
 	return _active_archetype()
 
@@ -3565,6 +3741,9 @@ func action_fire_recurve_bow(draw_amount: float = 1.0, arrow_variant: String = "
 	proj.impacted.connect(_on_player_projectile_impacted)
 	player_projectiles_root.add_child(proj)
 	_active_projectiles.append(proj)
+	var shooter := valley_gear.gear.in_hand() if valley_gear != null and valley_gear.gear != null else null
+	_reload_t = float(WeaponLoadoutController.get_weapon_entry(shooter.base_id).get("reload", 0.0)) if shooter != null else 0.0
+	_reload_s = _reload_t
 	# Drawn from the bow, not from the chest the shot is solved from: in first person from where the bow is seen, a
 	# little way out along that sight line (the bow in the view is drawn small and near).
 	var fp_bow := player_ctrl != null and is_instance_valid(player_ctrl) and player_ctrl.view == &"fp" and is_instance_valid(_equipped_vm_weapon)
@@ -3999,11 +4178,11 @@ func _tick_live_combat(dt: float) -> void:
 	var view: StringName = player_ctrl.view if (player_ctrl != null and is_instance_valid(player_ctrl)) else &"tp"
 	# One FSM, tuned per weapon and per view from data/combat/profiles.json (a change waits for the swing to end).
 	if fsm != null and CombatProfiles.has_archetype(active_arch):
-		CombatProfiles.bind(fsm, active_arch, view)
+		CombatProfiles.bind(fsm, fight_weapon_key(local_slot), view)
 	var is_blocking := fsm != null and fsm.state == ActionFSM.State.BLOCK
 
 	# The parry window (profiles.json frames x stance, no re-raise mashing) is CombatSys's, in 60 Hz ticks.
-	_combat_sys_accum = CombatSysLiveBridge.feed(combat_sys, local_slot, player_actor, active_arch, prof, dt, _combat_sys_accum)
+	_combat_sys_accum = CombatSysLiveBridge.feed(combat_sys, local_slot, player_actor, fight_weapon_key(local_slot), prof, dt, _combat_sys_accum)
 	_parry_window_t = CombatSysLiveBridge.parry_left_sec(combat_sys, local_slot) if is_blocking else 0.0
 	# P3 ruling: that window is the only one; the hero's body asks it when a blow meets his guard (RigActor.parry_judge).
 	player_actor.parry_judge = _player_parry_open if combat_sys != null else Callable()
@@ -4016,6 +4195,14 @@ func _tick_live_combat(dt: float) -> void:
 	# Bow draw, staff charge and melee swings follow the FSM.
 	var ranged := active_arch == "recurve_bow" or active_arch == "spell_staff"
 	var drawing := false
+	# A crossbow is wound between shots (weapons.json `reload`): the trigger does nothing until it is, and says so once.
+	_reload_t = maxf(0.0, _reload_t - dt) if active_arch == "recurve_bow" else 0.0
+	if player_actor.anim != null:
+		player_actor.anim.wind_w = 1.0 - _reload_t / _reload_s if _reload_t > 0.0 and _reload_s > 0.0 else 0.0
+	if _reload_t > 0.0 and fsm != null and fsm.state == ActionFSM.State.WINDUP and fsm.feint():
+		fsm.set_block(false)
+		if hud != null:
+			hud.show_toast("You are still winding the crossbow.")
 	if fsm != null and not frozen:
 		if active_arch == "recurve_bow" and fsm.state == ActionFSM.State.WINDUP:
 			drawing = true
@@ -4100,6 +4287,9 @@ func _tick_live_combat(dt: float) -> void:
 				if player_ctrl != null and player_ctrl.lock != null:
 					player_ctrl.lock.clear()
 				_hud_last_sig = ""
+		if world != null and world.wild_monsters != null and is_instance_valid(world.wild_monsters):
+			for w: Variant in world.wild_monsters.all():
+				_tick_foes(w as WildBestiary, dt, frozen)
 		_tick_combat_feedback(dt)
 	elif _in_dungeon and _dungeon_foes() != null:
 		_tick_dungeon_foes(dt, frozen)
@@ -4220,7 +4410,15 @@ func _show_combat_sides(rows: Array, ranged: bool) -> void:
 	var near := 5.0
 	for row: Dictionary in rows:
 		var foe: Variant = row.get("node", null)
-		if String(row.get("state", "")) != "windup" or not (foe is RigActor) or not is_instance_valid(foe):
+		if String(row.get("state", "")) != "windup":
+			continue
+		if String(row.get("swing", "")) != "":           # the barrow's bones and goblins: no body of their own
+			var gap := (row.get("feet", row.get("point", Vector3.INF)) as Vector3).distance_to(player_actor.global_position)
+			if gap < near:
+				near = gap
+				theirs = CombatRules.guard_side(StringName(String(row["swing"])))
+			continue
+		if not (foe is RigActor) or not is_instance_valid(foe):
 			continue
 		var d := (foe as RigActor).global_position.distance_to(player_actor.global_position)
 		if d < near and (foe as RigActor).fsm.is_attack():
@@ -4231,6 +4429,8 @@ func _show_combat_sides(rows: Array, ranged: bool) -> void:
 
 func _on_combat_hit(hit_info: Dictionary) -> void:
 	last_combat_hit = hit_info.duplicate(true)
+	if valley_gear != null and String(hit_info.get("target_kind", "")) != "dummy":
+		valley_gear.on_blow_landed()
 	_deeds_presenter().on_combat_hit(hit_info)
 	if combat_feel != null:
 		# P3: a melee blow's feel is applied by action_perform_melee_swing (it knows the swing); an arrow's or a

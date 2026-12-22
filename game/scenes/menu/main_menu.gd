@@ -87,7 +87,7 @@ const WINDOW_JOURNEY := Vector2(1180, 800)
 const WINDOW_LOAD := Vector2(920, 720)
 const WINDOW_CREDITS := Vector2(860, 760)
 const WINDOW_COOP := Vector2(760, 640)
-const WINDOW_CODEX := Vector2(1180, 780)
+const WINDOW_CODEX := Vector2(1360, 836)
 const WINDOW_TOOLS := Vector2(640, 620)
 const WINDOW_SCRIM := 0.46
 
@@ -138,6 +138,9 @@ var coop_dev_details_open: bool = false
 
 var discovered_saves: Array[Dictionary] = []
 var latest_valid_save: Dictionary = {}
+## Said under Continue when the newest save was damaged (a power cut, a full disk) and an earlier one is used; "" otherwise.
+var save_notice := ""
+const SAVE_FELL_BACK := "Your last save was damaged. This is the one before it."
 var credits_text_loaded: String = ""
 var credits_source_path: String = ""
 
@@ -193,6 +196,7 @@ var _continue_sub_lbl: Label = null
 var _new_game_btn: Button = null
 var _load_btn: Button = null
 var _coop_btn: Button = null
+var _coop_lobby_parts: Control = null
 var _codex_btn: Button = null
 var _codex_link_btn: Button = null
 ## Stage 3 C5: the Mod Manager (the Realm Ledger with only its mods page), from the title's Mods link.
@@ -619,7 +623,7 @@ func _rebuild_themes() -> void:
 	if coop_lobby_hud != null and is_instance_valid(coop_lobby_hud):
 		coop_lobby_hud.apply_skin("neutral", _last_viewport_h, tscale)
 	if codex_screen != null and is_instance_valid(codex_screen):
-		codex_screen.apply_skin(codex_screen.get_active_skin_id(), clampf(tscale * 0.86, 0.75, 1.30), _last_viewport_h)
+		codex_screen.apply_skin(codex_screen.get_active_skin_id(), clampf(tscale, 0.9, 1.30), _last_viewport_h)
 	if _title_view != null:
 		_apply_title_cinematic_styles()
 		_apply_responsive_title_sizing()
@@ -708,6 +712,7 @@ func open_mod_manager(mods_dir := "") -> RealmLedgerHost:
 	if mod_manager == null or not is_instance_valid(mod_manager):
 		mod_manager = RealmLedgerHost.new()
 		mod_manager.only_pages = [&"mods"]
+		mod_manager.text_scale = _effective_text_scale()
 		mod_manager.manage_mouse_mode = false        # the title already shows the cursor
 		add_child(mod_manager)
 		mod_manager.bind({"session": null, "mods_dir": mods_dir})
@@ -1052,7 +1057,7 @@ func trigger_continue() -> Dictionary:
 
 func trigger_load_save(save_path: String) -> Dictionary:
 	ensure_initialized()
-	var vr := SaveGame.validate_file(save_path)
+	var vr := SaveGame.validate_or_backup(save_path)
 	if not bool(vr.get("ok", false)):
 		return {"ok": false, "error": String(vr.get("error", "corrupt save")), "code": String(vr.get("code", ""))}
 	var env: Dictionary = vr.get("envelope", {})
@@ -1080,7 +1085,7 @@ func refresh_save_discovery() -> Array[Dictionary]:
 	var valid_list: Array[Dictionary] = []
 
 	for path: String in candidates:
-		var vr := SaveGame.validate_file(path)
+		var vr := SaveGame.validate_or_backup(path)
 		var ok := bool(vr.get("ok", false))
 		var hdr: Dictionary = {}
 		var player_count := 0
@@ -1100,6 +1105,7 @@ func refresh_save_discovery() -> Array[Dictionary]:
 			"path": path,
 			"filename": path.get_file(),
 			"ok": ok,
+			"recovered": bool(vr.get("recovered", false)),
 			"code": str(vr.get("code", "")),
 			"error": str(vr.get("error", "")),
 			"mtime": int(vr.get("mtime", 0)),
@@ -1120,6 +1126,13 @@ func refresh_save_discovery() -> Array[Dictionary]:
 		if ok:
 			valid_list.append(entry)
 
+	# A .bak's date is the day it became one: where the same journey has a later save, it goes behind that.
+	for r: Dictionary in valid_list:
+		if bool(r["recovered"]):
+			for v: Dictionary in valid_list:
+				if String(v["world_id"]) == String(r["world_id"]) and int(v["serial"]) > int(r["serial"]):
+					r["mtime"] = mini(int(r["mtime"]), int(v["mtime"]) - 1)
+
 	discovered_saves.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		if bool(a["ok"]) != bool(b["ok"]):
 			return bool(a["ok"])
@@ -1138,6 +1151,15 @@ func refresh_save_discovery() -> Array[Dictionary]:
 	)
 	if not valid_list.is_empty():
 		latest_valid_save = valid_list[0]
+	save_notice = ""
+	if not latest_valid_save.is_empty():
+		var fell_back := bool(latest_valid_save["recovered"])
+		for e: Dictionary in discovered_saves:           # a later save of the same journey's folder that cannot be read
+			fell_back = fell_back or (String(e["path"]) != String(latest_valid_save["path"]) and (not bool(e["ok"]) or bool(e["recovered"])) \
+				and not String(e["code"]) in SaveGame.NOT_DAMAGE and String(e["path"]).get_base_dir() == String(latest_valid_save["path"]).get_base_dir() \
+				and FileAccess.get_modified_time(String(e["path"])) >= int(latest_valid_save["mtime"]))
+		if fell_back:
+			save_notice = SAVE_FELL_BACK
 	_discovery_stamp = _saves_stamp(candidates)
 
 	_refresh_title_continue_state()
@@ -1163,6 +1185,7 @@ static func _collect_rlmsav_files(root_dir: String) -> Array[String]:
 	var d := DirAccess.open(root_dir)
 	if d == null:
 		return found
+	SaveGame.heal(root_dir)
 	d.list_dir_begin()
 	var item := d.get_next()
 	while item != "":
@@ -1175,6 +1198,7 @@ static func _collect_rlmsav_files(root_dir: String) -> Array[String]:
 			item = d.get_next()
 			continue
 		if d.current_is_dir():
+			SaveGame.heal(full)
 			var sub := DirAccess.open(full)
 			if sub != null:
 				sub.list_dir_begin()
@@ -1760,7 +1784,7 @@ func _build_title_view() -> void:
 	_coop_link_btn = Button.new()
 	_coop_link_btn.name = "CoopLinkButton"
 	_coop_link_btn.text = "Co-op"
-	_coop_link_btn.tooltip_text = "Host or join a shared journey."
+	_coop_link_btn.tooltip_text = "Sharing a journey with a friend."
 	_coop_link_btn.theme_type_variation = &"TextLinkButton"
 	_coop_link_btn.pressed.connect(func() -> void:
 		_play_menu_foley(&"panel_open")
@@ -1957,6 +1981,8 @@ func _refresh_title_continue_state() -> void:
 				_continue_sub_lbl.text = "%s · Day %d" % [lbl, day_num]
 			else:
 				_continue_sub_lbl.text = "%s · %s" % [lbl, MenuFormat.format_calendar_tick(tick_v)]
+			if save_notice != "":
+				_continue_sub_lbl.text += "\n" + save_notice
 		else:
 			_continue_sub_lbl.text = ""
 	if _load_btn != null:
@@ -2129,6 +2155,8 @@ func current_journey_creator() -> Dictionary:
 	var drive := CreatorJourney.drive_for_archetype(String(bg.get("archetype", "")))
 	if drive != "":
 		(c.lifepath as Dictionary)["drive"] = drive
+	if _taking_over():
+		c["taken_over"] = {"role": String(bg.get("role", "")), "coin_cp": int(bg.get("starting_coin", 0)) * CreatorJourney.CP_PER_CROWN, "skills": bg.get("skill_ids", {})}
 	return CreatorRules.finalize(c)
 
 
@@ -2965,6 +2993,8 @@ func _rebuild_load_list_ui() -> void:
 			var when := _format_saved_when(int(e.get("mtime", 0)))
 			if when != "":
 				cvb.add_child(_label("Saved %s" % when, &"SubtitleLabel"))
+			if bool(e.get("recovered", false)):
+				cvb.add_child(_label(SAVE_FELL_BACK, &"", true, _fs(16, Metrics.FLOOR_BODY)))
 			var pick := _card_toggle(path == _load_selected_path, title_s)
 			pick.name = "Choose"
 			pick.pressed.connect(func() -> void:
@@ -3009,6 +3039,15 @@ func _build_coop_view() -> void:
 	_coop_status_lbl = _label("Setting up the lobby.", &"", true)
 	_coop_status_lbl.name = "CoopStatusLabel"
 	vb.add_child(_coop_status_lbl)
+
+	# There is no road between two machines yet (net/ has a loopback transport only), so the player's page says that and
+	# nothing else; the invite, the roster and the second traveller belong to the developer's lockstep check below.
+	var lobby := VBoxContainer.new()
+	lobby.name = "CoopLobbyParts"
+	lobby.add_theme_constant_override(&"separation", 10)
+	vb.add_child(lobby)
+	_coop_lobby_parts = lobby
+	vb = lobby
 
 	var invite_row := HBoxContainer.new()
 	invite_row.add_theme_constant_override(&"separation", 12)
@@ -3166,7 +3205,10 @@ func _refresh_coop_lobby_hud() -> Dictionary:
 
 	if _coop_status_lbl != null and is_instance_valid(_coop_status_lbl):
 		var head := "%d traveller%s here, %d ready." % [here, "" if here == 1 else "s", ready_n]
-		_coop_status_lbl.text = "%s %s" % [head, "Everyone is in step." if synced else "Catching up with the host."]
+		_coop_status_lbl.text = "%s %s" % [head, "Everyone is in step." if synced else "Catching up with the host."] if coop_dev_details_open \
+			else UiPanelModel.shared_strings().tr_key("title.coop_not_yet")
+	if _coop_lobby_parts != null and is_instance_valid(_coop_lobby_parts):
+		_coop_lobby_parts.visible = coop_dev_details_open
 	if _coop_invite_lbl != null and is_instance_valid(_coop_invite_lbl):
 		_coop_invite_lbl.text = String(tel.get("invite_code", ""))
 	if _coop_ready_btn != null and is_instance_valid(_coop_ready_btn):
@@ -3336,7 +3378,7 @@ func ensure_codex_mounted() -> Dictionary:
 		if not cids.is_empty():
 			codex_model.discover_entry(player_slot, cids[0], "compendium_preface")
 
-	var eff_scale := clampf(_effective_text_scale() * 0.86, 0.75, 1.25)
+	var eff_scale := clampf(_effective_text_scale(), 0.9, 1.30)
 	codex_screen = WorldCodexScreen.new(codex_model, player_slot, "hearthfolk", false)
 	codex_screen.name = "WorldCodexScreen"
 	codex_screen.active_text_scale = eff_scale
@@ -3351,6 +3393,8 @@ func ensure_codex_mounted() -> Dictionary:
 	var tot := codex_model.total_entry_count()
 	if _codex_status_lbl != null:
 		_codex_status_lbl.text = codex_screen.pages_line()
+		_codex_status_lbl.visible = false          # said beside the title; the book gets the room
+		_codex_view.call(&"set_title", "World Codex", codex_screen.pages_line())
 	return {
 		"ok": true,
 		"total_entries": tot,
