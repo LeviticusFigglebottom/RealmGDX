@@ -1800,11 +1800,15 @@ func _blp_talk_hud() -> void:
 	panel.player_id = int(p.person)
 	panel.bind_input(input_binder, local_slot)
 	add_child(panel)
-	panel.choice_selected.connect(func(npc: int, choice: String) -> void: send(&"dialogue_choice", {"npc": npc, "choice": choice}))
+	panel.choice_selected.connect(func(npc: int, choice: String) -> void:
+		if choice.begins_with(FlagonRoom.ASK):
+			_room_choice(choice)
+		else:
+			send(&"dialogue_choice", {"npc": npc, "choice": choice}))
 	bubble.dialogue_response.connect(func(pid: int, resp: Dictionary) -> void:
 		if pid == int(p.person):
 			talk_npc = int(resp.get("npc", talk_npc))
-			panel.show_response(resp))
+			panel.show_response(_with_room(resp)))
 	hud = HudT.new()
 	hud.scene = self
 	add_child(hud)
@@ -3228,7 +3232,35 @@ func rebase_interior_purse(jp: Dictionary) -> void:
 
 
 ## Walks back out through the door into the valley (deferred: the launcher frees this scene).
-func action_leave_interior() -> Dictionary:
+## Marta's word about the room (FlagonRoom), for one who came in by the valley's door: elsewhere there is no night to sell.
+var _marta_resp: Dictionary = {}
+
+func _with_room(resp: Dictionary) -> Dictionary:
+	if bool(resp.get("closed", false)) or not is_interior() or int(resp.get("npc", 0)) != int(bubble.store.person_by_key(&"marta")):
+		return resp
+	_marta_resp = resp
+	var out := resp.duplicate(false)
+	out["menu"] = FlagonRoom.with_row(resp.get("menu", []))
+	return out
+
+
+func _room_choice(choice: String) -> void:
+	var launcher := FlagonDoor.launcher_of(self)
+	if _marta_resp.is_empty() or launcher == null:
+		return
+	if choice == FlagonRoom.TAKE:
+		action_leave_interior(true)
+		return
+	var v: Variant = launcher.get(&"_parked_valley")
+	var sf: ValleySurfaces = (v as LivingValley).session.surfaces if v is LivingValley and is_instance_valid(v) else null
+	var jp := InnJourneyPurse.find(self)
+	var minute := int((launcher.get(&"active_interior") as Dictionary).get("minute", 1080)) + interior_elapsed_minutes()
+	panel.show_response(FlagonRoom.answer(_marta_resp, choice, _marta_resp.get("menu", []), sf.room_rate(FlagonRoom.INN_ID) if sf != null else ValleySurfaces.INN_ROOM_RATE,
+		int(jp.readings()["authority"]) if jp != null and jp.is_active() else (sf.coin_of(local_slot) if sf != null else 0), FlagonRoom.wake_at(minute)))
+
+
+## `to_room`: he has taken Marta's room: the way out leads through the night (RealmLauncher.leave_interior).
+func action_leave_interior(to_room: bool = false) -> Dictionary:
 	if not is_interior():
 		return {"ok": false, "reason": "not_an_interior"}
 	var launcher := FlagonDoor.launcher_of(self)
@@ -3237,7 +3269,7 @@ func action_leave_interior() -> Dictionary:
 	if panel != null and panel.visible:
 		panel.close()
 	launcher.call_deferred(&"leave_interior_veiled" if launcher.has_method(&"leave_interior_veiled") else &"leave_interior",
-		{"slot": local_slot, "interior_elapsed_min": interior_elapsed_minutes()})  # P1 perf: behind the loading card
+		{"slot": local_slot, "interior_elapsed_min": interior_elapsed_minutes(), "to_room": to_room})  # P1 perf: behind the loading card
 	return {"ok": true, "deferred": true, "elapsed_min": interior_elapsed_minutes()}
 
 
