@@ -87,14 +87,14 @@
       "rule": 195
     },
     "game/ui/codex/world_codex_screen.gd": {
-      "palette": 34
+      "palette": 21
     },
     "game/ui/dev_console.gd": {
       "palette": 3
     },
     "game/ui/hud/atlas_compass_overlay.gd": {
       "noun": 1,
-      "palette": 34,
+      "palette": 32,
       "rule": 1
     },
     "game/ui/hud/calendar_season_hud.gd": {
@@ -103,11 +103,11 @@
       "path": 2
     },
     "game/ui/hud/controls_help.gd": {
-      "noun": 2,
+      "noun": 1,
       "rule": 6
     },
     "game/ui/hud/hero_plates.gd": {
-      "noun": 8,
+      "noun": 7,
       "rule": 6
     },
     "game/ui/hud/scene_player_hud.gd": {
@@ -168,7 +168,7 @@
       "rule": 4
     },
     "game/ui/screens/inventory_screen.gd": {
-      "noun": 12,
+      "noun": 10,
       "rule": 3
     },
     "game/ui/screens/journal_screen.gd": {
@@ -202,7 +202,7 @@
     },
     "game/ui/screens_m7/crime_status_screen.gd": {
       "noun": 11,
-      "rule": 12
+      "rule": 10
     },
     "game/ui/settings_window.gd": {
       "noun": 4,
@@ -960,7 +960,7 @@
       }
     }
   ],
-  "total": 12982,
+  "total": 12965,
   "terms": {
     "chronicle/gdx/src/chronicle_gd.cpp": {"rule:coin": 1, "rule:heraldry": 1, "rule:liege": 1},
     "chronicle/src/animals.cpp": {"rule:horse": 1},
@@ -985,12 +985,12 @@
     "game/ui/chronicle_book.gd": {"palette:#7c3424": 1, "palette:#b39362": 1, "palette:#c8ad7d": 1, "rule:iron": 2},
     "game/ui/codex/codex_words.gd": {"noun:dragon": 3, "noun:mead": 1, "noun:swords": 1, "rule:book": 1, "rule:carts": 2, "rule:coin": 29, "rule:coppers": 1, "rule:forge": 5, "rule:guild": 6, "rule:horse": 1, "rule:purse": 2, "rule:tournament": 1},
     "game/ui/codex/world_codex_model.gd": {"noun:alchemist": 4, "noun:ale": 6, "noun:armour": 1, "noun:armoury": 11, "noun:bailiff": 1, "noun:cathedral": 3, "noun:cathedrals": 2, "noun:crossbow": 2, "noun:crypt": 16, "noun:goblin": 1, "noun:goldsmith": 6, "noun:guildhall": 1, "noun:halberd": 1, "noun:inn": 31, "noun:lance": 2, "noun:manor": 5, "noun:mead": 6, "noun:mercenary": 4, "noun:monastery": 1, "noun:parchment": 1, "noun:smithy": 9, "noun:sword": 1, "noun:swords": 1, "noun:tannery": 6, "noun:tavern": 6, "palette:#295473": 1, "palette:#2d6f6e": 1, "palette:#2e4c63": 1, "palette:#2e786c": 2, "palette:#2f6b48": 4, "palette:#336278": 1, "palette:#345c8a": 1, "palette:#346050": 2, "palette:#35537a": 1, "palette:#35667a": 1, "palette:#376582": 2, "palette:#3a6e4c": 1, "palette:#3b5682": 1, "palette:#3b7a57": 1, "palette:#3d586e": 2, "palette:#3d5e7a": 2, "palette:#3d6952": 1, "palette:#43537a": 1, "palette:#467594": 1, "palette:#486882": 1, "palette:#49694a": 1, "palette:#4a3b82": 3, "palette:#4a633b": 1, "palette:#4a6378": 1, "palette:#4a6b52": 1, "palette:#4d2738": 1, "palette:#4d6b38": 1, "palette:#4e545c": 1, "palette:#584673": 1, "palette:#58b068": 1, "palette:#5a6470": 2, "palette:#5b2434": 1, "palette:#5b6e34": 1, "palette:#5c506b": 2, "palette:#5c6d80": 1, "palette:#5d234a": 1, "palette:#5f3e78": 1, "palette:#5f4c2c": 2, "palette:#5f6e34": 1, "palette:#66b576": 1, "palette:#692842": 1, "palette:#6a342a": 1, "palette:#6a4c93": 1, "palette:#6a5c34": 1, "palette:#6a5c46": 2, "palette:#6b2e2e": 1, "palette:#6b5438": 1, "palette:#6b6257": 1, "palette:#6c3024": 1, "palette:#6c5b3b": 2, "palette:#6e2e46": 1, "palette:#6e5638": 2, "palette:#6f6860": 2, "palette:#6fa868": 1, "palette:#722b2b": 1, "palette:#753864": 2, "palette:#754829": 2, "palette:#755832": 1, "palette:#78442a": 1, "palette:#7a2a22": 1, "palette:#7a3030": 1, "palette:#7a3636": 1, "palette:#7a5324": 1, "palette:#7a5328": 1, "palette:#7a5b32": 3, "palette:#7b3a2e": 3, "palette:#7d623b": 1, "palette:#7f2424": 5, "palette:#7f2828": 2, "palette:#7f2d2d": 1, "palette:#874e26": 2, "palette:#8a4822": 1, "palette:#8a5a18": 1, "palette:#8a6827": 3, "palette:#8b4e2b": 3, "palette:#8c3535": 1, "palette:#8c382e": 3, "palette:#8c3b5b": 2, "palette:#8c4a27": 4, "palette:#8c6227": 3, "palette:#8c6d36": 1, "palette:#8f3228": 1, "palette:#945a78": 1, "palette:#94682b": 2, "palette:#9b3d1e": 2, "palette:#9b5e2e": 2, "palette:#9c4034": 2, "palette:#9c7c28": 1, "palette:#9cc8ee": 1, "palette:#a35432": 2, "palette:#a37b24": 2, "palette:#a65522": 1, "palette:#a65d28": 2, "palette:#a86b1e": 1, "palette:#b04c24": 1, "palette:#b56a24": 1, "palette:#b58624": 2, "palette:#c47a46": 1, "palette:#c8963e": 1, "palette:#c9534b": 1, "palette:#d4b06a": 1, "palette:#e0a13e": 1, "palette:#fff2d8": 1, "rule:anvil": 12, "rule:book": 7, "rule:brass": 10, "rule:bronze": 4, "rule:carriage": 5, "rule:cart": 1, "rule:charter": 4, "rule:chivalric": 2, "rule:chivalry": 2, "rule:clockwork": 1, "rule:coin": 4, "rule:coinage": 1, "rule:copper": 3, "rule:crown": 4, "rule:fief": 1, "rule:fiefs": 1, "rule:forge": 10, "rule:forges": 2, "rule:glassworks": 2, "rule:gold": 5, "rule:guild": 22, "rule:guilds": 1, "rule:heraldry": 12, "rule:horse": 1, "rule:iron": 20, "rule:mules": 1, "rule:noble": 2, "rule:purse": 1, "rule:royal": 19, "rule:silver": 13, "rule:sovereign": 7, "rule:steel": 3, "rule:throne": 1, "rule:tithe": 3, "rule:tourney": 1, "rule:wagon": 2, "rule:wagons": 1, "rule:watermill": 1, "rule:writ": 1, "rule:writs": 1, "rule:wrought": 1},
-    "game/ui/codex/world_codex_screen.gd": {"palette:#11171c": 1, "palette:#15110d": 1, "palette:#1a2630": 1, "palette:#221912": 4, "palette:#221b16": 1, "palette:#275d38": 1, "palette:#2d4e48": 1, "palette:#3c3642": 1, "palette:#5c5044": 1, "palette:#7a2a22": 3, "palette:#7a522a": 2, "palette:#7aaed6": 1, "palette:#7ae0e8": 1, "palette:#8a641b": 1, "palette:#8e392a": 1, "palette:#9c8d74": 1, "palette:#9e7a47": 4, "palette:#e7dcc4": 1, "palette:#e8c468": 1, "palette:#f0dec0": 1, "palette:#f0e7d4": 4, "palette:#f8f1e2": 1},
+    "game/ui/codex/world_codex_screen.gd": {"palette:#15110d": 1, "palette:#221912": 1, "palette:#2a1c10": 3, "palette:#3a2614": 2, "palette:#4a2408": 1, "palette:#7a2a22": 1, "palette:#8c2414": 2, "palette:#c9a35a": 1, "palette:#ebdfbe": 1, "palette:#f0e7d4": 1, "palette:#f8f1e2": 1, "palette:#ffe9a6": 1, "palette:#fff8e6": 2, "palette:color(0.10, 0.05, 0.02, a)": 1, "palette:color(0.42, 0.38, 0.34)": 1, "palette:color(1, 1, 1, 1.0 if disc else 0.42)": 1},
     "game/ui/dev_console.gd": {"palette:#16110c": 1, "palette:#c4b69e": 1, "palette:#ede6d6": 1},
-    "game/ui/hud/atlas_compass_overlay.gd": {"noun:herald": 1, "palette:color(0.05, 0.03, 0.02, 0.55)": 1, "palette:color(0.06, 0.05, 0.04, 0.44)": 1, "palette:color(0.08, 0.10, 0.16, 0.98)": 1, "palette:color(0.10, 0.13, 0.21, 0.96)": 1, "palette:color(0.12, 0.09, 0.04)": 1, "palette:color(0.14, 0.10, 0.07)": 3, "palette:color(0.14, 0.13, 0.12)": 1, "palette:color(0.14, 0.17, 0.25)": 1, "palette:color(0.15, 0.26, 0.44, 0.98)": 1, "palette:color(0.16, 0.30, 0.24, 0.95)": 1, "palette:color(0.32, 0.16, 0.42, 0.98)": 1, "palette:color(0.42, 0.30, 0.18)": 1, "palette:color(0.45, 0.78, 0.60, 0.95)": 1, "palette:color(0.46, 0.10, 0.11, 0.98)": 1, "palette:color(0.56, 0.24, 0.16)": 1, "palette:color(0.62, 0.84, 0.98, 1.0)": 1, "palette:color(0.68, 0.52, 0.26, 1.0)": 1, "palette:color(0.75, 0.58, 0.28, 0.95)": 1, "palette:color(0.82, 0.68, 0.36)": 1, "palette:color(0.84, 0.56, 0.34)": 1, "palette:color(0.84, 0.88, 0.96)": 1, "palette:color(0.86, 0.22, 0.18)": 1, "palette:color(0.88, 0.68, 0.32, 1.0)": 1, "palette:color(0.92, 0.88, 0.80)": 1, "palette:color(0.93, 0.88, 0.76)": 2, "palette:color(0.95, 0.42, 0.38, 1.0)": 1, "palette:color(0.95, 0.90, 0.72)": 1, "palette:color(0.95, 0.91, 0.80)": 1, "palette:color(0.96, 0.76, 0.34)": 1, "palette:color(0.98, 0.96, 0.90)": 1, "palette:color(0.98, 0.97, 0.94)": 1, "rule:crown": 1},
+    "game/ui/hud/atlas_compass_overlay.gd": {"noun:herald": 1, "palette:color(0.05, 0.03, 0.02, 0.55)": 1, "palette:color(0.06, 0.05, 0.04, 0.44)": 1, "palette:color(0.08, 0.10, 0.16, 0.98)": 1, "palette:color(0.10, 0.13, 0.21, 0.96)": 1, "palette:color(0.14, 0.10, 0.07)": 3, "palette:color(0.14, 0.13, 0.12)": 1, "palette:color(0.14, 0.17, 0.25)": 1, "palette:color(0.15, 0.26, 0.44, 0.98)": 1, "palette:color(0.16, 0.30, 0.24, 0.95)": 1, "palette:color(0.32, 0.16, 0.42, 0.98)": 1, "palette:color(0.42, 0.30, 0.18)": 1, "palette:color(0.45, 0.78, 0.60, 0.95)": 1, "palette:color(0.46, 0.10, 0.11, 0.98)": 1, "palette:color(0.56, 0.24, 0.16)": 1, "palette:color(0.62, 0.84, 0.98, 1.0)": 1, "palette:color(0.68, 0.52, 0.26, 1.0)": 1, "palette:color(0.75, 0.58, 0.28, 0.95)": 1, "palette:color(0.82, 0.68, 0.36)": 1, "palette:color(0.84, 0.56, 0.34)": 1, "palette:color(0.84, 0.88, 0.96)": 1, "palette:color(0.86, 0.22, 0.18)": 1, "palette:color(0.88, 0.68, 0.32, 1.0)": 1, "palette:color(0.92, 0.88, 0.80)": 1, "palette:color(0.93, 0.88, 0.76)": 2, "palette:color(0.95, 0.42, 0.38, 1.0)": 1, "palette:color(0.95, 0.90, 0.72)": 1, "palette:color(0.95, 0.91, 0.80)": 1, "palette:color(0.96, 0.76, 0.34)": 1, "palette:color(0.98, 0.96, 0.90)": 1, "rule:crown": 1},
     "game/ui/hud/calendar_season_hud.gd": {"noun:ciderfall": 1, "noun:darkmoon": 1, "noun:firstthaw": 3, "noun:frostcome": 1, "noun:haytide": 1, "noun:herald": 1, "noun:highsun": 1, "noun:leafshed": 1, "noun:reapmoon": 1, "noun:seedmoon": 1, "noun:snowend": 1, "noun:undead": 1, "palette:#0d0a14": 1, "palette:#110e18": 1, "palette:#16110c": 4, "palette:#1a3458": 1, "palette:#1f3a2e": 1, "palette:#212738": 1, "palette:#3c0e10": 1, "palette:#3e1e56": 1, "palette:#68a882": 1, "palette:#6a1618": 1, "palette:#6fa868": 1, "palette:#76b8ec": 1, "palette:#7a2a22": 1, "palette:#7c2418": 1, "palette:#7eb0d6": 1, "palette:#8c2318": 1, "palette:#8cd2ff": 1, "palette:#9e7a47": 2, "palette:#b89c5a": 1, "palette:#c4b69e": 3, "palette:#c8342a": 1, "palette:#d27a42": 1, "palette:#d4b06a": 2, "palette:#d8a848": 1, "palette:#dca846": 1, "palette:#e8685a": 1, "palette:#ede6d6": 4, "palette:#f07862": 1, "palette:#f0c254": 1, "palette:#f4c254": 1, "palette:#f5e8c4": 1, "palette:#f8f3e6": 1, "palette:#ff8a72": 1, "palette:color(0.03, 0.02, 0.01, 0.45)": 1, "path:themes/fantasy/cultures/%s.json": 1, "path:themes/fantasy/cultures/_observances.json": 1},
-    "game/ui/hud/controls_help.gd": {"noun:inn": 1, "noun:sword": 1, "rule:iron": 5, "rule:purse": 1},
-    "game/ui/hud/hero_plates.gd": {"noun:longsword": 2, "noun:mace": 2, "noun:sword": 4, "rule:iron": 6},
+    "game/ui/hud/controls_help.gd": {"noun:inn": 1, "rule:iron": 5, "rule:purse": 1},
+    "game/ui/hud/hero_plates.gd": {"noun:longsword": 2, "noun:mace": 2, "noun:sword": 3, "rule:iron": 6},
     "game/ui/hud/scene_player_hud.gd": {"palette:color(0.05, 0.04, 0.03, 0.72)": 1, "rule:iron": 6},
     "game/ui/interaction_card.gd": {"rule:forge": 1, "rule:iron": 1},
     "game/ui/kit/hud_layout.gd": {"palette:color(0.035, 0.028, 0.022, 0.5)": 1},
@@ -1006,7 +1006,7 @@
     "game/ui/road_choice_panel.gd": {"rule:iron": 1},
     "game/ui/screens/crafting_screen.gd": {"noun:armour": 8, "rule:anvil": 1, "rule:coin": 2, "rule:forge": 15, "rule:guild": 5, "rule:iron": 8, "rule:steel": 3},
     "game/ui/screens/hub_page.gd": {"palette:color(0.07, 0.045, 0.03, ink.a)": 1, "palette:color(0.97, 0.93, 0.84, ink.a)": 1, "rule:iron": 4},
-    "game/ui/screens/inventory_screen.gd": {"noun:armour": 9, "noun:halberd": 1, "noun:mace": 1, "noun:potion": 1, "rule:coin": 1, "rule:purse": 2},
+    "game/ui/screens/inventory_screen.gd": {"noun:armour": 4, "noun:bread": 1, "noun:halberd": 1, "noun:helm": 1, "noun:mace": 1, "noun:potion": 1, "noun:sword": 1, "rule:coin": 1, "rule:purse": 2},
     "game/ui/screens/journal_screen.gd": {"rule:book": 3},
     "game/ui/screens/map_screen.gd": {"noun:crypt": 1, "palette:#1a2a28": 1, "palette:#3d6878": 1, "palette:#3f7688": 1, "palette:#8a6a2c": 1, "palette:#9a7632": 1, "palette:#9fb4ac": 1, "palette:#c8f0dc": 1, "palette:#d8d4c8": 1},
     "game/ui/screens/market_screen.gd": {"palette:#a4d8b4": 1, "palette:#c4baa6": 1, "palette:#ede6d4": 1, "palette:#f0a486": 1, "palette:#f6d076": 1, "rule:coin": 10, "rule:copper": 2, "rule:forge": 1, "rule:iron": 3, "rule:purse": 3},
@@ -1015,7 +1015,7 @@
     "game/ui/screens_m7/banking_council_screen.gd": {"rule:coin": 4, "rule:counting_house": 2, "rule:letter": 1, "rule:loan": 4, "rule:noble": 1},
     "game/ui/screens_m7/character_screen.gd": {"noun:armour": 1, "rule:guild": 2, "rule:iron": 1},
     "game/ui/screens_m7/companions_property_screen.gd": {"noun:bailiff": 1},
-    "game/ui/screens_m7/crime_status_screen.gd": {"noun:bailiff": 1, "noun:goblin": 5, "noun:magistrate": 5, "rule:coin": 5, "rule:crown": 1, "rule:purse": 1, "rule:warrants": 1, "rule:writ": 4},
+    "game/ui/screens_m7/crime_status_screen.gd": {"noun:bailiff": 1, "noun:goblin": 5, "noun:magistrate": 5, "rule:coin": 4, "rule:crown": 1, "rule:warrants": 1, "rule:writ": 4},
     "game/ui/settings_window.gd": {"noun:barrow": 1, "noun:crypt": 1, "noun:inn": 1, "noun:tavern": 1, "rule:books": 1, "rule:steel": 1},
     "game/ui/ui_materials.gd": {"palette:#4a4a4c": 1, "palette:#6a6458": 1, "palette:#6e4426": 1, "palette:#6f8a54": 1, "palette:#7a7a7e": 1, "palette:#8c4428": 1, "palette:#8f9aa6": 1, "palette:#a8763a": 1, "palette:#b09a68": 1, "palette:#c49c4a": 1, "palette:#c9a24a": 1, "palette:color(1, 1, 1, 0.5 if is_dark else 0.55)": 1, "rule:iron": 4},
     "game/ui/ui_skin.gd": {"noun:crypt": 1, "noun:goblin": 7, "palette:#141a36": 1, "palette:#16110c": 3, "palette:#171412": 3, "palette:#1a2a28": 1, "palette:#1e264c": 1, "palette:#221e1a": 3, "palette:#24201d": 1, "palette:#24221a": 1, "palette:#242c18": 1, "palette:#28446c": 1, "palette:#2a1430": 2, "palette:#2a1828": 1, "palette:#343b58": 1, "palette:#3a3632": 1, "palette:#3a5680": 1, "palette:#463a2e": 1, "palette:#463c34": 1, "palette:#4a3826": 1, "palette:#4a4a4c": 1, "palette:#66365a": 1, "palette:#6e261e": 1, "palette:#74281c": 1, "palette:#7a2a22": 3, "palette:#7a4a6e": 1, "palette:#842632": 1, "palette:#8a3224": 1, "palette:#9a7632": 3, "palette:#9e7a47": 2, "palette:#9fb4ac": 1, "palette:#a03844": 1, "palette:#a8402e": 2, "palette:#a85e32": 1, "palette:#a87a24": 1, "palette:#b08a22": 4, "palette:#bfb090": 1, "palette:#bfb094": 1, "palette:#c27840": 2, "palette:#c49c4a": 1, "palette:#c4b69e": 2, "palette:#c6ba9c": 1, "palette:#c8bc9c": 1, "palette:#c8f0dc": 2, "palette:#cbbba0": 1, "palette:#cbc0a6": 1, "palette:#d4b06a": 1, "palette:#d4c8aa": 2, "palette:#d8b048": 1, "palette:#d8d4c8": 1, "palette:#dbb448": 1, "palette:#ded0b4": 1, "palette:#ded2b6": 1, "palette:#df9054": 1, "palette:#df9a62": 1, "palette:#e0b840": 3, "palette:#e2d6ba": 1, "palette:#e2d9c2": 1, "palette:#e6dcc2": 1, "palette:#e8b440": 1, "palette:#e8dcc2": 1, "palette:#ebe2ca": 1, "palette:#ece4d2": 1, "palette:#ede6d6": 2, "palette:#f0c254": 1, "palette:#f2e8d4": 1, "palette:#f8e08a": 1, "rule:book": 1, "rule:brass": 5, "rule:copper": 3, "rule:counting_house": 1, "rule:gold": 7, "rule:iron": 9, "rule:letter": 1},

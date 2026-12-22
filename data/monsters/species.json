@@ -6181,6 +6181,55 @@
         "reivers raid crofts"
       ]
     },
+    "tyrant_guard": {
+      "archetype": "outlaw_band",
+      "tone": {
+        "whimsy": 0.1,
+        "dread": 0.8
+      },
+      "hooks": [],
+      "loot": [
+        {
+          "item": "deserter_letters",
+          "chance": 0.7,
+          "count": 1
+        },
+        {
+          "item": "old_weapon",
+          "chance": 0.6,
+          "count": 1
+        }
+      ],
+      "tells": [
+        "a red banner over a camp too tidy for outlaws",
+        "a gibbet newly built beside a road nobody guards"
+      ],
+      "marks": [
+        "scar",
+        "brand",
+        "missing_finger"
+      ],
+      "body": {
+        "plan": "biped_barony",
+        "look": "NpcAssembler person (culture dress + wear 'rough')"
+      },
+      "palette": [
+        "tunic",
+        "leather",
+        "rag"
+      ],
+      "sim_responses": [
+        "war_deserters"
+      ],
+      "notes": "A tyrant abroad with his household guard. In no biome's rows: data/monsters/wilds.json `rare` places it.",
+      "family": "humanoid",
+      "habitat": {},
+      "lairs": [
+        "bandit_camp"
+      ],
+      "night_only": false,
+      "biome_hook_text": []
+    },
     "deserters": {
       "archetype": "outlaw_band",
       "tone": {

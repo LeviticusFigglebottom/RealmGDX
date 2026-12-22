@@ -1,6 +1,6 @@
 extends SceneTree
 ## The combat FSM reads data/combat/profiles.json per weapon and per view (docs/COMBAT_CONTROLS_AUDIT_SPEC.md 4).
-##   1. CombatProfiles.resolve() equals docs/combat-profiles/resolved.json for all 12 archetypes x 2 views.
+##   1. CombatProfiles.resolve() equals docs/combat-profiles/resolved.json for all 13 archetypes x 2 views.
 ##   2. A light swing driven through ActionFSM spends the table's windup / active / recovery frames.
 ##   3. NPC windups never go under feedback.json `telegraph_min_ms` (0.40 s), in the FSM and in the valley's
 ##      encounter tables.
@@ -61,7 +61,7 @@ func _golden() -> void:
 	if not (golden is Dictionary):
 		return
 	var archs: Dictionary = golden["archetypes"]
-	check(archs.size() == 12 and CombatProfiles.archetype_keys().size() == 12, "12 archetypes in both (%d, %d)" % [archs.size(), CombatProfiles.archetype_keys().size()])
+	check(archs.size() == 13 and CombatProfiles.archetype_keys().size() == 13, "13 archetypes in both (%d, %d)" % [archs.size(), CombatProfiles.archetype_keys().size()])
 	var total := 0
 	var bad := 0
 	for key: String in archs.keys():
@@ -72,7 +72,7 @@ func _golden() -> void:
 			if not diffs.is_empty():
 				bad += 1
 				print("      ", diffs.slice(0, 4))
-	check(total == 24 and bad == 0, "%d of %d archetype/view rows match the golden file" % [total - bad, total])
+	check(total == 26 and bad == 0, "%d of %d archetype/view rows match the golden file" % [total - bad, total])
 
 
 func _run_light(fsm: ActionFSM) -> Dictionary:

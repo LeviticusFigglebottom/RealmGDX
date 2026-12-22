@@ -120,6 +120,8 @@ func refresh() -> void:
 	for sec_v: Variant in sections:
 		var sec: Dictionary = sec_v
 		var cards := _cards_of(sec)
+		if cards.is_empty() and bool(sec.get("hide_empty", false)):
+			continue
 		var heading_key := String(sec.get("heading", ""))
 		# A lone card that bears its section's own name does not need the name twice.
 		if heading_key != "" and not (cards.size() == 1 and String(cards[0].get("title", "")).to_lower() == _t(heading_key).to_lower()):

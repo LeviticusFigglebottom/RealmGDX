@@ -211,8 +211,8 @@ static func theme(material: String, text_scale: float = 1.0) -> Theme:
 	var body_semi := SkinLib.load_font(FONT_BODY_SEMI)
 	var title := SkinLib.load_font(FONT_TITLE)
 	var label := SkinLib.tracked_font(FONT_LABEL, 1)
-	var body_px := Metrics.font(19, ts, Metrics.FLOOR_BODY)
-	var label_px := Metrics.font(13, ts)
+	var body_px := Metrics.font(20, ts, Metrics.FLOOR_BODY)
+	var label_px := Metrics.font(15, ts)
 	var title_px := Metrics.font(30, ts)
 	var btn_px := Metrics.font(16, ts, Metrics.FLOOR_BODY)
 

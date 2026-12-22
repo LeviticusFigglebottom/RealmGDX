@@ -51,6 +51,7 @@ static func _go(t: SceneTree, lv: Node, world: ValleyWorld, sd: ValleySiteDungeo
 	else:
 		sd._drain(slot)
 	sd.step_ms.clear()
+	RenderingServer.viewport_set_measure_render_time(t.root.get_viewport_rid(), true)
 	var t0 := Time.get_ticks_usec()
 	key.call()
 	var call_ms := (Time.get_ticks_usec() - t0) / 1000.0
@@ -62,6 +63,10 @@ static func _go(t: SceneTree, lv: Node, world: ValleyWorld, sd: ValleySiteDungeo
 	var shot := pass_name != "pictures"
 	var prev := t0
 	var n := 0
+	var comp := int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_DRAW))
+	var steps := {}                          # what the frame that just ended assembled, by step
+	var frames: Array = []                   # every frame over 33 ms, taken apart
+	var vr := t.root.get_viewport_rid()
 	while n < 90:
 		await t.process_frame
 		var now := Time.get_ticks_usec()
@@ -69,6 +74,20 @@ static func _go(t: SceneTree, lv: Node, world: ValleyWorld, sd: ValleySiteDungeo
 		prev = now
 		worst = maxf(worst, dt)
 		over33 += 1 if dt > 33.3 else 0
+		var c2 := int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_DRAW))
+		if dt > 33.3:
+			var did: Array = []
+			for k: String in sd.step_ms:
+				var was: Array = steps.get(k, [0, 0.0])
+				if int(sd.step_ms[k][0]) > int(was[0]):
+					did.append("%s x%d %.0f ms" % [k, int(sd.step_ms[k][0]) - int(was[0]), float(sd.step_ms[k][1]) - float(was[1])])
+			frames.append("%.0f ms (at %.0f ms, waiting %s): steps %s; scripts %.0f ms, physics %.0f ms, renderer's setup %.0f ms, drawing calls %.0f ms, GPU %.0f ms, pipelines compiled %d" % [dt, (now - t0) / 1000.0,
+				SiteDescent.is_waiting(lv), str(did), Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0,
+				RenderingServer.get_frame_setup_time_cpu(), RenderingServer.viewport_get_measured_render_time_cpu(vr), RenderingServer.viewport_get_measured_render_time_gpu(vr), c2 - comp])
+		comp = c2
+		steps = {}
+		for k2: String in sd.step_ms:
+			steps[k2] = [sd.step_ms[k2][0], sd.step_ms[k2][1]]
 		over100 += 1 if dt > 100.0 else 0
 		if SiteDescent.is_waiting(lv):
 			if not shot and now - t0 > 450000:
@@ -84,3 +103,5 @@ static func _go(t: SceneTree, lv: Node, world: ValleyWorld, sd: ValleySiteDungeo
 		return
 	print("DESCENT %s %s: call %.1f ms, card or hold %s, in after %.0f ms, worst frame %.1f ms, over 33 ms %d, over 100 ms %d, steps %s" % [pass_name, what, call_ms,
 		held, arrived, worst, over33, over100, str(sd.step_ms)])
+	for fr: String in frames:
+		print("DESCENT     frame %s" % fr)

@@ -33,6 +33,7 @@ const ALL_13_STRUCTURES: Array[StringName] = [
 ## The town a journey arrives in is Belorgard wherever a player reads its name, whatever the Chronicle of this world
 ## calls it ("recorded_name": ids, saves, digests and the ledger keep that one).
 const HOME_NAME := "Belorgard"
+const TWIN_NAME := "Far Belorgard"       # another town the Chronicle itself calls Belorgard (ChronicleFormat.tell_twin)
 
 ## Canonical 2x2 km placement of the 4 valley hamlets + 2 wilderness/dungeon biome zones.
 const HAMLET_SLOTS := [
@@ -175,6 +176,12 @@ func build_from_chronicle(chronicle: Object, focus_settlement_id: int = 0) -> vo
 				picked.append(s as Dictionary)
 				used_ids[sid] = true
 
+	ChronicleFormat.twin_town = []
+	var hub_id := int(picked[0].get("id", 0)) if not picked.is_empty() else 0
+	for s in all_setls:
+		if s is Dictionary and String((s as Dictionary).get("name", "")) == HOME_NAME and int((s as Dictionary)["id"]) != hub_id:
+			ChronicleFormat.twin_town = [HOME_NAME, TWIN_NAME]
+
 	for i in HAMLET_SLOTS.size():
 		var slot_def: Dictionary = HAMLET_SLOTS[i]
 		var srec: Dictionary = picked[i] if i < picked.size() else {}
@@ -185,7 +192,7 @@ func build_from_chronicle(chronicle: Object, focus_settlement_id: int = 0) -> vo
 			"key": String(slot_def.key),
 			"kind": "hamlet",
 			"settlement_id": sid,
-			"name": HOME_NAME if i == 0 else sname,
+			"name": HOME_NAME if i == 0 else ChronicleFormat.tell_twin(sname),
 			"recorded_name": sname,
 			"pos_m": slot_def.pos_m,
 			"biome": slot_def.biome,

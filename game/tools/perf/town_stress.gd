@@ -98,11 +98,28 @@ func _run() -> void:
 	await _seconds(3.0)
 	lv.get("atmosphere_rig").call("apply_snapshot", snap, {"target_center": Vector3(c.x, world.ground_y_at(c.x, c.y), c.y),
 		"volume_radius": 18.0, "volume_height": 13.0, "apply_shader_globals": true, "precip_density_scale": 1.0})
+	# Whose buffers they are: every branch the launcher holds, the inn it keeps built behind the Flagon's door too.
+	var VC: GDScript = load("res://tools/perf/vram_count.gd")
+	var held: Array = [["the valley", world], ["the rest of the valley scene", lv], ["everything in the tree", root]]
+	for pn: StringName in [&"_parked_inn", &"_parked_valley"]:
+		var pk: Variant = _launcher.get(pn)
+		if pk is Node and is_instance_valid(pk):
+			held.append(["%s%s" % [pn, "" if (pk as Node).is_inside_tree() else " (out of the tree)"], pk])
+	for h: Array in held:
+		var r0: Dictionary = VC.call("measure", h[1], rg)
+		var cats := {}
+		for ck: String in r0["by_cat"]:
+			if int(r0["by_cat"][ck]) > 10485760:
+				cats[ck] = VC.call("mb", int(r0["by_cat"][ck]))
+		print("TOWN_STRESS mesh buffers, %s: %s in %d meshes and %d multimeshes %s" % [h[0], VC.call("mb", int(r0["total"])), int(r0["meshes"]), int(r0["multimeshes"]), str(cats)])
 	var orig := {}
 	for n: Node in world.find_children("Site_*", "Node3D", true, false):
 		if site_ids.has(String(n.name).trim_prefix("Site_")):
 			_tally(n, orig)
 	print("TOWN_STRESS one town's sites: %s" % str(orig))
+	var mbs := func(what: int) -> int: return int(RenderingServer.get_rendering_info(what) / 1048576)
+	print("TOWN_STRESS video memory standing in it: %d MB, of it buffers %d, textures %d (render targets and shadow maps are textures)" % [mbs.call(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED),
+		mbs.call(RenderingServer.RENDERING_INFO_BUFFER_MEM_USED), mbs.call(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED)])
 	var spacing := radius * 2.0 + 24.0
 	var offsets: Array[Vector2] = []
 	for gz in range(-2, 3):
