@@ -2892,22 +2892,14 @@ func action_context_interact() -> void:
 		return
 	if not _in_dungeon and SettlementEntrances.interact(self, pos):  # B1: a dungeon entrance's mouth (region on only)
 		return
-	var tavern_w := FlagonDoor.of(self).rest_point(world.world_pos(Vector3(world.anchors.tavern_door)))  # WS2: on the Flagon's door
-	# The smithy's work is at the forge (world.smithy_pos), not the old green anchor mid-square (prod-ui).
-	var smithy_w: Vector3 = world.smithy_pos if world.smithy_pos != Vector3.ZERO else world.world_pos(Vector3(world.anchors.smithy_yard))
-	var portal_w := world.world_pos(Vector3(world.anchors.dungeon_portal))
 	if _in_dungeon and site_dungeon_interact():  # WIRING.md item 6: a site level's key, lock, lever, secret or stair
 		return
-	# The barrow's stair is 8 m from the forge: the key goes to the one the HUD's prompt names (its nearest rule), so
-	# "Work at the Smithy" never takes anybody underground.
-	var smithy_d := Vector2(pos.x - smithy_w.x, pos.z - smithy_w.z).length()
-	var forge_first := smithy_d < ValleyHUD.SMITHY_REACH_M + 0.5 \
-		and maxf(0.0, smithy_d - (ValleyHUD.SMITHY_REACH_M - ValleyHUD.PROXIMITY_PROMPT_RADIUS_M)) <= Vector2(pos.x - portal_w.x, pos.z - portal_w.z).length()
-	if (pos.distance_to(portal_w) < 6.0 and not forge_first) or _in_dungeon:
+	var act := legacy_key_action(pos)
+	if act == &"barrow" or _in_dungeon:
 		action_toggle_dungeon()
-	elif pos.distance_to(tavern_w) < 8.0:
+	elif act == &"rest":
 		action_rest_tavern()
-	elif Vector2(pos.x - smithy_w.x, pos.z - smithy_w.z).length() < ValleyHUD.SMITHY_REACH_M + 0.5:
+	elif act == &"forge":
 		session.surfaces.submit(local_slot, &"day_labour", {workplace = &"smithy"})
 		session.surfaces.flush()
 		if hud_orchestrator != null:
@@ -2916,6 +2908,30 @@ func action_context_interact() -> void:
 			hud.show_toast("You put in a shift at the forge. The smith pays you, and the work goes to market.")
 	# WS3: with nothing in reach the key does nothing (it used to buy a measure of grain unseen; the market stall's
 	# card sells grain now).
+
+
+## What the interact key's old fallback does at `pos` when nothing is picked: &"barrow" (the stair down), &"rest"
+## (a room at the Flagon), &"forge" (a shift at the smithy) or &"" (nothing). One rule for the key and for the check
+## that the HUD's words name the same act (test_z_belorgard_fit FIT8). The barrow's stair is 8 m from the forge: the
+## key goes to the one the HUD's prompt names (its nearest rule), so "Work at the Smithy" never takes anybody
+## underground (PC play review, claude/z-review).
+func legacy_key_action(pos: Vector3) -> StringName:
+	if world == null:
+		return &""
+	var tavern_w := FlagonDoor.of(self).rest_point(world.world_pos(Vector3(world.anchors.tavern_door)))  # WS2: on the Flagon's door
+	# The smithy's work is at the forge (world.smithy_pos), not the old green anchor mid-square (prod-ui).
+	var smithy_w: Vector3 = world.smithy_pos if world.smithy_pos != Vector3.ZERO else world.world_pos(Vector3(world.anchors.smithy_yard))
+	var portal_w := world.world_pos(Vector3(world.anchors.dungeon_portal))
+	var smithy_d := Vector2(pos.x - smithy_w.x, pos.z - smithy_w.z).length()
+	var forge_first := smithy_d < ValleyHUD.SMITHY_REACH_M + 0.5 \
+		and maxf(0.0, smithy_d - (ValleyHUD.SMITHY_REACH_M - ValleyHUD.PROXIMITY_PROMPT_RADIUS_M)) <= Vector2(pos.x - portal_w.x, pos.z - portal_w.z).length()
+	if pos.distance_to(portal_w) < 6.0 and not forge_first:
+		return &"barrow"
+	if pos.distance_to(tavern_w) < 8.0:
+		return &"rest"
+	if smithy_d < ValleyHUD.SMITHY_REACH_M + 0.5:
+		return &"forge"
+	return &""
 
 
 func quick_save_path() -> String:

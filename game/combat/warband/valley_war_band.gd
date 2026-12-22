@@ -29,8 +29,10 @@ const LOD_STEP_S := 0.1
 const CORPSE_S := 25.0
 const CALM_POSE_S := 0.05
 const YARD_FALLBACK := Vector3(34.0, 2.64, 16.0)
-## The muster: behind the recruits' drill line, clear of Ser Aldric's spot and the rack (their interact comes first).
-const MUSTER_OFFSET := Vector3(7.0, 0.0, 0.4)
+## The muster: at the yard's south rail, level with Ser Aldric's post (radius 8 m from the yard's centre). Cloud Z
+## (INBOX_Z, PC play review item 6): it stood 2.6 m from the drill-master west of the drill ring, and E there opened
+## one or the other by a step; the lesson keeps that ground.
+const MUSTER_OFFSET := Vector3(1.5, 0.0, 7.6)
 const E := preload("res://people/people_enums.gd")
 
 var host: Node = null
