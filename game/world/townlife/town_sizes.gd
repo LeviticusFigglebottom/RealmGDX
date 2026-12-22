@@ -185,6 +185,8 @@ static func why_not(seed: int, town: Dictionary, kid: String) -> String:
 		return "unknown"
 	if TownCatalog.tier_index(String(town.get("tier", "village"))) < TownCatalog.tier_index(String(k.get("tier_min", "hamlet"))):
 		return "tier"
+	if TownModel.built_for(town, kid):
+		return ""
 	var nd: Dictionary = k.get("needs", {}) as Dictionary
 	if int(town.get("wealth", 1)) < int(nd.get("wealth_min", 0)):
 		return "wealth"

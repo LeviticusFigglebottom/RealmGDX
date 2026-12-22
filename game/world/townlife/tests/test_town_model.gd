@@ -166,3 +166,16 @@ func _run() -> void:
 	var corrupt := (d as Dictionary).duplicate(true)
 	corrupt["biz"] = []
 	_gate("TM19", not bool(log2.from_dict(0, corrupt).get("ok", true)), "planted: a corrupt saved section is refused")
+	# ---- a house raised for a trade is kept by it (generated towns), whatever the draw or the trade says
+	var bt := {"sid": "bt", "entity": 1, "name": "Brewton", "tier": "town", "wealth": 1, "culture": "", "family": "", "trades": ["fish"], "facts": {},
+		"own_people": true, "buildings": [{"id": "x", "type": "brewery", "pos": Vector3.ZERO, "district": "", "role": "work"}]}
+	var bt_no := bt.duplicate(true)
+	bt_no["buildings"] = []
+	var held := 0
+	var bare := 0
+	for e2 in 40:
+		bt["entity"] = e2
+		bt_no["entity"] = e2
+		held += int(TownModel.may_have(seed, bt, "brewery"))
+		bare += int(TownModel.may_have(seed, bt_no, "brewery"))
+	_gate("TM20", held == 40 and bare == 0, "a brewery the planner raised always has its brewer; planted: the same towns without the house do not (%d, %d of 40)" % [held, bare])
