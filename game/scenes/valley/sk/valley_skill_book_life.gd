@@ -22,6 +22,12 @@ const TOAST_GAP_S := 3.0
 const TOAST_HOLD_S := 1.5
 const TOAST_QUEUE_MAX := 4
 const TOAST_LOG_MAX := 32
+## Audit 1 item 7 (the first hour: at most four notices in ten minutes, all systems together): the trees speak at
+## most NOTICE_BUDGET times in NOTICE_WINDOW_S of play; a choice opening, the limit and new points go before levels.
+const NOTICE_BUDGET := 2
+const NOTICE_WINDOW_S := 600.0
+## A level is told when a skill first starts (level 1) and every LEVEL_TELL_EVERY levels; a tier's own line tells it.
+const LEVEL_TELL_EVERY := 5
 
 ## The hook modules, one per attribute (each a RefCounted with bind(lv, book, slot) and tick(lv, dt)).
 const HOOKS: Array[String] = [
@@ -56,6 +62,7 @@ var _acc := 0.0
 var _clock := 0.0
 var _since_toast := 999.0
 var _queue: Array[Dictionary] = []
+var _shown_at: Array[float] = []
 var _rest_seen := -1
 var _limit_told: Dictionary = {}
 var _card: InteractionCardPresenter = null
@@ -286,7 +293,8 @@ func _skill_word(skill_id: String) -> String:
 func _on_rose(player_slot: int, skill_id: String, lvl: int) -> void:
 	if player_slot != _slot:
 		return
-	_queue_toast(skill_id, "level", _book.line("rose") % [_skill_word(skill_id), lvl])
+	if (lvl == 1 or lvl % LEVEL_TELL_EVERY == 0) and lvl % _book.tier_step() != 0:
+		_queue_toast(skill_id, "level", _book.line("rose") % [_skill_word(skill_id), lvl])
 	if lvl >= _book.limit(_slot, skill_id) and not _limit_told.get(skill_id, false):
 		_limit_told[skill_id] = true
 		var a := _book.attribute_of(skill_id)
@@ -327,9 +335,22 @@ func _queue_toast(key: String, kind: String, text: String) -> void:
 
 
 func _pump_toasts(lv: Node) -> void:
-	if _queue.is_empty() or _since_toast < TOAST_GAP_S or _clock - float(_queue[0]["at"]) < TOAST_HOLD_S:
+	if _queue.is_empty() or _since_toast < TOAST_GAP_S:
 		return
-	var q: Dictionary = _queue.pop_front()
+	while not _shown_at.is_empty() and _clock - _shown_at[0] > NOTICE_WINDOW_S:
+		_shown_at.remove_at(0)
+	if _shown_at.size() >= NOTICE_BUDGET:
+		return
+	var pick := 0
+	for i in _queue.size():
+		if String(_queue[i]["kind"]) != "level":
+			pick = i
+			break
+	if _clock - float(_queue[pick]["at"]) < TOAST_HOLD_S:
+		return
+	var q: Dictionary = _queue[pick]
+	_queue.remove_at(pick)
+	_shown_at.append(_clock)
 	_since_toast = 0.0
 	toast_log.append(String(q["text"]))
 	if toast_log.size() > TOAST_LOG_MAX:
