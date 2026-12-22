@@ -580,7 +580,10 @@ static func wall_ring(design: RegionDesign, cx: Object, walls: Dictionary, rects
 			if absf(off) >= 0.5:
 				var p2 := p + d * off
 				var gr2 := Rect2(p2 - Vector2(4.5, 4.5), Vector2(9, 9))
-				if not blockers.any(func(br: Rect2) -> bool: return br.intersects(gr2)):
+				if blockers.any(func(br: Rect2) -> bool: return br.intersects(gr2)):
+					if absf(off) > 1.0:
+						continue                                   # no room where the road goes out: the way stays open
+				else:
 					var fill := p2 - d * signf(off) * seg - nv * 0.25
 					var fr := Rect2(fill - (d * seg * 0.5 + nv * 1.5).abs(), (d * seg + nv * 3.0).abs())
 					if String(wr.get("segment", "")) != "" and absf(off) >= 1.0 and not blockers.any(func(br: Rect2) -> bool: return br.intersects(fr)):

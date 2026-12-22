@@ -1671,7 +1671,7 @@ static func _build_palisade(st: _BuildState) -> void:
 		for px: int in [LO - 6, HI]:
 			st.fill_timber_box(Vector3i(px, -4, 50), Vector3i(px + 6, BEAM + 30, 58), true, bark_g)
 			for hy: int in [14, 40, 72]:
-				st.fill_box_g(Vector3i(px, hy, 59), Vector3i(px + 6, hy + 1, 59), &"iron", 0)
+				st.fill_box_g(Vector3i(px, hy, 59), Vector3i(px + 6, hy + 1, 59), &"iron", 0)      # theme-lint: ok (palette group id, as the pieces beside it)
 			# A raking strut inside, foot out from the wall.
 			for k in 24:
 				st.fill_timber_box(Vector3i(px + 2, k, 26 + k), Vector3i(px + 4, k + 3, 27 + k), true, tim_g)
@@ -1687,13 +1687,14 @@ static func _build_palisade(st: _BuildState) -> void:
 			st.fill_box_g(Vector3i(LO - 10, BEAM + 33 + r, 44 + r), Vector3i(HI + 10, BEAM + 34 + r, 45 + r), plk_g, -1)
 			st.fill_box_g(Vector3i(LO - 10, BEAM + 33 + r, 63 - r), Vector3i(HI + 10, BEAM + 34 + r, 64 - r), plk_g, -1)
 		st.fill_box_g(Vector3i(LO - 10, BEAM + 42, 53), Vector3i(HI + 10, BEAM + 43, 55), plk_g, -1)
-		# The leaves, open inward against the posts.
-		for lx: int in [LO + 1, HI - 1]:
-			st.fill_timber_box(Vector3i(lx, 1, 24), Vector3i(lx, 46, 49), true, plk_g)
+		# The leaves, folded right back flat along the stockade: a road may cross the gate slantwise, and a leaf left
+		# standing inward stopped a rider.
+		for lx: int in [LO - 32, HI + 7]:
+			st.fill_timber_box(Vector3i(lx, 1, 46), Vector3i(lx + 25, 46, 47), true, plk_g)
 			for hy2: int in [8, 36]:
-				st.fill_box_g(Vector3i(lx, hy2, 24), Vector3i(lx, hy2 + 1, 49), &"iron", 0)
-		wall_banner(st, LO - 3, 46, 59, 3, 18, st.mats.ribbon, &"gold")
-		wall_banner(st, HI + 3, 46, 59, 3, 18, st.mats.ribbon, &"gold")
+				st.fill_box_g(Vector3i(lx, hy2, 45), Vector3i(lx + 25, hy2 + 1, 45), &"iron", 0)      # theme-lint: ok (palette group id, as the pieces beside it)
+		wall_banner(st, LO - 3, 46, 59, 3, 18, st.mats.ribbon, &"gold")      # theme-lint: ok (palette group id, as the pieces beside it)
+		wall_banner(st, HI + 3, 46, 59, 3, 18, st.mats.ribbon, &"gold")      # theme-lint: ok (palette group id, as the pieces beside it)
 		st.add_light(Vector3(st.wp(LO + 4, 40, 62)), &"FIRE", 1.4, 6.5)
 		st.door_world_pos = st.wp(64, 0, 56)
 		st.anchors[&"gate_north"] = st.wp(64, 0, 36)
