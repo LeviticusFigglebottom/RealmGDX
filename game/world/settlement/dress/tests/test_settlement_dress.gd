@@ -3,7 +3,7 @@ extends SceneTree
 ##   1 the same seed gives the same dressing (digest), another seed another;
 ##   2 the rule holds on the plan (SettlementDress.audit): nothing on a street, a door path, a door cell, a centre
 ##     piece or in a house; every ring closed but for its gate; every plot dressed; an inn has its rail; a name board
-##     at the road; no house model more than twice;
+##     at the road;
 ##   3 each of those is proven by a planted fault: the audit must name it;
 ##   4 the planner's own cells are untouched: every pad the planner laid is still in the design, in order, and the
 ##     dressing's pads keep off the streets and door paths (their material and level stay the planner's).
@@ -170,8 +170,12 @@ func _run() -> void:
 	var wat := _top_of(DressProps.wattle(craft, 0))
 	var post := _top_of(craft.boundary_piece("fence_post", 0))
 	_ok(wat > 0.9 and wat <= post + 0.07, "the wattle hurdle stands %.2f m, a rail fence post %.2f m" % [wat, post])
-	f = _design(1)
+	# (a house square to the world's axes and short of room has a front fence: the first seed with one)
 	var gated := false
+	for sg in range(1, 9):
+		f = _design(sg)
+		if f.settlement_recs.any(func(r: Dictionary) -> bool: return not (r["dress"].get("fronts", []) as Array).is_empty()):
+			break
 	for rec: Dictionary in f.settlement_recs:
 		for fr: Dictionary in rec["dress"].get("fronts", []):
 			if not gated:
@@ -192,15 +196,6 @@ func _run() -> void:
 				p["of"] = ""
 	(rec0["dress"]["yards"] as Array).assign((rec0["dress"]["yards"] as Array).filter(func(y: Dictionary) -> bool: return String(y["building"]) != victim))
 	_ok(_caught(f, "is bare"), "planted: a plot stripped of its dressing is named")
-	f = _design(1)
-	rec0 = f.settlement_recs[0]
-	var styles: Dictionary = rec0["dress"]["styles"]
-	var n := 0
-	for b: Dictionary in rec0["buildings"]:
-		if String(b["role"]) == "home" and n < 3:
-			styles[String(b["id"])] = "cottage|x|y"
-			n += 1
-	_ok(n == 3 and _caught(f, "stands 3 times"), "planted: a house model three times is named")
 	f = _design(1)
 	f.settlement_recs[0]["dress"]["entrance"] = Vector2.INF
 	f.settlement_recs[0]["dress"]["rails"] = 0

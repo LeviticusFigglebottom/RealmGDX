@@ -158,6 +158,7 @@ func _region_on() -> void:
 	lv.player_actor.rotation.y = lv.player_actor.face_yaw
 	var kind := String(lv.interact_target().get("kind", ""))
 	lv.action_context_interact()
+	await _through_door(lv)
 	await _frames(20)
 	var inside := lv.player_actor.global_position
 	_ok(rel and kind == "dungeon_mouth" and lv._in_dungeon and ValleyWorld.dungeon_slot_at(inside) == slot and inside.distance_to(entry) < 2.0,
@@ -317,6 +318,39 @@ func _region_on() -> void:
 				and vw.ensure_dungeon(lslot) == sd.state(lslot).node and ValleyWorld.dungeon_slot_at(r.at as Vector3) == lslot,
 			"SM6 slot %d link %s: level %d -> %d (floor %.2f m under the stand point) and back (%.2f m)" % [lslot, link_id, lv0, lv1, gap2, gap3])
 
+	# SM12: a stair taken before its level is built: the call comes straight back, the level is built on a worker and
+	# assembled in steps while the hold waits, and the player stands on it afterwards. Nothing is built in the call.
+	if lslot > 0:
+		sd._drain(lslot)
+		var was := int(sd.state(lslot).level)
+		var stood := lv.player_actor.global_position
+		var was_in := lv._in_dungeon
+		var tgt := sd.link_target(lslot, link_id)
+		vw.teleport_player(lv.player_actor, sd._stand_world(lslot, ((sd.state(lslot).built as Dictionary).link_points as Dictionary)[link_id] as Vector3i))
+		lv._in_dungeon = true
+		await _frames(2)
+		sd._drain(lslot)
+		sd.step_ms.clear()
+		var used := sd.nearest_use(lslot, lv.player_actor.global_position)
+		var tc := Time.get_ticks_usec()
+		var took := lv.site_dungeon_interact()
+		var call_ms := (Time.get_ticks_usec() - tc) / 1000.0
+		var waiting := SiteDescent.is_waiting(lv)
+		var worst := 0.0
+		var t12 := Time.get_ticks_msec()
+		while SiteDescent.is_waiting(lv) and Time.get_ticks_msec() - t12 < 60000:
+			await process_frame
+		for sk: String in sd.step_ms:
+			worst = maxf(worst, float(sd.step_ms[sk][2]))
+		await _frames(3)
+		print("     stair %s: the call %.1f ms, held %d ms, steps %s" % [str(used), call_ms, Time.get_ticks_msec() - t12, str(sd.step_ms)])
+		_ok(took and waiting and int(sd.state(lslot).level) == int(tgt.level) and was != int(tgt.level) and _floor_under(vw, lv.player_actor.global_position) < 1.5,
+			"SM12 a stair taken before its level is built waits for it and arrives (level %d -> %d, worst step %.1f ms)" % [was, int(sd.state(lslot).level), worst])
+		sd.take_link(lslot, link_id)
+		sd._drain(lslot)
+		lv._in_dungeon = was_in
+		vw.teleport_player(lv.player_actor, stood)
+
 	# SM11: a site level's pools hold water (swim, drown, wet feet), edge to edge; a dry floor reads dry
 	var wet_slot := -1
 	var pool: Dictionary = {}
@@ -441,3 +475,10 @@ func _region_off() -> void:
 			"SM9 no site levels with the region off; the barrow stands")
 	await _drop(lv)
 	OS.set_environment("REALM_REGION", "")
+
+
+## The door's hold (SiteDescent): a level still building when the key is pressed is gone into when it stands.
+func _through_door(lv: Node) -> void:
+	var t0 := Time.get_ticks_msec()
+	while SiteDescent.is_waiting(lv) and Time.get_ticks_msec() - t0 < 60000:
+		await process_frame

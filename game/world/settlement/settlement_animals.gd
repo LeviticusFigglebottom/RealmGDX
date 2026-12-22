@@ -130,7 +130,8 @@ func tick(dt: float, threats: Array) -> void:
 	var live: Array = []
 	for h: Herd in herds:
 		if crowd != null and h.idx < crowd.towns.size():
-			h.live = (crowd.towns[h.idx] as SettlementCrowd.Town).live
+			var tw: SettlementCrowd.Town = crowd.towns[h.idx]
+			h.live = tw.live or tw.waking            # the frame it is wanted in, not when its last resident is up
 		else:
 			h.live = SettlementPeople.lod(h.rec, pts, SettlementCrowd.DROP_M if h.live else SettlementCrowd.LIVE_M) == "live"
 		if h.live:
