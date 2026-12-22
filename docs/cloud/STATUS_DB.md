@@ -164,6 +164,15 @@ has it (DB's hooks on top: delve on the bestiary in `_as_occupants`, the boss in
   player or the pager's blocks are not freed or parented when the test counts orphans. DB does not loosen SM8.
 
 ## Log
+- 2026-12-22 17:35 UTC: `claude/cloud-db-play` now holds bots + judge + econ (WIP, gates to run). Judge live test 6/6
+  (the "hang" was a script error in its stand-in slot). **Found and fixed, a player would have felt it: the first room
+  of the first dungeon froze the game** while all 426 room blueprints were proved again on that frame (45 s in this
+  container; `RoomBlueprints.library`). Shipped blueprints now carry proofs (`blueprint_sums.json`, kept fresh by
+  `test_room_blueprints`), and the furnishing is made on the worker. PC lanes: after changing a blueprint, a prop or
+  `play_space.json`, run `res://world/dungeons/tools/write_blueprint_sums.gd`.
+  Also found: the proof bots never stepped the boss fight (no phases, tells, ward or room in their runs), so the boss
+  numbers in BOTS.md are not valid and the measured run starts again; the haunted manor's ghosts and its boss took
+  nothing from any weapon; boss health ran from 11 (gloom moth) to 9600 (great wyrm) by body alone. All three fixed.
 - 2026-12-22 16:50 UTC: new session started. Handoff shas match the repository. Order: judge live test, econ DL5/DL6, bots.
 - 2026-12-23 01:30 UTC: HANDOFF at the PC lead's call. Bots, judge and econ pushed as WIP (Handoff table). Nothing
   of theirs is merged into `cloud-db-play` yet.
