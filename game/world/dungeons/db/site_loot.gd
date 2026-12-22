@@ -188,7 +188,7 @@ static func _grant(session: Object, slot: int, plan: Dictionary, sl: Dictionary,
 				continue
 			if cls == "set" and id.split(":")[0] != String(f.id).split(":")[0]:
 				continue
-			if cls == "lore" and (held.ids as Dictionary).has(id):
+			if cls in ["lore", "relic"] and (held.ids as Dictionary).has(id):   # LOOT_TEN: a second one of the same is junk
 				continue
 			if cls == "tool" and (held.tools as Dictionary).has(String(cat.row("tools", id).get("tool", ""))):
 				continue

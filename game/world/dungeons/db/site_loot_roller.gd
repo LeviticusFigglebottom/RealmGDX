@@ -108,7 +108,10 @@ static func _room_slice(cat: SiteLootCatalog, rw: Dictionary, tier: int, kind: S
 		stacks = mini(stacks, cat.cap("room_goods_stacks", 1))
 	else:
 		stacks += 4
+	var pct := int(rk.get("goods_pct", 100))
 	for s in stacks:
+		if not nocap and pct < 100 and RealmRng.draw_int_range(seed_v, eid, STREAM, K_ROOM + ri * 16 + 14 + s, 3, 0, 99) >= pct:
+			continue
 		var g := _goods(gr, seed_v, eid, K_ROOM + ri * 16 + 10 + s, cat.cap("room_goods_count", 8), nocap)
 		if not g.is_empty():
 			goods.append(g)
@@ -155,8 +158,8 @@ static func _boss_slice(cat: SiteLootCatalog, kind: String, tier: int, occ: Stri
 		var alts: Array = free.slice(i + 1)
 		finds.append({cls = "unique", id = String(free[i]), alts = alts})
 		used[String(free[i])] = true
-	# then a relic of who lived there, a set piece, a book
-	var order := ["relic", "set", "lore"]
+	# then a set piece, a book, a relic of who lived there (LOOT_TEN: no buyer takes a relic, so it comes last)
+	var order := ["set", "lore", "relic"]
 	var oi := 0
 	while finds.size() < want and oi < order.size() * 2:
 		var cls: String = order[oi % order.size()]

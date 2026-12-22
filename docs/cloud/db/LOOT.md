@@ -62,13 +62,10 @@ before the kind's own), then a relic, a set piece, a book.
 
 ## Bounds (data/dungeons/db/loot_rules.json)
 
-- Room: at most 2 meant things, 1 goods stack of at most 8, coin within the tier band (6..24 cp at tier 1 to
-  55..170 at tier 6) times room and dwellers, never past 2x the band's top.
-- Site (rooms, by tier 1..6): 2, 3, 4, 5, 6, 7 meant things; 60, 120, 220, 360, 560, 800 cp; 1 unique.
-- Boss hoard: 2 things, 1 unique, 700 cp. The grand hoard (the dragon roost's): 3 things, 2 uniques, 16 of a good,
-  2400 cp. A whole site with its hoard: 3200 cp.
-- Measured over 900 sites (25 kinds x 6 tiers x 6 seeds): 5.5 meant things and 431 cp a site on average; the
-  dragon's 2300 cp beside the richest other hoard's 608.
+Retuned by the ten-dungeon play test (docs/cloud/db/LOOT_TEN.md, `test_db_loot_ten`): ten ordinary dungeons find a
+horse's worth and never a house in town (160..604 cp of coin and market goods over 36 runs); the dragon's road never
+the manor. Room coin 3..16 cp by tier, a site's rooms 9..15 cp, a boss hoard at most 70 cp, the dragon's 400..700 cp
+(ceiling 800; a site with it 900). Room things, uniques and set caps as before.
 
 ## Code
 
