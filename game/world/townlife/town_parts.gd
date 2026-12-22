@@ -10,4 +10,5 @@ extends RefCounted
 
 
 static func register_all(tl: Object) -> void:
-	(tl as Object).call(&"add_handler", "own", TownOwn.new())
+	(tl as Object).call(&"add_handler", "own", TownOwn.new())  # cloud CT: buy or found a business (parts/town_own.gd)
+	(tl as Object).call(&"add_handler", "rhythm", TownRhythm.new())  # cloud CT: market days, feasts, curfew, bells (parts/town_rhythm.gd)
