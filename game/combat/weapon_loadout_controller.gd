@@ -80,6 +80,7 @@ static var _weapons_ordered: Array[Dictionary] = []
 static var _shields_by_id: Dictionary = {}
 static var _shields_ordered: Array[Dictionary] = []
 static var _movesets_by_family: Dictionary = {}
+static var _data_lock := Mutex.new()      # workers may ask first
 
 var owner_slot_id: int = 0
 var active_slot: int = 1
@@ -100,6 +101,12 @@ func _init(p_owner_slot_id: int = 0) -> void:
 # ==============================================================================
 
 static func _ensure_data_loaded() -> void:
+	_data_lock.lock()
+	_ensure_data_loaded_locked()
+	_data_lock.unlock()
+
+
+static func _ensure_data_loaded_locked() -> void:
 	if _data_loaded:
 		return
 	_data_loaded = true
