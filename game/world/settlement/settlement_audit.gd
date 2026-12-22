@@ -254,6 +254,9 @@ static func wall_faults(design: RegionDesign, rec: Dictionary) -> Array:
 				out.append("gate %s: no road through its middle (%.1f m off)" % [id, best])
 			else:
 				var rd := SettlementCity.way_dir(way, w["pos"])
+				var met := SettlementCity.meeting(design.plan.get("roads", []).map(func(r1: Dictionary) -> PackedVector2Array: return r1["points"]), w["pos"], rec["pos"])
+				if not met.is_empty():                       # roads that meet at the gate: square to the way through
+					rd = met[1]
 				if absf(rd.dot(w["dir"])) < _cos(GATE_DEG + 4.0):
 					out.append("gate %s: %.0f degrees off its road" % [id, rad_to_deg(acos(clampf(absf(rd.dot(w["dir"])), 0.0, 1.0)))])
 	# A road that comes to the wall finds a gate, or the wall stops for it: no run stands across its way.

@@ -3,9 +3,9 @@ extends SceneTree
 ## every gate of its towns and over every bridge, nothing stands up more than LIP_M, no slope is steeper than a cart climbs, and
 ## nothing bars the way. The country is built as the game builds it, without pictures; rays go down on three tracks every ten
 ## centimetres and feel what a hoof would meet.
-##   godot --headless --path game --script res://world/region/tests/test_ways_ridden.gd -- [set=0..3] [only=gates]
+##   godot --headless --path game --script res://world/region/tests/test_ways_ridden.gd -- [set=0..4] [only=gates]
 ## A horse's own bulk goes along the middle too (a rail or a leaf that stands too near). A set is a seed and three places; the first four
-## hold all ten peoples. Planted: a sill laid across a way, and a step in it.
+## hold all ten peoples. Belorgard's own bridge has a test of its own (test_hub_bridge_ridden). Planted: a sill laid across a way, and a step in it.
 
 const Lab := preload("res://world/settlement/tools/town_lab.gd")
 const SETS := [[1, "town:hearthfolk", "town:fjordfolk", "village:clanfolk"], [2, "town:fenfolk", "city:imperial", "village:hedgefolk"],
@@ -19,7 +19,6 @@ const HEAD_M := 2.4                  # a rider's head and shoulders above the wa
 
 var fails := 0
 var judged := 0
-var horse := PhysicsShapeQueryParameters3D.new()
 
 
 func _ok(c: bool, what: String) -> void:
@@ -41,9 +40,10 @@ static func ground(space: PhysicsDirectSpaceState3D, p: Vector2, y: float) -> fl
 
 
 ## What a horse's trunk and her rider's knees would strike, standing at `p` on ground `y` and facing along the way: its name, or "".
-func bulk(space: PhysicsDirectSpaceState3D, p: Vector2, along: Vector2, y: float) -> String:
+static func bulk(space: PhysicsDirectSpaceState3D, p: Vector2, along: Vector2, y: float) -> String:
 	if is_inf(y):
 		return ""
+	var horse := PhysicsShapeQueryParameters3D.new()
 	var bx := BoxShape3D.new()
 	bx.size = Vector3(1.6, 1.5, 1.1)
 	horse.shape = bx

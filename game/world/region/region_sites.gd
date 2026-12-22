@@ -206,7 +206,7 @@ static func _gate_ways(design: RegionDesign, gates: Array[Dictionary]) -> Packed
 	return pins
 
 
-const WAY_GRADE := 0.24                # a town's street climbs no steeper: a laden cart goes up one in four
+const WAY_GRADE := 0.2                 # a town's street climbs no steeper, one in five: over a single metre the cells make a quarter of it
 
 ## No street steeper than a cart climbs: the way pads of all towns as one net, each held to WAY_GRADE from its neighbours, half
 ## by lowering what is high and half by raising what is low; `pins` keep their height. Pads on a gentler street stay as they were.
@@ -216,7 +216,7 @@ static func _ease_ways(design: RegionDesign, pins: PackedInt32Array) -> void:
 	var cells := {}
 	for p in range(0, pads.size(), 8):
 		if RegionPageField.is_way(pads, p):
-			(cells.get_or_add(Vector2i(floori(pads[p] / 2.5), floori(pads[p + 1] / 2.5)), []) as Array).append(at.size())
+			(cells.get_or_add(Vector2i(floori(pads[p] / 6.5), floori(pads[p + 1] / 6.5)), []) as Array).append(at.size())
 			at.append(p)
 	var n := at.size()
 	var near: Array[PackedInt32Array] = []
@@ -225,17 +225,23 @@ static func _ease_ways(design: RegionDesign, pins: PackedInt32Array) -> void:
 	for i in n:
 		var x := pads[at[i]]
 		var z := pads[at[i] + 1]
-		var c := Vector2i(floori(x / 2.5), floori(z / 2.5))
+		var c := Vector2i(floori(x / 6.5), floori(z / 6.5))
 		var ni := PackedInt32Array()
 		var fi := PackedFloat64Array()
 		for a in range(-1, 2):
 			for b in range(-1, 2):
 				for j: int in cells.get(c + Vector2i(a, b), []):
 					var d := Vector2(pads[at[j]] - x, pads[at[j] + 1] - z).length()
-					if j != i and d <= 2.5:
+					if j == i or d > 6.5 or d >= pads[at[i] + 2] + pads[at[j] + 2]:
+						continue
+					var g := maxf(d, 0.25) * WAY_GRADE
+					var dy := absf(pads[at[j] + 3] - pads[at[i] + 3])
+					# The next along the street, and any other street whose surface this one's touches (one passed beside the great
+					# street two and a half metres lower); far ones only where they matter, to keep the net small.
+					if d <= 2.5 or dy > g * 0.5:
 						ni.append(j)
-						fi.append(maxf(d, 0.25) * WAY_GRADE)
-						steep = steep or absf(pads[at[j] + 3] - pads[at[i] + 3]) > maxf(d, 0.25) * WAY_GRADE
+						fi.append(g)
+						steep = steep or dy > g
 		near.append(ni)
 		far.append(fi)
 	if not steep:

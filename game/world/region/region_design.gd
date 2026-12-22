@@ -1110,6 +1110,8 @@ func graded_bed(p: Vector2) -> float:
 
 ## Is the ground at (x, z) a way (a road's bed, or a town's street laid as one), and how high: [is, height].
 func way_at(x: float, z: float) -> Array:
+	x = floorf(x * 4.0) * 0.25 + 0.125                 # the cell it falls in, as the ground is made
+	z = floorf(z * 4.0) * 0.25 + 0.125
 	var hit := _pads_at(x, z)
 	for k in range(0, hit.size(), 3):                   # as RegionPageField._ways: whatever lies over the street, its cells are way
 		var p := int(hit[k])

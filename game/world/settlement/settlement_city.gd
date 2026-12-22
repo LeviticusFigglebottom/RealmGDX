@@ -1430,6 +1430,12 @@ static func ring_corners(g: Ground, poly0: PackedVector2Array, wr: Dictionary, m
 			var d := way_dir(w, at)
 			if d.dot(at - g.c) < 0.0:
 				d = -d
+			# Where roads meet just at the wall, one leads in and another out: the gate squares to the way through, not to the one that
+			# happened to cross the ring first (it stood 37 degrees across the road into the town).
+			var met := meeting(all, at, g.c)
+			if not met.is_empty() and (absf((met[1] as Vector2).dot(d)) < 0.985 or (met[0] as Vector2).distance_to(at) > 0.8) and not _wet(cx.design, met[0], 4.0):
+				at = met[0]
+				d = met[1]
 			gates.append({"pos": at, "dir": d, "side": Vector2(-d.y, d.x), "wing": half_w})
 	# A gate stands square to its road, and the wall runs on in the gate's own line for a run (`wing_m`) either side, so it is
 	# square to the wall too; the wall turns only past that.
@@ -1460,6 +1466,39 @@ static func ring_corners(g: Ground, poly0: PackedVector2Array, wr: Dictionary, m
 		else:
 			blunt.append(corners[bi])
 	return [blunt, gates]
+
+
+## Roads that meet within three metres of a gate at `at`: [the gate's place, its facing], or [] where a single road goes through.
+## One in and one out: on the road that leads in, square to the way through. Several in and one out (or one in and several out): no
+## gate can face them all, so it stands clear of the junction, on the one.
+static func meeting(all: Array, at: Vector2, c: Vector2) -> Array:
+	var out_n := (at - c).normalized()
+	var ins: Array = []                                 # [how far in, the point there, the way]
+	var outs: Array = []
+	for w: PackedVector2Array in all:
+		if SettlementPlanner.poly_dist(at, w) > 3.0:
+			continue
+		var k := Build._along(w, at)
+		for e: float in [maxf(k - 8.0, 0.0), minf(k + 8.0, SettlementPlanner.poly_len(w))]:
+			var p: Vector2 = SettlementPlanner.poly_at(w, e)[0]
+			var o := (p - at).dot(out_n)
+			if o < -3.5:
+				ins.append([-o, p, w])
+			elif o > 3.5:
+				outs.append([o, p, w])
+	if ins.is_empty() or outs.is_empty() or ins.size() + outs.size() < 2 or (ins.size() == 1 and outs.size() == 1 and ins[0][2] == outs[0][2]):
+		return []
+	if (ins.size() > 1) != (outs.size() > 1):
+		var one: Array = outs[0] if outs.size() == 1 else ins[0]
+		var way: PackedVector2Array = one[2]
+		var k1 := Build._along(way, at)
+		var sg := 1.0 if Build._along(way, one[1]) > k1 else -1.0
+		var on1: Vector2 = SettlementPlanner.poly_at(way, clampf(k1 + sg * 7.0, 0.0, SettlementPlanner.poly_len(way)))[0]
+		var d1 := way_dir(way, on1)
+		return [on1, d1 if d1.dot(out_n) > 0.0 else -d1]
+	ins.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
+	outs.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
+	return [SettlementPlanner.poly_at(ins[0][2], Build._along(ins[0][2], at))[0], ((outs[0][1] as Vector2) - (ins[0][1] as Vector2)).normalized()]
 
 
 ## A way's direction about a point of it, over the six metres either side: a gate squares to the road, not to one bend.
@@ -1564,6 +1603,22 @@ static func _ring_of(b: Build, poly0: PackedVector2Array, wr: Dictionary, ms: Ar
 	# The wall follows the hill, WALL_STEP at most from one piece to the next, and comes down to its gates: a gate keeps its road's
 	# height, and what stands beside it is dug in or banked up to that. (At half a metre a piece, and gates lifted with the rest, a
 	# wall round a slope carried the hill's top along with it, on a dike of its own seven metres high.)
+	# Two gates so near each other, and so far apart in height, that no wall could step from one to the other: each gives half way
+	# (their streets run up or down to them, RegionSites._gate_ways).
+	var gate_i: Array = beds.keys()
+	gate_i.sort()
+	for _give in 4:
+		for e8 in gate_i.size():
+			var ga: int = gate_i[e8]
+			var gb: int = gate_i[(e8 + 1) % gate_i.size()]
+			if ga == gb:
+				continue
+			var span := WALL_STEP * float(posmod(gb - ga, ys.size()))
+			var over := absf(float(beds[ga]) - float(beds[gb])) - span
+			if over > 0.0:
+				var half := ceilf(over * 2.0) * 0.25 * signf(float(beds[gb]) - float(beds[ga]))
+				beds[ga] = float(beds[ga]) + half
+				beds[gb] = float(beds[gb]) - half
 	for q8: int in beds:
 		ys[q8] = beds[q8]
 	for _ease in ys.size():
