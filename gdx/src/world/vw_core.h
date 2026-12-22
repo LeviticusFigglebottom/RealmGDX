@@ -19,6 +19,7 @@
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
+#include "../thread_start.h"
 
 namespace vw {
 
@@ -177,11 +178,11 @@ public:
 	explicit Pool(int n);
 	~Pool();
 	void push(int64_t prio, std::function<void()> fn);
-	int threads() const { return (int)th.size(); }
+	int threads() const { return crew.size(); }
 	size_t pending();
 private:
 	struct Job { int64_t prio; uint64_t seq; std::function<void()> fn; };
-	std::vector<std::thread> th;
+	realm::Crew crew;
 	std::mutex m;
 	std::condition_variable cv;
 	std::vector<Job> q;  // heap

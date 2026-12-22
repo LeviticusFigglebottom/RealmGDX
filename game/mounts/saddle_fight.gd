@@ -28,6 +28,9 @@ const BRACE_MPS := 4.0           # slower than this a couched lance is no charge
 const LANCE_SIDE := 0.80         # how far the point may be led to either side of her way ...
 const LANCE_DOWN := 0.72         # ... and down to a man on foot
 const LANCE_SEEK_M := 16.0
+const LANCE_AT := 0.79           # of his height: the upper breast
+const LANCE_LEVEL := 0.10        # rad down, as it is carried
+const LANCE_DROP_S := Vector2(1.0, 0.22)     # it begins to come down this long before it meets him, and is down by then
 const BUTT_LEFT_M := 0.28        # of the shaft behind his fist, under the arm, when it is couched
 const LANCE_TOUCH_M := 0.05
 const SHOCK_SPEED := 0.62        # what is left of her speed after a lance has struck
@@ -278,7 +281,7 @@ func _tick_lance(dt: float) -> void:
 		_spent = false
 	# The point is led onto the man in her way.
 	var row := _in_the_way()
-	var want := Vector2(0.0, 0.10)
+	var want := Vector2(0.0, LANCE_LEVEL)
 	if not row.is_empty():
 		want = _aim_at(row)
 	lance_aim = lance_aim.lerp(want, 1.0 - exp(-9.0 * dt))
@@ -312,10 +315,14 @@ func _in_the_way() -> Dictionary:
 func _aim_at(row: Dictionary) -> Vector2:
 	var fist := (rider.rig.sockets[&"weapon_r"] as Node3D).global_position if rider.rig != null else rider.global_position + Vector3.UP * 1.3
 	var tip := _reach_m()
-	var chest := (row.get("feet", row.get("point", Vector3.ZERO)) as Vector3) + Vector3.UP * float(row.get("height", 1.7)) * 0.68
+	var chest := (row.get("feet", row.get("point", Vector3.ZERO)) as Vector3) + Vector3.UP * float(row.get("height", 1.7)) * LANCE_AT
 	var rel := Basis(Vector3.UP, hb.heading).inverse() * (chest - fist)
 	var down := asin(clampf(-rel.y / tip, -0.2, sin(LANCE_DOWN)))
 	var flat := tip * cos(down)
+	# Carried level down the course, and brought down onto him in the last second (pointed at a man on foot from sixteen metres
+	# off, it hung before her knees all the way).
+	var left_s := (rel.z - flat) / maxf(hb.speed, 1.0)
+	down = lerpf(minf(LANCE_LEVEL, down), down, smoothstep(LANCE_DROP_S.x, LANCE_DROP_S.y, left_s))
 	return Vector2(asin(clampf(rel.x / flat, -sin(LANCE_SIDE), sin(LANCE_SIDE))), down)
 
 

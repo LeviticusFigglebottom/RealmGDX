@@ -65,14 +65,23 @@ func _run() -> void:
 		_ok("%s is not sunk into him" % name, deep < 0.06, "%.3f m" % deep)
 		if sheath:
 			var sc := w.get_node("Scabbard/Mesh") as MeshInstance3D
+			var steel := w.get_node("Mesh") as MeshInstance3D
 			var sb := sc.mesh.get_aabb()
 			var out := 0.0
-			var base := (w.get_node("Base") as Node3D).position.y + 0.02
-			for v: Vector3 in (((w.get_node("Mesh") as MeshInstance3D).mesh.surface_get_arrays(0))[Mesh.ARRAY_VERTEX] as PackedVector3Array):
-				var p := (w.get_node("Mesh") as Node3D).transform * v
-				if p.y > base:
-					out = maxf(out, maxf(maxf(sb.position.z - p.z, p.z - sb.end.z), maxf(absf(p.x) - sb.end.x, p.y - sb.end.y)))
-			_ok("the blade of %s is inside its scabbard" % name, out < 0.004, "%.3f m out" % out)
+			var widest := 0.0
+			var blade_w := 0.0
+			for k in 60:                                    # cut through both, all the way down
+				var y := lerpf(sb.position.y + 0.004, sb.end.y - 0.004, k / 59.0)
+				var a_cut := ArmsWorn.section(steel, y)
+				var s_cut := ArmsWorn.section(sc, y)
+				widest = maxf(widest, s_cut.size.y)
+				blade_w = maxf(blade_w, a_cut.size.y)
+				if a_cut.size.y > 0.0:
+					out = maxf(out, maxf(s_cut.position.y - a_cut.position.y, a_cut.end.y - s_cut.end.y))
+			_ok("the blade of %s is inside its scabbard, all the way down" % name, out < 0.001, "%.3f m out" % out)
+			_ok("and the scabbard is no wider than it needs (%s)" % name, widest < blade_w + 0.03 and widest < 0.13, "%.3f m, the blade %.3f" % [widest, blade_w])
+			var bare := sb.position.y - (w.get_node("Base") as Node3D).position.y
+			_ok("which begins at the guard (%s)" % name, bare < (0.40 if name == "great_sword" else 0.09), "%.3f m bare" % bare)
 	# the sword drawn, and a pair put away; asked twice, hung once
 	var sword: Node3D = GearHolds.make("arming_sword")
 	a.rig.hold(&"weapon_r", sword)

@@ -111,15 +111,15 @@ Run from PowerShell at the repository root. On a fresh checkout without `spikes/
 
 ```powershell
 # 0. One-time fresh checkout prerequisite (registers GDExtension classes)
-& 'C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe' `
+& 'C:\Users\<user>\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe' `
   --headless --import --path spikes/cottages
 
 # 1. Automated verification gates + 16 negative controls (headless, exit code 0 = all pass)
-& 'C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe' `
+& 'C:\Users\<user>\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe' `
   --headless --fixed-fps 60 --path spikes/cottages --script res://tools/gates.gd
 
 # 2. Windowed 24-cottage exterior & interior contact sheets
-& 'C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe' `
+& 'C:\Users\<user>\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe' `
   --path spikes/cottages --fixed-fps 30 --script res://tools/render_sheets.gd
 ```
 

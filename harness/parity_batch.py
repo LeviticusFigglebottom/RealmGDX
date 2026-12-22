@@ -3,9 +3,9 @@ Usage: python parity_batch.py [filter]   -> captures/parity/<scene>_<view>_{r1,r
 import subprocess, sys, os, numpy as np
 from PIL import Image
 from concurrent.futures import ThreadPoolExecutor
-R = r'C:\Users\Aaron\Documents\GitHub\RealmGDX'
+R = os.path.expanduser(r'~\Documents\GitHub\RealmGDX')
 REF = (os.path.join(R, r'reference\engine\godot.windows.editor.x86_64.console.exe'), os.path.join(R, r'reference\game'))
-OURS = (r'C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe', os.path.join(R, r'ours\game'))
+OURS = (os.path.expanduser(r'~\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe'), os.path.join(R, r'ours\game'))
 OUT = os.path.join(R, r'captures\parity'); os.makedirs(OUT, exist_ok=True)
 flt = sys.argv[1] if len(sys.argv) > 1 else ''
 views = [l.split() for l in open(os.path.join(R, 'harness', 'views.txt')) if l.strip() and flt in l]

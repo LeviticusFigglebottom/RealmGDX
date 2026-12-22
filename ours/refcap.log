@@ -13,7 +13,7 @@ Region: 513 trees
 Slice: sky openness baked in 115 ms
 Slice: generated in 6930 ms, meshed in 3809 ms
 ERROR: WebView disabled: Ultralight DLLs not found next to the executable 
-(C:/Users/Aaron/Documents/GitHub/RealmGDX/reference/engine).
+(C:/Users/<user>/Documents/GitHub/RealmGDX/reference/engine).
    at: ULRuntime::get (C:\Claude Projects\Claude Render-Engine\modules\claude_ui\ul_runtime.cpp:159)
 ERROR: Couldn't get Vulkan surface capabilities (VkResult error -13).
    at: RenderingDeviceDriverVulkan::swap_chain_resize (drivers\vulkan\rendering_device_driver_vulkan.cpp:3766)
@@ -1431,7 +1431,7 @@ ERROR: Couldn't get Vulkan surface capabilities (VkResult error -13).
    at: RenderingDeviceDriverVulkan::swap_chain_resize (drivers\vulkan\rendering_device_driver_vulkan.cpp:3766)
 ERROR: Couldn't get Vulkan surface capabilities (VkResult error -13).
    at: RenderingDeviceDriverVulkan::swap_chain_resize (drivers\vulkan\rendering_device_driver_vulkan.cpp:3766)
-CAPTURE C:\Users\Aaron\Documents\GitHub\RealmGDX/captures/ref/slice_overview_t12_run2.png err=0 fps=126.0
+CAPTURE C:\Users\<user>\Documents\GitHub\RealmGDX/captures/ref/slice_overview_t12_run2.png err=0 fps=126.0
 ERROR: Couldn't get Vulkan surface capabilities (VkResult error -13).
    at: RenderingDeviceDriverVulkan::swap_chain_resize (drivers\vulkan\rendering_device_driver_vulkan.cpp:3766)
 ERROR: Texture (binding: 2, index 0) is not a valid texture.

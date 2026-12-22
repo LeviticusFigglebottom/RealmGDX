@@ -9,7 +9,11 @@ extends RefCounted
 
 const NEAR_M := 8.0
 const MAX_NEAR := 12
-const MAX_LEVEL := 64
+const MAX_LEVEL := 96
+## The rooms are twice as wide as when the lamps were first tuned: a flame reaches further (range) and is stronger.
+const REACH := 1.45
+const POWER := 1.35
+const FILL_HALF := 34.0              # the half-size of room a mood's fill was tuned in; a larger one gets more
 const S := 1.0 / 16.0
 ## kind: [colour, energy, range m, take every nth anchor]
 const SPEC := {
@@ -21,6 +25,7 @@ const SPEC := {
 	"candles": [Color(1.0, 0.72, 0.42), 0.8, 3.0, 3],
 	"fungus": [Color(0.35, 0.85, 0.75), 0.7, 3.5, 2],
 	"fill": [Color.WHITE, 0.45, 8.0, 1],      # the room's own soft light, so no room is black
+	"way": [Color.WHITE, 0.35, 6.0, 1],       # the same in a passage
 	"bowls": [Color.WHITE, 3.4, 9.0, 1],
 	"hearth": [Color.WHITE, 2.6, 7.0, 1],
 	"wisps": [Color.WHITE, 2.0, 8.0, 1],
@@ -29,7 +34,7 @@ const SPEC := {
 	"moon": [Color.WHITE, 2.4, 8.0, 1],
 	"vents": [Color.WHITE, 1.8, 5.0, 1],
 }
-const ORDER := ["fill", "bowls", "braziers", "hearth", "wisps", "sky", "moon", "torches", "lamps", "lava", "wglow", "crystal", "vents", "candles", "fungus"]
+const ORDER := ["fill", "way", "bowls", "braziers", "hearth", "wisps", "sky", "moon", "torches", "lamps", "lava", "wglow", "crystal", "vents", "candles", "fungus"]
 
 
 ## `b`: SiteDungeonBuilder.build_level(...). Returns [{pos (voxels, like the anchors), color, energy, range, kind}].
@@ -38,9 +43,11 @@ static func plan(b: Dictionary) -> Array:
 	var mood: Dictionary = SiteDungeonPlanner.mood(String(b.get("kind", "")))
 	var common := SiteDungeonPlanner.mood_lights()      # the colours of the kinds of light a mood does not name itself
 	var fills: Array = []
+	var wide: Array = []
 	for rm: Dictionary in (b.get("rooms", {}) as Dictionary).values():
 		var hi_y := float((rm.hi as Vector3i).y)
 		var fl_y := float((rm.centre as Vector3i).y)
+		wide.append(clampf(0.5 * minf(float((rm.hi as Vector3i).x - (rm.lo as Vector3i).x), float((rm.hi as Vector3i).z - (rm.lo as Vector3i).z)) / FILL_HALF, 1.0, 3.2))
 		fills.append(Vector3((rm.centre as Vector3i).x, minf(fl_y + 34.0, hi_y - 4.0), (rm.centre as Vector3i).z))
 	an["fill"] = fills
 	var centres: Array[Vector3] = []
@@ -54,11 +61,16 @@ static func plan(b: Dictionary) -> Array:
 	for k: String in ORDER:
 		var arr: Array = an.get(k, [])
 		var sp: Array = (SPEC[k] as Array).duplicate()
-		var own: Array = (mood.get("fill", []) if k == "fill" else (mood.get("lights", {}) as Dictionary).get(k, common.get(k, []))) as Array
+		var own: Array = (mood.get("fill", []) if k in ["fill", "way"] else (mood.get("lights", {}) as Dictionary).get(k, common.get(k, []))) as Array
 		if own.size() == 3:
 			sp[0] = Color.html(String(own[0]))
 			sp[1] = float(own[1])
 			sp[2] = float(own[2])
+		if k == "way":
+			sp[1] = float(sp[1]) * 1.1
+		elif k != "fill":
+			sp[1] = float(sp[1]) * POWER
+			sp[2] = float(sp[2]) * REACH
 		for i in range(0, arr.size(), int(sp[3])):
 			if out.size() >= MAX_LEVEL:
 				return out
@@ -78,7 +90,8 @@ static func plan(b: Dictionary) -> Array:
 				continue
 			for ci in hits:
 				load[ci] += 1
-			out.append({pos = pos, color = sp[0], energy = sp[1], range = sp[2], kind = k})
+			var g := float(wide[i]) if k == "fill" else 1.0
+			out.append({pos = pos, color = sp[0], energy = float(sp[1]) * sqrt(g) * (1.35 if g > 1.0 else 1.0) * (1.3 if g > 2.6 else 1.0), range = float(sp[2]) * g, kind = k})
 	return out
 
 

@@ -1708,6 +1708,7 @@ func _process(dt: float) -> void:
 	if _in_dungeon:
 		site_dungeon_room_tick(dt)
 		site_dungeon_trap_tick()
+	_dungeon_ahead_tick(dt)
 	_sync_form_vfx(dt)
 	if player_actor != null and is_instance_valid(player_actor):
 		var sst: Dictionary = session.swim.state_of(local_slot)
@@ -2336,13 +2337,8 @@ func action_toggle_dungeon(restoring := false) -> void:
 		apply_live_weather_to_scene()
 		LoadTrace.add("enter.weather", lt)
 		lt = Time.get_ticks_usec()
-		_refresh_orchestrator_context()
-		LoadTrace.add("enter.context", lt)
-		lt = Time.get_ticks_usec()
-		if hud_orchestrator != null:
-			hud_orchestrator.update_music_context(_build_valley_music_context(), 0.0)
-			hud_orchestrator.set_music_mood(AdaptiveMusicDirector.STATE_DUNGEON_TENSION, 0.0 if is_automated_mode() else 1.2, "valley_dungeon_enter", false)
-		LoadTrace.add("enter.music", lt)
+		_pages_and_music(AdaptiveMusicDirector.STATE_DUNGEON_TENSION, "valley_dungeon_enter")
+		LoadTrace.add("enter.pages", lt)
 		lt = Time.get_ticks_usec()
 		if hud != null:
 			hud.refresh(session, world, current_camera_label(), _in_dungeon)
@@ -2369,14 +2365,29 @@ func action_toggle_dungeon(restoring := false) -> void:
 			caption_strip.set_dark_override(false, false)
 		apply_site_mood(false)
 		apply_live_weather_to_scene()
-		_refresh_orchestrator_context()
-		if hud_orchestrator != null:
-			hud_orchestrator.update_music_context(_build_valley_music_context(), 0.0)
-			hud_orchestrator.set_music_mood(AdaptiveMusicDirector.STATE_WILDERNESS_TRAVEL, 0.0 if is_automated_mode() else 1.2, "valley_dungeon_exit", false)
+		_pages_and_music(AdaptiveMusicDirector.STATE_WILDERNESS_TRAVEL, "valley_dungeon_exit")
 		if hud != null:
 			hud.refresh(session, world, current_camera_label(), _in_dungeon)
 			if not restoring:
 				hud.show_toast(SettlementEntrances.out_line(self, "You come back up into %s." % session.settlement_name()))  # B1: the mouth come out by
+
+
+## The pages' dress for where he is now, then the music's mood: some 50 and 100 ms, so in play each has a frame of its own
+## after the one that carries him through the door. Headless they are done when this returns.
+func _pages_and_music(mood: StringName, why: String) -> void:
+	var here := _in_dungeon
+	if autosave_behind_play and not is_automated_mode() and is_inside_tree():
+		await get_tree().process_frame
+		if _torn_down or not is_inside_tree() or _in_dungeon != here:
+			return
+	_refresh_orchestrator_context()
+	if autosave_behind_play and not is_automated_mode() and is_inside_tree():
+		await get_tree().process_frame
+		if _torn_down or not is_inside_tree() or _in_dungeon != here:
+			return
+	if hud_orchestrator != null:
+		hud_orchestrator.update_music_context(_build_valley_music_context(), 0.0)
+		hud_orchestrator.set_music_mood(mood, 0.0 if is_automated_mode() else 1.2, why, false)
 
 
 # ===================================================================== Site dungeons in the valley (WIRING.md 5-6)
@@ -2439,6 +2450,33 @@ func _site_burn_tick(slot: int) -> void:
 	player_actor.vitals.hp = maxf(1.0, player_actor.vitals.hp - 7.0)
 	spell_form_vfx().play("heat", "touch", player_actor.global_position + Vector3(0.0, 0.6, 0.0), player_actor.global_position, {scale = 1.2})
 	_hud_last_sig = ""
+
+
+## A dungeon's first level is built on a worker long before he is at its mouth: from MOUTH_AHEAD_M off (a horse at a run
+## needs some 15 s for it). Twice a second. Inside, ValleySiteDungeons.prefetch_links does the same for the stairs.
+const MOUTH_AHEAD_M := 180.0
+var _ahead_t := 0.0
+
+
+func _dungeon_ahead_tick(dt: float) -> void:
+	_ahead_t -= dt
+	if _ahead_t > 0.0 or world == null or world.region == null or player_actor == null:
+		return
+	_ahead_t = 0.5
+	var pos := player_actor.global_position
+	if ValleyWorld.in_dungeon(pos):
+		return                                    # below, the stairs see to it (prefetch_links in the trap tick)
+	var best := -1
+	var bd := MOUTH_AHEAD_M
+	for e: Dictionary in SettlementEntrances.entrances_of(self):
+		var d := Vector2(pos.x, pos.z).distance_to(e["mouth"] as Vector2)
+		if d < bd and int(e.get("slot", 0)) > 0:
+			bd = d
+			best = int(e["slot"])
+	if best > 0:
+		world.prefetch_site_dungeon(best)
+	if world.site_dungeons != null:
+		world.site_dungeons.keep_only(best)
 
 
 ## Springs the trap whose plate the player treads on: marked sprung for everyone over the bus, then its hurt, its look

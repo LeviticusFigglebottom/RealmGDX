@@ -148,6 +148,9 @@ static func _box(it: Node3D) -> AABB:
 	return mi.transform * mi.mesh.get_aabb() if mi != null and mi.mesh != null else AABB()
 
 
+static var _shells := {}         # kind of blade -> its scabbard's mesh: cut once
+
+
 ## A scabbard for this very blade: leather, as wide as the blade is where it is widest, a dark mouth, an iron chape.
 static func _scabbard(blade: Node3D) -> Node3D:
 	var root := Node3D.new()
@@ -161,28 +164,48 @@ static func _scabbard(blade: Node3D) -> Node3D:
 	tip.name = "Tip"
 	tip.position = Vector3(0, y1, 0)
 	root.add_child(tip)
-	# how wide the blade stands (z) at six heights, from its own mesh
+	var m := MeshInstance3D.new()
+	m.name = "Mesh"
+	root.add_child(m)
+	var kind := "%s|%s|%.3f|%.3f" % [GearHolds.model(blade), blade.get_meta(&"archetype", ""), y0, y1]
+	if _shells.has(kind):
+		m.mesh = _shells[kind]
+		return root
+	# The guard may stand over the blade's root: the mouth is where the blade's own width begins.
 	var mi := blade.get_node_or_null("Mesh") as MeshInstance3D
-	var at := PackedFloat32Array([0.0, 0.035, 0.2, 0.4, 0.6, 0.8, 0.94, 1.0])
+	var edges := _edges(mi)
+	var waist := _cut(edges, lerpf(y0, y1, 0.4))
+	# (looked for from the middle down: a great sword has lugs a span above its guard)
+	var foot := lerpf(y0, y1, 0.4)
+	while foot > y0 and _cut(edges, foot).size.y <= maxf(waist.size.y * 1.35, 0.03):
+		foot -= 0.01
+	if foot > y0:
+		y0 = foot + 0.012
+	# How wide the blade stands (z) and how thick (x) at each height, cut through its own mesh. No place is narrower than what
+	# must be drawn past it.
+	var at := PackedFloat32Array([0.0, 0.035, 0.12, 0.24, 0.36, 0.48, 0.60, 0.72, 0.84, 0.94, 1.0])
 	var rows := at.size()
 	var z_lo := PackedFloat32Array()
 	var z_hi := PackedFloat32Array()
 	var thick := PackedFloat32Array()
-	for i in rows:
-		z_lo.append(-0.016)
-		z_hi.append(0.016)
-		thick.append(0.011)
-	if mi != null and mi.mesh != null:
-		for v: Vector3 in (mi.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array):
-			var p := mi.transform * v
-			if p.y < y0:
-				continue
-			var f := (p.y - y0) / maxf(y1 - y0, 0.01)
-			for i in rows:
-				if absf(at[i] - f) < 0.13:
-					z_lo[i] = minf(z_lo[i], p.z - 0.007)
-					z_hi[i] = maxf(z_hi[i], p.z + 0.007)
-					thick[i] = maxf(thick[i], absf(p.x) + 0.006)
+	z_lo.resize(rows)
+	z_hi.resize(rows)
+	thick.resize(rows)
+	var lo := -0.010
+	var hi := 0.010
+	var th := 0.008
+	for i in range(rows - 1, -1, -1):
+		var from := lerpf(y0, y1, at[i])
+		var to := lerpf(y0, y1, at[mini(i + 1, rows - 1)])
+		for k in 3:
+			var cut := _cut(edges, lerpf(from, to, k / 2.0))
+			if cut.size.y > 0.0:
+				lo = minf(lo, cut.position.y - 0.007)
+				hi = maxf(hi, cut.end.y + 0.007)
+				th = maxf(th, maxf(-cut.position.x, cut.end.x) + 0.006)
+		z_lo[i] = lo
+		z_hi[i] = hi
+		thick[i] = th
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var rings: Array = []
@@ -192,7 +215,7 @@ static func _scabbard(blade: Node3D) -> Node3D:
 		var zc := (z_lo[i] + z_hi[i]) * 0.5
 		var w := (z_hi[i] - z_lo[i]) * 0.5 * k
 		var t := thick[i] * k
-		rings.append([Vector3(0, y, zc - w), Vector3(t, y, zc - w * 0.35), Vector3(t, y, zc + w * 0.35), Vector3(0, y, zc + w), Vector3(-t, y, zc + w * 0.35), Vector3(-t, y, zc - w * 0.35)])
+		rings.append([Vector3(0, y, zc - w), Vector3(t, y, zc - w * 0.6), Vector3(t, y, zc + w * 0.6), Vector3(0, y, zc + w), Vector3(-t, y, zc + w * 0.6), Vector3(-t, y, zc - w * 0.6)])
 	for i in rows - 1:
 		var iron := i == rows - 2 or i == 0
 		for e in 6:
@@ -215,8 +238,49 @@ static func _scabbard(blade: Node3D) -> Node3D:
 	mat.roughness = 0.85
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	st.set_material(mat)
-	var m := MeshInstance3D.new()
-	m.name = "Mesh"
 	m.mesh = st.commit()
-	root.add_child(m)
+	_shells[kind] = m.mesh
 	return root
+
+
+## The cut through a weapon's mesh at height `y`: x its thickness, y (of the Rect2) its width along z. Empty: nothing there.
+static func section(mi: MeshInstance3D, y: float) -> Rect2:
+	return _cut(_edges(mi), y)
+
+
+## The mesh's edges that go up, two points each (in a closed mesh every edge is met once each way).
+static func _edges(mi: MeshInstance3D) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	if mi == null or mi.mesh == null:
+		return out
+	for s in mi.mesh.get_surface_count():
+		var arr := mi.mesh.surface_get_arrays(s)
+		var v: PackedVector3Array = mi.transform * (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array)
+		var ix: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(v.size()))
+		for t in range(0, ix.size() - 2, 3):
+			for e in 3:
+				var a := v[ix[t + e]]
+				var b := v[ix[t + (e + 1) % 3]]
+				if a.y < b.y:
+					out.append(a)
+					out.append(b)
+	return out
+
+
+static func _cut(edges: PackedVector3Array, y: float) -> Rect2:
+	var out := Rect2()
+	var any := false
+	for k in range(0, edges.size(), 2):
+		var a := edges[k]
+		if a.y >= y:
+			continue
+		var b := edges[k + 1]
+		if b.y < y:
+			continue
+		var c := a.lerp(b, (y - a.y) / (b.y - a.y))
+		if any:
+			out = out.expand(Vector2(c.x, c.z))
+		else:
+			out = Rect2(c.x, c.z, 0.0, 0.0)
+			any = true
+	return out
