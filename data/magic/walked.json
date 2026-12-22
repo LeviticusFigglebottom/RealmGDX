@@ -7,6 +7,7 @@
  "book_max": 6,
  "write": {"price_cp": 6, "minutes": 30},
  "staff": {"base_id": "wpn.blunt.staff", "tier": "iron", "price_cp": 45},
+ "hint_after_casts": 5,
  "flourish_level": 20,
  "flourishes": ["focused", "wide", "lingering", "quiet"],
  "skill_of": {"heat": "elements", "cold": "elements", "charge": "elements", "water": "mysteries", "earth": "mysteries", "rot": "mysteries", "sanctity": "mysteries"},

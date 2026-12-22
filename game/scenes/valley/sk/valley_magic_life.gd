@@ -105,8 +105,12 @@ static func _place_word(c: SpellCraft, place: String, field: String) -> String:
 ## hit the projectile or touch path already deals.
 static func left_hand(lv: Node, slot: int, recipe: Dictionary, _from: Vector3, _to: Vector3, _res: Dictionary) -> void:
 	var c := craft(lv)
-	if c != null and String(recipe.get("substance", "")) == "rot":
+	if c == null:
+		return
+	if String(recipe.get("substance", "")) == "rot":
 		c.note_rot(slot)
+	if c.note_cast(slot) and _magic_on(lv):
+		ValleyFirstHour.tell(lv, c.word("hint", ""), "magic_table")
 
 
 static func plain_recipe(school: String, form: String) -> Dictionary:

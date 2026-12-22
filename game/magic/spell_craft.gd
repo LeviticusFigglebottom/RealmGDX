@@ -63,7 +63,7 @@ func word(section: String, id: String, fill: Dictionary = {}) -> String:
 
 func _st(slot: int) -> Dictionary:
 	if not _slots.has(slot):
-		_slots[slot] = {"schools": [], "forms": [], "rot_day": -1, "licence_until": -1}
+		_slots[slot] = {"schools": [], "forms": [], "rot_day": -1, "licence_until": -1, "casts": 0}
 	return _slots[slot]
 
 
@@ -255,6 +255,13 @@ func buy_staff(slot: int, gear: PlayerGear) -> Dictionary:
 
 # ------------------------------------------------------------------ rot's stain, the licence
 
+## Counts a spell cast; true once, on the cast after which a hand that learned nothing yet is told where to learn.
+func note_cast(slot: int) -> bool:
+	var st := _st(slot)
+	st["casts"] = mini(int(st["casts"]) + 1, 1000000)
+	return int(st["casts"]) == int(rules().get("hint_after_casts", 5)) and (st["schools"] as Array).is_empty() and (st["forms"] as Array).is_empty()
+
+
 ## A hand that used rot today is not heard by sanctity until tomorrow (MAGIC.md: the two shut each other out).
 func note_rot(slot: int) -> void:
 	_st(slot)["rot_day"] = today()
@@ -299,7 +306,7 @@ func to_dict(slot: int = -1) -> Dictionary:
 		return {}
 	var st: Dictionary = _slots[slot]
 	return {"schema_version": SCHEMA_VERSION, "schools": (st["schools"] as Array).duplicate(), "forms": (st["forms"] as Array).duplicate(),
-		"rot_day": int(st["rot_day"]), "licence_until": int(st["licence_until"])}
+		"rot_day": int(st["rot_day"]), "licence_until": int(st["licence_until"]), "casts": int(st["casts"])}
 
 
 func from_dict(slot: Variant, d: Variant = null) -> Dictionary:
@@ -314,7 +321,8 @@ func from_dict(slot: Variant, d: Variant = null) -> Dictionary:
 		return {"ok": true, "error": ""}
 	if int(dd.get("schema_version", 0)) != SCHEMA_VERSION:
 		return {"ok": false, "error": "PLYR[%d].spell_craft: bad schema" % s}
-	var st := {"schools": [], "forms": [], "rot_day": int(dd.get("rot_day", -1)), "licence_until": int(dd.get("licence_until", -1))}
+	var st := {"schools": [], "forms": [], "rot_day": int(dd.get("rot_day", -1)), "licence_until": int(dd.get("licence_until", -1)),
+		"casts": maxi(0, int(dd.get("casts", 0)))}
 	for kind: String in KINDS:
 		var src: Variant = dd.get(kind, [])
 		if not (src is Array):
