@@ -9,6 +9,7 @@ extends SceneTree
 ##   R6  No blow goes through a wall, from either side (planted: without the wall both land).
 ##   R7  A foe behind a post steps round it to a clear line.
 ##   R8  A hero who stands in a foe's chest: it gives ground to a sword's length (planted: with _keep_off undone it stays).
+##   R9  A body between the lens and its hero fades to a ghost; one beyond him, and any seen from his own eyes, does not.
 ## Run: godot --headless --path game --script res://world/dungeons/tests/test_pack_rules.gd
 
 const Rig := preload("res://world/dungeons/tests/ws8b_barrow_rig.gd")
@@ -111,6 +112,16 @@ func _walls_and_room(main: Dictionary) -> void:
 	var gap1 := best.cell_to_world(rec.cell).distance_to(hero.global_position)
 	var want := best.PLAYER_RADIUS_M + best._girth(rec, hero.global_position) + 0.7
 	_ok("R8", gap0 < want and gap1 >= want, "It gives ground to a sword's length", "%.2f m, then %.2f m of %.2f" % [gap0, gap1, want])
+	var cam := Camera3D.new()
+	holder.add_child(cam)
+	cam.current = true
+	best._rows = Rig.rows(hero)
+	cam.global_position = hero.global_position + Vector3(-3.3, 1.9, 0.0)
+	var between := best._ghost(rec, hero.global_position + Vector3(-1.5, 0.0, 0.1), 0.0)
+	var beyond := best._ghost(rec, hero.global_position + Vector3(1.4, 0.0, 0.0), 0.0)
+	cam.global_position = hero.global_position + Vector3(0.0, 1.5, 0.0)
+	var own_eyes := best._ghost(rec, hero.global_position + Vector3(1.0, 0.0, 0.0), 0.0)
+	_ok("R9", between > 0.6 and beyond == 0.0 and own_eyes == 0.0, "Only a body that covers the hero fades", "between %.2f, beyond %.2f, his own eyes %.2f" % [between, beyond, own_eyes])
 	holder.free()
 
 
