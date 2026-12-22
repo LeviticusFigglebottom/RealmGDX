@@ -5,7 +5,7 @@ extends RefCounted
 ## capacity, growth_r, words...) with a place to stand, so they live, are hunted, cleared and resettled by the same
 ## rules as the basin's five (data/surfacing/wild_nests.json `country`).
 ##
-## How many    count = [lo, hi], drawn by the seed: a small fixed set (COUNT_BAND), never one a page.
+## How many    count = [lo, hi], drawn by the seed: a small fixed set, never one a page.
 ## Where       off_road_m from a region road's edge: near enough to be come upon, never on the road, and with no rise
 ##             between it and the road (seen_from_road, by WildSight: a den no one can see is never found); those
 ##             the roads have no room for stand out in the pages' middles (page_reach_m), for whoever leaves them. Never where WildCountry would

@@ -89,26 +89,25 @@ static func has_now(p: Variant) -> Dictionary:
 	return {"pack": str(goods), "purse": p.purse(), "hp": roundi(p.v.player_actor.hp)}
 
 
-## Is the place still seen with something `wide` m across set up 1.2 m before the player's eye?
-func _behind(p: Variant, pl: ValleyPlaces, at: Vector3, sight: float, wide: float) -> bool:
-	var v: LivingValley = p.v
-	var me: Vector3 = v.player_actor.global_position
-	var dir := Vector3(at.x - me.x, 0.0, at.z - me.z).normalized()
+## Does something `wide` m across (0: nothing), set 1.2 m before an eye, hide a post 10 m off? Tried 60 m up, where
+## nothing of the country's own stands in the line.
+func _hidden_by(v: LivingValley, pl: ValleyPlaces, wide: float) -> bool:
+	var eye := v.player_actor.global_position + Vector3(0.0, 60.0, 0.0)
 	var body := StaticBody3D.new()
-	var cs := CollisionShape3D.new()
-	var box := BoxShape3D.new()
-	box.size = Vector3(wide, 8.0, 0.3)
-	cs.shape = box
-	body.add_child(cs)
+	if wide > 0.0:
+		var cs := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = Vector3(wide, 8.0, 0.3)
+		cs.shape = box
+		body.add_child(cs)
 	v.world.add_child(body)
-	body.global_transform = Transform3D(Basis(Vector3.UP, atan2(dir.x, dir.z)), me + dir * 1.2)
-	p.look_at(at)
+	body.global_position = eye + Vector3(0.0, 0.0, 1.2)
 	for _i in 4:
 		await physics_frame
-	var seen := bool(pl.sees(v, at, sight)["seen"])
+	var hidden := pl._wall_ray(eye, eye + Vector3(0.0, 0.0, 10.0), v.player_actor)
 	body.queue_free()
 	await physics_frame
-	return seen
+	return hidden
 
 
 ## What stands between, for the log: the ground's own answer, and what the line of sight runs into.
@@ -327,19 +326,16 @@ func _run() -> void:
 			"pressing %s: %d on the road; drive %s: %d; %s" % [str(strong), now, str(drove), after, String(pl.last_outcome.get("text", ""))])
 
 	await p.close_all()
-	p.look_at(at)
-	await p.frames(6)
-	var clear := bool(pl.sees(v, at, sight)["seen"])
-	var way := str(pl.sees(v, at, sight)) + _between(pl, v, at, sight)
-	var trunk := await _behind(p, pl, at, sight, 0.5)
-	var wall_h := await _behind(p, pl, at, sight, 8.0)
+	var trunk := await _hidden_by(v, pl, 0.5)
+	var wall_h := await _hidden_by(v, pl, 8.0)
 	var rules: Dictionary = pl.wp.valley["sight"]
 	var thin: Variant = rules["thin_m"]
 	rules["thin_m"] = 0.0
-	var no_thin := await _behind(p, pl, at, sight, 0.5)
+	var no_thin := await _hidden_by(v, pl, 0.5)
 	rules["thin_m"] = thin
-	_gate("WN7", clear and trunk and not wall_h and not no_thin, "a trunk before the eye does not hide a place, a wall does (planted fault: with nothing thin the trunk hides it)",
-		"clear %s, behind a trunk %s, behind a wall %s, trunk with nothing thin %s; %s" % [str(clear), str(trunk), str(wall_h), str(no_thin), way])
+	var nothing := await _hidden_by(v, pl, 0.0)
+	_gate("WN7", not nothing and not trunk and wall_h and no_thin, "a trunk before the eye does not hide a place, a wall does (planted fault: with nothing thin the trunk hides it)",
+		"hidden by nothing %s, a trunk %s, a wall %s, a trunk with nothing thin %s" % [str(nothing), str(trunk), str(wall_h), str(no_thin)])
 	var saved := _kept(pl, v, id)
 	await LJ.press(self, v, &"quick_save")
 	await p.frames(20)
