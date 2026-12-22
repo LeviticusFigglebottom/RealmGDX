@@ -54,10 +54,27 @@ sometimes hanging for good; cured (0 of 40).
   closed, so `prebuild_step` never runs): the first opening builds them. Left alone.
 - Worth a look later: 8,243 quests in a war world's quest director make 83 % of its save.
 
-## INBOX 15:05 to 15:35 ET: taken up at ~21:35 UTC (read late: I had looked at the inbox at 18:50 and not again)
+## READY one by one: `claude/cloud-mq-pt2` (repairs of AUDIT_PLAYTEST_2)
 
-`claude/cloud-mq-pt2` from `claude/trial-s4b` b0ed0215, before the story plays, in this order: the first day's card that sticks; health and
-clock in the save; leaving without a question (and F5, F9 while something is open); Marta's word about the room. Points 1 to 3 (Esc, E's reach, the falchion) are T's: not begun by me.
+| Row | Commit | State |
+| --- | --- | --- |
+| The first day's card that sticks | `eea633c0e2282e72645f6c6e89a6dd8b2262a091` | **READY** |
+| Health, stamina and the minute in the save | `0b3fd2555f0add18be4663be66ce26354a8dc15d` | **READY** |
+| Leaving asks; F5 and F9 over a talk or a page | - | done, neighbouring suites running |
+| The card folds in a fight | - | done, with the row above |
+| Marta's word about the room | - | next |
+
+After `0b3fd2555` the branch merges `trial-s4b` 01d7fb858 and `cloud-t-pt2` fba72219c (your 950e90a47 was not on GitHub yet); no conflict by hand but one in `scene_pause_menu.gd`.
+
+**The card.** A deed counts whenever it is done and is kept for its step. Reach the Flagon, be welcomed, sleep are passed over once
+a night was slept anywhere, or at nine the next morning without one; the yard once the crag is cleared, the road once the barrow is reached. A
+passed step is closed in the journal and pays its gift. **My reading of your "a later step's deed done": only a deed that makes the earlier step idle passes it.** Grain bought or a bout won on the first
+evening does not send him past the inn, and the horse stays to be earned; each is remembered, and what is left can be done on any day.
+Tests: 112 pairs in the wrong order (28 pairs, 4 ways to fight), the old rule planted (stuck in all 112), an old save with the card stuck (the state rebuilt from QA's words, not
+QA's own file), the walked valley; it fails with the cure out. `test_orientation_line` OL03 used the crag for "does nothing": it now uses the horse, since the crag passes the yard.
+
+**The save.** F5 at 23 health and 18:41, F9 or Continue: 23 and 18:41, and the Chronicle's next hour still comes at 19:00. Saved beaten: up at 40.
+A save without the fields loads as before. Suites: released formats 50/50, save behind play 28/28 and 4/4, living clock 21 and 11, region safety 83, entrances 35, ws7 economy.
 
 ## INBOX 14:40 ET, answered
 
