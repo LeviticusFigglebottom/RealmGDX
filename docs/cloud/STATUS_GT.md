@@ -3,9 +3,9 @@
 ## Now
 | part | branch | commit | state | gates | PC must look at |
 |---|---|---|---|---|---|
-| queue runner | - | - | 4 jobs at once (4 cores, 15 GB); .so cached by source hash | - | - |
+| queue runner | - | - | 3 jobs at once + the weapons fight table (niced, sequential); test_region_valley_build runs alone (OOM beside others) | - | - |
 | answered | - | - | 24 RES so far (see docs/cloud/gate/RES_*) | - | open findings below |
-| running | - | - | 075632_lead (core ~60%), 091432_worldgen, 092722_motionroads, base check for 090123_motion | - | - |
+| running | - | - | 075632_lead (core ~75%), 100512_motion, 101429_look, 100137_weapons-table (group 1 of 10, ~10 min a weapon) | - | - |
 | queued, in order | - | - | 095814_worldgen, 100143_weapons, 094053/085708/091840/090544 dungeons, 094000_lead (core), 094244_look (core), 083432_perf (core), 095450_perf-typed (core), 095805_perf-typed2 (core), 083226_look (core), 100137_weapons-table (measurement, lowest) | - | **`core` costs ~2 h here under load; six are queued. Name suites when you can.** |
 
 Open findings: fix-prop-solids 5fa4af11 breaks war band FOLLOW/HOLD, battle FIGHT, companions LC4 (base 7e1c3003 passes them); test_life_law LW19/LW21 red on cloud-ct-work (law lane); prod-weapons 9th stance vs P5-04B pin of 8; prod-perf 9ede25f6 codex 508 vs 507; worldgen2 c714ad28 theme_lint palette literals in region_bridge.gd; test_valley_site_dungeon_mount SM8 red at cloud-u-all 180d6825 (green on later lines); creatures BAKED shard_wraith stale at overhaul-integration ae62fb98.
@@ -22,3 +22,5 @@ Open findings: fix-prop-solids 5fa4af11 breaks war band FOLLOW/HOLD, battle FIGH
 - heartbeat 2026-12-22 09:08 UTC
 - 2026-12-22 10:02 UTC: MAX raised to 4 jobs (load was ~3). A newer request from the same lane supersedes a queued one; a running one is finished and answered.
 - heartbeat 2026-12-22 10:02 UTC
+- 2026-12-22 10:45 UTC: test_region_valley_build was killed for lack of memory twice (~10 M vertices); it now runs alone when >= 11 GB is free, and peak RSS is reported. 36 RES answered so far.
+- heartbeat 2026-12-22 10:45 UTC
