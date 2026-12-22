@@ -1,6 +1,6 @@
-# Result 1222_203833_weapons-guard2 (part, 21:12 UTC)
+# Result 1222_203833_weapons-guard2 (final)
 - branch: claude/fix-playtest2-fights @ 996f4ee5; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
-- 16 pass, 1 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 7 runs, 366 objects in 1 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
+- 20 pass, 1 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 9 runs, 366 objects in 1 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
 
 - **test_crafting_integrated C1 is old**: trial-s4b b0ed0215 and b7e024ed fail it with the same line (42 of 43). The worked examples in examples.json want other `light_damage` numbers than the game now derives (example C: 11.3, not 9.3): the examples are to be derived anew, or the weapon values looked at.
 - data_tools is green: mod_lint asks for **no** new expected.json.
@@ -42,11 +42,13 @@ SUMMARY {"arm":"wpn.heavy.great_axe","enc":"bandits","enemy_swings_per_fight":16
 | test_item_loop | PASS | 26 | 1.2 |  |
 | test_items_valley_live | PASS | 84 | 2.8 |  |
 | test_orientation_live | PASS | 154 | 4.2 |  |
+| test_overhaul_p6b_live_combat | PASS | 90 | 4.8 |  |
+| test_person_foe | PASS | 12 | 0.3 |  |
+| test_rig | PASS | 124 | 0.3 |  |
+| test_valley_life | PASS | 108 | 2.5 |  |
 
 ```
 test_crafting_integrated
   [FAIL] [C1] examples.json derivation parity: 7/7 worked examples match across heat, precision, 15 axes, essences, stats & quirks (Example C: bog iron alone, peat hearth, water quench, no temper (what a poor fen village makes): stats.light_damage 11.3 != 9.3; Example F: obsidian knife (knapped; no fire, no quench): stats.light_damage 14.4 != 11.8; Example G: bronze spearhead from copper + tin (1/8), wood fire with bellows, water quench (barely matters): stats.light_damage 25.9 != 22.5)
   INTEGRATED CRAFTING GATES: FAIL (42/43 passed, 249 ms)
 ```
-
-To come: test_overhaul_p6b_live_combat, test_person_foe, test_rig, test_valley_life
