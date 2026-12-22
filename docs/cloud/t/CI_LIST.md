@@ -57,3 +57,20 @@ Most of the time is valley/hamlet boots (15-45 s each). Sharding the list across
 
 Do not edit `tools/ci/run_godot_headless_ci.sh` while a run is using it: bash reads scripts lazily, and the baseline
 run died at its summary with a syntax error after an edit (the per-suite logs were kept).
+
+## READY gate: `claude/cloud-t-merge` `e7475dd9` (parts 1-5 + `claude/overhaul-integration` `49025eae`), 2026-12-22
+
+Full profile, Linux headless, with the 0-SCRIPT-ERROR rule: **221/227**. Every red is outside cloud T's changes:
+
+| Suite | Owner | Note |
+| --- | --- | --- |
+| `test_ai_round_three` R3-PERF-02 | PC (perf) | p95 5.7 ms vs 4 ms; platform speed on a cloud vCPU, also on a quiet machine. |
+| `test_crime_chain` (4) | PC (inn) | Known (PC_HANDOFF). |
+| `test_first_ten_minutes` TM04 | PC (world look) | Known (PC_HANDOFF). |
+| `test_door_parking` DP04 | PC (inn) | Player 0.49 m from the threshold spawn on re-entering a parked inn (gate 0.3 m). |
+| `test_ride_pose` WHISTLE | PC (rig/weapons) | Left hand 0.125 m from the mouth (gate 0.12 m). New with integration `49025eae`; reproduced on integration + theme only (no T rig change). |
+
+Also green on the merge: `data_tools_ci` 75/75, `chronicle_ci` ALL PASS (goldens 6/6, 18/18; standalone battle, cadence,
+world_sites), `overhaul_checks_ci` 69/69, `theme_lint` check 0/0 at 12970 and `branches` 0, `l10n_lint --strict` 0/0
+(3051 keys), `input_lint --strict-raw` 0 (130 actions), `save_audit` 475 OK, `config_reach` 0 errors, `raw_rng_lint` 0,
+`fork_drift` fresh. **chronicle/ changed (B9, `save.cpp`): the PC rebuilds the Windows chronicle DLLs.**
