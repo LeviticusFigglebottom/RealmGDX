@@ -8,6 +8,7 @@ extends Control
 const Words := preload("res://ui/codex/codex_words.gd")
 const Plates := preload("res://ui/codex/codex_plates.gd")
 const Art := preload("res://ui/kit/ui_art.gd")
+const PadNav := preload("res://ui/kit/pad_nav.gd")
 const GRAIN := "res://ui/textures/detail/vellum.png"
 const SUPPORTED_QUICK_SKINS: Array[String] = ["hearthfolk", "imperial", "dark"]
 const MAX_INDEX_ROWS := 260
@@ -723,6 +724,7 @@ func _sync_chapter_tabs() -> void:
 
 
 func _refresh_filter_pills() -> void:
+	var at := _focused_word(_filter_pills_box)
 	_clear_children_immediate(_filter_pills_box)
 	for pair: Array in [["all", "Every page"], ["discovered", "Written down"], ["bookmarked", "Marked"], ["dark", "Dark places"]]:
 		var mode_id := String(pair[0])
@@ -731,9 +733,11 @@ func _refresh_filter_pills() -> void:
 		_style_word(b, filter_mode == mode_id)
 		b.pressed.connect(func() -> void: set_filter_mode(mode_id))
 		_filter_pills_box.add_child(b)
+	_join_words(_filter_pills_box, at)
 
 
 func _refresh_sub_pills() -> void:
+	var at := _focused_word(_sub_pills_box)
 	_clear_children_immediate(_sub_pills_box)
 	if compact_inset_mode:
 		return
@@ -750,6 +754,20 @@ func _refresh_sub_pills() -> void:
 			rollout_filter = ""
 			set_sub_filter(key))
 		_sub_pills_box.add_child(b)
+	_join_words(_sub_pills_box, at)
+
+
+## Which word of a filter row holds the pad's focus (-1: none), read before the row is written again.
+func _focused_word(box: Control) -> int:
+	var f := get_viewport().gui_get_focus_owner() if is_inside_tree() else null
+	return f.get_index() if f != null and f.get_parent() == box else -1
+
+
+## The d-pad walks a filter row word by word, and a word just pressed keeps the focus when its row is written again.
+func _join_words(box: Control, at: int) -> void:
+	PadNav.chain_row(box)
+	if at >= 0 and at < box.get_child_count():
+		(box.get_child(at) as Control).grab_focus()
 
 
 func _refresh_entries_and_detail() -> void:
@@ -1029,10 +1047,12 @@ static func _ensure_readable_muted(ink: Color, bg: Color) -> Color:
 	return _best_contrast_for_ground(ink, bg)
 
 
+## Out of the tree now, freed at the end of the frame: a word, tab or row pressed to turn the page is among the
+## children, and a button cannot be freed inside its own `pressed`.
 static func _clear_children_immediate(parent: Node) -> void:
 	if parent == null:
 		return
 	while parent.get_child_count() > 0:
 		var ch := parent.get_child(parent.get_child_count() - 1)
 		parent.remove_child(ch)
-		ch.free()
+		ch.queue_free()

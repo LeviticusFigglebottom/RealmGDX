@@ -9,6 +9,8 @@ extends SceneTree
 ##   P2  each screen closes with B (or steps back a page, as the game's Back does) and focus is not lost
 ##   P3  the Realm Ledger (the in-game pages: character, journal, codex, market, spells ...) as a HUD overlay: every
 ##       page of every chapter is d-pad reachable, the shoulders turn chapters, B closes
+##   P5  the World Codex's filter words are walked one by one in every chapter, and a pressed word keeps the focus
+##       (planted: an unjoined row)
 ##   P4  planted fault: a window with a mouse-only button (focus_mode NONE) and one boxed off by focus neighbours
 ##       fails the reach check, naming both
 ## The in-world pages (hub tabs, Chronicle Book, Worldline, cards, notice board, talk) are gated by test_pad_pages.
@@ -138,6 +140,8 @@ func _run() -> void:
 		await _frames(4)
 		var v := menu.get(String(row[1])) as Control
 		await _audit(String(row[2]), v)
+		if String(row[0]) == "codex":
+			await _codex_words(v.find_children("*", "WorldCodexScreen", true, false)[0] as WorldCodexScreen)
 		await _pad(JOY_BUTTON_B)
 		_ok(menu.current_screen == "title", "P2 %s: B goes back to the Title" % String(row[2]))
 
@@ -190,6 +194,51 @@ func _run() -> void:
 	_ok(_leak_hits.is_empty(), "L every screen above shows no string-table key ([missing:] or bare key) (%s)" % LeakAudit.summary(_leak_hits))
 	print("PAD_REACH_ALL_SCREENS_SUMMARY: passed=%d failed=%d" % [_passed, _failed])
 	quit(_failed)
+
+
+## Presses d-pad right from the first word of `box`; true when it visits every word in reading order.
+func _walks_row(box: Control) -> bool:
+	(box.get_child(0) as Control).grab_focus()
+	for i in box.get_child_count():
+		if _vp.gui_get_focus_owner() != box.get_child(i):
+			return false
+		await _pad(JOY_BUTTON_DPAD_RIGHT)
+	return true
+
+
+## P5: in every chapter of the World Codex the filter words are walked one by one, and a pressed word keeps the focus.
+func _codex_words(scr: WorldCodexScreen) -> void:
+	var first := scr.active_chapter
+	var bad: Array[String] = []
+	var rows := 0
+	for cid: String in scr.model.get_chapter_order():
+		scr.select_chapter(cid)
+		await _frames(3)
+		for box: Control in [scr._filter_pills_box, scr._sub_pills_box]:
+			if not box.is_visible_in_tree() or box.get_child_count() == 0:
+				continue
+			rows += 1
+			if not await _walks_row(box):
+				bad.append("%s/%s" % [cid, box.name])
+			var last := box.get_child(box.get_child_count() - 1) as Button
+			var said := last.text
+			last.grab_focus()
+			await _pad(JOY_BUTTON_A)
+			var f := _vp.gui_get_focus_owner() as Button
+			if f == null or f.get_parent() != box or f.text != said:
+				bad.append("%s/%s: A on '%s' loses the focus" % [cid, box.name, said])
+			scr.set_filter_mode("all")
+	_ok(rows > scr.model.get_chapter_order().size() and bad.is_empty(),
+		"P5 World Codex: the d-pad walks every filter row word by word and A keeps its place (%d rows)%s" % [rows, (" BAD " + ", ".join(bad)) if not bad.is_empty() else ""])
+	scr.select_chapter(first)
+	await _frames(3)
+	# Planted fault: without the joined words Godot's own search leaves the row (the fault P1 found: 3 words unreached).
+	for b: Control in scr._sub_pills_box.get_children():
+		b.focus_neighbor_left = NodePath()
+		b.focus_neighbor_right = NodePath()
+	_ok(not await _walks_row(scr._sub_pills_box), "P5 planted: an unjoined wrapped row of words is not walked by the d-pad")
+	scr.select_chapter(first)
+	await _frames(3)
 
 
 func _ledger() -> void:
