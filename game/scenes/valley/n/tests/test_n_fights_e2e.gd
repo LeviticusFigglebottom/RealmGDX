@@ -379,6 +379,16 @@ func _start_road_fight(e: Dictionary) -> Array:
 	return (live.get("fighters", []) as Array).duplicate() if String(live.get("state", "")) == "fighting" else []
 
 
+## True when no man in reach can begin a blow while the sword is out: each recovers, reels, or has breath to get back.
+func _opening(men: Array, me: Vector3) -> bool:
+	for f: Dictionary in men:
+		if flat(f["pos"], me) > 3.4 or String(f.get("state", "")) in ["recover", "staggered"]:
+			continue
+		if float(f.get("cooldown_t", 0.0)) < 0.35:
+			return false
+	return true
+
+
 func _road_men(fids: Array) -> Array:
 	var out: Array = []
 	for fid: Variant in fids:
@@ -391,8 +401,8 @@ func _road_men(fids: Array) -> Array:
 # ------------------------------------------------------------------ CAREFUL + SKILL
 
 ## A careful player: faces the nearest, raises the guard against a blow he can hold (the skirmisher's), steps back
-## out of one that breaks a guard (the cleaver's great axe) and dodges (Alt) as it falls, and strikes when nobody is
-## winding up.
+## out of one that breaks a guard (the cleaver's great axe) and dodges (Alt) as it falls, and strikes in the opening after
+## a blow (recover, stagger, or a man still getting his breath), never into a wind-up about to come.
 func _gate_careful(e: Dictionary) -> void:
 	var b0 := blade()
 	var fids := await _start_road_fight(e)
@@ -458,7 +468,7 @@ func _gate_careful(e: Dictionary) -> void:
 				else:
 					Input.action_release(&"move_forward")
 					var fsm := v.player_actor.fsm
-					if fsm != null and fsm.state == ActionFSM.State.IDLE and frame % 6 == 0:
+					if fsm != null and fsm.state == ActionFSM.State.IDLE and frame % 6 == 0 and _opening(men, me):
 						mouse(MOUSE_BUTTON_LEFT, true)
 						await physics_frame
 						frame += 1
@@ -475,8 +485,14 @@ func _gate_careful(e: Dictionary) -> void:
 			back_t -= 1
 			if back_t == 0:
 				Input.action_release(&"move_back")
+		var was_hp := hp()
 		await physics_frame
 		frame += 1
+		if hp() < was_hp - 0.5:
+			var who: Array = []
+			for f: Dictionary in _road_men(fids):
+				who.append("%s %s %.1f m" % [String(f.get("ai", f.get("row", f["id"]))), f["state"], flat(f["pos"], v.player_actor.global_position)])
+			print("      %.2f s: hp %.0f -> %.0f, guard %s, back %d, own state %d; %s" % [float(frame) / hz, was_hp, hp(), str(blocking), back_t, int(v.player_actor.fsm.state), str(who)])
 		low = minf(low, hp())
 	Input.action_release(&"move_forward")
 	Input.action_release(&"move_back")
@@ -493,6 +509,23 @@ func _gate_careful(e: Dictionary) -> void:
 		int(b0.get("xp", 0)), int(b1.get("xp", 0)), int(b1.get("live_uses", 0)) - int(b0.get("live_uses", 0))])
 	_ok("CAREFUL", "a careful player wins the fight against two toll-takers and stays on his feet", won,
 		"%d left, down %s, hp %.0f" % [left, str(v.player_actor.is_down()), hp()])
+	# LAWFUL: the outlaws drew first. The watch has nothing to ask of him (it once hunted him into the camp's fight).
+	await phys(hz * 5)
+	var dl: ValleyDeeds = v.session.deeds
+	ValleyLaw.of(v.session).charge_known(v.local_slot)       # as the arrest card and the assize read the sheet
+	var goal := dl.arrest_goal(v.local_slot)
+	var kills := 0
+	var planted := 0
+	for ev_v: Variant in dl.store.events.values():
+		var ev: Dictionary = (ev_v as Dictionary).duplicate(true)
+		if PeopleSim._is_crime_event(ev, dl.store) or (ev.get("payload", []) as Array).size() < 2 or not (int((ev["payload"] as Array)[1]) & 16):
+			continue
+		kills += 1
+		(ev["payload"] as Array)[1] = 0
+		planted += 1 if PeopleSim._is_crime_event(ev, dl.store) else 0
+	_ok("LAWFUL", "no watchman is sent after the traveller the toll-takers set upon", goal.is_empty() and kills > 0
+		and ValleyLaw.of(v.session).open_charges(v.local_slot).is_empty(), "goal %s, %d deeds of self-defence, charges %s" % [str(goal), kills, str(ValleyLaw.of(v.session).open_charges(v.local_slot))])
+	_ok("LAWFUL", "planted: the same deeds without the plea are crimes", planted > 0, "%d of %d" % [planted, kills])
 	var uses := int(b1.get("live_uses", 0)) - int(b0.get("live_uses", 0))
 	_ok("SKILL", "the whole fight raises the blade at most one level (%d blows on record)" % uses,
 		uses >= 6 and int(b1.get("level", 0)) - int(b0.get("level", 0)) <= 1,

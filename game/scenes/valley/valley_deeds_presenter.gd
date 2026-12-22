@@ -682,6 +682,13 @@ func crime_shout_heard(l: Dictionary, speakers: Dictionary, pos: Vector3) -> boo
 	return ok
 
 
+## Lane N: the watch does not step in with its words while blades are out round the player (the arrest card opened among
+## the outlaws at their camp, over the fight); it waits till the fight is done.
+func _in_a_fight() -> bool:
+	var ce: Variant = valley.get(&"combat_encounters") if valley != null else null
+	return ce is Object and is_instance_valid(ce) and (ce as Object).has_method(&"is_player_in_combat") and bool((ce as Object).call(&"is_player_in_combat", player_slot))
+
+
 func tick(dt: float) -> void:
 	var dl := _deeds()
 	if dl == null or dl.store == null:
@@ -741,7 +748,7 @@ func tick(dt: float) -> void:
 	if _announced_arrest != int(g.cause):
 		_announced_arrest = int(g.cause)
 		_toast("%s of the watch is asking after you." % String(g.guard_name))
-	if is_card_open() or pos == Vector3.INF or law_hold or _resist_grace > 0.0:
+	if is_card_open() or pos == Vector3.INF or law_hold or _resist_grace > 0.0 or _in_a_fight():
 		return
 	if agent != null and (agent.get(&"pos") as Vector3).distance_to(pos) <= GUARD_REACH_M:
 		open_arrest()
