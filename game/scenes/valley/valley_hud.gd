@@ -295,6 +295,12 @@ func prompt_text() -> String:
 	return _prompt_text
 
 
+## True when the prompt up now is another system's own (show_prompt: lane N's family, the war band, horses...), not
+## the scene's pick: the interact key is that system's then (LivingValley.action_context_interact leaves it alone).
+func prompt_is_manual() -> bool:
+	return _manual_prompt_active and _prompt_text != ""
+
+
 func is_location_banner_visible() -> bool:
 	return _location_banner != null and _location_banner.visible and _location_banner.modulate.a > 0.01
 
@@ -980,15 +986,13 @@ func _prompt_to_target_side(parent_scene: Node, player_pos: Vector3) -> void:
 
 
 func _resolve_parent_proximity_prompt(parent_scene: Node, player_pos: Vector3) -> String:
-	# Scenes, round seven: where the player stands, the prompt is the key's own pick (InteractPick). When the pick has
-	# nothing, the key falls back to the scene's old portal/tavern/smithy uses, and so does the prompt below (the
-	# Flagon door's rest offer among them). The pick reads the player's own place, so another spot asks the old rule.
+	# Where the player stands, the prompt is the scene's own rule for the key (LivingValley.key_use: its pick, else its
+	# old Flagon/smithy/barrow uses), and nothing else: no words here means E does nothing (QA audit 1 item 3). Another
+	# spot (tools, tests asking about a place) is answered from the nearest things below.
 	if parent_scene.has_method(&"interact_prompt"):
 		var actor_v: Variant = parent_scene.get("player_actor")
 		if actor_v is Node3D and is_instance_valid(actor_v) and (actor_v as Node3D).global_position.distance_to(player_pos) < 0.05:
-			var picked := String(parent_scene.call(&"interact_prompt"))
-			if picked != "":
-				return picked
+			return String(parent_scene.call(&"interact_prompt"))
 	var flagon_txt := FlagonDoor.prompt_for(parent_scene, player_pos)  # WS2: the Flagon's door
 	if flagon_txt != "":
 		return flagon_txt
@@ -1049,32 +1053,11 @@ func _resolve_parent_proximity_prompt(parent_scene: Node, player_pos: Vector3) -
 					best_d = d
 					best_txt = "[E] Inspect %s" % String(near_ws.get("short_label", "Notice-Post"))
 
-	var world_v: Variant = parent_scene.get("world")
-	if world_v != null and is_instance_valid(world_v) and world_v.has_method(&"world_pos"):
-		var anchors_v: Variant = world_v.get("anchors")
-		if anchors_v is Dictionary:
-			var ad: Dictionary = anchors_v as Dictionary
-			# The market board had no act behind it (WS3: the stall's card sells grain), so it offers none.
-			var anchor_prompts := [
-				["tavern_door", "[E] Rest at the Tavern"],
-				["smithy_yard", "[E] Work at the Smithy"],
-				["dungeon_portal", "[E] Descend into Hollowbone Barrow"],
-			]
-			for ap: Array in anchor_prompts:
-				var k := String(ap[0])
-				if ad.has(k):
-					var wp: Vector3 = _anchor_point(world_v, ad, k)
-					if k == "tavern_door":
-						wp = FlagonDoor.rest_point_for(parent_scene, wp)  # WS2: the rest is offered at the Flagon's door
-					var d := Vector2(player_pos.x - wp.x, player_pos.z - wp.z).length()
-					# The smithy is a building: its work is offered anywhere along its front, not at one point.
-					if k == "smithy_yard":
-						d = maxf(0.0, d - (SMITHY_REACH_M - PROXIMITY_PROMPT_RADIUS_M))
-					if d <= best_d:
-						best_d = d
-						best_txt = String(ap[1])
-						if k == "smithy_yard":
-							best_txt = _smithy_prompt(parent_scene, best_txt)
+	# The old Flagon/smithy/barrow uses: the scene's own table (LivingValley.legacy_use), the one the key acts by.
+	if parent_scene.has_method(&"legacy_use"):
+		var lu: Dictionary = parent_scene.call(&"legacy_use", player_pos)
+		if not lu.is_empty() and float(lu["distance_m"]) <= best_d:
+			best_txt = String(lu["words"])
 	return best_txt
 
 

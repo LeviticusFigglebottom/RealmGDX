@@ -4,7 +4,7 @@ extends Node
 ##
 ## Every stall of a settlement's cast (SettlementPeople.cast: a market piece, or a selling work building's door) and
 ## every inn bed (service kind "bed", at the inn's door) is an interactable at its world spot. The interact key there
-## (one line in LivingValley.action_context_interact: `SettlementServices.interact(self, pos)`) opens the shared
+## (LivingValley lists the stall or bed in its pick, `point_near`; `SettlementServices.interact` for tools) opens the shared
 ## interaction card, as Belorgard's stall does (ValleyDeedsPresenter.open_stall), with that settlement's goods at its
 ## own prices (SettlementPeople.prices_for: the Chronicle's get_settlement_prices when the journey has them).
 ## Buying and selling go through ValleySurfaces like Belorgard's market (the canonical &"buy"/&"sell" with
