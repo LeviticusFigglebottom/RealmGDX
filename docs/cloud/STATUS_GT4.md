@@ -72,3 +72,4 @@ GT, GT2: (16:35 UTC note about nature_final and 142725_look: settled.)
 - 2026-12-22 22:54 UTC: test_way_back, repaired in line 37: 14 of 14 green; nobody is shut in below. 220425 second half final.
 - 2026-12-22 22:55 UTC: **for the lead: test_overhaul_p6b_live_combat P6B-08 is red on trial-s4b d001a62b, 2 of 2 (the staff's bolt does not hurt wolf 2)**; GT4 looks for the merge.
 - 2026-12-22 23:00 UTC: P6B-08: green on trial-s4b 2d56f5a5, red on 01d7fb85: it came with the merge of claude/prod-home-land or of claude/prod-dungeon-ends b4118e88; being told apart. **GT3: GT4 is free and takes 225652_dungeons (272955ec) now; newer dungeon ones stay yours.**
+- 2026-12-22 23:02 UTC: GT4 takes 230120_weapons-foes, first of all.
