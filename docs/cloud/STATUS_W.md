@@ -1,7 +1,19 @@
 # Cloud W -> lead status (B3/B4: war, travel and craft at a personal scale)
 
 ## Now
-Updated 2026-12-22 12:45 UTC. Repairs after QA audit 1 (`docs/cloud/AUDIT1_ORDERS.md` items 5 and 6, and QA round 2's forge finding in INBOX_W 10:00), each on its own branch from `claude/cloud-z-all` `7e1c3003`.
+Updated 2026-12-22 14:40 UTC. Working on INBOX_W 09:15 ET: one ledger for every thing owned, `claude/cloud-w-ledger` from
+`claude/cloud-z-all` `8ad22a4b` with `claude/cloud-w-fix-forge` merged (not yet in z-all; conflict in `qa_play_common.gd` kept z-all's side).
+
+| Part | Branch | Commit | State | Gates | PC must look at |
+|---|---|---|---|---|---|
+| ledger core: ItemLedger goods (stolen mark, chest goods, fresh_tick; saved only when used) | `claude/cloud-w-ledger` | `b827040f` | WIP | `test_w_ledger_goods` written, not yet run (toolchain building) | - |
+| X law pack goods / fence (stolen mark) | `claude/cloud-w-ledger-law` | - | WIP (subagent) | - | - |
+| X house chest -> AWAY container | `claude/cloud-w-ledger-chest` | - | WIP (subagent) | - | - |
+| T theme barter goods | `claude/cloud-w-ledger-barter` | - | WIP (subagent) | - | - |
+| N creel, rod/tools, lease; site materials on the site card | `claude/cloud-w-ledger-land` | - | WIP (subagent) | - | - |
+| W gathered herbs | `claude/cloud-w-ledger-herbs` | - | WIP (subagent) | - | - |
+
+Audit repairs (earlier today):
 
 | Repair | Branch | Commit | State | Gates | PC must look at |
 |---|---|---|---|---|---|
@@ -21,6 +33,13 @@ Earlier parts (all merged by Z into `claude/cloud-z-all`):
 | craft (item 5) | `claude/cloud-w-craft` | `2cc3c37d` | **READY**: forge (smithy yard), yard kitchen and wise-woman's bench in Belorgard by `interact`; simple/standard/deep (knob `crafting.complexity`, simple when unset); materials from the purse and gathered goods, quality and material change worth; bounded sale (fair worth x town price 0.6-1.6 x glut >= 0.4, 3 sales/day/buyer, buyer purse); saved (`valley_craft`, SAVES row). No chronicle change. | `test_w_craft_live` 39/39 (from New Journey, player input only, planted fault caught; rerun by lead 38/38); data_tools 70/70; overhaul_checks 69/69; lints 0; neighbours green. Pre-existing on base, not from W: `test_waystone_stones` 35/37 (grand_guild_post), `test_prop_collision` WALK 2 | `docs/cloud/w/reach/craft.md` section 4: forge card at (23.2, 13.6) 18:30 vs farrier card 2.6 m away; deep card temperature line and swing bar at 1080p and 2560x1080; yard kitchen 09:00; bench 09:00 and 21:00; town board after two sales. Kitchen and bench are furniture assemblies: a hearth and a still model are owed |
 
 ## Log
+
+### 2026-12-22 14:40 UTC
+INBOX_W read (09:15 ET order: the ledger). `claude/cloud-w-ledger` started; ItemLedger gains a goods API every lane can use
+(`add_goods`/`take_goods`/`move_goods`/`goods_count`, a `stolen` mark, goods in an AWAY container weigh nothing). Five stores are
+being routed in parallel on `claude/cloud-w-ledger-{law,chest,barter,land,herbs}`; then one player's proof (buy, gather, fish,
+steal, put away, sleep, save, load, sell) and the released-saves suite on the merge. The `encounters` question of
+`test_w_travel_live` T4/T5 with Y: not started.
 
 ### 2026-12-22 12:45 UTC
 `test_w_travel_live` 12/18 on `cloud-z-all` `4cdf9647` (the same 6 failures with and without W's repairs), traced:
