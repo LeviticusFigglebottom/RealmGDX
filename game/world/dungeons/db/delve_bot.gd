@@ -189,7 +189,7 @@ func _step() -> bool:
 		return true
 	# 3. another level with work left
 	var link := _pick_link()
-	if link != "" and _hops <= 2 * (plan.levels as Array).size() + 2:
+	if link != "" and _hops <= 3 * (plan.levels as Array).size() + 4:
 		_take_link(link)
 		return true
 	return false
@@ -353,6 +353,7 @@ func _hook_best() -> void:
 			out.kill_loot = int(out.kill_loot) + 1)
 	b.combat_hit.connect(func(h: Dictionary) -> void:
 		if bool(h.get("defeated", false)):
+			_hops = 0                             # something happened: the shuttling guard starts again
 			out.kills = int(out.kills) + 1)
 
 
@@ -1053,7 +1054,8 @@ func _pick_link() -> String:
 		if goal == Vector3i(-999, -999, -999):
 			continue
 		# the next level by the way it was built first (a level not yet seen, the nearest in depth), not a shortcut
-		var score := (1000.0 if not mem.has(lv) else 0.0) - float(absi(lv - level)) * 100.0 - float(lv) - float((fl.dist as Dictionary)[goal]) * 0.01
+		var score := (1000.0 if not mem.has(lv) else 0.0) + (500.0 if _work_left(lv) else 0.0) - float(absi(lv - level)) * 100.0 \
+			- float(lv) - float((fl.dist as Dictionary)[goal]) * 0.01
 		if score > best_score:
 			best_score = score
 			best = id
@@ -1474,6 +1476,14 @@ func _why_stuck() -> void:
 			if not ((mem[lv] as Dictionary).visited as Dictionary).has(rid):
 				notes.append("not seen: L%d %s (%s)%s" % [int(lv), rid, String((L.rooms[rid] as Dictionary).get("role", "")),
 					" peeked" if ((mem[lv] as Dictionary).peeked as Dictionary).has(rid) else ""])
+	var b := _best()
+	if b != null:
+		for row: Dictionary in b.get_lock_on_candidates(pslot, false):
+			if bool(row.get("fallen", false)):
+				continue
+			notes.append("standing here: %s %s valid=%s aggro=%s lurking=%s reach=%s ignored=%s room=%s %.1f m" % [String(row.id), String(row.kind),
+				str(row.get("valid", false)), str(row.get("aggro", false)), str(row.get("lurking", false)), str(_can_reach(row.feet as Vector3)),
+				str(_ignored.has(String(row.id))), sd.room_at(slot, row.feet as Vector3), (row.pos as Vector3).distance_to(hero.global_position)])
 	for lk: Dictionary in (plan.get("mission", {}) as Dictionary).get("locks", []):
 		notes.append("lock %s kind=%s open=%s key=%s" % [String(lk.id), String(lk.get("kind", "")), str(save.is_lock_open(site_id, String(lk.id))),
 			str(save.has_key(pslot, site_id, String(lk.id)))])
