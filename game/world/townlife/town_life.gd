@@ -245,7 +245,10 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	for b: Dictionary in businesses(lv):
 		var bp: Vector3 = b["pos"]
 		if Vector2(bp.x - pos.x, bp.z - pos.z).length() <= reach:
-			out.append({"id": ID_PREFIX + String(b["bid"]), "pos": bp, "reach": reach, "fixed": true})
+			# A business's door answers before a settlement's own bed or stall at the same door (one card per door).
+			# At the player's height, as the valley's other doors (_flat_at): a planner's door height is its lot's, not
+			# the ground the player stands on.
+			out.append({"id": ID_PREFIX + String(b["bid"]), "pos": Vector3(bp.x, pos.y, bp.z), "reach": reach, "fixed": true, "bias_deg": float(TownCatalog.top().get("door_bias_deg", 15.0))})
 	return out
 
 
