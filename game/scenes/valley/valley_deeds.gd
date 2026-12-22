@@ -155,6 +155,14 @@ func update_town_pressure() -> Dictionary:
 	var owner := int(row.get("owner", 0))
 	if owner != 0:
 		at_war = int((session.chronicle.call(&"get_realm_policy", owner) as Dictionary).get("wars", 0)) > 0
+	# What stands burnt before their eyes counts as much as the Chronicle's own ruins (TownMarks): nobody says all is
+	# well in front of a burnt house that the ledger has already paid for.
+	var marks := TownMarks.of(session)
+	if marks != null:
+		var burnt := marks.told(int(row.get("id", sid)), chronicle_tick()).filter(func(h: Dictionary) -> bool: return String(h.state) in ["burnt", "scaffold"]).size()
+		if burnt > int(row.get("ruined", 0)):
+			row = row.duplicate()
+			row["ruined"] = burnt
 	var tp := TownPressure.from_settlement(row, at_war)
 	store.town_pressure = int(tp.value)
 	store.town_reasons = (tp.reasons as Array).duplicate()

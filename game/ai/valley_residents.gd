@@ -278,6 +278,49 @@ func _goods_list() -> Array:
 
 # ------------------------------------------------------------------ schedule -> plan
 
+const RAISING := "raising_house"
+const RAISING_HANDS := 2                 # of a household, at work on their own house ...
+const RAISING_HOURS := Vector2i(8 * 60, 17 * 60)     # ... between these minutes of the day
+
+## What has befallen a house (TownMarks.variant_of bound to the town): (home: String) -> StringName. Unset: all stand.
+var house_state := Callable()
+const LODGING := "sunken_flagon_tavern"
+
+
+## The house a resident sleeps in and sits before: his own, or the tavern while his own is a ruin.
+func lodging_of(a: Agent) -> String:
+	var own := String(a.person.get("home", ""))
+	return LODGING if house_state.is_valid() and StringName(house_state.call(own)) in [&"burnt", &"scaffold"] else own
+
+
+## His day by the table, but that two of a household whose house is being raised are at it by day.
+func plan_of(a: Agent, minute: int, market: bool) -> Dictionary:
+	var plan := table.at_person(a.person, minute, market)
+	if not house_state.is_valid() or minute < RAISING_HOURS.x or minute >= RAISING_HOURS.y or String(plan.get("source", "")) == "absent":
+		return plan
+	var own := String(a.person.get("home", ""))
+	if StringName(house_state.call(own)) != &"scaffold":
+		return plan
+	var n := 0
+	for b: Agent in agents:                     # the first hands of the household, children and the old at court left out
+		if String(b.person.get("home", "")) != own or String(b.person.get("role", "")) in ["child", "noble"]:
+			continue
+		if b == a:
+			return {"zone": "homes", "activity": RAISING, "source": "raising"}
+		n += 1
+		if n >= RAISING_HANDS:
+			break
+	return plan
+
+
+## A house has burnt or stands again: its people change where they sleep now, not at their next errand.
+func house_changed(home: String) -> void:
+	var minute := clock.minute_of_day()
+	for a: Agent in agents:
+		if String(a.person.get("home", "")) == home:
+			_begin(a, plan_of(a, minute, clock.is_market_day()), false)
+
+
 ## Puts everybody where the schedule has them NOW (new journey, a pinned or jumped clock). No walking.
 func settle() -> void:
 	_slots.clear()
@@ -289,7 +332,7 @@ func settle() -> void:
 	var minute := clock.minute_of_day()
 	var market := clock.is_market_day()
 	for a: Agent in agents:
-		var plan := table.at_person(a.person, minute, market)
+		var plan := plan_of(a, minute, market)
 		_begin(a, plan, true)
 	_last_minute = minute
 	_assign_tiers(_player_points())
@@ -340,7 +383,7 @@ func _begin(a: Agent, plan: Dictionary, snap: bool) -> void:
 	_slot_release(a)
 	places.release_seat(a.key)
 	a.seat_id = ""
-	var home := places.home(String(a.person.get("home", "")))
+	var home := places.home(String(a.person.get("home", "")) if activity == RAISING else lodging_of(a))
 	var here := Vector2(a.pos.x, a.pos.z)
 	if was_indoors or (a.pos == Vector3.ZERO and not snap):
 		here = home["door"] as Vector2
@@ -381,7 +424,7 @@ func _begin(a: Agent, plan: Dictionary, snap: bool) -> void:
 	elif bool(a.act.get("seat_zone", false)) or String(a.act.get("anchor", "")) == "home_seat":
 		var seat_zone := zone
 		if String(a.act.get("anchor", "")) == "home_seat":
-			seat_zone = "homes:" + String(a.person.get("home", ""))
+			seat_zone = "homes:" + lodging_of(a)
 		var seat := places.claim_seat(seat_zone, a.key, here if not snap else Vector2.INF)
 		if not seat.is_empty():
 			a.seat_id = String(seat["id"])
@@ -399,7 +442,7 @@ func _begin(a: Agent, plan: Dictionary, snap: bool) -> void:
 		var out2 := home["out"] as Vector2
 		var k := int(a.person.get("index", 0))
 		target = (home["door"] as Vector2) + out2 * (1.6 + 0.9 * float(k)) + side * (-1.4 + 2.2 * float(k))
-		a.target_yaw = atan2(out2.x, out2.y)
+		a.target_yaw = atan2(out2.x, out2.y) + (PI if bool(a.act.get("face_house", false)) else 0.0)
 		a.face_yaw_set = true
 	else:
 		var an := String(a.act.get("anchor", "stand"))
@@ -506,7 +549,7 @@ func _reseat(a: Agent) -> void:
 	var here := Vector2(a.pos.x, a.pos.z)
 	var seat_zone := a.zone
 	if String(a.act.get("anchor", "")) == "home_seat":
-		seat_zone = "homes:" + String(a.person.get("home", ""))
+		seat_zone = "homes:" + lodging_of(a)
 	var seat := places.claim_seat(seat_zone, a.key, here)
 	a.face_yaw_set = false
 	if not seat.is_empty():
@@ -555,7 +598,7 @@ func tick(dt: float, players: Array = []) -> void:
 		_last_minute = minute
 		var market := clock.is_market_day()
 		for a: Agent in agents:
-			var plan := table.at_person(a.person, minute, market)
+			var plan := plan_of(a, minute, market)
 			if String(plan.get("zone", "")) != a.zone or String(plan.get("activity", "")) != a.activity:
 				_fs["begin"] = int(_fs.get("begin", 0)) + 1
 				_begin(a, plan, false)

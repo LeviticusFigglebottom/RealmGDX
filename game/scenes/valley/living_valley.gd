@@ -3266,6 +3266,8 @@ func _mount_ai_stack(force_visuals: bool = false) -> void:
 		"ai_bark_labels": bool(session_config.get("ai_bark_labels", true)),
 		"bandits_cleared": bool(st.get("bandits_cleared", false)),
 	})
+	if world.town_marks != null:
+		world.town_marks.bind_residents(ai_director.residents)
 
 
 ## WS5: the valley's deeds and notice board for this slot, built on first use (a child: it goes with the scene).

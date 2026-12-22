@@ -91,6 +91,27 @@ func _out(site: ValleyMatterSite, going: bool) -> void:
 	marks.burnt_out(town, site.site_id, tick(), int(world.get(&"local_slot")) if world.get(&"local_slot") != null else 0)
 
 
+# ------------------------------------------------------------------ the household
+
+var _residents: ValleyResidents = null
+
+
+func bind_residents(r: ValleyResidents) -> void:
+	if r == null or r == _residents or marks == null:
+		return
+	_residents = r
+	r.house_state = func(home: String) -> StringName: return marks.variant_of(town, home)
+	if not marks.changed.is_connected(_on_changed):
+		marks.changed.connect(_on_changed)
+	if not marks.told(town, tick()).is_empty():
+		r.settle()                            # a journey taken up again: they wake where they lodge
+
+
+func _on_changed(at: int, id: String, _state: StringName) -> void:
+	if at == town and _residents != null and is_instance_valid(_residents):
+		_residents.house_changed(id)
+
+
 # ------------------------------------------------------------------ the picture
 
 func _process(_dt: float) -> void:
@@ -199,6 +220,8 @@ static func smoke_mesh(seed: int, n := 26) -> ArrayMesh:
 
 
 func _exit_tree() -> void:
+	if marks != null and marks.changed.is_connected(_on_changed):
+		marks.changed.disconnect(_on_changed)
 	if _patch != null:
 		_patch.cancel()
 		_patch = null
