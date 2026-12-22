@@ -184,8 +184,10 @@ func _go() -> void:
 func _models(u: RefCounted) -> void:
 	var missing: Array[String] = []
 	var n_items := 0
-	for id: String in WeaponMeshFactory.MODEL_OF:
-		var model := String(WeaponMeshFactory.MODEL_OF[id])
+	var models: Dictionary = WeaponMeshFactory.MODEL_OF.duplicate()
+	models["wpn.blunt.staff"] = "quarterstaff"          # GearCatalog.weapon_view: a plain staff, not a caster's
+	for id: String in models:
+		var model := String(models[id])
 		if model == "":
 			continue
 		n_items += 1
@@ -193,7 +195,7 @@ func _models(u: RefCounted) -> void:
 		var mi := n.get_node_or_null("Mesh") as MeshInstance3D
 		var it := VoxelGear.item(model)
 		var ok := mi != null and mi.mesh != null and mi.mesh.get_surface_count() > 0
-		ok = ok and (not bool(it.get("butt", false)) or float(n.get_meta(&"butt_m", 0.0)) > 0.2)
+		ok = ok and (not bool(it.get("butt", false)) or (float(n.get_meta(&"butt_m", 0.0)) > 0.0 and is_equal_approx(float(n.get_meta(&"butt_m")), -mi.mesh.get_aabb().position.z)))
 		ok = ok and bool(it.get("hang", false)) == (n.get_node_or_null("Hang") != null)
 		if n is VoxelGear.BowRig:
 			var bow := n as VoxelGear.BowRig
@@ -202,4 +204,4 @@ func _models(u: RefCounted) -> void:
 		if not ok:
 			missing.append("%s (%s)" % [id, model])
 		n.free()
-	u.check(missing.is_empty() and n_items >= 30, "IL9 %d weapons are drawn as themselves; hafts stand, cord hangs, each bow draws as itself" % n_items, missing)
+	u.check(missing.is_empty() and n_items == 30, "IL9 %d weapons are drawn as themselves; hafts stand, cord hangs, each bow draws as itself" % n_items, missing)
