@@ -432,7 +432,9 @@ func _run() -> void:
 				lw3.close_card()
 				await _frames(2)
 			var nights := 0
-			while nights < 8 and lp6.shown("works_rampart") != "works_rampart":
+			# A rest at the inn is an 8-hour sleep since the integration clock fix (d7c60f68; before it a night ran 32-38
+			# hours), so the works' build_days take about three rests a day: allow up to 16 rests for 3 days of work.
+			while nights < 16 and lp6.shown("works_rampart") != "works_rampart":
 				await _rest_at_inn(v)
 				lw3.refresh()
 				nights += 1
