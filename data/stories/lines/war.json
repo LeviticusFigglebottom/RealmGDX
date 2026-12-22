@@ -73,12 +73,12 @@
       "body": "Three days of road dust. {sergeant} works the column like a dog works sheep. At a farm by the highroad the order comes down from the captain: strip it. Grain, the goat, the door for firewood. A woman stands in the yard holding a hayfork she has never once swung at a person. {sergeant} looks at you. \"Orders. Unless you'd like to tell the captain the army eats grass.\"",
       "journal": "The levy marches east along the highroad. There is an order to forage a farm.",
       "choices": [
-        {"id": "strip", "text": "Take everything. Orders are orders.",
+        {"id": "strip", "text": "Take everything. Orders are orders.", "harm": true,
          "hint": "The column eats tonight. The farm does not eat this winter, and the road remembers.",
          "result": "You take the door last. The woman watches the whole time. She never once puts the hayfork down.",
          "next": "eve", "set": {"hard": 1},
          "effects": [{"do": "mood", "by": -2}, {"do": "rumour", "text": "A farm on the east highroad was stripped to the walls by the {realm} levy. They took the door."}]},
-        {"id": "half", "text": "Take half. Leave the seed corn.",
+        {"id": "half", "text": "Take half. Leave the seed corn.", "harm": true,
          "hint": "A thinner supper for the column. {sergeant} sees, and says nothing yet.",
          "result": "\"Half,\" {sergeant} repeats. \"Half's a number the captain can't count. Lucky you.\"",
          "next": "eve", "set": {"merciful": 1}},
@@ -123,7 +123,7 @@
       "body": "They broke on the second charge. {captain} is alive, bloody to the elbow, grinning like a fool. \"You held. Kneel down; get up a file leader.\" Then, quieter: \"Forty of theirs in the pen. We can't feed them, and I won't send them back to {foe} to fight us again. See to it before we march on their wall.\" A shovel leans on the cart. Nobody explains the shovel.",
       "journal": "The road held. {captain} made you a file leader, and gave you the prisoners to see to.",
       "choices": [
-        {"id": "obey", "text": "See to it. Quietly.",
+        {"id": "obey", "text": "See to it. Quietly.", "harm": true,
          "hint": "The prisoners never reach {enemy}. Neither will any mercy you might want later.",
          "result": "It takes until dark. Nobody in your file speaks to you that night, and nobody needs to.",
          "next": "wall", "set": {"hard": 1, "promoted": 1},
@@ -206,7 +206,7 @@
          "hint": "Talking with the enemy at the door. Some will call it surrender, and they won't be quiet about it.",
          "result": "\"Talk, then,\" {sergeant} says. \"I'll keep counting.\"",
          "next": "envoy"},
-        {"id": "gate", "text": "Find the asker. Sell them the gate yourself.",
+        {"id": "gate", "text": "Find the asker. Sell them the gate yourself.", "harm": true,
          "hint": "{enemy} pays well and will remember you kindly. {home} will remember you too.",
          "result": "The asker is a nervous clerk. You take the clerk's coin and the clerk's place in the plan.",
          "next": "end:turncoat", "effects": [{"do": "purse", "by": 150}]}
@@ -221,7 +221,7 @@
       "body": "You get as far as the stone bridge. {sergeant} is sitting on the parapet eating an apple, sword across both knees. \"Told you. I find people.\" Another bite. \"The captain wants you hanged, for the look of it. I want you back in the line, because I'm short. You want to go home. We can't all have what we want.\"",
       "journal": "You ran. {sergeant} was waiting at the stone bridge.",
       "choices": [
-        {"id": "fight", "text": "Draw. Get past {sergeant}.",
+        {"id": "fight", "text": "Draw. Get past {sergeant}.", "harm": true,
          "hint": "Win and you're free, and wanted. Lose and you're dragged back to the wall with a rope-burn for a collar.",
          "result": "{sergeant} sighs, puts the apple down carefully, and stands.",
          "fight": {"role": "sergeant", "hp": 90, "damage": 14, "win": "end:deserter", "lose": "siege"}},

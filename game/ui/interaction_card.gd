@@ -9,6 +9,7 @@ extends Control
 ##   card.configure_card({title = "The Smithy", subtitle = "Belorgard", body = "The forge is hot.",
 ##       facts = [{k = "Forge", v = "Hot"}], notice = {title = "Done", text = "You drew out a bar."},
 ##       choices = [{id = "work", text = "Work the bellows", enabled = true, hint = "Costs an hour"}],
+##       # `harm = true` on a choice: a crime or an attack. It keeps its place, and never takes the first focus.
 ##       show_hints = true, footer = "Esc to step away", realm_material = "forge_iron"})
 ##   card.choice_selected.connect(_on_choice)
 ##   card.open()
@@ -301,6 +302,7 @@ func _rebuild_choices(choices: Array) -> void:
 			_fill_choice(_choice_buttons[i], _choice_hints[i] if i < _choice_hints.size() else null, rows[i])
 		return
 	_choice_sig = sig
+	window.close_button.focus_neighbor_bottom = NodePath()      # it may name a row that goes now
 	for ch in choice_box.get_children():
 		choice_box.remove_child(ch)
 		ch.queue_free()
@@ -357,6 +359,7 @@ func _fill_choice(b: Button, hint: Label, c: Dictionary) -> void:
 	b.text = PlainWords.line(String(c.get("text", String(c.get("id", "")))))
 	b.tooltip_text = String(c.get("hint", ""))
 	b.disabled = not bool(c.get("enabled", true))
+	b.set_meta(&"harm", bool(c.get("harm", false)))
 	# Colour is never the only sign (CONTROLS_WORDS.md): a choice that cannot be taken now also carries the shut mark.
 	if b.disabled and not b.text.begins_with(SHUT_MARK):
 		b.text = SHUT_MARK + b.text
@@ -395,15 +398,23 @@ func open() -> void:
 
 
 ## Keyboard / gamepad focus on the first choice that can be taken, else the close button (lane b-pad: a card whose
-## choices are all closed off still answers ui_accept with "Close"). Returns the control that took focus.
+## choices are all closed off still answers ui_accept with "Close"). A choice marked `harm` never takes it: the key that
+## opened the card, pressed once more, must not commit a crime. With nothing else to take, focus waits on the close
+## button, and one step down is the first choice. Returns the control that took focus.
 func focus_first_choice() -> Control:
 	if not visible or not is_inside_tree() or not is_visible_in_tree():
 		return null
+	var held_back: Button = null
 	for b: Button in _choice_buttons:
 		if is_instance_valid(b) and not b.disabled and b.is_visible_in_tree():
-			b.grab_focus()
-			return b
+			if not bool(b.get_meta(&"harm", false)):
+				b.grab_focus()
+				return b
+			if held_back == null:
+				held_back = b
 	if window != null and window.close_button != null and window.close_button.is_visible_in_tree():
+		if held_back != null:
+			window.close_button.focus_neighbor_bottom = window.close_button.get_path_to(held_back)
 		window.close_button.grab_focus()
 		return window.close_button
 	return null

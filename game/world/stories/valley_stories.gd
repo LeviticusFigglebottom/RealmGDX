@@ -249,8 +249,8 @@ func _purse_move(lv: Node, delta: int) -> bool:
 	return mn.purse_move(int(lv.get(&"local_slot")), delta) if mn != null else false
 
 
-func _choice(id: String, text: String, hint := "", enabled := true) -> Dictionary:
-	return {"id": id, "text": text, "hint": hint, "enabled": enabled}
+func _choice(id: String, text: String, hint := "", enabled := true, harm := false) -> Dictionary:
+	return {"id": id, "text": text, "hint": hint, "enabled": enabled, "harm": harm}
 
 
 func card_spec(lv: Node) -> Dictionary:
@@ -294,9 +294,9 @@ func card_spec(lv: Node) -> Dictionary:
 		var hint := String(c["hint"])
 		if not bool(c["enabled"]):
 			hint = (hint + " " if hint != "" else "") + StoryEngine.word("why." + String(c["why"]))
-		choices.append(_choice(String(c["id"]), String(c["text"]), hint, bool(c["enabled"])))
+		choices.append(_choice(String(c["id"]), String(c["text"]), hint, bool(c["enabled"]), bool(c.get("harm", false))))
 	if String(run["state"]) == "active":
-		choices.append(_choice("story:leave", StoryEngine.word("put_aside"), StoryEngine.word("put_aside_hint")))
+		choices.append(_choice("story:leave", StoryEngine.word("put_aside"), StoryEngine.word("put_aside_hint"), true, true))   # it ends the story: never the first focus
 	choices.append(_choice("close", StoryEngine.word("later")))
 	var sub := StoryEngine.word("act", {"title": String(def.get("title", "")), "act": int(st.get("act", 1))})
 	return {"title": e.fmt(slot, run, String(st.get("title", ""))), "subtitle": sub, "body": body, "facts": facts, "choices": choices,

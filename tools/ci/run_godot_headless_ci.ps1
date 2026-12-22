@@ -183,6 +183,8 @@ $godotSuites = @(
     @{ Name = "test_text_fit_in_world"; Script = "res://tests/ui/test_text_fit_in_world.gd" },
     # Controls words (cloud T): colour is never the only sign (valley map marks, a card's shut choice, status badges; planted colour-only pair caught).
     @{ Name = "test_colour_not_alone"; Script = "res://tests/ui/test_colour_not_alone.gd" },
+    # Cloud T: a crime, an attack or an end is never the first focus of a card (planted: the marks taken off).
+    @{ Name = "test_card_first_focus"; Script = "res://tests/ui/test_card_first_focus.gd" },
     @{ Name = "test_pad_creator"; Script = "res://scenes/menu/tests/test_pad_creator.gd" },
     # Controls pad (cloud T): the default pad layout reaches every non-debug action (direct, LB/RB/View layer chord,
     # pad_route), chord tokens parse/conflict/persist, layers and taps live, prompts flip pad <-> keys (planted faults).

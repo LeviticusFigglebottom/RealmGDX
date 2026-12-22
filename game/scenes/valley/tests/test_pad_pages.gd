@@ -239,6 +239,35 @@ func _card_nav(lv: LivingValley, label: String, open_pad: bool) -> bool:
 	return true
 
 
+## The focused choice is one the card marks as a crime or an attack.
+func _on_harm() -> bool:
+	return _focus() != null and bool(_focus().get_meta(&"harm", false))
+
+
+## Every business of the town after hours: all it offers then is the theft, and the pad does not start on it.
+func _shut_shops(lv: LivingValley) -> void:
+	var tl := ValleyLife.of(lv).provider("townlife") as TownLife
+	var orch := lv.hud_orchestrator
+	var bad: Array[String] = []
+	var tempted := 0
+	for b: Dictionary in tl.businesses(lv):
+		if String(b["sid"]) != TownLife.VALLEY_SID:
+			continue
+		if tl.is_open_now(lv, b):
+			continue
+		tl.open_card(lv, b)
+		await _settle(1)
+		for i in (orch.interaction_card.call(&"choice_ids") as PackedStringArray).size():
+			var cb := orch.interaction_card.call(&"choice_button_at", i) as Button
+			if not cb.disabled:
+				tempted += 1 if bool(cb.get_meta(&"harm", false)) else 0
+				break
+		if _on_harm() or not _inside(orch.interaction_card):
+			bad.append("%s: %s" % [String(b["name"]), _fname()])
+		await _pad(JOY_BUTTON_B)
+	u.check(tempted > 0 and bad.is_empty(), "shut shops: the first open choice is a theft on %d cards, and none starts the pad on it" % tempted, bad)
+
+
 ## Presses the d-pad down, then up, at most once past every choice, until focus is on the choice `id`.
 func _dpad_to(card: Control, id: String) -> bool:
 	var n: int = (card.call(&"choice_ids") as PackedStringArray).size() + 1
@@ -271,19 +300,39 @@ func _manned_stall(lv: LivingValley) -> Dictionary:
 func _cards(lv: LivingValley) -> void:
 	var orch := lv.hud_orchestrator
 	var s: ValleySession = lv.session
-	# ---- the granary: open by pad, move, close by pad; again by keyboard
+	# ---- the granary with no grain in the pack: the one act left is a crime, so focus waits on the way out. X then A
+	# (the same thumb, a moment later) steps away; the fire is one d-pad step down, and stays the player's own choice.
 	_stand(lv, ValleyDeeds.GRANARY_POS.x - 5.0, ValleyDeeds.GRANARY_POS.z + 1.0)
 	await _settle(2)
-	if await _card_nav(lv, "granary", true):
-		await _pad(JOY_BUTTON_DPAD_DOWN)
-		u.check(_inside(orch.interaction_card), "granary: the d-pad keeps focus on the card", _fname())
+	u.check(s.deeds.pack_grain(0) == 0, "granary: no grain in the pack", s.deeds.pack_grain(0))
+	var close_btn: Button = orch.ensure_interaction_card().get(&"window").close_button
+	var log0 := s.deeds.log.size()
+	await _pad(JOY_BUTTON_X)
+	u.check(orch.is_interaction_card_open(), "granary: X opens the card")
+	u.check(_focus() == close_btn and not _on_harm(), "granary: no grain: focus waits on the way out, not on the fire", _fname())
+	await _pad(JOY_BUTTON_A)
+	u.check(not orch.is_interaction_card_open() and s.deeds.log.size() == log0 and not bool(s.get_structure_state(0).get("granary_burned", false)),
+		"granary: X then A leaves; nothing burns and no deed is written", s.deeds.log.size())
+	await _pad(JOY_BUTTON_X)
+	await _pad(JOY_BUTTON_DPAD_DOWN)
+	u.check(_focus() == orch.interaction_card.call(&"choice_button", "burn") and _on_harm(), "granary: the fire is one step down", _fname())
+	# PLANTED FAULT: the same card with the act unmarked puts the first focus on the fire again.
+	var burn := orch.interaction_card.call(&"choice_button", "burn") as Button
+	burn.set_meta(&"harm", false)
+	u.check(orch.interaction_card.call(&"focus_first_choice") == burn, "granary: planted: an unmarked fire takes the first focus (the old fault)", _fname())
+	await _pad(JOY_BUTTON_B)
+	u.check(not orch.is_interaction_card_open(), "granary: B closes the card")
+	await _key(KEY_E)
+	u.check(orch.is_interaction_card_open() and _focus() == close_btn, "granary: E opens it again, the fire marked again", _fname())
+	await _key(KEY_ESCAPE)
+	u.check(not orch.is_interaction_card_open() and not lv.pause_menu.visible, "granary: Esc closes the card")
+	s.surfaces.credit_goods(0, &"grain", 2)
+	if s.deeds.pack_grain(0) > 0 and await _card_nav(lv, "granary with grain", true):
+		u.check(_focus() == orch.interaction_card.call(&"choice_button", "deliver"), "granary: with grain, focus is on giving it", _fname())
 		await _pad(JOY_BUTTON_B)
-		u.check(not orch.is_interaction_card_open(), "granary: B closes the card")
-	if await _card_nav(lv, "granary", false):
-		await _key(KEY_UP)
-		u.check(_inside(orch.interaction_card), "granary: Up keeps focus on the card", _fname())
-		await _key(KEY_ESCAPE)
-		u.check(not orch.is_interaction_card_open() and not lv.pause_menu.visible, "granary: Esc closes the card")
+	else:
+		u.check(false, "granary: grain in the pack", s.deeds.pack_grain(0))
+	await _shut_shops(lv)
 	# ---- the notice board card: A takes the first notice
 	_stand(lv, ValleyDeeds.NOTICE_BOARD_POS.x, ValleyDeeds.NOTICE_BOARD_POS.z + 2.0)
 	await _settle(2)

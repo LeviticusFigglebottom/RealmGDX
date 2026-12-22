@@ -734,7 +734,7 @@ func open_road(slot: int) -> Dictionary:
 			body = word("bandits_body", {"n": (p["fighters"] as Array).size(), "to": to, "toll": int(p["toll"])})
 			choices = [
 				{"id": "pay", "text": word("bandits_pay", {"toll": int(p["toll"])}), "hint": "", "enabled": purse_of(slot) >= int(p["toll"])},
-				{"id": "fight", "text": word("bandits_fight"), "hint": "", "enabled": true},
+				{"id": "fight", "text": word("bandits_fight"), "hint": "", "enabled": true, "harm": true},
 				{"id": "flee", "text": word("bandits_flee"), "hint": "", "enabled": true},
 			]
 		"caravan_merchant":
@@ -746,7 +746,7 @@ func open_road(slot: int) -> Dictionary:
 				"cargo": word("caravan_cargo", {"good": cargo.replace("_", " ")}) if cargo != "" else word("caravan_cargo_none")})
 			choices = [
 				{"id": "escort", "text": word("caravan_escort", {"to": to, "fee": int(cfg("caravan").get("escort_fee_cp", 30))}), "hint": "", "enabled": true},
-				{"id": "raid", "text": word("caravan_raid"), "hint": "", "enabled": true},
+				{"id": "raid", "text": word("caravan_raid"), "hint": "", "enabled": true, "harm": true},
 				{"id": "news", "text": word("caravan_news"), "hint": "", "enabled": true},
 				{"id": "leave", "text": word("leave"), "hint": "", "enabled": true},
 			]
@@ -757,7 +757,7 @@ func open_road(slot: int) -> Dictionary:
 				body = word("patrol_body_wanted", {"bounty": bounty})
 				choices = [
 					{"id": "pay", "text": word("patrol_pay", {"bounty": bounty}), "hint": "", "enabled": purse_of(slot) >= bounty},
-					{"id": "refuse", "text": word("patrol_refuse"), "hint": "", "enabled": true},
+					{"id": "refuse", "text": word("patrol_refuse"), "hint": "", "enabled": true, "harm": true},
 				]
 			else:
 				body = word("patrol_body_clean")
