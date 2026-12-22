@@ -352,6 +352,8 @@ $godotSuites = @(
     @{ Name = "test_sk_lore_keys"; Script = "res://tests/sk/test_sk_lore_keys.gd" },
     # Cloud SK part lore: the bench, the staff, a house, the choice card after a rest, save/load (New Journey, minutes).
     @{ Name = "test_sk_lore"; Script = "res://tests/sk/test_sk_lore.gd" },
+    # Cloud SK magic, core: a spell learned, written, readied and cast from New Journey by keys and cards.
+    @{ Name = "test_sk_magic_core"; Script = "res://tests/sk/test_sk_magic_core.gd" },
     # Cloud SK part finesse: short blades, bows, riding learned by doing and their perks felt live, from New Journey.
     @{ Name = "test_sk_finesse"; Script = "res://tests/sk/test_sk_finesse.gd" },
     # Cloud SK part finesse: the finesse keys' consumers called with and without each perk (no valley).
@@ -403,7 +405,6 @@ $godotSuites = @(
     @{ Name = "test_town_joins_a"; Script = "res://tests/townlife/test_town_joins_a.gd" },
     # Cloud CT joins B: the library, theatre, arena, bathhouse and brewery's acts joined from five old sims, from New Journey by player commands.
     @{ Name = "test_town_joins_b"; Script = "res://tests/townlife/test_town_joins_b.gd" },
-    # Play review 22: ten seconds standing still beside two toll-takers met on the road costs health; measures the time to fall.
     # Cloud Y parts 3/4: all 88 POI types resolved in wild_places.json, the planner and cards (headless, seconds).
     @{ Name = "test_wild_places_data"; Script = "res://tests/wild/test_wild_places_data.gd" },
     # Cloud Y part 4: nests and hunting grounds move with season, world and hunting, and recover (headless, seconds).

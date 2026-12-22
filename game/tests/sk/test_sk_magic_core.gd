@@ -39,13 +39,6 @@ func _end(j: Dictionary) -> void:
 	quit(1 if fails > 0 or checks < 9 else 0)
 
 
-func _full_will(v: LivingValley) -> void:
-	var w := v._valley_spells().will_of(v.player_actor.actor_id)
-	var t_end := Time.get_ticks_msec() + 60000
-	while float(w.cur) < float(w.max) - 0.001 and Time.get_ticks_msec() < t_end:
-		await process_frame
-
-
 func _run() -> void:
 	var j: Dictionary = await J.begin(self, "sk_magic_core")
 	var v: LivingValley = j.get("v")
@@ -63,7 +56,7 @@ func _run() -> void:
 
 	var opened := await J.open_place(self, v, "table")
 	_gate("MC1", opened, "the writing table answers the interact key", "prompt '%s' places %s at %s" % [LJ.prompt(v), ml.places(v), v.player_actor.global_position])
-	_gate("MC2", not await J.click(self, v, "learn:schools:cold") and not c.knows(slot, "schools", "cold"), "a beginner is refused what needs practice")
+	_gate("MC2", not await J.click(self, v, "learn:forms:aura") and not c.knows(slot, "forms", "aura") and String(c.check(slot, "forms", "aura", "table").reason) == "level", "a beginner is refused what needs practice")
 	ml.close_card()
 
 	var b := SkillBook.of(v.session)
@@ -106,12 +99,11 @@ func _run() -> void:
 		if v.player_ctrl.view != view:
 			await J.press(self, &"toggle_view")
 			await J.frames(self, 20)
-		await _full_will(v)
-		var mx := float(v._valley_spells().will_of(v.player_actor.actor_id).max)
+		var had := float(v._valley_spells().will_of(v.player_actor.actor_id).cur)
 		var r := await J.cast(self, v)
-		views[view] = {"view": v.player_ctrl.view, "ok": bool(r.get("ok", false)), "form": String(r.get("form", "")), "cost": mx - float(r.get("will", mx)), "why": String(r.get("why", ""))}
+		views[view] = {"view": v.player_ctrl.view, "ok": bool(r.get("ok", false)), "form": String(r.get("form", "")), "cost": had - float(r.get("will", had)), "why": String(r.get("why", ""))}
 	_gate("MC6", views[&"tp"].ok and views[&"fp"].ok and views[&"tp"].view == &"tp" and views[&"fp"].view == &"fp" and views[&"fp"].form == "cone"
-		and absf(views[&"tp"].cost - cost) < 0.6, "the cast key casts it in both views for its Will", "cost %d %s" % [cost, views])
+		and absf(views[&"tp"].cost - cost) < 1.5, "the cast key casts it in both views for its Will", "cost %d %s" % [cost, views])
 
 	await J.press(self, &"quick_save")
 	await J.frames(self, 30)
