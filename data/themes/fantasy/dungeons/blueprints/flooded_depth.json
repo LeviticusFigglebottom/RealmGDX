@@ -5,8 +5,19 @@
  "props": {
   "flood_lake": {
    "size": [
-    12.0,
-    12.0,
+    8.0,
+    2.0,
+    0.0
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "flood_reach": {
+   "size": [
+    5.0,
+    3.0,
     0.0
    ],
    "blocks": true,
@@ -27,7 +38,7 @@
   },
   "flood_drop": {
    "size": [
-    12.0,
+    9.0,
     3.0,
     0.0
    ],
@@ -49,8 +60,8 @@
   },
   "flood_drowned_hut": {
    "size": [
-    4.0,
-    4.0,
+    3.0,
+    3.0,
     3.0
    ],
    "blocks": true,
@@ -422,16 +433,16 @@
    "fight": true,
    "size": {
     "w": [
-     12,
-     16
+     9,
+     12
     ],
     "d": [
-     12,
-     16
+     9,
+     12
     ],
     "h": [
-     8.0,
-     14.0
+     3.5,
+     6.0
     ]
    },
    "mirror": true,
@@ -504,7 +515,7 @@
       0.0
      ],
      "kind": "daylight_shaft",
-     "h": 12.0
+     "h": 5.5
     },
     {
      "at": [
@@ -578,6 +589,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 10.0,
        "prop": "stalagmite"
       }
      ]
@@ -608,6 +620,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "bone_pile"
        },
        {
@@ -625,6 +638,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "egg_clutch"
        }
       ],
@@ -687,19 +701,19 @@
     "hall",
     "junction"
    ],
-   "fight": true,
+   "fight": false,
    "size": {
     "w": [
-     30,
-     40
+     9,
+     14
     ],
     "d": [
-     30,
-     40
+     9,
+     14
     ],
     "h": [
-     12.0,
-     18.0
+     4.0,
+     6.0
     ]
    },
    "mirror": true,
@@ -709,7 +723,7 @@
     {
      "side": "s",
      "at": 0.5,
-     "w": 3.5,
+     "w": 3.0,
      "main": true
     },
     {
@@ -731,50 +745,54 @@
    "props": [
     {
      "at": [
-      0.2,
+      0.0,
       0.3
      ],
-     "prop": "flood_lake"
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "flood_reach"
     },
     {
      "at": [
-      0.8,
+      1.0,
       0.3
      ],
-     "prop": "flood_lake"
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "flood_reach"
     },
     {
      "at": [
       0.5,
-      0.3
+      0.35
      ],
      "prop": "bridge_deck"
     },
     {
      "at": [
       0.06,
-      0.9
+      0.95
      ],
      "prop": "stalagmite"
     },
     {
      "at": [
       0.94,
-      0.9
+      0.95
      ],
      "prop": "stalagmite"
     },
     {
      "at": [
-      0.45,
-      0.55
+      0.36,
+      0.2
      ],
      "prop": "lantern_post"
     },
     {
      "at": [
-      0.55,
-      0.05
+      0.64,
+      0.6
      ],
      "prop": "lantern_post"
     }
@@ -782,16 +800,16 @@
    "lights": [
     {
      "at": [
-      0.45,
-      0.55
+      0.36,
+      0.2
      ],
      "kind": "lantern",
      "h": 2.0
     },
     {
      "at": [
-      0.55,
-      0.05
+      0.64,
+      0.6
      ],
      "kind": "lantern",
      "h": 2.0
@@ -841,14 +859,14 @@
     {
      "at": [
       0.06,
-      0.9
+      0.95
      ],
      "kind": "high"
     },
     {
      "at": [
       0.94,
-      0.9
+      0.95
      ],
      "kind": "high"
     }
@@ -878,14 +896,14 @@
    "ambush": [
     {
      "at": [
-      0.2,
+      0.15,
       0.3
      ],
      "kind": "under_water"
     },
     {
      "at": [
-      0.8,
+      0.85,
       0.3
      ],
      "kind": "under_water"
@@ -903,8 +921,8 @@
    "clue_spots": [
     {
      "at": [
-      0.55,
-      0.05
+      0.36,
+      0.2
      ],
      "kind": "causeway_stone"
     }
@@ -1018,14 +1036,14 @@
       {
        "at": [
         0.5,
-        0.45
+        0.75
        ],
        "prop": "rubble"
       }
      ]
     }
    ],
-   "doc": "The drowned lake: black water to either side of a causeway the wellfolk built straight across it, lanterns at each end. You see the far shore long before you reach it."
+   "doc": "The drowned lake: black water to either side of a causeway the wellfolk built straight across it, lanterns along it, a shingle shore at the near end. Mostly water: not a room to fight in."
   },
   {
    "id": "flood_lake_shore",
@@ -1043,16 +1061,16 @@
    "fight": true,
    "size": {
     "w": [
-     28,
-     36
+     9,
+     14
     ],
     "d": [
-     28,
-     36
+     9,
+     14
     ],
     "h": [
-     12.0,
-     16.0
+     4.0,
+     6.0
     ]
    },
    "mirror": true,
@@ -1062,7 +1080,7 @@
     {
      "side": "s",
      "at": 0.3,
-     "w": 3.5,
+     "w": 3.0,
      "main": true
     },
     {
@@ -1080,20 +1098,18 @@
     {
      "at": [
       1.0,
-      0.25
+      0.3
      ],
-     "facing": "w",
      "anchor": "wall:e",
-     "prop": "flood_lake"
+     "prop": "pool"
     },
     {
      "at": [
       1.0,
       0.75
      ],
-     "facing": "w",
      "anchor": "wall:e",
-     "prop": "flood_lake"
+     "prop": "pool"
     },
     {
      "at": [
@@ -1104,30 +1120,44 @@
     },
     {
      "at": [
-      0.55,
+      1.0,
       0.5
      ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 14.0,
+     "prop": "flood_reach"
+    },
+    {
+     "at": [
+      0.75,
+      0.0
+     ],
      "facing": "e",
+     "anchor": "wall:n",
+     "min_side": 11.0,
      "prop": "flood_boat"
     },
     {
      "at": [
-      0.04,
-      0.15
+      0.0,
+      0.2
      ],
+     "anchor": "wall:w",
      "prop": "stalagmite"
     },
     {
      "at": [
-      0.04,
+      0.0,
       0.85
      ],
+     "anchor": "wall:w",
      "prop": "stalagmite"
     },
     {
      "at": [
-      0.5,
-      0.05
+      0.35,
+      0.03
      ],
      "prop": "lantern_post"
     }
@@ -1135,8 +1165,8 @@
    "lights": [
     {
      "at": [
-      0.5,
-      0.05
+      0.35,
+      0.03
      ],
      "kind": "lantern",
      "h": 2.0
@@ -1175,8 +1205,8 @@
    "cover": [
     {
      "at": [
-      0.55,
-      0.5
+      0.75,
+      0.05
      ],
      "kind": "low"
     }
@@ -1211,8 +1241,8 @@
    "loot": [
     {
      "at": [
-      0.55,
-      0.42
+      0.75,
+      0.15
      ],
      "kind": "boat"
     },
@@ -1242,6 +1272,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 10.0,
        "prop": "stalagmite"
       }
      ]
@@ -1265,6 +1296,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "bone_pile"
        },
        {
@@ -1282,6 +1314,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "egg_clutch"
        }
       ],
@@ -1327,7 +1360,7 @@
      ]
     }
    ],
-   "doc": "A wide shingle shore along the drowned lake, a boat drawn up, an island of rock just out in the water with something on it."
+   "doc": "A wide shingle shore along the drowned lake: shallows lapping one side (the deep water beyond them when the hollow is wide), a boat drawn up, an island of rock just out in the water with something on it. The fight is on the shingle."
   },
   {
    "id": "flood_ledge_overlook",
@@ -1342,19 +1375,19 @@
     "room",
     "side"
    ],
-   "fight": true,
+   "fight": false,
    "size": {
     "w": [
-     14,
-     20
+     9,
+     14
     ],
     "d": [
-     13,
-     16
+     9,
+     13
     ],
     "h": [
-     6.0,
-     10.0
+     4.0,
+     6.0
     ]
    },
    "mirror": true,
@@ -1392,22 +1425,23 @@
     {
      "at": [
       0.3,
-      0.25
+      0.37
      ],
      "prop": "chasm_rail"
     },
     {
      "at": [
       0.7,
-      0.25
+      0.37
      ],
      "prop": "chasm_rail"
     },
     {
      "at": [
-      0.04,
+      0.0,
       0.9
      ],
+     "anchor": "wall:w",
      "prop": "stalagmite"
     },
     {
@@ -1444,11 +1478,11 @@
     [
      [
       0.1,
-      0.25
+      0.4
      ],
      [
       0.9,
-      0.25
+      0.4
      ]
     ]
    ],
@@ -1456,7 +1490,7 @@
     {
      "at": [
       0.3,
-      0.22
+      0.4
      ],
      "kind": "low"
     }
@@ -1468,11 +1502,11 @@
     ],
     [
      0.3,
-     0.4
+     0.55
     ],
     [
      0.7,
-     0.4
+     0.55
     ]
    ],
    "ambush": [
@@ -1487,7 +1521,7 @@
    "loot": [
     {
      "at": [
-      0.9,
+      0.88,
       0.85
      ],
      "kind": "sack"
@@ -1606,7 +1640,7 @@
      ]
     }
    ],
-   "doc": "A ledge on the lake wall: an old wellfolk rail along the edge and the whole drowned lake spread out below."
+   "doc": "A ledge on the lake wall: an old wellfolk rail along the edge and the whole drowned lake spread out below. The drop is half the room: not a room to fight in."
   },
   {
    "id": "flood_grotto",
@@ -1622,16 +1656,16 @@
    "fight": true,
    "size": {
     "w": [
-     13,
-     18
+     9,
+     12
     ],
     "d": [
-     13,
-     18
+     9,
+     12
     ],
     "h": [
-     5.0,
-     9.0
+     3.5,
+     5.0
     ]
    },
    "mirror": true,
@@ -1660,7 +1694,7 @@
     {
      "at": [
       0.75,
-      0.2
+      0.25
      ],
      "prop": "pool"
     },
@@ -1680,9 +1714,11 @@
     },
     {
      "at": [
-      0.06,
+      0.0,
       0.6
      ],
+     "anchor": "wall:w",
+     "min_side": 10.5,
      "prop": "crystal_cluster"
     },
     {
@@ -1698,7 +1734,7 @@
    "lights": [
     {
      "at": [
-      0.06,
+      0.04,
       0.6
      ],
      "kind": "crystal",
@@ -1707,7 +1743,7 @@
     {
      "at": [
       0.75,
-      0.2
+      0.25
      ],
      "kind": "pool_glow",
      "h": 0.0
@@ -1752,7 +1788,7 @@
     {
      "at": [
       0.75,
-      0.2
+      0.25
      ],
      "kind": "in_pool"
     }
@@ -1761,13 +1797,13 @@
     {
      "at": [
       0.75,
-      0.2
+      0.25
      ],
      "kind": "pool"
     },
     {
      "at": [
-      0.1,
+      0.12,
       0.6
      ],
      "kind": "crystal"
@@ -1791,6 +1827,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 10.0,
        "prop": "stalagmite"
       }
      ]
@@ -1821,6 +1858,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "bone_pile"
        },
        {
@@ -1838,6 +1876,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "egg_clutch"
        }
       ],
@@ -1874,10 +1913,12 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 10.0,
        "prop": "stalagmite"
       },
       {
        "at": "wall",
+       "min_side": 10.0,
        "prop": "stalagmite"
       }
      ]
@@ -1899,16 +1940,16 @@
    "fight": true,
    "size": {
     "w": [
-     12,
-     16
+     9,
+     12
     ],
     "d": [
-     12,
-     16
+     9,
+     12
     ],
     "h": [
-     4.0,
-     6.0
+     3.5,
+     5.0
     ]
    },
    "mirror": true,
@@ -1939,21 +1980,24 @@
     },
     {
      "at": [
-      0.9,
-      0.7
+      1.0,
+      0.9
      ],
+     "anchor": "wall:e",
      "prop": "barrel"
     },
     {
      "at": [
-      0.95,
-      0.8
+      0.8,
+      1.0
      ],
+     "anchor": "wall:s",
+     "min_side": 10.0,
      "prop": "barrel"
     },
     {
      "at": [
-      0.5,
+      0.14,
       0.0
      ],
      "facing": "s",
@@ -2033,8 +2077,8 @@
     },
     {
      "at": [
-      0.5,
-      0.1
+      0.14,
+      0.15
      ],
      "kind": "table"
     }
@@ -2042,7 +2086,7 @@
    "clue_spots": [
     {
      "at": [
-      0.5,
+      0.14,
       0.0
      ],
      "kind": "tally"
@@ -2057,6 +2101,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 10.0,
        "prop": "stalagmite"
       }
      ]
@@ -2087,6 +2132,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "bone_pile"
        },
        {
@@ -2104,6 +2150,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "egg_clutch"
        }
       ],
@@ -2140,10 +2187,12 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 12.0,
        "prop": "bed"
       },
       {
        "at": "wall",
+       "min_side": 9.25,
        "prop": "chest"
       }
      ]
@@ -2165,16 +2214,16 @@
    "fight": true,
    "size": {
     "w": [
-     16,
-     22
+     9,
+     13
     ],
     "d": [
-     12,
-     15
+     9,
+     12
     ],
     "h": [
-     5.0,
-     7.0
+     4.0,
+     6.0
     ]
    },
    "mirror": true,
@@ -2214,20 +2263,15 @@
       ],
       "span": 0.7
      },
+     "min_side": 10.5,
      "prop": "flood_pump"
     },
     {
      "at": [
-      0.5,
-      0.25
+      0.0,
+      0.2
      ],
-     "prop": "walkway_rail"
-    },
-    {
-     "at": [
-      0.06,
-      0.12
-     ],
+     "anchor": "wall:w",
      "prop": "valve_wheel"
     },
     {
@@ -2242,8 +2286,9 @@
     {
      "at": [
       0.94,
-      0.9
+      1.0
      ],
+     "anchor": "wall:s",
      "prop": "lantern_post"
     }
    ],
@@ -2251,7 +2296,7 @@
     {
      "at": [
       0.94,
-      0.9
+      0.97
      ],
      "kind": "lantern",
      "h": 2.0
@@ -2273,7 +2318,7 @@
     {
      "at": [
       0.5,
-      0.25
+      0.08
      ],
      "kind": "low"
     }
@@ -2320,8 +2365,8 @@
    "clue_spots": [
     {
      "at": [
-      0.06,
-      0.12
+      0.04,
+      0.2
      ],
      "kind": "valve_marks"
     }
@@ -2335,6 +2380,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 10.0,
        "prop": "stalagmite"
       }
      ]
@@ -2365,6 +2411,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "bone_pile"
        },
        {
@@ -2382,6 +2429,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "egg_clutch"
        }
       ],
@@ -2418,12 +2466,13 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
     }
    ],
-   "doc": "A row of wellfolk chain pumps over a sump, a railed walkway before them: here they lifted the water to the town."
+   "doc": "A row of wellfolk chain pumps against the back wall over a sump: here they lifted the water to the town."
   },
   {
    "id": "flood_air_pocket",
@@ -2880,16 +2929,16 @@
    "fight": true,
    "size": {
     "w": [
-     12,
-     16
+     9,
+     12
     ],
     "d": [
-     13,
-     18
+     9,
+     12
     ],
     "h": [
-     6.0,
-     9.0
+     3.5,
+     6.0
     ]
    },
    "mirror": true,
@@ -2917,27 +2966,43 @@
      ],
      "facing": "s",
      "anchor": "wall:n",
+     "prop": "shrine_niche"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 10.5,
      "prop": "altar"
     },
     {
      "at": [
-      0.25,
-      0.06
+      0.14,
+      0.0
      ],
+     "anchor": "wall:n",
+     "min_side": 10.5,
      "prop": "basin"
     },
     {
      "at": [
-      0.06,
+      0.0,
       0.4
      ],
+     "anchor": "wall:w",
+     "min_side": 10.5,
      "prop": "statue"
     },
     {
      "at": [
-      0.94,
+      1.0,
       0.4
      ],
+     "anchor": "wall:e",
+     "min_side": 10.5,
      "prop": "statue"
     },
     {
@@ -3024,14 +3089,14 @@
     {
      "at": [
       0.5,
-      0.1
+      0.15
      ],
      "kind": "altar"
     },
     {
      "at": [
-      0.25,
-      0.12
+      0.14,
+      0.15
      ],
      "kind": "basin"
     }
@@ -3054,6 +3119,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 10.0,
        "prop": "stalagmite"
       }
      ]
@@ -3084,6 +3150,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "bone_pile"
        },
        {
@@ -3101,6 +3168,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "egg_clutch"
        }
       ],
@@ -3120,6 +3188,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.0,
         "prop": "idol"
        }
       ],
@@ -3143,12 +3212,13 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
     }
    ],
-   "doc": "The well-mother's shrine: an altar under her carving, a basin of the first water, statues to either side. Her key opened the floodgates."
+   "doc": "The well-mother's shrine: her niche under her carving (an altar and a basin of the first water before it, statues to either side, where the rock is wide enough). Her key opened the floodgates."
   },
   {
    "id": "flood_floodgate_wheel",
@@ -3164,16 +3234,16 @@
    "fight": true,
    "size": {
     "w": [
-     12,
-     16
+     9,
+     12
     ],
     "d": [
-     12,
-     15
+     9,
+     12
     ],
     "h": [
-     6.0,
-     9.0
+     4.0,
+     6.0
     ]
    },
    "mirror": true,
@@ -3195,7 +3265,7 @@
    "props": [
     {
      "at": [
-      0.6,
+      0.75,
       0.0
      ],
      "facing": "s",
@@ -3204,9 +3274,11 @@
     },
     {
      "at": [
-      0.85,
-      0.04
+      1.0,
+      0.12
      ],
+     "facing": "w",
+     "anchor": "wall:e",
      "prop": "valve_wheel"
     },
     {
@@ -3216,13 +3288,16 @@
      ],
      "facing": "w",
      "anchor": "wall:e",
+     "min_side": 10.0,
      "prop": "winch"
     },
     {
      "at": [
-      0.06,
+      0.0,
       0.6
      ],
+     "anchor": "wall:w",
+     "min_side": 10.5,
      "prop": "counterweight"
     },
     {
@@ -3234,9 +3309,10 @@
     },
     {
      "at": [
-      0.06,
-      0.9
+      0.03,
+      1.0
      ],
+     "anchor": "wall:s",
      "prop": "lantern_post"
     }
    ],
@@ -3244,7 +3320,7 @@
     {
      "at": [
       0.06,
-      0.9
+      0.95
      ],
      "kind": "lantern",
      "h": 2.0
@@ -3285,8 +3361,8 @@
    "loot": [
     {
      "at": [
-      0.85,
-      0.12
+      0.88,
+      0.15
      ],
      "kind": "wheel"
     }
@@ -3294,7 +3370,7 @@
    "clue_spots": [
     {
      "at": [
-      0.6,
+      0.75,
       0.0
      ],
      "kind": "level_marks"
@@ -3309,6 +3385,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 10.0,
        "prop": "stalagmite"
       }
      ]
@@ -3339,6 +3416,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "bone_pile"
        },
        {
@@ -3356,6 +3434,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "egg_clutch"
        }
       ],
@@ -3416,16 +3495,16 @@
    "fight": true,
    "size": {
     "w": [
-     24,
-     32
+     13,
+     17
     ],
     "d": [
-     26,
-     34
+     13,
+     18
     ],
     "h": [
-     10.0,
-     16.0
+     5.0,
+     6.0
     ]
    },
    "mirror": true,
@@ -3451,43 +3530,61 @@
       0.5,
       0.0
      ],
+     "anchor": "wall:n",
+     "prop": "pool"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
      "facing": "s",
      "anchor": "wall:n",
+     "min_side": 16.0,
      "prop": "flood_lake"
     },
     {
      "at": [
-      0.04,
+      0.0,
       0.5
      ],
+     "anchor": "wall:w",
+     "min_side": 14.0,
      "prop": "stalagmite"
     },
     {
      "at": [
-      0.96,
+      1.0,
       0.5
      ],
+     "anchor": "wall:e",
+     "min_side": 14.0,
      "prop": "stalagmite"
     },
     {
      "at": [
       0.05,
-      0.06
+      0.0
      ],
+     "anchor": "wall:n",
+     "min_side": 14.5,
      "prop": "statue"
     },
     {
      "at": [
       0.95,
-      0.06
+      0.0
      ],
+     "anchor": "wall:n",
+     "min_side": 14.5,
      "prop": "statue"
     },
     {
      "at": [
-      0.04,
+      0.0,
       0.95
      ],
+     "anchor": "wall:w",
      "prop": "lantern_post"
     }
    ],
@@ -3495,14 +3592,14 @@
     {
      "at": [
       0.5,
-      0.2
+      0.1
      ],
      "kind": "pool_glow",
      "h": 0.0
     },
     {
      "at": [
-      0.04,
+      0.02,
       0.95
      ],
      "kind": "lantern",
@@ -3555,7 +3652,7 @@
     {
      "at": [
       0.5,
-      0.15
+      0.1
      ],
      "kind": "under_water"
     }
@@ -3594,6 +3691,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 14.0,
        "prop": "stalagmite"
       }
      ]
@@ -3624,6 +3722,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 14.5,
         "prop": "bone_pile"
        },
        {
@@ -3641,6 +3740,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 15.0,
         "prop": "egg_clutch"
        }
       ],
@@ -3660,6 +3760,7 @@
        },
        {
         "at": "wall",
+        "min_side": 14.5,
         "prop": "altar"
        }
       ]
@@ -3692,7 +3793,7 @@
      ]
     }
    ],
-   "doc": "The deep pool at the bottom of everything: black water under the far wall where the thing comes up, a wide wet shore to stand and fight on."
+   "doc": "The deep pool at the bottom of everything: black water under the far wall where the thing comes up (dark shallows there in a narrow hollow), a wide wet shore to stand and fight on."
   },
   {
    "id": "flood_dry_cave",
@@ -3941,16 +4042,16 @@
    "fight": false,
    "size": {
     "w": [
-     10,
-     14
+     9,
+     12
     ],
     "d": [
-     12,
-     16
+     9,
+     14
     ],
     "h": [
-     8.0,
-     12.0
+     4.0,
+     6.0
     ]
    },
    "mirror": true,
@@ -4174,16 +4275,16 @@
    "fight": true,
    "size": {
     "w": [
-     24,
-     32
+     9,
+     14
     ],
     "d": [
-     22,
-     30
+     9,
+     14
     ],
     "h": [
-     14.0,
-     22.0
+     4.0,
+     6.0
     ]
    },
    "mirror": true,
@@ -4193,7 +4294,7 @@
     {
      "side": "s",
      "at": 0.5,
-     "w": 3.5,
+     "w": 3.0,
      "main": true
     },
     {
@@ -4222,36 +4323,53 @@
       0.5,
       0.0
      ],
+     "anchor": "wall:n",
+     "prop": "pool"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
      "facing": "s",
      "anchor": "wall:n",
+     "min_side": 12.0,
      "prop": "flood_lake"
     },
     {
      "at": [
-      0.1,
-      0.12
+      0.0,
+      0.1
      ],
+     "anchor": "wall:w",
+     "min_side": 12.0,
      "prop": "boulder"
     },
     {
      "at": [
-      0.9,
-      0.12
+      1.0,
+      0.1
      ],
+     "anchor": "wall:e",
+     "min_side": 12.0,
      "prop": "boulder"
     },
     {
      "at": [
-      0.04,
-      0.6
+      0.0,
+      0.5
      ],
+     "anchor": "wall:w",
+     "min_side": 10.0,
      "prop": "stalagmite"
     },
     {
      "at": [
-      0.96,
-      0.6
+      1.0,
+      0.5
      ],
+     "anchor": "wall:e",
+     "min_side": 10.0,
      "prop": "stalagmite"
     }
    ],
@@ -4262,7 +4380,7 @@
       0.05
      ],
      "kind": "spray_glow",
-     "h": 6.0
+     "h": 4.0
     }
    ],
    "sight": [
@@ -4280,15 +4398,15 @@
    "cover": [
     {
      "at": [
-      0.1,
-      0.12
+      0.06,
+      0.1
      ],
      "kind": "high"
     },
     {
      "at": [
-      0.9,
-      0.12
+      0.94,
+      0.1
      ],
      "kind": "high"
     }
@@ -4319,8 +4437,8 @@
    "loot": [
     {
      "at": [
-      0.1,
-      0.22
+      0.12,
+      0.25
      ],
      "kind": "behind_falls"
     }
@@ -4343,6 +4461,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 10.0,
        "prop": "stalagmite"
       }
      ]
@@ -4373,6 +4492,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "bone_pile"
        },
        {
@@ -4390,6 +4510,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "egg_clutch"
        }
       ],
@@ -4426,17 +4547,17 @@
      "add": [
       {
        "at": [
-        0.12,
-        0.0
+        0.0,
+        0.3
        ],
-       "facing": "s",
-       "anchor": "wall:n",
+       "facing": "e",
+       "anchor": "wall:w",
        "prop": "chest"
       }
      ]
     }
    ],
-   "doc": "A river falling out of the dark into a plunge pool: you hear it for three rooms before you see it, and the spray soaks everything."
+   "doc": "A river falling out of the dark into a plunge pool under the far wall: you hear it for three rooms before you see it, and the spray soaks everything."
   },
   {
    "id": "flood_drowned_village",
@@ -4452,16 +4573,16 @@
    "fight": true,
    "size": {
     "w": [
-     28,
-     36
+     9,
+     14
     ],
     "d": [
-     28,
-     36
+     9,
+     14
     ],
     "h": [
-     10.0,
-     14.0
+     4.0,
+     6.0
     ]
    },
    "mirror": true,
@@ -4488,60 +4609,92 @@
    "props": [
     {
      "at": [
-      0.12,
-      0.12
+      0.125,
+      0.0
      ],
+     "anchor": "wall:n",
+     "min_side": 12.0,
      "prop": "flood_drowned_hut"
     },
     {
      "at": [
-      0.88,
-      0.12
+      0.875,
+      0.0
      ],
+     "anchor": "wall:n",
+     "min_side": 12.0,
      "prop": "flood_drowned_hut"
     },
     {
      "at": [
-      0.12,
-      0.6
+      0.125,
+      1.0
      ],
+     "anchor": "wall:s",
+     "min_side": 14.0,
      "prop": "flood_drowned_hut"
     },
     {
      "at": [
-      0.88,
-      0.75
+      0.875,
+      1.0
      ],
+     "anchor": "wall:s",
+     "min_side": 14.0,
      "prop": "flood_drowned_hut"
     },
     {
      "at": [
-      0.5,
-      0.25
+      0.0,
+      0.72
      ],
+     "anchor": "wall:w",
+     "min_side": 11.25,
      "prop": "well"
     },
     {
      "at": [
-      0.3,
-      0.9
+      0.0,
+      0.45
      ],
-     "facing": "e",
+     "anchor": "wall:w",
+     "min_side": 11.0,
      "prop": "flood_boat"
     },
     {
      "at": [
-      0.65,
-      0.25
+      0.7,
+      0.03
      ],
      "prop": "lantern_post"
+    },
+    {
+     "at": [
+      0.3,
+      0.3
+     ],
+     "prop": "flood_weed"
+    },
+    {
+     "at": [
+      0.7,
+      0.7
+     ],
+     "prop": "flood_weed"
+    },
+    {
+     "at": [
+      0.5,
+      0.5
+     ],
+     "prop": "pool"
     }
    ],
    "lights": [
     {
      "at": [
-      0.65,
-      0.25
+      0.7,
+      0.03
      ],
      "kind": "drowned_lantern",
      "h": 2.0
@@ -4586,8 +4739,8 @@
     },
     {
      "at": [
-      0.12,
-      0.6
+      0.05,
+      0.72
      ],
      "kind": "high"
     }
@@ -4614,14 +4767,14 @@
     {
      "at": [
       0.12,
-      0.45
+      0.1
      ],
      "kind": "inside_hut"
     },
     {
      "at": [
       0.88,
-      0.6
+      0.1
      ],
      "kind": "inside_hut"
     }
@@ -4636,8 +4789,8 @@
     },
     {
      "at": [
-      0.88,
-      0.85
+      0.75,
+      0.8
      ],
      "kind": "hut"
     }
@@ -4645,8 +4798,8 @@
    "clue_spots": [
     {
      "at": [
-      0.5,
-      0.25
+      0.05,
+      0.72
      ],
      "kind": "well_names"
     }
@@ -4660,6 +4813,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 10.0,
        "prop": "stalagmite"
       }
      ]
@@ -4690,6 +4844,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "bone_pile"
        },
        {
@@ -4707,6 +4862,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "egg_clutch"
        }
       ],
@@ -4746,12 +4902,13 @@
      "add": [
       {
        "at": "wall",
-       "prop": "rubble_heap"
+       "min_side": 11.0,
+       "prop": "rubble"
       }
      ]
     }
    ],
-   "doc": "A wellfolk village on the old shore, roofs just above the water, the village well in the middle of what was the green."
+   "doc": "A wellfolk village on the old shore, roofs just above the water round what was the green; the village well and a boat at its edge."
   },
   {
    "id": "flood_boat_landing",
@@ -4769,16 +4926,16 @@
    "fight": true,
    "size": {
     "w": [
-     14,
-     18
+     9,
+     14
     ],
     "d": [
-     14,
-     18
+     9,
+     14
     ],
     "h": [
-     6.0,
-     10.0
+     4.0,
+     6.0
     ]
    },
    "mirror": true,
@@ -4806,17 +4963,28 @@
     {
      "at": [
       0.0,
-      0.5
+      0.55
      ],
-     "facing": "e",
      "anchor": "wall:w",
-     "prop": "flood_deep_water"
+     "prop": "pool"
     },
     {
      "at": [
-      0.36,
-      0.15
+      0.0,
+      0.55
      ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "min_side": 14.0,
+     "prop": "flood_reach"
+    },
+    {
+     "at": [
+      0.0,
+      0.2
+     ],
+     "anchor": "wall:w",
+     "min_side": 11.0,
      "prop": "flood_boat"
     },
     {
@@ -4828,23 +4996,25 @@
     },
     {
      "at": [
-      0.94,
+      1.0,
       0.9
      ],
+     "anchor": "wall:e",
      "prop": "crate"
     },
     {
      "at": [
-      0.94,
+      1.0,
       0.35
      ],
+     "anchor": "wall:e",
      "prop": "lantern_post"
     }
    ],
    "lights": [
     {
      "at": [
-      0.94,
+      0.97,
       0.35
      ],
      "kind": "lantern",
@@ -4866,8 +5036,8 @@
    "cover": [
     {
      "at": [
-      0.36,
-      0.15
+      0.06,
+      0.2
      ],
      "kind": "low"
     }
@@ -4890,7 +5060,7 @@
     {
      "at": [
       0.1,
-      0.5
+      0.55
      ],
      "kind": "under_water"
     }
@@ -4898,8 +5068,8 @@
    "loot": [
     {
      "at": [
-      0.4,
-      0.15
+      0.15,
+      0.2
      ],
      "kind": "boat"
     },
@@ -4929,6 +5099,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 10.0,
        "prop": "stalagmite"
       }
      ]
@@ -4959,6 +5130,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "bone_pile"
        },
        {
@@ -4976,6 +5148,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "egg_clutch"
        }
       ],
@@ -5015,12 +5188,13 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 9.25,
        "prop": "collapsed_beam"
       }
      ]
     }
    ],
-   "doc": "A landing where the wellfolk boats tied up, deep water lapping one side, barrels for the crossing."
+   "doc": "A landing where the wellfolk boats tied up, water lapping one side (deep beyond the shallows when the hollow is wide), barrels for the crossing."
   }
  ]
 }
