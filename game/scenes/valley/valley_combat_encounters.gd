@@ -628,7 +628,7 @@ func _spawn_humanoid_fighter(parent: Node3D, p_spec: Dictionary) -> Dictionary:
 		role = spec.get("role", &"guard"),
 		gear_kit = spec.get("gear_kit", &""),
 		wealth = &"wealthy" if kind == "duelist" else &"common",
-		sex = &"m",
+		sex = spec.get("sex", &"m"),
 		age_band = &"adult",
 	}, {culture = &"hearthfolk", wealth = &"common", variety = 1.0, gore = "low"})
 	var actor := EncounterActor.new()
@@ -2240,7 +2240,9 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 	var state := String(f["state"])
 	var kind := String(f["kind"])
 	var is_bandit := kind == "bandit"
-	var home: Vector3 = _bandit_home if is_bandit else (f["home_pos"] as Vector3)
+	# The crag's own men are leashed to the camp; outlaws met on the road ("side": a road encounter, a battle) to where
+	# they stood, or 40 m from the crag they would turn for home, wake, and turn again without ever striking.
+	var home: Vector3 = _bandit_home if is_bandit and not f.has("side") else (f["home_pos"] as Vector3)
 
 	# Bandits notice a player within 22 m; the camp then takes its ALERT beat before anybody attacks.
 	if is_bandit and not bool(f["aggro"]) and state != "return" and dist <= BANDIT_AGGRO_RADIUS_M:
@@ -3343,6 +3345,8 @@ func _alert_bandit_camp(spotter_id: String = "") -> void:
 	for f: Dictionary in _fighters:
 		if String(f["kind"]) != "bandit" or not bool(f["alive"]):
 			continue
+		if f.has("side") and String(f["id"]) != spotter_id:
+			continue                       # a road fight and the crag camp do not wake each other
 		n += 1
 		var was := bool(f["aggro"])
 		f["aggro"] = true

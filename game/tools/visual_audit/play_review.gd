@@ -102,6 +102,9 @@ func _run() -> void:
 		await _seconds(0.5)
 		await _act(&"dialogue_choice_2")
 		await _seconds(1.0)
+		if ValleyOrientation.is_asking(v):             # an experience's own card has the one answer
+			await _act(&"dialogue_choice_1")
+			await _seconds(1.0)
 	print("play_review: arrival question answered=%s after %.1f s" % [not ValleyOrientation.is_asking(v), (Time.get_ticks_msec() - t_ask) / 1000.0])
 	for raw: String in lines:
 		var ln := raw.strip_edges()
@@ -242,6 +245,26 @@ func _do(ln: String) -> void:
 					bs = s
 					best = q
 			await _stand(best, lp)
+		"thieve":                                      # lifts from one kept stall after another until somebody names the thief
+			for i in 9:
+				await _to_stall(i * 3)
+				await _act(&"interact")
+				await _seconds(0.5)
+				await _do("pick steal")
+				if ValleyLaw.of(v.session).bounty(v.local_slot) > 0:
+					break
+				v.atmosphere_rig.set_hour(v.atmosphere_rig.get_hour() + 0.35)
+			print("play_review: bounty %d" % ValleyLaw.of(v.session).bounty(v.local_slot))
+		"until":                                       # W[1] seconds at most, until a choice W[2] is on offer
+			var t_u := Time.get_ticks_msec()
+			while Time.get_ticks_msec() - t_u < int(float(w[1]) * 1000.0):
+				var there := false
+				for b: Button in _choices():
+					there = there or String(b.get_meta(&"choice_id")).begins_with(w[2])
+				if there:
+					break
+				await _frames(10)
+			print("play_review: waited %.0f s for %s" % [(Time.get_ticks_msec() - t_u) / 1000.0, w[2]])
 		"stall":
 			await _to_stall()
 		"talk":
@@ -282,10 +305,12 @@ func _leave_card() -> void:
 
 
 ## At a stall someone keeps now, on the customer's side.
-func _to_stall() -> void:
+func _to_stall(skip := 0) -> void:
 	var dp: Object = v.call(&"_deeds_presenter")
 	for tries in 6:
-		for o: Dictionary in dp.call(&"observers"):
+		var obs: Array = dp.call(&"observers")
+		for i in obs.size():
+			var o: Dictionary = obs[(i + skip) % obs.size()]
 			for k in 8:
 				var ang := TAU * float(k) / 8.0
 				var p: Vector3 = (o.pos as Vector3) + Vector3(sin(ang), 0, cos(ang)) * 1.7
@@ -368,6 +393,15 @@ func _people(r: float) -> void:
 			print("play_review: near %.1f m %s %s" % [g.global_position.distance_to(at), g.name, g.global_position.snappedf(0.1)])
 
 
+## The hero's health and every spawned fighter's state, place, health and distance.
+func _fight_line() -> String:
+	var out := "hero %.0f at %s" % [v.player_actor.vitals.hp, v.player_actor.global_position.snappedf(0.1)]
+	for f: Dictionary in v.combat_encounters.get(&"_fighters"):
+		if f.has("side") and bool(f.get("alive", true)):
+			out += " | %s %s hp %.0f d %.1f" % [String(f.id), String(f.get("state", "")), float(f.get("hp", -1.0)), (f.pos as Vector3).distance_to(v.player_actor.global_position)]
+	return out
+
+
 ## The open card's buttons, whichever card it is.
 func _choices() -> Array:
 	var out: Array = []
@@ -435,12 +469,9 @@ func _as_lord(old: LivingValley, tmp: String) -> LivingValley:
 		if int(n["liege"]) == realm and String(n["role"]) in ["official", "noble"]:
 			lord = int(n["id"])
 			break
-	_launcher.queue_free()
-	await _frames(6)
-	var lv := (ResourceLoader.load("res://scenes/valley/living_valley.tscn") as PackedScene).instantiate() as LivingValley
-	lv.apply_session_config({"seed": int(String(_a.seed)), "adopt_person": lord, "saves_root": tmp, "prefs_dir": tmp, "enable_autosave": false})
-	root.add_child(lv)
+	await _launcher.call(&"start_world_from_config", {"scene": "valley", "seed": int(String(_a.seed)), "adopt_person": lord, "saves_root": tmp, "prefs_dir": tmp, "enable_autosave": false})
 	await _seconds(8.0)
+	var lv := _launcher.get("active_world") as LivingValley
 	print("play_review: living as notable %d of realm %d" % [lord, realm])
 	return lv
 
