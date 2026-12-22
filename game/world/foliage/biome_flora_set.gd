@@ -48,10 +48,18 @@ func _init() -> void:
 		variants = data.get("variants", {})
 
 
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_PREDELETE and _helpers >= 0:
-		WorkerThreadPool.wait_for_group_task_completion(_helpers)
-		_helpers = -1
+## Nothing more is grown: the helpers stop after the variant in hand and the pool's group is given back. The owner calls
+## it on the main thread when its world goes (RegionPager._exit_tree). It cannot be done as the set is freed: the helpers'
+## lambda holds the set, so the last of them frees it from inside the pool, whose own lock is held then, and a wait
+## there never ends (a world let go while its flora still grew hung the game at quit).
+func let_go() -> void:
+	_mutex.lock()
+	_todo.clear()
+	var grp := _helpers
+	_helpers = -1
+	_mutex.unlock()
+	if grp >= 0:
+		WorkerThreadPool.wait_for_group_task_completion(grp)
 
 
 static func is_tree_spec(spec: Dictionary) -> bool:
