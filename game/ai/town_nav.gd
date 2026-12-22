@@ -24,6 +24,11 @@ var _bb: PackedFloat32Array = PackedFloat32Array()
 const BB_SPARE_M := 0.001
 var _vis: PackedByteArray = PackedByteArray()
 var _warm_i := 0
+## Which boxes reach into which square of the town, for box_index_at.
+const GRID_M := 4.0
+const GRID_SPARE_M := 1.0
+var _grid: Dictionary = {}
+var _grid_ok := false
 var _own := -1                 # how many boxes are the town's own; those after them are props (set_props)
 
 
@@ -34,6 +39,7 @@ func build_from_body(body: Node) -> int:
 	_corners.clear()
 	_bb.clear()
 	_open_ok = false
+	_grid_ok = false
 	if body == null or not is_instance_valid(body):
 		return 0
 	for c: Node in body.get_children():
@@ -54,6 +60,7 @@ func add_box(center: Vector2, hx: float, hz: float, axis_x: Vector2, axis_z: Vec
 	var az := axis_z.normalized() if axis_z.length_squared() > 1e-6 else Vector2(0, 1)
 	boxes.append({"c": center, "hx": hx, "hz": hz, "ax": ax, "az": az})
 	_open_ok = false
+	_grid_ok = false
 	var ex := absf(ax.x) * (hx + INFLATE_M) + absf(az.x) * (hz + INFLATE_M) + BB_SPARE_M
 	var ez := absf(ax.y) * (hx + INFLATE_M) + absf(az.y) * (hz + INFLATE_M) + BB_SPARE_M
 	_bb.append_array(PackedFloat32Array([center.x - ex, center.y - ez, center.x + ex, center.y + ez]))
@@ -75,6 +82,7 @@ func set_props(props: Array) -> void:
 	_bb.resize(_own * 4)
 	_corners.resize(_own * 4)
 	_open_ok = false
+	_grid_ok = false
 	for p: Array in props:
 		add_box(p[0], p[1], p[2], p[3], p[4])
 
@@ -90,12 +98,43 @@ static func _local(b: Dictionary, p: Vector2) -> Vector2:
 
 
 func box_index_at(p: Vector2, inflate: float = INFLATE_M) -> int:
+	if inflate <= GRID_SPARE_M:
+		if not _grid_ok:
+			_make_grid()
+		var at: Variant = _grid.get(Vector2i(floori(p.x / GRID_M), floori(p.y / GRID_M)))
+		if at == null:
+			return -1                       # nothing stands near: most places, and it is asked for every walker every tick
+		for i: int in at as PackedInt32Array:
+			var b: Dictionary = boxes[i]
+			var l := _local(b, p)
+			if absf(l.x) < float(b["hx"]) + inflate and absf(l.y) < float(b["hz"]) + inflate:
+				return i
+		return -1
 	for i in boxes.size():
 		var b: Dictionary = boxes[i]
 		var l := _local(b, p)
 		if absf(l.x) < float(b["hx"]) + inflate and absf(l.y) < float(b["hz"]) + inflate:
 			return i
 	return -1
+
+
+func _make_grid() -> void:
+	_grid.clear()
+	for i in boxes.size():
+		var b: Dictionary = boxes[i]
+		var c: Vector2 = b["c"]
+		var ax: Vector2 = b["ax"]
+		var az: Vector2 = b["az"]
+		var hx := float(b["hx"]) + GRID_SPARE_M
+		var hz := float(b["hz"]) + GRID_SPARE_M
+		var e := Vector2(absf(ax.x) * hx + absf(az.x) * hz, absf(ax.y) * hx + absf(az.y) * hz)
+		for gx in range(floori((c.x - e.x) / GRID_M), floori((c.x + e.x) / GRID_M) + 1):
+			for gz in range(floori((c.y - e.y) / GRID_M), floori((c.y + e.y) / GRID_M) + 1):
+				var k := Vector2i(gx, gz)
+				var l: PackedInt32Array = _grid.get(k, PackedInt32Array())
+				l.append(i)
+				_grid[k] = l
+	_grid_ok = true
 
 
 ## The nearest point just outside box `i` from `p` (the side a body would step out through).
