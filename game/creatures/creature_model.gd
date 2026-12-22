@@ -95,17 +95,18 @@ func skin_mesh() -> ArrayMesh:
 ## The same mesh for a MultiMesh of many (CreatureCrowd).
 func crowd_mesh() -> ArrayMesh:
 	if _crowd == null:
-		_crowd = ArrayMesh.new()
+		var made := ArrayMesh.new()             # whole before anyone else can see it (DungeonBestiary.warm runs on a worker)
 		for a0: Array in [arrays] + ([veil] if not veil.is_empty() else []):
 			var a := a0.duplicate()
 			a[Mesh.ARRAY_BONES] = null
 			a[Mesh.ARRAY_WEIGHTS] = null
-			_add(_crowd, a)
-		_crowd.custom_aabb = bounds.grow(0.9)
+			_add(made, a)
+		made.custom_aabb = bounds.grow(0.9)
 		_crowd_mat = _material(true)
-		_crowd.surface_set_material(0, _crowd_mat)
+		made.surface_set_material(0, _crowd_mat)
 		if not veil.is_empty():
-			_crowd.surface_set_material(1, _material(true, true))
+			made.surface_set_material(1, _material(true, true))
+		_crowd = made
 	return _crowd
 
 

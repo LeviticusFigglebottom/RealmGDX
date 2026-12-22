@@ -225,3 +225,21 @@ full CI lists.
   gdrun killed it (quit() after the bed card); add a hard quit or close the card first. If those files are gone,
   rerun: REALM_REGION=1 gdrun.sh -w -- bash -c '"$GODOT" --path game --script res://world/worldgen/tools/bridge_frames.gd
   -- out=<dir> --saves-root=<dir> --prefs-dir=<dir> seed=4 years=100 start=hamlet_3'.
+
+## Stage 4: towns that are towns (2026-12-21 and 22, claude/prod-worldgen2; SETTLEMENTS.md section 21)
+
+Pictures: pics/s4_same_town_before_above_after_below.jpg (seed 4, year 100, the same road; brown masses are houses still streaming in),
+s4_town_hearthfolk_ride_in.jpg, s4_town_fjordfolk_ride_in.jpg, s4_village_hearthfolk_ride_in.jpg.
+
+- **Why it was lawn:** houses stood on lots 2 m wider and 3 m deeper than their walls. Inside walls they now stand on their measured
+  bodies (settlement_rules.json `bodies`, by growing every type).
+- **Why slivers of paving lay beside the road:** no pad applies on a region road's bed. A town takes its own ground
+  (`RegionDesign.give_ground`): the road stops at the gate and the town lays its street. Horses, deer and arrivals still find a road there.
+- **Steps in the streets:** streets, houses and grounds take their level from one smoothed height (`_Ctx.lay_y`).
+- **Nobody about:** a quarter of those without a trade went out, from 10 to 13; stallholders stood at their stalls only at midday.
+  Towns and villages have a day of their own (settlement_people.json `schedule.town`).
+- **Hangs:** waiting on the main thread for a variant to grow never ended (`VoxelCraftJob.serve_growth`); leaving a world could too.
+- **Pads** are found by place: a height query in a town 2607 us before, 16 after.
+
+Not done: the way inside the peoples' own forms and the halls is tight (test_house_room measures it, branch claude/prod-worldgen-rooms);
+cloth, curved domes, moving sails; blank gable walls on the halls; test_region_stream_cost has not passed on a quiet PC.

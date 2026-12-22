@@ -32,6 +32,7 @@ varying vec3 body_pos;           // metres from its own feet: patterns that ride
 varying flat float kind;
 varying flat float layer;
 varying flat vec3 tinted;
+varying flat float ghost;                 // how far this one is faded for the lens (ActorFader)
 varying float loose;
 varying float heat;
 varying flat float own;          // 0..1, its own number: no two in step
@@ -115,6 +116,7 @@ void vertex() {
 	loose = fract(UV2.y + 0.001) / 0.98;
 	layer = coat_layer;
 	tinted = tint;
+	ghost = fade;
 	own = fract(dot(MODEL_MATRIX[3].xyz, vec3(0.131, 0.0, 0.173)));
 	heat = 0.0;
 	if (crowd) {
@@ -134,6 +136,7 @@ void vertex() {
 		NORMAL = normalize(n);
 		layer = float(code >> 8);
 		tinted = COLOR.rgb;
+		ghost = max(fade, 1.0 - COLOR.a);
 		if (((hot_mask >> (code & 15)) & 1) == 1) {
 			float ph = clamp(INSTANCE_CUSTOM.x, 0.0, 1.0);
 			heat = (ph <= hot_peak ? smoothstep(0.0, 1.0, ph / hot_peak) : 1.0 - smoothstep(hot_peak, 1.0, ph)) * (1.0 - INSTANCE_CUSTOM.z);
@@ -149,10 +152,10 @@ void vertex() {
 }
 
 void fragment() {
-	if (fade > 0.001 && !IN_SHADOW_PASS) {
+	if (ghost > 0.001 && !IN_SHADOW_PASS) {
 		const mat4 bayer = mat4(vec4(0.0, 12.0, 3.0, 15.0), vec4(8.0, 4.0, 11.0, 7.0), vec4(2.0, 14.0, 1.0, 13.0), vec4(10.0, 6.0, 9.0, 5.0));
 		ivec2 cell = ivec2(FRAGCOORD.xy) & ivec2(3);
-		if (fade > (bayer[cell.x][cell.y] + 0.5) / 16.0) {
+		if (ghost > (bayer[cell.x][cell.y] + 0.5) / 16.0) {
 			discard;
 		}
 	}

@@ -110,7 +110,7 @@ func _body(parent: Node3D, part: Dictionary, pf: Dictionary) -> void:
 	if cf.is_empty():
 		return
 	var pos: Vector2 = part["pos"]
-	var xf := Transform3D(Basis(Vector3.UP, float(int(part["rot"])) * PI * 0.5), Vector3(pos.x, float(part["y"]), pos.y))
+	var xf := RegionSites.part_xf(part)
 	var n0 := parent.get_child_count()
 	RigWorld.add_collision(parent, xf * cf)
 	for c in range(n0, parent.get_child_count()):
