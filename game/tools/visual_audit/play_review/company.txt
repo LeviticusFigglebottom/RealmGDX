@@ -1,9 +1,9 @@
 # Livelihoods: fish and cook it, the strip, the pen, the quarry, the hunt, the buyer; Wade's boats
 coin 400
 hour 17
-at -94 24 -99 27
+land fishing 5
 shot la_race
-walk -98 26.6 5
+land fishing 1.6
 key interact
 shot la_race_card
 pick buy:rod
@@ -59,6 +59,7 @@ shot la_kitchen_card
 pick make|buy
 shot la_cooked
 key ui_cancel
+hour 10
 at -50 26 -55 28.4
 shot la_wade
 walk -54 28 6

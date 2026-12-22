@@ -481,7 +481,7 @@ func _place_spec(lv: Node, id: String, notice: Dictionary) -> Dictionary:
 	var choices: Array = []
 	for c: Dictionary in wp.choices_of(poi, states):
 		choices.append({"id": String(c["id"]), "text": String(c["text"]), "hint": String(c.get("hint", "")), "enabled": true})
-	return {"title": WildPlaces.cap(String(e.get("title", poi))), "subtitle": String(wp.registry_row(poi).get("name", "")),
+	return {"title": WildPlaces.cap(String(e.get("title", poi))), "subtitle": "" if String(e.get("title", poi)).to_lower().trim_prefix("the ") == String(wp.registry_row(poi).get("name", "")).to_lower() else String(wp.registry_row(poi).get("name", "")),
 		"body": String(e.get("line", "")), "facts": facts, "notice": notice, "choices": choices, "show_hints": true}
 
 

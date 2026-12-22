@@ -1199,7 +1199,9 @@ func _update_hud(_b: WarBand) -> void:
 		_hud_label = Label.new()
 		_hud_label.name = "WarBandLines"
 		_hud_label.position = Vector2(18.0, 190.0)
-		_hud_label.add_theme_font_size_override(&"font_size", 15)
+		_hud_label.add_theme_font_override(&"font", UiSkin.load_font(UiSkin.FONT_BODY_SEMIBOLD))     # the HUD's own hand
+		_hud_label.add_theme_font_size_override(&"font_size", 19)
+		_hud_label.add_theme_constant_override(&"line_spacing", -2)
 		_hud_label.add_theme_color_override(&"font_color", Color(0.96, 0.92, 0.82))
 		_hud_label.add_theme_color_override(&"font_outline_color", Color(0.05, 0.04, 0.03, 0.9))
 		_hud_label.add_theme_constant_override(&"outline_size", 6)

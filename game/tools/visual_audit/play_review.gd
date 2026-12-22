@@ -227,6 +227,23 @@ func _do(ln: String) -> void:
 			if wi._live.has(v.local_slot):
 				wi._clear_bodies(wi._live[v.local_slot])
 				wi._live.erase(v.local_slot)
+		"land":                                        # W[1]: a livelihood place (data/ai/land.json), W[2] metres off it, on its dry side
+			var pl: Dictionary = ValleyLand.of(v).places.get(w[1], {})
+			if pl.is_empty():
+				print("play_review: no land place %s of %s" % [w[1], ValleyLand.of(v).places.keys()])
+				return
+			var lp: Vector3 = pl["pos"]
+			var best := lp
+			var bs := INF
+			for k in 16:
+				var q := lp + Vector3(sin(TAU * k / 16.0), 0, cos(TAU * k / 16.0)) * float(w[2])
+				var s := absf(float(v.world.ground_y_at(q.x, q.z)) - lp.y)
+				if s < bs:
+					bs = s
+					best = q
+			await _stand(best, lp)
+		"stall":
+			await _to_stall()
 		"talk":
 			await _to_person(w[1], float(w[2]) if w.size() > 2 else 1.7)
 		"people":
@@ -257,6 +274,31 @@ func _leave_card() -> void:
 				b.pressed.emit()
 				await _frames(4)
 				return
+	for n: Node in root.find_children("*", "Button", true, false):      # a card without its own way out: the corner's Leave
+		if (n as Button).is_visible_in_tree() and (n as Button).text.to_lower() == "leave" and not _choices().is_empty():
+			(n as Button).pressed.emit()
+			await _frames(4)
+			return
+
+
+## At a stall someone keeps now, on the customer's side.
+func _to_stall() -> void:
+	var dp: Object = v.call(&"_deeds_presenter")
+	for tries in 6:
+		for o: Dictionary in dp.call(&"observers"):
+			for k in 8:
+				var ang := TAU * float(k) / 8.0
+				var p: Vector3 = (o.pos as Vector3) + Vector3(sin(ang), 0, cos(ang)) * 1.7
+				if Vector2(p.x, p.z).length() > 30.0:
+					continue
+				v.world.teleport_player(v.player_actor, _gp(p.x, p.z, 0.1))
+				LJ.face(v, o.pos as Vector3)
+				if String(v.interact_target().get("kind", "")) == "deeds_stall":
+					await _stand(p, o.pos as Vector3)
+					print("play_review: at a kept stall, %s" % v.interact_prompt())
+					return
+		await _seconds(4.0)
+	print("play_review: no stall is kept now")
 
 
 func _stand(p: Vector3, look: Vector3, pitch := -0.14, settle := 0.8) -> void:
