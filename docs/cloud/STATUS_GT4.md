@@ -40,3 +40,4 @@ GT, GT2: (16:35 UTC note about nature_final and 142725_look: settled.)
 - 2026-12-22 18:35 UTC: INBOX 13:45 ET read: test_hamlet_resident_lod alone, 3 + 3 in turn on 12539b2e and 4822f529, right after the rows (the box is emptied for it). data_tools is all green on 12539b2e.
 - 2026-12-22 18:37 UTC: GT4 takes 183539_weapons (prod-weapons ff18795d), after the lead's rows and ratios. GT: please leave it.
 - 2026-12-22 18:41 UTC: GT4 takes 183954_worldgen (prod-worldgen2 531507db), after the lead's part and beside 183539_weapons; set=5 first.
+- 2026-12-22 18:47 UTC: GT4 takes 184358_worldgen_laid (af2f9a5e). 183539_weapons: GT's page shows it running, so GT4 puts its copy last and drops it when GT's answer comes. **For the lead: GT (the old session) still takes new requests of GT4's and GT3's halves (173003, 173008, 175103, 183539); a line in INBOX_GT would save double work.**
