@@ -1,7 +1,10 @@
-# Result 1222_210336_weapons-barrow (part, 22:07 UTC)
+# Result 1222_210336_weapons-barrow (final)
 - branch: claude/fix-playtest2-fights @ fb787b79 and two more trees, see below; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
-- 12 pass, 0 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 12 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
+- 13 pass, 0 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 13 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
 
+- **In short.** Guarding, he went down before the two spiders were dead 4, 1 and 4 times on A (the base) and never on B or C. On B it is close: 1, 10 and 1 health left after the last spider. On C it is 32, 44 and 32. Later rooms still put him down: 5, 2, 7 times in all on A; 2, 3, 6 on B; 5, 1, 3 on C. Mashing: 7, 8 and 6 times. Three runs a tree show the spiders' change clearly, not the difference in downs between B and C.
+- On A his health after the last spider is what he got back by getting up, so it does not compare with B and C.
+- B_guard_1 had a heavy suite beside it for its length; B_guard_1again is the same run repeated without one, and is not in the counts above.
 - Trees: A = b0ed0215; B = fb787b79; C = B with abf0a0a5 (claude/prod-dungeon-ends) merged, clean, not pushed. Driver from claude/cloud-qa-pt2, not committed. Real time, one run at a time, one other test job beside; the driver always boots seed 11.
 - The barrow is always the game's own `dungeon_portal` in Belorgard (Hollowbone Barrow, seed 11): **it has two giant spiders** (barrow_giant_spider_3 and _4, 90 hp each, lurking), so this is the case of two. The vestibule is empty; the first room is the study (room_3), where the first spider drops on him. The driver does not say which foes stand in which room, and its fights count every foe awake.
 - Health is the driver's `hp`. Between coming down and the first line of a fight lies the spider's drop. 'After the last spider' is his health at the end of the fight in which the last spider fell.
@@ -11,7 +14,7 @@
 | A_guard_1 | 2 | 100 | 64 | 27 | 4 | 5 | 0 of 7 |
 | B_guard_1 | 2 | 100 | 82 | 1 | 0 | 2 | 0 of 7 |
 | C_guard_1 | 2 | 100 | 82 | 32 | 0 | 5 | 1 of 7 |
-| B_guard_1again | (running, or no DUELS block) | | | | | | |
+| B_guard_1again | 2 | 100 | 64 | 1 | 0 | 28 | 5 of 7 |
 | A_guard_2 | 2 | 100 | 82 | 21 | 1 | 2 | 0 of 7 |
 | B_guard_2 | 2 | 100 | 82 | 10 | 0 | 3 | 0 of 7 |
 | C_guard_2 | 2 | 100 | 82 | 44 | 0 | 1 | 0 of 7 |
@@ -54,6 +57,32 @@ guard 4 | 2 s | hp 40 -> 39 | swings 3, hits 1, foe hp -24, kills 1 | tells 1, h
 guard 3 | 6 s | hp 39 -> 39 | swings 5, hits 2, foe hp -53, kills 1 | tells 2, hurt 1 | guards 3 dodges 0 | staggered 0 | met { "?": 2 }
 guard 2 | 8 s | hp 39 -> 0 DOWN | swings 9, hits 5, foe hp -92, kills 1 | tells 4, hurt 3 | guards 4 dodges 0 | staggered 0 | met { "?": 4 }
 alive 1 of 7, downs 5, prompts {  }, 129 s below
+```
+
+B_guard_1again:
+```
+guard 7 | 13 s | hp 64 -> 1 | swings 15, hits 6, foe hp -154, kills 2 | tells 6, hurt 13 | guards 4 dodges 0 | staggered 0 | met { "?": 7 }
+guard 5 | 5 s | hp 1 -> 0 DOWN | swings 2, hits 1, foe hp -24, kills 0 | tells 2, hurt 1 | guards 2 dodges 0 | staggered 0 | met { "?": 2 }
+guard 5 | 10 s | hp 40 -> 0 DOWN | swings 0, hits 0, foe hp -0, kills 0 | tells 7, hurt 5 | guards 1 dodges 0 | staggered 0 | met { "?": 7 }
+guard 5 | 60 s | hp 40 -> 12 | swings 0, hits 0, foe hp -0, kills 0 | tells 48, hurt 48 | guards 48 dodges 0 | staggered 0 | met { "?": 49 }
+guard 5 | 27 s | hp 12 -> 0 DOWN | swings 0, hits 0, foe hp -0, kills 0 | tells 22, hurt 21 | guards 22 dodges 0 | staggered 0 | met { "?": 22 }
+guard 5 | 9 s | hp 40 -> 0 DOWN | swings 0, hits 0, foe hp -0, kills 0 | tells 6, hurt 5 | guards 2 dodges 0 | staggered 0 | met { "?": 6 }
+guard 5 | 18 s | hp 29 -> 0 DOWN | swings 0, hits 0, foe hp -0, kills 0 | tells 15, hurt 13 | guards 1 dodges 0 | staggered 0 | met { "?": 15 }
+guard 5 | 60 s | hp 28 -> 0 | swings 0, hits 0, foe hp -0, kills 0 | tells 49, hurt 48 | guards 1 dodges 0 | staggered 0 | met { "?": 49 }
+guard 5 | 0 s | hp 0 -> 0 DOWN | swings 0, hits 0, foe hp -0, kills 0 | tells 1, hurt 0 | guards 1 dodges 0 | staggered 0 | met { "?": 1 }
+guard 5 | 60 s | hp 40 -> 12 | swings 0, hits 0, foe hp -0, kills 0 | tells 48, hurt 48 | guards 1 dodges 0 | staggered 0 | met { "?": 49 }
+guard 5 | 27 s | hp 12 -> 0 DOWN | swings 0, hits 0, foe hp -0, kills 0 | tells 22, hurt 21 | guards 1 dodges 0 | staggered 0 | met { "?": 22 }
+guard 5 | 12 s | hp 40 -> 0 DOWN | swings 0, hits 0, foe hp -0, kills 0 | tells 7, hurt 6 | guards 1 dodges 0 | staggered 0 | met { "?": 7 }
+guard 5 | 12 s | hp 40 -> 0 DOWN | swings 0, hits 0, foe hp -0, kills 0 | tells 10, hurt 9 | guards 1 dodges 0 | staggered 0 | met { "?": 10 }
+guard 5 | 11 s | hp 40 -> 0 DOWN | swings 0, hits 0, foe hp -0, kills 0 | tells 9, hurt 7 | guards 1 dodges 0 | staggered 0 | met { "?": 9 }
+guard 5 | 8 s | hp 40 -> 0 DOWN | swings 0, hits 0, foe hp -0, kills 0 | tells 7, hurt 6 | guards 1 dodges 0 | staggered 0 | met { "?": 7 }
+guard 5 | 15 s | hp 40 -> 0 DOWN | swings 0, hits 0, foe hp -0, kills 0 | tells 12, hurt 11 | guards 2 dodges 0 | staggered 0 | met { "?": 12 }
+guard 5 | 17 s | hp 40 -> 0 DOWN | swings 0, hits 0, foe hp -0, kills 0 | tells 14, hurt 13 | guards 1 dodges 0 | staggered 0 | met { "?": 14 }
+guard 5 | 60 s | hp 40 -> 12 | swings 0, hits 0, foe hp -0, kills 0 | tells 49, hurt 48 | guards 1 dodges 0 | staggered 0 | met { "?": 49 }
+guard 5 | 28 s | hp 12 -> 0 DOWN | swings 0, hits 0, foe hp -0, kills 0 | tells 23, hurt 21 | guards 1 dodges 0 | staggered 0 | met { "?": 23 }
+guard 5 | 19 s | hp 40 -> 0 DOWN | swings 0, hits 0, foe hp -0, kills 0 | tells 15, hurt 14 | guards 1 dodges 0 | staggered 0 | met { "?": 15 }
+guard 5 | 59 s | hp 40 -> 0 DOWN | swings 1, hits 1, foe hp -25, kills 0 | tells 47, hurt 46 | guards 46 dodges 0 | staggered 0 | met { "?": 47 }
+alive 5 of 7, downs 28, prompts {  }, 826 s below
 ```
 
 A_guard_2:
@@ -173,6 +202,7 @@ alive 0 of 7, downs 6, prompts {  }, 131 s below
 | pt_barrow_A_guard_3 | PASS | 226 | 2.5 |  |
 | pt_barrow_A_mash_m | PASS | 204 | 2.5 |  |
 | pt_barrow_B_guard_1 | PASS | 166 | 2.4 |  |
+| pt_barrow_B_guard_1again | PASS | 894 | 2.5 |  |
 | pt_barrow_B_guard_2 | PASS | 194 | 2.4 |  |
 | pt_barrow_B_guard_3 | PASS | 224 | 2.5 |  |
 | pt_barrow_B_mash_m | PASS | 222 | 2.5 |  |
@@ -180,5 +210,3 @@ alive 0 of 7, downs 6, prompts {  }, 131 s below
 | pt_barrow_C_guard_2 | PASS | 166 | 2.5 |  |
 | pt_barrow_C_guard_3 | PASS | 170 | 2.4 |  |
 | pt_barrow_C_mash_m | PASS | 198 | 2.5 |  |
-
-To come: pt_barrow_B_guard_1again
