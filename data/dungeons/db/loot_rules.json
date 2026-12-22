@@ -1,0 +1,58 @@
+{
+ "format": "realm-site-loot-rules",
+ "schema_version": 1,
+ "doc": "Cloud DB part 3, loot worth the trip (docs/cloud/db/LOOT.md). The bounds and the draw rules for what a site dungeon's reward rooms and its boss hoard give. The things themselves (uniques, sets, tools, lore, charts, keepsakes, relics, the goods and coin of who lived there, the boss hoards by kind) are theme data: data/themes/<theme>/dungeons/loot.json. Read by game/world/dungeons/db/site_loot_catalog.gd; checked by tools/dungeon_loot/loot_lint.py and game/world/dungeons/db/tests/test_db_loot_rules.gd. Money is in copper pennies (cp). Tier arrays are indexed by the site's tier 1..6.",
+ "classes": ["unique", "set", "tool", "lore", "chart", "keepsake", "relic"],
+ "caps": {
+  "_doc": "No showers of junk. room_things: meant things one reward room gives; room_goods_stacks / room_goods_count: the goods; room_cp: coin of one room [lo, hi] by tier; site_things: meant things a whole site gives from its reward rooms (the boss hoard not counted) by tier; site_cp: coin of a whole site's rooms by tier; site_uniques: uniques from the rooms of one site. boss_*: the boss hoard of an ordinary kind. ceiling_*: what nothing may pass, the biggest hoard in the game (a dragon's) included.",
+  "room_things": 2,
+  "room_goods_stacks": 1,
+  "room_goods_count": 8,
+  "room_cp": [[6, 24], [10, 40], [18, 60], [28, 90], [40, 130], [55, 170]],
+  "site_things": [2, 3, 4, 5, 6, 7],
+  "site_cp": [60, 120, 220, 360, 560, 800],
+  "site_uniques": 1,
+  "boss_things": 2,
+  "boss_uniques": 1,
+  "boss_cp_max": 700,
+  "boss_goods_stacks": 2,
+  "ceiling_hoard_cp": 2400,
+  "ceiling_hoard_things": 3,
+  "ceiling_hoard_uniques": 2,
+  "ceiling_goods_count": 16,
+  "ceiling_site_cp": 3200,
+  "room_cp_max_mult": 2.0,
+  "keepsake_reward_max": 200
+ },
+ "rooms": {
+  "_doc": "What each kind of reward room (the plan's mission.rewards[].kind, kinds.json `rewards`) draws: cp scales the tier's room_cp; goods: how many stacks of the dwellers' goods; things: weighted classes for each meant thing (`none` keeps rooms sparse); draws: how many meant things it may hold (each draw can come up none). A secret room adds secret_draws.",
+  "hoard": {"cp": 1.0, "goods": 1, "draws": 1, "things": {"set": 3, "unique": 1, "keepsake": 2, "relic": 1, "none": 5}},
+  "cache": {"cp": 0.4, "goods": 1, "draws": 1, "things": {"tool": 3, "set": 2, "chart": 2, "keepsake": 1, "none": 4}},
+  "relic": {"cp": 0.3, "goods": 0, "draws": 1, "things": {"unique": 3, "relic": 4, "keepsake": 2, "set": 1, "none": 1}},
+  "lore": {"cp": 0.2, "goods": 0, "draws": 1, "things": {"lore": 6, "chart": 3, "none": 1}}
+ },
+ "secret_draws": 1,
+ "boss_tier_mult": [0.5, 0.75, 1.0, 1.2, 1.4, 1.6],
+ "dweller_cp_floor": 0.2,
+ "tier_value_band": {
+  "_doc": "What a meant thing of each class is worth to a buyer (ItemModel craft_profile.value, 1.0 = 110 cp: GearCatalog.VALUE_CP), by tier [lo, hi]; the lint checks every catalogue row sits inside its band at the tiers it can come from.",
+  "unique": [[2.0, 14.0], [2.0, 14.0], [2.5, 16.0], [3.0, 18.0], [3.0, 20.0], [3.0, 24.0]],
+  "relic": [[0.6, 4.0], [0.6, 4.0], [0.8, 5.0], [1.0, 6.0], [1.0, 7.0], [1.0, 8.0]],
+  "keepsake": [[0.2, 2.0], [0.2, 2.0], [0.2, 2.0], [0.2, 2.0], [0.2, 2.0], [0.2, 2.0]],
+  "lore": [[0.3, 3.0], [0.3, 3.0], [0.3, 3.0], [0.3, 3.0], [0.3, 3.0], [0.3, 3.0]],
+  "chart": [[0.3, 1.5], [0.3, 1.5], [0.3, 1.5], [0.3, 1.5], [0.3, 1.5], [0.3, 1.5]],
+  "tool": [[0.3, 2.5], [0.3, 2.5], [0.3, 2.5], [0.3, 2.5], [0.3, 2.5], [0.3, 2.5]],
+  "set": [[1.0, 4.0], [1.0, 4.0], [1.0, 4.0], [1.0, 4.0], [1.0, 4.0], [1.0, 4.0]]
+ },
+ "set_ward": {
+  "_doc": "A set worn together turns a little more of every blow of its kind (PlayerGear.turned): per piece past the first, capped.",
+  "per_piece": 0.04,
+  "max": 0.1
+ },
+ "keepsake": {
+  "_doc": "A keepsake somebody wants back: keep_days of the Chronicle's days before the owner stops asking (kept); sold or lost before then, the owner hears (sold). One promise open per keepsake per slot; at most open_max open at once.",
+  "keep_days": 12,
+  "open_max": 6
+ },
+ "key_ring_uses_per_site": 1
+}

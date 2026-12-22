@@ -3466,6 +3466,11 @@ func record_site_dungeon_progress(
 	}
 	if res.has("why"):
 		out_sd["why"] = String(res.why)   # cloud DB: why a boss ending was refused
+	var sd_loot := SiteLoot.after_progress(self, player_slot, site_id, action, arg, plan, res)   # cloud DB loot (docs/cloud/db/LOOT.md)
+	if not sd_loot.is_empty():
+		out_sd["loot"] = sd_loot
+	if not sd_loot.is_empty():
+		DbBossEnd.on_finds(self, player_slot, sd_loot)   # cloud DB bosses: a book found that teaches a boss's weakness
 	var sd_rip: Dictionary = _CausalRipples.after_site_dungeon(self, player_slot, site_id, action, arg, out_sd)
 	if not (sd_rip.get("ripples", []) as Array).is_empty():
 		out_sd["causal_ripples"] = (sd_rip["ripples"] as Array).duplicate()

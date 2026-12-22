@@ -581,7 +581,7 @@ static func on_site_dungeon_event(
 	var act_low := action.strip_edges().to_lower()
 
 	# 3A. Loot Reward -> Deterministic LootRoller ItemModel + Coin Hoard (40..120 cp)
-	if act_low == "loot_reward" and (is_first or rewarded or ("looted" in events)):
+	if act_low == "loot_reward" and not res.has("loot") and (is_first or rewarded or ("looted" in events)):   # cloud DB loot answered: no second roll
 		var led := _ensure_item_ledger_slot(session, slot)
 		var loot_eid := RealmRng.hash_string("site_loot:%s:%s:%d" % [site_id, String(arg), slot])
 		var hoard_cp := RealmRng.draw_int_range(wseed, loot_eid, RealmRng.STREAM_CNT_LOOT, tick, slot, 40, 120)

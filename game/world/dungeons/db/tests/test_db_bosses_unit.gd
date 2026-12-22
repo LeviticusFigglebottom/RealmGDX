@@ -333,6 +333,22 @@ func _initialize() -> void:
 	_ok(String(heard.get("site_id", "")) == "hideout" and String(heard.kind) == "rumour" and tsave.boss_known(0, "hideout").has("rumour") and String(heard.text).length() > 20
 			and again.is_empty() and not tsave.boss_known(0, "barrow").has("rumour"),
 		"BU11 \"Rumours?\" tells the bandit's weakness and it is learnt; asked again, nothing new; the barrow's (no rumour source) is never told: \"%s\"" % String(heard.get("text", "")))
+
+	# ---------------------------------------------------------------- BU12 the loot part: a book found teaches; a forfeit hoard
+	var ls := FakeSession.new()
+	var bkp := _plan_for("barrow", "restless_dead", "barrow_wight")
+	bkp["site_id"] = "mound"
+	ls.site_dungeon_roster = {plans_by_site_id = {"mound": bkp}, near_by_site_id = {"mound": {}}}
+	var found := {finds = [{cls = "lore", id = "l_mound_kings"}, {cls = "lore", id = "l_tide_table"}], lines = []}
+	var taught := DbBossEnd.on_finds(ls, 0, found)
+	var lsave := SiteDungeonSave.of(ls)
+	var none_found := {finds = [{cls = "lore", id = "l_delvers_daybook"}], lines = []}
+	var taught2 := DbBossEnd.on_finds(ls, 0, none_found)
+	_ok(taught == 1 and lsave.boss_known(0, "mound").has("record") and (found.lines as Array).size() == 1 and taught2 == 0,
+		"BU12 a found book whose row teaches barrow_wight teaches the mound's boss (line: \"%s\"); a book for another body teaches nothing" % (str(found.lines[0]) if not (found.lines as Array).is_empty() else ""))
+	lsave.learn_boss(0, "mound", "survivor")
+	DbBossEnd.apply(ls, lsave, 0, "mound", "rest", bkp)
+	_ok(SiteLootBook.boss_taken(lsave, "mound"), "BU12 laying the king to rest forfeits his hoard: the loot part grants no boss hoard there")
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [passes, passes + fails, fails])
 	quit(0 if fails == 0 else 1)
 

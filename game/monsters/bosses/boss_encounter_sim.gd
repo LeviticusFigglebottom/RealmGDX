@@ -171,7 +171,7 @@ const ARCHETYPE_SPECS := {
 			"THRUST": "Cinder-Jaw Lunge",
 		},
 		"relic_kind": "greatsword",
-		"relic_prefixes": ["Ashrend", "Frostquenched", "Wyrmbane", "Hoardforged"],
+		"relic_prefixes": ["Ashrend", "Frostquenched", "Wyrmsorrow", "Hoardforged"],  # cloud DB: was "Wyrmbane", the loot catalogue's dragon-hoard blade,
 		"relic_nouns": ["Obsidian Greatsword", "Dragonscale Crown", "Cinderfang Blade"],
 		"affix_id": "affix_cinder_aegis",
 		"affix_name": "Quenched Wyrmfire Edge",

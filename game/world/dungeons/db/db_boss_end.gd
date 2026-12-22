@@ -80,6 +80,8 @@ static func apply(session: Object, save: SiteDungeonSave, slot: int, site_id: St
 		res["why"] = "already_settled"
 		res["line"] = ""
 		return res
+	if forfeit != "":
+		SiteLootBook.mark_boss(save, site_id, -1)   # the hoard is forfeit: the loot part grants no boss hoard (-1: nobody took it)
 	var cost := int(e.get("cost_cp", 0))
 	_move_coin(session, slot, -cost)
 	var line := DbBossBook.line(c, "endings/%s/done" % ending_id, {"cost": str(absi(cost))})
@@ -170,8 +172,38 @@ static func record_in_sim(session: Object, slot: int, c: Dictionary) -> int:
 		return 0
 	var m9: Variant = session.get(&"m9_world")
 	var led: Variant = (m9 as Object).get(&"item_ledger") if m9 != null else null
-	if led is ItemLedger and (led as ItemLedger).is_slot_active(slot):
+	var relic_name := String(((sim as Object).call(&"get_boss", int(r.boss_id)) as Dictionary).get("relic_blueprint_name", ""))
+	# one of a kind in the world: the loot part's uniques registry is asked first (a name already taken is not minted)
+	var free := relic_name == "" or SiteLoot.claim_unique(session, relic_name, "site:" + String(c.site_id))
+	if free and led is ItemLedger and (led as ItemLedger).is_slot_active(slot):
 		var cr: Dictionary = (sim as Object).call(&"claim_relic", slot, int(r.boss_id), led, ch)
 		_history(session, {"tick": tick(session), "slot": slot, "settlement_id": 0, "deed_kind": "site_dungeon_boss_relic", "source": "db_bosses",
 			"site_id": String(c.site_id), "boss_name": String(c.name), "relic_item_id": int(cr.get("relic_item_id", 0)), "ok": bool(cr.get("ok", false))})
 	return 1
+
+
+## The loot part's find (SiteLoot.after_progress's answer): a lore find whose catalogue row has `book_teaches` (a boss
+## body id) teaches `slot` the weakness of every roster boss of that body, as a record. Its line goes into the find's
+## lines. Returns how many bosses were learnt.
+static func on_finds(session: Object, slot: int, found: Dictionary) -> int:
+	var save := SiteDungeonSave.of(session) if session != null else null
+	if save == null:
+		return 0
+	var cat := SiteLootCatalog.get_default()
+	var n := 0
+	for f_v: Variant in found.get("finds", []):
+		var f: Dictionary = f_v if f_v is Dictionary else {}
+		if String(f.get("cls", "")) != "lore":
+			continue
+		var teaches := String(cat.row("lore", String(f.get("id", ""))).get("book_teaches", ""))  # theme-lint: ok (the loot catalogue's field name)
+		if teaches == "":
+			continue
+		for s: Dictionary in DbBossTalk.sites(session):
+			var c: Dictionary = s.card
+			if String(c.species) != teaches or int(save.site_state(String(s.site_id)).get("boss_slain", 0)) != 0:
+				continue
+			if bool(save.learn_boss(slot, String(s.site_id), "record").get("first", false)):
+				n += 1
+				if found.get("lines") is Array:
+					(found.lines as Array).append(DbBossBook.line(c, "learnt_toast", {"known": DbBossBook.line(c, "weakness/known")}))
+	return n
