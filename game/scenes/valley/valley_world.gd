@@ -1783,8 +1783,7 @@ func _start_dungeon_prefetch() -> void:
 					faces.append(dvol.build_collision(Vector2i(cx, cz), Vector2i(mini(dsz.x, cx + CHUNK), mini(dsz.z, cz + CHUNK)), S, d_off))
 			mesh_out[0] = faces
 			if want_vis:
-				# in pieces, as the site levels are: one mesh of the widened barrow came out empty, and what the lens
-				# cannot see is not drawn
+				# in pieces, as the site levels are: what the lens cannot see is not drawn
 				var parts: Array = []
 				for cz in range(0, dsz.z, ValleySiteDungeons.VIS_CHUNK):
 					for cx in range(0, dsz.x, ValleySiteDungeons.VIS_CHUNK):

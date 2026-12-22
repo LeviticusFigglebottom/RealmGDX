@@ -84,6 +84,12 @@ func _run() -> void:
 			_lv.world.teleport_player(_lv.player_actor, _lv.world.dungeon_entry(0).origin)
 			_lv.apply_site_mood()
 			await _frames(30)
+			var dr := _lv.world.get("_dungeon_root") as Node3D        # what stands there: a barrow with no walls has been photographed
+			var parts := dr.find_children("BatchedStaticMesh*", "MeshInstance3D", true, false)
+			var shown := parts.filter(func(m: Node) -> bool: return (m as MeshInstance3D).is_visible_in_tree())
+			print("HOME barrow: %d pieces, %d shown, root at %s, lens cull %d" % [parts.size(), shown.size(), dr.global_position, _lv.player_ctrl.cam.cull_mask])
+			for m: MeshInstance3D in parts.slice(0, 3):
+				print("  ", m.name, " layers ", m.layers, " box ", m.global_transform * m.get_aabb(), " range ", m.visibility_range_begin, "..", m.visibility_range_end, " mat ", m.get_surface_override_material(0))
 			if _args.has("shots") and String(_args.shots).contains("third"):
 				var bl: Dictionary = _lv.world.dungeon_built
 				var way := {}

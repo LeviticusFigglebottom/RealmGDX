@@ -606,7 +606,7 @@ class _B extends RefCounted:
 		var hz := float(rm.hz)
 		var seed := int(VoxelVolume.hash3(c.x, fy, c.y) * 100000.0)
 		var lobes: Array = [[Vector2(0, 0), Vector2(hx * 0.98, hz * 0.98), 0.68]]
-		var nl := 2 if hx * hz < 1600.0 else 4
+		var nl := 2 if hx * hz < 1600.0 or hx * hz > 14000.0 else 4      # (a chamber 25 m across has its shape from its isles)
 		for i in nl:
 			var ox := (R.f() * 2.0 - 1.0) * 0.4
 			var oz := (R.f() * 2.0 - 1.0) * 0.4
@@ -627,9 +627,15 @@ class _B extends RefCounted:
 		# a column with less than 32 clear over the floor becomes wall
 		fill(Vector3i(lo.x - 4, 0, lo.z - 4), Vector3i(hi.x + 4, fy, hi.z + 4), rock_id)
 		var wid := gid(wall_g, 1)
-		for z in range(lo.z - 3, hi.z + 3):
-			for x in range(lo.x - 3, hi.x + 3):
-				if air(x, fy, z) and not air(x, fy + MIN_HEAD + 1, z):
+		var d := vol.get_data()                   # read once as bytes: a call a voxel was a third of a great cavern's build
+		var sx := size.x
+		var lay := size.x * size.z
+		var a0 := lay * fy
+		var a1 := lay * mini(fy + MIN_HEAD + 1, size.y - 1)
+		for z in range(maxi(lo.z - 3, 0), mini(hi.z + 3, size.z)):
+			var row := sx * z
+			for x in range(maxi(lo.x - 3, 0), mini(hi.x + 3, sx)):
+				if d[a0 + row + x] == 0 and d[a1 + row + x] != 0:
 					vol.fill_column(x, z, fy, fy + MIN_HEAD + 1, wid)
 
 	## However the rock swells, the floor a cave is fought on stands open: a low dome over it, higher in the middle.
@@ -2171,16 +2177,24 @@ class _B extends RefCounted:
 			lanes.append(ln.grow(2))
 		for pr: Rect2i in rm.props:
 			lanes.append(pr.grow(3))
+		var isle := depth >= DungeonSpace.STEP and int(rm.clear) > 0      # the fight has an island; knee-deep water is floor
+		var cr2 := int(rm.clear) * int(rm.clear)
+		var mid: Vector2i = rm.c
 		for z in range(lo.z + m, hi.z - m):
+			# the row's dry stretches first, then only the wet columns are asked about
+			var dry: Array = []
+			for ln: Rect2i in lanes:
+				if z >= ln.position.y and z < ln.end.y:
+					dry.append(ln)
 			for x in range(lo.x + m, hi.x - m):
-				if not inside(rm, x, z) or not air(x, fy, z):
+				if isle and (x - mid.x) * (x - mid.x) + (z - mid.y) * (z - mid.y) < cr2:
 					continue
-				var on_lane := depth >= DungeonSpace.STEP and _on_fight(rm, x, z)      # the fight has an island; knee-deep water is floor
-				for ln: Rect2i in lanes:
-					if ln.has_point(Vector2i(x, z)):
+				var on_lane := false
+				for ln: Rect2i in dry:
+					if x >= ln.position.x and x < ln.end.x:
 						on_lane = true
 						break
-				if on_lane:
+				if on_lane or not inside(rm, x, z) or not air(x, fy, z):
 					continue
 				if islands and VoxelVolume.value_noise(x / 11.0, z / 11.0, int(rm.c.x)) > 0.74:
 					continue
@@ -3191,7 +3205,7 @@ class _B extends RefCounted:
 			return
 		for id: String in room_ids:
 			var rm: Dictionary = rooms[id]
-			var n := 1 + int(rm.hx) * int(rm.hz) / 900
+			var n := mini(9, 1 + int(rm.hx) * int(rm.hz) / 900)
 			for i in n:
 				match R.pick_w(ops):
 					"camp":

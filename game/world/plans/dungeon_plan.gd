@@ -99,8 +99,8 @@ static func from_reference() -> DungeonPlan:
 	o.append({op = &"feature", name = &"dress_shaft", room = &"HALL", reach = Vector2i(34, 28)})
 	o.append({op = &"feature", name = &"stalactites", room = &"HALL", count = 26, margin = 10, clear = 40.0,
 			length = Vector2(10.0, 26.0)})
-	o.append({op = &"pillar", at = Vector2i(232, 150)})      # the pillars and the bowls stand back from the floor that is fought on
-	o.append({op = &"pillar", at = Vector2i(310, 150)})
+	o.append({op = &"pillar", at = Vector2i(228, 150)})      # the pillars and the bowls stand back from the floor that is fought on
+	o.append({op = &"pillar", at = Vector2i(314, 150)})
 	o.append({op = &"frames", room = &"TUNNEL_A", axis = 0})
 	o.append({op = &"frames", room = &"TUNNEL_B", axis = 2})
 	o.append({op = &"frames", room = &"TUNNEL_C", axis = 2})

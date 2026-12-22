@@ -91,7 +91,7 @@ static func plan(b: Dictionary) -> Array:
 			for ci in hits:
 				load[ci] += 1
 			var g := float(wide[i]) if k == "fill" else 1.0
-			out.append({pos = pos, color = sp[0], energy = float(sp[1]) * sqrt(g) * (1.25 if g > 1.0 else 1.0), range = float(sp[2]) * g, kind = k})
+			out.append({pos = pos, color = sp[0], energy = float(sp[1]) * sqrt(g) * (1.35 if g > 1.0 else 1.0) * (1.3 if g > 2.6 else 1.0), range = float(sp[2]) * g, kind = k})
 	return out
 
 
