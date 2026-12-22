@@ -246,6 +246,8 @@ $godotSuites = @(
     @{ Name = "test_valley_player_words"; Script = "res://scenes/valley/tests/test_valley_player_words.gd" },
     # Cloud W war: the war band from New Journey (muster card, daily wages and desertion, march with the realm's host, a battle tipped within the standing cap).
     @{ Name = "test_war_band_journey"; Script = "res://scenes/valley/tests/test_war_band_journey.gd" },
+    # QA audit 1 round 2 #1: a failed F9 (a truncated or damaged quick save) leaves the war band and every save subsystem as they were.
+    @{ Name = "test_failed_quick_load_keeps_band"; Script = "res://tests/saves/test_failed_quick_load_keeps_band.gd" },
     # Cloud W war: a Chronicle siege in the walked town from New Journey (camp, shortage, shut stall, defend/attack/sneak/bargain, save).
     @{ Name = "test_walked_siege_journey"; Script = "res://scenes/valley/tests/test_walked_siege_journey.gd" },
     # Cloud W war round 2: a sellsword company hired at its camp by the yard (contract, orders, wages, served, breaches, debt) and the muster field (banner, march, the levy's line) from New Journey.
@@ -324,6 +326,8 @@ $godotSuites = @(
     @{ Name = "test_wild_director"; Script = "res://tests/wild/test_wild_director.gd" },
     # Cloud Y part 1: an encounter on the road from New Journey by player commands (walk, prompt, card, trace, save).
     @{ Name = "test_wild_encounters_journey"; Script = "res://tests/wild/test_wild_encounters_journey.gd" },
+    # Play review 22: ten seconds standing still beside two toll-takers met on the road costs health; measures the time to fall.
+    @{ Name = "test_toll_takers_strike"; Script = "res://tests/wild/test_toll_takers_strike.gd" },
     # Cloud Y parts 3/4: all 88 POI types resolved in wild_places.json, the planner and cards (headless, seconds).
     @{ Name = "test_wild_places_data"; Script = "res://tests/wild/test_wild_places_data.gd" },
     # Cloud Y part 4: nests and hunting grounds move with season, world and hunting, and recover (headless, seconds).
