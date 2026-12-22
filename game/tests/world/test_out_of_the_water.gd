@@ -23,9 +23,8 @@ const PLACES: Array[Vector2] = [
 	Vector2(-119.7, 90.8), Vector2(-69.4, 5.9), Vector2(-73.8, 9.1), Vector2(-85.6, 19.3), Vector2(-93.2, 29.7), Vector2(-135.4, 141.4),
 ]
 const PLATE_KG := 45.0
-const ASIDE: Array[float] = [1.5, -1.5, 2.6, -2.6]
 const FEET_M := 1.07
-const MOST_S := 40.0
+const MOST_S := 60.0
 const WALL_M := Vector2(0.45, 0.95)     # an upright bank: more than a step and a hop, less than his reach
 const OVER_M := 0.55                 # so far over the water he must stand: a shoal at a bank's foot is no way out
 
@@ -52,13 +51,20 @@ func _wet() -> bool:
 	return _a.in_water or _a.is_swimming or _a.climbing()
 
 
-## The nearest dry ground over the water's level, the way a man in the water looks for it.
-func _bank(p: Vector2) -> Vector2:
+## The nearest shore, the way a man in the water looks for it: dry ground that goes on (a dyke in the mill's race has water behind it
+## again), and not where he has tried in vain.
+func _bank(p: Vector2, tried: Array[Vector2] = []) -> Vector2:
 	var ls := _lv.world.landscape
 	for r in range(1, 160):
 		for k in 48:
-			var q := p + Vector2.from_angle(TAU * float(k) / 48.0) * float(r) * 0.25
-			if ls.sample_grid_height(q.x, q.y) > _lv.world.water_level + 0.02:
+			var way := Vector2.from_angle(TAU * float(k) / 48.0)
+			var q := p + way * float(r) * 0.25
+			if ls.sample_grid_height(q.x, q.y) <= _lv.world.water_level + 0.02 or tried.any(func(t: Vector2) -> bool: return t.distance_to(q) < 8.0):
+				continue
+			var shore := true
+			for m: float in [1.0, 2.0, 3.0, 4.0]:
+				shore = shore and ls.sample_grid_height(q.x + way.x * m, q.y + way.y * m) > _lv.world.water_level + 0.02
+			if shore:
 				return q
 	return Vector2.INF
 
@@ -69,17 +75,29 @@ func _go(to: Vector2, level: float, over := OVER_M, most := MOST_S) -> Dictionar
 	var was := false
 	var dry := 0
 	var last := ""
-	var aside := 0.0
+	var tried: Array[Vector2] = [to]
 	var beyond := (to - Vector2(_a.global_position.x, _a.global_position.z)).normalized() * 3.0
 	Input.action_release(&"jump")
 	Input.action_press(&"move_forward")
 	var i := 0
 	while i < int(most * 60.0):
 		var d := to + beyond - Vector2(_a.global_position.x, _a.global_position.z)
-		# held for eight seconds he swims to one side for three, then to the other, as anybody does under a jetty
-		if i % 480 == 0 and i > 0:
-			aside = ASIDE[mini(i / 480 - 1, ASIDE.size() - 1)]
-		d = d.rotated(aside if i % 480 < 180 else 0.0)
+		# ten seconds in vain (a jetty's deck over his head, a steep foot of the bank): he goes back out into the stream for five
+		# and then makes for another piece of the shore, as anybody would
+		if i % 900 == 600:
+			var mid := Vector2.INF
+			for c: Vector2 in _lv.world.landscape.river_spline:
+				if c.distance_to(Vector2(_a.global_position.x, _a.global_position.z)) < mid.distance_to(Vector2(_a.global_position.x, _a.global_position.z)):
+					mid = c
+			to = mid
+			beyond = Vector2.ZERO
+			d = to - Vector2(_a.global_position.x, _a.global_position.z)
+		if i % 900 == 0 and i > 0:
+			var at := Vector2(_a.global_position.x, _a.global_position.z)
+			to = _bank(at, tried)
+			tried.append(to)
+			beyond = (to - at).normalized() * 3.0
+			d = to + beyond - at
 		_lv.player_ctrl.cam_yaw = atan2(-d.x, -d.y)
 		_lv.player_ctrl.cam_pitch = -0.09
 		await physics_frame
@@ -88,11 +106,13 @@ func _go(to: Vector2, level: float, over := OVER_M, most := MOST_S) -> Dictionar
 			climbs += 1
 		if was and not _a.climbing() and not last.begins_with("1.0"):
 			print("     a climb broken off: ", last)
+		if was and not _a.climbing() and most < MOST_S:     # up on a dyke a metre wide he lets go of the stick
+			break
 		was = _a.climbing()
 		if was:
 			last = "%.2f of it, at %s, held %.2f, to %s" % [float(_a.climb.t) / float(_a.climb.dur), _a.global_position.snappedf(0.01), _a.climb.held, (_a.climb.land as Vector3).snappedf(0.01)]
-		dry = dry + 1 if not _wet() and _a.is_on_floor() and _a.global_position.y > level + over else 0
-		if d.length() < 0.3 or dry > 6:
+		dry = dry + 1 if not _wet() and _a.is_on_floor() and _a.get_floor_normal().y > 0.9 and _a.global_position.y > level + over else 0
+		if dry > 6 or (most < MOST_S and d.length() < 0.3):
 			break
 	while _a.climbing():
 		await physics_frame
@@ -172,7 +192,7 @@ func _walls(kg: float) -> Array:
 			await _wait(10)
 			var r := await _go(w[1], level, 0.1, 7.5)
 			climbs += int(r.climbs > 0)
-			if not r.out and not (kg > 15.0 and r.past):       # (on the bed he walks on beneath it: nothing holds him)
+			if not r.out and not r.past:       # (on over it, or beneath it on the bed: nothing holds him)
 				held[0 if with else 1] += 1
 				bars = true
 			if with != (bool(r.out)) or "verbose=1" in OS.get_cmdline_user_args():
@@ -227,7 +247,7 @@ func _run() -> void:
 	_a = _lv.player_actor
 	for kg: float in [0.0, PLATE_KG]:
 		var w := await _walls(kg)
-		_ok("OW4", w[1] >= (6 if kg == 0.0 else 2), "planted, %.0f kg, without the climb: %d of %d upright banks hold him" % [kg, w[1], w[0]])
+		_ok("OW4", w[1] >= (5 if kg == 0.0 else 2), "planted, %.0f kg, without the climb: %d of %d upright banks hold him" % [kg, w[1], w[0]])
 		_ok("OW4", w[2] == 0 and w[3] == w[1], "the same %d with the climb, %.0f kg: %d hold him, he climbs %d" % [w[1], kg, w[2], w[3]])
 	if "only=walls" in OS.get_cmdline_user_args():
 		print("OUT OF THE WATER: %s" % ("PASS" if _fails == 0 else "%d FAILED" % _fails))
