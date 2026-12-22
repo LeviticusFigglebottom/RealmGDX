@@ -462,6 +462,8 @@ func _exit_tree() -> void:
 		for body in b.bodies:
 			if is_instance_valid(body) and body.get_parent() == null:
 				body.free()
+	if overworld != null and is_instance_valid(overworld) and overworld.bank != null and overworld.bank.region != null:
+		overworld.bank.region.call(&"let_go")          # after the blocks above, which wait for the variants they draw
 
 
 func _process(_dt: float) -> void:
