@@ -628,7 +628,7 @@ func terrain_field_at(x: float, z: float) -> VoxelTerrainField:
 func terrain_y_at(x: float, z: float) -> float:
 	var f := terrain_field_at(x, z)
 	if f != null:
-		return f.height_at(x, z)
+		return f.surface_at(x, z)
 	return region.design.sample_height(x, z) if region != null else ground_y_at(x, z)
 
 

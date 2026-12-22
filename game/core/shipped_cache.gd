@@ -16,7 +16,7 @@ extends RefCounted
 ## Bake: tools/ci/shipped_cache_check.sh --write (fresh user dir, REALM_BAKE_SHIPPED=<dir>, every loader copies what
 ## it wrote). REALM_NO_SHIPPED_CACHE=1 turns the lookup off.
 
-const CONTENT_VERSION := 2
+const CONTENT_VERSION := 3
 const DIR := "res://shipped_cache"
 const MANIFEST := "manifest.json"
 ## The data folders the field, craft and dungeon generators read (their JSON is hashed into every name).

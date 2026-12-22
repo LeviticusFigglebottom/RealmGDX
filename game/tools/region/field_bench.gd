@@ -74,7 +74,7 @@ func _initialize() -> void:
 		q["steps"] = pg.timings
 		q["digest"] = pg.digest()
 		var tables := {"top": M._top, "strata": M._strata, "earth": M._earth, "wet": M._wet, "kind": M._kind, "cls": M._class}
-		var fd := {"tiles_h": pg.tiles_h, "tiles_r": pg.tiles_r, "tiles_m": pg.tiles_m, "border": pg.border, "x0": pg.x0, "z0": pg.z0}
+		var fd := pg.kernel_dict()
 		var c_us := 0
 		var m_us := 0
 		for k in range(0, 64, 4):

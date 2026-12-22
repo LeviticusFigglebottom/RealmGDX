@@ -76,6 +76,8 @@ public:
 	Array build_chunks(int chunk, float scale, const Vector3 &offset, bool collision = true) const;
 	Ref<ArrayMesh> build_mesh(const Vector2i &from, const Vector2i &to, float scale, const Vector3 &offset) const;
 	// P1 perf: build_mesh with same-looking solid faces merged per layer (the same picture, far fewer vertices).
+	Array mesh_surfaces(const Vector2i &from, const Vector2i &to, float scale, const Vector3 &offset, bool merged) const;
+	void merged_surfaces(const Vector2i &from, const Vector2i &to, float scale, const Vector3 &offset, SurfBuf *sb) const;
 	Ref<ArrayMesh> build_mesh_merged(const Vector2i &from, const Vector2i &to, float scale, const Vector3 &offset) const;
 	void mesh_region_merged(int x0, int x1, int z0, int z1, int y0, int y1, float scale, const Vector3 &off, SurfBuf *sb, MergeOut *mo = nullptr) const;
 	// P1 perf round nine: true = every lattice point on a merged face's border is a vertex (round eight); false (the

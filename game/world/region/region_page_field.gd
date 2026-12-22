@@ -11,13 +11,14 @@ extends VoxelTerrainField
 ## The design grids come from RegionDesign.node, or from RegionDesignKernel doing the same arithmetic; the cells from
 ## `cells_of` here, or from RegionKernel. Both pairs are held bit for bit equal by the test.
 ##
-## The last APRON cells inside a border are never bump-fixed (that pass looks across tiles in a fixed order); every
+## The last BUMP_APRON cells inside a border are never bump-fixed (that pass looks across tiles in a fixed order); every
 ## other rule is local.
 
 const DESIGN_APRON := 6
+const BUMP_APRON := APRON                 # cells inside a border that are never bump-fixed: what a neighbour computes of this page
 const _Kernel := &"RegionKernel"          # the native cells and mesher (gdx/src/region); GDScript without it
 const D := preload("res://world/region/region_design.gd")
-const KERNEL_ABI := 9                     # RegionKernel::abi() of the kernel these scripts match (6: river banks)
+const KERNEL_ABI := 10                    # RegionKernel::abi() of the kernel these scripts match (6: river banks)
 const TERRACE_NEAR_M := 6.0               # terraces are cut as Belorgard cuts them this near its border,
 const TERRACE_FAR_M := 56.0               # ... and broken up in full from here on (`_cells_gd`)
 const TERRACE_WANDER := 0.11              # how far a step line's height wanders, m per cell of its step (0.25 m)
@@ -191,6 +192,9 @@ func build_page() -> void:
 	t0 = Time.get_ticks_usec()
 	_fix_bumps()
 	timings["bumps_ms"] = (Time.get_ticks_usec() - t0) / 1000
+	t0 = Time.get_ticks_usec()
+	make_bends()
+	timings["bends_ms"] = (Time.get_ticks_usec() - t0) / 1000
 
 
 ## Lets go of what only the build needed (the pager calls it once the page stands): the design grids the cells were
@@ -216,14 +220,14 @@ func _find_bumps(only: Array = []) -> Array:
 		var ids := PackedInt32Array(only)
 		if ids.is_empty():
 			ids = PackedInt32Array(range(TILES * TILES))
-		var flat: PackedInt32Array = native.call(&"find_bumps", tiles_h, ids, APRON)
+		var flat: PackedInt32Array = native.call(&"find_bumps", tiles_h, ids, BUMP_APRON)
 		var out: Array = []
 		out.resize(flat.size() / 3)
 		for k in out.size():
 			out[k] = Vector3i(flat[k * 3], flat[k * 3 + 1], flat[k * 3 + 2])
 		return out
 	return super._find_bumps(only).filter(func(b: Vector3i) -> bool:
-		return b.x >= APRON and b.y >= APRON and b.x < N - APRON and b.y < N - APRON)
+		return b.x >= BUMP_APRON and b.y >= BUMP_APRON and b.x < N - BUMP_APRON and b.y < N - BUMP_APRON)
 
 
 func _native_setup() -> void:
@@ -440,6 +444,7 @@ func _cells_gd(ci0: int, cj0: int, nw: int, nh: int, pd: PackedFloat64Array = Pa
 					unit = 2
 			var pad_mat := -1
 			var padded := false
+			var on_pad := false
 			for p in range(0, pd.size(), PAD_N):
 				# Distance on a 0.5 m lattice, so a pad's rim is square-stepped like everything else.
 				var pdx := (floorf(x * 2.0) + 0.5) * 0.5 - pd[p]
@@ -458,6 +463,7 @@ func _cells_gd(ci0: int, cj0: int, nw: int, nh: int, pd: PackedFloat64Array = Pa
 					padded = true
 					h = lerpf(pd[p + 3], h, _sstep(pr, pr + ap, dd))
 					if dd <= pr:
+						on_pad = true
 						unit = 1
 						if dd <= pr - 0.5 or pr == 0.0:
 							pad_mat = int(pd[p + 4])
@@ -505,6 +511,8 @@ func _cells_gd(ci0: int, cj0: int, nw: int, nh: int, pd: PackedFloat64Array = Pa
 				mm[(lj - MARGIN) * nw + (li - MARGIN)] = mb
 				if road < 1.5 and river > 2.0 and not padded:
 					rr[(lj - MARGIN) * nw + (li - MARGIN)] = 1
+				elif river > 2.0 and not on_pad and ((mb >> 2) in BENDS or (road < 6.0 and (mb >> 2) in SHOULDER)):
+					rr[(lj - MARGIN) * nw + (li - MARGIN)] = 2
 	# Neighbour passes (Jacobi, so the result does not depend on which tile computes a cell).
 	for _pass in MARGIN - 1:
 		var src := hq.duplicate()

@@ -645,28 +645,24 @@ func prefab(part: Dictionary) -> Dictionary:
 			src = CraftJob._sources_hash()
 		var job := CraftJob.new()
 		job.craft = Craft.new()
+		job.craft.surfaces_only = true
 		job._src_hash = src
 		job._specs = [part.duplicate(true)]
 		job.keys = [key]                     # its finished-prefab cache is keyed by this (CraftJob._grow)
 		job.built.resize(1)
 		job._grow(0)
 		out = job.built[0]
-		if not out.has("mesh") and out.has("surfaces"):
-			# A prefab from the user cache (the valley's own buildings write it) comes as surfaces, not a mesh.
-			var m := ArrayMesh.new()
-			for sf: Array in out["surfaces"]:
-				m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, sf[0] as Array)
-				if bool(sf[1]):
-					m.surface_set_name(m.get_surface_count() - 1, "glow")
-			out["mesh"] = m
 	if grow_delay_ms > 0:
 		OS.delay_msec(grow_delay_ms)      # tests: a slow growth (test_region_sites)
 	_mutex.lock()
 	_src_hash = src
 	_prefabs[key] = out
 	if out.has("surfaces") and out.get("mesh") == null:
-		# Read whole from the craft job's finished-prefab cache: its surfaces are here already, nothing to read back.
+		# Grown as arrays, or read whole from the craft job's finished-prefab cache: nothing to read back from the card. (Its mesh went up,
+		# came back a surface at a time, 175 ms in one frame at worst, and was let go.)
 		_surfs[key] = out["surfaces"]
+		out.erase("surfaces")                # one holder: _surfs packs them away when they are not asked for
+		out["mesh"] = null
 	if out.get("coarse") is Array:
 		var cs: Array = out["coarse"]
 		_surfs[key + "|coarse"] = [[cs[0], false], [cs[1], true]].filter(func(sf: Array) -> bool: return sf[0] != null)

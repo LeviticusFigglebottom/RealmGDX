@@ -50,7 +50,7 @@ var design_i0 := 0                     # design columns to fill: all, or the few
 var design_i1 := 1 << 30
 ## Cells past the page's border, as the neighbour page has them: Vector2i(side x, side z) -> [heights, road flags],
 ## APRON cells deep (docs/slice/b1/PAGING.md). A side with no entry clamps, as a closed border always has.
-const APRON := 8
+const APRON := 24
 var border := {}
 ## Region pages run their worker groups at low priority, so a page grows behind the game instead of over it.
 var high_priority := true
@@ -157,6 +157,7 @@ func build(p_landscape: ValleyLandscapeBuilder, p_seed: int, pad_list: Array = [
 	# reference cycle and every valley's landscape and field (about 158 MB) outlived the valley. It is only read
 	# while building.
 	landscape = null
+	make_bends()
 
 
 # ------------------------------------------------------------------ disk cache
@@ -382,7 +383,7 @@ func apron_r(ak: Vector2i, ci: int, cj: int) -> int:
 	return ((border[ak] as Array)[1] as PackedByteArray)[_apron_at(ak, ci, cj)]
 
 
-## 1 when the cell is drawn as part of a road's smooth grade.
+## 1 when the cell is drawn as part of a road's smooth grade, 2 when it is natural ground that bends (bend_nodes), else 0.
 func cell_r(ci: int, cj: int) -> int:
 	if ci < 0 or cj < 0 or ci >= N or cj >= N:
 		if not border.is_empty():
@@ -451,10 +452,113 @@ func slope_at(x: float, z: float) -> float:
 	return design(d_slope, x, z)
 
 
+## Natural ground does not stand in steps: turf, soil and sand off the pads, roads and paving bend. The bend is a surface on a
+## lattice of BL cells (2 m), each node the mean of the natural cells within BW of it, bilinear between; a cell whose top is
+## within the mesher's GRADE_TOLERANCE of it is drawn on it and walked on it. Rock, cliffs and all that is built keep their steps.
+const BENDS: Array[int] = [Mat.MEADOW, Mat.LUSH, Mat.DRY, Mat.FOREST, Mat.VERGE, Mat.SAND, Mat.SOIL, Mat.STUBBLE, Mat.MUD, Mat.MOSS]
+## Bare ground that bends too where it runs down to a road (the bed is eased into it over 6 m): a stepped verge beside the road's
+## smooth grade stood along it as a row of dark teeth.
+const SHOULDER: Array[int] = [Mat.ROCK, Mat.SCREE, Mat.GRAVEL]
+const BL := 8
+const BW := 6
+const BN := N / BL + 5
+const BMIN := 24
+const BEND_TOLERANCE := 3.0              # VoxelTerrainMesher.GRADE_TOLERANCE
+var bends := PackedFloat32Array()        # (BN x BN) node heights in units, node (a, b) at [(b + 2) * BN + a + 2]; NAN: too little natural ground
+
+
+## What the kernel's static functions read of a field.
+func kernel_dict() -> Dictionary:
+	return {"tiles_h": tiles_h, "tiles_r": tiles_r, "tiles_m": tiles_m, "border": border, "x0": x0, "z0": z0, "bends": bends}
+
+
+## Fills `bends`: once the cells and the borders stand.
+func make_bends() -> void:
+	if ClassDB.class_exists(&"RegionKernel") and ClassDB.class_has_method(&"RegionKernel", &"bend_nodes"):
+		bends = ClassDB.class_call_static(&"RegionKernel", &"bend_nodes", kernel_dict())
+		return
+	bends = bend_nodes_gd()
+
+
+func bend_nodes_gd() -> PackedFloat32Array:
+	var lo := -2 * BL - BW
+	var rows := N + 4 * BL + 2 * BW
+	var rs := PackedFloat32Array()
+	var rn := PackedInt32Array()
+	rs.resize(rows * BN)
+	rn.resize(rows * BN)
+	var ps := PackedFloat64Array()
+	var pn := PackedInt32Array()
+	ps.resize(rows + 1)
+	pn.resize(rows + 1)
+	for j in rows:
+		for i in rows:
+			var on := cell_r(lo + i, lo + j) != 0      # a road's bed pulls the ground beside it to its own level
+			ps[i + 1] = ps[i] + (float(cell_h(lo + i, lo + j)) if on else 0.0)
+			pn[i + 1] = pn[i] + int(on)
+		for a in BN:
+			var c := (a - 2) * BL - lo
+			rs[j * BN + a] = ps[c + BW] - ps[c - BW]
+			rn[j * BN + a] = pn[c + BW] - pn[c - BW]
+	var out := PackedFloat32Array()
+	out.resize(BN * BN)
+	for b in BN:
+		var c2 := (b - 2) * BL - lo
+		for a2 in BN:
+			var s := 0.0
+			var m := 0
+			for k in range(c2 - BW, c2 + BW):
+				s += rs[k * BN + a2]
+				m += rn[k * BN + a2]
+			out[b * BN + a2] = s / float(m) if m >= BMIN else NAN
+	return out
+
+
+## The bend's height (units) at a point in cells; NAN where one of its nodes has no ground to speak of.
+func bend_at(cx: float, cz: float) -> float:
+	var a := int(floor(cx / float(BL)))
+	var b := int(floor(cz / float(BL)))
+	var fx := cx / float(BL) - float(a)
+	var fz := cz / float(BL) - float(b)
+	var k := (b + 2) * BN + a + 2
+	var lo := bends[k] if fx == 0.0 else lerpf(bends[k], bends[k + 1], fx)
+	if fz == 0.0:
+		return lo
+	return lerpf(lo, bends[k + BN] if fx == 0.0 else lerpf(bends[k + BN], bends[k + BN + 1], fx), fz)
+
+
+## Whether cell (ci, cj) lies on the bend.
+func cell_bends(ci: int, cj: int) -> bool:
+	if bends.is_empty() or cell_r(ci, cj) != 2:
+		return false
+	var k := (int(floor(float(cj) / float(BL))) + 2) * BN + int(floor(float(ci) / float(BL))) + 2
+	if is_nan(bends[k] + bends[k + 1] + bends[k + BN] + bends[k + BN + 1]):
+		return false
+	var c := float(cell_h(ci, cj))
+	for q in 4:
+		if absf(bend_at(float(ci + (q & 1)), float(cj + (q >> 1))) - c) > BEND_TOLERANCE:
+			return false
+	return true
+
+
+## The drawn ground's height at a world position (m): the bend where the cell lies on it, else the cell's top. What stands or grows
+## on natural ground stands here.
+func surface_at(x: float, z: float) -> float:
+	var u := (x - x0) * INV_CELL
+	var w := (z - z0) * INV_CELL
+	var ci := int(floor(u))
+	var cj := int(floor(w))
+	if ci >= 0 and cj >= 0 and ci < N and cj < N and cell_bends(ci, cj):
+		return bend_at(u, w) * CELL
+	return float(cell_h(ci, cj)) * CELL
+
+
 ## Collision heights on a 0.5 m node grid (1025 x 1025): each node is the mean of the four cells that meet
 ## there, so a 0.25 m step becomes a short ramp a capsule walks up, and a 1 m cliff stays a wall.
 func collision_heights() -> PackedFloat32Array:
 	const NODES := 1025
+	if ClassDB.class_exists(&"RegionKernel") and ClassDB.class_has_method(&"RegionKernel", &"bend_nodes"):
+		return ClassDB.class_call_static(&"RegionKernel", &"node_heights", kernel_dict(), 0, 0, NODES, NODES, 1.0)
 	var out := PackedFloat32Array()
 	out.resize(NODES * NODES)
 	var rows: Array = []
@@ -479,10 +583,13 @@ func collision_heights() -> PackedFloat32Array:
 					a1 = tiles_h[(cj1 >> 8) * TILES + tcol]
 				sum += a0[(cj0 & 255) * TILE + (ci & 255)] + a1[(cj1 & 255) * TILE + (ci & 255)]
 			row[ni] = float(sum) * (CELL * 0.25)
-			if cell_r(ci1, cj1) == 1:
-				var g := _grade_node(ni, nj)
-				if not is_nan(g):
-					row[ni] = g
+		if not bends.is_empty():
+			for ni2 in range(0, NODES):
+				var up := _bend_node(ni2, nj)
+				if is_nan(up):
+					up = _grade_node(ni2, nj)
+				if not is_nan(up):
+					row[ni2] = up
 		rows[nj] = row,
 		NODES, -1, true, "voxel terrain collision")
 	_wait_group(grp)
@@ -528,7 +635,23 @@ func _grade_node(ni: int, nj: int) -> float:
 func node_height(ni: int, nj: int) -> float:
 	var a := ni * 2
 	var b := nj * 2
+	var up := _bend_node(ni, nj)
+	if is_nan(up):
+		up = _grade_node(ni, nj)
+	if not is_nan(up):
+		return up
 	return float(cell_h(a - 1, b - 1) + cell_h(a, b - 1) + cell_h(a - 1, b) + cell_h(a, b)) * (CELL * 0.25)
+
+
+## The bend (m) at a 0.5 m node where all four cells that meet there lie on it, else NAN.
+func _bend_node(ni: int, nj: int) -> float:
+	if bends.is_empty():
+		return NAN
+	var a := ni * 2
+	var b := nj * 2
+	if cell_bends(a - 1, b - 1) and cell_bends(a, b - 1) and cell_bends(a - 1, b) and cell_bends(a, b):
+		return bend_at(float(a), float(b)) * CELL
+	return NAN
 
 
 ## Single-cell bumps in the whole basin (the ground_confetti "terrain bumps" definition). Must be 0.
@@ -833,6 +956,7 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 					unit = 1                                  # the falls' ledges and ribs keep their exact heights
 			var pad_mat := -1
 			var padded := false
+			var on_pad := false              # on a pad itself, not in its apron
 			for pd: Array in my_pads:
 				# Distance on a 0.5 m lattice, so a pad's rim is square-stepped like everything else.
 				var pdx := (floorf(x * 2.0) + 0.5) * 0.5 - float(pd[0])
@@ -855,6 +979,7 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 					padded = true
 					h = lerpf(float(pd[3]), h, _sstep(pr, pr + ap, dd))
 					if dd <= pr:
+						on_pad = true
 						unit = 1
 						if dd <= pr - 0.5 or pr == 0.0:
 							pad_mat = int(pd[4])
@@ -869,8 +994,8 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 						mb = pad_mat * 4 + (0 if paved else (mb & 3))
 				mm[(lj - MARGIN) * nw + (li - MARGIN)] = mb
 				# Road bed and shoulder, off the square and off levelled pads: drawn as a smooth grade.
-				if road < 1.5 and river > 2.0 and not padded and square_weight(x, z) <= 0.0:
-					rr[(lj - MARGIN) * nw + (li - MARGIN)] = 1
+				if river > 2.0 and not on_pad and square_weight(x, z) <= 0.0:
+					rr[(lj - MARGIN) * nw + (li - MARGIN)] = 1 if road < 1.5 and not padded else (2 if (mb >> 2) in BENDS or (road < 6.0 and (mb >> 2) in SHOULDER) else 0)
 	# Neighbour passes (Jacobi, so the result does not depend on which tile computes a cell).
 	for _pass in MARGIN - 1:
 		var src := hq.duplicate()

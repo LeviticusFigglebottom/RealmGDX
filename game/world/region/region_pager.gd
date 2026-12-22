@@ -240,6 +240,7 @@ func prepare(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}
 	LoadTrace.wait_group(grp)
 	for k in strips.size():
 		bel.voxel_field.border[strips[k]] = out[k]
+	bel.voxel_field.make_bends()
 	stats["prepare_ms"] = (Time.get_ticks_usec() - t0) / 1000
 
 
@@ -302,7 +303,7 @@ func page_field(x: float, z: float) -> RegionPageField:
 ## deck counts as ground.
 func ground_y(x: float, z: float) -> float:
 	var f := page_field(x, z)
-	var y := f.height_at(x, z) if f != null else design.sample_height(x, z)
+	var y := f.surface_at(x, z) if f != null else design.sample_height(x, z)
 	return maxf(y, design.deck_y_at(x, z))
 
 
@@ -941,7 +942,7 @@ func _roadside(b: Block, root: Node3D) -> void:
 	if roadside == null:
 		return
 	var f := b.page.field
-	var res := roadside.build_block(b.rect, func(x: float, z: float) -> float: return f.height_at(x, z), visuals,
+	var res := roadside.build_block(b.rect, func(x: float, z: float) -> float: return f.surface_at(x, z), visuals,
 		overworld.material() if visuals else null, overworld.glow_material() if visuals else null)
 	if res.is_empty():
 		return
@@ -1261,7 +1262,9 @@ func _assign_sites() -> void:
 
 
 func _field_dict(f: RegionPageField) -> Dictionary:
-	return {"tiles_h": f.tiles_h, "tiles_r": f.tiles_r, "tiles_m": f.tiles_m, "border": f.border, "x0": f.x0, "z0": f.z0, "lip": f.lip}
+	var d := f.kernel_dict()
+	d["lip"] = f.lip
+	return d
 
 
 func _mesh_node(arrays: Array, mat: Material, node_name: String, origin: Vector3, ups: Variant = null) -> MeshInstance3D:

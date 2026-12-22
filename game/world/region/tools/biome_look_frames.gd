@@ -101,7 +101,7 @@ func _run() -> void:
 			for di in range(-2, 3):
 				if ti + di >= 0 and ti + di < F.TILES and tj + dj >= 0 and tj + dj < F.TILES:
 					tiles.append((tj + dj) * F.TILES + ti + di)
-		var fd := {"tiles_h": f.tiles_h, "tiles_r": f.tiles_r, "tiles_m": f.tiles_m, "border": f.border, "x0": f.x0, "z0": f.z0}
+		var fd := f.kernel_dict()
 		var arrays: Array = (f.native.call(&"mesh_tiles", fd, tables, tiles) as Array)[0] if f.native != null else M.build_tile(f, tiles[0])
 		var mesh := ArrayMesh.new()
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)

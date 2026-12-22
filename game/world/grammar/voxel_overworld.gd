@@ -640,7 +640,7 @@ func _clear_of_keepouts(x: float, z: float, pad: float) -> bool:
 func _xf(x: float, z: float, rot: int, sink := 0.0) -> Transform3D:
 	var sx := snappedf(x, 1.0 / 16.0)
 	var sz := snappedf(z, 1.0 / 16.0)
-	return Transform3D(Basis(Vector3.UP, float(rot) * PI * 0.5), Vector3(sx, field.height_at(sx, sz) - sink, sz))
+	return Transform3D(Basis(Vector3.UP, float(rot) * PI * 0.5), Vector3(sx, field.surface_at(sx, sz) - sink, sz))
 
 
 const SCATTER_M := 3.0               # one tree or shrub candidate per cell of this lattice (cell 0 starts at world -256)
@@ -675,7 +675,7 @@ func _scatter_flora(buckets: Dictionary, cells: Rect2i, within: Rect2) -> Vector
 				continue
 			var road := field.road_edge_at(x, z)
 			var river := field.river_edge_at(x, z)
-			var y := field.height_at(x, z)
+			var y := field.surface_at(x, z)
 			if road < 2.2 or river < 1.2 or y < field.water_level + 0.3:
 				continue
 			var slope := field.slope_at(x, z)
@@ -1179,7 +1179,7 @@ func _cover_task(t: int, out: Array) -> void:
 			if not _clear_of_keepouts(x, z, 0.5):
 				continue
 			var rot := int(_h2(gi, gj, s + 33) * 4.0)
-			var xf := Transform3D(Basis(Vector3.UP, float(rot) * PI * 0.5), Vector3(x, field.height_at(x, z), z))
+			var xf := Transform3D(Basis(Vector3.UP, float(rot) * PI * 0.5), Vector3(x, field.surface_at(x, z), z))
 			if grassy:
 				# Tall forms at the edges and in lush ground, thin ones in dry and open ground, flowers sparse.
 				var flower_p := 0.05 + (0.09 if mat == F.Mat.LUSH else 0.0) + (0.05 if edge > 0.0 else 0.0)
@@ -1230,7 +1230,7 @@ func _kerb_grass(ti: int, tj: int, low_set: Array, fam: Dictionary, tints: Dicti
 			var vname := String(low_set[int(_h2(gi, gj, s + 144) * 2.99)])
 			var big := 0.55 + 0.35 * _h2(gi, gj, s + 145)
 			(fam[vname] as Array).append(Transform3D(Basis(Vector3.UP, float(int(_h2(gi, gj, s + 146) * 4.0)) * PI * 0.5).scaled(Vector3.ONE * big),
-					Vector3(x, field.height_at(x, z), z)))
+					Vector3(x, field.surface_at(x, z), z)))
 			var gc := M.top_color(field.cell_m(int(floor((x + F.HALF) * F.INV_CELL)), int(floor((z + F.HALF) * F.INV_CELL))))
 			var k := 1.04 + 0.12 * _h2(gi, gj, s + 147)
 			(tints[vname] as Array).append(Color(lerpf(1.0, gc.r * _tuft_inv.r, 0.9) * k, lerpf(1.0, gc.g * _tuft_inv.g, 0.9) * k, lerpf(1.0, gc.b * _tuft_inv.b, 0.9) * k, 1.0))
@@ -2322,7 +2322,7 @@ func _mill_plants() -> void:
 		mm.instance_count = list.size()
 		for k in list.size():
 			var sp: Vector4 = list[k]
-			mm.set_instance_transform(k, Transform3D(Basis(Vector3.UP, sp.w).scaled(Vector3.ONE * sp.z), Vector3(sp.x, maxf(field.height_at(sp.x, sp.y), field.water_level - 0.35) + 0.04, sp.y)))
+			mm.set_instance_transform(k, Transform3D(Basis(Vector3.UP, sp.w).scaled(Vector3.ONE * sp.z), Vector3(sp.x, maxf(field.surface_at(sp.x, sp.y), field.water_level - 0.35) + 0.04, sp.y)))
 		var mmi := MultiMeshInstance3D.new()
 		mmi.name = "MillBank_" + kd
 		mmi.multimesh = mm

@@ -191,6 +191,16 @@ static func mesh_of(vol: VoxelVolume, from: Vector2i, to: Vector2i, scale: float
 	return vol.build_mesh(from, to, scale, offset)
 
 
+## Whoever merges the prefab's surfaces with others itself (RegionSites) wants the arrays, not a mesh to read back from the card.
+var surfaces_only := false
+
+
+func _drawn(vol: VoxelVolume, to: Vector2i, offset: Vector3) -> Dictionary:
+	if surfaces_only and vol.has_method(&"mesh_surfaces"):
+		return {"surfaces": vol.call(&"mesh_surfaces", Vector2i.ZERO, to, S, offset, merged_on())}
+	return {"mesh": mesh_of(vol, Vector2i.ZERO, to, S, offset)}
+
+
 ## VoxelVolume.build_mesh / build_collision take their offset in voxels (it is scaled with the mesh); `off` here
 ## and in build_structure is the same offset in metres, which lights, doors and chimney tops are written in.
 ## Collision triangles INSIDE solid masses: one horizontal sheet every half metre wherever two stacked voxels are
@@ -446,8 +456,8 @@ func finish_structure(g: Dictionary) -> Dictionary:
 				"color": Color(float(l[3]), float(l[4]), float(l[5]), float(l[6])), "energy": 1.5, "range": 6.0})
 		var scol: PackedVector3Array = vol.build_collision(Vector2i(0, 0), Vector2i(lot.x + 4, lot.z + 4), S, off / S)
 		solid_slices(vol, off, scol)
-		out.merge({"mesh": mesh_of(vol, Vector2i(0, 0), Vector2i(lot.x + 4, lot.z + 4), S, off / S),
-			"col": scol,
+		out.merge(_drawn(vol, Vector2i(lot.x + 4, lot.z + 4), off / S))
+		out.merge({"col": scol,
 			"size": Vector3(lot) * S, "lights": lights, "hooks": [], "top": _chimney_top(vol, off)})
 		if meta.has("door"):
 			out["door"] = Vector3(_v3i(meta["door"])) * S + off
@@ -461,10 +471,10 @@ func finish_structure(g: Dictionary) -> Dictionary:
 	var off2 := Vector3(-float(lo2.x + hi2.x + 1) * 0.5, -float(y0), -float(lo2.z + hi2.z + 1) * 0.5) * S
 	var ccol: PackedVector3Array = vol.build_collision(Vector2i(0, 0), Vector2i(sz.x, sz.z), S, off2 / S)
 	solid_slices(vol, off2, ccol)
-	var out2 := {"mesh": mesh_of(vol, Vector2i(0, 0), Vector2i(sz.x, sz.z), S, off2 / S),
-		"col": ccol,
+	var out2 := _drawn(vol, Vector2i(sz.x, sz.z), off2 / S)
+	out2.merge({"col": ccol,
 		"size": Vector3(hi2 - lo2 + Vector3i.ONE) * S, "lights": [{"pos": Vector3(0.0, 1.4, 0.0), "color": Color(1.0, 0.70, 0.38), "energy": 1.4, "range": 6.5}],
-		"hooks": [], "top": _chimney_top(vol, off2)}
+		"hooks": [], "top": _chimney_top(vol, off2)})
 	if meta.has("front_door"):
 		var fd: Array = meta["front_door"]
 		# Prefab space: the doorway's centre line on the sill, at the outer face of the front wall plane.
@@ -489,10 +499,14 @@ func coarse_arrays(g: Dictionary, half: VoxelVolume) -> Array:
 		var hi2 := _v3i(meta["hi"])
 		off = Vector3(-float(lo2.x + hi2.x + 1) * 0.5, -float(int(meta["y0"])), -float(lo2.z + hi2.z + 1) * 0.5) * S
 	var hs := half.get_size()
-	var m := mesh_of(half, Vector2i.ZERO, Vector2i(hs.x, hs.z), S * 2.0, off / (S * 2.0))
 	var bt := Kit.Batch.new()
-	if m != null:
-		bt.add_mesh(m, Transform3D.IDENTITY)
+	if half.has_method(&"mesh_surfaces"):
+		for hf: Array in half.call(&"mesh_surfaces", Vector2i.ZERO, Vector2i(hs.x, hs.z), S * 2.0, off / (S * 2.0), merged_on()):
+			bt.add_arrays(hf[0] as Array, Transform3D.IDENTITY, bool(hf[1]))
+	else:
+		var m := mesh_of(half, Vector2i.ZERO, Vector2i(hs.x, hs.z), S * 2.0, off / (S * 2.0))
+		if m != null:
+			bt.add_mesh(m, Transform3D.IDENTITY)
 	var out: Array = [null, null]
 	for sf: Array in RegionPager.batch_surfaces(bt, null, null):
 		out[1 if bool(sf[2]) else 0] = sf[0]
