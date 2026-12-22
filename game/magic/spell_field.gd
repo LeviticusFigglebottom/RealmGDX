@@ -762,7 +762,9 @@ func _burst(ctx: Dictionary, at: Vector3, eye: Vector3, reach: float) -> void:
 	ctx["hit"] = {}
 	ctx["leapt"] = false
 	for row: Dictionary in _rows(at, reach):
-		if (ctx.hit as Dictionary).has(row.id) or not _in_area(row, {}) or not _clear(eye, row):
+		if (ctx.hit as Dictionary).has(row.id) or not _in_area(row, {}):
+			continue
+		if _flat(row.pos, at) > float(row.r) + 0.9 and not _clear(eye, row):   # (whoever stands on it is struck, on a steep bank too)
 			continue
 		_hit(ctx, row, (row.pos as Vector3) - at, _mid(row), 1.0)
 	_bones(ctx, at, reach)
@@ -840,7 +842,7 @@ func _look_at_rune(br: ValleyM9SpellBridge, r: Dictionary) -> void:
 	var ctx := _ctx(int(rec.get("caster_slot", 0)), recipe)
 	last = {"slot": int(ctx.slot), "school": String(ctx.school), "form": "rune", "hits": [], "bones": 0, "leapt": "", "rune": int(r.id)}
 	ctx["log"] = last
-	_burst(ctx, r.pos, (r.pos as Vector3) + Vector3(0.0, 0.6, 0.0), float(shape("rune").get("reach_m", 0.0)) * float(ctx.width))
+	_burst(ctx, r.pos, (r.pos as Vector3) + Vector3(0.0, 1.1, 0.0), float(shape("rune").get("reach_m", 0.0)) * float(ctx.width))
 
 
 static func _solid(school: String) -> bool:

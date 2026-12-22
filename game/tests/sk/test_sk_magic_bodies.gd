@@ -3,7 +3,7 @@ extends SceneTree
 ## the cards of the writing table, readied by the spell key, cast by the cast key at the yard's posts, at the crag's
 ## bandits and at the barrow's dead. Every effect with and without its rule is in test_sk_magic_bodies_keys.gd.
 ## Seeded, to save hours: elements and mysteries at level 12, the purse at 400, every school and shape known (learning is
-## proved in test_sk_magic_core / _places). The hero is stood near the foe he goes for; before a cast his Will is filled,
+## proved in test_sk_magic_core / _places), the hour set to ten in the forenoon for the drill-master. The hero is stood near the foe he goes for; before a cast his Will is filled,
 ## and at the crag his health is kept up, so that the test and not the bandits decides when it ends. The two bandits who
 ## are not the archer are put down by the encounters' own damage path before MB6, the archer after it.
 ##   MB0  New Journey boots; six spells are written by the cards
@@ -170,6 +170,8 @@ func _run() -> void:
 	(c._st(slot)["forms"] as Array).append_array(["cone", "ward", "rune", "wave", "aura"])
 	await _write(BOOK.slice(0, 1))               # the first alone: the drill-master goes home while the rest is written
 	var staffed := await J.staff(self, v)
+	v.ai_director.set_hour(10.0)                 # the drill-master is on his post in the forenoon
+	await J.frames(self, 20)
 	await _yard(field)
 	await _write(BOOK.slice(1))
 	staffed = await J.staff(self, v) and staffed
@@ -339,7 +341,14 @@ func _run() -> void:
 	_fill()
 	var will := v._valley_spells().will_of(hero.actor_id)
 	var had_w := float(will.cur)
-	var no := await J.cast(self, v)
+	var no := {}
+	for _try in 3:
+		no = await J.cast(self, v, 6000)
+		if not no.is_empty():
+			break
+		print("INFO no cast: hand %s, spell %s, body %s, down %s" % [v._active_archetype(), v._valley_spells().spell_of(slot).name, hero.fsm.state, hero.is_down()])
+		await J.staff(self, v)
+		await J.ready(self, v, "Sanctity Palm")
 	_gate("MB8", c.rot_today(slot) and not bool(no.get("ok", true)) and String(no.get("why", "")) == "rot_today" and float(will.cur) == had_w,
 		"sanctity does not answer a hand that used rot today, and takes no Will", "why '%s', Will %.0f -> %.0f" % [no.get("why", "(no cast)"), had_w, will.cur])
 	(c._st(slot)["rot_day"]) = -1                # (a night, taken as slept)

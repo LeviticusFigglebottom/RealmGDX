@@ -37,7 +37,7 @@
   "shapes": {
    "touch": {"reach_m": 2.0, "width_m": 0.45},
    "bolt": {"reach_m": 34.0, "width_m": 0.25, "speed_mps": 24.0, "past_m": 1.5},
-   "cone": {"reach_m": 4.4, "half_deg": 34.0},
+   "cone": {"reach_m": 4.4, "half_deg": 40.0},
    "wave": {"width_m": 1.0, "speed_mps": 9.0, "up_m": 0.9},
    "rune": {"reach_m": 2.0, "keep": 4},
    "ward": {"width_m": 1.6, "thick_m": 0.18, "high_m": 2.0, "cover_m": 2.6, "keep": 2, "again_s": 1.2},

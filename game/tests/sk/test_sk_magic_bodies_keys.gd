@@ -19,8 +19,11 @@ extends SceneTree
 ##   BK14 runes and wards on open ground are saved and loaded with the bridge, their clocks run, they run out
 ##   BK15 an aura pulses about its caster and ends
 ##   BK16 a known bolt lays its school's status and deals nothing twice
-## Planted faults: SK_MAGIC_FAULT=<path under "bodies" in data/magic/walked.json> takes that rule out before the run
-## (schools.charge.leap_m, statuses.burning.raw, schools.rot.bite_hp ...); the gate named for it must then fail.
+## Planted faults: SK_MAGIC_FAULT=<paths under "bodies" in data/magic/walked.json, comma between> takes those rules out
+## before the run; the gate named here must then fail: shapes.cone.reach_m BK1, statuses.burning.raw BK2, statuses.frozen.s
+## BK3, schools.charge.leap_wet_m BK4, schools.water.shove_m BK5, schools.earth.poise BK6, schools.rot.bite_hp BK7,
+## schools.sanctity.hurt_dead BK8, schools.sanctity.hush_s BK9, shapes.bolt.reach_m BK10, shapes.rune.reach_m BK11,
+## turns.else BK12, turns.solid BK13, shapes.rune.keep BK14, shapes.aura.reach_m BK15, schools.charge.leap_m BK16.
 ## Run: godot --headless --path game --script res://tests/sk/test_sk_magic_bodies_keys.gd
 
 const Rig := preload("res://world/dungeons/tests/ws8b_barrow_rig.gd")
@@ -73,14 +76,12 @@ func _gate(id: String, ok: bool, what: String, detail := "") -> void:
 
 
 func _fault() -> void:
-	var path := OS.get_environment("SK_MAGIC_FAULT")
-	if path == "":
-		return
-	var d := SpellField.rules()
-	var parts := path.split(".")
-	for i in parts.size() - 1:
-		d = d.get(parts[i], {})
-	print("planted fault: %s taken out (%s)" % [path, d.erase(parts[parts.size() - 1])])
+	for path: String in OS.get_environment("SK_MAGIC_FAULT").split(",", false):
+		var d := SpellField.rules()
+		var parts := path.split(".")
+		for i in parts.size() - 1:
+			d = d.get(parts[i], {})
+		print("planted fault: %s taken out (%s)" % [path, d.erase(parts[parts.size() - 1])])
 
 
 ## Runs `fn` with one rule of the block taken out.
