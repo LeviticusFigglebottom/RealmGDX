@@ -81,6 +81,7 @@ func ensure() -> Object:
 	dialogue.coin_word = COIN_WORD
 	dialogue.price_board_fn = Callable(self, &"dialogue_prices")   # lane M: the Prices topic reads the live board
 	barks = Barks.new(store)
+	barks.memory_of = func(pid: int) -> Object: return dialogue.memory(pid) if dialogue != null else null   # no bark twice a day
 	_news_cursor = int(session.chronicle.call(&"event_count")) if session != null and session.get(&"chronicle") != null else 0
 	update_town_pressure()
 	store.town_mood = int(store.town_pressure) * 10   # a journey that starts mid-crisis opens on a town already feeling it
@@ -353,7 +354,8 @@ func town_bark(slot: int, key: String, max_chars: int = 40) -> String:
 
 
 ## town_bark with what was said: {text, symbol, reason, stage, deed} or {}.
-## No bark is said again while it is among the slot's last RECENT_BARKS town barks.
+## No bark is said to the slot's player twice in a game day (the session's LineMemory, pool "town"; without one, while
+## it is among the slot's last RECENT_BARKS town barks). A passer-by with nothing new to say says nothing.
 const RECENT_BARKS := 16
 
 
@@ -373,11 +375,17 @@ func town_bark_line(slot: int, key: String, max_chars: int = 40) -> Dictionary:
 	if mem != null:
 		mem.set_day(int(store.day_of(store.tick)))
 	var recent: Array = _recent_barks.get(slot, [])
+	var heard := LineMemory.of(session) if session != null else null
 	for k in 4:
 		var tl: Dictionary = Talk.line(store, dialogue.grammar, speaker, pid, "bark", int(store.tick) * 7919 + speaker + k * 104729, mem, {}, max_chars)
 		var text := String(tl.get("text", ""))
 		if text == "" or text in recent:
 			continue
+		if heard != null:
+			var lkey := LineMemory.key_of("town", text)
+			if heard.heard_today(slot, lkey):
+				continue
+			heard.hear(slot, lkey)
 		recent.append(text)
 		if recent.size() > RECENT_BARKS:
 			recent.pop_front()

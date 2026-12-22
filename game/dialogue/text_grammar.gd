@@ -177,6 +177,18 @@ func expand(symbol: String, ctx: Dictionary, rng: Object, bind: Dictionary, dept
 			continue
 		cands.append(i)
 		weights.append(w)
+	# A fragment the hearer heard today is left out while another fits (memory.heard_today; docs/cloud/x/VOICE.md).
+	var mem_h: Object = opts.get("memory")
+	if mem_h != null and mem_h.has_method(&"heard_today") and cands.size() > 1:
+		var c2: Array = []
+		var w2: Array = []
+		for k0 in cands.size():
+			if not bool(mem_h.call(&"heard_today", symbol, int(cands[k0]))):
+				c2.append(cands[k0])
+				w2.append(weights[k0])
+		if not c2.is_empty():
+			cands = c2
+			weights = w2
 	var tries := 0
 	while not cands.is_empty() and tries < 6:
 		var k := _pick(weights, rng)

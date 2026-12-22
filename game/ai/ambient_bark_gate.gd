@@ -46,6 +46,14 @@ var _last_caption_end_s := -1000.0
 var _current_priority := -1
 var _current_until_s := -1000.0
 var _pick_n := 0
+## What the player has heard today (docs/cloud/x/VOICE.md): the session's LineMemory, bound by LivingValley for its
+## local slot; else the gate keeps one of its own on `clock`'s day. No line twice in a day; a person with nothing new
+## to say says nothing. `weather_fn` () -> String: the weather state now ("rain", "clear"...), for the line's tags.
+var memory: LineMemory = null
+var memory_slot := 0
+var weather_fn: Callable = Callable()
+var clock: Object = null                 # ValleyClock (day(), minute_of_day()) for a memory of the gate's own
+var _own_memory := false
 
 
 func _init(p_world_seed: int = 1) -> void:
@@ -215,35 +223,62 @@ func say_transaction(merchant_name: String, text: String, opts: Dictionary = {})
 	return say(merchant_name, text, o)
 
 
-## Picks a line for an activity (or a greeting for the hour when the activity has none) that fits under `speaker`.
+## Picks a line for an activity (or a greeting for the hour when the activity has none) that fits under `speaker`,
+## one the player has not heard today and that suits the weather and the hour; "" when there is none.
 func pick_line(speaker: String, activity: String, hour_f: float, entity_id: int) -> String:
 	var pool: Array = ((_doc.get("by_activity", {}) as Dictionary).get(activity, []) as Array).duplicate()
 	var greet: Dictionary = _doc.get("greetings", {}) as Dictionary
-	var band := "day"
-	if hour_f < 5.5 or hour_f >= 20.5:
-		band = "night"
-	elif hour_f < 8.0:
-		band = "dawn"
-	elif hour_f >= 17.5:
-		band = "dusk"
+	var band := LineMemory.time_band(int(hour_f * 60.0))
 	pool.append_array(greet.get(band, []) as Array)
-	return _pick_fitting(speaker, pool, entity_id)
+	return _pick_fitting(speaker, pool, entity_id, _moment(band), {})
 
 
-func pick_road_line(speaker: String, group_type: String, entity_id: int) -> String:
-	return _pick_fitting(speaker, ((_doc.get("road", {}) as Dictionary).get(group_type, []) as Array), entity_id)
+## A road person's line: by who they are (`group_type`) and where they are bound (`road`, and `s_dir` > 0 walking
+## away from town: the road's far end; else the town).
+func pick_road_line(speaker: String, group_type: String, entity_id: int, road := "", s_dir := 1.0) -> String:
+	var ends: Dictionary = _doc.get("road_ends", {}) as Dictionary
+	var out: Dictionary = ends.get("out", {}) as Dictionary
+	var to := String(ends.get("in", "town")) if s_dir < 0.0 else String(out.get(road, out.get("", "the next town")))
+	var band := LineMemory.time_band(int(clock.call(&"minute_of_day")) if clock != null else 720)
+	return _pick_fitting(speaker, ((_doc.get("road", {}) as Dictionary).get(group_type, []) as Array), entity_id, _moment(band), {"to": to})
 
 
-func _pick_fitting(speaker: String, pool: Array, entity_id: int) -> String:
+## The moment's tags: the weather (weather_fn) and the hour's band.
+func _moment(band: String) -> Array:
+	var ws := String(weather_fn.call()) if weather_fn.is_valid() else "clear"
+	var tags := LineMemory.moment_tags(ws, 720)
+	tags[tags.size() - 1] = band
+	return tags
+
+
+## The memory the gate picks through: the bound one, else its own on `clock`'s day.
+func line_memory() -> LineMemory:
+	if memory == null:
+		memory = LineMemory.new()
+		memory.world_seed = world_seed
+		_own_memory = true
+	if _own_memory:
+		memory.day = int(clock.call(&"day")) if clock != null else 0
+	return memory
+
+
+func _pick_fitting(speaker: String, pool: Array, entity_id: int, tags: Array, fill: Dictionary) -> String:
 	var fits: Array = []
 	for l_v: Variant in pool:
-		var l := String(l_v)
+		var l := _fill(String(LineMemory.norm(l_v)["t"]), fill)
 		if ("%s: %s" % [speaker, l]).length() <= max_chars and now_s >= float(_line_last.get(l, -1000.0)) + same_line_cooldown_s:
-			fits.append(l)
+			fits.append(l_v)
 	if fits.is_empty():
 		return ""
 	_pick_n += 1
-	return String(RealmRng.pick_from(fits, world_seed, entity_id, RealmRng.STREAM_CNT_TEXT, int(now_s), _pick_n))
+	var r := line_memory().pick(memory_slot, "ambient", fits, {"tags": tags, "speaker": entity_id, "quiet_when_spent": true})
+	return _fill(String(r.get("text", "")), fill)
+
+
+static func _fill(t: String, fill: Dictionary) -> String:
+	for k: String in fill:
+		t = t.replace("{%s}" % k, String(fill[k]))
+	return t
 
 
 ## A name for a road person: never a role id (spec: "a real speaker name").

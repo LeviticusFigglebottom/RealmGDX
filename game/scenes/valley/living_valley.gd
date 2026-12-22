@@ -3442,6 +3442,13 @@ func _mount_ai_stack(force_visuals: bool = false) -> void:
 		var dl: ValleyDeeds = session.deeds
 		var sl := local_slot
 		ai_director.residents.town_line_fn = func(key: String, max_chars: int) -> String: return dl.town_bark(sl, key, max_chars)
+	# Cloud X voice: the residents and road people speak through the session's LineMemory (no line twice in a day),
+	# by the weather.
+	if ai_director.gate != null and session != null:
+		ai_director.gate.memory = LineMemory.of(session)
+		ai_director.gate.memory_slot = local_slot
+		var ss: ValleySession = session
+		ai_director.gate.weather_fn = func() -> String: return ss.weather_sim.weather_state if ss.weather_sim != null else "clear"
 
 
 ## WS5: the valley's deeds and notice board for this slot, built on first use (a child: it goes with the scene).

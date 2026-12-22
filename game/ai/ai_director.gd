@@ -68,6 +68,7 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 		clock.bind_source(_read_sky_clock)
 
 	gate = AmbientBarkGate.new(world_seed)
+	gate.clock = clock
 	gate.bind_strip(opts.get("caption_strip", null) as Object)
 	gate.overhead_labels = visuals and bool(opts.get("ai_bark_labels", true))
 
