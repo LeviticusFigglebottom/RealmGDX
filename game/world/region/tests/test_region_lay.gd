@@ -10,6 +10,8 @@ const Lab := preload("res://world/settlement/tools/town_lab.gd")
 var fails := 0
 var houses := 0
 var design: RegionDesign = null
+var was_laid := false
+var use_other_planner := false
 
 
 ## A Chronicle that can grow older: every town larger, richer, its plan a hundred households on.
@@ -64,8 +66,16 @@ func _lay(h: Host, kept := true) -> String:
 	bel.prepare(1)
 	var plan: Dictionary = D.plan_for(h, focus, 1, {}) if kept else D.make_plan(1, h.chronicle.call(&"get_settlements"), focus, {})
 	var d := RegionDesign.new()
-	d.settlement_facts = SettlementPlanner.journey_inputs(h, plan, RegionLay.key_of(1, focus) if kept else "")["facts"]
+	var inp := SettlementPlanner.journey_inputs(h, plan, RegionLay.key_of(1, focus) if kept else "")
+	d.settlement_facts = inp["facts"]
+	was_laid = not (inp.get("laid", {}) as Dictionary).is_empty()
+	d.laid = inp.get("laid", {})
+	if use_other_planner:                                # a later version: it would lay every town from other numbers
+		d.settlement_facts = {}
+	d.keep_laid = inp.get("keep_laid", Callable())
+	var t0 := Time.get_ticks_msec()
 	d.setup(bel, 1, plan, true)
+	print("       %s in %d ms" % ["put back" if was_laid else "laid", Time.get_ticks_msec() - t0])
 	design = d
 	var said: Array = []
 	for rec: Dictionary in d.settlement_recs:
@@ -77,12 +87,18 @@ func _lay(h: Host, kept := true) -> String:
 	return var_to_str(said).md5_text()
 
 
+## Everything that was laid, as one number.
+func _ground(d: RegionDesign) -> String:
+	return var_to_str([d.sites, d.site_pads, d.settlement_recs, d.entrances]).md5_text() + str(d.sample_height(60.0, -650.0)) + str(d.town_roads.size())
+
+
 func _run() -> void:
 	var h := Host.new()
 	h.chronicle = Years.new()
 	h.game_session = Subs.new()
 	var first := _lay(h)
 	var first_houses := houses
+	var ground_first := _ground(design)
 	_ok(_lay(h) == first, "built twice on one day, the same country")
 	_ok(_lay(h, false) == first, "on the first day the record changes nothing")
 	_ok(first_houses > 100, "the towns the Chronicle planned are there (%d houses)" % first_houses)
@@ -94,6 +110,15 @@ func _run() -> void:
 	h2.game_session = Subs.new()
 	_ok(bool(RegionLay.register(h2).load_shared_dict(kept)["ok"]), "the record loads")
 	_ok(_lay(h2) == first, "loaded thirty years on, the same streets and the same house ids")
+	_ok(was_laid, "and it was put back, not planned again")
+	_ok(_ground(design) == ground_first, "to the last pad, wall and thing in a yard")
+	use_other_planner = true
+	_ok(_lay(h2) == first and _ground(design) == ground_first, "a later planner leaves an opened country alone")
+	var bare := h2.game_session.call(&"get_subsystem", RegionLay.SUB_NAME) as RegionLay
+	for k: String in bare.records:
+		bare.records[k]["laid"] = ""
+	_ok(_lay(h2) != first, "without the laid ground it would lay another (so the check can fail)")
+	use_other_planner = false
 	_ok(_lay(h2, false) != first, "without the record it would be another country (so the check can fail)")
 	_ok(bool(RegionLay.new().load_shared_dict({})["ok"]) and not bool(RegionLay.new().load_shared_dict({"schema_version": 9})["ok"]), "a save from before the record loads; a stranger's does not")
 	_marks()

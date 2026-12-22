@@ -111,6 +111,9 @@ var settlement_knobs := {}
 ## What has befallen houses (settlement id, house id) -> "" or a state (TownMarks.variant_of; SettlementPlanner.apply_marks).
 ## Read once, on the thread that calls setup (the main one in the game).
 var variant_of := Callable()
+## The ground a player's country was laid with (RegionLay.laid), {} to lay it now; and who is told what was laid (keep_laid).
+var laid := {}
+var keep_laid := Callable()
 
 
 ## A plan for `seed_v` from default inputs (no session), or from a journey's settlements and overrides.
@@ -986,7 +989,8 @@ static func plan_for(session: Object, settlement_id: int, seed_v: int, opts: Dic
 			var lay := RegionLay.register(session)            # the numbers this journey's country was first laid from
 			if lay != null:
 				rows = lay.rows(RegionLay.key_of(seed_v, settlement_id), rows)
-			var p := make_plan(seed_v, rows, settlement_id, over)
+			var fresh := func() -> Dictionary: return make_plan(seed_v, rows, settlement_id, over)
+			var p: Dictionary = lay.plan(RegionLay.key_of(seed_v, settlement_id), fresh) if lay != null else fresh.call()
 			if not p.has("error"):
 				return p
 			push_warning("region plan from the journey failed (%s); planning from the seed alone" % str(p["error"]))

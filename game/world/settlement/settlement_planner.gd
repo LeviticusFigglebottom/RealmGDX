@@ -179,7 +179,8 @@ static func journey_inputs(session: Object, plan: Dictionary, lay_key := "") -> 
 	var lay := RegionLay.register(session) if lay_key != "" else null
 	if lay != null and ch != null:
 		# As they stood when the country was first built, not as they stand today (RegionLay).
-		return {"facts": lay.facts(lay_key, func() -> Dictionary: return facts_from(ch, plan)), "knobs": knobs_from(over)}
+		return {"facts": lay.facts(lay_key, func() -> Dictionary: return facts_from(ch, plan)), "knobs": knobs_from(over),
+			"laid": lay.laid(lay_key), "keep_laid": func(ground: Dictionary) -> void: lay.keep_laid(lay_key, ground)}
 	return {"facts": facts_from(ch, plan), "knobs": knobs_from(over)}
 
 

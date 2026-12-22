@@ -205,6 +205,8 @@ func prepare(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}
 	design.settlement_facts = p_settle.get("facts", {})      # cloud F, SETTLEMENTS.md: the journey's Chronicle facts
 	design.settlement_knobs = p_settle.get("knobs", {})      # and settlement.* settings
 	design.variant_of = p_settle.get("variant_of", Callable())      # houses burnt since (TownMarks)
+	design.laid = p_settle.get("laid", {})
+	design.keep_laid = p_settle.get("keep_laid", Callable())
 	design.setup(bel, seed_val, p_plan, use_native)
 	open_pages = design.open_pages()
 	stats["design_ms"] = design.setup_ms

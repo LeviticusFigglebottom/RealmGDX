@@ -98,6 +98,45 @@ static func pad_allowed(design: RegionDesign, pad: PackedFloat64Array, at := 0) 
 
 ## Fills design.sites and design.site_pads. Called at the end of RegionDesign.setup, before any page is built.
 static func plan(design: RegionDesign) -> void:
+	var own: Array[PackedVector2Array] = []
+	if design.laid.is_empty():
+		own = _lay(design)
+		if design.keep_laid.is_valid():
+			design.keep_laid.call(snapshot(design, own))
+	else:
+		own = _restore(design, design.laid)
+		if not own.is_empty():
+			design.give_ground(own)
+		design.index_site_pads()
+	design.laid = {}
+	if design.variant_of.is_valid():                    # after all is laid: a mark is what befell a house since
+		for rec: Dictionary in design.settlement_recs:
+			SettlementPlanner.apply_marks(design, rec, design.variant_of)
+
+
+const LAID_VERSION := 1                # the form of a laid ground; readers of another form lay the country anew
+
+
+## The ground as it stands when all is laid, as plain data: what a journey keeps (RegionLay) and _restore puts back.
+static func snapshot(design: RegionDesign, own: Array[PackedVector2Array]) -> Dictionary:
+	return {"v": LAID_VERSION, "sites": design.sites, "pads": design.site_pads, "recs": design.settlement_recs, "entrances": design.entrances,
+		"roster": design.dungeon_roster, "own": Array(own, TYPE_NIL, &"", null)}
+
+
+## Nothing is planned: not the towns, not what stands round them, not their gates.
+static func _restore(design: RegionDesign, ground: Dictionary) -> Array[PackedVector2Array]:
+	design.sites = ground["sites"]
+	design.site_pads = ground["pads"]
+	design.settlement_recs = ground["recs"]
+	design.entrances = ground["entrances"]
+	design.dungeon_roster = ground["roster"]
+	var own: Array[PackedVector2Array] = []
+	own.assign(ground["own"])
+	return own
+
+
+## Lays the country: returns the grounds whose stretch of the region's roads is the towns' own.
+static func _lay(design: RegionDesign) -> Array[PackedVector2Array]:
 	design.sites = []
 	design.site_pads = PackedFloat64Array()
 	var st := farmstead(design, FARM_PAGE)
@@ -113,8 +152,6 @@ static func plan(design: RegionDesign) -> void:
 	SettlementDress.plan_all(design)          # what stands round them (settlement/dress): yards, props, worn ground
 	for rec: Dictionary in design.settlement_recs:
 		SettlementPlanner.assign_variants(design, rec)
-		if design.variant_of.is_valid():
-			SettlementPlanner.apply_marks(design, rec, design.variant_of)
 	var own: Array[PackedVector2Array] = []
 	for rec2: Dictionary in design.settlement_recs:
 		if (rec2.get("own_ground", PackedVector2Array()) as PackedVector2Array).size() > 2:
@@ -130,6 +167,7 @@ static func plan(design: RegionDesign) -> void:
 	if not gates.is_empty():
 		_ease_ways(design, _gate_ways(design, gates))
 		design.index_site_pads()
+	return own
 
 
 const GATE_FLAT_M := 2.5               # to either side of a gate the way lies level with its floor
