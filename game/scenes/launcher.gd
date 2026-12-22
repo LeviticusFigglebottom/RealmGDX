@@ -1226,6 +1226,11 @@ func start_world_from_config(session_config: Dictionary) -> Dictionary:
 	active_session_config = cfg
 
 	_world_host.add_child(world_inst)
+	if cfg.has("chronicle"):               # the world has it now; kept here and by the title it would outlive the first loaded save
+		var wm: Variant = menu_node.get(&"watch_mode") if menu_node != null and is_instance_valid(menu_node) else null
+		if wm is Object and (wm as Object).get(&"ch") == cfg["chronicle"]:
+			(wm as Object).set(&"ch", null)    # as start_new_game_flow does before the next journey
+		cfg.erase("chronicle")
 	var _sw_t6 := Time.get_ticks_usec()
 	_attach_world_return_hook(world_inst)
 	_mount_realm_travel_for_world(world_inst, target_scene, eff_slot, cfg)
@@ -1879,7 +1884,7 @@ func _mount_dungeon_return_overlay(world_inst: Node) -> void:
 		walk_btn = Button.new()
 		walk_btn.name = "WalkModeButton"
 		walk_btn.focus_mode = Control.FOCUS_NONE
-		walk_btn.tooltip_text = "Switch between First-Person Walk Mode and Free-Fly Camera [F12]"
+		walk_btn.tooltip_text = InputPrompt.fill("Switch between First-Person Walk Mode and Free-Fly Camera [@debug_freecam_toggle]")   # the dungeon reads debug_freecam_toggle, never F12
 		walk_btn.rotation = 0.0
 		var sync_walk_btn := func() -> void:
 			if not is_instance_valid(world_inst) or not is_instance_valid(walk_btn):
@@ -1915,7 +1920,10 @@ func _mount_dungeon_return_overlay(world_inst: Node) -> void:
 
 	var hint := Label.new()
 	hint.name = "DungeonControlsHint"
-	hint.text = "WASD Move · RMB Look · E Doors · F12 Walk/Fly · Esc Free Cursor"
+	# Actions, not keys (the dungeon's handlers: move_*, block held to look, interact, debug_freecam_toggle, pause).
+	InputPrompt.live(hint, func() -> String:
+		var mv := "[@move_forward]" if InputDeviceMode.is_pad(0) else "[@move_forward][@move_left][@move_back][@move_right]"
+		return mv + " Move · [@block] Look · [@interact] Doors · [@debug_freecam_toggle] Walk/Fly · [@pause] Free Cursor")
 	hint.theme_type_variation = &"SubtitleLabel"
 	hint.add_theme_font_size_override(&"font_size", 13)
 	hint.add_theme_color_override(&"font_color", Color.html("#e4dac6"))

@@ -222,7 +222,7 @@ func _run() -> void:
 		await p.press(&"interact")
 		await p.frames(4)
 		var wc := p.read_card()
-		var rx := RegEx.create_from_string("Word from there: (.+) fetches (\\d+) cp a unit \\(here (\\d+)\\)")
+		var rx := RegEx.create_from_string("Word from there: (.+) fetches (\\d+) coppers? a unit \\(here (\\d+) coppers?\\)")
 		for ch: Dictionary in wc.get("choices", []):
 			if String(ch.id).begins_with("trip_") and bool(ch.on):
 				var mm := rx.search(String(ch.hint))

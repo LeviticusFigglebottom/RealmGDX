@@ -13,7 +13,7 @@
     "x": {"subj": "they", "obj": "them", "pos": "their", "self": "themself"}
   },
 
-  "currency": {"major": ["crown", "crowns"], "minor": ["penny", "pennies"], "slang": ["coin", "silver", "brass", "clinkers", "shine"], "format": "{n} {unit}"},
+  "currency": {"major": ["copper", "coppers"], "minor": ["copper", "coppers"], "slang": ["coin", "brass", "clinkers", "shine"], "format": "{n} {unit}"},
 
   "roles": {
     "role.ruler":       {"noun": ["ruler", "sovereign"], "title": ["the Crown", "our liege"], "address": ["Your Grace", "Majesty"]},

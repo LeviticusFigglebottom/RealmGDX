@@ -105,3 +105,21 @@ func journal_hash() -> int:
 	for b in journal:
 		h = hash([h, b])
 	return h
+
+
+## True when `who` already answers SIM commands on this bus: it is the sim_sink's own object, or one further down the chain
+## (each link keeps the sink it replaced in `_prev_sink`). A link that puts itself on top a second time would call itself
+## round and round.
+func sink_has(who: Object) -> bool:
+	var at: Callable = sim_sink
+	for _i in 32:
+		var o: Object = at.get_object() if at.is_valid() else null
+		if o == null:
+			return false
+		if o == who:
+			return true
+		var below: Variant = o.get(&"_prev_sink")
+		if not (below is Callable):
+			return false
+		at = below as Callable
+	return true

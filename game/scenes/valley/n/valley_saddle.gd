@@ -123,7 +123,8 @@ func owns_item(slot: int, item_id: String) -> bool:
 
 
 func can_fight(slot: int) -> bool:
-	return bool(MountGear.stats(fitted.get(slot, {}) as Dictionary)["saddle_combat"])
+	# cloud SK: riding.saddle_fight lets a trained rider fight from any saddle
+	return bool(MountGear.stats(fitted.get(slot, {}) as Dictionary)["saddle_combat"]) or bool(rider_tree(_book(), slot)["fight"])
 
 
 func _apply_gear(slot: int) -> void:
@@ -206,7 +207,7 @@ func card_choices(slot: int) -> Array:
 				out.append({"id": "fit:" + id, "text": "Fit %s" % nm, "hint": String(it.get("doc", "")), "enabled": true})
 			else:
 				var price := int(it.get("price_cp", 0))
-				out.append({"id": "buy:" + id, "text": "Buy %s (%d copper)" % [nm, price],
+				out.append({"id": "buy:" + id, "text": "Buy %s (%s)" % [nm, VoiceWords.money(price)],
 					"hint": MountData.line("shut_hint") if not awake else String(it.get("doc", "")), "enabled": awake and have >= price})
 	out.append({"id": "leave", "text": "Leave", "hint": "", "enabled": true})
 	return out
@@ -345,6 +346,7 @@ func strike_from_saddle(slot: int, args: Dictionary = {}) -> Dictionary:
 		mult = float(sr.get("speed_mult", 1.0)) * float(sr.get("elevation_mult", 1.0))
 		res["kind"] = "swing"
 		hb.stamina = maxf(0.0, hb.stamina - MountGear.rule("swing_stamina", 4.0))
+	mult *= float(rider_tree(_book(), slot)["dmg"])     # cloud SK: riding.mounted_dmg_mult
 	res["damage_mult"] = snappedf(mult, 0.001)
 	moveset["dmg_mult"] = float(moveset.get("dmg_mult", 1.0)) * mult
 	if not moveset.has("reach_total_m"):
@@ -372,7 +374,8 @@ func _on_rider_hit(info: Dictionary, slot: int) -> void:
 	if vm == null or not vm.is_mounted(slot) or not can_fight(slot):
 		return
 	var dmg := float(info.get("passed", info.get("damage", 0.0)))
-	var fc := MountGear.fall_check(fitted.get(slot, {}) as Dictionary, dmg, bool(info.get("heavy", false)))
+	var fc := MountGear.fall_check(fitted.get(slot, {}) as Dictionary, dmg, bool(info.get("heavy", false)),
+		float(rider_tree(_book(), slot)["seat"]))                   # cloud SK: riding.seat_add
 	last_fall = fc
 	if not bool(fc["thrown"]):
 		return
@@ -441,3 +444,19 @@ func apply_restored(slot: int, d: Dictionary) -> void:
 		if owns_item(slot, id):
 			fit(slot, id)
 	_apply_gear(slot)
+
+
+# ------------------------------------------------------------------ cloud SK: the riding tree
+
+func _book() -> SkillBook:
+	var sess := _session()
+	return SkillBook.of(sess) if sess != null else null
+
+
+## The rider's tree in the saddle: {fight (riding.saddle_fight: any saddle will do), dmg (riding.mounted_dmg_mult),
+## seat (riding.seat_add, added to MountGear.fall_check's seat)}; identity with no book or no perk.
+static func rider_tree(b: SkillBook, slot: int) -> Dictionary:
+	if b == null:
+		return {"fight": false, "dmg": 1.0, "seat": 0.0}
+	return {"fight": b.fx_on(slot, "riding.saddle_fight"), "dmg": b.fx(slot, "riding.mounted_dmg_mult"),
+		"seat": b.fx(slot, "riding.seat_add")}

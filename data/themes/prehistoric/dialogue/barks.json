@@ -5,7 +5,7 @@
   "doc": "The prehistoric theme's street barks, over the default theme's grammar (see greeting.json).",
   "symbols": {
     "bark.hawker": ["Fresh {offer.item}! Smoked this morning!", {"t": "Best flint this side of the ridge!", "tags": ["boastful"]}, {"t": "Trade! Hides for meat, meat for flint!", "tags": ["merry"]}, "Come, look, trade!", {"t": "Amber from the far shore! Fair trade!", "tags": ["sly"]}],
-    "bark.crier": ["Hear the drum! #news.item#", {"t": "The elders say: #procl.decree_short#", "tags": ["formal"]}, {"t": "News from the trail! #rumour.body.cap#", "tags": ["chatty"]}],
+    "bark.crier": ["Hear the drum! #news.item#", {"t": "The elders say: #procl.decree_short#", "tags": ["formal"]}, {"t": "News from the trail! #rumour.body.cap#", "tags": ["chatty"]}, {"t": "Listen, all! #news.item#", "tags": ["folksy"]}, {"t": "The runner is back. #rumour.body.cap#", "tags": ["calm"]}],
     "bark.guard.patrol": ["Move along.", {"t": "Keep the fire's peace.", "tags": ["formal"]}, {"t": "Quiet night. Too quiet. Wolves, maybe.", "tags": ["nervous"]}, {"t": "My feet are cold as river stones.", "tags": ["weary", "whimsy"]}, {"t": "Watch your bundles at the trading ground.", "tags": ["warm"]}]
   }
 }

@@ -163,9 +163,34 @@ DirectiveReject directive_check(const World& w, EntityId issuer, EntityId factio
 // count_fame = false: only office, crown, heir or a ruler/heir/noble/official role (the "station" of the person).
 bool directive_officer(const World& w, EntityId person, EntityId faction, bool count_fame = true);
 void apply_directive(World& w, const Command& c);
+// What a decree takes from the treasury when enacted (0: nothing at once); `host` gets the men it calls up. The one
+// price: apply_directive charges by it and the bindings quote it.
+fxl directive_cost(const World& w, EntityId faction, u8 kind, i64* host = nullptr);
+constexpr i64 HOST_MIN_TROOPS = 40;                                                    // fewer never take the field
+inline fxl host_cost(u32 troops) { return fxl_from_int(troops * 2); }                  // raising a host, coin a man
 // The instanced battle (apply.cpp, OP_P_BATTLE open/close; GAME_PLAN §4.5). Diagnostics reason = 200 + code.
 void apply_player_battle(World& w, const Command& c);
 void expire_directives(World& w, Tick t);
+// A ruler's war (cloud U, AUDIT_2 #1; players.cpp). Only realms in a war a directive declared are touched, so a world
+// without directives (every golden) is unchanged.
+struct WarTerms { DirectiveReject why = DR_OK; i64 amount = 0; EntityId town = 0; };
+i64 war_levy_estimate(const World& w, EntityId faction, bool defend = false);   // the host a war decree raises now (0: one is out)
+i64 war_upkeep_day(const World& w, EntityId faction);          // coin a day its host costs in a directive war
+i64 war_feed_need(const World& w, EntityId faction);           // treasury a second war needs (0: no war yet)
+i32 war_score(const World& w, EntityId a, EntityId b, i32* won = nullptr, i32* lost = nullptr, i32* took = nullptr, i32* gave = nullptr);
+bool directive_war(const World& w, EntityId a, EntityId b);    // a and b are at war and a decree of either began it
+WarTerms terms_check(const World& w, EntityId faction, u8 kind, EntityId enemy_town);
+bool war_host_holds(const World& w, const Party& army);        // a decree war's host waits at home until 08:00 next morning
+EntityId war_intercept(const World& w, const Party& army);     // the enemy host a defender marches to meet (0: none)
+Tick war_march_tick(const World& w, Tick since);                // the morning a decree war's hosts march
+i64 war_power(const World& w, EntityId faction);               // men under arms, else the men it could call out in defence
+// The neighbours who would answer a declaration together with `enemy` (at most politics.war_answer_max), and their men.
+std::vector<EntityId> war_answerers(const World& w, EntityId faction, EntityId enemy);
+i64 war_levy_cost(const World& w, EntityId faction, Tick since);   // coin its hosts cost to raise since then
+void war_answer(World& w, Tick t);                              // hourly, serial: at the march the neighbours' men join
+bool war_dictate(World& w, EntityId winner, EntityId loser, EventId cause);   // a peace under a player's walls (false: nothing left)
+void war_upkeep(World& w, Tick t);                              // daily, serial: the hosts of decree wars are paid
+void drop_war_directives(World& w, EntityId a, EntityId b);   // at the peace: the decree war between a and b ends
 // Tax at the collector (players.cpp, OP_P_TAX, §20.10). Diagnostics reason = 300 + TaxReject.
 TaxReject tax_check(const World& w, EntityId issuer, EntityId faction, i64 paid_cp, i64 outcome, EntityId settlement);
 void apply_player_tax(World& w, const Command& c);

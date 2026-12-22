@@ -184,6 +184,7 @@ static func pass_minutes(valley: Node, minutes: int) -> Dictionary:
 	var ch: Object = s.get(&"chronicle") as Object if s != null else null
 	if ch == null:
 		return {"ok": false, "advanced_min": 0}
+	ValleyPassage.finish(valley)          # hours still passing behind a card come first
 	var t0 := int(ch.call(&"get_tick"))
 	var now := visible_minute(valley)
 	if minutes <= 0:
@@ -198,7 +199,32 @@ static func pass_minutes(valley: Node, minutes: int) -> Dictionary:
 		else:
 			ch.call(&"run_to_tick", target)
 			s.call(&"sync_all")
-	var t1 := int(ch.call(&"get_tick"))
+	var t1 := _set_sky(valley, target)
+	return {"ok": true, "from_tick": t0, "to_tick": t1, "target_tick": target, "advanced_min": minutes}
+
+
+## pass_minutes in two halves, for ValleyPassage, which runs LivingClock.step_passage between them: the same target is
+## read here, the same sky and carry are set by `end_minutes`. {} when there is nothing to step (no living clock).
+static func begin_minutes(valley: Node, minutes: int) -> Dictionary:
+	var clock: Variant = valley.get(&"living_clock")
+	if minutes <= 0 or not (clock is LivingClock and is_instance_valid(clock)) or (clock as LivingClock).session == null \
+			or (clock as LivingClock).session.chronicle == null:
+		return {}
+	var target := visible_minute(valley) + minutes
+	(clock as LivingClock).begin_passage(target - int((clock as LivingClock).session.chronicle.call(&"get_tick")))
+	return {"clock": clock, "target_tick": target}
+
+
+static func end_minutes(valley: Node, move: Dictionary) -> void:
+	_set_sky(valley, int(move["target_tick"]))
+
+
+## The sky shows the minute `target`; what the Chronicle's whole steps did not take is owed on the clock. Returns the
+## Chronicle's tick.
+static func _set_sky(valley: Node, target: int) -> int:
+	var t1 := int(((valley.get(&"session") as Object).get(&"chronicle") as Object).call(&"get_tick"))
+	var clock: Variant = valley.get(&"living_clock")
+	var lc: LivingClock = clock as LivingClock if (clock is LivingClock and is_instance_valid(clock)) else null
 	var rig: Variant = valley.get(&"atmosphere_rig")
 	if rig is AtmosphereRig and is_instance_valid(rig):
 		var r := rig as AtmosphereRig
@@ -206,7 +232,7 @@ static func pass_minutes(valley: Node, minutes: int) -> Dictionary:
 		r.acknowledge_tick(t1)
 	if lc != null:
 		lc.set(&"_pending_minutes", float(clampi(target - t1, 0, maxi(lc.step_minutes - 1, 0))))
-	return {"ok": true, "from_tick": t0, "to_tick": t1, "target_tick": target, "advanced_min": minutes}
+	return t1
 
 
 ## The one-line hook in LivingValley._process.

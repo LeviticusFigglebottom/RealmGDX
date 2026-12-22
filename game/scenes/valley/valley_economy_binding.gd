@@ -185,9 +185,10 @@ func market_state() -> Dictionary:
 			"id": gid,
 			"label": String(r.get("label", gid.capitalize())),
 			"base_cp": int(ValleySurfaces.BASE_PRICES.get(gsn, 12)),
-			"price_cp": session.surfaces.buy_price(gsn) if session.surfaces != null else int(r.get("shop_buy_cp", 12)),
+			# cloud SK: the local slot's own prices (its trade perks), as the stall will charge and pay them.
+			"price_cp": session.surfaces.buy_price_for(_slot(), gsn) if session.surfaces != null else int(r.get("shop_buy_cp", 12)),
 			# WS5b: the stall's payout itself, so the Market page shows exactly what a sale pays (no 1 cp rounding gap).
-			"sell_cp": session.surfaces.sell_price(gsn) if session.surfaces != null else 0,
+			"sell_cp": session.surfaces.sell_price_for(_slot(), gsn) if session.surfaces != null else 0,
 			"index_ratio": float(r.get("index_ratio", 1.0)),
 			"stock": int((sm.get("stock", {}) as Dictionary).get(gsn, 0)),
 			# Lane M: the change since yesterday, the smoothed price and the Chronicle's reason (last_shock_event).
@@ -256,7 +257,7 @@ func _wire_market() -> void:
 	if sh == null:
 		return
 	# P1 perf: the Market page is built on first open; it is wired then (or now, if built).
-	sh.with_screen(&"market", func(s: Control) -> void: _wire_market_page(s as MarketScreen))
+	sh.with_screen(&"market", func(s: Control) -> void: _wire_market_page(s as MarketScreen), "wire")
 
 
 func _wire_market_page(ms: MarketScreen) -> void:
@@ -361,6 +362,7 @@ func after_world_ready() -> void:
 	ValleyFamily.of(host).build(host.get("world") as ValleyWorld)  # lane N family: courtship, the heir, pets, dice, the barrel
 	ValleyWeave.of(host).build(host.get("world") as ValleyWorld)  # lane N weave: the family at home, remarks, work as exertion
 	ValleyRest.of(host)  # lane N time: the wait key (rest_wait) and the Flagon asks before a room
+	ValleyBandView.of(host)  # lane N review: the band in words, aside from the one met, no follower's E in a fight
 	ArrivalCardT.of(host).call(&"watch", host.get("world"))  # b1 safety: the loading card over a long arrival hold
 	if session != null and session.purse != null:
 		session.purse.reconcile(_slot())
@@ -450,11 +452,17 @@ func _on_combat_hit(hit: Dictionary) -> void:
 			action = "heavy_hit"
 	var tk := String(hit.get("target_kind", ""))
 	var target_kind := "training_dummy" if tk == "dummy" else ("sparring_partner" if (tk == "duelist" or bool(hit.get("spar_yielded", false))) else "live_foe")
-	last_skill_use = record_use(slot, weapon_id, action, target_kind)
+	# Play review 24 (lane N fights): the foe and the game day bound the gain (WeaponSkills._bound_live_gain).
+	var day := int(session._current_chronicle_tick()) / 1440 if session.has_method(&"_current_chronicle_tick") else -1
+	var bound := {"target_id": String(hit.get("target_id", ""))}
+	if day >= 0:
+		bound["day"] = day
+	last_skill_use = record_use(slot, weapon_id, action, target_kind, bound)
 
 
 ## One weapon-skill use for `slot` (falls back to the weapon's family when the item table does not know its id).
-func record_use(slot: int, weapon_id: String, action: String, target_kind: String = "live_foe") -> Dictionary:
+## `bound`: WeaponSkills' optional target_id and day (one fight is not three levels).
+func record_use(slot: int, weapon_id: String, action: String, target_kind: String = "live_foe", bound: Dictionary = {}) -> Dictionary:
 	if session == null or session.progression == null:
 		return {"ok": false, "error": "no progression"}
 	var ws := session.progression.weapon_skills
@@ -462,7 +470,7 @@ func record_use(slot: int, weapon_id: String, action: String, target_kind: Strin
 	if ws.resolve_skill_family(key) == "":
 		var fb: Dictionary = WeaponLoadoutController.FALLBACK_WEAPONS.get(weapon_id, {})
 		key = String(fb.get("family", "blade"))
-	var res := ws.record_combat_use(slot, key, action, {"target_kind": target_kind})
+	var res := ws.record_combat_use(slot, key, action, bound.merged({"target_kind": target_kind}))
 	res["weapon"] = weapon_id
 	res["action_kind"] = action
 	return res
@@ -487,7 +495,7 @@ func award_bandit_loot(slot: int, drop: Dictionary) -> Dictionary:
 			out["weapon_name"] = it.display_name
 	var names: Array = got["names"]
 	var more := " and %d other things" % (names.size() - 2) if names.size() > 3 else ""
-	out["line"] = "You take %d copper, %s%s." % [int(got["coin_cp"]), ", ".join(PackedStringArray(names.slice(0, 2 if more != "" else 3))), more] if not names.is_empty() else "You take %d copper." % int(got["coin_cp"])
+	out["line"] = "You take %s, %s%s." % [VoiceWords.money(int(got["coin_cp"])), ", ".join(PackedStringArray(names.slice(0, 2 if more != "" else 3))), more] if not names.is_empty() else "You take %s." % VoiceWords.money(int(got["coin_cp"]))
 	last_loot_award = out.duplicate(true)
 	return out
 
@@ -725,12 +733,12 @@ func _outcome_line(out: Dictionary) -> String:
 		"escort_started":
 			return "Stay beside the cart. They will pay when the road is safe."
 		"escort_completed":
-			return "The carters press %d copper into your hand and wish you dry boots." % int(out.get("fee_cp", 0))
+			return "The carters press %s into your hand and wish you dry boots." % VoiceWords.money(int(out.get("fee_cp", 0)))
 		"escort_abandoned":
 			return "You fell too far behind. The caravan goes on without you."
 		"raid_plundered":
 			var loot: Dictionary = out.get("loot", {})
-			return "You took %d copper and what the cart carried. The guards fled to raise the hue and cry." % int(loot.get("coin_cp", 0))
+			return "You took %s and what the cart carried. The guards fled to raise the hue and cry." % VoiceWords.money(int(loot.get("coin_cp", 0)))
 		"raid_repelled":
 			return "The guards closed ranks and beat you back. You are bleeding, and they know your face."
 	return ""

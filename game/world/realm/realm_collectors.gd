@@ -33,6 +33,7 @@ extends RefCounted
 ## player singleton; no randf: names and picks are RealmRng counter draws keyed by world seed, realm and day.
 ## GameSession subsystem `realm_collectors` (NOTB, mixed): shared section the visit/refugees, each slot its dues.
 
+const ValleyNames := preload("res://people/valley_names.gd")
 const SUB_NAME := "realm_collectors"
 const SCHEMA_VERSION := 1
 const TICKS_PER_DAY := 1440
@@ -326,7 +327,7 @@ func _pick_official(rid: int, day: int) -> Dictionary:
 		return {"name": String(p2.get("name", "")), "id": int(p2.get("id", 0)), "role": String(p2.get("role", ""))}
 	var cul := String(session.call(&"settlement_culture", _valley_sid())) if session.has_method(&"settlement_culture") else "hearthfolk"
 	var ent := (rid & 0xFFFFFF) * 977 + day
-	var nm := "%s %s %s" % [String(tc.get("fallback_title", "Reeve")), SettlementPeople._name(cul, "given_m", _seed() ^ SALT_COLLECTOR, ent),
+	var nm := "%s %s %s" % [String(tc.get("fallback_title", "Reeve")), _free_given(cul, "given_m", _seed() ^ SALT_COLLECTOR, ent, []),
 		SettlementPeople._name(cul, "family", _seed() ^ SALT_COLLECTOR, ent + 50000)]
 	return {"name": nm, "id": 0, "role": "reeve"}
 
@@ -862,7 +863,7 @@ func refugees_arrive(hid: String, tpl: String, from_sid: int, vars: Dictionary, 
 	for i in n:
 		var ent := key * 7 + i
 		var f := RealmRng.draw_chance(_seed(), ent, RealmRng.STREAM_GEN_NAME, SALT_REFUGEE & 0xFFFF, 0, 0.5)
-		var nm := "%s %s" % [SettlementPeople._name(cul, "given_f" if f else "given_m", _seed() ^ SALT_REFUGEE, ent),
+		var nm := "%s %s" % [_free_given(cul, "given_f" if f else "given_m", _seed() ^ SALT_REFUGEE, ent, names),
 			SettlementPeople._name(cul, "family", _seed() ^ SALT_REFUGEE, ent + 70000)]
 		names.append(nm)
 		sexes.append("f" if f else "m")
@@ -1208,6 +1209,22 @@ func _line(k: String) -> String:
 
 func _rumour_line(k: String) -> String:
 	return String((_texts().get("rumours", {}) as Dictionary).get(k, k))
+
+
+## A generated given name for someone who walks into the valley (a collector, a refugee): never a hand-written valley
+## person's first name nor the first name of anyone in `others` (full names). Deterministic: the grammar is asked
+## again at the next entity until a free name comes (at most 16 tries; then the last answer stands).
+func _free_given(cul: String, rule: String, seed_v: int, ent: int, others: Array) -> String:
+	var taken: Dictionary = ValleyNames.hand_first_names()
+	var used: Dictionary = {}
+	for o_v: Variant in others:
+		used[ValleyNames.first_of(String(o_v))] = true
+	var g := ""
+	for k in 16:
+		g = SettlementPeople._name(cul, rule, seed_v, ent + k * 1000003)
+		if not taken.has(g) and not used.has(g):
+			return g
+	return g
 
 
 func _road_name(id: String) -> String:

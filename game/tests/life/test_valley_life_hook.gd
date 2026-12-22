@@ -17,7 +17,7 @@ class Probe extends RefCounted:
 	func interact_candidates(_lv: Node, _pos: Vector3, _fwd: Vector3) -> Array:
 		return [{"id": "probe:post", "pos": at, "reach": 2.5, "fixed": true}]
 	func interact_prompt(_lv: Node, _t: Dictionary) -> String:
-		return "[E] Read the probe post"
+		return "[@interact] Read the probe post"
 	func use_interact_target(_lv: Node, _t: Dictionary) -> bool:
 		used += 1
 		return true
@@ -50,7 +50,7 @@ func _run() -> void:
 	var t := v.interact_target()
 	_gate("LH1", String(t.get("kind", "")) == ValleyLife.KIND and String(t.get("provider", "")) == "probe",
 		"the provider's post is what the interact key would use", str(t.get("id", "")))
-	_gate("LH2", LJ.prompt(v) == "[E] Read the probe post", "the HUD prompt names it", LJ.prompt(v))
+	_gate("LH2", LJ.prompt(v) == "[@interact] Read the probe post", "the HUD prompt names it", LJ.prompt(v))
 	await LJ.press(self, v, &"interact")
 	_gate("LH3", p.used == 1, "pressing interact uses it once", "used=%d" % p.used)
 	var forged := {"kind": ValleyLife.KIND, "provider": "nobody", "id": "x"}

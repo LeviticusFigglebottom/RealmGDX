@@ -150,8 +150,34 @@ func _run() -> void:
 	var r2 := desk.issue(0, "raise_taxes")
 	u.check(not bool(r2["ok"]) and String(r2["reason"]) == "active", "the desk refuses it: a decree of this kind already holds", r2)
 
+	# ---- cloud W (AUDIT_2 lord R3-L2): the card's price in numbers is what the treasury then pays ----
+	var rx := RegEx.create_from_string("Price: (\\d+) (?:coin|from the treasury)")
+	for id: String in ["build_wall", "muster"]:
+		var row := {}
+		for o: Dictionary in desk.options(0):
+			if String(o["id"]) == id:
+				row = o
+		var m := rx.search(String(row.get("hint", "")))
+		var was := desk.realm_state(0)
+		if id == "muster" and (int(was.get("army_troops", 0)) > 0 or desk.muster_men(0) < DirectiveDesk.HOST_MIN_MEN):
+			u.check(m == null and String(row["hint"]).contains("no coin now"), "a muster that costs nothing says so", row["hint"])
+			continue
+		if not bool(row.get("enabled", false)):
+			u.check(String(row.get("reason", "")) in ["treasury", "walls_max", "bad_settlement"], "%s is shut for a reason of the realm's" % id, row)
+			continue
+		var res := desk.issue(0, id)
+		var paid := float(was["treasury"]) - float(desk.realm_state(0)["treasury"])
+		u.check(m != null and bool(res["ok"]) and absf(paid - float(m.get_string(1) if m != null else "0")) <= 2.0 and paid > 0.0,
+			"%s: the treasury pays the price on the card" % id, "%s; paid %.1f" % [String(row["hint"]), paid])
+	for o2: Dictionary in desk.options(0):
+		if String(o2["id"]) == "lower_taxes":
+			var told := RegEx.create_from_string("to ([0-9.]+) in the hundred").search(String(o2["hint"]))
+			desk.issue(0, "lower_taxes")
+			var rate := float(desk.realm_state(0)["tax_rate"]) * 100.0
+			u.check(told != null and absf(rate - float(told.get_string(1) if told != null else "-9")) <= 0.06, "Lower the taxes: the rate is the one the card named", "%s; now %.3f" % [o2["hint"], rate])
+
 	# ---- a month on: the treasury has gathered the higher tax ----
-	var t0 := float(after.get("treasury", 0.0))
+	var t0 := float(desk.realm_state(0).get("treasury", 0.0))
 	ch.call(&"advance_days", 32)
 	var later := desk.realm_state(0)
 	u.check(float(later.get("treasury", 0.0)) != t0, "a month on the treasury has moved (income at the raised rate)",

@@ -42,6 +42,12 @@ var coin_word := "crowns"
 ## {settlement, goods: [{good, now_cp, base_cp, delta_pct, band, cause_kind, cause_place}], mover, cheap_good,
 ## dear_place, dear_place_pays_more}). Unset (the inn, headless tests without a Chronicle): the people's own facts.
 var price_board_fn: Callable = Callable()
+## Cloud SK: the skill book whose charm perks act on talk (set by the walked valley's presence hooks; null at the
+## inn and in headless tests: every number then stays the default). Read per speaker's slot (`store.slot_of`).
+var skill_book: SkillBook = null
+## Cloud SK: the newest Charm/Bribe/Threaten try ({seq, verb, ok, npc, player, p}), for learning by doing.
+var last_attitude: Dictionary = {}
+var attitude_seq := 0
 ## (player_id, cause) -> int: the fine the arrest card asks, when a host keeps a charge sheet (the valley's law asks
 ## for every charge it holds, not only the warrant's own crime). Unset: arrest_fine(cause).
 var arrest_fine_fn: Callable = Callable()
@@ -440,8 +446,13 @@ func _choose(player_id: int, npc: int, choice: String) -> Dictionary:
 				"rumours":
 					_topic_rumours(player_id, npc, c, sess, lines)
 				"people":
-					return _resp(player_id, npc, [{"who": npc, "text": _say(c, "rumour.intro", _seed(npc, "people_intro"), player_id, {"transforms": false}), "kind": "topic"}],
-						_people_menu(npc, c))
+					# Play review item 17: the intro ("I don't gossip. But since you asked...") is followed by the
+					# gossip itself, about a real person the speaker knows of, and the menu names the others.
+					var pl: Array = [{"who": npc, "text": _say(c, "rumour.intro", _seed(npc, "people_intro"), player_id, {"transforms": false}), "kind": "topic"}]
+					var who := _people_known(npc, c)
+					if not who.is_empty():
+						_topic_person(player_id, npc, int(who[0]), c, pl, true)
+					return _resp(player_id, npc, pl, _people_menu(npc, c, who.slice(1)))
 				"self":
 					_topic_self(player_id, npc, c, lines)
 				"smalltalk":
@@ -522,38 +533,77 @@ func _topic_rumours(player_id: int, npc: int, c: Dictionary, sess: Dictionary, l
 		_line(lines, npc, _say(c, "rumour.none", _seed(npc, "rumour_none"), player_id), "topic")
 
 
-func _people_menu(npc: int, c: Dictionary) -> Array:
-	var rs: Array = store.relationships(npc).filter(func(r): return not store.is_player(int(r.to)))
+## Who the speaker can talk about, the most worth telling first (play review item 17): the people they hold an edge to
+## (by how strongly and how well they know them), then, when those are few, the town's others the speaker has only
+## heard of, the most talked-about nature first (the strongest trait). Living, not players, not the speaker; at most 6.
+func _people_known(npc: int, _c: Dictionary) -> Array:
+	var rs: Array = []
+	for r: Dictionary in store.relationships(npc):
+		var to := int(r.to)
+		if not store.is_player(to) and store.persons.has(to) and (int(store.persons[to].flags) & E.P_ALIVE) != 0:
+			rs.append(r)
 	rs.sort_custom(func(a, b):
 		var va := absi(int(a.opinion)) * int(a.familiarity)
 		var vb := absi(int(b.opinion)) * int(b.familiarity)
 		return va > vb if va != vb else int(a.to) < int(b.to))
-	var m: Array = []
+	var out: Array = []
 	for r in rs.slice(0, 6):
-		m.append({"id": "people:%d" % int(r.to), "label": store.display_name(int(r.to))})
+		out.append(int(r.to))
+	if out.size() >= 3:
+		return out
+	var town: Array = []
+	for id: int in store.persons.keys():
+		var p: Dictionary = store.persons[id]
+		if id == npc or out.has(id) or store.is_player(id) or (int(p.flags) & E.P_ALIVE) == 0:
+			continue
+		var best := 0
+		for tv in (p.get("traits", []) as Array):
+			best = maxi(best, absi(int(tv)))
+		town.append([best, R.mix64(npc ^ (id << 3)) & 0xFFFF, id])
+	town.sort_custom(func(a, b): return a[0] > b[0] if a[0] != b[0] else (a[1] < b[1] if a[1] != b[1] else a[2] < b[2]))
+	for t in town:
+		if out.size() >= 6:
+			break
+		out.append(int(t[2]))
+	return out
+
+
+func _people_menu(npc: int, c: Dictionary, who: Array = []) -> Array:
+	if who.is_empty():
+		who = _people_known(npc, c)
+	var m: Array = []
+	for id in who.slice(0, 5):
+		m.append({"id": "people:%d" % int(id), "label": store.display_name(int(id))})
+	m.append({"id": "topic:menu", "label": _label(c, "menu.back", "Ask about something else.")})
 	m.append({"id": "farewell", "label": _label(c, "menu.farewell", "Farewell")})
 	return m
 
 
-func _topic_person(player_id: int, npc: int, subj: int, c: Dictionary, lines: Array) -> void:
+## One line about `subj` in the speaker's voice: by their bond, or their opinion; someone the speaker holds no edge to
+## is spoken of by what the town says of their nature (the trait gossip), or else as a stranger. `gossip`: the opening
+## line of "Tell me about someone", so the town's talk of a nature is preferred to "Can't say I know them well".
+func _topic_person(player_id: int, npc: int, subj: int, c: Dictionary, lines: Array, gossip: bool = false) -> void:
 	c.subject = Ctx.subject(store, npc, subj)
 	var sym := ""
 	var bond := String(c.subject.bond)
 	var by_bond: Dictionary = {"spouse": "people.spouse", "kin": "people.kin", "lover": "people.lover", "rival": "people.rival",
 		"mentor": "people.mentor", "debt": "people.debt", "liege": "people.liege", "oath": "people.oath"}
+	var known: bool = not (store.rel(npc, subj) as Dictionary).is_empty()
 	if bond != "" and by_bond.has(bond):
 		sym = by_bond[bond]
 	elif int(c.subject.opinion) >= 30:
 		sym = "people.likes"
 	elif int(c.subject.opinion) <= -30:
 		sym = "people.dislikes"
+	elif (not known or gossip) and String(c.subject.pole) != "":
+		sym = "people.trait_gossip"
 	else:
 		sym = "people.neutral"
 	# A secret lover is not discussed as a lover with strangers.
 	if bond == "lover" and "secret(lover)" in c.speaker.quirks and int(c.rel.familiarity) < 160:
 		sym = "people.likes"
-	_line(lines, npc, _say(c, sym, _seed(npc, "people", subj), player_id), "topic")
-	if int(store.rel(npc, subj).get("familiarity", 0)) >= 120 and String(c.subject.pole) != "":
+	_line(lines, npc, _say(c, sym, _seed(npc, "people", subj), player_id, {"quirk_tics": false} if sym == "people.trait_gossip" else {}), "topic")
+	if sym != "people.trait_gossip" and int(store.rel(npc, subj).get("familiarity", 0)) >= 120 and String(c.subject.pole) != "":
 		_line(lines, npc, _say(c, "people.trait_gossip", _seed(npc, "pole", subj), player_id, {"quirk_tics": false}), "topic")
 
 
@@ -771,7 +821,20 @@ func _term(expr: String, vars: Dictionary, c: Dictionary) -> float:
 func attitude_p(verb: String, player_id: int, npc: int, c: Dictionary, extra: Dictionary = {}) -> float:
 	var s := attitude_score(verb, player_id, npc, c, extra)
 	var diff := maxf(float(store.knob("dialogue.persuasion_difficulty", 1.0)), 0.01)
-	return clampf(clampf(0.5 + s / 200.0, 0.03, 0.97) / diff, 0.0, 1.0)
+	var p := clampf(clampf(0.5 + s / 200.0, 0.03, 0.97) / diff, 0.0, 1.0)
+	# cloud SK: a charm perk adds to the chance of its own verb (never past 0.97 unless it already was).
+	var add := sk_fx(player_id, "charm.persuade_add", 0.0) if verb == "charm" else (sk_fx(player_id, "charm.threaten_add", 0.0) if verb == "threaten" else 0.0)
+	if add > 0.0:
+		p = clampf(p + add, 0.0, maxf(p, 0.97))
+	return p
+
+
+## Cloud SK: a skill-tree key's value for the slot of Person `player_id` (`ident` without a book or a slot).
+func sk_fx(player_id: int, key: String, ident: float) -> float:
+	if skill_book == null:
+		return ident
+	var sl := int(store.slot_of(player_id)) if store.has_method(&"slot_of") else -1
+	return skill_book.fx(sl, key) if sl >= 0 and skill_book.has_slot(sl) else ident
 
 
 func _witnesses(agent: int, target: int) -> Array:
@@ -795,12 +858,14 @@ func _attitude(player_id: int, npc: int, verb: String, c: Dictionary, sess: Dict
 	var income := maxf(float(store.persons[npc].wealth) / 65536.0 / 30.0, 0.5)
 	var p := attitude_p(verb, player_id, npc, c, {"r": coin / income})
 	var ok := roll < p
+	attitude_seq += 1   # cloud SK: learning by doing reads the newest try
+	last_attitude = {"seq": attitude_seq, "verb": verb, "ok": ok, "npc": npc, "player": player_id, "p": p}
 	var pol := func(name: String) -> int: return grammar.pole_value(c, name)
 	match verb:
 		"charm":
 			if ok:
 				_line(lines, npc, _say(c, "attitude.charm.ok", _seed(npc, "charm_ok", int(sess.turn)), player_id), "attitude")
-				_converse(player_id, npc, 4, 40 + 40 * 30 / 100)
+				_converse(player_id, npc, 4, roundi(float(40 + 40 * 30 / 100) * sk_fx(player_id, "charm.opinion_mult", 1.0)))  # cloud SK
 			else:
 				var sym := "attitude.charm.seen_through" if pol.call("honest") >= 40 else "attitude.charm.fail"
 				if roll > 0.95 and pol.call("cruel") >= 40:
@@ -809,6 +874,7 @@ func _attitude(player_id: int, npc: int, verb: String, c: Dictionary, sess: Dict
 				_converse(player_id, npc, 2, -50)
 		"bribe":
 			if int(store.persons[player_id].wealth) < coin * E.FX_ONE:
+				last_attitude["ok"] = false   # cloud SK: no coin, no try
 				_line(lines, npc, _say(c, "haggle.no_coin", _seed(npc, "nocoin"), player_id), "attitude")
 				return false
 			if ok:
@@ -844,7 +910,7 @@ func _attitude(player_id: int, npc: int, verb: String, c: Dictionary, sess: Dict
 				return true
 	if not ok:
 		sess.strikes = int(sess.strikes) + 1
-		if int(sess.strikes) >= int(attitudes.get("strikes", {}).get("max", 3)):
+		if int(sess.strikes) >= int(attitudes.get("strikes", {}).get("max", 3)) + int(sk_fx(player_id, "charm.patience_add", 0.0)):  # cloud SK
 			c.refusal = {"reason": "fed_up"}
 			_line(lines, npc, _say(c, "refusal.fed_up", _seed(npc, "fed_up"), player_id), "refusal")
 			return true

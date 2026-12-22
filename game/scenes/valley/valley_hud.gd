@@ -298,7 +298,7 @@ func is_prompt_visible() -> bool:
 	return _prompt_panel != null and _prompt_panel.visible
 
 
-## The prompt as it was given, key marker included (for example "[E] Talk to Marta").
+## The prompt as it was given, action marker included (for example "[@interact] Talk to Marta").
 func prompt_text() -> String:
 	return _prompt_text
 
@@ -428,7 +428,9 @@ func clear_prompt() -> void:
 	_apply_prompt("")
 
 
-## Splits "[E] Talk to Marta" into the key cap and the words.
+var _prompt_epoch := 0
+
+## Splits "[@interact] Talk to Marta" into the key cap (the key or pad button bound now) and the words.
 func _apply_prompt(raw: String) -> void:
 	_prompt_text = raw.strip_edges()
 	if _prompt_lbl != null:
@@ -439,9 +441,16 @@ func _apply_prompt(raw: String) -> void:
 			if close > 1:
 				# The marker names an action ("[E]" is interact, "[@call_horse]" any action): the cap shows the key
 				# the player has bound to it, never the marker's letter.
-				key = _KeyCapKit.marker_cap(words.substr(1, close - 1), _KeyCapKit.pad_connected())
+				var mk := words.substr(1, close - 1).strip_edges()
+				key = _KeyCapKit.marker_cap(mk, _KeyCapKit.pad_connected(active_slot))
+				if key == mk and mk.begins_with("@"):      # unbound: a readable "(unbound: Interact)", never the id
+					key = InputPrompt.key_for(StringName(mk.substr(1)), active_slot)
+				InputPrompt.watch(StringName(mk.substr(1)) if mk.begins_with("@") else _KeyCapKit.LEGACY_MARKERS.get(mk, &"interact"))
+				# A mouse button is said in words: this HUD's cap draws no mouse ("@mouse_right").
+				key = String(_KeyCapKit.MOUSE_WORDS.get(key, key))
 				words = words.substr(close + 1).strip_edges()
-		_prompt_lbl.text = words
+		_prompt_lbl.text = InputPrompt.fill(words)   # a marker later in the words ("press [@jump] to...") too
+		_prompt_epoch = InputPrompt.epoch()
 		_prompt_lbl.tooltip_text = _prompt_text
 		_prompt_key.set_key(key)
 		_prompt_key.visible = key != ""
@@ -850,7 +859,7 @@ var _toast_dur := 0.0
 func show_toast(msg: String, duration := 3.5) -> void:
 	if _status_toast_panel == null:
 		return
-	var text := msg.strip_edges()
+	var text := InputPrompt.fill(msg.strip_edges())   # "[@interact]" in a toast reads as the key or pad button now
 	toasts_shown += 1
 	var unread := _status_toast_timer > 0.0 and _toast_dur - _status_toast_timer < TOAST_READ_S
 	if unread and text != "" and not _status_toast_lbl.text.split("\n").has(text):
@@ -941,6 +950,9 @@ func tick_hud_effects(dt: float) -> void:
 
 func _process(dt: float) -> void:
 	tick_hud_effects(dt)
+	# A remap or a pad press while a prompt is up: its key cap and words follow at once (InputPrompt.epoch).
+	if _prompt_text != "" and InputPrompt.epoch() != _prompt_epoch:
+		_apply_prompt(_prompt_text)
 	_sync_compass_and_prompt_from_parent()
 	_update_lock_marker()
 
@@ -1057,7 +1069,7 @@ func _resolve_parent_proximity_prompt(parent_scene: Node, player_pos: Vector3) -
 				var d := float(near_st.get("distance_m", 99.0))
 				if d <= best_d:
 					best_d = d
-					best_txt = "[E] Use %s" % String(near_st.get("short_label", "Station"))
+					best_txt = "[@interact] Use %s" % String(near_st.get("short_label", "Station"))
 
 		var enc_v: Variant = parent_scene.get("road_encounters")
 		if enc_v != null and is_instance_valid(enc_v) and enc_v.has_method(&"find_nearest_encounter"):
@@ -1066,7 +1078,7 @@ func _resolve_parent_proximity_prompt(parent_scene: Node, player_pos: Vector3) -
 				var d := float(near_enc.get("distance_m", 99.0))
 				if d <= best_d:
 					best_d = d
-					best_txt = "[E] Speak with %s" % String(near_enc.get("short_label", "Traveller"))
+					best_txt = "[@interact] Speak with %s" % String(near_enc.get("short_label", "Traveller"))
 
 		var wild_v: Variant = parent_scene.get("wilderness_sites")
 		if wild_v != null and is_instance_valid(wild_v) and wild_v.has_method(&"find_nearest_site"):
@@ -1075,7 +1087,7 @@ func _resolve_parent_proximity_prompt(parent_scene: Node, player_pos: Vector3) -
 				var d := float(near_w.get("distance_m", 99.0))
 				if d <= best_d:
 					best_d = d
-					best_txt = "[E] Inspect %s" % String(near_w.get("short_label", "Landmark"))
+					best_txt = "[@interact] Inspect %s" % String(near_w.get("short_label", "Landmark"))
 
 		var ws_v: Variant = parent_scene.get("pillar_hub")
 		if ws_v != null and is_instance_valid(ws_v) and ws_v.has_method(&"find_nearest_waystone"):
@@ -1084,7 +1096,7 @@ func _resolve_parent_proximity_prompt(parent_scene: Node, player_pos: Vector3) -
 				var d := float(near_ws.get("distance_m", 99.0))
 				if d <= best_d:
 					best_d = d
-					best_txt = "[E] Inspect %s" % String(near_ws.get("short_label", "Notice-Post"))
+					best_txt = "[@interact] Inspect %s" % String(near_ws.get("short_label", "Notice-Post"))
 
 	# The old Flagon/smithy/barrow uses: the scene's own table (LivingValley.legacy_use), the one the key acts by.
 	if parent_scene.has_method(&"legacy_use"):
@@ -1809,11 +1821,11 @@ func _refresh_map_modal(session: ValleySession) -> void:
 		var pb := session.price_board(session.active_settlement_id)
 		var mlines: PackedStringArray = []
 		for r: Dictionary in pb.get("goods", []).slice(0, 5):
-			mlines.append("• %s — Buy %d cp / Sell %d cp (%s)" % [
+			mlines.append("• %s — buy at %s, sell at %s (%s)" % [
 				String(r["label"]),
-				int(r["shop_buy_cp"]),
-				int(r["shop_sell_cp"]),
-				String(r["band"]).capitalize(),
+				VoiceWords.money(int(r["shop_buy_cp"])),
+				VoiceWords.money(int(r["shop_sell_cp"])),
+				String(r["band"]),
 			])
 		_map_market_lbl.text = "\n".join(mlines) if not mlines.is_empty() else "Market prices unavailable."
 
@@ -1854,25 +1866,50 @@ func _draw_valley_map() -> void:
 	var font := ThemeDB.fallback_font
 	_map_canvas.draw_string(font, Vector2(14, 24), "", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.96, 0.86, 0.62))
 
+	# Colour is never the only sign (CONTROLS_WORDS.md): a hamlet in trouble carries a cross and says why, a dungeon
+	# is a diamond where other places are squares, a caravan a triangle.
 	for h: Dictionary in vm.hamlets:
 		var pt: Vector2 = to_px.call(h["pos_m"])
-		var fam := bool(h["famine"])
-		var burn := bool(h["burned_granary"])
-		var col := Color(0.92, 0.28, 0.22) if (fam or burn) else Color(0.38, 0.78, 0.44)
-		_map_canvas.draw_circle(pt, 11.0, col)
+		var hm := map_hamlet_mark(h)
+		_map_canvas.draw_circle(pt, 11.0, hm["color"])
 		_map_canvas.draw_circle(pt, 11.0, Color(0.96, 0.90, 0.74), false, 2.0)
+		if String(hm["shape"]) == "cross":
+			var ink := Color(0.98, 0.95, 0.86)
+			_map_canvas.draw_line(pt + Vector2(-5, -5), pt + Vector2(5, 5), ink, 2.5)
+			_map_canvas.draw_line(pt + Vector2(5, -5), pt + Vector2(-5, 5), ink, 2.5)
 		var lbl := "%s (%s)" % [String(h["name"]), String(h["biome"]).replace("_", " ").capitalize()]
+		if String(hm["word"]) != "":
+			lbl += " · " + String(hm["word"])
 		_map_canvas.draw_string(font, pt + Vector2(-58, -16), lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.96, 0.94, 0.86))
 
 	for z: Dictionary in vm.zones:
 		var pt: Vector2 = to_px.call(z["pos_m"])
-		var zcol := Color(0.66, 0.42, 0.88) if String(z["kind"]) == "dungeon" else Color(0.28, 0.76, 0.62)
-		_map_canvas.draw_rect(Rect2(pt - Vector2(8, 8), Vector2(16, 16)), zcol)
+		var zm := map_zone_mark(z)
+		if String(zm["shape"]) == "diamond":
+			_map_canvas.draw_colored_polygon(PackedVector2Array([pt + Vector2(0, -10), pt + Vector2(10, 0), pt + Vector2(0, 10), pt + Vector2(-10, 0)]), zm["color"])
+		else:
+			_map_canvas.draw_rect(Rect2(pt - Vector2(8, 8), Vector2(16, 16)), zm["color"])
 		_map_canvas.draw_string(font, pt + Vector2(-48, 22), String(z["name"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.84, 0.88, 0.96))
 
 	for c: Dictionary in vm.active_road_caravans(8):
 		var pt: Vector2 = to_px.call(c["pos_m"])
-		_map_canvas.draw_circle(pt, 5.5, Color(0.98, 0.82, 0.26))
+		_map_canvas.draw_colored_polygon(PackedVector2Array([pt + Vector2(0, -6.5), pt + Vector2(6, 5), pt + Vector2(-6, 5)]), Color(0.98, 0.82, 0.26))
+
+
+## A hamlet's mark on the valley map: {color, shape ("ring" | "cross"), word ("" | why it is in trouble)}.
+static func map_hamlet_mark(h: Dictionary) -> Dictionary:
+	var fam := bool(h.get("famine", false))
+	var burn := bool(h.get("burned_granary", false))
+	if fam or burn:
+		return {"color": Color(0.92, 0.28, 0.22), "shape": "cross", "word": "famine" if fam else "granary burned"}
+	return {"color": Color(0.38, 0.78, 0.44), "shape": "ring", "word": ""}
+
+
+## A zone's mark on the valley map: {color, shape ("diamond" for a dungeon | "square")}.
+static func map_zone_mark(z: Dictionary) -> Dictionary:
+	if String(z.get("kind", "")) == "dungeon":
+		return {"color": Color(0.66, 0.42, 0.88), "shape": "diamond"}
+	return {"color": Color(0.28, 0.76, 0.62), "shape": "square"}
 
 
 

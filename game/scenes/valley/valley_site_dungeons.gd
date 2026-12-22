@@ -832,15 +832,15 @@ func use_prompt(slot: int, u: Dictionary) -> String:
 		return (slots[slot].boss as DbBossLive).prompt(String(u.id).substr(2))   # cloud DB
 	if String(u.kind) == "link":
 		var t := link_target(slot, String(u.id))
-		return "[E] %s to level %d" % ["Climb" if int(t.get("level", 0)) < int(slots[slot].level) else "Go down", int(t.get("level", 0)) + 1]
+		return "[@interact] %s to level %d" % ["Climb" if int(t.get("level", 0)) < int(slots[slot].level) else "Go down", int(t.get("level", 0)) + 1]
 	match String(u.id).split(":", true, 1)[0]:
-		"key": return "[E] Take it"
-		"lock": return "[E] Try the lock"
-		"secret": return "[E] Search the wall"
-		"oneway": return "[E] Work the door"
-		"reward": return "[E] Open it"
-		"trap": return "[E] Make it safe"
-	return "[E] Use"
+		"key": return "[@interact] Take it"
+		"lock": return "[@interact] Try the lock"
+		"secret": return "[@interact] Search the wall"
+		"oneway": return "[@interact] Work the door"
+		"reward": return "[@interact] Open it"
+		"trap": return "[@interact] Make it safe"
+	return "[@interact] Use"
 
 
 # ------------------------------------------------------------------ play

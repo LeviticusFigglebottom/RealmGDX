@@ -1,0 +1,91 @@
+{
+  "schema": "realm-theme-skill-tree/1",
+  "theme": "fantasy",
+  "skill": {
+    "name": "Polearms",
+    "doc": "Spears, halberds and staff weapons: reach, a point that keeps foes off, and the line held together.",
+    "work": "polearm work"
+  },
+  "perks": {
+    "polearm_1a": {
+      "name": "Long Grip",
+      "doc": "The spearman's reach: 0.25 m farther and a little less stamina a thrust."
+    },
+    "polearm_1b": {
+      "name": "Keep Them Off",
+      "doc": "Every blow that lands drives the foe 0.45 m back: hold him at the point."
+    },
+    "polearm_2a": {
+      "name": "Hold the Line",
+      "doc": "A braced point: your polearm breaks 25% more poise."
+    },
+    "polearm_2b": {
+      "name": "Short Grip",
+      "doc": "Choke up on the haft: a foe inside a metre takes 80% of your blow instead of half."
+    },
+    "polearm_3a": {
+      "name": "Vaulter",
+      "doc": "The haft goes farther: 0.3 m more reach."
+    },
+    "polearm_3b": {
+      "name": "Reaching Point",
+      "doc": "0.15 m more reach with a polearm."
+    },
+    "polearm_4a": {
+      "name": "Skewer",
+      "doc": "A heavy thrust goes deep: +0.25 armour pierce, 0.15 m reach, 20% more poise broken."
+    },
+    "polearm_4b": {
+      "name": "Pike Drill",
+      "doc": "Leader's: members of your war band who fight with spears and halberds hit 15% harder."
+    },
+    "polearm_5a": {
+      "name": "Economy of Motion",
+      "doc": "Polearm swings and thrusts cost 15% less stamina."
+    },
+    "polearm_5b": {
+      "name": "Driving Thrust",
+      "doc": "Every polearm blow does 12% more damage."
+    },
+    "polearm_6a": {
+      "name": "Pinning Point",
+      "doc": "A foe your polearm staggers reels 0.3 s longer."
+    },
+    "polearm_6b": {
+      "name": "Haft Parry",
+      "doc": "After a parry you have 0.35 s longer to answer."
+    },
+    "polearm_7a": {
+      "name": "Fence of Points",
+      "doc": "Blows drive the foe 0.3 m back and you reach 0.1 m farther."
+    },
+    "polearm_7b": {
+      "name": "Butt and Blade",
+      "doc": "Close in, the butt-spike works: point-blank blows hit 20% harder and break 20% more poise."
+    },
+    "polearm_8a": {
+      "name": "Hedgehog",
+      "doc": "Leader's: your war band's spearmen hit 12% harder."
+    },
+    "polearm_8b": {
+      "name": "Clear the Point",
+      "doc": "Felling a foe with a polearm gives you back 15 stamina."
+    },
+    "polearm_9a": {
+      "name": "Bodkin Point",
+      "doc": "+0.12 armour pierce."
+    },
+    "polearm_9b": {
+      "name": "Halberd's Beak",
+      "doc": "Your heavy attack with a polearm breaks a raised guard."
+    },
+    "polearm_10a": {
+      "name": "Master of the Field",
+      "doc": "15% more damage and 0.12 m more reach with a polearm."
+    },
+    "polearm_10b": {
+      "name": "Wall of Spears",
+      "doc": "Leader's: your war band's spearmen hit 20% harder."
+    }
+  }
+}

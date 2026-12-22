@@ -6,9 +6,9 @@
  "generic": {
   "title_unnamed": "the {body} of {place}",
   "known_intro": "You remember what you were told: {known}",
-  "record_prompt": "[E] Read {what}",
-  "survivor_prompt": "[E] Hear {who} out",
-  "anchor_prompt": "[E] Break the {anchor}",
+  "record_prompt": "[@interact] Read {what}",
+  "survivor_prompt": "[@interact] Hear {who} out",
+  "anchor_prompt": "[@interact] Break the {anchor}",
   "anchor_broken": "The {anchor} cracks and goes dark. {left} left.",
   "ward_down": "The last {anchor} breaks. {name} is laid open to your blows.",
   "ward_up": "A ward rises about {name}. Your blows slide off it: break the {anchor}s round the room.",
@@ -64,7 +64,7 @@
    },
    "what": "a grave-warden's tally, wrapped in oilcloth",
    "who": "a delver with a bandaged hand",
-   "endings": {"rest": {"prompt": "[E] Speak his name and lay him to rest", "done": "You speak his name, {given}, and the names of his fathers. He sits back down in the high seat and is still. You leave his grave-gold where it lies.", "talk": "They say the old king under {place} sleeps again. Someone said his name to him.", "deed": "laid {name} to rest in {place}"}},
+   "endings": {"rest": {"prompt": "[@interact] Speak his name and lay him to rest", "done": "You speak his name, {given}, and the names of his fathers. He sits back down in the high seat and is still. You leave his grave-gold where it lies.", "talk": "They say the old king under {place} sleeps again. Someone said his name to him.", "deed": "laid {name} to rest in {place}"}},
    "slain": "{name} falls among his hearth-men, and the hall is quiet at last."
   },
   "bone_lich": {
@@ -83,7 +83,7 @@
    },
    "what": "a scholar's commonplace book",
    "who": "",
-   "endings": {"bargain": {"prompt": "[E] Offer it the book you found", "done": "{name} takes the book in its long fingers and reads. When it looks up again it has forgotten you. It goes down into the dark to finish the reading.", "talk": "The thing under {place} was paid in words, they say. It has gone deeper.", "deed": "bargained with {name} for passage"}},
+   "endings": {"bargain": {"prompt": "[@interact] Offer it the book you found", "done": "{name} takes the book in its long fingers and reads. When it looks up again it has forgotten you. It goes down into the dark to finish the reading.", "talk": "The thing under {place} was paid in words, they say. It has gone deeper.", "deed": "bargained with {name} for passage"}},
    "slain": "{name} comes apart in a slither of bone and dust, and the pages it held blow out across the floor."
   },
   "bandit_captain": {
@@ -103,8 +103,8 @@
    "what": "",
    "who": "a deserter of the band, tied to a post",
    "endings": {
-    "pay_off": {"prompt": "[E] Offer {cost} for the band to go", "done": "{name} counts the coin twice and spits. \"Fair. We were done with this hole anyway.\" By morning the band has gone up the road.", "talk": "{name} took a purse and rode off with the whole band. Paid off, they say. Better than burying folk.", "deed": "paid {name} and the band to leave {place}"},
-    "spare": {"prompt": "[E] Lower your blade and let {given} yield", "done": "{name} drops the blade. \"You'll not see me in this country again.\" And you do not.", "talk": "{name} yielded and was let go. Some say that was mercy. Some say it was foolish.", "deed": "spared {name} at {place}"}
+    "pay_off": {"prompt": "[@interact] Offer {cost} for the band to go", "done": "{name} counts the coin twice and spits. \"Fair. We were done with this hole anyway.\" By morning the band has gone up the road.", "talk": "{name} took a purse and rode off with the whole band. Paid off, they say. Better than burying folk.", "deed": "paid {name} and the band to leave {place}"},
+    "spare": {"prompt": "[@interact] Lower your blade and let {given} yield", "done": "{name} drops the blade. \"You'll not see me in this country again.\" And you do not.", "talk": "{name} yielded and was let go. Some say that was mercy. Some say it was foolish.", "deed": "spared {name} at {place}"}
    },
    "slain": "{name} goes down on the bad knee, and does not get up."
   },
@@ -124,7 +124,7 @@
    },
    "what": "",
    "who": "",
-   "endings": {"take_a_cut": {"prompt": "[E] Take a cut and look the other way", "done": "{name} laughs and tosses you a purse. \"A partner. I knew you had sense.\" The goods keep moving under {place}.", "talk": "Funny how the watch never finds anything under {place}. Someone's been paid.", "deed": "took a cut from {name}"}},
+   "endings": {"take_a_cut": {"prompt": "[@interact] Take a cut and look the other way", "done": "{name} laughs and tosses you a purse. \"A partner. I knew you had sense.\" The goods keep moving under {place}.", "talk": "Funny how the watch never finds anything under {place}. Someone's been paid.", "deed": "took a cut from {name}"}},
    "slain": "{name} goes down in the black water, and the ledger floats away with her."
   },
   "goblin_warchief": {
@@ -143,7 +143,7 @@
    },
    "what": "",
    "who": "",
-   "endings": {"tribute": {"prompt": "[E] Throw down {cost} as tribute", "done": "{name} snatches the coin and bites it. \"Good! Big one pays! Big one walks!\" The warren leaves the road alone after that.", "talk": "The goblins under {place} are paid off now. The road's quieter. For how long?", "deed": "paid tribute to {name}"}},
+   "endings": {"tribute": {"prompt": "[@interact] Throw down {cost} as tribute", "done": "{name} snatches the coin and bites it. \"Good! Big one pays! Big one walks!\" The warren leaves the road alone after that.", "talk": "The goblins under {place} are paid off now. The road's quieter. For how long?", "deed": "paid tribute to {name}"}},
    "slain": "{name} squeals once and lies still on the drum, and the warren goes quiet."
   },
   "pillar_troll": {
@@ -164,8 +164,8 @@
    "what": "a miner's warning cut into a prop-timber",
    "who": "",
    "endings": {
-    "bring_the_roof": {"prompt": "[E] Knock the last pillar out from under the roof", "done": "You strike the cracked pillar and run. The roof comes down with a roar and buries the {body}, and whatever lay in its den with it.", "talk": "Someone brought the roof down on the brute in {place}. It's dead, and so is whatever it hoarded.", "deed": "brought the roof down on the {body} of {place}"},
-    "seal_it_in": {"prompt": "[E] Wedge the way shut and leave it to starve", "done": "You wedge timbers across the way in. The {body} will not get out, and it will not eat. Come back in a few days.", "talk": "They've shut the brute in {place} and are waiting for it to starve.", "deed": "sealed the {body} into {place}"}
+    "bring_the_roof": {"prompt": "[@interact] Knock the last pillar out from under the roof", "done": "You strike the cracked pillar and run. The roof comes down with a roar and buries the {body}, and whatever lay in its den with it.", "talk": "Someone brought the roof down on the brute in {place}. It's dead, and so is whatever it hoarded.", "deed": "brought the roof down on the {body} of {place}"},
+    "seal_it_in": {"prompt": "[@interact] Wedge the way shut and leave it to starve", "done": "You wedge timbers across the way in. The {body} will not get out, and it will not eat. Come back in a few days.", "talk": "They've shut the brute in {place} and are waiting for it to starve.", "deed": "sealed the {body} into {place}"}
    },
    "slain": "The {body} topples like a felled oak and the floor shakes under it."
   },
@@ -186,7 +186,7 @@
    },
    "what": "",
    "who": "a rat-catcher's boy, hiding in a drain",
-   "endings": {"burn_the_stores": {"prompt": "[E] Fire the grain it hoards, and seal the drains", "done": "The hoarded grain goes up in a choking smoke. You seal the drains behind you. In a few days there will be nothing left to eat down there.", "talk": "Someone burned the rats' hoard under {place}. The streets stink of smoke, but they say the thing will starve.", "deed": "starved the {body} of {place}"}},
+   "endings": {"burn_the_stores": {"prompt": "[@interact] Fire the grain it hoards, and seal the drains", "done": "The hoarded grain goes up in a choking smoke. You seal the drains behind you. In a few days there will be nothing left to eat down there.", "talk": "Someone burned the rats' hoard under {place}. The streets stink of smoke, but they say the thing will starve.", "deed": "starved the {body} of {place}"}},
    "slain": "The knot comes apart into a hundred dead rats."
   },
   "den_mother": {
@@ -206,7 +206,7 @@
    },
    "what": "",
    "who": "a trapper with his arm in a sling",
-   "endings": {"leave_her_be": {"prompt": "[E] Back away slowly and leave her be", "done": "You lower your eyes and step back, and back again. She watches you all the way to the mouth of the den, and does not follow.", "talk": "Someone met the {body} in {place} and walked away, and left her to her young. There'll be more of them by spring.", "deed": "left the {body} of {place} in peace"}},
+   "endings": {"leave_her_be": {"prompt": "[@interact] Back away slowly and leave her be", "done": "You lower your eyes and step back, and back again. She watches you all the way to the mouth of the den, and does not follow.", "talk": "Someone met the {body} in {place} and walked away, and left her to her young. There'll be more of them by spring.", "deed": "left the {body} of {place} in peace"}},
    "slain": "The {body} sinks down in front of her den."
   },
   "deep_serpent": {
@@ -245,7 +245,7 @@
    },
    "what": "a temple record on a lead tablet",
    "who": "",
-   "endings": {"offering": {"prompt": "[E] Lay {cost} on her altar", "done": "{name} curls round the coin and closes her eyes. \"Take what you came for. Ask me nothing.\"", "talk": "The oracle under {place} took a gift and let them pass. She'll want more, next time.", "deed": "made an offering to {name}"}},
+   "endings": {"offering": {"prompt": "[@interact] Lay {cost} on her altar", "done": "{name} curls round the coin and closes her eyes. \"Take what you came for. Ask me nothing.\"", "talk": "The oracle under {place} took a gift and let them pass. She'll want more, next time.", "deed": "made an offering to {name}"}},
    "slain": "{name} slides from the altar into the water, and the song stops."
   },
   "flood_spirit": {
@@ -265,7 +265,7 @@
    },
    "what": "the sluice-keeper's book",
    "who": "",
-   "endings": {"open_the_sluice": {"prompt": "[E] Open the old sluice", "done": "The sluice groans open. The {body} pours past you, out and away to the river, almost gently. The room drains.", "talk": "The river ran high and clear for a day, and then the water under {place} was gone. Freed, they say.", "deed": "freed the {body} of {place}"}},
+   "endings": {"open_the_sluice": {"prompt": "[@interact] Open the old sluice", "done": "The sluice groans open. The {body} pours past you, out and away to the river, almost gently. The room drains.", "talk": "The river ran high and clear for a day, and then the water under {place} was gone. Freed, they say.", "deed": "freed the {body} of {place}"}},
    "slain": "The {body} falls apart into a spreading puddle."
   },
   "obsidian_warden": {
@@ -285,7 +285,7 @@
    },
    "what": "the makers' rule, carved on a slate",
    "who": "",
-   "endings": {"command_word": {"prompt": "[E] Speak the command word", "done": "You speak the word. The {body} goes down on one knee and stays there, a statue again. It will guard {place} for whoever comes next.", "talk": "Someone spoke to the stone warden of {place}, and now it kneels. Folk go and look at it.", "deed": "stilled the warden of {place} with a word"}},
+   "endings": {"command_word": {"prompt": "[@interact] Speak the command word", "done": "You speak the word. The {body} goes down on one knee and stays there, a statue again. It will guard {place} for whoever comes next.", "talk": "Someone spoke to the stone warden of {place}, and now it kneels. Folk go and look at it.", "deed": "stilled the warden of {place} with a word"}},
    "slain": "The {body} cracks through and falls in pieces."
   },
   "ember_wyrm": {
@@ -344,7 +344,7 @@
    },
    "what": "",
    "who": "",
-   "endings": {"her_price": {"prompt": "[E] Pay her {cost}", "done": "{name} bites the coin. \"Done, dearie. Take what you like, and go before I change my mind.\"", "talk": "Someone paid the old woman in {place}. She's still there. She'll be paid again, by someone.", "deed": "paid {name}'s price"}},
+   "endings": {"her_price": {"prompt": "[@interact] Pay her {cost}", "done": "{name} bites the coin. \"Done, dearie. Take what you like, and go before I change my mind.\"", "talk": "Someone paid the old woman in {place}. She's still there. She'll be paid again, by someone.", "deed": "paid {name}'s price"}},
    "slain": "{name} shrieks and falls into her own kettle, and the fire under it goes out."
   },
   "roost_dragon": {
@@ -363,7 +363,7 @@
    },
    "what": "an old dragon-hunter's account",
    "who": "a shepherd who was carried off and dropped",
-   "endings": {"tribute": {"prompt": "[E] Offer {cost} a season as tribute", "done": "{name} considers you, and the coin. \"Bring it each season, little thief, and I will hunt elsewhere.\"", "talk": "{name} is paid off. Paid by us, in every loaf. Still: the flocks come home.", "deed": "bought peace from {name} with tribute"}},
+   "endings": {"tribute": {"prompt": "[@interact] Offer {cost} a season as tribute", "done": "{name} considers you, and the coin. \"Bring it each season, little thief, and I will hunt elsewhere.\"", "talk": "{name} is paid off. Paid by us, in every loaf. Still: the flocks come home.", "deed": "bought peace from {name} with tribute"}},
    "slain": "{name} falls across its hoard and the roost shakes. It is over."
   },
   "hive_queen": {
@@ -383,7 +383,7 @@
    },
    "what": "",
    "who": "",
-   "endings": {"smoke_it_out": {"prompt": "[E] Stuff the vents with smouldering brush and seal them", "done": "The hive fills with smoke. The hum falters. In a few days it will be silent.", "talk": "Someone smoked the hive at {place}. It's going quiet.", "deed": "smoked out the hive of {place}"}},
+   "endings": {"smoke_it_out": {"prompt": "[@interact] Stuff the vents with smouldering brush and seal them", "done": "The hive fills with smoke. The hum falters. In a few days it will be silent.", "talk": "Someone smoked the hive at {place}. It's going quiet.", "deed": "smoked out the hive of {place}"}},
    "slain": "The {body} falls, and the hum dies with it."
   },
   "gaoler": {
@@ -402,7 +402,7 @@
    },
    "what": "",
    "who": "a prisoner, thin as a rake, at the grating",
-   "endings": {"open_the_cells": {"prompt": "[E] Throw open the cells", "done": "You drag the cell bolts back one after another. The prisoners come out of the dark and go for {name} with their bare hands.", "talk": "The pit at {place} was opened. The ones who came out are thin and strange, and they talk of {name}, who is dead.", "deed": "freed the prisoners of {place}"}},
+   "endings": {"open_the_cells": {"prompt": "[@interact] Throw open the cells", "done": "You drag the cell bolts back one after another. The prisoners come out of the dark and go for {name} with their bare hands.", "talk": "The pit at {place} was opened. The ones who came out are thin and strange, and they talk of {name}, who is dead.", "deed": "freed the prisoners of {place}"}},
    "slain": "{name} goes down, and the key ring rolls away across the stones."
   },
   "grey_lady": {
@@ -421,7 +421,7 @@
    },
    "what": "a bundle of letters tied in faded ribbon",
    "who": "",
-   "endings": {"return_the_ring": {"prompt": "[E] Take the ring from the letters and give it to her", "done": "You hold out the ring. {name} looks at it a long time, and smiles, and is gone. The house is only a house.", "talk": "The grey lady of {place} is gone. Someone gave her back her ring, they say.", "deed": "laid {name} to rest"}},
+   "endings": {"return_the_ring": {"prompt": "[@interact] Take the ring from the letters and give it to her", "done": "You hold out the ring. {name} looks at it a long time, and smiles, and is gone. The house is only a house.", "talk": "The grey lady of {place} is gone. Someone gave her back her ring, they say.", "deed": "laid {name} to rest"}},
    "slain": "{name} comes apart like mist in the morning."
   },
   "rime_wight": {
@@ -460,7 +460,7 @@
    },
    "what": "a tinker's song-sheet",
    "who": "",
-   "endings": {"answer_the_riddle": {"prompt": "[E] Answer her riddle", "done": "\"A hole,\" you say. {name} claps her hands with delight. \"Clever guest! Take your prize, and come again.\"", "talk": "Someone answered the riddle of the hollow hill. The fair folk are pleased, and the milk doesn't sour.", "deed": "answered the riddle of {name}"}},
+   "endings": {"answer_the_riddle": {"prompt": "[@interact] Answer her riddle", "done": "\"A hole,\" you say. {name} claps her hands with delight. \"Clever guest! Take your prize, and come again.\"", "talk": "Someone answered the riddle of the hollow hill. The fair folk are pleased, and the milk doesn't sour.", "deed": "answered the riddle of {name}"}},
    "slain": "{name} withers into a heap of dry thorns."
   },
   "sapper_captain": {
@@ -479,7 +479,7 @@
    },
    "what": "",
    "who": "an old sapper who deserted him",
-   "endings": {"spare": {"prompt": "[E] Offer {given} honourable terms", "done": "{name} looks at you for a long while, then lays the mattock down. \"Honourable terms. At last.\" He walks out into daylight for the first time in years.", "talk": "The old siege is finally over. {name} came out of the tunnels and asked the way home.", "deed": "took the surrender of {name}"}},
+   "endings": {"spare": {"prompt": "[@interact] Offer {given} honourable terms", "done": "{name} looks at you for a long while, then lays the mattock down. \"Honourable terms. At last.\" He walks out into daylight for the first time in years.", "talk": "The old siege is finally over. {name} came out of the tunnels and asked the way home.", "deed": "took the surrender of {name}"}},
    "slain": "{name} falls among the tunnel props, and the old siege ends with him."
   },
   "cult_hierophant": {
@@ -498,7 +498,7 @@
    },
    "what": "a confession scratched on a cell wall",
    "who": "",
-   "endings": {"spare": {"prompt": "[E] Offer {given} mercy", "done": "{name} lets the knife fall. \"There is no rite without the faithful.\" They go out of {place} in a silent line.", "talk": "The cult left {place}. {name} walked at the front, saying nothing.", "deed": "showed mercy to {name}"}},
+   "endings": {"spare": {"prompt": "[@interact] Offer {given} mercy", "done": "{name} lets the knife fall. \"There is no rite without the faithful.\" They go out of {place} in a silent line.", "talk": "The cult left {place}. {name} walked at the front, saying nothing.", "deed": "showed mercy to {name}"}},
    "slain": "{name} falls across the altar, and the rite is broken."
   }
  }

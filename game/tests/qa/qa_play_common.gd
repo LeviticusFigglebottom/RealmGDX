@@ -79,8 +79,9 @@ func purse() -> int:
 
 # ---------------------------------------------------------------- boot
 
-## Title -> New Journey -> a way to begin -> Begin Journey, by the buttons a player clicks.
-func boot(experience_id: String, seed_val := 11) -> Dictionary:
+## Title -> New Journey -> a way to begin -> Begin Journey, by the buttons a player clicks. `crown`
+## (great | middling | beset, "Rule a Realm" only) clicks that realm's card once this world's realms are counted.
+func boot(experience_id: String, seed_val := 11, crown := "") -> Dictionary:
 	var tmp := OS.get_user_data_dir().path_join("qa_play_" + tag)
 	DirAccess.make_dir_recursive_absolute(tmp)
 	launcher = FD.make_launcher(tree, tmp, tag)
@@ -113,6 +114,19 @@ func boot(experience_id: String, seed_val := 11) -> Dictionary:
 	var pitch := menu.find_child("ExperiencePitch", true, false) as Label
 	info["pitch"] = pitch.text if pitch != null else ""
 	info["experience_id"] = String(menu.get(&"experience_id"))
+	if crown != "":
+		var cb: Button = null
+		var t_count := Time.get_ticks_msec()
+		while cb == null and Time.get_ticks_msec() - t_count < 60000:
+			await frames(1)
+			cb = menu.find_child("Crown_" + crown, true, false) as Button
+		info["crown_button"] = cb != null
+		if cb != null:
+			cb.pressed.emit()
+			await frames(2)
+			var chosen := menu.find_child("Crown_" + crown, true, false) as Button
+			info["crown_chosen"] = chosen != null and chosen.button_pressed
+			info["crown_card"] = " / ".join(chosen.find_children("*", "Label", true, false).map(func(l: Node) -> String: return (l as Label).text)) if chosen != null else ""
 	var qb := menu.find_child("WizardQuickBeginButton", true, false) as Button
 	info["begin_button"] = qb != null and qb.visible
 	var t_boot := Time.get_ticks_msec()
@@ -631,7 +645,7 @@ func sleep_flagon() -> int:
 		LJ.face(v, door + od * (dist + 4.0))
 		await frames(2)
 		pr = v.hud._resolve_parent_proximity_prompt(v, v.player_actor.global_position) if v.hud.has_method(&"_resolve_parent_proximity_prompt") else ""
-		if pr.contains("Rest at the Tavern"):
+		if pr.containsn("Rest at the tavern"):
 			break
 	await press(&"interact")
 	await LJ.answer_inn(tree, v)   # lane N time: the Flagon asks first (by day "until dusk", then "sleep")

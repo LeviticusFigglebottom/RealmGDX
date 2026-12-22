@@ -224,7 +224,7 @@ func _build() -> void:
 
 	var eyebrow := Label.new()
 	eyebrow.name = "PauseEyebrow"
-	eyebrow.text = "THE REALM · PAUSED"
+	eyebrow.text = "The realm · paused"
 	eyebrow.theme_type_variation = "SectionLabel"
 	v.add_child(eyebrow)
 
@@ -416,32 +416,32 @@ func _build() -> void:
 
 	_resume_btn = Button.new()
 	_resume_btn.name = "ResumeButton"
-	_resume_btn.text = "RESUME"
+	_resume_btn.text = "Resume"
 	_resume_btn.theme_type_variation = "PrimaryButton"
 	_resume_btn.pressed.connect(close)
 	row.add_child(_resume_btn)
 
 	_rest_btn = Button.new()
 	_rest_btn.name = "RestButton"
-	_rest_btn.text = "REST UNTIL EVENING"
+	_rest_btn.text = "Rest until evening"
 	_rest_btn.pressed.connect(_rest)
 	row.add_child(_rest_btn)
 
 	_photo_btn = Button.new()
 	_photo_btn.name = "PhotoModeButton"
-	_photo_btn.text = "PHOTO MODE"
+	_photo_btn.text = "Photo mode"
 	_photo_btn.pressed.connect(_open_photo_mode)
 	row.add_child(_photo_btn)
 
 	_quit_btn = Button.new()
 	_quit_btn.name = "QuitButton"
-	_quit_btn.text = "QUIT"
+	_quit_btn.text = "Quit"
 	_quit_btn.pressed.connect(func() -> void: get_tree().quit())
 	row.add_child(_quit_btn)
 
 	var foot := Label.new()
 	foot.name = "PauseFooter"
-	foot.text = "Esc resumes. F1 in game lists the controls."
+	InputPrompt.live(foot, "[@menu_back] resumes. [@toggle_help] in game lists the controls.")
 	foot.theme_type_variation = "SubtitleLabel"
 	v.add_child(foot)
 

@@ -26,7 +26,7 @@
   "start": "muster",
   "stages": {
     "muster": {
-      "act": 1, "at": "yard", "who": "sergeant", "wait_days": 0, "prompt": "[E] Ask about the drum",
+      "act": 1, "at": "yard", "who": "sergeant", "wait_days": 0, "prompt": "[@interact] Ask about the drum",
       "title": "The Drum at the Yard",
       "body": "{sergeant} kicks the drum stand until it stops rocking. \"Levy's called. {enemy} wants the south road and the ruler says no, which makes it our business.\" A long look at you. \"Two arms, two legs, not drunk. That's the whole test. A copper a day, bread most days, a hole in the ground if it comes to that. Sign, or get out of my yard. I've a war to fill.\"",
       "journal": "The levy is called against {enemy}. {sergeant} keeps the roll at the training yard.",

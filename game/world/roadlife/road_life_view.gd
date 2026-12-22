@@ -6,8 +6,8 @@ extends Node3D
 ##
 ## No pop-in in view: a party that comes into being, or ends, inside view.hide_m of the player and inside
 ## view.view_cone_deg of where the player looks does not appear (it waits until the player looks away) or keeps its
-## bodies walking on (a ghost) until it is out of sight. A body follows its party smoothly (catch_up_mps) and jumps
-## only out of sight. Hard caps: view.max_parties_drawn, max_people, max_animals, max_riders.
+## bodies walking on (a ghost) until it is out of sight. The head of a party follows the model at a walker's or a
+## horse's own pace, its people and beasts walk to their places beside it (GroupWalk); they jump only out of sight. Hard caps: view.max_parties_drawn, max_people, max_animals, max_riders.
 
 const SHADOW_CASTERS := 1
 
@@ -22,7 +22,11 @@ class Body extends RefCounted:
 	var yaw := 0.0
 	var ghost := false
 	var t := 0.0
-	var rolled := 0.0
+	var vel := Vector2.ZERO               # how the head of the party moves, m/s
+	var walkers := GroupWalk.new()        # its people, each on their own legs (lane prod-motion)
+	var beasts := GroupWalk.new()         # its animals (a ridden horse is its rider's walker)
+	var fresh := true
+	var pose_acc := 0.0
 	var lantern: Node3D = null           # carried by the first of a party whose kind goes lit at night
 
 
@@ -251,8 +255,12 @@ func _ensure_people(b: Body) -> void:
 			b.lantern = AiProps.make_prop(&"lantern")
 			rig.hold(&"weapon_l", b.lantern)
 		b.rigs.append(rig)
-		b.anims.append(RigAnimator.new(_style))
 		b.looks.append(got["look"] as NpcLook)
+		var anim := RigAnimator.new(_style).fit(rig)
+		anim.ready = false
+		anim.walk = WalkStyle.of(b.looks[-1], absi(int(b.party.get("id", 0))) * 8 + i)
+		anim.load_k = 0.7 if prop == "sack" and i == 0 else 0.0
+		b.anims.append(anim)
 		counts["built"] = int(counts["built"]) + 1
 
 
@@ -260,39 +268,59 @@ func _gy(x: float, z: float, fallback: float) -> float:
 	return float(ground.call(x, z)) if ground.is_valid() else fallback
 
 
+## How far a party may go over its own pace to come back to where the model has it: on foot, and on horseback.
+const HASTE_FOOT := 1.35
+const HASTE_HORSE := 1.2
+const SEAT_M := 28.0 / 16.0        # the saddle over the ground (data/creatures/horse.json, point "seat")
+const SEAT_Z := -0.03
+const STAND_POSE_M := 0.35         # somebody nearer their stand than this takes up what they do there
+
+
 func _place(b: Body, dt: float, eye: Vector3, shadow: bool) -> void:
 	var p := b.party
 	var target: Vector3 = p["pos"]
 	var state := String(p.get("state", "moving"))
+	var rides := bool(p.get("rides", false))
 	var speed := float(p.get("speed_mps", 1.2))
 	if state == "flee":
-		speed = float((RoadLifeMix.doc().get("talk", {}) as Dictionary).get("flee_speed_mps", 2.6))
-	elif state in ["camp", "shelter", "halt"]:
-		speed = 0.0
+		speed = maxf(speed, float((RoadLifeMix.doc().get("talk", {}) as Dictionary).get("flee_speed_mps", 2.6)))
+	var most := maxf(speed * (HASTE_HORSE if rides else HASTE_FOOT), 1.5)
 	b.t += dt
+	var here := Vector2(b.pos.x, b.pos.z)
+	var to := Vector2(target.x, target.z) - here
+	var going := state in ["moving", "flee"]
 	if b.ghost:
-		var hd := Vector3(sin(b.yaw), 0.0, cos(b.yaw))
-		b.pos += hd * speed * dt
-		b.rolled += speed * dt
-	else:
-		var to := target - b.pos
-		var dist := Vector2(to.x, to.z).length()
-		var max_step := float(_v.get("catch_up_mps", 6.0)) * dt
-		if dist > 25.0 and not in_sight(_v, eye, Vector3.ZERO, b.pos):
-			b.pos = target
-		elif dist > 0.001:
-			var step := minf(dist, maxf(max_step, speed * dt))
-			b.pos += Vector3(to.x, 0.0, to.z) / dist * step
-			b.rolled += step
-		b.yaw = lerp_angle(b.yaw, float(p.get("yaw", b.yaw)), clampf(dt * 4.0, 0.0, 1.0)) if dt > 0.0 else float(p.get("yaw", b.yaw))
-	b.pos.y = _gy(b.pos.x, b.pos.z, b.pos.y)
+		b.vel = b.vel.move_toward(Vector2(sin(b.yaw), cos(b.yaw)) * speed, 2.0 * dt)
+	elif b.fresh or (to.length() > 25.0 and not in_sight(_v, eye, Vector3.ZERO, b.pos)):
+		here = Vector2(target.x, target.z)
+		b.yaw = float(p.get("yaw", b.yaw))
+		b.vel = Vector2(sin(b.yaw), cos(b.yaw)) * (speed if going else 0.0)
+		b.fresh = true
+	elif dt > 0.0:
+		var pv := Vector2(sin(float(p.get("yaw", b.yaw))), cos(float(p.get("yaw", b.yaw)))) * (speed if going else 0.0)
+		if rides and not going:                      # a horse is pulled up over a few strides; she does not step back to the mark
+			b.vel = b.vel.move_toward(Vector2.ZERO, 4.0 * dt)
+		else:
+			b.vel = b.vel.move_toward((pv + to * 0.8).limit_length(most), (4.0 if rides else 2.4) * dt)
+		if not going and to.length() < 0.05 and b.vel.length() < 0.15:
+			b.vel = Vector2.ZERO
+	here += b.vel * dt
+	b.pos = Vector3(here.x, _gy(here.x, here.y, b.pos.y), here.y)
+	if not b.ghost and dt > 0.0:
+		b.yaw = PathWalk.turn(b.yaw, atan2(b.vel.x, b.vel.y) if b.vel.length() > 0.3 else float(p.get("yaw", b.yaw)), dt, 3.0)
 	var fwd := Vector3(sin(b.yaw), 0.0, cos(b.yaw))
 	var right := Vector3(fwd.z, 0.0, -fwd.x)
-	var rides := bool(p.get("rides", false))
 	var night := bool(p.get("night", false))
+	b.pose_acc += dt
+	var dist := Vector2(b.pos.x - eye.x, b.pos.z - eye.z).length()
+	var wait := ValleyResidents.pose_step(dist, b.vel.length() > 0.1)
+	var pdt := b.pose_acc
+	var whole := pdt >= wait
+	if whole:
+		b.pose_acc = 0.0
 	for i in b.rigs.size():
 		var rig := b.rigs[i]
-		var off := fwd * (-1.1 * float(i)) + right * (0.55 * float(i % 2))
+		var off := fwd * ((-2.6 if rides else -1.1) * float(i)) + right * (0.55 * float(i % 2))
 		var yaw := b.yaw
 		var pose_name: StringName = &""
 		if state == "camp":
@@ -304,38 +332,59 @@ func _place(b: Body, dt: float, eye: Vector3, shadow: bool) -> void:
 			off = fwd * (-0.8 * float(i)) + right * 0.6 * float(i % 2)
 			pose_name = &"idle_look"
 		elif state == "halt":
-			yaw = atan2(eye.x - b.pos.x, eye.z - b.pos.z)
+			if not rides:                          # a horse stands as she came; people turn to whoever stopped them
+				yaw = atan2(eye.x - b.pos.x, eye.z - b.pos.z)
 			pose_name = &"talk" if i == 0 else &"idle_look"
-		var rp := b.pos + off
-		rp.y = _gy(rp.x, rp.z, b.pos.y)
+		var spot := Vector2(b.pos.x + off.x, b.pos.z + off.z)
+		b.walkers.step(i, dt, spot, b.vel, yaw, most * 1.15, b.fresh, 2.0 if rides else 7.0)
+		var at := b.walkers.at[i]
+		var walk := b.walkers.speed(i)
+		if at.distance_to(spot) > STAND_POSE_M:
+			pose_name = &""                         # still on the way to the fire
+		var rp := Vector3(at.x, _gy(at.x, at.y, b.pos.y), at.y)
 		if rides:
-			rp.y += 1.05
-			pose_name = &"sit_talk"
+			# his hips on the saddle, which goes with her back as she climbs
+			var face := b.walkers.face[i]
+			rp += Basis(Vector3.UP, face) * Basis(Vector3.RIGHT, _climb(rp, face)) * Vector3(0.0, SEAT_M, SEAT_Z) - Vector3(0.0, b.anims[i].hips_rest, 0.0)
+			pose_name = &""
 		rig.position = rp
-		rig.rotation.y = yaw
-		rig.visible = true
+		rig.rotation.y = b.walkers.face[i]
+		rig.come_or_go(true, dt)
 		rig.set_casts_shadow(shadow and i == 0)
-		# How a kind reads at a distance while it walks: its own carriage (the watch's march, a pedlar under his
-		# pack, a pilgrim's slow step) and, at night, the lantern held up.
-		var overlay: StringName = &""
-		if pose_name == &"" and not rides:
-			if night and i == 0 and String(p.get("night_pose", "")) != "":
-				overlay = StringName(String(p["night_pose"]))
-			elif String(p.get("walk_pose", "")) != "" and (i == 0 or bool(p.get("walk_pose_all", false))):
-				overlay = StringName(String(p["walk_pose"]))
 		if i == 0 and b.lantern != null and is_instance_valid(b.lantern):
 			b.lantern.visible = night
 		var anim := b.anims[i]
-		var walk := 0.0 if (pose_name != &"" or rides) else speed
+		if not whole and not anim.setting_off(walk):
+			if walk > 0.0 and wait < ValleyResidents.LEGS_BEYOND_S:
+				anim.legs_on(rig, dt)
+			continue
+		# How a kind reads at a distance while it walks: its own carriage (the watch's march, a pedlar under his sack, a
+		# pilgrim's slow step) and, at night, the lantern held up.
+		var overlay: StringName = &""
+		if pose_name == &"" and not rides:
+			if String(p.get("prop", "")) == "sack" and i == 0:
+				overlay = &"sack"
+			elif String(p.get("prop", "")) == "staff" and i == 0:
+				overlay = &"staff"
+			elif String(p.get("walk_pose", "")) != "" and (i == 0 or bool(p.get("walk_pose_all", false))):
+				overlay = StringName(String(p["walk_pose"]))
+		anim.ride = rides
+		if rides:
+			# astride, moving with her (RigAnimator's ride pose), not sitting on her as on a chair
+			anim.ride_gait = StringName(_gait_of(walk))
+			anim.ride_phase = b.plays[i].phase if i < b.plays.size() else 0.0
+			walk = 0.0
 		anim.speed = walk
-		anim.local_vel = Vector3(0.0, 0.0, walk)
+		anim.local_vel = b.walkers.local_vel(i) if walk > 0.0 else Vector3.ZERO
 		anim.on_floor = true
-		var pose := anim.evaluate(dt)
+		var pose := anim.evaluate(pdt if whole else dt)
 		pose = NpcAssembler.apply_posture(pose, b.looks[i], false, 7.0)
 		if pose_name != &"":
 			ResidentPoses.apply(pose, pose_name, b.t + float(i) * 1.7, rig.leg_drop_m)
 		elif overlay != &"":
-			ResidentPoses.apply(pose, overlay, b.t + float(i) * 1.7)
+			ResidentPoses.apply(pose, overlay, anim.phase if overlay == &"staff" else b.t + float(i) * 1.7)
+		if night and i == 0 and b.lantern != null and pose_name in [&"", &"idle_look"]:
+			ResidentPoses.apply(pose, &"lantern", b.t)
 		rig.set_pose(pose)
 
 
@@ -354,13 +403,12 @@ func _draw_animals(b: Body, dt: float) -> int:
 	var fwd := Vector3(sin(b.yaw), 0.0, cos(b.yaw))
 	var right := Vector3(fwd.z, 0.0, -fwd.x)
 	var state := String(p.get("state", "moving"))
-	var moving := state in ["moving", "flee"] or b.ghost
 	var list: Array = []                     # [species, outfit, offset]
 	if bool(p.get("rides", false)):
 		var mount: Array = (RoadLifeMix.doc().get("view", {}) as Dictionary).get("mount", []) as Array
 		for i in b.rigs.size():
 			if mount.size() == 2:
-				list.append([String(mount[0]), String(mount[1]), fwd * (-1.1 * float(i))])
+				list.append([String(mount[0]), String(mount[1]), Vector3.ZERO, i])        # under its rider
 	var species := String(p.get("species", ""))
 	for i in int(p.get("animals", 0)):
 		if species == "":
@@ -380,11 +428,40 @@ func _draw_animals(b: Body, dt: float) -> int:
 	for i in list.size():
 		var e: Array = list[i]
 		var cr := _crowd(String(e[0]), String(e[1]))
-		var ap: Vector3 = b.pos + (e[2] as Vector3)
+		var w := b.beasts
+		var k := i
+		if e.size() > 3:
+			w = b.walkers
+			k = int(e[3])
+			if k >= w.size():
+				continue
+		else:
+			var ap2: Vector3 = b.pos + (e[2] as Vector3)
+			w.step(i, dt, Vector2(ap2.x, ap2.z), b.vel, b.yaw, maxf(b.vel.length() * 1.4, 1.6), b.fresh)
+		var ap := Vector3(w.at[k].x, 0.0, w.at[k].y)
 		ap.y = _gy(ap.x, ap.z, b.pos.y)
-		var clip := "walk" if moving else ("graze" if cr.has_clip("graze") and state != "halt" else "stand")
-		cr.advance(b.plays[i], clip, dt, b.rolled if moving else 0.0, 0.35)
-		if cr.add(Transform3D(Basis(Vector3.UP, b.yaw), ap), b.plays[i], (i + b.rigs.size()) % 2):
+		var clip := _going(cr, w.vel[k].length(), state)
+		cr.advance(b.plays[i], clip, dt, w.travelled[k], 0.35)
+		# four legs stand on the slope they are on
+		if cr.add(Transform3D(Basis(Vector3.UP, w.face[k]) * Basis(Vector3.RIGHT, _climb(ap, w.face[k])), ap), b.plays[i], (i + b.rigs.size()) % 2):
 			n += 1
-	b.rolled = 0.0
+	b.fresh = false
 	return n
+
+
+static func _gait_of(v: float) -> String:
+	return "canter" if v > 4.6 else ("trot" if v > 1.9 else ("walk" if v > 0.08 else "halt"))
+
+
+## How a beast is pitched by the ground under it, facing `yaw`.
+func _climb(at: Vector3, yaw: float) -> float:
+	var ahead := Vector3(sin(yaw), 0.0, cos(yaw)) * 0.6
+	return clampf(-atan2(_gy(at.x + ahead.x, at.z + ahead.z, at.y) - _gy(at.x - ahead.x, at.z - ahead.z, at.y), 1.2), -0.35, 0.35)
+
+
+## The gait a beast goes at this pace, as far as its kind has one.
+static func _going(cr: CreatureCrowd, v: float, state: String) -> String:
+	var g := _gait_of(v)
+	if g != "halt":
+		return g if cr.has_clip(g) else "walk"
+	return "graze" if cr.has_clip("graze") and state != "halt" else "stand"

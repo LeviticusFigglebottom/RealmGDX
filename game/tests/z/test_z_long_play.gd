@@ -150,7 +150,7 @@ func _rest() -> int:
 		await _run_to(door + od * dist, 0.0)
 		LJ.face(v, door + od * (dist + 4.0))
 		await _frames(2)
-		if v.hud.prompt_text().contains("Rest at the Tavern"):
+		if v.hud.prompt_text().containsn("Rest at the tavern"):
 			break
 	await LJ.press(self, v, &"interact")
 	await LJ.answer_inn(self, v)   # lane N time: the Flagon asks first

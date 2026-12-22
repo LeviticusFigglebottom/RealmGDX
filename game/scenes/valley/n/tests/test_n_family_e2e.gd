@@ -22,6 +22,7 @@ extends SceneTree
 ##   ORPHANS  0 SCRIPT ERROR (the runner counts), 0 orphan nodes after the launcher is freed
 ## Exit code = failures. Run: godot --headless --path game --script res://scenes/valley/n/tests/test_n_family_e2e.gd
 
+const LJ := preload("res://tests/life/life_journey.gd")
 const SCENE_LAUNCHER := "res://scenes/launcher.tscn"
 
 const LJ := preload("res://tests/life/life_journey.gd")
@@ -127,7 +128,8 @@ func _rest_point(lv: LivingValley) -> Vector3:
 	return (e["door"] as Vector3) + (e["out_dir"] as Vector3) * 2.4       # under the rest's words: no words, no act
 
 
-## A night's rest at the Flagon: stand by its door (not in the doorway) and press the interact key.
+## A night's rest at the Flagon: stand by its door (not in the doorway), press the interact key and answer the inn's card
+## as a player does (by day wait for dusk in the common room, then the room: lane N time, one sleep a night).
 func _rest(lv: LivingValley) -> int:
 	var vf := ValleyFamily.of(lv)
 	var d0 := vf.day()
@@ -470,13 +472,20 @@ func _gate_perform(lv: LivingValley, vf: ValleyFamily, slot: int) -> void:
 	var crowd := vf.crowd_size(slot)
 	vf.card_choose("act:lute")
 	await _frames(2)
+	# The set plays out over some seconds on its card (QA audit 2); the hat goes round at its end.
+	for _f in 1800:
+		if not vf.set_playing():
+			break
+		await _frames(1)
+	await _frames(4)
 	var perfs: Array = vf.state(slot).get("performances", [])
 	var tips := int((perfs[perfs.size() - 1] as Dictionary).get("tips_cp", 0)) if not perfs.is_empty() else 0
 	_ok("PERFORM", "tips by crowd and skill land in the purse", tips > 0 and vf.coin(slot) == c0 + tips, "tips=%d crowd=%d" % [tips, crowd])
 	_ok("PERFORM", "the crowd remarks", vf.last_remark != "", vf.last_remark)
 	var again := vf.perform(slot, "ballad")
 	_ok("PERFORM", "once a day", not bool(again.get("ok", true)))
-	vf.card_choose("leave")
+	if vf.card_open():
+		vf.card_choose("leave")
 	await _frames(2)
 
 
