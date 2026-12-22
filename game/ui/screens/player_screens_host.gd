@@ -128,7 +128,7 @@ var input_enabled: bool = true
 var embed_mode: bool = false
 ## Pages that wear their culture skin instead of the realm material (they belong to a place, not to the
 ## player). A dark place puts every page in the dark skin.
-var culture_skinned_screens: Array[StringName] = [&"market", &"council", &"crime"]
+var culture_skinned_screens: Array[StringName] = []
 
 ## Culture skin of the open page (UiSkin resolution; unchanged by the window's material).
 var active_skin_id: String = "hearthfolk"
@@ -562,7 +562,10 @@ func bind_all(ctx: Dictionary) -> void:
 	var aid := _actor_id
 	var seqp := _seq_provider
 	_defer(&"journal", func(s: Control) -> void: (s as JournalScreen).bind(ps, quest_log, notice_feed, chronicle, setl_id, oc, dk, rs))
-	_defer(&"inventory", func(s: Control) -> void: (s as InventoryScreen).bind(ps, ledger, bus, aid, oc, dk, rs, seqp))
+	var gear_host: Object = ctx.get("gear_host", null)
+	_defer(&"inventory", func(s: Control) -> void:
+		(s as InventoryScreen).gear_host = gear_host
+		(s as InventoryScreen).bind(ps, ledger, bus, aid, oc, dk, rs, seqp))
 	_defer(&"map", func(s: Control) -> void: (s as MapScreen).bind(ps, notice_feed, chronicle, sites, oc, dk, rs, travel_cb, bus, aid, seqp))
 	_defer(&"market", func(s: Control) -> void: (s as MarketScreen).bind(ps, ledger, market_st, chronicle, notice_feed, bus, aid, sc, dk, rs, seqp))
 	_defer(&"crafting", func(s: Control) -> void:

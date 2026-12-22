@@ -67,7 +67,7 @@ func _run() -> void:
 	for sl: int in [0, 1]:
 		var want: Array = RulesT.DERIVED_A["kit"] if sl == 0 else RulesT.DERIVED_B["kit"]
 		var got := _kit_ids(led, sl)
-		u.check(str(got) == str(want), "CJ03 slot %d pack carries its creator kit" % sl, got)
+		u.check(str(got) == str(want.filter(func(k: Variant) -> bool: return String(k) != "gambeson")), "CJ03 slot %d pack carries its creator kit (the gambeson is on his back)" % sl, got)
 	var stacks: Array = []
 	for key: Variant in (led.slot_state(0).get("commodities", {}) as Dictionary):
 		if String(key).begins_with("kit."):
@@ -75,11 +75,9 @@ func _run() -> void:
 	u.check(stacks.is_empty() and str(s.journey.get("background_start", {}).get("kit", [])) != "[]",
 		"CJ03 the background's kit stacks became the creator's items (no double kit)", stacks)
 	var gam: ItemModel = null
-	for it: ItemModel in led.list_items(0):
-		if it.base_id == "kit.gambeson":
-			gam = it
+	gam = PlayerGear.new(led, 0).worn("torso:under")
 	u.check(gam != null and gam.template_kind == "armour" and gam.display_name == "Padded gambeson"
-		and gam.holder_id != 0 and gam.history.size() == 1, "CJ03 the gambeson is armour held by the player, with provenance")
+		and gam.base_id == "arm.gambeson" and gam.holder_id != 0 and gam.history.size() >= 1, "CJ03 the gambeson is armour held by the player, with provenance")
 
 	# CJ04 Opening and name
 	var j: Dictionary = s.journey
@@ -106,13 +104,15 @@ func _run() -> void:
 
 	# CJ06 loadout
 	var lo := WeaponLoadoutController.new(0)
-	lo.reset_default_loadout()
+	lo.fill_test_arms()
 	lo.select_slot(3)
 	CreatorRules.apply_loadout(lo, b)
 	var ex := lo.export_state_dict()
 	var rows: Array = []
-	for k in 4:
+	for k in WeaponLoadoutController.SLOT_COUNT:
 		var e: Dictionary = ex["slots"][str(k + 1)]
+		if String(e["archetype"]) == WeaponLoadoutController.UNARMED:
+			continue
 		rows.append([e["archetype"], e["material_tier"], e["shield_kind"]])
 	u.check(str(rows) == str(RulesT.DERIVED_B["loadout"]) and lo.get_active_slot() == 1, "CJ06 staff loadout on the controller, slot 1 active", rows)
 

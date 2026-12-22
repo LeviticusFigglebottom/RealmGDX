@@ -1,0 +1,582 @@
+class_name ValleyGear
+extends Node
+## Items lane: the owning slot's things in the Living Valley scene. The ledger is the truth (PlayerGear's rules); this node
+## makes the scene agree with it whenever its revision changes: what is in the hands, what is on the body, the quick bar
+## in the HUD. It also carries out what a quick key asks of the body (eat, drink, bind, ready a spell), lays dropped
+## things on the ground, and lets the player search the fallen. One per scene, for the scene's own player slot.
+
+const HEAP_REACH_M := 1.9
+const CHEST_SIDE_M := 1.9
+const CHEST_BACK_M := 0.55
+const SPELLS: Array[String] = ["Flame", "Tide", "Storm"]
+
+var host: Node                      # LivingValley
+var slot := 0
+var gear: PlayerGear
+var _rev := -1
+var _hand_sig := ""
+var _look_sig := ""
+var _want_look := {}
+var _heap_nodes := {}               # container id -> Node3D
+var _heap_rev := -1
+var _chest_pos := Vector3.INF
+var last_press := {}
+
+
+func bind(p_host: Node, p_slot: int) -> ValleyGear:
+	host = p_host
+	slot = p_slot
+	name = "ValleyGear"
+	gear = PlayerGear.of(host.get("session"), slot)
+	sync(false)
+	return self
+
+
+func ledger() -> ItemLedger:
+	return gear.ledger if gear != null else null
+
+
+## A load or a travel may have brought another ledger: this node always speaks for the session's own.
+func _rebind() -> void:
+	var s: Object = host.get("session")
+	var m9: Object = s.get("m9_world") if s != null else null
+	var led: ItemLedger = m9.get("item_ledger") as ItemLedger if m9 != null else null
+	if led != null and (gear == null or gear.ledger != led):
+		gear = PlayerGear.of(s, slot)
+		_rev = -1
+		_heap_rev = -1
+		_hand_sig = ""
+		_look_sig = ""
+
+
+## Looks at the ledger again. `now` false only fills the loadout controller (the body does not exist yet).
+func sync(now := true, sfx := false) -> void:
+	_rebind()
+	if gear == null or not gear.active():
+		return
+	_rev = gear.ledger.revision
+	var lo: WeaponLoadoutController = host.get("weapon_loadout")
+	gear.sync_loadout(lo)
+	if not now:
+		return
+	var sig := _hand_signature()
+	if sig != _hand_sig:
+		_hand_sig = sig
+		host.call(&"_apply_active_weapon_loadout_to_player", sfx)
+	else:
+		host.call(&"_sync_hud_weapon_bar")
+	var look := WornLook.signature(gear)
+	if look != _look_sig:
+		_look_sig = look
+		_want_look = WornLook.kit_of(gear)
+		_tell_armour_sim()
+	var actor: RigActor = host.get("player_actor")
+	if actor != null and is_instance_valid(actor):
+		actor.armour_turn = _armour_turn
+
+
+## The matter-and-magic armour list (M9ArmourMaterials: fire, frost, soak, the boss fights) follows what is really worn, so
+## there are not two answers to "what has he on". The outermost armour of each zone.
+func _tell_armour_sim() -> void:
+	var m9: Object = (host.get("session") as Object).get("m9_world")
+	var sim: M9ArmourMaterials = m9.get("armour") as M9ArmourMaterials if m9 != null else null
+	if sim == null:
+		return
+	if sim.has_slot(slot):
+		sim.unregister_slot(slot)
+	sim.register_slot(slot)
+	for zone: String in ["head", "torso", "arms", "hands", "legs", "feet", "cloak"]:
+		for layer: String in ["under", "mid", "over", "cloak"]:
+			var s := "%s:%s" % [zone, layer]
+			var it := gear.worn(s) if s in ItemLedger.EQUIP_SLOTS else null
+			if it == null or GearCatalog.kind(it) != &"armour":
+				continue
+			var row := GearCatalog.armour_row(GearCatalog.armour_base(it))
+			var con := String((it.craft_profile.get("stats", {}) as Dictionary).get("construction", (row["constructions"] as Array)[0]))
+			var cls := String((it.craft_profile.get("matter_props", {}) as Dictionary).get("gear_class", "gear.ferrous" if con in ["con.plate", "con.mail", "con.scale"] else "gear.hide"))
+			var cov: Dictionary = row.get("coverage", {})
+			sim.equip_piece(slot, zone, con, cls, {"coverage": clampf(float(cov.get(zone, 0.3)), 0.05, 1.0),
+				"condition": clampf(float(it.condition["durability_hits"]) / maxf(1.0, float(it.condition["max_durability_hits"])), 0.05, 1.0)})
+
+
+## Puts what the ledger says back into the hands, even when nothing in the ledger changed.
+func show_again() -> void:
+	_hand_sig = ""
+	sync(true)
+
+
+func _hand_signature() -> String:
+	var h := gear.in_hand()
+	var o := gear.worn("off_hand")
+	return "%d|%s|%d" % [h.item_id if h != null else 0, String(h.condition.get("state", "")) if h != null else "", o.item_id if o != null else 0]
+
+
+func _armour_turn(zone: StringName, dtype: String) -> float:
+	return gear.turned({&"head": "head", &"arm": "arms", &"leg": "legs"}.get(zone, "torso"), dtype)
+
+
+## The body the hero spawns with already wears what he owns.
+func spawn_desc(desc: Dictionary) -> Dictionary:
+	if gear == null or not gear.active():
+		return desc
+	desc["worn_kit"] = WornLook.kit_of(gear)
+	_look_sig = WornLook.signature(gear)
+	return desc
+
+
+func _process(_dt: float) -> void:
+	if not is_instance_valid(host):
+		return
+	_rebind()
+	if gear == null:
+		return
+	if gear.ledger.revision != _rev:
+		sync(true, true)
+	if not _want_look.is_empty():
+		var actor: RigActor = host.get("player_actor")
+		if actor != null and is_instance_valid(actor) and WornLook.dress(actor.rig, _want_look):
+			_want_look = {}
+			var pc: PlayerController = host.get("player_ctrl")
+			if pc != null and is_instance_valid(pc) and pc.vm != null and is_instance_valid(pc.vm):
+				pc.vm.queue_free()                     # new sleeves: the view model is made again from the same body
+				pc.vm = null
+				host.call_deferred(&"ensure_viewmodel_attached")
+	if gear.ledger.revision != _heap_rev:
+		_heap_rev = gear.ledger.revision
+		_sync_heaps()
+
+
+# ------------------------------------------------------------------------------------------- the quick bar
+
+func press(cell: int) -> Dictionary:
+	if gear == null:
+		return {"ok": false}
+	var actor: RigActor = host.get("player_actor")
+	if actor != null and is_instance_valid(actor) and actor.is_down():
+		return {"ok": false, "why": "down"}
+	last_press = gear.press(cell)
+	match String(last_press.get("do", "")):
+		"use":
+			_body_uses(last_press)
+		"spell":
+			var i := SPELLS.find(String(last_press.get("name", "")))
+			if i >= 0:
+				host.call(&"action_select_spell", i)
+		"":
+			_say("Nothing on %d. Put something there from your pack." % cell)
+	if not bool(last_press.get("ok", false)) and String(last_press.get("error", "")) != "":
+		_say(String(last_press["error"]))
+	sync(true, true)
+	return last_press
+
+
+## The pad's use button: the first thing on the bar that feeds or mends him.
+func use_first() -> Dictionary:
+	var actor: RigActor = host.get("player_actor")
+	var hurt := actor != null and is_instance_valid(actor) and actor.vitals != null and actor.vitals.hp < actor.vitals.max_hp * 0.7
+	var c := QuickBar.first_use(gear, hurt)
+	if c == 0:
+		_say("No food or dressing on your quick bar.")
+		return {"ok": false, "why": "nothing"}
+	return press(c)
+
+
+func use(iid: int) -> Dictionary:
+	var r := gear.use_item(iid)
+	if bool(r.get("ok", false)):
+		_body_uses(r)
+	elif String(r.get("error", "")) != "":
+		_say(String(r["error"]))
+	return r
+
+
+## Food gives a little health back, a dressing or a draught more; the body shows it by the bars.
+func _body_uses(r: Dictionary) -> void:
+	if not bool(r.get("ok", false)):
+		return
+	var actor: RigActor = host.get("player_actor")
+	if actor != null and is_instance_valid(actor) and actor.vitals != null:
+		var v := actor.vitals
+		var heal := float(r.get("heal", 0.0)) + float(r.get("food", 0.0)) * 0.25
+		v.hp = minf(v.max_hp, v.hp + heal)
+		if float(r.get("food", 0.0)) > 0.0:
+			v.stamina = minf(v.max_stamina, v.stamina + float(r["food"]))
+	var words := {"eat": "You eat: %s.", "drink": "You drink: %s.", "bind": "You bind your wounds with a %s.", "whet": "You whet the edge."}
+	var w := String(words.get(String(r.get("use", "")), ""))
+	if w != "":
+		_say(w % String(r.get("title", "")).to_lower() if w.contains("%s") else w)
+
+
+func _say(line: String) -> void:
+	var h: Variant = host.get("hud")
+	if line != "" and h != null and is_instance_valid(h) and (h as Object).has_method(&"show_toast"):
+		(h as Object).call(&"show_toast", line)
+
+
+# ------------------------------------------------------------------------------------------- wear in the fight
+
+## One landed blow blunts what struck it a little. A weapon that breaks is let go of.
+func on_blow_landed() -> void:
+	_wear(gear.in_hand() if gear != null else null, "It breaks in your hand: %s.")
+
+
+## A blow taken wears the piece it met: the shield when it was caught, else what covers the zone.
+func on_blow_taken(caught: bool, zone: String) -> void:
+	if gear == null:
+		return
+	if caught and gear.worn("off_hand") != null:
+		_wear(gear.worn("off_hand"), "Your %s splits.")
+		return
+	for s: String in ["%s:over" % zone, "%s:mid" % zone, "%s:under" % zone]:
+		var it := gear.worn(s) if s in ItemLedger.EQUIP_SLOTS else null
+		if it != null and GearCatalog.kind(it) == &"armour":
+			_wear(it, "Your %s is ruined.")
+			return
+
+
+func _wear(it: ItemModel, broke: String) -> void:
+	if it == null:
+		return
+	var r := gear.ledger.submit_command(slot, "wear_item", {"item_id": it.item_id, "hits_lost": 1})
+	if String(r.get("state", "")) == "broken" and String(r.get("prev_state", "")) != "broken":
+		gear.unequip(gear.slot_of(it.item_id))
+		_say(broke % it.display_name)
+	elif String(r.get("state", "")) != String(r.get("prev_state", "")):
+		_hand_sig = ""
+
+
+const LOAN_KEY := "loan"
+
+
+## What the hero lacks for a lesson, on loan: a waster, a bow, a staff. Marked as the lender's; nobody will buy them.
+func lend_practice_arms(lender: String) -> int:
+	if gear == null:
+		return 0
+	var have := {"blade": false, "bow": false, "staff": false}
+	for it: ItemModel in gear.ledger.list_items(slot):
+		if GearCatalog.kind(it) == &"weapon":
+			have["staff" if GearCatalog.is_focus(it) else ("bow" if GearCatalog.archetype_of(it) == "recurve_bow" else "blade")] = true
+	var n := 0
+	for row: Array in [["blade", "wpn.blunt.club", {"name": "wooden waster", "tier": "iron"}], ["bow", "wpn.ranged.shortbow", {"name": "practice bow", "tier": "iron"}],
+			["staff", "wpn.blunt.staff", {"name": "singed practice staff", "tier": "iron", "focus": true}]]:
+		if bool(have[row[0]]):
+			continue
+		var it := GearMaker.make(gear.ledger.data, String(row[1]), GearMaker.context(host.get("session"), 0, "poor", 900 + n), row[2])
+		it.craft_spec[LOAN_KEY] = lender
+		var r := gear.ledger.add_item(slot, it)
+		gear.quick_add(int(r.get("item_id", 0)))
+		n += 1
+	if n > 0:
+		_say("%s lends you what you lack for the lesson." % lender)
+	return n
+
+
+func return_loans() -> int:
+	var n := 0
+	for it: ItemModel in (gear.ledger.list_items(slot) if gear != null else []):
+		if it.craft_spec.has(LOAN_KEY):
+			gear.ledger.remove_item(slot, it.item_id)
+			n += 1
+	return n
+
+
+## Struck from his hand: it lies at his feet until he takes it up again.
+func disarmed() -> void:
+	var it := gear.in_hand() if gear != null else null
+	if it != null:
+		drop(it.item_id)
+		_say("Your %s is struck from your hand!" % it.display_name)
+
+
+# ------------------------------------------------------------------------------------------- bodies, chests, shops
+
+var _exchange: ExchangeWindow
+
+
+func is_exchange_open() -> bool:
+	return _exchange != null and is_instance_valid(_exchange) and not _exchange.is_queued_for_deletion()
+
+
+## Goes through a fallen fighter's things: the search page, or (no screen: tests, soaks) everything at once.
+func search_body(rec: Dictionary) -> Dictionary:
+	var id := String(rec["id"])
+	if not rec.get("body") is LootBody:
+		rec["body"] = LootBody.of_drop(host.get("session"), rec)      # what is left on him stays with him
+	var b: LootBody = rec["body"]
+	if DisplayServer.get_name() == "headless" or bool((host.get("session_config") as Dictionary).get("loot_without_page", false)):
+		var r := b.take_all(slot)
+		_done_with(id)
+		r["kind"] = "loot_drop"
+		_say("You take %d coin and %d things." % [int(r["coin_cp"]), int(r["count"])])
+		sync(true, true)
+		return r
+	_open(ExchangeWindow.open_body(self, host.get("session"), slot, b, _text_scale()))
+	_exchange.closed.connect(func() -> void:
+		if b.empty():
+			_done_with(id))
+	return {"ok": true, "kind": "loot_drop", "opened": true}
+
+
+func _done_with(id: String) -> void:
+	var ce: ValleyCombatEncounters = host.get("combat_encounters")
+	if ce != null and is_instance_valid(ce):
+		ce.pickup_loot_drop(id)
+
+
+## A chest in the deep, just opened. What the player leaves in it is lifted out onto the floor beside it, so nothing is
+## lost: the level remembers only that the chest was opened.
+func open_find(key: String, tier: int) -> Dictionary:
+	var b := LootBody.dungeon_chest(host.get("session"), key, tier)
+	if DisplayServer.get_name() == "headless" or bool((host.get("session_config") as Dictionary).get("loot_without_page", false)):
+		return b.take_all(slot)
+	_open(ExchangeWindow.open_body(self, host.get("session"), slot, b, _text_scale()))
+	_exchange.closed.connect(func() -> void:
+		b.take_purse(slot)
+		for it: ItemModel in b.items.duplicate():
+			var r := b.take(it, slot)
+			if bool(r.get("ok", false)) and it != gear.in_hand():
+				drop(it.item_id))
+	return {"ok": true, "opened": true}
+
+
+func open_shop(keeper: String, place := 0) -> ExchangeWindow:
+	return _open(ExchangeWindow.open_shop(self, host.get("session"), slot, ItemTrade.open(host.get("session"), slot, keeper, place), _text_scale()))
+
+
+func open_chest(place: int) -> ExchangeWindow:
+	return _open(ExchangeWindow.open_body(self, host.get("session"), slot, LootBody.home_chest(host.get("session"), slot, place), _text_scale()))
+
+
+func _open(w: ExchangeWindow) -> ExchangeWindow:
+	if is_exchange_open():
+		_exchange.close()
+	_exchange = w
+	w.closed.connect(func() -> void: host.call_deferred(&"sync_modal_input_state", true))
+	host.call(&"sync_modal_input_state", true)
+	return w
+
+
+func _text_scale() -> float:
+	var h: Variant = host.get("hud")
+	return float((h as Object).get("text_scale")) if h != null and is_instance_valid(h) and (h as Object).get("text_scale") != null else 1.0
+
+
+# ------------------------------------------------------------------------------------------- on the ground
+
+func drop(iid: int) -> Dictionary:
+	var actor: RigActor = host.get("player_actor")
+	if actor == null or not is_instance_valid(actor) or gear == null:
+		return {"ok": false}
+	var at := actor.global_position + Vector3(sin(actor.face_yaw), 0.0, cos(actor.face_yaw)) * 0.8
+	var heap := ""
+	for h: Dictionary in gear.heaps():
+		if _heap_at(h).distance_to(at) < 0.9 and (h["items"] as Array).size() < 12:
+			heap = String(h["id"])
+	var s: ValleySession = host.get("session")
+	return gear.drop(iid, {"settlement": RealmRng.to_hex64(s.active_settlement_id) if s != null else "", "mm": [roundi(at.x * 1000.0), roundi(at.y * 1000.0), roundi(at.z * 1000.0)]}, heap)
+
+
+static func _heap_at(h: Dictionary) -> Vector3:
+	var mm: Variant = (h.get("place", {}) as Dictionary).get("mm", [])
+	return Vector3(float(mm[0]), float(mm[1]), float(mm[2])) / 1000.0 if mm is Array and (mm as Array).size() == 3 else Vector3(INF, 0.0, 0.0)
+
+
+func heap_near(pos: Vector3) -> Dictionary:
+	var best := {}
+	var best_d := HEAP_REACH_M
+	for h: Dictionary in (gear.heaps() if gear != null else []):
+		var d := _heap_at(h).distance_to(pos)
+		if d < best_d:
+			best_d = d
+			best = h
+	return best
+
+
+## What the interact key could use here: a heap of his own things, his chest by the inn's door.
+func candidates(pos: Vector3) -> Array:
+	var out: Array = []
+	var h := candidate(pos)
+	if not h.is_empty():
+		out.append(h)
+	_stand_chest()
+	if _chest_pos.is_finite() and _chest_pos.distance_to(pos) < HEAP_REACH_M:
+		out.append({"id": "home_chest", "kind": "home_chest", "pos": Vector3(_chest_pos.x, pos.y, _chest_pos.z), "reach": HEAP_REACH_M, "fixed": true})
+	return out
+
+
+## The guests' chest stands by the Flagon's door, against the wall: what a player leaves in it stays for him.
+func _stand_chest() -> void:
+	if _chest_pos.is_finite():
+		return
+	var e: Dictionary = FlagonDoor.of(host).entry()
+	if not e.get("outside") is Vector3:
+		return
+	var out_dir: Vector3 = e.get("out_dir", Vector3.FORWARD)
+	var side := out_dir.cross(Vector3.UP).normalized()
+	_chest_pos = (e["outside"] as Vector3) + side * CHEST_SIDE_M - out_dir * CHEST_BACK_M
+	var world: Node3D = host.get("world")
+	if DisplayServer.get_name() == "headless" or world == null:
+		return
+	var n := chest_mesh()
+	n.name = "GuestChest"
+	world.add_child(n)
+	n.global_position = _chest_pos
+	n.rotation.y = atan2(out_dir.x, out_dir.z)
+
+
+## An oak chest with iron bands, its front to +Z, 0.9 m wide.
+static func chest_mesh() -> MeshInstance3D:
+	var size := Vector3i(28, 18, 17)
+	var vol := VoxelVolume.new()
+	var pal := VoxelPalette.new(&"people")
+	GearLayers.register_groups(pal)
+	vol.create(size)
+	pal.apply_to(vol)
+	var oak: Array = pal.groups[&"gear_hide"]
+	var dark: Array = pal.groups[&"gear_leather"]
+	var iron: Array = pal.groups[&"gear_iron"]
+	for z in size.z:
+		for y in size.y:
+			for x in size.x:
+				var lid := y >= 11
+				if lid:                          # a barrel lid
+					var r := Vector2((z - 8.0) / 8.4, (y - 11.0) / 6.6).length()
+					if r > 1.0 or y == 11 and (z == 0 or z == size.z - 1):
+						continue
+				elif y == 0 and x > 2 and x < 25 and z > 2 and z < 14:
+					continue                     # it stands on its feet
+				var c := int(oak[(y / 3 + (x / 9)) % 3])
+				if y % 4 == 3 and not lid:
+					c = int(dark[1])
+				if x in [3, 4, 23, 24]:
+					c = int(iron[2 if (y + z) % 5 else 1])
+				if y == 10:
+					c = int(dark[2])
+				if z == size.z - 1 and absi(x * 2 - 27) <= 3 and y >= 8 and y <= 12:
+					c = int(iron[0 if y != 10 else 3])
+				vol.set_voxel(x, y, z, c)
+	var m := MeshInstance3D.new()
+	m.mesh = vol.build_mesh(Vector2i.ZERO, Vector2i(size.x, size.z), 1.0 / 32.0, Vector3(-size.x * 0.5, 0.0, -size.z * 0.5))
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	mat.roughness = 0.9
+	m.material_override = mat
+	return m
+
+
+func candidate(pos: Vector3) -> Dictionary:
+	var h := heap_near(pos)
+	if h.is_empty() or (h["items"] as Array).is_empty():
+		return {}
+	var items: Array = h["items"]
+	var words := (items[0] as ItemModel).display_name if items.size() == 1 else "your things"
+	var at := _heap_at(h)
+	return {"id": "heap:" + String(h["id"]), "kind": "gear_heap", "ref": String(h["id"]), "pos": Vector3(at.x, pos.y, at.z),
+		"reach": HEAP_REACH_M, "fixed": true, "name": words}
+
+
+func take_heap(heap_id: String) -> int:
+	var n := 0
+	for it: ItemModel in gear.ledger.list_away(slot, heap_id):
+		if bool(gear.take_up(it.item_id).get("ok", false)):
+			n += 1
+			if GearCatalog.kind(it) == &"weapon" and gear.in_hand() == null:
+				gear.equip(it.item_id)
+	if n > 0:
+		_say("You take up %s." % ("it" if n == 1 else "your things"))
+	return n
+
+
+## Dropped things lie where they fell, drawn with their own models; cloth and small things as a tied bundle.
+func _sync_heaps() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var world: Node3D = host.get("world")
+	if world == null or not is_instance_valid(world):
+		return
+	var seen := {}
+	for h: Dictionary in gear.heaps():
+		var id := String(h["id"])
+		var sig := ",".join((h["items"] as Array).map(func(it: ItemModel) -> String: return str(it.item_id)))
+		seen[id] = true
+		var old: Node3D = _heap_nodes.get(id, null)
+		if old != null and is_instance_valid(old) and String(old.get_meta(&"sig", "")) == sig:
+			continue
+		if old != null and is_instance_valid(old):
+			old.queue_free()
+		var n := heap_node(h["items"])
+		n.set_meta(&"sig", sig)
+		world.add_child(n)
+		n.global_position = _heap_at(h)
+		_heap_nodes[id] = n
+	for id: String in _heap_nodes.keys():
+		if not seen.has(id):
+			if is_instance_valid(_heap_nodes[id]):
+				(_heap_nodes[id] as Node3D).queue_free()
+			_heap_nodes.erase(id)
+
+
+## Things laid on the ground: weapons and shields flat on their sides, each a little turned from the last.
+static func heap_node(items: Array) -> Node3D:
+	var root := Node3D.new()
+	root.name = "DroppedThings"
+	var loose := 0
+	var laid := 0
+	var boards := 0
+	for i in items.size():
+		var it: ItemModel = items[i]
+		var n: Node3D = null
+		match GearCatalog.kind(it):
+			&"weapon":
+				var v := GearCatalog.weapon_view(it)
+				if String(v["archetype"]) != WeaponLoadoutController.UNARMED:
+					n = WeaponMeshFactory.build_item(String(v["model"]), String(v["archetype"]), String(v["material_tier"]))
+			&"shield":
+				n = WeaponMeshFactory.build_shield_item(it.base_id, WeaponMeshFactory.map_shield_id_to_kind(it.base_id), GearCatalog.tier_of(it))
+		if n == null:
+			loose += 1
+			continue
+		var flat := Basis(Vector3.RIGHT, PI * 0.5) if GearCatalog.kind(it) == &"weapon" else Basis(Vector3.RIGHT, -PI * 0.5)
+		if GearCatalog.kind(it) == &"weapon":
+			flat = flat * Basis(Vector3.UP, PI * 0.5)       # the flat of the blade on the grass
+		# Side by side, each to be seen: shields behind, weapons in a loose row in front of them.
+		var turn := Basis(Vector3.UP, float(posmod(it.look_seed, 100)) * 0.006 - 0.3)
+		var at := Vector3(0.0, 0.035, 0.0)
+		if GearCatalog.kind(it) == &"weapon":
+			at = Vector3(0.34 + 0.2 * float(laid), 0.035, 0.05 * float(laid % 2))
+			laid += 1
+		else:
+			at = Vector3(-0.3, 0.035 + 0.1 * float(boards), 0.0)
+			boards += 1
+		n.transform = Transform3D(turn * flat, at)
+		root.add_child(n)
+	if loose > 0:
+		root.add_child(bundle_mesh())
+	return root
+
+
+static func bundle_mesh() -> MeshInstance3D:
+	var vol := VoxelVolume.new()
+	var pal := VoxelPalette.new(&"people")
+	GearLayers.register_groups(pal)
+	vol.create(Vector3i(8, 6, 7))
+	pal.apply_to(vol)
+	var cloth: Array = pal.groups[&"gear_undyed"]
+	var cord: Array = pal.groups[&"gear_leather"]
+	for z in 7:
+		for y in 6:
+			for x in 8:
+				var d := Vector3((x - 3.5) / 3.6, (y - 2.0) / 2.6, (z - 3.0) / 3.2).length()
+				if y == 5:
+					if absi(x * 2 - 7) <= 1 and absi(z - 3) <= 1:
+						vol.set_voxel(x, y, z, int(cloth[0]))
+				elif d <= 1.0:
+					vol.set_voxel(x, y, z, int(cord[1]) if y == 4 or x == 3 else int(cloth[(x + z) % 3]))
+	var m := MeshInstance3D.new()
+	m.name = "Bundle"
+	m.mesh = vol.build_mesh(Vector2i.ZERO, Vector2i(8, 7), 1.0 / 24.0, Vector3(-4.0, 0.0, -3.5))
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	mat.roughness = 0.95
+	m.material_override = mat
+	return m

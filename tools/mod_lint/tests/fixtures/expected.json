@@ -14295,6 +14295,15 @@
        "where": "province with a lich or bone_dragon lair, or settlement unrest > 0.6 and a desecrated crypt; x content.dark_places x factions.monster_tribes",
        "night_only": true,
        "matter_hook": "chalk circles break when soaked"
+      },
+      {
+       "species": "tyrant_guard",
+       "weight": 0.4,
+       "family": "humanoid",
+       "lair": "bandit_camp",
+       "where": "any open country, in place of a biome's own lair (monsters/wilds.json rare); more where roads are unguarded",
+       "night_only": false,
+       "matter_hook": "canvas pavilions burn; plate rusts in the wet"
       }
      ]
     },

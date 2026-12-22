@@ -26,7 +26,7 @@ signal dismissed
 
 const MAX_SIZE := Vector2(540.0, 780.0)
 const SCRIM_ALPHA := 0.25
-const BODY_FONT_DU := 17.0
+const BODY_FONT_DU := 18.0
 const HINT_FONT_DU := 14.0
 const CLOSE_ACTIONS: Array[StringName] = [&"ui_cancel", &"menu_back"]
 

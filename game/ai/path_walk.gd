@@ -1,0 +1,124 @@
+class_name PathWalk
+extends RefCounted
+## One person's way along a polyline, walked in metres (lane prod-motion). Everybody who walks a planned path walks it
+## with this, so nobody is ever set down on a waypoint: the place is a smooth function of the metres walked, which grow
+## by speed x dt; the speed eases off the mark, eases down before the end, and corners are rounded.
+##
+## `pos` is the place, `dir` the way of travel there, `speed` how fast the body really moved in the last step (what the
+## legs must play). `s` is the metres walked of `length`.
+
+const ACCEL := 2.2                 # m/s^2 off the mark
+const BRAKE := 2.6                 # m/s^2 into the stop
+const CREEP := 0.22                # m/s the last centimetres are walked at
+const ROUND_M := 0.5               # a corner is rounded over this much path before and after it
+const AHEAD_M := 0.25              # the body looks this far along the path (turns begin before the corner)
+
+var pts := PackedVector2Array()
+var cum := PackedFloat32Array()
+var length := 0.0
+var s := 0.0
+var v := 0.0                       # metres of path a second, eased
+var pos := Vector2.ZERO
+var dir := Vector2.ZERO
+var speed := 0.0
+var next := 0                      # the next point of the path given to start() that is still ahead
+var _given := PackedFloat32Array() # metres along of each point of that path
+var _hint := 0
+
+
+## Sets out on `path` from `from` (put before the path when it is not its first point). A walk in progress keeps its
+## pace as far as the new way goes on in the old direction.
+func start(path: PackedVector2Array, from: Vector2) -> void:
+	var was := dir * v
+	pts = PackedVector2Array([from])
+	cum = PackedFloat32Array([0.0])
+	length = 0.0
+	next = 0
+	_given.clear()
+	for p: Vector2 in path:
+		var d := p.distance_to(pts[pts.size() - 1])
+		if d < 0.02:
+			_given.append(length)
+			continue
+		length += d
+		pts.append(p)
+		cum.append(length)
+		_given.append(length)
+	s = 0.0
+	_hint = 0
+	pos = from
+	speed = 0.0
+	if pts.size() > 1:
+		dir = (pts[1] - pts[0]).normalized()
+		v = maxf(0.0, was.dot(dir))
+	else:
+		v = 0.0
+
+
+## The place `at` metres along, with the corners as they are.
+func point(at: float) -> Vector2:
+	var n := cum.size()
+	if n < 2 or at <= 0.0:
+		return pts[0] if n > 0 else pos
+	if at >= length:
+		return pts[n - 1]
+	var i := clampi(_hint, 0, n - 2)
+	while i > 0 and cum[i] > at:
+		i -= 1
+	while i < n - 2 and cum[i + 1] < at:
+		i += 1
+	_hint = i
+	return pts[i].lerp(pts[i + 1], (at - cum[i]) / maxf(cum[i + 1] - cum[i], 1e-5))
+
+
+## The same with the corners rounded: the mean of the path round `at`, over less of it near either end.
+func rounded(at: float) -> Vector2:
+	var w := minf(ROUND_M, minf(at, length - at))
+	if w <= 0.01:
+		return point(at)
+	return (point(at - w) + point(at - w * 0.5) + point(at) + point(at + w * 0.5) + point(at + w)) * 0.2
+
+
+## Walks on for `dt` at `want` m/s (eased). False once the end is reached.
+func step(dt: float, want: float) -> bool:
+	if dt <= 0.0:
+		return not done()
+	var left := length - s
+	var top := minf(want, maxf(CREEP, sqrt(2.0 * BRAKE * maxf(left, 0.0))))
+	v = move_toward(v, top, (ACCEL if top > v else BRAKE * 1.6) * dt)
+	s = minf(length, s + v * dt)
+	_at(dt)
+	return not done()
+
+
+## Sets the walk to `at` metres without walking there (a figure that was not drawn).
+func seek(at: float, pace: float) -> void:
+	s = clampf(at, 0.0, length)
+	v = pace
+	pos = rounded(s)
+	while next < _given.size() and _given[next] <= s:
+		next += 1
+	var on := rounded(minf(length, s + AHEAD_M)) - pos
+	if on.length_squared() > 1e-6:
+		dir = on.normalized()
+
+
+func _at(dt: float) -> void:
+	var p := rounded(s)
+	speed = p.distance_to(pos) / dt
+	pos = p
+	while next < _given.size() and _given[next] <= s:
+		next += 1
+	var on := rounded(minf(length, s + AHEAD_M)) - p
+	if on.length_squared() > 1e-4:
+		dir = on.normalized()
+
+
+func done() -> bool:
+	return s >= length - 0.004
+
+
+## Turns `from` toward `to` (radians) the way a person turns: quickly from far off, easing in. At most `rate` rad/s.
+static func turn(from: float, to: float, dt: float, rate := 7.0) -> float:
+	var d := angle_difference(from, to)
+	return wrapf(from + clampf(d * (1.0 - exp(-9.0 * dt)), -rate * dt, rate * dt), -PI, PI)

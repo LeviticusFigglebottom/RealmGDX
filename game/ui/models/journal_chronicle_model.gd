@@ -142,6 +142,9 @@ func _journal_kind_status(kind: String) -> Dictionary:
 	return status("info", key)
 
 
+const KeyCap := preload("res://ui/kit/ui_keycap.gd")
+
+
 func _resolve_hint_tokens(text: String) -> String:
 	if text.find("{") < 0:
 		return text
@@ -154,7 +157,8 @@ func _resolve_hint_tokens(text: String) -> String:
 			var close_idx := text.find("}", i + 1)
 			if close_idx > i + 1:
 				var tok := text.substr(i + 1, close_idx - i - 1).strip_edges()
-				out.append(t("journey.key_unbound", {"action": tok.replace("_", " ")}))
+				var caps := KeyCap.action_caps(StringName(tok)) if InputMap.has_action(tok) else PackedStringArray()
+				out.append("WASD" if tok == "move" else (caps[0] if not caps.is_empty() else t("journey.key_unbound", {"action": tok.replace("_", " ")})))
 				i = close_idx + 1
 				continue
 		out.append(ch)
