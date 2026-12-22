@@ -114,7 +114,12 @@ func _bouts() -> void:
 			_ok("BT2", dl.log.size() == before, "the second cut is a warning")
 	await _phys(5)
 	var last: Dictionary = dl.log[-1] if dl.log.size() > before else {}
-	_ok("BT2", String(last.get("kind", "")) == "Assault" and int(last.get("victim", 0)) != 0, "the third is an assault the watch hears of (%s; warrant %s)" % [last.get("kind", "none"), dl.arrest_goal(lv.local_slot)])
+	_ok("BT2", String(last.get("kind", "")) == "Assault" and int(last.get("victim", 0)) != 0, "the third is an assault the watch hears of (%s)" % last.get("kind", "none"))
+	var minutes := 0
+	while dl.arrest_goal(lv.local_slot).is_empty() and minutes < 24 * 60:
+		dl.advance_minutes(60)
+		minutes += 60
+	_ok("BT2", not dl.arrest_goal(lv.local_slot).is_empty(), "and a watchman takes the warrant after %d minutes of the valley's day (%s)" % [minutes, dl.arrest_goal(lv.local_slot).get("guard_name", "nobody")])
 	lv.action_context_interact()
 	_ok("BT2", bool(_aldric()["spar_active"]), "asked, he fights again")
 	await _phys(3)
