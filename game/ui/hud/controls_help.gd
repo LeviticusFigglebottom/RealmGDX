@@ -211,10 +211,11 @@ static func entries_for(p_scene_id: StringName, scene: Object = null) -> Array:
 			rows.append([[&"pause"], "Pause and settings"])
 		_:
 			rows.append_array(ROWS_FIGHT)
-			rows.append([[&"weapon_slot_1", &"weapon_slot_2", &"weapon_slot_3", &"weapon_slot_4"], "Sword, axe, bow, staff"])
+			rows.append([[&"weapon_slot_1", &"spell_slot_3"], "Quick bar, first to last"])
+			rows.append([[&"swap_weapon", &"use_quick_item"], "Next weapon, eat or bind"])
 			rows.append([[&"lock_on"], "Lock on"])
 			rows.append([[&"cast_bolt"], "Cast (a touch up close)"])
-			rows.append([[&"spell_slot_1", &"spell_slot_2", &"spell_slot_3"], "Flame, Tide, Storm"])
+			rows.append([[&"spell_radial"], "Next spell"])
 			rows.append([[&"interact"], "Talk, open, use"])
 			rows.append([[&"open_journal", &"open_inventory", &"open_map"], "Journal, satchel, map"])
 			rows.append([[&"open_character"], "Character"])
@@ -243,7 +244,7 @@ func rebuild() -> void:
 		if i % maxi(1, per_col) == 0:
 			col = VBoxContainer.new()
 			col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			col.add_theme_constant_override(&"separation", 2)
+			col.add_theme_constant_override(&"separation", 1)
 			col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			_cols.add_child(col)
 		col.add_child(made[i])

@@ -160,6 +160,7 @@ func _run() -> void:
 	# SW-06 (round seven): the staff is also a stick. A light attack with a foe inside its thrust is a blow with the
 	# wood (no Will spent, the bolt's damage scaled down); from across the yard it is the bolt; with the Will gone
 	# every attack is a blow, and the spell HUD's word says so.
+	_lv.action_equip_weapon_in_slot(4, "spell_staff", "masterwork_gilt", "")
 	_lv.action_select_weapon_slot(4)
 	await _physics(30)
 	var sp := _lv._valley_spells()

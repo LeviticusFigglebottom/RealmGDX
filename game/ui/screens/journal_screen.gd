@@ -38,12 +38,12 @@ const STRINGS := {
 	"ui.journal.hint_full": "Full",
 	"ui.journal.hint_light": "Light",
 	"ui.journal.hint_none": "None",
-	"ui.journal.sec_active": "ACTIVE SITUATIONS",
-	"ui.journal.sec_settled": "SETTLED, ONE WAY OR ANOTHER",
-	"ui.journal.sec_rumours": "WHISPERS & NOTICES",
-	"ui.journal.sec_chronicle": "CHRONICLE BOOK SUMMARY",
-	"ui.journal.sec_what_you_know": "WHAT YOU KNOW",
-	"ui.journal.sec_why": "WHY IT CAME TO THIS",
+	"ui.journal.sec_active": "Active situations",
+	"ui.journal.sec_settled": "Settled, one way or another",
+	"ui.journal.sec_rumours": "Whispers and notices",
+	"ui.journal.sec_chronicle": "Chronicle book summary",
+	"ui.journal.sec_what_you_know": "What you know",
+	"ui.journal.sec_why": "Why it came to this",
 	"ui.journal.btn_pin": "Pin",
 	"ui.journal.btn_unpin": "Unpin",
 	"ui.journal.btn_show_map": "Show on map",
@@ -98,6 +98,10 @@ var _hint_buttons: Dictionary = {}       # level: String -> Button
 ## Optional: Callable(player_slot: int, entry: Dictionary) -> Array of {id, label}: extra buttons on a quest's page
 ## (prod-quest: the orientation's "Set the guided road aside").
 var quest_actions_provider: Callable = Callable()
+## () -> {title, body, told_hint}: who you are and where to go first, shown while no quest is open ({}: nothing to say).
+var opening_words: Callable = Callable()
+## (entry) -> bool: true for a closed entry that was never lived, so it is not listed as settled.
+var unlived: Callable = Callable()
 var _error_panel: PanelContainer
 var _error_lbl: Label
 var _tab_buttons: Dictionary = {}        # StringName -> Button
@@ -318,7 +322,7 @@ func refresh() -> void:
 			rec["is_pinned"] = (qid != "" and qid == pinned_id)
 			if String(rec.get("status", "")) == "active":
 				_cached_active.append(rec)
-			else:
+			elif not (unlived.is_valid() and bool(unlived.call(rec))):
 				_cached_settled.append(rec)
 		# Pinned active quest first, then fewest days remaining, then deterministic quest_id
 		_cached_active.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
@@ -349,7 +353,7 @@ func refresh() -> void:
 				"_row_kind": "rumour",
 				"_row_id": "rumor:%s:%d" % [rid, tick_v],
 				"title": "Overheard Rumour",
-				"tag": "RUMOUR",
+				"tag": "Rumour",
 				"badge": "◆ RUMOUR",
 				"tick": tick_v,
 				"date": FormatLib.format_tick_short(tick_v),
@@ -409,7 +413,7 @@ func refresh() -> void:
 					"_row_kind": "notice_board",
 					"_row_id": brow_id,
 					"title": _humanize_entry_key(bkey),
-					"tag": "GATE BOARD",
+					"tag": "Gate board",
 					"badge": "▣ BOARD",
 					"tick": btick,
 					"date": FormatLib.format_tick_short(btick),
@@ -781,6 +785,13 @@ func _render_detail_pane() -> void:
 	if not _ui_built or _active_tab == &"chronicle":
 		return
 	_clear_container(_right_box)
+	if _selected_entry.is_empty() and _active_tab == &"active" and opening_words.is_valid():
+		var w: Dictionary = opening_words.call()
+		if not w.is_empty():
+			for part: Array in [["HeadingLabel", String(w.get("title", ""))], ["", String(w.get("body", ""))], ["SubtitleLabel", String(w.get("told_hint", ""))]]:
+				if String(part[1]) != "":
+					_right_box.add_child(Page.line(String(part[1]), String(part[0])))
+			return
 	if _selected_entry.is_empty():
 		var rest_lbl := Label.new()
 		rest_lbl.theme_type_variation = "SubtitleLabel"

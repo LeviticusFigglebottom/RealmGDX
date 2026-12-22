@@ -289,6 +289,9 @@ func _test_weapon_kit_bridge() -> void:
 func _test_loadout_controller() -> void:
 	print("\n=== 5. WeaponLoadoutController: 4-Slot Quick-Swap & Per-Archetype Movesets ===")
 	var ctrl := WeaponLoadoutController.new(0)
+	_check(not ctrl.is_armed() and ctrl.build_active_weapon_node() == null and String(ctrl.get_active_moveset()["family"]) == "unarmed",
+		"A new controller is empty-handed: no default weapon")
+	ctrl.fill_test_arms()
 	var swap_events: Array[int] = []
 	ctrl.slot_changed.connect(func(sn: int, _st: Dictionary) -> void: swap_events.append(sn))
 
@@ -302,7 +305,7 @@ func _test_loadout_controller() -> void:
 		and String(s3["archetype"]) == "recurve_bow"
 		and String(s4["archetype"]) == "spell_staff"
 		and swap_events == [1, 2, 3, 4],
-		"Default 4 quick-swap slots (Sword+Shield, Dane Axe, Recurve Bow, Spell Staff) switch & emit slot_changed"
+		"The four test arms (Sword+Shield, Dane Axe, Recurve Bow, Spell Staff) switch & emit slot_changed"
 	)
 
 	# Verify shield rejection on 2H slot & acceptance on 1H slot

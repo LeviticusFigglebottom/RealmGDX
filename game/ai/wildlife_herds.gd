@@ -558,7 +558,7 @@ func tick(dt: float, threats: Array) -> void:
 				if a.species == "rabbit":
 					dir = dir.rotated(sin(a.t * 9.0 + float(a.id)) * 0.7)     # the zig-zag dash
 				a.pos += dir * minf(dist, a.flee_speed * dt)
-				a.yaw = atan2(dir.x, dir.y)
+				a.yaw = lerp_angle(a.yaw, atan2(dir.x, dir.y), clampf(dt * 14.0, 0.0, 1.0))
 				a.y = _ground(a.pos.x, a.pos.y)
 				if a.species == "birds" or a.species == "crow":
 					a.lift = minf(9.0, a.lift + dt * 5.0) if dist > 8.0 else maxf(0.0, a.lift - dt * 6.0)

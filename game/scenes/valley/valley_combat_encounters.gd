@@ -44,14 +44,6 @@ const SPAR_YIELD_HP_RATIO := 0.15
 const HIT_COLLIDER_LAYER := 1 << 4
 const MAX_ACTIVE_ENEMY_ARROWS := 12
 
-const ARMORY_MATERIAL_TIERS: Array[String] = ["steel", "silvered", "masterwork_gilt"]
-const BANDIT_LOOT_TABLE: Array[Dictionary] = [
-	{"archetype": "bastard_longsword", "material_tier": "steel", "shield": ""},
-	{"archetype": "lucerne_warhammer", "material_tier": "silvered", "shield": ""},
-	{"archetype": "halberd", "material_tier": "steel", "shield": ""},
-	{"archetype": "flanged_mace", "material_tier": "masterwork_gilt", "shield": "heater_shield"},
-	{"archetype": "rondel_dagger", "material_tier": "silvered", "shield": "buckler"},
-]
 
 var world_seed: int = 1
 var visuals_built: bool = false
@@ -82,9 +74,6 @@ var _recruits: Array[Dictionary] = []
 ## Training Yard Smithy Armory Rack state.
 var _armory_rack_node: Node3D = null
 var _armory_rack_pos: Vector3 = Vector3(30.5, 2.64, 18.6)
-var _armory_weapon_idx: int = 0
-var _armory_shield_idx: int = 0
-var _armory_tier_idx: int = 0
 
 ## Combat telemetry & deterministic event counter.
 var _hit_seq: int = 0
@@ -144,9 +133,6 @@ func build_encounters(world: ValleyWorld, p_seed: int = 1, build_visuals: bool =
 	_hit_seq = 0
 	_parry_seq = 0
 	_drop_seq = 0
-	_armory_weapon_idx = 0
-	_armory_shield_idx = 0
-	_armory_tier_idx = 0
 	_last_hit_target_id = ""
 	_last_hit_event.clear()
 	_brain = CombatBrain.new(p_seed)
@@ -539,7 +525,6 @@ func _build_bandit_outpost(anchor: Dictionary) -> void:
 			"pos": p0,
 			"patrol_points": [p0, p1, center],
 			"person_seed": world_seed * 193 + 811,
-			"loot_index": 4,
 			"with_trail": true,
 		},
 		{
@@ -568,7 +553,6 @@ func _build_bandit_outpost(anchor: Dictionary) -> void:
 			"pos": p1,
 			"patrol_points": [p1, p2, p0],
 			"person_seed": world_seed * 211 + 823,
-			"loot_index": 0,
 			"with_trail": true,
 		},
 		{
@@ -599,7 +583,6 @@ func _build_bandit_outpost(anchor: Dictionary) -> void:
 			"pos": p2,
 			"patrol_points": [p2, center, p1],
 			"person_seed": world_seed * 227 + 839,
-			"loot_index": 2,
 			"with_trail": false,
 		},
 	]
@@ -635,7 +618,9 @@ func _spawn_humanoid_fighter(parent: Node3D, p_spec: Dictionary) -> Dictionary:
 	actor.name = "Fighter_" + String(spec["id"])
 	actor.encounter_id = String(spec["id"])
 	parent.add_child(actor)
-	actor.setup_fighter(NpcAssembler.build_rig_desc(look), _style, arch, tier, sh_kind, AiData.key_id(String(spec["id"])))
+	var foe_no := (RealmRng.hash_string("%s|%d" % [String(spec["id"]), world_seed]) & 0x7FFFFFFFFFFF)
+	var weapon_id := ItemSources.foe_weapon(arch, foe_no, world_seed) if kind == "bandit" else ""
+	actor.setup_fighter(NpcAssembler.build_rig_desc(look), _style, arch, tier, sh_kind, AiData.key_id(String(spec["id"])), weapon_id)
 	actor.place(pos, 0.0)
 	actor.vitals.max_hp = float(spec.get("hp", 80.0))
 	actor.vitals.hp = float(spec.get("hp", 80.0))
@@ -713,7 +698,7 @@ func _spawn_humanoid_fighter(parent: Node3D, p_spec: Dictionary) -> Dictionary:
 		"radius": 0.45,
 		"height": h,
 		"head_y": h * 0.82,
-		"loot_index": int(spec.get("loot_index", 0)),
+		"foe_no": foe_no,
 		"loot_dropped": false,
 		"node": actor,
 		"actor": actor,
@@ -1527,6 +1512,7 @@ func _ensure_proxy() -> void:
 		wealth = &"common", sex = &"m", age_band = &"adult"}, {culture = &"hearthfolk", wealth = &"common", variety = 0.0, gore = "off"})
 	var a := RigActor.new()
 	a.name = "TargetStandIn"
+	a.between_ticks = false
 	a.standalone = false
 	a.slot = 0
 	_encounters_root.add_child(a)
@@ -2948,10 +2934,7 @@ func get_nearest_interactable(player_pos: Vector3, player_fwd: Vector3, max_dist
 				best = {
 					"id": String(d["id"]),
 					"kind": "loot_drop",
-					"prompt": "[E] Equip %s (%s)" % [
-						_pretty_name(String(d["archetype"])),
-						_pretty_name(String(d["material_tier"])),
-					],
+					"prompt": "[E] Search %s" % String(d.get("name", "the fallen")),
 					"distance_m": snappedf(dist, 0.01),
 					"pos": dp,
 					"archetype": String(d["archetype"]),
@@ -2964,11 +2947,10 @@ func get_nearest_interactable(player_pos: Vector3, player_fwd: Vector3, max_dist
 		var r_sc := rack_d - _facing_bonus(player_pos, _armory_rack_pos, fwd)
 		if r_sc < best_score:
 			best_score = r_sc
-			var next_arch := WeaponMeshFactory.ARCHETYPES[_armory_weapon_idx % WeaponMeshFactory.ARCHETYPES.size()]
 			best = {
 				"id": "armory_weapon_rack",
 				"kind": "armory_rack",
-				"prompt": "[E] Armory Rack: Equip %s" % _pretty_name(next_arch),
+				"prompt": "[E] Look over the smith's rack",
 				"distance_m": snappedf(rack_d, 0.01),
 				"pos": _armory_rack_pos,
 			}
@@ -2998,7 +2980,7 @@ func interact_with(interactable_id: String, loadout: WeaponLoadoutController, ta
 	if interactable_id == "duelist_ser_aldric":
 		return start_sparring_duel()
 	if interactable_id == "armory_weapon_rack":
-		return interact_armory_rack(loadout, target_slot, "weapon")
+		return interact_armory_rack(loadout, target_slot)
 	for d: Dictionary in _loot_drops:
 		if String(d["id"]) == interactable_id and not bool(d.get("picked_up", false)):
 			return pickup_loot_drop(interactable_id, loadout, target_slot)
@@ -3026,87 +3008,40 @@ func start_sparring_duel() -> Dictionary:
 	}
 
 
-func interact_armory_rack(loadout: WeaponLoadoutController, target_slot: int = -1, cycle_mode: String = "weapon") -> Dictionary:
-	if loadout == null:
-		return {"ok": false, "error": "loadout_missing"}
-	var slot_num := loadout.get_active_slot() if target_slot < 1 else clampi(target_slot, 1, WeaponLoadoutController.SLOT_COUNT)
-	if cycle_mode == "tier":
-		_armory_tier_idx = (_armory_tier_idx + 1) % ARMORY_MATERIAL_TIERS.size()
-		var cur := loadout.get_slot(slot_num)
-		var tier := ARMORY_MATERIAL_TIERS[_armory_tier_idx]
-		var st := loadout.equip_slot(slot_num, String(cur.get("archetype", "arming_sword")), tier, String(cur.get("shield_kind", "")))
-		return {"ok": true, "kind": "armory_rack", "mode": "tier", "slot": slot_num, "loadout_slot": st, "notice": "Reforged Slot %d in %s finish" % [slot_num, _pretty_name(tier)]}
-
-	if cycle_mode == "shield":
-		var sh_list: Array[String] = ["buckler", "heater_shield", "kite_shield", ""]
-		_armory_shield_idx = (_armory_shield_idx + 1) % sh_list.size()
-		var sh := sh_list[_armory_shield_idx]
-		var ok := loadout.equip_shield(slot_num, sh)
-		return {"ok": ok, "kind": "armory_rack", "mode": "shield", "slot": slot_num, "shield": sh, "notice": "Off-hand shield: %s" % (_pretty_name(sh) if not sh.is_empty() else "None")}
-
-	var arch := WeaponMeshFactory.ARCHETYPES[_armory_weapon_idx % WeaponMeshFactory.ARCHETYPES.size()]
-	var tier := ARMORY_MATERIAL_TIERS[_armory_tier_idx % ARMORY_MATERIAL_TIERS.size()]
-	var hands := int(WeaponMeshFactory.ARCHETYPE_HANDS.get(arch, 1))
-	var sh_kind := WeaponMeshFactory.SHIELD_KINDS[_armory_shield_idx % WeaponMeshFactory.SHIELD_KINDS.size()] if hands == 1 else ""
-	var equipped := loadout.equip_slot(slot_num, arch, tier, sh_kind)
-	_armory_weapon_idx += 1
-	if _armory_weapon_idx % WeaponMeshFactory.ARCHETYPES.size() == 0:
-		_armory_tier_idx = (_armory_tier_idx + 1) % ARMORY_MATERIAL_TIERS.size()
-		_armory_shield_idx = (_armory_shield_idx + 1) % WeaponMeshFactory.SHIELD_KINDS.size()
-	return {
-		"ok": true,
-		"kind": "armory_rack",
-		"mode": "weapon",
-		"slot": slot_num,
-		"archetype": arch,
-		"material_tier": tier,
-		"shield_kind": sh_kind,
-		"loadout_slot": equipped,
-		"notice": "Equipped %s (%s)%s in Slot %d" % [
-			_pretty_name(arch),
-			_pretty_name(tier),
-			(" + " + _pretty_name(sh_kind)) if not sh_kind.is_empty() else "",
-			slot_num,
-		],
-	}
+## The rack in the smithy is the smith's, and what hangs on it is for sale (ItemTrade "smith"): the scene opens his boards.
+func interact_armory_rack(_loadout: WeaponLoadoutController = null, _target_slot: int = -1) -> Dictionary:
+	return {"ok": true, "kind": "armory_rack", "keeper": "smith", "notice": ""}
 
 
-func pickup_loot_drop(drop_id: String, loadout: WeaponLoadoutController, target_slot: int = -1) -> Dictionary:
-	if loadout == null:
-		return {"ok": false, "error": "loadout_missing"}
+## The loot record `drop_id`, while there is still something to find on it ({} otherwise).
+func loot_record(drop_id: String) -> Dictionary:
 	for d: Dictionary in _loot_drops:
-		if String(d["id"]) != drop_id or bool(d.get("picked_up", false)):
-			continue
-		d["picked_up"] = true
-		var ln: Node3D = d.get("node", null) as Node3D
-		if ln != null and is_instance_valid(ln):
-			ln.visible = false
-		var slot_num := loadout.get_active_slot() if target_slot < 1 else clampi(target_slot, 1, WeaponLoadoutController.SLOT_COUNT)
-		var arch := String(d["archetype"])
-		var tier := String(d["material_tier"])
-		var sh := String(d.get("shield_kind", ""))
-		var st := loadout.equip_slot(slot_num, arch, tier, sh)
-		return {
-			"ok": true,
-			"kind": "loot_drop",
-			"drop_id": drop_id,
-			"slot": slot_num,
-			"archetype": arch,
-			"material_tier": tier,
-			"shield_kind": sh,
-			"loadout_slot": st,
-			"notice": "Claimed %s (%s) into Slot %d" % [_pretty_name(arch), _pretty_name(tier), slot_num],
-		}
-	return {"ok": false, "error": "loot_not_found:%s" % drop_id}
+		if String(d["id"]) == drop_id and not bool(d.get("picked_up", false)):
+			return d
+	return {}
+
+
+## Marks a body as gone through (its things are the player's now, or it was empty): the bundle beside it goes.
+## The things themselves are LootBody's and the ledger's.
+func pickup_loot_drop(drop_id: String, _loadout: WeaponLoadoutController = null, _target_slot: int = -1) -> Dictionary:
+	var d := loot_record(drop_id)
+	if d.is_empty():
+		return {"ok": false, "error": "loot_not_found:%s" % drop_id}
+	d["picked_up"] = true
+	var ln: Node3D = d.get("node", null) as Node3D
+	if ln != null and is_instance_valid(ln):
+		ln.visible = false
+	return {"ok": true, "kind": "loot_drop", "drop_id": drop_id, "archetype": String(d["archetype"]), "material_tier": String(d["material_tier"]),
+		"shield_kind": String(d.get("shield_kind", "")), "notice": ""}
 
 
 func _spawn_loot_drop(bandit: Dictionary) -> Dictionary:
 	_drop_seq += 1
-	var entry_idx := (int(bandit.get("loot_index", 0)) + _drop_seq - 1) % BANDIT_LOOT_TABLE.size()
-	var spec: Dictionary = BANDIT_LOOT_TABLE[entry_idx]
-	var arch := String(spec["archetype"])
-	var tier := String(spec["material_tier"])
-	var sh := String(spec.get("shield", ""))
+	# He leaves what he fought with (owner, 2026-12-21: loot that makes sense), and what his pack held.
+	var arch := String(bandit.get("archetype", "arming_sword"))
+	var tier := String(bandit.get("material_tier", "iron"))
+	var sh := String(bandit.get("shield_kind", ""))
+	var foe_no := int(bandit.get("foe_no", 0)) + _drop_seq
 	var pos: Vector3 = bandit["pos"] as Vector3
 	pos.y = _ground_y(pos.x, pos.z, pos.y)
 
@@ -3116,10 +3051,8 @@ func _spawn_loot_drop(bandit: Dictionary) -> Dictionary:
 		drop_node = Node3D.new()
 		drop_node.name = "Drop_" + drop_id
 		drop_node.position = pos + Vector3(0.0, 0.36, 0.0)
-		var w_mesh := WeaponKit.make_archetype(arch, tier)
-		if w_mesh != null:
-			w_mesh.rotation = Vector3(0.45, 0.0, 0.35)
-			drop_node.add_child(w_mesh)
+		drop_node.position = pos + Vector3(0.0, 0.02, 0.0)
+		drop_node.add_child(ValleyGear.bundle_mesh())      # his pack, beside him; the weapon is still in his hand
 		_loot_root.add_child(drop_node)
 
 	var rec := {
@@ -3129,6 +3062,8 @@ func _spawn_loot_drop(bandit: Dictionary) -> Dictionary:
 		"archetype": arch,
 		"material_tier": tier,
 		"shield_kind": sh,
+		"foe_no": foe_no,
+		"name": String(bandit.get("display_name", "the fallen")),
 		"pos": pos,
 		"picked_up": false,
 		"node": drop_node,
@@ -3140,6 +3075,8 @@ func _spawn_loot_drop(bandit: Dictionary) -> Dictionary:
 		"archetype": arch,
 		"material_tier": tier,
 		"shield_kind": sh,
+		"foe_no": foe_no,
+		"name": rec["name"],
 		"pos": pos,
 	}
 	loot_dropped.emit(emit_info)
@@ -3261,9 +3198,8 @@ func get_draw_call_estimate() -> int:
 ## Deterministic SHA-256 digest capturing every encounter entity's quantized position, HP, state & loot.
 func get_state_digest() -> String:
 	var parts: PackedStringArray = [
-		"seed=%d|hit_seq=%d|parry_seq=%d|drop_seq=%d|spar=%d|rack=%d,%d,%d" % [
+		"seed=%d|hit_seq=%d|parry_seq=%d|drop_seq=%d|spar=%d" % [
 			world_seed, _hit_seq, _parry_seq, _drop_seq, _spar_victories,
-			_armory_weapon_idx, _armory_shield_idx, _armory_tier_idx,
 		]
 	]
 	for t_v: Variant in _all_targets():
