@@ -13,6 +13,7 @@
 //       is spared and rewarded (subkind informer);
 //   [7] a rising (revolt) at odds 1 founds a breakaway realm ruled by the player (EK_REVOLT marked as the player's);
 //   [8] save/load and a delta in the middle of a plot; the strike after reload is bit-identical to a twin's.
+#include <algorithm>
 #include <cstdio>
 #include <string>
 #include <vector>
