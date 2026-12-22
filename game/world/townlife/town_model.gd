@@ -87,12 +87,23 @@ static func _by_lot(seed: int, town: Dictionary, ids: Array[String]) -> Array[St
 	var order := TownCatalog.kind_ids()
 	var head: Array[String] = []
 	var rest: Array = []
+	# A kind whose own house stands in the town (a chapel, a smithy: not a shop front any kind could take) comes before
+	# the kinds that would need a shop front, so a town at its cap does not leave its chapel without a priest.
+	var built: Dictionary = {}
+	var fr: Array = TownCatalog.top().get("frontage_types", []) as Array
+	for b_v: Variant in (town.get("buildings", []) as Array):
+		var bt := String((b_v as Dictionary).get("type", ""))
+		if not (bt in fr):
+			built[bt] = true
 	for id: String in ids:
 		if id in always:
 			head.append(id)
 		else:
 			var i := order.find(id)
-			rest.append([0.5 * float(i) / float(maxi(1, order.size())) + RealmRng.draw_f01(seed, _mix(ent, id), RealmRng.STREAM_TWN_LIFE, 0x53, 0), id])
+			var own_house := false
+			for t: Variant in (TownCatalog.kind(id).get("types", []) as Array):
+				own_house = own_house or built.has(String(t))
+			rest.append([(0.0 if own_house else 1.0) + 0.5 * float(i) / float(maxi(1, order.size())) + RealmRng.draw_f01(seed, _mix(ent, id), RealmRng.STREAM_TWN_LIFE, 0x53, 0), id])
 	rest.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
 	for r: Array in rest:
 		head.append(String(r[1]))
@@ -177,7 +188,11 @@ static func _make(seed: int, town: Dictionary, kid: String, index: int, building
 	var cul := String(town.get("culture", ""))
 	var locals: Array = ((town.get("people", {}) as Dictionary).get(building_id, []) as Array).duplicate() if own else []
 	if own:
-		fam = String(locals[0]).get_slice(" ", String(locals[0]).get_slice_count(" ") - 1) if not locals.is_empty() \
+		for li in locals.size():   # some cultures' names carry a marker before an epithet ("Blignik ~the Loud")
+			locals[li] = String(locals[li]).replace("~", "").replace("  ", " ").strip_edges()
+		# The shop's name goes by the keeper's given name when the town's own folk keep it ("Dagna's"), since not
+		# every culture's names end in a family ("of Toraedor", "the Loud").
+		fam = String(locals[0]).get_slice(" ", 0) if not locals.is_empty() \
 			else SettlementPeople._name(cul, "family", seed, ent * 131 + 70000 + key)
 	var staff: Array = []
 	var si := 0
@@ -435,6 +450,8 @@ static func acts_for(biz: Dictionary, ctx: Dictionary) -> Array:
 	var lst: Array = []
 	for a_v: Variant in (k.get("acts", []) as Array):
 		lst.append({"act": a_v, "role": "acts"})
+	for a_l: Variant in (biz.get("local_acts", []) as Array):   # the one thing only this town has (TownIdentity)
+		lst.append({"act": a_l, "role": "acts"})
 	for role: String in ["thief", "lord", "friend"]:
 		if k.get(role, null) is Dictionary:
 			lst.append({"act": k[role], "role": role})
@@ -469,7 +486,7 @@ static func _any_in(want: Array, have: Array) -> bool:
 
 static func act_by_id(biz: Dictionary, aid: String) -> Dictionary:
 	var k := TownCatalog.kind(String(biz.get("kind", "")))
-	for a_v: Variant in (k.get("acts", []) as Array):
+	for a_v: Variant in (k.get("acts", []) as Array) + (biz.get("local_acts", []) as Array):
 		if String((a_v as Dictionary).get("id", "")) == aid:
 			return {"act": a_v, "role": "acts"}
 	for role: String in ["thief", "lord", "friend"]:

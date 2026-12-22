@@ -10,6 +10,7 @@ extends RefCounted
 
 
 static func register_all(tl: Object) -> void:
+	(tl as Object).call(&"add_handler", "about", TownAbout.new())  # cloud CT: ask a keeper about the town (parts/town_about.gd)
 	(tl as Object).call(&"add_handler", "arena", TownArena.new())  # cloud CT: bouts, betting, the champion (parts/town_arena.gd)
 	(tl as Object).call(&"add_handler", "bank", TownBank.new())  # cloud CT: deposits, loans, letters of credit, the vault (parts/town_bank.gd)
 	(tl as Object).call(&"add_handler", "brew", TownBrew.new())  # cloud CT: the alchemist's bench through StationCraft (parts/town_brew.gd)

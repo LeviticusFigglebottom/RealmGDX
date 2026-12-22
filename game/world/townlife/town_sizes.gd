@@ -174,7 +174,7 @@ static func from_record(rec: Dictionary, chron: Dictionary = {}) -> Dictionary:
 	var cid := String(chron.get("culture", rec.get("culture", "")))
 	return {"sid": "s%d" % sid_n, "entity": sid_n + 7, "name": String(rec.get("name", "")), "tier": String(rec.get("tier", "hamlet")),
 		"wealth": wealth_of(rec, chron), "culture": cid, "family": family_of(cid), "trades": trades, "facts": facts,
-		"crises": crises, "buildings": bs, "places": []}
+		"crises": crises, "buildings": bs, "places": [], "centre": rec.get("pos", Vector2.ZERO) if rec.get("pos", null) is Vector2 else Vector2.ZERO}
 
 
 ## Why `town` has no `kid` ("" when it may have one): "tier", "wealth", "trade", "fact:<f>", "rare", "unknown". The

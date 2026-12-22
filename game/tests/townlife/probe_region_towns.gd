@@ -33,6 +33,10 @@ func _run() -> void:
 			kinds.append("%s(%s)" % [b["kind"], b["keeper"]])
 		print("TOWN %s %s tier=%s w=%s cult=%s fam=%s trades=%s facts=%s crises=%s nb=%d" % [tw["sid"], tw["name"], tw["tier"], tw["wealth"], tw["culture"], tw["family"], tw["trades"], (tw["facts"] as Dictionary).keys().filter(func(k): return tw["facts"][k]), tw.get("crises", []), (tw["buildings"] as Array).size()])
 		print("   ", kinds)
+		if tw.has("identity"):
+			print("   ID ", tw["identity"])
+			for l: String in TownIdentity.about(tw, tl.towns(v), 0, false):
+				print("   > ", l)
 	for r: Dictionary in d.settlement_recs:
 		var types := {}
 		for b: Dictionary in r["buildings"]:

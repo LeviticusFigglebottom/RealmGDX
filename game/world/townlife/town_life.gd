@@ -58,6 +58,7 @@ func towns(lv: Node) -> Array:
 		for t_v: Variant in (s.get_meta(&"town_life_extra_towns") as Array):
 			if t_v is Dictionary:
 				_towns.append({"town": t_v, "businesses": TownModel.plan_town(seed, t_v as Dictionary)})
+	TownIdentity.decorate(_towns)   # each generated town's headline, its lacks and the one thing only it has
 	for hn: String in handlers.keys():   # a part's own businesses (one the player founded)
 		var h: Object = handlers[hn]
 		if h.has_method(&"extra_businesses"):
@@ -341,6 +342,8 @@ func _present_main(lv: Node, extra: String) -> Dictionary:
 			var a: Dictionary = e["act"]
 			var cost := int(a.get("cost", 0))
 			var label := String(a.get("label", ""))
+			if bool(a.get("local", false)):
+				label = TownIdentity.only_label(label)
 			if cost > 0:
 				label += " (%d %s)" % [cost, String(TownCatalog.top().get("money_word", ""))]
 			choices.append({"id": "act:" + String(a["id"]), "text": label, "enabled": bool(e["enabled"]), "hint": String(a.get("hint", ""))})
