@@ -13,6 +13,20 @@ One entry point for the local PC Claude lead after Stage 3. It says where every 
 only the PC can do, and what is left on the road to the full production game. It does not repeat the long documents;
 it tells you which section of each to read and in what order.
 
+## Now (2026-12-22, 11:15 ET): read this before section 1, which describes 21 December
+
+**Integration is `ff0909c1`** (core 192 of 194, both reds are timing limits that the version before misses too; grand audit 44/44, release smoke 8/8, flow probe 9/9, looked at on the GPU). **`claude/trial-stage3`** is ahead of it: round-five people, saves of every published build open (`test_save_released_formats`, 50/50), the river with mill, weir, bridge and farm lane (`claude/look-road-ramp`), the barrow drawn only while somebody is in it (`claude/fix-barrow-pieces`, P4-06 11/11). On that merge 13 named suites are green; core and the look gate have not run on it yet.
+
+**Next playtest, in this order:** typed worker code (`claude/prod-perf-typed-2`), the patched release template (`claude/prod-perf-engine`), woods and meadows (`claude/prod-nature`), then, once judged, people round six (`claude/prod-people`), weapons round six (`claude/prod-weapons`), and if green the climb out of the water (`claude/fix-swim-climb`) and foes that find their way (`claude/fix-foes-come`). Then look gate, core, release build, 100 starts with at least 50 on an empty user folder.
+
+**The engine race** (`OPCODE_OPERATOR` in `gdscript_vm.cpp`) reaches the home valley: two of eight loads in the editor engine died. The next release ships with the patched template or not at all. Worker code: type everything; no whole-number `/` or `%`, no `match` on named constants, no `object == null`, no `x in [list]`.
+
+**Never set `SceneTree.physics_interpolation` while the world stands.** Look at frames before every push of integration.
+
+**The country beyond the valley stays off** (`REALM_REGION=1`) until a cold ride in real time stands nowhere longer than half a second, buffers are near 2 GB on High, a release starts with cold and warm caches, and the laid town itself is kept in the save.
+
+**Cloud:** `docs/cloud/qa/AUDIT_2.md` on `claude/cloud-hub` is the newest audit; each `STATUS_*.md` there has a "Handoff" section. The merged cloud tree is `claude/cloud-z-all`, its next candidate `claude/cloud-z-step34`; its `chronicle/` differs, so rebuild the DLLs when it comes over.
+
 ## 0. Read in this order
 
 1. **This file** (start to end).

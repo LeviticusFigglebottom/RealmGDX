@@ -223,7 +223,7 @@ func _news(npc: int, b: Dictionary) -> Array:
 	for line: String in SettlementReasons.news_for(sess as Object, player_slot, int(tw.rec.get("settlement_id", 0))):
 		if not (b["news_said"] as Dictionary).has(line):
 			(b["news_said"] as Dictionary)[line] = true
-			out.append({"who": npc, "text": line, "kind": "news", "place": _cur})
+			out.append({"who": npc, "text": line, "kind": "news", "place": _cur, "feel": "pleased"})
 			break
 	return out
 
@@ -286,6 +286,12 @@ func _speaker() -> Dictionary:
 			others.append(TalkLens.face_of(o.rig))
 	return {"face": TalkLens.face_of(a.rig), "yaw": ResidentTalk.yaw_toward(a.pos, me.global_position),
 		"turn": SettlementCrowd.HEAD_YAW_MAX, "others": others, "skip": [] as Array[RID]}
+
+
+func _speaker_rig(npc: int) -> VoxelRig:
+	var sc := crowd()
+	var a := sc.agent(_resident_key(npc)) if sc != null else null
+	return a.rig as VoxelRig if a != null and a.rig != null and is_instance_valid(a.rig) else null
 
 
 func _speaker_looks(yaw: float) -> void:

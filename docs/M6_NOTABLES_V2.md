@@ -78,8 +78,8 @@ Every policy maps 1:1 to a verified `policy_tag` in `data/cultures/_shared.json`
 **Fresh Checkout Prerequisite:** On a fresh checkout without `spikes/m6_notables_v2/.godot/`, run `--headless --import` once so Godot registers `bin/chronicle.gdextension`:
 
 ```powershell
-C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe --headless --path spikes/m6_notables_v2 --import
-C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe --headless --path spikes/m6_notables_v2 --script res://tests/test_m6_notables_v2.gd
+C:\Users\<user>\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe --headless --path spikes/m6_notables_v2 --import
+C:\Users\<user>\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe --headless --path spikes/m6_notables_v2 --script res://tests/test_m6_notables_v2.gd
 ```
 
 Executed **twice** in separate fresh Godot 4.8-beta5 headless processes with **0** script/engine errors:
@@ -104,7 +104,7 @@ Executed **twice** in separate fresh Godot 4.8-beta5 headless processes with **0
 
 Rendered via:
 ```powershell
-C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe --path spikes/m6_notables_v2 --fixed-fps 30 --script res://tools/capture_m6_notables.gd
+C:\Users\<user>\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe --path spikes/m6_notables_v2 --fixed-fps 30 --script res://tools/capture_m6_notables.gd
 ```
 
 - **Output:** `spikes/m6_notables_v2/results/m6_notables_v2_dashboard.png` (`1600 × 900` RGB8 PNG).

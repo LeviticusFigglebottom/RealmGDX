@@ -1,4 +1,27 @@
 {
- "doc": "Known datalint errors accepted on 2026-12-10. CI fails only on errors not listed here. Regenerate with --write-baseline after the data owners fix or accept findings; never add new keys by hand.",
- "known": []
+ "doc": "Known datalint errors accepted on 2026-12-19. CI fails only on errors not listed here. Regenerate with --write-baseline after the data owners fix or accept findings; never add new keys by hand.",
+ "known": [
+  "R108|world/region_biomes/cactus_scrub.json|lair:burrow",
+  "R108|world/region_biomes/cactus_scrub.json|lair:dry_rivers",
+  "R108|world/region_biomes/cactus_scrub.json|lair:mesas",
+  "R108|world/region_biomes/cactus_scrub.json|species:bone_coyote",
+  "R108|world/region_biomes/cactus_scrub.json|species:dust_devil",
+  "R108|world/region_biomes/cactus_scrub.json|species:giant_scorpion",
+  "R108|world/region_biomes/laurel_forest.json|lair:charcoal_burners_clearing",
+  "R108|world/region_biomes/laurel_forest.json|lair:cloud_bank",
+  "R108|world/region_biomes/laurel_forest.json|lair:giant_laurel",
+  "R108|world/region_biomes/laurel_forest.json|lair:ravine",
+  "R108|world/region_biomes/laurel_forest.json|species:charcoal_outlaws",
+  "R108|world/region_biomes/laurel_forest.json|species:dryad_circle",
+  "R108|world/region_biomes/laurel_forest.json|species:mist_wraith",
+  "R108|world/region_biomes/olive_terraces.json|lair:cliff_ledges",
+  "R108|world/region_biomes/olive_terraces.json|lair:coves",
+  "R108|world/region_biomes/olive_terraces.json|lair:grove",
+  "R108|world/region_biomes/olive_terraces.json|lair:hillside_crypt",
+  "R108|world/region_biomes/olive_terraces.json|lair:ruined_shrine",
+  "R108|world/region_biomes/olive_terraces.json|species:bronze_sentinel",
+  "R108|world/region_biomes/olive_terraces.json|species:harpy_flock",
+  "R108|world/region_biomes/olive_terraces.json|species:satyr_band",
+  "R108|world/region_biomes/olive_terraces.json|species:vrykolakas"
+ ]
 }

@@ -200,7 +200,7 @@ static func wing_bay0(p: BuildingPlan) -> int:
 		return -1
 	if p.wing.has("bay0"):
 		return int(p.wing.bay0)
-	return 0 if p.wing.side == &"west" else p.bays_x - int(p.wing.bays)
+	return 0 if str(p.wing.side) == "west" else p.bays_x - int(p.wing.bays)
 
 
 # =====================================================================================  RealmRng facade
@@ -253,7 +253,7 @@ static func plan_for(b: Dictionary, ctx: Dictionary) -> BuildingPlan:
 	var tname := StringName(str(b.get("type", "cottage")))
 	var home := _culture_id(ctx.get("culture", "hearthfolk"))
 	var sc_raw: Variant = b.get("style_culture", null)
-	var use_sc := sc_raw != null and not ((sc_raw is String or sc_raw is StringName) and String(sc_raw).strip_edges() == "")
+	var use_sc := typeof(sc_raw) != TYPE_NIL and not ((sc_raw is String or sc_raw is StringName) and String(sc_raw).strip_edges() == "")
 	var cult := _culture_id(sc_raw) if use_sc else home
 	var biome := StringName(str(ctx.get("biome", "temperate_meadow")))
 	var C: Dictionary = _load("cultures/%s.json" % cult)
@@ -317,20 +317,24 @@ static func plan_for(b: Dictionary, ctx: Dictionary) -> BuildingPlan:
 	# ---- proportions: culture (CULTURES §7.1 effective value), then v2 human scale (SCALE.md) ----
 	var ref: Dictionary = shared.get("reference", {bay = 16, plate = 42, eave = 7, verge = 5, roof_pitch_deg = 45, plinth_h = 6, roof_thickness = 4, jetty = 0})
 	var legal: Dictionary = shared.get("legal_ranges", {})
+	# culture.style_spread: how far a culture's proportions stand from the common ones; content.variety: how far one house
+	# strays from the next. Both 1 unless a journey moved them.
+	var sv: float = v * clampf(float(ctx.get("style_spread", 1.0)), 0.0, 2.0)
+	var jk: float = clampf(float(ctx.get("jitter", 1.0)), 0.0, 2.0)
 	var prop: Dictionary = arch.get("proportions", ref)
 	var eff := func(k: String) -> int:
 		var r: float = float(ref.get(k, 0))
 		var c: float = float(prop.get(k, r))
-		var e := roundi(r + (c - r) * v)
+		var e := roundi(r + (c - r) * sv)
 		var lr: Array = legal.get(k, [-1000, 1000])
 		return clampi(e, int(lr[0]), int(lr[1]))
 	var jit: Dictionary = arch.get("jitter", {})
-	p.bay = maxi(16, eff.call("bay") + R.i("bay_jitter", -int(jit.get("bay", 0)), int(jit.get("bay", 0))))   # door clear >= 12 (D1)
+	p.bay = maxi(16, int(eff.call("bay")) + R.i("bay_jitter", -int(float(jit.get("bay", 0)) * jk), int(float(jit.get("bay", 0)) * jk)))   # door clear >= 12 (D1)
 	if ctx.has("wealth"):
 		# A region settlement's house (Belorgard passes no wealth): rooms to walk round in, fight in and frame a talk in, and a
 		# front door 1.25 m clear (bay - 4) (SETTLEMENTS.md 22).
 		p.bay = maxi(p.bay, REGION_BAY)
-	var plate_c: int = eff.call("plate") + R.i("plate_jitter", -int(jit.get("plate", 0)), int(jit.get("plate", 0)))
+	var plate_c: int = int(eff.call("plate")) + R.i("plate_jitter", -int(float(jit.get("plate", 0)) * jk), int(float(jit.get("plate", 0)) * jk))
 	p.plate = clampi(plate_c + 6, 44, 52)
 	p.eave = eff.call("eave")
 	p.verge = eff.call("verge")
@@ -353,7 +357,7 @@ static func plan_for(b: Dictionary, ctx: Dictionary) -> BuildingPlan:
 		if want <= 1.0:
 			storeys = 1.0
 		elif want >= 2.0 and storeys < 1.5 and (prog.storeys.has(2.0) or prog.storeys.has(1.5)):
-			if small_lot or not prog.storeys.has(2.0):
+			if small_lot or not bool(prog.storeys.has(2.0)):
 				storeys = 1.5
 			else:
 				storeys = 2.0 if R.chance("storeys_ask", 0.65) else 1.5
@@ -389,6 +393,8 @@ static func plan_for(b: Dictionary, ctx: Dictionary) -> BuildingPlan:
 		rs = str(look["roof"])
 		trace.append("look roof %s" % rs)
 	var raw_pitch := tan(deg_to_rad(pitch_deg)) + float(ROOF[rs][3]) + R.f("pitch_jitter") * 0.1 - 0.05
+	if jk != 1.0:
+		raw_pitch += (R.f("pitch_jitter") * 0.1 - 0.05) * (jk - 1.0) * 2.0
 	var flat_roof := rs in ["flat_mud", "adobe", "vigas_flat", "dome", "stone_slab_low", "slab", "none", "ice_dome", "iceblock", "turf_dome"]
 	var min_pitch := 1.15 if storeys == 1.5 else (0.20 if flat_roof else 0.50)
 	p.pitch = snappedf(clampf(raw_pitch, min_pitch, 1.70), 0.05)
@@ -478,7 +484,7 @@ static func plan_for(b: Dictionary, ctx: Dictionary) -> BuildingPlan:
 			roof_form = &"hipped"
 		elif gable_m == "half_hip":
 			roof_form = &"half_hip"
-		elif rr[0] != &"thatch" and (gable_m == "stepped" or (bool(prog.get("urban", false)) and R.chance("urban_stepped", 0.75 if cult == &"fenfolk" else 0.25))):
+		elif str(rr[0]) != "thatch" and (str(gable_m) == "stepped" or (bool(prog.get("urban", false)) and R.chance("urban_stepped", 0.75 if str(cult) == "fenfolk" else 0.25))):
 			roof_form = &"stepped"
 			p.verge = 1
 	if roof_form == &"hipped" and not flat_roof and p.pitch < 0.55:
@@ -486,9 +492,9 @@ static func plan_for(b: Dictionary, ctx: Dictionary) -> BuildingPlan:
 	var roof_finial := StringName(finial_m) if finial_m in ["cross_ridge", "beast_head", "horns", "orb", "spike", "bundle"] else &"none"
 	p.roof = {style = rr[0], form = roof_form, finial = roof_finial}
 	p.materials.thatch = rr[1]
-	if rr[0] != &"thatch":
+	if str(rr[0]) != "thatch":
 		p.thatch = 2
-		p.materials.ridge = rr[2] if rr[2] != &"" else frame
+		p.materials.ridge = rr[2] if str(rr[2]) != "" else frame
 	else:
 		p.thatch = clampi(eff.call("roof_thickness"), 3, 6)
 		p.materials.ridge = rr[2]
@@ -517,14 +523,14 @@ static func plan_for(b: Dictionary, ctx: Dictionary) -> BuildingPlan:
 		window_style = &"small"
 	set_plan_meta(p, &"window_style", window_style)
 	var orn: Dictionary = arch.get("ornament_rates", {})
-	p.flower_boxes = R.chance("flower_box", float(orn.get("flower_box", 0.3))) and cond in [&"new", &"rebuilt"] and not is_abandoned
+	p.flower_boxes = R.chance("flower_box", float(orn.get("flower_box", 0.3)) * jk) and cond in [&"new", &"rebuilt"] and not is_abandoned
 
 	# ---- facade, upper storey (spaced windows, no glasshouses) ----
 	var full := storeys >= 2.0
 	var sparse_win := win in ["none", "slit", "small_square", "round_porthole"] or cult in [&"clanfolk", &"forgefolk", &"steppe_riders", &"goblin_warren"]
 	p.facade = _grammar_facade(R, "facade", p.bays_x, p.bays_z, no_brace, sparse_win)
 	if storeys > 1.0:
-		var js := R.i("jetty_s", 3, 4) if full and R.chance("jetty", float(prog.jetty) * (1.0 if eff.call("jetty") > 0 or bool(prog.get("urban", false)) else 0.5)) else 0
+		var js := R.i("jetty_s", 3, 4) if full and R.chance("jetty", float(prog.jetty) * (1.0 if float(eff.call("jetty")) > 0 or bool(prog.get("urban", false)) else 0.5)) else 0
 		var close: bool = full and not no_brace and R.chance("close_studding", float(prog.close))
 		var loft_h := R.i("upper_h", 14, 16) + 8 if p.bays_z <= 3 else R.i("upper_h", 10, 13) + 8
 		p.upper = {h = R.i("upper_h", 32, 36) + 3 if full else loft_h, jetty_s = js, jetty_n = 0,
@@ -536,9 +542,9 @@ static func plan_for(b: Dictionary, ctx: Dictionary) -> BuildingPlan:
 	for h_raw: Variant in hist:
 		if h_raw is Dictionary and str((h_raw as Dictionary).get("change", "")) == "expanded":
 			expanded += 1
-	var want_wing := R.chance("wing", float(prog.wing) * v)
-	var want_lean := R.chance("lean_to", float(prog.lean_to) * (1.0 if t == &"smithy_house" else v))
-	var want_porch := R.chance("porch", float(prog.porch) * v)
+	var want_wing := R.chance("wing", float(prog.wing) * v * jk)
+	var want_lean := R.chance("lean_to", float(prog.lean_to) * (1.0 if t == &"smithy_house" else v * jk))
+	var want_porch := R.chance("porch", float(prog.porch) * v * jk)
 	var order := [&"lean_to", &"wing", &"porch"]
 	for k in expanded:
 		for o: StringName in order:
@@ -565,11 +571,11 @@ static func plan_for(b: Dictionary, ctx: Dictionary) -> BuildingPlan:
 	# Compact 5x3 1.5-storey dwellings with BOTH wing + lean-to + ridge chimney starve main-hall stair runs:
 	# give the main hall room for a W=16 stair by switching to a gable chimney (or dropping conflicting lean-to).
 	if p.storeys > 1.0 and p.bays_x <= 5 and p.bays_z <= 3 and not p.wing.is_empty() and not p.lean_to.is_empty():
-		if p.chimney.get("style", &"gable") == &"ridge" and p.roof.get("form", &"gable") != &"hipped":
+		if str(p.chimney.get("style", &"gable")) == "ridge" and str(p.roof.get("form", &"gable")) != "hipped":
 			p.chimney.style = &"gable"
-			p.chimney.side = &"west" if p.lean_to.side == &"east" else &"east"
+			p.chimney.side = &"west" if str(p.lean_to.side) == "east" else &"east"
 			p.chimney.erase("bay_line")
-			trace.append("compact 1.5st annex guard: moved ridge stack to %s gable so stair fits" % p.chimney.side)
+			trace.append("compact 1.5st annex guard: moved ridge stack to %s gable so stair fits" % str(p.chimney.side))
 		else:
 			p.lean_to = {}
 			trace.append("compact 1.5st annex guard: dropped lean-to on 5x3 winged loft so stair fits")
@@ -598,7 +604,7 @@ static func plan_for(b: Dictionary, ctx: Dictionary) -> BuildingPlan:
 	if cond == &"rebuilt":
 		# The rebuild after the fire: fresh timber, a newer infill above the mid rail, the next ladder roof
 		# (CULTURES fire_customs.rebuild_upgrade; STRUCTURES §8.6 "fresh shades, one ladder step up").
-		p.materials.timber = &"freshoak" if not p.materials.timber in STONE_INFILL else p.materials.timber
+		p.materials.timber = &"freshoak" if not STONE_INFILL.has(p.materials.timber) else p.materials.timber
 		var band_d := {h = 34 if p.storeys < 2.0 else p.plate + 3, infill = &"plank" if infill != &"plank" else &"whitewash"}
 		set_plan_meta(p, &"band", band_d)
 		if not ladder.is_empty():
@@ -609,14 +615,20 @@ static func plan_for(b: Dictionary, ctx: Dictionary) -> BuildingPlan:
 			if ROOF.has(nr):
 				var r2: Array = ROOF[nr]
 				p.roof.style = r2[0]
-				p.materials.thatch = &"freshthatch" if r2[1] in [&"straw", &"thatch"] else r2[1]
-				p.thatch = 2 if r2[0] != &"thatch" else p.thatch
-				p.materials.ridge = r2[2] if r2[2] != &"" else p.materials.timber
-				if p.roof.form == &"stepped" and r2[0] == &"thatch":
+				p.materials.thatch = &"freshthatch" if str(r2[1]) in ["straw", "thatch"] else r2[1]
+				p.thatch = 2 if str(r2[0]) != "thatch" else p.thatch
+				p.materials.ridge = r2[2] if str(r2[2]) != "" else p.materials.timber
+				if str(p.roof.form) == "stepped" and str(r2[0]) == "thatch":
 					p.roof.form = &"gable"
 				if p.storeys != 1.5 and p.pitch < 0.50:
-					p.pitch = 0.55 if p.roof.form == &"hipped" else 0.50
+					p.pitch = 0.55 if str(p.roof.form) == "hipped" else 0.50
 				trace.append("rebuilt: roof %s (ladder step %d), fresh timber, %s band from h %d" % [nr, step, band_d.infill, band_d.h])
+	if bool(ctx.get("fresh", false)) and cond == &"new":
+		# content.age_bias below 0: a house just raised, its oak not yet silvered and its straw still yellow.
+		if not p.materials.timber in STONE_INFILL and not monolithic:
+			p.materials.timber = &"freshoak"
+		if p.materials.thatch in [&"straw", &"thatch", &"hay"]:
+			p.materials.thatch = &"freshthatch"
 	var c_raw: Variant = b.get("condition", 255)
 	var wear_val: float = 1.0 - clampf(float(c_raw) / 255.0, 0.0, 1.0) if (c_raw is int or c_raw is float) else 0.4
 	var burn_val := clampf(float(b.get("burn", 0)) / 255.0, 0.0, 1.0)
@@ -659,6 +671,8 @@ static func plan_for(b: Dictionary, ctx: Dictionary) -> BuildingPlan:
 			p.interior["door_clear"] = 32
 			p.interior["clear"] = REGION_CLEAR
 			p.interior["way"] = REGION_WAY
+		if float(ctx.get("clutter", 1.0)) != 1.0:
+			p.interior["clutter"] = clampf(float(ctx["clutter"]), 0.0, 2.0)      # content.clutter (CottageInterior)
 		trace.append("household %d, %s %s" % [hh, p.interior.wealth, role])
 	else:
 		trace.append("nobody lives here (%s%s)" % [cond, ", abandoned" if is_abandoned else ""])
@@ -666,8 +680,8 @@ static func plan_for(b: Dictionary, ctx: Dictionary) -> BuildingPlan:
 	set_plan_meta(p, &"shape", shape)
 	trace.append("massing %s %dx%d bays of %d, storeys %.1f, plate %d, pitch %.2f, roof %s/%s, walls %s on %s frame, windows %s%s%s" % [
 			shape, p.bays_x, p.bays_z, p.bay, p.storeys, p.plate, p.pitch, p.roof.style, p.materials.thatch, p.materials.plaster,
-			p.materials.timber, window_style, ", lean-to %s" % p.lean_to.side if not p.lean_to.is_empty() else "",
-			", porch %s" % p.porch.style if not p.porch.is_empty() else ""])
+			p.materials.timber, window_style, ", lean-to %s" % str(p.lean_to.side) if not p.lean_to.is_empty() else "",
+			", porch %s" % str(p.porch.style) if not p.porch.is_empty() else ""])
 	return p
 
 
@@ -751,7 +765,7 @@ static func _condition(b: Dictionary, is_abandoned: bool) -> StringName:
 
 ## The lot side facing the road: valid b.facing, else the nearest road segment, else the site centre, else south.
 static func _facing(b: Dictionary, ctx: Dictionary) -> StringName:
-	if b.has("facing") and b.facing != null:
+	if b.has("facing") and typeof(b.facing) != TYPE_NIL:
 		var f := StringName(str(b.facing).strip_edges().to_lower())
 		if FACINGS.has(f):
 			return f
@@ -989,9 +1003,9 @@ static func _chimney(p: BuildingPlan, R: _PlanDraw, arch: Dictionary, era: Strin
 		p.chimney.bay_line = _ridge_bay_line(p, R)
 		p.chimney.above_apex = {smoke_hole = R.i("chimney_above", 2, 4), vent_tower = R.i("chimney_above", 10, 14)}.get(motif, R.i("chimney_above", 5, 9))
 	# Stone/masonry cultures keep stone chimneys (no English red brick atop volcanic basalt or desert sandstone).
-	if p.materials.plinth in [&"drystone", &"basalt", &"flint", &"sand"] or p.culture in [&"forgefolk", &"clanfolk", &"wellfolk"]:
+	if str(p.materials.plinth) in ["drystone", "basalt", "flint", "sand"] or str(p.culture) in ["forgefolk", "clanfolk", "wellfolk"]:
 		p.chimney.material = p.materials.plinth
-		p.chimney.bond = &"flint" if p.materials.plinth == &"flint" else &"ashlar"
+		p.chimney.bond = &"flint" if str(p.materials.plinth) == "flint" else &"ashlar"
 	elif (era in [&"boom", &"rebuild"] or generation >= 1 or w >= 2) and R.chance("chimney_brick", 0.6):
 		p.chimney.material = &"brick"
 		p.chimney.bond = &"brick"
@@ -1026,12 +1040,12 @@ static func _wing(p: BuildingPlan, R: _PlanDraw, _prog: Dictionary, _v: float) -
 	# Re-solve the front wall with the door where it now is; wing-covered bays are interior partitions (plain).
 	var f: Array = p.facade.south
 	for i in f.size():
-		if f[i] == "door":
+		if str(f[i]) == "door":
 			f[i] = "window"
 		if i >= bay0 and i < bay0 + wb:
 			f[i] = "plain"
 	f[door] = "door"
-	if p.chimney.get("style", &"gable") == &"ridge":
+	if str(p.chimney.get("style", &"gable")) == "ridge":
 		p.chimney.bay_line = _ridge_bay_line(p, R)
 	var wf: Array = []
 	for i in wb:
@@ -1049,9 +1063,9 @@ static func _wing(p: BuildingPlan, R: _PlanDraw, _prog: Dictionary, _v: float) -
 
 static func _lean_to(p: BuildingPlan, R: _PlanDraw, t: StringName) -> void:
 	var sides: Array = [&"west", &"east"]
-	if p.chimney.side != &"" and p.chimney.get("style", &"gable") == &"gable":
+	if str(p.chimney.side) != "" and str(p.chimney.get("style", &"gable")) == "gable":
 		sides.erase(p.chimney.side)
-	if not p.wing.is_empty() and p.wing.side != &"centre":
+	if not p.wing.is_empty() and str(p.wing.side) != "centre":
 		sides.erase(p.wing.side)
 	if sides.is_empty():
 		return
@@ -1076,7 +1090,7 @@ static func _porch(p: BuildingPlan, _R: _PlanDraw) -> void:
 		if door >= b0 - 1 and door <= b0 + int(p.wing.bays):
 			return                                        # the wing's wall stands where the porch posts would
 	p.porch = {style = &"gabled" if p.storeys >= 1.5 and p.jetty_s() == 0 else &"hood"}
-	if p.porch.style == &"hood" and p.storeys >= 2.0 and p.jetty_s() > 0:
+	if str(p.porch.style) == "hood" and float(p.storeys) >= 2.0 and float(p.jetty_s()) > 0:
 		p.porch = {}                                      # the jetty already shelters the door
 
 
@@ -1095,7 +1109,7 @@ static func _gable_windows(p: BuildingPlan, R: _PlanDraw) -> void:
 			if posmod(u - p.jetty_n(), p.bay) <= 1:
 				has_gw = false
 	p.gable_window = {west = has_gw and R.chance("gw_west", 0.8), east = has_gw and R.chance("gw_east", 0.8), lo = glo, width = gw}
-	if p.chimney.get("style", &"gable") == &"gable" and p.chimney.side != &"":
+	if str(p.chimney.get("style", &"gable")) == "gable" and str(p.chimney.side) != "":
 		p.gable_window[p.chimney.side] = false
 
 
@@ -1118,7 +1132,7 @@ static func _dormers(p: BuildingPlan, R: _PlanDraw) -> void:
 	var chim_ridge: bool = StringName(p.chimney.get("style", &"gable")) == &"ridge"
 	var chim_bl := int(p.chimney.get("bay_line", -10))
 	for i in p.bays_x:
-		if i == door and not p.porch.is_empty() and p.porch.style == &"gabled":
+		if i == door and not p.porch.is_empty() and str(p.porch.style) == "gabled":
 			continue
 		if chim_ridge and (i == chim_bl or i == chim_bl - 1):
 			continue                                      # keep dormers clear of ridge chimney stacks
@@ -1143,7 +1157,7 @@ static func extents(p: BuildingPlan) -> Vector2i:
 	var x := p.length_x() + 2 * p.verge + 4
 	if not p.lean_to.is_empty():
 		x += int(p.lean_to.depth) + 4
-	if p.chimney.side != &"" and p.chimney.get("style", &"gable") == &"gable":
+	if str(p.chimney.side) != "" and str(p.chimney.get("style", &"gable")) == "gable":
 		x += int(p.chimney.breast_depth) + 3
 	var z := p.length_z() + p.jetty_s() + p.jetty_n() + 2 * p.eave + 12 + 2
 	if not p.wing.is_empty():
@@ -1173,7 +1187,7 @@ static func _fit(p: BuildingPlan, along: int, deep: int, no_brace: bool, sparse_
 			p.facade = _grammar_facade(R, "facade_fit%d" % p.bays_x, p.bays_x, p.bays_z, no_brace, sparse_win)
 			if not p.upper.is_empty():
 				p.upper.facade = _grammar_upper_facade(R, "upper_fit%d" % p.bays_x, p, p.storeys >= 2.0, false, no_brace, sparse_win)
-			if p.chimney.get("style", &"gable") == &"ridge":
+			if str(p.chimney.get("style", &"gable")) == "ridge":
 				p.chimney.bay_line = _ridge_bay_line(p, R)
 			p.dormers = []
 			trace.append("fit: %d bays along" % p.bays_x)
@@ -1192,7 +1206,7 @@ static func _fit(p: BuildingPlan, along: int, deep: int, no_brace: bool, sparse_
 				(p.lean_to.facade.out as Array).resize(p.bays_z)
 			_gable_windows(p, R)
 			trace.append("fit: %d bays deep" % p.bays_z)
-		elif e.x > ax and p.chimney.get("style", &"gable") == &"gable":
+		elif e.x > ax and str(p.chimney.get("style", &"gable")) == "gable":
 			p.chimney.style = &"ridge"
 			p.chimney.bay_line = _ridge_bay_line(p, R)
 			trace.append("fit: chimney moved to the ridge")
@@ -1242,13 +1256,13 @@ static func prefab(plan: BuildingPlan, opts := {}) -> Dictionary:
 	var pad_w := plan.verge + 8
 	var pad_e := plan.verge + 8
 	if not plan.lean_to.is_empty():
-		if plan.lean_to.side == &"west":
+		if str(plan.lean_to.side) == "west":
 			pad_w = maxi(pad_w, int(plan.lean_to.depth) + 8)
 		else:
 			pad_e = maxi(pad_e, int(plan.lean_to.depth) + 8)
-	if plan.chimney.side != &"" and plan.chimney.get("style", &"gable") == &"gable":
+	if str(plan.chimney.side) != "" and str(plan.chimney.get("style", &"gable")) == "gable":
 		var ch_ext := int(plan.chimney.breast_depth) + 8
-		if plan.chimney.side == &"west":
+		if str(plan.chimney.side) == "west":
 			pad_w = maxi(pad_w, ch_ext)
 		else:
 			pad_e = maxi(pad_e, ch_ext)
@@ -1427,7 +1441,7 @@ static func stamp(plan: BuildingPlan, pf: Dictionary, world: VoxelVolume, origin
 	var floor_rects := {g = Rect2i()}
 	for k: String in rooms:
 		if k != "up":
-			floor_rects.g = rooms[k] if floor_rects.g.size == Vector2i.ZERO else floor_rects.g.merge(rooms[k])
+			floor_rects.g = rooms[k] if (floor_rects.g as Rect2i).size == Vector2i.ZERO else floor_rects.g.merge(rooms[k])
 	var cond: CottageCondition = pf.cond
 	var levels := [[G, floor_rects.g]]
 	if c._up_h > 0 and not cond.upper_gone:
@@ -1462,7 +1476,7 @@ static func room_rects(plan: BuildingPlan, c: CottageBuilder) -> Dictionary:
 	if not plan.lean_to.is_empty():
 		var l: Dictionary = plan.lean_to
 		var dep: int = l.depth
-		var xlo := c.x1 if l.side == &"east" else c.x0 - dep
+		var xlo := c.x1 if str(l.side) == "east" else c.x0 - dep
 		var lz0 := c.z0 + int(l.z_lo_bays) * plan.bay
 		rooms.lean = Rect2i(xlo + 1, lz0 + 1, dep - 1, c.z1 - lz0 - 1)
 	if c._up_h > 0:
@@ -1580,7 +1594,7 @@ static func _load(rel: String) -> Dictionary:
 static func _load_locked(rel: String) -> Dictionary:
 	if _data_cache.has(rel):
 		return _data_cache[rel]
-	var path := data_dir().path_join(rel)
+	var path := DataRoot.biome_file(data_dir().path_join(rel))
 	var d := {}
 	var layered := DataPacks.overlaid_rel(path)
 	if layered != "":

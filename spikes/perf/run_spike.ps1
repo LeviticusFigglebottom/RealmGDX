@@ -4,8 +4,8 @@
 # AT CREATION via `start /affinity`. (Setting ProcessorAffinity afterwards does not work: the _console.exe
 # is a wrapper that spawns the real Godot exe as a child.)
 param([string]$Tool, [string]$Tag, [Parameter(ValueFromRemainingArguments = $true)] $Rest)
-$P = "C:\Users\Aaron\Documents\GitHub\RealmGDX\spikes\perf"
-$G = "C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe"
+$P = "$env:USERPROFILE\Documents\GitHub\RealmGDX\spikes\perf"
+$G = "$env:USERPROFILE\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe"
 New-Item -ItemType Directory -Force "$P\results" | Out-Null
 function Get-Load {
 	$avg = ((Get-Counter '\Processor(_Total)\% Processor Time' -SampleInterval 2 -MaxSamples 3).CounterSamples.CookedValue | Measure-Object -Average).Average

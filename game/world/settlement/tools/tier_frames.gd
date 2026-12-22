@@ -6,7 +6,8 @@ extends "res://tools/visual_audit/route_perf.gd"
 ##       --prefs-dir=<dir> places=town:hearthfolk,city:imperial,capital:fjordfolk [only=1,2] [hour=10] [views=road,gate,square,street,above]
 ##
 ## Views (tier_<n>_<culture>_<tier>_<view>.png): road 95 m out along the arrival road, gate before the first gate, square
-## across the market, street down a side street, quarter another, compound the castle or the close, wall along the outside, above from 75 m up.
+## across the market, street down a side street, quarter another, compound the castle or the close, wall along the outside, above from 75 m up,
+## slope and slope2 the steepest great street up and down, mouth the nearest dungeon's mouth from its road.
 
 const Lab := preload("res://world/settlement/tools/town_lab.gd")
 const EYE_M := 1.7
@@ -19,7 +20,7 @@ func _run() -> void:
 		args[a.get_slice("=", 0)] = a.substr(a.find("=") + 1)
 	var hour := String(args.get("hour", "10")).to_int()
 	var only: PackedStringArray = String(args.get("only", "")).split(",", false)
-	var vw: PackedStringArray = String(args.get("views", "road,ride1,ride2,ride3,ride4,ride5,gate,square,street,quarter,compound,wall,bridge,bank,above")).split(",", false)
+	var vw: PackedStringArray = String(args.get("views", "road,ride1,ride2,ride3,ride4,ride5,gate,square,street,quarter,compound,wall,bridge,bank,slope,slope2,mouth,above")).split(",", false)
 	var facts: Array = []
 	var places: PackedStringArray = String(args.get("places", "town:hearthfolk,city:imperial,capital:fjordfolk")).split(",", false)
 	for p: String in places:
@@ -241,6 +242,35 @@ static func views_of(design: RegionDesign, rec: Dictionary) -> Array:
 		var bl := float(bb["half_len"])
 		out.append(["bridge", bp - bd * (bl + 5.0), bp + bd * bl, RIDER_M, 1.0])
 		out.append(["bank", bp - bd * (bl + 4.0) + Vector2(-bd.y, bd.x) * 13.0, bp, 3.0, 1.0])
+	# the steepest of its great streets, from the saddle at its foot and at its head
+	var steep := 0.0
+	var on := []
+	for stp: Dictionary in rec["streets"]:
+		if int(stp.get("level", 1)) != 0:
+			continue
+		var gp: PackedVector2Array = stp["points"]
+		var k1 := 0.0
+		while k1 + 24.0 < minf(SettlementPlanner.poly_len(gp), far):
+			var qa: Vector2 = SettlementPlanner.poly_at(gp, k1)[0]
+			var qb: Vector2 = SettlementPlanner.poly_at(gp, k1 + 24.0)[0]
+			var rise := design.sample_height(qb.x, qb.y) - design.sample_height(qa.x, qa.y)
+			if absf(rise) > steep:
+				steep = absf(rise)
+				on = [qa, qb] if rise > 0.0 else [qb, qa]
+			k1 += 4.0
+	if not on.is_empty():
+		print("tier_frames: steepest great street climbs %.1f m in 24 m, from %s to %s" % [steep, on[0], on[1]])
+		out.append(["slope", on[0], on[1], RIDER_M, steep + 1.5])
+		out.append(["slope2", on[1], on[0], RIDER_M, 1.0])
+	# the nearest dungeon's mouth, from the road beside it
+	var em := {}
+	for e: Dictionary in design.entrances:
+		if em.is_empty() or (e["pos"] as Vector2).distance_to(c) < (em["pos"] as Vector2).distance_to(c):
+			em = e
+	if not em.is_empty():
+		var eo: Vector2 = em["out"]
+		var es := Vector2(-eo.y, eo.x)
+		out.append(["mouth", (em["mouth"] as Vector2) + eo * 11.0 + es * 9.0, em["pos"], RIDER_M, 2.0])
 	var from := ((rec["arrival"] as Vector2) - c).normalized()
 	out.append(["above", c + from * (far * 1.15 + 25.0), c - from * far * 0.1, far * 0.75 + 18.0, 0.0])
 	return out

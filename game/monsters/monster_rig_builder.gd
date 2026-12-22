@@ -120,7 +120,7 @@ static func spawn_rig(rig: Dictionary, parent: Node3D, mat: Material, glow_mat: 
 		return null
 	var root := Node3D.new()
 	root.name = "Rig_%s_%d" % [String(rig.get("species_id", "unknown")), int(rig.get("variant_seed", 0))]
-	if parent != null:
+	if is_instance_valid(parent):
 		parent.add_child(root)
 
 	var vox_s: float = float(rig.get("voxel_size", S_WORLD))
@@ -142,7 +142,7 @@ static func spawn_rig(rig: Dictionary, parent: Node3D, mat: Material, glow_mat: 
 			continue
 		var p: Dictionary = p_var
 		var vol: VoxelVolume = p.get("vol", null)
-		if vol == null:
+		if not is_instance_valid(vol):
 			continue
 		var pname: StringName = p.get("name", &"part")
 		var parent_name: StringName = p.get("parent", &"")
@@ -164,7 +164,7 @@ static func spawn_rig(rig: Dictionary, parent: Node3D, mat: Material, glow_mat: 
 
 		var vsz := vol.get_size()
 		var mesh := vol.build_mesh(Vector2i.ZERO, Vector2i(vsz.x, vsz.z), vox_s, Vector3(lo) - piv)
-		if mesh != null and mesh.get_surface_count() > 0:
+		if is_instance_valid(mesh) and mesh.get_surface_count() > 0:
 			var mi := MeshInstance3D.new()
 			mi.mesh = mesh
 			for si in mesh.get_surface_count():
@@ -318,7 +318,7 @@ static func compute_world_bbox(rig: Dictionary) -> AABB:
 			continue
 		var p: Dictionary = p_var
 		var vol: VoxelVolume = p.get("vol", null)
-		if vol == null:
+		if not is_instance_valid(vol):
 			continue
 		var sz := vol.get_size()
 		var off := Vector3(p.get("lo", Vector3i.ZERO) as Vector3i)

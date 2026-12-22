@@ -4,7 +4,7 @@ extends SceneTree
 ## (`game/combat/tournaments/`).
 ##
 ## Run TWICE for 100% bit-identical SHA-256 TOURNAMENT_DIGEST:
-##   C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe --headless --path game -s res://combat/tournaments/tests/test_grand_tournament_integrated.gd
+##   godot --headless --path game -s res://combat/tournaments/tests/test_grand_tournament_integrated.gd
 
 const LOT_MARGIN := 8
 const WORLD_SEED := 9494949494949494  # > 2^52, exercises lossless $i64 encoding

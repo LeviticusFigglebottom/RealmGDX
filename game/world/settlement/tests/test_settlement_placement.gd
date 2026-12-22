@@ -95,6 +95,11 @@ func _planted(d: RegionDesign) -> void:
 	part["of"] = ""
 	_ok(_has(d, rec, "prop"), "a thing of nobody's is caught")
 	part["of"] = of
+	var mid: Dictionary = rec["centre_pieces"][0]
+	var stood: Vector2 = mid["pos"]
+	mid["pos"] = rec["pos"]                                 # where every well stood until 2026-12-22: where the ways meet
+	_ok(_has(d, rec, "square"), "a well in the middle of the way is caught")
+	mid["pos"] = stood
 	var walls: Array = rec["walls"]
 	for w: Dictionary in walls:
 		if String(w["side"]) == "gate":

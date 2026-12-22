@@ -88,18 +88,18 @@ Both screenshots were captured under Vulkan Forward+ via native `1600×900` `Sub
 
 ### Prerequisite on a fresh checkout (without `.godot/`)
 ```powershell
-& "C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe" --headless --path spikes/m6_new_game --import
+& "C:\Users\<user>\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe" --headless --path spikes/m6_new_game --import
 ```
 *(Required once so Godot builds `.godot/extension_list.cfg` and registers the `Chronicle` + `ChronicleView` GDExtension classes.)*
 
 ### Run Automated Headless Gate Suite (`N1–N5`)
 ```powershell
-& "C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe" --headless --path spikes/m6_new_game --script res://tests/test_m6_new_game.gd
+& "C:\Users\<user>\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe" --headless --path spikes/m6_new_game --script res://tests/test_m6_new_game.gd
 ```
 
 ### Render Windowed Forward+ `1600×900` UI Captures
 ```powershell
-& "C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe" --path spikes/m6_new_game --fixed-fps 30 --script res://tools/capture_m6_ui.gd
+& "C:\Users\<user>\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe" --path spikes/m6_new_game --fixed-fps 30 --script res://tools/capture_m6_ui.gd
 ```
 
 ### Repo Validation Lints

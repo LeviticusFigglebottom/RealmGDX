@@ -99,8 +99,8 @@ static func from_reference() -> DungeonPlan:
 	o.append({op = &"feature", name = &"dress_shaft", room = &"HALL", reach = Vector2i(34, 28)})
 	o.append({op = &"feature", name = &"stalactites", room = &"HALL", count = 26, margin = 10, clear = 40.0,
 			length = Vector2(10.0, 26.0)})
-	o.append({op = &"pillar", at = Vector2i(236, 196)})
-	o.append({op = &"pillar", at = Vector2i(330, 196)})
+	o.append({op = &"pillar", at = Vector2i(228, 150)})      # the pillars and the bowls stand back from the floor that is fought on
+	o.append({op = &"pillar", at = Vector2i(314, 150)})
 	o.append({op = &"frames", room = &"TUNNEL_A", axis = 0})
 	o.append({op = &"frames", room = &"TUNNEL_B", axis = 2})
 	o.append({op = &"frames", room = &"TUNNEL_C", axis = 2})
@@ -117,7 +117,7 @@ static func from_reference() -> DungeonPlan:
 					Vector3(305, fy + 7, 358), Vector3(318, fy + 7, 360)], radii = Vector3(8, 9, 8), seed = 29},
 			finish = [Vector3i(280, fy - 4, 300), Vector3i(330, fy + 24, 372)], candle = [Vector3i(283, fy, 314), 3]})
 	o.append({op = &"hall_dressing", room = &"HALL",
-			braziers = [Vector2i(262, 238), Vector2i(356, 238)],
+			braziers = [Vector2i(238, 288), Vector2i(314, 288)],
 			torch_y = 42, torch_start = 30, torch_end = 10, torch_step = 56,          # east wall, from past the gallery
 			torches = [[Vector3i(240, fy + 42, DungeonBuilder.HALL.hi.z - 1), Vector3i(0, 0, -1)]],  # south wall
 			rubble = [[Vector3(DungeonBuilder.HALL.hi.x - 8, fy, DungeonBuilder.HALL.hi.z - 14), Vector3(14, 9, 12), 0.6, 3],

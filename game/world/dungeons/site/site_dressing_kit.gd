@@ -3,7 +3,7 @@ extends RefCounted
 ## The pieces SiteDressing sets in a site dungeon's rooms (which style gets which is there). `b` is the builder's working
 ## object (SiteDungeonBuilder._B), `rm` a room record. A piece that finds no free floor or wall is left out.
 
-const HANG := 36                     # lowest voxel over a floor that may hang above a lane
+const HANG := DungeonSpace.FIGHT_H + 1   # nothing hangs lower than the lens rests
 
 const GOLD := &"gold"                # theme-lint: ok (VoxelPalette group id)
 const IRON := &"iron"                # theme-lint: ok (VoxelPalette group id)
@@ -91,7 +91,7 @@ static func wall_patch(b: RefCounted, w: Dictionary, len: int, y0: int, ht: int,
 			for y in range(y0, y0 + ht, 3):
 				var p := face(w, a + u, 0)
 				var q := face(w, a + u, 1)
-				if not b.solid(p.x, y, p.y) or not b.air(q.x, y, q.y):
+				if not bool(b.solid(p.x, y, p.y)) or not bool(b.air(q.x, y, q.y)):
 					ok = false
 					break
 			if not ok:
@@ -99,6 +99,13 @@ static func wall_patch(b: RefCounted, w: Dictionary, len: int, y0: int, ht: int,
 		if ok:
 			return a
 	return -1
+
+
+## Something drawn softer than a voxel (ValleySiteDungeonFx): cloths {pos, out, w, h, dye}, chains {a, b}, nets {pos, x, z}.
+static func soft(b: RefCounted, kind: String, d: Dictionary) -> void:
+	if not (b.anchors as Dictionary).has(kind):
+		b.anchors[kind] = []
+	(b.anchors[kind] as Array).append(d)
 
 
 static func anchor(b: RefCounted, kind: String, p: Vector3) -> void:
@@ -148,7 +155,7 @@ static func fresco(b: RefCounted, rm: Dictionary) -> void:
 		var n := a - int(w.a0)
 		for y in range(y0, y0 + 13):
 			var p := face(w, a, 0)
-			if not b.solid(p.x, y, p.y) or VoxelVolume.value_noise(a / 5.0, y / 5.0, 21) > 0.78:
+			if not bool(b.solid(p.x, y, p.y)) or VoxelVolume.value_noise(a / 5.0, y / 5.0, 21) > 0.78:
 				continue
 			var g := &"dplaster"
 			var sh := 3
@@ -173,17 +180,11 @@ static func banner(b: RefCounted, rm: Dictionary, g: StringName, shade: int) -> 
 		return
 	for u in 13:
 		face_put(b, w, a + u, y1, 1, &"dtimber")
-	for y in range(y0, y1):
-		for u in range(1, 12):
-			if (y < y0 + 5 and absi(u - 6) < 5 - (y - y0)) or VoxelVolume.hash3(a + u, y, 5) > 0.97:
-				continue
-			var edge := u in [1, 11] or y == y1 - 2
-			face_put(b, w, a + u, y, 1, BRASS if edge else g, 0 if edge else shade)
-	var my := (y0 + y1) / 2 - 2
-	for r in 9:
-		for c in 9:
-			if String(SUNBURST[r])[c] == "#":
-				face_put(b, w, a + 2 + c, my + r, 1, BRASS, 2)
+	# the cloth itself hangs from the rod as cloth (ValleySiteDungeonFx), dyed as the palette says
+	var at := face(w, a, 1)
+	var out := Vector3(0.0, 0.0, float(w.n)) if int(w.ax) == 0 else Vector3(float(w.n), 0.0, 0.0)
+	var mid := Vector3(at.x + 6.5, y1, at.y + 0.5) if int(w.ax) == 0 else Vector3(at.x + 0.5, y1, at.y + 6.5)
+	soft(b, "cloths", {pos = mid - out * 0.4, out = out, w = 11.0, h = float(y1 - y0), dye = (b.pal.get("_entries") as Array)[b.gid(g, shade)][0]})
 
 
 ## A key-fret of dull metal let into the wall at breast height.
@@ -221,7 +222,7 @@ static func wall_ribs(b: RefCounted, rm: Dictionary, pitch: int, g: StringName, 
 				for d in 2:
 					var c := c0 + d if side == 0 else c1 - d
 					var p := Vector2i(a + t, c) if along_x else Vector2i(c, a + t)
-					if not b._rect_free(rm, Rect2i(p, Vector2i.ONE)):
+					if not bool(b._rect_free(rm, Rect2i(p, Vector2i.ONE))):
 						continue
 					for y in range(fy, int(b.size.y) - 1):
 						if b.solid(p.x, y, p.y):
@@ -323,13 +324,13 @@ static func window(b: RefCounted, rm: Dictionary) -> void:
 			continue
 		var wp := q + d * k
 		var probe := Rect2i(wp.x - 6, wp.y - 6, 13, 13)
-		if not b._rect_free(rm, probe):
+		if not bool(b._rect_free(rm, probe)):
 			continue
 		var ok := true
 		for u in range(-5, 6):
 			for y in range(fy + 9, fy + 34, 4):
 				for dd in range(1, 5):
-					if not b.solid(wp.x + tan.x * u + d.x * dd, y, wp.y + tan.y * u + d.y * dd):
+					if not bool(b.solid(wp.x + tan.x * u + d.x * dd, y, wp.y + tan.y * u + d.y * dd)):
 						ok = false
 		if not ok:
 			continue
@@ -384,7 +385,7 @@ static func chandelier(b: RefCounted, rm: Dictionary, g: StringName) -> void:
 		var ang := TAU * k / 40.0
 		var x := c.x + int(round(cos(ang) * 6.0))
 		var z := c.y + int(round(sin(ang) * 6.0))
-		if not b.air(x, y, z):
+		if not bool(b.air(x, y, z)):
 			continue
 		b.put(x, y, z, g)
 		if k % 8 == 0:
@@ -392,13 +393,9 @@ static func chandelier(b: RefCounted, rm: Dictionary, g: StringName) -> void:
 			b.put(x, y + 2, z, &"lamp")
 			anchor(b, "candles", Vector3(x + 0.5, y + 3, z + 0.5))
 	for d: Vector2i in [Vector2i(6, 0), Vector2i(-6, 0), Vector2i(0, 6), Vector2i(0, -6)]:
-		for k in 7:
-			var x := c.x + d.x * (6 - k) / 6
-			var z := c.y + d.y * (6 - k) / 6
-			if b.air(x, y + k, z):
-				b.put(x, y + k, z, IRON)
-	for yy in range(y + 6, top):
-		b.put(c.x, yy, c.y, IRON)
+		soft(b, "chains", {a = Vector3(c.x + d.x + 0.5, y + 1, c.y + d.y + 0.5), b = Vector3(c.x + 0.5, minf(y + 8, top), c.y + 0.5)})
+	if top > y + 8:
+		soft(b, "chains", {a = Vector3(c.x + 0.5, y + 8, c.y + 0.5), b = Vector3(c.x + 0.5, top, c.y + 0.5)})
 
 
 ## A faceted lamp on a chain.
@@ -409,8 +406,7 @@ static func hung_lamp(b: RefCounted, rm: Dictionary, g: StringName) -> void:
 	if top < fy + HANG + 5:
 		return
 	var y := maxi(fy + HANG, top - 9)
-	for yy in range(y + 4, top):
-		b.put(c.x + 3, yy, c.y + 3, IRON)
+	soft(b, "chains", {a = Vector3(c.x + 3.5, y + 4, c.y + 3.5), b = Vector3(c.x + 3.5, top, c.y + 3.5)})
 	for dy in 5:
 		var r: int = [0, 1, 2, 1, 0][dy]
 		for dz in range(-r, r + 1):
@@ -426,7 +422,7 @@ static func sky_shaft(b: RefCounted, rm: Dictionary, r: int) -> void:
 	for t in 10:
 		var x: int = b.R.i(int(rm.lo.x) + r + 3, maxi(int(rm.lo.x) + r + 3, int(rm.hi.x) - r - 3))
 		var z: int = b.R.i(int(rm.lo.z) + r + 3, maxi(int(rm.lo.z) + r + 3, int(rm.hi.z) - r - 3))
-		if not b.air(x, fy + 4, z) or not b.solid(x, fy - 1, z):
+		if not bool(b.air(x, fy + 4, z)) or not bool(b.solid(x, fy - 1, z)):
 			continue
 		var top := ceiling(b, x, z, fy)
 		if top < 0:
@@ -458,7 +454,7 @@ static func glow_strands(b: RefCounted, rm: Dictionary, n: int) -> void:
 	for i in n:
 		var x: int = b.R.i(int(rm.lo.x) + 4, int(rm.hi.x) - 4)
 		var z: int = b.R.i(int(rm.lo.z) + 4, int(rm.hi.z) - 4)
-		if not b.air(x, fy + HANG, z):
+		if not bool(b.air(x, fy + HANG, z)):
 			continue
 		var top := ceiling(b, x, z, fy)
 		if top < fy + HANG + 4:
@@ -647,7 +643,7 @@ static func ore_heap(b: RefCounted, rm: Dictionary) -> void:
 		var x: int = p.x + int(b.R.i(1, 11))
 		var z: int = p.z + int(b.R.i(1, 11))
 		var y := p.y + 8
-		while y >= p.y and not b.solid(x, y, z):
+		while y >= p.y and not bool(b.solid(x, y, z)):
 			y -= 1
 		if y >= p.y:
 			b.put(x, y, z, GOLD)

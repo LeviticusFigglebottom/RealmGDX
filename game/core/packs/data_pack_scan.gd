@@ -32,11 +32,11 @@ class PackInfo extends RefCounted:
 
 static func _is_link(path: String) -> bool:
 	var da := DirAccess.open(path.get_base_dir())
-	return da != null and da.is_link(path)
+	return is_instance_valid(da) and da.is_link(path)
 
 
 static func _dir_exists(path: String) -> bool:
-	return DirAccess.open(path) != null
+	return is_instance_valid(DirAccess.open(path))
 
 
 ## {"value": Variant, "reason": String}: reason is "" on success. Never fails hard on bad input.
@@ -46,7 +46,7 @@ static func read_json_file(path: String, max_bytes: int, max_depth: int) -> Dict
 	if not FileAccess.file_exists(path):
 		return {"value": null, "reason": "cannot read: No such file or directory"}
 	var f := FileAccess.open(path, FileAccess.READ)
-	if f == null:
+	if not is_instance_valid(f):
 		return {"value": null, "reason": "cannot read: %s" % error_string(FileAccess.get_open_error())}
 	var size := int(f.get_length())
 	if size > max_bytes:
@@ -162,7 +162,7 @@ static func _duplicate_key(text: String) -> String:
 				if c == 34:
 					break
 				j += 1
-			if expect_key and not stack.is_empty() and stack.back() != null:
+			if expect_key and not stack.is_empty() and typeof(stack.back()) != TYPE_NIL:
 				var key := text.substr(i + 1, j - i - 1)
 				if escaped:
 					var parser := JSON.new()
@@ -186,7 +186,7 @@ static func _duplicate_key(text: String) -> String:
 				stack.pop_back()
 			expect_key = false
 		elif ch == 44:
-			expect_key = not stack.is_empty() and stack.back() != null
+			expect_key = not stack.is_empty() and typeof(stack.back()) != TYPE_NIL
 		i += 1
 	return ""
 
@@ -229,7 +229,7 @@ static func scan_pack(root: String, spec: DataPackSpec) -> PackInfo:
 	# case-sensitive one would not.
 	var got := {"value": null, "reason": "cannot read: No such file or directory"}
 	var top := DirAccess.open(info.root)
-	if top != null and Array(top.get_files()).has(String(pk["manifest"])):
+	if is_instance_valid(top) and Array(top.get_files()).has(String(pk["manifest"])):
 		got = read_json_file(info.root.path_join(String(pk["manifest"])), MANIFEST_MAX_BYTES, 4)
 	if String(got["reason"]) != "":
 		info.errors.append("%s %s" % [String(pk["manifest"]), String(got["reason"])])
@@ -251,7 +251,7 @@ static func _walk(info: PackInfo, spec: DataPackSpec, sub: String, depth: int, s
 	var pk := spec.pack
 	var here := info.root.path_join(sub) if sub != "" else info.root
 	var da := DirAccess.open(here)
-	if da == null:
+	if not is_instance_valid(da):
 		info.errors.append("cannot list %s" % (sub if sub != "" else "."))
 		return
 	da.include_hidden = true
@@ -320,7 +320,7 @@ static func _walk(info: PackInfo, spec: DataPackSpec, sub: String, depth: int, s
 			state["stop"] = true
 			return
 		var f := FileAccess.open(full, FileAccess.READ)
-		if f == null:
+		if not is_instance_valid(f):
 			info.errors.append("%s is not a regular file" % inner)
 			continue
 		var size := int(f.get_length())

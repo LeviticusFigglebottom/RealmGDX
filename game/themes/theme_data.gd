@@ -96,7 +96,7 @@ static func cached_json(sub: String) -> Variant:
 	_lock.lock()
 	if not _tables.has(key):
 		var v: Variant = load_json(sub)
-		if v == null:
+		if typeof(v) == TYPE_NIL:
 			push_warning("ThemeData: no %s for theme '%s'" % [sub, _active])
 		_tables[key] = v
 	var res: Variant = _tables[key]

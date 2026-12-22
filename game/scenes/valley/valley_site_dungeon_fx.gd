@@ -53,10 +53,125 @@ func setup(built: Dictionary, off: Vector3, mood: Dictionary) -> void:
 		_spout((p + off) * S)
 	for p: Vector3 in an.get("steam", []) + an.get("vents", []):
 		_steam((p + off) * S)
+	_cloths(an.get("cloths", []), off)
+	_nets(an.get("nets", []), off)
+	_chains(an.get("chains", []), off)
 	var air: Array = mood.get("air", [])
 	if air.size() == 3:
 		_air = _air_of(String(air[0]), Color.html(String(air[1])), int(air[2]))
 		add_child(_air)
+
+
+static var _soft := {}                 # cloth / web materials, the quad grid, the link: one of each for every level
+
+
+static func _soft_mat(kind: int) -> ShaderMaterial:
+	if not _soft.has(kind):
+		var m := ShaderMaterial.new()
+		m.shader = load("res://scenes/valley/dungeon_soft.gdshader")
+		m.set_shader_parameter(&"kind", kind)
+		_soft[kind] = m
+	return _soft[kind]
+
+
+func _hang_all(what: String, mesh: Mesh, mat: Material, xfs: Array, dyes: Array) -> void:
+	if xfs.is_empty():
+		return
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	mm.use_colors = true
+	mm.mesh = mesh
+	mm.instance_count = xfs.size()
+	for i in xfs.size():
+		mm.set_instance_transform(i, xfs[i])
+		mm.set_instance_color(i, dyes[i] if i < dyes.size() else Color.WHITE)
+		var p: Vector3 = (xfs[i] as Transform3D).origin
+		var s := roundi(p.x * 16.0) * 131 + roundi(p.z * 16.0)
+		mm.set_instance_custom_data(i, Color(VoxelVolume.hash3(s, 1, 3), VoxelVolume.hash3(s, 2, 3), VoxelVolume.hash3(s, 3, 3), VoxelVolume.hash3(s, 4, 3)))
+	var mi := MultiMeshInstance3D.new()
+	mi.name = what
+	mi.multimesh = mm
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+
+
+## Banners: a cloth on its rod, falling in folds and stirred by the air of the place.
+func _cloths(list: Array, off: Vector3) -> void:
+	if not _soft.has("cloth"):
+		var q := PlaneMesh.new()
+		q.orientation = PlaneMesh.FACE_Z
+		q.size = Vector2.ONE
+		q.subdivide_width = 11
+		q.subdivide_depth = 13
+		_soft["cloth"] = q
+	var xfs: Array = []
+	var dyes: Array = []
+	for c: Dictionary in list:
+		var out: Vector3 = c.out
+		var side := Vector3.UP.cross(out)
+		xfs.append(Transform3D(Basis(side * float(c.w) * S, Vector3.UP * float(c.h) * S, out), ((c.pos as Vector3) + off - Vector3.UP * float(c.h) * 0.5) * S))
+		dyes.append(Color(c.dye))
+	_hang_all("Cloths", _soft["cloth"], _soft_mat(0), xfs, dyes)
+
+
+## Webs: three sheets across a corner, one under another, each leaning its own way.
+func _nets(list: Array, off: Vector3) -> void:
+	if not _soft.has("net"):
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for y in 7:
+			for x in 7:
+				st.set_uv(Vector2(x, y) / 6.0)
+				st.set_normal(Vector3.BACK)
+				st.add_vertex(Vector3(x / 6.0, y / 6.0, 0.0))
+		for y in 6:
+			for x in 6:
+				var a := y * 7 + x
+				for i: int in [a, a + 1, a + 7, a + 1, a + 8, a + 7]:
+					st.add_index(i)
+		_soft["net"] = st.commit()
+	var xfs: Array = []
+	for w: Dictionary in list:
+		var ax := Vector3(float(w.x), 0.0, 0.0)
+		var az := Vector3(0.0, 0.0, float(w.z))
+		var at := ((w.pos as Vector3) + off) * S
+		for k in 3:
+			var big := 1.35 - 0.3 * k
+			var dip := 0.25 + 0.22 * k
+			var x := (ax - Vector3.UP * dip).normalized() * big
+			var z := (az - Vector3.UP * (0.62 - dip * 0.6)).normalized() * big
+			xfs.append(Transform3D(Basis(x, z, x.cross(z).normalized()), at + Vector3.UP * (0.16 - 0.22 * k)))
+	_hang_all("Webs", _soft["net"], _soft_mat(1), xfs, [])
+
+
+## Chains: iron links, every second one turned a quarter.
+func _chains(list: Array, off: Vector3) -> void:
+	if not _soft.has("link"):
+		var t := TorusMesh.new()
+		t.inner_radius = 0.016
+		t.outer_radius = 0.031
+		t.rings = 10
+		t.ring_segments = 5
+		_soft["link"] = t
+		var im := StandardMaterial3D.new()
+		im.albedo_color = Color(0.16, 0.15, 0.15)
+		im.metallic = 0.65
+		im.roughness = 0.6
+		_soft["iron"] = im
+	var xfs: Array = []
+	for c: Dictionary in list:
+		var a := ((c.a as Vector3) + off) * S
+		var b := ((c.b as Vector3) + off) * S
+		var n := maxi(1, roundi(a.distance_to(b) / 0.058))
+		var up := (b - a).normalized()
+		var side := up.cross(Vector3.RIGHT if absf(up.x) < 0.8 else Vector3.BACK).normalized()
+		for i in n:
+			var s := side.rotated(up, PI * 0.5 * (i % 2))
+			# the torus lies in its own xz plane: long along the chain, narrow across it
+			xfs.append(Transform3D(Basis(up * 1.35, s, up.cross(s) * 0.8), a.lerp(b, (i + 0.5) / n)))
+	_hang_all("Chains", _soft["link"], _soft["iron"], xfs, [])
 
 
 ## Takes a light of the level: a fire's is stirred each frame.

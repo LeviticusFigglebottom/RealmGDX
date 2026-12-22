@@ -4,7 +4,7 @@ extends RefCounted
 ## "random stuff everywhere ... not even oriented correctly"). Reads a finished design; every breach is a line of text:
 ##   prop    every loose piece belongs to something (its part's or dress row's `of`) and stands by it: against its building's
 ##           wall with its back to it, on the square, by its street, in its field or its compound; none in a street's way
-##   square  the square's own piece stands in its middle; stalls, seats and the board face the market
+##   square  the square's own piece stands on it, beside the ways that cross there; stalls, seats and the board face the market
 ##   house   every door looks at its street
 ##   gate    square to its road and to the wall either side of it, the road through its middle
 ##   wall    the ring closes: run meets run, no overlap, no step a walker sees; only water opens it
@@ -18,6 +18,13 @@ const FACES_IN := ["market_stall", "bench", "notice_board", "hitching_rail", "wa
 
 static func _cos(deg: float) -> float:
 	return cos(deg_to_rad(deg))
+
+
+static func _rect_poly(rc: Rect2, pts: PackedVector2Array) -> float:
+	var best := INF
+	for i in range(1, pts.size()):
+		best = minf(best, SettlementCity.rect_seg_dist(rc, pts[i - 1], pts[i]))
+	return best
 
 
 static func half_of(type: String, rot: int) -> Vector2:
@@ -119,9 +126,15 @@ static func faults(design: RegionDesign, rec: Dictionary) -> Array:
 			if door.distance_to(pos) < 8.0 and SettlementCity.rect_seg_dist(rc, door, door + (b3["front"] as Vector2) * 1.2) < 0.35:
 				out.append("door %s blocks the door of %s" % [said, b3["id"]])
 	# ---- the square's middle
-	var mid: Array = (rec["centre_pieces"] as Array).filter(func(q: Dictionary) -> bool: return (q["pos"] as Vector2).distance_to(c) < 2.5)
+	var mid: Array = (rec["centre_pieces"] as Array).filter(func(q: Dictionary) -> bool: return not FACES_IN.has(String(q["type"])) and sq.grow(-0.5).has_point(q["pos"]))
 	if mid.is_empty():
 		out.append("square %s: nothing in its middle" % id)
+	for q2: Dictionary in rec["centre_pieces"]:                  # and every way through it is free: a horse was stopped by a well
+		var hq := SettlementCity._square_half(String(q2["type"]), int(q2["rot"]))
+		for st4: Dictionary in streets:
+			if int(st4.get("level", 1)) == 0 and _rect_poly(Rect2((q2["pos"] as Vector2) - hq, hq * 2.0), st4["points"]) < float(st4["half_width"]):
+				out.append("square %s: the %s at (%.1f, %.1f) stands in the way" % [id, q2["type"], (q2["pos"] as Vector2).x, (q2["pos"] as Vector2).y])
+				break
 	# ---- doors
 	for b4: Dictionary in rec["buildings"]:
 		var fr := SettlementPlanner.in_world(b4, Vector2(0, 1))

@@ -3,7 +3,7 @@ extends SceneTree
 ## Avalanche Deflection Wedges, Rescue Mastiffs & Trans-Alpine Mule Trains (`game/travel/alpine/`).
 ##
 ## Run TWICE after `--import` for 100% bit-identical SHA-256 ALPINE_DIGEST:
-##   C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe --headless --path game -s res://travel/alpine/tests/test_alpine_hospice_integrated.gd
+##   godot --headless --path game -s res://travel/alpine/tests/test_alpine_hospice_integrated.gd
 
 const LOT_MARGIN := 8
 const WORLD_SEED := 8601860186018601  # > 2^52, exercises lossless $i64

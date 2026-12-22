@@ -1,8 +1,8 @@
-﻿v0 r1: C:\Users\Aaron\AppData\Local\Temp\claude\s\494693102228\scratchpad\dll_m1|mode=legacy mover=body budget=2
-v1 r1: C:\Users\Aaron\Documents\GitHub\RealmGDX\game_bin|mode=legacy mover=body budget=2
-v2 r1: C:\Users\Aaron\Documents\GitHub\RealmGDX\game_bin|mode=batch mover=body budget=2
-v3 r1: C:\Users\Aaron\Documents\GitHub\RealmGDX\game_bin|mode=batch mover=voxel budget=2
-v4 r1: C:\Users\Aaron\Documents\GitHub\RealmGDX\game_bin|mode=batch mover=voxel budget=2 inc=0
-v5 r1: C:\Users\Aaron\Documents\GitHub\RealmGDX\game_bin|mode=batch mover=voxel budget=2 wcommit=0
-v6 r1: C:\Users\Aaron\Documents\GitHub\RealmGDX\game_bin|mode=batch mover=voxel budget=0
-v0 r2: C:\Users\Aaron\AppData\Local\Temp\claude\s\494693102228\scratchpad\dll_m1|mode=legacy mover=body budget=2
+﻿v0 r1: C:\Users\<user>\AppData\Local\Temp\claude\s\494693102228\scratchpad\dll_m1|mode=legacy mover=body budget=2
+v1 r1: C:\Users\<user>\Documents\GitHub\RealmGDX\game_bin|mode=legacy mover=body budget=2
+v2 r1: C:\Users\<user>\Documents\GitHub\RealmGDX\game_bin|mode=batch mover=body budget=2
+v3 r1: C:\Users\<user>\Documents\GitHub\RealmGDX\game_bin|mode=batch mover=voxel budget=2
+v4 r1: C:\Users\<user>\Documents\GitHub\RealmGDX\game_bin|mode=batch mover=voxel budget=2 inc=0
+v5 r1: C:\Users\<user>\Documents\GitHub\RealmGDX\game_bin|mode=batch mover=voxel budget=2 wcommit=0
+v6 r1: C:\Users\<user>\Documents\GitHub\RealmGDX\game_bin|mode=batch mover=voxel budget=0
+v0 r2: C:\Users\<user>\AppData\Local\Temp\claude\s\494693102228\scratchpad\dll_m1|mode=legacy mover=body budget=2

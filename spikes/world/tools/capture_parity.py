@@ -8,8 +8,8 @@ import numpy as np
 from PIL import Image
 from concurrent.futures import ThreadPoolExecutor
 
-R = r'C:\Users\Aaron\Documents\GitHub\RealmGDX'
-EXE = r'C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe'
+R = os.path.expanduser(r'~\Documents\GitHub\RealmGDX')
+EXE = os.path.expanduser(r'~\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe')
 PROJ = os.path.join(R, r'spikes\world')
 OUT = os.path.join(R, r'captures\world_parity')
 os.makedirs(OUT, exist_ok=True)

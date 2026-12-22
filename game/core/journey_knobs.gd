@@ -22,7 +22,7 @@ const META := &"journey_overrides"
 
 ## RigActor.config keys taken from the journey. combat.permadeath is not one of them: the save policy (ironman) is
 ## live, but the valley has no death screen yet, so a killed player would be stranded (README "What remains").
-const COMBAT_KEYS: Array[String] = ["combat.difficulty", "combat.hit_stop", "combat.directional_assist", "combat.defeat_outcomes"]
+const COMBAT_KEYS: Array[String] = ["combat.difficulty", "combat.hit_stop", "combat.directional_assist", "combat.defeat_outcomes", "combat.helmet_vision"]
 
 ## Player-scope knobs offered by New Journey and the per-slot client pref each one sets (ClientPrefsStore.from_dict).
 ## camera.default is not one: Settings > Camera View owns the view, and the menu no longer offers it.

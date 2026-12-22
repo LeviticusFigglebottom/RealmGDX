@@ -660,6 +660,7 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 	b.tier_rules = tr
 	b.sid = sid
 	b.wealth = wealth
+	b.lk = knobs.get("look", {})
 	b.plots = plots
 	b.style = {"culture": culture, "biome": String(hm.get("biome", "")), "wealth": wealth}
 	# ---- what it holds: the plan's works, the trade's, a landmark, an inn; and its homes.
@@ -1109,7 +1110,7 @@ static func _near_pt(p: Vector2, a: Vector2, b: Vector2) -> Vector2:
 	return a if l2 <= 0.0 else a + ab * clampf((p - a).dot(ab) / l2, 0.0, 1.0)
 
 
-## The square: the people's own piece in its middle (a well, a fountain, a fire), seats turned to it, two rows of stalls along
+## The square: the people's own piece by its middle, beside the ways that cross there (a well, a fountain, a fire), seats turned to it, two rows of stalls along
 ## its long sides with their counters to the market between them, the notice board on its edge, a lamp in each corner. What
 ## would stand in a main street's way through it is left out.
 static func _square(b: Build, cr: Dictionary, crot: int, half: Vector2, gy: float, is_town: bool, own: Array = []) -> Array:
@@ -1145,14 +1146,21 @@ static func _square(b: Build, cr: Dictionary, crot: int, half: Vector2, gy: floa
 	for rd: Dictionary in cx.design.plan.get("roads", []):
 		if SettlementPlanner.poly_dist(b.g.c, rd["points"]) < lh.length() + 4.0:
 			ways.append([rd["points"], float(rd["half_width"]) + 0.25])
+	var mid := _beside_ways(b.g.c, rows, crot, lh, ways)
+	if is_finite(mid.x):
+		for row0: Array in rows:                        # the seats turned to it go along with it
+			if bool(row0[4]) or (String(row0[0]) != "market_stall" and Vector2(float(row0[1]), float(row0[2])).length() < 5.0):
+				row0[1] = float(row0[1]) + mid.x
+				row0[2] = float(row0[2]) + mid.y
+	else:
+		cx.miss("square_middle")
 	var pieces: Array = []
 	var stood: Array[Rect2] = []
 	var i := 0
 	for row: Array in rows:
 		var type := String(row[0])
 		var rot := (crot + int(row[3])) & 3
-		var h := Vector2(2.0, 1.6) if type == "market_stall" else Vector2(1.3, 0.8) if type in ["water_trough", "hitching_rail", "bench"] else Vector2(0.8, 0.8)
-		h = h if (rot & 1) == 0 else Vector2(h.y, h.x)
+		var h := _square_half(type, rot)
 		var wp := Vector2.INF
 		var rc := Rect2()
 		# What would stand in a way through the square is moved aside along it, or left out; stalls and lamps keep their rows.
@@ -1183,6 +1191,74 @@ static func _square(b: Build, cr: Dictionary, crot: int, half: Vector2, gy: floa
 		pieces.append({"type": type, "pos": wp, "rot": rot})
 		i += 1
 	return pieces
+
+
+## Half the ground a square's own piece takes below a rider's head, measured on the pieces themselves.
+const SQUARE_BODY := {"village_well": Vector2(2.05, 1.0), "roadside_well": Vector2(2.05, 1.0), "market_fountain": Vector2(2.45, 2.45),
+	"roadside_campfire": Vector2(2.0, 1.35), "forge_yard": Vector2(4.5, 4.85), "woodcutters_camp": Vector2(5.2, 4.25), "wayside_shrine": Vector2(1.1, 1.1),
+	"tree_ring": Vector2(1.7, 1.7), "bunting": Vector2(6.3, 0.25), "notice_board": Vector2(1.35, 0.3)}
+
+
+## Half the ground a piece of the square takes, turned `rot`.
+static func _square_half(type: String, rot: int) -> Vector2:
+	var fp: Dictionary = SettlementPlanner.rules()["bodies"]
+	var h := Vector2(-1.0, 0.0)
+	if SQUARE_BODY.has(type):
+		h = SQUARE_BODY[type]
+	elif fp.has(type):
+		var a: Array = fp[type]
+		h = Vector2(float(a[0]), float(a[1]))
+	if h.x > 0.0:
+		return h if (rot & 1) == 0 else Vector2(h.y, h.x)
+	return SettlementAudit.half_of(type, rot)
+
+
+const RIDE_BY_M := 0.6                  # what stands in a square's middle leaves this much beside a way, over the way's own width
+
+## How far (in the square's own axes) its middle piece is set from the point where the ways meet, so that every way through the
+## square is free from end to end: the least that does, and rather where no stall stands. INF: nowhere on this square.
+static func _beside_ways(c: Vector2, rows: Array, crot: int, lh: Vector2, ways: Array) -> Vector2:
+	var tight := rows.filter(func(r: Array) -> bool: return bool(r[4]))
+	var still: Array[Rect2] = []
+	for r2: Array in rows:
+		if not bool(r2[4]) and (String(r2[0]) == "market_stall" or Vector2(float(r2[1]), float(r2[2])).length() >= 5.0):
+			var hs := _square_half(String(r2[0]), int(r2[3]))
+			still.append(Rect2(Vector2(float(r2[1]), float(r2[2])) - hs, hs * 2.0))
+	var segs: Array = []                                # the stretches of way on the square, [from, to, half width]
+	for wy: Array in ways:
+		var pts: PackedVector2Array = wy[0]
+		for k in range(1, pts.size()):
+			if SettlementPlanner.seg_dist(c, pts[k - 1], pts[k]) < lh.length() + 6.0:
+				segs.append([pts[k - 1], pts[k], float(wy[1])])
+	var best := Vector2.INF
+	var least := INF
+	for i in range(-int(lh.x * 2.0), int(lh.x * 2.0) + 1):
+		for j in range(-int(lh.y * 2.0), int(lh.y * 2.0) + 1):
+			var o := Vector2(i, j) * 0.5
+			var cost := o.length()
+			if cost >= least:
+				continue
+			var ok := true
+			for r: Array in tight:
+				var at := Vector2(float(r[1]), float(r[2])) + o
+				var h := _square_half(String(r[0]), int(r[3]))
+				if absf(at.x) + h.x > lh.x + 0.5 or absf(at.y) + h.y > lh.y + 0.5:
+					ok = false
+					break
+				for s: Rect2 in still:
+					cost += 4.0 if s.intersects(Rect2(at - h, h * 2.0)) else 0.0
+				var wh := _square_half(String(r[0]), crot + int(r[3]))
+				var wr := Rect2(SettlementPlanner._snap(c + SitePlan.turn(crot, at)) - wh, wh * 2.0)
+				for sg: Array in segs:
+					if rect_seg_dist(wr, sg[0], sg[1]) < float(sg[2]) + RIDE_BY_M:
+						ok = false
+						break
+				if not ok:
+					break
+			if ok and cost < least:
+				least = cost
+				best = o
+	return best
 
 
 # ------------------------------------------------------------------ 6 the wall
@@ -1738,7 +1814,12 @@ class Build:
 	func setup_looks(pf: Dictionary, tr: Dictionary, cplan: Dictionary, s: int, ent: int) -> void:
 		looks = (cr.get("looks", []) as Array).map(func(x: Array) -> Dictionary: return {"walls": String(x[0]), "roof": String(x[1])})
 		if looks.is_empty():
-			looks = SettlementPlanner.looks_for(r, String(style["biome"]), String(pf["trade"]), s, ent)
+			looks = SettlementPlanner.looks_for(r, String(style["biome"]), String(pf["trade"]), s, ent, lk, String(pf["culture"]))
+		elif LookKnobs.num(lk, "variety") < 1.0:
+			looks = looks.slice(0, maxi(1, int(roundf(float(looks.size()) * LookKnobs.num(lk, "variety")))))
+		var lk_b := LookKnobs.of_building(lk)
+		if not lk_b.is_empty():
+			style["k"] = lk_b
 		dwealth = tr.get("district_wealth", {})
 		rebuilt = cr.get("rebuilt_look", tr.get("district_rebuilt_look", {}))
 		for q0: Variant in cplan.get("quarters", []):
@@ -1752,7 +1833,21 @@ class Build:
 			# A recent sack still shows: shells among the rebuilt houses, fewer as the years go.
 			ash_p = clampf(0.3 - 0.012 * float(int(cplan.get("year", 0)) - burned_since), 0.0, 0.3)
 
+	var lk: Dictionary = {}               # LookKnobs: only the rules moved off their defaults
 	var few := false                      # a hamlet: its houses take the looks in turn, no street of a kind
+
+	## How rich a building stands: its people's wealth and its district's; content.contrast and content.variety pull it further.
+	func _wealth_at(d: String, role: String, p: Vector2, n: int) -> int:
+		var dw := int(dwealth.get(d, 0))
+		if lk.has("contrast"):
+			var contrast := LookKnobs.num(lk, "contrast")
+			dw = int(roundf(float(dw) * contrast))
+			if role == "home" and few and contrast > 1.0:
+				# A hamlet has no districts: the houses nearest its heart stand richer, the last ones poorer.
+				dw += int(roundf((0.5 - clampf(p.distance_to(g.c) / maxf(reach, 1.0), 0.0, 1.0)) * 2.0 * (contrast - 1.0) * 1.5))
+		if role == "home" and LookKnobs.num(lk, "variety") > 1.0:
+			dw += int(roundf((RealmRng.draw_f01(g.cx.s, g.cx.ent, C_LOOK, 12000 + n) * 2.0 - 1.0) * (LookKnobs.num(lk, "variety") - 1.0) * 1.2))
+		return clampi(wealth + dw, 0, 3)
 
 	## A house's look: the oldest looks at the heart, the newest at the rim; a share strays, as people rebuild.
 	func look_at(p: Vector2, n: int) -> Dictionary:
@@ -1899,7 +1994,7 @@ class Build:
 		var bid := "%s_b%d" % [sid, n]
 		var d := String(extra.get("district", district_at(pos)))
 		var bst := style.duplicate()
-		var w := clampi(wealth + int(dwealth.get(d, 0)), 0, 3)
+		var w := _wealth_at(d, role, pos, n)
 		bst["wealth"] = w
 		var look := {}
 		if (r["looks"]["models"] as Array).has(model):

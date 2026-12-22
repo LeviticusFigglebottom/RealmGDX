@@ -2,13 +2,13 @@ extends SceneTree
 ## Forward+ Vulkan MSAA 4x 1920x1080 Showcase Capture for Wave 8A Living Valley Road Encounters.
 ##
 ## Saves PNG outside the git repo to:
-##   C:/Users/Aaron/AppData/Local/Temp/realm_ag/wave_post2/renders/wave8_valley_encounters_showcase.png
+##   C:/Users/<user>/AppData/Local/Temp/realm_ag/wave_post2/renders/wave8_valley_encounters_showcase.png
 ##
 ## Run windowed (Forward+ Vulkan, NO --headless):
 ##   Godot --fixed-fps 30 --resolution 1920x1080 --path game --script res://tests/wave8_encounters/capture_wave8_encounters_showcase.gd
 
 const LAUNCHER_SCENE := "res://scenes/launcher.tscn"
-const OUT_PNG_ABS := "C:/Users/Aaron/AppData/Local/Temp/realm_ag/wave_post2/renders/wave8_valley_encounters_showcase.png"
+const OUT_PNG_ABS := "user://renders/wave8_valley_encounters_showcase.png"
 const CAP_W := 1920
 const CAP_H := 1080
 

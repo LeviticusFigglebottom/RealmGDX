@@ -13,7 +13,7 @@ extends SceneTree
 
 const VALLEY_SCENE := "res://scenes/valley/living_valley.tscn"
 const WAIT_MS := 330000
-const SEEDS: Array[int] = [1, 2, 5]
+const SEEDS: Array[int] = [1, 2, 3, 5]
 
 var fails := 0
 var passes := 0
@@ -142,6 +142,8 @@ func _plan(sd: int) -> void:
 		else:
 			print("     %s: mouth %s slot %d kind %s allowed %s piece %s y %.2f ground %.2f" % [e["id"], e["mouth"], int(e["slot"]), st.get("kind"), allowed,
 				part.get("type"), float(e["y"]), d.sample_height((e["mouth"] as Vector2).x, (e["mouth"] as Vector2).y)])
+	var across := RegionSites.across_roads(d)
+	_ok(across.is_empty(), "seed %d: N0 every mouth stands beside its road, none in it %s" % [sd, "; ".join(across)])
 	_ok(good == specs.size() and d.entrances.size() == specs.size(),
 		"seed %d: N0 %d of %d dungeon sites have exactly one mouth, on its own pads (allowed), level with them, its piece the one entrance_piece chooses" % [sd, good, specs.size()])
 

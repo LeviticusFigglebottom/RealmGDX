@@ -6,6 +6,10 @@ extends SceneTree
 ##   R3  Every goblin comes out of its burrow and gets its turn within 25 s.
 ##   R4  greed_swings blows in a row make him greedy; a guard ends it.
 ##   R5  Against a hero who never stops swinging, a fifth more blows begin, and some overlap or come from outside his guard.
+##   R6  No blow goes through a wall, from either side (planted: without the wall both land).
+##   R7  A foe behind a post steps round it to a clear line.
+##   R8  A hero who stands in a foe's chest: it gives ground to a sword's length (planted: with _keep_off undone it stays).
+##   R9  A body between the lens and its hero fades to a ghost; one beyond him, and any seen from his own eyes, does not.
 ## Run: godot --headless --path game --script res://world/dungeons/tests/test_pack_rules.gd
 
 const Rig := preload("res://world/dungeons/tests/ws8b_barrow_rig.gd")
@@ -57,8 +61,68 @@ func _run() -> void:
 	var after := best._is_greedy(hero, t)
 	_ok("R4", limit > 0 and at == limit and not after, "Greed sets in at blow greed_swings and a guard ends it", "at blow %d of %d, after a guard %s" % [at, limit, str(after)])
 	holder.free()
+	_walls_and_room(main)
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [_pass, _pass + _fail, _fail])
 	quit(1 if _fail > 0 else 0)
+
+
+func _walls_and_room(main: Dictionary) -> void:
+	var holder := Node3D.new()
+	root.add_child(holder)
+	var best := Rig.bestiary(holder, main, false)
+	var hero := Rig.hero(holder, 0, 2503)
+	var plan: DungeonGrammar.Plan = main.built.plan
+	var r: Dictionary = plan.rooms[plan.lairs["goblin_tribe"]]
+	var mid := Vector3((r.lo.x + r.hi.x) / 2, r.floor_y, (r.lo.z + r.hi.z) / 2)
+	var rec: Dictionary = best.occupants.filter(func(o: Dictionary) -> bool: return String(o.species) == "goblin_tribe")[0]
+	Rig.freeze_others(best, [String(rec.id)])
+	var foe := mid + Vector3(18, 0, 0)
+	hero.global_position = best.cell_to_world(mid)
+	hero.face_yaw = PI / 2.0
+	hero.rotation.y = hero.face_yaw
+	rec.cell = foe
+	rec.awake = true
+	var stone := VoxelVolume.new()
+	stone.create((main.built.volume as VoxelVolume).get_size())
+	var had := best._walls
+	best._walls = stone
+	var mv := {"reach_m": 1.2, "arc_deg": 120.0, "damage": 1.0, "damage_mult": 1.0}
+	var open_foe := String(best._blow(rec, hero, 1.0).get("result", ""))
+	var open_hit := bool(best.apply_player_melee_hit(hero.global_position, Vector3.RIGHT, mv, hero.global_position).get("hit", false))
+	for z in range(-3, 4):
+		for y in 32:
+			stone.set_voxel(int(mid.x) + 9, int(mid.y) + y, int(mid.z) + z, 1)
+	var post_foe := String(best._blow(rec, hero, 1.0).get("result", ""))
+	var post_hit := bool(best.apply_player_melee_hit(hero.global_position, Vector3.RIGHT, mv, hero.global_position).get("hit", false))
+	_ok("R6", open_foe != "missed" and open_hit and post_foe == "missed" and not post_hit, "A wall between them stops both blows; without it both land",
+		"open: %s, %s; walled: %s, %s" % [open_foe, open_hit, post_foe, post_hit])
+	rec.reel_t = 0.0
+	rec.hold_t = 0.0
+	for i in 40:
+		if not best._step_round(rec, Rig.rows(hero)):
+			break
+	_ok("R7", not best.wall_between(rec.cell, best.world_to_cell(hero.global_position)), "It steps round the post", "to %s from %s" % [rec.cell, foe])
+	best._walls = had
+	rec.cell = mid + Vector3(8, 0, 0)
+	rec.reel_t = 0.0
+	rec.hold_t = 0.0
+	var gap0 := best.cell_to_world(rec.cell).distance_to(hero.global_position)
+	for i in 20:
+		best._keep_off(Rig.rows(hero), 0.1)
+	var gap1 := best.cell_to_world(rec.cell).distance_to(hero.global_position)
+	var want := best.PLAYER_RADIUS_M + best._girth(rec, hero.global_position) + 0.7
+	_ok("R8", gap0 < want and gap1 >= want, "It gives ground to a sword's length", "%.2f m, then %.2f m of %.2f" % [gap0, gap1, want])
+	var cam := Camera3D.new()
+	holder.add_child(cam)
+	cam.current = true
+	best._rows = Rig.rows(hero)
+	cam.global_position = hero.global_position + Vector3(-3.3, 1.9, 0.0)
+	var between := best._ghost(rec, hero.global_position + Vector3(-1.5, 0.0, 0.1), 0.0)
+	var beyond := best._ghost(rec, hero.global_position + Vector3(1.4, 0.0, 0.0), 0.0)
+	cam.global_position = hero.global_position + Vector3(0.0, 1.5, 0.0)
+	var own_eyes := best._ghost(rec, hero.global_position + Vector3(1.0, 0.0, 0.0), 0.0)
+	_ok("R9", between > 0.6 and beyond == 0.0 and own_eyes == 0.0, "Only a body that covers the hero fades", "between %.2f, beyond %.2f, his own eyes %.2f" % [between, beyond, own_eyes])
+	holder.free()
 
 
 ## The pack against a hero at the middle of the warren for `secs`: he faces +z all the while, unhurt.

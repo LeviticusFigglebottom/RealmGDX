@@ -89,7 +89,7 @@ func _init(volume: VoxelVolume, palette: VoxelPalette, building_plan: BuildingPl
 	for k: StringName in plan.materials:
 		var g: StringName = plan.materials[k]
 		_m[k] = g if pal.groups.has(g) else ref.get(k, g)   # a group this palette lacks: the reference one
-	_tiled = plan.roof.get("style", &"thatch") != &"thatch" and pal.groups.has(_m.thatch) and pal.groups[_m.thatch].size() >= 4
+	_tiled = str(plan.roof.get("style", &"thatch")) != "thatch" and pal.groups.has(_m.thatch) and float(pal.groups[_m.thatch].size()) >= 4
 	wall_top = y0 + _plate
 	rz0 = z0
 	rz1 = z1
@@ -149,8 +149,8 @@ func build() -> void:
 		_lean_to()
 	if not plan.wing.is_empty():
 		_wing()
-	if plan.chimney.side != &"":
-		if plan.chimney.get("style", &"gable") == &"ridge":
+	if str(plan.chimney.side) != "":
+		if str(plan.chimney.get("style", &"gable")) == "ridge":
 			_chimney_ridge()
 		else:
 			_chimney()
@@ -335,8 +335,8 @@ func _door_plank(lu: int, h: int) -> int:
 func _gable(gx: int, out: int, window: bool) -> void:
 	var zc := (rz0 + rz1) / 2.0
 	var wlo: int = plan.gable_window.lo
-	var whi: int = wlo + plan.gable_window.width - 1
-	var wm: int = wlo + (plan.gable_window.width - 2) / 2    # mullion pair (u 24, 25 in the reference)
+	var whi: int = wlo + int(plan.gable_window.width) - 1
+	var wm: int = wlo + (int(plan.gable_window.width) - 2) / 2    # mullion pair (u 24, 25 in the reference)
 	for z in range(rz0, rz1 + 1):
 		var u := z - rz0
 		var under := _roof_top(z) - _thatch  # first voxel below the thatch
@@ -426,10 +426,10 @@ func _chimney() -> void:
 	# External stone stack on a gable: wide breast, weathered shoulders, slim flue above the ridge.
 	# East (reference) grows +x from x1 + 2; west mirrors it about the footprint.
 	var c: Dictionary = plan.chimney
-	var east: bool = c.side == &"east"
+	var east: bool = str(c.side) == "east"
 	var zc := (rz0 + rz1) / 2
 	var apex := _roof_top(zc) + 2
-	var top: int = apex + c.above_apex
+	var top: int = apex + int(c.above_apex)
 	var sh: int = c.shoulder
 	for y in range(y0 - 6, top + 1):
 		var h := y - y0
@@ -439,7 +439,7 @@ func _chimney() -> void:
 			half = c.breast_half; depth = c.breast_depth
 		elif h < sh + 6:
 			var s := h - sh
-			half = c.breast_half - s / 2; depth = c.breast_depth - s / 2
+			half = int(c.breast_half) - s / 2; depth = int(c.breast_depth) - s / 2
 		else:
 			half = c.stack_half; depth = c.stack_depth
 		if y >= top - 2:
@@ -457,7 +457,7 @@ func _chimney() -> void:
 					if y > wall_top:
 						vol.set_voxel(x, y, z, _chim(x, y, z))
 	anchors[&"chimney"] = Vector3i(x1 + 4 if east else x0 - 4, top + 1, zc)
-	if c.get("pots", 0) > 0:
+	if float(c.get("pots", 0)) > 0:
 		_pots(x1 + 3 if east else x0 - 4, zc, top, c.pots)
 
 
@@ -489,12 +489,12 @@ func _door_dressing() -> void:
 					var step := y <= y0 + 6 - (3 if z >= z1 + depth - lower + 1 else 0)
 					if step:
 						vol.set_voxel(x, y, z, _ashlar(x, y, z))
-	if not e.lamp or not plan.porch.is_empty():         # a porch hangs its own lantern
+	if not bool(e.lamp) or not bool(plan.porch.is_empty()):         # a porch hangs its own lantern
 		return
-	var right: bool = e.lamp_side > 0
+	var right: bool = float(e.lamp_side) > 0
 	if not plan.wing.is_empty():                        # never on the post the wing swallows
 		var wl: int = int(plan.wing.bays) * _bay
-		var wx0 := x0 if plan.wing.side == &"west" else x1 - wl
+		var wx0 := x0 if str(plan.wing.side) == "west" else x1 - wl
 		var lx0 := b + 2 if right else a - 3
 		if lx0 >= wx0 - 1 and lx0 <= wx0 + wl + 1:
 			right = not right
@@ -707,7 +707,7 @@ func _gable_x(gz: int, out: int, xa: int, xb: int, base_y: int, top_of: Callable
 	var xc := (xa + xb) / 2.0
 	for x in range(xa, xb + 1):
 		var u := x - xa
-		var under: int = top_of.call(x) - th
+		var under: int = int(top_of.call(x)) - th
 		for y in range(base_y + 1, under + 1):
 			var hg := y - base_y
 			var cell := "plaster"
@@ -769,7 +769,7 @@ func _dormer(d: Dictionary) -> void:
 				vol.set_voxel(x, y, z, 0)
 	for z in range(zb, zf):
 		for x in range(xa + 2, xb - 1):
-			for y in range(wall_top + 1, dtop.call(x) - th + 1):
+			for y in range(wall_top + 1, int(dtop.call(x)) - th + 1):
 				vol.set_voxel(x, y, z, 0)
 	# Face.
 	var c := (xa + xb) / 2
@@ -803,8 +803,8 @@ func _dormer(d: Dictionary) -> void:
 	for z in range(zb, zf):
 		var main := _roof_top(z)
 		for x: int in [xa + 1, xb - 1]:
-			for y in range(maxi(wall_top + 1, main - th), dtop.call(x) - th + 1):
-				vol.set_voxel(x, y, z, _timber(x, y, z, false) if y >= dtop.call(x) - th - 1 else _plaster(x, y, z))
+			for y in range(maxi(wall_top + 1, main - th), int(dtop.call(x)) - th + 1):
+				vol.set_voxel(x, y, z, _timber(x, y, z, false) if y >= int(dtop.call(x)) - th - 1 else _plaster(x, y, z))
 	# Gable over the face, then the roof (only above the main slope, so it runs into it as a valley).
 	_gable_x(zf, 1, xa, xb, ye, dtop, th, false)
 	for z in range(zb, zf + ov + 2):
@@ -829,7 +829,7 @@ func _dormer(d: Dictionary) -> void:
 ## taken out so the two roofs meet in valleys.
 func _wing() -> void:
 	var w: Dictionary = plan.wing
-	var west: bool = w.side == &"west"
+	var west: bool = str(w.side) == "west"
 	var wl: int = int(w.bays) * _bay
 	var wx0 := x0 if west else x1 - wl
 	var wx1 := wx0 + wl
@@ -893,7 +893,7 @@ func _wing() -> void:
 ## from just under the main wall plate down onto its own plate, in the main covering.
 func _lean_to() -> void:
 	var l: Dictionary = plan.lean_to
-	var east: bool = l.side == &"east"
+	var east: bool = str(l.side) == "east"
 	var dep: int = l.depth
 	var lz0 := z0 + int(l.z_lo_bays) * _bay
 	var gx := x1 if east else x0
@@ -921,7 +921,7 @@ func _lean_to() -> void:
 	# The side walls' raking tops, then the roof.
 	for dx in range(1, dep):
 		var x := gx + dx * sgn
-		var under: int = rt.call(dx) - th
+		var under: int = int(rt.call(dx)) - th
 		for z: int in [lz0, z1]:
 			for y in range(y0 + lp + 1, under + 1):
 				vol.set_voxel(x, y, z, _timber(x, y, z, false) if y >= under - 1 else _plaster(x, y, z))
@@ -942,7 +942,7 @@ func _porch() -> void:
 	var bay := plan.door_bay()
 	var a := x0 + bay * _bay + 2
 	var b := a + _bay - 3
-	if plan.porch.style == &"hood":
+	if str(plan.porch.style) == "hood":
 		# A pentice hood on two braced brackets over the door head, boards falling away from the wall;
 		# it tucks in under the main eave (only fills air).
 		var hx0 := a - 2
@@ -1022,7 +1022,7 @@ func _chimney_ridge() -> void:
 				var flue := y >= top - 3 and x >= xc and x <= xc + 1 and z >= zc and z <= zc + 1
 				vol.set_voxel(x, y, z, 0 if flue else _chim(x, y, z))
 	anchors[&"chimney"] = Vector3i(xc, top + 1, zc)
-	if c.get("pots", 0) > 0:
+	if float(c.get("pots", 0)) > 0:
 		_pots(xc, zc + 1, top, c.pots)
 
 
@@ -1064,7 +1064,7 @@ func _v2_openings() -> void:
 	if not plan.wing.is_empty():
 		var wd: Dictionary = plan.wing
 		var wl: int = int(wd.bays) * _bay
-		var wx0 := x0 if wd.side == &"west" else x1 - wl
+		var wx0 := x0 if str(wd.side) == "west" else x1 - wl
 		var a := wx0 + (int(wd.bays) - 1) / 2 * _bay + 2
 		var b := a + _bay - 3
 		_doorway(Vector3i(a, 0, z1), _X, Vector3i(0, 0, 1), b - a)
@@ -1072,7 +1072,7 @@ func _v2_openings() -> void:
 				h = _door_top - 6, n = Vector3i(0, 0, 1), open = true})
 	if not plan.lean_to.is_empty():
 		var l: Dictionary = plan.lean_to
-		var east: bool = l.side == &"east"
+		var east: bool = str(l.side) == "east"
 		var j: int = (int(l.z_lo_bays) + plan.bays_z - 1) / 2
 		var a := z0 + j * _bay + 2
 		var b := a + _bay - 3

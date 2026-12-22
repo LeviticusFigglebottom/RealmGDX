@@ -40,7 +40,7 @@ static func of(session: Object, player_slot: int) -> PlayerGear:
 
 
 func active() -> bool:
-	return ledger != null and ledger.is_slot_active(slot)
+	return is_instance_valid(ledger) and ledger.is_slot_active(slot)
 
 
 func _do(op: StringName, args: Dictionary) -> Dictionary:

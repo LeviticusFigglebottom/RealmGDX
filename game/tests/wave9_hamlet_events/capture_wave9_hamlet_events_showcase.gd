@@ -3,7 +3,7 @@ extends SceneTree
 ## Forward+ Vulkan MSAA 4x 1920x1080 Showcase Capture.
 ##
 ## Renders a sunlit 1920x1080 Forward+ Vulkan MSAA 4x PNG (outside repo by default):
-##   C:/Users/Aaron/AppData/Local/Temp/realm_ag/wave_post2/renders/wave9a_hamlet_fair_life_showcase.png
+##   C:/Users/<user>/AppData/Local/Temp/realm_ag/wave_post2/renders/wave9a_hamlet_fair_life_showcase.png
 ##
 ## Framing:
 ##   - Left / Center 3D Viewport: Sunlit Belorgard Hamlet village green showcasing the grounded
@@ -20,7 +20,7 @@ extends SceneTree
 ##   Godot_v4.8-beta5_win64_console.exe --fixed-fps 30 --resolution 1920x1080 --path game --script res://tests/wave9_hamlet_events/capture_wave9_hamlet_events_showcase.gd
 
 const LAUNCHER_SCENE := "res://scenes/launcher.tscn"
-const DEFAULT_OUT_PNG := "C:/Users/Aaron/AppData/Local/Temp/realm_ag/wave_post2/renders/wave9a_hamlet_fair_life_showcase.png"
+const DEFAULT_OUT_PNG := "user://renders/wave9a_hamlet_fair_life_showcase.png"
 const CAP_W := 1920
 const CAP_H := 1080
 

@@ -608,7 +608,7 @@ func _apply_site_ops(
 
 	# Apply substance impact to any nearby non-caster actor bodies on the site
 	var hit_actors: Array[int] = []
-	if site.actors != null:
+	if is_instance_valid(site.actors):
 		var actor_r_m := maxf(0.8, r_cells * vox_m * 2.2)
 		for aid: int in site.actors.bodies:
 			if aid == int(cause.get("actor", 0)):
@@ -629,7 +629,7 @@ func _apply_site_ops(
 							site.actors.inject_soak(aid, 0.7, 0.35, cause)
 					break
 
-	if not hit_actors.is_empty() and HARMFUL_CLASSES.has(String(recipe.get("legality_class", ""))) and site.deeds != null:
+	if not hit_actors.is_empty() and HARMFUL_CLASSES.has(String(recipe.get("legality_class", ""))) and is_instance_valid(site.deeds):
 		site.deeds.emit(
 			MatterDeeds.Kind.ASSAULT,
 			StringName(String(cause.get("act", "custom_magic"))),
@@ -809,7 +809,7 @@ func _deploy_site_ward(
 
 func step_site(site: ValleyMatterSite, knobs: Dictionary = {}) -> Array[Dictionary]:
 	var triggered_now: Array[Dictionary] = []
-	if site == null:
+	if not is_instance_valid(site):
 		return triggered_now
 	current_tick = maxi(current_tick, site.region.tick)
 	var rids := _runes.keys()
@@ -830,7 +830,7 @@ func step_site(site: ValleyMatterSite, knobs: Dictionary = {}) -> Array[Dictiona
 		var rpos := Vector3(float(lp[0]), float(lp[1]), float(lp[2]))
 		var trig_r := float(r.get("trigger_radius_m", 0.85))
 		var caster_actor := int(r.get("actor_id", 0))
-		if site.actors == null:
+		if not is_instance_valid(site.actors):
 			continue
 		var aids := site.actors.bodies.keys()
 		aids.sort()

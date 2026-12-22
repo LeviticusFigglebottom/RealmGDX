@@ -1,0 +1,190 @@
+{
+ "format": "realm-lands-poi-kind",
+ "schema_version": 1,
+ "id": "old_bridge",
+ "registry_poi": "toll_bridge",
+ "dark": false,
+ "place": "river_span",
+ "road_m": [
+  60,
+  9999
+ ],
+ "half": [
+  0,
+  3.0
+ ],
+ "height": 8,
+ "relief_max": 5.0,
+ "weight": 1.0,
+ "max_river_half_m": 9.0,
+ "biomes": {
+  "families": {},
+  "default": 1.0
+ },
+ "states": {
+  "intact": 1.0,
+  "ruined": 2.4,
+  "occupied": 0.8,
+  "abandoned": 1.6
+ },
+ "hooks": {
+  "loot": 0.8,
+  "person": 1.0,
+  "clue": 1.4
+ },
+ "hooks_by_state": {
+  "occupied": {
+   "person": 2.5
+  }
+ },
+ "leads_to": {
+  "dungeon": 0.3,
+  "quest": 1.2,
+  "none": 1.0
+ },
+ "causes": {
+  "ruined": {
+   "flood_took_the_span": 2,
+   "broken_in_the_war": 1.5
+  },
+  "abandoned": {
+   "road_moved": 2
+  },
+  "occupied": {
+   "toll_keeper": 1.0,
+   "fisher_camp": 1.5
+  },
+  "intact": {
+   "still_used_by_drovers": 2
+  }
+ },
+ "layouts": [
+  {
+   "id": "stone_arches",
+   "weight": 1.0,
+   "slots": [
+    {
+     "sym": "bridge",
+     "at": [
+      0,
+      0
+     ],
+     "params": {
+      "style": "arch",
+      "w": [
+       2.6,
+       3.2
+      ]
+     }
+    },
+    {
+     "sym": "fire",
+     "at": [
+      -1.0,
+      0.0
+     ],
+     "params": {
+      "bank": true
+     },
+     "states": [
+      "occupied"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "timber_trestle",
+   "weight": 1.0,
+   "slots": [
+    {
+     "sym": "bridge",
+     "at": [
+      0,
+      0
+     ],
+     "params": {
+      "style": "trestle",
+      "w": [
+       2.4,
+       3.0
+      ]
+     }
+    },
+    {
+     "sym": "fire",
+     "at": [
+      -1.0,
+      0.0
+     ],
+     "params": {
+      "bank": true
+     },
+     "states": [
+      "occupied"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "clapper",
+   "weight": 1.0,
+   "slots": [
+    {
+     "sym": "bridge",
+     "at": [
+      0,
+      0
+     ],
+     "params": {
+      "style": "clapper",
+      "w": [
+       1.6,
+       2.2
+      ]
+     }
+    },
+    {
+     "sym": "fire",
+     "at": [
+      1.0,
+      0.0
+     ],
+     "params": {
+      "bank": true
+     },
+     "states": [
+      "occupied"
+     ]
+    }
+   ]
+  }
+ ],
+ "hook_details": {
+  "person": [
+   "keeper",
+   "worker"
+  ],
+  "loot": [
+   "coin_purse",
+   "trinket"
+  ],
+  "clue": [
+   "carved_name",
+   "old_seal"
+  ]
+ },
+ "anchors": {
+  "person": [
+   -0.88,
+   0.75
+  ],
+  "loot": [
+   0.88,
+   0.75
+  ],
+  "clue": [
+   -0.88,
+   -0.75
+  ]
+ }
+}

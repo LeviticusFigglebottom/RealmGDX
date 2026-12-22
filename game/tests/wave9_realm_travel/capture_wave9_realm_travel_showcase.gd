@@ -6,13 +6,13 @@ extends SceneTree
 ## upright Hearthfolk UiSkin Cross-Realm Waypost & Carriage Route Overlay on the right ~36%,
 ## frames the sunlit Living Valley cobbled crossroads & grounded 4-arm timber-and-iron Waypost
 ## Signpost heroically on the left ~62%, and saves outside the repo:
-##   C:/Users/Aaron/AppData/Local/Temp/realm_ag/wave_post2/renders/wave9b_cross_realm_travel_showcase.png
+##   C:/Users/<user>/AppData/Local/Temp/realm_ag/wave_post2/renders/wave9b_cross_realm_travel_showcase.png
 ##
 ## Run windowed (Forward+ Vulkan, NO --headless):
 ##   Godot_v4.8-beta5_win64_console.exe --fixed-fps 30 --resolution 1920x1080 --path game -s res://tests/wave9_realm_travel/capture_wave9_realm_travel_showcase.gd
 
 const LAUNCHER_SCENE := "res://scenes/launcher.tscn"
-const OUT_PNG_ABS := "C:/Users/Aaron/AppData/Local/Temp/realm_ag/wave_post2/renders/wave9b_cross_realm_travel_showcase.png"
+const OUT_PNG_ABS := "user://renders/wave9b_cross_realm_travel_showcase.png"
 const CAP_W := 1920
 const CAP_H := 1080
 

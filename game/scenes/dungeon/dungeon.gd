@@ -821,7 +821,7 @@ static func _generate_builder(cfg: DungeonSceneConfig, use_cache: bool, known_ke
 static func _write_volume(path: String, key: String, raw_size: int, packed: PackedByteArray, anchors: Variant) -> void:
 	var hdr_buf := RealmRng.canonical_json({"key": key, "size": raw_size, "anchors": anchors}).to_utf8_buffer()
 	var w := FileAccess.open(path, FileAccess.WRITE)
-	if w != null:
+	if is_instance_valid(w):
 		w.store_32(hdr_buf.size())
 		w.store_buffer(hdr_buf)
 		w.store_64(packed.size())
@@ -839,7 +839,7 @@ static func _read_volume(path: String, want_key: String, builder: DungeonBuilder
 	if not FileAccess.file_exists(path):
 		return false
 	var f := FileAccess.open(path, FileAccess.READ)
-	if f == null or f.get_length() <= 16:
+	if not is_instance_valid(f) or f.get_length() <= 16:
 		return false
 	var hdr_len := int(f.get_32())
 	if hdr_len <= 0 or hdr_len >= 4 * 1024 * 1024:
