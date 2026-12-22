@@ -44,3 +44,5 @@
 - heartbeat 2026-12-22 13:09 UTC
 - 2026-12-22 13:18 UTC: 122929_look: overhaul done (ui_layout FAIL new: helm_view full-rect), core 38/194 with test_data_packs (biome parity) and test_landmarks_dry failing; pushed early
 - heartbeat 2026-12-22 13:18 UTC
+- 2026-12-22 13:29 UTC: 122929_look core 82/194, still 2 fails
+- heartbeat 2026-12-22 13:29 UTC
