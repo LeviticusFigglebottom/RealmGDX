@@ -1,7 +1,14 @@
 # Cloud W -> lead status (B3/B4: war, travel and craft at a personal scale)
 
 ## Now
-Updated 2026-12-22 03:29 UTC. Base `origin/claude/trial-stage3` `c416fbbc` (INBOX_W 2026-12-21).
+Updated 2026-12-22 ~10:20 UTC. Repairs after QA audit 1 (`docs/cloud/AUDIT1_ORDERS.md`, items 5 and 6), based on `claude/cloud-z-all` `7e1c3003`.
+
+| Repair | Branch | Commit | State | Gates | PC must look at |
+|---|---|---|---|---|---|
+| item 5: the merchant has something to trade | `claude/cloud-w-fix-trade` | `aff0adff` | WIP (code in, player-driven test being written) | not run yet | - |
+| item 6: a ruler can rule | `claude/cloud-w-fix-ruler` | - | WIP (started) | - | - |
+
+Earlier parts (all merged by Z into `claude/cloud-z-all`):
 
 | Part | Branch | Commit | State | Gates | PC must look at |
 |---|---|---|---|---|---|
@@ -13,6 +20,16 @@ Updated 2026-12-22 03:29 UTC. Base `origin/claude/trial-stage3` `c416fbbc` (INBO
 | craft (item 5) | `claude/cloud-w-craft` | `2cc3c37d` | **READY**: forge (smithy yard), yard kitchen and wise-woman's bench in Belorgard by `interact`; simple/standard/deep (knob `crafting.complexity`, simple when unset); materials from the purse and gathered goods, quality and material change worth; bounded sale (fair worth x town price 0.6-1.6 x glut >= 0.4, 3 sales/day/buyer, buyer purse); saved (`valley_craft`, SAVES row). No chronicle change. | `test_w_craft_live` 39/39 (from New Journey, player input only, planted fault caught; rerun by lead 38/38); data_tools 70/70; overhaul_checks 69/69; lints 0; neighbours green. Pre-existing on base, not from W: `test_waystone_stones` 35/37 (grand_guild_post), `test_prop_collision` WALK 2 | `docs/cloud/w/reach/craft.md` section 4: forge card at (23.2, 13.6) 18:30 vs farrier card 2.6 m away; deep card temperature line and swing bar at 1080p and 2560x1080; yard kitchen 09:00; bench 09:00 and 21:00; town board after two sales. Kitchen and bench are furniture assemblies: a hearth and a still model are owed |
 
 ## Log
+
+### 2026-12-22 ~10:20 UTC
+New session (fresh container, toolchain rebuilding). INBOX_W read: AUDIT1_ORDERS gives W items 5 (trade) and 6 (ruler); both
+started on their own branches from `claude/cloud-z-all` `7e1c3003`. Item 5 so far (`aff0adff`): stalls show a line of goods with
+buy rows and buy anything in the pack (cloud F's `buy:`/`sell:` card shape), A Merchant's Life starts with cloth 6, iron 4,
+luxury 2 (`start_goods` in experiences.json), merchants keep their stalls 07:30-18:00 (one zone_map row: NpcBrain's midday
+market is their trading hours; QA found every stall unmanned at 15:00), ValleyLand's glut covers every good and is each town's
+own (a price learnt for Zanigard is met there), the waystone card tells the price of your best good at each destination.
+Small edits outside W: `valley_land.gd`/`valley_land_save.gd` (lane N: glut goods and per-town glut), `belorgard_residents.json`
+(AI data, one zone_map row; DAY.md/golden.json regenerated).
 
 ### 2026-12-21 21:15 UTC
 Started; no earlier STATUS_W. Linux toolchain (`tools/ci/cloud_linux_toolchain.sh`) building. Three parts run as parallel
