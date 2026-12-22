@@ -16,6 +16,7 @@ the lane writes against.
 | `game/world/townlife/town_life.gd` | `TownLife`: the ValleyLife provider `townlife`. Places businesses in the world (Belorgard's landmarks; the region's settlement records by building type), the prompt, the card (main, buy, sell, acts), the effects through the one purse, the needs, the rest, the law |
 | `game/world/townlife/tests/test_town_model.gd` | model test (headless, no world) |
 | `game/tests/townlife/test_town_life_journey.gd` | end to end from New Journey with player commands only |
+| `game/tests/townlife/test_town_joins_a.gd` | the joined old sims (Royal Mint, Craft Guilds, Market Auctions, Plague Medicine, Academy and Universities) as acts at the changer, guildhall, market hall, hospital and academy, pressed from New Journey by player commands |
 
 Core code names no kind, no good and no place: every noun is in the theme's data (theme_lint).
 
