@@ -694,6 +694,7 @@ func _register_session_subsystems() -> void:
 	ValleyExtendedSave.register(self)  # Wave 6: VOXD, RSCH, KEYF, BUBL/STLH, GATH, LAIR & extended PLYR
 	WildEncounterLog.register(self)  # cloud Y: encounters on the road, per slot (PLYR, wild_encounters)
 	RoadLifeLog.register(self)  # cloud U: the road's people met, per slot (PLYR, road_life)
+	TownLifeLog.register(self)  # cloud CT: shelves, keepers' friendship and buffs at the towns' businesses, per slot (PLYR, town_life)
 	WaysideLog.register(self)  # cloud U: life beside the road and animals seen, per slot (PLYR, wayside)
 	RumourBook.register(self); MapKnowledge.register(self)  # cloud U parts 4/5: rumours heard, the map's knowledge (PLYR, rumours / map_knowledge)
 	ValleyNeedsSave.register(self)  # lane N needs: Belorgard's fever (TRVL, valley_needs)

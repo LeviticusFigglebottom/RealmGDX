@@ -1,0 +1,122 @@
+{
+ "id": "armourer",
+ "doc": "Mail hung on poles like grey laundry, helms on pegs, and the tick-tick of a riveter at work. Fits you for a coat that might keep a blade out. Buys iron by the bar and leather (cloth) for the linings, and takes old arms in part exchange.",
+ "types": ["armourer", "smithy_house", "bellows_house"],
+ "frontage": true,
+ "districts": ["garrison", "craft", "noble"],
+ "tier_min": "town",
+ "rarity": 0.35,
+ "needs": {"wealth_min": 1, "trades_any": ["iron", "trade", "stone"]},
+ "why": "{town} has walls to man and lords to dress, and iron enough to do both.",
+ "words": {
+  "noun": "armourer",
+  "verb": "Be fitted at",
+  "names": ["{owner}'s Harness", "The Iron Coat", "The Helm and Hauberk", "{owner}, Armourer to the Garrison", "The Riveted Ring", "The Sign of the Gauntlet"],
+  "greet": ["\"Arms up. Turn. Hm. You've a crooked shoulder, but I can work with it.\"", "\"Mail, plate, padding? Or just looking, like the rest of them?\"", "\"Every ring riveted by hand. That's why it costs what it costs.\"", "\"If it doesn't fit, it doesn't protect. Let me measure you.\""],
+  "crisis": {
+   "siege": "\"Every helm I make goes straight to the wall. You can have this one if you're going there too.\"",
+   "fire": "\"Iron doesn't burn. The padding does. Half price on singed gambesons.\"",
+   "plague": "\"Fittings are off. Buy what fits off the pole or wait.\"",
+   "famine": "\"Men are selling their mail for flour. I'm buying, cheap. Sorry.\"",
+   "war": "\"The muster has my whole stock spoken for. I'll fit you if you're marching with them.\"",
+   "unrest": "\"I don't sell to mobs. Or to the watch. Not this week.\""
+  }
+ },
+ "staff": [
+  {"role": "armourer", "shift": "day", "n": 1},
+  {"role": "journeyman", "shift": "day", "n": [1, 2]},
+  {"role": "linen-armourer", "shift": "day", "n": [0, 1]}
+ ],
+ "hours": {"open": 7, "close": 18},
+ "stock": [
+  {"id": "gambeson", "words": "a quilted gambeson", "price": 30, "qty": [2, 5], "use": {"buff": {"id": "padded", "label": "Wearing a padded coat", "hours": 72}, "good": ["cloth", 1]}},
+  {"id": "iron_cap", "words": "an iron skull cap", "price": 28, "qty": [2, 6], "use": {"buff": {"id": "helmed", "label": "Head in iron", "hours": 72}}},
+  {"id": "mail_shirt", "words": "a shirt of riveted mail", "price": 120, "qty": [1, 2], "use": {"good": ["tools_weapons", 2], "buff": {"id": "mailed", "label": "Mailed", "hours": 96}}},
+  {"id": "buckler", "words": "a steel buckler", "price": 60, "qty": [1, 3], "use": {"good": ["tools_weapons", 1]}},
+  {"id": "mend_mail", "words": "your mail mended and oiled", "price": 8, "qty": [4, 10], "use": {"buff": {"id": "mailed", "label": "Fresh-mended mail", "hours": 48}}}
+ ],
+ "buys": ["iron", "cloth", "tools_weapons"],
+ "buy_bp": 9000,
+ "till": [250, 500, 1000, 2000],
+ "acts": [
+  {
+   "id": "proof_test",
+   "label": "Watch your coat proofed against the crossbow (6 copper)",
+   "hint": "The old custom: a bolt at ten paces, on a post, at the coat you mean to buy. If it holds, the armourer stamps it 'proof' and the whole street knows your gear is sound.",
+   "cost": 6,
+   "once_per_day": true,
+   "chance": {"p": 0.6, "friend_bp": 20,
+    "win": [{"buff": {"id": "proofed", "label": "Armour stamped proof", "hours": 168}}, {"fame": 2}],
+    "lose": [{"buff": {"id": "dented", "label": "Your faith in iron is dented", "hours": 6}}],
+    "win_text": "THOCK. The bolt hangs in the rings, a finger short of the post. The armourer stamps the collar: PROOF.",
+    "lose_text": "The bolt goes through and pins the post. The armourer goes pale and offers to re-rivet."}
+  },
+  {
+   "id": "pell_bout",
+   "label": "Go three passes at the pell with the journeymen",
+   "hint": "Test the gear in a friendly bout in the yard. Stay on your feet and earn a name; take a knock and lose your breath.",
+   "once_per_day": true,
+   "chance": {"p": 0.45, "friend_bp": 20, "busy_bp": 0,
+    "win": [{"fame": 3}, {"friend": 3}, {"tire": 40.0}, {"buff": {"id": "battle_ready", "label": "Warmed up for a fight", "hours": 6}}],
+    "lose": [{"tire": 60.0}, {"fame": -1}],
+    "win_text": "Clang, turn, thrust — the journeyman yields with a laugh. \"You fight like you've been taught.\"",
+    "lose_text": "A blunt sword in the ribs and you sit in the sawdust. The mail held. Your pride did not."}
+  },
+  {
+   "id": "rivet_rings",
+   "label": "Close rings at the bench for an afternoon",
+   "hint": "Ten thousand rings make a shirt. A few hundred of them can be yours. Steady fingers pay.",
+   "once_per_day": true,
+   "effects": [{"coin": 8}, {"friend": 3}, {"tire": 60.0}],
+   "text": "Punch, flatten, rivet. Again. Again. By evening your fingers are black and you have eight copper."
+  }
+ ],
+ "thief": {
+  "id": "lift_helm",
+  "label": "Walk out wearing a helm off the peg",
+  "hint": "Bold beats sneaky. Unless someone notices.",
+  "chance": {"p": 0.4, "friend_bp": 0, "busy_bp": 1200,
+   "win": [{"steal": 1}],
+   "lose": [{"friend": -55}, {"law": "Theft"}, {"fame": -4}],
+   "win_text": "You nod to the journeyman on the way out. He nods back.",
+   "lose_text": "\"That's MY rivet pattern.\" Three journeymen with hammers block the door."}
+ },
+ "lord": {
+  "id": "arm_the_levy",
+  "label": "Requisition harness for the levy",
+  "hint": "The town's muster needs coats. Your seal is the price.",
+  "rank_min": 3,
+  "once_per_day": true,
+  "effects": [{"good": ["tools_weapons", 1]}, {"till_take": 0.1}, {"friend": -12}, {"standing": "Threaten"}],
+  "text": "Coats come down off the poles and onto a cart. The armourer counts every one, out loud."
+ },
+ "friend": {
+  "id": "fitted_free",
+  "label": "Ask for a proper fitting, no charge",
+  "hint": "For a friend: every strap and buckle adjusted, the padding re-stuffed.",
+  "min_friend": 50,
+  "once_per_day": true,
+  "effects": [{"buff": {"id": "proofed", "label": "Fitted by a master", "hours": 168}}, {"buff": {"id": "padded", "label": "Re-padded", "hours": 96}}],
+  "text": "An hour of tugging, lacing and muttering. When you move, everything moves with you."
+ },
+ "wealth": [
+  {"price_bp": 9500, "stock_bp": 6000, "drop": ["mail_shirt"], "add": [{"id": "boiled_leather", "words": "a cuirass of boiled leather", "price": 22, "qty": [1, 4], "use": {"buff": {"id": "padded", "label": "Hard leather on your chest", "hours": 72}}}]},
+  {"price_bp": 10000, "stock_bp": 10000},
+  {"price_bp": 11500, "stock_bp": 12000, "add": [{"id": "brigandine", "words": "a brigandine with brass rivets", "price": 150, "qty": [1, 2], "use": {"good": ["tools_weapons", 2], "buff": {"id": "mailed", "label": "In brigandine", "hours": 120}}}]},
+  {"price_bp": 13500, "stock_bp": 12000, "drop": ["iron_cap"], "add": [{"id": "great_helm", "words": "a crested great helm", "price": 90, "qty": [1, 2], "use": {"good": ["tools_weapons", 1], "buff": {"id": "helmed", "label": "A crested helm", "hours": 120}}}, {"id": "plate_harness", "words": "a fitted harness of white plate", "price": 400, "qty": [0, 1], "use": {"good": ["luxury", 3], "buff": {"id": "plated", "label": "In white plate", "hours": 240}}}]}
+ ],
+ "culture": {
+  "norse": {"drop": ["buckler"], "add": [{"id": "round_shield", "words": "a linden round shield, iron-bossed", "price": 26, "qty": [2, 5], "use": {"buff": {"id": "shielded", "label": "A shield on your arm", "hours": 96}}}, {"id": "spectacle_helm", "words": "a spectacled helm", "price": 40, "qty": [1, 3], "use": {"buff": {"id": "helmed", "label": "Spectacled helm", "hours": 96}}}], "words": {"greet": ["\"A shield, a helm, a good axe. Mail if you're rich. Which are you?\""]}},
+  "latin": {"add": [{"id": "segmented_plate", "words": "a coat of segmented plate, legion pattern", "price": 130, "qty": [1, 2], "use": {"good": ["tools_weapons", 2], "buff": {"id": "plated", "label": "Segmented plate", "hours": 120}}}], "words": {"greet": ["\"Standard issue, standard sizes. Stand straight and you'll fit one.\""]}},
+  "steppe_riders": {"drop": ["mail_shirt"], "add": [{"id": "lamellar", "words": "a lamellar coat laced in silk", "price": 90, "qty": [1, 3], "use": {"good": ["tools_weapons", 1], "buff": {"id": "mailed", "label": "Lamellar", "hours": 96}}}], "words": {"greet": ["\"Light enough to ride in, strong enough to live in.\""]}},
+  "forgefolk": {"price_bp": 9500, "stock_bp": 13000, "words": {"greet": ["\"Deep-iron rings, cold-forged. Our grandmothers wore this.\""]}}
+ },
+ "crisis": {
+  "siege": {"price_bp": 18000, "stock_bp": 5000},
+  "fire": {"stock_bp": 7000, "drop": ["gambeson"]},
+  "plague": {"hours": {"open": 9, "close": 14}},
+  "famine": {"price_bp": 9000},
+  "war": {"price_bp": 17000, "stock_bp": 4000, "drop": ["plate_harness"]},
+  "unrest": {"hours": {"open": 9, "close": 15}}
+ }
+}

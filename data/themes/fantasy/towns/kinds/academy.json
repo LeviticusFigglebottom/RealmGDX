@@ -1,0 +1,160 @@
+{
+ "id": "academy",
+ "doc": "A city's academy: lecture halls, a fencing yard, a disputation chamber and masters who teach for coin. Lessons are buffs that name what you learned; a good showing at the disputation makes your name. Matriculate, sit the examination for a degree (from the old Universities rules), or stand in the masters' warding circle (from the old Arcane Academy rules).",
+ "from": "Matriculation and the examination for a degree, from the old Universities rules; the masters' warding circle on a night of the stars, from the old Arcane Academy rules.",
+ "types": ["academy", "library", "monastery", "council_hall"],
+ "frontage": true,
+ "districts": ["noble", "temple", "precinct"],
+ "tier_min": "city",
+ "rarity": 0.35,
+ "needs": {"wealth_min": 2},
+ "why": "{town} is rich enough to keep idle young people at their books, and proud enough to want them to argue in public.",
+ "words": {
+  "noun": "academy",
+  "verb": "Attend",
+  "names": ["The Academy of {town}", "The {owner} College", "The Hall of Masters", "The Lyceum", "The Collegium of the Seven Arts", "{owner}'s School"],
+  "greet": ["\"Lecture in the long hall, fencing in the yard, nonsense in the courtyard.\"", "\"Enrolled? No? Then you pay by the lesson, like a merchant.\"", "\"The masters are in a mood today. Someone corrected the rector's Latin.\"", "\"Quiet in the cloister. Students are thinking, allegedly.\""],
+  "crisis": {
+   "siege": "\"The fencing master is on the walls with half his students. The lectures go on, thinly.\"",
+   "fire": "\"The east hall is gone. We lecture in the cloister under a sailcloth.\"",
+   "plague": "\"Term is suspended. The masters who stayed teach by the open window, if at all.\"",
+   "famine": "\"The students eat in the refectory or not at all. Lessons are cheaper; empty bellies listen badly.\"",
+   "war": "\"Every young fool here wants to learn the sword this month. Logic can wait, apparently.\"",
+   "unrest": "\"The students started this, as usual. The gates are shut to outsiders.\""
+  }
+ },
+ "staff": [
+  {"role": "rector", "shift": "day", "n": 1},
+  {"role": "master", "shift": "day", "n": [2, 4]},
+  {"role": "fencing_master", "shift": "day", "n": 1},
+  {"role": "porter", "shift": "always", "n": 1}
+ ],
+ "hours": {"open": 7, "close": 18},
+ "stock": [
+  {"id": "lecture_seat", "words": "a seat at a public lecture", "price": 5, "qty": [10, 40], "use": {"buff": {"id": "lesson_natural", "label": "Lesson: natural philosophy", "hours": 72}}},
+  {"id": "primer", "words": "a student's primer", "price": 14, "qty": [2, 8], "use": {"keep": "primer"}},
+  {"id": "student_gown", "words": "a scholar's gown", "price": 26, "qty": [1, 4], "use": {"keep": "scholar_gown", "good": ["cloth", 0]}},
+  {"id": "wax_tablet", "words": "a wax tablet and stylus", "price": 4, "qty": [6, 16], "use": {"keep": "wax_tablet"}},
+  {"id": "lecture_course", "words": "a term's seat at the lectures on the seven arts", "price": 16, "qty": [4, 12], "use": {"buff": {"id": "lesson_arts", "label": "Lesson: the seven arts, a term of lectures", "hours": 336}}}
+ ],
+ "buys": ["cloth", "grain", "luxury"],
+ "buy_bp": 8500,
+ "till": [150, 350, 700, 1300],
+ "acts": [
+  {
+   "id": "fencing",
+   "label": "Take a fencing lesson in the yard (12 copper)",
+   "hint": "An hour with the fencing master: footwork, the bind, and how not to die. Leaves you bruised and better.",
+   "cost": 12,
+   "once_per_day": true,
+   "effects": [{"buff": {"id": "lesson_fencing", "label": "Lesson: the bind and the counter", "hours": 48}}, {"tire": 60.0}, {"friend": 1}],
+   "text": "\"Again. Again. Your feet are lying to me. Again.\" By the end your arm burns and your guard is truer."
+  },
+  {
+   "id": "disputation",
+   "label": "Stand at the public disputation (5 copper entry)",
+   "hint": "Defend a thesis before the masters and a jeering crowd of students. Carry the day and the city knows your name; fall and the students make up a song.",
+   "cost": 5,
+   "once_per_day": true,
+   "chance": {"p": 0.4, "friend_bp": 30,
+    "win": [{"fame": 5}, {"friend": 4}, {"buff": {"id": "lesson_logic", "label": "Lesson: the forms of argument", "hours": 120}}],
+    "lose": [{"fame": -2}, {"buff": {"id": "mocked", "label": "Mocked in song by the students", "hours": 24}}],
+    "win_text": "\"Therefore, masters, the moon cannot be a cheese.\" Silence, then the students stamp and cheer. The rector inclines his head.",
+    "lose_text": "A pale boy of sixteen takes your thesis apart like a roast chicken. By evening there is a song about you."}
+  },
+  {
+   "id": "master_lesson",
+   "label": "Buy a private lesson from a master (20 copper)",
+   "hint": "Pick your art: the master teaches it in an afternoon what a book takes a month to.",
+   "cost": 20,
+   "once_per_day": true,
+   "chance": {"p": 0.75, "friend_bp": 20,
+    "win": [{"buff": {"id": "lesson_tactics", "label": "Lesson: the tactics of the old campaigns", "hours": 168}}, {"fame": 1}],
+    "lose": [{"buff": {"id": "lesson_tactics", "label": "Lesson: half-heard tactics", "hours": 24}}],
+    "win_text": "The master moves salt cellars about the table until you understand why the old king lost at the ford.",
+    "lose_text": "The master is drunk by the third hour. You learn a little, and a great deal about his first wife."}
+  },
+  {
+   "id": "matriculate",
+   "label": "Matriculate: your name in the rector's book (20 copper)",
+   "hint": "A year as a scholar of the academy: the masters know your face, lectures are yours to sit, and the examiners are kinder to their own.",
+   "cost": 20,
+   "once_per_day": true,
+   "effects": [{"buff": {"id": "matriculated", "label": "A matriculated scholar of the academy", "hours": 8760}}, {"keep": "matriculation_roll"}, {"friend": 8}, {"fame": 1}],
+   "text": "The rector's clerk writes your name in the great book, takes your oath to obey the statutes, and hands you a copy of them rolled and tied."
+  },
+  {
+   "id": "examination",
+   "label": "Sit the examination for the bachelor's degree (40 copper)",
+   "hint": "Three masters, a morning of questions on grammar, logic and the stars, and a vote. Pass and you are a bachelor of the arts for life. Fail and the fee is gone; come back next term. The masters are kinder to scholars they know.",
+   "cost": 40,
+   "once_per_day": true,
+   "chance": {"p": 0.3, "friend_bp": 40,
+    "win": [{"buff": {"id": "degree_bachelor", "label": "Bachelor of the arts of the academy", "hours": 87600}}, {"keep": "bachelors_letters"}, {"fame": 6}, {"friend": 4}, {"standing": "civic_service"}],
+    "lose": [{"fame": -1}, {"buff": {"id": "exam_failed", "label": "Failed the examination: next term, then", "hours": 72}}],
+    "win_text": "The masters confer behind their hands, then stand. The rector gives you the cap and your letters under the academy's seal.",
+    "lose_text": "The third master asks you to prove the earth is round from the shadows. You cannot. The fee goes into the academy's chest."}
+  },
+  {
+   "id": "ward_circle",
+   "label": "Stand in the masters' warding circle (10 copper)",
+   "hint": "When the stars stand right the old masters raise a ward over the hall and need a steady pair of hands in the circle. A good night teaches you more than a year of books; a bad one throws you across the floor.",
+   "cost": 10,
+   "once_per_day": true,
+   "chance": {"p": 0.5, "friend_bp": 20,
+    "win": [{"buff": {"id": "lesson_wards", "label": "Lesson: how a ward is raised and held", "hours": 168}}, {"fame": 2}, {"friend": 2}],
+    "lose": [{"tire": 120.0}, {"buff": {"id": "singed", "label": "Singed by the circle's backlash", "hours": 12}}],
+    "win_text": "The chalk glows, the air goes thick and quiet, and for an hour you feel the ward settle over the roofs like a cloak.",
+    "lose_text": "Something in the circle kicks like a mule. You wake against the far wall with your eyebrows smoking and the masters arguing about whose fault it was."}
+  }
+ ],
+ "thief": {
+  "id": "steal_answers",
+  "label": "Lift the examiner's answer rolls",
+  "hint": "The students would pay well for them. The porter sees everything, though.",
+  "chance": {"p": 0.4, "friend_bp": 0, "busy_bp": 1000,
+   "win": [{"coin": 25}, {"keep": "exam_answers"}],
+   "lose": [{"friend": -50}, {"law": "Theft"}, {"fame": -4}],
+   "win_text": "The rolls are in your satchel before the examiner returns from the privy. A student pays you twenty-five copper for a peek.",
+   "lose_text": "The porter clears his throat behind you. \"The rector will want a word. So will the watch.\""}
+ },
+ "lord": {
+  "id": "scholarship",
+  "label": "Found a scholarship in your name (60 copper)",
+  "hint": "A lord's patronage: a poor student's keep for a year, and a chair named for your house.",
+  "rank_min": 3,
+  "cost": 60,
+  "once_per_day": true,
+  "effects": [{"standing": "civic_service"}, {"fame": 6}, {"friend": 10}],
+  "text": "The rector reads your name aloud in the great hall. A farmer's son from the hills bows to you, red to the ears."
+ },
+ "friend": {
+  "id": "audit",
+  "label": "Sit in on the masters' own seminar",
+  "hint": "For friends of the academy: the masters argue among themselves, and you may listen.",
+  "min_friend": 50,
+  "once_per_day": true,
+  "effects": [{"buff": {"id": "lesson_statecraft", "label": "Lesson: statecraft, from those who teach princes", "hours": 168}}, {"rumour": true}],
+  "text": "Four masters, a jug of wine and a question about the succession. You learn more than you were meant to."
+ },
+ "wealth": [
+  {"price_bp": 9000, "stock_bp": 6000, "drop": ["student_gown"]},
+  {"price_bp": 10000, "stock_bp": 10000},
+  {"price_bp": 12000, "stock_bp": 12000, "add": [{"id": "astrolabe", "words": "a brass astrolabe", "price": 70, "qty": [0, 1], "use": {"keep": "astrolabe", "buff": {"id": "lesson_stars", "label": "Lesson: reading the stars to steer by", "hours": 240}}}]},
+  {"price_bp": 14000, "stock_bp": 14000, "add": [{"id": "astrolabe", "words": "a brass astrolabe", "price": 70, "qty": [1, 2], "use": {"keep": "astrolabe", "buff": {"id": "lesson_stars", "label": "Lesson: reading the stars to steer by", "hours": 240}}}, {"id": "law_lecture", "words": "a seat at the law lecture", "price": 15, "qty": [4, 12], "use": {"buff": {"id": "lesson_law", "label": "Lesson: the realm's law and its loopholes", "hours": 168}}}]}
+ ],
+ "culture": {
+  "latin": {"price_bp": 11000, "add": [{"id": "rhetoric_lecture", "words": "a seat at the rhetoric lecture", "price": 8, "qty": [6, 20], "use": {"buff": {"id": "lesson_rhetoric", "label": "Lesson: the art of persuasion", "hours": 120}}}], "words": {"greet": ["\"Grammar, rhetoric, logic, then the rest. In that order.\"", "\"The disputation is at noon. Bring a thesis or bring a cushion.\""]}},
+  "imperial": {"price_bp": 12000, "add": [{"id": "court_etiquette", "words": "a lesson in court etiquette", "price": 18, "qty": [2, 6], "use": {"buff": {"id": "lesson_etiquette", "label": "Lesson: how to bow to an emperor", "hours": 168}}}], "words": {"greet": ["\"The examinations decide who governs. Study as if your life depends on it; it does.\""]}},
+  "norse": {"drop": ["student_gown"], "add": [{"id": "skald_school", "words": "an evening at the skalds' school", "price": 6, "qty": [6, 16], "use": {"buff": {"id": "lesson_kennings", "label": "Lesson: kennings and the craft of verse", "hours": 96}}}], "words": {"greet": ["\"Here we learn law-speaking, verse and the axe. All three are arguments.\""]}},
+  "fey": {"add": [{"id": "dream_lesson", "words": "a lesson taught in a dream", "price": 16, "qty": [1, 4], "use": {"sleep": true, "buff": {"id": "lesson_dreams", "label": "Lesson: what the dreaming saw", "hours": 120}}}], "words": {"greet": ["\"We teach in the old way: half awake, half not.\""]}}
+ },
+ "crisis": {
+  "siege": {"stock_bp": 6000},
+  "fire": {"stock_bp": 5000, "drop": ["student_gown"]},
+  "plague": {"price_bp": 8000, "hours": {"open": 9, "close": 12}},
+  "famine": {"price_bp": 8000},
+  "war": {"price_bp": 11000},
+  "unrest": {"hours": {"open": 9, "close": 13}}
+ }
+}

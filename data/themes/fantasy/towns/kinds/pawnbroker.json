@@ -1,0 +1,125 @@
+{
+ "id": "pawnbroker",
+ "doc": "Three brass balls over the door and a cage of a counter. Lends on anything that can be carried, sells what is never redeemed, asks no questions it doesn't want answered. Buys every market good, cheaply.",
+ "types": ["shop_house", "tenement", "townhouse_row"],
+ "frontage": true,
+ "districts": ["slum", "market", "docks"],
+ "tier_min": "town",
+ "rarity": 0.4,
+ "needs": {},
+ "why": "{town} has enough people one bad week from ruin to keep a pawnshop busy.",
+ "words": {
+  "noun": "pawnbroker",
+  "verb": "Enter",
+  "names": ["{owner}'s Loans", "The Three Balls", "{owner}, Lender on Goods", "Uncle {owner}'s", "The Brass Cage", "The Last Resort"],
+  "greet": ["\"Buying or pledging? Either way, put it on the counter where I can see it.\"", "\"No questions. Well, one: is anyone looking for it?\"", "\"Everything has a price. Mostly a low one.\"", "\"Ticket number? Redeeming? No? Then browse.\""],
+  "crisis": {
+   "siege": "\"Folk pawning their swords for bread. I'll be the best-armed man in town by spring.\"",
+   "fire": "\"Bring me what you saved from the fire. I'll give you something for it. Not much.\"",
+   "plague": "\"Dead men's goods? I'll take them. Boiled first.\"",
+   "famine": "\"Wedding rings by the bucket. Nobody's redeeming.\"",
+   "war": "\"Soldiers pawn on the way out and never come back to redeem. Grim business. Good business.\"",
+   "unrest": "\"Bars on the windows, dog at the door, me with a cudgel. What can I do for you?\""
+  }
+ },
+ "staff": [
+  {"role": "pawnbroker", "shift": "day", "n": 1},
+  {"role": "clerk", "shift": "day", "n": [0, 1]},
+  {"role": "doorman", "shift": "always", "n": [0, 1]}
+ ],
+ "hours": {"open": 9, "close": 20},
+ "stock": [
+  {"id": "unredeemed_blade", "words": "an unredeemed sword, somewhat nicked", "price": 58, "qty": [0, 2], "use": {"good": ["tools_weapons", 1]}},
+  {"id": "second_coat", "words": "a second-hand coat with someone's initials", "price": 10, "qty": [1, 4], "use": {"buff": {"id": "cloaked", "label": "A dead man's coat", "hours": 96}}},
+  {"id": "lucky_charm", "words": "an unredeemed lucky charm (apparently not)", "price": 4, "qty": [2, 6], "use": {"keep": "charm", "buff": {"id": "lucky", "label": "A borrowed bit of luck", "hours": 24}}},
+  {"id": "tinderbox", "words": "a brass tinderbox", "price": 5, "qty": [1, 5], "use": {"keep": "tinderbox"}},
+  {"id": "silver_spoon", "words": "a crested silver spoon of no known family", "price": 100, "qty": [0, 2], "use": {"good": ["luxury", 1]}},
+  {"id": "old_map", "words": "an old map with an X on it", "price": 12, "qty": [0, 2], "use": {"keep": "old_map", "rumour": true}}
+ ],
+ "buys": ["tools_weapons", "luxury", "cloth", "iron", "grain", "meat_fish", "timber", "stone"],
+ "buy_bp": 7500,
+ "till": [200, 400, 800, 1600],
+ "acts": [
+  {
+   "id": "mystery_box",
+   "label": "Buy a sealed lot, unopened (8 copper)",
+   "hint": "Unredeemed pledges, tied in sacking. The pawnbroker swears not to know what's inside. The pawnbroker is lying.",
+   "cost": 8,
+   "chance": {"p": 0.3, "friend_bp": 0,
+    "win": [{"coin": 18}, {"keep": "trinket"}],
+    "lose": [{"keep": "junk"}],
+    "win_text": "Under a mouldy sock: a silver locket. You sell it back across the counter at once, before the pawnbroker's face can change.",
+    "lose_text": "A boot with no partner, a cracked comb, and a love letter to someone named Mags."}
+  },
+  {
+   "id": "ticket_raffle",
+   "label": "Buy a ticket in the unredeemed-pledge raffle (2 copper)",
+   "hint": "Once a quarter-day the pawnbroker draws a ticket from a jar. The winner takes a pledge nobody came back for. Mostly it's a pewter jug.",
+   "cost": 2,
+   "chance": {"p": 0.12, "friend_bp": 0, "busy_bp": 0,
+    "win": [{"coin": 12}, {"keep": "trinket"}, {"fame": 1}],
+    "lose": [],
+    "win_text": "\"Number forty-one!\" That's you. A pewter jug, which the pawnbroker buys straight back off you for twelve copper.",
+    "lose_text": "Number seventeen. A fishwife whoops and carries off a birdcage."}
+  },
+  {
+   "id": "spot_the_fake",
+   "label": "Help the pawnbroker sort fakes from the real thing",
+   "hint": "A tray of rings: brass, silver, gilt and the odd true gold. Bite, weigh, scratch. A finder's fee for each fake you catch; a scolding for the gold you call brass.",
+   "once_per_day": true,
+   "chance": {"p": 0.5, "friend_bp": 30,
+    "win": [{"coin": 8}, {"friend": 3}, {"fame": 1}],
+    "lose": [{"friend": -1}],
+    "win_text": "\"Gilt. Brass. That one's real — you've got an eye.\" Eight copper for your trouble.",
+    "lose_text": "You bite the gold one and call it brass. The pawnbroker snatches it back with a look."}
+  }
+ ],
+ "thief": {
+  "id": "lift_pledge",
+  "label": "Reach through the cage for a pledge",
+  "hint": "The cage has a gap the width of a wrist. The doorman has a cudgel the width of a leg.",
+  "chance": {"p": 0.35, "friend_bp": 0, "busy_bp": 1000,
+   "win": [{"steal": 1}],
+   "lose": [{"friend": -60}, {"law": "Theft"}, {"fame": -4}, {"tire": 30.0}],
+   "win_text": "Wrist through, fingers close, out again. Nobody saw.",
+   "lose_text": "The grille slams on your wrist. The doorman takes his time walking over."}
+ },
+ "lord": {
+  "id": "usury_fine",
+  "label": "Fine the pawnbroker for usury",
+  "hint": "Interest is a sin by the town's charter, and a fine is a lord's right. Everyone knows. Nobody stops it.",
+  "rank_min": 3,
+  "once_per_day": true,
+  "effects": [{"till_take": 0.3}, {"friend": -15}, {"standing": "Threaten"}],
+  "text": "The pawnbroker pays without arguing. That's the worst sign of all: it means the fine was priced in."
+ },
+ "friend": {
+  "id": "whos_desperate",
+  "label": "Ask who has been pawning lately",
+  "hint": "For a friend: the pawnbroker's ledger knows which merchants are short this week, and will sell cheap to anyone who asks.",
+  "min_friend": 50,
+  "once_per_day": true,
+  "effects": [{"buff": {"id": "haggled", "label": "You know who's desperate", "hours": 12}}, {"rumour": true}],
+  "text": "\"The draper pledged his wife's pearls on Monday. Ask him for a price; he'll take yours.\""
+ },
+ "wealth": [
+  {"price_bp": 9000, "stock_bp": 12000, "drop": ["silver_spoon"]},
+  {"price_bp": 10000, "stock_bp": 10000},
+  {"price_bp": 11000, "stock_bp": 9000, "add": [{"id": "pocket_sundial", "words": "a brass pocket sundial, unredeemed", "price": 20, "qty": [0, 2], "use": {"keep": "sundial"}}]},
+  {"price_bp": 12500, "stock_bp": 8000, "drop": ["tinderbox"], "add": [{"id": "signet_ring", "words": "a gold signet ring with the crest filed off", "price": 190, "qty": [0, 1], "use": {"good": ["luxury", 2]}}, {"id": "lute", "words": "an inlaid lute with three strings", "price": 35, "qty": [0, 1], "use": {"keep": "lute"}}]}
+ ],
+ "culture": {
+  "latin": {"words": {"greet": ["\"Pledges at one part in twelve a month, by the law of the forum. Sign here.\""]}, "add": [{"id": "wax_tablet", "words": "a wax tablet of someone's accounts", "price": 6, "qty": [0, 2], "use": {"rumour": true, "keep": "wax_tablet"}}]},
+  "norse": {"add": [{"id": "hack_silver", "words": "a twist of hack-silver", "price": 100, "qty": [0, 2], "use": {"good": ["luxury", 1]}}], "drop": ["silver_spoon"], "words": {"greet": ["\"Silver by weight, the scales are honest. Mostly.\""]}},
+  "fenfolk": {"add": [{"id": "eel_trap", "words": "an eel trap, pledged and never fetched", "price": 4, "qty": [1, 3], "use": {"keep": "eel_trap"}}]},
+  "mixed": {"words": {"greet": ["\"Goods from every road come through that door. And every kind of story.\""]}}
+ },
+ "crisis": {
+  "siege": {"price_bp": 13000, "stock_bp": 14000},
+  "fire": {"stock_bp": 13000},
+  "plague": {"price_bp": 9500, "stock_bp": 15000},
+  "famine": {"price_bp": 9000, "stock_bp": 16000},
+  "war": {"stock_bp": 14000},
+  "unrest": {"hours": {"open": 10, "close": 16}}
+ }
+}

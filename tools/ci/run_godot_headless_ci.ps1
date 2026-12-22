@@ -142,12 +142,6 @@ $godotSuites = @(
     # Full production-slice headless UI panel skeleton (all 31 UiPanelModel classes + 66/66 M12 hubs + causal ripples + Format-3 extended save).
     @{ Name = "test_production_slice_models"; Script = "res://ui/models/tests/test_production_slice_models.gd" },
     @{ Name = "test_extended_panel_models"; Script = "res://ui/models/tests/test_extended_panel_models.gd" },
-    @{ Name = "test_institutional_realm_hub"; Script = "res://world/institutions/tests/test_institutional_realm_hub.gd" },
-    @{ Name = "test_realm_enterprise_hub"; Script = "res://world/enterprise/tests/test_realm_enterprise_hub.gd" },
-    @{ Name = "test_realm_civic_martial_hub"; Script = "res://world/civic_martial/tests/test_realm_civic_martial_hub.gd" },
-    @{ Name = "test_realm_artisans_hub"; Script = "res://world/artisans/tests/test_realm_artisans_hub.gd" },
-    @{ Name = "test_realm_agrarian_hub"; Script = "res://world/agrarian/tests/test_realm_agrarian_hub.gd" },
-    @{ Name = "test_realm_court_spectacle_hub"; Script = "res://world/court_spectacle/tests/test_realm_court_spectacle_hub.gd" },
     @{ Name = "test_full_production_slice_skeleton_e2e"; Script = "res://ui/models/tests/test_full_production_slice_skeleton_e2e.gd" },
     @{ Name = "test_all_31_models_multi_theme_and_l10n"; Script = "res://ui/models/tests/test_all_31_models_multi_theme_and_l10n.gd" },
     # Stage 3 C1: the Realm Ledger, 22 pages bound to the panel models (CVD badges, 4.5:1, safe frame, pad reach, slot isolation).
@@ -163,7 +157,6 @@ $godotSuites = @(
     @{ Name = "test_world_days_follow"; Script = "res://scenes/valley/tests/test_world_days_follow.gd" },
     @{ Name = "test_valley_router_purse_complete"; Script = "res://scenes/valley/tests/test_valley_router_purse_complete.gd" },
     @{ Name = "test_valley_causal_ripples"; Script = "res://scenes/valley/tests/test_valley_causal_ripples.gd" },
-    @{ Name = "test_m12_hub_world_ripples_e2e"; Script = "res://scenes/valley/tests/test_m12_hub_world_ripples_e2e.gd" },
     # Lane b-pad: every slice page by gamepad and by keyboard alone in the live valley (InputEvents; ~2 min), and the
     # P5 character creator's pages.
     @{ Name = "test_pad_pages"; Script = "res://scenes/valley/tests/test_pad_pages.gd" },
@@ -344,6 +337,28 @@ $godotSuites = @(
     @{ Name = "test_road_life_model"; Script = "res://tests/roadlife/test_road_life_model.gd" },
     # Cloud U part 1: traffic from New Journey by player commands (meet kinds, prompt, card, news, trade, help, save, flight).
     @{ Name = "test_road_life_journey"; Script = "res://tests/roadlife/test_road_life_journey.gd" },
+    # Cloud CT: town life, pure (catalogue, plan, hours, crises, the restock loop, prices in the band, acts, save; planted faults).
+    @{ Name = "test_town_model"; Script = "res://world/townlife/tests/test_town_model.gd" },
+    # Cloud CT: each kind file of the three kind batches (stock, prices, hours, crises, every act's outcomes).
+    @{ Name = "test_town_kinds1"; Script = "res://world/townlife/tests/test_town_kinds1.gd" },
+    @{ Name = "test_town_kinds2"; Script = "res://world/townlife/tests/test_town_kinds2.gd" },
+    # Cloud CT parts: the arena (bill, odds, duels, the champion); the alchemist's bench from New Journey (live brew).
+    @{ Name = "test_town_arena"; Script = "res://world/townlife/tests/test_town_arena.gd" },
+    @{ Name = "test_town_brew_live"; Script = "res://world/townlife/tests/test_town_brew_live.gd" },
+    @{ Name = "test_town_kinds3"; Script = "res://world/townlife/tests/test_town_kinds3.gd" },
+    # Cloud CT parts: towns by size and a town's rhythm; the bank and money changer; owning a business.
+    @{ Name = "test_town_sizes"; Script = "res://world/townlife/tests/test_town_sizes.gd" },
+    @{ Name = "test_town_bank"; Script = "res://world/townlife/tests/test_town_bank.gd" },
+    @{ Name = "test_town_own"; Script = "res://world/townlife/tests/test_town_own.gd" },
+    @{ Name = "test_town_own_card"; Script = "res://world/townlife/tests/test_town_own_card.gd" },
+    @{ Name = "test_town_credit"; Script = "res://world/townlife/tests/test_town_credit.gd" },
+    # Cloud CT: Belorgard's businesses from New Journey by player commands (shut at dusk, sleep, buy, haggle, work, save, steal).
+    @{ Name = "test_town_life_journey"; Script = "res://tests/townlife/test_town_life_journey.gd" },
+    @{ Name = "test_ledger_as_player"; Script = "res://tests/ledger/test_ledger_as_player.gd" },
+    # Cloud CT join A: Royal Mint, Craft Guilds, Market Auctions, Plague Medicine, Academy + Universities rules as acts at five businesses, by player commands.
+    @{ Name = "test_town_joins_a"; Script = "res://tests/townlife/test_town_joins_a.gd" },
+    # Cloud CT joins B: the library, theatre, arena, bathhouse and brewery's acts joined from five old sims, from New Journey by player commands.
+    @{ Name = "test_town_joins_b"; Script = "res://tests/townlife/test_town_joins_b.gd" },
     # Cloud Y parts 3/4: all 88 POI types resolved in wild_places.json, the planner and cards (headless, seconds).
     @{ Name = "test_wild_places_data"; Script = "res://tests/wild/test_wild_places_data.gd" },
     # Cloud Y part 4: nests and hunting grounds move with season, world and hunting, and recover (headless, seconds).
@@ -436,7 +451,6 @@ $godotSuites = @(
     # Phase B pure non-graphical backends (G-40 telemetry, G-44 hardship imprint, G-45 election campaigns) + 2-slot soak.
     @{ Name = "test_hardship_imprint"; Script = "res://people/tests/test_hardship_imprint.gd" },
     @{ Name = "test_balance_telemetry"; Script = "res://core/tests/test_balance_telemetry.gd" },
-    @{ Name = "test_election_campaign_sim"; Script = "res://politics/tests/test_election_campaign_sim.gd" },
     @{ Name = "test_two_slot_valley_soak"; Script = "res://tests/multiplayer/test_two_slot_valley_soak.gd" },
     @{ Name = "test_four_slot_lockstep_soak"; Script = "res://tests/multiplayer/test_four_slot_lockstep_soak.gd" },
     # G-41 automated headless gameplay QA & random-moment Format-3 save-fuzz bot.
@@ -484,6 +498,15 @@ $godotSuites = @(
 
 if ($Profile -eq "full") {
     $godotSuites += @(
+        # Out of play (data/ui/out_of_play.json, docs/cloud/ct/LEDGER.md): their systems stay and so do their tests, outside the core list.
+        @{ Name = "test_institutional_realm_hub"; Script = "res://world/institutions/tests/test_institutional_realm_hub.gd" },
+        @{ Name = "test_realm_enterprise_hub"; Script = "res://world/enterprise/tests/test_realm_enterprise_hub.gd" },
+        @{ Name = "test_realm_civic_martial_hub"; Script = "res://world/civic_martial/tests/test_realm_civic_martial_hub.gd" },
+        @{ Name = "test_realm_artisans_hub"; Script = "res://world/artisans/tests/test_realm_artisans_hub.gd" },
+        @{ Name = "test_realm_agrarian_hub"; Script = "res://world/agrarian/tests/test_realm_agrarian_hub.gd" },
+        @{ Name = "test_realm_court_spectacle_hub"; Script = "res://world/court_spectacle/tests/test_realm_court_spectacle_hub.gd" },
+        @{ Name = "test_m12_hub_world_ripples_e2e"; Script = "res://scenes/valley/tests/test_m12_hub_world_ripples_e2e.gd" },
+        @{ Name = "test_election_campaign_sim"; Script = "res://politics/tests/test_election_campaign_sim.gd" },
         @{ Name = "test_l10n_string_table"; Script = "res://tests/l10n/test_l10n_string_table.gd" },
         @{ Name = "test_ui_reskin"; Script = "res://scenes/inn/tests/test_ui_reskin.gd" },
         @{ Name = "test_m6_integrated"; Script = "res://scenes/menu/tests/test_m6_integrated.gd" },
@@ -496,6 +519,8 @@ if ($Profile -eq "full") {
         @{ Name = "test_m14_ship_quality"; Script = "res://polish/tests/test_m14_ship_quality.gd" },
         # Cloud U part 6: the measured ride, 20 km in each of the six presets (about 30 min on Linux; bands in the test).
         @{ Name = "test_measured_ride"; Script = "res://tests/ride/test_measured_ride.gd" },
+        # Cloud CT: thirty kinds in a planned city laid beside Belorgard, used door to door as a player, a save, a siege (about 30 min).
+        @{ Name = "test_town_city_walk"; Script = "res://tests/townlife/test_town_city_walk.gd" },
         # AI track: the whole valley (about a minute each) and the five-minute soak with a fight in it.
         # Motion: everybody who walks, measured as drawn, at 30, 60 and 144 fps (starts itself once a rate; about 6 minutes).
         @{ Name = "test_walk_smooth"; Script = "res://tests/motion/test_walk_smooth.gd" },

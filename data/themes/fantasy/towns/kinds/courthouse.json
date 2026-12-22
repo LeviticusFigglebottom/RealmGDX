@@ -1,0 +1,448 @@
+{
+ "id": "courthouse",
+ "doc": "Where the town's quarrels end: a magistrate on the bench, a clerk with the rolls, a bailiff at the door. Trials are public and the gallery bets on them.",
+ "types": [
+  "courthouse",
+  "moot_hall",
+  "council_hall"
+ ],
+ "frontage": true,
+ "districts": [
+  "noble",
+  "market"
+ ],
+ "tier_min": "town",
+ "rarity": 0.25,
+ "needs": {
+  "wealth_min": 1
+ },
+ "why": "{town} is big enough that its quarrels need a bench and a book.",
+ "words": {
+  "noun": "courthouse",
+  "verb": "Enter",
+  "names": [
+   "The {town} Assize",
+   "{owner}'s Bench",
+   "The Hall of Pleas",
+   "The Scales House",
+   "The {town} Court of Pie-Powder"
+  ],
+  "greet": [
+   "\"Hats off in the gallery. Court is in session.\"",
+   "\"Plaintiff, defendant or spectator? Spectators to the back bench.\"",
+   "\"Next case is a stolen pig. Riveting stuff. Take a seat.\""
+  ],
+  "crisis": {
+   "siege": "\"Courts martial only, while the walls are manned. Swift trials, short ropes.\"",
+   "fire": "\"Half the rolls are ash. Every debt in town is suddenly disputed.\"",
+   "plague": "\"Trials by written plea only. Slide it under the door.\"",
+   "famine": "\"Grain-hoarding cases all week. The magistrate is not in a merciful mood.\"",
+   "war": "\"Deserters and spies. The gallery is full and the rope is new.\"",
+   "unrest": "\"Curfew breakers in the dock all morning. Mind what you say out there.\""
+  }
+ },
+ "staff": [
+  {
+   "role": "magistrate",
+   "shift": "day",
+   "n": 1
+  },
+  {
+   "role": "clerk",
+   "shift": "day",
+   "n": [
+    1,
+    2
+   ]
+  },
+  {
+   "role": "bailiff",
+   "shift": "day",
+   "n": [
+    1,
+    2
+   ]
+  },
+  {
+   "role": "night porter",
+   "shift": "night",
+   "n": 1
+  }
+ ],
+ "hours": {
+  "open": 9,
+  "close": 16
+ },
+ "stock": [
+  {
+   "id": "sealed_copy",
+   "words": "a sealed copy of a judgement",
+   "price": 8,
+   "qty": [
+    2,
+    6
+   ],
+   "use": {
+    "keep": "sealed_judgement"
+   }
+  },
+  {
+   "id": "writ_of_debt",
+   "words": "a writ to collect a debt",
+   "price": 15,
+   "qty": [
+    1,
+    4
+   ],
+   "use": {
+    "keep": "writ_of_debt"
+   }
+  },
+  {
+   "id": "gallery_pie",
+   "words": "a gallery pie from the bailiff's wife",
+   "price": 3,
+   "qty": [
+    4,
+    10
+   ],
+   "use": {
+    "eat": {
+     "nutrition": 25.0
+    }
+   }
+  }
+ ],
+ "buys": [
+  "cloth",
+  "luxury"
+ ],
+ "buy_bp": 8500,
+ "till": [
+  80,
+  200,
+  420,
+  800
+ ],
+ "acts": [
+  {
+   "id": "bet_verdict",
+   "label": "Watch a trial and bet on the verdict (5 copper)",
+   "hint": "The gallery runs a book on every case. Guilty or not? Read the magistrate's face.",
+   "cost": 5,
+   "once_per_day": true,
+   "chance": {
+    "p": 0.45,
+    "friend_bp": 20,
+    "busy_bp": 500,
+    "win": [
+     {
+      "coin": 12
+     },
+     {
+      "fame": 1
+     }
+    ],
+    "lose": [
+     {
+      "toast": "The gallery bookie pockets your five."
+     }
+    ],
+    "win_text": "\"Guilty, and fined a goat.\" You called it. The bookie pays twelve with a sour face.",
+    "lose_text": "Acquitted on a technicality about the pig's ownership. Nobody saw that coming. Except the bookie."
+   }
+  },
+  {
+   "id": "juror",
+   "label": "Sit as a juror for the day",
+   "hint": "Twelve honest folk and a long bench. A juror's fee, a little standing, and a sore back.",
+   "once_per_day": true,
+   "effects": [
+    {
+     "coin": 8
+    },
+    {
+     "tire": 180.0
+    },
+    {
+     "friend": 2
+    },
+    {
+     "standing": "civic_service"
+    }
+   ],
+   "text": "Three cases, one fistfight in the gallery, and a juror's fee of eight copper. Justice is tiring."
+  },
+  {
+   "id": "plead_case",
+   "label": "Plead a stranger's case before the bench",
+   "hint": "A widow stands accused of selling short measure. Speak for her: win and the town remembers; lose and so does the magistrate.",
+   "once_per_day": true,
+   "chance": {
+    "p": 0.4,
+    "friend_bp": 40,
+    "win": [
+     {
+      "fame": 4
+     },
+     {
+      "standing": "Mediate"
+     },
+     {
+      "friend": 2
+     }
+    ],
+    "lose": [
+     {
+      "fame": -1
+     },
+     {
+      "friend": -2
+     }
+    ],
+    "win_text": "\"Case dismissed.\" The widow weeps into your sleeve and the gallery cheers you down the steps.",
+    "lose_text": "The magistrate fines her anyway and gives you a long, cold look over his spectacles."
+   }
+  }
+ ],
+ "thief": {
+  "id": "doctor_rolls",
+  "label": "Slip a page out of the debt rolls",
+  "hint": "Someone in town would pay to see their debt vanish. The clerks are sharp-eyed when it is quiet.",
+  "chance": {
+   "p": 0.4,
+   "friend_bp": 0,
+   "busy_bp": 2000,
+   "win": [
+    {
+     "coin": 20
+    },
+    {
+     "rumour": true
+    }
+   ],
+   "lose": [
+    {
+     "friend": -40
+    },
+    {
+     "law": "Theft"
+    },
+    {
+     "fame": -4
+    }
+   ],
+   "win_text": "One page, folded small. A debtor on Tanner's Row will pay twenty for it, and tells you why.",
+   "lose_text": "\"Bailiff!\" Of all the places to be caught stealing, you chose the court."
+  }
+ },
+ "lord": {
+  "id": "sit_in_judgement",
+  "label": "Take the bench and hear the day's cases",
+  "hint": "Your right as lord: justice in your own name, and the fines to your own coffer.",
+  "rank_min": 3,
+  "once_per_day": true,
+  "effects": [
+   {
+    "till_take": 0.25
+   },
+   {
+    "tire": 120.0
+   },
+   {
+    "standing": "Mediate"
+   },
+   {
+    "friend": -3
+   }
+  ],
+  "text": "You hear four cases and fine three. The magistrate stands at your elbow and says nothing at all."
+ },
+ "friend": {
+  "id": "quiet_word",
+  "label": "Ask the clerk for a quiet word about the docket",
+  "hint": "Friends of the court hear who is being sued, and by whom, before the town does.",
+  "min_friend": 50,
+  "once_per_day": true,
+  "effects": [
+   {
+    "rumour": true
+   },
+   {
+    "rumour": true
+   },
+   {
+    "keep": "court_docket_note"
+   }
+  ],
+  "text": "\"You didn't hear it from me.\" The clerk taps two names on tomorrow's list."
+ },
+ "wealth": [
+  {
+   "price_bp": 11000,
+   "stock_bp": 7000,
+   "drop": [
+    "writ_of_debt"
+   ]
+  },
+  {
+   "price_bp": 10000,
+   "stock_bp": 10000
+  },
+  {
+   "price_bp": 11000,
+   "stock_bp": 12000,
+   "add": [
+    {
+     "id": "notarised_deed",
+     "words": "a notarised deed with ribbon and wax",
+     "price": 40,
+     "qty": [
+      1,
+      3
+     ],
+     "use": {
+      "keep": "notarised_deed"
+     }
+    }
+   ]
+  },
+  {
+   "price_bp": 13000,
+   "stock_bp": 14000,
+   "add": [
+    {
+     "id": "notarised_deed",
+     "words": "a notarised deed with ribbon and wax",
+     "price": 40,
+     "qty": [
+      1,
+      3
+     ],
+     "use": {
+      "keep": "notarised_deed"
+     }
+    },
+    {
+     "id": "lawyers_brief",
+     "words": "an hour of a lawyer's brief",
+     "price": 60,
+     "qty": [
+      1,
+      2
+     ],
+     "use": {
+      "buff": {
+       "id": "briefed",
+       "label": "Counsel's advice",
+       "hours": 24
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "culture": {
+  "norse": {
+   "words": {
+    "greet": [
+     "\"The thing is called. Speak at the stone and be heard.\"",
+     "\"Weregild or outlawry: the law-speaker will say which.\""
+    ]
+   },
+   "add": [
+    {
+     "id": "weregild_tally",
+     "words": "a notched weregild tally",
+     "price": 6,
+     "qty": [
+      2,
+      5
+     ],
+     "use": {
+      "keep": "weregild_tally"
+     }
+    }
+   ]
+  },
+  "latin": {
+   "price_bp": 11000,
+   "words": {
+    "greet": [
+     "\"The praetor hears pleas until the ninth hour. Have your advocate ready.\"",
+     "\"Lex scripta, citizen. Everything here is written down.\""
+    ]
+   }
+  },
+  "fey": {
+   "words": {
+    "greet": [
+     "\"Every bargain is binding here, even the ones you made in jest.\""
+    ]
+   },
+   "drop": [
+    "writ_of_debt"
+   ],
+   "add": [
+    {
+     "id": "oathknot",
+     "words": "a knotted oath-string",
+     "price": 12,
+     "qty": [
+      1,
+      3
+     ],
+     "use": {
+      "keep": "oathknot"
+     }
+    }
+   ]
+  },
+  "clanfolk": {
+   "words": {
+    "greet": [
+     "\"The brehon listens. Speak your grievance plainly and the honour-price will be set.\""
+    ]
+   }
+  }
+ },
+ "crisis": {
+  "siege": {
+   "price_bp": 13000,
+   "stock_bp": 6000,
+   "hours": {
+    "open": 8,
+    "close": 12
+   }
+  },
+  "fire": {
+   "stock_bp": 5000,
+   "drop": [
+    "sealed_copy"
+   ]
+  },
+  "plague": {
+   "hours": {
+    "open": 10,
+    "close": 12
+   },
+   "drop": [
+    "gallery_pie"
+   ]
+  },
+  "famine": {
+   "drop": [
+    "gallery_pie"
+   ]
+  },
+  "war": {
+   "price_bp": 12000
+  },
+  "unrest": {
+   "hours": {
+    "open": 10,
+    "close": 15
+   }
+  }
+ }
+}

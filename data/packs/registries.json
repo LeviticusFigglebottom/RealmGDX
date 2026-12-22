@@ -2885,6 +2885,11 @@
    "collections": []
   },
   {
+   "id": "ui.out_of_play",
+   "match": "ui/out_of_play.json",
+   "collections": []
+  },
+  {
    "id": "ui.codex_words",
    "match": "ui/codex_words.json",
    "collections": [
@@ -3477,6 +3482,52 @@
   {
    "id": "themes.words.town",
    "match": "themes/*/words/town.json",
+   "collections": []
+  },
+  {
+   "id": "themes.towns.town_life",
+   "match": "themes/*/towns/town_life.json",
+   "collections": []
+  },
+  {
+   "id": "themes.towns.kinds",
+   "match": "themes/*/towns/kinds/*.json",
+   "collections": [
+    {
+     "path": "stock",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "words",
+      "price",
+      "qty"
+     ]
+    },
+    {
+     "path": "acts",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "label"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "themes.towns.own",
+   "match": "themes/*/towns/own.json",
+   "collections": []
+  },
+  {
+   "id": "themes.towns.rhythm",
+   "match": "themes/*/towns/rhythm.json",
+   "collections": []
+  },
+  {
+   "id": "themes.towns.sizes",
+   "match": "themes/*/towns/sizes.json",
    "collections": []
   }
  ]
