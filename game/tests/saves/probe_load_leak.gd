@@ -1,6 +1,6 @@
 extends SceneTree
 ## Measures, does not judge: what of the old journey is still alive after F5 and F9 (RefCounted members, three levels down).
-##   godot --headless --path game --script res://tests/saves/probe_load_leak.gd
+##   godot --headless --path game --script res://tests/saves/probe_load_leak.gd [-- cold]     (cold: the first load of the program)
 const LIB := preload("res://tests/saves/save_memory_lib.gd")
 
 
@@ -29,13 +29,14 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	var rounds := 2
+	var rounds := 1 if "cold" in OS.get_cmdline_user_args() else 2
 	var p := LIB.new(self)
 	if not await p.boot(OS.get_user_data_dir().path_join("probe_leak_%d" % OS.get_process_id()), 11, true):
 		quit(1)
 		return
 	await create_timer(10.0).timeout              # every page of the player screens is built by then
-	await p.save_once("quickload")
+	if not "cold" in OS.get_cmdline_user_args():
+		await p.save_once("quickload")
 	await create_timer(3.0).timeout
 	var ever := {}
 	for round_i in rounds:
@@ -61,7 +62,7 @@ func _run() -> void:
 			ever.keys().filter(func(x: int) -> bool: return is_instance_id_valid(x) and String(ever[x]).ends_with("chronicle")).size()])
 		var host: Object = p.v.hud_orchestrator.get(&"screens_host")
 		print("    pages built before any opening: %d, prebuild frames %d, pending %s" % [(host.get(&"_screens") as Dictionary).size(), int(host.get(&"_pb_frames")),
-			str((host.get(&"_pending") as Dictionary).values().map(func(a: Array) -> int: return a.size()))])
+			str((host.get(&"_pending") as Dictionary).values().map(func(a: Dictionary) -> int: return a.size()))])
 		if round_i < rounds - 1:
 			continue
 		_paths(want)
