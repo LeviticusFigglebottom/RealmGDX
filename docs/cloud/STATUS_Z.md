@@ -2,12 +2,16 @@
 
 ## Now
 
-**2026-12-22 ~10:40 UTC, new Z session (fresh container).** `claude/cloud-z-all` @ `4cdf9647`: merged `fix-prop-solids`
-b65a252e (not its tip: INBOX says 5fa4af11 leaves band members behind; cc0a5df6 waits for its own line), `prod-weapons-saddle`
-59b38e64, `fix-directive-save` de96b0f6 (DIRV; conflicts in the town planner resolved to SettlementCity, B8 pack models kept),
-outlaw damage 20/12. **Not tested yet on this tip** (toolchain building). Working next, per AUDIT1_ORDERS: item 3 (E does what
-the prompt says, QA round 2 #2), item 7 (the first hour), QA round 2 #1 (a failed F9 deletes the war band). No lane repair
-is marked READY yet (N, W, X, Y all in progress at 10:20 UTC).
+**2026-12-22 ~11:20 UTC, new Z session.** `claude/cloud-z-all` @ `4cdf9647` holds `overhaul-integration` b033b701 (via
+de96b0f6), `fix-directive-save` de96b0f6 (DIRV), `fix-prop-solids` b65a252e (not its tip: 5fa4af11 leaves band members behind;
+cc0a5df6 waits for its own INBOX line), `prod-weapons-saddle` 59b38e64, outlaw damage 20/12. Gates on this tip: data_tools
+76/76; input --strict-raw 0, raw_rng 0, mouse_capture 0, shortcut_clash 0, l10n --strict 0/0, theme_lint 0 T01/T02/T03 (12978),
+save_audit --check OK (514), config_reach 0 errors, fork_drift fresh; `test_ruler_save`, `test_ruler_war`, `test_prop_solids`,
+`test_prop_collision`, `test_valley_mounts`, `test_n_water_e2e` (saddle), `test_z_belorgard_fit`, `test_modkit_pack_e2e` all
+pass. Running: life_property (the old save crash), life_law, n_land_e2e, w_travel_live, first_look, war band suites.
+Z's own repairs in progress (AUDIT1_ORDERS): item 3 E rule (`claude/cloud-z-fix-e-rule`), item 7 first hour
+(`claude/cloud-z-fix-first-hour`), QA round 2 #1 failed F9 loses the war band + the toll-taker test (`claude/cloud-z-fix-band-load`).
+No lane repair is marked READY in STATUS_N/W/X/Y yet; Z merges each within the hour once it is.
 
 **`claude/cloud-z-all` @ `7e1c3003` is NOT READY for the PC yet.** It holds every lane, `overhaul-integration` ae62fb98 and
 `z-review` a00dc2ed, data_tools 76/76, all invariant lints 0, chronicle_ci green, `test_z_belorgard_fit` 9/9,
