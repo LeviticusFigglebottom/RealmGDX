@@ -5,9 +5,10 @@
 | Part | Branch | Commit | State | Gates | PC must look at |
 | --- | --- | --- | --- | --- | --- |
 | all (frame + seven lines) | `claude/cloud-mq-frame` | `97ba2e17` | **READY** (fresh merge on `cloud-u-all` `f97d0ee9` + `cloud-z-all` `7e1c3003` + `overhaul-integration` `ae62fb98`) | 4 MQ suites: `test_story_lines` 13/13, `test_story_engine` 15/15, `test_stories_journey` 11/11, `test_story_bots` 14/14 (3 presets, 717 plays, 279/279 choices, 41/41 endings); 0 SCRIPT ERROR; neighbours green: `test_villains_journey` 16/16, `test_valley_town_crisis` 7/7, `test_z_belorgard_fit` 9/9, `test_valley_life_hook` 5/5; data_tools 76/76; overhaul OK; theme_lint 0 T01 (12949 = baseline); raw_rng 0; input strict 0; l10n strict 0/0; save_audit OK; fork_drift fresh | Merge this one branch. No `chronicle/` change: no DLL rebuild. No PC-lane file touched. Shared edits: `valley_session.gd` (2 lines: subsystem, price term), `valley_life.gd` (1 provider line), `valley_deeds.gd` (4 lines: story mood), `people/town_pressure.gd` (4 lines: `story` term, +-30), `data/packs/registries.json` (2 registries), CI list (4 rows), `docs/SAVES.md` (2 rows). Docs: `docs/cloud/mq/STORIES.md` (engine and schema), `REACH.md`, `BOTS.md` (lengths, choices, a year later), `SETPIECES.md` (21 set pieces: place, cast, camera, light, music). llvmpipe / NOT GPU-verified: no frames taken |
-| next 1: the crown keeps its word | `claude/cloud-mq-next` | `9c16aab0` | in progress | `chronicle/tests/crown.sh` 29/29 (guard has a planted fault); goldens 6/6 and 18/18 unchanged (chronicle_ci running); `test_story_crown` written, waits for the Linux `.so` | **`chronicle/` changed: rebuild the DLLs.** New op `OP_P_CROWN` (appended), binding `submit_crown` / `crown_check` / `crown_rejections`, SIM_CONTRACT §20.13 |
+| next 1: the crown keeps its word | `claude/cloud-mq-next` | `a3e31782` | done, READY with the rest | `chronicle/tests/claim.sh` 29/29 (in run_m1; guard has a planted fault); chronicle_ci ALL PORTABLE GATES PASS, goldens 6/6 and 18/18 unchanged; `test_story_claim` 13/13 (3 presets, refusals, planted); `test_story_bots` 14/14 (279/279 choices, bounded retry); lines 13/13, engine 15/15, journey 11/11; theme_lint 0 T01 (baseline); l10n strict 0/0; input strict 0; save_audit OK | **`chronicle/` changed: rebuild the DLLs.** `OP_P_SEAT` (appended; neutral name for theme lint), binding `submit_seat` / `seat_check` / `seat_rejections`, EK_SUCCESSION subkind `SH_CLAIM`, theme text `CLAIM`, SIM_CONTRACT §20.13 |
 | next 2: play two lines as a player | `claude/cloud-mq-play` | - | in progress (sub-lane) | - | - |
 | next 3: night at night, first hour quiet | `claude/cloud-mq-night` | - | in progress (sub-lane) | - | - |
+| next 4: prehistoric words, seven lines | `claude/cloud-mq-words` | `a697f0ec` | done, merged into `cloud-mq-next` | `test_story_theme_words` 12/12 (coverage 1270/1270 words + 92/92 shared, 81 fantasy-only terms barred, 6 planted faults) | overlay `data/themes/prehistoric/stories/`; registries `themes.stories.*` |
 | 0 reach audit | `claude/cloud-mq-reach` | `567ad7e0` | done (in frame) | - | `docs/cloud/mq/REACH.md` |
 | lines war, crown | `claude/cloud-mq-lines-a` | `bd1dad4b` | done (in frame) | validator | - |
 | lines below, faith | `claude/cloud-mq-lines-b` | `1524a47c` | done (in frame) | validator | - |
@@ -51,4 +52,8 @@
   unseat a crowned claimant; only a claim trips it). Refusals: dead, rules, player (a player's person never; a player
   sits only through a plot by standing), not_sworn, bad_realm, no_actor. The story effect `crown` and the `crowned`
   ending (kill, then crown the named claimant). **`chronicle/` changed: the PC rebuilds the DLLs.**
+- **2026-12-22 ~12:20 UTC:** The lever renamed `OP_P_SEAT` (theme lint barred "crown" in core code); refusal order puts the
+  claimant's own reasons first (dead, player). Bots: a seated claimant lowers legitimacy, so later crown plays met more
+  ruler changes and 4 choices went unplayed; plans the world cut short are now played again (twice a plan, 12 a line):
+  279/279. Prehistoric words for all seven lines merged (clans, chiefs, the long hearth, shells for coin).
 
