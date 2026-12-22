@@ -13,6 +13,11 @@ func _initialize() -> void:
 	call_deferred(&"_run")
 
 
+## True when one of the card's labels carries `words`.
+func _card_says(card: Button, words: String) -> bool:
+	return card.find_children("*", "Label", true, false).any(func(l: Node) -> bool: return (l as Label).text.contains(words))
+
+
 func _gate(gid: String, cond: bool, title: String, detail: Variant = "") -> void:
 	var line := "[%s] %s%s" % [gid, title, ("" if str(detail) == "" else " -- " + str(detail))]
 	if cond:
@@ -73,7 +78,7 @@ func _run() -> void:
 	var row := cc.find_child("PregenRow", true, false)
 	_gate("PG07", row != null and row.get_child_count() == pg.size(), "the Look page opens with a row of ready-made characters", (row.get_child_count() if row else -1))
 	var btn := cc.find_child("Pregen_sellsword", true, false) as Button
-	_gate("PG08", btn != null and btn.text == "Hale Corrow, The Sellsword" and btn.tooltip_text != "", "each button names the character and its pitch is the tooltip", (btn.text if btn else "none"))
+	_gate("PG08", btn != null and _card_says(btn, "Hale Corrow") and _card_says(btn, "The Sellsword") and _card_says(btn, "Raised behind a march fort"), "each card names the character, who they are and what drives them")
 	if btn != null:
 		btn.pressed.emit()
 	await _frames()

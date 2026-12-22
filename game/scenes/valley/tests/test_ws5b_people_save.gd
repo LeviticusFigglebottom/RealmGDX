@@ -106,6 +106,7 @@ func _run() -> void:
 		if bool(r.get("ok", false)):
 			deposited = true
 			break
+	s.reconcile_purses()      # as after any command: the deposit leaves the one purse, so every page's coin agrees
 	s.hub_cc.advance_ticks(90)
 	_ok("a deposit at a counting house (Council page)", deposited)
 

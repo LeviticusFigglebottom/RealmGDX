@@ -60,7 +60,7 @@ var post_m14: PostM14Session = null
 var _post_m14_seeded: bool = false
 var _post_m14_epoch_captured: bool = false
 
-var theme_id: String = ThemeData.DEFAULT_ID
+var theme_id: String = "fantasy"
 var player_needs_mode: StringName = NeedsSim.MODE_WET_COLD
 var preset_name: String = "old_empire"
 var world_seed: int = 1
@@ -224,7 +224,6 @@ func _rebuild_subsystems(seed_val: int) -> void:
 	DungeonBarrowSave.register(self)  # WS8b: the barrow's occupants (DUNG), applied when ValleyWorld mounts the barrow
 	OrientationLine.register(self)  # prod-quest: the orientation questline "The Road In" (PLYR, per slot)
 	SiteDungeonSave.register(self)  # site dungeons: per-site + per-slot state (DUNG "site_dungeons")
-	_bind_theme_exchange()  # B5: the rebuilt market follows the theme's exchange rule
 	site_dungeon_roster = {}
 	_site_dungeon_hooks_surfaced = {}
 	travel_history_by_slot = {}
@@ -348,20 +347,12 @@ func sync_swim_armour_mass(player_slot: int) -> float:
 	return mass_kg
 
 
-## B5: the active theme's exchange rule (economy/exchange.json) decides how the market is paid: barter routes the
-## market's buys and sales through the theme's goods ledger, anything else leaves the coin rules as they are.
-func _bind_theme_exchange() -> void:
-	if surfaces != null:
-		surfaces.exchange = ThemeSitesLedger.of(self) if ThemeSitesLedger.is_barter() else null
-
-
 func set_theme_id(p_theme_id: String) -> String:
 	var norm := ThemeData.normalize(p_theme_id)
 	theme_id = norm
 	ThemeData.set_active(norm)
 	if game_session != null:
 		game_session.theme_id = norm
-	_bind_theme_exchange()
 	if quest_data != null and (not quest_data.loaded or _quest_data_theme_id != norm):
 		if quest_data.load_all():
 			_quest_data_theme_id = norm
@@ -1957,10 +1948,9 @@ func advance_world_days(days: int = 1) -> Dictionary:
 					livelihoods.advance_slot_day(sl, w_dict)
 				summary["slots_ticked"] = int(summary["slots_ticked"]) + 1
 	if m13_session != null and not m13_session.active_slots().is_empty():
-		# Every caller (the clock's midnight, travel, a deed's days) has already moved the Chronicle: the M13 systems
-		# only catch up. Passing the Chronicle here ran it a second time (each in-scene midnight skipped a whole
-		# Chronicle day; a 3-day journey took 6). Cloud T, test_living_clock_valley V3 and test_world_days_follow.
-		m13_session.advance_ticks(n_days * 1440, null)
+		# Every caller has already moved the Chronicle by these days: M13 only catches up with it. Handing it the
+		# Chronicle here ran the world on a second time (each midnight, journey and deed took twice its days).
+		m13_session.advance_ticks(maxi(n_days * 1440, _current_chronicle_tick() - m13_session.current_tick))
 	if election_sim != null:
 		election_sim.advance_day(n_days)
 	if hub_m8 != null and hub_m8.civic != null:
@@ -3053,7 +3043,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	elif String(hdr_after.get("theme_id", "")).strip_edges() != "":
 		set_theme_id(String(hdr_after["theme_id"]))
 	else:
-		set_theme_id(ThemeData.DEFAULT_ID)
+		set_theme_id("fantasy")
 	if _valley_adapter.restored_player_needs_mode != &"":
 		set_player_needs_mode(_valley_adapter.restored_player_needs_mode)
 	else:

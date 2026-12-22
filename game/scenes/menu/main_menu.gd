@@ -33,6 +33,8 @@ const TownNameT := preload("res://scenes/valley/town_name.gd")
 const Art := preload("res://ui/kit/ui_art.gd")
 const Metrics := preload("res://ui/kit/ui_metrics.gd")
 const UiWindowT := preload("res://ui/kit/ui_window.gd")
+const CardButton := preload("res://ui/kit/card_button.gd")
+const MoreBelow := preload("res://ui/kit/more_below.gd")
 const DevGateT := preload("res://core/dev_gate.gd")
 const JourneyStartT := preload("res://scenes/valley/journey_start.gd")
 const JourneyKnobsT := preload("res://core/journey_knobs.gd")   # c-config: history years, watch first, stale watch world
@@ -80,7 +82,7 @@ const FPS_CAP_LABELS: Array[String] = ["Uncapped", "30 FPS", "60 FPS", "90 FPS",
 ## Title column: 420 du wide, 48 du inside the safe frame (docs/UI_GODOT_AUDIT_SPEC.md S01).
 const NAV_WIDTH := 420.0
 const NAV_INSET := 48.0
-const WINDOW_JOURNEY := Vector2(1040, 760)
+const WINDOW_JOURNEY := Vector2(1180, 800)
 const WINDOW_LOAD := Vector2(920, 720)
 const WINDOW_CREDITS := Vector2(860, 760)
 const WINDOW_COOP := Vector2(760, 640)
@@ -221,6 +223,7 @@ var _advanced_view: Control = null
 var _advanced_body: VBoxContainer = null
 var _wizard_advanced_toggle_btn: Button = null
 var _wizard_body: VBoxContainer = null
+var _wizard_scroll: ScrollContainer = null
 var _wizard_back_btn: Button = null
 var _wizard_next_btn: Button = null
 var _wizard_quick_begin_btn: Button = null
@@ -806,6 +809,8 @@ func launch_world_scene(scene_id: String, extra_cfg: Dictionary = {}) -> Diction
 
 func set_wizard_step(step_idx: int) -> void:
 	ensure_initialized()
+	if _wizard_scroll != null and step_idx != current_wizard_step:
+		_wizard_scroll.scroll_vertical = 0        # a new step is read from its top
 	current_wizard_step = clampi(step_idx, 0, WIZARD_STEPS.size() - 1)
 	_sync_wizard_chrome()
 	_rebuild_wizard_step_body()
@@ -1599,7 +1604,7 @@ func _card_toggle(selected: bool, tip: String = "") -> Button:
 func _mark_card(card: Control, selected: bool) -> void:
 	if card == null or not is_instance_valid(card):
 		return
-	card.modulate = Color(1, 1, 1, 1) if selected else Color(0.72, 0.70, 0.68, 1)
+	card.modulate = Color.WHITE if selected else CardButton.DIM
 	if card is PanelContainer:
 		card.theme_type_variation = &"SelectedCardPanel" if selected else &"CardPanel"
 	var holder := card.get_node_or_null(^"Chosen") as Control
@@ -2007,6 +2012,8 @@ func _build_new_game_view() -> void:
 	_new_game_view = w
 	_wizard_body = _scroll_column(w.content(), 12)
 	_wizard_body.name = "WizardBody"
+	_wizard_scroll = _wizard_body.get_parent().get_parent() as ScrollContainer
+	MoreBelow.attach(_wizard_scroll, Art.palette("menu_gilt")["ground"] as Color)
 
 	var foot := w.footer_row
 	foot.visible = true
@@ -2114,6 +2121,8 @@ func current_journey_creator() -> Dictionary:
 	var nm := String(bg.get("character_name", "")).strip_edges()
 	if nm != "":
 		c.name = nm
+		c.appearance = _look_for(nm, int(bg.get("adopt_person", 0)) if _taking_over() else int(schema_config.active_seed) * 977 + 5,
+			_taking_over())       # the face fits the name: a man for Wulfric, a woman for Ingrid
 	# Nobody made a character: the road that brought them follows the background the wizard picked.
 	var drive := CreatorJourney.drive_for_archetype(String(bg.get("archetype", "")))
 	if drive != "":
@@ -2121,9 +2130,36 @@ func current_journey_creator() -> Dictionary:
 	return CreatorRules.finalize(c)
 
 
+## The body of a resident taken over: a man or a woman as their name says, grey when they are old, and always the
+## same for the same person (a 57-year-old noblewoman arrived as a young man-at-arms).
+func _look_for(nm: String, person_id: int, resident: bool) -> Dictionary:
+	var age := 30
+	for n: Variant in (watch_mode.ch.get_notables(0) if resident else []):
+		if int((n as Dictionary).get("id", 0)) == person_id:
+			age = int((n as Dictionary).get("age", 30))
+			break
+	var want := "fem" if HamletResidents._guess_sex(nm, person_id) == &"f" else "masc"
+	var seed_val := absi(person_id * 31 + 7) % 1000003
+	var a := HeroLook.random_appearance(seed_val)
+	for i in 40:
+		if String(a.get("body", "")) == want:
+			break
+		a = HeroLook.random_appearance(seed_val + 1 + i)
+	if age < 50:
+		return CharacterCreator.young_adult(a, seed_val)
+	var hair: Dictionary = a.get("hair", {}) as Dictionary
+	hair["colour"] = "white" if age >= 65 else "grey"
+	a["hair"] = hair
+	return HeroLook.normalize(a)
+
+
 func _rebuild_wizard_step_body() -> void:
 	if _wizard_body == null:
 		return
+	# Choosing a card builds the page anew: a pad or keyboard player stays on the card just pressed.
+	var fo := get_viewport().gui_get_focus_owner() if is_inside_tree() else null
+	if fo != null and _wizard_body.is_ancestor_of(fo):
+		_restore_wizard_focus.call_deferred(_wizard_body.get_path_to(fo), current_wizard_step)
 	for c in _wizard_body.get_children():
 		_wizard_body.remove_child(c)
 		c.queue_free()
@@ -2139,6 +2175,14 @@ func _rebuild_wizard_step_body() -> void:
 		_build_realm_page()
 
 
+func _restore_wizard_focus(path: NodePath, step: int) -> void:
+	if step != current_wizard_step or not is_inside_tree() or get_viewport().gui_get_focus_owner() != null:
+		return
+	var c := _wizard_body.get_node_or_null(path) as Control
+	if c != null and c.is_visible_in_tree():
+		c.grab_focus()
+
+
 func _preset_label(pid: String) -> String:
 	var pd := schema_config.get_preset(pid)
 	return String(pd.get("label", pid.replace("_", " ").capitalize()))
@@ -2150,39 +2194,12 @@ func _preset_picture(pid: String) -> Texture2D:
 	return ImageTexture.create_from_image(img) if img != null else null
 
 
-## Step 1, "Your realm": the setting (when more than one is installed), six illustrated worlds, the seed.
+## Step 1, "Your realm": how you want to begin (six ways), the world it happens in (six illustrated worlds), then the
+## seed and, when more than one is installed, the setting.
 func _build_realm_page() -> void:
-	var theme_ids := registered_theme_ids()
-	if theme_ids.size() > 1:
-		var trow := HBoxContainer.new()
-		trow.name = "SettingRow"
-		trow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		trow.add_theme_constant_override(&"separation", 10)
-		_wizard_body.add_child(trow)
-		var tl := _label("Setting", &"SectionLabel")
-		tl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		trow.add_child(tl)
-		for tid: String in theme_ids:
-			var pack := theme_registry.get_pack(tid)
-			var tb := Button.new()
-			tb.name = "ThemeSelectButton_%s" % tid
-			var full_name := String(pack.get("name", tid.capitalize()))
-			# "Steampunk: Age of Brass & Steam" is a button too wide for the row; the button carries the setting's
-			# short name and the rest is in its tooltip.
-			tb.text = full_name.get_slice(":", 0).strip_edges()
-			tb.tooltip_text = ("%s. %s" % [full_name, _theme_tagline_for_pack(pack)]).strip_edges()
-			tb.toggle_mode = true
-			tb.set_pressed_no_signal(tid == active_theme_id)
-			tb.theme_type_variation = &"PrimaryButton" if tid == active_theme_id else &""
-			var target_tid := tid
-			tb.pressed.connect(func() -> void:
-				_play_menu_foley(&"button_click")
-				select_theme(target_tid))
-			trow.add_child(tb)
-			_theme_cards_buttons[tid] = tb
-
 	_build_experience_row()
 
+	_wizard_body.add_child(_label("The world it happens in", &"SectionLabel"))
 	var grid := GridContainer.new()
 	grid.name = "RealmCards"
 	grid.columns = 3
@@ -2200,31 +2217,31 @@ func _build_realm_page() -> void:
 		grid.add_child(card)
 		_preset_card_panels[pid] = card
 
-		var cvb := VBoxContainer.new()
-		cvb.add_theme_constant_override(&"separation", 6)
-		cvb.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		card.add_child(cvb)
-
+		var split := HBoxContainer.new()
+		split.add_theme_constant_override(&"separation", 12)
+		split.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card.add_child(split)
 		var pic := TextureRect.new()
 		pic.name = "Picture"
 		pic.texture = _preset_picture(pid)
 		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		pic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		pic.custom_minimum_size = Vector2(0, 80)
-		pic.clip_contents = true
+		pic.custom_minimum_size = Vector2(120, 80)
+		pic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		cvb.add_child(pic)
+		split.add_child(pic)
 
-		var name_lbl := _label(_preset_label(pid), &"HeadingLabel")
-		name_lbl.clip_text = true
-		name_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		var cvb := VBoxContainer.new()
+		cvb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cvb.add_theme_constant_override(&"separation", 2)
+		cvb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		split.add_child(cvb)
+		var name_lbl := _label(_preset_label(pid), &"HeadingLabel", true, _fs(20, Metrics.FLOOR_BODY))
 		name_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		cvb.add_child(name_lbl)
-
 		var pitch := _label(String(PRESET_SENTENCES.get(pid, String(schema_config.get_preset(pid).get("pitch", "")))), &"", true, _fs(16, Metrics.FLOOR_BODY))
 		pitch.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		pitch.custom_minimum_size = Vector2(120, _fs(16, Metrics.FLOOR_BODY) * 2.7)
 		cvb.add_child(pitch)
 
 		var target_pid := pid
@@ -2279,8 +2296,44 @@ func _build_realm_page() -> void:
 	_preset_forecast_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	seed_row.add_child(_preset_forecast_lbl)
 
+	_build_setting_row()
 	_sync_preset_cards()
 	_update_preset_forecast_label(true)
+
+
+## The setting (Fantasy, Prehistoric, Steampunk), only when more than one is installed.
+func _build_setting_row() -> void:
+	var theme_ids := registered_theme_ids()
+	if theme_ids.size() < 2:
+		return
+	var trow := HBoxContainer.new()
+	trow.name = "SettingRow"
+	trow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	trow.add_theme_constant_override(&"separation", 10)
+	_wizard_body.add_child(trow)
+	var tl := _label("Setting", &"SectionLabel")
+	tl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	trow.add_child(tl)
+	for tid: String in theme_ids:
+		var pack := theme_registry.get_pack(tid)
+		var tb := Button.new()
+		tb.name = "ThemeSelectButton_%s" % tid
+		var full_name := String(pack.get("name", tid.capitalize()))
+		# "Steampunk: Age of Brass & Steam" is a button too wide for the row; the button carries the setting's
+		# short name and the rest is in its tooltip.
+		tb.text = full_name.get_slice(":", 0).strip_edges()
+		tb.tooltip_text = ("%s. %s" % [full_name, _theme_tagline_for_pack(pack)]).strip_edges()
+		tb.toggle_mode = true
+		tb.set_pressed_no_signal(tid == active_theme_id)
+		tb.theme_type_variation = &"PrimaryButton" if tid == active_theme_id else &""
+		if tid == active_theme_id:                 # the kit's sunk plaque is dark; the chosen setting keeps the lit one
+			tb.add_theme_stylebox_override(&"pressed", _new_game_view.theme.get_stylebox(&"normal", &"PrimaryButton"))
+		var target_tid := tid
+		tb.pressed.connect(func() -> void:
+			_play_menu_foley(&"button_click")
+			select_theme(target_tid))
+		trow.add_child(tb)
+		_theme_cards_buttons[tid] = tb
 
 
 func _sync_preset_cards() -> void:
@@ -2401,7 +2454,7 @@ func _build_place_page(detail: Control, at: Dictionary, dossier: Dictionary, alo
 	var sights: Array = at.get("sights", [])
 	if sights.is_empty():
 		return
-	var cols := HBoxContainer.new()
+	var cols: BoxContainer = HBoxContainer.new() if detail.get_parent().name != &"PlaceAndPeople" else VBoxContainer.new()
 	cols.name = "Sights"
 	cols.add_theme_constant_override(&"separation", 12)
 	detail.add_child(cols)
@@ -2457,17 +2510,32 @@ func _build_origin_page() -> void:
 	detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	detail.add_theme_constant_override(&"separation", 8)
 	row.add_child(detail)
+	# One place: the place on the left, who you are in it on the right, both seen at once. More places: the list
+	# holds the left, so the place and its people follow each other.
+	var place_col := detail
+	var who_col := detail
+	if places.size() == 1 and creator_enabled:
+		var split := HBoxContainer.new()
+		split.name = "PlaceAndPeople"
+		split.add_theme_constant_override(&"separation", 24)
+		detail.add_child(split)
+		place_col = VBoxContainer.new()
+		who_col = VBoxContainer.new()
+		for col: VBoxContainer in [place_col, who_col]:
+			col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			col.add_theme_constant_override(&"separation", 8)
+			split.add_child(col)
+		place_col.size_flags_stretch_ratio = 0.72
 	if not at.is_empty():
-		_build_place_page(detail, at, dossier, places.size() == 1)
+		_build_place_page(place_col, at, dossier, places.size() == 1 and not creator_enabled)
 
 	if creator_enabled:
-		detail.add_child(_label("Who you are", &"SectionLabel"))
-		detail.add_child(_label("Next you make your character: a face, the road that brought you here, and how you fight. Who you know in %s follows from it." % String(at.get("name", "this place")), &"", true, _fs(16, Metrics.FLOOR_BODY)))
-		_build_takeover_list(detail, sel_sid, String(at.get("name", "this place")))
+		_build_who_you_are(who_col, String(at.get("name", "this place")))
+		_build_takeover_list(who_col, sel_sid, String(at.get("name", "this place")))
 		if _wizard_status_lbl != null and is_instance_valid(_wizard_status_lbl):
 			var tk := spawn_picker.get_selected_background(player_slot) if _taking_over() else {}
 			_wizard_status_lbl.text = ("Beginning in %s as %s" % [String(at.get("name", ValleyMap.HOME_NAME)), String(tk.get("character_name", ""))]) if not tk.is_empty() \
-				else "Beginning in %s" % String(at.get("name", ValleyMap.HOME_NAME))
+				else "Beginning in %s as a newcomer" % String(at.get("name", ValleyMap.HOME_NAME))
 		_sync_wizard_chrome()
 		return
 	detail.add_child(_label("Who you are", &"SectionLabel"))
@@ -2531,52 +2599,76 @@ func _build_experience_row() -> void:
 	if exps.is_empty():
 		return
 	_wizard_body.add_child(_label("How you want to begin", &"SectionLabel"))
-	var row := HFlowContainer.new()
+	var row := GridContainer.new()
 	row.name = "ExperienceRow"
-	row.add_theme_constant_override(&"h_separation", 8)
-	row.add_theme_constant_override(&"v_separation", 8)
+	row.columns = 3
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_theme_constant_override(&"h_separation", 12)
+	row.add_theme_constant_override(&"v_separation", 10)
+	var hint := _label("", &"SubtitleLabel", true)
+	hint.name = "ExperiencePitch"
+	hint.text = "Choose one, or leave it: you decide how to begin when you arrive." if experience_id == "" \
+		else "%s. Press it again to decide when you arrive." % String(JourneyExperiences.find(experience_id).get("label", ""))
+	_wizard_body.add_child(hint)
 	_wizard_body.add_child(row)
-	var pitch := ""
 	for e: Dictionary in exps:
 		var eid := String(e["id"])
-		var b := Button.new()
-		b.name = "Experience_%s" % eid
-		b.text = String(e.get("label", eid))
-		b.tooltip_text = String(e.get("pitch", ""))
-		b.toggle_mode = true
-		b.set_pressed_no_signal(eid == experience_id)
-		b.theme_type_variation = &"PrimaryButton" if eid == experience_id else &""
-		b.pressed.connect(func() -> void:
-			_play_menu_foley(&"button_click")
-			select_experience("" if eid == experience_id else eid)   # pressing the chosen one again leaves it open
-			_rebuild_wizard_step_body())
-		row.add_child(b)
-		if eid == experience_id:
-			pitch = String(e.get("pitch", ""))
-	if pitch == "":
-		pitch = "Choose one, or leave it: you decide how to begin when you arrive."
-	if pitch != "":
-		var pl := _label(pitch, &"SubtitleLabel", true)
-		pl.name = "ExperiencePitch"
-		_wizard_body.add_child(pl)
+		row.add_child(CardButton.build("Experience_%s" % eid, String(e.get("label", eid)), [String(e.get("pitch", ""))], {
+			"selected": eid == experience_id, "text_scale": _effective_text_scale(),
+			"on_press": func() -> void:
+				_play_menu_foley(&"button_click")
+				select_experience("" if eid == experience_id else eid)   # pressing the chosen one again leaves it open
+				_rebuild_wizard_step_body()}))
 
 
 ## VISION P4(d): live as someone who already lives in the place you begin, from its ruler to its beggars. Each is a
 ## card (name, standing, age, leanings); choosing one makes the journey adopt them (SpawnPicker.choose_takeover), and
 ## Next then begins the journey in their life with no new character to make. Choosing again sets it aside.
-const TAKEOVER_SHOWN := 10
+const TAKEOVER_SHOWN := 24
+
+## Who the journey is lived as now: a newcomer still to be made, or the resident chosen below, in full.
+func _build_who_you_are(detail: Control, place_name: String) -> void:
+	detail.add_child(_label("Who you are", &"SectionLabel"))
+	var taking := _taking_over()
+	detail.add_child(CardButton.build("Newcomer", "A newcomer to %s" % place_name,
+		["Next you make your character: a face, the road that brought you here, and how you fight."], {
+		"selected": not taking, "text_scale": _effective_text_scale(),
+		"on_press": func() -> void:
+			_play_menu_foley(&"button_click")
+			choose_takeover(0)
+			_rebuild_wizard_step_body()}))
+	if not taking:
+		return
+	var bg := spawn_picker.get_selected_background(player_slot)
+	var card := PanelContainer.new()
+	card.name = "ChosenLife"
+	card.theme_type_variation = &"SelectedCardPanel"
+	detail.add_child(card)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override(&"separation", 4)
+	card.add_child(vb)
+	vb.add_child(_label(String(bg.get("character_name", "")), &"HeadingLabel", true))
+	vb.add_child(_label(String(bg.get("summary", "")), &"", true, _fs(17, Metrics.FLOOR_BODY)))
+	var gear: Array[String] = []
+	for g: Variant in bg.get("starting_gear", []):
+		gear.append(String(g).to_lower())
+	vb.add_child(_label("You have %d coin%s." % [int(bg.get("starting_coin", 0)), (", " + ", ".join(gear)) if not gear.is_empty() else ""], &"SubtitleLabel", true))
+
 
 func _build_takeover_list(detail: Control, sid: int, place_name: String) -> void:
 	var people := spawn_picker.takeover_candidates(watch_mode.ch, sid, player_slot)
 	if people.is_empty():
 		return
 	detail.add_child(_label("Or live as someone who is already here", &"SectionLabel"))
-	detail.add_child(_label("Step into the life of someone in %s: their household, standing and history become yours." % place_name, &"", true, _fs(16, Metrics.FLOOR_BODY)))
+	detail.add_child(_label("Step into the life of someone in %s: their household, standing and history become yours." % place_name, &"SubtitleLabel", true))
 	var sel := spawn_picker.get_selected_background(player_slot)
 	var sel_person := int(sel.get("adopt_person", 0)) if bool(sel.get("takeover", false)) else 0
-	var list := VBoxContainer.new()
+	var list := GridContainer.new()
 	list.name = "TakeoverList"
-	list.add_theme_constant_override(&"separation", 6)
+	list.columns = 2
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override(&"h_separation", 10)
+	list.add_theme_constant_override(&"v_separation", 8)
 	detail.add_child(list)
 	for i in mini(TAKEOVER_SHOWN, people.size()):
 		var who: Dictionary = people[i]
@@ -2584,19 +2676,17 @@ func _build_takeover_list(detail: Control, sid: int, place_name: String) -> void
 		var is_sel := pid == sel_person
 		var card := PanelContainer.new()
 		card.name = "Takeover_%d" % pid
-		card.theme_type_variation = &"CardPanel"
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		list.add_child(card)
 		var cvb := VBoxContainer.new()
-		cvb.add_theme_constant_override(&"separation", 2)
+		cvb.add_theme_constant_override(&"separation", 0)
 		cvb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		card.add_child(cvb)
-		cvb.add_child(_label("%s, %s, %d" % [String(who["name"]), String(who["role_word"]), int(who["age"])], &"", true, _fs(18, Metrics.FLOOR_BODY)))
+		cvb.add_child(_label(String(who["name"]), &"HeadingLabel", true, _fs(18, Metrics.FLOOR_BODY)))
 		var lean := String(who["leanings"])
-		if lean != "":
-			cvb.add_child(_label("Known as %s." % lean, &"SubtitleLabel", true))
-		if is_sel:
-			cvb.add_child(_label(String(sel.get("summary", "")), &"", true, _fs(16, Metrics.FLOOR_BODY)))
-		var pick := _card_toggle(is_sel, String(who["name"]))
+		cvb.add_child(_label("%s, aged %d%s" % [String(who["role_word"]).capitalize(), int(who["age"]), (". " + lean.left(1).to_upper() + lean.substr(1)) if lean != "" else ""],
+			&"SubtitleLabel", true))
+		var pick := _card_toggle(is_sel, "Live as %s" % String(who["name"]))
 		pick.name = "Choose"
 		pick.pressed.connect(func() -> void:
 			_play_menu_foley(&"button_click")
@@ -3391,6 +3481,8 @@ func _refresh_credits_view() -> void:
 		# The ledger opens with a note to its maintainers (which plan rows it satisfies); the player's credits
 		# start at the first heading.
 		if not seen_h2 and kind in ["para", "rule", "bullet"]:
+			continue
+		if String(blk.get("text", "")).begins_with("Status:"):     # a note to the maintainers, not a credit
 			continue
 		match kind:
 			"h1":

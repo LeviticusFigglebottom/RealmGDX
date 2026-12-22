@@ -35,11 +35,11 @@ const FAMILY_LABELS := {
 }
 
 const TIER_BADGES := {
-	"grandmaster": "★ GRANDMASTER",
-	"master": "◆ MASTER",
-	"journeyman": "● JOURNEYMAN",
-	"apprentice": "◇ APPRENTICE",
-	"novice": "· NOVICE",
+	"grandmaster": "★ Grandmaster",
+	"master": "◆ Master",
+	"journeyman": "● Journeyman",
+	"apprentice": "◇ Apprentice",
+	"novice": "· Novice",
 }
 
 const STRINGS := {
@@ -413,7 +413,7 @@ func refresh() -> void:
 				"xp_in_level": int(sk.get("xp_in_level", 0)),
 				"xp_to_next": int(sk.get("xp_to_next", 20)),
 				"rank_tier": String(sk.get("rank_tier", "novice")),
-				"tier_badge": String(TIER_BADGES.get(String(sk.get("rank_tier", "novice")), "· NOVICE")),
+				"tier_badge": String(TIER_BADGES.get(String(sk.get("rank_tier", "novice")), "· Novice")),
 				"unlocked_perks": unlocked_arr.duplicate(),
 				"perks": perk_rows,
 				"live_uses": int(sk.get("live_uses", 0)),
@@ -874,7 +874,7 @@ func _render_overview_tab() -> void:
 		var sec_p := Label.new()
 		sec_p.theme_type_variation = "SectionLabel"
 		sec_p.text = "%s PERKS · LV %d (%s)" % [
-			String(sk["label"]).to_upper(), int(sk["level"]), String(sk["rank_tier"]).to_upper()
+			String(sk["label"]).to_upper(), int(sk["level"]), String(sk["rank_tier"]).capitalize()
 		]
 		_right_box.add_child(sec_p)
 
@@ -912,7 +912,7 @@ func _render_overview_tab() -> void:
 		for i in shown_f:
 			var f: Dictionary = _cached_factions[i]
 			var fline := "✦ %s · %s (%+d)" % [
-				String(f["name"]), String(f["rank_label"]).to_upper(), int(f["standing"])
+				String(f["name"]), String(f["rank_label"]).capitalize(), int(f["standing"])
 			]
 			_right_box.add_child(_make_small_label(fline, "", -2))
 
@@ -962,7 +962,7 @@ func _render_skills_tab() -> void:
 	for p_v in (sk["perks"] as Array):
 		var p: Dictionary = p_v
 		var unlocked := bool(p["unlocked"])
-		var status_s := "✓ UNLOCKED" if unlocked else "◇ LOCKED (Lv %d)" % int(p["required_level"])
+		var status_s := "✓ Unlocked" if unlocked else "◇ Locked (Lv %d)" % int(p["required_level"])
 		var line := "%s · %s  [%s]" % [String(p["display_name"]), String(p["verb"]).replace("_", " ").capitalize(), status_s]
 		_right_box.add_child(_make_small_label(line, "", -1))
 

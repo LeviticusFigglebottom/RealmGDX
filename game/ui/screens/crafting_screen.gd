@@ -50,6 +50,9 @@ var player_slot: int = 0
 var actor_id: int = 0
 var station_culture: String = "forgefolk"
 var is_dark_place: bool = false
+## Where and when the player stands at the bench (the host sets them; the item ledger keeps its own join place).
+var bench_place := ""
+var bench_year := 0
 var is_rot_site: bool = false
 var text_scale: float = 1.0
 var viewport_h_override: int = 0
@@ -900,7 +903,7 @@ func page_title() -> String:
 func page_subtitle() -> String:
 	if _ledger == null or not _ledger.is_slot_active(player_slot):
 		return ""
-	return "Craft %.0f · iron %d · timber %d · %d cp" % [
+	return "Craft %.0f · iron %d · timber %d · %d cp".replace(" cp", Page.money()) % [
 		_slot_craft_skill(), _get_slot_good_count("iron"), _get_slot_good_count("timber"),
 		int(_ledger.slot_state(player_slot).get("coin", 0)),
 	]
@@ -1206,7 +1209,7 @@ func _render_all() -> void:
 	var iron_n := _get_slot_good_count("iron")
 	var wood_n := _get_slot_good_count("timber")
 	var coin_n := int(_ledger.slot_state(player_slot).get("coin", 0)) if (_ledger != null and _ledger.is_slot_active(player_slot)) else 0
-	_stock_lbl.text = "iron %d · timber %d · %d cp" % [iron_n, wood_n, coin_n]
+	_stock_lbl.text = "iron %d · timber %d · %d cp".replace(" cp", Page.money()) % [iron_n, wood_n, coin_n]
 
 	var cat_sz: int = Page.button_px(text_scale)
 	for cid: StringName in CATEGORY_ORDER:
@@ -1370,6 +1373,10 @@ func _render_preview_card() -> void:
 			var st: Dictionary = _ledger.slot_state(player_slot)
 			maker_nm = PlayerWords.name_for(player_slot, String(st.get("name", "")))
 			setl_nm = String(st.get("settlement", setl_nm))
+	if bench_place != "":
+		setl_nm = bench_place
+	if bench_year > 0:
+		yr_n = bench_year
 
 	var prov := Label.new()
 	prov.theme_type_variation = "SubtitleLabel"

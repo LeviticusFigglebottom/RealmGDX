@@ -161,14 +161,32 @@ func _run() -> void:
 	var council := cv0.council_cards()
 	_ok(not council.is_empty() and _cards_ok(council), "%d council cards with rank and standing" % council.size())
 	var dirs := cv0.directive_cards()
-	var dir_kinds := {}
-	for d_v: Variant in dirs:
-		dir_kinds[String((d_v as Dictionary)["directive"]).get_slice(":", 0)] = true
-	var dir_ok := dir_kinds.size() == 6 and _cards_ok(dirs)
+	# The five standing decrees, then one war per bordering realm (or one refused "Declare war" row).
+	var standing := dirs.filter(func(d: Dictionary) -> bool: return DirectiveDesk.kind_of(String(d["directive"])) != DirectiveDesk.WAR_ID)
+	var wars := dirs.filter(func(d: Dictionary) -> bool: return DirectiveDesk.kind_of(String(d["directive"])) == DirectiveDesk.WAR_ID)
+	var dir_ok := standing.size() == 5 and not wars.is_empty() and _cards_ok(dirs)
+	for w: Dictionary in wars:
+		if String(w["directive"]) == DirectiveDesk.WAR_ID:
+			continue
+		var realm := ""
+		for o: Dictionary in vs.directive_desk().options(0):
+			if String(o["id"]) == String(w["directive"]):
+				realm = String(o.get("realm_name", ""))
+		dir_ok = dir_ok and realm != "" and String(w["title"]) == "Declare war on %s" % realm
+	# Every decree kind and every refusal the desk can give has its own words.
+	var no_words: Array = []
+	for k: Dictionary in DirectiveDesk.KINDS:
+		for key: String in ["directive.kind.%s" % k["id"], "directive.hint.%s" % k["id"]]:
+			if not strings.has_key(key):
+				no_words.append(key)
+	for why: String in DirectiveDesk.REASONS:
+		if not strings.has_key("directive.reason.%s" % why):
+			no_words.append("directive.reason.%s" % why)
+	_ok(no_words.is_empty(), "every decree kind and refusal has its words (%s)" % str(no_words))
 	for d_v: Variant in dirs:
 		var d: Dictionary = d_v
 		dir_ok = dir_ok and (bool(d["enabled"]) or (String(d["reason"]) != "" and not String(d["reason"]).begins_with("[missing")))
-	_ok(dir_ok, "6 kinds of realm decree (a war per bordering realm); each refusal in the player's words ('%s')" % String(dirs[0]["reason"]))
+	_ok(dir_ok, "5 realm decrees and %d wars, each naming its realm; each refusal in the player's words ('%s')" % [wars.size(), String(dirs[0]["reason"])])
 	var cc := cv0.craft_card("forge_item", {"inputs": [{"material": "ferrous.bog", "share": 1.0}], "process": {"station": "st.forge"}})
 	var cc_empty := cv0.craft_card("cook_dish", {"inputs": []})
 	_ok(bool(cc["enabled"]) and not bool(cc_empty["enabled"]) and _cards_ok([cc, cc_empty]), "craft cards: ready with inputs, held without")

@@ -598,7 +598,7 @@ func page_title() -> String:
 
 
 func page_subtitle() -> String:
-	return "Purse %d cp · carrying %.1f of %.0f kg" % [_cached_coin, _cached_total_kg, ItemLedger.CARRY_CAPACITY_KG]
+	return "Purse %d cp · carrying %.1f of %.0f kg".replace(" cp", Page.money()) % [_cached_coin, _cached_total_kg, ItemLedger.CARRY_CAPACITY_KG]
 
 
 func _ensure_ui() -> void:
@@ -793,7 +793,7 @@ func _render_all() -> void:
 	_sync_error_banner()
 
 	_eyebrow_lbl.text = String(active_spec.get("display_name", active_skin_id))
-	_coin_lbl.text = "Purse: %d cp" % _cached_coin
+	_coin_lbl.text = "Purse: %d cp".replace(" cp", Page.money()) % _cached_coin
 	_load_lbl.text = "Load %.1f / %.0f kg" % [_cached_total_kg, ItemLedger.CARRY_CAPACITY_KG]
 	_load_bar.value = clampf((_cached_total_kg / ItemLedger.CARRY_CAPACITY_KG) * 100.0, 0.0, 100.0)
 
