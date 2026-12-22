@@ -1,14 +1,16 @@
-# Result 1222_210336_weapons-barrow (part, 21:17 UTC)
+# Result 1222_210336_weapons-barrow (part, 21:21 UTC)
 - branch: claude/fix-playtest2-fights @ fb787b79 and two more trees, see below; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
-- 1 pass, 0 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 1 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
+- 2 pass, 0 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 2 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
 
 - Trees: A = b0ed0215; B = fb787b79; C = B with abf0a0a5 (claude/prod-dungeon-ends) merged, clean, not pushed. Driver from claude/cloud-qa-pt2, not committed. Real time, one run at a time, one other test job beside; the driver always boots seed 11.
-- Health is the driver's `hp`. 'First fight' is the first room with foes on the driver's way (the vestibule is empty). 'After the last spider' is his health at the end of the fight in which the last spider fell.
+- The barrow is always the game's own `dungeon_portal` in Belorgard (Hollowbone Barrow, seed 11): **it has two giant spiders** (barrow_giant_spider_3 and _4, 90 hp each, lurking), so this is the case of two. The vestibule is empty; the first room is the study (room_3), where the first spider drops on him. The driver does not say which foes stand in which room, and its fights count every foe awake.
+- Health is the driver's `hp`. Between coming down and the first line of a fight lies the spider's drop. 'After the last spider' is his health at the end of the fight in which the last spider fell.
 
-| run | spiders in the barrow | health at the first fight | after the last spider | downs before the last spider fell | downs in all | alive at the end |
-|---|---|---|---|---|---|---|
-| A_guard_1 | 2 | 64 | 27 | 4 | 5 | 0 of 7 |
-| B_guard_1 | (running, or no DUELS block) | | | | | |
+| run | spiders in the barrow | health on coming down | health when the first fight is on | after the last spider | downs before the last spider fell | downs in all | alive at the end |
+|---|---|---|---|---|---|---|---|
+| A_guard_1 | 2 | 100 | 64 | 27 | 4 | 5 | 0 of 7 |
+| B_guard_1 | 2 | 100 | 82 | 1 | 0 | 2 | 0 of 7 |
+| C_guard_1 | (running, or no DUELS block) | | | | | | |
 
 A_guard_1:
 ```
@@ -22,8 +24,20 @@ guard 2 | 6 s | hp 40 -> 15 | swings 9, hits 4, foe hp -72, kills 2 | tells 5, h
 alive 0 of 7, downs 5, prompts {  }, 142 s below
 ```
 
+B_guard_1:
+```
+guard 7 | 11 s | hp 82 -> 1 | swings 15, hits 6, foe hp -156, kills 2 | tells 6, hurt 14 | guards 5 dodges 0 | staggered 0 | met { "?": 8 }
+guard 5 | 5 s | hp 1 -> 0 DOWN | swings 2, hits 2, foe hp -49, kills 0 | tells 2, hurt 1 | guards 2 dodges 0 | staggered 0 | met { "?": 2 }
+guard 5 | 8 s | hp 5 -> 4 | swings 7, hits 2, foe hp -53, kills 2 | tells 8, hurt 2 | guards 7 dodges 0 | staggered 0 | met { "?": 3 }
+guard 3 | 7 s | hp 4 -> 3 | swings 5, hits 2, foe hp -54, kills 1 | tells 2, hurt 1 | guards 3 dodges 0 | staggered 0 | met { "?": 2 }
+guard 2 | 4 s | hp 3 -> 0 DOWN | swings 3, hits 2, foe hp -37, kills 0 | tells 2, hurt 1 | guards 2 dodges 0 | staggered 0 | met { "?": 2 }
+guard 2 | 6 s | hp 40 -> 25 | swings 10, hits 4, foe hp -75, kills 2 | tells 3, hurt 3 | guards 3 dodges 0 | staggered 0 | met { "?": 4 }
+alive 0 of 7, downs 2, prompts {  }, 101 s below
+```
+
 | suite | verdict | seconds | peak GB | notes |
 |---|---|---|---|---|
 | pt_barrow_A_guard_1 | PASS | 214 | 2.5 |  |
+| pt_barrow_B_guard_1 | PASS | 166 | 2.4 |  |
 
-To come: pt_barrow_B_guard_1
+To come: pt_barrow_C_guard_1
