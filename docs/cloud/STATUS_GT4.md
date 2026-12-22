@@ -10,7 +10,7 @@
 | answered | claude/fix-foes-come | 44db9e7e | 170854_dungeons: P4-06 red (trees 3793 of 8000), 8 suites green; base run of P4 going | - | - |
 | left to GT | claude/prod-weapons | 2e18254d | 173008_weapons: GT runs the suites; GT4 did data_tools | audio_bus_lint, op_lint red | - |
 | answered | claude/trial-s4b | 1625c8ad, 12539b2e | 174225_lead: core rows 1 to 139 without a new red, data_tools green, six ratios | - | test_ai_round_three timing on Windows |
-| answered | claude/trial-s4b | b10a31ee | 185839_lead: 10 of 10 green; repeats of dungeon suites running | - | - |
+| answered | claude/trial-s4b | b10a31ee | 185839_lead: 10 of 10 green, and the repeats of the valley and dungeon suites green | - | - |
 | running | claude/prod-weapons-saddle-alone | 4a778655 | 185020_weapons-saddle-alone | - | - |
 | running | claude/prod-worldgen2 | 531507db | 183954_worldgen: set=5 green, data_tools green, test_house_room red | - | - |
 

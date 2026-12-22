@@ -1,3 +1,8 @@
-# Result 1222_192948_weapons-back (in parts)
-- branch: claude/prod-weapons @ 446875fe756cad7734d8a90f642839df2d9b65d4; `enc=bandits policy=flank runs=30`, --fixed-fps 60, niced, one job at a time beside the queue; out= in GT's log folder
-- jobs: 1 knife+dagger, 2 sickle+stiletto, 3 arming_sword+heater_shield; ~25-40 min each
+# Result 1222_192948_weapons-back (part, 19:36 UTC)
+- branch: claude/prod-weapons-back @ 446875fe; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
+- 0 pass, 0 red; SCRIPT ERROR 0; leaks at exit: none
+
+| suite | verdict | seconds | peak GB | notes |
+|---|---|---|---|---|
+
+To come: flank_1
