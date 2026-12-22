@@ -71,6 +71,7 @@ const FLASH_SCREEN_CAP := 0.05            # ... and a contact flash this much (a
 const SPARK_STRETCH := 0.022              # s: a block or parry mote is drawn as a streak this much of its travel long
 const HIT_LIFE_S := 0.16
 const NEAR_CULL_M := 0.9
+const NEAR_SHRINK_M := 1.4                # from here to NEAR_CULL_M a cube shrinks away: it never stands large before the lens and is gone
 ## P3 round five: a guard's spark is struck on the far side of the hero, where his own back hides it from a lens behind
 ## him, and a near foe's hair hides the tell over his head in first person. Both are drawn this much nearer the lens on
 ## the same line of sight: the same place on the screen, in front of the body.
@@ -278,7 +279,7 @@ func _flash_star(at: Vector3, screen_frac: float, life := 0.1) -> int:
 			3: off = up
 			4: off = -up
 		_cubes.append({"pos": at + off * edge * 0.8, "vel": Vector3.ZERO, "life": life * (1.0 if k == 0 else 0.7), "max_life": life * (1.0 if k == 0 else 0.7),
-			"size": edge * (1.0 if k == 0 else 0.5), "color": COLOR_FLASH, "hang": 1.0, "cool": COLOR_BLOCK_METAL, "fixed_size": true})
+			"size": edge * (1.0 if k == 0 else 0.5), "color": COLOR_FLASH, "hang": 1.0, "cool": COLOR_BLOCK_METAL, "fixed_size": true, "mid": at})
 		made += 1
 	return made
 
@@ -690,10 +691,16 @@ func step(dt: float) -> void:
 		var edge := edge_vox * VOXEL
 		var at := snap(c["pos"] as Vector3)
 		if cam != null:
-			var cap := (FLASH_SCREEN_CAP if float(c["hang"]) >= 1.0 else MOTE_SCREEN_CAP) * 2.0 * cam.global_position.distance_to(at) * tan(deg_to_rad(cam.fov) * 0.5)
+			var from_lens := cam.global_position.distance_to(at)
+			var cap := (FLASH_SCREEN_CAP if float(c["hang"]) >= 1.0 else MOTE_SCREEN_CAP) * 2.0 * from_lens * tan(deg_to_rad(cam.fov) * 0.5)
+			cap *= clampf((from_lens - NEAR_CULL_M) / (NEAR_SHRINK_M - NEAR_CULL_M), 0.0, 1.0)
+			var mid: Vector3 = c.get("mid", at)
+			if c.has("mid"):
+				cap *= 1.0 if mid.is_equal_approx(c["pos"] as Vector3) else 0.5      # a star's points are half its heart
 			if edge > cap:
-				edge = cap
-				at = c["pos"]                  # finer than the grid: it flies, it does not step
+				# finer than the grid: it flies, it does not step; and a star is drawn in as one, not five squares apart
+				at = mid + ((c["pos"] as Vector3) - mid) * (cap / edge) if c.has("mid") else c["pos"] as Vector3
+				edge = maxf(cap, 0.0001)
 		var v: Vector3 = c["vel"]
 		if bool(c.get("streak", false)) and v.length() > 0.5:
 			var fwd := v.normalized()
