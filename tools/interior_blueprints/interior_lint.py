@@ -454,6 +454,12 @@ class Lint:
     def __init__(self, doc, vocab, play, known=None):
         self.doc, self.vocab, self.play, self.known = doc, vocab, play, known or {}
         self.b = bands(play)
+        v = doc.get("vocab", {})
+        self.changes = tuple(v.get("changes", CHANGES))
+        self.door_kinds = tuple(v.get("door_kinds", DOOR_KINDS))
+        self.light_kinds = tuple(v.get("light_kinds", LIGHT_KINDS))
+        self.loot_kinds = tuple(v.get("loot_kinds", LOOT_KINDS))
+        self.hung = v.get("hung_light", "lamp_hung")
         self.out = []
         self.share = {}
 
@@ -498,10 +504,10 @@ class Lint:
             if not any(e.get("main") for e in bp["entrances"]):
                 self.f("I01", bid, "no main entrance")
             for e in bp["entrances"]:
-                if e.get("side") not in SIDES or e.get("kind", "internal") not in DOOR_KINDS:
+                if e.get("side") not in SIDES or e.get("kind", "internal") not in self.door_kinds:
                     self.f("I01", bid, "bad entrance %s" % e)
                     ok = False
-            for v in list(bp["variants"]) + [bp["change"].get(c) for c in CHANGES]:
+            for v in list(bp["variants"]) + [bp["change"].get(c) for c in self.changes]:
                 if isinstance(v, dict):
                     for a, b2 in (v.get("swap") or {}).items():
                         if b2 not in self.vocab:
@@ -509,7 +515,7 @@ class Lint:
             lists = [("props", bp["props"])]
             for v in bp["variants"]:
                 lists.append(("variant " + str(v.get("id")), v.get("add", [])))
-            for c in CHANGES:
+            for c in self.changes:
                 if isinstance(bp["change"].get(c), dict):
                     lists.append(("change " + c, bp["change"][c].get("add", [])))
             for where, lst in lists:
@@ -540,10 +546,10 @@ class Lint:
                         self.f("I01", bid, "%s spot without at or of" % key)
                         ok = False
             for l in bp["lights"]:
-                if l.get("kind") not in LIGHT_KINDS:
+                if l.get("kind") not in self.light_kinds:
                     self.f("I01", bid, "unknown light kind %s" % l.get("kind"))
             for l in bp["loot"]:
-                if l.get("kind") not in LOOT_KINDS:
+                if l.get("kind") not in self.loot_kinds:
                     self.f("I01", bid, "unknown loot kind %s" % l.get("kind"))
             for v in bp["variants"]:
                 if not v.get("id") or float(v.get("weight", 1)) <= 0:
@@ -561,7 +567,7 @@ class Lint:
             for p in v.get("add", []):
                 if "at" in p:
                     pts.append(("variant prop " + p["id"], p["at"]))
-        for c in CHANGES:
+        for c in self.changes:
             for p in (bp["change"].get(c) or {}).get("add", []):
                 if "at" in p:
                     pts.append(("change prop " + p["id"], p["at"]))
@@ -587,7 +593,7 @@ class Lint:
         if hmin + EPS < need:
             self.f("I03", bid, "room height %.2f < %.2f (SCALE H2 / interior.room_h_min)" % (hmin, need))
         for l in bp["lights"]:
-            if l.get("kind") == "lamp_hung" and not (b["lamp"] - EPS <= float(l.get("h", 0)) <= hmin + EPS):
+            if l.get("kind") == self.hung and not (b["lamp"] - EPS <= float(l.get("h", 0)) <= hmin + EPS):
                 self.f("I03", bid, "hung lamp at %.2f m: bottom under %.2f m or over the ceiling" % (float(l.get("h", 0)), b["lamp"]))
         allp = list(bp["props"]) + [p for v in bp["variants"] for p in v.get("add", [])]
         for p in allp:
@@ -600,7 +606,7 @@ class Lint:
         sizes = [("min", float(sz["w"][0]), float(sz["d"][0])), ("max", float(sz["w"][1]), float(sz["d"][1]))]
         mods = [("base", None, None)]
         mods += [("variant " + v["id"], v["id"], None) for v in bp["variants"]]
-        mods += [("change " + c, None, c) for c in CHANGES if isinstance(bp["change"].get(c), dict)]
+        mods += [("change " + c, None, c) for c in self.changes if isinstance(bp["change"].get(c), dict)]
         for sn, w, d in sizes:
             for mn, v, c in mods:
                 yield "%s %s" % (sn, mn), sn, w, d, v, c
@@ -774,7 +780,7 @@ class Lint:
                     self.f("I11", bid, "customer path does not start at a street entrance")
         if len(bp["variants"]) < 2:
             self.f("I11", bid, "fewer than 2 variants")
-        for c in CHANGES:
+        for c in self.changes:
             if not isinstance(bp["change"].get(c), dict):
                 self.f("I11", bid, "change %s missing" % c)
 

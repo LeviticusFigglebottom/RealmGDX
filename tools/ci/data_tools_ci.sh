@@ -39,6 +39,8 @@
 #  (22) mod_lint tests + example packs  pack resolver twin, hostile fixtures; example_pack and heathland_kit lint clean (--strict)
 #                                       and the Python/GDScript parity fixture is current
 #  (23) world_vitality tests            the Rise and fall table's per-realm rise measure (planted histories)
+#  (24) interior_blueprints tests + check  settlement room blueprints (docs/cloud/s/INTERIORS.md): rules I01-I12,
+#                                       planted faults, and the GDScript parity fixture is current
 # Each pytest suite runs in its own invocation because the tools' tests/conftest.py files clash.
 # Every gate runs even if an earlier one failed; the script exits 1 if any gate failed.
 #
@@ -304,6 +306,8 @@ gate "mod_lint parity fixture --check"                            $PY -I -B tool
 gate "worldgen_audit tests"                                       pytest_suite tools/worldgen_audit/tests
 gate "worldgen_audit static biome envelope (--strict)"            $PY -I -B tools/worldgen_audit/worldgen_audit.py --root . --out "$OUT/worldgen_audit.md" --json "$OUT/worldgen_audit.json" --strict
 gate "chronicle_balance tests"                                    pytest_suite tools/chronicle_balance/tests
+gate "interior_blueprints tests (planted faults I01-I12)"          pytest_suite tools/interior_blueprints/tests
+gate "interior_blueprints --check (rules I01-I12, parity fixture)" $PY -I -B tools/interior_blueprints/interior_lint.py --check --json "$OUT/interior_blueprints.json"
 gate "l10n_lint tests"                                            pytest_suite tools/l10n_lint/tests
 gate "test_list_guard tests (planted faults)"                       pytest_suite tools/ci/test_list_guard/tests
 gate "test_list_guard (every listed test can run and end)"           $PY -I -B tools/ci/test_list_guard/test_list_guard.py

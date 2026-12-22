@@ -63,6 +63,45 @@
   "hall",
   "sick_ward"
  ],
+ "vocab": {
+  "changes": [
+   "poverty",
+   "fire",
+   "abandoned",
+   "new_owner",
+   "siege",
+   "famine"
+  ],
+  "door_kinds": [
+   "front",
+   "back",
+   "internal",
+   "stair",
+   "hatch"
+  ],
+  "light_kinds": [
+   "hearth",
+   "candle",
+   "lamp_hung",
+   "sconce",
+   "window",
+   "brazier",
+   "oven",
+   "forge",
+   "lantern"
+  ],
+  "hung_light": "lamp_hung",
+  "loot_kinds": [
+   "chest",
+   "strongbox",
+   "stash",
+   "hidden",
+   "shelf",
+   "loose",
+   "till",
+   "offering"
+  ]
+ },
  "coverage": {
   "blueprints_min": 40,
   "home_wealth": [
