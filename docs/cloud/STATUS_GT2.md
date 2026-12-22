@@ -6,7 +6,9 @@
 | runner | - | - | 1 core run at a time, 3 parallel jobs, own XDG_DATA_HOME each; toolchain built (b033b701), realm_voxel for prod-look built | - | - |
 | answered | claude/trial-stage3 | b033b701 | RES_1222_075632_lead_core.md: 188/193, 3 fail also on base ae62fb98 (crime_chain, phase_r0_ui_triage, ai_round_three timing), 2 load-flaky (rig fp_view, valley_site_dungeon_mount SM8) | 0 SCRIPT ERROR | test_ai_round_three R3-PERF-02 numbers on Windows |
 | answered | claude/trial-stage3 | 295bef01 | RES_1222_094000_lead_core.md: 186/194; NEW config_validator G01 pin (prod-weapons pref); base failures as before; valley_mounts + ai_round_three timing; valley_site_dungeon_mount SM8 flaky | 0 SCRIPT ERROR | valley_mounts ridden-horse tick and ai_round_three numbers on Windows |
-| running | claude/prod-look | 3dbbd2ac | core + overhaul of REQ_1222_083226_look -> RES_1222_083226_look_core.md | - | - |
+| running | claude/trial-stage3 | d6028e77 | core of REQ_1222_110734_lead -> RES_1222_110734_lead_core.md (playtest build waits) | - | - |
+| queued | claude/prod-look | 5f16e72f | core + overhaul of REQ_1222_110443_look (083226 and 100958 superseded) | - | - |
+| queued | claude/prod-perf-graphics | ca4b03e9 | core of REQ_1222_100708_perf-town2 | - | - |
 | answered | - | - | 083432_perf core and 090315_look core: pointer to 094000_lead core (INBOX order) | - | - |
 
 ## Log
@@ -24,3 +26,5 @@
 - heartbeat 2026-12-22 11:24 UTC (094000_lead core 159/193)
 - 2026-12-22 12:05 UTC: RES_1222_094000_lead_core.md final. Started core of 083226_look (prod-look 3dbbd2ac), overhaul part after.
 - heartbeat 2026-12-22 12:05 UTC
+- 2026-12-22 12:20 UTC: INBOX 06:20 ET read. Stopped 083226_look core at 40/193 (1 fail: test_landmarks_dry); started core of 110734_lead (trial-stage3 d6028e77). 083226_look and 100958_look core answered as superseded by 110443_look. Then 100708_perf-town2.
+- heartbeat 2026-12-22 12:20 UTC

@@ -1,0 +1,2 @@
+# Result 1222_083226_look, core + overhaul part (GT2)
+Superseded, not run to the end: claude/prod-look has newer requests with core + overhaul (100958_look on d3a678f1, then 110443_look on 5f16e72f). Per CLOUD_BRIEF_GT2 GT2 runs only the newest, 110443_look; see RES_1222_110443_look_core.md. (A core run on 3dbbd2ac was started twice and stopped for lead requests; the 40 suites done had 1 fail, test_landmarks_dry, to be checked on 5f16e72f.)
