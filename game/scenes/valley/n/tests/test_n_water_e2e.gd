@@ -446,16 +446,7 @@ func _saddle(lv: LivingValley) -> void:
 	# A man stands in the lane, out before the gate (the yard's own straw man is fenced in: nobody can ride at him). Walk her out
 	# west, then gallop back at him: a couched lance.
 	var man_x := dpos.x - 12.0
-	for k in 14:
-		var stop := _in_the_lane(lv, dpos.x - 9.0 - k, lane_z)
-		if stop == "":
-			man_x = dpos.x - 9.0 - k
-			break
-		print("    (no room for him at x %.0f: %s)" % [dpos.x - 9.0 - k, stop])
-	var man := enc.spawn_battle_fighter({"id": "lane_man", "display_name": "", "kind": "bandit", "faction": "wild_highwaymen", "role": &"bandit", "gear_kit": &"outlaw",
-		"archetype": "falchion", "material_tier": "iron", "shield_kind": "", "armor_dr": 0.1, "impact_material": "flesh", "hp": 900.0, "poise": 900.0, "attack_damage": 0.1, "attack_poise": 0.1,
-		"windup_sec": 30.0, "active_sec": 0.15, "recover_sec": 0.6, "guard_break": false, "move_speed": 0.0, "hostile": false, "pos": lv.world.ground_point(man_x, lane_z) if lv.world.has_method(&"ground_point") else Vector3(man_x, float(lv.world.ground_y_at(man_x, lane_z)), lane_z),
-		"patrol_points": [Vector3(man_x, dpos.y, lane_z)], "person_seed": 77, "loot_index": 0, "with_trail": false, "side": "b", "friendly": false, "brain_id": "bandit_skirmisher"})
+	var man := _spawn_man(lv, "lane_man", man_x, lane_z)
 	_ok("SADDLE", "a man stands in the lane", not man.is_empty())
 	dpos = man["pos"]
 	_man = man
@@ -508,6 +499,23 @@ func _saddle(lv: LivingValley) -> void:
 	# Turn her to the straw man at a walk and strike: a swing from the saddle, with the spear and with a sword.
 	await _seconds(1.5)
 	_film_at(dpos, "")
+	# For the cuts another man, on open ground: she passes him close by on either side (the smithy fills the lane by now).
+	var open := Vector2.INF
+	var near := Vector2(dpos.x, dpos.z)
+	for k in 700:
+		var at := near + Vector2.from_angle(k * 2.4) * (8.0 + sqrt(float(k)) * 2.2)
+		if absf(float(lv.world.ground_y_at(at.x - 7.0, at.y)) - float(lv.world.ground_y_at(at.x + 7.0, at.y))) < 1.2 and _in_the_lane(lv, at.x, at.y) == "":
+			open = at
+			break
+	_ok("SADDLE", "there is open ground to ride by a man on", open != Vector2.INF, "%s, he fell at %s" % [open, near])
+	if open == Vector2.INF:
+		return
+	_man = _spawn_man(lv, "field_man", open.x, open.y)
+	_lane_z = open.y
+	lv.world.teleport_player(lv.player_actor, Vector3(open.x - 9.0, float(lv.world.ground_y_at(open.x - 9.0, open.y)), open.y))
+	hb.place(Vector3(open.x - 9.0, 0.0, open.y), PI * 0.5)
+	dpos = _man["pos"]
+	await _seconds(1.0)
 	for row: Array in [["ash_spear", -1.0], ["arming_sword", -1.0], ["arming_sword", 1.0]]:
 		await _lend(lv, row[0])
 		_touch = INF
@@ -557,6 +565,7 @@ func _film_at(dpos: Vector3, name: String) -> void:
 	_film.render_target_update_mode = SubViewport.UPDATE_ALWAYS if name != "" else SubViewport.UPDATE_DISABLED
 
 
+var _lane_z := 0.0
 var _man := {}                     # the man in the lane
 var _t := 0.0                     # (members: a lambda has only copies of its function's own)
 var _hit := false
@@ -582,7 +591,7 @@ func _cut_from_the_saddle(lv: LivingValley, vs: ValleySaddle, hb: HorseBody, dpo
 		# left hand is at (way.y, -way.x)).
 		if not pass_by:
 			pass_by = off.length() > 6.5 or (hb.refusal != &"" and off.length() > 4.0)
-			_look(lv, Vector2(him.x + (11.0 if at.x > him.x else -11.0), YARD_GATE_Z) - at)       # (the lane is open, its sides are walls)
+			_look(lv, Vector2(him.x + (11.0 if at.x > him.x else -11.0), _lane_z) - at)       # (along the line that was found clear)
 		else:
 			_look(lv, him + Vector2(way.y, -way.x) * -side * 1.05 - at)
 			if ahead > 0.0 and off.length() < 2.4:
@@ -606,6 +615,13 @@ func _cut_from_the_saddle(lv: LivingValley, vs: ValleySaddle, hb: HorseBody, dpo
 	await _frames(4)
 	_film_at(dpos, "")
 	return _hit
+
+
+func _spawn_man(lv: LivingValley, id: String, x: float, z: float) -> Dictionary:
+	return lv.combat_encounters.spawn_battle_fighter({"id": id, "display_name": "", "kind": "bandit", "faction": "wild_highwaymen", "role": &"bandit", "gear_kit": &"outlaw",
+		"archetype": "falchion", "material_tier": "iron", "shield_kind": "", "armor_dr": 0.1, "impact_material": "flesh", "hp": 900.0, "poise": 900.0, "attack_damage": 0.1, "attack_poise": 0.1,
+		"windup_sec": 30.0, "active_sec": 0.15, "recover_sec": 0.6, "guard_break": false, "move_speed": 0.0, "hostile": false, "pos": lv.world.ground_point(x, z) if lv.world.has_method(&"ground_point") else Vector3(x, float(lv.world.ground_y_at(x, z)), z),
+		"patrol_points": [Vector3(x, float(lv.world.ground_y_at(x, z)), z)], "person_seed": 77, "loot_index": 0, "with_trail": false, "side": "b", "friendly": false, "brain_id": "bandit_skirmisher"})
 
 
 ## What stands in the way of riding by a man at (x, z) on either side of him, seven metres each way; "" when nothing does.
