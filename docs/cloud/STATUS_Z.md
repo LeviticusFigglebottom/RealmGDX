@@ -2,10 +2,10 @@
 
 **2026-12-22 16:45 UTC: new session started.** Shas of the Handoff checked against the repository: `cloud-z-all` fbef1350, `cloud-z-step34` 3a99b273 (contains cloud-z-all), `prod-motion-roads` f6bc2139, `fix-prop-solids` 1418de3a, `cloud-y-country` b4895b9e all match.
 
-### This session, now (~17:25 UTC)
+### This session, now (17:05 UTC)
 | Branch | Sha | State |
 | --- | --- | --- |
-| `claude/cloud-z-step34` (candidate: **build on this one**) | `3adb1755` | the old candidate + the valley's defeat draws from `RealmRng` (V5's raw RNG). Toolchain building; then the caches are rebaked and the core profile runs in shards |
+| `claude/cloud-z-step34` (candidate: **build on this one**) | `42ccc890` | the old candidate + the shipped caches rebaked + the valley's defeat draws from `RealmRng` (V5's raw RNG). data_tools_ci green (rc 0). **The core profile is running on it** (298 rows, 3 shards) |
 | `claude/cloud-z-next` (the batch after it) | see branch | candidate + `prod-motion-roads` f6bc2139, `fix-prop-solids` 1418de3a, `cloud-y-country` b4895b9e, `cloud-t-controls` cf13aeba, `cloud-w-fix-forge` b1ee0f82. **WIP: merged, lints green, no Godot suite run yet** |
 | `claude/cloud-z-fix-audit2` | WIP | the lead's 09:55 ET items 2-3 and QA audit 2 items 2-5 (trips, a 15:00 start, the shrine, first hour) |
 
