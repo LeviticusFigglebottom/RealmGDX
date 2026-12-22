@@ -53,24 +53,24 @@
   },
   {
    "id": "three_crowns",
-   "label": "Sit in at Three Crowns (stake 20, pays 48)",
-   "hint": "A card game for four: three crowns in your hand takes the table. You win about three hands in eight; the house takes a cut of every pot.",
+   "label": "Sit in at Three Crowns (stake 20, pays 50)",
+   "hint": "A card game for four: three crowns in your hand takes the table. You take about one hand in three; the house takes a cut of every pot.",
    "cost": 20,
-   "chance": {"p": 0.38, "friend_bp": 0,
-    "win": [{"coin": 48}, {"fame": 1}],
+   "chance": {"p": 0.35, "friend_bp": 0,
+    "win": [{"coin": 50}, {"fame": 1}],
     "lose": [{"tire": 15.0}],
     "win_text": "Crown, crown... crown. The table groans. A grain merchant throws his cards at the wall and you rake in the pot.",
     "lose_text": "A sailor lays down three crowns, grinning gap-toothed. Your twenty copper buys him a round."}
   },
   {
    "id": "long_pot",
-   "label": "Buy a throw at the Long Pot (5 copper, the pot pays 80)",
-   "hint": "Three sixes in one throw takes the whole week's pot. One throw in fourteen or so does it; most just feed the pot.",
+   "label": "Buy a throw at the Long Pot (5 copper, the pot pays 70)",
+   "hint": "Three sixes in one throw takes the whole week's pot. One throw in seventeen or so does it; most just feed the pot.",
    "cost": 5,
-   "chance": {"p": 0.07, "friend_bp": 0,
-    "win": [{"coin": 80}, {"fame": 4}, {"rumour": true}],
+   "chance": {"p": 0.06, "friend_bp": 0,
+    "win": [{"coin": 70}, {"fame": 4}, {"rumour": true}],
     "lose": [],
-    "win_text": "Six. Six. The room goes silent. SIX! The house roars, the bell is rung, and eighty copper is counted out into your hands. Everyone wants to buy you a drink.",
+    "win_text": "Six. Six. The room goes silent. SIX! The house roars, the bell is rung, and seventy copper is counted out into your hands. Everyone wants to buy you a drink.",
     "lose_text": "The dice tumble and stop short of glory. The pot grows by five copper."}
   },
   {
