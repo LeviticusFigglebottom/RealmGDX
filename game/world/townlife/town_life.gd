@@ -27,7 +27,7 @@ var _lv: Node = null
 
 
 func _init() -> void:
-	pass
+	TownParts.register_all(self)
 
 
 ## A part's handler (arena, bank, own): an Object with `handle(tl, lv, biz, act, ctx) -> {ok, text, effects}`.
@@ -223,6 +223,14 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	return out
 
 
+## Each part's handler that lives on the frame (bells, a bank's due loans, a business's takings) has `tick(tl, lv, dt)`.
+func on_valley_tick(lv: Node, dt: float) -> void:
+	for hn: String in handlers.keys():
+		var h: Object = handlers[hn]
+		if h.has_method(&"tick"):
+			h.call(&"tick", self, lv, dt)
+
+
 func interact_prompt(lv: Node, t: Dictionary) -> String:
 	var b := _biz_of_target(lv, t)
 	if b.is_empty():
@@ -306,6 +314,10 @@ func _present_main(lv: Node, extra: String) -> Dictionary:
 			if cost > 0:
 				label += " (%d %s)" % [cost, String(TownCatalog.top().get("money_word", ""))]
 			choices.append({"id": "act:" + String(a["id"]), "text": label, "enabled": bool(e["enabled"]), "hint": String(a.get("hint", ""))})
+	for hn: String in handlers.keys():
+		var h: Object = handlers[hn]
+		if h.has_method(&"extra_choices"):
+			choices.append_array(h.call(&"extra_choices", self, lv, b, st) as Array)
 	choices.append({"id": "leave", "text": TownCatalog.word("leave"), "enabled": true, "hint": ""})
 	var state_w := TownCatalog.word("state_banned" if banned(st) else ("state_open" if open else "state_closed"))
 	var hv := v.duplicate()

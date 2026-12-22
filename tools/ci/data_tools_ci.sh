@@ -43,6 +43,8 @@
 #                                       shipped programmes and blueprints lint clean
 #  (25) interior_blueprints tests + check  settlement room blueprints (docs/cloud/s/INTERIORS.md): rules I01-I12,
 #                                       planted faults, and the GDScript parity fixture is current
+#  (26) town_life tests + check         the business catalogue (docs/cloud/ct/TOWN_LIFE.md): rules C01-C12,
+#                                       planted faults, and the lane's coverage floor (--min-kinds)
 # Each pytest suite runs in its own invocation because the tools' tests/conftest.py files clash.
 # Every gate runs even if an earlier one failed; the script exits 1 if any gate failed.
 #
@@ -281,6 +283,8 @@ gate "dungeon_blueprints tests (planted faults B01-B10)"           pytest_suite 
 gate "dungeon_blueprints lint (programmes and room blueprints)"    $PY -I -B tools/dungeon_blueprints/blueprint_lint.py --root "$ROOT" --report "$OUT/dungeon_blueprints.md"
 gate "interior_blueprints tests (planted faults I01-I12)"          pytest_suite tools/interior_blueprints/tests
 gate "interior_blueprints --check (rules I01-I12, parity fixture)" $PY -I -B tools/interior_blueprints/interior_lint.py --check --json "$OUT/interior_blueprints.json"
+gate "town_life tests (planted faults C01-C12)"                    pytest_suite tools/town_life/tests
+gate "town_life --check (rules C01-C12, coverage floor)"            $PY -I -B tools/town_life/town_lint.py --check --min-kinds 1
 gate "ai_schedules tests"                                         pytest_suite tools/ai_schedules/tests
 gate "ai_schedules check"                                         $PY -I -B tools/ai_schedules/schedules.py check
 gate "ai_combat tests"                                            pytest_suite tools/ai_combat/tests

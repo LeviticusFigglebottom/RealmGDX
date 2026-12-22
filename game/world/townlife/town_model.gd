@@ -58,18 +58,28 @@ static func plan_town(seed: int, town: Dictionary) -> Array:
 				pick = b
 				break
 		if pick.is_empty() and bool(TownCatalog.kind(kid).get("frontage", false)):
-			var fr: Array = top.get("frontage_types", []) as Array
-			for b_v: Variant in bs:
-				var b: Dictionary = b_v
-				if not used_b.has(String(b.get("id", ""))) and String(b.get("type", "")) in fr:
-					pick = b
-					break
+			pick = _frontage(bs, used_b, top.get("frontage_types", []) as Array, TownCatalog.kind(kid).get("districts", []) as Array)
 		if pick.is_empty():
 			continue
 		used_b[String(pick.get("id", ""))] = true
 		out.append(_make(seed, town, kid, out.size(), String(pick.get("id", "")), pick.get("pos", Vector3.ZERO)))
 		have[kid] = true
 	return out
+
+
+## A free frontage building for a kind with no building of its own type: the first of `fr`'s types (in that order of
+## preference) standing in one of the kind's `districts`, else anywhere.
+static func _frontage(bs: Array, used_b: Dictionary, fr: Array, districts: Array) -> Dictionary:
+	for pass_i in 2:
+		for t_v: Variant in fr:
+			for b_v: Variant in bs:
+				var b: Dictionary = b_v
+				if used_b.has(String(b.get("id", ""))) or String(b.get("type", "")) != String(t_v):
+					continue
+				if pass_i == 0 and not districts.is_empty() and not (String(b.get("district", "")) in districts):
+					continue
+				return b
+	return {}
 
 
 ## Whether `town` may have kind `id`: its tier, its wealth, its trades and its facts (the Chronicle's reasons), then a
