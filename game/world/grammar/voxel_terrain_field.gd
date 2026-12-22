@@ -660,7 +660,7 @@ func _prepare_road_beds() -> void:
 					hs[k] = lerpf(hs[k], ValleyLandscapeBuilder.BRIDGE_END_Y, 1.0 - _sstep(9.0, 17.0, west - poly[k].x))
 		# The switchback under the crag rose 0.47 m in a metre: a horse stopped on it. No steeper than a cart climbs; what is cut off
 		# at its head is filled in at its foot.
-		if rid == "south_watchtower_switchback":
+		if rid == "south_watchtower_switchback":      # theme-lint: ok (road id)
 			for _pass in 400:
 				var most := 0.0
 				for k in poly.size() - 1:
