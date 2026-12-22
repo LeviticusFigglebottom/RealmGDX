@@ -1581,7 +1581,7 @@ static func _load(rel: String) -> Dictionary:
 static func _load_locked(rel: String) -> Dictionary:
 	if _data_cache.has(rel):
 		return _data_cache[rel]
-	var path := data_dir().path_join(rel)
+	var path := DataRoot.biome_file(data_dir().path_join(rel))
 	var d := {}
 	var layered := DataPacks.overlaid_rel(path)
 	if layered != "":

@@ -217,6 +217,7 @@ void vertex() {
 		s *= 1.0 - smoothstep(life - (form == 7 ? 2.5 : 0.5), life, t + r.y * 0.2);
 	}
 
+	s = max(s, 0.0);           // (the body outlives its cubes)
 	// moving cubes stretch along their way; standing ones keep the grid
 	vec3 q = VERTEX;
 	if (form == 4 || form == 5 || form == 7) {

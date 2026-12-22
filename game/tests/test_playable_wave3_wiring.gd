@@ -147,7 +147,7 @@ func _run() -> void:
 	_check(
 		total_507 == 507
 		and int(ch_counts.get("architecture", 0)) == 132
-		and int(ch_counts.get("biomes", 0)) == _biome_n()
+		and int(ch_counts.get("biomes", 0)) == 37
 		and int(ch_counts.get("wildlife", 0)) == 203
 		and int(ch_counts.get("heraldry", 0)) == 9
 		and int(ch_counts.get("arcana", 0)) == 38
@@ -241,7 +241,7 @@ func _run() -> void:
 	var cmd_sc_auto := orch.dev_console.run_command("soundscape auto")
 	_check(
 		bool(cmd_sc_status.get("ok", false))
-		and int((cmd_sc_status.get("data", {}) as Dictionary).get("biome_count", 0)) == _biome_n()
+		and int((cmd_sc_status.get("data", {}) as Dictionary).get("biome_count", 0)) == 37
 		and bool(cmd_sc_biome.get("ok", false))
 		and bool(cmd_sc_auto.get("ok", false)),
 		"2G. DevConsole `soundscape [status|biome|preset|auto]` spans all 37 canonical biomes"
@@ -299,7 +299,7 @@ func _run() -> void:
 	_check(
 		bool(cmd_cx_st.get("ok", false)) and cx_total >= 490
 		and bool(cmd_cx_sr.get("ok", false)) and cx_matches >= 1
-		and bool(cmd_cx_ch.get("ok", false)) and int((cmd_cx_ch.get("data", {}) as Dictionary).get("count", 0)) == _biome_n()
+		and bool(cmd_cx_ch.get("ok", false)) and int((cmd_cx_ch.get("data", {}) as Dictionary).get("count", 0)) == 37
 		and bool(cmd_cx_sk.get("ok", false)) and String((cmd_cx_sk.get("data", {}) as Dictionary).get("skin", "")) == "imperial",
 		"3A. DevConsole `codex [status|search|chapter|skin]` works live inside LivingValley",
 		"total=%d matches=%d" % [cx_total, cx_matches]
@@ -407,7 +407,7 @@ func _run() -> void:
 	)
 	_check(
 		bool(r_fau.get("ok", false)) and bool(r_fau_b.get("ok", false)) and bool(r_fau_h.get("ok", false))
-		and int(((r_fau.get("data", {}) as Dictionary).get("summary", {}) as Dictionary).get("biome_count", 0)) == _biome_n(),
+		and int(((r_fau.get("data", {}) as Dictionary).get("summary", {}) as Dictionary).get("biome_count", 0)) == 37,
 		"5C. DevConsole `fauna`, `fauna biome alpine` & `fauna herds` inspect 37-biome ecology"
 	)
 	_check(
@@ -533,9 +533,3 @@ func _run() -> void:
 		quit(1)
 		return
 	quit(0)
-
-
-## How many biomes the catalogue lists (data/biomes/_index.json): every system must know each of them, however many there are.
-static func _biome_n() -> int:
-	var idx: Variant = DataRoot.load_json("biomes/_index.json")
-	return maxi(37, ((idx as Dictionary).get("biomes", []) as Array).size() if idx is Dictionary else 0)

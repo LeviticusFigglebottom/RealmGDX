@@ -45,7 +45,7 @@
     "route": "New journey: time of day and quality at the first frame"
   },
   {
-    "how": "{ \"ok\": true, \"path\": \"C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/saves2/world-0000000000000001/quick.rlmsav\", \"format_version\": 3, \"theme_id\": \"fant",
+    "how": "{ \"ok\": true, \"path\": \"C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/saves2/world-0000000000000001/quick.rlmsav\", \"format_version\": 3, \"theme_id\": \"fant",
     "ok": true,
     "route": "Valley -> quick save"
   },

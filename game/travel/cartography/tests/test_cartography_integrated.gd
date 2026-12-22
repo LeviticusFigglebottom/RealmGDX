@@ -3,7 +3,7 @@ extends SceneTree
 ## Landmark Sketching & Trade-Map Selling (`game/travel/cartography/`).
 ##
 ## Run TWICE for 100% bit-identical SHA-256 DETERMINISTIC_DIGEST:
-##   C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe --headless --path game --script res://travel/cartography/tests/test_cartography_integrated.gd
+##   godot --headless --path game --script res://travel/cartography/tests/test_cartography_integrated.gd
 
 const LOT_MARGIN := 8
 const WORLD_SEED := 7171717171717171  # > 2^52, exercises lossless $i64
@@ -184,7 +184,7 @@ func _gate_c2_chronicle_world_and_sight_radius_physics() -> void:
 
 	_check(bool(sync_res["ok"]) and bool(sync_res["chronicle_bound"]) \
 			and int(sync_res["total_cells"]) == 4096 \
-			and int(sync_res["biomes_catalog_count"]) == _biome_n() \
+			and int(sync_res["biomes_catalog_count"]) == 37 \
 			and int(sync_res["pois_catalog_count"]) == 88 \
 			and int(sync_res["settlement_count"]) >= 4 \
 			and int(sync_res["landmark_count"]) >= 16,
@@ -821,9 +821,3 @@ func _check_mesh(b: Dictionary) -> Dictionary:
 		if m != null:
 			surfs += m.get_surface_count()
 	return {"ok": surfs > 0, "surfaces": surfs, "chunks": chunks.size()}
-
-
-## How many biomes the catalogue lists (data/biomes/_index.json): every system must know each of them, however many there are.
-static func _biome_n() -> int:
-	var idx: Variant = DataRoot.load_json("biomes/_index.json")
-	return maxi(37, ((idx as Dictionary).get("biomes", []) as Array).size() if idx is Dictionary else 0)

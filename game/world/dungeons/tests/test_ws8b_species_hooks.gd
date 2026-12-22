@@ -38,6 +38,21 @@ static func _swing(best: DungeonBestiary, hero: RigActor, rec: Dictionary, famil
 	}, hero.global_position, SLOT)
 
 
+## A place to stand about a metre from it with a clear line to it. (He used to be put a metre east whatever was there: the
+## first skeleton of this seed lies 0.9 m from a wall, so he stood in the stone and struck out of it.)
+func _beside(best: DungeonBestiary, main: Dictionary, rec: Dictionary) -> Vector3:
+	var at := Vector3(rec.cell)
+	var out := at + Vector3(16, 0, 0)
+	var bd := INF
+	for c_v: Variant in main.reach:
+		var c := Vector3(c_v as Vector3i)
+		var d := absf(Vector2(c.x - at.x, c.z - at.z).length() - 16.0)
+		if d < bd and absf(c.y - at.y) <= 3.0 and not best.wall_between(at, c):
+			bd = d
+			out = c
+	return best.cell_to_world(out)
+
+
 static func _kill(best: DungeonBestiary, hero: RigActor, rec: Dictionary, family: String) -> bool:
 	for _i in 30:
 		if bool(_swing(best, hero, rec, family, 30.0).get("defeated", false)):
@@ -68,7 +83,7 @@ func _run() -> void:
 	b1.notice.connect(func(t: String) -> void: notices.append(t))
 	var sk: Dictionary = Rig.first(b1, "skeleton")
 	Rig.freeze_others(b1, [String(sk.id)])
-	hero.global_position = b1.cell_to_world(sk.cell) + Vector3(1.0, 0.0, 0.0)
+	hero.global_position = _beside(b1, main, sk)
 	var killed := _kill(b1, hero, sk, "blade")
 	var rise_s := float(sk.rise_s)
 	var pending := float(sk.rise_at) >= 0.0
@@ -97,7 +112,7 @@ func _run() -> void:
 	var b2 := Rig.bestiary(holder, main)
 	var sk2: Dictionary = Rig.first(b2, "skeleton")
 	Rig.freeze_others(b2, [String(sk2.id)])
-	hero.global_position = b2.cell_to_world(sk2.cell) + Vector3(1.0, 0.0, 0.0)
+	hero.global_position = _beside(b2, main, sk2)
 	var k2 := _kill(b2, hero, sk2, "blunt")
 	_wait(b2, 25.0)
 	_ok("S2", k2 and not bool(sk2.alive) and bool(sk2.bones_broken),
@@ -109,7 +124,7 @@ func _run() -> void:
 	var burned := {}
 	if not sk3.is_empty():
 		Rig.freeze_others(b2, [String(sk3.id)])
-		hero.global_position = b2.cell_to_world(sk3.cell) + Vector3(1.0, 0.0, 0.0)
+		hero.global_position = _beside(b2, main, sk3)
 		_kill(b2, hero, sk3, "blade")
 		_wait(b2, 5.0)
 		smashed = _swing(b2, hero, sk3, "blunt", 20.0)
@@ -119,7 +134,7 @@ func _run() -> void:
 	var b3 := Rig.bestiary(holder, main)
 	var sk4: Dictionary = Rig.first(b3, "skeleton")
 	Rig.freeze_others(b3, [String(sk4.id)])
-	hero.global_position = b3.cell_to_world(sk4.cell) + Vector3(1.0, 0.0, 0.0)
+	hero.global_position = _beside(b3, main, sk4)
 	b3.tick_combat(0.05, Rig.rows(hero))
 	_kill(b3, hero, sk4, "blade")
 	_wait(b3, 3.0)

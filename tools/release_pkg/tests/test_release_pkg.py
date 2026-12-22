@@ -337,8 +337,8 @@ def _assert_release_kit_hygiene(path: Path, content: str) -> None:
             assert not rx.search(line), f"{path.name}:{lineno} matched {pat_name}: {line!r}"
         for pat_name, rx in vrr.SECRET_PATTERNS:
             assert not rx.search(line), f"{path.name}:{lineno} matched {pat_name}: {line!r}"
-    assert "C:\\Users\\Aaron" not in content
-    assert "C:/Users/Aaron" not in content
+    assert "C:\\Users\\" not in content
+    assert "C:/Users/" not in content
 
 
 def test_build_windows_release_script_exists_and_clean() -> None:
@@ -540,7 +540,7 @@ def test_exported_exe_smoke_script_exists_and_clean() -> None:
         "--check-boot",
         "REALM_LAUNCHER_BOOT_CHECK",
         "input=131/131",
-        "prefs=43",
+        "prefs=44",
         "--quit-after",
         "valley",
         "inn",

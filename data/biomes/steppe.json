@@ -14,7 +14,7 @@
   "placement": {
     "temperature_c": [4, 16],
     "rainfall": [0.2, 0.45],
-    "elevation_m": [0, 800],
+    "elevation_m": [50, 800],
     "slope_max": 0.3,
     "coast": "any",
     "river": "any",

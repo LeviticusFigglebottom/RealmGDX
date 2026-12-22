@@ -2826,6 +2826,27 @@
    ]
   },
   {
+   "id": "world.region_registry",
+   "match": "world/region_registry.json",
+   "collections": [
+    {
+     "path": "add",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "name",
+      "family"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "world.region_biome",
+   "match": "world/region_biomes/*.json",
+   "collections": []
+  },
+  {
    "id": "world.region_names",
    "match": "world/region_names.json",
    "collections": []
