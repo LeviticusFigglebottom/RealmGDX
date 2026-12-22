@@ -40,7 +40,7 @@ test_barrow_end    [PASS] BE8 BE5
 
 BE1, BE6 and BE7 are red in all five runs with the same numbers, BM2, BM3 and BM4 in all three: no chance and no load.
 
-## The other suites (22:51 UTC, 10 of 28 runs)
+## The other suites (22:56 UTC, 13 of 28 runs)
 | suite | verdict | seconds | peak GB |
 |---|---|---|---|
 | test_key_as_told | PASS | 151 | 2.5 |
@@ -53,6 +53,9 @@ BE1, BE6 and BE7 are red in all five runs with the same numbers, BM2, BM3 and BM
 | test_settlement_reasons | PASS | 298 | 2.6 |
 | test_region_entrances | PASS | 635 | 3.6 |
 | test_living_valley_integrated | PASS | 514 | 3.2 |
+| test_ui_safe_zone | PASS | 46 | 1.9 |
+| test_valley_mounts | **red** (rc=1) | 215 | 3.0 |
+| test_way_back+ledge | **red** (rc=1) | 58 | 1.7 |
 
 test_live_play_fixes_b:
 ```
@@ -68,6 +71,16 @@ FAIL the old save: its own ground
 FAIL saved again and loaded: its own ground
 FAIL and stands on the old ground
 SUMMARY 3 FAILED
+```
+
+test_valley_mounts:
+```
+  [FAIL] PERF :: a ridden horse tick costs under 100 us in the valley, a standing one under 10 us — ridden 101.5 us, idle 5.3 us, live average 235.2 us
+```
+
+test_way_back+ledge:
+```
+  [FAIL] WB1 the barrow: 2 built, 351243 cells, a way back from each -- NOT: seed 4001 level 0: 185379 cells without a way back, one at (573, 40, 576); walk clean true
 ```
 
 SCRIPT ERROR 0

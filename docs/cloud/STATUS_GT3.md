@@ -57,8 +57,9 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 ## Now
 | part | branch | commit | state | gates | PC must look at |
 |---|---|---|---|---|---|
-| running, first | claude/prod-dungeon-ends | 073d6f85 | 220425_dungeons, playtest blocker | - | - |
-| part | claude/prod-home-land | bf8dbfa4 | 201004_homeland: all rows done; matter_perf, valley_mounts, resident_lod green alone | SM14 to repeat alone | - |
+| answered | claude/prod-dungeon-ends | 924cbb6b | 222654_dungeons | home_land red (old save's ground), all else green | - |
+| running | claude/prod-dungeon-ends | 073d6f85, 924cbb6b | 220425_dungeons, 13 of 28 | live_play_fixes_b red (base too) | - |
+| part | claude/prod-home-land | bf8dbfa4 | 201004_homeland: all rows done | SM14 to repeat alone | - |
 | later | claude/prod-roost | 66a0541c | 192747: site_dungeon_play, 11 kinds left | 2 kinds green | - |
 | later | claude/trial-stage3 | 4822f529 | slow suites | - | - |
 
@@ -147,3 +148,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-22 21:56 UTC: 212222_weapons-prompt final, all six green (GT4's valley_mounts run settles PERF). Homeland: matter_perf and region_valley_build green alone; four suites to repeat alone.
 - 2026-12-22 22:04 UTC: GT3 takes 1222_220425_dungeons (PLAYTEST BLOCKER, prod-dungeon-ends 073d6f85) before everything else, in its order. GT4: please leave it.
 - 2026-12-22 22:27 UTC: GT3 takes 1222_222654_dungeons (prod-dungeon-ends 924cbb6b), first; the rest of 220425 goes on on 073d6f85 after it, without what 222654 repeats. GT4: please leave both.
+- 2026-12-22 22:56 UTC: 222654_dungeons final: 5 suites green, 9 plants caught; test_home_land red on prod-dungeon-ends, green on 950e90a4 (the barrow's stair is cut into old journeys' ground too). The rest of 220425 runs on 924cbb6b.

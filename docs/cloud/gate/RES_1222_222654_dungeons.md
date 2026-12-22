@@ -1,4 +1,4 @@
-# Result 1222_222654_dungeons (part, 22:42 UTC, by GT3)
+# Result 1222_222654_dungeons (final, 22:58 UTC, by GT3)
 - branch: claude/prod-dungeon-ends @ 924cbb6b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 3 other jobs beside; SCRIPT ERROR 0
 
 **test_barrow_mouth PASS 5 of 5; test_barrow_end PASS 9 of 9 (246 s).**
@@ -20,10 +20,10 @@ The houses and the hero of the old save are right. The cause, read from the code
 - What changed is the test (it saddles and rides the horse, walks 0.4 m further in, measures from another sill); the game's code for horse and stair is that of 073d6f85. A horse that was granted but never ridden still goes 92.94 m away over a save there; whether that matters is yours to say.
 - test_barrow_end: BE1 with nothing off, BE6 with 4 ways into the water and out of each, BE7 6 things after the load.
 - plant wall: BM2 red (4.09 m short), as it must be.
-- running: the other plants, test_dungeon_puzzles_integrated, test_orientation_live, test_living_valley_integrated.
+- **All 14 runs asked for are done: the 5 without a plant pass, the 9 plants are each caught.** test_home_land was run in addition.
 - From 220425, on the base trial-s4b 950e90a4: test_live_play_fixes_b is red there too (ONBOARD 280 of 220 px; ARCH 162 mesh surfaces of 120, here 165).
 
-## Every run on 924cbb6b (22:51 UTC, 14 of 15; a plant must be red)
+## Every run on 924cbb6b (22:56 UTC, 15 of 15; a plant must be red)
 | run | verdict | seconds | what is red |
 |---|---|---|---|
 | test_barrow_mouth | PASS | 332 |  |
@@ -40,5 +40,6 @@ The houses and the hero of the old save are right. The cause, read from the code
 | test_barrow_end, plant=leak | red, as it must be | 161 | [FAIL] BE7 a chest of 6: one out, his own in, 6; after a load 5, nothing on the floor (0 heaps) |
 | test_home_land | **RED** | 548 | FAIL the old save: its own ground <br> FAIL saved again and loaded: its own ground <br> FAIL and stands on the old ground |
 | test_orientation_live | PASS | 239 |  |
+| test_living_valley_integrated | PASS | 431 |  |
 
 SCRIPT ERROR 0
