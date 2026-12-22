@@ -212,7 +212,7 @@ func _say(lv: Node, line: String) -> void:
 
 static func _hours(m: int) -> String:
 	var h := int(ceil(float(m) / 60.0))
-	return "%d hour%s" % [h, "" if h == 1 else "s"]
+	return VoiceWords.count(h, "hour")
 
 
 func open_cell(lv: Node) -> Dictionary:
@@ -226,7 +226,7 @@ func open_cell(lv: Node) -> Dictionary:
 		held_n += int(held[g])
 	return _present(lv, "cell", {"title": "The Lock-up", "subtitle": "The road watch's checkpoint",
 		"body": "Stout posts and a barred gate. A guard leans on the checkpoint rail, in no hurry. You were %s." % String(sn.get("reason", "locked up")),
-		"facts": [{"k": "Time left", "v": _hours(left)}, {"k": "Held by the watch", "v": "%d thing%s from your pack" % [held_n, "" if held_n == 1 else "s"]}],
+		"facts": [{"k": "Time left", "v": _hours(left)}, {"k": "Held by the watch", "v": "%s from your pack" % VoiceWords.count(held_n, "thing")}],
 		"choices": [
 			{"id": "wait_hour", "text": "Wait an hour", "enabled": left > 0, "hint": "The day goes on outside the bars."},
 			{"id": "wait_out", "text": "Sit out the rest (%s)" % _hours(left), "enabled": left > 0, "hint": "Sleep on the straw until the guard unlocks the gate."},
@@ -403,7 +403,7 @@ func _check_release(lv: Node) -> void:
 	var n := int(r.get("items_back", 0))
 	for g: Variant in (r.get("held_inv", {}) as Dictionary).keys():
 		n += int(r.held_inv[g])
-	_say(lv, "The guard unlocks the gate. \"Time served. Here's your things.\" %d thing%s back in your pack." % [n, "" if n == 1 else "s"])
+	_say(lv, "The guard unlocks the gate. \"Time served. Here's your things.\" %s back in your pack." % VoiceWords.count(n, "thing"))
 
 
 func on_valley_tick(lv: Node, dt: float) -> void:
