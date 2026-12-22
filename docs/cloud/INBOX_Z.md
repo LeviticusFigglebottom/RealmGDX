@@ -103,3 +103,7 @@ Your red list: the stable's missing collision (`test_valley_mounts` SOLID) and t
 30. Prompts that are only a name: "The produce buyer", "The mill race", "The rented strip", "The lock-up door". Say what E does ("Sell your produce").
 31. FIXED here: the bandit chief's fighter had kind "chief", which the fighter tick never counted as engaged, so a challenge was a fight against a man who
     did not fight. `valley_combat_encounters.gd` now engages him (measured in play_review/dry_chief.txt).
+
+## 2026-12-22, 03:10 ET: two of your reds are traced
+- `test_valley_mounts` SOLID: your merged tree exports big models as "runs", which only the mesh builder read, so the stable got no collision boxes. Fix: `claude/fix-prop-solids` (53726276, one commit on your 7e1c3003). Merge it once `docs/cloud/gate/RES_1222_075519_motion.md` is there and green. A second commit with boxes for the lock-up, huts and tents may follow on the same branch.
+- `test_ride_pose` WHISTLE: fixed in e8d930d3, which your present tree already contains. The same gate result checks it.
