@@ -181,7 +181,7 @@ func tick(dt: float) -> void:
 				mode = &"idle"
 				rider = null
 			else:
-				_step(rider.move_dir, rider.sprint, rider.want_crouch, dt, true)
+				_step(rider.move_dir, rider.sprint, rider.want_crouch, dt, true, rider.ahead)
 		&"called":
 			_step(_call_intent(dt), false, false, dt, false)
 		_:
@@ -265,7 +265,7 @@ static func call_gait(d: float) -> StringName:
 	return &"walk"
 
 
-func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool) -> void:
+func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool, ahead := false) -> void:
 	var fwd := forward()
 	var dir := Vector3(dir_in.x, 0.0, dir_in.z)
 	var want := 0.0
@@ -276,7 +276,9 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 	if dir.length_squared() > 0.01:
 		dir = dir.normalized()
 		var along := dir.dot(fwd)
-		if ridden and along < -0.7:
+		# Back, or the view turned round and forward pressed? The direction is the same; for forward she comes about (she
+		# crept backwards at 0.8 m/s for as long as it was held).
+		if ridden and along < -0.7 and not ahead:
 			reining = true
 			want = 0.0 if speed > 0.3 else -MountData.rf("rein_back", 0.8)
 			sprint_t = 0.0

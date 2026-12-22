@@ -108,6 +108,8 @@ const CREATURE_VARIANTS := {"skeleton": [
 	["ragged", ["skeleton_rags", "skeleton_sword"], "peat", false],
 	["mailed", ["skeleton_mail", "skeleton_axe"], "tomb", true],
 ]}
+const SIDE_TURN := 0.62                  # rad the body turns to the side its blow comes from, wound up ...
+const SIDE_TIP := 0.24                   # ... and how far it tips over that way
 ## A species that wears another's looks, all in one coat: [whose looks, the coat].
 const VARIANTS_LIKE := {"skeleton_host": ["skeleton", "bare"]}
 ## Lane creatures (stage four): any other species the creature kit has a figure for is drawn as one crowd, its looks being
@@ -634,6 +636,7 @@ func get_lock_on_candidates(_slot: int = 0, _lockable_only := true) -> Array:
 			"max_poise": float(rec.max_poise),
 			"windup_frac": clampf(1.0 - float(rec.hold_t) / _cur_windup(rec), 0.0, 1.0) if winding else 0.0,
 			"windup_sec": _cur_windup(rec),
+			"swing": String(rec.get("side", "")) if winding else "",
 			"heavy": false,
 			"hostile": true,
 			"aggro": bool(rec.awake),
@@ -1046,6 +1049,8 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 	var st := String(res.get("state", "idle"))
 	if st == "telegraph":
 		rec.hold_t = float(rec.windup_s)    # the wind-up the player can read and answer
+		rec["blows"] = int(rec.get("blows", 0)) + 1
+		rec["side"] = OccupantBody.side_of(rec, int(rec.blows))      # bones and goblins cut from a side (&"" the others)
 		rec.swing_n = int(rec.swing_n) + 1
 		rec.windup_at = sim_time
 		# b-combat-sys: a monster that saw the player roll early holds its wind-up longer (ai_reactions delay).
@@ -1222,9 +1227,13 @@ func _blow(rec: Dictionary, target: RigActor, dmg: float, guard_break := false) 
 		swing = &"thrust", heavy = false, family = &"fist", kind = &"swing", style = &"simple", stance = &"guard",
 		from_back = behind, damage = dmg, dtype = "pierce" if String(rec.species) == "giant_spider" else "cut",
 		knock = 0.9, guard_break = guard_break, poise = 12.0 * (EncounterTuning.counter_poise_mult() if counter > 1.0 else 1.0),
-		riposte = false, clip_t = 0.0, counter = counter > 1.0,
+		riposte = false, clip_t = 0.0, counter = counter > 1.0, foe_id = String(rec.id),
 		attack_id = "%s_strike" % String(rec.species), attacker_name = String(rec.display_name),
 	}
+	var side := StringName(String(rec.get("side", "")))
+	if side != &"":
+		info["swing"] = side
+		info["sided"] = true
 	var hp_before := target.hp
 	var result := target.receive_hit(info)
 	base["result"] = String(result)
@@ -2606,6 +2615,18 @@ func _sync_crowds(dt: float) -> void:
 			clip = "run" if kit and float(rec.gait_mps) > RUN_MPS and crowd.has_clip("run") else "walk"
 		elif kit and not bool(rec.awake):
 			clip = String(rec.get("doing", "rest" if posmod(int(rec.uid), 3) != 1 else "feed"))
+		# A blow from a side (OccupantBody.side_of): wound up with the body turned and tipped to that side, square to him as it
+		# lands, and carried on past him.
+		var sgn := {&"right": -1.0, &"left": 1.0}.get(StringName(String(rec.get("side", ""))), 0.0) as float
+		var turn := 0.0
+		if sgn != 0.0 and clip == "rear":
+			turn = smoothstep(0.0, 0.5, phase)
+		elif sgn != 0.0 and clip == "strike":
+			turn = 1.0 - phase / STRIKE_LANDS if phase < STRIKE_LANDS else -0.7 * (phase - STRIKE_LANDS) / (1.0 - STRIKE_LANDS)
+		rec["turned"] = turn if clip in ["rear", "strike"] else lerpf(float(rec.get("turned", 0.0)), 0.0, 1.0 - exp(-dt * 7.0))
+		if absf(float(rec.turned)) > 0.001:
+			var way := sgn if sgn != 0.0 else signf(float(rec.turned))
+			basis = basis * Basis(Vector3.UP, SIDE_TURN * way * float(rec.turned)) * Basis(Vector3.BACK, SIDE_TIP * -way * float(rec.turned))
 		if lurking:
 			at.y += LURK_UP_M
 			basis = basis * Basis(Vector3.FORWARD, PI)      # clinging to the ceiling, belly up, until it drops
