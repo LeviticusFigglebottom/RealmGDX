@@ -43,16 +43,16 @@ Before is the base `80a2a866`, old_empire only:
 - 8 kinds in all, longest empty stretch 241 m, frame mean 16.2 ms / p95 28.8 ms
 - FAILS the bands: no life beside the road, and only 4 road kinds
 
-After is `claude/cloud-u-all` `5ed819da`, all six presets, all inside the bands:
+After is `claude/cloud-u-all` on z-all `3da67a6a`, all six presets, all inside the bands:
 
 | Preset | met/km | road | wayside | animals | Y encounters | kinds | evenness | longest empty m | frame ms mean / p95 | bands |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| old_empire | 29.2 | 16.3 | 5.1 | 6.3 | 1.4 | 29 | 0.86 | 223 | 11.4 / 33.7 | inside |
-| dark_age | 32.3 | 18.1 | 5.8 | 6.8 | 1.4 | 29 | 0.83 | 223 | 11.8 / 29.7 | inside |
-| free_cities | 28.9 | 14.8 | 5.6 | 7.0 | 1.4 | 30 | 0.86 | 223 | 11.9 / 30.6 | inside |
-| frontier_colonies | 30.1 | 16.5 | 6.0 | 6.1 | 1.4 | 31 | 0.85 | 223 | 11.1 / 35.9 | inside |
-| shattered_provinces | 35.0 | 21.9 | 5.2 | 6.6 | 1.3 | 23 | 0.77 | 223 | 11.6 / 36.0 | inside |
-| daggerfall_classic | 32.7 | 20.1 | 4.6 | 6.5 | 1.5 | 23 | 0.79 | 231 | 12.3 / 36.5 | inside |
+| old_empire | 30.0 | 16.2 | 5.1 | 7.1 | 1.4 | 30 | 0.85 | 223 | 11.4 / 34.5 | inside |
+| dark_age | 32.6 | 18.8 | 5.8 | 6.4 | 1.5 | 30 | 0.83 | 223 | 12.2 / 26.8 | inside |
+| free_cities | 28.6 | 14.6 | 5.6 | 7.0 | 1.4 | 30 | 0.85 | 218 | 12.3 / 27.3 | inside |
+| frontier_colonies | 31.1 | 16.7 | 6.0 | 6.9 | 1.5 | 31 | 0.85 | 223 | 11.2 / 34.1 | inside |
+| shattered_provinces | 35.6 | 22.1 | 5.2 | 7.0 | 1.3 | 23 | 0.77 | 223 | 11.9 / 30.2 | inside |
+| daggerfall_classic | 32.6 | 19.9 | 4.6 | 6.6 | 1.4 | 23 | 0.80 | 223 | 12.4 / 34.6 | inside |
 
 Results: 17/17 checks, 0 SCRIPT ERROR.
 
@@ -60,11 +60,12 @@ Results: 17/17 checks, 0 SCRIPT ERROR.
 
 - **Repeat meetings:** the valley has only 1.2 km of road, so the laps meet the same abstract parties again. The
   counts measure density along the road, not how many different people you meet.
-- **Caravans:** shattered_provinces and daggerfall_classic meet many Chronicle caravans (202 and 162 meetings). The
-  Chronicle has more caravans in transit there, and each stands at its true place on a road that is ridden over and
-  over. With a real region road this would be fewer, each met once.
-- **The longest empty stretch** is 223 m in every preset. It is the same quiet stretch each time (the far ends of the
-  quarry road and the switchback, which run past part 1's keep-outs), and it is inside the 250 m band.
+- **Caravans:** shattered_provinces and daggerfall_classic meet many Chronicle caravans (203 and 159 meetings),
+  likely because those Chronicles have more caravans in transit (not checked). Each caravan stands at its true place
+  on a road that is ridden over and over, so it is met on every lap. On a real region road it would be met once.
+- **The longest empty stretch** is 218-223 m in every preset, so it is likely the same piece of road each time.
+  Where it lies is not yet located: the harness does not log the place. It is inside the 250 m band, but only just,
+  and it is the next thing to look at.
 - **Region off only:** the ride does not run with `REALM_REGION=1`. Parts 1-3 build region roads (part 1) or read only
   the valley's (parts 2, 3), and no part has driven a region road end to end. That is the next step for this harness:
   `ride(preset, km)` with the region on, along the region plan's roads.
