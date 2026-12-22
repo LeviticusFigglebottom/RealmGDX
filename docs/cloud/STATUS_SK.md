@@ -1,5 +1,98 @@
 # STATUS SK (cloud lead SK: skill trees in the shape of Bannerlord)
 
+## Handoff
+
+**State in one line:** the lane's work is done and READY on `claude/cloud-sk-all` @
+`d187dcf9f5f66ba0bc135f2a5ae282aac372c181` (base: `origin/claude/cloud-z-all` @ `fbef13500456955f321c14ad296702b1aad2ab0b`,
+which contains `overhaul-integration`). Nothing is WIP. Merge `cloud-sk-all`; every part branch below is already in it.
+
+### Branches
+| Branch | Full sha | Base | State |
+| --- | --- | --- | --- |
+| `claude/cloud-sk-all` | `d187dcf9f5f66ba0bc135f2a5ae282aac372c181` | `cloud-u-all` f97d0ee9, then z-all and overhaul merged repeatedly (last z-all `fbef13500`) | **READY** (the one to merge) |
+| `claude/cloud-sk-trees` | `ade018c78b1b8dbf16f9c75d098f8da13772e0ec` | `cloud-u-all` f97d0ee9 | merged into all (engine, bridge, lint, model, bots; later work was done on all) |
+| `claude/cloud-sk-might` | `a5e250136c6edd12bcb3b12c712b7c86529796f2` | trees, then all | merged |
+| `claude/cloud-sk-finesse` | `077353bf3d3dae11bb4d71fef67b2477b6381d5a` | trees, then all | merged |
+| `claude/cloud-sk-grit` | `df7685ca6ed069d002f860d74d47b155374ad027` | trees | merged |
+| `claude/cloud-sk-wits` | `793a4772e7d3dd9a6067f2d70a1e2f386c667e76` | trees, then all | merged |
+| `claude/cloud-sk-presence` | `d3aaf045a24eb8a054a122adad51962f397fa6d8` | trees | merged |
+| `claude/cloud-sk-lore` | `03a2548998dda8441878756cddc4f03612d65bf0` | trees, then all | merged |
+
+### What exists (read `docs/cloud/sk/DESIGN.md` first)
+- Engine `game/progression/skill_book.gd` (`SkillBook`, GameSession subsystem `skill_book`, PLYR per slot): six
+  attributes over twenty skills, levels 0-300, learning limit `25 + 20A + 30F`, rate `(0.4 + 0.15A)(1 + 0.25F)` x taper,
+  x2 below 25, steps `30 + 3L + 0.05L^2`; ten tiers of two perks each (400 perks); bounded effect keys (`fx`); npc trees
+  (P8); retrain / lesson / read_book / rival_mult; change log; saves (`docs/SAVES.md` row).
+- Data: `data/progression/skill_trees/` (rules.json + one file per skill + bots.json), words in
+  `data/themes/{fantasy,prehistoric}/progression/skill_trees/`; registered for packs (`data/packs/registries.json`).
+- Bridge `game/scenes/valley/sk/valley_skill_book_life.gd` (ValleyLife provider `skill_book`): seeds the start once
+  (creator, older saves' weapon levels and smithing, take-overs by archetype; tiers the start opens are chosen side a),
+  WeaponSkills gate (`perk_gate`, `use_recorded`), felt weapon keys, notice budget (2 lines / 10 min), the choice card
+  after a night (only when a perk waits; points follow it), the drill-master's unlearning. Hook modules per attribute in
+  `game/scenes/valley/sk/hooks/` (learning by doing). Consumers: each key's file and function in `docs/cloud/sk/reach/*.md`.
+- Screen model `game/ui/models/skill_tree_model.gd` (`SkillTreeModel`) + `skilltree.*` keys in en_ui.json.
+
+### Proved, on `d187dcf9f`, with these commands (Linux headless; `G=$HOME/.cache/realmgdx-cloud/godot/godot` where HOME=/home/user)
+`XDG_DATA_HOME="$(mktemp -d)" $G --headless --path game --script res://tests/sk/<test>.gd`:
+test_sk_book 10/10, test_sk_bots 6/6, keys tests (might 12, finesse 9, grit 9, wits 31, presence 7, lore 16), test_sk_trees_live 11/11,
+test_sk_reach_player 8/8, test_sk_might 11/11, test_sk_finesse 12/12, test_sk_grit 12/12, test_sk_wits 13/13 (see faults),
+test_sk_presence 15/15, test_sk_lore 13/13, tests/life/test_life_skills 13/13. `bash tools/ci/data_tools_ci.sh` 80/80.
+Lints: skill_trees 0, theme = baseline 12978, l10n strict 0/0, key_usage 0, raw_rng 0, input_lint strict-raw 0,
+save_audit OK, fork_drift fresh, config_reach 0 errors, public_lint 0. All SK tests are registered in
+`tools/ci/run_godot_headless_ci.ps1`.
+
+### NOT proved
+- Nothing is GPU-verified (no frames rendered). The PC photo lists are in `docs/cloud/sk/REACH.md` and `reach/*.md`.
+- Bots are a model run (SkillBook + data), not 30 days of the walked valley; `xp_per_hour` is an assumption in bots.json.
+- Many perks are proven only at their consumer (keys tests), not live: listed per attribute in the reach docs.
+- Some live tests seed a level near a tier or top the purse up once (each says so in its header).
+- The full `run_godot_headless_ci.ps1 -Profile core` sweep was not run.
+
+### Known faults and suspicions
+- One `test_sk_wits` run on `d187dcf9f` crashed (signal 11 after "The caller thread can't call propagate_notification()";
+  a worker thread touching the tree): the rerun passed 13/13. Suspect the base's threaded voxel code (`gdx/` voxel_jobs,
+  thread_start, merged from overhaul), not SK. Watch for it in other long valley tests.
+- The K sheet (`CharacterInventoryModel.skill_cards`) still shows WeaponSkills' 0-100 levels and older perks; the tree's
+  levels differ. PC lane: draw `SkillTreeModel` instead.
+- By the Flagon about 4-5 m from the door the HUD's rest prompt can be empty in some spots (Z item 3 territory).
+
+### Next steps, in order
+1. Merge `claude/cloud-sk-all` into `cloud-z-all` (done when: z-all contains d187dcf9f and test_sk_reach_player is green there).
+2. PC: draw the skill screen from `SkillTreeModel.snapshot()` and replace the K sheet's weapon cards (done when: a player
+   sees attributes, the twenty skills with level / limit / focus, the ten tiers, and can spend points with buttons).
+3. Teachers and books for the fourteen non-weapon skills: put people/places in the world that call `SkillBook.lesson`,
+   `retrain` and `read_book` (engineering first: it is slow by doing) (done when: a live test reaches each by input).
+4. Grit's proposal: the tree becomes smithing's one level (StationCraft.skill_of and TradeSkills read it) (done when:
+   OWNERS "smithing counted twice" is closed and test_w_craft_live / test_life_skills are green).
+5. Measure the bots' `xp_per_hour` against live play (leadership first: the lord is the slowest path) and retune
+   (done when: CURVES.md shows measured numbers and test_sk_bots is green).
+
+### Decisions and why
+- One owner of skill levels (`SkillBook`); WeaponSkills stays the hit's XP calculator and felt-number engine; its 24
+  older perks are side a of tiers 1-4 and count only when chosen (old saves keep them).
+- Only a waiting perk opens the card after a night; a start's opened tiers are pre-chosen; two lines in ten minutes:
+  audit 1 item 7 (quiet first hour) and so no card holds the keys.
+- A repair teaches engineering only (one act, one skill). Forge perks read the session's book without creating one.
+- `player.skill_rate` (existing knob) is the trees' speed: no schema change, no DLL rebuild from SK.
+
+### Agreements with other sessions
+- Audit 1 orders: reach proven the player's way (clicks, `Input.parse_input_event`, card clicks) and first-hour limits.
+- N's inn card (Sleep / wait for dusk): SK tests take the night through `game/tests/sk/sk_night.gd`.
+- X's forge repair (one shift a day) and X's drill-master stay X's; SK adds only the "Unlearn" choices to his card.
+
+### Toolchain traps
+- `$HOME` may be /root in some shells: use the absolute Godot path `/home/user/.cache/realmgdx-cloud/godot/godot`.
+- After merging a base that changes `chronicle/` or `gdx/`, rerun `bash tools/ci/cloud_linux_toolchain.sh`.
+- `--import` leaves hundreds of untracked `.uid`/`.import` files; delete them before merging (they block merges) and
+  never commit other lanes'.
+- Several valley tests at once can be OOM-killed (about 3 GB a boot): run them one at a time.
+- `fork_drift --out` overwrites the doc with the full report: use `--write-doc docs/FORK_DRIFT.md`.
+
+### INBOX items
+All read and answered: welcome; audit 1 orders (reach and first-hour limits: done for SK); integration b033b701 (merged);
+this handoff. None left unbegun.
+
+
 ## Now
 
 **`claude/cloud-sk-all` @ `d187dcf9f` is READY for the PC** (all eight parts merged; contains `origin/claude/cloud-z-all`
