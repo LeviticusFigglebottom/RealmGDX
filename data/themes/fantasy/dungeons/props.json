@@ -1,7 +1,7 @@
 {
  "format": "realm-dungeon-props",
  "schema_version": 1,
- "doc": "Furniture and dressing a room blueprint may place (docs/cloud/s/BLUEPRINTS.md). size [w, d, h] metres in the prop's own frame (w along its front, d from front to back; facing turns it: a prop facing e or w has its w along z); blocks: the player cannot walk through it; cover: low (crouch behind) or high (stand behind); light: it lights; climb: it can be climbed. A kind's blueprint file may add props of its own in its `props` block.",
+ "doc": "Furniture and dressing a room blueprint may place (docs/cloud/s/BLUEPRINTS.md). size [w, d, h] metres in the prop's own frame (w along its front, d from front to back; facing turns it: a prop facing e or w has its w along z); blocks: the player cannot walk through it; cover: low (crouch behind) or high (stand behind); light: it lights; climb: it can be climbed. A kind's blueprint file may add props of its own in its `props` block. look: what the builder should convey (INBOX_S 2026-12-21 night, creative liberty): family, form, material, detail by importance and distance, and light where the prop lights. Not read by the validator.",
  "props": {
   "pillar": {
    "size": [
@@ -12,7 +12,13 @@
    "blocks": true,
    "cover": "high",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "chamfered blocks, fluted or banded at the top; half-voxel cells on edges and mouldings",
+    "material": "the site's stone, worn smooth where hands and feet passed, lichen or soot in the joints",
+    "detail": "high: carved faces and names read up close, simple silhouette from afar",
+    "family": "stone_carved"
+   }
   },
   "column_pair": {
    "size": [
@@ -23,7 +29,13 @@
    "blocks": true,
    "cover": "high",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "chamfered blocks, fluted or banded at the top; half-voxel cells on edges and mouldings",
+    "material": "the site's stone, worn smooth where hands and feet passed, lichen or soot in the joints",
+    "detail": "high: carved faces and names read up close, simple silhouette from afar",
+    "family": "stone_carved"
+   }
   },
   "rubble": {
    "size": [
@@ -34,7 +46,13 @@
    "blocks": true,
    "cover": "low",
    "light": false,
-   "climb": true
+   "climb": true,
+   "look": {
+    "form": "irregular lumps of mixed size, no two alike; small cells at the edges so heaps slump",
+    "material": "broken stone of the room's own walls, dust on top, damp below",
+    "detail": "medium",
+    "family": "rubble"
+   }
   },
   "rubble_heap": {
    "size": [
@@ -45,7 +63,13 @@
    "blocks": true,
    "cover": "high",
    "light": false,
-   "climb": true
+   "climb": true,
+   "look": {
+    "form": "irregular lumps of mixed size, no two alike; small cells at the edges so heaps slump",
+    "material": "broken stone of the room's own walls, dust on top, damp below",
+    "detail": "medium",
+    "family": "rubble"
+   }
   },
   "sarcophagus": {
    "size": [
@@ -56,7 +80,13 @@
    "blocks": true,
    "cover": "low",
    "light": false,
-   "climb": true
+   "climb": true,
+   "look": {
+    "form": "chamfered blocks, fluted or banded at the top; half-voxel cells on edges and mouldings",
+    "material": "the site's stone, worn smooth where hands and feet passed, lichen or soot in the joints",
+    "detail": "high: carved faces and names read up close, simple silhouette from afar",
+    "family": "stone_carved"
+   }
   },
   "bone_shelf": {
    "size": [
@@ -67,7 +97,13 @@
    "blocks": true,
    "cover": "",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "stacked long bones and skull rows in shelves; piles slump with skulls on top",
+    "material": "yellowed bone, dark sockets, dust; nests of straw and fur",
+    "detail": "high near the player: skulls are counted, names scratched on some",
+    "family": "bones"
+   }
   },
   "bone_pile": {
    "size": [
@@ -78,7 +114,13 @@
    "blocks": true,
    "cover": "low",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "stacked long bones and skull rows in shelves; piles slump with skulls on top",
+    "material": "yellowed bone, dark sockets, dust; nests of straw and fur",
+    "detail": "high near the player: skulls are counted, names scratched on some",
+    "family": "bones"
+   }
   },
   "niche_wall": {
    "size": [
@@ -89,7 +131,13 @@
    "blocks": true,
    "cover": "",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "chamfered blocks, fluted or banded at the top; half-voxel cells on edges and mouldings",
+    "material": "the site's stone, worn smooth where hands and feet passed, lichen or soot in the joints",
+    "detail": "high: carved faces and names read up close, simple silhouette from afar",
+    "family": "stone_carved"
+   }
   },
   "altar": {
    "size": [
@@ -100,7 +148,13 @@
    "blocks": true,
    "cover": "low",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "chamfered blocks, fluted or banded at the top; half-voxel cells on edges and mouldings",
+    "material": "the site's stone, worn smooth where hands and feet passed, lichen or soot in the joints",
+    "detail": "high: carved faces and names read up close, simple silhouette from afar",
+    "family": "stone_carved"
+   }
   },
   "lectern": {
    "size": [
@@ -111,7 +165,13 @@
    "blocks": true,
    "cover": "",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "planks and posts with visible joints, pegs and iron bands; thin parts in finer cells so they do not look like blocks",
+    "material": "timber tinted by the biome (site_tints.json), darker and split with age, scorched when burnt",
+    "detail": "medium; legs and rails thin",
+    "family": "timber"
+   }
   },
   "pew": {
    "size": [
@@ -122,7 +182,13 @@
    "blocks": true,
    "cover": "low",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "planks and posts with visible joints, pegs and iron bands; thin parts in finer cells so they do not look like blocks",
+    "material": "timber tinted by the biome (site_tints.json), darker and split with age, scorched when burnt",
+    "detail": "medium; legs and rails thin",
+    "family": "timber"
+   }
   },
   "statue": {
    "size": [
@@ -133,7 +199,13 @@
    "blocks": true,
    "cover": "high",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "chamfered blocks, fluted or banded at the top; half-voxel cells on edges and mouldings",
+    "material": "the site's stone, worn smooth where hands and feet passed, lichen or soot in the joints",
+    "detail": "high: carved faces and names read up close, simple silhouette from afar",
+    "family": "stone_carved"
+   }
   },
   "plinth": {
    "size": [
@@ -144,7 +216,13 @@
    "blocks": true,
    "cover": "low",
    "light": false,
-   "climb": true
+   "climb": true,
+   "look": {
+    "form": "chamfered blocks, fluted or banded at the top; half-voxel cells on edges and mouldings",
+    "material": "the site's stone, worn smooth where hands and feet passed, lichen or soot in the joints",
+    "detail": "high: carved faces and names read up close, simple silhouette from afar",
+    "family": "stone_carved"
+   }
   },
   "brazier": {
    "size": [
@@ -155,7 +233,14 @@
    "blocks": true,
    "cover": "",
    "light": true,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "a bowl, wick or grate with a flame shaped as a soft flickering mesh, embers below",
+    "material": "blackened iron or stone, soot fan on the wall above",
+    "detail": "medium",
+    "light": "warm, flickering, the room's key light; candles low and close, braziers high and wide",
+    "family": "fire"
+   }
   },
   "candles": {
    "size": [
@@ -166,7 +251,14 @@
    "blocks": false,
    "cover": "",
    "light": true,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "a bowl, wick or grate with a flame shaped as a soft flickering mesh, embers below",
+    "material": "blackened iron or stone, soot fan on the wall above",
+    "detail": "medium",
+    "light": "warm, flickering, the room's key light; candles low and close, braziers high and wide",
+    "family": "fire"
+   }
   },
   "torch_sconce": {
    "size": [
@@ -177,7 +269,14 @@
    "blocks": false,
    "cover": "",
    "light": true,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "a bowl, wick or grate with a flame shaped as a soft flickering mesh, embers below",
+    "material": "blackened iron or stone, soot fan on the wall above",
+    "detail": "medium",
+    "light": "warm, flickering, the room's key light; candles low and close, braziers high and wide",
+    "family": "fire"
+   }
   },
   "lantern_post": {
    "size": [
@@ -188,7 +287,14 @@
    "blocks": true,
    "cover": "",
    "light": true,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "a bowl, wick or grate with a flame shaped as a soft flickering mesh, embers below",
+    "material": "blackened iron or stone, soot fan on the wall above",
+    "detail": "medium",
+    "light": "warm, flickering, the room's key light; candles low and close, braziers high and wide",
+    "family": "fire"
+   }
   },
   "hearth": {
    "size": [
@@ -199,7 +305,14 @@
    "blocks": true,
    "cover": "",
    "light": true,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "a bowl, wick or grate with a flame shaped as a soft flickering mesh, embers below",
+    "material": "blackened iron or stone, soot fan on the wall above",
+    "detail": "medium",
+    "light": "warm, flickering, the room's key light; candles low and close, braziers high and wide",
+    "family": "fire"
+   }
   },
   "forge": {
    "size": [
@@ -210,7 +323,14 @@
    "blocks": true,
    "cover": "low",
    "light": true,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "a bowl, wick or grate with a flame shaped as a soft flickering mesh, embers below",
+    "material": "blackened iron or stone, soot fan on the wall above",
+    "detail": "medium",
+    "light": "warm, flickering, the room's key light; candles low and close, braziers high and wide",
+    "family": "fire"
+   }
   },
   "anvil": {
    "size": [
@@ -221,7 +341,13 @@
    "blocks": true,
    "cover": "low",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "thin bars, rings and plates in fine cells; chains hang and sway a little (secondary motion)",
+    "material": "iron dark with rust where wet, bright where worn by use; bronze for bells and mirrors",
+    "detail": "high: the thing a player works must read as workable",
+    "family": "metal"
+   }
   },
   "bellows": {
    "size": [
@@ -232,7 +358,13 @@
    "blocks": true,
    "cover": "low",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "family": "plain",
+    "form": "simple masses with a clear silhouette, edges in finer cells",
+    "material": "as the room's builders used, aged by the site's history",
+    "detail": "low"
+   }
   },
   "quench_trough": {
    "size": [
@@ -243,7 +375,14 @@
    "blocks": true,
    "cover": "low",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "a flat surface with a soft edge; ripples where it is fed",
+    "material": "dark water, clearer over pale stone, scum in still corners",
+    "detail": "medium",
+    "light": "reflects the room's key light",
+    "family": "water"
+   }
   },
   "workbench": {
    "size": [
@@ -254,7 +393,13 @@
    "blocks": true,
    "cover": "low",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "planks and posts with visible joints, pegs and iron bands; thin parts in finer cells so they do not look like blocks",
+    "material": "timber tinted by the biome (site_tints.json), darker and split with age, scorched when burnt",
+    "detail": "medium; legs and rails thin",
+    "family": "timber"
+   }
   },
   "tool_rack": {
    "size": [
@@ -265,7 +410,13 @@
    "blocks": true,
    "cover": "",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "planks and posts with visible joints, pegs and iron bands; thin parts in finer cells so they do not look like blocks",
+    "material": "timber tinted by the biome (site_tints.json), darker and split with age, scorched when burnt",
+    "detail": "medium; legs and rails thin",
+    "family": "timber"
+   }
   },
   "table": {
    "size": [
@@ -276,7 +427,13 @@
    "blocks": true,
    "cover": "low",
    "light": false,
-   "climb": true
+   "climb": true,
+   "look": {
+    "form": "planks and posts with visible joints, pegs and iron bands; thin parts in finer cells so they do not look like blocks",
+    "material": "timber tinted by the biome (site_tints.json), darker and split with age, scorched when burnt",
+    "detail": "medium; legs and rails thin",
+    "family": "timber"
+   }
   },
   "long_table": {
    "size": [
@@ -287,7 +444,13 @@
    "blocks": true,
    "cover": "low",
    "light": false,
-   "climb": true
+   "climb": true,
+   "look": {
+    "form": "planks and posts with visible joints, pegs and iron bands; thin parts in finer cells so they do not look like blocks",
+    "material": "timber tinted by the biome (site_tints.json), darker and split with age, scorched when burnt",
+    "detail": "medium; legs and rails thin",
+    "family": "timber"
+   }
   },
   "bench": {
    "size": [
@@ -298,7 +461,13 @@
    "blocks": true,
    "cover": "",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "planks and posts with visible joints, pegs and iron bands; thin parts in finer cells so they do not look like blocks",
+    "material": "timber tinted by the biome (site_tints.json), darker and split with age, scorched when burnt",
+    "detail": "medium; legs and rails thin",
+    "family": "timber"
+   }
   },
   "chair": {
    "size": [
@@ -309,7 +478,13 @@
    "blocks": false,
    "cover": "",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "planks and posts with visible joints, pegs and iron bands; thin parts in finer cells so they do not look like blocks",
+    "material": "timber tinted by the biome (site_tints.json), darker and split with age, scorched when burnt",
+    "detail": "medium; legs and rails thin",
+    "family": "timber"
+   }
   },
   "throne": {
    "size": [
@@ -320,7 +495,13 @@
    "blocks": true,
    "cover": "low",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "planks and posts with visible joints, pegs and iron bands; thin parts in finer cells so they do not look like blocks",
+    "material": "timber tinted by the biome (site_tints.json), darker and split with age, scorched when burnt",
+    "detail": "medium; legs and rails thin",
+    "family": "timber"
+   }
   },
   "dais": {
    "size": [
@@ -331,7 +512,13 @@
    "blocks": false,
    "cover": "",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "chamfered blocks, fluted or banded at the top; half-voxel cells on edges and mouldings",
+    "material": "the site's stone, worn smooth where hands and feet passed, lichen or soot in the joints",
+    "detail": "high: carved faces and names read up close, simple silhouette from afar",
+    "family": "stone_carved"
+   }
   },
   "bed": {
    "size": [
@@ -342,7 +529,13 @@
    "blocks": true,
    "cover": "low",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "planks and posts with visible joints, pegs and iron bands; thin parts in finer cells so they do not look like blocks",
+    "material": "timber tinted by the biome (site_tints.json), darker and split with age, scorched when burnt",
+    "detail": "medium; legs and rails thin",
+    "family": "timber"
+   }
   },
   "bunk": {
    "size": [
@@ -353,7 +546,13 @@
    "blocks": true,
    "cover": "high",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "planks and posts with visible joints, pegs and iron bands; thin parts in finer cells so they do not look like blocks",
+    "material": "timber tinted by the biome (site_tints.json), darker and split with age, scorched when burnt",
+    "detail": "medium; legs and rails thin",
+    "family": "timber"
+   }
   },
   "cot": {
    "size": [
@@ -364,7 +563,13 @@
    "blocks": true,
    "cover": "",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "planks and posts with visible joints, pegs and iron bands; thin parts in finer cells so they do not look like blocks",
+    "material": "timber tinted by the biome (site_tints.json), darker and split with age, scorched when burnt",
+    "detail": "medium; legs and rails thin",
+    "family": "timber"
+   }
   },
   "chest": {
    "size": [
@@ -375,7 +580,13 @@
    "blocks": true,
    "cover": "low",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "planks and posts with visible joints, pegs and iron bands; thin parts in finer cells so they do not look like blocks",
+    "material": "timber tinted by the biome (site_tints.json), darker and split with age, scorched when burnt",
+    "detail": "medium; legs and rails thin",
+    "family": "timber"
+   }
   },
   "strongbox": {
    "size": [
@@ -386,7 +597,13 @@
    "blocks": true,
    "cover": "low",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "planks and posts with visible joints, pegs and iron bands; thin parts in finer cells so they do not look like blocks",
+    "material": "timber tinted by the biome (site_tints.json), darker and split with age, scorched when burnt",
+    "detail": "medium; legs and rails thin",
+    "family": "timber"
+   }
   },
   "crate": {
    "size": [
@@ -397,7 +614,13 @@
    "blocks": true,
    "cover": "low",
    "light": false,
-   "climb": true
+   "climb": true,
+   "look": {
+    "form": "planks and posts with visible joints, pegs and iron bands; thin parts in finer cells so they do not look like blocks",
+    "material": "timber tinted by the biome (site_tints.json), darker and split with age, scorched when burnt",
+    "detail": "medium; legs and rails thin",
+    "family": "timber"
+   }
   },
   "crate_stack": {
    "size": [
@@ -408,7 +631,13 @@
    "blocks": true,
    "cover": "high",
    "light": false,
-   "climb": true
+   "climb": true,
+   "look": {
+    "form": "planks and posts with visible joints, pegs and iron bands; thin parts in finer cells so they do not look like blocks",
+    "material": "timber tinted by the biome (site_tints.json), darker and split with age, scorched when burnt",
+    "detail": "medium; legs and rails thin",
+    "family": "timber"
+   }
   },
   "barrel": {
    "size": [
@@ -419,7 +648,13 @@
    "blocks": true,
    "cover": "low",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "planks and posts with visible joints, pegs and iron bands; thin parts in finer cells so they do not look like blocks",
+    "material": "timber tinted by the biome (site_tints.json), darker and split with age, scorched when burnt",
+    "detail": "medium; legs and rails thin",
+    "family": "timber"
+   }
   },
   "barrel_rack": {
    "size": [
@@ -430,7 +665,13 @@
    "blocks": true,
    "cover": "high",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "planks and posts with visible joints, pegs and iron bands; thin parts in finer cells so they do not look like blocks",
+    "material": "timber tinted by the biome (site_tints.json), darker and split with age, scorched when burnt",
+    "detail": "medium; legs and rails thin",
+    "family": "timber"
+   }
   },
   "sack_pile": {
    "size": [
@@ -441,7 +682,13 @@
    "blocks": true,
    "cover": "low",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "hanging or draped surfaces as thin smoothed meshes that move slightly in a draught",
+    "material": "faded wool and linen in the builders' colours, torn with age; webs grey and sagging",
+    "detail": "low from afar, folds close up",
+    "family": "cloth"
+   }
   },
   "shelf": {
    "size": [
@@ -452,7 +699,13 @@
    "blocks": true,
    "cover": "",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "planks and posts with visible joints, pegs and iron bands; thin parts in finer cells so they do not look like blocks",
+    "material": "timber tinted by the biome (site_tints.json), darker and split with age, scorched when burnt",
+    "detail": "medium; legs and rails thin",
+    "family": "timber"
+   }
   },
   "bookcase": {
    "size": [
@@ -463,7 +716,13 @@
    "blocks": true,
    "cover": "",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "planks and posts with visible joints, pegs and iron bands; thin parts in finer cells so they do not look like blocks",
+    "material": "timber tinted by the biome (site_tints.json), darker and split with age, scorched when burnt",
+    "detail": "medium; legs and rails thin",
+    "family": "timber"
+   }
   },
   "scroll_rack": {
    "size": [
@@ -474,7 +733,13 @@
    "blocks": true,
    "cover": "",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "planks and posts with visible joints, pegs and iron bands; thin parts in finer cells so they do not look like blocks",
+    "material": "timber tinted by the biome (site_tints.json), darker and split with age, scorched when burnt",
+    "detail": "medium; legs and rails thin",
+    "family": "timber"
+   }
   },
   "desk": {
    "size": [
@@ -485,7 +750,13 @@
    "blocks": true,
    "cover": "low",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "planks and posts with visible joints, pegs and iron bands; thin parts in finer cells so they do not look like blocks",
+    "material": "timber tinted by the biome (site_tints.json), darker and split with age, scorched when burnt",
+    "detail": "medium; legs and rails thin",
+    "family": "timber"
+   }
   },
   "weapon_rack": {
    "size": [
@@ -496,7 +767,13 @@
    "blocks": true,
    "cover": "",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "planks and posts with visible joints, pegs and iron bands; thin parts in finer cells so they do not look like blocks",
+    "material": "timber tinted by the biome (site_tints.json), darker and split with age, scorched when burnt",
+    "detail": "medium; legs and rails thin",
+    "family": "timber"
+   }
   },
   "armour_stand": {
    "size": [
@@ -507,7 +784,13 @@
    "blocks": true,
    "cover": "",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "planks and posts with visible joints, pegs and iron bands; thin parts in finer cells so they do not look like blocks",
+    "material": "timber tinted by the biome (site_tints.json), darker and split with age, scorched when burnt",
+    "detail": "medium; legs and rails thin",
+    "family": "timber"
+   }
   },
   "training_dummy": {
    "size": [
@@ -518,7 +801,13 @@
    "blocks": true,
    "cover": "",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "planks and posts with visible joints, pegs and iron bands; thin parts in finer cells so they do not look like blocks",
+    "material": "timber tinted by the biome (site_tints.json), darker and split with age, scorched when burnt",
+    "detail": "medium; legs and rails thin",
+    "family": "timber"
+   }
   },
   "target_butt": {
    "size": [
@@ -529,7 +818,13 @@
    "blocks": true,
    "cover": "low",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "planks and posts with visible joints, pegs and iron bands; thin parts in finer cells so they do not look like blocks",
+    "material": "timber tinted by the biome (site_tints.json), darker and split with age, scorched when burnt",
+    "detail": "medium; legs and rails thin",
+    "family": "timber"
+   }
   },
   "cage": {
    "size": [
@@ -540,7 +835,13 @@
    "blocks": true,
    "cover": "high",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "thin bars, rings and plates in fine cells; chains hang and sway a little (secondary motion)",
+    "material": "iron dark with rust where wet, bright where worn by use; bronze for bells and mirrors",
+    "detail": "high: the thing a player works must read as workable",
+    "family": "metal"
+   }
   },
   "stocks": {
    "size": [
@@ -551,7 +852,13 @@
    "blocks": true,
    "cover": "low",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "planks and posts with visible joints, pegs and iron bands; thin parts in finer cells so they do not look like blocks",
+    "material": "timber tinted by the biome (site_tints.json), darker and split with age, scorched when burnt",
+    "detail": "medium; legs and rails thin",
+    "family": "timber"
+   }
   },
   "cell_bars": {
    "size": [
@@ -562,7 +869,13 @@
    "blocks": true,
    "cover": "",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "thin bars, rings and plates in fine cells; chains hang and sway a little (secondary motion)",
+    "material": "iron dark with rust where wet, bright where worn by use; bronze for bells and mirrors",
+    "detail": "high: the thing a player works must read as workable",
+    "family": "metal"
+   }
   },
   "chains": {
    "size": [
@@ -573,7 +886,13 @@
    "blocks": false,
    "cover": "",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "thin bars, rings and plates in fine cells; chains hang and sway a little (secondary motion)",
+    "material": "iron dark with rust where wet, bright where worn by use; bronze for bells and mirrors",
+    "detail": "high: the thing a player works must read as workable",
+    "family": "metal"
+   }
   },
   "well": {
    "size": [
@@ -584,7 +903,13 @@
    "blocks": true,
    "cover": "low",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "chamfered blocks, fluted or banded at the top; half-voxel cells on edges and mouldings",
+    "material": "the site's stone, worn smooth where hands and feet passed, lichen or soot in the joints",
+    "detail": "high: carved faces and names read up close, simple silhouette from afar",
+    "family": "stone_carved"
+   }
   },
   "cistern_lip": {
    "size": [
@@ -595,7 +920,13 @@
    "blocks": true,
    "cover": "low",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "chamfered blocks, fluted or banded at the top; half-voxel cells on edges and mouldings",
+    "material": "the site's stone, worn smooth where hands and feet passed, lichen or soot in the joints",
+    "detail": "high: carved faces and names read up close, simple silhouette from afar",
+    "family": "stone_carved"
+   }
   },
   "basin": {
    "size": [
@@ -606,7 +937,13 @@
    "blocks": true,
    "cover": "low",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "chamfered blocks, fluted or banded at the top; half-voxel cells on edges and mouldings",
+    "material": "the site's stone, worn smooth where hands and feet passed, lichen or soot in the joints",
+    "detail": "high: carved faces and names read up close, simple silhouette from afar",
+    "family": "stone_carved"
+   }
   },
   "pool": {
    "size": [
@@ -617,7 +954,14 @@
    "blocks": false,
    "cover": "",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "a flat surface with a soft edge; ripples where it is fed",
+    "material": "dark water, clearer over pale stone, scum in still corners",
+    "detail": "medium",
+    "light": "reflects the room's key light",
+    "family": "water"
+   }
   },
   "drain_grate": {
    "size": [
@@ -628,7 +972,13 @@
    "blocks": false,
    "cover": "",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "thin bars, rings and plates in fine cells; chains hang and sway a little (secondary motion)",
+    "material": "iron dark with rust where wet, bright where worn by use; bronze for bells and mirrors",
+    "detail": "high: the thing a player works must read as workable",
+    "family": "metal"
+   }
   },
   "sluice": {
    "size": [
@@ -639,7 +989,13 @@
    "blocks": true,
    "cover": "",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "thin bars, rings and plates in fine cells; chains hang and sway a little (secondary motion)",
+    "material": "iron dark with rust where wet, bright where worn by use; bronze for bells and mirrors",
+    "detail": "high: the thing a player works must read as workable",
+    "family": "metal"
+   }
   },
   "valve_wheel": {
    "size": [
@@ -650,7 +1006,13 @@
    "blocks": true,
    "cover": "",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "thin bars, rings and plates in fine cells; chains hang and sway a little (secondary motion)",
+    "material": "iron dark with rust where wet, bright where worn by use; bronze for bells and mirrors",
+    "detail": "high: the thing a player works must read as workable",
+    "family": "metal"
+   }
   },
   "lever": {
    "size": [
@@ -661,7 +1023,13 @@
    "blocks": false,
    "cover": "",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "thin bars, rings and plates in fine cells; chains hang and sway a little (secondary motion)",
+    "material": "iron dark with rust where wet, bright where worn by use; bronze for bells and mirrors",
+    "detail": "high: the thing a player works must read as workable",
+    "family": "metal"
+   }
   },
   "winch": {
    "size": [
@@ -672,7 +1040,13 @@
    "blocks": true,
    "cover": "low",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "planks and posts with visible joints, pegs and iron bands; thin parts in finer cells so they do not look like blocks",
+    "material": "timber tinted by the biome (site_tints.json), darker and split with age, scorched when burnt",
+    "detail": "medium; legs and rails thin",
+    "family": "timber"
+   }
   },
   "cart": {
    "size": [
@@ -683,7 +1057,13 @@
    "blocks": true,
    "cover": "low",
    "light": false,
-   "climb": true
+   "climb": true,
+   "look": {
+    "form": "planks and posts with visible joints, pegs and iron bands; thin parts in finer cells so they do not look like blocks",
+    "material": "timber tinted by the biome (site_tints.json), darker and split with age, scorched when burnt",
+    "detail": "medium; legs and rails thin",
+    "family": "timber"
+   }
   },
   "rails": {
    "size": [
@@ -694,7 +1074,13 @@
    "blocks": false,
    "cover": "",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "thin bars, rings and plates in fine cells; chains hang and sway a little (secondary motion)",
+    "material": "iron dark with rust where wet, bright where worn by use; bronze for bells and mirrors",
+    "detail": "high: the thing a player works must read as workable",
+    "family": "metal"
+   }
   },
   "ore_pile": {
    "size": [
@@ -705,7 +1091,13 @@
    "blocks": true,
    "cover": "low",
    "light": false,
-   "climb": true
+   "climb": true,
+   "look": {
+    "form": "irregular lumps of mixed size, no two alike; small cells at the edges so heaps slump",
+    "material": "broken stone of the room's own walls, dust on top, damp below",
+    "detail": "medium",
+    "family": "rubble"
+   }
   },
   "timber_prop": {
    "size": [
@@ -716,7 +1108,13 @@
    "blocks": true,
    "cover": "",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "planks and posts with visible joints, pegs and iron bands; thin parts in finer cells so they do not look like blocks",
+    "material": "timber tinted by the biome (site_tints.json), darker and split with age, scorched when burnt",
+    "detail": "medium; legs and rails thin",
+    "family": "timber"
+   }
   },
   "timber_frame": {
    "size": [
@@ -727,7 +1125,13 @@
    "blocks": false,
    "cover": "",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "planks and posts with visible joints, pegs and iron bands; thin parts in finer cells so they do not look like blocks",
+    "material": "timber tinted by the biome (site_tints.json), darker and split with age, scorched when burnt",
+    "detail": "medium; legs and rails thin",
+    "family": "timber"
+   }
   },
   "headframe": {
    "size": [
@@ -738,7 +1142,13 @@
    "blocks": true,
    "cover": "high",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "planks and posts with visible joints, pegs and iron bands; thin parts in finer cells so they do not look like blocks",
+    "material": "timber tinted by the biome (site_tints.json), darker and split with age, scorched when burnt",
+    "detail": "medium; legs and rails thin",
+    "family": "timber"
+   }
   },
   "ladder": {
    "size": [
@@ -749,7 +1159,13 @@
    "blocks": false,
    "cover": "",
    "light": false,
-   "climb": true
+   "climb": true,
+   "look": {
+    "form": "planks and posts with visible joints, pegs and iron bands; thin parts in finer cells so they do not look like blocks",
+    "material": "timber tinted by the biome (site_tints.json), darker and split with age, scorched when burnt",
+    "detail": "medium; legs and rails thin",
+    "family": "timber"
+   }
   },
   "stalagmite": {
    "size": [
@@ -760,7 +1176,13 @@
    "blocks": true,
    "cover": "high",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "irregular lumps of mixed size, no two alike; small cells at the edges so heaps slump",
+    "material": "broken stone of the room's own walls, dust on top, damp below",
+    "detail": "medium",
+    "family": "rubble"
+   }
   },
   "boulder": {
    "size": [
@@ -771,7 +1193,13 @@
    "blocks": true,
    "cover": "high",
    "light": false,
-   "climb": true
+   "climb": true,
+   "look": {
+    "form": "irregular lumps of mixed size, no two alike; small cells at the edges so heaps slump",
+    "material": "broken stone of the room's own walls, dust on top, damp below",
+    "detail": "medium",
+    "family": "rubble"
+   }
   },
   "fungus_cluster": {
    "size": [
@@ -782,7 +1210,14 @@
    "blocks": true,
    "cover": "low",
    "light": true,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "clusters of rounded caps or twisting roots, smoothed meshes over the voxels",
+    "material": "pale caps with a faint glow, wet roots",
+    "detail": "medium",
+    "light": "faint cold glow on fungus",
+    "family": "growth"
+   }
   },
   "crystal_cluster": {
    "size": [
@@ -793,7 +1228,13 @@
    "blocks": true,
    "cover": "low",
    "light": true,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "irregular lumps of mixed size, no two alike; small cells at the edges so heaps slump",
+    "material": "broken stone of the room's own walls, dust on top, damp below",
+    "detail": "medium",
+    "family": "rubble"
+   }
   },
   "nest": {
    "size": [
@@ -804,7 +1245,13 @@
    "blocks": true,
    "cover": "low",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "stacked long bones and skull rows in shelves; piles slump with skulls on top",
+    "material": "yellowed bone, dark sockets, dust; nests of straw and fur",
+    "detail": "high near the player: skulls are counted, names scratched on some",
+    "family": "bones"
+   }
   },
   "bone_midden": {
    "size": [
@@ -815,7 +1262,13 @@
    "blocks": true,
    "cover": "low",
    "light": false,
-   "climb": true
+   "climb": true,
+   "look": {
+    "form": "stacked long bones and skull rows in shelves; piles slump with skulls on top",
+    "material": "yellowed bone, dark sockets, dust; nests of straw and fur",
+    "detail": "high near the player: skulls are counted, names scratched on some",
+    "family": "bones"
+   }
   },
   "web_mass": {
    "size": [
@@ -826,7 +1279,13 @@
    "blocks": true,
    "cover": "",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "hanging or draped surfaces as thin smoothed meshes that move slightly in a draught",
+    "material": "faded wool and linen in the builders' colours, torn with age; webs grey and sagging",
+    "detail": "low from afar, folds close up",
+    "family": "cloth"
+   }
   },
   "egg_clutch": {
    "size": [
@@ -837,7 +1296,13 @@
    "blocks": true,
    "cover": "low",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "stacked long bones and skull rows in shelves; piles slump with skulls on top",
+    "material": "yellowed bone, dark sockets, dust; nests of straw and fur",
+    "detail": "high near the player: skulls are counted, names scratched on some",
+    "family": "bones"
+   }
   },
   "bedroll": {
    "size": [
@@ -848,7 +1313,13 @@
    "blocks": false,
    "cover": "",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "hanging or draped surfaces as thin smoothed meshes that move slightly in a draught",
+    "material": "faded wool and linen in the builders' colours, torn with age; webs grey and sagging",
+    "detail": "low from afar, folds close up",
+    "family": "cloth"
+   }
   },
   "campfire": {
    "size": [
@@ -859,7 +1330,14 @@
    "blocks": true,
    "cover": "",
    "light": true,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "a bowl, wick or grate with a flame shaped as a soft flickering mesh, embers below",
+    "material": "blackened iron or stone, soot fan on the wall above",
+    "detail": "medium",
+    "light": "warm, flickering, the room's key light; candles low and close, braziers high and wide",
+    "family": "fire"
+   }
   },
   "loot_pile": {
    "size": [
@@ -870,7 +1348,13 @@
    "blocks": true,
    "cover": "low",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "family": "plain",
+    "form": "simple masses with a clear silhouette, edges in finer cells",
+    "material": "as the room's builders used, aged by the site's history",
+    "detail": "low"
+   }
   },
   "palisade": {
    "size": [
@@ -881,7 +1365,13 @@
    "blocks": true,
    "cover": "high",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "planks and posts with visible joints, pegs and iron bands; thin parts in finer cells so they do not look like blocks",
+    "material": "timber tinted by the biome (site_tints.json), darker and split with age, scorched when burnt",
+    "detail": "medium; legs and rails thin",
+    "family": "timber"
+   }
   },
   "tapestry": {
    "size": [
@@ -892,7 +1382,13 @@
    "blocks": false,
    "cover": "",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "hanging or draped surfaces as thin smoothed meshes that move slightly in a draught",
+    "material": "faded wool and linen in the builders' colours, torn with age; webs grey and sagging",
+    "detail": "low from afar, folds close up",
+    "family": "cloth"
+   }
   },
   "banner": {
    "size": [
@@ -903,7 +1399,13 @@
    "blocks": false,
    "cover": "",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "hanging or draped surfaces as thin smoothed meshes that move slightly in a draught",
+    "material": "faded wool and linen in the builders' colours, torn with age; webs grey and sagging",
+    "detail": "low from afar, folds close up",
+    "family": "cloth"
+   }
   },
   "map_table": {
    "size": [
@@ -914,7 +1416,13 @@
    "blocks": true,
    "cover": "low",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "planks and posts with visible joints, pegs and iron bands; thin parts in finer cells so they do not look like blocks",
+    "material": "timber tinted by the biome (site_tints.json), darker and split with age, scorched when burnt",
+    "detail": "medium; legs and rails thin",
+    "family": "timber"
+   }
   },
   "cauldron": {
    "size": [
@@ -925,7 +1433,14 @@
    "blocks": true,
    "cover": "low",
    "light": true,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "a bowl, wick or grate with a flame shaped as a soft flickering mesh, embers below",
+    "material": "blackened iron or stone, soot fan on the wall above",
+    "detail": "medium",
+    "light": "warm, flickering, the room's key light; candles low and close, braziers high and wide",
+    "family": "fire"
+   }
   },
   "oven": {
    "size": [
@@ -936,7 +1451,14 @@
    "blocks": true,
    "cover": "",
    "light": true,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "a bowl, wick or grate with a flame shaped as a soft flickering mesh, embers below",
+    "material": "blackened iron or stone, soot fan on the wall above",
+    "detail": "medium",
+    "light": "warm, flickering, the room's key light; candles low and close, braziers high and wide",
+    "family": "fire"
+   }
   },
   "meat_hooks": {
    "size": [
@@ -947,7 +1469,13 @@
    "blocks": false,
    "cover": "",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "thin bars, rings and plates in fine cells; chains hang and sway a little (secondary motion)",
+    "material": "iron dark with rust where wet, bright where worn by use; bronze for bells and mirrors",
+    "detail": "high: the thing a player works must read as workable",
+    "family": "metal"
+   }
   },
   "butcher_block": {
    "size": [
@@ -958,7 +1486,13 @@
    "blocks": true,
    "cover": "low",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "planks and posts with visible joints, pegs and iron bands; thin parts in finer cells so they do not look like blocks",
+    "material": "timber tinted by the biome (site_tints.json), darker and split with age, scorched when burnt",
+    "detail": "medium; legs and rails thin",
+    "family": "timber"
+   }
   },
   "latrine": {
    "size": [
@@ -969,7 +1503,13 @@
    "blocks": true,
    "cover": "",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "plain shapes made legible by what lies on them: chalk lines, jars, scraps of paper",
+    "material": "as the room's builders used",
+    "detail": "high where it is a clue: the player must notice it",
+    "family": "magic"
+   }
   },
   "ritual_circle": {
    "size": [
@@ -980,7 +1520,13 @@
    "blocks": false,
    "cover": "",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "plain shapes made legible by what lies on them: chalk lines, jars, scraps of paper",
+    "material": "as the room's builders used",
+    "detail": "high where it is a clue: the player must notice it",
+    "family": "magic"
+   }
   },
   "idol": {
    "size": [
@@ -991,7 +1537,13 @@
    "blocks": true,
    "cover": "high",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "chamfered blocks, fluted or banded at the top; half-voxel cells on edges and mouldings",
+    "material": "the site's stone, worn smooth where hands and feet passed, lichen or soot in the joints",
+    "detail": "high: carved faces and names read up close, simple silhouette from afar",
+    "family": "stone_carved"
+   }
   },
   "offering_bowl": {
    "size": [
@@ -1002,7 +1554,13 @@
    "blocks": false,
    "cover": "",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "plain shapes made legible by what lies on them: chalk lines, jars, scraps of paper",
+    "material": "as the room's builders used",
+    "detail": "high where it is a clue: the player must notice it",
+    "family": "magic"
+   }
   },
   "bell": {
    "size": [
@@ -1013,7 +1571,13 @@
    "blocks": true,
    "cover": "",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "thin bars, rings and plates in fine cells; chains hang and sway a little (secondary motion)",
+    "material": "iron dark with rust where wet, bright where worn by use; bronze for bells and mirrors",
+    "detail": "high: the thing a player works must read as workable",
+    "family": "metal"
+   }
   },
   "mirror_stand": {
    "size": [
@@ -1024,7 +1588,13 @@
    "blocks": true,
    "cover": "",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "thin bars, rings and plates in fine cells; chains hang and sway a little (secondary motion)",
+    "material": "iron dark with rust where wet, bright where worn by use; bronze for bells and mirrors",
+    "detail": "high: the thing a player works must read as workable",
+    "family": "metal"
+   }
   },
   "pressure_plate": {
    "size": [
@@ -1035,7 +1605,13 @@
    "blocks": false,
    "cover": "",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "thin bars, rings and plates in fine cells; chains hang and sway a little (secondary motion)",
+    "material": "iron dark with rust where wet, bright where worn by use; bronze for bells and mirrors",
+    "detail": "high: the thing a player works must read as workable",
+    "family": "metal"
+   }
   },
   "counterweight": {
    "size": [
@@ -1046,7 +1622,13 @@
    "blocks": true,
    "cover": "low",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "thin bars, rings and plates in fine cells; chains hang and sway a little (secondary motion)",
+    "material": "iron dark with rust where wet, bright where worn by use; bronze for bells and mirrors",
+    "detail": "high: the thing a player works must read as workable",
+    "family": "metal"
+   }
   },
   "seal_stone": {
    "size": [
@@ -1057,7 +1639,13 @@
    "blocks": true,
    "cover": "",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "chamfered blocks, fluted or banded at the top; half-voxel cells on edges and mouldings",
+    "material": "the site's stone, worn smooth where hands and feet passed, lichen or soot in the joints",
+    "detail": "high: carved faces and names read up close, simple silhouette from afar",
+    "family": "stone_carved"
+   }
   },
   "bridge_deck": {
    "size": [
@@ -1068,7 +1656,13 @@
    "blocks": false,
    "cover": "",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "plain shapes made legible by what lies on them: chalk lines, jars, scraps of paper",
+    "material": "as the room's builders used",
+    "detail": "high where it is a clue: the player must notice it",
+    "family": "magic"
+   }
   },
   "chasm_rail": {
    "size": [
@@ -1079,7 +1673,13 @@
    "blocks": true,
    "cover": "low",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "thin bars, rings and plates in fine cells; chains hang and sway a little (secondary motion)",
+    "material": "iron dark with rust where wet, bright where worn by use; bronze for bells and mirrors",
+    "detail": "high: the thing a player works must read as workable",
+    "family": "metal"
+   }
   },
   "lava_vent": {
    "size": [
@@ -1090,7 +1690,14 @@
    "blocks": true,
    "cover": "",
    "light": true,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "a bowl, wick or grate with a flame shaped as a soft flickering mesh, embers below",
+    "material": "blackened iron or stone, soot fan on the wall above",
+    "detail": "medium",
+    "light": "warm, flickering, the room's key light; candles low and close, braziers high and wide",
+    "family": "fire"
+   }
   },
   "fire_bowl": {
    "size": [
@@ -1101,7 +1708,14 @@
    "blocks": true,
    "cover": "",
    "light": true,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "a bowl, wick or grate with a flame shaped as a soft flickering mesh, embers below",
+    "material": "blackened iron or stone, soot fan on the wall above",
+    "detail": "medium",
+    "light": "warm, flickering, the room's key light; candles low and close, braziers high and wide",
+    "family": "fire"
+   }
   },
   "stair_flight": {
    "size": [
@@ -1112,7 +1726,13 @@
    "blocks": false,
    "cover": "",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "chamfered blocks, fluted or banded at the top; half-voxel cells on edges and mouldings",
+    "material": "the site's stone, worn smooth where hands and feet passed, lichen or soot in the joints",
+    "detail": "high: carved faces and names read up close, simple silhouette from afar",
+    "family": "stone_carved"
+   }
   },
   "trapdoor": {
    "size": [
@@ -1123,7 +1743,13 @@
    "blocks": false,
    "cover": "",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "planks and posts with visible joints, pegs and iron bands; thin parts in finer cells so they do not look like blocks",
+    "material": "timber tinted by the biome (site_tints.json), darker and split with age, scorched when burnt",
+    "detail": "medium; legs and rails thin",
+    "family": "timber"
+   }
   },
   "sewer_gate": {
    "size": [
@@ -1134,7 +1760,13 @@
    "blocks": true,
    "cover": "",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "thin bars, rings and plates in fine cells; chains hang and sway a little (secondary motion)",
+    "material": "iron dark with rust where wet, bright where worn by use; bronze for bells and mirrors",
+    "detail": "high: the thing a player works must read as workable",
+    "family": "metal"
+   }
   },
   "walkway_rail": {
    "size": [
@@ -1145,7 +1777,13 @@
    "blocks": true,
    "cover": "low",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "thin bars, rings and plates in fine cells; chains hang and sway a little (secondary motion)",
+    "material": "iron dark with rust where wet, bright where worn by use; bronze for bells and mirrors",
+    "detail": "high: the thing a player works must read as workable",
+    "family": "metal"
+   }
   },
   "root_mass": {
    "size": [
@@ -1156,7 +1794,14 @@
    "blocks": true,
    "cover": "high",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "clusters of rounded caps or twisting roots, smoothed meshes over the voxels",
+    "material": "pale caps with a faint glow, wet roots",
+    "detail": "medium",
+    "light": "faint cold glow on fungus",
+    "family": "growth"
+   }
   },
   "collapsed_beam": {
    "size": [
@@ -1167,7 +1812,13 @@
    "blocks": true,
    "cover": "low",
    "light": false,
-   "climb": true
+   "climb": true,
+   "look": {
+    "form": "irregular lumps of mixed size, no two alike; small cells at the edges so heaps slump",
+    "material": "broken stone of the room's own walls, dust on top, damp below",
+    "detail": "medium",
+    "family": "rubble"
+   }
   },
   "ice_column": {
    "size": [
@@ -1178,7 +1829,13 @@
    "blocks": true,
    "cover": "high",
    "light": true,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "irregular lumps of mixed size, no two alike; small cells at the edges so heaps slump",
+    "material": "broken stone of the room's own walls, dust on top, damp below",
+    "detail": "medium",
+    "family": "rubble"
+   }
   },
   "shrine_niche": {
    "size": [
@@ -1189,7 +1846,13 @@
    "blocks": false,
    "cover": "",
    "light": true,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "chamfered blocks, fluted or banded at the top; half-voxel cells on edges and mouldings",
+    "material": "the site's stone, worn smooth where hands and feet passed, lichen or soot in the joints",
+    "detail": "high: carved faces and names read up close, simple silhouette from afar",
+    "family": "stone_carved"
+   }
   },
   "carved_relief": {
    "size": [
@@ -1200,7 +1863,13 @@
    "blocks": false,
    "cover": "",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "chamfered blocks, fluted or banded at the top; half-voxel cells on edges and mouldings",
+    "material": "the site's stone, worn smooth where hands and feet passed, lichen or soot in the joints",
+    "detail": "high: carved faces and names read up close, simple silhouette from afar",
+    "family": "stone_carved"
+   }
   },
   "plan_fragment": {
    "size": [
@@ -1211,7 +1880,13 @@
    "blocks": false,
    "cover": "",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "plain shapes made legible by what lies on them: chalk lines, jars, scraps of paper",
+    "material": "as the room's builders used",
+    "detail": "high where it is a clue: the player must notice it",
+    "family": "magic"
+   }
   },
   "bones_named": {
    "size": [
@@ -1222,7 +1897,13 @@
    "blocks": false,
    "cover": "",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "stacked long bones and skull rows in shelves; piles slump with skulls on top",
+    "material": "yellowed bone, dark sockets, dust; nests of straw and fur",
+    "detail": "high near the player: skulls are counted, names scratched on some",
+    "family": "bones"
+   }
   },
   "gong": {
    "size": [
@@ -1233,7 +1914,13 @@
    "blocks": true,
    "cover": "",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "thin bars, rings and plates in fine cells; chains hang and sway a little (secondary motion)",
+    "material": "iron dark with rust where wet, bright where worn by use; bronze for bells and mirrors",
+    "detail": "high: the thing a player works must read as workable",
+    "family": "metal"
+   }
   },
   "spoil_heap": {
    "size": [
@@ -1244,7 +1931,13 @@
    "blocks": true,
    "cover": "low",
    "light": false,
-   "climb": true
+   "climb": true,
+   "look": {
+    "form": "irregular lumps of mixed size, no two alike; small cells at the edges so heaps slump",
+    "material": "broken stone of the room's own walls, dust on top, damp below",
+    "detail": "medium",
+    "family": "rubble"
+   }
   },
   "tally_board": {
    "size": [
@@ -1255,7 +1948,13 @@
    "blocks": false,
    "cover": "",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "plain shapes made legible by what lies on them: chalk lines, jars, scraps of paper",
+    "material": "as the room's builders used",
+    "detail": "high where it is a clue: the player must notice it",
+    "family": "magic"
+   }
   },
   "winding_drum": {
    "size": [
@@ -1266,7 +1965,13 @@
    "blocks": true,
    "cover": "high",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "planks and posts with visible joints, pegs and iron bands; thin parts in finer cells so they do not look like blocks",
+    "material": "timber tinted by the biome (site_tints.json), darker and split with age, scorched when burnt",
+    "detail": "medium; legs and rails thin",
+    "family": "timber"
+   }
   },
   "embalming_slab": {
    "size": [
@@ -1277,7 +1982,13 @@
    "blocks": true,
    "cover": "low",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "plain shapes made legible by what lies on them: chalk lines, jars, scraps of paper",
+    "material": "as the room's builders used",
+    "detail": "high where it is a clue: the player must notice it",
+    "family": "magic"
+   }
   },
   "jar_shelf": {
    "size": [
@@ -1288,7 +1999,13 @@
    "blocks": true,
    "cover": "",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "plain shapes made legible by what lies on them: chalk lines, jars, scraps of paper",
+    "material": "as the room's builders used",
+    "detail": "high where it is a clue: the player must notice it",
+    "family": "magic"
+   }
   },
   "bath": {
    "size": [
@@ -1299,7 +2016,14 @@
    "blocks": true,
    "cover": "low",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "a flat surface with a soft edge; ripples where it is fed",
+    "material": "dark water, clearer over pale stone, scum in still corners",
+    "detail": "medium",
+    "light": "reflects the room's key light",
+    "family": "water"
+   }
   },
   "loom": {
    "size": [
@@ -1310,7 +2034,13 @@
    "blocks": true,
    "cover": "",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "planks and posts with visible joints, pegs and iron bands; thin parts in finer cells so they do not look like blocks",
+    "material": "timber tinted by the biome (site_tints.json), darker and split with age, scorched when burnt",
+    "detail": "medium; legs and rails thin",
+    "family": "timber"
+   }
   },
   "murder_hole": {
    "size": [
@@ -1321,7 +2051,13 @@
    "blocks": false,
    "cover": "",
    "light": false,
-   "climb": false
+   "climb": false,
+   "look": {
+    "form": "thin bars, rings and plates in fine cells; chains hang and sway a little (secondary motion)",
+    "material": "iron dark with rust where wet, bright where worn by use; bronze for bells and mirrors",
+    "detail": "high: the thing a player works must read as workable",
+    "family": "metal"
+   }
   }
  }
 }
