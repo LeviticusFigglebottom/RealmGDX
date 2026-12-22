@@ -96,3 +96,32 @@ or test only; **-** = missing.
 
 Each part adds an end-to-end test from New Journey that uses player commands only (walk, face, `interact`, card
 buttons). The PC photographs the places listed in `STATUS_X.md`.
+
+## After B2 (cloud X, `claude/cloud-x-all`, 2026-12-22)
+
+Each row below is proven by an end-to-end test that starts from New Journey and uses player commands (walk, face,
+interact, card buttons, quick save/load, resting); every part has a planted fault its test catches. Part docs:
+`docs/cloud/x/{skills,factions,companions,property,law}.md`.
+
+| System | Was | Now (in the walked valley) | Test |
+| --- | --- | --- | --- |
+| Perks felt in combat | H | W: stamina, poise break, armour pierce, reach, bow draw on the player's own body, capped (`WeaponSkills.felt_combat_mods`) | `test_life_skills` 12/12 |
+| Skill rises told | - | W: rate-limited toasts for levels and perks | same |
+| Trades | P | W: forge shifts raise smithing and pay a skill bonus (0-12) | same |
+| Trainer | - | W: the drill-master at the drill ring, paid lessons, 2 a day, none past level 30 | same |
+| Joining, promotion | P | W: the realm's hall (`cottage_ne`), oath and dues, refusals with reasons | `test_life_factions` 15/15 |
+| Council | H | W: Elders propose, members lobby and vote; the council sits every 7th day; crier + notice board; tariff cuts stall prices, watch funding raises shift pay, both fade over 28 days | same |
+| Reputation doors | - | W: the members' rooms refuse by rank, standing, infamy | same |
+| Recruiting | P | W: six companions wait in town with terms (price, clean hands, standing); cap 4 | `test_life_companions` 11/11 |
+| Opinions | W (silent) | W: spoken by name after deeds; strained warns, broken walks out, loyal names the perk | same |
+| Camp | H | W: make camp at night with followers; banter; bounded approval nudge | same |
+| Gear | - | W: lend a weapon; the body fights with it (damage 0.75-1.4x) | same |
+| Leaving, dying | W (silent) | W: parting with words; a fallen companion is dead (or wounded with the death knob off) and mourned | same (death path wired, not staged) |
+| A house in town | P | W: Eastgate Cottage and Orchard End for sale at their doors; door opens to its owner | `test_life_property` 15/15 |
+| Home | - | W: sleep at home, a chest, furnishing sets placed by the door, a lodger's rent | same |
+| Upkeep | W (clock) | W: weekly upkeep, arrears warned, repossession after 3 weeks, recovered by paying | same + `test_m_valley_homes_rules` 7/7 |
+| Inheritance | W (auto) | unchanged: `record_notable_death` still has no live caller (follow-up) | - |
+| Prison | - | W: going quietly is a lock-up with a sentence (4-48 h), held goods returned | `test_life_law` 22/22 |
+| Trial | P | W: the assize by the waystone: plead, witnesses counted, fine or sentence | same |
+| Disguise | P (no effect) | W: bought from the fence; a crime with nobody within 2.5 m is not identified; the watch leaves a disguised wanted player be | same |
+| Fence, syndicate | H | W: the hooded fence behind the Flagon at night buys stolen goods, sells the disguise, offers a parcel job; heat rises and falls back | same |
