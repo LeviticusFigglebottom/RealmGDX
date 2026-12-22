@@ -16,7 +16,7 @@ extends SceneTree
 const LAUNCHER_SCENE := "res://scenes/launcher.tscn"
 const LJ := preload("res://tests/life/life_journey.gd")
 const DAYS := 7
-const EARN_MAX_CP := 120.0
+const EARN_MAX_CP := 100.0
 const STEADY_MIN := 0.4
 const NEED_WORST := 85.0
 const SAME_MAX := 0.6

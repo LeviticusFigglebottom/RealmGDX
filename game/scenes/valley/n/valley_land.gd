@@ -1032,7 +1032,10 @@ func card_spec(slot: int, place_id: String) -> Dictionary:
 					var fcp := int(pc.get("fodder_cp", 3))
 					choices.append({"id": "fodder", "text": "Buy fodder from the farmer and feed them (%d)" % fcp, "enabled": purse >= fcp, "hint": ""})
 			if int(rec["eggs"]) + int(rec["milk"]) > 0:
-				choices.append({"id": "collect", "text": "Collect %d eggs and %d milk" % [int(rec["eggs"]), int(rec["milk"])], "enabled": true, "hint": "For the market"})
+				var per := maxi(1, int(pc.get("per_measure", 1)))
+				var full := int(rec["eggs"]) + int(rec["milk"]) >= per
+				choices.append({"id": "collect", "text": "Collect %d eggs and %d milk" % [int(rec["eggs"]), int(rec["milk"])], "enabled": full,
+					"hint": "For the market" if full else line("pen_wait") % per})
 			if _goods(slot, &"meat_fish") > 0:
 				choices.append(_eat_row(slot, &"meat_fish"))  # lane N weave: eat your own eggs and meat
 		"buyer":
@@ -1180,11 +1183,19 @@ func _choose(slot: int, place_id: String, choice_id: String) -> Dictionary:
 			var milk := int(rec["milk"])
 			if eggs + milk <= 0:
 				return {"ok": false, "line": "Nothing to collect yet."}
-			rec["eggs"] = 0
-			rec["milk"] = 0
-			_give(slot, StringName(String(cfg("pen").get("good", "meat_fish"))), eggs + milk)
+			# The market counts by the measure (data pen.per_measure): what does not fill one waits at the pen.
+			var per_m := maxi(1, int(cfg("pen").get("per_measure", 1)))
+			var measures := int((eggs + milk) / per_m)
+			if measures <= 0:
+				return {"ok": false, "line": line("pen_wait") % per_m}
+			var take := measures * per_m
+			var milk_out := mini(milk, take)          # the milk first: it will not keep
+			var eggs_out := take - milk_out
+			rec["eggs"] = eggs - eggs_out
+			rec["milk"] = milk - milk_out
+			_give(slot, StringName(String(cfg("pen").get("good", "meat_fish"))), measures)
 			pass_time(minutes_of("collect"))
-			return {"ok": true, "qty": eggs + milk, "line": "You collect %d eggs and %d of milk for the market." % [eggs, milk]}
+			return {"ok": true, "qty": measures, "line": line("pen_collected") % [eggs_out, milk_out, measures, "" if measures == 1 else "s"]}
 	if choice_id.begins_with("sow:"):
 		return _sow(slot, choice_id.substr(4))
 	if choice_id.begins_with("eat:"):

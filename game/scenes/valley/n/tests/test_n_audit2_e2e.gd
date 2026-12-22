@@ -7,8 +7,11 @@ extends SceneTree
 ##   SET    the performer's barrel: "Play a set of tunes (an hour)" plays out over real seconds: after the click the
 ##          card shows the set's lines and less than the hour has passed; at its end the hour has passed, 4 lines
 ##          were said and the hat went round (tips)
+##   BARREL_E  the HUD names the barrel; a resident steps nearer in the very frame of the press (PLAY_2 R3.4): E still
+##          opens the barrel's card. Planted (planted_gate_at_press, the old rule): the same press opens nothing
+##   KITCHEN   the Flagon's yard kitchen: the button says how long a stew takes, and the clock moves by just that
+##          (StationCraft.WORK_MINUTES), the line says so. Planted: a clock that stood still fails the same check
 ##   ERRORS 0 SCRIPT ERROR
-## Planted faults: HEAL_PLANT (ValleyNeeds.HEALER_BIAS_DEG ignored: planted_no_bias) is listed in the note.
 ## Exit code = failures. Run: godot --headless --path game --script res://scenes/valley/n/tests/test_n_audit2_e2e.gd
 const LJ := preload("res://tests/life/life_journey.gd")
 
@@ -137,7 +140,9 @@ func _run() -> void:
 	await close_all()
 	print("  needs mode %s, clock %d" % [v.session.player_needs_mode, posmod(tick(), 1440)])
 	await _gate_heal()
+	await _gate_barrel_e()
 	await _gate_set()
+	await _gate_kitchen()
 	_ok("ERRORS", "0 SCRIPT ERROR", trap.count == 0, str(trap.lines))
 	await LJ.finish(self, j)
 	print("== %d passed, %d failed ==" % [_passed, _failed])
@@ -207,4 +212,91 @@ func _gate_set() -> void:
 	_ok("SET", "at its end: the hour passed, 4 lines said, tips paid", not vf.set_playing() and tick() - t0 >= 55 and (vf.last_set.get("lines", []) as Array).size() == 4
 		and bool(r.get("ok", false)) and int(v.session.surfaces.coin_of(v.local_slot)) > c0,
 		"clock +%d over %.1f s, lines %s, purse %+d" % [tick() - t0, real_s, str(vf.last_set.get("lines", [])), int(v.session.surfaces.coin_of(v.local_slot)) - c0])
+	await close_all()
+
+
+## Walks up to the barrel until the HUD has its words; then, in one frame, a resident stands between and E goes down.
+func _press_with_passer_by() -> String:
+	await close_all()
+	var sp := vf.stage_pos
+	if await walk_keys(sp, 1.0) > 1.4:
+		await LJ.walk_to(self, v, sp, 1.0)
+	look_at(sp)
+	await physics_frame
+	await frames(4)
+	var words := v.hud.prompt_text()
+	if words != vf.prompt_of(v.local_slot, {"kind": "stage"}):
+		return "no barrel words: '%s'" % words
+	var ag: Variant = null
+	var res := v.ai_director.residents
+	for k: String in res.by_key.keys():
+		var a: ValleyResidents.Agent = res.by_key[k]
+		if a.phase == ValleyResidents.PH_AT or a.phase == ValleyResidents.PH_WALK:
+			ag = a
+			break
+	if ag == null:
+		return "nobody about"
+	var me := v.player_actor.global_position
+	var was: Vector3 = ag.pos
+	var to := Vector3(sp.x - me.x, 0.0, sp.z - me.z)
+	ag.pos = me + to * 0.4                       # code: he walks by, nearer than the barrel, since the last frame
+	if v.has_meta(ValleyKeyGate.META):
+		v.remove_meta(ValleyKeyGate.META)        # the next frame's pick
+	var yielded := vf.interact_target(v.local_slot).is_empty()
+	var ev := LJ.action_event(&"interact", true)
+	Input.parse_input_event(ev)
+	Input.flush_buffered_events()
+	ag.pos = was
+	await frames(1)
+	Input.parse_input_event(LJ.action_event(&"interact", false))
+	await frames(5)
+	return "%s|%s" % ["yielded" if yielded else "not nearer", card_title()]
+
+
+func _gate_barrel_e() -> void:
+	vf.planted_gate_at_press = true
+	var planted := await _press_with_passer_by()
+	await close_all()
+	vf.planted_gate_at_press = false
+	var got := await _press_with_passer_by()
+	var want := "yielded|" + ValleyFamily.word("stage_title")
+	_ok("BARREL_E", "under the barrel's words E opens the barrel, though somebody stepped nearer as the key went down", got == want, got)
+	_ok("BARREL_E", "planted: the old rule eats the press", planted.begins_with("yielded|") and planted != want, planted)
+	await close_all()
+
+
+func _gate_kitchen() -> void:
+	var at: Variant = null
+	for rh: Dictionary in ValleyEconomyBinding.of(v).rehost_points(v.player_actor.global_position):
+		if String(rh.get("kind", "")) == "craft" and String(rh["id"]) == "kitchen":
+			at = rh["pos"]
+	var cs := ValleyCraftStations.of(v)
+	if at is Vector3:
+		var p: Vector3 = at
+		LJ.stand(v, p + Vector3(0.0, 0.0, 1.2), p)
+		await frames(4)
+		await key(KEY_E)
+		await frames(4)
+	if not cs.is_open():
+		_ok("KITCHEN", "E at the yard kitchen opens its card", false, "HUD '%s'" % v.hud.prompt_text())
+		return
+	LJ.press_card(v, "mode:simple")
+	await frames(3)
+	for g: StringName in [&"meat_fish", &"grain"]:          # code: a morning's shopping
+		ValleyLand.of(v)._give(v.local_slot, g, 2)
+	cs._present({})
+	await frames(3)
+	var text := ""
+	for c: Dictionary in cs.choices("kitchen"):
+		if String(c["id"]) == "make":
+			text = String(c["text"])
+	var mins := int(StationCraft.WORK_MINUTES["kitchen"])
+	var t0 := tick()
+	var clicked := LJ.press_card(v, "make")
+	await frames(6)
+	var ran := tick() - t0
+	var check := func(moved: int) -> bool: return clicked and mins >= 30 and absi(moved - mins) <= 2
+	_ok("KITCHEN", "the button says '%s' and the stew takes it" % text, text.contains(ValleyLand.span_words(mins)) and bool(check.call(ran)),
+		"clock +%d, '%s'" % [ran, cs.last_line])
+	_ok("KITCHEN", "planted: a clock that stood still fails the check", not bool(check.call(0)))
 	await close_all()
