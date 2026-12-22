@@ -2476,7 +2476,7 @@ func _index_craftworks_and_arts() -> void:
 			"group": "dungeon_landmarks",
 			"dark": true,
 			"summary": "Four cold wrought-iron nave braziers (+15% tactical sightline each when lit) and three carved stone pressure-plate traps guarding the Sunken Vault flagstones.",
-			"field_notes": "Kindling the four ashlar-plinth braziers (West-North, West-South, East-North, East-South) floods the crypt with flickering ember light and raises vault sightline clarity up to +60%.\nBetween the columns lie three armed floor hazards — Bronze Dart Plate, Venom Needle Plate, and Spring-Latch Portcullis Plate — that spring when stepped upon or can be carefully inspected, disarmed, and salvaged for their bronze dart coils (%s)." % VoiceWords.money(DungeonHazardsWarden.BRONZE_SALVAGE_PENCE),
+			"field_notes": "Kindling the four ashlar-plinth braziers (West-North, West-South, East-North, East-South) floods the crypt with flickering ember light and raises vault sightline clarity up to +60%%.\nBetween the columns lie three armed floor hazards — Bronze Dart Plate, Venom Needle Plate, and Spring-Latch Portcullis Plate — that spring when stepped upon or can be carefully inspected, disarmed, and salvaged for their bronze dart coils (%s)." % VoiceWords.money(DungeonHazardsWarden.BRONZE_SALVAGE_PENCE),
 			"fog_hint": "Carry flame through the dark nave of Sunken Vault Dungeon and watch the flagstones for brass dart-slits.",
 			"tags": ["dungeon", "sunken_vault", "braziers", "traps", "pressure_plate", "disarm", "sightline", "salvage"],
 			"badge_primary": "Vault Hazards",
