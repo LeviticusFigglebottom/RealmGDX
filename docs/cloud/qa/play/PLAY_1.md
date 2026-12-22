@@ -553,3 +553,115 @@ forge's free money; a horse bonded in two clicks. Nothing on the list is the que
 | "the drivers are deterministic" (fighter, round 1) | **refuted**: same seed, two fighter runs, two different evenings (the hitches move the clock) |
 
 Raw logs are not committed (scratch only); every number above is from a log line of these drivers.
+
+
+## Round 3 (AUDIT_2 replay on cloud-z-all c43a2c12, 2026-12-22)
+
+Tree: `claude/cloud-qa-play1` = `cloud-z-all` c43a2c12 (the AUDIT_1 repairs of Z, X, N, Y, W merged) + QA drivers.
+Headless Linux, Godot 4.8-beta5, llvmpipe, **not GPU-verified**; the CPU was shared with three Godot processes of
+the other QA agent for most runs (frame times are an upper bound). Seed 11, Old Empire. Raw logs stayed in scratch.
+Not merged on this tree, so not graded as repaired: N's time and sleep (item 8), X's companions (item 7, X part),
+the defeat fix (item 8 defeat part / round 2 R1-R2).
+
+### Driver changes (all under `game/tests/qa/`)
+
+| What | Why |
+| --- | --- |
+| `qa_play_lib.gd` `boot_clicks()` | **New Journey by button clicks**: Title's `NewGameButton`, the seed typed into `SeedSpin`, the way to begin left open (or an `Experience_<id>` card), `WizardQuickBeginButton` ("Begin Journey"); each a `Button.pressed` emit. Rounds 1-2 of play1 called menu methods (`LJ.begin`/`ZJ.begin`); every round 3 run here boots by clicks. Consequence: the defaults (round 2 fighter/explorer had "every rule on" by method calls; no click path sets 259 knobs). |
+| `observe()` | reads the **goal line** (`ValleyHUD.goal_text`/`is_goal_visible`) every frame, logs each change and the exact words at each ten-minute mark; counts frames where no card/panel is open and the goal is blank. Reads the **notice bar** (`toast_bar.cards_shown/shown_texts`) as well as the feedback line. Counts **followers** by the words told ("joins your war band", "follows you now"). Records **both clocks at every step of `_defeat_seq`** (`defeat_events`) and `sky_played` (minutes the sky has shown; a defeat moves only the Chronicle, so `played_min()` runs ahead). |
+| `_what_blocks()` | rays at 0.15/0.4/0.8/1.2 m, plus the collider under the feet, `is_on_floor`, ground and body height. |
+| `items()` | counts the pack's **goods** (`slot_state.commodities`: meat, hides, flour, a ring) as `goods:<id>`; round 1-2 missed them (a hunt looked like "nothing"). |
+| `sleep_flagon()` | presses E **only under the rest's words** (steps round the door by keys until the HUD says Rest), clicks a sleep choice if a card asks first, logs "ASKED" when it does. |
+| `names_by_bin()` | new capitalised words never also seen in lower case (a rough proper-name count; it still counts UI words from the I/J/K/L panels, read with that in mind). |
+| new drivers | `qa_play_bonds3.gd` (items 3/4: barrel, hound, forge, farrier, E on blank spots, rest twice), `qa_play_firsttimer3.gd` (item 7, to 37 h), `qa_play_explorer3.gd` (item 10: every planned place, every non-fight choice, the waystone walk), `qa_play_fighter3.gd` (barrow, den, captain, defeat clocks, nights to 30 h by the sky; `QA_SKIP_ROADS=1` skips the road leg). |
+
+The mended clock (`_step_to` observing every stepped frame) works: a stuck walk now shows as `STUCK ... m short at
+(x,y,z) heading (x,z): <collider>` and its frames are ordinary (the stepped legs of round 3 have slowest frames of
+20-300 ms), and the F9 path would go to `loads` (no F9 in round 3 runs: `loads` empty).
+
+### The players, hours reached
+
+| Player | Driver | Wall | Game time reached | Walks by keys / stepped | Script errors |
+| --- | --- | --- | --- | --- | --- |
+| Bonds probe | `qa_play_bonds3.gd` | 150 s | d2 21:17 (27 h) | 25 / 2 | 0 |
+| First-timer | `qa_play_firsttimer3.gd` | 213 s | d3 07:00 (37 h; **31 of them asleep or at the forge**) | 29 / 7 | 0 |
+| Explorer | `qa_play_explorer3.gd` | ~25 min | d4 15:00 (69 h by the clock; awake 6 h, the rest slept by E) | 46 / 15 | 0 |
+| Fighter run 1 | `qa_play_fighter3.gd` (with roads) | ~20 min | sky d3 03:00 (33 h of sky); the Chronicle read d4 (58 h) after 20 defeats | 101 / 13 | 0 |
+| Fighter run 2 | `qa_play_fighter3.gd`, `QA_SKIP_ROADS=1` | FIGHTER2_WALL | FIGHTER2_REACHED | FIGHTER2_HOW | FIGHTER2_ERR |
+
+`how.tp = 0` and `how.code = 0` in every JSON. No crash, no stuck modal (Esc closed everything in every run).
+
+### Player 1, the first-timer (reads nothing; E only under a prompt; first button on every card)
+
+| Time (played) | What he did | What happened |
+| --- | --- | --- |
+| 18:00 (0) | arrives at (5,16) | **goal line: "Reach the door of the Sunken Flagon before full dark."**; no toast (the cult-leader proclamation of rounds 1-2 is now held: the gate had 8 notices held, 1 dropped) |
+| 18:11-18:13 | W toward the Flagon | stuck 13 m short at (-13.3,-5.1) on `VoxelDressing/CraftCollision_64_14` (0.5 m ahead, knee height: a market stall's dressing), stepped the rest |
+| 18:13 (13) | **E at the quest's door with no words on the HUD** | **nothing** (clock +0, purse +0, no panel). Round 2 run A slept 12 h 48 here. |
+| 18:15 | E "Look over the stall" | "The stall is shut for the day..." |
+| 18:22 (22) | I, J, M, K, F1, L | every panel opens and Esc closes it; 2.9 s frame on the atlas |
+| 18:24-18:29 | E "Talk to Orin Forge", "The produce buyer" | talk; "You carry nothing the buyer wants." |
+| **18:30-18:36** | E + first button on Vespera, the stray hound, Ser Alden | **-40, Vespera joins; Patch follows (free, one kneel); Alden joins free** ("Show me clean hands and I am yours" -> `join` at once). 3 followers in 6 minutes, 7 toasts in the window, both companions' "Still here. Still watching how you go about things." |
+| 18:37 -> 19:37 | E barrel, first act | **one click = one hour**: "An hour on the barrel: 8 copper in tips from a crowd of 16."; a second act refused; minutes 37-97 pass in one click (the "first hour" ends inside it) |
+| 19:38 | feeds Patch twice | first feed -2 (hunger 15 -> 0, loyalty 60 -> 70); second **refused**: "Patch sniffs the food and turns away: not hungry. You keep your copper." |
+| 20:10 -> 02:10 | E "Work at the Smithy" | **"You put in a 6-hour shift at the forge."** +26, clock +360, then the prompt reads "Work at the Smithy: worked today, again after dawn (06:00)" |
+| 02:22 d2 | walks to the Flagon to sleep | the goal turns over only now: **"Go into the Flagon and be welcomed by Marta Quillfeather."** (he stood 4 m from the door at 18:13 and it did not count) |
+| 02:22 -> 07:00 | E "Rest at the Tavern" | slept, -12, no question |
+| **07:00 -> 15:00** | E "Rest at the Tavern" (the roam stops for every fresh prompt) | **slept 8 h by day**, -12, no question |
+| **15:01 -> 23:01** | E "Rest at the Tavern" again | **another 8 h by day**, -12 |
+| 23:01 -> 07:00 d3 | E "Rest at the Tavern" | slept; F5 "Journey saved." |
+
+Samples: 1 h (played 97, the barrel's hour inside it): purse 118, hp 100, 3 followers, quest "Dusk on the Meadow
+Road". 5 h (played 490 = 8 h, the forge's six hours inside it): purse 142. End (37 h): purse 94, hp 100, **still the
+second step of the first quest**, 3 followers, 0 quests taken; the goal line read "Go into the Flagon and be welcomed
+by Marta Quillfeather." for the last 29 hours. **"[E] Enter the Sunken Flagon" never showed on his HUD** (it shows
+within 1.6 m of the door, `flagon_door.gd:30`; "Rest at the Tavern" shows from where a walker stops, 2-5 m out).
+
+#### First hour, per ten played minutes (first-timer)
+
+| Min | Goal line (exact) | Toasts | Distinct prompts | Keys | Panels | Proper names new | New systems | Followers |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0-9 | "Reach the door of the Sunken Flagon before full dark." | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
+| 10-19 | same | 1 | 1 | 2 | 0 | 1 (Flagon) | 1 (stall) | 0 |
+| 20-29 | same | 0 | 3 | 16 | 7 | 11 from panels he opened (Sigrid, Pellaemund, Belorgard, Ciderfall, Dusk on the Meadow Road, Empire of Caeliabrook, Principality, Morawick, Reapmoon, Sunken Flagon, Orin Forge) | 7 (5 panels he opened, talk, produce buyer) | 0 |
+| **30-39** | same | **7** | **9** | 11 | 5 | 5 (Vespera, Vela Loom, Patch, Alden, Oakhaven) | **3 (war band, pet, barrel)** | **3** |
+| 40-59 | (inside the barrel's hour: no frame) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+The goal line was on screen in **6,219 of 6,219** frames with no card or panel open (it steps aside under a card,
+by design). Against the limits: notices 7 > 4 in minutes 30-39 (all "urgent": the results of his own clicks, which
+the gate lets through by rule); names within 8 for what the world told him (the panels he opened himself add 11);
+systems 3 in one window; followers 3, of which **Alden and Patch cost nothing** and Alden's own words ask for a deed
+he never did.
+
+### Player 2, the explorer (item 10, the waystone stuck spot)
+
+| Time | Place | Words on the HUD | E and the acts | What changed |
+| --- | --- | --- | --- | --- |
+| 18:07 | walk from (5,16) to the waystone (-53,0) | | | **stuck 40.4 m short at (-13.6, 3.3, 8.7) on `FloraCollision/Flora_1_2`, 0.3 m ahead at 0.1, 0.4, 0.8 and 1.2 m** (a tree trunk's collider on the straight line), on the floor (`ValleyTerrainCollision`, body y = ground y) |
+| 18:15 | waystone (-51,0) | "[E] Read the wayfarers' waystone" | card "Admiralty & Caravan Wayfarer Post" | toast "Admiralty & Caravan Wayfarer Post — Shipyards & Armadas · Royal Post-Roads & Relays" (unchanged jargon, 10 names in one line) |
+| 18:18 | bridge | "[E] Ask Bridge-warden Edwin about the toll" | | toll -3 as he walks over (now with a prompt to ask why) |
+| 18:27 | millpond reeds (-62,50) | "[E] Hunt fowl in the millpond reeds" | stalk / track / snares | stalk: "A twig... Nothing today here." (a miss); snares "set"; a second stalk (a fresh E) "You take a brace of wildfowl" then "hunted enough for one day" |
+| 18:46 | gibbet (-144,48) | "[E] Look up at the gibbet" | listen / lay / take | listen: "Come back at night"; **lay: purse -1**; **take: +victim_belongings** ("Ill omen") |
+| 18:58 | boar wallow (-140,100) | "[E] Creep up to the boar wallow" | scout / drive (fight not pressed) | scout: words; drive: "the roads will be quieter for 10 days" (no number moves) |
+| 19:18 | lookout (-66,151) | "[E] Look out over the valley" | (no card) | **+7 map pins** (bandit camp, cave mouth, altar, wolf den, stones, Stag Hollow, shrine), one toast |
+| 19:28 | crag camp (-28,150) | "[E] Creep up on the outlaws' camp" | scout / pay (raid not pressed) | scout: **+pin "The hedge-bank warren"**; pay: **purse -5**, "Safe passage" |
+| 19:36 | cave mouth (24,156) | "[E] Look into the cave mouth" | peer / mark | peer: **+pin "The fishing weir"** |
+| 19:57 | wolf den (112,147) | "[E] Creep up to the wolf den" | scout / drive (fight not pressed) | scout: "Settled..."; drive: "quieter for 10 days" (the fighter's `fight` here woke the pack: 9 foes) |
+| 20:06 | standing stones (136,145) | "[E] Walk among the standing stones" | ritual / rest / look | **ritual: hp 74 -> 99**; rest hp -> 100; look **+pin "The windmill"** |
+| 20:17 | Stag Hollow (140,94) | "[E] Hunt in Stag Hollow" | stalk / track | **stalk: +2 meat, +1 hide** |
+| 20:36 | warren (190,30) | "[E] Hunt along the warren bank" | stalk / track / snares | **stalk: +1 meat** |
+| 20:57 | windmill (192,-72) | "[E] Call at the windmill" | help / buy / news | help: "Nobody works in the dark"; **buy: -4, +flour**; news: **+pin "The hillfort"** |
+| 21:18 | hillfort (144,-168) | "[E] Walk the hillfort's banks" | search / view / read | **search: +old_weapon** |
+| 21:49 | wayside shrine (88,-14) | "[E] Kneel at the wayside shrine" | offer / pray | **offer: -2, hp 92 -> 100**; pray: **+pin "The barrow"** |
+| 22:33 | fishing weir (-96,-96) | "[E] Check the fishing weir" | help / buy / news | **buy: -4, +fish** |
+| 22:45 | waterfall grotto (-73,-155) | "[E] Stand in the spray of the falls" | ritual / rest / look | text only ("Clear head" boon in words; hp already full) |
+| 23:16 | barrow (-216,-168) | "[E] Kneel at the barrow's stone door" | respects / read (rob not pressed) | text only ("Ancestors' nod" boon in words); read: **"The valley remembers: SITUATION threat opens in Pellaemund"** (a raw caps id in the text) |
+| - | sacrificial altar (-204,204), caravan | | | **not reached** (see explorer finding 3); no caravan met in 6 waking hours |
+
+16 of 17 planned places reached by keys; **every one showed its words and opened its own card**; 13 gave a
+consequence a player can see on a number (purse, pack, hp, map pins); 3 (wolf den, boar wallow without the fight;
+grotto; barrow without the robbery) give a consequence only in words (a boon, "quieter for 10 days").
+Hitches in this run (mended clock): 3.1 s (atlas opened at arrival), 2.3 s and 1.7 s (the wake after a sleep); **no
+frame over 3.1 s in 6 waking hours out of town**, against round 1's 54 s, 25 s, 18 s... (same machine class, shared
+CPU). Loads: none (no F9).
+

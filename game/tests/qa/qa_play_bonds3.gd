@@ -204,22 +204,56 @@ func _run() -> void:
 			p.log_row("spot %d by the Flagon" % k, "HUD '%s' (not blank: no E)" % p.hud_prompt())
 	p.log_row("E-RULE blank spots", "%d presses where the HUD was blank, %d did something" % [blank_tries, blank_acts])
 
-	# ---------------- SLEEP under the rest's words, then again
-	for n in 2:
+	# ---------------- the WAIT key (N, rest_wait; lane N time, 8ad22a4b)
+	var rq := ValleyRest.of(p.v)
+	for wn in 2:
+		var t_w := p.tick()
+		var sky_w := p.sky_played
+		await p.key("N")
+		await p.frames(10)
+		var wids: PackedStringArray = rq.choice_ids() if rq.card_open() else p.card_ids()
+		p.log_row("WAIT %d: key N" % (wn + 1), "ValleyRest card open %s ids %s | card '%s' | toasts %s | clock %+d" % [str(rq.card_open()), str(wids), p.card_text(), str(p.toasts.slice(maxi(0, p.toasts.size() - 2)).map(func(t: Dictionary) -> String: return String(t.text))), p.tick() - t_w], "key")
+		if wids.has("wait_hour"):
+			rq._card.choice_selected.emit("wait_hour")
+			await p.frames(10)
+			p.log_row("WAIT %d: clicked 'wait_hour'" % (wn + 1), "clock %+d sky %+d | %s" % [p.tick() - t_w, p.sky_played - sky_w, p.card_text()], "click")
+		await p.close_all()
+
+	# ---------------- SLEEP under the rest's words (the Flagon asks first now?), then again at once, then by day
+	for n in 3:
 		p.doing = "to the rest's words"
 		await p.go(door + od * 2.0, 0.6, false)
 		p.look_at(door + od * 10.0)
 		await p.frames(3)
 		pr = await ring(p, door, 2.0, "Rest")
 		var t0 := p.tick()
-		r = await press_e(p, "(rest %d)" % (n + 1))
-		if not p.card_ids().is_empty():
-			p.log_row("REST %d asked first: card %s ids %s" % [n + 1, p.card_text(), str(p.card_ids())], "")
-			var want := QP.choose(p.card_ids(), ["sleep", "rest", "night", "yes", "room"], ["wait", "cancel", "leave"])
-			if want != "":
-				await click(p, want, "(rest %d)" % (n + 1))
+		var s0 := p.sky_played
+		var c0 := p.purse()
+		r = await press_e(p, "(rest %d at %s)" % [n + 1, p.clock_str()])
+		var ids: PackedStringArray = rq.choice_ids() if rq.card_open() else p.card_ids()
+		p.log_row("REST %d: asked first? ValleyRest card %s ids %s" % [n + 1, str(rq.card_open()), str(ids)], "card '%s'" % p.card_text())
+		var want := ""
+		for w: String in ["sleep", "wait_dusk"]:
+			if want == "" and ids.has(w):
+				want = w
+		if want != "":
+			if rq.card_open():
+				rq._card.choice_selected.emit(want)
+			else:
+				await p.press_card(want)
+			await p.frames(12)
+			p.log_row("REST %d: clicked '%s'" % [n + 1, want], "clock %+d sky %+d purse %+d | %s" % [p.tick() - t0, p.sky_played - s0, p.purse() - c0, p.card_text()], "click")
+			if want == "wait_dusk":
+				r = await press_e(p, "(rest %d, after waiting to dusk)" % (n + 1))
+				ids = rq.choice_ids() if rq.card_open() else p.card_ids()
+				if ids.has("sleep"):
+					if rq.card_open():
+						rq._card.choice_selected.emit("sleep")
+					else:
+						await p.press_card("sleep")
+					await p.frames(12)
 		await p.close_all()
-		p.log_row("REST %d" % (n + 1), "clock %s, +%d min, needs '%s'" % [p.clock_str(), p.tick() - t0, p.needs()])
+		p.log_row("REST %d" % (n + 1), "clock %s, +%d min (sky %+d), purse %+d, needs '%s'" % [p.clock_str(), p.tick() - t0, p.sky_played - s0, p.purse() - c0, p.needs()])
 
 	# ---------------- the forge the next morning
 	via = await p.go(sm, 4.5)
