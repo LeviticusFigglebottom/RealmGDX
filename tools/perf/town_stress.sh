@@ -9,5 +9,5 @@ N=$1; shift
 O=$WT/.userdata/perf/$N
 rm -rf "$O"; mkdir -p "$O"
 OW=$(cygpath -m "$O" 2>/dev/null || echo "$O")
-bash ../tools/gdrun.sh -w -t 900 -- bash -c "REALM_REGION=1 ${TS_ENV:-} \"\$GODOT\" --path game --script res://tools/perf/town_stress.gd -- out=$OW --saves-root=$OW/saves --prefs-dir=$OW/prefs $*" > "$O/log.txt" 2>&1
+bash ../tools/gdrun.sh -m -t 900 -- bash -c "REALM_REGION=1 ${TS_ENV:-} \"\$GODOT\" --path game --script res://tools/perf/town_stress.gd -- out=$OW --saves-root=$OW/saves --prefs-dir=$OW/prefs $*" > "$O/log.txt" 2>&1
 echo "rc=$?" >> "$O/log.txt"
