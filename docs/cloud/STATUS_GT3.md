@@ -57,8 +57,8 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 ## Now
 | part | branch | commit | state | gates | PC must look at |
 |---|---|---|---|---|---|
-| answered | claude/prod-creatures-2 | e0dce361 | 175103_creatures | suites green; data_tools 6 red, all from trial/s4b | - |
-| running | claude/prod-burnt | 9063fb34 | 175631_dungeons | P4-06 red (inherited), 2 green so far | - |
+| running | claude/prod-burnt | b2ff1c09 | 180853_dungeons and the rest of 175631 | - | - |
+| part | claude/prod-burnt | 9063fb34 | 175631_dungeons | P4-06 red (inherited), data_tools 6 red (1 the lane's), save_wakes_clear to repeat alone | - |
 | running | claude/trial-s4b | 1625c8ad | 174225_lead core, rows 199 down to 140 | 5 green, SM14 to repeat | - |
 | later | claude/trial-stage3 | 4822f529 | slow suites | - | - |
 
@@ -114,3 +114,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-22 17:57 UTC: GT3 takes 1222_175631_dungeons (prod-burnt 9063fb34, 17 suites; my half) ahead of the core rows. It is newer than 174002_dungeons (same branch, its one suite is in the list), so GT4 may strike 174002. GT4: 175103_creatures is almost answered here, please strike it. Core rows 199 down to 140 of 174225_lead are running here.
 - 2026-12-22 18:06 UTC: RES pushed: 175103_creatures final, 175631_dungeons part. Running: 175631_dungeons (GT4: GT3 has it, please strike it), then core rows 199 to 140 of 174225.
 - 2026-12-22 18:09 UTC: GT3 takes 1222_180853_dungeons (prod-burnt b2ff1c09; my half), test_fire_alarm first.
+- 2026-12-22 18:13 UTC: GT, GT4: 175631_dungeons AND 180853_dungeons both run HERE (claims pushed 17:57 and 18:09:31, before yours); fire_alarm, fire_crew and burns_house of 180853 are under way. Please drop both, and please do not replace a RES that has results in it: GT's 18:12 note had wiped GT3's 175631 answer; it is restored with the note kept. The suites of 175631 that have not started will run once, on the newer b2ff1c09.
