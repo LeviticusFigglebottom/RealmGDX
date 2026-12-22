@@ -42,9 +42,9 @@
  "acts": [
   {
    "id": "rent_bench",
-   "label": "Rent the bench and brew a draught yourself (12 copper)",
+   "label": "Rent the bench and brew a draught yourself (6 copper)",
    "hint": "A day at the alembic. Bring two bunches of herbs, or the alchemist sells you some. What you brew is yours to keep or sell.",
-   "cost": 12,
+   "cost": 6,
    "once_per_day": true,
    "handler": "brew",
    "brew": {

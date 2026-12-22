@@ -117,7 +117,7 @@
  "crisis": {
   "siege": {"price_bp": 13000, "stock_bp": 14000},
   "fire": {"stock_bp": 13000},
-  "plague": {"price_bp": 8500, "stock_bp": 15000},
+  "plague": {"price_bp": 9500, "stock_bp": 15000},
   "famine": {"price_bp": 9000, "stock_bp": 16000},
   "war": {"stock_bp": 14000},
   "unrest": {"hours": {"open": 10, "close": 16}}

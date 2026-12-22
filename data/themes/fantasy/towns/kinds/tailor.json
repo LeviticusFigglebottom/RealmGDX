@@ -116,7 +116,7 @@
   "siege": {"price_bp": 14000, "stock_bp": 6000, "drop": ["silk_gown"]},
   "fire": {"stock_bp": 5000},
   "plague": {"hours": {"open": 10, "close": 15}},
-  "famine": {"price_bp": 8500, "stock_bp": 13000},
+  "famine": {"price_bp": 9500, "stock_bp": 13000},
   "war": {"price_bp": 13000, "stock_bp": 7000},
   "unrest": {"hours": {"open": 10, "close": 16}}
  }
