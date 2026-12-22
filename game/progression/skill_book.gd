@@ -342,6 +342,9 @@ func rate(slot: int, skill_id: String) -> float:
 	var room := limit(slot, skill_id) - level(slot, skill_id)
 	if room <= 0:
 		return 0.0
+	# A novice learns fast: the first tier comes within the first hour or so of doing the thing (fun first).
+	if level(slot, skill_id) < int(_r("rate.novice_level", 0)):
+		base *= float(_r("rate.novice_mult", 1.0))
 	var band := float(_r("rate.taper_band", 10))
 	var taper := clampf(float(room) / band, float(_r("rate.taper_floor", 0.1)), 1.0) if band > 0.0 else 1.0
 	return base * taper * rate_mult

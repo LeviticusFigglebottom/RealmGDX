@@ -3,7 +3,7 @@
   "version": 1,
   "doc": "Cloud SK skill trees: six attributes over twenty skills; one file per skill beside this one (sources, effect keys, perks). Words are the theme's (data/themes/<theme>/progression/skill_trees/). See docs/cloud/sk/DESIGN.md.",
   "rules": {
-    "doc_curves": "xp step L->L+1 = base + per_level*L + per_level2*L*L. Limit = base + per_attr*A + per_focus*F (x limit_scale), capped. Rate = (base + per_attr*A) * (1 + per_focus*F) * taper * skill_speed; taper = room/taper_band clamped to [taper_floor, 1]; 0 at the limit. Tuned by test_sk_bots (docs/cloud/sk/CURVES.md).",
+    "doc_curves": "xp step L->L+1 = base + per_level*L + per_level2*L*L. Limit = base + per_attr*A + per_focus*F (x limit_scale), capped. Rate = (base + per_attr*A) * (1 + per_focus*F) * taper * skill_speed; taper = room/taper_band clamped to [taper_floor, 1]; 0 at the limit. Tuned by test_sk_bots (docs/cloud/sk/CURVES.md). Below novice_level the rate is x novice_mult (the first tier in about an hour of the path's own activity).",
     "level_cap": 300,
     "tier_step": 25,
     "tiers": 10,
@@ -21,7 +21,9 @@
       "per_attr": 0.15,
       "per_focus": 0.25,
       "taper_band": 10,
-      "taper_floor": 0.1
+      "taper_floor": 0.1,
+      "novice_level": 25,
+      "novice_mult": 2.0
     },
     "xp_step": {
       "base": 30,

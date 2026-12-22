@@ -4,7 +4,7 @@ extends SceneTree
 ## Each bot spends focus on its path's skills and attribute points on its attributes as they come, and chooses
 ## its lean's side at every opened tier. Prints the curves (day, character level, main skill, skills at 25+, perks)
 ## and checks the bands:
-##   BOT1 every path reaches its first perk choice within the first hours of play
+##   BOT1 every path's main skill opens its first perk choice within the first hours of doing that thing
 ##   BOT2 every path's main skill on day 30 sits in the band (grown, not maxed: goals left after thirty days)
 ##   BOT3 variety: every path has at least three skills at 25 or more by day 30
 ##   BOT4 power: the most perks any path holds on day 30 is within the ratio of the fewest
@@ -86,6 +86,7 @@ func _run() -> void:
 				main = String(s)
 		var first_perk_h := -1.0
 		var played_h := 0.0
+		var main_h := 0.0
 		var touched_other := false
 		for d in range(1, days + 1):
 			# a day, in quarter hours, activities interleaved
@@ -97,8 +98,10 @@ func _run() -> void:
 					if q < int(round(float(hours[s]) * 4.0)) and b.skills.has(String(s)):
 						b.practise(0, String(s), float(xph.get(String(s), 0)) * 0.25, "bot")
 						played_h += 0.25
-				if first_perk_h < 0.0 and not b.pending(0).is_empty():
-					first_perk_h = played_h
+						if String(s) == main:
+							main_h += 0.25
+				if first_perk_h < 0.0 and b.level(0, main) >= b.tier_step():
+					first_perk_h = main_h
 					touched_other = false
 				_spend(b, path)
 				_choose_all(b, String(path["lean"]))
@@ -125,7 +128,7 @@ func _run() -> void:
 	var cmax := 0
 	for pn: Variant in res:
 		var r: Dictionary = res[pn]
-		if float(r["first_perk_h"]) < 0.0 or float(r["first_perk_h"]) > float(bands["first_perk_hours_max"]):
+		if float(r["first_perk_h"]) < 0.0 or float(r["first_perk_h"]) > float(bands["first_perk_main_hours_max"]):
 			bad1.append("%s %.2fh" % [pn, float(r["first_perk_h"])])
 		if int(r["main_level"]) < int(bands["main_day30_min"]) or int(r["main_level"]) > int(bands["main_day30_max"]):
 			bad2.append("%s %s=%d" % [pn, r["main"], int(r["main_level"])])
@@ -137,7 +140,7 @@ func _run() -> void:
 		pmax = maxi(pmax, int(r["perks"]))
 		cmin = mini(cmin, int(r["char_level"]))
 		cmax = maxi(cmax, int(r["char_level"]))
-	_gate("BOT1", bad1.is_empty(), "every path's first perk choice comes within the first hours", str(bad1))
+	_gate("BOT1", bad1.is_empty(), "every path's main skill opens its first choice within 1.5 hours of doing it", str(bad1))
 	_gate("BOT2", bad2.is_empty(), "every path's main skill on day 30 is grown but not maxed", str(bad2))
 	_gate("BOT3", bad3.is_empty(), "every path has three or more skills at 25+ by day 30", str(bad3))
 	_gate("BOT4", pmin > 0 and float(pmax) / float(pmin) <= float(bands["power_ratio_max"]), "perks held on day 30 are within the power ratio",
