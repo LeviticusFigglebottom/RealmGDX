@@ -3,7 +3,7 @@ extends SceneTree
 ## Third person through the game's own LOCK-ON camera, and at the same tick a second lens that stands before him and to
 ## his left (a quarter view, what the foe sees); first person through the player's own view. Only the chosen moments are saved, so all twelve
 ## kits fit in one short window run:
-##   godot --path game --fixed-fps 60 --script res://tools/combat_anim/kit_stills.gd -- out=<dir> [only=sword,spear] [view=tp|fp] [blows=right,left,overhead,thrust] [heavies=1] [full=1]
+##   godot --path game --fixed-fps 60 --script res://tools/combat_anim/kit_stills.gd -- out=<dir> [only=sword,spear] [view=tp|fp] [blows=right,left,overhead,thrust] [heavies=1] [full=1] [strip=axe:right] [more=<kits>]
 ## Writes <dir>/<kit>_<tp|qv|fp>_<moment>.jpg; tools/combat_anim/kit_stills_sheet.py lays them out.
 
 const SPOT := Vector2(13.5, -0.6)
@@ -27,6 +27,7 @@ var _out := "user://kit_stills"
 var _only: PackedStringArray = ["sword", "kite", "buckler", "onehand", "dagger", "longsword", "axe", "hammer", "halberd", "spear", "staff", "bow"]
 var _views: PackedStringArray = ["tp", "fp"]
 var _blows: PackedStringArray = []       # empty: the kit's own simple chain and its heavy
+var _more: PackedStringArray = []
 var _strip := ""                         # strip=<kit>:<dir>: that heavy blow in eight pictures evenly through its clip, third person
 var _heavies := false                    # heavies=1: every blow of `blows` light and heavy
 var _full := false                       # full=1: also the coil, the follow-through and the way home of every blow
@@ -50,6 +51,8 @@ func _initialize() -> void:
 			_views = a.substr(5).split(",")
 		elif a.begins_with("blows="):
 			_blows = a.substr(6).split(",")
+		elif a.begins_with("more="):
+			_more = a.substr(5).split(",")
 		elif a.begins_with("strip="):
 			_strip = a.substr(6)
 		elif a == "heavies=1":
@@ -236,7 +239,12 @@ func _main() -> void:
 	_foe.anim.ready = true
 	_pc.lock.providers.append(func(_slot: int) -> Array:
 		return [{"id": "stills_foe", "point": _foe.global_position + Vector3(0, 1.2, 0), "valid": true, "height": 1.8}])
-	for kit: String in _only:
+	for n in _only.size() + _more.size():
+		var kit: String = _only[n] if n < _only.size() else _more[n - _only.size()]
+		if n == _only.size():                  # more=: these after the others in one start, both views, the kit's own blows
+			_views = ["tp", "fp"]
+			_blows = []
+			_heavies = false
 		if not KITS.has(kit):
 			continue
 		_kit = kit

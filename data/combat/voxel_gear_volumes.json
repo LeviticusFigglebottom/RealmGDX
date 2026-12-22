@@ -847,6 +847,7 @@
    "tiers": {"iron": ["m0"], "steel": ["m1"], "bronze": ["m2"], "silvered": ["m2"], "masterwork_gilt": ["m3"]},
    "family": "blade",
    "hands": 1,
+   "hand_shape": "haft",
    "materials": [
     {"role": "wood", "shade": 1.4, "glow": false, "surface": "WOOD", "colors": {"iron": "#a1865f", "steel": "#a1865f", "bronze": "#7e613f", "silvered": "#322c27", "masterwork_gilt": "#322c27"}},
     {"role": "wood", "shade": 2.8, "glow": false, "surface": "WOOD", "colors": {"iron": "#6b553b", "steel": "#6b553b", "bronze": "#503b27", "silvered": "#1d1a16", "masterwork_gilt": "#1d1a16"}},
