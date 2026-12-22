@@ -42,7 +42,7 @@ const GROUP_HEADERS := {
 const ESC_TOKEN := "KEY_ESCAPE"
 const PAD_CANCEL_TOKEN := "JOY_BUTTON_START"
 ## Widths of the row's columns: name, two keys, Clear, pad, hold/toggle and Default stand on one line at normal text.
-const KEY_W := 124.0
+const COL_KEYS_W := 124.0
 const CLEAR_W := 62.0
 const MODE_W := 80.0
 const MODIFIER_TOKENS := ["KEY_SHIFT", "KEY_CTRL", "KEY_ALT", "KEY_META"]
@@ -261,11 +261,11 @@ func _build_row(a: Dictionary) -> void:
 		rec["fixed"] = fixed
 		_rows[aid] = rec
 		return
-	var kb := _button("Key_" + aid, "", KEY_W)
+	var kb := _button("Key_" + aid, "", COL_KEYS_W)
 	kb.tooltip_text = "First key or mouse button."
 	kb.pressed.connect(_begin_capture.bind(aid, "keys", kb, 0))
 	row.add_child(kb)
-	var kb2 := _button("Key2_" + aid, "", KEY_W)
+	var kb2 := _button("Key2_" + aid, "", COL_KEYS_W)
 	kb2.tooltip_text = "Second key or mouse button."
 	kb2.pressed.connect(_begin_capture.bind(aid, "keys", kb2, 1))
 	row.add_child(kb2)

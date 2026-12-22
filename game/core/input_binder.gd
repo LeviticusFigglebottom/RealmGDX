@@ -1151,7 +1151,7 @@ func rebind_keys_replace(slot: int, action_id: String, key_tokens: Array) -> Dic
 
 ## Two keys per action: the key list's first entry is the first key (prompts name it), its second the second key.
 ## A list always starts at the first key: with no first key, a second one becomes the first.
-const KEY_SLOTS := 2
+const KEYS_PER_ACTION := 2
 
 
 ## The key token in key slot `index` (0 first, 1 second) of (slot, action_id), "" when there is none.
@@ -1166,7 +1166,7 @@ func key_in_slot(slot: int, action_id: String, index: int) -> String:
 ##   "swap"     the other action takes the key this slot had, in the place it lost ("nothing_to_swap" when none)
 ##   "replace"  the other action loses the key (its second key, if any, becomes its first)
 func set_key_slot(slot: int, action_id: String, index: int, token: String, on_clash: String = "") -> Dictionary:
-	if index < 0 or index >= KEY_SLOTS:
+	if index < 0 or index >= KEYS_PER_ACTION:
 		return {"ok": false, "code": "invalid_key_slot", "error": "no key slot %d" % index}
 	if not is_valid_slot(slot):
 		return {"ok": false, "code": "invalid_slot", "error": "invalid player slot %d" % slot}
