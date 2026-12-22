@@ -8,6 +8,7 @@ extends SceneTree
 ##   CF4  every stage of every story, with and without money: the mark leaves a choice to start on ("later" at the
 ##        least); a deed the data itself calls harmful is marked
 ##   CF5  every encounter in the wild, with and without money: a robbery, bribe or fight never starts the pad
+##   CF7  the strong button face stands where the first focus is
 ##   CF6  PLANTED FAULT: the same sweeps with the marks taken off find the crimes that stood first
 ##   godot --headless --path game --script res://tests/ui/test_card_first_focus.gd   (exit = failures)
 
@@ -46,6 +47,16 @@ func _first(choices: Array) -> String:
 	return String(f.get_meta(&"choice_id", "")) if f != null else ""
 
 
+## The ids of the choices drawn with the strong face.
+func _leads() -> Array:
+	var out: Array = []
+	for i in card.choice_ids().size():
+		var b := card.choice_button_at(i) as Button
+		if b.theme_type_variation == &"PrimaryButton":
+			out.append(String(b.get_meta(&"choice_id", "")))
+	return out
+
+
 func _run() -> void:
 	print("=== test_card_first_focus ===")
 	InputBinder.new(true).apply_slot_to_input_map(0)
@@ -72,6 +83,18 @@ func _run() -> void:
 	var f3c := _first([_c("other"), _c("leave")])
 	_gate("CF3", f3a == "give" and f3b == "burn" and f3c == "other" and card.window.close_button.focus_neighbor_bottom == NodePath(), "a refresh in place reads the marks again; new rows clear the old step",
 		"%s %s %s" % [f3a, f3b, f3c])
+
+	# The strong face stands on the choice with the first focus and nowhere else; planted: without the mark it is the crime.
+	_first([_c("rob", true, true), _c("talk"), _c("leave")])
+	var l1 := _leads()
+	_first([_c("rob", true, true), _c("talk", false), _c("leave")])
+	var l2 := _leads()
+	_first([_c("give", false), _c("burn", true, true)])
+	var l3 := _leads()
+	_first([_c("rob", true, false), _c("talk"), _c("leave")])
+	var l4 := _leads()
+	_gate("CF7", l1 == ["talk"] and l2 == ["leave"] and l3 == [] and l4 == ["rob"], "the strong button face follows the first focus, never a crime (planted: unmarked, the crime has it)",
+		"%s %s %s %s" % [str(l1), str(l2), str(l3), str(l4)])
 
 	var st := _stories(true)
 	_gate("CF4", int(st["stages"]) > 50 and (st["bad"] as Array).is_empty(), "no story stage starts the pad on a crime (%d stages, each with and without money)" % int(st["stages"]), str(st["bad"]))

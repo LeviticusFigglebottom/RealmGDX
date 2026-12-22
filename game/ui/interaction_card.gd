@@ -311,6 +311,7 @@ func _rebuild_choices(choices: Array) -> void:
 	if sig == _choice_sig and rows.size() == _choice_buttons.size():
 		for i in rows.size():
 			_fill_choice(_choice_buttons[i], _choice_hints[i] if i < _choice_hints.size() else null, rows[i])
+		_mark_lead()
 		return
 	_choice_sig = sig
 	window.close_button.focus_neighbor_bottom = NodePath()      # it may name a row that goes now
@@ -320,7 +321,6 @@ func _rebuild_choices(choices: Array) -> void:
 	_choice_buttons.clear()
 	_choice_hints.clear()
 	var btn_px := Metrics.font(16.0, text_scale, Metrics.FLOOR_BODY)
-	var first := true
 	for c: Dictionary in rows:
 		var id := String(c.get("id", ""))
 		var b := Button.new()
@@ -331,9 +331,6 @@ func _rebuild_choices(choices: Array) -> void:
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.focus_mode = Control.FOCUS_ALL
 		b.add_theme_font_size_override(&"font_size", btn_px)
-		if first:
-			b.theme_type_variation = &"PrimaryButton"
-		first = false
 		b.set_meta(&"choice_id", id)
 		b.pressed.connect(_on_choice_pressed.bind(id))
 		var hint: Label = null
@@ -357,7 +354,20 @@ func _rebuild_choices(choices: Array) -> void:
 		_choice_buttons.append(b)
 		_choice_hints.append(hint)
 		_fill_choice(b, hint, c)
+	_mark_lead()
 	choice_box.visible = not _choice_buttons.is_empty()
+
+
+## The strong button face goes to the choice that takes the first focus (open, not marked `harm`), so the card never
+## recommends a crime by its look either. No such choice: no strong face.
+func _mark_lead() -> void:
+	var lead := false
+	for b: Button in _choice_buttons:
+		var takes := not lead and not b.disabled and not bool(b.get_meta(&"harm", false))
+		lead = lead or takes
+		var face: StringName = &"PrimaryButton" if takes else &""
+		if b.theme_type_variation != face:
+			b.theme_type_variation = face
 
 
 ## The mark a choice that cannot be taken now carries besides its greyed face (UiPanelModel's "blocked" mark).
