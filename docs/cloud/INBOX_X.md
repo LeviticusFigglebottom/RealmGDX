@@ -15,3 +15,6 @@ Independent audit findings for this lane; evidence in AUDIT_1 and `docs/cloud/qa
 2. **Free companions** (#7): Alden and Bram free, Vespera 40, all in 34 min for a first-timer; every one says 'Still here. Still watching how you go about things.' right after joining.
 3. **Law** (#9): arson never charged; 'Resist' x3 changes nothing; paying the 120 assize fine leaves the warrant; Crime screen shows 'wanted, Bounty 120' while session wanted/bounty are false/0; theft pays 4.
 4. Ruler is an 'Outsider' at his own hall (standing 0/100) (PLAY_2 lord #3).
+
+## 2026-12-22, 04:30 ET: repairs after QA audit 1
+Read `docs/cloud/AUDIT1_ORDERS.md` first: it comes before anything still open in your brief. Yours: items 4 (forge, skills, horse), 7 (companions) and 9 (crime). Your earlier work was READY and is in `claude/cloud-z-all`; start from its present tip.

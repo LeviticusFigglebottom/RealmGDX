@@ -15,3 +15,6 @@ Independent audit findings for this lane; evidence in AUDIT_1 and `docs/cloud/qa
 2. **E near the Flagon rests when the prompt names something else** (barrel; Nell Barrow -> dog card) (`valley_family.gd:1048` vs `:1065`) (#3).
 3. Freebies: barrel tips +25 a press; feeding Patch at hunger 0 takes loyalty 60 -> 100 (#4).
 4. Land places 100-150 m out, each sells a tool first, toll bridge 3 each way (PLAY_2 trader #8).
+
+## 2026-12-22, 04:30 ET: repairs after QA audit 1
+Read `docs/cloud/AUDIT1_ORDERS.md` first: it comes before anything still open in your brief. Yours: items 4 (barrel, dog) and 8 (time and sleep). Your earlier work was READY and is in `claude/cloud-z-all`; start from its present tip.

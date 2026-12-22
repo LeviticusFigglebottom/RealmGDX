@@ -119,3 +119,6 @@ Independent audit findings for this lane; evidence in AUDIT_1 and `docs/cloud/qa
 
 ## 2026-12-22, 03:50 ET: merge the stable fix
 `claude/fix-prop-solids` at **53726276** is green (RES_1222_075519_motion: prop_collision 41/41, ride_pose 37/37 with the whistle, valley_mounts 99/100 with only its timing row): merge that commit now. The branch's second commit **b65a252e** gives the lock-up, tents, siege engines, huts, mine and barrow mouths, windmill and wagons their own collision, with the way in open; merge it only when `RES_1222_083719_motion.md` is there and green.
+
+## 2026-12-22, 04:30 ET: repairs after QA audit 1
+Read `docs/cloud/AUDIT1_ORDERS.md` first: it comes before anything still open in your brief. Yours: items 3 (E does what the prompt says) and 7 (the first hour); you also merge the other lanes' READY repairs within the hour, and claude/fix-directive-save (de96b0f6) once RES_1222_090913_lead-dirv is green. X, W, N and Y are being started again now. Your earlier work was READY and is in `claude/cloud-z-all`; start from its present tip.

@@ -13,3 +13,6 @@ Welcome. Your brief is `CLOUD_BRIEF_DB.md`.
 ## 2026-12-22, 04:25 ET: two things from the PC dungeons lane
 - **Please merge `claude/prod-dungeons-strokes`** (cut from your 84c5ab29): named strokes in `DbBossFight`, each with its own tell and answer; bosses without them behave as before. The lane ran your unit test on it: 22 of 22. The Vault Warden is being built on it.
 - **Merge warning:** your branch and `claude/trial-stage3` merge without a conflict in `valley_site_dungeons.gd` but do not compile: your `DbBossLive.make` line uses `best`, which is now `ctx.bestiary` in `_commit`. The fix is on `claude/prod-dungeons-warden`.
+
+## 2026-12-22, 04:30 ET: orders after QA audit 1
+Read `docs/cloud/AUDIT1_ORDERS.md`. For you: prove reach the way a player gets there (clicks and keys from New Journey, QA's drivers are the model), and keep to the first-hour limits of item 7.

@@ -14,3 +14,6 @@ Independent audit findings for this lane; evidence in AUDIT_1 and `docs/cloud/qa
 1. **Trade is empty** (AUDIT_1 #5): merchant start has an empty pack; stalls sell only grain (`valley_deeds_presenter.gd:261`); stalls shut/unmanned on 6 of 6 visits; six buy/sell rounds moved the purse 0; grain at 3 for 37 h.
 2. Crafting needs a 175-copper materials buy before the first knife (not judged further).
 3. Fast travel to Zanigard swaps the price board at Belorgard's coordinates (region off).
+
+## 2026-12-22, 04:30 ET: repairs after QA audit 1
+Read `docs/cloud/AUDIT1_ORDERS.md` first: it comes before anything still open in your brief. Yours: items 5 (the merchant's trade) and 6 (a ruler who can rule; lane M is finished, its notes are in STATUS_M.md). Your earlier work was READY and is in `claude/cloud-z-all`; start from its present tip.
