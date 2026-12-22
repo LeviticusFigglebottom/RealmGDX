@@ -46,8 +46,8 @@ func _go(lv: LivingValley, to: int) -> void:
 	await _seconds(1.0)
 	var pumped := veil.pumped
 	var t0 := Time.get_ticks_msec()
-	var res := map.request_travel_to_selected()
-	print("CARD to %s: asked %s, the press itself %d ms" % [lv.session.valley_map.hamlets[to]["name"], res.get("ok"), Time.get_ticks_msec() - t0])
+	(map.find_child("TravelHereButton", true, false) as Button).pressed.emit()
+	print("CARD to %s: set out %s, the press itself %d ms" % [lv.session.valley_map.hamlets[to]["name"], lv.on_the_road, Time.get_ticks_msec() - t0])
 	var was := Time.get_ticks_usec()
 	var frames: Array[float] = []
 	while Time.get_ticks_msec() - t0 < 60000 and (lv.on_the_road or Time.get_ticks_msec() - t0 < 300):

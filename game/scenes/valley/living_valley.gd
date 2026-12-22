@@ -1216,7 +1216,7 @@ func _build_orchestrator_sites() -> Array:
 			"roads": [session.active_settlement_id],
 			"population": 0,
 			"is_current": is_dung and _in_dungeon,
-			"reachable": true,
+			"reachable": is_dung,             # the sanctuary is a name on the chart: no ground of this world is it yet
 			"status": "Flooded Reliquary" if is_dung else "Wild",
 		})
 	return out
@@ -1363,7 +1363,7 @@ func _bind_hud_orchestrator() -> void:
 		"is_rot_site": false,
 		"sites": _build_orchestrator_sites(),
 		"market_state": _build_orchestrator_market_state(),
-		"travel_callback": Callable(self, &"_on_map_travel_requested"),
+		"travel_callback": Callable(self, &"_on_map_travel"),
 		"opening_hook": "Every deed in %s ripples across prices, rumours, the Chronicle, and the square." % sname,
 		"storage_dir": prefs_dir,
 		"save_dir": _effective_saves_root(),
@@ -1491,6 +1491,11 @@ func _map_world_pins() -> Array:
 	return out
 
 
+## The map's button (MapScreen gives the player's slot, the place's id and its record).
+func _on_map_travel(_player_slot: int, site_id: int, _site: Dictionary) -> void:
+	_on_map_travel_requested(site_id)
+
+
 func _on_map_travel_requested(target_site_id: int) -> void:
 	if session == null:
 		return
@@ -1503,6 +1508,10 @@ func _on_map_travel_requested(target_site_id: int) -> void:
 			_travel_to_hamlet(idx)             # the country is one world: the travel card is the pager's
 		else:
 			_behind_card(String(h["name"]), _road_words(idx), "On the road", _travel_to_hamlet.bind(idx))
+	elif idx >= 0 and _in_dungeon:                # the village above the barrow he is in: up the stair again
+		if hud_orchestrator != null:
+			hud_orchestrator.close_screens()
+		action_toggle_dungeon()
 	elif target_site_id >= 9900:
 		if hud_orchestrator != null:
 			hud_orchestrator.close_screens()

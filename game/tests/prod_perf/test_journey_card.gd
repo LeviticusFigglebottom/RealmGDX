@@ -47,13 +47,28 @@ func _frames(n: int) -> void:
 
 
 ## The journey asked for as a player does it: a place picked on the map, then its button.
-func _ask(sc: LivingValley, to: int) -> Dictionary:
-	var sid := int(sc.session.valley_map.hamlets[to]["settlement_id"])
+func _ask(sc: LivingValley, to: int) -> Button:
+	return await _press(sc, int(sc.session.valley_map.hamlets[to]["settlement_id"]))
+
+
+## Picks the place and presses the button itself, if it can be pressed.
+func _press(sc: LivingValley, sid: int) -> Button:
 	sc.hud_orchestrator.screens_host.open_screen(&"map")
 	await _frames(3)
 	var map: MapScreen = sc.hud_orchestrator.screens_host.map_screen
 	map.select_site(sid)
-	return map.request_travel_to_selected()
+	await _frames(2)
+	var b := map.find_child("TravelHereButton", true, false) as Button
+	if b != null and not b.disabled:
+		b.pressed.emit()
+	return b
+
+
+func _zone(sc: LivingValley, kind: String) -> int:
+	for s: Dictionary in sc._build_orchestrator_sites():
+		if String(s["kind"]) == kind:
+			return int(s["id"])
+	return 0
 
 
 func _ride(sc: LivingValley, st: StandIn) -> void:
@@ -85,8 +100,19 @@ func _run() -> void:
 	var to := (home + 1) % sc.session.valley_map.hamlets.size()
 	_ok("he can move before", sc.player_ctrl.input_enabled)
 
-	var res := await _ask(sc, to)
-	_ok("the map's button asks for the journey", bool(res.get("ok", false)) and st.cards.size() == 1, "%s, cards %s" % [res.get("error", ""), st.cards])
+	var b := await _ask(sc, home)
+	_ok("where he stands the button says so and does nothing", b != null and b.disabled and b.text == "You are here" and st.cards.is_empty(), b.text if b != null else "no button")
+	b = await _press(sc, _zone(sc, "landmark"))
+	_ok("a place without a road: the button says so and does nothing", b != null and b.disabled and b.text == "No road leads there" and st.cards.is_empty() and not sc._in_dungeon, b.text if b != null else "no button")
+	b = await _press(sc, _zone(sc, "dungeon"))
+	await _frames(3)
+	_ok("the barrow's button takes him there", sc._in_dungeon and not sc.hud_orchestrator.is_screens_open())
+	b = await _ask(sc, home)
+	await _frames(3)
+	_ok("and the village's button up again", not sc._in_dungeon and sc._hamlet_idx == home and st.cards.is_empty())
+
+	b = await _ask(sc, to)
+	_ok("the map's button asks for the journey", st.cards.size() == 1 and not sc.hud_orchestrator.is_screens_open(), "cards %s" % [st.cards])
 	_ok("nothing is built before the card is drawn", sc._hamlet_idx == home)
 	_ok("he is held under the card", not sc.player_ctrl.input_enabled and sc._is_any_modal_open())
 	sc._on_map_travel_requested(int(sc.session.valley_map.hamlets[(to + 1) % 4]["settlement_id"]))
@@ -94,6 +120,17 @@ func _run() -> void:
 	sc._revive_grace_t = 0.0
 	await create_timer(1.5).timeout
 	_ok("no blow lands on him under the card", sc._revive_grace_t > 0.0, "grace %.2f" % sc._revive_grace_t)
+	var veil := LoadingVeil.new()
+	st.add_child(veil)
+	veil.raise("Draidor")
+	var esc := InputEventKey.new()
+	esc.keycode = KEY_ESCAPE
+	esc.physical_keycode = KEY_ESCAPE
+	esc.pressed = true
+	root.push_input(esc)
+	await _frames(2)
+	_ok("Esc under the card opens nothing", veil.swallowed == 1 and not sc.pause_menu.visible)
+	veil.queue_free()
 	var door := FlagonDoor.of(sc)
 	door._physics_process(0.016)
 	_ok("the inn's door does not take him", st.doors == 0 and not door._entering)
@@ -104,8 +141,8 @@ func _run() -> void:
 	_ok("he is there, at night, and free again", sc._hamlet_idx == to and sc.player_ctrl.input_enabled and not sc.on_the_road)
 	_ok("he stands on that village's ground", absf(sc.player_actor.global_position.y - sc.world.ground_y_at(sc.player_actor.global_position.x, sc.player_actor.global_position.z)) < 1.0)
 
-	res = await _ask(sc, home)
-	_ok("the way back home is asked for", st.cards.size() == 2, str(res.get("error", "")))
+	b = await _ask(sc, home)
+	_ok("the way back home is asked for", st.cards.size() == 2)
 	await _ride(sc, st)
 	_ok("he is home, and free", sc._hamlet_idx == home and sc.player_ctrl.input_enabled)
 	sc.prepare_for_teardown()
