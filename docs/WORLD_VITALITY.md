@@ -996,6 +996,15 @@ living, the dead and the born. Every 30 days: the size of the people's save (`Va
 feed and quest log of the slot, the one purse (`ValleySurfaces`), the process's static memory; and the cost of one
 `ValleySession.sync_all` at the start and the end.
 
+**Recalibrated 2026-12-22 (Z), on the clock that runs once a day.** The numbers below were taken while the Chronicle ran two
+days for every day played; the clock was mended later and three bands missed in the quarter form (seed 42). Two were the
+check's own: S9 judged the run's last day alone as a 30-day window (now: no dry spell of 30 days anywhere, which is
+stricter; the longest is 17), S4 read only the second evening (now: the lowest of the two days its words name, 7.5 to
+-20.5). S11 is a changed measure: a deed's warmth fades half as fast on the right clock, so a player who joins the
+bucket line on both days of the fire lifts the town by 22.2 on the second evening, 14.2, 2.3 and 0.9 on the next. The
+band allows 25 on those four days and keeps 15 on every other (measured: 7.1). The mean mood outside a crisis is now 7 to
+35, not 31 to 46. The year form has not been run again.
+
 ### Bands
 
 Each band has a planted fault in `test_walked_valley_soak.gd` that it catches (`P-S1` to `P-S17`); two are real sim faults
