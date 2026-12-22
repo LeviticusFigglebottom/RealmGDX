@@ -1,5 +1,128 @@
 # Cloud DB -> lead status (dungeon kinds and sizes, bosses, loot, difficulty, life after)
 
+## Handoff
+Written 2026-12-23 ~01:30 UTC at the PC lead's call (INBOX_DB 10:40 ET). A stranger can go on from here.
+
+### Branches (full sha, base, state)
+| Branch | sha | Base | State |
+|---|---|---|---|
+| `claude/cloud-db-all` | `a8d88b7be31638c203ca02f2a6b43c97063f5383` | `cloud-u-all` + `cloud-z-all` (integration `b033b701`) + `overhaul-integration` + `cloud-s-blueprints` + `prod-dungeons-wide` + PC `5d8c2219` | **READY** (parts 1-5) |
+| `claude/cloud-db-kinds` | `e87c589d4b2ee4ef0c87314803e9fde76b60914d` | db base `18a1dfb3` | merged into `cloud-db-all` |
+| `claude/cloud-db-bosses` | `c1cd37b492a61360abbd6d8d49af6c6abdc47366` | `18a1dfb3` | merged |
+| `claude/cloud-db-loot` | `f2e6d2d3b1c03997a84fa99526f9757a931b6119` | `18a1dfb3` | merged |
+| `claude/cloud-db-difficulty` | `5da9e4c8f39c03b0053006ecf82e256e0ed0f7f2` | `18a1dfb3` | merged |
+| `claude/cloud-db-after` | `2bbac420d6a11c70f3fecb313e9f27a9d2e7842b` | `18a1dfb3` | merged |
+| `claude/cloud-db-play` | `a8d88b7be31638c203ca02f2a6b43c97063f5383` | = READY head | empty so far: the play items' integration branch; merge the three WIP branches below into it once each is green |
+| `claude/cloud-db-bots` | `535ba8d3b5bcdc59c3bd0dc0526bc21c1169afe2` | merges `cloud-db-all` @ `a8d88b7b` | **WIP** (part 6 + INBOX 11:05 item 1 groundwork) |
+| `claude/cloud-db-play-judge` | `d2f7f1d818003a7675290716daf7fcacdfd7d3f0` | `a8d88b7b` | **WIP** (INBOX 11:05 item 2) |
+| `claude/cloud-db-play-econ` | `dfdfa8cd15f4bd5e98e83a33b46ae3efeb64180c` | `a8d88b7b` | **WIP** (INBOX 11:05 item 4) |
+
+### What is proved, on which sha, with which command
+On `a8d88b7b` (Linux, llvmpipe / NOT GPU-verified), all green, 0 SCRIPT ERROR:
+- `bash tools/ci/data_tools_ci.sh` 82/82; `bash tools/ci/overhaul_checks_ci.sh` OK; `bash tools/ci/chronicle_ci.sh` ALL
+  PORTABLE GATES PASS (goldens 6/6 and long unchanged).
+- `XDG_DATA_HOME=$(mktemp -d) $GODOT --headless --path game --script res://<t>.gd`, one at a time:
+  `world/dungeons/db/tests/test_db_kinds` 21/21, `scenes/valley/tests/test_db_kinds_e2e` 8/8,
+  `world/dungeons/db/tests/test_db_bosses_unit` 21/21, `scenes/valley/tests/test_db_bosses_e2e` 10/10,
+  `world/dungeons/db/tests/test_db_site_after` 36/36, `.../test_db_after_reach` 22/22, `.../test_delve_settings` 65/65,
+  `.../test_delve_e2e` 22/22, `.../test_db_loot_rules` 15/15, `.../test_db_loot_roller` 15/15, `.../test_db_loot_reach` 8/8,
+  `tests/config_live/test_config_live_defeat` 8/8, `world/region/tests/test_region_entrances` 35/35.
+- `bash tools/ci/run_godot_headless_ci.sh --only site` all PASS (mount 21/21, S reach 7/7, live backend 8/8, secrets,
+  puzzles, draw, chronicle sites); `--only room_blueprints` PASS.
+- The lints run inside data_tools_ci (theme_lint 0 at baseline 12949, raw_rng 0, l10n --strict 0/0, input_lint
+  --strict-raw 0, save_audit, datalint, config_reach 0 errors, fork_drift fresh, mod_lint, blueprint_lint 0 over 426,
+  loot_lint 0).
+
+### What is NOT proved
+- Anything with the region off: every DB system needs `REALM_REGION=1` until the PC's `claude/prod-look-default-on` lands.
+- The look of anything (no GPU here); the photo lists are in KINDS/BOSSES/LOOT/DIFFICULTY/AFTER.md and the table below.
+- On `cloud-db-bots` after its merge: data_tools_ci, overhaul_checks_ci and the site/boss suites (its planner change
+  gates species by tier). The full measured bot run is 191 runs of ~300 (16 of 25 kinds, `wayfarer` only).
+- On `cloud-db-play-judge`: `test_db_judge_live` HANGS (registered in CI: will time out until fixed or unregistered);
+  `test_site_dungeon_play` timed out at 900 s (unknown whether as slow on `a8d88b7b`); data/overhaul CI, lints,
+  sampler and the DB e2e tests not run after its plan changes.
+- On `cloud-db-play-econ`: `test_db_loot_reach` 6/8 (DL5/DL6: the level-1 reward point of the second site gives no
+  result). It is 8/8 on `a8d88b7b`, so the econ retune or its relic/goods changes are the suspect, not the stair.
+
+### Known faults and suspicions
+- Bots (BOTS.md): steady fails 10 of 32 tier-1 samples, all to strong bosses (barrow wight, werewolf, cave troll, hag,
+  cave bear): tier-1 sites get bosses up to tier 3 (candidate: `site_rules.json` `tier_rules.species_tier.boss_over` 1).
+  A dwellers' weakness is not told at the mouth/in town (dagger vs skeletons ~1/4 of a mace). Every tier-1 room holds a
+  pack (no breath). A shortcut lift can be ridden down before it is opened from below (`nearest_use`/`link_target`
+  should wait for `shortcut_opened`; the judge branch's `link_target` change addresses this - verify). Delves are far
+  beyond a fresh hero; cleared delves take 6-12 min vs the band's 30-90. Two expert deep-delve runs ended stuck.
+- Town bounty (`ValleyCausalRipples.on_site_dungeon_event` 3B, not DB's): 150 cp a boss + 100 a clear at every tier =
+  about the manor over ten dungeons; ask its owner to scale it by tier. Relics/curios have no buyer (`ItemTrade.refuses`,
+  Items lane).
+- Shared bosses: crypt and spire both `bone_lich`; delve_hold and warren both `goblin_warchief` (judge step 6).
+- The ledger's "tactics" card (`ledger_specs.gd` verbs engage/strike over `BossEncounterSim`) is the one place a boss
+  can still be fought twice; proposal for the PC UI lane to drop those verbs (BOSSES.md).
+- `GameSession.config_overrides` is empty after Continue, so journey knobs (`combat.difficulty`, ...) fall back to
+  default after a load (found by DB part 4; owner of config/saves). The delve setting keeps its own copy.
+- `test_db_bosses_e2e` BE4 was flaky; fixed on `a8d88b7b` (holds blows in the last phase until a tell, at most 60 rounds).
+
+### Next steps, in order (each with "done when")
+1. **Econ DL5/DL6**: run `test_db_loot_reach` on `cloud-db-play-econ`, bisect against `a8d88b7b`'s data. Done when 8/8
+   there and `test_db_loot_ten` 7/7.
+2. **Judge live test**: find the hang in `test_db_judge_live` (suspect the stand-in world or a builder wait; the
+   stepped builder needs `advance()` frames and `SiteDescent` waits), else unregister it with a reason. Done when W1-W5,
+   F1 pass. Then run data_tools_ci, overhaul_checks_ci, `--only site`, all DB e2e tests, `s_sampler --n 200` on the
+   judge branch. Done when all green.
+3. **Bots**: on `cloud-db-bots` run data_tools_ci, overhaul_checks_ci, `--only site`, the boss tests. Done when green.
+   Then finish the measured run with the resume commands in `docs/cloud/db/BOTS.md` "Run status" (~75 min per group of
+   kinds, ~30 min per setting). Done when all 25 kinds x 4 sizes x 3 skills x 4 settings are in BOTS.md.
+4. Merge bots, judge, econ (in that order) into `claude/cloud-db-play`, rerun every gate above on the merge. Done when
+   green: then READY in this file.
+5. INBOX 11:05 item 1 (**play every kind by keys** from door to door, small and large, hero of the level and three
+   below; `docs/cloud/db/PLAY.md` one row a run): NOT begun as such; the bots harness (`delve_bot.gd`,
+   `tools/run_db_bots.gd`) is the groundwork, but the brief wants QA-driver style input by keys from New Journey,
+   including the SiteDescent hold, and "stood without knowing where to go" and "secret/puzzle found by a player who
+   only looks and reads". Done when PLAY.md has a row per kind x 2 sizes x 2 hero levels.
+6. INBOX 11:05 item 3 (**each of the 23 bosses beaten once by a tell-reader and lost once by one who does not; no boss
+   that is only hit points**): NOT begun. Done when a test fights each boss twice and the table is in BOSSES.md.
+7. INBOX 11:05 item 5: take `claude/fix-foes-come` once it is on `claude/trial-stage3`; write no path graph of DB's
+   own; replay item 1 for the kinds it changes. NOT begun (waiting on the PC).
+8. Judge's open steps 4-6 (e2e for the way out after the boss; use points for choices that are words today; own
+   bosses for the two shared pairs); econ's open steps 2-4 (bounty owner, relic buyer, a "gear sold" band).
+9. Merge `claude/prod-dungeons` only when INBOX_DB says so (the PC's order); it should merge clean because
+   `valley_site_dungeons.gd`, `living_valley._dungeon_ahead_tick`/`keep_only` and the mount test were taken as
+   `prod-dungeons` has them.
+
+### Open INBOX items for the next session
+INBOX 11:05 ET items 1, 3 and 5: not begun (above). Items 2 and 4: WIP (judge, econ). Earlier items all answered.
+
+### Decisions and why
+- The DB boss fight (`DbBossFight`/`DbBossLive`) is THE boss mechanism (PC lead); `bosses.json` stays additive;
+  `BossEncounterSim` keeps the named-boss record, Chronicle deed and relic (one owner), not a second fight.
+- One ledger, one purse: all loot through two new ItemLedger commands (`add_site_find`, `return_keepsake`) and
+  `ValleyPurse.reconcile`; uniques' taken-registry is `SiteLootBook.taken` (`SiteLoot.claim_unique`).
+- Difficulty is a player-scope schema knob (`dungeon.delve_setting`, id 324): never in the Chronicle hash, goldens
+  unchanged; `wayfarer` = exactly as before. It changes wits, numbers, damage, tells, supplies, never health.
+- A re-cleared site pays the town's thanks (40 cp, `after_rules.json caps.reclear_thanks_cp`), not the first bounty
+  (PC lead: gate it).
+- One place, one name: the mouth prompt names the plan's title; size is shown once, in the reading's line (SiteSize).
+- On the z-all merge, `valley_site_dungeons.gd` is the PC's stepped builder with DB's hooks on top; the PC's own
+  reconciliation from `prod-dungeons` was used for the ahead tick, `keep_only`, and the mount test.
+- Chronicle unchanged except `chronicle/src/knob_ids.h` (regenerated for the knob): **the PC rebuilds the DLLs**.
+
+### Agreements with other sessions
+- PC dungeons lane: will put the Sunken Vault's Warden on `DbBossFight`; if it needs more (named strokes), it sends a
+  small commit on a branch from DB's: merge it, do not write your own.
+- PC dungeons lane owns foes' way round walls (`claude/fix-foes-come`) and SM8 (fixed with `prod-dungeons`).
+- The region goes default-on with the PC's `claude/prod-look-default-on`; keep proving with `REALM_REGION=1`.
+
+### Traps of the toolchain
+- Run `bash tools/ci/cloud_linux_toolchain.sh --repo <worktree>` in every new worktree and after any merge that adds
+  `class_name` files or touches `schema.json`/`chronicle/`; else live tests fail to parse or the knob check fails.
+- Memory is ~15 GB for everything: one Godot process at a time; parallel agents running tests got OOM-killed once.
+- Background shell commands stop at 2 h: split data_tools_ci (~10 min), the site suite (~15 min) and the e2e tests.
+- Merges fail on untracked Godot-generated `*.import`/`*.uid` files: remove only untracked ones (`git ls-files
+  --error-unmatch` first). Never pipe a merge's output into `xargs rm` (it deleted 53 tracked files once here; restored).
+- A level entered by a mouth or stair may be held at the door while it is assembled: tests must wait
+  `while SiteDescent.is_waiting(lv)` before checking `_in_dungeon`.
+- `--only <substr>` matches the ps1 Name; tests not in the ps1 (e.g. `test_region_entrances`) must be run directly.
+- New data files must be registered in `data/packs/registries.json` or mod_lint fails in data_tools_ci.
+
 ## Now
 Updated 2026-12-22 20:40 UTC. **READY: `claude/cloud-db-all` @ `a8d88b7b`** (parts 1-5). It holds `cloud-u-all`,
 `cloud-z-all` (with integration `b033b701`), `overhaul-integration` (nothing newer), `cloud-s-blueprints`, the five
@@ -22,7 +145,7 @@ rebuilds the DLLs. No other `chronicle/` change.
 | 4 difficulty | `claude/cloud-db-difficulty` -> `cloud-db-all` | `5da9e4c8` | READY on `a8d88b7b` | above | DIFFICULTY.md: New Journey row "The places below"; the two-line mouth prompt at dusk under each setting; heavy-blow toast; a fall told at the mouth |
 | 5 life after | `claude/cloud-db-after` -> `cloud-db-all` | `2bbac420` | READY on `a8d88b7b` | above | AFTER.md: a guarded mouth, a resettled mine, a looted barrow, a haunted crypt (looks to make) |
 | play (INBOX 11:05 ET) | `claude/cloud-db-play` (from `a8d88b7b`) | - | WIP: item 2 judge and repair (`-play-judge`), item 4 loot over ten dungeons (`-play-econ`); items 1 and 3 build on the bots' harness when it lands; item 5 waits for `claude/fix-foes-come` on `trial-stage3` | - | - |
-| 6 proof bots | `claude/cloud-db-bots` | WIP | WIP: being merged with `cloud-db-all` for the measured run over 25 kinds, 4 sizes, 4 settings | - | - |
+| 6 proof bots | `claude/cloud-db-bots` | `535ba8d3` | WIP (see Handoff) | test_db_bots 21/21 (3 known faults listed) | - |
 
 Lead decisions on the merge, for the record: `valley_site_dungeons.gd` is the stepped builder as `claude/prod-dungeons`
 has it (DB's hooks on top: delve on the bestiary in `_as_occupants`, the boss in `_commit`, life after's stale level in
@@ -41,6 +164,8 @@ has it (DB's hooks on top: delve on the bestiary in `_as_occupants`, the boss in
   player or the pager's blocks are not freed or parented when the test counts orphans. DB does not loosen SM8.
 
 ## Log
+- 2026-12-23 01:30 UTC: HANDOFF at the PC lead's call. Bots, judge and econ pushed as WIP (Handoff table). Nothing
+  of theirs is merged into `cloud-db-play` yet.
 - 2026-12-22 23:10 UTC: INBOX 11:05 ET read. `claude/cloud-db-play` made from the READY head. Started item 2 (judge as a
   player: no two kinds alike, a moment, a choice, a way out after the boss; repair the dullest first) and item 4 (loot
   over ten dungeons against the smith's and merchants' numbers). Items 1 and 3 (play every kind by keys, every boss won
