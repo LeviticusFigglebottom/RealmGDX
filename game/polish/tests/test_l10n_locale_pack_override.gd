@@ -172,7 +172,11 @@ func _run() -> void:
 	s_pseudo.pseudo_localize_enabled = true
 	var cv_p := CivicCardsModel.new(vs, 0, s_pseudo)
 	var dirs_p := cv_p.directive_cards()
-	var pseudo_ok := dirs_p.size() == 5
+	# Six decree kinds since C21 (a ruler's war: one card per bordering realm, "declare_war:<town>").
+	var kinds_p := {}
+	for d_v: Variant in dirs_p:
+		kinds_p[String((d_v as Dictionary).get("directive", "")).get_slice(":", 0)] = true
+	var pseudo_ok := kinds_p.size() == 6
 	for d_v: Variant in dirs_p:
 		var d: Dictionary = d_v
 		var title := String(d.get("title", ""))
