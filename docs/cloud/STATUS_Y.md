@@ -4,6 +4,7 @@
 
 | Part | Branch | Commit | State | Gates | PC must look at |
 | --- | --- | --- | --- | --- | --- |
+| fix road party (OWNERS "Road encounters" open item) | `claude/cloud-y-fix-roadparty` | WIP | running | `test_wild_road_party` written, not yet run (Linux toolchain building) | - |
 | fix places (QA audit 1 #10) | `claude/cloud-y-fix-places` | `22cfa3bc` | **READY** (fresh merge of `cloud-z-all` `4cdf9647`) | new `test_wild_places_reach` 9/9 (QA explorer route by clicks and keys; **3/9 on `cloud-z-all` 7e1c3003 without the fix**), places_data 11/11 (+WD9-WD11, planted fault WD10), director 37/37 (+WD1w, planted fault), nests 10/10, places_journey 13/13, encounters_journey 22/22, villain_roll 18/18, villains_journey 16/16, z_belorgard_fit 9/9 (FIT6 0 pairs, FIT8 0 spots); 0 SCRIPT ERROR; data_tools 76/76; overhaul OK (2 PASS, 4 NEEDS_PC); theme_lint 0 T01 (12978 = baseline); raw_rng 0; input strict 0; l10n strict 0/0; save_audit OK; fork_drift fresh | No `chronicle/` change. No PC-lane file touched. Test registered in `run_godot_headless_ci.ps1`. `game/tests/qa/qa_play_lib.gd` copied verbatim from `claude/cloud-qa-play1` (QA: same bytes, no `.uid` committed). Photos (llvmpipe / NOT GPU-verified, none taken): seed 11 old_empire, shrine from (94,-17) 18:20, Stag Hollow from (131,90) 18:45, stones from (136,133) 19:00, den from (120,137) 19:00 pack up, crag camp from (-29,145) 19:30, switchback lookout from (-58,148) 19:40 facing SE. Detail: `docs/cloud/y/PLACES.md` "After QA audit 1" |
 | all (merge of 1-4) | `claude/cloud-y-all` | `0f0ce289` | **READY** (fresh merge on `trial-stage3` `c416fbbc` + `cloud-x-reach` `e0cb6679`) | 8 Y suites 127/127 (director 35, villain_roll 18, places_data 8, nests 10, life_hook 5, encounters_journey 22, places_journey 13, villains_journey 16), 0 SCRIPT ERROR, 0 leaks; neighbours green: valley_extended_wiring_save 18/18, valley_vitality, valley_town_crisis, valley_deeds_live; data_tools 70/70; overhaul 69/69; theme_lint 0 T01 (13067 = baseline); raw_rng 0; input strict 0; l10n strict 0/0; save_audit OK; fork_drift fresh | Merge this one branch (it contains parts 1-4 and X's `ValleyLife` hook). No `chronicle/` change: no DLL rebuild. PC-lane edits: `game/ui/strings/en_ui.json` (+10 keys), `game/ui/models/atlas_travel_model.gd` (1 line). Shared edits: `valley_session.gd` (fast-travel roll, 3 subsystem lines), `town_pressure.gd` (`W_TYRANT` -20 term), `valley_deeds.gd` (4 lines), `valley_life.gd` (3 providers). Photo lists: `docs/cloud/y/ENCOUNTERS.md`, `VILLAINS.md`, `PLACES.md` (llvmpipe / NOT GPU-verified: no frames taken) |
 | 0 reach audit | `claude/cloud-y-encounters` | `f05eff86` | done | - | `docs/cloud/y/REACH.md` |
@@ -89,4 +90,9 @@
   with planted fault WD10. Not done / not Y's: the repeated "bound for Uloholt" traveller reply and the caravan's
   "meet" are not in Y code (road travellers; X or P); the stepping fallback (`LJ.walk_to`) carried the body 5 times
   where the W key stuck on terrain (QA's lib records this as "step"); no frames taken.
-
+- **2026-12-22 ~12:30 UTC:** New scheduled session. INBOX_Y has nothing after 05:50 ET; `cloud-y-fix-places` is merged in
+  `cloud-z-all` (`b22b2bd0`). Next repair, no new system: the open item in `docs/cloud/z/OWNERS.md` ("W's road party and
+  a Y walk-in encounter do not check each other"). Branch `claude/cloud-y-fix-roadparty` from `cloud-z-all` `b274da63`:
+  while W's road party stands it is the encounter (no walk-in drawn, quiet stretch runs from its end); a trip's
+  encounter counts as the last one; a waiting walk-in left behind by a trip is traced as passed with no "No sign now"
+  toast on arrival. Test `test_wild_road_party` (New Journey by clicks, waystone trip by E and button, walk by keys).
