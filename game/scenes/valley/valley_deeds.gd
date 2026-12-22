@@ -493,7 +493,13 @@ func record(slot: int, kind: StringName, opts: Dictionary = {}) -> Dictionary:
 	if place == 0:
 		place = int(store.venue)
 	var targets: Array = [victim] if victim != 0 else []
-	var payload: Array = [int(opts.get("coin", 0)), int(opts.get("flags", 0))]
+	var flags := int(opts.get("flags", 0))
+	# A fire's victim is seldom there: one who does not see the act (the witness rule itself, asked of them alone) has
+	# no name for the watch in the night. Where the walked town gives real sight lines only.
+	if kind == &"Arson" and victim != 0 and los.is_valid() \
+			and Witness.witnesses(store, agent, 0, pos, observers.filter(func(o: Dictionary) -> bool: return int(o.get("id", 0)) == victim), los, String(opts.get("mode", ""))).is_empty():
+		flags |= E.DF_UNSEEN_BY_VICTIM
+	var payload: Array = [int(opts.get("coin", 0)), flags]
 	var d: Dictionary = Witness.deed(String(kind), named, targets, place, float(opts.get("magnitude", 1.0)), wit,
 		2 if not wit.is_empty() else 1, payload, slot, String(opts.get("subkind", "")), next_seq())
 	store.submit_deed(d)
@@ -635,7 +641,8 @@ func burn_granary(slot: int, pos: Vector3, observers: Array, los: Callable = Cal
 		return {"ok": false, "error": "the granary is already ash"}
 	var rec := record(slot, &"Arson", {"victim_key": "wendel_marsh", "pos": pos, "observers": observers, "los": los,
 		"magnitude": 1.6, "subkind": "granary", "place_key": "granary", "chronicle": "burn_granary", "pct": 90})
-	caption.emit("Flame takes the thatch of the tithe granary.", "deed")
+	var unseen := (rec.get("witnesses", []) as Array).is_empty()
+	caption.emit("Flame takes the thatch of the tithe granary." + (" Nobody saw you set it. Its light will show your face to anyone who comes." if unseen else ""), "deed")
 	return rec
 
 

@@ -509,7 +509,7 @@ static func apply_deed(s: Object, d: Dictionary) -> void:
 	if agent != 0:
 		s.add_info(agent, ev_id, 0, 255, 0, 0, sal)
 	for tg in targets:
-		if int(tg) != 0:
+		if int(tg) != 0 and (dflags & E.DF_UNSEEN_BY_VICTIM) == 0:
 			s.add_info(int(tg), ev_id, 0, 255, 0, 0, mini(sal + 40, 255))
 	for w in witnesses:
 		var wid := int(w)

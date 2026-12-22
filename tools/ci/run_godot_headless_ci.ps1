@@ -334,6 +334,8 @@ $godotSuites = @(
     @{ Name = "test_fix_forge"; Script = "res://tests/life/test_fix_forge.gd" },
     # Cloud X fix (AUDIT_1 item 9): theft and arson charged, Resist costs, the verdict clears the warrant, one wanted record (about 4 min)
     @{ Name = "test_fix_crime"; Script = "res://tests/life/test_fix_crime.gd" },
+    # Cloud X: a crime is charged when it is seen, at what a hungry town asks; the watch catches a walking player (QA audit 2 #4).
+    @{ Name = "test_crime_seen"; Script = "res://tests/life/test_crime_seen.gd" },
     # Cloud X fix (QA audit 1 round 2 #2, #3, #10): downed at the bandits' camp, the wolf den and the barrow by keys:
     # one defeat, one consequence, woken clear of the foes; the Ironman hint says what the code does (about 8 min).
     @{ Name = "test_fix_defeat"; Script = "res://tests/life/test_fix_defeat.gd" },

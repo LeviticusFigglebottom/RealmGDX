@@ -25,6 +25,7 @@ const STALL_REACH_M := 2.6
 const KEEPER_REACH_M := 3.4
 const GUARD_REACH_M := 3.0
 const ARREST_CARD_LEAVE_M := 8.0          # walked this far from the guard, his arrest card is put away
+const COURT_GRACE_S := 30.0              # this long at the assize to give yourself up; then the watch takes you there too
 const RESIST_GRACE_S := 4.0              # after "Resist" the guard comes at you again this many seconds later
 
 var player_slot := 0
@@ -35,6 +36,7 @@ var _card_ctx: Dictionary = {}
 var _tick_acc := 0.0
 var _announced_arrest := 0
 var _resist_grace := 0.0
+var _court_s := 0.0                      # how long the player has stood at the assize
 var _proclaimed_seen := 0
 var _last_proclaim_head := ""
 var _board_day := -1
@@ -557,7 +559,7 @@ func _after_chronicle_deed(ck: String) -> void:
 
 ## Whether the watch leaves the player be now (ValleyLaw.holds_watch): serving a sentence, standing trial, or wearing
 ## a disguise the warrant's guard has not seen through (he sees through it within ValleyLaw.IDENTIFY_M).
-func _law_holds(dl: Object, pos: Vector3) -> bool:
+func _law_holds(dl: Object, pos: Vector3, dt: float) -> bool:
 	var law: ValleyLaw = ValleyLaw.of(_session())
 	if law == null:
 		return false
@@ -568,12 +570,17 @@ func _law_holds(dl: Object, pos: Vector3) -> bool:
 		var a: Object = res.call(&"agent", String(g.guard_key))
 		if a != null and not (StringName(a.get(&"phase")) in [&"indoors", &"away"]):
 			gpos = a.get(&"pos") as Vector3        # a guard indoors does not see through walls
-	# Giving yourself up: at the assize the court has you, and the watch lets you go before it (ValleyLawLife).
+	# Giving yourself up: at the assize the court has you, and the watch gives you COURT_GRACE_S to go before it (ValleyLawLife).
+	# A wanted player who only stands there is no safer than in the square (QA audit 2: nobody came from 04:00 to 05:00).
 	var life := ValleyLawLife.of(valley)
 	if life != null and pos != Vector3.INF:
 		var pl: Dictionary = life.places(valley)
 		if pl.has("court") and Vector2(pos.x - (pl.court as Vector3).x, pos.z - (pl.court as Vector3).z).length() <= ValleyLawLife.COURT_HOLD_M:
-			return true
+			_court_s = _court_s + dt if not g.is_empty() else 0.0
+			if _court_s <= COURT_GRACE_S:
+				return true
+		else:
+			_court_s = 0.0
 	return law.holds_watch(player_slot, pos, gpos)
 
 
@@ -635,7 +642,7 @@ func tick(dt: float) -> void:
 			if String(l.get("kind", "")) == "crime":
 				_toast("%s: %s" % [dl.store.first_name(int(l.speaker)), String(l.text)])
 	# Cloud X B2 law: in a cell, before the court, or under a disguise the watch has not seen through, nobody comes.
-	var law_hold := _law_holds(dl, pos)
+	var law_hold := _law_holds(dl, pos, dt)
 	if law_hold:
 		pursuit.release(_residents())
 	else:

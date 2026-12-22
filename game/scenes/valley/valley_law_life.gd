@@ -237,6 +237,8 @@ func open_cell(lv: Node) -> Dictionary:
 func open_court(lv: Node) -> Dictionary:
 	var lw := law(lv)
 	var slot := int(lv.get(&"local_slot"))
+	lw.sync_warrant(slot)
+	lw.charge_known(slot)            # the clerk's sheet is whole before you plead: you confess to what you read here
 	var charges := lw.open_charges(slot)
 	var judge := lw.magistrate()
 	var facts: Array = [{"k": "Bounty on you", "v": VoiceWords.money(lw.bounty(slot))}]
@@ -254,7 +256,7 @@ func open_court(lv: Node) -> Dictionary:
 	else:
 		var wit := lw.court_witnesses(slot)
 		var saw := wit.filter(func(w: Dictionary) -> bool: return int(w.hops) == 0).size()
-		var kinds: Array = charges.map(func(c: Dictionary) -> String: return "%s (%d)" % [String(c.kind), int(c.bounty)])
+		var kinds: Array = charges.map(func(c: Dictionary) -> String: return "%s (%d)" % [ValleyLaw._crime_word(String(c.kind), String(c.get("subtype", ""))), int(c.bounty)])
 		facts.append({"k": "Charges", "v": ", ".join(kinds)})
 		facts.append({"k": "Witnesses", "v": "%d saw it, %d heard it said" % [saw, wit.size() - saw]})
 		choices += [
@@ -329,7 +331,12 @@ func _on_choice(id: String, lv_ref: WeakRef) -> void:
 			var r := lw.stand_trial(slot, id == "plead_guilty")
 			_say(lv, String(r.get("line", "")))
 			if bool(r.get("ok", false)) and lw.serving(slot):
-				_place_in_cell(lv)
+				if String(r.get("verdict", "")) == "stocks_pillory":
+					# The stocks stand by the court: the hours pass here and now, and you walk away from them.
+					pass_minutes(lv, lw.minutes_left(slot))
+					lw.release(slot, true)
+				else:
+					_place_in_cell(lv)
 		"alley", "fence":
 			if id == "wait_dark":
 				var m := minute_of_day(lv)
@@ -439,6 +446,14 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	if _acc < TICK_S:
 		return
 	_acc = 0.0
+	if lw.blaze_burning(slot):
+		var pr: Object = lv.call(&"_deeds_presenter") if lv.has_method(&"_deeds_presenter") else null
+		var body: Variant = lv.get(&"player_actor")
+		if pr != null and body is Node3D:
+			var saw := lw.watch_blaze(slot, TICK_S, (body as Node3D).global_position, pr.call(&"observers"), Callable(pr, &"_los"))
+			if not saw.is_empty():
+				_say(lv, "%s sees you by the light of the fire and cries out. The watch has your name." % String(lw.store().call(&"first_name", int(saw[0]))))
+	lw.charge_known_live(slot)
 	lw.sync_warrant(slot)
 	lw.decay(slot)
 
