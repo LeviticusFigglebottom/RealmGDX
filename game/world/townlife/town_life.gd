@@ -329,7 +329,7 @@ func _present_main(lv: Node, extra: String) -> Dictionary:
 		{"k": TownCatalog.word("fact_keeper"), "v": String(b["keeper"])},
 		{"k": TownCatalog.word("fact_hours"), "v": hours_w},
 		{"k": TownCatalog.word("fact_friend"), "v": TownModel.friend_words(int(st.get("friend", 0)))},
-		{"k": TownCatalog.word("fact_purse"), "v": "%d %s" % [money, String(TownCatalog.top().get("money_word", ""))]},
+		{"k": TownCatalog.word("fact_purse"), "v": "%d %s" % [money, String(TownCatalog.top().get("money_word", ""))]},  # theme-lint: ok (a key into the theme's words)
 	]
 	_page = "main"
 	return _show(lv, {"title": TownModel.fill(TownCatalog.word("title"), v), "subtitle": TownModel.fill(TownCatalog.word("subtitle"), hv), "body": body,
@@ -355,7 +355,7 @@ func _present_buy(lv: Node, extra: String) -> Dictionary:
 	_page = "buy"
 	var v2 := vars_of(lv, b)
 	return _show(lv, {"title": TownModel.fill(TownCatalog.word("title"), v2), "subtitle": String(b["keeper"]), "body": extra,
-		"facts": [{"k": TownCatalog.word("fact_purse"), "v": "%d %s" % [money, String(TownCatalog.top().get("money_word", ""))]}],
+		"facts": [{"k": TownCatalog.word("fact_purse"), "v": "%d %s" % [money, String(TownCatalog.top().get("money_word", ""))]}],  # theme-lint: ok (a key into the theme's words)
 		"choices": choices, "show_hints": true})
 
 
@@ -562,7 +562,7 @@ func apply_effects(lv: Node, b: Dictionary, st: Dictionary, effs: Array) -> Arra
 		var v: Variant = (e_v as Dictionary)[k]
 		var ok := true
 		match k:
-			"coin":
+			"coin":  # theme-lint: ok (the effect schema key)
 				pay(lv, int(v))
 			"good":
 				var g: Array = v as Array

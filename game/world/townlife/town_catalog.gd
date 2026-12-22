@@ -12,7 +12,7 @@ const TOP_SUB := "towns/town_life.json"
 const KIND_SUB := "towns/kinds/%s.json"
 
 ## The effect keys an act, a purchase or a crisis may name (TownModel resolves them; TownLife applies them).
-const EFFECT_KEYS: Array[String] = ["coin", "good", "eat", "drink", "sleep", "cure", "buff", "friend", "fame", "standing",
+const EFFECT_KEYS: Array[String] = ["coin", "good", "eat", "drink", "sleep", "cure", "buff", "friend", "fame", "standing",  # theme-lint: ok (effect schema keys of the town data, not words)
 	"law", "rumour", "toast", "steal", "till_take", "debt", "tire", "keep", "heal", "handler"]
 const ACT_ROLES: Array[String] = ["acts", "thief", "lord", "friend"]
 

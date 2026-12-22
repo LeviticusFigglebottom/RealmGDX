@@ -404,7 +404,7 @@ static func resolve(biz: Dictionary, act: Dictionary, ctx: Dictionary) -> Dictio
 	var eff: Array = []
 	var cost := int(act.get("cost", 0))
 	if cost > 0:
-		eff.append({"coin": -cost})
+		eff.append({"coin": -cost})  # theme-lint: ok (the effect schema key)
 	eff.append_array((act.get("effects", []) as Array).duplicate(true))
 	var text := String(act.get("text", ""))
 	var won: Variant = null
