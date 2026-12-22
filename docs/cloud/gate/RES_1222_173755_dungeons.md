@@ -34,3 +34,16 @@ RUN B 10 exit=0 secs=43 slot_max_lines=0
 RUN A 10 exit=0 secs=42 slot_max_lines=0
 ```
 - grep for 'slot_max' over all 20 logs: no hit (also none in the 3 completed runs of the first attempt). So on this box the error does not show either with or without prod-perf-typed-4; if it needs the PC's load or a GPU, it is not reproducible here.
+
+## GT3 (18:50 UTC): a second sighting, on claude/prod-voice-ahead 171f16e8
+test_vault_fight run once for 184104_dungeons, 3 other jobs beside, 69 s, exit 0, 18 passed; one engine error, right before the line `they stir first (3 rattles)`:
+```
+ERROR: Condition "slot >= slot_max" is true. Returning: nullptr
+   at: get_instance (./core/object/object.h:920)
+       [0] candidates (res://actors/player/lock_on_targeter.gd:93)
+       [1] foe_near (res://combat/combat_readiness.gd:77)
+       [2] tick (res://combat/combat_readiness.gd:48)
+       [3] poll (res://actors/player/player_controller.gd:1126)
+       [4] _physics_process (res://actors/player/player_controller.gd:942)
+```
+The same stack as GT4's first one. So: rare (2 of 26 runs over all trees), and not bound to one of the two sets.
