@@ -4,6 +4,7 @@ extends SceneTree
 ##   BE2  the prompts: the chest at the chest, the stone at the stone, nothing in between, the way out only at the way out
 ##   BE3  the key does what the prompt says, and far from the way out it does not carry him up
 ##   BE4  the chest gives Fordkeeper by its name, with its story, two draughts and coin; once
+##   BE6  out of the water of every pool, by the keys, back to the dry floor: nobody is shut in
 ##   BE5  after a save and a load the chest is open, the blade is in the pack, and a second go gives nothing
 ## Plants (`-- plant=<name>`, must go red): `anywhere` (the way out reaches 40 m), `forget` (the chest is not remembered).
 ## Run: godot --headless --path game --script res://scenes/valley/tests/test_barrow_end.gd
@@ -91,6 +92,44 @@ func _blades(lv: LivingValley) -> Array:
 	return lv.session.m9_world.item_ledger.list_items(lv.local_slot).filter(func(it: ItemModel) -> bool: return it.display_name == "Fordkeeper")
 
 
+## Into the water of each pool, on each side of it, and out by walking and jumping toward the nearest dry floor.
+func _pools(lv: LivingValley) -> void:
+	var plan := lv.world.dungeon_built["plan"] as DungeonGrammar.Plan
+	var stuck: Array[String] = []
+	var tried := 0
+	for pool: Dictionary in plan.water_pools:
+		var lo: Vector3i = pool["lo"]
+		var hi: Vector3i = pool["hi"]
+		for at: Vector2i in [Vector2i(lo.x + 9, lo.z + 9), Vector2i(hi.x - 10, lo.z + 9), Vector2i(lo.x + 9, hi.z - 10), Vector2i(hi.x - 10, hi.z - 10)]:
+			if DungeonGrammar.is_reliquary_dry(at.x, at.y, pool):
+				continue
+			tried += 1
+			var a := lv.player_actor
+			lv.world.teleport_player(a, lv.world.dungeon_world_pos(Vector3(at.x + 0.5, lo.y + 1.0, at.y + 0.5)))
+			await _settle(20)
+			var low := a.global_position.y
+			var goal := _stand(lv, a.global_position + Vector3(0, 0.8, 0), 0.0)
+			var t0 := Time.get_ticks_msec()
+			var out := false
+			Input.action_press(&"move_forward")
+			while Time.get_ticks_msec() - t0 < 25000:
+				var to := goal - a.global_position
+				lv.player_ctrl.cam_yaw = atan2(-to.x, -to.z)
+				if Engine.get_physics_frames() % 40 == 0:
+					Input.action_press(&"jump")
+				elif Engine.get_physics_frames() % 40 == 6:
+					Input.action_release(&"jump")
+				await physics_frame
+				if a.global_position.y >= goal.y - 0.4 and Vector2(to.x, to.z).length() < 1.0:
+					out = true
+					break
+			Input.action_release(&"move_forward")
+			Input.action_release(&"jump")
+			if not out:
+				stuck.append("%s at %.1f, %.1f below the floor, %.1f m from it" % [str(at), low, goal.y - a.global_position.y, Vector2(goal.x - a.global_position.x, goal.z - a.global_position.z).length()])
+	_ok("BE6", tried > 0 and stuck.is_empty(), "%d ways into the water, %d without a way out %s" % [tried, stuck.size(), str(stuck)])
+
+
 func _run() -> void:
 	var base := OS.get_user_data_dir().path_join("test_barrow_end")
 	DirAccess.make_dir_recursive_absolute(base)
@@ -173,6 +212,7 @@ func _run() -> void:
 	await _settle()
 	_ok("BE5", saved and open and _blades(lv).size() == 1, "after a load the chest is open (%s) and there is %d Fordkeeper" % [str(open), _blades(lv).size()])
 
+	await _pools(lv)
 	await _go(lv, by_door)
 	lv.action_context_interact()
 	await _settle()
