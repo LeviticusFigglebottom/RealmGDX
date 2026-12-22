@@ -674,7 +674,7 @@ func _hat(gr: FigureGear, kind: String) -> void:
 			gr._wrap_head(g, 0.28, {}, 5.3, -0.9)
 			var nr := FigureHead.neck_r(b.fem, b.child, b.st) * float(o.physique.get("neck_k", 1.0))
 			o.loft(HEAD, g, 0, 2, [[h - 0.9, 0, -0.3, nr + 0.5, nr + 0.42], [h + 0.85, 0, -0.35, nr + 0.52, nr + 0.5]], {shade = 0.2})
-			o.ell(HEAD, g, _at(0, 0.4, 1.25), Vector3(1.7, 0.42, 1.2), {mode = FigureOps.PAINT, only = b.m(&"skin"), shade = 0.15})       # and up under the chin
+			o.ell(HEAD, g, _at(0, 0.5, 1.25), Vector3(1.7, 0.52, 1.2), {mode = FigureOps.PAINT, only = b.m(&"skin"), shade = 0.15})       # and up under the chin
 			_drape(g, 5.75, 1.5)
 		"hennin":
 			gr._wrap_head(g, 0.24, {}, 6.0, 3.4)

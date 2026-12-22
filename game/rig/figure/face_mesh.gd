@@ -226,7 +226,7 @@ func _eye(s: int, c: Vector3) -> void:
 		var edge: Callable = edge_up if top else edge_lo
 		var far := 0.90 if top else -0.88
 		# [share of the way from the edge to the rim, height over the ball, tone, share of the bone]
-		var prof: Array = [[0.0, -0.03, 2.2, 1.0], [0.0, 0.05, 1.5, 1.0], [0.1, 0.09, 0.75, 1.0], [0.45, 0.13, 0.62, 0.85], [0.66, 0.13, 1.5 if hood < 0.3 else 1.15, 0.5], [0.82, 0.09, 1.05, 0.15], [1.0, -0.14, 1.1, 0.0]]
+		var prof: Array = [[0.0, -0.03, 2.2, 1.0], [0.0, 0.05, 1.5, 1.0], [0.1, 0.11, 0.75, 1.0], [0.45, 0.13, 0.62, 0.85], [0.66, 0.13, 1.5 if hood < 0.3 else 1.15, 0.5], [0.82, 0.09, 1.05, 0.15], [1.0, -0.14, 1.1, 0.0]]
 		if not top:
 			prof = [[0.0, -0.03, 1.6, 1.0], [0.0, 0.045, 0.85, 1.0], [0.14, 0.075, 0.6, 1.0], [0.5, 0.06 + bag * 0.05, 0.9 + bag * 0.25, 0.6], [0.72, 0.03 + bag * 0.02, 1.05 + bag * 0.7, 0.2], [1.0, -0.14, 1.1, 0.0]]
 		var grid: Array = []
@@ -299,7 +299,7 @@ func _iris(s: int, c: Vector3, bone: int) -> void:
 	if milky:
 		return
 	var gl := _tone(&"glint", 0.0)
-	var g0 := c + (ax + (ux * -0.13 + uy * 0.13) / R).normalized() * (R + 0.03)
+	var g0 := c + (ax + (ux * -0.13 + uy * 0.13) / R).normalized() * (R + 0.022)
 	var e0 := ir * 0.24
 	var q4: Array = []
 	for d: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:

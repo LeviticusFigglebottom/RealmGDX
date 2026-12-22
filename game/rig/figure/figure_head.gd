@@ -158,7 +158,7 @@ func _skull() -> void:
 	# The neck: a column that fills its collar. Its foot is a ball about the joint, so a turned or bowed head turns
 	# inside the collar and never swings a stump of neck out through the cloth.
 	var nr := neck_r(fem, child, stout) * 0.98 * float(o.physique.get("neck_k", 1.0))      # (a round neck in an eight-sided collar)
-	o.ell(HEAD, skin, v(0, 0.0, 0.1), Vector3(nr * 0.68, nr * 0.19, nr * 0.55), {shade = 0.35})
+	o.ell(HEAD, skin, v(0, 0.0, 0.18), Vector3(nr * 0.66, nr * 0.19, nr * 0.5), {shade = 0.35})
 	o.loft(HEAD, skin, 0, 2, [[h + 0.12, 0, -0.33, nr * 0.74, nr * 0.62], [h + 1.0, 0, -0.36, nr, nr * 0.98], [h + 2.0, 0, -0.5, nr * 0.96, nr]], {shade = 0.35})
 	if f.hat == "bascinet" or f.get("sealed", false):
 		return                         # a closed helm holds no head: nothing of one can show
