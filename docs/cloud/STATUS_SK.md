@@ -180,3 +180,4 @@ Headless Linux only: nothing here is GPU-verified.
   proposes the tree become smithing's one level (StationCraft and TradeSkills read it); (5) `CompanionParty`'s hard cap
   of 4 blocks a companion-cap perk; (6) some live tests still top up the purse once or seed a level near a tier, each
   said in its header.
+- 18:10 UTC: **new session started** (new SK session; carries on from the Handoff; main work now MAGIC, INBOX 13:00 ET).
