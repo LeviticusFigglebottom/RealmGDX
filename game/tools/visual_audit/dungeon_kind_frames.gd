@@ -265,6 +265,8 @@ func _room_shot(b: Dictionary, id: String, nm: String) -> void:
 	var fy := float((rm.lo as Vector3i).y)
 	var look := Vector3(c.x, fy + 14.0, c.z)
 	var eye := _eye_for(b, rm.lo, rm.hi, look, fy + 30.0, 400.0)
+	if eye != Vector3.INF:                       # a level look with a little floor: the room, its roof and its galleries
+		look = Vector3(look.x, fy + 27.0, look.z)
 	if eye == Vector3.INF:
 		eye = Vector3(c.x, fy + 30.0, c.z)
 	_lv.world.teleport_player(_lv.player_actor, _w(b, Vector3(c.x, fy + 1.0, c.z)))

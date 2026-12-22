@@ -212,25 +212,26 @@ func _step_player_keys() -> Dictionary:
 	var shown: Array[String] = []
 	for c_v: Variant in SettingsModsSaveModel.new(lv.get(&"session"), 0).binding_cards("debug"):
 		shown.append(String((c_v as Dictionary).get("action_id", "?")))
-	for pressed: bool in [true, false]:
-		var ev := InputEventKey.new()
-		ev.keycode = KEY_F12
-		ev.physical_keycode = KEY_F12
-		ev.pressed = pressed
-		Input.parse_input_event(ev)
-		await _wait_frames(4)
+	await _press_action(&"debug_render_overlay")
 	var tel: Variant = orch.get(&"perf_telemetry_hud")
 	var up: bool = tel is CanvasItem and is_instance_valid(tel) and (tel as CanvasItem).visible or (tel is CanvasLayer and is_instance_valid(tel) and (tel as CanvasLayer).visible)
 	var debug := OS.is_debug_build()
 	if up:                                    # put it away again: the walk goes on
-		for pressed: bool in [true, false]:
-			var ev := InputEventKey.new()
-			ev.keycode = KEY_F12
-			ev.physical_keycode = KEY_F12
-			ev.pressed = pressed
-			Input.parse_input_event(ev)
-			await _wait_frames(2)
+		await _press_action(&"debug_render_overlay")
 	return {"ok": debug or (shown.is_empty() and not up), "detail": "debug_build=%s developer_keys_on_controls=%d f12_readout=%s" % [debug, shown.size(), up]}
+
+
+## Presses and lets go the key bound to `action`, as the keyboard would.
+func _press_action(action: StringName) -> void:
+	for ev: InputEvent in InputMap.action_get_events(action):
+		if not (ev is InputEventKey):
+			continue
+		for down: bool in [true, false]:
+			var k := ev.duplicate() as InputEventKey
+			k.pressed = down
+			Input.parse_input_event(k)
+			await _wait_frames(3)
+		return
 
 
 func _step_save() -> Dictionary:
