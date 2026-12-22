@@ -12,6 +12,8 @@ var _failed := 0
 
 func _initialize() -> void:
 	_run()
+	_run_satchel()
+	_run_dated()
 	print("test_w_ledger_goods: %d passed, %d failed" % [_passed, _failed])
 	quit(_failed)
 
@@ -95,3 +97,35 @@ func _run() -> void:
 	(((bad2["containers"] as Dictionary)["house.chest.b12"] as Dictionary)["goods"] as Dictionary).values()[0]["count"] = -1
 	var led4 := _ledger()
 	_ok(not bool(led4.from_slot_save_dict(0, bad2).get("ok", true)), "G4 planted: a chest with a negative stack is refused")
+
+
+## G5: herbs taken out of the ledger elsewhere (the wise-woman's bench, a chest) are not still in the glade's satchel.
+func _run_satchel() -> void:
+	var led := _ledger()
+	var h := HerbalismSim.new(5, 720, true)
+	h.join_slot(0, 11, "Wren")
+	var pid := int(h.spawn_patch("feverfew", "temperate_meadow", 380, 64, 0).get("patch_id", 0))
+	var r := h.forage_specimen(0, pid, "root_sparing", led)
+	var ing := String((HerbalismSim.FLORA_CATALOG["feverfew"] as Dictionary)["ledger_ingredient_id"])
+	var n := led.goods_count(0, ing)
+	_ok(bool(r.get("ok", false)) and n > 0 and h.trim_to_ledger(0, led) == 0, "G5 what was picked is in the ledger, and the satchel agrees (%d)" % n)
+	led.take_goods(0, ing, n)
+	_ok(int(((h.slots[0]["fresh_herbs"] as Dictionary).get("feverfew", {}) as Dictionary).get("qty", 0)) == n,
+		"G5 planted: without the trim the satchel still holds them (the second count)")
+	_ok(h.trim_to_ledger(0, led) == n and not (h.slots[0]["fresh_herbs"] as Dictionary).has("feverfew"), "G5 herbs that left the ledger leave the satchel")
+
+
+## G6: bought meat and a dated catch of the same good keep stacks of their own, in either order, and count as one good.
+func _run_dated() -> void:
+	for first_dated: bool in [false, true]:
+		var led := _ledger()
+		for dated: bool in [first_dated, not first_dated, first_dated]:
+			led.add_goods(0, "meat_fish", 2, {"fresh_tick": 900} if dated else {})
+		var with_tick := 0
+		var without := 0
+		for r: Dictionary in led.goods_rows(0):
+			if String(r["id"]) == "meat_fish":
+				with_tick += int(r["count"]) if r.has("fresh_tick") else 0
+				without += int(r["count"]) if not r.has("fresh_tick") else 0
+		_ok(with_tick == (4 if first_dated else 2) and without == (2 if first_dated else 4) and led.goods_count(0, "meat_fish") == 6,
+			"G6 a catch and bought meat keep their own stacks (%d dated, %d not)" % [with_tick, without])

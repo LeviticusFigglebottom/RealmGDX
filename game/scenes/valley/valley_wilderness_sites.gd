@@ -1346,6 +1346,7 @@ func _exec_herbalist_action(sid: int, slot_rec: Dictionary, act_id: String, _opt
 
 		"brew_poultice":
 			# Ensure slot has at least 1 sunbloom + 1 feverfew (root-sparing glade forage + drying rack prep)
+			herbalism_sim.trim_to_ledger(sid, ledger)      # what the bench or the chest took is not here twice
 			var h_st := herbalism_sim.get_slot_state(sid)
 			var fresh_m: Dictionary = h_st.get("fresh_herbs", {}) as Dictionary
 			var dry_m: Dictionary = h_st.get("dried_herbs", {}) as Dictionary

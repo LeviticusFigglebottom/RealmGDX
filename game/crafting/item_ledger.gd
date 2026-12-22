@@ -645,6 +645,10 @@ func add_goods(player_slot: int, id: String, n: int, opts: Dictionary = {}, cont
 	var stolen := bool(opts.get("stolen", false))
 	var key := goods_key(id, String(opts.get("freshness", "fresh")), String(opts.get("quality", "common")), stolen)
 	var d: Dictionary = store
+	# Dated goods (a catch, a pick) and undated ones (bought, hunted) of one kind lie in stacks of their own: the
+	# butcher's meat does not take the age of the fish it lies beside.
+	if d.get(key) is Dictionary and (d[key] as Dictionary).has("fresh_tick") != opts.has("fresh_tick"):
+		key += "|dated" if opts.has("fresh_tick") else "|undated"
 	if d.get(key) is Dictionary:
 		var r: Dictionary = d[key]
 		var old_n := int(r.get("count", 0))

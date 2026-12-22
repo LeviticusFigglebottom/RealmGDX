@@ -225,6 +225,14 @@ func _run() -> void:
 		await p.close_all()
 		var bought: Array = []
 		var c := await _stall_with("buy:luxury")
+		for _w in 4:                          # its keeper is about the square at midday: the trader waits an hour
+			if not c.is_empty():
+				break
+			await p.press(&"rest_wait")
+			await p.frames(2)
+			await p.click_choice(["wait_hour"])
+			await p.close_all()
+			c = await _stall_with("buy:luxury")
 		if not c.is_empty():
 			for k in 6:
 				var price := _sf().buy_price(&"luxury")

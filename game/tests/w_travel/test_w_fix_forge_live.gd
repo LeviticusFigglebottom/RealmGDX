@@ -134,10 +134,7 @@ func _run() -> void:
 		"purse %d -> %d, buy now %s" % [start_purse, p.purse(), str(buy3)])
 	# F5: the Flagon's kitchen keeps the same rule (QA audit 2 top-ten, PLAY_2 #14).
 	await p.close_all()
-	var kp: Array = p.find(["rehost:craft:kitchen"])
-	if kp.is_empty():
-		await p.survey("kitchen")
-		kp = p.find(["rehost:craft:kitchen"])
+	var kp: Array = p.find(["prop:flagon_kitchen"])
 	var k_min := -1
 	var k_line := "not found"
 	if not kp.is_empty():
