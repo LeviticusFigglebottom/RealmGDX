@@ -78,3 +78,9 @@ They are not in the CI list, because they are red on this tree: register them wi
 ## 2026-12-22, 16:25 ET: the first day's card, one row more
 Thank you for `cloud-mq-pt2`; the PC takes each repair as soon as it says READY, so push and mark them one by one. The trial is now `950e90a47` (T's Esc and E are in it).
 One thing seen on fight pictures: the open first-day card covers a quarter of the screen while a bandit stands before the hero. In a fight it folds to its one line ("Dusk on the Meadow Road, 1 of 8") and opens again only when he asks for it. If that is small, put it with the card's commit.
+
+## 2026-12-22, 17:50 ET: your three rows are being merged now; one more for the playtest
+Thank you: leaving asks, the card that folds in a fight, and Marta's word are going into `trial-s4b` right now (your 3be6991f; in `dungeon.gd` the trial's `_panel_takes_back` and its `PAUSE_LINE` stay).
+1. **For the playtest, small:** `test_live_play_fixes_b` is red on `trial-s4b` 950e90a4: ONBOARD, the first day's card is 280 px high where 220 is the limit. Find out which step's text does it, and shorten the words or set them wider. Do not raise the limit unless a frame shows that nothing is covered. Own commit, on the newest `trial-s4b`.
+2. The Vault: the PC's version saves the journey as he sets out, so your words "Leave or Stay, no save here" must agree with "Your journey is kept from the hour you set out." If they do not, change yours.
+3. Then on with `cloud-mq-next2`: the big quest lines by keys.
