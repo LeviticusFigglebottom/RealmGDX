@@ -49,8 +49,8 @@ world's facts decide), `parts/town_about.gd`.
 No new ticking: a business's state is made the first time the player meets it (`TownLife.state_of`) and brought up to
 today by the restock loop from the days since (the Chronicle's tick). The test checks that after a day in three places
 only the visited businesses have state, and that a shelf the player emptied in the first town is back at its mean on
-coming back the next day. Not done: a region town's crises are read once when the towns are planned (the cache key is
-the design and the crowd); a siege that begins while the player is in the country shows only after a replan.
+coming back the next day. A region town's crises are read from the Chronicle each hour (`TownLife._region_crises`),
+so a siege that begins while the player is in the country is there when he arrives (`test_town_crises`).
 
 ## 5. What a house needs from the planner (for the PC worldgen lane)
 
@@ -66,9 +66,9 @@ the design and the crowd); a siege that begins while the player is in the countr
 
 ## 6. Known faults and findings (not this lane's to fix)
 
-- Arriving in Morowyn (seed 5) showed three notices: the realm's tax collector arriving (lane M), "No sign now of the
-  road watch" (road life, U) and "From up here you can see far across the valley" (a viewpoint line). The brief's bound
-  is two; town life adds none. Owner of the notice budget (Z, first hour) to decide which yields.
+- Quiet arrival: coming into a settlement starts `arrival` in `data/ui/first_hour.json` (10 minutes, one paced notice);
+  the road's lines ("No sign now of ..."), a view from a height and the wayside's hangings and funerals now go through Z's
+  one gate (`ValleyFirstHour.tell`) instead of straight to the feedback line. What yields waits its turn or is let go.
 - `culture.count` 10 is refused by the rules panel (supported 2..8); the proof uses the default.
 - Regions have three settlements; of 16 seeds scanned (v2), two towns and a village of different cultures came only with
   `settlement.size_distribution = few_large` (seed 5: Quenarbrook city forgefolk, Corathas town forgefolk, Morowyn

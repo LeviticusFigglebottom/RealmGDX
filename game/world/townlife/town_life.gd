@@ -54,12 +54,6 @@ func towns(lv: Node) -> Array:
 		_towns.append({"town": vt, "businesses": TownModel.plan_town(seed, vt)})
 	for t: Dictionary in region_towns(lv):
 		_towns.append({"town": t, "businesses": TownModel.plan_town(seed, t)})
-	# Towns laid in by a tool or a test (session meta `town_life_extra_towns`, town records): the walked world has no
-	# city of its own until the towns lane builds one, so the city walk lays a planned city's records on open ground.
-	if s != null and s.has_meta(&"town_life_extra_towns"):
-		for t_v: Variant in (s.get_meta(&"town_life_extra_towns") as Array):
-			if t_v is Dictionary:
-				_towns.append({"town": t_v, "businesses": TownModel.plan_town(seed, t_v as Dictionary)})
 	TownIdentity.decorate(_towns)   # each generated town's headline, its lacks and the one thing only it has
 	for hn: String in handlers.keys():   # a part's own businesses (one the player founded)
 		var h: Object = handlers[hn]
@@ -189,11 +183,6 @@ func crises_at(lv: Node, sid: String) -> Array:
 				out.append("plague")
 	else:
 		for c: Variant in _region_crises(lv, sid):
-			if not (String(c) in out):
-				out.append(String(c))
-	var forced: Variant = s.get_meta(&"town_life_crises", {}) if s.has_meta(&"town_life_crises") else {}
-	if forced is Dictionary:
-		for c: Variant in ((forced as Dictionary).get(sid, []) as Array):
 			if not (String(c) in out):
 				out.append(String(c))
 	return out

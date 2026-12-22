@@ -101,7 +101,10 @@ market_day, feast, curfew, bells}`.
 - Prices: row price x wealth x culture x crisis price_bp, less friendship and haggling, inside `price_band`.
 - Friendship: -100..100; custom raises it a little, theft and a lord's levy drop it; below `banned_below` the door is
   shut to you (it rises back only through a friend's word or time: future).
-- A crisis is read from the walked town's reasons (TownPressure) and the fever; it lasts as long as its cause.
+- A crisis is read from the walked town's reasons (TownPressure) and the fever; a region town's from its Chronicle row
+  through the same TownPressure, again each hour of the Chronicle, plus its province's plague (`TownSizes.live_crises`,
+  `sizes.json` `crisis_of_reason`; `test_town_crises`: a real siege begins and ends with no replan). It lasts as long as
+  its cause.
 
 ## 6. Parts in the lane (registered in `town_parts.gd`)
 
@@ -123,5 +126,7 @@ market_day, feast, curfew, bells}`.
 4. Three passes over the buildings: a kind at a building of its first-named type, then any of its types, then a free
    frontage (`frontage_types`, preferring its `districts`).
 
-Towns come from Belorgard, the region's settlement records (`REALM_REGION=1`), and a session meta
-`town_life_extra_towns` (records laid in by a tool or a test).
+A house raised for a kind (a building of its first-named type, in a generated town) is a reason by itself: it is kept
+whatever the trade or the rarity draw says (`TownModel.built_for`).
+
+Towns come from Belorgard and the region's settlement records (`REALM_REGION=1`), nothing else.

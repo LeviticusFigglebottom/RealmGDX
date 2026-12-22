@@ -286,7 +286,7 @@ func _run() -> void:
 				not_own.append("%s: %s not of %s" % [b["bid"], b["keeper"], str(locals)])
 			if _hub_named(String(b["keeper"]), hub):
 				hubbed.append("%s: %s" % [b["bid"], b["keeper"]])
-	_gate("TT2", total >= 25 and off_record.is_empty() and not s.has_meta(&"town_life_extra_towns"),
+	_gate("TT2", total >= 25 and off_record.is_empty(),
 		"%d businesses in the country, every one in a house the planner laid" % total, str(off_record))
 	var bel_caught := 0
 	for b: Dictionary in tl.businesses(v):

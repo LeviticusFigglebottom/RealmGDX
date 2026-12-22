@@ -141,14 +141,29 @@ static func _frontage_by_role(bs: Array, used_b: Dictionary, roles: Array, distr
 	return {}
 
 
-## Whether `town` may have kind `id`: its tier, its wealth, its trades and its facts (the Chronicle's reasons), then a
-## seeded rarity draw for kinds that are not in every town that could have them.
+## Whether a generated town (`own_people`) stands with a house raised for kind `id` (a building of the kind's
+## first-named type): the planner put the brewery there for the world's reasons, so it has a brewer.
+static func built_for(town: Dictionary, id: String) -> bool:
+	var types: Array = TownCatalog.kind(id).get("types", []) as Array
+	if types.is_empty() or not bool(town.get("own_people", false)):
+		return false
+	for b: Dictionary in (town.get("buildings", []) as Array):
+		if String(b.get("type", "")) == String(types[0]):
+			return true
+	return false
+
+
+## Whether `town` may have kind `id`: its tier, then a house raised for it (a reason by itself), else its wealth, its
+## trades and its facts (the Chronicle's reasons) and a seeded rarity draw for kinds that are not in every town that
+## could have them.
 static func may_have(seed: int, town: Dictionary, id: String) -> bool:
 	var k := TownCatalog.kind(id)
 	if k.is_empty():
 		return false
 	if TownCatalog.tier_index(String(town.get("tier", "village"))) < TownCatalog.tier_index(String(k.get("tier_min", "hamlet"))):
 		return false
+	if built_for(town, id):
+		return true
 	var nd: Dictionary = k.get("needs", {}) as Dictionary
 	if int(town.get("wealth", 1)) < int(nd.get("wealth_min", 0)):
 		return false

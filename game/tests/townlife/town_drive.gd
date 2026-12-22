@@ -12,6 +12,9 @@ extends RefCounted
 const LJ := preload("res://tests/life/life_journey.gd")
 const FD := preload("res://tests/slice_ws2/test_flagon_door.gd")
 const RUN_MPS := 7.0
+## The country the towns' journeys walk: these New Journey rules, set as the rules panel sets them, with
+## REALM_REGION=1 (a suite sets it in _initialize, before the boot).
+const COUNTRY := {"world.generator": "v2", "settlement.size_distribution": "few_large"}
 
 var tree: SceneTree
 var tag := ""
@@ -124,6 +127,30 @@ func go_to(b: Dictionary) -> void:
 
 func card_ids() -> PackedStringArray:
 	return LJ.card_ids(v)
+
+
+## The generated town ({town, businesses}, TownLife.towns) with the most kinds of business, among those that have
+## every kind of `need`; {} when the country has none.
+func biggest_town(tl: TownLife, need: Array = []) -> Dictionary:
+	var best: Dictionary = {}
+	var best_n := 0
+	for e: Dictionary in tl.towns(v):
+		if not bool((e["town"] as Dictionary).get("own_people", false)):
+			continue
+		var kinds := kinds_of(e)
+		if need.all(func(k: String) -> bool: return kinds.has(k)) and kinds.size() > best_n:
+			best = e
+			best_n = kinds.size()
+	return best
+
+
+## kind -> its first business in the town `e`.
+static func kinds_of(e: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	for b: Dictionary in (e.get("businesses", []) as Array):
+		if not out.has(String(b["kind"])):
+			out[String(b["kind"])] = b
+	return out
 
 
 ## Clicks the card's choice `id` (false when it is not there or not enabled).

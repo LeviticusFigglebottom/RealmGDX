@@ -14,19 +14,17 @@ extends SceneTree
 ## failing outcome too. Planted faults: an act id removed from the catalogue in memory is caught by the same check that
 ## finds the joined acts on the card; a purse off by one copper is caught by the effect check.
 ##
-## Scaffolding, said plainly (as test_town_city_walk.gd): the walked world has no city yet, so a planned city's town
-## record is laid east of Belorgard through the session meta `town_life_extra_towns`; the purse is topped up so the
-## acts can be paid for day after day; the plague is set through `town_life_crises` for the cordon watch.
+## The city is the country's own (REALM_REGION=1, seed 5, town_drive's COUNTRY rules), whose houses the settlement
+## planner laid. Scaffolding, said plainly: the purse is topped up so the acts can be paid for day after day; the
+## cordon watch needs a plague, which no player command can start, so the test writes one into TownLife's reading of
+## the Chronicle's hour (test_town_crises proves that reading with a real siege and a real fire).
 ##
 ## Run: godot --headless --path game --script res://tests/townlife/test_town_joins_a.gd
 
 const LJ := preload("res://tests/life/life_journey.gd")
 const TD := preload("res://tests/townlife/town_drive.gd")
 
-const ORIGIN := Vector3(70.0, 0.0, 60.0)
-const STEP := 9.0
-const COLS := 7
-const SID := "joinsa"
+const SEED := 5
 const MAX_DAYS := 8
 
 ## kind -> the joined acts (the crisis-only act is checked under its crisis).
@@ -43,12 +41,14 @@ const ROWS := {"money_changer": "coin_balance", "guildhall": "task_book", "hospi
 const CRISIS_ACT := ["hospital", "cordon_watch", "plague"]
 
 var D: RefCounted = null
+var sid := ""   # the city's
 var checks := 0
 var fails := 0
 
 
 func _initialize() -> void:
 	AudioServer.set_bus_mute(0, true)
+	OS.set_environment("REALM_REGION", "1")
 	_run.call_deferred()
 
 
@@ -57,32 +57,6 @@ func _gate(id: String, ok: bool, what: String, detail := "") -> void:
 	if not ok:
 		fails += 1
 	print("%s %s %s%s" % ["PASS" if ok else "FAIL", id, what, ("  [" + detail + "]") if detail != "" else ""])
-
-
-## A planned city that has all five kinds, its buildings laid on a grid of streets at ORIGIN.
-func _city(seed: int, v: LivingValley) -> Dictionary:
-	var best: Dictionary = {}
-	for i in 40:
-		var rec := TownSizes.synth(seed, "city", i, {"coast": true})
-		rec["wealth"] = 3
-		var town := TownSizes.from_record(rec, TownSizes.synth_chronicle(seed, rec))
-		town["sid"] = SID
-		town["name"] = "Coldharbour"
-		town["crises"] = []
-		var have: Dictionary = {}
-		for b: Dictionary in TownModel.plan_town(seed, town):
-			have[String(b["kind"])] = true
-		var all := have.has("inn")
-		for k: String in JOINS.keys():
-			all = all and have.has(k)
-		if all:
-			best = town
-			break
-	var k := 0
-	for b: Dictionary in (best.get("buildings", []) as Array):
-		b["pos"] = LJ.ground(v, ORIGIN + Vector3(float(k % COLS) * STEP, 0.0, float(k / COLS) * STEP))
-		k += 1
-	return best
 
 
 func _card() -> Control:
@@ -184,7 +158,7 @@ static func missing_on_card(kid: String, ids: PackedStringArray) -> Array:
 
 func _biz(tl: TownLife, v: LivingValley, kid: String) -> Dictionary:
 	for b: Dictionary in tl.businesses(v):
-		if String(b["sid"]) == SID and String(b["kind"]) == kid:
+		if String(b["sid"]) == sid and String(b["kind"]) == kid:
 			return b
 	return {}
 
@@ -236,7 +210,7 @@ func _do(v: LivingValley, tl: TownLife, b: Dictionary, kid: String, aid: String,
 
 func _run() -> void:
 	D = TD.new(self, "town_joins_a")
-	var j: Dictionary = await D.boot()
+	var j: Dictionary = await D.boot("", SEED, TD.COUNTRY)
 	var v: LivingValley = D.v
 	_gate("JA0", bool(j.get("ok", false)), "Title -> New Journey -> Begin Journey by the buttons boots the valley", str(j))
 	if not bool(j.get("ok", false)):
@@ -247,13 +221,15 @@ func _run() -> void:
 	var seed := int(s.world_seed)
 	var tl: TownLife = ValleyLife.of(v).provider("townlife") as TownLife
 	s.surfaces.credit_coin(slot, 3000)   # scaffolding: a purse for a week of acts (the purse's arithmetic is what is checked)
-	var city := _city(seed, v)
-	_gate("JA1", not city.is_empty(), "a planned city with all five joined kinds and an inn is laid east of Belorgard")
+	var orient := ValleyOrientation.of(v)
+	if orient != null and orient.has_method(&"choose"):
+		orient.choose("skip")   # the guided road's offer, set aside by its button
+	var city: Dictionary = (D.biggest_town(tl, ["inn"] + JOINS.keys()) as Dictionary).get("town", {})
+	_gate("JA1", not city.is_empty(), "%s, a %s of the country, keeps all five joined kinds and an inn" % [String(city.get("name", "-")), String(city.get("tier", "-"))])
 	if city.is_empty():
 		await _end()
 		return
-	s.set_meta(&"town_life_extra_towns", [city])
-	tl.replan()
+	sid = String(city["sid"])
 	var inn := _biz(tl, v, "inn")
 	var bizs: Dictionary = {}
 	for kid: String in JOINS.keys():
@@ -274,7 +250,7 @@ func _run() -> void:
 		for kid: String in JOINS.keys():
 			var b: Dictionary = bizs[kid]
 			await D.go_to(b)
-			var hrs := TownModel.hours_of(b, tl.crises_at(v, SID), tl.rhythm_at(v, SID))
+			var hrs := TownModel.hours_of(b, tl.crises_at(v, sid), tl.rhythm_at(v, sid))
 			if bool(hrs.get("shut", false)):   # the town's rest day: this door stays shut until tomorrow
 				print("  day %d: %s is shut for the rest day" % [day, kid])
 				continue
@@ -363,15 +339,16 @@ func _run() -> void:
 		_gate("JA11-" + kid, lost.has(kid), "%s: a joined act failed at least once, with its losing effects (%s)" % [kid, String(lost.get(kid, "none"))])
 	# ---- the plague comes: the hospital offers the watch on the cordon, and the keeper says so
 	var hosp: Dictionary = bizs["hospital"]
-	s.set_meta(&"town_life_crises", {SID: [String(CRISIS_ACT[2])]})
 	await D.go_to(hosp)
+	tl.crises_at(v, sid)
+	tl._crises[sid] = [String(CRISIS_ACT[2])]   # scaffolding (see above): this hour's reading says plague
 	await D.press(&"interact")
 	var body := String(tl.last_card.get("body", ""))
 	var line := String(((TownCatalog.kind("hospital")["words"] as Dictionary)["crisis"] as Dictionary)["plague"])
 	_gate("JA12", Array(LJ.card_ids(v)).has("act:cordon_watch") and body.contains(line.left(30)), "under the plague the hospital offers the cordon watch and the matron says why", body.left(90))
 	await _do(v, tl, hosp, "hospital", "cordon_watch", "JA13")
 	await _click("leave")
-	s.set_meta(&"town_life_crises", {})
+	tl._crises.clear()
 	await D.go_to(hosp)
 	await D.press(&"interact")
 	_gate("JA14", not Array(LJ.card_ids(v)).has("act:cordon_watch"), "the plague over, the cordon watch is no longer offered")

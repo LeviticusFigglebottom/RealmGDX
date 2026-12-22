@@ -4,6 +4,7 @@ const TD := preload("res://tests/townlife/town_drive.gd")
 
 func _initialize() -> void:
 	AudioServer.set_bus_mute(0, true)
+	OS.set_environment("REALM_REGION", "1")
 	_run.call_deferred()
 
 func _run() -> void:
