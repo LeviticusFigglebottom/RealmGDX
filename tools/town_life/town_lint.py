@@ -19,6 +19,19 @@ Checks the theme's `towns/town_life.json` and every `towns/kinds/<id>.json` it n
     C13 a `law` effect names no deed kind (PeopleEnums.DEED_KINDS), or a `standing` effect names neither a deed kind
         nor a FactionLedger.DEED_ALIASES key
 
+and of `towns/matters.json` (what goes on in a town over days, TownMatter), when the folder has one:
+
+    M01 a matter without its keys (id, name, needs, tell, step, end), or an id twice
+    M02 a beat's `at` names fewer than two kinds, or an unknown kind
+    M03 not exactly two sides, or the step has no text for a side
+    M04 not two or three choices, a choice without an outcome (or an outcome without a choice), an outcome without a
+        win and a lose text, or a chance (with any side's share) outside 0..1
+    M05 an unknown effect in a choice or an outcome
+    M06 a mark without an `about` line, with prices past settings.price_bp_cap, shelves outside 0..1 or an unknown kind
+    M07 an unknown need, crisis or kind in `needs`
+    M08 an unknown {token} in a text
+    M09 fewer than three matters any town can have (a quiet town would run dry or repeat itself)
+
     python3 -I -B tools/town_life/town_lint.py --check [--min-kinds 30]
     python3 -I -B tools/town_life/town_lint.py --check --root tools/town_life/fixtures/C04_effect   (a planted fault)
 """
@@ -237,6 +250,85 @@ def validate(top: dict, kinds: dict, min_kinds: int = 0, types: set[str] | None 
     return out
 
 
+NEEDS = {"crises_any", "trades_any", "facts", "cultures", "families", "wealth_min", "wealth_max", "lacks_any", "neighbour", "rival"}
+TOKENS = {"town", "neighbour", "lack", "name", "teller", "stepper", "ender", "teller_shop", "stepper_shop", "ender_shop", "item",
+          "price", "money"}
+
+
+def _texts(v) -> list[str]:
+    if isinstance(v, str):
+        return [v]
+    if isinstance(v, dict):
+        return [t for x in v.values() for t in _texts(x)]
+    if isinstance(v, list):
+        return [t for x in v for t in _texts(x)]
+    return []
+
+
+def validate_matters(d: dict, top: dict, kinds: dict) -> list[str]:
+    out: list[str] = []
+    known = set(kinds)
+    cap = int(d.get("settings", {}).get("price_bp_cap", 2000))
+    seen: set[str] = set()
+    plain = 0
+
+    def effects(mid: str, where: str, lst) -> None:
+        for e in lst if isinstance(lst, list) else [None]:
+            if not isinstance(e, dict) or len(e) != 1 or next(iter(e)) not in EFFECT_KEYS:
+                out.append(f"M05 {mid}: {where} has an unknown effect {e}")
+
+    for m in d.get("matters", []):
+        mid = str(m.get("id", "?"))
+        missing = [k for k in ("id", "name", "needs", "tell", "step", "end") if k not in m]
+        if missing or mid in seen:
+            out.append(f"M01 {mid}: missing {missing}" if missing else f"M01 {mid}: id twice")
+        seen.add(mid)
+        if missing:
+            continue
+        for beat in ("tell", "step", "end"):
+            at = m[beat].get("at", [])
+            if len(at) < 2 or any(k not in known for k in at):
+                out.append(f"M02 {mid}: {beat} at {at}")
+        sides = [str(s.get("id", "")) for s in m["tell"].get("sides", [])]
+        if len(set(sides)) != 2 or any(not m["step"].get("text", {}).get(s) for s in sides):
+            out.append(f"M03 {mid}: sides {sides} need two, each with a step text")
+        choices = [str(c.get("id", "")) for c in m["step"].get("choices", [])]
+        ends = m["end"].get("outcomes", {})
+        if not 2 <= len(choices) <= 3 or set(choices) != set(ends):
+            out.append(f"M04 {mid}: choices {choices}, outcomes {sorted(ends)}")
+        for c in m["step"].get("choices", []):
+            effects(mid, f"choice {c.get('id')}", c.get("effects", []))
+        for cid, o in ends.items():
+            ps = [float(o.get("p", -1))] + [float(o.get("p", -1)) + float(x) for x in o.get("p_side", {}).values()]
+            if any(not 0.0 <= p <= 1.0 for p in ps) or any(s not in sides for s in o.get("p_side", {})):
+                out.append(f"M04 {mid}: outcome {cid} chance {ps}")
+            for r in ("win", "lose"):
+                row = o.get(r, {})
+                if not row.get("text"):
+                    out.append(f"M04 {mid}: outcome {cid} has no {r} text")
+                effects(mid, f"outcome {cid} {r}", row.get("effects", []))
+                mk = row.get("mark", {})
+                prices, shelves, friends = mk.get("prices", {}), mk.get("shelves", {}), mk.get("friends", {})
+                if (not mk.get("about") or any(abs(int(x)) > cap for x in prices.values())
+                        or any(not 0.0 <= float(x) <= 1.0 for x in shelves.values())
+                        or any(k not in known and k != "*" for k in prices) or any(k not in known for k in [*shelves, *friends])):
+                    out.append(f"M06 {mid}: outcome {cid} {r} mark {mk}")
+        nd = m["needs"]
+        bad = [k for k in nd if k not in NEEDS] + [c for c in nd.get("crises_any", []) if c not in top.get("crisis_order", [])]
+        bad += [k for k in nd.get("lacks_any", []) if k not in known]
+        if bad:
+            out.append(f"M07 {mid}: needs {bad}")
+        if not nd:
+            plain += 1
+        for t in _texts(m):
+            for tok in re.findall(r"\{(\w*)\}", t):
+                if tok not in TOKENS:
+                    out.append(f"M08 {mid}: unknown token {{{tok}}}")
+    if plain < 3:
+        out.append(f"M09 {plain} matters any town can have (at least 3)")
+    return out
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--check", action="store_true")
@@ -252,6 +344,9 @@ def main(argv=None) -> int:
             print(f"C01 {p.stem}: a kind file not named in kinds_order")
             return 1
     found = validate(top, kinds, args.min_kinds, structure_types(), files) + check_deeds(kinds, deed_names())
+    mp = root / "matters.json"
+    if mp.exists():
+        found += validate_matters(json.loads(mp.read_text(encoding="utf-8")), top, kinds)
     for f in found:
         print(f)
     print(f"town_lint: {len(kinds)} kinds, {len(found)} findings")

@@ -344,6 +344,11 @@ func _present_main(lv: Node, extra: String) -> Dictionary:
 		body = TownModel.fill(TownCatalog.word("closed_body"), v)
 	else:
 		body = TownModel.greeting(b, crises, today(lv))
+	for hb: String in handlers.keys():
+		if (handlers[hb] as Object).has_method(&"extra_body"):
+			var line := String((handlers[hb] as Object).call(&"extra_body", self, lv, b, st))
+			if line != "":
+				body = line + ("\n\n" + body if body != "" else "")
 	if extra != "":
 		body = extra + ("\n\n" + body if body != "" else "")
 	var money := money_of(s, slot)
@@ -401,7 +406,7 @@ func _present_buy(lv: Node, extra: String) -> Dictionary:
 	var choices: Array = []
 	for r: Dictionary in TownModel.rows_of(b, crises):
 		var left := int((st["stock"] as Dictionary).get(String(r["id"]), 0))
-		var price := TownModel.price_of(b, r, crises, int(st.get("friend", 0)), buffs)
+		var price := TownModel.price_of(b, r, crises, int(st.get("friend", 0)), buffs, extra_price_bp(lv, b))
 		var v := {"item": String(r["words"]), "price": price, "money": String(TownCatalog.top().get("money_word", "")), "left": left}
 		choices.append({"id": "buy:" + String(r["id"]), "text": TownModel.fill(TownCatalog.word("buy_row"), v), "enabled": left > 0 and money >= price,
 			"hint": TownModel.fill(TownCatalog.word("buy_row_hint"), v)})
@@ -515,7 +520,7 @@ func buy(lv: Node, b: Dictionary, row_id: String) -> Dictionary:
 	var left := int((st["stock"] as Dictionary).get(row_id, 0))
 	if left <= 0:
 		return {"ok": false, "text": TownCatalog.word("sold_out")}
-	var price := TownModel.price_of(b, r, crises, int(st.get("friend", 0)), TownLifeLog.of(s).buffs_at(slot, now_min(lv)))
+	var price := TownModel.price_of(b, r, crises, int(st.get("friend", 0)), TownLifeLog.of(s).buffs_at(slot, now_min(lv)), extra_price_bp(lv, b))
 	if money_of(s, slot) < price:
 		return {"ok": false, "text": TownModel.fill(TownCatalog.word("short"), {"price": price, "money": mw})}
 	pay(lv, -price)
@@ -527,6 +532,16 @@ func buy(lv: Node, b: Dictionary, row_id: String) -> Dictionary:
 	TownLifeLog.of(s).set_biz(slot, String(b["bid"]), st)
 	var text := TownModel.fill(TownCatalog.word("bought"), {"item": String(r["words"]), "price": price, "money": mw})
 	return {"ok": true, "text": text, "price": price, "row": row_id, "applied": applied}
+
+
+## What the parts add to a business's prices now, in basis points (a town's matter that came out well or badly).
+func extra_price_bp(lv: Node, b: Dictionary) -> int:
+	var bp := 0
+	for hn: String in handlers.keys():
+		var h: Object = handlers[hn]
+		if h.has_method(&"price_bp"):
+			bp += int(h.call(&"price_bp", self, lv, b))
+	return bp
 
 
 ## A stock row's `use` (an object of effect keys) as an effect list.

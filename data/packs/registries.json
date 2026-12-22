@@ -3563,6 +3563,24 @@
    "collections": []
   },
   {
+   "id": "themes.towns.matters",
+   "match": "themes/*/towns/matters.json",
+   "collections": [
+    {
+     "path": "matters",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "name",
+      "tell",
+      "step",
+      "end"
+     ]
+    }
+   ]
+  },
+  {
    "id": "dungeons.db.bosses",
    "match": "dungeons/db/bosses.json",
    "collections": []

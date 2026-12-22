@@ -347,14 +347,15 @@ static func _toward(v: int, m: int, f: float) -> int:
 
 
 ## What `row` costs this player now: its price times the wealth, culture and crisis price_bp, less the friend's
-## discount and the haggle buff (`buffs` holds buff ids), inside price_band. At least 1.
-static func price_of(biz: Dictionary, row: Dictionary, crises: Array = [], friend := 0, buffs: Array = []) -> int:
+## discount and the haggle buff (`buffs` holds buff ids), with `extra_bp` added (a town's mark), inside price_band. At least 1.
+static func price_of(biz: Dictionary, row: Dictionary, crises: Array = [], friend := 0, buffs: Array = [], extra_bp := 0) -> int:
 	var k := TownCatalog.kind(String(biz.get("kind", "")))
 	var p := float(int(row.get("price", 1)))
 	var bp := float(_bp(k, biz, crises, "price_bp"))
 	var fr := TownCatalog.top().get("friend", {}) as Dictionary
 	if friend >= int(fr.get("discount_at", 30)):
 		bp -= float(int(fr.get("discount_bp", 1000)))
+	bp += float(extra_bp)
 	if "haggled" in buffs:
 		bp -= 1000.0
 	var band: Array = TownCatalog.top().get("price_band", [0.5, 2.5]) as Array
