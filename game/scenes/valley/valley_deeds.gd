@@ -39,6 +39,8 @@ const NOTICE_BOARD_POS := Vector3(6.5, 0.0, -22.5)
 ## How far back the people catch up when the Chronicle jumped far ahead (a long travel): older days are skipped.
 const MAX_CATCHUP_DAYS := 10
 const THEFT_COIN := 4
+const THEFT_MAX_COIN := 20
+const THEFT_SHARE := 8                  # a grab from the till takes 1/THEFT_SHARE of what the keeper holds
 ## What the valley's people call the player's coin: their ledger counts the one purse's copper pennies (WS5c).
 const COIN_WORD := "coppers"
 
@@ -547,6 +549,10 @@ func _chronicle_deed(slot: int, ch_kind: String, opts: Dictionary, ev_id: int) -
 	var ch_res := {}
 	if ch_kind != "" and session != null:
 		var popts := {"advance_days": 0}
+		# One wanted record (AUDIT_1 item 9): in the walked valley the law charges the deed from its own witnesses
+		# (ValleyLaw.on_deed, record() above), so perform_deed's ripple must not post a second, witness-less crime.
+		if ValleyLaw.of(session) != null:
+			popts["witnessed"] = false
 		if opts.has("settlement_id"):
 			popts["settlement_id"] = int(opts["settlement_id"])
 		if opts.has("amount"):
@@ -585,12 +591,17 @@ func _last_deed_event(agent: int, deed_kind: int) -> int:
 
 
 ## Lifting goods from a market stall: Theft from its keeper (the nearest stall-keeper in `observers`).
-func steal_from_stall(slot: int, pos: Vector3, observers: Array, los: Callable = Callable(), coin: int = THEFT_COIN) -> Dictionary:
+func steal_from_stall(slot: int, pos: Vector3, observers: Array, los: Callable = Callable(), coin: int = -1) -> Dictionary:
 	ensure()
 	var keeper := People.stall_keeper_near(store, observers, pos)
 	if keeper == 0:
 		return {"ok": false, "error": "no stall-keeper within reach"}
-	var take := mini(coin, int(store.persons[keeper].wealth / E.FX_ONE))
+	var till := int(store.persons[keeper].wealth / E.FX_ONE)
+	# What a grab takes is a share of what the stall holds (AUDIT_1 item 9: 4 coppers against a fine of 22 was no
+	# risk worth taking), bounded THEFT_COIN..THEFT_MAX_COIN; a caller may name the coin.
+	if coin < 0:
+		coin = clampi(till / THEFT_SHARE, THEFT_COIN, THEFT_MAX_COIN)
+	var take := mini(coin, till)
 	if take <= 0:
 		return {"ok": false, "error": "nothing worth lifting"}
 	var rec := record(slot, &"Theft", {"victim": keeper, "pos": pos, "observers": observers, "los": los,
@@ -789,7 +800,20 @@ func arrest_choice(slot: int, choice: String) -> Dictionary:
 	var pid := person_of(slot)
 	var before := reconcile_purse(slot)
 	var fine: int = dialogue.arrest_fine(int(g.cause))
+	# The one wanted record (ValleyLaw): the watch names every charge the town can put to you and asks their fine;
+	# paying answers exactly those charges.
+	var law: ValleyLaw = ValleyLaw.of(session) if session != null else null
+	var sheet: Array = []
+	if law != null:
+		law.sync_warrant(slot)
+		law.charge_known(slot)
+		sheet = law.open_charges(slot)
+		if not sheet.is_empty():
+			fine = maxi(1, law.fine_due(slot, sheet))
+	var sheet_fine := fine
+	dialogue.arrest_fine_fn = (func(_p: int, _c: int) -> int: return sheet_fine) if not sheet.is_empty() else Callable()
 	var r: Dictionary = dialogue.choose(pid, int(g.guard), "open" if choice == "open" else "arrest:" + choice)
+	dialogue.arrest_fine_fn = Callable()
 	store.advance_ticks(0)
 	var after := reconcile_purse(slot)
 	var paid := choice == "pay" and String(r.get("outcome", "")) == "fined"
@@ -799,7 +823,8 @@ func arrest_choice(slot: int, choice: String) -> Dictionary:
 	return {"ok": true, "guard": g, "lines": (r.get("lines", []) as Array).map(func(l): return String(l.text)),
 		"menu": (r.get("menu", []) as Array).map(func(m): return {"id": String(m.id), "label": String(m.get("label", m.id))}),
 		"outcome": String(r.get("outcome", "")), "fine": fine, "purse_before": before, "purse": have,
-		"affordable": have >= fine, "paid": paid}
+		"affordable": have >= fine, "paid": paid, "charges": sheet,
+		"charge_words": law.charge_words(slot, sheet) if law != null and not sheet.is_empty() else ""}
 
 
 # ------------------------------------------------------------------ the one purse (WS5c)
