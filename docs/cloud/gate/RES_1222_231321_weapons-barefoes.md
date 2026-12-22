@@ -1,6 +1,6 @@
-# Result 1222_231321_weapons-barefoes (part, 23:20 UTC)
+# Result 1222_231321_weapons-barefoes (part, 23:21 UTC)
 - branch: claude/fix-bare-foes @ d2b392cd, its parent 1c3be55e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
-- 3 pass, 2 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 3 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
+- 4 pass, 2 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 4 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
 
 **The repair holds: with it every foe of the barrow is hurt by the bolt and by the cut (EF4, EF5 green, 8 of 8 each). Its parent fails both.**
 
@@ -229,6 +229,7 @@ WARNING: 122 ObjectDB instances were leaked at exit (run with `--verbose` for de
 | every_foe_PARENT | **FAIL** (exit 1) | 162 | 2.4 |  |
 | every_foe_REPAIRED | **FAIL** (exit 1) | 138 | 2.4 |  |
 | measure_flora_shots | PASS | 60 | 2.3 |  |
+| test_overhaul_p6b_live_combat | PASS | 86 | 4.7 |  |
 | test_projectile_aim | PASS | 4 | 0.3 |  |
 | test_ws8b_ranged_spells | PASS | 24 | 0.7 |  |
 
@@ -241,4 +242,4 @@ every_foe_REPAIRED
   [FAIL] EF1 the bolt takes health from every foe: { "bandit_skirmisher": 26.2, "bandit_cleaver": 24.1, "bandit_marksman": 27.2, "wolf_alpha": 37.9, "wolf_stalker": 37.9, "wolf_runner": 37.6, "stag_hart": 0.0, "stag_buck": 0.0, "stag_yearling": 29.1 } UNHURT ["stag_hart", "stag_buck"]
 ```
 
-To come: test_overhaul_p6b_live_combat, test_yard_lessons_near
+To come: test_yard_lessons_near
