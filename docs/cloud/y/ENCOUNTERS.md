@@ -154,7 +154,11 @@ odds roll is keyed by the seed, the slot and the encounter id, so a reload gives
 - **Older saves** have no key, or no section: nobody on the road.
 - An encounter saved on arrival in another town's valley (the trip's autosave) is left behind, as the trip does.
 
-Gate: `game/tests/wild/test_wild_encounter_save.gd` (New Journey, keys F5 and F9, card buttons, Continue).
+Gate: `game/tests/wild/test_wild_encounter_save.gd` (New Journey, keys F5 and F9, card buttons, Continue). 14/14 here.
+On the code before it, 4/14: an answered or later encounter stayed on the road after a load, Continue found nobody, and
+F9 in a running fight booked it as won (the bodies were gone, so nobody was left standing). About 13-19 min on a shared
+4-core machine. The placeholder bodies are drawn only with a window: their rebuilding after a load is not checked
+headless (their removal is, with a stand-in node).
 
 ## No kind twice within an hour of play (a rule, region on or off)
 
