@@ -54,7 +54,7 @@ that set the table to 1066x600:
 
 The world's own windows (`test_text_fit_world_cards`: talk, every kind of card, trade, chest, ledger in play, road question,
 arrival card, valley map, Codex, notice board) and the inn's talk (`test_text_fit_inn_talk`): 0 on 1066x600 at the text
-sizes of the table; the cards also at 1.25 and 1.5.
+sizes of the table.
 
 So the limit is 1066x600 at every text size: 150%. Before the pages were made to wrap and scroll it was 1280x720 (125%): on the
 old audit the same hub pages cut 25 words at 1.50 and text 1.0, and 60 at text 1.75.
@@ -66,7 +66,8 @@ is no second layout for any page.
 
 ## The one table, and how to loosen it
 
-`AccessibilityLive.SMALLEST_CANVAS` (`game/polish/accessibility_live.gd`): one row per text size, smallest canvas its
+`AccessibilityLive.SMALLEST_CANVAS` (`game/polish/accessibility_live.gd`): one row per text size (1.0, 1.25, 1.5 and 1.75; the
+middle ones are there because a page can cut a word at 1.25 that it wraps at 1.75, as the Codex chapters did), smallest canvas its
 pages keep their words on. A text size between two rows uses the larger one's. Everything else (the limit, the notice, the
 offer of smaller text, the page gate) follows the table. To loosen a row:
 

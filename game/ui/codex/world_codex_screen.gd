@@ -44,7 +44,7 @@ var _left_page: PanelContainer = null
 var _chapter_initial: Control = null
 var _title_lbl: Label = null
 var _chapter_sub_lbl: Label = null
-var _tab_row: HBoxContainer = null
+var _tab_row: Container = null
 var _tab_buttons: Dictionary = {}     # chapter_id -> Button
 var _toolbar_row: HBoxContainer = null
 var _search_edit: LineEdit = null
@@ -284,9 +284,9 @@ func _ensure_ui() -> void:
 	_root_vbox.add_theme_constant_override("separation", 0)
 	_outer_panel.add_child(_root_vbox)
 
-	_tab_row = HBoxContainer.new()
+	_tab_row = (load("res://ui/kit/word_row.gd") as GDScript).new() as Container     # the chapters stand on two lines before a name is cut
 	_tab_row.name = "ChapterTabsRow"
-	_tab_row.add_theme_constant_override("separation", 3)
+	_tab_row.set(&"separation", 3)
 	_tab_row.visible = not small
 	_root_vbox.add_child(_tab_row)
 	_sync_chapter_tabs()
