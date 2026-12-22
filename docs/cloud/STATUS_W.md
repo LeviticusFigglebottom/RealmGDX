@@ -14,7 +14,7 @@ should begin here.
 | `claude/cloud-w-ledger-barter` | `6228c9e76574d7b157d73bca739b576f61d0bfb4` | `cloud-w-ledger` `ea8e92d7` merged | done on its branch, last commit (one test line) not rerun |
 | `claude/cloud-w-ledger-land` | `28f935778a756f810c5a59b45f3cba55486da0b3` | `cloud-w-ledger` `b827040f` | done on its branch, two neighbours red and not compared with the base |
 | `claude/cloud-w-ledger-herbs` | `327c68cdc0e1b3cd5283500fd4a71a0d9fbe8c44` | `cloud-w-ledger` `ea8e92d7` merged | done on its branch |
-| `claude/cloud-w-fix-luxury` | `2285fb7df24fb21ffeb9bb2d4b883cfa04800461` | `cloud-z-all` `8ad22a4b` | proved on its own; neighbours were running when this session ended (results below if any) |
+| `claude/cloud-w-fix-luxury` | `2d0de62aa07c914e42abc946c6aa5a5d397bbe78` | `cloud-z-all` `8ad22a4b` | proved on its own (8/8 on `2285fb7d`; `2d0de62a` only drops repeated JSON keys, same values). Neighbours: fix_trade 9/9, n_land_e2e 45/45, theme_lint 0/0, save_audit OK, input_lint 0; datalint 0 errors after `2d0de62a` (was 1, S002, my own insert). travel_live 12/18 there = the z-all red that `ea8e92d7` on `cloud-w-ledger` fixes. Full data_tools_ci not rerun after the fix |
 | `claude/cloud-w-fix-trade`, `-fix-ruler` | in z-all | - | merged |
 | `claude/cloud-w-fix-forge` | `b1ee0f82` | - | READY, not in z-all. Lead: "X's is merged; keep only what X's lacks". Checked: X's fix (`a4d441fb3`) is the smithy **shift** (`valley_activity_stations.gd`, `valley_skill_lessons.gd`); W's is the **craft station** (`station_craft.gd`, `valley_craft_stations.gd`: worth vs materials, buyer day purse, making takes hours, no stock sold past the cap). They share no file and X's has none of W's, so keep W's whole |
 
@@ -38,7 +38,7 @@ should begin here.
 - Herbs: test_config_live_wave6_reach, wave12_rng_salts, test_grounded_props not run.
 - The one player's proof the order asks for (buy, gather, fish, steal, put away, sleep, save, load, sell, in one journey) is not written: each part proves its own piece.
 - `test_save_released_formats` on the merge of all parts: not run (each branch alone: green).
-- Luxury neighbours (fix_trade_live, travel_live, n_land_e2e, lints) were running at the end; see the log entry below if they landed.
+- On the merged `cloud-w-ledger` `9cb2fd79`: `test_w_ledger_goods` 21/21 and `test_w_ledger_chest` 10/10, 0 SCRIPT ERROR (run after the merge). Nothing else rerun on that sha.
 
 ### Known faults and suspicions
 - herbalism_sim keeps its own satchel count (`fresh_herbs`/`dried_herbs`) next to the ledger rows: a second count in the botany lane's store (not routed).
