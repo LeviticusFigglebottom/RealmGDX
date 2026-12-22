@@ -84,23 +84,21 @@ func _trip(p: Variant, rt: ValleyRoadTravel) -> Dictionary:
 	return {"ok": rt.last_trip != before, "trip": rt.last_trip.duplicate(true), "pick": pick}
 
 
-## Walks by keys out along the road from the arrival, in legs, `metres` in all; stops early if `stop_when` says so.
-func _walk_out(p: Variant, from: Vector3, out_dir: Vector3, metres: float, stop_when: Callable) -> float:
+## Walks by keys round the country outside the town (a ring 120-160 m from the green, inside the world's edge), in
+## legs, until `metres` are walked or `stop_when` says so. Returns the metres walked.
+func _walk_ring(p: Variant, metres: float, stop_when: Callable) -> float:
 	var walked := 0.0
-	var leg := 20.0
-	var side := Vector3(-out_dir.z, 0.0, out_dir.x)
-	var i := 0
-	while walked < metres:
-		i += 1
-		# out and back across the road a little, so the walk stays on open ground near the road
-		var to := from + out_dir * (25.0 + float(i) * leg * 0.5) + side * (6.0 if i % 2 == 0 else -6.0)
+	var a0: Vector3 = p.v.player_actor.global_position
+	var ang := atan2(a0.z, a0.x)
+	for i in 60:
+		ang += 0.24
+		var r := 125.0 if i % 2 == 0 else 150.0
+		var to := Vector3(cos(ang) * r, 0.0, sin(ang) * r)
 		var a: Vector3 = p.v.player_actor.global_position
-		await p.go(to, 2.0, false)
+		await p.go(to, 2.5, false)
 		var b: Vector3 = p.v.player_actor.global_position
-		walked += Vector2(b.x - a.x, b.z - a.z).length()
-		if stop_when.call():
-			break
-		if i > 40:
+		walked += minf(Vector2(b.x - a.x, b.z - a.z).length(), 80.0)
+		if walked >= metres or stop_when.call():
 			break
 	return walked
 
@@ -138,11 +136,6 @@ func _run() -> void:
 		_end(p)
 		return
 	await p.close_all()                             # its card is open: the player steps away from it instead
-	var arrive: Vector3 = v.player_actor.global_position
-	var ppos: Vector3 = party["pos"]
-	var out_dir := Vector3(ppos.x - arrive.x, 0.0, ppos.z - arrive.z).normalized()
-	if out_dir.length() < 0.5:
-		out_dir = Vector3(arrive.x, 0.0, arrive.z).normalized()
 	# ---- RP2 walk on past the party, out of town, while it stands
 	var st := _st(v)
 	var walked0 := float(st["walked_m"])
@@ -157,7 +150,7 @@ func _run() -> void:
 	var d := WildEncounterDirector.doc()
 	var q := WildEncounterDirector.quiet_bounds(d, WildEncounters.rate_of(v.session))
 	var need := float(q["m"]) + 220.0                # past the quiet stretch, with a dozen checks after it
-	await _walk_out(p, ppos, out_dir, need + 60.0, watch)
+	await _walk_ring(p, 99999.0, func() -> bool: return watch.call() or float(st["walked_m"]) - walked0 >= need)
 	var outside := float(st["walked_m"]) - walked0
 	var still := not WildEncounters.road_party_of(v, slot).is_empty()
 	_gate("RP2", not drawn[0] and still and outside >= need,
@@ -167,13 +160,24 @@ func _run() -> void:
 	party = WildEncounters.road_party_of(v, slot)
 	var resolved := false
 	var chose := ""
+	var at_party := ""
 	if not party.is_empty():
-		await p.go(party["pos"], 3.0)
-		p.look_at(party["pos"])
-		await p.frames(6)
+		var ppos2: Vector3 = party["pos"]
+		var want := ValleyRoadTravel.word("party_prompt_" + String(party["kind"]))
+		# Round the party until its own prompt is up (a river's or a passer-by's may be nearer from one side).
+		for k in 8:
+			var ang := float(k) * TAU / 8.0
+			await p.go(ppos2 + Vector3(cos(ang), 0.0, sin(ang)) * 2.5, 1.0, false)
+			p.look_at(ppos2)
+			await p.frames(10)
+			if p.hud_prompt().contains(want):
+				break
+		var me: Vector3 = v.player_actor.global_position
+		at_party = "HUD '%s' %.1f m from it" % [p.hud_prompt(), Vector2(ppos2.x - me.x, ppos2.z - me.z).length()]
 		await p.key("E")
 		await p.frames(6)
 		var ids: PackedStringArray = p.card_ids()
+		at_party += " ids %s" % str(ids)
 		for want: String in ["flee", "listen", "pick", "help", "leave", "ride", "refuse", "pay", "news"]:
 			if want in ids:
 				chose = want
@@ -188,16 +192,12 @@ func _run() -> void:
 	var wm := float(st["walked_m"])
 	_gate("RP3", resolved and absf(wm - lm) < 30.0 and wild.live_of(slot).is_empty(),
 		"the party is resolved by its card ('%s'); the walk-in's quiet stretch runs from then" % chose,
-		"resolved=%s walked %.0f last %.0f" % [resolved, wm, lm])
+		"resolved=%s walked %.0f last %.0f; %s" % [resolved, wm, lm, at_party])
 	# ---- RP4 walk until a walk-in is drawn and seen; a trip leaves it behind untold
 	var seen := func() -> bool:
 		var e := wild.live_of(slot)
 		return not e.is_empty() and bool(e.get("seen", false))
-	var here: Vector3 = v.player_actor.global_position
-	var away := Vector3(here.x, 0.0, here.z).normalized()
-	if away.length() < 0.5:
-		away = out_dir
-	await _walk_out(p, here, away, 700.0, seen)
+	await _walk_ring(p, 900.0, seen)
 	var met: Dictionary = wild.live_of(slot).duplicate()
 	if met.is_empty() or not bool(met.get("seen", false)):
 		_gate("RP4", false, "a walk-in is drawn and seen on the walk on", "walked %.0f m, last_draw=%s" % [float(st["walked_m"]) - wm, str(wild.last_draw.get("reason", ""))])
