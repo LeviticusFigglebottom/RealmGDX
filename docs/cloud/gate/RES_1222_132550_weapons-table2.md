@@ -109,4 +109,4 @@ SUMMARY {"arm":"wpn.short.sickle","enc":"aldric","enemy_swings_per_fight":8.8,"g
 SUMMARY {"arm":"wpn.blunt.maul","enc":"aldric","enemy_swings_per_fight":1.8,"guard_breaks_per_fight":0.0,"hits_per_fight":6.0,"hits_taken_per_fight":1.1,"mean_hp_left":0.97,"mean_time_s":11.4,"mean_win_s":11.0,"parries_per_fight":0.0,"policy":"skilled","ripostes_per_fight":0.0,"runs":30,"staggers_per_fight":5.0,"win_rate":0.97}
 SUMMARY {"arm":"ash_spear","enc":"aldric","enemy_swings_per_fight":4.5,"guard_breaks_per_fight":0.0,"hits_per_fight":11.6,"hits_taken_per_fight":1.1,"mean_hp_left":1.0,"mean_time_s":13.5,"mean_win_s":13.5,"parries_per_fight":0.0,"policy":"skilled","ripostes_per_fight":1.7,"runs":30,"staggers_per_fight":2.2,"win_rate":1.0}
 ```
-Crash tally for this table: 3 of 9 aldric runs crashed (job 2 twice, job 5 once), 0 of 4 bandits runs; every crash is the propagate_notification-from-a-thread error then signal 11.
+Crash tally for this table: 3 of 8 aldric runs in this table crashed (job 2 twice, job 5 once; plus 0 of 1 in weapons-point), 0 of 4 bandits runs; every crash is the propagate_notification-from-a-thread error then signal 11.
