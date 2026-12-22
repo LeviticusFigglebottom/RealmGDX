@@ -177,11 +177,15 @@ func _pass_days(s: ValleySession, e: StoryEngine, n: int) -> void:
 func _pass_to_hours(s: ValleySession, e: StoryEngine, run: Dictionary) -> void:
 	if not (String(run.get("state", "")) in ["lead", "active"]):
 		return
-	var m := e.minutes_to_hours(e.stage_of(run))
-	if m <= 0:
-		return
-	s.chronicle.call(&"run_to_tick", int(s.chronicle.call(&"get_tick")) + m)
-	e.advance(_snap(s))
+	for _try in 3:                     # the Chronicle steps whole hours: round up, and stop if it does not move
+		var m := e.minutes_to_hours(e.stage_of(run))
+		if m <= 0:
+			return
+		var t0 := int(s.chronicle.call(&"get_tick"))
+		s.chronicle.call(&"run_to_tick", t0 + ((m + 59) / 60) * 60)
+		if int(s.chronicle.call(&"get_tick")) == t0:
+			return
+		e.advance(_snap(s))
 
 
 ## Plays one plan; returns {ending, state, steps, days, saved}.
