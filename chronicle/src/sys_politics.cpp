@@ -548,8 +548,8 @@ void intent_reaction(Ctx& c) {
     if (!faction_alive(w, re.target)) return;
     const Faction& f = w.faction(re.target);
     if (re.kind == RK_SUCCESSION) {
-        // A claimant a player crowned (OP_P_CROWN, SH_CLAIM) after the late ruler's death already sits: the realm's
-        // own succession does not unseat them. Only a claim does this, so a world without OP_P_CROWN is unchanged.
+        // A claimant a player crowned (OP_P_SEAT, SH_CLAIM) after the late ruler's death already sits: the realm's
+        // own succession does not unseat them. Only a claim does this, so a world without OP_P_SEAT is unchanged.
         if (f.leader && w.person_exists(f.leader) && (w.person(f.leader).flags & PF_ALIVE) && f.last_succession &&
             w.event(f.last_succession).kind == EK_SUCCESSION && w.event(f.last_succession).subkind == SH_CLAIM &&
             w.event(f.last_succession).actors[1].id == f.leader) return;

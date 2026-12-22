@@ -2045,15 +2045,15 @@ Test: `game/world/realm/tests/test_plot_live.gd`.
 ### 20.13 Succession by claim (2026-12-22)
 
 A player's act seats a chosen living claimant on a realm's throne: the lever a story's ending uses when it names who
-is crowned ("The Crown", ending `crowned`, cloud MQ). `OP_P_CROWN` (appended `Op`) is a `PlayerCommand`: target =
+is crowned ("The Crown", ending `crowned`, cloud MQ). `OP_P_SEAT` (appended `Op`) is a `PlayerCommand`: target =
 the realm, `a0` = the claimant, `a1` = a cause event (the act that opened the way; 0 = none). Nothing calls it unasked:
 a world without it is unchanged (goldens 6/6 and 18/18).
 
-**Who may be crowned (`crown_check`, `chronicle/src/players.cpp`).** The actor is a living player; the realm is a
+**Who may be crowned (`seat_check`, `chronicle/src/players.cpp`).** The actor is a living player; the realm is a
 living realm with a ruler; the claimant is a living person sworn to it, not its ruler already, and not a player's
 person (a player takes a seat only through a plot, by standing, §20.12). A refusal is logged as
-`{tick, slot, seq, 500 + CrownReject}` (`no_actor 1, bad_realm 2, dead 3, rules 4, player 5, not_sworn 6`); the
-binding's `crown_check(actor, realm, claimant)` answers the same rule before a submit.
+`{tick, slot, seq, 500 + SeatReject}` (`no_actor 1, bad_realm 2, dead 3, rules 4, player 5, not_sworn 6`); the
+binding's `seat_check(actor, realm, claimant)` answers the same rule before a submit.
 
 **Outcome (no draw).** The claimant becomes the ruler (role ruler; their plot membership ends; a plot they lead or
 mean to sit through closes); `EK_SUCCESSION` subkind `SH_CLAIM` (2) with actors {realm, claimant, the old ruler, the
@@ -2064,7 +2064,7 @@ child sworn to the realm when there is one; officers who thought well of the old
 new; the new ruler gains 300 of regard for the player. When the old ruler died first (a killing in the same hour),
 the realm's own succession reaction (`RK_SUCCESSION`) sees a living ruler seated by a claim and does not unseat them.
 
-**Binding.** `submit_crown(actor_id, slot, realm_id, claimant_id, cause_event, client_seq)`, `crown_check(actor_id,
-realm_id, claimant_id)` -> {ok, reason, reason_code}, `crown_rejections(since_index)`. The story provider's effect
-`{"do": "crown", "on": <role>}` (`game/world/stories/valley_stories.gd`) asks it. Tests: `chronicle/tests/crown.sh`
-(29 checks), `game/tests/stories/test_story_crown.gd`.
+**Binding.** `submit_seat(actor_id, slot, realm_id, claimant_id, cause_event, client_seq)`, `seat_check(actor_id,
+realm_id, claimant_id)` -> {ok, reason, reason_code}, `seat_rejections(since_index)`. The story provider's effect
+`{"do": "seat", "on": <role>}` (`game/world/stories/valley_stories.gd`) asks it. Tests: `chronicle/tests/claim.sh`
+(29 checks), `game/tests/stories/test_story_claim.gd`.

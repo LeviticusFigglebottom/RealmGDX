@@ -1,4 +1,4 @@
-// Succession by claim (OP_P_CROWN, SIM_CONTRACT §20.13): a player's act seats a chosen living claimant.
+// Succession by claim (OP_P_SEAT, SIM_CONTRACT §20.13): a player's act seats a chosen living claimant.
 //   [1] neutrality: a refused crown command changes nothing but the diagnostics (same state hash as a twin that rests);
 //   [2] validation: the claimant dead, already ruling, a player's person, sworn elsewhere; a bad realm; a dead actor;
 //       rejections reach diagnostics as 500 + code;
@@ -53,7 +53,7 @@ EntityId pick_claimant(const World& w, EntityId f) {
 }
 struct Seq { u32 n = 1; };
 void crown(Chronicle& ch, Seq& q, EntityId pid, EntityId fid, EntityId claimant, EventId cause = 0) {
-    PlayerCommand pc; pc.actor_id = pid; pc.slot = 0; pc.client_seq = q.n++; pc.op = OP_P_CROWN;
+    PlayerCommand pc; pc.actor_id = pid; pc.slot = 0; pc.client_seq = q.n++; pc.op = OP_P_SEAT;
     pc.args[0] = (i64)fid; pc.args[1] = (i64)claimant; pc.args[2] = (i64)cause;
     ch.submit_command(pc, ch.world().tick + 1);
     ch.run_until(ch.world().tick + 1, nullptr);
@@ -96,18 +96,18 @@ int main() {
         for (auto& x : w.factions) if (x.id != f && (x.flags & FF_ALIVE) && x.kind == FK_REALM && x.leader) { other = x.id; break; }
         if (other) foreigner = pick_claimant(w, other);
         check(dead != 0 && foreigner != 0, "valid.fixtures_found");
-        check(crown_check(w, pa, f, dead) == CRR_DEAD, "valid.dead_claimant_refused");
-        check(crown_check(w, pa, f, 0) == CRR_DEAD, "valid.no_claimant_refused");
-        check(crown_check(w, pa, f, ruler) == CRR_RULES, "valid.the_ruler_already_rules");
-        check(crown_check(w, pa, f, pa) == CRR_PLAYER, "valid.a_players_person_refused");
-        check(crown_check(w, pa, f, foreigner) == CRR_NOT_SWORN, "valid.claimant_of_another_realm_refused");
-        check(crown_check(w, pa, make_id(T_FACTION, 9999), foreigner) == CRR_BAD_REALM, "valid.bad_realm");
-        check(crown_check(w, dead, f, foreigner) == CRR_NO_ACTOR, "valid.dead_actor");
-        check(std::string(crown_reject_token(CRR_DEAD)) == "dead" && std::string(crown_reject_token(CRR_PLAYER)) == "player",
+        check(seat_check(w, pa, f, dead) == SEATR_DEAD, "valid.dead_claimant_refused");
+        check(seat_check(w, pa, f, 0) == SEATR_DEAD, "valid.no_claimant_refused");
+        check(seat_check(w, pa, f, ruler) == SEATR_RULES, "valid.the_ruler_already_rules");
+        check(seat_check(w, pa, f, pa) == SEATR_PLAYER, "valid.a_players_person_refused");
+        check(seat_check(w, pa, f, foreigner) == SEATR_NOT_SWORN, "valid.claimant_of_another_realm_refused");
+        check(seat_check(w, pa, make_id(T_FACTION, 9999), foreigner) == SEATR_BAD_REALM, "valid.bad_realm");
+        check(seat_check(w, dead, f, foreigner) == SEATR_NO_ACTOR, "valid.dead_actor");
+        check(std::string(seat_reject_token(SEATR_DEAD)) == "dead" && std::string(seat_reject_token(SEATR_PLAYER)) == "player",
               "valid.tokens");
         Seq q;
         crown(a, q, pa, f, dead);
-        check(last_reject(w) == 500 + CRR_DEAD && w.faction(f).leader == ruler, "valid.reject_reaches_diagnostics", std::to_string(last_reject(w)));
+        check(last_reject(w) == 500 + SEATR_DEAD && w.faction(f).leader == ruler, "valid.reject_reaches_diagnostics", std::to_string(last_reject(w)));
         {   // the twin spends the same client_seq on a rest (a command that changes nothing)
             PlayerCommand pc; pc.actor_id = pb; pc.slot = 0; pc.client_seq = 1; pc.op = OP_P_REST;
             b.submit_command(pc, b.world().tick + 1);
@@ -153,7 +153,7 @@ int main() {
         check(w.settlement(w.faction(f).capital).unrest > unrest0 || unrest0 == FX_ONE, "claim.unrest_rises",
               f2(unrest0) + " -> " + f2(w.settlement(w.faction(f).capital).unrest));
         check(w.opinion(w.person(pick), pid) > op0, "claim.new_ruler_grateful");
-        check(crown_check(w, pid, f, pick) == CRR_RULES, "claim.crowned_twice_refused");
+        check(seat_check(w, pid, f, pick) == SEATR_RULES, "claim.crowned_twice_refused");
         ch.run_until(w.tick + 90 * TICKS_PER_DAY, nullptr);
         check(named_claimant_rules(w, f, pick) || !(w.person(pick).flags & PF_ALIVE), "claim.still_rules_a_season_later",
               "leader " + std::to_string((long long)w.faction(f).leader));
@@ -186,6 +186,6 @@ int main() {
         const EntityId pick = pick_claimant(ch.world(), f);
         check(pick && !named_claimant_rules(ch.world(), f, pick), "planted.heir_seated_instead_is_caught");
     }
-    std::printf("crown: %s (%d failed)\n", g_fails ? "FAIL" : "ok", g_fails);
+    std::printf("claim: %s (%d failed)\n", g_fails ? "FAIL" : "ok", g_fails);
     return g_fails ? 1 : 0;
 }
