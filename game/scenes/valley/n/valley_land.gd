@@ -597,10 +597,33 @@ func _land_catch(slot: int, n: int) -> void:
 
 ## Salts up to `qty` fresh fish of the creel (the oldest first). Returns how many were salted.
 func _salt_catch(slot: int, qty: int) -> int:
-	if qty <= 0 or not _ledger_on(slot):
+	return salt_in_ledger(_ledger(), slot, qty) if _ledger_on(slot) else 0
+
+
+## The K page's "salt the catch" names a fish by its catch id; the valley's catch lies in the ledger, which has stacks
+## and no such ids. This one stands for "a fresh fish of the ledger's creel".
+const LEDGER_CATCH := 2147483001
+
+
+## A fish salted from the K page: the rule and the price of the bank's own card (a copper of salt a fish).
+static func salt_one(session: Object, slot: int) -> Dictionary:
+	var m9: Variant = session.get(&"m9_world") if session != null else null
+	var led: ItemLedger = (m9 as Object).get(&"item_ledger") as ItemLedger if m9 is Object else null
+	var surf: ValleySurfaces = session.get(&"surfaces") as ValleySurfaces if session != null else null
+	if led == null or not led.is_slot_active(slot) or surf == null or int(ledger_creel(session, slot)["fresh"]) <= 0:
+		return {"ok": false, "error": "unknown_catch"}
+	if surf.coin_of(slot) < 1:
+		return {"ok": false, "error": "insufficient_coin"}
+	if salt_in_ledger(led, slot, 1) != 1:
+		return {"ok": false, "error": "unknown_catch"}
+	surf.credit_coin(slot, -1)
+	return {"ok": true, "catch_id": LEDGER_CATCH, "salted": true}
+
+
+static func salt_in_ledger(led: ItemLedger, slot: int, qty: int) -> int:
+	if qty <= 0:
 		return 0
-	var led := _ledger()
-	var good := _fish_good()
+	var good := String(cfg("fishing").get("good", "meat_fish"))
 	var left := qty
 	var back: Array = []
 	for r: Dictionary in led.take_goods(slot, good, led.goods_count(slot, good)):

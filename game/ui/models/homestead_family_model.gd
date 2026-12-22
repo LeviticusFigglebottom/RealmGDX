@@ -254,6 +254,8 @@ func farm_cards() -> Array:
 	cc["pantry"] = pantry.duplicate(true)
 	cc["pantry_total"] = pantry_total
 	cc["creel"] = creel.duplicate(true)
+	if int(led_fish["fresh"]) > 0:      # the page's "salt the catch" takes a fresh fish of the ledger
+		(cc["creel"] as Array).append({"catch_id": ValleyLand.LEDGER_CATCH, "salted": false, "spoiled": false})
 	cc["fresh_fish"] = fresh_fish
 	cc["salted_fish"] = salted_fish
 	cc["spoiled_fish"] = spoiled_fish

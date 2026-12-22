@@ -21,6 +21,7 @@ extends SceneTree
 ##   godot --headless --path game --script res://tests/w_ledger/test_w_ledger_land.gd   (exit = failures)
 const QP := preload("res://tests/qa/qa_play_common.gd")
 const LJ := preload("res://tests/life/life_journey.gd")
+const Specs := preload("res://ui/ledger/ledger_specs.gd")
 
 var p: QP
 var _passed := 0
@@ -210,6 +211,20 @@ func _run() -> void:
 	_gate("L3", bool(r.get("ok", false)) and salted == int(r.get("salted", -1)) and salted >= 1 and salted_tick == tick_before and _led().goods_count(slot, "meat_fish") == n_before
 		and p.purse() == p1 - salted, "salting moves the fish to a salted stack with the same tick; none added or lost; a copper a fish",
 		"%s rows %s" % [String(r.get("line", "")), str(_fish_rows())])
+	# The K page's "salt the catch" (its button calls the model with the page's first catch): one fresh fish of the
+	# ledger, salted for the same copper; with none fresh the button has nothing to name and the order is refused.
+	var page := HomesteadFamilyModel.new(p.v.session, slot)
+	var none: int = Specs._first_catch(_creel_card(page))
+	var refused := page.fish_salt(ValleyLand.LEDGER_CATCH)
+	land._land_catch(slot, 1)
+	var pid: int = Specs._first_catch(_creel_card(page))
+	var p3 := p.purse()
+	page.fish_salt(pid)
+	_gate("L3", none == 0 and not bool((refused.get("result", refused) as Dictionary).get("ok", true)) and pid == ValleyLand.LEDGER_CATCH and land._unsalted(slot) == 0
+		and land.creel_count(slot) == marked + 1 and p.purse() == p3 - 1 and _one_place() == "",
+		"the K page's button salts a fresh fish of the ledger too, and is off when none is fresh",
+		"none %d refused %s id %d fresh %d creel %d purse %d -> %d" % [none, str(refused).left(120), pid, land._unsalted(slot), land.creel_count(slot), p3, p.purse()])
+	salted += 1
 	# one more, left fresh, to spoil
 	var fresh_more := await _cast_for(1, 24)
 	print("  (info) a second, fresh catch: %d; rows %s" % [fresh_more, str(_fish_rows())])
@@ -312,3 +327,10 @@ func _finish() -> void:
 	await process_frame
 	await process_frame
 	quit(_failed)
+
+
+func _creel_card(m: HomesteadFamilyModel) -> Dictionary:
+	for c: Dictionary in m.farm_cards():
+		if String(c.get("card_kind", "")) == "creel":
+			return c
+	return {}
