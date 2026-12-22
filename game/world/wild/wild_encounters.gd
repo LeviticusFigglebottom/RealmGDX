@@ -98,6 +98,8 @@ func on_valley_tick(lv: Node, _dt: float) -> void:
 	if prev.is_finite():
 		var step := Vector2(pos.x - prev.x, pos.z - prev.z).length()
 		jumped = step >= TELEPORT_M
+		if not in_town and not jumped:
+			st["walked_m"] = float(st["walked_m"]) + step
 	# A trip, also when it sets the body down near where it stood (a hamlet's valley is built on the same ground):
 	# the world was rebuilt, or the road's last trip changed.
 	var w_v: Variant = lv.get(&"world")
@@ -108,8 +110,6 @@ func on_valley_tick(lv: Node, _dt: float) -> void:
 	if int(seen_k[0]) != wid or int(seen_k[1]) != trip_key:
 		jumped = true
 	_trip_seen[slot] = [wid, trip_key]
-		if not in_town and not jumped:
-			st["walked_m"] = float(st["walked_m"]) + step
 	# One encounter at a time with the road (lane W, OWNERS.md): while the slot's road party from a trip stands,
 	# it is the encounter. Nothing is drawn, and its time and place count as the last encounter, so the quiet
 	# stretch runs from when it is resolved.
