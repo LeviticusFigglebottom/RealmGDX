@@ -57,3 +57,40 @@ evening: two storms and two days of engines take a town.
   `BATTLE` won by the town's realm (`war_score` +1); in a decree war the beaten host rests until the second morning.
 - `get_settlements` rows carry `besieger` and `siege_progress`.
 - AI-only worlds never issue it: goldens unchanged.
+
+## Tests
+
+- `chronicle/tests/war_terms.sh`, [9] and [10] (run by `chronicle_ci.sh`). Planted faults, each in its own copy, all caught: a storm that gains
+  nothing, a sally that never raises, no rest for the beaten host, gates open at any time, the floor left at 40. The rest check first
+  missed its fault (the host had gone for another town) and now looks at the host itself.
+- `game/tests/war/test_siege_journey.gd` (in the headless CI list), both from New Journey by buttons, walking, the interact key and clicks:
+  - HOST 18/18: declare, the battle by news, "Fight on", the card, the ride, the camp, a storm and its climb, a day of engines, the gates
+    asked for, the town taken on the third day, the town afterwards.
+  - TOWN 15/15: the beset crown, the battle lost, the host before his own town, sallies and the walls, F5/F9, the peace under the walls.
+    The test's player, swinging by keys and with no war band, won two fights of five and held out five days instead of three. **Not seen in the
+    walked town:** a siege raised. The Chronicle's test proves that rule; the journey accepts either end.
+
+## Photograph (PC, GPU)
+
+1. New Journey, seed 11, "Rule a Realm", the great crown. Declare war on Corobrook at the map table, sleep, wait for the news, "Fight on", wait (about
+   14:00): the card "The siege of Ulengard". Ride.
+2. The camp east of the notice board, 44 to 70 m out; the works between it and the town, 24 m out (five runs of rampart; those that would stand in a
+   house are left out); the card at the banner.
+3. "Storm the walls by the ladders": the line at the works' foot, the three ladders against them, the prompt at the ladder, the fight inside.
+4. After the storm: the gap and its rubble. After a sally of theirs won: the charred engines.
+5. The gates opened: the camp gone, ruins, cart and stores by the gate; ride home and back within 20 days: three burnt cottages (north, north-east, north-west).
+6. The beset crown: lose the first battle, "Fight on", one night: the camp before your own town; "Lead a sally" and "Man the walls".
+
+## Bodies and poses that do not exist yet
+
+- **Climbing a ladder:** the player is set down inside the works; men and player need a climb.
+- Carrying a ladder forward, men on the engines (they stand by them), a man with a torch at an engine, fire on the engines (they turn char-black).
+- Defenders on the walkway of the works: they stand before and behind it, never on top.
+- The keys carried out on a cushion: words only.
+
+## Limits
+
+- The walked town is Belorgard's layout under every name. A town of the wider realm that is not one of the map's four hamlets is reached by the
+  atlas's journey: hours pass, but nobody is met on that road.
+- Burnt houses appear when the town's ground is built (a ride, a load), not at the moment the town falls.
+- The two storms' climb is not saved: a load in the fight ends that day's storm, as any battle's.

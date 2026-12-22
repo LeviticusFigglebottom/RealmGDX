@@ -285,7 +285,7 @@ func _journey_town() -> void:
 			moved = true
 			print("  day %d %s: the siege is over: %s" % [days, act, str(_vs().caption_log.slice(-2))])
 		days += 1
-	print("  %d swings; %s" % [_swings, str(ValleyBattle.of(v).history.map(func(h: Dictionary) -> String: return "%s %s, %d by his hand" % [h.outcome, str(h.lost), int(h.player_kills)]))])
+	print("  %d swings; %s" % [_swings, str(ValleyBattle.of(v).history.map(func(h: Dictionary) -> String: return "%s %s, %d by his hand" % [h.outcome, str(h.lost), int(h.get("player_kills", 0))]))])
 	_ok("TOWN", "what the player does on the walls moves the Chronicle's own siege", moved, str(acts))
 	var a := ValleySiege.aftermath(v.session, home)
 	_ok("TOWN", "the siege comes to its end within the week: raised by the defenders, or a peace under the walls", not a.is_empty(), "after %d days: %s; told %s" % [days, str(a), str(_told("dictated"))])
