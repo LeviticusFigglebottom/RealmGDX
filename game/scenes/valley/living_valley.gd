@@ -1572,6 +1572,7 @@ func _spawn_local_player() -> void:
 	player_ctrl.can_recapture_mouse = Callable(self, &"_can_recapture_live_mouse")
 	# Camera numbers are PlayerController's own now (framed for a scale-1.0 hero); the valley adds nothing.
 	player_ctrl.host_owns_weapon_swap = true
+	world.fight_ctrl_fn = func() -> PlayerController: return player_ctrl if is_instance_valid(player_ctrl) else null
 	player_ctrl.cam_pitch = PlayerController.TP_INITIAL_PITCH
 	player_ctrl.set_view(_starting_view())
 	_bind_lock_on_and_aim_hud()

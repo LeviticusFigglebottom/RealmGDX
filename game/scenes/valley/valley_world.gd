@@ -75,6 +75,10 @@ var legacy_no_collision := false     # Negative control: omit collision to prove
 var landscape: ValleyLandscapeBuilder
 var water_level: float = _LandscapeBuilderT.WATER_LEVEL
 var world_bounds: Rect2 = _LandscapeBuilderT.WORLD_BOUNDS
+var canopy_fade := CanopyFade.new()      # the crowns between the lens and a foe who fights him (_clear_fight)
+var fight_ctrl_fn := Callable()          # -> the PlayerController whose foes those are (LivingValley sets it)
+var _fight_scan := 0.0
+var _fight_rows: Array[Dictionary] = []
 var ground_carpet: GroundCarpet = null   # the small plants and small life near every lens (world/nature)
 var nature_voice: NatureVoice = null     # birds, bees and far wolves (world/nature)
 var wild_monsters: WildMonsters = null  # the lairs of the open country (AiDirector owns it), null with the region off
@@ -1715,6 +1719,7 @@ func _draw_levels() -> void:
 func _process(dt: float) -> void:
 	_sim_time += dt
 	_draw_levels()
+	_clear_fight(dt)
 	if site_dungeons != null:
 		site_dungeons.advance(SITE_LEVEL_BUDGET_US)      # a prefetched site level is assembled a little a frame
 	if granary_mesh != null:
@@ -1723,6 +1728,31 @@ func _process(dt: float) -> void:
 	# Rotate the undershot wooden watermill paddlewheel smoothly in the river current!
 	if mill_wheel != null and is_instance_valid(mill_wheel):
 		mill_wheel.rotation.x -= dt * 0.78
+
+
+## No crown hides a foe who fights the player, whichever view he plays in: the tree material's cut follows those who know
+## of him, and the one he is locked on, within CanopyFade.FOE_M. Four looks a second while there is none; every frame once
+## there is, or a wolf at a run would leave its gap behind.
+func _clear_fight(dt: float) -> void:
+	if overworld == null or not fight_ctrl_fn.is_valid():
+		return
+	var pc := fight_ctrl_fn.call() as PlayerController
+	if pc == null or not is_instance_valid(pc.actor) or not pc.actor.is_inside_tree():
+		return
+	_fight_scan -= dt
+	if _fight_scan <= 0.0 or not _fight_rows.is_empty():
+		_fight_scan = 0.25
+		_fight_rows = CombatReadiness.foes_near(pc.actor, pc.lock, get_tree(), CanopyFade.FOE_M + 2.0)
+	if _fight_rows.is_empty() and canopy_fade.cut <= 0.0:
+		return
+	var feet: Array = []
+	for r: Dictionary in _fight_rows:
+		if not bool(r.get("hostile", r.get("aggro", true))) and String(r["id"]) != pc.lock.target_id:
+			continue
+		var p: Vector3 = r["point"]
+		var f: Vector3 = r.get("feet", p - Vector3(0.0, 1.0, 0.0))
+		feet.append(Vector4(f.x, f.y, f.z, clampf(p.y - f.y, 0.4, 6.0)))
+	canopy_fade.follow([overworld.tree_material()], pc.actor.global_position, feet, true, dt)
 
 
 func _granary_mesh() -> ValleyGranaryMesh:
