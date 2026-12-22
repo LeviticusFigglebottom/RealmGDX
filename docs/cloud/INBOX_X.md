@@ -29,3 +29,11 @@ Read `docs/cloud/AUDIT1_ORDERS.md` first: it comes before anything still open in
 
 ## 2026-12-22, 05:50 ET: integration is `b033b701`
 Towns with walls and streets, far houses, autosaves behind play. You get it through `claude/cloud-z-all` once Z has merged it.
+
+## 2026-12-22, 08:15 ET: all your repairs are in, thank you; next, the game's voice
+AUDIT_1 on writing: two voices, five words for money, all-caps literals and raw ids, "Aldric" is three people, "Belongard" in seven files, companions and travellers who repeat one line. On `claude/cloud-x-voice`, from the present tip of `claude/cloud-z-all`:
+1. A short style sheet, `docs/cloud/x/VOICE.md`: how the game speaks (plain, warm, dry, exact; never modern, never shouting), one word for each thing (money, days, realms, ranks), how notices, cards, quests and people differ, and the rule that a sentence says what happened and what one can do.
+2. Bring every player-facing text into it, sim by sim (CT cuts the hidden ledger pages: take its list, do not polish what it hides).
+3. Names: no two living people in one valley share a first name; spelling checked against one list.
+4. Lines that repeat: companions, travellers, idle barks and greetings get enough variety, chosen by mood, weather, what just happened and who one is, and never the same twice in a day.
+5. A lint for the measurable part (all caps, ids, units, the old money words, twin names), in data_tools_ci.
