@@ -13,6 +13,9 @@ var s: Dictionary
 var b: FigureBody
 var hd: FigureHead
 var h := 18.0
+var tool := ""                         # pick, spade or axe on the back (FigureSculpt._lay_tool)
+const HAFT_R := 0.34
+var drop := 0.0                        # how much lower along the haft than usual it hangs
 
 
 func _init(ops: FigureOps, spec: Dictionary, body: FigureBody, head: FigureHead) -> void:
@@ -310,8 +313,8 @@ func _belt_item(it: String, _slot: int) -> void:
 	var strap := m(&"belt") if b.has(&"belt") else m(&"leather")
 	match it:
 		"hammer":
-			o.cone(HIPS, wood(), Vector3(r, y + 0.2, z + 0.6), 0.22, Vector3(r - 0.1, y - 2.6, z + 0.7), 0.24)
-			o.box(HIPS, steel(), Vector3(r, y + 0.6, z + 0.65), Vector3(0.95, 0.42, 0.42), 0.1)
+			o.cone(&"worn_hammer", wood(), Vector3(r, y + 0.2, z + 0.6), 0.22, Vector3(r - 0.1, y - 2.6, z + 0.7), 0.24)
+			o.box(&"worn_hammer", steel(), Vector3(r, y + 0.6, z + 0.65), Vector3(0.95, 0.42, 0.42), 0.1)
 		"tongs":
 			for sd: int in [-1, 1]:
 				o.tube(HIPS, steel(), [[r + sd * 0.4, y + 0.6, z + 0.6, 0.18], [r, y - 0.4, z + 0.7, 0.18], [r - sd * 0.35, y - 2.4, z + 0.8, 0.18]], {shade = 0.4})
@@ -406,17 +409,9 @@ func _back() -> void:
 			o.loft(TORSO, sw, 0, 3, [[mid - 3.0, 0, z - 1.3, 2.1, 1.35], [mid + 1.4, 0, z - 1.4, 2.9, 1.7], [mid + 2.6, 0, z - 1.4, 2.6, 1.5]], {pat = FigureOps.MAIL, pf = 1.1, ps = 0.6, pd = 0.07})
 			o.loft(TORSO, sw, 0, 3, [[mid + 2.3, 0, z - 1.4, 3.0, 1.85], [mid + 2.75, 0, z - 1.4, 3.0, 1.85]], {shade = 0.6})
 		"pick", "spade", "axe":
-			var lo := Vector3(2.6, b.ty + 1.4, z - 0.3)
-			var hi := Vector3(-2.9, b.tt + 2.4, z - 0.9)
-			o.cone(TORSO, wood(), lo, 0.32, hi, 0.3)
-			if kind == "pick":
-				o.tube(TORSO, steel(), [[-5.4, b.tt + 0.9, z - 0.9, 0.16], [-4.2, b.tt + 2.2, z - 0.9, 0.38], [-2.8, b.tt + 2.7, z - 0.9, 0.46], [-1.6, b.tt + 3.3, z - 0.9, 0.36], [-0.5, b.tt + 3.3, z - 0.9, 0.16]])
-			elif kind == "spade":
-				o.box(TORSO, steel(), hi + Vector3(-0.8, 1.2, 0), Vector3(1.15, 1.6, 0.22), 0.2, {rot = Vector3(0, 0, 0.6)})
-				o.box(TORSO, wood(), hi + Vector3(-0.35, 0.5, 0), Vector3(0.9, 0.7, 0.3), 0.2, {rot = Vector3(0, 0, 0.6)})
-			else:
-				o.box(TORSO, steel(), hi + Vector3(-1.35, -0.55, 0), Vector3(1.0, 1.0, 0.24), 0.1, {rot = Vector3(0, 0, 0.6)})
-				o.box(TORSO, steel(), hi + Vector3(-2.2, -0.95, 0), Vector3(0.3, 1.45, 0.2), 0.1, {rot = Vector3(0, 0, 0.6), shade = -0.8})
+			wood()                     # (the stuffs are told to the sculptor before the tool is laid on)
+			steel()
+			tool = kind
 		"satchel":
 			var lt := m(&"leather")
 			o.box(HIPS, lt, Vector3(-3.5 * b.kw, b.ty + 0.6, -0.6), Vector3(0.75, 1.25, 1.35), 0.25, {shade = -0.2})
@@ -439,6 +434,60 @@ func _back() -> void:
 				var tip := a + Vector3(-0.75, 2.3, 0)
 				o.cone(TORSO, wood(), a, 0.2, tip, 0.2)
 				o.box(TORSO, m(&"linen"), tip, Vector3(0.36, 0.6, 0.2), 0.0, {shade = -0.2 + 0.4 * (i % 2), rot = Vector3(0, 0, 0.3)})
+
+
+## The haft from its butt, under the belt, to where the head sits: across the strap, over the right shoulder.
+func tool_lo() -> Vector3:
+	return Vector3(2.5 + drop * 0.5, b.ty + 0.7 - drop * 0.87, 0.0).lerp(tool_hi(), 0.12 if tool == "spade" else 0.0)
+
+
+func tool_hi() -> Vector3:
+	return Vector3(-2.9 + drop * 0.5, b.tt + 1.7 - drop * 0.87, 0.0)
+
+
+## Its head hangs behind the shoulder, not beside the ear: a spade's blade is the longest.
+func least_drop() -> float:
+	return 3.9 if tool == "spade" else 2.6
+
+
+## The box of its head, seen from behind.
+func tool_box() -> AABB:
+	var hi := tool_hi()
+	match tool:
+		"pick":
+			return AABB(Vector3(hi.x - 2.6, hi.y - 1.6, 0), Vector3(5.1, 2.7, 0))
+		"spade":
+			return AABB(Vector3(hi.x - 2.3, hi.y - 0.6, 0), Vector3(3.2, 3.6, 0))
+	return AABB(Vector3(hi.x - 2.5, hi.y - 2.2, 0), Vector3(3.0, 3.0, 0))
+
+
+## The tool, its haft's middle at depth z0 at the butt and z1 at the head. It is held where it is worn: a loop on the
+## belt, and a thong round haft and strap where they cross.
+func lay_tool(z0: float, z1: float) -> void:
+	const BONE := &"worn_tool"
+	var lo := tool_lo()
+	var hi := tool_hi()
+	lo.z = z0
+	hi.z = z1
+	o.cone(BONE, wood(), lo, HAFT_R, hi, HAFT_R, {shade = -0.9})        # ash, worn pale by hands: no second strap in the shade
+	var strap := m(&"belt") if b.has(&"belt") else m(&"leather")
+	var mid := (b.tt + b.ty) * 0.5 + 1.2                # the strap's own line (FigureBody.band): x = 0.5 + (y - mid) * tan 0.62
+	var cross := 0.5
+	for i in 12:
+		var p := lo.lerp(hi, cross)
+		cross = clampf(cross + (p.x - 0.5 - (p.y - mid) * 0.714) / (lo.x - hi.x + (hi.y - lo.y) * 0.714), 0.1, 0.9)
+	var belt := (b.ty + 1.9 - lo.y) / (hi.y - lo.y)
+	for t: float in [belt, cross]:
+		o.cone(BONE, strap, lo.lerp(hi, t - 0.035), HAFT_R + 0.24, lo.lerp(hi, t + 0.035), HAFT_R + 0.24, {shade = 0.35})
+	match tool:
+		"pick":
+			o.tube(BONE, steel(), [[hi.x - 2.5, hi.y - 1.5, z1, 0.16], [hi.x - 1.3, hi.y - 0.2, z1, 0.38], [hi.x + 0.1, hi.y + 0.3, z1, 0.46], [hi.x + 1.3, hi.y + 0.9, z1, 0.36], [hi.x + 2.4, hi.y + 0.9, z1, 0.16]])
+		"spade":
+			o.box(BONE, steel(), hi + Vector3(-0.8, 1.2, 0), Vector3(1.15, 1.6, 0.22), 0.2, {rot = Vector3(0, 0, 0.6)})
+			o.box(BONE, wood(), hi + Vector3(-0.35, 0.5, 0), Vector3(0.9, 0.7, 0.3), 0.2, {rot = Vector3(0, 0, 0.6)})
+		_:
+			o.box(BONE, steel(), hi + Vector3(-1.35, -0.55, 0), Vector3(1.0, 1.0, 0.24), 0.1, {rot = Vector3(0, 0, 0.6)})
+			o.box(BONE, steel(), hi + Vector3(-2.2, -0.95, 0), Vector3(0.3, 1.45, 0.2), 0.1, {rot = Vector3(0, 0, 0.6), shade = -0.8})
 
 
 func extras() -> void:

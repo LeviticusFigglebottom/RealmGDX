@@ -81,6 +81,9 @@ static func dress(sp: FigureSpec, look: NpcLook, kit: StringName) -> void:
 	var by: Dictionary = all.get(wealth, {})
 	_lay(row, by.get("any", {}))
 	_lay(row, by.get(out.sex, {}))
+	var work := String((all.get("trades", {}) as Dictionary).get(role, ""))
+	if work != "" and wealth == "common" and not child:
+		_lay(row, {"tint": {"tunic": work}})
 	var calling := String(CALLINGS.get(role, "")) if not child else ""
 	if arms:
 		calling = "guard"
@@ -120,11 +123,14 @@ static func dress(sp: FigureSpec, look: NpcLook, kit: StringName) -> void:
 		_ground(sp, row, sd)
 		return
 	if beggar:
-		out.patches = maxi(int(out.patches), 3)
+		# rags are the colour of dirt, whatever the people wear, and the patches of another cloth: they are seen across a square
+		out.patches = 4
+		_colour(sp, &"tunic", _pick("ash|bark|rag", sd, 46))
+		_colour(sp, &"rag", _pick("sand|cream|russet", sd, 47))
 		for r: StringName in [&"skirt", &"over", &"sash"]:
 			if out.mats.has(r):
-				out.mats[r] = out.mats.get(&"tunic", 0)       # rags are the colour of dirt, whatever the people wear
-		_ground(sp, row, sd)
+				out.mats[r] = out.mats.get(&"tunic", 0)
+		_ground(sp, {"legs": "bare", "feet": "bare"}, sd)
 		return
 	if wealth in ["wealthy", "noble"] or role in ["ruler", "noble", "priest"]:
 		out.patches = 0

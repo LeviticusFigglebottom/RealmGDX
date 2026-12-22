@@ -7,6 +7,7 @@ extends RefCounted
 ## thigh forward, lower leg +x bends the knee.
 
 const D := PI / 180.0
+const HOE_HANDS := 5.0             # voxels between the fists on a hoe (AiProps.FIT has the mark for the left one there)
 ## The most a shoulder may roll toward what a hand reaches for (metres). A fighter in a quilted coat has more room
 ## (RigPoseKit.MAX_PROTRACT); on a farm hand in a thin sleeve 9 cm showed daylight between the sleeve and the yoke.
 const SHOULDER_ROLL := 0.032
@@ -184,12 +185,16 @@ static func apply(p: Dictionary, kind: StringName, t: float, leg_drop_m: float =
 			# above the right, at the tool's own mark (AiProps.FIT grip_l, behind the fist), whatever the body: gear_ik.
 			# Both elbows hang: an elbow lifted out to the side turns the upper arm a quarter round, and its shoulder with it,
 			# out of the yoke. Both fists are within the arms' reach on every body.
-			var head := Vector3(0.0, -0.5, 0.86).lerp(Vector3(0.0, 0.62, 0.78), up).normalized()
-			var fist := Vector3(-0.3, 0.8, 5.9).lerp(Vector3(-0.3, 1.2, 6.0), up)
-			var left := fist - head * 3.6
-			_arms(p, {r = {fist = _bd(fist), fwd = -head, up = _wrist_dir(-1, fist), pole = Vector3(-0.4, -1.0, -0.6)},
+			# The hands are a forearm's length apart. Raised, the fists come up to the breast; the blade is always on the haft's
+			# lower side, half of the way the forearm would have it (AiProps lays it on the wrist's side of the fist).
+			var head := Vector3(0.0, -0.52, 0.85).lerp(Vector3(0.0, 0.5, 0.87), up).normalized()
+			var under := Vector3(0.0, -head.z, head.y)
+			var fist := Vector3(-0.5, 0.0, 7.2).lerp(Vector3(-0.6, 3.8, 7.3), up)
+			var left := fist - head * HOE_HANDS
+			_arms(p, {r = {fist = _bd(fist), fwd = -head, up = (_wrist_dir(-1, fist) + under).normalized(), pole = Vector3(-0.4, -1.0, -0.6)},
 				l = {fist = _bd(left), fwd = -head, up = _wrist_dir(1, left), pole = Vector3(0.4, -1.0, -0.6)}})
-			_plus(p, &"torso", Vector3(30.0 - 14.0 * up, 0.0, 0.0))
+			# So many degrees whoever it is: a stooped elder's own bend on top put the blade a hand's breadth into the ground.
+			_put(p, &"torso", Vector3(30.0 - 14.0 * up, 0.0, 0.0))
 			_plus(p, &"head", Vector3(8.0, 0.0, 0.0))
 		&"mow":
 			# The scythe: a slow wind to the right, a level sweep across to the left, 2.2 s a stroke.

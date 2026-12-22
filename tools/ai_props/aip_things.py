@@ -375,6 +375,49 @@ def tools():
     s.box(-1, -1, 19, 0, 0, 19, "wood_d")                              # the wedge in the eye
     out["hammer"] = s
 
+    # The small things somebody takes out while the panel says so (SaidGestures; people lane, 2026-12-22).
+    s = fine()                                                         # whittling knife: a short blade, its edge down
+    s.box(-1, -1, -4, 0, 0, 3, "wood_d")
+    s.box(-1, -1, 4, 0, 0, 4, "tin")
+    s.box(-1, -1, 5, -1, 0, 10, "steel")
+    s.put(-1, 0, 10, None)
+    out["knife_small"] = s
+
+    s = fine()                                                         # the stick, its end already a little fox
+    s.box(-1, -1, -5, 0, 0, 4, "wood_d")
+    s.box(-1, -1, 5, 0, 0, 7, "turnip")
+    s.box(-2, -1, 8, 1, 1, 11, "turnip")
+    s.box(-1, -2, 9, 0, -2, 10, "turnip")                                # its snout
+    s.put(-2, 1, 12, "turnip")                                           # its ears
+    s.put(1, 1, 12, "turnip")
+    out["carving"] = s
+
+    s = fine()                                                         # a gourd flask, held by its waist: it shows on both sides of the fist
+    for z in range(-12, 8):
+        r = 1.0 if -4 < z < 4 else (3.4 * math.sqrt(max(0.0, 1.0 - ((z + 8.0) / 4.8) ** 2)) if z <= -4 else 2.1 * math.sqrt(max(0.0, 1.0 - ((z - 5.5) / 2.8) ** 2)))
+        for (a, b, d) in disc_cells(max(r, 1.0)):
+            s.put(a, b, -z, "loaf" if z in (-8, -7) or hash3(a, b, z, 9) % 4 == 0 else "loaf_d")       # its mouth up, at the thumb
+    s.box(-1, -1, -3, 0, 0, 3, "rope")
+    s.box(-1, -1, -10, 0, 0, -8, "loaf_d")
+    out["flask"] = s
+
+    s = fine()                                                         # a deck of cards, squared
+    s.box(-1, -2, -3, 1, 1, 3, "page")
+    s.box(2, -2, -3, 2, 1, 3, "red")
+    out["cards"] = s
+
+    s = fine()                                                         # a tallow candle, lit
+    s.box(-1, -1, -5, 0, 0, 7, "foam")
+    s.put(-1, 0, 7, None)
+    s.box(-1, -1, 8, -1, -1, 8, "seam")
+    s.box(-1, -1, 9, -1, -1, 10, "glow")
+    out["candle"] = s
+
+    s = fine()                                                         # what is left of a heel of bread
+    s.rounded(-2, -2, -1, 1, 1, 4, "loaf", 1)
+    s.box(-1, -1, 4, 0, 0, 4, "page")
+    out["morsel"] = s
+
     s = held()                                                         # ladle
     s.box(0, 0, -2, 0, 0, 9, "tin")
     s.put(0, 1, -2, "tin")                                             # hooked end
@@ -430,13 +473,13 @@ def tools():
     out["lantern"] = s
 
     s = fine()                                                         # hoe: a thin blade a hand's span wide
-    s.box(-1, -1, -18, 0, 0, 67, "wood_l")                             # the butt ends just behind the upper hand, clear of the belly
+    s.box(-1, -1, -26, 0, 0, 67, "wood_l")                             # the butt ends just behind the upper hand, clear of the belly
     s.box(-1, -1, 60, 0, 0, 67, "iron_d")                              # socket
     s.box(-1, -2, 65, 0, -2, 67, "iron_d")
-    # The blade: 19 cm wide, 13 cm deep, one flat plate (a dish cut in cells is a flight of steps, each with its shadow).
-    for i in range(8):
-        w = (3, 5, 6, 6, 6, 6, 6, 6)[i]                                # shoulders cut away
-        s.box(-w, -2 - i, 67, w - 1, -2 - i, 67, "steel" if i >= 6 else "iron")
+    # The blade: 16 cm wide, 11 cm deep, one flat plate (a dish cut in cells is a flight of steps, each with its shadow).
+    for i in range(7):
+        w = (3, 4, 5, 5, 5, 5, 5)[i]                                   # shoulders cut away
+        s.box(-w, -2 - i, 67, w - 1, -2 - i, 67, "steel" if i >= 5 else "iron")
     s.box(-1, -4, 67, 0, -2, 67, "iron_d")
     out["hoe"] = s
 

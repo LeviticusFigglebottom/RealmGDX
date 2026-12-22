@@ -408,6 +408,12 @@ func talk(secs: float) -> void:
 ## face goes from one to the next with them and stays with the last for a while.
 func say(lines: Array) -> void:
 	_saying.clear()
+	_said_end()
+	for l: Array in lines:
+		var g := SaidGestures.of(String(l[0]))
+		if g != SaidGestures.NONE and g != SaidGestures.SOUND and (_said == &"" or _said == SaidGestures.STILL):
+			_said = g
+	_said_until = Time.get_ticks_msec() + SAID_MOST_MS
 	var at := Time.get_ticks_msec()
 	for l: Array in lines:
 		_saying.append([at, StringName(l[1])])
@@ -418,8 +424,70 @@ func say(lines: Array) -> void:
 
 func stop_talking() -> void:
 	_saying.clear()
+	_said_end()
 	_mood = &"rest"
 	_talk_ms = 0
+
+
+# ---------- what his line says he does (SaidGestures, IdleManners.SAID) ----------
+
+const SAID_MOST_MS := 90000       # the panel is closed long before, and stop_talking() ends it
+var _said := &""                  # the gesture of the line on the panel
+var _said_until := 0
+var _said_from := -1              # when the body was free to begin
+var _said_seen := 0               # when it was last at it
+var _out := {}                    # slot -> what he took out for it
+
+
+## [the gesture, seconds since the body began it] while a line of his is on the panel, or []. Whoever lays his manners over a
+## standing body asks (IdleManners): asking is beginning.
+func said_now() -> Array:
+	if _said == &"":
+		return []
+	var now := Time.get_ticks_msec()
+	if now > _said_until:
+		_said_end()
+		return []
+	if _said_from < 0 or now - _said_seen > 600:
+		_said_from = now
+	_said_seen = now
+	return [_said, (now - _said_from) / 1000.0]
+
+
+## Nothing in this hand but what he took out himself for the line.
+func hand_free(slot: StringName) -> bool:
+	var it := held(slot)
+	return it == null or it == _out.get(slot)
+
+
+## Takes these into his hands (`{r, l}`: AiProps' names) when they are empty.
+func take_out(things: Dictionary) -> void:
+	for k: String in things:
+		var slot: StringName = &"weapon_r" if k == "r" else &"weapon_l"
+		if held(slot) == null:
+			_out[slot] = AiProps.make_prop(things[k])
+			hold(slot, _out[slot])
+
+
+## Does this for `secs` (a habit of IdleManners.SAID), said by nobody: a sentence of the inn's log tells of it.
+func act_out(habit: StringName, secs: float) -> void:
+	if _said != &"" or not IdleManners.SAID.has(habit):
+		return
+	_said = habit
+	_said_until = Time.get_ticks_msec() + int(secs * 1000.0)
+
+
+func _said_end() -> void:
+	_said = &""
+	_said_from = -1
+	_put_away()
+
+
+func _put_away() -> void:
+	for slot: StringName in _out:
+		if is_instance_valid(_out[slot]) and held(slot) == _out[slot]:
+			hold(slot, null)
+	_out.clear()
 
 
 ## Looks at a point in the world for a while (the eyes; whoever poses the head turns that).
@@ -570,9 +638,24 @@ func _show(part: StringName, bone: StringName) -> void:
 	_parts_new = true
 
 
+## A tool he wears comes off while he has such a one in his hands (its `takes_off`, AiProps), and goes back on after.
+func _worn_step() -> void:
+	if figure == null:
+		return
+	for b: StringName in figure.sculpt.worn():
+		var used := false
+		for slot: StringName in [&"weapon_r", &"weapon_l"]:
+			var it := held(slot)
+			used = used or (it != null and StringName(String(it.get_meta(&"takes_off", ""))) == b)
+		_show(b, &"" if used else b)
+
+
 func _show_all() -> void:
 	_shown.clear()
 	_hide.clear()
+	for b: StringName in figure.sculpt.worn():
+		_hide.append(FigureOps.bone_index(b))
+	_worn_step()
 	for part: StringName in FigureSculpt.SETS:
 		for b: StringName in FigureSculpt.SETS[part]:
 			_hide.append(FigureOps.bone_index(b))
@@ -590,6 +673,8 @@ func _attach_skeleton(sk: MeshInstance3D) -> void:
 
 
 func _process(dt: float) -> void:
+	if not _out.is_empty() and Time.get_ticks_msec() - _said_seen > 600:
+		_put_away()                      # he walks off, or is at work again
 	if not is_visible_in_tree():
 		return
 	if FigureModel.enabled and FigureModel.usable():
@@ -636,6 +721,8 @@ func sync_skin(dt := 0.0) -> void:
 				_parts_new = false
 				var pairs := PackedInt32Array()
 				for part: StringName in _shown:
+					if _shown[part] == &"":
+						continue
 					pairs.append(FigureOps.bone_index(_shown[part]))
 					pairs.append(FigureOps.bone_index(FigureSculpt.parent_of(_shown[part])))
 				_fb.call(&"set_parts", pairs, PackedInt32Array(_hide))
@@ -693,6 +780,9 @@ func _sync_script(dt: float) -> void:
 		_hide.clear()
 		# a face or a hand rides on its bone: it is set when that bone moved, or when another one took its place
 		for part: StringName in _shown:
+			if _shown[part] == &"":
+				_shown_last.erase(part)
+				continue
 			var b := FigureOps.bone_index(_shown[part])
 			var on := FigureOps.bone_index(FigureSculpt.parent_of(_shown[part]))
 			if moved & (1 << on) or _shown_last.get(part, -1) != b:
@@ -1420,6 +1510,7 @@ func hold(socket: StringName, item: Node3D) -> void:
 		if fade > 0.0:
 			_fade_tree(item, fade)
 	_hang_quiver()
+	_worn_step()
 
 
 ## A bow comes with its quiver at the right hip, where the string hand goes for the next shaft

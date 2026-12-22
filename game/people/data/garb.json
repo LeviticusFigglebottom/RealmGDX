@@ -1,6 +1,6 @@
 {
  "format": "realm-garb/1",
- "doc": "How each people dresses the sculpted figures (game/rig/figure/figure_garb.gd): culture -> tint (colours by role), any (all of them), then by wealth (poor, common, wealthy, noble; m, f or any) and by calling (ruler, priest, guard, merchant), which lies over the wealth. Keys: garb, over, hat, hem, tint {role: palette group or ramp below}, bands [[where, role, width, pattern, size, second role]] with where = hem cuff neck yoke front clavi overhem overfront overwrap, pats {role: [pattern, size, second role]}, extras (FigureGarb's functions), legs, feet, sash, collar, wide, rolled, mail, plume. A value with | is one of these by the person's seed; an empty one leaves the thing out; =role is that role's colour. Looks only: nothing in the simulation reads this file.",
+ "doc": "How each people dresses the sculpted figures (game/rig/figure/figure_garb.gd): culture -> tint (colours by role), any (all of them), then by wealth (poor, common, wealthy, noble; m, f or any) and by calling (ruler, priest, guard, merchant), which lies over the wealth; trades: the tunic of a working person of common means, by trade. Keys: garb, over, hat, hem, tint {role: palette group or ramp below}, bands [[where, role, width, pattern, size, second role]] with where = hem cuff neck yoke front clavi overhem overfront overwrap, pats {role: [pattern, size, second role]}, extras (FigureGarb's functions), legs, feet, sash, collar, wide, rolled, mail, plume. A value with | is one of these by the person's seed; an empty one leaves the thing out; =role is that role's colour. Looks only: nothing in the simulation reads this file.",
  "ramps": {
   "snow": [
    "#f4f0e5",
@@ -150,8 +150,22 @@
  "cultures": {
   "hearthfolk": {
    "tint": {
-    "tunic": "russet|forest|ochre|slate|cream|rose",
+    "tunic": "undyed|russet|slate|mossy|ochre|bark|cream|forest|undyed|russet|slate",
     "trim": "cream|bark"
+   },
+   "trades": {
+    "farmer": "undyed|bark|mossy|ochre|russet|slate",
+    "smith": "bark|ash|slate|russet",
+    "artisan": "russet|slate|ochre|bark|undyed",
+    "baker": "cream|undyed|ochre|slate",
+    "innkeeper": "russet|ochre|forest|slate",
+    "healer": "cream|slate|forest|undyed",
+    "miner": "ash|bark|slate|russet",
+    "fisher": "slate|ash|undyed|slate",
+    "woodcutter": "mossy|bark|russet|forest",
+    "hunter": "mossy|forest|bark",
+    "herder": "undyed|bark|ash|mossy",
+    "bard": "ochre|russet|heather|forest"
    },
    "any": {
     "collar": "closed|open"
@@ -211,7 +225,7 @@
      "garb": "dress",
      "over": "",
      "tint": {
-      "tunic": "crimson|forest|navy|royal",
+      "tunic": "crimson|forest|navy|royal|rose",
       "trim": "ivory",
       "hat": "ivory"
      },
@@ -1598,7 +1612,7 @@
     "f": {
      "garb": "dress",
      "tint": {
-      "tunic": "snow|cream|rose|sky",
+      "tunic": "snow|cream|undyed|sky|snow|cream|undyed|rose",
       "over": "ochre|teal|crimson"
      },
      "extras": [
@@ -1950,7 +1964,7 @@
   },
   "hedgefolk": {
    "tint": {
-    "tunic": "plum|mossy|ochre|teal|rose",
+    "tunic": "plum|mossy|ochre|teal|mossy|russet|ochre|teal|rose",
     "trous": "bark|ink",
     "trim": "ochre|plumgold|leaf",
     "hat": "plum|mossy|russet|teal"

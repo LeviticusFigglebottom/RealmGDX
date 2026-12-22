@@ -3,6 +3,8 @@ extends "res://tools/visual_audit/route_perf.gd"
 ## (docs/slice/b1/SETTLEMENTS.md section 17):
 ##   REALM_REGION=1 godot --path game --script res://world/settlement/tools/settlement_photos.gd -- out=<dir> \
 ##       --saves-root=<dir> --prefs-dir=<dir> [hours=12,21] [only=hamlet_1]
+## folk=fjordfolk,wellfolk: hamlet_1, hamlet_2 ... are of these peoples. ranks=1: on every square stand, 10 m from the eye, a
+## ruler, a priest, a soldier, a merchant and a beggar of the place's people, among whoever is there (people lane).
 ## Per settlement and hour, three pictures from an eye 1.7 m up (a free camera; the player stands 3 m behind it, so the
 ## pager, the people and the animals wake as for a visitor):
 ##   <hamlet>_<hh>_a_entrance  from the arrival point on its road, looking at the centre;
@@ -27,6 +29,8 @@ var _spot := Vector2.INF
 ## views=b_square,c_inn: only those views. breakdown=1: after each picture, its draw calls by layer (draw_breakdown.gd).
 var _views: Array[String] = []
 var _breakdown := false
+var _ranks := false
+const RANKS: Array = [[&"beggar", &"poor"], [&"soldier", &"common"], [&"ruler", &"noble"], [&"priest", &"common"], [&"merchant", &"wealthy"]]
 
 
 func _run() -> void:
@@ -48,6 +52,10 @@ func _run() -> void:
 				_views.append(vn)
 		elif a.begins_with("tiers="):            # towns: hamlet_1, hamlet_2 ... raised to these tiers (SETTLEMENTS.md 20)
 			SettlementPlanner.tool_tiers = Array(a.get_slice("=", 1).split(",")).map(func(x: String) -> int: return x.to_int())
+		elif a.begins_with("folk="):
+			SettlementPlanner.tool_facts = Array(a.get_slice("=", 1).split(",")).map(func(x: String) -> Dictionary: return {"culture": x})
+		elif a == "ranks=1":
+			_ranks = true
 		elif a == "breakdown=1":
 			_breakdown = true
 		elif a.begins_with("spot="):
@@ -194,6 +202,7 @@ func _run() -> void:
 				cam.global_position = eye
 				cam.look_at(Vector3(tgt.x, world.ground_y_at(tgt.x, tgt.y) + 2.0, tgt.y))
 				cam.make_current()
+				var five := await _stand_ranks(world, String(rec.get("culture", "")), at, d) if _ranks and String(v[0]) == "b_square" else null
 				await _seconds(1.5)
 				var name := "%s_%02d_%s" % [hid, hour, v[0]]
 				var calls := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
@@ -209,11 +218,52 @@ func _run() -> void:
 				rows.append({"name": name, "at": [at.x, at.y], "look": [tgt.x, tgt.y], "hour": hour, "calls": calls,
 					"trade": rec["trade"], "centre": rec["centre"], "pattern": rec["pattern"]})
 				await _save(name)
+				if five != null:
+					five.queue_free()
 				if _breakdown:
 					var bd: Dictionary = await _BreakdownT.measure(self, lv, world, 3)
 					print("settlement_photos: BREAKDOWN %s %s" % [name, bd["text"]])
 	_write("photos.json", {"gpu": RenderingServer.get_video_adapter_name(), "rows": rows})
 	quit()
+
+
+## The five, in a loose line 10 m before the eye at `at`, turned half to it, posed as whoever stands about.
+func _stand_ranks(world: ValleyWorld, culture: String, at: Vector2, d: Vector2) -> Node3D:
+	var all := Node3D.new()
+	root.add_child(all)
+	var side := Vector2(-d.y, d.x)
+	for i in RANKS.size():
+		var p := {"person_seed": 911 + i * 29, "lineage_seed": 911 + i * 29, "culture": StringName(culture), "role": &"guard" if RANKS[i][0] == &"soldier" else RANKS[i][0],
+			"wealth": RANKS[i][1], "sex": &"m" if i % 2 == 0 else &"f", "age_band": &"adult"}
+		var look := NpcAssembler.look_for(p, {"culture": p["culture"], "wealth": p["wealth"], "variety": 1.0, "gore": "low"})
+		var rd := NpcAssembler.build_rig_desc(look)
+		rd["figure_model"] = FigureModel.make(rd, true)
+		var rig := CrowdRig.from_desc(rd, null, null)
+		all.add_child(rig)
+		var pt := at + d * (10.0 + 0.5 * (i % 2)) + side * (i - 2) * 1.5
+		rig.global_position = Vector3(pt.x, world.ground_y_at(pt.x, pt.y), pt.y)
+		rig.rotation.y = atan2(-d.x, -d.y) + [0.5, -0.3, 0.1, 0.4, -0.5][i]
+		var anim := RigAnimator.new(load("res://rig/styles/default.tres") as RigStyle)
+		anim.on_floor = true
+		var pose := {}
+		for k in 30:
+			pose = anim.evaluate(1.0 / 60.0)
+		pose = NpcAssembler.apply_posture(pose, look, false, 7.0)
+		if RANKS[i][0] == &"soldier":
+			rig.hold(&"weapon_r", AiProps.make_prop(&"spear"))
+			ResidentPoses.apply(pose, &"guard_talk", 0.0)
+		else:
+			var tt := 0.0                        # a moment at which this one is in one of the calling's habits
+			for k in 200:
+				var p2 := IdleManners.apply(pose.duplicate(true), look, tt)
+				if (p2.get(&"upper_arm_r", Vector3.ZERO) as Vector3).distance_to(pose.get(&"upper_arm_r", Vector3.ZERO)) > 0.3:
+					pose = p2
+					break
+				tt += 0.5
+		for k in 60:
+			rig.set_pose(pose)
+			await process_frame
+	return all
 
 
 ## True when every site whose block is live within `m` metres of `at` stands.

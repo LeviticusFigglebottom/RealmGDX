@@ -87,6 +87,24 @@ The gait now sets the feet from the hips as they are drawn, in every frame, and 
 `talk_moods.gd` (real talks in the real scenes), `tools/people/garb.py` (writes `garb.json`), `tools/people/ras.cpp` (draws what
 `face_dump.gd` dumps, without a window).
 
+## Round seven (2026-12-22): people do what their lines say
+
+- **Gestures** (`game/ai/said_gestures.gd`, habits in `IdleManners.SAID`). A line such as `*takes a swig from a flask*` is acted
+  by whoever says it, for as long as the talk's panel shows it. Whittling, flask, cards, candle and food come into the hands as
+  things (`knife_small`, `carving`, `flask`, `cards`, `candle`, `morsel` in `tools/ai_props`); counting, fidgeting, a hand in the
+  pocket, glances, a shudder, hair, the oath's cord, sniffing, spitting and leaning in are done with the body alone. What is only
+  heard (humming, a hiccup) leaves the body as it is; what is too small to see, or needs something that is not there (a trough, a puddle),
+  makes him stand quietly, without a habit of his own in between.
+- **Nobody does it over his work.** With a tool in the hand, or sitting, the gesture is left out of the line, or another
+  of his own lines is taken (`ResidentTalk._own_tic`).
+- **The inn.** The log's sentences ("Mags whittles at a stick of pine.") are written when Mags does it (`SaidGestures.TELLS`,
+  `InnBubble._do_tells`); a sentence waits up to 25 s for her hands and is dropped after that.
+- Whoever writes a new `*gesture*` or a new `tell` gives it a row in the table: `dialogue/tests/test_said_gestures.gd` fails without one.
+- **Worn tools** lie on the back or hang at the belt from a strap, against the cloth as it was sculpted
+  (`FigureSculpt._lay_tool`), and come off while such a tool is in the hand (`AiProps.TAKES_OFF`).
+- **Work clothes.** `trades` in `tools/people/garb.py` (exported to `people/data/garb.json`) gives the tunic of a working person
+  of common means by trade: undyed, bark, slate, moss, ochre, russet. Rose is for the well-off. Sheet: `people_sheet.gd only=twenty`.
+
 ## Round five (2026-12-21): faces that move, bodies of their own, ten peoples
 
 Sheets: `frames/faces.png`, `moods.png`, `speech.png`, `bodies.png`, `cultures.png`, `crowd.png`, `walk.png`
