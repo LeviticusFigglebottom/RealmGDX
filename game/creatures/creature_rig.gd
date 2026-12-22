@@ -42,6 +42,7 @@ var _mane_v := Vector2.ZERO
 var _last_bob := 0.0
 var _sag := Vector3.ZERO                # a weight coming on: down, sway, roll (voxels, voxels, degrees)
 var _sag_v := Vector3.ZERO
+var under := PackedFloat32Array()       # per leg: what is under that foot, above (+) or below the level the animal stands on (voxels), set by the owner
 var pulled: Dictionary = {}             # bone -> offset (voxels) set by the owner: stirrups to feet, reins to hands
 
 
@@ -166,6 +167,8 @@ func advance(dt: float, own_phase := false) -> void:
 		w = 1.0
 	_add(_cur, _cur_phase, w)
 	_live(dt)
+	for i in mini(under.size(), motion.foot.size()):
+		motion.foot[i] += Vector3(0.0, under[i], 0.0)
 	motion.solve()
 	_upload()
 

@@ -162,7 +162,7 @@ func place(p: Vector3, yaw: float) -> void:
 	_set_solid(false)                    # mount-b: re-checked where she now stands before she blocks anyone
 	_solid_wait = SOLID_RECHECK_S
 	travel = forward()
-	var y := terrain.ground_y(p.x, p.z) if terrain != null else p.y
+	var y := _stand_y(p) if terrain != null else p.y
 	global_position = Vector3(p.x, y, p.z) if is_inside_tree() else Vector3.ZERO
 	if not is_inside_tree():
 		position = Vector3(p.x, y, p.z)
@@ -491,7 +491,7 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 	if not terrain.inside(np.x, np.z):
 		np = pos
 		speed = 0.0
-	var ny := terrain.ground_y(np.x, np.z)
+	var ny := _stand_y(np)
 	var y := pos.y
 	if _hop_t < 0.0 and ny - y > 0.45 and speed > JUMP_FROM * 0.8:
 		_hop_t = 0.0                         # up a bank with way on: a small jump
@@ -524,6 +524,64 @@ func _stamina(dt: float) -> void:
 		blown = false
 
 
+## The height of what she treads on at (x, z): the ground, or what is built on it no higher than she steps (a gate's boards,
+## a threshold, a low bridge's planks). She went through them with her legs in the wood.
+const FLOOR_UP := 0.8
+func _floor_y(x: float, z: float) -> float:
+	var y := terrain.ground_y(x, z)
+	if not is_inside_tree():
+		return y
+	var space := get_world_3d().direct_space_state
+	if space == null:
+		return y
+	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(x, y + FLOOR_UP, z), Vector3(x, y + 0.05, z), 1, exclude))
+	if not hit.is_empty() and (hit["normal"] as Vector3).y > 0.7:
+		return float((hit["position"] as Vector3).y)
+	return y
+
+
+## She stands on her fore and her hind feet: her height and her pitch are the line between what is under them.
+const FORE := 0.5                    # m from her middle to her fore hooves, and to her hind ones
+const HIND := 0.55
+var _fore_y := 0.0
+var _hind_y := 0.0
+
+
+func _stand_y(p: Vector3) -> float:
+	var f := forward()
+	_fore_y = _pair_y(p + f * FORE, f)
+	_hind_y = _pair_y(p - f * HIND, f)
+	return lerpf(_hind_y, _fore_y, HIND / (FORE + HIND))
+
+
+## What a pair of feet stands on, `at` between them: near the lower of the two, for a leg folds and does not stretch.
+const HOOF_SIDE := 0.17
+func _pair_y(at: Vector3, f: Vector3) -> float:
+	var a := _floor_y(at.x + f.z * HOOF_SIDE, at.z - f.x * HOOF_SIDE)
+	var b := _floor_y(at.x - f.z * HOOF_SIDE, at.z + f.x * HOOF_SIDE)
+	return minf(a, b) + absf(a - b) * 0.25
+
+
+## Each hoof on what is under it: a step, a sill, a ramp's edge are met by the leg that comes to them, not by the body.
+const HOOF_NEAR_M := 45.0
+const HOOF_MOST := 0.45
+func _hooves(dt: float, cam: Camera3D) -> void:
+	var m := rig.motion
+	if m == null or terrain == null:
+		return
+	if rig.under.size() != m.legs.size():
+		rig.under.resize(m.legs.size())
+	if cam != null and cam.global_position.distance_squared_to(global_position) > HOOF_NEAR_M * HOOF_NEAR_M:
+		rig.under.fill(0.0)
+		return
+	var k := S * m.size
+	for i in m.legs.size():
+		var at: Vector3 = m.legs[i].rest + m.foot[i]        # where the foot was in the last pose
+		var w := global_transform * (Vector3(at.x, 0.0, at.z) * k)
+		var want := clampf(_floor_y(w.x, w.z) - w.y, -HOOF_MOST, HOOF_MOST) / k
+		rig.under[i] = want if dt <= 0.0 else move_toward(rig.under[i], want, 3.6 / k * dt)
+
+
 ## The rise per metre of the ground ahead along `d` (unit, flat), measured between two points by the chest.
 func _grade(d: Vector3) -> float:
 	var p := global_position
@@ -540,7 +598,7 @@ func _stair(p: Vector3, d: Vector3, run: float, rise: float, limit: float) -> bo
 	var was := terrain.ground_y(p.x, p.z)
 	for k in range(1, int(run / 0.35) + 1):
 		var y := terrain.ground_y(p.x + d.x * 0.35 * k, p.z + d.z * 0.35 * k)
-		if y - was > STEP_UP + CELL * 0.5:
+		if y - was > STEP_UP + CELL * 0.6:
 			return false
 		was = y
 	return true
@@ -618,9 +676,7 @@ func _apply_frame(dt: float) -> void:
 func _apply_visual(dt := 0.0) -> void:
 	var p := global_position if is_inside_tree() else position
 	if terrain != null:
-		var f := p + forward() * BODY_HALF
-		var r := p - forward() * BODY_HALF
-		var want_pitch := atan2(terrain.ground_y(f.x, f.z) - terrain.ground_y(r.x, r.z), BODY_HALF * 2.0)
+		var want_pitch := atan2(_fore_y - _hind_y, FORE + HIND)
 		_pitch = want_pitch if dt <= 0.0 else lerpf(_pitch, want_pitch, 1.0 - exp(-10.0 * dt))
 	var b := Basis(Vector3.UP, heading) * Basis(Vector3.RIGHT, -_pitch)
 	if is_inside_tree():
@@ -682,6 +738,7 @@ func animate(dt: float) -> void:
 		rig.play("walk", 0.25)
 	else:
 		_idle(dt, cam)
+	_hooves(dt, cam)
 	rig.advance(dt, moving)
 	if rider != null and is_instance_valid(rider) and mode == &"ridden":
 		_place_rider()

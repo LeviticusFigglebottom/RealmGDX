@@ -149,9 +149,75 @@ func _lips() -> void:
 	var led: Array = await _against(b, [[Vector3(8, 1, 0), Vector3(0.6, 2, 0.6)]], Vector3.ZERO, x, 6.0)
 	_asked = true
 	_gate("WAY not asked forward", float(led[3]) < 0.1, "turned by %.2f rad" % float(led[3]))
+	# Boards laid on the ground, 0.45 m high: she walks on them, not through them.
+	var boards: Array = await _against(b, [[Vector3(9, 0.225, 0), Vector3(6, 0.45, 6)]], Vector3.ZERO, x, 2.6)
+	_gate("LIP on a gate's boards", absf((boards[0] as Vector3).x - 9.0) < 2.9 and absf((boards[0] as Vector3).y - 0.45) < 0.03, "at %.1f her feet are at %.2f m, the boards at 0.45" % [(boards[0] as Vector3).x, (boards[0] as Vector3).y])
+	await _hoof_gate(b)
 	# A corner: asked into it she backs a length, so that turned aside she is out at once.
 	var c: Array = await _against(b, [[Vector3(6, 1, 0), Vector3(0.4, 2, 8)], [Vector3(3, 1, 4), Vector3(6, 2, 0.4)]], Vector3(4.6, 0, 2.6), x, 3.0, Vector3(0, 0, -1), 4.0)
 	_gate("WAY out of a corner", (c[0] as Vector3).z < -3.0, "asked in for 3 s, then aside for 4 s: at (%.1f, %.1f)" % [(c[0] as Vector3).x, (c[0] as Vector3).z])
+
+
+## Her hooves on what is under them, posed as she is drawn: half on boards 0.3 m high, across a 0.25 m step of the ground, and
+## walking up a ramp of planks. The sole of every foot that is down is measured against what is under it.
+func _hoof_gate(b: Bank) -> void:
+	var body := StaticBody3D.new()
+	body.collision_layer = 1
+	for w: Array in [[Vector3(4, 0.15, 0), Vector3(4, 0.3, 6), 0.0], [Vector3(20, 0.0, 0), Vector3(8, 0.2, 6), 0.12], [Vector3(-10, 0.1, -3), Vector3(6, 0.2, 6), 0.0]]:
+		var cs := CollisionShape3D.new()
+		var bx := BoxShape3D.new()
+		bx.size = w[1]
+		cs.shape = bx
+		cs.transform = Transform3D(Basis(Vector3.BACK, w[2]), w[0])
+		body.add_child(cs)
+	root.add_child(body)
+	var hb := HorseBody.new()
+	root.add_child(hb)
+	hb.setup("bramble", b, true)
+	hb.set_physics_process(false)
+	await physics_frame
+	await physics_frame
+	for row: Array in [["standing half on boards", Vector3(2.0, 0, 0), 0.0], ["standing across a step", Vector3(10.0, 0, 0), 0.25], ["standing with the feet of one side on boards", Vector3(-10.0, 0, 0), 0.0]]:
+		b.rise = row[2]
+		hb.mode = &"idle"
+		hb.place(row[1], PI * 0.5)
+		for _i in 40:
+			hb.animate(DT)
+		_gate("HOOF %s" % row[0], _off_floor(hb, true) < 0.05, "a sole is %.2f m from what is under it at most" % _off_floor(hb, true))
+	# The planted fault, there: her feet left where the clip puts them.
+	hb.rig.under.fill(0.0)
+	hb.rig.advance(DT, false)
+	_gate("HOOF planted", _off_floor(hb, true) > 0.08, "without a height of its own a sole is %.2f m off" % _off_floor(hb, true))
+	b.rise = 0.0
+	hb.place(Vector3(14.0, 0, 0), PI * 0.5)
+	var worst := 0.0
+	var steps := 0
+	for i in 240:
+		hb.mode = &"ridden"
+		hb.call(&"_step", Vector3(1, 0, 0), false, true, DT, true, true)
+		hb.animate(DT)
+		if hb.global_position.x > 15.0 and hb.global_position.x < 23.0:
+			worst = maxf(worst, _off_floor(hb))
+			steps += 1
+	_gate("HOOF walking up a ramp of planks", steps > 60 and worst < 0.12, "%d ticks on it, a foot that is down is %.2f m off at most" % [steps, worst])
+	hb.free()
+	body.free()
+
+
+## How far the standing feet are from the floor: all four (`every`: she stands), else of each pair, fore and hind, the
+## nearer one (the other is on its way).
+func _off_floor(hb: HorseBody, every := false) -> float:
+	var m := hb.rig.motion
+	var pairs := {}
+	for i in m.legs.size():
+		var w := hb.rig.global_transform * m.sole_at(i)
+		var gap := w.y - float(hb.call(&"_floor_y", w.x, w.z))
+		var key := String(m.legs[i].name).left(4) if not every else String(m.legs[i].name)
+		pairs[key] = gap if not pairs.has(key) or absf(gap) < absf(float(pairs[key])) else pairs[key]
+	var out := 0.0
+	for k: String in pairs:
+		out = maxf(out, absf(float(pairs[k])))
+	return out
 
 
 ## `_on` with walls [[centre, size], ...]; the fourth value: the most she turned from `dir` while asked along it. `then`:
@@ -189,12 +255,19 @@ func _is_way(vw: ValleyWorld, rg: RegionPager, at: Array, a: Vector2, b: Vector2
 	at[0] = Vector3(a.x, 0.0, a.y)
 	if not await _come(vw, rg, a) or not await _come(vw, rg, b):
 		return false
+	# Six metres into either way as well: where one runs along the head of a bank and the other along its foot, the step
+	# from one to the other is no way however near they are.
+	for p: Vector2 in [a, b]:
+		for h in 8:
+			var q := p + Vector2.from_angle(h * TAU / 8.0) * 3.0
+			if q.distance_to(a.lerp(b, 0.5)) < a.distance_to(b) * 0.5 + 3.0 and absf(vw.ground_y_at(q.x, q.y) - vw.ground_y_at(p.x, p.y)) > 2.4:
+				return false
 	var y := vw.ground_y_at(a.x, a.y)
 	var n := maxi(1, ceili(a.distance_to(b) / 1.0))
 	for k in range(1, n + 1):
 		var p := a.lerp(b, float(k) / n)
 		var y1 := vw.ground_y_at(p.x, p.y)
-		if absf(y1 - y) > 0.8 or absf(y1 - vw.ground_y_at(a.x, a.y)) > 0.6 * k + 0.4:
+		if absf(y1 - y) > 0.8 or absf(y1 - vw.ground_y_at(a.x, a.y)) > 0.45 * k + 0.4:
 			return false
 		y = y1
 	var from := Vector3(a.x, vw.ground_y_at(a.x, a.y) + 1.0, a.y)
@@ -445,7 +518,12 @@ func _ride(vw: ValleyWorld, rg: RegionPager, hb: HorseBody, at: Array, poly: Pac
 	return [metres, stops, false]
 
 
+## The ground at `p` is there, and so is every site near it: one still being set down has a fence round its whole footprint
+## (RegionPager._site_fence), which may lie over the road. This ride goes six times faster than life and would meet them.
 func _live(vw: ValleyWorld, rg: RegionPager, p: Vector2) -> bool:
+	for run: Variant in rg.site_runs:
+		if run.fence != null and is_instance_valid(run.fence) and (run.rect as Rect2).grow(8.0).has_point(p):
+			return false
 	return vw.ground_live_at(p.x, p.y) if ValleyLandscapeBuilder.WORLD_BOUNDS.has_point(p) else rg.collision_live(p.x, p.y)
 
 
