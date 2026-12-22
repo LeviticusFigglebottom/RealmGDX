@@ -3090,6 +3090,41 @@
    ]
   },
   {
+   "id": "progression.companion_life",
+   "match": "progression/companion_life.json",
+   "collections": [
+    {
+     "path": "candidates",
+     "kind": "map",
+     "required": [
+      "place",
+      "terms"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "progression.valley_homes",
+   "match": "progression/valley_homes.json",
+   "collections": [
+    {
+     "path": "houses",
+     "kind": "list",
+     "key": "site",
+     "required": [
+      "site",
+      "label",
+      "price"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "progression.faction_hall",
+   "match": "progression/faction_hall.json",
+   "collections": []
+  },
+  {
    "id": "progression.rank_privileges",
    "match": "progression/rank_privileges.json",
    "collections": [

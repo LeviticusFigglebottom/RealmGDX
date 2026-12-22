@@ -466,12 +466,17 @@ func record(slot: int, kind: StringName, opts: Dictionary = {}) -> Dictionary:
 	var observers: Array = opts.get("observers", [])
 	var los: Callable = opts.get("los", Callable())
 	var wit: Array = Witness.witnesses(store, agent, victim, pos, observers, los, String(opts.get("mode", "")))
+	# Cloud X B2 law (ValleyLaw): a disguised agent is seen, but only someone close knows the face under the hood; a
+	# deed nobody can put a name to is journaled with no agent (witnessed, not identified).
+	var law: ValleyLaw = ValleyLaw.of(session) if session != null else null
+	var ident: Dictionary = law.identify(slot, kind, pos, observers, wit) if law != null else {"identified": true, "by": wit}
+	var named := agent if bool(ident.get("identified", true)) else 0
 	var place := int(store.place_by_key(StringName(String(opts.get("place_key", "")))))
 	if place == 0:
 		place = int(store.venue)
 	var targets: Array = [victim] if victim != 0 else []
 	var payload: Array = [int(opts.get("coin", 0)), int(opts.get("flags", 0))]
-	var d: Dictionary = Witness.deed(String(kind), agent, targets, place, float(opts.get("magnitude", 1.0)), wit,
+	var d: Dictionary = Witness.deed(String(kind), named, targets, place, float(opts.get("magnitude", 1.0)), wit,
 		2 if not wit.is_empty() else 1, payload, slot, String(opts.get("subkind", "")), next_seq())
 	store.submit_deed(d)
 	store.advance_ticks(0)                      # applied now, on the Chronicle's minute
@@ -485,8 +490,10 @@ func record(slot: int, kind: StringName, opts: Dictionary = {}) -> Dictionary:
 		"ok": true, "slot": slot, "kind": String(kind), "subkind": String(opts.get("subkind", "")), "agent": agent,
 		"victim": victim, "witnesses": wit.duplicate(), "event": ev_id, "place": place, "pos": pos,
 		"tick": int(store.tick), "chronicle": ch_kind, "chronicle_ok": bool(ch_res.get("ok", ch_kind == "")),
-		"chronicle_result": ch_res,
+		"chronicle_result": ch_res, "identified": bool(ident.get("identified", true)), "identified_by": ident.get("by", wit),
 	}
+	if law != null:
+		law.on_deed(slot, rec, observers)    # a named crime posts its bounty and the hue and cry reaches the watch
 	remember(rec)
 	deed_recorded.emit(rec)
 	return rec
@@ -581,10 +588,15 @@ func steal_from_stall(slot: int, pos: Vector3, observers: Array, los: Callable =
 		return {"ok": false, "error": "nothing worth lifting"}
 	var rec := record(slot, &"Theft", {"victim": keeper, "pos": pos, "observers": observers, "los": los,
 		"magnitude": 0.6, "coin": take, "subkind": "stall", "place_key": "market"})
-	# The Theft deed moved the coin in Belorgard's ledger (keeper -> player); record() carried it into the purse.
-	_pack_adjust(slot, 0, 0, "Lifted from a stall", "You took %d coppers' worth from %s's stall." % [take, store.first_name(keeper)])
+	# The Theft deed moved the coin in Belorgard's ledger (keeper -> player); record() carried it into the purse. A
+	# thief nobody could name (ValleyLaw: disguised, nobody close) took it from the keeper to no one: it is added here.
+	var named := bool(rec.get("identified", true))
+	_pack_adjust(slot, 0 if named else take, 0, "Lifted from a stall", "You took %d coppers' worth from %s's stall." % [take, store.first_name(keeper)])
 	rec["coin"] = take
-	caption.emit("You lift %d coppers' worth from %s's stall." % [take, store.first_name(keeper)], "deed")
+	var law: ValleyLaw = ValleyLaw.of(session) if session != null else null
+	if law != null:
+		rec["goods"] = law.lift_goods(slot, store.display_name(keeper))   # the wares go in the pack, marked stolen
+	caption.emit("You lift %d coppers' worth from %s's stall." % [take, store.first_name(keeper)] + ("" if named else " Under the hood, nobody knows your face."), "deed")
 	return rec
 
 

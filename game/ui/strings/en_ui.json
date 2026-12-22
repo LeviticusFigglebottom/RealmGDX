@@ -418,6 +418,9 @@
       "one": "{count} trait discovered",
       "other": "{count} traits discovered"
     },
+    "char.craft_skill.shift_bonus": "Forge shifts pay {cp} copper more",
+    "char.craft_skill.shift_next": "One copper more at level {level}",
+    "char.craft_skill.shift_teach": "Forge shifts teach it up to level {cap}",
     "char.equipped_count": {
       "one": "{count} thing worn or wielded",
       "other": "{count} things worn or wielded"
@@ -452,9 +455,18 @@
       "one": "{count} technique mastered",
       "other": "{count} techniques mastered"
     },
+    "char.skill.felt": "Felt now: {effects}",
+    "char.skill.felt.draw": "{pct}% faster draw",
+    "char.skill.felt.none": "Felt now: an untrained hand",
+    "char.skill.felt.pierce": "+{pct}% piercing",
+    "char.skill.felt.poise": "+{pct}% poise break",
+    "char.skill.felt.reach": "+{m} m reach",
+    "char.skill.felt.stamina": "{pct}% less stamina a swing",
     "char.skill.level_max": "Level {level} (mastered)",
     "char.skill.level_xp": "Level {level}, {xp} of {next} toward the next",
+    "char.skill.lesson_cap": "The drill-master teaches to level {level}",
     "char.skill.next_perk": "Next: {perk} at level {level}",
+    "char.skill.next_perk_doc": "{perk}: {doc}",
     "char.skill.perk_list": "Perks: {perks}",
     "char.skill.perks": {
       "one": "{count} perk unlocked",

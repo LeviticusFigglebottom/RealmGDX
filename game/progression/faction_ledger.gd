@@ -1502,6 +1502,20 @@ func get_settlement_rep(player_slot: int, settlement_id: int) -> Dictionary:
 	return ((_slots[player_slot]["settlements"] as Dictionary)[settlement_id] as Dictionary).duplicate(true)
 
 
+## B2 (cloud X factions): an enacted policy whose effect has run its course lapses, so the council may be asked for
+## it again. Removes the motion_kind's entry from the faction's enacted policies. {ok, lapsed: Dictionary}.
+func lapse_policy(faction_id: String, motion_kind: String) -> Dictionary:
+	if not factions.has(faction_id):
+		return {"ok": false, "error": "unknown faction_id: %s" % faction_id}
+	var eps: Array = (factions[faction_id] as Dictionary)["enacted_policies"]
+	for i in eps.size():
+		var ep: Dictionary = eps[i]
+		if String(ep.get("motion_kind", "")) == motion_kind:
+			eps.remove_at(i)
+			return {"ok": true, "lapsed": ep.duplicate(true)}
+	return {"ok": false, "error": "policy_not_enacted", "motion_kind": motion_kind}
+
+
 func get_enacted_policies(faction_id: String) -> Array:
 	if not factions.has(faction_id):
 		return []

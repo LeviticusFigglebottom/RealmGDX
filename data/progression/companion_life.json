@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "doc": "B2 companions in the walked valley (cloud X, docs/cloud/x/companions.md): where each CompanionParty catalog companion waits to be asked, the terms they set, and the words of recruiting, opinions, camp, gear, leaving and death. place: yard (the training yard's centre), square (the notice board), flagon (the Sunken Flagon's door), granary (the tithe granary); offset: metres east (x) and south (z) of it; at the flagon instead [sideways, outward] from the door, so nobody waits on the step where E rests at the inn. terms: price_cp (paid from the one purse when they join), clean_hands (refuses a slot with a crime of its own on record), min_standing (the slot's standing with the realm that holds the valley). Lines take %s for names; the companions' own barks (approve, disapprove, strained, broken, loyal) stay in CompanionParty's catalog.",
+  "candidates": {
+    "comp_bram": {"place": "yard", "offset": [-6.0, -5.0], "terms": {},
+      "ask": "Bram watches the recruits drill and does not look round. 'You want a shield on your flank? I go where the line goes.'",
+      "accept": "Bram shoulders his pole-arm. 'Lead on. I'll keep the square.'"},
+    "comp_alden": {"place": "flagon", "offset": [-6.0, 2.0], "terms": {"clean_hands": true},
+      "ask": "Alden closes his vow-book. 'I ride with honest folk. Show me clean hands and I am yours.'",
+      "accept": "Alden bows his head. 'Then my blade and my name ride with you.'"},
+    "comp_maren": {"place": "square", "offset": [3.5, 3.5], "terms": {"clean_hands": true},
+      "ask": "Sister Maren sorts thyme into her sleeve. 'There is mending to do on the road. I will walk with anyone who does no harm.'",
+      "accept": "Maren ties off her satchel. 'Then let us go and mend things.'"},
+    "comp_vespera": {"place": "square", "offset": [-4.0, 3.0], "terms": {"price_cp": 40},
+      "ask": "Vespera flips a groat and catches it. 'Forty up front, captain. After that we split what we find.'",
+      "accept": "Vespera pockets the money. 'Pleasure doing business. Let's find something worth taking.'"},
+    "comp_hilda": {"place": "flagon", "offset": [6.0, 2.0], "terms": {"price_cp": 2500},
+      "ask": "Hilda sets down her mug. 'My axe costs two thousand five hundred. Paid now, and I swing it for you till the end.'",
+      "accept": "Hilda drains her mug. 'Paid in full. Point me at something.'"},
+    "comp_torin": {"place": "granary", "offset": [6.0, 3.0], "terms": {"min_standing": 25},
+      "ask": "Torin counts crows over the granary roof. 'The realm knows your name, or it doesn't. When it speaks well of you, come and ask again.'",
+      "accept": "Torin slings his bow. 'Folk speak well of you. That's enough for me.'"}
+  },
+  "refusals": {
+    "party_full": "%s shakes their head. 'You already lead %d. There's no room for me.'",
+    "price": "%s wants %d copper up front. Your purse holds %d.",
+    "clean_hands": "%s will not walk with you: '%s'",
+    "clean_hands_line": "Folk talk of what you did. I will not share a road with that.",
+    "min_standing": "%s says the realm does not speak well enough of you yet (standing %d, they want %d).",
+    "walked_out": "%s turns away. 'I said we were finished. I meant it.'",
+    "dead": "Nobody answers.",
+    "band_full": "%s joins you but your war band is full; they wait at the yard rail until you call them."
+  },
+  "prompts": {
+    "ask": "Ask %s to join you",
+    "card": "Speak with %s"
+  },
+  "card": {
+    "recruit_title": "%s",
+    "join": "Take %s on",
+    "join_paid": "Pay %d copper and take %s on",
+    "leave": "Leave",
+    "talk": "Talk",
+    "gear": "Give a weapon",
+    "follow": "Follow me",
+    "hold": "Hold here",
+    "camp": "Make camp here for the night",
+    "camp_not_now": "Camp is for the evening and the night (from six in the evening to five in the morning).",
+    "camp_not_here": "There is no ground to camp on here.",
+    "camp_done_today": "The party has already camped tonight.",
+    "dismiss": "Part ways with %s",
+    "back": "Back",
+    "take_back": "Take back your %s",
+    "lend": "Hand %s your %s",
+    "no_weapons": "You carry no other weapon to hand over.",
+    "gear_title": "Arms for %s"
+  },
+  "talk": {
+    "neutral": "%s glances at you. 'Still here. Still watching how you go about things.'",
+    "warm": "%s smiles. 'Good road so far. Keep it so.'",
+    "loyal": "%s: 'Wherever you go. I mean it.'",
+    "strained": "%s will not meet your eye. 'Ask me again when you've done something decent.'"
+  },
+  "reaction_toast": "%s: \"%s\"",
+  "loyal_toast": "%s is loyal now: %s.",
+  "strained_toast": "%s is close to leaving you.",
+  "walked_out_toast": "%s leaves your company.",
+  "dismissed_line": "%s nods once and walks off toward town.",
+  "fallen_toast": "%s is dead. They will not rise again.",
+  "grief": [
+    "%s kneels by the body a moment, then rises without a word.",
+    "%s: 'We'll remember them. Now keep moving.'",
+    "%s swears under their breath and grips their weapon tighter."
+  ],
+  "camp": {
+    "lit": "You set a fire and the party gathers round it.",
+    "solo": "%s keeps the fire through the night and says little.",
+    "morning": "The party wakes at first light, rested.",
+    "nudge": "A night by the fire: %s think a little better of you."
+  },
+  "gear": {
+    "given": "%s takes your %s and tests its weight. 'This will do.'",
+    "returned": "%s hands back your %s.",
+    "left_behind": "%s leaves your %s on the ground as they go. You pick it up."
+  }
+}

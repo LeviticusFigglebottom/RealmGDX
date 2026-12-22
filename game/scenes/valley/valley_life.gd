@@ -1,0 +1,94 @@
+class_name ValleyLife
+extends RefCounted
+## B2 "a life in the world" (cloud X): one place where the life systems (skills, factions, companions, property,
+## law) offer themselves to the walked valley's interact key without each editing LivingValley's three interact
+## functions.
+##
+## A provider is any Object with:
+##   interact_candidates(lv: LivingValley, pos: Vector3, fwd: Vector3) -> Array   InteractPick candidates; each
+##       needs a unique "id", "pos", "reach", "fixed" and may carry anything else. ValleyLife stamps "kind" = "life"
+##       and "provider" = the provider's name.
+##   interact_prompt(lv: LivingValley, t: Dictionary) -> String                    "[E] ..." words for the HUD
+##   use_interact_target(lv: LivingValley, t: Dictionary) -> bool                  true when the key was used
+## Optional: on_valley_tick(lv: LivingValley, dt: float) for a provider that also lives on the frame.
+##
+## Providers are registered by name in register_all() below: one line per part, so parallel lanes touch one line
+## each. Per player slot only (MULTIPLAYER_READY): providers read lv.local_slot; nothing here is a singleton.
+
+const META := &"valley_life"
+const KIND := "life"
+
+var _providers: Dictionary = {}   # name -> Object
+var _order: Array[String] = []
+
+
+static func of(lv: Node) -> ValleyLife:
+	if lv == null:
+		return null
+	if lv.has_meta(META):
+		return lv.get_meta(META) as ValleyLife
+	var vl := ValleyLife.new()
+	lv.set_meta(META, vl)
+	vl.register_all(lv)
+	return vl
+
+
+## One line per B2 part. Keep this list sorted by name.
+func register_all(_lv: Node) -> void:
+	add_provider("companions", ValleyCompanionLife.new())  # B2 part 3: recruit, follow, opinions, camp, gear
+	add_provider("factions", ValleyFactionHall.new())  # the realm's hall: join, rank, council, members' door
+	add_provider("law", ValleyLawLife.new())  # cloud X B2 part 5: lock-up, assize, fence (valley_law_life.gd)
+	add_provider("property", ValleyHomesLife.new())  # B2 property: houses for sale, home, chest, furnishings, lodger (valley_homes_life.gd)
+	add_provider("skills", ValleySkillsLife.new())  # B2 skills: felt perks, skill toasts, forge trade, the drill-master
+
+
+func add_provider(name: String, p: Object) -> void:
+	if p == null or name == "":
+		return
+	if not _providers.has(name):
+		_order.append(name)
+	_providers[name] = p
+
+
+func provider(name: String) -> Object:
+	return _providers.get(name, null)
+
+
+func provider_names() -> Array[String]:
+	return _order.duplicate()
+
+
+func candidates(lv: Node, pos: Vector3, fwd: Vector3) -> Array:
+	var out: Array = []
+	for n: String in _order:
+		var p: Object = _providers[n]
+		if p == null or not p.has_method(&"interact_candidates"):
+			continue
+		for c: Variant in p.call(&"interact_candidates", lv, pos, fwd):
+			if c is Dictionary:
+				var d: Dictionary = c
+				d["kind"] = KIND
+				d["provider"] = n
+				out.append(d)
+	return out
+
+
+func prompt(lv: Node, t: Dictionary) -> String:
+	var p: Object = _providers.get(String(t.get("provider", "")), null)
+	if p == null or not p.has_method(&"interact_prompt"):
+		return ""
+	return String(p.call(&"interact_prompt", lv, t))
+
+
+func use(lv: Node, t: Dictionary) -> bool:
+	var p: Object = _providers.get(String(t.get("provider", "")), null)
+	if p == null or not p.has_method(&"use_interact_target"):
+		return false
+	return bool(p.call(&"use_interact_target", lv, t))
+
+
+func tick(lv: Node, dt: float) -> void:
+	for n: String in _order:
+		var p: Object = _providers[n]
+		if p != null and p.has_method(&"on_valley_tick"):
+			p.call(&"on_valley_tick", lv, dt)

@@ -89,6 +89,11 @@ var command_log: Array[Dictionary] = []
 var deeds_log: Array[Dictionary] = []
 
 ## Settlement market state (shared world state observed & mutated cleanly via commands).
+## B2 (cloud X factions): the home market's buy-price relief from an enacted council tariff motion, in basis points
+## (0 = none, capped at MAX_POLICY_RELIEF_BP). Derived state: ValleyCouncil sets it from its saved policy effects on
+## every day and frame, so it is not saved here.
+const MAX_POLICY_RELIEF_BP := 2500
+var policy_buy_relief_bp := 0
 var market: Dictionary = {
 	settlement_id = &"harrow_ford",
 	merchant_coin = 2000,
@@ -243,6 +248,8 @@ func credit_goods(player_slot: int, good: StringName, delta: int) -> int:
 func buy_price(good: StringName, market_id: StringName = &"") -> int:
 	var base: int = int(BASE_PRICES.get(good, 10))
 	var mult: int = int(market_of(market_id).get("price_mult_bp", {}).get(good, BP))
+	if market_id == &"" and policy_buy_relief_bp > 0:   # B2: a council's tariff relief at the home market
+		return maxi(1, (base * mult * (BP - clampi(policy_buy_relief_bp, 0, MAX_POLICY_RELIEF_BP))) / (BP * BP))
 	return maxi(1, (base * mult) / BP)
 
 

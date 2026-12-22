@@ -890,10 +890,16 @@ func _member_fell(b: WarBand, slot: int, bd: Dictionary, m: Dictionary, how: Str
 		_toast(WarBandData.caption("fallen") % String(m["name"]))
 	bd["corpse_t"] = CORPSE_S
 	if String(m["source"]) == "companion":
+		# B2 companions: a companion who falls in the field is gone (CompanionParty's defeat: dead under the
+		# player.companion_death knob, else downed and recovering); the valley's companion life voices it.
 		var s := _session()
 		var pr: Variant = s.get(&"progression") if s != null else null
 		if pr != null and (pr as Object).get(&"companion_party") != null:
-			((pr as Object).get(&"companion_party") as CompanionParty).dismiss_companion(slot, String(m["companion_id"]), "fell_in_battle")
+			var cpp := (pr as Object).get(&"companion_party") as CompanionParty
+			var ch: Variant = s.get(&"chronicle")
+			var tk := maxi(0, int((ch as Object).call(&"get_tick"))) if ch != null else 0
+			if not bool(cpp.resolve_companion_defeat(slot, String(m["companion_id"]), tk, true).get("ok", false)):
+				cpp.dismiss_companion(slot, String(m["companion_id"]), "fell_in_battle")
 	b.member_died(slot, mid)
 
 
@@ -980,6 +986,49 @@ func _free_body(key: String) -> void:
 
 func body_of(slot: int, member_id: String) -> Dictionary:
 	return bodies.get("%d:%s" % [slot, member_id], {})
+
+
+## B2 companions: the member's body stands at `at` now (a companion recruited where they stood comes from there, not
+## from the yard). True when a body exists afterwards.
+func spawn_member_at(slot: int, member_id: String, at: Vector3, yaw: float) -> bool:
+	var b := band()
+	var m := b.member(slot, member_id) if b != null else {}
+	if m.is_empty():
+		return false
+	var key := "%d:%s" % [slot, member_id]
+	if bodies.has(key):
+		var bd: Dictionary = bodies[key]
+		var a := bd.get("actor") as EncounterActor
+		if a != null and is_instance_valid(a):
+			var p := Vector3(at.x, _ground(at.x, at.z, at.y), at.z)
+			a.place(p, yaw)
+			bd["pos"] = p
+			bd["yaw"] = yaw
+		return true
+	_spawn_body(slot, m, at, yaw)
+	return bodies.has(key)
+
+
+## B2 companions: the member's body is built again where it stands, from the member's (changed) kit: a weapon handed
+## over shows in the hand and swings as its family does.
+func refit_body(slot: int, member_id: String) -> bool:
+	var bd := body_of(slot, member_id)
+	var at: Vector3 = bd.get("pos", Vector3.INF)
+	var yaw := float(bd.get("yaw", 0.0))
+	if bd.is_empty() or not at.is_finite():
+		return false
+	_free_body(String(bd["key"]))
+	return spawn_member_at(slot, member_id, at, yaw)
+
+
+## B2 companions: hands the member's body over to the caller (a companion walking out of the band walks away rather
+## than vanishing). The body stays a child of this node; the caller moves it and frees it.
+func detach_body(slot: int, member_id: String) -> EncounterActor:
+	var key := "%d:%s" % [slot, member_id]
+	var bd: Dictionary = bodies.get(key, {})
+	bodies.erase(key)
+	var a := bd.get("actor") as EncounterActor
+	return a if a != null and is_instance_valid(a) else null
 
 
 ## ValleyCombatEncounters.ally_rows_fn: every member who is on the field as a target row (spec 5.2's rows), with

@@ -250,6 +250,20 @@ $godotSuites = @(
     @{ Name = "test_first_ten_minutes"; Script = "res://tests/slice_ws2/test_first_ten_minutes.gd" },
     @{ Name = "test_first_ten_minutes_stress"; Script = "res://tests/slice_ws2/test_first_ten_minutes_stress.gd" },
     @{ Name = "test_core_init_counts"; Script = "res://scenes/tests/test_core_init_counts.gd" },
+    # B2 cloud X: the life systems' hook into the walked valley's interact key, from New Journey (about 1 min).
+    @{ Name = "test_valley_life_hook"; Script = "res://tests/life/test_valley_life_hook.gd" },
+    # B2 cloud X part 3: companions recruited in town, following, spoken approval, camp, gear, save (about 3 min).
+    @{ Name = "test_life_companions"; Script = "res://tests/life/test_life_companions.gd" },
+    # B2 cloud X part 4 (property): buy a house in the walked town at its door, sleep, chest, furnish, lodger, upkeep.
+    @{ Name = "test_life_property"; Script = "res://tests/life/test_life_property.gd" },
+    # B2 cloud X part 4: the houses' arrears, repossession, recovery, catch-up cap and save section (headless session).
+    @{ Name = "test_m_valley_homes_rules"; Script = "res://tests/world/test_m_valley_homes_rules.gd" },
+    # B2 cloud X skills: felt perks, skill toasts, the drill-master's paid lessons, forge smithing, save/load (about 2 min).
+    @{ Name = "test_life_skills"; Script = "res://tests/life/test_life_skills.gd" },
+    # B2 cloud X factions: New Journey -> join, rank, council motion sits on the clock, town effect, hall door, save/load (about 6 min)
+    @{ Name = "test_life_factions"; Script = "res://tests/life/test_life_factions.gd" },
+    # B2 cloud X part 5 (docs/cloud/x/law.md): a theft, the watch, a cell and time served, the fence, a disguise, the assize.
+    @{ Name = "test_life_law"; Script = "res://tests/life/test_life_law.gd" },
     @{ Name = "test_world_furnished_inn"; Script = "res://tests/slice_ws2/test_world_furnished_inn.gd" },
     # Vertical slice WS3: talk in the valley and the hamlet (ValleyTalk / HamletTalk on the S09 DialoguePanel):
     # quirk tics tell residents apart, Marta's tie line first, a giver's hook into the journal, a second-hand deed

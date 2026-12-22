@@ -892,6 +892,90 @@ func get_banter_log(player_slot: int) -> Array:
 	return (_slots[player_slot]["banter_log"] as Array).duplicate(true)
 
 
+## B2 companions (cloud X): how many banter/reaction lines the slot has, without copying the log (the walked valley
+## voices the lines past a cursor every frame).
+func banter_count(player_slot: int) -> int:
+	if not has_slot(player_slot):
+		return 0
+	return (_slots[player_slot]["banter_log"] as Array).size()
+
+
+## The banter/reaction lines from index `from` on (copies).
+func banter_since(player_slot: int, from: int) -> Array:
+	if not has_slot(player_slot):
+		return []
+	var log_a: Array = _slots[player_slot]["banter_log"]
+	return log_a.slice(clampi(from, 0, log_a.size())).duplicate(true)
+
+
+## B2 companions: the weapon a companion carries for the player ({} takes it back). `gear`: {item_id: int, base_id,
+## name, family, archetype: String}. Kept on the member (saved with the roster in the PROG chunk).
+func set_companion_gear(player_slot: int, companion_id: String, gear: Dictionary) -> Dictionary:
+	if not has_slot(player_slot):
+		return {"ok": false, "error": "unregistered or invalid player_slot"}
+	var why := _gear_error(gear)
+	if why != "":
+		return {"ok": false, "error": why}
+	for m_v: Variant in (_slots[player_slot]["roster"] as Array):
+		var m: Dictionary = m_v
+		if String(m["companion_id"]) == companion_id:
+			var prev: Dictionary = (m.get("gear", {}) as Dictionary).duplicate(true)
+			if gear.is_empty():
+				m.erase("gear")
+			else:
+				m["gear"] = _clean_gear(gear)
+			return {"ok": true, "companion_id": companion_id, "previous": prev, "gear": (m.get("gear", {}) as Dictionary).duplicate(true)}
+	return {"ok": false, "error": "companion_not_in_party", "companion_id": companion_id}
+
+
+static func _gear_error(g: Variant) -> String:
+	if not (g is Dictionary):
+		return "gear must be a Dictionary"
+	var gd: Dictionary = g
+	if gd.is_empty():
+		return ""
+	if not _is_valid_int(gd.get("item_id")) or int(gd["item_id"]) < 0:
+		return "gear item_id must be a whole number >= 0"
+	for k: String in ["base_id", "name", "family", "archetype"]:
+		if not (gd.get(k, "") is String) or String(gd.get(k, "")).length() > 96:
+			return "gear %s must be a short String" % k
+	return ""
+
+
+static func _clean_gear(gd: Dictionary) -> Dictionary:
+	return {"item_id": int(gd["item_id"]), "base_id": String(gd.get("base_id", "")), "name": String(gd.get("name", "")),
+		"family": String(gd.get("family", "")), "archetype": String(gd.get("archetype", ""))}
+
+
+## B2 companions: a night at a camp fire. Every companion who has not camped this day (camp_tick / 1440) gains
+## `nudge` approval, never past `ceiling` (camping alone never makes a companion loyal, and never undoes a strained
+## one's grudge past neutral either: below STRAINED_THRESHOLD the nudge is halved). Returns {ok, rested: [{companion_id,
+## name, delta, approval, tier}]}.
+func camp_rest(player_slot: int, camp_tick: int, nudge: int = 3, ceiling: int = 50) -> Dictionary:
+	if not has_slot(player_slot):
+		return {"ok": false, "error": "unregistered or invalid player_slot"}
+	if not _is_valid_int(camp_tick) or camp_tick < 0:
+		return {"ok": false, "error": "invalid camp_tick"}
+	var day := camp_tick / 1440
+	var n := clampi(nudge, 0, 10)
+	var top := clampi(ceiling, 0, LOYAL_THRESHOLD - 1)
+	var rested: Array = []
+	for m_v: Variant in (_slots[player_slot]["roster"] as Array):
+		var m: Dictionary = m_v
+		if int(m.get("last_camp_day", -1)) == day:
+			continue
+		m["last_camp_day"] = day
+		var app := int(m["approval"])
+		var step := n if app > STRAINED_THRESHOLD else n / 2
+		var to := app if app >= top else mini(top, app + step)
+		m["approval"] = to
+		m["tier"] = approval_tier(to)
+		m["loyalty_perk_active"] = to >= LOYAL_THRESHOLD
+		rested.append({"companion_id": String(m["companion_id"]), "name": String(m["name"]), "delta": to - app,
+			"approval": to, "tier": String(m["tier"])})
+	return {"ok": true, "player_slot": player_slot, "day": day, "rested": rested}
+
+
 # ---- Deterministic Hashing via Canonical RealmRng ----
 
 func slot_hash(player_slot: int) -> String:
@@ -1046,6 +1130,18 @@ func _validate_and_parse_slot(slot_id: int, sd: Dictionary, cap_val: int, ref_ca
 			m["downed_tick"] = int(m["downed_tick"])
 		if m.has("wounded"):
 			m["wounded"] = bool(m["wounded"])
+		if m.has("gear"):
+			var gwhy := _gear_error(m["gear"])
+			if gwhy != "":
+				return {"ok": false, "error": gwhy}
+			if (m["gear"] as Dictionary).is_empty():
+				m.erase("gear")
+			else:
+				m["gear"] = _clean_gear(m["gear"] as Dictionary)
+		if m.has("last_camp_day"):
+			if not _is_valid_int(m["last_camp_day"]) or int(m["last_camp_day"]) < -1:
+				return {"ok": false, "error": "invalid companion last_camp_day"}
+			m["last_camp_day"] = int(m["last_camp_day"])
 		clean_roster.append(m)
 
 	var clean_dep: Dictionary = {}
