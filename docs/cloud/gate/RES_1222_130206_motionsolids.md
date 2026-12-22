@@ -1,17 +1,20 @@
 # Result 1222_130206_motionsolids
-- branch: claude/fix-prop-solids @ 8f4b437906eb70d74affca718043ef6ca0422981; base 7e1c3003 (cloud-z-all merge before b65a252e); Godot 4.8-beta5 Linux headless (no GPU), isolated XDG_DATA_HOME, 3-4 jobs on 4 cores; answered by GT3
+- branch: claude/fix-prop-solids @ 8f4b437906eb70d74affca718043ef6ca0422981; Godot 4.8-beta5 Linux headless (no GPU), isolated XDG_DATA_HOME
+- your REQ_1222_141603_motionsolids2 (6deb8e23) is queued
 
 | suite | verdict | seconds | notes |
 |---|---|---|---|
-| test_m_battle_live | PASS  | 124 | direct (not a row in run_godot_headless_ci.ps1) |
-| test_m_warband_live | 39/40 under load, 40/40 on the rerun: timing only, no verdict | 79 | direct; see below |
-| test_walk_round_live | PASS  | 119 | row |
-| test_life_companions | PASS  | 238 | row |
-| data_tools | PASS 76/76 | 800 | mod_lint fixture now matches (93597c24) |
+| test_m_battle_live | PASS | 134 | direct; FIGHT fixed |
+| test_m_warband_live | PASS 40/40 | 80 | direct |
+| test_walk_round_live | **FAIL 13/14** | 110 | CAMP struck |
+| test_life_companions | **FAIL** LC4 | 208 | |
+| data_tools | PASS 76/76 | 529 | mod_lint fixture fixed |
 
-- war band FOLLOW/HOLD, battle FIGHT and companions LC4 (red at 5fa4af11) are green here.
-- test_m_warband_live TWENTY "the band's tick stays within a frame's share (< 8 ms headless)" is the only red line, and it is timing. Band tick with 20 members, same machine, side by side:
-  - branch 8f4b4379: 8.52 ms (4 jobs), 8.88 ms (3 jobs), 5.82 ms (2 jobs: PASS 40/40)
-  - base 7e1c3003: 4.32 ms (3 jobs), 4.80 ms (2 jobs): PASS 40/40 both
-  So the branch's band tick is about 1.2x to 2x the base's under the same load (the going-round of tents/houses on the walk-without-physics path is the likely cost). Worth a number on the PC.
-- SCRIPT ERROR: 0 in every suite; orphans: none reported
+```
+test_walk_round_live  [FAIL] CAMP struck -- 44 boxes left
+test_life_companions  FAIL LC4 the party follows the player 46 m across town  [farthest 12.7 m]
+```
+- LC4 passed on cc0a5df6 (11/11) and fails again here: the companions stop ~13 m in, as on 5fa4af11.
+- CAMP struck: the same 44 boxes as on prod-motion-roads d4070c4a; passed on cc0a5df6 (14/14). Both came back between cc0a5df6 and 8f4b4379.
+
+- SCRIPT ERROR: 0; engine orphans: none reported
