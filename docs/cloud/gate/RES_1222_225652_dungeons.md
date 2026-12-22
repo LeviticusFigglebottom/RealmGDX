@@ -49,3 +49,25 @@ FAIL and what he laid down lies on the step in his reach ((0.0, 0.0, 0.0))
 - The third is the one a player would feel: saved at the wall of the passage, he stands 1.68 m UNDER the ground after the load.
 - The same five lines with the plant `cell`. The plant `stay` had not come to its own check yet.
 - test_way_back runs on to its end here (it differs from 924cbb6b only by its repaired list).
+
+- **3 SCRIPT ERROR in test_home_land on 272955ec** (without a plant, and with `cell`):
+```
+SCRIPT ERROR: Invalid access to property or key 'barrow_pos' on a base object of type 'Nil'.
+          at: <anonymous lambda> (res://tests/saves/test_home_land.gd:112)
+          GDScript backtrace (most recent call first):
+              [0] <anonymous lambda> (res://tests/saves/test_home_land.gd:112)
+              [1] _in_the_mouth (res://tests/saves/test_home_land.gd:116)
+              [2] open (res://tests/saves/home_land_lib.gd:18)
+--
+SCRIPT ERROR: Invalid access to property or key 'barrow_pos' on a base object of type 'Nil'.
+          at: <anonymous lambda> (res://tests/saves/test_home_land.gd:112)
+          GDScript backtrace (most recent call first):
+              [0] <anonymous lambda> (res://tests/saves/test_home_land.gd:112)
+              [1] _in_the_mouth (res://tests/saves/test_home_land.gd:144)
+              [2] open (res://tests/saves/home_land_lib.gd:18)
+--
+SCRIPT ERROR: Invalid access to property or key 'barrow_pos' on a base object of type 'Nil'.
+          at: <anonymous lambda> (res://tests/saves/test_home_land.gd:112)
+          GDScript backtrace (most recent call first):
+              [0] <anonymous lambda> (res://tests/saves/test_home_land.gd:112)
+```
