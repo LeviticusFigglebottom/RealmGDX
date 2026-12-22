@@ -415,24 +415,30 @@ static func _nearest_in(rects: Array, x: float, z: float, inset: float) -> Vecto
 	return best
 
 
+## Waits for a pool task on the main thread while the renderer goes on answering: a task that reads a mesh back (RegionSites'
+## surfaces) is answered only by this thread, and a bare wait here stood still for ever when the world was closed over a growing town.
+static func _join(task: int) -> void:
+	_CraftJob.serve_growth(task, false)
+	WorkerThreadPool.wait_for_task_completion(task)
+
+
 func _exit_tree() -> void:
 	if look != null:                      # cloud L looks: join the ground map's workers
 		look.wait()
 	for gj: Array in _grow:
-		_CraftJob.serve_growth(gj[0], false)
-		WorkerThreadPool.wait_for_task_completion(gj[0])
+		_join(gj[0])
 	_grow.clear()
 	if _pack_task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_pack_task)
+		_join(_pack_task)
 		_pack_task = -1
 	if _up_task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_up_task)
+		_join(_up_task)
 		_up_task = -1
 	if _free_task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_free_task)
+		_join(_free_task)
 		_free_task = -1
 	for dt in _drop_tasks:
-		WorkerThreadPool.wait_for_task_completion(dt)
+		_join(dt)
 	_drop_tasks.clear()
 	for nd: Node in _unhung:
 		if is_instance_valid(nd):
@@ -441,22 +447,22 @@ func _exit_tree() -> void:
 	_unhung_vals.clear()
 	for run in site_runs:
 		if run.task >= 0:
-			WorkerThreadPool.wait_for_task_completion(run.task)
+			_join(run.task)
 			run.task = -1
 		_drop_site_out(run)
 	for p: Vector2i in pages:
 		var pg: Page = pages[p]
 		if pg.task >= 0:
-			WorkerThreadPool.wait_for_task_completion(pg.task)
+			_join(pg.task)
 			pg.task = -1
 	if _home_far_task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_home_far_task)
+		_join(_home_far_task)
 		_home_far_task = -1
 	if _home_far_slot.has("node"):
 		(_home_far_slot["node"] as Node).free()
 		_home_far_slot.clear()
 	for job: Array in _far_jobs + _site_far_jobs:
-		WorkerThreadPool.wait_for_task_completion(job[0])
+		_join(job[0])
 		for nk: String in ["node", "smoke"]:
 			if (job[1] as Dictionary).get(nk) != null:
 				(job[1][nk] as Node).free()
@@ -464,14 +470,14 @@ func _exit_tree() -> void:
 	_site_far_jobs.clear()
 	for q in _quads:
 		if q.task >= 0:
-			WorkerThreadPool.wait_for_task_completion(q.task)
+			_join(q.task)
 			q.task = -1
 		if q.out.has("root"):
 			(q.out["root"] as Node).free()
 			q.out = {}
 	for b in _all_blocks:
 		if b.task >= 0:
-			WorkerThreadPool.wait_for_task_completion(b.task)
+			_join(b.task)
 			b.task = -1
 		for kid: Node in b.out.get("kids", []):       # children not yet shown
 			if is_instance_valid(kid) and kid.get_parent() == null:
