@@ -19,7 +19,7 @@ run 1 exit 0: HAMMER form=signal rounds=400 errors={  } still valid=0 | SCRIPT E
 run 2 exit 0: HAMMER form=signal rounds=400 errors={  } still valid=0 | SCRIPT ERROR 0 | slot_max lines 0
 run 3 exit 0: HAMMER form=signal rounds=400 errors={  } still valid=0 | SCRIPT ERROR 0 | slot_max lines 0
 ```
-- (1) claude/prod-first-sound dcc848de: test_audio_bank **PASS**, 120 of 120, 8 s, digest d12aed0bc850e906...; data_tools is running, its line follows.
+- (1) claude/prod-first-sound dcc848de: test_audio_bank **PASS**, 120 of 120, 8 s, digest d12aed0bc850e906...; data_tools **PASS 76/76**, 688 s. Both green, as at GT.
 - (2) claude/prod-star 2addfe5e: test_combat_feedback_vfx 29/30, 2 s, still **red, though the star itself is good now**:
 ```
 x a landed blow's star from 0.95 to 2 m before the lens is at most 6.8% of the screen height across (limit 10%; planted, as it was: 11.0%)
