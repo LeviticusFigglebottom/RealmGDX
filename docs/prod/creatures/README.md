@@ -193,6 +193,12 @@ each: its size, looks, where it is met, and what was there before.
 - **Moments** (`tools/creatures/moments.py`): `idle` (it sniffs, preens, weeps, scratches, now and then while nobody is about) and
   `signature` (shown once, the first time it sees him, in place of `notice`; up to 1.8 s, during which it does not attack).
   `DungeonBestiary` plays both; a species without them does as before. Human bands have neither: they move as people do.
+- **Weight and leaves** (`game/world/dungeons/monster_presence.gd`): whatever stands 3 m or more on its feet throws up dust and shakes
+  the lens of a player near it at each step, blow and fall (`PlayerController.add_shake`, nothing under motion reduction). `sheds`
+  in a species file is the colour of the leaves it drops. One draw call a lair or level, nothing past 42 m.
+- **Roosts** (`game/world/wilds/lair_dress.gd`): a beast 8 m long or more keeps a ring of broken trunks, carcasses and its own shed
+  scales. Its lair lies on ground level enough and open enough (`RegionDesign.woods`) for the whole ring. A roost underground, for a
+  grown dragon in a dungeon, is not built: the dungeons lane has the measures (34 x 34 m clear, 18 m of air).
 - **The Vault Warden**: body `tools/creatures/monsters_boss.py`, driver `game/scenes/dungeon/vault_warden_body.gd`, frames
   `game/tools/creatures/warden_frames.gd`. The fight says which moment he is in; it does not pose him.
 - **A change to any species file or to `CreatureLibrary.VERSION` makes its bake stale**: run `bake_creatures.gd [-- only=id,id]`.

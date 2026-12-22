@@ -79,10 +79,19 @@ func _run() -> void:
 	# `stage`: a species this region has no lair of, in the first place of the open country level enough for its size.
 	for sp: String in _stage:
 		var room := LairDress.ring_m(DungeonBestiary.creature_of(sp))
-		for pl: Dictionary in plans:
-			if not bool(pl.night_only) and wm._fits(world.region.design, pl.at as Vector2, "open", room) and not pl.has("staged"):
-				pl.merge({"species": sp, "lair": "roost", "n": 1, "size": "huge", "staged": true}, true)
-				break
+		var put := false
+		for cz in range(-n * 3, n * 3):
+			for cx in range(-n * 3, n * 3):
+				var at := Vector2(cx, cz) * cell / 3.0 + Vector2(17.0, 23.0)
+				var id := WildMonsters.cell_id(floori(at.x / cell), floori(at.y / cell))
+				if put or plans.any(func(q: Dictionary) -> bool: return int(q.id) == id and q.has("staged")) or not wm._fits(world.region.design, at, "open", room):
+					continue
+				put = true
+				plans = plans.filter(func(q: Dictionary) -> bool: return int(q.id) != id)
+				var made := {"species": sp, "lair": "roost", "at": at, "n": 1, "size": "huge", "night_only": false, "id": id, "staged": true}
+				wm.plans[id] = made
+				plans.push_front(made)
+		print("wild_frames: staged %s %s" % [sp, put])
 	var rows: Array = []
 	var seen := {}
 	for pl: Dictionary in plans:

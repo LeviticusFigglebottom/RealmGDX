@@ -5,9 +5,18 @@ extends MultiMeshInstance3D
 ## body of its own and never stands between a hero and the beast. The same at every visit.
 
 const FROM_M := 8.0                    # a beast this long keeps a roost; smaller ones have their lairs' own ground
-const PIECES := 150
+const PIECES := 114
+
+static var _colors: Dictionary = {}
 
 var laid: Array = []
+
+
+## A colour of the lairs, from data/monsters/wilds.json.
+static func color_of(what: String) -> Color:
+	if _colors.is_empty():
+		_colors = (DataRoot.load_json("monsters/wilds.json") as Dictionary).get("colors", {})
+	return Color(String(_colors.get(what, "white")))
 
 
 static func wanted(creature: String) -> bool:
@@ -32,6 +41,7 @@ static func make(world: Object, at: Vector3, creature: String, p_seed: int, coat
 	body.rings = 0
 	var m := StandardMaterial3D.new()
 	m.vertex_color_use_as_albedo = true
+	m.vertex_color_is_srgb = true
 	m.roughness = 0.95
 	body.material = m
 	var mm := MultiMesh.new()
@@ -58,28 +68,29 @@ static func lay_out(world: Object, at: Vector3, creature: String, p_seed: int, c
 	var burns := false                                     # one with fire in it chars what it breaks
 	for k: Variant in (CreatureLibrary.spec_of(creature).get("mats", {}) as Dictionary):
 		burns = burns or String(k) == "glowin"
-	var wood := Color("#241d19") if burns else Color("#6b563d")
+	var wood := color_of("charred") if burns else color_of("wood")
 	var r := ring_m(creature)
 	# trunks, torn up and pushed out into a ring, lying along it, with one way in
 	var way := cur.next_range(0.0, TAU)
 	for i in 26:
 		var a := way + 0.35 + (TAU - 0.7) * (float(i) + cur.next_range(-0.3, 0.3)) / 26.0
 		var p := Vector2(cos(a), sin(a)) * (r + cur.next_range(-0.9, 0.9))
-		_lay(out, world, at, p, -a + cur.next_range(-0.35, 0.35), cur.next_range(2.2, 4.6), cur.next_range(0.22, 0.42), cur.next_range(-0.08, 0.08), wood.lerp(Color("#8d7a5a"), cur.next_range(0.0, 0.25)))
+		_lay(out, world, at, p, -a + cur.next_range(-0.35, 0.35), cur.next_range(2.2, 4.6), cur.next_range(0.22, 0.42), cur.next_range(-0.08, 0.08), wood.lerp(color_of("wood_dry"), cur.next_range(0.0, 0.25)))
 	# two carcasses inside: a spine, and ribs that stand out of the ground
 	for k in 2:
 		var a := way + PI * 0.6 + k * 1.9
 		var c := Vector2(cos(a), sin(a)) * r * 0.66
 		var along := a + 1.2 + k
-		_lay(out, world, at, c, along, 2.6, 0.16, 0.0, Color("#cfc4a8"))
+		_lay(out, world, at, c, along, 2.6, 0.16, 0.0, color_of("spine"))
 		for i in 6:
 			var o := Vector2(sin(along), cos(along)) * (float(i) - 2.5) * 0.4
 			for side: float in [-1.0, 1.0]:
 				_rib(out, world, at, c + o, along, side, 0.75 - absf(float(i) - 2.5) * 0.1)
 	while out.size() < PIECES - 34:                                 # gnawed bones, anyhow
 		var a := cur.next_range(0.0, TAU)
-		var q := cur.next_range(0.25, 1.05) * r
-		_lay(out, world, at, Vector2(cos(a), sin(a)) * q, cur.next_range(0.0, TAU), cur.next_range(0.25, 0.8), cur.next_range(0.05, 0.1), 0.0, Color("#d8cdb2").darkened(cur.next_range(0.0, 0.25)))
+		var q := cur.next_range(0.45, 0.9) * r
+		a = way + PI * 0.6 + (0.0 if cur.next_f01() < 0.5 else 1.9) + (a - PI) * 0.22      # most of them by the carcasses
+		_lay(out, world, at, Vector2(cos(a), sin(a)) * q, cur.next_range(0.0, TAU), cur.next_range(0.2, 0.55), cur.next_range(0.08, 0.15), 0.0, color_of("bone").darkened(cur.next_range(0.0, 0.35)))
 	var hide := _hide_of(creature, coat)
 	while out.size() < PIECES:                                      # shed scales, flat, and its own colour
 		var a := cur.next_range(0.0, TAU)
@@ -101,7 +112,7 @@ static func _hide_of(creature: String, coat: int) -> Color:
 	for m: String in ["coat", "skin", "scale"]:
 		if own.get(m) is String:
 			return Color(String(own[m]))
-	return Color("#7a6a52")
+	return color_of("hide")
 
 
 ## A length lying on the ground between its two ends, half sunk in it.
@@ -117,7 +128,7 @@ static func _lay(out: Array, world: Object, at: Vector3, p: Vector2, turn: float
 static func _rib(out: Array, world: Object, at: Vector3, p: Vector2, along: float, side: float, h: float) -> void:
 	var off := Vector3(cos(along), 0.0, -sin(along)) * side
 	var foot := Vector3(p.x, float(world.call(&"ground_y_at", at.x + p.x, at.z + p.y)) - at.y, p.y) + off * 0.28
-	out.append([_between(foot, foot + off * 0.16 + Vector3.UP * h, 0.07), Color("#d2c7ab")])
+	out.append([_between(foot, foot + off * 0.16 + Vector3.UP * h, 0.09), color_of("rib")])
 
 
 static func _between(a: Vector3, b: Vector3, thick: float) -> Transform3D:

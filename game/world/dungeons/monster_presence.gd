@@ -69,7 +69,7 @@ func feel(uid: int, creature: String, clip: String, phase: float, at: Vector3, y
 		if due <= 0.0 and base != "dead":
 			due = LEAF_EVERY_S * _rng.randf_range(0.5, 1.5)
 			leaves += 1
-			var tint := (kind.leaf as Color).lerp(Color(0.55, 0.38, 0.14), _rng.randf() * 0.6)
+			var tint := (kind.leaf as Color).lerp(LairDress.color_of("leaf_old"), _rng.randf() * 0.6)
 			_grain(at + Vector3(_rng.randf_range(-0.2, 0.2) * h, h * _rng.randf_range(0.6, 0.95), _rng.randf_range(-0.2, 0.2) * h), Vector3(_rng.randf_range(-0.4, 0.4), -0.2, _rng.randf_range(-0.4, 0.4)), 5.0, 0.06, tint, at.y, true)
 	_seen[uid] = {"clip": clip, "phase": phase, "foot": foot, "due": due}
 
@@ -93,7 +93,7 @@ func _thud(at: Vector3, much: float, h: float, ears: Array) -> void:
 	for i in int(6.0 + 18.0 * much):
 		var ang := _rng.randf_range(0.0, TAU)
 		var out := Vector3(cos(ang), 0.0, sin(ang))
-		_grain(at + out * h * 0.05 + Vector3.UP * 0.04, (out * _rng.randf_range(0.5, 1.8) + Vector3.UP * _rng.randf_range(0.4, 1.4)) * (0.6 + much), 0.8, _rng.randf_range(0.03, 0.07) * (0.7 + much), Color(0.44, 0.39, 0.31), at.y, false)
+		_grain(at + out * h * 0.05 + Vector3.UP * 0.04, (out * _rng.randf_range(0.5, 1.8) + Vector3.UP * _rng.randf_range(0.4, 1.4)) * (0.6 + much), 0.8, _rng.randf_range(0.03, 0.07) * (0.7 + much), LairDress.color_of("dust"), at.y, false)
 
 
 func _grain(at: Vector3, v: Vector3, life: float, size: float, tint: Color, ground: float, leaf: bool) -> void:
@@ -150,6 +150,7 @@ func _make() -> void:
 	box.size = Vector3.ONE
 	var m := StandardMaterial3D.new()
 	m.vertex_color_use_as_albedo = true
+	m.vertex_color_is_srgb = true
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.roughness = 1.0
 	box.material = m
