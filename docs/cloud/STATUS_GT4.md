@@ -77,3 +77,4 @@ GT, GT2: (16:35 UTC note about nature_final and 142725_look: settled.)
 - 2026-12-22 23:09 UTC: **for the lead: no foe found whom blows do not hurt (RES_1222_230120_weapons-foes.md); P6B-08 is a rock before the muzzle on the new home land, a fault of the test's place.** GT4 takes 230810_weapons-staffhead, first of all.
 - 2026-12-22 23:12 UTC: GT3: your line of 23:04 read. The five others of 225652 are struck here (home_land had ended: 6 red, in the RES). GT4 takes the seven of 220425 on 924cbb6b, after 230810 (playtest).
 - 2026-12-22 23:15 UTC: GT4 takes 231321_weapons-barefoes, first of all; P6B-08 is green on fix-yard-rows ee94b224.
+- 2026-12-22 23:20 UTC: **for the lead, a correction: foes in the barrow could be unhurt by aimed bolts (1c3be55e: a spider and a goblin, 5 bolts each); claude/fix-bare-foes d2b392cd cures it, 8 of 8 hurt by bolt and cut.** GT4's word of 23:09 held for the valley only.

@@ -1,7 +1,20 @@
-# Result 1222_231321_weapons-barefoes (part, 23:19 UTC)
+# Result 1222_231321_weapons-barefoes (part, 23:20 UTC)
 - branch: claude/fix-bare-foes @ d2b392cd, its parent 1c3be55e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
-- 3 pass, 0 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 1 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
+- 3 pass, 2 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 3 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
 
+**The repair holds: with it every foe of the barrow is hurt by the bolt and by the cut (EF4, EF5 green, 8 of 8 each). Its parent fails both.**
+
+| line | parent 1c3be55e | with the repair d2b392cd |
+|---|---|---|
+| EF1 bolt, valley | red: hart, buck | red: hart, buck |
+| EF2 cut, valley | green | green |
+| EF3 planted | green | green |
+| EF4 bolt, barrow | **red: giant_spider_5 and goblin_tribe_8 unhurt after 5 bolts each** | **green, 8 of 8** |
+| EF5 cut, barrow | red: skeleton_1 unhurt after 5 cuts | green, 8 of 8 |
+
+- One run a tree; the foes move, so the numbers differ from run to run. EF4 red on the parent is the planted fault you expected.
+- EF1 is the two stags again, see RES_1222_230810_weapons-staffhead.md: the hart stands behind a plant, the bolts at the buck strike nothing.
+- measure_flora_shots, in short: `thicket` and `deadfall` stop shots where nothing is drawn on every ray (100 %), `briar` on 84 %, `oak_young` 72 %, `hazel` 62 %, `hawthorn` 58 %, `holly` 51 %, `apple_wild` 50 %.
 - `test_ws8b_projectiles` does not exist; the nearest, `test_ws8b_ranged_spells`, was run.
 
 every_foe_REPAIRED, every line from "foes:" on:
@@ -43,6 +56,40 @@ foes: ["bandit_skirmisher", "bandit_cleaver", "bandit_marksman", "wolf_alpha", "
     barrow_skeleton_1 bolt try 1: hp 64.0 -> 26.0, he (8175.1, 1.5, -2.192873) lurk false, me (8176.621, 1.5, -3.545166), wall 0.6 m behind
     barrow_skeleton_2 bolt try 1: hp 64.0 -> 26.3, he (8181.635, 1.5, -14.56617) lurk false, me (8180.128, 1.5, -13.75258), wall 2.5 m behind
     barrow_skeleton_3 bolt try 1: hp 64.0 -> 26.3, he (8177.221, 1.5, -12.35985) lurk false, me (8175.217, 1.5, -11.96934), wall 1.1 m behind
+    barrow_giant_spider_4 bolt try 1: hp 90.0 -> 37.4, he (8192.439, 2.5, 12.75507) lurk false, me (8194.183, 2.5, 13.37592), wall 5.3 m behind
+    barrow_giant_spider_5 bolt try 1: hp 90.0 -> 90.0, he (8192.723, 2.5, 15.20152) lurk false, me (8192.861, 2.5, 13.2548), wall 4.0 m behind
+    barrow_giant_spider_5 bolt try 2: hp 90.0 -> 90.0, he (8192.723, 2.5, 15.20152) lurk false, me (8192.75, 2.5, 13.33055), wall 3.6 m behind
+    barrow_giant_spider_5 bolt try 3: hp 90.0 -> 34.4, he (8192.581, 2.5, 15.37045) lurk false, me (8192.763, 2.5, 13.33564), wall 3.6 m behind
+    barrow_goblin_tribe_6 bolt try 1: hp 60.0 -> 60.0, he (8172.67, 2.5, 10.02507) lurk false, me (8174.321, 2.50943, 10.13135), wall 0.8 m behind
+    barrow_goblin_tribe_6 bolt try 2: hp 60.0 -> 30.8, he (8172.649, 2.5, 9.921213) lurk false, me (8174.331, 2.5, 10.4387), wall 1.0 m behind
+    barrow_goblin_tribe_7 bolt try 1: hp 60.0 -> 30.9, he (8181.666, 2.5, 19.31804) lurk false, me (8181.875, 2.5, 17.8125), wall 0.8 m behind
+    barrow_goblin_tribe_8 bolt try 1: hp 60.0 -> 31.0, he (8182.719, 2.5, 14.05408) lurk false, me (8181.688, 2.5, 12.9375), wall 1.4 m behind
+  no open side: []
+  [PASS] EF4 the bolt takes health from the barrow's foes: { "barrow_skeleton_1": 38.0, "barrow_skeleton_2": 37.7, "barrow_skeleton_3": 37.7, "barrow_giant_spider_4": 52.6, "barrow_giant_spider_5": 55.6, "barrow_goblin_tribe_6": 29.2, "barrow_goblin_tribe_7": 29.1, "barrow_goblin_tribe_8": 29.0 }, 5 of them before a wall
+    barrow_skeleton_1 cut try 1: hp 64.0 -> 54.3, he (8179.62, 1.75, 5.997095) lurk false, me (8178.712, 1.5, 4.850595), wall 0.5 m behind
+    barrow_skeleton_2 cut try 1: hp 64.0 -> 64.0, he (8179.629, 2.0, 6.237015) lurk false, me (8178.663, 2.509477, 7.31408), wall 0.8 m behind
+    barrow_skeleton_2 cut try 2: hp 64.0 -> 64.0, he (8179.57, 1.5, 5.424067) lurk false, me (8178.471, 2.00964, 6.274655), wall 0.5 m behind
+    barrow_skeleton_2 cut try 3: hp 64.0 -> 64.0, he (8179.551, 1.5, 4.96464) lurk false, me (8178.33, 1.5, 5.439627), wall 0.6 m behind
+    barrow_skeleton_2 cut try 4: hp 64.0 -> 48.9, he (8180.063, 1.5, 4.026148) lurk false, me (8178.614, 1.508498, 4.699694), wall 0.6 m behind
+    barrow_skeleton_3 cut try 1: hp 64.0 -> 64.0, he (8177.008, 1.5, 3.885067) lurk false, me (8177.25, 1.50927, 2.56243), wall 1.3 m behind
+    barrow_skeleton_3 cut try 2: hp 64.0 -> 53.8, he (8177.301, 1.5, 4.349878) lurk false, me (8177.25, 1.508269, 2.893269), wall 0.6 m behind
+    barrow_giant_spider_4 cut try 1: hp 90.0 -> 90.0, he (8177.286, 2.0, 6.309431) lurk false, me (8178.471, 1.508607, 5.175422), wall 0.6 m behind
+    barrow_giant_spider_4 cut try 2: hp 90.0 -> 68.4, he (8177.285, 2.5, 7.316061) lurk false, me (8178.447, 2.009182, 6.160353), wall 0.4 m behind
+    barrow_giant_spider_5 cut try 1: hp 90.0 -> 90.0, he (8179.899, 2.5, 8.562431) lurk false, me (8178.17, 2.5, 8.158282), wall 1.3 m behind
+    barrow_giant_spider_5 cut try 2: hp 90.0 -> 75.4, he (8179.904, 2.5, 8.531443) lurk false, me (8179.109, 2.5, 9.30884), wall 0.4 m behind
+    barrow_goblin_tribe_6 cut try 1: hp 60.0 -> 60.0, he (8179.46, 1.5, 4.343168) lurk false, me (8178.461, 2.245826, 6.476795), wall 0.5 m behind
+    barrow_goblin_tribe_6 cut try 2: hp 60.0 -> 38.4, he (8179.337, 1.5, 5.759388) lurk false, me (8178.937, 1.509113, 4.13986), wall 0.7 m behind
+    barrow_goblin_tribe_7 cut try 1: hp 60.0 -> 46.1, he (8179.646, 1.5, 5.285324) lurk false, me (8178.796, 2.507936, 6.908817), wall 0.6 m behind
+    barrow_goblin_tribe_8 cut try 1: hp 60.0 -> 60.0, he (8177.953, 2.0, 6.528429) lurk false, me (8178.703, 1.509411, 4.265049), wall 1.4 m behind
+    barrow_goblin_tribe_8 cut try 2: hp 60.0 -> 60.0, he (8177.314, 2.25, 6.636511) lurk false, me (8178.677, 2.009654, 6.274659), wall 1.1 m behind
+    barrow_goblin_tribe_8 cut try 3: hp 60.0 -> 60.0, he (8177.35, 2.25, 6.754034) lurk false, me (8178.597, 2.258528, 6.568733), wall 0.4 m behind
+    barrow_goblin_tribe_8 cut try 4: hp 60.0 -> 60.0, he (8177.319, 2.5, 7.266016) lurk false, me (8178.315, 2.008284, 6.26708), wall 0.5 m behind
+    barrow_goblin_tribe_8 cut try 5: hp 60.0 -> 46.1, he (8177.285, 2.5, 7.408857) lurk false, me (8178.186, 2.500089, 6.864503), wall 0.4 m behind
+  no open side: []
+  [PASS] EF5 the cut takes health from the barrow's foes: { "barrow_skeleton_1": 9.7, "barrow_skeleton_2": 15.1, "barrow_skeleton_3": 10.2, "barrow_giant_spider_4": 21.6, "barrow_giant_spider_5": 14.6, "barrow_goblin_tribe_6": 21.6, "barrow_goblin_tribe_7": 13.9, "barrow_goblin_tribe_8": 13.9 }, 8 of them before a wall
+SUMMARY: 5/6 PASS, 1 FAIL
+WARNING: 122 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
 ```
 
 every_foe_PARENT, every line from "foes:" on:
@@ -61,6 +108,77 @@ foes: ["bandit_skirmisher", "bandit_cleaver", "bandit_marksman", "wolf_alpha", "
     stag_hart bolt try 4: hp 42.0 -> 42.0, state fleeing, he (150.0, 7.5, 98.0), me (150.0, 7.500195, 103.0), met { "position": (150.341, 8.602685, 100.1601), "normal": (0.029816, 0.0, 0.999555), "collider": Flora_3_2:<StaticBody3D#988798784021>, "damage": 29.0, "armor_pierce": 0.3, "impact_material": "stone", "is_headshot": false, "variant": "spell_bolt", "speed_mps": 34.0077323913574, "shooter_id": 1001, "element": "fire", "dir": (0.19544, -0.097772, -0.97583) }
     stag_buck bolt try 1: hp 36.0 -> 36.0, state fleeing, he (168.0, 9.5, 114.0), me (168.0, 9.500196, 119.0), met {  }
     stag_buck bolt try 2: hp 36.0 -> 36.0, state fleeing, he (168.0, 9.5, 114.0), me (168.0, 9.500196, 119.0), met {  }
+    stag_buck bolt try 3: hp 36.0 -> 36.0, state fleeing, he (168.0, 9.5, 114.0), me (168.0, 9.500196, 119.0), met {  }
+    stag_buck bolt try 4: hp 36.0 -> 36.0, state fleeing, he (168.0, 9.5, 114.0), me (168.0, 9.500196, 119.0), met {  }
+    stag_yearling bolt try 1: hp 36.0 -> 6.8, state fleeing, he (148.0, 8.5, 122.0), me (149.9134, 9.000196, 126.6194), met { "position": (148.2026, 9.324933, 122.3088), "normal": (0.506635, 0.0, 0.862161), "collider": HitBody_stag_yearling:<StaticBody3D#1018746115461>, "damage": 29.2, "armor_pierce": 0.3, "impact_material": "flesh", "is_headshot": false, "variant": "spell_bolt", "speed_mps": 34.0386810302734, "shooter_id": 1001, "element": "fire", "dir": (-0.333063, -0.243954, -0.910799) }
+  [FAIL] EF1 the bolt takes health from every foe: { "bandit_skirmisher": 26.1, "bandit_cleaver": 23.8, "bandit_marksman": 28.7, "wolf_alpha": 38.0, "wolf_stalker": 37.9, "wolf_runner": 37.9, "stag_hart": 0.0, "stag_buck": 0.0, "stag_yearling": 29.2 } UNHURT ["stag_hart", "stag_buck"]
+    bandit_skirmisher cut try 1: hp 85.0 -> 73.0, state chase, he (-42.58075, 20.5, 164.1733), me (-42.26496, 20.50879, 165.9494), met {  }
+    bandit_cleaver cut try 1: hp 130.0 -> 118.8, state chase, he (-35.76076, 20.5, 171.8546), me (-34.60836, 20.51495, 173.6129), met {  }
+    bandit_marksman cut try 1: hp 60.0 -> 60.0, state chase, he (-48.0, 20.5, 176.4723), me (-48.0, 20.5002, 178.1835), met {  }
+    bandit_marksman cut try 2: hp 60.0 -> 60.0, state chase, he (-48.00001, 20.5, 173.5949), me (-47.99983, 20.5094, 177.3181), met {  }
+    bandit_marksman cut try 3: hp 60.0 -> 46.8, state recover, he (-48.01639, 20.5, 173.6394), me (-48.00001, 20.5002, 174.766), met {  }
+    wolf_alpha cut try 1: hp 58.0 -> 30.3, state circle, he (110.3591, 7.0, 138.0169), me (110.2119, 7.008707, 139.5523), met {  }
+    wolf_stalker cut try 1: hp 46.0 -> 46.0, state circle, he (105.4428, 6.25, 136.7131), me (105.5728, 6.25923, 140.5254), met {  }
+    wolf_stalker cut try 2: hp 46.0 -> 46.0, state circle, he (108.1747, 6.75, 135.5103), me (105.8379, 6.351196, 137.6329), met {  }
+    wolf_stalker cut try 3: hp 46.0 -> 18.3, state return, he (110.9003, 7.0, 138.1499), me (108.2485, 6.759237, 136.6725), met {  }
+    wolf_runner cut try 1: hp 46.0 -> 28.2, state circle, he (107.3716, 6.25, 140.6497), me (105.1832, 6.188637, 141.9091), met {  }
+    stag_hart cut try 1: hp 42.0 -> 42.0, state fleeing, he (150.0, 7.5, 64.41945), me (149.9805, 7.533916, 65.80742), met {  }
+    stag_hart cut try 2: hp 42.0 -> 12.7, state fleeing, he (150.0, 7.5, 64.41945), me (149.9969, 7.541208, 65.55107), met {  }
+    stag_buck cut try 1: hp 36.0 -> 0.0, state defeated, he (168.0, 8.75, 77.44946), me (168.0001, 8.759351, 78.58104), met {  }
+    stag_yearling cut try 1: hp 36.0 -> 8.3, state fleeing, he (133.8951, 6.25, 87.95512), me (133.8952, 6.258468, 89.08681), met {  }
+  [PASS] EF2 the cut takes health from every foe: { "bandit_skirmisher": 12.0, "bandit_cleaver": 11.2, "bandit_marksman": 13.2, "wolf_alpha": 27.7, "wolf_stalker": 27.7, "wolf_runner": 17.8, "stag_hart": 29.3, "stag_buck": 36.0, "stag_yearling": 27.7 }
+  no open side: []
+    bandit_skirmisher bolt try 1: hp 85.0 -> 85.0, state chase, he (-41.78691, 20.5, 165.7944), me (-38.87242, 20.5002, 168.4325), met { "position": (-42.15926, 21.62165, 165.1573), "normal": (0.690843, 0.0, 0.723005), "collider": HitBody_bandit_skirmisher:<StaticBody3D#1012890866774>, "damage": 29.0, "armor_pierce": 0.3, "impact_material": "flesh", "is_headshot": false, "variant": "spell_bolt", "speed_mps": 34.0079765319824, "shooter_id": 1001, "element": "fire", "dir": (-0.68991, -0.05221, -0.72201) }
+    bandit_skirmisher bolt try 2: hp 85.0 -> 85.0, state windup, he (-39.33584, 20.5, 168.2456), me (-38.25138, 20.5002, 169.3299), met { "position": (-43.73331, 20.5, 162.9154), "normal": (0.0, 1.0, 0.0), "collider": ValleyTerrainCollision:<StaticBody3D#943919729582>, "damage": 29.0, "armor_pierce": 0.3, "impact_material": "stone", "is_headshot": false, "variant": "spell_bolt", "speed_mps": 34.0466156005859, "shooter_id": 1001, "element": "fire", "dir": (-0.621571, -0.170483, -0.764582) }
+    bandit_skirmisher bolt try 3: hp 85.0 -> 85.0, state staggered, he (-39.33584, 20.5, 168.1255), me (-39.33584, 20.50021, 173.2456), met { "position": (-39.34525, 21.62288, 168.9054), "normal": (-0.026135, 0.0, 0.999658), "collider": HitBody_bandit_skirmisher:<StaticBody3D#1012890866774>, "damage": 29.0, "armor_pierce": 0.3, "impact_material": "flesh", "is_headshot": false, "variant": "spell_bolt", "speed_mps": 34.0074768066406, "shooter_id": 1001, "element": "fire", "dir": (0.026099, -0.055431, -0.998121) }
+    bandit_skirmisher bolt try 4: hp 85.0 -> 85.0, state staggered, he (-39.28613, 20.5, 167.8149), me (-39.33584, 20.50021, 173.1255), met { "position": (-39.34644, 21.62704, 168.5899), "normal": (-0.167531, 0.0, 0.985867), "collider": HitBody_bandit_skirmisher:<StaticBody3D#1012890866774>, "damage": 29.1, "armor_pierce": 0.3, "impact_material": "flesh", "is_headshot": false, "variant": "spell_bolt", "speed_mps": 34.0069389343262, "shooter_id": 1001, "element": "fire", "dir": (0.022786, -0.051627, -0.998406) }
+  [PASS] EF3 planted: bandit_skirmisher, given his health back, is told apart
+  [PASS] EF4 down in the barrow, 8 foes
+    barrow_skeleton_1 bolt try 1: hp 64.0 -> 26.3, he (8175.158, 1.5, -2.097433) lurk false, me (8176.614, 1.5, -3.550729), wall 0.6 m behind
+    barrow_skeleton_2 bolt try 1: hp 64.0 -> 26.3, he (8181.612, 1.5, -14.62749) lurk false, me (8180.129, 1.5, -13.75339), wall 2.5 m behind
+    barrow_skeleton_3 bolt try 1: hp 64.0 -> 26.3, he (8177.218, 1.5, -12.47965) lurk false, me (8175.224, 1.5, -11.96074), wall 1.1 m behind
+    barrow_giant_spider_4 bolt try 1: hp 90.0 -> 90.0, he (8192.562, 4.2, 12.9375) lurk true, me (8194.181, 2.5, 13.37677), wall 5.3 m behind
+    barrow_giant_spider_4 bolt try 2: hp 90.0 -> 90.0, he (8192.562, 2.5, 12.9375) lurk false, me (8194.188, 2.5, 13.375), wall 5.3 m behind
+    barrow_giant_spider_4 bolt try 3: hp 90.0 -> 90.0, he (8192.562, 2.5, 12.9375) lurk false, me (8194.351, 2.5, 13.41906), wall 5.3 m behind
+    barrow_giant_spider_4 bolt try 4: hp 90.0 -> 90.0, he (8192.562, 2.5, 12.9375) lurk false, me (8194.351, 2.5, 13.41906), wall 5.3 m behind
+    barrow_giant_spider_4 bolt try 5: hp 90.0 -> 34.4, he (8192.349, 2.5, 12.88643) lurk false, me (8194.321, 2.5, 13.41063), wall 5.3 m behind
+    barrow_giant_spider_5 bolt try 1: hp 90.0 -> 90.0, he (8192.75, 4.2, 14.8125) lurk true, me (8192.766, 2.5, 13.12913), wall 4.0 m behind
+    barrow_giant_spider_5 bolt try 2: hp 90.0 -> 90.0, he (8192.75, 4.2, 14.8125) lurk true, me (8192.896, 2.5, 13.21074), wall 4.0 m behind
+    barrow_giant_spider_5 bolt try 3: hp 90.0 -> 90.0, he (8192.75, 4.2, 14.8125) lurk true, me (8192.896, 2.5, 13.21073), wall 4.0 m behind
+    barrow_giant_spider_5 bolt try 4: hp 90.0 -> 90.0, he (8192.747, 2.5, 15.20246) lurk false, me (8192.81, 2.5, 13.1598), wall 4.0 m behind
+    barrow_giant_spider_5 bolt try 5: hp 90.0 -> 90.0, he (8192.736, 2.5, 15.54062) lurk false, me (8192.822, 2.5, 13.54247), wall 3.6 m behind
+    barrow_goblin_tribe_6 bolt try 1: hp 60.0 -> 30.9, he (8172.676, 2.5, 10.28753) lurk false, me (8174.334, 2.509437, 10.1094), wall 0.8 m behind
+    barrow_goblin_tribe_7 bolt try 1: hp 60.0 -> 31.0, he (8182.039, 2.5, 19.32364) lurk false, me (8181.875, 2.5, 17.69622), wall 0.8 m behind
+    barrow_goblin_tribe_8 bolt try 1: hp 60.0 -> 60.0, he (8186.687, 2.5, 14.58497) lurk false, me (8187.33, 2.5, 12.84883), wall 0.6 m behind
+    barrow_goblin_tribe_8 bolt try 2: hp 60.0 -> 60.0, he (8186.409, 2.5, 14.61756) lurk false, me (8187.014, 2.5, 12.94479), wall 0.6 m behind
+    barrow_goblin_tribe_8 bolt try 3: hp 60.0 -> 60.0, he (8185.902, 2.5, 14.17468) lurk false, me (8187.238, 2.5, 13.28336), wall 0.4 m behind
+    barrow_goblin_tribe_8 bolt try 4: hp 60.0 -> 60.0, he (8186.732, 2.5, 14.619) lurk false, me (8186.282, 2.5, 12.59518), wall 0.5 m behind
+    barrow_goblin_tribe_8 bolt try 5: hp 60.0 -> 60.0, he (8186.279, 2.5, 14.26067) lurk false, me (8187.188, 2.5, 13.0), wall 0.5 m behind
+  no open side: []
+  [FAIL] EF4 the bolt takes health from the barrow's foes: { "barrow_skeleton_1": 37.7, "barrow_skeleton_2": 37.7, "barrow_skeleton_3": 37.7, "barrow_giant_spider_4": 55.6, "barrow_giant_spider_5": 0.0, "barrow_goblin_tribe_6": 29.1, "barrow_goblin_tribe_7": 29.0, "barrow_goblin_tribe_8": 0.0 }, 5 of them before a wall UNHURT ["barrow_giant_spider_5", "barrow_goblin_tribe_8"]
+    barrow_skeleton_1 cut try 1: hp 64.0 -> 64.0, he (8187.902, 2.5, 12.93597) lurk false, me (8189.852, 2.5, 13.14886), wall 2.2 m behind
+    barrow_skeleton_1 cut try 2: hp 64.0 -> 64.0, he (8187.538, 2.5, 12.61993) lurk false, me (8188.482, 2.5, 13.81789), wall 1.3 m behind
+    barrow_skeleton_1 cut try 3: hp 64.0 -> 64.0, he (8187.539, 2.5, 12.6291) lurk false, me (8188.014, 2.5, 13.91108), wall 0.8 m behind
+    barrow_skeleton_1 cut try 4: hp 64.0 -> 64.0, he (8186.471, 2.5, 12.36484) lurk false, me (8187.664, 2.5, 13.20733), wall 0.8 m behind
+    barrow_skeleton_1 cut try 5: hp 64.0 -> 64.0, he (8186.399, 2.5, 12.35587) lurk false, me (8187.371, 2.5, 13.24338), wall 0.4 m behind
+    barrow_skeleton_2 cut try 1: hp 64.0 -> 48.9, he (8188.244, 2.5, 11.25415) lurk false, me (8189.424, 2.5, 11.25034), wall 0.8 m behind
+    barrow_skeleton_3 cut try 1: hp 64.0 -> 64.0, he (8189.011, 2.5, 13.08304) lurk false, me (8189.72, 2.508959, 13.84897), wall 2.5 m behind
+    barrow_skeleton_3 cut try 2: hp 64.0 -> 43.5, he (8188.591, 2.5, 12.28753) lurk false, me (8189.806, 2.5, 13.81282), wall 2.2 m behind
+    barrow_giant_spider_4 cut try 1: hp 90.0 -> 90.0, he (8186.433, 2.5, 14.65482) lurk false, me (8187.158, 2.5, 13.74905), wall 0.4 m behind
+    barrow_giant_spider_4 cut try 2: hp 90.0 -> 68.4, he (8186.406, 2.5, 14.65566) lurk false, me (8187.048, 2.508382, 13.96974), wall 0.4 m behind
+    barrow_giant_spider_5 cut try 1: hp 90.0 -> 76.1, he (8188.394, 2.5, 15.35633) lurk false, me (8189.145, 2.509116, 15.66185), wall 0.9 m behind
+    barrow_goblin_tribe_6 cut try 1: hp 60.0 -> 60.0, he (8186.427, 2.5, 14.52962) lurk false, me (8186.802, 2.5, 12.91388), wall 1.3 m behind
+    barrow_goblin_tribe_6 cut try 2: hp 60.0 -> 60.0, he (8185.736, 2.5, 14.19757) lurk false, me (8187.034, 2.5, 13.52142), wall 0.5 m behind
+    barrow_goblin_tribe_6 cut try 3: hp 60.0 -> 60.0, he (8185.041, 2.5, 14.39833) lurk false, me (8185.849, 2.508999, 13.07354), wall 0.5 m behind
+    barrow_goblin_tribe_6 cut try 4: hp 60.0 -> 60.0, he (8185.15, 2.5, 12.54875) lurk false, me (8184.453, 2.509436, 13.93474), wall 0.6 m behind
+    barrow_goblin_tribe_6 cut try 5: hp 60.0 -> 46.1, he (8184.984, 2.5, 12.29732) lurk false, me (8184.265, 2.508455, 13.0484), wall 0.4 m behind
+    barrow_goblin_tribe_7 cut try 1: hp 60.0 -> 45.4, he (8185.491, 2.5, 14.13807) lurk false, me (8186.745, 2.5, 13.77526), wall 0.7 m behind
+    barrow_goblin_tribe_8 cut try 1: hp 60.0 -> 38.4, he (8186.435, 2.5, 12.38634) lurk false, me (8186.822, 2.5, 13.12192), wall 0.4 m behind
+  no open side: []
+  [FAIL] EF5 the cut takes health from the barrow's foes: { "barrow_skeleton_1": 0.0, "barrow_skeleton_2": 15.1, "barrow_skeleton_3": 20.5, "barrow_giant_spider_4": 21.6, "barrow_giant_spider_5": 13.9, "barrow_goblin_tribe_6": 13.9, "barrow_goblin_tribe_7": 14.6, "barrow_goblin_tribe_8": 21.6 }, 7 of them before a wall UNHURT ["barrow_skeleton_1"]
+SUMMARY: 3/6 PASS, 3 FAIL
+WARNING: 122 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
 ```
 
 measure_flora_shots:
@@ -108,8 +226,19 @@ WARNING: 122 ObjectDB instances were leaked at exit (run with `--verbose` for de
 
 | suite | verdict | seconds | peak GB | notes |
 |---|---|---|---|---|
+| every_foe_PARENT | **FAIL** (exit 1) | 162 | 2.4 |  |
+| every_foe_REPAIRED | **FAIL** (exit 1) | 138 | 2.4 |  |
 | measure_flora_shots | PASS | 60 | 2.3 |  |
 | test_projectile_aim | PASS | 4 | 0.3 |  |
 | test_ws8b_ranged_spells | PASS | 24 | 0.7 |  |
 
-To come: every_foe_PARENT, every_foe_REPAIRED, test_overhaul_p6b_live_combat, test_yard_lessons_near
+```
+every_foe_PARENT
+  [FAIL] EF1 the bolt takes health from every foe: { "bandit_skirmisher": 26.1, "bandit_cleaver": 23.8, "bandit_marksman": 28.7, "wolf_alpha": 38.0, "wolf_stalker": 37.9, "wolf_runner": 37.9, "stag_hart": 0.0, "stag_buck": 0.0, "stag_yearling": 29.2 } UNHURT ["stag_hart", "stag_buck"]
+  [FAIL] EF4 the bolt takes health from the barrow's foes: { "barrow_skeleton_1": 37.7, "barrow_skeleton_2": 37.7, "barrow_skeleton_3": 37.7, "barrow_giant_spider_4": 55.6, "barrow_giant_spider_5": 0.0, "barrow_goblin_tribe_6": 29.1, "barrow_goblin_tribe_7": 29.0, "barrow_goblin_tribe_8": 0.0 }, 5 of them before a wall UNHURT ["barrow_giant_spider_5", "barrow_goblin_tribe_8"]
+  [FAIL] EF5 the cut takes health from the barrow's foes: { "barrow_skeleton_1": 0.0, "barrow_skeleton_2": 15.1, "barrow_skeleton_3": 20.5, "barrow_giant_spider_4": 21.6, "barrow_giant_spider_5": 13.9, "barrow_goblin_tribe_6": 13.9, "barrow_goblin_tribe_7": 14.6, "barrow_goblin_tribe_8": 21.6 }, 7 of them before a wall UNHURT ["barrow_skeleton_1"]
+every_foe_REPAIRED
+  [FAIL] EF1 the bolt takes health from every foe: { "bandit_skirmisher": 26.2, "bandit_cleaver": 24.1, "bandit_marksman": 27.2, "wolf_alpha": 37.9, "wolf_stalker": 37.9, "wolf_runner": 37.6, "stag_hart": 0.0, "stag_buck": 0.0, "stag_yearling": 29.1 } UNHURT ["stag_hart", "stag_buck"]
+```
+
+To come: test_overhaul_p6b_live_combat, test_yard_lessons_near
