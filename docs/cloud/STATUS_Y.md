@@ -5,7 +5,7 @@
 ### Branches (all pushed; never force-pushed)
 | Branch | Full sha | Base | State |
 |---|---|---|---|
-| `claude/cloud-y-country` | `0e5656d7b129cb1341ba7a1c1548032085e5f36b` | merge of `cloud-z-all` `fbef1350` (still its tip when this was written) | **READY. Merge this one branch**; it contains everything below and session 3's READY work |
+| `claude/cloud-y-country` | `372fed6664e88e92af40550b7e7444fb9e3046f4` (after `0e5656d7`, where the gates ran, only the count tool and COUNTRY.md changed) | merge of `cloud-z-all` `fbef1350` (still its tip when this was written) | **READY. Merge this one branch**; it contains everything below and session 3's READY work |
 | `claude/cloud-y-nests`, `claude/cloud-y-encsave` | `b30adf7b`, `e5629030` | `cloud-y-country` `e54691e4` | part branches, contained |
 | older `claude/cloud-y-*` | see the log | - | contained or merged in `cloud-z-all` |
 
@@ -13,7 +13,8 @@
 1. **Audit 2, all three places and the text slips.** The den, the wallow and the grotto change the pack, the purse, health, or who comes at you; a
    driven-off pack lies low for 10 days. Mills and barrow tell sentences, not state lines. `docs/cloud/y/PLACES.md` "After QA audit 2".
 2. **Density.** Uneven gaps, quiet after a find and after a town, 210 s of play between meetings, no kind of place twice in the country,
-   no words while running past. Y's own looks: one in 94-134 s at a sprint (three seeds); see "NOT proved". `COUNTRY.md` "second pass".
+   no words while running past. Y's own looks, measured on three seeds: one in 163-236 s at a walk (the aim), 94-134 s at a sprint. All looks
+   together (towns, tolls, carts included): 72-104 s at a walk, 51-68 s at a sprint, above the aim by number. `COUNTRY.md` "second pass".
 3. **Country dens and hunting grounds**, 3-5 a seed, about half off in the pages; 27 nest kinds and 22 grounds by biome.
 4. **The encounter before you is saved**, a running fight too. On the old code a load in mid-fight was booked as a win.
 5. A den near the road sends its own beasts (before: any beast of the land, and its raw id could reach the words).
@@ -34,8 +35,6 @@ Two tests were changed, not loosened: `test_wild_country_places` walks seed 5 (s
 thresholds as before; `test_wild_encounters_journey` may answer "wait" when beasts are drawn, which offer no talk.
 
 ### NOT proved
-- **The aim at a walk.** The count sprints. "One in 3-4 minutes at a walk" is reckoned from the speeds, not measured. All looks together (towns,
-  tolls, carts included) are one in 51-68 s at a sprint, above the aim by number; what is left over is mostly not the wild's.
 - WC3 (a country place hidden by a rise, live) and WC6 (the ten nature kinds) SKIP: no such spot on the route; `prod-nature` not merged.
 - Saving an encounter with the country on, or one that carries a villain's or a den's hook, was not walked.
 - No frames at all: everything here still needs the PC's eye.
@@ -44,7 +43,7 @@ thresholds as before; `test_wild_encounters_journey` may answer "wait" when beas
 - **Engine crash, 3 times in about 45 long runs** (`test_wild_places_change`, `test_wild_country_places`, the count on seed 13): "/root: caller
   thread can't call propagate_notification", signal 11, the same addresses each time (godot+4462bd1, +4465595, +4465822, +4dd3ca5). Each
   passed when run again. It is the trace other lanes report (STATUS_GT, GT2, N, MQ). No Y code runs on a worker; the cause was not looked for here.
-- The region's floor did not drop anybody in this session's final runs; session 3 saw it in about half. Not looked into.
+- The region's floor dropped nobody in the logs kept from this session; session 3 saw it in about half. Not looked into.
 - The two shrines at (88,-14): with Z (`cloud-z-fix-audit2`).
 
 ### Shared and PC-lane files touched (all function-scoped)
@@ -54,13 +53,12 @@ thresholds as before; `test_wild_encounters_journey` may answer "wait" when beas
 ### Next steps, in order (each with its "done when")
 1. When `prod-nature` is in `cloud-z-all`: run `test_wild_country_places` with fine flora on. Done when WC6 passes, and the count (`country_count.gd`)
    on three seeds is not denser than COUNTRY.md's last table.
-2. Measure the count at a walk. Done when the table has a measured walking row.
-3. Beast bodies in encounters and country dens (card fights now): needs a beast spawner outside the PC's combat file. **Blocked** on the PC monsters lane.
-4. A country journey over months: winter, famine, resettling (only in pure tests now).
+2. Beast bodies in encounters and country dens (card fights now): needs a beast spawner outside the PC's combat file. **Blocked** on the PC monsters lane.
+3. A country journey over months: winter, famine, resettling (only in pure tests now).
 
 ### Photo list and species for the PC
 Lists: `PLACES.md`, `ENCOUNTERS.md`, `VILLAINS.md`, `COUNTRY.md`. New, seed 11 old_empire: the wolf den after driving them off (112,147) at dusk; the grotto's ledge
-(-73,-155); with `REALM_REGION=1`, the elk stand by the road near (430,-140), and the wayside of seed 5 at (317,-15).
+(-73,-155); with `REALM_REGION=1`, the elk stand at (340,-245), and the wayside of seed 5 at (317,-15).
 Bodies wanted most: wolf, dire_boar, cave_bear, hedge_goblin, giant_spider, moor_hound, gloom_moth; then black_dog, barrow_wight, red_deer, elk, roe_deer.
 
 ### Decisions and why
