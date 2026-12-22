@@ -119,7 +119,7 @@ byte-equal, DS09): per slot `delve_marks`, shared `delve_falls`. Row in `docs/SA
   DS07 the reading; DS08 the defeat story keeps to outcomes, companion, captors, bounds, determinism; DS09 save marks
   and byte-equality; DS10 cries for help. Planted faults (PF): a health-only setting, an axis left the same, damage
   out of bounds, a shower of supplies, an unknown thing, a ladder out of order, a missing axis, missing theme words.
-- `game/world/dungeons/db/tests/test_delve_e2e.gd` (end to end, REALM_REGION=1, ~5 min): New Journey with "Lantern lit"
+- `game/world/dungeons/db/tests/test_delve_e2e.gd` (end to end, REALM_REGION=1, 22 checks, ~6 min): New Journey with "Lantern lit"
   set on the menu's schema model, the move keys to a mouth, the prompt's reading, the interact key down, the
   dwellers' wits and tells, the level's supplies, a fall in a fight (standing unguarded by a pack), the story, out by
   the mouth, the save and the town's talk, save -> title -> Continue.
@@ -142,6 +142,11 @@ Both are registered in `tools/ci/run_godot_headless_ci.ps1` and are the knob's `
 | `data/config/examples/gentle_storybook.json` | overrides | `lantern_lit` |
 
 ## Not done / open
+
+- Found on the way (not this lane's to fix): a loaded journey has no config overrides at all (`GameSession.config_overrides`
+  is set only by `create_world`; the load path never restores it), so every journey knob (`combat.difficulty`,
+  `combat.defeat_outcomes`, ...) falls back to its default after Continue. The delve setting is kept by its own
+  journey record (`journey.delve_setting`); the general fix belongs to the config/saves owner.
 
 - Companions and the war band do not fight underground (ValleyWarBand hides them below); the party scaling counts
   only players who go down together. When companions follow below, count them in `DelveLive.players_of`.
