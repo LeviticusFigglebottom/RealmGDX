@@ -1057,6 +1057,36 @@ func _veiled(title: String, line: String, place: String, job: Callable) -> void:
 	print("LOADING_CARD ", last_veiled_timings)
 
 
+func is_veiled() -> bool:
+	return _veiled_busy or _transitioning
+
+
+## A valley that builds itself anew (a journey or a quick load with the country off): `job` behind the card, which stays up until
+## the first frames after it are calm (one of 1.6 s follows the build). `done` is called when the card lifts.
+const CALM_FRAMES := 30
+const CALM_MS := 60.0
+const CALM_WAIT_MS := 5000
+
+func build_veiled(title: String, line: String, place: String, job: Callable, done: Callable) -> void:
+	await _veiled(title, line, place, _build_then_calm.bind(job))
+	if done.is_valid():
+		done.call()
+
+
+func _build_then_calm(job: Callable) -> void:
+	if not job.is_valid():
+		return                                # the valley went while the card was being drawn
+	job.call()
+	if DisplayServer.get_name() == "headless" or not is_inside_tree():
+		return
+	var until := Time.get_ticks_msec() + CALM_WAIT_MS
+	var calm := 0
+	while calm < CALM_FRAMES and Time.get_ticks_msec() < until:
+		var t := Time.get_ticks_usec()
+		await get_tree().process_frame
+		calm = calm + 1 if (Time.get_ticks_usec() - t) / 1000.0 < CALM_MS else 0
+
+
 ## Behind the card: waits until the plants the player will see first stand (at most ValleyWorld.PLANTS_WAIT_S), so the card
 ## never lifts off bare ground.
 func _ground_grown() -> void:
@@ -1084,7 +1114,8 @@ func leave_interior_veiled(opts: Dictionary = {}) -> void:
 	if _veiled_busy or _transitioning or active_interior.is_empty():
 		return
 	var place := String(active_journey.get("settlement_name", ""))
-	_veiled(place if place != "" else "The Living Valley", "The night air is cold after the warmth of the Flagon.", "",
+	_veiled(place if place != "" else "The Living Valley", "The room under the eaves smells of lavender and old rain." if bool(opts.get("to_room", false)) \
+			else "The night air is cold after the warmth of the Flagon.", "",
 		leave_interior.bind(opts))
 
 
@@ -1465,6 +1496,8 @@ func leave_interior(opts: Dictionary = {}) -> Dictionary:
 	var r := travel_to_realm(back if back != "" else SCENE_VALLEY, o)
 	if bool(r.get("ok", false)):
 		active_interior = {}
+		if bool(opts.get("to_room", false)) and active_world is LivingValley:
+			(active_world as LivingValley).action_rest_tavern()      # Marta's room, taken inside: he comes out in the morning
 	return r
 
 

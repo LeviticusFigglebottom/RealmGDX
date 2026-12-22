@@ -44,6 +44,16 @@
     "toast": "You take up your life as {name}. {duty}"
   },
   "journal_skip_action": "Set the guided road aside",
+  "pass_outcome": "The first evening went another way.",
+  "room": {
+    "ask": "Have you a room for the night?",
+    "offer": "Under the eaves. {rate} copper, and I'll have you up at {wake}. Mind the third stair; it has opinions.",
+    "take": "I'll take it ({rate} copper, wake at {wake})",
+    "not_now": "Not tonight",
+    "not_now_answer": "Suit yourself. It'll keep.",
+    "too_poor": "Under the eaves, {rate} copper. You've {have}, love. Come back when your purse is heavier.",
+    "nothing": "none"
+  },
   "skip_outcome": "Set aside: you already knew this road.",
   "finished_toast": {
     "complete": "The Road In is behind you. The valley is yours now, with all its roads and all its troubles.",
@@ -246,6 +256,7 @@
   "steps": [
     {
       "id": "arrival",
+      "evening": true,
       "place": "flagon",
       "eyebrow": "First evening · Belorgard",
       "title": "Dusk on the Meadow Road",
@@ -275,6 +286,7 @@
     },
     {
       "id": "welcome",
+      "evening": true,
       "place": "flagon",
       "eyebrow": "First evening · The Sunken Flagon",
       "title": "A Cup at the Sunken Flagon",
@@ -303,6 +315,7 @@
     },
     {
       "id": "rest",
+      "evening": true,
       "place": "flagon",
       "eyebrow": "First night · The Sunken Flagon",
       "title": "A Night Under the Flagon's Roof",
@@ -315,7 +328,7 @@
         "bow": "The road is in your legs. Marta has a room under the eaves with a window that looks north over the heather; you unstring the bow and hang it where you can reach it in the dark. Sleep. The valley will still be here at first light.",
         "hybrid": "The road is in your legs. Marta has a room under the eaves; the sword goes under the bed, the staff against the door, and you lie awake a while deciding which you trust more. Sleep. The valley will still be here at first light."
       },
-      "hint": "Rent the room and rest by the Flagon's door ({interact}), or sleep inside.",
+      "hint": "Ask Marta for the room, or rent it at the Flagon's door ({interact}).",
       "requires": {
         "default": {
           "rested": 1,
@@ -367,6 +380,7 @@
     },
     {
       "id": "yard",
+      "past_with": ["road", "barrow"],
       "place": "yard",
       "eyebrow": "First morning · Ser Aldric's yard",
       "title": "Ser Aldric's Yard",
@@ -476,6 +490,7 @@
     },
     {
       "id": "road",
+      "past_with": ["barrow"],
       "place": "crag",
       "eyebrow": "Second day · The north road",
       "title": "Smoke over the Watchtower Crag",

@@ -786,7 +786,7 @@ func try_interact(slot: int) -> bool:
 ## is where business is done), awake and in the yard.
 func interact_target(slot: int) -> Dictionary:
 	var a := _actor(slot)
-	if a == null or terrain == null:
+	if a == null or terrain == null or a.is_down():
 		return {}
 	var best := {}
 	var best_d := INF

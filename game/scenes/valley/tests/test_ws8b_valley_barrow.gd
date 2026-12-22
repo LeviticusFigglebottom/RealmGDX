@@ -82,7 +82,8 @@ func _run() -> void:
 		return
 	var slot := lv.local_slot
 	# L0 (combat-feel round six find): a prompt the HUD showed for something beside him above ground must not follow
-	# him below. The proximity prompt is not refreshed in a dungeon, so it has to be cleared there.
+	# him below. Since QA playtest 2 row 4 the HUD names what the key does there (at the last, the way out), so what
+	# stands after going down is those words, never the ones from above.
 	lv.hud._apply_prompt("[E] Enter the barrow")
 	lv.action_toggle_dungeon()
 	await _settle(3, 2)
