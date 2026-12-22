@@ -7,7 +7,7 @@ extends SceneTree
 ##       Swap (Move Forward takes Up from Look Up, which takes W until it gets its own key), the others Replace
 ##   J3  afterwards no clash; every action has exactly its new key; the retired keys (W A S D Space E I M F5, left
 ##       mouse) act on no world action
-##   J4  Esc closes Settings; New Journey, a way to begin and Begin Journey (button clicks, as the QA drivers do)
+##   J4  Esc closes Settings; New Journey and Begin Journey (button clicks, as the QA drivers do)
 ##   J5  in the valley, with the new keys only: walk (Up), jump (Kp 0), strike (Kp 5), satchel (B), map (G), talk
 ##       (Enter, in front of a resident: the body is put there, logged as such), quick save (F6); each old key does
 ##       nothing (W, Space, left mouse, I, M, E, F5)
@@ -176,17 +176,6 @@ func _new_journey(menu: MainMenu) -> bool:
 	if ng != null:
 		ng.pressed.emit()
 	await u.frames(3)
-	var eb := menu.find_child("Experience_trade", true, false) as Button
-	if eb == null:
-		var row := menu.find_child("ExperienceRow", true, false)
-		if row != null:
-			for b: Node in row.get_children():
-				if b is Button:
-					eb = b as Button
-					break
-	if eb != null:
-		eb.pressed.emit()
-	await u.frames(2)
 	var qb := menu.find_child("WizardQuickBeginButton", true, false) as Button
 	if qb != null:
 		qb.pressed.emit()
@@ -194,7 +183,8 @@ func _new_journey(menu: MainMenu) -> bool:
 	for _i in 30:
 		await physics_frame
 	v = launcher.active_world as LivingValley
-	u.ok(ng != null and eb != null and qb != null and v != null and v.session != null, "J4 New Journey, a way to begin, Begin Journey: the valley is up")
+	u.ok(ng != null and qb != null and v != null and v.session != null,
+		"J4 New Journey, then Begin Journey (the way to begin left to the arrival): the valley is up")
 	if v == null:
 		return false
 	await u.frames(60)
@@ -344,7 +334,7 @@ func _sprint_toggle() -> void:
 	await u.tap("KEY_ENTER")
 	u.ok(got and ib.is_toggle_mode(v.local_slot, "sprint") and mb.text == "Toggle", "J6 Sprint's switch to Toggle by keys on the pause menu's Controls page")
 	# The pause menu's page shows this journey's remap too.
-	u.ok(String((page.call(&"key_button", "move_forward") as Button).text) == InputBinder.human_label("KEY_UP"),
+	u.ok(String((page.call(&"key_button", "move_forward") as Button).text) == "Up",
 		"J6 the pause menu's Controls page shows the new keys (%s)" % (page.call(&"key_button", "move_forward") as Button).text)
 	await u.tap("KEY_ESCAPE", 1, 4)
 	await u.tap("KEY_ESCAPE", 1, 4)

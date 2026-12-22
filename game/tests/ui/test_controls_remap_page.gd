@@ -169,7 +169,7 @@ func _r2_to_r6_keys() -> void:
 	await u.tap("KEY_ENTER")
 	await u.tap("KEY_KP_8")
 	u.ok(ib.get_effective_binding(0, "move_forward")["keys"] == ["KEY_KP_8"] and Common.acts("KEY_KP_8", &"move_forward")
-		and not Common.acts("KEY_W", &"move_forward") and String((page.call(&"key_button", "move_forward") as Button).text).find("KP 8") >= 0,
+		and not Common.acts("KEY_W", &"move_forward") and String((page.call(&"key_button", "move_forward") as Button).text) == "Num 8",
 		"R6 Kp 8 binds Move Forward at once: the InputMap answers Kp 8, not W ('%s')" % (page.call(&"key_button", "move_forward") as Button).text)
 	u.ok(u.focus() == page.call(&"key_button", "move_forward"), "R6 focus is back on the row's key button")
 

@@ -335,11 +335,11 @@ func refresh() -> void:
 		var rec: Dictionary = _rows[aid]
 		var eff := binder.get_effective_binding(slot, aid)
 		if rec.has("fixed"):
-			(rec["fixed"] as Label).text = _keys_text(eff) + ("   [%s]" % InputBinder.human_label(eff["gamepad"]) if eff["gamepad"] != null else "")
+			(rec["fixed"] as Label).text = _keys_text(eff) + ("   [%s]" % _token_label(str(eff["gamepad"])) if eff["gamepad"] != null else "")
 			continue
 		if not (is_capturing() and aid == _capture_aid):
 			(rec["key"] as Button).text = _keys_text(eff)
-			(rec["pad"] as Button).text = InputBinder.human_label(eff["gamepad"])
+			(rec["pad"] as Button).text = _token_label(str(eff["gamepad"])) if eff["gamepad"] != null else "Unbound"
 		if rec.has("mode"):
 			(rec["mode"] as Button).text = "Toggle" if binder.is_toggle_mode(slot, aid) else "Hold"
 		(rec["reset"] as Button).tooltip_text = "Already as at first." if binder.is_default_binding(slot, aid) else "Back to the first binding."
@@ -352,14 +352,31 @@ static func _keys_text(eff: Dictionary) -> String:
 	return " / ".join(parts) if not parts.is_empty() else "Unbound"
 
 
-## "KEY_CTRL+KEY_F1" -> "Ctrl + F1"; pad chords likewise.
+## Key names a player reads, where the binder's own label is the bare token ("PAGEUP").
+const KEY_WORDS := {
+	"KEY_UP": "Up", "KEY_DOWN": "Down", "KEY_LEFT": "Left", "KEY_RIGHT": "Right", "KEY_PAGEUP": "Page Up",
+	"KEY_PAGEDOWN": "Page Down", "KEY_BACKSPACE": "Backspace", "KEY_KP_ADD": "Num +", "KEY_KP_SUBTRACT": "Num -",
+	"KEY_KP_MULTIPLY": "Num *", "KEY_KP_DIVIDE": "Num /", "KEY_KP_PERIOD": "Num .", "KEY_KP_ENTER": "Num Enter",
+	"KEY_COMMA": ",", "KEY_PERIOD": ".", "KEY_SLASH": "/", "KEY_BACKSLASH": "\\", "KEY_SEMICOLON": ";",
+	"KEY_APOSTROPHE": "'", "KEY_MINUS": "-", "KEY_EQUAL": "=",
+}
+
+
+## "KEY_CTRL+KEY_F1" -> "Ctrl + F1"; "KEY_KP_8" -> "Num 8"; pad chords likewise.
 static func _token_label(tok: String) -> String:
 	if tok.contains("+"):
 		var parts: Array[String] = []
 		for p: String in tok.split("+"):
-			parts.append(InputBinder.human_label(p))
+			parts.append(_token_label(p))
 		return " + ".join(parts)
-	return InputBinder.human_label(tok)
+	if KEY_WORDS.has(tok):
+		return String(KEY_WORDS[tok])
+	if tok.begins_with("KEY_KP_"):
+		return "Num " + tok.substr(7)
+	var h := InputBinder.human_label(tok)
+	if tok.begins_with("KEY_") and h.length() > 3 and h == h.to_upper():
+		return h.capitalize()          # "HOME" -> "Home", "INSERT" -> "Insert"
+	return h
 
 
 func _label_of(aid: String) -> String:
