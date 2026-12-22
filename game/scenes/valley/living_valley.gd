@@ -4016,6 +4016,17 @@ func action_fire_recurve_bow(draw_amount: float = 1.0, arrow_variant: String = "
 	var speed := lerpf(28.0, maxf(46.0, float(mv.get("projectile_speed_mps", 58.0))), clamped_draw)
 	var dmg := snappedf(float(mv.get("base_damage", 28.0)) * lerpf(0.65, 1.25, clamped_draw), 0.1)
 	var ap := 0.35 if arrow_variant == "bodkin" else float(mv.get("armor_pierce", 0.25))
+	# cloud SK: the bow tree. A faster arrow, a short draw that still bites, a sharper head shot; and the felt armour
+	# pierce of the bow in hand (RigActor.skill_mods, bounded by FELT_CAPS) is now carried by the arrow itself.
+	var bk := SkillBook.of(session) if session != null else null
+	var sk_speed := bk.fx(local_slot, "ranged.arrow_speed_mult") if bk != null else 1.0
+	var sk_snap := bk.fx(local_slot, "ranged.snap_add") if bk != null else 0.0
+	var sk_head := bk.fx(local_slot, "ranged.headshot_mult") if bk != null else 1.0
+	speed *= sk_speed
+	if sk_snap > 0.0:
+		dmg = snappedf(float(mv.get("base_damage", 28.0)) * lerpf(minf(1.25, 0.65 + sk_snap), 1.25, clamped_draw), 0.1)
+	if String(player_actor.skill_mods.get("family", "")) == "ranged":
+		ap = clampf(ap + float(player_actor.skill_mods.get("pierce_add", 0.0)), 0.0, 0.9)
 
 	var shot := _solve_shot(speed, RangedArrowProjectile.GRAVITY)
 	var proj := RangedArrowProjectile.create_launched(
@@ -4027,6 +4038,7 @@ func action_fire_recurve_bow(draw_amount: float = 1.0, arrow_variant: String = "
 		ap,
 		player_actor.actor_id
 	)
+	proj.headshot_mult = 1.5 * sk_head
 	for rid: RID in _player_shot_exclude():
 		proj.exclude_rids.append(rid)
 	proj.impacted.connect(_on_player_projectile_impacted)
@@ -4059,6 +4071,8 @@ func action_fire_recurve_bow(draw_amount: float = 1.0, arrow_variant: String = "
 		"speed_mps": speed,
 		"damage": dmg,
 		"armor_pierce": ap,
+		"draw": clamped_draw,
+		"headshot_mult": proj.headshot_mult,
 		"projectile": proj,
 		"aim_point": shot["aim_point"],
 		"muzzle": shot["muzzle"],
@@ -4380,6 +4394,9 @@ func action_cast_spell_bolt(charge_amount: float = 1.0, element: String = "arcan
 	var speed := float(bolt.get("speed_mps", 34.0))
 	var grav := float(bolt.get("gravity_scale", 1.2))
 	var dmg := snappedf(float(mv.get("base_damage", 24.0)) * lerpf(0.8, 1.3, clamped_c), 0.1)
+	# cloud SK: the readied spell's school group (elements) hits harder with the tree's elements.bolt_damage_mult.
+	var sk_sp := _valley_spells()
+	dmg = snappedf(dmg * ValleySpellCaster.sk_school_fx(sk_sp.sk_book(), local_slot, String(sk_sp.spell_of(local_slot).school), ".bolt_damage_mult", 1.0), 0.1)
 
 	var shot := _solve_shot(speed, grav, 0.65)
 	var proj := RangedArrowProjectile.create_launched(

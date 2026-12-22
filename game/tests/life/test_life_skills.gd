@@ -7,11 +7,23 @@ extends SceneTree
 ##        (the anti-cheese rule stays)
 ##   SK3  the dagger in slot 2 (short blades, untrained) costs the full table stamina: the perk is what differs
 ##   SK4  dagger blows on the post raise short-blade XP and its level
-##   SK5  the world answers: a toast "Your short-blade work improves: level 1." on the HUD
-##   SK6  the drill-master at the drill ring: E opens his card; a blade lesson costs its price and raises the level,
-##        with its toast
+##   SK5  the world answers: when the skill tree's short blade rises (a few more dagger blows if one level step is not
+##        reached yet), the tree's toast "Your <work> improves: level N." is on the HUD
 ##   SK2b the post that teaches the blade nothing says so (AUDIT_1 round 2, R8)
+##   SK6  the drill-master at the drill ring: E opens his card; a blade lesson costs its price and raises the level,
+##        and the skill tree hears it (its blade XP rises by the lesson)
 ##   SK7  a second lesson is paid and learnt; planted fault: a third the same day is refused, nothing paid or learned
+##
+## Cloud SK (part might) update, with the reason: the skill tree (ValleySkillBookLife) took over the weapon toasts
+## (ValleySkillsLife._watch_levels steps aside once WeaponSkills.perk_gate is bound) and the tree has its own level
+## curve (30 + 3 x level XP a step, at the attribute's and focus's rate). So SK5 reads the tree's toast log
+## (ValleySkillBookLife.toast_log, line "Your <work> improves: level N.") at the tree's level, and SK6 checks the
+## tree's blade XP instead of a toast (one lesson is one WeaponSkills level but less than one tree level at 25).
+## The trees speak at most NOTICE_BUDGET times in NOTICE_WINDOW_S and tell a level at 1 and every 5: SK5 passes when
+## the level-1 line is shown, or when it waits its turn in the queue because the budget is spent (told later, not lost).
+## SK5 needs the short-blade tree (data/progression/skill_trees/short.json, cloud SK part finesse): before that part
+## is merged it fails with "short tree absent". SK6/SK7 failing with reason=unknown was the typed-array bug in
+## WeaponSkills.record_combat_use (fixed in 0f49ea60).
 ##   SK8  a shift at the smithy's forge (its own E) raises smithing and pays a skilled hand's bonus
 ##   SK9  the Character sheet's model shows the families with level, next perk, what it does and what is felt,
 ##        and smithing with its forge pay
@@ -88,6 +100,27 @@ func _wait_toast(sl: ValleySkillsLife, needle: String, max_s := 12.0) -> bool:
 	return false
 
 
+## Waits (the valley's own clock, as `_wait_toast`) for the skill tree's toast line `line` (cloud SK).
+func _wait_tree_toast(sbl: ValleySkillBookLife, sl: ValleySkillsLife, line: String, max_s := 12.0) -> bool:
+	var game_end := sl.clock_s() + max_s
+	var t_end := Time.get_ticks_msec() + 180000
+	while sl.clock_s() < game_end and Time.get_ticks_msec() < t_end:
+		if sbl.toast_log.has(line) or _tree_toast_waiting(sbl, line):
+			return true
+		await process_frame
+	return false
+
+
+## The line waits in the tree's queue because the notice budget is spent (it is told when the window frees).
+func _tree_toast_waiting(sbl: ValleySkillBookLife, line: String) -> bool:
+	if sbl._shown_at.size() < ValleySkillBookLife.NOTICE_BUDGET:
+		return false
+	for q: Dictionary in sbl._queue:
+		if String(q.get("text", "")) == line:
+			return true
+	return false
+
+
 func _run() -> void:
 	await _frames(2)
 	_base_orphans = int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
@@ -157,11 +190,27 @@ func _run() -> void:
 		"dagger blows on the post raise short-blade XP and level", "xp %d->%d level %d->%d" % [int(short0.get("xp", 0)), int(short1.get("xp", 0)),
 			int(short0.get("level", 0)), int(short1.get("level", 0))])
 
-	# ---- SK5: the world answers
-	var toasted := await _wait_toast(sl, "short-blade work improves: level 1")
-	var hud_txt := String(v.hud._status_toast_lbl.text) if v.hud != null and v.hud._status_toast_lbl != null else ""
-	_gate("SK5", toasted and hud_txt.contains("short-blade work improves"), "a toast tells the player the short blade rose",
-		"log=%s hud=%s" % [str(sl.toast_log), hud_txt])
+	# ---- SK5: the world answers (the skill tree's toast, cloud SK)
+	var sbl := ValleySkillBookLife.of(v)
+	var bk: SkillBook = sbl.book() if sbl != null else null
+	var toasted := false
+	var needle := ""
+	var hud_seen := false
+	var tree_lvl := 0
+	if bk != null and bk.skills.has("short"):
+		var extra := 0
+		while bk.level(slot, "short") < 1 and extra < 10:
+			await _swing(v)
+			extra += 1
+		tree_lvl = bk.level(slot, "short")
+		var work := bk.word("skills", "short", "work")
+		needle = bk.line("rose") % [work if work != "" else bk.word("skills", "short").to_lower(), tree_lvl]
+		toasted = tree_lvl >= 1 and await _wait_tree_toast(sbl, sl, needle)
+		var hud_txt := String(v.hud._status_toast_lbl.text) if v.hud != null and v.hud._status_toast_lbl != null else ""
+		hud_seen = hud_txt.contains(needle) or sbl.toast_log.has(needle) or _tree_toast_waiting(sbl, needle)
+	_gate("SK5", toasted and hud_seen, "a toast tells the player the short blade rose (the skill tree's toast)",
+		("short tree absent (cloud SK part finesse not merged)" if bk == null or not bk.skills.has("short") else
+		"tree level %d needle=%s log=%s shown %d queued %s" % [tree_lvl, needle, str(sbl.toast_log), sbl._shown_at.size(), str(sbl._queue)]))
 
 	# ---- SK6: the drill-master
 	await _press_slot(v, &"weapon_slot_1")
@@ -172,18 +221,20 @@ func _run() -> void:
 	var ids := LJ.card_ids(v)
 	var coin0 := v.session.surfaces.coin_of(slot)
 	var blade_a := ws.get_skill(slot, "blade")
+	var bk6: SkillBook = ValleySkillBookLife.of(v).book()
+	var tree_xp_a := bk6.xp(slot, "blade") if bk6 != null else -1.0
 	var price := ValleySkillLessons.price_cp(int(blade_a.get("level", 0)))
 	var pressed := LJ.press_card(v, "lesson_blade")
 	await _frames(4)
 	var coin1 := v.session.surfaces.coin_of(slot)
 	var blade_b := ws.get_skill(slot, "blade")
 	var lessons := ValleySkillLessons.of(v.session)
-	var lesson_toast := await _wait_toast(sl, "blade work improves: level %d" % int(blade_b.get("level", 0)))
+	var tree_xp_b := bk6.xp(slot, "blade") if bk6 != null else -1.0
 	_gate("SK6", prompt.contains("drill-master") and ids.has("lesson_blade") and pressed and coin1 == coin0 - price
-		and int(blade_b.get("level", 0)) == int(blade_a.get("level", 0)) + 1 and lessons.taken(slot) == 1 and lesson_toast,
-		"the drill-master's lesson costs its price and raises the blade a level, with a toast",
-		"prompt=%s coin %d->%d price %d blade %d->%d taken %d" % [prompt, coin0, coin1, price, int(blade_a.get("level", 0)),
-			int(blade_b.get("level", 0)), lessons.taken(slot)])
+		and int(blade_b.get("level", 0)) == int(blade_a.get("level", 0)) + 1 and lessons.taken(slot) == 1 and tree_xp_b > tree_xp_a + 1.0,
+		"the drill-master's lesson costs its price and raises the blade a level; the skill tree's blade hears it",
+		"prompt=%s coin %d->%d price %d blade %d->%d taken %d tree xp %.1f->%.1f" % [prompt, coin0, coin1, price, int(blade_a.get("level", 0)),
+			int(blade_b.get("level", 0)), lessons.taken(slot), tree_xp_a, tree_xp_b])
 
 	# ---- SK7: a second lesson (short blades), then planted fault: a third the same day is refused
 	# (AUDIT_1 round 2, R7: lessons are half the old price, so the purse no longer runs dry after one; the day's

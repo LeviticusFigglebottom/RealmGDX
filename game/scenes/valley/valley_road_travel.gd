@@ -437,7 +437,10 @@ func travel(slot: int, idx: int, mode: String = "road") -> Dictionary:
 			return _done({"ok": false, "error": word("ferry_cant_pay", {"fare": fare})})
 	var from_id := int(plan["from_id"])
 	var home_board := s.price_board(from_id)
-	var minutes := maxi(int(cfg("trip").get("min_minutes", 30)), roundi(hours * 60.0))
+	# cloud SK: athletics on the walked roads (alone on foot, or the pace of a war band you lead).
+	var band := s.get_meta(WarBandSave.META) as WarBand if s.has_meta(WarBandSave.META) else null
+	var pace := road_pace(SkillBook.of(s), slot, band != null and not band.members(slot).is_empty(), bool(plan.get("mounted", false)), mode)
+	var minutes := maxi(int(cfg("trip").get("min_minutes", 30)), roundi(hours * 60.0 / pace))
 	var clk := _advance_clock(minutes)
 	var cmd := s.submit_sim_command(slot, &"travel_settlement", {"to_settlement_id": sid, "gait": "trot", "advance_chronicle": false, "mode": mode})
 	if not bool(cmd.get("ok", false)):
@@ -469,6 +472,14 @@ func travel(slot: int, idx: int, mode: String = "road") -> Dictionary:
 	else:
 		_present_news(slot, out, String(res.get("encounter_text", "")))
 	return _done(out)
+
+
+## Cloud SK: how much faster than the plan a road trip goes on foot (the athletics tree: "self" alone, "band" when
+## leading a war band; 1.0 mounted, by ferry or with no book). The trip's minutes are divided by it.
+static func road_pace(book: SkillBook, slot: int, leading_band: bool, mounted: bool, mode: String) -> float:
+	if book == null or mounted or mode != "road":
+		return 1.0
+	return book.fx(slot, "athletics.road_mult", "band" if leading_band else "self")
 
 
 ## Runs the living clock on `minutes` (day jobs, banks, estates, prices) and puts the sky at the new hour.

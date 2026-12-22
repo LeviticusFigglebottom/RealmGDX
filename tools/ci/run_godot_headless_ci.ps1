@@ -352,6 +352,38 @@ $godotSuites = @(
     @{ Name = "test_m_valley_homes_rules"; Script = "res://tests/world/test_m_valley_homes_rules.gd" },
     # B2 cloud X skills: felt perks, skill toasts, the drill-master's paid lessons, forge smithing, save/load (about 2 min).
     @{ Name = "test_life_skills"; Script = "res://tests/life/test_life_skills.gd" },
+    # cloud SK: the skill tree engine on the real data (every perk's keys, bounds, saves, npc trees; seconds).
+    @{ Name = "test_sk_book"; Script = "res://tests/sk/test_sk_book.gd" },
+    # cloud SK part 8: seven bots, one a path, thirty days on the real trees; pace, power and variety bands (seconds).
+    @{ Name = "test_sk_bots"; Script = "res://tests/sk/test_sk_bots.gd" },
+    # cloud SK: New Journey -> seed, learning by doing, the choice card after a rest, the drill-master unlearns, model, save/load.
+    @{ Name = "test_sk_trees_live"; Script = "res://tests/sk/test_sk_trees_live.gd" },
+    # cloud SK: reach as a player gets there (audit 1 rule 1): clicks from Title, keys through Input, card clicks (minutes).
+    @{ Name = "test_sk_reach_player"; Script = "res://tests/sk/test_sk_reach_player.gd" },
+    # Cloud SK part presence: charm, leadership and trade keys at their consumers, pure (seconds).
+    @{ Name = "test_sk_presence_keys"; Script = "res://tests/sk/test_sk_presence_keys.gd" },
+    # Cloud SK part presence: from New Journey, talk, the muster and the stall teach; a rest's card; perks felt; save (minutes).
+    @{ Name = "test_sk_presence"; Script = "res://tests/sk/test_sk_presence.gd" },
+    # Cloud SK part grit: brawling, athletics and smithing trees learned and felt from New Journey (player input; minutes).
+    @{ Name = "test_sk_grit"; Script = "res://tests/sk/test_sk_grit.gd" },
+    # Cloud SK part grit: every grit effect key at its consumer, perk vs the other side (headless, seconds).
+    @{ Name = "test_sk_grit_keys"; Script = "res://tests/sk/test_sk_grit_keys.gd" },
+    # Cloud SK part might: blade, heavy, polearm trees: every key at its consumer, pure (seconds) and from New Journey
+    # by player commands (lesson, rack, post, rest, the choice card, quick save/load; about 6 min).
+    @{ Name = "test_sk_might_keys"; Script = "res://tests/sk/test_sk_might_keys.gd" },
+    @{ Name = "test_sk_might"; Script = "res://tests/sk/test_sk_might.gd" },
+    # Cloud SK part lore: medicine, stewardship, elements, mysteries keys at their consumers (pure, seconds).
+    @{ Name = "test_sk_lore_keys"; Script = "res://tests/sk/test_sk_lore_keys.gd" },
+    # Cloud SK part lore: the bench, the staff, a house, the choice card after a rest, save/load (New Journey, minutes).
+    @{ Name = "test_sk_lore"; Script = "res://tests/sk/test_sk_lore.gd" },
+    # Cloud SK part finesse: short blades, bows, riding learned by doing and their perks felt live, from New Journey.
+    @{ Name = "test_sk_finesse"; Script = "res://tests/sk/test_sk_finesse.gd" },
+    # Cloud SK part finesse: the finesse keys' consumers called with and without each perk (no valley).
+    @{ Name = "test_sk_finesse_keys"; Script = "res://tests/sk/test_sk_finesse_keys.gd" },
+    # Cloud SK part wits: every roguery/scouting/tactics/engineering key at its consumer, with and without the perk (pure).
+    @{ Name = "test_sk_wits_keys"; Script = "res://tests/sk/test_sk_wits_keys.gd" },
+    # Cloud SK part wits: New Journey -> theft, the fence, walking out, a battle, a plot; the choice card; perks live; save/load.
+    @{ Name = "test_sk_wits"; Script = "res://tests/sk/test_sk_wits.gd" },
     # B2 cloud X factions: New Journey -> join, rank, council motion sits on the clock, town effect, hall door, save/load (about 6 min)
     @{ Name = "test_life_factions"; Script = "res://tests/life/test_life_factions.gd" },
     # B2 cloud X part 5 (docs/cloud/x/law.md): a theft, the watch, a cell and time served, the fence, a disguise, the assize.

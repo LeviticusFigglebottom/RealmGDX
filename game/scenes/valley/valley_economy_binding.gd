@@ -185,9 +185,10 @@ func market_state() -> Dictionary:
 			"id": gid,
 			"label": String(r.get("label", gid.capitalize())),
 			"base_cp": int(ValleySurfaces.BASE_PRICES.get(gsn, 12)),
-			"price_cp": session.surfaces.buy_price(gsn) if session.surfaces != null else int(r.get("shop_buy_cp", 12)),
+			# cloud SK: the local slot's own prices (its trade perks), as the stall will charge and pay them.
+			"price_cp": session.surfaces.buy_price_for(_slot(), gsn) if session.surfaces != null else int(r.get("shop_buy_cp", 12)),
 			# WS5b: the stall's payout itself, so the Market page shows exactly what a sale pays (no 1 cp rounding gap).
-			"sell_cp": session.surfaces.sell_price(gsn) if session.surfaces != null else 0,
+			"sell_cp": session.surfaces.sell_price_for(_slot(), gsn) if session.surfaces != null else 0,
 			"index_ratio": float(r.get("index_ratio", 1.0)),
 			"stock": int((sm.get("stock", {}) as Dictionary).get(gsn, 0)),
 			# Lane M: the change since yesterday, the smoothed price and the Chronicle's reason (last_shock_event).
