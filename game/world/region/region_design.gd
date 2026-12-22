@@ -108,6 +108,9 @@ var dungeon_roster: Dictionary = {}
 ## Set before setup when a journey has them: settlement id -> Chronicle facts; resolved settlement.* knobs.
 var settlement_facts := {}
 var settlement_knobs := {}
+## What has befallen houses (settlement id, house id) -> "" or a state (TownMarks.variant_of; SettlementPlanner.apply_marks).
+## Read once, on the thread that calls setup (the main one in the game).
+var variant_of := Callable()
 
 
 ## A plan for `seed_v` from default inputs (no session), or from a journey's settlements and overrides.

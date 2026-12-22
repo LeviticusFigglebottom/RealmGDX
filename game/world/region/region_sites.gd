@@ -113,6 +113,8 @@ static func plan(design: RegionDesign) -> void:
 	SettlementDress.plan_all(design)          # what stands round them (settlement/dress): yards, props, worn ground
 	for rec: Dictionary in design.settlement_recs:
 		SettlementPlanner.assign_variants(design, rec)
+		if design.variant_of.is_valid():
+			SettlementPlanner.apply_marks(design, rec, design.variant_of)
 	var own: Array[PackedVector2Array] = []
 	for rec2: Dictionary in design.settlement_recs:
 		if (rec2.get("own_ground", PackedVector2Array()) as PackedVector2Array).size() > 2:

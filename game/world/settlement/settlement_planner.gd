@@ -1129,6 +1129,17 @@ static func apply_marks(design: RegionDesign, rec: Dictionary, variant_of: Calla
 	return changed
 
 
+## The ids of a place's houses that people live in, or did before a fire (`was`): the ones that may burn, in the plan's order.
+static func homes_of(design: RegionDesign, settlement_id: int) -> Array:
+	var out: Array = []
+	for rec: Dictionary in design.settlement_recs:
+		if int(rec.get("settlement_id", 0)) == settlement_id:
+			for b: Dictionary in rec["buildings"]:
+				if String(b["role"]) == "home" or String(b.get("was", "")) == "home":
+					out.append(String(b["id"]))
+	return out
+
+
 ## A town's houses and wall runs as variants (requests/worldgen.md; settlement_rules.json tiers.variants), after the
 ## dressing has given each house its materials: the houses of one (type, culture, wealth, look) take at most per_type
 ## prefabs, the place at most prefabs_max, and each carries its own tint and wear, so a city of hundreds of houses grows

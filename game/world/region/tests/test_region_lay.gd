@@ -118,6 +118,13 @@ func _marks() -> void:
 	var burnt := SettlementPlanner.apply_marks(design, rec, func(_s: int, h: String) -> String: return "burnt" if h == id else "")
 	_ok(burnt == [id] and String(home["role"]) == "ruin" and String(home["was"]) == "home" and not part.has("variant") and RegionSites.part_key(part) != key, "a burnt house is a ruin of its own (%s)" % id)
 	_ok(SettlementPlanner.apply_marks(design, rec, func(_s: int, h: String) -> String: return "burnt" if h == id else "").is_empty(), "told twice, nothing changes")
+	_ok(SettlementPlanner.homes_of(design, int(rec["settlement_id"])).has(id), "a burnt home is still on the list of homes")
+	# ... and a country laid with the mark standing has it from the first
+	var again := RegionDesign.new()
+	again.settlement_facts = design.settlement_facts
+	again.variant_of = func(_s: int, h: String) -> StringName: return &"burnt" if h == id else &""
+	again.setup(design.bel, 1, design.plan, true)
+	_ok((again.settlement_recs[0]["buildings"] as Array).any(func(b: Dictionary) -> bool: return String(b["id"]) == id and String(b["role"]) == "ruin"), "a country laid after the fire has its ruin")
 	var singed := SettlementPlanner.apply_marks(design, rec, func(_s: int, h: String) -> String: return "scorched" if h == id else "")
 	_ok(singed == [id] and String(home["role"]) == "home" and not home.has("was"), "a scorched house is lived in")
 	SettlementPlanner.apply_marks(design, rec, func(_s: int, _h: String) -> String: return "")
