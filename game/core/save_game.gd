@@ -744,7 +744,11 @@ static func _check_pslt(chunk: Dictionary, env: Dictionary) -> Dictionary:
 	return {"ok": true}
 
 
-static func read_envelope(data: PackedByteArray, migrations: Dictionary = {}) -> Dictionary:
+## `keep` false: the same checks to the last one, but nothing of the contents is held on to: a chunk is {tag, version,
+## flags, crc, offset, bytes, migrated}, without its payload, sections or decoded JSON. A decoded save is about ten
+## times its file (a land at war: 57 MB on the disk, 490 MB decoded), so whoever only asks "is it whole, and what does
+## its header say" reads it this way.
+static func read_envelope(data: PackedByteArray, migrations: Dictionary = {}, keep: bool = true) -> Dictionary:
 	_ensure_tables()
 	var mig_map := DEFAULT_MIGRATIONS if migrations.is_empty() else migrations
 	if data.size() < 16:
@@ -915,6 +919,8 @@ static func read_envelope(data: PackedByteArray, migrations: Dictionary = {}) ->
 		if tag == "JRNL":
 			env["chronicle_end_offset"] = pos
 
+		if not keep:
+			chunk = {"tag": tag, "version": chunk["version"], "flags": flags, "crc": crc, "offset": off, "bytes": ln, "migrated": chunk["migrated"]}
 		chunks.append(chunk)
 		chunks_by_tag[tag] = chunk
 
@@ -1073,6 +1079,58 @@ static func validate_slot_filename(filename: String) -> String:
 	return ""
 
 
+## read_envelope(data, {}, false) and the save's serial, remembered by the bytes themselves (their size and MD5): the ring
+## of autosaves, the serials and the .bak ask the same files again at every save, and each answer cost a whole decode.
+const CHECKED_MAX := 32
+static var _checked: Dictionary = {}           # "size|md5" -> {ok, code, error, envelope (without contents), serial}
+static var _checked_mutex := Mutex.new()
+
+
+static func check_bytes(data: PackedByteArray) -> Dictionary:
+	if data.is_empty():
+		return {"ok": false, "code": "truncated", "error": "empty file", "envelope": {}, "serial": -1}
+	var hc := HashingContext.new()
+	hc.start(HashingContext.HASH_MD5)
+	hc.update(data)
+	var key := "%d|%s" % [data.size(), hc.finish().hex_encode()]
+	_checked_mutex.lock()
+	var hit: Dictionary = (_checked[key] as Dictionary).duplicate(true) if _checked.has(key) else {}
+	_checked_mutex.unlock()
+	if not hit.is_empty():
+		return hit
+	var res := read_envelope(data, {}, false)
+	var env: Dictionary = res.get("envelope", {})
+	var out := {"ok": bool(res["ok"]), "code": String(res["code"]), "error": String(res["error"]), "envelope": env,
+		"serial": int((env.get("header", {}) as Dictionary).get("save_serial", -1))}
+	_checked_mutex.lock()
+	if _checked.size() >= CHECKED_MAX:
+		_checked.erase(_checked.keys()[0])
+	_checked[key] = out.duplicate(true)
+	_checked_mutex.unlock()
+	return out
+
+
+## validate_file for whoever needs the answer and the header only: the same fields, an envelope without its contents.
+static func check_file(path: String) -> Dictionary:
+	var abs_p := _abs_path(path)
+	_heal_file(abs_p)
+	if not FileAccess.file_exists(abs_p):
+		return {"ok": false, "path": abs_p, "code": "io", "error": "file not found: %s" % abs_p, "envelope": {}, "mtime": 0, "serial": -1}
+	var out := check_bytes(FileAccess.get_file_as_bytes(abs_p))
+	out["path"] = abs_p
+	out["mtime"] = FileAccess.get_modified_time(abs_p)
+	return out
+
+
+## Lets go of the save validate_file keeps decoded for the next to ask (the title, the launcher and the load ask one
+## after the other). Called once a journey has begun: nobody asks again, and it is hundreds of megabytes.
+static func forget_read() -> void:
+	_memo_mutex.lock()
+	_memo_key = ""
+	_memo = {}
+	_memo_mutex.unlock()
+
+
 ## Atomic write (*.tmp -> re-read validate -> keep-last-good .bak -> rename over target).
 static func atomic_write(path: String, data: PackedByteArray, keep_backup: bool = true, backup_path: String = "") -> Dictionary:
 	if path.strip_edges() == "":
@@ -1086,7 +1144,8 @@ static func atomic_write(path: String, data: PackedByteArray, keep_backup: bool 
 	if werr != "":
 		return {"ok": false, "code": "io", "error": werr}
 	var verify_bytes := FileAccess.get_file_as_bytes(tmp_p)
-	var check := read_envelope(verify_bytes)
+	var check := check_bytes(verify_bytes)
+	verify_bytes = PackedByteArray()
 	if not bool(check["ok"]):
 		DirAccess.remove_absolute(tmp_p)
 		return {"ok": false, "code": String(check["code"]), "error": "post-write validation failed: %s" % check["error"]}
@@ -1097,7 +1156,7 @@ static func atomic_write(path: String, data: PackedByteArray, keep_backup: bool 
 	# the disk: a copy made now would be as fresh as the new file, and a power cut could take both. (`heal` closes the gap.)
 	if keep_backup and FileAccess.file_exists(abs_p):
 		var prev_bytes := FileAccess.get_file_as_bytes(abs_p)
-		var prev_check := read_envelope(prev_bytes)
+		var prev_check := check_bytes(prev_bytes)
 		if bool(prev_check["ok"]):
 			var bak_tmp := bak_p + TMP_SUFFIX
 			_swap_mutex.lock()
@@ -1292,7 +1351,7 @@ static func pick_last_good(slot_dir: String, migrations: Dictionary = {}) -> Dic
 static func next_serial(slot_dir: String) -> int:
 	var best := 0
 	for p: String in list_saves(slot_dir, false):
-		var r := validate_file(p)
+		var r := check_file(p)
 		if int(r["serial"]) > best:
 			best = int(r["serial"])
 	return best + 1
@@ -1307,7 +1366,7 @@ static func autosave_target(slot_dir: String, rotate: int = 3) -> String:
 		var p := abs_d.path_join("auto.%d%s" % [i, SAVE_EXT])
 		if not FileAccess.file_exists(p):
 			return p
-		var r := validate_file(p)
+		var r := check_file(p)
 		cands.append({"ok_rank": 1 if bool(r["ok"]) else 0, "serial": int(r["serial"]), "idx": i, "path": p})
 	cands.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		if int(a["ok_rank"]) != int(b["ok_rank"]):
