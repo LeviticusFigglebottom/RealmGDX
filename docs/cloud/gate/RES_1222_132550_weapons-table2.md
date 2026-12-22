@@ -74,3 +74,12 @@ Still to come: job 5 and 7 (runner A, after the weapons-point aldric job), job 8
 
 ## Part 6 (14:52 UTC): job 5 (aldric; arming_sword+heater_shield, ...) CRASHED after 93 s (1 fight)
 Same as job 2: `The caller thread can't call the function propagate_notification() on this node`, then signal 11. That is 3 crashes in 7 aldric jobs (jobs 4, 6 and the weapons-point aldric job ran through). GT retries job 5 after job 7.
+
+## Part 7 (15:07 UTC): job 7 (aldric; boar_spear, halberd, glaive, chopper) — exit 0, 1001 s, all four arms accepted, 0 SCRIPT ERROR
+```
+SUMMARY {"arm":"wpn.polearm.boar_spear","enc":"aldric","enemy_swings_per_fight":4.3,"guard_breaks_per_fight":0.0,"hits_per_fight":11.0,"hits_taken_per_fight":1.0,"mean_hp_left":1.0,"mean_time_s":13.2,"mean_win_s":13.2,"parries_per_fight":0.1,"policy":"skilled","ripostes_per_fight":1.7,"runs":30,"staggers_per_fight":2.8,"win_rate":1.0}
+SUMMARY {"arm":"halberd","enc":"aldric","enemy_swings_per_fight":0.4,"guard_breaks_per_fight":0.0,"hits_per_fight":5.1,"hits_taken_per_fight":0.1,"mean_hp_left":1.0,"mean_time_s":5.6,"mean_win_s":5.6,"parries_per_fight":0.1,"policy":"skilled","ripostes_per_fight":2.0,"runs":30,"staggers_per_fight":4.4,"win_rate":1.0}
+SUMMARY {"arm":"wpn.polearm.glaive","enc":"aldric","enemy_swings_per_fight":0.5,"guard_breaks_per_fight":0.0,"hits_per_fight":7.0,"hits_taken_per_fight":0.1,"mean_hp_left":1.0,"mean_time_s":7.4,"mean_win_s":7.4,"parries_per_fight":0.1,"policy":"skilled","ripostes_per_fight":2.8,"runs":30,"staggers_per_fight":3.9,"win_rate":1.0}
+SUMMARY {"arm":"wpn.blade.chopper","enc":"aldric","enemy_swings_per_fight":8.1,"guard_breaks_per_fight":0.0,"hits_per_fight":12.2,"hits_taken_per_fight":1.0,"mean_hp_left":0.7,"mean_time_s":22.6,"mean_win_s":22.1,"parries_per_fight":0.0,"policy":"skilled","ripostes_per_fight":1.3,"runs":30,"staggers_per_fight":2.2,"win_rate":0.7}
+```
+Job 5 retry started (runner A).
