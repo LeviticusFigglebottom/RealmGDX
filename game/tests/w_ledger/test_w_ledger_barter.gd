@@ -214,6 +214,11 @@ func _go() -> void:
 	var take2 := String(((ThemeSitesLedger.exchange_rule().get("offers", []) as Array)[1] as Dictionary).get("take", ""))
 	var h0 := tsl.carried(slot, take2)
 	var f0 := led.goods_count(slot, give2)
+	ts = v.get_node_or_null(ThemeSites.NODE_NAME) as ThemeSites   # F9 rebuilt the world: the places are new nodes
+	u.check(ts != null, "B5: the theme's places stand again after F9")
+	if ts == null:
+		quit(u.finish())
+		return
 	await _walk_to(v, ts.site("barter_ring"))
 	await _press(&"interact")
 	card = ts.card()
