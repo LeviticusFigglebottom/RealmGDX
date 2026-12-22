@@ -1607,6 +1607,65 @@ func _wake_from_defeat() -> void:
 		hud.show_toast(String(last_defeat.get("text", "You get back on your feet.")))
 		if String(last_defeat.get("wound_text", "")) != "":
 			hud.show_toast(String(last_defeat["wound_text"]))
+	_wake_clear_of_foes()
+
+
+## Cloud X (QA audit 1 round 2 #2): one defeat is one consequence. The hero does not wake among the foes that downed
+## him (he went down again within seconds: rescued, then downed on the barrow stair; robbed twice): below ground he is
+## carried up the stair; in the open the one who rescued him or patched him up brings him to the town's green, any
+## other outcome leaves him at least DEFEAT_SAFE_M from every foe in sight on the way home; the valley's own camp and
+## pack stand down and walk home. The grace after the wake is DEFEAT_WAKE_GRACE_S. Where he woke is in last_defeat.
+const DEFEAT_SAFE_M := 45.0
+const DEFEAT_WAKE_GRACE_S := 8.0
+
+
+func _wake_clear_of_foes() -> void:
+	if player_actor == null or world == null:
+		return
+	var woke := "where_fell"
+	if _in_dungeon:
+		action_toggle_dungeon()
+		woke = "barrow_stair"
+	else:
+		var p := player_actor.global_position
+		var town: Vector3 = world.player_spawn
+		var foe_at: Array = []
+		for r: Variant in _lock_on_candidates(local_slot):
+			if r is Dictionary and (r as Dictionary).get("pos") is Vector3 and bool((r as Dictionary).get("valid", true)) \
+					and ((r as Dictionary)["pos"] as Vector3).distance_to(p) < DEFEAT_SAFE_M * 2.0:
+				foe_at.append((r as Dictionary)["pos"])
+		var to := Vector3.INF
+		if String(last_defeat.get("outcome", "")) in ["rescued", "debt"]:
+			to = town
+			woke = "town"
+		elif not foe_at.is_empty():
+			var flat := Vector2(town.x - p.x, town.z - p.z)
+			var dir := flat.normalized() if flat.length() > 1.0 else Vector2(0.0, 1.0)
+			var d := 4.0
+			while d < flat.length() and d < 240.0:
+				var q := Vector3(p.x + dir.x * d, 0.0, p.z + dir.y * d)
+				var clear := true
+				for fp: Vector3 in foe_at:
+					if Vector2(fp.x - q.x, fp.z - q.z).length() < DEFEAT_SAFE_M:
+						clear = false
+						break
+				if clear:
+					to = q
+					break
+				d += 4.0
+			woke = "away"
+			if to == Vector3.INF:
+				to = town
+				woke = "town"
+		if to != Vector3.INF:
+			to.y = float(world.landscape.ground_y_at(to.x, to.z)) + 0.1
+			world.teleport_player(player_actor, to)
+			player_actor.velocity = Vector3.ZERO
+	if combat_encounters != null and is_instance_valid(combat_encounters):
+		combat_encounters.stand_down()
+	_revive_grace_t = DEFEAT_WAKE_GRACE_S
+	last_defeat["woke"] = woke
+	last_defeat["woke_at"] = player_actor.global_position
 
 
 ## The player's `camera.perspective` pref: third person by default, first person when he chose it.
@@ -4398,13 +4457,12 @@ func _tick_live_combat(dt: float) -> void:
 		_active_projectiles = live_p
 
 	# Downed: 0 HP puts the hero on the ground; after 2.5 s he wakes to what the journey's defeat rules drew
-	# (ValleyDefeat: robbed, captured, in debt, rescued, left; hours pass; maybe a wound), with 1 s of grace.
+	# (ValleyDefeat: robbed, captured, in debt, rescued, left; hours pass; maybe a wound), clear of the foes, with grace.
 	if _downed_t >= 0.0:
 		_downed_t += dt
 		if _downed_t >= 2.5:
 			_downed_t = -1.0
-			_revive_grace_t = 1.0
-			_wake_from_defeat()
+			_wake_from_defeat()   # sets the grace (DEFEAT_WAKE_GRACE_S) once the hero is clear of the foes
 			_hud_last_sig = ""
 	if _revive_grace_t > 0.0:
 		_revive_grace_t = maxf(0.0, _revive_grace_t - dt)
