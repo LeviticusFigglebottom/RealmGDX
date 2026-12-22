@@ -87,7 +87,7 @@ const WINDOW_JOURNEY := Vector2(1180, 800)
 const WINDOW_LOAD := Vector2(920, 720)
 const WINDOW_CREDITS := Vector2(860, 760)
 const WINDOW_COOP := Vector2(760, 640)
-const WINDOW_CODEX := Vector2(1180, 780)
+const WINDOW_CODEX := Vector2(1360, 836)
 const WINDOW_TOOLS := Vector2(640, 620)
 const WINDOW_SCRIM := 0.46
 
@@ -193,6 +193,7 @@ var _continue_sub_lbl: Label = null
 var _new_game_btn: Button = null
 var _load_btn: Button = null
 var _coop_btn: Button = null
+var _coop_lobby_parts: Control = null
 var _codex_btn: Button = null
 var _codex_link_btn: Button = null
 ## Stage 3 C5: the Mod Manager (the Realm Ledger with only its mods page), from the title's Mods link.
@@ -619,7 +620,7 @@ func _rebuild_themes() -> void:
 	if coop_lobby_hud != null and is_instance_valid(coop_lobby_hud):
 		coop_lobby_hud.apply_skin("neutral", _last_viewport_h, tscale)
 	if codex_screen != null and is_instance_valid(codex_screen):
-		codex_screen.apply_skin(codex_screen.get_active_skin_id(), clampf(tscale * 0.86, 0.75, 1.30), _last_viewport_h)
+		codex_screen.apply_skin(codex_screen.get_active_skin_id(), clampf(tscale, 0.9, 1.30), _last_viewport_h)
 	if _title_view != null:
 		_apply_title_cinematic_styles()
 		_apply_responsive_title_sizing()
@@ -708,6 +709,7 @@ func open_mod_manager(mods_dir := "") -> RealmLedgerHost:
 	if mod_manager == null or not is_instance_valid(mod_manager):
 		mod_manager = RealmLedgerHost.new()
 		mod_manager.only_pages = [&"mods"]
+		mod_manager.text_scale = _effective_text_scale()
 		mod_manager.manage_mouse_mode = false        # the title already shows the cursor
 		add_child(mod_manager)
 		mod_manager.bind({"session": null, "mods_dir": mods_dir})
@@ -1760,7 +1762,7 @@ func _build_title_view() -> void:
 	_coop_link_btn = Button.new()
 	_coop_link_btn.name = "CoopLinkButton"
 	_coop_link_btn.text = "Co-op"
-	_coop_link_btn.tooltip_text = "Host or join a shared journey."
+	_coop_link_btn.tooltip_text = "Sharing a journey with a friend."
 	_coop_link_btn.theme_type_variation = &"TextLinkButton"
 	_coop_link_btn.pressed.connect(func() -> void:
 		_play_menu_foley(&"panel_open")
@@ -2129,6 +2131,8 @@ func current_journey_creator() -> Dictionary:
 	var drive := CreatorJourney.drive_for_archetype(String(bg.get("archetype", "")))
 	if drive != "":
 		(c.lifepath as Dictionary)["drive"] = drive
+	if _taking_over():
+		c["taken_over"] = {"role": String(bg.get("role", "")), "coin_cp": int(bg.get("starting_coin", 0)) * CreatorJourney.CP_PER_CROWN, "skills": bg.get("skill_ids", {})}
 	return CreatorRules.finalize(c)
 
 
@@ -3010,6 +3014,15 @@ func _build_coop_view() -> void:
 	_coop_status_lbl.name = "CoopStatusLabel"
 	vb.add_child(_coop_status_lbl)
 
+	# There is no road between two machines yet (net/ has a loopback transport only), so the player's page says that and
+	# nothing else; the invite, the roster and the second traveller belong to the developer's lockstep check below.
+	var lobby := VBoxContainer.new()
+	lobby.name = "CoopLobbyParts"
+	lobby.add_theme_constant_override(&"separation", 10)
+	vb.add_child(lobby)
+	_coop_lobby_parts = lobby
+	vb = lobby
+
 	var invite_row := HBoxContainer.new()
 	invite_row.add_theme_constant_override(&"separation", 12)
 	vb.add_child(invite_row)
@@ -3166,7 +3179,10 @@ func _refresh_coop_lobby_hud() -> Dictionary:
 
 	if _coop_status_lbl != null and is_instance_valid(_coop_status_lbl):
 		var head := "%d traveller%s here, %d ready." % [here, "" if here == 1 else "s", ready_n]
-		_coop_status_lbl.text = "%s %s" % [head, "Everyone is in step." if synced else "Catching up with the host."]
+		_coop_status_lbl.text = "%s %s" % [head, "Everyone is in step." if synced else "Catching up with the host."] if coop_dev_details_open \
+			else UiPanelModel.shared_strings().tr_key("title.coop_not_yet")
+	if _coop_lobby_parts != null and is_instance_valid(_coop_lobby_parts):
+		_coop_lobby_parts.visible = coop_dev_details_open
 	if _coop_invite_lbl != null and is_instance_valid(_coop_invite_lbl):
 		_coop_invite_lbl.text = String(tel.get("invite_code", ""))
 	if _coop_ready_btn != null and is_instance_valid(_coop_ready_btn):
@@ -3336,7 +3352,7 @@ func ensure_codex_mounted() -> Dictionary:
 		if not cids.is_empty():
 			codex_model.discover_entry(player_slot, cids[0], "compendium_preface")
 
-	var eff_scale := clampf(_effective_text_scale() * 0.86, 0.75, 1.25)
+	var eff_scale := clampf(_effective_text_scale(), 0.9, 1.30)
 	codex_screen = WorldCodexScreen.new(codex_model, player_slot, "hearthfolk", false)
 	codex_screen.name = "WorldCodexScreen"
 	codex_screen.active_text_scale = eff_scale
@@ -3351,6 +3367,8 @@ func ensure_codex_mounted() -> Dictionary:
 	var tot := codex_model.total_entry_count()
 	if _codex_status_lbl != null:
 		_codex_status_lbl.text = codex_screen.pages_line()
+		_codex_status_lbl.visible = false          # said beside the title; the book gets the room
+		_codex_view.call(&"set_title", "World Codex", codex_screen.pages_line())
 	return {
 		"ok": true,
 		"total_entries": tot,

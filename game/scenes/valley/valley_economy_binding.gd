@@ -61,8 +61,6 @@ var last_trade: Dictionary = {}
 
 var _market_state: Dictionary = {}
 var _accum := 0.0
-var _loot_seen: Dictionary = {}       # drop id -> drop info (from loot_dropped)
-var _loot_awarded: Dictionary = {}    # drop id -> true
 var _card: InteractionCardPresenter = null
 var _card_tid := 0
 var _wired_market: Object = null
@@ -326,8 +324,6 @@ func after_world_ready() -> void:
 		var enc := ce as ValleyCombatEncounters
 		if not enc.combat_hit.is_connected(_on_combat_hit):
 			enc.combat_hit.connect(_on_combat_hit)
-		if not enc.loot_dropped.is_connected(_on_loot_dropped):
-			enc.loot_dropped.connect(_on_loot_dropped)
 	var lt := Time.get_ticks_usec()       # P1 perf: load-trace spans for the parts of this phase
 	apply_restored()
 	LoadTrace.add("economy.apply_restored", lt)
@@ -361,7 +357,6 @@ func _process(dt: float) -> void:
 	_wire_barrow()
 	if session.purse != null:
 		session.purse.reconcile(slot)
-	_poll_loot()
 	var actor: Variant = host.get("player_actor")
 	if caravans != null and actor is Node3D and is_instance_valid(actor):
 		for out: Dictionary in caravans.tick({slot: (actor as Node3D).global_position}):
@@ -408,7 +403,7 @@ func _on_combat_hit(hit: Dictionary) -> void:
 	if not session.progression.has_slot(slot):
 		return
 	var lo: Variant = host.get("weapon_loadout")
-	var weapon_id := "wpn.blade.arming"
+	var weapon_id := WeaponLoadoutController.UNARMED_ID
 	if lo is WeaponLoadoutController:
 		weapon_id = String((lo as WeaponLoadoutController).get_active_loadout().get("weapon_id", weapon_id))
 	var action := "light_hit"
@@ -447,63 +442,24 @@ func record_use(slot: int, weapon_id: String, action: String, target_kind: Strin
 
 # ------------------------------------------------------------------ loot through LootRoller
 
-func _on_loot_dropped(info: Dictionary) -> void:
-	var did := String(info.get("id", ""))
-	# Drop ids restart at 1 whenever the encounters are built again (quick load, hamlet travel): a drop that comes
-	# in under an id already awarded is a new drop, not the old one.
-	_loot_awarded.erase(did)
-	_loot_seen[did] = info.duplicate(true)
-
-
-func _poll_loot() -> void:
-	if _loot_seen.is_empty():
-		return
-	var ce: Variant = host.get("combat_encounters")
-	if not (ce is ValleyCombatEncounters):
-		return
-	for d: Dictionary in (ce as ValleyCombatEncounters).list_loot_drops():
-		var did := String(d["id"])
-		if bool(d.get("picked_up", false)) and _loot_seen.has(did) and not _loot_awarded.has(did):
-			_loot_awarded[did] = true
-			var award := award_bandit_loot(_slot(), _loot_seen[did] as Dictionary)
-			if bool(award.get("ok", false)):
-				_toast(String(award.get("line", "")))
-
-
-## Rolls a picked-up bandit drop through LootRoller into `slot`'s ledger: the weapon itself as an ItemModel with
-## provenance (roll_npc_weapon), and the outlaw's pack (the camp_loot hoard: coin and goods).
+## Everything a fallen outlaw had, into `slot`'s ledger and purse (LootBody): what he fought with, what he wore that is
+## worth taking, the coin and spoil of his pack. The search page takes piece by piece instead.
 func award_bandit_loot(slot: int, drop: Dictionary) -> Dictionary:
 	var led := ledger()
 	if led == null or not led.is_slot_active(slot):
 		return {"ok": false, "error": "no ledger"}
-	var src := String(drop.get("source_id", drop.get("id", "bandit")))
-	var npc_id := RealmRng.hash_string(src) & 0x7FFFFFFFFFFF
-	var biome := session.active_hamlet_biome()
-	if not led.data.biome_profiles.has(biome):
-		biome = "temperate_meadow"
-	var arch := String(drop.get("archetype", "arming_sword"))
-	var base_id := String(WeaponLoadoutController.ARCHETYPE_DEFAULT_WEAPON_ID.get(arch, "wpn.blade.arming"))
-	var year := int(session.chronicle.call(&"get_year")) if session.chronicle != null else 100
-	var tick := int(session.chronicle.call(&"get_tick")) if session.chronicle != null else 0
-	var out := {"ok": true, "source_id": src, "weapon_item_id": 0}
-	var wpn := LootRoller.roll_npc_weapon(led.data, biome, "the watchtower camp", npc_id, "Outlaw", "poor",
-		session.world_seed, year, tick, base_id)
-	if bool(wpn.get("ok", false)):
-		var it: ItemModel = wpn["item"]
-		var add := led.add_item(slot, it)
-		out["weapon_item_id"] = int(add.get("item_id", 0))
-		out["weapon_name"] = it.display_name
-	var hoard := led.submit_command(slot, "add_loot_hoard", {
-		"hoard_id": BANDIT_HOARD,
-		"lair_id": npc_id & 0x7FFFFFFF,
-		"biome": biome,
-		"found_place": "an outlaw's pack",
-	})
-	out["hoard"] = hoard
-	if session.purse != null:
-		session.purse.reconcile(slot)
-	var coin_cp := int(hoard.get("coin_cp", 0))
-	out["line"] = "Searched the outlaw's pack: %d copper and %d bundles of spoil." % [coin_cp, int(hoard.get("commodities_count", 0)) + (hoard.get("item_ids", []) as Array).size()]
+	var body := LootBody.of_drop(session, drop)
+	var got := body.take_all(slot)
+	var out := {"ok": true, "source_id": String(drop.get("source_id", drop.get("id", "bandit"))), "weapon_item_id": 0, "items": got["item_ids"],
+		"hoard": {"ok": true, "coin_cp": got["coin_cp"], "commodities_count": got["spoil"], "item_ids": got["item_ids"]}}
+	for iid: int in got["item_ids"]:
+		var it := led.get_item(slot, iid)
+		if int(out["weapon_item_id"]) == 0 and GearCatalog.kind(it) == &"weapon":
+			out["weapon_item_id"] = iid
+			out["weapon_name"] = it.display_name
+	var names: Array = got["names"]
+	var more := " and %d other things" % (names.size() - 2) if names.size() > 3 else ""
+	out["line"] = "You take %d copper, %s%s." % [int(got["coin_cp"]), ", ".join(PackedStringArray(names.slice(0, 2 if more != "" else 3))), more] if not names.is_empty() else "You take %d copper." % int(got["coin_cp"])
 	last_loot_award = out.duplicate(true)
 	return out
 
@@ -533,7 +489,8 @@ func award_hoard_result(slot: int, loot: Dictionary) -> Dictionary:
 	var ids: Array = []
 	for it: Variant in loot.get("items", []):
 		if it is ItemModel:
-			var add := led.add_item(slot, it as ItemModel)
+			it = ItemSources.real_thing(it as ItemModel, led.data, String(loot.get("hoard_id", "")), GearMaker.context(session, int(loot.get("occupant_no", 0))))
+			var add := PlayerGear.new(led, slot).take_new(it as ItemModel)
 			if bool(add.get("ok", false)):
 				ids.append(int(add["item_id"]))
 	var comms: Dictionary = st["commodities"]
@@ -766,8 +723,7 @@ func capture_player_slot(slot: int) -> Dictionary:
 		return {}
 	var a := actor as Node3D
 	var yaw := float(a.get("face_yaw")) if a.get("face_yaw") != null else a.rotation.y
-	var lo: Variant = host.get("weapon_loadout")
-	var lo_d: Dictionary = (lo as WeaponLoadoutController).export_state_dict() if lo is WeaponLoadoutController else {}
+	var lo_d := {}      # items lane: what he holds and wears and the quick bar are the ledger's (LDGR); a second list here could only disagree
 	# b1 safety: the world position is the truth. In the paged country the hamlet is read off it, and so is "in the
 	# dungeon"; the valley of one hamlet (region off) writes what it always wrote.
 	var w := host.get("world") as ValleyWorld
@@ -828,13 +784,13 @@ func apply_restored() -> Dictionary:
 	var d := session.player_save.take_restored_slot(_slot())
 	if d.is_empty():
 		return res
-	var lo: Variant = host.get("weapon_loadout")
-	if lo is WeaponLoadoutController and d.get("loadout") is Dictionary and not (d["loadout"] as Dictionary).is_empty():
-		(lo as WeaponLoadoutController).import_state_dict(d["loadout"])
-		if host.has_method(&"_apply_active_weapon_loadout_to_player"):
-			host.call(&"_apply_active_weapon_loadout_to_player", false)
-		if host.has_method(&"_sync_hud_weapon_bar"):
-			host.call(&"_sync_hud_weapon_bar")
+	var vg: Variant = host.get("valley_gear")
+	if vg is ValleyGear and is_instance_valid(vg):
+		(vg as ValleyGear).sync(false)
+		if d.get("loadout") is Dictionary:      # a journey from before the quick bar: its four weapons become his own things
+			var pid := int((vg as ValleyGear).ledger().slot_state(_slot()).get("person_id", 0)) if (vg as ValleyGear).ledger() != null else 0
+			(vg as ValleyGear).gear.adopt_old_loadout(d["loadout"], GearMaker.context(session, pid))
+		(vg as ValleyGear).sync(true)
 		res["loadout"] = true
 	var actor: Variant = host.get("player_actor")
 	# b1 safety: where the record puts the player is the world's answer (ValleyWorld.restore_place), and setting him
