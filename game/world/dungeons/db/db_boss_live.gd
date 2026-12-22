@@ -539,6 +539,8 @@ func _place_points(reach: Dictionary, settled: bool) -> void:
 		avoid.append((m as Dictionary).pos as Vector3i)
 	for v: Variant in (built.get("link_points", {}) as Dictionary).values():
 		avoid.append(v as Vector3i)
+	for v: Variant in SiteLive.points(plan, level).values():       # clues and puzzles: they would take the key pressed at his book
+		avoid.append((v as Dictionary).pos as Vector3i)
 	avoid.append(built.get("entrance_pos", Vector3i.ZERO) as Vector3i)
 	var entry := String(built.get("entry", ""))
 	if level == 0:
