@@ -21,6 +21,7 @@ const SHADE_M := 84.0                # trees throw shade this near a lens: a woo
 const REACH := [0.55, 0.78, 1.0, 1.15]
 const SHADE := "~shade"                # a shadows-only node: one near mesh throws the shade of every look-alike (data `far_as`)
 const STRIDE := 12
+const FAR_STRIDE := 20                 # a far tree: its transform, its tint, its autumn
 
 var bank: RefCounted = null
 var focus_fn := Callable()
@@ -33,11 +34,11 @@ var _dirty := false
 var _task := -1
 var _out := {}
 var _far := {}                         # species -> {quad: buffer}
+var _far_shape := {}                   # species -> [outline, size, tint]
 var _far_dirty := {}
-var _far_nodes := {}                   # species -> MultiMeshInstance3D
+var _far_nodes := {}                   # outline -> MultiMeshInstance3D
 var _far_task := -1
 var _far_out := {}
-var _far_hold := {}
 
 
 ## How a plant stands: turned any way and of its own size, from its place alone, so its collision, its near, middle and
@@ -68,23 +69,23 @@ static func packs(list: Array) -> Dictionary:
 	return out
 
 
-## The far trees of one quad (or of Belorgard), by species: joined to every other quad's, so a species is one draw call however
-## wide the country (a far tree is 100 to 300 triangles). `key` names the quad when it goes (remove_far).
+## The far trees of one quad (or of Belorgard), by species: joined to every other quad's, and species of one outline to each
+## other (bank.far_shape_of), each tree with its own kind's colour and autumn. So the far woods of the whole country are a dozen
+## draw calls (a far tree is 100 to 300 triangles). `key` names the quad when it goes (remove_far).
 func add_far(key: Vector2i, by_species: Dictionary) -> void:
 	for sp: String in by_species:
-		var id := sp
-		if not _far.has(id):
-			_far[id] = {}
-		_far[id][key] = by_species[sp]
-		_far_dirty[id] = true
+		if not _far.has(sp):
+			_far[sp] = {}
+			_far_shape[sp] = bank.call(&"far_shape_of", sp)
+		_far[sp][key] = by_species[sp]
+		_far_dirty[_far_shape[sp][0]] = true
 
 
 func remove_far(key: Vector2i, by_species: Dictionary) -> void:
 	for sp: String in by_species:
-		var id := sp
-		if _far.has(id):
-			(_far[id] as Dictionary).erase(key)
-			_far_dirty[id] = true
+		if _far.has(sp):
+			(_far[sp] as Dictionary).erase(key)
+			_far_dirty[_far_shape[sp][0]] = true
 
 
 func _far_step() -> void:
@@ -94,46 +95,80 @@ func _far_step() -> void:
 		WorkerThreadPool.wait_for_task_completion(_far_task)
 		_far_task = -1
 	if not _far_out.is_empty():
-		# One species a frame: a buffer of a few thousand trees.
+		# One outline a frame: a buffer of a few thousand trees, in a MultiMesh of its own size.
 		var id: String = _far_out.keys()[0]
 		var buf: PackedFloat32Array = _far_out[id]
 		_far_out.erase(id)
-		var old: Node = _far_nodes.get(id)
-		if old != null:
-			old.queue_free()
-			_far_nodes.erase(id)
-		if not buf.is_empty():
-			var mm := MultiMesh.new()
-			mm.transform_format = MultiMesh.TRANSFORM_3D
-			mm.mesh = bank.call(&"far_mesh_of", id)
-			mm.instance_count = buf.size() / STRIDE
-			mm.buffer = buf
-			mm.custom_aabb = AABB(Vector3(-4000, -400, -4000), Vector3(8000, 1200, 8000))
-			var mi := MultiMeshInstance3D.new()
+		var mi: MultiMeshInstance3D = _far_nodes.get(id)
+		if buf.is_empty():
+			if mi != null:
+				mi.visible = false
+				mi.multimesh = MultiMesh.new()
+			return
+		if mi == null:
+			mi = MultiMeshInstance3D.new()
 			mi.name = "FarTrees_" + id
-			mi.multimesh = mm
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			add_child(mi)
 			mi.set_instance_shader_parameter(&"lod_hide", Vector2(FAR_HIDE * reach_k, 0.0))
-			mi.set_instance_shader_parameter(&"autumn", _autumn(id))
+			mi.set_instance_shader_parameter(&"autumn", Vector4(0.0, 0.0, 0.0, -2.0))       # each tree brings its own
 			_far_nodes[id] = mi
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = true
+		mm.use_custom_data = true
+		mm.mesh = bank.call(&"far_mesh_of", id)
+		mm.instance_count = buf.size() / FAR_STRIDE
+		mm.buffer = buf
+		mm.custom_aabb = AABB(Vector3(-4000, -400, -4000), Vector3(8000, 1200, 8000))
+		mi.multimesh = mm
+		mi.visible = true
 		return
 	if _far_dirty.is_empty():
 		return
-	var jobs: Array = []
+	var jobs: Array = []                      # [outline, [[quads' buffers, size, tint, autumn] a species]]
 	for id2: String in _far_dirty:
-		jobs.append([id2, (_far[id2] as Dictionary).values()])
+		var rows: Array = []
+		for sp: String in _far:
+			if _far_shape[sp][0] == id2:
+				rows.append([(_far[sp] as Dictionary).values(), _far_shape[sp][1], _far_shape[sp][2], bank.call(&"autumn_of", sp)])
+		jobs.append([id2, rows])
 	_far_dirty = {}
-	var out := {}
 	_far_out = {}
-	_far_hold = out
 	_far_task = WorkerThreadPool.add_task(func() -> void:
+		var out := {}
 		for j: Array in jobs:
-			var b := PackedFloat32Array()
-			for p: PackedFloat32Array in j[1]:
-				b.append_array(p)
-			out[j[0]] = b
+			out[j[0]] = _join_far(j[1])
 		_far_out = out, false, "far trees")
+
+
+## The far trees of one outline as one buffer: transform, tint, autumn. Any thread.
+static func _join_far(rows: Array) -> PackedFloat32Array:
+	var n := 0
+	for r: Array in rows:
+		for p: PackedFloat32Array in r[0]:
+			n += p.size() / STRIDE
+	var b := PackedFloat32Array()
+	b.resize(n * FAR_STRIDE)
+	var w := 0
+	for r: Array in rows:
+		var k := float(r[1])
+		var t: Color = r[2]
+		var a: Color = r[3]
+		for p: PackedFloat32Array in r[0]:
+			for o in range(0, p.size(), STRIDE):
+				for c in STRIDE:
+					b[w + c] = p[o + c] * (1.0 if c % 4 == 3 else k)
+				b[w + 12] = t.r
+				b[w + 13] = t.g
+				b[w + 14] = t.b
+				b[w + 15] = 1.0
+				b[w + 16] = a.r
+				b[w + 17] = a.g
+				b[w + 18] = a.b
+				b[w + 19] = a.a
+				w += FAR_STRIDE
+	return b
 
 
 func add(variant: String, cells: Dictionary) -> void:

@@ -464,5 +464,5 @@ func _pages(vw: ValleyWorld, design: RegionDesign) -> void:
 			for v2: String in (((fd["biomes"] as Dictionary)[bid] as Dictionary).get(role, {}) as Dictionary):
 				for v3: String in [v2] + ((fd.get("ages", {}) as Dictionary).get(v2, []) as Array):
 					if v3 != "":
-						far_all[vw.overworld.bank.far_key(v3)] = true
-	_ok(far_all.size() <= 40, "E kinds of far tree over all %d biomes: %d, a draw call each for the whole country (at most 40)" % [(fd["biomes"] as Dictionary).size(), far_all.size()])
+						far_all[vw.overworld.bank.far_shape_of(vw.overworld.bank.far_key(v3))[0]] = true
+	_ok(far_all.size() <= 30, "E outlines of far tree over all %d biomes: %d, a draw call each for the whole country (at most 30)" % [(fd["biomes"] as Dictionary).size(), far_all.size()])

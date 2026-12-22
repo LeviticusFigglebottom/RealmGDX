@@ -17,7 +17,7 @@ uniform vec2 year = vec2(0.0, 0.0);          // x: how far autumn has come (0 be
 uniform vec4 pushers[16];                    // bodies that part the undergrowth (GroundCarpet)
 uniform int pusher_count = 0;
 instance uniform vec2 lod_hide = vec2(0.0, 0.0);
-instance uniform vec4 autumn = vec4(0.0, 0.0, 0.0, -1.0);   // the kind's autumn colour (linear) and when it comes; < 0: it keeps its leaves
+instance uniform vec4 autumn = vec4(0.0, 0.0, 0.0, -1.0);   // the kind's autumn colour (linear) and when it comes; -1: it keeps its leaves; -2: INSTANCE_CUSTOM holds it (far trees, many kinds to an outline)
 instance uniform float tree_like = 1.0;      // 0: undergrowth, which parts round a body; 2: a block of set pieces (no swing)
 
 varying vec3 world_pos;
@@ -94,9 +94,10 @@ void vertex() {
 			// The year: fresh in spring, deep in summer, and in autumn each kind to its own colour at its own time, one tree
 			// a few days before the next.
 			cc *= mix(vec3(1.0), vec3(1.16, 1.20, 0.80), year.y);
-			float turning = autumn.a < 0.0 ? 0.0 : smoothstep(autumn.a, autumn.a + 0.30, year.x + (h1 - 0.5) * 0.22);
+			vec4 au = autumn.a < -1.5 ? INSTANCE_CUSTOM : autumn;
+			float turning = au.a < 0.0 ? 0.0 : smoothstep(au.a, au.a + 0.30, year.x + (h1 - 0.5) * 0.22);
 			float l = dot(cc, vec3(0.3, 0.6, 0.1));
-			cc = mix(cc, autumn.rgb * (0.45 + 4.2 * l) * (0.90 + 0.20 * h0) * mix(1.0, 0.72, smoothstep(1.2, 1.6, year.x)), turning);
+			cc = mix(cc, au.rgb * (0.45 + 4.2 * l) * (0.90 + 0.20 * h0) * mix(1.0, 0.72, smoothstep(1.2, 1.6, year.x)), turning);
 		}
 	} else if (kind > 2.5) {
 		cc *= 0.86 + 0.28 * h1;

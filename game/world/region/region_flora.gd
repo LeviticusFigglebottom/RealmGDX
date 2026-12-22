@@ -70,6 +70,10 @@ func _init(p_design: RegionDesign, p_data: Dictionary) -> void:
 			for w: Variant in ages.get(v2, []):
 				if String(w) != "":
 					seen[String(w)] = true
+		var shapes: Dictionary = data.get("far_shape", {})          # whose outline draws it from far
+		for v4: String in seen.keys():
+			if shapes.has(v4):
+				seen[String((shapes[v4] as Array)[0])] = true
 		for pt: String in NaturePlaces.TREES:
 			if (data.get("variants", {}) as Dictionary).has(pt):
 				seen[pt] = true

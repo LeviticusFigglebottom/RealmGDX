@@ -1467,6 +1467,8 @@ func _cull_from_outside(focus: Array[Vector3]) -> void:
 		_out_cull.clear()                # gathered as the player leaves: the valley's meshes as they are now
 		for n: Node in find_children("*", "GeometryInstance3D", true, false):
 			var gi := n as GeometryInstance3D
+			if field_nodes != null and field_nodes.is_ancestor_of(gi):
+				continue                     # the whole world's trees, not the valley's: they go where the lenses go
 			var end0 := gi.visibility_range_end
 			if gi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY or (end0 > 0.0 and end0 <= OUTSIDE_REACH_M) \
 					or gi.name == &"MountainHorizonVista2km" or gi.name == TOWN_NODE:   # the horizon tier stays; and the town, a landmark from every hill
@@ -1479,9 +1481,9 @@ func _cull_from_outside(focus: Array[Vector3]) -> void:
 	_out_culled = outside
 	var r2 := OUTSIDE_REACH_M * OUTSIDE_REACH_M
 	for rec: Array in _out_cull:
-		var gi: GeometryInstance3D = rec[0]
-		if not is_instance_valid(gi):
+		if not is_instance_valid(rec[0]):
 			continue
+		var gi: GeometryInstance3D = rec[0]
 		var near := not outside
 		if outside:
 			var c: Vector2 = rec[1]

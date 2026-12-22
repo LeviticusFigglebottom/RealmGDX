@@ -217,10 +217,47 @@ func shade_of(v: String) -> Array:
 		return []
 	if region != null:
 		var d: Dictionary = region.get(&"data")
-		var e: Variant = (d.get("far_as", {}) as Dictionary).get(v, (d.get("shade_as", {}) as Dictionary).get(v))
-		if e is Array and mesh_of(String((e as Array)[0])) != null:
-			return e
+		var to := [v, 1.0]
+		for table: String in ["far_as", "shade_as"]:           # a young ash is a small ash, an ash throws a maple's shade
+			var e: Variant = (d.get(table, {}) as Dictionary).get(to[0])
+			if e is Array and mesh_of(String((e as Array)[0])) != null:
+				to = [String(e[0]), float(to[1]) * float(e[1])]
+		return to
 	return [v, 1.0]
+
+
+## Whose far mesh draws the far trees of `v` (a far_key), at what size, and how its colour differs from that mesh's own:
+## [kind, size, tint] (data `far_shape`; a far tree is an outline and a colour, so a dozen outlines serve the country).
+func far_shape_of(v: String) -> Array:
+	if region != null and Fine.on():
+		var e: Variant = ((region.get(&"data") as Dictionary).get("far_shape", {}) as Dictionary).get(v)
+		if e is Array and far_mesh_of(String((e as Array)[0])) != null:
+			var a := leaf_mean(v)
+			var b := leaf_mean(String(e[0]))
+			return [String(e[0]), float(e[1]), Color(clampf(a.r / maxf(b.r, 0.004), 0.05, 12.0), clampf(a.g / maxf(b.g, 0.004), 0.05, 12.0), clampf(a.b / maxf(b.b, 0.004), 0.05, 12.0), 1.0)]
+	return [v, 1.0, Color.WHITE]
+
+
+## The mean colour of a kind's leaves (linear), from its far mesh.
+func leaf_mean(v: String) -> Color:
+	if _leaf_means.has(v):
+		return _leaf_means[v]
+	var arr := arrays_of(v + FAR_SUFFIX)
+	var sum := Color(0, 0, 0, 0)
+	var n := 0
+	if not arr.is_empty():
+		var cc: PackedColorArray = arr[Mesh.ARRAY_COLOR]
+		var uu: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
+		for i in cc.size():
+			if uu[i].y < 1.5 or v.begins_with("giant_cap"):
+				sum += cc[i]
+				n += 1
+	var out := Color(sum.r / maxf(n, 1.0), sum.g / maxf(n, 1.0), sum.b / maxf(n, 1.0), 1.0)
+	_leaf_means[v] = out
+	return out
+
+
+var _leaf_means := {}
 
 
 ## Whose middle mesh stands for `v` past the near range, and at what size (data `mid_as`).
