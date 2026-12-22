@@ -265,8 +265,7 @@ func _chapters() -> Array[StringName]:
 
 func _pages_of(ch: StringName) -> Array[StringName]:
 	var out: Array[StringName] = []
-	for pid_v: Variant in Specs.CHAPTER_PAGES.get(ch, []):
-		var pid := StringName(pid_v)
+	for pid: StringName in Specs.pages_of_chapter(ch):
 		if not _allowed(pid):
 			continue
 		if pid in Specs.BEFORE_THE_JOURNEY and _ctx.get("session") != null and only_pages.is_empty() and pid != _page_id:
