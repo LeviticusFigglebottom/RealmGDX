@@ -944,7 +944,7 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 		_point_sleeve(arm_r, arm_r.position + (_cur.fore as Vector3).lerp(DRAW_ARM, string_w))
 	if fp_kit == &"sling" and weapon != null and player != null and player.get("anim") != null:
 		var an: RigAnimator = player.anim
-		GearHolds.stream(weapon, anchor.global_basis.orthonormalized() if anchor.is_inside_tree() else Basis.IDENTITY, an.sling_out(), an.t * TAU * RigAnimator.SLING_TURNS)
+		GearHolds.stream(weapon, anchor.global_basis.orthonormalized() if anchor.is_inside_tree() else Basis.IDENTITY, an.sling_out(), an.whirl)
 	if fp_kit == &"crossbow" and arm_l.visible and weapon != null:
 		# under the tiller, a hand's length before the trigger
 		var bow := arm_r.transform * (arm_r.get_node("Socket") as Node3D).transform * weapon.transform
@@ -1353,7 +1353,11 @@ func _pose_for(style_pose: StringName, ready: Dictionary = {}) -> Dictionary:
 		var other := StringName(String(gd) + String(tail).substr(cut)) if cut > 0 else tail
 		if gd != (player.fsm as ActionFSM).dir and (ViewStances.SWINGS.one as Dictionary).has(other):
 			tail = other
-	return ViewStances.key(fp_kit, tail, _length(), StringName(String(weapon.get_meta(&"archetype", ""))) if weapon != null else &"", _face())
+	var item := StringName(String(weapon.get_meta(&"archetype", ""))) if weapon != null else &""
+	var an: RigAnimator = player.get("anim") as RigAnimator if player != null else null
+	if an != null and an.throwing != &"":
+		item = StringName(Throwing.model(weapon))
+	return ViewStances.key(fp_kit, tail, _length(), item, _face())
 
 
 ## Puts an arm so its fist is at `grip` with the weapon (the hand's +z, item +Y) along `blade` and the forearm reaching back

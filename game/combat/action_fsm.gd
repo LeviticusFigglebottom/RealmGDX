@@ -58,6 +58,7 @@ var tuning_key := ""          # "archetype|profile" of the table in use or pendi
 var tuning_shared: Dictionary = {}   # profiles.json shared.<profile> (dodge cooldown and stamina, shove, swap)
 var is_npc := false           # NPC actors: third-person table and the telegraph floor
 var telegraph_min := 0.0      # seconds; windups shorter than this are stretched (NPCs only)
+var patient := false          # the wind-up is held as long as the button is down (a throw being aimed)
 var stay := false             # hold the wound-up pose though the button is up (SaddleFight: the foe is not alongside yet)
 var stance_speed := 1.0       # stance attack speed while a table is in use (weapon speed is in the table)
 var dodge_cd := 0.0           # seconds until the next dodge may start
@@ -418,7 +419,7 @@ func tick(dt: float) -> void:
 	if charging:
 		hold += dt
 		# A drawn bow is held as long as the player likes (spec 4.3 E); everything else auto-releases.
-		if hold >= MAX_CHARGE and not is_ranged_draw():
+		if hold >= MAX_CHARGE and not is_ranged_draw() and not patient:
 			release_attack()
 	match state:
 		State.WINDUP, State.ACTIVE, State.RECOVER:

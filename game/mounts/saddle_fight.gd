@@ -24,7 +24,7 @@ const COUCH_MPS := 7.5
 const LOWER_S := 0.42            # the lance comes down in this
 const RAISE_S := 0.6
 const BRACE_S := 0.9             # a press braces it for this long
-const LANCE_SIDE := 0.62         # how far the point may be led to either side of her way ...
+const LANCE_SIDE := 0.80         # how far the point may be led to either side of her way ...
 const LANCE_DOWN := 0.72         # ... and down to a man on foot
 const LANCE_SEEK_M := 16.0
 const BUTT_LEFT_M := 0.28        # of the shaft behind his fist, under the arm, when it is couched
@@ -32,6 +32,7 @@ const LANCE_TOUCH_M := 0.05
 const SHOCK_SPEED := 0.62        # what is left of her speed after a lance has struck
 const WAIT_MAX_S := 0.9
 const WAIT_AHEAD_M := 0.45       # a cut meets a foe this far before the rider's own middle
+const JAB_REACH_M := 1.75        # from the rider to where a jab has gone home
 const SIDE_REACH_M := 2.6        # a foe further out to the side than this is not waited for
 const CUT_REACH_X := 0.9         # metres the seat and the long downward cut add to a weapon's reach
 const TWIST_GUARD := Vector2(-0.7, 1.6)      # right, left: what a rider can turn to in each trade
@@ -208,10 +209,14 @@ func tick(dt: float) -> void:
 	var hold := false
 	if fsm.state == ActionFSM.State.WINDUP and not fsm.charging and not shoots() and not casts():
 		var row := mark()
-		if not row.is_empty() and hb.speed > 2.0:
+		if not row.is_empty() and hb.speed > 0.6:
 			var to := _local(row)
 			var on_side := (to.x > 0.0) == (side == &"left") or absf(to.x) < 0.5
-			var due := (to.z - (WAIT_AHEAD_M if fsm.dir != &"thrust" else 1.7)) / hb.speed      # until he is where the blade passes
+			var ahead := WAIT_AHEAD_M
+			if fsm.dir == &"thrust":
+				var out := absf(to.x) + (0.3 if to.x > 0.0 else 0.0)      # (the point goes over to her near side: that much shorter)
+				ahead = sqrt(maxf(0.1, JAB_REACH_M * JAB_REACH_M - out * out))
+			var due := (to.z - ahead) / hb.speed      # until he is where the steel passes
 			hold = on_side and due > _mid_active_s() and due < WAIT_MAX_S
 		_wait_t = _wait_t + dt if hold else _wait_t
 	else:

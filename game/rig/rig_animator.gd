@@ -1191,6 +1191,10 @@ func _high_step(dt: float) -> void:
 
 
 func _key_spec_flat(name: StringName) -> Dictionary:
+	if throwing != &"" and String(name).contains("_overhead_"):
+		var th := RigStances.attack_spec(StringName("throw_%s_%s" % [throwing, String(name).get_slice("_", String(name).get_slice_count("_") - 1)]))
+		if not th.is_empty():
+			return th
 	var sp := RigStances.attack_spec(name)
 	if sp.is_empty():
 		var rk := _stance_arms.duplicate()
@@ -1248,6 +1252,7 @@ const BOW_LOOSE_T := 0.7      # seconds the release and its follow-through last
 func _bow_update(dt: float) -> void:
 	if dt <= 0.0:
 		return
+	_whirl_on(dt)
 	var winding := fsm != null and fsm.state == ActionFSM.State.WINDUP
 	var loosing := fsm != null and fsm.state in [ActionFSM.State.ACTIVE, ActionFSM.State.RECOVER]
 	if winding:
@@ -1337,13 +1342,27 @@ func _shooter_spec(sp: Dictionary) -> Dictionary:
 	elif shooter == &"sling" and up > 0.0 and sp.has("r"):
 		sp = sp.duplicate()
 		var r: Dictionary = (sp["r"] as Dictionary).duplicate()
-		var a := t * TAU * SLING_TURNS
-		r["fist"] = (r["fist"] as Vector3) + Vector3(sin(a), 0.0, cos(a)) * 1.1 * up
+		r["fist"] = (r["fist"] as Vector3) + Vector3(sin(whirl), 0.0, cos(whirl)) * 1.7 * up
 		sp["r"] = r
+		# The whole man goes with it: the hips and the trunk lean round against the stone.
+		sp["torso"] = (sp.get("torso", Vector3.ZERO) as Vector3) + Vector3(-cos(whirl) * 5.0, 0.0, sin(whirl) * 6.0) * up
 	return sp
 
 
-const SLING_TURNS := 2.2      # a second
+## The sling's whirl: slow at first and faster as it is drawn, so its pace says how hard it will be loosed (turns a second).
+const SLING_TURNS := Vector2(1.3, 3.4)
+var whirl := 0.0              # radians
+var throwing := &""           # what throw the blow in hand is (Throwing `pose`); &"" = a blow
+
+
+func _whirl_on(dt: float) -> void:
+	if shooter != &"sling" or dt <= 0.0 or sling_out() <= 0.05:
+		return
+	var was := whirl
+	whirl += dt * TAU * lerpf(SLING_TURNS.x, SLING_TURNS.y, clampf(bow_draw_weight, 0.0, 1.0))
+	if _bow_rel_t < 0.0 and floorf(was / TAU) != floorf(whirl / TAU):
+		event.emit(&"whirl", {draw = bow_draw_weight})
+	whirl = fmod(whirl, TAU * 64.0)
 
 
 ## 0 hanging .. 1 streaming level from the hand.
@@ -1492,7 +1511,7 @@ func _ride_fight(reins: Dictionary, sp: Dictionary, dt: float) -> Dictionary:
 	if shooting:
 		_bow_update(dt)
 	if fsm != null and fsm.is_attack() and not shooting and not f.casts():
-		act = &"jab" if fsm.dir == &"thrust" else f.side
+		act = &"throw" if throwing != &"" else &"jab" if fsm.dir == &"thrust" else f.side
 		var c := style.clip(fsm.clip)
 		var seg := RigCombatMotion.key_at(c, fsm.clip_t, fsm.heavy)
 		if not seg.is_empty():
@@ -1543,6 +1562,12 @@ func _ride_fight(reins: Dictionary, sp: Dictionary, dt: float) -> Dictionary:
 ## trunk is doing under it.
 func _ride_key(act: StringName, part: StringName, sp: Dictionary) -> Dictionary:
 	var sk := RigStances.ride_fight(StringName("%s_%s" % [act, part]) if part != &"" else act)
+	if act == &"throw":
+		sk = RigStances.attack_spec(StringName("throw_%s_%s" % [throwing, part])).duplicate()
+		sk.erase("hips")
+		sk.erase("hips_offset")
+		sk.erase("feet")
+		sk["torso"] = (sk["torso"] as Vector3) + Vector3(0.0, clampf(rad_to_deg(saddle.look_off()), -60.0, 60.0), 0.0)
 	if sk.is_empty():
 		return {}
 	var k := sk.duplicate()
@@ -1550,15 +1575,19 @@ func _ride_key(act: StringName, part: StringName, sp: Dictionary) -> Dictionary:
 	if sk.has("aim"):
 		var aim := saddle.lance_aim if act == &"lance" else saddle.jab_aim()
 		var way := Basis(Vector3.UP, aim.x) * (Basis(Vector3.RIGHT, aim.y) * Vector3.BACK)
+		# A man on her near side: the shaft goes to him over her neck, so he turns to him and the fist comes up and in before his chest.
+		var over := smoothstep(0.02, 0.4, aim.x)
+		if over > 0.0:
+			sk = sk.duplicate()
+			sk["torso"] = (sk["torso"] as Vector3) + Vector3(5.0, 26.0, -10.0) * over
+			k["torso"] = sk["torso"]
 		var trunk := Basis.IDENTITY
 		for b: StringName in [&"hips", &"torso"]:
 			var e: Vector3 = (sp.get(b, Vector3.ZERO) as Vector3) + (sk.get(String(b), Vector3.ZERO) as Vector3)
 			trunk = trunk * Basis.from_euler(Vector3(deg_to_rad(e.x), deg_to_rad(e.y), deg_to_rad(e.z)))
 		var r: Dictionary = (sk["r"] as Dictionary).duplicate()
 		r["fwd"] = trunk.inverse() * way
-		if act == &"lance" and aim.x > 0.0:
-			# A man on her near side: the shaft goes to him over her neck, so the fist comes up.
-			r["fist"] = (r["fist"] as Vector3) + Vector3(0.4, 4.2, 1.2) * smoothstep(0.02, 0.35, aim.x)
+		r["fist"] = (r["fist"] as Vector3) + (Vector3(2.0, 4.8, 3.2) if act == &"lance" else Vector3(2.4, 3.8, 2.4)) * over
 		k["r"] = r
 	return RigPoseKit.canon(k)
 

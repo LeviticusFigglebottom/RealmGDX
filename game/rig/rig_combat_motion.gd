@@ -23,7 +23,7 @@ extends RefCounted
 const EVENTS: Array[StringName] = [&"windup_start", &"windup_full", &"heavy_commit", &"strike", &"release",
 	&"contact", &"follow_through", &"recover_end", &"feint", &"block_raise", &"block_lower", &"block_impact",
 	&"dodge_start", &"dodge_end", &"flinch", &"hitstun", &"stagger", &"knockdown", &"death_start", &"body_fall",
-	&"nock", &"draw_full", &"charge_full",
+	&"nock", &"draw_full", &"charge_full", &"whirl",
 	&"mount_start", &"mount_seated", &"dismount_start", &"dismount_land", &"whistle"]
 
 const KNOCKDOWN_T := 1.35       # a stagger this long or longer is a knockdown (vitals knockdown 1.4 s); a 1.2 s parry/guard-break reel stays on its feet (the riposte opening, P3)

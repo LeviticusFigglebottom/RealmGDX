@@ -109,6 +109,9 @@ var saddle: SaddleFight = null   # astride and allowed to fight there (whoever h
 ## front whatever its side, for the assisted block's stamina: one weapon cannot stand on two sides at once.
 const RIVAL_S := 2.5
 const RIVAL_NEAR_M := 0.8
+## The host says whether this press throws what is in his hand (LivingValley: nobody is near enough to strike). Unset: never.
+var throw_judge: Callable = Callable()
+var throwing := -1              # the swing_id of the throw in hand; -1 none
 var rival_at := Vector3.INF     # where the locked target stands (PlayerController, every tick); not finite = nobody is locked
 var _rival_seen := ""
 var _rival_clock := -INF
@@ -384,7 +387,10 @@ func command(op: StringName, args := {}) -> void:
 func _press_attack(d: StringName) -> void:
 	if is_down() or yielded or sitting != &"" or _stance_switch > 0.0 or vitals.is_winded():
 		return
-	if saddle != null:
+	var throws := throw_judge.is_valid() and Throwing.model(weapon) != "" and bool(throw_judge.call())
+	if throws:
+		d = &"overhead"
+	elif saddle != null:
 		if saddle.press():
 			return                             # the couched lance is braced
 		d = saddle.pick_dir(d)
@@ -404,6 +410,8 @@ func _press_attack(d: StringName) -> void:
 			noise.emit(&"winded", global_position)
 			return
 	if fsm.begin_attack(d, true):
+		throwing = fsm.swing_id if throws else -1
+		fsm.patient = throws
 		vitals.spend(cost)
 		_last_attack_clock = _clock
 	elif fsm.state in [ActionFSM.State.RECOVER, ActionFSM.State.ACTIVE]:
@@ -918,6 +926,7 @@ func _animate(dt: float) -> void:
 	anim.sit = sitting
 	anim.ride = is_riding()
 	anim.saddle = saddle
+	anim.throwing = Throwing.row(Throwing.model(weapon)).get("pose", &"") if throwing == fsm.swing_id and fsm.is_attack() else &""
 	anim.yaw_rate = _yaw_rate if is_on_floor() else 0.0
 	anim.aim_pitch = aim_pitch
 	anim.move_bank_rad = move_bank_rad
@@ -1002,7 +1011,7 @@ const FACE_TURN_S := 0.3
 func _face_turn() -> void:
 	if anim != null and anim.shooter == &"sling" and weapon != null:
 		# The cords hang from the hand at rest and stream round it as it is whirled: they turn, the hand does not.
-		GearHolds.stream(weapon, global_basis.orthonormalized(), anim.sling_out(), anim.t * TAU * RigAnimator.SLING_TURNS)
+		GearHolds.stream(weapon, global_basis.orthonormalized(), anim.sling_out(), anim.whirl)
 		return
 	if weapon == null or not GearHolds.rolls(weapon):
 		return
