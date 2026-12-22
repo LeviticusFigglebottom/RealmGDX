@@ -96,14 +96,16 @@ No PC-lane file (game/rig, game/ui, menus, settlement, region, dungeon scenes, s
 
 ## PC photo list (nothing GPU-verified)
 
-Coordinates are printed by test_sk_finesse ("places:" line) for the seed the test uses (old_empire, seed 11).
-1. The timber post in the training yard, morning: dagger in hand, stand 1.1 m off the post 75 degrees round from its
-   back; strike. Without From the Flank the post takes about 14; with it (and Deep Cut) about 37.
-2. Same post, 7 m in front, bow drawn a moment (about half a draw) and loosed: with Flat Shot the arrow should look
-   visibly flatter and faster (50 m/s against 42).
-3. Harrow's Stable rail, then 6 m out on the south road: mount Bramble, hold forward and sprint; with Long Stride she
-   reaches about 12.4 m/s on the road (11.0 without).
-4. 230 m from Bramble, press the call-horse key: without Far Whistle the toast "Bramble is too far away to hear you."
-   With it she sets off toward you (headless: she had not arrived within 60 s; worth watching on a PC whether she
-   finds her way over that distance).
-5. The Flagon's door at night: interact, sleep; the choice card offers a finesse tier with both perks' words.
+Coordinates from test_sk_finesse's "places:" line (preset old_empire, seed 11, market_craft start): timber post at
+x 31.4 z 13.3 (facing +z, yaw 0), Harrow's Stable anchor at x 11.5 z 40.4.
+1. Training yard, morning (the start's clock): dagger in hand (weapon slot 2), stand at x 30.3 z 13.0 (1.1 m off the
+   post, 75 degrees round from its back) facing the post; strike. Without From the Flank the post takes about 14;
+   with it and Deep Cut about 37. From the front (x 31.4 z 14.4) about 13.5 either way.
+2. Bow at x 31.4 z 20.3 (7 m in front of the post), held about a third of a second and loosed: with Flat Shot the
+   arrow should look flatter and faster (about 50 m/s against 42).
+3. Bramble led out to x 5.5 z 52.4 on the south road, facing south: mount, hold forward and sprint; with Long Stride
+   she reaches about 12.4 m/s on the road (11.0 without).
+4. About 233 m from her, toward the valley's middle: press the call-horse key. Without Far Whistle the toast
+   "Bramble is too far away to hear you."; with it she sets off toward you (headless she had not arrived within
+   60 s: worth watching on a PC whether she finds her way over that distance).
+5. The Flagon's door after dark: interact, sleep; the choice card offers a finesse tier with both perks' words.
