@@ -4,11 +4,11 @@
 
 | Part | Branch | Commit | State | Gates | PC must look at |
 | --- | --- | --- | --- | --- | --- |
-| 1. Merge the lanes | `claude/cloud-z-all` | `eb68a044` | all 16 tips merged on `trial-stage3` `4f99e8ed` (= `overhaul-integration`), one merge commit each; gates not yet run | theme_lint 0 T01/T02 (12970 = merged baseline); fork_drift fresh; rest pending | **chronicle/ changed (R, V, T B9): rebuild Windows DLLs** |
-| 2. Chronicle gates + soak | `claude/cloud-z-all` | - | next | - | - |
-| 3. Systems fit together | - | - | not started | - | - |
-| 4. Full headless CI | - | - | not started | - | - |
-| 5. PHOTOS.md / PLAYTEST.md | - | - | not started | - | - |
+| 1. Merge the lanes | `claude/cloud-z-all` | `eb68a044` | all 16 tips merged on `trial-stage3` `4f99e8ed` (= `overhaul-integration`), one merge commit each | data_tools_ci 76/76; theme_lint 0 T01/T02/T03 (12970 = merged baseline); raw_rng 0; l10n --strict 0/0; input --strict-raw 0; shortcut_clash 0; mouse_capture 0; save_audit --check OK (507 entry points); config_reach 0 errors; fork_drift fresh | **chronicle/ changed (R, V, T B9): rebuild Windows DLLs** |
+| 2. Chronicle gates + soak | `claude/cloud-z-all` | `eb68a044` | gates green; soak **classic 6/6**, **v2 4/6** (bisecting) | make lint ok; chronicle_ci ALL PORTABLE GATES PASS (goldens 6/6, long 18/18 unchanged, plots, rise, world sites) | v2 misses: shattered_provinces butterfly (player probe) in all seeds, frontier_colonies eff_realms seeds 1, 8. V alone: shattered 6/6 within (shift 0.027/0.048); merged: 0.10/0.055 |
+| 3. Systems fit together | `claude/cloud-z-all` | `80a2a866` | placement audit done and green; long play running | `test_z_belorgard_fit` 8/8 (planted faults) | ValleyKeyGate: 8 systems that read E themselves now yield to a nearer valley pick |
+| 4. Full headless CI | - | - | after the long play (4 cores) | - | - |
+| 5. PHOTOS.md / PLAYTEST.md | `claude/cloud-z-all` | `3a8fa99c` | drafted | - | `docs/cloud/z/PHOTOS.md` (60 entries by place, CLIP/KEYGATE flags), `docs/cloud/z/PLAYTEST.md` |
 
 ## Log
 
@@ -20,3 +20,7 @@
   - Deed log: X's law (unnamed agent, `on_deed`) on P's bounded log (`next_seq`, `remember`).
   - `docs/WORLD_VITALITY.md`: R's runs E-H stay, V's v2 run becomes run I, P's sections become P1/P2 (code references updated). The merged tree's own soak will replace these as the "Now" run.
   - Registries (`data/packs/registries.json`) and the theme-lint baseline merged three-way per entry; FORK_DRIFT regenerated.
+- **2026-12-22 ~02:20 UTC:** Linux toolchain OK (first run without import failed the native smoke as expected; with import OK). Chronicle gates green; data_tools 76/76; all invariant lints 0.
+- **2026-12-22 ~03:00 UTC:** soak on the merged tree (6 presets x 10 seeds x 300 y, all probes incl. claimant, living politics + economy): classic **6 of 6** within every band; v2 **4 of 6**. Bisecting: V alone passes shattered on v2; R's sim changes (`sys_politics`, `apply`) are on the merged tree. Seeds 11-20 on v2 shattered miss the player probe's eff_realms instead (top share within).
+- **2026-12-22 ~03:30 UTC:** step 3. `test_z_belorgard_fit` (every system on: needs full, crafting deep; 4 hours; 1.5 m grid; 4 facings): no shared spots, waystone/door steps clear (the faction hall's members' door is its own use), the square spaced. Found: 8 systems read the interact key in their own `_unhandled_input` (W muster/siege/sellswords/muster field, N family/homestead/boats, horses) and took the key ahead of a nearer valley thing (drill-master vs muster post, ferry vs boat post, Hilda vs dice table, talk vs needs). Fixed with `ValleyKeyGate` (yield to a nearer valley pick). Two talk-style overlaps resolved by nearness (needs/healer vs talk).
+- Owner decisions so far (one owner, one source of truth): road encounters on a trip = Y's director chooses, W stages; war band vs companions = already one (companions are WarBand members; `CompanionParty` cap 4 inside the band cap); purse = ValleySurfaces (others reconcile to it). Open, written up next: property (X) vs homestead (N) (two beds, two furnishing models, N sleep does not bind the hearth, X cottage is not a family home); two glut systems (N land buyer writes the town's price_mult, W's buyers read it plus their own glut); two justice spots (X assize where the player is judged, W court where the lord judges: kept as two roles); the forge shift is shadowed by talk to the smith while he is at the forge.
