@@ -6,7 +6,7 @@
 
 **The whole core profile has run on it: green but for one time budget** (298 rows on `42ccc890`; every red suite repaired and run again on this line, as was every suite the repairs touch).
 - **Open:** `test_ai_round_three` R3-PERF-02, the AI director's tick (p95 7.6 ms alone here, limit 4). It fails alone on every Linux box, bases included (4.3 to 5.8 ms there). Being measured here against `trial-stage3`. The Windows number decides.
-- `data_tools_ci` rc 0 on `42ccc890`; since then only one CI list row changed under `data/` and `tools/` (`test_list_guard` ok). On this line it was at 74 passes, 0 fails, not finished, when this was written. `chronicle/` unchanged since `cd792ac6` (all portable gates passed there).
+- `data_tools_ci` rc 0 on `42ccc890`; since then only one CI list row changed under `data/` and `tools/` (`test_list_guard` ok). On this line too: rc 0. `chronicle/` unchanged since `cd792ac6` (all portable gates passed there).
 - **The PC rebuilds the Windows DLLs** (W's ruler, MQ, integration changed `chronicle/`) and bakes the shipped caches again (they are a Linux bake).
 - Not run on it: the full profile's extra suites, the 30-day play, the soak.
 
