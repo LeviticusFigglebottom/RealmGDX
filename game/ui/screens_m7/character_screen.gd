@@ -49,11 +49,11 @@ const STRINGS := {
 	"ui.char.tab_factions": "Factions",
 	"ui.char.tab_honours": "Honours",
 	"ui.char.sec_skills": "WEAPON MASTERY · 6 FAMILIES",
-	"ui.char.sec_perks": "PERKS & MODIFIERS",
-	"ui.char.sec_factions": "FACTION RANKS & STANDING",
-	"ui.char.sec_honours": "PERSONAL HONOURS",
-	"ui.char.btn_promote": "PROMOTE RANK",
-	"ui.char.btn_invoke": "INVOKE VERB",
+	"ui.char.sec_perks": "What you have learned",
+	"ui.char.sec_factions": "How the realms see you",
+	"ui.char.sec_honours": "Your honours",
+	"ui.char.btn_promote": "Ask for a higher rank",
+	"ui.char.btn_invoke": "Use it",
 	"ui.char.dummy_cap_hint": "Live combat builds mastery (training dummy capped at Lv 15).",
 	"ui.char.empty_world": "Nothing is written of your arms yet.",
 	"ui.char.empty_skills": "An unproven hand. Fight living foes, and your mastery of each weapon will grow.",
@@ -667,7 +667,7 @@ func _ensure_ui() -> void:
 	for tid: StringName in TAB_ORDER:
 		var tb := Button.new()
 		tb.name = "Tab_%s" % String(tid)
-		tb.text = tr_key("ui.char.tab_" + String(tid)).to_upper()
+		tb.text = tr_key("ui.char.tab_" + String(tid))
 		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tb.pressed.connect(select_tab.bind(tid))
 		tab_row.add_child(tb)
@@ -874,7 +874,7 @@ func _render_overview_tab() -> void:
 		var sec_p := Label.new()
 		sec_p.theme_type_variation = "SectionLabel"
 		sec_p.text = "%s PERKS · LV %d (%s)" % [
-			String(sk["label"]).to_upper(), int(sk["level"]), String(sk["rank_tier"]).capitalize()
+			String(sk["label"]).capitalize(), int(sk["level"]), String(sk["rank_tier"]).capitalize()
 		]
 		_right_box.add_child(sec_p)
 
@@ -948,7 +948,7 @@ func _render_skills_tab() -> void:
 	var hdr := Label.new()
 	hdr.theme_type_variation = "SectionLabel"
 	hdr.text = "%s · %s (LV %d/100)" % [
-		String(sk["label"]).to_upper(), String(sk["tier_badge"]), int(sk["level"])
+		String(sk["label"]).capitalize(), String(sk["tier_badge"]), int(sk["level"])
 	]
 	_right_box.add_child(hdr)
 
@@ -1003,7 +1003,7 @@ func _render_factions_tab() -> void:
 
 	var sec := Label.new()
 	sec.theme_type_variation = "SectionLabel"
-	sec.text = "%s · %s" % [String(sel_f["name"]).to_upper(), String(sel_f["rank_label"]).to_upper()]
+	sec.text = "%s · %s" % [String(sel_f["name"]), String(sel_f["rank_label"]).capitalize()]
 	_right_box.add_child(sec)
 
 	var stats_line := "Standing %+d · Trust %+d · Fame %d · Infamy %d · Deeds +%d/-%d" % [

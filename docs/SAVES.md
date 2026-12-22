@@ -128,7 +128,7 @@ chunk (§15.1).
 | `KEYF` | Chronicle decadal keyframes, `DLT2` | world | §15.2 (staged) |
 | `VOXD` | VoxelWorld edits per 64³ section | world | §15.3 (staged) |
 | `BUBL` | Bubble: `ACTR` actors, `BLAM` blame table, `MATR` MatterSim, `MNST` monster AI, `STLH` stealth and pickpocket, `PSTR` local person store | world, sectioned by subsystem | §15.2 (staged); section split proposed |
-| `LDGR` | per-player item ledgers (CRAFTING §13) | **per slot** | §15.2 (staged) |
+| `LDGR` | per-player item ledgers (CRAFTING §13) | **per slot** | §15.2 (staged); since 2026-12-21 also `quickbar` (7 cells, written only when something stands on it) and off-body containers with a `place` (home chest `chest.*`, heaps `ground.*`) |
 | `PLYR` | per-player UI: quest log, notes, map marks, recipes, dialogue memory, player-scope knob values | **per slot** | §15.2 (staged) |
 | `QDIR` | quest director bindings, beat engine, density director | mixed | proposed |
 | `DUNG` | dungeon mechanics per dungeon site (gates, keys, puzzles, traps, ladders) | mixed | proposed |
@@ -510,6 +510,7 @@ folders) to a chunk.
 | `game/tools/visual_audit/ws3_talk_frames.gd` | `none:tooling` | - | WS3 frames: the S09 measures beside the PNGs |
 | `game/tools/visual_audit/talk_face_frames.gd` | `none:tooling` | - | talk-face frames: the facing / hold measures beside the PNGs |
 | `game/tools/walkability.gd` | `none:tooling` | - | |
+| `game/tools/ui_plates/dump_models.gd` | `none:tooling` | - | ui lane: the models and pages the plate engraver draws from, written as JSON under its out= folder; no player data |
 | `spikes/chronicle_view/hash_check.gd` | `none:tooling` | - | |
 | `spikes/chronicle_view/main.gd` | `none:tooling` | - | captures |
 | `spikes/cottages/tools/gates.gd` | `none:tooling` | - | |

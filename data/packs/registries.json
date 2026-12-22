@@ -1807,6 +1807,11 @@
    "collections": []
   },
   {
+   "id": "monsters.people",
+   "match": "monsters/people.json",
+   "collections": []
+  },
+  {
    "id": "monsters.species",
    "match": "monsters/species.json",
    "collections": [
@@ -1830,6 +1835,11 @@
      "required": []
     }
    ]
+  },
+  {
+   "id": "monsters.wilds",
+   "match": "monsters/wilds.json",
+   "collections": []
   },
   {
    "id": "quests._index",
@@ -2858,6 +2868,16 @@
      "required": []
     }
    ]
+  },
+  {
+   "id": "ui.codex_plates",
+   "match": "ui/codex_plates.json",
+   "collections": []
+  },
+  {
+   "id": "ui.ledger_who_may",
+   "match": "ui/ledger_who_may.json",
+   "collections": []
   },
   {
    "id": "ui.codex_words",

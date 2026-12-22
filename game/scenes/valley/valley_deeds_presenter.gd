@@ -261,6 +261,7 @@ func open_stall(keeper: int) -> Dictionary:
 		{"id": "buy_grain", "text": ThemeData.word("stall.buy", "Buy a measure of grain"), "enabled": true, "hint": ThemeData.word("stall.buy_hint", "At the market's price today.")},
 		{"id": "steal", "text": "Lift something while %s looks away" % dl.store.first_name(keeper), "enabled": true,
 			"hint": "Theft is a deed. Eyes in the square may be on you."},
+		{"id": "wares", "text": "Look over the wares", "enabled": true, "hint": "Clothes, food, a knife or a bow: bought and sold."},
 	]
 	# Cloud X B2 law: goods in the pack can be offered; an honest stall will not buy what is marked stolen.
 	var law: ValleyLaw = ValleyLaw.of(_session())
@@ -329,6 +330,10 @@ func _on_choice(id: String) -> void:
 			if id == "steal":
 				close_card()
 				_done(dl.steal_from_stall(player_slot, pos, observers(), _los))
+			elif id == "wares":
+				close_card()
+				if valley.get("valley_gear") is ValleyGear:
+					(valley.get("valley_gear") as ValleyGear).open_shop("market")
 			elif id == "buy_grain":
 				_toast(buy_grain())
 			elif id == "offer_goods":

@@ -41,6 +41,13 @@ const EQUIP_SLOTS: Array[String] = [
 	"cloak:cloak",
 	"cloak:over",
 ]
+## The quick bar (items lane, 2026-12-21): QUICK_CELLS cells a player fills himself. An entry is {} (empty),
+## {"kind": "item", "item_id"} or {"kind": "spell", "name"}. An item that leaves the player leaves its cell.
+const QUICK_CELLS := 7
+const QUICK_KINDS: Array[String] = ["item", "spell"]
+## A container with this flag is not on the body: a home chest, or a heap on the ground. What lies in it weighs nothing on
+## its owner, is not in list_items, and cannot be worn or used until it is taken up. `place` says where it stands.
+const AWAY := "off_body"
 
 var data: CraftingData
 var world_seed: int = 1
@@ -67,6 +74,8 @@ var _slots: Dictionary = {}              # player_slot: int -> SlotState Diction
 var _settlement_promoted_items: Dictionary = {}  # settlement_id: int -> Array[int] (LRU oldest first)
 var command_log: Array[Dictionary] = []
 const COMMAND_LOG_KEEP := 1024
+## Goes up whenever anything in any slot changed, so a scene can look once a frame and redraw only then.
+var revision := 0
 
 
 func _init(p_data: CraftingData = null, p_world_seed: int = 1, p_year: int = 100, p_tick: int = 100) -> void:
@@ -98,6 +107,9 @@ static func register_command_ops() -> void:
 	CommandOps.register(&"assay_material", CommandOps.Route.SIM, ["material"])
 	CommandOps.register(&"save_pattern", CommandOps.Route.SIM, ["label", "craft_key_hex"])
 	CommandOps.register(&"set_discovery_mode", CommandOps.Route.SIM, ["mode"])
+	CommandOps.register(&"set_quick", CommandOps.Route.SIM, ["cell"])
+	CommandOps.register(&"put_away", CommandOps.Route.SIM, ["item_id", "container_id"])
+	CommandOps.register(&"take_up", CommandOps.Route.SIM, ["item_id"])
 
 
 ## GameSession subsystem hooks (`LDGR` slot-scoped chunk).
@@ -425,6 +437,7 @@ func join_player(
 		"equipment": eq,
 		"encumbrance_kg": 0.0,
 		"load_frac": 0.0,
+		"quickbar": empty_quickbar(),
 		"promoted_item_ids": [],
 		"knowledge": {
 			"discovery_mode": default_discovery_mode,
@@ -471,16 +484,156 @@ func get_item(player_slot: int, item_id: int) -> ItemModel:
 	return items.get(item_id, null)
 
 
+## Everything `player_slot` has on the body, worn or carried, in id order (not what lies in a chest or on the ground).
 func list_items(player_slot: int) -> Array[ItemModel]:
 	var out: Array[ItemModel] = []
 	if not _slots.has(player_slot):
 		return out
-	var items: Dictionary = (_slots[player_slot] as Dictionary)["items"]
+	var st: Dictionary = _slots[player_slot]
+	var away := _away_ids(st)
+	var items: Dictionary = st["items"]
 	var ids := items.keys()
 	ids.sort()
 	for iid: Variant in ids:
-		out.append(items[iid] as ItemModel)
+		if not away.has(int(iid)):
+			out.append(items[iid] as ItemModel)
 	return out
+
+
+static func empty_quickbar() -> Array:
+	var out: Array = []
+	for _i in QUICK_CELLS:
+		out.append({})
+	return out
+
+
+func quickbar(player_slot: int) -> Array:
+	var q: Variant = slot_state(player_slot).get("quickbar")
+	return q if q is Array else empty_quickbar()
+
+
+## item_id -> container id, for everything not on the body.
+func _away_ids(st: Dictionary) -> Dictionary:
+	var out := {}
+	var conts: Dictionary = st["containers"]
+	for cid: String in conts:
+		if AWAY in ((conts[cid] as Dictionary)["flags"] as Array):
+			for iid: Variant in (conts[cid] as Dictionary)["item_ids"]:
+				out[int(iid)] = cid
+	return out
+
+
+func is_away(player_slot: int, item_id: int) -> bool:
+	return _slots.has(player_slot) and _away_ids(_slots[player_slot]).has(item_id)
+
+
+func list_away(player_slot: int, container_id: String) -> Array[ItemModel]:
+	var out: Array[ItemModel] = []
+	var st := slot_state(player_slot)
+	if st.is_empty() or not (st["containers"] as Dictionary).has(container_id):
+		return out
+	for iid: Variant in ((st["containers"] as Dictionary)[container_id] as Dictionary)["item_ids"]:
+		var it: ItemModel = (st["items"] as Dictionary).get(int(iid), null)
+		if it != null:
+			out.append(it)
+	return out
+
+
+## Makes (or finds) a chest or a heap that stands somewhere in the world. `place`: plain JSON values.
+func ensure_away(player_slot: int, container_id: String, place: Dictionary = {}) -> bool:
+	if not is_slot_active(player_slot) or container_id == "":
+		return false
+	var conts: Dictionary = (_slots[player_slot] as Dictionary)["containers"]
+	if conts.has(container_id):
+		return AWAY in ((conts[container_id] as Dictionary)["flags"] as Array)
+	conts[container_id] = {"id": container_id, "type_id": container_id, "volume_l": 400.0, "max_kg": 400.0, "flags": [AWAY],
+		"depth": 0, "parent_id": "", "item_ids": [], "place": place.duplicate(true)}
+	return true
+
+
+## Takes an item out of the slot for good (sold, eaten, given to the world). Its worn slot and quick cell are freed.
+func remove_item(player_slot: int, item_id: int) -> ItemModel:
+	var st := slot_state(player_slot)
+	if st.is_empty():
+		return null
+	var it: ItemModel = (st["items"] as Dictionary).get(item_id, null)
+	if it == null:
+		return null
+	_remove_item_from_all_containers(st, item_id)
+	_let_go(st, item_id)
+	revision += 1
+	(st["items"] as Dictionary).erase(item_id)
+	(st["promoted_item_ids"] as Array).erase(item_id)
+	_recompute_encumbrance(st)
+	return it
+
+
+## Off the body and off the quick bar.
+func _let_go(st: Dictionary, iid: int) -> void:
+	var eq: Dictionary = st["equipment"]
+	for k: String in eq:
+		if int(eq[k]) == iid:
+			eq[k] = 0
+	var q: Array = st.get("quickbar", [])
+	for i in q.size():
+		if int((q[i] as Dictionary).get("item_id", 0)) == iid:
+			q[i] = {}
+
+
+func _cmd_set_quick(st: Dictionary, args: Dictionary) -> Dictionary:
+	var cell := int(args.get("cell", 0))
+	if cell < 1 or cell > QUICK_CELLS:
+		return {"ok": false, "error": "quick cell %d is not 1..%d" % [cell, QUICK_CELLS]}
+	var q: Array = st["quickbar"]
+	var kind := String(args.get("kind", ""))
+	if kind == "":
+		q[cell - 1] = {}
+		return {"ok": true, "cell": cell}
+	if not kind in QUICK_KINDS:
+		return {"ok": false, "error": "unknown quick entry '%s'" % kind}
+	var entry := {"kind": kind}
+	if kind == "item":
+		var iid := int(args.get("item_id", 0))
+		if not (st["items"] as Dictionary).has(iid) or _away_ids(st).has(iid):
+			return {"ok": false, "error": "item %d is not carried" % iid}
+		entry["item_id"] = iid
+	else:
+		entry["name"] = String(args.get("name", ""))
+	var was: Dictionary = q[cell - 1]
+	for i in q.size():
+		if i != cell - 1 and _same_quick(q[i], entry):
+			q[i] = was                      # one thing, one cell: moving it swaps the two
+			break
+	q[cell - 1] = entry
+	return {"ok": true, "cell": cell, "entry": entry.duplicate()}
+
+
+static func _same_quick(a: Dictionary, b: Dictionary) -> bool:
+	return String(a.get("kind", "")) == String(b["kind"]) and int(a.get("item_id", 0)) == int(b.get("item_id", 0)) and String(a.get("name", "")) == String(b.get("name", ""))
+
+
+func _cmd_put_away(player_slot: int, st: Dictionary, args: Dictionary) -> Dictionary:
+	var iid := int(args.get("item_id", 0))
+	var cid := String(args.get("container_id", ""))
+	if not (st["items"] as Dictionary).has(iid):
+		return {"ok": false, "error": "item %d not found in slot" % iid}
+	if not ensure_away(player_slot, cid, args.get("place", {}) if args.get("place") is Dictionary else {}):
+		return {"ok": false, "error": "'%s' is not a place to leave things" % cid}
+	_remove_item_from_all_containers(st, iid)
+	_let_go(st, iid)
+	((st["containers"] as Dictionary)[cid] as Dictionary)["item_ids"].append(iid)
+	return {"ok": true, "container_id": cid, "item_id": iid}
+
+
+func _cmd_take_up(st: Dictionary, args: Dictionary) -> Dictionary:
+	var iid := int(args.get("item_id", 0))
+	var cid := String(_away_ids(st).get(iid, ""))
+	if cid == "":
+		return {"ok": false, "error": "item %d does not lie anywhere" % iid}
+	_remove_item_from_all_containers(st, iid)
+	if cid.begins_with("ground.") and (((st["containers"] as Dictionary)[cid] as Dictionary)["item_ids"] as Array).is_empty():
+		(st["containers"] as Dictionary).erase(cid)
+	return {"ok": true, "item_id": iid, "container_id": cid}
 
 
 ## Execute a canonical GameCommand routed from CommandBus (supports built-in & registered ops).
@@ -555,11 +708,18 @@ func submit_command(player_slot: int, kind: String, args: Dictionary = {}) -> Di
 			res = _cmd_save_pattern(st, args)
 		"set_discovery_mode":
 			res = _cmd_set_discovery_mode(st, args)
+		"set_quick":
+			res = _cmd_set_quick(st, args)
+		"put_away":
+			res = _cmd_put_away(player_slot, st, args)
+		"take_up":
+			res = _cmd_take_up(st, args)
 		_:
 			current_tick = prev_tick
 			return {"ok": false, "error": "unknown ledger command '%s'" % kind}
 
 	if res.get("ok", false):
+		revision += 1
 		st["client_seq"] = next_seq
 		_recompute_encumbrance(st)
 		command_log.append({
@@ -588,6 +748,7 @@ func add_item(player_slot: int, item: ItemModel, equip_slot: String = "") -> Dic
 	var st: Dictionary = _slots[player_slot]
 	var uid := _alloc_item_id(player_slot)
 	item.item_id = uid
+	revision += 1
 	(st["items"] as Dictionary)[uid] = item
 	if item.promoted:
 		_track_promotion(st, uid)
@@ -796,6 +957,8 @@ func _cmd_equip_item(st: Dictionary, args: Dictionary) -> Dictionary:
 	var items: Dictionary = st["items"]
 	if not items.has(iid):
 		return {"ok": false, "error": "item %d not in slot inventory" % iid}
+	if _away_ids(st).has(iid):
+		return {"ok": false, "error": "item %d is not on you: take it up first" % iid}
 	var it: ItemModel = items[iid]
 	_remove_item_from_all_containers(st, iid)
 	var eq: Dictionary = st["equipment"]
@@ -996,10 +1159,7 @@ func _cmd_transfer_item(from_slot: int, from_st: Dictionary, args: Dictionary) -
 
 	var it: ItemModel = from_items[iid]
 	_remove_item_from_all_containers(from_st, iid)
-	var eq: Dictionary = from_st["equipment"]
-	for k: String in eq:
-		if int(eq[k]) == iid:
-			eq[k] = 0
+	_let_go(from_st, iid)
 	from_items.erase(iid)
 	(from_st["promoted_item_ids"] as Array).erase(iid)
 
@@ -1160,8 +1320,10 @@ func _record_craft_knowledge(st: Dictionary, domain: String, spec: Dictionary, p
 func _recompute_encumbrance(st: Dictionary) -> void:
 	var total := 0.0
 	var items: Dictionary = st["items"]
+	var away := _away_ids(st)
 	for iid: Variant in items:
-		total += (items[iid] as ItemModel).effective_weight_kg()
+		if not away.has(int(iid)):
+			total += (items[iid] as ItemModel).effective_weight_kg()
 	var comms: Dictionary = st["commodities"]
 	for ck: String in comms:
 		var c: Dictionary = comms[ck]
@@ -1223,12 +1385,14 @@ func to_slot_save_dict(player_slot: int) -> Dictionary:
 			"parent_id": String(c["parent_id"]),
 			"item_ids": c_ids,
 		}
+		if c.has("place"):
+			(cont_ser[cid] as Dictionary)["place"] = (c["place"] as Dictionary).duplicate(true)
 
 	var prom_ids: Array = []
 	for pid: Variant in st["promoted_item_ids"]:
 		prom_ids.append(int(pid))
 
-	return {
+	var out := {
 		"schema_version": SCHEMA_VERSION,
 		"player_slot": int(st["player_slot"]),
 		"active": bool(st["active"]),
@@ -1250,6 +1414,10 @@ func to_slot_save_dict(player_slot: int) -> Dictionary:
 		"promoted_item_ids": prom_ids,
 		"knowledge": (st["knowledge"] as Dictionary).duplicate(true),
 	}
+	# Written only when something stands on it, so a ledger without a quick bar saves the bytes it always did.
+	if quickbar(player_slot).any(func(e: Variant) -> bool: return not (e as Dictionary).is_empty()):
+		out["quickbar"] = quickbar(player_slot).duplicate(true)
+	return out
 
 
 static func _decode_i64_entry(v: Variant) -> Dictionary:
@@ -1357,6 +1525,20 @@ static func _parse_slot_dict(expected_slot: int, sraw: Variant) -> Dictionary:
 			"parent_id": String(c.get("parent_id", "")),
 			"item_ids": c_ids,
 		}
+		if c.get("place") is Dictionary:
+			(cont_out[String(cid)] as Dictionary)["place"] = (c["place"] as Dictionary).duplicate(true)
+
+	var quick_out := empty_quickbar()
+	var quick_in: Array = sd["quickbar"] if sd.get("quickbar") is Array else []
+	for qi in mini(quick_in.size(), QUICK_CELLS):
+		var qe: Dictionary = quick_in[qi] if quick_in[qi] is Dictionary else {}
+		var qk := String(qe.get("kind", ""))
+		if qk == "spell" and String(qe.get("name", "")) != "":
+			quick_out[qi] = {"kind": "spell", "name": String(qe["name"])}
+		elif qk == "item":
+			var p_q := _decode_i64_entry(qe.get("item_id", 0))
+			if bool(p_q["ok"]) and items_out.has(int(p_q["value"])):   # an item that is gone leaves an empty cell
+				quick_out[qi] = {"kind": "item", "item_id": int(p_q["value"])}
 
 	for cid: String in cont_out:
 		var cur_id := cid
@@ -1455,6 +1637,7 @@ static func _parse_slot_dict(expected_slot: int, sraw: Variant) -> Dictionary:
 			"equipment": eq_out,
 			"encumbrance_kg": float(sd.get("encumbrance_kg", 0.0)),
 			"load_frac": float(sd.get("load_frac", 0.0)),
+			"quickbar": quick_out,
 			"promoted_item_ids": prom_out,
 			"knowledge": kn_in,
 		},
@@ -1467,6 +1650,7 @@ func from_slot_save_dict(player_slot: int, d: Dictionary) -> Dictionary:
 	if not bool(parsed["ok"]):
 		return {"ok": false, "error": String(parsed["error"])}
 	_slots[player_slot] = parsed["slot_state"]
+	revision += 1
 	return {"ok": true, "error": ""}
 
 
@@ -1498,6 +1682,7 @@ func load_ldgr_chunk(chunk: Dictionary) -> Dictionary:
 			return {"ok": false, "error": String(parsed["error"])}
 		staged[sl] = parsed["slot_state"]
 	_slots = staged
+	revision += 1
 	return {"ok": true, "error": ""}
 
 
@@ -1655,6 +1840,7 @@ func _apply_full_dict(snap: Dictionary, verify_checksum: bool) -> Dictionary:
 	_settlement_promoted_items = staged_sprom
 	command_log = staged_log
 	_slots = staged_slots
+	revision += 1
 
 	if verify_checksum:
 		var recomputed_hex := RealmRng.to_hex64(state_hash())
