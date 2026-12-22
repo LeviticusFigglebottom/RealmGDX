@@ -205,9 +205,11 @@ func _draw_person(id: String, w: Dictionary, dt: float, pp: Vector3) -> void:
 	var rig := w["rig"] as CrowdRig
 	rig.visible = d <= DRAW_M and bool(w.get("shown", true))
 	w["t"] = float(w["t"]) + dt
+	w["owed"] = float(w.get("owed", 0.0)) + dt
 	if not rig.visible or (d > POSE_FAR_M and _tick % 3 != 0):
 		return
-	var pose: Dictionary = (w["anim"] as RigAnimator).evaluate(dt)
+	var pose: Dictionary = (w["anim"] as RigAnimator).evaluate(float(w["owed"]))
+	w["owed"] = 0.0
 	if w["look"] != null:
 		pose = NpcAssembler.apply_posture(pose, w["look"], false, 7.0)
 	ResidentPoses.apply(pose, w["kind"], float(w["t"]), rig.leg_drop_m)
@@ -240,7 +242,7 @@ func _build(id: String, w: Dictionary) -> void:
 			rig.hold(&"weapon_r", p)
 	if _style == null:
 		_style = ResourceLoader.load("res://rig/styles/default.tres") as RigStyle
-	var anim := RigAnimator.new(_style)
+	var anim := RigAnimator.new(_style).fit(rig)
 	anim.on_floor = true
 	anim.ready = false
 	w["rig"] = rig

@@ -3,7 +3,7 @@ extends "res://tools/region/region_ride.gd"
 ## on: at the hour when most of a settlement's people are on their way, a camera standing by the street films them pass,
 ## then the hero gallops through; MotionProbe watches everybody all the while.
 ##   REALM_REGION=1 godot --path game --fixed-fps 60 --script res://tools/motion/walk_film.gd -- out=<dir> \
-##       --saves-root=<dir> --prefs-dir=<dir> [frames=16] [every=5] [only=mount|barrow|flora] [switch=1]
+##       --saves-root=<dir> --prefs-dir=<dir> [frames=16] [every=5] [only=mount|barrow|flora|roads] [switch=1]
 ## Writes side_<n>.png (the standing camera), ride_<n>.png (from the saddle), town_<n>.png (Belorgard's square) and
 ## probe.json. only=mount: the horse, mounted, down again, and a gallop along the highroad, and the barrow by its door. only=flora: FLORA lines,
 ## every MultiMesh of the valley looked at from above, whether its instances are drawn where they stand. Without --fixed-fps the frames come as fast as the machine makes them (numbers under real load; no film).
@@ -20,6 +20,7 @@ var _film := true
 var _only_mount := false
 var _only_flora := false
 var _only_barrow := false
+var _only_roads := false
 var _rows := []
 var _by := {}
 
@@ -43,6 +44,8 @@ func _run() -> void:
 					print("FILM: the tree's switch thrown as ", n.name, " comes in"))
 		elif a == "only=flora":
 			_only_flora = true
+		elif a == "only=roads":
+			_only_roads = true
 	DirAccess.make_dir_recursive_absolute(_out)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	await _set_res(Vector2i(1920, 1080))
@@ -85,6 +88,11 @@ func _run() -> void:
 		return
 	if _only_barrow:
 		await _barrow_film()
+		quit()
+		return
+	if _only_roads:
+		await _roads_film(ai)
+		_write("probe.json", _rows)
 		quit()
 		return
 	if _only_mount:
@@ -369,6 +377,79 @@ func _belorgard(ai: AiDirector) -> void:
 	await _roll("town", func() -> Array: return ai.residents.agents)
 	_tell("Belorgard's square")
 
+
+
+## The people of the highroad going past a camera at the roadside, one kind after another, and a merchants' caravan of the
+## road traffic: road_<kind>_NN.jpg.
+func _roads_film(ai: AiDirector) -> void:
+	var rl: RoadLife = ValleyLife.of(_lv).provider("roadlife") as RoadLife
+	var road: Dictionary = rl.roads(_lv).get("east_caravan_highroad", {})
+	if road.is_empty():
+		print("FILM: no highroad")
+		return
+	rl.visuals = false                       # the road to ourselves
+	if rl.view != null and is_instance_valid(rl.view):
+		rl.view.teardown()
+		rl.view.queue_free()
+		rl.view = null
+	_hour(10.0)
+	var cam := Camera3D.new()
+	cam.fov = 42.0
+	root.add_child(cam)
+	var kinds: Dictionary = RoadLifeMix.doc()["kinds"]
+	var at_s := float(road["len"]) * 0.5
+	for kind: String in ["carter", "pilgrim", "rider", "shepherd", "patrol", "family"]:
+		var spec: Dictionary = kinds[kind]
+		var view := RoadLifeView.new()
+		root.add_child(view)
+		view.setup(ai.rigs, {"world_seed": ai.world_seed, "culture": String(_world.culture_id), "npc_mat": _world.get("_npc_mat"), "npc_glow": _world.get("_npc_glow"),
+			"ground": func(x: float, z: float) -> float: return _world.ground_y_at(x, z)})
+		var beasts: Dictionary = spec.get("animals", {}) if spec.get("animals") is Dictionary else {}
+		var v := float(spec.get("speed_mps", 1.1))
+		var p := {"sid": "film_" + kind, "id": hash(kind) & 0xFFFF, "kind": kind, "role": String(spec.get("role", "commoner")), "people": int((spec["people"] as Array)[1]), "names": [],
+			"speed_mps": v, "rides": bool(spec.get("rides", false)), "prop": String(spec.get("prop", "")), "walk_pose": String(spec.get("walk_pose", "")),
+			"walk_pose_all": bool(spec.get("walk_pose_all", false)), "state": "moving", "species": String(beasts.get("species", "")), "outfit": String(beasts.get("outfit", "")),
+			"animals": int((beasts["count"] as Array)[1]) if beasts.has("count") else 0, "dog": bool(beasts.get("dog", false))}
+		var s := at_s - v * 5.0
+		var mid := rl.road_point(road, at_s)
+		var d: Vector2 = mid["d"]
+		var m2: Vector2 = mid["p"]
+		var side := -1.0 if kind in ["pilgrim", "shepherd"] else 1.0        # the staff is in the right hand
+		var stand := m2 + Vector2(d.y, -d.x) * (5.5 + 1.0 * side) * side + d * 1.0
+		_put(m2 + Vector2(d.y, -d.x) * 14.0, -Vector2(d.y, -d.x))
+		await _landed()
+		var tread := 0.0
+		var shot := 0
+		var wait := 0
+		while shot < _n:
+			await process_frame
+			var dt := root.get_process_delta_time()
+			var body: RoadLifeView.Body = view._bodies.get(p["sid"])
+			var there := body != null and body.rigs.size() >= int(p["people"])
+			if there:
+				s += v * dt
+				tread += dt
+			else:
+				wait += 1
+				OS.delay_msec(4)
+				if wait > 4000:
+					break
+			var q := rl.road_point(road, s)
+			var qd: Vector2 = q["d"]
+			var at: Vector2 = (q["p"] as Vector2) + Vector2(-qd.y, qd.x) * 1.0
+			p["pos"] = Vector3(at.x, _world.ground_y_at(at.x, at.y), at.y)
+			p["yaw"] = atan2(qd.x, qd.y)
+			view.update(dt, [p], Vector3(stand.x, 0.0, stand.y), Vector3(-d.y, 0.0, d.x))
+			var look := (p["pos"] as Vector3) - Vector3(qd.x, 0.0, qd.y) * 1.6 + Vector3(0.0, 0.9, 0.0)
+			cam.make_current()
+			cam.look_at_from_position(Vector3(stand.x, _world.ground_y_at(stand.x, stand.y) + 1.5, stand.y), look)
+			if there and tread > 2.0 and int(tread * 60.0) % maxi(1, _every) == 0:
+				await _shoot("road_%s_%02d" % [kind, shot])
+				shot += 1
+		print("FILM: %s, %d of %d pictures" % [kind, shot, _n])
+		view.teardown()
+		view.queue_free()
+	cam.queue_free()
 
 
 ## Into the Hollowbone Barrow by its door in the valley (the door's own function), looked at on four sides.

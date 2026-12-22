@@ -510,6 +510,6 @@ func _build_fence(lv: Node) -> void:
 	_fence_rig = rig
 	_fence_look = got.get("look")
 	var style := ResourceLoader.load("res://rig/styles/default.tres") as RigStyle
-	var anim := RigAnimator.new(style)
+	var anim := RigAnimator.new(style).fit(rig)
 	anim.on_floor = true
 	_fence_anim = anim

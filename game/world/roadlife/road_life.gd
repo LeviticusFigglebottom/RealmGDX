@@ -112,6 +112,9 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	_real_t += dt
 	var pos: Vector3 = (pa as Node3D).global_position
 	var T := now_min(lv)
+	var ai: Variant = lv.get(&"ai_director")
+	if ai is AiDirector and is_instance_valid(ai) and (ai as AiDirector).clock != null:
+		RoadLifeMix.set_time_scale((ai as AiDirector).clock.time_scale)      # a walk is a walk at every day length
 	# Between full ticks the parties walk on by their own speed (the model is worked out four times a second).
 	for p: Dictionary in _near:
 		var vel: Vector3 = p.get("vel", Vector3.ZERO)
@@ -351,6 +354,10 @@ func flee(lv: Node, p: Dictionary, T: float, what: String, key: String) -> void:
 	var td := _talk_doc()
 	log.set_fled(slot, String(p["sid"]), {"road": String(p["road"]), "t": T, "s": float(p["s"]), "heading": -float(p.get("heading", 1.0))})
 	p["state"] = "flee"
+	# `p` may be the record a card was opened on: the list is made anew four times a second, and the party in it flees too.
+	for q: Dictionary in _near:
+		if String(q["sid"]) == String(p["sid"]):
+			q["state"] = "flee"
 	if key == "" or _fled_enc.has(key):
 		return
 	_fled_enc[key] = true

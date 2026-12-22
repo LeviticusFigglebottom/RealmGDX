@@ -1,7 +1,7 @@
 extends SceneTree
 ## Lane prod-motion (owner, 12-21: "as they would take a step forward, it would pause and glitch them forward a few
 ## steps ... blip forward and backwards"): every walking system, measured on the frames that are drawn.
-##   godot --headless --path game --script res://tests/motion/test_walk_smooth.gd [-- only=crowds,actor,horse,hamlet fps=30,60,144]
+##   godot --headless --path game --script res://tests/motion/test_walk_smooth.gd [-- only=crowds,actor,horse,hamlet,roads fps=30,60,144]
 ## The test starts itself again once per frame rate (`--fixed-fps`, so the engine's own physics ticks and interpolation
 ## run as they do in play) and gates what those runs print. MotionProbe says what a fault is. Sections:
 ##   PLANTED  a made-up walker that stutters, one that steps back and one that skates are each caught, a smooth one is not
@@ -11,6 +11,8 @@ extends SceneTree
 ##   actor    a RigActor on the physics tick: starts, walks, turns, stops
 ##   horse    a horse walked to a gallop with a rider up
 ##   hamlet   the hamlet scene's residents, every tier
+##   roads    every kind of party of the living roads (RoadLifeView), with its beasts and riders, down a winding road over
+##            a hill: past the player, halted, on again
 ##   load     crowds again with frames of 4 to 90 ms mixed (no fixed rate: the director is stepped by hand)
 
 const Probe := preload("res://tools/motion/motion_probe.gd")
@@ -108,7 +110,7 @@ func _run() -> void:
 	print("== test_walk_smooth ==")
 	_planted()
 	if only.is_empty():
-		only = PackedStringArray(["crowds", "actor", "horse", "hamlet", "load"])
+		only = PackedStringArray(["crowds", "actor", "horse", "hamlet", "roads", "load"])
 	for sec: String in only:
 		var rates := fps
 		if rates.is_empty():
@@ -142,10 +144,6 @@ func _spawn(sec: String, rate: String) -> void:
 		_gate("%s@%s rows" % [sec, rate], false, "no measurement came back: %s" % text.right(600))
 
 
-## Past this the pose is stepped too seldom for planted feet (ValleyResidents.pose_step): the feet are not gated.
-const FAR_BAND := "60-125 m"
-
-
 ## What passes: no forward blip and no pop at all; a path that doubles back on itself may cost a step of a centimetre or
 ## two (2 frames in 100 s); a foot may be quick in 1 frame of 100 (setting off, sidestepping). The planted stutter has
 ## 3 % blips, the hamlet before this lane 1,220 pops and 2.7 % quick feet at 144 fps.
@@ -162,7 +160,7 @@ func _judge(sec: String, rate: String, r: Dictionary) -> void:
 		"forward blips %d, backward steps %d, pops %d, worst jump %.3f m" % [int(r["lurch"]), int(r["back"]), int(r["pop"]), float(r["worst_jump_m"])])
 	_gate(id + " pauses", float(r["longest_stall_s"]) <= 0.1, "longest pause in mid walk %.2f s, %d frames" % [float(r["longest_stall_s"]), int(r["stall"])])
 	_gate(id + " stride", absf(float(r["match"]) - 1.0) <= 0.08, "covers %.2f m for each metre the legs walk" % float(r["match"]))
-	if bool(r.get("feet", true)) and not String(r["name"]).ends_with(FAR_BAND):
+	if bool(r.get("feet", true)):
 		_gate(id + " feet", float(r["slide"]) <= 0.25 and float(r["foot_pop"]) <= maxf(3.0, float(r["walk_frames"]) * 0.01),
 			"the standing foot moves at %.2f of the body's speed, %d frames a foot jumps" % [float(r["slide"]), int(r["foot_pop"])])
 
@@ -224,6 +222,8 @@ func _child(sec: String, rate: String) -> void:
 			await _horse()
 		"hamlet":
 			await _hamlet()
+		"roads":
+			await _roads()
 	print("NOTE %s at %s fps done, engine physics %d/s, the tree's own interpolation %s" % [sec, rate, Engine.physics_ticks_per_second, "ON" if physics_interpolation else "off"])
 
 
@@ -515,3 +515,103 @@ func _hamlet() -> void:
 		t += root.get_process_delta_time()
 	_probe.set("on", false)
 	_rows("hamlet", tracks)
+
+
+static func _way(s: float) -> Vector2:
+	return Vector2(sin(s * 0.09) * 6.0, s)
+
+
+static func _hill(x: float, z: float) -> float:
+	return 1.8 * sin(z * 0.16) + 0.3 * sin(x * 0.4)
+
+
+## Every kind of the living roads, one after another: the party's head walks a winding road over a hill at its kind's own
+## pace, the model corrected four times a second as in play, halts for the player for two seconds and goes on.
+func _roads() -> void:
+	var factory := CrowdRigFactory.new(false, &"hearthfolk")
+	var kinds: Dictionary = RoadLifeMix.doc()["kinds"]
+	for kind: String in kinds:
+		var spec: Dictionary = kinds[kind]
+		var view := RoadLifeView.new()
+		root.add_child(view)
+		view.setup(factory, {"world_seed": 3, "ground": _hill})
+		var beasts: Variant = spec.get("animals", {})
+		var party := {"sid": kind, "id": hash(kind) & 0xFFFF, "kind": kind, "role": String(spec.get("role", "commoner")), "people": int((spec.get("people", [1, 1]) as Array)[1]),
+			"names": [], "speed_mps": float(spec.get("speed_mps", 1.1)), "rides": bool(spec.get("rides", false)), "prop": String(spec.get("prop", "") if spec.get("prop") != null else ""),
+			"walk_pose": String(spec.get("walk_pose", "") if spec.get("walk_pose") != null else ""), "walk_pose_all": bool(spec.get("walk_pose_all", false)), "state": "moving"}
+		if beasts is Dictionary and not (beasts as Dictionary).is_empty():
+			var b := beasts as Dictionary
+			party["species"] = String(b.get("species", ""))
+			party["outfit"] = String(b.get("outfit", ""))
+			party["animals"] = int((b.get("count", [1, 2]) as Array)[1])
+			party["dog"] = bool(b.get("dog", false))
+		# The bodies first: people are described on a worker in real time, the probe's clock does not wait for it.
+		party["pos"] = Vector3(0.0, _hill(0.0, 0.0), 0.0)
+		party["yaw"] = 0.0
+		var t0 := Time.get_ticks_msec()
+		while Time.get_ticks_msec() - t0 < 15000:
+			factory.begin_frame()
+			view.update(0.0, [party], Vector3(4.0, 0.0, 8.0), Vector3(0, 0, 1))
+			var got: RoadLifeView.Body = view._bodies.get(kind)
+			if got != null and got.rigs.size() >= int(party["people"]):
+				break
+			OS.delay_msec(4)
+			await process_frame
+		var v := float(party["speed_mps"])
+		var s := 0.0
+		var model := 0.0
+		var t := 0.0
+		var seen := {}
+		var beast_tracks: Array = []
+		while t < 9.0:
+			await process_frame
+			var dt := root.get_process_delta_time()
+			var halted := t > 4.0 and t < 6.0
+			if not halted:
+				s += v * dt
+			t += dt
+			if floorf(t * 4.0) != floorf((t - dt) * 4.0):
+				model = s                          # the model's own place, worked out four times a second ...
+			elif not halted:
+				model += v * dt                    # ... and carried on between
+			var p2 := _way(model)
+			var d := (_way(model + 0.1) - p2).normalized()
+			party["pos"] = Vector3(p2.x, _hill(p2.x, p2.y), p2.y)
+			party["yaw"] = atan2(d.x, d.y)
+			party["state"] = "halt" if halted else "moving"
+			view.update(dt, [party], Vector3(4.0, 0.0, 8.0), Vector3(0, 0, 1))
+			var body: RoadLifeView.Body = view._bodies.get(kind)
+			if body == null or body.rigs.is_empty() or t < 0.8:
+				continue
+			for i in body.rigs.size():
+				if not seen.has(i) and body.walkers.size() > i:
+					seen[i] = true
+					var rides: bool = party["rides"]
+					_probe.call(&"watch", "%s %d" % [kind, i], body.rigs[i], func() -> float: return body.anims[i].speed if not rides else body.walkers.speed(i), {"dist": func() -> float: return 5.0})
+			for i in body.beasts.size():
+				while beast_tracks.size() <= i:
+					var bt := Probe.Track.new()
+					bt.name = "%s's beast %d" % [kind, beast_tracks.size()]
+					beast_tracks.append(bt)
+				var at := body.beasts.at[i]
+				var q := Vector3(at.x, _hill(at.x, at.y), at.y)
+				Probe.push(beast_tracks[i], dt, t, q, q, q, q, body.beasts.face[i], body.beasts.speed(i), 5.0)
+			_probe.call(&"sample", dt)
+		var rows: Array = []
+		var faults: Array = []
+		for tr: Variant in _probe.get("tracks"):
+			var r := Probe.analyse(tr)
+			rows.append(r)
+			faults.append_array((r["faults"] as Array).slice(0, 2))
+		var sum := Probe.total("%s, %d people" % [kind, rows.size()], rows)
+		sum["faults"] = faults.slice(0, 4)
+		_row(sum, {"must_walk": true, "feet": not bool(party["rides"])})
+		if not beast_tracks.is_empty():
+			var br: Array = []
+			for bt: Variant in beast_tracks:
+				br.append(Probe.analyse(bt))
+			_row(Probe.total("%s's beasts" % kind, br), {"feet": false})
+		(_probe.get("tracks") as Array).clear()
+		view.teardown()
+		view.queue_free()
+	factory.close()

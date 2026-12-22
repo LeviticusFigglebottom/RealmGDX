@@ -652,7 +652,8 @@ func _pose_rate(a: Agent, eyes: Array) -> void:
 	a.pose_every = 1 if a.pose_wait <= 0.0 else (2 if d <= POSE_THIRD_M else 3)
 
 
-const LEGS_BEYOND_S := 0.08         # a walker posed this seldom (past 60 m) has no legs of their own between poses
+const FAR_POSE_S := 0.08           # a walker past 60 m is posed this often
+const LEGS_BEYOND_S := 0.09         # somebody posed more seldom than this has no legs of their own between poses (nobody who walks)
 
 
 ## Seconds between two poses of somebody `dist` metres off (0: every frame). A walker's legs are seen to stutter
@@ -663,7 +664,7 @@ static func pose_step(dist: float, walking: bool) -> float:
 	if dist <= POSE_THIRD_M:
 		return 0.047
 	if walking:
-		return 0.064 if dist <= 60.0 else LEGS_BEYOND_S
+		return 0.064 if dist <= 60.0 else FAR_POSE_S
 	return 0.064 if dist <= 45.0 else 0.097
 
 
@@ -1056,7 +1057,9 @@ func _pose_agent(a: Agent, dt: float, pts: Array, night: bool) -> void:
 		kind = &""
 		if a.held_r == &"spear":
 			kind = &"patrol"
-		elif a.held_r in [&"sack", &"tankard"]:
+		elif a.held_r == &"sack":
+			kind = &"sack"
+		elif a.held_r == &"tankard":
 			kind = &"carry"
 		elif a.act.has("rows") and not a.cycle_main:
 			kind = &"hoe"
