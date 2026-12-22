@@ -547,23 +547,25 @@ func _film_at(dpos: Vector3, name: String) -> void:
 
 
 var _man := {}                     # the man in the lane
+var _t := 0.0                     # (members: a lambda has only copies of its function's own)
+var _hit := false
 var _touch := INF                 # how far the steel was from the straw man as the last blow was told
 
 
 ## Rides by the straw man with him on the rider's `side` (- right, + left) and strikes as he comes alongside; round again if she missed.
 func _cut_from_the_saddle(lv: LivingValley, vs: ValleySaddle, hb: HorseBody, dpos: Vector3, side: float) -> bool:
 	var strikes0 := vs.strikes
-	var hit := false
+	_hit = false
 	var him := Vector2(dpos.x, dpos.z)
-	var t := 0.0
+	_t = 0.0
 	Input.action_press(&"move_forward")
 	Input.action_press(&"crouch")      # collected: she walks
-	while t < 60.0 and not hit:
+	while _t < 60.0 and not _hit:
 		him = Vector2((_man["pos"] as Vector3).x, (_man["pos"] as Vector3).z)
 		# out to eight metres from him, then past him
 		var out := him + (Vector2(hb.global_position.x, hb.global_position.z) - him).normalized() * 9.0
 		var to := func(at: Vector2, near: float, cut: bool) -> void:
-			while t < 60.0 and Vector2(hb.global_position.x, hb.global_position.z).distance_to(at) > near and not hit:
+			while _t < 60.0 and Vector2(hb.global_position.x, hb.global_position.z).distance_to(at) > near and not _hit:
 				_look(lv, at - Vector2(hb.global_position.x, hb.global_position.z))
 				var d := him - Vector2(hb.global_position.x, hb.global_position.z)
 				var ahead := d.dot(Vector2(sin(hb.heading), cos(hb.heading)))
@@ -574,10 +576,10 @@ func _cut_from_the_saddle(lv: LivingValley, vs: ValleySaddle, hb: HorseBody, dpo
 					await _frames(2)
 					Input.action_release(&"attack")
 					await _seconds(1.2)
-					t += 1.2
-					hit = bool(vs.last_strike.get("hit", false)) and vs.strikes > strikes0
+					_t += 1.2
+					_hit = bool(vs.last_strike.get("hit", false)) and vs.strikes > strikes0
 				await _seconds(0.1)
-				t += 0.1
+				_t += 0.1
 		await to.call(out, 1.5, false)
 		var way := (him - Vector2(hb.global_position.x, hb.global_position.z)).normalized()
 		# (with x east and z south, his left hand is at (way.y, -way.x))
@@ -585,7 +587,7 @@ func _cut_from_the_saddle(lv: LivingValley, vs: ValleySaddle, hb: HorseBody, dpo
 	_release_keys()
 	await _frames(4)
 	_film_at(dpos, "")
-	return hit
+	return _hit
 
 
 ## The spear and the sword are lent to him: the yard's rack belongs to the smith now, and his card stayed open over the whistle.
