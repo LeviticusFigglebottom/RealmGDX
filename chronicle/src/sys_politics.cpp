@@ -126,9 +126,9 @@ fx ruler_standing(const World& w, const Faction& f, fx mean_op) {
 fx realm_tax_rate(const World& w, const Faction& f) {
     fx tax = F(2, 100);
     if (f.leader) tax = fx_mul(tax, fx_add(FX_ONE, fx_mul(F(1, 2), tr(w.person(f.leader), T_GREEDY))));
-    if (const Directive* d = w.directive_of(f.id)) {
-        if (d->kind == DIR_RAISE_TAXES) tax = fx_mul(tax, w.P.dir_tax_raise);
-        else if (d->kind == DIR_LOWER_TAXES) tax = fx_mul(tax, w.P.dir_tax_lower);
+    if (!w.directives.empty()) {
+        if (w.directive_of(f.id, DIR_RAISE_TAXES)) tax = fx_mul(tax, w.P.dir_tax_raise);
+        else if (w.directive_of(f.id, DIR_LOWER_TAXES)) tax = fx_mul(tax, w.P.dir_tax_lower);
     }
     return tax;
 }
@@ -221,7 +221,9 @@ namespace {
 void faction_decide(Ctx& c, const Faction& f, u32 pop, fx coh, fx wear, fx ls, fx war_boost, fx peace_boost, fx mean_op) {
     const World& w = c.w;
     const Person* ruler = &w.person(f.leader);
-    const Directive* dir = w.directive_of(f.id);         // DIRV: null in every world without directives
+    // DIRV: null in every world without directives; a realm may hold a make-peace and a muster decree together.
+    const Directive* dir_peace = w.directives.empty() ? nullptr : w.directive_of(f.id, DIR_MAKE_PEACE);
+    const Directive* dir_muster = w.directives.empty() ? nullptr : w.directive_of(f.id, DIR_MUSTER);
     // v2 uprisings need the capital's province and the realm's imperial strength (the same pure counter draw as
     // faction_pass: rng() on a fixed key, so recomputing it here is identical and consumes nothing).
     const u32 cp = (u32)id_index(w.settlement(f.capital).province);
@@ -256,7 +258,7 @@ void faction_decide(Ctx& c, const Faction& f, u32 pop, fx coh, fx wear, fx ls, f
             if (mine_p >= kLeagueFear) { fx r = fx_div(mine_p, kLeagueFear); p = fx_add(p, fx_mul(kFearedPeace, fx_mul(r, r))); }
         }
         // A make-peace directive raises the chance of the SAME draw (no extra draw) and becomes a cause of the treaty.
-        const EventId by = dir && dir->kind == DIR_MAKE_PEACE ? dir->event : 0;
+        const EventId by = dir_peace ? dir_peace->event : 0;
         if (by) p = fx_add(p, w.P.dir_peace_bonus);
         p = fx_max(F(5, 1000), p);
         if (peace_boost != FX_ONE) p = fx_mul(p, peace_boost);
@@ -348,7 +350,7 @@ void faction_decide(Ctx& c, const Faction& f, u32 pop, fx coh, fx wear, fx ls, f
     if (!f.wars.empty() && !party_alive(w, f.army) && (f.treasury > 0 || (w.P.politics_v2 && pop >= 800))) {
         // Levies answer in proportion to cohesion; Bold rulers call up more men.
         fx levy = fx_mul(fx_add(F(6, 10), fx_mul(F(4, 10), coh)), fx_add(FX_ONE, fx_mul(F(2, 10), tr(*ruler, T_BOLD))));
-        if (dir && dir->kind == DIR_MUSTER) levy = fx_mul(levy, w.P.dir_muster_levy);   // muster directive
+        if (dir_muster) levy = fx_mul(levy, w.P.dir_muster_levy);   // muster directive
         i64 troops = fxl_floor(fxl_mul(fxl_from_int(pop * 25 / 1000), levy));
         i64 afford = fxl_floor(f.treasury) / 2;
         if (living && town_share(w, f.id, held) < kLeagueFear) {
@@ -490,8 +492,7 @@ void intent_army(Ctx& c) {
     };
     const Settlement& home = w.settlement(a.home);
     if (f.wars.empty()) {
-        const Directive* d = w.directives.empty() ? nullptr : w.directive_of(f.id);
-        const bool mustered = d && d->kind == DIR_MUSTER;   // a muster directive keeps the host under arms at home
+        const bool mustered = !w.directives.empty() && w.directive_of(f.id, DIR_MUSTER);   // a muster directive keeps the host under arms at home
         if (dist(a.x, a.z, home.x, home.z) < 800) { if (!mustered) c.emit(OP_DISBAND, a.id); }
         else move_to(home.x, home.z);
         return;

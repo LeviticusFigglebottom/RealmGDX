@@ -32,6 +32,8 @@ const MAX_CATCH_UP_DAYS := 30
 const KINDS := ["field", "pen", "fishing", "quarry", "hunt", "buyer"]
 ## The goods the land yields, in the order the buyer offers them.
 const LAND_GOODS: Array[StringName] = [&"meat_fish", &"grain", &"cloth", &"stone", &"iron", &"luxury"]
+## The goods a sale at Belorgard's market gluts: every market good (audit 1 item 5, cloud W: the stalls buy them all).
+const GLUT_GOODS: Array[StringName] = [&"meat_fish", &"grain", &"cloth", &"stone", &"iron", &"luxury", &"timber", &"tools_weapons"]
 ## RealmRng stream for this module's draws (the gather stream; keys keep the draws apart).
 const STREAM := RealmRng.STREAM_PLR_GATHER
 
@@ -206,6 +208,27 @@ func _place(row: Dictionary) -> void:
 		gp._keep.append(Vector3(p2.x, p2.y, 1.6))    # later props keep off the place
 	if visuals:
 		_draw_props(id, pos, row.get("props", []) as Array)
+		_stand_keeper(id, pos, row.get("keeper", {}) as Dictionary)
+
+
+var _keepers: StandIns = null
+var _keeper_ids: Array[String] = []
+
+## Who the card speaks of (the farmer, the miller's boy, the buyer), beside the place's things while the day lasts.
+func _stand_keeper(id: String, pos: Vector3, k: Dictionary) -> void:
+	if k.is_empty() or not StandIns.shown():
+		return
+	if _keepers == null or not is_instance_valid(_keepers):
+		_keepers = StandIns.new()
+		_keepers.name = "LandKeepers"
+		_keepers.host = host
+		add_child(_keepers)
+		_keeper_ids.clear()
+	var off: Array = k.get("at", [0.0, -1.2])
+	var at := StandIns.low_ground(world, pos + Vector3(float(off[0]), 0.0, float(off[1])))
+	_keepers.person(id, k.get("look", {}), at, StandIns.yaw_to(at, pos + Vector3(0.0, 0.0, 0.6)), &"idle_look", StringName(String(k.get("holds", ""))))
+	if not _keeper_ids.has(id):
+		_keeper_ids.append(id)
 
 
 ## The nearest standing spot to `want`: open ground (no road bed, building lot, site or tree), or for a fishing place
@@ -400,6 +423,16 @@ func _one_day(d: int) -> void:
 		var c := cfg(k)
 		st[k] = mini(int(c.get("stock_max", 0)), int(st.get(k, 0)) + int(c.get("regen_per_day", 0)))
 	var m := cfg("market")
+	for town: Variant in (shared.get("glut_away", {}) as Dictionary).keys():
+		var tg: Dictionary = shared["glut_away"][town]
+		for tk: Variant in tg.keys():
+			var ta := glut_after_day(int(tg[tk]), float(m.get("decay_per_day", 0.5)))
+			if ta <= 0:
+				tg.erase(tk)
+			else:
+				tg[tk] = ta
+		if tg.is_empty():
+			(shared["glut_away"] as Dictionary).erase(town)
 	var glut: Dictionary = shared["glut"]
 	for g: Variant in glut.keys():
 		var before := int(glut[g])
@@ -496,12 +529,13 @@ func _apply_market() -> void:
 	var s := _session()
 	if s == null or s.surfaces == null:
 		return
+	_glut_follow_town(s)
 	var mk: Dictionary = s.surfaces.market
 	var mult: Dictionary = mk.get("price_mult_bp", {})
 	var base: Dictionary = shared.get("base_bp", {})
 	var glut: Dictionary = shared.get("glut", {})
 	var band := _band()
-	for g: StringName in LAND_GOODS:
+	for g: StringName in GLUT_GOODS:
 		if not mult.has(g) and int(glut.get(String(g), 0)) == 0:
 			continue
 		var cur := int(mult.get(g, BP))
@@ -515,6 +549,28 @@ func _apply_market() -> void:
 	mk["price_mult_bp"] = mult
 
 
+## Cloud W (audit 1 item 5): a glut is the town's own. When the market the player stands in is another town's (the
+## valley's board follows the settlement the player travelled to), the glut of the town left waits in `glut_away` and
+## the new town's own comes back, so a price learnt for that town is the price met there.
+func _glut_follow_town(s: ValleySession) -> void:
+	var sid := int(s.active_settlement_id)
+	if not shared.has("glut_sid"):
+		shared["glut_sid"] = sid
+		return
+	var was := int(shared.get("glut_sid", sid))
+	if was == sid:
+		return
+	var away: Dictionary = shared.get("glut_away", {})
+	if not (shared.get("glut", {}) as Dictionary).is_empty():
+		away[str(was)] = shared["glut"]
+	shared["glut"] = away.get(str(sid), {})
+	away.erase(str(sid))
+	shared["glut_away"] = away
+	shared["glut_sid"] = sid
+	shared["base_bp"] = {}
+	_written_bp.clear()
+
+
 ## Every applied sale at Belorgard's market (this buyer's or any other's through the bus): the good gluts.
 func _on_surface_command(rec: Dictionary) -> void:
 	if StringName(rec.get("op", &"")) != &"sell" or shared.is_empty():
@@ -522,10 +578,12 @@ func _on_surface_command(rec: Dictionary) -> void:
 	var a: Dictionary = rec.get("args", {})
 	if String(a.get("market", "")) != "":
 		return
+	if _session() != null:
+		_glut_follow_town(_session())
 	var g := String(a.get("good", a.get("item", "")))
 	var qty := int(a.get("qty", 1))
 	var slot := int(rec.get("player_slot", 0))
-	if not (StringName(g) in LAND_GOODS) or qty <= 0:
+	if not (StringName(g) in GLUT_GOODS) or qty <= 0:
 		return
 	var m := cfg("market")
 	var glut: Dictionary = shared["glut"]
@@ -1170,6 +1228,11 @@ func _process(dt: float) -> void:
 	_accum = 0.0
 	_catch_up()
 	_apply_market()
+	if _keepers != null and is_instance_valid(_keepers):
+		var rig: Variant = host.get(&"atmosphere_rig") if host != null else null
+		var h := (rig as AtmosphereRig).get_hour() if rig is AtmosphereRig and is_instance_valid(rig) else 12.0
+		for id: String in _keeper_ids:
+			_keepers.set_person_shown(id, h >= 6.0 and h < 20.0)
 
 
 # ------------------------------------------------------------------ saving
@@ -1195,7 +1258,7 @@ func apply_restored_shared(d: Dictionary) -> void:
 	var s := _session()
 	if s != null and s.surfaces != null:
 		var mult: Dictionary = s.surfaces.market.get("price_mult_bp", {})
-		for g: StringName in LAND_GOODS:
+		for g: StringName in GLUT_GOODS:
 			if mult.has(g):
 				_written_bp[g] = int(mult[g])      # what the save holds is our own (glutted) price, not a new mean
 

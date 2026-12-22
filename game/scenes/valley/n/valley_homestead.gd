@@ -387,6 +387,15 @@ func _build_table(site: Dictionary) -> void:
 			mi.transform = txf
 			add_child(mi)
 			(site["nodes"] as Dictionary)["table"] = mi
+		if StandIns.shown():                             # the land agent behind the roll, facing whoever comes
+			var agent := StandIns.new()
+			agent.name = "LandAgent_%d" % int(site["index"])
+			agent.host = host
+			add_child(agent)
+			var at: Vector3 = txf * Vector3(0.0, 0.0, -1.15)
+			var fwd := txf.basis.z
+			agent.person("agent", {"role": &"official", "wealth": &"wealthy"}, StandIns.low_ground(world, at), atan2(fwd.x, fwd.z), &"idle_look", &"ledger")
+			(site["nodes"] as Dictionary)["agent"] = agent
 
 
 # ------------------------------------------------------------------ the house in its stages

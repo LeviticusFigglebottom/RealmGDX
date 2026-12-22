@@ -5,7 +5,7 @@ extends Node
 ## one per dungeon site) goes through the same door as Belorgard's portal (LivingValley.action_toggle_dungeon), into
 ## that site's own dungeon slot (ValleyWorld.ensure_dungeon / dungeon_entry), and the way out sets the player down at
 ## the mouth they came in by, a step out of it, facing out, and names that place.
-##   SettlementEntrances.interact(valley, pos) -> bool     one line in action_context_interact
+##   SettlementEntrances.interact(valley, pos) -> bool     the mouth in reach, entered (LivingValley lists the mouth in its pick)
 ##   SettlementEntrances.way_in(valley, fallback) -> Vector3   the way in: the mouth's dungeon slot's entry
 ##   SettlementEntrances.leave(valley) -> Dictionary       the way out: {pos, yaw, place} of the mouth gone in by, or {}
 ##   SettlementEntrances.way_back(valley, fallback) -> Vector3   leave's pos, else `fallback`
@@ -258,5 +258,6 @@ func enter(e: Dictionary) -> bool:
 	back[_slot(host)] = {"id": String(e["id"]), "pos": exit_point(e, w as Object if w is Object else null),
 		"yaw": atan2(out_dir.x, out_dir.y), "place": place, "slot": int(e.get("slot", 0)), "site": site_name(e), "near": near_name(host, e)}
 	last = {"id": String(e["id"]), "plan_site": String(e["plan_site"]), "poi": String(e.get("poi", "")), "slot": int(e.get("slot", 0)), "place": place}
-	host.call(&"action_toggle_dungeon")
+	# The level usually stands by already (it builds while they walk up); else the card holds the door until it does.
+	SiteDescent.go(host, int(e.get("slot", 0)), -1, site_name(e), func() -> void: host.call(&"action_toggle_dungeon"))
 	return true

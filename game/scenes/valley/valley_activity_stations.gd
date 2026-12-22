@@ -1292,6 +1292,10 @@ func _exec_strongbox_action(sid: int, slot_rec: Dictionary, act_id: String, _opt
 			return {"ok": false, "error": "unknown_strongbox_action:" + act_id}
 
 
+func _groom_bound() -> ValleySkillLessons:
+	return ValleySkillLessons.of(_session) if _session != null else null
+
+
 func _exec_stables_action(sid: int, slot_rec: Dictionary, act_id: String, _opts: Dictionary) -> Dictionary:
 	var mid := int(slot_rec.get("mount_id", 0))
 	if mid == 0:
@@ -1299,13 +1303,20 @@ func _exec_stables_action(sid: int, slot_rec: Dictionary, act_id: String, _opts:
 		slot_rec["mount_id"] = mid
 	match act_id:
 		"groom_destrier":
+			# AUDIT_1 item 4: a grooming takes an hour and bonds once a day (ValleySkillLessons "groom", the bound the
+			# ledger's groom shares); refused, nothing changes and the card says when.
+			var bl := _groom_bound()
+			if bl != null and not bool(bl.bound_check(sid, "groom")["ok"]):
+				return {"ok": false, "error": "already groomed today", "text": bl.refusal_line(sid, "groom")}
 			var res := horsemanship_sim.groom_mount(sid, mid)
 			if not bool(res.get("ok", false)):
 				return res
+			if bl != null:
+				bl.bound_take(sid, "groom", ValleySkillLessons.GROOM_MINUTES)
 			var b_after := int(res.get("bond_after_milli", 0)) / 10
 			var tier := String(res.get("bond_tier", "steadied")).replace("_", " ").capitalize()
 			var sheen := int(res.get("coat_sheen_milli", 0)) / 10
-			var detail := "Destrier groomed · Bond %d%% (%s) · Coat Sheen %d%%" % [b_after, tier, sheen]
+			var detail := "Destrier groomed, an hour's work · Bond %d%% (%s) · Coat Sheen %d%%" % [b_after, tier, sheen]
 			return {
 				"ok": true,
 				"audio_cue": "step_dirt_1",
@@ -1436,13 +1447,14 @@ func _realm_tiles(slot_id: int) -> Array[Dictionary]:
 	var rs := desk.realm_state(slot_id)
 	if rs.is_empty() or int(rs.get("faction", 0)) == 0:
 		return []
-	var dec := "none"
-	if rs.get("directive") is Dictionary:
-		var d: Dictionary = rs["directive"]
-		dec = "%s (%d days left)" % [String(d.get("kind_token", "")).replace("_", " "), int(d.get("days_left", 0))]
+	var held: Array[String] = []
+	for d_v: Variant in desk.decrees_in_force(slot_id):
+		var d: Dictionary = d_v
+		held.append("%s (%d days left)" % [String(d.get("kind_token", "")).replace("_", " "), int(d.get("days_left", 0))])
+	var dec := ", ".join(held) if not held.is_empty() else "none"
 	return [
 		{"k": "THE TREASURY", "v": "%d coin, taxes at %.0f in the hundred" % [int(float(rs.get("treasury", 0.0))), float(rs.get("tax_rate", 0.0)) * 100.0]},
-		{"k": "THE REALM", "v": "%d under arms · %d wars · decree in force: %s" % [int(rs.get("army_troops", 0)), int(rs.get("wars", 0)), dec]},
+		{"k": "THE REALM", "v": "%d under arms · %d wars · decrees in force: %s" % [int(rs.get("army_troops", 0)), int(rs.get("wars", 0)), dec]},
 	]
 
 
@@ -1664,6 +1676,9 @@ func open_station(station_id: String, slot_id: int = -1, skin_override: String =
 	_active_station_id = st_id
 	_active_slot_id = sid
 	_modal_open = true
+	# The map table opens on its own page (the band and the way to the decrees), not the page last left.
+	ensure_slot_initialized(sid)["decree_mode"] = false
+	ensure_slot_initialized(sid)["plot_mode"] = false
 	_refresh_modal()
 	if not is_modal_open():
 		_modal_open = false
@@ -1913,7 +1928,7 @@ func _refresh_modal() -> void:
 		for c: Dictionary in choices:
 			if String(c["id"]) != DECREES_BACK:
 				why["" if bool(c["enabled"]) else String(c["hint"])] = true
-		var in_force: bool = desk.realm_state(_active_slot_id).get("directive") is Dictionary     # then they are locked, not refused
+		var in_force: bool = not desk.decrees_in_force(_active_slot_id).is_empty()     # then they are locked, not refused
 		if why.size() == 1 and not why.has("") and not in_force:
 			refusal = String(why.keys()[0])
 			choices = [choices[choices.size() - 1]]
@@ -1922,11 +1937,19 @@ func _refresh_modal() -> void:
 			var ad: Dictionary = ad_v as Dictionary
 			if leads_nobody:
 				continue
-			choices.append({"id": String(ad.get("id", "")), "text": _choice_words(String(ad.get("label", ""))), "hint": String(ad.get("hint", "")), "enabled": true})
+			var a_id := String(ad.get("id", ""))
+			var a_hint := String(ad.get("hint", ""))
+			var a_on := true
+			if a_id == "groom_destrier" and _groom_bound() != null and not bool(_groom_bound().bound_check(_active_slot_id, "groom")["ok"]):
+				a_on = false            # groomed today: the button says when it can be done again
+				a_hint = _groom_bound().refusal_line(_active_slot_id, "groom")
+			choices.append({"id": a_id, "text": _choice_words(String(ad.get("label", ""))), "hint": a_hint, "enabled": a_on})
 		if desk != null:
 			choices.append({"id": DECREES_OPEN, "text": "Realm decrees", "hint": "Taxes, peace and war, the levy, the walls", "enabled": true})
 		if pdesk != null:
-			choices.append({"id": PLOTS_OPEN, "text": pdesk.text("plot.page.open"), "hint": pdesk.text("plot.page.open.hint"), "enabled": true})
+			var ruler := pdesk.is_ruler(_active_slot_id)
+			choices.append({"id": PLOTS_OPEN, "text": pdesk.text("plot.page.open.ruler" if ruler else "plot.page.open"),
+				"hint": pdesk.text("plot.page.open.ruler.hint" if ruler else "plot.page.open.hint"), "enabled": true})
 		if _session != null:   # P5: rank verbs used here (the decrees have their own page above)
 			choices.append_array(ValleyRankVerbs.of(_session).choices_for("station:" + _active_station_id, _active_slot_id).filter(
 				func(c: Dictionary) -> bool: return desk == null or not String(c["id"]).contains("decree")))
@@ -1943,7 +1966,7 @@ func _refresh_modal() -> void:
 	_presenter.present({
 		"title": String(spec["title"]),
 		"subtitle": ("%s, the village green" % place) if place != "" else String(spec["sim_label"]),
-		"body": (refusal if refusal != "" else "Your word goes out under the seal. One decree holds at a time.") if desk != null and bool(slot_rec.get("decree_mode", false)) else (String(spec["motto"]) if not leads_nobody else ScreenWords.w("screen.council_table.nobody")),
+		"body": (refusal if refusal != "" else "Your word goes out under the seal. Each decree holds for its season at its price; several may hold together, one of each kind.") if desk != null and bool(slot_rec.get("decree_mode", false)) else (String(spec["motto"]) if not leads_nobody else ScreenWords.w("screen.council_table.nobody")),
 		"facts": facts,
 		"notice": notice,
 		"choices": choices,

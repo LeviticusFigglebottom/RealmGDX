@@ -3,8 +3,8 @@ extends RefCounted
 ## The besiegers' camp in the walked town (ValleySiege): placed by this script, never by the settlement builders.
 ## Voxel models (tools/ai_props/aip_places.py): a ring of tents and a palisade arc on the side the besieging host came
 ## from, a trebuchet and a ram facing the town, a banner at the siege lines (where the card is offered) and rubble heaps
-## at each breach between the lines and the town. About 30 small meshes, no lights, no colliders (the camp is scenery;
-## the fights use the encounter fighters).
+## at each breach between the lines and the town. About 30 small meshes, no lights. Tents, engines,
+## stakes and rubble stand in a walker's way (PropSolids; a tent's mouth is open), a banner's pole does not.
 
 const TENTS := 7
 const STAKES := 14
@@ -19,6 +19,8 @@ static func _model(parent: Node3D, model: String, at: Vector3, yaw: float, nm: S
 	parent.add_child(mi)
 	mi.position = at
 	mi.rotation.y = yaw
+	if not model.begins_with("banner"):
+		PropSolids.on(mi, model)
 	return mi
 
 

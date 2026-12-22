@@ -458,6 +458,12 @@ func _slot_count_for_save() -> int:
 
 # ---- Unified Save / Load through SaveGame ----
 func _collect_game_chunks() -> Array:
+	return encode_game_plan(_collect_game_plan())
+
+
+## P1 perf: what the game layer puts in a save, as plain values: {tag, json: Dictionary} or {tag, slots | tags: [[key,
+## Dictionary]]}. Taking it needs the main thread (every subsystem's to_dict); writing it as JSON (encode_game_plan) does not.
+func _collect_game_plan() -> Array:
 	var chunks: Array = []
 	var slot_list: Array[int] = []
 	var seen_slots: Dictionary = {}
@@ -480,9 +486,9 @@ func _collect_game_chunks() -> Array:
 			if sub != null and sub.has_method(&"save_chunk_tag") and String(sub.call(&"save_chunk_tag")) == "PLYR":
 				if sub.has_method(&"to_dict"):
 					slot_obj[sub_name] = sub.call(&"to_dict", s)
-		plyr_sections.append(SaveGame.slot_section(s, slot_obj))
+		plyr_sections.append([s, slot_obj])
 	if not plyr_sections.is_empty():
-		chunks.append(SaveGame.make_sectioned_chunk("PLYR", plyr_sections))
+		chunks.append({"tag": "PLYR", "slots": plyr_sections})
 
 	# 2. Additional registered subsystems grouped by chunk tag
 	var by_tag: Dictionary = {}
@@ -510,9 +516,9 @@ func _collect_game_chunks() -> Array:
 				var sub: Object = entry["sub"]
 				var stag := String(sub.call(&"save_section_tag")) if sub.has_method(&"save_section_tag") else String(entry["name"]).to_upper().substr(0, 4)
 				if sub.has_method(&"to_dict"):
-					bsecs.append(SaveGame.tag_section(stag, sub.call(&"to_dict")))
+					bsecs.append([stag, sub.call(&"to_dict")])
 			if not bsecs.is_empty():
-				chunks.append(SaveGame.make_sectioned_chunk(tag, bsecs))
+				chunks.append({"tag": tag, "tags": bsecs})
 		elif scope == "slot" or scope == "mixed":
 			var secs: Array = []
 			if scope == "mixed":
@@ -522,7 +528,7 @@ func _collect_game_chunks() -> Array:
 					if sub.has_method(&"save_shared_dict"):
 						shared_obj[String(entry["name"])] = sub.call(&"save_shared_dict")
 				if not shared_obj.is_empty():
-					secs.append(SaveGame.slot_section(SaveGame.SHARED_SECTION, shared_obj))
+					secs.append([SaveGame.SHARED_SECTION, shared_obj])
 			for s: int in slot_list:
 				var sobj: Dictionary = {}
 				for entry: Dictionary in subs:
@@ -530,9 +536,9 @@ func _collect_game_chunks() -> Array:
 					if sub.has_method(&"to_dict"):
 						sobj[String(entry["name"])] = sub.call(&"to_dict", s)
 				if not sobj.is_empty():
-					secs.append(SaveGame.slot_section(s, sobj))
+					secs.append([s, sobj])
 			if not secs.is_empty():
-				chunks.append(SaveGame.make_sectioned_chunk(tag, secs))
+				chunks.append({"tag": tag, "slots": secs})
 		else:
 			var wobj: Dictionary = {}
 			for entry: Dictionary in subs:
@@ -540,7 +546,7 @@ func _collect_game_chunks() -> Array:
 				if sub.has_method(&"to_dict"):
 					wobj[String(entry["name"])] = sub.call(&"to_dict")
 			if not wobj.is_empty():
-				chunks.append(SaveGame.make_json_chunk(tag, wobj))
+				chunks.append({"tag": tag, "json": wobj})
 
 	chunks.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return SaveGame.chunk_order(String(a["tag"])) < SaveGame.chunk_order(String(b["tag"]))
@@ -552,6 +558,23 @@ static func _sub_call_error(res: Variant, context: String) -> String:
 	if res is Dictionary and (res as Dictionary).has("ok") and not bool((res as Dictionary)["ok"]):
 		return "%s: %s" % [context, String((res as Dictionary).get("error", "failed"))]
 	return ""
+
+
+## The plan of _collect_game_plan as save chunks. Touches nothing else: safe on a worker thread.
+static func encode_game_plan(plan: Array) -> Array:
+	var chunks: Array = []
+	for p: Dictionary in plan:
+		var tag := String(p["tag"])
+		if p.has("json"):
+			chunks.append(SaveGame.make_json_chunk(tag, p["json"]))
+			continue
+		var secs: Array = []
+		for sec: Array in p.get("slots", []):
+			secs.append(SaveGame.slot_section(int(sec[0]), sec[1]))
+		for sec2: Array in p.get("tags", []):
+			secs.append(SaveGame.tag_section(String(sec2[0]), sec2[1]))
+		chunks.append(SaveGame.make_sectioned_chunk(tag, secs))
+	return chunks
 
 
 func _snapshot_subsystems() -> Dictionary:
@@ -585,6 +608,15 @@ func _snapshot_subsystems() -> Dictionary:
 				rec["per_slot"] = ps
 		snaps[sub_name] = rec
 	return snaps
+
+
+## Every registered subsystem's save state as it stands (a caller's rollback point; restore_subsystems puts it back).
+func snapshot_subsystems() -> Dictionary:
+	return _snapshot_subsystems()
+
+
+func restore_subsystems(snaps: Dictionary) -> void:
+	_restore_subsystems(snaps)
 
 
 func _restore_subsystems(snaps: Dictionary) -> void:
@@ -698,62 +730,78 @@ func _apply_subsystem_chunks(env: Dictionary) -> Dictionary:
 ## Saves the complete session (Chronicle + game-layer chunks) to `path` via SaveGame.
 ## `format`: 3 = native Format-3 TLV envelope (default); 2 = Format-2 Chronicle bridge.
 func save_to_file(path: String, opts: Dictionary = {}) -> Dictionary:
+	AutosaveManager.settle_all()                # P1 perf: a save still being written behind play comes first
 	var fmt := int(opts.get("format", SaveGame.FORMAT_VERSION))
 	if fmt != SaveGame.FORMAT_VERSION and fmt != SaveGame.LEGACY_FORMAT_V2:
 		return {"ok": false, "code": "format_unknown", "error": "unsupported save format %d" % fmt}
-	var game_chunks := _collect_game_chunks()
-	var slot_count := _slot_count_for_save()
+	if fmt == SaveGame.LEGACY_FORMAT_V2 and is_chronicle_ready():
+		return SaveGame.save_chronicle_bridge(path, chronicle, _collect_game_chunks(), bool(opts.get("keep_backup", true)))
+	return write_taken(path, take_for_save(ProjectSettings.globalize_path(path) + ".chron" + SaveGame.TMP_SUFFIX, opts), opts)
 
-	if is_chronicle_ready():
-		if fmt == SaveGame.LEGACY_FORMAT_V2:
-			return SaveGame.save_chronicle_bridge(path, chronicle, game_chunks, bool(opts.get("keep_backup", true)))
-		var extra_hdr := {
-			"game_build": GAME_BUILD,
-			"player_slot_count": slot_count,
-			"save_kind": int(opts.get("save_kind", SaveGame.SAVE_KIND_IRONMAN if ironman else SaveGame.SAVE_KIND_MANUAL)),
-			"ironman": 1 if ironman else 0,
-			"label": String(opts.get("label", preset_name)),
-			"world_id": world_id,
-		}
-		if opts.has("save_serial"):
-			extra_hdr["save_serial"] = int(opts["save_serial"])
-		if opts.has("wallclock_unix"):
-			extra_hdr["wallclock_unix"] = int(opts["wallclock_unix"])
-		return SaveGame.save_chronicle_v3(path, chronicle, game_chunks, extra_hdr, bool(opts.get("keep_backup", true)), String(opts.get("backup_path", "")))
 
-	# Non-Chronicle (pure GDScript test / lightweight session) Format-3 envelope
+## P1 perf: a save in two parts. take_for_save reads this session whole, on the main thread, between ticks; what it
+## returns is a copy (with `own`), so write_taken can make and write the file on a worker while play goes on.
+func take_for_save(chron_tmp: String, opts: Dictionary = {}, own: bool = false) -> Dictionary:
+	RealmRng.hold_encoding = own                # their JSON-safe forms too are made by whoever writes it
+	var plan := _collect_game_plan()
+	RealmRng.hold_encoding = false
+	var taken := {"ok": true, "plan": plan.duplicate(true) if own else plan}
 	var header := {
-		"world_seed": world_seed,
-		"tick": int(opts.get("tick", 0)),
-		"theme_id": theme_id,
-		"registry_hash": 0,
 		"game_build": GAME_BUILD,
-		"schema_version": 2,
-		"knob_table": "",
-		"journal_cursor": 0,
-		"player_slot_count": slot_count,
+		"player_slot_count": _slot_count_for_save(),
 		"save_kind": int(opts.get("save_kind", SaveGame.SAVE_KIND_IRONMAN if ironman else SaveGame.SAVE_KIND_MANUAL)),
 		"ironman": 1 if ironman else 0,
 		"label": String(opts.get("label", preset_name)),
 		"world_id": world_id,
 	}
+	if opts.has("wallclock_unix"):
+		header["wallclock_unix"] = int(opts["wallclock_unix"])
+	if is_chronicle_ready():
+		var took := SaveGame.take_chronicle(chron_tmp, chronicle)
+		if not bool(took["ok"]):
+			return took
+		taken["chronicle"] = took["bytes"]
+	else:                                       # pure GDScript test or lightweight session
+		header.merge({
+			"world_seed": world_seed,
+			"tick": int(opts.get("tick", 0)),
+			"theme_id": theme_id,
+			"registry_hash": 0,
+			"schema_version": 2,
+			"knob_table": "",
+			"journal_cursor": 0,
+		})
+		taken["pslt"] = SaveGame.pslt_payload(active_slot_ids())
+	taken["header"] = header
+	return taken
+
+
+static func write_taken(path: String, taken: Dictionary, opts: Dictionary = {}) -> Dictionary:
+	if not bool(taken["ok"]):
+		return taken
+	var game_chunks := encode_game_plan(taken["plan"])
+	var header: Dictionary = taken["header"]
 	if opts.has("save_serial"):
 		header["save_serial"] = int(opts["save_serial"])
+	var keep := bool(opts.get("keep_backup", true))
+	var backup := String(opts.get("backup_path", ""))
+	if taken.has("chronicle"):
+		return SaveGame.write_chronicle_v3(path, taken["chronicle"], game_chunks, header, keep, backup)
 	var all_chunks: Array = [
 		SaveGame.make_chunk("KNOB", PackedByteArray([0, 0, 0, 0])),
-		SaveGame.make_chunk("PSLT", SaveGame.pslt_payload(active_slot_ids())),
+		SaveGame.make_chunk("PSLT", taken["pslt"]),
 	]
 	all_chunks.append_array(game_chunks)
 	var built := SaveGame.build_envelope(header, all_chunks)
 	if not bool(built["ok"]):
 		return built
-	return SaveGame.atomic_write(path, built["bytes"], bool(opts.get("keep_backup", true)), String(opts.get("backup_path", "")))
-
+	return SaveGame.atomic_write(path, built["bytes"], keep, backup)
 
 ## Loads a complete session from `path` (supports Format-3 TLV and Format-2 bridge, with .bak recovery).
 ## Transactional: on ANY failure (I/O, CRC, Chronicle, PLYR/NoticeFeed, or subsystem error), an
 ## already-booted GameSession is left completely untouched.
 func load_from_file(path: String, opts: Dictionary = {}) -> Dictionary:
+	AutosaveManager.settle_all()
 	var sp := String(opts.get("schema_path", DataRoot.schema_path()))
 	var bak := String(opts.get("backup_path", ""))
 	var use_chronicle := bool(opts.get("load_chronicle", chronicle != null))

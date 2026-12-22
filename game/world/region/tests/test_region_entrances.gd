@@ -182,6 +182,7 @@ func _region_on() -> void:
 		_ok(String(t.get("kind", "")) == "dungeon_mouth" and lv.interact_prompt().contains(SettlementEntrances.place_name(lv, e)),
 			"N1 %s: the key's pick is the mouth ('%s')" % [e["id"], lv.interact_prompt()])
 		lv.action_context_interact()
+		await _through_door(lv)
 		await _frames(20)
 		var inside := lv.player_actor.global_position
 		var want_slot := int(e["slot"])
@@ -212,6 +213,7 @@ func _region_on() -> void:
 	await _held_out(lv)
 	await _frames(20)
 	SettlementEntrances.of(lv).enter(e2)
+	await _through_door(lv)
 	await _frames(20)
 	var stood := lv.player_actor.global_position
 	var sv := lv.action_quick_save(true)
@@ -273,3 +275,10 @@ func _region_off() -> void:
 		"N3 the entrance hook made nothing")
 	lv.queue_free()
 	await _frames(10)
+
+
+## The door's hold (SiteDescent): a level still building when the key is pressed is gone into when it stands.
+func _through_door(lv: Node) -> void:
+	var t0 := Time.get_ticks_msec()
+	while SiteDescent.is_waiting(lv) and Time.get_ticks_msec() - t0 < 60000:
+		await process_frame
