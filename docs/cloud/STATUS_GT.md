@@ -28,7 +28,7 @@ fight_log: XDG_DATA_HOME=$(mktemp -d) nice -n 19 $GODOT_EXE --headless --fixed-f
 - cloud-u-all 180d6825: test_valley_site_dungeon_mount SM8 (Block_* node survives unmount); again on look-voxel-crash-fix c73fa675.
 - cloud-ct-work 7e1c3003: test_life_law LW19/LW21; test_walk_smooth horse@144.
 - shared line around 17:00-19:00 UTC: op_lint 105 open operators, raw_rng R01 bench_crowd.gd, save_audit face_dump/region_tour/head_stage, world_grammar golden (green again on prod-weapons ff18795d).
-**Queue as GT leaves it**: every REQ up to 1222_201004 has a RES from some runner except those listed here as not begun by GT: 192747_dungeons (GT3 answered), 193734_lead (GT4), 183954_worldgen (GT3), 201004_homeland (GT3), 192948_weapons-back (part 1 by GT; jobs 2-3 not run), 095805_perf-typed2 (GT's core run stopped: GT2's), 153723_motionsheathe3, 144511_dungeons, 153727_nature_final (+ its valley_build), 180853_dungeons rest, 123958_lead, 122929_look, 100708_perf-town2, 174225_lead (core), 132557_weapons core, 184358_worldgen_laid valley_build.
+**Queue as GT leaves it (20:25 UTC)**: every REQ in docs/cloud/gate has a RES file except 100708_perf-town2, 122929_look and 201004_homeland (GT3 has said it takes 201004). Partly answered by GT, rest not run: 192948_weapons-back (job 1 posted; jobs 2-3 not run), 184358_worldgen_laid and 153727_nature_final (test_region_valley_build needs a quiet box), 132557_weapons (core part: GT2's), 095805_perf-typed2 (GT's core run stopped at 112 of 193: GT2's).
 
 ## Now
 | part | branch | commit | state | gates | PC must look at |
