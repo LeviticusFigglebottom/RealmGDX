@@ -56,3 +56,11 @@ SUMMARY {"arm":"ash_spear","enc":"bandits","enemy_swings_per_fight":11.9,"guard_
 
 ## Change (14:22 UTC, from REQ_1222_141521_weapons-point)
 Job 3 (bandits) had only reached run 10 of wpn.blade.great, so it was restarted as `wpn.blade.great,bastard_longsword` (thin and stiletto left out). The two point jobs (thin + stiletto vs aldric and vs bandits, on f2331f51) follow; they are answered in RES_1222_141521_weapons-point.md.
+
+## Part 4 (14:33 UTC): job 6 (aldric; dagger, mace+heater_shield, flail, lucerne) — exit 0, 1315 s, all four arms accepted, 0 SCRIPT ERROR
+```
+SUMMARY {"arm":"wpn.short.dagger","enc":"aldric","enemy_swings_per_fight":8.5,"guard_breaks_per_fight":0.0,"hits_per_fight":14.2,"hits_taken_per_fight":1.1,"mean_hp_left":0.5,"mean_time_s":22.6,"mean_win_s":23.2,"parries_per_fight":0.0,"policy":"skilled","ripostes_per_fight":0.4,"runs":30,"staggers_per_fight":0.8,"win_rate":0.5}
+SUMMARY {"arm":"wpn.blunt.mace+heater_shield","enc":"aldric","enemy_swings_per_fight":7.7,"guard_breaks_per_fight":0.0,"hits_per_fight":10.1,"hits_taken_per_fight":1.0,"mean_hp_left":0.7,"mean_time_s":23.0,"mean_win_s":21.6,"parries_per_fight":0.2,"policy":"skilled","ripostes_per_fight":1.0,"runs":30,"staggers_per_fight":2.8,"win_rate":0.7}
+SUMMARY {"arm":"wpn.blunt.flail","enc":"aldric","enemy_swings_per_fight":1.9,"guard_breaks_per_fight":0.0,"hits_per_fight":8.5,"hits_taken_per_fight":0.4,"mean_hp_left":1.0,"mean_time_s":11.1,"mean_win_s":11.1,"parries_per_fight":0.1,"policy":"skilled","ripostes_per_fight":2.8,"runs":30,"staggers_per_fight":4.2,"win_rate":1.0}
+SUMMARY {"arm":"wpn.polearm.lucerne","enc":"aldric","enemy_swings_per_fight":2.0,"guard_breaks_per_fight":0.0,"hits_per_fight":5.1,"hits_taken_per_fight":0.7,"mean_hp_left":1.0,"mean_time_s":7.8,"mean_win_s":7.8,"parries_per_fight":0.1,"policy":"skilled","ripostes_per_fight":0.9,"runs":30,"staggers_per_fight":2.2,"win_rate":1.0}
+```
