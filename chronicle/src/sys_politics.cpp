@@ -510,6 +510,13 @@ void intent_army(Ctx& c) {
         }
         return;                                                   // the lower id initiates
     }
+    if (!w.directives.empty()) {                                  // a decree war (cloud U, players.cpp): no draw
+        if (war_host_holds(w, a)) return;                         // the host waits at home for its first dawn
+        if (const EntityId o = war_intercept(w, a)) {             // the realm the decree named goes out to meet it
+            move_to(w.party(o).x, w.party(o).z);
+            return;
+        }
+    }
     EntityId goal = a.goal;
     if (!goal || !w.at_war(a.owner, w.settlement(goal).owner)) {
         goal = 0; i64 best = -1;

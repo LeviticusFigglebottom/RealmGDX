@@ -278,6 +278,16 @@ std::string describe(const World& w, const Event& e) {
                                            town(w, e.place).c_str(), realm.c_str()); break;
         case DIR_DECLARE_WAR: std::snprintf(b, sizeof b, "DECREE    %s takes %s to war against %s", who.c_str(), realm.c_str(),
                                             realm_name(w, A(2)).c_str()); break;
+        case DIR_TERMS_WHITE: std::snprintf(b, sizeof b, "PEACE     %s makes peace for %s with %s; nothing changes hands", who.c_str(),
+                                            realm.c_str(), realm_name(w, A(2)).c_str()); break;
+        case DIR_TERMS_TAKE_TRIBUTE: std::snprintf(b, sizeof b, "PEACE     %s makes peace for %s: %s pays a tribute of %lld coin", who.c_str(),
+                                                   realm.c_str(), realm_name(w, A(2)).c_str(), (long long)e.payload[1]); break;
+        case DIR_TERMS_PAY_TRIBUTE: std::snprintf(b, sizeof b, "PEACE     %s buys peace for %s from %s with a tribute of %lld coin", who.c_str(),
+                                                  realm.c_str(), realm_name(w, A(2)).c_str(), (long long)e.payload[1]); break;
+        case DIR_TERMS_TAKE_TOWN: std::snprintf(b, sizeof b, "PEACE     %s makes peace for %s: %s gives up %s", who.c_str(),
+                                                realm.c_str(), realm_name(w, A(2)).c_str(), town(w, e.place).c_str()); break;
+        case DIR_TERMS_CEDE_TOWN: std::snprintf(b, sizeof b, "PEACE     %s buys peace for %s from %s with the town of %s", who.c_str(),
+                                                realm.c_str(), realm_name(w, A(2)).c_str(), town(w, e.place).c_str()); break;
         default: std::snprintf(b, sizeof b, "DECREE    %s issues a decree for %s", who.c_str(), realm.c_str()); break;
         }
         break;
@@ -285,7 +295,7 @@ std::string describe(const World& w, const Event& e) {
     case EK_POLICY_REPEALED: {
         static const char* what[] = {"decree", "higher taxes", "lower taxes", "call for peace", "muster", "wall-building", "war"};
         std::snprintf(b, sizeof b, "REPEAL    the decree of %s for %s (%s) comes to an end", person_name(w, A(0)).c_str(),
-                      realm_name(w, A(1)).c_str(), e.subkind < DIR_COUNT ? what[e.subkind] : "decree");
+                      realm_name(w, A(1)).c_str(), e.subkind <= DIR_DECLARE_WAR ? what[e.subkind] : "decree");
         break;
     }
     case EK_PLAYER_JOINED:

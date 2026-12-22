@@ -147,13 +147,22 @@ enum BattleOutcome : u8 { BO_OURS = 0, BO_THEIRS = 1, BO_UNDECIDED = 2, BO_ABAND
 // Directive kinds (OP_P_DIRECTIVE a0; Directive.kind; Event.subkind of EK_POLICY_ENACTED/REPEALED). APPEND-ONLY.
 enum DirectiveKind : u8 {
     DIR_NONE = 0, DIR_RAISE_TAXES = 1, DIR_LOWER_TAXES = 2, DIR_MAKE_PEACE = 3, DIR_MUSTER = 4, DIR_BUILD_WALL = 5,
-    DIR_DECLARE_WAR = 6, DIR_COUNT
+    DIR_DECLARE_WAR = 6,
+    // A ruler's terms of peace (cloud U, AUDIT_2 #1): applied at once, never held in World::directives. a1 = a town
+    // of the enemy realm (it names the realm; for DIR_TERMS_TAKE_TOWN it is the town taken). war_score decides which
+    // terms the enemy accepts (players.cpp terms_check).
+    DIR_TERMS_WHITE = 7, DIR_TERMS_TAKE_TRIBUTE = 8, DIR_TERMS_PAY_TRIBUTE = 9, DIR_TERMS_TAKE_TOWN = 10,
+    DIR_TERMS_CEDE_TOWN = 11,
+    DIR_COUNT
 };
 // Why a directive was refused (players.cpp directive_check; diagnostics reason = 100 + code). APPEND-ONLY.
 enum DirectiveReject : u8 {
     DR_OK = 0, DR_NO_ACTOR = 1, DR_BAD_KIND = 2, DR_BAD_REALM = 3, DR_NOT_SWORN = 4, DR_NOT_OFFICER = 5,
     DR_ACTIVE = 6, DR_AT_PEACE = 7, DR_TREASURY = 8, DR_BAD_SETTLEMENT = 9, DR_WALLS_MAX = 10,
-    DR_NOT_RULER = 11, DR_NOT_NEIGHBOUR = 12, DR_AT_WAR = 13, DR_PACTED = 14, DR_COUNT
+    DR_NOT_RULER = 11, DR_NOT_NEIGHBOUR = 12, DR_AT_WAR = 13, DR_PACTED = 14,
+    DR_CANT_FEED = 15,    // a second war while the treasury cannot keep the hosts (players.cpp war_feed_need)
+    DR_TERMS = 16,        // the enemy does not accept these terms (war_score), or there is nothing to give
+    DR_COUNT
 };
 // OP_P_PLOT actions (a0) and rejections (diagnostics reason = 400 + code). APPEND-ONLY. The actions are also the
 // subkind of the EK_PLOT_FORMED / EK_PLOT_JOINED events a player's plot emits.
