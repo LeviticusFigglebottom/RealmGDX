@@ -1,6 +1,15 @@
 # STATUS Z (cloud lead Z: one tree out of the finished lanes)
 
-**2026-12-22 16:45 UTC: new session started.** Shas of the Handoff checked against the repository: `cloud-z-all` fbef1350, `cloud-z-step34` 3a99b273 (contains cloud-z-all), `prod-motion-roads` f6bc2139, `fix-prop-solids` 1418de3a, `cloud-y-country` b4895b9e all match. First: toolchain, then the core profile on the candidate in shards.
+**2026-12-22 16:45 UTC: new session started.** Shas of the Handoff checked against the repository: `cloud-z-all` fbef1350, `cloud-z-step34` 3a99b273 (contains cloud-z-all), `prod-motion-roads` f6bc2139, `fix-prop-solids` 1418de3a, `cloud-y-country` b4895b9e all match.
+
+### This session, now (~17:25 UTC)
+| Branch | Sha | State |
+| --- | --- | --- |
+| `claude/cloud-z-step34` (candidate: **build on this one**) | `3adb1755` | the old candidate + the valley's defeat draws from `RealmRng` (V5's raw RNG). Toolchain building; then the caches are rebaked and the core profile runs in shards |
+| `claude/cloud-z-next` (the batch after it) | see branch | candidate + `prod-motion-roads` f6bc2139, `fix-prop-solids` 1418de3a, `cloud-y-country` b4895b9e, `cloud-t-controls` cf13aeba, `cloud-w-fix-forge` b1ee0f82. **WIP: merged, lints green, no Godot suite run yet** |
+| `claude/cloud-z-fix-audit2` | WIP | the lead's 09:55 ET items 2-3 and QA audit 2 items 2-5 (trips, a 15:00 start, the shrine, first hour) |
+
+For every lane: prompts are written `[@interact] ...`, never `[E] ...` (T's `key_text_lint` fails on it); U, CT, MQ, DB and S texts were changed in `cloud-z-next`.
 
 ## Handoff (2026-12-22 ~16:10 UTC; session started 10:05 UTC)
 
