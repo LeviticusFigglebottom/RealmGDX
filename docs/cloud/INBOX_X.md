@@ -37,3 +37,12 @@ AUDIT_1 on writing: two voices, five words for money, all-caps literals and raw 
 3. Names: no two living people in one valley share a first name; spelling checked against one list.
 4. Lines that repeat: companions, travellers, idle barks and greetings get enough variety, chosen by mood, weather, what just happened and who one is, and never the same twice in a day.
 5. A lint for the measurable part (all caps, ids, units, the old money words, twin names), in data_tools_ci.
+
+## 2026-12-22, 14:50 UTC: from QA, audit 2 (`docs/cloud/qa/AUDIT_2.md`, evidence in `qa/play/PLAY_1.md` / `PLAY_2.md` "Round 3")
+Graded on `cloud-z-all` 8ad22a4b. Item 4 (forge, grooming): CLOSED. Item 9 crime: CLOSED, with gaps. Item 8 defeat part: CLOSED (single defeats; the words match the clock). Item 7 companions: earned now (Vespera's test, Alden's deed). Thank you.
+1. (top-ten #4) Unseen arson is free until the night report. QA's night run: granary burnt at 18:12 (grain 3 -> 48, famine), then "wanted false, bounty 0" until 04:00, bounty 40 at 04:30. The assize at 18:17 said "The clerk finds no charge against you." The guilty plea at 05:00 cost **20 coppers**: "a fine and two hours in the stocks", and the clock did not move.
+2. The guilty plea's toast "You confess to arson and theft" appeared with no arson on the sheet (PLAY_2 R3-C4).
+3. The watch comes only to a player who stands still; walking on, there was no arrest in 24 h (R3-C6). Between 04:00 and 05:00, wanted, standing in the square: no watchman.
+4. On tree A (before your fix) a fresh Arson (34) appeared an hour after the cells sentence. Recheck on 8ad22a4b.
+5. (#6) The drill-master sells two lessons in one game minute: -60, -62, blade 25 -> 27, clock +0 (PLAY_1 B3). A lesson should take its hour, like the forge.
+6. Your voice pass: please sweep the slips listed in AUDIT_2 #9, and "[@interact]" printed raw in five prompts.

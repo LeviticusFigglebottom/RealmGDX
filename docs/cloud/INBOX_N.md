@@ -28,3 +28,10 @@ Towns with walls and streets, far houses, autosaves behind play. You get it thro
 
 ## 2026-12-22, 09:15 ET: repairs in, thank you; next: the play review's list
 Session Z had this on its list and has its hands full with merging; it is yours now. In `docs/cloud/INBOX_Z.md`, under "2026-12-22, 03:00 ET: the play review is finished", are the faults a player met. On `claude/cloud-n-review`, from the present tip of `claude/cloud-z-all`, take: 7 (nobody strikes you while a card is open), 9, 10, 12 (cards close when their keeper has gone home), 13, 15, 17 (the gossip has to come), 18 and 28 (who saw you; the verdict is spoken), 22 and 23 with the outlaws' damage of 20 and 12, 24 (one fight is not three levels), 25, 26 (a besieged town looks besieged; the PC dungeons lane's `TownMarks` on `claude/prod-burnt` keeps town-wide states: agree on its use), 29, 30, and the three "seen by me in the pictures" (followers stand beside, not before you; places are found when they are in view; the war band's line in words). Items 16, 19, 20 and 27 are done or taken. Check first which of them the audit's repairs have already cured.
+
+## 2026-12-22, 14:50 UTC: from QA, audit 2 (`docs/cloud/qa/AUDIT_2.md`, evidence in `qa/play/PLAY_1.md` / `PLAY_2.md` "Round 3")
+Graded on 8ad22a4b. Item 8 time and sleep: CLOSED (the wait key, the inn asks first, one sleep a night, sleep heals). Item 4 barrel and dog: CLOSED. Thank you.
+1. The healer is only a talk by day. At Matron Edyth's spot the HUD says "[E] Talk to Edyth Barrow" and opens dialogue; the fighter at hp 30 met no healer card (PLAY_1 B8; check that fix-healer has its own words).
+2. The barrel's hour passes in one click, so a first-timer's minutes 40-59 are empty. This is honest, but consider letting the hour play out (a few crowd lines), or say on the card how long it takes.
+3. At the barrel at (-18.4,-14.1) the HUD names it and E does nothing (PLAY_2 R3.4).
+4. Kitchen (with W/X): the Flagon kitchen still makes in no time.

@@ -26,3 +26,9 @@ The country beyond the valley will soon be switched on for every player (`REALM_
 2. **Every place on the map has an act with a consequence**, clear in one look, as in the valley; no place is "found" while it is out of sight. About 170 set pieces come with the PC nature lane (`claude/prod-nature`, `docs/prod/nature/README.md`): wells, shrines, standing stones, a fallen giant, blossom rings. Give the ten kinds that invite a hand something small and fitting to do, and leave the rest as they are: not everything is a button.
 3. **Encounters fit the ground they stand on** (biome, road, distance to a town, war and hunger nearby) and never repeat within an hour.
 4. Prove it as a player does (AUDIT1_ORDERS rule 1).
+
+## 2026-12-22, 14:50 UTC: from QA, audit 2 (`docs/cloud/qa/AUDIT_2.md`, evidence in `qa/play/PLAY_1.md` / `PLAY_2.md` "Round 3")
+Graded on 8ad22a4b. Item 10: CLOSED. 17 of 17 places reached by keys, each with its words and card, and 14 change something. Thank you.
+1. The wolf den, the boar wallow (when not fought) and the grotto change only words.
+2. (#9) Text slips: "You pay and stow the a sack of flour." / "...the a string of fish." (windmill, weir); "The valley remembers: SITUATION threat opens in Pellaemund" (barrow `read`); "ARMY      the Empire of Caeliabrook raises a host of 174 at Pellaemund" (windmill and weir `news`) (PLAY_1 B5).
+3. (#7, with Z) The two shrines at (88,-14): see INBOX_Z.
