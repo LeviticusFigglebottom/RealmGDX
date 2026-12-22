@@ -29,6 +29,9 @@ extends Node
 ##   advance_minutes(minutes)  -> Dictionary
 ##       Moves the Chronicle through this clock (sleep, waiting, a deed's "days later") so the same refresh runs and
 ##       the same signals fire. Returns {from_tick, to_tick, days_crossed, usec}.
+##   begin_passage(minutes), step_passage(), finish_passage(), cancel_passage()
+##       The same move as advance_minutes + flush_jobs, one short step a call, for a caller that spreads it over
+##       frames behind a loading card (ValleyPassage). The signals fire once, for the whole move, as in one go.
 ##   perf_report() -> Dictionary
 ##       Main-thread cost of the steps and jobs (max/last/total in microseconds), for route_perf and the gate test.
 ##
@@ -207,7 +210,7 @@ func begin_journey(start_hour: float = DEFAULT_JOURNEY_START_HOUR) -> Dictionary
 
 ## One frame of the clock: at most ONE of (a queued refresh job, a Chronicle step). Returns what it did.
 func pump() -> StringName:
-	if session == null or _chronicle() == null:
+	if session == null or _chronicle() == null or passing():
 		return &""
 	var us0 := Time.get_ticks_usec()
 	var did: StringName = &""
@@ -247,7 +250,66 @@ func _step_due() -> bool:
 func advance_minutes(minutes: int) -> Dictionary:
 	if minutes <= 0 or _chronicle() == null:
 		return {"from_tick": _tick(), "to_tick": _tick(), "days_crossed": 0, "usec": 0}
+	finish_passage()
 	return _advance(minutes)
+
+
+# A long move taken a step at a time (begin_passage): {from, target, at, usec, to (where it came), told (the signals sent)}.
+var _passage := {}
+
+
+## Starts moving the Chronicle `minutes` ticks in steps (see step_passage). While it runs the clock does not pump.
+func begin_passage(minutes: int) -> bool:
+	if minutes <= 0 or _chronicle() == null:
+		return false
+	finish_passage()
+	var t := _tick()
+	_passage = {"from": t, "target": t + minutes, "at": t, "to": t, "usec": 0, "told": 0}
+	return true
+
+
+func passing() -> bool:
+	return not _passage.is_empty()
+
+
+## One step of the passage: one Chronicle hour, then (the whole move made) a signal, then one refresh job. True when
+## the passage is done. The Chronicle gives the same state_hash however the ticks are cut, and the listeners hear one
+## move from the first tick to the last, so the end is the end of advance_minutes + flush_jobs.
+func step_passage() -> bool:
+	if _passage.is_empty():
+		return true
+	if int(_passage["at"]) < int(_passage["target"]):
+		var to := mini(int(_passage["at"]) + DEFAULT_STEP_MINUTES, int(_passage["target"]))
+		var us0 := Time.get_ticks_usec()
+		_chronicle().call(&"run_to_tick", to)
+		_passage["usec"] = int(_passage["usec"]) + Time.get_ticks_usec() - us0
+		_passage["at"] = to
+		if to >= int(_passage["target"]):
+			_passage["to"] = _tick()
+			_moved(int(_passage["from"]), to - int(_passage["from"]), int(_passage["usec"]))
+		return false
+	if int(_passage["told"]) < 2:
+		_passage["told"] = int(_passage["told"]) + 1
+		_tell(int(_passage["from"]), int(_passage["to"]), int(_passage["told"]))
+		return false
+	if not _jobs.is_empty():
+		_run_job(_jobs.pop_front())
+		return false
+	_passage = {}
+	return true
+
+
+## The rest of a passage now (a save, a test).
+func finish_passage() -> void:
+	while not step_passage():
+		pass
+
+
+## Lets a passage go where it stands (its journey is being left).
+func cancel_passage() -> void:
+	if not _passage.is_empty():
+		_passage = {}
+		_jobs.clear()
 
 
 ## Runs every queued refresh job now (tests, saves, or a system that needs prices current this frame).
@@ -274,8 +336,30 @@ func _advance(minutes: int) -> Dictionary:
 	ch.call(&"run_to_tick", from_t + minutes)
 	var usec := Time.get_ticks_usec() - us0
 	var to_t := _tick()
+	_moved(from_t, minutes, usec)
+	_tell(from_t, to_t, 1)
+	_tell(from_t, to_t, 2)
+	return {"from_tick": from_t, "to_tick": to_t, "days_crossed": _days_between(from_t, to_t), "usec": usec}
+
+
+static func _days_between(from_t: int, to_t: int) -> int:
+	return int(floor(float(to_t) / TICKS_PER_DAY)) - int(floor(float(from_t) / TICKS_PER_DAY))
+
+
+## The move's signals: 1 chronicle_advanced, 2 day_rolled (when a midnight was crossed).
+func _tell(from_t: int, to_t: int, which: int) -> void:
+	var days := _days_between(from_t, to_t)
+	if which == 1:
+		chronicle_advanced.emit(from_t, to_t, days)
+	elif days > 0:
+		day_rolled.emit(int(floor(float(to_t) / TICKS_PER_DAY)) * TICKS_PER_DAY, days)
+
+
+## The Chronicle has moved from `from_t` to now: the clock's books and the refresh jobs of the move.
+func _moved(from_t: int, minutes: int, usec: int) -> void:
+	var to_t := _tick()
 	_known_tick = to_t
-	var days := int(floor(float(to_t) / TICKS_PER_DAY)) - int(floor(float(from_t) / TICKS_PER_DAY))
+	var days := _days_between(from_t, to_t)
 	_steps += 1
 	_last_step_usec = usec
 	_max_step_usec = maxi(_max_step_usec, usec)
@@ -296,10 +380,6 @@ func _advance(minutes: int) -> Dictionary:
 			_queue(dj)
 	if days > 0 or _minutes_since_scene >= scene_refresh_minutes:
 		_queue(&"scene")
-	chronicle_advanced.emit(from_t, to_t, days)
-	if days > 0:
-		day_rolled.emit(int(floor(float(to_t) / TICKS_PER_DAY)) * TICKS_PER_DAY, days)
-	return {"from_tick": from_t, "to_tick": to_t, "days_crossed": days, "usec": usec}
 
 
 ## Lane M: a refresh job of another system, queued on every day rollover and run in its own frame (see `_day_jobs`).
