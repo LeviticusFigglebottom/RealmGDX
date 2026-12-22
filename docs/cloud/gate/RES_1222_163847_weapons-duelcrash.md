@@ -25,5 +25,7 @@
 | new | 1 | 7 | exited normally | none | 20 | 489 |
 | old | 2 | 8 | exited normally | none | 20 | 515 |
 | new | 2 | 8 | exited normally | none | 20 | 519 |
+| old | 3 | 9 | exited normally | none | 20 | 513 |
+| new | 3 | 9 | exited normally | none | 20 | 524 |
 
-- 6 processes done, deaths: 0.
+- 8 processes done, deaths: 0. GT3 stopped here (17:15 UTC) to give its memory to two gate requests; no SIGSEGV, no propagate_notification line in any of them.
