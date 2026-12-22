@@ -55,7 +55,27 @@ ok   road: 0 places a cart would stop at
        set 1: 2 places in all
 SUMMARY 1 FAILED
 ```
-### set=2: not finished yet
+### set=2: FAIL (exit 1, 339s), SCRIPT ERROR 0
+```
+ok   set 2: a country opened, seed 3
+ok   its seed is the one asked for, 3 towns
+       ["town:wellfolk", "town:steppe_riders", "village:hearthfolk"]; 11 gates, 1 bridges
+ok   a sill 0.14 m high across the way is felt
+ok   and is under a horse's bulk
+ok   a sill 0.90 m high across the way is felt
+ok   and stands in the way of a horse's bulk
+         road: @StaticBody3D@7016 BoxShape3D (6.6, 1.7, 6.1), 4.8 m off in the way at (297.1, -384.7), road_3 [near: ]
+         town: @StaticBody3D@7681 BoxShape3D (71.8, 90.0, 71.4), 42.3 m off in the way at (462.5, -240.9), hearthfolk village, road_3 [near: croft 8.9 m off]
+       5006 m of way felt, three tracks
+ok   every track felt was judged (150192 heights)
+ok   the ground was there under every step (0 places it was not)
+ok   gate: 0 places a cart would stop at
+ok   bridge: 0 places a cart would stop at
+FAIL town: 1 places a cart would stop at
+FAIL road: 1 places a cart would stop at
+       set 2: 2 places in all
+SUMMARY 2 FAILED
+```
 ### set=3: not finished yet
 ### set=4: not finished yet
 
@@ -66,9 +86,9 @@ SUMMARY 1 FAILED
 | test_settlement_placement | PASS (SUMMARY PASS) | 74 |  |
 | test_settlement_tiers | PASS (SUMMARY 21/21 (154164 ms)) | 159 |  |
 | test_settlement_doors | PASS (SUMMARY 30/30) | 333 |  |
-| test_settlement_services | running or queued | - | |
-| test_settlement_people | running or queued | - | |
-| test_settlement_looks | running or queued | - | |
+| test_settlement_services | PASS (SUMMARY 106/106) | 99 |  |
+| test_settlement_people | PASS (SUMMARY 19/19) | 37 |  |
+| test_settlement_looks | PASS (SUMMARY 10/10) | 43 |  |
 | test_region_pages | running or queued | - | |
 | test_region_sites | running or queued | - | |
 | test_region_sweep | running or queued | - | |
