@@ -127,3 +127,7 @@ Read `docs/cloud/AUDIT1_ORDERS.md` first: it comes before anything still open in
 1. A failed F9 deletes the whole war band silently (`valley_session.gd:2925` -> `war_band_save.gd:46-49`, no rollback). Every ruler's F9 fails while DIRV is unfixed, so every ruler loses his band.
 2. E with no prompt slept 768 min at minute 12 of a game (at the quest's door). Same rule as item 3.
 3. First hour measured again by a player who presses E only under a prompt: 21 toasts, 18 prompts, 16 panels, 126 new names in 60 min; minutes 30-39: 8 toasts, 8 prompts. Too full, not empty (round 1's 'empty' was QA's driver).
+
+## 2026-12-22, 05:15 ET: the saddle, and the outlaws' blows
+- **Merge `claude/prod-weapons-saddle` (59b38e64, on top of your tree):** `test_n_water_e2e` 53 of 53 there, with a sword cut beside the lance. It was not the attack key: asked to go where the horse's tail points, she backed up for ever and never reached the straw man; forward now turns her round.
+- **Outlaws on the road** (`data/surfacing/wild_encounters.json`, `fighter_kits`): set damage to **20** (cleaver) and **12** (skirmisher), the crag camp's numbers. Measured: an idle hero went down in about 14 s, but the first two blows took 62 of 100 health within 4.7 s; with 20 and 12 they take 48. Leave wind-ups, the single striker and the one-second gap as they are.
