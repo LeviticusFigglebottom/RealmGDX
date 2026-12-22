@@ -8,7 +8,6 @@
 | answered | claude/prod-nature | a305a120 | 153727_nature_final: test_nature N9 red, rest green | - | - |
 | answered | claude/prod-creatures-2 | 85b04ad6 | 170355_creatures: suites green, data_tools reds all from trial/s4b | op_lint 61 functions on trial/s4b | - |
 | answered | claude/fix-foes-come | 44db9e7e | 170854_dungeons: P4-06 red (trees 3793 of 8000), 8 suites green; base run of P4 going | - | - |
-| running | claude/prod-weapons | 2e18254d | 173003_weapons-halberd: bandits and aldric | - | - |
 | left to GT | claude/prod-weapons | 2e18254d | 173008_weapons: GT runs the suites; GT4 did data_tools | audio_bus_lint, op_lint red | - |
 | running, first | claude/trial-s4b | 1625c8ad, 12539b2e | 174225_lead: core rows 1 to 139 (GT3: 140 to 199), then the repeats on 12539b2e | on 12539b2e op_lint, audio_bus_lint, raw_rng_lint green | - |
 | handed to GT3 (its half by INBOX_GT3 13:35 ET), not begun here | claude/prod-burnt, claude/look-road-ramp | b2ff1c09, 8cb5ef9a | 175631 (suites), 180853 (all but test_fire_alarm), 181802, and what is left of 142725_look: test_hub_bridge_ridden test_home_roads_ridden test_draw_call_count test_water test_valley_ground test_world_grammar test_settlement_build test_yard_animals test_valley_grounding test_overhaul_p4_valley_world test_region_pages | - | - |
