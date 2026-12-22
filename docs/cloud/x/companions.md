@@ -69,13 +69,13 @@ save, quick load.
 | Gate | What |
 | --- | --- |
 | LC0 | the companions wait in town; the party is empty |
-| LC1 | Hilda (Flagon door) states her price (2500) and refuses: the purse cannot pay; nothing taken |
-| LC2 | Alden (Flagon), Bram (yard), Maren and Vespera (square, paid 40) join where they stand; each is a war-band body |
+| LC1 | Hilda (Flagon door): her card keeps join shut with her price (300): the purse cannot pay; nothing taken |
+| LC2 | after a drill lesson, Vespera's question and a crag bandit's death, Alden (Flagon), Bram (yard), Maren and Vespera (square) join where they stand; each is a war-band body |
 | LC3 | **planted fault:** a fifth (Hilda again) is refused `party_full`; party and purse unchanged |
 | LC4 | the party follows 37 m across town (farthest follower within 9 m) |
 | LC5 | burning the granary (its card) changes all four approvals and each says so by name |
 | LC6 | at night: E on a follower, camp; the clock goes 18:42 -> 07:00, camp banter is spoken, approval nudged within +3/<=50, the fire stands |
-| LC7 | Bram is handed the Iron Arming Sword on his card: great_dane_axe/heavy -> arming_sword/blade, damage 18.0 -> 19.4 (within bounds) |
+| LC7 | Bram is handed the first melee weapon on his card (this run: an iron dagger, great_dane_axe/heavy -> rondel_dagger/blade, damage 18.0 -> 13.5, within bounds) |
 | LC8 | quick save and quick load keep the party, their approval, Bram's gear (model and band kit); all four bodies stand again |
 | LC10 | "Part ways" on Vespera's card: a goodbye line, the body walks off, the band lets her go, she waits in the square again |
 | LC9 | 0 orphan nodes after teardown |
@@ -102,15 +102,52 @@ save_audit --check OK. `tools/ci/data_tools_ci.sh`: 70/70 (the first run caught 
 - Theme words in the companions' catalog barks (`CompanionParty._init_default_catalog`) predate this part. The new
   words are in data.
 
+## Audit 1 item 7: earned, not given (branch `claude/cloud-x-fix-companions`)
+
+QA PLAY_1's first-timer took on Vespera (40 copper), Ser Alden and Bram (free) in 34 minutes by pressing E and the first
+button (`join` was first on every card), and each of them said "Still here. Still watching how you go about things."
+a minute later (the Talk button's one shared line). Now each companion is earned a different way, and the card says how:
+
+| Companion | Where | Terms (card "Terms") | How the player meets them |
+| --- | --- | --- | --- |
+| Sister Maren | square | clean hands: she walks with anyone who does no harm | ask (the one free follower) |
+| Bram Ironheel | yard | one lesson from the drill-master at the drill ring | a deed: a paid lesson (`ValleySkillLessons.taken`) |
+| Ser Alden | Flagon door | a good deed, and clean hands | a deed: a crag bandit brought down, a gift, a rescue, mercy, healing, a fire put out (a `ValleyDeeds` record of the slot's own); he is told by name |
+| Vespera | square | the right answer to her question | a talk: "Hear her out", three answers, one earns her |
+| Hilda | Flagon door | 300 copper up front | a price (the New Journey purse is 130) |
+| Torin | granary | standing 25 with the realm | standing, earned by deeds |
+
+- **The card:** while the terms are unmet, "join" is shut, last, and its hint is the reason ("Bram wants to see you take
+  a lesson at the drill ring first."); the first button is Leave (or Vespera's "Hear her out"). Met, "join" is open and
+  first. One rule for every door: `CompanionParty.recruit_gate` (set by `ValleyCompanionLife`) refuses a waiting
+  companion taken on any other way (the Realm Ledger's recruit verb) with `ask_in_person`.
+- **Words:** Talk on a companion's card is shut until they have judged a deed of yours (their `reaction_history`), with
+  the reason. Then they speak their own catalog bark (`CompanionParty` barks: loyal, strained, else what they said of your
+  last deed), so two companions never share the line. The shared `talk.*` lines are gone.
+- **Saved:** terms earned by a deed or a talk ride in the slot's `earned` `{companion_id: how}` (PROG, only once
+  something is earned; validated on load). The lesson count, standing and purse are read live.
+- **Overnight:** the lord's steps of PLAY_2 (decrees, muster, Bram and Maren taken on, the band keys, a night and a day
+  at the Flagon) keep both in the party and the band. QA's round 2 (`claude/cloud-qa-play2`, R2-L4) found the band
+  empties on a failed quick load (`WarBandSave.begin_staged_load` and the load rollback, which does not restore the band;
+  the save itself failed on DIRV, lead's item 1). The companions stay in the party then, and the yard rail's "Call your
+  companions into the band" brings them back. That rollback belongs to the band's save (lane W / lead), not here.
+- **Not changed:** the cap of 4, Hilda's and Torin's refusals, camp, gear, leaving and death.
+
+Test `game/tests/life/test_fix_companions.gd` (registered in CI): 3/11 on the unfixed tree (FC1-FC7 and FC9 failed: four
+joined by the first button, Vespera paid 40, Alden's and Bram's lines were both "Still watching"), 11/11 after. FC6 tops
+the purse up to 320 as a stand-in for days of work (marked in the test); FC7 records the crag bandit's death through
+`ValleyDeeds.bandit_slain` (killing him by keys is QA fighter's reach). `test_life_companions` now meets each term by the
+player's acts before LC2 and checks the earned terms survive quick save and load.
+
 ## PC photo list (all renders here are headless only; nothing GPU-verified)
 
 1. **The training yard, New Journey at dusk (18:00):** Bram Ironheel stands 6 m west and 5 m north (world -x, -z) of
    the yard centre, clear of Ser Aldric and the rack. Face him; the prompt reads `[E] Ask Bram Ironheel to join you`.
-   Press E for the card (terms: none).
+   Press E for the card (terms: a lesson at the drill ring; join shut with the reason, Leave first).
 2. **The Sunken Flagon's door, dusk:** Hilda Hearthguard (6 m to one side of the door, 2 m out) and Ser Alden (6 m to the other side, 2 m out); moved at the merge so neither stands on the inn's rest step.
-   Ask Hilda for the price refusal on the card's notice ("wants 2500 copper ... Your purse holds 130").
+   Ask Hilda: join is shut, its hint "wants 300 copper up front. Your purse holds 130".
 3. **The square by the notice board (6.5, -22.5):** Sister Maren (+3.5, +3.5) and Vespera (-4.0, +3.0). Recruit Vespera
-   (the purse drops by 40) and photograph the four followers behind you in formation.
+   ("Hear her out", the third answer) and photograph the four followers behind you in formation.
 4. **The tithe granary (24.25, -19.75):** Torin Blackbow waits at (+6, +3) (min standing 25). With four followers,
    burn the granary from its card and photograph the barks over their heads and the toasts naming them.
 5. **Anywhere outdoors after 18:00 with the party:** E on a follower, then "Make camp here for the night". Photograph
@@ -118,3 +155,8 @@ save_audit --check OK. `tools/ci/data_tools_ci.sh`: 70/70 (the first run caught 
 6. **Bram's card, then "Give a weapon":** hand him the arming sword. Photograph him with a sword and heater shield
    where he had the long axe.
 7. **"Part ways" on any card:** photograph the companion walking away from you and back to their place.
+8. **Audit 1 item 7, New Journey at dusk, before anything else:** E on Bram (yard), Alden and Hilda (Flagon door), Torin
+   (granary) and Vespera (square): each card's first button is Leave (Vespera's "Hear her out"), "join" is last, greyed,
+   with its reason under it. E on Maren: "Take Sister Maren on" is first and open. Then E on Maren as a follower: Talk is
+   greyed ("Sister Maren has seen nothing of how you go about things yet ...").
+9. **The drill ring:** take one lesson from the drill-master, then E on Bram: "Take Bram Ironheel on" is first and open.
