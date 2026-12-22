@@ -5,3 +5,6 @@ Take `REQ_*_weapons-duelcrash` before every other request: the next playtest wai
 
 ## 2026-12-22, 12:15 ET: the duel crash is found, stop that hunt
 It is the sound mixer thread: `AudioServer.set_bus_send()` writes without the audio lock while the mixer looks the bus up. Close `1222_163847_weapons-duelcrash` with one line on how many fights of how many ran on each tree and whether any died; if one did die, add its stack. Then go on with the order of your brief: requests of lane `lead` first, then nature_final, dungeons, look, worldgen, motionhorse2, then the rest.
+
+## 2026-12-22, 13:15 ET: the candidate has moved; go on with the core list there
+`claude/trial-s4b` is `12539b2ee53ea3113a61bf7a4c5a13850c905cc4` now (typed worker code, the lock at loading, the planner's reader, the bus lint and raw_rng cured). For 1222_174225_lead: let what is running end, then run the rows still to come on the new commit and write in the answer which rows ran on which. Then repeat on the new commit only: raw_rng_lint, op_lint, audio_bus_lint, data_tools and the ten suites that build a valley or a dungeon. test_ai_round_three PERF-02 is known (a timing on a busy box); do not repeat it. GT3 may take half: write "takes rows N to M" before you begin.
