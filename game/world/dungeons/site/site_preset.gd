@@ -465,6 +465,13 @@ static func guard_of(p: Dictionary, lock_id: String) -> String:
 	return ""
 
 
+## What the author left on level `level` for whoever comes that far: [[thing, count], ...], given with the delve setting's
+## own supplies when the level is reached first (DelveLive.on_level), under every setting.
+static func stores(p: Dictionary, level: int) -> Array:
+	var v: Variant = (of(p).get("stores", {}) as Dictionary).get(str(level), [])
+	return (v as Array).duplicate(true) if v is Array else []
+
+
 ## The prompt at stair `link_id` seen from level `here`: up or down as the stair is built (a level of a hand-laid place
 ## may lie above the way in), to the level's own name. "" for a generated plan.
 static func link_prompt(p: Dictionary, link_id: String, here: int) -> String:

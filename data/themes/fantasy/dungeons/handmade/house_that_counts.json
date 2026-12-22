@@ -221,11 +221,12 @@
   "choice": "give_it_back",
   "way_out": "hoist"
  },
+ "stores": {"1": [["healing_draught", 1], ["bandages", 1]]},
  "packs": [
   {"room": "elders", "role": "guard", "species": "skeleton", "count": [1, 2]},
   {"room": "loculi", "role": "guard", "species": "restless_ghost", "count": [1, 1]},
   {"room": "younger", "role": "lair", "species": "ghoul", "count": [1, 1]},
-  {"room": "tomb", "role": "boss", "species": "revenant_soldier", "count": [1, 1], "escort": [0, 0], "escort_species": "skeleton"}
+  {"room": "tomb", "role": "boss", "species": "skeleton", "count": [1, 1], "escort": [0, 0], "escort_species": "skeleton"}
  ],
  "puzzles": [
   {

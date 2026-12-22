@@ -221,6 +221,7 @@
   "choice": "take_a_cut",
   "way_out": "boat"
  },
+ "stores": {"1": [["healing_draught", 1]]},
  "packs": [
   {"room": "store", "role": "guard", "species": "wreckers", "count": [1, 2]},
   {"room": "basin", "role": "guard", "species": "smugglers", "count": [1, 2]},

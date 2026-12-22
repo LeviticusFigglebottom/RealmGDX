@@ -283,6 +283,7 @@
   "choice": "strike_the_chain",
   "way_out": "lift"
  },
+ "stores": {"1": [["healing_draught", 1], ["bandages", 1]], "2": [["healing_draught", 2], ["bandages", 1]]},
  "packs": [
   {"room": "guard", "role": "guard", "species": "goblin_tribe", "count": [2, 2]},
   {"room": "hall", "role": "guard", "species": "goblin_tribe", "count": [2, 2]},

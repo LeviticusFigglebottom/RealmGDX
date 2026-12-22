@@ -412,6 +412,7 @@
   "choice": "bargain",
   "way_out": "descent"
  },
+ "stores": {"1": [["healing_draught", 1], ["bandages", 1]], "2": [["healing_draught", 2]], "3": [["healing_draught", 2], ["bandages", 1]]},
  "packs": [
   {"room": "hub", "role": "guard", "species": "bone_cult", "count": [1, 2]},
   {"room": "library", "role": "lair", "species": "restless_ghost", "count": [1, 1]},

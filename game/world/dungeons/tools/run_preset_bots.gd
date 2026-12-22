@@ -3,6 +3,7 @@ extends SceneTree
 ## settings, one session a setting. Rows as BOT_ROW {json}, then the table and what the bots call unfair or dull.
 ##   godot --headless --path game --script res://world/dungeons/tools/run_preset_bots.gd -- \
 ##     [--ids=a,b] [--skills=steady,expert] [--settings=story,wayfarer,...] [--seeds=11]
+##     [--generated]   the same kinds, sizes and tiers as the planner makes them, to compare with
 
 
 func _initialize() -> void:
@@ -31,7 +32,7 @@ func _run() -> void:
 		for id: Variant in ids:
 			for sd: Variant in _list("seeds", ["11"]):
 				var D := SitePreset.doc(String(id))
-				rows.append({kind = String(D.kind), size = String(D.size), tier = int(D.tier), seed = int(sd), preset = String(id), size_own = false,
+				rows.append({kind = String(D.kind), size = String(D.size), tier = int(D.tier), seed = int(sd), preset = "" if OS.get_cmdline_user_args().has("--generated") else String(id), size_own = false,
 					minutes_band = SiteSize.minutes({size = String(D.size), tier = int(D.tier)})})
 		results.append_array(DelveBotRun.play(world, rows, _list("skills", ["steady", "expert"]), cfg, String(setting), func(r: Dictionary) -> void:
 			print("BOT_ROW " + JSON.stringify(DelveBotRun.json_safe(r)))))

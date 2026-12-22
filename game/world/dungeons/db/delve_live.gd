@@ -106,7 +106,7 @@ static func on_level(lv: Node) -> Dictionary:
 		return {"ok": false}
 	var level := int(st.level)
 	var levels := (st.plan.levels as Array).size()
-	var cache := cache_of(profile_for_world(world), level, levels)
+	var cache := cache_of(profile_for_world(world), level, levels) + SitePreset.stores(st.plan, level)
 	if cache.is_empty():
 		return {"ok": true, "first": false, "names": []}
 	var ps := int(lv.get(&"local_slot"))

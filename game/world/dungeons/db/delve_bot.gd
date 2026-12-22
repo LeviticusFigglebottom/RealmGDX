@@ -601,6 +601,7 @@ func _take_supplies() -> void:
 	var rows: Array = (sup.get("per_level", []) as Array).duplicate()
 	if level == (plan.levels as Array).size() - 1:
 		rows.append_array(sup.get("deepest", []))
+	rows.append_array(SitePreset.stores(plan, level))
 	for r: Variant in rows:
 		var a: Array = r
 		kit[String(a[0])] = int(kit.get(String(a[0]), 0)) + int(a[1])
