@@ -354,9 +354,42 @@ func waystone_card(slot: int) -> Dictionary:
 		var hrs := float(plan.get("travel_hours", 1.0))
 		choices.append({"id": TRIP_PREFIX + str(int(d["idx"])),
 			"text": word("trip_offer", {"to": String(d["name"]), "km": snappedf(float(plan.get("distance_km", 0.0)), 0.1), "hours": snappedf(hrs, 0.5)}),
-			"hint": word("trip_busy") if busy else word("trip_offer_hint", {"hours": snappedf(hrs, 0.5), "risk": int(round(float(plan.get("encounter_chance", 0.0)) * 100.0))}),
+			"hint": word("trip_busy") if busy else word("trip_offer_hint", {"hours": snappedf(hrs, 0.5), "risk": int(round(float(plan.get("encounter_chance", 0.0)) * 100.0))})
+				+ price_word(slot, int(d["settlement_id"])),
 			"enabled": not busy})
 	return {"facts": facts, "choices": choices}
+
+
+## Audit 1 item 5: a price the trader can learn before the trip. For the good in the pack that sells best there
+## (else the good dearest there), what a unit fetches at that town's stalls and here: ValleySession.price_board, the
+## same board the arrival card and the stalls read. "" when neither board is known.
+func price_word(slot: int, sid: int) -> String:
+	var s := _session()
+	if s == null or s.surfaces == null:
+		return ""
+	var there := s.price_board(sid)
+	var here := s.price_board(_here(slot))
+	var home := {}
+	for r: Dictionary in (here.get("goods", []) as Array):
+		home[String(r["theme_id"])] = r
+	var best := {}
+	var best_d := -1000000
+	var carried := false
+	for r: Dictionary in (there.get("goods", []) as Array):
+		var g := String(r["theme_id"])
+		if not home.has(g):
+			continue
+		var has := s.surfaces.goods_of(slot, StringName(g)) > 0
+		if carried and not has:
+			continue
+		var d := int(r["shop_sell_cp"]) - int((home[g] as Dictionary)["shop_sell_cp"])
+		if (has and not carried) or d > best_d:
+			best_d = d
+			best = {"good": String(r["label"]).to_lower(), "there": int(r["shop_sell_cp"]), "here": int((home[g] as Dictionary)["shop_sell_cp"])}
+			carried = carried or has
+	if best.is_empty():
+		return ""
+	return word("trip_price_word", best)
 
 
 func _busy(slot: int) -> bool:
@@ -560,6 +593,7 @@ func _stage(slot: int, kind: String, trip: Dictionary, arrive: Dictionary) -> vo
 	var out_dir: Vector3 = arrive.get("out", Vector3(-1.0, 0.0, 0.0))
 	var at: Vector3 = (arrive.get("at", Vector3.ZERO) as Vector3) + out_dir * float(cfg("trip").get("encounter_out_m", 10.0))
 	if w != null:
+		at = _dry_spot(w, at, out_dir)   # cloud Y: a party set down in a river could not be spoken to (wading wins E)
 		at.y = w.ground_y_at(at.x, at.z)
 	var p := {"kind": kind, "stage": "open", "to_id": int(trip["to_id"]), "to_name": String(trip["to_name"]),
 		"from_name": String(trip["from_name"]), "pos": at, "fighters": [], "caravan": {}, "outcome": "", "lines": [],
@@ -576,6 +610,19 @@ func _stage(slot: int, kind: String, trip: Dictionary, arrive: Dictionary) -> vo
 		"broken_wagon":
 			p["node"] = _prop_node("cart_raided", at + Vector3(-out_dir.z, 0.0, out_dir.x) * 2.5, atan2(out_dir.z, out_dir.x))
 	pending[slot] = p
+
+
+## `at`, or the nearest spot on dry ground round it (back toward the arrival first, then to either side).
+static func _dry_spot(w: ValleyWorld, at: Vector3, out_dir: Vector3) -> Vector3:
+	var side := Vector3(-out_dir.z, 0.0, out_dir.x)
+	for i in 13:
+		var back := float((i + 1) / 2) * 1.5
+		var sgn := 0.0 if i == 0 else (1.0 if i % 2 == 1 else -1.0)
+		for c: Vector3 in [at - out_dir * back, at - out_dir * back + side * sgn * back]:
+			var g := w.ground_y_at(c.x, c.z)
+			if w.query_water_y(Vector3(c.x, g, c.z)) < g + 0.1:
+				return c
+	return at
 
 
 func _prop_node(what: String, at: Vector3, yaw: float) -> Node3D:
@@ -995,6 +1042,9 @@ func _pay_fines(slot: int) -> int:
 	s.surfaces.flush()
 	if s.purse != null:
 		s.purse.reconcile(slot)
+	var law := ValleyLaw.of(s)
+	if law != null:
+		paid += maxi(0, law.settle(slot))   # the one wanted record: the rest of the bounty is paid and its charges answered
 	return paid
 
 

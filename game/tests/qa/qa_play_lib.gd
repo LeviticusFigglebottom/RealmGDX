@@ -669,13 +669,14 @@ func sleep_flagon(note := "") -> int:
 	doing = "going to sleep at the Flagon"
 	var prev_stop := stop_on_prompt
 	stop_on_prompt = false
-	var via := await go(door + od * 5.5, 0.8)
+	var via := await go(door + od * 2.0, 0.6)   # under the rest's words: no words, no act (QA audit 1 item 3)
 	look_at(door + od * 10.0)
 	await frames(3)
 	var t0 := tick()
 	var p0 := purse()
 	var hp_s := hud_prompt()
 	await key("E")
+	await LJ.answer_inn(tree, v)   # lane N time: the Flagon asks first (by day "until dusk", then "sleep")
 	await frames(10)
 	var slept := tick() - t0
 	log_row("sleep: E at the Flagon forecourt %s (HUD said '%s')" % [note, hp_s], "clock +%d min, purse %+d, panel '%s' %s" % [slept, purse() - p0, panel(), card_text()], via)

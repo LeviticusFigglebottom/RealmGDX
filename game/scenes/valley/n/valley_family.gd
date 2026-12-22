@@ -190,6 +190,7 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 		return
 	world = p_world
 	visuals = p_visuals
+	process_physics_priority = 100     # after the player's body has moved this frame, so the prompt is where he stands
 	var door := Vector3.ZERO
 	var out := Vector3(0, 0, 1)
 	var fd := FlagonDoor.of(host)
@@ -310,6 +311,7 @@ func _physics_process(dt: float) -> void:
 		return
 	var slot := _slot()
 	_move_pets(slot, dt)
+	_sync_prompt()      # every frame: the prompt never lags the key's decision (a running hound crosses reach fast)
 	if _death_pending >= 0.0:
 		_death_pending += dt
 		if _death_pending >= 2.7:   # after LivingValley's own 2.5 s get-up, so the heir stands whole at home
@@ -327,7 +329,6 @@ func _physics_process(dt: float) -> void:
 			on_new_day(slot, d)
 	_keep_spouse_home(slot)
 	_name_lineage(slot)
-	_sync_prompt()
 
 
 ## The day turned over (a night's rest, or the clock running): children come, pets grow hungry (the sim's own day
@@ -926,16 +927,36 @@ func _stray(stray_id: String) -> Dictionary:
 	return {}
 
 
+## True when `pet_id` would eat now (hunger at least `pets.hungry_at`): a fed pet turns the food away.
+func pet_hungry(slot: int, pet_id: String) -> bool:
+	var p := pets(slot).get(pet_id, {}) as Dictionary
+	return not p.is_empty() and float(p.get("hunger", 0.0)) >= float(sec("pets").get("hungry_at", 10.0))
+
+
+## Feeds a hungry pet for copper. A pet that is not hungry turns it away: no charge, nothing changes (QA audit 1 item
+## 4: feeding a fed hound bought loyalty 60 -> 100 at 2 copper a press). Loyalty grows from one feeding a valley day
+## (`fed_day` on the pet, saved with the family's pets); a second meal the same day only fills them.
 func feed_pet(slot: int, pet_id: String) -> Dictionary:
 	var cost := int(sec("pets").get("feed_cost_cp", 2))
+	var nm := String((pets(slot).get(pet_id, {}) as Dictionary).get("name", ""))
+	if pets(slot).has(pet_id) and not pet_hungry(slot, pet_id):
+		_toast(word("toast_not_hungry") % nm)
+		last_result = {"ok": false, "error": "not_hungry"}
+		return last_result
 	if coin(slot) < cost:
 		_toast(word("toast_poor"))
 		return {"ok": false, "error": "poor"}
+	var live: Dictionary = (_live_state(slot).get("pets", {}) as Dictionary).get(pet_id, {})
+	var loyal0 := float(live.get("loyalty", 0.0))
+	var fed_today := int(live.get("fed_day", -1)) == day()
 	_pay(slot, cost)
 	var r := submit(slot, &"pet_feed", {"pet_id": pet_id})
 	last_result = r
 	if bool(r.get("ok", false)):
-		_toast(word("toast_fed") % String((pets(slot).get(pet_id, {}) as Dictionary).get("name", "")))
+		if fed_today:
+			live["loyalty"] = loyal0              # loyalty is earned once a day; the sim's meal still fills them
+		live["fed_day"] = day()
+		_toast(word("toast_fed") % nm)
 	return r
 
 
@@ -1045,8 +1066,18 @@ func _own_interact_target(slot: int) -> Dictionary:
 	return best
 
 
+## The prompt and the key read this one decision (QA audit 1 item 3): what this system's thing is, unless the valley's
+## own pick (ValleyKeyGate, the same pick the HUD's prompt shows when ours is not up) is nearer. No other rule may
+## take the key away from a thing whose prompt is showing, or the key does something the HUD did not say.
+func key_target(slot: int) -> Dictionary:
+	return interact_target(slot)
+
+
 func prompt_for(slot: int) -> String:
-	var t := interact_target(slot)
+	return prompt_of(slot, key_target(slot))
+
+
+func prompt_of(slot: int, t: Dictionary) -> String:
 	match String(t.get("kind", "")):
 		"table":
 			return "[@interact] %s" % word("prompt_table")
@@ -1061,20 +1092,29 @@ func prompt_for(slot: int) -> String:
 	return ""
 
 
-## The interact key for `slot`. True when it was ours. A resident nearer than our thing keeps the talk.
+## The interact key for `slot`. True when it was ours: the same decision the prompt shows (key_target). A resident
+## the valley's pick holds nearer keeps the talk (the gate yields, our prompt is down); a resident the pick does not
+## hold (behind the player, out of its view) does not take the key from the thing the prompt names. The key acts only
+## on what the HUD shows: if our prompt is up but names something else now (it moved since), the press only brings the
+## prompt up to date; if the HUD shows another system's prompt, the key is left to it.
 func try_interact(slot: int) -> bool:
-	var t := interact_target(slot)
-	if t.is_empty():
-		return false
-	var a := _actor(slot)
-	var talk := ValleyTalk.of(host)
-	if a != null and talk != null:
-		var yaw := float(a.face_yaw)
-		var near := talk.nearest(a.global_position, Vector3(sin(yaw), 0.0, cos(yaw)))
-		if not near.is_empty() and float(near.get("distance_m", INF)) + 0.3 < float(t["distance_m"]):
-			return false
+	var t := key_target(slot)
+	var want := prompt_of(slot, t)
+	var shown := shown_prompt()
+	var ours := _prompt_owned and shown != "" and shown == last_prompt
+	_sync_prompt()
+	if t.is_empty() or want != shown:
+		return ours
 	open_card(slot, String(t["kind"]), String(t.get("ref", "")))
 	return true
+
+
+## The prompt the HUD shows now (what the player reads before pressing the key); our own last one without a HUD.
+func shown_prompt() -> String:
+	var h: Variant = host.get("hud") if host != null else null
+	if h != null and is_instance_valid(h) and (h as Object).has_method(&"prompt_text"):
+		return String((h as Object).call(&"prompt_text"))
+	return last_prompt
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -1137,7 +1177,8 @@ func card_choices(slot: int) -> Array:
 			var p := pets(slot).get(_card_ref, {}) as Dictionary
 			var nm := String(p.get("name", ""))
 			var cost := int(sec("pets").get("feed_cost_cp", 2))
-			out.append({"id": "feed", "text": word("feed") % [nm, cost], "hint": "", "enabled": coin(slot) >= cost})
+			out.append({"id": "feed", "text": word("feed") % [nm, cost], "hint": "" if pet_hungry(slot, _card_ref) else word("feed_not_hungry"),
+				"enabled": coin(slot) >= cost})
 			if String(p.get("mode", "follow")) == "follow":
 				out.append({"id": "stay", "text": word("stay") % nm, "hint": "", "enabled": true})
 			else:
@@ -1300,31 +1341,76 @@ func crowd_size(_slot_i: int) -> int:
 	return clampi(n, 1, int(sg.get("crowd_max", 30)))
 
 
+## The valley's time in game minutes (ValleyLand's: the Chronicle's tick plus what the living clock still owes it).
+func now_minutes() -> int:
+	var s := _session()
+	if s == null or s.chronicle == null or host == null:
+		return 0
+	return ValleyLand.of(host).now_minutes()
+
+
+## The performing night `minute` falls in: a night runs from `stage.night_turns` (06:00) to the next, so a set at
+## 23:30 and another at 00:30 are the same night.
+func night_of(minute: int) -> int:
+	var turns := AiData.parse_hm(String(sec("stage").get("night_turns", "06:00")))
+	return floori(float(minute - turns) / 1440.0)
+
+
+## Whether the barrel pays tonight: `stage.per_day` sets a night (any act), counted by the `night` each set carries
+## (a set from an older save carries only its `day`, read as that night).
 func perform_allowed(slot: int) -> Dictionary:
-	var d := day()
+	var tonight := night_of(now_minutes())
 	var n := 0
 	for p_v: Variant in (state(slot).get("performances", []) as Array):
-		if int((p_v as Dictionary).get("day", -1)) == d:
+		var pd := p_v as Dictionary
+		if int(pd.get("night", pd.get("day", -999999))) == tonight:
 			n += 1
 	return {"ok": n < int(sec("stage").get("per_day", 1)), "today": n}
+
+
+## The most a night's set can earn: a few copper and more by skill and crowd, never more than `stage.tips_max_cp`
+## (QA audit 1 item 4: one press paid 25 copper at once).
+func tip_cap(slot: int, crowd: int) -> int:
+	var sg: Dictionary = sec("stage")
+	var cap := int(sg.get("tips_base_cp", 2)) + int(sg.get("tips_per_skill_cp", 2)) * skill_of(slot) \
+		+ crowd / maxi(1, int(sg.get("listeners_per_cp", 4)))
+	return clampi(cap, 1, int(sg.get("tips_max_cp", 14)))
 
 
 func skill_of(slot: int) -> int:
 	return clampi(1 + (state(slot).get("performances", []) as Array).size() / 2, 1, 5)
 
 
+## A set on the barrel: it takes `stage.minutes` of the valley's time (the living clock, as ValleyLand's work does)
+## and `stage.stamina` of the hero's, and pays once a night, bounded by tip_cap.
 func perform(slot: int, act: String) -> Dictionary:
 	if not bool(perform_allowed(slot)["ok"]):
 		_toast(word("stage_done"))
 		return {"ok": false, "error": "done_today", "line": word("stage_done")}
+	var sg: Dictionary = sec("stage")
+	var a := _actor(slot)
+	var cost := float(sg.get("stamina", 15))
+	if a != null and a.vitals != null:
+		if a.vitals.stamina < cost or a.vitals.winded > 0.0:
+			_toast(word("stage_tired"))
+			return {"ok": false, "error": "tired", "line": word("stage_tired")}
+		a.vitals.spend(cost)
 	var crowd := crowd_size(slot)
-	var r := submit(slot, &"perform_act", {"act_kind": act, "venue_kind": "tavern", "skill_level": skill_of(slot), "crowd_size": crowd})
+	var cap := tip_cap(slot, crowd)
+	var tonight := night_of(now_minutes())
+	var s := _session()
+	if s != null and s.chronicle != null and host != null:
+		ValleyLand.of(host).pass_time(int(sg.get("minutes", 60)))   # the set is played out before the hat goes round
+	var r := submit(slot, &"perform_act", {"act_kind": act, "venue_kind": "tavern", "skill_level": skill_of(slot), "crowd_size": crowd,
+		"tip_cap_cp": cap})
 	last_result = r
 	if not bool(r.get("ok", false)):
 		return {"ok": false, "error": String(r.get("error", "")), "line": ""}
 	var perfs: Array = _live_state(slot).get("performances", [])
 	if not perfs.is_empty():
-		(perfs[perfs.size() - 1] as Dictionary)["day"] = day()   # the valley's day (the sim dates by its own counter)
+		var rec := perfs[perfs.size() - 1] as Dictionary
+		rec["day"] = day()          # the valley's day (the sim dates by its own counter)
+		rec["night"] = tonight      # the night it was played (once a night, saved with the family's performances)
 	var perf: Dictionary = (r.get("result", {}) as Dictionary).get("performance", {})
 	var q := float(perf.get("quality", 1.0))
 	var band := "perform_good" if q >= 1.1 else ("perform_fair" if q >= 0.85 else "perform_poor")

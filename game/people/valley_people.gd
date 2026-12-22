@@ -168,9 +168,12 @@ static func stall_keeper_near(store: Object, observers: Array, at: Vector3, reac
 	for o: Dictionary in observers:
 		var id := int(o.id)
 		var ex: Dictionary = store.extra.get(id, {})
-		if not (String(ex.get("job", "")) in ["merchant", "weaver", "broker", "caravaner"]):
-			continue
-		if o.has("activity") and not is_manning(o):
+		if o.has("activity"):
+			# Audit 1 item 5 (cloud W): whoever stands behind the counter keeps it (Harl the carter keeps his stall
+			# when he is not on the road; the baker hers at noon), whatever the Chronicle calls their trade.
+			if not is_manning(o):
+				continue
+		elif not (String(ex.get("job", "")) in ["merchant", "weaver", "broker", "caravaner"]):
 			continue
 		var p: Vector3 = o.pos
 		var d := Vector2(p.x - at.x, p.z - at.z).length()

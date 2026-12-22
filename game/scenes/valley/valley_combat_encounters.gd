@@ -621,6 +621,13 @@ func _spawn_humanoid_fighter(parent: Node3D, p_spec: Dictionary) -> Dictionary:
 	var foe_no := (RealmRng.hash_string("%s|%d" % [String(spec["id"]), world_seed]) & 0x7FFFFFFFFFFF)
 	var weapon_id := ItemSources.foe_weapon(arch, foe_no, world_seed) if kind == "bandit" else ""
 	actor.setup_fighter(NpcAssembler.build_rig_desc(look), _style, arch, tier, sh_kind, AiData.key_id(String(spec["id"])), weapon_id)
+	# Cloud X (QA audit 1 round 2 #3): who downs the hero decides what he wakes to (defeat.json victor_kinds). The crag's
+	# outlaws are bandits (robbed, captured), a war's soldiers soldiers; only the yard's sparring partner is a brawl
+	# (EncounterActor's own default), which may end in nothing more than getting up.
+	if kind == "bandit":
+		actor.victor_kind = &"bandit"
+	elif kind in ["soldier", "chief"]:
+		actor.victor_kind = &"soldier"
 	actor.place(pos, 0.0)
 	actor.vitals.max_hp = float(spec.get("hp", 80.0))
 	actor.vitals.hp = float(spec.get("hp", 80.0))
@@ -2800,6 +2807,28 @@ func _wolf_darter() -> String:
 		if bool(o["alive"]) and String(o.get("darting", "")) != "" and String(o["state"]) == "circle":
 			return String(o["id"])
 	return ""
+
+
+## Cloud X (QA audit 1 round 2 #2): the hero they downed has been dealt with (robbed, ransomed, carried off): the
+## crag's men and the pack break off and walk home, as their leash would send them. Returns how many stood down.
+func stand_down() -> int:
+	var n := 0
+	for f: Dictionary in _fighters:
+		if String(f["kind"]) != "bandit" or not bool(f["alive"]) or not bool(f.get("aggro", false)):
+			continue
+		_release_tokens(String(f["id"]))
+		f["aggro"] = false
+		f["far_t"] = 0.0
+		if not (String(f["state"]) in ["windup", "active", "recover", "staggered"]):
+			f["state"] = "return"
+			f["state_t"] = 0.0
+		n += 1
+	for w: Dictionary in _wolves:
+		if bool(w["alive"]) and bool(w.get("aggro", false)):
+			n += 1
+	if _wolf_tokens != null:
+		_wolf_pack_break_off()
+	return n
 
 
 func _wolf_pack_break_off() -> void:

@@ -44,6 +44,7 @@ var last_draw: Dictionary = {}
 
 var _live: Dictionary = {}          # slot -> live encounter Dictionary
 var _last_pos: Dictionary = {}      # slot -> Vector3
+var _trip_seen: Dictionary = {}     # slot -> [world instance id, last trip's arrival tick]
 var _next_check: Dictionary = {}    # slot -> walked_m at which the next check falls
 var _last_s: Dictionary = {}        # slot -> [road, s]
 var _roads: Dictionary = {}         # road id -> {pts, cum, klass, s0, s1}
@@ -100,6 +101,16 @@ func on_valley_tick(lv: Node, _dt: float) -> void:
 		jumped = step >= TELEPORT_M
 		if not in_town and not jumped:
 			st["walked_m"] = float(st["walked_m"]) + step
+	# A trip, also when it sets the body down near where it stood (a hamlet's valley is built on the same ground):
+	# the world was rebuilt, or the road's last trip changed.
+	var w_v: Variant = lv.get(&"world")
+	var wid := (w_v as Object).get_instance_id() if w_v is Object and is_instance_valid(w_v) else 0
+	var rt := ValleyRoadTravel.find(lv)
+	var trip_key := int(rt.last_trip.get("tick_to", -1)) if rt != null else -1
+	var seen_k: Array = _trip_seen.get(slot, [wid, trip_key])
+	if int(seen_k[0]) != wid or int(seen_k[1]) != trip_key:
+		jumped = true
+	_trip_seen[slot] = [wid, trip_key]
 	# One encounter at a time with the road (lane W, OWNERS.md): while the slot's road party from a trip stands,
 	# it is the encounter. Nothing is drawn, and its time and place count as the last encounter, so the quiet
 	# stretch runs from when it is resolved.

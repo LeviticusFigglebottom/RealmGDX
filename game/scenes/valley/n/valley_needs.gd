@@ -21,8 +21,9 @@ extends Node3D
 ## With `player.needs` off or wet_cold this node does nothing: no drain, no prompts, no readout, no change to the
 ## hero's stamina, no outbreak (test_n_needs_e2e proves it).
 ##
-## One node under LivingValley (`of()`), built from ValleyEconomyBinding.after_world_ready. Per player slot; the
-## local slot's interact key arrives here first (a child gets _unhandled_input before its parent).
+## One node under LivingValley (`of()`), built from ValleyEconomyBinding.after_world_ready. Per player slot; its places
+## are candidates of the valley's one interact pick (`interact_candidates`), which writes the HUD's words and takes
+## the key for them.
 
 const NODE_NAME := "ValleyNeeds"
 const HEALER_KEY := "edyth_barrow"
@@ -64,6 +65,7 @@ const L := {
 	"meal_hint": "Fills you and warms you for hours",
 	"room": "Take a room and sleep till morning",
 	"room_hint": "Rest, warmth, and the night passes",
+	"room_day": "Rooms are let from dusk (18:00)",
 	"leave": "Leave",
 	"ate": "You eat a bowl of stew by the hatch and wash it down with ale.",
 	"short": "Your purse is too light for that.",
@@ -72,6 +74,10 @@ const L := {
 	"healer_well": "\"You look hale enough to me. Come back if a fever takes you.\"",
 	"healer_sick": "\"Let me look at you. Aye, I know this one. I have something for it.\"",
 	"healer_outbreak": " There's a fever going round the village; keep clear of the coughers.",
+	"healer_hurt": "\"Sit down before you fall down. Let me see to those cuts.\"",
+	"dress": "Have your wounds cleaned and dressed (%d copper, half an hour)",
+	"dress_hint": "Back on your feet whole",
+	"dressed": "Edyth cleans and binds your wounds with a poultice that stings like fire. You stand up whole.",
 	"cured": "You take the remedy. Before long the fever loosens its grip.",
 	"buy_remedy": "%s (%d copper)",
 	"broad_remedy": "%s, for anything that ails you (%d copper)",
@@ -208,7 +214,8 @@ func _place_points() -> void:
 	if res != null and res.places != null:
 		var h: Dictionary = res.places.home(HEALER_HOME)
 		if h.has("door") and h.has("out"):
-			_points["healer_door"] = {"pos": res.places.ground((h["door"] as Vector2) + (h["out"] as Vector2) * 0.6), "kind": "healer"}
+			# 2 m out: clear of the cottage's door step (test_z_belorgard_fit FIT2 keeps 1.5 m), within reach from it.
+			_points["healer_door"] = {"pos": res.places.ground((h["door"] as Vector2) + (h["out"] as Vector2) * 2.0), "kind": "healer"}
 
 
 func point(id: String) -> Vector3:
@@ -574,54 +581,72 @@ func apply_restored(d: Dictionary) -> void:
 
 # ------------------------------------------------------------------ the places
 
-## What the interact key reaches from where `slot` stands: {"id", "kind", "pos", "distance_m"} or {}.
-func interact_target(slot: int) -> Dictionary:
-	if not active() or bool(host.get("_in_dungeon")):
-		return {}
-	var a := _actor(slot)
-	if a == null:
-		return {}
-	var p := a.global_position
-	var cands: Array = []
+## The needs' places as candidates of the valley's one pick (LivingValley.interact_candidates; kind "needs", ref the
+## place's kind: well, river, hatch, healer). Lane N (QA audit 1 round 2): the needs used to read the interact key and
+## write the HUD prompt themselves with their own chooser, so the HUD could say "Talk to Pip Marsh" while E opened the
+## healer's card. Now one pick decides the words and the act, as for lane N's land places.
+func interact_candidates(pos: Vector3) -> Array:
+	var out: Array = []
+	if host == null or not active() or bool(host.get("_in_dungeon")):
+		return out
 	for id: String in _points.keys():
 		var pt: Dictionary = _points[id]
-		cands.append({"id": "needs:" + id, "kind": String(pt["kind"]), "pos": Vector3((pt["pos"] as Vector3).x, p.y, (pt["pos"] as Vector3).z),
-			"reach": REACH_M, "fixed": true})
+		var at: Vector3 = pt["pos"]
+		if Vector2(at.x - pos.x, at.z - pos.z).length() > REACH_M + 0.5:
+			continue
+		out.append({"id": "needs:" + id, "kind": "needs", "ref": String(pt["kind"]), "pos": Vector3(at.x, pos.y, at.z), "reach": REACH_M, "fixed": true})
 	var res := _residents()
 	var ed: ValleyResidents.Agent = res.by_key.get(HEALER_KEY) if res != null else null
-	if ed != null and (ed.phase == ValleyResidents.PH_AT or ed.phase == ValleyResidents.PH_WALK):
-		cands.append({"id": "needs:healer", "kind": "healer", "pos": Vector3(ed.pos.x, p.y, ed.pos.z), "reach": REACH_M, "fixed": false})
+	if ed != null and (ed.phase == ValleyResidents.PH_AT or ed.phase == ValleyResidents.PH_WALK) \
+			and Vector2(ed.pos.x - pos.x, ed.pos.z - pos.z).length() <= REACH_M + 0.5:
+		out.append({"id": "needs:healer", "kind": "needs", "ref": "healer", "pos": Vector3(ed.pos.x, pos.y, ed.pos.z), "reach": REACH_M, "fixed": false})
 	var s := _session()
-	if s != null and s.swim != null and bool(s.swim.state_of(slot).get("in_water", false)):
-		cands.append({"id": "needs:wading", "kind": "river", "pos": p, "reach": REACH_M, "fixed": true})
-	var fwd := Vector3(sin(a.face_yaw), 0.0, cos(a.face_yaw))
-	var mine := InteractPick.choose(cands, p, fwd)
-	if mine.is_empty():
+	if s != null and s.swim != null and bool(s.swim.state_of(_slot()).get("in_water", false)):
+		out.append({"id": "needs:wading", "kind": "needs", "ref": "river", "pos": pos, "reach": REACH_M, "fixed": true})
+	return out
+
+
+## What the interact key reaches from where `slot` stands, when the valley's pick is one of ours:
+## {"id", "kind" (well, river, hatch, healer), "pos", ...} or {}.
+func interact_target(slot: int) -> Dictionary:
+	if host == null or slot != _slot() or not active() or not host.has_method(&"interact_target"):
 		return {}
-	# Someone or something of the valley's own nearer in view keeps the key (a door, a resident to talk to).
-	if host.has_method(&"interact_candidates"):
-		var theirs := InteractPick.choose(host.call(&"interact_candidates") as Array, p, fwd)
-		if not theirs.is_empty() and float(theirs.get("score", INF)) < float(mine.get("score", INF)):
-			return {}
-	return mine
+	var t: Dictionary = host.call(&"interact_target")
+	if String(t.get("kind", "")) != "needs":
+		return {}
+	var out := t.duplicate()
+	out["kind"] = String(t.get("ref", ""))
+	return out
 
 
-func prompt_for(slot: int) -> String:
-	match String(interact_target(slot).get("kind", "")):
+static func prompt_of(kind: String) -> String:
+	match kind:
 		"well":
-			return "[@interact] %s" % L["prompt_well"]
+			return "[E] %s" % L["prompt_well"]
 		"river":
-			return "[@interact] %s" % L["prompt_river"]
+			return "[E] %s" % L["prompt_river"]
 		"hatch":
-			return "[@interact] %s" % L["prompt_hatch"]
+			return "[E] %s" % L["prompt_hatch"]
 		"healer":
-			return "[@interact] %s" % L["prompt_healer"]
+			return "[E] %s" % L["prompt_healer"]
 	return ""
 
 
+func prompt_for(slot: int) -> String:
+	return prompt_of(String(interact_target(slot).get("kind", "")))
+
+
+## The valley's key on a candidate of ours (LivingValley.use_interact_target).
+func interact(t: Dictionary) -> bool:
+	return _use(_slot(), String(t.get("ref", "")))
+
+
 func try_interact(slot: int) -> bool:
-	var t := interact_target(slot)
-	match String(t.get("kind", "")):
+	return _use(slot, String(interact_target(slot).get("kind", "")))
+
+
+func _use(slot: int, kind: String) -> bool:
+	match kind:
 		"well":
 			drink(slot, true)
 			return true
@@ -635,18 +660,6 @@ func try_interact(slot: int) -> bool:
 			open_card(slot, "healer")
 			return true
 	return false
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if host == null or not is_inside_tree() or not active():
-		return
-	if host.has_method(&"is_automated_mode") and bool(host.call(&"is_automated_mode")):
-		return
-	if host.has_method(&"_is_any_modal_open") and bool(host.call(&"_is_any_modal_open")):
-		return
-	if event.is_action_pressed(&"interact", false, true):
-		if try_interact(_slot()):
-			get_viewport().set_input_as_handled()
 
 
 ## Water: the well is clean; the river is not (FullNeedsDiseaseSim may give the ague).
@@ -727,6 +740,46 @@ func buy_remedy(slot: int, remedy_id: String) -> Dictionary:
 	return {"ok": true, "paid": price, "line": L["cured"], "cured": (r.get("result", {}) as Dictionary).get("cured", [])}
 
 
+## Lane N (QA audit 1 round 2: "You look hale enough to me" at hp 25 of 100, no buttons): what the healer asks to
+## clean and dress `slot`'s wounds, 0 when the body is whole. A copper for every DRESS_HP_PER_CP missing, at least
+## DRESS_MIN_CP; half an hour of the clock (DRESS_MIN).
+const DRESS_HP_PER_CP := 5.0
+const DRESS_MIN_CP := 3
+const DRESS_MIN := 30
+
+
+func _vitals(slot: int) -> Object:
+	var a := _actor(slot)
+	return a.get(&"vitals") as Object if a != null and a.get(&"vitals") is Object else null
+
+
+func dressing_price(slot: int) -> int:
+	var vit := _vitals(slot)
+	if vit == null:
+		return 0
+	var missing := float(vit.get(&"max_hp")) - float(vit.get(&"hp"))
+	if missing < 1.0:
+		return 0
+	return maxi(DRESS_MIN_CP, int(ceil(missing / DRESS_HP_PER_CP)))
+
+
+## Cleans and dresses the wounds: paid, half an hour passes, the body (and the purse's record of it) whole again.
+func dress_wounds(slot: int) -> Dictionary:
+	var price := dressing_price(slot)
+	if price <= 0:
+		return {"ok": false, "error": "whole", "line": L["healer_well"]}
+	if not _charge(slot, price):
+		return {"ok": false, "error": "short", "line": L["short"]}
+	if host != null:
+		ValleyLand.of(host).pass_time(DRESS_MIN)
+	var vit := _vitals(slot)
+	vit.set(&"hp", float(vit.get(&"max_hp")))
+	var s := _session()
+	if s != null and s.surfaces != null and s.surfaces.has_player(slot):
+		s.surfaces.set_hp(slot, int(s.surfaces.player_state(slot).get("max_hp", 100)))
+	return {"ok": true, "paid": price, "line": L["dressed"]}
+
+
 # ------------------------------------------------------------------ the cards
 
 func open_card(slot: int, kind: String) -> void:
@@ -754,7 +807,8 @@ func card_choices(slot: int) -> Array:
 	var have := s.surfaces.coin_of(slot) if (s != null and s.surfaces.has_player(slot)) else 0
 	if _card_kind == "hatch":
 		out.append({"id": "meal", "text": L["meal"] % MEAL_PRICE, "hint": L["meal_hint"], "enabled": have >= MEAL_PRICE})
-		out.append({"id": "room", "text": L["room"], "hint": L["room_hint"], "enabled": true})
+		var night := host == null or ValleyOrientation.may_sleep(host)   # lane N time: rooms by night (QA audit 1 item 8)
+		out.append({"id": "room", "text": L["room"], "hint": L["room_hint"] if night else L["room_day"], "enabled": night})
 	elif _card_kind == "healer":
 		var st := _state(slot)
 		var shown := _shown_diseases(st)
@@ -769,6 +823,9 @@ func card_choices(slot: int) -> Array:
 			var pp := remedy_price("apothecary_purge")
 			out.append({"id": "rem:apothecary_purge", "text": L["broad_remedy"] % [String(FullNeedsDiseaseSim.REMEDIES["apothecary_purge"]["name"]), pp],
 				"hint": "", "enabled": have >= pp})
+		var dp := dressing_price(slot)
+		if dp > 0:     # lane N (QA audit 1 round 2): she sees to the hurt too, not only the fevered
+			out.append({"id": "dress", "text": L["dress"] % dp, "hint": L["dress_hint"], "enabled": have >= dp})
 	out.append({"id": "leave", "text": L["leave"], "hint": "", "enabled": true})
 	return out
 
@@ -784,7 +841,8 @@ func _present_card(notice: Dictionary) -> void:
 		spec["title"] = L["healer_title"]
 		spec["subtitle"] = L["healer_sub"]
 		var sick := not _shown_diseases(_state(slot)).is_empty()
-		spec["body"] = String(L["healer_sick"] if sick else L["healer_well"]) + (String(L["healer_outbreak"]) if outbreak.is_active() else "")
+		var body := String(L["healer_sick"] if sick else (L["healer_hurt"] if dressing_price(slot) > 0 else L["healer_well"]))
+		spec["body"] = body + (String(L["healer_outbreak"]) if outbreak.is_active() else "")
 	_card.present(spec)
 
 
@@ -793,11 +851,15 @@ func choose(slot: int, choice_id: String) -> Dictionary:
 	if choice_id == "meal":
 		return buy_meal(slot)
 	if choice_id == "room":
+		if host != null and not ValleyOrientation.may_sleep(host):
+			return {"ok": false, "error": "not_night", "line": L["room_day"]}
 		if host != null and host.has_method(&"action_rest_tavern"):
 			return {"ok": true, "rest": host.call(&"action_rest_tavern")}
 		return {"ok": false}
 	if choice_id.begins_with("rem:"):
 		return buy_remedy(slot, choice_id.substr(4))
+	if choice_id == "dress":
+		return dress_wounds(slot)
 	return {"ok": false}
 
 
@@ -821,15 +883,8 @@ func _on_card_dismissed() -> void:
 # ------------------------------------------------------------------ prompt, toasts, notices
 
 func _sync_prompt() -> void:
-	var txt := prompt_for(_slot())
-	last_prompt = txt
-	var h: Variant = host.get("hud") if host != null else null
-	if h == null or not is_instance_valid(h) or not (h as Object).has_method(&"show_prompt"):
-		return
-	if txt != "":
-		(h as Object).call(&"show_prompt", txt)
-		_prompt_owned = true
-	elif _prompt_owned:
+	last_prompt = prompt_for(_slot())     # the HUD shows it through the valley's one pick (interact_prompt)
+	if _prompt_owned:
 		_clear_prompt()
 
 
