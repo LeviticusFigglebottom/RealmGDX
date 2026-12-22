@@ -202,7 +202,7 @@ func _rest_at_inn(v: LivingValley) -> int:
 	var e := FlagonDoor.of(v).entry()
 	var door: Vector3 = e.get("door", v.world.world_pos(Vector3(v.world.anchors.tavern_door)))
 	var od: Vector3 = e.get("out_dir", Vector3(0.0, 0.0, 1.0))
-	var spot := door + Vector3(od.x, 0.0, od.z).normalized() * 4.0
+	var spot := door + Vector3(od.x, 0.0, od.z).normalized() * 2.0   # under the rest's words: no words, no act (QA audit 1 item 3)
 	var t0 := int(v.session.chronicle.call(&"get_tick"))
 	await _stand(v, spot, spot + Vector3(od.x, 0.0, od.z))
 	await _press_action(&"interact")

@@ -320,6 +320,7 @@ func _run() -> void:
 	var t_sleep := _tick()
 	var sleep_pr := _prompt()
 	await _key(KEY_E)
+	await LJ.answer_inn(self, v)   # lane N time: the Flagon asks first
 	await _frames(10)
 	await _close_all()
 	print("  sleep at the Flagon by %s (HUD '%s'): clock %s -> %s" % [via, sleep_pr, _clock(t_sleep), _clock(_tick())])

@@ -676,6 +676,7 @@ func sleep_flagon(note := "") -> int:
 	var p0 := purse()
 	var hp_s := hud_prompt()
 	await key("E")
+	await LJ.answer_inn(tree, v)   # lane N time: the Flagon asks first (by day "until dusk", then "sleep")
 	await frames(10)
 	var slept := tick() - t0
 	log_row("sleep: E at the Flagon forecourt %s (HUD said '%s')" % [note, hp_s], "clock +%d min, purse %+d, panel '%s' %s" % [slept, purse() - p0, panel(), card_text()], via)

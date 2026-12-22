@@ -153,6 +153,7 @@ func _rest() -> int:
 		if v.hud.prompt_text().contains("Rest at the Tavern"):
 			break
 	await LJ.press(self, v, &"interact")
+	await LJ.answer_inn(self, v)   # lane N time: the Flagon asks first
 	await _frames(4)
 	return tick() - t0
 

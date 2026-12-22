@@ -634,6 +634,7 @@ func sleep_flagon() -> int:
 		if pr.contains("Rest at the Tavern"):
 			break
 	await press(&"interact")
+	await LJ.answer_inn(tree, v)   # lane N time: the Flagon asks first (by day "until dusk", then "sleep")
 	await frames(6)
 	var ms := modal_state()
 	var c := read_card()
