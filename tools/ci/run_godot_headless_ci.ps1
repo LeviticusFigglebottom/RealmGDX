@@ -346,6 +346,8 @@ $godotSuites = @(
     @{ Name = "test_stories_journey"; Script = "res://tests/stories/test_stories_journey.gd" },
     # Cloud MQ: bots play every branch of the seven lines in three presets, with saves, cast deaths, a year later (about 4 min).
     @{ Name = "test_story_bots"; Script = "res://tests/stories/test_story_bots.gd" },
+    # Cloud MQ: "The Crown" keeps its word: the crowned ending seats the named claimant (Chronicle OP_P_CROWN), three presets.
+    @{ Name = "test_story_crown"; Script = "res://tests/stories/test_story_crown.gd" },
     # Cloud U parts 2/3: life beside the road and animals crossing it, pure model (mean, hour, season, war, fair, bounds; seconds).
     @{ Name = "test_wayside_model"; Script = "res://tests/wayside/test_wayside_model.gd" },
     # Cloud U parts 2/3: from New Journey, walk every road, ask, rest, a hanging, war, animals crossing and fleeing, save (about 3 min).

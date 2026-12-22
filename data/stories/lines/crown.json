@@ -316,6 +316,7 @@
       "effects": [
         {"do": "mark", "key": "crown.ruler", "value": "claimant"},
         {"do": "kill", "on": "king"},
+        {"do": "crown", "on": "claimant"},
         {"do": "nudge", "on": "claimant", "trait": "ambitious", "by": 1},
         {"do": "nudge", "on": "claimant", "trait": "bold", "by": 1},
         {"do": "mood", "by": -3},

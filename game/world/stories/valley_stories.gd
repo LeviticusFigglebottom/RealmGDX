@@ -452,6 +452,8 @@ func _apply_one(lv: Node, ef: Dictionary) -> bool:
 			(surf as Object).call(&"submit", slot, &"add_map_pin", {pos = anchor_pos(String(ef.get("at", ""))), label = String(ef.get("label", ef.get("text", ""))), confidence = 80})
 			(surf as Object).call(&"flush")
 			return true
+		"crown":
+			return _crown(lv, person)
 		"plot":
 			if not s.has_method(&"plot_desk"):
 				return false
@@ -484,6 +486,49 @@ func _deed(lv: Node, kind: int, target: int) -> bool:
 	var targets: Array = [target] if target != 0 else []
 	return bool(ch.call(&"submit_deed", {"slot": slot, "bubble_seq": seq, "agent": actor, "kind": kind, "targets": targets,
 		"place": int(s.get(&"active_settlement_id")), "witnesses": [actor], "magnitude": 1.0}))
+
+
+## The last crowning asked of the Chronicle: {claimant, realm, ok, reason} (reason: the Chronicle's crown_check token,
+## or "figure" when the claimant is a story figure the Chronicle does not know, "no_binding" without the lever).
+var last_crown: Dictionary = {}
+
+
+## Seats the named claimant on their realm's throne (Chronicle submit_crown, OP_P_CROWN; the Chronicle names the
+## realm's open plot or its last succession as the cause). Refused with the Chronicle's reason when the claimant is dead, already rules, or is a player's person.
+func _crown(lv: Node, claimant: int) -> bool:
+	var s: Object = lv.get(&"session")
+	var ch: Object = s.get(&"chronicle") if s != null else null
+	var slot := int(lv.get(&"local_slot"))
+	last_crown = {"claimant": claimant, "realm": 0, "ok": false, "reason": "figure"}
+	if ch == null or claimant == 0:
+		return false
+	if not ch.has_method(&"submit_crown"):
+		last_crown["reason"] = "no_binding"
+		return false
+	var realm := 0
+	for n_v: Variant in ch.call(&"get_notables", 0):
+		if n_v is Dictionary and int((n_v as Dictionary).get("id", 0)) == claimant:
+			realm = int((n_v as Dictionary).get(StoryCast.FIELD_REALM_OF, 0))
+	if realm == 0:
+		realm = int(snapshot(s).get("realm", 0))
+	last_crown["realm"] = realm
+	var actor := 0
+	for row_v: Variant in ch.call(&"players"):
+		var row: Dictionary = row_v
+		if int(row.get("slot", -1)) == slot:
+			actor = int(row.get("person", 0))
+	var chk: Dictionary = ch.call(&"crown_check", actor, realm, claimant)
+	last_crown["reason"] = String(chk.get("reason", ""))
+	if not bool(chk.get("ok", false)):
+		return false
+	var qd: Object = s.get(&"quest_director")
+	if qd == null or not qd.has_method(&"_next_seq_for_slot"):
+		last_crown["reason"] = "no_seq"
+		return false
+	var seq := int(qd.call(&"_next_seq_for_slot", ch, slot, s.get(&"quest_log")))
+	last_crown["ok"] = bool(ch.call(&"submit_crown", actor, slot, realm, claimant, 0, seq))
+	last_crown["seq"] = seq
+	return bool(last_crown["ok"])
 
 
 # ------------------------------------------------------------------ a fight in a story

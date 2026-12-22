@@ -52,7 +52,7 @@ const RUN_STATES: Array[String] = ["lead", "active", "done", "left", "refused"]
 ## Effects this model applies itself; every other kind is handed to the provider (purse, deed, kill, nudge,
 ## bounty, rumour, notice, proclaim, pin, plot, fight).
 const PURE_EFFECTS: Array[String] = ["mark", "mood", "price", "song", "renown", "var"]
-const WORLD_EFFECTS: Array[String] = ["purse", "deed", "kill", "nudge", "bounty", "rumour", "notice", "proclaim", "pin", "plot", "fight", "item"]  # theme-lint: ok (story data keys, Chronicle role tokens and the UI skin id, not words shown)
+const WORLD_EFFECTS: Array[String] = ["purse", "deed", "kill", "nudge", "bounty", "rumour", "notice", "proclaim", "pin", "plot", "fight", "item", "crown"]  # theme-lint: ok (story data keys, Chronicle role tokens and the UI skin id, not words shown)
 const WHEN_KINDS: Array[String] = ["dead", "town_fallen", "war", "peace", "ruler_changed"]
 const BUILTIN_ARGS: Array[String] = ["home", "realm", "you", "days", "cost"]
 

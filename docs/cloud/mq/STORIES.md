@@ -109,7 +109,11 @@ Carried out by the provider: `purse` `{by}`, `deed` `{kind: ACCUSE|BRIBE|GIFT|BE
 MEDIATE|INFORM|THREATEN|LIE|DESECRATE|CONSECRATE|RECRUIT|ESCORT|SPARED|YIELD|POISON|ARSON|THEFT|ASSAULT|..., on: role}`,
 `kill` `{on: role}` (the Chronicle person dies: DEED_KILL_BANDIT_CAPTAIN; a ruler's death brings a real succession),
 `nudge` `{on: role, trait: bold|kind|honest|greedy|pious|ambitious|loyal, by}`, `bounty` `{by, crime}`, `rumour`
-`{text}`, `notice` `{text}`, `proclaim` `{text, title}`, `pin` `{at: anchor, label}`, `plot` `{act: start|join|revolt}`.
+`{text}`, `notice` `{text}`, `proclaim` `{text, title}`, `pin` `{at: anchor, label}`, `plot` `{act: start|join|revolt}`, `crown` `{on: role}` (the
+Chronicle's succession by claim, SIM_CONTRACT §20.13: the named claimant takes their realm's seat, the old ruler
+exiled if alive; refused with the Chronicle's reason - `dead`, `rules`, `player`, `not_sworn` - or `figure` when the
+role fell back to a story figure; `ValleyStories.last_crown` keeps the answer). "The Crown"'s `crowned` ending kills
+the king, then crowns the claimant it names.
 
 ## Writing
 
