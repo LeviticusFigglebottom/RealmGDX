@@ -333,14 +333,22 @@ func _discover(lv: Node) -> void:
 		return
 	var pos := actor.global_position
 	var found: Dictionary = st.slot(_slot(lv))["discovered"]
+	var reach := discover_m(lv)
 	for p: Dictionary in plan_list:
 		var at: Vector3 = p["pos"]
-		if not found.has(String(p["id"])) and Vector2(at.x - pos.x, at.z - pos.z).length() <= DISCOVER_M:
+		if not found.has(String(p["id"])) and Vector2(at.x - pos.x, at.z - pos.z).length() <= reach:
 			discover(lv, String(p["id"]))
 	for n: Dictionary in nest_list:                     # a nest or a ground is found the same way (QA: the den's wolves
 		var at: Vector3 = n["pos"]                        # bit before anything said a den was there)
 		if not found.has(String(n["id"])) and Vector2(at.x - pos.x, at.z - pos.z).length() <= maxf(DISCOVER_M, reach_of(String(n["id"])) + 6.0):
 			discover(lv, String(n["id"]))
+
+
+## How close the local slot must come to find a place: DISCOVER_M + scouting.find_m_add (cloud SK).
+static func discover_m(lv: Node) -> float:
+	var s: Object = lv.get(&"session") as Object if lv != null else null
+	var bk := SkillBook.of(s) if s != null else null
+	return DISCOVER_M + (bk.fx(_slot(lv), "scouting.find_m_add") if bk != null else 0.0)
 
 
 ## Remembers a place as found by this slot: a toast, a journal line, a pin on the map. False when already found.

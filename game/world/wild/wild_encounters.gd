@@ -122,7 +122,7 @@ func check(lv: Node, pos: Vector3, now: float) -> Dictionary:
 	var st := log.slot(slot)
 	var d := WildEncounterDirector.doc()
 	var seed := _seed(s)
-	var rate := rate_of(s)
+	var rate := rate_of(s) * scout_rate(s, slot)   # cloud SK: scouting.encounter_rate_mult
 	var view := {"walked_m": st["walked_m"], "now_min": now, "last_m": st["last_m"], "last_min": st["last_min"],
 		"checks": st["checks"], "memory": st["memory"]}
 	var place := place_info(lv, pos)
@@ -543,6 +543,7 @@ func choose(lv: Node, choice_id: String) -> Dictionary:
 	var won := true
 	if c.has("odds"):
 		var p := WildEncounterDirector.odds_of(c["odds"], e["facts"], int(v.get("count", 1)))
+		p = minf(0.95, p + scout_odds(s, slot))   # cloud SK: scouting.odds_add (you saw them first)
 		won = WildEncounterDirector.roll_odds(p, _seed(s), slot, int(e["id"]))
 		eff.merge((c.get("win" if won else "lose", {}) as Dictionary), true)
 		e["odds"] = p
@@ -911,6 +912,25 @@ static func travel_encounter(session: Object, slot: int, ent_id: int, tick: int)
 
 
 # ------------------------------------------------------------------ helpers
+
+## Cloud SK: the slot's scouting on how often the road brings a meeting: self always, band when his war band has
+## living members with him (scouting.encounter_rate_mult).
+static func scout_rate(s: Object, slot: int) -> float:
+	var bk := SkillBook.of(s) if s != null else null
+	if bk == null:
+		return 1.0
+	var m := bk.fx(slot, "scouting.encounter_rate_mult")
+	var band: WarBand = WarBandSave.band_of(s) if s != null else null
+	if band != null and band.has_slot(slot) and not band.living(slot).is_empty():
+		m *= bk.fx(slot, "scouting.encounter_rate_mult", "band")
+	return m
+
+
+## Cloud SK: chance added to a road encounter's risky answer (scouting.odds_add).
+static func scout_odds(s: Object, slot: int) -> float:
+	var bk := SkillBook.of(s) if s != null else null
+	return bk.fx(slot, "scouting.odds_add") if bk != null else 0.0
+
 
 static func rate_of(s: Object) -> float:
 	return WildEncounterDirector.clamp_rate(float(_JourneyKnobs.overrides_of(s).get("travel.encounter_rate", 1.0)))

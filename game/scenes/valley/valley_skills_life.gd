@@ -189,6 +189,9 @@ func apply_felt_mods(lv: Node) -> Dictionary:
 		return {}
 	var key := weapon_key(lv)
 	var mods: Dictionary = ws.felt_combat_mods(_slot(lv), key) if key != "" else {}
+	var sk := ValleySkillBookLife.of(lv)
+	if sk != null and sk.book() != null:
+		mods = ValleySkillBookLife.weapon_felt(sk.book(), _slot(lv), mods)  # cloud SK: the tree's weapon keys
 	actor.skill_mods = mods
 	if actor.fsm != null:
 		actor.fsm.draw_speed_mult = float(mods.get("draw_mult", 1.0)) if String(mods.get("family", "")) == "ranged" else 1.0
@@ -208,6 +211,8 @@ func _watch_levels(lv: Node) -> void:
 		_queue.clear()        # a load: what was queued before it (a shift's smithing line) happened in another past
 	_ws_seen = ws
 	_slot_seen = slot
+	if ws.perk_gate.is_valid():
+		return  # cloud SK: the skill tree tells of weapon levels and perks (ValleySkillBookLife)
 	for fam: String in WeaponSkills.CANONICAL_FAMILIES:
 		var sk := ws.get_skill(slot, fam)
 		var lvl := int(sk.get("level", 0))
@@ -320,6 +325,9 @@ func _on_command_applied(rec: Dictionary) -> void:
 	if not bool(res.get("ok", false)):
 		return
 	var bonus := TradeSkills.shift_bonus_cp(before)
+	var sk_book := SkillBook.of(s)
+	if wp == "smithy" and sk_book != null:
+		bonus += int(sk_book.fx(slot, "smithing.shift_add"))  # cloud SK: the smithing tree's shift pay
 	if bonus > 0:
 		s.surfaces.credit_coin(slot, bonus)
 		if s.purse != null:
@@ -332,6 +340,11 @@ func _on_command_applied(rec: Dictionary) -> void:
 		line = "Your smithing improves: level %d. The smith adds %d copper for a skilled hand." % [int(floor(after)), bonus]
 	elif after <= before:
 		line = "Smithing %d. Plain shifts have taught you all they can; the rest is in the crafting." % int(floor(after))
+	if sk_book != null and sk_book.has_slot(slot):
+		# cloud SK: the skill tree owns the smithing level the player sees (and toasts its rise itself).
+		var tl := sk_book.level(slot, "smithing")
+		line = ("Smithing %d. The smith adds %d copper for a skilled hand." % [tl, bonus]) if bonus > 0 \
+			else ("Smithing %d. The smith watches your hammer and says nothing." % tl)
 	_queue_toast("trade:" + skill, "trade", line)
 
 
@@ -371,6 +384,7 @@ func _present_card(lv: Node, notice: Dictionary) -> void:
 			"hint": "About one level of drill. Past level %d you learn only in real fights." % ValleySkillLessons.LESSON_MAX_LEVEL,
 			"enabled": not at_cap,
 		})
+	choices.append_array(ValleySkillBookLife.trainer_choices(lv))  # cloud SK: unlearn a chosen weapon perk
 	choices.append({"id": "leave", "text": "Thank him and go", "hint": "", "enabled": true})
 	_card.present({
 		"title": "The Drill-Master",
@@ -391,6 +405,12 @@ func _present_card(lv: Node, notice: Dictionary) -> void:
 func _on_card_choice(choice_id: String) -> void:
 	var lv := _lv
 	if lv == null or not is_instance_valid(lv):
+		return
+	if choice_id.begins_with("sk:"):  # cloud SK: the drill-master's retraining
+		var sk := ValleySkillBookLife.of(lv)
+		var n := sk.trainer_choice(lv, choice_id) if sk != null else {}
+		apply_felt_mods(lv)
+		_present_card(lv, n)
 		return
 	if not choice_id.begins_with("lesson_"):
 		_card.dismiss()

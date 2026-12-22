@@ -1063,6 +1063,17 @@ func apply_player_melee_hit(
 	var guard_break := bool(moveset.get("guard_break", false))
 	var hit_stop_ms := int(moveset.get("hit_stop_ms", 60))
 	var want_id := String(moveset.get("target_id", ""))
+	# cloud SK: the skill tree's keys for the weapon in the hero's hand, "<family>.<what>" for any of the six families
+	# (SkWeaponFx resolves the family from the loadout; identity with no book or no perk). Bounded by each key's registry.
+	var sk_host: Node = get_parent()
+	var sk := {
+		"damage_mult": SkWeaponFx.fx(sk_host, attacker_slot, ".damage_mult"),
+		"stagger_add_s": SkWeaponFx.fx(sk_host, attacker_slot, ".stagger_add_s"),
+		"kill_stamina": SkWeaponFx.fx(sk_host, attacker_slot, ".kill_stamina"),
+		"shove_m": SkWeaponFx.fx(sk_host, attacker_slot, ".shove_m"),
+		"guard_break": bool(moveset.get("heavy", false)) and SkWeaponFx.fx(sk_host, attacker_slot, ".guard_break") >= 1.0,
+		"through_guard": bool(moveset.get("riposte", false)) and SkWeaponFx.fx(sk_host, attacker_slot, ".riposte_through_guard") >= 1.0,
+	}
 
 	var best_target: Dictionary = {}
 	var best_dist := 9999.0
@@ -1116,7 +1127,12 @@ func apply_player_melee_hit(
 	if moveset.get("contact_point", null) is Vector3:
 		hit_pos = moveset["contact_point"]           # P3: where the edge met the body
 	var is_crit := origin.y >= (best_target["pos"] as Vector3).y + float(best_target.get("head_y", 1.35)) * 0.92
-	return _apply_damage_to_target(best_target, {
+	if ally_struck:
+		sk = {}                                     # cloud SK: no perk on a blow that strays onto a friend
+	else:
+		raw_dmg *= float(sk["damage_mult"])
+		guard_break = guard_break or bool(sk["guard_break"])
+	var res := _apply_damage_to_target(best_target, {
 		"raw_damage": raw_dmg,
 		"armor_pierce": ap,
 		"poise_damage": poise_dmg,
@@ -1133,7 +1149,22 @@ func apply_player_melee_hit(
 		"style": String(moveset.get("style", "simple")),
 		"swing": String(moveset.get("swing", "")),
 		"windup_s": float(moveset.get("windup_s", 1.0)),
+		"sk": sk,
 	})
+	# cloud SK: after the blow, what the tree's keys do with it: a kill gives stamina back, a landed blow drives the
+	# foe back (walls and ground still hold him, nudge_target).
+	if bool(res.get("hit", false)) and not sk.is_empty():
+		if bool(res.get("defeated", false)) and float(sk["kill_stamina"]) > 0.0:
+			var who: Variant = sk_host.call(&"fight_actor", SkWeaponFx.slot_of(sk_host, attacker_slot)) if sk_host != null and sk_host.has_method(&"fight_actor") else null
+			if who is RigActor and (who as RigActor).vitals != null:
+				var vt := (who as RigActor).vitals
+				var before := vt.stamina
+				vt.stamina = minf(vt.max_stamina, vt.stamina + float(sk["kill_stamina"]))
+				res["sk_stamina_given"] = vt.stamina - before
+		if not bool(res.get("defeated", false)) and not bool(res.get("blocked", false)) and float(sk["shove_m"]) > 0.0:
+			nudge_target(String(res["target_id"]), fwd * float(sk["shove_m"]))
+			res["sk_shoved_m"] = float(sk["shove_m"])
+	return res
 
 
 ## Handles `RangedArrowProjectile.impacted(hit_info)` cleanly for both bow arrows and elemental spell bolts!
@@ -1255,6 +1286,10 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 	if body != null and body.fsm.hyper_armour():
 		poise_dmg *= 0.3
 	var guarded := bool(target.get("blocking", false))
+	var sk_p: Dictionary = params.get("sk", {}) if params.get("sk") is Dictionary else {}
+	var sk_stagger := float(sk_p.get("stagger_add_s", 0.0))   # cloud SK: <family>.stagger_add_s (apply_player_melee_hit)
+	if guarded and bool(sk_p.get("through_guard", false)):
+		guarded = false                             # cloud SK: <family>.riposte_through_guard: the riposte goes past the shield
 	if guarded and String(params.get("style", "simple")) == "directional":
 		# He guards the side he reads or guesses; a cut from another side goes past his shield.
 		var from_side := StringName(String(params.get("swing", "")))
@@ -1263,7 +1298,7 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 		target["last_cut"] = String(from_side)
 	if guarded and String(target.get("state", "")) != "staggered":
 		if guard_break or poise_dmg >= 28.0:
-			_stagger_target(target, float(CombatImpactFeel.stagger_rule().get("guard_break_s", 1.0)))
+			_stagger_target(target, float(CombatImpactFeel.stagger_rule().get("guard_break_s", 1.0)) + sk_stagger)
 			guard_broken = true
 		else:
 			blocked = true
@@ -1329,7 +1364,7 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 		if float(target["poise"]) <= 0.0:
 			target["poise"] = float(target["max_poise"])
 			var pb_s := float(CombatImpactFeel.stagger_rule().get("poise_break_s", 0.95))
-			_stagger_target(target, maxf(pb_s, _brain.stagger_min_s()) if _brain != null else pb_s)
+			_stagger_target(target, (maxf(pb_s, _brain.stagger_min_s()) if _brain != null else pb_s) + sk_stagger)
 			staggered = true
 
 		# Ser Aldric friendly spar yield at <= 15% HP (NEVER fatal!)
@@ -1408,6 +1443,8 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 		"loot_drop": drop_info,
 		"source": String(params.get("source", "melee")),
 	}
+	if not sk_p.is_empty():
+		result["sk"] = sk_p.duplicate()             # cloud SK: the tree's numbers this blow carried (tests, fight log)
 	if params.has("credit"):
 		result["credit"] = params["credit"]          # P5: a war band member's blow (apply_ally_melee_hit)
 		ally_hit.emit(result)

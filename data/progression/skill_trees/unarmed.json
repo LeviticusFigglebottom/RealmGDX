@@ -1,0 +1,265 @@
+{
+  "schema": "realm-skill-tree/1",
+  "doc": "Fists and grappling (the WeaponSkills family unarmed). Cloud SK part grit. Felt keys in rules.json (weapon_felt).",
+  "skill": {
+    "kind": "weapon"
+  },
+  "sources": {
+    "weapon_hit:unarmed": {
+      "skill": "unarmed",
+      "xp": 1.0,
+      "max_per_use": 200,
+      "hook": "game/scenes/valley/sk/valley_skill_book_life.gd",
+      "token": "weapon_hit:",
+      "doc": "XP of a counted blow with bare fists, knuckles or gauntlets (WeaponSkills.use_recorded: the anti-cheese rules hold)"
+    }
+  },
+  "effect_keys": {},
+  "perks": [
+    {
+      "id": "unarmed_1a",
+      "tier": 1,
+      "side": "a",
+      "legacy": "unarmed_25",
+      "effects": []
+    },
+    {
+      "id": "unarmed_1b",
+      "tier": 1,
+      "side": "b",
+      "effects": [
+        {
+          "key": "unarmed.poise_mult",
+          "value": 1.2,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "unarmed_2a",
+      "tier": 2,
+      "side": "a",
+      "legacy": "unarmed_50",
+      "effects": []
+    },
+    {
+      "id": "unarmed_2b",
+      "tier": 2,
+      "side": "b",
+      "effects": [
+        {
+          "key": "unarmed.stamina_mult",
+          "value": 0.88,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "unarmed_3a",
+      "tier": 3,
+      "side": "a",
+      "legacy": "unarmed_75",
+      "effects": []
+    },
+    {
+      "id": "unarmed_3b",
+      "tier": 3,
+      "side": "b",
+      "effects": [
+        {
+          "key": "unarmed.reach_add_m",
+          "value": 0.12,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "unarmed_4a",
+      "tier": 4,
+      "side": "a",
+      "legacy": "unarmed_100",
+      "effects": []
+    },
+    {
+      "id": "unarmed_4b",
+      "tier": 4,
+      "side": "b",
+      "effects": [
+        {
+          "key": "unarmed.pierce_add",
+          "value": 0.1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "unarmed_5a",
+      "tier": 5,
+      "side": "a",
+      "effects": [
+        {
+          "key": "unarmed.stamina_mult",
+          "value": 0.88,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "unarmed_5b",
+      "tier": 5,
+      "side": "b",
+      "effects": [
+        {
+          "key": "unarmed.poise_mult",
+          "value": 1.25,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "unarmed_6a",
+      "tier": 6,
+      "side": "a",
+      "effects": [
+        {
+          "key": "unarmed.poise_mult",
+          "value": 1.2,
+          "scope": "self"
+        },
+        {
+          "key": "unarmed.pierce_add",
+          "value": 0.08,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "unarmed_6b",
+      "tier": 6,
+      "side": "b",
+      "effects": [
+        {
+          "key": "unarmed.reach_add_m",
+          "value": 0.12,
+          "scope": "self"
+        },
+        {
+          "key": "unarmed.stamina_mult",
+          "value": 0.9,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "unarmed_7a",
+      "tier": 7,
+      "side": "a",
+      "effects": [
+        {
+          "key": "unarmed.reach_add_m",
+          "value": 0.15,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "unarmed_7b",
+      "tier": 7,
+      "side": "b",
+      "effects": [
+        {
+          "key": "unarmed.stamina_mult",
+          "value": 0.86,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "unarmed_8a",
+      "tier": 8,
+      "side": "a",
+      "effects": [
+        {
+          "key": "unarmed.pierce_add",
+          "value": 0.12,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "unarmed_8b",
+      "tier": 8,
+      "side": "b",
+      "effects": [
+        {
+          "key": "unarmed.poise_mult",
+          "value": 1.2,
+          "scope": "self"
+        },
+        {
+          "key": "unarmed.reach_add_m",
+          "value": 0.1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "unarmed_9a",
+      "tier": 9,
+      "side": "a",
+      "effects": [
+        {
+          "key": "unarmed.stamina_mult",
+          "value": 0.9,
+          "scope": "self"
+        },
+        {
+          "key": "unarmed.pierce_add",
+          "value": 0.08,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "unarmed_9b",
+      "tier": 9,
+      "side": "b",
+      "effects": [
+        {
+          "key": "unarmed.poise_mult",
+          "value": 1.3,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "unarmed_10a",
+      "tier": 10,
+      "side": "a",
+      "effects": [
+        {
+          "key": "unarmed.poise_mult",
+          "value": 1.5,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "unarmed_10b",
+      "tier": 10,
+      "side": "b",
+      "effects": [
+        {
+          "key": "unarmed.stamina_mult",
+          "value": 0.8,
+          "scope": "self"
+        },
+        {
+          "key": "unarmed.reach_add_m",
+          "value": 0.1,
+          "scope": "self"
+        }
+      ]
+    }
+  ]
+}

@@ -54,6 +54,9 @@ var today_fn: Callable = Callable()
 ## data/combat/sellswords.json `price_mult`; 0 = no contracts). Invalid: the data's.
 var contract_price_mult_fn: Callable = Callable()
 var retinue: CompanionRetinueSim = null
+## Cloud SK: the skill book whose leadership perks act on this band (set by the walked valley's presence hooks; derived,
+## not saved; null: every number stays the data's).
+var skill_book: SkillBook = null
 var _slots: Dictionary = {}       # slot -> state (see _new_state)
 var command_log: Array = []       # {slot, op, args, ok, error}
 
@@ -92,8 +95,13 @@ func cap_for(slot: int) -> int:
 	if slot_cap_fn.is_valid():
 		var v: Variant = slot_cap_fn.call(slot)
 		if (v is int or v is float) and not (v is bool):
-			cap = mini(cap, maxi(rank_floor(), int(v)))
+			cap = mini(cap, maxi(rank_floor(), int(v)) + int(sk_fx(slot, "leadership.band_cap_add", "band", 0.0)))  # cloud SK
 	return cap
+
+
+## Cloud SK: a leadership key's value for `slot` (`ident` without a book).
+func sk_fx(slot: int, key: String, scope: String, ident: float) -> float:
+	return skill_book.fx(slot, key, scope) if skill_book != null and skill_book.has_slot(slot) else ident
 
 
 static func rank_floor() -> int:
@@ -196,7 +204,7 @@ func is_routed(slot: int) -> bool:
 
 func morale_shock(slot: int, kind: String) -> Dictionary:
 	ensure_slot(slot)
-	var r := retinue.apply_morale_shock(slot, kind)
+	var r := retinue.apply_morale_shock(slot, kind, roundi(1000.0 * sk_fx(slot, "leadership.shock_mult", "band", 1.0)))  # cloud SK
 	if bool(r.get("ok", false)) and String(r.get("state_before", "")) != String(r.get("state_after", "")):
 		morale_changed.emit(slot, String(r["state_after"]), int(r["morale_after"]))
 	return r
@@ -286,7 +294,7 @@ func _order(slot: int, order: String, at: Variant, yaw: float, now: float) -> Di
 	if form != "":
 		retinue.set_formation(slot, form)
 	var rallied := false
-	if order == "fall_back" and is_routed(slot) and now - float(st["rally_t"]) >= float(WarBandData.morale().get("rally_cooldown_s", 10.0)):
+	if (order == "fall_back" or sk_fx(slot, "leadership.rally_any", "band", 0.0) >= 1.0) and is_routed(slot) and now - float(st["rally_t"]) >= float(WarBandData.morale().get("rally_cooldown_s", 10.0)):
 		st["rally_t"] = now
 		morale_restore(slot, String(WarBandData.morale().get("rally", "rally_horn")))
 		rallied = not is_routed(slot)
@@ -333,7 +341,7 @@ func _hire(slot: int, kind: String) -> Dictionary:
 	var cap := cap_for(slot)
 	if living(slot).size() >= cap:
 		return {"ok": false, "error": "full", "cap": cap, "line": WarBandData.caption("full") % cap}
-	var cost := int(kd.get("cost_cp", 40))
+	var cost := hire_cost(slot, kd)
 	var have: int = int(purse_coin_fn.call(slot)) if purse_coin_fn.is_valid() else -1
 	if have < cost:
 		return {"ok": false, "error": "short", "cost": cost, "purse": have}
@@ -342,7 +350,7 @@ func _hire(slot: int, kind: String) -> Dictionary:
 	var num := int(st["next_num"])
 	var nm := WarBandData.retainer_name(world_seed, slot, num)
 	var m := _make_member(slot, "retainer", kd, {"name": nm, "kind": kind})
-	m["wage_cp"] = wage_for_kind(kd)
+	m["wage_cp"] = wage_for_kind(kd, slot)
 	m["owed_cp"] = 0
 	m["unpaid_days"] = 0
 	if int(st.get("wage_day", -1)) < 0 and today_fn.is_valid():
@@ -419,8 +427,17 @@ func contract_price_mult() -> float:
 	return clampf(float(SellswordContract.doc().get("price_mult", 1.0)), 0.0, 10.0)
 
 
-func wage_for_kind(kd: Dictionary) -> int:
-	return maxi(0, roundi(float(kd.get("wage_cp_day", 0)) * wage_mult()))
+## The daily wage a retainer of kind `kd` agrees to; with `slot`, the slot's leadership perk (cloud SK) lowers it.
+func wage_for_kind(kd: Dictionary, slot: int = -1) -> int:
+	var lead := sk_fx(slot, "leadership.wage_mult", "band", 1.0) if slot >= 0 else 1.0
+	return maxi(0, roundi(float(kd.get("wage_cp_day", 0)) * wage_mult() * lead))
+
+
+## Cloud SK: what hiring a retainer of kind `kd` costs `slot` (the data's price x the slot's leadership perk).
+func hire_cost(slot: int, kd: Dictionary) -> int:
+	var base := int(kd.get("cost_cp", 40))
+	var m := sk_fx(slot, "leadership.hire_mult", "self", 1.0)
+	return base if m >= 1.0 else maxi(1, roundi(float(base) * m))
 
 
 func wages_per_day(slot: int) -> int:

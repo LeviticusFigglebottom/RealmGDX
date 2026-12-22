@@ -682,6 +682,7 @@ func _register_session_subsystems() -> void:
 	ValleySiege.register(self)  # a Chronicle siege of the walked town (TRVL, valley_siege)
 	ValleyCourt.register(self)  # W lord play: the town's court (CRIM, valley_court)
 	ValleyRankVerbs.register(self)  # P5: rank verbs in the valley (PLYR, rank_verbs)
+	SkillBook.of(self)  # cloud SK: skill trees (PLYR, skill_book)
 	ValleySkillLessons.register(self)  # B2 skills: the drill-master's paid lessons (PLYR, skill_lessons)
 	ValleyCouncil.register(self)  # B2 cloud X factions: the hall's council, its sittings and effects (PROG, faction_council)
 	ValleyLaw.register(self)  # cloud X B2 law: sentence, held goods, bounties' crimes, fence job (PLYR, valley_law)

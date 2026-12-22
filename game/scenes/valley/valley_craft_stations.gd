@@ -164,7 +164,7 @@ func choices(station: String) -> Array:
 	if mode == "simple":
 		var r0: Dictionary = (StationCraft.RECIPES[station] as Array)[0]
 		var m0: Dictionary = (StationCraft.MATERIALS[station] as Array)[0]
-		var need0 := StationCraft.needs(station, String(r0["id"]), String(m0["id"]))
+		var need0 := StationCraft.forge_need(sess, slot, station, StationCraft.needs(station, String(r0["id"]), String(m0["id"])))  # cloud SK
 		var short0 := sc.shortfall(sess, slot, need0)
 		out.append({"id": "make", "text": "%s %s" % [_verb(station), String(r0["label"])], "hint": "Takes " + needs_text(need0)
 			+ ("" if short0.is_empty() else " (you are short)"), "enabled": short0.is_empty()})
@@ -174,7 +174,7 @@ func choices(station: String) -> Array:
 		out.append({"id": "cycle:material", "text": "From: %s" % String(m["label"]), "hint": "What it is made of changes its quality and worth"})
 		if mode == "standard":
 			out.append({"id": "cycle:process", "text": "Work: %s" % String(p["label"]), "hint": "How you work it"})
-		var need := StationCraft.needs(station, String(pk["recipe"]), String(pk["material"]))
+		var need := StationCraft.forge_need(sess, slot, station, StationCraft.needs(station, String(pk["recipe"]), String(pk["material"])))  # cloud SK
 		var short := sc.shortfall(sess, slot, need)
 		out.append({"id": "make" if mode == "standard" else "deep:begin", "text": ("%s it" % _verb(station)) if mode == "standard" else "Start the work by hand",
 			"hint": "Takes " + needs_text(need) + ("" if short.is_empty() else " (you are short)"), "enabled": short.is_empty()})
@@ -185,8 +185,8 @@ func choices(station: String) -> Array:
 	if best != null:
 		var q := sc.quote(sess, slot, station, best)
 		out.append({"id": "sell", "text": "Sell %s your %s (%d copper)" % [String(StationCraft.STATION_SPECS[station]["buyer"]), best.display_name, int(q["price"])],
-			"hint": "Fair worth %d; the town pays x%.2f; %d sold here today of %d" % [int(q["fair"]), float(q["town"]) * float(q["glut_factor"]), int(q["sold_today"]), StationCraft.SALES_PER_DAY],
-			"enabled": int(q["sold_today"]) < StationCraft.SALES_PER_DAY and int(q["price"]) <= int(q["purse_left"])})
+			"hint": "Fair worth %d; the town pays x%.2f; %d sold here today of %d" % [int(q["fair"]), float(q["town"]) * float(q["glut_factor"]), int(q["sold_today"]), int(q.get("sales_cap", StationCraft.SALES_PER_DAY))],
+			"enabled": int(q["sold_today"]) < int(q.get("sales_cap", StationCraft.SALES_PER_DAY)) and int(q["price"]) <= int(q["purse_left"])})
 	for md: String in StationCraft.MODES:
 		if md != mode:
 			out.append({"id": "mode:" + md, "text": {"simple": "Keep it simple", "standard": "Choose the recipe and materials", "deep": "Work it by hand"}[md],
