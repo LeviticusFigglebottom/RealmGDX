@@ -737,6 +737,26 @@ func ask(s: int, snap: Dictionary) -> String:
 	return String(sl.get("lead", ""))
 
 
+## Asked again while the lead named last still stands untouched, she names another instead: that lead goes back among those
+## not offered yet (nothing is refused), and comes round again after the others. `_named` and `_passed` are of the evening, not of
+## the save: after a load the first question names the standing lead once more.
+var _named: Dictionary = {}              # slot -> the lead named last
+var _passed: Dictionary = {}             # slot -> [leads named and left aside], until all have been
+
+
+func ask_again(s: int, snap: Dictionary) -> String:
+	var sl := _slot(s)
+	var cur := String(sl.get("lead", ""))
+	if not snap.is_empty() and cur != "" and String(_named.get(s, "")) == cur and String(run_of(s, cur).get("state", "")) == "lead":
+		var passed: Array = _passed.get(s, [])
+		passed.append(cur)
+		_passed[s] = passed
+		runs(s).erase(cur)
+		sl["lead"] = ""
+	_named[s] = ask(s, snap)
+	return String(_named[s])
+
+
 ## The named spans of the day a stage may keep ("hours": "night"): stories.json "hours" {from, to, when}; to < from
 ## wraps midnight.
 static func hours_spans() -> Dictionary:
@@ -937,7 +957,7 @@ func _offer_lead(snap: Dictionary, s: int, d: int) -> void:
 	var best := ""
 	var best_p := 1 << 30
 	for lid: String in line_ids():
-		if not run_of(s, lid).is_empty():
+		if not run_of(s, lid).is_empty() or lid in (_passed.get(s, []) as Array):
 			continue
 		var def := line(lid)
 		if not requires_met(snap, def):
@@ -948,6 +968,10 @@ func _offer_lead(snap: Dictionary, s: int, d: int) -> void:
 		if p < best_p:
 			best_p = p
 			best = lid
+	if best == "" and not (_passed.get(s, []) as Array).is_empty():
+		_passed.erase(s)                 # all have been named: the first of them comes round again
+		_offer_lead(snap, s, d)
+		return
 	if best == "":
 		return
 	var def := line(best)

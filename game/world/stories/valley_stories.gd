@@ -228,7 +228,7 @@ func _wayfind(lv: Node, e: StoryEngine, slot: int) -> void:
 		var words := StoryEngine.word("pin.lead" if state == "lead" else "pin.meet", {"who": String(j["who"]), "title": String(j["title"]),
 			"when": pin_when(e, e.run_of(slot, line_id)) if state == "active" else ""})
 		var m := mk.mark_of(slot, id)
-		if m.is_empty() or String(m.get("words", "")) != words or (m.get("pos", []) as Array) != [roundi(where.x), roundi(where.z)]:
+		if m.is_empty() or String(m.get("state", "")) == "faded" or String(m.get("words", "")) != words or (m.get("pos", []) as Array) != [roundi(where.x), roundi(where.z)]:
 			mk.mark(slot, {"id": id, "kind": "story", "pos": where, "words": words, "source": NAME, "state": "known", "tick": tick})
 		if state == "lead":
 			lead_point = where
@@ -563,7 +563,7 @@ static func talk_choice(talk: Object, choice: String) -> Dictionary:
 	var c: Dictionary = DialogueContext.build(talk.call(&"_store"), npc, pid, svc.call(&"memory", pid), svc.call(&"overrides_for", pid))
 	var sess: Dictionary = (svc.get(&"sessions") as Dictionary).get("%d:%d" % [pid, npc], {})
 	return {"npc": npc, "player": pid, "speaker": talk.call(&"_giver_name", npc), "lines": [{"who": npc, "text": said, "kind": "request"}],
-		"menu": svc.call(&"_menu", pid, npc, c, sess), "closed": false, "outcome": "stories_ask"}
+		"menu": _with_ask(svc.call(&"_menu", pid, npc, c, sess), true), "closed": false, "outcome": "stories_ask"}
 
 
 # The innkeeper keeps her bar inside the Flagon in the evening (InnEvening, a scene of its own; the valley waits parked
@@ -590,7 +590,8 @@ static func inn_decorate(inn: Node, resp: Dictionary) -> Dictionary:
 	return out
 
 
-static func _with_ask(menu_in: Array) -> Array:
+## `again`: she has just named one; the row now asks for another (StoryEngine.ask_again).
+static func _with_ask(menu_in: Array, again := false) -> Array:
 	var menu := menu_in.duplicate()
 	var at := menu.size()
 	for i in menu.size():
@@ -600,7 +601,7 @@ static func _with_ask(menu_in: Array) -> Array:
 		if id == "farewell":
 			at = i
 			break
-	menu.insert(at, {"id": ASK_ID, "label": StoryEngine.word("ask.label")})
+	menu.insert(at, {"id": ASK_ID, "label": StoryEngine.word("ask.label_again" if again else "ask.label")})
 	return menu
 
 
@@ -612,6 +613,7 @@ static func inn_answer(inn: Node, npc: int) -> Dictionary:
 	var out := _inn_said.duplicate()
 	if vs is ValleyStories:
 		out["lines"] = [{"who": npc, "text": (vs as ValleyStories).ask(lv), "kind": "request"}]
+		out["menu"] = _with_ask(out.get("menu", []), true)
 	return out
 
 
@@ -623,7 +625,13 @@ func ask(lv: Node) -> String:
 		return StoryEngine.word("ask.none")
 	var slot := int(lv.get(&"local_slot"))
 	e.join(slot)
-	var lid := e.ask(slot, snapshot(lv.get(&"session")))
+	var was := String(e.slots[slot].get("lead", ""))
+	var lid := e.ask_again(slot, snapshot(lv.get(&"session")))
+	var other := was != "" and lid != was
+	if other and lv.get(&"session") != null:             # the one he left aside: its mark on the map fades
+		var mk := MapKnowledge.of(lv.get(&"session"))
+		if not mk.mark_of(slot, "story:" + was).is_empty():
+			mk.confirm(slot, "story:" + was, "faded", "", e.day * StoryEngine.TICKS_PER_DAY)
 	sync(lv)
 	var run := e.run_of(slot, lid)
 	if lid == "" or run.is_empty():
@@ -631,7 +639,7 @@ func ask(lv: Node) -> String:
 	var st := e.stage_of(run)
 	var who := String(((run["cast"] as Dictionary).get(String(st.get("who", "")), {}) as Dictionary).get("name", ""))
 	var where := StoryEngine.where_of(st)
-	return StoryEngine.word("ask.lead", {"who": who, "where": where.left(1).to_upper() + where.substr(1)})
+	return StoryEngine.word("ask.other" if other else "ask.lead", {"who": who, "where": where.left(1).to_upper() + where.substr(1)})
 
 
 # ------------------------------------------------------------------ effects on the world

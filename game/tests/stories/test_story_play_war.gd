@@ -5,8 +5,8 @@ extends SceneTree
 ## the camera turned (no teleport, no stepping); E through Input.parse_input_event; a card's buttons pressed; time
 ## passed by sleeping at the Flagon (E on its forecourt); one quick save and load (F5, F9) in the middle.
 ## Autosaves stay on, as they are by default (each held a gigabyte until 2026-12-22; docs/SAVES.md).
-## The player wants the war: he walks into the Flagon and asks Marta "Anyone need a hand?", turns the other stories'
-## leads down on their cards, and asks again until the war's is told; at the yard he signs the roll,
+## The player wants the war: he walks into the Flagon and asks Marta "Anyone need a hand?", and again until
+## the war's lead is told; at the yard he signs the roll,
 ## drills, marches, holds the line, and at a siege (outside their wall, or behind our granary) he sells the hour
 ## or the gate: he changes sides.
 ##   PW0  New Journey by its buttons reaches the valley

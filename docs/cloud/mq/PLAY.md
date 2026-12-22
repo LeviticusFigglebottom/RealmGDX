@@ -66,6 +66,7 @@ days, the war's lead never found; exit 5).
 | G16 | every line, the guided road still on | the day and hour of a meeting come and nothing says so: the goal line keeps the road's errand through the whole line, only the pin on the map changes | told once when it falls due: "The Wild: Goodman Tull is waiting for you now: the wheat terraces." (`_tell_when_due`). The goal line itself is Z's rule: see Open |
 | G17 | war, camp | "They say the the Empire of Caeliabrook lot eat worse": a realm's name brings its own article | six sentences reworded, both themes; the validator refuses an article before a realm (SL4l) |
 | G19 | the wild, after the den | the den in the hills: "Look for Hab Stonecutter." A place spoke | a place says nothing: "Next is Hab Stonecutter. The quarry road." (`next_words`) |
+| G20 | asking for a line he has heard of | Marta names one lead and repeats it; to hear another he walks to that one and says no, four times before The Faith, five before The Wild, and what he refused is gone for good | asked again she names somebody else ("Not that one? ..."), each once before the first comes round; nothing is refused (`StoryEngine.ask_again`, SH6) |
 | G18 | guilds, the lock-up | Maud of Elaemere: "I'm not a bad man." | "I'm not wicked. I'm tired." |
 
 The rest at the Flagon is offered 2.4 m out of the door since N's part (the old spot at 5 m offers nothing): the
@@ -85,8 +86,7 @@ One way through each, so one set of choices each; the bots walk the rest by the 
 | What You Left Behind, `named` | yes (played in the second pass) | yes: the collector's 60 or the hunter | not played by keys |
 | The Wild, `covenant` (14 meetings, five leads turned down first included, 10 nights) | yes; the one meeting with nobody in it (the den at dusk) is clear on the pin and by its prompt, "Stand still among the stones" | yes: each side costs another, and the rules leave everybody with less | the farmer and the woodcutter argue whether it is a tree or a bush, over the very rule you wrote |
 
-**What is still dull.** To hear of a line he wants, a player asks Marta again and again and says no to the others in the same order; four refusals before The Faith, five before The Wild.
-The meetings are talk: only the war puts a fight in the way. The nights between are slept through, with a shift at the smithy for the room.
+**What is still dull.** The meetings are talk: only the war puts a fight in the way. The nights between are slept through, with a shift at the smithy for the room.
 
 ## What changed, by file (lines)
 

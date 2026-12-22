@@ -1,8 +1,8 @@
 extends SceneTree
 ## Cloud MQ play, PL: one great line played as a player plays it, from New Journey to an ending and to its echo a week
 ## later, by keys and clicks only (story_play_lib.gd: every target is read off the screen, walking by held keys, E, the
-## cards' buttons pressed). Asked for at the Flagon: he walks in, asks Marta "Anyone need a hand?", and says no to the
-## other stories' leads on their cards until this line's lead is told. Autosaves stay on, as they are by default.
+## cards' buttons pressed). Asked for at the Flagon: he walks in and asks Marta "Anyone need a hand?", and again, until the
+## matter he is after is on his map. Autosaves stay on, as they are by default.
 ## Not run by itself: test_story_play_<line>.gd extends it and says what he wants.
 ##   P0  New Journey by its buttons reaches the valley
 ##   P1  the line's lead is asked for at the Flagon, found by its pin; he takes it up

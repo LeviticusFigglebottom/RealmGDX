@@ -770,11 +770,19 @@ func play_line(line_id: String, title: String, want: Array, avoid: Array, max_it
 			# the goal line says "or ask at the Flagon": he asks the innkeeper for work; if she has nothing, a night
 			if asks < max_asks:
 				asks += 1
-				if (await ask_innkeeper()).contains("asking after"):
+				if _named_somebody(await ask_innkeeper(title)):
 					continue
 			sleeps += 1
 			await sleep_flagon("(nothing on screen to follow)")
 			continue
+		if String(t.get("why", "")).begins_with("another story's lead") and asks < max_asks:
+			asks += 1                        # not the matter he is after: he asks Marta who else, instead of walking there to say no
+			await ask_innkeeper(title)
+			if not lead_named(title).is_empty():
+				continue
+			t = read_target_for(title)
+			if t.is_empty():
+				continue
 		await close_all()
 		var g0 := goal()
 		if not g0.begins_with(title) and String(t["label"]).get_slice(" (", 0).contains(", "):
@@ -945,7 +953,7 @@ func work_forge() -> int:
 ## "Anyone need a hand?" at the innkeeper (the first hour's way in, MQ night), as the goal line has it ("or ask at the
 ## Flagon"): in through the Flagon's open door by W, over to Marta at her bar, E when the HUD names her, the row clicked,
 ## her answer read, "Farewell" clicked, and back out by the door. Returns what she said ("" when the talk did not open).
-func ask_innkeeper() -> String:
+func ask_innkeeper(title := "") -> String:
 	var said := ""
 	await close_all()
 	var e := FlagonDoor.of(v).entry()
@@ -979,13 +987,16 @@ func ask_innkeeper() -> String:
 	var clicked := false
 	if panel != null and bool(panel.get(&"visible")):
 		var before := screen_words(panel)
-		for b: Button in panel.call(&"choice_buttons"):
-			if String(b.get_meta(&"choice_id", "")) == ValleyStories.ASK_ID and not b.disabled:
-				keys_used["click"] = int(keys_used.get("click", 0)) + 1
-				b.pressed.emit()                       # "Anyone need a hand?", clicked
-				clicked = true
+		for again in 8:                                # asked again she names somebody else, until it is the matter he came for
+			for b: Button in panel.call(&"choice_buttons"):
+				if String(b.get_meta(&"choice_id", "")) == ValleyStories.ASK_ID and not b.disabled:
+					keys_used["click"] = int(keys_used.get("click", 0)) + 1
+					b.pressed.emit()                   # "Anyone need a hand?", clicked
+					clicked = true
+					break
+			await frames(20)
+			if title == "" or not clicked or not lead_named(title).is_empty():
 				break
-		await frames(20)
 		var after := screen_words(panel)
 		for w: String in after.split(" | "):
 			if not before.contains(w) and not w.begins_with("["):
@@ -1020,6 +1031,18 @@ func ask_innkeeper() -> String:
 	step("out by the Flagon's door", "in the valley %s" % str(back != null))
 	await idle(1.5)
 	return said
+
+
+static func _named_somebody(said: String) -> bool:
+	return said.contains("asking after") or said.contains("was asking too")
+
+
+## The map's pin for a lead of `title`, {} when nobody has one for him: read off the parked valley's map while he is inside.
+func lead_named(title: String) -> Dictionary:
+	for p: Dictionary in pins():
+		if String(p["label"]).contains("asks for you") and String(p["label"]).ends_with("(%s)" % title):
+			return p
+	return {}
 
 
 func _face_in(pc: PlayerController, to: Vector3) -> void:

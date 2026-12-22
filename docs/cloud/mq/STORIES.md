@@ -28,6 +28,8 @@ songs; each slot's section its runs). Tests: `game/tests/stories/`.
    `stories:ask`, `StoryEngine.ask`) ends the quiet and offers a lead at once (past `LEAD_GAP_DAYS`, never past
    `MAX_ACTIVE`); the innkeeper names who and where. The slot's `quiet_until` and `asked` are saved; a save from
    before this rule has no quiet hour.
+   Asked again while that lead stands untouched, she names another, each once before the first comes round (`ask_again`); nothing
+   is refused by it, and the one left aside goes off the map.
 6. **Waits and clocks.** `wait_days` holds a meeting back (a march, a week in camp). A `clock` moves the story on
    without the player after so many days, to a worse stage, never to a dead end: failure goes on.
 7. **The living world answers.** Every day each run checks its cast: a dead cast person is recast by the same rule

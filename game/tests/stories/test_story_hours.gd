@@ -13,6 +13,7 @@ extends SceneTree
 ##   SH4  the first hour: from New Journey's first minute, hour by hour, no lead but "Your own past" and no story
 ##        notice, rumour, proclamation, song or pin; after the hour a lead comes (planted: a slot without the quiet
 ##        hour offers another lead at once, and the check catches it)
+##   SH6  asking again: she names another lead, each once before the first comes round, and none has to be refused
 ##   SH5  asking: "Anyone need a hand?" at the innkeeper (the talk row, not at a farmer: planted) ends the quiet and
 ##        names who and where; the flag survives a save and reload; at MAX_ACTIVE nothing is offered (planted)
 ##   godot --headless --path game --script res://tests/stories/test_story_hours.gd   (exit = failures)
@@ -283,6 +284,40 @@ func _run() -> void:
 	_gate("SH5", row_ok and farmer_none and ask_ok and kept and none == "",
 		"'Anyone need a hand?' at the innkeeper (not a farmer: planted) ends the quiet and names who and where; kept through a save; nothing at MAX_ACTIVE (planted)",
 		"row=%s farmer_none=%s quiet_before=%s lead=%s said=%s kept=%s full=%s" % [row_ok, farmer_none, quiet_before, lid, said, kept, none])
+
+	# ---- SH6 asked again
+	var h := StoryEngine.new()
+	h.join(0)
+	var snap6 := _at(snap, d0 + 2, 19 * 60)
+	h.advance(snap6)
+	var named: Array[String] = []
+	for i in 12:
+		named.append(h.ask_again(0, snap6))
+	var round_n := named.find(named[0], 1)
+	var each := {}
+	for l: String in named.slice(0, maxi(round_n, 0)):
+		each[l] = true
+	var untouched := true
+	for l: String in h.runs(0).keys():
+		untouched = untouched and String((h.runs(0)[l] as Dictionary)["state"]) == "lead"
+	var taken := String(h.slots[0]["lead"])
+	var yes := ""
+	for c: Dictionary in h.stage_of(h.run_of(0, taken)).get("choices", []):
+		if yes == "" and not (String(c["id"]) in ["later", "no", "refuse", "wait"]) and not bool(c.get("stay", false)):
+			yes = String(c["id"])
+	var took := bool(h.choose(0, taken, yes, {"purse": 9999}).get("ok", false))
+	var after_yes: Array[String] = [h.ask_again(0, snap6), h.ask_again(0, snap6), h.ask_again(0, snap6)]
+	var twice := StoryEngine.new()
+	twice.join(0)
+	twice.advance(snap6)
+	_gate("SH6", round_n >= 3 and each.size() == round_n and h.runs(0).size() == 2 and untouched and took and not (taken in after_yes) and after_yes[0] != after_yes[1]
+		and String(h.run_of(0, taken)["state"]) == "active" and twice.ask(0, snap6) == twice.ask(0, snap6),
+		"asked again she names another, each once before the first comes round; nothing is refused, what he took up stays; planted: the plain question repeats itself",
+		"%s round=%d taken=%s(%s) after=%s runs=%d" % [str(named), round_n, taken, yes, str(after_yes), h.runs(0).size()])
+	var rows := ValleyStories._with_ask([{"id": "topic:self"}, {"id": "farewell"}], true)
+	var twice_row := ValleyStories._with_ask(rows, true)
+	_gate("SH7", rows.size() == 3 and String((rows[1] as Dictionary)["id"]) == ValleyStories.ASK_ID and String((rows[1] as Dictionary)["label"]) == "Anyone else?" and twice_row.size() == 3,
+		"her answer keeps the question on the talk, worded for another", rows)
 	host.queue_free()
 	_end(s)
 

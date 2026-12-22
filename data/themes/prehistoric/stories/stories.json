@@ -280,7 +280,9 @@
   },
   "ask": {
     "label": "Anyone need a hand?",
+    "label_again": "Anyone else?",
     "lead": "{who} came by the fire asking after someone with strong arms. {where}, if you want it.",
+    "other": "Not that one? {who} came by as well. {where}, if you want it.",
     "busy": "Your hands are full already. Finish one thing before you pick up another.",
     "none": "Nobody's asked. The camp is quiet for once. Ask me again in a sleep or two."
   }

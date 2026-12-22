@@ -46,7 +46,9 @@
   },
   "ask": {
     "label": "Anyone need a hand?",
+    "label_again": "Anyone else?",
     "lead": "{who} was in here asking after someone handy. {where}, if you want it.",
+    "other": "Not that one? {who} was asking too. {where}, if you want it.",
     "busy": "You've your hands full already, by the look of you. Finish something first.",
     "none": "Nothing I've heard of. Quiet, for once. Ask me again in a day or two."
   },
