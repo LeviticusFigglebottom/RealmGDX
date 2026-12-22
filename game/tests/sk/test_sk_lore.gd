@@ -13,7 +13,9 @@ extends SceneTree
 ##   LORE3  mysteries: Tide (not on a hybrid's bar: readied by the spell key) cast the same way raises mysteries'
 ##          XP; its Will cost; Will's comeback rate
 ##          after a run of casts (no perk)
-##   LORE4  stewardship: forge shifts earn the price; Eastgate Cottage bought at its door, a furnishing set and a lodger
+##   LORE4  stewardship: the day's forge shift; then (the one top-up: one shift a day cannot earn a house on the first
+##          day, so the purse is raised once to the price, a set and a margin) Eastgate Cottage bought at its door, a
+##          furnishing set and a lodger
 ##          (the home card's buttons) raise stewardship's XP; the lodger's rent (no perk)
 ##   LORE5  (levels seeded to 25 to save time) sleeping at home (the card's rest) opens the choice card, which offers a
 ##          waiting lore tier
@@ -366,10 +368,15 @@ func _run() -> void:
 	var bid := int(east.get("bid", 0))
 	var forge: Vector3 = v.world.smithy_pos
 	await LJ.walk_to(self, v, forge, 4.5)
-	var shifts := 0
-	while homes.purse_of(slot) < 200 + 60 and shifts < 14:
-		await _use(v)
-		shifts += 1
+	var p_shift := homes.purse_of(slot)
+	await _use(v)                             # the day's one forge shift (audit 1 item 4: a shift takes its hours)
+	var shifts := 1 if homes.purse_of(slot) > p_shift else 0
+	# The purse is topped up once to the house's price, a furnishing set and a margin (said in the header): one shift a
+	# day cannot earn 200 on the first day, and a week of shifts and nights is out of this test's time.
+	var topped := maxi(0, 200 + 30 + 30 - homes.purse_of(slot))
+	if topped > 0:
+		v.session.surfaces.credit_coin(slot, topped)
+		v.session.purse.reconcile(slot)
 	var xd := _xp(v)
 	await _go_door(v, east)
 	await _use(v)
@@ -383,7 +390,7 @@ func _run() -> void:
 	var furnish0 := ValleyHomes.furnish_price_for(LoreSk.book(v.session), slot)
 	_gate("LORE4", homes.owner_of(bid) == slot and homes.sets_of(slot, bid) == 1 and String(homes.home_state(slot, bid).get("lodger", "")) != ""
 		and float(xe["stewardship"]) > float(xd["stewardship"]), "a house bought, furnished and let raises stewardship",
-		"shifts %d owner %d sets %d rent %d xp %.1f -> %.1f" % [shifts, homes.owner_of(bid), homes.sets_of(slot, bid), rent0,
+		"shifts %d (purse topped up by %d) owner %d sets %d rent %d xp %.1f -> %.1f" % [shifts, topped, homes.owner_of(bid), homes.sets_of(slot, bid), rent0,
 			float(xd["stewardship"]), float(xe["stewardship"])])
 
 	# ---- LORE5: (seeded to 25) a rest opens the card.
