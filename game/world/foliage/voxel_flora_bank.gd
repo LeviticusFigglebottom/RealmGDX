@@ -6,6 +6,7 @@ extends RefCounted
 ## voxels, never single columns (the ground_confetti gate).
 
 const Kit := preload("res://world/grammar/voxel_mesh_kit.gd")
+const Fine := preload("res://world/nature/fine_flora.gd")
 const S := 1.0 / 16.0
 const RegionFloraT := preload("res://world/region/region_flora.gd")
 
@@ -40,6 +41,23 @@ const FAR_SUFFIX := "@far"      # trees also get a 1/4 m mesh for regions far fr
 ## clearance (30 voxels) is a real 2.55 m and the hero walks under every bough.
 const TREE_SCALE := 1.36
 const SOLID: Array[String] = ["oak_a", "oak_b", "birch_a", "pine_a", "pine_b", "thicket", "rocks", "deadfall"]
+
+## Belorgard's shared variants as fine shaped meshes (world/nature/fine_flora.gd): form, palette groups, numbers.
+const FINE_SPECS := {
+	"oak_a": {"form": "oak", "tree": true, "seed": 5, "groups": {"bark": "bark", "leaf": "oakleaf"}, "p": {"height": 62, "crown": 25, "limbs": 5, "girth": 0.20, "kink": 0.5, "flat": 0.70}},
+	"oak_b": {"form": "oak", "tree": true, "seed": 23, "groups": {"bark": "bark", "leaf": "oakleaf"}, "p": {"height": 72, "crown": 22, "limbs": 4, "girth": 0.17, "tall": 1.15}},
+	"birch_a": {"form": "birch", "tree": true, "seed": 9, "groups": {"bark": "birch", "mark": "bark", "leaf": "birchleaf"}, "p": {"height": 92, "marks": 24}},
+	"pine_a": {"form": "pine", "tree": true, "seed": 3, "groups": {"bark": "pinebark", "needle": "pine"}, "p": {"height": 122, "width": 21, "tiers": 10, "droop": 1.4}},
+	"pine_b": {"form": "pine", "tree": true, "seed": 17, "groups": {"bark": "pinebark", "needle": "pine"}, "p": {"height": 98, "width": 24, "tiers": 8, "droop": 1.0}},
+	"thicket": {"form": "thicket", "seed": 31, "groups": {"leaf": "bush", "twig": "bark", "flower": "flower"}, "p": {"mounds": 4, "r": 9, "flat": 0.85, "bloom": 0.05}},
+	"rocks": {"form": "rocks", "seed": 37, "groups": {"stone": "stone", "cap": "moss", "fern": "fern"}, "p": {"stones": 4, "r": 10, "cap": 0.6, "ferns": 2}},
+	"deadfall": {"form": "deadfall", "seed": 41, "groups": {"bark": "bark", "wood": "plank", "fern": "fern", "cap": "capbrown"}, "p": {"length": 2.7, "girth": 0.24}},
+}
+
+
+static func fine_spec(v: String) -> Dictionary:
+	return FINE_SPECS.get(v, {})
+
 
 var arrays := {}        # name -> mesh arrays
 var voxels := {}        # name -> PackedInt32Array [dx, dy, dz, id, ...] from the pivot, for 1/16 m variants (gate dumps)
@@ -88,10 +106,13 @@ func finish(mat: Material) -> void:
 		var res: Array = _out[i]
 		arrays[_names[i]] = res[0]
 		if String(_names[i]) in SOLID:
-			boxes[_names[i]] = boxes_of(res[0], 5)
+			boxes[_names[i]] = Fine.boxes(res[0], String(_names[i]) in TREES) if res.size() > 2 else boxes_of(res[0], 5)
 		meshes[_names[i]] = Kit.to_mesh(res[0], mat)
 		if res.size() > 1:
 			voxels[_names[i]] = res[1]
+		if res.size() > 2:
+			arrays[String(_names[i]) + "@near"] = res[2]
+			meshes[String(_names[i]) + "@near"] = Kit.to_mesh(res[2], mat)
 	_out = []
 	_names = []
 	build_ms = Time.get_ticks_msec() - _t0
@@ -145,16 +166,29 @@ func is_tree(v: String) -> bool:
 func far_key(v: String) -> String:
 	if region == null:
 		return v
-	var k := String((region.get(&"data") as Dictionary).get("far_as", {}).get(v, v))
+	var fa: Variant = ((region.get(&"data") as Dictionary).get("far_as", {}) as Dictionary).get(v, v)
+	var k := String((fa as Array)[0]) if fa is Array else String(fa)
 	return k if meshes.has(k + FAR_SUFFIX) or (region.get(&"meshes") as Dictionary).has(k + FAR_SUFFIX) else v
+
+
+## How much larger or smaller than its own mesh the look-alike draws `v` (data `far_as`; the voxel meshes: as it is).
+func far_scale(v: String) -> float:
+	if region == null or not Fine.on() or far_key(v) == v:
+		return 1.0
+	var fa: Variant = ((region.get(&"data") as Dictionary).get("far_as", {}) as Dictionary).get(v, v)
+	return float((fa as Array)[1]) if fa is Array else 1.0
 
 
 func mesh_of(v: String) -> Mesh:
 	return meshes[v] if meshes.has(v) else (region.get(&"meshes") as Dictionary).get(v) as Mesh
 
 
-## The mesh a shadow set draws: the variant without its glow surface, when it has one.
+## The mesh a shadow set draws: the near mesh of a fine plant, else the variant without its glow surface.
 func shadow_mesh_of(v: String) -> Mesh:
+	if meshes.has(v + "@near"):
+		return meshes[v + "@near"]
+	if region != null and (region.get(&"meshes") as Dictionary).has(v + "@near"):
+		return (region.get(&"meshes") as Dictionary)[v + "@near"]
 	if region != null and (region.get(&"meshes") as Dictionary).has(v + "@shadow"):
 		return (region.get(&"meshes") as Dictionary)[v + "@shadow"]
 	return mesh_of(v)
@@ -181,8 +215,19 @@ func boxes_for(v: String) -> Array:
 	return (region.get(&"boxes") as Dictionary).get(v, []) as Array if region != null else []
 
 
+## [arrays] of a shared variant as a fine mesh; a tree's near mesh rides along under its own name (finish()).
+func _fine_variant(v: String, far: bool) -> Array:
+	var fs: RefCounted = load("res://world/foliage/biome_flora_set.gd").new()
+	var lv: Array = fs.call(&"fine_levels", v)
+	if far:
+		return [lv[2]["arrays"]]
+	return [lv[1]["arrays"], PackedInt32Array(), lv[0]["arrays"]]
+
+
 func _build_variant(vname: String) -> Array:
 	var far := vname.ends_with(FAR_SUFFIX)
+	if Fine.on() and FINE_SPECS.has(vname.trim_suffix(FAR_SUFFIX)):
+		return _fine_variant(vname.trim_suffix(FAR_SUFFIX), far)
 	var spec: Dictionary = SPECS[vname.trim_suffix(FAR_SUFFIX)]
 	var kind := String(spec.kind)
 	var sd := int(spec.seed)

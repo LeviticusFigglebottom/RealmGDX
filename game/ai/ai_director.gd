@@ -123,6 +123,13 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 		poi_people = PoiPeopleView.new()
 		add_child(poi_people)
 		poi_people.setup(world, des, common)
+	var carpet: Variant = world.get(&"ground_carpet") if world != null else null
+	if carpet is GroundCarpet:
+		(carpet as GroundCarpet).weather_fn = _fauna_weather
+	var nv: Variant = world.get(&"nature_voice") if world != null else null
+	if nv is NatureVoice:
+		(nv as NatureVoice).bank_fn = func() -> SoundBank: return valley.get(&"sound_bank") as SoundBank if valley != null and is_instance_valid(valley) else null
+		(nv as NatureVoice).carpet = carpet as GroundCarpet
 	var rlook: Variant = (reg as Object).get(&"look") if reg is Object and is_instance_valid(reg) else null
 	if des is RegionDesign and rlook is RegionBiomeLook and bool(opts.get("ai_region_fauna", true)):
 		var rf := RegionFauna.new()

@@ -73,6 +73,8 @@ var legacy_no_collision := false     # Negative control: omit collision to prove
 var landscape: ValleyLandscapeBuilder
 var water_level: float = _LandscapeBuilderT.WATER_LEVEL
 var world_bounds: Rect2 = _LandscapeBuilderT.WORLD_BOUNDS
+var ground_carpet: GroundCarpet = null   # the small plants and small life near every lens (world/nature)
+var nature_voice: NatureVoice = null     # birds, bees and far wolves (world/nature)
 var region: RegionPager = null      # the streamed country round Belorgard (world/region), null when off
 var player_spawn: Vector3 = Vector3.ZERO
 var spawn_point: Vector3 = Vector3.ZERO
@@ -346,12 +348,28 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 			region.priority_fn = held_points
 			_terrain_root.add_child(region)
 			region.start(self, overworld, build_visuals_enabled)
+		if build_visuals_enabled and GroundCarpet.on():
+			var carpet := GroundCarpet.new()
+			carpet.name = "GroundCarpet"
+			carpet.setup(overworld, region, world_seed_val, String(biome_id), overworld.flora_k)
+			carpet.focus_fn = _overworld_focus_points
+			_terrain_root.add_child(carpet)
+			ground_carpet = carpet
 		if build_visuals_enabled and DisplayServer.get_name() != "headless":
 			var voice := WaterVoice.new()
 			voice.flows.append(WaterFlow.belorgard(landscape))
 			if region != null and region.water_flow != null:
 				voice.flows.append(region.water_flow)
 			voice.focus_fn = _overworld_focus_points
+			nature_voice = NatureVoice.new()
+			nature_voice.name = "NatureVoice"
+			nature_voice.region = region
+			nature_voice.seed_val = world_seed_val
+			nature_voice.basin = String(biome_id)
+			nature_voice.focus_fn = _overworld_focus_points
+			nature_voice.night_fn = func() -> float: return overworld.night_t if is_instance_valid(overworld) else 0.0
+			_terrain_root.add_child(nature_voice)
+			voice.places = region.places if region != null else null
 			voice.spots = [[Vector3(-84.0, water_level + 1.0, _LandscapeBuilderT.FALLS_POOL_Z + 1.0), -1.0, 0.72, 110.0],
 				[Vector3(-93.9, water_level + 0.3, 25.5), -11.0, 1.12, 26.0]]
 			_terrain_root.add_child(voice)

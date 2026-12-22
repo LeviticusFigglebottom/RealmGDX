@@ -1,0 +1,230 @@
+extends SceneTree
+## Gates for the living country (world/nature):
+##   N1 every small plant, set piece and fine tree builds, twice the same, and stands on the ground;
+##   N2 a rider's way: the passage of the arches is free of collision, and no leaf of a tree hangs under a rider's hat;
+##   N3 the woods' plan: no tree on a deer path or a glade's floor, glades and paths in every page, trees apart;
+##   N4 set pieces stand off roads, water, settlements and sites, on even ground, and differ along any kilometre;
+##   N5 the ground plants: none on a road, in water, in a keep-out or in the air; the same cell twice is the same; the
+##      graphics preset and content.flora_density change how many, never which kinds;
+##   N6 the time a cell takes on a worker.
+## godot --headless --path game --script res://world/nature/tests/test_nature.gd
+
+const Plants := preload("res://world/nature/plant_meshes.gd")
+const Pieces := preload("res://world/nature/nature_pieces.gd")
+const FloraSet := preload("res://world/foliage/biome_flora_set.gd")
+const Bank := preload("res://world/foliage/voxel_flora_bank.gd")
+
+var fails := 0
+
+
+func _ok(c: bool, what: String) -> void:
+	print(("ok   " if c else "FAIL ") + what)
+	if not c:
+		fails += 1
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+static func _low(a: Array) -> float:
+	var y := INF
+	for v: Vector3 in a[Mesh.ARRAY_VERTEX]:
+		y = minf(y, v.y)
+	return y
+
+
+func _run() -> void:
+	_shapes()
+	_riders_way()
+	var vw := ValleyWorld.new()
+	root.add_child(vw)
+	vw.build_valley(null, 0, {"region": true, "build_visuals": false, "build_dungeon": false, "build_nav": false})
+	var rg: RegionPager = vw.region
+	_ok(rg != null and rg.places != null, "the country is up with its set pieces")
+	if rg != null and rg.places != null:
+		_places(rg)
+		_country(vw, rg)
+	print("FAILS %d" % fails)
+	quit(1 if fails > 0 else 0)
+
+
+func _shapes() -> void:
+	var bad: Array = []
+	for k: String in Plants.KINDS:
+		var a := Plants.build(k)
+		var b := Plants.build(k)
+		if (a[Mesh.ARRAY_INDEX] as PackedInt32Array).size() < 9 or a[Mesh.ARRAY_VERTEX] != b[Mesh.ARRAY_VERTEX] or _low(a) > 0.05:
+			bad.append(k)
+	_ok(bad.is_empty(), "N1 %d small plants build, twice the same, on the ground: %s" % [Plants.KINDS.size(), bad])
+	bad.clear()
+	for k2: String in Pieces.KINDS:
+		var a2 := Pieces.make(k2, 4321)
+		if a2["arrays"][Mesh.ARRAY_VERTEX] != Pieces.make(k2, 4321)["arrays"][Mesh.ARRAY_VERTEX] or a2["arrays"][Mesh.ARRAY_VERTEX] == Pieces.make(k2, 99)["arrays"][Mesh.ARRAY_VERTEX] or _low(a2["arrays"]) > 0.05:
+			bad.append(k2)
+	_ok(bad.is_empty(), "N1 %d set pieces build, the same for a key and different for another, on the ground: %s" % [Pieces.KINDS.size(), bad])
+
+
+func _riders_way() -> void:
+	for k: String in ["root_arch", "thorn_arch"]:
+		var worst := 99.0
+		for key in 12:
+			for s: Array in Pieces.make(k, 100 + key)["solids"]:
+				var c: Vector3 = s[0]
+				var h: Vector3 = (s[1] as Vector3) * 0.5
+				if absf(c.z) - h.z < 2.0:
+					worst = minf(worst, absf(c.x) - h.x)
+		_ok(worst >= 1.5, "N2 %s: the way through is %.2f m wide or more" % [k, worst * 2.0])
+	var fs := FloraSet.new()
+	var bad: Array = []
+	for v: String in fs.variants.keys() + Bank.TREES:
+		var spec: Dictionary = fs.variants.get(v, Bank.fine_spec(v))
+		if not bool(spec.get("tree", false)) or not bool(spec.get("clear", true)):
+			continue
+		var a: Array = fs.fine_levels(v)[0]["arrays"]
+		var vs: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var us: PackedVector2Array = a[Mesh.ARRAY_TEX_UV]
+		var low := INF
+		for i in vs.size():
+			if us[i].y > 0.5 and us[i].y < 1.5:
+				low = minf(low, vs[i].y * Bank.TREE_SCALE * 0.8)
+		if low < 1.75:
+			bad.append("%s %.2f" % [v, low])
+	_ok(bad.is_empty(), "N2 no leaf of the smallest tree of any kind hangs lower than 1.75 m: %s" % [bad])
+
+
+func _places(rg: RegionPager) -> void:
+	var d := rg.design
+	var all := rg.places.items_in(Rect2(-d.half, -d.half, d.half * 2.0, d.half * 2.0))
+	var kinds := {}
+	var bad: Array = []
+	for it: Dictionary in all:
+		kinds[it["kind"]] = int(kinds.get(it["kind"], 0)) + 1
+		var p: Vector2 = it["pos"]
+		var rad := float(it["radius"])
+		if d._query_road_info(p.x, p.y).x < rad or d._query_river_info(p.x, p.y).x < rad:
+			bad.append("%s at %s" % [it["kind"], p])
+	_ok(bad.is_empty(), "N4 %d set pieces of %d kinds, none on a road or in water: %s %s" % [all.size(), kinds.size(), kinds, bad])
+	var dull := 0
+	var spans := 0
+	var z := -d.half + 100.0
+	while z < d.half - 1000.0:
+		var x := -d.half + 100.0
+		while x < d.half - 1000.0:
+			var here := {}
+			for it2: Dictionary in rg.places.items_in(Rect2(x, z, 1000.0, 1000.0)):
+				here[it2["kind"]] = true
+			spans += 1
+			dull += 1 if here.size() < 12 else 0
+			x += 350.0
+		z += 350.0
+	_ok(dull == 0, "N4 every square kilometre holds 12 kinds or more (%d squares, %d with fewer)" % [spans, dull])
+
+
+func _country(vw: ValleyWorld, rg: RegionPager) -> void:
+	var d := rg.design
+	var nd := NatureDesign.new(d.seed_val)
+	# The most wooded block of the open pages.
+	var best := Rect2()
+	var bw := -1.0
+	for p: Vector2i in rg.open_pages:
+		for bz in RegionGrid.BLOCKS:
+			for bx in RegionGrid.BLOCKS:
+				var r := RegionGrid.block_rect(p, Vector2i(bx, bz))
+				var w := d.woods(r.get_center().x, r.get_center().y)
+				if w > bw and d.water_at(r.get_center().x, r.get_center().y) < -900.0:
+					bw = w
+					best = r
+	var pid := RegionGrid.page_at(best.get_center().x, best.get_center().y)
+	var f := RegionPageField.new()
+	f.setup_page(d, pid, rg.seed_val, rg.use_native)
+	f.serial = false
+	f.build_page()
+	var gen := VoxelOverworld.new()
+	gen.setup_page(d, f, vw.overworld, rg.seed_val + pid.x * 7919 + pid.y * 104729)
+	gen.keep_clear = rg.places.keep_clear(best)
+	var buckets := {}
+	gen.scatter_flora(buckets, best)
+	gen.free()
+	var trees: Array[Vector2] = []
+	var on_path := 0
+	var on_floor := 0
+	var kinds := {}
+	for key: String in buckets:
+		var v := key.get_slice("|", 2)
+		var tree := vw.overworld.bank.is_tree(v)
+		for xf: Transform3D in buckets[key]:
+			var at := Vector2(xf.origin.x, xf.origin.z)
+			if tree:
+				trees.append(at)
+				kinds[v] = int(kinds.get(v, 0)) + 1
+			if nd.path_dist(at.x, at.y) < NatureDesign.PATH_HALF - 0.05:
+				on_path += 1
+			if tree and nd.glade_edge(at.x, at.y) <= 0.0:
+				on_floor += 1
+	var close := 0
+	for i in trees.size():
+		for j in range(i + 1, trees.size()):
+			if trees[i].distance_to(trees[j]) < 2.1:
+				close += 1
+	_ok(trees.size() > 60 and on_path == 0 and on_floor == 0, "N3 the thickest wood (block %s, woods %.2f): %d trees of %d kinds %s, %d plants on a path, %d trees on a glade's floor" % [
+		best.position, bw, trees.size(), kinds.size(), kinds, on_path, on_floor])
+	_ok(close * 25 < trees.size(), "N3 trees stand apart (%d pairs nearer than 2.1 m)" % close)
+	var way := 0
+	for i in 64:
+		for j in 64:
+			if nd.path_dist(best.position.x + float(i) * 2.0, best.position.y + float(j) * 2.0) < NatureDesign.PATH_HALF:
+				way += 1
+	_ok(way > 8, "N3 deer paths cross that block (%.1f%% of it)" % (float(way) / 40.96))
+	var cp := GroundCarpet.new()
+	cp.setup(vw.overworld, rg, rg.seed_val, String(vw.biome_id), 1.0)
+	var bad_road := 0
+	var bad_air := 0
+	var bad_keep := 0
+	var n := 0
+	var us := 0
+	var cells := 0
+	var by := {}
+	var ko: Array = RegionSites.keep_outs(d.sites, best)
+	for ring: String in GroundCarpet.RINGS:
+		for cz in 16:
+			for cx in 16:
+				var c := Vector2i(int(floor(best.position.x / GroundCarpet.CELL)) + cx, int(floor(best.position.y / GroundCarpet.CELL)) + cz)
+				var t0 := Time.get_ticks_usec()
+				var out := cp.cell_plants(ring, c, f, false, 1.0)
+				us += Time.get_ticks_usec() - t0
+				cells += 1
+				for kind: String in out:
+					var b: PackedFloat32Array = out[kind]
+					by[kind] = int(by.get(kind, 0)) + b.size() / GroundCarpet.STRIDE
+					if kind.begins_with("fly_"):
+						continue
+					for o in range(0, b.size(), GroundCarpet.STRIDE):
+						n += 1
+						var x := b[o + 3]
+						var z := b[o + 11]
+						if f.road_edge_at(x, z) < 0.24:
+							bad_road += 1
+						# (A foot on a cell's very edge may read as the next cell's once stored in 32 bits: a few in ten thousand.)
+						if absf(b[o + 7] + 0.012 - f.height_at(x, z)) > 0.30:
+							bad_air += 1
+						for rc: Rect2 in ko[0]:
+							if rc.has_point(Vector2(x, z)):
+								bad_keep += 1
+	_ok(n > 5000 and bad_road == 0 and bad_air * 5000 < n and bad_keep == 0, "N5 %d plants on the block: %d on a road, %d off the ground, %d in a keep-out" % [n, bad_road, bad_air, bad_keep])
+	print("     by kind: ", by)
+	print("     N6 a cell takes %.2f ms on average" % (float(us) / 1000.0 / float(cells)))
+	var c0 := Vector2i(int(floor(best.get_center().x / GroundCarpet.CELL)), int(floor(best.get_center().y / GroundCarpet.CELL)))
+	var counts: Array = []
+	for k: float in [0.35, 1.0, 1.75]:
+		var m := 0
+		for cz2 in 4:
+			for cx2 in 4:
+				for ring2: String in GroundCarpet.RINGS:
+					var o2 := cp.cell_plants(ring2, c0 + Vector2i(cx2, cz2), f, false, k)
+					for kind2: String in o2:
+						m += (o2[kind2] as PackedFloat32Array).size() / GroundCarpet.STRIDE
+		counts.append(m)
+	_ok(int(counts[0]) * 2 < int(counts[1]) and int(counts[1]) * 1.4 < int(counts[2]), "N5 density 0.35, 1, 1.75: %s plants on the same 32 m" % [counts])
+	_ok(cp.cell_plants("near", c0, f, false, 1.0) == cp.cell_plants("near", c0, f, false, 1.0), "N5 a cell twice is the same")
+	cp.free()

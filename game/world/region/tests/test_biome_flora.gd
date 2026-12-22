@@ -421,7 +421,9 @@ func _pages(vw: ValleyWorld, design: RegionDesign) -> void:
 					var v := key.get_slice("|", 2)
 					all[v] = int(all.get(v, 0)) + (buckets[key] as Array).size()
 					if vw.overworld.bank.is_tree(v):
-						species[v] = true
+						# Near and middle trees are one MultiMesh a species for the whole world (FloraField): what a block
+						# adds to a view is its far meshes, which look-alikes share.
+						species[vw.overworld.bank.far_key(v)] = true
 					else:
 						unders[v] = true
 				per_block.append([species.size(), unders.size(), buckets])
@@ -448,4 +450,4 @@ func _pages(vw: ValleyWorld, design: RegionDesign) -> void:
 	var nb := (runs[0][0] as Array).size()
 	print("     page flora: %s" % str(runs[0][1]))
 	print("     Belorgard's rule on it: %s" % str(runs[2][1]))
-	_ok(new_max <= 10, "E tree species a block (at most 10 where three biomes meet) (a near MultiMesh and a far MultiMesh each): biome flora at most %d, mean %.1f; Belorgard's rule at most %d, mean %.1f" % [new_max, float(new_sum) / nb, old_max, float(old_sum) / nb])
+	_ok(new_max <= 10, "E far tree meshes a block (at most 10 where three biomes meet; a MultiMesh each): biome flora at most %d, mean %.1f; Belorgard's rule at most %d, mean %.1f" % [new_max, float(new_sum) / nb, old_max, float(old_sum) / nb])

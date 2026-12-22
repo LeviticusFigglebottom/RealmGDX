@@ -19,6 +19,7 @@ var warp_fine_m := 4.0
 var clump_m := 10.0                    # the share of trees drawn one by one, not by their stand
 var entries: Array = []              # per design.biome_ids index: Dictionary or null
 var flora_k := 1.0                    # content.flora_density (LookKnobs)
+var nature: NatureDesign = null       # deer paths, glades, gloom and age of the woods (null: the voxel plants' even scatter)
 var names: Array = []                # every variant the region's biomes name (built by BiomeFloraSet)
 
 
@@ -27,6 +28,8 @@ func _init(p_design: RegionDesign, p_data: Dictionary) -> void:
 	data = p_data
 	flora_k = LookKnobs.num(LookKnobs.of_design(p_design), "flora")
 	salt = int(data.get("salt", 17))
+	if preload("res://world/nature/fine_flora.gd").on():
+		nature = NatureDesign.new(p_design.seed_val)
 	stand_m = float(data.get("stand_m", 36.0))
 	stray = float(data.get("stray", 0.25))
 	warp_m = float(data.get("warp_m", 14.0))
@@ -48,7 +51,13 @@ func _init(p_design: RegionDesign, p_data: Dictionary) -> void:
 	var far_as: Dictionary = data.get("far_as", {})
 	for v: String in seen.keys():
 		if far_as.has(v):
-			seen[String(far_as[v])] = true
+			seen[String((far_as[v] as Array)[0]) if far_as[v] is Array else String(far_as[v])] = true
+	if nature != null:
+		var ages: Dictionary = data.get("ages", {})
+		for v2: String in seen.keys():
+			for w: Variant in ages.get(v2, []):
+				if String(w) != "":
+					seen[String(w)] = true
 	names = seen.keys()
 	names.sort()
 
@@ -90,6 +99,27 @@ static func _draw(list: Array, u: float) -> String:
 		if t < cum[i]:
 			return ks[i]
 	return ks[ks.size() - 1]
+
+
+const AROUND: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(-1, -1)]
+
+
+## The age of a tree: data `ages`, species -> [young, old, dead] ("" for none of its own). A young wood is mostly
+## saplings, an ancient one holds giants and standing dead.
+func _aged(v: String, old: float, u: float) -> String:
+	var a: Array = (data.get("ages", {}) as Dictionary).get(v, [])
+	if a.size() < 3:
+		return v
+	var young := lerpf(0.42, 0.06, old)
+	var giant := 0.02 + 0.30 * old * old
+	var dead := 0.015 + 0.055 * old
+	if u < young:
+		return String(a[0]) if String(a[0]) != "" else v
+	if u > 1.0 - giant:
+		return String(a[1]) if String(a[1]) != "" else v
+	if u > 1.0 - giant - dead:
+		return String(a[2]) if String(a[2]) != "" else v
+	return v
 
 
 ## The biome index whose flora stands at (x, z): one draw from RegionDesign.biome_weights, made clumpy and uniform.
@@ -155,6 +185,31 @@ func choose(x: float, z: float, gi: int, gj: int, s: int, b: Dictionary, road: f
 	if flora_k != 1.0:
 		p_tree = minf(p_tree * flora_k, 0.92)            # content.flora_density
 	var roll := _h2(gi, gj, s + 3)
+	var thick := 0.0
+	var old := 0.5
+	var crowded := false
+	if nature != null:
+		# The wood's own plan: open floors and deer paths a rider can take, windows on the view along a road, room
+		# round every grown tree, close dark places between.
+		var open := nature.wood_open(x, z)
+		if open <= 0.0 and not waterside:
+			return [""]
+		thick = nature.gloom(x, z) * fw
+		old = nature.age(x, z)
+		p_tree *= open
+		if road < 46.0 and road > 2.0:
+			p_tree *= lerpf(0.10, 1.0, smoothstep(0.40, 0.56, ValleyLandscapeBuilder._vnoise(x * 0.0085 + 21.0, z * 0.0085 - 14.0, design.seed_val + 8701)))
+		var mine := _h2(gi, gj, s + 501)
+		for o: Vector2i in ([Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)] if thick > 0.35 else AROUND):
+			if _h2(gi + o.x, gj + o.y, s + 501) > mine and _h2(gi + o.x, gj + o.y, s + 3) < p_tree:
+				crowded = true
+				break
+	if crowded and roll < p_tree:
+		# In a grown tree's shade: a sapling or a shrub now and then, else the open floor.
+		var u0 := _h2(gi, gj, s + 503)
+		if u0 < 0.10 + 0.26 * thick:
+			return [_draw(e["under"], _h2(gi, gj, s + 9)), false]
+		return [""]
 	if roll < p_tree:
 		# Stands: one species over a patch some `stand_m` across (wobbly cells, each with its own uniform draw), and a
 		# share of strays drawn one by one. Both draws are uniform, so the weights hold over a region.
@@ -164,6 +219,8 @@ func choose(x: float, z: float, gi: int, gj: int, s: int, b: Dictionary, road: f
 		if _h2(gi, gj, s + 5) < stray:
 			u = _h2(gi, gj, s + 4)
 		var v := _draw(e["waterside"] if waterside else e["trees"], clampf(u, 0.0, 0.9999))
+		if nature != null and v != "":
+			v = _aged(v, old, _h2(gi, gj, s + 505))
 		return [v, true] if v != "" else [""]
 	var p_under := (fw * 0.30 + (0.10 if copse > 0.7 else 0.012) + rw * 0.05) * float(e.get("under_mul", 1.0)) + float(e.get("under_add", 0.0))
 	if float(b.get("reed_weight", 0.0)) > 0.25:
@@ -171,6 +228,8 @@ func choose(x: float, z: float, gi: int, gj: int, s: int, b: Dictionary, road: f
 		var stand := ValleyLandscapeBuilder._vnoise(x * 0.16 + 6.0, z * 0.16 - 2.0, s + 241)
 		if roll < p_tree + (0.42 if stand > 0.52 else 0.07) * flora_k:
 			return [_draw(e["shore"], _h2(gi, gj, s + 10)), false]
+	if nature != null:
+		p_under *= 1.0 + 2.2 * thick                     # thickets: real obstacles, off the paths
 	if flora_k != 1.0:
 		p_under *= flora_k
 	if roll < p_tree + p_under:
