@@ -64,10 +64,6 @@ var theme_id: String = "fantasy"
 var player_needs_mode: StringName = NeedsSim.MODE_WET_COLD
 var preset_name: String = "old_empire"
 var world_seed: int = 1
-## The seed of the land itself: hills, rivers and the plan of the country (ValleyWorld.build_valley "seed"). It is kept with the
-## journey, so that no later version moves the ground under one that has begun. Saves from before it was written stood on 1.
-const LAND_SEED_OLD := 1
-var land_seed: int = LAND_SEED_OLD
 var jump_in_year: int = 2
 var active_settlement_id: int = 0
 var slot_locations: Dictionary = {}       # player_slot: int -> settlement_id: int
@@ -3547,7 +3543,6 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			"weather_override": _session.weather_override_state,
 			"preset_name": _session.preset_name,
 			"world_seed": _session.world_seed,
-			"land_seed": _session.land_seed,
 			"jump_in_year": _session.jump_in_year,
 			"active_settlement_id": _session.active_settlement_id,
 			"structure_states": st_ser,
@@ -3619,7 +3614,6 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			restored_player_needs_mode = &""
 		_session.preset_name = String(vs.get("preset_name", _session.preset_name))
 		_session.world_seed = int(vs.get("world_seed", _session.world_seed))
-		_session.land_seed = int(vs.get("land_seed", LAND_SEED_OLD))
 		_session.jump_in_year = int(vs.get("jump_in_year", _session.jump_in_year))
 		_session.active_settlement_id = int(vs.get("active_settlement_id", _session.active_settlement_id))
 
@@ -3788,7 +3782,7 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			return "TRVL.preset_name must be a String"
 		if vs.has("journey") and not (vs["journey"] is Dictionary):
 			return "TRVL.journey must be a Dictionary"
-		for nk: String in ["world_seed", "land_seed", "jump_in_year", "active_settlement_id"]:
+		for nk: String in ["world_seed", "jump_in_year", "active_settlement_id"]:
 			if vs.has(nk) and not ValleySession._is_num(vs[nk]):
 				return "TRVL.%s must be numeric" % nk
 		var st: Variant = vs.get("structure_states", {})

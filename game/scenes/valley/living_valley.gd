@@ -560,7 +560,6 @@ func _ready() -> void:
 	world = ValleyWorld.new()
 	add_child(world)
 	world.build_valley(session, _hamlet_idx, {
-		seed = session.land_seed,
 		build_visuals = DisplayServer.get_name() != "headless",
 		enable_streamer = not _sweep_mode or DisplayServer.get_name() != "headless",
 		legacy_no_collision = _control_legacy,
@@ -2641,7 +2640,6 @@ func _rebuild_world_for_hamlet(idx: int) -> void:
 	if player_ctrl != null:
 		player_ctrl.enter_interior(null)
 	world.build_valley(session, _hamlet_idx, {
-		seed = session.land_seed,
 		build_visuals = DisplayServer.get_name() != "headless",
 		enable_streamer = true,
 		build_dungeon = true,
