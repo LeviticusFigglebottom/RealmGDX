@@ -104,6 +104,11 @@ bash tests/plots.sh > $OUT/m1_plots.txt; plrc=$?
 cat $OUT/m1_plots.txt
 (( plrc == 0 )) || fail "plots"
 
+echo "== (4i) roads up for a small realm (tests/rise.sh): politics.model=living leagues, momentum, claims and unions, able rulers, hired swords, why() chains"
+bash tests/rise.sh > $OUT/m1_rise.txt; rirc=$?
+cat $OUT/m1_rise.txt
+(( rirc == 0 )) || fail "rise"
+
 echo "== (5) fire outcomes at default settings (3 presets x 3 seeds x 100 y)"
 bash tests/fire_stats.sh 100
 

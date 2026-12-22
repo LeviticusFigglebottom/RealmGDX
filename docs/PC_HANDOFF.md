@@ -123,8 +123,14 @@ What Stage 3 changes in that plan:
   ruler, scaled by standing (`claude/cloud-r-plot`: `OP_P_PLOT`, SIM_CONTRACT §20.12, the war-council table's plots
   page; `chronicle/` changed, so the Windows DLLs must be rebuilt before it runs on the PC).
 - **Open design gaps found by the soak and the town tests (cloud-able, see section 6):**
-  - Kingdoms fall often but rarely rise from small to dominant (Rise and fall table in `WORLD_VITALITY.md`): a
-    small realm's way up (alliances, conquest snowballing, a strong ruler) is thin outside the classic preset.
+  - Kingdoms rise and fall (C23, cloud R, `WORLD_VITALITY.md` run F): with `politics.model = living` a small realm
+    has six legible roads up (leagues against the strongest, a conquest's momentum, an able or beloved ruler, claims
+    and unions by marriage, rich towns' hired swords, a breakaway that keeps going), each with a loop back and its
+    cause in `why()`. All 6 presets hold every band; the per-realm rise target (a quarter to a half of runs) is met
+    in dark_age and shattered_provinces, not yet in old_empire and frontier_colonies (too often, as before),
+    free_cities (6 of 10) or daggerfall_classic (2 of 10). **`chronicle/` changed (sys_politics, apply, core_tokens:
+    `OP_LEAGUE`, `TK_LEAGUE`; theme; gdx story text): rebuild the Windows `chronicle` DLLs (debug and release).**
+    Goldens unchanged (classic and v2 politics untouched).
   - Done on `claude/cloud-r-plot` (2026-12-21): the player can overturn a ruler, scaled by standing (start or join a
     plot, back a claimant, win the court by persuasion or a gift, strike for the seat of the same realm, raise a
     rising, expose a plot for favour; failure brings the gallows, a year in prison, or exile with a price on the

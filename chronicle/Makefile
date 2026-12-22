@@ -92,6 +92,13 @@ build/linux/plots_test: tests/plots_test.cpp $(LIB_LOBJ) $(HDR)
 plots_test: build/linux/plots_test
 .PHONY: plots_test
 
+# Roads up for a small realm (politics.model=living): leagues, momentum, claims by marriage, able rulers, rich towns (tests/rise.sh)
+build/linux/rise_test: tests/rise_test.cpp $(LIB_LOBJ) $(HDR)
+	@mkdir -p build/linux
+	$(CXX) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme tests/rise_test.cpp $(LIB_LOBJ) -o $@ -pthread
+rise_test: build/linux/rise_test
+.PHONY: rise_test
+
 # Live caravan hazards (economy.caravan_*, staged): no player = no change, delays/raids with a player, save/load (tests/caravan_delay.sh)
 build/linux/caravan_delay_test: tests/caravan_delay_test.cpp $(LIB_LOBJ) $(HDR)
 	@mkdir -p build/linux

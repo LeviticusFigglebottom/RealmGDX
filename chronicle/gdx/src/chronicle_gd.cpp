@@ -162,9 +162,13 @@ Array Chronicle::get_realms() const {
             for (size_t i = 0; i < f.claims.size(); ++i) story += (i ? (i + 1 == f.claims.size() ? " and " : ", ") : " ") + theme::realm_name(w, f.claims[i]);
             story += ".";
         }
-        if (!f.treaties.empty()) {
-            story += " Its house is bound by marriage to";
-            for (size_t i = 0; i < f.treaties.size(); ++i) story += (i ? (i + 1 == f.treaties.size() ? " and " : ", ") : " ") + theme::realm_name(w, f.treaties[i].other);
+        // Treaties: marriage pacts, and (politics.model=living) leagues against the strongest realm (TK_LEAGUE).
+        for (chr::u8 kind : {(chr::u8)chr::TK_MARRIAGE_PACT, (chr::u8)chr::TK_LEAGUE}) {
+            std::vector<chr::EntityId> with;
+            for (auto& t : f.treaties) if (t.kind == kind) with.push_back(t.other);
+            if (with.empty()) continue;
+            story += kind == chr::TK_LEAGUE ? " It stands in a league with" : " Its house is bound by marriage to";
+            for (size_t i = 0; i < with.size(); ++i) story += (i ? (i + 1 == with.size() ? " and " : ", ") : " ") + theme::realm_name(w, with[i]);
             story += ".";
         }
         d["story"] = S(story);
