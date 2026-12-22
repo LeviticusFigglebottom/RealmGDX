@@ -28,6 +28,14 @@ static func strip(desc: Dictionary, arch: String, shield_kind: String) -> void:
 	look.set(&"accessories", acc)
 
 
+## Where a weapon hangs when it is put away: [the node it hangs on, its transform there]; [] when the body has no such place.
+## The drawn sword's empty scabbard hangs at the same place, so a sword laid here is in it.
+static func rest(rig: VoxelRig, item: Node3D) -> Array:
+	var place: StringName = &"arms_back" if on_back(item) else &"arms_hip"
+	var at := _place(rig, place)
+	return [at, _lie(item, place)] if at != null else []
+
+
 static func sheathed(item: Node) -> bool:
 	return String(item.get_meta(&"archetype", "")) in BLADES and not GearHolds.model(item) in NOT_SHEATHED
 
@@ -81,7 +89,7 @@ static func hang(rig: VoxelRig, away: Array, drawn: Node3D = null) -> Array[Node
 		if it != shell and sheathed(it):
 			it.add_child(_scabbard(it))
 		at.add_child(it)
-		it.transform = _lie(it, row[1])
+		it.transform = _lie(drawn if it == shell else it, row[1])      # (an empty scabbard lies as its sword would in it)
 		out.append(it)
 	return out
 

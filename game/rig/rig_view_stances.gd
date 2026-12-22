@@ -353,7 +353,7 @@ const RIDE_R := {grip = Vector3(0.24, -0.42, -0.85), blade = Vector3(0.45, -0.50
 ## A shaft (a tail longer than RIDE_TAIL_M behind the fist) is carried upright at his right: laid down as a sword is, its butt
 ## stood before his eyes.
 const RIDE_HAFT := {grip = Vector3(0.42, -0.44, -0.82), blade = Vector3(0.08, 0.95, -0.30), fore = Vector3(0.42, -0.70, 0.58)}
-const RIDE_TAIL_M := 0.35
+const RIDE_TAIL_M := 0.15
 const RIDE_L := {grip = Vector3(-0.24, -0.42, -0.85), up = Vector3(-0.30, 0.30, -0.90), elbow = Vector3(-0.35, -0.70, 0.62)}
 
 ## The view's share of a swing per direction (degrees: pitch, yaw, roll) for [coil, drive, follow-through].
