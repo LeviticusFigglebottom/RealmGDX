@@ -233,8 +233,8 @@ func _run() -> void:
 	ml().close_card()
 
 	var fh := ValleyFirstHour.of(v)
-	v.hud.shown_hook = func(t: String) -> void:      # the HUD's own count of what it said; the watch's later word is not the cast's
-		if not t.contains("of the watch is asking"):
+	v.hud.shown_hook = func(t: String) -> void:      # the HUD's own count of what it said; not the cast's: the watch's later word, the beginner's hint
+		if not t.contains("of the watch is asking") and t != craft().word("hint", ""):
 			toasts.append(t)
 		fh._on_line_shown(t)
 

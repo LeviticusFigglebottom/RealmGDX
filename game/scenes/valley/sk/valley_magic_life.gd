@@ -110,13 +110,15 @@ static func left_hand(lv: Node, slot: int, recipe: Dictionary, from: Vector3, to
 		return
 	if String(recipe.get("substance", "")) == "rot":
 		c.note_rot(slot)
-	if c.note_cast(slot) and _magic_on(lv):
-		ValleyFirstHour.tell(lv, c.word("hint", ""), "magic_table")
 	var judged := MagicLaw.on_cast(lv, slot, recipe, from, res)
 	var ml := of(lv)
 	if ml != null:
 		ml.last_law = judged
 	SpellField.of(lv).strike(slot, recipe, from, to, bool(res.get("matter", false)))
+	if String(judged["what"]) in ["warned", "charged"]:
+		return                              # the town has spoken over this one: the hint waits for the next cast
+	if c.note_cast(slot) and _magic_on(lv):
+		ValleyFirstHour.tell(lv, c.word("hint", ""), "magic_table")
 
 
 ## The valley's frame (ValleyLife; underground LivingValley calls it itself): what spells left on bodies and on the ground.

@@ -41,6 +41,7 @@ What the town makes of a spell. Code: `game/magic/magic_law.gd` (`MagicLaw`, sta
 | `test_fix_crime` | 13/13 |
 | `test_life_law` | 20/22: LW10 and LW21 fail |
 | `test_valley_spell_deed`, `test_valley_m9_spell_composer_backend`, `test_sk_magic_core` | exit 0 |
+| `test_sk_magic_places` | 6 checks, 0 failed |
 | `test_config_live_wave6_reach`, `test_panel_models`, `test_m7_screens` | exit 0 |
 
 `test_life_law`: LW21 (heat after a night at the inn) fails the same way on `claude/cloud-sk-magic-core` without this part.
@@ -76,3 +77,7 @@ your farther search for a guard still finds them; keep reading `awake` for witne
 4. The assize card three times: the licence offered, refused under a charge, and "runs 90 more days".
 5. Rot cast in the square before several people: the cry on the feedback line and the second voice over a head.
 6. The Crime screen (U) with "Forbidden magic", and the spell composer's page with Flame by licence and Rot unlawful.
+
+The four `test_sk_magic_*` tests were run on the final code, after the last merge of `claude/cloud-sk-magic-core`; the others
+before that merge, which changed only the beginner's hint, its count in the save and a place test. When the town warns or
+charges a cast, the beginner's hint waits for the next one, so a cast never gets both lines.
