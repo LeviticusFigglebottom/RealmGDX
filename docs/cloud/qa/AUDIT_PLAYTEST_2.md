@@ -73,7 +73,7 @@ Notices: 9 in 16 hours, none repeated. That is the right amount.
 | Foe | Way of fighting | Result |
 | --- | --- | --- |
 | Ser Aldric | mash | lost 2 of 2 from full health, 14 s, three blows each |
-| Ser Aldric | guard, strike after his blow | from full health won 3 of 3, every blow blocked (8 to 10 a bout). **The blocked blows still took 79 to 84 health.** From 40 health, lost |
+| Ser Aldric | guard, strike after his blow | from full health won 3 of 3, every blow blocked (8, 9 and 8; the first version said up to 10, one too many in the second and third bout: the driver booked the last blow of the bout before, found by the weapons lane). **The blocked blows still took 79 to 84 health.** From 40 health, lost |
 | Ser Aldric | parry as the blow comes | 15 parried, 0 health lost; one bout ran out of time at 75 s, one won |
 | Ser Aldric | dodge sideways | won 1 of 3 (59 s; lost in 20 s and 31 s) |
 | The crag's three | guard | won, 100 -> 54 in 38 s. A clumsier guard (dropped too soon, an early fault of the driver) won too, 100 -> 15 and 16 |
@@ -102,7 +102,6 @@ teaches a beginner that guarding is wrong. Wolves are easier than the yard.
 - Riding into the river: the driver rides straight at things, and Bramble stops dead at a trunk or a fence where a walker slides
   along it. Turned another way she goes on (30 m in 6 s). A person steers; whether it feels sticky is for a hand on the mouse.
 - Thrown weapons (new in b0ed02156): not played. A blow from the saddle answers "You cannot fight from the saddle. Dismount first."
-- The orientation past "Bread, Nails and Notices": the driver went on without finishing that step.
 - Load times (26 to 36 s) and the 2.4 to 4.9 s frame at F5 are of a headless software machine with other runs beside it.
 
 *Corrected 20:25 UTC: the first version said Bramble stuck 0.9 m above the ground at (3, 26). That was the rider's height in the
@@ -132,3 +131,26 @@ With the crosshair on something that near, the cast becomes a touch (`spell_touc
 At 1.4 m, 16 holds of the button and 4 presses of G counted nothing. Along the row from 5.5 m, 5 of 5 counted. Somebody who walks up
 to the straw man, as for every other lesson, is stuck on step 5 of 8. `ValleyOrientation._on_combat_hit` hears only `spell_bolt`.
 Also: G with a sword in hand is only a shrug; the card does not say to take up the staff (Q).
+
+### The first day to its end
+
+Eight steps, done as the card says, on b0ed02156. The first seven in one sitting (about 8 real minutes for a player who knows where
+to go); the last one with the steps before it given by the harness, because the horse did not come up to him in time in the long run.
+
+| Clock | Step | |
+| --- | --- | --- |
+| 18:00 - 18:17 | The Road In; A Cup at the Sunken Flagon | Going in is enough: Marta need not be spoken to |
+| 07:00 | A Night Under the Flagon's Roof | E outside the door |
+| 08:39 - 08:46 | Bread, Nails and Notices | Grain 3 copper, the board. 95 minutes of waiting for a keeper at the stall |
+| 08:46 - 09:58 | Ser Aldric's Yard | Guard, parry, light, heavy, bow, spell. Clear words at each. The spell only from farther than 2.3 m |
+| 11:12 | Smoke over the Watchtower Crag | Three outlaws in 48 s, 100 -> 32 health |
+| 11:43 | A Horse Called Bramble | "Ask Maud how a stranger might earn her": she is his |
+| - | The Barrow Mouth | Ridden up to it: "The Road In is behind you. The valley is yours now, with all its roads and all its troubles." |
+
+**The road ends at a door that is not one.** The card promises a stone archway, cold air, "whatever waits below". At the mouth (-14, 136),
+on foot, from eight places within 2.5 m: no words, and E does nothing. The barrow one can go down into is another one, in the village
+at (13, 17), 7 m from where the journey began. The card and the open quests are empty after that. The first day's best moment should
+be here: let this mouth lead down (to the Hollowbone Barrow, if need be), or let the last step send him to the one that does.
+**What it is like:** the yard is the best part, each lesson has its own line and its own answer. After the crag nothing asks for him again.
+
+The PC should look at the mouth at (-14, 136): what does a player see there, and does it look as if one could go in?

@@ -9,10 +9,12 @@
 4. E with an empty HUD 4.4 m before the Flagon's door sleeps the first night away for 12 copper, and the road's card then stays on "A Cup at the Sunken Flagon".
 5. "You let the iron falchion fall" is said of the outlaw's weapon.
 
+**Second round (b0ed02156), two more:** 6. the guided road ends at a barrow's mouth (-14, 136) with no words and no way in; the one with a stair is in the village. 7. The yard's spell lesson does not count a cast from nearer than 2.3 m, so somebody close to the straw man is stuck on step 5 of 8. Saddle fighting cannot be reached in the build.
+
 Also: the Vault's 10,650 pence of relics never reach the purse or the pack; health is not saved, so a load heals; Return to Title asks nothing.
 Fixes belong to the PC lanes (the trial is theirs), so they stand here and in the audit, not in a cloud lane's inbox. Repros: `claude/cloud-qa-pt2`, `game/tests/qa/pt2/`.
 
-**Next: AUDIT_3**, waiting on Z's green candidate (gate at 181 of 298 rows, 19:50 UTC).
+**Next:** the lead's final playtest candidate (first evening and the rows again), then **AUDIT_3** on Z's green candidate (gate at 181 of 298 rows, 19:50 UTC).
 
 ## Now
 
@@ -52,3 +54,4 @@ Fixes belong to the PC lanes (the trial is theirs), so they stand here and in th
 - Next round: when `cloud-z-all` or `overhaul-integration` moves by much (at most every 4 h). Check above all war (W), trade bounds (W), crime gaps (X), the first evening (Z), and the first hour after each breadth merge (CT/DB/MQ/SK).
 - **2026-12-22 19:55 UTC (new session):** `AUDIT_PLAYTEST_2.md` written. Toolchain built in 12 min. Driver faults found and mended on the way, none of them reported as the game's: the guard was dropped before the blow landed (first runs of the yard, the crag and the barrow), Esc was pressed twice within two frames, E was pressed while the horse was still walking up.
 - **20:25 UTC:** played on b0ed02156: F5/F9 in the saddle and in mid-spar come back right. Corrected in the audit: Bramble "stuck 0.9 m up" was the rider's own height; a control ride shows she stops at trunks and fences, load or no load. Not proved: riding into the river, thrown weapons.
+- **2026-12-22 22:10 UTC:** tests for the five offered to MQ (red on b0ed02156, green with trial repairs). The first day played to its end; thrown weapons, bow, spell, saves in the saddle and mid-spar played. `pt_lib.duel()` mended (the weapons lane's find). Waiting for the lead's candidate sha.
