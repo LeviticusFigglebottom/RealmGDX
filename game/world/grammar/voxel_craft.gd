@@ -2181,36 +2181,83 @@ func _bridge(sd: int) -> Dictionary:
 	return {"mesh": mesh, "col": fcol, "size": Vector3(p.size) * S, "lights": _lights_at(p, off), "hooks": p.hooks}
 
 
-## The watermill's wheel, turning on its own: rim, spokes and paddles about the X axle at the origin.
-## spec: {radius (m), width (m)}.
+## The watermill's wheel, turning on its own about the X axle at the origin: two felloes of oak shod with iron, eight arms a
+## side crossed by an inner ring, and broad elm floats that stand out past the rim to take the water.
+## spec: {radius (m, to the floats' tips), width (m)}.
 func mill_wheel(spec: Dictionary) -> ArrayMesh:
-	var rad := int(round(float(spec.get("radius", 1.4)) * 16.0))
+	var tip := int(round(float(spec.get("radius", 1.4)) * 16.0))
+	var rad := tip - 4                          # the felloes; the floats reach past them
 	var wid := maxi(int(round(float(spec.get("width", 0.9)) * 16.0)), 8)
-	var n := rad * 2 + 6
-	var p := Pen.new(pal, wid + 4, n, n, 7)
+	var n := tip * 2 + 6
+	var p := Pen.new(pal, wid + 6, n, n, 7)
 	var c := n / 2
 	var oak := p.one(&"oak", 0)
+	var oak2 := p.one(&"oak", 2)
 	var plank := p.one(&"plank", 1)
+	var plank2 := p.one(&"plank", 3)
 	var iron := p.one(&"iron", 0)
-	for dy in range(-rad, rad + 1):
-		for dz in range(-rad, rad + 1):
+	var x0 := 2
+	var x1 := wid + 3
+	const FLOATS := 16
+	for dy in range(-tip, tip + 1):
+		for dz in range(-tip, tip + 1):
 			var d := sqrt(float(dy * dy + dz * dz))
-			if d > float(rad):
+			if d > float(tip) + 0.3:
 				continue
 			var ang := atan2(float(dy), float(dz))
-			var spoke := absf(fposmod(ang + PI / 8.0, PI / 4.0) - PI / 8.0) * d < 1.2
-			if d >= float(rad) - 3.0:
-				p.vol.fill_box(Vector3i(2, c + dy, c + dz), Vector3i(3, c + dy, c + dz), oak)
-				p.vol.fill_box(Vector3i(wid, c + dy, c + dz), Vector3i(wid + 1, c + dy, c + dz), oak)
-				if absf(fposmod(ang + PI / 12.0, PI / 6.0) - PI / 12.0) * d < 1.0:
-					p.vol.fill_box(Vector3i(2, c + dy, c + dz), Vector3i(wid + 1, c + dy, c + dz), plank)
-			elif spoke:
-				p.vol.fill_box(Vector3i(2, c + dy, c + dz), Vector3i(3, c + dy, c + dz), oak)
-				p.vol.fill_box(Vector3i(wid, c + dy, c + dz), Vector3i(wid + 1, c + dy, c + dz), oak)
-			if d <= 3.0:
-				p.vol.fill_box(Vector3i(0, c + dy, c + dz), Vector3i(wid + 3, c + dy, c + dz), iron if d > 1.5 else oak)
-	var off := Vector3(-float(wid + 4) * 0.5, -float(c) - 0.5, -float(c) - 0.5) * S
+			var at := Vector3i(0, c + dy, c + dz)
+			var q := fposmod(ang, TAU / FLOATS)
+			var fl := minf(q, TAU / FLOATS - q) * d
+			if d <= float(rad) and d >= float(rad) - 5.0:
+				var id: int = iron if d > float(rad) - 1.0 else (oak if int(floor(ang * 8.0 / TAU + 8.0)) % 2 == 0 else oak2)
+				p.vol.fill_box(at + Vector3i(x0, 0, 0), at + Vector3i(x0 + 1, 0, 0), id)
+				p.vol.fill_box(at + Vector3i(x1 - 1, 0, 0), at + Vector3i(x1, 0, 0), id)
+			elif absf(d - float(rad) * 0.52) < 1.3 and rad > 18:
+				p.vol.fill_box(at + Vector3i(x0, 0, 0), at + Vector3i(x0, 0, 0), oak2)
+				p.vol.fill_box(at + Vector3i(x1, 0, 0), at + Vector3i(x1, 0, 0), oak2)
+			elif d < float(rad) and absf(fposmod(ang + PI / 8.0, PI / 4.0) - PI / 8.0) * d < 1.6:
+				p.vol.fill_box(at + Vector3i(x0, 0, 0), at + Vector3i(x0 + 1, 0, 0), oak)
+				p.vol.fill_box(at + Vector3i(x1 - 1, 0, 0), at + Vector3i(x1, 0, 0), oak)
+			if d >= float(rad) - 7.0 and fl < 1.05:
+				p.vol.fill_box(at + Vector3i(x0 + 1, 0, 0), at + Vector3i(x1 - 1, 0, 0), plank if int(d) % 4 != 0 else plank2)
+			if d <= 5.0:
+				p.vol.fill_box(at + Vector3i(x0 - 1, 0, 0), at + Vector3i(x0 + 2, 0, 0), iron if d > 3.6 else oak)
+				p.vol.fill_box(at + Vector3i(x1 - 2, 0, 0), at + Vector3i(x1 + 1, 0, 0), iron if d > 3.6 else oak)
+			if d <= 3.2:
+				p.vol.fill_box(at, at + Vector3i(wid + 5, 0, 0), oak)
+	var off := Vector3(-float(wid + 6) * 0.5, -float(c) - 0.5, -float(c) - 0.5) * S
 	return p.vol.build_mesh(Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off / S)
+
+
+## The millrace's sluice (ValleySitePlan.SLUICE): two oak posts in the walls, a head beam with its windlass, the board drawn
+## half up on two iron-strapped stems so the race runs out under it, and a plank to cross by. The origin is the water's
+## surface in the middle of the channel; the race runs along +Z.
+func mill_sluice() -> ArrayMesh:
+	const DOWN := 22                            # voxels of post under the water
+	var p := Pen.new(pal, 56, 72, 30, 11)
+	p.gy = DOWN
+	for sx: int in [-1, 1]:
+		var a := 13 if sx > 0 else -16
+		p.slab(&"oak", a, -DOWN, -2, a + 3, 40, 1, 7)
+		p.slab(&"oak", a + (4 if sx > 0 else -2), 14, -1, a + (5 if sx > 0 else -1), 22, 0, 4)      # its strut into the wall
+	p.slab(&"oak", -19, 36, -2, 19, 39, 1, 9)
+	p.slab(&"oak", -12, 20, -2, 12, 21, -2, 9)
+	for k in 5:                                 # the board
+		p.slab(&"plank", -12, 3 + k * 4, 0, 12, 6 + k * 4, 0, 5)
+	for sx2: int in [-7, 6]:
+		p.fill(p.one(&"iron", 0), sx2, 3, 1, sx2 + 1, 22, 1)
+		p.slab(&"oak", sx2, 23, 0, sx2 + 1, 47, 0, 8)
+	p.slab(&"oak", -17, 41, -1, -15, 46, 1, 6)  # the windlass
+	p.slab(&"oak", 14, 41, -1, 16, 46, 1, 6)
+	p.fill(p.one(&"oak", 1), -18, 43, -1, 21, 45, 1)
+	p.fill(p.one(&"rope", 0) if pal.groups.has(&"rope") else p.one(&"plank", 2), -8, 42, -2, -5, 46, 2)
+	p.fill(p.one(&"rope", 0) if pal.groups.has(&"rope") else p.one(&"plank", 2), 5, 42, -2, 8, 46, 2)
+	p.fill(p.one(&"iron", 0), 20, 38, 0, 20, 50, 0)
+	p.fill(p.one(&"iron", 0), 20, 44, -6, 20, 44, 6)
+	for z in [5, 9]:                            # the crossing planks
+		p.slab(&"plank", -22, 13, z, 22, 14, z + 3, 3)
+	var off := Vector3(-28.0, -float(DOWN), -15.0)
+	return p.vol.build_mesh(Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off)
 
 
 # ------------------------------------------------------------------ the Sunken Flagon (walkable)

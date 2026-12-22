@@ -7,6 +7,7 @@ extends Node3D
 
 const F := preload("res://world/grammar/voxel_terrain_field.gd")
 const M := preload("res://world/grammar/voxel_terrain_mesher.gd")
+const SitePlan := preload("res://world/grammar/valley_site_plan.gd")
 const Bank := preload("res://world/foliage/voxel_flora_bank.gd")
 const Craft := preload("res://world/grammar/voxel_craft.gd")
 const Kit := preload("res://world/grammar/voxel_mesh_kit.gd")
@@ -1731,7 +1732,11 @@ func _build_dressing(between := Callable()) -> void:
 			var wh: Dictionary = pf["wheel"]
 			var wmi := MeshInstance3D.new()
 			wmi.name = "MillWheel"
-			wmi.mesh = craft.mill_wheel(wh)
+			# Undershot: it reaches a hand and a half into the race under it.
+			var axle: Vector3 = xf * (wh["axle"] as Vector3)
+			var spec := wh.duplicate()
+			spec["radius"] = clampf(axle.y - field.water_level + 0.42, float(wh.get("radius", 1.4)), 3.0)
+			wmi.mesh = craft.mill_wheel(spec)
 			for si2 in wmi.mesh.get_surface_count():
 				wmi.mesh.surface_set_material(si2, material())
 			wmi.position = xf * (wh["axle"] as Vector3)
@@ -1739,6 +1744,7 @@ func _build_dressing(between := Callable()) -> void:
 			wmi.visibility_range_end = 160.0
 			root.add_child(wmi)
 			mill_wheel = wmi
+			_mill_works(axle, float(spec["radius"]))
 		for fl: Dictionary in pf.get("flames", []):
 			fires.append([xf * (fl["pos"] as Vector3), float(fl["size"])])
 		if visuals:
@@ -2199,7 +2205,49 @@ static func water_material(level: float) -> ShaderMaterial:
 	wm.shader = load("res://world/grammar/voxel_water.gdshader")
 	wm.set_shader_parameter(&"pool_y", level)
 	wm.set_shader_parameter(&"fall_top_y", UPPER_WATER_Y)
+	M.ensure_tables()
+	for sh: Array in [[&"shore_sand", F.Mat.SAND], [&"shore_stone", F.Mat.GRAVEL], [&"shore_mud", F.Mat.SILT], [&"shore_turf", F.Mat.MEADOW]]:
+		wm.set_shader_parameter(sh[0], M._top[int(sh[1]) * 4 + 1].linear_to_srgb())
 	return wm
+
+
+## The mill's works: the sluice at the head of the wheel's pit, and the water the wheel throws: drops flung up where its
+## floats strike, and a drip off the ones that come up behind.
+func _mill_works(axle: Vector3, rad: float) -> void:
+	var sl := MeshInstance3D.new()
+	sl.name = "MillSluice"
+	sl.mesh = craft.mill_sluice()
+	for si in sl.mesh.get_surface_count():
+		sl.mesh.surface_set_material(si, material())
+	sl.position = Vector3(SitePlan.SLUICE.x, field.water_level, SitePlan.SLUICE.y)
+	sl.visibility_range_end = 160.0
+	add_child(sl)
+	var box := BoxMesh.new()
+	box.size = Vector3.ONE * 0.045
+	box.material = _spray_material()
+	var up := ParticleProcessMaterial.new()
+	up.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	up.emission_box_extents = Vector3(0.45, 0.05, 0.45)
+	up.direction = Vector3(0.0, 1.0, 0.9)
+	up.spread = 26.0
+	up.initial_velocity_min = 0.8
+	up.initial_velocity_max = 2.4
+	up.gravity = Vector3(0.0, -7.5, 0.0)
+	up.scale_min = 0.5
+	up.scale_max = 1.3
+	up.color_ramp = _fade_ramp(Color(0.95, 0.98, 1.0), 0.0, 0.9)
+	_falls_particles("MillSpray", up, box, 90, 0.6, Vector3(axle.x, field.water_level + 0.05, axle.z + rad * 0.35), 55.0)
+	var drip := ParticleProcessMaterial.new()
+	drip.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	drip.emission_box_extents = Vector3(0.45, rad * 0.45, 0.18)
+	drip.direction = Vector3(0.0, -1.0, 0.0)
+	drip.spread = 8.0
+	drip.initial_velocity_max = 0.4
+	drip.gravity = Vector3(0.0, -8.0, 0.0)
+	drip.scale_min = 0.35
+	drip.scale_max = 0.8
+	drip.color_ramp = _fade_ramp(Color(0.90, 0.96, 1.0), 0.0, 0.8)
+	_falls_particles("MillDrip", drip, box, 50, 0.65, Vector3(axle.x, axle.y - rad * 0.35, axle.z + rad * 0.80), 45.0)
 
 
 ## Where the falls land: drops thrown up (particles), a slow soft mist that drifts off the pool, and the rocks at the
@@ -2349,6 +2397,17 @@ func _water_top(li: int, lj: int) -> float:
 	return field.water_level if ground_lo < field.water_level - 0.1 else -1000.0
 
 
+## The millrace is cut and walled: no beach grows in it (WaterSurface.mesh `bare`).
+static func _mill_channel(x: float, z: float) -> bool:
+	if x < -101.5 or x > -83.0 or z < 11.0 or z > 36.0:
+		return false
+	var p := Vector2(x, z)
+	for k in range(1, SitePlan.RACE.size() - 2):
+		if Geometry2D.get_closest_point_to_segment(p, SitePlan.RACE[k], SitePlan.RACE[k + 1]).distance_to(p) < maxf(SitePlan.RACE_HALF[k], SitePlan.RACE_HALF[k + 1]) + 1.3:
+			return true
+	return false
+
+
 func _water_task(t: int, out: Array) -> void:
 	var ti := t % F.TILES
 	var tj := t / F.TILES
@@ -2392,4 +2451,4 @@ func _water_task(t: int, out: Array) -> void:
 		return 0.25 if z < FALLS_TOP_Z and near_falls else 0.0
 	var skip := func(zc: float, w: float) -> bool:      # the falls' ledges: the curved sheet is drawn over them (_falls_task)
 		return (w > wl + 0.01 and w < UPPER_WATER_Y - 0.01) or (zc < FALLS_FOOT_Z and zc >= FALLS_TOP_Z and w > wl + 0.01)
-	out[t] = WaterSurface.mesh(field, tops, ti * L, tj * L, L, L, _water_flow, churn_at, skip)
+	out[t] = WaterSurface.mesh(field, tops, ti * L, tj * L, L, L, _water_flow, churn_at, skip, _mill_channel)

@@ -123,10 +123,11 @@ static func belorgard(b: ValleyLandscapeBuilder) -> WaterFlow:
 	var sp := PackedFloat32Array()
 	for i in race.size():
 		hw.append(SitePlan.RACE_HALF[i])
-		sp.append(clampf(1.1 / SitePlan.RACE_HALF[i], 0.7, 2.4))
+		sp.append(clampf(1.4 / SitePlan.RACE_HALF[i], 0.7, 2.6))
 	f.add_course(race, hw, sp, 6.0)
 	var c := ValleyLandscapeBuilder.BRIDGE_CENTER
 	for px: float in [-4.85, 4.85]:
 		f.add_wake(c + Vector2(px, -1.0), 1.5, 0.62)
-	f.add_wake(Vector2(SitePlan.MILL_POS.x + 2.125, SitePlan.MILL_POS.y + 1.4), 0.75, 0.95)
+	f.add_wake(Vector2(SitePlan.MILL_POS.x + 2.125, SitePlan.MILL_POS.y + 1.2), 0.85, 1.0)      # what the wheel throws up
+	f.add_wake(SitePlan.SLUICE + Vector2(0.0, 0.5), 0.6, 0.85)                                  # the jet under the sluice board
 	return f
