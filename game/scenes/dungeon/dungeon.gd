@@ -259,6 +259,8 @@ func _mount_player_hud() -> void:
 		if recapture and _walking and DisplayServer.get_name() != "headless":
 			MouseCaptureOwner.gameplay(self, true)
 	host.on_return = func() -> void: return_to_menu_requested.emit()
+	host.on_back_taken = func() -> bool:      # the altar, the traps, the Warden, the alcove shut on the back key first
+		return is_reliquary_open() or is_hazards_panel_open() or is_alchemy_alcove_open()
 	vault_pause = ScenePauseMenuT.new().setup(host, PLACE_TITLE, PAUSE_LINE, true)
 	add_child(vault_pause)
 	_vault_host = host
