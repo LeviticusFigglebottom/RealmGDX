@@ -9,7 +9,8 @@ Each repair is its own branch; none is READY yet.
 | --- | --- | --- | --- | --- | --- |
 | fix 4: forge shift, skills, horse bond | `claude/cloud-x-fix-forge` | - | IN PROGRESS | - | - |
 | fix 7: companions earned, one free at most | `claude/cloud-x-fix-companions` | - | IN PROGRESS | - | - |
-| fix 9: crime charged, resist costs, fine clears, one record | `claude/cloud-x-fix-crime` | - | IN PROGRESS | - | - |
+| fix 9: crime charged, resist costs, fine clears, one record (+ round 2 #8 loan default on the one record) | `claude/cloud-x-fix-crime` | - | IN PROGRESS | - | - |
+| fix R2 #2/#3/#10: one defeat one consequence, promised outcomes delivered, permadeath words | `claude/cloud-x-fix-defeat` | - | IN PROGRESS | - | - |
 
 ### Before the audit (kept for reference)
 
@@ -60,3 +61,4 @@ calls `action_rest_tavern()` after walking to the Flagon's rest point instead of
 - **2026-12-22 ~00:10 UTC:** Part 5 law done on its branch (22/22) and merged (`16511ec9`). On the merge: data_tools 70/70, overhaul OK, all lints 0/baseline, save_audit OK; skills 12/12, factions 15/15, companions 11/11, property 15/15, homes 7/7, hook 5/5, watch_pursuit, valley_crime_chain, deeds_live, one_purse, unified audit 28/28 green; first_ten_minutes only TM04 (known). `test_life_law` 15/22 on the merge: the night rest after buying the disguise does not happen (the fence's card stays open). Moved Hilda and Alden off the Flagon's rest step (not the cause); probing.
 - **2026-12-22 ~00:50 UTC:** Law failing on the merge was a flaky test (one lifted ware left 2 coppers, too little for a room, and the rest failed silently). Fixed the test, and the game's misleading rest toast; law 22/22 twice. REACH.md after-table added. `claude/cloud-x-all` `97976db3` READY.
 - **2026-12-22 ~09:35 UTC:** New session. INBOX_X read (QA audit 1, AUDIT1_ORDERS: X owns items 4, 7, 9). Linux toolchain OK on `cloud-z-all` `7e1c3003` (Godot 4.8-beta5, 3 .so, native smoke OK). Three repairs started in parallel worktrees, one branch each, each reproduced first by player input as QA did.
+- **2026-12-22 ~10:15 UTC:** INBOX_X round 2 read. Added to fix-crime: the loan default on the one wanted record. Added to fix-forge: drill-master lesson jumps, timber post that never teaches (if small). New branch `claude/cloud-x-fix-defeat` for round 2 #2, #3, #10. Round 2 #7 (striking townsfolk) is an owner decision: not built, the crime repair will say what it takes.
