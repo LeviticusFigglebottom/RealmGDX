@@ -1,0 +1,3600 @@
+{
+ "format": "realm-dungeon-blueprints",
+ "schema_version": 1,
+ "kind": "vault_library",
+ "props": {
+  "lib_chained_book": {
+   "size": [
+    1.0,
+    0.6,
+    1.3
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false
+  },
+  "lib_fallen_stack": {
+   "size": [
+    2.0,
+    1.2,
+    0.8
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false
+  },
+  "lib_reading_lamp": {
+   "size": [
+    0.4,
+    0.4,
+    1.4
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": true,
+   "climb": false
+  },
+  "lib_globe": {
+   "size": [
+    1.0,
+    1.0,
+    1.5
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false
+  },
+  "lib_book_press": {
+   "size": [
+    1.4,
+    1.0,
+    1.8
+   ],
+   "blocks": true,
+   "cover": "high",
+   "light": false,
+   "climb": false
+  }
+ },
+ "programme": {
+  "built_for": "a learned order's books, kept under the ground away from fire and kings, the dangerous ones at the bottom behind wards",
+  "rooms": [
+   {
+    "purpose": "readers_gate",
+    "count": [
+     1,
+     1
+    ],
+    "zone": "entry",
+    "roles": [
+     "entrance"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "stack_crossing",
+    "count": [
+     0,
+     6
+    ],
+    "zone": "any",
+    "roles": [
+     "junction"
+    ]
+   },
+   {
+    "purpose": "reading_room",
+    "count": [
+     1,
+     3
+    ],
+    "zone": "any",
+    "roles": [
+     "room"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "map_room",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "bindery",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "room",
+     "side"
+    ]
+   },
+   {
+    "purpose": "chained_library",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "mid",
+    "roles": [
+     "room",
+     "set_piece"
+    ]
+   },
+   {
+    "purpose": "catalogue_hall",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "entry",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "carrel",
+    "count": [
+     0,
+     3
+    ],
+    "zone": "any",
+    "roles": [
+     "side"
+    ]
+   },
+   {
+    "purpose": "rare_book_press",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "deep",
+    "roles": [
+     "reward"
+    ]
+   },
+   {
+    "purpose": "archivists_office",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "key"
+    ]
+   },
+   {
+    "purpose": "index_wheel",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "lever"
+    ]
+   },
+   {
+    "purpose": "forbidden_stacks",
+    "count": [
+     1,
+     1
+    ],
+    "zone": "deep",
+    "roles": [
+     "boss"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "censored_shelf",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "secret"
+    ]
+   },
+   {
+    "purpose": "librarians_stair",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "stair_up",
+     "stair_down"
+    ]
+   },
+   {
+    "purpose": "lower_stacks",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "stair_up",
+     "stair_down"
+    ]
+   },
+   {
+    "purpose": "reading_dome",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "set_piece"
+    ]
+   }
+  ],
+  "near": [
+   [
+    "archivists_office",
+    "catalogue_hall"
+   ],
+   [
+    "carrel",
+    "reading_room"
+   ],
+   [
+    "rare_book_press",
+    "forbidden_stacks"
+   ],
+   [
+    "index_wheel",
+    "stack_crossing"
+   ]
+  ],
+  "far": [
+   [
+    "forbidden_stacks",
+    "readers_gate"
+   ],
+   [
+    "censored_shelf",
+    "readers_gate"
+   ]
+  ],
+  "reuse": {
+   "cult": {
+    "reading_dome": "rite_hall",
+    "chained_library": "forbidden_reading"
+   },
+   "grave_robbers": {
+    "rare_book_press": "plunder_store"
+   }
+  }
+ },
+ "blueprints": [
+  {
+   "id": "lib_readers_gate",
+   "kinds": [
+    "vault_library"
+   ],
+   "purposes": [
+    "readers_gate"
+   ],
+   "roles": [
+    "entrance"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "desk",
+     "at": "wall",
+     "min_side": 10.0
+    },
+    {
+     "prop": "bookcase",
+     "at": "wall"
+    },
+    {
+     "prop": "lib_reading_lamp",
+     "at": "wall"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.1,
+      0.1
+     ],
+     "kind": "lamp",
+     "h": 1.4
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "library_rules"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "lib_reading_lamp"
+     ],
+     "add": [
+      {
+       "prop": "lib_fallen_stack",
+       "at": "wall",
+       "min_side": 10.5
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "scroll_rack"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bookcase",
+      "scroll_rack",
+      "lib_chained_book",
+      "lectern"
+     ]
+    },
+    "occupant": {
+     "wardens": {
+      "add": [
+       {
+        "prop": "glyph_ward",
+        "at": "wall"
+       },
+       {
+        "prop": "lib_chained_book",
+        "at": "wall",
+        "min_side": 9.5
+       }
+      ]
+     },
+     "constructs": {
+      "add": [
+       {
+        "prop": "construct_frame",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "crystal_cluster",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "candles",
+        "at": "wall"
+       },
+       {
+        "prop": "idol",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "loot_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "lib_fallen_stack",
+       "at": "wall",
+       "min_side": 10.5
+      }
+     ]
+    }
+   ],
+   "doc": "The readers' gate: a porter's desk, a bell, the rules of the library carved over the door, the first of them about fire."
+  },
+  {
+   "id": "lib_stack_crossing",
+   "kinds": [
+    "vault_library"
+   ],
+   "purposes": [
+    "stack_crossing"
+   ],
+   "roles": [
+    "junction"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "bookcase",
+     "at": "wall"
+    },
+    {
+     "prop": "bookcase",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "aisle_letters"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "lib_reading_lamp"
+     ],
+     "add": [
+      {
+       "prop": "lib_fallen_stack",
+       "at": "wall",
+       "min_side": 10.5
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "scroll_rack"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bookcase",
+      "scroll_rack",
+      "lib_chained_book",
+      "lectern"
+     ]
+    },
+    "occupant": {
+     "wardens": {
+      "add": [
+       {
+        "prop": "glyph_ward",
+        "at": "wall"
+       },
+       {
+        "prop": "lib_chained_book",
+        "at": "wall",
+        "min_side": 9.5
+       }
+      ]
+     },
+     "constructs": {
+      "add": [
+       {
+        "prop": "construct_frame",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "crystal_cluster",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "candles",
+        "at": "wall"
+       },
+       {
+        "prop": "idol",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "loot_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "lib_fallen_stack",
+       "at": "wall",
+       "min_side": 10.5
+      }
+     ]
+    }
+   ],
+   "doc": "A crossing of the stacks, a catalogue post at its middle, aisles of shelves running off into the dark."
+  },
+  {
+   "id": "lib_reading_room",
+   "kinds": [
+    "vault_library"
+   ],
+   "purposes": [
+    "reading_room"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "bookcase",
+     "at": "wall"
+    },
+    {
+     "prop": "bookcase",
+     "at": "wall"
+    },
+    {
+     "prop": "lib_reading_lamp",
+     "at": "wall"
+    },
+    {
+     "prop": "chair",
+     "at": "wall"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.1,
+      0.5
+     ],
+     "kind": "lamp",
+     "h": 1.2
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "open_page"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "lib_reading_lamp"
+     ],
+     "add": [
+      {
+       "prop": "lib_fallen_stack",
+       "at": "wall",
+       "min_side": 10.5
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "scroll_rack"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bookcase",
+      "scroll_rack",
+      "lib_chained_book",
+      "lectern"
+     ]
+    },
+    "occupant": {
+     "wardens": {
+      "add": [
+       {
+        "prop": "glyph_ward",
+        "at": "wall"
+       },
+       {
+        "prop": "lib_chained_book",
+        "at": "wall",
+        "min_side": 9.5
+       }
+      ]
+     },
+     "constructs": {
+      "add": [
+       {
+        "prop": "construct_frame",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "crystal_cluster",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "candles",
+        "at": "wall"
+       },
+       {
+        "prop": "idol",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "loot_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "lib_fallen_stack",
+       "at": "wall",
+       "min_side": 10.5
+      }
+     ]
+    }
+   ],
+   "doc": "A reading room: long tables, lamps with green shades, a book left open at the page someone was reading when they sealed the door."
+  },
+  {
+   "id": "lib_map_room",
+   "kinds": [
+    "vault_library"
+   ],
+   "purposes": [
+    "map_room"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "lib_globe",
+     "at": "wall",
+     "min_side": 10.0
+    },
+    {
+     "prop": "map_table",
+     "at": "wall",
+     "min_side": 11.0
+    },
+    {
+     "prop": "shelf",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "old_map"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "lib_reading_lamp"
+     ],
+     "add": [
+      {
+       "prop": "lib_fallen_stack",
+       "at": "wall",
+       "min_side": 10.5
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "scroll_rack"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bookcase",
+      "scroll_rack",
+      "lib_chained_book",
+      "lectern"
+     ]
+    },
+    "occupant": {
+     "wardens": {
+      "add": [
+       {
+        "prop": "glyph_ward",
+        "at": "wall"
+       },
+       {
+        "prop": "lib_chained_book",
+        "at": "wall",
+        "min_side": 9.5
+       }
+      ]
+     },
+     "constructs": {
+      "add": [
+       {
+        "prop": "construct_frame",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "crystal_cluster",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "candles",
+        "at": "wall"
+       },
+       {
+        "prop": "idol",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "loot_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "lib_fallen_stack",
+       "at": "wall",
+       "min_side": 10.5
+      }
+     ]
+    }
+   ],
+   "doc": "The map room: a globe, chests of charts, the country drawn as it was before the roads."
+  },
+  {
+   "id": "lib_bindery",
+   "kinds": [
+    "vault_library"
+   ],
+   "purposes": [
+    "bindery"
+   ],
+   "roles": [
+    "room",
+    "side"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "lib_book_press",
+     "at": "wall",
+     "min_side": 10.0
+    },
+    {
+     "prop": "workbench",
+     "at": "wall",
+     "min_side": 10.0
+    },
+    {
+     "prop": "shelf",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "half_sewn_book"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "lib_reading_lamp"
+     ],
+     "add": [
+      {
+       "prop": "lib_fallen_stack",
+       "at": "wall",
+       "min_side": 10.5
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "scroll_rack"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bookcase",
+      "scroll_rack",
+      "lib_chained_book",
+      "lectern"
+     ]
+    },
+    "occupant": {
+     "wardens": {
+      "add": [
+       {
+        "prop": "glyph_ward",
+        "at": "wall"
+       },
+       {
+        "prop": "lib_chained_book",
+        "at": "wall",
+        "min_side": 9.5
+       }
+      ]
+     },
+     "constructs": {
+      "add": [
+       {
+        "prop": "construct_frame",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "crystal_cluster",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "candles",
+        "at": "wall"
+       },
+       {
+        "prop": "idol",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "loot_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "lib_fallen_stack",
+       "at": "wall",
+       "min_side": 10.5
+      }
+     ]
+    }
+   ],
+   "doc": "The bindery: presses, glue pots gone hard, leather, thread, a book half sewn."
+  },
+  {
+   "id": "lib_chained_library",
+   "kinds": [
+    "vault_library"
+   ],
+   "purposes": [
+    "chained_library"
+   ],
+   "roles": [
+    "room",
+    "set_piece"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "lib_chained_book",
+     "at": "wall",
+     "min_side": 9.5
+    },
+    {
+     "prop": "lib_chained_book",
+     "at": "wall",
+     "min_side": 9.5
+    },
+    {
+     "prop": "lib_chained_book",
+     "at": "wall",
+     "min_side": 9.5
+    },
+    {
+     "prop": "lectern",
+     "at": "wall",
+     "min_side": 9.5
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "chain_keys"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "lib_reading_lamp"
+     ],
+     "add": [
+      {
+       "prop": "lib_fallen_stack",
+       "at": "wall",
+       "min_side": 10.5
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "scroll_rack"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bookcase",
+      "scroll_rack",
+      "lib_chained_book",
+      "lectern"
+     ]
+    },
+    "occupant": {
+     "wardens": {
+      "add": [
+       {
+        "prop": "glyph_ward",
+        "at": "wall"
+       },
+       {
+        "prop": "lib_chained_book",
+        "at": "wall",
+        "min_side": 9.5
+       }
+      ]
+     },
+     "constructs": {
+      "add": [
+       {
+        "prop": "construct_frame",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "crystal_cluster",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "candles",
+        "at": "wall"
+       },
+       {
+        "prop": "idol",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "loot_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "lib_fallen_stack",
+       "at": "wall",
+       "min_side": 10.5
+      }
+     ]
+    }
+   ],
+   "doc": "The chained library: the precious books chained to their lecterns, so readers could read and not take."
+  },
+  {
+   "id": "lib_catalogue_hall",
+   "kinds": [
+    "vault_library"
+   ],
+   "purposes": [
+    "catalogue_hall"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "shelf",
+     "at": "wall"
+    },
+    {
+     "prop": "shelf",
+     "at": "wall"
+    },
+    {
+     "prop": "desk",
+     "at": "wall",
+     "min_side": 10.0
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "struck_cards"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "lib_reading_lamp"
+     ],
+     "add": [
+      {
+       "prop": "lib_fallen_stack",
+       "at": "wall",
+       "min_side": 10.5
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "scroll_rack"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bookcase",
+      "scroll_rack",
+      "lib_chained_book",
+      "lectern"
+     ]
+    },
+    "occupant": {
+     "wardens": {
+      "add": [
+       {
+        "prop": "glyph_ward",
+        "at": "wall"
+       },
+       {
+        "prop": "lib_chained_book",
+        "at": "wall",
+        "min_side": 9.5
+       }
+      ]
+     },
+     "constructs": {
+      "add": [
+       {
+        "prop": "construct_frame",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "crystal_cluster",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "candles",
+        "at": "wall"
+       },
+       {
+        "prop": "idol",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "loot_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "lib_fallen_stack",
+       "at": "wall",
+       "min_side": 10.5
+      }
+     ]
+    }
+   ],
+   "doc": "The catalogue hall: drawers to the ceiling, every book the order owned written on a card, some cards struck through."
+  },
+  {
+   "id": "lib_carrel",
+   "kinds": [
+    "vault_library"
+   ],
+   "purposes": [
+    "carrel"
+   ],
+   "roles": [
+    "side"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     10
+    ],
+    "d": [
+     6,
+     10
+    ],
+    "h": [
+     3.0,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "desk",
+     "at": "wall"
+    },
+    {
+     "prop": "chair",
+     "at": "wall"
+    },
+    {
+     "prop": "lib_reading_lamp",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "scholars_notes"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "scholars_notes"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "lib_reading_lamp"
+     ],
+     "add": [
+      {
+       "prop": "lib_fallen_stack",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "scroll_rack"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bookcase",
+      "scroll_rack",
+      "lib_chained_book",
+      "lectern"
+     ]
+    },
+    "occupant": {
+     "wardens": {
+      "add": [
+       {
+        "prop": "glyph_ward",
+        "at": "wall"
+       },
+       {
+        "prop": "lib_chained_book",
+        "at": "wall"
+       }
+      ]
+     },
+     "constructs": {
+      "add": [
+       {
+        "prop": "construct_frame",
+        "at": "wall"
+       },
+       {
+        "prop": "crystal_cluster",
+        "at": "wall"
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "candles",
+        "at": "wall"
+       },
+       {
+        "prop": "idol",
+        "at": "wall"
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "sack_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "loot_pile",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "lib_fallen_stack",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "A carrel for one reader: a desk, a lamp, a scholar's notes on what is kept below."
+  },
+  {
+   "id": "lib_rare_book_press",
+   "kinds": [
+    "vault_library"
+   ],
+   "purposes": [
+    "rare_book_press"
+   ],
+   "roles": [
+    "reward"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     10
+    ],
+    "d": [
+     6,
+     10
+    ],
+    "h": [
+     3.0,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "lib_book_press",
+     "at": "wall"
+    },
+    {
+     "prop": "chest",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "rare_book"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "press_list"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "lib_reading_lamp"
+     ],
+     "add": [
+      {
+       "prop": "lib_fallen_stack",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "scroll_rack"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bookcase",
+      "scroll_rack",
+      "lib_chained_book",
+      "lectern"
+     ]
+    },
+    "occupant": {
+     "wardens": {
+      "add": [
+       {
+        "prop": "glyph_ward",
+        "at": "wall"
+       },
+       {
+        "prop": "lib_chained_book",
+        "at": "wall"
+       }
+      ]
+     },
+     "constructs": {
+      "add": [
+       {
+        "prop": "construct_frame",
+        "at": "wall"
+       },
+       {
+        "prop": "crystal_cluster",
+        "at": "wall"
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "candles",
+        "at": "wall"
+       },
+       {
+        "prop": "idol",
+        "at": "wall"
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "sack_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "loot_pile",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "lib_fallen_stack",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "The rare-book press: the order's treasures in a locked press, each in its own box."
+  },
+  {
+   "id": "lib_archivists_office",
+   "kinds": [
+    "vault_library"
+   ],
+   "purposes": [
+    "archivists_office"
+   ],
+   "roles": [
+    "key"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     10
+    ],
+    "d": [
+     6,
+     10
+    ],
+    "h": [
+     3.0,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "desk",
+     "at": "wall"
+    },
+    {
+     "prop": "shelf",
+     "at": "wall"
+    },
+    {
+     "prop": "chair",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "key"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "request_slips"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "lib_reading_lamp"
+     ],
+     "add": [
+      {
+       "prop": "lib_fallen_stack",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "scroll_rack"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bookcase",
+      "scroll_rack",
+      "lib_chained_book",
+      "lectern"
+     ]
+    },
+    "occupant": {
+     "wardens": {
+      "add": [
+       {
+        "prop": "glyph_ward",
+        "at": "wall"
+       },
+       {
+        "prop": "lib_chained_book",
+        "at": "wall"
+       }
+      ]
+     },
+     "constructs": {
+      "add": [
+       {
+        "prop": "construct_frame",
+        "at": "wall"
+       },
+       {
+        "prop": "crystal_cluster",
+        "at": "wall"
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "candles",
+        "at": "wall"
+       },
+       {
+        "prop": "idol",
+        "at": "wall"
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "sack_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "loot_pile",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "lib_fallen_stack",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "The archivist's office: a desk heaped with requests nobody answered, the key to the lower stacks in a drawer."
+  },
+  {
+   "id": "lib_index_wheel",
+   "kinds": [
+    "vault_library"
+   ],
+   "purposes": [
+    "index_wheel"
+   ],
+   "roles": [
+    "lever"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     10
+    ],
+    "d": [
+     6,
+     10
+    ],
+    "h": [
+     3.0,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "valve_wheel",
+     "at": "wall"
+    },
+    {
+     "prop": "bookcase",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "index_marks"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "lib_reading_lamp"
+     ],
+     "add": [
+      {
+       "prop": "lib_fallen_stack",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "scroll_rack"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bookcase",
+      "scroll_rack",
+      "lib_chained_book",
+      "lectern"
+     ]
+    },
+    "occupant": {
+     "wardens": {
+      "add": [
+       {
+        "prop": "glyph_ward",
+        "at": "wall"
+       },
+       {
+        "prop": "lib_chained_book",
+        "at": "wall"
+       }
+      ]
+     },
+     "constructs": {
+      "add": [
+       {
+        "prop": "construct_frame",
+        "at": "wall"
+       },
+       {
+        "prop": "crystal_cluster",
+        "at": "wall"
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "candles",
+        "at": "wall"
+       },
+       {
+        "prop": "idol",
+        "at": "wall"
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "sack_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "loot_pile",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "lib_fallen_stack",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "The index wheel: turn it to a book's mark and the stack that holds it rolls aside."
+  },
+  {
+   "id": "lib_forbidden_stacks",
+   "kinds": [
+    "vault_library"
+   ],
+   "purposes": [
+    "forbidden_stacks"
+   ],
+   "roles": [
+    "boss"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     13,
+     18
+    ],
+    "d": [
+     13,
+     18
+    ],
+    "h": [
+     4.5,
+     6.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 4.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "bookcase",
+     "at": "wall"
+    },
+    {
+     "prop": "bookcase",
+     "at": "wall"
+    },
+    {
+     "prop": "glyph_ward",
+     "at": "wall"
+    },
+    {
+     "prop": "lib_chained_book",
+     "at": "wall",
+     "min_side": 13.5
+    },
+    {
+     "prop": "lib_chained_book",
+     "at": "wall",
+     "min_side": 13.5
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.05
+     ],
+     "kind": "crystal",
+     "h": 1.6
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "forbidden_book"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "ward_glyphs"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "lib_reading_lamp"
+     ],
+     "add": [
+      {
+       "prop": "lib_fallen_stack",
+       "at": "wall",
+       "min_side": 14.5
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "scroll_rack"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bookcase",
+      "scroll_rack",
+      "lib_chained_book",
+      "lectern"
+     ]
+    },
+    "occupant": {
+     "wardens": {
+      "add": [
+       {
+        "prop": "glyph_ward",
+        "at": "wall"
+       },
+       {
+        "prop": "lib_chained_book",
+        "at": "wall",
+        "min_side": 13.5
+       }
+      ]
+     },
+     "constructs": {
+      "add": [
+       {
+        "prop": "construct_frame",
+        "at": "wall",
+        "min_side": 14.5
+       },
+       {
+        "prop": "crystal_cluster",
+        "at": "wall",
+        "min_side": 14.0
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "candles",
+        "at": "wall"
+       },
+       {
+        "prop": "idol",
+        "at": "wall",
+        "min_side": 14.0
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 14.0
+       },
+       {
+        "prop": "loot_pile",
+        "at": "wall",
+        "min_side": 14.5
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "lib_fallen_stack",
+       "at": "wall",
+       "min_side": 14.5
+      }
+     ]
+    }
+   ],
+   "doc": "The forbidden stacks: behind the last ward, the books the order was afraid of, and the warden that was made to keep them."
+  },
+  {
+   "id": "lib_censored_shelf",
+   "kinds": [
+    "vault_library"
+   ],
+   "purposes": [
+    "censored_shelf"
+   ],
+   "roles": [
+    "secret"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     5,
+     8
+    ],
+    "d": [
+     8,
+     12
+    ],
+    "h": [
+     3.0,
+     3.8
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "bookcase",
+     "at": "wall"
+    },
+    {
+     "prop": "chest",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "censored_book"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "mismatched_shelf"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "lib_reading_lamp"
+     ],
+     "add": [
+      {
+       "prop": "lib_fallen_stack",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "scroll_rack"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bookcase",
+      "scroll_rack",
+      "lib_chained_book",
+      "lectern"
+     ]
+    },
+    "occupant": {
+     "wardens": {
+      "add": [
+       {
+        "prop": "glyph_ward",
+        "at": "wall"
+       },
+       {
+        "prop": "lib_chained_book",
+        "at": "wall"
+       }
+      ]
+     },
+     "constructs": {
+      "add": [
+       {
+        "prop": "construct_frame",
+        "at": "wall"
+       },
+       {
+        "prop": "crystal_cluster",
+        "at": "wall"
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "candles",
+        "at": "wall"
+       },
+       {
+        "prop": "idol",
+        "at": "wall"
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "sack_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "loot_pile",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "lib_fallen_stack",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "A shelf behind a shelf: the books a later archivist could not bear to burn."
+  },
+  {
+   "id": "lib_stairs",
+   "kinds": [
+    "vault_library"
+   ],
+   "purposes": [
+    "librarians_stair",
+    "lower_stacks"
+   ],
+   "roles": [
+    "stair_up",
+    "stair_down"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "bookcase",
+     "at": "wall"
+    },
+    {
+     "prop": "winch",
+     "at": "wall",
+     "min_side": 10.0
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "book_lift"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "lib_reading_lamp"
+     ],
+     "add": [
+      {
+       "prop": "lib_fallen_stack",
+       "at": "wall",
+       "min_side": 10.5
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "scroll_rack"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bookcase",
+      "scroll_rack",
+      "lib_chained_book",
+      "lectern"
+     ]
+    },
+    "occupant": {
+     "wardens": {
+      "add": [
+       {
+        "prop": "glyph_ward",
+        "at": "wall"
+       },
+       {
+        "prop": "lib_chained_book",
+        "at": "wall",
+        "min_side": 9.5
+       }
+      ]
+     },
+     "constructs": {
+      "add": [
+       {
+        "prop": "construct_frame",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "crystal_cluster",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "candles",
+        "at": "wall"
+       },
+       {
+        "prop": "idol",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "loot_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "lib_fallen_stack",
+       "at": "wall",
+       "min_side": 10.5
+      }
+     ]
+    }
+   ],
+   "doc": "A stair between the levels of the stacks, a book lift beside it on its rope."
+  },
+  {
+   "id": "lib_reading_dome",
+   "kinds": [
+    "vault_library"
+   ],
+   "purposes": [
+    "reading_dome"
+   ],
+   "roles": [
+    "set_piece"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     16
+    ],
+    "d": [
+     9,
+     16
+    ],
+    "h": [
+     4.0,
+     6.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "bookcase",
+     "at": "wall"
+    },
+    {
+     "prop": "bookcase",
+     "at": "wall"
+    },
+    {
+     "prop": "lib_reading_lamp",
+     "at": "wall"
+    },
+    {
+     "prop": "ritual_circle",
+     "at": [
+      0.5,
+      0.5
+     ]
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "painted_stars"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "lib_reading_lamp"
+     ],
+     "add": [
+      {
+       "prop": "lib_fallen_stack",
+       "at": "wall",
+       "min_side": 10.5
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "scroll_rack"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bookcase",
+      "scroll_rack",
+      "lib_chained_book",
+      "lectern"
+     ]
+    },
+    "occupant": {
+     "wardens": {
+      "add": [
+       {
+        "prop": "glyph_ward",
+        "at": "wall"
+       },
+       {
+        "prop": "lib_chained_book",
+        "at": "wall",
+        "min_side": 9.5
+       }
+      ]
+     },
+     "constructs": {
+      "add": [
+       {
+        "prop": "construct_frame",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "crystal_cluster",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "candles",
+        "at": "wall"
+       },
+       {
+        "prop": "idol",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "loot_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "lib_fallen_stack",
+       "at": "wall",
+       "min_side": 10.5
+      }
+     ]
+    }
+   ],
+   "doc": "The reading dome: a round hall under a painted sky of stars, desks in rings round an orrery that still turns."
+  }
+ ]
+}

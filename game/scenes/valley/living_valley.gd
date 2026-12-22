@@ -2563,6 +2563,8 @@ func site_dungeon_room_tick(dt: float) -> String:
 		var line := "%s: %s" % [String(b.get("title", "")), String(b.get("room_label", ""))]
 		if String(b.get("era_line", "")) != "":
 			line += ". " + String(b.era_line)
+			if String(b.get("kind_label", "")) != "" and int(b.get("level", -1)) == 0:
+				line = line.trim_suffix(".") + ". " + String(b.kind_label) + "."   # cloud DB: the kind and its size, once, at the way in
 		if String(b.get("after_line", "")) != "":
 			line += " " + String(b.after_line)   # cloud DB life after: what the place has become since
 		hud.show_toast(line)
@@ -2978,9 +2980,13 @@ func interact_prompt() -> String:
 			return "[E] %s" % ThemeData.word("prompt.stall", "Trade at the stall")
 		"dungeon_mouth":
 			var dm_rec: Dictionary = t.get("rec", {}) as Dictionary
-			var dm_site := String(world.site_dungeons.site_for_slot(int(dm_rec.get("slot", 0))).get("site_id", "")) if world.site_dungeons != null else ""
-			# cloud DB: life after (what became of the place) and the reading (danger, size, setting)
-			return SiteAfterLive.mouth_prompt(session, dm_site, "[E] Go down into the %s" % String(t.get("name", "dark"))) + DelveLive.mouth_line(self, dm_rec)
+			var dm: Dictionary = world.site_dungeons.site_for_slot(int(dm_rec.get("slot", 0))) if world.site_dungeons != null else {}
+			var dm_site := String(dm.get("site_id", ""))
+			# cloud DB: one place, one name (the plan's title, as the banner has it; the POI's name only when there is no
+			# plan); life after (what became of the place); the reading (signs; kind and size band from SiteSize; danger)
+			var dm_go := "[E] Go down into %s" % SiteDungeonStory.title_name(dm.plan, dm.get("near", {})) if not dm.is_empty() \
+				else "[E] Go down into the %s" % String(t.get("name", "dark"))
+			return SiteAfterLive.mouth_prompt(session, dm_site, dm_go) + DelveLive.mouth_line(self, dm_rec)
 		"deeds_stall_shut":
 			return "[E] %s" % ThemeData.word("prompt.stall_shut", "Look over the stall")
 		"realm_arrival":

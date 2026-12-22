@@ -216,13 +216,16 @@ $godotSuites = @(
     # occupants' awareness in the save (Continue mid-fire byte-exact); a load without the barrow resets it.
     @{ Name = "test_ws8c_lurk_lock"; Script = "res://world/dungeons/tests/test_ws8c_lurk_lock.gd" },
     @{ Name = "test_ws8c_barrow_fire_save"; Script = "res://world/dungeons/tests/test_ws8c_barrow_fire_save.gd" },
-    # Cloud S: room programmes and blueprints (validator rules and planted faults, furnish over 13 kinds x tiers x seeds).
+    # Cloud S: room programmes and blueprints (validator rules and planted faults, furnish over 25 kinds x tiers x seeds).
     @{ Name = "test_room_blueprints"; Script = "res://world/dungeons/tests/test_room_blueprints.gd" },
     # Cloud S: secrets with fair clues (tells, torn plans, rumours, caches, shortcut marks, lore that reveals; planted faults).
     @{ Name = "test_site_secrets"; Script = "res://world/dungeons/tests/test_site_secrets.gd" },
     # Cloud S puzzles: site dungeon puzzles of every kind and tier proved solvable by the solver, replayed through act(),
     # skippable at a price, never on the main way without another way, clues before the puzzle; planted faults caught.
     @{ Name = "test_site_puzzles"; Script = "res://world/dungeons/tests/test_site_puzzles.gd" },
+    # Cloud DB kinds and sizes: the twelve new kinds (text, species, programmes, region reach), dens and size bands,
+    # the mouth line; planted faults caught (docs/cloud/db/KINDS.md).
+    @{ Name = "test_db_kinds"; Script = "res://world/dungeons/db/tests/test_db_kinds.gd" },
     # Cloud S interiors: settlement room blueprints load, pass I01-I12, agree with the Python lint, realise, pick (pure data).
     @{ Name = "test_interior_blueprints"; Script = "res://world/interiors/tests/test_interior_blueprints.gd" },
     # WS5 deeds, crime and quests in the valley (docs/slice/ws5-deeds/README.md), and the people gates they lean on.
@@ -439,6 +442,9 @@ $godotSuites = @(
     @{ Name = "test_valley_site_dungeon_mount"; Script = "res://scenes/valley/tests/test_valley_site_dungeon_mount.gd" },
     # Cloud S live reach: banner purpose and story, clues and lore by the interact key into the save, a puzzle solved (~3 min).
     @{ Name = "test_s_site_dungeon_reach"; Script = "res://scenes/valley/tests/test_s_site_dungeon_reach.gd" },
+    # Cloud DB kinds live: a new-kind mouth's prompt names kind and size, the key takes the player in, the entry
+    # banner names them (region on, seed 1; planted faults; ~3 min).
+    @{ Name = "test_db_kinds_e2e"; Script = "res://scenes/valley/tests/test_db_kinds_e2e.gd" },
     # Cloud DB life after: the model, caps, planted faults and the save (unit + ValleySession), then from New Journey with the
     # region on: a site cleared over the CommandBus, nights at the Flagon, the town's talk, the mouth and the banner (~4 min).
     @{ Name = "test_db_site_after"; Script = "res://world/dungeons/db/tests/test_db_site_after.gd" },

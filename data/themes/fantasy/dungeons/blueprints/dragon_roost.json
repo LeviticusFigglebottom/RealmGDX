@@ -1,0 +1,3222 @@
+{
+ "format": "realm-dungeon-blueprints",
+ "schema_version": 1,
+ "kind": "dragon_roost",
+ "props": {
+  "roost_hoard_slope": {
+   "size": [
+    5.0,
+    2.5,
+    1.8
+   ],
+   "blocks": true,
+   "cover": "high",
+   "light": false,
+   "climb": true
+  },
+  "roost_scorch_mark": {
+   "size": [
+    3.0,
+    0.1,
+    2.5
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "roost_slag_flow": {
+   "size": [
+    3.0,
+    1.2,
+    0.8
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": true
+  },
+  "roost_burnt_knight": {
+   "size": [
+    1.0,
+    2.0,
+    0.6
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false
+  },
+  "roost_egg": {
+   "size": [
+    1.0,
+    1.0,
+    1.2
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false
+  }
+ },
+ "programme": {
+  "built_for": "fire: an old lava chamber high in a crag, claimed by a dragon who filled it with everything it ever took",
+  "rooms": [
+   {
+    "purpose": "scorched_ledge",
+    "count": [
+     1,
+     1
+    ],
+    "zone": "entry",
+    "roles": [
+     "entrance"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "slag_hall",
+    "count": [
+     1,
+     3
+    ],
+    "zone": "any",
+    "roles": [
+     "room"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "bone_ledge",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "any",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "ember_vent_cave",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "any",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "servants_warren",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "mid",
+    "roles": [
+     "room",
+     "side"
+    ]
+   },
+   {
+    "purpose": "tribute_hall",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "room",
+     "set_piece"
+    ]
+   },
+   {
+    "purpose": "egg_hollow",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "deep",
+    "roles": [
+     "side"
+    ]
+   },
+   {
+    "purpose": "hoard_spill",
+    "count": [
+     0,
+     3
+    ],
+    "zone": "deep",
+    "roles": [
+     "reward"
+    ]
+   },
+   {
+    "purpose": "tribute_keepers_niche",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "key"
+    ]
+   },
+   {
+    "purpose": "chain_gate",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "lever"
+    ]
+   },
+   {
+    "purpose": "hoard_cavern",
+    "count": [
+     1,
+     1
+    ],
+    "zone": "deep",
+    "roles": [
+     "boss"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "dead_knights_cleft",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "secret"
+    ]
+   },
+   {
+    "purpose": "updraft_chimney",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "stair_up",
+     "stair_down"
+    ]
+   },
+   {
+    "purpose": "lower_roost",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "stair_up",
+     "stair_down"
+    ]
+   },
+   {
+    "purpose": "burnt_army",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "set_piece"
+    ]
+   }
+  ],
+  "near": [
+   [
+    "egg_hollow",
+    "hoard_cavern"
+   ],
+   [
+    "hoard_spill",
+    "hoard_cavern"
+   ],
+   [
+    "tribute_keepers_niche",
+    "tribute_hall"
+   ],
+   [
+    "chain_gate",
+    "servants_warren"
+   ]
+  ],
+  "far": [
+   [
+    "hoard_cavern",
+    "scorched_ledge"
+   ],
+   [
+    "servants_warren",
+    "hoard_cavern"
+   ]
+  ],
+  "reuse": {
+   "goblins": {
+    "tribute_hall": "loot_sorting",
+    "servants_warren": "goblin_den"
+   }
+  }
+ },
+ "blueprints": [
+  {
+   "id": "roost_scorched_ledge",
+   "kinds": [
+    "dragon_roost"
+   ],
+   "purposes": [
+    "scorched_ledge"
+   ],
+   "roles": [
+    "entrance"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "roost_scorch_mark",
+     "at": "wall"
+    },
+    {
+     "prop": "boulder",
+     "at": "wall",
+     "min_side": 12.0
+    },
+    {
+     "prop": "bone_pile",
+     "at": "wall",
+     "min_side": 10.5
+    },
+    {
+     "prop": "loot_pile",
+     "at": "wall",
+     "min_side": 10.5
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      1.0
+     ],
+     "kind": "daylight_mouth",
+     "h": 4.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "claw_gouges"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "banner"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "campfire"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "sack_pile",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "dragon_brood": {
+      "add": [
+       {
+        "prop": "roost_scorch_mark",
+        "at": "wall"
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "prop": "campfire",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "idol",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "A ledge open to the sky, the rock glassed black where the dragon lands, coins dropped from its hoard winking in the cracks."
+  },
+  {
+   "id": "roost_slag_hall",
+   "kinds": [
+    "dragon_roost"
+   ],
+   "purposes": [
+    "slag_hall"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "roost_slag_flow",
+     "at": "wall",
+     "min_side": 10.5
+    },
+    {
+     "prop": "roost_slag_flow",
+     "at": "wall",
+     "min_side": 10.5
+    },
+    {
+     "prop": "roost_scorch_mark",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "melt_line"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "banner"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "campfire"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "sack_pile",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "dragon_brood": {
+      "add": [
+       {
+        "prop": "roost_scorch_mark",
+        "at": "wall"
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "prop": "campfire",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "idol",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "A hall of cooled slag in frozen waves, warm underfoot, the walls streaked where fire ran."
+  },
+  {
+   "id": "roost_bone_ledge",
+   "kinds": [
+    "dragon_roost"
+   ],
+   "purposes": [
+    "bone_ledge"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "bone_midden",
+     "at": "wall",
+     "min_side": 12.0
+    },
+    {
+     "prop": "bone_pile",
+     "at": "wall",
+     "min_side": 10.5
+    },
+    {
+     "prop": "bone_pile",
+     "at": "wall",
+     "min_side": 10.5
+    },
+    {
+     "prop": "cart",
+     "at": "wall",
+     "min_side": 12.0
+    },
+    {
+     "prop": "bones_named",
+     "at": [
+      0.3,
+      0.3
+     ]
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "branded_hide"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "banner"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "campfire"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "sack_pile",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "dragon_brood": {
+      "add": [
+       {
+        "prop": "roost_scorch_mark",
+        "at": "wall"
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "prop": "campfire",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "idol",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "A ledge where it eats: cattle bones by the cartload, a horse's skull, a cartwheel."
+  },
+  {
+   "id": "roost_ember_vent",
+   "kinds": [
+    "dragon_roost"
+   ],
+   "purposes": [
+    "ember_vent_cave"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "roost_slag_flow",
+     "at": "wall",
+     "min_side": 10.5
+    },
+    {
+     "prop": "roost_scorch_mark",
+     "at": "wall"
+    },
+    {
+     "prop": "lava_vent",
+     "at": "wall",
+     "min_side": 11.5
+    },
+    {
+     "prop": "lava_vent",
+     "at": "wall",
+     "min_side": 11.5
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.25,
+      0.3
+     ],
+     "kind": "vents",
+     "h": 0.2
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "hot_draught"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "banner"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "campfire"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "sack_pile",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "dragon_brood": {
+      "add": [
+       {
+        "prop": "roost_scorch_mark",
+        "at": "wall"
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "prop": "campfire",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "idol",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "A cave where the old fire still breathes through vents in the floor, the air shimmering."
+  },
+  {
+   "id": "roost_servants_warren",
+   "kinds": [
+    "dragon_roost"
+   ],
+   "purposes": [
+    "servants_warren"
+   ],
+   "roles": [
+    "room",
+    "side"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "bedroll",
+     "at": "wall"
+    },
+    {
+     "prop": "bedroll",
+     "at": "wall"
+    },
+    {
+     "prop": "sack_pile",
+     "at": "wall",
+     "min_side": 10.0
+    },
+    {
+     "prop": "campfire",
+     "at": "wall",
+     "min_side": 10.5
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "tally_scratches"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "banner"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "campfire"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "sack_pile",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "dragon_brood": {
+      "add": [
+       {
+        "prop": "roost_scorch_mark",
+        "at": "wall"
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "prop": "campfire",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "idol",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "Where the dragon's small servants sleep in heaps of stolen bedding, close enough to be called, far enough to run."
+  },
+  {
+   "id": "roost_tribute_hall",
+   "kinds": [
+    "dragon_roost"
+   ],
+   "purposes": [
+    "tribute_hall"
+   ],
+   "roles": [
+    "room",
+    "set_piece"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     16
+    ],
+    "d": [
+     9,
+     16
+    ],
+    "h": [
+     4.0,
+     6.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "cart",
+     "at": "wall",
+     "min_side": 12.0
+    },
+    {
+     "prop": "cart",
+     "at": "wall",
+     "min_side": 12.0
+    },
+    {
+     "prop": "crate_stack",
+     "at": "wall",
+     "min_side": 10.0
+    },
+    {
+     "prop": "sack_pile",
+     "at": "wall",
+     "min_side": 10.0
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "town_seal"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "banner"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "campfire"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "sack_pile",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "dragon_brood": {
+      "add": [
+       {
+        "prop": "roost_scorch_mark",
+        "at": "wall"
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "prop": "campfire",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "idol",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "The tribute hall: where the towns' carts were left, still standing in rows with their shafts empty."
+  },
+  {
+   "id": "roost_egg_hollow",
+   "kinds": [
+    "dragon_roost"
+   ],
+   "purposes": [
+    "egg_hollow"
+   ],
+   "roles": [
+    "side"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     8,
+     12
+    ],
+    "d": [
+     8,
+     12
+    ],
+    "h": [
+     3.0,
+     4.5
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "nest",
+     "at": "wall"
+    },
+    {
+     "prop": "roost_egg",
+     "at": "wall"
+    },
+    {
+     "prop": "roost_egg",
+     "at": "wall"
+    },
+    {
+     "prop": "bone_pile",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "egg"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "cracked_shell"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "banner"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "campfire"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "sack_pile",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "dragon_brood": {
+      "add": [
+       {
+        "prop": "roost_scorch_mark",
+        "at": "wall"
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       }
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "prop": "campfire",
+        "at": "wall"
+       },
+       {
+        "prop": "sack_pile",
+        "at": "wall"
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "idol",
+        "at": "wall"
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "A warm hollow where the dragon's eggs lie in a bed of ash, one of them cracked."
+  },
+  {
+   "id": "roost_hoard_spill",
+   "kinds": [
+    "dragon_roost"
+   ],
+   "purposes": [
+    "hoard_spill"
+   ],
+   "roles": [
+    "reward"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     8,
+     12
+    ],
+    "d": [
+     8,
+     12
+    ],
+    "h": [
+     3.0,
+     4.5
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "roost_hoard_slope",
+     "at": "wall"
+    },
+    {
+     "prop": "strongbox",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "hoard"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "old_crowns"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "banner"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "campfire"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "sack_pile",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "dragon_brood": {
+      "add": [
+       {
+        "prop": "roost_scorch_mark",
+        "at": "wall"
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       }
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "prop": "campfire",
+        "at": "wall"
+       },
+       {
+        "prop": "sack_pile",
+        "at": "wall"
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "idol",
+        "at": "wall"
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "Where the hoard has spilled over from the great cavern: a slope of coin and plate in a side passage."
+  },
+  {
+   "id": "roost_tribute_keepers_niche",
+   "kinds": [
+    "dragon_roost"
+   ],
+   "purposes": [
+    "tribute_keepers_niche"
+   ],
+   "roles": [
+    "key"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     10
+    ],
+    "d": [
+     6,
+     10
+    ],
+    "h": [
+     3.0,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "desk",
+     "at": "wall"
+    },
+    {
+     "prop": "tally_board",
+     "at": "wall"
+    },
+    {
+     "prop": "chest",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "key"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "tally_ledger"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "banner"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "campfire"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "sack_pile",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "dragon_brood": {
+      "add": [
+       {
+        "prop": "roost_scorch_mark",
+        "at": "wall"
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       }
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "prop": "campfire",
+        "at": "wall"
+       },
+       {
+        "prop": "sack_pile",
+        "at": "wall"
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "idol",
+        "at": "wall"
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "The niche of the servant who keeps the tally of tribute: a desk of stolen boards, the key to the chain gate on a nail."
+  },
+  {
+   "id": "roost_chain_gate",
+   "kinds": [
+    "dragon_roost"
+   ],
+   "purposes": [
+    "chain_gate"
+   ],
+   "roles": [
+    "lever"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     10
+    ],
+    "d": [
+     6,
+     10
+    ],
+    "h": [
+     3.0,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "winch",
+     "at": "wall"
+    },
+    {
+     "prop": "chains",
+     "at": "wall"
+    },
+    {
+     "prop": "chains",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "greased_chain"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "banner"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "campfire"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "sack_pile",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "dragon_brood": {
+      "add": [
+       {
+        "prop": "roost_scorch_mark",
+        "at": "wall"
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       }
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "prop": "campfire",
+        "at": "wall"
+       },
+       {
+        "prop": "sack_pile",
+        "at": "wall"
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "idol",
+        "at": "wall"
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "A gate of chain across a fire tube, the winch the servants built to let the dragon through and keep visitors out."
+  },
+  {
+   "id": "roost_hoard_cavern",
+   "kinds": [
+    "dragon_roost"
+   ],
+   "purposes": [
+    "hoard_cavern"
+   ],
+   "roles": [
+    "boss"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     13,
+     18
+    ],
+    "d": [
+     13,
+     18
+    ],
+    "h": [
+     4.5,
+     6.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 4.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "roost_hoard_slope",
+     "at": "wall",
+     "min_side": 17.0
+    },
+    {
+     "prop": "roost_scorch_mark",
+     "at": "wall"
+    },
+    {
+     "prop": "roost_scorch_mark",
+     "at": "wall"
+    },
+    {
+     "prop": "bone_pile",
+     "at": "wall",
+     "min_side": 14.5
+    },
+    {
+     "prop": "loot_pile",
+     "at": "wall",
+     "min_side": 14.5
+    },
+    {
+     "prop": "loot_pile",
+     "at": "wall",
+     "min_side": 14.5
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.1
+     ],
+     "kind": "hoard_glint",
+     "h": 1.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "hoard"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "old_wound"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "banner"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 15.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "campfire"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "sack_pile",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "dragon_brood": {
+      "add": [
+       {
+        "prop": "roost_scorch_mark",
+        "at": "wall"
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 14.5
+       }
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "prop": "campfire",
+        "at": "wall",
+        "min_side": 14.5
+       },
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 14.0
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "idol",
+        "at": "wall",
+        "min_side": 14.0
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 15.0
+      }
+     ]
+    }
+   ],
+   "doc": "The hoard cavern: a dome of black glass, a hill of gold in the middle of it, and on the gold, asleep or not, the dragon."
+  },
+  {
+   "id": "roost_dead_knights_cleft",
+   "kinds": [
+    "dragon_roost"
+   ],
+   "purposes": [
+    "dead_knights_cleft"
+   ],
+   "roles": [
+    "secret"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     5,
+     8
+    ],
+    "d": [
+     8,
+     12
+    ],
+    "h": [
+     3.0,
+     3.8
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "roost_burnt_knight",
+     "at": "wall"
+    },
+    {
+     "prop": "chest",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "knights_notes"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "shield_arms"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "banner"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "campfire"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "sack_pile",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "dragon_brood": {
+      "add": [
+       {
+        "prop": "roost_scorch_mark",
+        "at": "wall"
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       }
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "prop": "campfire",
+        "at": "wall"
+       },
+       {
+        "prop": "sack_pile",
+        "at": "wall"
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "idol",
+        "at": "wall"
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "A cleft too narrow for the dragon where a knight crawled to die, his shield over him, his notes on how it fights in his pack."
+  },
+  {
+   "id": "roost_chimney",
+   "kinds": [
+    "dragon_roost"
+   ],
+   "purposes": [
+    "updraft_chimney",
+    "lower_roost"
+   ],
+   "roles": [
+    "stair_up",
+    "stair_down"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "roost_slag_flow",
+     "at": "wall",
+     "min_side": 10.5
+    },
+    {
+     "prop": "roost_scorch_mark",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "updraft"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "banner"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "campfire"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "sack_pile",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "dragon_brood": {
+      "add": [
+       {
+        "prop": "roost_scorch_mark",
+        "at": "wall"
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "prop": "campfire",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "idol",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "A chimney of the old fire, a hot draught going up it, ledges cut by claws for a way between the roost's levels."
+  },
+  {
+   "id": "roost_burnt_army",
+   "kinds": [
+    "dragon_roost"
+   ],
+   "purposes": [
+    "burnt_army"
+   ],
+   "roles": [
+    "set_piece"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     16
+    ],
+    "d": [
+     9,
+     16
+    ],
+    "h": [
+     4.0,
+     6.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "roost_burnt_knight",
+     "at": "wall",
+     "min_side": 12.0
+    },
+    {
+     "prop": "roost_burnt_knight",
+     "at": "wall",
+     "min_side": 12.0
+    },
+    {
+     "prop": "banner",
+     "at": "wall"
+    },
+    {
+     "prop": "weapon_rack",
+     "at": "wall"
+    },
+    {
+     "prop": "roost_burnt_knight",
+     "at": "wall",
+     "min_side": 12.0
+    },
+    {
+     "prop": "roost_burnt_knight",
+     "at": "wall",
+     "min_side": 12.0
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "captains_seal"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "banner"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "campfire"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "sack_pile",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "dragon_brood": {
+      "add": [
+       {
+        "prop": "roost_scorch_mark",
+        "at": "wall"
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "prop": "campfire",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "idol",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "The field of the burnt army: a whole company that came up the mountain, lying where the fire caught them, in rows."
+  }
+ ]
+}

@@ -478,17 +478,30 @@ func _on_site_hit(hit: Dictionary, slot: int) -> void:
 		return
 	var st: Dictionary = slots[slot]
 	var pl: Array = (st.pack_bodies as Dictionary).get(String(hit.get("target_kind", "")), [])
-	for p_v: Variant in pl:
+	# cloud DB: a body's own pack first (its id is "site_<pack key>#n"), so a boss of the same species as the guards
+	# (a bandit captain among bandits) counts toward the boss pack, not the first guard pack standing
+	var tid := String(hit.get("target_id", ""))
+	var own: Array = pl.filter(func(q: Array) -> bool: return int(q[1]) > 0 and tid.begins_with("site_%s#" % String(q[0])))
+	for p_v: Variant in own + pl:
 		var p: Array = p_v
 		if int(p[1]) <= 0:
 			continue
 		p[1] = int(p[1]) - 1
+		if tid == "site_%s#0" % String(p[0]) and _is_boss_pack(st.plan, String(p[0])):
+			p[1] = 0           # cloud DB: the boss itself fell: its pack is slain though its held escort still stands
 		if int(p[1]) == 0:
 			var session: Object = world.get(&"session")
 			if session != null and session.has_method(&"submit_sim_command"):
 				session.call(&"submit_sim_command", int(hit.get("slot", 0)), &"site_dungeon_progress",
 					{site_id = String(st.site_id), action = "slay", arg = String(p[0])})
 		return
+
+
+static func _is_boss_pack(plan: Dictionary, key: String) -> bool:
+	for pk: Variant in (plan.get("occupants", {}) as Dictionary).get("packs", []):
+		if pk is Dictionary and String((pk as Dictionary).get("role", "")) == "boss" and SiteDungeonSave.pack_key(pk) == key:
+			return true
+	return false
 
 
 ## Every occupant bestiary standing in a site level (for the loot wiring and the combat frame).
@@ -601,6 +614,8 @@ func banner(slot: int, room_id: String, player_slot := 0) -> Dictionary:
 	b["after_line"] = SiteAfterLive.banner_line(world.get(&"session"), String(st.site_id)) if int(st.level) == 0 and room_id == String((st.built as Dictionary).get("entry", "")) else ""   # cloud DB life after
 	b["level"] = int(st.level)
 	b["room_id"] = room_id
+	b["kind_label"] = SiteSize.label(st.plan)          # cloud DB: the kind and its size band ("An ice cavern, a delve")
+	b["size_band"] = SiteSize.band(st.plan)
 	return b
 
 
