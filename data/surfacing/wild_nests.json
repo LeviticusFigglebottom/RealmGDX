@@ -48,7 +48,7 @@
              "sign": "Feathers on the mud, and the quacking of a flight settling."}}
  ],
  "country": {
-  "doc": "REALM_REGION=1 (docs/cloud/y/PLACES.md 'Country nests'): the few dens and hunting grounds of the wide country, planned by game/world/wild/places/wild_country_nests.gd on the region's design and the seed. count: how many a country has (least, most). They stand off_road_m from a region road's edge (tries every road_step_m along it, both sides); those the roads have no room for stand out in the pages, within page_reach_m of their middles. apart_m from each other, place_clear_m from a country place, lair_clear_m from a live lair of the open country (data/monsters/wilds.json), town_extra_m further from a town than a country place, and on ground where a country place could stand (wild_places.json country). Each kind and each beast at most once a country (like: two kinds of one beast), per_biome_max to a biome, kind_max nests and kind_max grounds. A nest lives where its species does (data/monsters/species.json habitat / suggest_biomes), a ground where one of its fauna does (data/biomes/<id>.json fauna); biomes narrows that to where its words are true; fit asks for waterside (a bank within waterside_m) or high ground (high_m over the land 40 m round it). sight_m: from how far one may be seen and found. The model above governs their numbers as it does the basin's; a country nest is fought on the card. words.say: the place's own way of saying a shared line.",
+  "doc": "REALM_REGION=1 (docs/cloud/y/PLACES.md 'Country nests'): the few dens and hunting grounds of the wide country, planned by game/world/wild/places/wild_country_nests.gd on the region's design and the seed. count: how many a country has (least, most). They stand off_road_m from a region road's edge (tries every road_step_m along it, both sides); seen_from_road: no rise stands between it and the road; those the roads have no room for stand out in the pages, within page_reach_m of their middles. apart_m from each other, place_clear_m from a country place, lair_clear_m from a live lair of the open country (data/monsters/wilds.json), town_extra_m further from a town than a country place, and on ground where a country place could stand (wild_places.json country). Each kind and each beast at most once a country (like: two kinds of one beast), per_biome_max to a biome, kind_max nests and kind_max grounds. A nest lives where its species does (data/monsters/species.json habitat / suggest_biomes), a ground where one of its fauna does (data/biomes/<id>.json fauna); biomes narrows that to where its words are true; fit asks for waterside (a bank within waterside_m) or high ground (high_m over the land 40 m round it). sight_m: from how far one may be seen and found. The model above governs their numbers as it does the basin's; a country nest is fought on the card. words.say: the place's own way of saying a shared line.",
   "count": [4, 7],
   "kind_max": 4,
   "per_biome_max": 2,
@@ -59,6 +59,7 @@
   "lair_clear_m": 60.0,
   "town_extra_m": 60.0,
   "page_reach_m": 200.0,
+  "seen_from_road": true,
   "waterside_m": 34.0,
   "high_m": 0.8,
   "sight_m": 48.0,

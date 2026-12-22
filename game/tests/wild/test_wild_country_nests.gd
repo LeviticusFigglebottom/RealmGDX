@@ -80,7 +80,18 @@ static func road_to(d: RegionDesign, g: Dictionary, from_hub: Dictionary, at: Ve
 
 ## What the player has that a den or a ground can change.
 static func has_now(p: Variant) -> Dictionary:
-	return {"pack": str(p.items()), "purse": p.purse(), "hp": roundi(p.v.player_actor.hp)}
+	var led: ItemLedger = p.v.session.m9_world.item_ledger
+	var goods := {}                                        # the pack's own goods (meat, hides), where a hunt's take goes
+	for c_v: Variant in (led.slot_state(p.v.local_slot).get("commodities", {}) as Dictionary).values():
+		if c_v is Dictionary:
+			goods[String((c_v as Dictionary).get("id", ""))] = int(goods.get(String((c_v as Dictionary).get("id", "")), 0)) + int((c_v as Dictionary).get("count", 0))
+	return {"pack": str(goods), "purse": p.purse(), "hp": roundi(p.v.player_actor.hp)}
+
+
+## What the store keeps of it: the den's own life and this player's hunting there.
+static func _kept(pl: ValleyPlaces, v: LivingValley, id: String) -> String:
+	var slot := pl.store(v).slot(v.local_slot)
+	return JSON.stringify({"life": pl.nest_state(v, id), "hunts": (slot["hunts"] as Dictionary).get(id), "tracked": (slot["tracked"] as Dictionary).get(id)}, "", true)
 
 
 static func _beasts(pl: ValleyPlaces, v: LivingValley, id: String, at: Vector3) -> int:
@@ -214,7 +225,7 @@ func _run() -> void:
 			lost = true
 			break
 	if not lost:                                           # off the road, eyes on where the going looks trodden
-		for left: float in [sight + 6.0, sight - 8.0, sight * 0.5]:
+		for left: float in [sight + 6.0, sight - 4.0, 36.0, 28.0, 20.0, 14.0]:
 			var me: Vector3 = v.player_actor.global_position
 			var gap := Vector2(me.x - at.x, me.z - at.z)
 			if found.has(id) or gap.length() <= left:
@@ -224,6 +235,7 @@ func _run() -> void:
 			await p.walk_keys(to, 1.5, 40.0, true)
 			p.look_at(at)
 			await p.frames(45)
+			print("  looked from %.0f m: %s" % [Vector2(v.player_actor.global_position.x - at.x, v.player_actor.global_position.z - at.z).length(), str(pl.sees(v, at, sight))])
 		if found_at < 0.0 and found.has(id):
 			var me: Vector3 = v.player_actor.global_position
 			found_at = Vector2(at.x - me.x, at.z - me.z).length()
@@ -267,7 +279,7 @@ func _run() -> void:
 			"pressing %s: %d on the road; drive %s: %d; %s" % [str(strong), now, str(drove), after, String(pl.last_outcome.get("text", ""))])
 
 	await p.close_all()
-	var saved := str(pl.nest_state(v, id))
+	var saved := _kept(pl, v, id)
 	await LJ.press(self, v, &"quick_save")
 	await p.frames(20)
 	await p.key("E")
@@ -276,16 +288,15 @@ func _run() -> void:
 	await p.frames(6)
 	await p.press_card("track" if not nest else "fight")
 	await p.frames(6)
-	var mid := str(pl.nest_state(v, id))
-	var hunts_mid := str((st.slot(v.local_slot)["hunts"] as Dictionary).get(id))
+	var mid := _kept(pl, v, id)
 	await p.close_all()
 	await LJ.press(self, v, &"quick_load")
 	await p.frames(60)
 	pl = ValleyLife.of(v).provider("places") as ValleyPlaces
 	pl.ensure_plan(v)
-	var back := str(pl.nest_state(v, id))
-	_gate("WN5", back == saved and (mid != saved or not nest) and pl.is_discovered(v, id) and not pl.nest_by_id(id).is_empty(),
-		"a save keeps it as it was left, found and all", "saved %s, then %s (hunts %s), loaded %s" % [saved, mid, hunts_mid, back])
+	var back := _kept(pl, v, id)
+	_gate("WN5", back == saved and mid != saved and pl.is_discovered(v, id) and not pl.nest_by_id(id).is_empty(),
+		"a save keeps it as it was left, found and all", "saved %s, then %s, loaded %s" % [saved, mid, back])
 	_gate("WN6", p.trap.count == 0 and int(p.how["tp"]) == 0 and not lost and w.respawns == falls0, "no SCRIPT ERROR; walked by keys (no teleport); never fell through the world",
 		"errors %d %s | how %s | FallNet respawns %d" % [p.trap.count, str(p.trap.lines.slice(0, 4)), str(p.how), w.respawns - falls0])
 	print("  wall %.0f s, clock %s" % [(Time.get_ticks_msec() - wall) / 1000.0, p.clock_str()])

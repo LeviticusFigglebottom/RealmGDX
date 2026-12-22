@@ -6,7 +6,8 @@ extends RefCounted
 ## rules as the basin's five (data/surfacing/wild_nests.json `country`).
 ##
 ## How many    count = [lo, hi], drawn by the seed: a small fixed set (COUNT_BAND), never one a page.
-## Where       off_road_m from a region road's edge: near enough to be come upon, never on the road; those
+## Where       off_road_m from a region road's edge: near enough to be come upon, never on the road, and with no rise
+##             between it and the road (seen_from_road, by WildSight: a den no one can see is never found); those
 ##             the roads have no room for stand out in the pages' middles (page_reach_m), for whoever leaves them. Never where WildCountry would
 ##             not put a place (town, basin, dungeon mouth, water, pad, slope, edge), further from towns
 ##             (town_extra_m), apart_m from each other, place_clear_m from a country place, lair_clear_m from a live
@@ -130,6 +131,14 @@ func ground_fault(t: WildCountry.CountryTerrain, p: Vector2, road: float) -> Str
 	return "lair" if t.lair_dist(p) < float(_r("lair_clear_m", 60.0)) else ""
 
 
+## Can a rider at `from` on the road see a den's post at p over the ground between?
+func seen_from(t: WildCountry.CountryTerrain, from: Vector2, p: Vector2) -> bool:
+	var sight: Dictionary = (wc.wp.valley.get("sight", {}) as Dictionary).duplicate()
+	sight["sight_m"] = 200.0
+	var eye := Vector3(from.x, t.height(from.x, from.y) + float(sight.get("eye_h", 1.6)), from.y)
+	return bool(WildSight.sees(eye, Vector3.ZERO, Vector3(p.x, t.height(p.x, p.y), p.y), Callable(t, &"height"), sight)["seen"])
+
+
 ## The kinds that may stand at p now: not used, its species not used, its cap not reached, its ground there.
 func _deck(t: WildCountry.CountryTerrain, p: Vector2, biome: String, want: String, rows: Array) -> Array:
 	var used := {}
@@ -176,7 +185,7 @@ func _road_spots(world_seed: int, t: WildCountry.CountryTerrain) -> Array:
 				for s: int in 2:
 					var key := (rk << 12) + n * 2 + s
 					var off := 3.0 + lerpf(float(band[0]) + 1.0, float(band[1]) - 1.0, RealmRng.draw_f01(world_seed, ENTITY, STREAM_PLACE, key, 1))
-					out.append({"p": at + Vector2(-dir.y, dir.x) * off * (1.0 if s == 0 else -1.0), "key": key, "how": "road"})
+					out.append({"p": at + Vector2(-dir.y, dir.x) * off * (1.0 if s == 0 else -1.0), "key": key, "how": "road", "from": at})
 			along += seg
 	return out
 
@@ -195,7 +204,8 @@ func _page_spots(world_seed: int, t: WildCountry.CountryTerrain) -> Array:
 	return out
 
 
-## The country's dens and grounds: [{id, kind, kind_id, pos, biome, how, road_m, rec}], rec ready for WildNests.
+## The country's dens and grounds: [{id, kind, kind_id, pos, biome, how, road_m, from, rec}], rec ready
+## for WildNests, `from` the road point it is seen from.
 ## `places`: WildCountry's rows (kept clear of).
 func plan(world_seed: int, t: WildCountry.CountryTerrain, places: Array) -> Array:
 	var t0 := Time.get_ticks_usec()
@@ -223,7 +233,8 @@ func plan(world_seed: int, t: WildCountry.CountryTerrain, places: Array) -> Arra
 				s["biome"] = t.biome(p.x, p.y)
 				s["road"] = road_dist(roads, p)
 				if ground_fault(t, p, float(s["road"])) != "" \
-						or String(s["how"]) == "road" and float(s["road"]) > float((_r("off_road_m", [25.0, 45.0]) as Array)[1]) + BEND_M:
+						or String(s["how"]) == "road" and float(s["road"]) > float((_r("off_road_m", [25.0, 45.0]) as Array)[1]) + BEND_M \
+						or s.has("from") and bool(_r("seen_from_road", true)) and not seen_from(t, s["from"], p):
 					s["no"] = true
 					continue
 			var biome := String(s["biome"])
@@ -234,7 +245,9 @@ func plan(world_seed: int, t: WildCountry.CountryTerrain, places: Array) -> Arra
 			for k: Dictionary in deck:
 				ws.append(float((k["at"] as Dictionary)[biome]))
 			var k: Dictionary = deck[RealmRng.pick_weighted_index(ws, world_seed, ENTITY, STREAM_PLACE, int(s["key"]), 4)]
-			rows.append(_row(k, Vector3(p.x, t.height(p.x, p.y), p.y), biome, String(s["how"]), float(s["road"])))
+			var row := _row(k, Vector3(p.x, t.height(p.x, p.y), p.y), biome, String(s["how"]), float(s["road"]))
+			row["from"] = s.get("from", p)
+			rows.append(row)
 			(stats["by_how"] as Dictionary)[String(s["how"])] = int((stats["by_how"] as Dictionary).get(String(s["how"]), 0)) + 1
 			turn = "ground" if turn == "nest" else "nest"
 	stats["ms"] = float(Time.get_ticks_usec() - t0) / 1000.0

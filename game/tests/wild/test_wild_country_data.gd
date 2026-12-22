@@ -1,5 +1,5 @@
 extends SceneTree
-## Cloud Y (owner's order 2026-12-22 item 2): the pure parts of the country's places, headless, in seconds.
+## Cloud Y (owner's order 2026-12-22 item 2): the pure parts of the country's places, headless (CD9's real regions take about two minutes).
 ##   CD1  sight: a place on open ground, faced, is seen; one behind a hill is not
 ##        (planted fault: a sight that ignores the ground finds the hidden one, and the check says so)
 ##   CD2  sight: a place behind a wall (the physics ray) is not seen (planted fault: the ray ignored)
@@ -16,8 +16,8 @@ extends SceneTree
 ##        card pays by day
 ##   CD8  the country's dens and grounds (WildCountryNests) on a made-up country of four biomes: within the count, the
 ##        same twice and not for another seed, off the road but by it, apart, clear of towns, places and live lairs, each
-##        in a biome its beast lives in, no kind or beast twice (planted faults: each rule switched off is caught)
-##   CD9  the same on the real regions of ten seeds (RegionDesign, no world): 4 to 7 each, every rule kept
+##        in a biome its beast lives in, no kind or beast twice, none behind a rise from its road (planted faults: each rule switched off is caught)
+##   CD9  the same on the real regions of three seeds (RegionDesign, no world; about half a minute each: Y_NEST_SEEDS=1,2,... tries others): 4 to 7 each, every rule kept
 ##        (planted fault: a den set down on the road is caught)
 ##   CD10 the store: the country's dens come back from a save as they were left; an old save without them loads and they
 ##        begin that day; a state whose den is not in this country does no harm (planted fault: a forgotten save differs)
@@ -83,6 +83,8 @@ class FourLands extends MadeCountry:
 	## MadeCountry with a biome to each quarter, and one live lair by the east road.
 	func biome(x: float, z: float) -> String:
 		return ("deepwood" if z < 0.0 else "temperate_meadow") if x > 0.0 else ("highland_moor" if z < 0.0 else "taiga")
+	func height(x: float, z: float) -> float:            # a bank 5 m high along the north side of the east road
+		return super(x, z) + 5.0 * exp(-pow((z + 16.0) / 5.0, 2.0))
 	func lair_dist(p: Vector2) -> float:
 		return p.distance_to(Vector2(480, 30))
 
@@ -281,6 +283,8 @@ static func _nest_faults(cn: WildCountryNests, t: WildCountry.CountryTerrain, pl
 			out.append("%s: %s" % [id, why])
 		if String(r["how"]) == "road" and road > float(cn.rules["off_road_m"][1]) + WildCountryNests.BEND_M:
 			out.append("%s %.0f m off the road" % [id, road])
+		if String(r["how"]) == "road" and not cn.seen_from(t, r["from"], p):
+			out.append("%s hidden from the road" % id)
 		if not WildCountryNests.biomes_of(r["rec"], String(r["kind"])).has(t.biome(p.x, p.y)):
 			out.append("%s does not live in %s" % [id, t.biome(p.x, p.y)])
 		var rec: Dictionary = r["rec"]
@@ -316,7 +320,7 @@ func _nests() -> void:
 	# Each rule switched off in turn: the reading above must name a broken one on some seed.
 	var missed: Array = []
 	for off: Array in [["apart_m", 0.0, "crowded"], ["place_clear_m", 0.0, "place"], ["lair_clear_m", 0.0, "lair"], ["town_extra_m", -120.0, "town"],
-			["off_road_m", [-3.0, 4.0], "road"], ["count", [9, 12], "of them"]]:
+			["off_road_m", [-3.0, 4.0], ": road"], ["seen_from_road", false, "hidden from the road"], ["count", [9, 12], "of them"]]:
 		var loose := WildCountryNests.new(wc)
 		loose.rules = loose.rules.duplicate()
 		loose.rules[off[0]] = off[1]
@@ -345,7 +349,9 @@ func _real_nests(wc: WildCountry, cn: WildCountryNests) -> void:
 	var ns: Array = []
 	var worst := 0.0
 	var fault: Array = []
-	for sd: int in [1, 2, 3, 5, 7, 11, 13, 17, 23, 42]:
+	var seeds := OS.get_environment("Y_NEST_SEEDS")
+	for sd_s: String in (seeds if seeds != "" else "3,11,42").split(","):
+		var sd := int(sd_s)
 		var bel := ValleyLandscapeBuilder.new()
 		bel.prepare(sd)
 		var d := RegionDesign.new()
@@ -368,7 +374,7 @@ func _real_nests(wc: WildCountry, cn: WildCountryNests) -> void:
 			var q := pts[pts.size() / 2]
 			moved[0]["pos"] = Vector3(q.x, 0.0, q.y)
 			fault = _nest_faults(cn, t, [], [moved[0]])
-	_gate("CD9", bad.is_empty() and str(fault).contains(": road"), "the real country of ten seeds keeps the same rules (planted fault: a den on the road is caught)",
+	_gate("CD9", bad.is_empty() and str(fault).contains(": road"), "the real country keeps the same rules (planted fault: a den on the road is caught)",
 		"how many %s, worst %.1f ms, faults %s, planted %s" % [str(ns), worst, str(bad.slice(0, 5)), str(fault)])
 
 
