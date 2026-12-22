@@ -428,6 +428,18 @@ func stash_move(slot: int, bid: int, key: String, qty: int, put: bool) -> Dictio
 	return {"ok": true, "text": word("stored" if put else "taken", {"what": what})}
 
 
+## One of the owner's single items into (`put`) or out of the chest. {ok, text}.
+func stash_item(slot: int, bid: int, item_id: int, put: bool) -> Dictionary:
+	var book := deeds_book()
+	if book == null or owner_of(bid) != slot or book.item_ledger == null:
+		return {"ok": false, "text": word("locked")}
+	var it := book.item_ledger.get_item(slot, item_id)
+	var r := book.stash_put_item(slot, bid, item_id) if put else book.stash_take_item(slot, bid, item_id)
+	if it == null or not bool(r.get("ok", false)):
+		return {"ok": false, "text": word("chest_refused")}
+	return {"ok": true, "text": word("stored" if put else "taken", {"what": it.display_name})}
+
+
 ## The chest's contents in the card's keys (MONEY_KEY, GOOD_PREFIX + good id); {} for a house the slot does not own.
 func stash_of(slot: int, bid: int) -> Dictionary:
 	if owner_of(bid) != slot:

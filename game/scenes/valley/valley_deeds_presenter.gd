@@ -179,7 +179,18 @@ func closed_stall_line() -> String:
 	var r := _residents()
 	var clock: Variant = r.get(&"clock") if r != null else null
 	var m := int((clock as Object).call(&"minute_of_day")) if clock != null else 12 * 60
+	var rw: Variant = _session().get(&"realm_watch")
+	if stalls_kept_at(m) and rw is RealmWatch:
+		var gone := (rw as RealmWatch).levied_keepers()      # AUDIT_2 R3-L8: a levied keeper's stall says so
+		if not gone.is_empty():
+			return "Nobody minds the stall. %s %s with the levy." % [" and ".join(PackedStringArray(gone)), "marches" if gone.size() == 1 else "march"]
 	return stall_line_at(m)
+
+
+## Whether the market's stalls are kept at this minute of the day (a keeper may still step away at midday).
+static func stalls_kept_at(minute: int) -> bool:
+	var h := posmod(minute, 1440) / 60.0
+	return h >= 7.5 and h < 18.0
 
 
 static func stall_line_at(minute: int) -> String:

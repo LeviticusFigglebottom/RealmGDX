@@ -356,9 +356,22 @@ func waystone_card(slot: int) -> Dictionary:
 			"text": word("trip_offer", {"to": String(d["name"]), "km": snappedf(float(plan.get("distance_km", 0.0)), 0.1), "hours": snappedf(hrs, 0.5)}),
 			"hint": word("trip_busy") if busy else word("trip_offer_hint", {"hours": snappedf(hrs, 0.5), "risk": int(round(float(plan.get("encounter_chance", 0.0)) * 100.0))})
 				+ (word("trip_cargo_risk", {"cargo": int(plan.get("cargo_cp", 0))}) if float(plan.get("cargo_danger", 0.0)) >= 0.01 else "")
+				+ (arrive_word(hrs) if not busy else "")
 				+ price_word(slot, int(d["settlement_id"])),
 			"enabled": not busy})
 	return {"facts": facts, "choices": choices}
+
+
+## Cloud W (AUDIT_2, trader): the hour a trip of `hours` begun now ends, and whether the stalls are shut then.
+func arrive_word(hours: float) -> String:
+	var at := posmod(ValleyOrientation.visible_minute(host) + _trip_minutes(hours), 1440)
+	var shut: bool = not ValleyDeedsPresenter.stalls_kept_at(at)
+	return word("trip_arrive_shut" if shut else "trip_arrive", {"clock": "%02d:%02d" % [at / 60, at % 60]})
+
+
+## The minutes a trip of `hours` takes on the clock (the card's hours, never less than min_minutes).
+func _trip_minutes(hours: float) -> int:
+	return maxi(int(cfg("trip").get("min_minutes", 30)), roundi(hours * 60.0))
 
 
 ## Cloud W (AUDIT_2 #3): what the goods carried for sale are worth at the stalls here (market goods only: tools,
@@ -499,7 +512,7 @@ func travel(slot: int, idx: int, mode: String = "road") -> Dictionary:
 			return _done({"ok": false, "error": word("ferry_cant_pay", {"fare": fare})})
 	var from_id := int(plan["from_id"])
 	var home_board := s.price_board(from_id)
-	var minutes := maxi(int(cfg("trip").get("min_minutes", 30)), roundi(hours * 60.0))
+	var minutes := _trip_minutes(hours)
 	var clk := _advance_clock(minutes)
 	var cmd := s.submit_sim_command(slot, &"travel_settlement", {"to_settlement_id": sid, "gait": "trot", "advance_chronicle": false, "mode": mode})
 	if not bool(cmd.get("ok", false)):
@@ -533,28 +546,19 @@ func travel(slot: int, idx: int, mode: String = "road") -> Dictionary:
 	return _done(out)
 
 
-## Runs the living clock on `minutes` (day jobs, banks, estates, prices) and puts the sky at the new hour.
+## Runs the living clock on `minutes` (day jobs, banks, estates, prices) and the sky with it, by the one way time is
+## passed on purpose (ValleyOrientation.pass_minutes). It counts from the minute the player sees: the Chronicle's own
+## tick stands up to an hour behind it and takes whole steps, so a trip counted from there lost up to an hour and a
+## half ("3.5 h" took 2 h, AUDIT_2). Returns the visible minutes {from, to}.
 func _advance_clock(minutes: int) -> Dictionary:
 	var s := _session()
-	var ch: Object = s.chronicle
-	var t0 := int(ch.call(&"get_tick"))
-	var clock: Variant = host.get(&"living_clock")
-	if clock is LivingClock and is_instance_valid(clock):
-		(clock as LivingClock).advance_minutes(minutes)
-		(clock as LivingClock).flush_jobs()
-	else:
-		ch.call(&"run_to_tick", t0 + minutes)
-		s.sync_all()
+	var t0 := ValleyOrientation.visible_minute(host)
+	ValleyOrientation.pass_minutes(host, minutes)
+	if not (host.get(&"living_clock") is LivingClock):
 		s.advance_world_days(maxi(1, minutes / 1440))
 	if s.has_method(&"flush_p5_day"):
 		s.call(&"flush_p5_day")
-	var t1 := int(ch.call(&"get_tick"))
-	var rig: Variant = host.get(&"atmosphere_rig")
-	if rig is AtmosphereRig and is_instance_valid(rig):
-		var r := rig as AtmosphereRig
-		r.set_hour(float(posmod(t1, 1440)) / 60.0, r.is_clock_held())
-		r.acknowledge_tick(t1)
-	return {"from": t0, "to": t1}
+	return {"from": t0, "to": t0 + minutes}
 
 
 ## Sets the body down by the wayfarers' stone, the road in (it stands where the road leaves the green). Returns

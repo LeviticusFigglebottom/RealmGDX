@@ -73,6 +73,8 @@
   "words": {
     "trip_offer": "Take the road to {to} ({km} km, {hours} h)",
     "trip_offer_hint": "The clock runs {hours} hours on; road risk {risk}%. News waits at the other end.",
+    "trip_arrive": " You would be there about {clock}.",
+    "trip_arrive_shut": " You would be there about {clock}, when the stalls are shut.",
     "trip_price_word": " Word from there: {good} fetches {there} cp a unit (here {here}).",
     "trip_cargo_risk": " Your goods for sale ({cargo} cp) draw eyes on the road.",
     "bandits_cargo": " They have seen your packs: a quarter of your goods ({goods}) goes with the toll.",

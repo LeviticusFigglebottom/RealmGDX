@@ -266,7 +266,17 @@ func town_cost(session: Object, need: Dictionary) -> int:
 ## A buyer's purse for today at this town: the ordinary purse scaled by what the trade's materials cost here against
 ## the realm's ordinary prices (price_index), so a buyer in a dear town can pay for work measured in its dear money.
 func buyer_purse(session: Object, station: String) -> int:
-	return int(round(float(BUYER_PURSE_CP[station]) * price_index(session, station)))
+	var full := float(BUYER_PURSE_CP[station]) * price_index(session, station)
+	return int(round(full * (LEVIED_PURSE_SHARE if keeper_on_levy(session, station) else 1.0)))
+
+
+## The smith the realm's levy can call away (RealmWatch.LEVY_JOBS); the innkeeper and the wise-woman are never taken.
+const LEVIED_KEEPER := {"forge": "orin_forge"}
+const LEVIED_PURSE_SHARE := 0.5         # the journeyman who minds the forge meanwhile buys from half a purse
+
+
+func keeper_on_levy(session: Object, station: String) -> bool:
+	return LEVIED_KEEPER.has(station) and RealmWatch.on_levy(session, String(LEVIED_KEEPER[station]))
 
 
 ## What the station's own stock (SUPPLY goods) costs in this town against the realm's ordinary prices, 0.25..4 (the

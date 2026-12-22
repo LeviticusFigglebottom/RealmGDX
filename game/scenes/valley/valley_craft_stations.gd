@@ -216,6 +216,8 @@ func facts(station: String) -> Array[Dictionary]:
 			f.append({"k": "You carry", "v": "%d herbs, %d mushrooms" % [StationCraft.flora_count(sess, slot, "herbs"), StationCraft.flora_count(sess, slot, "mushrooms")]})
 	var b := sc.buyer_state(sess, slot, station)
 	var purse := sc.buyer_purse(sess, station)
+	if sc.keeper_on_levy(sess, station):
+		f.append({"k": "The smith", "v": "Away with the levy. The journeyman minds the forge and buys from half a purse."})
 	f.append({"k": "Buyer's purse today", "v": "%d of %d copper" % [purse - int(b["spent_cp"]), purse]})
 	var tel := sc.telemetry(sess, slot)
 	if not tel.is_empty():
