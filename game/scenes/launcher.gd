@@ -593,6 +593,8 @@ func _set_menu_active(active: bool) -> void:
 				menu_node.call(&"teardown_coop_lobby_session")
 			if menu_node.has_method(&"teardown_codex_view"):
 				menu_node.call(&"teardown_codex_view")
+		if menu_node.has_method(&"rest_backdrop"):
+			menu_node.call(&"rest_backdrop", not active)
 		menu_node.visible = active
 		menu_node.process_mode = Node.PROCESS_MODE_INHERIT if active else Node.PROCESS_MODE_DISABLED
 		menu_node.set_process(active)

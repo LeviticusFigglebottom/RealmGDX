@@ -4,10 +4,11 @@ extends "res://world/settlement/tools/settlement_walk.gd"
 ## back into Belorgard, nothing teleported. Every frame of each leg is measured (gdrun -m): median, 99th percentile,
 ## the 1 % low, frames over 33 ms and the draw calls; a picture every `every` metres of the way and at each gate.
 ##   REALM_REGION=1 godot --path game --script res://world/region/tools/region_journey.gd -- out=<dir>
-##     --saves-root=<dir> --prefs-dir=<dir> [stops=3] [every=140] [shots=1] [back=0] [preset=High]
+##     --saves-root=<dir> --prefs-dir=<dir> [stops=3] [every=140] [shots=1] [back=0] [preset=High] [inn=0]
 ## Prints one "JOURNEY:" line a leg and writes journey.json. Pictures cost a long frame each: shots=0 for clean numbers.
 
 var _stops := 3
+var _inn := true                             # inn=0 leaves the Flagon unbuilt: what a small card would hold without it
 var _preset := "High"                       # preset=Low|Medium|High|Ultra
 var _back := true                            # back=0 ends at the last settlement
 var _every := 140.0
@@ -38,6 +39,7 @@ func _run() -> void:
 			"stops": _stops = int(v)
 			"back": _back = v != "0"
 			"preset": _preset = v
+			"inn": _inn = v != "0"
 			"every": _every = float(v)
 			"shots": _pics = v != "0"
 			"long": _long = float(v)
@@ -46,6 +48,8 @@ func _run() -> void:
 	await _set_res(Vector2i(1920, 1080))
 	load("res://polish/graphics_quality.gd").call("apply_preset", _preset, null, root)      # before anything is drawn: changing it later makes every pipeline anew (50 s)
 	_launcher = (load("res://scenes/launcher.tscn") as PackedScene).instantiate()
+	if not _inn:
+		_launcher.set("prewarm_inn_on_start", false)
 	root.add_child(_launcher)
 	await _seconds(3.0)
 	var menu := _menu()
@@ -95,6 +99,8 @@ func _run() -> void:
 			orient.choose("skip")
 		orient.choose("hide")
 	load("res://polish/graphics_quality.gd").call("apply_preset", _preset, _lv, root)
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)       # the preset turns it on again, and Low holds 60: a measured frame is the machine's own
+	Engine.max_fps = 0
 	var snap: Dictionary = (_lv.get("session").call("sync_weather_to_world", String(_world.biome_id), -1, true) as Dictionary)
 	print("JOURNEY: weather %s, seed %d, biomes %s" % [str(snap.get("weather_state")), _rg.design.seed_val, str(_rg.design.biome_ids)])
 	var pts := PackedVector2Array()
