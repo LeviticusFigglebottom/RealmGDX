@@ -21,6 +21,22 @@ static func from_desc(desc: Dictionary, mat: Material, glow: Material) -> CrowdR
 	return out
 
 
+## Comes into the picture and goes out of it (a doorway, the far edge of who is drawn) over COME_S instead of in one
+## frame. Call it every frame until it says false: then the figure is gone.
+const COME_S := 0.35
+const COMING := -7                  # set_fade's asker (players are 0 and up)
+var _here := 0.0
+
+
+func come_or_go(want: bool, dt: float) -> bool:
+	if want and _here >= 1.0 and visible:
+		return true
+	_here = move_toward(_here, 1.0 if want else 0.0, dt / COME_S)
+	visible = _here > 0.0
+	set_fade(1.0 - _here if visible else 0.0, COMING)
+	return visible
+
+
 func _rebake() -> void:
 	super._rebake()
 	_apply_casts()

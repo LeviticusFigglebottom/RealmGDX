@@ -30,3 +30,24 @@ Every screen the cloud built without a GPU, looked at on real Vulkan frames and 
 - Standings, prices and the law are words on the hub pages ("Apprentice", "Scarce", "The watch is not looking"), with the
   shape in front kept for players who do not see the colour; no bracketed capitals.
 - Keys are named in prose as they are printed on the board (`ValleyOrientation.PRINTED_KEYS`).
+
+## Round two (2026-12-21)
+
+- World Codex: a bound book (UI_STYLE.md 6): plum cover, two vellum pages, chapter tabs, contents left, entry right with a
+  woodcut and an illuminated initial. A page only heard of shows its woodcut as a faint sketch; writing it down inks it in.
+- The woodcuts (`game/ui/textures/codex/*.plate`, webp read raw) are drawn by `tools/ui_plates` from the game's own models:
+  `dump_models.gd` writes them out headless, `engrave.py` hatches and tints them on the CPU. `landscapes.py` (37 kinds of
+  country) and `places.py` (landmarks, lairs, magic) stand in where no model exists; when a builder makes one, dump it under
+  the same name and the scene steps aside. The monsters come from the creatures lane's baked meshes. Which page wears which
+  plate: `data/ui/codex_plates.json`.
+- Realm Ledger, who may: `data/ui/ledger_who_may.json` + `ui/ledger/who_may.gd`. A house page offers only the verbs this
+  person's standing opens and says in one line who may do the rest and how to get there. The index holds the pages a journey
+  starts with and those since met; "Show every page" opens the rest; "now" marks what will not wait.
+- A horse of one's own on the first morning: `orientation.json` "horse", `ValleyOrientation.horse_is_theirs()`.
+- The opening card stands left of the figure, so you see yourself arrive.
+- Another town the Chronicle calls Belorgard is told as Far Belorgard (`ChronicleFormat.tell_twin`), in Chronicle text only.
+- Co-op: there is no road between two machines (net/ has a loopback only), so the page says so; the invite, the roster and
+  the second traveller are the developer's check.
+- One caption strip speaks at a time on a player's screen; a spoken line is not cut off by a sound.
+- Text floors: body 18 du (21.6 px at 1080p), labels 14. Council, crime and market wear the page's own material, not a skin.
+- The atlas draws the part of the country known, closer, with town names in the mapmaker's hand.

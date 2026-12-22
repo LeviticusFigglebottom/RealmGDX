@@ -5,7 +5,8 @@ extends RefCounted
 ## it meets water it is not left a row of hard steps: a smooth skin of sand, mud and pebbles lies over them, from the turf's
 ## edge down into the water, its slope changing from place to place. The water reads its depth off that skin, so its edge is
 ## a line that winds and laps, not a staircase. Built walls (quays, kerbs, paving) and high cliffs keep their own hard face.
-##   COLOR  water: r depth (-DRY_M..DEPTH_M over 0..1), g churn, b how far along a falls' ledge, a 1; the shore: rgb 0, a 0
+##   COLOR  water: r depth (-DRY_M..DEPTH_M over 0..1), g churn, b how far along a falls' ledge, a 1; the shore: r how
+##          much of a beach it is (WaterFlow.beach_at), a 0
 ##   UV     a flat quad: (metres to the bank up to SHORE_M, 0); a falling face: (foot, lip); the shore: (metres over the water, cover)
 ##   UV2    the current (m/s, x and z), on the shore too; on a falling face (0, 0)
 ## Pure: any thread.
@@ -215,7 +216,6 @@ static func mesh(f: VoxelTerrainField, tops: PackedFloat32Array, li0: int, lj0: 
 		ix.append(b); ix.append(b + 1); ix.append(b + 2); ix.append(b); ix.append(b + 2); ix.append(b + 3)
 	var none := [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO]
 	# The shore first: the water is drawn over it.
-	var clear := [Color(0, 0, 0, 0), Color(0, 0, 0, 0), Color(0, 0, 0, 0), Color(0, 0, 0, 0)]
 	for j in lh:
 		for i in lw:
 			var cs := [(j + G) * cw + i + G, (j + G) * cw + i + G + 1, (j + G + 1) * cw + i + G + 1, (j + G + 1) * cw + i + G]
@@ -232,6 +232,7 @@ static func mesh(f: VoxelTerrainField, tops: PackedFloat32Array, li0: int, lj0: 
 			var ns: Array = []
 			var uvs: Array = []
 			var fls: Array = []
+			var sand: Array = []
 			for q in 4:
 				var k: int = cs[q]
 				var ci := i + (1 if q == 1 or q == 2 else 0)
@@ -246,7 +247,8 @@ static func mesh(f: VoxelTerrainField, tops: PackedFloat32Array, li0: int, lj0: 
 				ns.append(Vector3(l - r, 1.0, u - d).normalized())
 				uvs.append(Vector2(sy[k] - wlv[k], cover[k]))
 				fls.append(flow.at(x, z) if flow != null else Vector2.ZERO)
-			quad.call(ps, ns, clear, uvs, fls)
+				sand.append(Color(flow.beach_at(x, z) if flow != null else 1.0, 0.0, 0.0, 0.0))
+			quad.call(ps, ns, sand, uvs, fls)
 	# Corner values, made when first asked: [depth, bank, flow x, flow z, wake].
 	var memo := {}
 	var corner := func(ci: int, cj: int, w: float) -> Array:

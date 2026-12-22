@@ -1120,6 +1120,107 @@
       },
       "thrust_reach_m": 1.78,
       "tip_len_m": 1.015
+    },
+    "unarmed": {
+      "arc_deg": [
+        -89.0,
+        75.0
+      ],
+      "chain": [
+        "right",
+        "left",
+        "right",
+        "overhead"
+      ],
+      "family_rig": "",
+      "fwd_m": 0.76,
+      "reach_m": 0.77,
+      "side_reach_m": 0.77,
+      "stance": "",
+      "swings": {
+        "heavy_left": {
+          "arc_deg": [
+            -70.0,
+            75.0
+          ],
+          "frames": 6,
+          "fwd_m": 0.52,
+          "reach_m": 0.63,
+          "side_reach_m": 0.67
+        },
+        "heavy_overhead": {
+          "arc_deg": [
+            -33.0,
+            -7.0
+          ],
+          "frames": 6,
+          "fwd_m": 0.76,
+          "reach_m": 0.77,
+          "side_reach_m": 0.59
+        },
+        "heavy_right": {
+          "arc_deg": [
+            -50.0,
+            30.0
+          ],
+          "frames": 6,
+          "fwd_m": 0.62,
+          "reach_m": 0.69,
+          "side_reach_m": 0.77
+        },
+        "heavy_thrust": {
+          "arc_deg": [
+            -26.0,
+            -12.0
+          ],
+          "frames": 6,
+          "fwd_m": 0.93,
+          "reach_m": 0.95,
+          "side_reach_m": 0.44
+        },
+        "light_left": {
+          "arc_deg": [
+            -89.0,
+            60.0
+          ],
+          "frames": 5,
+          "fwd_m": 0.6,
+          "reach_m": 0.64,
+          "side_reach_m": 0.63
+        },
+        "light_overhead": {
+          "arc_deg": [
+            -58.0,
+            -8.0
+          ],
+          "frames": 5,
+          "fwd_m": 0.74,
+          "reach_m": 0.76,
+          "side_reach_m": 0.57
+        },
+        "light_right": {
+          "arc_deg": [
+            -22.0,
+            25.0
+          ],
+          "frames": 5,
+          "fwd_m": 0.58,
+          "reach_m": 0.6,
+          "side_reach_m": 0.76
+        },
+        "light_thrust": {
+          "arc_deg": [
+            -28.0,
+            -13.0
+          ],
+          "frames": 5,
+          "fwd_m": 0.88,
+          "reach_m": 0.9,
+          "side_reach_m": 0.38
+        }
+      },
+      "thrust_reach_m": 0.95,
+      "tip_len_m": 0.12
     }
   },
   "doc": "game/combat/tests/measure_weapon_reach.gd: the Tip of each voxel weapon during ACTIVE frames, hero frame, metres and degrees.",

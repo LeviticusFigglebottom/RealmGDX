@@ -158,6 +158,10 @@ func velocity() -> Vector3:
 
 # ------------------------------------------------------------------ ticking
 
+func _enter_tree() -> void:
+	TickSmooth.ask(self)
+
+
 func _physics_process(dt: float) -> void:
 	tick(dt)
 	animate(dt)

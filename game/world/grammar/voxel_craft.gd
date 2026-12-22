@@ -2195,7 +2195,7 @@ func mill_wheel(spec: Dictionary) -> ArrayMesh:
 	var oak2 := p.one(&"oak", 2)
 	var plank := p.one(&"plank", 1)
 	var plank2 := p.one(&"plank", 3)
-	var iron := p.one(&"iron", 0)
+	var iron := p.one(&"iron", 0)      # theme-lint: ok (palette group id, as the pieces beside it)
 	var x0 := 2
 	var x1 := wid + 3
 	const FLOATS := 16
@@ -2245,15 +2245,15 @@ func mill_sluice() -> ArrayMesh:
 	for k in 5:                                 # the board
 		p.slab(&"plank", -12, 3 + k * 4, 0, 12, 6 + k * 4, 0, 5)
 	for sx2: int in [-7, 6]:
-		p.fill(p.one(&"iron", 0), sx2, 3, 1, sx2 + 1, 22, 1)
+		p.fill(p.one(&"iron", 0), sx2, 3, 1, sx2 + 1, 22, 1)      # theme-lint: ok (palette group id, as the pieces beside it)
 		p.slab(&"oak", sx2, 23, 0, sx2 + 1, 47, 0, 8)
 	p.slab(&"oak", -17, 41, -1, -15, 46, 1, 6)  # the windlass
 	p.slab(&"oak", 14, 41, -1, 16, 46, 1, 6)
 	p.fill(p.one(&"oak", 1), -18, 43, -1, 21, 45, 1)
 	p.fill(p.one(&"rope", 0) if pal.groups.has(&"rope") else p.one(&"plank", 2), -8, 42, -2, -5, 46, 2)
 	p.fill(p.one(&"rope", 0) if pal.groups.has(&"rope") else p.one(&"plank", 2), 5, 42, -2, 8, 46, 2)
-	p.fill(p.one(&"iron", 0), 20, 38, 0, 20, 50, 0)
-	p.fill(p.one(&"iron", 0), 20, 44, -6, 20, 44, 6)
+	p.fill(p.one(&"iron", 0), 20, 38, 0, 20, 50, 0)      # theme-lint: ok (palette group id, as the pieces beside it)
+	p.fill(p.one(&"iron", 0), 20, 44, -6, 20, 44, 6)      # theme-lint: ok (palette group id, as the pieces beside it)
 	for z in [5, 9]:                            # the crossing planks
 		p.slab(&"plank", -22, 13, z, 22, 14, z + 3, 3)
 	var off := Vector3(-28.0, -float(DOWN), -15.0)

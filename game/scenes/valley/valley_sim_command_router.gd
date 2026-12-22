@@ -24,6 +24,7 @@ const ITEM_LEDGER_OPS: Array[StringName] = [
 	&"add_container", &"wear_item", &"corrode_item", &"repair_item",
 	&"name_item", &"record_slay", &"transfer_item", &"observe_npc_craft",
 	&"assay_material", &"save_pattern", &"set_discovery_mode",
+	&"set_quick", &"put_away", &"take_up",
 ]
 
 const PROGRESSION_OPS: Array[StringName] = [
@@ -484,7 +485,7 @@ func _handle_item_ledger(cmd: GameCommand) -> Dictionary:
 			a["eater_culture"] = String(_session.call(&"settlement_culture", sid))
 		exec_cmd = GameCommand.make(cmd.actor_id, cmd.op, a, cmd.slot, cmd.client_seq)
 	var res: Dictionary = led.execute_command(exec_cmd)
-	if bool(res.get("ok", false)) and (cmd.op == &"equip_item" or cmd.op == &"unequip_item"):
+	if bool(res.get("ok", false)) and cmd.op in [&"equip_item", &"unequip_item", &"put_away"]:
 		if _session.has_method(&"sync_swim_armour_mass"):
 			_session.call(&"sync_swim_armour_mass", cmd.slot)
 	_reconcile_slot_purse(cmd.slot)
@@ -997,25 +998,8 @@ func _handle_m9_combat_item(cmd: GameCommand) -> Dictionary:
 
 
 func _remove_ledger_item(slot: int, led: ItemLedger, item_id: int) -> void:
-	if led == null or not led.is_slot_active(slot):
-		return
-	var st := led.slot_state(slot)
-	var eq: Variant = st.get("equipped", {})
-	if eq is Dictionary:
-		for ek: Variant in (eq as Dictionary).keys().duplicate():
-			if int((eq as Dictionary)[ek]) == item_id:
-				(eq as Dictionary).erase(ek)
-	var conts: Variant = st.get("containers", {})
-	if conts is Dictionary:
-		for ck: Variant in (conts as Dictionary).keys():
-			var c_v: Variant = (conts as Dictionary)[ck]
-			if c_v is Dictionary and (c_v as Dictionary).get("items") is Array:
-				((c_v as Dictionary)["items"] as Array).erase(item_id)
-	var items: Variant = st.get("items", {})
-	if items is Dictionary:
-		(items as Dictionary).erase(item_id)
-	if led.has_method(&"_recompute_encumbrance"):
-		led.call(&"_recompute_encumbrance", st)
+	if led != null and led.is_slot_active(slot):
+		led.remove_item(slot, item_id)
 
 
 func _consume_ledger_item(slot: int, led: ItemLedger, item_id: int, args: Dictionary) -> Dictionary:
@@ -1025,7 +1009,7 @@ func _consume_ledger_item(slot: int, led: ItemLedger, item_id: int, args: Dictio
 	if it == null:
 		return {"ok": false, "error": "item_not_found"}
 	var kind := String(it.template_kind).strip_edges().to_lower()
-	if not (kind in ["dish", "drink", "potion", "meal", "tonic", "remedy"]):
+	if not (kind in ["dish", "drink", "potion", "meal", "tonic", "remedy"]) and GearCatalog.use_of(it) != "bind":
 		return {"ok": false, "error": "item_not_consumable", "kind": kind}
 	var liv_v: Variant = _session.get("livelihoods")
 	var effect: Dictionary = {}
@@ -1042,8 +1026,8 @@ func _consume_ledger_item(slot: int, led: ItemLedger, item_id: int, args: Dictio
 			effect = liv.needs_disease.apply_remedy(slot, rem_id, String(args.get("target_disease", "")), _current_tick(), _slot_settlement(slot))
 		elif kind == "drink":
 			effect = liv.needs_disease.drink_water(slot, float(prof.get("hydration", 45.0)), fresh_state != "spoiled", _current_tick(), _slot_settlement(slot))
-		else:
-			var nutr := float(prof.get("nutrition", prof.get("kcal", 48.0)))
+		elif kind != "tool":
+			var nutr := float(prof.get("nutrition", prof.get("kcal", maxf(8.0, GearCatalog.food_of(it)))))
 			var spoiled := fresh_state == "spoiled"
 			var buff: Dictionary = prof.get("buff", {}) if prof.get("buff") is Dictionary else {}
 			effect = liv.needs_disease.eat_meal(slot, nutr, spoiled, buff, _current_tick(), _slot_settlement(slot))
@@ -1061,10 +1045,9 @@ func _sell_ledger_item(slot: int, led: ItemLedger, item_id: int, args: Dictionar
 	var stolen := (it.owner_of_record > 0 and it.holder_id > 0 and it.owner_of_record != it.holder_id) or bool(it.craft_spec.get("stolen", false))
 	if stolen and not allow_fence:
 		return {"ok": false, "error": "stolen_item_requires_fence", "item_id": item_id}
-	var prof: Dictionary = it.craft_profile if it.craft_profile is Dictionary else {}
-	var q_score := float(prof.get("quality_score", prof.get("power", 1.0)))
-	var base_val := maxi(12, int(prof.get("value_cp", int(round(maxf(0.5, q_score) * 45.0)))))
-	var mult := 0.65 if allow_fence else 0.85
+	# One price for a thing everywhere (GearCatalog); a buyer pays a little over half, a fence less.
+	var base_val := int(it.craft_profile.get("value_cp", GearCatalog.price_cp(it)))
+	var mult := ItemTrade.FENCE_PAYS if allow_fence else ItemTrade.SHOP_PAYS
 	var payout := maxi(1, int(round(float(base_val) * mult)))
 	_remove_ledger_item(slot, led, item_id)
 	var surf_v: Variant = _session.get("surfaces")

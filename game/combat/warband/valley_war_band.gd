@@ -556,15 +556,25 @@ func _tick_member(b: WarBand, slot: int, bd: Dictionary, m: Dictionary, spot: Ar
 		if d > WarBandData.fight_f("teleport_m", 60.0):
 			pos = spot_p                             # the leader travelled: the band catches up off-screen
 			d = 0.0
-		if d > 0.35 and not attacking:
-			var dir := to_s / d
-			var sp := speed * (WarBandData.fight_f("run_speed_mult", 1.45) if d > WarBandData.fight_f("catch_up_m", 6.0) else 1.0)
-			sp = minf(sp, d / maxf(dt, 0.001))
-			pos += dir * sp * dt
-			moved = sp
-			yaw = lerp_angle(yaw, atan2(dir.x, dir.z), clampf(8.0 * dt, 0.0, 1.0))
+		# They keep pace with their place in the line: its own speed and what they are short of it, eased. (At one set
+		# speed until they were there, and then none, they stopped and started behind a walking leader.)
+		var most := speed * (WarBandData.fight_f("run_speed_mult", 1.45) if d > WarBandData.fight_f("catch_up_m", 6.0) else 1.0)
+		var sv: Vector3 = bd.get("spot_v", Vector3.ZERO)
+		var sw: Vector3 = bd.get("spot_was", spot_p)
+		if dt > 0.0:
+			sv = sv.lerp((Vector3(spot_p.x - sw.x, 0.0, spot_p.z - sw.z) / dt).limit_length(most), 1.0 - exp(-6.0 * dt))
+		bd["spot_v"] = sv
+		bd["spot_was"] = spot_p
+		var go: Vector3 = bd.get("go", Vector3.ZERO)
+		var want := Vector3.ZERO if attacking or (d < 0.35 and sv.length() < 0.25 and go.length() < 0.2) else (sv + to_s * 1.8).limit_length(most)
+		go = go.move_toward(want, 7.0 * dt)
+		pos += go * dt
+		moved = go.length()
+		if moved > 0.3:
+			yaw = PathWalk.turn(yaw, atan2(go.x, go.z), dt)
 		else:
-			yaw = lerp_angle(yaw, spot_yaw, clampf(4.0 * dt, 0.0, 1.0))
+			yaw = PathWalk.turn(yaw, spot_yaw, dt, 4.0)
+		bd["go"] = go
 	# Keep apart from each other (never stacked in one place) and off the leader.
 	var apart := WarBandData.fight_f("apart_m", 1.1)
 	for o_v: Variant in allies:

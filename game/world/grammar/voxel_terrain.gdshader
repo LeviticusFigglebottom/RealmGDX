@@ -239,7 +239,7 @@ void fragment() {
 			d = mix(d, alb * vec3(0.80, 0.90, 0.78), pieces(v, 11.0, vec2(3.0, 2.0), 0.16, 77.0));
 			alb = mix(alb, d, fade);
 		}
-	} else if (abs(world_nrm.y) < 0.5 && face_kind > 1.5 && face_kind < 2.5) {
+	} else if (abs(world_nrm.y) < 0.5 && face_kind > 1.5 && face_kind < 2.1) {
 		// Rock faces: course blocks, joints every 8 voxels along the face and 4 up.
 		vec2 f = floor(vec2(world_pos.x + world_pos.z, world_pos.y) * 16.0 + 0.002);
 		float row = floor(f.y / 8.0);

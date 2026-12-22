@@ -42,7 +42,7 @@ float h21(vec2 p) {
 float vnoise(vec2 p) {
 	vec2 i = floor(p);
 	vec2 f = fract(p);
-	f = f * f * (3.0 - 2.0 * f);
+	f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);      // no crease along the lattice: water shows every one
 	return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y);
 }
 
@@ -51,10 +51,11 @@ float tnoise(vec2 p) {
 	return vnoise(mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * p + vec2(3.7, -1.9));
 }
 
-// Ripples drawn out along the current, three sizes, each turned a little against the last.
+// Ripples drawn out along the current: each of two sizes read twice, a little up and down the stream. (Turning the pattern's own
+// axes to the current tore it wherever the current bends: from a boat it was a sheet of cracked plates.)
 float ripple(vec2 p, vec2 dir) {
-	vec2 q = vec2(dot(p, vec2(-dir.y, dir.x)), dot(p, dir) * 0.72);
-	return tnoise(q * 1.5) * 0.55 + vnoise(q * 3.4 + vec2(4.1, 6.9)) * 0.30 + tnoise(q * 7.9 + vec2(9.3, 2.2)) * 0.15;
+	vec2 d = dir * 0.16;
+	return (tnoise((p + d * 1.6) * 1.7) + tnoise((p - d * 1.6) * 1.7)) * 0.32 + (vnoise((p + d) * 4.3 + 4.1) + vnoise((p - d) * 4.3 + 4.1)) * 0.18;
 }
 
 // How far a point lies from the border between the two nearest of a scatter of bubbles, which breathe with `t`.
@@ -139,28 +140,35 @@ void fragment() {
 			turf = look_recolour(lk_pal(look_def_row, 1).rgb, 1, wpos, up1, 10.0);
 		}
 		sand = mix(sand, stone * 0.92 + mud * 0.10, 0.38 + 0.3 * n1);          // river sand: grey grit in it
-		// Sand above, mud where the water lies long, a drift of pebbles along the line it washes them to.
-		vec3 bed = mix(sand, mud, clamp(smoothstep(-0.05, -0.7, over + (n1 - 0.5) * 0.3) * 0.8 + smoothstep(0.45, 0.75, n1) * 0.55, 0.0, 1.0));
-		bed *= 0.90 + 0.20 * n2;
-		float drift = smoothstep(0.34, 0.62, vnoise(wpos.xz * 0.33 + 40.0)) * smoothstep(0.45, 0.12, over) * smoothstep(-0.9, -0.2, over);
+		// A beach (COLOR.r: a lake's shore, the inside of a bend) is sand with a drift of pebbles along the wash. Any other bank
+		// is turf to the water's edge, then a strip of mud with stones in it.
+		float beach = smoothstep(0.35, 0.65, COLOR.r + (n1 - 0.5) * 0.45);
+		vec3 bank_c = mix(mud * 1.15, mud * 0.80, smoothstep(0.1, -0.5, over)) * (0.86 + 0.28 * n2);
+		vec3 sand_c = mix(sand, mud, clamp(smoothstep(-0.05, -0.7, over + (n1 - 0.5) * 0.3) * 0.8 + smoothstep(0.45, 0.75, n1) * 0.35, 0.0, 1.0)) * (0.90 + 0.20 * n2);
+		vec3 bed = mix(bank_c, sand_c, beach);
+		float drift = smoothstep(0.30, 0.62, tnoise(wpos.xz * 0.33 + 40.0)) * smoothstep(0.5, 0.15, over) * smoothstep(-1.1, -0.2, over);
 		vec2 bump = vec2(0.0);
 		float peb = 0.0;
 		if (dist < 45.0) {
 			for (int lay = 0; lay < 2; lay++) {
-				float sz = lay == 0 ? 0.21 : 0.11;
-				vec2 g = wpos.xz / sz + float(lay) * 17.0;
+				float sz = lay == 0 ? mix(0.62, 0.26, beach) : mix(0.24, 0.12, beach);
+				vec2 g = (wpos.xz + (vec2(tnoise(wpos.xz * 5.0), tnoise(wpos.xz * 5.0 + 7.0)) - 0.5) * 0.10) / sz + float(lay) * 17.0;
 				vec2 c0 = floor(g);
 				for (int k = 0; k < 4; k++) {
 					vec2 c1 = c0 + vec2(float(k & 1), float(k >> 1)) - step(fract(g), vec2(0.5));
 					float r = h21(c1 + 3.0);
 					vec2 off = (vec2(h21(c1 + 7.0), h21(c1 + 9.0)) - 0.5) * 0.5 + 0.5;
-					vec2 d = (g - c1 - off) * vec2(1.0, 1.25 + 0.5 * r);
-					float rad = 0.20 + 0.22 * r;
+					float turn = h21(c1 + 13.0) * 3.14;
+					vec2 d = g - c1 - off;
+					d = vec2(d.x * cos(turn) - d.y * sin(turn), (d.x * sin(turn) + d.y * cos(turn)) * (1.15 + 0.7 * r));
+					float rad = 0.22 + 0.24 * r;
 					float l = length(d);
-					float on = step(h21(c1 + 1.0), drift * (lay == 0 ? 0.55 : 0.9) + 0.03) * (1.0 - smoothstep(rad - 0.05, rad, l));
+					float on = step(h21(c1 + 1.0), drift * (lay == 0 ? 0.65 : 0.85) + 0.02) * (1.0 - smoothstep(rad * 0.86, rad, l));
 					if (on > 0.0) {
-						bed = mix(bed, stone * (0.72 + 0.6 * h21(c1 + 21.0)), on);
-						bump = mix(bump, d / rad * 0.55, on);
+						// A stone, not a bead: its own grey or brown, mottled, darker round its foot, a low flat back.
+						vec3 st = mix(stone, mud * 1.6, h21(c1 + 31.0) * 0.45) * (0.62 + 0.55 * h21(c1 + 21.0)) * (0.88 + 0.24 * tnoise(wpos.xz * 22.0));
+						bed = mix(bed, st * mix(0.62, 1.0, smoothstep(rad, rad * 0.62, l)), on);
+						bump = mix(bump, d / rad * 0.26 * smoothstep(rad * 0.35, rad, l), on);
 						peb = max(peb, on);
 					}
 				}
@@ -168,15 +176,15 @@ void fragment() {
 			bump *= 1.0 - smoothstep(20.0, 45.0, dist);
 		}
 		// The bank's own turf hangs down over the top of it.
-		float grown = smoothstep(0.30, 0.58, over + (n1 - 0.5) * 0.40 + (n2 - 0.5) * 0.22);
+		float grown = smoothstep(0.0, 0.16, over - mix(0.07, 0.36, beach) + (n1 - 0.5) * mix(0.16, 0.40, beach) + (n2 - 0.5) * 0.14);
 		bed = mix(bed, turf * (0.80 + 0.34 * n2), grown * (1.0 - peb));
 		col = bed;
 		float wash = lapping + 0.05;
 		float wet = 1.0 - smoothstep(wash, wash + 0.20 + 0.10 * n2, over);
-		float shine = wet * (1.0 - 0.75 * peb) * (1.0 - smoothstep(wash - 0.01, wash + 0.09, over));
+		float shine = wet * (1.0 - 0.9 * peb) * (1.0 - smoothstep(wash - 0.01, wash + 0.09, over));
 		col *= mix(1.0, 0.46, wet);
-		rough = mix(0.95, mix(0.5, 0.26, shine), wet);
-		spec = mix(0.2, 0.5, wet);
+		rough = mix(0.95, mix(mix(0.62, 0.30, shine), 0.7, peb), wet);
+		spec = mix(0.2, 0.42, wet) * (1.0 - 0.6 * peb);
 		// The last wash's edge: a thread of foam left on the sand, gone again.
 		float line = smoothstep(0.022, 0.0, abs(over - wash - 0.012 + (n2 - 0.5) * 0.03)) * step(0.0, over);
 		col = mix(col, foam_color, line * 0.5 * near * smoothstep(0.38, 0.62, tnoise(wpos.xz * 1.1 + TIME * 0.04)));
@@ -232,24 +240,28 @@ void fragment() {
 		float p0 = fract(t0);
 		float p1 = fract(t0 + 0.5);
 		float w1 = abs(p0 * 2.0 - 1.0);
-		vec2 a0 = q - flow * (p0 - 0.5) * period;
-		vec2 a1 = q - flow * (p1 - 0.5) * period + vec2(17.3, 9.1);
-		const float EP = 0.07;
+		vec2 a0 = q - flow * 0.8 * (p0 - 0.5) * period;
+		vec2 a1 = q - flow * 0.8 * (p1 - 0.5) * period + vec2(17.3, 9.1);
+		const float EP = 0.11;
 		float c0 = mix(ripple(a0, dir), ripple(a1, dir), w1);
 		vec2 grad = vec2(mix(ripple(a0 + vec2(EP, 0.0), dir), ripple(a1 + vec2(EP, 0.0), dir), w1) - c0,
 			mix(ripple(a0 + vec2(0.0, EP), dir), ripple(a1 + vec2(0.0, EP), dir), w1) - c0) / EP;
-		// Slack water: a slow swell from three sides, a breath of wind in patches.
-		float gust = smoothstep(0.35, 0.75, vnoise(q * 0.06 + vec2(TIME * 0.05, 0.0)));
-		vec2 swell = vec2(0.80, 0.60) * cos(dot(q, vec2(0.80, 0.60)) * 1.7 + TIME * 0.9) + vec2(-0.45, 0.89) * cos(dot(q, vec2(-0.45, 0.89)) * 2.6 - TIME * 1.1)
-			+ vec2(0.99, -0.12) * cos(dot(q, vec2(0.99, -0.12)) * 4.3 + TIME * 1.6) * 0.8;
-		vec2 fine = vec2(vnoise(q * 5.0 + vec2(TIME * 0.6, 0.0)), vnoise(q * 5.0 + vec2(9.0, TIME * 0.5))) - 0.5;
-		vec2 tilt = grad * mix(0.035, 0.115, run) * (1.0 + 1.2 * churn) + swell * mix(0.022, 0.008, run) + fine * (0.05 + 0.12 * gust) * (1.0 - smoothstep(12.0, 50.0, dist));
-		tilt *= mix(0.35, 1.0, near);
+		// Under the ripples a slow broad swell, metres long, from three sides; over them the skin of the wind, in patches.
+		float gust = smoothstep(0.35, 0.75, tnoise(q * 0.06 + vec2(TIME * 0.05, 0.0)));
+		vec2 lean = (vec2(tnoise(q * 0.21 + TIME * 0.06), tnoise(q * 0.21 + vec2(31.0, -TIME * 0.05))) - 0.5) * 2.0;
+		vec2 swell = vec2(0.80, 0.60) * cos(dot(q, vec2(0.80, 0.60)) * 0.9 + lean.x * 2.0 + TIME * 0.7) + vec2(-0.45, 0.89) * cos(dot(q, vec2(-0.45, 0.89)) * 1.4 + lean.y * 2.0 - TIME * 0.9)
+			+ vec2(0.99, -0.12) * cos(dot(q, vec2(0.99, -0.12)) * 2.3 - lean.x * 1.5 + TIME * 1.3) * 0.6;
+		vec2 fine = vec2(tnoise(q * 5.0 + vec2(TIME * 0.6, 0.0)), tnoise(q * 5.0 + vec2(9.0, TIME * 0.5))) - 0.5;
+		// Close under the eye the ripples lie down: seen from a boat they were cracked plates.
+		float close = mix(0.35, 1.0, smoothstep(1.0, 11.0, dist));
+		vec2 tilt = grad * mix(0.030, 0.085, run) * (1.0 + 1.4 * churn) * close + swell * mix(0.020, 0.016, run) + lean * 0.022
+			+ fine * (0.05 + 0.10 * gust) * (1.0 - smoothstep(12.0, 50.0, dist));
+		tilt *= mix(0.4, 1.0, near);
 		vec3 up_v = normalize((VIEW_MATRIX * vec4(normalize(vec3(-tilt.x, 1.0, -tilt.y)), 0.0)).xyz);
 		// How deep it looks: clear water shows its bed, murky water hides it within a hand.
 		float body = 1.0 - exp(-max(metres, 0.0) * mix(5.0, 1.25, clear));
 		col = mix(sc_, dc_, 1.0 - exp(-max(metres, 0.0) * mix(2.6, 0.95, clear)));
-		col *= 1.0 + (c0 - 0.5) * mix(0.25, 0.75, run) * near;                       // the backs and hollows of the ripples
+		col *= 1.0 + (c0 - 0.5) * mix(0.15, 0.42, run) * near * close;                       // the backs and hollows of the ripples
 		float ndv = clamp(dot(up_v, VIEW), 0.0, 1.0);
 		float fres = 0.02 + 0.98 * pow(1.0 - ndv, 4.5);
 		vec3 rd = (INV_VIEW_MATRIX * vec4(reflect(-VIEW, up_v), 0.0)).xyz;

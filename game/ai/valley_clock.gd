@@ -5,8 +5,11 @@ extends RefCounted
 ##
 ## Where the time comes from is a mode, because at the Phase 0 baseline the valley's own clock (the Chronicle tick,
 ## shown by AtmosphereRig) does not advance during play:
-##   FOLLOW  ask a bound source every half second ({minute, day} or {}); the default in the Living Valley, where the
-##           source is the sky the player sees, so people keep the hours the light shows.
+##   FOLLOW  ask a bound source every step ({minute, day, rate} or {}); the default in the Living Valley, where the
+##           source is the sky the player sees, so people keep the hours the light shows. (It was asked twice a second:
+##           whoever stands where the clock says stood still for half a second and then jumped; lane prod-motion.)
+##           `rate` is the source's game minutes a real minute and becomes time_scale: a walk timed on the clock is
+##           walked at a walking pace whatever the length of the day.
 ##   FREE    advance on its own at time_scale (data/ai/valley_clock.json: 20, one day in 72 real minutes).
 ##   FIXED   stay where set_minute() put it (tests and captures).
 ## Making the valley's clock run is the World track's job (request AI->World W-2); when it does, FOLLOW picks it up
@@ -15,7 +18,6 @@ extends RefCounted
 const MODE_FOLLOW := &"follow"
 const MODE_FREE := &"free"
 const MODE_FIXED := &"fixed"
-const POLL_S := 0.5
 
 var time_scale := 20.0
 var minutes_per_day := 1440
@@ -28,7 +30,6 @@ var mode: StringName = MODE_FREE
 var _minute := 480.0
 var _day := 0
 var _source := Callable()
-var _poll_t := 0.0
 var _jumped := false
 
 
@@ -47,7 +48,6 @@ func _init() -> void:
 func bind_source(source: Callable) -> void:
 	_source = source
 	mode = MODE_FOLLOW
-	_poll_t = POLL_S
 	advance(0.0)
 
 
@@ -73,10 +73,8 @@ func advance(dt_real: float) -> void:
 			_minute -= float(minutes_per_day)
 			_day += 1
 	elif mode == MODE_FOLLOW:
-		_poll_t += dt_real
-		if _poll_t < POLL_S or not _source.is_valid():
+		if not _source.is_valid():
 			return
-		_poll_t = 0.0
 		var got: Variant = _source.call()
 		if got is Dictionary and (got as Dictionary).has("minute"):
 			var m := fposmod(float(got["minute"]), float(minutes_per_day))
@@ -86,6 +84,9 @@ func advance(dt_real: float) -> void:
 				_jumped = true
 			_minute = m
 			_day = d
+			var rate := float((got as Dictionary).get("rate", 0.0))
+			if rate > 0.0:
+				time_scale = rate
 
 
 ## True once after the time moved by more than a schedule can walk (a pinned minute, a new day, a jump of the source).
