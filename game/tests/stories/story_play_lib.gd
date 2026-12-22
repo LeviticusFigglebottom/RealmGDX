@@ -694,6 +694,35 @@ func play_line(line_id: String, title: String, want: Array, avoid: Array, max_it
 	return {"ending": journal_state(line_id), "iterations": steps, "walks": walks, "sleeps": sleeps, "asks": asks, "meetings": meetings, "days": day() - d0, "saved": saved}
 
 
+## A week after an ending: passes the nights until the map says "X has a word for you (title)", walks there, hears it and
+## goes. Returns the words on the card ("" when nobody came in twelve nights).
+func hear_after(title: String) -> String:
+	want_span = ""
+	for _n in 16:
+		for p: Dictionary in pins():
+			var lbl := String(p["label"])
+			if not lbl.ends_with("has a word for you (" + title + ")"):
+				continue
+			var at := Vector3(float(p["x"]), 0.0, float(p["z"]))
+			var who := lbl.get_slice(" has a word", 0)
+			await close_all()
+			await go(at, 2.2)
+			var pr := await find_prompt(at, who)
+			step("walk to %s" % lbl, "HUD prompt '%s'" % pr)
+			if not pr.contains(who):
+				return ""
+			await key(KEY_E)
+			await frames(8)
+			var said := card_line() if card_open() else ""
+			step("E on '%s'" % pr, said)
+			await press_card("close")
+			await close_all()
+			return said
+		await sleep_flagon("(a week after the ending)")
+	lost_here("after", "nobody had a word about it")
+	return ""
+
+
 ## At a pin, the HUD prompt that names `who`: as found, else after a step round the spot (four sides, 1.6 m out), as a
 ## player turns about looking for the one he came for. Returns the prompt last seen.
 func find_prompt(at: Vector3, who: String) -> String:
@@ -777,38 +806,116 @@ func work_forge() -> int:
 	return purse() - p0
 
 
-## "Anyone need a hand?" at the innkeeper (the first hour's way in, MQ night): walk to her at the Flagon by keys (she is
-## seen standing there; her place is read again as she moves), E when the HUD says "Talk to Marta...", the talk row
-## clicked, her answer read, Esc out. Returns what she said ("" when the talk did not open).
+## "Anyone need a hand?" at the innkeeper (the first hour's way in, MQ night), as the goal line has it ("or ask at the
+## Flagon"): in through the Flagon's open door by W, over to Marta at her bar, E when the HUD names her, the row clicked,
+## her answer read, "Farewell" clicked, and back out by the door. Returns what she said ("" when the talk did not open).
 func ask_innkeeper() -> String:
 	var said := ""
-	var a: Variant = null
-	for _try in 5:
-		a = v.ai_director.residents.agent("marta_quillfeather") if v.ai_director != null and v.ai_director.residents != null else null
-		if a == null:
-			break
-		await go((a as Object).get(&"pos") as Vector3, 1.3)
-		if prompt().contains("Marta"):
-			break
-	var pr := prompt()
-	if not pr.contains("Marta"):
-		step("ask at the Flagon", "could not find the innkeeper (HUD '%s')" % pr)
+	await close_all()
+	var e := FlagonDoor.of(v).entry()
+	var door: Vector3 = e["door"]
+	var od: Vector3 = e["out_dir"]
+	await go(door + od * 4.0, 1.0)
+	await _hold_w(func() -> bool: return String(launcher.get(&"active_scene_id")) == "inn", func() -> void: look_at(door - od * 3.0), 12.0)
+	var t0 := Time.get_ticks_msec()
+	while String(launcher.get(&"active_scene_id")) != "inn" and Time.get_ticks_msec() - t0 < 60000:
+		await frames(1)
+	var inn: Node = launcher.get(&"active_world") as Node
+	if String(launcher.get(&"active_scene_id")) != "inn" or inn == null:
+		step("walk in at the Flagon's door", "still outside (HUD '%s')" % prompt())
 		return ""
-	await key(KEY_E)
-	await frames(8)
-	var talk := ValleyTalk.of(v)
+	t0 = Time.get_ticks_msec()
+	while bool(inn.get(&"bubble").get(&"people_hold")) and Time.get_ticks_msec() - t0 < 60000:
+		await tree.physics_frame
+	await frames(20)
+	var pc: PlayerController = inn.get(&"pc")
+	var store: Object = inn.get(&"bubble").get(&"store")
+	var marta := int(store.call(&"person_by_key", &"marta"))
+	var her: Node3D = (inn.get(&"bubble").get(&"npcs") as Dictionary).get(marta) as Node3D
+	var seen := func() -> bool:
+		var it: Dictionary = inn.call(&"interaction")
+		return String(it.get("kind", "")) == "npc" and int(it.get("id", 0)) == marta
+	await _hold_w(seen, func() -> void: _face_in(pc, her.global_position), 25.0)
+	if bool(seen.call()):
+		await key(KEY_E)
+		await frames(20)
+	var panel: Node = inn.get(&"panel") as Node
 	var clicked := false
-	if talk.is_open() and talk.panel != null:
-		for b: Button in talk.panel.choice_buttons():
-			if String(b.get_meta(&"choice_id", "")) == "stories:ask" and not b.disabled:
+	if panel != null and bool(panel.get(&"visible")):
+		var before := screen_words(panel)
+		for b: Button in panel.call(&"choice_buttons"):
+			if String(b.get_meta(&"choice_id", "")) == ValleyStories.ASK_ID and not b.disabled:
 				keys_used["click"] = int(keys_used.get("click", 0)) + 1
 				b.pressed.emit()                       # "Anyone need a hand?", clicked
 				clicked = true
 				break
-		await frames(8)
-		for l: Dictionary in talk.last_response.get("lines", []):
-			said = String(l.get("text", ""))
-	step("E on '%s'; click 'Anyone need a hand?'" % pr, "talk open %s, row %s; she says: %s" % [str(talk.is_open()), str(clicked), said])
-	await close_all()
+		await frames(20)
+		var after := screen_words(panel)
+		for w: String in after.split(" | "):
+			if not before.contains(w) and not w.begins_with("["):
+				said += w + " "
+		for b2: Button in panel.call(&"choice_buttons"):
+			if String(b2.get_meta(&"choice_id", "")) == "farewell" and not b2.disabled:
+				b2.pressed.emit()
+				break
+		await frames(20)
+	step("in at the Flagon's door; E on Marta; click 'Anyone need a hand?'", "talk open %s, row %s; she says: %s" % [str(panel != null), str(clicked), said])
+	var out_at: Vector3 = inn.call(&"vpos", preload("res://scenes/inn/inn_evening.gd").SPAWN_V)
+	var at_door := func() -> bool: return String((inn.call(&"interaction") as Dictionary).get("kind", "")) == "flagon_exit"
+	await _hold_w(func() -> bool: return Vector2(pc.actor.global_position.x - out_at.x, pc.actor.global_position.z - out_at.z).length() < 0.8, func() -> void: _face_in(pc, out_at), 25.0)
+	for turn in 8:
+		if bool(at_door.call()):
+			break
+		pc.cam_yaw = TAU * float(turn) / 8.0           # turns about at the threshold
+		await frames(6)
+	await key(KEY_E)
+	t0 = Time.get_ticks_msec()
+	while String(launcher.get(&"active_scene_id")) != "valley" and Time.get_ticks_msec() - t0 < 60000:
+		await frames(1)
+	await frames(30)
+	var back := launcher.get(&"active_world") as LivingValley
+	if back != null:
+		v = back
+	step("out by the Flagon's door", "in the valley %s" % str(back != null))
 	await idle(1.5)
 	return said
+
+
+func _face_in(pc: PlayerController, to: Vector3) -> void:
+	var d := to - pc.actor.global_position
+	pc.cam_yaw = atan2(-d.x, -d.z)
+
+
+## Holds W until `done` or `max_s`, turning by `aim` each frame; stuck for a second, steps off to one side and the other.
+func _hold_w(done: Callable, aim: Callable, max_s: float) -> void:
+	var t0 := Time.get_ticks_msec()
+	var side := 0
+	var mark := Vector3.INF
+	var mark_t := t0
+	Input.action_press(&"move_forward")
+	while not bool(done.call()) and Time.get_ticks_msec() - t0 < int(max_s * 1000.0):
+		if String(launcher.get(&"active_scene_id")) == "":
+			break
+		aim.call()
+		await tree.physics_frame
+		var w: Node = launcher.get(&"active_world") as Node
+		if w == null or not is_instance_valid(w):
+			continue
+		var a: Node3D = (w.get(&"pc") as PlayerController).actor if w.get(&"pc") is PlayerController else w.get(&"player_actor") as Node3D
+		if a == null:
+			continue
+		if mark == Vector3.INF or a.global_position.distance_to(mark) > 0.4:
+			mark = a.global_position
+			mark_t = Time.get_ticks_msec()
+		elif Time.get_ticks_msec() - mark_t > 1000:
+			side += 1
+			var act: StringName = &"move_left" if side % 2 == 0 else &"move_right"
+			Input.action_press(act)
+			var t1 := Time.get_ticks_msec()
+			while Time.get_ticks_msec() - t1 < 700 + 300 * (side / 2):
+				aim.call()
+				await tree.physics_frame
+			Input.action_release(act)
+			mark = Vector3.INF
+	Input.action_release(&"move_forward")
+	await frames(2)

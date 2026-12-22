@@ -14,6 +14,7 @@ extends RefCounted
 ## MULTIPLAYER_READY: everything is for lv.local_slot; the lines' lasting marks are StoryEngine's shared state.
 
 const NAME := "stories"
+const ASK_ID := "stories:ask"
 const ID_PREFIX := "stories:"
 const REACH_M := 2.6
 const POLL_S := 1.0
@@ -499,24 +500,14 @@ static func _keeps_the_flagon(talk: Object) -> bool:
 static func talk_decorate(talk: Object, out: Dictionary, _npc: int) -> Dictionary:
 	if bool(out.get("closed", false)) or not _keeps_the_flagon(talk):
 		return out
-	var menu: Array = (out.get("menu", []) as Array).duplicate()
-	for row: Dictionary in menu:
-		if String(row.get("id", "")) == "stories:ask":
-			return out
-	var at := menu.size()
-	for i in menu.size():
-		if String((menu[i] as Dictionary).get("id", "")) == "farewell":
-			at = i
-			break
-	menu.insert(at, {"id": "stories:ask", "label": StoryEngine.word("ask.label")})
-	out["menu"] = menu
+	out["menu"] = _with_ask(out.get("menu", []))
 	return out
 
 
 ## ValleyTalk._scene_choice hook: "stories:ask" ends the first hour's quiet for this slot and the innkeeper names who
 ## is asking for help and where. {} when it is not ours.
 static func talk_choice(talk: Object, choice: String) -> Dictionary:
-	if choice != "stories:ask" or talk == null:
+	if choice != ASK_ID or talk == null:
 		return {}
 	var host: Node = talk.get(&"host") as Node
 	var vl := ValleyLife.of(host) if host != null else null
@@ -531,6 +522,55 @@ static func talk_choice(talk: Object, choice: String) -> Dictionary:
 	var sess: Dictionary = (svc.get(&"sessions") as Dictionary).get("%d:%d" % [pid, npc], {})
 	return {"npc": npc, "player": pid, "speaker": talk.call(&"_giver_name", npc), "lines": [{"who": npc, "text": said, "kind": "request"}],
 		"menu": svc.call(&"_menu", pid, npc, c, sess), "closed": false, "outcome": "stories_ask"}
+
+
+# The innkeeper keeps her bar inside the Flagon in the evening (InnEvening, a scene of its own; the valley waits parked
+# behind its door with the journey's session): the same row on her talk there, answered by the valley's stories.
+
+static var _inn_said: Dictionary = {}          # the inn talk's last answer, for its menu
+
+
+static func _behind_the_door(inn: Node) -> Node:
+	var l: Node = FlagonDoor.launcher_of(inn) if inn != null and bool(inn.call(&"is_interior")) else null
+	var v: Variant = l.get(&"_parked_valley") if l != null else null
+	return v as Node if v is Node and is_instance_valid(v) else null
+
+
+## The inn talk's answer `resp` with the row "Anyone need a hand?" before farewell, when it is the innkeeper who speaks.
+static func inn_decorate(inn: Node, resp: Dictionary) -> Dictionary:
+	_inn_said = resp
+	var bubble: Object = inn.get(&"bubble")
+	if bool(resp.get("closed", false)) or bubble == null or int(resp.get("npc", 0)) != int(bubble.get(&"store").call(&"person_by_key", &"marta")) \
+			or _behind_the_door(inn) == null:
+		return resp
+	var out := resp.duplicate()
+	out["menu"] = _with_ask(resp.get("menu", []))
+	return out
+
+
+static func _with_ask(menu_in: Array) -> Array:
+	var menu := menu_in.duplicate()
+	var at := menu.size()
+	for i in menu.size():
+		var id := String((menu[i] as Dictionary).get("id", ""))
+		if id == ASK_ID:
+			return menu
+		if id == "farewell":
+			at = i
+			break
+	menu.insert(at, {"id": ASK_ID, "label": StoryEngine.word("ask.label")})
+	return menu
+
+
+## Her answer: who asks for help and where; the talk goes on with the menu it had.
+static func inn_answer(inn: Node, npc: int) -> Dictionary:
+	var lv := _behind_the_door(inn)
+	var vl := ValleyLife.of(lv) if lv != null else null
+	var vs: Variant = vl.provider(NAME) if vl != null else null
+	var out := _inn_said.duplicate()
+	if vs is ValleyStories:
+		out["lines"] = [{"who": npc, "text": (vs as ValleyStories).ask(lv), "kind": "request"}]
+	return out
 
 
 ## The local slot asks for work: StoryEngine.ask, then the words the innkeeper answers with (who and where, or why
