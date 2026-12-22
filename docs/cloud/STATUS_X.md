@@ -2,7 +2,7 @@
 
 ## Now
 
-**Voice (INBOX 08:15 ET): in progress on `claude/cloud-x-voice`** from `cloud-z-all` `c43a2c12`. Style sheet `docs/cloud/x/VOICE.md` and `VoiceWords` (one money word, read from the theme's lexicon: the copper) pushed at `b7233447`. Parts running in parallel: voice lint, names, repeated lines, the text pass. Not READY.
+**Voice (INBOX 08:15 ET): in progress on `claude/cloud-x-voice`** from `cloud-z-all` `c43a2c12`. Style sheet `docs/cloud/x/VOICE.md` and `VoiceWords` (one money word, read from the theme's lexicon: the copper) pushed at `b7233447`. Voice lint done and merged (`claude/cloud-x-voice-lint` `161fe983`: V01-V07, 731 findings in 128 files as baseline, 13 planted-fault self tests, data_tools_ci 78/78). Running: names (`-voice-names`), repeated lines (`-voice-lines`), text pass valley (`-voice-text-valley`) and wide (`-voice-text-wide`). Not READY.
 
 ### Repairs after QA audit 1 (all READY, merged or with Z)
 
@@ -76,3 +76,4 @@ calls `action_rest_tavern()` after walking to the Flagon's rest point instead of
 - **2026-12-22 ~15:00 UTC:** Z merged fix-forge (`a4d441fb`). fix-factions done: the game was right, the test stale. P's soak capped routine watch standing at 450 (`ROUTINE_STANDING_CEILING`, WORLD_VITALITY P2 S14, on purpose), so 14 watches no longer make an Elder. The test now earns the rest by helping on the road (E, 'help'; `travel.encounter_rate` 3 for the walk, as Y's wild-encounter test does), rests by a real E at the Flagon, and saves/loads by F5/F9 key events. SIGABRT not reproduced in 4 runs. Found for Z: E rests 3-8 m from the Flagon door with no or wrong words (table above).
 - **2026-12-22 ~16:00 UTC:** fix-factions READY (`6d1da4cb`). Every X repair from audit 1 and round 2 is READY. Open, not X's: the Flagon E range (Z, item 3); the defeat's clock (N's `cloud-n-fix-time`); wolves robbing (victor kinds); striking townsfolk (owner decision).
 - **2026-12-22 ~13:20 UTC:** New session. INBOX_X 08:15 ET read: next job the game's voice on `claude/cloud-x-voice` (from `cloud-z-all` `c43a2c12`). VOICE.md and `VoiceWords` pushed (`b7233447`); fantasy lexicon currency now copper/coppers (was crown/penny, which the character creator showed). CT's hide list (`data/ui/out_of_play.json`) is on `cloud-ct-ledger`, not yet in `cloud-z-all`: the lint reads it when present. Toolchain building.
+- **2026-12-22 ~13:55 UTC:** Voice lint merged into `claude/cloud-x-voice`. It found twin first names Bram (companion vs a watchman) and Hilda (companion vs a road name); the names part takes them. `cloud-z-all` moved to `8ad22a4b`: re-merge before READY.
