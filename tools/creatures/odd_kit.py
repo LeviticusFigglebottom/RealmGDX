@@ -225,7 +225,7 @@ def arms_clips(k, up=(34, 20, -30, -40), attacks=((0, 1), "all"), base=None, sin
         h = mix(hold, *([lift_arm(k, n, (-up[0] + 1, -up[1] + 5, -up[2] + 4, -up[3])) for n in who] + [J(roar), {"body": [5, 0, 0, 0, 0, 2.0 * u]}]))
         k.attack(i + 1, w, None, h, None, .7, .36)
     k.once("hurt", [(0, hold), (.35, mix(hold, *[lift_arm(k, n, (-14, 24, 30, 30)) for n in names], J(20), {"body": [-10, 8, 6, 0, r(-.6 * u), r(-1.0 * u)]})), (1, hold)], .34)
-    flat = mix(*[lift_arm(k, n, (dead_drop or (-4, -2, 0, 0))) for n in names], J(14), {"body": [0, 10, 12, 0, r(-sink), 0]})
+    flat = mix(*[lift_arm(k, n, (dead_drop or (-4, -2, 0, 0))) for n in names], J(14), {"body": [0, 10, 0, 0, r(-sink), 0]})
     k.once("dead", [(0, hold), (.3, high), (.85, flat, None, 1), (1, flat, None, 1)], 1.0)
     curl = mix(base, *[lift_arm(k, n, (18, -26, -44, -56)) for n in names], {"body": [0, 0, 0, 0, r(-sink * .5), 0]})
     k.loop("rest", curl, writhe(wave * .15), 6.0)

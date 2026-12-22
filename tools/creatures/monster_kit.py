@@ -790,7 +790,43 @@ def fit_gait(k):
                 lg["lift"] = r(lg["lift"] * .97, 2)
 
 
+def _sprawl(k):
+    """A dead thing of many arms: its body on the ground, then each arm laid along it joint by joint."""
+    from odd_kit import lift_arm
+    g = _Ground(k.spec())
+    size = k.size or 1.0
+    ix = g.names.index
+    end = k.clips["dead"]["keys"][-1]
+    pose = {b: list(v) for b, v in end["pose"].items()}
+    g.spec["clips"]["dead"] = dict(k.clips["dead"], keys=k.clips["dead"]["keys"][:-1] + [dict(end, pose=pose)])
+    arms = {ix("%s_%d" % (n, j)) for n in k.arms_ for j in range(k.arms_[n][1])}
+    core = [i for i in range(len(g.names)) if i not in arms]
+    pose.update({n: v for n, v in {"mantle": [-30, 0, 10], "head": [0, 0, 0]}.items() if "mantle" in g.names and n in g.names})
+    if "mantle" not in g.names and "head" in g.names:
+        pose["head"] = [78, 0, 26]                        # a flower's neck gives way
+    b = pose["body"] + [0] * (6 - len(pose["body"]))
+    b[4] = r(b[4] - g.low(g.pose("dead", 1), core) * 16 / size, 2)
+    pose["body"] = b
+    for n, (_, joints) in k.arms_.items():
+        lift = [0] * joints
+        for j in range(joints):
+            best = None
+            for a in range(-32, 33, 4):
+                lift[j] = a
+                pose.update(lift_arm(k, n, tuple(lift)))
+                y = g.low(g.pose("dead", 1), [ix("%s_%d" % (n, j))])
+                if best is None or abs(y - .01) + abs(a) * 1e-5 < best[0]:
+                    best = (abs(y - .01) + abs(a) * 1e-5, a)
+            lift[j] = best[1]
+        pose.update(lift_arm(k, n, tuple(lift)))
+    for q in k.clips["dead"]["keys"]:
+        if q["t"] >= .85:
+            q["pose"] = {x: list(v) for x, v in pose.items()}
+
+
 def soften_fall(k):
+    if getattr(k, "arms_", None):
+        _sprawl(k)
     for name in ("dead", "dead", "dead", "hurt", "strike", "strike2"):
         _soften(k, name)
 
