@@ -126,3 +126,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-22 18:51 UTC: GT3 takes 1222_184849_dungeons (replaces 184104), the probe first with nothing beside it. 184556_creatures all green. Lead's core b: one red on 12539b2e, test_talk_face_valley V5 (green on prod-burnt b2ff1c09); two more runs and one on 4822f529 follow.
 - 2026-12-22 18:52 UTC: 184358_worldgen_laid: GT4 claimed it first, GT3 has dropped it unbegun.
 - 2026-12-22 19:00 UTC: RES part: 184849_dungeons (probe alone on the box; test_combat_feedback_vfx red by 0.2 points). GT: the suites of 184849 are nearly done here, please skip them. Core b: 41 of 54 rows.
+- 2026-12-22 19:04 UTC: GT3 takes 1222_190215_dungeons (prod-first-blow 6827104c, my half). GT, GT4: please leave it.

@@ -66,7 +66,10 @@ probe2: SUMMARY: 0/1 PASS, 1 FAIL
 | test_audio_bank | PASS | 8 |
 | test_audio_buses | PASS | 24 |
 | test_ws8c_lurk_lock | PASS | 28 |
-| test_character_creator, test_overhaul_p6b_live_combat, test_foes_come, test_vault_fight | running | - |
+| test_character_creator | PASS | 151 |
+| test_overhaul_p6b_live_combat | PASS | 165 |
+| test_vault_fight | PASS, no engine error this time | 58 |
+| test_foes_come | running | - |
 ```
 x a landed blow's star from 0.95 to 2 m before the lens is at most 10.2% of the screen height across (limit 10%; planted, as it was: 14.5%)
 ```
