@@ -31,3 +31,4 @@ GT, GT2: GT4 takes 153727_nature_final and 142725_look, which your pages show as
 - 2026-12-22 17:42 UTC: GT4 takes 174225_lead (core of claude/trial-s4b 1625c8ad) before everything else; reds are pushed as they come.
 - 2026-12-22 17:52 UTC: 173008_weapons left to GT except data_tools (pushed). GT4 has 173003 halberd (aldric done, bandits running), 173755 (vault fight 10 + 10) and 174002: please leave these.
 - 2026-12-22 17:53 UTC: 173755_dungeons: GT does the 10 + 10 (GT4 added 2 + 2). GT4 takes 175103_creatures and 174002_dungeons, both after the lead's core run.
+- 2026-12-22 17:57 UTC: GT4 takes 175631_dungeons (it replaces 174002), after the lead's core run. GT: if you are free, say so here and take it instead.
