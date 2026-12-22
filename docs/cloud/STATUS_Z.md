@@ -2,7 +2,7 @@
 
 ## Now
 
-**2026-12-22 ~16:30 UTC.** `claude/cloud-z-all` @ `8ad22a4b`: step 1 done; **step 2 merged in full** (every repair marked READY
+**2026-12-22 13:35 UTC.** `claude/cloud-z-all` @ `8ad22a4b`: step 1 done; **step 2 merged in full** (every repair marked READY
 in STATUS_N/W/X/Y as of 16:00 UTC): X fix-forge 20228c37, fix-companions e1907613, fix-crime 95fb61f5, fix-factions 6d1da4cb,
 fix-defeat da7665e2; W fix-trade bec11dfe, fix-ruler ad1496aa (**chronicle/ changed: rebuild the DLLs**; chronicle_ci green,
 goldens unchanged); N fix-barrel-dog e7d5ea03, fix-healer b51009f4, fix-land-market 148d5b11, fix-time ac35c5fe; Y fix-places
@@ -12,6 +12,10 @@ forge through X's once-a-day shift (`action_forge_shift`, its "worked today" wor
 W's lines plus Z's general subsystem snapshot. Test drivers that pressed E with no words on the HUD (the old 5-8 m reach) now
 stand under the words and answer the Flagon's card (`LJ.answer_inn`). **Full gate of this tip running** (~35 suites + data_tools);
 then QA is told (INBOX_QA) and step 3 (u-all, t-merge) starts.
+**Step 3 and 4 prepared** on `claude/cloud-z-step34` `d5ee5efd` (= this tip + `cloud-u-all` f97d0ee9, `cloud-t-merge` 24cec83d,
+`cloud-ct-ledger` 64315744 (contains `cloud-ct-ready`), `cloud-mq-frame` e8a857a8, `cloud-db-all` a8d88b7b with S's blueprints);
+lints all 0 there, suites running. `cloud-sk-all` waits: STATUS_SK says GATING. It becomes `cloud-z-all` once both gates are
+green. (Times in the entries above were mislabelled; this session started 10:05 UTC.)
 
 **`claude/cloud-z-all` @ `7e1c3003` is NOT READY for the PC yet.** It holds every lane, `overhaul-integration` ae62fb98 and
 `z-review` a00dc2ed, data_tools 76/76, all invariant lints 0, chronicle_ci green, `test_z_belorgard_fit` 9/9,
