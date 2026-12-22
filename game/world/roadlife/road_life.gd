@@ -36,6 +36,7 @@ const ROAD_MARGIN_M := 40.0
 const SHY_M := 14.0
 
 var last_outcome: Dictionary = {}
+var last_card: Dictionary = {}       # what the card last showed (title, body, choices)
 var view: RoadLifeView = null
 var visuals := true
 
@@ -587,6 +588,12 @@ func open_card(lv: Node, p: Dictionary) -> Dictionary:
 	log.remember(slot, p, "", now_min(lv), int(_talk_doc().get("remember_cap", 64)))
 	_talk = p
 	_talk_mode = "talk"
+	var sid := String(p["sid"])
+	_halts[sid] = float(_halts.get(sid, 0.0)) + 0.01      # it stops where it stands while it is talked to
+	_halts[sid + ":now"] = true
+	if String(p.get("state", "")) == "moving":
+		p["state"] = "halt"
+	p["vel"] = Vector3.ZERO
 	var td := _talk_doc()
 	var v := vars_of(p)
 	var body := String(td.get("body_first", ""))
@@ -626,8 +633,9 @@ func _present_talk(lv: Node, body: String) -> Dictionary:
 		{"k": String(td.get("fact_count", "")), "v": str(int(p.get("people", 1)))},
 	]
 	_ensure_card(lv, slot)
-	return _card.present({"title": fill(String(td.get("title", "")), v), "subtitle": fill(String(td.get("subtitle", "")), v), "body": body,
-		"facts": facts, "choices": choices, "show_hints": true, "realm_material": "manuscript"})
+	last_card = {"title": fill(String(td.get("title", "")), v), "subtitle": fill(String(td.get("subtitle", "")), v), "body": body,
+		"facts": facts, "choices": choices, "show_hints": true, "realm_material": "manuscript"}
+	return _card.present(last_card)
 
 
 func _present_trade(lv: Node, body: String) -> Dictionary:
@@ -650,8 +658,9 @@ func _present_trade(lv: Node, body: String) -> Dictionary:
 	if pack.is_empty():
 		body = fill(String(td.get("trade_none", "")), v)
 	_ensure_card(lv, slot)
-	return _card.present({"title": fill(String(td.get("trade_title", "")), v), "subtitle": fill(String(td.get("subtitle", "")), v), "body": body,
-		"facts": [], "choices": choices, "show_hints": false, "realm_material": "manuscript"})
+	last_card = {"title": fill(String(td.get("trade_title", "")), v), "subtitle": fill(String(td.get("subtitle", "")), v), "body": body,
+		"facts": [], "choices": choices, "show_hints": false, "realm_material": "manuscript"}
+	return _card.present(last_card)
 
 
 func _ensure_card(lv: Node, slot: int) -> void:
