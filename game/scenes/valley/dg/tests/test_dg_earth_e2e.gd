@@ -315,6 +315,10 @@ func _play(lv: LivingValley) -> void:
 		for gx in range(-20, 21):
 			before[Vector2i(gx, gz)] = _floor(lv, at.x + float(gx) * 0.5, at.y + float(gz) * 0.5)
 	await _tap(&"dig_tool")
+	var third := lv.player_ctrl.view
+	if third != &"fp":
+		await _tap(&"toggle_view")
+	print("  (info) view %s -> %s" % [third, lv.player_ctrl.view])
 	_ok("TOOL", "the key takes the spade in hand", h.held == &"spade" and lv.player_actor.rig.held(&"weapon_r") != null)
 	var spot := Vector3(at.x, lv.world.ground_y_at(at.x, at.y), at.y) + Vector3(0.0, 0.0, -1.0)
 	await _look(lv, spot)
@@ -363,7 +367,14 @@ func _play(lv: LivingValley) -> void:
 				if e.ledger.altered(x, z):
 					break
 				await _look(lv, Vector3((float(x) + 0.5) * 0.25, float(e.ledger.top(x, z)) * 0.25, (float(z) + 0.5) * 0.25))
+				var aim: Variant = h.target.get("cell")
+				if absf(lv.player_actor.global_position.x - at.x) > 0.2 or absf(lv.player_actor.global_position.z - at.y) > 0.2:
+					print("  (info) he stands %s off his place" % str(lv.player_actor.global_position - Vector3(at.x, lv.player_actor.global_position.y, at.y)))
+					await _stand(lv, at.x, at.y)
+					continue
 				struck += int(await _strike(lv, h))
+				if _round == 0 and _try == 0 and k < 6:
+					print("  (info) wanted (%d, %d), eye on %s, struck %s" % [x, z, str(aim), str(h._mark.get("cell"))])
 	var pit := 0
 	for k in 16:
 		pit += int(e.ledger.altered(o.x + k % 4, o.y + k / 4))
@@ -416,6 +427,23 @@ func _play(lv: LivingValley) -> void:
 		_ok("LAW", "%s is not dug up" % lm, not bool(ml["ok"]), str(ml))
 	var field := _free_ground(lv, e, true)
 	_ok("LAW", "another's field can be dug, and is a deed", field != Vector2.INF, str(field))
+
+	if third != &"fp":
+		await _tap(&"toggle_view")
+		var hit3 := 0
+		for k3 in 4:
+			await _wait_until(func() -> bool: return not lv.player_actor.fsm.is_busy() and lv.player_actor.vitals.stamina > 40.0, 20.0)
+			await _look(lv, Vector3(at.x + 1.2, lv.world.ground_y_at(at.x + 1.2, at.y), at.y + float(k3) * 0.25))
+			await _frames(20)
+			var m3: Variant = h.target.get("cell")
+			var was := e.ledger.count
+			for _t in 3:
+				if e.ledger.count == was:
+					await _strike(lv, h)
+			hit3 += int(m3 != null and not e.solid(m3))
+			print("  (info) shoulder: marked %s, struck %s, busy %s, last %s" % [str(m3), str(h._mark.get("cell")), lv.player_actor.fsm.is_busy(), str(h.last)])
+		_ok("GROUND", "over the shoulder too the blow lands where the mark was", hit3 >= 3, "%d of 4" % hit3)
+		await _tap(&"toggle_view")
 
 	# STONE, with the pick, at the hole's foot
 	await _tap(&"dig_tool")
@@ -471,4 +499,8 @@ func _play(lv: LivingValley) -> void:
 	var e2 := ValleyEarth.of(lv2)
 	_ok("SAVE", "the same cells are gone", JSON.stringify(e2.ledger.to_dict()) == cells and e2.ledger.count > 0, "%d cells, %d bytes" % [e2.ledger.count, cells.length()])
 	_ok("SAVE", "the digger's clods and parts too", JSON.stringify(e2.hand(0).capture()) == mine, mine)
+	var qs2 := PhysicsRayQueryParameters3D.create(Vector3(dp.x, lv2.world.natural_y_at(dp.x, dp.y) + 2.0, dp.y), Vector3(dp.x, -60.0, dp.y), 1)
+	qs2.exclude = [lv2.player_actor.get_rid()]
+	print("  (info) at %s: natural %.2f, ground %.2f, ray %s, open %s, want %s, node %s, he is at %s" % [dp, lv2.world.natural_y_at(dp.x, dp.y), e2.ground_y(dp.x, dp.y),
+		str(lv2.get_world_3d().direct_space_state.intersect_ray(qs2)), str(e2._open.keys()), str(e2._want.keys()), str(e2._nodes.keys()), lv2.player_actor.global_position])
 	_ok("SAVE", "the hole has its floor again", absf(_floor(lv2, dp.x, dp.y) - e2.ground_y(dp.x, dp.y)) < 0.01 and e2.dug_depth(dp.x, dp.y) > 0.2, "%.2f m deep" % e2.dug_depth(dp.x, dp.y))

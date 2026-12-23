@@ -18,6 +18,7 @@ var slot := 0
 var earth: ValleyEarth = null
 var held := &""
 var target := {}                         # {cell, normal, mat, ok}: what the eye rests on with a tool in hand
+var _seen := {}                          # `target` a tick ago: the view turns with the blow already in its first tick
 var damage := {}                         # Vector3i -> strokes' worth already struck
 var spoil := 0                           # clods of earth carried
 var part := {}                           # material name -> cells towards the next measure
@@ -27,6 +28,8 @@ var strokes := 0
 var last := {}                           # the last stroke's outcome (tests read it)
 var last_line := ""
 var _swing := -1
+var _marked := -1                        # the swing `_mark` was taken for
+var _mark := {}                          # what he looked at when he began it: the blow lands there, wherever the view sways to
 var _bad_cells := 0
 var _loadout: WeaponLoadoutController = null
 var _dust: HoofDust = null
@@ -179,8 +182,14 @@ func _physics_process(_dt: float) -> void:
 	var f := _actor().fsm
 	if f == null:
 		return
+	if f.is_attack() and f.swing_id != _marked:
+		_marked = f.swing_id
+		_mark = _seen
+	_seen = target
 	if f.is_attack() and f.is_active() and f.swing_id != _swing:
 		_swing = f.swing_id
+		if not _mark.is_empty() and earth.solid(_mark["cell"]):
+			target = _mark
 		stroke(f.heavy)
 	if Input.is_action_just_pressed(&"block"):
 		put_back()
