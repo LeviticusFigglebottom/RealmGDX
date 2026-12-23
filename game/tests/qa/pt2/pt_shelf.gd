@@ -210,19 +210,38 @@ func inn() -> void:
 
 
 func die() -> void:
-	var crag: Vector3 = p.v.world.watchtower_pos
-	await p.teleport(Vector3(crag.x, 0, crag.z))             # HARNESS: set down there
+	var how := arg("how", "crag")
+	if how == "crag":
+		var crag: Vector3 = p.v.world.watchtower_pos
+		await p.teleport(Vector3(crag.x, 0, crag.z))             # HARNESS: set down there
+	elif how == "fall":
+		p.v.player_actor.global_position.y += 60.0             # HARNESS: let go sixty metres up
+		p.v.player_actor.velocity = Vector3.ZERO
+	else:
+		await p.go(p.v.world.world_pos(Vector3(p.v.world.anchors.get("barrow_mouth", p.v.world.anchors.dungeon_portal))), 2.0)
+		await p.key("E")
+		await p.idle(2.0)
+		var hero: Vector3 = p.v.world.dungeon_hero_world()
+		print("[shelf] below %s" % str(p.v._in_dungeon))
+		var b: DungeonBestiary = p.v.world.dungeon_bestiary
+		for _k in 80:                                           # along the level's own way, no blow struck, till they have him
+			if p.v.player_actor.is_down() or p.v.player_actor.hp <= 0.0:
+				break
+			var w := b.paths.way(b.world_to_cell(p.v.player_actor.global_position), b.world_to_cell(hero))
+			if w.size() < 4:
+				break
+			await p.walk_keys(b.cell_to_world(Vector3(w[mini(7, w.size() - 1)])), 0.8, 2.0)
 	var t := Time.get_ticks_msec()
 	while Time.get_ticks_msec() - t < 200000 and is_instance_valid(p.v) and not p.v.player_actor.is_down() and p.v.player_actor.hp > 0.0:
 		await p.idle(0.2)
 	who("beaten after %.0f s" % ((Time.get_ticks_msec() - t) / 1000.0))
 	files()
-	for k in 5:
+	for k in int(arg("wait", "5")):
 		await create_timer(5.0).timeout
 		if not is_instance_valid(p.v) or la.active_world != p.v:
 			print("[shelf] %d s later: no valley, scene '%s': %s" % [(k + 1) * 5, la.active_scene_id, words(root).left(500)])
 			break
-		print("[shelf] %d s later: panel '%s' %s %s" % [(k + 1) * 5, p.panel(), p.card_text().left(500), str(p.card_ids())])
+		print("[shelf] %d s later: hp %.0f down %s, panel '%s' %s %s" % [(k + 1) * 5, p.v.player_actor.hp, str(p.v.player_actor.is_down()), p.panel(), p.card_text().left(500), str(p.card_ids())])
 		await p.close_all()
 	if is_instance_valid(p.v):
 		who("after his defeat")
