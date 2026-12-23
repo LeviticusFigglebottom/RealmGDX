@@ -24,3 +24,4 @@
 - heartbeat 2026-12-23 12:20 UTC. z-next4_core: 32 green, 0 red, 391 to go; 1223_024748_lead-one: 1 green, 0 red, 209 to go
 - heartbeat 2026-12-23 12:36 UTC. z-next4_core: 55 green, 2 red, 366 to go; 1223_024748_lead-one: 1 green, 0 red, 209 to go
 - 2026-12-23 12:40 UTC: next4 moved to 818bd4e47 (tests only): the rest of the core profile runs on it; 58 green, no red left but test_pad_pages, which runs again.
+- heartbeat 2026-12-23 12:52 UTC. 1223_124256_weapons-slopes: 0 green, 0 red, 8 to go; z-next4_core: 63 green, 0 red, 361 to go; 1223_024748_lead-one: 1 green, 0 red, 209 to go
