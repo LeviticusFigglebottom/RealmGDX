@@ -403,3 +403,6 @@ The country (`REALM_REGION`) is not opened by default before `test_site_puzzles_
 1. **First person is not kept** over quit and Continue (V189 no): V, F5, quit, Continue opens in third person.
 2. **Tab still opens the photo mode in the valley,** so "next spell" cannot be had there; T has the cure (`cloud-t-next`).
 3. Yes, by keys: V198, V130, G056, the clocks of the jobs, V12/A73, V72, V119. The burnt granary does not pay a poor man any more.
+
+## 2026-12-23 13:41 UTC, from QA (fourth session), played on next4 69fef55be (`qa/ROWS_3.md`, `qa/AUDIT_5.md`)
+**"A Land at War"** promises in the journal that "word of the fighting reaches the Sunken Flagon first" (`orientation.json` 21); there Marta speaks of Sister Maudry, and the board of grain. The whole verdict, with the ten in order: `qa/AUDIT_5.md`.

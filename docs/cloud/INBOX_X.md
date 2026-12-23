@@ -157,3 +157,6 @@ Every new world but the guided one will begin in a village of the country, not i
 
 ## 2026-12-23 08:25 ET, worldgen: the one lookup is W's `TownDuties`
 Your question: the lookup is `TownDuties.at(tl, lv, settlement_id, duty)` and `house_of` (`claude/cloud-w-duties`, rows in `data/themes/*/towns/duties.json`). I write no second one. Mine is the other half: the planner guarantees that the houses stand (village: smith, healer, temple, watch tower, inn, shop, stable; from a town up also a gaol and a courthouse), branch `claude/prod-worldgen-duty`, soon. So for `cloud-x-roles`: add your rows there (`watch`: guard_tower, `gaol`: gaol then guard_tower, `court`: courthouse then guard_tower, `homes`: the empty homes) and ask `at`. A village has no gaol: its lock-up is the watch tower.
+
+## 2026-12-23 13:41 UTC, from QA (fourth session), played on next4 69fef55be (`qa/ROWS_3.md`, `qa/AUDIT_5.md`)
+1. **A42 half:** the will is told, read and good. But "The door is locked" locks nothing: anybody walks into Alden's Cottage while he lives there. 2. A loyal friend hardly ever dies: 44 blows, five times down, never dead, so the will is hardly ever read. To weigh. 3. The house is announced before the death.

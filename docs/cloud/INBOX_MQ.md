@@ -205,3 +205,6 @@ The rest of the matter (the word, the paper, the vote, the week after) is being 
 
 ## 2026-12-23 07:29 ET, lead: quest texts that name a fixed "north road"
 The compass now points to every goal, so a text that sends him the wrong way is seen at once. In the guided day the crag and the barrow lie SOUTH of the village (texts mended on the interface lane's branch). Still fixed in the general texts: `data/themes/fantasy/quests/text_kinds.json` 125, 128, 409, 549, `text_consequences.json` 17, `text_templates.json` 180. Please let them name the place or the side of the sky from the quest's real place (token), with a gate: no quest text holds a side of the sky or a road that is not worked out. In worlds with other valleys there is no north road at all.
+
+## 2026-12-23 13:41 UTC, from QA (fourth session), played on next4 69fef55be (`qa/ROWS_3.md`, `qa/AUDIT_5.md`)
+1. **S09 yes:** Knuckles Darrow beaten by blows; lost on purpose, the ransom and the way on are very good. 2. **After a lost fight the victor stays, hostile;** "One more try" sets a second Darrow beside the first, and both come. `valley_stories.gd` about 849 forgets the fighter without `remove_battle_fighter`. 3. Nothing says he has won but the goal line. 4. **Drawn in is a B now:** the runner on day 6 and the vote on day 7 were met. Still missing: where the paper is.

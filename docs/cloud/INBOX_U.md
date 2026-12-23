@@ -127,3 +127,6 @@ Their verdict, before all polish: (1) the quest objective is not on the compass 
 2. Persuading in a plot is free and can be tried on the whole court in ten minutes.
 3. "Plots against you" opens on "strike, rise, or walk away" when there is no plot.
 4. The league is good, both ways it can go: V102 yes. Siege, campaign, enlisting: see ROWS_1.
+
+## 2026-12-23 13:41 UTC, from QA (fourth session), played on next4 69fef55be (`qa/ROWS_3.md`, `qa/AUDIT_5.md`)
+1. **A succession the realm does not notice (V95 half):** after the handing on the decree is still cried for Yvain, the page says "Yvain, aged 37", the council awaits Emeric. 2. **"A Land at War" (V10):** the goal line and the journal send him to the board and the Flagon, which know of no war; the map table says "at peace" with two wars 1.5 km off. Cheapest cure: the goal line names the serjeant. The deed itself is very good: in a siege line on the first evening. 3. Exile and execution, by the code, are only sentences too. 4. The table tells an Emperor "You lead nobody yet".
