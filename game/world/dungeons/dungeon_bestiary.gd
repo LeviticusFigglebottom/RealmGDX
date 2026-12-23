@@ -1538,6 +1538,10 @@ func _move_clamped(_rec: Dictionary, from: Vector3, to: Vector3) -> Vector3:
 	if shut:
 		var off := paths.off_leaf(from)          # the leaf holds it: out, to its own side
 		if off.is_finite():
+			_rec["leaf_out"] = off
+		elif _rec.has("leaf_out") and not paths.room_at(from):
+			off = _rec.leaf_out                  # (clear of the wood already, on his way through a tight place)
+		if off.is_finite():
 			var o := from.move_toward(off, maxf(delta.length(), 1.0))
 			return Vector3(o.x, off.y, o.z)
 	return from

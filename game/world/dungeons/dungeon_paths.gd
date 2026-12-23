@@ -189,10 +189,32 @@ func off_leaf(c: Vector3) -> Vector3:
 			if side * off < 0.0 and absf(off) > half:
 				break                                # (it stands before the wood: never to the other side of it)
 			var to := c + out * (side * (half + near + 1.0) - off)
-			var y := stand(to)
+			if room_at(to):
+				return Vector3(to.x, stand(to), to.z)
+			var free := _free_beside(c, (lo + hi) * 0.5, out * side, half)
+			if free.is_finite():
+				return free
+			var y := stand(to)                       # (no room anywhere on that side: at least out of the wood)
 			if y >= 0:
 				return Vector3(to.x, y, to.z)
 	return Vector3.INF
+
+
+## The nearest place with room for a body on one side of a leaf, when there is none straight out from it (a narrow place
+## behind a secret door): within FREE_M cells, and never past the wood.
+const FREE_M := 16
+
+func _free_beside(c: Vector3, mid: Vector3, out: Vector3, half: float) -> Vector3:
+	var best := Vector3.INF
+	var bd := INF
+	for dx in range(-FREE_M, FREE_M + 1):
+		for dz in range(-FREE_M, FREE_M + 1):
+			var p := Vector3(roundf(c.x) + dx, c.y, roundf(c.z) + dz)
+			var d := Vector2(p.x - c.x, p.z - c.z).length_squared()
+			if d < bd and (p - mid).dot(out) > half and room_at(p):
+				bd = d
+				best = Vector3(p.x, stand(p), p.z)
+	return best
 
 
 const ROUND: Array[Vector2i] = [Vector2i(3, 0), Vector2i(-3, 0), Vector2i(0, 3), Vector2i(0, -3), Vector2i(2, 2), Vector2i(2, -2), Vector2i(-2, 2), Vector2i(-2, -2)]

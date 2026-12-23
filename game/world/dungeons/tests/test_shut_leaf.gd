@@ -28,6 +28,7 @@ var bars := 0
 var plant_ways := 0
 var plant_shots := 0
 var plant_lurks := 0
+var open_shots := [0, 0]               # a plain arrow at him in the open: shot, hurt
 
 
 func _initialize() -> void:
@@ -71,7 +72,8 @@ func _run() -> void:
 	_ok("SL1", leaves > 0 and (bad.SL1 as Array).is_empty(), "%d doors, gates and seals of %d kinds (%d of them thinner than a step): %d ways through %s" % [leaves, kinds.size(), thin, (bad.SL1 as Array).size(), _few("SL1")])
 	_ok("SL2", sides > 0 and (bad.SL2 as Array).is_empty(), "%d sides pressed on at paces of 0.06 to 1.9 m: %d got through %s" % [sides, (bad.SL2 as Array).size(), _few("SL2")])
 	_ok("SL3", (bad.SL3 as Array).is_empty(), "%d doors and seals one sees through %s (and %d gates of bars, which one may)" % [(bad.SL3 as Array).size(), _few("SL3"), bars])
-	_ok("SL4", shots > 0 and plant_shots > 0 and (bad.SL4 as Array).is_empty(), "%d shots stuck in the leaf, %d hurt who stood behind %s; with the door gone %d did" % [shots, (bad.SL4 as Array).size(), _few("SL4"), plant_shots])
+	_ok("SL4", shots > 0 and plant_shots >= shots * 0.8 and (bad.SL4 as Array).is_empty(), "%d shots stuck in the leaf, %d hurt who stood behind %s; with the door gone %d did" % [shots, (bad.SL4 as Array).size(), _few("SL4"), plant_shots])
+	_ok("SL4", open_shots[0] > 0 and open_shots[1] == open_shots[0], "%d plain arrows at one who stands in the open, %d hurt him" % open_shots)
 	_ok("SL5", lurks > 0 and plant_lurks > 0 and (bad.SL5 as Array).is_empty(), "%d lurkers, %d stirred or dropped %s; with the door gone %d did" % [lurks, (bad.SL5 as Array).size(), _few("SL5"), plant_lurks])
 	_ok("SL6", held > 0 and (bad.SL6 as Array).is_empty(), "%d bodies held by a leaf, %d not free on their own side %s" % [held, (bad.SL6 as Array).size(), _few("SL6")])
 	_ok("SLP", plant_ways > 0, "planted, a leaf felt as thin as it is: %d ways lead through" % plant_ways)
@@ -171,6 +173,8 @@ func _leaf(label: String, b: DungeonBestiary, one: Dictionary, bk: Dictionary, o
 				held += 1
 				for n in 24:
 					at2 = b._move_clamped(one, at2, at2 + want * 1.6)
+				if not b.paths.room_at(at2) and _arg("why", "") != "":
+					_why(b, name, mid, out, half, at2)
 				if not b.paths.room_at(at2) or (d0 > 0.0 and (at2 - mid).dot(out) * side < 0.0):
 					if bad.SL6.is_empty() or bad.SL6[-1] != name:
 						bad.SL6.append(name)
@@ -197,9 +201,26 @@ func _leaf(label: String, b: DungeonBestiary, one: Dictionary, bk: Dictionary, o
 	ValleySiteDungeons.clear_blocker(built, id)
 	b.paths.open_door(id)
 	one.lurk = false
+	one.cell = spots[1] + out * 7.0                          # (the row of the lurkers had moved him a step back, out of a shot's reach)
 	plant_shots += int(_shot(b, stuck, -out))
+	open_shots[0] += 1
+	open_shots[1] += int(_shot(b, one.cell + Vector3(0, minf(18.0, b._height_of(one) * 0.6 / S), 0), -out))
 	plant_lurks += int(_hangs(b, one, spots))
 	one.lurk = false
+
+
+## (-- --why=1) Who can stand where round a leaf that held somebody: # room for a body, + a place to stand, . none, W the leaf.
+func _why(b: DungeonBestiary, name: String, mid: Vector3, out: Vector3, half: float, at: Vector3) -> void:
+	print("  %s: stays at %s, %.1f out of the middle of a leaf %.0f thick" % [name, at, (at - mid).dot(out), half * 2.0])
+	var along := Vector3(out.z, 0, out.x)
+	for k in range(-12, 13):
+		var row := ""
+		for d in range(-22, 23):
+			var c := mid + out * d + along * k
+			c.y = at.y
+			var x := absf(d) <= half and b.paths.in_shut(roundi(c.x), roundi(c.y), roundi(c.z))
+			row += "O" if Vector2(c.x - at.x, c.z - at.z).length() < 0.6 else ("W" if x else ("#" if b.paths.room_at(c) else ("+" if b.paths.stand(c) >= 0 else ".")))
+		print("    ", row)
 
 
 func _through(way: PackedVector3Array, wood: AABB) -> bool:
