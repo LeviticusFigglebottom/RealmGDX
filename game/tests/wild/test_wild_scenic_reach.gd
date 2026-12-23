@@ -15,7 +15,9 @@ static func _state(pl: ValleyPlaces, v: LivingValley, p: Variant, id: String) ->
 	var sl: Dictionary = pl.store(v).slot(v.local_slot)
 	var out := has_now(p)
 	out["boons"] = str(sl["boons"])
-	out["used"] = str((sl["used"] as Dictionary).keys().filter(func(k: Variant) -> bool: return String(k).contains("sc:")))
+	var used: Array = (sl["used"] as Dictionary).keys().filter(func(k: Variant) -> bool: return String(k).contains("sc:"))
+	used.sort()                                             # a save writes its keys in order
+	out["used"] = str(used)
 	out["place"] = str(pl.store(v).place(id))
 	return out
 
