@@ -2,6 +2,8 @@
 - branch: claude/pc-one-batch3 @ 31a91c20; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
 - **8 pass, 1 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 4
 
+**All region suites green; test_out_of_the_water has five red rows.** Two are known from the swimming lane (1223_064306_motion, 382f325d): in plate the shore refuses him for ten seconds at 5 places (4 at most; 6 there), and 1 of 54 places holds him in plate (2 there). OW6 (stands dry on a low ledge, 1 in cloth and 1 in plate) and OW7 (QA's place 7: held at (-69.54, -4.27, 28.56), "the edge lies 0.60 over the water, within his reach and yet refused") were not red in that run.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_region_readers | 31a91c20 | pass | 82 | 3.0 | 0 |
