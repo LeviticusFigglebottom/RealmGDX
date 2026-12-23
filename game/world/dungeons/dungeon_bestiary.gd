@@ -1220,7 +1220,7 @@ func apply_player_melee_hit(_origin: Vector3, forward: Vector3, moveset: Diction
 			return _break_bones(bones, "scattered", attacker_slot)
 		return {"hit": false, "target_id": "", "damage": 0.0, "hit_stop_ms": 0}
 	var raw := float(moveset.get("base_damage", 18.0)) * float(moveset.get("dmg_mult", 1.0))
-	return _damage_occupant(best, raw, _dtype_of(moveset), attacker_slot, fwd, int(moveset.get("hit_stop_ms", 60)), "melee",
+	return _damage_occupant(best, raw * _silver(best, _dtype_of(moveset), String(moveset.get("material_tier", ""))), _dtype_of(moveset), attacker_slot, fwd, int(moveset.get("hit_stop_ms", 60)), "melee",
 		float(moveset.get("poise_damage", 1.0)) * 18.0, moveset.get("contact_point", null))
 
 
@@ -1239,6 +1239,8 @@ func _damage_occupant(rec: Dictionary, raw: float, dtype: String, slot: int, dir
 	var tk: Variant = rec.get("taken_k", null)        # cloud DB: a boss's ward and known weakness (DbBossLive._taken_k)
 	if tk is Callable and (tk as Callable).is_valid():
 		raw *= float((tk as Callable).call(rec, dtype, slot))
+	var bite := ai.damage_multiplier(dtype) * _silvered
+	_silvered = 1.0
 	var dealt := ai.apply_damage_from_slot(slot, maxf(1.0, raw), dtype)
 	rec.awake = true
 	rec.hurt_by_slot = slot
@@ -1281,6 +1283,7 @@ func _damage_occupant(rec: Dictionary, raw: float, dtype: String, slot: int, dir
 		"damage": snappedf(dealt, 0.1),
 		"raw_damage": snappedf(raw, 0.1),
 		"damage_type": dtype,
+		"bite": snappedf(bite, 0.01),
 		"hp": snappedf(ai.hp, 0.1),
 		"max_hp": ai.max_hp,
 		"blocked": false,
@@ -1300,9 +1303,41 @@ func _damage_occupant(rec: Dictionary, raw: float, dtype: String, slot: int, dir
 	if defeated and int(loot.get("roll_count", 0)) >= 0 and bool(loot.get("ok", false)):
 		loot_rolled.emit(loot)
 		notice.emit(_loot_text(rec, loot))
+	if not defeated:
+		_tell_bite(rec, ai, dtype, bite)
 	if defeated and float(rec.rise_at) >= 0.0:
 		_say("bones", "The bones twitch on the flagstones. Smash them or burn them, or they will rise.")
 	return res
+
+
+## Silver on what fears a blessing: so many times the blow, for the body's own answer to `dtype` to come out at the silver's
+## share of what a blessing does (encounter_tuning barrow.bite.silver); 1 for steel, and for a body that has nothing to fear.
+var _silvered := 1.0
+func _silver(rec: Dictionary, dtype: String, tier: String) -> float:
+	if tier != "silvered":
+		return 1.0
+	var weak: Dictionary = ((rec.ai as MonsterAI).species_data.get("matter", {}) as Dictionary).get("weak", {})
+	var own := (rec.ai as MonsterAI).damage_multiplier(dtype)
+	var want := float(weak.get("sanctity", 0.0)) * float(EncounterTuning.bite().get("silver", 0.0))
+	_silvered = want / own if own > 0.001 and want > own else 1.0
+	return _silvered
+
+
+## He is told, once a level and kind, that a body hardly feels what he strikes it with, and what it has to fear.
+var _bites := {}                     # species|dtype -> such blows so far
+func _tell_bite(rec: Dictionary, ai: MonsterAI, dtype: String, bite: float) -> void:
+	var cfg := EncounterTuning.bite()
+	if cfg.is_empty() or bite > float(cfg.told_at) or not (cfg.with as Dictionary).has(dtype):
+		return
+	var key := "%s|%s" % [rec.species, dtype]
+	_bites[key] = int(_bites.get(key, 0)) + 1
+	if int(_bites[key]) != int(cfg.told_after):
+		return
+	var weak: Dictionary = (ai.species_data.get("matter", {}) as Dictionary).get("weak", {})
+	var fears: Array = weak.keys().filter(func(k: String) -> bool: return (cfg.fears as Dictionary).has(k) and float(weak[k]) >= float(cfg.from_k))
+	fears.sort_custom(func(a: String, b: String) -> bool: return float(weak[a]) > float(weak[b]) if weak[a] != weak[b] else a < b)
+	var words := PackedStringArray(fears.slice(0, 2).map(func(k: String) -> String: return String(cfg.fears[k])))
+	notice.emit(String(cfg.line) % [String(rec.display_name) if rec.has("db_boss") else "The " + String(rec.display_name).to_lower(), String(cfg.with[dtype])] + (String(cfg.fear) % String(cfg["and"]).join(words) if not words.is_empty() else ""))
 
 
 static func _dtype_of(mv: Dictionary) -> String:
@@ -2621,7 +2656,8 @@ func register_projectile_hit(hit_info: Dictionary) -> Dictionary:
 		var dtype := Throwing.dtype(variant) if variant != "spell_bolt" else String(ELEMENT_DTYPE.get(element, "arcane"))
 		if bool(rec.lurk):
 			rec.lurk = false                     # a wounded spider lets go of the ceiling
-		res = _damage_occupant(rec, float(hit_info.get("damage", 22.0)), dtype, slot, Vector3(dir.x, 0.0, dir.z).normalized(),
+		var silver := _silver(rec, dtype, String(hit_info.get("tier", ""))) if variant != "spell_bolt" else 1.0
+		res = _damage_occupant(rec, float(hit_info.get("damage", 22.0)) * silver, dtype, slot, Vector3(dir.x, 0.0, dir.z).normalized(),
 				50, variant)
 		res["is_headshot"] = bool(hit_info.get("is_headshot", false))
 	if variant == "spell_bolt":

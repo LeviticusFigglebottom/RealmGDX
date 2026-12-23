@@ -115,6 +115,7 @@ func on_player_hit(hit_info: Dictionary, ctx: Dictionary = {}) -> Dictionary:
 		"material": String(hit_info.get("impact_material", "flesh")),
 		"foe": String(hit_info.get("target_kind", "")) + " " + String(hit_info.get("target_id", "")),
 		"damage_frac": float(hit_info.get("damage", 0.0)) / max_hp,
+		"bite": float(hit_info.get("bite", 1.0)),
 		"reduced_motion": reduced_motion(),
 		"hit_stop_scale": _hit_stop_scale(),
 	}

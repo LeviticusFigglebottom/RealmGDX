@@ -58,6 +58,12 @@ static func kind(archetype_id: String) -> Dictionary:
 	return (b.get("kinds", {}) as Dictionary).get(archetype_id, {})
 
 
+## What a blow must do to be told of, and what silver is worth (barrow.bite).
+static func bite() -> Dictionary:
+	var b: Dictionary = (doc().get("encounters", {}) as Dictionary).get("barrow", {})
+	return b.get("bite", {})
+
+
 ## What the dwellers below do when they are shot at (barrow.under_fire).
 static func under_fire() -> Dictionary:
 	var b: Dictionary = (doc().get("encounters", {}) as Dictionary).get("barrow", {})

@@ -8,6 +8,9 @@ extends SceneTree
 ##   UF3  not shot at, nobody does any of it; a shot gone past counts, one behind a wall does not
 ##   UF4  he stands on a ledge without a way up: shot at, it goes where he cannot see it, and is not gone for good
 ##   UF5  near him it fights as ever: no weaving within near_m
+##   BI1  a shot that a body hardly feels glances: the bar says so, the hand is stopped less; the second time he is told once
+##        what it fears; planted: a wolf's hide is no such thing, and nothing is told
+##   BI2  silver does more to what fears a blessing, by the table, and nothing more to a beast
 ##   UFP  planted: a dweller that is not told of the shots walks up their line and all find it
 ##   godot --headless --path game --script res://world/dungeons/tests/test_under_fire.gd
 
@@ -99,9 +102,38 @@ func _run() -> void:
 		_tick()
 		off = maxf(off, absf(float(one.cell.z) - 100.0) * S)
 	_ok("UF5", off < 0.5 and not one.has("hide"), "%.1f m from him it is shot at and comes as ever, %.2f m off the line" % [near - 0.6, off])
+	_bite_rows(a, far)
 	print("SUMMARY: %d passed, %d failed" % [_p, _f])
 	b.free()
 	quit(0 if _f == 0 else 1)
+
+
+func _bite_rows(a: Vector3, far: Vector3) -> void:
+	var said: Array[String] = []
+	b.notice.connect(func(t: String) -> void: said.append(t))
+	var ai: MonsterAI = one.ai
+	var hit := func(matter: Dictionary, tier: String, variant := "arrow") -> Dictionary:
+		_place("restless_dead", a, far)
+		ai.species_data["matter"] = matter
+		return b.register_projectile_hit({position = b.cell_to_world(a + Vector3.UP * 14.0), dir = Vector3(-1, 0, 0), variant = variant, damage = 20.0, attacker_slot = 0, target_id = String(one.id), tier = tier})
+	var dead := {"weak": {"sanctity": 2.5, "heat": 1.3, "crush": 1.3}, "resist": {"pierce": 0.5}}
+	var beast := {"weak": {"heat": 1.3}, "resist": {}}
+	one.species = "test_dead"
+	var plain: Dictionary = hit.call(beast, "steel")
+	hit.call(beast, "steel")
+	var quiet := said.is_empty()
+	var steel: Dictionary = hit.call(dead, "steel")
+	var once := said.size()
+	hit.call(dead, "steel")
+	hit.call(dead, "steel")
+	var ev := func(r: Dictionary) -> Dictionary: return CombatImpactFeel.resolve({"kind": "hit_dealt", "weight": "medium", "damage_frac": 0.1, "bite": float(r.bite)})
+	var f0: Dictionary = ev.call(plain)
+	var f1: Dictionary = ev.call(steel)
+	_ok("BI1", quiet and once == 0 and said.size() == 1 and "a point" in said[0] and "silver" in said[0] and f1.word == "Glances off" and f0.word == "Hit" and f1.hitstop_s < f0.hitstop_s, "\"%s\"; the bar says %s, of a beast %s" % ["; ".join(said), f1.word, f0.word])
+	var silver: Dictionary = hit.call(dead, "silvered")
+	var silver0: Dictionary = hit.call(beast, "silvered")
+	var stone: Dictionary = hit.call(dead, "steel", "sling_stone")
+	_ok("BI2", is_equal_approx(silver.damage, 25.0) and is_equal_approx(steel.damage, 10.0) and is_equal_approx(silver0.damage, plain.damage) and is_equal_approx(stone.damage, 26.0), "of 20: steel %.0f, silver %.0f, a stone %.0f; on a beast steel %.0f, silver %.0f" % [steel.damage, silver.damage, stone.damage, plain.damage, silver0.damage])
 
 
 ## Some plan's first dweller with legs, its level's matter and doors out of the way.
