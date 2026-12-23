@@ -15,3 +15,6 @@ ok   corner to corner (2998 m in 91 s): the ground under the focus was live at e
 ok   static memory is back where it began: 1302 MB before, 1896 MB at the peak of the sweep, 1365 MB after; without what is made once +42 MB
      block job on a worker: median 369 ms, slowest 1475 ms
 ```
+
+## Notes
+- test_region_sweep green: 1302 / 1896 / 1365 MB, +42 without what is made once; no look without ground.
