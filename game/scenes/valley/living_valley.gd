@@ -3293,6 +3293,7 @@ func interact_candidates() -> Array:
 	out.append_array(ValleyRoadTravel.of(self).interact_candidates(pos))   # W travel: counting house, ferry, the road's party
 	out.append_array(ValleyLordWorks.of(self).interact_candidates(pos))   # W lord play: tax notice, levy, wall works
 	out.append_array(ValleyLand.of(self).interact_candidates(pos))  # lane N land: the strip, the race, the quarry, the wood, the pen, the buyer
+	out.append_array(TreeFelling.of(self).interact_candidates(pos))  # weapons: a felled trunk's next length
 	out.append_array(ValleyNeeds.of(self).interact_candidates(pos))  # lane N needs: the well, the river, the hatch, the healer
 	# A region settlement's inn bed or stall (region on only; worldgen: the start settlement's inn shows its prompt).
 	if SettlementServices.design_of(self) != null:
@@ -3447,6 +3448,8 @@ func pick_words(t: Dictionary) -> String:
 			return String(t.get("prompt", ""))
 		"land":  # lane N land
 			return ValleyLand.prompt_for(t)
+		"felled":
+			return String(t.get("prompt", ""))
 		"needs":  # lane N needs
 			return ValleyNeeds.prompt_of(String(t.get("ref", "")))
 		"theme_site":
@@ -3535,6 +3538,8 @@ func use_interact_target(t: Dictionary) -> bool:
 			return ValleyLordWorks.of(self).interact(t)
 		"land":  # lane N land
 			return ValleyLand.of(self).interact(t)
+		"felled":
+			return TreeFelling.of(self).interact(t)
 		"needs":  # lane N needs
 			return ValleyNeeds.of(self).interact(t)
 		"theme_site":
@@ -4436,6 +4441,8 @@ func fight_archetype(_slot: int) -> String:
 ## A shut door, a crate or a barrel of the site dungeon he is in, in reach of the swing (SiteBreak).
 func fight_things(_slot: int, reach: float) -> Dictionary:
 	var place := site_dungeon_slot_here()
+	if place < 0 and not _in_dungeon and player_actor != null and world != null and blows_break():
+		return TreeFelling.of(self).row_near(reach)
 	if place < 0 or world.site_dungeons == null or player_actor == null or not blows_break():
 		return {}
 	return SiteBreak.row_near(world.site_dungeons, place, player_actor.global_position, Vector3(sin(player_actor.face_yaw), 0.0, cos(player_actor.face_yaw)), reach)
@@ -4458,6 +4465,11 @@ func blows_break() -> bool:
 
 
 func fight_break(slot: int, row: Dictionary, wid: String, dir: StringName, heavy: bool, at: Vector3) -> Dictionary:
+	if String(row.get("thing", "")) == "tree":
+		var hewn := TreeFelling.of(self).blow(slot, row, wid, heavy, at)
+		if bool(hewn.bites) and valley_gear != null:
+			valley_gear.on_blow_landed()
+		return hewn
 	var res := SiteBreak.blow(world.site_dungeons, site_dungeon_slot_here(), slot, row, wid, dir, heavy)
 	var T: Dictionary = SiteBreak.rules().get("text", {})
 	var door := String(row.get("thing", "")) == "door"
