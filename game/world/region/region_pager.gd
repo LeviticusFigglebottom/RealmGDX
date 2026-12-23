@@ -2613,7 +2613,7 @@ static func far_ground_arrays(d: RegionDesign, p: Vector2i, cols: PackedColorArr
 				cl.append(sc / n)
 				rise = maxf(rise, level) - v[b0 + k].y
 				uv.append(Vector2(st.x / n, FAR_KIND + clampf(rise, 0.0, FAR_RISE_MAX)))
-				uv2.append(Vector2(clampf(level - ground, -4.0, 4.0), st.z / n))
+				uv2.append(Vector2(clampf(level - ground, -8.0 if level > RegionDesign.NO_WATER else -4.0, 4.0), st.z / n))      # a cliff's true height, or its water climbs it
 			ix.append_array(PackedInt32Array([b0, b0 + 1, b0 + 2, b0, b0 + 2, b0 + 3]))
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
