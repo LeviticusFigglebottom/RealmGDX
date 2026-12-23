@@ -30,7 +30,6 @@ var look: Dictionary = {}         # what stands now, for tests and the PC's pict
 var _spots_key := ""
 var _spots: Dictionary = {}
 var _drawn := ""
-var _at := ""                     # the game whose card is open, or beside which the player stands
 var _odds: Dictionary = {}        # "me:them:habit" -> [read, blind], in tenths
 
 
@@ -285,6 +284,9 @@ func extra_body(tl: Object, lv: Node, biz: Dictionary, _st: Dictionary) -> Strin
 	var left := int(f.get("day", 1 << 40)) - day
 	if left == 0:
 		return word("today", {"fair": f["name"], "until": _clock("until")}) if TownLife.hour_of(lv) < _hour("until") else _prizes(lv, f)
+	var el: Object = (tl.get(&"handlers") as Dictionary).get("election", null)      # the town chooses first, one thing at a time
+	if el != null and String(el.call(&"eve_line", tl, lv)) != "":
+		return ""
 	return word("soon", {"Fair": _big(String(f["name"])), "days": left}) if left <= int(doc().get("soon_days", 3)) and (left > 1 or TownLife.hour_of(lv) < _hour("eve")) else ""
 
 
@@ -405,46 +407,35 @@ func _draw_games(lv: Node, at: Dictionary) -> void:
 			h.prop(String(ps[i]), p - fwd * (0.8 + 1.6 * i), yaw, i == 0)
 
 
-# ------------------------------------------------------------------ the interact key (TownLife: candidates, prompt, use)
+# ------------------------------------------------------------------ the interact key (TownLife: a target "town:fair:<game>")
 
-func candidates(tl: Object, lv: Node, pos: Vector3) -> Array:
-	_at = ""
+func part_candidates(tl: Object, lv: Node, pos: Vector3) -> Array:
 	if now(tl, lv).is_empty():
 		return []
 	var reach := float(doc().get("reach_m", 3.0))
-	var near := reach
 	var at := spots(tl, lv)
-	for g: String in at.keys():
-		var q: Vector3 = at[g]["pos"]
-		var d := Vector2(q.x - pos.x, q.z - pos.z).length()
-		if d <= near:
-			near = d
-			_at = g
-	return [{"id": PART + ":" + _at, "pos": Vector3(at[_at]["pos"].x, pos.y, at[_at]["pos"].z), "reach": reach, "fixed": true, "bias_deg": 15.0}] if _at != "" else []
+	return at.keys().filter(func(g: String) -> bool: return Vector2(at[g]["pos"].x - pos.x, at[g]["pos"].z - pos.z).length() <= reach) \
+		.map(func(g: String) -> Dictionary: return {"id": g, "pos": at[g]["pos"], "reach": reach})
 
 
-func prompt(tl: Object, lv: Node) -> String:
+func part_prompt(tl: Object, lv: Node, g: String) -> String:
 	var f := now(tl, lv)
-	if f.is_empty() or _at == "":
+	if f.is_empty() or not (g in GAMES):
 		return ""
 	var rec := record(TownLifeLog.of(lv.get(&"session")), TownLife._slot(lv), int(f["day"]))
-	var tried := bool(rec["paid"] if _at == "butts" else rec["ring_paid"]) and not planted_twice
-	return word("prompt_%s%s" % [_at, "_done" if tried else ""], {"entry": int(doc()["entry"])})
+	var tried := bool(rec["paid"] if g == "butts" else rec["ring_paid"]) and not planted_twice
+	return word("prompt_%s%s" % [g, "_done" if tried else ""], {"entry": int(doc()["entry"])})
 
 
-func use(tl: Object, lv: Node) -> bool:
-	if now(tl, lv).is_empty() or _at == "":
-		return false
-	_page(tl, lv, _at, "")
-	return true
+func part_open(tl: Object, lv: Node, g: String) -> void:
+	if not now(tl, lv).is_empty() and g in GAMES:
+		_page(tl, lv, g, "")
 
 
 # ------------------------------------------------------------------ the cards
 
 func _show(tl: Object, lv: Node, g: String, spec: Dictionary) -> void:
-	tl.set(&"_lv", lv)
-	tl.set(&"_talk", {"bid": PART + ":" + g, "sid": TownLife.VALLEY_SID, "kind": "", "name": "", "keeper": ""})
-	tl.call(&"show_page", lv, PART, spec)
+	tl.call(&"open_part_page", lv, {"bid": PART + ":" + g, "sid": TownLife.VALLEY_SID, "kind": "", "name": "", "keeper": ""}, PART, spec)
 
 
 static func _choice(id: String, text: String, hint := "", on := true) -> Dictionary:

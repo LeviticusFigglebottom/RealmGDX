@@ -180,6 +180,12 @@ func _c2(j: Dictionary, sum: Dictionary) -> void:
 	_ok("C2", int(q.pressure_bp) == pbp and int(q.war_bp) == wbp and int(q.amount) == want,
 		"base 3 cp x (1 + treasury %d bp + war %d bp) = %d cp, from the Chronicle's numbers" % [pbp, wbp, want], "amount=%d" % want)
 	_ok("C2", int(realm.get("wars", 0)) > 0 and String(q.why).contains("war"), "the reason names the war: %s" % String(q.why), "why")
+	# S12: asked why, the warden says it with the same figures; and to one he waves through, that too.
+	var told := rc.toll_answer(0)
+	var says_all := func(t: String) -> bool: return t.contains(String(q.realm_name)) and t.contains(str(int(q.base))) and t.contains(RealmCollectors._share(int(q.war_bp))) \
+		and (q.enemies as Array).all(func(e: String) -> bool: return t.contains(e)) and (pbp == 0 or t.contains(RealmCollectors._share(pbp))) and t.contains(str(int(q.amount)))
+	_ok("C2", says_all.call(told) and not told.contains("%") and not says_all.call(String((rc.toll_card(0) as Dictionary)["body"])),
+		"asked why, he tells every reason (planted: his card's first line does not): %s" % told, "told_why")
 	sum["toll"] = int(q.amount)
 	s.game_session.config_overrides["politics.toll_base_cp"] = 10
 	var q2 := rc.toll_quote(0)
@@ -198,6 +204,7 @@ func _c2(j: Dictionary, sum: Dictionary) -> void:
 	var w1 := rc.pass_toll(1)
 	_ok("C2", int(pr.get("rank_index", 0)) == 2 and String(w1.get("outcome", "")) == "waived" and rc._purse(1) == p1,
 		"slot 1, Sworn, is waved through: %s" % String(w1.get("text", "")), "waived")
+	_ok("C2", rc.toll_answer(1).contains(String(rc.toll_quote(1).waive)), "and told that none of it is for them: %s" % rc.toll_answer(1), "told_waived")
 	# Back to Initiate for the plea below.
 	var fl := s.progression.faction_ledger
 	var fid := ValleyRankVerbs.of(s).home_faction(1)

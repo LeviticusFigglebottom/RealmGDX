@@ -41,3 +41,9 @@ def test_planted(code, fault):
     d, v = copy.deepcopy(DOC), copy.deepcopy(VIS)
     fault(d, v)
     assert code in {f.split(" ")[0] for f in tl.validate_fair(d, v, KINDS, FOLK, MODELS)}
+
+
+def test_the_council_sits_after_the_games():
+    sits = json.loads((tl.THEME / "council_hall.json").read_text(encoding="utf-8"))["from_hour"]
+    assert tl.validate_fair(DOC, VIS, KINDS, FOLK, MODELS, sits) == []
+    assert "F02" in {f.split(" ")[0] for f in tl.validate_fair(DOC, VIS, KINDS, FOLK, MODELS, DOC["hours"]["until"] - 1)}

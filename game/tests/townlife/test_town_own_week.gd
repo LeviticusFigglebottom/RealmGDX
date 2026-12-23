@@ -10,6 +10,7 @@ extends SceneTree
 ##   OW5  a whole week more; quick save, the till emptied into the purse, quick load: the till is full again, once
 ##   OW6  he is on the way to profit: in quiet weeks the stall has paid for itself within a season; a week in which a fire
 ##        or a war kept custom away leaves less, and (OW6b) its line on the card says so
+##   OW7  while a week runs the book says each morning what has come in and something of the day before, never the same twice
 ## Run: godot --headless --path game --script res://tests/townlife/test_town_own_week.gd
 
 const TD := preload("res://tests/townlife/town_drive.gd")
@@ -165,9 +166,16 @@ func _weeks() -> void:
 	# ---- a whole week
 	var w1 := TownLife.today(v)
 	nights = 0
+	var notes: Array = []
 	while TownOwn.week_of(TownLife.today(v)) == TownOwn.week_of(w1) and nights < 8:
 		await _night()
 		nights += 1
+		if nights in [1, 2, 3] and TownOwn.week_of(TownLife.today(v)) == TownOwn.week_of(w1):
+			await _manage(bid)
+			notes.append(String(tl.last_card.get("body", "")).get_slice("\n", 0))
+			await _shut()
+	_gate("OW7", notes.size() == 3 and notes[0] != notes[1] and notes[1] != notes[2] and notes.all(func(n: String) -> bool: return n.contains(TownOwn.word("running_line").get_slice("{", 0))),
+		"three mornings, three different things in the book", str(notes))
 	await _manage(bid)
 	e = _entry(bid)
 	var l2: Dictionary = (e["ledger"] as Array).back()

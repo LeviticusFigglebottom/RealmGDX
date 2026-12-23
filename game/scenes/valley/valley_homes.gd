@@ -444,6 +444,24 @@ func _say(slot: int, text: String) -> void:
 
 # ------------------------------------------------------------------ verbs
 
+## Why the town would not sell house `bid` to `slot` now, in its own words ("" when it would): what buy() would answer.
+func buy_refusal(slot: int, bid: int) -> String:
+	var book := deeds_book()
+	if book == null or house_by_bid(bid).is_empty():
+		return word("why_not_for_sale")
+	_reconcile(slot)
+	var no := book.purchase_refusal(slot, bid, standing_of(slot))
+	return "" if no.is_empty() else _refusal_words(slot, bid, no)
+
+
+func _refusal_words(slot: int, bid: int, res: Dictionary) -> String:
+	var err := String(res.get("error", ""))
+	var args := {"price": int(res.get("required_cp", deed(bid).get("deed_value", 0))), "have": int(res.get("available_cp", purse_of(slot))),
+		"need": int(res.get("required_standing", 0)), "standing": int(res.get("current_standing", standing_of(slot))), "error": err}
+	var key := "why_" + err
+	return word(key, args) if (cfg().get("words", {}) as Dictionary).has(key) else word("why_other", args)
+
+
 ## Buys house `bid` for `slot`. {ok, text, error}.
 func buy(slot: int, bid: int) -> Dictionary:
 	var prog := _progression()
@@ -454,11 +472,7 @@ func buy(slot: int, bid: int) -> Dictionary:
 	_reconcile(slot)
 	var res := prog.buy_property(slot, bid)
 	if not bool(res.get("ok", false)):
-		var err := String(res.get("error", ""))
-		var args := {"price": int(res.get("required_cp", deed(bid).get("deed_value", 0))), "have": int(res.get("available_cp", purse_of(slot))),
-			"need": int(res.get("required_standing", 0)), "standing": int(res.get("current_standing", standing_of(slot))), "error": err}
-		var key := "why_" + err
-		return {"ok": false, "error": err, "text": word(key, args) if (cfg().get("words", {}) as Dictionary).has(key) else word("why_other", args)}
+		return {"ok": false, "error": String(res.get("error", "")), "text": _refusal_words(slot, bid, res)}
 	_reconcile(slot)
 	_move_in(slot, bid)
 	book.set_hearth_home(slot, bid)

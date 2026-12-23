@@ -30,6 +30,7 @@ const K_NOISE := 0x0A10
 const K_THEFT := 0x0A20
 const K_APP := 0x0A30
 const K_SAB := 0x0A40
+const K_DAY := 0x0A50
 
 static var _doc: Dictionary = {}
 
@@ -927,9 +928,11 @@ static func _noun(kind_id: String) -> String:
 
 
 ## The few lines of how the weeks went (newest first), the rival, a buyer's offer.
-static func summary(e: Dictionary, town_name: String) -> String:
+static func summary(e: Dictionary, town_name: String, running := "") -> String:
 	var mw := _money_word()
 	var lines: Array[String] = []
+	if running != "":
+		lines.append(running)
 	var led: Array = (e.get("ledger", []) as Array).duplicate()
 	led.reverse()
 	for l: Dictionary in led:
@@ -943,7 +946,7 @@ static func summary(e: Dictionary, town_name: String) -> String:
 		if String(l.get("quit", "")) != "":
 			line += " " + TownModel.fill(word("staff_quit"), {"who": String(l["quit"])})
 		lines.append(line)
-	if lines.is_empty():
+	if led.is_empty():
 		lines.append(word("page_body_new"))
 	var r: Dictionary = e.get("rival", {}) as Dictionary
 	if r.is_empty():
@@ -956,6 +959,53 @@ static func summary(e: Dictionary, town_name: String) -> String:
 	return "\n".join(lines)
 
 
+## The week that runs, from its second day on: about how much has come in, and something of yesterday (`days`). "" on the
+## first day, when nothing has happened yet.
+static func running_line(e: Dictionary, today: int, ctx: Dictionary) -> String:
+	var week := week_of(today)
+	var from := maxi(int(e.get("since", 0)), week * int(cfg("week").get("days", 7)))
+	var of := (week + 1) * int(cfg("week").get("days", 7)) - from
+	var gone := today - from
+	if gone <= 0:
+		return ""
+	var taken := int(week_result(e, week, ctx)["takings"]) * gone / maxi(1, of)
+	return (TownModel.fill(word("running_line"), {"day": gone + 1, "of": of, "taken": taken}) + " " + day_note(e, today, ctx)).strip_edges()
+
+
+## What the book says of the day before `today`: the lines that fit the business as it stands, in this business's own
+## order, one after the other day by day, so that no two days running say the same.
+static func day_note(e: Dictionary, today: int, ctx: Dictionary) -> String:
+	var fit: Array = []
+	var rows: Array = doc().get("days", []) as Array
+	var ent := _ent(int(ctx.get("slot", 0)), String(e.get("bid", "")))
+	for i in rows.size():
+		var who := _fits((rows[i] as Dictionary).get("if", {}) as Dictionary, e, ctx.get("crises", []) as Array)
+		if who != "no":
+			fit.append([RealmRng.draw_f01(int(ctx.get("seed", 1)), ent, RealmRng.STREAM_TWN_ACT, K_DAY + i, 0), String((rows[i] as Dictionary)["text"]), who])
+	if fit.is_empty():
+		return ""
+	fit.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
+	var r: Array = fit[posmod(today, fit.size())]
+	return TownModel.fill(String(r[1]), {"who": String(r[2]), "rival": String((e.get("rival", {}) as Dictionary).get("name", ""))})
+
+
+## The hand a day's line is about ("" for none), or "no" when the line does not fit.
+static func _fits(cond: Dictionary, e: Dictionary, crises: Array) -> String:
+	var staff: Array = e.get("staff", []) as Array
+	var rival: Dictionary = e.get("rival", {}) as Dictionary
+	var there := not rival.is_empty() and not bool(rival.get("gone", false))
+	if cond.has("nobody") and not staff.is_empty() or cond.has("markup") and String(cond["markup"]) != String(e.get("markup", "fair")) \
+			or cond.has("rival") and not there or cond.has("rival_markup") and (not there or String(rival.get("markup", "fair")) != String(cond["rival_markup"])) \
+			or cond.has("crisis") and not crises.has(String(cond["crisis"])):
+		return "no"
+	if not cond.has("trait"):
+		return ""
+	for s: Dictionary in staff:
+		if String(s.get("trait", "")) == String(cond["trait"]):
+			return String(s.get("name", ""))
+	return "no"
+
+
 ## The business's page: how the weeks went, the till, prices, staff, the rival.
 func page(tl: Object, lv: Node, bid: String, extra: String, out: Dictionary) -> Dictionary:
 	var rec := record(lv)
@@ -964,7 +1014,7 @@ func page(tl: Object, lv: Node, bid: String, extra: String, out: Dictionary) -> 
 	var e := entry(rec, bid)
 	var mw := _money_word()
 	var town: Dictionary = tl.call(&"town_of", lv, String(e["sid"])) as Dictionary
-	var body := summary(e, String(town.get("name", "")))
+	var body := summary(e, String(town.get("name", "")), running_line(e, TownLife.today(lv), _ctx(tl, lv, e)))
 	if extra != "":
 		body = extra + "\n\n" + body
 	var choices: Array = []

@@ -8,10 +8,26 @@ extends SceneTree
 ##   FA4  a try is a fair one: a novice who aims well wins some fairs, a good archer more, nobody all; one in the town always scores
 ##   FA5  the ring: the arena's rules; the odds told are the odds fought; reading the man is worth it, and strength is
 ##   FA6  bounded: a year of fairs pays at most its eight prizes; planted: a second try at one fair is refused
+##   FA8  no fair is an election day or its eve; FA9 the council's evening (each market day's) begins when the games are over
+##   FA10 the dusk bell has one line: planted, an election's eve and a market's on one evening
 ##   FA7  a save's JSON in the middle of both games brings them back; a new fair begins them anew and keeps the wins
 ## Run: godot --headless --path game --script res://world/townlife/tests/test_town_fair.gd
 
 const TOWN := {"sid": "valley", "entity": 1, "name": "Belorgard", "tier": "village", "culture": ""}
+
+class Eve extends RefCounted:
+	var line := ""
+
+	func _init(p: String) -> void:
+		line = p
+
+	func eve_line(_tl: Object, _lv: Node) -> String:
+		return line
+
+
+class Parts extends RefCounted:
+	var handlers: Dictionary = {}
+
 
 var _n := 0
 var _fails := 0
@@ -75,6 +91,28 @@ func _run() -> void:
 	_ok("FA1", bad.is_empty() and seen.size() in [8, 9], "a fair a season on a market day, by the culture's own feasts", "%s; %s" % [said[0], bad.slice(0, 3)])
 	var fd := int(TownFair.next_fair(11, TOWN, "hearthfolk", 5000)["day"])
 	_ok("FA1p", not TownFair.fair_on(11, TOWN, "hearthfolk", fd).is_empty() and TownFair.fair_on(11, TOWN, "hearthfolk", fd + 1).is_empty() and TownFair.fair_on(11, TOWN, "hearthfolk", fd + 7).is_empty(), "planted: neither the day after nor the next market is one")
+
+	var clash: Array = []
+	var evenings := 0
+	var fairs := 0
+	for cid: String in ["hearthfolk", "fenfolk", "fjordfolk", "imperial", "clanfolk", "wellfolk", "forgefolk", "steppe_riders", "canopy_kin", "hedgefolk"]:
+		for y in 28:
+			for f: Dictionary in TownFair.fairs_of_year(11, TOWN, cid, y * 360 + 1):
+				fairs += 1
+				evenings += int(posmod(int(f["day"]) + 1, ValleyCouncil.sits_every()) == 0)
+				if TownElection.next_day(int(f["day"])) <= int(f["day"]) + 1:
+					clash.append([cid, f["day"]])
+	_ok("FA8", clash.is_empty() and fairs == 1120, "no fair is ever an election day or the eve of one, in 28 years of ten cultures", str(clash.slice(0, 4)))
+	# The council sits on the evening before each seventh day, which is market day's own: every fair has one, so the hours must part.
+	var sits_from := float(TownCouncilHall.cfg().get("from_hour", 17))
+	_ok("FA9", evenings == fairs and TownFair._hour("until") <= sits_from, "the council sits on a fair's evening too, and never before the games are over", "%d of %d fairs; games until %d:00, council from %d:00" % [evenings, fairs, TownFair._hour("until"), int(sits_from)])
+	_ok("FA8p", TownElection.next_day(int(TownElection.next_day(5000)) - 1) <= int(TownElection.next_day(5000)), "planted: a fair on an election's eve would be caught")
+
+	var tl := Parts.new()
+	tl.handlers = {"visitors": Eve.new("a market"), "election": Eve.new("a choosing"), "fair": Eve.new("never asked")}
+	var two := TownRhythm.eve_words(tl, null)
+	tl.handlers["election"] = Eve.new("")
+	_ok("FA10", two == "a choosing" and TownRhythm.eve_words(tl, null) == "a market", "planted: two eves on one evening, and the bell speaks of the choosing alone")
 
 	var rare_ok := true
 	var plain := true
