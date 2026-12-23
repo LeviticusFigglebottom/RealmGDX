@@ -205,3 +205,4 @@ Everything else GT4 answered stands in the RES files and in the log below.
 - heartbeat 2026-12-23 10:18 UTC (running: 095739_netflask test_db_boss_duels,095741_brace base_p6b,100357_press6 test_every_script_loads; 48 waiting)
 - 2026-12-23 10:23 UTC: **095739_netflask final: p6b green, test_db_boss_duels red only in DD1, the same five fights as on 6578bc119.** 095741_brace: every_foe_hurts was red once and is green in the runs since; one repeat to come.
 - 2026-12-23 10:28 UTC: **095741_brace final: valley_saddle 45 of 45 twice; p6b_live_combat green on brace, temper and 6578bc119; m_battle_live green; every_foe_hurts red in 1 of 5 runs (EF2: four cuts miss the cleaver), most likely the test's thin margin: he takes as many tries on the base.**
+- 2026-12-23 10:29 UTC: **100357_press6 (7 of 7) and 100426_press7 final, all green.** 063307_bossviews runs, six parts; then 054754_arms2.
