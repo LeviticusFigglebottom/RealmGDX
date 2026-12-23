@@ -2,7 +2,8 @@ extends "res://tests/qa/pt2/pt_barrow.gd"
 ## QA playtest 2: a careful beginner in the Hollowbone Barrow, by keys. He guards while a blow is coming, cuts when it is
 ## past, gives ground when two are close or he is badly hurt, and between fights eats and binds his wounds from the quick
 ## bar. `arm=sword` (default) or `arm=staff`: with a staff he keeps his distance, readies a spell when there is room and
-## guards or gives ground when there is none. `arm=own bandages=0` is the wayfarer as he is born: his knife and his bread.
+## guards or gives ground when there is none. `arm=own` keeps what the quick start gives (a warrior's sword and coat);
+## `arm=wayfarer bandages=0` is a traveller nobody has described: tunic, cloak, knife and bread.
 ## His purse: `bandages=N` (default 4, 5 copper each at any stall) are put on the quick bar beside what he was born with.
 ## Prints one line `CAREFUL {json}`: downs, downs by foe, health on coming in and after each fight, what he used, and for
 ## the staff the casts begun, left the staff, broken by a blow, given up, and the longest time in a fight without one.
@@ -35,7 +36,7 @@ func _run() -> void:
 		quit(1)
 		return
 	_pack()
-	var mouth: Vector3 = p.v.world.world_pos(Vector3(p.v.world.anchors.dungeon_portal))
+	var mouth: Vector3 = p.v.world.world_pos(Vector3(p.v.world.anchors.get("barrow_mouth", p.v.world.anchors.dungeon_portal)))
 	await p.go(mouth, 2.0)
 	await p.key("E")
 	await p.frames(40)
@@ -81,6 +82,7 @@ func _run() -> void:
 	out["downs"] = downs
 	out["secs"] = (Time.get_ticks_msec() - t0) / 1000.0
 	out["errors"] = p.trap.count
+	print("   worn at the end %s; still alive %s" % [str(p.v.valley_gear.gear.ledger.list_items(p.v.local_slot).map(func(x: ItemModel) -> String: return x.base_id)), str(b.occupants.filter(func(r: Dictionary) -> bool: return bool(r.alive)).map(func(r: Dictionary) -> String: return "%s awake %s" % [r.id, str(r.get("awake"))]))])
 	print("CAREFUL " + JSON.stringify(out))
 	await p.finish()
 	quit(0)
@@ -88,11 +90,16 @@ func _run() -> void:
 
 func _pack() -> void:
 	var lv: LivingValley = p.v
-	if arm != "own":
+	var g := lv.valley_gear.gear
+	if arm == "wayfarer":                # all he has is taken away, and he gets what a traveller nobody has described walks in with
+		for it0: ItemModel in g.ledger.list_items(lv.local_slot).duplicate():
+			g.ledger.remove_item(lv.local_slot, it0.item_id)
+		StartGear.grant_into(g.ledger, lv.local_slot, StartGear.plan_wayfarer(), GearMaker.context(lv.session, 0, "poor", 3))
+		lv.valley_gear.sync(true, true)
+	elif arm != "own":
 		lv.action_equip_weapon_in_slot(1, "spell_staff" if arm == "staff" else "arming_sword", "iron")
 	if int(lv.weapon_loadout.get(&"active_slot")) != 1 or String(lv.weapon_loadout.get_active_loadout().get("weapon_id", "")).begins_with("wpn.unarmed"):
 		lv.action_select_weapon_slot(1)
-	var g := lv.valley_gear.gear
 	var ctx := GearMaker.context(lv.session, 0, "middling", 3)
 	for i in bandages:
 		var c := ctx.duplicate()
