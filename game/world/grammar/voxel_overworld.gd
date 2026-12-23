@@ -1858,6 +1858,8 @@ func _build_dressing(between := Callable()) -> void:
 	for ep: Array in plan.get("extra_pads"):
 		var ec: Vector2 = ep[0]
 		var eh: Vector2 = ep[4]
+		if (int(ep[2]) < 0 or int(ep[2]) == F.Mat.LUSH or int(ep[2]) == F.Mat.DIRT) and float(ep[3]) > field.water_level + 1.0:
+			continue                                           # it only levels dry ground: the grass grows on (the mill road's verge stood bald)
 		if eh != Vector2.ZERO:
 			keep_rects.append(Rect2(ec - eh, eh * 2.0))
 		else:
@@ -2472,7 +2474,8 @@ func _build_falls_mist(at: Vector3, half: float) -> void:
 ## cut edge. [x, z, scale, quarter turns]; each sits in the ground or the water under it. One draw call, no collision
 ## (they stand in the falls, behind the pool).
 const FALLS_ROCKS: Array = [[-77.6, -164.7, 1.0, 0], [-79.3, -164.2, 0.62, 1], [-78.2, -168.9, 0.8, 2], [-77.9, -172.9, 0.75, 3],
-	[-91.6, -164.8, 0.95, 2], [-90.2, -164.1, 0.55, 3], [-91.4, -168.8, 0.75, 1], [-91.5, -172.8, 0.7, 0], [-85.2, -164.0, 0.5, 1]]
+	[-91.6, -164.8, 0.95, 2], [-90.2, -164.1, 0.55, 3], [-91.4, -168.8, 0.75, 1], [-91.5, -172.8, 0.7, 0], [-85.2, -164.0, 0.5, 1],
+	[-79.9, -158.9, 0.42, 1], [-78.3, -161.9, 0.5, 2], [-72.6, -162.2, 0.36, 0], [-70.6, -160.4, 0.3, 3], [-73.4, -153.0, 0.28, 2]]      # and about the spit
 
 
 func _build_falls_rocks() -> void:
