@@ -462,7 +462,7 @@ func _once(text: String, instead: Array) -> String:
 	var ses := _session()
 	var out := text
 	if ThemeLife.heard(ses, local_slot(), text):
-		out = ThemeLife.unheard(ses, local_slot(), instead, absi(_card_site.hash()))
+		out = ThemeLife.unheard(ses, local_slot(), instead, absi(_card_site.hash()) + ThemeLife.mornings(0, ThemeLife.now(ses)))
 	ThemeLife.hear(ses, local_slot(), out)
 	_said[text] = out
 	return out
