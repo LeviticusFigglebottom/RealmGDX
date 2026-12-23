@@ -12,7 +12,27 @@ Rules for all of them
   peoples, may share at most 80 % of their outline; planted: today's shared pitched body fails.
 - **Work is seen.** Each has at least one sign of its work outside, in the size given; no lettering.
 - **Inside.** The room by the room table; the keeper has a place to stand, a customer room to turn (1.2 m).
+- **Used.** Worn threshold and a trodden line to the counter; a bench or wall to sit on where people wait; a hearth for winter or
+  shade for summer, by the people's country. New and empty is a fault in the picture.
+- **Whimsical, never cartoony** (hedgefolk above all): old thatch grown soft, moss, a bent chimney. No mushrooms, no hats.
 - Sizes are width x depth x height in metres. "Now" names what is used today; "shared" is the one pitched body.
+
+### The floor where something is decided (proposed to CT and MQ; not agreed yet)
+
+Council hall, court, market hall (or ring) and exchange each keep these spots free, handed out by the form in its `meta` so that nobody
+measures them again. Metres, on one level, nothing standing in them.
+
+| Spot | Size | Rule |
+|---|---|---|
+| `speakers` | 2 to 4 places of 0.9 x 0.9 in an arc, 1.5 to 2.5 from its middle | face each other and the hearers |
+| `judge` | 1.2 x 1.2, a step up at most | sees all speakers |
+| `hearers` | at least 8 places of 0.7 x 0.7, benches or standing | behind the speakers, never in the way in |
+| `player_listen` | 1.2 x 1.2, 3 to 5 from the speakers | on the way in: reached without crossing the floor, sees every speaker's face |
+| `player_step_in` | 1.2 x 1.2 at the edge of the arc | at most 3 steps from `player_listen`, clear line between |
+| way | 1.4 wide from door to `player_listen` | stays free when all places are taken |
+
+Bodies are therefore measured inside: the smallest council hall needs 7 x 6 clear. Test: every place filled, a walker goes from the
+door to both of the player's spots; planted: a bench in the way.
 
 ## 1. First: market hall, manor, watch house, warehouse
 
@@ -26,7 +46,7 @@ Rules for all of them
 | wellfolk | covered bazaar (stands), a second dome and two wind scoops added | court house, larger: 14 x 13 x 6, garden court with a pool, lattice balcony | 5 x 5 x 8: tapering mud tower, projecting beam ends, shade cloth on top | 11 x 9 x 6: blind walls, one deep gate, roof of eight low domes |
 | steppe riders | **a market ring**: 14 across, 4.5 high: 9 awnings of hide and felt on poles round an open trampled middle, a horse-tail standard 7 high; no roof over all | yurt_great with two yurts laced to it by felt passages: 16 x 11 x 5.5, wind screen before the door | **a watch cart**: 3 x 5 x 7: platform on wheels, railed, drum and signal mirror, ladder | 9 x 7 x 3.5: four covered wagons drawn up in a square, poles across, bales under hides |
 | canopy kin | 13 x 9 x 7: raised deck, three saddle roofs one above another, no walls, basket hoists | 13 x 11 x 12: three saddle houses at three heights, joined by stair and bridge | 4 x 4 x 13: nest in a living tree, rope ladder, shell horn | 8 x 6 x 8: round granary-like body on 6 legs with rat discs, one hatch, palm roof |
-| hedgefolk | 12 x 10 x 5: a hollow between two mounds, roofed with a bent willow frame and thatch, round stalls | burrow_long, two storeys in one hill: 15 x 10 x 6, 7 round windows, five chimneys, garden | 4 x 4 x 7: crooked hat house on a stump, round look-out, bell on a bent pole | 12 x 8 x 4: three round barrel doors in one long mound, cart ramp |
+| hedgefolk | 12 x 10 x 5: a hollow between two mounds, roofed with a bent willow frame and thatch, round stalls | burrow_long, two storeys in one hill: 15 x 10 x 6, 7 round windows, five chimneys, garden | 4 x 4 x 7: look-out on an old oak stump, thatch grown soft and heavy with moss, bent chimney, bell on a pole | 12 x 8 x 4: three round barrel doors in one long mound, cart ramp |
 | forgefolk | 13 x 10 x 7: cut into the slope, six square pillars, slab roof, light well | 14 x 11 x 8: stepped front of three terraces, bronze doors, twin vents | 5 x 5 x 7: battered basalt block, slit on each side, fire bowl | 12 x 9 x 6: two round-headed vaults with rails out of the door, crane arm |
 
 ## 2. The great ones, by which a town is known from afar
@@ -58,7 +78,7 @@ One idea a people, the sizes of a manor's half (8 x 7) for the gaol, a manor's (
 | wellfolk | well-shaft cells round a sunk court | mud fort 14 square, four round corners | iwan with bankers' niches, carpets |
 | steppe riders | iron-bound cart with bars, chained to a post | 6 yurts in a ring, horse lines inside | ring of carpets under one great awning, scales on a lance |
 | canopy kin | platform in a lone tree, ladder on a rope | long house on legs, spears as railing | three decks, rope lines with tally knots |
-| hedgefolk | the old badger hole: round iron door in a mound | burrow row with practice butts | round counter under a mushroom-shaped roof |
+| hedgefolk | the old badger hole: round iron door in a mound | burrow row with practice butts | a great hollow oak, 5 across inside, the counter built round its heart, tally marks cut in the bark |
 | forgefolk | cut cell behind a hanging stone | cut hall with stone bunks, armour on pillars | vault front with bronze scale 3 m wide |
 
 ## 4. Workshops: a people's own house, and what the trade adds
@@ -99,6 +119,10 @@ No new bodies. The workshop stands in one of its people's homes (`homes`, wealth
   thorn fence with tree towers; hedgefolk living hedge 5 m; forgefolk cut rock and bronze gate. Each with its gate: 4 m clear for a
   horse and a cart (`test_ways_ridden` goes through every one).
 
+- **Goblins** (`goblin_warren`) get no eleven halls. What shows above ground follows the same thought: a warren is what others have lost.
+  Leaning mouths dug into a bank, roofed with stolen doors, sails and slates, spiked fence, hanging cages, and in the middle the loot
+  heap, which is their market, their court and their throne; it grows with what they rob.
+
 ## 6. Which building stands for which kind
 
 `academy` library or monastery; `bank`, `money_changer`, `pawnbroker` exchange; `barracks`, `guard_tower`, `gatehouse` watch house and
@@ -123,6 +147,7 @@ inside), **covered bazaar** (the market hall's), **shepherd's fold**.
 | 3 gaol, barracks, exchange | 30 |
 | 4 thirteen trade sets | 13 sets in ten materials |
 
-One batch is shown a people at a time: all four side by side, noon and dusk, before the next people begins. Memory first: with the
+Order of peoples (lead, 22 December): **hearthfolk** first, all four of batch 1, because every player meets them first; then the
+**steppe riders**, because they prove that a people is no costume. One batch is shown a people at a time: all four side by side, noon and dusk, before the next people begins. Memory first: with the
 houses let go by distance (`claude/prod-worldgen-near`), more kinds cost disk, not memory; the first journey's growing time rises
 with every kind and is measured with each batch.
