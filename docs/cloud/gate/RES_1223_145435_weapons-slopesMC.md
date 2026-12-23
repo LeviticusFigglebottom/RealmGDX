@@ -1,6 +1,6 @@
-# Result 1223_145435_weapons-slopesMC (part, 1 to come, by GT6)
+# Result 1223_145435_weapons-slopesMC (part, 3 to come, by GT6)
 - branch: claude/prod-slopes-keep @ e8a77e75; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **4 pass, 4 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 6
+- **4 pass, 4 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 6
 
 **The shipped caches want a bake on this commit: the valley's field, its terrain and the inn** (`tools/ci/shipped_cache_check.sh --write`, then commit). All the reds of test_region_pages and test_shipped_cache are this one thing:
 - test_region_pages, its one red row: Belorgard's field is `voxel_field_7aabfbe3...` here and none of that name is shipped ("shipped -"), so the game builds it on first start. It was known on 5f029402 with another name.
@@ -8,6 +8,8 @@
 - claude/pc-one-batch5 6db56d50, merged in just before, has SC04, SC05 and SC07 red as well, so the stale inn came from there; it has SC06 red besides.
 
 test_region_far runs on dc2e9abb, the newest commit (one file further, voxel_craft.gd): its first run here was killed for memory.
+
+**test_fix_companions: four of its rows red, and it was green on 5f029402 (GT7, 1223_132446).** Near a companion the E key has no prompt ("E would use nothing near comp_torin", prompt '' at comp_vespera), so nobody is hired (FC1, FC2), and the hints on the cards are empty (FC3, FC7). Batch 5 was merged in between: the suite runs on pc-one-batch5 6db56d50, and again on dc2e9abb.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
