@@ -2937,7 +2937,8 @@
       "live": true,
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_combat.gd"
+        "res://tests/config_live/test_config_live_combat.gd",
+        "res://tests/config_live/test_config_live_combat_valley.gd"
       ]
     },
     {
@@ -2958,7 +2959,8 @@
       ],
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_wave7b_gameplay_rules.gd"
+        "res://tests/config_live/test_config_live_wave7b_gameplay_rules.gd",
+        "res://tests/config_live/test_config_live_combat_valley.gd"
       ]
     },
     {
@@ -3002,7 +3004,8 @@
       ],
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_combat.gd"
+        "res://tests/config_live/test_config_live_combat.gd",
+        "res://tests/config_live/test_config_live_defeat.gd"
       ]
     },
     {
@@ -3021,10 +3024,8 @@
         "light",
         "full"
       ],
-      "reach": "live",
-      "proof": [
-        "res://tests/config_live/test_config_live_wave8b_world_rules.gd"
-      ]
+      "reach": "pending",
+      "reach_waits_on": "weapon blows on matter-site voxels (destruction.json applier in the valley)"
     },
     {
       "key": "combat.hit_stop",
@@ -3114,7 +3115,8 @@
       "owner_decision": 3,
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_wave8b_world_rules.gd"
+        "res://tests/config_live/test_config_live_wave8b_world_rules.gd",
+        "res://tests/config_live/test_config_live_road_sims.gd"
       ]
     },
     {
@@ -3589,8 +3591,10 @@
       "owner_decision": 2,
       "live": true,
       "scope": "player",
-      "reach": "pending",
-      "reach_waits_on": "nothing: Settings > Camera View owns the view (its default is over the shoulder, so this row's default misled)"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_camera.gd"
+      ]
     },
     {
       "key": "player.skill_rate",
@@ -3957,7 +3961,8 @@
       "doc": "Whole-system toggle. Must run correctly with any neighbours off (toggle-matrix CI).",
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_wave8b_world_rules.gd"
+        "res://tests/config_live/test_config_live_wave8b_world_rules.gd",
+        "res://tests/config_live/test_config_live_road_sims.gd"
       ]
     },
     {
@@ -3987,7 +3992,8 @@
       "doc": "Whole-system toggle. Must run correctly with any neighbours off (toggle-matrix CI).",
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_wave8b_world_rules.gd"
+        "res://tests/config_live/test_config_live_wave8b_world_rules.gd",
+        "res://tests/config_live/test_config_live_fire.gd"
       ]
     },
     {
@@ -4689,7 +4695,8 @@
       ],
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_wave10_culture_biomes_world.gd"
+        "res://tests/config_live/test_config_live_wave10_culture_biomes_world.gd",
+        "res://tests/config_live/test_config_live_road_sims.gd"
       ]
     },
     {
@@ -4730,7 +4737,8 @@
       ],
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_wave10_culture_biomes_world.gd"
+        "res://tests/config_live/test_config_live_wave10_culture_biomes_world.gd",
+        "res://tests/config_live/test_config_live_road_sims.gd"
       ]
     },
     {
@@ -5099,7 +5107,8 @@
       },
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_wave7b_gameplay_rules.gd"
+        "res://tests/config_live/test_config_live_wave7b_gameplay_rules.gd",
+        "res://tests/config_live/test_config_live_defeat.gd"
       ]
     },
     {
@@ -5119,7 +5128,8 @@
       ],
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_wave7b_gameplay_rules.gd"
+        "res://tests/config_live/test_config_live_wave7b_gameplay_rules.gd",
+        "res://tests/config_live/test_config_live_defeat.gd"
       ]
     },
     {
@@ -5138,7 +5148,8 @@
       ],
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_wave7b_gameplay_rules.gd"
+        "res://tests/config_live/test_config_live_wave7b_gameplay_rules.gd",
+        "res://tests/config_live/test_config_live_combat_valley.gd"
       ]
     },
     {
@@ -5193,7 +5204,8 @@
       ],
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_wave7a_world_systems.gd"
+        "res://tests/config_live/test_config_live_wave7a_world_systems.gd",
+        "res://tests/config_live/test_config_live_road_sims.gd"
       ]
     },
     {
@@ -6976,6 +6988,175 @@
         "auto",
         "living"
       ],
+      "reach": "chronicle"
+    },
+    {
+      "key": "dungeon.delve_setting",
+      "type": "enum",
+      "default": "wayfarer",
+      "tier": "basic",
+      "group": "dungeon",
+      "read_by": [
+        "player",
+        "combat"
+      ],
+      "doc": "How the places below fight you and what they leave you (data/dungeons/db/delve_settings.json, docs/cloud/db/DIFFICULTY.md). Each setting changes the dwellers' wits (how far they notice you, whether they circle to your flank, call for help and fall back), their numbers (pack sizes, wanderers, a boss's escort; more for players who go down together, bounded), their damage, their tells (wind-up length, never under the telegraph floor, and a called heavy blow) and the supplies you find, never their health. lantern_lit = for a first delve; wayfarer = the places as they are; old_blood = for a veteran; no_quarter = they fight to the last. The reading at a dungeon's mouth and the nearest settlement's talk say how dangerous a place is for you; a fall below becomes a story (DelveDefeat). Never read by the Chronicle.",
+      "options": [
+        "lantern_lit",
+        "wayfarer",
+        "old_blood",
+        "no_quarter"
+      ],
+      "live": true,
+      "scope": "player",
+      "reach": "live",
+      "proof": [
+        "res://world/dungeons/db/tests/test_delve_settings.gd",
+        "res://world/dungeons/db/tests/test_delve_e2e.gd"
+      ]
+    },
+    {
+      "key": "politics.war_upkeep",
+      "type": "float",
+      "default": 1.0,
+      "tier": "advanced",
+      "group": "politics",
+      "read_by": [
+        "chronicle.politics"
+      ],
+      "doc": "A ruler's war: coin a day the treasury pays for each man of the host while a declared war lasts. An unpaid host melts away by a twentieth a day.",
+      "range": [
+        0.0,
+        10.0
+      ],
+      "live": true,
+      "staged": true,
+      "reach": "chronicle"
+    },
+    {
+      "key": "politics.war_feed_days",
+      "type": "int",
+      "default": 90,
+      "tier": "advanced",
+      "group": "politics",
+      "read_by": [
+        "chronicle.politics"
+      ],
+      "doc": "A ruler's war: a realm already at war may declare another only while its treasury holds this many days of upkeep for every war.",
+      "range": [
+        0,
+        360
+      ],
+      "live": true,
+      "staged": true,
+      "reach": "chronicle"
+    },
+    {
+      "key": "politics.war_white_peace_days",
+      "type": "int",
+      "default": 7,
+      "tier": "advanced",
+      "group": "politics",
+      "read_by": [
+        "chronicle.politics"
+      ],
+      "doc": "A ruler's war: days before an even war (as many battles won as lost) may end in a plain peace.",
+      "range": [
+        0,
+        90
+      ],
+      "live": true,
+      "staged": true,
+      "reach": "chronicle"
+    },
+    {
+      "key": "politics.war_march_hour",
+      "type": "int",
+      "default": 8,
+      "tier": "advanced",
+      "group": "politics",
+      "read_by": [
+        "chronicle.politics"
+      ],
+      "doc": "A ruler's war: the hour of the next morning at which the hosts of a declared war march. Until then the crown may call its heralds back.",
+      "range": [
+        0,
+        23
+      ],
+      "live": true,
+      "staged": true,
+      "reach": "chronicle"
+    },
+    {
+      "key": "politics.war_tribute_share",
+      "type": "float",
+      "default": 0.1,
+      "tier": "advanced",
+      "group": "politics",
+      "read_by": [
+        "chronicle.politics"
+      ],
+      "doc": "A ruler's war: the share of the payer's treasury a tribute takes for each point of the war's score, up to three.",
+      "range": [
+        0.0,
+        0.3
+      ],
+      "live": true,
+      "staged": true,
+      "reach": "chronicle"
+    },
+    {
+      "key": "politics.war_answer_max",
+      "type": "int",
+      "default": 2,
+      "tier": "advanced",
+      "group": "politics",
+      "read_by": [
+        "chronicle.politics"
+      ],
+      "doc": "A ruler's war: at most this many neighbours who feel threatened answer a declaration together with the realm it names. 0: none do.",
+      "range": [
+        0,
+        6
+      ],
+      "live": true,
+      "staged": true,
+      "reach": "chronicle"
+    },
+    {
+      "key": "politics.war_answer_fear",
+      "type": "float",
+      "default": 1.5,
+      "tier": "advanced",
+      "group": "politics",
+      "read_by": [
+        "chronicle.politics"
+      ],
+      "doc": "A ruler's war: a neighbour feels threatened when the declaring realm can put this many times its men in the field.",
+      "range": [
+        1.0,
+        10.0
+      ],
+      "live": true,
+      "staged": true,
+      "reach": "chronicle"
+    },
+    {
+      "key": "politics.war_siege_days",
+      "type": "int",
+      "default": 6,
+      "tier": "advanced",
+      "group": "politics",
+      "read_by": [
+        "chronicle.politics"
+      ],
+      "doc": "A ruler's war: a town of a realm whose host is beaten and gone falls to a siege within this many days, in a declared war.",
+      "range": [
+        1,
+        360
+      ],
+      "live": true,
+      "staged": true,
       "reach": "chronicle"
     }
   ],

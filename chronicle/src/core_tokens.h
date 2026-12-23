@@ -48,7 +48,12 @@ enum SituationKind : u8 {
 // §6.11 bond bits. companion and life_debt (v0.3); life_debt is never evicted.
 enum Bond : u16 { BOND_KIN = 1, BOND_SPOUSE = 2, BOND_RIVAL = 4, BOND_OATH = 8, BOND_DEBT = 16, BOND_LOVER = 32, BOND_MENTOR = 64,
                   BOND_LIEGE = 128, BOND_COMPANION = 256, BOND_LIFE_DEBT = 512 };
-enum TreatyKind : u8 { TK_MARRIAGE_PACT = 1 };
+// TK_LEAGUE (politics.model=living): a league against the strongest realm (OP_LEAGUE); the threat is actors[1] of the
+// treaty's cause event (EK_ALLIANCE_CALL subkind AC_LEAGUE_FORMED). APPEND-ONLY.
+enum TreatyKind : u8 { TK_MARRIAGE_PACT = 1, TK_LEAGUE = 2 };
+// EK_ALLIANCE_CALL.subkind and EK_INHERITANCE.subkind (politics.model=living, sys_politics.cpp "Roads up"). APPEND-ONLY.
+enum AllianceCallKind : u8 { AC_LEAGUE_FORMED = 1, AC_LEAGUE_DISBANDED = 2, AC_WAR_ANSWERED = 3 };
+enum InheritanceKind : u8 { IK_CLAIM = 1, IK_UNION = 2 };
 enum FireResponse : u8 { FRS_NONE = 0, FRS_BASIC = 1, FRS_ORGANISED = 2 };
 
 // Event kinds (subset of §6.12; append-only).
@@ -123,6 +128,15 @@ enum Op : u16 {
     // Tax at the collector (SIM_CONTRACT §20.10): target = the realm, a0 = coin paid in copper pennies (cp),
     // a1 = TaxOutcome, a2 = the settlement where the collector stood (the slot's town).
     OP_P_TAX,
+    // Plots against a ruler (SIM_CONTRACT §20.12): target = the realm, a0 = PlotAction, a1 = the person acted on
+    // (a claimant, a notable to win), a2 = the gift in copper pennies from the slot's purse (win_pay, as OP_P_TAX).
+    OP_P_PLOT,
+    // League against the strongest realm (politics.model=living, sys_politics.cpp "Roads up"): issuer = the realm,
+    // target = the threat, a0 = 0 form or join with the partner a1 / 1 leave, a2 = the threat's share (fx).
+    OP_LEAGUE,
+    // Journaled host/system setup for tests (cloud U, Chronicle.debug_set_host_troops): target = an army, a0 = its
+    // troops. Never emitted by the simulation; a save's journal replays it like debug_ignite's OP_FIRE_IGNITE.
+    OP_DEBUG_HOST,
 };
 // OP_P_TAX outcomes (a1) and rejections (diagnostics reason = 300 + code). APPEND-ONLY.
 enum TaxOutcome : u8 { TAX_PAID = 0, TAX_PLEADED = 1, TAX_REFUSED = 2, TAX_OUTCOME_COUNT };
@@ -136,14 +150,43 @@ enum BattleOutcome : u8 { BO_OURS = 0, BO_THEIRS = 1, BO_UNDECIDED = 2, BO_ABAND
 // Directive kinds (OP_P_DIRECTIVE a0; Directive.kind; Event.subkind of EK_POLICY_ENACTED/REPEALED). APPEND-ONLY.
 enum DirectiveKind : u8 {
     DIR_NONE = 0, DIR_RAISE_TAXES = 1, DIR_LOWER_TAXES = 2, DIR_MAKE_PEACE = 3, DIR_MUSTER = 4, DIR_BUILD_WALL = 5,
-    DIR_DECLARE_WAR = 6, DIR_COUNT
+    DIR_DECLARE_WAR = 6,
+    // A ruler's terms of peace (cloud U, AUDIT_2 #1): applied at once, never held in World::directives. a1 = a town
+    // of the enemy realm (it names the realm; for DIR_TERMS_TAKE_TOWN it is the town taken). war_score decides which
+    // terms the enemy accepts (players.cpp terms_check).
+    DIR_TERMS_WHITE = 7, DIR_TERMS_TAKE_TRIBUTE = 8, DIR_TERMS_PAY_TRIBUTE = 9, DIR_TERMS_TAKE_TOWN = 10,
+    DIR_TERMS_CEDE_TOWN = 11,
+    // Before the hosts march the crown may call its heralds back (its standing pays). A peace dictated under the walls
+    // of a player's capital is never a directive anyone issues: it is only an event's subkind (players.cpp war_dictate).
+    DIR_RECALL_WAR = 12, DIR_TERMS_DICTATED = 13,
+    DIR_COUNT
 };
 // Why a directive was refused (players.cpp directive_check; diagnostics reason = 100 + code). APPEND-ONLY.
 enum DirectiveReject : u8 {
     DR_OK = 0, DR_NO_ACTOR = 1, DR_BAD_KIND = 2, DR_BAD_REALM = 3, DR_NOT_SWORN = 4, DR_NOT_OFFICER = 5,
     DR_ACTIVE = 6, DR_AT_PEACE = 7, DR_TREASURY = 8, DR_BAD_SETTLEMENT = 9, DR_WALLS_MAX = 10,
-    DR_NOT_RULER = 11, DR_NOT_NEIGHBOUR = 12, DR_AT_WAR = 13, DR_PACTED = 14, DR_COUNT
+    DR_NOT_RULER = 11, DR_NOT_NEIGHBOUR = 12, DR_AT_WAR = 13, DR_PACTED = 14,
+    DR_CANT_FEED = 15,    // a second war while the treasury cannot keep the hosts (players.cpp war_feed_need)
+    DR_TERMS = 16,        // the enemy does not accept these terms (war_score), or there is nothing to give
+    DR_COUNT
 };
+// OP_P_PLOT actions (a0) and rejections (diagnostics reason = 400 + code). APPEND-ONLY. The actions are also the
+// subkind of the EK_PLOT_FORMED / EK_PLOT_JOINED events a player's plot emits.
+enum PlotAction : u8 {
+    PA_NONE = 0, PA_START = 1, PA_JOIN = 2, PA_BACK = 3, PA_WIN_PERSUADE = 4, PA_WIN_PAY = 5, PA_STRIKE = 6,
+    PA_REVOLT = 7, PA_EXPOSE = 8, PA_LEAVE = 9, PA_COUNT
+};
+enum PlotReject : u8 {
+    PR_OK = 0, PR_NO_ACTOR = 1, PR_BAD_ACTION = 2, PR_BAD_REALM = 3, PR_NOT_SWORN = 4, PR_IS_RULER = 5,
+    PR_STANDING = 6, PR_NO_PLOT = 7, PR_PLOT_EXISTS = 8, PR_IN_PLOT = 9, PR_NOT_MEMBER = 10, PR_NOT_ORGANIZER = 11,
+    PR_BAD_TARGET = 12, PR_FUNDS = 13, PR_UNKNOWN_PLOT = 14, PR_NO_LANDS = 15, PR_COUNT
+};
+// How a plot came to light (EK_PLOT_REVEALED.subkind; 0 = the court found it, as before). APPEND-ONLY.
+enum PlotReveal : u8 { PRV_COURT = 0, PRV_INFORMER = 1, PRV_BETRAYED = 2, PRV_CRUSHED = 3, PRV_COUNT };
+// EK_SUCCESSION.subkind: 0 = by right or election (as before), 1 = a plot seated a new ruler by force. APPEND-ONLY.
+enum SuccessionHow : u8 { SH_RIGHT = 0, SH_COUP = 1 };
+// EK_VERDICT.subkind of a plotter's sentence (players.cpp). APPEND-ONLY.
+enum PlotSentence : u8 { PS_NONE = 0, PS_PRISON = 1 };
 // Reaction kinds (P1).
 enum ReactionKind : u16 { RK_SUCCESSION = 1, RK_RESPOND_REVOLT = 2 };
 // Journal kinds (§15.3). v0.3: PlayerJoin 6, PlayerLeave 7, RequestCompression 8.

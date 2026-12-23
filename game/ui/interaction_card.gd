@@ -38,6 +38,9 @@ var handle_cancel_action: bool = true
 var window: UiWindow = null
 var body_label: Label = null
 var choice_box: VBoxContainer = null
+var _choice_scroll: ScrollContainer = null
+## What the card's text keeps, at least, when its choices would take the whole height.
+const BODY_KEEP_H := 170.0
 var footer_label: Label = null
 ## Short "what is true here" rows under the body (a label in the material's accent, a value in its ink).
 var facts_box: VBoxContainer = null
@@ -136,7 +139,15 @@ func _ensure_built() -> void:
 	choice_box.name = "Choices"
 	choice_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	choice_box.add_theme_constant_override(&"separation", 8)
-	slot.add_child(choice_box)
+	# Many choices (a court's worth of notables at the war table) scroll inside the card; the frame never leaves the screen.
+	_choice_scroll = ScrollContainer.new()
+	_choice_scroll.name = "ChoiceScroll"
+	_choice_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_choice_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_choice_scroll.follow_focus = true
+	slot.add_child(_choice_scroll)
+	_choice_scroll.add_child(choice_box)
+	choice_box.minimum_size_changed.connect(_queue_fit_body)
 
 	footer_label = Label.new()
 	footer_label.name = "Footer"
@@ -227,11 +238,16 @@ func _fit_body() -> void:
 		return
 	_fitting = true
 	_scroll.custom_minimum_size.y = 0.0
+	_choice_scroll.visible = choice_box.visible
+	_choice_scroll.custom_minimum_size.y = 0.0
 	var base := window.panel.get_combined_minimum_size().y
 	var need := _body_col.get_combined_minimum_size().y
 	var canvas := Metrics.canvas_size(get_viewport())
 	var cap := minf(MAX_SIZE.y, Metrics.safe_rect(canvas).size.y)
-	_scroll.custom_minimum_size.y = clampf(need, 0.0, maxf(0.0, cap - base))
+	var left := maxf(0.0, cap - base)
+	var picks := choice_box.get_combined_minimum_size().y if choice_box.visible else 0.0
+	_choice_scroll.custom_minimum_size.y = minf(picks, maxf(0.0, left - minf(need, BODY_KEEP_H)))
+	_scroll.custom_minimum_size.y = clampf(need, 0.0, left - _choice_scroll.custom_minimum_size.y)
 	_fitting = false
 
 
@@ -298,8 +314,8 @@ func _rebuild_choices(choices: Array) -> void:
 		b.name = "Choice_%s" % (id if id != "" else str(_choice_buttons.size()))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.custom_minimum_size = Vector2(0.0, 44.0)
-		b.clip_text = true
-		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		# A choice says all of itself, its price most of all: long ones take a second line instead of an ellipsis.
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.focus_mode = Control.FOCUS_ALL
 		b.add_theme_font_size_override(&"font_size", btn_px)
 		if first:
@@ -331,12 +347,19 @@ func _rebuild_choices(choices: Array) -> void:
 	choice_box.visible = not _choice_buttons.is_empty()
 
 
+## The mark a choice that cannot be taken now carries besides its greyed face (UiPanelModel's "blocked" mark).
+const SHUT_MARK := "✕ "
+
+
 func _fill_choice(b: Button, hint: Label, c: Dictionary) -> void:
 	if b == null or not is_instance_valid(b):
 		return
 	b.text = PlainWords.line(String(c.get("text", String(c.get("id", "")))))
 	b.tooltip_text = String(c.get("hint", ""))
 	b.disabled = not bool(c.get("enabled", true))
+	# Colour is never the only sign (CONTROLS_WORDS.md): a choice that cannot be taken now also carries the shut mark.
+	if b.disabled and not b.text.begins_with(SHUT_MARK):
+		b.text = SHUT_MARK + b.text
 	if hint != null and is_instance_valid(hint):
 		hint.text = PlainWords.line(String(c.get("hint", "")))
 		hint.visible = hint.text.strip_edges() != ""

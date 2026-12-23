@@ -1,0 +1,819 @@
+extends VBoxContainer
+## Settings > Controls: the remapping page (docs/cloud/t/CONTROLS_REMAP.md). Mounted by settings_window.gd under the
+## Controls tab, per player slot, for keyboard/mouse and pad.
+##
+##   var page := SettingsControlsPage.new()
+##   box.add_child(page)
+##   page.setup(input_binder, player_slot, {persist = true, prefs = prefs_store, write_pref = func(k, v): ...})
+##
+## One row per action, grouped in the order a player meets them (moving, looking, using things, fighting, magic,
+## screens, talking, menus). Each row: the action's name, a key/mouse button and a pad button showing what is bound
+## now, a Hold/Toggle switch on actions that allow latching, and Default (back to the data default).
+## Pressing a binding button starts capture ("Press a key for Jump..."); the next key or mouse button (or, on the pad
+## column, pad button, stick/trigger direction, or a held shoulder plus a button) binds. A clash names the other
+## action and offers Swap / Replace / Cancel. Locked rows (pause, menu confirm, menu back, dialogue choices) are shown
+## with their fixed binding and no buttons.
+##
+## Leaving capture cannot be swallowed:
+##   - keyboard capture: Esc cancels (Esc is the locked pause / back key, so it can never be a world binding);
+##     any pad button cancels; a click on the Cancel button cancels (any other click binds that mouse button);
+##   - pad capture: Start cancels (locked to pause, never a binding alone; with a layer held it is a chord's base, as
+##     View + Start for quick save); Esc cancels; other keys are ignored;
+##   - both: CAPTURE_TIMEOUT_S with nothing pressed cancels; closing Settings cancels.
+## A clash or confirm prompt answers ui_cancel / menu_back (Esc, B) as Cancel.
+## Every change goes into the InputMap at once (InputBinder applies the active slot) and is written to
+## user://bindings_<slot>.cfg when `persist` is on. Hold/Toggle goes through the window's pref writer (input.toggle_*).
+
+signal bindings_changed(action_id: String)
+
+const Art := preload("res://ui/kit/ui_art.gd")
+
+const CAPTURE_TIMEOUT_S := 8.0
+## Axis travel that counts as a stick or trigger "press" during pad capture.
+const AXIS_CAPTURE := 0.6
+## Groups in the order a player meets them, with their headings.
+const GROUP_ORDER: Array[String] = ["movement", "camera", "world", "combat", "magic", "ui", "dialogue", "menu"]
+const GROUP_HEADERS := {
+	"movement": "Moving", "camera": "Looking", "world": "Using Things", "combat": "Fighting", "magic": "Magic",
+	"ui": "Screens", "dialogue": "Talking", "menu": "Menus",
+}
+const ESC_TOKEN := "KEY_ESCAPE"
+const PAD_CANCEL_TOKEN := "JOY_BUTTON_START"
+const MODIFIER_TOKENS := ["KEY_SHIFT", "KEY_CTRL", "KEY_ALT", "KEY_META"]
+
+var binder: InputBinder = null
+var slot: int = 0
+var persist: bool = true
+var prefs: ClientPrefsStore = null
+## (key: String, value: Variant) -> void: writes a pref through the Settings window (live apply, save, sibling rows).
+var write_pref: Callable = Callable()
+## (text: String) -> void: the window's footer status line.
+var set_status: Callable = Callable()
+
+var _rows: Dictionary = {}            # action id -> {row, key, pad, mode?, reset}
+var _capture_aid := ""
+var _capture_kind := ""               # "" | "keys" | "pad"
+var _capture_btn: Button = null
+var _pending_mod := ""                # keyboard modifier pressed during capture, waiting for a chord key or release
+var _pad_layer := ""                  # pad shoulder held during capture, waiting for a chord button or release
+var _swallow_release := ""            # the token whose release is eaten after it bound
+var _timer: Timer = null
+var _prompt: PanelContainer = null
+var _prompt_text: Label = null
+var _prompt_buttons: HBoxContainer = null
+var _prompt_kind := ""               # "capture" | "clash" | "locked" | "reset_all" | "preset"
+var _prompt_ctx: Dictionary = {}
+var _prompt_return: Control = null
+var _top: HBoxContainer = null
+var last_message := ""
+
+
+func _init() -> void:
+	name = "ControlsPage"
+	size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	add_theme_constant_override(&"separation", 6)
+	visibility_changed.connect(func() -> void:
+		if not is_visible_in_tree():
+			cancel_capture("")
+			_close_prompt())
+
+
+## opts: persist (bool, default true), prefs (ClientPrefsStore), write_pref (Callable), set_status (Callable).
+func setup(p_binder: InputBinder, p_slot: int, opts: Dictionary = {}) -> void:
+	binder = p_binder
+	slot = p_slot
+	persist = bool(opts.get("persist", true))
+	prefs = opts.get("prefs", null) as ClientPrefsStore
+	write_pref = opts.get("write_pref", Callable())
+	set_status = opts.get("set_status", Callable())
+	_build()
+
+
+func is_capturing() -> bool:
+	return _capture_kind != ""
+
+
+func capture_action() -> String:
+	return _capture_aid
+
+
+func capture_kind() -> String:
+	return _capture_kind
+
+
+func is_prompt_open() -> bool:
+	return _prompt != null and _prompt.visible
+
+
+func prompt_text() -> String:
+	return _prompt_text.text if _prompt_text != null else ""
+
+
+func row_ids() -> PackedStringArray:
+	var out := PackedStringArray()
+	for aid: String in _rows.keys():
+		out.append(aid)
+	return out
+
+
+func key_button(aid: String) -> Button:
+	return (_rows[aid] as Dictionary).get("key") as Button if _rows.has(aid) else null
+
+
+func pad_button(aid: String) -> Button:
+	return (_rows[aid] as Dictionary).get("pad") as Button if _rows.has(aid) else null
+
+
+func mode_button(aid: String) -> Button:
+	return (_rows[aid] as Dictionary).get("mode") as Button if _rows.has(aid) else null
+
+
+# ------------------------------------------------------------------ build
+
+func _build() -> void:
+	for ch in get_children():
+		if ch == _timer:
+			continue
+		remove_child(ch)
+		ch.queue_free()
+	_rows.clear()
+	if _timer == null:
+		_timer = Timer.new()
+		_timer.name = "CaptureTimer"
+		_timer.one_shot = true
+		_timer.process_mode = Node.PROCESS_MODE_ALWAYS
+		_timer.timeout.connect(func() -> void: cancel_capture("Nothing was pressed; the binding is kept."))
+	if _timer.get_parent() == null:
+		add_child(_timer)
+	if binder == null:
+		return
+	_add_heading("Key Bindings", &"SectionLabel")
+	_add_note("Press a binding, then the key, mouse button or controller button you want. Esc (or Start on the "
+		+ "controller) stops without changing it.")
+	_top = HBoxContainer.new()
+	_top.name = "ControlsTopRow"
+	_top.add_theme_constant_override(&"separation", 12)
+	add_child(_top)
+	for pid: String in InputBinder.preset_ids():
+		var pre := InputBinder.load_preset(pid)
+		if pre.is_empty():
+			continue
+		var pb := _button("ControlsPreset_" + pid, String(pre.get("label", pid.capitalize())), 0.0)
+		pb.tooltip_text = String(pre.get("doc", ""))
+		pb.pressed.connect(_ask_preset.bind(pid, pb))
+		_top.add_child(pb)
+	var ra := _button("ControlsResetAll", "Reset All", 0.0)
+	ra.pressed.connect(_ask_reset_all.bind(ra))
+	_top.add_child(ra)
+	_build_prompt()
+
+	var by_group := {}
+	for a: Dictionary in binder.actions_ordered:
+		var g := String(a.get("group", ""))
+		if not (g in GROUP_ORDER):
+			continue
+		if not by_group.has(g):
+			by_group[g] = []
+		(by_group[g] as Array).append(a)
+	for g: String in GROUP_ORDER:
+		if not by_group.has(g):
+			continue
+		_add_heading(String(GROUP_HEADERS.get(g, g.capitalize())), &"HeadingLabel")
+		for a: Dictionary in by_group[g]:
+			_build_row(a)
+	_link_focus()
+	refresh()
+
+
+func _add_heading(text: String, variation: StringName) -> void:
+	var hdr := Label.new()
+	hdr.text = text.to_upper() if variation == &"SectionLabel" else text
+	hdr.theme_type_variation = variation
+	add_child(hdr)
+
+
+func _add_note(text: String) -> void:
+	var note := Label.new()
+	note.theme_type_variation = &"SubtitleLabel"
+	note.text = text
+	note.custom_minimum_size = Vector2(240, 0)
+	note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	add_child(note)
+
+
+func _button(n: String, text: String, w: float) -> Button:
+	var b := Button.new()
+	b.name = n
+	b.text = text
+	b.focus_mode = Control.FOCUS_ALL
+	# Never clipped: at large text the button grows with its words, and the row (an HFlowContainer) moves the
+	# buttons onto a second line instead of cutting a binding's name.
+	b.custom_minimum_size = Vector2(w, 40)
+	return b
+
+
+func _build_row(a: Dictionary) -> void:
+	var aid := String(a.get("id", ""))
+	# A flow row: the name and its buttons on one line at normal text, the buttons wrapping below the name when the
+	# text is large (no word is ever cut; test_text_fit_largest).
+	var row := HFlowContainer.new()
+	row.name = "ControlsRow_" + aid
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_theme_constant_override(&"h_separation", 10)
+	row.add_theme_constant_override(&"v_separation", 4)
+	add_child(row)
+	var lbl := Label.new()
+	lbl.name = "ActionName"
+	lbl.text = String(a.get("label", aid.replace("_", " ").capitalize()))
+	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lbl.custom_minimum_size = Vector2(180, 0)
+	lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	lbl.tooltip_text = String(a.get("doc", ""))
+	lbl.mouse_filter = Control.MOUSE_FILTER_PASS
+	row.add_child(lbl)
+	var rec := {"row": row}
+	if not bool(a.get("remappable", true)):
+		var fixed := Label.new()
+		fixed.name = "Fixed_" + aid
+		fixed.custom_minimum_size = Vector2(380, 0)
+		fixed.add_theme_color_override(&"font_color", Art.accent("menu_gilt"))
+		row.add_child(fixed)
+		var lock := Label.new()
+		lock.name = "Locked"
+		lock.theme_type_variation = &"SubtitleLabel"
+		lock.text = "Fixed"
+		lock.custom_minimum_size = Vector2(200, 0)
+		row.add_child(lock)
+		rec["fixed"] = fixed
+		_rows[aid] = rec
+		return
+	var kb := _button("Key_" + aid, "", 200.0)
+	kb.pressed.connect(_begin_capture.bind(aid, "keys", kb))
+	row.add_child(kb)
+	var pb := _button("Pad_" + aid, "", 170.0)
+	pb.pressed.connect(_begin_capture.bind(aid, "pad", pb))
+	row.add_child(pb)
+	rec["key"] = kb
+	rec["pad"] = pb
+	if _can_toggle(aid):
+		var mb := _button("HoldToggle_" + aid, "", 100.0)
+		mb.tooltip_text = "Hold: active while held. Toggle: press once to start, again to stop."
+		mb.pressed.connect(_flip_mode.bind(aid))
+		row.add_child(mb)
+		rec["mode"] = mb
+	else:
+		var gap := Control.new()
+		gap.custom_minimum_size = Vector2(100, 0)
+		gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(gap)
+	var rb := _button("Reset_" + aid, "Default", 90.0)
+	rb.pressed.connect(_reset_row.bind(aid))
+	row.add_child(rb)
+	rec["reset"] = rb
+	_rows[aid] = rec
+
+
+## Up and down go to the same column of the next remappable row (locked rows and headings are passed over), and the
+## first row's up to the preset / Reset All row, so the d-pad and the arrows never depend on what is scrolled into
+## view (Godot's own search skips controls a ScrollContainer clips).
+func _link_focus() -> void:
+	var grid: Array = []          # [[key, pad, mode-or-reset, reset], ...]
+	for aid: String in _rows.keys():
+		var rec: Dictionary = _rows[aid]
+		if not rec.has("key"):
+			continue
+		var third: Button = rec.get("mode", rec["reset"])
+		grid.append([rec["key"], rec["pad"], third, rec["reset"]])
+	var top: Array[Button] = []
+	for ch in _top.get_children():
+		if ch is Button:
+			top.append(ch as Button)
+	for i in grid.size():
+		var cols: Array = grid[i]
+		# Left and right stay in the row (a row without a Hold/Toggle switch has a gap the geometric search would
+		# cross into the row above).
+		var line: Array[Button] = []
+		for c in cols.size():
+			if not (cols[c] in line):
+				line.append(cols[c])
+		for k in line.size():
+			if k > 0:
+				line[k].focus_neighbor_left = line[k].get_path_to(line[k - 1])
+			if k < line.size() - 1:
+				line[k].focus_neighbor_right = line[k].get_path_to(line[k + 1])
+		for c in cols.size():
+			var b := cols[c] as Button
+			if i > 0:
+				b.focus_neighbor_top = b.get_path_to(grid[i - 1][c])
+			elif not top.is_empty():
+				b.focus_neighbor_top = b.get_path_to(top[mini(c, top.size() - 1)])
+			if i < grid.size() - 1:
+				b.focus_neighbor_bottom = b.get_path_to(grid[i + 1][c])
+	if not grid.is_empty():
+		for t in top.size():
+			top[t].focus_neighbor_bottom = top[t].get_path_to(grid[0][mini(t, 3)])
+
+
+func _can_toggle(aid: String) -> bool:
+	return aid in binder.toggleable_hold_actions and prefs != null and prefs.has_pref("input.toggle_" + aid)
+
+
+func _build_prompt() -> void:
+	_prompt = PanelContainer.new()
+	_prompt.name = "ControlsPrompt"
+	_prompt.theme_type_variation = &"InnerRecessPanel"
+	_prompt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_prompt.visible = false
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override(&"separation", 6)
+	_prompt.add_child(v)
+	_prompt_text = Label.new()
+	_prompt_text.name = "PromptText"
+	_prompt_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_prompt_text.custom_minimum_size = Vector2(240, 0)
+	v.add_child(_prompt_text)
+	_prompt_buttons = HBoxContainer.new()
+	_prompt_buttons.name = "PromptButtons"
+	_prompt_buttons.add_theme_constant_override(&"separation", 12)
+	v.add_child(_prompt_buttons)
+	add_child(_prompt)
+
+
+# ------------------------------------------------------------------ show
+
+func refresh() -> void:
+	if binder == null:
+		return
+	for aid: String in _rows.keys():
+		var rec: Dictionary = _rows[aid]
+		var eff := binder.get_effective_binding(slot, aid)
+		if rec.has("fixed"):
+			(rec["fixed"] as Label).text = _keys_text(eff) + ("   [%s]" % _token_label(str(eff["gamepad"])) if eff["gamepad"] != null else "")
+			continue
+		if not (is_capturing() and aid == _capture_aid):
+			(rec["key"] as Button).text = _keys_text(eff)
+			(rec["pad"] as Button).text = _token_label(str(eff["gamepad"])) if eff["gamepad"] != null else "Unbound"
+		if rec.has("mode"):
+			(rec["mode"] as Button).text = "Toggle" if binder.is_toggle_mode(slot, aid) else "Hold"
+		(rec["reset"] as Button).tooltip_text = "Already as at first." if binder.is_default_binding(slot, aid) else "Back to the first binding."
+
+
+static func _keys_text(eff: Dictionary) -> String:
+	var parts: Array[String] = []
+	for k in (eff.get("keys", []) as Array):
+		parts.append(_token_label(String(k)))
+	return " / ".join(parts) if not parts.is_empty() else "Unbound"
+
+
+## Key names a player reads, where the binder's own label is the bare token ("PAGEUP").
+const READABLE_TOKENS := {
+	"KEY_UP": "Up", "KEY_DOWN": "Down", "KEY_LEFT": "Left", "KEY_RIGHT": "Right", "KEY_PAGEUP": "Page Up",
+	"KEY_PAGEDOWN": "Page Down", "KEY_BACKSPACE": "Backspace", "KEY_KP_ADD": "Num +", "KEY_KP_SUBTRACT": "Num -",
+	"KEY_KP_MULTIPLY": "Num *", "KEY_KP_DIVIDE": "Num /", "KEY_KP_PERIOD": "Num .", "KEY_KP_ENTER": "Num Enter",
+	"KEY_COMMA": ",", "KEY_PERIOD": ".", "KEY_SLASH": "/", "KEY_BACKSLASH": "\\", "KEY_SEMICOLON": ";",
+	"KEY_APOSTROPHE": "'", "KEY_MINUS": "-", "KEY_EQUAL": "=",
+}
+
+
+## "KEY_CTRL+KEY_F1" -> "Ctrl + F1"; "KEY_KP_8" -> "Num 8"; pad chords likewise.
+static func _token_label(tok: String) -> String:
+	if tok.contains("+"):
+		var parts: Array[String] = []
+		for p: String in tok.split("+"):
+			parts.append(_token_label(p))
+		return " + ".join(parts)
+	if READABLE_TOKENS.has(tok):
+		return String(READABLE_TOKENS[tok])
+	if tok.begins_with("KEY_KP_"):
+		return "Num " + tok.substr(7)
+	var h := InputBinder.human_label(tok)
+	if tok.begins_with("KEY_") and h.length() > 3 and h == h.to_upper():
+		return h.capitalize()          # "HOME" -> "Home", "INSERT" -> "Insert"
+	return h
+
+
+func _label_of(aid: String) -> String:
+	return String((binder.actions_by_id.get(aid, {}) as Dictionary).get("label", aid))
+
+
+func _status(text: String) -> void:
+	last_message = text
+	if set_status.is_valid():
+		set_status.call(text)
+
+
+func _save() -> void:
+	if persist and binder != null:
+		binder.save_slot(slot)
+
+
+func _changed(aid: String) -> void:
+	_save()
+	refresh()
+	bindings_changed.emit(aid)
+
+
+# ------------------------------------------------------------------ capture
+
+func _begin_capture(aid: String, kind: String, btn: Button) -> void:
+	if is_prompt_open():
+		return
+	cancel_capture("")
+	_capture_aid = aid
+	_capture_kind = kind
+	_capture_btn = btn
+	_pending_mod = ""
+	_pad_layer = ""
+	btn.text = "Press a key..." if kind == "keys" else "Press a button..."
+	if kind == "keys":
+		_open_prompt("Press a key or mouse button for %s. Esc or Cancel stops." % _label_of(aid), ["Cancel"], "capture", {}, btn, false)
+	else:
+		_open_prompt("Press a controller button for %s (hold a shoulder button first for a pair). Start or Esc stops." % _label_of(aid),
+			["Cancel"], "capture", {}, btn, false)
+	_status("Press a %s for %s..." % ["key" if kind == "keys" else "button", _label_of(aid)])
+	_timer.start(CAPTURE_TIMEOUT_S)
+
+
+func cancel_capture(msg: String = "Binding kept.") -> void:
+	if not is_capturing():
+		return
+	var btn := _capture_btn
+	_capture_aid = ""
+	_capture_kind = ""
+	_capture_btn = null
+	_pending_mod = ""
+	_pad_layer = ""
+	if _timer != null:
+		_timer.stop()
+	_close_prompt()
+	refresh()
+	if btn != null and is_instance_valid(btn) and btn.is_visible_in_tree():
+		btn.grab_focus()
+	if msg != "":
+		_status(msg)
+
+
+func _input(event: InputEvent) -> void:
+	if not is_visible_in_tree():
+		return
+	if is_capturing():
+		if _capture_event(event):
+			get_viewport().set_input_as_handled()
+		return
+	if _swallow_release != "" and _is_release_of(event, _swallow_release):
+		_swallow_release = ""
+		get_viewport().set_input_as_handled()
+		return
+	if is_prompt_open() and event.is_pressed() and not event.is_echo():
+		if _is_action(event, &"ui_cancel") or _is_action(event, &"menu_back"):
+			_answer("Cancel")
+			get_viewport().set_input_as_handled()
+
+
+static func _is_action(event: InputEvent, action: StringName) -> bool:
+	return InputMap.has_action(action) and event.is_action_pressed(action)
+
+
+static func _is_release_of(event: InputEvent, tok: String) -> bool:
+	if event.is_pressed():
+		return false
+	if event is InputEventKey or event is InputEventMouseButton or event is InputEventJoypadButton:
+		var t := InputBinder.event_to_token(event)
+		return t != "" and (t == tok or tok.ends_with("+" + t) or tok.begins_with(t + "+"))
+	return false
+
+
+## True when the event belongs to capture (it is then eaten: nothing else in the game sees it).
+func _capture_event(event: InputEvent) -> bool:
+	if event is InputEventMouseMotion or event is InputEventScreenDrag:
+		return false
+	if _capture_kind == "keys":
+		return _capture_keys(event)
+	return _capture_pad(event)
+
+
+func _capture_keys(event: InputEvent) -> bool:
+	if event is InputEventJoypadButton:
+		if event.is_pressed():
+			cancel_capture("Binding kept.")
+		return true
+	if event is InputEventJoypadMotion:
+		return true
+	if event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		if not mb.pressed:
+			return true
+		if _over_cancel(mb.position):
+			cancel_capture("Binding kept.")
+			return true
+		var mt := InputBinder.event_to_token(mb)
+		if mt != "":
+			_swallow_release = mt
+			_offer_keys(mt)
+		return true
+	if not (event is InputEventKey):
+		return true
+	var ke := event as InputEventKey
+	if ke.echo:
+		return true
+	var plain := ke.duplicate() as InputEventKey
+	plain.ctrl_pressed = false
+	plain.shift_pressed = false
+	plain.alt_pressed = false
+	plain.meta_pressed = false
+	var base := InputBinder.event_to_token(plain)
+	if base == "":
+		return true
+	if ke.pressed:
+		if base == ESC_TOKEN:
+			cancel_capture("Binding kept.")
+			return true
+		if base in MODIFIER_TOKENS:
+			if _pending_mod == "":
+				_pending_mod = base
+			return true
+		var tok := InputBinder.event_to_token(ke)
+		if _pending_mod != "" and not tok.contains("+"):
+			tok = "%s+%s" % [_pending_mod, base]
+		if not InputBinder.is_valid_key_token(tok):
+			tok = base
+		_swallow_release = base
+		_offer_keys(tok)
+		return true
+	# A modifier let go with nothing else pressed binds the modifier alone (Shift for sprint).
+	if base == _pending_mod:
+		_swallow_release = ""
+		_offer_keys(base)
+	return true
+
+
+func _capture_pad(event: InputEvent) -> bool:
+	if event is InputEventKey:
+		var ke := event as InputEventKey
+		if ke.pressed and not ke.echo and InputBinder.event_to_token(ke) == ESC_TOKEN:
+			cancel_capture("Binding kept.")
+		return true
+	if event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		if mb.pressed and _over_cancel(mb.position):
+			cancel_capture("Binding kept.")
+		return true
+	if event is InputEventJoypadButton:
+		var jb := event as InputEventJoypadButton
+		var tok := InputBinder.event_to_token(jb)
+		if tok == "":
+			return true
+		if jb.pressed:
+			if tok == PAD_CANCEL_TOKEN and _pad_layer == "":
+				cancel_capture("Binding kept.")
+				return true
+			if tok in InputBinder.PAD_CHORD_LAYERS and _pad_layer == "":
+				_pad_layer = tok
+				return true
+			_swallow_release = tok
+			_offer_pad(InputBinder.pad_capture_token(_pad_layer, tok))
+			return true
+		if tok == _pad_layer:
+			_swallow_release = ""
+			_offer_pad(tok)
+		return true
+	if event is InputEventJoypadMotion:
+		var jm := event as InputEventJoypadMotion
+		if absf(jm.axis_value) >= AXIS_CAPTURE:
+			var at := InputBinder.event_to_token(jm)
+			if at != "":
+				_offer_pad(InputBinder.pad_capture_token(_pad_layer, at))
+		return true
+	return true
+
+
+func _over_cancel(pos: Vector2) -> bool:
+	if _prompt == null or not _prompt.visible:
+		return false
+	var c := _prompt_buttons.get_node_or_null("PromptCancel") as Control
+	if c == null or not c.is_visible_in_tree():
+		return false
+	# The event is in viewport space; the button's own rect through its canvas transform (UI scale, layers).
+	var xf := c.get_global_transform_with_canvas()
+	if is_zero_approx(xf.determinant()):
+		return false
+	return Rect2(Vector2.ZERO, c.size).has_point(xf.affine_inverse() * pos)
+
+
+## The captured key/mouse token for the capturing action: bound at once, or a clash prompt.
+func _offer_keys(tok: String) -> void:
+	var aid := _capture_aid
+	var btn := _capture_btn
+	cancel_capture("")
+	var cur := binder.get_effective_binding(slot, aid)
+	if (cur["keys"] as Array).size() == 1 and String(cur["keys"][0]) == tok:
+		_status("%s is already %s." % [_label_of(aid), _token_label(tok)])
+		return
+	var res := binder.rebind_keys(slot, aid, [tok], false)
+	if bool(res.get("ok", false)):
+		_status("%s is now %s." % [_label_of(aid), _token_label(tok)])
+		_changed(aid)
+		return
+	_clash(aid, tok, res, "keys", btn)
+
+
+func _offer_pad(tok: String) -> void:
+	var aid := _capture_aid
+	var btn := _capture_btn
+	cancel_capture("")
+	if str(binder.get_effective_binding(slot, aid)["gamepad"]) == tok:
+		_status("%s is already %s." % [_label_of(aid), _token_label(tok)])
+		return
+	var res := binder.rebind_gamepad(slot, aid, tok, false)
+	if bool(res.get("ok", false)):
+		_status("%s is now %s on the controller." % [_label_of(aid), _token_label(tok)])
+		_changed(aid)
+		return
+	_clash(aid, tok, res, "pad", btn)
+
+
+func _clash(aid: String, tok: String, res: Dictionary, kind: String, btn: Button) -> void:
+	var code := String(res.get("code", ""))
+	var other := String(res.get("conflict_action", ""))
+	if code == "conflict" and other != "" and not bool((binder.actions_by_id.get(other, {}) as Dictionary).get("remappable", true)):
+		code = "conflict_locked"
+	if code == "conflict":
+		_status("%s is already used by %s." % [_token_label(tok), _label_of(other)])
+		_open_prompt("%s is already used by %s. Swap gives %s the binding %s had; Replace leaves %s without it."
+			% [_token_label(tok), _label_of(other), _label_of(other), _label_of(aid), _label_of(other)],
+			["Swap", "Replace", "Cancel"], "clash", {"aid": aid, "tok": tok, "kind": kind}, btn)
+	elif code == "conflict_locked":
+		_status("%s is fixed to %s and cannot be used." % [_token_label(tok), _label_of(other)])
+		_open_prompt("%s is fixed to %s and cannot be used. Pick another." % [_token_label(tok), _label_of(other)],
+			["Cancel"], "locked", {}, btn)
+	else:
+		_status("That cannot be bound (%s)." % String(res.get("error", code)))
+
+
+func _resolve(answer: String, aid: String, tok: String, kind: String) -> void:
+	var res := {}
+	match answer:
+		"Swap":
+			res = binder.rebind_keys(slot, aid, [tok], true) if kind == "keys" else binder.rebind_gamepad(slot, aid, tok, true)
+		"Replace":
+			res = binder.rebind_keys_replace(slot, aid, [tok]) if kind == "keys" else binder.rebind_gamepad_replace(slot, aid, tok)
+		_:
+			_status("Binding kept.")
+			return
+	if bool(res.get("ok", false)):
+		var other := String(res.get("swapped_with", ""))
+		var taken: Array = res.get("replaced", [])
+		if answer == "Swap" and other != "":
+			_status("%s is now %s; %s took its old binding." % [_label_of(aid), _token_label(tok), _label_of(other)])
+		elif not taken.is_empty():
+			_status("%s is now %s; %s lost it." % [_label_of(aid), _token_label(tok), _label_of(String(taken[0]))])
+		else:
+			_status("%s is now %s." % [_label_of(aid), _token_label(tok)])
+		_changed(aid)
+	else:
+		_status("Not changed: %s" % String(res.get("error", "")))
+
+
+# ------------------------------------------------------------------ prompt (clash, confirm, capture)
+
+## Shows the prompt under `near`'s row with `answers` as buttons; focus goes to the first one (or stays, while
+## capturing: the capture owns the keys). The answer goes to _dispatch(kind, ctx, answer).
+func _open_prompt(text: String, answers: Array, kind: String, ctx: Dictionary, near: Control, take_focus := true) -> void:
+	_prompt_text.text = text
+	for ch in _prompt_buttons.get_children():
+		_prompt_buttons.remove_child(ch)
+		ch.queue_free()
+	var btns: Array[Button] = []
+	for a: Variant in answers:
+		var b := _button("Prompt" + String(a).replace(" ", ""), String(a), 120.0)
+		b.pressed.connect(_answer.bind(String(a)))
+		_prompt_buttons.add_child(b)
+		btns.append(b)
+	for i in btns.size():
+		var b := btns[i]
+		b.focus_neighbor_top = b.get_path()
+		b.focus_neighbor_bottom = b.get_path()
+		b.focus_neighbor_left = btns[maxi(i - 1, 0)].get_path()
+		b.focus_neighbor_right = btns[mini(i + 1, btns.size() - 1)].get_path()
+		b.focus_previous = b.focus_neighbor_left
+		b.focus_next = b.focus_neighbor_right
+	_prompt_kind = kind
+	_prompt_ctx = ctx
+	_prompt_return = near
+	var anchor: Node = near
+	while anchor != null and anchor.get_parent() != self:
+		anchor = anchor.get_parent()
+	var at := anchor.get_index() + 1 if anchor != null else 0
+	if _prompt.get_index() < at:
+		at -= 1
+	move_child(_prompt, at)
+	_prompt.visible = true
+	if take_focus and not btns.is_empty():
+		btns[0].grab_focus()
+
+
+func _answer(answer: String) -> void:
+	if not is_prompt_open():
+		return
+	var kind := _prompt_kind
+	var ctx := _prompt_ctx
+	var back := _prompt_return
+	_close_prompt()
+	if is_capturing():
+		cancel_capture("Binding kept.")
+		return
+	_dispatch(kind, ctx, answer)
+	if back != null and is_instance_valid(back) and back.is_visible_in_tree():
+		back.grab_focus()
+
+
+func _close_prompt() -> void:
+	if _prompt == null:
+		return
+	_prompt.visible = false
+	_prompt_kind = ""
+	_prompt_ctx = {}
+
+
+func _dispatch(kind: String, ctx: Dictionary, answer: String) -> void:
+	match kind:
+		"clash":
+			_resolve(answer, String(ctx["aid"]), String(ctx["tok"]), String(ctx["kind"]))
+		"reset_all":
+			if answer == "Reset All":
+				reset_all()
+			else:
+				_status("Nothing changed.")
+		"preset":
+			if answer == "Use It":
+				apply_preset(String(ctx["id"]))
+			else:
+				_status("Nothing changed.")
+
+
+# ------------------------------------------------------------------ rows, presets, reset
+
+func _flip_mode(aid: String) -> void:
+	var want := not binder.is_toggle_mode(slot, aid)
+	_set_mode(aid, want)
+	_status("%s: %s." % [_label_of(aid), "press once to start, again to stop" if want else "active while held"])
+	refresh()
+
+
+func _set_mode(aid: String, use_toggle: bool) -> void:
+	var key := "input.toggle_" + aid
+	if write_pref.is_valid():
+		write_pref.call(key, use_toggle)
+	elif prefs != null:
+		prefs.set_pref(slot, key, use_toggle)
+	if binder.is_toggle_mode(slot, aid) != use_toggle:
+		binder.set_hold_toggle_mode(slot, aid, use_toggle)
+
+
+func _default_mode(aid: String) -> bool:
+	if prefs == null:
+		return false
+	for pd: Dictionary in prefs.prefs_ordered:
+		if String(pd.get("key", "")) == "input.toggle_" + aid:
+			return bool(pd.get("default", false))
+	return false
+
+
+func _reset_row(aid: String) -> void:
+	var was_default := binder.is_default_binding(slot, aid)
+	binder.reset_action(slot, aid)
+	if _can_toggle(aid) and binder.is_toggle_mode(slot, aid) != _default_mode(aid):
+		_set_mode(aid, _default_mode(aid))
+		was_default = false
+	_status("%s is %s." % [_label_of(aid), "already as at first" if was_default else "back as at first"])
+	_changed(aid)
+
+
+func _ask_reset_all(btn: Button) -> void:
+	_open_prompt("Put every control back as it was at first?", ["Reset All", "Cancel"], "reset_all", {}, btn)
+
+
+func reset_all() -> void:
+	binder.reset_slot(slot)
+	for aid: String in binder.toggleable_hold_actions:
+		if _can_toggle(aid) and binder.is_toggle_mode(slot, aid) != _default_mode(aid):
+			_set_mode(aid, _default_mode(aid))
+	_status("Every control is back as it was at first.")
+	_changed("")
+
+
+func _ask_preset(pid: String, btn: Button) -> void:
+	var pre := InputBinder.load_preset(pid)
+	_open_prompt("Use the %s layout? It replaces every binding you have set. %s" % [String(pre.get("label", pid)), String(pre.get("doc", ""))],
+		["Use It", "Cancel"], "preset", {"id": pid}, btn)
+
+
+func apply_preset(pid: String) -> bool:
+	var res := binder.apply_preset(slot, InputBinder.load_preset(pid))
+	if not bool(res.get("ok", false)):
+		_status("That layout cannot be used: %s" % String(res.get("error", "")))
+		return false
+	_status("Layout in use: %s." % String(InputBinder.load_preset(pid).get("label", pid)))
+	_changed("")
+	return true

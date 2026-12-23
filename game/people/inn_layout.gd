@@ -20,9 +20,15 @@ const EXTRA := {
 ## far side of the long table, his face to the door (MOVED_YAW; round nine: five voxels further along the bench, out of the
 ## middle of the 15-degree arrival view), the bard a step off, and the armchair twelve voxels nearer the hearth wall, beside the
 ## fire (InnEvening._shift_armchair moves the chair).
+## Session P: the sleeper is back at x 222.5 (the round-eight seat). Round nine's five voxels toward the bar put his
+## eye 3.78 m from the carter's (Harl, leaning on the bar with his back to the room), inside CrimeWitness.HEAR_RANGE
+## (4 m), so every theft from Tobble was "heard" by a man facing away, and with six of eight in the room as witnesses
+## no rumour was left to travel (test_crime_chain). At 222.5 the carter is 4.08 m off. Round ten moved the arrival
+## view to ARRIVE_V, from where Tobble sits ~32 degrees off its axis either way (test_followups F4 asks >= 10).
+## Keep the sleeper > 4 m (64 voxels) from the carter: test_crime_chain checks the carter is no witness.
 const CHAIR_SHIFT := -12            # along x
 const CHAIR_SHIFT_Z := -12          # round nine: and north, so the doorway sees past its back into the firebox
-const MOVED := {&"sleeper": Vector2(227.5, 436.5), &"pipe_elder": Vector2(154.5 + CHAIR_SHIFT, 443.5 + CHAIR_SHIFT_Z),
+const MOVED := {&"sleeper": Vector2(222.5, 436.5), &"pipe_elder": Vector2(154.5 + CHAIR_SHIFT, 443.5 + CHAIR_SHIFT_Z),
 	&"bard": Vector2(172.5, 481.5)}
 const MOVED_YAW := {&"sleeper": PI}
 

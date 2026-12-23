@@ -6,7 +6,7 @@ extends RefCounted
 ##   _ValleyClockHooks.bind_rig(self, living_clock)     # right AFTER _mount_atmosphere_rig()
 ##
 ## `mount` starts a NEW journey at its start hour (decision Q4): `session_config["start_hour"]` when the launcher
-## or wizard gives one (WS1 hook: pass the OPENING start hour there), else 18:00. A journey loaded from a save keeps
+## or wizard gives one (WS1 hook: pass the OPENING start hour there), else 15:00. A journey loaded from a save keeps
 ## its saved minute. `bind_rig` applies `time.day_length_min` from the validated world overrides to the sky clock,
 ## couples the Chronicle to it and hands the clock the scene's weather/sky refresh, toast poll and acoustics director
 ## (for the off-thread weather soundscape prewarm).

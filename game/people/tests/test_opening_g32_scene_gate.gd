@@ -231,7 +231,7 @@ func _test_live_inn_scene_and_first_10_minutes() -> void:
 		"speakers=%s captions=%d" % [quirk_names, captured_captions.size()])
 
 	# G12: dark_poi_in_sight with content.dark_places = 1.0 (default)
-	var dark_on_info: Dictionary = sc.dark_poi_sightline_status(b.spawn_at + Vector3(0.0, 1.55, 0.0))
+	var dark_on_info: Dictionary = sc.dark_poi_sightline_status(sc.door_eye())   # the inn door, not the arrival spot in the room (session P)
 	gate("G12", bool(dark_on_info.get("dark_places_enabled", false)) and bool(dark_on_info.get("visible", false)) and bool(dark_on_info.get("los_clear", false)),
 		"Gallows Hill dark_poi_in_sight visible with clear doorway LOS (content.dark_places=1)",
 		"dist=%.2fm los=%s" % [float(dark_on_info.get("dist_m", 0.0)), str(dark_on_info.get("los_clear"))])

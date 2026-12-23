@@ -81,16 +81,27 @@ func _run() -> void:
 		"UNWANTED: nobody has a warrant for the player and no guard leaves his schedule")
 
 	# ---- WANTED: the granary by the interact key, then the watch takes the warrant ----
-	_stand(lv, Vector2(ValleyDeeds.GRANARY_POS.x - 5.0, ValleyDeeds.GRANARY_POS.z + 1.0))
-	await _settle(2)
+	# Pressed when the HUD offers the granary, as a player would: at 15:00 somebody may stand nearer, and has the key.
+	var offered := ""
+	for i in 40:
+		_stand(lv, Vector2(ValleyDeeds.GRANARY_POS.x - 5.0 + 0.7 * float(i % 4), ValleyDeeds.GRANARY_POS.z + 1.0))
+		await _settle(2)
+		offered = lv.interact_prompt()
+		if String(lv.interact_target().get("kind", "")) == "deeds_granary":
+			break
+		await _settle(20)
 	lv.action_context_interact()
 	await _settle(2)
-	u.check(_press(lv, "burn"), "the granary card: set the thatch alight")
+	u.check(_press(lv, "burn"), "the granary card: set the thatch alight", offered)
 	await _settle(2)
 	var arson: Array = dl.log.filter(func(r): return String(r.kind) == "Arson")
 	u.check(arson.size() == 1, "the arson is a deed in Belorgard's store",
 		"%d witnesses" % ((arson[0].witnesses as Array).size() if arson.size() > 0 else -1))
 	pres.close_card()
+	# Cloud X (QA audit 2 #4): the granary's keeper, away at the time, no longer names an arsonist nobody saw. When no
+	# drawn resident happened to look, one of the town is told to have (the pursuit is what this test is about).
+	if arson.size() == 1 and (arson[0].witnesses as Array).is_empty():
+		dl._tell("wendel_marsh", int(arson[0].event), int(arson[0].agent))
 	var hours := 0
 	while dl.arrest_goal(lv.local_slot).is_empty() and hours < 48:
 		dl.advance_minutes(60)

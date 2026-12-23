@@ -1280,6 +1280,31 @@ func dry_herb(
 	}
 
 
+## Cloud W, one inventory: the satchel counts potency for herbs the ItemLedger holds, never more of them. Herbs brewed
+## at another bench, sold or left in a chest leave the satchel here. Returns how many were taken out of it.
+func trim_to_ledger(player_slot: int, ledger: ItemLedger) -> int:
+	if ledger == null or not ledger.is_slot_active(player_slot) or not is_slot_active(player_slot):
+		return 0
+	var sl: Dictionary = slots[player_slot]
+	var gone := 0
+	for pair: Array in [["fresh_herbs", "fresh"], ["dried_herbs", "dry"]]:
+		var left := {}
+		for r: Dictionary in ledger.goods_rows(player_slot):
+			if String(r.get("freshness_state", "fresh")) == String(pair[1]):
+				left[String(r["id"])] = int(left.get(String(r["id"]), 0)) + int(r["count"])
+		var m: Dictionary = sl[String(pair[0])]
+		for hk: String in _sorted_str_keys(m):
+			var ing := String((FLORA_CATALOG[hk] as Dictionary)["ledger_ingredient_id"])
+			var rec: Dictionary = m[hk]
+			var keep := mini(int(rec["qty"]), int(left.get(ing, 0)))
+			left[ing] = int(left.get(ing, 0)) - keep
+			gone += int(rec["qty"]) - keep
+			rec["qty"] = keep
+			if keep <= 0:
+				m.erase(hk)
+	return gone
+
+
 ## 3. `botany_brew_poultice` — Brews one of the 4 canonical medicinal poultices (`feverfew_salve`,
 ## `aloe_burn_balm`, `mycelia_antidote`, `frostleaf_tonic`), directly treating live infections in
 ## `FullNeedsDiseaseSim` AND minting canonical alchemical potions via `M9AlchemyForge` + `ItemLedger`!

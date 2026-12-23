@@ -62,6 +62,7 @@ public:
     Dictionary directive_check(int64_t actor_id, int64_t kind, int64_t settlement_id) const;
     Array get_directives() const;
     Array war_targets(int64_t actor_id) const;
+    Array war_terms(int64_t actor_id) const;          // cloud U: the actor's realm's wars, their score and the terms open
     Dictionary get_realm_policy(int64_t faction_id) const;
     Array directive_rejections(int64_t since_index) const;
     bool submit_battle(int64_t actor_id, int64_t slot, int64_t our_army, int64_t enemy_army, int64_t phase_outcome, int64_t counts, int64_t client_seq);
@@ -69,6 +70,13 @@ public:
     bool submit_tax(int64_t actor_id, int64_t slot, int64_t realm_id, int64_t paid_cp, int64_t outcome, int64_t settlement_id, int64_t client_seq);
     Array tax_rejections(int64_t since_index) const;
     Dictionary realm_standing(int64_t realm_id, int64_t person_id) const;
+    // Plots against a ruler (OP_P_PLOT, SIM_CONTRACT §20.12; chronicle/src/players.cpp). Journaled like every player command.
+    bool submit_plot(int64_t actor_id, int64_t slot, int64_t action, int64_t target_id, int64_t amount_cp, int64_t client_seq);
+    Dictionary plot_check(int64_t actor_id, int64_t action, int64_t target_id, int64_t amount_cp) const;
+    Dictionary plot_state(int64_t actor_id) const;
+    Array plot_targets(int64_t actor_id, int64_t action, int64_t amount_cp) const;
+    Array plot_rejections(int64_t since_index) const;
+    PackedStringArray plot_actions() const;
     PackedStringArray directive_kinds() const;
     int64_t event_count() const;
     Array events_since(int64_t index, double min_importance, bool major_only) const;
@@ -120,6 +128,7 @@ public:
     bool nudge(int64_t target, int64_t trait, int64_t delta);   // target 0 => ruler of realm #1; <0 => ruler of realm #-target
     // Debug fire (host journal entry, OP_FIRE_IGNITE at the next tick), as chronicle_cli --ignite.
     bool debug_ignite(int64_t settlement_id, int64_t intensity, int64_t delay_hours);
+    bool debug_set_host_troops(int64_t army_id, int64_t troops);   // cloud U: journaled test setup (a stronger host)
 
 protected:
     static void _bind_methods();

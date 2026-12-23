@@ -184,7 +184,9 @@ Done; gates in "Gates" (proven on `e41d16c5`, integration `e5dcbf03` merged). Ev
   The knob stays live as the ironman save policy (proved in `test_config_live_world`), and the menu now names it for
   that: "Ironman saves" (it promised "death ends the character").
 - `camera.default` is not offered: Settings > Camera View owns the view, and its default (over the shoulder) differs
-  from this row's (first person), so the row misled. `world.seed` is not offered: the Realm page's seed field grows the
+  from this row's (first person), so the row misled. **Superseded (cloud T, docs/cloud/t/REACH_CONFIG.md)**: the row is
+  offered again, starts at over the shoulder, and a changed row becomes the slot's Camera View pref; untouched, Settings
+  stands (`test_config_live_camera`). `world.seed` is not offered: the Realm page's seed field grows the
   realm; this row was a dead duplicate.
 - `world.climate` maps to a weather biome table in `journey_knobs.gd` (`CLIMATE_WEATHER`); the flora and ground stay
   the meadow's until lane L-BIOMES gives the valley biome palettes.

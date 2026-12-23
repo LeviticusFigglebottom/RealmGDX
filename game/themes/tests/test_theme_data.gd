@@ -10,7 +10,7 @@ const QuestCatalogT := preload("res://quests/m5_quest_catalog.gd")
 const QuestNamesT := preload("res://quests/quest_names.gd")
 const HamletThemeT := preload("res://world/hamlet/hamlet_theme.gd")
 ## A test-only stub of a second theme: a few theme documents laid out like data/themes/prehistoric/.
-const STUB_DIR := "res://themes/tests/fixtures/prehistoric"
+const STUB_DIR := "themes/prehistoric"   # the shipped theme folder data/themes/prehistoric (DataRoot-relative)
 
 var _fails := 0
 var _checks := 0
@@ -47,7 +47,7 @@ func _init() -> void:
 		"StructureRegistry.furnish_archetypes(): 24 rows from structures/furnish_archetypes.json")
 	_check(QuestNamesT.meeting_house_names().size() == 6 and str(QuestNamesT.meeting_house_names()[0]) == "The Hearth & Barrel"
 		and str(QuestNamesT.meeting_house_names_bare()[5]) == "Red Goose", "QuestNames meeting houses (order kept)")
-	_check(QuestNamesT.rival_names().size() == 6 and str(QuestNamesT.rival_names()[0]) == "Aldric Longstride",
+	_check(QuestNamesT.rival_names().size() == 6 and str(QuestNamesT.rival_names()[0]) == "Baldwin Longstride",
 		"QuestNames rivals (order kept)")
 	_check(QuestNamesT.male_given_names().size() == 23 and QuestNamesT.female_given_names().size() == 17
 		and str(QuestNamesT.male_given_names()[22]) == "Hal" and str(QuestNamesT.female_given_names()[0]) == "Brana",
@@ -65,8 +65,10 @@ func _init() -> void:
 	_check(ThemeData.active_id() == "prehistoric", "session theme_id setter sets ThemeData")
 	_check(ThemeData.rel("monsters/tribes.json") == "themes/prehistoric/monsters/tribes.json", "rel() follows the active theme")
 
-	# A pack without the file falls back to the default theme's copy (no data/themes/prehistoric/ yet).
-	var has_pre := DirAccess.dir_exists_absolute(DataRoot.path("themes/prehistoric/structures"))
+	# A theme without the file falls back to the default theme's copy. Asked of a theme id with no folder at all
+	# (data/themes/prehistoric/ ships its own quests now, so it is no longer the "missing pack").
+	gs.theme_id = "zz_folderless"
+	var has_pre := DirAccess.dir_exists_absolute(DataRoot.path("themes/zz_folderless"))
 	if not has_pre:
 		_check(ThemeData.resolve_rel("structures/heraldry.json") == "themes/fantasy/structures/heraldry.json",
 			"resolve_rel() falls back to fantasy for a missing file")
@@ -85,7 +87,7 @@ func _init() -> void:
 		var c_fan := QuestCatalogT.new()
 		c_fan.load_all()
 		_check(not c_fan.nouns.is_empty(), "M5QuestCatalog.load_all() reads the active theme's quests")
-		gs.theme_id = "prehistoric"
+		gs.theme_id = "zz_folderless"
 		var her_cat_p := HeraldryGenerator.read_heraldry_catalog()
 		gs.theme_id = "fantasy"
 		var her_cat_f := HeraldryGenerator.read_heraldry_catalog()
@@ -154,7 +156,7 @@ func _snapshot() -> Dictionary:
 
 
 func _second_theme_stub(gs: GameSession) -> void:
-	_check(DirAccess.dir_exists_absolute(STUB_DIR), "second-theme stub fixture exists")
+	_check(DirAccess.dir_exists_absolute(DataRoot.path(STUB_DIR)), "second-theme folder data/themes/prehistoric exists")
 	var fan := _snapshot()
 	var fan_words := _fantasy_words(_moved_table_output())
 	var distinct := {}
@@ -167,7 +169,7 @@ func _second_theme_stub(gs: GameSession) -> void:
 		"fantasy chronicle tag labels unchanged (Crown, Fealty, Treaty)")
 	_check(fan["n_options"] == 4 and fan["option0"] == "Deliver Relief Grain at Fair Price" and fan["option0_coin"] == 75,
 		"fantasy shortage resolutions unchanged (4 branches, first 'Deliver Relief Grain at Fair Price', 75)")
-	_check(fan["prize"] == "silver", "fantasy contest prize binding unchanged (silver)")
+	_check(fan["prize"] == "a purse", "fantasy contest prize binding is X's one money word (a purse; it was silver, VOICE.md 4)")
 	_check(fan["smithy_role"] == "smith" and fan["knapper_role"] != "smith", "fantasy: a smithy is a smith's, a knapper_hut is not a known type")
 	_check(fan["work_farmer"] == str(["barn", "farm", "yard", "stall"]) and fan["work_knapper"] == str(["default"]),
 		"fantasy work-site order unchanged (farmer: barn, farm, yard, stall)")

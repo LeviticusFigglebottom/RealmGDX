@@ -41,7 +41,7 @@ static func verbs_at(host: String) -> Array[Dictionary]:
 
 
 static func word(key: String, args: Dictionary = {}) -> String:
-	return String((data().get("words", {}) as Dictionary).get(key, key)).format(args)
+	return VoiceWords.fill(String((data().get("words", {}) as Dictionary).get(key, key)), args)
 
 
 static func realm_change(key: String) -> Variant:

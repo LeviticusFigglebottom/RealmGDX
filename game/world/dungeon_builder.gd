@@ -764,7 +764,7 @@ func _gaol_arch(o: Dictionary) -> void:
 	put(int(xc) + 2, spring + int(r) + 8, face - 1, &"brass", 2)
 
 
-## B2's floor has given way across its whole width: jump it, or drop into the drain below (one way).
+## B2's floor has given way across its whole width: jump it, or drop into the drain below and walk out again up what fell (_fallen_floor).
 ## Record: {room, fungus[]}.
 func _floor_hole(o: Dictionary) -> void:
 	var r := plan.room(o.room)
@@ -777,14 +777,79 @@ func _floor_hole(o: Dictionary) -> void:
 				if VoxelVolume.hash3(side, k, z) < 0.6:
 					put(side, _fy - 1 - k, z, &"ddirt", k)
 		# Snapped boards poking out over the edge.
-		if posmod(z, 7) < 3:
+		if posmod(z, 7) < 3 and z < HEAP_Z:
 			for x in range(lo.x, lo.x + 2 + int(VoxelVolume.hash3(z, 1, 1) * 5.0)):
 				put(x, _fy - 1, z, &"dplank", 1)
-		if posmod(z + 3, 9) < 3:
+		if posmod(z + 3, 9) < 3 and z < HEAP_Z:
 			for x in range(hi.x - 1 - int(VoxelVolume.hash3(z, 2, 1) * 4.0), hi.x):
 				put(x, _fy - 1, z, &"dplank", 2)
+	_fallen_floor(lo, hi)
 	for f: Array in o.fungus:
 		fungus(f[0], f[1], f[2], f[3])
+
+
+const HEAP_Z := 361               # north of it the drain stays free, a body's width and more
+
+
+## The fallen floor lies under its hole as it came down: slabs and boards on rubble, in rises of 4 and treads of 5, from the
+## drain's walkway south, then west along the wall to B2's edge, which sags toward it. It bears a body all the way, so nobody
+## is caught below (test_vault_way_up).
+func _fallen_floor(lo: Vector3i, hi: Vector3i) -> void:
+	carve(Vector3i(lo.x, 34, 344), Vector3i(hi.x, 40, 376))      # the drain's arch came down with it, whole: a stub would hang at his head
+	var under := {}
+	for z: int in range(350, 376):
+		for x: int in range(lo.x - 11, hi.x + 6):
+			var top := _heap_top(x, z, lo, hi)
+			if top <= 8 or top >= _fy:
+				continue
+			for y: int in range(6, top):
+				var skin := y == top - 1
+				if not skin and solid(x, y, z) and (y < 8 or x < lo.x):
+					continue
+				under[Vector3i(x, y, z)] = true
+				if not skin:
+					var c := cobble(float(x + z), float(y), 7.0)
+					put(x, y, z, &"ddirt" if c.x < 1.0 else &"dcobble", 0 if c.x < 1.0 else 1 + int(c.y * 3.99))
+				elif posmod(floori(float(top + 1) / 4.0), 3) == 0:       # every third piece is boarded floor, its joints still tight
+					var seam := posmod(x + z, 6) == 0
+					put(x, y, z, &"dark" if seam else &"dplank", 0 if seam else line_shade(x - z, x + z, floori(float(x + z) / 6.0), 3))
+				else:
+					var f := cobble(float(x), float(z) * 0.75, 11.0)
+					put(x, y, z, &"ddirt" if f.x < 0.8 else &"dflag", 1 if f.x < 0.8 else int(f.y * 3.99))
+			if x < lo.x:
+				carve(Vector3i(x, top, z), Vector3i(x + 1, _fy, z + 1))
+	# Snapped joists: ends out of the rubble's north face, stubs in the broken edge, one leaning under the east edge.
+	for j: Array in [[325, 26], [330, 20], [327, 14]]:
+		box(Vector3i(int(j[0]), int(j[1]), HEAP_Z - 3), Vector3i(int(j[0]) + 3, int(j[1]) + 3, HEAP_Z + 1), &"dtimber")
+	for z: int in [342, 352]:
+		box(Vector3i(lo.x, 42, z), Vector3i(lo.x + 3, 45, z + 3), &"dtimber")
+		if z < 350:                                              # (over the first treads it would hit his head)
+			box(Vector3i(hi.x - 3, 42, z), Vector3i(hi.x, 45, z + 3), &"dtimber")
+	for y: int in range(8, 40):
+		var x := hi.x + 9 - floori(float(y - 8) * 0.22)
+		for dz: int in 3:
+			for dx: int in 3:
+				put(x + dx, y, 370 + dz, &"dtimber", 1 + posmod(y + dx, 2))
+	var water: Array = anchors.water
+	anchors.water = water.filter(func(c: Vector3i) -> bool: return not under.has(c))
+
+
+## The first open cell over the fallen floor at (x, z); 8 where nothing fell, B2's own floor where that still stands.
+func _heap_top(x0: int, z: int, lo: Vector3i, hi: Vector3i) -> int:
+	var x := x0 + int(VoxelVolume.hash3(floori(float(z) / 3.0), 5, 23) * 2.0)            # (broken edges)
+	var chip := 1 if VoxelVolume.hash3(floori(float(x0) / 2.0), 7, z) < 0.3 else 0
+	if x0 >= hi.x:
+		return maxi(8, (22 if z >= 366 else 11) - 3 * (x0 - hi.x) - int(VoxelVolume.hash3(x0, z, 31) * 3.0))
+	if x >= 334 and z < 365:                                     # from the walkway south
+		if z < 350:
+			return 8
+		var tread := floori(float(z - 350) / 5.0)
+		return 12 + 4 * tread - (chip if z - 350 == tread * 5 else 0)
+	if x >= 338:
+		return 24
+	if z < HEAP_Z:                                               # what rolled off its foot
+		return 9 + int(VoxelVolume.hash3(floori(float(x0) / 2.0), z, 37) * 4.0) if x0 >= lo.x and z >= HEAP_Z - 3 and VoxelVolume.hash3(floori(float(x0) / 3.0), z, 41) < 0.6 else (8 if x0 >= lo.x else _fy)
+	return mini(_fy, 28 + 4 * floori(float(337 - x) / 5.0))      # west along the wall
 
 
 ## The high way across the hall: from the broken east end of the gallery, stone corbels along the east

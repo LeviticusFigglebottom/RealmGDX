@@ -4,7 +4,7 @@ extends RefCounted
 ##   opening_preset_for_background(bg) -> String        the wizard background's OPENING preset id (people/data/backgrounds.json)
 ##   resolve_opening_tie(chronicle, sid, person, bg)    the personal tie, drawn against the live Chronicle's residents
 ##   opening_start(now_tick, culture_id, near_days, start_hour)
-##                                                      the start moment: `start_hour` (default 18:00), `near_days`
+##                                                      the start moment: `start_hour` (default 15:00), `near_days`
 ##                                                      before the next core holiday
 ##   start_hour_from_config(cfg)                         the journey's start hour from a session config (`start_hour`)
 ##
@@ -16,14 +16,16 @@ extends RefCounted
 ##     market -> debt_owed (sellsword), kin -> kin (hedge_witch), calling -> rival (smuggler), adopted notable ->
 ##     heirloom (nobody). The partner is the wizard's named tie person when that person lives in the start
 ##     settlement, else a resident whose role the OPENING preset prefers, else the lowest-id resident notable.
-##   - Start: 18:00 on the day `start.near_holiday_days` (default 2) before the start culture's next core holiday
-##     (data/cultures/<culture>.json, `core: true`, season anchors). 0 days, or no core holiday, = the next 18:00.
+##   - Start: 15:00 on the day `start.near_holiday_days` (default 2) before the start culture's next core holiday
+##     (data/cultures/<culture>.json, `core: true`, season anchors). 0 days, or no core holiday, = the next 15:00.
 
 const _Opening = preload("res://people/opening.gd")
 
-## Lead decision Q4: a new journey arrives at dusk. The same value as WS4's LivingClock.DEFAULT_JOURNEY_START_HOUR
-## (world/clock/living_clock.gd); both read the session config key START_HOUR_KEY, which the New Journey wizard sets.
-const START_HOUR := 18
+## A new journey arrives in the afternoon, with the stalls, the court and the yard's fence still open and the evening
+## ahead (lead, 22 December, after QA audit 2: at 18:00 everything was shutting). The one number: WS4's living clock
+## (LivingClock.DEFAULT_JOURNEY_START_HOUR), the New Journey wizard and the session read it from here; a session
+## config's START_HOUR_KEY overrides it.
+const START_HOUR := 15
 const START_HOUR_KEY := "start_hour"
 const TICKS_PER_DAY := 1440
 const DAYS_PER_YEAR := 360
@@ -171,7 +173,7 @@ static func core_holidays(culture_id: String) -> Array[Dictionary]:
 		raw = DataRoot.load_json("cultures/hearthfolk.json")
 	if not (raw is Dictionary) or not ((raw as Dictionary).get("holidays") is Array):
 		return out
-	var theme_raw: Variant = DataRoot.load_json("themes/fantasy/cultures/%s.json" % cid)
+	var theme_raw: Variant = ThemeData.load_json("cultures/%s.json" % cid)
 	var theme_hols: Dictionary = {}
 	if theme_raw is Dictionary and (theme_raw as Dictionary).get("holidays") is Dictionary:
 		theme_hols = (theme_raw as Dictionary)["holidays"]
@@ -190,7 +192,7 @@ static func core_holidays(culture_id: String) -> Array[Dictionary]:
 	return out
 
 
-## The start hour a session config asks for (`start_hour`, 0.0-23.99), else START_HOUR (18:00).
+## The start hour a session config asks for (`start_hour`, 0.0-23.99), else START_HOUR.
 static func start_hour_from_config(cfg: Dictionary) -> float:
 	var v: Variant = cfg.get(START_HOUR_KEY, null)
 	if v is float or v is int:
@@ -198,7 +200,7 @@ static func start_hour_from_config(cfg: Dictionary) -> float:
 	return float(START_HOUR)
 
 
-## The OPENING start moment at or after `now_tick`: `start_hour` (default 18:00) on the day `near_days` before the
+## The OPENING start moment at or after `now_tick`: `start_hour` (default START_HOUR) on the day `near_days` before the
 ## next core holiday of `culture_id`. {tick, day, hour, holiday_id, holiday_name, days_before}
 static func opening_start(now_tick: int, culture_id: String, near_days: int = DEFAULT_NEAR_HOLIDAY_DAYS,
 		start_hour: float = float(START_HOUR)) -> Dictionary:

@@ -2,7 +2,7 @@ extends SceneTree
 ## prod-quest: the orientation questline "The Road In" played through in the real game, headless: New Journey in the
 ## launcher's wizard, then every step completed by the game's own events (no debug call into the line):
 ##   OQ01  New Journey offers the line; the orientation card shows the start choice (not the five arrival beats)
-##   OQ02  "Show me the valley" on the card; walking to the Flagon's door completes Dusk on the Meadow Road
+##   OQ02  "Show me the valley" on the card; walking to the Flagon's door completes Down the Meadow Road
 ##   OQ03  in through the Flagon's door and back out: Marta's welcome (the door's arrival); the line came back through
 ##         the realm-travel snapshot
 ##   OQ04  rest at the Flagon's door: the living clock runs to first light, and the night is counted
@@ -12,7 +12,8 @@ extends SceneTree
 ##   OQ08  the straw men: a quick cut, a heavy blow, an arrow and a spell bolt, each a real combat_hit
 ##   OQ09  the Watchtower Crag: the three outlaws fall to the player's swings
 ##   OQ10  Harrow's Stable: Maud's earn choice on the stable card gives Bramble
-##   OQ11  saddled, ride to the Sunken Barrow's archway: the line ends; journal, pins and rewards per step
+##   OQ11  saddled, ride to the archway of the Hollowbone Barrow: the line ends; journal, pins and rewards per step
+##   OQ11b off the horse, in by the archway, the hero's chest, up again at the archway: the horse stands where he left it
 ##   OQ12  the card follows the line at every step and steps aside at the end; zero orphans
 ##   godot --headless --path game --script res://tests/prod_quest/test_orientation_live.gd
 
@@ -149,7 +150,7 @@ func _run() -> void:
 	await _frames(2)
 	_note_card(v)
 	_gate("OQ02", chose and not_yet and _step(v) == "welcome" and String(v.session.quest_log.get_entry(slot, "orient_arrival").get("status", "")) == "completed",
-		"Show me the valley, then the Flagon's door: Dusk on the Meadow Road is done (6 m away it was not)", [chose, not_yet, _step(v)])
+		"Show me the valley, then the Flagon's door: Down the Meadow Road is done (6 m away it was not)", [chose, not_yet, _step(v)])
 
 	# ---- OQ03 in and out of the Flagon
 	var state_in := JSON.stringify(l.to_dict(slot))
@@ -214,11 +215,17 @@ func _run() -> void:
 	var tick_before := int(s.chronicle.call(&"get_tick"))
 	v.action_context_interact()
 	await _frames(3)
-	# The room is asked for on a card now (price, hour of waking); the player says yes.
-	var bed := v.hud_orchestrator.interaction_card.call(&"choice_button", "sleep") as Button if v.hud_orchestrator.is_interaction_card_open() else null
-	if bed != null:
-		bed.pressed.emit()
-	await _frames(3)
+	# Lane N time (QA audit 1 item 8): the Flagon asks on a card first; by night its "sleep" takes the room. The journey
+	# begins in the afternoon, so first "until dusk" in the common room, then the key again.
+	var rest_q := ValleyRest.of(v)
+	if rest_q.card_open() and not rest_q.choice_ids().has("sleep") and rest_q.choice_ids().has("wait_dusk"):
+		rest_q._card.choice_selected.emit("wait_dusk")
+		await _frames(3)
+		v.action_context_interact()
+		await _frames(3)
+	if rest_q.card_open() and rest_q.choice_ids().has("sleep"):
+		rest_q._card.choice_selected.emit("sleep")
+		await _frames(3)
 	var tick_after := int(s.chronicle.call(&"get_tick"))
 	var hour_after := FlagonDoor.valley_minute_of_day(v) / 60
 	_note_card(v)
@@ -396,8 +403,38 @@ func _run() -> void:
 			items.append(it.base_id)
 	_gate("OQ11", on_foot_no and saddled and rode and l.status(slot) == LineT.ST_COMPLETE and journal_ok and int(end_st.coin_cp) == 75
 		and items == ["orient.flagon_token", "orient.yard_whetstone", "orient.barrow_rubbing"] and (end_st.get("set_aside", []) as Array).is_empty(),
-		"saddled, Bramble to the Sunken Barrow's archway: the line ends; every step closed in the journal and pinned; 75 cp and three gifts",
+		"saddled, Bramble to the archway of the Hollowbone Barrow: the line ends; every step closed in the journal and pinned; 75 cp and three gifts",
 		[on_foot_no, saddled, rode, v.player_actor.global_position.distance_to(bp2), l.status(slot), int(end_st.coin_cp), items])
+
+	# ---- OQ11b and in: the archway is the way down, and the way up again
+	var off_horse := mounts.try_interact(slot) and not mounts.is_mounted(slot)
+	var horse_at := hb.global_position
+	_stand(v, v.world.barrow_way_up()["pos"], bp2)
+	await _physics(4)
+	var words := v.hud._resolve_parent_proximity_prompt(v, v.player_actor.global_position)
+	var not_the_horse := mounts.interact_target(slot).is_empty()
+	v.action_context_interact()
+	await _physics(4)
+	var below := v._in_dungeon
+	for rec: Dictionary in v.world.dungeon_bestiary.occupants:
+		rec.hold_t = 1e9
+	var end := v.world.barrow_end
+	v.world.teleport_player(v.player_actor, end.chest_at + end.facing * 1.2)
+	await _physics(3)
+	v.action_context_interact()
+	await _physics(3)
+	var blade := s.m9_world.item_ledger.list_items(slot).any(func(it: ItemModel) -> bool: return it.display_name == "Fordkeeper")
+	v.world.teleport_player(v.player_actor, end.way_out_at)
+	await _physics(3)
+	v.action_context_interact()
+	await _physics(6)
+	var up := v.player_actor.global_position.distance_to(v.world.barrow_way_up()["pos"])
+	_gate("OQ11b", off_horse and not_the_horse and words == "[@interact] " + String(BarrowEnd.text()["prompts"]["mouth"]) and below and blade and not v._in_dungeon and up < 1.0
+		and hb.global_position.distance_to(horse_at) < 0.5 and mounts.owns_horse(slot),
+		"off the horse, E at the archway goes down, the hero's chest gives his sword, and he comes up at the archway where the horse stands",
+		[off_horse, not_the_horse, words, below, blade, up, hb.global_position.distance_to(horse_at)])
+	if v.valley_gear._exchange != null:
+		(v.valley_gear._exchange as ExchangeWindow).close()
 
 	# ---- OQ12 the card, events, orphans
 	await _frames(2)
@@ -444,10 +481,18 @@ func _skip_run(full_end_json: String) -> void:
 	await _physics(2)
 	await _frames(2)
 	var at_welcome := l.current_step_id(sl) == "welcome"
-	# OQ14: WS3's ValleyTalk: a conversation with Marta during the welcome counts it, and her orientation line (data,
-	# by discipline) is in the same panel.
+	# OQ14: WS3's ValleyTalk: a conversation with Marta under the Flagon's roof during the welcome counts it, and her
+	# orientation line (data, by discipline) is in the same panel. On the forecourt it does not ("Go into the Flagon ...").
 	var talk := ValleyTalk.of(lv)
 	var marta := lv.session.deeds.person_by_key("marta_quillfeather")
+	talk.talking_key = "marta_quillfeather"
+	talk.talk_to(marta)
+	await _frames(2)
+	_gate("OQ14", talk.is_open() and l.current_step_id(sl) == "welcome", "a talk with Marta outside does not count as going in", l.current_step_id(sl))
+	talk.close()
+	await _frames(2)
+	lv.player_actor.global_position = (e["inside"] as Vector3) + Vector3(0.0, 0.05, 0.0)
+	await _physics(2)
 	talk.talking_key = "marta_quillfeather"
 	var opened := talk.talk_to(marta)
 	await _frames(2)

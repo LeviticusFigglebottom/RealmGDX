@@ -30,6 +30,7 @@ if HERE not in sys.path:
 import aip_animals  # noqa: E402
 import aip_check  # noqa: E402
 import aip_mounts  # noqa: E402
+import aip_places  # noqa: E402
 import aip_stations  # noqa: E402
 import aip_waystones  # noqa: E402
 import aip_things  # noqa: E402
@@ -80,6 +81,8 @@ SHEETS = [
     ("st_stable", "Harrow's Stable: two stalls, trough, hitching rail (belorgard_stable)", ["stable"]),
     # The valley's waystones as standing stones (aip_waystones.py, docs/slice/polish-r4/README.md).
     ("waystones", "Waystones: guild, cathedral, wayfarers, assize, physick (ValleyWaystoneStones)", sorted(aip_waystones.WAYSTONES)),
+    # What the cloud lanes placed with plain boxes (aip_places.py, lane play-review).
+    *aip_places.SHEETS,
 ]
 LINEUP = ["songbird:bird_perch", "crow:crow_perch", "rabbit:rabbit_sit", "fox:fox_stand", "wolf:wolf_stand", "boar:boar_stand",
           "hind:deer_stand", "stag:stag_stand", "mule:mule_stand", "pack mule:mule_pack_stand", "stool:stool", "bench:bench",
@@ -91,6 +94,7 @@ def build_all():
     models.update(aip_animals.build())
     models.update(aip_things.build())
     models.update(aip_stations.build())
+    models.update(aip_places.build())
     models.update(aip_mounts.build())
     models.update(aip_waystones.build())
     return models
@@ -121,8 +125,35 @@ def export_doc():
         "surfaces": list(SURFACES),
         "assemblies": {name: [{"model": m, "at": list(at)} for (m, at) in parts] for name, parts in sorted(all_assemblies().items())},
         "placed": {name: [{"model": m, "at": list(at), "turn": q} for (m, at, q) in parts] for name, parts in sorted(all_placed().items())},
-        "models": {k: models[k].export() for k in sorted(models)},
+        "models": {k: _packed(models[k].export()) for k in sorted(models)},
     }
+
+
+RUNS_OVER = 5000        # a model with more voxels than this ships as runs along x: [x, y, z, material, length]
+
+
+def _packed(m):
+    """Big models as runs along x under "runs" (a sixth of the size); the rest keep their plain "voxels"."""
+    if len(m["voxels"]) <= RUNS_OVER:
+        return m
+    runs = []
+    for x, y, z, k in sorted(m["voxels"], key=lambda v: (v[1], v[2], v[0])):
+        r = runs[-1] if runs else None
+        if r and r[1] == y and r[2] == z and r[3] == k and r[0] + r[4] == x:
+            r[4] += 1
+        else:
+            runs.append([x, y, z, k, 1])
+    out = {key: val for key, val in m.items() if key != "voxels"}
+    out["runs"] = runs
+    return out
+
+
+def unpacked(doc):
+    """The document with every model's runs written out as voxels, as the checker and the renderer read them."""
+    for m in doc["models"].values():
+        if "runs" in m:
+            m["voxels"] = sorted([x + i, y, z, k] for x, y, z, k, n in m.pop("runs") for i in range(n))
+    return doc
 
 
 def dump(doc):
@@ -140,12 +171,12 @@ def dump(doc):
 
 def load(path=OUT):
     with open(path, encoding="utf-8") as f:
-        return json.load(f)
+        return unpacked(json.load(f))
 
 
 def check(doc=None):
     """The checker's findings on the shipped file (or on `doc`) as plain lines."""
-    return ["%s: [%s] %s" % r for r in aip_check.check(doc if doc is not None else load())]
+    return ["%s: [%s] %s" % r for r in aip_check.check(unpacked(doc) if doc is not None else load())]
 
 
 def _row_model(doc, row):

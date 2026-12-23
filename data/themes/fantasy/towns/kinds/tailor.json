@@ -1,0 +1,123 @@
+{
+ "id": "tailor",
+ "doc": "Bolts on the shelves, a tape round the tailor's neck and pins in the mouth. Makes, mends and turns clothes; a good coat keeps out the cold and makes the door-wardens of the rich houses stand aside. Buys cloth by the bolt and luxury trimmings.",
+ "types": ["weaver", "dyeworks", "shop_house", "merchant_house"],
+ "frontage": true,
+ "districts": ["market", "noble", "craft"],
+ "tier_min": "village",
+ "rarity": 0.35,
+ "needs": {"wealth_min": 1, "trades_any": ["cloth", "trade", "grain"]},
+ "why": "{town} spins and weaves, and somebody must cut what the looms make.",
+ "words": {
+  "noun": "tailor",
+  "verb": "Be measured at",
+  "names": ["{owner}'s Needle", "The Golden Thimble", "{owner}, Tailor and Draper", "The Cut and Thread", "The Sign of the Shears", "The Turned Coat"],
+  "greet": ["\"Mm-mm.\" The tailor waves you in, mouth full of pins.", "\"Stand still. Arms out. You've been wearing that since spring, haven't you?\"", "\"Wool for warmth, linen for the summer, silk for showing off.\"", "\"I can turn that coat inside out and it'll look new. Nobody will know. I'll know.\""],
+  "crisis": {
+   "siege": "\"Blankets and sandbags. I've cut up the good wool for both.\"",
+   "fire": "\"Everything smells of smoke. Smoke-scented wool, half price.\"",
+   "plague": "\"No fittings. Buy off the rail, burn your old shirt.\"",
+   "famine": "\"Folk sell their Sunday best for bread. My rails are full, and nobody buys.\"",
+   "war": "\"Livery for the muster, a hundred coats by Friday. Your mending can wait.\"",
+   "unrest": "\"Don't wear the colours. Any colours. Here — plain brown.\""
+  }
+ },
+ "staff": [
+  {"role": "tailor", "shift": "day", "n": 1},
+  {"role": "seamstress", "shift": "day", "n": [1, 2]},
+  {"role": "apprentice", "shift": "day", "n": [0, 1]}
+ ],
+ "hours": {"open": 8, "close": 18},
+ "stock": [
+  {"id": "wool_cloak", "words": "a heavy wool cloak with a hood", "price": 32, "qty": [1, 4], "use": {"good": ["cloth", 1], "buff": {"id": "cloaked", "label": "A warm wool cloak", "hours": 168}}},
+  {"id": "linen_shirt", "words": "a clean linen shirt", "price": 8, "qty": [3, 8], "use": {"buff": {"id": "clean_linen", "label": "Clean linen", "hours": 48}}},
+  {"id": "mend_clothes", "words": "your clothes mended and brushed", "price": 3, "qty": [6, 14], "use": {"buff": {"id": "presentable", "label": "Presentable", "hours": 48}}},
+  {"id": "stout_boots", "words": "a pair of stout road boots", "price": 20, "qty": [1, 4], "use": {"buff": {"id": "good_boots", "label": "Good boots on your feet", "hours": 168}}},
+  {"id": "plain_bolt", "words": "a bolt of fulled wool", "price": 30, "qty": [1, 3], "use": {"good": ["cloth", 1]}}
+ ],
+ "buys": ["cloth", "luxury"],
+ "buy_bp": 9000,
+ "till": [120, 260, 560, 1200],
+ "acts": [
+  {
+   "id": "dress_for_the_hall",
+   "label": "Have a costume made for tonight's feast (15 copper)",
+   "hint": "One day's hire of something splendid. Wear it into the right room and heads turn — or someone recognises the lord's cousin's old doublet.",
+   "cost": 15,
+   "once_per_day": true,
+   "chance": {"p": 0.6, "friend_bp": 20,
+    "win": [{"buff": {"id": "dressed_to_impress", "label": "Dressed to impress", "hours": 12}}, {"fame": 3}, {"rumour": true}],
+    "lose": [{"buff": {"id": "presentable", "label": "Presentable, at least", "hours": 12}}, {"fame": -1}],
+    "win_text": "Crimson and black, slashed sleeves, a feather. A merchant's wife asks who you are and tells you a secret to find out.",
+    "lose_text": "\"Isn't that the old steward's coat?\" It is. The sleeve still has his gravy on it."}
+  },
+  {
+   "id": "needle_race",
+   "label": "Race the apprentice to hem a cloak (2 copper)",
+   "hint": "Thread, needle, go. Win and the apprentice sweeps the floor and you take the pot; lose and you sweep.",
+   "cost": 2,
+   "once_per_day": true,
+   "chance": {"p": 0.4, "friend_bp": 20,
+    "win": [{"coin": 6}, {"fame": 1}, {"friend": 2}],
+    "lose": [{"tire": 20.0}],
+    "win_text": "Knot, bite, done. The apprentice is still threading. The seamstresses cheer you.",
+    "lose_text": "The apprentice ties off while you're still hunting for the needle you dropped. You sweep."}
+  },
+  {
+   "id": "pattern_book",
+   "label": "Leaf through the tailor's pattern book from the capital",
+   "hint": "What the rich are wearing this year, and whose orders are in. The tailor knows every secret in a waistband.",
+   "once_per_day": true,
+   "effects": [{"rumour": true}, {"friend": 1}],
+   "text": "\"That one's the alderman's order. Note the size. Note the second order, a size smaller, for someone who is not his wife.\""
+  }
+ ],
+ "thief": {
+  "id": "lift_cloak",
+  "label": "Try on a cloak and keep walking",
+  "hint": "Bold works when the shop is busy. Tailors measure everything, including you.",
+  "chance": {"p": 0.45, "friend_bp": 0, "busy_bp": 1500,
+   "win": [{"steal": 1}],
+   "lose": [{"friend": -45}, {"law": "Theft"}, {"fame": -3}],
+   "win_text": "A swirl of wool and you're in the street. It fits rather well.",
+   "lose_text": "The tailor's shears snip the hem as you go. You trip over it. \"Thief, in MY cloak!\""}
+ },
+ "lord": {
+  "id": "livery_order",
+  "label": "Order livery for your household, on credit",
+  "hint": "The lord's colours on the lord's people, paid at the lord's convenience.",
+  "rank_min": 3,
+  "once_per_day": true,
+  "effects": [{"buff": {"id": "dressed_to_impress", "label": "In your own livery", "hours": 48}}, {"till_take": 0.12}, {"friend": -8}, {"standing": "Threaten"}],
+  "text": "Bolts of your colours are cut while you watch. The tailor writes the bill on a long, long scroll."
+ },
+ "friend": {
+  "id": "turn_coat",
+  "label": "Ask the tailor to turn and refit your coat",
+  "hint": "For a friend: your old coat taken apart, turned and resewn so it looks new.",
+  "min_friend": 50,
+  "once_per_day": true,
+  "effects": [{"buff": {"id": "presentable", "label": "A coat as good as new", "hours": 168}}, {"buff": {"id": "cloaked", "label": "Warm in a refitted coat", "hours": 168}}],
+  "text": "Overnight, by candle. In the morning your coat is the colour it was the day you bought it."
+ },
+ "wealth": [
+  {"price_bp": 9000, "stock_bp": 7000, "drop": ["plain_bolt", "stout_boots"], "add": [{"id": "patched_smock", "words": "a patched second-hand smock", "price": 3, "qty": [3, 8], "use": {"buff": {"id": "clean_linen", "label": "A smock without holes", "hours": 24}}}]},
+  {"price_bp": 10000, "stock_bp": 10000},
+  {"price_bp": 12000, "stock_bp": 12000, "add": [{"id": "dyed_doublet", "words": "a doublet in madder red", "price": 40, "qty": [1, 3], "use": {"buff": {"id": "dressed_to_impress", "label": "A fine red doublet", "hours": 96}}}]},
+  {"price_bp": 14000, "stock_bp": 12000, "drop": ["linen_shirt"], "add": [{"id": "silk_gown", "words": "a gown of figured silk", "price": 160, "qty": [0, 2], "use": {"good": ["luxury", 1], "buff": {"id": "dressed_to_impress", "label": "In figured silk", "hours": 168}}}, {"id": "fur_mantle", "words": "a mantle trimmed with marten", "price": 110, "qty": [0, 2], "use": {"good": ["luxury", 1], "buff": {"id": "cloaked", "label": "A fur-lined mantle", "hours": 240}}}]}
+ ],
+ "culture": {
+  "norse": {"add": [{"id": "fur_hat", "words": "a fox-fur hat with flaps", "price": 12, "qty": [2, 5], "use": {"buff": {"id": "warmed", "label": "A fox-fur hat", "hours": 168}}}], "words": {"greet": ["\"Wool, fur, more wool. Silk is for people who don't have winters.\""]}},
+  "latin": {"drop": ["wool_cloak"], "add": [{"id": "draped_mantle", "words": "a draped mantle with a bordered hem", "price": 30, "qty": [1, 4], "use": {"good": ["cloth", 1], "buff": {"id": "presentable", "label": "Draped in proper style", "hours": 168}}}], "words": {"greet": ["\"The border's width says your rank. Choose carefully — the magistrate counts.\""]}},
+  "fey": {"add": [{"id": "leafsilk_scarf", "words": "a scarf of leaf-silk that changes with the season", "price": 28, "qty": [1, 3], "use": {"buff": {"id": "glamoured", "label": "Leaf-silk scarf", "hours": 168}}}], "words": {"greet": ["\"Spider-thread and moth-wing. Don't ask how I persuade them.\""]}},
+  "hearthfolk": {"price_bp": 9500, "words": {"greet": ["\"Homespun and honest. It'll outlast you, and your children will wear it.\""]}}
+ },
+ "crisis": {
+  "siege": {"price_bp": 14000, "stock_bp": 6000, "drop": ["silk_gown"]},
+  "fire": {"stock_bp": 5000},
+  "plague": {"hours": {"open": 10, "close": 15}},
+  "famine": {"price_bp": 9500, "stock_bp": 13000},
+  "war": {"price_bp": 13000, "stock_bp": 7000},
+  "unrest": {"hours": {"open": 10, "close": 16}}
+ }
+}

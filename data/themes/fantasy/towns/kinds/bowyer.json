@@ -1,0 +1,122 @@
+{
+ "id": "bowyer",
+ "doc": "Staves seasoning in the rafters, goose feathers in sacks, and a butt of straw at the end of the yard. The bowyer and fletcher sell bows, arrows and strings, and run the town's shooting. Buys timber for staves and iron for heads.",
+ "types": ["bowyer", "hunting_lodge"],
+ "frontage": true,
+ "districts": ["craft", "garrison", "market"],
+ "tier_min": "town",
+ "rarity": 0.35,
+ "needs": {"trades_any": ["timber", "trade", "iron"]},
+ "why": "{town} has yew in its woods and a muster that shoots on feast days.",
+ "words": {
+  "noun": "bowyer",
+  "verb": "Visit",
+  "names": ["{owner}'s Bows", "The Yew and Goose", "The Straight Shaft", "{owner}, Bowyer and Fletcher", "The Sign of the Broad Arrow", "The Drawn String"],
+  "greet": ["\"Draw that one. No, all the way. Hm. Try the lighter one.\"", "\"Yew from the hills, hemp from the fens, goose from the green. Best in the county.\"", "\"Butts are open out back if you want to try before you buy.\"", "\"Mind the feathers. They're sorted by wing.\""],
+  "crisis": {
+   "siege": "\"Sheaves of arrows to the walls, twenty-four a sheaf. That's all I'm making.\"",
+   "fire": "\"Lost a year's staves in the fire. A year! You can't hurry yew.\"",
+   "plague": "\"Strings on the hook, coin in the bowl. Shoot on your own.\"",
+   "famine": "\"Folk are buying bows to hunt the lord's deer. I sell bows; the rest isn't my business.\"",
+   "war": "\"Every bow in the county is called to the muster. I've broken ones, if you want to look at them.\"",
+   "unrest": "\"I'm not selling arrows to anyone angry. Are you angry?\""
+  }
+ },
+ "staff": [
+  {"role": "bowyer", "shift": "day", "n": 1},
+  {"role": "fletcher", "shift": "day", "n": [1, 2]},
+  {"role": "stringer", "shift": "day", "n": [0, 1]}
+ ],
+ "hours": {"open": 7, "close": 18},
+ "stock": [
+  {"id": "hunting_bow", "words": "an ash hunting bow", "price": 62, "qty": [1, 3], "use": {"good": ["tools_weapons", 1]}},
+  {"id": "arrow_sheaf", "words": "a sheaf of twenty-four arrows", "price": 14, "qty": [3, 8], "use": {"keep": "arrows"}},
+  {"id": "bowstring", "words": "a waxed hemp bowstring", "price": 3, "qty": [6, 14], "use": {"keep": "bowstring"}},
+  {"id": "bracer", "words": "a leather bracer and tab", "price": 6, "qty": [2, 6], "use": {"buff": {"id": "steady_aim", "label": "Bracer laced, tab on", "hours": 48}}},
+  {"id": "stave_billet", "words": "a seasoned stave billet", "price": 18, "qty": [1, 4], "use": {"good": ["timber", 1]}}
+ ],
+ "buys": ["timber", "iron"],
+ "buy_bp": 9000,
+ "till": [150, 300, 600, 1200],
+ "acts": [
+  {
+   "id": "popinjay",
+   "label": "Shoot at the popinjay (3 copper an arrow)",
+   "hint": "A painted wooden bird on a tall pole. Knock it down and you're Captain of the Popinjay for a day, with the pot.",
+   "cost": 3,
+   "chance": {"p": 0.25, "friend_bp": 0, "busy_bp": 0,
+    "win": [{"coin": 10}, {"fame": 2}, {"buff": {"id": "popinjay_captain", "label": "Captain of the Popinjay", "hours": 24}}],
+    "lose": [],
+    "win_text": "Thwack! The bird spins off the pole in a shower of paint. The fletchers carry you on their shoulders the length of the yard.",
+    "lose_text": "The arrow hisses past the bird's beak. A pigeon on the roof looks at you with contempt."}
+  },
+  {
+   "id": "clout_match",
+   "label": "Challenge the bowyer to a clout match (8 copper stake)",
+   "hint": "Six arrows each at the far mark. Closest total wins both stakes. The bowyer has shot here since boyhood.",
+   "cost": 8,
+   "once_per_day": true,
+   "chance": {"p": 0.35, "friend_bp": 10, "busy_bp": 0,
+    "win": [{"coin": 18}, {"fame": 3}, {"friend": 2}],
+    "lose": [{"friend": 1}],
+    "win_text": "Your last arrow drops on the clout itself. The bowyer stares, then laughs and pays. \"Again tomorrow. I'll win it back.\"",
+    "lose_text": "The bowyer's arrows land like a fistful of seed around the flag. \"Wind's tricky,\" they say kindly."}
+  },
+  {
+   "id": "fletch_arrows",
+   "label": "Fletch arrows by the window for a morning",
+   "hint": "Split the feather, trim it, glue, bind. A sheaf of arrows for your trouble.",
+   "once_per_day": true,
+   "effects": [{"keep": "arrows"}, {"coin": 3}, {"friend": 3}, {"tire": 50.0}],
+   "text": "Three dozen shafts later you can do it without looking. The fletcher gives you a sheaf of your own work and three copper."
+  }
+ ],
+ "thief": {
+  "id": "lift_sheaf",
+  "label": "Lift a sheaf of arrows from the rack",
+  "hint": "The rack is by the door and everybody's watching the butts.",
+  "chance": {"p": 0.5, "friend_bp": 0, "busy_bp": 1500,
+   "win": [{"keep": "arrows"}],
+   "lose": [{"friend": -45}, {"law": "Theft"}, {"fame": -3}],
+   "win_text": "Under the cloak and through the gate. Twenty-four arrows rattle at your hip.",
+   "lose_text": "An arrow thunks into the doorpost beside your ear. \"Put them back. Slowly.\""}
+ },
+ "lord": {
+  "id": "muster_arrows",
+  "label": "Order sheaves for the muster, on the town's tally",
+  "hint": "Every lord's right: the bowyer owes the town arrows. The tally is long and rarely paid.",
+  "rank_min": 3,
+  "once_per_day": true,
+  "effects": [{"keep": "arrows"}, {"till_take": 0.12}, {"friend": -10}, {"standing": "Threaten"}],
+  "text": "Sheaves stacked like firewood on your cart. The bowyer notches the tally stick, very deep."
+ },
+ "friend": {
+  "id": "make_to_measure",
+  "label": "Ask the bowyer to tiller a bow to your draw",
+  "hint": "For a friend: the old stave by the fire, worked to your arm.",
+  "min_friend": 50,
+  "once_per_day": true,
+  "effects": [{"buff": {"id": "steady_aim", "label": "A bow made to your draw", "hours": 168}}, {"keep": "tillered_bow"}, {"debt": 20}],
+  "text": "A week's work done in an evening, by lamplight. \"Pay when you've shot a deer with it.\""
+ },
+ "wealth": [
+  {"price_bp": 9500, "stock_bp": 7000, "drop": ["bracer"], "add": [{"id": "sling", "words": "a plaited sling and a pouch of stones", "price": 3, "qty": [3, 8], "use": {"keep": "sling"}}]},
+  {"price_bp": 10000, "stock_bp": 10000},
+  {"price_bp": 11500, "stock_bp": 12000, "add": [{"id": "war_bow", "words": "a yew war bow of a hundred pounds' draw", "price": 90, "qty": [1, 2], "use": {"good": ["tools_weapons", 1], "buff": {"id": "steady_aim", "label": "A war bow in hand", "hours": 72}}}]},
+  {"price_bp": 13000, "stock_bp": 12000, "drop": ["stave_billet"], "add": [{"id": "crossbow", "words": "a steel-prodded crossbow with a windlass", "price": 140, "qty": [0, 2], "use": {"good": ["tools_weapons", 2]}}, {"id": "peacock_arrows", "words": "a dozen arrows fletched with peacock", "price": 30, "qty": [1, 3], "use": {"keep": "peacock_arrows", "buff": {"id": "steady_aim", "label": "Peacock-fletched arrows", "hours": 48}}}]}
+ ],
+ "culture": {
+  "steppe_riders": {"drop": ["hunting_bow"], "add": [{"id": "horn_bow", "words": "a recurved bow of horn and sinew", "price": 75, "qty": [1, 3], "use": {"good": ["tools_weapons", 1], "buff": {"id": "steady_aim", "label": "A horn bow", "hours": 96}}}], "words": {"greet": ["\"A bow you can shoot from the saddle, backwards, at a gallop. Can you?\""]}},
+  "fey": {"add": [{"id": "whisper_arrows", "words": "arrows fletched with owl feather, silent in flight", "price": 22, "qty": [1, 4], "use": {"keep": "whisper_arrows", "buff": {"id": "silent_shot", "label": "Silent arrows", "hours": 48}}}], "words": {"greet": ["\"The tree gave this stave willingly. Treat it so.\""]}},
+  "anglo": {"words": {"greet": ["\"Every lad over twelve shoots on a Sunday, by law. Good for business.\"", "\"Yew from the hills, hemp from the fens, goose from the green.\""]}},
+  "hedgefolk": {"add": [{"id": "rabbit_snare", "words": "a set of brass rabbit snares", "price": 5, "qty": [2, 6], "use": {"keep": "snares"}}]}
+ },
+ "crisis": {
+  "siege": {"price_bp": 17000, "stock_bp": 5000, "drop": ["hunting_bow", "stave_billet"]},
+  "fire": {"stock_bp": 4000, "drop": ["stave_billet"]},
+  "plague": {"hours": {"open": 9, "close": 14}},
+  "famine": {"price_bp": 12000},
+  "war": {"price_bp": 16000, "stock_bp": 5000},
+  "unrest": {"price_bp": 11000, "hours": {"open": 9, "close": 15}}
+ }
+}

@@ -136,6 +136,9 @@ var _roster: Array = []                 # the place's own roster lines (empty: D
 ## P1 perf (round six): plan_data's result, made on a worker before setup (ValleyWorld's dungeon prefetch); {} = setup
 ## makes it itself, on the calling thread. Used only when it was planned for the same roster as setup's.
 var pre_planned: Dictionary = {}
+## A delve setting's profile (cloud DB difficulty, DelveSettings.profile): {} here leaves every body as it was (the
+## barrow, the wild lairs); a site level's bestiary is handed its journey's setting before setup (DelveWits).
+var delve: Dictionary = {}
 
 
 ## Builds the occupants of `built` (DungeonGrammar.build) on the stand cells of `reach`. `world_base` and `off`
@@ -166,6 +169,8 @@ func setup(built: Dictionary, reach: Dictionary, p_seed: int, p_world_base: Vect
 		_bounds_lo = cell_to_world(Vector3.ZERO) - Vector3.ONE
 		_bounds_hi = cell_to_world(Vector3(vsz)) + Vector3.ONE
 		_vol = vol_v as VoxelVolume
+	if built.has("entrance_pos"):
+		_door_c = Vector3((built["entrance_pos"] as Vector3i) - (built.get("origin", Vector3i.ZERO) as Vector3i))
 	if paths != null and _walls != null:
 		var org: Vector3i = built.get("origin", Vector3i.ZERO)
 		for bk: Dictionary in built.get("blockers", []):
@@ -208,6 +213,7 @@ func summary() -> Dictionary:
 		species = DungeonOccupants.species_of(layout.get("occupants", [])),
 		layout_hash = String(layout.get("layout_hash", "")),
 		arenas = arenas.size(),
+		cramped = cramped,
 		errors = layout.get("errors", []),
 		draw_calls = get_draw_call_estimate(),
 	}
@@ -311,9 +317,9 @@ func _way_to(rec: Dictionary, hero: Vector3) -> Dictionary:
 		return {way = PackedVector3Array(), i = 0, len = INF, t = -INF, to = hero, whole = false, later = true}
 	if old:
 		_ways_sought += 1
-		var pts := paths.way(Vector3(rec.cell), hero)
+		var pts := paths.way(Vector3(rec.cell), hero, _wide(rec))
 		w = {way = pts, i = 0, len = (DungeonPaths.length_of(pts) + (pts[0].distance_to(Vector3(rec.cell)) if not pts.is_empty() else 0.0)) * S, t = sim_time, to = hero,
-			whole = not pts.is_empty() and pts[-1].distance_to(hero) * S < 2.0}
+			whole = not pts.is_empty() and pts[-1].distance_to(hero) * S < 2.0 + float(_wide(rec) - DungeonPaths.TIGHT) * 1.5 * S}
 		rec["way"] = w
 	return w
 
@@ -390,7 +396,13 @@ func _go_round(rec: Dictionary, rows: Array) -> bool:
 		rec["still_t"] = sim_time
 		_face(rec, hw)
 		return true
-	if not walled and paths.walk_clear(me, hero, 0.0 if held or bool(rec.get("round", false)) else short):
+	# Near enough to strike and nothing between them: it strikes, whatever its way was. (On its way round it asked for a clear
+	# floor right into his own place, which a ledge under his feet never gives: it stood before him and never began.)
+	if not walled and me.distance_to(hero) * S <= float(rec.radius) + PLAYER_RADIUS_M + float(rec.reach_m):
+		rec["round"] = false
+		rec.erase("way")
+		return false
+	if not walled and paths.walk_clear(me, hero, 0.0 if held or bool(rec.get("round", false)) else short, _wide(rec)):
 		rec["round"] = false
 		rec.erase("way")
 		return false
@@ -417,15 +429,21 @@ func _along(rec: Dictionary, w: Dictionary, mps: float) -> bool:
 	var me := Vector3(rec.cell)
 	var at := me
 	if not pts.is_empty():
-		w.i = paths.ahead(at, pts, int(w.i))
+		w.i = paths.ahead(at, pts, int(w.i), _wide(rec))
 	while left > 0.01 and not pts.is_empty():
 		if int(w.i) < pts.size() - 1 and at.distance_to(pts[int(w.i)]) < 1.5:
-			w.i = paths.ahead(at, pts, int(w.i) + 1)
+			w.i = paths.ahead(at, pts, int(w.i) + 1, _wide(rec))
 		var to := pts[int(w.i)] - at
 		to.y = 0.0
 		if to.length() < 0.5:
 			break
-		var next := _move_clamped(rec, at, at + to.normalized() * minf(minf(left, STRIDE_CELLS), to.length()))
+		var step := to.normalized() * minf(minf(left, STRIDE_CELLS), to.length())
+		var next := _move_clamped(rec, at, at + step)
+		if next.distance_to(at) < 0.01 and _wide(rec) > DungeonPaths.TIGHT:
+			var own := _wide(rec)                # between two places with room for it there is a corner without: it squeezes by
+			rec["room_c"] = DungeonPaths.TIGHT
+			next = _move_clamped(rec, at, at + step)
+			rec["room_c"] = own
 		if next.distance_to(at) < 0.01:
 			break
 		rec.yaw = atan2(next.x - at.x, next.z - at.z)
@@ -445,7 +463,7 @@ func _search(rec: Dictionary) -> void:
 	if h.is_empty():
 		if Vector3(rec.cell).distance_to(Vector3(rec.home)) * S < 0.5:
 			return
-		h = {way = paths.way(Vector3(rec.cell), Vector3(rec.home)), i = 0, back = true, look = 0.0}
+		h = {way = paths.way(Vector3(rec.cell), Vector3(rec.home), _wide(rec)), i = 0, back = true, look = 0.0}
 		rec["hunt"] = h
 	if not bool(h.back):
 		if _along(rec, h, AI_WALK_MPS * maxf(float(rec.pace), 1.0)):
@@ -556,6 +574,7 @@ func _build_arenas(built: Dictionary, pal: MonsterPalette) -> void:
 
 func _spawn_occupants() -> void:
 	occupants.clear()
+	cramped.clear()
 	var led := {}                             # the first body of a hero-room line leads it, and wears its leader's look
 	for ln: Dictionary in (_roster if not _roster.is_empty() else DungeonOccupants.ROSTER):
 		led[String(ln.species)] = String(ln.get("where", "")) != "hero_room"
@@ -573,7 +592,7 @@ func _spawn_occupants() -> void:
 		var ai := MonsterAI.new(world_seed, int(o.uid), resolved, monster_data)
 		var cell: Vector3i = o.cell
 		if paths != null and paths.graph.get_point_count() > 0 and not paths.room_at(Vector3(cell)):
-			var roomy := paths.graph.get_point_position(paths.graph.get_closest_point(Vector3(cell)))
+			var roomy := paths.roomy(Vector3(cell))
 			if roomy.distance_to(Vector3(cell)) * S < 2.5:
 				cell = Vector3i(roomy)       # set down where it could not take a step: to the nearest place it can
 		var attacks: Array = resolved.get("attacks", [])
@@ -637,7 +656,66 @@ func _spawn_occupants() -> void:
 		_apply_tuning(rec, ai)
 		if String(rec.age) != "" and String(rec.age) != "grown":
 			_apply_age(rec, ai)
+		DelveWits.tune(rec, ai, delve, WAKE_M, LEASH_M)   # cloud DB: the journey's delve setting (no-op when {})
+		_give_room(rec)
 		occupants.append(rec)
+
+
+## Bodies that stand in a place too tight for them: [{id, species, room, wants, has}] (cells of DungeonPaths.width_of).
+var cramped: Array[Dictionary] = []
+var by_width := true                      # tests: false plants the old rule, every body as narrow as a man
+
+## How wide it goes, by its own radius (its figure's `stature`, as large as this one is). It is set down where it has room;
+## where its hall has none within ROOM_NEAR_M, or would shut it in (a narrower one gets nearer to the door of the level by
+## more than SHUT_IN_M), it goes by the most there is, and is named in `cramped`.
+const ROOM_NEAR_M := 2.5
+const SHUT_IN_M := 2.5
+var _door_c := Vector3.INF               # where the level is come into (cells)
+
+func _give_room(rec: Dictionary) -> void:
+	var wants := DungeonPaths.width_of(float(rec.radius))
+	rec["room_c"] = DungeonPaths.TIGHT
+	if not by_width or wants <= DungeonPaths.TIGHT or paths == null or paths.graph.get_point_count() == 0 or bool(rec.lurk):
+		return
+	var w := wants
+	while w > DungeonPaths.TIGHT:
+		var at := Vector3(rec.cell)
+		if not paths.room_at(at, w):
+			at = paths.roomy(at, w)
+		if at.is_finite() and at.distance_to(Vector3(rec.cell)) * S < ROOM_NEAR_M and _gets_out(at, w):
+			rec.cell = at
+			rec.home = at
+			break
+		w -= DungeonPaths.TIGHT
+	rec["room_c"] = w
+	if w < wants:
+		cramped.append({id = String(rec.id), species = String(rec.species), room = String(rec.room_id), wants = wants, has = w})
+
+
+func _gets_out(at: Vector3, w: int) -> bool:
+	if not _door_c.is_finite():
+		return true
+	var free := paths.way(at, _door_c)
+	var own := paths.way(at, _door_c, w)
+	return free.is_empty() or (not own.is_empty() and own[-1].distance_to(_door_c) * S < free[-1].distance_to(_door_c) * S + SHUT_IN_M)
+
+
+## A door, gate or seal of the level has opened: the ways lead on, and whoever is too wide for what lies behind is told apart anew.
+func door_opened(id: String) -> void:
+	if paths == null:
+		return
+	paths.open_door(id)
+	for rec: Dictionary in occupants:
+		if bool(rec.alive) and _wide(rec) > DungeonPaths.TIGHT and not _gets_out(Vector3(rec.cell), _wide(rec)):
+			var was := Vector3(rec.cell)
+			var home := Vector3(rec.home)
+			_give_room(rec)
+			rec.cell = was
+			rec.home = home
+
+
+static func _wide(rec: Dictionary) -> int:
+	return int(rec.get("room_c", DungeonPaths.TIGHT))
 
 
 ## Metres from the middle of a long body to its jaws, of what its figure states; 0 for one about as long as it is wide.
@@ -704,7 +782,7 @@ func _apply_tuning(rec: Dictionary, ai: MonsterAI) -> void:
 
 ## How near this player may come before the body notices him.
 func wake_radius(_rec: Dictionary, _row: Dictionary) -> float:
-	return WAKE_M
+	return float(_rec.get("wake_m", WAKE_M))   # cloud DB: a delve setting's wits
 
 
 ## A species' looks as [name, outfits, coat, two-handed], or none.
@@ -890,7 +968,7 @@ func get_lock_on_candidates(_slot: int = 0, _lockable_only := true) -> Array:
 			"windup_frac": clampf(1.0 - float(rec.hold_t) / _cur_windup(rec), 0.0, 1.0) if winding else 0.0,
 			"windup_sec": _cur_windup(rec),
 			"swing": String(rec.get("side", "")) if winding else "",
-			"heavy": false,
+			"heavy": winding and bool(rec.get("guard_break_blow", false)),   # cloud DB: no guard holds it, shown in the other colour
 			"hostile": true,
 			"aggro": bool(rec.awake),
 			"node": null,
@@ -992,6 +1070,9 @@ func _damage_occupant(rec: Dictionary, raw: float, dtype: String, slot: int, dir
 			arow["active"] = true
 			arow["alive"] = true
 			arow["hp"] = maxf(1.0, float(arow.get("hp", 1.0)))
+	var tk: Variant = rec.get("taken_k", null)        # cloud DB: a boss's ward and known weakness (DbBossLive._taken_k)
+	if tk is Callable and (tk as Callable).is_valid():
+		raw *= float((tk as Callable).call(rec, dtype, slot))
 	var dealt := ai.apply_damage_from_slot(slot, maxf(1.0, raw), dtype)
 	rec.awake = true
 	rec.hurt_by_slot = slot
@@ -1080,7 +1161,7 @@ func _roll_loot(rec: Dictionary, slot: int) -> Dictionary:
 			"Hollowbone Barrow", 300, int(sim_time * 10.0), {
 				"looter_id": 1001 + slot,
 				"looter_name": "player %d" % slot,
-				"found_place": "the Hollowbone Barrow",
+				"found_place": "Hollowbone Barrow",
 			})
 	var entry := {
 		"ok": bool(r.get("ok", false)),
@@ -1160,6 +1241,12 @@ func tick_combat(dt: float, rows: Array, frozen := false) -> Dictionary:
 			rec.seen_t += dt
 			if float(rec.seen_t) > NOTICE_S or int(rec.hurt_by_slot) >= 0:
 				rec.seen_t = -1.0
+		if float(rec.get("rouse_t", -1.0)) >= 0.0:
+			rec.rouse_t = float(rec.rouse_t) + dt
+			if float(rec.rouse_t) > ROUSE_S or int(rec.hurt_by_slot) >= 0:
+				rec.rouse_t = -1.0                        # up, and it knows who it was (a blow in the meantime ends the pause)
+				if int(rec.hurt_by_slot) < 0:
+					rec.hurt_by_slot = int(rec.rouse_slot)
 		if float(rec.hurt_t) >= 0.0:
 			rec.hurt_t += dt
 			if float(rec.hurt_t) > 0.25:
@@ -1236,6 +1323,10 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 	if String(rec.special) != "":
 		_resolve_special(rec, rows, out)    # its wind-up has run: the spit flies, or it drops
 		return false
+	if float(rec.get("rouse_t", -1.0)) >= 0.0:
+		if float(rec.rouse_t) >= ROUSE_TURN_S:
+			_face(rec, _actor_pos(int(rec.rouse_slot), rows, rec))
+		return false
 	var ai: MonsterAI = rec.ai
 	var arena: Dictionary = arenas.get(String(rec.arena), {}) if String(rec.arena) != "" else {}
 	var a_off := Vector3(arena.origin as Vector3i) if not arena.is_empty() else Vector3.ZERO
@@ -1243,6 +1334,7 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 	# MonsterAI measures reach centre to centre; it is shown the near surface of the player's body instead
 	# (player capsule + this body's radius closer), so it closes to contact and strikes from there.
 	var any := false
+	var first_slot := -1
 	var my_w := cell_to_world(rec.cell)
 	for row: Dictionary in rows:
 		var actor := row.get("actor") as RigActor
@@ -1250,12 +1342,20 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 		if actor == null or not is_instance_valid(actor):
 			continue
 		var d := actor.global_position.distance_to(my_w)
-		var noticed := (d <= wake_radius(rec, row) and (bool(rec.awake) or _knows_of(rec, row, actor.global_position))) or (bool(rec.awake) and d <= LEASH_M) or int(rec.hurt_by_slot) == slot
+		var leash := float(rec.get("leash_m", LEASH_M))   # cloud DB: a delve setting's wits; a body called by a cry comes too
+		var noticed := (d <= wake_radius(rec, row) and (bool(rec.awake) or _knows_of(rec, row, actor.global_position))) or (bool(rec.awake) and d <= leash) or int(rec.hurt_by_slot) == slot \
+			or (int(rec.get("called_slot", -1)) == slot and d <= leash + float(rec.get("call_m", 0.0)))
+		if noticed and first_slot < 0:
+			first_slot = slot
 		var active := noticed and not bool(row.get("untouchable", false)) and not actor.is_down()
 		var gap := (PLAYER_RADIUS_M + _girth(rec, actor.global_position) + STAND_OFF_M) / S
 		var pc := world_to_cell(actor.global_position)
 		var flat := Vector3(pc.x - float(rec.cell.x), 0.0, pc.z - float(rec.cell.z))
 		var surf := pc - flat.normalized() * minf(gap, flat.length()) if flat.length() > 0.01 else pc
+		# He stands lower or higher in reach of its arm (in the water below a brink, on a ledge): MonsterAI would count the
+		# height as distance and walk at him for ever.
+		if absf(pc.y - float(rec.cell.y)) > 2.0 and pc.distance_to(Vector3(rec.cell)) * S <= float(rec.radius) + PLAYER_RADIUS_M + float(rec.reach_m):
+			surf.y = float(rec.cell.y)
 		ai.set_actor_slot(slot, surf - a_off, maxf(actor.hp, 0.0), false, active)
 		if actor.vitals != null:    # b-combat-sys: a winded hero is pressed (ai_reactions press_the_winded)
 			(ai.actors_by_slot[slot] as Dictionary)["stamina_frac"] = actor.vitals.stamina / maxf(actor.vitals.max_stamina, 1.0)
@@ -1265,7 +1365,7 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 		any = false
 	if not any:
 		if bool(rec.awake) and rec.has("last_hero") and paths != null:
-			rec["hunt"] = {way = paths.way(Vector3(rec.cell), rec.last_hero), i = 0, back = false, look = 0.0}
+			rec["hunt"] = {way = paths.way(Vector3(rec.cell), rec.last_hero, _wide(rec)), i = 0, back = false, look = 0.0}
 			rec["astray"] = false
 		rec.awake = false
 		rec["lost_t"] = -1.0
@@ -1275,6 +1375,8 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 	if not bool(rec.awake) and not IMPACT_MATERIAL.has(String(rec.species)) and float(rec.seen_t) < 0.0 and int(rec.hurt_by_slot) < 0 \
 			and MonsterLook.clips(String(rec.figure)).has("notice"):
 		rec.seen_t = 0.0                  # it stops, and lets him know it has seen him
+	if not bool(rec.awake) and first_slot >= 0:
+		DelveWits.call_for_help(occupants, rec, first_slot, S, "wake")   # cloud DB: a cry wakes its kin (call_m 0: none)
 	rec.awake = true
 	if float(rec.seen_t) >= 0.0:
 		_face(rec, _nearest_pos(rec, rows))
@@ -1311,6 +1413,10 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 		reactor = arena.get("reactor", null)
 		rec.ai_steps = 0
 		sensed = true
+	var venom := {}                         # slot -> what he had in his blood before this step (a bite that misses adds none)
+	for vs: int in ai.debuffs_by_slot:
+		venom[vs] = int((ai.debuffs_by_slot[vs] as Dictionary).get("venom", 0))
+	rec["venom_was"] = venom
 	var res := ai.step_tick(reactor)
 	var wanted := ai.cell_pos + a_off
 	if is_equal_approx(float(rec.pace), 1.0):
@@ -1318,10 +1424,15 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 	else:
 		_walk(rec, before, wanted)
 	ai.cell_pos = Vector3(rec.cell)        # MonsterAI keeps dungeon cells between steps
-	_apply_venom(ai, rows)
 	var st := String(res.get("state", "idle"))
+	_at_bay(rec, rows, st)
+	if st == "flee" and ai.target_slot >= 0:
+		DelveWits.call_for_help(occupants, rec, ai.target_slot, S, "flee")   # cloud DB: it falls back crying for its kin
 	if st == "telegraph":
 		rec.hold_t = float(rec.windup_s)    # the wind-up the player can read and answer
+		var tell := DelveWits.callout_line(rec)   # cloud DB: a kind setting calls the heavy blow
+		if tell != "":
+			_say("delve_tell", tell)
 		rec["blows"] = int(rec.get("blows", 0)) + 1
 		rec["side"] = OccupantBody.side_of(rec, int(rec.blows))      # bones and goblins cut from a side (&"" the others)
 		rec.swing_n = int(rec.swing_n) + 1
@@ -1336,7 +1447,23 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 		if Vector2(to.x, to.z).length() > 0.5:
 			rec.yaw = atan2(to.x, to.z)
 	_consume_events(rec, rows, out, reactor, a_off)
+	_apply_venom(ai, rows)                 # (after the blow is judged: _consume_events takes back what a miss left)
 	return sensed
+
+
+## A body that flees at the last of its health and gets nowhere for BAY_S with him before it turns and fights for BAY_FIGHT_S.
+const BAY_S := 0.8
+const BAY_M := 3.0
+const BAY_FIGHT_S := 4.0
+
+func _at_bay(rec: Dictionary, rows: Array, st: String) -> void:
+	var me := Vector3(rec.cell)
+	if st != "flee" or (rec.get("bay_at", Vector3.INF) as Vector3).distance_to(me) * S > 0.4:
+		rec["bay_at"] = me
+		rec["bay_t"] = sim_time
+	elif sim_time - float(rec.bay_t) > BAY_S and _nearest_pos(rec, rows).distance_to(cell_to_world(rec.cell)) < BAY_M:
+		(rec.ai as MonsterAI).cornered_steps = int(BAY_FIGHT_S * AI_HZ)
+		rec["bay_t"] = sim_time
 
 
 ## A body quicker or slower than MonsterAI's walk goes its own pace along the same way, in pieces short enough that no
@@ -1378,8 +1505,13 @@ func _nearest_pos(rec: Dictionary, rows: Array) -> Vector3:
 
 
 ## MonsterAI walks straight at its quarry (the near surface of the player's body, so it stops at contact); here
-## the step is kept on the walkable flood, sliding along walls by trying the step turned ±45° and ±90°.
+## the step is kept on the walkable flood, sliding along walls by trying the step turned ±45° and ±90°. A wide body goes
+## only where it has room for its shoulders; one that stands in a tight place (an old save, a shove) may go on to where it
+## has as much or more, and toward the way out.
 func _move_clamped(_rec: Dictionary, from: Vector3, to: Vector3) -> Vector3:
+	var w := _wide(_rec) if paths != null else DungeonPaths.TIGHT
+	var has := paths.room(from, w) if w > DungeonPaths.TIGHT else w
+	var way_out := paths.out_of(from, w) if has < w else Vector3.INF
 	var delta := Vector3(to.x - from.x, 0.0, to.z - from.z)
 	if delta.length() < 0.01:
 		var s0 := _stand_at(from)
@@ -1390,7 +1522,11 @@ func _move_clamped(_rec: Dictionary, from: Vector3, to: Vector3) -> Vector3:
 		var s := _stand_at(cand)
 		if s.x >= 0 and _stand_at(Vector3(s) + Vector3(3, 0, 0)).x >= 0 and _stand_at(Vector3(s) - Vector3(3, 0, 0)).x >= 0 \
 				and _stand_at(Vector3(s) + Vector3(0, 0, 3)).x >= 0 and _stand_at(Vector3(s) - Vector3(0, 0, 3)).x >= 0:
-			return Vector3(cand.x, float(s.y), cand.z)
+			var next := Vector3(cand.x, float(s.y), cand.z)
+			if w > DungeonPaths.TIGHT and not paths.room_at(next, w) and (has >= w or (paths.room(next, w) < has
+					and not (way_out.is_finite() and next.distance_squared_to(way_out) < from.distance_squared_to(way_out)))):
+				continue
+			return next
 	return from
 
 
@@ -1408,11 +1544,15 @@ func _consume_events(rec: Dictionary, rows: Array, out: Dictionary, reactor: Sim
 		match kind:
 			"attack_hit":
 				rec.attack_t = 0.0
-				_token_free_at = sim_time + float(EncounterTuning.species(String(rec.species)).get("pack_gap_s",
-					EncounterTuning.encounter("barrow").get("gap_between_attackers_s", 0.0)))
+				_token_free_at = sim_time + float(rec.get("gap_k", 1.0)) * float(EncounterTuning.species(String(rec.species)).get("pack_gap_s",
+					EncounterTuning.encounter("barrow").get("gap_between_attackers_s", 0.0)))   # cloud DB: gap_k, a setting's wits
 				if actor != null and is_instance_valid(actor):
 					var info := _blow(rec, actor, float(ev.get("dmg", 10.0)), bool(ev.get("guard_break", false)))
 					(out.events as Array).append(info)
+					# MonsterAI poisons whoever it bites at: only fangs that went in do (not a dodged bite, a miss or a guard).
+					var bitten: Dictionary = ai.debuffs_by_slot.get(slot, {})
+					if not bitten.is_empty() and not String(info.get("result", "")) in ["hit", "downed", "killed"]:
+						bitten["venom"] = mini(int(bitten.get("venom", 0)), maxi(0, int((rec.get("venom_was", {}) as Dictionary).get(slot, 0)) - 1))
 					out.player_damage_applied = float(out.player_damage_applied) + float(info.get("hp_lost", 0.0))
 			"exploit_matter_web", "exploit_matter_torch_throw", "exploit_matter_fire_breath":
 				_matter_dirty = true
@@ -1482,17 +1622,29 @@ func _blow(rec: Dictionary, target: RigActor, dmg: float, guard_break := false) 
 		"attacker_id": String(rec.id), "attacker_name": String(rec.display_name), "species": String(rec.species),
 		"hit_pos": hit_pt, "spark_pos": at + Vector3(0.0, h * 0.6, 0.0) + push.normalized() * 0.3 if dist > 0.01 else hit_pt,
 	}
-	if dist > float(rec.reach_m) + _girth(rec, tp) + PLAYER_RADIUS_M + 0.35 or wall_between(Vector3(rec.cell), world_to_cell(tp)):
+	# cloud DB, a boss's named stroke: its own reach, and the line it was committed to (DbBossFight.stroke)
+	var cone := float(rec.get("blow_cone_deg", 0.0))
+	var off_line := cone > 0.0 and dist > 0.01 and absf(angle_difference(float(rec.get("blow_yaw", rec.yaw)), atan2(push.x, push.z))) > deg_to_rad(cone * 0.5)
+	if cone > 0.0:
+		rec.yaw = float(rec.get("blow_yaw", rec.yaw))      # the AI turns to the hero as it strikes: the committed line stands
+	if off_line or dist > float(rec.reach_m) + float(rec.get("blow_reach_add_m", 0.0)) + _girth(rec, tp) + PLAYER_RADIUS_M + 0.35 \
+			or wall_between(Vector3(rec.cell), world_to_cell(tp)):
 		base["result"] = "missed"
 		base["hp_lost"] = 0.0
+		if rec.has("db_boss") and float(rec.recover_s) > 0.0:
+			rec.reel_t = float(rec.recover_s)
+			rec.reel_kind = "recover"
 		enemy_attack_resolved.emit(base)
 		return base
 	var counter := EncounterTuning.counter_mult(target, sim_time - float(rec.get("windup_at", sim_time - float(rec.windup_s))))   # P3: caught mid-swing
-	dmg *= counter
+	dmg *= counter * float(rec.get("deal_k", 1.0))     # cloud DB: a boss's phase and signature blow (DbBossLive)
+	guard_break = guard_break or bool(rec.get("guard_break_blow", false))
 	# P3: a pack species' blow from behind the hero's shoulders (he did not turn to the tell) bites deeper.
 	var behind := dist > 0.01 and target.global_transform.basis.z.dot(-push.normalized()) < 0.0
 	if behind:
 		dmg *= maxf(1.0, float(EncounterTuning.species(String(rec.species)).get("behind_mult", 1.0)))
+	if not guard_break and rec.has("guard_k") and target.fsm != null and target.fsm.state == ActionFSM.State.BLOCK and not behind:
+		dmg *= float(rec.guard_k)                      # cloud DB: a raised guard is an answer to a boss (bosses.json guard_k)
 	var info := {
 		attacker = null, attacker_id = 0, target = target, target_id = target.actor_id, zone = &"torso", bone = &"",
 		point = hit_pt, local_point = target.global_transform.affine_inverse() * hit_pt, zone_gap = 0.0, from = at,
@@ -1517,9 +1669,9 @@ func _blow(rec: Dictionary, target: RigActor, dmg: float, guard_break := false) 
 	(rec.ai as MonsterAI).note_player_defence(int(_slot_by_actor.get(target.actor_id, 0)), String(result))
 	if result == &"parried":
 		rec.hold_t = 0.0
-		rec.reel_t = float(rec.reel_s)          # a parried monster reels: a riposte opening
+		rec.reel_t = float(rec.reel_s) * float(rec.get("parry_reel_k", 1.0))   # a parried monster reels: a riposte opening (longer when the blow asked for it)
 		rec.reel_kind = "staggered"
-	elif result != &"dodged" and result != &"dead" and float(rec.recover_s) > 0.0:
+	elif (result != &"dodged" or rec.has("db_boss")) and result != &"dead" and float(rec.recover_s) > 0.0:   # cloud DB: a boss's blow that finds nobody leaves him open too
 		rec.reel_t = float(rec.recover_s)       # P3: it recovers from its blow (the punish window)
 		rec.reel_kind = "recover"
 	enemy_attack_resolved.emit(base)
@@ -1564,7 +1716,7 @@ func nudge_target(id: String, delta: Vector3) -> void:
 func _token_held_by_other(rec: Dictionary, rows: Array) -> bool:
 	var me := cell_to_world(rec.cell)
 	var t := EncounterTuning.species(String(rec.species))
-	var tokens_fair := maxi(1, int(t.get("pack_tokens", 1)))
+	var tokens_fair := maxi(1, int(t.get("pack_tokens", 1)) + int(rec.get("extra_tokens", 0)))   # cloud DB: a setting's wits
 	var tokens := tokens_fair
 	var reach := 2.2 + float(t.get("lunge_m", 0.0))
 	for row: Dictionary in rows:
@@ -1623,7 +1775,7 @@ func _is_greedy(actor: RigActor, t: Dictionary) -> bool:
 const BEHIND_S := 2.5            # a body holds off behind his back this long at most (a wall may bar the way round him)
 
 func _behind_a_watchful(rec: Dictionary, rows: Array) -> bool:
-	if not bool(EncounterTuning.species(String(rec.species)).get("flank", false)):
+	if not DelveWits.flanks(rec, bool(EncounterTuning.species(String(rec.species)).get("flank", false))):   # cloud DB
 		return false
 	var me := cell_to_world(rec.cell)
 	for row: Dictionary in rows:
@@ -1643,7 +1795,7 @@ func _behind_a_watchful(rec: Dictionary, rows: Array) -> bool:
 ## next blow comes from the edge of his guard.
 func _flank_step(rec: Dictionary, rows: Array) -> void:
 	var t := EncounterTuning.species(String(rec.species))
-	if not bool(t.get("flank", false)):
+	if not DelveWits.flanks(rec, bool(t.get("flank", false))):   # cloud DB: never | the species' data | always
 		_give_ground(rec, rows)
 		return
 	var me := cell_to_world(rec.cell)
@@ -1697,7 +1849,7 @@ func _give_ground(rec: Dictionary, rows: Array) -> void:
 func _try_lunge(rec: Dictionary, rows: Array) -> bool:
 	var t := EncounterTuning.species(String(rec.species))
 	var lunge := float(t.get("lunge_m", 0.0))
-	if lunge <= 0.0 or sim_time < float(rec.get("lunge_cool_at", 0.0)) or String(rec.special) != "":
+	if lunge <= 0.0 or not bool(rec.get("may_lunge", true)) or (rec.ai as MonsterAI).state == &"flee" or sim_time < float(rec.get("lunge_cool_at", 0.0)) or String(rec.special) != "":
 		return false
 	var me := cell_to_world(rec.cell)
 	for row: Dictionary in rows:
@@ -1799,6 +1951,48 @@ func lie_dormant() -> int:
 		(rec.ai as MonsterAI).state = &"idle"
 		n += 1
 	return n
+
+
+# ---- whoever opens a hoard wakes the one who keeps it
+const ROUSE_S := 2.0                  # from the first grating of stone until it may come for the robber: his time to choose
+const ROUSE_TURN_S := 0.7             # it has heard it; now it turns
+const KEEPS_M := 12.0                 # a leader keeps the hoard of its own hall, this near
+
+## `slot` has opened a hoard at `at` for the first time (the caller's to know). Its keeper, if it sleeps: in a site level
+## (`room` given) the boss of that room, else the first body of the pack that lives there; in the barrow the leader near by.
+## `stirring` is sent at once (the sound), then it turns to him, and after ROUSE_S it is awake. Returns its id, "" for nobody.
+func rouse_keeper(slot: int, at: Vector3, room := "") -> String:
+	var best := {}
+	var best_rank := INF
+	for rec: Dictionary in occupants:
+		if not bool(rec.alive) or bool(rec.get("dormant", false)) or bool(rec.get("lurk", false)) or float(rec.get("rouse_t", -1.0)) >= 0.0:
+			continue
+		var off := cell_to_world(rec.cell as Vector3) - at
+		var boss := rec.has("db_boss")
+		if room != "":
+			if String(rec.room_id) != room or not (boss or String(rec.id).ends_with("#0")):
+				continue
+		elif not (boss or bool(rec.get("leads", false))) or off.length() > KEEPS_M or absf(off.y) > 3.0:
+			continue
+		var rank := off.length() - (1000.0 if boss else 0.0)
+		if rank < best_rank:
+			best_rank = rank
+			best = rec
+	if best.is_empty() or bool(best.awake) or int(best.hurt_by_slot) >= 0:
+		return ""                             # nobody, or it is after him already
+	best.rouse_t = 0.0
+	best.rouse_slot = slot
+	stirring.emit(String(best.id), cell_to_world(best.cell as Vector3))
+	return String(best.id)
+
+
+## Where the player in `slot` is; what the body looks at when he is gone.
+func _actor_pos(slot: int, rows: Array, rec: Dictionary) -> Vector3:
+	for row: Dictionary in rows:
+		var actor := row.get("actor") as RigActor
+		if int(row.get("slot", 0)) == slot and actor != null and is_instance_valid(actor):
+			return actor.global_position
+	return _nearest_pos(rec, rows)
 
 
 ## Wakes the dormant bones: they stir for STIR_S (the `stirring` signal, once each), then stand after `delay_s`, at
@@ -2609,7 +2803,7 @@ func _capture_awareness(rec: Dictionary) -> Dictionary:
 	return {
 		"awake": aware,
 		"target_slot": ai.target_slot if aware else -1,
-		"hurt_by_slot": int(rec.hurt_by_slot) if alive else -1,
+		"hurt_by_slot": (int(rec.rouse_slot) if float(rec.get("rouse_t", -1.0)) >= 0.0 else int(rec.hurt_by_slot)) if alive else -1,      # (the hoard is open: it wakes after a load too)
 		"ai_state": st if aware else "idle",
 		"aggro_milli": aggro,
 		"seen": seen,
@@ -2917,9 +3111,12 @@ func _sync_crowds(dt: float) -> void:
 		elif float(rec.seen_t) >= 0.0:
 			clip = "notice"
 			phase = clampf(float(rec.seen_t) / NOTICE_S, 0.0, 1.0)
+		elif float(rec.get("rouse_t", -1.0)) >= ROUSE_TURN_S and crowd.has_clip("notice"):
+			clip = "notice"
+			phase = clampf((float(rec.rouse_t) - ROUSE_TURN_S) / (ROUSE_S - ROUSE_TURN_S), 0.0, 1.0)
 		elif metres > 0.0015:
 			clip = "run" if kit and float(rec.gait_mps) > RUN_MPS and crowd.has_clip("run") else "walk"
-		elif kit and not bool(rec.awake):
+		elif kit and not bool(rec.awake) and float(rec.get("rouse_t", -1.0)) < ROUSE_TURN_S:
 			clip = String(rec.get("doing", "rest" if posmod(int(rec.uid), 3) != 1 else "feed"))
 		# A blow from a side (OccupantBody.side_of): wound up with the body turned and tipped to that side, square to him as it
 		# lands, and carried on past him.

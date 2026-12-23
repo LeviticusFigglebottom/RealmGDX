@@ -343,6 +343,75 @@ static func _pf_write(path: String, _key: String, pf: Dictionary, surfs: Array) 
 		dir.remove(tmp.get_file())
 
 
+## A digest of a prefab as the game uses it, the same whichever path made it: grown fresh, read from the volume
+## cache (both hold an ArrayMesh) or read finished from the prefab cache (surfaces arrays, no mesh). It covers the
+## collision faces, the metadata (key order ignored: the cache writes it sorted) and every surface's glow flag and
+## PF_SLOTS arrays. Slots outside PF_SLOTS (the mesher's tangents) are not kept by the cache and not read by the
+## voxel shader or the chunk merge (VoxelMeshKit.Batch.add_arrays), so they are left out
+## (tests/world/test_craft_cache_roundtrip.gd guards both). `deep` false: each surface's vertex and index counts
+## only, without reading a mesh back (much cheaper; for tests that sign many rounds, like the valley load stress).
+static func prefab_digest(pf: Dictionary, deep := true) -> String:
+	var ctx := HashingContext.new()
+	ctx.start(HashingContext.HASH_SHA256)
+	var col: PackedVector3Array = pf.get("col", PackedVector3Array())
+	ctx.update(("col %d\n" % col.size()).to_utf8_buffer())
+	ctx.update(col.to_byte_array())
+	var meta := {}
+	for k: Variant in pf:
+		if String(k) not in PF_META_SKIP:
+			meta[String(k)] = pf[k]
+	ctx.update(("meta %s\n" % var_to_str(_canon(meta))).to_utf8_buffer())
+	if not deep:
+		var msh: ArrayMesh = pf.get("mesh")
+		if not pf.has("surfaces") and msh != null:
+			for si in msh.get_surface_count():
+				ctx.update(("surface glow=%s v=%d i=%d\n" % [msh.surface_get_name(si) == "glow",
+					msh.surface_get_array_len(si), msh.surface_get_array_index_len(si)]).to_utf8_buffer())
+		else:
+			for sf: Array in pf.get("surfaces", []):
+				var a: Array = sf[0]
+				var av: Variant = a[Mesh.ARRAY_VERTEX]
+				var ai: Variant = a[Mesh.ARRAY_INDEX]
+				ctx.update(("surface glow=%s v=%d i=%d\n" % [bool(sf[1]), (av as PackedVector3Array).size() if av != null
+					else 0, (ai as PackedInt32Array).size() if ai != null else 0]).to_utf8_buffer())
+		return ctx.finish().hex_encode()
+	for sf: Array in prefab_surfaces(pf):
+		var a: Array = sf[0]
+		ctx.update(("surface glow=%s\n" % bool(sf[1])).to_utf8_buffer())
+		for slot: int in PF_SLOTS:
+			var v: Variant = a[slot] if slot < a.size() else null
+			ctx.update(("slot %d %s\n" % [slot, type_string(typeof(v))]).to_utf8_buffer())
+			if v != null:
+				ctx.update(v.to_byte_array())
+	return ctx.finish().hex_encode()
+
+
+## A prefab's surfaces as [[arrays, glow], ...]: its prefab-cache surfaces, else read from its mesh (main thread).
+static func prefab_surfaces(pf: Dictionary) -> Array:
+	if pf.has("surfaces"):
+		return pf["surfaces"]
+	var out: Array = []
+	var msh: ArrayMesh = pf.get("mesh")
+	if msh != null:
+		for si in msh.get_surface_count():
+			out.append([msh.surface_get_arrays(si), msh.surface_get_name(si) == "glow"])
+	return out
+
+
+## Dictionaries with their keys in sorted order, recursively (for digests that must not see key order).
+static func _canon(v: Variant) -> Variant:
+	if v is Array:
+		return (v as Array).map(func(x: Variant) -> Variant: return _canon(x))
+	if not (v is Dictionary):
+		return v
+	var ks: Array = (v as Dictionary).keys()
+	ks.sort_custom(func(a: Variant, b: Variant) -> bool: return String(a) < String(b))
+	var o := {}
+	for k: Variant in ks:
+		o[String(k)] = _canon(v[k])
+	return o
+
+
 static func _pf_supported(v: Variant) -> bool:
 	var which: int = typeof(v)
 	if which == TYPE_NIL or which == TYPE_BOOL or which == TYPE_INT or which == TYPE_FLOAT or which == TYPE_STRING or which == TYPE_STRING_NAME or which == TYPE_VECTOR3 or which == TYPE_VECTOR3I or which == TYPE_VECTOR2 or which == TYPE_COLOR:

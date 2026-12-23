@@ -504,9 +504,9 @@ func _live(sd: int) -> void:
 	var out := lv.player_actor.global_position
 	_ok(not lv._in_dungeon and not ValleyWorld.in_dungeon(out) and Vector2(out.x, out.z).distance_to(mouth) < SettlementEntrances.REACH_M and vw.respawns == 0,
 		"L3 the way out sets him down at that mouth (%.2f m from it, held %d ms, no rescue)" % [Vector2(out.x, out.z).distance_to(mouth), ms2])
-	# Belorgard's portal: in and out there, as before.
-	var portal := vw.world_pos(Vector3(vw.anchors.dungeon_portal))
-	vw.teleport_player(lv.player_actor, portal + Vector3(-1.5, 0.3, 0.0))
+	# The barrow's own mouth: in and out there.
+	var portal: Vector3 = vw.barrow_way_up()["pos"]
+	vw.teleport_player(lv.player_actor, portal)
 	await _held(lv)
 	for _i in 20:
 		await physics_frame
@@ -520,7 +520,7 @@ func _live(sd: int) -> void:
 		await physics_frame
 	var back := lv.player_actor.global_position
 	_ok(was_in and not lv._in_dungeon and Vector2(back.x - portal.x, back.z - portal.z).length() < 3.0,
-		"L4 Belorgard's portal still comes out at the portal (%.2f m from it)" % Vector2(back.x - portal.x, back.z - portal.z).length())
+		"L4 the barrow comes out at its own mouth (%.2f m from it)" % Vector2(back.x - portal.x, back.z - portal.z).length())
 	root.remove_child(lv)
 	lv.queue_free()
 	for _i in 3:

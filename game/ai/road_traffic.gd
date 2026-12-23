@@ -45,6 +45,8 @@ class Group extends RefCounted:
 	var type := ""
 	var dir := 1
 	var slot := 0
+	var solid: StaticBody3D = null     # a cart's own (_stand_solid)
+	var solid_box := AABB()
 	var speed := 1.2
 	var lane := 0.9
 	var phase := 0.0
@@ -60,6 +62,7 @@ class Group extends RefCounted:
 	var yaw := 0.0
 	var moving := true
 	var drawn := false
+	var beasts_fresh := true
 	var fresh := true          # not drawn a moment ago: its people stand where the group is
 	var slow := 1.0            # 1 = full speed, 0 = stopped for a player
 	var s_offset := 0.0        # distance lost to slowing for players
@@ -67,9 +70,8 @@ class Group extends RefCounted:
 	var rigs: Array[CrowdRig] = []
 	var anims: Array[RigAnimator] = []
 	var looks: Array[NpcLook] = []
-	var at := PackedVector2Array()      # where each person is drawn, how they move and which way they face: they walk
-	var vel := PackedVector2Array()     # to their place in the group on their own legs, they are not carried there
-	var face := PackedFloat32Array()
+	var beasts := GroupWalk.new()       # pack mules, each after the one before along the road
+	var walkers := GroupWalk.new()      # each person walks to their place in the group on their own legs
 	var near_last := false
 	var dist := INF
 	var t := 0.0
@@ -584,6 +586,7 @@ func tick(dt: float, players: Array) -> void:
 			var rise := g.pos.y - cart_pos.y
 			var tilt := -atan2(rise, WAGON_BEHIND_M if g.wagon else CART_BEHIND_M)
 			var cb := Basis(Vector3.UP, g.yaw) * Basis(Vector3.RIGHT, clampf(tilt, -0.3, 0.3))
+			_stand_solid(g, Transform3D(cb, cart_pos), players)
 			var first := true
 			for part: Dictionary in (_assemblies["wagon" if g.wagon else "cart"] as Array):
 				var model := String(part["model"])
@@ -608,20 +611,34 @@ func tick(dt: float, players: Array) -> void:
 			var mp := g.pos - fwd * back
 			if g.wagon:
 				mp += right_v * (PAIR_HALF_M if m == 0 else -PAIR_HALF_M)
+			var beast_yaw := g.yaw
+			var rolled := clampf(g.travel - g.mule_at, 0.0, 1.0)
+			var stands := g.slow <= 0.08
+			if not g.is_cart:
+				# A train follows its road: each mule goes where the one before it went, not swung round behind the leader.
+				var rp := road_point(g.road, clampf(g.s - back * g.s_dir, 0.0, float((roads[g.road] as Dictionary)["len"])))
+				var rd := (rp["d"] as Vector2) * g.s_dir
+				var spot := (rp["p"] as Vector2) + Vector2(-rd.y, rd.x) * (g.lane + g.aside)
+				g.beasts.step(m, dt, spot, rd * g.speed * g.slow, atan2(rd.x, rd.y), WALK_MOST, g.beasts_fresh)
+				mp = Vector3(g.beasts.at[m].x, 0.0, g.beasts.at[m].y)
+				beast_yaw = g.beasts.face[m]
+				rolled = g.beasts.travelled[m]
+				stands = g.beasts.speed(m) <= 0.0
 			mp.y = _ground(mp.x, mp.z)
 			# The feet go by the metres the group has rolled; standing when it has stopped for somebody.
 			while g.plays.size() <= m:
 				g.plays.append(CreatureCrowd.Play.new())
 				g.plays[-1].phase = fmod(float(g.plays.size()) * 0.37, 1.0)
 			var crowd := _mule_mm["cart_harness" if g.is_cart else "pack_load"] as CreatureCrowd
-			var rolled := clampf(g.travel - g.mule_at, 0.0, 1.0)
-			crowd.advance(g.plays[m], "walk" if g.slow > 0.08 else "stand", dt, rolled, 0.35)
-			var ahead := mp + fwd * 0.7
-			var behind := mp - fwd * 0.7
+			crowd.advance(g.plays[m], "stand" if stands else "walk", dt, rolled, 0.35)
+			var bf := Vector3(sin(beast_yaw), 0.0, cos(beast_yaw))
+			var ahead := mp + bf * 0.7
+			var behind := mp - bf * 0.7
 			var climb := -atan2(_ground(ahead.x, ahead.z) - _ground(behind.x, behind.z), 1.4)
-			crowd.add(Transform3D(Basis(Vector3.UP, g.yaw) * Basis(Vector3.RIGHT, clampf(climb, -0.3, 0.3)), mp), g.plays[m], (m + g.people) % 2)
+			crowd.add(Transform3D(Basis(Vector3.UP, beast_yaw) * Basis(Vector3.RIGHT, clampf(climb, -0.3, 0.3)), mp), g.plays[m], (m + g.people) % 2)
 			mules += 1
 		g.mule_at = g.travel
+		g.beasts_fresh = false
 	if visuals:
 		for f: String in _veh_mm.keys():
 			var vmi := _veh_mm[f] as MultiMeshInstance3D
@@ -634,6 +651,37 @@ func tick(dt: float, players: Array) -> void:
 	c["drawn_carts"] = carts
 	c["drawn_mules"] = mules
 	counts = c
+
+
+## A cart is solid to whoever walks into it: one box round its body, carried along with it, and only once nobody stands
+## where it is (it closes round nobody).
+func _stand_solid(g: Group, xf: Transform3D, players: Array) -> void:
+	if g.solid == null or not is_instance_valid(g.solid):
+		var model := String(((_assemblies["wagon" if g.wagon else "cart"] as Array)[0] as Dictionary)["model"])
+		g.solid = StaticBody3D.new()
+		g.solid.name = "CartSolid"
+		g.solid.collision_layer = 0
+		g.solid.collision_mask = 0
+		g.solid_box = AABB()
+		for a: AABB in PropSolids.boxes(model):
+			g.solid_box = a if g.solid_box.size == Vector3.ZERO else g.solid_box.merge(a)
+		var cs := CollisionShape3D.new()
+		cs.shape = BoxShape3D.new()
+		(cs.shape as BoxShape3D).size = g.solid_box.size
+		cs.position = g.solid_box.get_center()
+		g.solid.add_child(cs)
+		add_child(g.solid)
+	g.solid.transform = xf
+	var clear := true
+	var reach := g.solid_box.grow(0.34)
+	for p_v: Variant in players:
+		var l := xf.affine_inverse() * (p_v as Vector3)
+		if l.x > reach.position.x and l.x < reach.end.x and l.z > reach.position.z and l.z < reach.end.z:
+			clear = false
+	if clear:
+		g.solid.collision_layer = 1
+	elif g.solid.collision_layer == 1 and g.slow > 0.02:
+		g.solid.collision_layer = 0             # it rolls onto somebody: it lets go of them
 
 
 func _ground(x: float, z: float) -> float:
@@ -702,6 +750,9 @@ func _set_drawn(g: Group, on: bool) -> void:
 		return
 	g.drawn = on
 	g.fresh = true
+	g.beasts_fresh = true
+	if not on and g.solid != null and is_instance_valid(g.solid):
+		g.solid.collision_layer = 0
 	for rig: CrowdRig in g.rigs:
 		rig.visible = on
 
@@ -743,40 +794,31 @@ func _draw_group(g: Group, dt: float, night: bool, shadow: bool) -> void:
 				var poses: Array = (STOP_KINDS[String(stop["kind"])] as Dictionary)["poses"]
 				stop_pose = poses[i % poses.size()]
 			p = p.lerp(sp, blend)
-		if g.at.size() <= i:
-			g.at.append(Vector2(p.x, p.z))
-			g.vel.append(pace)
-			g.face.append(yaw)
-		var here := g.at[i]
-		var to := Vector2(p.x, p.z) - here
-		if to.length() > 8.0 or g.fresh:
-			here = Vector2(p.x, p.z)            # just come into sight, or the group was set elsewhere
-			g.vel[i] = pace
-			g.face[i] = yaw
-		elif dt > 0.0:
-			g.vel[i] = g.vel[i].move_toward((pace + to * 2.5).limit_length(WALK_MOST), 4.0 * dt)
-			here += g.vel[i] * dt
-			var v := g.vel[i]
-			g.face[i] = PathWalk.turn(g.face[i], atan2(v.x, v.y) if v.length() > 0.25 else yaw, dt)
-		g.at[i] = here
-		var walk := g.vel[i].length() if g.vel[i].length() > 0.04 else 0.0
+		g.walkers.step(i, dt, Vector2(p.x, p.z), pace, yaw, WALK_MOST, g.fresh)
+		var here := g.walkers.at[i]
+		var walk := g.walkers.speed(i)
 		p = Vector3(here.x, _ground(here.x, here.y), here.y)
 		rig.position = p
-		rig.rotation.y = g.face[i]
+		rig.rotation.y = g.walkers.face[i]
 		rig.set_casts_shadow(shadow and i == 0)
 		if do_pose:              # (the whole group at one rate)
 			var anim := g.anims[i]
 			anim.speed = walk
-			anim.local_vel = Vector3(g.vel[i].x, 0.0, g.vel[i].y).rotated(Vector3.UP, -g.face[i])
+			anim.local_vel = g.walkers.local_vel(i)
 			anim.on_floor = true
 			var pose := anim.evaluate(pdt)
 			pose = NpcAssembler.apply_posture(pose, g.looks[i], false, 7.0)
 			if stop_pose != &"":
 				ResidentPoses.apply(pose, stop_pose, g.t + float(i) * 1.7, rig.leg_drop_m)
+			elif g.type == "traveller" and i == 0:
+				ResidentPoses.apply(pose, &"sack", g.t)
 			elif g.type == "hunter":
 				ResidentPoses.apply(pose, &"patrol", g.t)
-			elif g.type == "pilgrim" and night:
-				ResidentPoses.apply(pose, &"lantern", g.t)
+			elif g.type == "pilgrim":
+				if i == 0:
+					ResidentPoses.apply(pose, &"staff", anim.phase)
+				if night:
+					ResidentPoses.apply(pose, &"lantern", g.t)
 			rig.set_pose(pose)
 		elif walk > 0.0 and wait < ValleyResidents.LEGS_BEYOND_S:
 			g.anims[i].legs_on(rig, dt)
@@ -845,7 +887,7 @@ func tick_barks(listener_pos: Vector3, listener_forward: Vector3) -> void:
 		var near := g.pos.distance_to(listener_pos) <= 4.0
 		if near and not g.near_last and not g.names.is_empty():
 			if RealmRng.draw_chance(world_seed, g.id, RealmRng.STREAM_CNT_TEXT, int(clock.minute_of_day()), 0, 0.5):
-				var line := gate.pick_road_line(g.names[0], g.type, g.id)
+				var line := gate.pick_road_line(g.names[0], g.type, g.id, g.road, g.s_dir)
 				if line != "":
 					var head: CrowdRig = g.rigs[0] if (g.drawn and not g.rigs.is_empty()) else null
 					gate.say(g.names[0], line, {"speaker_pos": g.pos, "listener_pos": listener_pos, "listener_forward": listener_forward,

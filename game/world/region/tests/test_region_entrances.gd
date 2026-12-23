@@ -179,7 +179,11 @@ func _region_on() -> void:
 			"N1 %s: the mouth is on live ground, level with its pad (%.2f against %.2f)" % [e["id"], vw.ground_y_at(m.x, m.y), float(e["y"])])
 		_ok(not vw.find_children("SiteCollision_%s" % String(e["id"]), "", true, false).is_empty(), "N1 %s: its piece stands (built with its block)" % e["id"])
 		var t := lv.interact_target()
-		_ok(String(t.get("kind", "")) == "dungeon_mouth" and lv.interact_prompt().contains(SettlementEntrances.place_name(lv, e)),
+		# cloud DB: one place, one name: the prompt names the site by its dungeon's title (as the banner does), the
+		# POI's place name only when the slot has no plan
+		var dm: Dictionary = vw.site_dungeons.site_for_slot(int(e["slot"])) if vw.site_dungeons != null else {}
+		var want := SiteDungeonStory.title_name(dm.plan, dm.get("near", {})) if not dm.is_empty() else SettlementEntrances.place_name(lv, e)
+		_ok(String(t.get("kind", "")) == "dungeon_mouth" and lv.interact_prompt().contains(want),
 			"N1 %s: the key's pick is the mouth ('%s')" % [e["id"], lv.interact_prompt()])
 		lv.action_context_interact()
 		await _through_door(lv)
@@ -254,10 +258,10 @@ func _region_off() -> void:
 	_ok(vw != null and vw.region == null, "N3 the valley is up with the region off")
 	if vw == null:
 		return
-	var portal := vw.world_pos(Vector3(vw.anchors.dungeon_portal))
+	var way_up: Vector3 = vw.barrow_way_up()["pos"]
 	_ok(SettlementEntrances.entrances_of(lv).is_empty() and vw.roster_spec(1).is_empty() and vw.ensure_dungeon(1) == null,
 		"N3 no mouths, no roster, no dungeon but the barrow")
-	vw.teleport_player(lv.player_actor, portal + Vector3(-1.5, 0.3, 0.0))
+	vw.teleport_player(lv.player_actor, way_up)
 	await _frames(10)
 	var kinds: Array = lv.interact_candidates().map(func(c: Dictionary) -> String: return String(c["kind"]))
 	_ok(not kinds.has("dungeon_mouth"), "N3 the key's pick has no mouth (%s)" % [kinds])
@@ -265,11 +269,11 @@ func _region_off() -> void:
 	await _frames(10)
 	var inside := lv.player_actor.global_position
 	_ok(lv._in_dungeon and ValleyWorld.dungeon_slot_at(inside) == 0 and inside.distance_to(vw.dungeon_entrance_world()) < 1.0,
-		"N3 Belorgard's portal leads into the barrow, slot 0, as before")
+		"N3 the archway on the hill leads into the barrow, slot 0, as before")
 	lv.action_context_interact()
 	await _frames(10)
 	var out := lv.player_actor.global_position
-	_ok(not lv._in_dungeon and out.distance_to(portal + Vector3(-1.5, 0.3, 0.0)) < 1.0 and (_toast(lv).begins_with("You come back up into ") or _toast(lv) == ""),
+	_ok(not lv._in_dungeon and out.distance_to(way_up) < 1.0 and (_toast(lv).begins_with(String(BarrowEnd.text()["coming_out"])) or _toast(lv) == ""),
 		"N3 and out at the portal, the toast as before ('%s')" % _toast(lv))
 	_ok(vw.get_node_or_null("SettlementEntrances") == null and lv.get_node_or_null(SettlementEntrances.NODE_NAME) == null,
 		"N3 the entrance hook made nothing")

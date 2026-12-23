@@ -1,0 +1,159 @@
+{
+ "id": "theatre",
+ "doc": "A playhouse: a pit for the groundlings, galleries for the gentry, a company of players who need an extra most nights. Afternoon and evening shows. Watching inspires; heckling is a sport; joining in is a risk.",
+ "from": "The Travelling Troupes (game/world/troupes/travelling_troupe_sim.gd, the institutions hub): staging a part to a crowd whose mood moves the takings (audition); a satire of the lord that fills the pit and brings the censor (lampoon); an open-air yard that doubles the crowd and refunds the takings when it rains (open_yard); the ballad sheet stock row.",
+ "types": ["theatre", "anatomy_theatre"],
+ "frontage": true,
+ "districts": ["market", "noble", "docks"],
+ "tier_min": "city",
+ "rarity": 0.3,
+ "needs": {"wealth_min": 1},
+ "why": "{town} is big enough to keep a company of players fed, and rowdy enough to fill the pit every night.",
+ "words": {
+  "noun": "theatre",
+  "verb": "See a play at",
+  "names": ["The Globe of {town}", "The Swan", "{owner}'s Playhouse", "The Rose and Mask", "The Painted Stage", "The Lantern Theatre", "The {owner} Company's House"],
+  "greet": ["\"Pit's a copper, gallery's more, the stage is for the players. Mostly.\"", "\"Tonight: a tragedy with a happy ending. The author's dead, so no complaints.\"", "\"No throwing fruit until the second act. House rules.\"", "\"Need an extra for the battle scene. You look like you can fall over convincingly.\""],
+  "crisis": {
+   "siege": "\"We play to the soldiers off-watch. Comedies only. Nobody wants a tragedy this week.\"",
+   "fire": "\"The tiring-house burned with half the costumes. Tonight's kings wear sacking.\"",
+   "plague": "\"The magistrates closed the playhouses. We rehearse, and we wait.\"",
+   "famine": "\"A play about a feast, and the pit groans at every course. Cheap seats tonight.\"",
+   "war": "\"A history of the old wars, with real swords. The recruiting sergeant buys the front row.\"",
+   "unrest": "\"The last play started a riot. Tonight's is about a nice family and a dog.\""
+  }
+ },
+ "staff": [
+  {"role": "manager", "shift": "evening", "n": 1},
+  {"role": "player", "shift": "evening", "n": [4, 8]},
+  {"role": "musician", "shift": "evening", "n": [1, 3]},
+  {"role": "doorkeeper", "shift": "evening", "n": 1}
+ ],
+ "hours": {"open": 14, "close": 23},
+ "stock": [
+  {"id": "pit_ticket", "words": "standing room in the pit", "price": 2, "qty": [40, 120], "use": {"buff": {"id": "inspired", "label": "Inspired by the play", "hours": 12}}},
+  {"id": "gallery_seat", "words": "a cushioned gallery seat", "price": 8, "qty": [10, 40], "use": {"buff": {"id": "inspired", "label": "Inspired by the play, and comfortable", "hours": 18}}},
+  {"id": "roast_nuts", "words": "a cone of roasted nuts", "price": 1, "qty": [20, 60], "use": {"eat": {"nutrition": 15.0}}},
+  {"id": "bottle_ale", "words": "a bottle of ale", "price": 3, "qty": [20, 60], "use": {"drink": 30.0}},
+  {"id": "playbill", "words": "a printed playbill", "price": 1, "qty": [20, 50], "use": {"keep": "playbill"}},
+  {"id": "ballad_sheet", "words": "a sheet of the company's songs", "price": 2, "qty": [10, 30], "use": {"keep": "ballad_sheet"}}
+ ],
+ "buys": ["cloth", "timber"],
+ "buy_bp": 8500,
+ "till": [100, 260, 550, 1100],
+ "acts": [
+  {
+   "id": "watch_play",
+   "label": "Watch tonight's play from the pit (3 copper)",
+   "hint": "Kings, ghosts, a clown and a sword fight. You leave thinking bigger thoughts than you came in with.",
+   "cost": 3,
+   "once_per_day": true,
+   "effects": [{"buff": {"id": "inspired", "label": "Inspired by the play", "hours": 16}}, {"friend": 1}],
+   "text": "The ghost is terrifying, the clown is filthy, and when the old king dies the whole pit goes quiet. You walk out under the stars feeling capable of anything."
+  },
+  {
+   "id": "heckle",
+   "label": "Heckle the villain",
+   "hint": "Timing is everything. A good line and the whole pit roars and the player has to answer you; a bad one and you get an apple core in the ear.",
+   "once_per_day": true,
+   "chance": {"p": 0.45, "friend_bp": 0, "busy_bp": 1000,
+    "win": [{"fame": 3}, {"buff": {"id": "inspired", "label": "The pit's hero for a night", "hours": 12}}],
+    "lose": [{"fame": -1}, {"friend": -3}],
+    "win_text": "\"Your moustache is the only villain here!\" The pit howls. The player breaks, laughs, and bows to you before going on.",
+    "lose_text": "Your line lands in silence. Then the apple core lands, behind your ear. The doorkeeper suggests you watch quietly."}
+  },
+  {
+   "id": "join_extra",
+   "label": "Join the company as an extra in the battle scene",
+   "hint": "A tin helmet, a wooden sword and one line: \"They come, my lord!\" Fluff it and you are a laughing-stock; nail it and the manager pays and asks you back.",
+   "once_per_day": true,
+   "chance": {"p": 0.5, "friend_bp": 40,
+    "win": [{"coin": 8}, {"fame": 3}, {"friend": 4}, {"buff": {"id": "inspired", "label": "You trod the boards tonight", "hours": 24}}],
+    "lose": [{"fame": -2}, {"friend": -1}, {"tire": 30.0}],
+    "win_text": "\"They come, my lord.\" It rings off the galleries. You die magnificently in the third act and get a round of applause all to yourself.",
+    "lose_text": "\"They lord, my come!\" The pit will be quoting it for a month. You die early, and with relief."}
+  },
+  {
+   "id": "audition",
+   "label": "Audition for the messenger's part tonight",
+   "hint": "Six lines and a death in the fourth act. Read for the manager; win the part and you play it to a full pit, which may take to you or turn on you.",
+   "once_per_day": true,
+   "chance": {"p": 0.45, "friend_bp": 30, "busy_bp": -500,
+    "win": [{"coin": 12}, {"fame": 3}, {"friend": 3}, {"buff": {"id": "inspired", "label": "You held the pit with six lines", "hours": 24}}, {"tire": 60.0}],
+    "lose": [{"fame": -2}, {"friend": -1}, {"tire": 60.0}],
+    "win_text": "The manager gives you the part on the spot. At the fourth act you die so well that the pit calls you back to die again, and the manager pays you for both.",
+    "lose_text": "You win the part and lose the pit. The fourth line will not come, a slow hand-clap starts in the yard, and the prompter reads the rest for you."}
+  },
+  {
+   "id": "lampoon",
+   "label": "Work the puppets in the lampoon of the lord",
+   "hint": "The company's sharpest piece: the lord as a pig in a crown. It fills the pit and empties the purses into the hat, unless the magistrate's clerk is in the gallery.",
+   "once_per_day": true,
+   "chance": {"p": 0.55, "friend_bp": 0, "busy_bp": 1000,
+    "win": [{"coin": 10}, {"fame": 4}, {"friend": 2}],
+    "lose": [{"law": "Lie"}, {"friend": -6}, {"fame": 1}],
+    "win_text": "The pig in the crown bows to the gallery and the pit weeps with laughter. The hat comes back heavy, and you take your share.",
+    "lose_text": "The clerk was in the gallery after all. The watch shuts the booth before the second act and writes your name in the book; the pit, at least, cheers you out."}
+  },
+  {
+   "id": "open_yard",
+   "label": "Take the play out to the inn yard",
+   "hint": "No roof and twice the crowd, so twice the takings. If the rain comes the takings go back into wet hands, and the hire of the yard is lost.",
+   "cost": 4,
+   "once_per_day": true,
+   "chance": {"p": 0.6, "friend_bp": 10,
+    "win": [{"coin": 16}, {"fame": 2}, {"tire": 60.0}],
+    "lose": [{"friend": -2}, {"tire": 60.0}],
+    "win_text": "A dry evening and a packed yard, people on the stable roof and in the hayloft. Your share of the takings is the best the company has seen this year.",
+    "lose_text": "The first drops at the second act, a downpour by the third. Every copper goes back to the crowd, and the company blames you for the weather."}
+  }
+ ],
+ "thief": {
+  "id": "work_pit",
+  "label": "Work the purses in the pit",
+  "hint": "Every eye on the stage, every purse on a belt. Cutpurses are hanged at the playhouse door, as a show.",
+  "chance": {"p": 0.55, "friend_bp": 0, "busy_bp": 1500,
+   "win": [{"coin": 14}],
+   "lose": [{"friend": -40}, {"law": "Pickpocket"}, {"fame": -4}],
+   "win_text": "In the sword fight, when everyone gasps, three purses get lighter. Yours gets heavier.",
+   "lose_text": "\"Cutpurse!\" The groundlings turn on you faster than any actor ever moved. The doorkeeper sits on you until the watch comes."}
+ },
+ "lord": {
+  "id": "command_performance",
+  "label": "Command a play in your honour",
+  "hint": "Your right as lord: the company plays your house's glorious history, at their own cost.",
+  "rank_min": 3,
+  "once_per_day": true,
+  "effects": [{"fame": 4}, {"friend": -6}, {"buff": {"id": "inspired", "label": "Your house's glory, played on stage", "hours": 24}}, {"till_take": 0.1}],
+  "text": "The company rewrites the last act overnight. Your ancestor slays a dragon he certainly never met."
+ },
+ "friend": {
+  "id": "backstage",
+  "label": "Go backstage after the show",
+  "hint": "For friends of the company: wine in the tiring-house, the players unmasked, the gossip of the town.",
+  "min_friend": 50,
+  "once_per_day": true,
+  "effects": [{"drink": 20.0}, {"rumour": true}, {"buff": {"id": "inspired", "label": "Wine with the players", "hours": 18}}],
+  "text": "The king is wiping off his beard, the queen is a boy of fifteen, and everyone knows who is sleeping with whom in the council."
+ },
+ "wealth": [
+  {"price_bp": 8000, "stock_bp": 7000, "drop": ["gallery_seat", "playbill"]},
+  {"price_bp": 10000, "stock_bp": 10000},
+  {"price_bp": 12000, "stock_bp": 12000, "add": [{"id": "lords_box", "words": "a seat in the lords' box", "price": 25, "qty": [2, 6], "use": {"buff": {"id": "inspired", "label": "The play from the lords' box", "hours": 24}}}]},
+  {"price_bp": 14000, "stock_bp": 14000, "drop": ["bottle_ale"], "add": [{"id": "lords_box", "words": "a seat in the lords' box", "price": 25, "qty": [4, 8], "use": {"buff": {"id": "inspired", "label": "The play from the lords' box", "hours": 24}}}, {"id": "sweet_wine", "words": "a cup of sweet wine", "price": 9, "qty": [10, 20], "use": {"drink": 20.0}}]}
+ ],
+ "culture": {
+  "latin": {"price_bp": 11000, "add": [{"id": "mask_hire", "words": "a carnival mask to wear", "price": 6, "qty": [4, 12], "use": {"keep": "carnival_mask"}}], "words": {"greet": ["\"Comedy at the ninth hour, tragedy at dusk. Masks are worn in the stalls tonight.\"", "\"The chorus is twenty strong and the gods come down on a crane. Pay at the arch.\""]}},
+  "norse": {"drop": ["playbill"], "add": [{"id": "saga_night", "words": "a bench at the saga-night", "price": 3, "qty": [20, 60], "use": {"buff": {"id": "inspired", "label": "Inspired by the skald's saga", "hours": 16}}}], "words": {"greet": ["\"Tonight the skald tells of the burning of the great hall. Bring a cushion; it is long.\"", "\"No stage here. A fire, a skald and a hundred people who know every word.\""]}},
+  "fey": {"price_bp": 9000, "words": {"greet": ["\"The players may be people. The audience certainly is not, all of it.\"", "\"Applause is payment. Coin is a courtesy.\""]}},
+  "imperial": {"price_bp": 12000, "add": [{"id": "opera_box", "words": "a seat at the court opera", "price": 30, "qty": [2, 6], "use": {"buff": {"id": "inspired", "label": "Moved by the court opera", "hours": 24}}}], "words": {"greet": ["\"The opera tonight is approved by the censors. Applaud at the marked places.\""]}}
+ },
+ "crisis": {
+  "siege": {"price_bp": 8000, "stock_bp": 7000},
+  "fire": {"stock_bp": 5000, "drop": ["gallery_seat"]},
+  "plague": {"stock_bp": 2000, "hours": {"open": 0, "close": 0, "shut": true}},
+  "famine": {"price_bp": 7000, "drop": ["roast_nuts"]},
+  "war": {"price_bp": 11000},
+  "unrest": {"hours": {"open": 14, "close": 18}}
+ }
+}

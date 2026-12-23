@@ -1895,7 +1895,7 @@ func _blp_finish() -> void:
 ## Verifies Gallows Hill dark-POI sight-line (respecting content.dark_places) from `from_eye`.
 func dark_poi_sightline_status(from_eye: Vector3 = Vector3.INF) -> Dictionary:
 	var enabled := dark_places_enabled()
-	var eye := from_eye if from_eye != Vector3.INF else (vpos(SPAWN_V) + Vector3(0.0, 1.55, 0.0))
+	var eye := from_eye if from_eye != Vector3.INF else door_eye()
 	var cage_w := vpos(gibbet_cage())
 	var vista_present := gibbet_remains != null and is_instance_valid(gibbet_remains) and gibbet_remains.visible
 	var hill_present := gallows_hill_vista != null and is_instance_valid(gallows_hill_vista) and gallows_hill_vista.visible
@@ -1976,12 +1976,22 @@ func _count_region_materials(lo: Vector3i, hi: Vector3i, mat_names: Array) -> in
 	return n
 
 
+## The eye at the inn door (the threshold the player arrived on, SPAWN_V, in tunnel C in line with the gibbet): where
+## OPENING.md section 4 asks the gallows to be seen from. The arrival spot (bubble.spawn_at, ARRIVE_V) is inside the
+## room and is not the door.
+func door_eye() -> Vector3:
+	return vpos(SPAWN_V) + Vector3(0.0, 1.55, 0.0)
+
+
 func verify_arrival_landmarks(slot: int) -> Dictionary:
 	if arrival_director == null or bubble == null or not bubble.players.has(slot):
 		return {"ok": false}
 	var a: RigActor = bubble.players[slot].actor
 	var spawn_p: Vector3 = bubble.spawn_at
-	var dark_info := dark_poi_sightline_status(spawn_p + Vector3(0.0, 1.55, 0.0))
+	# The gibbet is seen from the inn door (OPENING.md section 4: "visible from the inn door"), not from the arrival
+	# spot: since round ten that spot is inside the room, beside the door, and the front wall stands between it and
+	# the cage, so pillar 4 could never be verified (session P). The MatterSim props are still measured from the spawn.
+	var dark_info := dark_poi_sightline_status(door_eye())
 	var props_dict := matter_prop_distances(spawn_p)
 	var props_arr: Array = []
 	for pid: String in ["hearth", "well", "thatch"]:
@@ -3238,6 +3248,9 @@ var _marta_resp: Dictionary = {}
 func _with_room(resp: Dictionary) -> Dictionary:
 	if bool(resp.get("closed", false)) or not is_interior() or int(resp.get("npc", 0)) != int(bubble.store.person_by_key(&"marta")):
 		return resp
+	var v: Variant = FlagonDoor.launcher_of(self).get(&"_parked_valley") if FlagonDoor.launcher_of(self) != null else null
+	if v is LivingValley and is_instance_valid(v):
+		resp = ValleyOrientation.marta_opens(v, resp, bubble.store)
 	_marta_resp = resp
 	var out := resp.duplicate(false)
 	out["menu"] = FlagonRoom.with_row(resp.get("menu", []))
@@ -3252,11 +3265,13 @@ func _room_choice(choice: String) -> void:
 		action_leave_interior(true)
 		return
 	var v: Variant = launcher.get(&"_parked_valley")
-	var sf: ValleySurfaces = (v as LivingValley).session.surfaces if v is LivingValley and is_instance_valid(v) else null
+	var vs: ValleySession = (v as LivingValley).session if v is LivingValley and is_instance_valid(v) else null
+	var sf: ValleySurfaces = vs.surfaces if vs != null else null
 	var jp := InnJourneyPurse.find(self)
 	var minute := int((launcher.get(&"active_interior") as Dictionary).get("minute", 1080)) + interior_elapsed_minutes()
 	panel.show_response(FlagonRoom.answer(_marta_resp, choice, _marta_resp.get("menu", []), sf.room_rate(FlagonRoom.INN_ID) if sf != null else ValleySurfaces.INN_ROOM_RATE,
-		int(jp.readings()["authority"]) if jp != null and jp.is_active() else (sf.coin_of(local_slot) if sf != null else 0), FlagonRoom.wake_at(minute)))
+		int(jp.readings()["authority"]) if jp != null and jp.is_active() else (sf.coin_of(local_slot) if sf != null else 0), FlagonRoom.wake_at(minute),
+		FlagonRoom.refusal(vs, local_slot, minute)))
 
 
 ## `to_room`: he has taken Marta's room: the way out leads through the night (RealmLauncher.leave_interior).

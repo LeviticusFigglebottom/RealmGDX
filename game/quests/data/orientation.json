@@ -6,8 +6,8 @@
   "giver_default": "Marta Quillfeather",
   "offer": {
     "title": "The Road In",
-    "subtitle": "Belorgard, at dusk",
-    "body": "You come to Belorgard as the light goes amber, a stranger with the road still on your boots. Smoke from a dozen chimneys, a lamp lit over the tavern door, and somewhere a dog with firm opinions about newcomers. Would you be shown the valley, or do you know these roads already?",
+    "subtitle": "Belorgard, in the afternoon",
+    "body": "You come to Belorgard with the afternoon half gone, a stranger with the road still on your boots. Smoke from a dozen chimneys, a lamp hung over the tavern door, and somewhere a dog with firm opinions about newcomers. Would you be shown the valley, or do you know these roads already?",
     "begin": "Show me the valley",
     "begin_hint": "A guided first day: the Flagon, the market, Ser Aldric's yard, the crag, a horse of your own and the barrow mouth.",
     "skip": "I know these roads",
@@ -16,8 +16,8 @@
   },
   "offer_ways": {
     "doc": "VISION P2: the card a journey opens with when New Journey already chose how to begin (data/config/experiences.json id): who you are, why you are here, and where to go first, with one plaque to begin. {name} is the hero, {hook} the opening tie. A take-over uses its own summary as the body and offer_takeover's hint for its standing.",
-    "guided": {"title": "The Road In", "body": "You are {name}, and you come to Belorgard as the light goes amber, a stranger with the road still on your boots. {hook}", "act": "Walk in", "hint": "Make for the lamp over the door of the Sunken Flagon. Every step after that is in your journal ({open_journal})."},
-    "sandbox": {"title": "The Open World", "body": "You are {name}, and you come to Belorgard as the light goes amber, with nobody waiting for you and nobody to tell you no. {hook}", "act": "Go my own way", "hint": "The notice board by the market cross pays for work, and the Sunken Flagon has beds and news. {horse}"},
+    "guided": {"title": "The Road In", "body": "You are {name}, and you come to Belorgard with the afternoon half gone, a stranger with the road still on your boots. {hook}", "act": "Walk in", "hint": "Make for the lamp over the door of the Sunken Flagon. Every step after that is in your journal ({open_journal})."},
+    "sandbox": {"title": "The Open World", "body": "You are {name}, and you come to Belorgard with the afternoon half gone, with nobody waiting for you and nobody to tell you no. {hook}", "act": "Go my own way", "hint": "The notice board by the market cross pays for work, and the Sunken Flagon has beds and news. {horse}"},
     "war": {"title": "A Land at War", "body": "You are {name}. You passed the toll-gates of more than one lord to reach Belorgard, and no two flew the same banner. {hook}", "act": "Walk in", "hint": "The notice board hires any sword, and word of the fighting reaches the Sunken Flagon first. {horse}"},
     "takeover": {"title": "Your Place", "body": "{summary} {hook}", "act": "Take up my life", "hint": "{duty}"},
     "takeover_guided": {"title": "Your Place", "body": "{summary} {hook}", "act": "Take up my life", "hint": "{duty} Your first day is set out in your journal ({open_journal})."}
@@ -45,6 +45,26 @@
   },
   "journal_skip_action": "Set the guided road aside",
   "pass_outcome": "The first evening went another way.",
+  "marta_first_words": {
+    "guest": {
+      "default": "Slept well? Good. The stair didn't get you, then. I'm Marta, and you're in the ledger now.",
+      "debt_owed": "Slept well? I should hope so. I looked at you twice last night, and I know that face: twelve crowns you still owe me, and the bed doesn't come off it.",
+      "debt_due": "Slept well? I haven't forgotten the twelve crowns I owe you from the road. Sit, eat, and I'll square the tally.",
+      "kin": "Slept well? I lay awake over it, and I'm sure now: you're my own kin, under my own roof. Sit, and tell me where the road took you.",
+      "mentor": "Slept well? I knew you by your step on the stair. I taught you your trade once, years ago; let me see what you've made of it.",
+      "rival": "Slept well? You would. We crossed paths on the road before, and neither of us came out ahead. Your coin's good here; watch the rest of you.",
+      "heirloom": "Slept well? Then keep your eyes off {item}, guest or no guest. It sits in my hand now. Name your price or try your luck."
+    },
+    "spoken": {
+      "default": "There you are again. What'll it be?",
+      "debt_owed": "There you are again. The twelve crowns are where they were: on my slate.",
+      "debt_due": "There you are again. I still have your twelve crowns in mind, don't think I haven't.",
+      "kin": "There you are again. Kin of mine shouldn't stand about in the doorway.",
+      "mentor": "There you are again. Still remember what I taught you?",
+      "rival": "You again. I said watch your step, and I meant every step.",
+      "heirloom": "There you are again. And no, you can't have {item}."
+    }
+  },
   "room": {
     "ask": "Have you a room for the night?",
     "offer": "Under the eaves. {rate} copper, and I'll have you up at {wake}. Mind the third stair; it has opinions.",
@@ -52,6 +72,8 @@
     "not_now": "Not tonight",
     "not_now_answer": "Suit yourself. It'll keep.",
     "too_poor": "Under the eaves, {rate} copper. You've {have}, love. Come back when your purse is heavier.",
+    "not_yet": "By daylight? I let my rooms from dusk, love. Sit by the fire till then, or come back when the lamps are lit.",
+    "wanted": "The watch is asking after you. No room here until that's settled.",
     "nothing": "none"
   },
   "skip_outcome": "Set aside: you already knew this road.",
@@ -96,7 +118,7 @@
       ]
     },
     "barrow": {
-      "label": "The Sunken Barrow",
+      "label": "Hollowbone Barrow",
       "pos": [
         -14.0,
         136.0
@@ -162,8 +184,8 @@
     "orient.barrow_rubbing": {
       "name": "Rubbing of the barrow's door-stone",
       "doc": "Charcoal on vellum: a spiral, a broken crown, and a word in no tongue anyone in Belorgard can read.",
-      "giver": "the Sunken Barrow",
-      "place": "the Sunken Barrow",
+      "giver": "Hollowbone Barrow",
+      "place": "Hollowbone Barrow",
       "value": 4.0,
       "tags": [
         "lore",
@@ -259,16 +281,17 @@
       "evening": true,
       "place": "flagon",
       "eyebrow": "First evening · Belorgard",
-      "title": "Dusk on the Meadow Road",
+      "title": "Down the Meadow Road",
       "objective": "Reach the door of the Sunken Flagon before full dark.",
+      "objective_after_dark": "Find the door of the Sunken Flagon by its lamp.",
       "giver": "The road",
       "body": {
-        "resident": "Your day's work is done and the light is going amber. Across the green the Sunken Flagon's lamp is already lit, as it is every evening, and Marta will have kept your place by the fire.",
-        "default": "The road brings you in as the light goes amber. Across the green the Sunken Flagon's lamp is already lit. Whatever brought you to this valley, a fire and a bed come first.",
-        "blade": "Your sword-arm aches from the road and your shield has taken the shape of your back. Across the green the Sunken Flagon's lamp is already lit. A fire first; the world can wait until morning.",
-        "bow": "You have counted three hares and a fox since the bridge without once unslinging the bow. Across the green the Sunken Flagon's lamp is already lit, and the smoke from its chimney smells of mutton.",
-        "staff": "The staff is warm under your hand, the way it gets near old places; something in this valley is older than the village. Across the green the Sunken Flagon's lamp is already lit.",
-        "hybrid": "Steel on one hip, a spark in your pocket, and nobody here who knows which you will reach for. Across the green the Sunken Flagon's lamp is already lit."
+        "resident": "Your day's work is done early. Across the green hangs the lamp of the Sunken Flagon, and Marta will have kept your place by the fire.",
+        "default": "The road brings you in with the afternoon half gone. Across the green hangs the lamp of the Sunken Flagon. Whatever brought you to this valley, a fire and a bed come first.",
+        "blade": "Your sword-arm aches from the road and your shield has taken the shape of your back. Across the green hangs the lamp of the Sunken Flagon. A fire first; the world can wait until morning.",
+        "bow": "You have counted three hares and a fox since the bridge without once unslinging the bow. Across the green hangs the lamp of the Sunken Flagon, and the smoke from its chimney smells of mutton.",
+        "staff": "The staff is warm under your hand, the way it gets near old places; something in this valley is older than the village. Across the green hangs the lamp of the Sunken Flagon.",
+        "hybrid": "Steel on one hip, a spark in your pocket, and nobody here who knows which you will reach for. Across the green hangs the lamp of the Sunken Flagon."
       },
       "hint": "Walk ({move}) to the door of the Sunken Flagon, west of the green.",
       "requires": {
@@ -280,7 +303,7 @@
         "at_flagon": "The Flagon's door"
       },
       "done": {
-        "default": "The Flagon's lamp throws your shadow long across the forecourt."
+        "default": "The Flagon's door, at last, and the smell of mutton coming out to meet you."
       },
       "reward": {}
     },
@@ -571,25 +594,25 @@
     {
       "id": "barrow",
       "card": {
-        "default": "North of the crag the Sunken Barrow opens in the hillside, breathing cold air at the warmest noon.",
-        "blade": "North of the crag the Sunken Barrow opens in the hillside. Men in mail went down there once, the songs say.",
-        "bow": "North of the crag the Sunken Barrow opens in the hillside. No birds nest there; a hunter notices that.",
-        "staff": "North of the crag the Sunken Barrow opens in the hillside. It is why your staff has been warm since the bridge.",
-        "hybrid": "North of the crag the Sunken Barrow opens in the hillside. Steel will not help you in there, and fire may not."
+        "default": "North of the crag Hollowbone Barrow opens in the hillside, breathing cold air at the warmest noon.",
+        "blade": "North of the crag Hollowbone Barrow opens in the hillside. Men in mail went down there once, the songs say.",
+        "bow": "North of the crag Hollowbone Barrow opens in the hillside. No birds nest there; a hunter notices that.",
+        "staff": "North of the crag Hollowbone Barrow opens in the hillside. It is why your staff has been warm since the bridge.",
+        "hybrid": "North of the crag Hollowbone Barrow opens in the hillside. Steel will not help you in there, and fire may not."
       },
       "place": "barrow",
-      "eyebrow": "Second day · The Sunken Barrow",
+      "eyebrow": "Second day · Hollowbone Barrow",
       "title": "The Barrow Mouth",
-      "objective": "Ride Bramble north to the mouth of the Sunken Barrow.",
+      "objective": "Ride Bramble north to the mouth of Hollowbone Barrow.",
       "giver": "Ser Aldric of Belorgard",
       "body": {
-        "default": "North of the crag, where the road gives out into heather, the Sunken Barrow opens its mouth in the hillside: a stone archway older than any name in the valley, cold air breathing out of it at the warmest noon. Ride there and see it with your own eyes.",
-        "staff": "North of the crag, where the road gives out into heather, the Sunken Barrow opens its mouth in the hillside. Your staff has been warm since you came over the bridge; this is why. Ride there and see it with your own eyes.",
-        "blade": "North of the crag, where the road gives out into heather, the Sunken Barrow opens its mouth in the hillside: a stone archway older than any name in the valley. Men in mail went down there once, the songs say, and the songs do not say what came back up. Ride there and see it with your own eyes.",
-        "bow": "North of the crag, where the road gives out into heather, the Sunken Barrow opens its mouth in the hillside. No birds nest on the stones and no hare runs the heather near it; a hunter notices that. Ride there and see it with your own eyes.",
-        "hybrid": "North of the crag, where the road gives out into heather, the Sunken Barrow opens its mouth in the hillside: a stone archway older than any name in the valley, cold air breathing out of it at noon. Steel will not help you in there and fire may not. Ride there and look."
+        "default": "North of the crag, where the road gives out into heather, Hollowbone Barrow opens its mouth in the hillside: a stone archway older than any name in the valley, cold air breathing out of it at the warmest noon. Ride there and see it with your own eyes.",
+        "staff": "North of the crag, where the road gives out into heather, Hollowbone Barrow opens its mouth in the hillside. Your staff has been warm since you came over the bridge; this is why. Ride there and see it with your own eyes.",
+        "blade": "North of the crag, where the road gives out into heather, Hollowbone Barrow opens its mouth in the hillside: a stone archway older than any name in the valley. Men in mail went down there once, the songs say, and the songs do not say what came back up. Ride there and see it with your own eyes.",
+        "bow": "North of the crag, where the road gives out into heather, Hollowbone Barrow opens its mouth in the hillside. No birds nest on the stones and no hare runs the heather near it; a hunter notices that. Ride there and see it with your own eyes.",
+        "hybrid": "North of the crag, where the road gives out into heather, Hollowbone Barrow opens its mouth in the hillside: a stone archway older than any name in the valley, cold air breathing out of it at noon. Steel will not help you in there and fire may not. Ride there and look."
       },
-      "hint": "Saddle Bramble and ride north past the crag to the Sunken Barrow's archway.",
+      "hint": "Saddle Bramble and ride north past the crag to the archway of Hollowbone Barrow.",
       "requires": {
         "default": {
           "barrow_reached": 1
@@ -599,7 +622,7 @@
         "barrow_reached": "The barrow mouth, from the saddle"
       },
       "done": {
-        "default": "The archway breathes cold on your face. The valley is open to you now: its roads, its troubles, and whatever waits below."
+        "default": "The archway breathes cold on your face. Behind it a stair goes down, and at its foot a torch is burning. The way is open to you, if you dare: go in and down, and at the end lies Orrin, who held the ford. The rest of the valley is open to you too, its roads and its troubles."
       },
       "reward": {
         "coin_cp": 25,
@@ -611,19 +634,19 @@
     "marta_quillfeather": {
       "welcome": {
         "default": [
-          "Come in out of the dark, then. I'm Marta; this is my Flagon, and that is my ledger, and you are not in it yet."
+          "Come in off the road, then. I'm Marta; this is my Flagon, and that is my ledger, and you are not in it yet."
         ],
         "blade": [
-          "Come in out of the dark. A sword, is it? Hang it by the door. Nobody draws steel under my roof but me, and I only draw ale."
+          "Come in off the road. A sword, is it? Hang it by the door. Nobody draws steel under my roof but me, and I only draw ale."
         ],
         "bow": [
-          "Come in out of the dark. Unstring that before you sit, love. The last archer who didn't is why my good cask has a hole in it."
+          "Come in off the road. Unstring that before you sit, love. The last archer who didn't is why my good cask has a hole in it."
         ],
         "staff": [
-          "Come in out of the dark. A staff-bearer. Mind my thatch with your sparks; the last one cost me a summer."
+          "Come in off the road. A staff-bearer. Mind my thatch with your sparks; the last one cost me a summer."
         ],
         "hybrid": [
-          "Come in out of the dark. A sword and a staff both. Either you're very good or very lost. Sit, and we'll find out which."
+          "Come in off the road. A sword and a staff both. Either you're very good or very lost. Sit, and we'll find out which."
         ]
       },
       "rest": {
@@ -671,7 +694,7 @@
   },
   "drive_lines": {
     "resident": "",
-    "drive.debt": "The debt came with you, as debts do; somebody in this valley knows the sum to the penny.",
+    "drive.debt": "The debt came with you, as debts do; somebody in this valley knows the sum to the last copper.",
     "drive.kin": "Somewhere here is kin you barely know, and the letter in your pack says they need you.",
     "drive.vow": "You made a vow at a graveside. It has brought you this far, and it will want more of you yet.",
     "drive.rival": "An old rival's name has been heard in the wrong mouths here. You came to learn whose.",

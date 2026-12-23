@@ -67,6 +67,47 @@ const HOMESTEAD_PLANS := {
 			{"clay": 10, "iron": 6},
 		],
 	},
+	# lane N home: the three plans the valley's plan board offers on a bought plot (ValleyHomestead). Bills in the
+	# market's own goods (stone, timber, iron), so every stage can be bought at the market or carried in.
+	"plot_cottage": {
+		"name": "Plot Cottage",
+		"bays_x": 3,
+		"bays_z": 2,
+		"culture": &"hearthfolk",
+		"slot_types": ["bed", "hearth", "chest", "workbench"],
+		"stages": [
+			{"stone": 6},
+			{"timber": 8},
+			{"timber": 4, "stone": 2},
+			{"iron": 1},
+		],
+	},
+	"plot_workshop": {
+		"name": "Plot Workshop",
+		"bays_x": 3,
+		"bays_z": 3,
+		"culture": &"forgefolk",
+		"slot_types": ["bed", "hearth", "chest", "workbench"],
+		"stages": [
+			{"stone": 8},
+			{"timber": 10, "iron": 1},
+			{"timber": 4, "stone": 4},
+			{"iron": 2},
+		],
+	},
+	"plot_shopfront": {
+		"name": "Plot Shopfront",
+		"bays_x": 4,
+		"bays_z": 2,
+		"culture": &"hearthfolk",
+		"slot_types": ["bed", "hearth", "chest", "workbench", "shelves"],
+		"stages": [
+			{"stone": 8},
+			{"timber": 12},
+			{"timber": 6, "stone": 2},
+			{"iron": 2},
+		],
+	},
 }
 
 ## Interior furnishings catalogue (bay-snapped slots -> comfort, rest, hearth, craft, storage).
@@ -491,6 +532,32 @@ func open_business(
 	}
 	biz_map[bid] = biz
 	return {"ok": true, "business": biz.duplicate(true)}
+
+
+## lane N home: a shop the player stocks by hand (ValleyHomestead): no wholesale restock from its till and no free
+## opening stock, so it sells only what the player puts on the counter.
+func set_hand_stocked(player_slot: int, business_id: String) -> Dictionary:
+	if not is_valid_slot(player_slot):
+		return {"ok": false, "error": "invalid_slot"}
+	var biz_map: Dictionary = ensure_slot(player_slot)["businesses"]
+	if not biz_map.has(business_id):
+		return {"ok": false, "error": "unknown_business"}
+	var biz: Dictionary = biz_map[business_id]
+	biz["auto_restock"] = false
+	biz["stock_units"] = 0
+	biz["open"] = false
+	return {"ok": true}
+
+
+## lane N home: opens or shuts a business (a shut one has no trading day and pays no upkeep: tick_business_day).
+func set_business_open(player_slot: int, business_id: String, is_open: bool) -> Dictionary:
+	if not is_valid_slot(player_slot):
+		return {"ok": false, "error": "invalid_slot"}
+	var biz_map: Dictionary = ensure_slot(player_slot)["businesses"]
+	if not biz_map.has(business_id):
+		return {"ok": false, "error": "unknown_business"}
+	(biz_map[business_id] as Dictionary)["open"] = is_open
+	return {"ok": true, "open": is_open}
 
 
 func set_business_price(player_slot: int, business_id: String, unit_price_cp: int) -> Dictionary:

@@ -308,7 +308,7 @@ static func _scan(dir: String, re: RegEx, out: Array[String]) -> void:
 
 # ------------------------------------------------------------------ 4 district names
 
-const BEL_NAMES := ["Belorgard Village", "Watchtower Crag & Sunken Barrow", "Deepwood Glade & Standing Stones",
+const BEL_NAMES := ["Belorgard Village", "Watchtower Crag & Hollowbone Barrow", "Deepwood Glade & Standing Stones",
 	"Northern Pine Uplands & Quarry", "West River Bend & Watermill", "East Terraced Farmlands", "Belorgard Valley"]
 
 
