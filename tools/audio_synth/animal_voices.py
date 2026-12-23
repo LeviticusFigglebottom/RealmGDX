@@ -453,6 +453,8 @@ def animal_cue(name: str, buf: np.ndarray, rng: np.random.Generator) -> tuple[fl
         return -2.0, 0.42, 0.14
 
     # ---------------------------------------------------------------- the open country (the beasts of the lands)
+    # AU: hardly any echo of their own. A comb's tail holds the last pitch, so a chirp or a hoot rang on like glass between
+    # its notes; out of doors the place gives the echo (game/audio/world/places_voice.gd).
     if base == "seal_bark":                          # from a rock in the surf: gruff, wet, through a thick neck
         for i in range(2 + var):
             hz = 215 * k * (1.0 + 0.05 * math.sin(i * 2.0))
@@ -494,12 +496,12 @@ def animal_cue(name: str, buf: np.ndarray, rng: np.random.Generator) -> tuple[fl
             add(call(0.13, [(0, hz * 0.86), (0.6, hz * 1.14), (1, hz * 1.02)], [(0, [(760 * k, 300, 1.0), (1750 * k, 420, 0.75), (3000, 700, 0.12)])],
                      HUMP, rng, tilt=4.0, breath=0.05, rough_hz=64.0, rough=0.85, jitter=0.01), at, rng.uniform(0.75, 1.0))
             at += 0.2 + rng.uniform(0.0, 0.05)
-        return -2.6, 0.45, 0.16
-    if base == "toad_trill":                         # one long slow creak, like a door in a cellar
-        hz = 330 * k
-        add(call(1.25 * long_k, [(0, hz * 0.9), (0.4, hz), (1, hz * 0.94)], [(0, [(420, 240, 1.0), (980, 360, 0.55), (2100, 600, 0.12)])],
-                 [(0, 0), (0.2, 0.8), (0.8, 1.0), (1, 0)], rng, tilt=5.0, breath=0.08, rough_hz=21.0 * k, rough=0.92, jitter=0.012))
-        return -2.7, 0.4, 0.15
+        return -2.6, 0.3, 0.05
+    if base == "toad_trill":                         # AU: one clear note cut into forty a second, held as long as the breath lasts
+        hz = 1340 * k                                # (a toad's trill stands at 1.1 to 1.8 kHz; at 330 Hz it was a door)
+        add(call(1.35 * long_k, [(0, hz * 0.94), (0.15, hz), (1, hz * 1.02)], [(0, [(1400, 420, 1.0), (2800, 700, 0.12)])],
+                 [(0, 0), (0.18, 0.75), (0.85, 1.0), (1, 0)], rng, tilt=14.0, breath=0.04, rough_hz=38.0 * k, rough=0.95, jitter=0.006))
+        return -2.7, 0.3, 0.04
     if base == "coyote_yip":                         # yaps that trip over each other, and a howl that breaks
         at = 0.01
         for i in range(3 + var):
@@ -509,7 +511,7 @@ def animal_cue(name: str, buf: np.ndarray, rng: np.random.Generator) -> tuple[fl
                  [(0, [(620, 300, 1.0), (1500, 420, 0.4), (2900, 700, 0.1)]), (0.3, [(980, 340, 1.0), (1900, 500, 0.6), (3100, 800, 0.2)]),
                   (1, [(600, 300, 1.0), (1400, 420, 0.3), (2800, 700, 0.05)])],
                  [(0, 0), (0.12, 1.0), (0.7, 0.85), (1, 0)], rng, tilt=8.0, breath=0.08, shake_hz=7.5, shake=0.02, jitter=0.012), at + 0.04, 1.0)
-        return -2.0, 0.75, 0.3
+        return -2.0, 0.5, 0.09
     if base == "camel_groan":                        # he complains, with water in his throat
         add(call(1.75 * long_k, [(0, 104 * k), (0.3, 138 * k), (0.65, 122 * k), (1, 84 * k)],
                  [(0, [(320, 200, 1.0), (760, 280, 0.35), (2100, 600, 0.08)]), (0.35, [(560, 260, 1.0), (1080, 360, 0.75), (2300, 700, 0.25)]),
@@ -545,7 +547,7 @@ def animal_cue(name: str, buf: np.ndarray, rng: np.random.Generator) -> tuple[fl
     if base == "otter_chirp":                        # one whistles, where are you
         for i in range(1 + var):
             add(_chirp([(0, 2500 * k), (0.45, 3700 * k), (1, 3000 * k)], 0.17, rng), 0.01 + 0.34 * i, 1.0 - 0.12 * i)
-        return -2.7, 0.35, 0.13
+        return -2.7, 0.25, 0.04
     if base == "squirrel_chatter":                   # it scolds from behind the trunk
         at = 0.01
         for i in range(8):
@@ -559,7 +561,7 @@ def animal_cue(name: str, buf: np.ndarray, rng: np.random.Generator) -> tuple[fl
         for i, f in enumerate([1.0, 0.86]):
             add(call(0.38, [(0, 420 * f), (0.3, 560 * f), (1, 470 * f)], [(0, [(900, 300, 1.0), (1750, 420, 0.8), (3100, 800, 0.25)])], HUMP, rng,
                      tilt=4.0, breath=0.12, rough_hz=52.0, rough=0.25), 0.01 + 0.52 * i, 1.0 - 0.15 * i)
-        return -2.2, 0.55, 0.2
+        return -2.2, 0.35, 0.06
     if base == "swan_hiss":
         add(hiss(1.0, 700, 5200, [(0, 0), (0.15, 0.9), (0.6, 1.0), (1, 0)], rng, "pink"))
         add(_grunt(rng, 150, 0.22, 0.5), 0.92, 0.3)
@@ -577,8 +579,8 @@ def animal_cue(name: str, buf: np.ndarray, rng: np.random.Generator) -> tuple[fl
                      breath=0.15), at, 0.5 + 0.13 * i)
             at += 0.27
         add(call(0.95, [(0, 480), (0.25, 860), (0.7, 780), (1, 420)], [(0, [(860, 340, 1.0), (1700, 520, 0.7), (3000, 800, 0.25)])], HUMP, rng,
-                 tilt=5.0, breath=0.15, shake_hz=9.0, shake=0.03, rough_hz=55.0, rough=0.25), at, 1.0)
-        return -1.9, 0.7, 0.28
+                 tilt=3.0, breath=0.42, shake_hz=9.0, shake=0.03, rough_hz=38.0, rough=0.6, jitter=0.03), at, 1.0)      # AU: a howler roars, it does not sing
+        return -1.9, 0.5, 0.09
     if base == "jaguar_saw":                         # a saw in wet wood, in and out
         at = 0.01
         for i in range(6):
@@ -589,29 +591,30 @@ def animal_cue(name: str, buf: np.ndarray, rng: np.random.Generator) -> tuple[fl
         return -2.0, 0.55, 0.2
     if base == "tapir_whistle":                      # so thin, for so much animal
         add(_chirp([(0, 1900), (0.3, 3100), (0.55, 2700), (0.75, 3000), (1, 2000)], 0.75, rng), 0.01, 1.0)
-        return -2.8, 0.5, 0.2
+        return -2.8, 0.3, 0.05
     if base == "gull_cry":
         for i in range(2 + 2 * (var - 1)):
             f = (1.0 - 0.05 * i) * k
             add(call(0.36 if i else 0.62, [(0, 820 * f), (0.25, 1340 * f), (0.7, 1120 * f), (1, 760 * f)],
                      [(0, [(1500, 460, 1.0), (2700, 700, 0.8), (4200, 1000, 0.3)])], HUMP, rng, tilt=2.5, breath=0.14, rough_hz=70.0, rough=0.2),
                 0.01 + (0.7 if i else 0.0) + 0.42 * max(0, i - 1), 1.0 - 0.09 * i)
-        return -2.0, 0.6, 0.2
+        return -2.0, 0.35, 0.06
     if base == "owl_hoot":                           # hoo; and after a breath, hu-hu-hoo
         hz = 345 * k
         for t0, d, a in ([(0.01, 0.62, 0.9), (1.35, 0.12, 0.5), (1.55, 0.12, 0.6), (1.78, 0.85, 1.0)] if var == 1 else [(0.01, 0.7, 1.0), (1.0, 0.7, 0.75)]):
-            add(call(d, [(0, hz * 0.93), (0.2, hz), (0.8, hz * 0.99), (1, hz * 0.9)], [(0, [(400, 260, 1.0), (900, 300, 0.05)])], HUMP, rng, tilt=22.0,
+            add(call(d, [(0, hz * 0.84), (0.3, hz), (0.7, hz * 0.96), (1, hz * 0.78)],      # AU: it swells up and sinks; held level it was a flute
+                     [(0, [(400, 260, 1.0), (900, 300, 0.05)])], HUMP, rng, tilt=22.0,
                      breath=0.05, shake_hz=11.0, shake=0.004, shake_amp=0.15 if d > 0.5 else 0.0), t0, a)
-        return -2.6, 0.8, 0.32
+        return -2.6, 0.5, 0.1
     if base == "hawk_cry":
         add(call(1.05, [(0, 2100), (0.1, 3050), (0.5, 2800), (1, 1850)], [(0, [(2900, 1100, 1.0), (5200, 1500, 0.5)])], [(0, 0), (0.08, 1.0), (0.6, 0.8), (1, 0)],
                  rng, tilt=5.0, breath=0.3, rough_hz=88.0, rough=0.45, jitter=0.012))
-        return -2.2, 0.7, 0.26
+        return -2.2, 0.45, 0.08
     if base == "parrot_squawk":
         for i in range(3):
             add(call(0.24, [(0, 880), (0.2, 1500), (1, 940)], [(0, [(1700, 600, 1.0), (3100, 900, 0.9), (4600, 1200, 0.4)])], SNAP, rng, tilt=2.0,
                      breath=0.3, rough_hz=92.0, rough=0.65, jitter=0.04), 0.01 + 0.31 * i, 1.0 - 0.12 * i)
-        return -2.0, 0.5, 0.18
+        return -2.0, 0.3, 0.05
     if base == "step_shell":                         # a crab goes sideways over stones
         g.scatter_grains(buf, 0.004, 0.16, 9, 2200.0, 6800.0, 0.006, 0.8, rng, sharpness=2.2, spread=0.3)
         return -3.0, 0.08, 0.03

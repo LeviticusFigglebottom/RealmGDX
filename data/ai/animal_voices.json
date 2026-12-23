@@ -351,12 +351,12 @@
     "frog": {
       "reach": 40,
       "mouth_m": 0.03,
-      "idle": {"cue": "frog_croak", "n": 3, "loud": "small", "every_s": [9, 32], "gap_s": 2.5, "when": "any", "caption_m": 20, "caption": "Frogs croak", "db": -13.0}
+      "idle": {"cue": "frog_croak", "n": 3, "loud": "small", "every_s": [9, 32], "gap_s": 2.5, "when": "any", "caption_m": 20, "caption": "Frogs croak", "db": -14.6}
     },
     "toad": {
       "reach": 30,
       "mouth_m": 0.05,
-      "idle": {"cue": "toad_trill", "n": 2, "loud": "small", "every_s": [24, 80], "gap_s": 9, "when": "night", "caption": "A toad creaks in the wet", "db": -14.5}
+      "idle": {"cue": "toad_trill", "n": 2, "loud": "small", "every_s": [24, 80], "gap_s": 9, "when": "night", "caption": "A toad creaks in the wet", "db": -21.2}
     },
     "black_cat": {
       "reach": 18,
@@ -369,7 +369,7 @@
     "coyote": {
       "reach": 150,
       "mouth_m": 0.5,
-      "idle": {"cue": "coyote_yip", "n": 2, "loud": "loud", "every_s": [150, 420], "gap_s": 110, "when": "night", "caption_m": 90, "caption": "Coyotes yap and howl", "db": -4.2},
+      "idle": {"cue": "coyote_yip", "n": 2, "loud": "loud", "every_s": [150, 420], "gap_s": 110, "when": "night", "caption_m": 90, "caption": "Coyotes yap and howl", "db": -6.7},
       "alarm": {"cue": "dog_yelp", "n": 1, "loud": "call", "pitch": 1.12, "gap_s": 8, "reach": 50, "caption": "A coyote yelps", "db": -7.1}
     },
     "camel": {
@@ -408,7 +408,7 @@
     "otter": {
       "reach": 35,
       "mouth_m": 0.2,
-      "idle": {"cue": "otter_chirp", "n": 2, "loud": "small", "every_s": [40, 120], "gap_s": 18, "when": "any", "caption": "An otter whistles to another", "db": -18.0}
+      "idle": {"cue": "otter_chirp", "n": 2, "loud": "small", "every_s": [40, 120], "gap_s": 18, "when": "any", "caption": "An otter whistles to another", "db": -20.4}
     },
     "squirrel": {
       "reach": 30,
@@ -420,7 +420,7 @@
       "mouth_m": 0.9,
       "clips": {"threat": "warn"},
       "warn": {"cue": "swan_hiss", "n": 1, "loud": "call", "reach": 16, "always": true, "caption_m": 16, "again_s": 3.5, "caption": "The swan hisses: her young are near", "db": -8.0},
-      "idle": {"cue": "swan_call", "n": 1, "loud": "call", "every_s": [80, 220], "gap_s": 50, "when": "any", "caption": "A swan calls over the water", "db": -10.3}
+      "idle": {"cue": "swan_call", "n": 1, "loud": "call", "every_s": [80, 220], "gap_s": 50, "when": "any", "caption": "A swan calls over the water", "db": -11.5}
     },
     "hedgehog": {
       "reach": 8,
@@ -430,7 +430,7 @@
     "monkey": {
       "reach": 140,
       "mouth_m": 0.5,
-      "idle": {"cue": "monkey_howl", "n": 1, "loud": "loud", "every_s": [120, 360], "gap_s": 90, "when": "day", "caption_m": 80, "caption": "Monkeys howl from the treetops", "db": -5.6},
+      "idle": {"cue": "monkey_howl", "n": 1, "loud": "loud", "every_s": [120, 360], "gap_s": 90, "when": "day", "caption_m": 80, "caption": "Monkeys howl from the treetops", "db": -6.7},
       "alarm": {"cue": "squirrel_chatter", "n": 1, "loud": "call", "pitch": 0.7, "gap_s": 6, "caption": "Monkeys shriek and are gone", "db": -9.4}
     },
     "jaguar": {
@@ -450,8 +450,8 @@
     "tapir": {
       "reach": 35,
       "mouth_m": 0.7,
-      "idle": {"cue": "tapir_whistle", "n": 1, "loud": "small", "every_s": [60, 180], "gap_s": 40, "when": "any", "caption": "A thin whistle: a tapir", "db": -17.5},
-      "alarm": {"cue": "tapir_whistle", "n": 1, "loud": "call", "pitch": 1.2, "gap_s": 6, "caption": "A tapir whistles and crashes away", "db": -12.5}
+      "idle": {"cue": "tapir_whistle", "n": 1, "loud": "small", "every_s": [60, 180], "gap_s": 40, "when": "any", "caption": "A thin whistle: a tapir", "db": -22.3},
+      "alarm": {"cue": "tapir_whistle", "n": 1, "loud": "call", "pitch": 1.2, "gap_s": 6, "caption": "A tapir whistles and crashes away", "db": -17.3}
     },
     "rat": {
       "reach": 10,
@@ -462,22 +462,22 @@
     "wild_gull": {
       "reach": 110,
       "mouth_m": 0.0,
-      "idle": {"cue": "gull_cry", "n": 2, "loud": "call", "every_s": [10, 45], "gap_s": 5, "when": "day", "caption": "Gulls cry", "db": -10.0}
+      "idle": {"cue": "gull_cry", "n": 2, "loud": "call", "every_s": [10, 45], "gap_s": 5, "when": "day", "caption": "Gulls cry", "db": -11.7}
     },
     "wild_owl": {
       "reach": 110,
       "mouth_m": 0.0,
-      "idle": {"cue": "owl_hoot", "n": 2, "loud": "call", "every_s": [60, 190], "gap_s": 40, "when": "night", "caption_m": 60, "caption": "An owl hoots", "db": -8.8}
+      "idle": {"cue": "owl_hoot", "n": 2, "loud": "call", "every_s": [60, 190], "gap_s": 40, "when": "night", "caption_m": 60, "caption": "An owl hoots", "db": -10.9}
     },
     "wild_kite": {
       "reach": 150,
       "mouth_m": 0.0,
-      "idle": {"cue": "hawk_cry", "n": 1, "loud": "call", "every_s": [45, 150], "gap_s": 35, "when": "day", "caption_m": 70, "caption": "A hawk cries, high up", "db": -13.4}
+      "idle": {"cue": "hawk_cry", "n": 1, "loud": "call", "every_s": [45, 150], "gap_s": 35, "when": "day", "caption_m": 70, "caption": "A hawk cries, high up", "db": -15.8}
     },
     "wild_parrot": {
       "reach": 60,
       "mouth_m": 0.0,
-      "idle": {"cue": "parrot_squawk", "n": 1, "loud": "call", "every_s": [14, 50], "gap_s": 7, "when": "day", "caption": "Parrots squabble", "db": -8.0}
+      "idle": {"cue": "parrot_squawk", "n": 1, "loud": "call", "every_s": [14, 50], "gap_s": 7, "when": "day", "caption": "Parrots squabble", "db": -9.5}
     },
     "wild_heron": {
       "reach": 50,
