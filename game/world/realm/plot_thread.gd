@@ -33,6 +33,7 @@ const TO_H := 21
 const DARK_FROM_H := 21
 const DARK_TO_H := 4
 const STRIKE_H := 2
+const WARNS := 0.35                 # one at court who would tell the ruler of a plot at least so surely comes to warn him
 const WATCH_DAYS := 7               # a ruler who has them watched is told again after this many days
 const KEEP := 16
 const DRAW_COME := 0x504C            # "PL"
@@ -141,7 +142,7 @@ static func warner(people: Array, court: Array) -> Dictionary:
 	if not best.is_empty():
 		return {"person": int(best.person), "name": String(best.name), "role": String(best.role), "repents": true}
 	for c: Dictionary in court:
-		if float(c.get("tell", 0.0)) >= 0.5 and (best.is_empty() or float(c.tell) > float(best.tell)):
+		if float(c.get("tell", 0.0)) >= WARNS and (best.is_empty() or float(c.tell) > float(best.tell)):
 			best = c
 	return {} if best.is_empty() else {"person": int(best.person), "name": String(best.name), "role": String(best.role), "repents": false}
 

@@ -1380,7 +1380,8 @@ PlotApproach plot_approach_odds(const World& w, EntityId actor, EntityId fid, En
     const Faction& f = w.faction(fid);
     const Person& n = w.person(target);
     const Person& r = w.person(f.leader);
-    const fx op_p = FXR(w.opinion(n, actor), 1000), op_r = FXR(w.opinion(n, r.id), 1000);
+    // (a ruler who reads who would tell him: what they think of him counts once)
+    const fx op_p = actor == f.leader ? 0 : FXR(w.opinion(n, actor), 1000), op_r = FXR(w.opinion(n, r.id), 1000);
     const fx st1 = fx_sub(deed_standing(w, actor), FX_ONE);
     auto trf = [&](int t) { return FXR(n.traits[t], 100); };
     fx a = fx_add(F(30, 100), fx_mul(F(15, 100), st1));

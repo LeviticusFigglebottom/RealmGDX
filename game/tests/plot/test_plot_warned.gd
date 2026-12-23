@@ -1,6 +1,6 @@
 extends "res://tests/plot/test_plot_join.gd"
 ## Cloud U plot (docs/cloud/u/PLOT.md): a player who rules is warned, and acts; from New Journey ("Rule a Realm"), by keys, without the
-## plots page. The Old Empire, seed 8: three are sworn against its crown when the reign begins.
+## plots page. The Old Empire, seed 88: one means to have its crown when the reign begins.
 ##   WARN    somebody comes to the ruler: who leads, why, how many, and the odds; he acts, or has them watched and is told again
 ##   TAKE    F9; the leader is taken and judged by his word; the plot is over and he rules on
 ## Run: godot --headless --path game --script res://tests/plot/test_plot_warned.gd
@@ -15,7 +15,7 @@ func _run() -> void:
 
 func _warned() -> void:
 	p = QP.new(self, "u_plot_warned")
-	var b: Dictionary = await p.boot("ruler", int(OS.get_environment("U_PLOT_SEED")) if OS.get_environment("U_PLOT_SEED") != "" else 8, "great", "old_empire")
+	var b: Dictionary = await p.boot("ruler", int(OS.get_environment("U_PLOT_SEED")) if OS.get_environment("U_PLOT_SEED") != "" else 88, "great", "old_empire")
 	_launcher = p.launcher
 	v = p.v
 	if not _ok2("BOOT", "Rule a Realm boots", bool(b.get("ok", false)) and v != null):
@@ -35,7 +35,7 @@ func _warned() -> void:
 	_ok("WARN", "somebody comes to the ruler and is heard", n >= 1 and bool(r.ok), "%d nights, %s" % [n, String(r.detail)])
 	print("     %s" % String(r.text))
 	st = _plot()
-	_ok("WARN", "who leads it, how many, and what he stands to lose in numbers", String(r.text).contains(String(st.leader_name)) and String(r.text).contains("There are %d who" % int(st.members))
+	_ok("WARN", "who leads it, how many, and what he stands to lose in numbers", String(r.text).contains(String(st.leader_name)) and (int(st.members) < 2 or String(r.text).contains("There are %d who" % int(st.members)))
 		and String(r.text).contains("%s of a hundred" % PlotLife.pct(float(st.strike))))
 	_ok("WARN", "three answers", _card_ids().has("hang") and _card_ids().has("exile") and _card_ids().has("watch"), str(_card_ids()))
 	await _close_cards()

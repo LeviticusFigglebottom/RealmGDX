@@ -70,7 +70,7 @@ func _rules() -> void:
 	_ok("RULES", "the plot sends one who lives here before a friend from afar, its leader last, the player never", int(PlotThread.speaker([lead, friend, here, me], 5).person) == 2
 		and int(PlotThread.speaker([lead, friend, me], 5).person) == 3 and int(PlotThread.speaker([lead], 5).person) == 1 and PlotThread.speaker([me], 5).is_empty())
 	_ok("RULES", "a ruler is warned by the plotter who thinks least ill of him", int(PlotThread.warner([lead, here, friend], []).person) == 3 and bool(PlotThread.warner([lead, here, friend], []).repents))
-	var court := [{"person": 8, "name": "C", "role": "official", "tell": 0.4}, {"person": 9, "name": "D", "role": "official", "tell": 0.7}]
+	var court := [{"person": 8, "name": "C", "role": "official", "tell": 0.3}, {"person": 9, "name": "D", "role": "official", "tell": 0.7}]
 	_ok("RULES", "else by one at court who would tell him; by nobody when nobody would", int(PlotThread.warner([lead, here], court).person) == 9 and PlotThread.warner([lead, here], court.slice(0, 1)).is_empty())
 	var rows := [{"person": 1, "ok": true, "kin": true, "accept": 1.0, "tell": 1.0}, {"person": 2, "ok": true, "accept": 0.5, "tell": 0.0}, {"person": 3, "ok": true, "accept": 0.55, "tell": 0.9}, {"person": 4, "ok": false, "accept": 1.0, "tell": 0.0}]
 	_ok("RULES", "whom to win: the likeliest yes for the least danger, not the ruler's kin, nobody twice", int(PlotThread.pick_target(rows, []).person) == 2 and int(PlotThread.pick_target(rows, [2]).person) == 3 and PlotThread.pick_target(rows, [2, 3]).is_empty())

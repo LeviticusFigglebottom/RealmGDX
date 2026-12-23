@@ -1747,7 +1747,8 @@ Array Chronicle::plot_targets(int64_t actor_id, int64_t action, int64_t amount_c
     w.each_faction_living(fid, [&](const chr::Person& n) {
         if (a == chr::PA_BACK ? !chr::plot_claimant_ok(w, fid, n.id) : !chr::plot_win_target_ok(w, fid, (chr::EntityId)actor_id, n.id)) return;
         if (a != chr::PA_BACK && !(n.flags & chr::PF_NOTABLE) && !n.office) return;
-        rows.push_back({chr::plot_approach_odds(w, (chr::EntityId)actor_id, fid, n.id, a, amount_cp).accept, n.id});
+        const chr::PlotApproach o = chr::plot_approach_odds(w, (chr::EntityId)actor_id, fid, n.id, a, amount_cp);
+        rows.push_back({w.faction(fid).leader == (chr::EntityId)actor_id ? o.tell : o.accept, n.id});      // a ruler asks who would tell him
     });
     std::sort(rows.begin(), rows.end(), [](const auto& x, const auto& y) { return x.first != y.first ? x.first > y.first : x.second < y.second; });
     for (size_t i = 0; i < rows.size() && i < 64; ++i) {
