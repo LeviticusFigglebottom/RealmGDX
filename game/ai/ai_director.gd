@@ -159,6 +159,20 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 	_bind_sound_clock(true)
 
 
+var _season_wait := 0.0
+
+
+## The weather the region fauna shows in: the live sim's state and wind (one sim per world today).
+func _fauna_weather() -> Dictionary:
+	var ses: Variant = valley.get(&"session") if valley != null and is_instance_valid(valley) else null
+	var ws: Variant = (ses as Object).get(&"weather_sim") if ses is Object and is_instance_valid(ses) else null
+	if not (ws is Object and is_instance_valid(ws)):
+		return {}
+	var az := deg_to_rad(float((ws as Object).get(&"wind_azimuth_deg")))
+	return {"state": String((ws as Object).get(&"weather_state")), "wind": Vector2(-sin(az), cos(az)), "season": int((ws as Object).get(&"season_index")),
+		"season_t": float(posmod(int((ws as Object).get(&"day")), 90)) / 90.0 if bool((ws as Object).get(&"knob_seasons")) else 0.5}      # WeatherClimateSim.DAYS_PER_SEASON
+
+
 ## The barrow's beasts (the valley world's DungeonBestiary, when it has one), for their fight calls.
 func _barrow_fighters() -> Array:
 	if wild != null and not wild.lairs.is_empty():
@@ -298,6 +312,7 @@ func teardown() -> void:
 
 
 func _exit_tree() -> void:
+	MonsterLook.season = -1
 	teardown()
 
 
@@ -372,6 +387,10 @@ func tick(dt: float, in_dungeon: bool = false) -> void:
 		wildlife.tick(dt, threats)
 	if wild != null:
 		wild.hour = clock.hour_f() if clock != null else 12.0
+		_season_wait -= dt
+		if _season_wait <= 0.0:
+			_season_wait = 5.0
+			wild.turn_of_year(int(_fauna_weather().get("season", -1)))
 		wild.tick(dt, pts)
 	if yard != null:
 		yard.tick(dt, threats)
