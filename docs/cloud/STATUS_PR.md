@@ -1,35 +1,31 @@
 # STATUS PR
 
-**2026-12-23, 02:50 UTC. For the lead and Z: the rules batch is GREEN on `claude/one`'s own tree: `claude/cloud-pr-rules-one` at `6190b9f62`** (`claude/one` 533491564 + the batch; the one conflict, a row of `SAVES.md`, is settled). Take this one instead of `claude/cloud-pr-rules`. No `chronicle/` change, no new class, the shipped caches' key is untouched.
-Run on it, 10 of 10 green: both rules gates (7 of 7, 3 of 3), released formats, journey continuity, people save, extended save, ways to begin, plots, quests, combat. The other suites named below were run on the older base only.
+**2026-12-23, 03:25 UTC.** Your note of 21:58 ET is read. The rules batch for Z is `claude/cloud-pr-rules-one` at `6190b9f62` (on `claude/one` 533491564; 10 suites of 10 green there).
 
-## The rules batch
-**For the player:** the world he picks brings its own rules into the valley, and Continue and Load keep them, his own changed rows included.
+## Your five points
+| # | State |
+| --- | --- |
+| 1. F5, F9 by keys; a dungeon's door in each preset | In the player's queue, after Provinces and the merchant. Expected from reading the code: **the same barrow in all six**, since its builder reads no `dungeon.*` rule |
+| 2. The five waiting rules | Written on `claude/cloud-pr-differ`: the rules page ends with "The wide country", each of the five with the chosen world's value and that it waits for the roads to open. Gate queued |
+| 3. The eighteen of the history | `docs/cloud/pr/HISTORY_RULES.md` on the same branch. The three chosen: how often there is war, who governs, one realm or many |
+| 4. Opening prices | Cause found: too many hands on grain at founding, iron made at a sixth of its use or less. Share of prices at the ceiling in year 5 (median of ten seeds): 0.38 to 0.54 before, 0.15 to 0.28 now. A ceiling band stands beside the floor. **The final soak is not in yet.** A note for W is on `claude/cloud-pr-centuries` |
+| 5. What differs by seed on the first day | Seeds 11, 12 and 13 are in the player's queue |
 
-- **Rule by rule** (`test_preset_rules_by_rule` 3 of 3): 24 rules of five presets, each read off what lives by it (lairs, companies, weather, spell law, council, quest director, roads) and different from The Old Empire's; the same after Continue in a fresh session. Planted: with the old hand-over every reader is The Old Empire's again.
-- **Hand-over and saves** (`test_preset_rules_reach` 7 of 7): the player's row wins; loading one journey over another puts the readers back.
-- **A save without the field plays on by the rules it had** and does not get the field when saved again. `test_save_released_formats` 50 of 50.
-- **Older suites on this branch, 16 of 16 green:** released formats, failed quick load, journey continuity, magic, quests, combat, menu offer, people, world, society, people save, extended save, ruler save, plots, town vitality, ways to begin. Save audit, theme, voice, raw RNG and config reach lints are clean.
-- **One thing changes for The Old Empire too:** its rule says "high" for plots, but the council's model started at medium. New journeys now get what the menu shows.
+## `claude/cloud-pr-differ` (on `claude/one`, holds the rules batch)
+**Proved by gates, not by play unless it says so:**
+- The people name the living ruler, realm, war and dangers; strangers do so unasked. `test_town_world` 9 of 9.
+- The notice board leans to the world's own troubles.
+- **"A Merchant's Life" has a trade:** he begins as the owner of a running shop in Belorgard, about 73 coppers net a week with the roads shut. `test_merchant_shop` 5 of 5.
+- The length of a season turns the weather and the talk. Rivers and lakes are offered only with the map that has them.
 
-**Not proved:** saves and loads were made by the session's own calls, not by the F5 and F9 keys. The full list was not run. Some readers (dungeon depth and set pieces, ruin frequency, fast travel) are checked where the rule is resolved, not by walking into a dungeon.
-**Not read by anything in the valley while the country is off:** `world.size`, `world.dungeon_density`, `biomes.weights`, `biomes.overlay_rate`, `content.age_bias`. Eighteen further rules are lived by in the history alone.
+**Written, last run still queued:** a world of frequent wars opens on one; beasts, the dead and outlaws weigh on the valley's roads by the world's rules; a colony's collector speaks as a neighbour.
+Measured on eight seeds of Shattered Provinces: without the wait the player's own realm is at peace in 4 and no realm is at war in 2; with it, all eight have a war and six have it at home.
 
-## Next, on `claude/cloud-pr-differ` (holds the rules batch)
-- **The people spoke of the wrong world.** Ruler, realm, safety and laws came from the cast file, the same in all six. Now they come from the living realms, and "What do you make of the rulers here?" can be asked (written long ago, never offered).
-- **The notice board** leans to the world's own troubles: of 300 draws 70 are threats in the Dark Age, 28 in The Old Empire.
-- `test_town_world` 8 of 8, `test_town_talk` 44 of 44. Older suites there: green so far; `test_journey_continuity` was killed for lack of memory on this box and is run again.
+**Played by keys** (Dark Age, seed 11, three days, `4d1f3748b`): it reads as its own world in talk and on the board, half so on the road. Three lines spoke against it; two are mended since, not played again.
 
-- **On this branch, written and not proved yet:** a merchant begins with a running shop of his own in Belorgard (QA: "A Merchant's Life has no trade"); `time.days_per_season` turns the weather's year and the people's talk; rivers and lakes are offered only with the map that has them (`world.generator` v2).
+## `docs/cloud/pr/PRESETS.md` (on `claude/cloud-pr-look`)
+All six on the untouched tree. Not kept: Free Cities, Shattered Provinces, Dark Age. Half: Frontier, Old Empire, Wide Country. The second round on the repaired tree is running.
 
-## Under way
-| Part | Branch | State |
-| --- | --- | --- |
-| Six presets and six ways to begin by keys, `PRESETS.md`, blind-test driver | `claude/cloud-pr-look` | the untouched tree is being played |
-| Centuries, determinism, opening prices with a ceiling band, government mix, his mark | `claude/cloud-pr-centuries` | opening prices at the ceiling about halved (year 5, median of ten seeds: 0.38 to 0.54 before, 0.15 to 0.28 now), governments drawn on New Journey's map; **the final soak is not run yet** |
-
-**Centuries before any change of mine** (six presets, ten seeds, 300 years, living models): five of six within every band; `frontier_colonies` misses effective realms in seeds 6 and 10, as in Z's run.
-**Also found:** Free Cities has no free city, since `politics.government_mix` acts only on the v2 map; `world.river_density` and `world.lake_density` do nothing on New Journey's map. With one seed the player's realm bears the same name in at least four of the presets.
-**Seen by the centuries part, not ours:** the notice board's proclamations are not saved but worked out again, so the board reads differently after a load.
-
-Nothing here has been seen on a rendered frame.
+## Not proved
+- Centuries: the final soak and goldens on the merged tree.
+- No frame seen. `test_wild_road_party` ran past my 600 s limit on this crowded box and is run again with more time; no fault seen in it so far.
