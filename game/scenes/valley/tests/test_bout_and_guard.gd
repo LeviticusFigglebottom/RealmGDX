@@ -87,7 +87,13 @@ func _bouts() -> void:
 	var gap := ce._flat_dist(_aldric()["pos"], a.global_position)
 	await _phys(20)                       # (the beat of the last blow holds both of them first)
 	_ok("BT1", not bool(_aldric()["spar_active"]) and String(_aldric()["state"]) == "parted", "the bout is over with him on the ground (Aldric: %s)" % _aldric()["state"])
-	_ok("BT1", lv.interact_prompt() != "" and lv.hud.prompt_text() == "", "no prompt on the screen while he lies there (standing it were: %s)" % lv.interact_prompt())
+	# (the last blow may throw him out of earshot: he is laid beside him, so that the prompt is wanting for the right reason)
+	print("     the last blow left them %.1f m apart" % ce._flat_dist(_aldric()["pos"], a.global_position))
+	var lay := a.global_position
+	lv.world.teleport_player(a, (_aldric()["pos"] as Vector3) + Vector3(0.0, 0.2, 1.7))
+	await _phys(5)
+	_ok("BT1", a.is_down() and lv.interact_prompt() != "" and lv.hud.prompt_text() == "", "no prompt on the screen while he lies there (standing it were: %s; %.1f m off)" % [lv.interact_prompt(), ce._flat_dist(_aldric()["pos"], a.global_position)])
+	lv.world.teleport_player(a, lay)
 	lv.action_context_interact()
 	ce.start_sparring_duel()
 	_ok("BT1", not bool(_aldric()["spar_active"]) and not (_aldric()["actor"] as RigActor).anim.ready, "no new bout can be asked for from the ground, and his blade hangs")
@@ -95,9 +101,10 @@ func _bouts() -> void:
 	var gap2 := ce._flat_dist(_aldric()["pos"], a.global_position)
 	_ok("BT1", gap2 > gap + 0.8, "Aldric steps back from him, %.1f m to %.1f" % [gap, gap2])
 	await _phys(90)
-	_ok("BT1", lv.hud.prompt_text() != "", "and up again he reads it (%s)" % lv.hud.prompt_text())
 	_ok("BT1", not a.is_down() and a.vitals.hp >= a.vitals.max_hp - 0.5, "he is up again, health %.0f" % a.vitals.hp)
 	lv.world.teleport_player(a, (_aldric()["pos"] as Vector3) + Vector3(0.0, 0.2, 1.7))
+	await _phys(30)
+	_ok("BT1", lv.hud.prompt_text() != "", "and up again beside him he reads it (%s)" % lv.hud.prompt_text())
 	var least := a.vitals.hp
 	var swung := false
 	for i in 60 * 30:
