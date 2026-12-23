@@ -13,6 +13,7 @@ extends SceneTree
 ##   SJ7  the bridge: the old company's oath (sellsword only) settles the collector; at the Flagon the player speaks
 ##        both names: the ending settles the journal, proclaims on the board, marks the world, and the singer on the
 ##        Flagon's porch now sings it
+##   SJ12 the wait card waits into a meeting's hours in one go
 ##   SJ8  planted fault: a forged choice id is refused and changes nothing
 ##   godot --headless --path game --script res://tests/stories/test_stories_journey.gd   (exit = failures)
 
@@ -275,6 +276,22 @@ func _run() -> void:
 		and v.hud.goal_text().contains(sergeant), "he falls in with the column: three days on he stands before the sergeant, and nobody went by the Flagon", [ways, d0, e.day, LJ.prompt(v), v.hud.goal_text(), str(full).left(300)])
 	var once := vs.choose(v, "story:along")
 	_gate("SJ11p", not bool(once.get("ok", true)) and e.day == d0 + 3, "planted: the same words without the card pass no time", once)
+
+	# ---- SJ12 a meeting after dark is one wait away, not fourteen
+	var nrun := e.run_of(0, "war")
+	nrun["stage"] = "eve"
+	nrun["stage_day"] = e.day - 9
+	LJ.press_card(v, "close")
+	await _frames(70)
+	var rest := ValleyRest.of(v)
+	var opened := rest.open_wait()
+	var offered: Array = rest.card_choices.map(func(c: Dictionary) -> String: return String(c["text"]))
+	var ready0 := e.ready(nrun)
+	var w := rest.choose("wait_meeting")
+	while ValleyPassage.is_running(v):
+		await _frames(1)
+	await _frames(70)
+	_gate("SJ12", opened and not ready0 and bool(w.get("ok", false)) and e.ready(nrun) and ValleyStories.next_meeting_in(v).is_empty(), "the wait card offers to wait until the one he is to meet is there", [offered, w, e.hour()])
 	_end(j)
 
 

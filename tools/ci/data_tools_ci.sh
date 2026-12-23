@@ -292,6 +292,8 @@ gate "world_grammar check"                                        $PY -I -B tool
 gate "combat_profiles tests"                                      pytest_suite tools/combat_profiles/tests
 gate "combat_profiles check"                                      $PY -I -B tools/combat_profiles/profiles.py check
 gate "world_vitality rise measure tests (Rise and fall, per realm)" pytest_suite tools/world_vitality/tests
+gate "quest_sides self-test (planted sides of the sky)"             $PY -I -B tools/quest_sides/quest_sides.py --self-test
+gate "quest_sides check (no quest text names a side of the sky)"    $PY -I -B tools/quest_sides/quest_sides.py
 gate "signal_fit tests"                                           pytest_suite tools/signal_fit/tests
 gate "signal_fit check (handlers fit their signals)"              $PY -I -B tools/signal_fit/signal_fit.py
 gate "town_life tests (planted faults C01-C13, M01-M10)"                    pytest_suite tools/town_life/tests

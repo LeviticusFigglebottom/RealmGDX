@@ -262,6 +262,8 @@ func _play(s: ValleySession, host: Node, e: StoryEngine, lid: String, plan: Arra
 			run = e.run_of(0, lid)
 			if not (String(run["state"]) in ["lead", "active"]):
 				break
+			if not e.ready(run):
+				continue          # the world's answer moved the story to a meeting with an hour of its own
 		var stage := String(run["stage"])
 		var step: Array = []
 		if i < plan.size() and String(plan[i][0]) == stage:

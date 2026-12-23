@@ -641,6 +641,7 @@ func wait_key() -> String:
 			if StoryEngine.hour_in(want_span, float(posmod(now + int(o["minutes"]), 1440)) / 60.0 + 0.1):
 				order = [String(o["id"]), "wait_hour"]
 				break
+	order.push_front("wait_meeting")
 	return await _press_rest(order)
 
 
@@ -648,7 +649,7 @@ func wait_key() -> String:
 ## until dusk. Clicks the room when it is offered and enabled; by day waits until dusk, then asks again for the room.
 func _answer_inn() -> void:
 	for _round in 2:
-		var chose := await _press_rest(["sleep", "wait_dusk"])
+		var chose := await _press_rest(["wait_meeting", "sleep", "wait_dusk"])
 		if chose != "wait_dusk":
 			return
 		await frames(6)

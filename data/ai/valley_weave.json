@@ -83,6 +83,7 @@
       "wait_hour": "Wait an hour",
       "wait_midday": "Wait until midday ({until})",
       "wait_dusk": "Wait until dusk ({until})",
+      "wait_meeting": "Wait until {who} is there ({until})",
       "wait_dawn": "Wait until first light ({until})",
       "wait_hour_inn": "Sit an hour in the common room",
       "wait_dusk_inn": "Sit in the common room until dusk ({until})",

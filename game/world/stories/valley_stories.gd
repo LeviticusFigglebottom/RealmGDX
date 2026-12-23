@@ -346,6 +346,24 @@ static func due_goal(lv: Node) -> String:
 	return best
 
 
+## The soonest meeting he has agreed to that is not held yet: {who, minutes}, {} when there is none (the wait card).
+static func next_meeting_in(lv: Node) -> Dictionary:
+	var e := _engine(lv)
+	if e == null or AwayTown.is_away(lv):
+		return {}
+	var slot := int(lv.get(&"local_slot"))
+	var best := {}
+	for run: Dictionary in (e.runs(slot) as Dictionary).values() if e.slots.has(slot) else []:
+		if String(run.get("state", "")) != "active":
+			continue
+		if e.ready(run):
+			return {}                                 # somebody waits for him already
+		var m := e.minutes_to_meeting(run)
+		if m > 0 and (best.is_empty() or m + 5 < int(best["minutes"])):
+			best = {"minutes": m + 5, "who": String(((run["cast"] as Dictionary).get(String(e.stage_of(run).get("who", "")), {}) as Dictionary).get("name", ""))}
+	return best
+
+
 # ------------------------------------------------------------------ where they are met
 
 ## An anchor with "door" [aside, out] stands that many metres from the Flagon's own door, wherever this town has it

@@ -5,7 +5,7 @@
   "doc": "Chronicle, ballad and rumour lines for consequences.json chronicle keys. 'chronicle' is the neutral book line; 'bias' overrides it when the chronicler's trait passes the threshold (kind/cruel = Kind-Cruel axis >= 40 or <= -40; pious/profane likewise), so two books in two towns tell the same Event differently (GAME_PLAN 4.2). 'ballad' lines feed the inn minstrel after the eta. #agent# is the player's epithet or name as known locally (an unknown agent reads 'a stranger').",
   "lines": {
     "moot.solved_by_other": {"chronicle": "In #year#, #solver# ended the trouble at #place#."},
-    "moot.rival": {"chronicle": "In #year#, #rival# brought home the #giver# wagons and was paid in the market square.", "ballad": "Oh #rival# rode north with his hat cocked high..."},
+    "moot.rival": {"chronicle": "In #year#, #rival# brought home the #giver# wagons and was paid in the market square.", "ballad": "Oh #rival# rode out with his hat cocked high..."},
 
     "shortage.relieved_gift": {"chronicle": "In the hungry spring of #year#, #agent# brought #good# to #place# and asked little for it.", "bias": {"cruel": "In #year# #agent# made a show of carting #good# into #place#, and the poor praised the name for a season."}, "ballad": "And who brought the bread when the bins were bare? Not lord, nor priest, but a stranger there."},
     "shortage.profiteer": {"chronicle": "In #year#, #agent# sold #good# to starving #place# at thrice its worth.", "bias": {"kind": "In #year# #place# was fed at last, though #agent# grew fat on its hunger."}},
@@ -14,7 +14,7 @@
     "shortage.granary_burned": {"chronicle": "In #year# the granary of #place# burned, and the winter after was cruel.", "traced": "In #year# #agent# set fire to the granary of #place#. Many did not see the spring."},
     "shortage.famine": {"chronicle": "#year# is remembered at #place# as the Hungry Year."},
 
-    "threat.cleared_force": {"chronicle": "In #year#, #agent# cleared #site# of #occupant#, and the north road was safe again.", "ballad": "Up the hill went the stranger, and down came the smoke..."},
+    "threat.cleared_force": {"chronicle": "In #year#, #agent# cleared #site# of #occupant#, and the road was safe again.", "ballad": "Up the hill went the stranger, and down came the smoke..."},
     "threat.leader_slain": {"chronicle": "In #year#, #agent# slew #leader# at #site#.", "bias": {"kind": "In #year# #leader# fell at #site# to #agent#'s blade; his widow keeps his name."}, "ballad": "#leader# had a blade and a band of twenty, but the stranger had more than plenty..."},
     "threat.cleared_mercy": {"chronicle": "In #year#, #agent# spoke with #occupant# at #site#, and they put down their arms.", "bias": {"cruel": "In #year# #agent# let the outlaws of #site# walk free. Time will tell."}},
     "threat.paid_off": {"chronicle": "In #year#, the #occupant# at #site# were paid to go elsewhere. Elsewhere was not pleased."},
