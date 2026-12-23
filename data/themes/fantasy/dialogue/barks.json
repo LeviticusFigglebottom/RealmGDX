@@ -4,6 +4,135 @@
  "area": "barks",
  "doc": "Ambient barks (data/dialogue/barks.json triggers). Short, shoutable, voiced by traits. Fire remediation is loud on purpose (owner decision 8).",
  "symbols": {
+    "bark.quirk.hum": [
+      "#quirk.hum#",
+      {"t": "Was I humming? I was humming.", "tags": ["whimsy"]},
+      {"t": "How does the end of that go?", "tags": ["folksy"]},
+      {"t": "Now it's in my head all day.", "tags": ["weary"]}
+    ],
+    "bark.quirk.sing": [
+      "#quirk.sing#",
+      {"t": "There's a second verse, if you'll stand still.", "tags": ["merry"]},
+      {"t": "Nobody ever claps.", "tags": ["gloomy"]},
+      {"t": "That note was in there yesterday.", "tags": ["whimsy"]}
+    ],
+    "bark.quirk.whittle": [
+      "#quirk.whittle#",
+      {"t": "Ears are the hard part.", "tags": ["calm"]},
+      {"t": "There. Fox. Or a dog that's seen things.", "tags": ["whimsy"]},
+      {"t": "Never cut towards the thumb.", "tags": ["folksy"]},
+      {"t": "Good bit of ash, this.", "tags": ["content"]}
+    ],
+    "bark.quirk.whistle": [
+      "#quirk.whistle#",
+      {"t": "Now, how did he used to whistle it?", "tags": ["folksy"]},
+      {"t": "That's the uphill tune.", "tags": ["merry"]},
+      {"t": "Lips are too cold for it.", "tags": ["gloomy"]},
+      {"t": "Go on, you whistle the low part.", "tags": ["merry"]},
+      {"t": "Lost it. It went up there somewhere.", "tags": ["whimsy"]}
+    ],
+    "bark.quirk.count": [
+      "#quirk.count#",
+      {"t": "Eleven. There were twelve.", "tags": ["nervous"]},
+      {"t": "Don't talk to me, I'm at sixty.", "tags": ["curt"]},
+      {"t": "Twenty steps. It was nineteen yesterday.", "tags": ["whimsy"]},
+      {"t": "And one for luck makes thirty.", "tags": ["folksy"]},
+      {"t": "You've made me lose my place.", "tags": ["hot"]}
+    ],
+    "bark.quirk.rhyme": [
+      "#quirk.rhyme#",
+      {"t": "Broth and bed, that's what I said.", "tags": ["warm"]},
+      {"t": "Shut the gate, it's getting late.", "when": ["place.time in [dusk, evening, night, small_hours]"], "tags": ["folksy"]},
+      {"t": "Boots off the mat, and mind the cat.", "tags": ["whimsy"]},
+      {"t": "Salt and thyme... no, that one's a crime.", "tags": ["whimsy"]}
+    ],
+    "bark.quirk.drink": [
+      "#quirk.drink#",
+      {"t": "Is it evening yet?", "when": ["place.time in [dawn, morning, noon, afternoon]"], "tags": ["whimsy"]},
+      {"t": "Just the one. Then home.", "when": ["place.time in [dusk, evening, night, small_hours]"], "tags": ["folksy"]},
+      {"t": "My mouth's as dry as a lime pit.", "tags": ["weary"]},
+      {"t": "I'm not thirsty. I'm only thinking of it.", "tags": ["sly"]}
+    ],
+    "bark.quirk.gamble": [
+      "#quirk.gamble#",
+      {"t": "A copper says that crow goes first.", "tags": ["merry"]},
+      {"t": "Six. I'd have had a six there.", "tags": ["gloomy"]},
+      {"t": "Cut you for it? High card?", "tags": ["sly"]},
+      {"t": "My luck's due. It's been due a year.", "tags": ["whimsy"]}
+    ],
+    "bark.quirk.fear_water": [
+      "#quirk.fear_water#",
+      {"t": "I'll take the bridge. The middle of it.", "tags": ["nervous"]},
+      {"t": "River's up. I can hear it from here.", "tags": ["nervous"]},
+      {"t": "Keep that bucket level!", "tags": ["hot"]}
+    ],
+    "bark.quirk.fear_fire": [
+      "#quirk.fear_fire#",
+      {"t": "Who left that lamp by the straw?", "tags": ["hot"]},
+      {"t": "Is that smoke? No. Supper.", "tags": ["nervous"]},
+      {"t": "Bucket's full. Good.", "tags": ["calm"]}
+    ],
+    "bark.quirk.fear_dark": [
+      "#quirk.fear_dark#",
+      {"t": "Who's put that lamp out?", "when": ["place.time in [dusk, evening, night, small_hours]"], "tags": ["nervous"]},
+      {"t": "There's an hour of light left. A good hour.", "when": ["place.time in [dawn, morning, noon, afternoon]"], "tags": ["nervous"]},
+      {"t": "I'll walk with you, if you're going by the lane.", "when": ["place.time in [dusk, evening, night, small_hours]"], "tags": ["humble"]},
+      {"t": "Trim the wicks early tonight.", "when": ["place.time in [dawn, morning, noon, afternoon]"], "tags": ["folksy"]}
+    ],
+    "bark.quirk.fear_any": [
+      "#quirk.fear_any#",
+      {"t": "Has anybody looked behind that?", "tags": ["nervous"]},
+      {"t": "I'm all right. I'm quite all right.", "tags": ["nervous"]}
+    ],
+    "bark.quirk.love_any": [
+      "#quirk.love_any#",
+      {"t": "There's nothing like {quirk.arg}.", "tags": ["merry"]}
+    ],
+    "bark.quirk.hate_any": [
+      "#quirk.hate_any#",
+      {"t": "Smells of {quirk.arg} round here.", "tags": ["sneer"]},
+      {"t": "Don't get me started.", "tags": ["hot"]},
+      {"t": "I'd know {quirk.arg} at a mile off.", "tags": ["sly"]},
+      {"t": "There ought to be a law. No. Fewer laws.", "tags": ["whimsy"]}
+    ],
+    "bark.quirk.collector": [
+      "#quirk.collector#",
+      {"t": "Hold still. You've a loose one there.", "tags": ["merry"]},
+      {"t": "Green. I've not got a green one.", "tags": ["warm"]},
+      {"t": "Two the same. That'll be a swap.", "tags": ["content"]},
+      {"t": "Don't sweep there. I haven't looked yet.", "tags": ["nervous"]}
+    ],
+    "bark.quirk.vanity": [
+      "#quirk.vanity#",
+      {"t": "Mud. On the good boots.", "tags": ["hot"]},
+      {"t": "Is this side better? It's this side.", "tags": ["boastful"]},
+      {"t": "New clasp. Nobody's said a word.", "tags": ["gloomy"]},
+      {"t": "Stand out of my light, would you?", "tags": ["formal"]}
+    ],
+    "bark.quirk.curious": [
+      "#quirk.curious#",
+      {"t": "Who's that, then? Who's that with them?", "tags": ["gossip"]},
+      {"t": "What's in the cart? Is it for here?", "tags": ["merry"]},
+      {"t": "That door's never open on a weekday.", "tags": ["sly"]},
+      {"t": "I'm not prying. What does it say?", "tags": ["whimsy"]}
+    ],
+    "bark.quirk.phobia_place": [
+      "#quirk.phobia_place#",
+      {"t": "We'll go round. We'll go right round.", "tags": ["nervous"]}
+    ],
+    "bark.quirk.oath": [
+      "#quirk.oath#",
+      {"t": "I said I would, so I will.", "tags": ["calm"]},
+      {"t": "No talking tomorrow. Say it today.", "tags": ["curt"]},
+      {"t": "I keep my word. It's quiet work.", "tags": ["whimsy"]}
+    ],
+    "bark.quirk.appetite": [
+      "#quirk.appetite#",
+      {"t": "Is there any {quirk.arg} left?", "tags": ["folksy"]},
+      {"t": "I smell {quirk.arg}. Somebody's got {quirk.arg}.", "tags": ["merry"]},
+      {"t": "A long time since breakfast.", "tags": ["gloomy"]},
+      {"t": "Save me the rind.", "when": ["has:speaker.quirks:appetite(cheese)"], "tags": ["whimsy"]}
+    ],
   "bark.fire.alarm": [
    "FIRE! FIRE!",
    {
@@ -1801,8 +1930,32 @@
     "tags": [
      "folksy"
     ]
-   }
-  ],
+   },
+      {"t": "Hang it out now, it'll dry.", "when": ["place.weather == clear", "place.time in [dawn, morning, noon, afternoon]"], "tags": ["folksy"]},
+      {"t": "You can see right up to the crag.", "when": ["place.weather == clear", "place.time in [dawn, morning, noon, afternoon]"], "tags": ["calm"]},
+      {"t": "Stars are out. Cold one coming.", "when": ["place.weather == clear", "place.time in [dusk, evening, night, small_hours]"], "tags": ["folksy"]},
+      {"t": "Dust. I swept an hour ago.", "when": ["place.weather == clear"], "tags": ["weary"]},
+      {"t": "First dry boots this week.", "when": ["place.weather == clear"], "tags": ["content"]},
+      {"t": "It'll rain by supper. My thumb says so.", "when": ["place.weather == cloudy"], "tags": ["folksy"]},
+      {"t": "No sun, no rain. No use to anyone.", "when": ["place.weather == cloudy"], "tags": ["gloomy"]},
+      {"t": "Is that a drop? That was a drop.", "when": ["place.weather == cloudy"], "tags": ["nervous"]},
+      {"t": "Get that sacking over the flour!", "when": ["place.weather in [rain, downpour, drizzle]"], "tags": ["curt"]},
+      {"t": "Straight down my neck, that one.", "when": ["place.weather in [rain, downpour, drizzle]"], "tags": ["hot"]},
+      {"t": "Gutter's gone again.", "when": ["place.weather in [rain, downpour, drizzle]"], "tags": ["weary"]},
+      {"t": "Good for the beans. Bad for me.", "when": ["place.weather in [rain, downpour, drizzle]"], "tags": ["folksy"]},
+      {"t": "Bring the beasts in!", "when": ["place.weather == storm"], "tags": ["brave"]},
+      {"t": "That was close. That was the hill.", "when": ["place.weather == storm"], "tags": ["nervous"]},
+      {"t": "Shutters! Mind the shutters!", "when": ["place.weather == storm"], "tags": ["hot"]},
+      {"t": "Somebody sweep that step.", "when": ["place.weather == snow"], "tags": ["curt"]},
+      {"t": "Can't feel my ears.", "when": ["place.weather == snow"], "tags": ["whimsy"]},
+      {"t": "Wood's going down fast.", "when": ["place.weather == snow"], "tags": ["gloomy"]},
+      {"t": "Who's that? Speak up, I can't see you.", "when": ["place.weather == fog"], "tags": ["nervous"]},
+      {"t": "Follow the hedge, you'll be all right.", "when": ["place.weather == fog"], "tags": ["warm"]},
+      {"t": "Where's the square gone?", "when": ["place.weather == fog"], "tags": ["whimsy"]},
+      {"t": "Shade. That's all I want. Shade.", "when": ["place.weather == heat"], "tags": ["weary"]},
+      {"t": "Hold on to that awning!", "when": ["place.weather == wind"], "tags": ["hot"]},
+      {"t": "There goes somebody's hat.", "when": ["place.weather == wind"], "tags": ["merry"]}
+    ],
   "bark.night": [
    "Who's there?",
    {
@@ -2374,8 +2527,26 @@
     "tags": [
      "menacing"
     ]
-   }
-  ],
+   },
+      {"t": "Gate's shut. I'll just try it again.", "tags": ["nervous"]},
+      {"t": "Lamp wants oil. Lamp always wants oil.", "tags": ["weary"]},
+      {"t": "I know that boot print. That's mine.", "tags": ["whimsy"]},
+      {"t": "Who left a barrow across the lane?", "tags": ["curt"]},
+      {"t": "Two more rounds, and then soup.", "tags": ["weary"]},
+      {"t": "Whoever you are, wipe your feet.", "tags": ["folksy"]},
+      {"t": "My relief's late. Again.", "tags": ["hot"]},
+      {"t": "There's a light in the granary. Oh, the moon.", "when": ["place.time in [dusk, evening, night, small_hours]"], "tags": ["nervous"]},
+      {"t": "Morning's the best of it. Nobody's up to anything.", "when": ["place.time in [dawn, morning]"], "tags": ["content"]},
+      {"t": "Dog's barking at the dog. Carry on.", "tags": ["whimsy"]},
+      {"t": "Hands out of the cart, you lot.", "when": ["place.time in [dawn, morning, noon, afternoon]"], "tags": ["curt"]},
+      {"t": "I could tell you every loose stone on this walk.", "tags": ["weary"]},
+      {"t": "Spear's heavier by the hour.", "tags": ["weary"]},
+      {"t": "Stand easy. I was talking to myself.", "tags": ["whimsy"]},
+      {"t": "That door was open an hour ago.", "tags": ["sly"]},
+      {"t": "Rust. I only did it yesterday.", "tags": ["hot"]},
+      {"t": "Mind the step there. I've reported it.", "tags": ["warm"]},
+      {"t": "Somebody's baking. That's cruel, on duty.", "when": ["place.time in [dawn, morning]"], "tags": ["whimsy"]}
+    ],
   "bark.idle.soldier": [
    "When do we get paid?",
    {
@@ -3039,85 +3210,85 @@
   ],
   "bark.quirk": [
    {
-    "t": "#quirk.hum#",
+    "t": "#bark.quirk.hum#",
     "when": [
      "has:speaker.quirks:habit(hum)"
     ]
    },
    {
-    "t": "#quirk.sing#",
+    "t": "#bark.quirk.sing#",
     "when": [
      "has:speaker.quirks:habit(sing)"
     ]
    },
    {
-    "t": "#quirk.whittle#",
+    "t": "#bark.quirk.whittle#",
     "when": [
      "has:speaker.quirks:habit(whittle)"
     ]
    },
    {
-    "t": "#quirk.whistle#",
+    "t": "#bark.quirk.whistle#",
     "when": [
      "has:speaker.quirks:habit(whistle)"
     ]
    },
    {
-    "t": "#quirk.count#",
+    "t": "#bark.quirk.count#",
     "when": [
      "has:speaker.quirks:habit(count)"
     ]
    },
    {
-    "t": "#quirk.rhyme#",
+    "t": "#bark.quirk.rhyme#",
     "when": [
      "has:speaker.quirks:habit(rhyme)"
     ]
    },
    {
-    "t": "#quirk.drink#",
+    "t": "#bark.quirk.drink#",
     "when": [
      "has:speaker.quirks:vice(drink)"
     ]
    },
    {
-    "t": "#quirk.gamble#",
+    "t": "#bark.quirk.gamble#",
     "when": [
      "has:speaker.quirks:vice(gambling)"
     ]
    },
    {
-    "t": "#quirk.fear_water#",
+    "t": "#bark.quirk.fear_water#",
     "when": [
      "has:speaker.quirks:fear(water)"
     ]
    },
    {
-    "t": "#quirk.fear_fire#",
+    "t": "#bark.quirk.fear_fire#",
     "when": [
      "has:speaker.quirks:fear(fire)"
     ]
    },
    {
-    "t": "#quirk.fear_dark#",
+    "t": "#bark.quirk.fear_dark#",
     "when": [
      "has:speaker.quirks:fear(dark)"
     ]
    },
    {
-    "t": "#quirk.fear_any#",
+    "t": "#bark.quirk.fear_any#",
     "when": [
      "has:speaker.quirks:fear(*)"
     ]
    },
    {
-    "t": "#quirk.love_any#",
+    "t": "#bark.quirk.love_any#",
     "when": [
      "has:speaker.quirks:love(*)"
     ]
    },
    {
-    "t": "#quirk.hate_any#",
+    "t": "#bark.quirk.hate_any#",
     "when": [
      "has:speaker.quirks:hate(*)"
     ]
@@ -3141,37 +3312,37 @@
     ]
    },
    {
-    "t": "#quirk.collector#",
+    "t": "#bark.quirk.collector#",
     "when": [
      "has:speaker.quirks:collector(*)"
     ]
    },
    {
-    "t": "#quirk.vanity#",
+    "t": "#bark.quirk.vanity#",
     "when": [
      "has:speaker.quirks:vanity"
     ]
    },
    {
-    "t": "#quirk.curious#",
+    "t": "#bark.quirk.curious#",
     "when": [
      "has:speaker.quirks:curious"
     ]
    },
    {
-    "t": "#quirk.phobia_place#",
+    "t": "#bark.quirk.phobia_place#",
     "when": [
      "has:speaker.quirks:phobia_place(*)"
     ]
    },
    {
-    "t": "#quirk.oath#",
+    "t": "#bark.quirk.oath#",
     "when": [
      "has:speaker.quirks:oath(*)"
     ]
    },
    {
-    "t": "#quirk.appetite#",
+    "t": "#bark.quirk.appetite#",
     "when": [
      "has:speaker.quirks:appetite(*)"
     ]

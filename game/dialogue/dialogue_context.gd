@@ -57,13 +57,38 @@ static func speaker(store: Object, id: int) -> Dictionary:
 		"faith": String(store.token(int(p.faith))), "culture": int(p.culture), "wealth_tier": tier,
 		"age_band": String(ex.get("age_band", "adult")), "sex": ["f", "m", "x"][clampi(int(p.sex), 0, 2)],
 		"health": health, "drunk": drunk, "employer": int(p.employer), "liege": int(p.liege),
-		"ambition": {"template": int(amb.template), "target": ""}, "ambition.target": "the guild seat",
+		"ambition": {"template": int(amb.template), "target": ""}, "ambition.target": ambition_target(store, id), "ambition_rival": ambition_rival(store, id),
 		"ambition_flags": [], "household.size": 3, "household.food_days": 12,
 		"is_companion": (int(p.flags) & E.P_COMPANION) != 0, "fame": float(p.fame) / 65536.0,
 		"infamy": float(p.infamy) / 65536.0, "kin_name": kin if kin != "" else "my old mother",
 		"secret_target": secret_target, "job": String(ex.get("job", "")),
+		"trade": "job.%s/%s" % [String(ex.get("job", "")), String(store.token(int(p.role)))],
 		"activity": String(sc.get("activity", "")),
 	}
+
+
+## What this person is after ("the guild seat"), as they say it.
+static func ambition_target(_store: Object, _id: int) -> String:
+	return "the guild seat"
+
+
+const AMBITION_FLOOR := 30           # DialogueService._topic_self: from here on they speak of their ambition
+
+
+## First name of the most ambitious other townsman who is after the same thing, "" when there is none.
+static func ambition_rival(store: Object, id: int) -> String:
+	var best := 0
+	var best_v := AMBITION_FLOOR - 1
+	var want := ambition_target(store, id)
+	for o: int in store.persons:
+		var p: Dictionary = store.persons[o]
+		if o == id or store.is_player(o) or (int(p.flags) & E.P_ALIVE) == 0 or (int(p.flags) & E.P_OUTLAW) != 0:
+			continue
+		var v := E.pole(p.traits, &"ambitious")
+		if v > best_v and ambition_target(store, o) == want:
+			best_v = v
+			best = o
+	return store.first_name(best) if best != 0 else ""
 
 
 static func listener(store: Object, player_id: int, speaker_id: int = 0) -> Dictionary:
@@ -129,7 +154,7 @@ static func world(store: Object, overrides: Dictionary = {}) -> Dictionary:
 	var si: Dictionary = store.settlement_info
 	var venue: Dictionary = store.places.get(store.venue, {})
 	var place := {
-		"settlement": String(si.get("name", "the village")), "tier": int(si.get("tier", 1)),
+		"settlement": String(overrides.get("settlement", si.get("name", "the village"))), "tier": int(si.get("tier", 1)),
 		"ruler": String(si.get("ruler", "the lord")), "ruler_role": String(si.get("government", "monarchy")),
 		"faction": String(si.get("faction", "the Crown")), "biome": String(si.get("biome", "")),
 		"biome_family": "", "ambience": si.get("ambience", []), "dread": 0.2, "whimsy": 0.6,
@@ -294,17 +319,57 @@ static func subject(store: Object, speaker_id: int, subj: int) -> Dictionary:
 			bond = String(E.BOND_NAMES[bit])
 			break
 	var pole := ""
-	var best := 49
+	var poles: Array = []
+	var best := SUBJECT_POLE - 1
 	if not p.is_empty():
 		var tr: Array = p.traits
 		for i in 8:
+			if absi(int(tr[i])) >= SUBJECT_POLE:
+				poles.append(String(E.TRAIT_POLES[i][0 if int(tr[i]) > 0 else 1]))
 			if absi(int(tr[i])) > best:
 				best = absi(int(tr[i]))
 				pole = String(E.TRAIT_POLES[i][0 if int(tr[i]) > 0 else 1])
 	var pron := "they"
 	if not p.is_empty():
 		pron = ["she", "he", "they"][clampi(int(p.sex), 0, 2)]
+	var ex: Dictionary = store.extra.get(subj, {})
+	var rival := ""
+	for rr: Dictionary in store.relationships(subj):
+		if int(rr.bonds) & E.B_RIVAL and int(rr.to) != speaker_id:
+			rival = store.first_name(int(rr.to))
+			break
 	var owes := (int(r.get("bonds", 0)) & E.B_DEBT) != 0 and int(store.opinion(speaker_id, subj)) < 0
 	return {"id": subj, "name": store.display_name(subj), "first": store.first_name(subj), "pron": pron, "bond": bond,
 		"relation": "cousin" if bond == "kin" else bond, "opinion": int(r.get("opinion", 0)) / 10, "owes_speaker": owes,
-		"home": "house", "death_ago": "", "grievance": "the money", "pole": pole}
+		"home": "house", "death_ago": "", "pole": pole, "poles": poles,
+		"quirks": store.quirk_effects(subj), "role": String(store.token(int(p.get("role", 0)))), "age_band": String(ex.get("age_band", "adult")),
+		"rival": rival}.merged(_deed_of(store, speaker_id, subj, poles))
+
+
+## From here on a leaning shows, and people speak of it.
+const SUBJECT_POLE := 30
+## Which leaning a deed is the proof of (docs/cloud/x/VOICE.md section 9).
+const DEED_POLES := {"Rescue": ["bold", "kind"], "Extinguish": ["bold"], "Heal": ["kind"], "Gift": ["kind", "generous"], "Spared": ["kind"],
+	"Theft": ["greedy", "deceitful"], "Assault": ["hot", "cruel"], "Wound": ["hot", "cruel"], "Kill": ["cruel"], "Threaten": ["cruel", "hot"],
+	"Desecrate": ["profane"]}
+
+
+## The newest thing `subj` did that `speaker_id` knows of and that shows one of their leanings: {deed, deed_to} or {}. Not what was
+## done to the speaker (that is told as a grievance), and no secret.
+static func _deed_of(store: Object, speaker_id: int, subj: int, poles: Array) -> Dictionary:
+	var best := {}
+	var best_tick := -1
+	for r: Dictionary in store.info_of(speaker_id):
+		var ev: Dictionary = store.events.get(int(r.event), {})
+		if ev.is_empty() or int(ev.kind) != E.event_kind(&"Deed") or _actor(ev, E.R_AGENT) != subj or int(ev.tick) <= best_tick:
+			continue
+		if int(ev.flags) & (E.E_SECRET | E.E_FABRICATED) or int(r.get("confidence", 0)) < 100:
+			continue
+		var kind := String(E.DEED_KINDS[int(ev.deed_kind)])
+		var to := _actor(ev, E.R_VICTIM)
+		to = to if to != 0 else _actor(ev, E.R_TARGET)
+		if to == 0 or to == speaker_id or store.is_player(to) or not (DEED_POLES.get(kind, []) as Array).any(func(x: String) -> bool: return x in poles):
+			continue
+		best_tick = int(ev.tick)
+		best = {"deed": "deed." + kind, "deed_to": store.first_name(to)}
+	return best

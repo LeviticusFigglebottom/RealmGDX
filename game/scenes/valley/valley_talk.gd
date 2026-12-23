@@ -61,7 +61,20 @@ func _service() -> Object:
 	if d == null:
 		return null
 	d.ensure()
+	var sky := WEATHER_WORDS.get(_weather_state(), _weather_state()) as String
+	d.dialogue.overrides["weather"] = sky          # what they say of the weather is about this sky
+	d.barks.overrides["weather"] = sky
 	return d.dialogue
+
+
+## The weather sim's states in the dialogue grammar's words (the rest are the same).
+const WEATHER_WORDS := {"overcast": "cloudy", "blizzard": "snow", "heatwave": "heat", "sandstorm": "wind"}
+
+
+func _weather_state() -> String:
+	var s := _session()
+	var w: Variant = s.get(&"weather_sim") if s != null else null
+	return String((w as Object).get(&"weather_state")) if w is Object and is_instance_valid(w) else "clear"
 
 
 ## The player's Person in Belorgard's people: the one WS2's OPENING tied to the town (joined with the background's
@@ -409,7 +422,7 @@ func _hook_lines(resp: Dictionary, npc: int, n: Dictionary) -> void:
 	if not has_hook:
 		var c: Dictionary = Ctx.build(_store(), npc, pid, svc.call(&"memory", pid), svc.call(&"overrides_for", pid))
 		c.listener.address = svc.call(&"_address", c, npc)
-		var t: String = svc.get(&"grammar").call(&"realise", "request.hook", c, svc.call(&"_seed", npc, "hook", 0), {"quirk_tics": false})
+		var t: String = svc.get(&"grammar").call(&"realise", "request.hook", c, svc.call(&"_seed", npc, "hook", 0), {"quirk_tics": false, "memory": svc.call(&"memory", pid)})
 		if t.strip_edges() != "":
 			lines.append({"who": npc, "text": t, "kind": "hook"})
 	var where := String(n.get("settlement_name", ""))

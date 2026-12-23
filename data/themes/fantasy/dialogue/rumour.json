@@ -13,7 +13,23 @@
       {"t": "Only what everyone knows.", "tags": ["curt"]},
       {"t": "Ooh, have I got one for you.", "tags": ["merry", "gossip"]},
       {"t": "The gods frown on idle talk. So I'll be quick.", "tags": ["pious", "whimsy"]},
-      "Well, there's talk."
+      "Well, there's talk.",
+      {"t": "I can tell you what I heard, and you can do your own believing.", "tags": ["calm"]},
+      {"t": "Come round this side, out of the wind, and I'll tell you.", "tags": ["warm"]},
+      {"t": "You didn't get this from me. You got it from somebody taller.", "tags": ["whimsy"]},
+      {"t": "I was only standing there. I can't help what people say while I'm standing.", "tags": ["sly"]},
+      {"t": "People talk when their cup's full, and I'm the one who fills it.", "w": 3, "when": ["speaker.job == innkeeper"]},
+      {"t": "They tell me things while the horse is being shod. I don't answer, so they go on.", "w": 3, "when": ["speaker.job == smith"]},
+      {"t": "News goes with the goods. I'll give you some of mine.", "w": 3, "when": ["speaker.role == role.merchant"]},
+      {"t": "The road tells you more than the town does. I've just come off it.", "w": 3, "when": ["speaker.job in [caravaner, carter]"]},
+      {"t": "What I hear in the chapel stays there. This I heard outside it.", "w": 3, "when": ["speaker.role == role.priest"]},
+      {"t": "I'm not to talk on duty, so call it asking you.", "w": 3, "when": ["speaker.role == role.guard"]},
+      {"t": "It isn't in the book yet, so you can't quote me.", "w": 3, "when": ["speaker.job == clerk"]},
+      {"t": "They think I'm asleep.", "w": 3, "when": ["speaker.age_band == child"]},
+      {"t": "I'll say it once. I don't care to be the one who spread it.", "tags": ["honest"]},
+      {"t": "Something, yes. I've been wanting to tell somebody all day.", "when": ["place.time in [dawn, morning, noon, afternoon]"], "tags": ["gossip"]},
+      {"t": "It was all the talk at the well.", "tags": ["folksy"]},
+      {"t": "Sit a moment. It's better sitting down.", "tags": ["chatty"]}
     ],
     "rumour.line": [
       "#rumour.frame# #rumour.body#",
@@ -202,7 +218,23 @@
     "rumour.none": [
       {"t": "Nothing. Dull as ditchwater, this town.", "tags": ["gloomy"]}, {"t": "Not a whisper. Which is suspicious in itself.", "tags": ["scheming"]},
       {"t": "Rumours cost a drink, and you've not bought me one.", "tags": ["greedy", "whimsy"]}, {"t": "I keep my nose out of things. Nose and fingers.", "tags": ["nervous"]},
-      {"t": "The cow's poorly. That's the big news.", "tags": ["folksy", "whimsy"]}, "Nothing I'd care to repeat."
+      {"t": "The cow's poorly. That's the big news.", "tags": ["folksy", "whimsy"]}, "Nothing I'd care to repeat.",
+      {"t": "If there's anything going round, it's gone round me.", "tags": ["weary"]},
+      {"t": "Not today. I did listen.", "tags": ["honest"]},
+      {"t": "You've heard as much as I have, and you've only just got here.", "tags": ["folksy"]},
+      {"t": "There was something about a goose, but it turned out to be a different goose.", "tags": ["whimsy"]},
+      {"t": "When there's news they come in shouting. They've been coming in for soup.", "w": 3, "when": ["speaker.job == innkeeper"]},
+      {"t": "It's all been weather and feet, over the anvil.", "w": 3, "when": ["speaker.job == smith"]},
+      {"t": "Nobody's said a word worth paying for.", "w": 3, "when": ["speaker.role == role.merchant"]},
+      {"t": "There's none I'd pass on, and I've been told some.", "w": 3, "when": ["speaker.role == role.priest"]},
+      {"t": "All quiet, and I'd know. I'm paid to know.", "w": 3, "when": ["speaker.role == role.guard"]},
+      {"t": "Nothing I've had to write down.", "w": 3, "when": ["speaker.job == clerk"]},
+      {"t": "The road was empty both ways. Empty roads don't talk.", "w": 3, "when": ["speaker.job in [carter, caravaner]"]},
+      {"t": "I hear barley growing. That's all there is out there.", "w": 3, "when": ["speaker.role == role.farmer"]},
+      {"t": "Who's been ill, who's better. You don't want to hear about the rest.", "w": 3, "when": ["speaker.job == matron"]},
+      {"t": "I know a secret, but it's about my brother and it's mostly about jam.", "w": 3, "when": ["speaker.age_band == child"]},
+      {"t": "I've been in since dawn with my own thoughts, and there's nothing new in there either.", "tags": ["calm"]},
+      {"t": "Come back after market day. Somebody will have done something foolish.", "tags": ["sly"]}
     ],
     "rumour.outro": [
       {"t": "But you didn't hear it from me.", "tags": ["sly"]}, {"t": "Make of it what you will.", "tags": ["calm"]}, {"t": "And that's all I'll say.", "tags": ["curt"]},
@@ -218,7 +250,10 @@
     "people.kin": [
       {"t": "{subject.first}'s my {subject.relation}. Blood's blood, even when it's sour.", "tags": ["folksy"]},
       {"t": "Ah, {subject.first}. The family's pride. Or shame, depending on the day.", "tags": ["whimsy"]},
-      "{subject.first} is family."
+      "{subject.first} is family.",
+      {"t": "{subject.first}'s family. I can say what I like, and you can't.", "tags": ["folksy"]},
+      {"t": "{subject.first} and I are kin. We've the same ears, and we've the same arguments every feast day.", "tags": ["warm"]},
+      {"t": "You'll see it when you've met us both. {subject.first} has the family patience, and I have what was left.", "tags": ["whimsy"]}
     ],
     "people.lover": [
       {"t": "{subject.first}? What about them? Why are you looking at me like that?", "tags": ["nervous", "romantic"]},
@@ -228,9 +263,15 @@
     "people.rival": [
       {"t": "{subject.first}? A snake in a good coat.", "tags": ["sneer"]},
       {"t": "That one? I'd not cross the road to piss on them if they were on fire.", "tags": ["crude", "menacing"]},
-      {"t": "{subject.first} and I go back. Back to the day they stole my {subject.grievance}.", "tags": ["gossip"]},
       {"t": "Don't trust {subject.first}. Don't trust anything they say about me either.", "tags": ["scheming"]},
-      "We don't get on, {subject.first} and I."
+      "We don't get on, {subject.first} and I.",
+      {"t": "{subject.first} was there first and I was there cheaper. We've not agreed on it since.", "w": 3, "when": ["speaker.role == role.merchant", "subject.role == role.merchant"], "tags": ["sly"]},
+      {"t": "We bid for the same harvest, {subject.first} and I. One of us got it, and the other's still talking. That's me.", "w": 3, "when": ["speaker.role == role.merchant", "subject.role == role.merchant"], "tags": ["honest"]},
+      {"t": "Ask {subject.first} what the weather's doing, and then look outside for yourself.", "tags": ["sneer"]},
+      {"t": "I don't wish {subject.first} any harm. I'd just like to be there to see it.", "tags": ["sly"]},
+      {"t": "There's a line down the middle of that square, and {subject.first} knows which side is mine.", "tags": ["hot"]},
+      {"t": "I'll have {subject.first} in front of the bench one day. I've kept the irons oiled.", "w": 3, "when": ["speaker.role == role.guard", "subject.role == role.criminal"], "tags": ["menacing"]},
+      {"t": "{subject.first} has had blood on this road, and I've had to knock on the doors afterwards.", "w": 3, "when": ["speaker.role == role.guard", "subject.role == role.criminal"], "tags": ["cold"]}
     ],
     "people.mentor": ["{subject.first} taught me everything I know. Not everything they know, mind.", {"t": "My old master. Hard hands, soft heart.", "tags": ["warm"]}],
     "people.debt": [
@@ -245,13 +286,32 @@
     ],
     "people.oath": ["{subject.first} and I swore an oath, blood on our palms. I'd die for that fool.", {"t": "My oath-friend. Ask them about me and they'll lie kindly.", "tags": ["warm", "whimsy"]}],
     "people.likes": [
-      {"t": "{subject.first}? Salt of the earth.", "tags": ["warm", "folksy"]}, {"t": "Lovely sort. Bakes for the sick.", "tags": ["warm"]},
-      {"t": "I'd trust {subject.first} with my last crown. Well, my second last.", "tags": ["greedy", "whimsy"]}, "I like {subject.first}."
+      {"t": "I'd trust {subject.first} with my last copper. Well, my second last.", "tags": ["greedy", "whimsy"]}, "I like {subject.first}.",
+      {"t": "{subject.first}? I'd open the door to {subject.first} at midnight, and ask what was wrong after.", "tags": ["warm"]},
+      {"t": "I've borrowed from {subject.first} and lent to {subject.first}, and we're both still smiling.", "tags": ["folksy"]},
+      {"t": "{subject.first} laughs at my jokes. I know they're not good.", "tags": ["whimsy"]},
+      {"t": "There's always a place kept for {subject.first} at my table.", "tags": ["warm"]},
+      {"t": "If I'd a cart stuck in a ditch, it's {subject.first} I'd send for.", "tags": ["honest"]},
+      {"t": "{subject.first} and I don't say much. We've sat on the same wall for years.", "tags": ["calm"]},
+      {"t": "I'm glad of {subject.first}. I don't suppose I've ever said so, and you needn't either.", "tags": ["curt"]},
+      {"t": "{subject.first} remembers my name day. My own brother doesn't.", "tags": ["gloomy"]}
     ],
-    "people.neutral": ["{subject.first}? Can't say I know them well.", {"t": "Lives over by the {subject.home|noun}. Keeps to themselves.", "tags": ["folksy"]}, "{subject.first}. They're all right."],
+    "people.neutral": ["{subject.first}? Can't say I know them well.", "{subject.first}. They're all right.",
+      {"t": "{subject.first}? We nod. Some days that's plenty.", "tags": ["curt"]},
+      {"t": "I know {subject.first} to say good morning to. I've not needed more than that yet.", "tags": ["calm"]},
+      {"t": "{subject.first} pays, says thank you and goes. I wish there were more like it.", "w": 3, "when": ["speaker.role == role.merchant"]},
+      {"t": "I've never had cause to write {subject.first} down. That's a good thing, coming from me.", "w": 3, "when": ["speaker.role == role.guard"]},
+      {"t": "{subject.first}'s somebody I see across the square. You'd do better to ask a neighbour.", "tags": ["honest"]},
+      {"t": "I've heard others speak of {subject.first}, and I've heard worse spoken of.", "tags": ["gossip"]}
+    ],
     "people.dislikes": [
       {"t": "{subject.first}? Wouldn't trust them to hold a candle.", "tags": ["sneer"]}, {"t": "Rotten through, that one.", "tags": ["cold"]},
-      {"t": "I'll say nothing. Nothing at all. Except they're a weasel.", "tags": ["sly", "whimsy"]}, "Not fond of {subject.first}."
+      {"t": "I'll say nothing. Nothing at all. Except they're a weasel.", "tags": ["sly", "whimsy"]}, "Not fond of {subject.first}.",
+      {"t": "{subject.first} and I had words. I'm still thinking of better ones.", "tags": ["whimsy"]},
+      {"t": "I cross the lane for {subject.first}. The far side of it.", "tags": ["cold"]},
+      {"t": "You'll get on with {subject.first}, I expect. Many do, for the first week.", "tags": ["sly"]},
+      {"t": "I've nothing kind to say about {subject.first}, so I'll look at that cloud until you ask me something else.", "tags": ["calm"]},
+      {"t": "Whatever {subject.first} told you, there's another half to it.", "tags": ["scheming"]}
     ],
     "people.dead": [
       {"t": "{subject.first}'s dead. {subject.death_ago}. I still set a place sometimes.", "tags": ["warm", "gloomy"]},
@@ -260,30 +320,6 @@
       "{subject.first} is dead."
     ],
     "people.unknown": ["Never heard of them.", {"t": "Who? No.", "tags": ["curt"]}, {"t": "That name rings a bell. A little bell. Far off.", "tags": ["whimsy"]}],
-    "people.trait_gossip": [
-      "{subject.first}? {subject.pron|cap}'s #people.pole_phrase#.",
-      {"t": "Everyone knows {subject.first} is #people.pole_phrase#.", "tags": ["gossip"]}
-    ],
-    "people.pole_phrase": [
-      {"t": "brave to the point of stupid", "when": ["subject.pole == bold"]}, {"t": "the sort to run into a burning house for a stranger's goat", "when": ["subject.pole == bold"], "tags": ["whimsy"]},
-      {"t": "frightened of their own shadow, and the shadow's frightened back", "when": ["subject.pole == timid"], "tags": ["whimsy"]}, {"t": "jumpy as a hare", "when": ["subject.pole == timid"]},
-      {"t": "kind as warm bread", "when": ["subject.pole == kind"]}, {"t": "the sort who feeds strays and then the strays' friends", "when": ["subject.pole == kind"], "tags": ["whimsy"]},
-      {"t": "cruel. Kicks dogs. Smiles at hangings", "when": ["subject.pole == cruel"], "tags": ["dark"]}, {"t": "hard as a coffin nail", "when": ["subject.pole == cruel"], "tags": ["dark"]},
-      {"t": "honest to a fault, and the fault is honesty", "when": ["subject.pole == honest"]}, {"t": "too honest to be any use at cards", "when": ["subject.pole == honest"], "tags": ["whimsy"]},
-      {"t": "a liar. Lies about the weather, and it's right there", "when": ["subject.pole == deceitful"], "tags": ["whimsy"]}, {"t": "slippery as an eel in butter", "when": ["subject.pole == deceitful"]},
-      {"t": "tight-fisted. Counts the peas in the soup", "when": ["subject.pole == greedy"], "tags": ["whimsy"]}, {"t": "greedy. Would sell their gran and charge for the wrapping", "when": ["subject.pole == greedy"], "tags": ["dark", "whimsy"]},
-      {"t": "generous. Too generous. Gave the shirt off their back to a scarecrow once", "when": ["subject.pole == generous"], "tags": ["whimsy"]},
-      {"t": "pious. Prays before eating, after eating, and during", "when": ["subject.pole == pious"], "tags": ["whimsy"]}, {"t": "never misses temple, not even with the pox", "when": ["subject.pole == pious"]},
-      {"t": "godless. Laughs in temple", "when": ["subject.pole == profane"]}, {"t": "the sort to spit on a shrine for a bet", "when": ["subject.pole == profane"]},
-      {"t": "ambitious. Wants the lord's seat and the lord's hat", "when": ["subject.pole == ambitious"], "tags": ["whimsy"]}, {"t": "always climbing, and doesn't mind whose back the ladder's on", "when": ["subject.pole == ambitious"], "tags": ["scheming"]},
-      {"t": "content as a cat on a wall", "when": ["subject.pole == content"], "tags": ["whimsy"]},
-      {"t": "loyal as an old dog", "when": ["subject.pole == loyal"]}, {"t": "the sort who'd follow their lord into the river", "when": ["subject.pole == loyal"]},
-      {"t": "fickle. Changes sides like shirts", "when": ["subject.pole == fickle"]}, {"t": "loyal right up until it costs them", "when": ["subject.pole == fickle"], "tags": ["sneer"]},
-      {"t": "a hothead. Broke a table on a man's back for whistling", "when": ["subject.pole == hot"], "tags": ["whimsy"]}, {"t": "quick to anger and slow to forget", "when": ["subject.pole == hot"]},
-      {"t": "calm as a millpond. Nothing ruffles them", "when": ["subject.pole == calm"]}, {"t": "the sort who'd finish their soup in an earthquake", "when": ["subject.pole == calm"], "tags": ["whimsy"]},
-      "an odd one"
-    ],
-
     "politics.ruler_praise": [
       {"t": "{place.ruler} is a fair ruler. Strict, but fair.", "tags": ["loyal", "formal"]},
       {"t": "Long live {place.ruler}! Free ale on their name day. Gods, I love them.", "tags": ["merry", "whimsy"]},

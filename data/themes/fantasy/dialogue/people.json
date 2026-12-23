@@ -1,0 +1,209 @@
+{
+  "format": "realm-grammar/1",
+  "theme": "fantasy",
+  "area": "people",
+  "doc": "What one person says of another's nature, always with the reason (ledger V126, docs/cloud/x/VOICE.md 9). people.known.<key>: a resident by their PersonStore key, from their real traits, quirks, trade and ties in valley_cast.json; people.trait_gossip: anybody else, by a trait or a habit they have (has:subject.poles:<pole> is a pole of 30 or more) or a deed the speaker knows of; people.by_child: a child's view. A line is said only while its trait still holds.",
+  "symbols": {
+    "people.known.marta_quillfeather": [
+      {"t": "Marta counts the spoons after every supper. She's lost four in eleven years, and she can tell you who had them.", "when": ["has:subject.poles:greedy"], "tags": ["gossip"]},
+      {"t": "Marta never waters the ale and never forgets a debt. She walked half a mile after a man once, over the price of an egg.", "when": ["has:subject.poles:greedy"], "tags": ["folksy"]},
+      {"t": "Marta's tight with money, and she has the whole inn to keep on it. I'd count coppers too.", "when": ["has:subject.poles:greedy"], "tags": ["warm"]},
+      {"t": "If you hear humming, Marta's in a good mood. If you hear counting, pay what you owe.", "when": ["has:subject.quirks:habit(count)"], "tags": ["folksy"]},
+      {"t": "Marta has a temper on her when the kitchen's full. She's thrown a ladle. Nobody was hit, she says that was luck.", "when": ["has:subject.poles:hot"], "tags": ["gossip"]},
+      {"t": "Marta looks at a coin on both sides and then she looks at you. That's an innkeeper who was fooled young.", "when": ["has:subject.poles:greedy"], "tags": ["sly"]}
+    ],
+    "people.known.orin_forge": [
+      {"t": "Orin told me my own knife was badly made. He'd made it. He gave me a new one.", "when": ["has:subject.poles:honest"], "tags": ["warm"]},
+      {"t": "Orin won't sell you a cracked hinge, not even cheap. He puts it back in the fire while you're watching.", "when": ["has:subject.poles:honest"], "tags": ["honest"]},
+      {"t": "If Orin says Thursday, it's Thursday. He sat up two nights over a plough iron because he'd said Thursday.", "when": ["has:subject.poles:honest"], "tags": ["folksy"]},
+      {"t": "You'll hear Orin before you see him. He whistles over the anvil, and he stops when a job's gone wrong.", "when": ["has:subject.quirks:habit(whistle)"]},
+      {"t": "Orin's a straight man. He wrote the weight on every bar he ever sold, and nobody had asked him to.", "when": ["has:subject.poles:honest"], "tags": ["calm"]},
+      {"t": "Orin and Marta are easy with each other. He mends her pots, and she doesn't count the ale.", "when": ["has:subject.poles:loyal", "speaker.first != Marta", "speaker.first != Orin"], "tags": ["gossip"]}
+    ],
+    "people.known.maelis_coin": [
+      {"t": "Maelis lent my neighbour ten coppers, and wrote it down in two places while he stood there.", "when": ["has:subject.poles:greedy"], "tags": ["gossip"]},
+      {"t": "Maelis knows to the copper what's in every stall on that square. She doesn't guess, she counts.", "when": ["has:subject.quirks:habit(count)"]},
+      {"t": "Maelis wants to be the biggest name on the market, and I'd not bet against her. She's up before the baker.", "when": ["has:subject.poles:ambitious"], "tags": ["honest"]},
+      {"t": "Maelis keeps two sets of scales and lets you choose. They're both right. She still wins.", "when": ["has:subject.poles:greedy"], "tags": ["sly"]},
+      {"t": "Don't ask Maelis and Dain to the same table. They bid against each other for one harvest and never got over it.", "when": ["subject.rival == Dain"], "tags": ["gossip"]},
+      {"t": "Maelis never paid a first price in her life. I've seen her walk away from a cartload over two coppers, and be called back.", "when": ["has:subject.poles:greedy"], "tags": ["folksy"]}
+    ],
+    "people.known.vela_loom": [
+      {"t": "Vela put a new hem on a beggar's cloak and told him it was a sample.", "when": ["has:subject.poles:kind"], "tags": ["warm"]},
+      {"t": "Vela's soft. She keeps the short ends of cloth for whoever's having a baby.", "when": ["has:subject.poles:kind"], "tags": ["warm"]},
+      {"t": "Vela will ask you ten questions before you've got your hood down. She means well, she just wants to know.", "when": ["has:subject.quirks:curious"], "tags": ["folksy"]},
+      {"t": "Vela's the one with the button jar. Find her an odd one, and she'll sew the others on for nothing.", "when": ["has:subject.quirks:collector(*)"]},
+      {"t": "When the Hollis child had the fever, Vela sat up with the mother. Nobody'd sent for her.", "when": ["has:subject.poles:kind"], "tags": ["warm"]},
+      {"t": "Vela and Warden Lyra walk home together, most evenings. It's the only time you'll hear Lyra laugh.", "when": ["has:subject.poles:kind", "speaker.first != Lyra", "speaker.first != Vela"], "tags": ["gossip"]}
+    ],
+    "people.known.dain_copper": [
+      {"t": "Dain sold a man his own barley once. The man thanked him.", "when": ["has:subject.poles:greedy"], "tags": ["sly"]},
+      {"t": "Dain buys when others are frightened. He bought three carts of grain the week the wagons were lost.", "when": ["has:subject.poles:greedy"], "tags": ["honest"]},
+      {"t": "Dain will bet on two drops going down a window. He's lost more than he's cheated, if that helps.", "when": ["has:subject.quirks:vice(gambling)"], "tags": ["folksy"]},
+      {"t": "Never say the word tithe in front of Dain. You'll lose the afternoon.", "when": ["has:subject.quirks:hate(tax)"], "tags": ["whimsy"]},
+      {"t": "Dain shook my hand on a price and it was a different price by the time I had my glove back on.", "when": ["has:subject.poles:deceitful"], "tags": ["curt"]},
+      {"t": "He's quick with his fists as well as his sums, is Dain. He and Maelis nearly came to blows over a harvest.", "when": ["has:subject.poles:hot", "subject.rival == Maelis"], "tags": ["gossip"]}
+    ],
+    "people.known.tessa_road": [
+      {"t": "Tessa lost her wagons on the caravan road, walked home, and asked who had a wagon to lend.", "when": ["has:subject.poles:bold"], "tags": ["brave"]},
+      {"t": "Tessa takes the hill road after the first snow. Her drivers complain, and they all go with her.", "when": ["has:subject.poles:bold"], "tags": ["folksy"]},
+      {"t": "They held a knife to Tessa on that road. She asked them if they'd sharpened it themselves. That's what her men say.", "when": ["has:subject.poles:bold"], "tags": ["gossip"]},
+      {"t": "Tessa likes a drink when the wagons are in. When they're out she doesn't touch it.", "when": ["has:subject.quirks:vice(drink)"], "tags": ["honest"]},
+      {"t": "Tessa paid her drivers in full, the year she came back with nothing. She sold a horse to do it.", "when": ["has:subject.poles:loyal"], "tags": ["warm"]},
+      {"t": "Nobody's afraid of nothing. But I've seen Tessa go up to a loose bull and take it by the ear.", "when": ["has:subject.poles:bold"]}
+    ],
+    "people.known.wendel_marsh": [
+      {"t": "Wendel gave back a copper I'd overpaid him. He walked in from the fields to do it.", "when": ["has:subject.poles:honest"], "tags": ["warm"]},
+      {"t": "Ask Wendel if his own beans are any good. If they're not he'll say so, and send you next door.", "when": ["has:subject.poles:honest"], "tags": ["folksy"]},
+      {"t": "Wendel found a purse on the lane and sat beside it until somebody came back. He'd whittled a spoon by then.", "when": ["has:subject.poles:honest", "has:subject.quirks:habit(whittle)"], "tags": ["warm"]},
+      {"t": "I've known Wendel all my life, and I've heard him shout once. It was at a goose.", "when": ["has:subject.poles:calm"], "tags": ["calm"]},
+      {"t": "Wendel wants nothing he hasn't got. He'd like a bit of cheese with it, that's all.", "when": ["has:subject.poles:content"]},
+      {"t": "Wendel's barn caught one summer. He said, well, that's the barn, and went to see to the sheep.", "when": ["has:subject.poles:calm"], "tags": ["folksy"]}
+    ],
+    "people.known.harl_tenpenny": [
+      {"t": "Harl's still paying off his father's debt, and nobody's asked him to for years.", "when": ["has:subject.poles:loyal"], "tags": ["warm"]},
+      {"t": "Harl waited at the ford a night and a day for a friend who was late. He won't go near water, so you know what it cost him.", "when": ["has:subject.poles:loyal", "has:subject.quirks:fear(water)"], "tags": ["warm"]},
+      {"t": "Harl was offered twice the pay to drive for somebody else. He said he'd already told Tessa yes.", "when": ["has:subject.poles:loyal", "speaker.first != Tessa"], "tags": ["honest"]},
+      {"t": "Harl carries the chapel's wood for nothing. He says the cart's going that way. It isn't.", "when": ["has:subject.poles:kind"], "tags": ["gossip"]},
+      {"t": "You can leave a load with Harl and forget it. He won't open it, and he won't ask.", "when": ["has:subject.poles:honest"], "tags": ["curt"]},
+      {"t": "Harl goes four miles round to miss the ford. He says it's for the mule.", "when": ["has:subject.quirks:fear(water)"], "tags": ["sly"]}
+    ],
+    "people.known.odile_vane": [
+      {"t": "Odile's at the chapel before it's light, and she's frightened of the dark. Think about that.", "when": ["has:subject.poles:pious", "has:subject.quirks:fear(dark)"], "tags": ["warm"]},
+      {"t": "Odile says her prayers for each of us by name. I asked her how long it takes. She said, it depends who's been fighting.", "when": ["has:subject.poles:pious"], "tags": ["folksy"]},
+      {"t": "Odile had the pox and still lit the lamps. She did it from the doorway so nobody would catch it.", "when": ["has:subject.poles:pious"]},
+      {"t": "Odile gives her supper away about twice a week. Harl's noticed, and he brings her a second one.", "when": ["has:subject.poles:kind", "speaker.first != Harl", "speaker.first != Odile"], "tags": ["gossip"]},
+      {"t": "Odile jumps if you shut a door. But she sat all night with old Hobb when he was dying, so I don't call her timid.", "when": ["has:subject.poles:timid"], "tags": ["honest"]},
+      {"t": "I went to Odile to complain about my neighbour, and came away having promised to mend his fence.", "when": ["has:subject.poles:kind"], "tags": ["whimsy"]}
+    ],
+    "people.known.ser_aldric": [
+      {"t": "Aldric rode up to the crag with two men, because the third had a cold. He doesn't wait for good odds.", "when": ["has:subject.poles:bold"], "tags": ["brave"]},
+      {"t": "When the granary roof went, Aldric was on the ladder before the thatchers were. In his good cloak, too.", "when": ["has:subject.poles:bold"], "tags": ["folksy"]},
+      {"t": "Aldric swore to hold this valley, and he's been offered better ones. He's still here.", "when": ["has:subject.poles:loyal"], "tags": ["calm"]},
+      {"t": "Ser Aldric will talk to you as if you mattered. He'll also stand where the light's best while he does it.", "when": ["has:subject.quirks:vanity"], "tags": ["sly"]},
+      {"t": "Aldric doesn't send people where he won't go. Ask the watch, they've had to keep up with him.", "when": ["has:subject.poles:bold"], "tags": ["honest"]},
+      {"t": "He's brave enough, Aldric. I only wish he'd wear the helmet. He says it flattens his hair.", "when": ["has:subject.poles:bold", "has:subject.quirks:vanity"], "tags": ["whimsy"]}
+    ],
+    "people.known.torwald_reed": [
+      {"t": "The Captain's had two offers from bigger towns. He showed them to Ser Aldric, and then he lit the lamp with them.", "when": ["has:subject.poles:loyal", "speaker.first != Aldric"], "tags": ["gossip"]},
+      {"t": "Torwald knows the name of everyone who ever served under him. He has the dead ones written inside his coat.", "when": ["has:subject.poles:loyal"], "tags": ["warm"]},
+      {"t": "Torwald's been after Gorm Ironhand for years. He took it hard when the wagons were lost on his road.", "when": ["subject.rival == Gorm"]},
+      {"t": "When Garren was laid up, the Captain walked both their rounds for a month and told nobody. I've a window on the lane.", "when": ["has:subject.poles:loyal", "speaker.first != Garren"], "tags": ["gossip"]},
+      {"t": "Torwald's loyal to the bone. He won't hear a word against his men, and then he goes indoors and says it to them himself.", "when": ["has:subject.poles:loyal"], "tags": ["honest"]},
+      {"t": "If you've got a secret, stay away from Captain Reed. He can't leave a loose end alone.", "when": ["has:subject.quirks:curious"], "tags": ["sly"]}
+    ],
+    "people.known.garren_pike": [
+      {"t": "Garren grumbles from the gate to the well and back, and he hasn't missed a watch in nine years.", "when": ["has:subject.poles:loyal"], "tags": ["folksy"]},
+      {"t": "Garren took a cudgel meant for the Captain. He's never brought it up. He's brought up the price of the surgeon.", "when": ["has:subject.poles:loyal", "speaker.first != Torwald"], "tags": ["whimsy"]},
+      {"t": "The Sergeant likes his ale, but you'll notice he sits where he can see the door.", "when": ["has:subject.quirks:vice(drink)"], "tags": ["sly"]},
+      {"t": "Don't push past Garren in a queue. He'll have you by the collar before you've said sorry, and he'll be sorry after.", "when": ["has:subject.poles:hot"], "tags": ["warm"]},
+      {"t": "Garren's stood by the Captain since they were both carrying spears. You don't get one without the other.", "when": ["has:subject.poles:loyal"], "tags": ["calm"]},
+      {"t": "Sergeant Pike went into the mill race after a boy. He can't swim. The boy pulled him out in the end.", "when": ["has:subject.poles:bold"], "tags": ["whimsy"]}
+    ],
+    "people.known.lyra_fenwick": [
+      {"t": "Lyra wrote up her own cousin for a short measure. He had to stand there while she spelled it.", "when": ["has:subject.poles:honest"], "tags": ["gossip"]},
+      {"t": "Warden Lyra keeps one day in the week without a word, for an oath. You can rob her blind on that day. No, you can't.", "when": ["has:subject.quirks:oath(*)"], "tags": ["whimsy"]},
+      {"t": "Lyra could have gone home when the pay was late. She stood her watch, and she lent me bread.", "when": ["has:subject.poles:loyal"], "tags": ["warm"]},
+      {"t": "Lyra's the one who walks the last lamp round again, when she's already done it. She said she would, so she does.", "when": ["has:subject.poles:loyal"]},
+      {"t": "Somebody left a goose on Lyra's step, by way of thanks. She found out whose it was and took it back.", "when": ["has:subject.poles:honest"], "tags": ["folksy"]},
+      {"t": "I'd sooner be caught by Lyra than by the others. She'll be fair, and she won't enjoy it.", "when": ["has:subject.poles:honest"], "tags": ["honest"]}
+    ],
+    "people.known.rowan_ash": [
+      {"t": "Rowan has a clean collar for every day, on a clerk's pay. That's a man dressing for the next post up.", "when": ["has:subject.poles:ambitious"], "tags": ["sly"]},
+      {"t": "Rowan copies out the big towns' laws in the evening. He says it's for the handwriting.", "when": ["has:subject.poles:ambitious"], "tags": ["gossip"]},
+      {"t": "Rowan bows to Ser Aldric by exactly as much as he should, and he's been watching how the reeves do it.", "when": ["has:subject.poles:ambitious"], "tags": ["sneer"]},
+      {"t": "Rowan knows how many geese went to market in the year of the flood. Ask him and you'll know as well.", "when": ["has:subject.quirks:habit(count)"], "tags": ["folksy"]},
+      {"t": "Rowan means to be steward somewhere one day. He told me when he was seven, and he had ink on him then.", "when": ["has:subject.poles:ambitious"], "tags": ["warm"]},
+      {"t": "Clerk Ash went white when the bandits came by. But he'd put the rolls in the well bucket first. They're dry, he checked.", "when": ["has:subject.poles:timid"], "tags": ["whimsy"]}
+    ],
+    "people.known.edyth_barrow": [
+      {"t": "Edyth's never sent a bill to anyone who couldn't pay it. She sends them an onion.", "when": ["has:subject.poles:kind"], "tags": ["warm"]},
+      {"t": "Edyth turns up at the door when you're ill. You haven't told her. She's just noticed the shutters.", "when": ["has:subject.poles:kind"]},
+      {"t": "Matron Edyth talks in rhymes to the children so they'll keep still for the needle. It works on grown men too.", "when": ["has:subject.quirks:habit(rhyme)"], "tags": ["folksy"]},
+      {"t": "Edyth sat three nights with a carter nobody knew. She got his name on the third, for the stone.", "when": ["has:subject.poles:kind"], "tags": ["gloomy"]},
+      {"t": "Edyth and Wendel are family, and you can tell. Neither of them can let you go off without feeding you.", "when": ["has:subject.poles:kind", "speaker.first != Wendel", "speaker.first != Edyth"], "tags": ["folksy"]},
+      {"t": "Edyth's kind, and she'll be quite rude to you while she does it.", "when": ["has:subject.poles:kind"], "tags": ["honest"]}
+    ],
+    "people.known.bandit_cleaver": [
+      {"t": "Gorm Ironhand's crew had the wagons on the caravan road. You don't get that name by being pleasant.", "when": ["has:subject.poles:cruel"], "tags": ["nervous"]},
+      {"t": "Gorm beat one of his own for sharing a loaf. The lad came down to the gate and told the Captain himself.", "when": ["has:subject.poles:cruel"], "tags": ["gossip"]},
+      {"t": "I heard Gorm carried an anvil up to that crag for a bet. I believe it. I don't like believing it.", "when": ["has:subject.poles:bold"], "tags": ["folksy"]},
+      {"t": "They say Gorm was cheated by a tax-man once. He's been collecting ever since.", "when": ["has:subject.quirks:hate(tax)"], "tags": ["sly"]}
+    ],
+    "people.known.bandit_skirmisher": [
+      {"t": "Ketil whistles up on the crag. If you're on the road and you hear a jig, walk faster.", "when": ["has:subject.quirks:habit(whistle)"], "tags": ["nervous"]},
+      {"t": "Ketil's hardly grown. He went up that crag because Gorm gave him a coat, and nobody down here had.", "when": ["has:subject.poles:bold"], "tags": ["warm"]},
+      {"t": "Ketil took a purse at the ford in broad day, and laughed. He's too young to know how it ends.", "when": ["has:subject.poles:bold"], "tags": ["gloomy"]},
+      {"t": "Ketil would jump off the tower if Gorm bet him he couldn't.", "when": ["has:subject.poles:bold"], "tags": ["folksy"]}
+    ],
+    "people.known.bandit_marksman": [
+      {"t": "Sabe put an arrow through a carter's hat and sent the hat back. I don't know if that's mercy or practice.", "when": ["has:subject.poles:profane"], "tags": ["sly"]},
+      {"t": "Sabe will ask you where you're from before the others take your boots. The carters all say so.", "when": ["has:subject.quirks:curious"], "tags": ["gossip"]},
+      {"t": "Sabe Thornfletch cut the bell rope at the hill shrine for bowstring. It tells you all you need.", "when": ["has:subject.poles:profane"], "tags": ["pious"]},
+      {"t": "Sabe can lie to your face in three accents. She did my cousin in all of them.", "when": ["has:subject.poles:deceitful"], "tags": ["whimsy"]}
+    ],
+    "people.trait_gossip": [
+      {"t": "{subject.first} went into a burning shed for a neighbour's goat. It wasn't even a good goat.", "when": ["has:subject.poles:bold", "subject.age_band != child"], "tags": ["folksy"]},
+      {"t": "{subject.first} walks home by the wood, at night, because it's shorter. That's courage, or it's sore feet.", "when": ["has:subject.poles:bold", "subject.age_band != child"], "tags": ["whimsy"]},
+      {"t": "There was shouting behind the mill, and everybody stopped. {subject.first} went and looked.", "when": ["has:subject.poles:bold"], "tags": ["honest"]},
+      {"t": "{subject.first} would sooner sit with the draught than ask who left the door open.", "when": ["has:subject.poles:timid"], "tags": ["warm"]},
+      {"t": "Say {subject.first}'s name too loud and you'll have to pick up whatever got dropped.", "when": ["has:subject.poles:timid"], "tags": ["folksy"]},
+      {"t": "{subject.first} checks the latch, and goes back, and checks the latch.", "when": ["has:subject.poles:timid"], "tags": ["sly"]},
+      {"t": "{subject.first} left soup on my step when I was ill, and never owned up to it. I knew the bowl.", "when": ["has:subject.poles:kind", "subject.age_band != child"], "tags": ["warm"]},
+      {"t": "There's a three-legged cat in the lane that ought to be dead. {subject.first} feeds it.", "when": ["has:subject.poles:kind"], "tags": ["folksy"]},
+      {"t": "{subject.first} can't pass a crying child. It makes for slow walking.", "when": ["has:subject.poles:kind", "subject.age_band != child"], "tags": ["warm"]},
+      {"t": "{subject.first} laughed when the old man fell on the ice. Then looked round to see who else was laughing.", "when": ["has:subject.poles:cruel"], "tags": ["cold"]},
+      {"t": "Dogs go quiet when {subject.first} comes down the lane. I go by the dogs.", "when": ["has:subject.poles:cruel"], "tags": ["nervous"]},
+      {"t": "{subject.first} knows what hurts you, and brings it up on feast days.", "when": ["has:subject.poles:cruel", "subject.age_band != child"], "tags": ["gossip"]},
+      {"t": "{subject.first} told the bride's mother what the dress looked like. She had asked.", "when": ["has:subject.poles:honest"], "tags": ["whimsy"]},
+      {"t": "{subject.first} came back to my door with two coppers I'd dropped in the straw.", "when": ["has:subject.poles:honest"], "tags": ["warm"]},
+      {"t": "Don't ask {subject.first} how you look. You'll be told.", "when": ["has:subject.poles:honest"], "tags": ["folksy"]},
+      {"t": "{subject.first} has told me three stories about that scar, and I was there when it happened.", "when": ["has:subject.poles:deceitful", "subject.age_band != child"], "tags": ["sly"]},
+      {"t": "{subject.first} swore the dog ate it. There's no dog.", "when": ["has:subject.poles:deceitful"], "tags": ["whimsy"]},
+      {"t": "I count my change twice with {subject.first}, and I've been glad of it.", "when": ["has:subject.poles:deceitful", "subject.age_band != child"], "tags": ["curt"]},
+      {"t": "{subject.first} brings a cup to other people's barrels, and leaves before the round comes back.", "when": ["has:subject.poles:greedy", "subject.age_band != child"], "tags": ["folksy"]},
+      {"t": "{subject.first} asked for the string back off a wedding gift.", "when": ["has:subject.poles:greedy", "subject.age_band != child"], "tags": ["gossip"]},
+      {"t": "{subject.first} picked up a copper from under a man's boot. The man was still standing on it.", "when": ["has:subject.poles:greedy"], "tags": ["whimsy"]},
+      {"t": "{subject.first} lent me a good rope in the spring, and asks after me, never after the rope.", "when": ["has:subject.poles:generous", "subject.age_band != child"], "tags": ["warm"]},
+      {"t": "{subject.first} always buys one loaf too many, and always finds somebody to carry it home.", "when": ["has:subject.poles:generous", "subject.age_band != child"], "tags": ["folksy"]},
+      {"t": "You can't admire a thing in {subject.first}'s house. You'll go home with it.", "when": ["has:subject.poles:generous"], "tags": ["honest"]},
+      {"t": "{subject.first} says grace over an apple. I've been late for work on account of it.", "when": ["has:subject.poles:pious"], "tags": ["folksy"]},
+      {"t": "{subject.first} stops at the wayside shrine every time, in the rain as well. I've stood and got wet.", "when": ["has:subject.poles:pious"], "tags": ["weary"]},
+      {"t": "{subject.first} gave up ale for a vow, two winters now, and still comes in and sits with us.", "when": ["has:subject.poles:pious", "subject.age_band != child"], "tags": ["warm"]},
+      {"t": "{subject.first} snored through the whole of the last holy day, in the front row.", "when": ["has:subject.poles:profane"], "tags": ["gossip"]},
+      {"t": "{subject.first} moved the shrine's stone to prop a cart, and was surprised when people minded.", "when": ["has:subject.poles:profane", "subject.age_band != child"], "tags": ["whimsy"]},
+      {"t": "{subject.first} bought new boots before the old ones were through. That's somebody who means to be looked at.", "when": ["has:subject.poles:ambitious", "subject.age_band != child"], "tags": ["sly"]},
+      {"t": "{subject.first} has started agreeing with important people a little before they've finished.", "when": ["has:subject.poles:ambitious", "subject.age_band != child"], "tags": ["sneer"]},
+      {"t": "{subject.first} was offered better work in the next town, and asked if they had this view.", "when": ["has:subject.poles:content", "subject.age_band != child"], "tags": ["warm"]},
+      {"t": "{subject.first} will sit on that wall until the sun's off it. I've never seen it wasted.", "when": ["has:subject.poles:content"], "tags": ["content"]},
+      {"t": "{subject.first} still visits the old master who can't remember any of us. Every week.", "when": ["has:subject.poles:loyal", "subject.age_band != child"], "tags": ["warm"]},
+      {"t": "When they were all laughing at me, {subject.first} came and stood on my side of the room. I've not forgotten it.", "when": ["has:subject.poles:loyal"], "tags": ["honest"]},
+      {"t": "{subject.first} had a best friend at midsummer. A different one by harvest.", "when": ["has:subject.poles:fickle"], "tags": ["gossip"]},
+      {"t": "{subject.first} promised to help with the roof, and I'm sure meant it, right up to the morning.", "when": ["has:subject.poles:fickle", "subject.age_band != child"], "tags": ["weary"]},
+      {"t": "{subject.first} kicked a bucket the length of the lane, and then had to go and fetch it.", "when": ["has:subject.poles:hot"], "tags": ["folksy"]},
+      {"t": "{subject.first} fell out with a gate last week. The gate's off its hinges.", "when": ["has:subject.poles:hot", "subject.age_band != child"], "tags": ["whimsy"]},
+      {"t": "The cart went over with all the eggs, and {subject.first} said, well, it's Tuesday.", "when": ["has:subject.poles:calm", "subject.age_band != child"], "tags": ["whimsy"]},
+      {"t": "{subject.first} is who you send for when two people are shouting. Sits down between them and asks about the weather.", "when": ["has:subject.poles:calm", "subject.age_band != child"], "tags": ["calm"]},
+      {"t": "{subject.first} always has one eye on the dice. I've seen the washing line lost on a throw, washing and all.", "w": 2, "when": ["has:subject.quirks:vice(gambling)"], "tags": ["gossip"]},
+      {"t": "{subject.first} whistles round the corner before turning it. You always know who's coming.", "w": 2, "when": ["has:subject.quirks:habit(whistle)"], "tags": ["folksy"]},
+      {"t": "{subject.first} hums at work, the same bit over and over. I caught myself doing it in bed.", "w": 2, "when": ["has:subject.quirks:habit(hum)"], "tags": ["whimsy"]},
+      {"t": "{subject.first} counted the stairs aloud in my house. I'd never known there were fourteen.", "w": 2, "when": ["has:subject.quirks:habit(count)"], "tags": ["folksy"]},
+      {"t": "Give {subject.first} a stick and it'll be a bird by supper.", "w": 2, "when": ["has:subject.quirks:habit(whittle)"], "tags": ["warm"]},
+      {"t": "{subject.first} won't go to the woodshed after dark without a lamp, and it's four paces.", "w": 2, "when": ["has:subject.quirks:fear(dark)"], "tags": ["folksy"]},
+      {"t": "{subject.first} asked me what was in my basket, and then what was under that.", "w": 2, "when": ["has:subject.quirks:curious"], "tags": ["folksy"]},
+      {"t": "I know it of {subject.first} for a fact. It was {subject.pron} who {subject.deed|verb_past} {subject.deed_to}.", "w": 9, "when": ["subject.deed", "subject.deed_to"], "tags": ["honest"]},
+      {"t": "Folk can say what they like of {subject.first}. I know who {subject.deed|verb_past} {subject.deed_to}.", "w": 9, "when": ["subject.deed", "subject.deed_to"], "tags": ["gossip"]}
+    ],
+    "people.by_child": [
+      {"t": "{subject.first} gave me an apple once. It had a bite out of it, but only one.", "tags": ["warm"]},
+      {"t": "{subject.first} is all right. {subject.first} doesn't say you've grown.", "tags": ["honest"]},
+      {"t": "I'm scared of {subject.first}'s boots. The rest is all right.", "tags": ["nervous"]},
+      {"t": "{subject.first} knows all our names. Even the baby's.", "tags": ["warm"]},
+      {"t": "We knock on {subject.first}'s door and run. Yesterday the door was already open.", "tags": ["whimsy"]},
+      {"t": "{subject.first} can lift me with one arm. I made sure to be heavy.", "tags": ["merry"]},
+      {"t": "{subject.first} said a bad word when the cart slipped. I know which one.", "tags": ["sly"]},
+      {"t": "{subject.first} told us a story with a wolf in it and then walked us home.", "tags": ["warm"]}
+    ],
+    "people.odd": ["{subject.first} keeps to the middle of the road, in everything. I couldn't tell you a tale about it."]
+  }
+}

@@ -18,7 +18,7 @@ const POLES := ["bold", "timid", "kind", "cruel", "honest", "deceitful", "greedy
 	"ambitious", "content", "loyal", "fickle", "hot", "calm"]
 const ENUM_ORDER := {"off": 0, "low": 1, "full": 2, "terse": 0, "normal": 1, "chatty": 2,
 	"none": 0, "light": 1, "heavy": 2}
-const LEX_CATS := ["roles", "deeds", "events", "goods_tags_fallback", "site_roles", "building_roles", "substances",
+const LEX_CATS := ["roles", "jobs", "deeds", "events", "goods_tags_fallback", "site_roles", "building_roles", "substances",
 	"weapon_families", "bonds", "situations", "weather", "seasons", "times", "wealth_tiers", "trait_poles",
 	"quirk_args", "dark_bits", "governments"]
 const NAME_PATHS := [
@@ -136,11 +136,72 @@ func has_symbol(name: String) -> bool:
 	return symbols.has(name)
 
 
+## Whether any fragment of `symbol` may be said now.
+func any_holds(symbol: String, ctx: Dictionary) -> bool:
+	return (symbols.get(symbol, []) as Array).any(func(f: Dictionary) -> bool: return _all_when(f.when, ctx))
+
+
 # ---------------------------------------------------------------- public
 
 ## Realises `symbol` for `ctx` with a deterministic seed: expansion + transforms + sentence casing.
 ## opts: transforms (bool, default true), memory (DialogueMemory-like object for recent/town penalties).
+## With a memory that knows what other mouths said today (DialogueMemory.shared_with_others) a line that would repeat one
+## of their sentences is drawn again, REDRAWS times at most; the draw that repeats least is said and remembered.
+## opts.or_silent: a line the speaker need not say is left out ("") rather than repeated.
 func realise(symbol: String, ctx: Dictionary, seed: int, opts: Dictionary = {}) -> String:
+	var mem: Object = opts.get("memory")
+	if mem == null or not mem.has_method(&"shared_with_others"):
+		return _realise_once(symbol, ctx, seed, opts)
+	var me := int(_path(ctx, "speaker.id", 0))
+	var names := _known_names(ctx)
+	var best := ""
+	var best_keys: Array = []
+	var best_trail: Array = []
+	var best_n := 1 << 30
+	for k in REDRAWS:
+		var trail: Array = []
+		var line := _realise_once(symbol, ctx, seed + k * 0x51ED27, opts.merged({"trail": trail}, true))
+		var keys := sentence_keys(line, names)
+		var n := int(mem.call(&"shared_with_others", keys, me))
+		if n < best_n:
+			best = line
+			best_keys = keys
+			best_trail = trail
+			best_n = n
+		if best_n == 0:
+			break
+	if best_n > 0 and bool(opts.get("or_silent", false)):
+		return ""
+	for t: Array in best_trail:
+		mem.call(&"note_fragment", String(t[0]), int(t[1]))
+	mem.call(&"note_said", best_keys, me)
+	return best
+
+
+const REDRAWS := 6
+const SENTENCE_MIN := 15             # shorter is a greeting or an "aye": anybody may say it
+static var _re_gesture: RegEx = null
+static var _re_stop: RegEx = null
+
+
+## What the sentences of a line are remembered by: gestures left out, the names in `names` masked ("I like Harl." and
+## "I like Odile." are one sentence), hashed. One of fewer than SENTENCE_MIN letters does not count.
+static func sentence_keys(line: String, names: Array) -> Array:
+	if _re_gesture == null:
+		_re_stop = RegEx.create_from_string("([.!?]+[\"']?)\\s+")
+		_re_gesture = RegEx.create_from_string("\\*[^*]*\\*")
+	var out: Array = []
+	for s: String in _re_stop.sub(_re_gesture.sub(line, "", true), "$1\n", true).split("\n", false):
+		s = s.strip_edges()
+		if s.length() < SENTENCE_MIN or not s.contains(" "):
+			continue
+		for nm: String in names:
+			s = s.replace(nm, "~")
+		out.append("%08x" % (s.to_lower().hash() & 0xFFFFFFFF))
+	return out
+
+
+func _realise_once(symbol: String, ctx: Dictionary, seed: int, opts: Dictionary) -> String:
 	var rng := R.Local.new(seed)
 	var out: Variant = expand(symbol, ctx, rng, {}, 0, opts)
 	var line: String = out if out != null else ""
@@ -194,6 +255,12 @@ func expand(symbol: String, ctx: Dictionary, rng: Object, bind: Dictionary, dept
 			if not bool(mem_h.call(&"heard_today", symbol, int(cands[k0]))):
 				c2.append(cands[k0])
 				w2.append(weights[k0])
+		if c2.is_empty() and mem_h.has_method(&"oldest_of"):      # the pool is spent: what was heard longest ago
+			var old: Array = mem_h.call(&"oldest_of", symbol, cands)
+			for k1 in cands.size():
+				if cands[k1] in old:
+					c2.append(cands[k1])
+					w2.append(weights[k1])
 		if not c2.is_empty():
 			cands = c2
 			weights = w2
@@ -204,7 +271,9 @@ func expand(symbol: String, ctx: Dictionary, rng: Object, bind: Dictionary, dept
 		var out: Variant = _expand_text(frags[fi].t, ctx, rng, bind.duplicate(), depth + 1, opts)
 		if out != null:
 			var mem: Object = opts.get("memory")
-			if mem != null and mem.has_method("note_fragment"):
+			if opts.has("trail"):
+				(opts["trail"] as Array).append([symbol, fi])      # realise() notes them once the line is said
+			elif mem != null and mem.has_method("note_fragment"):
 				mem.note_fragment(symbol, fi)
 			opts["last_fragment"] = [symbol, fi]
 			return out
@@ -415,6 +484,8 @@ func lex_render(v: Variant, form: String, rng: Object) -> String:
 	if v is Array:
 		return ", ".join(v.map(func(x): return lex_render(x, form, rng)))
 	var s := String(v)
+	if s.begins_with("job.") and "/" in s:       # a trade: the job's own word, else the role's (DialogueContext speaker.trade)
+		s = s.get_slice("/", 0) if _lex_index.has(s.get_slice("/", 0)) else s.get_slice("/", 1)
 	if _lex_index.has(s):
 		var e: Variant = _lex_index[s]
 		var lst: Variant = null
@@ -711,6 +782,10 @@ func _transforms(line: String, ctx: Dictionary, rng: Object, opts: Dictionary) -
 	var tics := float(_path(ctx, "knob.dialogue.quirk_tics", 1.0))
 	var names: Array = []
 	var names_loaded := false
+	var sub := {}                      # an oath or an aside is remembered like any other line
+	for ok: String in ["memory", "trail"]:
+		if opts.has(ok):
+			sub[ok] = opts[ok]
 	for tr: Dictionary in list:
 		var id := String(tr.id)
 		if id == "quirk_tic" and not bool(opts.get("quirk_tics", true)):
@@ -731,18 +806,18 @@ func _transforms(line: String, ctx: Dictionary, rng: Object, opts: Dictionary) -
 		var sym := String(tr.get("symbol", ""))
 		match String(tr.op):
 			"prefix":
-				var p: Variant = expand(sym, ctx, rng, {}, 1, {})
+				var p: Variant = expand(sym, ctx, rng, {}, 1, sub)
 				if p != null and String(p) != "":
 					if not names_loaded:
 						names = _known_names(ctx)
 						names_loaded = true
 					line = _join_prefix(String(p), line, names)
 			"suffix":
-				var sfx: Variant = expand(sym, ctx, rng, {}, 1, {})
+				var sfx: Variant = expand(sym, ctx, rng, {}, 1, sub)
 				if sfx != null and String(sfx) != "":
 					line = _append_clause(line, String(sfx))
 			"interject":
-				var it: Variant = expand(sym, ctx, rng, {}, 1, {})
+				var it: Variant = expand(sym, ctx, rng, {}, 1, sub)
 				if it != null and String(it) != "":
 					if not names_loaded:
 						names = _known_names(ctx)
@@ -759,7 +834,7 @@ func _transforms(line: String, ctx: Dictionary, rng: Object, opts: Dictionary) -
 					line = line.substr(0, line.length() - 1) + "!"
 			"slur":
 				line = line.replace("ss", "sh").replace("s ", "sh ")
-				var hic: Variant = expand(sym, ctx, rng, {}, 1, {})
+				var hic: Variant = expand(sym, ctx, rng, {}, 1, sub)
 				if hic != null:
 					var sp := line.find(" ", line.length() / 2)
 					if sp > 0:
@@ -777,7 +852,7 @@ func _transforms(line: String, ctx: Dictionary, rng: Object, opts: Dictionary) -
 						var tail := line.substr(core.length())
 						line = core + ", " + addr + (tail if tail != "" else ".")
 			"quirk_interject":
-				var q: Variant = expand("quirk.tic", ctx, rng, {}, 1, {})
+				var q: Variant = expand("quirk.tic", ctx, rng, {}, 1, sub)
 				if q != null and String(q) != "":
 					line = _append_clause(line, String(q))
 	return line
