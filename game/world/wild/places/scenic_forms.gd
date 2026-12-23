@@ -27,6 +27,21 @@ const FORMS := {
 	"returned_things": {"spot": Vector3(0.0, 0.0, 0.6), "radius": 6.0, "seen": 80.0, "tall": 1.9, "bare": Rect2(-4.4, -5.0, 8.8, 7.6)},
 	"glass_shore": {"spot": Vector3(0.0, 0.0, -1.6), "radius": 7.5, "seen": 80.0, "tall": 0.5, "bare": Rect2(-5.6, -8.2, 11.2, 9.2)},
 	"lamp_trees": {"spot": Vector3(0.0, 0.0, 3.6), "radius": 9.0, "seen": 110.0, "tall": 5.0, "bare": Rect2(-7.4, -7.8, 14.8, 10.4)},
+	# scenic_forms_b.gd
+	"acorn_bank": {"spot": Vector3(0.0, 0.0, 1.7), "radius": 3.5, "seen": 80.0, "tall": 8.5},
+	"gourd_council": {"spot": Vector3(0.0, 0.0, 2.6), "radius": 6.0, "seen": 90.0, "tall": 3.0, "bare": Rect2(-2.4, -2.4, 4.8, 4.8)},
+	"hay_cathedral": {"spot": Vector3(0.4, 0.0, 4.3), "radius": 7.5, "seen": 150.0, "tall": 6.2},
+	"borrowed_axe": {"spot": Vector3(0.0, 0.0, 1.9), "radius": 5.0, "seen": 60.0, "tall": 2.0},
+	"letter_trees": {"spot": Vector3(0.6, 0.0, 1.6), "radius": 9.5, "seen": 80.0, "tall": 6.0},
+	"crooked_house": {"spot": Vector3(-0.3, 0.0, 3.4), "radius": 5.5, "seen": 100.0, "tall": 5.5},
+	"bell_field": {"spot": Vector3(0.0, 0.0, 1.6), "radius": 6.5, "seen": 90.0, "tall": 3.4},
+	"hour_graves": {"spot": Vector3(0.0, 0.0, 8.6), "radius": 9.0, "seen": 170.0, "tall": 9.0},
+	"basket_shop": {"spot": Vector3(0.9, 0.0, 3.2), "radius": 5.0, "seen": 170.0, "tall": 13.0},
+	"answering_hollow": {"spot": Vector3(0.0, 0.0, 6.6), "radius": 11.0, "seen": 110.0, "tall": 6.5},
+	"two_crofts": {"spot": Vector3(2.3, 0.0, 3.3), "radius": 6.5, "seen": 110.0, "tall": 3.4},
+	"stump_school": {"spot": Vector3(0.0, 0.0, 3.9), "radius": 6.5, "seen": 70.0, "tall": 2.4, "bare": Rect2(-0.7, -2.6, 1.4, 5.8)},
+	"echo_saw": {"spot": Vector3(0.6, 0.0, 3.9), "radius": 7.5, "seen": 100.0, "tall": 4.2, "bare": Rect2(-4.7, -7.4, 2.0, 14.8)},
+	"leashed_stone": {"spot": Vector3(1.6, 0.0, 1.8), "radius": 7.0, "seen": 170.0, "tall": 11.0},
 }
 
 static var _roles: Dictionary = {}
@@ -39,6 +54,7 @@ var ride := Vector4(0.03, 2.6, 0.0, 0.0)
 var lamp := Vector4(0.0, 1.0, 0.0, 0.0)
 var stuff := -1.0              # when set, what the next faces are made of, whatever the chisel says
 var pin := Vector2.INF         # when set, what the next faces hang from (x, z in the form)
+var spin := Vector2.INF        # when set, the next faces turn about an axle along x at this height and z (scenic_form.gdshader)
 var pin_y := 0.0               # ... and how high: a corner moves by how far it is under that
 
 
@@ -57,7 +73,7 @@ static func warm() -> void:
 
 
 static func make_form(id: String, key: int, ground := PackedFloat32Array(), level := NEAR) -> Dictionary:
-	var m: RefCounted = (load("res://world/wild/places/scenic_forms.gd") as GDScript).new()
+	var m: RefCounted = (load("res://world/wild/places/scenic_forms_b.gd") as GDScript).new()
 	m.set(&"sd", key)
 	m.set(&"lod", level)
 	m.set(&"grid", ground)
@@ -100,6 +116,10 @@ func tri(a: Vector3, b: Vector3, d: Vector3, na: Vector3, ca: Color, cb: Color, 
 	if pin.is_finite():
 		sw = Vector3(maxf(pin_y - a.y, 0.0), maxf(pin_y - b.y, 0.0), maxf(pin_y - d.y, 0.0))
 		mid = pin
+	if spin.is_finite():
+		kind = floorf(kind) + 0.9
+		sw = Vector3.ONE
+		mid = spin
 	super.tri(a, b, d, na, ca, cb, cd, sw, kind, mid, false, lit)      # the shader draws both sides
 
 

@@ -2,6 +2,7 @@ shader_type spatial;
 // The scenic places' own forms (world/wild/places/scenic_forms.gd), with nature_tree.gdshader's vertex layout: COLOR linear shade with
 // openness in .a, UV.x how far a corner moves (metres under what holds it), UV.y what it is made of and how it moves, UV2 where it hangs from.
 //  whole part: 1 leaf, 2 stone, 3 wood, 4 cloth, 5 glass and ice, 6 metal, 7 a light of its own after dark
+//              .9 turns about an axle along x, UV2 = its height and z
 //  tenths:     .0 to .4 stirred by the wind, .5 swings from UV2 as one piece, .75 rides up and down
 render_mode diffuse_lambert, specular_schlick_ggx, cull_disabled;
 
@@ -30,11 +31,17 @@ void vertex() {
 	float way = UV.y - made;
 	openness = COLOR.a;
 	corner = COLOR.rgb;
+	if (way > 0.85) {
+		float th = TIME * 0.8;
+		mat2 turn = mat2(vec2(cos(th), sin(th)), vec2(-sin(th), cos(th)));
+		VERTEX.yz = UV2 + turn * (VERTEX.yz - UV2);
+		NORMAL.yz = turn * NORMAL.yz;
+	}
 	vec3 wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vec3 pin = (MODEL_MATRIX * vec4(UV2.x, 0.0, UV2.y, 1.0)).xyz;
 	float h = hash_at(pin.xz);
 	float str = max(wind.z, 0.15);
-	if (UV.x > 0.0) {
+	if (UV.x > 0.0 && way < 0.85) {
 		if (way > 0.70) {
 			wp.y += ride.x * UV.x * sin(TIME * 6.283 / ride.y + h * 6.283);
 			wp.xz += vec2(sin(TIME * 0.7 + h * 9.0), cos(TIME * 0.6 + h * 7.0)) * ride.x * 0.4 * UV.x;

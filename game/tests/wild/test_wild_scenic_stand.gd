@@ -1,0 +1,188 @@
+extends "res://tests/wild/test_wild_scenic_reach.gd"
+## Cloud Y, the scenic places' forms in the living country (REALM_REGION=1, New Journey by clicks): each one of this country's that
+## has a form is come to by keys over its last 45 m three times: on foot by day, in the saddle, and on foot by night. (The way there
+## from Belorgard is test_wild_scenic_reach's; here he is set down 45 m off, on the side of the road, and that is written.)
+##   ST1  the form stands when he is near, on the ground, and no tree grows through it (planted: the same look finds trees in the wood round it)
+##   ST2  on foot by day: found from farther than a cairn would be, reached, its prompt, its card, an act that changes something
+##   ST3  in the saddle: he rides up to it, gets down by E, and has its prompt
+##   ST4  by night: reached and read
+##   ST5  F5 and F9 beside it: it stands again, found, its act as it was left
+##   ST6  no SCRIPT ERROR, never through the floor
+## Env: Y_COUNTRY_SEED (5), Y_SCENIC_ONLY=<form,form>
+## Run: godot --headless --path game --script res://tests/wild/test_wild_scenic_stand.gd   (some minutes)
+
+const OFF_M := 45.0
+
+
+func _stand_near(p: Variant, at: Vector3, yaw: float, m: float) -> bool:
+	var v: LivingValley = p.v
+	var to := at + Vector3(sin(yaw), 0.0, cos(yaw)) * m
+	to.y = v.world.ground_y_at(to.x, to.z)
+	LJ.stand(v, to)
+	await p.frames(5)
+	var ok := await ground_ready(p, to, at)
+	LJ.stand(v, Vector3(to.x, v.world.ground_y_at(to.x, to.z), to.z), at)
+	await p.frames(30)
+	return ok
+
+
+## Boxes of the woods (not the form's own, nor the ground) within `rad` of `mid`.
+func _trees(v: LivingValley, form: Node, mid: Vector3, rad: float) -> int:
+	var sp := CylinderShape3D.new()
+	sp.radius = rad
+	sp.height = 3.0
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = sp
+	q.transform = Transform3D(Basis.IDENTITY, mid + Vector3(0, 2.2, 0))
+	q.collision_mask = 1
+	q.exclude = [v.player_actor.get_rid()]
+	var n := 0
+	for hit: Dictionary in v.player_actor.get_world_3d().direct_space_state.intersect_shape(q, 64):
+		var c := hit["collider"] as CollisionObject3D
+		if c == null or (is_instance_valid(form) and form.is_ancestor_of(c)):
+			continue
+		var d: Variant = PhysicsServer3D.shape_get_data(PhysicsServer3D.body_get_shape(hit["rid"], int(hit["shape"])))
+		if d is Vector3:
+			n += 1
+	return n
+
+
+func _come(p: Variant, at: Vector3) -> float:
+	var left: float = await _hike(p, at)
+	p.look_at(at)
+	await p.frames(20)
+	return left
+
+
+func _run() -> void:
+	var p := QP.new(self, "y_scenic_stand")
+	var wall := Time.get_ticks_msec()
+	var seed_s := OS.get_environment("Y_COUNTRY_SEED")
+	var booted: bool = await p.boot(true, "old_empire", int(seed_s) if seed_s.is_valid_int() else 5)
+	var v: LivingValley = p.v if booted else null
+	if v == null or v.world == null or v.world.region == null:
+		_gate("ST0", false, "New Journey boots with the country on")
+		_end(p)
+		return
+	var pl := ValleyLife.of(v).provider("places") as ValleyPlaces
+	pl.ensure_plan(v)
+	var only := OS.get_environment("Y_SCENIC_ONLY").split(",", false)
+	var rows: Array = pl.scenic.rows.filter(func(r: Dictionary) -> bool: return only.is_empty() or only.has(String(r["form"])))
+	_gate("ST0", not rows.is_empty(), "this country has scenic places with a form", str(rows.map(func(r: Dictionary) -> String: return String(r["form"]))))
+	var vm := ValleyMounts.of(v)
+	vm.grant_horse(v.local_slot, "bramble", "test")
+	var falls0 := v.world.respawns
+	for r: Dictionary in rows:
+		await _one(p, pl, vm, r)
+	_gate("ST6", p.trap.count == 0 and v.world.respawns == falls0, "no SCRIPT ERROR; never through the floor", "%d %s falls %d" % [p.trap.count, str(p.trap.lines.slice(0, 4)), v.world.respawns - falls0])
+	print("  stand %s, wall %.0f s" % [str(pl.scenic.stats) if is_instance_valid(pl.scenic) else "", (Time.get_ticks_msec() - wall) / 1000.0])
+	_end(p)
+
+
+func _one(p: Variant, pl: ValleyPlaces, vm: ValleyMounts, r: Dictionary) -> void:
+	var v: LivingValley = p.v
+	var id := String(r["id"])
+	var f := String(r["form"])
+	var at: Vector3 = r["at"]
+	var yaw := float(r["yaw"])
+	var rec: Dictionary = pl.wp.places["sc:" + f]
+	var found: Dictionary = pl.store(v).slot(v.local_slot)["discovered"]
+	var known0 := found.has(id)
+	var floor_in := await _stand_near(p, at, yaw, OFF_M)
+	for i in 600:
+		if pl.scenic.is_up(id):
+			break
+		await p.frames(1)
+	await p.frames(40)
+	var node := pl.scenic.node_of(id)
+	var mid := ScenicStand.middle(at, yaw, f)
+	var rad := ScenicStand.radius_of("sc:" + f)
+	var inside := _trees(v, node, Vector3(mid.x, v.world.ground_y_at(mid.x, mid.z), mid.z), rad - 0.5)
+	var round_it := 0
+	for k in 12:
+		var q := mid + Vector3(cos(TAU * k / 12.0), 0, sin(TAU * k / 12.0)) * (rad + 9.0 + 6.0 * float(k % 3))
+		round_it += _trees(v, node, Vector3(q.x, v.world.ground_y_at(q.x, q.z), q.z), 6.0)
+	_gate("ST1 " + f, floor_in and node != null and inside == 0 and absf(node.global_position.y - v.world.ground_y_at(mid.x, mid.z)) < 0.05, "stands on the ground, no tree through it", "%d inside, %d round it, at %s" % [inside, round_it, str(node.global_position.snappedf(0.1)) if node != null else "nowhere"])
+	var seen_at := found.has(id)
+	var left := await _come(p, at)
+	var prompt: String = p.hud_prompt()
+	await p.key("E")
+	await p.frames(6)
+	var body: String = p.card_text()
+	var s0 := _state(pl, v, p, id)
+	var act: Dictionary = (rec["more"] as Array)[0]
+	if (act["effect"] as Dictionary).has("hours"):
+		act = (rec["more"] as Array)[1]
+	await p.press_card(String(act["id"]))
+	await p.frames(6)
+	var said := String(pl.last_outcome.get("text", ""))
+	var s1 := _state(pl, v, p, id)
+	await p.close_all()
+	_gate("ST2 " + f, not known0 and found.has(id) and left <= 4.0 and prompt.ends_with("] " + String(rec["prompt"])) and body.contains(String(rec["line"]).left(30)) and str(s0) != str(s1),
+		"on foot by day", "seen from %.0f m %s, %.1f m short, '%s' | %s" % [OFF_M, seen_at, left, prompt, said])
+
+	# The horse, set down beside him 45 m off; E up, W there, E down.
+	await _stand_near(p, at, yaw, OFF_M)
+	var hb := vm.body(v.local_slot)
+	var me: Vector3 = v.player_actor.global_position
+	var side := Vector3(cos(yaw), 0, -sin(yaw)) * 1.5
+	hb.place(Vector3(me.x + side.x, v.world.ground_y_at(me.x + side.x, me.z + side.z), me.z + side.z), yaw + PI)
+	hb.mode = &"idle"
+	p.look_at(hb.global_position)
+	await p.frames(20)
+	await p.key("E")
+	await p.frames(60)
+	var up := vm.is_mounted(v.local_slot)
+	left = await _come(p, at)
+	var rode := vm.is_mounted(v.local_slot)
+	var there: Vector3 = v.player_actor.global_position
+	await p.frames(60)
+	await p.key("E")
+	await p.frames(70)
+	var down := not vm.is_mounted(v.local_slot)
+	hb.place(at + Vector3(sin(yaw), 0, cos(yaw)) * 14.0, yaw)        # she grazes a little way off, so that E is the place's again
+	hb.mode = &"idle"
+	await _come(p, at)
+	prompt = p.hud_prompt()
+	_gate("ST3 " + f, up and rode and down and Vector2(there.x - at.x, there.z - at.z).length() <= 6.0 and prompt.ends_with("] " + String(rec["prompt"])), "in the saddle",
+		"up %s, rode to %.1f m, down %s, '%s'" % [up, Vector2(there.x - at.x, there.z - at.z).length(), down, prompt])
+
+	await p.key("F5")
+	await p.frames(10)
+	var s2 := _state(pl, v, p, id)
+	pl.store(v).slot(v.local_slot)["used"] = {}
+	await p.key("F9")
+	await p.frames(60)
+	pl = ValleyLife.of(v).provider("places") as ValleyPlaces
+	pl.ensure_plan(v)
+	for i in 900:
+		if pl.scenic != null and pl.scenic.is_up(id):
+			break
+		await p.frames(1)
+	var s3 := _state(pl, v, p, id)
+	_gate("ST5 " + f, pl.scenic.is_up(id) and pl.is_discovered(v, id) and s3["used"] == s2["used"] and s3["place"] == s2["place"] and s2["used"] != "[]", "after a load it stands as it was left", "%s | %s" % [str(s2), str(s3)])
+
+	# Night: the Chronicle runs on to eleven, he comes again on foot.
+	var t := int(ValleyPlaces._tick(v))
+	var to_go := posmod(23 * 60 - posmod(t, 1440), 1440)
+	v.session.chronicle.call(&"run_to_tick", int(v.session.chronicle.call(&"now_tick")) + to_go if v.session.chronicle.has_method(&"now_tick") else p.chron() + to_go)
+	await p.frames(30)
+	await _stand_near(p, at, yaw, 25.0)
+	left = await _come(p, at)
+	prompt = p.hud_prompt()
+	await p.key("E")
+	await p.frames(6)
+	body = p.card_text()
+	await p.press_card("look")
+	await p.frames(6)
+	var tale := String(pl.last_outcome.get("text", ""))
+	await p.close_all()
+	var h := ValleyPlaces.hour(v)
+	_gate("ST4 " + f, (h >= 21.0 or h < 5.0) and left <= 4.0 and prompt.ends_with("] " + String(rec["prompt"])) and tale.begins_with(String(rec["tale"]).left(40)), "by night", "%02d:00, %.1f m short, '%s', %d lights" % [int(h), left, prompt, pl.scenic._lights.size()])
+
+
+func _end(p: Variant) -> void:
+	print("test_wild_scenic_stand: %d/%d passed" % [checks - fails, checks])
+	if p != null and p.v != null:
+		await p.finish()
+	quit(1 if fails > 0 else 0)

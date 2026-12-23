@@ -4,7 +4,10 @@ extends SceneTree
 
 const Forms := preload("res://world/wild/places/scenic_forms.gd")
 const GROUND := {"door_in_sand": "#c8a26a", "one_tree": "#8a8a72", "scarecrow_wedding": "#6f8a3c", "long_swing": "#d8b088", "down_moon": "#64843e", "stray_field": "#5e5844",
-	"eleven_shirts": "#5c6440", "returned_things": "#c4ccd2", "glass_shore": "#6a8050", "lamp_trees": "#4e5a3a"}
+	"eleven_shirts": "#5c6440", "returned_things": "#c4ccd2", "glass_shore": "#6a8050", "lamp_trees": "#4e5a3a",
+	"acorn_bank": "#7a6a48", "gourd_council": "#4a4038", "hay_cathedral": "#a8a050", "borrowed_axe": "#4e6a34", "letter_trees": "#7c9448", "crooked_house": "#453c38",
+	"bell_field": "#6c9048", "hour_graves": "#6c5e74", "basket_shop": "#4e7a44", "leashed_stone": "#7c8a62", "answering_hollow": "#7c9448", "two_crofts": "#5c6440",
+	"stump_school": "#4e6a34", "echo_saw": "#6a6a48"}
 
 
 func _initialize() -> void:
