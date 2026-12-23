@@ -34,7 +34,14 @@
   "sub_resting": "Somebody is asleep in there",
   "resting": "You knock. A voice from under a blanket: \"It is open. Whoever you are, you are very loud.\"",
   "go_in_resting": "Go in, softly",
-  "go_in_resting_hint": "They keep other hours than the rest of us"
+  "go_in_resting_hint": "They keep other hours than the rest of us",
+  "prompt_trade": "[@interact] Go in at {name}",
+  "prompt_trade_shut": "[@interact] {name} (shut)",
+  "sub_shut": "Shut",
+  "shut": "The door is locked, and there is nobody behind it. It opens at {open}.",
+  "go_in_trade": "Go in",
+  "go_in_trade_hint": "{keeper} is at work",
+  "fact_staff": "Works here"
  },
  "pieces": {
   "weapon_rack": "weapon rack",
@@ -64,7 +71,24 @@
   "flour": "flour sacks",
   "baskets": "baskets",
   "nets": "nets",
-  "harness_stand": "suit of harness"
+  "harness_stand": "suit of harness",
+  "counter": "counter",
+  "goods": "shelves of goods",
+  "oven": "oven",
+  "bread": "bread rack",
+  "altar": "altar",
+  "bench": "bench",
+  "map_table": "map on the table",
+  "cell": "barred corner",
+  "forge": "forge",
+  "bellows": "bellows",
+  "stalls": "stalls",
+  "stall": "stall",
+  "hay": "hay",
+  "saddle": "saddles",
+  "manger": "manger",
+  "quench": "quench tub",
+  "tongs": "tongs on the wall"
  },
  "looks": {
   "weapon_rack": "Four hooks, three blades, and one clean shape in the dust where a fourth goes out at night.",
@@ -166,6 +190,63 @@
   "bed_box": "bed",
   "basket": "baskets",
   "planks": "workbench",
-  "lowbed": "bed"
+  "lowbed": "bed",
+  "bread_rack": "bread",
+  "goods_shelf": "goods",
+  "shop_counter": "counter"
+ },
+ "trades": {
+  "cottage_flagon": {
+   "kind": "general_shop",
+   "looks": {
+    "counter": "Worn into a dip in the middle, where forty years of elbows have haggled.",
+    "goods": "Rope beside candles beside a cheese. There is an order to it, and only one person alive knows what it is.",
+    "counting_table": "The day's takings, in piles. The smallest pile is labelled 'mine'."
+   }
+  },
+  "cottage_sw": {
+   "kind": "bakery",
+   "looks": {
+    "oven": "Lit at three, raked at five. By noon it is only warm, and the cat has the lease.",
+    "trough": "The dough has been left under a cloth with a cross cut in it, so that nothing gets in, or so that nothing gets out.",
+    "flour": "Two sacks. One says 'fine'. The other says nothing, which is honest of it.",
+    "bread": "Yesterday's on the bottom shelf, for half. Everybody asks for it as if it were for their pig."
+   }
+  },
+  "cottage_back_nw": {
+   "kind": "temple",
+   "looks": {
+    "altar": "Plain wood, and polished by sleeves. Someone has left a turnip among the candles. It has been left where it is.",
+    "shrine": "The names of the winter's dead, in chalk, so that there is room for the next.",
+    "bench": "Short, hard, and made by somebody who thought that sermons were too long."
+   }
+  },
+  "cottage_back_ne": {
+   "kind": "guard_tower",
+   "looks": {
+    "weapon_rack": "Spears for the watch, all of a length. One has a notch for every quiet night, and very few notches.",
+    "map_table": "The valley, with pins in it. The pins are clean. The barrow has nine.",
+    "cell": "Big enough for one drunk. There is a cushion in it, and nobody will say who brought it.",
+    "bed": "A bunk for whoever is off watch. It is warm. It is always warm."
+   }
+  },
+  "smithy": {
+   "kind": "smith",
+   "looks": {
+    "anvil": "It rings if you so much as look at it. The horn has been worn bright by three generations of the same wrist.",
+    "forge": "Banked low, and still too hot to stand by. The coals breathe when the door opens.",
+    "bellows": "Patched with four sorts of leather, one of which used to be a boot.",
+    "quench": "Black water, and at the bottom of it a ring that somebody has not yet come to ask about.",
+    "tools": "Every hammer in its own outline on the wall. One outline is empty, and has been painted round twice."
+   }
+  },
+  "farmstead_barn": {
+   "kind": "stable",
+   "looks": {
+    "stalls": "Swept, strawed and named. The name over the last stall has been scratched out by teeth.",
+    "hay": "This year's on top. Somebody sleeps in it: there is a dent, and half an apple.",
+    "saddle": "Mended, all of them, with the same neat stitch."
+   }
+  }
  }
 }

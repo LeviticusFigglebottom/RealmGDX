@@ -11,6 +11,9 @@ extends RefCounted
 ## household from the town's own records); its rooms are shared shapes, so only what its record knows is said of them:
 ## how well off the house is and how many live there.
 ##
+## The trade houses (V45, `trades` in the words) answer in the same way, by their business's hours and staff (TownLife):
+## the keeper stands at work inside (StandIns, at the room's `keeper` spot) and opens the business's own card there.
+##
 ## A house whose people are all asleep may be entered too, but it is a Trespass (ValleyDeeds), once a night.
 ## Per player slot (lv.local_slot); what was seen is a part record of TownLifeLog (`homes`: site -> kinds). No RNG.
 
@@ -18,6 +21,9 @@ const _ThemeData := preload("res://themes/theme_data.gd")
 const ID_KNOCK := "home_knock:"
 const ID_LOOK := "home_look:"
 const ID_OUT := "home_out:"
+const ID_KEEPER := "home_keeper:"
+const KEEPER_REACH_M := 2.4
+const KEEPER_DRAW_M := 45.0
 const ID_TOWN := "home_town:"      # a house of the country, by its building id
 const ID_ROUND := "home_round:"
 const ID_TOWN_OUT := "home_town_out:"
@@ -44,6 +50,8 @@ var _lv: Node = null
 var _homes: Dictionary = {}    # site -> {door, out, looks, centre, half, turn}, of the world `_homes_of`
 var _homes_of := 0
 var _acc := 0.0
+var _keepers: StandIns = null
+var _at_work: Dictionary = {}    # trade site -> true while its keeper stands inside
 var _parts: Dictionary = {}    # settlement record id -> {building id -> craft part}
 var _shops: Dictionary = {}    # building id -> true: a business keeps it (TownLife answers there)
 var _shops_of := ""
@@ -61,6 +69,14 @@ static func word(key: String, v: Dictionary = {}) -> String:
 
 
 ## A piece's kind as the words know it: every sort of bed is a bed (`same`).
+static func entry(site: String) -> Dictionary:
+	return (doc().get("homes", {}) as Dictionary).get(site, (doc().get("trades", {}) as Dictionary).get(site, {})) as Dictionary
+
+
+static func trade_of(site: String) -> String:
+	return String(((doc().get("trades", {}) as Dictionary).get(site, {}) as Dictionary).get("kind", ""))
+
+
 static func plain_kind(kind: String) -> String:
 	return String((doc().get("same", {}) as Dictionary).get(kind, kind))
 
@@ -68,7 +84,7 @@ static func plain_kind(kind: String) -> String:
 ## The words for piece `kind` in the home `site`: its own there, else the piece's anywhere, "" for a piece with none.
 static func look_text(site: String, kind: String) -> String:
 	var k := plain_kind(kind)
-	var own: Dictionary = ((doc().get("homes", {}) as Dictionary).get(site, {}) as Dictionary).get("looks", {}) as Dictionary
+	var own: Dictionary = entry(site).get("looks", {}) as Dictionary
 	return String(own.get(k, (doc().get("looks", {}) as Dictionary).get(k, "")))
 
 
@@ -97,10 +113,12 @@ func homes(lv: Node) -> Dictionary:
 	var out: Dictionary = {}
 	for st: Dictionary in w.landscape.site_plan.sites:
 		var id := String(st.get("id", ""))
-		if not (doc().get("homes", {}) as Dictionary).has(id):
+		if entry(id).is_empty():
 			continue
 		var h: Dictionary = w.home_inside(id)
 		if h.is_empty():
+			if trade_of(id) != "":
+				continue       # a trade without a room (its site has none in this world)
 			return {}          # the house is not raised yet: asked again
 		h["centre"] = st["pos"]
 		h["half"] = (st["half"] as Vector2) if (int(st["rot"]) & 1) == 0 or (st["half"] as Vector2).x < (st["half"] as Vector2).y else Vector2((st["half"] as Vector2).y, (st["half"] as Vector2).x)
@@ -128,7 +146,18 @@ func household(lv: Node, site: String) -> Array:
 	return out
 
 
+## The business that keeps the trade house `site`, {} for a home.
+func business_of(lv: Node, site: String) -> Dictionary:
+	var kind := trade_of(site)
+	var tl := ValleyLife.of(lv).provider("townlife") as TownLife if kind != "" else null
+	return tl.business(lv, "%s:%s" % [TownLife.VALLEY_SID, kind]) if tl != null else {}
+
+
+## "home", "asleep", "resting" or "out"; a trade house is "trade" while it is open, else "shut".
 func home_state(lv: Node, site: String) -> String:
+	var b := business_of(lv, site)
+	if not b.is_empty():
+		return "trade" if (ValleyLife.of(lv).provider("townlife") as TownLife).is_open_now(lv, b) else "shut"
 	return state_of(household(lv, site).map(func(p: Dictionary) -> Array: return [p["zone"], p["asleep"]]), is_night(TownLife.hour_of(lv)))
 
 
@@ -139,13 +168,19 @@ static func is_night(hour: float) -> bool:
 
 
 func vars_of(lv: Node, site: String) -> Dictionary:
+	var b := business_of(lv, site)
+	if not b.is_empty():
+		var v := (ValleyLife.of(lv).provider("townlife") as TownLife).vars_of(lv, b)
+		v["owner"] = String(b["keeper"])
+		v["people"] = ", ".join(PackedStringArray((b["staff"] as Array).map(func(p: Dictionary) -> String: return "%s (%s)" % [p["name"], p["role"]])))
+		return v
 	var people := household(lv, site)
 	var names: Array = people.map(func(p: Dictionary) -> String: return String(p["name"]))
 	var sleeper := ""
 	for p: Dictionary in people:
 		if sleeper == "" and bool(p["asleep"]):
 			sleeper = String(p["name"])
-	return {"name": String(((doc().get("homes", {}) as Dictionary).get(site, {}) as Dictionary).get("name", "")),
+	return {"name": String(entry(site).get("name", "")),
 		"owner": String(names[0]) if not names.is_empty() else "", "people": ", ".join(PackedStringArray(names)), "sleeper": sleeper}
 
 
@@ -188,6 +223,9 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 		if absf(lp.y - pos.y) < FLOOR_H_M and Vector2(lp.x - pos.x, lp.z - pos.z).length() <= LOOK_REACH_M and look_text(here, String(looks[i]["kind"])) != "":
 			out.append({"id": "%s%s:%d" % [ID_LOOK, here, i], "pos": Vector3(lp.x, pos.y, lp.z), "reach": LOOK_REACH_M, "fixed": true,
 				"bias_deg": NEAR_BIAS_DEG * (1.0 - Vector2(lp.x - pos.x, lp.z - pos.z).length() / LOOK_REACH_M)})
+	if _at_work.has(here):
+		var kp: Vector3 = _keeper_spot(h)["pos"]
+		out.append({"id": ID_KEEPER + here, "pos": Vector3(kp.x, pos.y, kp.z), "reach": KEEPER_REACH_M, "fixed": true, "bias_deg": NEAR_BIAS_DEG})
 	var dp := (h["door"] as Vector3) - (h["out"] as Vector3) * 0.3
 	if Vector2(dp.x - pos.x, dp.z - pos.z).length() <= OUT_REACH_M:
 		out.append({"id": ID_OUT + here, "pos": Vector3(dp.x, pos.y, dp.z), "reach": OUT_REACH_M, "fixed": true, "bias_deg": OUT_BIAS_DEG})
@@ -197,7 +235,12 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 func interact_prompt(lv: Node, t: Dictionary) -> String:
 	var id := String(t.get("id", ""))
 	if id.begins_with(ID_KNOCK):
-		return word("prompt_knock", vars_of(lv, id.trim_prefix(ID_KNOCK)))
+		var site := id.trim_prefix(ID_KNOCK)
+		var st := home_state(lv, site)
+		return word({"trade": "prompt_trade", "shut": "prompt_trade_shut"}.get(st, "prompt_knock"), vars_of(lv, site))
+	if id.begins_with(ID_KEEPER):
+		var b := business_of(lv, id.trim_prefix(ID_KEEPER))
+		return (ValleyLife.of(lv).provider("townlife") as TownLife).interact_prompt(lv, {"id": TownLife.ID_PREFIX + String(b.get("bid", ""))})
 	if id.begins_with(ID_LOOK):
 		var kind := plain_kind(String(_look_of(lv, id).get("kind", "")))
 		return word("prompt_look", {"piece": String((doc().get("pieces", {}) as Dictionary).get(kind, kind.replace("_", " ")))})
@@ -215,6 +258,8 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 		knock(lv, id.trim_prefix(ID_KNOCK))
 	elif id.begins_with(ID_LOOK):
 		look(lv, id.trim_prefix(ID_LOOK).get_slice(":", 0), plain_kind(String(_look_of(lv, id).get("kind", ""))))
+	elif id.begins_with(ID_KEEPER):
+		(ValleyLife.of(lv).provider("townlife") as TownLife).open_card(lv, business_of(lv, id.trim_prefix(ID_KEEPER)))
 	elif id.begins_with(ID_OUT):
 		step(lv, id.trim_prefix(ID_OUT), false)
 	elif id.begins_with(ID_TOWN):
@@ -247,6 +292,8 @@ func knock(lv: Node, site: String) -> Dictionary:
 	_site = site
 	var st := home_state(lv, site)
 	var v := vars_of(lv, site)
+	if st == "trade" or st == "shut":
+		return _knock_trade(lv, site, st, v)
 	var body := word({"home": "", "out": "nobody", "asleep": "night", "resting": "resting"}[st], v)
 	if st == "home":
 		var greets: Array = ((doc().get("homes", {}) as Dictionary)[site] as Dictionary).get("greet", []) as Array
@@ -256,6 +303,50 @@ func knock(lv: Node, site: String) -> Dictionary:
 		"facts": [{"k": word("fact_people"), "v": String(v["people"])}], "show_hints": true, "realm_material": "manuscript",
 		"choices": [{"id": "go_in", "text": word(key), "enabled": true, "hint": word(key + "_hint")}, {"id": "leave", "text": word("leave"), "enabled": true, "hint": ""}]}
 	return _present(lv)
+
+
+func _knock_trade(lv: Node, site: String, st: String, v: Dictionary) -> Dictionary:
+	var b := business_of(lv, site)
+	var tl := ValleyLife.of(lv).provider("townlife") as TownLife
+	var choices: Array = [{"id": "leave", "text": word("leave"), "enabled": true, "hint": ""}]
+	if st == "trade":
+		choices.push_front({"id": "go_in", "text": word("go_in_trade"), "enabled": true, "hint": word("go_in_trade_hint", v)})
+	last_card = {"title": String(b["name"]), "subtitle": word("sub_home" if st == "trade" else "sub_shut"),
+		"body": TownModel.greeting(b, tl.crises_at(lv, String(b["sid"])), TownLife.today(lv)) if st == "trade" else word("shut", v),
+		"facts": [{"k": word("fact_staff"), "v": String(v["people"])}], "show_hints": true, "realm_material": "manuscript", "choices": choices}
+	return _present(lv)
+
+
+## The room's spot behind the counter: {pos, yaw}, {} without one.
+static func _keeper_spot(h: Dictionary) -> Dictionary:
+	for lk: Dictionary in h.get("looks", []):
+		if String(lk["kind"]) == "keeper":
+			return lk
+	return {}
+
+
+## The keepers of the open trade houses near the player stand at work; one who shuts goes.
+func _keep(lv: Node, at: Vector3) -> void:
+	var hs := homes(lv)
+	for site: String in hs.keys():
+		if trade_of(site) == "":
+			continue
+		var h: Dictionary = hs[site]
+		var spot := _keeper_spot(h)
+		var here := not spot.is_empty() and home_state(lv, site) == "trade" and (h["door"] as Vector3).distance_to(at) < KEEPER_DRAW_M
+		if here == _at_work.has(site):
+			continue
+		if _keepers == null or not is_instance_valid(_keepers):
+			_keepers = StandIns.make(lv, "TradeKeepers")
+		if here:
+			var b := business_of(lv, site)
+			var k := TownCatalog.kind(String(b["kind"]))
+			_keepers.person(site, {"role": StringName(String(k.get("look_role", "merchant"))), "person_seed": absi(String(b["bid"] + String(b["keeper"])).hash())},
+				spot["pos"], float(spot.get("yaw", atan2((h["out"] as Vector3).x, (h["out"] as Vector3).z))))
+			_at_work[site] = true
+		else:
+			_keepers.drop_person(site)
+			_at_work.erase(site)
 
 
 func _present(lv: Node) -> Dictionary:
@@ -482,6 +573,7 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	var pc := lv.get(&"player_actor") as Node3D
 	if pc == null or not is_instance_valid(pc):
 		return
+	_keep(lv, pc.global_position)
 	var site := inside_of(lv, pc.global_position)
 	if site == "" or home_state(lv, site) != "asleep":
 		return
