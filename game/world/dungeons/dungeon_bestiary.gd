@@ -922,6 +922,26 @@ func _impact_of(rec: Dictionary) -> String:
 	return String(IMPACT_MATERIAL.get(rec.species, MonsterLook.impact(String(rec.get("figure", "")))))
 
 
+## For the awareness eye: who here could notice, or has noticed, the player of target row `row` ({slot, gait}) at `pos`:
+## [{id, name, dist, notice_m, knows}], by the rule `_step_one` wakes them with. One that lurks unseen is not in it.
+func awareness_rows(row: Dictionary, pos: Vector3) -> Array:
+	var out: Array = []
+	for rec: Dictionary in occupants:
+		if not bool(rec.alive) or bool(rec.get("lurk", false)):
+			continue
+		var d := pos.distance_to(cell_to_world(rec.cell))
+		var near := wake_radius(rec, row)
+		if not bool(rec.awake) and (d > near * AWARE_FAR or not _knows_of(rec, row, pos)):
+			continue
+		if bool(rec.awake) and (rec.ai as MonsterAI).target_slot != int(row.get("slot", 0)):
+			continue
+		out.append({"id": String(rec.id), "name": String(rec.display_name), "dist": d, "notice_m": near, "knows": bool(rec.awake)})
+	return out
+
+
+const AWARE_FAR := 2.5                # the eye looks this many times as far as a body notices him
+
+
 func is_player_in_combat(slot: int = 0) -> bool:
 	for rec: Dictionary in occupants:
 		if bool(rec.alive) and bool(rec.awake) and (rec.ai as MonsterAI).target_slot == slot:

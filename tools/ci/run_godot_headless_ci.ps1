@@ -369,6 +369,9 @@ $godotSuites = @(
     @{ Name = "test_key_as_told"; Script = "res://scenes/valley/tests/test_key_as_told.gd" },
     @{ Name = "test_key_as_told_country"; Script = "res://scenes/valley/tests/test_key_as_told_country.gd" },
     @{ Name = "test_inn_key_as_told"; Script = "res://scenes/inn/tests/test_inn_key_as_told.gd" },
+    # Cloud T: the awareness eye (who sees him while he sneaks or does wrong), valley and Flagon.
+    @{ Name = "test_awareness_eye"; Script = "res://scenes/valley/tests/test_awareness_eye.gd" },
+    @{ Name = "test_inn_awareness_eye"; Script = "res://scenes/inn/tests/test_inn_awareness_eye.gd" },
     @{ Name = "test_vault_key_as_told"; Script = "res://scenes/dungeon/tests/test_vault_key_as_told.gd" },
     @{ Name = "test_flagon_door"; Script = "res://tests/slice_ws2/test_flagon_door.gd" },
     @{ Name = "test_esc_takes_the_top"; Script = "res://tests/ui/test_esc_takes_the_top.gd" },

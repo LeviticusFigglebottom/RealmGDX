@@ -202,6 +202,12 @@ func _ready() -> void:
 		_log.add_theme_font_override(&"bold_font", semi)
 	_captions.add_child(_log)
 
+	# 6b. The awareness eye: who sees him while he sneaks or takes (the valley's own)
+	_aware = AwarenessEye.new()
+	_root.add_child(_aware)
+	_aware.apply(Metrics.hud_text_scale(text_scale), ink, Art.accent("hud_iron"))
+	Layout.tag(_aware, Layout.AWARENESS)
+
 	# 7. Controls help (F1): the inn's keys as a key-cap list, in its own region
 	_help = HelpT.new()
 	_root.add_child(_help)
@@ -789,6 +795,47 @@ func update_from(a: RigActor, delta: float) -> void:
 		_set_prompt(pairs)
 		_cross.visible = not a.is_down()
 	_sync_cards()
+	_sync_awareness(a, it, sup or _in_talk or _cards_blocked(), delta)
+
+
+## The awareness eye at the inn: the room's own witnesses (InnBubble.observers, its sight lines) for the thing in reach.
+var _aware: AwarenessEye
+var _aware_t := 0.0
+var _aware_deeds := -1
+var _aware_deed: Dictionary = {}
+var _aware_deed_t := 0.0
+
+func _sync_awareness(a: RigActor, it: Dictionary, blocked: bool, delta: float) -> void:
+	_aware_deed_t = maxf(0.0, _aware_deed_t - delta)
+	_aware_t -= delta
+	if _aware_t <= 0.0:
+		_aware_t = 0.2
+		var b: Variant = scene.bubble
+		var n := (b.deed_log as Array).size()
+		if n > _aware_deeds and _aware_deeds >= 0:
+			var d: Dictionary = b.deed_log[n - 1]
+			if int(d.agent) == a.actor_id and DeedJudge.is_crime(StringName(String(d.kind_name))):
+				_aware_deed = Awareness.deed_reading(b.store, d.witnesses, true)
+				_aware_deed_t = 6.0
+		_aware_deeds = n
+		var row := {}
+		var kind := String(it.get("kind", ""))
+		if a.is_down():
+			row = {}
+		elif _aware_deed_t > 0.0:
+			row = _aware_deed
+		elif a.crouched or kind == "strongbox":
+			var victim := int(it.get("id", 0)) if kind == "npc" else int(b.props.takings.owner) if kind == "strongbox" else 0
+			var at := a.global_position       # the act's own place (InnBubble._take_item)
+			if kind == "npc" and b.npcs.has(victim):
+				at = (b.npcs[victim] as Node3D).global_position + Vector3(0.0, 0.8, 0.0)
+			elif kind == "strongbox":
+				at = b.props.takings.pos
+			row = Awareness.people_reading(b.store, Awareness.people(b.store, a.actor_id, victim, at, b.observers(), b._los), true)
+		if _aware.show_row(row):
+			_aware.reset_size()
+			Layout.place(_aware, Layout.AWARENESS, _viewport_size(), Vector2(0.5, 0.5))
+	_aware.visible = _aware.on and not blocked
 
 
 func _set_spell(idx: int, stance: String, weapon := "") -> void:

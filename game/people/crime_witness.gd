@@ -30,25 +30,10 @@ static func witnesses(store: Object, agent: int, victim: int, act_pos: Vector3, 
 		if mode == "omniscient":
 			out.append(id)
 			continue
-		if not bool(o.get("awake", true)):
-			continue
-		var pos: Vector3 = o.pos
-		var to := act_pos - pos
-		var dist := to.length()
-		var max_d := 10.0 if mode == "lenient" else 18.0
-		if dist > max_d:
-			continue
-		var facing: Vector3 = o.get("facing", Vector3.FORWARD)
-		var flat := Vector3(to.x, 0.0, to.z).normalized() if dist > 0.01 else facing
-		var cosang := Vector3(facing.x, 0.0, facing.z).normalized().dot(flat)
-		var in_cone := cosang >= (0.5 if mode == "lenient" else -0.17)
-		var heard := mode == "realistic" and dist <= HEAR_RANGE
-		if not in_cone and not heard:
-			continue
-		if los.is_valid() and not bool(los.call(pos, act_pos)) and not heard:
+		var p := notice_pm(o, act_pos, los, mode)
+		if p <= 0:
 			continue
 		if mode == "realistic":
-			var p := clampi(980 - int(dist * 30.0), 300, 980)
 			var cur := R.Cursor.new(store.seed, id, R.PPL_WITNESS, store.tick)
 			if not cur.chance_pm(p):
 				continue
@@ -56,6 +41,32 @@ static func witnesses(store: Object, agent: int, victim: int, act_pos: Vector3, 
 		if out.size() >= 8:
 			break
 	return out
+
+
+## How likely (per mille) the observer `o` notices an act at `act_pos`: 0 when he cannot (asleep, too far, turned away,
+## a wall between), 1000 where the mode leaves nothing to chance. The one rule: `witnesses` rolls against it, and the
+## awareness eye on the HUD (Awareness) shows it.
+static func notice_pm(o: Dictionary, act_pos: Vector3, los: Callable, mode: String) -> int:
+	if mode == "omniscient":
+		return 1000
+	if not bool(o.get("awake", true)):
+		return 0
+	var pos: Vector3 = o.pos
+	var to := act_pos - pos
+	var dist := to.length()
+	var max_d := 10.0 if mode == "lenient" else 18.0
+	if dist > max_d:
+		return 0
+	var facing: Vector3 = o.get("facing", Vector3.FORWARD)
+	var flat := Vector3(to.x, 0.0, to.z).normalized() if dist > 0.01 else facing
+	var cosang := Vector3(facing.x, 0.0, facing.z).normalized().dot(flat)
+	var in_cone := cosang >= (0.5 if mode == "lenient" else -0.17)
+	var heard := mode == "realistic" and dist <= HEAR_RANGE
+	if not in_cone and not heard:
+		return 0
+	if los.is_valid() and not bool(los.call(pos, act_pos)) and not heard:
+		return 0
+	return clampi(980 - int(dist * 30.0), 300, 980) if mode == "realistic" else 1000
 
 
 ## Cloud X B2 law: of the witnesses `ids`, those who could tell who did it while the agent wore a disguise. A fixed,
