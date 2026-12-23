@@ -109,6 +109,11 @@ func sync(lv: Node) -> int:
 	var snap := snapshot(lv.get(&"session"))
 	if snap.is_empty():
 		return 0
+	var ad: Variant = lv.get(&"ai_director")
+	var ck: Variant = (ad as Object).get(&"clock") if ad is Object and is_instance_valid(ad) else null
+	if ck is ValleyClock:                # the town's market day, which the sky's clock counts, in the Chronicle's days
+		var every := (ck as ValleyClock).market_day_every
+		snap["market"] = [every, int(snap["day"]) + posmod((ck as ValleyClock).market_day_offset - (ck as ValleyClock).day(), every)]
 	var n := 0
 	if e.day < 0 or int(snap["day"]) > e.day:
 		n = e.advance(snap)
@@ -189,7 +194,7 @@ static func when_words(days: int) -> String:
 ## What a pin says of the hour: ", in 2 days", ", after dark" when the meeting keeps hours that are not now, else "".
 static func pin_when(e: StoryEngine, run: Dictionary) -> String:
 	var st := e.stage_of(run)
-	var days := maxi(0, int(run.get("stage_day", 0)) + int(st.get("wait_days", 0)) - e.day)
+	var days := maxi(0, e.due_day(run) - e.day)
 	if days > 0:
 		return when_words(days)
 	if e.minutes_to_hours(st) > 0:
@@ -302,7 +307,7 @@ static func due_goal(lv: Node) -> String:
 		var q: Dictionary = acc.get("story:" + lid, {})
 		if String(run.get("state", "")) != "active" or not e.ready(run) or String(q.get("status", "")) != "active":
 			continue
-		var day_due := -1 if "story:" + lid == pin else int(run.get("stage_day", 0)) + int(e.stage_of(run).get("wait_days", 0))
+		var day_due := -1 if "story:" + lid == pin else e.due_day(run)
 		if day_due < since:
 			since = day_due
 			best = String(q.get("objective", ""))
@@ -634,7 +639,7 @@ func choose(lv: Node, id: String) -> Dictionary:
 			var was: Dictionary = ((StoryEngine.line(line_id).get("stages", {}) as Dictionary).get(String(res.get("stage", "")), {}) as Dictionary)
 			var spk: Dictionary = (nrun["cast"] as Dictionary).get(String(was.get("who", "")), {})
 			var where := StoryEngine.where_of(nst)
-			var wait_left := maxi(0, int(nrun.get("stage_day", 0)) + int(nst.get("wait_days", 0)) - e.day)
+			var wait_left := maxi(0, e.due_day(nrun) - e.day)
 			var j := next_words(spk, ncast, where, when_words(wait_left))
 			var ways: Array = [_choice("close", StoryEngine.word("leave"))]
 			var al: Dictionary = nst.get("along", {})

@@ -278,6 +278,9 @@
     },
     "midnight": {
       "when": "in the dead of night"
+    },
+    "market": {
+      "when": "on trading day"
     }
   },
   "ask": {

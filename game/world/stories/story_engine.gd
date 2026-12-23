@@ -78,6 +78,8 @@ var names: Dictionary = {}        # {home, realm}: the snapshot's names (for wor
 var slots: Dictionary = {}        # slot -> {runs: {line: run}, lead: line id or "", next_lead_day, renown, outbox: [], you,
                                   #          quiet_until (game minute; -1 not begun), asked}
 var now_min := -1                 # the game clock (Chronicle tick: minutes) as of the last snapshot; -1 unknown
+var market_every := 7             # the town keeps market every so many days,
+var market_at := 6                # on the days that leave this remainder (snapshot "market": ValleyClock.is_market_day)
 var session: Object = null        # set by register(); never read by the pure model
 
 static var _words: Dictionary = {}
@@ -428,7 +430,7 @@ static func validate_line(def: Dictionary) -> Array[String]:
 				if String(al.get(k, "")) == "":
 					errs.append("%s: %s along has no %s" % [id, where, k])
 				check_text.call("%s along" % where, String(al.get(k, "")))
-			if int(st.get("wait_days", 0)) <= 0:
+			if int(st.get("wait_days", 0)) <= 0 or bool(span(String(st.get("hours", ""))).get("market_day", false)):
 				errs.append("%s: %s has an along and nothing to wait for" % [id, where])
 		var clock: Dictionary = st.get("clock", {})
 		if not clock.is_empty():
@@ -483,6 +485,9 @@ static func validate_line(def: Dictionary) -> Array[String]:
 		var n_do := int(a.has("goto")) + int(a.has("end")) + int(a.has("recast")) + int(a.has("note"))
 		if n_do == 0:
 			errs.append("%s: adapt %s does nothing" % [id, w])
+		for ns: Variant in a.get("not_at", []):
+			if not stages.has(String(ns)):
+				errs.append("%s: adapt %s not_at names no stage %s" % [id, w, str(ns)])
 		if a.has("goto"):
 			check_target.call("adapt %s" % w, String(a["goto"]))
 		if a.has("end"):
@@ -713,6 +718,9 @@ func advance(snap: Dictionary) -> int:
 ## Reads the game clock from a snapshot: the minute of the day from snap.tick on snap.day (a snapshot without a tick
 ## leaves the clock unknown: every hour fits). A slot that has not begun its first hour begins it now.
 func see_clock(snap: Dictionary) -> void:
+	if snap.get("market") is Array:
+		market_every = maxi(1, int(snap["market"][0]))
+		market_at = posmod(int(snap["market"][1]), market_every)
 	if not snap.has("tick"):
 		return
 	now_min = int(snap.get("day", 0)) * TICKS_PER_DAY + posmod(int(snap["tick"]), TICKS_PER_DAY)
@@ -969,7 +977,7 @@ func story_day(s: int) -> bool:
 		match String(run.get("state", "")):
 			"active":
 				if int(run.get("started", -1)) == day or (not h.is_empty() and int(h[-1][0]) == day) \
-						or int(run.get("stage_day", -1)) + int(stage_of(run).get("wait_days", 0)) == day:
+						or int(run.get("stage_day", -1)) >= 0 and due_day(run) == day:
 					return true
 			"done":
 				if int(run.get("ended", -1)) == day or (int(run.get("ended", -1)) + AFTER_DAYS == day and String(run.get("after", "")) in ["waiting", "met"]):
@@ -1052,6 +1060,8 @@ func _answer(snap: Dictionary, s: int, run: Dictionary, def: Dictionary, ev: Str
 		_note(s, run, d, fmt(s, run, String(rule["note"])))
 	if rule.has("effects"):
 		_queue(s, run, rule["effects"], d)
+	if String(run.get("stage", "")) in (rule.get("not_at", []) as Array):
+		return                                   # past the point where it would send him ("not_at": [stages]): it is only told
 	if rule.has("goto"):
 		_enter(s, run, String(rule["goto"]), d)
 	elif rule.has("end"):
@@ -1118,12 +1128,26 @@ func stage_of(run: Dictionary) -> Dictionary:
 	return (line(String(run.get("line", ""))).get("stages", {}) as Dictionary).get(String(run.get("stage", "")), {})
 
 
+## The day this run's meeting is offered: its wait over, and for a stage whose hours are the market's ("hours": "market") the
+## market day from then on. Missed, it is the next one's.
+func due_day(run: Dictionary) -> int:
+	var st := stage_of(run)
+	var d := int(run.get("stage_day", 0)) + int(st.get("wait_days", 0))
+	var sp := span(String(st.get("hours", "")))
+	if not bool(sp.get("market_day", false)):
+		return d
+	d = maxi(d, day)
+	if d == day and hour() >= float(sp.get("to", 24.0)):
+		d += 1
+	return d + posmod(market_at - d, market_every)
+
+
 ## Is this run's current meeting offered today? (active or lead, and its wait is over)
 func ready(run: Dictionary) -> bool:
 	if not (String(run.get("state", "")) in ["lead", "active"]):
 		return false
 	var st := stage_of(run)
-	if day < int(run.get("stage_day", 0)) + int(st.get("wait_days", 0)):
+	if day < due_day(run):
 		return false
 	return minutes_to_hours(st) == 0
 
@@ -1135,7 +1159,7 @@ func minutes_to_meeting(run: Dictionary) -> int:
 		return 0
 	var st := stage_of(run)
 	var from := MEET_HOUR if String(st.get("hours", "")) == "" else float(span(String(st["hours"])).get("from", MEET_HOUR)) + 0.25
-	var d := int(run.get("stage_day", 0)) + int(st.get("wait_days", 0))
+	var d := due_day(run)
 	return maxi(d * TICKS_PER_DAY + int(from * 60.0) - now_min, minutes_to_hours(st))
 
 
@@ -1167,7 +1191,7 @@ func _enter(s: int, run: Dictionary, sid: String, d: int) -> void:
 	run["stage_day"] = d
 	var st := stage_of(run)
 	var clock: Dictionary = st.get("clock", {})
-	run["clock_due"] = d + int(st.get("wait_days", 0)) + int(clock.get("days", 0)) if not clock.is_empty() else -1
+	run["clock_due"] = due_day(run) + int(clock.get("days", 0)) if not clock.is_empty() else -1
 
 
 func _go(s: int, run: Dictionary, target: String, d: int) -> void:
@@ -1453,7 +1477,7 @@ func journal(s: int) -> Array:
 		var e := {"line": lid, "title": String(def.get("title", lid)), "state": String(run["state"]), "stage": String(run["stage"]),
 			"act": int(st.get("act", 1)), "who": String(who.get("name", "")), "where": where_of(st), "hours": String(st.get("hours", "")),
 			"why": fmt(s, run, String(st.get("journal", ""))), "clock_days": maxi(0, int(run.get("clock_due", -1)) - day) if int(run.get("clock_due", -1)) >= 0 else -1,
-			"waiting_days": maxi(0, int(run.get("stage_day", 0)) + int(st.get("wait_days", 0)) - day), "ending": String(run.get("ending", "")), "notes": (run.get("notes", []) as Array).duplicate(true)}
+			"waiting_days": maxi(0, due_day(run) - day), "ending": String(run.get("ending", "")), "notes": (run.get("notes", []) as Array).duplicate(true)}
 		var en: Dictionary = (def.get("endings", {}) as Dictionary).get(String(run.get("ending", "")), {})
 		if not en.is_empty():
 			e["ending_title"] = fmt(s, run, String(en.get("title", "")))

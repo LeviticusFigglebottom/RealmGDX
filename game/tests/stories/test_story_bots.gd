@@ -201,7 +201,7 @@ func _play(s: ValleySession, host: Node, e: StoryEngine, lid: String, plan: Arra
 	while steps < MAX_STEPS and String(run["state"]) in ["lead", "active"]:
 		# the world moves between meetings: the stage's wait, and a day or two of the Chronicle
 		var st := e.stage_of(run)
-		var wait := int(run.get("stage_day", e.day)) + int(st.get("wait_days", 0)) - e.day
+		var wait := e.due_day(run) - e.day
 		_pass_days(s, e, maxi(wait, 1 if steps % 2 == 1 else 0))
 		run = e.run_of(0, lid)
 		_pass_to_hours(s, e, run)          # a night meeting waits for the night (StoryEngine.minutes_to_hours)

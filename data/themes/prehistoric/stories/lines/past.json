@@ -41,6 +41,29 @@
                   "result": "{hunter} puts the hand behind their back. \"Mind your own fire.\" But they are listening now."}
       }
     },
+    "door": {
+      "title": "In ash",
+      "prompt": "Ask {tie} about the door flap",
+      "body": "Somebody has been at the door flap of the long hearth in the night, with ash and fat. It is your old sign, as long as an arm, and they have even drawn it the right way round. {tie} is rubbing at it with a handful of grass and making it worse. \"I was up before the birds and it was already here. Six people have been in for an ember since.\" A look along the huts. \"Most of them don't know the sign. They all asked me what it was, though.\"",
+      "journal": "{tie} wants you at the long hearth in the morning. Something has happened to the door flap.",
+      "choices": {
+        "scrub": {
+          "text": "Fetch wet sand. We'll have it off before the camp's up.",
+          "hint": "A quiet morning, for now. Whoever drew it still has the ash.",
+          "result": "It takes the two of you until the sun is on the huts, and most of the hair of the hide. There is a bald patch on the flap now, just the size of a sign. \"{reeve} was one of the six,\" says {tie}, shaking out the grass. \"{reeve} knows signs.\""
+        },
+        "leave": {
+          "text": "Leave it up. It's drawn right.",
+          "hint": "People will ask. It is harder to threaten somebody with a thing everybody has seen.",
+          "effects": {
+            "0": {
+              "text": "There's a sign drawn on the long hearth's door flap, and nobody will say whose."
+            }
+          },
+          "result": "{tie} stands back and looks at it, and then at you. \"You've gone mad,\" but the grass is dropped. \"{reeve} said it out loud, you know. Twice. As if it was a tally.\""
+        }
+      }
+    },
     "s3": {
       "title": "A cord with your name",
       "body": "{reeve} has a knotted cord on the mat and a hand flat on top of it. \"Came with a runner from another clan. An old matter, another camp, another name. Yours, it says.\" A thin smile. \"Cords get lost. They also get untied and told aloud on trading day. I've not decided which this one is. You might help me decide.\"",
@@ -123,9 +146,37 @@
       "body": "{hunter} is gone, one way or another. {tie} has saved you a place by the long hearth, which they have never done before. \"So. What now? Nobody at {home} knows the old name but me, {elder}, and {reeve}, and {reeve}'s cord.\" They push a horn cup across. \"You could keep it buried. Or you could stand up on trading day and say it. It's yours either way. It always was.\"",
       "journal": "{hunter} is dealt with. Decide what becomes of your old name.",
       "choices": {
-        "say": {"text": "I'll say it on trading day. Both names.", "hint": "No more hiding. The camp gets to decide what it thinks of you.", "result": "\"On the sharing day,\" says {tie}. \"In front of everybody.\" And then, a while later: \"I'll come and stand by you. If you like.\""},
+        "say": {"text": "I'll say it on trading day. Both names.", "hint": "No more hiding. The camp gets to decide what it thinks of you.", "result": "\"On trading day,\" says {tie}. \"In front of everybody.\" And then, a while later: \"I'll come and stand by you. If you like.\""},
         "bury": {"text": "Buried. Let it stay buried.", "hint": "A quiet life. {reeve} still has the cord, unless you paid for the pouch.", "result": "{tie} nods, and lifts the cup, and doesn't say what to. \"I'm good at not saying,\" says {tie}. \"I've had the practice.\""},
         "cost": {"text": "Square the debt with the old clan anyway.", "hint": "Nobody makes you. That is the point.", "result": "{tie} watches you count it out. \"You don't owe that.\" You go on counting. \"No,\" says {tie}, after a bit. \"I do. I'll pay you back. Don't argue.\""}
+      }
+    },
+    "market": {
+      "title": "In front of everybody",
+      "prompt": "Climb up beside {tie}",
+      "body": "The flat stone by the spring is wet and higher than it looks from below. {tie} has a hand out in case you slip. A woman stops haggling over a pike to see what you are doing, and then the man with the pike does. \"You could just wave,\" says {tie}, very low, \"and get down. People wave.\" It has gone quiet enough to hear the water.",
+      "journal": "On trading day you mean to stand up at the spring and say both your names. {tie} has promised to come.",
+      "choices": {
+        "both": {
+          "text": "Say both names. Leave {tie} out of it.",
+          "hint": "True, as far as it goes. {tie} will know how far that is.",
+          "result": "You say who you were, and that there was a debt, and that it is paid. You do not say whose. Beside you the hand that was there in case you slipped takes hold of your fur, and stays."
+        },
+        "all": {
+          "text": "Say all of it, and whose debt it was.",
+          "hint": "The whole truth. {tie} is standing right there, and sleeps in this camp too.",
+          "effects": {
+            "1": {
+              "text": "{tie} put a debt on a friend's name, years back, and the friend said so at the spring with {tie} standing there."
+            }
+          },
+          "result": "You are halfway to the name when {tie} climbs up next to you. \"It was me,\" much too loud. \"I took it. I put it on somebody who was leaving.\" Somebody drops a fish. \"I was going to let you say it,\" {tie} tells you, \"but you were going so slowly.\""
+        },
+        "down": {
+          "text": "Wave. Get down again. Trade for the pike.",
+          "hint": "Nobody here has heard a thing. You can go on as you are.",
+          "result": "You wave. A few people wave back. The pike costs you a good bone needle, and {tie} carries it for you, and neither of you says anything about it all the way back."
+        }
       }
     },
     "s10": {
@@ -151,7 +202,7 @@
     },
     "named": {
       "title": "Both names",
-      "text": "On trading day you stand by the spring and say it: who you were, what was put on you, what you did about it. There is a silence. Then old {elder} starts clapping, slowly, and does not stop until others join.",
+      "text": "You have said it: who you were, what was put on you, what you did about it. There is a silence. Then old {elder} starts clapping, slowly, and does not stop until others join.",
       "later": "A year on, children at {home} play a game where one of them says a secret name and the others have to guess the true one. Your old name has become a joke you are in on.",
       "after": {"title": "I've Put In a Dog",
         "body": "{elder} is holding forth at the spring, telling your story wrong. \"And then there were six of them, with axes...\" A wink at you. \"It was a bit dull, the way you told it. I've put in a dog.\" The children want to know what the dog was called. {elder} looks round at you, all innocence. \"Go on. They've got both your names now. You may as well give them the dog's.\""},
