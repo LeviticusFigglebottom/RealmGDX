@@ -1,4 +1,4 @@
-# Result 1223_051952_dungeons (part, 1 to come, 15:41 UTC, by GT3)
+# Result 1223_051952_dungeons (part, 1 to come, 15:52 UTC, by GT3)
 - branch: claude/prod-bow-probe @ 49da8971d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 3 pass, 0 not; SCRIPT ERROR 0; leaks at exit: none
@@ -115,4 +115,4 @@ BOT_FAULT {"class":"unfair","kind":"ruin_hideout","site_id":"bot_ruin_hideout_de
 BOT_SUMMARY {"steady":{"boss_slain":4,"bosses":36,"cleared":4,"deaths":151,"minutes":37.1,"runs":36,"skipped":1,"supplies":244,"untold_deaths":0}}
 ```
 
-121 rows in rows/1223_051952_dungeons.jsonl
+132 rows in rows/1223_051952_dungeons.jsonl
