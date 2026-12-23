@@ -205,16 +205,48 @@ static func _in_use(built: Dictionary, plan: Dictionary, level: int, lo: Vector3
 	return false
 
 
-## The middle nearest to the room's own where a piece of half size `half` fits with nothing in use on it; (-1, -1) none.
-static func _place(built: Dictionary, plan: Dictionary, level: int, lo: Vector3i, hi: Vector3i, fy: int, half: Vector2i) -> Vector2i:
+## The middle nearest to the room's own where a piece of half size `half` fits: `rim` voxels from the walls, on the room's
+## own floor, with nothing in use on it; (-1, -1) none.
+static func _place(built: Dictionary, plan: Dictionary, level: int, lo: Vector3i, hi: Vector3i, fy: int, half: Vector2i, rim := 24) -> Vector2i:
 	var c := Vector2i(floori((lo.x + hi.x) * 0.5), floori((lo.z + hi.z) * 0.5))
-	for d: Vector2i in [Vector2i.ZERO, Vector2i(8, 0), Vector2i(-8, 0), Vector2i(0, 8), Vector2i(0, -8), Vector2i(14, 0), Vector2i(-14, 0), Vector2i(0, 14), Vector2i(0, -14)]:
-		var q := c + d
-		if q.x - half.x < lo.x + 24 or q.x + half.x > hi.x - 24 or q.y - half.y < lo.z + 24 or q.y + half.y > hi.z - 24:
-			continue
-		if not _in_use(built, plan, level, Vector3i(q.x - half.x, fy, q.y - half.y), Vector3i(q.x + half.x, fy + 30, q.y + half.y)):
-			return q
+	var tries: Array[Vector2i] = []
+	for dx in range(-9, 10):
+		for dz in range(-9, 10):
+			var q := c + Vector2i(dx, dz) * 8
+			if q.x - half.x >= lo.x + rim and q.x + half.x <= hi.x - rim and q.y - half.y >= lo.z + rim and q.y + half.y <= hi.z - rim:
+				tries.append(q)
+	tries.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		var da := (a - c).length_squared()
+		var db := (b - c).length_squared()
+		return da < db if da != db else (a.x < b.x if a.x != b.x else a.y < b.y))
+	for q2: Vector2i in tries:
+		if _on_floor(built.volume, q2, fy, half, rim) and not _in_use(built, plan, level, Vector3i(q2.x - half.x, fy, q2.y - half.y), Vector3i(q2.x + half.x, fy + 30, q2.y + half.y)):
+			return q2
 	return Vector2i(-1, -1)
+
+
+## Whether the box and a way round it stand on the room's floor: a round room has none in its corners, a ravine none in its
+## middle. What stands on the floor (a post, a heap) does not count; it is cleared away.
+static func _on_floor(vol: VoxelVolume, c: Vector2i, fy: int, half: Vector2i, rim: int) -> bool:
+	var r := half + Vector2i.ONE * mini(rim, 10)
+	var bad := 0
+	var all := 0
+	for x in range(c.x - r.x, c.x + r.x + 1, 6):
+		for z in range(c.y - r.y, c.y + r.y + 1, 6):
+			all += 1
+			var floor_here := false
+			for y in range(fy - 3, fy + 3):
+				floor_here = floor_here or vol.get_voxel(x, y, z) != 0
+			if not floor_here or vol.get_voxel(x, fy + 26, z) != 0:
+				bad += 1
+	return bad * 12 <= all
+
+
+## The point the level calls the room's piece is what stands there now: `at`, beside it, where one can walk.
+static func _name_piece(built: Dictionary, room: String, at: Vector3i) -> void:
+	var mps: Dictionary = built.get("mission_points", {})
+	if mps.has("set_piece:" + room):
+		(mps["set_piece:" + room] as Dictionary)["pos"] = at + (built.get("origin", Vector3i.ZERO) as Vector3i)
 
 
 ## Takes away what stands on the floor of this box (a pillar to the roof), and its lights with it.
@@ -287,9 +319,18 @@ static func _ship(built: Dictionary, plan: Dictionary, level: int, rm: Dictionar
 	var hi: Vector3i = (rm.hi as Vector3i) - o
 	var fy := int(rm.floor_y) - o.y
 	var along_x := hi.x - lo.x >= hi.z - lo.z
-	var length := mini(SHIP.x, maxi(hi.x - lo.x, hi.z - lo.z) - 60)
-	var half := Vector2i(floori(length * 0.5) + 4, 20) if along_x else Vector2i(20, floori(length * 0.5) + 4)
-	var c := _place(built, plan, level, lo, hi, fy, half)
+	var length := 0
+	var half := Vector2i.ZERO
+	var c := Vector2i(-1, -1)
+	for tries in 8:                                    # as long as the floor lets it be, and across the room if need be
+		along_x = (hi.x - lo.x >= hi.z - lo.z) == ((tries & 1) == 0)
+		length = mini(SHIP.x, (hi.x - lo.x if along_x else hi.z - lo.z) - 60) - (tries >> 1) * 12
+		if length < 56:
+			break
+		half = Vector2i(floori(length * 0.5) + 4, 20) if along_x else Vector2i(20, floori(length * 0.5) + 4)
+		c = _place(built, plan, level, lo, hi, fy, half)
+		if c.x >= 0:
+			break
 	if length < 56 or c.x < 0:
 		return
 	var vol: VoxelVolume = built.volume
@@ -315,6 +356,7 @@ static func _ship(built: Dictionary, plan: Dictionary, level: int, rm: Dictionar
 			for r in 15:                                               # his oar: from his hands over the side
 				_put(vol, at, along_x, u + 7, 13 - floori(r / 4.0), s * (5 + r), int(beam[0]))
 	m["seats"] = seats
+	_name_piece(built, String(m.room), at + (Vector3i(0, 0, 24) if along_x else Vector3i(24, 0, 0)))
 	m["lo"] = Vector3i(c.x - half.x, fy, c.y - half.y)
 	m["hi"] = Vector3i(c.x + half.x, fy + 26, c.y + half.y)
 	m["ok"] = true
@@ -373,15 +415,23 @@ static func _berth(built: Dictionary, plan: Dictionary, level: int, rm: Dictiona
 		var wh: Vector3i = (w.hi as Vector3i) - o
 		if wl.x < hi.x and wh.x > lo.x and wl.z < hi.z and wh.z > lo.z:
 			return                                  # it has water of its own already
-	var half := Vector2i(mini(52, floori((hi.x - lo.x) * 0.5) - 26), mini(52, floori((hi.z - lo.z) * 0.5) - 26))
-	if mini(half.x, half.y) < 34 or fy < BASIN_DEEP + 4:
-		return
-	var c := _place(built, plan, level, lo, hi, fy, half)
+	var half := Vector2i.ZERO
+	var c := Vector2i(-1, -1)
+	for less in 3:                                     # as wide as there is floor for, with a way round it
+		half = Vector2i(mini(52, floori((hi.x - lo.x) * 0.5) - 18) - less * 5, mini(52, floori((hi.z - lo.z) * 0.5) - 18) - less * 5)
+		if mini(half.x, half.y) < 36 or fy < BASIN_DEEP + 4:
+			return
+		c = _place(built, plan, level, lo, hi, fy, half, 16)
+		if c.x >= 0:
+			break
 	if c.x < 0:
 		return
 	var vol: VoxelVolume = built.volume
 	var pal: VoxelPalette = built.pal
-	var sand: Array = pal.groups[&"sand"]
+	var sand: Array = pal.register_group(&"shore", (m.row as Dictionary).get("shore", []))
+	if sand.is_empty():
+		sand = pal.groups[&"ddirt"]
+	pal.apply_to(vol)
 	_clear(built, Vector3i(c.x - half.x, fy, c.y - half.y), Vector3i(c.x + half.x, fy + 34, c.y + half.y), hi.y)
 	var wet: Array[Vector2i] = []
 	for x in range(c.x - half.x, c.x + half.x):
@@ -432,6 +482,7 @@ static func _berth(built: Dictionary, plan: Dictionary, level: int, rm: Dictiona
 					vol.set_voxel(x4, y4, z4, int(beam[0]))
 					ghost.append(Vector3i(x4, y4, z4))
 	m["ghost"] = ghost
+	_name_piece(built, String(m.room), Vector3i(c.x + (0 if along_x else half.x + 6), fy, c.y + (half.y + 6 if along_x else 0)))
 	m["ok"] = true
 
 
