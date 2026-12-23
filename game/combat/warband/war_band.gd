@@ -23,6 +23,7 @@ signal morale_changed(slot: int, state: String, milli: int)
 ## A sellsword contract was signed, served, broken or paid off (SellswordContract): rec {event, company, line, ...}.
 signal contract_event(slot: int, rec: Dictionary)
 
+const ValleyNames := preload("res://people/valley_names.gd")
 const SCHEMA_VERSION := 1
 const HARD_CAP := 20
 const KNOB := "player.warband_cap"
