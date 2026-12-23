@@ -1,4 +1,4 @@
-# Result 1223_114906_perf-sweep-batch3 (partial, 12:04 UTC, by GT5; 2 of 4)
+# Result 1223_114906_perf-sweep-batch3 (partial, 12:05 UTC, by GT5; 3 of 4)
 - taken by GT5, 2026-12-23 11:49 UTC
 - branch: claude/pc-one-batch3 @ f4168316; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -6,8 +6,9 @@
 |---|---|---|---|---|---|
 | test_region_sweep | **red** (exit 1) | 399 | 3.8 | 0 | 0 |
 | test_region_sweep_on_9f1d60db6 | **red** (exit 1) | 372 | 3.7 | 0 | 0 |
+| test_region_sweep_on_022f03905 | PASS | 296 | 2.8 | 0 | 0 |
 
-Still to come: test_region_sweep_alone, test_region_sweep_on_022f03905
+Still to come: test_region_sweep_alone
 
 ### test_region_sweep: 1 lines
 ```
@@ -31,6 +32,11 @@ ok   static memory is back where it began: 2130 MB before, 2675 MB at the peak o
 FAIL east to west (2120 m in 64 s): the ground under the focus was live at every one of 320 looks (31 misses) and so was the ground 250 m ahead (159 misses)
 FAIL corner to corner (2998 m in 91 s): the ground under the focus was live at every one of 453 looks (0 misses) and so was the ground 250 m ahead (38 misses)
 REGION SWEEP: 2 FAILED
+```
+
+### test_region_sweep_on_022f03905: 1 lines
+```
+ok   static memory is back where it began: 1151 MB before, 1622 MB at the peak of the sweep, 1194 MB after
 ```
 
 ## Notes
