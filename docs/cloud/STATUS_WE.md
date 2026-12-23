@@ -5,21 +5,22 @@ Base: `origin/claude/one` `ad69750d3`. Headless Linux only; any render is `llvmp
 ## Now
 | Part | Branch | Commit | State | Gates | PC must look at |
 |---|---|---|---|---|---|
-| **all eight parts, on `claude/one` 022f0390** | `claude/cloud-we-crowd` | `e5a05aac5` | WE's own tests all green; the full data gate runs once more on this sha, then READY | below | the list under this table |
-| **the same with Z's next4 `818bd4e47` in it** | `claude/cloud-we-next4` | `a226b37b1` | merged, 14 conflicts settled; WE's tests run on it now | `chronicle_ci` ALL PASS on its next3 state; again on this one now | - |
+| **all eight parts, on `claude/one` 022f0390: READY** | `claude/cloud-we-crowd` | `d41bdc36394c11f648baa819252ba41cfac61b5d` | READY | `data_tools_ci` 99/99 (two test files changed since), every script loads, WE tests all green, Chronicle goldens 6/6 and 18/18 | the list under this table |
+| **the same with Z's next4 `818bd4e47` in it** | `claude/cloud-we-next4` | `3530cd37cc54d325e7468c447686e5c615147796` | merged, 14 conflicts settled; WE's 18 tests green on it | `data_tools_ci` and `chronicle_ci` running on it | - |
 
 `claude/cloud-we-join`, `-core`, `-fire`, `-sight`, `-roads`, `-horse`, `-house` and `-next3` are inside these: nobody needs them any more.
 
 **`chronicle/` changed** (opcode, `RWTH` chunk and its bounds, a knob): the PC builds the DLL. Goldens 6/6 and 18/18 unchanged. Without it passes never shut and caravans keep the old dice; nothing breaks.
 
-**Green on the tip or on the commits it adds only tests and pages to:** weather_acts, start_season, wind_shot, roads unit, horse unit, house unit, sight, sight journey 17/17, settlement_sky 19/19, horses e2e 64/64, horses by keys 30/30, poaching, fire weather, fire journey 25/25, roads e2e, ice, house e2e; the bot's week, month and save; its planted fault caught. About 70 neighbour suites.
+**Green on the tip or on the commits it adds only tests and pages to:** weather_acts, start_season, wind_shot, roads unit, horse unit, house unit, sight, sight journey 17/17, settlement_sky 19/19, horses e2e 64/64, horses by keys 30/30, poaching, fire weather, fire journey 24/24, roads e2e, ice, house e2e; the bot's week, month and save; its planted fault caught. About 70 neighbour suites.
 **Red here and just as red on `claude/one`:** `n_land_e2e` (PEN), `n_needs_e2e` (NE07), `valley_deeds_live`, `m_deeds_live`, `life_companions` LC10, `health_and_minute` HM2, `unified_playable_audit` (menu), `walk_smooth` (far feet, the same 1.38), `valley_mounts` PERF (100.5 us there, 104.5 here).
 
 **What the PC must look at (nothing was drawn here):** market square in a storm at 10:00, cloths over stalls, people under the eaves; torch and lantern at 23:00, both views; low flocks before rain; sparks from roof to roof and the bolt; the feather by the crosshair, both views; three hitching rails, five coats, the post at Stag Hollow, the forester; the millpond in frost, thin and thick; the waystone card with a shut pass (four lines). Exact places in `docs/cloud/we/*.md` on the branch.
 
-**Not proved:** any frame; frame times on the PC; the slow-box runs of `valley_mounts` once met a wall on the open road (639 refusals), not again in two runs; other player slots than the local one are kept apart in the state but not played.
+**Not proved:** any frame; frame times on the PC; the slow-box runs of `valley_mounts` once met a wall on the open road (639 refusals), not again in the one rerun; other player slots than the local one are kept apart in the state but not played.
 
 ## Log
+**2026-12-23 14:20 UTC. READY for Z, in its turn (after PR, MQ, CT, N, DB, DG):** take `claude/cloud-we-next4` if `claude/one` has become next4, else `claude/cloud-we-crowd`. On the merged one neighbours outside WE's own 18 tests have not run.
 **2026-12-23 13:50 UTC.** One more fault mended on the way: rain fell at two below zero. The arson suites (`crime_seen`, `ws5b_watch_pursuit`, `ws5c_one_purse`, `valley_quest_board`, `life_companions`) now ask for a dry sky first (`LJ.dry_sky`): a wet thatch only smokes. A lane whose test lights a fire will want the same.
 **2026-12-23 11:55 UTC.** Tip `claude/cloud-we-crowd`. **Two faults a player meets, found by the bot and mended:** "Season you begin in" was never kept (all four seasons missed: a chosen winter opened at 28 degrees; it is in `claude/one` too); the season's prices did not hold at the other settlements' stalls. Weather that turned while he slept is now taken in before he wakes. Horses by keys 30/30, horses e2e 64/64, sight 17/17, ice, roads, house, poaching, fire (weather) green.
 **For Z: `claude/cloud-we-next3` = this branch with your `cloud-z-next3` ae3aa30a taken in** (13 conflicts settled: your opcodes and knobs first, mine after; the road weather is SIM_CONTRACT 20.14 there). `chronicle_ci` on it: ALL PORTABLE GATES PASS. Its game suites have not run.
