@@ -1,6 +1,6 @@
-# Result 1223_155637_one-playtest3_d (part, 11 to come, by GT6)
+# Result 1223_155637_one-playtest3_d (part, 10 to come, by GT6)
 - branch: claude/pc-playtest3 @ c6f5dee3; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **29 pass, 8 red, 11 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 29
+- **30 pass, 8 red, 10 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 29
 
 **Core rows 344 (test_world_furnished_inn) to 381 (test_drop_words), taken by GT6 at the lead's word of 13:23 ET.** Counted as in GT7's and GT4's files: the list of b39e1a4d, 457 rows, the five lints first (306 test_wild_scenic_reach, 343 test_z_stations_purse). The row's number stands behind each suite. A red one runs once more alone, then on claude/one 818bd4e4.
 
@@ -46,6 +46,7 @@
 | test_walk_round_live (row 373) | c6f5dee3 | pass | 128 | 3.1 | 0 |
 | test_ws9b_casters (row 375) | c6f5dee3 | pass | 2 | 0.0 | 0 |
 | test_hamlet_people_names (row 377) | c6f5dee3 | pass | 2 | 0.0 | 0 |
+| test_vault_hero (row 378) | c6f5dee3 | pass | 48 | 4.0 | 0 |
 | test_health_and_minute (trunk_818bd4e4) | 818bd4e4 | **FAIL** rc=1 | 263 | 3.7 | 0 |
 | test_ws9_census_inn (trunk_818bd4e4) | 818bd4e4 | pass | 48 | 4.0 | 0 |
 | test_ws9_census_valley (trunk_818bd4e4) | 818bd4e4 | **FAIL** rc=1 | 76 | 3.3 | 0 |
