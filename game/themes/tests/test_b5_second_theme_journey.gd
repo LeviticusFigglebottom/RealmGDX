@@ -85,6 +85,25 @@ func _go() -> void:
 	var btn := menu.find_child("ThemeSelectButton_%s" % theme_id, true, false) as Button
 	u.check(btn != null and menu.registered_theme_ids().has(theme_id) and menu.registered_theme_ids()[0] == ThemeData.DEFAULT_ID,
 		"J1: New Journey's Setting row offers the data theme '%s' (default first)" % theme_id, menu.registered_theme_ids())
+	# Only a setting with a world of its own is offered; one without is registered (its saves load) and has no button.
+	var worldless := menu.registered_theme_ids().filter(func(id: String) -> bool: return not ThemeRegistry.has_world(id))
+	u.check(menu.offered_theme_ids().has(theme_id) and worldless.all(func(id: String) -> bool: return menu.find_child("ThemeSelectButton_%s" % id, true, false) == null),
+		"J1: a registered setting without a world is not offered", [menu.registered_theme_ids(), worldless])
+	var planted: Dictionary = menu.theme_registry.get_pack(theme_id).duplicate(true)
+	planted["id"] = "t_nowhere"
+	planted.erase("registry_sha256")
+	var put := menu.theme_registry.register_pack(planted)
+	menu._rebuild_wizard_step_body()
+	u.check(bool(put.get("ok", false)) and menu.registered_theme_ids().has("t_nowhere") and menu.find_child("ThemeSelectButton_t_nowhere", true, false) == null
+		and menu.find_child("ThemeSelectButton_%s" % theme_id, true, false) != null, "J1 planted: a theme put in without a world gets no button", put)
+	menu.theme_registry.unregister_pack("t_nowhere")
+	var kept: Dictionary = menu.theme_registry.get_pack(theme_id).duplicate(true)
+	menu.theme_registry.unregister_pack(theme_id)
+	menu._rebuild_wizard_step_body()
+	u.check(menu.offered_theme_ids().size() == 1 and menu.find_child("SettingRow", true, false) == null, "J1: with one setting left the row is not shown", menu.offered_theme_ids())
+	menu.theme_registry.register_pack(kept)
+	menu._rebuild_wizard_step_body()
+	btn = menu.find_child("ThemeSelectButton_%s" % theme_id, true, false) as Button
 	if btn != null:
 		btn.pressed.emit()
 	u.check(menu.active_theme_id == theme_id and menu.schema_config.theme_id == theme_id and btn != null and btn.button_pressed,

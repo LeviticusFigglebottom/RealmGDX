@@ -319,7 +319,7 @@ func _run_pillar_1_playable_worlds() -> void:
 		upright_menu = _is_subtree_upright(menu)
 		themes_ok = (
 			reg_ids.has("fantasy") and reg_ids.has("prehistoric") and reg_ids.has("steampunk")
-			and b_fan != null and b_pre != null and b_stm != null
+			and b_fan != null and b_pre != null and b_stm == null   # registered, but it has no world to begin in
 			and bool(s_fan.get("ok", false)) and bool(s_pre.get("ok", false)) and bool(s_stm.get("ok", false))
 			and fan_hash != "" and pre_hash != "" and stm_hash != ""
 			and fan_hash != pre_hash and pre_hash != stm_hash and fan_hash != stm_hash
