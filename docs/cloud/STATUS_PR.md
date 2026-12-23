@@ -1,12 +1,19 @@
 # STATUS PR
 
-**2026-12-23, 12:03 UTC (a new session holds the lane since 10:00).**
+**2026-12-23, 13:00 UTC (a new session holds the lane since 10:00).**
 
 **For Z: `claude/cloud-pr-next` `7af02f757` is GREEN in 16 named suites of 16** (first_evening, world_opening, town_world, save_released_formats, preset_rules_reach, preset_rules_by_rule, config_menu_offer, merchant_shop, barrow_by_world, three_difficulties, settings_dead_no_more, old_deeds_live, orientation_line, valley_quest_board, world_living_politics, world_living_economy). Not run on it: enlist_serve, enlist_field, town_matter. `chronicle/` differs from next3.
 
 **Z, your three reds for next5 (`rise`, `war_terms` call.three_realms, `old_names`) are mended in `claude/cloud-pr-whole` from `b7b05a8ca` on; take `5fb7009e1`.** `old_names` was a real fault (an Empire in the Free Cities, `worldgen.cpp`); the other two tests looked for their case in worlds that no longer have it (The Old Empire now stands whole for its first century; a realm at the floor of 40 men).
 
-**`claude/cloud-pr-whole` `5fb7009e1` = next + `cloud-z-next3` ae3aa30a + lords, feasts, lairs, years, errand, household, memory. Not ready yet:** its last soak and its suites are running on this commit. What the join showed, that no part showed alone:
+**`claude/cloud-pr-whole` `5853f508c` = next + `cloud-z-next3` ae3aa30a + lords, feasts, lairs, years, errand, household, memory, lands. Its `chronicle/` stands still: the DLLs can be built from it.**
+- **Soak on its final Chronicle: 6 of 6 presets within every band** (ten seeds, 300 years, all probes); Free Cities again with the warm climate: within every band.
+- **Named suites on it: 23 of 27 green at first run.** Red: `living_den` (being mended, below), and three that expected five years of history or the poorer Free Cities (`config_menu_offer`, `preset_rules_by_rule`, `town_life_journey`: tests mended, to run again). `world_opening` found a feuding land at peace after a wait of three years; it waits eight now, to run again.
+- **Mended for the player:** the last wolf of a den could not be killed when the den held between half a wolf and a whole one ("You kill 0 wolves", for ever).
+- `data_tools_ci` 96 of 99 at first run; the three (config docs, `get_fates` unknown to `signal_fit`, two word files without a pack rule) are mended.
+- **The lead's lands (07:00 ET):** `home_land` deepwood, highland_moor and steppe written into Frontier Colonies, Shattered Provinces and The Wide Country; Free Cities warm. **What should differ by land: `docs/cloud/pr/LANDS.md`** there, a table per land and per good, with what must not break.
+
+What the join showed, that no part showed alone:
 
 | Found on the joined tree | Now |
 | --- | --- |
@@ -28,7 +35,7 @@
 | World | Climate | Why |
 | --- | --- | --- |
 | Dark Age | **cold**, set today | hunger and hard winters are its promise; the history already burns more wood there. Not frozen: nothing would grow |
-| Free Cities | **warm**, my proposal, not set yet | rich country with cheap bread, trade and ports. It changes the history, so I soak it before I set it |
+| Free Cities | **warm**, set and soaked | rich country with cheap bread, trade and ports |
 | The Old Empire | open, so temperate | the plain case the others are measured against |
 | Shattered Provinces | open, so temperate | its trouble is its lords, not its weather |
 | Frontier Colonies | open, so temperate | its strangeness is the wilderness (0.6 of the land), better shown by old forest than by cold |
