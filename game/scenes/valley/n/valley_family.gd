@@ -879,10 +879,31 @@ func hand_on(slot: int, cause: String) -> Dictionary:
 		(store.get(&"persons") as Dictionary)[pid]["spouse"] = 0
 		(store.get(&"persons") as Dictionary)[pid]["parent"] = parent_id
 		store.call(&"_touch", "persons", pid)
+	_tell_chronicle(slot, heir_full if heir_full.to_utf8_buffer().size() <= 24 else String(st.get("given_name", "")), cause == "permadeath")
 	_notice(slot, "event.Remembrance", word("notice_remember") % [parent, heir_full])
 	_toast(word("toast_heir") % [heir_full, parent])
 	_keep_spouse_home(slot)
 	return r
+
+
+## The Chronicle's person of `slot` is the heir from now on (OP_P_SUCCEED, cloud U: the realm went on speaking of the parent; QA V95):
+## a crown passes by right, and the council, the decrees and the annals have the new name. True when it was taken.
+func _tell_chronicle(slot: int, heir_name: String, died: bool) -> bool:
+	var s := _session()
+	var ch: Object = s.get(&"chronicle") if s != null else null
+	if ch == null or not ch.has_method(&"submit_succeed") or heir_name == "":
+		return false
+	for row_v: Variant in ch.call(&"players"):
+		var row: Dictionary = row_v
+		if int(row.get("slot", -1)) != slot or not bool(row.get("active", false)):
+			continue
+		if not bool(ch.call(&"submit_succeed", int(row.person), slot, heir_name, died, int(row.get("last_client_seq", 0)) + 1)):
+			return false
+		if s.get(&"deeds") != null:
+			(s.get(&"deeds") as Object).call(&"take_in_deed")
+		s.call(&"sync_all")
+		return true
+	return false
 
 
 func _on_player_died() -> void:

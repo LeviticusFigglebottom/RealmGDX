@@ -1458,6 +1458,8 @@ func _bind_hud_orchestrator() -> void:
 	hud_orchestrator.bind_world(ctx)
 	_fill_map_page()
 	_bind_pad_pages()
+	# One map: the drawn chart of the interface lane (ui/map/chart_canvas.gd), on MapKnowledge. Cloud U's sheet of what the slot
+	# knows (world/mapknow/known_land_page.gd) stands on the same page and is not bound (docs/cloud/z/OWNERS.md).
 	if hud_orchestrator.acoustics_director != null and is_instance_valid(hud_orchestrator.acoustics_director):
 		hud_orchestrator.acoustics_director.suppress_procedural_audio_in_live_play = true
 	if hud_orchestrator.music_director != null and is_instance_valid(hud_orchestrator.music_director):
@@ -3128,7 +3130,8 @@ func _wake_at_tavern(rests_before: int, out: Dictionary) -> void:
 	ValleyNeeds.of(self).after_sleep(local_slot, rests_before)  # lane N needs: the night drained as sleep, then rested
 	if hud != null:
 		hud.refresh(session, world, current_camera_label(), _in_dungeon)
-		hud.show_toast("You take a room for the night and sleep. You wake warm, dry and rested.")
+		var bed := RealmLawLife.bed_line(self)   # cloud U laws: guest right, by name
+		hud.show_toast("You take a room for the night and sleep. You wake warm, dry and rested." + (" " + bed if bed != "" else ""))
 	out.merge(request_valley_autosave(AutosaveManager.TRIGGER_SLEEP, "%s — Tavern Rest" % session.settlement_name(), true))
 
 
@@ -3491,7 +3494,7 @@ func pick_words(t: Dictionary) -> String:
 		"land":  # lane N land
 			return ValleyLand.prompt_for(t)
 		"needs":  # lane N needs
-			return ValleyNeeds.prompt_of(String(t.get("ref", "")))
+			return ValleyNeeds.prompt_of(String(t.get("ref", ""))) + (RealmLawLife.well_suffix(self) if String(t.get("ref", "")) == "well" else "")
 		"theme_site":
 			var tsp := get_node_or_null(ThemeSites.NODE_NAME) as ThemeSites
 			return tsp.prompt_for(t) if tsp != null else ""

@@ -8,8 +8,8 @@ extends RefCounted
 ##   march  {army, h, t0, realm}: a march with the host in progress ({} = none); realm 0 is the town's own
 ##   reign  the realm the slot ruled when last looked at (0: none): a reign's end is told once
 ##   word   {text, since}: news a messenger carries and has not told yet (WarMessenger; absent in older saves)
-##   cards  [{kind, key, text}]: the cards asked and not yet answered, oldest first; a load asks them again (absent in older
-##          saves: none)
+##   cards  [{kind, key, text, since}]: the cards asked and not yet answered, oldest first; a load asks them again (absent in
+##          older saves: none). `since`: when the one who brings it set out (WarMessenger; 0 or absent: not yet)
 ## The object lives on the session (meta), so a scene rebuild keeps it. No player singletons.
 
 const SUB_NAME := "war_campaign"
@@ -102,7 +102,7 @@ func from_dict(s: Variant, d: Variant = null) -> Dictionary:
 		for q: Variant in c_v as Array:
 			if q is Dictionary and cards.size() < CARDS_CAP:
 				cards.append({"kind": String((q as Dictionary).get("kind", "")), "key": String((q as Dictionary).get("key", "")),
-					"text": String((q as Dictionary).get("text", "")).left(TEXT_CAP)})
+					"text": String((q as Dictionary).get("text", "")).left(TEXT_CAP), "since": int((q as Dictionary).get("since", 0))})
 	var word := {}
 	var w_v: Variant = dd.get("word", {})
 	if w_v is Dictionary and String((w_v as Dictionary).get("text", "")) != "":

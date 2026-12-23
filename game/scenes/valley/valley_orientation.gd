@@ -306,7 +306,7 @@ static func _set_sky(valley: Node, target: int) -> int:
 		r.set_hour(float(posmod(target, 1440)) / 60.0, r.is_clock_held())
 		r.acknowledge_tick(t1)
 	if lc != null:
-		lc.set(&"_pending_minutes", float(clampi(target - t1, 0, maxi(lc.step_minutes - 1, 0))))
+		lc.settle(target - t1)
 	return t1
 
 

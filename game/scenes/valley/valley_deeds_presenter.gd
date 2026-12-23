@@ -318,8 +318,14 @@ func open_board() -> Dictionary:
 	if not bd.proclamations.is_empty():
 		var p: Dictionary = bd.proclamations[0]
 		notice = {"title": "Proclamation, %s" % String(p.date), "text": String(p.text)}
+	var war := ValleyService.war_word_of(s)          # cloud U: a war within reach, and who calls for hands
+	if war != "":
+		facts.append({"k": ValleyService.W("near.fact"), "v": war})
 	for p2: Dictionary in bd.proclamations.slice(1, 3):
 		facts.append({"k": String(p2.date), "v": String(p2.title) + (" (settled by others)" if String(p2.kind) == "moot" else "")})
+	var law_book := RealmLawBook.of(s)               # cloud U laws: what holds here, in plain words
+	if law_book != null and not law_book.board_choice().is_empty():
+		choices.append(law_book.board_choice())
 	var feast := TownFeast.notice(s)                                                              # cloud PR: a feast today or near
 	if not feast.is_empty():
 		facts.push_front(feast)
@@ -403,6 +409,9 @@ func open_stall(keeper: int, notice: Dictionary = {}) -> Dictionary:
 		"body": ThemeData.word("stall.body", "%s is busy with another customer. Coin and wares sit within easy reach.") % nm
 			+ "\n" + String(stall_cfg().get("deals_in", "Deals in %s.")) % ", ".join(deals) + dearth,
 		"facts": facts, "choices": choices, "show_hints": true, "realm_material": "forge_iron"}
+	var law_book := RealmLawBook.of(s)
+	if law_book != null and not law_book.market_fact().is_empty():
+		facts.append(law_book.market_fact())     # cloud U laws: the law the prices stand under
 	if not notice.is_empty():
 		spec["notice"] = notice
 	return _card.present(spec)
@@ -448,6 +457,7 @@ func open_arrest() -> Dictionary:
 		# The one wanted record's charge sheet: every crime the town can put to you, named, and what it costs.
 		facts.append({"k": "Charged with", "v": String(r.charge_words)})
 		facts.append({"k": "Fine", "v": VoiceWords.money(int(r.get("fine", 0)))})
+	facts.append_array(RealmLawLife.sheet_facts(_session(), r.get("charges", [])))   # cloud U laws: which law asks it
 	facts.append({"k": "Your purse", "v": VoiceWords.money(int(r.get("purse", 0)))})
 	return _card.present({"title": String(r.guard.guard_name), "subtitle": "The watch of %s" % _session().settlement_name(),
 		"body": "\n".join(r.lines), "facts": facts,
@@ -489,7 +499,10 @@ func _on_choice(id: String) -> void:
 					if int(c.settlement_id) == to:
 						_done(dl.send_grain(player_slot, pos, observers(), to, int(c.measures)))
 		"board":
-			if id.begins_with("accept:"):
+			if id == "laws":
+				close_card()
+				RealmLawLife.open_page(valley)
+			elif id.begins_with("accept:"):
 				var res: Dictionary = _board().accept(player_slot, id.trim_prefix("accept:"))
 				_toast("The notice is yours. It is written in your journal." if bool(res.get("ok", false)) else "You cannot take that one.")
 				open_board()
@@ -679,6 +692,10 @@ func where_you_stand(rec: Dictionary) -> String:
 			out += " The cry reaches %s of the watch, who will come for you." % st.display_name(gid)
 		else:
 			out += " No guard was near enough to hear the cry; word will reach the watch through the town's talk."
+	var law_book := RealmLawBook.of(_session())
+	var by_law := law_book.crime_line(String(rec.get("kind", ""))) if law_book != null and not w.is_empty() else ""
+	if by_law != "":
+		out = by_law + " " + out                 # cloud U laws: the law is named when it touches the player
 	last_stand = out
 	return out
 

@@ -889,7 +889,9 @@ func apply_effects(lv: Node, slot: int, e: Dictionary, choice_id: String, eff: D
 	var mins := int(eff.get("minutes", 0))
 	if mins > 0:
 		var dl2: Object = s.get(&"deeds")
-		if dl2 != null and dl2.has_method(&"advance_minutes"):
+		if lv is Node and (lv as Node).get(&"living_clock") is LivingClock:
+			ValleyOrientation.pass_minutes(lv as Node, mins)            # the sky's minutes with the Chronicle's
+		elif dl2 != null and dl2.has_method(&"advance_minutes"):
 			dl2.call(&"advance_minutes", mins)
 		out["minutes"] = mins
 	return out

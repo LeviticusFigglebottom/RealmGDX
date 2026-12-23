@@ -3556,6 +3556,21 @@
    ]
   },
   {
+   "id": "politics.realm_laws",
+   "match": "politics/realm_laws.json",
+   "collections": [
+    {
+     "path": "laws",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "likes"
+     ]
+    }
+   ]
+  },
+  {
    "id": "politics.election_campaigns",
    "match": "politics/election_campaigns.json",
    "collections": [
@@ -3989,6 +4004,11 @@
   {
    "id": "themes.realm.decree_words",
    "match": "themes/*/realm/decree_words.json",
+   "collections": []
+  },
+  {
+   "id": "themes.realm.law_words",
+   "match": "themes/*/realm/law_words.json",
    "collections": []
   },
   {
