@@ -6,6 +6,7 @@ extends "res://tests/life/test_fix_crime.gd"
 ##   CF1  a night without a curfew: the watch says a word, once, and asks nothing
 ##   CF2  after the fire a curfew is proclaimed: the board says from when to when, how many nights and which morning ends it;
 ##        nobody is stopped in its first hour
+##   CF2c later that night he goes with the watchman: the lock-up until six, and it costs nothing
 ##   CF3  the next night a watchman who sees him hails him, walks up and asks; a name nobody knows is no answer; the fine is
 ##        paid out of the one purse; the night has no second stop
 ##   CF4  F5 and F9 keep the curfew, its end and the stop
@@ -91,12 +92,12 @@ func _sprint(from: Vector3, until: Callable, secs := 40.0) -> void:
 		if d.dot(off) > 0.3 and out < best:
 			best = out
 			dir = d
-	var dt := 1.0 / float(Engine.physics_ticks_per_second)
 	while Time.get_ticks_msec() - t0 < int(secs * 1000.0) and not bool(until.call()):
+		await process_frame
+		var dt := v.get_process_delta_time()      # the frame's own time, which the watchman runs by: a full machine drops physics steps
 		p = v.player_actor.global_position
 		var q := Vector3(p.x + dir.x * 5.0 * dt, 0.0, p.z + dir.y * 5.0 * dt)
 		LJ.stand(v, q, q + Vector3(dir.x, 0.0, dir.y))
-		await physics_frame
 	var g := _guard_pos()
 	print("  ran to %s, the watch at %s: %s" % [str(v.player_actor.global_position), str(g), night().last_stop])
 
@@ -138,7 +139,10 @@ func _burn_unseen() -> bool:
 	await _frames(2)
 	var ok := "burn" in LJ.card_ids(v)
 	await _press_card("burn")
-	await _aside()                              # and away from the light of it
+	await _aside()                              # and away from the light of it, till it no longer names whom it shows (ValleyLaw.BLAZE_S)
+	var t1 := Time.get_ticks_msec()
+	while law().blaze_burning(slot) and Time.get_ticks_msec() - t1 < 90000:
+		await _frames(20)
 	return ok and bool(v.session.get_structure_state(0).get("granary_burned", false))
 
 
@@ -162,10 +166,10 @@ func _live() -> void:
 	await _aside()
 	var burnt := await _burn_unseen()
 	_gate("CF2a", burnt and law().bounty(slot) == 0, "the granary burns and nobody saw whose hand it was", _charges())
-	for _i in 6:                                # the town takes it in on its next hour
+	for _i in 24:                               # the town takes it in on its next hour
 		if ValleyNight.stands(v.session):
 			break
-		ValleyLawLife.pass_minutes(v, 20)
+		ValleyLawLife.pass_minutes(v, 5)
 		await _frames(40)
 	var cf: Dictionary = st()["curfew"]
 	var head: Dictionary = (v.session.quest_board.proclamations as Array).filter(func(p: Dictionary) -> bool: return String(p.get("reason", "")) == "curfew").front() if ValleyNight.stands(v.session) else {}
@@ -177,6 +181,24 @@ func _live() -> void:
 	_gate("CF2b", grace and not early, "nobody is stopped in the hour after it was read out", "%d min after" % (now() - int(cf.get("at", 0))))
 	if cf.is_empty():
 		return
+
+	# ---- CF2c: the lock-up, which costs nothing but the night ----
+	await _aside()
+	ValleyLawLife.pass_minutes(v, 70)
+	await _frames(12)
+	st()["rolled"] = ValleyNight.night_of(now())
+	st()["on"] = false
+	var c2 := purse()
+	var came2 := await _before_watch(9.0, _stopped)
+	await _press_card("go")
+	var cell: Vector3 = ValleyLawLife.of(v).places(v)["cell"]
+	var inside := Vector2(v.player_actor.global_position.x - cell.x, v.player_actor.global_position.z - cell.z).length() < 3.0
+	var till6 := law().serving(slot) and absi(posmod(int(law().sentence(slot).get("release_tick", 0)), 1440) - 360) <= 60
+	await _key(&"interact")
+	await _press_card("wait_out")
+	await _frames(6)
+	_gate("CF2c", came2 and inside and till6 and not law().serving(slot) and purse() == c2 and law().open_charges(slot).is_empty(), "he goes with the watchman: the lock-up until six, no coin, no charge",
+		"%s, inside %s, %s, let out %02d:%02d" % [str(came2), str(inside), str(till6), now() % 1440 / 60, now() % 60])
 
 	# ---- CF3: stopped, asked, fined ----
 	await _aside()

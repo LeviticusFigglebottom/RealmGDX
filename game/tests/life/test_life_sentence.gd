@@ -16,6 +16,7 @@ extends "res://tests/life/test_life_curfew.gd"
 ##   LS5  a save from before (the bench's own rows, no record) is read into the record, once
 ##   LS6  let out at the stocks, the record is closed; run out, it is over by itself
 ##   LS7  a theft nobody told of is no case; told of, it is
+##   LS8  PLANTED a curfew: who he is is an answer for the watch
 ##   CR12 zero script errors, zero orphan nodes
 ##   godot --headless --path game --script res://tests/life/test_life_sentence.gd
 
@@ -124,7 +125,7 @@ func _live() -> void:
 	await _key(&"quick_load")
 	await _frames(30)
 	var back := law().sentence_of(who)
-	_gate("LS4", lost and back.hash() == rec.hash() and int(court().in_stocks().get("accused", 0)) == who, "saved and loaded inside the sentence: the same record, the stocks hold them; without the record they stand empty",
+	_gate("LS4", lost and back == rec and int(court().in_stocks().get("accused", 0)) == who, "saved and loaded inside the sentence: the same record, the stocks hold them; without the record they stand empty",
 		"lost %s; %s" % [str(lost), str(back)])
 
 	# ---- LS5: an older save ----
@@ -154,6 +155,17 @@ func _live() -> void:
 	await _to(12, 0)
 	await _to(11, 0)
 	_gate("LS6", "free" in ids6 and out and law().sentenced().is_empty() and (rows()["stocks"] as Dictionary).is_empty(), "let out by hand the record is closed; run out, it is over by itself", str(ids6))
+
+
+	# ---- LS8: a word that counts ----
+	await _to(22, 0)
+	st()["rolled"] = ValleyNight.night_of(now())
+	st()["on"] = false
+	st()["curfew"] = {"reason": "unrest", "at": now() - 200, "until": now() + 1000}
+	var c8 := purse()
+	var met := await _before_watch(9.0, _stopped)
+	await _press_card("who")
+	_gate("LS8", met and night().last_stop == "who" and purse() == c8 and night().mode == "", "in a curfew he says who he is, and the watchman lets him pass", night().last_line)
 
 
 func _case_of(person: int) -> Dictionary:

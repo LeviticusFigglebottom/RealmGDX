@@ -482,7 +482,7 @@ func _tick_affair(lv: Node, dt: float) -> void:
 				a.prop = &""
 				if String(af["kind"]) == "parcel":
 					ValleyNight.move_coin(_session(lv), 0, int(af["who"]), int(ValleyNight.cfg("affair", "parcel_pay_cp", 10)))
-				if near and bool(_dp(lv)._los(a.pos + Vector3(0.0, 1.5, 0.0), p)):
+				if d <= ValleyNight.num("affair", "beside_m", 14.0) or near and bool(_dp(lv)._los(a.pos + Vector3(0.0, 1.5, 0.0), p)):
 					_sees(lv, af, "shown")
 					_say(lv, ValleyNight.word("hidden_" + String(af["kind"]), {"name": _name(lv, int(af["who"]))}))
 				_go_home(lv, af, ValleyNight.num("affair", "walk_mps", 1.6))

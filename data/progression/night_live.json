@@ -86,6 +86,8 @@
     "shy_m": 4.0,
     "shy_s": 4.0,
     "see_m": 45.0,
+    "beside_m": 14.0,
+    "beside_doc": "So near behind, he hears and sees where they put it, round the corner too.",
     "guard_call_m": 70.0,
     "guard_mps": 3.6,
     "guard_most_s": 30.0,
