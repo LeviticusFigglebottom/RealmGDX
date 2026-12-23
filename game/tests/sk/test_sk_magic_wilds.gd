@@ -4,7 +4,8 @@ extends SceneTree
 ## turned; where a fence or a trunk holds the body LifeJourney's stepping takes it on, counted).
 ## Seeded, said here: Elements and Mysteries at 12, the purse at 400, Frost, Rot, the Fan and the Dart known (learning is
 ## test_sk_magic_core / _places); the hour set to ten in the forenoon when he comes to the lair; his Will filled before a
-## cast and his health kept up; the last health of the one he kills is not touched.
+## cast and his health kept up; each of the first three gates begins with its creature whole, and the others of the lair
+## held off; the one he kills is not touched otherwise.
 ##   MW0  New Journey with the country on; two spells written; on foot to a lair, where its keepers stand
 ##   MW1  Flame flies from the staff at one of them: hurt, alight, and it burns on. Fault: bodies.statuses.burning
 ##   MW2  the Frost Fan close up: hurt and chilled, and it goes at half its pace. Fault: bodies.statuses.chilled
@@ -96,21 +97,45 @@ func _hp(r: Dictionary) -> float:
 	return (r.ai as MonsterAI).hp
 
 
-## Comes to within `lo`..`hi` metres of it on his own feet, then readies the spell and casts at it. His spell's own blow
-## on it (the first), or {}.
+func _line(from: Vector3, to: Vector3) -> bool:
+	var q := PhysicsRayQueryParameters3D.create(from, to)
+	q.exclude = [v.player_actor.get_rid()]
+	var hit := v.get_world_3d().direct_space_state.intersect_ray(q)
+	return hit.is_empty() or (hit.position as Vector3).distance_to(to) < 0.5
+
+
+## Walks to where no trunk or bank stands between him (his staff, and his eyes over his shoulder) and it, `m` metres off,
+## the nearest such place to where he is now, not one he has tried.
+func _stand(b: WildBestiary, r: Dictionary, m: float, tried: Array) -> void:
+	var at := b.cell_to_world(r.cell)
+	var mid := at + Vector3(0.0, b._height_of(r) * 0.55, 0.0)
+	var best := Vector3.INF
+	for k in 24:
+		var way := Vector3(cos(TAU * k / 24.0), 0.0, sin(TAU * k / 24.0))
+		var q := LJ.ground(v, at + way * m)
+		if absf(q.y - at.y) > 1.6 or not v.world.is_walkable(q) or tried.any(func(x: Vector3) -> bool: return x.distance_to(q) < 1.5):
+			continue
+		if not _line(q + Vector3(0.0, 1.3, 0.0), mid) or not _line(q + way * 1.6 + Vector3(0.0, 1.9, 0.0), mid):
+			continue
+		if best == Vector3.INF or q.distance_to(here()) < best.distance_to(here()):
+			best = q
+	if best == Vector3.INF:
+		best = LJ.ground(v, at + (here() - at).normalized() * m)
+	tried.append(best)
+	await LJ.walk_to(self, v, best, 0.0)
+
+
+## Comes to `lo`..`hi` metres of it on his own feet with a clear line, then readies the spell and casts at it. His
+## spell's own blow on it (the first), or {}.
 func _cast(b: WildBestiary, r: Dictionary, spell: String, lo: float, hi: float) -> Dictionary:
-	for _try in 6:
+	var tried: Array = []
+	if not await J.staff(self, v) or not await J.ready(self, v, spell):
+		print("INFO no %s in his hand" % spell)
+		return {}
+	for _try in 8:
 		if not bool(r.alive):
 			return {}
-		var at := b.cell_to_world(r.cell)
-		var d := W.flat(at, here())
-		if d < lo or d > hi:
-			var side := here() - at
-			side.y = 0.0
-			await LJ.walk_to(self, v, at + side.normalized() * (lo + hi) * 0.5, 0.0)
-		if not await J.staff(self, v) or not await J.ready(self, v, spell):
-			print("INFO no %s in his hand" % spell)
-			return {}
+		await _stand(b, r, (lo + hi) * 0.5, tried)
 		J.fill(v)
 		await J.look(self, v, b.cell_to_world(r.cell) + Vector3(0.0, b._height_of(r) * 0.55, 0.0))
 		hits.clear()
@@ -123,6 +148,10 @@ func _cast(b: WildBestiary, r: Dictionary, spell: String, lo: float, hi: float) 
 			await process_frame
 		print("INFO %s missed %s at %.1f m (%s)" % [spell, r.id, W.flat(b.cell_to_world(r.cell), here()), field.last])
 	return {}
+
+
+func _whole(r: Dictionary) -> void:
+	(r.ai as MonsterAI).hp = (r.ai as MonsterAI).max_hp
 
 
 ## Holds the others off it (they are not the matter here).
@@ -195,6 +224,7 @@ func _run() -> void:
 func _flame(b: WildBestiary) -> void:
 	var r := _near(b)
 	_alone(b, r)
+	_whole(r)
 	var hp0 := _hp(r)
 	var h := await _cast(b, r, "Flame", 7.0, 12.0)
 	var after := _hp(r)
@@ -211,6 +241,8 @@ func _flame(b: WildBestiary) -> void:
 func _frost(b: WildBestiary) -> void:
 	var r := _near(b)
 	_alone(b, r)
+	await _secs(b, 5.5)                            # what burns on it has burnt out
+	_whole(r)
 	var h := await _cast(b, r, "Frost Fan", 1.8, 3.2)
 	var chilled := field.has_status(String(r.id), "chilled")
 	var pace := float(r.get("sf_pace", 1.0))
@@ -220,16 +252,15 @@ func _frost(b: WildBestiary) -> void:
 
 func _rot(b: WildBestiary) -> void:
 	var r := _near(b)
-	for o: Dictionary in _alive(b):                # the one with the most left: he takes three bolts
-		if _hp(o) > _hp(r):
-			r = o
-	r.reel_t = 0.0
+	_whole(r)
 	_alone(b, r)
 	var bare := await _cast(b, r, "Flame", 7.0, 12.0)
 	await _secs(b, 5.5)
+	_whole(r)
 	var rot := await _cast(b, r, "Rot Dart", 6.0, 12.0)
 	var eaten := field.has_status(String(r.id), "rotted")
 	var deal := float(r.get("sf_deal", 1.0))
+	_whole(r)
 	var again := await _cast(b, r, "Flame", 7.0, 12.0) if bool(r.alive) else {}
 	_gate("MW3", not rot.is_empty() and eaten and deal < 1.0 and float(again.get("raw_damage", 0.0)) > float(bare.get("raw_damage", 999.0)) * 1.15, "rot eats its hide and weakens its arm",
 		"%s: Flame %s before, %s after; rot %s, arm x%.2f" % [r.id, bare.get("raw_damage", "-"), again.get("raw_damage", "-"), rot.get("damage", "-"), deal])
