@@ -1,6 +1,6 @@
 # Result 1223_020701_weapons-seventh (part, GT4)
 - branch: claude/pt-barrow-careful @ 2aed1338, own checkout; Godot 4.8-beta5 Linux headless (no GPU), real time, own XDG_DATA_HOME, two at a time (beside the first ones the last runs of 014358)
-- 2 of 9 runs (sword_hoard is 1223_020934's, driver of 2c4da24d) done
+- 3 of 9 runs (sword_hoard is 1223_020934's, driver of 2c4da24d) done
 
 **1. The seventh can be reached, fights and dies.** After the round of the rooms `barrow_skeleton_1` alone was left; he walked to it, fought it for 10.5 s (health 49 to 19) and it was dead: 0 of 7 alive, 0 downs, 109 s below.
 **The chest (1223_020934, run `sword_hoard`): the leader does not wake.** He reached the hero's chest and opened it (`opened` true); `barrow_skeleton_1` stood asleep 6.7 m away through all eight looks (`woke_at_m` -1). It woke only when he walked up to it, fought for 16.5 s and died: again 0 of 7 left, 0 downs.
@@ -10,10 +10,208 @@
 
 | run | alive after the round | alive at the end | the last ones | downs (by) | bandages, food | lowest health after a fight | longest fight s | fights to the 75 s limit | below s | casts begun, left, broken, given up, longest without |
 |---|---|---|---|---|---|---|---|---|---|---|
+| staff1 | no CAREFUL line (stopped at 1200 s) | | | | | | | | |
 | sword | 1 | **0** of 7 | barrow_skeleton_1: fight, dead | 0 (-) | 4, 1 | 19 | 23.8 | 0 | 109 | - |
 | sword_hoard | 1 | **0** of 7 | barrow_skeleton_1: fight, dead | 0 (-) | 4, 1 | 37 | 19.5 | 0 | 118 | - |
 
 Below: the CAREFUL lines whole, every ROLL block, and the last twelve `. hp` lines before each ROLL of a long fight or a down.
+
+## staff1: exit -9, stopped at 1200 s, 1203 s in all
+```
+   in hand wpn.blunt.staff, bar ["Spell staff x0", "Iron dagger x0", " x0", " x0", "Roll of bandages x4", "Heel of bread x1", " x0"]
+   ROLL on coming in, he stands at (8205.8, 2.5, -14.0) in cell (564.5, 40.0, 128.5)
+      barrow_skeleton_1 skeleton room  cell (138.0, 24.0, 622.0), 40.8 m off, way of 156 points, wall between true, idle aggro false, true: [&"alive", &"leads"]
+      barrow_skeleton_2 skeleton room  cell (109.0, 24.0, 522.0), 37.6 m off, way of 144 points, wall between true, idle aggro false, true: [&"alive"]
+      barrow_giant_spider_3 giant_spider room room_3 cell (351.0, 40.0, 142.0), 13.4 m off, way of 55 points, wall between false, not among the foes, true: [&"alive", &"lurk"]
+      barrow_giant_spider_4 giant_spider room room_3 cell (342.0, 40.0, 104.0), 14.0 m off, way of 57 points, wall between false, not among the foes, true: [&"alive", &"lurk"]
+      barrow_goblin_tribe_5 goblin_tribe room room_2 cell (252.0, 40.0, 302.0), 22.3 m off, way of 86 points, wall between true, idle aggro false, true: [&"alive"]
+      barrow_goblin_tribe_6 goblin_tribe room room_2 cell (402.0, 40.0, 452.0), 22.6 m off, way of 89 points, wall between true, idle aggro false, true: [&"alive"]
+      barrow_goblin_tribe_7 goblin_tribe room room_2 cell (444.0, 40.0, 302.0), 13.2 m off, way of 82 points, wall between true, idle aggro false, true: [&"alive"]
+   ROLL after the round of the rooms, he stands at (8178.5, 1.5, 6.9) in cell (128.0, 24.1, 461.7)
+      barrow_skeleton_1 skeleton room  cell (138.0, 24.0, 622.0), 10.0 m off, way of 28 points, wall between true, idle aggro false, true: [&"alive", &"leads"]
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.1 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 RECOVER back false on false guard false held false sees true | Skeleton stalk 64 4.1 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.1 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 ACTIVE back false on false guard false held false sees true | Skeleton stalk 64 4.1 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.1 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 ACTIVE back false on false guard false held false sees true | Skeleton stalk 64 4.1 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.1 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 WINDUP back false on false guard false held false sees true | Skeleton stalk 64 4.1 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.1 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 WINDUP back false on false guard false held false sees true | Skeleton stalk 64 4.1 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.1 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 WINDUP back false on false guard false held false sees true | Skeleton stalk 64 4.1 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   ROLL after a long fight, he stands at (8180.2, 1.5, 10.4) in cell (154.5, 24.1, 517.6)
+      barrow_skeleton_1 skeleton room  cell (146.0, 24.0, 582.0), 4.1 m off, way of 14 points, wall between false, stalk aggro true, true: [&"alive", &"awake", &"leads"]
+   . hp 94 WINDUP back false on false guard false held false sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 WINDUP back false on false guard false held false sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 IDLE back false on false guard false held false sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 IDLE back false on false guard false held false sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 IDLE back false on false guard false held false sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   ROLL after a long fight, he stands at (8180.2, 1.5, 10.4) in cell (155.0, 24.1, 518.0)
+      barrow_skeleton_1 skeleton room  cell (146.0, 24.0, 582.0), 4.0 m off, way of 14 points, wall between false, stalk aggro true, true: [&"alive", &"awake", &"leads"]
+   . hp 94 ACTIVE back false on false guard false held false sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 ACTIVE back false on false guard false held false sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 WINDUP back false on false guard false held false sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 WINDUP back false on false guard false held false sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 WINDUP back false on false guard false held false sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   ROLL after a long fight, he stands at (8180.2, 1.5, 10.4) in cell (155.3, 24.1, 518.0)
+      barrow_skeleton_1 skeleton room  cell (146.0, 24.0, 582.0), 4.0 m off, way of 14 points, wall between false, stalk aggro true, true: [&"alive", &"awake", &"leads"]
+   . hp 94 IDLE back false on false guard false held false sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 IDLE back false on false guard false held false sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 IDLE back false on false guard false held false sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 IDLE back false on false guard false held false sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 IDLE back false on false guard false held false sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 IDLE back false on false guard false held false sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   ROLL after a long fight, he stands at (8180.2, 1.5, 10.4) in cell (155.5, 24.1, 518.0)
+      barrow_skeleton_1 skeleton room  cell (146.0, 24.0, 582.0), 4.0 m off, way of 14 points, wall between false, stalk aggro true, true: [&"alive", &"awake", &"leads"]
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.1 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.3)
+   . hp 94 IDLE back false on false guard false held false sees true | Skeleton stalk 64 4.1 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.3)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.1 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.3)
+   . hp 94 IDLE back false on false guard false held false sees true | Skeleton stalk 64 4.1 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.3)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.1 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.3)
+   . hp 94 IDLE back false on false guard false held false sees true | Skeleton stalk 64 4.1 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.3)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.1 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.3)
+   . hp 94 IDLE back false on false guard false held false sees true | Skeleton stalk 64 4.1 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.3)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.1 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.3)
+   . hp 94 IDLE back false on false guard false held false sees true | Skeleton stalk 64 4.1 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.3)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.1 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.3)
+   . hp 94 IDLE back false on false guard false held false sees true | Skeleton stalk 64 4.1 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.3)
+   ROLL after a long fight, he stands at (8180.2, 1.5, 10.3) in cell (155.7, 24.1, 517.0)
+      barrow_skeleton_1 skeleton room  cell (146.0, 24.0, 582.0), 4.1 m off, way of 14 points, wall between false, stalk aggro true, true: [&"alive", &"awake", &"leads"]
+   . hp 94 RECOVER back false on false guard false held false sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 RECOVER back false on false guard false held false sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 RECOVER back false on false guard false held false sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 RECOVER back false on false guard false held false sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 RECOVER back false on false guard false held false sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 ACTIVE back false on false guard false held false sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   ROLL after a long fight, he stands at (8180.2, 1.5, 10.4) in cell (155.6, 24.1, 518.1)
+      barrow_skeleton_1 skeleton room  cell (146.0, 24.0, 582.0), 4.0 m off, way of 14 points, wall between false, stalk aggro true, true: [&"alive", &"awake", &"leads"]
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.1 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.3)
+   . hp 94 RECOVER back false on false guard false held false sees true | Skeleton stalk 64 4.1 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.3)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.1 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.3)
+   . hp 94 RECOVER back false on false guard false held false sees true | Skeleton stalk 64 4.1 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.3)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.1 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.3)
+   . hp 94 RECOVER back false on false guard false held false sees true | Skeleton stalk 64 4.1 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.3)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.1 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.3)
+   . hp 94 ACTIVE back false on false guard false held false sees true | Skeleton stalk 64 4.1 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.3)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.1 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.3)
+   . hp 94 ACTIVE back false on false guard false held false sees true | Skeleton stalk 64 4.1 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.3)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.1 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.3)
+   . hp 94 ACTIVE back false on false guard false held false sees true | Skeleton stalk 64 4.1 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.3)
+   ROLL after a long fight, he stands at (8180.2, 1.5, 10.3) in cell (155.9, 24.1, 516.9)
+      barrow_skeleton_1 skeleton room  cell (146.0, 24.0, 582.0), 4.1 m off, way of 14 points, wall between false, stalk aggro true, true: [&"alive", &"awake", &"leads"]
+   . hp 94 IDLE back false on false guard false held false sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 IDLE back false on false guard false held false sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 IDLE back false on false guard false held false sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 IDLE back false on false guard false held false sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 IDLE back false on false guard false held false sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 IDLE back false on false guard false held true sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 RECOVER back false on false guard false held true sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   ROLL after a long fight, he stands at (8180.2, 1.5, 10.4) in cell (155.7, 24.1, 518.1)
+      barrow_skeleton_1 skeleton room  cell (146.0, 24.0, 582.0), 4.0 m off, way of 14 points, wall between false, stalk aggro true, true: [&"alive", &"awake", &"leads"]
+   . hp 94 ACTIVE back false on false guard false held false sees true | Skeleton stalk 64 4.1 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.3)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.1 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.3)
+   . hp 94 ACTIVE back false on false guard false held false sees true | Skeleton stalk 64 4.1 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.3)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.1 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.3)
+   . hp 94 WINDUP back false on false guard false held false sees true | Skeleton stalk 64 4.1 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.3)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.1 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.3)
+   . hp 94 WINDUP back false on false guard false held false sees true | Skeleton stalk 64 4.1 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.3)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.1 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.3)
+   . hp 94 WINDUP back false on false guard false held false sees true | Skeleton stalk 64 4.1 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.3)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.1 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.3)
+   . hp 94 WINDUP back false on false guard false held false sees true | Skeleton stalk 64 4.1 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.3)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.1 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.3)
+   ROLL after a long fight, he stands at (8180.2, 1.5, 10.3) in cell (155.9, 24.1, 516.9)
+      barrow_skeleton_1 skeleton room  cell (146.0, 24.0, 582.0), 4.1 m off, way of 14 points, wall between false, stalk aggro true, true: [&"alive", &"awake", &"leads"]
+   . hp 94 RECOVER back false on false guard false held true sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 WINDUP back false on false guard false held false sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 RECOVER back false on false guard false held true sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 WINDUP back false on false guard false held false sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 RECOVER back false on false guard false held true sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 WINDUP back false on false guard false held false sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 RECOVER back false on false guard false held true sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 RECOVER back false on false guard false held true sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 RECOVER back false on false guard false held false sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   ROLL after a long fight, he stands at (8180.2, 1.5, 10.4) in cell (155.7, 24.1, 518.1)
+      barrow_skeleton_1 skeleton room  cell (146.0, 24.0, 582.0), 4.0 m off, way of 14 points, wall between false, stalk aggro true, true: [&"alive", &"awake", &"leads"]
+   . hp 94 IDLE back false on false guard false held false sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 IDLE back false on false guard false held false sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 IDLE back false on false guard false held false sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 IDLE back false on false guard false held false sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 IDLE back false on false guard false held false sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 IDLE back false on false guard false held false sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 RECOVER back false on false guard false held true sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   ROLL after a long fight, he stands at (8180.2, 1.5, 10.4) in cell (155.8, 24.1, 518.1)
+      barrow_skeleton_1 skeleton room  cell (146.0, 24.0, 582.0), 4.0 m off, way of 14 points, wall between false, stalk aggro true, true: [&"alive", &"awake", &"leads"]
+   . hp 94 RECOVER back false on false guard false held true sees true | Skeleton stalk 64 4.1 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.3)
+   . hp 94 WINDUP back false on false guard false held false sees true | Skeleton stalk 64 4.1 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.3)
+   . hp 94 RECOVER back false on false guard false held true sees true | Skeleton stalk 64 4.1 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.3)
+   . hp 94 WINDUP back false on false guard false held false sees true | Skeleton stalk 64 4.1 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.3)
+   . hp 94 RECOVER back false on false guard false held true sees true | Skeleton stalk 64 4.1 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.3)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.1 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.3)
+   . hp 94 RECOVER back false on false guard false held true sees true | Skeleton stalk 64 4.1 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.3)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.1 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.3)
+   . hp 94 RECOVER back false on false guard false held true sees true | Skeleton stalk 64 4.1 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.3)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.1 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.3)
+   . hp 94 RECOVER back false on false guard false held false sees true | Skeleton stalk 64 4.1 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.3)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.1 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.3)
+   ROLL after a long fight, he stands at (8180.2, 1.5, 10.3) in cell (156.0, 24.1, 516.9)
+      barrow_skeleton_1 skeleton room  cell (146.0, 24.0, 582.0), 4.1 m off, way of 14 points, wall between false, stalk aggro true, true: [&"alive", &"awake", &"leads"]
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 IDLE back false on false guard false held true sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 IDLE back false on false guard false held true sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 IDLE back false on false guard false held false sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 IDLE back false on false guard false held false sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 IDLE back false on false guard false held false sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 WINDUP back false on false guard false held true sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   . hp 94 IDLE back false on false guard false held false sees true | Skeleton stalk 64 4.0 m, at (8179.6, 1.5, 14.4), he at (8180.2, 1.5, 10.4)
+   ROLL after a long fight, he stands at (8180.2, 1.5, 10.4) in cell (155.8, 24.1, 518.0)
+      barrow_skeleton_1 skeleton room  cell (146.0, 24.0, 582.0), 4.0 m off, way of 14 points, wall between false, stalk aggro true, true: [&"alive", &"awake", &"leads"]
+```
 
 ## sword: exit 0, 224 s in all
 ```

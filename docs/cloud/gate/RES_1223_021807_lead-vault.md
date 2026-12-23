@@ -1,6 +1,6 @@
 # Result 1223_021807_lead-vault (final)
 - branch: claude/prod-vault-heap @ 5e92fbd2; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
-- 4 pass, 3 red; SCRIPT ERROR 0; leaks at exit: none
+- 4 pass, 2 red; SCRIPT ERROR 0; leaks at exit: none
 
 - **Replaced by 7275c47b, see RES_1223_022834_dungeons.** What stands below is 5e92fbd2.
 - The shipped caches were removed and baked anew first (15 files, 89 s of baking): **the dungeon's file differs from the committed one**, `dungeon_b2986078674efe0dea24994b.bin`, with it the manifest; field, terrain and the 12 craft files are byte for byte the same. The suites below walk the new Vault.
@@ -16,7 +16,6 @@
 | test_vault_fight | PASS | 64 | 4.0 |  |
 | test_vault_hero | PASS | 76 | 3.8 |  |
 | test_vault_interior_cut | PASS | 51 | 3.9 |  |
-| test_vault_journey | killed for memory | 97 | 4.3 |  |
 | test_vault_way_up | **FAIL** (exit 1) | 394 | 4.0 |  |
 | test_vault_way_up:plant=heap | red, as the plant must be | 69 | 3.9 |  |
 

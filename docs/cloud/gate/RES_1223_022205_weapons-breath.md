@@ -1,4 +1,4 @@
-# Result 1223_022205_weapons-breath (part, 02:35 UTC)
+# Result 1223_022205_weapons-breath (part, 02:50 UTC)
 - branch: claude/fix-defeat-breath @ 2fbc6d7b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
 - 0 pass, 0 red; SCRIPT ERROR 0; leaks at exit: none
 
