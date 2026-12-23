@@ -789,8 +789,12 @@ func prop(part: Dictionary) -> Dictionary:
 	var pf := prefab(part)
 	var arrays := _surface_arrays(key)
 	if arrays.is_empty() and is_instance_valid(pf.get("mesh")):      # grown just now: read back, once
+		arrays = []
 		var m: ArrayMesh = pf["mesh"]
-		arrays = mesh_arrays(m)
+		for sf: Array in mesh_arrays(m):
+			var a := (sf[0] as Array).duplicate()                # its own: another site's worker may be reading the same prop
+			a[Mesh.ARRAY_TANGENT] = null                         # the renderer's own; the merge takes none, and the disk keeps none
+			arrays.append([a, sf[1]])
 		_mutex.lock()
 		_read.erase(m)                        # held once, in _surfs
 		_surfs[key] = arrays

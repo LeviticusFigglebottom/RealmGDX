@@ -123,6 +123,14 @@ func _run() -> void:
 	_end()
 
 
+## What a site draws of a prop: its surfaces merged, turned and moved.
+static func _merged(arrays: Array) -> Array:
+	var bt := RegionSites.Kit.Batch.new()
+	for sf: Array in arrays:
+		bt.add_arrays(sf[0] as Array, Transform3D(Basis(Vector3.UP, 0.7), Vector3(3, 1, -2)), bool(sf[1]))
+	return [bt.v, bt.n, bt.c, bt.uv, bt.uv2, bt.ix, bt.gv, bt.gn, bt.gc, bt.guv, bt.guv2, bt.gix]
+
+
 func _props() -> void:
 	var p := {"id": "dress", "kind": "prop", "type": "barrels", "seed": 5}
 	var k := RegionSites.part_key(p)
@@ -133,13 +141,14 @@ func _props() -> void:
 	var plain := RegionSites.new()
 	var want := plain.mesh_arrays(plain.prefab(p)["mesh"])
 	var got := kit.prop(p)
-	_ok(not want.is_empty() and got["arrays"] == want and (kit._prefabs[k] as Dictionary)["mesh"] == null, "F7 a prop's surfaces are its mesh's, and no mesh stays")
+	_ok(not want.is_empty() and _merged(got["arrays"]) == _merged(want) and (kit._prefabs[k] as Dictionary)["mesh"] == null, "F7 a prop's surfaces make what its mesh made in a town's merged dressing, and no mesh stays")
 	_ok(kit.forget_idle_props(0) == 0 and kit.held() == 1, "F7 planted, not on disk: it stays")
 	var todo := kit.props_to_store()
 	_ok(todo.size() == 1 and kit.props_to_store().is_empty() and kit.store_finished(todo[0]), "F7 it is named once for the disk, and goes there")
 	_ok(kit.forget_idle_props(60000) == 0 and kit.held() == 1, "F7 planted, asked for just now: it stays")
 	_ok(kit.forget_idle_props(0) == 1 and kit.held() == 0 and not kit._surfs.has(k), "F7 idle and on disk: it goes")
-	_ok(kit.prop(p)["arrays"] == want and kit.from_disk(k), "F7 asked for again it comes from disk, the same")
+	var again: Array = kit.prop(p)["arrays"]
+	_ok(again == got["arrays"] and _merged(again) == _merged(want) and kit.from_disk(k), "F7 asked for again it comes from disk, the same")
 
 
 func _prune() -> void:

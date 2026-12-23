@@ -1444,7 +1444,7 @@ func far_sites_ready() -> bool:
 ## True when every prefab the sites need has grown (and been read back, with visuals).
 func site_prefabs_ready() -> bool:
 	for run in site_runs:
-		if run.state == LIVE or (run.block.state != LIVE and _site_need(run, focus_fn.call() if focus_fn.is_valid() else ([] as Array[Vector3]), [] as Array[Vector3]) > load_m + HOLD_MORE_M):
+		if run.state == LIVE or (not hold_all and run.block.state != LIVE and _site_need(run, focus_fn.call() if focus_fn.is_valid() else ([] as Array[Vector3]), [] as Array[Vector3]) > load_m + HOLD_MORE_M):
 			continue
 		for key: String in run.keys:
 			if int(_key_state.get(key, 0)) != 3:
