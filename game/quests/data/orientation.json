@@ -352,6 +352,8 @@
         "hybrid": "The road is in your legs. Marta has a room under the eaves; the sword goes under the bed, the staff against the door, and you lie awake a while deciding which you trust more. Sleep. The valley will still be here at first light."
       },
       "hint": "Ask Marta for the room, or rent it at the Flagon's door ({interact}).",
+      "objective_early": "Rest the night at the Sunken Flagon. Marta lets her rooms from dusk.",
+      "hint_early": "Marta lets her rooms from dusk, at six. Look about the town, or pass the time till then ({rest_wait}).",
       "requires": {
         "default": {
           "rested": 1,

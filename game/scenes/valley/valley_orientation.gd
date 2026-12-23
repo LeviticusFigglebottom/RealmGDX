@@ -955,6 +955,7 @@ func card_beat() -> Dictionary:
 
 
 ## What stands in the open step's way now, as the ending of its `objective_` and `hint_` words (orientation.json), or "":
+##   rest    "early" while no bed is let yet (from dusk: may_sleep)
 ##   errand  nothing bought yet and no stall is kept: "shut" before half past seven and after six, "away" by day; with
 ##           "_read" when the board has been read already
 func step_now() -> String:
@@ -963,6 +964,8 @@ func step_now() -> String:
 		return ""
 	var sid := l.current_step_id(slot)
 	match sid:
+		"rest":
+			return "early" if l.count(slot, sid, "rested") < 1 and not may_sleep(host) else ""
 		"errand":
 			if l.count(slot, sid, "bought") > 0 or not QuestGoalT.kept_stalls(host).is_empty():
 				return ""
