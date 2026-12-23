@@ -198,16 +198,23 @@ func _run() -> void:
 					(bot.mem[bot.level].used as Dictionary)[String(task.id)] = true
 					(bot.mem[bot.level].read as Dictionary)[String(task.id)] = true
 			continue
-		var room := bot._pick_room()
+		var room := bot._pick_room().get_slice("|", 0)      # ("room|the spot it was seen from")
 		_doing = "room %s" % room
 		if room != "":
 			var here := bot._key_of(_me())
 			var fl := bot._flood_from(here)
 			var goal := here
 			var bd := INF
-			for k: Vector3i in bot._room_cells.get(room, []):
-				if (fl.dist as Dictionary).has(k) and float(fl.dist[k]) < bd:
-					bd = float(fl.dist[k])
+			# into its middle, as the bot goes: the door alone shows a player little
+			var cells: Array = bot._room_cells.get(room, [])
+			var mid := Vector3i.ZERO
+			for k: Vector3i in cells:
+				mid += k
+			mid /= maxi(cells.size(), 1)
+			for k: Vector3i in cells:
+				var dm := Vector3(k - mid).length()
+				if (fl.dist as Dictionary).has(k) and dm < bd:
+					bd = dm
 					goal = k
 			if not await _walk({goal = goal, fl = fl, id = room, kind = "room"}):
 				refused[room] = int(refused.get(room, 0)) + 1
@@ -517,6 +524,7 @@ func _back_in(ent: Dictionary) -> bool:
 	if p.v._is_any_modal_open():
 		await p.close_all()
 	if Vector2(_me().x, _me().z).distance_to(m) > 60.0:
+		print("PLAY_OUTSIDE woke %.0f m from the mouth" % Vector2(_me().x, _me().z).distance_to(m))
 		return false
 	await p.go(Vector3(m.x, 0.0, m.y), 1.0, false)
 	p.look_at(Vector3((ent["pos"] as Vector2).x, 0.0, (ent["pos"] as Vector2).y))
@@ -524,6 +532,8 @@ func _back_in(ent: Dictionary) -> bool:
 	await p.key("E")
 	await _descend()
 	if not p.v._in_dungeon:
+		print("PLAY_OUTSIDE %.1f m from the mouth, held %s, words '%s', panel '%s', waiting %s" % [Vector2(_me().x, _me().z).distance_to(m), str(p.v.world.is_held(p.v.player_actor)),
+			p.hud_prompt().replace("\n", " / "), p.panel(), str(SiteDescent.is_waiting(p.v))])
 		return false
 	_enter()
 	return true

@@ -7,6 +7,7 @@ extends SceneTree
 ##   DK3 the mouth's key takes the player down into that site's level 0
 ##   DK4 the entry room's banner names the kind and the band (kind_label), and the size band is the plan's
 ##   DK5 the entry toast the player reads carries it
+##   DK6 below ground the HUD shows what the key does (it showed nothing there from 17 to 23 December)
 ## Planted faults: a plan of a kind the theme has no words for gives no mouth line (the check fails), and a banner
 ## whose label names another kind fails the banner check.
 ## [NEEDS PC GPU REVIEW] nothing here is a look.
@@ -151,6 +152,21 @@ func _run() -> void:
 		line = line.trim_suffix(".") + ". " + String(b.kind_label) + "."
 	print("     toast: %s" % (toast if toast != "" else line))
 	_ok(names_kind_and_size(toast if toast != "" else line, plan), "DK5 the way-in toast names the kind and the size")
+	# DK6: below ground too the HUD says what the key does: at the mouth the way out, at a thing that can be used its words
+	var way := hud_words(lv)
+	var used := {}
+	for id: Variant in ((st.built as Dictionary).get("mission_points", {}) as Dictionary).keys():
+		if not ValleySiteDungeons.USABLE.has(String(id).get_slice(":", 0)):
+			continue
+		vw.teleport_player(lv.player_actor, sd._stand_world(slot, (st.built.mission_points[id] as Dictionary).pos as Vector3i))
+		await _frames(4)
+		used[lv.interact_prompt()] = hud_words(lv)
+	used.erase("")
+	print("     below ground: \"%s\"; %s" % [way, str(used)])
+	_ok(way.begins_with("[E]") and not used.is_empty() and used.keys().all(func(w: Variant) -> bool: return String(used[w]) == String(w)),
+		"DK6 below ground the HUD shows the key's words, at the mouth and at %d things to use" % used.size())
+	lv.hud._prompt_panel.visible = false
+	_ok(hud_words(lv) == "", "planted: a HUD that keeps its words to itself is not read as showing them")
 	# planted faults
 	var bad_plan := plan.duplicate()
 	bad_plan["kind"] = "no_such_kind"
@@ -160,6 +176,11 @@ func _run() -> void:
 	bad_b["kind"] = other
 	_ok(not names_kind_and_size(SiteSize.label(bad_b), plan), "planted: a banner naming another kind fails the banner check")
 	_end(lv)
+
+
+## The words on the player's screen for the interact key ("" when none are shown).
+static func hud_words(lv: LivingValley) -> String:
+	return lv.hud.prompt_text() if lv.hud != null and lv.hud.is_prompt_visible() else ""
 
 
 func _end(lv: LivingValley = null) -> void:

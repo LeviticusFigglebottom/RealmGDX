@@ -2584,7 +2584,7 @@ func site_dungeon_prompt() -> String:
 	if slot < 0:
 		return ""
 	if world.site_dungeons.at_mouth(slot, player_actor.global_position):
-		return ""
+		return "[E] %s" % ThemeData.word("prompt.site_way_out", "Climb out into the open")   # the key is the way out there
 	return world.site_dungeons.use_prompt(slot, world.site_dungeons.nearest_use(slot, player_actor.global_position))
 
 
