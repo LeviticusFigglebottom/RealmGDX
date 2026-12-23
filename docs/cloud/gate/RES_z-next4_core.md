@@ -1,5 +1,5 @@
 # RES z-next4_core
-- **in work, 280 to go**, GT7, 2026-12-23 14:22 UTC. claude/cloud-z-next4, the core profile, begun on bda6215b3 and since 12:41 UTC on **818bd4e47** (only tests differ; 457 rows; the lead's word of 06:45 ET). Left out: the 33 rows STATUS_Z names as green there (11:30 UTC). First life_law, voice_slips, war_march and small_crown, which Z wants again; last the rows that were green on next3's f8bf3087c.
+- **in work, 284 to go**, GT7, 2026-12-23 14:23 UTC. claude/cloud-z-next4, the core profile, begun on bda6215b3 and since 12:41 UTC on **818bd4e47** (only tests differ; 457 rows; the lead's word of 06:45 ET). Left out: the 33 rows STATUS_Z names as green there (11:30 UTC). First life_law, voice_slips, war_march and small_crown, which Z wants again; last the rows that were green on next3's f8bf3087c.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **145 green, 5 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 75 suites.
 
@@ -15,7 +15,9 @@
   | 6 | one 022f03905 | 0.843 | 0.240 | 15.39 |
 
   Mean p95: next4 0.985, one 0.934. The 0.05 ms between them is less than the spread of `one` by itself (0.843 to 1.041); medians 0.261 and 0.254. Three runs a side cannot rule out a difference of that size, but nothing near the 4 ms bar.
+- **claude/one is 818bd4e47 since 14:21 UTC (lead): this is the trunk's core profile now;** "claude/one 022f0390" below is the trunk before it.
 - `test_pad_pages` was red on bda6215b3 (the watch did not come at the arrest) and at another step on claude/one; Z mended the test in 818bd4e47, it runs again there. `test_journey_continuity` was killed for memory once (4 jobs), green alone.
+- **For Z and the lead: `test_esc_takes_the_top` is red on the trunk (818bd4e47) in ET5, its own planted fault; the 104 checks of the game pass.** ET5 opens a talk with the deaf menu in place and wants the menu caught over it. It fails when the menu is not caught, and also when `_talk()` finds nobody to talk to at that moment (line 201: then nothing is tried); the output does not say which. Two repeats here and the row on 022f03905 follow.
 
 ## Red
 - `test_ai_round_three` rc 1, 183 s, 0 SCRIPT ERROR, peak 3070 MB, 2 beside at start
