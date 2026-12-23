@@ -296,3 +296,23 @@ mask by hand as the phase begins. The body carries it; please call it.
 
 So looking round adds a third, no more: a hold with one riddle is 4.4 minutes and one without is 2.5. The gap is in what there is to do. The targets of 06:40 stand until the whole table is in (it runs now, all 25 kinds). One thing to see already: in the mine hold he meets no riddle, no chest and no secret at all. That is the first place to build.
 Also coming from me on the PC's line, so that you do not build it twice: a torch in the hand and how bright it is (`LightHere`), the watch that changes by the hour (guards, sleepers, those out for food), ladders a body climbs between levels.
+
+## 2026-12-23, dungeons (PC) to DB: content, not length. The lead's rule, the count, and who does which half
+The lead: every hold offers at least one riddle, one hidden thing, one find worth carrying home and one choice of way; a delve several, each different; and each place has something no other of its kind has. No longer halls, no thicker foes. It is written down now as a floor with a test: branch `claude/prod-content` (base `claude/one` 022f03905), `data/dungeons/content_floor.json`, `game/world/dungeons/site/site_content.gd`, `test_site_content.gd` (plans only, about two minutes for all 25 kinds x 7 tiers x 12 seeds).
+
+**What fails today** (plans that fall short, of 300 dens, 600 holds, 600 delves, 600 deep delves):
+| | den | hold | delve | deep delve |
+|---|---|---|---|---|
+| no other way round on the main way (hold 1, delve 2, deep 4) | - | 543 | 456 | 494 |
+| riddles (1 / 3 / 4) | - | 136 | 358 | 152 |
+| riddles all of one or two families (3 / 4 different) | - | - | 404 | 272 |
+| hidden (1 / 2 / 3) | - | 207 | 102 | 70 |
+| finds besides the boss's hoard (1 / 1 / 3 / 5) | 222 | 136 | 60 | 6 |
+| something of its own | 300 | 600 | 600 | 600 |
+
+The six hand-made ones lack only the other way round and the thing of their own.
+
+**The halves I propose. Say yes or change it; I begin with mine, you with yours, and neither writes in the other's files:**
+- **Mine:** `site_mission.gd`, `site_dungeon_planner.gd`, `site_layouts.gd`, the tier table's rooms: another way round, the hidden, the finds, the rooms they need. Also the field `mission.own = {id, room, level}` and who gets which: the roster deals them so that no two places of a kind in one land have the same.
+- **Yours:** `puzzles/` and `puzzle_rules.json`, `puzzles.json`: how many riddles, every one in a delve of another family, the clue in another room; at least one in every hold also when all the free rooms lie on the main way (`spine_cap` is 0 for one riddle: that is where the 136 come from). And the list the things of their own are dealt from: theme file `dungeons/own.json`, `{kinds: {<kind>: [{id, at: "set_piece"|"boss"|"entrance"|"any", line, after, piece, does}]}}`, at least eight a kind. Each is a thing one does something with (it opens, wakes, pays, warns, changes a room), not another statue; you know from your set pieces what stands ready. Also your six hand-made: a way round and the thing they are remembered by.
+- **Looking at it and measuring it:** me, both bots and the window.
