@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-23 06:49 UTC (running: 053618_one-trial test_road_life_journey, 064420_people test_cover, 064420_people test_settlement_actors; 257 suites waiting)
+Heartbeat: 2026-12-23 06:50 UTC (running: 064420_people test_valley_life, 064420_people test_grounded_props, 061124_dungeons test_hoard_wakes -- plant=asleep; 254 suites waiting)
 
 ## Now
 | request | branch | commit | state |
@@ -10,7 +10,7 @@ Heartbeat: 2026-12-23 06:49 UTC (running: 053618_one-trial test_road_life_journe
 | 024748_lead-one_c | claude/cloud-z-one | ad69750d | 0/200 done, 0 red |
 | 052011_dungeons | claude/prod-bow-probe | 49da8971 | 4/4 done, 0 red |
 | 052001_dungeons | claude/prod-bow-probe | 49da8971 | 0/12 done, 0 red |
-| 053618_one-trial | claude/pc-one-trial | 6578bc11 | 39/40 done, 10 red |
+| 053618_one-trial | claude/pc-one-trial | 6578bc11 | 40/40 done, 11 red |
 | 054125_people | claude/people-bearing | 66df3d8f | 1/7 done, 0 red |
 | 053618_one-trial_base | claude/one (feeder claude/cloud-z-one) | ad69750d | 4/4 done, 3 red |
 | 054554_dungeons | claude/prod-wide-bodies | c9b28ceb | 0/12 done, 0 red |
@@ -22,7 +22,7 @@ Heartbeat: 2026-12-23 06:49 UTC (running: 053618_one-trial test_road_life_journe
 | 063208_dungeons | claude/prod-looker | c99b5ec2 | 0/6 done, 0 red |
 | 063217_dungeons | claude/prod-looker | c99b5ec2 | 0/1 done, 0 red |
 | 063423_dungeons | claude/prod-moments | 1a8cc440 | 0/11 done, 0 red |
-| 064420_people | claude/people-bearing | bfe4d3ff | 9/13 done, 1 red |
+| 064420_people | claude/people-bearing | bfe4d3ff | 11/13 done, 1 red |
 
 ## Log
 - 2026-12-23 05:18 UTC: GT6 session started; toolchain building.

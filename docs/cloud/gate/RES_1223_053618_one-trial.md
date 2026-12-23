@@ -1,6 +1,6 @@
-# Result 1223_053618_one-trial (part, 1 to come, by GT6)
+# Result 1223_053618_one-trial (final, by GT6)
 - branch: claude/pc-one-trial @ 6578bc11; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly unless said
-- **29 pass, 10 red, 1 to come**; SCRIPT ERROR lines: 0; leaks at exit: test_leaving_asks, test_barrow_end, test_two_journeys, test_barrow_no_standstill --fixed-fps 60, test_ws8b_valley_barrow, test_barrow_mouth, test_ws5c_one_purse, test_w_ledger_law, test_flagon_door, test_key_as_told, test_valley_site_dungeon_mount, test_vault_journey, test_z_first_hour, test_press_every_button, test_flagon_night_counts, test_z_belorgard_fit, test_flagon_night_counts (changed copy: presses ValleyRest card), test_flagon_night_counts (changed copy, prints the hour and the purse), test_wave9_realm_travel, test_flagon_night_counts (changed copy, sits until night, then takes the room), test_town_life_journey
+- **29 pass, 11 red, 0 to come**; SCRIPT ERROR lines: 0; leaks at exit: test_leaving_asks, test_barrow_end, test_two_journeys, test_barrow_no_standstill --fixed-fps 60, test_ws8b_valley_barrow, test_barrow_mouth, test_ws5c_one_purse, test_w_ledger_law, test_flagon_door, test_key_as_told, test_valley_site_dungeon_mount, test_vault_journey, test_z_first_hour, test_press_every_button, test_flagon_night_counts, test_z_belorgard_fit, test_flagon_night_counts (changed copy: presses ValleyRest card), test_flagon_night_counts (changed copy, prints the hour and the purse), test_wave9_realm_travel, test_flagon_night_counts (changed copy, sits until night, then takes the room), test_town_life_journey, test_road_life_journey
 
 Names that are not on the branch, and what was run for them: test_released_formats = test_save_released_formats; test_flagon_night = test_flagon_night_counts; test_realm_travel = test_wave9_realm_travel; **test_wide_bodies is not on this branch (claude/prod-wide-bodies is not merged)**: on that branch it is green (1223_045124). op_lint runs alone and inside data_tools.
 test_life_journey does not exist either (life_journey.gd is a helper): test_town_life_journey and test_road_life_journey run in its place.
@@ -68,6 +68,7 @@ test_flagon_night_counts is green on trial-s4b 427dbe9d (it does not exist on ad
 | test_wave9_realm_travel | pass | 335 | 0 |
 | test_flagon_night_counts (changed copy, sits until night, then takes the room) | **FAIL** rc=1 | 193 | 0 |
 | test_town_life_journey | pass | 118 | 0 |
+| test_road_life_journey | **FAIL** rc=1 | 368 | 0 |
 
 **test_ws8b_valley_barrow** (rc=1, 88 s)
 ```
@@ -154,5 +155,10 @@ FLAGON NIGHT COUNTS: FAIL (5 checks, 4 failed)
 ```
   [FAIL] FN4 :: a bed elsewhere is a night, not her welcome -- [[], ["arrival", "welcome"], "Hold on — I know your face well enough. You still owe me twelve crowns from last we met, and I mean to collect."]
 FLAGON NIGHT COUNTS: FAIL (5 checks, 1 failed)
+```
+
+**test_road_life_journey** (rc=1, 368 s)
+```
+FAIL RJ5 no body appeared in plain view near the player  [popped 1, deferred 2]
 ```
 
