@@ -1,6 +1,6 @@
-# Result 1223_062949_netflask (part, 07:14 UTC)
+# Result 1223_062949_netflask (part, 07:18 UTC)
 - branch: claude/prod-weapons-netflask @ 7ad38912; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
-- 14 pass, 4 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 8 runs, 244 objects in 1 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
+- 14 pass, 3 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 8 runs, 244 objects in 1 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
 
 **test_net_flask 65 of 66, no script error, every row runs now.** Red: NF10 "rain has it out sooner": 6.02 s in rain against 6.03 s in the clear, one frame, so rain does nothing to speak of. The other suites follow.
 
@@ -83,7 +83,6 @@ WARNING: 122 ObjectDB instances were leaked at exit (run with `--verbose` for de
 |---|---|---|---|---|
 | test_bare_foes_aim | PASS | 182 | 2.9 |  |
 | test_bout_and_guard | PASS | 257 | 3.0 |  |
-| test_db_boss_duels | killed for memory | 542 | 4.3 |  |
 | test_db_bosses_unit | PASS | 42 | 1.9 |  |
 | test_every_foe_hurts | PASS | 213 | 3.2 |  |
 | test_foes_come | PASS | 406 | 3.5 |  |
@@ -112,4 +111,4 @@ test_ws8b_valley_barrow
   [FAIL] [L0] A prompt from above ground does not follow him into the barrow: at its foot the word is the way out -- prompt '[E] Climb back up'
 ```
 
-To come: test_overhaul_p6b_live_combat
+To come: test_db_boss_duels, test_overhaul_p6b_live_combat
