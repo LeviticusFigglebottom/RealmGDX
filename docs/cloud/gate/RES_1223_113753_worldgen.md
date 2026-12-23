@@ -1,10 +1,10 @@
-# Result 1223_113753_worldgen (final, 13:06 UTC, by GT3)
+# Result 1223_113753_worldgen (final, 13:09 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ 5f10b7bcc; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 Run on the branch's newer 5f10b7bc (1223_115723) instead of 77091d61, of which nothing had begun; test_home_land_climate stands in RES_1223_115723_worldgen.md.
 
 **test_shipped_cache 3 of 7: the shipped caches are out of step with this branch's data** (SC04 to SC07: the default inn and the terrain meshes find no shipped file, and the shipped inn is not what its scripts build today). To be baked again: `tools/ci/shipped_cache_check.sh --write`. No time in it.
-**test_biome_looks 30 of 31:** the border fen -> deepwood at (444, 374) goes back by 84 % of the change on its way. A second run and one on prod-worldgen-lands 9d396fd3 follow.
+**test_biome_looks 30 of 31:** the border fen -> deepwood at (444, 374) goes back by 84 % of the change on its way. The same in a second run and on prod-worldgen-lands 9d396fd3 (85 %); green on 58325f1f, which has the older lands: there the test meets no fen beside a deepwood at all. So the new choice of lands brings the two together, and the fault is in how that one border is mixed.
 
 **test_home_land: six rows red, and not by this branch.** An old journey does not keep the ground and the 35 houses it was played on. They are the same six rows, 1678 of 1792 places among them, that stand in RES_1223_113127_lead-batch3a.md; they came with 9037f89c (natural slopes), which this branch contains. New journeys and the barrow's rows are green. No second run of 20 minutes for it.
 

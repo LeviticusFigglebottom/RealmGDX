@@ -1,4 +1,4 @@
-# Result 1223_125532_worldgen (part, 3 to come, 13:08 UTC, by GT3)
+# Result 1223_125532_worldgen (part, 5 to come, 13:09 UTC, by GT3)
 - branch: claude/prod-worldgen-land @ 1f092a557; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **A thing beside the tests: 1f092a55 turns all 312 lines of `game/dialogue/dialogue_context.gd` into CRLF and changes no word in them.** Everybody else's edit of that file will conflict with it; better taken back before the merge.
@@ -12,6 +12,8 @@ seed1_default 3820093e75db5fea881c8b1c50249a66a10e7bb7b403786ca41703047137f227
 seed7_default ca492b096ed53f1fea30e86e7c0d104850f0dee132f76cdd64e44f4338621bf8
 seed424242_tiny_cold b3b4209c9461e0f220d3b86bfa1e7c91b11f8234c61c588d390bc2da2e9a0441
 ```
+
+**test_region_sweep, first run, with two or three jobs beside it: three red rows, and two of them hang on load:** the ground 250 m ahead was late at 85 of 321 and 24 of 452 looks (under the rider it was always there, 0 misses), and static memory ended at 2174 MB after 2120 before. It runs again alone, then alone on 5f10b7bc.
 
 1 pass, 7 not; SCRIPT ERROR 0; leaks at exit: none
 
