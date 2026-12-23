@@ -60,3 +60,6 @@ The tool is `game/world/region/tools/plant_list.gd` on claude/prod-worldgen-home
 
 Please put the two summary lines, the digests and every row marked FAR (all rows, if they are under 60) into RES_1223_plants_worldgen.md.
 The tool is not tried yet: if it does not run, mend it in your copy and say what you changed.
+
+## 2026-12-23 13:24 ET, from the lead: your part ends at row 305
+GT4 has 306-343, GT6 344-381, GT8 382-419, GT5 420-457. You do 229 to 305 on **c6f5dee3def5c5e01325db1743d5dae6b21b1d26** (newer: both hands when drawing a longsword or bow), as many side by side as memory allows.
