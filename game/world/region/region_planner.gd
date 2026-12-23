@@ -755,7 +755,7 @@ func _give_back(win: PackedInt32Array, scores: Array, bias: PackedFloat64Array, 
 
 ## A land whose largest piece was cut small again (by another's patch, an overlay) grows from that piece, node by node at its rim,
 ## out of the lands that have plenty.
-func _whole_pieces(win: PackedInt32Array, k: int, usual_k: int, basin_idx: int, hold: PackedByteArray) -> void:
+func _whole_pieces(win: PackedInt32Array, k: int, usual_k: int, basin_idx: int, hold: PackedByteArray, rich: float) -> void:
 	var whole := int(ceilf(float((rules["biomes"] as Dictionary)["piece_km2"]) * 1.0e6 / (cell * cell)))
 	var sizes := _pieces(win, k)
 	var counts := PackedInt32Array()
@@ -788,7 +788,7 @@ func _whole_pieces(win: PackedInt32Array, k: int, usual_k: int, basin_idx: int, 
 		while at < rim.size() and has < whole:
 			for e2: int in _beside(rim[at]):
 				var from := win[e2]
-				if from == si or from >= usual_k or from == basin_idx or hold[e2] == 1 or counts[from] < whole * 3 or has >= whole:
+				if from == si or from >= usual_k or from == basin_idx or hold[e2] == 1 or float(counts[from]) < float(whole) * rich or has >= whole:
 					continue
 				win[e2] = si
 				counts[from] -= 1
@@ -797,6 +797,33 @@ func _whole_pieces(win: PackedInt32Array, k: int, usual_k: int, basin_idx: int, 
 				rim.append(e2)
 			at += 1
 		stats["lands_grown"] = int(stats.get("lands_grown", 0)) + 1
+
+
+## What balancing by weight could not bring down is worn back from its rim, layer by layer, by the lands that lie beside it: a
+## strange land to a place in its country, any other (where five lands and more have come) to under half of it.
+func _wear_back(win: PackedInt32Array, k: int, usual_k: int, basin_idx: int, hold: PackedByteArray, odd_ones: PackedByteArray) -> void:
+	var rb: Dictionary = rules["biomes"]
+	for si in usual_k:
+		if si == basin_idx or (k < 5 and odd_ones[si] == 0):
+			continue
+		var may := int(float(rb["worn_strange" if odd_ones[si] == 1 else "worn_most"]) * float(n * n))
+		var has := 0
+		for o in n * n:
+			has += 1 if win[o] == si else 0
+		while has > may:
+			var src := win.duplicate()
+			var before := has
+			for o2 in n * n:
+				if src[o2] != si or hold[o2] == 1 or has <= may:
+					continue
+				for e: int in _beside(o2):
+					if src[e] != si and src[e] < usual_k and src[e] != basin_idx and odd_ones[src[e]] == 0:
+						win[o2] = src[e]
+						has -= 1
+						break
+			if has == before:
+				break
+			stats["lands_worn"] = int(stats.get("lands_worn", 0)) + 1
 
 
 func _beside(o: int) -> Array[int]:
@@ -1072,7 +1099,9 @@ func _build_biomes() -> Dictionary:
 
 	var usual_k := k
 	k = _lay_overlays(win, k, all, enabled, user_w)
-	_whole_pieces(win, k, usual_k, basin_idx, hold)
+	_wear_back(win, k, usual_k, basin_idx, hold, odd_ones)
+	_whole_pieces(win, k, usual_k, basin_idx, hold, 3.0)
+	_whole_pieces(win, k, usual_k, basin_idx, hold, 1.6)   # what is still cut short may ask of the smaller lands too
 
 	# Blend: box blur of the one-hot field over biomes.edge_blend_m, then bytes that add up to 255.
 	var rad := maxi(1, int(roundf(clampf(float(knobs.get("biome_edge_blend_m", 48.0)), 8.0, 256.0) / (2.0 * cell))))
