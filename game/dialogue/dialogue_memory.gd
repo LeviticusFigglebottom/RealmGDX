@@ -8,6 +8,7 @@ extends RefCounted
 var player_id := 0
 var said: Dictionary = {}          # speaker -> {event_id: true}
 var last_talk: Dictionary = {}     # speaker -> day index
+var first_talk: Dictionary = {}    # speaker -> day index of the first talk (cloud X: nobody is courted at first sight)
 var recent: Array = []             # ["symbol#index", ...] newest last
 var town: Dictionary = {}          # "symbol#index" -> day
 var town_day := -1
@@ -44,6 +45,13 @@ func days_since_talk(speaker: int, today: int) -> int:
 
 func mark_talk(speaker: int, today: int) -> void:
 	last_talk[speaker] = today
+	if not first_talk.has(speaker):
+		first_talk[speaker] = today
+
+
+## Whether they have spoken on an earlier day.
+func met_before(speaker: int, today: int) -> bool:
+	return first_talk.has(speaker) and int(first_talk[speaker]) < today
 
 
 func set_day(day: int) -> void:
@@ -118,7 +126,7 @@ func penalty(symbol: String, index: int, _ctx: Dictionary) -> float:
 
 
 func to_dict() -> Dictionary:
-	return {"player_id": player_id, "said": said.duplicate(true), "last_talk": last_talk.duplicate(), "recent": recent.duplicate(),
+	return {"player_id": player_id, "said": said.duplicate(true), "last_talk": last_talk.duplicate(), "first_talk": first_talk.duplicate(), "recent": recent.duplicate(),
 		"town": town.duplicate(), "town_day": town_day, "spoken": spoken.duplicate()}
 
 
@@ -126,6 +134,7 @@ static func from_dict(d: Dictionary) -> Object:
 	var m = load("res://dialogue/dialogue_memory.gd").new(int(d.get("player_id", 0)))
 	m.said = d.get("said", {}).duplicate(true)
 	m.last_talk = d.get("last_talk", {}).duplicate()
+	m.first_talk = d.get("first_talk", m.last_talk).duplicate()      # an older save: the last talk is the earliest known
 	m.recent = d.get("recent", []).duplicate()
 	m.town = d.get("town", {}).duplicate()
 	m.town_day = int(d.get("town_day", -1))

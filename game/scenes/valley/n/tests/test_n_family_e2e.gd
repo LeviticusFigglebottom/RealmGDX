@@ -202,6 +202,7 @@ static func _has_row(resp: Dictionary, id: String) -> bool:
 
 
 func _run() -> void:
+	ValleyFamily.court_at_first_sight = true      # the rule of a second day is test_life_family_home's
 	print("== lane N family: courtship, the heir, pets, dice and the barrel from New Journey ==")
 	_root_dir = ProjectSettings.globalize_path("user://n_family_e2e_%d" % OS.get_process_id())
 	_rm(_root_dir)

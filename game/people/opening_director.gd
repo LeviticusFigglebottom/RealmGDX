@@ -353,6 +353,17 @@ func _record_quirk_event(slot: int, speaker_id: int, cue: String, text: String, 
 	return ev
 
 
+## One old acquaintance a journey (QA audit 6: Edyth in the valley and Odile in the Flagon had both taught him). The valley's
+## people hold the tie; here nobody claims a second one.
+func tie_is_elsewhere(slot: int) -> void:
+	if not _slots.has(slot):
+		return
+	var st: Dictionary = _slots[slot]
+	(st["tie"] as Dictionary)["partner"] = 0
+	st["tie_line_delivered"] = true
+	_refresh_horizon(slot)
+
+
 ## Enriches a DialogueService response with the Opening.apply personal-tie first line,
 ## and observes boiling situation hooks, price-cause phrases, next-day rumours, and Rusk's arrest flow.
 func enrich_dialogue_response(slot: int, person_id: int, resp: Dictionary) -> Dictionary:
@@ -451,10 +462,10 @@ func build_personal_tie_line(st: Dictionary) -> String:
 	match kind:
 		"debt_owed":
 			if pkey == "marta":
-				return "Hold up, stranger — I know that face. Twelve crowns you still owe on my slate from last winter, and I have not rubbed a mark off."
-			return "Hold on — I know your face well enough. You still owe me twelve crowns from last we met, and I mean to collect."
+				return "Hold up, stranger — I know that face. Twelve coppers you still owe on my slate from last winter, and I have not rubbed a mark off."
+			return "Hold on — I know your face well enough. You still owe me twelve coppers from last we met, and I mean to collect."
 		"debt_due":
-			return "Easy now — I haven't forgotten the twelve crowns I owe you from the road. Sit, have a drink, and I'll square the tally."
+			return "Easy now — I haven't forgotten the twelve coppers I owe you from the road. Sit, have a drink, and I'll square the tally."
 		"kin":
 			if pkey == "wendel":
 				return "Well now — kin at my door after all these years! Mags was asking after you not three nights back; pull up a stool by the hearth."

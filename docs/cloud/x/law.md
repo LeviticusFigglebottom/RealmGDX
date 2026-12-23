@@ -227,3 +227,10 @@ memory: `court_witnesses` and `_remembered_by_others` do not ask today whether s
 Tests: `test_silence_rules` (numbers, control and planted faults, no walked town) and `test_life_silence` (from New
 Journey). PC: a stall just robbed, E, the card's quiet word and the talk panel with the two long rows; the panel's line
 after it; the assize card with "Will not speak".
+
+## A warrant shuts doors (SP S26)
+While a watchman holds a warrant and no hood hides him, the keepers of the market know it. By nature (`ValleyRegard.keeper_manner`): the greedy
+and the deceitful sell half as dear again, the honest and the timid will not trade at all (a hand or a word may still cross the counter), the
+rest serve and warn him. The smith gives no shift; the inn gives no room, as before. All of it ends with the warrant. Words and the price:
+`data/progression/regard.json` `keepers`. Nothing is saved: it is read from the law's own record. Test: `test_life_wanted`.
+Not there: the market page by its own key, the settlements of the country, the craft stations.

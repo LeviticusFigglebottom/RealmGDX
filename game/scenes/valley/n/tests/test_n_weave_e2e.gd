@@ -518,6 +518,7 @@ func _build_day(lv: LivingValley, hs: ValleyHomestead) -> void:
 # ------------------------------------------------------------------ run
 
 func _run() -> void:
+	ValleyFamily.court_at_first_sight = true      # the rule of a second day is test_life_family_home's
 	print("== lane N weave: the parts answering each other, from New Journey ==")
 	_root_dir = ProjectSettings.globalize_path("user://n_weave_e2e_%d" % OS.get_process_id())
 	_rm(_root_dir)
