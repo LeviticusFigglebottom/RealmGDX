@@ -63,7 +63,7 @@ def planted():
         elif word == "TURNED":
             keys[-1]["pose"]["body"][1] += 60
         else:
-            keys[14]["pose"]["upper_arm_l"][0] += 170
+            keys[14]["pose"]["upper_arm_r"][0] += 170                  # the arm with the club
         if not any(x.startswith(word) for x in lies(spec, pm.Motion(spec), v, b)):
             bad.append("%s: planted %s was not seen" % (sid, word))
     return bad
@@ -119,6 +119,11 @@ def check(sid):
                 worst = (float(y[i]), names[b[i]] + " @%.2f" % ph)
         if worst[0] < -allow:
             out.append("FLOOR %s: %s %.0f mm (allowed %.0f)" % (c, worst[1], -worst[0] * 1000, allow * 1000))
+        if c == "dead" and heldv.any() and d.get("even"):
+            M = mo.pose(c, 1)
+            lo = float(((M[b][:, 1, :3] * v).sum(1) + M[b][:, 1, 3])[heldv].min())
+            if lo < -max(.08, .03 * spec["stature"]["height"]):
+                out.append("FLOOR dead: what it held is %.0f mm in the ground" % (-lo * 1000))
         if c == "dead":
             # nor does a falling one hang in the air: some of it is on the ground from the middle of its fall on
             for i in ((12,) if spec.get("hovers") else range(6, 13)):

@@ -6,7 +6,7 @@ extends Node3D
 
 const NEAR_M := 42.0
 const HEAVY_M := 3.0                   # as tall as this and on its feet, it is felt
-const GRAINS := 160
+const GRAINS := 480
 const LANDS := 0.58
 const FALLS_M := 1.2                   # from this height on the ground takes note of a body that comes down on it
 const LEAF_EVERY_S := 0.9
@@ -75,6 +75,7 @@ func feel(uid: int, creature: String, clip: String, phase: float, at: Vector3, y
 		for f: Array in kind.falls:
 			if before < float(f[0]) and phase >= float(f[0]):
 				_thud(at + ahead * float(f[2]) * size, minf(1.0, clampf(h / 10.0, 0.12, 1.0) * 1.3) * float(f[1]), h, ears, heavy)
+				_cloud(at + ahead * float(f[2]) * size, minf(1.0, float(f[1])), h)
 	var due := float(was.due)
 	if sheds:
 		due -= dt * (9.0 if base in ["signature", "hurt"] else (3.0 if base == "strike" else 1.0))
@@ -109,10 +110,21 @@ func _thud(at: Vector3, much: float, h: float, ears: Array, felt := true) -> voi
 		_grain(at + out * h * _rng.randf_range(0.03, 0.09) + Vector3.UP * 0.04, (out * _rng.randf_range(0.5, 1.8) + Vector3.UP * _rng.randf_range(0.4, 1.4)) * (0.6 + much * 1.6), 0.8 + 0.5 * much, _rng.randf_range(0.03, 0.07) * (0.7 + much * 2.2), LairDress.color_of("dust"), at.y, false)
 
 
-func _grain(at: Vector3, v: Vector3, life: float, size: float, tint: Color, ground: float, leaf: bool) -> void:
+## The cloud a whole body strikes out of the ground: it rolls out on every side as wide as the body is great, and thins.
+func _cloud(at: Vector3, much: float, h: float) -> void:
+	var tint := LairDress.color_of("dust").lerp(Color("#b9ad98"), 0.55)
+	for i in int((26.0 + 9.0 * minf(h, 14.0)) * much):
+		var ang := _rng.randf_range(0.0, TAU)
+		var out := Vector3(cos(ang), 0.0, sin(ang))
+		var c := tint.lightened(_rng.randf() * 0.12)
+		c.a = 0.42
+		_grain(at + out * h * _rng.randf_range(0.05, 0.32) + Vector3.UP * h * _rng.randf_range(0.01, 0.06), (out * _rng.randf_range(0.5, 1.0) + Vector3.UP * _rng.randf_range(0.1, 0.35)) * (0.8 + 0.42 * h), 1.0 + 0.09 * h, _rng.randf_range(0.011, 0.03) * (h + 2.2), c, at.y, false, 1.6)
+
+
+func _grain(at: Vector3, v: Vector3, life: float, size: float, tint: Color, ground: float, leaf: bool, swells := 0.0) -> void:
 	if _grains.size() < GRAINS:
 		_grains.append({})
-	_grains[_next % _grains.size()] = {"p": at, "v": v, "t": 0.0, "life": life * _rng.randf_range(0.7, 1.3), "s": size, "c": tint, "y": ground + 0.012, "leaf": leaf, "o": _rng.randf() * TAU}
+	_grains[_next % _grains.size()] = {"p": at, "v": v, "t": 0.0, "life": life * _rng.randf_range(0.7, 1.3), "s": size, "c": tint, "y": ground + 0.012, "leaf": leaf, "swells": swells, "o": _rng.randf() * TAU}
 	_next += 1
 
 
@@ -139,15 +151,17 @@ func settle(dt: float) -> void:
 			else:
 				spin = Basis(Vector3.UP, float(g.o))
 		else:
-			v += Vector3.DOWN * 5.0 * dt
-			v *= 1.0 - minf(1.0, 1.8 * dt)
+			var cloud := float(g.swells) > 0.0
+			v += Vector3.DOWN * (0.25 if cloud else 5.0) * dt
+			v *= 1.0 - minf(1.0, (2.6 if cloud else 1.8) * dt)
+			spin = Basis(Vector3.UP, float(g.o)) if cloud else spin
 			p += v * dt
 		p.y = maxf(p.y, float(g.y))
 		g.v = v
 		g.p = p
-		var s := float(g.s)
+		var s := float(g.s) * (1.0 + float(g.swells) * float(g.t) / float(g.life))
 		var tint: Color = g.c
-		tint.a = clampf((1.0 - float(g.t) / float(g.life)) * 3.0, 0.0, 1.0)
+		tint.a *= clampf((1.0 - float(g.t) / float(g.life)) * (3.0 if float(g.swells) <= 0.0 else 1.4), 0.0, 1.0)
 		mm.set_instance_transform(n, Transform3D(spin * Basis.from_scale(Vector3(s, s * 0.12, s * 1.5) if bool(g.leaf) else Vector3.ONE * s), p - global_position))
 		mm.set_instance_color(n, tint)
 		n += 1
@@ -161,11 +175,10 @@ func settle(dt: float) -> void:
 func _make() -> void:
 	var box := BoxMesh.new()
 	box.size = Vector3.ONE
-	var m := StandardMaterial3D.new()
-	m.vertex_color_use_as_albedo = true
-	m.vertex_color_is_srgb = true
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.roughness = 1.0
+	var sh := Shader.new()                                 # every side lit as the ground is: a cloud, not a heap of glass boxes
+	sh.code = "shader_type spatial;\nrender_mode specular_disabled, shadows_disabled;\nvarying vec3 tint;\nvoid vertex() {\n\ttint = mix(pow((COLOR.rgb + vec3(0.055)) / 1.055, vec3(2.4)), COLOR.rgb / 12.92, lessThan(COLOR.rgb, vec3(0.04045)));\n}\nvoid fragment() {\n\tNORMAL = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);\n\tALBEDO = tint;\n\tROUGHNESS = 1.0;\n\tALPHA = COLOR.a;\n}\n"
+	var m := ShaderMaterial.new()
+	m.shader = sh
 	box.material = m
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D

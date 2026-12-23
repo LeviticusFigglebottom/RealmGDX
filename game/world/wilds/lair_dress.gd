@@ -75,13 +75,13 @@ static func lay_out(world: Object, at: Vector3, creature: String, p_seed: int, c
 	for i in 26:
 		var a := way + 0.35 + (TAU - 0.7) * (float(i) + cur.next_range(-0.3, 0.3)) / 26.0
 		var p := Vector2(cos(a), sin(a)) * (r + cur.next_range(-0.9, 0.9))
-		_lay(out, world, at, p, -a + cur.next_range(-0.35, 0.35), cur.next_range(2.2, 4.6), cur.next_range(0.22, 0.42), cur.next_range(-0.08, 0.08), wood.lerp(color_of("wood_dry"), cur.next_range(0.0, 0.25)))
+		_lay(out, world, at, p, -a + cur.next_range(-0.35, 0.35), cur.next_range(2.2, 4.6), cur.next_range(0.22, 0.42), wood.lerp(color_of("wood_dry"), cur.next_range(0.0, 0.25)))
 	# two carcasses inside: a spine, and ribs that stand out of the ground
 	for k in 2:
 		var a := way + PI * 0.6 + k * 1.9
 		var c := Vector2(cos(a), sin(a)) * r * 0.66
 		var along := a + 1.2 + k
-		_lay(out, world, at, c, along, 2.6, 0.16, 0.0, color_of("spine"))
+		_lay(out, world, at, c, along, 2.6, 0.16, color_of("spine"))
 		for i in 6:
 			var o := Vector2(sin(along), cos(along)) * (float(i) - 2.5) * 0.4
 			for side: float in [-1.0, 1.0]:
@@ -90,7 +90,7 @@ static func lay_out(world: Object, at: Vector3, creature: String, p_seed: int, c
 		var a := cur.next_range(0.0, TAU)
 		var q := cur.next_range(0.45, 0.9) * r
 		a = way + PI * 0.6 + (0.0 if cur.next_f01() < 0.5 else 1.9) + (a - PI) * 0.22      # most of them by the carcasses
-		_lay(out, world, at, Vector2(cos(a), sin(a)) * q, cur.next_range(0.0, TAU), cur.next_range(0.2, 0.55), cur.next_range(0.08, 0.15), 0.0, color_of("bone").darkened(cur.next_range(0.0, 0.35)))
+		_lay(out, world, at, Vector2(cos(a), sin(a)) * q, cur.next_range(0.0, TAU), cur.next_range(0.2, 0.55), cur.next_range(0.08, 0.15), color_of("bone").darkened(cur.next_range(0.0, 0.35)))
 	var hide := _hide_of(creature, coat)
 	while out.size() < PIECES:                                      # shed scales, flat, and its own colour
 		var a := cur.next_range(0.0, TAU)
@@ -115,14 +115,19 @@ static func _hide_of(creature: String, coat: int) -> Color:
 	return color_of("hide")
 
 
-## A length lying on the ground between its two ends, half sunk in it.
-static func _lay(out: Array, world: Object, at: Vector3, p: Vector2, turn: float, length: float, thick: float, tip: float, tint: Color) -> void:
+## A length lying on the ground, sunk in by a third of its thickness. It lies on what is under all of it: the line through
+## its ends is let down until no part of it stands more than a hand clear, so that no end hangs in the air over a hollow.
+static func _lay(out: Array, world: Object, at: Vector3, p: Vector2, turn: float, length: float, thick: float, tint: Color) -> void:
 	var half := Vector2(sin(turn), cos(turn)) * length * 0.5
-	var a := Vector3(p.x - half.x, 0.0, p.y - half.y)
-	var b := Vector3(p.x + half.x, 0.0, p.y + half.y)
-	a.y = float(world.call(&"ground_y_at", at.x + a.x, at.z + a.z)) - at.y + thick * 0.3
-	b.y = float(world.call(&"ground_y_at", at.x + b.x, at.z + b.z)) - at.y + thick * 0.3 + maxf(0.0, tip) * length
-	out.append([_between(a, b, thick), tint])
+	var g := PackedFloat32Array()
+	for i in 5:
+		var q := p + half * (float(i) * 0.5 - 1.0)
+		g.append(float(world.call(&"ground_y_at", at.x + q.x, at.z + q.y)) - at.y)
+	var down := 0.0
+	for i in 5:
+		down = maxf(down, lerpf(g[0], g[4], float(i) * 0.25) - g[i] - 0.1)
+	var up := thick * 0.2 - minf(down, thick)
+	out.append([_between(Vector3(p.x - half.x, g[0] + up, p.y - half.y), Vector3(p.x + half.x, g[4] + up, p.y + half.y), thick), tint])
 
 
 static func _rib(out: Array, world: Object, at: Vector3, p: Vector2, along: float, side: float, h: float) -> void:

@@ -23,8 +23,26 @@ class FakeWorld extends Node3D:
 		return not (absf(p.x - 1000.0) < 1.0)          # a wall along x = 1000
 
 
+class Rolling extends FakeWorld:
+	func ground_y_at(x: float, z: float) -> float:
+		return 2.0 + 0.7 * sin(x * 0.9) + 0.5 * cos(z * 0.7)
+
+
 func _initialize() -> void:
 	_run.call_deferred()
+
+
+## The most that the underside of either end of a long piece of a roost stands clear of the ground there, in metres.
+func _hangs(on: Node3D, d: LairDress) -> float:
+	var worst := 0.0
+	for q: Array in d.laid:
+		var t := q[0] as Transform3D
+		if t.basis.y.length() < 2.0 or absf(t.basis.y.normalized().y) > 0.8:
+			continue
+		for e: float in [-0.5, 0.5]:
+			var p := d.position + t * Vector3(0.0, e, 0.0)
+			worst = maxf(worst, p.y - t.basis.x.length() * 0.5 - (on as FakeWorld).ground_y_at(p.x, p.z))
+	return worst
 
 
 ## WILD-14: a giant's step shakes the lens of a player near it, by the way a player is really attached; WILD-15: not one far
@@ -139,7 +157,7 @@ func _left(md: MonsterData) -> void:
 	for s in 4:
 		wilds.turn_of_year(s)
 		worn.append(names[int(pack.occupants[0].coat)])
-	var late := names[MonsterLook.coat("leshy", 1, false)] == "winter"
+	var late: bool = String(names[MonsterLook.coat("leshy", 1, false)]) == "winter"
 	wilds.turn_of_year(-1)
 	_ok("WILD-23 a leshy goes with the year, one met and one still to come", String(worn[0]) in ["summer", "birch"] and String(worn[1]) in ["summer", "birch"] and worn[2] == "autumn" and worn[3] == "winter" and late, str(worn))
 	wilds.free()
@@ -167,6 +185,15 @@ func _roost(on: Node3D) -> void:
 	var hue: bool = (a.laid.back() as Array)[1] != (other.laid.back() as Array)[1] and a.laid.size() == LairDress.PIECES
 	_ok("WILD-17 a dragon keeps a roost and a wolf none", LairDress.wanted("river_drake") and not LairDress.wanted("goblin_tribe") and high > 0.2 and high < 1.0 and wide > 9.0 and wide < 16.0 and same and hue,
 		"%.1f m across, %.2f m high, same %s, its own colour %s" % [wide * 2.0, high, same, hue])
+	var hills := Rolling.new()
+	root.add_child(hills)
+	var up := LairDress.make(hills, Vector3(40, 2, 60), "river_drake", 9, 0)
+	var lies := _hangs(hills, up)
+	var t0 := up.laid[0][0] as Transform3D                       # planted: one end of a trunk lifted as they were
+	up.laid[0][0] = Transform3D(t0.basis.rotated(t0.basis.y.cross(Vector3.UP).normalized(), 0.25), t0.origin)
+	_ok("WILD-24 no trunk of a roost hangs in the air at an end, on rolling ground", lies < 0.12 and _hangs(hills, up) > 0.12, "%.2f m, planted %.2f m" % [lies, _hangs(hills, up)])
+	up.free()
+	hills.free()
 	for d: LairDress in [a, b, other]:
 		d.free()
 

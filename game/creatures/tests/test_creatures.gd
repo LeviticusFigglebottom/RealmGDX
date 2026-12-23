@@ -209,6 +209,16 @@ func _plant(id: String, m: CreatureMotion) -> void:
 		_ok("REACH", "%s %s: every foot gets where it is sent" % [id, c.name], short < 0.03, "short by %.1f mm" % (short * 1000.0))
 
 
+## How high a point is drawn: smooth skin bends between two bones, as creature_body.gdshaderinc does it with CUSTOM0.
+static func _drawn_y(m: CreatureMotion, p: Vector3, bone: int, cu: PackedFloat32Array, v: int) -> float:
+	var y := (m.xf[bone] * p).y
+	if cu.is_empty():
+		return y
+	var to := cu[v * 4 + 3]
+	var share := fposmod(to + 0.0005, 1.0) / 0.96
+	return lerpf(y, (m.xf[int(to + 0.0005)] * (p + Vector3(cu[v * 4], cu[v * 4 + 1], cu[v * 4 + 2]))).y, share) if share > 0.01 else y
+
+
 ## Every vertex but the legs', in every clip done on the ground (a bat's are not), against the ground at 0. Legs are left
 ## out: a toe rolls under as it leaves the ground, and a beast that lies down has its legs folded beneath it.
 func _floor(id: String, spec: Dictionary, m: CreatureMotion) -> void:
@@ -217,6 +227,7 @@ func _floor(id: String, spec: Dictionary, m: CreatureMotion) -> void:
 	var arr: Array = CreatureMesh.new(spec).arrays({})
 	var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 	var bi: PackedInt32Array = arr[Mesh.ARRAY_BONES]
+	var cu: PackedFloat32Array = arr[Mesh.ARRAY_CUSTOM0] if arr[Mesh.ARRAY_CUSTOM0] != null else PackedFloat32Array()
 	var deep: Array[String] = []
 	var worst := 0.0
 	# A monster (it states its `stature`): what its fist holds may touch the ground, a hem may lie on it, a big one presses
@@ -249,10 +260,10 @@ func _floor(id: String, spec: Dictionary, m: CreatureMotion) -> void:
 			m.solve()
 			for v in vs.size():
 				if aloft and c.name == "dead" and i >= from and not held.has(v) and not worn.has(v):
-					touch = minf(touch, (m.xf[bi[v * 4]] * vs[v]).y)
+					touch = minf(touch, _drawn_y(m, vs[v], bi[v * 4], cu, v))
 				if m.leg_bone[bi[v * 4]] == 1 or held.has(v) or (monster and (m.names[bi[v * 4]].begins_with("sway") or m.names[bi[v * 4]].ends_with("bone"))):
 					continue
-				var y := (m.xf[bi[v * 4]] * vs[v]).y + (crush if lies and worn.has(v) else 0.0)
+				var y := _drawn_y(m, vs[v], bi[v * 4], cu, v) + (crush if lies and worn.has(v) else 0.0)
 				if y < lo:
 					lo = y
 					at = bi[v * 4]

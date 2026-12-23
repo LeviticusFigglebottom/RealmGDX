@@ -15,6 +15,7 @@ for the dust, the shake and the sound (MonsterPresence).
 
     python -I -B tools/creatures/falls.py wolf deer ...     rewrites the death of the hand-corrected farm and forest animals
 """
+import copy
 import json
 import math
 import os
@@ -81,19 +82,12 @@ class Fall:
         g = self.g
         self.names, self.size = g.names, spec.get("size", 1.0)
         self.has = set(g.names)
+        g.held = g.held & np.isin(g.b, [i for i, n in enumerate(g.names) if n.startswith("hand")])       # a mask is not in the hand, though a part of its name be
         self.y = {n: float(g.mo.bones[i][2][1]) for i, n in enumerate(g.names)}
         self.legs = {q["name"]: q for q in g.mo.legs}
         c = spec["clips"].get("stand", {})
         self.stand = {n: self._six(v) for n, v in c.get("pose", {}).items()}
         self.keys, self.falls = [], []
-        self.y = {n: float(g.mo.bones[i][2][1]) for i, n in enumerate(g.names)}
-        self.legs = {q["name"]: q for q in g.mo.legs}
-        c = spec["clips"].get("stand", {})
-        self.stand = {n: self._six(v) for n, v in c.get("pose", {}).items()}
-        self.keys, self.falls = [], []
-        self.long = [float(np.ptp(g.v[g.b == i][:, 2])) if (g.b == i).any() else 0.0 for i in range(len(g.names))]
-        self.high = float(np.percentile(g.v[:, 1], 99.5))
-        self.sink = .028 * max(1.0, self.high / 1.4)                  # a big one presses deeper (as floor_check allows)
         kids = {}
         for i, p in enumerate(g.mo.par):
             kids.setdefault(p, []).append(i)
@@ -179,6 +173,23 @@ class Fall:
             q += 1.0 * max(0.0, lo - to) + 3.0 * max(0.0, -lo - .3 * self.sink)
         return q
 
+    def level(self, key, flank, trunk):
+        """The turn of a body on its side at which all of its flank is on the ground."""
+        body = key["pose"]["body"]
+        was, R0 = list(body), rot(body)
+
+        def bad(a, c):
+            body[:3] = eul(pm.rot_axis(np.array([1.0, 0, 0]), math.radians(a)) @ pm.rot_axis(np.array([0, 0, 1.0]), math.radians(c)) @ R0, was[:3])
+            M = self.M(key)
+            lows = [x for x in (self.g.low(M, [i]) for i in flank) if x < 8]
+            return max(lows) - min(lows) + .25 * float(np.std(lows)) + (abs(a) + abs(c)) * 1e-3 * self.size
+        _, a, c = min((bad(a, c), a, c) for a in range(-45, 46, 5) for c in range(-45, 46, 5))
+        _, a, c = min((bad(a + i, c + j), a + i, c + j) for i in (-3, -1.5, 0, 1.5, 3) for j in (-3, -1.5, 0, 1.5, 3))
+        bad(a, c)
+        out = rot(body)
+        body[:] = was
+        return out
+
     def lay_arms(self, key):
         """Dead arms lie: each turned at the shoulder and the elbow until it is as low as the floor lets it."""
         for s in "lr":
@@ -191,22 +202,24 @@ class Fall:
                 M = self.M(key)
                 lo = self.g.low(M, ids)
                 turned = sum(abs(a - b) for n in was for a, b in zip(key["pose"][n], was[n]))
-                return self.g.mean(M, ids) + 6 * max(0.0, -lo - .5 * self.sink) + turned * 4e-4 * self.high
+                return self.g.mean(M, ids) + .6 * max(0.0, self.g.low(M, ids[-1:])) + 6 * max(0.0, -lo - .5 * self.sink) + turned * 4e-4 * self.high
             for n in ("upper_arm_" + s, "lower_arm_" + s):
                 key["pose"].setdefault(n, [0.0] * 6)
             was = {n: list(key["pose"][n]) for n in ("upper_arm_" + s, "lower_arm_" + s)}
             ends = []
-            for a, c in ((0, 0), (0, 45), (-45, 0), (45, 20)):         # from more than one side: the first rest may be a bad one
+            for a, y, c, e in ((0, 0, 0, 0), (0, 0, 45, 0), (-45, 0, 0, 0), (45, 0, 20, 0), (0, 50, 0, -60), (0, -50, 0, -60), (50, 0, -30, -50), (-40, 60, 0, -20), (-40, -60, 0, -20)):         # from more than one side: the first rest may be a bad one
                 for n in was:
                     key["pose"][n] = list(was[n])
                 key["pose"]["upper_arm_" + s][0] += a
-                key["pose"]["upper_arm_" + s][2] += c * sg
+                key["pose"]["upper_arm_" + s][1] += y * sg
+                key["pose"]["upper_arm_" + s][2] = max(-55, (key["pose"]["upper_arm_" + s][2] + c * sg) * sg) * sg
+                key["pose"]["lower_arm_" + s][0] = max(-115, key["pose"]["lower_arm_" + s][0] + e)
                 best = bad()
                 for step in (24, 24, 12, 12, 6, 6, 3):
                     for n, ch in (("upper_arm_" + s, 0), ("upper_arm_" + s, 2), ("lower_arm_" + s, 0), ("upper_arm_" + s, 1)):
                         for d in (-step, step):
                             o = key["pose"][n][ch]
-                            if n[0] == "l" and not -120 <= o + d <= 0 or n[0] == "u" and ch == 2 and (o + d) * sg < -20:
+                            if n[0] == "l" and not -120 <= o + d <= 0 or n[0] == "u" and ch == 2 and (o + d) * sg < -55:
                                 continue
                             key["pose"][n][ch] = o + d
                             q = bad()
@@ -260,7 +273,9 @@ class Fall:
         pose = key["pose"]
         first = {n: list(v) for n, v in pose.items()}
         for n, d in had.items():
-            pose[n] = [a + .75 * b for a, b in zip(pose.get(n, [0.0] * 6), d)]
+            u = [i for i in self.under(n) if i not in self.g.legs]
+            keep = .75 if self.low(key, u) < -.8 * self.sink else .5     # what it need not turn any more it soon lets go
+            pose[n] = [a + keep * b for a, b in zip(pose.get(n, [0.0] * 6), d)]
         legs = set(self.g.legs)
         mine = [i for i, n in enumerate(self.names) if i not in legs and not n.startswith("sway") and not n.endswith("bone")]
         for i in mine:
@@ -308,29 +323,132 @@ class Fall:
             p[best[1][0]] += best[1][1]
 
     def flat_hand(self, pose, key):
-        """What a dead fist held lies flat: the turn of the hand that keeps the haft level."""
+        """What a dead fist held lies down: the turn of the hand that brings the haft lowest."""
         if "hand_r" not in self.has:
             return None
         w = self.g.b == self.names.index("hand_r")
         if not (w & self.g.held).any():
             return None
-        best = None
-        for rx in range(-80, 81, 20):
-            for rz in range(-80, 81, 20):
-                pose["hand_r"] = [rx, 0, rz, 0, 0, 0]
-                M = self.M(key)
-                y = (M[self.g.b[w]][:, 1, :3] * self.g.v[w]).sum(1) + M[self.g.b[w]][:, 1, 3]
-                q = float(y.max() - y.min()) + .3 * abs(float(y.min())) + (abs(rx) + abs(rz)) * 5e-4
-                if best is None or q < best[0]:
-                    best = (q, [rx, 0, rz, 0, 0, 0])
-        return [float(x) for x in best[1]]
+        i = self.names.index("hand_r")
+        v = self.g.v[w]
+        far = v[np.argmax(np.linalg.norm(v, axis=1))]
+        head = v[np.linalg.norm(v - far, axis=1) < .35 * np.linalg.norm(far)]   # its far end: the head of a club, the point of a spear
 
-    def write(self, cycle):
-        had = {}
-        for q in self.keys[1:]:
-            had = self.clear(q, had)
-            self.lift_legs(q)
+        def bad(r):
+            pose["hand_r"] = list(r) + [0.0] * 3
+            M = self.M(key)[i]
+            y, e = v @ M[1, :3] + M[1, 3], head @ M[1, :3] + M[1, 3]
+            return float(y.mean()) + .3 * float(np.ptp(y)) + 1.5 * max(0.0, float(e.min())) + 6 * max(0.0, -float(y.min()) - .5 * self.sink) + (abs(r[0]) + abs(r[1]) + abs(r[2])) * 5e-4
+        ends = []
+        for q, best in sorted((bad((rx, ry, rz)), (rx, ry, rz)) for rx in range(-80, 81, 20) for ry in (-50.0, 0.0, 50.0) for rz in range(-80, 81, 20))[:6]:
+            best = list(best)
+            for step in (10, 5, 2):
+                for _ in range(3):
+                    for c in range(3):
+                        for d in (-step, step):
+                            best[c] += d
+                            n = bad(best) if abs(best[c]) <= 85 else 1e9
+                            if n < q:
+                                q = n
+                            else:
+                                best[c] -= d
+            ends.append((q, best))
+        best = min(ends)[1]
+        pose["hand_r"] = [float(x) for x in best] + [0.0] * 3
+        return list(pose["hand_r"])
+
+    def grip(self, key, had, hand):
+        """What the fist holds lies on the ground, not in it: the wrist gives. Goes on from what it `had` turned."""
+        if hand not in self.has:
+            return had
+        w = self.g.b == self.names.index(hand)
+        if not (w & self.g.held).any():
+            return had
+        b, v = self.g.b[w], self.g.v[w]
+        p = key["pose"].setdefault(hand, [0.0] * 6)
+
+        def low():
+            M = self.M(key)[b]
+            return float(((M[:, 1, :3] * v).sum(1) + M[:, 1, 3]).min())
+        first, lim, best = list(p), -.8 * self.sink, low()
+        if best >= lim and max(map(abs, had)) < 1:
+            return had
+        for c in range(3):
+            p[c] += had[c] * (.9 if best < lim else .55)              # what it need not turn any more it soon lets go
+        best = low()
+        for _ in range(24):
+            if best >= lim:
+                break
+            step = None
+            for c in range(3):
+                for d in (-7, 7, -28, 28):
+                    p[c] += d
+                    y = low()
+                    p[c] -= d
+                    if y > best + 1e-4 and abs(p[c] + d - first[c]) <= self.wrist:
+                        best, step = y, (c, d)
+            if step is None:
+                break
+            p[step[0]] += step[1]
+        return [p[c] - first[c] for c in range(3)]
+
+    def write(self, cycle, ways=((3, 95), (3, 200), (5, 95), (5, 200), (2, 200))):
+        """Held to the floor and softened, in more than one way; the one that snaps least is it."""
+        raw, best = copy.deepcopy(self.keys), None
+        for rounds, wrist in ways:
+            self.keys, self.wrist = copy.deepcopy(raw), wrist
+            for again in range(rounds):
+                if again:
+                    self.soften()
+                had = {}
+                for q in self.keys[1:]:
+                    had = self.clear(q, had)
+                    self.lift_legs(q)
+                for hand in ("hand_r", "hand_l"):
+                    turned = [0.0, 0.0, 0.0]
+                    for q in self.keys[1:]:
+                        turned = self.grip(q, turned, hand)
+            q = self.snap()
+            if best is None or q < best[0]:
+                best = (q, self.keys)
+            if q < 35:
+                break
+        self.keys = best[1]
         return self._write(cycle)
+
+    def snap(self):
+        """The quickest turn of a joint between two keys, degrees, and what is still under the floor weighs too."""
+        legs, worst, under = set(self.g.legs), 0.0, 0.0
+        mine = [i for i, n in enumerate(self.names) if i not in legs and not n.startswith("sway") and not n.endswith("bone")]
+        for a, b in zip(self.keys, self.keys[1:]):
+            for n, e in b["pose"].items():
+                if n != "body":
+                    R = rot(a["pose"].get(n, [0.0] * 3)).T @ rot(e)
+                    worst = max(worst, math.degrees(math.acos(max(-1, min(1, (np.trace(R) - 1) / 2)))))
+            for u in (.5, 1):                                         # between the keys as well
+                k = {"t": b["t"], "pose": {n: [x + (y - x) * u for x, y in zip(a["pose"].get(n, e), e)] for n, e in b["pose"].items()}, "feet": b["feet"] if "feet" in b else {}, "attach": b.get("attach", 0)}
+                under = max(under, -self.g.low_all(self.M(k), mine, True) - 1.6 * self.sink)
+        return worst + 900 * max(0.0, under) / max(1.0, self.high / 1.4)
+
+    def soften(self, most=26.0):
+        """No joint snaps round between two keys: a turn that is too quick is shared with the moments beside it (how it
+        lies at the end stays as it is)."""
+        K = [q["pose"] for q in self.keys]
+        for n in sorted({n for p in K for n in p if n != "body"}):
+            E = [p.get(n, [0.0] * 6) for p in K]
+            R = [rot(e) for e in E]
+            touched = set()
+            for _ in range(90):
+                worst = max((math.acos(max(-1, min(1, (np.trace(a.T @ b) - 1) / 2))), k) for k, (a, b) in enumerate(zip(R, R[1:])))
+                if math.degrees(worst[0]) < most:
+                    break
+                k = worst[1]
+                for c in (k, k + 1):
+                    if 0 < c < len(R) - 1:
+                        R[c] = between(R[c], between(R[c - 1], R[c + 1], .5), .7)
+                        touched.add(c)
+            for c in touched:
+                K[c][n] = eul(R[c], K[c - 1].get(n, [0.0] * 6)[:3]) + list(E[c][3:])
 
     def _write(self, cycle):
         """The clip: a tenth of a degree, a hundredth of a voxel; what stays at nought left out."""
@@ -392,6 +510,65 @@ class Fall:
                 lo = put(z)
 
 
+    def fold(self, key, s):
+        """The other wing lies shut along the flank: the turn of its shoulder and its elbow that keeps it nearest the
+        body and lowest, neither in the floor nor in the trunk. Returns {bone: the six of it}."""
+        root, el = "wing0_" + s, "wing1_" + s
+        sg, pose = (1 if s == "l" else -1), key["pose"]
+        ids = self.under(root)
+        w, trunk = np.isin(self.g.b, ids), np.isin(self.g.b, self.ids("body", "chest", "hind"))
+        M = self.M(key)
+        t = np.einsum("nij,nj->ni", M[self.g.b[trunk]][:, :, :3], self.g.v[trunk]) + M[self.g.b[trunk]][:, :, 3]
+        mid, half, top = float(np.median(t[:, 0])), float(np.percentile(np.abs(t[:, 0] - np.median(t[:, 0])), 90)), float(np.percentile(t[:, 1], 90))
+        b, v = self.g.b[w][::3], self.g.v[w][::3]
+        R0, e0 = rot(self.stand.get(root, [0] * 6)), self.stand.get(el, [0.0] * 6)
+        tips = [n for n in self.names if n.startswith("wing2") and n.endswith("_" + s)]
+        t0 = {n: list(pose.get(n, [0.0] * 6)) for n in tips}
+        was = {n: list(pose.get(n, [0.0] * 6)) for n in [root, el] + tips}
+
+        def bad(a):
+            z, y, x, e, h, r = a
+            for n in tips:                                            # its hand folds with it, all fingers alike
+                pose[n] = eul(pm.rot_axis(np.array([0, 1.0, 0]), math.radians(h * sg)) @ pm.rot_axis(np.array([1.0, 0, 0]), math.radians(r)) @ rot(t0[n]), t0[n][:3]) + t0[n][3:]
+            pose[root] = eul(pm.rot_axis(np.array([0, 1.0, 0]), math.radians(y * sg)) @ pm.rot_axis(np.array([0, 0, 1.0]), math.radians(-z * sg)) @ R0 @ pm.rot_axis(np.array([1.0, 0, 0]), math.radians(x)), was[root][:3]) + [0.0] * 3
+            pose[el] = [e0[0], e0[1] - e * sg] + list(e0[2:])
+            M = self.M(key)[b]
+            q = np.einsum("nij,nj->ni", M[:, :, :3], v) + M[:, :, 3]
+            out = (q[:, 0] - mid) * sg
+            inside = np.clip(.85 * half - out, 0, None) * (q[:, 1] < .8 * top)
+            return float(np.clip(out - half, 0, None).mean() + .6 * np.percentile(out, 98) + .7 * q[:, 1].mean() + .9 * np.percentile(q[:, 1], 98) + 5 * inside.mean() + 3 * np.clip(.4 * half - out, 0, None).mean() + 4 * np.clip(-q[:, 1], 0, None).mean() + 3 * max(0.0, -q[:, 1].min() - self.sink))
+        best = None
+        for z in (30, 70, 105):
+            for y in (0, 35, 70):
+                for e in (0, 45, 80):
+                    a = [z, y, 0, e, 0, 0]
+                    q = bad(a)
+                    for step in (20, 10, 5):
+                        for _ in range(2):
+                            for c in range(6):
+                                for d in (-step, step):
+                                    a[c] += d
+                                    n = bad(a) if -40 <= a[3] <= 95 and abs(a[2]) <= 70 and abs(a[4]) <= 80 and abs(a[5]) <= 80 else 1e9
+                                    if n < q:
+                                        q = n
+                                    else:
+                                        a[c] -= d
+                    if best is None or q < best[0]:
+                        best = (q, list(a))
+        bad(best[1])
+        got = {n: list(pose[n]) for n in was}
+        pose.update(was)
+        return got
+
+    def shut(self, key, s, got, q):
+        for n, v in got.items():
+            o = key["pose"].get(n, [0.0] * 6)
+            if n.startswith(("wing0", "wing2")):
+                key["pose"][n] = eul(between(rot(o), rot(v), q), o[:3]) + [0.0] * 3
+            else:
+                key["pose"][n] = [a + (b - a) * q for a, b in zip(o, v)]
+
+
 def seconds(h, slow=1.0):
     """How long the fall of a body whose hips are `h` metres up takes: a great one is slow because it falls far."""
     return (.62 + .85 * math.sqrt(max(.05, h))) * slow
@@ -433,18 +610,24 @@ def long_fall(f):
             d = lead - j
             done = at([(-1.5, 0), (1.8, 1, "soft")], d)
             s = f.stand.get(n, [0.0] * 6)
-            p[n] = [0, s[1] + (flat[n] - s[1]) * done + 15 * math.exp(-d * d / 1.6) * (1 if j % 2 else -1), 0, 0, 0, 0]
-            slope.append(-11 * d * math.exp(-d * d / 1.8) * (1 - .4 * j / na))
+            p[n] = [0, s[1] + (flat[n] - s[1]) * done + 21 * math.exp(-d * d / 1.6) * (1 if j % 2 else -1), 0, 0, 0, 0]
+            slope.append(-19 * d * math.exp(-d * d / 1.8) * (1 - .4 * j / na))
         for j, n in enumerate(aft):
             p[n][0] = slope[j] - (slope[j - 1] if j else 0)
         key = {"t": t, "pose": p, "attach": 0}
         p.setdefault("body", [0.0] * 6)
         f.lay(key, front, both=t > hit + .02)
-        f.lay(key, aft, both=lead < -1.4 or lead > na + 1.2)
+        if t > hit + .02:                                             # again, now that the head is level at the end of it
+            f.lay(key, front[-2:])
+        cut = [max(0, min(na, int(math.ceil(lead + d)))) for d in (-1.7, 1.8)]      # it lies before the wave and behind it
+        if na < 5:                                                    # a short one has no room for a wave between the two
+            cut = [0, na] if -1.4 <= lead <= na + 1.2 else [na, na]
+        for part, lies in ((aft[:cut[0]], True), (aft[cut[0]:cut[1]], False), (aft[cut[1]:], True)):
+            f.lay(key, part, both=lies)
         f.keys.append(key)
     reach = L * (nf - .5) * f.size / 16
     f.falls = [[hit, 1.0, round(reach * .75, 2)], [.86, .35, round(-L * na * .7 * f.size / 16, 2)]]
-    return f.write(cyc)
+    return f.write(cyc, ((1, 200),))                                  # its wave is its own softness
 
 
 def torso_fall(f):
@@ -475,7 +658,7 @@ def torso_fall(f):
             s = f.stand.get("hand_r", [0.0] * 6)
             p["hand_r"] = [a + (b - a) * q for a, b in zip(s, hand)]
         key = {"t": t, "pose": p, "attach": 0}
-        f.drop(key, trunk, .0, only_up=t < hit)
+        f.drop(key, trunk, .03 * f.size, only_up=t < hit)      # (its smooth skin bends lower than its bones)
         f.lay(key, aft, both=True)
         f.keys.insert(0, key)
     f.falls = [[hit, 1.0, 1.0]]
@@ -506,7 +689,7 @@ def beast_fall(f):
     flat = min(1.0, bh / (2.6 * wide))                                 # a low one has little way to pitch
     loll = 10 if not breast or flat < 1 else 26
     prev = {}
-    hand = None
+    hand = wing = None
     order = [N - 1] + list(range(N - 1))                               # how it comes to lie is found on the last key
     keys, end = {}, None
     for i in order:
@@ -572,6 +755,9 @@ def beast_fall(f):
             openr = at([(.04, 0), (.22, .34, "out"), (.5, .5), (.74, .66, "in"), (1, .62)], t)
             openl = at([(.04, 0), (.22, .30, "out"), (.6, .12), (.8, .05)], t)
             f.wing(key, t, prev, {"r": (openr, at([(0, 40), (.22, 46), (.5, 34), (.76, -26, "in"), (1, -26)], t), 24), "l": (openl, at([(0, 50), (1, 40)], t), 20)}, sag=at([(.3, 0), (.84, 88, "in")], t))
+            if wing is None:
+                wing = f.fold(key, "l")
+            f.shut(key, "l", wing, at([(.34, 0), (.8, 1, "in")], t))
         if not man:
             lies = t >= head_at + .01
             for _ in range(2 if lies else 1):                          # again, now that the head is level at the end of it
@@ -598,6 +784,8 @@ def man_fall(f, back):
     knees, down = (.30, .66) if not back else (.24, .56)
     body = g.np.isin(g.b, f.ids("body", "spine", "chest"))
     deep = float(np.percentile(np.abs(f.at[body][:, 2]), 85)) * 16 / f.size
+    tail = None
+    flank, level, rise = f.ids("body", "chest", "spine", "waist"), None, 0.0
     for i in [N - 1] + list(range(N - 1)):
         if i == 0:
             f.near = {}
@@ -641,10 +829,23 @@ def man_fall(f, back):
                 p[n] = [a + (b - a) * q for a, b in zip(p.get(n, [0.0] * 6), w)]
             feet = {n: [x * (1 - o) + y * o for x, y in zip(stood[n], end[1][n])] for n in stood}
         key = {"t": t, "pose": p, "feet": feet, "attach": o}
-        f.drop(key, trunk, 0.0, only_up=t < down)
+        if level is None:                                             # its whole flank (or back) lies, not the head and an elbow alone
+            level = f.level(key, flank, trunk)
+        lie = at([(down - .14, 0), (down + .02, 1, "soft")], t)
+        p["body"] = eul(between(rot(p["body"]), level, lie), p["body"][:3]) + p["body"][3:]
+        f.drop(key, trunk if t < down else flank, rise, only_up=t < down)
+        if not back and t >= down:                                    # the neck bends sideways till the head is down as well
+            f.lay(key, [n for n in ("neck", "head") if n in f.has], both=True, reach=45, ch=2)
         if not end:
             f.lay_legs(key)
             f.lay_arms(key)
+            deeper = -f.low(key, g.sets["l"] + g.sets["r"]) - .5 * f.sink
+            if not back and deeper > .3 * f.sink:                      # a broad shoulder under it bears it: a little higher, and the arms once more
+                rise = min(deeper, .12 * m)
+                f.drop(key, flank, rise)
+                f.lay(key, [n for n in ("neck", "head") if n in f.has], both=True, reach=45, ch=2)
+                f.lay_legs(key)
+                f.lay_arms(key)
             end = ({n: list(p[n]) for n in p if n.startswith(("upper_arm", "lower_arm"))}, {n: list(v) for n, v in key["feet"].items()})
         if hand is None:
             hand = f.flat_hand(p, key) or [0.0] * 6
@@ -656,13 +857,47 @@ def man_fall(f, back):
             w = at([(.04, 0), (.24, .3, "out"), (down + .06, .62, "in"), (1, .58)], t)
             z = at([(0, 40), (.24, 50), (down + .06, 0 if back else -20, "in")], t)
             f.wing(key, t, prev, {"l": (w * 1.2, z, 20), "r": (w * .9, z, 24)}, supine=at([(knees, 0), (down, 1)], t) if back else 0.0)
-        f.lay(key, tails, both=t >= .8, reach=60)
+        if back and tails:                                            # it sits down on it, by one way
+            if tail is None:
+                p[tails[0]] = [100.0] + p.get(tails[0], [0.0] * 6)[1:]       # caught under its back, as it came down on it
+                f.lay(key, tails, both=True, reach=40)
+                tail = {n: list(p[n]) for n in tails}
+            q = at([(.08, 0), (down - .04, 1, "soft")], t)
+            for n in tails:
+                p[n] = [x * q for x in tail[n]]
+            f.drop(key, f.ids(*tails), -.3 * f.sink, only_up=True)    # and lies a little higher for it
+        else:
+            f.lay(key, tails, both=t >= .8, reach=60)
+        if back and t >= down + .02:                                  # the head lies too: it is not held up any more
+            f.lay(key, [n for n in ("neck1", "neck2", "head") if n in f.has], both=True, reach=45)
         # nor does a knee or an elbow hold the whole of it in the air, or a leg go through the floor
         prev = p
         keys[i] = key
     f.keys = [keys[i] for i in range(N)]
     f.falls = [[knees, .5, 0.0], [down, 1.0, round(m * (-.5 if back else .5), 2)]]
     return f.write(seconds(m, 1.0 if back else 1.22))
+
+
+def couch(f, clip):
+    """How a winged one sleeps: its wings shut along it and its neck and its tail down on the ground, bent one way, as the
+    ledge or the ring it lies in is bent (its left side is the open one)."""
+    pose = {n: Fall._six(v) for n, v in clip["pose"].items()}
+    neck = [n for n in ("neck1", "neck2", "head") if n in f.has]
+    tails = sorted((n for n in f.names if n.startswith("tail") and n[4:].isdigit()), key=lambda n: int(n[4:]))
+    for n, y in zip(neck, (20, 18, 10)):
+        pose[n] = [pose.get(n, [0.0] * 6)[0], y] + [0.0] * 4
+    for n in tails:
+        pose[n] = [pose.get(n, [0.0] * 6)[0], -9.0] + [0.0] * 4
+    key = {"t": 1.0, "pose": pose, "feet": {n: list(v) for n, v in clip.get("feet", {}).items()}, "attach": 0}
+    f.drop(key, f.ids("body", "chest", "hind"), 0.0)
+    f.lift_legs(key)
+    for s in "lr":
+        f.shut(key, s, f.fold(key, s), 1.0)
+    for _ in range(2):
+        f.lay(key, neck)
+    f.lay(key, tails, reach=60)
+    f.clear(key, {})
+    return dict(clip, pose={n: [round(x, 2) + 0.0 for x in v] for n, v in pose.items()}, feet={n: [round(x, 3) + 0.0 for x in v] for n, v in key["feet"].items()})
 
 
 def dress(spec):
@@ -683,13 +918,14 @@ def dress(spec):
         clip = beast_fall(f)
     else:
         return spec
+    lain = couch(Fall(spec), spec["clips"]["rest"]) if "wing0_l" in f.has and "hind_l" in legs else None
     out = {}
     for k, v in spec.items():
         if k == "falls":
             continue
         if k == "clips":
             out["falls"] = [[round(x, 3) for x in q] for q in f.falls]
-            v = {n: (clip if n == "dead" else c) for n, c in v.items()}
+            v = {n: (clip if n == "dead" else lain if n == "rest" and lain else c) for n, c in v.items()}
         out[k] = v
     return out
 
