@@ -1,9 +1,14 @@
-# Result 1223_144359_worldgen (final, 15:17 UTC, by GT3)
+# Result 1223_144359_worldgen (final, 15:18 UTC, by GT3)
 - branch: claude/prod-worldgen-water @ d2c1757f6; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_great_water does not parse on d2c1757f: line 128 uses `RegionPlanInputs`, which nothing declares** (it is no class_name; test_region_plan.gd:7 has `const RegionPlanInputs := preload("res://world/region/region_plan_inputs.gd")`). All four runs end after 2 s with it. Rows named REPAIRED_COPY are the same file with that one line added, a scratch copy of mine that is not committed.
 
-**test_region_plan: only the three RGN-D3 digests differ,** as a new great water must change them; a second run follows for the values.
+**test_region_plan: only the three RGN-D3 digests differ,** as a new great water must change them; two runs give the same new values (not blessed here):
+```
+seed1_default 4f2aa7c4593fce190a96bc68aeb978c18ffcfbf0ef6875167d0659c2db99f59b
+seed7_default d69af30532b482c2f9d55ea9bacdddaf3f6feabb900f67791e09f69fc351dd84
+seed424242_tiny_cold 064d8ca06cab05f232e9a6579b6e726a9204a61671012147d4c8c659ae5692bd
+```
 
 **With that line the suite runs. seeds=3: five red rows, of two kinds:**
 - **"the plan is sound", four rows, is the validator's bar and not the water:** region_plan_validator.gd:186 wants 6 lands of an automatic count, and the lands' new rule gives a frozen or hot world honestly 3 to 5 (frozen medium 1: 4, frozen large 2: 4, frozen small 3: 3, hot small 3: 5). The same line stands in claude/prod-worldgen-home ab13c99e. Only tests and tools/dump_region_plan.gd use the validator, no journey is refused by it. It wants the bars of test_region_lands.
