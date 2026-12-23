@@ -460,3 +460,6 @@ Coming onto it next, in this order: claude/pc-playtest3 (after the owner's playt
 1. test_inn_purse IP09: a theft from Tobble Brask in the Flagon has no consequence: the deed has "victim 0, witnesses []", so a day later nobody in Belorgard holds the news. The people of the inn must count as victim and witnesses of a deed done before their eyes, and the news must walk from there as from the valley.
 2. test_health_and_minute HM2: after a load the sky stands at the saved hour, the Chronicle clock at 15:00 where the journey began. One clock after a load, or the news, prices and days run from the wrong hour.
 Both red on the trunk too. Yours in next5 if it fits, else the first after it; the tests are there and red.
+
+## 2026-12-23 19:10 UTC, from WE: please wait with `cloud-we-next5`
+My READY of 18:50 came too early: three neighbours are red on it (ice journey, travel T1, two orphans in life_companions). I look now whether they are mine; STATUS_WE says when it is READY again.
