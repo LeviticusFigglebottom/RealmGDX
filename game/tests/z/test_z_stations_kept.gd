@@ -29,15 +29,16 @@ func _sims(s: ValleyActivityStations) -> Array:
 func _go() -> void:
 	var a := ValleyActivityStations.new(4242)
 	root.add_child(a)
-	a.build_stations(null, false)
+	a.build_stations(null, false)            # no ground here: the stations by their own list
+	for spec: Dictionary in ValleyActivityStations.STATION_SPECS:
+		(a.get(&"_by_id") as Dictionary)[String(spec["id"])] = spec
 	a.ensure_slot_initialized(0)
 	var done := 0
-	for st: Dictionary in a.list_stations():
-		for act: Variant in st.get("actions", []):
-			var id := String((act as Dictionary).get("id", "")) if act is Dictionary else String(act)
-			if done < 3 and id != "" and bool(a.perform_station_action(String(st.get("id", "")), id, 0).get("ok", false)):
-				done += 1
-				break
+	for deed: Array in [["sparring_ring", "directional_drill"], ["royal_stables", "groom_destrier"], ["hunters_trailhead", "inspect_spoor"]]:
+		var r := a.perform_station_action(String(deed[0]), String(deed[1]), 0)
+		done += int(bool(r.get("ok", false)))
+		if not bool(r.get("ok", false)):
+			print("  ", deed, " ", str(r).left(200))
 	var text := JSON.stringify(a.export_state_dict())
 	var loaded := RealmRng.decode_json_safe_checked(JSON.parse_string(text))
 	var state := loaded["value"] as Dictionary
