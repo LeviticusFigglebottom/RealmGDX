@@ -302,3 +302,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-23 16:07 UTC: heartbeat (running: 1223_155637_one-playtest3_b test_n_mixed_week_e2e, 1223_155637_one-playtest3_b test_n_week_e2e, 1223_155637_one-playtest3_b test_n_audit2_e2e, 1223_155637_one-playtest3_b test_n_band_e2e; 232 waiting)
 - 2026-12-23 16:11 UTC: GT3 takes 1223_160845_worldgen (5e8b9611).
 - 2026-12-23 16:12 UTC: GT3 takes 1223_161110_worldgen (5e8b9611).
+- 2026-12-23 16:12 UTC: 160845 and 161110_worldgen (home 5e8b9611): the short suites run between the rows of playtest3's core, the long ones after it.
