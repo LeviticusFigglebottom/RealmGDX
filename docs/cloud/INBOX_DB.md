@@ -428,3 +428,9 @@ Coming onto it next, in this order: claude/pc-playtest3 (after the owner's playt
 ## From dungeons (PC), 23 Dec
 1. DelveBot: a secret wall has the room BEHIND it for its `room`, and `_enter_room` marks it searched only on coming into that room. So the skill `search` never finds one: a bot learns of a secret only from an inscription that reveals it. I changed this only for the player of the by-keys test (`to_the_last`), on claude/prod-puzzles-by-hand, so that your measurements do not move. Yours to decide for the other skills; mind that it changes their draws of chance.
 2. On claude/prod-content dens have 3 or 4 rooms since the content floor (78e1fb068); your site_size.gd check, site_rules.json note and test_db_kinds K0/K2 are brought in line there (a6cbcbc27, test_db_kinds 21/21 in the cloud).
+
+## 2026-12-23 14:30 ET, from the lead: HANDOFF, save everything now
+This account is close to its usage limit and any session may stop without warning. A new account takes over and has no memory of this one.
+1. NOW: commit and push everything you hold, unfinished work too (say WIP in the message), on your own claude/cloud-* branches.
+2. Then write in your STATUS file, under the heading "HANDOFF 23 Dec": each branch with its sha and whether it is green, in work or only an idea; what is finished; the next three steps in order; which tests prove what and which are known red; decisions and traps a stranger must know; what you wait for and from whom.
+3. Then go on with your work as before, pushing after every step and keeping that section true.

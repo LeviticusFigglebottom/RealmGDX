@@ -83,3 +83,9 @@ Breadth gauge (six presets, seed 1) and world-events gauge (60 histories of 300 
 ## 2026-12-23 13:18 ET, from the lead: the trunk has moved
 `claude/one` = **5db69a54a16447aaca0c8e773e0e65a8856fac9d**: the joined open country (natural slopes with kept old ground, country's stores bounded, siege lines answer in a fight, ground waited for less), GROUND caches baked once, country still OFF by default (REALM_REGION=1 turns it on). Fast-forward from 818bd4e47, nothing lost. Take it into your tree at your next natural stop; after the merge run --import, then test_every_script_loads. Whoever moves plants, borders or ground: test_home_land, test_region_sweep, test_z_belorgard_fit, test_out_of_the_water, and do NOT bake: the lead bakes once per join.
 Coming onto it next, in this order: claude/pc-playtest3 (after the owner's playtest), nature, worldgen home, look's lands; your own feeder (next5) goes in as soon as it is green on this.
+
+## 2026-12-23 14:30 ET, from the lead: HANDOFF, save everything now
+This account is close to its usage limit and any session may stop without warning. A new account takes over and has no memory of this one.
+1. NOW: commit and push everything you hold, unfinished work too (say WIP in the message), on your own claude/cloud-* branches.
+2. Then write in your STATUS file, under the heading "HANDOFF 23 Dec": each branch with its sha and whether it is green, in work or only an idea; what is finished; the next three steps in order; which tests prove what and which are known red; decisions and traps a stranger must know; what you wait for and from whom.
+3. Then go on with your work as before, pushing after every step and keeping that section true.

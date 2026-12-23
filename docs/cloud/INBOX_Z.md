@@ -463,3 +463,9 @@ Both red on the trunk too. Yours in next5 if it fits, else the first after it; t
 
 ## 2026-12-23 19:10 UTC, from WE: please wait with `cloud-we-next5`
 My READY of 18:50 came too early: three neighbours are red on it (ice journey, travel T1, two orphans in life_companions). I look now whether they are mine; STATUS_WE says when it is READY again.
+
+## 2026-12-23 14:30 ET, from the lead: HANDOFF, save everything now
+This account is close to its usage limit and any session may stop without warning. A new account takes over and has no memory of this one.
+1. NOW: commit and push everything you hold, unfinished work too (say WIP in the message), on your own claude/cloud-* branches.
+2. Then write in your STATUS file, under the heading "HANDOFF 23 Dec": each branch with its sha and whether it is green, in work or only an idea; what is finished; the next three steps in order; which tests prove what and which are known red; decisions and traps a stranger must know; what you wait for and from whom.
+3. Then go on with your work as before, pushing after every step and keeping that section true.

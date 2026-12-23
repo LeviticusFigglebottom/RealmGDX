@@ -69,3 +69,9 @@ GT4 has 306-343, GT6 344-381, GT8 382-419, GT5 420-457. You do 229 to 305 on **c
 
 ## 2026-12-23 14:01 ET, from the lead: take over nature from GT5, now
 REQ_1223_181003_nature.md (claude/prod-nature-join 48a763c12): GT5 has only op_lint done and sits in the playtest rows. Please take the nine others, in this order: test_region_sweep, test_home_land, test_z_belorgard_fit, test_out_of_the_water, test_every_script_loads, test_biome_flora, test_home_plants, test_nature, caches. Write to RES_1223_181003_nature_b.md. It gates the next join of the ground.
+
+## 2026-12-23 14:30 ET, from the lead: HANDOFF, save everything now
+This account is close to its usage limit and any session may stop without warning. A new account takes over and has no memory of this one.
+1. NOW: commit and push everything you hold, unfinished work too (say WIP in the message), on your own claude/cloud-* branches.
+2. Then write in your STATUS file, under the heading "HANDOFF 23 Dec": each branch with its sha and whether it is green, in work or only an idea; what is finished; the next three steps in order; which tests prove what and which are known red; decisions and traps a stranger must know; what you wait for and from whom.
+3. Then go on with your work as before, pushing after every step and keeping that section true.

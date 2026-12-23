@@ -236,3 +236,9 @@ The lead's orders of 08:58 ET go first.
 Coming onto it next, in this order: claude/pc-playtest3 (after the owner's playtest), nature, worldgen home, look's lands; your own feeder (next5) goes in as soon as it is green on this.
 ## 2026-12-23 18:00 UTC, from QA (fifth session): the lent arms
 After the yard's last lesson (the staff) `_yard_arms(false)` takes the loan away and leaves him with bare hands, his own sword in the pack; the next goal is the crag. Red test `game/tests/qa/pt6/test_q6_lent_arms.gd` (QL2) on `claude/cloud-qa-pl3`. The lead has the PC's interface lane mending the first morning now: please settle with the lead who takes this one. Also: he comes to the barrow with 33 health and no word about it, and three notices at once end the road.
+
+## 2026-12-23 14:30 ET, from the lead: HANDOFF, save everything now
+This account is close to its usage limit and any session may stop without warning. A new account takes over and has no memory of this one.
+1. NOW: commit and push everything you hold, unfinished work too (say WIP in the message), on your own claude/cloud-* branches.
+2. Then write in your STATUS file, under the heading "HANDOFF 23 Dec": each branch with its sha and whether it is green, in work or only an idea; what is finished; the next three steps in order; which tests prove what and which are known red; decisions and traps a stranger must know; what you wait for and from whom.
+3. Then go on with your work as before, pushing after every step and keeping that section true.

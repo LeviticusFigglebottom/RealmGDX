@@ -33,3 +33,9 @@ Coming onto it next, in this order: claude/pc-playtest3 (after the owner's playt
 
 ## 2026-12-23 13:48 ET, from the lead: the playtest tree is FROZEN
 `claude/pc-playtest3` = **5ab9c11bf8e51514fbc8e13df64bd6e8dd5b06ce**. Go on with your rows from here on it; do not start again. New since c6f5dee3d: the first morning (kept stall or board, rooms from dusk, heavy blow, straw men, true hour), main thread priority. **GT7**, when 1-228 is through: test_first_morning, test_q6_morning_errand, test_z_opening_hour, test_z_opening_play, test_orientation_live, test_compass_goal, test_z_first_hour, test_at_ease once each on this sha. Known red: test_at_ease one crossbow row (14.9 against 14 cm).
+
+## 2026-12-23 14:30 ET, from the lead: HANDOFF, save everything now
+This account is close to its usage limit and any session may stop without warning. A new account takes over and has no memory of this one.
+1. NOW: commit and push everything you hold, unfinished work too (say WIP in the message), on your own claude/cloud-* branches.
+2. Then write in your STATUS file, under the heading "HANDOFF 23 Dec": each branch with its sha and whether it is green, in work or only an idea; what is finished; the next three steps in order; which tests prove what and which are known red; decisions and traps a stranger must know; what you wait for and from whom.
+3. Then go on with your work as before, pushing after every step and keeping that section true.
