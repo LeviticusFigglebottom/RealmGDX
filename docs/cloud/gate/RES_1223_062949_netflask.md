@@ -1,6 +1,6 @@
-# Result 1223_062949_netflask (part, 06:52 UTC)
+# Result 1223_062949_netflask (part, 06:54 UTC)
 - branch: claude/prod-weapons-netflask @ 7ad38912; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
-- 5 pass, 1 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 2 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
+- 6 pass, 1 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 3 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
 
 **test_net_flask 65 of 66, no script error, every row runs now.** Red: NF10 "rain has it out sooner": 6.02 s in rain against 6.03 s in the clear, one frame, so rain does nothing to speak of. The other suites follow.
 
@@ -81,6 +81,7 @@ WARNING: 122 ObjectDB instances were leaked at exit (run with `--verbose` for de
 |---|---|---|---|---|
 | test_bare_foes_aim | PASS | 182 | 2.9 |  |
 | test_db_bosses_unit | PASS | 42 | 1.9 |  |
+| test_every_foe_hurts | PASS | 213 | 3.2 |  |
 | test_item_loop | PASS | 40 | 2.0 |  |
 | test_net_flask | **FAIL** (exit 1) | 225 | 3.2 |  |
 | test_valley_spell_barrow | PASS | 60 | 2.3 |  |
@@ -94,4 +95,4 @@ test_net_flask
   at: cleanup (core/object/object.cpp:2609)
 ```
 
-To come: test_bout_and_guard, test_db_boss_duels, test_every_foe_hurts, test_foes_come, test_overhaul_p6b_live_combat, test_throwing, test_thrown_each, test_viewmodel_coverage, test_ws8_dungeon_occupants, test_ws8_valley_dungeon_combat, test_ws8b_barrow_save, test_ws8b_ranged_spells, test_ws8b_valley_barrow
+To come: test_bout_and_guard, test_db_boss_duels, test_foes_come, test_overhaul_p6b_live_combat, test_throwing, test_thrown_each, test_viewmodel_coverage, test_ws8_dungeon_occupants, test_ws8_valley_dungeon_combat, test_ws8b_barrow_save, test_ws8b_ranged_spells, test_ws8b_valley_barrow
