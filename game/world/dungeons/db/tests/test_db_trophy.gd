@@ -8,7 +8,8 @@ extends SceneTree
 ##   TR4 left, saved, loaded into a new session a week later, the level built anew with no body in it: it still lies there
 ##   TR5 the key takes it: one item, named and worth its price; the stand-in goes; a second press or command gives none,
 ##       after a load too
-##   TR6 a boss who goes his way (an ending without a body) leaves none, and one felled by an ending does
+##   TR6 a boss who goes his way (an ending without a body) or is buried with his hoard leaves none; one felled by an
+##       ending does
 ##   TR7 the drawing side's one state: "" , open, taken
 ## Planted faults: TF1 a taken mark that is lost lets it be taken twice; TF2 a save that forgets the row loses it; TF3 a
 ## point that hangs on the body is gone with the body; TF4 a damaged row lies nowhere and breaks nothing.
@@ -215,12 +216,12 @@ func _endings() -> void:
 	s.slay(0, "x", "0/r/bat")
 	_ok(not (s.save_shared_dict().sites.x as Dictionary).has("trophy"), "TR3 a site without a trophy writes no row")
 	_ok(SiteTrophy.parse(["at:1:2:x:4", "item:t_token"]).is_empty() and SiteTrophy.parse(["taken"]).is_empty() and SiteTrophy.parse(["at:0:-3:4:5", "item:t_token"]).cell == Vector3i(-3, 4, 5), "TF4 a damaged row lies nowhere")
-	for want: String in ["gone", "slain"]:
+	for want: String in ["gone", "slain", "buried"]:
 		var pick := {}
 		var eid := ""
 		for b: Dictionary in DbBossBook.data().bosses:
 			for e: Dictionary in b.get("endings", []):
-				if pick.is_empty() and String(e.get("result", "")) == want:
+				if pick.is_empty() and String(e.get("result", "")) == ("gone" if want == "gone" else "slain") and (want == "gone" or bool(e.get("forfeit_reward", false)) == (want == "buried")):
 					pick = Duels.plan_for(b, 3, _knobs)
 					eid = String(e.id)
 		if pick.is_empty():
@@ -230,7 +231,7 @@ func _endings() -> void:
 		var vs := DelveBotRun.boot("")
 		var w := _world(vs, pick)
 		w.mount(SLOT, int(DbBossBook.boss_pack(pick).level))
-		_live(w)._ended(want)
+		_live(w)._ended("gone" if want == "gone" else "slain", want == "buried")
 		var st := String(SiteTrophy.state(vs, pick.site_id).state)
 		_ok(st == ("open" if want == "slain" else ""), "TR6 %s ends \"%s\" (%s): trophy \"%s\"" % [_live(w).card.id, eid, want, st])
 		_end(w)

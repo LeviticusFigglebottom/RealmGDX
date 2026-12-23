@@ -357,7 +357,7 @@ func _leave_trophy() -> void:
 	var off := SiteTrophy.body_point(String(rec.get("figure", rec.species)))
 	var w := best.cell_to_world(rec.cell) + Vector3(off.x, 0.0, off.z).rotated(Vector3.UP, float(rec.yaw))
 	var c := SiteTrophy.spot(reach, _abs_cell(w), built.get("origin", Vector3i.ZERO) as Vector3i, _others())
-	var r: Variant = session.call(&"submit_sim_command", int(rec.get("hurt_by_slot", 0)), &"site_dungeon_progress",
+	var r: Variant = session.call(&"submit_sim_command", maxi(0, int(rec.get("hurt_by_slot", 0))), &"site_dungeon_progress",
 		{site_id = site_id, action = "trophy_lay", arg = SiteTrophy.lay_arg(level, c, SiteTrophy.item_for(plan, String(card.id)))})
 	if r is Dictionary and bool((r as Dictionary).get("ok", false)):
 		_show_trophy()
@@ -805,12 +805,12 @@ func use(pid: String, player_slot: int) -> Dictionary:
 			out.events = rr.get("events", [])
 			out.text = DbBossBook.line(card, "endings/%s/done" % eid, {"cost": str(absi(int(e.get("cost_cp", 0))))})
 			_say(out.text)
-			_ended(String(e.get("result", "gone")))
+			_ended(String(e.get("result", "gone")), bool(e.get("forfeit_reward", false)))
 	return out
 
 
 ## The boss leaves the fight by an ending: gone (its body and escort go), slain (it falls), sealed (it stays, starving).
-func _ended(result: String) -> void:
+func _ended(result: String, forfeit := false) -> void:
 	for id: String in points.keys():
 		if String((points[id] as Dictionary).kind) in ["end", "record", "survivor", "anchor"]:
 			points.erase(id)
@@ -833,7 +833,7 @@ func _ended(result: String) -> void:
 		rec.hold_t = 0.0
 		rec.rise_at = -1.0
 		rec.corpse_t = 1.0e6 if result == "gone" else 0.0      # gone: out of sight at once; slain: it falls
-	if result == "slain":
+	if result == "slain" and not forfeit:      # (what buries his hoard buries this with it)
 		_leave_trophy()
 
 

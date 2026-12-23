@@ -73,7 +73,8 @@ the manor. Room coin 3..16 cp by tier, a site's rooms 9..15 cp, a boss hoard at 
 Small foes stay as they are, and a boss's hoard goes into the pack as before. Every boss leaves one thing more, which
 lies with the body until a player takes it with the interact key ("[E] Take the oath-ring of Hrodgar the Ring-Giver").
 It belongs to the place: whoever takes it first has it, once, for good. It lies there after a save, a week away, or a
-body that is gone. A boss who goes his way by an ending (no body) leaves none; one an ending fells does. A boss slain
+body that is gone. A boss who goes his way by an ending (no body) leaves none, nor one an ending buries with his hoard;
+one an ending fells does. A boss slain
 before this was built has none.
 
 It is a deed to show and a thing to sell: 0.5 to 1.0 of `VALUE_CP` (55 to 110 cp), the dragon's horn 3.0 (330 cp).
