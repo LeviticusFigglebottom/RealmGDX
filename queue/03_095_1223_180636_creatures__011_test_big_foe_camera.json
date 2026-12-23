@@ -1,1 +1,0 @@
-{"req": "1223_180636_creatures", "name": "test_big_foe_camera.on_999af14f", "wt": "/home/user/w/roost2", "cmd": "exec $G --headless --path game --script res://actors/player/tests/test_big_foe_camera.gd", "guard": 1500, "mem": 2.3}

@@ -1,1 +1,1 @@
-{"req": "1223_181347_worldgen", "name": "test_biome_flora", "wt": "/home/user/w/b5", "cmd": "exec $G --headless --path game --script res://world/region/tests/test_biome_flora.gd", "guard": 1500, "mem": 3.4}
+{"req": "1223_181347_worldgen", "name": "test_biome_flora.on_3229fadb", "wt": "/home/user/w/mbase", "cmd": "exec $G --headless --path game --script res://world/region/tests/test_biome_flora.gd", "guard": 1500, "mem": 3.4}

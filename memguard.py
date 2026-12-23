@@ -29,10 +29,16 @@ while True:
         except OSError: continue
         m=re.search(r'/([\w]+)\.gd',a); e=2.9 if '--import' in a else pk.get(m[1],3.0) if m else 3.0
         tot+=max(r,e); n+=1; what.append((m[1] if m else 'import',round(max(r,e),1)))
-    q=sorted(glob.glob(W+'/q/*.json')); nx=3.0
-    try: nx=json.load(open(q[0]))['mem'] if q else 3.0
+    q=sorted(glob.glob(W+'/q/*.json')); nx=3.0; imp=any(x[0]=='import' for x in what); part=bool(glob.glob(W+'/tc_*.part'))
+    if part and not imp: tot+=2.9; n+=1; what.append(('import to come',2.9))        # built, not yet importing: its room is taken already
+    try:
+        nx=json.load(open(q[0]))['mem'] if q else 3.0
+        if imp or part: nx=max([json.load(open(f))['mem'] for f in q[:12]]+[3.3])   # the runner may pass over the first and take a big one
     except Exception: pass
-    hold=tot+nx>LIM or n>=5 or os.path.exists(W+'/PAUSE')
-    if hold: open(W+'/HOLD','w').write(f'{tot:.1f} reckoned + {nx} next, {n} running {what}\n')
+    want=os.path.exists(W+'/PREPWAIT')                                              # an import asks for room: nobody else starts till it has it
+    if want and tot+2.9<=LIM and n<5: open(W+'/PREPOK','w').close()
+    elif os.path.exists(W+'/PREPOK') and not want: os.unlink(W+'/PREPOK')
+    hold=want or tot+nx>LIM or n>=5 or os.path.exists(W+'/PAUSE')
+    if hold: open(W+'/HOLD','w').write(f'{tot:.1f} reckoned + {nx} next, {n} running {what}{" an import waits" if want else ""}\n')
     elif os.path.exists(W+'/HOLD'): os.unlink(W+'/HOLD')
     time.sleep(.7)
