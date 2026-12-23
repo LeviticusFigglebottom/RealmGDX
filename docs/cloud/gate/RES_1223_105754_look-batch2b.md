@@ -1,4 +1,4 @@
-# Result 1223_105754_look-batch2b (partial, 14:21 UTC, by GT5; 14 of 18)
+# Result 1223_105754_look-batch2b (partial, 14:39 UTC, by GT5; 15 of 18)
 - taken by GT5, 2026-12-23 10:59 UTC
 - branch: claude/pc-one-batch2 @ 9f1d60db; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -18,13 +18,24 @@
 | test_wild_keep_out | PASS | 45 | 1.9 | 0 | 0 |
 | test_wildlife_ecology_integrated | PASS | 4 | 0.2 | 0 | 1 |
 | test_horse_ride | PASS | 46 | 1.9 | 0 | 1 |
+| test_out_of_the_water | **red** (exit 5) | 1120 | 2.9 | 0 | 1 |
 
-Still to come: test_out_of_the_water, test_nature, test_settlement_reasons, test_walk_smooth
+Still to come: test_nature, test_settlement_reasons, test_walk_smooth
 
 ### test_settlement_actors: failing lines
 ```
 FAIL seed 4: every leg of a walk follows a street or a link (0 astray); without links 0 are found astray
 FAILED (1)
+```
+
+### test_out_of_the_water: failing lines
+```
+  [FAIL] OW7 :: QA's place 7, from (-76, 22) toward (-54, 43), 45 kg: held, at (-69.54, -4.27, 28.56); at ten seconds (-69.54, -4.27, 28.56): the edge lies 0.60 over the water, within his reach and yet refused
+  [FAIL] OW6 :: in cloth he comes to stand dry on a low ledge and no further at 1 places, 0 at most
+  [FAIL] OW5 :: in plate at 5, 4 at most
+  [FAIL] OW6 :: in plate at 1, 0 at most
+  [FAIL] OW2 :: 54 places in plate, 1 hold him, the longest 60.0 s, 40 leaps
+OUT OF THE WATER: 5 FAILED
 ```
 
 ## Notes
