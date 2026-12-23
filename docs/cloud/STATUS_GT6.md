@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-23 06:15 UTC (running: 060123_one-trial2 data_tools, 060123_one-trial2 test_barrow_mouth, 060123_one-trial2 test_barrow_end, 060123_one-trial2 test_ws8b_valley_barrow (repaired copy, line 91); 270 suites waiting)
+Heartbeat: 2026-12-23 06:16 UTC (running: 060123_one-trial2 data_tools, 060123_one-trial2 test_barrow_mouth, 060123_one-trial2 test_ws8b_valley_barrow (repaired copy, line 91), 053618_one-trial test_key_as_told; 269 suites waiting)
 
 ## Now
 | request | branch | commit | state |
@@ -16,7 +16,7 @@ Heartbeat: 2026-12-23 06:15 UTC (running: 060123_one-trial2 data_tools, 060123_o
 | 054554_dungeons | claude/prod-wide-bodies | c9b28ceb | 0/12 done, 0 red |
 | 054644_dungeons | claude/prod-moments | 3565a8fc | 4/4 done, 4 red |
 | 053618_one-trial_s4b | claude/trial-s4b | 427dbe9d | 2/2 done, 0 red |
-| 060123_one-trial2 | claude/pc-one-trial | b6d58511 | 2/6 done, 1 red |
+| 060123_one-trial2 | claude/pc-one-trial | b6d58511 | 3/6 done, 2 red |
 | 061124_dungeons | claude/prod-hoard-call | 507462ce | 0/13 done, 0 red |
 
 ## Log
