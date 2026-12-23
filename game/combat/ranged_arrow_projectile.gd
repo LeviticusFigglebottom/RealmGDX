@@ -28,6 +28,8 @@ enum State {
 }
 
 const GRAVITY := 9.8
+const TIP_Z := 0.04                    # m, the point before the node
+const SINK_M := 0.06                   # m, how deep it stands in what it struck: most of the head
 const ARROW_LEN := 0.63                # m, nock to point of the arrow (voxel_gear_forms.json: 56.25 cm x its scale)
 const VOXEL := 1.0 / 16.0             # the gear grid; half of it is the trim grid
 const LODGE_DURATION_SEC := 18.0
@@ -401,9 +403,9 @@ func lodge_at(
 	var eff_headshot := is_headshot or _detect_headshot(collider)
 	var eff_damage := base_damage * (headshot_mult if eff_headshot else 1.0)
 
-	# Embed tip slightly into impacted surface along flight direction while keeping tangent angle
-	var embed_depth := 0.09 if variant != "spell_bolt" else 0.0
-	var seated_pos := hit_pos - flight_dir * embed_depth
+	# The point goes in: it lies TIP_Z before the node, so the node stands that much short of the depth it sinks to.
+	# (It was 9 cm behind the hit, and every arrow stood with its head 5 cm clear of what it had struck.)
+	var seated_pos := hit_pos + (flight_dir * (SINK_M - TIP_Z) if variant != "spell_bolt" else Vector3.ZERO)
 	if is_inside_tree():
 		global_position = seated_pos
 	else:
@@ -732,7 +734,11 @@ func _ensure_visual() -> void:
 func _build_arrow_visual() -> Node3D:
 	# VoxelGear's arrow (the same one the bow nocks), shifted so its tip is near z = +0.04.
 	var arrow := WeaponMeshFactory._build_nocked_arrow_node(material_tier) if variant != "bolt" else ItemModels.build_bolt(material_tier)
-	arrow.position = Vector3(0.0, 0.0, -ARROW_LEN + 0.04)
+	var tip := 0.0                       # a bolt is shorter than an arrow; both fly and stand by their point
+	for m: MeshInstance3D in arrow.find_children("*", "MeshInstance3D", true, false):
+		if m.mesh != null:
+			tip = maxf(tip, (m.transform * m.mesh.get_aabb()).end.z)
+	arrow.position = Vector3(0.0, 0.0, TIP_Z - (tip if tip > 0.1 else ARROW_LEN))
 	if variant == "fire_arrow":
 		# The ember: pitch burning round the head, and a spark behind it.
 		var ember := MeshInstance3D.new()
