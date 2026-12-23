@@ -1,6 +1,6 @@
-# Result 1223_145435_weapons-slopesMC (part, 2 to come, by GT6)
+# Result 1223_145435_weapons-slopesMC (complete, by GT6)
 - branch: claude/prod-slopes-keep @ e8a77e75; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **5 pass, 6 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 10
+- **5 pass, 6 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 10
 
 **The shipped caches want a bake on this commit: the valley's field, its terrain and the inn** (`tools/ci/shipped_cache_check.sh --write`, then commit). All the reds of test_region_pages and test_shipped_cache are this one thing:
 - test_region_pages, its one red row: Belorgard's field is `voxel_field_7aabfbe3...` here and none of that name is shipped ("shipped -"), so the game builds it on first start. It was known on 5f029402 with another name.
@@ -9,7 +9,7 @@
 
 test_region_far runs on dc2e9abb, the newest commit (one file further, voxel_craft.gd): its first run here was killed for memory. It is green.
 
-**CORRECTION, 15:50 UTC. test_fix_companions: FC1, FC2, FC3 and FC7 red, three runs alike, and the same on pc-one-batch5 6db56d50; but the hiring itself is not broken, as I wrote before.** On claude/people-peace f72c1c7e, where this suite has the same four reds, test_n_band_e2e hires Maren and Vespera by E and their cards. The difference between the two tests: that one turns hero and camera to the companion before it looks for the prompt; this one walks up to 1.2 m (`LJ.walk_to`) and does not turn. So at Maren, Torin and Vespera the prompt no longer comes up unless one looks at them, or the test stands badly now. It was green on 5f029402 (GT7) and these rows are green on claude/one 022f0390, so something changed on the way into batch 5; two older commits run to find it. Not the slopes.
+**test_fix_companions: FC1, FC2, FC3 and FC7 red, three runs alike, and the same on pc-one-batch5 6db56d50. It is a true fault, and the cause is found by the people lane (060583e7): before Marta's welcome only the first companion met had words, the others stood dumb, also at arm's length.** After the welcome they can be hired (test_n_band_e2e). My own two readings before this (the hiring broken altogether; the prompt lost for one who does not look at them) were both wrong. The mend is 060583e7, in claude/pc-playtest3 681d7359 and claude/people-peace d17ec7d8 (1223_155557_people); the slopes and batch 5 want it. Not the slopes' doing.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
