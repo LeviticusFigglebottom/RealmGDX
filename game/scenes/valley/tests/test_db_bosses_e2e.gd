@@ -41,8 +41,21 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 
+## The other way out is tried in peace: a troll that reaches the pillar first carries the row's answer off with the hero.
+var _peace := false
+
+
+func _hold_foes() -> void:
+	var foes := lv._dungeon_foes() if is_instance_valid(lv) and lv.player_actor != null else null
+	for rec: Dictionary in foes.occupants if foes != null else []:
+		rec.hold_t = 1e9
+	_heal()
+
+
 func _frames(n: int) -> void:
 	for _i in n:
+		if _peace:
+			_hold_foes()
 		await physics_frame
 
 
@@ -207,6 +220,7 @@ func _enter(e: Dictionary) -> bool:
 	lv.player_actor.face_yaw = atan2(to_arch.x, to_arch.y)
 	lv.player_actor.rotation.y = lv.player_actor.face_yaw
 	lv.action_context_interact()
+	await _descended()
 	await _frames(20)
 	return lv._in_dungeon and ValleyWorld.dungeon_slot_at(lv.player_actor.global_position) == slot
 
@@ -230,10 +244,20 @@ func _go_to_level(slot: int, want: int) -> bool:
 		await _frames(3)
 		lv.action_context_interact()
 		var t0 := Time.get_ticks_msec()
+		await _descended()
 		while Time.get_ticks_msec() - t0 < WAIT_MS and vw.is_held(lv.player_actor):
+			if _peace:
+				_hold_foes()
 			await physics_frame
 		await _frames(6)
 	return int(sd.state(slot).level) == want
+
+
+## The stepped builder may hold him at a door or a stair while the level is finished (SiteDescent).
+func _descended() -> void:
+	var t0 := Time.get_ticks_msec()
+	while SiteDescent.is_waiting(lv) and Time.get_ticks_msec() - t0 < 180000:
+		await physics_frame
 
 
 func _live(slot: int) -> DbBossLive:
@@ -359,9 +383,10 @@ func _fight_site(e: Dictionary) -> void:
 			if String(a) == "ward" and live.fight.phase >= 1:
 				rooms_seen["ward"] = true
 	var all_phases := phases_seen.size() == (c.def.phases as Array).size()
+	var want_hp := float(DbBossBook.body_band(body_hp * float(c.def.hp_k), 1.0, int(vw.site_dungeons.state(slot).plan.tier)).health) * float(c.def.get("band_k", 1.0))   # the body x hp_k, in the tier's band
 	print("     %d swings, %d on the boss; phases %s; room %s; tells %d (%d with the answer)" % [swings, hits, str(phases_seen.keys()), str(rooms_seen.keys()), tells, known_answers])
 	print("     lines: %s" % str(live.lines.slice(0, 12)))
-	_ok(all_phases and tells > 0 and known_answers > 0 and not rooms_seen.is_empty() and ai.max_hp > body_hp * 1.5,
+	_ok(all_phases and tells > 0 and known_answers > 0 and not rooms_seen.is_empty() and is_equal_approx(ai.max_hp, want_hp),
 		"BE4 through %d phases by %d blows; %d signature tells (%d with the learnt answer); the room: %s; health %.0f (body x%.1f)" % [phases_seen.size(), hits, tells, known_answers, str(rooms_seen.keys()), ai.max_hp, float(c.def.hp_k)])
 	await _frames(4)
 	var st := save.site_state(sid)
@@ -420,6 +445,7 @@ func _leave_dungeon() -> void:
 		vw.teleport_player(lv.player_actor, vw.site_dungeons._stand_world(slot, st.built.link_points[pick] as Vector3i))
 		await _frames(3)
 		lv.action_context_interact()
+		await _descended()
 		await _frames(6)
 	vw.teleport_player(lv.player_actor, vw.site_dungeons.entry_world(slot))
 	await _frames(3)
@@ -436,6 +462,7 @@ func _end_site(e: Dictionary) -> void:
 	var slot := int(e["slot"])
 	var c: Dictionary = e._card
 	var en: Dictionary = e._ending
+	_peace = true
 	var entered := await _enter(e)
 	var live0 := _live(slot)
 	if entered and bool(en.get("needs_known", false)) and live0 != null and live0.use_points().has("survivor"):
@@ -460,9 +487,14 @@ func _end_site(e: Dictionary) -> void:
 	var rec := live.boss_rec()
 	var hist := lv.session.deed_history.filter(func(h: Dictionary) -> bool: return String(h.get("deed_kind", "")) == "site_dungeon_boss_ending" and String(h.get("site_id", "")) == sid)
 	var coin1 := DbBossEnd.purse(lv.session, lv.local_slot)
+	# a trick that kills him pays the town's bounty for a boss slain, as the sword does (the deed history says how much)
+	var bounty := 0
+	for h: Dictionary in lv.session.deed_history:
+		if String(h.get("site_id", "")) == sid and bool(h.get("boss_slain", false)) and String(en.get("result", "")) == "slain":
+			bounty = int(h.get("bounty_cp", 0))
 	print("     %s -> \"%s\"; purse %d -> %d" % [prompt, live.lines.back() if not live.lines.is_empty() else "", coin0, coin1])
 	_ok(prompt.begins_with("[@interact]") and save.boss_end_tags(sid).has(String(en.id)) and (rec.is_empty() or not bool(rec.alive)) and hist.size() == 1
-			and coin1 == coin0 - int(en.get("cost_cp", 0)),
+			and coin1 == coin0 - int(en.get("cost_cp", 0)) + bounty,
 		"BE6 %s at %s: saved %s, the boss leaves the fight, the deed history keeps \"%s\"" % [String(en.id), String(c.name), str(save.boss_end_tags(sid)), String(hist[0].text) if not hist.is_empty() else ""])
 	# rebuilt from the save, the level fields no boss
 	var lvl := int(vw.site_dungeons.state(slot).level)

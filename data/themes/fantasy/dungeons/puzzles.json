@@ -603,13 +603,11 @@
       "counterweight_scales": 1
     },
     "crypt": {
-      "ancestor_bones": 5,
+      "bell_chime": 5,
       "history_seal": 4,
-      "bell_chime": 2,
+      "mirror_beam": 2,
       "brazier_ring": 2,
-      "many_way_lock": 2,
-      "statue_push": 2,
-      "pressure_plates": 1
+      "ancestor_bones": 1
     },
     "dragon_roost": {
       "statue_push": 3,

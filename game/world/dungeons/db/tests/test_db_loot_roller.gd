@@ -213,8 +213,8 @@ func _initialize() -> void:
 	var back := SiteLoot.give_back(sess, 0, 507, "k_barrow_locket")
 	var kid_item := int((k.item_ids as Array)[0]) if not (k.item_ids as Array).is_empty() else 0
 	_ok(pr.has("k_barrow_locket") and bool(back.get("ok", false)) and led.get_item(0, kid_item) == null
-		and int(led.slot_state(0).coin) == coin1 + 45 and String(pr.k_barrow_locket.state) == "returned"
-		and String((sess.deeds.log.back() as Dictionary).kind) == "Gift", "LG5 the locket's owner is promised; given back: +45 cp, a Gift deed, the promise kept")
+		and int(led.slot_state(0).coin) == coin1 + int(cat.row("keepsakes", "k_barrow_locket").get("reward_cp", 0)) and String(pr.k_barrow_locket.state) == "returned"
+		and String((sess.deeds.log.back() as Dictionary).kind) == "Gift", "LG5 the locket's owner is promised; given back: +%d cp, a Gift deed, the promise kept" % int(cat.row("keepsakes", "k_barrow_locket").get("reward_cp", 0)))
 	var k2 := SiteLoot._grant(sess, 0, plan2, {room = "r5", cp = 0, goods = [], finds = [{cls = "keepsake", id = "k_reed_badge", alts = []}]}, save, cat)
 	led.remove_item(0, int((k2.item_ids as Array)[0]))
 	var st := SiteLoot.settle(sess, 0)

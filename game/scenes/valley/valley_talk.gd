@@ -191,6 +191,8 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 			out["lines"] = lines
 		out["menu"] = _maud_menu(out.get("menu", []))
 		return out
+	if opening and _resident_key(npc) == "marta_quillfeather":
+		out = ValleyOrientation.marta_opens(host, out, _store())
 	if opening:
 		_offer.erase(npc)
 		_ask.erase(npc)
@@ -205,6 +207,8 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 			_regard_ask(out, npc)
 	if _resident_key(npc) == "marta_quillfeather" and not String(out.get("outcome", "")).begins_with("room"):
 		out["menu"] = FlagonRoom.with_row(out.get("menu", []))
+	if String(out.get("outcome", "")) == "room" and (out.get("menu", []) as Array).any(func(r: Dictionary) -> bool: return String(r["id"]) == FlagonRoom.TAKE):
+		return out                # she has named her price and waits for yes or no: nothing else is on the table (cloud Z)
 	if _offer.has(npc):
 		var menu: Array = (out.get("menu", []) as Array).duplicate()
 		var at := menu.size()

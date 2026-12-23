@@ -528,6 +528,7 @@ func mount(slot: int, horse_id: String = "bramble") -> Dictionary:
 	a.collision_layer = 0
 	a.collision_mask = 0
 	var hips_before := _hips_world(a)
+	var looked := a.rotation.y
 	a.command(&"sit", {"pose": &""})     # astride is not sitting (combat-anim: RigActor.is_riding, the ride pose)
 	a.carrier = hb
 	hb.rider = a
@@ -540,11 +541,12 @@ func mount(slot: int, horse_id: String = "bramble") -> Dictionary:
 		_exec_cb[a.get_instance_id()] = cb
 		a.executed.connect(cb)
 	hb._place_rider()
-	a.begin_mount_clip(&"mount", hips_before)      # combat-anim: the climb into the saddle, not a cut
+	a.begin_mount_clip(&"mount", hips_before, looked)      # combat-anim: the climb into the saddle, not a cut
 	var ctrl: Variant = host.get("player_ctrl")
 	if ctrl is PlayerController and is_instance_valid(ctrl):
 		var pc := ctrl as PlayerController
 		_cam_saved[slot] = {"dist": pc.tp_distance, "height": pc.tp_height, "fov": pc.tp_fov_offset}
+		pc.swing_view(hb.heading)
 	mounted.emit(slot, horse_id)
 	return {"ok": true, "error": ""}
 
@@ -706,7 +708,7 @@ func call_horse(slot: int, horse_id: String = "bramble") -> Dictionary:
 	if d > MountData.rf("call_radius_m", 160.0) * float(rider_skill(_book(), slot)["call"]):   # cloud SK: riding
 		_toast(MountData.prompt("call_far"))
 		return {"ok": false, "error": "too_far", "distance_m": d}
-	hb.call_to(a.global_position)
+	hb.call_to(a.global_position, a)
 	a.play_gesture(&"whistle")                     # combat-anim: two fingers to the lips
 	_toast(MountData.prompt("call"))
 	horse_called.emit(slot, horse_id)
@@ -812,6 +814,11 @@ func _own_interact_target(slot: int) -> Dictionary:
 			if d < best_d:
 				best_d = d
 				best = {"kind": "mount", "horse": hid, "distance_m": d}
+	if not best.is_empty() and host != null and host.has_method(&"legacy_use"):      # left at the barrow's arch: the nearer of the two
+		var by: Dictionary = host.call(&"legacy_use", a.global_position)
+		if StringName(by.get("act", &"")) == &"barrow" and float(by["distance_m"]) < best_d:
+			best = {}
+			best_d = INF
 	if not stable.is_empty():
 		var dc := Vector2(a.global_position.x - stable_anchor().x, a.global_position.z - stable_anchor().z).length()
 		if dc <= STABLE_REACH_M and dc < best_d:
@@ -1392,7 +1399,14 @@ func apply_restored(slot: int, d: Dictionary) -> void:
 				_stall(hb)
 			_:
 				hb.mode = &"idle"
-				hb.place(ValleyMountSave.horse_pos(h), ValleyMountSave.horse_yaw(h))
+				var at := ValleyMountSave.horse_pos(h)
+				if terrain != null and host != null and host.get("world") is ValleyWorld:
+					var w := host.get("world") as ValleyWorld
+					if w.in_barrow_before_stair(at):           # she stood in the barrow's mouth before its stair was dug: before the arch
+						at = w.barrow_pos + w.barrow_out() * 3.5
+					else:
+						at = w.settled(at)
+				hb.place(at, ValleyMountSave.horse_yaw(h))
 				if String(h["state"]) == "ridden":
 					ride_id = hid
 	restored_echo[slot] = capture_slot(slot)

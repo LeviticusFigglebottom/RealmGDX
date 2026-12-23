@@ -49,6 +49,7 @@ var swing_id := 0             # +1 per swing: hit de-duplication key
 var hitstop := 0.0            # freeze-frames after a hit lands (seconds left)
 var state_t := 0.0            # real seconds in the current state
 var block_stun := 0.0
+var drop_guard := false        # the guard was let go while a blow still held it up: it comes down when that is over
 var speed := 1.0              # attack speed (stance attack_speed x weapon speed); divides clip time
 var stagger_len := 0.85       # how long the current stagger lasts (guard break 0.9, recoil 0.45, ...)
 var next_windup := 1.0        # one-shot windup multiplier for the next attack (guard stance counter: 0.6)
@@ -278,6 +279,7 @@ func feint() -> bool:
 
 
 func set_block(on: bool) -> void:
+	drop_guard = not on and state == State.BLOCK and block_stun > 0.0
 	if on and (state == State.IDLE or (state in [State.WINDUP, State.RECOVER] and can_cancel(&"block"))):
 		_end_clip()
 		_enter(State.BLOCK)
@@ -418,6 +420,10 @@ func tick(dt: float) -> void:
 		return
 	state_t += dt
 	block_stun = maxf(0.0, block_stun - dt)
+	if drop_guard and block_stun <= 0.0:
+		drop_guard = false
+		if state == State.BLOCK:
+			_enter(State.IDLE)
 	dodge_cd = maxf(0.0, dodge_cd - dt)
 	if charging:
 		hold += dt

@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/life/test_life_bond.gd"
 ## Cloud X, docs/cloud/x/LIFE_GAPS.md plan 3: a loyal companion who falls leaves you their house. From New Journey, by
 ## player commands (walk by LifeJourney's steps, E, the cards' buttons, the wait key, quick save and quick load).
 ##   HE0  New Journey boots; Alden's Cottage stands on the deed roll as his, at its own door
@@ -25,38 +25,14 @@ extends SceneTree
 ##
 ## Run: godot --headless --path game --script res://tests/life/test_life_inheritance.gd
 
-const LJ := preload("res://tests/life/life_journey.gd")
-const Bond := preload("res://tests/life/test_life_bond.gd")
 const SITE := "cottage_back_ne"
 const CID := "comp_alden"
-const FOE := "bandit_skirmisher"
 
-var checks := 0
-var fails := 0
-var v: LivingValley = null
-var life: ValleyCompanionLife = null
 
 
 class AnyWill extends ValleyHomes:
 	func leaves_a_will(_departed: Dictionary) -> bool:
 		return true
-
-
-func _initialize() -> void:
-	AudioServer.set_bus_mute(0, true)
-	_run.call_deferred()
-
-
-func _gate(id: String, ok: bool, what: String, detail := "") -> void:
-	checks += 1
-	if not ok:
-		fails += 1
-	print("%s %s %s%s" % ["PASS" if ok else "FAIL", id, what, ("  [" + detail + "]") if detail != "" else ""])
-
-
-func _frames(n: int) -> void:
-	for _i in n:
-		await process_frame
 
 
 func _homes() -> ValleyHomes:
@@ -67,16 +43,8 @@ func _door_life() -> ValleyHomesLife:
 	return ValleyLife.of(v).provider("property") as ValleyHomesLife
 
 
-func _cp() -> CompanionParty:
-	return v.session.progression.companion_party
-
-
 func _bid() -> int:
 	return int(_homes().house(SITE)["bid"])
-
-
-func _approval() -> int:
-	return int(_cp().get_companion(v.local_slot, CID).get("approval", -999))
 
 
 func _body() -> EncounterActor:
@@ -116,24 +84,18 @@ func _load() -> void:
 	life = ValleyLife.of(v).provider("companions") as ValleyCompanionLife
 
 
-## The town's half of test_life_bond (the stall, the granary, the asking), on this journey.
+## The town's half of test_life_bond (the stall, the granary, the asking), on this journey: its own helpers, inherited.
+## (A second SceneTree made with new() never gets a frame: a helper of its own that waits for one waits for ever.)
 func _town(what: String) -> bool:
-	var b := Bond.new()
-	b.v = v
-	b.life = life
-	var ok := false
 	match what:
 		"give":
-			ok = await b._give_grain()
+			return await _give_grain()
 		"join":
-			ok = await b._join(CID)
-		"sleep":
-			for _n in 3:
-				ok = ok or await b._sleep()
-	b.v = null
-	b.life = null
-	b.free()
-	return ok
+			return await _join(CID)
+	for _n in 3:
+		if await _sleep():
+			return true
+	return false
 
 
 ## The aimed blow (head of this file). True when he is dead by it and the band has seen it.
@@ -152,8 +114,8 @@ func _kill_alden() -> bool:
 
 
 func _written() -> String:
-	var nf := v.session.notice_feed
-	return str(nf.get_journal(v.local_slot)) + str(nf.get_notice_board(v.local_slot, _homes().hub_settlement_id()))
+	var bodies := (v.session.surfaces.player_state(v.local_slot).get("journal", []) as Array).map(func(e: Dictionary) -> String: return String(e["body"]))
+	return "\n".join(PackedStringArray(bodies))
 
 
 func _run() -> void:
@@ -231,12 +193,12 @@ func _run() -> void:
 	await _load()
 	ValleyWarBand.of(v).estate_fn = fn
 
-	await _crag()
+	await _at_the_crag()
 	await _claim_and_live()
 	await _end(j, base)
 
 
-func _crag() -> void:
+func _at_the_crag() -> void:
 	var enc := v.combat_encounters
 	var slot := v.local_slot
 	var home: Vector3 = enc._bandit_home
@@ -259,10 +221,12 @@ func _crag() -> void:
 	var told := door.last_text
 	door.last_text = ""
 	await _frames(60)
+	var again := door.last_text
 	_gate("HE6", fought and at >= 0.0 and at < 30.0 and dead and told.contains("left you a house: Alden's Cottage") and told.contains("north-east")
-		and door.last_text == "" and not before.contains("has left you Alden's Cottage") and _written().contains("has left you Alden's Cottage"),
+		and door.last_text == "" and not before.contains("left you a house: Alden's Cottage") and _written().contains("left you a house: Alden's Cottage"),
 		"loyal Alden falls at the crag: the player is told what he left and where, once; it is in the journal",
-		"fought=%s %.1f m from the camp | %s" % [fought, at, told])
+		"fought=%s %.1f m from the camp | %s | again '%s' | written before %s, after %s, feed bound %s" % [fought, at, told, again,
+		before.contains("left you a house: Alden's Cottage"), _written().contains("left you a house: Alden's Cottage"), _homes().deeds_book().notice_feed == v.session.notice_feed])
 	for _i in 4:
 		v.player_actor.vitals.hp = v.player_actor.vitals.max_hp
 		await process_frame
