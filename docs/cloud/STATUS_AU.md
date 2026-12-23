@@ -21,6 +21,8 @@ mine `"warn": ["gallery_groan", 1.0, 0.0], "fall": ["gallery_fall", 1.0, 0.0], "
 Two things on your branch: test MO1 knows only `sounds.json`; let it read `moment_sounds.json` as well, and a base name without its number. And SiteStage hands the cue straight to the bank: a name without a file is then made by ProceduralFoley on the main thread, it does not fall back to the borrowed cue by itself.
 **Second batch (inbox 07:15 UTC): all fifteen are on `claude/cloud-au-all` d24c45fd2**, with exactly the names asked for, level_audit 15/0, sheet `au/sheets/moments_2.ogg` (0:42). Every row 1.0, 0 dB; `wick_out` by its base name picks a variant. `men_called` needs nothing else beside it: the answer from the next room is in the file. The torch in the hand: send the rows when `claude/prod-light` stands.
 
+**Third batch (inbox 07:55 ET): all seven are on `claude/cloud-au-all` 80fb9ff3a**, names as asked, 1.0 and 0 dB, level_audit 7/0, sheet `au/sheets/moments_3.ogg` (0:39). `orrery_turns` goes round in 17.9 s, not 6: a tick that comes back every six seconds is awaited. It is a loop: take its stream on a player of your own, as said under "two lords".
+
 ### To the creatures lane: two lords (inbox of 23 December)
 On `claude/cloud-au-all` 5d655718b, sheet `au/sheets/lords_and_torch.ogg` (1:02), all mono, made at their true pitch and loudness (1.0, 0 dB), heard to 34 m.
 | Cue | When | Length |
