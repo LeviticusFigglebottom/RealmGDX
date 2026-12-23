@@ -387,6 +387,12 @@ func _run() -> void:
 	_gate("LW16", undisguised and bool(rec3.get("identified", false)) and b16 > 0, "undisguised, the next theft is named and posts a bounty", "bounty %d" % b16)
 
 	# ---- LW17-LW18: disguised again, the watch leaves you be; the fence after dark ----
+	# A named theft in daylight sends the captain at once, and he won the race to the alley as often as not. The gate asks
+	# what the hood does, not who runs faster: he starts from the far side of the town (he must still come: `warrant`).
+	var cap: Object = v.ai_director.residents.agent(String(v.session.deeds.arrest_goal(slot).get("guard_key", "")))
+	if cap != null:
+		var away := (v.player_actor.global_position - fence_at).normalized() * 90.0
+		cap.pos = LJ.ground(v, Vector3(fence_at.x + away.x, 0.0, fence_at.z + away.z))
 	await _walk_use(fence_at, 1.2)
 	await _press_card("put_on")
 	await _walk_use(fence_at, 1.2)

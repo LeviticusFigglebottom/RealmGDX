@@ -346,11 +346,15 @@ func open_stall(keeper: int, notice: Dictionary = {}) -> Dictionary:
 	var deals: Array = []
 	for g2: String in line:
 		deals.append(ValleySurfaces.display_name(StringName(g2)).to_lower())
+	# A dearth is spoken of where it is paid for (a world may open in one).
+	var dearth := ""
+	if not barter and int((sf.market.price_mult_bp as Dictionary).get(&"grain", 0)) >= int(stall_cfg().get("grain_dear_at_bp", 25000)):
+		dearth = "\n" + String(stall_cfg().get("grain_dear", "")) % dl.store.first_name(keeper)
 	var facts: Array = [{"k": SettlementServices.word("fact_purse"), "v": SettlementServices.word("money") % sf.coin_of(player_slot)},
 		{"k": SettlementServices.word("fact_stall_purse"), "v": SettlementServices.word("money") % int(sf.market.merchant_coin)}]
 	var spec := {"title": ThemeData.word("stall.title", "%s's Stall") % dl.store.first_name(keeper), "subtitle": ThemeData.word("stall.place", "The market square"),
 		"body": ThemeData.word("stall.body", "%s is busy with another customer. Coin and wares sit within easy reach.") % nm
-			+ "\n" + String(stall_cfg().get("deals_in", "Deals in %s.")) % ", ".join(deals),
+			+ "\n" + String(stall_cfg().get("deals_in", "Deals in %s.")) % ", ".join(deals) + dearth,
 		"facts": facts, "choices": choices, "show_hints": true, "realm_material": "forge_iron"}
 	if not notice.is_empty():
 		spec["notice"] = notice

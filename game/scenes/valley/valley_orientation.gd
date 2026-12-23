@@ -797,7 +797,7 @@ func talk_lines(speaker_key: String, npc: int = 0) -> Array:
 	if l == null or not l.is_active(slot):
 		return []
 	var out: Array = []
-	for t: Variant in LineT.talk_lines(speaker_key, l.current_step_id(slot), l.flavour(slot)):
+	for t: Variant in LineT.talk_lines(speaker_key, l.current_step_id(slot), l.words_key(slot, l.current_step_id(slot))):
 		out.append({"who": npc, "text": String(t), "kind": "orientation"})
 	return out
 
@@ -1044,7 +1044,7 @@ func _on_step_completed(p_slot: int, step_id: String) -> void:
 		_offer_stable(false)
 	if step_id == "yard":
 		_yard_arms(false)
-	_toast(LineT.step_text(step_id, "done", l.flavour(slot) if l != null else "blade"))
+	_toast(l.done_words(slot, step_id) if l != null else LineT.step_text(step_id, "done", "blade"))
 
 
 func _on_step_started(p_slot: int, step_id: String) -> void:
