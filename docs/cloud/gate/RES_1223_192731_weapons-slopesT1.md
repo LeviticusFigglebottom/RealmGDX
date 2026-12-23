@@ -1,4 +1,4 @@
-# Result 1223_192731_weapons-slopesT1 (part, 1 to come, 19:46 UTC, by GT8)
+# Result 1223_192731_weapons-slopesT1 (final, 19:52 UTC, by GT8)
 - branch: claude/prod-slopes-tents@d898fbfb; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -7,6 +7,7 @@
 | test_every_script_loads | 0 | 172 | 0 | 0 |
 | test_nature | 0 | 144 | 0 | 0 |
 | test_prop_solids | 0 | 53 | 0 | 0 |
+| test_sellsword_muster_journey | 0 | 488 | 0 | 1 |
 | test_tree_stock | 0 | 124 | 0 | 0 |
 | test_walk_round_live | 0 | 197 | 0 | 1 |
 | test_walked_siege_journey | 0 | 181 | 0 | 1 |
@@ -27,6 +28,11 @@ SUMMARY PASS
 **test_prop_solids** (rc=0, 53 s)
 ```
 == test_prop_solids: 87 passed, 0 failed ==
+```
+
+**test_sellsword_muster_journey** (rc=0, 488 s)
+```
+SUMMARY 34/34
 ```
 
 **test_tree_stock** (rc=0, 124 s)
