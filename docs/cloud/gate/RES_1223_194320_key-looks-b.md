@@ -1,6 +1,8 @@
-# Result 1223_194320_key-looks-b (part, 4 to come, by GT6)
+# Result 1223_194320_key-looks-b (part, 3 to come, by GT6)
 - branch: claude/prod-key-looks @ b86fa50b; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **18 pass, 4 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 31
+- **18 pass, 4 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 31
+
+1 name(s) not on the branch, not run.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
@@ -26,6 +28,7 @@
 | test_m_deeds_live | b86fa50b | **FAIL** rc=1 | 108 | 3.4 | 0 |
 | test_pad_pages | b86fa50b | pass | 106 | 3.3 | 0 |
 | test_valley_deeds_live | b86fa50b | **FAIL** rc=1 | 90 | 3.3 | 0 |
+| test_first_morning | b86fa50b | **NOT RUN** | 0 |  | 0 |
 
 **test_valley_mounts** @ b86fa50b (rc=1, 221 s)
 ```
@@ -49,4 +52,9 @@ TEST m_deeds_live FAIL (28 checks, 2 failed)
 ```
 CHECK FAIL the card closes on the deed 
 TEST valley_deeds_live FAIL (18 checks, 1 failed)
+```
+
+**test_first_morning** @ b86fa50b (rc=-2, 0 s)
+```
+no such suite on this commit
 ```
