@@ -531,10 +531,12 @@ void generate_world(World& w) {
         for (int g = 0; g < NUM_GOODS; ++g) s.land[g] = s.workers[g] * 13 / 10 + (g >= GOOD_TOOL && g != GOOD_CLOTH ? 4 : 8);
         // living: the fields that fed the old shares are still there to be broken by later generations.
         if (P.economy_living) { u32 all = 0; for (int g = 0; g < NUM_GOODS; ++g) all += s.workers[g]; s.land[GOOD_STAPLE] = std::max(s.land[GOOD_STAPLE], all * 8 / 10 + 8);
-            // world.wilderness_share: what is left wild round a town is neither ploughed, grazed nor cut (0.35 is ordinary).
+            // Nor were the woods felled to the last tree at the founding: a town twice the size still finds its timber.
+            s.land[GOOD_FUEL] = std::max(s.land[GOOD_FUEL], all * 3 / 10 + 8);
+            // world.wilderness_share: what is left wild round a town is neither ploughed nor grazed (0.35 is ordinary).
             if (P.wilderness != FXR(35, 100)) {
                 const fx open = fx_clamp(fx_add(fx_sub(FX_ONE, P.wilderness), FXR(35, 100)), F(1, 4), F(135, 100));
-                for (int g : {(int)GOOD_STAPLE, (int)GOOD_FARE, (int)GOOD_FUEL}) s.land[g] = (u32)fx_floor(fx_mul(fx_from_int((i32)s.land[g]), open)) + 4;
+                for (int g : {(int)GOOD_STAPLE, (int)GOOD_FARE}) s.land[g] = (u32)fx_floor(fx_mul(fx_from_int((i32)s.land[g]), open)) + 4;
             }
         }
         fxl pl = fxl_from_int(s.population);
