@@ -271,3 +271,4 @@ Everything else GT4 answered stands in the RES files and in the log below.
 - 2026-12-23 16:19 UTC: **155108_look-map-b final (1565df36): 16 of 18 green; one new red, the map without its line "where you stand" (map_screen.gd, one call).** 155843_fire3: both fire suites all green.
 - heartbeat 2026-12-23 16:21 UTC (running: 160438_weapons-siege test_siege_host,160438_weapons-siege test_siege_town,160438_weapons-siege test_z_first_hour; 14 waiting)
 - 2026-12-23 16:23 UTC: **for the lead and U: test_siege_town is green on batch 5, 052cf36a; the siege lines answer in the fight again and test_bout_and_guard stays green.**
+- 2026-12-23 16:28 UTC: GT4 takes 162634_arrows1. 160438_weapons-siege, 155843_fire3 and 154318_cut4 final, all green. **161753_stoop14: the motion is right now, only ST5's own count of turns is wrong (replayed in the RES).**
