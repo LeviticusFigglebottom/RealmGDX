@@ -479,6 +479,33 @@ func is_spouse(slot: int, npc: int) -> bool:
 	return npc != 0 and int((state(slot).get("spouse", {}) as Dictionary).get("npc_id", 0)) == npc
 
 
+## Planted fault for the tests: nobody asks whose child the heir is (QA ROWS_3: "Court Orin", his own parent).
+static var planted_kin_blind := false
+
+
+## Kin of the slot's hero: his parents, his children, whoever was wed to the one whose road he took up, and the parents'
+## own kin (an uncle, a cousin).
+func is_kin(slot: int, npc: int) -> bool:
+	var store: Object = _store()
+	var pid := _player_person(slot)
+	if store == null or pid == 0 or npc == 0 or npc == pid or planted_kin_blind:
+		return false
+	var near := E.B_KIN | (0 if is_spouse(slot, npc) else E.B_SPOUSE)     # a saved journey from before knows the parent only as the old spouse
+	if ((int(store.call(&"bonds", npc, pid)) | int(store.call(&"bonds", pid, npc))) & near) != 0:
+		return true
+	for r_v: Variant in (store.call(&"relationships", pid) as Array):
+		var r := r_v as Dictionary
+		var other := int(r.get("to", r.get("id", 0)))
+		if (int(r.get("bonds", 0)) & E.B_KIN) != 0 and other != 0 and (int(store.call(&"bonds", npc, other)) & E.B_KIN) != 0:
+			return true
+	return false
+
+
+## Whether child `c` is old enough for the road to be handed to it by choice (`children.grown_after_days`).
+func is_grown(c: Dictionary) -> bool:
+	return day() - int(c.get("born_day", -999999)) >= int(sec("children").get("grown_after_days", 20))
+
+
 ## Whether `npc` may be courted by `slot`: {"ok", "why"}. Grown, not wed to another, not set against the player,
 ## and the player not already wed.
 func court_status(slot: int, npc: int) -> Dictionary:
@@ -492,6 +519,8 @@ func court_status(slot: int, npc: int) -> Dictionary:
 	var key := _npc_key(npc)
 	if key in (c.get("skip_keys", []) as Array) or key.begins_with("family_"):
 		return {"ok": false, "why": "skip"}
+	if is_kin(slot, npc):
+		return {"ok": false, "why": "kin"}
 	var p: Dictionary = store.call(&"person", npc)
 	if p.is_empty() or not (String(p.get("age_band", "adult")) in (c.get("ages", ["adult"]) as Array)):
 		return {"ok": false, "why": "age"}
@@ -644,7 +673,7 @@ func _household_menu(slot: int) -> Array:
 		if String(c["heir_id"]) != String(st.get("designated_heir_id", "")):
 			m.append({"id": "family:heir:" + String(c["heir_id"]), "label": word("household_heir") % String(c["given_name"])})
 	var h := heir_of(slot)
-	if not h.is_empty():
+	if not h.is_empty() and is_grown(h):
 		m.append({"id": "family:retire", "label": word("household_retire") % String(h["given_name"])})
 	m.append({"id": "family:back", "label": word("court_back")})
 	m.append({"id": "farewell", "label": "Farewell"})
@@ -695,6 +724,8 @@ func talk_choice(talk: ResidentTalk, choice: String) -> Dictionary:
 		var h := heir_of(slot)
 		if h.is_empty():
 			return _resp(talk, npc, [word("retire_not_ready")], _household_menu(slot))
+		if not is_grown(h):
+			return _resp(talk, npc, [word("retire_small") % String(h["given_name"])], _household_menu(slot))
 		var line := word("retire_line") % String(h["given_name"])
 		var res := hand_on(slot, "retirement")
 		var out := _resp(talk, npc, [line], [{"id": "farewell", "label": "Farewell"}], "succeeded" if bool(res.get("ok", false)) else "")
@@ -786,7 +817,10 @@ func household_line(slot: int) -> String:
 		var c := c_v as Dictionary
 		var heir := String(c["heir_id"]) == String(st.get("designated_heir_id", ""))
 		names.append(String(c["given_name"]) + (" (heir)" if heir else ""))
-	return word("household_none") if names.is_empty() else word("household_line") % ", ".join(names)
+	if names.is_empty():
+		return word("household_none")
+	var h := heir_of(slot)
+	return word("household_line") % ", ".join(names) + ("" if is_grown(h) else " " + word("retire_small") % String(h["given_name"]))
 
 
 ## The betrothed suitor of `slot` ({} none): accepted a proposal, not yet wed.
@@ -870,6 +904,15 @@ func hand_on(slot: int, cause: String) -> Dictionary:
 		names[pid] = {"name": heir_full, "first": String(st.get("given_name", ""))}
 		(store.get(&"persons") as Dictionary)[pid]["spouse"] = 0
 		(store.get(&"persons") as Dictionary)[pid]["parent"] = parent_id
+		# The one wed to the parent is the heir's own mother or father now: kin, and no longer his spouse.
+		var other := int((before.get("spouse", {}) as Dictionary).get("npc_id", 0))
+		if other != 0 and (store.get(&"persons") as Dictionary).has(other):
+			for pair: Array in [[other, pid], [pid, other]]:
+				var old: Dictionary = store.call(&"rel", int(pair[0]), int(pair[1]))
+				store.call(&"set_rel", int(pair[0]), int(pair[1]), int(old.get("opinion", 0)), int(old.get("familiarity", 0)),
+					(int(old.get("bonds", 0)) & ~E.B_SPOUSE) | E.B_KIN)
+			(store.get(&"persons") as Dictionary)[other]["spouse"] = 0 if cause == "permadeath" else parent_id
+			store.call(&"_touch", "persons", other)
 		store.call(&"_touch", "persons", pid)
 	_notice(slot, "event.Remembrance", word("notice_remember") % [parent, heir_full])
 	_toast(word("toast_heir") % [heir_full, parent])
