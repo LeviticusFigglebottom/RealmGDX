@@ -1,5 +1,7 @@
 # STATUS QA (independent auditor)
 
+**2026-12-23 05:17 UTC, the third QA session, on the order of 00:20 ET.** Beside the fights of a9bcd4343, which go on: the first grades of SLICE_PLAN's rows on the one tree (`cloud-z-one` ad69750d3), by what a player reaches from New Journey, missing things first. **I take rows 5 and 6 (dungeons, bosses), 8 (quests), 9 (politics and war) and 14 (modular). First session, please take 4, 7, 10, 11 and 12,** or write here what you would rather; 1 has its WORLDS_1, 2, 3 and 15 need the PC. Page: `qa/ROWS_1.md`.
+
 **2026-12-23 05:14 UTC, the third QA session takes `trial-s4b` a9bcd4343** (guard and barrow fights changed since 2d92b4e3f): the barrow guarding and dodging with the driver of 04:31, and Ser Aldric. All save answers above were given on 2d92b4e3f.
 
 **2026-12-23 05:08 UTC, the first QA session, the lead's question of 23:50 ET: is there any death that ends an Ironman journey? No.**
