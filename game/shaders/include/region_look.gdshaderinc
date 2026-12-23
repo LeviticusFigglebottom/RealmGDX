@@ -163,9 +163,12 @@ vec3 lk_slot(int s, int ms, int face, vec3 wp, float steep, out float white) {
 		c.rgb = mix(c.rgb, pd.rgb, smoothstep(0.38, 0.14, m2) * 0.45);
 	}
 	vec3 col = c.rgb * (1.0 + (m2 - 0.5) * pb.y);
-	if (c.a > 1.5 && pb.w > 0.5) {
-		// It lies in drifts, with a frayed rim.
-		float f = smoothstep(-0.018, 0.018, lk_snow_much(s, wp.y, steep) * 1.3 - 0.15 - lk_drift(wp.xz) + (lk_n(wp.xz * 1.3) - 0.5) * 0.16 + (lk_n(wp.xz * 5.0) - 0.5) * 0.08 + (lk_n(wp.xz * 14.0) - 0.5) * 0.05);
+	bool road = mat == 4 || mat == 5;                       // a way takes snow where its verge does
+	if ((road ? lk_pal(s, 24).a : c.a) > 1.5 && pb.w > 0.5) {
+		// It lies in drifts, with a frayed rim. Feet and wheels wear it: a little on the verge, more on the way, most in the ruts
+		// (RegionBiomeLook.TRODDEN). The one drift runs over all three, else the snow stood on their cells in hard white planks.
+		float trodden = mat == 6 ? 0.3 : (mat == 4 ? 0.5 : (mat == 5 ? 0.75 : 0.0));
+		float f = smoothstep(-0.018, 0.018, (lk_snow_much(s, wp.y, steep) - trodden) * 1.3 - 0.15 - lk_drift(wp.xz) + (lk_n(wp.xz * 1.3) - 0.5) * 0.16 + (lk_n(wp.xz * 5.0) - 0.5) * 0.08 + (lk_n(wp.xz * 14.0) - 0.5) * 0.05);
 		col = mix(col, lk_pal(s, 145).rgb * (0.94 + 0.02 * float(3 - (ms - mat * 4))), f);
 		white = f;
 	}

@@ -410,9 +410,13 @@ static func drift_at(x: float, z: float) -> float:
 		+ 0.11 * sin((x + z) * 0.33 + 1.3 * sin(x * 0.21 - z * 0.17))
 
 
-func _snow_lies(s: int, x: float, y: float, z: float, pa: Color) -> float:
+## How much of the snow feet and wheels wear away, by material (lk_slot in region_look.gdshaderinc).
+const TRODDEN := {F.Mat.VERGE: 0.3, F.Mat.DIRT: 0.5, F.Mat.RUT: 0.75}
+
+
+func _snow_lies(s: int, x: float, y: float, z: float, pa: Color, trodden := 0.0) -> float:
 	var how := _pc(s, C_SNOW_HOW)
-	var much := lerpf(how.r, how.g, smoothstep(pa.r - pa.g, pa.r + pa.g, y))
+	var much := lerpf(how.r, how.g, smoothstep(pa.r - pa.g, pa.r + pa.g, y)) - trodden
 	return smoothstep(-0.05, 0.05, much * 1.3 - 0.15 - drift_at(x, z))
 
 
@@ -426,14 +430,17 @@ func snow_at(x: float, y: float, z: float, ms: int) -> float:
 	var fx := g.x - float(i0)
 	var fz := g.y - float(j0)
 	var out := 0.0
+	var mat := ms / 4
+	var trodden: float = TRODDEN.get(mat, 0.0)
+	var told := F.Mat.VERGE * 4 if mat == F.Mat.DIRT or mat == F.Mat.RUT else ms
 	for c4 in 4:
 		var tx := _texel(i0 + (c4 & 1), j0 + (c4 >> 1))
 		var wgt := (fx if (c4 & 1) else 1.0 - fx) * (fz if (c4 >> 1) else 1.0 - fz) * (1.0 - float(tx[3]))
 		for side in 2:
 			var s := int(tx[side])
-			if _pc(s, ms).a > 1.5 and _pc(s, C_PARAM_B).a > 0.5:
+			if _pc(s, told).a > 1.5 and _pc(s, C_PARAM_B).a > 0.5:
 				var pa := _pc(s, C_PARAM_A)
-				out += wgt * (float(tx[2]) if side == 1 else 1.0 - float(tx[2])) * _snow_lies(s, x, y, z, pa)
+				out += wgt * (float(tx[2]) if side == 1 else 1.0 - float(tx[2])) * _snow_lies(s, x, y, z, pa, trodden)
 	return clampf(out, 0.0, 1.0)
 
 
