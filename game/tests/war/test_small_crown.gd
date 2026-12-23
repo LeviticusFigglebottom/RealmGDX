@@ -19,9 +19,35 @@ func _run() -> void:
 	if only == "formed":
 		_done()
 		return
-	await _journey_league("small_crown_call", 6, "shattered_provinces")         # one he must call himself
+	var sd := _seed_to_call("shattered_provinces")                               # one he must call himself
+	print("  the world: shattered_provinces, seed %d" % sd)
+	await _journey_league("small_crown_call", sd, "shattered_provinces")
 	_ok("CALL", "in the second world the league was not there: it was called by the click", _called)
 	_done()
+
+
+## The first seed whose beset crown is at peace and would have two realms or more answer his call against a neighbour. The world is
+## grown as New Journey grows it, so a change in the history moves the seed and not the test. 0: none in twenty.
+func _seed_to_call(preset: String) -> int:
+	for sd in range(1, 21):
+		var m := M6SchemaConfig.new()
+		m.load_all()
+		m.apply_preset(preset)
+		m.active_seed = sd
+		m.set_knob("politics.war_levy_floor_share", 0.1)
+		var ch: Object = ClassDB.instantiate("Chronicle")
+		ch.call(&"set_threads", 2)
+		ch.call(&"create_with", DataRoot.preset_path(preset), sd, DataRoot.schema_path(), m.build_chronicle_sets())
+		ch.call(&"run_years", load("res://core/journey_knobs.gd").prologue_years(m))
+		for r: Dictionary in CrownPicker.pick(ch).rows:
+			var at_peace := (ch.call(&"get_realms") as Array).any(func(q: Dictionary) -> bool: return int(q.leader) == int(r.ruler) and int(q.wars) == 0)
+			if String(r.id) != "beset" or not at_peace:
+				continue
+			var rows: Array = ch.call(&"war_targets", int(r.ruler))
+			rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.enemy_levy) > int(b.enemy_levy))
+			if not rows.is_empty() and String(rows[0].league_reason) == "ok" and (rows[0].league_would as Array).size() >= 2:
+				return sd
+	return 0
 
 
 func _done() -> void:

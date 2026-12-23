@@ -109,7 +109,7 @@ func _journey() -> void:
 
 ## A small crown and its great neighbour: the seasons go by (SETUP: by the Chronicle) until an embassy stands at his court.
 func _journey_embassy() -> void:
-	if not await _boot("embassy", "beset", 6, "shattered_provinces"):
+	if not await _boot("embassy", "beset"):
 		_ok("EMBASSY", "New Journey boots the valley", false)
 		return
 	var desk := v.session.directive_desk()
