@@ -1,0 +1,5 @@
+# Request 1223_021203_perf-save
+- lane: perf-save
+- branch: claude/prod-perf-savecopy
+- commit: 66e1645d38d657ca838b006c3055fed85ea2f75b
+- suites: test_save_behind_play test_valley_save_behind_play test_save_released_formats test_save_memory test_save_scale_recovery_and_migration test_health_and_minute test_home_land test_quests_integrated test_orientation_save_and_multislot test_notables_integrated test_m9_magic_combat_integrated test_weather_climate_integrated test_maritime_shipping_integrated test_shipyards_armada_integrated test_journey_card test_continue_there
