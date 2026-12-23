@@ -60,13 +60,18 @@ about 11 of 30 nights (the watch, mostly), beside the arterial roads on 17 or 18
 - `test_n_waking_unit`: the rate on ten worlds of 400 nights (mean 0.099), 500 first nights, 4000 nights without two in a
   row, 2000 without a stranger, the road's own model, the hours, the hiding chance, the mending, the save (13 broken
   records refused), the words. Plants `first`, `row`, `stranger`, `mend`.
-- `test_n_waking_e2e` from New Journey by keys and cards: whole first night, a paid night, hidden, found, Esc, talk, food,
+- `test_n_waking_e2e` from New Journey by keys and cards: whole first night, a paid night at the Flagon, hidden, found, Esc, talk, food,
   toll, a fight with the band won, travellers robbed, on until 07:00, up; F5 and F9 with the card open (band and
   road) and in the fight; the sky, the Chronicle and the road's day compared at every step. The chance is 1 there; the
   rate is the unit test's. Plants by `N_WAKING_PLANT`: first, row, stranger, sky, mend, day, stands.
 - By code in the e2e: the day's wounds, health during the fight.
 
-RESULTS
+Results (2026-12-23, 0 SCRIPT ERROR in all): `test_n_waking_unit` 23/23, `test_n_waking_e2e` 48/48 (about 6 min; 31 nights).
+Plants red in the e2e: first WK01; stranger WK10 (who stands there is not on the road); sky WK02, WK03 and more; mend WK02,
+WK05; row WK06; day WK03, WK14; stands WK14. Neighbours: `test_n_time_e2e` 13/13, `test_n_battle_rest_e2e` 8/8,
+`test_n_home_e2e` 60/60, `test_n_needs_e2e` 16/16, `test_n_weave_e2e` 51/51, `test_road_life_journey` 23/23,
+`test_wayside_journey` 25/25, `test_toll_takers_strike` 5/5. `test_n_cards_e2e` 42/43: CD03 wants the rod's old words
+("Cast a line"), changed by the angling part (c668fdf8d); not this part's.
 
 ## Shared files touched (function-scoped)
 
