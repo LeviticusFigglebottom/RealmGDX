@@ -945,7 +945,7 @@ func make_camp(lv: Node) -> Dictionary:
 	if not warmed.is_empty():
 		_say(lv, slot, "", "", "camp", _line("camp.nudge") % ", ".join(warmed), null)
 	last_camp = {"ok": true, "tick_before": t0, "minute_before": minute0, "banter": banter.get("banter", {}), "rest": rest, "fire": fp}
-	heart.done(lv, slot, "Camp", "")
+	heart.did(lv, slot, "Camp", "")
 	last_camp["slept"] = ValleyOrientation.sleep_until_morning(lv, _camp_morning.bind(lv, last_camp))
 	return last_camp
 
@@ -1165,7 +1165,7 @@ func _on_deed(rec: Dictionary) -> void:
 	if cp.get_party(slot).is_empty():
 		return
 	heart.saw(lv, slot, rec)
-	heart.done(lv, slot, String(rec.get("kind", "")), String(rec.get("subkind", "")))
+	heart.did(lv, slot, String(rec.get("kind", "")), String(rec.get("subkind", "")))
 	var ck := String(rec.get("chronicle", ""))
 	if ck in CHRONICLE_JUDGED and bool(rec.get("chronicle_ok", false)):
 		return

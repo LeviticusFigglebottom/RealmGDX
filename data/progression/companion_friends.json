@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "doc": "Cloud X friends (docs/cloud/x/companions.md, ledger P17 to P19): asking a resident along (ValleyFriends), what a companion asks and how a wronged one turns (ValleyCompanionHeart). ask: line_pm is the opinion (-1000 to 1000) from which the question may be put; free_pm / free_loyal_pm the opinion from which they come for nothing (the second for the loyal); wage: coppers a day by group, shifted by greed, held in wage_min..wage_max; days they stay; away_max how many of the town may be gone at once, one of each group. fear_bold, content_ambition, honest: the trait from which that reason is theirs. people: key -> group, weapon family, who has the post meanwhile (minded: one of the other stalls takes it). keepers: posts the town never lends, with their own words. A trade's perk with at_once is felt from the first day. wishes: what a companion may ask: poles (trait and its least strength; [] anybody), deeds as in companion_life.json terms, plus Camp and Lesson. grudge: wrongs to the first sign, approval at which it shows, hours of warning after the second sign, share and cap of the purse, what mending costs. Braces: {name} {first} the speaker, {post}, {wage}, {days}, {minder}, {other} another companion, {coin}, {what}, {left}. Every pool goes through LineMemory.",
+ "doc": "Cloud X friends (docs/cloud/x/companions.md, ledger P17 to P19): asking a resident along (ValleyFriends), what a companion asks and how a wronged one turns (ValleyCompanionHeart). ask: line_pm is the opinion (-1000 to 1000) from which the question may be put; free_pm / free_loyal_pm the opinion from which they come for nothing (the second for the loyal); wage: coppers a day by group, shifted by greed, held in wage_min..wage_max; days they stay; away_max how many of the town may be gone at once, one of each group. fear_bold, content_ambition, honest: the trait from which that reason is theirs. people: key -> group, weapon family, who has the post meanwhile (minded: one of the other stalls takes it). keepers: posts the town never lends, with their own words. A trade's perk with at_once is felt from the first day. wishes: what a companion may ask: poles (trait and its least strength; [] anybody), wants as the deeds of companion_life.json terms, and Camp and Lesson, which are none. grudge: wrongs to the first sign, approval at which it shows, hours of warning after the second sign, share and cap of the purse, what mending costs. Braces: {name} {first} the speaker, {post}, {wage}, {days}, {minder}, {other} another companion, {coin}, {what}, {left}. Every pool goes through LineMemory.",
  "ask": {
   "line_pm": 150,
   "free_pm": 450,
@@ -293,7 +293,7 @@
     "generous": 40,
     "pious": 50
    },
-   "deeds": [
+   "wants": [
     "Gift"
    ],
    "days": 3,
@@ -311,7 +311,7 @@
     "bold": 45,
     "loyal": 60
    },
-   "deeds": [
+   "wants": [
     "Kill:bandit"
    ],
    "needs": "bandit",
@@ -327,7 +327,7 @@
   {
    "id": "fire",
    "poles": {},
-   "deeds": [
+   "wants": [
     "Camp"
    ],
    "days": 3,
@@ -345,7 +345,7 @@
     "greedy": 45,
     "deceitful": 45
    },
-   "deeds": [
+   "wants": [
     "Theft",
     "Pickpocket"
    ],
@@ -365,7 +365,7 @@
     "ambitious": 45,
     "hot": 40
    },
-   "deeds": [
+   "wants": [
     "Lesson"
    ],
    "days": 3,

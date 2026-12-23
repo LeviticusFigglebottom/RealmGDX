@@ -31,13 +31,16 @@ var life: ValleyCompanionLife:
 var answers: Array = []
 var _band_id := 0
 
-static var _doc: Dictionary = {}
+## Read once, as the class is loaded, and never written after.
+static var _doc: Dictionary = _read()
+
+
+static func _read() -> Dictionary:
+	var d: Variant = DataRoot.load_json(DATA)
+	return d if d is Dictionary else {}
 
 
 static func doc() -> Dictionary:
-	if _doc.is_empty():
-		var d: Variant = DataRoot.load_json(DATA)
-		_doc = d if d is Dictionary else {}
 	return _doc
 
 

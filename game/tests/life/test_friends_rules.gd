@@ -106,7 +106,7 @@ func _run() -> void:
 	var known := ["{name}", "{first}", "{post}", "{wage}", "{days}", "{minder}", "{other}", "{coin}", "{what}", "{left}", "{dead}", "{short}"]
 	var mouths := {}
 	for p: String in pools:
-		if p.ends_with(".deeds"):
+		if p.ends_with(".wants"):
 			continue
 		var lines: Array = pools[p]
 		if lines.size() < (3 if p.begins_with(".keepers") else 4):

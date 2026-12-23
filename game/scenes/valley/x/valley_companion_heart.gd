@@ -187,7 +187,7 @@ func _mind_wish(lv: Node, cp: CompanionParty, slot: int, day: int) -> void:
 		return
 	if life.lessons_taken(lv, slot) > int(w.get("lessons", 0)):
 		w["lessons"] = life.lessons_taken(lv, slot)
-		done(lv, slot, "Lesson", "")
+		did(lv, slot, "Lesson", "")
 		return
 	if day <= int(w["due"]):
 		return
@@ -204,10 +204,10 @@ func _mind_wish(lv: Node, cp: CompanionParty, slot: int, day: int) -> void:
 
 
 ## Something he did (a ValleyDeeds record's kind, or "Camp", "Lesson"): is it what was asked of him?
-func done(lv: Node, slot: int, kind: String, sub: String) -> void:
+func did(lv: Node, slot: int, kind: String, sub: String) -> void:
 	var cp := life.party(lv)
 	var w := wish(cp, slot)
-	if w.is_empty() or planted_deaf or not deed_fits(wish_row(String(w["id"])).get("deeds", []), kind, sub):
+	if w.is_empty() or planted_deaf or not deed_fits(wish_row(String(w["id"])).get("wants", []), kind, sub):
 		return
 	var cid := String(w["cid"])
 	var m := cp.get_companion(slot, cid)

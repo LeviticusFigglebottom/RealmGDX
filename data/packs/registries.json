@@ -3343,7 +3343,7 @@
      "required": [
       "id",
       "poles",
-      "deeds",
+      "wants",
       "ask"
      ]
     }

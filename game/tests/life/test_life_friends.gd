@@ -298,7 +298,7 @@ func _live() -> void:
 	# ---- FA6 ----
 	var a6 := _app(who)
 	ValleyCompanionHeart.planted_deaf = true
-	h.done(v, slot, String((ValleyCompanionHeart.wish_row(String(w["id"]))["deeds"] as Array)[0]).get_slice(":", 0), "bandit")
+	h.did(v, slot, String((ValleyCompanionHeart.wish_row(String(w["id"]))["wants"] as Array)[0]).get_slice(":", 0), "bandit")
 	var deaf := not h.wish(_cp(), slot).is_empty()
 	ValleyCompanionHeart.planted_deaf = false
 	var n6 := _life().spoken.size()
