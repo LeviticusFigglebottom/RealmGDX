@@ -9,12 +9,14 @@ extends SceneTree
 ##           the next drum with two men beside him who answer the shout.
 ##   FIELD   the same war: he runs from the line while it fights: struck off as a deserter, the watch has a charge on him,
 ##           the realm's regard falls; the drum and the pay stop; he goes back into the ranks and serves what he owes.
+##   MISS    the first war again: he does not answer the drum: a fine out of his pay and a mark; the next drum's card says
+##           what a second time is; he stays away again: struck off.
 ##   PEACE   "The Open World" (the default world, no war): the garrison honestly said; the roll and the pay; a drum never
 ##           beats; a term served to its end: the discharge, the sum on top, the regard.
 ##   WALK    the default world: walks out at the post, after the card named the price; wanted; F5/F9 as a deserter; pays
 ##           the fine: struck clean, the watch's charge gone, the coin in the realm's treasury; may sign again.
 ##   ABSENT  the default world: never answers the roll; warned; struck off without a word at the post.
-## U_ENLIST_ONLY=serve|field|peace|walk|absent runs one. U_ENLIST_SEED sets another world seed for serve and field.
+## U_ENLIST_ONLY=serve|field|miss|peace|walk|absent runs one. U_ENLIST_SEED sets another world seed for serve and field.
 ##   godot --headless --path game --script res://tests/war/test_enlist_journey.gd
 ## Setup that is not a player act is printed as [SETUP]. Planted faults: docs/cloud/u/ENLIST.md.
 
@@ -52,7 +54,7 @@ func _frames(n: int) -> void:
 func _run() -> void:
 	print("== war for one who rules nothing: enlist, march, be paid, rise, desert, make good ==")
 	var only := OS.get_environment("U_ENLIST_ONLY")
-	for j: String in ["serve", "field", "peace", "walk", "absent"]:
+	for j: String in ["serve", "field", "miss", "peace", "walk", "absent"]:
 		if only == "" or only == j:
 			print("-- %s" % j.to_upper())
 			await call("_journey_" + j)
@@ -208,6 +210,8 @@ func _wait(pred: Callable, cap_h: int, by_the_hour := false) -> int:
 				await _flagon("wait_hour")
 		if v._is_any_modal_open() and not bool(pred.call()):
 			await _close_cards()
+		if OS.get_environment("U_ENLIST_TRACE") != "":
+			print("  .. %s modal '%s' inn '%s' call %s roll %d" % [p.clock(), p.modal_state(), str(ValleyRest.of(v).choice_ids()), str(_st().call), int(_st().roll)])
 		if p.tick() == before:                        # the inn will not have him (a wanted man): he stands about
 			await p.idle(1.0)
 	return (p.tick() - t0) / 60
@@ -484,6 +488,27 @@ func _journey_field() -> void:
 	_ok("STAND", "he stands in the line of a true field; the Chronicle's own hosts take the losses", bool(h.get("ok", false)) and int(h.get("ours", 0)) != 0 and int(st.battles) == 1 and int(st.marks) >= 2, "%s | marks %d" % [str(h).left(500), int(st.marks)])
 	_ok("STAND", "and is paid for it, or told the pay is late", p.purse() > coin0 or bool(st.late), "purse %d -> %d; %s" % [coin0, p.purse(), _card_text().left(400)])
 	await _click("go_on")
+
+
+func _journey_miss() -> void:
+	if await _war_boot("miss", "MISS", WAR_SEED) == 0:
+		return
+	if not _ok("MISS", "the drum", await _await_drum("MISS")):
+		return
+	var regard0 := _regard(int(_st().realm))
+	await _click("call_stay")
+	_ok("MISS", "he stays: a mark against him, told; the realm thinks a little less of him; still on the roll", int(_st().missed) == 1 and String(_st().status) == "serving" and _told("missed").size() == 1
+		and _regard(int(_st().realm)) < regard0 and not ValleyBattle.of(v).is_active(), str(_told("missed")))
+	if not _ok("MISS", "days later, the next drum", await _await_drum("MISS")):
+		return
+	_ok("MISS", "its card says a second time is desertion", _card_text().contains("You have missed one already: this is desertion"), _card_text().left(700))
+	await _click("call_stay")
+	for _i in 120:
+		await _frames(1)
+		if _sv().card_kind() == "notice":
+			break
+	_ok("MISS", "struck off as a deserter, on a card", String(_st().status) == "deserter" and _card_text().contains("Twice the drum beat"), _card_text().left(400))
+	await _close_cards()
 
 
 func _journey_peace() -> void:
