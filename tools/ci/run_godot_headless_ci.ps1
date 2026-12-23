@@ -778,6 +778,9 @@ $godotSuites = @(
     @{ Name = "test_n_wading_e2e"; Script = "res://scenes/valley/n/tests/test_n_wading_e2e.gd" }
     # lane N: a stranger lives a week by one trade (five journeys): it pays, prints no money, does not dry up; an empty market purse fills again (~8 min).
     @{ Name = "test_n_week_e2e"; Script = "res://scenes/valley/n/tests/test_n_week_e2e.gd" }
+    # lane N: a horse's keep and the seasons of the land's trades (rules; lived through from New Journey, ~3 min).
+    @{ Name = "test_n_horse_unit"; Script = "res://scenes/valley/n/tests/test_n_horse_unit.gd" }
+    @{ Name = "test_n_horse_e2e"; Script = "res://scenes/valley/n/tests/test_n_horse_e2e.gd" }
     # lane N: while a battle is open nobody passes the time and no bed is let (~1 min).
     @{ Name = "test_n_battle_rest_e2e"; Script = "res://scenes/valley/n/tests/test_n_battle_rest_e2e.gd" }
     # lane N: the outlying markets' purses and shelves come back by the day and are read back from the save (~10 s).

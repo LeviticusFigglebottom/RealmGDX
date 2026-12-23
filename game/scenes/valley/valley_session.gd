@@ -946,6 +946,8 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 		journey["experience"] = (opts["experience"] as Dictionary).duplicate(true)
 		journey["experience_goods"] = _give_experience_goods(int(join_slots[0]) if not join_slots.is_empty() else 0, String(journey["experience"].get("id", "")))
 
+	if weather_sim != null:      # lane N: the season he chose is the season of the day he arrives
+		weather_sim.begin_at(int(chronicle.call(&"get_tick")))
 	sync_weather_to_world("", _current_chronicle_tick(), false)
 	var req_weather := String(opts.get("weather", "")).strip_edges().to_lower()
 	if req_weather != "" and req_weather != "auto":
@@ -3425,7 +3427,10 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 		weather_sim.world_seed = world_seed
 		sync_weather_to_world("", now_t_ld, false)
 	if not ld_ov.is_empty() and weather_sim != null and weather_sim.has_method(&"apply_knobs"):
-		weather_sim.call(&"apply_knobs", ld_ov)
+		var wk_ov := ld_ov.duplicate()
+		if not _valley_adapter.restored_weather_state.is_empty():
+			wk_ov.erase("time.start_season")      # lane N: the calendar is in the save; asked again it went back to the first season at every Continue
+		weather_sim.call(&"apply_knobs", wk_ov)
 
 	_econ_adapter.clear_staged_load()
 	_valley_adapter.clear_staged_load()

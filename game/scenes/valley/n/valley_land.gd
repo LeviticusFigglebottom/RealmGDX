@@ -454,6 +454,66 @@ func pass_time(minutes: int) -> void:
 
 ## Counts the days that have passed since last time (however the time moved: the clock, sleep, travel, a deed's
 ## days): the places' stocks come back, the glut eases, the pen lays, the creel's spoilt fish are thrown out.
+## The share (bp) of its usual growth a place gives in a season (data `seasons`), and what comes back on day `d`: whole
+## units, the parts carried from day to day so that a season's days add up to its share.
+static func season_bp(kind: String, se: String) -> int:
+	return int(((cfg("seasons").get("regen_bp", {}) as Dictionary).get(kind, {}) as Dictionary).get(se, BP))
+
+
+static func regen_on(kind: String, se: String, d: int) -> int:
+	var a := int(cfg(kind).get("regen_per_day", 0)) * season_bp(kind, se)
+	return ((d + 1) * a) / BP - (d * a) / BP
+
+
+func season_words(kind: String) -> String:
+	var name_s := season().capitalize()
+	var w: Dictionary = cfg("seasons").get("words", {})
+	var bp := season_bp(kind, season())
+	if bp >= int(cfg("seasons").get("good_from", 11500)):
+		return String(w["good"]).format({"season": name_s})
+	return String(w["poor"]).format({"season": name_s}) if bp <= int(cfg("seasons").get("poor_to", 8500)) else name_s
+
+
+## The buyer's answer to "what is worth bringing": what her stalls are full of, what they want, the season and what comes
+## after it. `glut`: Callable(good) -> bp; `price`: Callable(good) -> copper; `days`: to the next season (-1 unknown).
+static func buyer_says(se: String, glut: Callable, price: Callable, days: int) -> String:
+	var w: Dictionary = cfg("seasons").get("words", {})
+	var out: Array[String] = []
+	var worst := ""
+	var best := ""
+	var best_worth := 0
+	# What a day's work brings, by what the season lets its place give (bp): she does not ask for ore by the lump.
+	var gives := {"stone": season_bp("quarry", se), "meat_fish": maxi(season_bp("fishing", se), season_bp("hunt", se)), "grain": BP, "cloth": BP}
+	for g: StringName in LAND_GOODS:
+		var s := String(g)
+		if int(glut.call(s)) >= int(cfg("market").get("notice_at_bp", 1200)) and (worst == "" or int(glut.call(s)) > int(glut.call(worst))):
+			worst = s
+		if gives.has(s) and int(glut.call(s)) <= 0:
+			var worth := int(price.call(s)) * int(gives[s])
+			if worth > best_worth:
+				best = s
+				best_worth = worth
+	if worst != "":
+		out.append(String(w["full"]).format({"good": ValleySurfaces.display_name(StringName(worst))}))
+	if best != "":
+		out.append(String(w["want"]).format({"good": ValleySurfaces.display_name(StringName(best)), "price": int(price.call(best))}))
+	out.append(String((w["now"] as Dictionary).get(se, "")))
+	out.append(String((w["next"] as Dictionary).get(se, "")))
+	if days > 0 and days <= 30:
+		var ss := FarmingFishingSim.SEASONS
+		out.append(String(w["soon"]).format({"next": String(ss[(ss.find(se) + 1) % 4]).capitalize(), "days": VoiceWords.count(days, "day")}))
+	return " ".join(out).replace("\" \"", " ")
+
+
+## Days till the calendar's season turns, -1 where the season stands still.
+func days_to_next_season() -> int:
+	var s := _session()
+	var ws: Variant = s.get(&"weather_sim") if s != null else null
+	if not (ws is WeatherClimateSim) or not (ws as WeatherClimateSim).knob_seasons:
+		return -1
+	return WeatherClimateSim.DAYS_PER_SEASON - posmod(posmod((ws as WeatherClimateSim).day, WeatherClimateSim.DAYS_PER_YEAR), WeatherClimateSim.DAYS_PER_SEASON)
+
+
 func _catch_up() -> void:
 	if shared.is_empty():
 		return
@@ -472,9 +532,10 @@ func _catch_up() -> void:
 
 func _one_day(d: int) -> void:
 	var st: Dictionary = shared["stock"]
+	var se := season()
 	for k: String in STOCKS:
 		var c := cfg(k)
-		st[k] = mini(int(c.get("stock_max", 0)), int(st.get(k, 0)) + int(c.get("regen_per_day", 0)))
+		st[k] = mini(int(c.get("stock_max", 0)), int(st.get(k, 0)) + regen_on(k, se, d))
 	var m := cfg("market")
 	for town: Variant in (shared.get("glut_away", {}) as Dictionary).keys():
 		var tg: Dictionary = shared["glut_away"][town]
@@ -1243,7 +1304,7 @@ func keeper_back_hint(place_id: String) -> String:
 ## The player's own work at the place (till, water, cast, dig, hunt, feed from his grain, collect, eat) goes on.
 static func is_trade(choice_id: String) -> bool:
 	return choice_id.begins_with("buy:") or choice_id.begins_with("sow:") or choice_id.begins_with("sell:") \
-		or choice_id.begins_with("order:") or choice_id.begins_with("hire:") or choice_id.begins_with("share:") or choice_id in ["rent", "fodder"]
+		or choice_id.begins_with("order:") or choice_id.begins_with("hire:") or choice_id.begins_with("share:") or choice_id in ["rent", "fodder", "ask"]
 
 
 var _card_keeper_was := true
@@ -1517,7 +1578,7 @@ func card_spec(slot: int, place_id: String) -> Dictionary:
 	var kind := String(p.get("kind", ""))
 	var rec := _ensure_slot(slot)
 	var purse := _purse(slot)
-	var facts: Array = [{"k": "Season", "v": season().capitalize()}, {"k": "Your purse", "v": "%d" % purse}]
+	var facts: Array = [{"k": "Season", "v": season_words(kind)}, {"k": "Your purse", "v": "%d" % purse}]
 	var choices: Array = []
 	var body := String((p.get("row", {}) as Dictionary).get("doc", ""))
 	if kind == "hiring" or place_id.begins_with(ValleyHands.HAND):
@@ -1656,10 +1717,12 @@ func card_spec(slot: int, place_id: String) -> Dictionary:
 				facts.append({"k": String((ValleyOrders.cfg().get("words", {}) as Dictionary).get("fact", "")), "v": String(ord["fact"])})
 				choices = (ord["choices"] as Array) + choices
 				body = String(ord["body"])
+			var sw: Dictionary = cfg("seasons").get("words", {})
+			if ord.is_empty():
+				body = String((sw.get("now", {}) as Dictionary).get(season(), body))
+			choices.append({"id": "ask", "text": String(sw.get("ask", "")), "enabled": keeper_here(place_id), "hint": String(sw.get("ask_hint", ""))})
 			if not keeper_here(place_id):
 				body = keeper_gone_line(place_id)
-			elif choices.is_empty():
-				body = "You carry nothing the buyer wants."
 		"share":
 			var sh := ValleyShare.of(host).rows(slot)
 			body = String(sh["body"]) if keeper_here(place_id) else keeper_gone_line(place_id)
@@ -1723,6 +1786,10 @@ func _choose(slot: int, place_id: String, choice_id: String) -> Dictionary:
 	if choice_id.begins_with("share:"):
 		return ValleyShare.of(host).choose(slot, choice_id)
 	match choice_id:
+		"ask":
+			var sa := _session()
+			return {"ok": true, "line": buyer_says(season(), func(g: String) -> int: return glut_bp(StringName(g)),
+				func(g2: String) -> int: return sa.surfaces.sell_price_for(slot, StringName(g2)) if sa != null and sa.surfaces != null else 0, days_to_next_season())}
 		"rent":
 			var fc := cfg("field")
 			if rented(slot):
