@@ -1,6 +1,6 @@
-# Result 1223_053618_one-trial (part, 23 to come, by GT6)
+# Result 1223_053618_one-trial (part, 22 to come, by GT6)
 - branch: claude/pc-one-trial @ 6578bc11; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly unless said
-- **11 pass, 3 red, 23 to come**; SCRIPT ERROR lines: 0; leaks at exit: test_leaving_asks, test_barrow_end, test_two_journeys, test_barrow_no_standstill --fixed-fps 60, test_ws8b_valley_barrow, test_barrow_mouth, test_ws5c_one_purse
+- **12 pass, 3 red, 22 to come**; SCRIPT ERROR lines: 0; leaks at exit: test_leaving_asks, test_barrow_end, test_two_journeys, test_barrow_no_standstill --fixed-fps 60, test_ws8b_valley_barrow, test_barrow_mouth, test_ws5c_one_purse, test_w_ledger_law
 
 Names that are not on the branch, and what was run for them: test_released_formats = test_save_released_formats; test_flagon_night = test_flagon_night_counts; test_realm_travel = test_wave9_realm_travel; **test_wide_bodies is not on this branch (claude/prod-wide-bodies is not merged)**: on that branch it is green (1223_045124). op_lint runs alone and inside data_tools.
 test_life_journey does not exist either (life_journey.gd is a helper): test_town_life_journey and test_road_life_journey run in its place.
@@ -34,6 +34,7 @@ Both barrow suites are green on trial-s4b 427dbe9d (RES_1223_053618_one-trial_s4
 | test_ws8c_lurk_lock | pass | 54 | 0 |
 | data_tools | **FAIL** rc=1 | 871 | 0 |
 | test_ws5c_one_purse | pass | 56 | 0 |
+| test_w_ledger_law | pass | 294 | 0 |
 
 **test_ws8b_valley_barrow** (rc=1, 88 s)
 ```
