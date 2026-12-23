@@ -46,8 +46,10 @@ const HOURS := 4
 const REPEATS := 3
 ## Real seconds of play before two saves are compared: some systems look at the day once a second (ValleyVillains).
 const LOOK_S := 2.5
-## Save sections that count real seconds (the wet and cold of the body, a bark's timer, a patrol's step, who walks the roads), not the clock.
-const REAL_TIME := ["/needs", "/valley_people", "/valley_player", "/valley_surfaces", "/valley_state", "/wild_encounters"]
+## Save sections that count real seconds (the wet and cold of the body, a bark's timer, a patrol's step), not the clock.
+const REAL_TIME := ["/needs", "/valley_people", "/valley_player", "/valley_surfaces", "/valley_state"]
+## And single fields that do, in sections that must otherwise be the same: the road's own minutes of play (lane Y's pacing).
+const REAL_TIME_FIELDS := {"wild_encounters": ["play_ms"]}
 
 var checks := 0
 var fails := 0
@@ -128,7 +130,12 @@ func save_sections() -> Dictionary:
 		for s: Array in (c.get("slots", []) as Array) + (c.get("tags", []) as Array):
 			if s[1] is Dictionary:
 				for k: Variant in s[1]:
-					out["%s/%s/%s" % [c["tag"], s[0], k]] = JSON.stringify(s[1][k], "", true).hash()
+					var part: Variant = s[1][k]
+					if part is Dictionary and REAL_TIME_FIELDS.has(String(k)):
+						part = (part as Dictionary).duplicate()
+						for f: String in REAL_TIME_FIELDS[String(k)]:
+							(part as Dictionary).erase(f)
+					out["%s/%s/%s" % [c["tag"], s[0], k]] = JSON.stringify(part, "", true).hash()
 	return out
 
 
