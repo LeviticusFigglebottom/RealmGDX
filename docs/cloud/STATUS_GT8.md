@@ -20,3 +20,4 @@
 - heartbeat 2026-12-23 13:22 UTC: running b3.walk_smooth_hamlet_alone cp.BASE_test_valley_polish hp.test_site_puzzles; 37 parts waiting
 - 2026-12-23 13:35 UTC: 1223_132446_weapons-slopes4 ran at GT7 and GT8 at once; GT7 is further and keeps it, GT8 stopped its copy. GT8's own numbers so far agree: test_valley_mounts 110 of 112 (STABLE 8.3 m, PERF 102.6 us), test_n_home_unit 22 of 22.
 - heartbeat 2026-12-23 13:39 UTC: running ct.BASE_test_save_memory ct.again_test_save_memory h2.byhand_s1 h2.byhand_s2; 48 parts waiting
+- heartbeat 2026-12-23 13:55 UTC: running h2.byhand_s1 h2.byhand_s2 ld.build_sewer_fey_hollow ld.ladders; 77 parts waiting
