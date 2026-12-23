@@ -8,7 +8,7 @@ ok   saved again and loaded: (the same)
 ```
 The red of 073d6f85 to d934385a is gone: 0 cells outside the stair's box, 8 of 8 steps, and every other change of an old journey's ground is one of the seven named squares.
 
-## Every run on 9c2107a4 (01:12 UTC, 12 of 16; a plant must be red)
+## Every run on 9c2107a4 (01:14 UTC, 14 of 16; a plant must be red)
 | run | verdict | seconds | what is red |
 |---|---|---|---|
 | test_barrow_mouth | PASS | 361 |  |
@@ -23,5 +23,7 @@ The red of 073d6f85 to d934385a is gone: 0 cells outside the stair's box, 8 of 8
 | test_vault_journey | PASS | 350 |  |
 | test_esc_takes_the_top | PASS | 268 |  |
 | test_leaving_asks | PASS | 360 |  |
+| test_ws8b_valley_barrow | PASS | 181 |  |
+| test_items_valley_live | PASS | 183 |  |
 
 SCRIPT ERROR 0
