@@ -18,6 +18,11 @@ const TALK_REACH_M := 3.2
 const DRAW_M := 180.0
 ## A walker whose stay began less than this many game minutes ago walks in from the road; later, it is placed.
 const WALK_IN_WINDOW_MIN := 90
+## Cloud W: the counting house's collector goes to the player wherever he is in the town.
+const SEEK_SPEED := 2.2
+const SEEK_STOP_M := 1.9
+const SEEK_REPATH_M := 2.5
+const SEEK_AGAIN_S := 45.0            # turned away from without an answer, he speaks again after this long
 
 class Walker extends RefCounted:
 	var id := ""
@@ -37,6 +42,7 @@ class Walker extends RefCounted:
 	var walk_from := 0            # path_i when `walk` set out
 	var stand_yaw := NAN
 	var pose_accum := 0.0
+	var quiet := 0.0              # role "debt": seconds until he speaks to the player again
 
 
 var host: Node = null
@@ -150,6 +156,8 @@ func tick(dt: float) -> void:
 		_sync(rc)
 	var pp: Variant = _player_pos()
 	for w: Walker in walkers.values():
+		if String(w.spec.get("role", "")) == "debt" and not w.leaving and pp != null:
+			_seek(w, dt, pp as Vector3)
 		_move(w, dt)
 		_draw(w, dt, pp)
 	for id: String in walkers.keys():
@@ -165,7 +173,11 @@ func tick(dt: float) -> void:
 func _sync(rc: RealmCollectors) -> void:
 	var now := int(_session().get(&"chronicle").call(&"get_tick"))
 	var want := {}
-	for spec: Dictionary in rc.walkers(now):
+	var specs := rc.walkers(now)
+	var debt := ValleyDebtCollector.walker(_session() as ValleySession, local_slot())
+	if not debt.is_empty():
+		specs.append(debt)
+	for spec: Dictionary in specs:
 		var id := String(spec.id)
 		want[id] = spec
 		var w: Walker = walkers.get(id, null)
@@ -175,6 +187,10 @@ func _sync(rc: RealmCollectors) -> void:
 				continue
 			walkers[id] = w
 		w.spec = spec
+		if w.leaving and String(spec.role) == "debt":      # called back while still on his way out
+			w.leaving = false
+			w.path = PackedVector2Array()
+			w.path_i = 0
 		if String(spec.phase) == "out" and not w.leaving:
 			_leave(w)
 	for id2: String in walkers.keys():
@@ -184,6 +200,10 @@ func _sync(rc: RealmCollectors) -> void:
 
 func _stand_of(spec: Dictionary) -> Vector2:
 	var st: Vector2 = spec.get("stand", Vector2.INF)
+	if String(spec.role) == "debt":      # he sets out from the counting house's table
+		var tp := ValleyTravelPlaces.ensure(host)
+		var at: Variant = tp.use_point("counting_house") if tp != null else null
+		return Vector2((at as Vector3).x, (at as Vector3).z) if at is Vector3 else RealmCollectors.COLLECTOR_STAND
 	if st == Vector2.INF and String(spec.role) == "toll_keeper":
 		return _keeper_stand()
 	return st
@@ -265,6 +285,30 @@ func _leave(w: Walker) -> void:
 	w.path_i = 0
 
 
+## He walks up to the player; there, when no other card is open, he speaks first.
+func _seek(w: Walker, dt: float, pp: Vector3) -> void:
+	w.quiet = maxf(0.0, w.quiet - dt)
+	var here := Vector2(w.pos.x, w.pos.z)
+	var to := Vector2(pp.x, pp.z)
+	if here.distance_to(to) <= SEEK_STOP_M + (0.8 if w.at_stand else 0.0):
+		w.path = PackedVector2Array()
+		w.path_i = 0
+		w.walk = null
+		w.at_stand = true
+		w.stand_yaw = atan2(to.x - here.x, to.y - here.y)
+		if w.quiet <= 0.0 and not (host.has_method(&"_is_any_modal_open") and bool(host.call(&"_is_any_modal_open"))):
+			w.quiet = SEEK_AGAIN_S
+			interact(w.id)
+		return
+	w.at_stand = false
+	if w.path_i >= w.path.size() or w.path[w.path.size() - 1].distance_to(to) > SEEK_REPATH_M:
+		var nav := _nav()
+		var p := nav.find_path(here, to) if nav != null else PackedVector2Array([to])
+		w.path = p if not p.is_empty() else PackedVector2Array([to])
+		w.path_i = 0
+		w.walk = null
+
+
 func _move(w: Walker, dt: float) -> void:
 	w.t += dt
 	w.walking = false
@@ -279,7 +323,7 @@ func _move(w: Walker, dt: float) -> void:
 		w.walk = PathWalk.new()
 		w.walk.start(w.path.slice(w.path_i), Vector2(w.pos.x, w.pos.z))
 		w.walk_from = w.path_i
-	var going := w.walk.step(dt, WALK_SPEED)
+	var going := w.walk.step(dt, SEEK_SPEED if String(w.spec.role) == "debt" and not w.leaving else WALK_SPEED)
 	w.path_i = mini(w.walk_from + w.walk.next, w.path.size()) if going else w.path.size()
 	w.walking = going
 	if w.walk.dir != Vector2.ZERO:
@@ -306,7 +350,7 @@ func _look_person(w: Walker) -> Dictionary:
 	var role: StringName = &"commoner"
 	var wealth: StringName = &"common"
 	match String(w.spec.role):
-		"collector":
+		"collector", "debt":
 			role = &"merchant"
 			wealth = &"wealthy"
 		"toll_keeper":
@@ -354,7 +398,7 @@ func _draw(w: Walker, dt: float, pp: Variant) -> void:
 	if not w.walking:
 		var kind: StringName = &"idle_look"
 		match String(w.spec.role):
-			"collector":
+			"collector", "debt":
 				kind = &"talk"
 			"toll_keeper":
 				kind = &"guard"
@@ -457,6 +501,8 @@ static func prompt_for(t: Dictionary) -> String:
 	match String(t.get("role", "")):
 		"collector":
 			return "[@interact] Speak with %s (the realm's tax)" % String(t.get("name", "the collector"))
+		"debt":
+			return "[@interact] " + ValleyDebtCollector.word("prompt", {"name": String(t.get("name", ""))})
 		"toll_keeper":
 			return "[@interact] Ask %s about the toll" % String(t.get("name", "the warden"))
 	return "[@interact] Talk to %s" % String(t.get("name", "them"))
@@ -493,6 +539,8 @@ func card_spec(walker_id: String, notice: Dictionary = {}) -> Dictionary:
 			spec = rc.tithe_card(local_slot())
 		"toll_keeper":
 			spec = rc.toll_card(local_slot())
+		"debt":
+			spec = ValleyDebtCollector.card(_session() as ValleySession, local_slot())
 		_:
 			spec = rc.refugee_card(w.spec)
 	if not notice.is_empty():
@@ -503,6 +551,12 @@ func card_spec(walker_id: String, notice: Dictionary = {}) -> Dictionary:
 func _on_card_choice(choice_id: String) -> void:
 	var w: Walker = walkers.get(_card_ref, null)
 	var rc := collectors()
+	if w != null and String(w.spec.role) == "debt":
+		var said := ValleyRoadTravel.of(host).answer_collector(local_slot(), choice_id)
+		_toast(String(said.get("text", "")))
+		if bool(said.get("ok", false)):
+			_card.dismiss()
+		return
 	if w == null or rc == null or choice_id == "leave" or String(w.spec.role) != "collector":
 		_card.dismiss()
 		return

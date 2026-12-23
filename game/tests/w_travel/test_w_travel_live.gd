@@ -601,6 +601,8 @@ func _the_bank() -> void:
 				break
 		print("    %d nights at the inn: sim_day %d, loans %s" % [nights, s.hub_m8.civic.sim_day, str(rt.bank_state(slot).get("loans", []))])
 		rt.tick()
+		# A lapsed loan sends the counting house's collector first (test_w_collector_live); told no, it goes on the name.
+		rt.answer_collector(slot, "refuse")
 		var st2 := rt.bank_state(slot)
 		var fines1 := s.surfaces.player_state(slot).get("fines", []) as Array
 		var dfine := false

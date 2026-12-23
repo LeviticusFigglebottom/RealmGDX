@@ -358,6 +358,8 @@ func open_stall(keeper: int, notice: Dictionary = {}) -> Dictionary:
 	var dearth := ""
 	if not barter and int((sf.market.price_mult_bp as Dictionary).get(&"grain", 0)) >= int(stall_cfg().get("grain_dear_at_bp", 25000)):
 		dearth = "\n" + String(stall_cfg().get("grain_dear", "")) % dl.store.first_name(keeper)
+	if dearth == "" and not barter:
+		dearth = _want_said(keeper, line)
 	var facts: Array = [{"k": SettlementServices.word("fact_purse"), "v": SettlementServices.word("money") % sf.coin_of(player_slot)},
 		{"k": SettlementServices.word("fact_stall_purse"), "v": SettlementServices.word("money") % int(sf.market.merchant_coin)}]
 	var spec := {"title": ThemeData.word("stall.title", "%s's Stall") % dl.store.first_name(keeper), "subtitle": ThemeData.word("stall.place", "The market square"),
@@ -367,6 +369,19 @@ func open_stall(keeper: int, notice: Dictionary = {}) -> Dictionary:
 	if not notice.is_empty():
 		spec["notice"] = notice
 	return _card.present(spec)
+
+
+## The keeper on the dear ware of the stall's own line that lacks something to be made of ("" when none does).
+func _want_said(keeper: int, line: Array) -> String:
+	var s := _session()
+	var goods: Array = (s.chronicle.call(&"prices", s.active_settlement_id) as Dictionary).get("goods", [])
+	for g: String in line:
+		var want := ValleyEconomyNews.want_behind(goods, g)
+		if want != "" and want != g:
+			var good := ValleySurfaces.display_name(StringName(g)).to_lower()
+			return "\n" + String(stall_cfg().get("want_said", "")).replace("{good|cap}", good.left(1).to_upper() + good.substr(1)).format(
+				{"name": _deeds().store.first_name(keeper), "input": ValleySurfaces.display_name(StringName(want)).to_lower()})
+	return ""
 
 
 static func stall_cfg() -> Dictionary:
