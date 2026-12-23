@@ -2,7 +2,7 @@ extends SceneTree
 ## A key never does what the screen does not say (QA playtest 2, row 4: E 4.4 m before the Flagon's door, nothing on the
 ## HUD, and the night and 12 copper were gone). The live valley, a real E key through the viewport, the HUD's own words:
 ##   KT1  4.4 m before the Flagon's door the HUD is empty, and E does nothing: no hour, no copper, no card
-##   KT2  where the words "Rest at the Tavern" stand, E asks: a card with the price and the hour he wakes; "Not now"
+##   KT2  where the words "Rest at the tavern" stand, E asks: a card with the price and the hour he wakes; "Not now"
 ##        and Esc cost nothing
 ##   KT3  a purse too light for the room cannot press "sleep"
 ##   KT4  "sleep" takes the room's price once and he wakes at the hour the card named
@@ -165,6 +165,10 @@ func _own_key_places() -> Array:
 
 func _run() -> void:
 	await _boot("test_key_as_told")
+	var early := ValleyOrientation.SLEEP_FROM_HOUR * 60 - FlagonDoor.valley_minute_of_day(lv)
+	if early > 0:                      # a bed is let from dusk
+		ValleyOrientation.pass_minutes(lv, early)
+		await _settle(6)
 	var e := FlagonDoor.of(lv).entry()
 	var door: Vector3 = e["door"]
 	var out: Vector3 = e["out_dir"]
@@ -185,7 +189,7 @@ func _run() -> void:
 	var card := _card()
 	var said := JSON.stringify(card.get(&"_spec")) if card != null else ""
 	var rate := lv.session.surfaces.room_rate(&"sunken_flagon")
-	_ok("KT2", w2.ends_with("Rest at the Tavern") and card != null and _tick() == t2 and _purse() == c2 and said.contains("(%d copper)" % rate) and said.contains("07:00"),
+	_ok("KT2", w2.to_lower().ends_with("rest at the tavern") and card != null and _tick() == t2 and _purse() == c2 and said.contains("(%d copper)" % rate) and said.contains("07:00"),
 		"at the words E asks first, with the price and the hour of waking", "'%s' | %s" % [w2, said.left(420)])
 	await _choose("leave")
 	var s2b := _state()
@@ -221,13 +225,13 @@ func _run() -> void:
 	var worked := false
 	for k in 12:
 		await _stand(forge + Vector3(sin(TAU * k / 12.0), 0.0, cos(TAU * k / 12.0)) * 5.0, forge)
-		if _words().ends_with("Work at the Smithy"):
+		if _words().to_lower().ends_with("work at the smithy"):
 			var c6 := _purse()
 			await _key(KEY_E)
 			await _settle(4)
 			worked = _purse() > c6
 			break
-	_ok("KT6", worked, "at \"Work at the Smithy\" E works a paid shift", _state())
+	_ok("KT6", worked, "at \"Work at the smithy\" E works a paid shift", _state())
 	await _clear()
 	await _stand(stair + Vector3(1.0, 0.0, 0.0), stair)
 	var w6 := _words()
