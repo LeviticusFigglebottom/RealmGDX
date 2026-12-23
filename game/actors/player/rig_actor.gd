@@ -231,6 +231,9 @@ var ward_judge: Callable = Callable()
 var strike_host: Callable = Callable()
 ## cloud SK: (actor) on a shove's active frames: what the hand does by the skill trees' acts (SkActs)
 var shove_host: Callable = Callable()
+## -> bool: nobody is in reach and what stands before him is low (a crate): the simple press is a chop from above, for a
+## cut to the side goes over it. Unset: never.
+var low_ahead: Callable = Callable()
 var _stance_switch := 0.0     # seconds left of a stance change (no attacks)
 var _pending_knock := Vector3.ZERO
 var _pending_react := []      # [local_dir, strength] applied when the hit-stop ends
@@ -618,7 +621,9 @@ func _press_attack(d: StringName) -> void:
 			# He stands over him: a step back first.
 			knock -= (off.normalized() if off.length() > 0.05 else global_transform.basis.z) * (room - off.length()) / 0.19
 	_auto_swing = d == &"auto"
-	if _auto_swing:
+	if _auto_swing and low_ahead.is_valid() and bool(low_ahead.call()):
+		d = &"overhead"
+	elif _auto_swing:
 		var chain := CombatData.simple_chain(_chain_family())
 		if _clock - _last_attack_clock > CHAIN_RESET:
 			_chain = 0

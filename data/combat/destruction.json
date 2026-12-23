@@ -33,7 +33,7 @@
     "text": {
       "stout": "The edge skips off the planks. It wants an axe or a hammer.",
       "bound": "The blow rings off the iron. Bands this thick give to a key and to nothing else.",
-      "bound_lock": "It is locked, and bound with iron. No axe opens this one: the key must be somewhere below.",
+      "bound_lock": "It is bound with iron: no axe opens this one.",
       "look": "[@interact] Look inside",
       "holds": "Inside: %s.",
       "empty": "Nothing in it.",
