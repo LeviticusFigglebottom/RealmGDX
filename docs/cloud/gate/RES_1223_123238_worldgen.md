@@ -1,4 +1,4 @@
-# Result 1223_123238_worldgen (part, 2 to come, 13:08 UTC, by GT3)
+# Result 1223_123238_worldgen (part, 1 to come, 13:10 UTC, by GT3)
 - branch: claude/prod-worldgen-land @ 83245ec2c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_land_of cannot end on 83245ec2, by a fault of the test: line 53 calls `create_with(..., PackedStringArray())`, and the fourth argument is a Dictionary (`{}`; map_layers_check.gd:20 has it right).** The SCRIPT ERROR ends `_run`, nothing calls quit, and the run stands for ever; I stopped all three after 8 to 10 minutes (shown as red below, rc -15). Its first 16 rows are green; the atlas, the roads and the talk were not reached. (plant=word is caught before line 53, plant=atlas is not reached.)
@@ -26,7 +26,7 @@ save_audit and l10n_lint, red on the lead's batch 3, are green here.
 
 **test_home_land: the old journey's rows are red as on 5f10b7bc and on the lead's batch 3, from the natural slopes 9037f89c, not from this branch** (RES_1223_113127_lead-batch3a.md).
 
-4 pass, 9 not; SCRIPT ERROR 3; leaks at exit: test_home_land_climate, test_player_words, test_player_words.on_5f10b7bc, test_z_belorgard_fit
+4 pass, 10 not; SCRIPT ERROR 3; leaks at exit: test_home_land_climate, test_player_words, test_player_words.on_5f10b7bc, test_player_words.run2, test_z_belorgard_fit
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -41,6 +41,7 @@ save_audit and l10n_lint, red on the lead's batch 3, are green here.
 | test_land_of_plant_word | **red** | 587 | 2.1 | 2 |
 | test_player_words | **red** | 160 | 3.2 | 2 |
 | test_player_words.on_5f10b7bc | **red** | 130 | 3.2 | 2 |
+| test_player_words.run2 | **red** | 136 | 3.2 | 2 |
 | test_preset_rules_reach | PASS | 57 | 2.0 | 3 |
 | test_z_belorgard_fit | **red** | 713 | 3.0 | 3 |
 
@@ -104,6 +105,11 @@ test_player_words:
 ```
 
 test_player_words.on_5f10b7bc:
+```
+  [FAIL] [PW3] the title's pages are in plain words -- 20 pages, 81 words
+```
+
+test_player_words.run2:
 ```
   [FAIL] [PW3] the title's pages are in plain words -- 20 pages, 81 words
 ```
