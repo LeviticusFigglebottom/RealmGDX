@@ -1,10 +1,12 @@
-# Result 1223_151256_dungeons (part, 5 to come, 15:21 UTC, by GT8)
+# Result 1223_151256_dungeons (part, 3 to come, 15:53 UTC, by GT8)
 - branch: claude/prod-light@01cdee56; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|
 | growth_by_kind | 0 | 90 | 0 | 0 |
 | growth_by_kind_plant_same | 1 | 94 | 0 | 0 |
+| op_lint | 0 | 78 | 0 | 0 |
+| test_carried_light | 0 | 62 | 0 | 1 |
 
 **growth_by_kind** (rc=0, 90 s)
 ```
@@ -25,5 +27,16 @@ Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
   [FAIL] GK3 lava_depth 36/26  ice_cavern 32/29  
 SUMMARY: 1/3 PASS, 2 FAIL
 ```
+
+**op_lint** (rc=0, 78 s)
+```
+```
+
+**test_carried_light** (rc=0, 62 s)
+```
+SUMMARY test_carried_light: 7 passed, 0 failed
+```
+
+`test_growth_by_kind` 3 of 3; `--plant=same`: GK2 and GK3 red as asked.
 
 
