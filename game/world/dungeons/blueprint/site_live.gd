@@ -39,7 +39,7 @@ static func site(plan: Dictionary) -> Dictionary:
 
 static func _make(plan: Dictionary, key: String) -> Dictionary:
 	var f := SiteFurnish.furnish(plan)
-	var out := {furnish = f, secrets = SiteSecrets.plan_secrets(plan, f), puzzles = SitePuzzles.generate(plan)}
+	var out := {furnish = f, secrets = SiteSecrets.plan_secrets(plan, f), puzzles = SitePuzzles.generate(plan), points = {}}
 	if key != "":
 		_mutex.lock()
 		if _cache.size() > 32:
@@ -53,6 +53,11 @@ static func _make(plan: Dictionary, key: String) -> Dictionary:
 ## text, ref (clue / lore / puzzle id)}. Rumours have no point (they are told in the settlement).
 static func points(plan: Dictionary, level: int) -> Dictionary:
 	var S := site(plan)
+	_mutex.lock()                           # (asked for every frame by the interact prompt; read only)
+	var had: Variant = (S.points as Dictionary).get(level)
+	_mutex.unlock()
+	if had is Dictionary:
+		return had
 	var out := {}
 	var sec: Dictionary = S.secrets
 	for c: Dictionary in sec.get("clues", []):
@@ -87,6 +92,9 @@ static func points(plan: Dictionary, level: int) -> Dictionary:
 			var id := far_ref(pz, rid)
 			out["clue:" + id] = {kind = "clue", pos = _free_spot(S, plan, level, rid, out), room = rid, text = " ".join(lines), ref = id}
 	out.merge(SiteOwnThings.point(plan, level, func(rid: String) -> Vector3i: return _free_spot(S, plan, level, rid, out)))
+	_mutex.lock()
+	(S.points as Dictionary)[level] = out
+	_mutex.unlock()
 	return out
 
 

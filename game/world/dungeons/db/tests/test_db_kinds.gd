@@ -300,18 +300,23 @@ func _riddles(kinds: Array, knobs: Dictionary, RU: Dictionary, TH: Dictionary) -
 	# K7: nothing but the main way to put them on
 	var none: Array = []
 	var was := 0
+	var n7 := 0
 	for k: String in kinds:
 		var q := SiteDungeonPlanner.plan(_forced(k, 4100, 1, "hold"), knobs, RU, TH)
 		for L: Dictionary in q.levels:
 			for id: String in (L.rooms as Dictionary).keys():
 				if not (q.mission.spine as Array).has(id):
 					(L.rooms[id] as Dictionary).role = "secret"          # no side room a riddle could stand in
+		var way: Array = (q.mission.spine as Array).filter(func(id: String) -> bool: return String((q.levels[SiteMission._lvl(id)].rooms[id] as Dictionary).role) in ["room", "hall", "junction", "set_piece", "key", "lever", "side"])
+		if way.is_empty():
+			continue                                  # nothing between the door and the lord: no room for one at all
+		n7 += 1
 		if (SitePuzzles.generate(q).puzzles as Array).is_empty():
 			none.append(k)
 		q["riddles"] = 1
 		was += int((SitePuzzles.generate(q).puzzles as Array).is_empty())
-	_ok("K7", none.is_empty(), "a hold that is all main way has its riddle", str(none))
-	_ok("F7", was > 0, "planted: by the old rule %d of %d such holds have none" % [was, kinds.size()])
+	_ok("K7", none.is_empty() and n7 >= 15, "a hold that is all main way has its riddle", "%d holds, without: %s" % [n7, str(none)])
+	_ok("F7", was > 0, "planted: by the old rule %d of %d such holds have none" % [was, n7])
 
 
 func _old_saves(knobs: Dictionary) -> void:

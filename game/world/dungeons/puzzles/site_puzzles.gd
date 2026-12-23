@@ -141,6 +141,14 @@ static func _generate2(plan: Dictionary, doc: Dictionary, cands: Array, opens_of
 	var tier := clampi(int(plan.get("tier", 1)), 1, 6)
 	var pool: Array = cands.filter(func(id: String) -> bool: return String(_room(plan, id).role) != "secret")
 	var least := int((RU.get("least", {}) as Dictionary).get(String(plan.get("size", "")), 1))
+	if pool.size() < least:               # a small place: a hall or a crossing with a floor to stand it on will do
+		for L: Dictionary in plan.levels:
+			var ids: Array = (L.rooms as Dictionary).keys()
+			ids.sort()
+			for id: String in ids:
+				var r: Dictionary = L.rooms[id]
+				if String(r.role) in ["hall", "junction", "side"] and not (r.features as Array).any(func(f: Dictionary) -> bool: return String(f.id) in ["lake", "lava", "spiral_stair", "chasm_edge", "chasm_bridge", "pool"]):
+					pool.append(id)
 	var n := maxi(R.ir((RU.get("count_by_tier", {}) as Dictionary).get(str(tier), [2, 3])), least)
 	var RR: Dictionary = RU.get("rooms", {})
 	var mains := {}
