@@ -3940,6 +3940,11 @@ func _town_line(key: String, max_chars: int) -> String:
 	return quarrel if quarrel != "" else session.deeds.town_bark(local_slot, key, max_chars)
 
 
+## A line of _town_line was heard by the player (B5: the theme's people do not say it again today).
+func _town_said(line: String) -> void:
+	ThemeLife.bark_said(session, local_slot, line)
+
+
 ## AI track. `session_config.ai_stack = false` leaves the valley without residents, traffic and wildlife.
 func _ai_stack_enabled() -> bool:
 	return bool(session_config.get("ai_stack", true))
@@ -3969,6 +3974,7 @@ func _mount_ai_stack(force_visuals: bool = false) -> void:
 	# Cloud P: the residents' barks name the town's troubles (ValleyDeeds.town_bark through TownTalk).
 	if ai_director.residents != null and session != null and session.deeds != null:
 		ai_director.residents.town_line_fn = _town_line
+		ai_director.residents.town_said_fn = _town_said
 	# Cloud X voice: the residents and road people speak through the session's LineMemory (no line twice in a day),
 	# by the weather.
 	if ai_director.gate != null and session != null:

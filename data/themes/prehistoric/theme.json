@@ -1397,6 +1397,20 @@
           }
         ]
       },
+      "path_fire": {
+        "role": "marker",
+        "name": "The Fire by the Path",
+        "blurb": "Somebody sits here every night now.",
+        "lot_size": [80, 32, 80],
+        "ops": [{"op": "path_fire", "params": {}}]
+      },
+      "winter_stones": {
+        "role": "store",
+        "name": "The Winter Stones",
+        "blurb": "Meat under the stones, for the deep of winter.",
+        "lot_size": [64, 24, 64],
+        "ops": [{"op": "winter_stones", "params": {}}]
+      },
       "mended_tent": {
         "role": "dwelling",
         "name": "A Mended Tent",

@@ -94,6 +94,8 @@ $godotSuites = @(
     # The second theme's small world from the Title by key events only: two days, a choice, F5/F9, Continue, and a sweep
     # that finds the default theme's words in anything drawn (planted) (~10 min).
     @{ Name = "test_camp_e2e"; Script = "res://themes/tests/test_camp_e2e.gd" },
+    # Five days there by keys: each has its cause, its choice and what comes of it; nobody says a thing twice (planted) (~25 min on a shared box: --timeout 3600).
+    @{ Name = "test_camp_days_e2e"; Script = "res://themes/tests/test_camp_days_e2e.gd" },
     # The same start with the data-only pack examples/shore_traders, turned on in the Mods page by keys (~6 min).
     @{ Name = "test_camp_mod_e2e"; Script = "res://themes/tests/test_camp_mod_e2e.gd" },
     # P68: four days in that world by keys: goods pay for work, a bed, a place and a wrong; no word for coin (planted) (~8 min).
@@ -102,6 +104,8 @@ $godotSuites = @(
     @{ Name = "test_pack_preset_e2e"; Script = "res://tests/modkit/test_pack_preset_e2e.gd" },
     # V173: the same journey with the mod switched off: it goes on by what its save kept, and says so (~3 min).
     @{ Name = "test_pack_preset_off_e2e"; Script = "res://tests/modkit/test_pack_preset_off_e2e.gd" },
+    # A pack that names what is not there is refused; the title and the Mods page say so, and where the folder lies (planted) (~1 min).
+    @{ Name = "test_pack_refs"; Script = "res://tests/modkit/test_pack_refs.gd" },
     # cloud W ledger (T B5): barter goods are ItemLedger goods (src t_theme): New Journey in the second theme, E at the ring,
     # I shows them, F5/F9, trade back, an old PLYR theme_sites save migrates once, planted second copy caught (~3-4 min).
     @{ Name = "test_w_ledger_barter"; Script = "res://tests/w_ledger/test_w_ledger_barter.gd" },

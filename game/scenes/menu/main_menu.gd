@@ -2017,6 +2017,7 @@ func _build_title_view() -> void:
 		_play_menu_foley(&"parchment_turn")
 		show_screen(SCREEN_CREDITS))
 	links.add_child(_credits_link_btn)
+	_build_mods_notice()
 
 	# The developer entry stays out of sight on the player path (set_realm_tools_open / toggle_realm_tools),
 	# and a release build does not make it at all.
@@ -2034,6 +2035,21 @@ func _build_title_view() -> void:
 		tools_corner.add_child(_realm_tools_btn)
 
 	_apply_title_cinematic_styles()
+
+
+## One line over the corner links when a mod that is turned on could not be used at this start (DataPacks.refused).
+func _build_mods_notice() -> void:
+	var names := DataPacks.refused()
+	if names.is_empty():
+		return
+	var l := _label(UiPanelModel.shared_strings().tr_plural("title.mods_refused", names.size(), {"name": names[0], "count": names.size()}), &"SubtitleLabel", true)
+	l.name = "ModsRefusedLabel"
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	l.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	l.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	l.offset_left = -640.0
+	l.offset_bottom = -52.0
+	_title_view.add_child(l)
 
 
 func _tools_button(parent: Container, node_name: String, text: String, on_press: Callable) -> Button:

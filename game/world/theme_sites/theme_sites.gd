@@ -27,9 +27,13 @@ extends Node3D
 ##   acts      "acts" [{id, when, text, hint, take: [{good: n}, ...], give: {good: n}, short, flags, unflags, line}]: things
 ##             done here once each time they are offered: a debt settled, a place kept, a wrong. `take`: the first the
 ##             player can pay; {take} in the text is what that is
+##             An act may change the store and wait for it ("store", "when").
 ##   look      the keeper's words
 ## An end of the work in hand that is reached here is a button here too (ThemeLife.ends_at).
-## The keeper's words: `lines.greet`, or the first row of `says` ([{when, text}]) that holds; with `tales` one a day.
+## The keeper's words: `lines.greet`, or the first row of `says` ([{when, text}]) that holds; with `tales` one a day. What the
+## player heard from anybody today is not said again: the document's `again` lines stand in for it ({keeper}).
+## `lines.none` (nothing to ask or offer now) and the `lines` of a gathering, a meal or a night (in place of its `line`) may be
+## [{when, text}], the first that holds, or a list, one after another. "store_fact": the word the store stands under on this card ("On the racks").
 ## Every word on the card is the theme's (`lines`, `prompt`, exchange `words`), with neutral fallbacks.
 ## Per valley; the local slot is the valley's `local_slot`. No RNG beyond the plan seed (derived from the valley seed).
 
@@ -52,6 +56,7 @@ var last_result: Dictionary = {}
 var _ops: ThemeOpRegistry = null
 var _card: InteractionCardPresenter = null
 var _card_site := ""
+var _said: Dictionary = {}         # this opening of the card: a line as written -> what was said instead of it
 var _mat: ShaderMaterial = null
 var _glow: ShaderMaterial = null
 var _light_colour := Color.WHITE   # the theme palette's first `ember` shade (theme data), set in build()
@@ -247,8 +252,15 @@ func _sync_people() -> void:
 func _process(_dt: float) -> void:
 	if not built or Engine.get_process_frames() % 30 != 0:
 		return
+	_turn()
 	sync_shown()
 	ThemeLife.sync_objective(_session(), local_slot())
+
+
+## The mornings that came since the last look (ThemeLife.turn), and what they brought, told.
+func _turn() -> void:
+	for t: String in ThemeLife.turn(_session(), local_slot()):
+		_toast(t)
 
 
 func _visuals_on() -> bool:
@@ -428,6 +440,7 @@ func interact(site_id: String) -> bool:
 	if s.is_empty():
 		return false
 	_card_site = site_id
+	_said.clear()
 	ThemeLife.mark(_session(), local_slot(), "met:" + site_id)
 	_ensure_card()
 	_card.present(card_spec(site_id))
@@ -440,6 +453,39 @@ func _uses(s: Dictionary) -> Array:
 		if not out.has(String(x)):
 			out.append(String(x))
 	return out
+
+
+## `text` as said on this opening of the card: once a day; heard before today, `instead` (a list) gives other words, or none.
+func _once(text: String, instead: Array) -> String:
+	if text == "" or _said.has(text):
+		return String(_said.get(text, ""))
+	var ses := _session()
+	var out := text
+	if ThemeLife.heard(ses, local_slot(), text):
+		out = ThemeLife.unheard(ses, local_slot(), instead, absi(_card_site.hash()) + ThemeLife.mornings(0, ThemeLife.now(ses)))
+	ThemeLife.hear(ses, local_slot(), out)
+	_said[text] = out
+	return out
+
+
+## A text of the theme's that may be written as one text, a list (the `n`-th), or [{when, text}] (the first that holds).
+func _text_of(v: Variant, n := 0) -> String:
+	if not (v is Array):
+		return String(v)
+	var all: Array = v
+	if all.is_empty():
+		return ""
+	if not (all[0] is Dictionary):
+		return String(all[posmod(n, all.size())])
+	for row: Dictionary in all:
+		if ThemeLife.holds(_session(), local_slot(), row.get("when")):
+			return String(row.get("text", ""))
+	return ""
+
+
+## The keeper has nothing to ask for or to offer now.
+func _none(s: Dictionary) -> String:
+	return _once(_text_of((s.get("lines", {}) as Dictionary).get("none", "")).replace("{keeper}", String(s.get("keeper", ""))), [])
 
 
 ## What the keeper says now.
@@ -455,7 +501,11 @@ func _greeting(s: Dictionary) -> String:
 	var tales: Array = spec.get("tales", [])
 	if not tales.is_empty():
 		out += "\n" + String(tales[posmod(ThemeLife.mornings(0, ThemeLife.now(ses)), tales.size())])
-	return out.replace("{keeper}", String(s.get("keeper", ""))).strip_edges()
+	out = ThemeLife.fill(ses, slot, out).replace("{keeper}", String(s.get("keeper", ""))).strip_edges()
+	if String(s.get("keeper", "")) == "":
+		return out                          # what a place looks like is told each time
+	var again: Array = ThemeData.table(SITES_DOC).get("again", [])
+	return _once(out, again.map(func(a: Variant) -> String: return String(a).replace("{keeper}", String(s.get("keeper", "")))))
 
 
 ## The card for `site_id` as it stands now (title, body, facts, choices).
@@ -482,7 +532,7 @@ func card_spec(site_id: String) -> Dictionary:
 	if uses.has("work"):
 		var w := ThemeLife.asked_at(ses, slot, site_id)
 		if not w.is_empty():
-			body = (body + "\n" + String(w.get("ask", ""))).strip_edges().replace("{keeper}", String(s.get("keeper", "")))
+			body = ThemeLife.fill(ses, slot, (body + "\n" + String(w.get("ask", ""))).strip_edges().replace("{keeper}", String(s.get("keeper", ""))))
 			choices.append({"id": "take:" + String(w["id"]), "text": String(w.get("accept", w.get("title", ""))), "enabled": true, "hint": String(w.get("title", ""))})
 		elif ThemeLife.works().is_empty():
 			var board: Variant = ses.get(&"quest_board") if ses != null else null
@@ -491,13 +541,11 @@ func card_spec(site_id: String) -> Dictionary:
 				choices.append({"id": "work", "text": "%s (%s)" % [String(n.get("title", "")), String(n.get("clock", ""))], "enabled": true,
 					"hint": String(n.get("offer", "")) if String(n.get("offer", "")) != "" else String(n.get("objective", ""))})
 			else:
-				body += "\n" + _words(s, "none", "")
-		elif choices.is_empty():
-			body = (body + "\n" + _words(s, "none", "")).strip_edges()
+				body += "\n" + _none(s)
 	if uses.has("gather"):
 		var gt: Dictionary = spec.get("gather", {})
-		var left := ThemeLife.left_today(ses, slot, site_id, int(gt.get("per_day", 4)))
-		choices.append({"id": "gather", "text": String(gt.get("text", "")), "enabled": left > 0, "hint": String(gt.get("none", "")) if left <= 0 else String(gt.get("hint", ""))})
+		var left := ThemeLife.left_today(ses, slot, site_id, _per_day(gt))
+		choices.append({"id": "gather", "text": String(gt.get("text", "")), "enabled": left > 0, "hint": _text_of(gt.get("none", "")) if left <= 0 else _text_of(gt.get("hint", ""))})
 		goods_seen = true
 	if uses.has("eat"):
 		var ea: Dictionary = spec.get("eat", {})
@@ -541,6 +589,10 @@ func card_spec(site_id: String) -> Dictionary:
 				.replace("{take}", l.good_count_words(l.good_index(String(q.take_id)), float(q.take_qty)))
 			var enough := l.carried(slot, String(q.give_id)) >= float(q.give_qty) - 0.0001
 			choices.append({"id": "barter:%d" % i, "text": hint, "enabled": enough, "hint": "" if enough else _words(s, "short", "")})
+	if uses.has("work") and choices.is_empty() and not ThemeLife.works().is_empty():
+		body = (body + "\n" + _none(s)).strip_edges()      # last: a card with something to do on it does not say there is nothing
+	if spec.has("store_fact"):
+		facts.append({"k": String(spec["store_fact"]), "v": ThemeLife.store_words(ses, slot)})
 	if goods_seen and l != null:
 		var xw: Dictionary = ThemeSitesLedger.exchange_rule().get("words", {})
 		var have: Array = []
@@ -639,13 +691,22 @@ func choose(id: String) -> Dictionary:
 	return res
 
 
+## How often the place gives in a day: `per_day`, or the first row of `days` ([{when, per_day}]) that holds: the weather, what
+## the player was shown.
+func _per_day(g: Dictionary) -> int:
+	for row: Dictionary in g.get("days", []):
+		if ThemeLife.holds(_session(), local_slot(), row.get("when")):
+			return int(row.get("per_day", 4))
+	return int(g.get("per_day", 4))
+
+
 ## An hour or so of the place's work: the time passes for everybody, the body is tired by it, the goods are carried.
 func _gather(s: Dictionary, g: Dictionary) -> Dictionary:
 	var slot := local_slot()
 	var ses := _session()
-	var per_day := int(g.get("per_day", 4))
+	var per_day := _per_day(g)
 	if ThemeLife.left_today(ses, slot, String(s["id"]), per_day) <= 0:
-		_toast(String(g.get("none", "")))
+		_toast(_text_of(g.get("none", "")))
 		return {"ok": false, "error": "none left today"}
 	var minutes := clampi(int(g.get("minutes", 60)), 0, 240)
 	ValleyNeeds.of(host).note_work(slot, 1.6, float(minutes))
@@ -653,7 +714,7 @@ func _gather(s: Dictionary, g: Dictionary) -> Dictionary:
 	ThemeLife.note_taken(ses, slot, String(s["id"]), per_day)
 	var ok := ledger() != null and ledger().give_good(slot, String(g.get("good", "")), float(g.get("count", 1)))
 	ThemeLife.mark(ses, slot, "gathered:" + String(g.get("good", "")))
-	_toast(String(g.get("line", "")))
+	_toast(_text_of(g.get("lines", g.get("line", "")), per_day - ThemeLife.left_today(ses, slot, String(s["id"]), per_day) - 1 + ThemeLife.mornings(0, ThemeLife.now(ses))))
 	return {"ok": ok, "good": String(g.get("good", "")), "count": float(g.get("count", 1))}
 
 
@@ -667,10 +728,7 @@ func _act(acts: Array, act_id: String) -> Dictionary:
 		if (a.has("take") and price.is_empty()) or not ThemeLife.settle(ses, slot, price, a.get("give", {}) as Dictionary):
 			_toast(String(a.get("short", "")))
 			return {"ok": false, "error": "short"}
-		for f: Variant in a.get("unflags", []):
-			ThemeLife.unmark(ses, slot, String(f))
-		for f: Variant in a.get("flags", []):
-			ThemeLife.mark(ses, slot, String(f))
+		ThemeLife.apply(ses, slot, a)
 		_toast(String(a.get("line", "")).replace("{keeper}", String(site(_card_site).get("keeper", ""))))
 		return {"ok": true, "act": act_id, "paid": price}
 	return {"ok": false, "error": "not offered"}
@@ -685,7 +743,7 @@ func _eat(e: Dictionary) -> Dictionary:
 		ledger().take_good(slot, String(g), float(e["give"][g]))
 	ValleyNeeds.of(host).eat_meal(slot)
 	ThemeLife.mark(_session(), slot, "ate")
-	_toast(String(e.get("line", "")))
+	_toast(_text_of(e.get("lines", e.get("line", "")), ThemeLife.mornings(0, ThemeLife.now(_session()))))
 	return {"ok": true}
 
 
@@ -712,7 +770,8 @@ func _sleep(sl: Dictionary) -> Dictionary:
 	var moved := ValleyOrientation.after_rest(host, before)
 	ValleyNeeds.of(host).after_sleep(slot, before)
 	ThemeLife.mark(ses, slot, "slept")
-	_toast(String((owe if bool(bed["owe"]) else sl).get("line", sl.get("line", ""))))
+	var woke := ThemeLife.turn(ses, slot)
+	_toast(" ".join([_text_of(owe.get("line", "") if bool(bed["owe"]) else sl.get("lines", sl.get("line", "")), ThemeLife.mornings(0, ThemeLife.now(ses)))] + woke))
 	if host.has_method(&"request_valley_autosave"):
 		host.call(&"request_valley_autosave", AutosaveManager.TRIGGER_SLEEP, String(sl.get("save", "")), true)
 	return {"ok": bool(moved.get("ok", false)), "slept": moved, "paid": bed["pay"], "owes": bed["owe"]}
