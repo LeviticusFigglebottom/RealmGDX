@@ -14,6 +14,7 @@ const Kit := preload("res://world/grammar/voxel_mesh_kit.gd")
 const Fine := preload("res://world/nature/fine_flora.gd")
 const FineMesh := preload("res://world/nature/fine_mesh.gd")
 const GraveProps := preload("res://world/structures/grave_props.gd")
+const PeopleHalls := preload("res://world/structures/people_halls.gd")
 
 var pal: VoxelPalette
 var _cache := {}
@@ -353,6 +354,8 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 	var kn := StringName(kind)
 	if PeopleWalls.has(kn):
 		return PeopleWalls.raise(kn, seed_v, ctx)
+	if PeopleHalls.has(kn):
+		return PeopleHalls.raise(kn, seed_v, ctx)      # where a people decides
 	if CultureForms.has_type(kn):
 		return CultureForms.grow(kn, seed_v, ctx)      # a people's own building (docs/CULTURES.md 7.4)
 	var civic := civic_builder(kn)

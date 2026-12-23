@@ -1814,7 +1814,12 @@ static func _ring_of(b: Build, poly0: PackedVector2Array, wr: Dictionary, ms: Ar
 			var e0 := mid - t * sl * 0.5
 			var e1 := mid + t * sl * 0.5
 			if b.quay.size() > 1 and SettlementPlanner.poly_dist(mid, b.quay) < 20.0:
-				bank.append(e0 if SettlementPlanner.poly_dist(e0, b.quay) > SettlementPlanner.poly_dist(e1, b.quay) else e1)
+				var back := -1.0 if SettlementPlanner.poly_dist(e0, b.quay) > SettlementPlanner.poly_dist(e1, b.quay) else 1.0
+				var end := e0 if back < 0.0 else e1
+				for step in 9:                    # that tower steps back along the wall from a house that stands by the quay
+					if _clear_of_houses(b, end + t * back * float(step), (end + t * back * float(step) - g.c).normalized()):
+						bank.append(end + t * back * float(step))
+						break
 				continue                       # a harbour lies open to its water: the wall ends in a tower on either side
 			var w0 := _wet(cx.design, e0, 2.5)
 			var w1 := _wet(cx.design, e1, 2.5)
@@ -1914,6 +1919,19 @@ static func _ring_of(b: Build, poly0: PackedVector2Array, wr: Dictionary, ms: Ar
 				id += 1
 				tw_at.append(p2)
 	return out
+
+
+## Whether a tower of the wall at `p` that faces `face` stands on no house.
+static func _clear_of_houses(b: Build, p: Vector2, face: Vector2) -> bool:
+	var tw := Vector2(-face.y, face.x)
+	for bd: Dictionary in b.buildings:
+		if (bd["pos"] as Vector2).distance_to(p) > 24.0:
+			continue
+		for fr: Rect2 in foot_of(bd):
+			for q in range(-3, 4):
+				if fr.grow(1.2).has_point(p + tw * float(q) * 1.3):
+					return false
+	return true
 
 
 ## Sorts directions round the circle without trigonometry.

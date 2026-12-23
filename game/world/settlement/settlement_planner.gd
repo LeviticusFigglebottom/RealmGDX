@@ -18,6 +18,7 @@ const F := preload("res://world/grammar/voxel_terrain_field.gd")
 const SitePlan := preload("res://world/grammar/valley_site_plan.gd")
 const RegionPlan := preload("res://world/region/region_plan.gd")
 const _HamletTheme := preload("res://world/hamlet/hamlet_theme.gd")
+const PeopleHalls := preload("res://world/structures/people_halls.gd")
 const RULES_REL := "world/settlement_rules.json"
 const CULTURES_REL := "cultures/_index.json"
 
@@ -215,7 +216,7 @@ static func plan_of(pf: Dictionary) -> Dictionary:
 static func plan_footprint(type: String) -> Array:
 	var kn := StringName(type)
 	var lot: Variant = null
-	for tbl: Dictionary in [CultureForms.LOT_SIZES, M7StructureBuilder.LOT_SIZES, M8TownStructureBuilder.LOT_SIZES, M8CityStructureBuilder.LOT_SIZES,
+	for tbl: Dictionary in [CultureForms.LOT_SIZES, PeopleHalls.PIECES, M7StructureBuilder.LOT_SIZES, M8TownStructureBuilder.LOT_SIZES, M8CityStructureBuilder.LOT_SIZES,
 			M4StructureBuilder.LOT_SIZES, M5StructureBuilder.LOT_SIZES, M9Structures.LOT_SIZES, M12CraftCivicBuilder.LOT_SIZES,
 			M12GrandSacredBuilder.LOT_SIZES, StructureRegistry.M3_LOT_SIZES]:
 		if tbl.has(kn):
