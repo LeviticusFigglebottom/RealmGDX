@@ -5,8 +5,8 @@ Base: `origin/claude/one` `ad69750d3`. Headless Linux only; any render is `llvmp
 ## Now
 | Part | Branch | Commit | State | Gates | PC must look at |
 |---|---|---|---|---|---|
-| **all eight parts, on `claude/one` 022f0390: READY** | `claude/cloud-we-crowd` | `d41bdc36394c11f648baa819252ba41cfac61b5d` | READY | `data_tools_ci` 99/99 (two test files changed since), every script loads, WE tests all green, Chronicle goldens 6/6 and 18/18 | the list under this table |
-| **the same with Z's next4 `818bd4e47` in it** | `claude/cloud-we-next4` | `3530cd37cc54d325e7468c447686e5c615147796` | merged, 14 conflicts settled; WE's 18 tests green on it | `data_tools_ci` and `chronicle_ci` running on it | - |
+| **all eight parts, on `claude/one` 022f0390: READY** | `claude/cloud-we-crowd` | `8c3f98fe2731b2ba910073c189da8a6e9ee2bf0b` | READY | `data_tools_ci` 99/99 (two test files changed since), every script loads, WE tests all green, Chronicle goldens 6/6 and 18/18 | the list under this table |
+| **the same with Z's next4 `818bd4e47` in it: READY** | `claude/cloud-we-next4` | `289dc97a1049f075010c4aa7eabcef4cb611cfab` | READY | WE's 18 tests, 16 neighbours of the settled conflicts (law, crime, talk, claim, service, saves, mounts), `data_tools_ci` 99/99 (98 in the run, signal_fit mended after), `chronicle_ci` ALL PASS | - |
 
 `claude/cloud-we-join`, `-core`, `-fire`, `-sight`, `-roads`, `-horse`, `-house` and `-next3` are inside these: nobody needs them any more.
 
@@ -20,7 +20,7 @@ Base: `origin/claude/one` `ad69750d3`. Headless Linux only; any render is `llvmp
 **Not proved:** any frame; frame times on the PC; the slow-box runs of `valley_mounts` once met a wall on the open road (639 refusals), not again in the one rerun; other player slots than the local one are kept apart in the state but not played.
 
 ## Log
-**2026-12-23 14:20 UTC. READY for Z, in its turn (after PR, MQ, CT, N, DB, DG):** take `claude/cloud-we-next4` if `claude/one` has become next4, else `claude/cloud-we-crowd`. On the merged one neighbours outside WE's own 18 tests have not run.
+**2026-12-23 14:40 UTC. READY for Z, in its turn (after PR, MQ, CT, N, DB, DG):** take `claude/cloud-we-next4` if `claude/one` has become next4, else `claude/cloud-we-crowd`. The core profile as a whole has not run on either. `tools/op_lint/extension_classes.json` is a dump: after a merge that touches the Chronicle's binding, dump it anew.
 **2026-12-23 13:50 UTC.** One more fault mended on the way: rain fell at two below zero. The arson suites (`crime_seen`, `ws5b_watch_pursuit`, `ws5c_one_purse`, `valley_quest_board`, `life_companions`) now ask for a dry sky first (`LJ.dry_sky`): a wet thatch only smokes. A lane whose test lights a fire will want the same.
 **2026-12-23 11:55 UTC.** Tip `claude/cloud-we-crowd`. **Two faults a player meets, found by the bot and mended:** "Season you begin in" was never kept (all four seasons missed: a chosen winter opened at 28 degrees; it is in `claude/one` too); the season's prices did not hold at the other settlements' stalls. Weather that turned while he slept is now taken in before he wakes. Horses by keys 30/30, horses e2e 64/64, sight 17/17, ice, roads, house, poaching, fire (weather) green.
 **For Z: `claude/cloud-we-next3` = this branch with your `cloud-z-next3` ae3aa30a taken in** (13 conflicts settled: your opcodes and knobs first, mine after; the road weather is SIM_CONTRACT 20.14 there). `chronicle_ci` on it: ALL PORTABLE GATES PASS. Its game suites have not run.
