@@ -94,6 +94,8 @@ func _state(a: RigActor, st: String) -> void:
 
 
 func _step(a: RigActor, frames: int) -> void:
+	a.anim.long_skirt = a.rig.long_skirt and not _bare        # (as RigActor._put_away has it)
+	a.anim.hilt_by_hand = a.rig.hilt_at_left()
 	for i in frames:
 		var p := a.anim.evaluate(1.0 / 60.0)
 		if _plant:                       # as it was on the 22nd
@@ -190,6 +192,8 @@ func _run() -> void:
 			var give := LIMIT if ": stand " in key else SITTING if ": sit " in key else MOVING
 			_ok("%s touches him" % key, r[0] <= give and r[1] >= -give, "off him %.1f cm (%s), into him %.1f cm (%s)" % [r[0] * 100.0, r[3], maxf(-r[1], 0.0) * 100.0, r[4]])
 			_ok("%s is off the ground" % key, r[2] > -0.005, "%.1f cm" % (r[2] * 100.0))
+	if only == "" or "robe" in only.split(","):
+		await _folds()
 	print("test_at_ease: %d of %d%s" % [_n - _bad, _n, " (planted)" if _plant else ""])
 	quit(1 if _bad > 0 else 0)
 
@@ -323,6 +327,47 @@ func _the_right_way(a: RigActor, who: String) -> void:
 				top = maxf(top, (m.global_transform * v).y)
 		var ear := (a.rig.bones[&"head"] as Node3D).global_position.y + 0.16
 		_ok("%s: the board on his back is no higher than his ears" % who, top < ear or String(sh.get_meta(&"shield_kind", "")) == "tower_shield", "%.2f m, ears %.2f" % [top, ear])
+
+
+## In a long skirt her legs say nothing: most of the time her hands lie one over the other before the belt; with a sword at
+## the hip the left one hangs beside it. `_bare` is the plant: the same woman, taken for one whose legs are seen.
+var _bare := false
+
+
+func _folds() -> void:
+	for arch: String in ["", "arming_sword"]:
+		for bare: bool in [false, true]:
+			_bare = bare
+			var w: Dictionary = (PEOPLE["robe"] as Dictionary).duplicate()
+			w.arch = arch
+			w.shield = ""
+			var a := Sheet.dressed(root, w)
+			_step(a, 20)
+			for i in 600:
+				if a.rig.figure != null and a.rig.figure.ok:
+					break
+				await process_frame
+			a.rig.stowed = true
+			a.anim.stowed = true
+			_state(a, "stand")
+			var near := 0
+			var fast := 0.0
+			var was := Vector3.INF
+			for f in 3600:
+				_step(a, 1)
+				var t := (a.rig.bones[&"torso"] as Node3D).global_transform.affine_inverse()
+				var r := t * (a.rig.bones[&"hand_r"] as Node3D).global_position
+				var l := t * (a.rig.bones[&"hand_l"] as Node3D).global_position
+				near += 1 if r.z > 0.08 and absf(r.x) < 0.20 and (l.z > 0.08 and absf(l.x) < 0.20) == (arch == "") else 0
+				if was != Vector3.INF and f > 60:
+					fast = maxf(fast, r.distance_to(was))
+				was = r
+			var share := near / 3600.0
+			_ok("long skirt, %s: her hands%s" % ["unarmed" if arch == "" else arch, " (planted: as if her legs were seen)" if bare else ""], share < 0.02 if bare else share > 0.4 and share < 0.95 and fast < 0.03,
+				"before the belt %.0f percent of a minute, %.1f cm in a tick at most" % [share * 100.0, fast * 100.0])
+			a.queue_free()
+			await process_frame
+	_bare = false
 
 
 ## The arms and the stand itself, over two shifts of the weight.

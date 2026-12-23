@@ -286,6 +286,7 @@ func _layer_groups() -> Dictionary:
 func _figure_skins() -> bool:
 	var c := figure.sculpt.cloth()
 	_cloth = null
+	long_skirt = not c.is_empty() and float(c.measures[2]) < (c.legs as PackedVector3Array)[1].y - 0.12
 	if not c.is_empty():
 		_cloth = ClassDB.instantiate(&"FigureCloth")
 		_cloth.call(&"set_shape", c.measures, c.legs)
@@ -817,6 +818,15 @@ func _sync_script(dt: float) -> void:
 	_skin_dirty = false
 
 
+func hilt_at_left() -> bool:
+	for n: StringName in [&"arms_hip", &"stow_hip"]:
+		var at := sockets.get(n) as Node3D
+		if at != null and at.get_child_count() > 0:
+			return true
+	return false
+
+
+var long_skirt := false           # its hem is well below the knee: his legs are not seen
 var _cloth: RefCounted            # FigureCloth: the skirts' panels, when this person wears any
 var _cloth_on := true
 var _was_at := Vector3.INF
