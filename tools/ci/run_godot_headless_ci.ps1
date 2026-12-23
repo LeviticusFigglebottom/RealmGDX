@@ -426,6 +426,8 @@ $godotSuites = @(
     @{ Name = "test_sk_magic_foes"; Script = "res://tests/sk/test_sk_magic_foes.gd" },
     # Cloud SK magic: statuses, Will, a mantle and a burn through quick save and quick load, on the road and in the barrow.
     @{ Name = "test_sk_magic_saves"; Script = "res://tests/sk/test_sk_magic_saves.gd" },
+    # Cloud SK: attribute points and the open perk choice spent on the Character page (K) by keys; kept by a save.
+    @{ Name = "test_sk_points"; Script = "res://tests/sk/test_sk_points.gd" },
     # Cloud SK magic, live proofs from New Journey: a spell as defence in the town and Sanctity on the war band; his spells at a
     # wild lair on foot (REALM_REGION=1 set by the test); the bone lich reached on foot and his spell met (the same); the
     # second seat (--slot=1) learning, casting, judged and saved. Minutes each.
