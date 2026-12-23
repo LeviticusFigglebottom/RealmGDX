@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-23 06:55 UTC (running: 053618_one-trial_base test_road_life_journey, 063423_dungeons test_site_moments -- --only=beast_nest, 063423_dungeons test_site_moments -- --only=sewer; 242 suites waiting)
+Heartbeat: 2026-12-23 06:57 UTC (running: 053618_one-trial_base test_road_life_journey, 063423_dungeons test_site_moments -- --only=catacomb --plant=deaf, 063423_dungeons test_site_moments -- --only=crypt --plant=stiff; 240 suites waiting)
 
 ## Now
 | request | branch | commit | state |
@@ -21,7 +21,7 @@ Heartbeat: 2026-12-23 06:55 UTC (running: 053618_one-trial_base test_road_life_j
 | 062433_dungeons | claude/prod-moments | 6676012c | 4/4 done, 4 red |
 | 063208_dungeons | claude/prod-looker | c99b5ec2 | 0/6 done, 0 red |
 | 063217_dungeons | claude/prod-looker | c99b5ec2 | 0/1 done, 0 red |
-| 063423_dungeons | claude/prod-moments | 1a8cc440 | 4/11 done, 1 red |
+| 063423_dungeons | claude/prod-moments | 1a8cc440 | 6/11 done, 1 red |
 | 064420_people | claude/people-bearing | bfe4d3ff | 13/13 done, 1 red |
 
 ## Log
