@@ -220,6 +220,8 @@ static func title(it: ItemModel) -> String:
 	if not is_instance_valid(it):
 		return ""
 	var n := it.display_name.strip_edges()
+	if ArrowStock.is_stock(it) and ArrowStock.in_it(it) < ArrowStock.FULL:
+		n += " (%d)" % ArrowStock.in_it(it) if ArrowStock.in_it(it) > 0 else " (empty)"
 	return n.substr(0, 1).to_upper() + n.substr(1) if n != "" else "Something"
 
 
@@ -247,6 +249,8 @@ static func price_cp(it: ItemModel) -> int:
 	var worn: float = {"sound": 1.0, "worn": 0.75, "damaged": 0.45, "broken": 0.15}.get(st, 1.0)
 	var tier := tier_of(it) if kind(it) in [&"weapon", &"shield"] else ""
 	var fin: float = {"silvered": 1.6, "masterwork_gilt": 1.0, "steel": 1.15}.get(tier, 1.0)
+	if ArrowStock.is_stock(it):
+		worn *= 0.2 + 0.8 * float(ArrowStock.in_it(it)) / ArrowStock.FULL
 	return maxi(1, roundi(base * float(BAND_PRICE[band(it)]) * worn * fin))
 
 

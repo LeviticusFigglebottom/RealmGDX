@@ -1251,6 +1251,7 @@ func register_projectile_hit(hit_info: Dictionary) -> Dictionary:
 		"armor_pierce": float(hit_info.get("armor_pierce", 0.25)),
 		"poise_damage": 22.0 if variant == "spell_bolt" else 16.0,
 		"guard_break": variant == "spell_bolt",
+		"guard_k": 0.7 if variant == "bolt" else 0.28,       # a bolt goes through the boards
 		"hit_stop_ms": 50,
 		"hit_pos": hit_pos,
 		"hit_dir": hit_dir.normalized(),
@@ -1381,7 +1382,7 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 			guard_broken = true
 		else:
 			blocked = true
-			raw_dmg *= 0.28
+			raw_dmg *= float(params.get("guard_k", 0.28))
 			poise_dmg *= 0.55
 			if kind == "duelist" or kind == "bandit":
 				# P3: a blow on a raised shield is answered at once: swinging into a guard is punished (Ser Aldric

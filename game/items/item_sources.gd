@@ -112,7 +112,7 @@ static func foe_plan(archetype: String, tier: String, shield_kind: String, foe: 
 	if wid != "":
 		out.append({"base": wid, "opts": {"tier": tier, "worn": float(_draw(seed_val, foe, 2, 0, 5, 60)) / 100.0, "focus": archetype == "spell_staff"}, "salt": 0})
 	if archetype == "recurve_bow":
-		out.append({"base": shots_for(wid), "opts": {}, "salt": 1})
+		out.append({"base": shots_for(wid), "opts": {"left": _draw(seed_val, foe, 6, 0, 3, 11)}, "salt": 1})      # what he had not shot yet
 	if shield_kind != "":
 		out.append({"base": String(WeaponLoadoutController.SHIELD_KIND_DEFAULT_ID.get(shield_kind, "shd.round")), "opts": {"worn": float(_draw(seed_val, foe, 3, 0, 10, 60)) / 100.0}, "salt": 2})
 	var rows: Array = (doc()["on_a_body"] as Dictionary).get(kind, [])

@@ -90,6 +90,12 @@ func _arm(name: String, dtype: String, r: Dictionary, out: Array) -> void:
 		out.append({name = name, dtype = dtype, per = per, dmg = r.dmg, mps = float(r.mps), breath = (1.0 - float(r.wind)) / maxf(1.0, float(r.n)), most = int(r.n) if String(r.why).begins_with("no Will") else 1 << 20})
 
 
+## What the body feels of it: a bolt goes through what is hard.
+func _eff(rs: Dictionary, m: Dictionary) -> float:
+	var t := _times(rs.get("matter", {}), String(m.dtype))
+	return lerpf(t, 1.0, 0.6) if String(m.name).begins_with("crossbow") and t < 1.0 and not String(rs.get("archetype_id", "")) in (EncounterTuning.bite().bolt_not as Array) else t
+
+
 func _times(m: Dictionary, dtype: String) -> float:
 	return float((m.get("weak", {}) as Dictionary).get(dtype, (m.get("resist", {}) as Dictionary).get(dtype, 1.0)))
 
@@ -137,6 +143,7 @@ func _under_fire(id: String, kind: String, hp: float, pace: float, m: Dictionary
 func _run() -> void:
 	AudioServer.set_bus_mute(0, true)
 	print("== measure_shots_and_foes ==")
+	ArrowStock.endless = true
 	var base := OS.get_user_data_dir().path_join("shots_and_foes")
 	DirAccess.make_dir_recursive_absolute(base)
 	lv = (load("res://scenes/valley/living_valley.tscn") as PackedScene).instantiate() as LivingValley
@@ -213,7 +220,7 @@ func _run() -> void:
 		var come := START_M / pace
 		var cells := PackedStringArray()
 		for m: Dictionary in arms:
-			var need := ceili(ai.max_hp / maxf(float(m.dmg) * _times(rs.get("matter", {}), String(m.dtype)), 0.01))
+			var need := ceili(ai.max_hp / maxf(float(m.dmg) * _eff(rs, m), 0.01))
 			var sec := need * float(m.per)
 			cells.append("%d/%.0f%s" % [need, sec, "" if need <= int(m.most) else " no Will"])
 			m.before += int(sec <= come and need <= int(m.most))
@@ -221,7 +228,7 @@ func _run() -> void:
 		print("R|%s|%.0f|%.1f|" % [sp, ai.max_hp, come], "|".join(cells))
 		var uc := PackedStringArray()
 		for m: Dictionary in arms:
-			var u := _under_fire(sp, String((_md.species[sp] as Dictionary).get("archetype", "")), ai.max_hp, pace, m, _times(rs.get("matter", {}), String(m.dtype)))
+			var u := _under_fire(sp, String((_md.species[sp] as Dictionary).get("archetype", "")), ai.max_hp, pace, m, _eff(rs, m))
 			uc.append("%s %d of %d %.0fm" % ["fell" if u.fell else "-", u.hit, u.loosed, u.at_m])
 			m.u.fell += int(u.fell)
 			m.u.easy += int(bool(u.fell) and float(u.loosed) * float(m.breath) < 0.5)

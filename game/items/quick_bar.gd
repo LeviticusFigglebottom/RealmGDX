@@ -59,5 +59,10 @@ static func cell(gear: PlayerGear, c: int) -> Dictionary:
 		for o: ItemModel in gear.ledger.list_items(gear.slot):
 			if PlayerGear.stack_key(o) == key:
 				n_same += 1
-	return {"label": GearCatalog.title(it), "icon": GearIcon.key_of(it), "count": n_same, "lit": gear.slot_of(it.item_id) != "",
+	var what := ArrowStock.feeds(it.base_id)          # a bow shows what is left for it, down to none
+	if what != "" and not ArrowStock.endless:
+		n_same = 0
+		for q: ItemModel in ArrowStock.carried(gear, what):
+			n_same += ArrowStock.in_it(q)
+	return {"shots": what != "" and not ArrowStock.endless, "label": GearCatalog.title(it), "icon": GearIcon.key_of(it), "count": n_same, "lit": gear.slot_of(it.item_id) != "",
 		"kind": GearCatalog.kind(it), "title": GearCatalog.title(it), "worn_out": String(it.condition.get("state", "")) in ["damaged", "broken"]}

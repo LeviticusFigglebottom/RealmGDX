@@ -110,6 +110,7 @@ static func register_command_ops() -> void:
 	CommandOps.register(&"set_quick", CommandOps.Route.SIM, ["cell"])
 	CommandOps.register(&"put_away", CommandOps.Route.SIM, ["item_id", "container_id"])
 	CommandOps.register(&"take_up", CommandOps.Route.SIM, ["item_id"])
+	CommandOps.register(&"count_shots", CommandOps.Route.SIM, ["item_id"])   # weapons: arrows in a quiver (ArrowStock)
 	SiteLootGrant.register_ops()   # cloud DB loot: add_site_find, return_keepsake (docs/cloud/db/LOOT.md)
 
 
@@ -903,6 +904,8 @@ func submit_command(player_slot: int, kind: String, args: Dictionary = {}) -> Di
 			res = _cmd_put_away(player_slot, st, args)
 		"take_up":
 			res = _cmd_take_up(st, args)
+		"count_shots":
+			res = _cmd_count_shots(st, args)
 		"add_site_find":   # cloud DB loot: a site dungeon's meant things, coin and goods
 			res = SiteLootGrant.add_site_find(self, player_slot, st, args)
 		"return_keepsake":   # cloud DB loot: a keepsake goes home
@@ -1283,6 +1286,20 @@ func _cmd_wear_item(st: Dictionary, args: Dictionary) -> Dictionary:
 	var eff_hits := raw_hits if is_equal_approx(wear_scale, 1.0) else maxi(1, int(round(float(raw_hits) * wear_scale)))
 	return it.apply_wear(eff_hits, current_tick, current_year, int(st["person_id"]), String(st["name"]),
 			String(args.get("place", st["settlement"])), String(args.get("details", "")))
+
+
+## A quiver has `left` arrows now; a bow has had its first quiver (`outfitted`).
+func _cmd_count_shots(st: Dictionary, args: Dictionary) -> Dictionary:
+	var it: ItemModel = (st["items"] as Dictionary).get(int(args.get("item_id", 0)), null)
+	if it == null:
+		return {"ok": false, "error": "item %d not found" % int(args.get("item_id", 0))}
+	if bool(args.get("outfitted", false)):
+		it.craft_spec["outfitted"] = true
+	if args.has("left"):
+		if not ArrowStock.is_stock(it):
+			return {"ok": false, "error": "holds no shots"}
+		it.craft_spec["left"] = clampi(int(args["left"]), 0, ArrowStock.FULL)
+	return {"ok": true, "error": ""}
 
 
 func _cmd_corrode_item(st: Dictionary, args: Dictionary) -> Dictionary:

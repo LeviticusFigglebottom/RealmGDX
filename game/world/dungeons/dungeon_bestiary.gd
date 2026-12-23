@@ -1323,6 +1323,15 @@ func _silver(rec: Dictionary, dtype: String, tier: String) -> float:
 	return _silvered
 
 
+## A bolt goes through bone, hide and plate that turn an arrow: so many times the blow.
+func _through(rec: Dictionary, dtype: String, pierce: float) -> float:
+	var own := (rec.ai as MonsterAI).damage_multiplier(dtype)
+	if own >= 1.0 or own <= 0.001 or String((rec.ai as MonsterAI).species_data.get("archetype_id", "")) in (EncounterTuning.bite().get("bolt_not", []) as Array):
+		return 1.0
+	_silvered = lerpf(own, 1.0, clampf(pierce, 0.0, 0.9)) / own
+	return _silvered
+
+
 ## He is told, once a level and kind, that a body hardly feels what he strikes it with, and what it has to fear.
 var _bites := {}                     # species|dtype -> such blows so far
 func _tell_bite(rec: Dictionary, ai: MonsterAI, dtype: String, bite: float) -> void:
@@ -2657,6 +2666,8 @@ func register_projectile_hit(hit_info: Dictionary) -> Dictionary:
 		if bool(rec.lurk):
 			rec.lurk = false                     # a wounded spider lets go of the ceiling
 		var silver := _silver(rec, dtype, String(hit_info.get("tier", ""))) if variant != "spell_bolt" else 1.0
+		if variant == "bolt" and is_equal_approx(silver, 1.0):
+			silver = _through(rec, dtype, float(hit_info.get("armor_pierce", 0.0)))
 		res = _damage_occupant(rec, float(hit_info.get("damage", 22.0)) * silver, dtype, slot, Vector3(dir.x, 0.0, dir.z).normalized(),
 				50, variant)
 		res["is_headshot"] = bool(hit_info.get("is_headshot", false))

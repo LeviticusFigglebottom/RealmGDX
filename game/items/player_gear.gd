@@ -112,7 +112,7 @@ static func stack_key(it: ItemModel) -> String:
 	var by_the_handful := it.base_id.begins_with("wpn.thrown.")        # javelins and knives are counted, as arrows are
 	if (not GearCatalog.kind(it) in [&"food", &"potion", &"tool"] and not by_the_handful) or it.promoted or it.custom_name != "":
 		return ""
-	return "%s|%s|%s|%s" % [it.base_id, it.display_name, GearCatalog.band(it), it.is_stolen()]
+	return "%s|%s|%s|%s" % [it.base_id, GearCatalog.title(it) if ArrowStock.is_stock(it) else it.display_name, GearCatalog.band(it), it.is_stolen()]
 
 
 ## Another of the same make of thing in the pack (thrown weapons: the next to hand), or null.
