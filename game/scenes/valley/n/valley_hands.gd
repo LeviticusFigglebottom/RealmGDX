@@ -859,21 +859,21 @@ func _hand_card(slot: int, key: String) -> Dictionary:
 	if int(h["found"]) == 1:
 		lines.append(word("count_short", a))
 		add.call("pass", "pass")
-		add.call("dock", "dock", "", true, {"cp": _dock_cp(h)})
+		add.call("dock", "dock", "", true, {"sum": VoiceWords.money(_dock_cp(h))})
 	if owed(h) > 0:
 		var can := land._purse(slot) >= owed(h)
 		c.append({"id": "pay:" + key, "text": word("pay", a), "enabled": can, "hint": (word("pay_hint_due" if int(h["since"]) >= 7 else "pay_hint_early")) if can else ValleyLand.line("short") % [land._purse(slot), owed(h)]})
 	if hurt:
 		if int(h["tended"]) == 0:
 			var cp := int(rule("tend_cp"))
-			add.call("tend", "tend", "tend_hint", land._purse(slot) >= cp, {"cp": VoiceWords.money(cp)})
+			add.call("tend", "tend", "tend_hint", land._purse(slot) >= cp, {"sum": VoiceWords.money(cp)})
 		if int(h["answered"]) == 0:
 			add.call("wage_on", "keep_wage")
 			add.call("wage_off", "stop_wage")
 	else:
 		if int(h["bonus"]) == 0:
 			var bc := _bonus_cp(h)
-			add.call("bonus", "bonus", "bonus_hint", land._purse(slot) >= bc, {"cp": VoiceWords.money(bc)})
+			add.call("bonus", "bonus", "bonus_hint", land._purse(slot) >= bc, {"sum": VoiceWords.money(bc)})
 		if int(h["praise"]) == 0:
 			add.call("praise", "praise")
 		if int(h["scold"]) == 0:
