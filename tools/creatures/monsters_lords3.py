@@ -514,7 +514,7 @@ def boss_deep_serpent():
     from monsters_wild import scaled, snake_head
     from odd_kit import serpent
     k = Kit("boss_deep_serpent", "The deep serpent: black above and drowned-white beneath, blind, from water no light ever went down to. It brought its own: a lantern of living light that it carries in its throat and moves as it likes. One sees that first, under the water, and it is always nearer than one thought.", .55, 1.08)
-    k.colors.update({"skin": "#1d2a2f", "deep": "#0e1518", "light": "#50666a", "belly": "#b4b7a4", "belly_deep": "#7c8577", "fin": "#31454a", "fin_deep": "#18262a", "eye": "#c9cfc4", "pupil": "#aab1a8", "lamp": "#d9f27c", "maw": "#4a2329", "tooth": "#dcd9c2", "scar": "#8f9c98", "weed": "#3a4526"})
+    k.colors.update({"skin": "#1d2a2f", "deep": "#0e1518", "light": "#50666a", "belly": "#b4b7a4", "belly_deep": "#7c8577", "fin": "#31454a", "fin_deep": "#18262a", "eye": "#c9cfc4", "pupil": "#aab1a8", "lamp": "#d9f27c", "maw": "#341a1f", "tooth": "#b3ab8c", "gum": "#2b1216", "scar": "#8f9c98", "weed": "#3a4526"})
     girth = lambda t: (2.1 + 1.1 * math.sin(math.pi * min(1, t / .9) ** .8) * .8 if t > 0 else lerp(2.1, .5, (-t) ** 1.3) + 1.1 * math.sin(math.pi * (-t) ** .7))      # noqa: E731
     front, back = 5, 10
     serpent(k, 8.6, front, back, girth, flat=.96, c=.46)
@@ -531,7 +531,13 @@ def boss_deep_serpent():
     k.along("chin", "belly", "jaw", [(z - .2 * s, 0, y - 1.35 * s, 1.35 * s, .55 * s), (z + 2.6 * s, 0, y - 1.75 * s, 1.55 * s, .75 * s), (z + 5.2 * s, 0, y - 1.35 * s, .95 * s, .5 * s), (z + 6.5 * s, 0, y - .8 * s, .35 * s, .22 * s)], c=.35 * s, smooth=2)
     for i, (dz, dx, n) in enumerate(((5.6, .62, 2.3), (4.7, .82, 3.2), (3.8, .98, 2.4), (2.9, 1.12, 2.9), (2.0, 1.24, 1.8))):
         k.tube("needle%d_l" % i, "tooth", "head", [[dx * s, y - .45 * s, z + dz * s, .17, .17], [dx * s * 1.1, y - .45 * s - n * .6, z + dz * s + .5, .12, .12], [dx * s * 1.04, y - .45 * s - n, z + dz * s + .1, .03, .03]])
-    for i, (dz, dx, n) in enumerate(((6.1, .45, 3.4), (5.0, .85, 2.4), (3.9, 1.12, 3.0), (2.8, 1.25, 2.0))):
+    for name, bone, yy, h, wide in (("gum_low", "jaw", -.74, .20, 1.33), ("gum_top", "head", -.40, .17, 1.27)):      # dark flesh the needles stand in, all round the rim
+        k.along(name, "gum", bone, [(z + .5 * s, 0, y + yy * s, wide * s, h * s), (z + 3.0 * s, 0, y + yy * s, wide * .99 * s, h * s), (z + 5.3 * s, 0, y + (yy + .06) * s, .84 * s, h * s), (z + 6.2 * s, 0, y + (yy + .1) * s, .5 * s, h * .8 * s)], c=.12 * s)
+    k.mat("gum", "matte")
+    k.tint("skin", .92, ["jaw", "chin"], n=[0, 1, 0], nmin=-.72)            # white only right underneath: the flanks of the jaw are as black as the head
+    k.tint("deep", .55, ["jaw", "chin"], n=[0, 1, 0], nmin=-.72, spots={"scale": 1.2, "max": .4, "min": -1, "kind": "cells", "seed": 4})
+    k.tint("belly_deep", .7, ["jaw", "chin"], n=[0, -1, 0], nmin=.72)
+    for i, (dz, dx, n) in enumerate(((6.1, .45, 1.9), (5.0, .85, 1.7), (3.9, 1.12, 2.1), (2.8, 1.25, 1.5))):
         k.tube("spike%d_l" % i, "tooth", "jaw", [[dx * s, y - .75 * s, z + dz * s, .18, .18], [dx * s * 1.16, y - .75 * s + n * .6, z + dz * s + .5, .12, .12], [dx * s * 1.12, y - .75 * s + n, z + dz * s + .1, .03, .03]])
     k.along("eye_l", "eye", "head", [(z + 1.9 * s, 1.52 * s * .86, y + .55 * s, .22 * s, .22 * s), (z + 2.5 * s, 1.40 * s * .86, y + .5 * s, .2 * s, .2 * s)])
     k.along("brow_l", "skin", "head", [(z + .8 * s, 1.3 * s, y + 1.0 * s, .5 * s, .3 * s), (z + 3.0 * s, 1.05 * s, y + .95 * s, .42 * s, .22 * s), (z + 4.9 * s, .7 * s, y + .55 * s, .25 * s, .12 * s)], smooth=2)
@@ -557,7 +563,7 @@ def boss_deep_serpent():
             k.slices(n, "lamp", n, [(yy - w * .80, 0, zz, w * .42, w * .8), (yy - w * .45, 0, zz, w * .80, w * 1.3), (yy + w * .1, 0, zz, w * .80, w * 1.3), (yy + w * .4, 0, zz, w * .6, w * 1.0)], c=w * .3)
             for q in (-.8, 0, .8):                                    # the skin that holds it, in ribs
                 k.tube("rib_%s_%d" % (b, int(q * 10 + 8)), "belly", n, [[w * .86 * math.sin(t), yy - w * .06 - w * .80 * math.cos(t), zz + q * w, .16, .22] for t in (-1.5, -.75, 0, .75, 1.5)], up=[0, 0, 1], lopsided=True, caps=[False, False])
-            LAMP[b] = {n: (0, -.50 * w, 0, (.42 if b == "neck1" else .16) * w)}
+            LAMP[b] = {n: (0, -.50 * w, 0, (.3 if b == "neck1" else .16) * w) + ((.3 * w,) if b == "neck1" else ())}      # (the first one lies in the bend: drawn up the neck too)
         else:
             LAMP[b] = {}
             for sd, sg in (("l", 1), ("r", -1)):
@@ -566,7 +572,7 @@ def boss_deep_serpent():
                 k.slices(n, "lamp", n, [(yy - w * .52, sg * w * .42, zz, w * .30, w * .9), (yy - w * .1, sg * w * .46, zz, w * .38, w * 1.3), (yy + w * .34, sg * w * .42, zz, w * .28, w * .8)], c=w * .16, lopsided=True)
                 for q in (-.7, 0, .7):
                     k.tube("rib_%s_%s_%d" % (b, sd, int(q * 10 + 7)), "belly", n, [[sg * w * x, yy + w * h, zz + q * w, .16, .2] for x, h in ((.60, -.62), (.84, -.12), (.62, .42))], up=[0, 0, 1], lopsided=True, caps=[False, False])
-                LAMP[b][n] = (sg * .34 * w, 0, -sg * .14 * w, 0)
+                LAMP[b][n] = (sg * .34 * w, 0, -sg * .30 * w, .45 * w, (-.5 if b == "body" else 0) * w)
 
     # a sail that is more holes than sail, and the paddle at the end
     for i in range(20):
@@ -602,8 +608,8 @@ def lamp(k, x, much=1.0):
     p = {}
     for i, b in enumerate(k.lamp_way):
         w = min(1.0, max(0.0, 1.0 - abs(x - i) * .85) * 1.25) * much
-        for n, (dx, dy, ix, iy) in LAMP[b].items():                           # else it is drawn back into the body, out of sight
-            p[n] = [0, 0, 0, r(lerp(ix, dx, w), 2), r(lerp(iy, dy, w), 2), 0]
+        for n, (dx, dy, ix, iy, *iz) in LAMP[b].items():                           # else it is drawn back into the body, out of sight
+            p[n] = [0, 0, 0, r(lerp(ix, dx, w), 2), r(lerp(iy, dy, w), 2), r(lerp(iz[0], 0, w), 2) if iz else 0]
     return p
 
 
@@ -621,7 +627,7 @@ def _serpent_clips(k):
     here = lamp(k, top - 3)
     for n in ("stand", "walk", "run", "rest", "notice", "hurt"):
         for q in C[n].get("keys", [C[n]]):
-            q["pose"] = mix(q["pose"], lamp(k, top - 3), {} if n == "rest" else {"jaw": [12, 0, 0]})
+            q["pose"] = mix(q["pose"], lamp(k, top - 3), {"jaw": [{"rest": 0, "notice": 12, "hurt": 12}.get(n, -9), 0, 0]})
     s0 = mix(base, here)
     # PARRY: it stands up out of itself, the mouth open over him, and the lantern has gone up into the mouth
     high = mix(neck(-80, -12, 4, 14, 36), {"head": [34, 0, 0], "jaw": [52, 0, 0], "body": [0, 0, 0, 0, 0, -5 * u]}, s_curve, lamp(k, top))

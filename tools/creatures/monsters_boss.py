@@ -381,7 +381,7 @@ def _clips(k, two):
     if two:                                                # with the shield gone the hand is free: it holds the seal out to one
         knee.update({"upper_arm_l": [-128, 0, -8], "lower_arm_l": [-8, 0, 0], "hand_l": [0, 0, 0], "head": [-6, 0, 0], "neck": [-6, 0, 0]})
     k.once("kneel", [(0, guard, gf), (.16, mix(guard, {"body": [-8, 0, 4, 0, -1.0 * u, -.8 * u], "head": [-18, 0, 6]}), gf), (.42, mix(knee, {"body": [16, 0, -4, 0, 3.2 * u, 2.0 * u], "head": [-24, 0, 0]}), {"leg_l": [.2, 0, 6.0], "leg_r": [-.2, 0, -5.4, 24]}),
-                     (.62, mix(knee, {"body": [8, 0, 0, 0, -.3 * u, .4 * u]}), kf), (.8, knee, kf), (1, knee, kf)], 1.6)
+                     (.62, mix(knee, {"body": [8, 0, 0, 0, -.3 * u, .4 * u]}), kf), (.76, knee, kf), (1, mix(knee, {"neck": [10, 0, 0], "head": [20, 0, 0]}) if two else knee, kf)], 1.6)
     if not two:
         k.once("shield_falls", [(0, guard, gf), (.3, mix(guard, {"body": [-6, 20, 4, 0, -.6 * u, -1.0 * u], "upper_arm_l": [-32, 0, 46], "lower_arm_l": [44, 0, 0], "head": [-16, 24, 0]}), gf), (.6, mix(guard, {"upper_arm_l": [8, 0, 52], "lower_arm_l": [56, 0, 0], "head": [12, 20, 0]}), gf), (1, guard, gf)], 1.0)
     else:
