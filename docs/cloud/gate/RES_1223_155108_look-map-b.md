@@ -1,8 +1,12 @@
-# Result 1223_155108_look-map-b (part, 16:10 UTC)
+# Result 1223_155108_look-map-b (part, 16:11 UTC)
 - branch: claude/prod-ui-compass-one @ 1565df36; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
 - 9 pass, 2 red; SCRIPT ERROR 0
 
 **test_overhaul_p1_ui_detox 19 of 20: old, not this branch's.** "Vitals auto-fade cleanly (calm=0.75 -> combat=1.00 -> calm=0.75)": red with the same line on the base 6fe9ba0c (GT8, 1223_152642_look-map).
+
+**test_map_truth 19 of 20, and this one is new and the player sees it: the opened map does not say where he stands.** MT1 "it says first where he stands": the words are right ("Belorgard. 20 paces west of The Smithy."), but **the label `WhereYouStand` is not on the page at all** (a copy of the test that looks for it finds no such label ten frames after the key).
+By reading: game/ui/screens/map_screen.gd, `_notification` on becoming visible. fddb96c1 took the `_render_inspector()` after `_read_chart()` out, with the remark that the column is written by "the refresh() that opening a page ends with". But `_read_chart` reads only while the page is visible, so when that refresh comes first the chart has no hero yet, `where_words()` is "" and `_say_where` returns without a label; nothing writes the column again afterwards (`_process` only reads the chart). Putting `_render_inspector()` back there should mend it (not tried). Green on 832dc3fa (GT8).
+All else in it is green: ground, roads, cottages, names, legend, pins, save.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
@@ -29,4 +33,4 @@ test_map_truth, the failing lines:
 CHECK FAIL MT1: it says first where he stands Belorgard. 20 paces west of The Smithy.
 ```
 
-To come: test_region_places, test_ten_screens_host, test_wave7_valley_stations, test_ws7_economy, test_z_first_hour, test_z_one_on_the_way, test_pad_first_hour
+To come: test_wave7_valley_stations, test_ws7_economy, test_z_first_hour, test_z_one_on_the_way, test_pad_first_hour, test_region_places, test_ten_screens_host
