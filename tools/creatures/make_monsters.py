@@ -37,6 +37,7 @@ for kin, who in {
     for w in who.split():
         VOICE[w.split(":")[0]] = {"kin": kin, "pitch": float(w.split(":")[1])}
 GROUPS = ["monsters_goblins", "monsters_dead", "monsters_beasts", "monsters_wild", "monsters_made", "monsters_folk", "monsters_boss", "monsters_lords", "monsters_lords2", "monsters_lords3", "monsters_lords4"]
+GROUPS += sorted(f[:-3] for f in os.listdir(HERE) if f.startswith("lord_of_") and f.endswith(".py"))      # and one file for each lord after those
 
 
 def every():
