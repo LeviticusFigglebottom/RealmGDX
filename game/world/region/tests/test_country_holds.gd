@@ -169,6 +169,7 @@ func _run() -> void:
 	var st: Dictionary = largest.st
 	var kit := RegionSites.new()
 	kit.drop_meshes = true
+	kit.turf_of = rg._site_turf
 	var got := kit.far_find(st)
 	var ref := _in_plan_order(kit, st)
 	_ok(got.has("arrays") and (got["missing"] as Array).is_empty(), "C3 the largest place's silhouette and all its houses are on disk")
@@ -177,10 +178,16 @@ func _run() -> void:
 		var worst := 0.0
 		var cols: PackedColorArray = a1[Mesh.ARRAY_COLOR]
 		var rc: PackedColorArray = ref[Mesh.ARRAY_COLOR]
+		var off := 0
+		var where := ""
 		for i in mini(cols.size(), rc.size()):
+			if not cols[i].is_equal_approx(rc[i]) and maxf(absf(cols[i].r - rc[i].r), absf(cols[i].g - rc[i].g)) > 0.02:
+				off += 1
+				if off <= 6:
+					where += " %s %s %s;" % [(a1[Mesh.ARRAY_VERTEX] as PackedVector3Array)[i] - Vector3(st["pos"].x, st["y"], st["pos"].y), cols[i], rc[i]]
 			worst = maxf(worst, maxf(absf(cols[i].r - rc[i].r), maxf(absf(cols[i].g - rc[i].g), absf(cols[i].b - rc[i].b))))
 		_ok(a1[Mesh.ARRAY_VERTEX] == ref[Mesh.ARRAY_VERTEX] and a1[Mesh.ARRAY_INDEX] == ref[Mesh.ARRAY_INDEX] and worst <= 0.02,
-			"C3 house by house it is the one made in plan order (%d corners, %d; no colour further off than %.4f)" % [cols.size(), rc.size(), worst])
+			"C3 house by house it is the one made in plan order (%d corners, %d; no colour further off than %.4f; %d are:%s)" % [cols.size(), rc.size(), worst, off, where])
 
 	# C4
 	var part: Dictionary = {}

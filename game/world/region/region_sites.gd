@@ -1883,7 +1883,9 @@ static func _far_mesh(cells: Dictionary, top: PackedFloat32Array, tc: PackedColo
 			var up := Vector3((q.x + q.w - q.y - q.z) * 0.5 / (g * float(run)), 1.0, (q.x + q.y - q.z - q.w) * 0.5 / g).normalized()
 			_far_side(v, nr, cl, uv, ix, [Vector3(x0, q.x, z0), Vector3(x1, q.y, z0), Vector3(x1, q.z, z1), Vector3(x0, q.w, z1)], up, rec[1], t)
 			i += run
-	for key: Vector2i in tops:
+	var order := tops.keys()
+	order.sort()                           # by place: the mesh is the same whatever order the houses came in
+	for key: Vector2i in order:
 		var rec: Array = tops[key]
 		var q: Vector4 = rec[3]
 		var stands := float(rec[0]) > yard + 0.5

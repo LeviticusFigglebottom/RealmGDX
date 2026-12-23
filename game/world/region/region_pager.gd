@@ -2071,13 +2071,11 @@ static func far_corner(top: PackedFloat64Array, w: int, i: int, j: int) -> float
 	return lo
 
 
-## The turf round a site as the ground shader draws it there, for the site's silhouette (a worker; pure).
+## The far country's turf round a site, for the site's silhouette (a worker). Pure: it is part of the silhouette's name on
+## disk, so it may ask neither the look's map, which grows with the open pages, nor whether anything is drawn.
 func _site_turf(st: Dictionary) -> Color:
 	var c: Vector2 = st["pos"]
-	var y := float(st["y"])
-	if visuals and is_instance_valid(look):
-		return look.ground_colour(c.x, y, c.y, VoxelTerrainField.Mat.MEADOW * 4 + 1, false, false)
-	return far_colour(c.x, c.y, y, _ring_cols, look)
+	return far_colour(c.x, c.y, float(st["y"]), _ring_cols, look)
 
 
 ## The far ground's plain colour at a place (its height band, the biomes' hue), without woods, water and roads.
