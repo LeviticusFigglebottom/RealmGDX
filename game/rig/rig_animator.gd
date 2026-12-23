@@ -205,7 +205,9 @@ var _mclip_mirror := false    # the clip is authored from her left side; from he
 ## places the foot (pose key `step`: x metres forward, y metres off the ground, z metres the back foot drags up).
 const STEP_LIGHT_M := 0.36
 const STEP_HEAVY_M := 0.52
-const SHOVE_LIFT := Vector2(44.0, 22.0)      # degrees the arm comes up, and straightens
+## The arm at the push, on a trunk that leans 22 degrees into it: the board upright before the chest, its face to the man.
+const SHOVE_ARM := {l = {wrist = Vector3(3.2, 7.2, 7.2), out = Vector3(0.1, 0.40, 0.91), pole = Vector3(1.0, -0.5, 0.3), shoulder = Vector3(0.0, 0.0, 1.0)}}
+static var _shove_arm := {}
 const SHOVE_STEP_M := 0.34        # the front foot goes with the shield
 const STEP_OUT_S := 0.15         # seconds the foot is in the air going out (a heavy 1.4 times)
 const STEP_BACK_S := 0.24
@@ -942,8 +944,10 @@ func _clip_layer(p: Dictionary, dt: float) -> void:
 					for b in sb:
 						_add(p, b, (sb[b] as Vector3) * (S if b == &"hips_offset" else 1.0))
 					if _last_weapon_stance not in TWO_HAND_STANCES:      # what he shoves with lands upright and at the chest, not where the lean takes it
-						_add(p, &"upper_arm_l", Vector3(-SHOVE_LIFT.x * sv.y, 0.0, 0.0))
-						_add(p, &"lower_arm_l", Vector3(SHOVE_LIFT.y * sv.y, 0.0, 0.0))
+						if _shove_arm.is_empty():
+							_shove_arm = RigPoseKit.pose(SHOVE_ARM)
+						for b: StringName in _shove_arm:
+							p[b] = _lerp_near(p.get(b, Vector3.ZERO), _shove_arm[b], sv.y)
 					if fsm.clip_t > 0.05 and fsm.clip_t < float((c.active as Array)[1]) + 0.05:
 						_step_m = SHOVE_STEP_M
 						stepping = 1.0
@@ -1132,7 +1136,7 @@ func _air_arms(p: Dictionary, dt: float) -> void:
 	var w := _air_arm * (0.35 if both else 1.0)
 	_add(p, &"torso", Vector3(lerpf(7.0, 4.0, falls), 0.0, 0.0) * _air_arm)
 	_add(p, &"head", Vector3(lerpf(-6.0, 3.0, falls), 0.0, 0.0) * _air_arm)       # (his eyes stay on where he comes down)
-	_add(p, &"upper_arm_r", Vector3(lerpf(-26.0, -6.0, falls), 0.0, lerpf(-8.0, -26.0, falls)) * w)
+	_add(p, &"upper_arm_r", Vector3(lerpf(-26.0, -6.0, falls), 0.0, lerpf(-8.0, -20.0, falls)) * w)
 	if not both:
 		_add(p, &"upper_arm_l", Vector3(lerpf(-20.0, -4.0, falls), 0.0, lerpf(6.0, 20.0, falls)) * w)
 
