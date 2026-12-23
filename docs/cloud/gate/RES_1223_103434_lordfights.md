@@ -1,4 +1,4 @@
-# Result 1223_103434_lordfights (part, 1 to come, 10:58 UTC, by GT3)
+# Result 1223_103434_lordfights (final, 11:17 UTC, by GT3)
 - branch: claude/prod-lord-probe @ 5e4a8599b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_lord_bodies 220 of 223 and one SCRIPT ERROR (it was green on 09573912): boss_rat_king has no `feint` clip**, so READ (breaks its habit once) and SHOW (every clip of a lord) are red and `test_lord_bodies.gd:122` in `_shows` reads a missing key. Third row, END: boss_house_founder leaves what one takes at (-0.89, -0.05, 0.63), 5 cm under the floor.
@@ -8,13 +8,30 @@ A second run of test_lord_bodies gives the same three rows and the same SCRIPT E
 
 test_db_boss_duels was killed for memory by this box after 511 s (too many jobs of mine beside it; no verdict of the test) and runs again.
 
-0 pass, 3 not; SCRIPT ERROR 2; leaks at exit: none
+0 pass, 4 not; SCRIPT ERROR 2; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
+| test_db_boss_duels | **killed (memory?)** | 1135 | 3.6 | 3 |
 | test_lord_bodies | **red** | 8 | 0.5 | 3 |
 | test_lord_bodies.run2 | **red** | 11 | 0.5 | 3 |
 | test_lord_fights | **red** | 391 | 2.4 | 3 |
+
+test_db_boss_duels:
+```
+| deep_serpent | giant_serpent | 2 | won 32 s, 65% left, 0 used | won 57 s, 79% left, 2 used | won 44 s, 67% left, 2 used | 3/3 | sweep heavy | flood | 1 | fell 13 s, boss 47% |
+| naga_oracle | naga | 2 | won 27 s, 97% left, 0 used | won 48 s, 85% left, 0 used | won 32 s, 49% left, 0 used | 3/3 | gaze heavy | ward flood | 1 | fell 10 s, boss 65% |
+| flood_spirit | flood_spirit | 2 | won 31 s, 60% left, 0 used | won 59 s, 83% left, 0 used | won 36 s, 59% left, 2 used | 2/2 | sweep heavy | flood dark | 1 | fell 5 s, boss 83% |
+| obsidian_warden | obsidian_golem | 2 | won 65 s, 72% left, 1 used | won 83 s, 62% left, 0 used | won 95 s, 75% left, 1 used | 3/3 | heavy sweep | fire collapse | 1 | fell 7 s, boss 88% |
+| ember_wyrm | salamander_drake | 2 | won 31 s, 73% left, 0 used | won 48 s, 78% left, 0 used | won 37 s, 55% left, 0 used | 3/3 | sweep heavy | fire collapse | 1 | fell 12 s, boss 65% |
+| basilisk | sand_wyrm | 2 | won 56 s, 71% left, 2 used | won 65 s, 80% left, 0 used | won 50 s, 78% left, 1 used | 3/3 | heavy sweep gaze | collapse | 1 | fell 6 s, boss 81% |
+| bog_hag | hag | 2 | won 36 s, 89% left, 0 used | won 62 s, 48% left, 1 used | won 53 s, 55% left, 0 used | 3/3 | gaze heavy sweep | dark adds | 1 | fell 9 s, boss 65% |
+| roost_dragon | hearth_drake | 2 | won 40 s, 100% left, 0 used | won 38 s, 62% left, 0 used | won 66 s, 82% left, 0 used | 3/3 | sweep heavy | fire collapse dark | 1 | fell 7 s, boss 73% |
+| hive_queen | wasp_queen | 2 | won 16 s, 76% left, 0 used | won 39 s, 60% left, 5 used | won 21 s, 61% left, 0 used | 2/2 | sweep heavy | adds dark | 1 | fell 7 s, boss 56% |
+| gaoler | revenant_soldier | 2 | won 32 s, 58% left, 1 used | fell 108 s, 0% left, 5 used | won 72 s, 47% left, 3 used | 3/3 | heavy | adds dark | 1 | fell 5 s, boss 83% |
+| grey_lady | revenant_soldier | 2 | won 33 s, 50% left, 0 used | won 154 s, 75% left, 2 used | fell 89 s, 0% left, 5 used | 3/3 | gaze heavy sweep | dark adds | 1 | fell 10 s, boss 56% |
+| rime_wight | frost_giant | 2 | won 28 s, 100% left, 0 used | won 42 s, 100% left, 0 used | won 31 s, 81% left, 0 used | 3/3 | heavy | collapse dark | 1 | fell 8 s, boss 74% |
+```
 
 test_lord_bodies:
 ```
