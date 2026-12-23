@@ -6,6 +6,8 @@ extends "res://tests/w_travel/test_w_court_live.gd"
 ##   T3  a blow asked of one with his blade put away starts on the same tick, with the blade in the hand
 ##   T4  the drill master draws for a bout, and puts it away after it
 ##   T5  a companion taken on keeps it put away beside a player at peace, draws when the player is on guard
+##   T6  from the word to strike to the blade's stroke it is not one tick longer from the scabbard than from the hand
+##   T7  a band told to hold keeps its arms put away while nobody is about, and draws when a foe is up near it
 ##   godot --headless --path game --script res://tests/w_travel/test_town_at_peace.gd
 
 const TOWN_M := 70.0
@@ -105,6 +107,26 @@ func _look(v: LivingValley) -> void:
 	one.encounter_tick(DT)
 	_gate("T3", struck and one.fsm.is_attack() and one.bares_blade(), "a blow starts at once, the blade is in the hand on the same tick", "%s %s" % [struck, one.rig.stowed])
 
+	for i in 90:
+		one.encounter_tick(DT)
+	var ticks := {}
+	for from: String in ["hand", "scabbard"]:
+		one.at_peace(from == "scabbard")
+		for i in 150:
+			one.encounter_tick(DT)
+		var was := one.bares_blade()
+		one.at_peace(false)                     # the foe is up, and struck at on the same tick
+		one.begin({"id": "t", "windup_s": 0.5, "active_s": 0.16, "recover_s": 0.5, "dir": "right", "heavy": false, "kind": &"swing", "seg": &"", "ranged": false})
+		var n := 0
+		while one.fsm.state != ActionFSM.State.ACTIVE and n < 200:
+			one.encounter_tick(DT)
+			n += 1
+		ticks[from] = [n, was, one.bares_blade()]
+		for i in 90:
+			one.encounter_tick(DT)
+	_gate("T6", ticks["hand"][0] == ticks["scabbard"][0] and int(ticks["hand"][0]) < 200 and ticks["hand"][1] and not ticks["scabbard"][1] and ticks["scabbard"][2],
+		"the stroke falls as soon from the scabbard as from the hand", str(ticks))
+
 	var act := master["actor"] as EncounterActor
 	var before := act.bares_blade()
 	master["spar_active"] = true
@@ -131,4 +153,17 @@ func _look(v: LivingValley) -> void:
 		pc.anim.ready = true
 		ValleyWarBand.of(v).tick(DT)
 		up = up or fol.bares_blade()
+	pc.anim.ready = false
+	var wb := ValleyWarBand.of(v)
+	var bd := wb.body_of(v.local_slot, cid)
+	var m := wb.band().member(v.local_slot, cid)
+	var at: Vector3 = bd["pos"]
+	var foe := {"id": "nobody", "aggro": true, "pos": at + Vector3(9.0, 0.0, 0.0), "radius": 0.45}      # near, out of a holder's reach
+	var held := []
+	for foes: Array in [[], [foe], []]:
+		for i in 150:
+			pc.anim.ready = false
+			wb._tick_member(wb.band(), v.local_slot, bd, m, [at, 0.0], DT, foes, [], at + Vector3(2.0, 0.0, 0.0), "hold", false)
+		held.append([fol.bares_blade(), fol.anim.shield_raised])
+	_gate("T7", held[0] == [false, false] and held[1][0] and held[2] == [false, false], "a band that holds has its arms put away until a foe is up near it", str(held))
 	_gate("T5", calm and up, "a companion keeps it put away beside a player at peace and draws with them", "calm %s, drawn %s" % [calm, up])
