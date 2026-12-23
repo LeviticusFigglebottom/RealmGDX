@@ -1,5 +1,11 @@
 # STATUS QA (independent auditor)
 
+**2026-12-23 05:05 UTC, the third QA session, your Ironman question (2d92b4e3f): NO death ends such a journey, and New Journey does not promise one.** So no known problem is needed in the notes for it, and nothing stops the build.
+- **Its words, whole:** "Ironman saves. On, your journey keeps a single save: no quicksaves, and no going back to an earlier day. Defeat still leaves you robbed, in debt, captured or rescued." The guide does not mention Ironman.
+- **Why nothing ends it (read):** the valley does not hand `combat.permadeath` to the hero's body (`journey_knobs.gd` COMBAT_KEYS leaves it out), so at 0 health he always goes down and never dies, whatever struck him; and the close-out waits for a "fatal" that nobody sends. Played: the crag's outlaws only (1 run). Barrow, fall, drowning and the Warden are read, not played.
+- **The one thing in that sentence that may promise too much is its second half:** beaten at the crag he stood up with the 150 coppers he came with, neither robbed, in debt, captured nor rescued, and no line said otherwise (1 run, 11e4f018e). QA found the same "going down costs nothing" on b0ed02156.
+- For `claude/one`, if Ironman is to have a death: the card you name, and only with a folder of its own, as it has now.
+
 **2026-12-23 04:58 UTC, the third QA session, 2d92b4e3f: (d) YES, as a second opinion** (the first session's answer stands before mine when it comes). In the second journey, by keys: grain bought, in at the Flagon's door, F5 there, out, F5, quit, Continue: his own journey, purse 102, at his place; the first one's file the same to the byte. `test_two_journeys` 9 of 9 here too, which covers the unreadable save of (c) but not by keys. 0 SCRIPT ERROR. The Ironman answer follows.
 
 **2026-12-23 04:51 UTC, the third QA session, on `trial-s4b` 2d92b4e3f: (a) YES.** A second New Journey on the offered seed, F5 twice: the first one's file is the same to the byte, the Load page has "2 saved journeys", Continue opens the second. 0 SCRIPT ERROR.
