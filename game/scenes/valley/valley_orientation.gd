@@ -870,7 +870,7 @@ func _on_talk_responded(resp: Dictionary) -> void:
 
 func _resolve_tokens(t: String) -> String:
 	var binder: Variant = host.get(&"input_binder")
-	var map := {"{move}": "WASD", "{interact}": "interact", "{open_journal}": "open_journal", "{open_map}": "open_map",
+	var map := {"{move}": InputPrompt.move_keys(slot), "{interact}": "interact", "{open_journal}": "open_journal", "{open_map}": "open_map",
 		"{block}": "block", "{attack}": "attack", "{heavy_attack}": "heavy_attack", "{cast_bolt}": "cast_bolt", "{swap_weapon}": "swap_weapon",
 		"{open_market}": "open_market", "{open_ledger}": "open_ledger"}
 	var fallback := {"interact": "E", "open_journal": "J", "open_map": "M", "block": "right mouse", "attack": "left mouse",

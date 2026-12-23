@@ -31,6 +31,7 @@ static var _data_cache: Dictionary = {}
 
 var _slots: Dictionary = {}         # player_slot -> state Dictionary (see _new_state)
 var _session_ref: WeakRef = null
+var _road_tracked: Dictionary = {}      # slot -> the step just closed was the quest he tracked (between two steps only)
 ## Live world positions of the line's places (id -> Vector3), set by the scene; data fallbacks otherwise.
 var places: Dictionary = {}
 ## A horse grant for the skip and the earn path: Callable(slot) -> bool (ValleyOrientation wires prod-mount's API).
@@ -740,7 +741,11 @@ func _journal_accept(slot: int, sid: String, tick: int) -> void:
 	var ql: PlayerQuestLog = s.get(&"quest_log")
 	if ql.get_entry(slot, QUEST_PREFIX + sid).is_empty():
 		ql.accept_quest(slot, quest_dict(slot, sid), tick)
-	ql.pin_quest(slot, QUEST_PREFIX + sid)
+	# The road's next step is tracked while the road is; a quest he chose to follow in the journal stays chosen.
+	var cur := ql.get_pinned_quest_id(slot)
+	if cur == "" or cur.begins_with(QUEST_PREFIX) or bool(_road_tracked.get(slot, false)):
+		ql.pin_quest(slot, QUEST_PREFIX + sid)
+	_road_tracked.erase(slot)
 
 
 func _journal_complete(slot: int, sid: String, tick: int, outcome: String) -> void:
@@ -748,6 +753,7 @@ func _journal_complete(slot: int, sid: String, tick: int, outcome: String) -> vo
 	if s == null or s.get(&"quest_log") == null:
 		return
 	var ql: PlayerQuestLog = s.get(&"quest_log")
+	_road_tracked[slot] = ql.get_pinned_quest_id(slot) == QUEST_PREFIX + sid
 	ql.complete_quest(slot, QUEST_PREFIX + sid, tick, outcome, [], true, slot)
 
 

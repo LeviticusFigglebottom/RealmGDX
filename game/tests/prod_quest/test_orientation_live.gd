@@ -174,6 +174,22 @@ func _run() -> void:
 	var inn_beat: Dictionary = (inn.get("world_hud") as WorldHudOrchestrator).onboarding_overlay.get_current_beat(slot)
 	var inn_card_ok := icard != null and String(inn_beat.get("title", "")) == "A Cup at the Sunken Flagon" and bool(inn_beat.get("is_quest", false))
 	var pc: PlayerController = inn.get("pc")
+	# The compass inside: to Marta while she is what the step asks for; to the way out for a quest that leads elsewhere.
+	await _frames(12)
+	var ic: Node = (inn.get("hud").get("_root") as Node).get_node_or_null("InnCompass")
+	var marta: Node3D = (bub.get("npcs") as Dictionary).get(int((bub.get("store") as Object).call(&"person_by_key", &"marta")))
+	var to_marta := ic != null and not (ic.get("goal") as Dictionary).is_empty() and (ic.get("goal")["pos"] as Vector3).distance_to(marta.global_position) < 1.0
+	var parked: LivingValley = launcher.get("_parked_valley")
+	var to_door := false
+	if ic != null and parked != null:
+		var pql: PlayerQuestLog = parked.session.quest_log
+		pql.accept_quest(slot, {"quest_id": "t_out", "state": "active", "state_token": "open", "situation_kind": "shortage", "surfaces": {"title": "t", "objective": "o"}}, 0)
+		pql.pin_quest(slot, "t_out")
+		await _physics(12)
+		to_door = (ic.get("goal")["pos"] as Vector3).distance_to(inn.call(&"vpos", InnT.DOORWAY_V)) < 1.0
+		pql.complete_quest(slot, "t_out", 0, "")
+		pql.pin_quest(slot, "orient_welcome")
+	_gate("OQ03", to_marta and to_door, "the compass inside leads to Marta, and for a quest outside to the door", [to_marta, to_door])
 	pc.actor.global_position = inn.call(&"vpos", InnT.SPAWN_V) + Vector3(0.0, 0.05, 0.0)
 	pc.actor.velocity = Vector3.ZERO
 	pc.cam_yaw = 0.0
