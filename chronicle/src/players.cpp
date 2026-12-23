@@ -687,7 +687,7 @@ void resolve_live_params(World& w, const Knobs& k) {
 const char* directive_kind_token(u8 kind) {
     static const char* n[] = {"none", "raise_taxes", "lower_taxes", "make_peace", "muster", "build_wall", "declare_war",
                               "terms_white", "terms_take_tribute", "terms_pay_tribute", "terms_take_town", "terms_cede_town",
-                              "recall_war", "terms_dictated", "call_league"};
+                              "recall_war", "terms_dictated", "call_league", "leave_league"};
     return kind < DIR_COUNT ? n[kind] : "unknown";
 }
 const char* directive_reject_token(u8 r) {
@@ -732,6 +732,11 @@ DirectiveReject directive_check(const World& w, EntityId issuer, EntityId fid, u
         const EntityId threat = directive_war_target(w, target);
         return threat && threat != fid ? league_check(w, fid, threat).why : DR_BAD_SETTLEMENT;
     }
+    if (kind == DIR_LEAVE_LEAGUE) {
+        if (f.leader != issuer) return DR_NOT_RULER;
+        const EntityId threat = directive_war_target(w, target);
+        return threat && !league_with(w, fid, threat).empty() ? DR_OK : DR_NO_PARTNER;
+    }
     if (kind >= DIR_TERMS_WHITE) {                                   // terms of peace: the crown's alone
         if (f.leader != issuer) return DR_NOT_RULER;
         return terms_check(w, fid, kind, target).why;
@@ -750,6 +755,7 @@ DirectiveReject directive_check(const World& w, EntityId issuer, EntityId fid, u
             for (u32 j : w.routes[id_index(s)]) if (w.settlements[j].owner == enemy) { nb = true; break; }
             if (nb) break;
         }
+        for (const WarCall& k : nb ? std::vector<WarCall>() : war_calls(w, fid)) if (k.threat == enemy) nb = true;   // a partner's call carries a host further than the border
         if (!nb) return DR_NOT_NEIGHBOUR;
         if (w.at_war(fid, enemy)) return DR_AT_WAR;
         if (w.pacted(fid, enemy)) return DR_PACTED;
@@ -791,6 +797,7 @@ fxl directive_cost(const World& w, EntityId fid, u8 kind, i64* host) {
 
 // OP_P_DIRECTIVE (P0, a PlayerCommand): target = faction, a0 = DirectiveKind, a1 = target settlement (build_wall).
 static void apply_league_call(World& w, const Command& c, EntityId fid, EntityId threat);
+static void leave_league(World& w, EntityId fid, EntityId threat, EntityId who);
 void apply_directive(World& w, const Command& c) {
     if (c.op != OP_P_DIRECTIVE) return;
     const u8 kind = (c.a[0] > 0 && c.a[0] < DIR_COUNT) ? (u8)c.a[0] : (u8)DIR_NONE;
@@ -802,6 +809,7 @@ void apply_directive(World& w, const Command& c) {
         return;
     }
     if (kind == DIR_CALL_LEAGUE) { apply_league_call(w, c, fid, directive_war_target(w, target)); return; }
+    if (kind == DIR_LEAVE_LEAGUE) { leave_league(w, fid, directive_war_target(w, target), c.issuer); return; }
     if (kind >= DIR_TERMS_WHITE) { apply_terms(w, c, kind, fid, target); return; }
     Faction& f = w.faction(fid);
     const EntityId place = kind == DIR_BUILD_WALL ? target : f.capital;
@@ -1813,6 +1821,88 @@ static void apply_league_call(World& w, const Command& c, EntityId fid, EntityId
     ++w.faction_gen;
 }
 
+// ---- a call to arms (cloud U): the Chronicle's own rulers answer or refuse a partner's war by a draw (sys_politics.cpp). A
+// ruler who is a player is asked, has kCallDays to answer, and a silence is a refusal.
+constexpr i64 kCallDays = 3;
+constexpr i32 kCallRefused = 150;          // what each partner's ruler thinks the worse of one who does not come
+
+std::vector<WarCall> war_calls(const World& w, EntityId fid) {
+    std::vector<WarCall> out;
+    if (!faction_alive_u(w, fid) || !w.is_player(w.faction(fid).leader)) return out;
+    const Faction& f = w.faction(fid);
+    Tick reign = 0;                                               // a war older than his reign calls from its first day
+    for (const PlayerSlot& s : w.slots) if (s.person == f.leader) reign = s.joined;
+    for (auto& t : f.treaties) {
+        if (t.kind != TK_LEAGUE || !t.cause || id_index(t.cause) >= w.events.size() || !faction_alive_u(w, t.other)) continue;
+        const EntityId th = w.event(t.cause).actors[1].id;
+        if (!faction_alive_u(w, th) || w.at_war(fid, th) || w.pacted(fid, th) || !w.at_war(t.other, th)) continue;
+        const War* war = war_between(w, t.other, th);
+        WarCall k; k.partner = t.other; k.threat = th;
+        k.since = std::max(std::max(war ? war->since : 0, t.since), reign);
+        k.until = k.since + kCallDays * TICKS_PER_DAY;
+        bool seen = false;
+        for (auto& o : out) if (o.threat == th) { seen = true; if (k.since < o.since) o = k; }   // one answer for each enemy
+        if (!seen) out.push_back(k);
+    }
+    return out;
+}
+
+static void leave_league(World& w, EntityId fid, EntityId threat, EntityId who) {
+    const std::vector<EntityId> in = league_with(w, fid, threat);
+    if (in.empty()) return;
+    const bool said = who != 0;                                    // by his own word, or by his silence
+    const EntityId lead = w.faction(fid).leader;
+    const EventId ev = w.emit(EK_POLICY_ENACTED, w.faction(fid).capital, {{lead, AR_AGENT}, {fid, AR_BENEFICIARY}, {threat, AR_TARGET}, {in[0], AR_TARGET}}, 0, 0, FX_ONE,
+                              F(6, 10), (i64)in.size(), said ? 1 : 0, w.is_player(lead) ? EF_PLAYER : 0, w.is_player(lead) ? (u8)EO_PLAYER : (u8)EO_CHRONICLE);
+    w.events.back().subkind = DIR_LEAVE_LEAGUE;
+    auto drop = [&](EntityId a, EntityId b) {
+        auto& v = w.faction(a).treaties;
+        v.erase(std::remove_if(v.begin(), v.end(), [&](const War& t) {
+            return t.kind == TK_LEAGUE && t.other == b && t.cause && id_index(t.cause) < w.events.size() && w.event(t.cause).actors[1].id == threat; }), v.end());
+    };
+    for (EntityId x : in) {
+        drop(fid, x); drop(x, fid);
+        if (const EntityId l = w.faction(x).leader; l && lead)
+            w.set_opinion(w.person(l), lead, (i16)std::max<i32>(-1000, w.opinion(w.person(l), lead) - kCallRefused));
+    }
+    ++w.faction_gen;
+    w.witness(ev);
+}
+
+void war_calls_lapse(World& w, Tick t) {
+    std::vector<EntityId> realms;
+    for (const PlayerSlot& s : w.slots)
+        if (s.person && w.person_exists(s.person) && (w.person(s.person).flags & PF_ALIVE)) {
+            const EntityId f = w.person(s.person).liege;
+            if (f && faction_alive_u(w, f) && w.faction(f).leader == s.person) realms.push_back(f);
+        }
+    for (EntityId f : realms)
+        for (const WarCall& k : war_calls(w, f)) if (t >= k.until) leave_league(w, f, k.threat, 0);
+}
+
+// A war another ruler declares on a player's realm is the same large event as one he declares himself: it stands as that
+// ruler's decree, so both hosts are called up at once and wait for the morning, are fed by the day, meet on the road, and
+// those who fear the attacker or are leagued against him send their men (war_answer).
+void war_brought(World& w, EntityId a, EntityId b, EventId ev) {
+    if (!faction_alive_u(w, a) || !faction_alive_u(w, b) || !w.is_player(w.faction(b).leader) || w.is_player(w.faction(a).leader)) return;
+    if (directive_war(w, a, b)) return;
+    Directive d;
+    d.faction = a; d.kind = DIR_DECLARE_WAR; d.issuer = w.faction(a).leader; d.since = w.tick;
+    d.until = w.tick + (Tick)w.P.dir_days * TICKS_PER_DAY; d.target = w.faction(b).capital; d.event = ev;
+    auto it = std::lower_bound(w.directives.begin(), w.directives.end(), d, [](const Directive& x, const Directive& v) {
+        if (x.faction != v.faction) return x.faction < v.faction;
+        if (x.kind != v.kind) return x.kind < v.kind;
+        return x.target < v.target;
+    });
+    w.directives.insert(it, d);
+    for (EntityId x : {a, b})
+        if (!party_alive_u(w, w.faction(x).army)) {
+            const i64 troops = war_levy_estimate(w, x, x == b);
+            if (troops >= HOST_MIN_TROOPS) raise_realm_army(w, x, (u32)troops, ev);
+        }
+    ++w.faction_gen;
+}
+
 // Who would stand beside `enemy` if `fid` marches on it: realms bordering either, at peace with everyone, bound by no
 // pact to `fid` and with no warm feeling for its ruler, that `fid` outweighs by politics.war_answer_fear. An enemy that
 // is not itself outweighed so needs no help and gets none. The strongest come first, then the lowest id. No draw.
@@ -1863,6 +1953,9 @@ void war_answer(World& w, Tick t) {
         std::vector<std::pair<EntityId, EntityId>> come;               // {the side it joins, who comes}
         for (EntityId x : afraid) come.push_back({enemy, x});
         for (EntityId x : bound) come.push_back({d.faction, x});
+        if (w.is_player(w.faction(enemy).leader))                      // a player attacked: his own league stands with him
+            for (EntityId x : league_marchers(w, league_with(w, enemy, d.faction)))
+                if (std::find(afraid.begin(), afraid.end(), x) == afraid.end()) come.push_back({enemy, x});
         for (auto [side, x] : come) {
             const EntityId host = w.faction(side).army;
             if (!party_alive_u(w, host) || (w.party(host).flags & PTF_IN_BUBBLE)) continue;

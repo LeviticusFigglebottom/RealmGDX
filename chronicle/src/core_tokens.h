@@ -165,6 +165,9 @@ enum DirectiveKind : u8 {
     // A small crown calls a league against a neighbour that outweighs it (cloud U; players.cpp league_check). a1 = a town of
     // that realm. Applied at once: OP_LEAGUE's own treaties, never held in World::directives.
     DIR_CALL_LEAGUE = 14,
+    // A ruler leaves the league against the realm of a1's town: he will not answer its call to arms (players.cpp war_calls).
+    // At once; the treaties go and its other rulers think the worse of him. Three days without an answer say the same.
+    DIR_LEAVE_LEAGUE = 15,
     DIR_COUNT
 };
 // Why a directive was refused (players.cpp directive_check; diagnostics reason = 100 + code). APPEND-ONLY.

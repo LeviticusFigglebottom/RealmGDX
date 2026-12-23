@@ -289,6 +289,11 @@ void apply_league(World& w, const Command& c) {
 void apply_command(World& w, const Command& c, const i64* ext) {
     if (c.op == OP_LEAGUE) { apply_league(w, c); return; }
     if (c.op == OP_DEBUG_HOST) {                                  // test setup only (Chronicle.debug_set_host_troops)
+        if (c.target && id_type(c.target) == T_FACTION && id_index(c.target) < w.factions.size() && c.a[0]) {   // Chronicle.debug_declare_war
+            Command dc{c.target, c.seq, OP_DECLARE_WAR, 0, (EntityId)c.a[0], {0, 0, 0, 0}, 0, 0, 0, 0};
+            apply_command(w, dc, nullptr);
+            return;
+        }
         if (c.target && id_type(c.target) == T_PARTY && id_index(c.target) < w.parties.size()) {
             Party& p = w.party(c.target);
             if ((p.flags & PTF_ALIVE) && p.kind == PK_ARMY && c.a[0] >= 40 && c.a[0] <= 100000) {
@@ -562,6 +567,7 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         };
         add(a, b); add(b, a);
         w.witness(ev);
+        war_brought(w, a, b, ev);                                 // players.cpp: a war on a player's realm (cloud U)
         return;
     }
     case OP_MAKE_PEACE: {
