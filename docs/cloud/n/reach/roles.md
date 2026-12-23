@@ -81,7 +81,8 @@ beside the table and the barrel. Left as they are: they are other games at other
 With cloud W's branch in, what the player sells moves the Chronicle's own stock and price (`ValleyTradeFlow`), and a dear
 good's steps are larger. For lane N:
 - `test_n_month_e2e` is red in three rows (MO04, MO06, MO07): the house stands on day 18, not 14; the hands come on day 25, so no wage
-  falls due in the month; 1683 copper at the end, not 2871. The thresholds were left as they are.
+  falls due in the month; 1683 copper at the end, not 2871. The bare merge (46c099ab1), before any of this work, is red in six. The
+  thresholds were left as they are.
 - The pines above Halungard bring nothing when stacked or sent home (0 and 4 a day, before 33 and 27), for the timber sold at home
   takes its own price down to the floor; sold up there they bring 37. The bounds hold.
 
