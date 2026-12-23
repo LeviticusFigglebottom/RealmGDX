@@ -209,6 +209,10 @@ func _run() -> void:
 	var two := await _until(func() -> bool: return String(vm.state()["runner"]) != "", 12.0)
 	_ok("VM16", not two and not t.next_news(slot).is_empty() and war.messenger != null and war.messenger.state in ["coming", "here"],
 		"one messenger at a time: while the war's man is about, nobody of the town runs up", [vm.state(), war.messenger.state if war.messenger != null else "none", t.next_news(slot)])
+	WarMessenger.planted_two = true
+	var both := await _until(func() -> bool: return String(vm.state()["runner"]) != "", 12.0)
+	WarMessenger.planted_two = false
+	_ok("VM16b", both, "planted: without the rule he sets out beside the war's man", vm.state())
 	war.slot_state(slot)["word"] = {}
 
 	# VM8

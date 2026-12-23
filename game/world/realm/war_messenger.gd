@@ -24,6 +24,7 @@ const LATE_MIN := 180
 const HOLD_S := 75.0
 const REPATH_S := 1.5
 const TIP_CP := 10
+static var planted_two := false     # tests only (test_valley_matters VM16): nobody waits for the other, as before
 
 var campaign: ValleyWarCampaign = null
 var state := ""                     # "" | coming | here | leaving
@@ -68,6 +69,8 @@ func holds_terms(slot: int) -> bool:
 ## A word from the war is waiting or being told: nobody of the town runs up to him then (ValleyMatters). One messenger at a
 ## time, and the war's goes first; a runner of the town who is on his way already finishes, and the host's man waits for him.
 static func afoot(p_host: Node, slot: int) -> bool:
+	if planted_two:
+		return false
 	var n := p_host.get_node_or_null(ValleyWarCampaign.NODE_NAME) as ValleyWarCampaign
 	if n == null:
 		return false

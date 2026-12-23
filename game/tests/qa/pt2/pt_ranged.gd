@@ -122,6 +122,7 @@ func _run() -> void:
 		var at: Vector3 = w[0]["pos"] if not w.is_empty() else Vector3(crag.x, 0, crag.z)
 		await p.teleport(Vector3(at.x + 13.0, 0, at.z - 4.0))
 		await p.idle(1.0)
+		await in_hand("spell_staff")                            # 5 may have put the lent staff away: it lies there
 		await shoot("%s alone (key %s, chosen: %s), against %s" % [el[2], el[0], str(p.v._valley_spells().element_of(0)), "a wolf" if not w.is_empty() else "an outlaw"], true, 1, 90.0)
 	print("errors %d %s" % [p.trap.count, str(p.trap.lines).left(400)])
 	quit(0)

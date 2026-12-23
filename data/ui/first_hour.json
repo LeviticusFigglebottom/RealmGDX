@@ -18,10 +18,12 @@
   "new_systems": {
     "doc": "QA audit 2 #5: a player walked through the valley (the guided road, 'Show me the valley') meets at most one new system in any gap_min played minutes of the first hour: its words come up, and E answers, only once the last new one is that far behind. A system once met stays. `of` names the system of an interact candidate by its kind (life:<provider>, rehost:<kind>); the systems that read the key themselves name their own (ValleyKeyGate.yields). What is not listed is the town itself (talk, shops, stalls, the board, doors, wells, places, a shift, a room, a waystone's words) and is never held.",
     "gap_min": 10,
+    "one_before_welcome": true,
     "of": {
       "life:companions": "companions",
       "life:factions": "factions",
       "life:property": "property",
+      "life:stories": "stories",
       "land": "land",
       "w_travel": "travel",
       "w_lord": "decrees",
