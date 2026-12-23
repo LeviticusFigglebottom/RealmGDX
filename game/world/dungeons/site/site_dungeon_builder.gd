@@ -144,6 +144,7 @@ class _B extends RefCounted:
 	var mission_points := {}
 	var blockers: Array = []
 	var water_pools: Array = []
+	var bridges: Array = []             # {lo, hi}: the deck and the air over it
 	var dark_anchors: Array = []
 	var corr_boxes: Array = []
 	var fam: Dictionary = {}
@@ -877,6 +878,7 @@ class _B extends RefCounted:
 		var x1 := b.x if ax == 0 else hi.x
 		var z0 := lo.z if ax == 0 else a.z
 		var z1 := hi.z if ax == 0 else b.z
+		bridges.append({lo = Vector3i(x0, y - 1, z0), hi = Vector3i(x1, y + HEAD, z1)})
 		for z in range(z0, z1):
 			for x in range(x0, x1):
 				var u := x if ax == 0 else z
@@ -3662,6 +3664,9 @@ class _B extends RefCounted:
 			b2.lo = (b.lo as Vector3i) + origin
 			b2.hi = (b.hi as Vector3i) + origin
 			bl.append(b2)
+		var br: Array = []
+		for d3: Dictionary in bridges:
+			br.append({lo = (d3.lo as Vector3i) + origin, hi = (d3.hi as Vector3i) + origin})
 		var wp: Array = []
 		for w: Dictionary in water_pools:
 			var w2 := w.duplicate()
@@ -3703,6 +3708,6 @@ class _B extends RefCounted:
 			rooms = rooms_out, entry = entry, exit_down = exit_d, hero_room = hero,
 			entrance_pos = Vector3i(int(ent_rm.c.x), int(ent_rm.fy), int(ent_rm.c.y)) + origin,
 			hero_room_pos = Vector3i(int(hero_rm.c.x), int(hero_rm.fy), int(hero_rm.c.y)) + origin,
-			doors = dr, stair_links = st, blockers = bl, water_pools = wp, dark_anchors = da, anchors = an,
+			doors = dr, stair_links = st, blockers = bl, water_pools = wp, bridges = br, dark_anchors = da, anchors = an,
 			link_points = lp, mission_points = mp, floors = fl, voxel_hash = hx, hash = hx, ms = prof,
 		}
