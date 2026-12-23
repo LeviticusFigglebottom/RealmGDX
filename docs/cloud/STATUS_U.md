@@ -1,5 +1,34 @@
 # STATUS U (cloud lead U: roads that live, rumours, the map)
 
+## HANDOFF 23 Dec (written 20:05 UTC; kept true from here on)
+**Read this section; the rest is history.** A stranger can go on from here.
+
+| Branch | sha | State |
+| --- | --- | --- |
+| `claude/cloud-u-warname` | 9646714f4 | **READY, for the owner's playtest, to be taken alone** (one commit on `pc-playtest3` c6f5dee3d): "A Land at War" names its war; a quick save of a world with a long past can be read back |
+| `claude/cloud-u-next` | 7f7e2ea57 | **everything of U but the plots**, on `cloud-z-next5` 8a52a4689: siege, enlisting, league, history, envoys, fame, heralds, presets, laws, the heir, the named war, the drawn map. Every row of U green, see "Proved"; `chronicle/` changed (rebuild the DLLs). Not READY: next5 has moved on by the new trunk since |
+| `claude/cloud-u-plot` | see the branch | in work, near its end: a conspirator who comes to him (G080), a lord who takes the seat (P13), prison, exile and gallows with ways out. Its merge into `cloud-u-next` has one conflict, `DATA_SKIP` in `game/core/shipped_cache.gd`: keep both sides' files |
+| `claude/cloud-u-heir`, `-map`, `-ready`, `-joined`, `-laws`, `-presets`, `-heralds`, `-fame`, `-envoys`, `-history` | | all inside `cloud-u-next`; nothing left to take |
+
+**Next, in order:** (1) merge `cloud-u-plot` into `cloud-u-next`; toolchain, `tools/op_lint/dump_extensions.gd`, `chronicle_ci.sh`, the plot rows. (2) Merge the newest `cloud-z-next5` (it holds `claude/one` 5db69a54); do **not** bake the caches, the lead does; rerun the rows of `tests/war`, `tests/laws`, `tests/plot`, `tests/rumours`,
+`test_ruler_save`, `test_every_script_loads`; then name the sha READY. (3) The ladder at the storm through `ClimbLine.put` (motion lane, INBOX_U 06:15 ET); S27: a man who storms his own town with the besiegers is to be remembered for it (standing, memory, the law).
+
+**Proved on `cloud-u-next`** (Linux headless, not GPU-verified): every row under `tests/war`, `tests/laws`, `tests/matters` and `tests/rumours`; living clocks, wayside, wild encounters, collectors, onward villages 26/26, `test_ruler_save` 12/12, `test_save_released_formats`, `test_z_first_hour`; data tools 99/99 and overhaul OK (both before the last test-only commits);
+Chronicle CI all portable gates on the merge before the last one of next5: **to be run again**.
+**Known red, not U's** (red on plain next5 8a52a4689 as well): `test_town_work_time` WT3 and WT6, `test_w_fix_ruler_live` R7. `test_n_time_e2e` TM08 failed once of two runs (somebody stood in the Flagon's door).
+**Soak:** 5 of 6 presets within every band; shattered_provinces misses one probe of the small causes (run UA in `WORLD_VITALITY.md`): noise or U's longer sieges, the lead's or PR's word.
+
+**Decisions and traps:**
+- **Tests find their worlds** (`game/tests/war/war_worlds.gd`): a war journey asks for what it needs and the first seed that has it is taken, the war fought once beforehand on a copy. A pinned seed breaks each time the history changes. When a war row turns red after a merge, read the line "the world: ..." first.
+- One clock: only `ValleyOrientation.pass_minutes` passes time; `LivingClock.settle` may leave the sky owing the Chronicle.
+- One law on spells: SK's `MagicLaw` judges, U's licence law only says it aloud.
+- The heir keeps the Chronicle person's id (`OP_P_SUCCEED`).
+- Op and knob numbers are appended at the end, `OP_STRIKE` and `politics.court_initiative` after PR's; a merge must not renumber a released one.
+- A card the player asked for himself must not wait in the envoys' queue (`ASKED_FOR` in `valley_war_campaign.gd`).
+- `git merge` stops on untracked `.uid` files the toolchain made: remove only those it names.
+
+**Waiting for:** `ClimbLine` in a batch (motion lane); the lead's or PR's word on S06 (a plague or drought with a cause needs a rule that moves the bands).
+
 **2026-12-23, 10:00 UTC: new session started** (the one before stopped at about 07:25 UTC). Its six open branches (`-history`, `-envoys`, `-fame`, `-heralds`, `-presets`, `-laws`) are
 joined on Z's newest batch `cloud-z-next3` ae3aa30aa: **`claude/cloud-u-joined`, WIP; do not merge yet.** `chronicle/` changed on it.
 
@@ -19,7 +48,7 @@ been beaten back at these walls, `chronicle/src/apply.cpp`, and the end has word
 
 | Now (17:55 UTC) | Branch | State |
 | --- | --- | --- |
-| **the join of the six, the heir, the named war and the map, on `cloud-z-next5` 8a52a4689** | `claude/cloud-u-next` 7a229e686 (holds `cloud-u-ready`, `cloud-u-heir`, `cloud-u-map`) | not READY yet: the gate is running on this merge. Lints clean, caches baked. `chronicle/` changed |
+| **the join of the six, the heir, the named war and the map, on `cloud-z-next5` 8a52a4689** | `claude/cloud-u-next` (holds `cloud-u-ready`, `cloud-u-heir`, `cloud-u-map`) | see HANDOFF |
 | **V95, QA 13:41 #1: the realm notices the heir** | in it | done: `OP_P_SUCCEED` (SIM_CONTRACT 20.17). The player's id is the heir from then on, under the name the family gave, twenty years old; the parent has a record of their own; a crown passes by right; events before it keep the parent's name. `chronicle/tests/succeed.sh`, `test_ruler_save` RS9 to RS11 (12/12), `test_n_family_unit`. For N: four lines in `valley_family.gd` `hand_on` |
 | **V10, QA 13:41 #2 and #4** | in it | the arrival card and the goal line name the serjeant by the training yard until he signs; the map table speaks to a ruler as one |
 
