@@ -21,7 +21,7 @@ python3 -m pytest -q -p no:cacheprovider tools/ai_combat/tests
 |---|---|---|
 | `telegraph` | 5.3 | The 0.40 s windup floor, pose curve, turn rates around the commit point, sounds, block cone. |
 | `states` | 5.2, 5.8 | ALERT length, staggered group wake, target choice, hitstun, stagger, separation, off-screen rule. |
-| `tokens` | 5.6 | Melee and ranged tokens (copied from `group_fights.json` and checked against it), the one-swinger lock, the 0.35 s gap, one lunge token per pack. |
+| `tokens` | 5.6 | Melee and ranged tokens (their one place), the one-swinger lock, the 0.35 s gap, one lunge token per pack. |
 | `leash` | 5.7 | Camp and den homes, leash distances, return speeds, reset. |
 | `bandit_morale` | 5.4 | Flee at half the group lost, or under 20% HP with no ally within 10 m. |
 | `wolf_packs` | 5.5 | Roles (alpha, stalker, runner), howl, circling ring, chase speed, break-off, fire distance. |
@@ -38,7 +38,7 @@ attack order, and 0.40 s as the proposed value for 14 of the 15 archetype attack
 | E01 | Header (`realm-ai/1`, id `combat_enemies`). |
 | E02 | Every attack and feint windup is at least the floor (the unit test the spec asks for). |
 | E03 | Times are positive, tokens are melee, ranged or lunge, patterns, combo links, feints and wolf role attacks name real attacks. |
-| E04 | Token counts and ring radius match `data/combat/group_fights.json`. |
+| E04 | Token counts do not fall as the fight gets harder; the waiting ring has a depth. |
 | E05 | Flank angle and break-off count match `behaviours.json` `hunt_pack`; pack roles are `group_fights.json` roles. |
 | E06 | Each enemy still has a spec dictionary in `valley_combat_encounters.gd` (info once the port removes it); camp and den homes match `bc_c` and `wp_c`. |
 | E07 | Every `archetypes.json` attack under the floor is listed with a proposed value at or above it. |

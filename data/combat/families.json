@@ -13,10 +13,6 @@
         1,
         2
       ],
-      "damage_mix": {
-        "cut": 0.75,
-        "pierce": 0.25
-      },
       "pitch": "Fast chained cuts, parries and ripostes. The all-rounder that rewards timing; weak into plate.",
       "verbs": [
         {
@@ -51,10 +47,6 @@
       "counters": [
         "short",
         "unarmed"
-      ],
-      "weak_to": [
-        "blunt",
-        "polearm"
       ]
     },
     {
@@ -65,10 +57,6 @@
       "hands": [
         1
       ],
-      "damage_mix": {
-        "cut": 0.4,
-        "pierce": 0.6
-      },
       "pitch": "Close, quick and quiet. Backstabs, finishing blows, grapple knives. Worthless at reach, deadly inside it.",
       "verbs": [
         {
@@ -103,11 +91,6 @@
       "counters": [
         "polearm",
         "ranged"
-      ],
-      "weak_to": [
-        "blade",
-        "unarmed",
-        "shield"
       ]
     },
     {
@@ -119,10 +102,6 @@
         1,
         2
       ],
-      "damage_mix": {
-        "cut": 0.85,
-        "pierce": 0.15
-      },
       "pitch": "Committed chopping swings that stagger, hook shields and break doors. Slow to start, terrible to receive.",
       "verbs": [
         {
@@ -156,10 +135,6 @@
       "counters": [
         "shield",
         "blade"
-      ],
-      "weak_to": [
-        "short",
-        "polearm"
       ]
     },
     {
@@ -171,9 +146,6 @@
         1,
         2
       ],
-      "damage_mix": {
-        "crush": 1.0
-      },
       "pitch": "Crush through armour, knock people down, knock them out. The only family that takes prisoners by default.",
       "verbs": [
         {
@@ -208,10 +180,6 @@
       "counters": [
         "heavy",
         "blade"
-      ],
-      "weak_to": [
-        "polearm",
-        "ranged"
       ]
     },
     {
@@ -223,10 +191,6 @@
         1,
         2
       ],
-      "damage_mix": {
-        "pierce": 0.7,
-        "cut": 0.3
-      },
       "pitch": "Reach and control. Keep them out, brace against a charge, hook their legs, hold the doorway.",
       "verbs": [
         {
@@ -261,10 +225,6 @@
       "counters": [
         "heavy",
         "blunt"
-      ],
-      "weak_to": [
-        "short",
-        "shield"
       ]
     },
     {
@@ -275,9 +235,6 @@
       "hands": [
         2
       ],
-      "damage_mix": {
-        "pierce": 1.0
-      },
       "pitch": "Bows, crossbows and slings. Aim, arc, light, pin. Physics is the payload: fire arrows set the thatch alight.",
       "verbs": [
         {
@@ -312,10 +269,6 @@
       "counters": [
         "thrown",
         "polearm"
-      ],
-      "weak_to": [
-        "shield",
-        "short"
       ]
     },
     {
@@ -326,11 +279,6 @@
       "hands": [
         1
       ],
-      "damage_mix": {
-        "pierce": 0.6,
-        "cut": 0.2,
-        "crush": 0.2
-      },
       "pitch": "Throw anything: knives, javelins, axes, rocks, flasks of oil, nets. The physics delivery system.",
       "verbs": [
         {
@@ -365,10 +313,6 @@
       "counters": [
         "ranged",
         "polearm"
-      ],
-      "weak_to": [
-        "shield",
-        "blade"
       ]
     },
     {
@@ -379,9 +323,6 @@
       "hands": [
         1
       ],
-      "damage_mix": {
-        "crush": 1.0
-      },
       "pitch": "Fists, shields, kicks, grapples and shoves. The environment is the weapon: push them into the fire, the river or off the ledge.",
       "verbs": [
         {
@@ -414,10 +355,6 @@
       "counters": [
         "short",
         "blade"
-      ],
-      "weak_to": [
-        "heavy",
-        "polearm"
       ]
     }
   ],
@@ -428,7 +365,7 @@
     },
     {
       "verb": "dodge",
-      "doc": "0.28 s i-frames, 1.35 m hop, 18 stamina (from the rig spike)."
+      "doc": "Protected for a time and moved a way by the weapon in hand (profiles.json dodge), 18 stamina."
     },
     {
       "verb": "shove",

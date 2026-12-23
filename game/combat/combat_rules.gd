@@ -154,11 +154,6 @@ static func npc_guards(swing: StringName, windup_s: float, skill: float, last_se
 	return [&"right", &"left", &"overhead", &"thrust"][(h / 2) % 4] == swing
 
 
-## Parry window (seconds after raising the guard): stance.parry_window x weapon.parry.
-static func parry_window(family: StringName, stance: StringName) -> float:
-	return float(stance_mods(stance).parry_window) * float(CombatData.weapon_for(family).get("parry", 1.0))
-
-
 ## What 0 hp means for an NPC (defeat.json downed_or_dead): dies only on a cut/pierce/heat/charge killing
 ## blow with overkill >= 30, or a head hit with overkill >= 15; blunt, unarmed and shoves knock out.
 static func npc_falls(dtype: String, zone: StringName, overkill: float, family: StringName, shove: bool) -> StringName:

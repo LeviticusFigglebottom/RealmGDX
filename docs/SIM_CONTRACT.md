@@ -1396,7 +1396,7 @@ GDScript from `NameRef`, `TagId` and Event data.
 | building roles | `dwelling`, `market`, `tavern`, `temple`, `smithy`, `granary`, `warehouse`, `barracks`, `hall`, `well`, `wall`, `gate`, `gallows`, `crypt`, `jail`, `workshop`, `farmstead`, `mill`, `dock`, then v0.3 (STRUCTURES §12): `seat` (parent `hall` for role counts), `tower`, `bath`, `venue`, `school`, `hospice`, `bank`, `stable`, `bridge` |
 | founding reasons | `found.fields`, `found.pasture`, `found.woods`, `found.quarry`, `found.mine`, `found.harbour`, `found.crossroads` (M1 order), then `found.ford`, `found.shrine`, `found.player_hamlet` (v0.3, §6.9) |
 | substances | `heat`, `cold`, `charge`, `water`, `earth`, `rot`, `sanctity`, `mind`, `air` (v0.3, M9+) |
-| damage types | `cut`, `pierce`, `crush` (v0.3; COMBAT `families.json → damage_mix`; with the substances they are the only `weak`/`resist` keys besides `bane_*` special tags) |
+| damage types | `cut`, `pierce`, `crush` (v0.3; COMBAT `weapons.json` swing, thrust, bash; with the substances they are the only `weak`/`resist` keys besides `bane_*` special tags) |
 | weapon families | `blade`, `heavy`, `polearm`, `short`, `ranged`, `unarmed`, `blunt`, `thrown` (v0.3: `blunt` trains `heavy`, `thrown` trains `ranged`) |
 | monster families | `beast`, `undead`, `goblinoid`, `spirit`, `fey`, `aberration`, `giant`, `dragon`, `elemental`, `construct`, `humanoid` (v0.3; = `monsters.species_set` options; outlaws and cults are `humanoid`; `human` is retired) |
 | light kinds | `SPELL_HEAT`, `SPELL_CHARGE`, `SPELL_HOLY`, `SPELL_PROFANE` (v0.3; STYLE_RULES §5.1 `LOOK`) |

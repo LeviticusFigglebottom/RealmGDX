@@ -21,8 +21,8 @@ python3 -m pytest -q -p no:cacheprovider tools/combat_profiles/tests
 | P02 | Every archetype names a known family, and each family's `members` list matches the archetypes. |
 | P03 | Frame values are whole and positive; chain-from and cancel frames sit inside the swing. |
 | P04 | The spec's own summary line holds (third person light: totals 26/42/51/46/64 f, stamina 9/14/16/10/24, parry 150/167/117/133/100 ms, i-frames 367/300/267/300/250 ms). |
-| P05 | First person is shorter in every timing row and cheaper in light stamina; no hyper armour in first person. The bow's longer first-person hold before sway is reported as info (the spec chose it). |
-| P06 | Block arcs 120 degrees (cos 0.5) and 140 degrees (cos 0.34), 0.15 m first-person forgiveness capsule, NPCs on `tp`. |
+| P05 | First person is shorter in every timing row and cheaper in light stamina; no hyper armour in first person; first person has no parry window, guard or protected dodge frames of its own (it takes `tp`'s). The bow's longer first-person hold before sway is reported as info (the spec chose it). |
+| P06 | One guard arc (`shared.guard_arc_deg`) and one dodge price for both views, 0.15 m first-person forgiveness capsule. |
 | P07 | Each weapon id exists in `data/combat/weapons.json`; `reach_m` is within 0.05 m of how far the voxel weapon's tip gets in its cuts, and `thrust_reach_m` in its thrusts, within 30 degrees of the aim, measured (a longer side reach is printed as information) (`docs/combat-profiles/measured_reach.json`, written by `game/combat/tests/measure_weapon_reach.gd`) and the family hit cone `arc_deg` is no wider than the tip sweeps (30 degrees is always allowed); `weapons.json` and `FALLBACK_WEAPONS` agree on the nominal reach; bow draw and hold match `draw_time` / `hold_time`; hands agree. |
 | P08 | After the archetype multipliers, chain and cancel frames still fall inside the resolved recovery. |
 | P09 | `telegraph_min_ms` (400) is in `data/combat/feedback.json` (a warning until it is), and which NPC windups the FSM will clamp up to the 24-frame floor. |

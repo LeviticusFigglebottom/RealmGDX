@@ -118,7 +118,7 @@ World tier:  Lair Site (population, threat) ──P8 growth──► stage ─�
 | `gaze_beast` | reptile_low | large | 3 | solitary [1, 2] | minerals | diurnal | guard_lair, stalk_ambush | `basilisk` |
 | `mimic` | construct | medium | 1 | solitary [1, 1] | flesh | any | mimic_object, guard_lair | `mimic` |
 
-Stats are relative to an average adult person (health 100, damage 20 per hit, walk 1.4 m/s). `weak`/`resist` multiply incoming damage per substance (`heat cold charge water earth rot sanctity mind`) or **physical damage type** (`cut pierce crush`, the types COMBAT's damage formula uses; each weapon family's `damage_mix` in data/combat/families.json splits a hit between them, so a mace (blunt, crush 1.0) and a maul wreck skeletons while a bearded axe (heavy, cut 0.85) does not); 0 means immune. Reconciled 2026-12-10: keys were weapon families, which broke when COMBAT split `blunt` out of `heavy`. Special weakness tags are `bane_iron`, `bane_metal`, `reflected_gaze` and `salt`.
+Stats are relative to an average adult person (health 100, damage 20 per hit, walk 1.4 m/s). `weak`/`resist` multiply incoming damage per substance (`heat cold charge water earth rot sanctity mind`) or **physical damage type** (`cut pierce crush`, the types COMBAT's damage formula uses; each weapon's swing, thrust and bash in data/combat/weapons.json name their types, so a mace and a maul (crush) wreck skeletons while a bearded axe (cut) does not); 0 means immune. Reconciled 2026-12-10: keys were weapon families, which broke when COMBAT split `blunt` out of `heavy`. Special weakness tags are `bane_iron`, `bane_metal`, `reflected_gaze` and `salt`.
 
 ---
 

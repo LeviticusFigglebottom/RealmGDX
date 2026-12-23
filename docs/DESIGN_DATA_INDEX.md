@@ -39,7 +39,7 @@ Every one of these used to be defined two or three times. Each now has exactly o
 | Goblin culture | `data/cultures/goblin_warren.json` | `data/monsters/tribes.json` (`culture_ref`); the theme `tribes.json` holds nouns only |
 | Chronicler slant | knob `history.chronicler_bias` | dialogue documents (`dialogue.chronicler_bias` merged into it) |
 | Situation text | giver's ask: `themes/.../dialogue/request.json request.kind.*`; rumours, barks and notices by stage: `themes/.../quests/text_kinds.json`; beat lines: `themes/.../quests/text_templates.json` | `request.beat.<quest template id>` uses quest ids exactly |
-| Monster weakness keys | damage types `cut / pierce / crush` (combat `families.json → damage_mix`) plus substances | monsters `species.json`, `archetypes.json` |
+| Monster weakness keys | damage types `cut / pierce / crush` (combat `weapons.json` swing, thrust, bash) plus substances | monsters `species.json`, `archetypes.json` |
 | Cross-area Situations | `data/quests/situation_kinds.json → cross_area_subkinds` | magic guilds, monster lairs, combat duels and defeats |
 
 ## 3. Causal map

@@ -686,11 +686,9 @@
     "doc": "Shared by every actor (rig spike numbers)."
   },
   "dodge": {
-    "time": 0.28,
     "iframes": 0.28,
-    "hop_m": 1.35,
     "stamina": 18,
     "cooldown": 0.25,
-    "armour_scaling": "hop_m x (1 - 0.4 x load_frac); iframes unchanged"
+    "armour_scaling": "profiles.json dodge.distance_m x (1 - 0.4 x load_frac); iframes unchanged"
   }
 }

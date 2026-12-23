@@ -38,15 +38,12 @@
       "duration": 6.0,
       "max_stacks": 3,
       "visible": "hand pressed to the wound (all gore levels); drip decals only at gore=full"
-    },
-    "zero_hp": "see defeat.json (downed vs dead)"
+    }
   },
   "stamina": {
     "base": 100,
     "regen_per_s": 24,
     "regen_delay": 0.6,
-    "regen_mult": "stance.stamina_regen x (1 - 0.5 x load_frac) x wounds x climate",
-    "costs": "movesets stamina x weapon.stamina x stance.attack_stamina x (1 + 0.5 x load_frac) x skill",
     "sprint_per_s": 8,
     "block_hold_per_s": 0,
     "winded": {
@@ -84,8 +81,6 @@
   },
   "guard": {
     "block_cost": "blocked_damage x 0.9 x shield.stability x stance.block_stamina x mode.stamina_mult",
-    "pass_through": "(1 - block_eff) + mode.chip_through",
-    "weapon_block_eff": "weapons.json block_eff; two-handed weapons +0.05",
     "weapon_stability": 1.35,
     "guard_break": {
       "when": [
@@ -106,7 +101,7 @@
     "back_and_flanks": "blocks only cover a 120 degree front arc (shields: cover_deg)"
   },
   "parry": {
-    "window": "stance.parry_window x weapon.parry x skill x Wits x mode.window_mult",
+    "window": "profiles.json parry_f x its stance_parry_scale (CombatProfiles.parry_window_sec), the same for hero and foe in both views",
     "result": {
       "attacker_recoil": 0.45,
       "stamina_cost": 0,
@@ -196,20 +191,5 @@
       ],
       "vs_armour": "ignores armour"
     }
-  ],
-  "formula": {
-    "raw": "weapon[uses][type] x material.dmg_mult x quality.dmg x attack.dmg x heavy x stance.damage x direction_bias x chain_bonus x Might x skill x perks",
-    "zone": "x hit_zones[zone].mult",
-    "armour": "per physical type: r = 1 - prod over pieces covering zone (1 - construction.reduce[type] x material.armour_mult x coverage x condition); r_eff = r x (1 - ap)",
-    "final": "sum over types raw x zone x (1 - r_eff), then x difficulty, x variance, min 1 if anything landed",
-    "difficulty": "combat.difficulty value v: damage TO the player x v; damage BY the player x 1/sqrt(v)",
-    "variance": {
-      "range": [
-        0.92,
-        1.08
-      ],
-      "stream": "combat.local"
-    },
-    "worked_example": "Arming sword light right cut (cut 18) on a torso in mail over a gambeson: mail 0.70x0.85cov=0.595, gambeson 0.30x0.9=0.27 -> r = 1-(0.405x0.73) = 0.70 -> 5.4 cut. Same cut on an unarmoured farmer: 18. A mace (crush 19, ap 0.35) on the same mail: crush mail 0.15x0.85=0.13, gambeson 0.3x0.9=0.27 -> r=0.36 x 0.65 = 0.24 -> 14.5. The mace is the answer to mail, and the player can see why: the sword sparks, the mace thuds."
-  }
+  ]
 }

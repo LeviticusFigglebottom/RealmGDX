@@ -130,10 +130,10 @@ func _run() -> void:
 	a.command(&"block", {"on": true})                                 # re-raised 4 frames later: inside the 18-tick lockout
 	await _physics(1)
 	var open2 := _lv.combat_sys.parry_open(_lv.local_slot)
-	var old_rule := a._block_t <= CombatRules.parry_window(a.family, a.stance)
+	var old_rule := a._block_t <= a.parry_sec()
 	var r2 := a.receive_hit(_blow_from_front())
 	_gate("LR-04", not open2 and old_rule and r2 == &"blocked",
-		"a mashed guard blocks: CombatSys's lockout decides, not the stance window (which would have parried)", [open2, old_rule, r2])
+		"a mashed guard blocks: CombatSys's lockout decides, not the weapon's bare time (which would have parried)", [open2, old_rule, r2])
 	a.command(&"block", {"on": false})
 
 	print("test_combat_live_rules: %d passed, %d failed" % [_passed, _failed])

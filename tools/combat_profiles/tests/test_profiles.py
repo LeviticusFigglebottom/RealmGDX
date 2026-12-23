@@ -61,6 +61,26 @@ def test_fp_hyper_armour_is_an_error():
     assert "P05" in _codes(_check(doc))
 
 
+def test_a_view_protects_no_better_than_the_other():
+    old = {"parry_f": 7, "block": {"chip": 0.08, "stamina": 10}}
+    for k, v in old.items():
+        doc = _doc()
+        doc["families"]["one_hand_shield"]["fp"][k] = v
+        assert "P05" in _codes(_check(doc)), k
+    doc = _doc()
+    doc["families"]["one_hand_shield"]["fp"]["dodge"]["iframes_f"] = 6
+    assert "P05" in _codes(_check(doc))
+    doc = _doc()
+    doc["shared"]["fp"]["dodge_stamina"] = 12
+    assert "P06" in _codes(_check(doc))
+    doc = _doc()
+    doc["profiles"]["fp"]["block_arc_deg"] = 140
+    assert "P06" in _codes(_check(doc))
+    for by in P.resolve_all(_doc())["archetypes"].values():
+        assert by["fp"]["parry_ms"] == by["tp"]["parry_ms"] and by["fp"]["block"] == by["tp"]["block"]
+        assert by["fp"]["dodge"]["iframes_ms"] == by["tp"]["dodge"]["iframes_ms"]
+
+
 def test_chain_outside_recovery_is_an_error():
     doc = _doc()
     doc["families"]["one_hand_shield"]["tp"]["chain_from_f"] = 25

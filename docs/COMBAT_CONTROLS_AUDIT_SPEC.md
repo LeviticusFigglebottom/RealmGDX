@@ -453,6 +453,8 @@ What differs between the two profiles, in kind:
 | Lock-on | Yes, camera follows the target. | Marker only. |
 | Block arc | 120 degrees (`FRONT_ARC_COS 0.5`, unchanged) | 140 degrees (cos 0.34) |
 
+**Changed 2026-12-23** (the view is a matter of taste, never of advantage): the rows Parry, Dodge i-frames, Block, dodge stamina and Block arc no longer differ. First person takes the third-person values in every table below; its step length, break-off and cooldown stay its own. `profiles.json` is right where this text still shows two numbers.
+
 ### 4.2 Families and archetypes
 
 Six families. All 12 archetypes map to one; per-archetype multipliers apply on top (frames are rounded after multiplying).

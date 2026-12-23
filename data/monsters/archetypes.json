@@ -3385,5 +3385,5 @@
     "pierce",
     "crush"
   ],
-  "damage_types_doc": "weak/resist physical keys are COMBAT damage types; a hit's damage_mix (data/combat/families.json, 8 families incl. blunt/thrown) is split across them. Monster attacks' as_family picks a family moveset/damage_mix: claws/swipes 'heavy' (mostly cut), slams/tramples 'blunt' (crush)."
+  "damage_types_doc": "weak/resist physical keys are COMBAT damage types; a hit's types are its weapon's (data/combat/weapons.json swing, thrust, bash). Monster attacks' as_family picks a family moveset: claws/swipes 'heavy' (mostly cut), slams/tramples 'blunt' (crush)."
 }
