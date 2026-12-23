@@ -1,6 +1,6 @@
-# Result 1222_233014_worldgen (part, 00:06 UTC)
+# Result 1222_233014_worldgen (final)
 - branch: claude/prod-worldgen2 @ 6743e2e0; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
-- 21 pass, 5 red; SCRIPT ERROR 0; leaks at exit: none
+- 22 pass, 5 red; SCRIPT ERROR 0; leaks at exit: none
 
 - **world_hashes.gd only=country, against 531507db (the commit asked last): 213 of 217 lines the same.** Different are the `boxes` of two blocks, (1, 0) (2, 3) and (-1, 1) (3, 0), and the two quads they lie in, (1, 0) (512, 0) and (-1, 1) (-512, 256): colliders moved, no picture, height or roadside did.
 - test_region_pages: the shipped field cache for key 4243cc4979a35d1e is missing, as on 531507db.
@@ -40,6 +40,11 @@ FAIL road: 2 places a cart would stop at
        set 3: 3 places in all
 SUMMARY 2 FAILED
 set=4: 0 lines with 9 leading blanks
+ok   a gate stood clear for the planted beams (7 gates gone through)
+ok   town: 0 places a cart would stop at
+ok   road: 0 places a cart would stop at
+       set 4: 0 places in all
+SUMMARY PASS
 set=5: 8 lines with 9 leading blanks
 ok   a gate stood clear for the planted beams (5 gates gone through)
          gate: a cart strikes @StaticBody3D@16869  BoxShape3D (36.8, 90.0, 31.2), 22.8 m off at (-559.7, 10.9), clanfolk town hamlet_3, gate at (-559.1, 11.1)
@@ -88,6 +93,7 @@ SUMMARY 1 FAILED
 | test_ways_ridden:set=1 | PASS | 417 | 2.8 |  |
 | test_ways_ridden:set=2 | **FAIL** (exit 1) | 363 | 2.7 |  |
 | test_ways_ridden:set=3 | **FAIL** (exit 1) | 280 | 2.8 |  |
+| test_ways_ridden:set=4 | PASS | 365 | 2.5 |  |
 | test_ways_ridden:set=5 | **FAIL** (exit 1) | 383 | 2.7 |  |
 | test_ways_ridden:set=6 | **FAIL** (exit 1) | 229 | 2.2 |  |
 | world_hashes only=country 531507db | PASS | 236 | 4.3 |  |
@@ -106,5 +112,3 @@ test_ways_ridden:set=5
 test_ways_ridden:set=6
   FAIL and is under a horse's bulk
 ```
-
-To come: test_ways_ridden:set=4
