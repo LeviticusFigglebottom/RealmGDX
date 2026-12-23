@@ -1,6 +1,6 @@
 # STATUS QA (independent auditor)
 
-**2026-12-23 12:40 UTC, the fourth QA session: 17 of SP's rows answered (`qa/ROWS_3.md`), dungeons and bosses (`qa/ROWS_4.md`), the second setting, a mod, The Crown, a league and a plot (`qa/ROWS_5.md`).**
+**2026-12-23 12:33 UTC, the fourth QA session: 17 of SP's rows answered (`qa/ROWS_3.md`), dungeons and bosses (`qa/ROWS_4.md`), the second setting, a mod, The Crown, a league and a plot (`qa/ROWS_5.md`).**
 - **LEAD, before the country goes on:** the first dungeon of seed 1, the seed every new player gets, **cannot be finished by any key** (a bell puzzle; the puzzle panel does not exist). By the plans the same for 7 of 36 places.
 - **LEAD, for the fights:** in third person blows pass over low beasts (1 of 58 landed; first person 15 of 23). DB's cure 0ac3ba103 is not in next4. And wolves cannot hurt a rider: on foot dead in 27 s, in the saddle no blow in 60 s.
 - **Row 12, "Drawn in", on next4: from D to B.** Heard on day 2, understood when asked, told by a runner on day 6, decided by the council's own vote on day 7. Missing: where the paper is that "they listen to".
