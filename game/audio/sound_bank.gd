@@ -125,6 +125,8 @@ var trim_db: Dictionary = {}
 var body_fn := Callable()
 ## PeopleVoice, asked first about such a sound: (cue, pos, slot) -> true when it has made its own of it.
 var ask_fn := Callable()
+## FolkVoices: (speaker, profile, line, slot) says a bark of MaterialAudio in place of the formula.
+var bark_fn := Callable()
 var music_yields := false                  # ScoreVoice plays the music (world/score_voice.gd): set_music begins nothing
 var _music_players: Array[AudioStreamPlayer] = []
 var _music_ch_cues: Array[StringName] = [&"", &""]
@@ -1509,6 +1511,11 @@ func _on_material_bark_voiced(ev: Dictionary) -> void:
 	var speaker := String(ev.get("speaker", ""))
 	var profile := String(ev.get("profile", "hearthfolk"))
 	var text := String(ev.get("text", ""))
+	if bark_fn.is_valid():                             # FolkVoices: a voice made beforehand, or none; nothing is made here
+		bark_fn.call(speaker, profile, text, slot)
+		if text.strip_edges() != "":
+			emit_caption(slot, StringName("voice_%s" % (speaker.to_lower() if speaker != "" else "line")), text, BUS_VOICE, speaker, false)
+		return
 	var notes: Array = ev.get("notes_hz", []) if ev.get("notes_hz") is Array else []
 	var cadence := float(ev.get("cadence_s", 0.08))
 	var sseq := int(ev.get("slot_seq", 0))

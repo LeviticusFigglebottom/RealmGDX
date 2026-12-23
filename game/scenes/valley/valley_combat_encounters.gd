@@ -794,6 +794,7 @@ func _at_the_mouth(f: Dictionary, was: Vector3, door: Vector2, speed: float, dt:
 			var line := String(lines[RealmRng.draw_int_range(world_seed, int(f["eid"]), RealmRng.STREAM_MON_HUNT, 9, int(sim_time) & 0xFFFF, 0, lines.size() - 1)])
 			called_out += 1
 			BarkLabel.spawn(_encounters_root, was + Vector3(0.0, 1.9, 0.0), line, 3.0, 30, int(f["eid"]))
+			WorldSound.utter(self, {"id": int(f["eid"]), "sex": "m"}, line, was + Vector3.UP * 1.55, true)   # cloud AU
 	return to3
 
 

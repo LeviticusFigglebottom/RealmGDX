@@ -295,7 +295,7 @@ def one(job: tuple[str, str]) -> tuple[str, dict]:
     size = write(x, OUT / f"{name}.ogg", d["sample_rate"], d["quality"])
     th = d["throats"][throat]
     return name, {"name": name, "kind": "sfx", "seconds": round(x.size / SR, 2), "prompt": f"One throat of the {people} ({throat.replace('_', ' ')}) mutters {len(takes)} phrases without words, silence between them",
-                  "category": "voice", "covers": [f"voice:{people}:{throat}"], "ext": "ogg", "generator": "tools/audio_synth/voices.py",
+                  "category": "voice", "covers": [f"voice:{people}:{throat}"], "ext": "ogg", "generator": "tools/audio_synth/voices.py", "long_because": "fifteen phrases in one file, played one at a time",
                   "voice": {"people": people, "throat": throat, "sex": th["sex"], "age": th["age"], "bytes": size, "takes": takes}}
 
 

@@ -154,6 +154,7 @@ $godotSuites = @(
     @{ Name = "test_heard_gauge"; Script = "res://tools/audio/tests/test_heard_gauge.gd" },
     @{ Name = "test_places_voice"; Script = "res://audio/world/tests/test_places_voice.gd" },
     @{ Name = "test_people_voice"; Script = "res://audio/world/tests/test_people_voice.gd" },
+    @{ Name = "test_folk_voices"; Script = "res://audio/world/tests/test_folk_voices.gd" },
     @{ Name = "test_score_voice"; Script = "res://audio/world/tests/test_score_voice.gd" },
     @{ Name = "test_score_in_inn"; Script = "res://audio/world/tests/test_score_in_inn.gd" },
     @{ Name = "test_score_in_vault"; Script = "res://audio/world/tests/test_score_in_vault.gd" },

@@ -66,7 +66,7 @@ func _set_facts(f: SoundFacts, d: Dictionary) -> void:
 
 
 const COUNTRY := {"place": &"open", "town": "", "town_near": 0.0, "people": "", "road_m": 99.0, "night": 0.0, "in_fight": false, "siege": false, "down": false,
-	"holy": 0.0, "sitting": "", "vault": false, "dungeon_kind": "", "dungeon_level": 0, "head_under": false}
+	"holy": 0.0, "sitting": "", "vault": false, "dungeon_kind": "", "dungeon_level": 0, "head_under": false, "danger": 0.0, "peril": 0.0}
 
 
 func _run() -> void:
@@ -79,6 +79,9 @@ func _run() -> void:
 	await _news()
 	await _others()
 	await _tavern()
+	await _peril()
+	await _hunted()
+	await _ballads()
 	await _clock()
 	print("score_voice: %d checks, %d failed" % [_n, _fails])
 	quit(1 if _fails else 0)
@@ -354,6 +357,127 @@ func _real(s: ScoreVoice, f: SoundFacts, seconds: float) -> float:
 		s.tick((t - last) / 1e6, f)
 		last = t
 	return s._voices[s._on].player.get_playback_position() + AudioServer.get_time_since_last_mix()
+
+
+# ---- how bad the fight is -------------------------------------------------------------------------------------------
+
+func _peril() -> void:
+	_check(SoundFacts.peril_of(1.0, 0.0) < 0.4 and SoundFacts.peril_of(3.0, 0.0) >= 0.4 and SoundFacts.peril_of(5.0, 0.0) >= 0.75, "one foe is a scuffle, three are bad, five are worse")
+	_check(SoundFacts.peril_of(1.0, 0.8) >= 0.4 and SoundFacts.peril_of(3.0, 0.7) >= 0.75 and SoundFacts.peril_of(0.0, 1.0) == 0.0, "his own blood makes it worse, but only in a fight")
+	var st: Dictionary = await _stage(5)
+	var s := st["s"] as ScoreVoice
+	var fight := COUNTRY.merged({"in_fight": true, "peril": 0.2}, true)
+	await _play(st, [[6, fight]])
+	_check(String(s.now.get("id", "")) == "fight" and _on(s) == [], "one foe: the fight's four players alone (%s)" % [_on(s)])
+	await _play(st, [[4, fight.merged({"peril": 0.5}, true)]])
+	_check(_on(s) == ["hard"], "three foes: the war drum and the sawing string with them (%s)" % [_on(s)])
+	await _play(st, [[4, fight.merged({"peril": 0.9}, true)]])
+	_check(_on(s) == ["dire", "hard"], "five: the horn too (%s)" % [_on(s)])
+	await _play(st, [[4, fight.merged({"peril": 0.7}, true)]])
+	_check(_on(s) == ["dire", "hard"], "a little better is not better yet")
+	await _play(st, [[4, fight.merged({"peril": 0.2}, true)]])
+	_check(_on(s) == [], "one is left: the four alone again")
+	var off := 0.0
+	var steps := s.log_.filter(func(e: Dictionary) -> bool: return e["what"] == "layer")
+	for e: Dictionary in steps:
+		off = maxf(off, _off_the_line(s, "fight", float(e["at"]), false))
+	_check(steps.size() == 4 and off < 0.001, "four changes, each at a bar line (%d, %.3f s off)" % [steps.size(), off])
+	_check(_off_the_line(s, "fight", float(steps[0]["at"]) + 0.3, false) > 0.05, "planted: a change off the bar is seen")
+	_check(s._voices[s._on].player.stream is AudioStreamSynchronized, "the layers are one stream: they cannot run apart")
+	(s.rules["states"]["fight"] as Dictionary).erase("layers_from")        # planted: a fight that is only on or off
+	await _play(st, [[4, fight.merged({"peril": 0.9}, true)]])
+	_check(_on(s) == [], "planted: without its numbers a fight has one loudness")
+	st["host"].queue_free()
+
+
+func _on(s: ScoreVoice) -> Array:
+	var out: Array = s._layers.keys().filter(func(l: String) -> bool: return float((s._layers[l] as Array)[0]) > 0.5)
+	out.sort()
+	return out
+
+
+## Something hunts near him on the road: the music comes to its phrase's end, and it is still until it is gone.
+func _hunted() -> void:
+	var st: Dictionary = await _stage(6)
+	var s := st["s"] as ScoreVoice
+	var road := COUNTRY.merged({"road_m": 2.0, "danger": 0.0}, true)
+	await _play(st, [[90, road]])
+	_check(String(s.now.get("id", "")) == "road_day", "the road has its piece (%s)" % s.row())
+	var begun := s.log_.filter(func(e: Dictionary) -> bool: return e["what"] == "begin").size()
+	await _play(st, [[30, road.merged({"danger": 0.5}, true)]])
+	_check(s.now.is_empty() and s.state == "hunted", "wolves thirty metres off: it has left off within half a minute")
+	var end: Dictionary = s.log_.filter(func(e: Dictionary) -> bool: return e["what"] == "end").back()
+	_check(_off_the_line(s, "road_day", float(end["at"]), false) < 0.1 and String(end["how"]) == "a phrase's end", "and not in the middle of a phrase (%s)" % end)
+	await _play(st, [[200, road.merged({"danger": 0.5}, true)]])
+	_check(s.log_.filter(func(e: Dictionary) -> bool: return e["what"] == "begin").size() == begun, "while they are there nothing begins")
+	await _play(st, [[3, road.merged({"danger": 1.0, "in_fight": true}, true)]])
+	_check(String(s.now.get("id", "")) == "fight", "the first blow: the fight's music, out of silence")
+	var f := SoundFacts.new(0)
+	_set_facts(f, road.merged({"danger": 0.5}, true))
+	_check(String(ScoreWhy.of(f, "", false, 14.0)["state"]) == "road", "planted: without its number the danger is not heard")
+	_set_facts(st["f"], {"danger": 0.0, "peril": 0.0})
+	st["host"].queue_free()
+
+
+# ---- ballads --------------------------------------------------------------------------------------------------------
+
+func _ballads() -> void:
+	var st: Dictionary = await _stage(4)
+	var s := st["s"] as ScoreVoice
+	var peoples: Array = ((DataRoot.load_json("cultures/_index.json") as Dictionary)["cultures"] as Array).map(func(c: Dictionary) -> String: return String(c["id"]))
+	var lacks: Array[String] = []
+	for p: String in peoples:
+		var row: Dictionary = s.pieces.get("ballad@" + p, {})
+		if row.is_empty() or (row.get("layers", []) as Array).is_empty() or (row.get("lines_ms", []) as Array).size() < 4:
+			lacks.append(p)
+	_check(lacks.is_empty() and peoples.size() >= 11, "every people has a ballad with a singer and its lines (%s lack it)" % [lacks])
+	var bank := st["bank"] as SoundBank
+	var man := {"pos": Vector3(3, 0, 0), "plays": true, "sings": "man", "name": "Pip"}
+	s.players.add("pip", func() -> Dictionary: return man)
+	s.players.words_fn = func(_h: Node) -> Array: return ["Barefoot came the bread to Belorgard.", "Who broke the granary door?"]
+	var home := COUNTRY.merged({"town": "home", "town_near": 1.0, "people": "hearthfolk", "pos": Vector3.ZERO}, true)
+	var sung := await _until_sung(st, home)
+	_check(sung == "ballad@hearthfolk" and s.players.singing == "man", "he sings his own people's ballad with a man's voice (%s)" % s.players.row())
+	var both := s.players._p.stream as AudioStreamSynchronized
+	_check(both != null and both.stream_count == 2 and absf(both.get_sync_stream(0).get_length() - both.get_sync_stream(1).get_length()) < 0.01, "voice and hands are one stream of one length")
+	bank.clear_slot_logs()
+	await _play(st, [[70, home]])
+	var caps := bank.captions_for_slot(0).filter(func(c: Dictionary) -> bool: return c["cue_name"] == &"bark_singer")
+	_check(caps.size() == 2 and String(caps[0]["speaker"]) == "Pip" and String(caps[0]["raw_text"]).begins_with("Barefoot"), "the world's songs are shown under it, a line each, under his name (%d)" % caps.size())
+	# Between ballads there are tunes for hands alone.
+	var tunes := s.log_.filter(func(e: Dictionary) -> bool: return e["what"] == "tune")
+	await _play(st, [[400, home]])
+	tunes = s.log_.filter(func(e: Dictionary) -> bool: return e["what"] == "tune")
+	var with_voice := tunes.filter(func(e: Dictionary) -> bool: return e["sung"] != "").size()
+	_check(with_voice >= 2 and with_voice < tunes.size(), "not every tune is sung: %d of %d" % [with_voice, tunes.size()])
+	# Who does not sing plays only.
+	man["sings"] = ""
+	var before := with_voice
+	await _play(st, [[80, home]])
+	s.log_.clear()
+	await _play(st, [[300, home]])
+	_check(s.log_.filter(func(e: Dictionary) -> bool: return e["what"] == "tune" and e["sung"] != "").is_empty(), "who does not sing, plays (before: %d sung)" % before)
+	# Another people, another song; behind a wall no word is made out.
+	man["sings"] = "either"
+	man["within"] = true
+	var far := home.merged({"town": "t3", "people": "fjordfolk"}, true)
+	bank.clear_slot_logs()
+	sung = await _until_sung(st, far)
+	await _play(st, [[60, far]])
+	_check(sung == "ballad@fjordfolk", "in a town of the fjordfolk it is theirs (%s)" % sung)
+	_check(s.players.behind and bank.captions_for_slot(0).filter(func(c: Dictionary) -> bool: return c["cue_name"] == &"bark_singer").is_empty(), "through a wall one hears that somebody sings, not what")
+	_check(s.players.voice_for("ballad@fjordfolk", "woman") == "" and s.players.voice_for("ballad@hearthfolk", "woman") == "woman", "planted: a voice the song has not is not claimed")
+	_set_facts(st["f"], {"people": ""})
+	st["host"].queue_free()
+
+
+func _until_sung(st: Dictionary, facts: Dictionary) -> String:
+	var s := st["s"] as ScoreVoice
+	for k in 1200:
+		await _play(st, [[0.5, facts]])
+		if s.players.singing != "" and s.players.tune != "" and s.players.tune.ends_with(String(facts["people"])):
+			return s.players.tune
+	return ""
 
 
 # ---- the tavern -----------------------------------------------------------------------------------------------------

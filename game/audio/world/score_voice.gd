@@ -10,7 +10,8 @@ extends Node
 ##   - Only danger cuts in, and on the beat. A piece with a loop (danger, war) turns back at a bar line while it is
 ##     needed and goes to its ending at the next bar line when it is not. After a fight: silence.
 ##   - A state counts only when it has held for a while, and no two pieces begin within `least_between_s` (danger may).
-##   - A layer (the war's drums) is another voice of the same piece: it comes and goes at a bar line.
+##   - A layer (the war's drums; the fight's `hard` and `dire`, by how bad the fight is) is another voice of the same piece:
+##     it comes and goes at a bar line. While something hunts near him on road or in the wild the music leaves off.
 ##   - While somebody plays an instrument within hearing (ScorePlayers), this is silent.
 ## AdaptiveMusicDirector, SoundBank.set_music and DungeonAudio are told to be silent while this is mounted.
 ## Streams are asked for with load_threaded_request; a piece begins when it is there. Times are the player's own when
@@ -68,6 +69,7 @@ var _siege := false
 var _was_down := false
 var _played_once := ""
 var _others_in := 0.0
+var _peril := 0.0                        # SoundFacts.peril
 var _layers: Dictionary = {}             # layer -> [now, target] 0..1
 
 
@@ -148,6 +150,7 @@ func tick(dt: float, f: SoundFacts) -> void:
 	if _others_in <= 0.0:
 		_others_in = 1.0
 		_silence_others()
+	_peril = f.peril
 	players.tick(dt, f)
 	_remember(dt, f)
 	_settle(dt, f)
@@ -197,7 +200,7 @@ func _tell(what: String) -> void:
 
 ## A state must hold before it counts; a fight is over only when it has been quiet for some seconds.
 func _settle(dt: float, f: SoundFacts) -> void:
-	var why := ScoreWhy.of(f, _news, players.heard(f), float(rules.get("road_reach_m", 14.0)))
+	var why := ScoreWhy.of(f, _news, players.heard(f), float(rules.get("road_reach_m", 14.0)), float(rules.get("hunted_from", 2.0)))
 	var want := String(why["state"])
 	if want == state:
 		_want = want
@@ -281,7 +284,7 @@ func _begin(id: String, at: float) -> void:
 		_played_once = state
 	_layers.clear()
 	for l: Variant in (now.get("layers", []) as Array):
-		var on := 1.0 if String(l) in (_rule(state).get("layers", []) as Array) else 0.0
+		var on := 1.0 if layer_on(String(l), false) else 0.0
 		_layers[String(l)] = [on, on]
 	_sound_from(id, at)
 	_note({"what": "begin", "piece": id, "state": state, "reason": reason})
@@ -370,8 +373,8 @@ func _steer() -> void:
 		plan = {}
 	if fits:
 		for l: String in _layers:
-			var on := 1.0 if l in (_rule(state).get("layers", []) as Array) else 0.0
 			var pair: Array = _layers[l]
+			var on := 1.0 if layer_on(l, float(pair[1]) > 0.0) else 0.0
 			if float(pair[1]) != on and not _ending:
 				var bar := next_line("bar", here - 0.05)
 				if bar >= 0.0 and here + LEAD_S >= bar:
@@ -385,6 +388,16 @@ func _steer() -> void:
 		_do(plan.duplicate())
 	if not now.is_empty() and at_s() >= float(now["seconds"]) - 0.02:
 		_end("its end")
+
+
+## Whether a layer is to sound now: the state asks for it, or the fight is as bad as `layers_from` says (to leave again it
+## must be `layers_back` better, so that one blow does not take it out and in).
+func layer_on(l: String, is_on: bool) -> bool:
+	var r := _rule(state)
+	if l in (r.get("layers", []) as Array):
+		return true
+	var from := float((r.get("layers_from", {}) as Dictionary).get(l, 2.0))
+	return _peril >= from - (float(rules.get("layers_back", 0.12)) if is_on else 0.0)
 
 
 func _plan_leave(here: float) -> void:

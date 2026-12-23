@@ -7,7 +7,7 @@
  ],
  "sample_rate": 24000,
  "quality": 0.5,
- "gap_s": 0.3,
+ "gap_s": 0.22,
  "lufs": -26.0,
  "peak_db": -5.0,
  "throats": {
@@ -17,11 +17,11 @@
   "woman_1": {"sex": "f", "age": "adult", "hz": 0.9, "tract": 1.12},
   "woman_2": {"sex": "f", "age": "adult", "hz": 1.02, "tract": 1.16},
   "woman_3": {"sex": "f", "age": "adult", "hz": 1.13, "tract": 1.18, "breath": 0.05},
-  "old_man": {"sex": "m", "age": "elder", "hz": 1.1, "tract": 0.99, "rate": 0.86, "breath": 0.12, "rough": 0.1, "shake": 0.018},
-  "old_woman": {"sex": "f", "age": "elder", "hz": 0.88, "tract": 1.12, "rate": 0.86, "breath": 0.12, "rough": 0.1, "shake": 0.02},
+  "old_man": {"sex": "m", "age": "elder", "hz": 1.1, "tract": 0.99, "rate": 0.93, "breath": 0.12, "rough": 0.1, "shake": 0.018},
+  "old_woman": {"sex": "f", "age": "elder", "hz": 0.88, "tract": 1.12, "rate": 0.93, "breath": 0.12, "rough": 0.1, "shake": 0.02},
   "child": {"sex": "f", "age": "child", "hz": 1.34, "tract": 1.3, "rate": 1.04}
  },
- "takes": [["talk", 2], ["talk", 3], ["talk", 4], ["talk", 5], ["talk", 6], ["talk", 8], ["ask", 3], ["ask", 5], ["cross", 3], ["cross", 5], ["glad", 3], ["glad", 5], ["low", 4], ["call", 2], ["call", 3]],
+ "takes": [["talk", 2], ["talk", 3], ["talk", 4], ["talk", 5], ["talk", 6], ["talk", 7], ["ask", 3], ["ask", 5], ["cross", 3], ["cross", 4], ["glad", 3], ["glad", 4], ["low", 4], ["call", 2], ["call", 3]],
  "moods": {
   "talk": {},
   "ask": {"end": 5.0},
@@ -30,7 +30,7 @@
   "low": {"hz": -1.5, "range": 0.6, "rate": 0.85, "tilt": 2.0, "breath": 0.12, "db": -3.0},
   "call": {"hz": 6.0, "range": 1.2, "rate": 0.72, "tilt": -3.5, "db": 4.0}
  },
- "play": {"_doc": "How the game lets them speak (folk_voices.gd). at_once: mutters at the same time; reach_m, unit_m, db: how far and how loud; ahead: a phrase is chosen by the line's own syllables, times `part` (a mutter is shorter than the words it stands for); again_s: no take of a throat twice within that time; own_pitch: how far one person's pitch lies from the throat's; rest_s: silence after a mutter before a chat; keep: peoples kept loaded; mood_low, mood_high: a person's mood that colours the voice.", "at_once": 2, "reach_m": 15.0, "unit_m": 2.4, "db": -6.0, "night_db": -5.0, "part": 0.55, "most": 8, "again_s": 25.0, "own_pitch": 0.055, "rest_s": 1.2, "fade_s": 0.12, "keep": 2, "mood_low": -35, "mood_high": 40, "head_m": 1.55},
+ "play": {"_doc": "How the game lets them speak (folk_voices.gd). at_once: mutters at the same time; reach_m, unit_m, db: how far and how loud; ahead: a phrase is chosen by the line's own syllables, times `part` (a mutter is shorter than the words it stands for); again_s: no take of a throat twice within that time; own_pitch: how far one person's pitch lies from the throat's; rest_s: silence after a mutter before a chat; keep: peoples kept loaded; mood_low, mood_high: a person's mood that colours the voice.", "at_once": 2, "reach_m": 15.0, "unit_m": 2.4, "db": -6.0, "night_db": -5.0, "part": 0.55, "most": 7, "again_s": 25.0, "own_pitch": 0.055, "rest_s": 1.2, "fade_s": 0.12, "keep": 2, "mood_low": -35, "mood_high": 40, "head_m": 1.55},
  "formerly": {
   "_doc": "The voice kinds MaterialAudio knows, as throats of the place's people.",
   "guard": {"sex": "m"},
@@ -42,9 +42,9 @@
  "peoples": {
   "hearthfolk": {"about": "plain lowland talk: the weight on the first syllable, a slow fall to the end", "onsets": {"b": 2, "d": 2, "g": 1, "h": 2, "l": 2, "m": 2, "r": 2, "s": 1, "t": 2, "w": 3, "b.r": 1, "s.t": 1, "th": 1, "": 2}, "vowels": {"ae": 2, "e": 2, "i": 1, "oo": 2, "x": 3, "o": 1}, "codas": {"n": 3, "d": 2, "r": 2, "l": 1, "t": 2, "s": 1}, "coda": 0.5, "rate": 4.6, "stress": [1.25, 0.8], "melody": [2.0, 1.0, -0.5, -3.0], "accent": 2.2, "wave": 0.0, "tract": 1.0, "hz": {"m": 112, "f": 200}, "breath": 0.14, "rough": 0.0},
   "clanfolk": {"about": "a lilt: a short syllable before a long one, r on the tongue's tip, the end lifted", "onsets": {"rr": 3, "k": 2, "d": 1, "f": 1, "kh": 2, "l": 2, "m": 2, "n": 1, "b": 1, "s.k": 1, "g.l": 1, "": 1}, "vowels": {"a": 3, "e": 1, "i": 2, "ae": 1, "oo": 2, "u": 1}, "codas": {"kh": 2, "n": 2, "rr": 2, "l": 1, "m": 1}, "coda": 0.5, "rate": 5.1, "stress": [0.62, 1.4], "melody": [-1.0, 2.5, 0.0, 2.5], "accent": 3.2, "wave": 1.5, "tract": 1.0, "hz": {"m": 124, "f": 214}, "breath": 0.12, "rough": 0.04},
-  "fenfolk": {"about": "dike and reed: long vowels that rock up and down, soft ends", "onsets": {"j": 2, "f": 2, "v": 2, "k": 1, "t": 2, "d": 1, "h": 1, "w": 2, "l": 2, "m": 1, "s.l": 1, "t.j": 1, "p": 1}, "vowels": {"e": 2, "ii": 2, "oe": 2, "aa": 2, "uu": 1, "x": 2}, "codas": {"t": 1, "r": 2, "n": 2, "m": 1, "s": 1}, "coda": 0.35, "rate": 3.9, "stress": [1.4, 0.75], "melody": [0.0, 1.5, -1.0, -1.5], "accent": 1.8, "wave": 2.6, "tract": 1.0, "hz": {"m": 118, "f": 206}, "breath": 0.17, "rough": 0.0},
-  "fjordfolk": {"about": "few heavy words, low, two steps to the foot, the voice kept in the chest", "onsets": {"g": 2, "h": 2, "k": 2, "rr": 2, "s.v": 1, "t": 2, "b.j": 1, "d": 1, "s.k": 1, "v": 1, "l": 1}, "vowels": {"o": 3, "u": 2, "a": 2, "y": 1, "oo": 2, "ae": 1}, "codas": {"r": 2, "l": 1, "n": 1, "m": 1, "d": 2, "k": 2}, "coda": 0.6, "rate": 3.7, "stress": [1.35, 0.95], "melody": [0.5, 1.0, -0.5, -3.5], "accent": 2.0, "wave": -1.2, "tract": 0.95, "hz": {"m": 98, "f": 182}, "breath": 0.1, "rough": 0.06},
-  "forgefolk": {"about": "stone under the voice: almost one note, hard starts, dark vowels", "onsets": {"g": 3, "k": 2, "d": 3, "b": 2, "rr": 2, "t": 1, "g.r": 2, "th": 1, "m": 1, "n": 1}, "vowels": {"u": 3, "o": 3, "a": 2, "oo": 2, "x": 1}, "codas": {"k": 2, "m": 2, "n": 2, "r": 2, "g": 1, "s.t": 1}, "coda": 0.7, "rate": 3.8, "stress": [1.15, 1.0], "melody": [0.5, 0.0, 0.0, -1.5], "accent": 1.0, "wave": 0.0, "tract": 0.9, "hz": {"m": 88, "f": 160}, "breath": 0.08, "rough": 0.14},
+  "fenfolk": {"about": "dike and reed: long vowels that rock up and down, soft ends", "onsets": {"j": 2, "f": 2, "v": 2, "k": 1, "t": 2, "d": 1, "h": 1, "w": 2, "l": 2, "m": 1, "s.l": 1, "t.j": 1, "p": 1}, "vowels": {"e": 2, "ii": 2, "oe": 2, "aa": 2, "uu": 1, "x": 2}, "codas": {"t": 1, "r": 2, "n": 2, "m": 1, "s": 1}, "coda": 0.35, "rate": 4.1, "stress": [1.4, 0.75], "melody": [0.0, 1.5, -1.0, -1.5], "accent": 1.8, "wave": 2.6, "tract": 1.0, "hz": {"m": 118, "f": 206}, "breath": 0.17, "rough": 0.0},
+  "fjordfolk": {"about": "few heavy words, low, two steps to the foot, the voice kept in the chest", "onsets": {"g": 2, "h": 2, "k": 2, "rr": 2, "s.v": 1, "t": 2, "b.j": 1, "d": 1, "s.k": 1, "v": 1, "l": 1}, "vowels": {"o": 3, "u": 2, "a": 2, "y": 1, "oo": 2, "ae": 1}, "codas": {"r": 2, "l": 1, "n": 1, "m": 1, "d": 2, "k": 2}, "coda": 0.6, "rate": 3.95, "stress": [1.35, 0.95], "melody": [0.5, 1.0, -0.5, -3.5], "accent": 2.0, "wave": -1.2, "tract": 0.95, "hz": {"m": 98, "f": 182}, "breath": 0.1, "rough": 0.06},
+  "forgefolk": {"about": "stone under the voice: almost one note, hard starts, dark vowels", "onsets": {"g": 3, "k": 2, "d": 3, "b": 2, "rr": 2, "t": 1, "g.r": 2, "th": 1, "m": 1, "n": 1}, "vowels": {"u": 3, "o": 3, "a": 2, "oo": 2, "x": 1}, "codas": {"k": 2, "m": 2, "n": 2, "r": 2, "g": 1, "s.t": 1}, "coda": 0.7, "rate": 4.0, "stress": [1.15, 1.0], "melody": [0.5, 0.0, 0.0, -1.5], "accent": 1.0, "wave": 0.0, "tract": 0.9, "hz": {"m": 88, "f": 160}, "breath": 0.08, "rough": 0.14},
   "imperial": {"about": "schooled speech: even measure, clear ends, up to the middle of the sentence and down again", "onsets": {"k": 2, "t": 2, "p": 2, "v": 2, "s": 2, "r": 2, "l": 2, "m": 1, "d": 1, "p.r": 1, "": 1}, "vowels": {"a": 3, "e": 2, "i": 2, "o": 2, "u": 2}, "codas": {"s": 3, "m": 2, "n": 1, "r": 1}, "coda": 0.45, "rate": 4.9, "stress": [1.2, 0.85, 0.85], "melody": [-0.5, 3.0, 1.5, -4.0], "accent": 2.0, "wave": 0.0, "tract": 0.99, "hz": {"m": 116, "f": 196}, "breath": 0.09, "rough": 0.0},
   "hedgefolk": {"about": "quick and half under the breath, light, as if somebody listened", "onsets": {"p": 2, "t": 3, "l": 2, "w": 2, "th": 3, "sh": 3, "f": 2, "h": 2, "b": 1, "n": 1, "s": 2, "": 1}, "vowels": {"i": 3, "e": 2, "x": 3, "ae": 1, "oo": 1}, "codas": {"l": 1, "n": 2, "k": 1, "th": 1, "sh": 1}, "coda": 0.35, "rate": 5.7, "stress": [1.1, 0.85, 0.95], "melody": [2.0, 0.0, 1.5, -1.0], "accent": 2.4, "wave": 0.8, "tract": 1.07, "hz": {"m": 126, "f": 212}, "breath": 0.55, "rough": 0.0},
   "wellfolk": {"about": "open throat and long a, a held level and then one step down", "onsets": {"h": 2, "kh": 2, "m": 2, "s": 1, "sh": 2, "z": 2, "b": 1, "d": 1, "n": 2, "t": 1, "l": 1, "rr": 1, "q": 1, "": 1}, "vowels": {"aa": 4, "a": 3, "i": 2, "u": 1, "e": 1}, "codas": {"m": 2, "n": 2, "d": 1, "sh": 1, "r": 2, "kh": 1}, "coda": 0.4, "rate": 4.7, "stress": [0.8, 1.35], "melody": [1.5, 2.0, 2.0, -3.5], "accent": 1.8, "wave": 0.0, "tract": 1.0, "hz": {"m": 120, "f": 204}, "breath": 0.13, "rough": 0.03, "open": 1.12},
