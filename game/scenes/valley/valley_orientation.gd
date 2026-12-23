@@ -45,6 +45,7 @@ var _beat_sig := ""
 var _objective_min := -1
 var _journal_wired: WeakRef = null
 var _overlay_wired: WeakRef = null
+const QuestGoalT := preload("res://quests/quest_goal.gd")
 const PRINTED_KEYS := {"BACKSLASH": "\\", "SEMICOLON": ";", "APOSTROPHE": "'", "COMMA": ",", "PERIOD": ".", "SLASH": "/", "MINUS": "-", "EQUAL": "="}
 var _way_told := false                  # the arrival card of a chosen way to begin has been read (way_offer)
 var _choice: RoadChoicePanel = null     # the start choice asked in the middle of the screen (ask_road_choice)
@@ -330,8 +331,10 @@ func tick(_dt: float) -> void:
 	_apply_journey_road(l)
 	_poll_facts()
 	var vm := visible_minute(host)
-	if vm != _objective_min:                      # the goal's words follow the hour, in the journal too
+	var now := step_now()
+	if vm != _objective_min or now != String(l.step_now.get(slot, "")):   # the goal's words follow the hour, in the journal too
 		_objective_min = vm
+		l.step_now[slot] = now
 		l.sync_objective(slot, posmod(vm, 1440))
 	_sync_card()
 	if _choice != null and not l.offer_pending(slot) and not _choice.is_told():
@@ -909,9 +912,9 @@ func _resolve_tokens(t: String) -> String:
 	var binder: Variant = host.get(&"input_binder")
 	var map := {"{move}": InputPrompt.move_keys(slot), "{interact}": "interact", "{open_journal}": "open_journal", "{open_map}": "open_map",
 		"{block}": "block", "{attack}": "attack", "{heavy_attack}": "heavy_attack", "{cast_bolt}": "cast_bolt", "{swap_weapon}": "swap_weapon",
-		"{open_market}": "open_market", "{open_ledger}": "open_ledger"}
+		"{open_market}": "open_market", "{open_ledger}": "open_ledger", "{rest_wait}": "rest_wait"}
 	var fallback := {"interact": "E", "open_journal": "J", "open_map": "M", "block": "right mouse", "attack": "left mouse",
-		"heavy_attack": "hold left mouse", "cast_bolt": "G", "swap_weapon": "Q", "open_market": "the Market page", "open_ledger": "\\"}
+		"heavy_attack": "hold left mouse", "cast_bolt": "G", "swap_weapon": "Q", "open_market": "the Market page", "open_ledger": "\\", "rest_wait": "N"}
 	var out := t.replace("{horse}", String((LineT.data().get("horse", {}) as Dictionary).get("theirs" if horse_is_theirs() else "not_theirs", "")))
 	for tok: String in map.keys():
 		if not out.contains(tok):
@@ -951,6 +954,23 @@ func card_beat() -> Dictionary:
 	return l.beat(slot, Callable(self, &"_resolve_tokens"))
 
 
+## What stands in the open step's way now, as the ending of its `objective_` and `hint_` words (orientation.json), or "":
+##   errand  nothing bought yet and no stall is kept: "shut" before half past seven and after six, "away" by day; with
+##           "_read" when the board has been read already
+func step_now() -> String:
+	var l := line()
+	if l == null or not l.has_slot(slot) or not l.is_active(slot):
+		return ""
+	var sid := l.current_step_id(slot)
+	match sid:
+		"errand":
+			if l.count(slot, sid, "bought") > 0 or not QuestGoalT.kept_stalls(host).is_empty():
+				return ""
+			var held := "away" if ValleyDeedsPresenter.stalls_kept_at(visible_minute(host)) else "shut"
+			return held + ("_read" if l.count(slot, sid, "board_read") > 0 else "")
+	return ""
+
+
 ## Cloud Z first hour: the current step's objective, one line for the HUD's goal line (ValleyFirstHour); "" when the
 ## road is not being walked (set aside, finished, or the start choice not answered yet).
 func goal_line() -> String:
@@ -958,7 +978,7 @@ func goal_line() -> String:
 	if l == null or not l.has_slot(slot) or not l.is_active(slot) or l.offer_pending(slot):
 		return ""
 	var sid := l.current_step_id(slot)
-	return _resolve_tokens(_walked_names(LineT.objective_at(sid, l.flavour(slot), posmod(visible_minute(host), 1440)))) if sid != "" else ""
+	return _resolve_tokens(_walked_names(LineT.objective_at(sid, l.flavour(slot), posmod(visible_minute(host), 1440), step_now()))) if sid != "" else ""
 
 
 func _overlay() -> Object:

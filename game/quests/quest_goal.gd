@@ -7,7 +7,7 @@ extends RefCounted
 ##                      `person`: pos is a living body and moves with it. `way`: "" the place itself, "out" the way up
 ##                      out of the dungeon the hero is in, when the goal is above ground.
 ##   pin(lv, slot)      the player's own mark from the map, or {}.
-## Read from the world when asked, nothing is kept: a load, a new tracked quest or a finished step show at once.
+## Read from the world when asked; only the stall he was sent to is remembered, while it is kept: a load, a new tracked quest or a finished step show at once.
 ## Per player slot; no singletons.
 
 const LineT := preload("res://quests/orientation/orientation_line.gd")
@@ -99,7 +99,9 @@ static func place(lv: Node, slot: int, e: Dictionary) -> Dictionary:
 		var board: Variant = s.get(&"quest_board")
 		var errands: ValleyErrands = (board as Object).call(&"errand_book") if board is Object else null      # theme-lint: ok (a method's name)
 		if errands != null and not errands.goal_met(slot, qid.trim_prefix(ValleyErrands.ERRAND_PREFIX)):
-			return _stall(lv)
+			var st := _stall(lv, slot)
+			if not st.is_empty():
+				return st                              # else the board: no stall is kept
 		return _at(w, ValleyDeeds.NOTICE_BOARD_POS)
 	match String(e.get("situation_kind", "")):
 		"shortage":
@@ -130,7 +132,7 @@ static func _step_place(lv: Node, slot: int, sid: String) -> Dictionary:
 				return _at(w, d["door"])
 		"market":
 			if l != null and l.count(slot, sid, "bought") < 1:
-				var st := _stall(lv)
+				var st := _stall(lv, slot)
 				if not st.is_empty():
 					return st
 			return _at(w, ValleyDeeds.NOTICE_BOARD_POS)
@@ -189,20 +191,60 @@ static func _resident(lv: Node, nm: String) -> Dictionary:
 	return {}
 
 
-## The front of the market stall nearest to him.
-static func _stall(lv: Node) -> Dictionary:
+## Planted fault for the tests: the rule as it was, the nearest stall, kept or not.
+static var planted_nearest := false
+const LOOK_FRAMES := 30          # the stalls are looked over again after so many frames, not in every one
+
+
+## The stalls whose keeper stands behind the counter now, by the same rule as the interact key: [index]. None while the
+## stalls are packed away for a siege.
+static func kept_stalls(lv: Node) -> Array:
+	var s: Variant = lv.get(&"session")
+	if not (s is Object) or not ((s as Object).get(&"deeds") is Object) or ValleySiegeLook.stalls_shut(s as Object):
+		return []
+	var f := Engine.get_process_frames()
+	var seen: Dictionary = lv.get_meta(&"goal_stalls_seen", {})
+	if not seen.is_empty() and f - int(seen["at"]) < LOOK_FRAMES:
+		return seen["kept"]
+	var dp := lv.call(&"_deeds_presenter") as ValleyDeedsPresenter
+	var folk := dp.observers()
+	var kept: Array = []
+	for i in _fronts(lv).size():
+		if ValleyPeople.stall_keeper_near(((s as Object).get(&"deeds") as Object).call(&"ensure"), folk, _fronts(lv)[i], ValleyDeedsPresenter.KEEPER_REACH_M) != 0:
+			kept.append(i)
+	lv.set_meta(&"goal_stalls_seen", {"at": f, "kept": kept})
+	return kept
+
+
+static func _fronts(lv: Node) -> PackedVector3Array:
+	var out := PackedVector3Array()
 	var r := _residents(lv)
 	var places: Variant = r.get(&"places") if r != null else null
-	if not (places is Object) or not bool((places as Object).call(&"has_anchor", "market", "stall_front")):
+	if places is Object and bool((places as Object).call(&"has_anchor", "market", "stall_front")):
+		for i in int((places as Object).call(&"anchor_count", "market", "stall_front")):
+			var f: Vector2 = (places as Object).call(&"anchor", "market", "stall_front", i)
+			out.append(Vector3(f.x, 0.0, f.y))
+	return out
+
+
+## The front of a market stall that is kept now: the nearest to him when he sets out, and the same one for as long as it is
+## kept, so the mark does not hop from stall to stall as he walks. {} when nobody stands behind any counter.
+static func _stall(lv: Node, slot: int) -> Dictionary:
+	var fronts := _fronts(lv)
+	var kept: Array = range(fronts.size()) if planted_nearest else kept_stalls(lv)
+	if kept.is_empty():
 		return {}
-	var hero := (lv.get(&"player_actor") as Node3D).global_position
-	var best := Vector3.INF
-	for i in int((places as Object).call(&"anchor_count", "market", "stall_front")):
-		var f: Vector2 = (places as Object).call(&"anchor", "market", "stall_front", i)
-		var p := Vector3(f.x, 0.0, f.y)
-		if Vector2(p.x - hero.x, p.z - hero.z).length_squared() < Vector2(best.x - hero.x, best.z - hero.z).length_squared():
-			best = p
-	return _at(lv.get(&"world") as ValleyWorld, best)
+	var held: Dictionary = lv.get_meta(&"goal_stall", {})
+	var best := int(held.get(slot, -1))
+	if planted_nearest or not kept.has(best):
+		var hero := (lv.get(&"player_actor") as Node3D).global_position
+		best = int(kept[0])
+		for i: int in kept:
+			if Vector2(fronts[i].x - hero.x, fronts[i].z - hero.z).length_squared() < Vector2(fronts[best].x - hero.x, fronts[best].z - hero.z).length_squared():
+				best = i
+		held[slot] = best
+		lv.set_meta(&"goal_stall", held)
+	return _at(lv.get(&"world") as ValleyWorld, fronts[best])
 
 
 static func pin(lv: Node, slot: int) -> Dictionary:
