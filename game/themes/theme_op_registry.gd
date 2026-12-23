@@ -560,7 +560,7 @@ static func _run_skin(c: VoxelCanvas, kind: String, a: Array, st: Dictionary, gy
 			var prev := Vector3i(int(a[0]), gy, int(a[1]))
 			for i in range(1, 25):
 				var u := float(i) / 24.0
-				# A rib: steep at the feet, flat at the crown.
+				# A rib: steep at the feet, flat at the top.
 				var cur := Vector3i(int(round(lerpf(float(a[0]), float(a[2]), u))), gy + int(round(float(a[4]) * pow(sin(u * PI), 0.62))),
 					int(round(lerpf(float(a[1]), float(a[3]), u))))
 				c.draw_line3d(prev, cur, String(st.get("role", "bone_ivory")), int(a[5]))

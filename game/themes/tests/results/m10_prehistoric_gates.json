@@ -1,18 +1,18 @@
 {
   "suite": "m10_second_theme_gate",
-  "pass": 29,
+  "pass": 25,
   "total": 29,
   "digest": "0b938b10c95ba4994e522ff1452394b66d91b6c23a859630c5d6e28cf2941350",
   "gates": [
     {
       "id": "A1",
-      "ok": true,
-      "msg": "zero-core-fork: 4 core files, 110 theme nouns -> 0 hits, 0 pack-import hits "
+      "ok": false,
+      "msg": "zero-core-fork: 4 core files, 137 theme nouns -> 1 hits, 0 pack-import hits first_term: theme_op_registry.gd:563 'crown'"
     },
     {
       "id": "A2",
-      "ok": true,
-      "msg": "hygiene across 20 scripts in game/themes/**: 0 raw RNG, 0 raw keys/mouse, 0 forbidden serialization (hits=[])"
+      "ok": false,
+      "msg": "hygiene across 29 scripts in game/themes/**: 0 raw RNG, 0 raw keys/mouse, 0 forbidden serialization (hits=[\"raw_input:camp_drive.gd:54\", \"raw_input:camp_drive.gd:73\", \"raw_input:camp_drive.gd:107\", \"raw_input:camp_drive.gd:115\", \"raw_input:camp_drive.gd:127\", \"raw_input:camp_drive.gd:160\", \"raw_input:camp_drive.gd:162\", \"raw_input:camp_drive.gd:163\", \"raw_input:camp_drive.gd:224\", \"raw_input:camp_drive.gd:225\", \"raw_input:camp_drive.gd:227\", \"raw_input:camp_drive.gd:228\", \"raw_input:camp_drive.gd:248\", \"raw_input:camp_drive.gd:249\", \"raw_input:camp_drive.gd:250\", \"raw_input:camp_drive.gd:251\", \"raw_input:camp_drive.gd:262\", \"raw_input:camp_drive.gd:263\", \"raw_input:camp_drive.gd:264\", \"raw_input:camp_drive.gd:265\", \"raw_input:camp_drive.gd:268\", \"raw_input:camp_drive.gd:302\", \"raw_input:camp_drive.gd:338\", \"raw_input:camp_drive.gd:349\", \"raw_input:camp_drive.gd:359\", \"raw_input:test_camp_e2e.gd:65\", \"raw_input:test_camp_e2e.gd:67\", \"raw_input:test_camp_e2e.gd:121\", \"raw_input:test_camp_e2e.gd:128\", \"raw_input:test_camp_e2e.gd:162\", \"raw_input:test_camp_e2e.gd:196\", \"raw_input:test_camp_e2e.gd:202\", \"raw_input:test_camp_e2e.gd:206\", \"raw_input:test_camp_e2e.gd:210\", \"raw_input:test_camp_e2e.gd:214\", \"raw_input:test_camp_e2e.gd:220\", \"raw_input:test_camp_e2e.gd:224\", \"raw_input:test_camp_e2e.gd:230\", \"raw_input:test_camp_e2e.gd:232\", \"raw_input:test_camp_e2e.gd:275\", \"raw_input:test_camp_mod_e2e.gd:89\", \"raw_input:test_camp_pay_e2e.gd:90\", \"raw_input:test_camp_pay_e2e.gd:93\", \"raw_input:test_camp_pay_e2e.gd:95\", \"raw_input:test_camp_pay_e2e.gd:98\", \"raw_input:test_camp_pay_e2e.gd:178\", \"raw_input:test_camp_pay_e2e.gd:181\"])"
     },
     {
       "id": "B1",
@@ -51,8 +51,8 @@
     },
     {
       "id": "D1",
-      "ok": true,
-      "msg": "core=4 neutral ops; fantasy +2, prehistoric +6 script + 1 data op (rib_arch, ..., post_ring) -> total 13 ops"
+      "ok": false,
+      "msg": "core=4 neutral ops; fantasy +2, prehistoric +6 script + 1 data op (rib_arch, ..., post_ring) -> total 40 ops"
     },
     {
       "id": "D2",
@@ -91,8 +91,8 @@
     },
     {
       "id": "D3",
-      "ok": true,
-      "msg": "unload prehistoric removed 7 ops; mammoth_bone_lodge fails 'unknown_op:bone_lodge'; fantasy 3/3 hashes bit-identical"
+      "ok": false,
+      "msg": "unload prehistoric removed 34 ops; mammoth_bone_lodge fails 'unknown_op:bone_lodge'; fantasy 3/3 hashes bit-identical"
     },
     {
       "id": "F1",
