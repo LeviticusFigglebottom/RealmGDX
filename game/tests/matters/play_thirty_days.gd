@@ -84,7 +84,7 @@ func _stand_about(sec: float, join: bool) -> void:
 	var joined_here := false
 	while s < sec:
 		await process_frame
-		s += root.get_process_delta_time()
+		s += minf(0.25, root.get_process_delta_time())
 		var pr: String = p.prompt()
 		if pr.contains("Hear ") and pr.contains(" out"):
 			Engine.time_scale = 1.0
@@ -128,6 +128,7 @@ func _greet() -> void:
 	var a2: ValleyResidents.Agent = p.v.ai_director.residents.agent(_next)
 	p.look_at(a2.pos)
 	await p.frames(4)
+	print("  . greets %s at %.1f m: '%s'" % [_next, p.pos().distance_to(a2.pos), p.prompt()])
 	if p.prompt().contains("Talk") or p.prompt().contains("Hear"):
 		await p.key(KEY_E)
 		await p.frames(6)
@@ -162,7 +163,9 @@ func _play() -> void:
 		var join := t.count % 2 == 1
 		var before := gate.log.size()
 		await p.go(p.GREEN, 3.0)
+		await p.idle(2.0)                                  # a look round: the day has only just come to the town
 		await _stand_about(75.0 if (not t.cur.is_empty() and int(t.cur["heard"]) < TownMatters.rule("hear_times")) or not t.next_news(p.v.local_slot).is_empty() or silent and today % 3 == 0 else 8.0, join)
+		print("  . day %d %s at %s, wall %d s; matter %s heard %s; pair %s cool %.0f %s" % [p.day(), p.clock_str(), p.pos().round(), Time.get_ticks_msec() / 1000, t.cur.get("id", "-"), t.cur.get("heard", "-"), _vm().state()["phase"], _vm()._cool, _vm().state()["why"]])
 		for l: Dictionary in gate.log.slice(maxi(0, before)):
 			if String(l["speaker"]) in ["Wendel", "Dain", "Edyth", "Orin", "Torwald", "Vela", "Maelis"]:
 				said.append("%s: %s" % [l["speaker"], l["text"]])

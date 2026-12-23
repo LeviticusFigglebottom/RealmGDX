@@ -9,6 +9,7 @@ extends SceneTree
 ##   TM7  a week later each side speaks of it once, his name in it when it was his doing; the price term falls to nothing
 ##   TM8  saved in the middle and loaded: the same end
 ##   TM9  a town with nothing true to quarrel about, and the planted silence, say nothing
+##   TM10 the war's matter needs a war
 ##   godot --headless --path game --script res://tests/matters/test_town_matters.gd
 
 var _failed := 0
@@ -92,6 +93,14 @@ func _initialize() -> void:
 	var late := e.advance(_snap(112, {}, {"motions": {"lower_tariff": "m1"}}))
 	var voted := e.advance(_snap(113, {}, {"closed": {"m1": false}}))
 	_ok("TM6", late.is_empty() and voted.size() >= 1 and String((voted[0]["ended"] as Dictionary)["won"]) == "b", "the council's matter waits for the council", [late, voted])
+
+	var g := TownMatters.new()
+	g.advance(_snap(100, {}, {"war": true}))
+	var peace := TownMatters.new()
+	peace.advance(_snap(100, {}))
+	peace.advance(_snap(101, {}))
+	g.advance(_snap(101, {}, {"war": true}))
+	_ok("TM10", String(g.cur.get("id", "")) == "war_grain" and peace.cur.is_empty(), "a realm at war is quarrelled about, a realm at peace is not", [g.cur.get("id"), peace.cur])
 
 	var f := TownMatters.new()
 	_run(f, 2, {"grain": "glut"})

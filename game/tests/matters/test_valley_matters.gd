@@ -13,6 +13,7 @@ extends SceneTree
 ##   VM9  a week later both sides speak of it in their own talk or at their stall, with him in it; once
 ##   VM10 the council's matter: a motion lies before the realm's council; the paper: names asked in the town's own talk
 ##   VM11 the evening before the vote he is told of the hearing, both stand at the hall's door, he may speak there
+##   VM14 (after VM9) the two do not stand about through a wait or a night
 ##   VM13 (before VM10's paper) away from the square's places they quarrel near him; the town's talk names who and what
 ##   VM12 the names turned the vote: the same council without them votes the other way or by fewer
 ##   godot --headless --path game --script res://tests/matters/test_valley_matters.gd              # VM1-VM8
@@ -274,6 +275,21 @@ func _run_two() -> void:
 			await process_frame
 	_ok("VM9", words.size() == 2 and String(words[0][1]).contains("paid my price") and String(words[1][1]).contains("barnful") and t.after_line(slot, "wendel_marsh").is_empty(), "a week later both name what he did, once", words)
 
+	# VM14: two at it, and he sleeps: nobody stands there the next noon. (Found by the thirty days.)
+	t.rest_until = 0
+	t.day = _day() - 1
+	t.cur = {}
+	t.past = []
+	t.advance({"seed": 11, "day": _day(), "bands": {"grain": "glut"}, "situations": [], "motions": {}, "closed": {}, "can_table": []})
+	await _to(0 if v.ai_director.clock.hour_f() < 10.0 else 1, 11.0)
+	LJ.stand(v, _sq())
+	vm._cool = 0.0
+	var on := await _until(func() -> bool: return String(vm.state()["phase"]) in ["wait", "talk", "linger"], 90.0)
+	await _to(0, 20.0)
+	await process_frame
+	var kinds: Array = ValleyMatters.snapshot(v.session)["situations"]
+	_ok("VM14", on and String(vm.state()["phase"]) == "" and res.external_hold.is_empty() and kinds.all(func(k: Variant) -> bool: return k is String), "he waits for the evening: they have long gone home", [on, vm.state(), res.external_hold, kinds])
+
 	# VM10
 	var c := ValleyCouncil.of(v.session)
 	var fid := c.town_faction()
@@ -380,5 +396,5 @@ func _run_two() -> void:
 	var mot := c.ledger().get_motion(fid, mid_id)
 	var r2: Dictionary = mot.get("result", {})
 	var won := bool(r2.get("passed", false)) == (side == "a")
-	_ok("VM12", String(mot["status"]) != "open" and t.past.size() == 2 and String(t.past[1]["won"]) == (side if won else TownMatters.other(side)) and won, "the vote is taken, his side has it", [mot["status"], side, r2.get("ayes"), r2.get("nays"), r2.get("baseline_npc_ayes"), r2.get("baseline_npc_nays")])
+	_ok("VM12", String(mot["status"]) != "open" and t.past.size() == 1 and String(t.past[0]["won"]) == (side if won else TownMatters.other(side)) and won, "the vote is taken, his side has it", [mot["status"], side, r2.get("ayes"), r2.get("nays"), r2.get("baseline_npc_ayes"), r2.get("baseline_npc_nays")])
 	await LJ.finish(self, j)

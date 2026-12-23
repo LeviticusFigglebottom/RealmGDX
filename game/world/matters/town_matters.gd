@@ -80,7 +80,7 @@ static func of(p_session: Object) -> TownMatters:
 
 # ------------------------------------------------------------------ the days
 
-## `snap`: {seed, day, bands: {good: band}, situations: [kinds], motions: {kind: motion_id}, closed: {motion_id: passed},
+## `snap`: {seed, day, bands: {good: band}, situations: [kinds], war: the realm is at war, motions: {kind: motion_id}, closed: {motion_id: passed},
 ## can_table: [motion kinds the council could be given]}. Returns what happened: [{began: id} | {ended: past row}].
 func advance(snap: Dictionary) -> Array:
 	var out: Array = []
@@ -112,6 +112,8 @@ static func holds(id: String, snap: Dictionary) -> bool:
 	if g.has("council"):
 		var k := String(g["council"])
 		return (snap.get("motions", {}) as Dictionary).has(k) or k in (snap.get("can_table", []) as Array)
+	if g.has("war"):
+		return bool(snap.get("war", false))
 	var band := String((snap.get("bands", {}) as Dictionary).get(String(g.get("band", "")), ""))
 	return band in (g.get("in", []) as Array) or (String(g.get("or_situation", "")) != "" and String(g["or_situation"]) in (snap.get("situations", []) as Array))
 

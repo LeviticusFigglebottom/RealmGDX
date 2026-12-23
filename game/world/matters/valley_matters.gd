@@ -36,6 +36,7 @@ const FAR_M := 45.0              # out of his sight they step out
 const RUN_STOP_M := 1.8
 const RUN_LEASH_M := 110.0
 const RUN_WAIT_S := 45.0
+const STALE_MIN := 200           # game minutes: he waited or slept meanwhile, and nobody stands about for that
 const AFTER_M := 2.6
 
 
@@ -57,6 +58,9 @@ var _pair: Array[Walker] = []            # [a, b] while they are at it
 var _spot: Array[Vector2] = []           # where a and b stand
 var _phase := ""                         # "" | gather | wait | talk | linger
 var _hearing := false
+var _since := 0                          # the Chronicle minute they set out
+var _run_since := 0
+var _why := ""                           # why the last try came to nothing (tests)
 var _moved := 0                          # how often they went after him, this time
 var _t := 0.0
 var _line := 0
@@ -104,7 +108,14 @@ static func snapshot(session: ValleySession) -> Dictionary:
 		bands[String(g.get("theme_id", ""))] = String(g.get("band", ""))
 	var sits: Array = []
 	for q: Dictionary in ch.call(&"get_active_situations", sid):
-		sits.append(String(q.get("kind", q.get("kind_token", ""))))
+		sits.append(str(q.get("kind_token", q.get("kind", ""))))
+	var war := false
+	var owner := 0
+	for st: Dictionary in ch.call(&"get_settlements"):
+		if int(st["id"]) == sid:
+			owner = int(st.get("owner", 0))
+	for r: Dictionary in ch.call(&"get_realms"):
+		war = war or (int(r["id"]) == owner and owner != 0 and not (r.get("enemies", []) as Array).is_empty())
 	var motions := {}
 	var closed := {}
 	var can: Array = []
@@ -120,7 +131,7 @@ static func snapshot(session: ValleySession) -> Dictionary:
 			for k: String in ValleyCouncil.wired_motions():
 				if c.ledger().table_why(fid, k) == "":
 					can.append(k)
-	return {"seed": session.world_seed, "day": int(ch.call(&"get_tick")) / StoryEngine.TICKS_PER_DAY, "bands": bands, "situations": sits,
+	return {"seed": session.world_seed, "day": int(ch.call(&"get_tick")) / StoryEngine.TICKS_PER_DAY, "bands": bands, "situations": sits, "war": war,
 		"motions": motions, "closed": closed, "can_table": can}
 
 
@@ -186,6 +197,7 @@ func _ended(lv: Node, t: TownMatters, row: Dictionary) -> void:
 
 func on_valley_tick(lv: Node, dt: float) -> void:
 	_lv_ref = weakref(lv)
+	dt = minf(dt, 0.25)                      # the frame after a night or a load is no time in which anyone walked or waited
 	_poll_t -= dt
 	_cool = maxf(0.0, _cool - dt)
 	_run_cool = maxf(0.0, _run_cool - dt)
@@ -198,6 +210,11 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 			_send_runner(lv)
 	_tick_pair(lv, dt)
 	_tick_runner(lv, dt)
+
+
+static func _now(lv: Node) -> int:
+	var s := _session(lv)
+	return int(s.chronicle.call(&"get_tick")) if s != null and s.chronicle != null else 0
 
 
 static func _hour(lv: Node) -> float:
@@ -287,12 +304,15 @@ func _call_pair(lv: Node) -> void:
 			for g: Walker in got:
 				_release(res, g)
 			_cool = COOL_S
+			var who := res.agent(String((m[TownMatters.SIDES[k]] as Dictionary)["key"]))
+			_why = "%s: %s" % [who.key if who != null else "nobody", [who.phase, res.external_hold.get(who.eid), who.pos] if who != null else ""]
 			return
 		got.append(w)
 	_pair = got
 	_spot = at
 	_hearing = hearing
 	_phase = "gather"
+	_since = _now(lv)
 	_t = 0.0
 	var talks: Array = m["talk"]
 	_lines = m["hearing"] if hearing and m.has("hearing") else talks[posmod(t.count + int(t.cur["heard"]), talks.size())]
@@ -346,7 +366,8 @@ func _release(res: ValleyResidents, w: Walker) -> void:
 			res._route(a, a.target)
 
 
-func _let_go(lv: Node) -> void:
+func _let_go(lv: Node, why := "") -> void:
+	_why = why if why != "" else _why
 	var res := _res(lv)
 	for w: Walker in _pair:
 		_release(res, w)
@@ -403,8 +424,8 @@ func _tick_pair(lv: Node, dt: float) -> void:
 	var me := _player(lv)
 	var mid := (_spot[0] + _spot[1]) * 0.5
 	if res == null or t == null or t.cur.is_empty() or not _held(res, _pair[0]) or not _held(res, _pair[1]) or me.distance_to(mid) > LEAVE_M \
-			or (_hearing and not hearing_now(lv) and _ctx.is_empty()):
-		_let_go(lv)                          # the watch or the bucket crew took one of them, he walked off, or the night is over
+			or (_hearing and not hearing_now(lv) and _ctx.is_empty()) or (_now(lv) - _since > STALE_MIN and _ctx.is_empty()):
+		_let_go(lv, "off: held %s %s, %.0f m, %d min" % [_held(res, _pair[0]) if res != null else false, _held(res, _pair[1]) if res != null else false, me.distance_to(mid), _now(lv) - _since])  # the watch or the bucket crew took one of them, he walked off, or the night is over
 		_cool = COOL_S
 		return
 	_t += dt
@@ -436,7 +457,7 @@ func _tick_pair(lv: Node, dt: float) -> void:
 						_pair[k].i = 0
 					_phase = "gather"
 			elif _t > WAIT_S:
-				_let_go(lv)
+				_let_go(lv, "nobody listened, %.0f m" % me.distance_to(mid))
 				_cool = COOL_S
 		"talk":
 			if _t >= LINE_S and _speak(lv, res, me):
@@ -446,7 +467,7 @@ func _tick_pair(lv: Node, dt: float) -> void:
 					_phase = "linger"
 					_heard(lv, t)
 			elif _t > LINE_S * 6.0:          # the strip has been busy all this while: another time
-				_let_go(lv)
+				_let_go(lv, "no gap to speak in")
 				_cool = COOL_S
 		"linger":
 			if not _ctx.is_empty():
@@ -511,6 +532,7 @@ func _send_runner(lv: Node) -> void:
 			key = a.key
 	if key != "":
 		_run = _take(res, key, me, me)
+		_run_since = _now(lv)
 	_run_t = 0.0
 	_run_called = false
 	_run_cool = 20.0
@@ -522,7 +544,7 @@ func _tick_runner(lv: Node, dt: float) -> void:
 	var res := _res(lv)
 	var t := _tm(lv)
 	var me := _player(lv)
-	if res == null or t == null or not _held(res, _run) or (not _free(lv)) or t.next_news(_slot(lv)).is_empty() and String(_ctx.get("kind", "")) != "news":
+	if res == null or t == null or (_now(lv) - _run_since > STALE_MIN and _ctx.is_empty()) or not _held(res, _run) or (not _free(lv)) or t.next_news(_slot(lv)).is_empty() and String(_ctx.get("kind", "")) != "news":
 		_end_run(lv)
 		return
 	var a := res.agent(_run.key)
@@ -1000,4 +1022,4 @@ func ask_name(lv: Node, key: String) -> String:
 
 ## Tests: what the pair is doing now.
 func state() -> Dictionary:
-	return {"phase": _phase, "hearing": _hearing, "spot": _spot, "runner": _run.key if _run != null else "", "called": _run_called}
+	return {"phase": _phase, "hearing": _hearing, "spot": _spot, "runner": _run.key if _run != null else "", "called": _run_called, "why": _why}

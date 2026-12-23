@@ -83,6 +83,28 @@
         "b": {"a": "Full store, thin soup. I know what I'd call that.", "b": "Business is business. I sleep. Mostly.", "a_you": "You stood at his door. I saw you. So did they.", "b_you": "Good evening's work, that door. I don't forget it."}
       }
     },
+    "war_grain": {
+      "title": "the grain for the war", "ground": {"war": true},
+      "a": {"key": "torwald_reed", "name": "Torwald", "want": "Torwald wants sacks sent to the realm's men."},
+      "b": {"key": "edyth_barrow", "name": "Edyth", "want": "Edyth wants what is in the granary to stay in it."},
+      "talk": [
+        [["a", "The men on the border want sacks."], ["b", "So do the children here."], ["a", "They stand there for you, Matron."], ["b", "I never asked them to stand."]],
+        [["b", "You'll not empty my granary for a war."], ["a", "It's not your granary. Nor my war."], ["b", "Then leave the door shut."], ["a", "Hungry men go home. By way of us."]]
+      ],
+      "about": "The realm is at war, and men under arms must eat. Torwald wants the town to send them grain, so that they stay where they are. Edyth says that what leaves the town now will be missed here. Nobody has given an order. It will be settled by whichever of them finds the sacks, or the hands, first.",
+      "work": {
+        "a": {"label": "Put 30 coppers toward sacks for the men", "do": "pay_in", "cost": 30, "text": "Torwald writes the sum on the back of an old warrant. \"That is a day's bread for somebody who needs it.\""},
+        "b": {"label": "Give six measures to the granary", "do": "give_grain", "grain": 6, "text": "Six measures go in. Edyth puts the bar across herself. \"Let them try and tell me it was going spare.\""}
+      },
+      "ends": {
+        "a": {"text": "The sacks went to the realm's men. Grain is dearer at the stalls for a while.", "price": {"grain": 1500}},
+        "b": {"text": "The sacks stayed in the town. Grain is cheaper at the stalls for a while.", "price": {"grain": -1000}}
+      },
+      "after": {
+        "a": {"a": "The sacks went. I don't ask who's eating them.", "b": "They took it. I counted every sack out.", "a_you": "Your coin fed a few of them. I'd do the same for you.", "b_you": "You helped him load it. I hope they were hungry."},
+        "b": {"a": "Nothing sent. We'll see who thanks us for it.", "b": "It's still in there. I look every morning.", "a_you": "You sided with the granary. I'd not say it to a soldier.", "b_you": "Your measures are in there yet. I know which."}
+      }
+    },
     "whose_iron": {
       "title": "the next load of iron", "ground": {"band": "iron", "in": ["scarce", "dear"]},
       "a": {"key": "orin_forge", "name": "Orin", "want": "Orin wants it for ploughs and hinges."},
