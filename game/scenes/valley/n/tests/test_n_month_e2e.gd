@@ -7,7 +7,7 @@ extends "res://scenes/valley/n/tests/test_n_week_e2e.gd"
 ##   MO01 FED       thirty days, no need at its worst
 ##   MO02 HOME      before the month is out he sleeps in his own bed, in a house he built
 ##   MO03 STEPS     never more than STEP_MAX_DAYS days without a wish come true while the ladder lasts
-##   MO04 BOUNDED   the last ten days' work earns no more than the first ten's by a quarter, and at least MONTH_KEEP of it
+##   MO04 BOUNDED   the last ten days' work earns no more than the first ten's by a quarter (with two paid hands by half, their wages taken off), and at least MONTH_KEEP of it
 ##   MO05 SHOP      a shop of his own opened and paid something into its till
 ##   MO06 ORDERS    he keeps at least three promises to neighbours who asked for something by name
 ##   WK06 ERRORS    0 script errors
@@ -15,6 +15,7 @@ extends "res://scenes/valley/n/tests/test_n_week_e2e.gd"
 
 const STEP_MAX_DAYS := 7
 const MONTH_KEEP := 0.4
+const HANDS_TOP := 1.5       # with a hand on the land and one at the stall, each paid: half again his own work, not more
 const LADDER_FURNISH: Array[String] = ["bed", "hearth", "chest", "shelves", "workbench"]
 
 var steps: Array = []          # [day, what, copper]
@@ -128,6 +129,7 @@ func _wishes() -> void:
 
 
 var wages := 0
+var late_wages := 0
 var shed_goods := 0
 var brought: Dictionary = {}       # hand -> measures by the wage days
 var hired: Array[String] = []
@@ -147,7 +149,9 @@ func _hands() -> void:
 		shed_goods += int(r["qty"])
 	for h: Dictionary in (hd.rec_of(sl)["list"] as Array).duplicate():
 		if int(h["since"]) >= 7:
-			wages += int(hd.choose(sl, "pay:" + String(h["key"])).get("paid", 0))
+			var paid := int(hd.choose(sl, "pay:" + String(h["key"])).get("paid", 0))
+			wages += paid
+			late_wages += paid if day_no > 20 else 0
 
 
 ## In the morning, while folk sit on the bench: one for the land, one for the stall.
@@ -278,6 +282,7 @@ func _run() -> void:
 	for i in mini(10, days):
 		first += earned[i]
 		last += earned[days - 1 - i]
+	last -= late_wages                 # what the hands bring in is his only after their wage
 	var gap := 0
 	var prev := 0
 	for s: Array in steps:
@@ -288,10 +293,10 @@ func _run() -> void:
 	_ok("MO01", "fed, watered and rested all month", worst.values().all(func(x: float) -> bool: return x < NEED_WORST), str(worst))
 	_ok("MO02", "he sleeps in his own bed in a house he built", own_nights > 0, "%d nights" % own_nights)
 	_ok("MO03", "a wish comes true at least once in %d days while the ladder lasts" % STEP_MAX_DAYS, steps.size() >= 6 and gap <= STEP_MAX_DAYS, "longest wait %d days, %d steps, the last on day %d" % [gap, steps.size(), prev])
-	_ok("MO04", "the work neither dries up nor runs away", last <= first * 1.25 and last >= first * MONTH_KEEP, "first ten days %d, last ten %d" % [first, last])
+	_ok("MO04", "the work neither dries up nor runs away", last <= first * (1.25 if late_wages == 0 else HANDS_TOP) and last >= first * MONTH_KEEP, "first ten days %d, last ten %d (wages of %d taken off)" % [first, last, late_wages])
 	_ok("MO05", "his own shop pays", shop_cp > 0, "%d copper" % shop_cp)
 	_ok("MO06", "neighbours ask, and most promises are kept", orders_kept >= 3, "%d kept" % orders_kept)
-	print("  hands: %s; wages %d, %d measures from the shed; told: %s" % [str(hired), str(brought), wages, shed_goods, " | ".join(land.hands.log_lines)])
+	print("  hands: %s %s; wages %d, %d measures from the shed; told: %s" % [str(hired), str(brought), wages, shed_goods, " | ".join(land.hands.log_lines)])
 	if OS.get_environment("N_HANDS") != "0":
 		_ok("MO07", "a hand for the land and one for the stall, paid on the day, still with him at the end; each brings in something every week", hired.size() >= 2 and wages > 0 and brought.size() >= 2 and brought.values().all(func(x: int) -> bool: return x >= 3) and (land.hands.rec_of(v.local_slot)["list"] as Array).size() >= 2, "%s, wages %d" % [str(brought), wages])
 	_ok("WK06", "0 script errors", trap.count == 0, "\n".join(trap.lines))

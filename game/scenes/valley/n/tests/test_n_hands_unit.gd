@@ -147,6 +147,13 @@ func _run() -> void:
 	_ok("BENCH", "three faces at most, never his own hand nor one who left; the cousin spoken for sits there every week, the others change", bench_bad.is_empty() and weeks.size() >= 2, "%s; %d different weeks" % [str(bench_bad), weeks.size()])
 	_ok("BENCH", "the kin of one who left will not come; others will", ValleyHands.refuses(rec, "hand_tibb") == "hand_nan" and ValleyHands.refuses(rec, "hand_joan") == "")
 
+	ValleyHands.extra_rows = [{"key": "settler_1", "name": "Ulf Moss", "first": "Ulf", "sex": "m", "age_band": "adult", "traits": [0, 0, 40, 0, 0, 0, 20, 0], "wage_week": 58, "kin": "", "kin_word": "from your own place", "cousin": "", "says": "", "folk": ""}]
+	var sits := false
+	for w2 in 40:
+		sits = sits or ValleyHands.seekers(rec, func(salt: int) -> int: return RealmRng.draw_int_range(1, 3, ValleyLand.STREAM, w2, salt, 0, 1 << 20)).has("settler_1")
+	_ok("BENCH", "somebody of another place (extra_rows) comes to the bench too, with his own wage", sits and ValleyHands.wage_of("settler_1", false) == 58)
+	ValleyHands.extra_rows = []
+
 	rec["shed"] = {"grain": 5}
 	rec["n"] = 14
 	((rec["list"] as Array)[0] as Dictionary)["hurt"] = 4
