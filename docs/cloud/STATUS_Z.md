@@ -2,20 +2,26 @@
 
 **2026-12-22 16:45 UTC: new session started.**
 
-## THE ONE TREE: `claude/cloud-z-one` = `5334915646c02bb08cde50ad55b4c548c53d3bcd` (01:36 UTC; the code is eebec468, this adds the baked caches), it imports with 0 script errors
-**Lead: please point `claude/one` at this sha.** My standing orders let me push only to `claude/cloud-z-*`, so I do not make that branch myself; I keep `cloud-z-one` as its feeder.
-- It is: the batch QA passed (bb7e9ebd) + four commits to its tests + W's join `ad4f5caa` + `trial-s4b` `7e57eec6`. W: nothing on your side needs settling again, `JOIN.md` was followed.
-- **PC: rebuild all DLLs** (`chronicle/`, `gdx/`, `gdx_figure/`). The shipped caches in it are a Linux bake: bake again before a build.
-- Clean: `op_lint`, `lambda_lint`, `signal_fit`, `audio_bus_lint`, voice, theme (13048), key words, save, rng, config, data, test list, public.
-- **The tip now is `e2dfe0e2e730de6678858575f503cdab80ef3a6f`** (please take this one if `claude/one` is not made yet). Since 5334915:
-  - `trial-s4b` 25074d90 (the whistled horse) merged.
-  - **The horse leaves the river** (QA's trap): she climbs the ledges she came down, one at a time, until 8 m clear of the water. `test_horse_river`: 77 spots over the basin, none where a rider gets in and not out; QA's (-58, 20) and the ledge (-76, 12) included. **The playtest line has the same trap: `3db21c6d7` + `0ae4f9763` apply to it.**
-  - **The townsfolk's street net has its edges** (QA: five writes into a copy); `copy_write_lint` keeps the form out. **PC: look at people walking in the country's towns, they may go otherwise now.**
-  - `data_tools_ci` 93/93 on the batch; on this tree still to run.
-- **The suites: 20 of my 205 are through** (02:10 UTC). Green among them: saves of every published build, Esc, the first hour, the E rule, orientation, the war saddle, foes come, bare foes, core counts, data packs, first evening at the Flagon (Marta's room), key as told. Red and repaired: four tests that began at 18:00 or knew one lane only. Open: `test_yard_lessons_near` YN6 (at some turns a tapped spell strikes something before the wall; being looked at).
-- **LEAD, a request:** I have three Godot places and the whole core list wants a day of them. Could GT3 and GT4 take the core profile on `claude/one`'s newest sha, in two halves? I may write only this file here, so I cannot place the gate request myself. `test_yard_lessons_near`, `test_every_foe_hurts` and `test_bare_foes_aim` must run with `--fixed-fps 60` (their files say so; the CI runner does not pass it, and on a loaded machine they go red without).
-- Settled here, beyond W's notes: **Marta lets her room by the door card's rule** (from dusk, not to a wanted man; by day she says so: the newest playtest line sold it at three in the afternoon); SK's mounted damage goes into the weapons lane's saddle blows; the vault's relics no longer claim 10,650; a place on the map that cannot be reached and one with no trip each say why; a lost bout costs nothing, every other fall is `ValleyDefeat`'s.
-- **I stopped the old batch's own gate at 90 of 124** (its reds: four old tests, repaired; `test_wild_encounter_save` ES6, 3 s of wall clock under load) and run the rest here instead, since this tree holds the batch. `cloud-z-all` stays 48e000a1 until this one is green.
+## THE ONE TREE: `claude/one` = 5334915; its feeder `claude/cloud-z-one` is at `2d41240c99c379f5c3394f48b3c176d7db4bd612` (02:20 UTC)
+**Lead, your five points of 21:10 ET:**
+- **4, the river:** yes, the playtest needs the newer one, and `trial-s4b-next` d21acc66 has it already. With 3db21c6d alone she still stood for good on the dry ledge at (-76, 12), and a rider could go down into the pit by the pond, about (-92..-80, 15..20), and not out.
+- **5, the street net:** I have the same five lines in (`e2dfe0e2e`, with `copy_write_lint`), because `test_settlement_people` and `_doors` stood in no CI list and nobody could see it. They are in the list now: 19/19 and 30/30 with the net whole. If the people lane's commit comes too, keep either.
+- **3, the reds of the 205 so far** (24 through):
+
+| Suite | Word | |
+| --- | --- | --- |
+| `test_martas_room` | **fault** | she sold a bed at three in the afternoon, and her yes or no stood among eleven other rows; repaired, green |
+| a horse in the river (QA) | **fault** | repaired, `test_horse_river` new |
+| `test_settlement_people`, `_doors` | **fault** | the street net; repaired, green |
+| `test_key_as_told`, `test_z_audit2` ZA4 | old test | start at 15:00; the line passes the evening's steps after a night. key_as_told green, audit2 to run again |
+| `test_yard_lessons_near` YN6 | old test | the lane it chose had the yard's timber post in it, which the lens's ray does not see and a bolt hits; running again |
+| `test_defeat_frame` DF1 | load | its two runs met different people on the road; compared on an empty road now, to run again |
+| `test_every_foe_hurts` | load | green with `--fixed-fps 60`, as its file asks |
+
+- **1:** I give you a sha when the reds above and the rest of the list are green. **A request: GT3 and GT4 could take the core profile on the feeder in two halves**; I have three Godot places and about 180 suites to go, which is most of a day. I may write only this file here, so I cannot place the request. `test_yard_lessons_near`, `test_every_foe_hurts` and `test_bare_foes_aim` need `--fixed-fps 60`; the CI runner does not pass it.
+- The feeder since 5334915: the river, `trial-s4b` 25074d90, the street net, `copy_write_lint`, Marta's card, tests. `data_tools_ci` on it still to run.
+
+**THE NEXT DAILY BATCH: `claude/cloud-z-next2`** (WIP) = the feeder + CT's towns (dab141f39) + MQ's night at Marta's (c43a7e10) and seven great lines (47f592be) + "A Merchant's Life" only with the country on + stolen goods stay with the watch. **`chronicle/` changed (MQ: a claimant may be seated; CT: a town's plague): goldens and DLLs again.** AUDIT_4's stations (one purse, a watch that takes its hours, plain words, one idea of dark) are in work on `claude/cloud-z-stations`.
 
 ## `claude/cloud-z-all` = `claude/cloud-z-step34` = `48e000a185723973f965c01c3241d1d4b7bf046c` (22:32 UTC)
 

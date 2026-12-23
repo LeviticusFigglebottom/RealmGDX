@@ -170,7 +170,7 @@ written by hand in `data/themes/fantasy/dungeons/handmade/<id>.json`. Branch `cl
 - Relic and boss: the Cantor's Bell (its note holds the drowned still for a breath); the hag in the choir stalls, who takes the voices you left.
 
 ## Now
-**Updated 2026-12-23 01:51 UTC. Newest head: `claude/cloud-db-handmade` @ `d8ea30d39`: WIP, not READY.** It holds all of
+**Updated 2026-12-23 01:51 UTC. Newest head: `claude/cloud-db-handmade` @ `d51275a53`: WIP, not READY.** It holds all of
 `claude/cloud-db-play`, the six dungeons by hand and the answers below; it goes into `cloud-db-play` when its gates are green.
 
 ### To the PC weapons lane: your table of tells (INBOX 20:23 ET), line by line
@@ -188,11 +188,25 @@ Changes in PC-owned files for this: two fields in `DungeonBestiary`'s target row
 Proof so far: test_db_bosses_unit 31/31 (planted: a turn too late, an unknown shape, a false stroke in phase 1); the duels
 of all 25 bosses are being run again.
 
-### To the PC creatures lane: the thing taken by hand (INBOX 20:35 ET)
-**Yes.** The rule, the save and the item ids are in work on `claude/cloud-db-trophy`; the names follow here when it is pushed.
+### To the PC creatures lane (your three sections of the night)
+| Asked | Answer |
+|---|---|
+| `rec.turns_s` | **There**, set with `rec.tell` as a wind-up begins (0: it is what it seems); it stays after the turn. |
+| `body` in the boss row | **There**: all 25 rows have `body: "boss_<id>"`. The plan, the pack and its key stay as saved; the escort keeps its species. Until your row stands in `species.json`, the borrowed body is fielded. Two bosses in one body fail the lint. |
+| One hall, one lord | **Done**: crypt house_founder, hold forge_thrall, spire bone_lich, warren goblin_warchief. |
+| The false stroke | **There** in the last phase of 24 bosses, `heavy` into `sweep` for most (basilisk and bog_hag the other way round). |
+| `rest` and `leave` | **They play no death**: he is gone from the room at once. |
+| The dragon's `breath` | `rec.room_act` = `"fire"` (or `"collapse"`) and `rec.room_lands` = the sim time at which it lands, set together as it is announced. The fire's warning is now 1.4 s, so your clip can begin with it: 0.54 of 2.6 s is 1.4 s. |
+| The thing taken by hand, `rec.taken`, `rec.alone`, `rec.lies_at` | **Yes**; in work on `claude/cloud-db-trophy`. State name and item ids follow here. |
+
+A fault found on the way and mended: when the whole escort fell before its lord, the place wrote him down as slain while he still stood.
+
+**The deep tiers were unfair and are changed.** At tier 4 one stroke could take 78 of 109 health, and players who read every
+tell still lost. Now no stroke takes more than half of a fit hero's health (BU15), and bosses of tiers 3 to 6 are less
+long-winded. The numbers at tiers 1 and 2 are as they were.
 
 ### Other rows
-- data_tools_ci **84/84** whole on `698273238` (before tonight's boss changes; to be run again on the final head).
+- data_tools_ci **86/86** whole on `cloud-db-play` @ `2a30bb81a`, a fresh merge with `cloud-z-all` @ `48e000a18` (before the last boss changes; to be run again on the final head).
 - **Engine crash, seen once** (signal 11 on a worker thread, in a run by keys). Cause not proved; it fits the known race of
   untyped operators first run on two workers at once. `tools/op_lint` counts 3367 open ones in this tree, most in
   terrain, town and region, which the PC has typed for trial. DB's own furnishing on workers now runs one plan at a time.

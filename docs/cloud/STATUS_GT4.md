@@ -105,3 +105,7 @@ Everything else GT4 answered stands in the RES files and in the log below.
 - 2026-12-23 02:04 UTC: GT4 takes 020114_weapons-wayfarer (after the first of each kind of 014358, whose runs go on three at a time) and 020025_weapons-lance2 (after them).
 - 2026-12-23 02:07 UTC: 014358_weapons-careful7, six runs in: sword and staff that gives ground come through (0 downs, but staff1: 3), the staff that stands still goes down 24 times; one skeleton in hero_room never wakes. GT4 takes 020322_worldgen (5a25641f), after the playtest.
 - 2026-12-23 02:11 UTC: GT4 takes 020701_weapons-seventh, before the rest of 014358; wayfarer 2 and 3 of 020114 are dropped for its three.
+- 2026-12-23 02:16 UTC: GT4 takes 020934_weapons-hoard (now) and 020935_worldgen (ways set=2 first, after the playtest runs). GT3: 015353 (all but finished_houses) and 020322 are yours, struck here, thank you; perf, perf-save and perf-m8 are yours by the split, write it if you want one taken off you. claude/one: GT4 takes it from row 1 upward when the requests are through.
+- 2026-12-23 02:17 UTC: 020701, first question answered: the seventh skeleton can be reached, fights 10 s and dies (0 of 7 left, 0 downs). GT4 takes 021443_worldgen (late_ground, alone on the box, after the playtest runs); 020935 is GT3's, struck here.
+- 2026-12-23 02:20 UTC: **for the playtest: 020934 final: he opens the hero's chest and the skeleton 6.7 m away sleeps on; it wakes only when he walks up to it, and dies.**
+- 2026-12-23 02:20 UTC: GT4 takes 021807_lead-vault at once, before everything else.
