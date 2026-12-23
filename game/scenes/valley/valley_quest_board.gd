@@ -30,6 +30,8 @@ var proclamations: Array = []              # newest first: {quest_id, kind, titl
 var _seen_closed: Dictionary = {}          # quest_id -> true once proclaimed
 var _density_joined: Dictionary = {}       # slot -> true
 var _open_seen: Dictionary = {}            # Chronicle quest ids open at the last on_sync
+## Errands a data pack posts on the board (ValleyErrands, data/quests/errands.json; none as shipped).
+var errands: ValleyErrands = null
 
 
 func _init(p_session: Object = null) -> void:
@@ -173,6 +175,10 @@ func notices(slot: int, settlement_id: int = 0) -> Array:
 		var acc: Dictionary = (density.get_slot_state(slot).get("accepted_quests", {}) as Dictionary) if _density_joined.has(slot) else {}
 		for q: Dictionary in density.beat_engine.get_quests_by_state("active"):
 			out.append(_notice(q, "m5", acc.has(String(q.quest_id)), sid))
+	for q3: Dictionary in errand_book().open_for(slot):
+		var n3 := _notice(q3, "errand", bool(q3.accepted), sid)
+		n3["ready"] = bool(q3.ready)
+		out.append(n3)
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		if bool(a.local) != bool(b.local):
 			return bool(a.local)
@@ -192,10 +198,23 @@ func _notice(q: Dictionary, source: String, accepted: bool, sid: int) -> Diction
 		"local": int(q.get("settlement_id", 0)) == sid, "accepted": accepted}
 
 
+func errand_book() -> ValleyErrands:
+	if errands == null:
+		errands = ValleyErrands.new(session)
+	return errands
+
+
 ## Accepts a posted quest for `slot` from the notice board. Returns {ok, quest_id, source, error?}.
 func accept(slot: int, quest_id: String) -> Dictionary:
 	if session == null:
 		return {"ok": false, "error": "no session"}
+	if ValleyErrands.is_errand_quest(quest_id):
+		var r3 := errand_book().accept(slot, quest_id.trim_prefix(ValleyErrands.ERRAND_PREFIX))
+		if bool(r3.get("ok", false)):
+			var row := errand_book().row(quest_id.trim_prefix(ValleyErrands.ERRAND_PREFIX))
+			_pin(slot, String(row.get("title", quest_id)), int(errand_book().quest_of(row).get("settlement_id", 0)))
+		r3["source"] = "errand"
+		return r3
 	if quest_id.begins_with("q_") and not session.quest_director.get_quest(quest_id).is_empty():
 		var res: Dictionary = session.accept_quest_via_bus(slot, quest_id)
 		if bool(res.get("ok", false)):
@@ -214,6 +233,16 @@ func accept(slot: int, quest_id: String) -> Dictionary:
 		r2["source"] = "m5"
 		return r2
 	return {"ok": false, "error": "no such notice", "quest_id": quest_id}
+
+
+## Hands an accepted errand in at the board (its goal in the player's pack): the reward is paid and the journal
+## entry closes. Returns ValleyErrands.turn_in's result plus `source`.
+func turn_in(slot: int, quest_id: String) -> Dictionary:
+	if session == null:
+		return {"ok": false, "error": "no session"}
+	var r := errand_book().turn_in(slot, quest_id.trim_prefix(ValleyErrands.ERRAND_PREFIX))
+	r["source"] = "errand"
+	return r
 
 
 ## The dialogue `request.hook` path (WS3): accept the work `giver_id` / `giver_name` is asking help with (see

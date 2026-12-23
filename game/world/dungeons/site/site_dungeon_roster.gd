@@ -179,6 +179,7 @@ static func from_region_plan(region_plan: Dictionary, knobs: Dictionary, kinds: 
 	for h: Variant in hamlets:
 		if h is Dictionary and bool((h as Dictionary).get("hub", false)):
 			hub_culture = String((h as Dictionary).get("culture", ""))
+	var rows: Array = []
 	for spec: Dictionary in roster.get("specs", []):
 		var near_h := _nearest_hamlet(hamlets, spec.get("pos", Vector2.ZERO))
 		var culture := String(near_h.get("culture", ""))
@@ -192,9 +193,21 @@ static func from_region_plan(region_plan: Dictionary, knobs: Dictionary, kinds: 
 				name = String(near_h.get("name", "")), culture = culture, tier = str(near_h.get("tier", "")),
 				reasons = near_reasons({kind_id = String(near_h.get("kind", ""))}, [])}
 		rec.near = near
-		_add(out, rec, int(spec.slot), plan_knobs, near)
+		rows.append([rec, int(spec.slot), near])
+	_add_all(out, rows, plan_knobs, int(region_plan.get("seed", 0)))
 	out.digest = digest(out)
 	return out
+
+
+## Plans every row [record, slot, near], the fitting ones as the dungeons laid out by hand (SitePreset.choose: each at
+## most once, the choice at a site never depending on a later one).
+static func _add_all(out: Dictionary, rows: Array, knobs: Dictionary, world_seed: int) -> void:
+	var laid := SitePreset.choose(rows.map(func(r: Array) -> Dictionary: return r[0]), world_seed)
+	for r: Array in rows:
+		var rec: Dictionary = r[0]
+		if laid.has(String(rec.site_id)):
+			rec["preset"] = String(laid[String(rec.site_id)])
+		_add(out, rec, int(r[1]), knobs, r[2])
 
 
 static func _nearest_hamlet(hamlets: Array, pos: Variant) -> Dictionary:

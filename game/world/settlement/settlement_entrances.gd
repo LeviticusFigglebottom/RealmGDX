@@ -5,7 +5,7 @@ extends Node
 ## one per dungeon site) goes through the same door as Belorgard's portal (LivingValley.action_toggle_dungeon), into
 ## that site's own dungeon slot (ValleyWorld.ensure_dungeon / dungeon_entry), and the way out sets the player down at
 ## the mouth they came in by, a step out of it, facing out, and names that place.
-##   SettlementEntrances.interact(valley, pos) -> bool     one line in action_context_interact
+##   SettlementEntrances.interact(valley, pos) -> bool     the mouth in reach, entered (LivingValley lists the mouth in its pick)
 ##   SettlementEntrances.way_in(valley, fallback) -> Vector3   the way in: the mouth's dungeon slot's entry
 ##   SettlementEntrances.leave(valley) -> Dictionary       the way out: {pos, yaw, place} of the mouth gone in by, or {}
 ##   SettlementEntrances.way_back(valley, fallback) -> Vector3   leave's pos, else `fallback`

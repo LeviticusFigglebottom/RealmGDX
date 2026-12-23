@@ -118,12 +118,16 @@ static func lint(plan: Dictionary, RU: Dictionary = {}) -> Dictionary:
 	# 6. counts by tier
 	var tiers: Dictionary = RU.get("tiers", {})
 	var tr: Dictionary = tiers.get(str(int(plan.tier)), {})
+	if String(plan.get("size", "")) == SiteSize.DEN:
+		tr = SiteSize.rules(RU, SiteSize.DEN, int(plan.tier))     # cloud DB: a den's own counts
 	if not tr.is_empty():
 		var nrooms := all_ids.size()
 		var scale := 1.0
 		var want_lo := int(tr.rooms[0])
 		if nrooms < mini(5, want_lo):
 			v.append("TOO_FEW_ROOMS:%d" % nrooms)
+		if String(plan.get("size", "")) == SiteSize.DEN and (nrooms > (SitePreset.DEN_ROOMS if String(plan.get("preset", "")) != "" else int(tr.rooms[1])) or (plan.levels as Array).size() != 1):
+			v.append("DEN_TOO_BIG:%d rooms, %d levels" % [nrooms, (plan.levels as Array).size()])
 	return {ok = v.is_empty(), violations = v, reached = (full.reached as Dictionary).size(), rooms = all_ids.size()}
 
 

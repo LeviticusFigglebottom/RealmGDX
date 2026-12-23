@@ -47,7 +47,8 @@ const JOURNAL_STATE_TAG := 0x6E00000000000000
 const HOP_ID_TAG := 0x6F00000000000000
 
 const ACTION_OPEN_TRAVEL := &"open_travel"
-const DEFAULT_TRAVEL_HOTKEY_NAME := "F7"
+## The travel key as text writes it: the action marker (InputPrompt fills in the key or pad button bound now).
+const DEFAULT_TRAVEL_HOTKEY_NAME := "[@open_travel]"
 
 const REALM_ORDER: Array[String] = ["valley", "hamlet", "inn", "dungeon"]
 
@@ -724,9 +725,9 @@ func _ensure_ui_built() -> void:
 
 	_pill_btn = Button.new()
 	_pill_btn.name = "OpenTravelButton"
-	_pill_btn.text = "WAYPOST · LIVING VALLEY  [F7]"
+	InputPrompt.live(_pill_btn, "WAYPOST · LIVING VALLEY  [@open_travel]")
 	_pill_btn.focus_mode = Control.FOCUS_NONE
-	_pill_btn.tooltip_text = "Open Cross-Realm Waypost & Carriage Routes [F7]"
+	InputPrompt.live(_pill_btn, "Open Cross-Realm Waypost & Carriage Routes [@open_travel]", 0, &"tooltip_text")
 	_pill_btn.flat = true
 	_pill_btn.rotation = 0.0
 	if label_font != null:
@@ -770,7 +771,7 @@ func _ensure_ui_built() -> void:
 
 	_close_btn = Button.new()
 	_close_btn.name = "CloseTravelButton"
-	_close_btn.text = "Close [%s]" % _KeyCapKit.action_text(&"menu_back")
+	InputPrompt.live(_close_btn, "Close [@menu_back]")
 	_close_btn.focus_mode = Control.FOCUS_NONE
 	_close_btn.custom_minimum_size = Vector2(96.0, 26.0)
 	_close_btn.add_theme_font_size_override(&"font_size", 12)
@@ -1047,7 +1048,7 @@ func _ensure_ui_built() -> void:
 
 	_footer_lbl = Label.new()
 	_footer_lbl.name = "TravelFooterLabel"
-	_footer_lbl.text = "Visit any roadside waypost or press F7 to chart a journey · Esc to close"
+	InputPrompt.live(_footer_lbl, "Visit any roadside waypost or press [@open_travel] to chart a journey · [@menu_back] to close")
 	_footer_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_footer_lbl.clip_text = true
 	_footer_lbl.custom_minimum_size = Vector2(520.0, 16.0)
@@ -1076,7 +1077,7 @@ func _refresh_ui() -> void:
 	var is_dark := (_active_skin_id == "dark")
 	var reg_tag := "SUBTERRANEAN CRYPT" if is_dark else "THE REALM"
 
-	_pill_btn.text = "WAYPOST · %s  [%s]" % [String(cur_spec["short_title"]).to_upper(), DEFAULT_TRAVEL_HOTKEY_NAME]
+	InputPrompt.live(_pill_btn, "WAYPOST · %s  %s" % [String(cur_spec["short_title"]).to_upper(), DEFAULT_TRAVEL_HOTKEY_NAME])
 	_eyebrow_lbl.text = "WAYPOST & CARRIAGE ROUTES · %s" % reg_tag
 	_title_lbl.text = "Cross-Realm Waypost"
 

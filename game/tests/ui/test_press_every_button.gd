@@ -30,8 +30,7 @@ const MAX_SECONDS := 240.0        # a window's limit
 const FRAMES_AFTER := 3
 
 ## Faults with an owner: what the button is called, the words of its error line, why it stands here.
-const KNOWN := [
-]
+const KNOWN: Array[Dictionary] = []      # {button, line, why}: a fault somebody else repairs
 ## Pressed last of all, in this order, because the valley is gone afterwards.
 const LAST := {
 	"MainMenuButton": "goes back to the title",

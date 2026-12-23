@@ -88,7 +88,9 @@ func _run() -> void:
 				seated += 1
 			var a := d.residents.agent(String(r["key"]))
 			var want := d.table.at(String(a.person["row_key"]), hour * 60, false, 0)
-			var got := d.table.at(String(a.person["row_key"]), hour * 60, false, int(a.person.get("shift_min", 0)))
+			# What the table plans for that person (at_person: the jittered row, then the town's crisis layer, cloud P
+			# part 2: a town in plenty sends some to the Flagon's tables of an evening); the live agent must be there.
+			var got := d.table.at_person(a.person, hour * 60, false)
 			checked += 1
 			# The live agent runs the jittered row; it must be what the table says for that person.
 			if String(r["zone"]) != String(got["zone"]) or String(r["activity"]) != String(got["activity"]):

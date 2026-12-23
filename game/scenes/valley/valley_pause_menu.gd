@@ -44,6 +44,7 @@ var _settings: SettingsWindow = null
 var _settings_quiet: bool = false
 var _effective_scale: float = 1.0
 var _was_captured: bool = false
+var _leave_q: LeaveQuestion = null
 
 
 func _ready() -> void:
@@ -184,9 +185,9 @@ func _build() -> void:
 	_menu_buttons.append(_btn_settings)
 
 	_btn_save = _make_button("Save Journey", func() -> void:
-		if scene != null and scene.has_method(&"action_quick_save"):
-			scene.call(&"action_quick_save")
-		_set_feedback("Your journey has been recorded.")
+		var r: Variant = scene.call(&"action_quick_save") if scene != null and scene.has_method(&"action_quick_save") else {}
+		_set_feedback("Your journey has been recorded." if r is Dictionary and bool((r as Dictionary).get("ok", false)) \
+			else ("This journey keeps itself." if r is Dictionary and String((r as Dictionary).get("code", "")) == "ironman" else "The journey could not be saved."))
 	)
 	_btn_save.name = "QuickSaveMenuButton"
 	_main_view.add_child(_btn_save)
@@ -207,23 +208,32 @@ func _build() -> void:
 	_sep_exit.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_main_view.add_child(_sep_exit)
 
-	_btn_main_menu = _make_button("Return to Title", func() -> void:
+	_btn_main_menu = _make_button("Return to Title", _ask_to_leave.bind(func() -> void:
 		close(false)
 		if scene != null and scene.has_method(&"request_return_to_menu"):
 			scene.call(&"request_return_to_menu")
-	)
+	))
 	_btn_main_menu.name = "MainMenuButton"
-	_btn_main_menu.tooltip_text = "Your last save is kept."
 	_main_view.add_child(_btn_main_menu)
 	_menu_buttons.append(_btn_main_menu)
 
-	_btn_quit = _make_button("Quit to Desktop", func() -> void:
+	_btn_quit = _make_button("Quit to Desktop", _ask_to_leave.bind(func() -> void:
 		get_tree().paused = false
 		get_tree().quit(0)
-	)
+	))
 	_btn_quit.name = "QuitDesktopButton"
 	_main_view.add_child(_btn_quit)
 	_menu_buttons.append(_btn_quit)
+
+	_leave_q = LeaveQuestion.new()
+	v.add_child(_leave_q)
+	_leave_q.build(func(txt: String, node_name: String, cb: Callable, primary: bool) -> Button:
+		var b := _make_button(txt, cb)
+		b.name = node_name
+		if primary:
+			b.theme_type_variation = &"PrimaryButton"
+		_menu_buttons.append(b)
+		return b)
 
 	var foot_gap := Control.new()
 	foot_gap.name = "PauseFootGap"
@@ -240,6 +250,13 @@ func _build() -> void:
 	_feedback_lbl.clip_text = true
 	_feedback_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	v.add_child(_feedback_lbl)
+
+
+## Leaves at once when nothing would be lost, else asks in the place of the buttons.
+func _ask_to_leave(leave: Callable) -> void:
+	_show_settings_view(false, false)
+	if not _leave_q.ask(scene, _main_view, leave):
+		leave.call()
 
 
 # ------------------------------------------------------------------ shared settings window
@@ -351,6 +368,8 @@ func _style_column(ts: float, tight: bool) -> void:
 	_panel.theme = Art.theme("menu_gilt", ts)
 	_root_vbox.add_theme_constant_override(&"separation", 2 if tight else 8)
 	_main_view.add_theme_constant_override(&"separation", 1 if tight else 10)
+	_leave_q.add_theme_constant_override(&"separation", 4 if tight else 14)
+	_leave_q.words.add_theme_font_size_override(&"font_size", Metrics.font(18, ts, Metrics.FLOOR_BODY))
 	var btn_px := Metrics.font(17, ts, Metrics.FLOOR_BODY)
 	for b: Button in _menu_buttons:
 		if b == null or not is_instance_valid(b):
@@ -497,6 +516,7 @@ func open() -> void:
 	if visible or scene == null:
 		return
 	_show_settings_view(false, false)
+	_leave_q.stay()
 	refresh()
 	_was_captured = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 	if scene.hud != null and scene.hud.is_any_overlay_open():
@@ -520,6 +540,7 @@ func close(recapture := true) -> void:
 	if not visible:
 		return
 	_show_settings_view(false, false)
+	_leave_q.stay()
 	var vp := get_viewport()
 	if vp != null:
 		vp.gui_release_focus()
@@ -580,6 +601,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if visible and is_settings_open():
 		_show_settings_view(false)
+		get_viewport().set_input_as_handled()
+		return
+	if visible and _leave_q.is_asking():
+		_leave_q.stay()
+		_btn_resume.grab_focus()
 		get_viewport().set_input_as_handled()
 		return
 	var orch: Variant = scene.get("hud_orchestrator")

@@ -163,6 +163,7 @@ var ride_w := 0.0             # 0 off .. 1 astride (smoothed)
 var _ride_g := {&"walk": 0.0, &"trot": 0.0, &"canter": 0.0, &"gallop": 0.0}   # gait weights (smoothed)
 var _mclip := &""             # &"mount" | &"dismount" | &"": the clip getting on or off
 var _mclip_t := 0.0
+var _mclip_turn := 0.0            # ... and how far round he was from the way he faces now (radians)
 var _mclip_from := Vector3.ZERO   # where the hips stood (mount) or sat (dismount), rig-local metres from rest
 var _mclip_mirror := false    # the clip is authored from her left side; from her right it is mirrored
 ## A blow's step (round nine, the owner's direction: "a real step onto the front foot"). The front (left) foot leaves
@@ -1635,7 +1636,8 @@ func _ride_shot() -> Dictionary:
 ## Getting on (`mount`) or off (`dismount`): `from` is where the hips were (mount: standing beside her) or will
 ## be measured from (dismount: in the saddle), rig-local metres from their rest place. The hips travel from
 ## there to rest on an arc while the limbs play the style's clip; from her right side the clip is mirrored.
-func begin_mount(kind: StringName, from: Vector3) -> void:
+func begin_mount(kind: StringName, from: Vector3, turn := 0.0) -> void:
+	_mclip_turn = turn
 	_mclip = kind
 	_mclip_t = 0.0
 	_mclip_from = from
@@ -1687,6 +1689,8 @@ func _mount_layer(p: Dictionary, dt: float) -> void:
 	var w := smoothstep(0.0, 0.08, _mclip_t) * (1.0 - smoothstep(length - 0.12, length, _mclip_t))
 	var base_hips := VoxelRig.real_hips(p.get(&"hips_offset", Vector3.ZERO), leg_k, hips_rest)
 	_blend_into(p, kp, w, false)
+	if _mclip_turn != 0.0:
+		p[&"hips"] = (p.get(&"hips", Vector3.ZERO) as Vector3) + Vector3(0.0, rad_to_deg(_mclip_turn) * (1.0 - smoothstep(0.05, 0.6, u)), 0.0)
 	# The hips' own arc (metres): mounting they wait for the foot in the stirrup, then rise above the seat and
 	# settle; dismounting they rise off it, swing over and drop to standing.
 	# Up (or down) and across on their own timings: mounting the hips rise off the stirrup first and come over

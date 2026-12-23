@@ -1,0 +1,424 @@
+{
+ "id": "town_hall",
+ "doc": "Where the town governs itself: a reeve or mayor, a clerk with the tax rolls, a notice board everyone reads, and a queue of petitioners that never ends.",
+ "types": [
+  "moot_hall",
+  "council_hall",
+  "clan_hall",
+  "market_hall"
+ ],
+ "frontage": true,
+ "districts": [
+  "market",
+  "noble"
+ ],
+ "tier_min": "town",
+ "needs": {},
+ "why": "{town} has a charter, a council and a tax roll, and they meet under one roof.",
+ "words": {
+  "noun": "town hall",
+  "verb": "Enter",
+  "names": [
+   "The {town} Moot Hall",
+   "The Guildhall of {town}",
+   "{owner}'s Hall",
+   "The Council Chamber",
+   "The Hall Under the Bell"
+  ],
+  "greet": [
+   "\"Petitions in the left box, taxes at the right desk, complaints in the river.\"",
+   "\"Have you read the notices? Everyone should read the notices.\"",
+   "\"The reeve is in council. The reeve is always in council.\""
+  ],
+  "crisis": {
+   "siege": "\"The council sits day and night. Rationing orders on the board, read them and go.\"",
+   "fire": "\"Claims for burned houses at the side desk. Bring a witness. Bring two.\"",
+   "plague": "\"The hall is closed to petitioners. Notices are read out at the steps at noon.\"",
+   "famine": "\"The grain dole is set by the council. No, you cannot have more.\"",
+   "war": "\"War levy notices on the board. Every household pays or sends a son.\"",
+   "unrest": "\"Curfew is posted. The council hears grievances in writing only.\""
+  }
+ },
+ "staff": [
+  {
+   "role": "town clerk",
+   "shift": "day",
+   "n": 1
+  },
+  {
+   "role": "reeve",
+   "shift": "day",
+   "n": 1
+  },
+  {
+   "role": "tax collector",
+   "shift": "day",
+   "n": [
+    1,
+    2
+   ]
+  },
+  {
+   "role": "beadle",
+   "shift": "day",
+   "n": 1
+  },
+  {
+   "role": "bell-ringer",
+   "shift": "always",
+   "n": [
+    0,
+    1
+   ]
+  }
+ ],
+ "hours": {
+  "open": 9,
+  "close": 17
+ },
+ "stock": [
+  {
+   "id": "market_licence",
+   "words": "a market licence for a stall",
+   "price": 25,
+   "qty": [
+    2,
+    6
+   ],
+   "use": {
+    "keep": "market_licence",
+    "buff": {
+     "id": "licensed_trader",
+     "label": "Licensed to trade",
+     "hours": 168
+    }
+   }
+  },
+  {
+   "id": "town_charter_copy",
+   "words": "a copy of the town charter",
+   "price": 10,
+   "qty": [
+    1,
+    4
+   ],
+   "use": {
+    "keep": "charter_copy"
+   }
+  },
+  {
+   "id": "burgess_seal",
+   "words": "a burgess's wax seal",
+   "price": 50,
+   "qty": [
+    0,
+    2
+   ],
+   "use": {
+    "keep": "burgess_seal"
+   }
+  }
+ ],
+ "buys": [
+  "stone",
+  "timber",
+  "cloth"
+ ],
+ "buy_bp": 9000,
+ "till": [
+  150,
+  400,
+  800,
+  1600
+ ],
+ "acts": [
+  {
+   "id": "petition",
+   "label": "Petition the council about the broken bridge",
+   "hint": "Stand before the council and make your case. A good speech can move the reeve; a dull one moves him to sleep.",
+   "once_per_day": true,
+   "chance": {
+    "p": 0.4,
+    "friend_bp": 40,
+    "busy_bp": -1000,
+    "win": [
+     {
+      "fame": 3
+     },
+     {
+      "standing": "civic_service"
+     },
+     {
+      "friend": 2
+     }
+    ],
+    "lose": [
+     {
+      "tire": 30.0
+     },
+     {
+      "friend": -1
+     }
+    ],
+    "win_text": "\"So moved, so carried.\" The bridge will be mended, and folk will say it was your doing.",
+    "lose_text": "\"Referred to committee.\" Which means never. The reeve was asleep for half of it."
+   }
+  },
+  {
+   "id": "pay_taxes",
+   "label": "Pay your hearth-tax and any fines (12 copper)",
+   "hint": "Nobody likes it, but a citizen in good standing gets a warmer welcome everywhere in town.",
+   "cost": 12,
+   "once_per_day": true,
+   "effects": [
+    {
+     "standing": "civic_service"
+    },
+    {
+     "friend": 4
+    },
+    {
+     "fame": 1
+    }
+   ],
+   "text": "The clerk stamps your name in the roll: paid in full. Someone in the queue actually applauds."
+  },
+  {
+   "id": "read_notices",
+   "label": "Read the notice board",
+   "hint": "Bounties, lost goats, marriage banns, new laws, angry letters. The whole town in one board.",
+   "once_per_day": true,
+   "open_only": false,
+   "effects": [
+    {
+     "rumour": true
+    }
+   ],
+   "text": "Between a lost goat and a new tax on chimneys, a notice that catches your eye."
+  },
+  {
+   "id": "council_lottery",
+   "label": "Buy a ticket in the bridge-fund lottery (3 copper)",
+   "hint": "The council raises money for the bridge by lottery. The pot is drawn at the steps each evening.",
+   "cost": 3,
+   "once_per_day": true,
+   "chance": {
+    "p": 0.12,
+    "friend_bp": 0,
+    "win": [
+     {
+      "coin": 30
+     },
+     {
+      "fame": 2
+     }
+    ],
+    "lose": [
+     {
+      "standing": "civic_service"
+     }
+    ],
+    "win_text": "Your number is called from the steps! Thirty copper, and a cheer from the crowd.",
+    "lose_text": "Not your number. Still, the bridge is three copper closer to mended."
+   }
+  }
+ ],
+ "thief": {
+  "id": "forge_licence",
+  "label": "Stamp yourself a market licence while the clerk's at lunch",
+  "hint": "The seal is right there on the desk. A licence is worth twenty-five copper. Getting caught is worth a lot more.",
+  "chance": {
+   "p": 0.4,
+   "friend_bp": 0,
+   "busy_bp": -1500,
+   "win": [
+    {
+     "keep": "market_licence"
+    },
+    {
+     "buff": {
+      "id": "licensed_trader",
+      "label": "Licensed to trade (forged)",
+      "hours": 168
+     }
+    }
+   ],
+   "lose": [
+    {
+     "friend": -50
+    },
+    {
+     "law": "Lie"
+    },
+    {
+     "fame": -4
+    },
+    {
+     "coin": -10
+    }
+   ],
+   "win_text": "Thump. Neat, official, entirely fraudulent.",
+   "lose_text": "\"That's my seal.\" The clerk is back early, and holding a ledger like a weapon."
+  }
+ },
+ "lord": {
+  "id": "audit_books",
+  "label": "Audit the town's books",
+  "hint": "Your right as lord: the tax rolls opened and every copper counted. The council will not enjoy it.",
+  "rank_min": 3,
+  "once_per_day": true,
+  "effects": [
+   {
+    "till_take": 0.25
+   },
+   {
+    "standing": "Accuse"
+   },
+   {
+    "friend": -8
+   },
+   {
+    "rumour": true
+   }
+  ],
+  "text": "Two days of ledgers in one afternoon. You find what you were looking for, and one thing you weren't."
+ },
+ "friend": {
+  "id": "fix_a_fine",
+  "label": "Ask the clerk to lose a fine in the paperwork",
+  "hint": "Friends of the clerk find their small fines mysteriously misfiled.",
+  "min_friend": 50,
+  "once_per_day": true,
+  "effects": [
+   {
+    "debt": -10
+   },
+   {
+    "fame": 1
+   },
+   {
+    "friend": -1
+   }
+  ],
+  "text": "\"Fines? What fines? Oh, that page. It seems to have gone in the fire.\""
+ },
+ "wealth": [
+  {
+   "price_bp": 9000,
+   "stock_bp": 7000,
+   "drop": [
+    "burgess_seal"
+   ]
+  },
+  {
+   "price_bp": 10000,
+   "stock_bp": 10000
+  },
+  {
+   "price_bp": 12000,
+   "stock_bp": 12000
+  },
+  {
+   "price_bp": 15000,
+   "stock_bp": 13000,
+   "add": [
+    {
+     "id": "freedom_of_town",
+     "words": "the freedom of the town, on vellum",
+     "price": 120,
+     "qty": [
+      0,
+      1
+     ],
+     "use": {
+      "good": [
+       "luxury",
+       0
+      ],
+      "keep": "freedom_of_town",
+      "fame": 5
+     }
+    }
+   ]
+  }
+ ],
+ "culture": {
+  "norse": {
+   "words": {
+    "greet": [
+     "\"The thing meets at the full moon. Bring your grievance and a loud voice.\""
+    ]
+   },
+   "drop": [
+    "burgess_seal"
+   ]
+  },
+  "latin": {
+   "price_bp": 12000,
+   "words": {
+    "greet": [
+     "\"The curia is in session. Decurions only on the floor.\"",
+     "\"Edicts on the album, citizen. Read them twice.\""
+    ]
+   }
+  },
+  "anglo": {
+   "words": {
+    "greet": [
+     "\"Moot's at noon. Hundred-court after. Bring your tithing-man.\""
+    ]
+   }
+  },
+  "fey": {
+   "price_bp": 8000,
+   "words": {
+    "greet": [
+     "\"The council decides by song. If you cannot sing, write it in a riddle.\""
+    ]
+   }
+  },
+  "wellfolk": {
+   "words": {
+    "greet": [
+     "\"Water rights first, everything else after. That's how the council runs.\""
+    ]
+   }
+  }
+ },
+ "crisis": {
+  "siege": {
+   "price_bp": 15000,
+   "stock_bp": 5000,
+   "drop": [
+    "market_licence"
+   ],
+   "hours": {
+    "open": 6,
+    "close": 22
+   }
+  },
+  "fire": {
+   "stock_bp": 5000
+  },
+  "plague": {
+   "hours": {
+    "open": 11,
+    "close": 13
+   }
+  },
+  "famine": {
+   "price_bp": 12000
+  },
+  "war": {
+   "price_bp": 13000
+  },
+  "unrest": {
+   "hours": {
+    "open": 10,
+    "close": 15
+   },
+   "price_bp": 12000
+  }
+ },
+ "rarity": 0.2
+}

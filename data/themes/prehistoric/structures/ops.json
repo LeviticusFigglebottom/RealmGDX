@@ -1,0 +1,29 @@
+{
+  "format": "realm-theme-ops/1",
+  "schema_version": 1,
+  "theme": "prehistoric",
+  "doc": "Builder ops this theme declares as data (ThemeOpRegistry.register_data_ops). Lot-local voxel coordinates (1/16 m); every y counts from the lot's ground. GAME_PLAN 4.12 names post_ring as a prehistoric operation.",
+  "ops": {
+    "post_ring": {
+      "doc": "A ring of lashed birch posts capped with bone, hide awnings slung between every other pair, an ochre-marked barter stone in the middle.",
+      "params": {"cx": 48, "cz": 48, "radius": 30, "count": 10, "height": 30, "thick": 1.6},
+      "steps": [
+        {"ring": ["$cx", "$cz", 32, 3, -1, -1], "role": "soil"},
+        {"posts": ["$cx", "$cz", "$radius", "$count", "$height", "$thick"], "role": "birch_bark", "cap_role": "bone_ivory", "gap_at": 2},
+        {"box": [36, 24, 18, 60, 25, 30], "role": "hide_tanned"},
+        {"box": [18, 22, 40, 28, 23, 58], "role": "hide_dark"},
+        {"box": [68, 22, 40, 78, 23, 58], "role": "hide_dark"},
+        {"line": [36, 0, 18, 36, 24, 18, 0], "role": "wood_dark"},
+        {"line": [60, 0, 18, 60, 24, 18, 0], "role": "wood_dark"},
+        {"disc": ["$cx", "$cz", 6, 0, 7], "role": "stone_primary"},
+        {"disc": ["$cx", "$cz", 4, 8, 8], "role": "pigment_ochre"},
+        {"box": [40, 0, 62, 46, 4, 66], "role": "fur_pelt"},
+        {"box": [52, 0, 62, 58, 3, 66], "role": "jerky_meat"},
+        {"box": [40, 0, 30, 44, 5, 34], "role": "flint"},
+        {"anchor": [48, 0, 80], "name": "door"},
+        {"anchor": [48, 0, 56], "name": "interior"},
+        {"light": [48, 12, 48, 1.4, 7.0]}
+      ]
+    }
+  }
+}

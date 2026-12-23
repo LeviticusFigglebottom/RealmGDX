@@ -30,6 +30,9 @@ var walk_then := &"seat"
 var move_ms := 0.0                    # last _move cost (diagnostics)
 const WEDGE_MS := 12.0
 const WEDGE_FRAMES := 8
+const SETTLE_MPS := 1.0          # the last step onto the bench, and the turn on it
+const SETTLE_TURN := 7.0
+var _settling := false
 var safe_pos := Vector3.INF           # open floor to step out to when wedged (the bubble sets the inn door)
 var wedge_resets := 0
 var _wedged := 0
@@ -114,17 +117,21 @@ func engage(target: RigActor, seconds := 40.0) -> void:
 
 
 ## Placed by the schedule: on its seat (or standing post) doing `action`.
-func place_at_seat(pos: Vector3, yaw: float, action: StringName, standing: bool) -> void:
+## `on_foot`: they have just walked up to it: the last step and the turn are theirs (_move), they are not set down on it.
+func place_at_seat(pos: Vector3, yaw: float, action: StringName, standing: bool, on_foot := false) -> void:
 	seat_pos = pos
 	seat_yaw = yaw
 	seat_action = action
 	standing_post = standing
 	_show(true)
-	global_position = pos
-	rotation.y = yaw
+	_settling = on_foot and global_position.distance_to(pos) < 0.6
+	if not _settling:
+		global_position = pos
+		rotation.y = yaw
 	face_yaw = yaw
 	velocity = Vector3.ZERO
-	reset_physics_interpolation()
+	if not _settling:
+		reset_physics_interpolation()
 	_sit_down()
 
 
@@ -207,7 +214,13 @@ func tick(dt: float) -> void:
 ## Seated or standing at a post: the body is held exactly on its spot (benches overlap the capsule).
 func _move(dt: float) -> void:
 	if mode in [&"seat", &"stand", &"talk"] and not is_down() and fsm.state in [ActionFSM.State.IDLE, ActionFSM.State.BLOCK]:
-		global_position = seat_pos if mode != &"talk" or sitting != &"" else global_position
+		if _settling and mode != &"talk":
+			global_position = global_position.move_toward(seat_pos, SETTLE_MPS * dt)
+			rotation.y = rotate_toward(rotation.y, seat_yaw, SETTLE_TURN * dt)
+			_settling = global_position.distance_to(seat_pos) > 0.001 or absf(angle_difference(rotation.y, seat_yaw)) > 0.01
+		else:
+			_settling = false
+			global_position = seat_pos if mode != &"talk" or sitting != &"" else global_position
 		velocity = Vector3.ZERO
 		held_still = true                  # people lane: on its feet (or its bench), not falling: no arms thrown out
 		if sitting == &"" :
@@ -267,7 +280,7 @@ func _brain(dt: float) -> void:
 		&"walk":
 			if _walk_step(walk_to, dt, 1.0):
 				if walk_then == &"seat":
-					place_at_seat(seat_pos, seat_yaw, seat_action, standing_post)
+					place_at_seat(seat_pos, seat_yaw, seat_action, standing_post, true)
 				else:
 					mode = walk_then
 		&"fight":

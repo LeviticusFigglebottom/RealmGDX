@@ -1,0 +1,132 @@
+{
+ "id": "slum_lodging",
+ "doc": "A flophouse in the low town: a rope to lean on for a copper, a straw pallet for three, a shared room for six, and a pot of something hot on the fire. Cheap, always open, and not safe: sleep with your purse under your head and it may still be gone by morning.",
+ "types": ["tenement", "shanty"],
+ "frontage": true,
+ "districts": ["slum", "docks", "edge"],
+ "tier_min": "town",
+ "rarity": 0.3,
+ "needs": {},
+ "why": "{town} draws the landless and the luckless, and somebody always makes money putting a roof over them.",
+ "words": {
+  "noun": "lodging house",
+  "verb": "Lodge at",
+  "names": ["The Rope", "{owner}'s Flop", "The Rat and Pallet", "The Low Rooms", "Mother {owner}'s", "The Penny Roost", "The Leaning House"],
+  "greet": ["\"Copper for the rope, three for straw, six for a room with a door. Pay first.\"", "\"No fighting, no fires, no dying. Anything else is your business.\"", "\"Keep your boots on. Keep your purse inside your shirt. Sleep well.\"", "\"Pot's on. It's hot. Don't ask what's in it.\""],
+  "crisis": {
+   "siege": "\"Refugees from outside the walls, four to a pallet. Prices went up. So would yours.\"",
+   "fire": "\"The fire took the next three houses and spared us. Nobody knows why. Nobody's complaining.\"",
+   "plague": "\"Two died upstairs this week. I've burned the straw. Sleep downstairs if you must sleep here.\"",
+   "famine": "\"No pot today. Bring your own bread or go to the temple line.\"",
+   "war": "\"Deserters and widows, that's my trade now. Don't ask which you are.\"",
+   "unrest": "\"The gangs are fighting over the street. Stay in after dark, and pay me for staying in.\""
+  }
+ },
+ "staff": [
+  {"role": "landlady", "shift": "always", "n": 1},
+  {"role": "doorman", "shift": "night", "n": [0, 1]},
+  {"role": "pot_girl", "shift": "day", "n": [0, 1]}
+ ],
+ "hours": {"open": 0, "close": 24},
+ "stock": [
+  {"id": "pottage", "words": "a bowl of pottage from the pot", "price": 2, "qty": [10, 30], "use": {"eat": {"nutrition": 35.0}}},
+  {"id": "small_beer", "words": "a cup of thin small beer", "price": 1, "qty": [10, 40], "use": {"drink": 30.0}},
+  {"id": "shared_room", "words": "a place in a room with a door that bars", "price": 6, "qty": [2, 6], "use": {"sleep": true}},
+  {"id": "rag_blanket", "words": "a patched blanket", "price": 4, "qty": [2, 8], "use": {"keep": "blanket"}}
+ ],
+ "buys": ["grain", "meat_fish"],
+ "buy_bp": 7500,
+ "till": [20, 50, 100, 180],
+ "acts": [
+  {
+   "id": "cheap_bed",
+   "label": "Sleep on the straw (3 copper)",
+   "hint": "A pallet in the common loft till morning. Cheap. Your neighbours are cheaper: one night in three, someone goes through a sleeper's pockets.",
+   "cost": 3,
+   "chance": {"p": 0.65, "friend_bp": 30, "busy_bp": -1500,
+    "win": [{"sleep": true}],
+    "lose": [{"sleep": true}, {"coin": -15}, {"toast": "Your purse is lighter. Someone in the loft had a busy night."}],
+    "win_text": "Straw, snoring, a baby crying two pallets over. You sleep like the dead and wake with everything you came with.",
+    "lose_text": "You wake to the grey light and a slit in your belt-pouch. Fifteen copper gone, and every face in the loft is innocent."}
+  },
+  {
+   "id": "knucklebones",
+   "label": "Play knucklebones with the lodgers (stake 2)",
+   "hint": "Five bones, a stone floor, players who have nothing to lose. Win four on a stake of two, a bit under half the time.",
+   "cost": 2,
+   "chance": {"p": 0.45, "friend_bp": 0,
+    "win": [{"coin": 4}],
+    "lose": [],
+    "win_text": "Onesies, twosies, the scatter and the catch. The old docker grumbles and pays up.",
+    "lose_text": "The bones slip through your fingers. A girl of ten takes your coppers and grins."}
+  },
+  {
+   "id": "gutter_talk",
+   "label": "Share the fire and listen",
+   "hint": "Thieves, beggars and the out-of-work know what the rich never hear. Bring the pot a copper's worth of goodwill.",
+   "cost": 1,
+   "once_per_day": true,
+   "effects": [{"rumour": true}, {"friend": 2}, {"buff": {"id": "warmed", "label": "Warmed at the lodging-house fire", "hours": 4}}],
+   "text": "A one-eyed man tells you, for nothing, which warehouse is about to be robbed and who will be blamed for it."
+  },
+  {
+   "id": "day_labour",
+   "label": "Go with the landlady's crew to the docks for day labour",
+   "hint": "The hiring boss takes who's at the gate by dawn. Hard, cheap, and honest.",
+   "once_per_day": true,
+   "chance": {"p": 0.6, "friend_bp": 20,
+    "win": [{"coin": 7}, {"tire": 240.0}, {"friend": 2}],
+    "lose": [{"tire": 60.0}],
+    "win_text": "Sacks off a barge from dawn to the noon bell. Seven copper, a sore back, and the docker's nod.",
+    "lose_text": "The hiring boss looks past you to the next man. You walk back up the hill with nothing."}
+  }
+ ],
+ "thief": {
+  "id": "rifle_sleeper",
+  "label": "Rifle a sleeping lodger's bundle",
+  "hint": "Everyone does it here. Everyone also sleeps with a knife.",
+  "chance": {"p": 0.55, "friend_bp": 0, "busy_bp": -1000,
+   "win": [{"coin": 8}],
+   "lose": [{"friend": -35}, {"law": "Theft"}, {"fame": -2}],
+   "win_text": "A twist of cloth with eight coppers in it. The sleeper mutters and turns over.",
+   "lose_text": "The sleeper's eyes open. So does his knife. The landlady throws you out into the street and shouts for the watch."}
+ },
+ "lord": {
+  "id": "rent_roll",
+  "label": "Collect your ground rent from the landlady",
+  "hint": "You own the ground this rookery stands on. She pays, and the lodgers' rent goes up again.",
+  "rank_min": 3,
+  "once_per_day": true,
+  "effects": [{"till_take": 0.3}, {"friend": -12}, {"fame": -1}],
+  "text": "She counts it out in coppers, slowly, one at a time, while the whole kitchen watches you."
+ },
+ "friend": {
+  "id": "stove_corner",
+  "label": "Take the corner by the stove (no charge)",
+  "hint": "For the landlady's friends: the warm corner, a bowl from the pot, and her doorman watching your things.",
+  "min_friend": 50,
+  "once_per_day": true,
+  "effects": [{"eat": {"nutrition": 35.0, "buff": {"id": "warmed", "label": "A bowl and the stove's warmth", "hours": 6, "warmth": 0.15}}}, {"sleep": true}],
+  "text": "\"Nobody touches your things here, or they answer to me.\" You sleep safe for once."
+ },
+ "wealth": [
+  {"price_bp": 8000, "stock_bp": 8000, "drop": ["shared_room"]},
+  {"price_bp": 10000, "stock_bp": 10000},
+  {"price_bp": 12000, "stock_bp": 11000, "add": [{"id": "hot_brick", "words": "a hot brick for the bed", "price": 2, "qty": [4, 10], "use": {"buff": {"id": "warmed", "label": "A hot brick in the straw", "hours": 8}}}]},
+  {"price_bp": 14000, "stock_bp": 12000, "add": [{"id": "hot_brick", "words": "a hot brick for the bed", "price": 2, "qty": [6, 14], "use": {"buff": {"id": "warmed", "label": "A hot brick in the straw", "hours": 8}}}, {"id": "gin_tot", "words": "a tot of cheap gin", "price": 2, "qty": [10, 30], "use": {"drink": 10.0, "buff": {"id": "tipsy", "label": "Gin-numb", "hours": 3}}}]}
+ ],
+ "culture": {
+  "norse": {"drop": ["small_beer"], "add": [{"id": "fish_stew", "words": "a ladle of fish-head stew", "price": 2, "qty": [10, 30], "use": {"eat": {"nutrition": 40.0}}}], "words": {"greet": ["\"Longhouse rules: sleep where you fall, share the fire, start no feuds under my roof.\"", "\"Benches by the wall. Two to a bench when the boats are in.\""]}},
+  "latin": {"price_bp": 11000, "add": [{"id": "insula_room", "words": "a top-floor room in the insula", "price": 5, "qty": [2, 8], "use": {"sleep": true}}], "words": {"greet": ["\"Sixth floor, no water, a fine view of the next tenement's wall.\"", "\"Rent by the night, by the week, or by the hour. Don't ask about the hour.\""]}},
+  "fenfolk": {"add": [{"id": "eel_broth", "words": "a bowl of eel broth", "price": 2, "qty": [8, 20], "use": {"eat": {"nutrition": 35.0}}}], "words": {"greet": ["\"Stilts hold the floor up most nights. Mind the gaps; it's a long way to the mud.\""]}},
+  "steppe_riders": {"drop": ["shared_room"], "words": {"greet": ["\"A felt in the yurt by the gate. Horses sleep better than you will.\""]}}
+ },
+ "crisis": {
+  "siege": {"price_bp": 18000, "stock_bp": 6000},
+  "fire": {"stock_bp": 7000},
+  "plague": {"price_bp": 8000, "stock_bp": 8000},
+  "famine": {"price_bp": 15000, "drop": ["pottage"]},
+  "war": {"price_bp": 13000},
+  "unrest": {"price_bp": 12000}
+ }
+}

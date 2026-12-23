@@ -1,0 +1,18 @@
+{
+ "trades": [
+  {
+   "id": "grain",
+   "work": [
+    "granary",
+    "peat_shed"
+   ]
+  },
+  {
+   "id": "cloth",
+   "work": [
+    "granary",
+    "peat_shed"
+   ]
+  }
+ ]
+}

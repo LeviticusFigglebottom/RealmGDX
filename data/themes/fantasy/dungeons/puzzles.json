@@ -1,0 +1,797 @@
+{
+  "format": "realm-dungeon-puzzles",
+  "schema_version": 1,
+  "theme": "fantasy",
+  "doc": "The fantasy theme's dungeon puzzle families (docs/cloud/s/PUZZLES.md). Each family names a core model (data/dungeons/puzzle_rules.json models), how hard its moves read (grade_mul, info_bonus), where its clues go (local: in the puzzle's own room; before: in rooms reached before it), its honest alternatives, its skip methods and their prices, and its text. kind_weights says how often each dungeon kind uses each family (0 or missing = never). magic_tags maps the core magic tags to this theme's spells (data/themes/fantasy/magic/spells.json). Text tokens: {a} {b} {n} {name} {parent} {child} {culture} {years} {cause} {faction} {order} {mark}.",
+  "grade_by_tier": {
+    "1": [
+      1,
+      2
+    ],
+    "2": [
+      1,
+      3
+    ],
+    "3": [
+      2,
+      3
+    ],
+    "4": [
+      2,
+      4
+    ],
+    "5": [
+      3,
+      5
+    ],
+    "6": [
+      3,
+      5
+    ]
+  },
+  "magic_tags": {
+    "heat": [
+      "kindle",
+      "ember_dart",
+      "heat_metal",
+      "flame_gout"
+    ],
+    "cold": [
+      "frost_touch",
+      "ice_dart",
+      "frost_seal",
+      "winter_breath"
+    ],
+    "water": [
+      "douse",
+      "water_jet",
+      "call_spring",
+      "surge",
+      "drench"
+    ],
+    "stone": [
+      "stone_fist",
+      "tremor",
+      "stone_plug",
+      "stair_of_stone"
+    ],
+    "air": [
+      "gust",
+      "clear_air",
+      "still_air"
+    ],
+    "charge": [
+      "spark",
+      "lightning",
+      "arc_spray"
+    ],
+    "rot": [
+      "rust_touch",
+      "rot_bolt"
+    ],
+    "holy": [
+      "bless_water",
+      "consecrate",
+      "holy_sigil"
+    ],
+    "mind": [
+      "hush",
+      "soothe",
+      "charm"
+    ]
+  },
+  "families": {
+    "sluice_pools": {
+      "model": "pools",
+      "grade_mul": 1.0,
+      "info_bonus": 1.0,
+      "clue": "local",
+      "alternatives": {
+        "magic": {
+          "tags": [
+            "water",
+            "cold"
+          ]
+        },
+        "force": {}
+      },
+      "skip": {
+        "break_dam": {
+          "price": {
+            "noise": 60,
+            "time": 40
+          },
+          "effect": "opens"
+        },
+        "wade": {
+          "price": {
+            "damage": 8,
+            "time": 60
+          },
+          "effect": "opens"
+        }
+      },
+      "hooks": [
+        "mission.mechanics water_level",
+        "ambience.fluid",
+        "room feature flood_line",
+        "MatterSim water"
+      ]
+    },
+    "brazier_ring": {
+      "model": "flip_ring",
+      "grade_mul": 1.2,
+      "info_bonus": 1.0,
+      "clue": "before",
+      "alternatives": {
+        "magic": {
+          "tags": [
+            "heat",
+            "air"
+          ]
+        }
+      },
+      "skip": {
+        "smother_all": {
+          "price": {
+            "time": 50,
+            "noise": 20
+          },
+          "effect": "opens"
+        },
+        "burn_through": {
+          "price": {
+            "damage": 10
+          },
+          "effect": "opens"
+        }
+      },
+      "hooks": [
+        "SiteDungeonLights",
+        "MatterSim heat",
+        "spell tag heat"
+      ]
+    },
+    "counterweight_scales": {
+      "model": "balance",
+      "grade_mul": 1.1,
+      "info_bonus": 1.0,
+      "clue": "local",
+      "alternatives": {
+        "force": {},
+        "skill": {
+          "skill": "strength"
+        }
+      },
+      "skip": {
+        "jam_the_beam": {
+          "price": {
+            "noise": 40,
+            "time": 30
+          },
+          "effect": "opens"
+        },
+        "add_own_weight": {
+          "price": {
+            "item": "heavy_object",
+            "time": 10
+          },
+          "effect": "opens"
+        }
+      },
+      "hooks": [
+        "item weights (ItemLedger mass)"
+      ]
+    },
+    "mirror_beam": {
+      "model": "beam",
+      "grade_mul": 1.0,
+      "info_bonus": 1.5,
+      "clue": "local",
+      "alternatives": {
+        "magic": {
+          "tags": [
+            "heat",
+            "holy"
+          ]
+        }
+      },
+      "skip": {
+        "carry_a_flame": {
+          "price": {
+            "time": 60,
+            "item": "light_source"
+          },
+          "effect": "opens"
+        },
+        "pry_the_shutter": {
+          "price": {
+            "noise": 45,
+            "reward_loss": 0.25
+          },
+          "effect": "opens_reward_lost"
+        }
+      },
+      "hooks": [
+        "SiteDungeonLights",
+        "plan ambience.light"
+      ]
+    },
+    "bell_chime": {
+      "model": "tones",
+      "via": "knowledge",
+      "grade_mul": 1.0,
+      "info_bonus": 2.0,
+      "clue": "before",
+      "alternatives": {
+        "skill": {
+          "skill": "music"
+        },
+        "magic": {
+          "tags": [
+            "mind",
+            "air"
+          ]
+        }
+      },
+      "skip": {
+        "ring_them_all": {
+          "price": {
+            "noise": 90
+          },
+          "effect": "opens_alarm"
+        }
+      },
+      "hooks": [
+        "noise events (DungeonMechanics noise_emitted, occupant awareness)",
+        "skill music"
+      ]
+    },
+    "ancestor_bones": {
+      "model": "lineage",
+      "via": "knowledge",
+      "grade_mul": 1.0,
+      "info_bonus": 2.5,
+      "clue": "before",
+      "alternatives": {
+        "skill": {
+          "skill": "history"
+        },
+        "magic": {
+          "tags": [
+            "holy"
+          ]
+        }
+      },
+      "skip": {
+        "desecrate": {
+          "price": {
+            "damage": 12,
+            "reward_loss": 0.5
+          },
+          "effect": "opens_reward_lost"
+        }
+      },
+      "hooks": [
+        "HamletPeople.generate (culture name rules)",
+        "era_layers builder culture",
+        "faction restless_dead"
+      ]
+    },
+    "history_seal": {
+      "model": "seal",
+      "via": "knowledge",
+      "grade_mul": 1.0,
+      "info_bonus": 3.0,
+      "clue": "before",
+      "alternatives": {
+        "skill": {
+          "skill": "lore"
+        },
+        "magic": {
+          "tags": [
+            "holy",
+            "stone"
+          ]
+        }
+      },
+      "skip": {
+        "break_the_seal": {
+          "price": {
+            "noise": 70,
+            "damage": 6,
+            "reward_loss": 0.25
+          },
+          "effect": "opens_reward_lost"
+        }
+      },
+      "hooks": [
+        "plan era_layers (builder culture, years_ago, breach cause)",
+        "plan faction",
+        "SiteDungeonStory era_lines"
+      ]
+    },
+    "many_way_lock": {
+      "model": "lock",
+      "grade_mul": 1.0,
+      "info_bonus": 1.0,
+      "clue": "before",
+      "alternatives": {
+        "force": {},
+        "skill": {
+          "skill": "lockpicking"
+        },
+        "magic": {
+          "tags": [
+            "stone",
+            "heat",
+            "rot"
+          ]
+        }
+      },
+      "skip": {
+        "take_the_hinges": {
+          "price": {
+            "time": 90,
+            "noise": 30
+          },
+          "effect": "opens"
+        }
+      },
+      "hooks": [
+        "DungeonMechanics attempt_lockpick (dc 10 + 4 x tier, lockpicks)",
+        "DungeonMechanics pickup_key / unlock_door",
+        "spell tags stone heat rot"
+      ]
+    },
+    "pressure_plates": {
+      "model": "plates",
+      "grade_mul": 0.8,
+      "info_bonus": 1.0,
+      "clue": "local",
+      "alternatives": {
+        "skill": {
+          "skill": "athletics"
+        }
+      },
+      "skip": {
+        "trip_the_darts": {
+          "price": {
+            "damage": 10,
+            "noise": 15
+          },
+          "effect": "opens"
+        }
+      },
+      "hooks": [
+        "mission traps (dart_wall, pit)",
+        "DungeonMechanics detect_trap / disarm_trap"
+      ]
+    },
+    "star_dials": {
+      "model": "rings",
+      "grade_mul": 0.9,
+      "info_bonus": 1.5,
+      "clue": "before",
+      "alternatives": {
+        "force": {},
+        "skill": {
+          "skill": "mechanics"
+        }
+      },
+      "skip": {
+        "wedge_the_dials": {
+          "price": {
+            "noise": 35,
+            "time": 45
+          },
+          "effect": "opens"
+        }
+      },
+      "hooks": [
+        "DungeonMechanics use_lever (command op)"
+      ]
+    },
+    "lever_bank": {
+      "model": "levers",
+      "grade_mul": 1.0,
+      "info_bonus": 2.0,
+      "clue": "local",
+      "alternatives": {
+        "force": {},
+        "skill": {
+          "skill": "mechanics"
+        }
+      },
+      "skip": {
+        "pull_until_it_gives": {
+          "price": {
+            "time": 80,
+            "damage": 5
+          },
+          "effect": "opens"
+        }
+      },
+      "hooks": [
+        "DungeonMechanics toggle_switch / use_lever",
+        "mission lever rooms"
+      ]
+    },
+    "water_channels": {
+      "model": "pipes",
+      "grade_mul": 1.0,
+      "info_bonus": 1.0,
+      "clue": "local",
+      "alternatives": {
+        "magic": {
+          "tags": [
+            "water",
+            "stone"
+          ]
+        },
+        "force": {}
+      },
+      "skip": {
+        "bail_by_hand": {
+          "price": {
+            "time": 120
+          },
+          "effect": "opens"
+        }
+      },
+      "hooks": [
+        "mission.mechanics water_level",
+        "ambience.fluid",
+        "MatterSim water flow"
+      ]
+    },
+    "statue_push": {
+      "model": "push",
+      "grade_mul": 0.7,
+      "info_bonus": 1.0,
+      "clue": "local",
+      "alternatives": {
+        "magic": {
+          "tags": [
+            "stone",
+            "air"
+          ]
+        },
+        "skill": {
+          "skill": "strength"
+        }
+      },
+      "skip": {
+        "topple_it": {
+          "price": {
+            "noise": 55,
+            "reward_loss": 0.2
+          },
+          "effect": "opens_reward_lost"
+        }
+      },
+      "hooks": [
+        "room props (blueprint statues, plinths)",
+        "MatterSim stone"
+      ]
+    }
+  },
+  "kind_weights": {
+    "barrow": {
+      "ancestor_bones": 5,
+      "history_seal": 4,
+      "brazier_ring": 3,
+      "many_way_lock": 3,
+      "star_dials": 2,
+      "pressure_plates": 2,
+      "statue_push": 2,
+      "counterweight_scales": 1,
+      "bell_chime": 1,
+      "lever_bank": 1,
+      "mirror_beam": 1
+    },
+    "catacomb": {
+      "ancestor_bones": 5,
+      "bell_chime": 3,
+      "history_seal": 3,
+      "brazier_ring": 3,
+      "pressure_plates": 2,
+      "many_way_lock": 2,
+      "lever_bank": 1,
+      "sluice_pools": 1,
+      "star_dials": 1
+    },
+    "cave": {
+      "sluice_pools": 3,
+      "water_channels": 3,
+      "statue_push": 3,
+      "counterweight_scales": 2,
+      "mirror_beam": 2,
+      "pressure_plates": 1,
+      "history_seal": 1,
+      "many_way_lock": 1
+    },
+    "mine": {
+      "counterweight_scales": 4,
+      "lever_bank": 4,
+      "water_channels": 3,
+      "sluice_pools": 2,
+      "many_way_lock": 2,
+      "statue_push": 2,
+      "pressure_plates": 1,
+      "history_seal": 1
+    },
+    "ruin_hideout": {
+      "many_way_lock": 5,
+      "lever_bank": 3,
+      "pressure_plates": 3,
+      "history_seal": 2,
+      "counterweight_scales": 2,
+      "star_dials": 1,
+      "statue_push": 1,
+      "bell_chime": 1
+    },
+    "sunken_temple": {
+      "sluice_pools": 4,
+      "mirror_beam": 4,
+      "bell_chime": 3,
+      "history_seal": 3,
+      "star_dials": 3,
+      "brazier_ring": 2,
+      "water_channels": 2,
+      "ancestor_bones": 1
+    },
+    "delve_hold": {
+      "counterweight_scales": 4,
+      "star_dials": 4,
+      "lever_bank": 3,
+      "history_seal": 3,
+      "ancestor_bones": 3,
+      "many_way_lock": 3,
+      "bell_chime": 2,
+      "mirror_beam": 1,
+      "water_channels": 1
+    },
+    "spire": {
+      "mirror_beam": 5,
+      "star_dials": 4,
+      "brazier_ring": 3,
+      "bell_chime": 3,
+      "history_seal": 2,
+      "many_way_lock": 2,
+      "counterweight_scales": 1
+    },
+    "sewer": {
+      "sluice_pools": 5,
+      "water_channels": 5,
+      "lever_bank": 3,
+      "many_way_lock": 2,
+      "pressure_plates": 1,
+      "counterweight_scales": 1
+    },
+    "warren": {
+      "pressure_plates": 3,
+      "statue_push": 3,
+      "many_way_lock": 3,
+      "lever_bank": 2,
+      "water_channels": 1,
+      "bell_chime": 1
+    },
+    "flooded_depth": {
+      "sluice_pools": 5,
+      "water_channels": 4,
+      "counterweight_scales": 2,
+      "mirror_beam": 2,
+      "statue_push": 1,
+      "history_seal": 1
+    },
+    "lava_depth": {
+      "brazier_ring": 4,
+      "counterweight_scales": 3,
+      "statue_push": 3,
+      "water_channels": 2,
+      "mirror_beam": 2,
+      "lever_bank": 2,
+      "many_way_lock": 1
+    },
+    "lair": {
+      "statue_push": 3,
+      "many_way_lock": 3,
+      "pressure_plates": 2,
+      "ancestor_bones": 2,
+      "brazier_ring": 1,
+      "counterweight_scales": 1
+    },
+    "crypt": {
+      "bell_chime": 5,
+      "history_seal": 4,
+      "mirror_beam": 2,
+      "brazier_ring": 2,
+      "ancestor_bones": 1
+    },
+    "dragon_roost": {
+      "statue_push": 3,
+      "counterweight_scales": 3,
+      "brazier_ring": 2,
+      "many_way_lock": 2,
+      "pressure_plates": 1
+    },
+    "beast_nest": {
+      "statue_push": 3,
+      "pressure_plates": 2,
+      "many_way_lock": 1
+    },
+    "insect_hive": {
+      "water_channels": 3,
+      "sluice_pools": 2,
+      "statue_push": 2,
+      "pressure_plates": 2,
+      "brazier_ring": 1
+    },
+    "oubliette": {
+      "lever_bank": 5,
+      "many_way_lock": 4,
+      "pressure_plates": 3,
+      "counterweight_scales": 2,
+      "history_seal": 1
+    },
+    "smugglers_cove": {
+      "sluice_pools": 4,
+      "water_channels": 3,
+      "counterweight_scales": 3,
+      "many_way_lock": 3,
+      "lever_bank": 2,
+      "star_dials": 1
+    },
+    "haunted_manor": {
+      "history_seal": 4,
+      "bell_chime": 4,
+      "many_way_lock": 3,
+      "ancestor_bones": 3,
+      "mirror_beam": 2,
+      "star_dials": 1
+    },
+    "ice_cavern": {
+      "mirror_beam": 4,
+      "water_channels": 3,
+      "sluice_pools": 2,
+      "statue_push": 2,
+      "counterweight_scales": 1
+    },
+    "fey_hollow": {
+      "bell_chime": 4,
+      "star_dials": 3,
+      "mirror_beam": 3,
+      "brazier_ring": 2,
+      "pressure_plates": 2,
+      "history_seal": 1
+    },
+    "cult_shrine": {
+      "brazier_ring": 4,
+      "bell_chime": 3,
+      "history_seal": 3,
+      "mirror_beam": 2,
+      "star_dials": 2,
+      "pressure_plates": 1
+    },
+    "siege_tunnel": {
+      "counterweight_scales": 4,
+      "lever_bank": 4,
+      "statue_push": 3,
+      "water_channels": 2,
+      "many_way_lock": 2,
+      "pressure_plates": 1
+    },
+    "vault_library": {
+      "star_dials": 4,
+      "history_seal": 4,
+      "mirror_beam": 3,
+      "many_way_lock": 3,
+      "lever_bank": 2,
+      "bell_chime": 1
+    }
+  },
+  "names": {
+    "doc": "Fallback given names for the lineage family when a culture has no name rules.",
+    "given": [
+      "Aldric",
+      "Berun",
+      "Cendra",
+      "Dalla",
+      "Eadwin",
+      "Fenna",
+      "Garrow",
+      "Hild",
+      "Isen",
+      "Jory",
+      "Kestra",
+      "Lorn"
+    ]
+  },
+  "words": {
+    "doc": "Words the history seal clues and options use, by core fact.",
+    "causes": {
+      "delving": "a later delving",
+      "collapse": "a great collapse",
+      "flood": "a flood",
+      "rebuild": "squatters who rebuilt it"
+    },
+    "age_bands": [
+      "under a century",
+      "one to three centuries",
+      "three to six centuries",
+      "more than six centuries"
+    ],
+    "directions": {
+      "n": "north",
+      "e": "east",
+      "s": "south",
+      "w": "west"
+    }
+  },
+  "text": {
+    "puzzle.sluice_pools.name": "Sluice pools",
+    "puzzle.sluice_pools.intro": "Basins of black water stand at different heights, joined by sluice gates. A line is cut in the wall of one of them.",
+    "puzzle.sluice_pools.clue.goal": "A mark on the wall of basin {a}: the water must stand at {b} hands, no more, no less.",
+    "puzzle.sluice_pools.solved": "The water settles on the mark and something below it unlatches with a clunk.",
+    "puzzle.brazier_ring.name": "Ring of braziers",
+    "puzzle.brazier_ring.intro": "A ring of {n} braziers, some cold, some guttering. Every flame you touch draws the draught across its neighbours.",
+    "puzzle.brazier_ring.clue.rule": "A scratched diagram: each fire shares its breath with the fires on either side. Light all and the dark gives way.",
+    "puzzle.brazier_ring.solved": "Every brazier burns at once; the shadows on the far wall line up into a doorway.",
+    "puzzle.counterweight_scales.name": "Counterweight scales",
+    "puzzle.counterweight_scales.intro": "A great beam scale holds the door. Weights lie on a shelf beside it.",
+    "puzzle.counterweight_scales.clue.goal": "Cut in the beam: the door weighs {a} stone; make the left pan heavier by exactly that.",
+    "puzzle.counterweight_scales.solved": "The beam levels, the counterweight drops and the door rises.",
+    "puzzle.mirror_beam.name": "Mirror beam",
+    "puzzle.mirror_beam.intro": "A shaft of daylight falls on a grid of tilted bronze mirrors. A dull crystal waits on the {a} wall.",
+    "puzzle.mirror_beam.clue.goal": "The crystal sits {b} paces along the {a} wall; the light must leave the grid there.",
+    "puzzle.mirror_beam.solved": "The crystal blazes and the light runs along a seam in the stone.",
+    "puzzle.bell_chime.name": "Chime of bells",
+    "puzzle.bell_chime.intro": "{n} bells hang in a row, each with its own voice.",
+    "puzzle.bell_chime.clue.goal": "A verse cut on a lintel: '{order}'. Each number is a bell's voice, one the deepest; the bells must sing the verse as written.",
+    "puzzle.bell_chime.solved": "The last note hangs in the air and the wall answers with a hollow knock.",
+    "puzzle.ancestor_bones.name": "The ancestors' niches",
+    "puzzle.ancestor_bones.intro": "{n} niches, each with a name cut above it, hold remains that are not their own.",
+    "puzzle.ancestor_bones.clue.descent": "An inscription: '{child}, child of {parent}, laid beside the one who bore them.'",
+    "puzzle.ancestor_bones.clue.founder": "An inscription: '{name} came first, and the line runs from the door inward.'",
+    "puzzle.ancestor_bones.solved": "The last of the line is home; a sigh of cold air comes from the far wall.",
+    "puzzle.history_seal.name": "The seal of the builders",
+    "puzzle.history_seal.intro": "A round seal of {n} rings asks, in old letters, what this place remembers.",
+    "puzzle.history_seal.clue.builder": "The masons' marks are {culture}.",
+    "puzzle.history_seal.clue.age": "The oldest stones were laid {years}.",
+    "puzzle.history_seal.clue.breach": "This place was broken by {cause}.",
+    "puzzle.history_seal.clue.faction": "Those who hold it now are {faction}.",
+    "puzzle.history_seal.solved": "The rings lock together and the seal turns of its own weight.",
+    "puzzle.many_way_lock.name": "The great lock",
+    "puzzle.many_way_lock.intro": "A heavy lock of old make. It can be opened with its key, picked, broken or charmed.",
+    "puzzle.many_way_lock.clue.key": "A key hangs on a nail here, its bow shaped like the great lock's plate.",
+    "puzzle.many_way_lock.solved": "The bolt slides back.",
+    "puzzle.pressure_plates.name": "Pressure plates",
+    "puzzle.pressure_plates.intro": "A floor of loose plates. Each sinks once under a foot and stays down; step on a sunken one and the darts fly.",
+    "puzzle.pressure_plates.clue.rule": "Scratched by an old hand: every stone once, and never twice.",
+    "puzzle.pressure_plates.solved": "The last plate sinks and the floor settles with a groan.",
+    "puzzle.star_dials.name": "Star dials",
+    "puzzle.star_dials.intro": "{n} stone rings turn on one axle; some drag their neighbours with them.",
+    "puzzle.star_dials.clue.goal": "A carved sky: every ring's mark set to the top, under the first star.",
+    "puzzle.star_dials.solved": "The marks meet under the star and the axle drops a hand's breadth.",
+    "puzzle.lever_bank.name": "Bank of levers",
+    "puzzle.lever_bank.intro": "{n} levers and a handle to try them. A needle twitches when you do.",
+    "puzzle.lever_bank.clue.rule": "The needle counts the levers set right; pull, try, and listen.",
+    "puzzle.lever_bank.solved": "The needle swings to its end and the gate grinds open.",
+    "puzzle.water_channels.name": "Water channels",
+    "puzzle.water_channels.intro": "Stone gutters on turning blocks run from an inflow to a dry wheel.",
+    "puzzle.water_channels.clue.goal": "The wheel turns when water reaches it unbroken from the inflow.",
+    "puzzle.water_channels.solved": "Water reaches the wheel; it turns, and chains rattle in the wall.",
+    "puzzle.statue_push.name": "The heavy statue",
+    "puzzle.statue_push.intro": "A statue on rollers and an empty plinth plate. It only goes where it is pushed.",
+    "puzzle.statue_push.clue.goal": "The plate is worn in the shape of the statue's base.",
+    "puzzle.statue_push.solved": "The statue settles on the plate with a deep click.",
+    "puzzle.skip.opens": "You force a way through.",
+    "puzzle.skip.opens_reward_lost": "You force a way through, and something of worth breaks in the doing.",
+    "puzzle.skip.opens_alarm": "You force a way through. The whole place heard it.",
+    "puzzle.history_seal.option.builder": "{culture}",
+    "puzzle.history_seal.option.age": "{years}",
+    "puzzle.history_seal.option.breach": "{cause}",
+    "puzzle.history_seal.option.faction": "{faction}"
+  }
+}

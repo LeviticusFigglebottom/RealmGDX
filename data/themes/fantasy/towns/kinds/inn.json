@@ -1,0 +1,127 @@
+{
+ "id": "inn",
+ "doc": "Beds for the road: a room for the night, a hot supper by the fire, a tub and a stall in the yard. Open day and night; a porter keeps the door after dark. Buys the kitchen's meat and grain and the linen's cloth.",
+ "types": ["inn", "wayside_inn", "posting_house", "caravanserai"],
+ "frontage": true,
+ "districts": ["market", "docks"],
+ "tier_min": "village",
+ "rarity": 0.15,
+ "needs": {},
+ "why": "{town} sits on a road that carries travellers, and travellers need a bed.",
+ "words": {
+  "noun": "inn",
+  "verb": "Take a room at",
+  "names": ["The {owner} Arms", "The Weary Boot", "{owner}'s Rest", "The Lamp and Pillow", "The Crossed Keys", "The Drover's Bed", "The {town} House"],
+  "greet": ["\"A bed, a bowl, a fire. Which first?\"", "\"Boots off at the hearth, if you please. The floor was scrubbed this morning.\"", "\"You've the look of the road on you. Supper's on.\"", "\"Rooms upstairs, the tub out back, the cat by the fire. Don't sit on the cat.\""],
+  "crisis": {
+   "siege": "\"Every bed's full of folk from outside the walls. Floor space, if you're not proud.\"",
+   "fire": "\"The east wing's gone. We've the common room and what blankets we saved.\"",
+   "plague": "\"No guests from the low streets. Show me your hands. Wash them in the trough.\"",
+   "famine": "\"Beds I have. Supper is thin broth, and dear.\"",
+   "war": "\"The muster took half the rooms. Officers don't pay, you know.\"",
+   "unrest": "\"Door's barred at dusk. Knock three times and say your name.\""
+  }
+ },
+ "staff": [
+  {"role": "innkeeper", "shift": "day", "n": 1},
+  {"role": "cook", "shift": "day", "n": 1},
+  {"role": "chambermaid", "shift": "day", "n": [1, 2]},
+  {"role": "ostler", "shift": "day", "n": [0, 1]},
+  {"role": "night porter", "shift": "night", "n": 1}
+ ],
+ "hours": {"open": 0, "close": 24},
+ "stock": [
+  {"id": "common_bed", "words": "a bed in the common room for the night", "price": 10, "qty": [4, 10], "use": {"sleep": true}},
+  {"id": "private_room", "words": "a private room with a lock and a candle", "price": 20, "qty": [1, 4], "use": {"sleep": true, "buff": {"id": "well_rested", "label": "Slept in a proper bed", "hours": 10}}},
+  {"id": "hot_supper", "words": "a hot supper of stew, bread and gravy", "price": 8, "qty": [8, 20], "use": {"eat": {"nutrition": 60.0, "buff": {"id": "fed_warm", "label": "A hot supper inside you", "hours": 6, "stamina": 0.1, "warmth": 0.15}}}},
+  {"id": "mulled_cup", "words": "a cup of mulled ale", "price": 3, "qty": [10, 24], "use": {"drink": 35.0, "buff": {"id": "warmed", "label": "Warmed through", "hours": 3}}},
+  {"id": "hot_bath", "words": "a hot tub in the wash-house", "price": 5, "qty": [2, 6], "use": {"buff": {"id": "bathed", "label": "Clean from the road", "hours": 12}, "heal": 0.1}},
+  {"id": "stall_night", "words": "a stall, hay and a rub-down for your beast", "price": 4, "qty": [2, 8], "use": {"buff": {"id": "beast_stabled", "label": "Your beast is fed and stabled", "hours": 12}}},
+  {"id": "road_bundle", "words": "bread, cheese and a sausage wrapped for the road", "price": 6, "qty": [4, 10], "use": {"eat": {"nutrition": 40.0}}}
+ ],
+ "buys": ["meat_fish", "grain", "cloth"],
+ "buy_bp": 9000,
+ "till": [150, 320, 650, 1200],
+ "acts": [
+  {
+   "id": "hearth_tales",
+   "label": "Trade road tales at the hearth",
+   "hint": "Tell your best story to the room. A good one buys you a round; a bad one, laughter.",
+   "once_per_day": true,
+   "chance": {"p": 0.5, "friend_bp": 40,
+    "win": [{"drink": 30.0}, {"fame": 2}, {"rumour": true}],
+    "lose": [{"fame": -1}],
+    "win_text": "The room roars at the bit with the goat and the bishop. Someone buys you a cup, and a carter tells you what he saw on the road.",
+    "lose_text": "Your tale wanders off and never comes home. A drover yawns, loudly."}
+  },
+  {
+   "id": "haunted_chamber",
+   "label": "Ask for the room nobody takes",
+   "hint": "Room seven is half price, they say, because of the knocking. Sleep the night through and the innkeeper owes you a story.",
+   "cost": 5,
+   "once_per_day": true,
+   "chance": {"p": 0.55, "friend_bp": 20,
+    "win": [{"sleep": true}, {"buff": {"id": "well_rested", "label": "Slept in a proper bed", "hours": 10}}, {"fame": 1}, {"friend": 3}],
+    "lose": [{"sleep": true}, {"buff": {"id": "spooked", "label": "Something knocked all night", "hours": 6}}],
+    "win_text": "The knocking turns out to be a loose shutter. You sleep like a stone and tell the breakfast table so.",
+    "lose_text": "Knock. Knock. Knock. At dawn there is nothing at the door, and frost on the inside of the glass."}
+  },
+  {
+   "id": "wash_pots",
+   "label": "Work the kitchen for your supper",
+   "hint": "An hour at the pots and the spit. Supper and a few coppers, and the cook remembers you.",
+   "once_per_day": true,
+   "effects": [{"eat": {"nutrition": 50.0}}, {"coin": 4}, {"friend": 3}, {"tire": 45.0}],
+   "text": "Scald, scrub, turn the spit. The cook slides you a bowl and four copper."
+  }
+ ],
+ "thief": {
+  "id": "lift_purse",
+  "label": "Go through a sleeping guest's pack",
+  "hint": "Easiest late, when the porter dozes. The innkeeper answers for the guests, and does not forgive.",
+  "open_only": false,
+  "chance": {"p": 0.45, "friend_bp": 0, "busy_bp": -1000,
+   "win": [{"coin": 14}],
+   "lose": [{"friend": -50}, {"law": "Theft"}, {"fame": -4}],
+   "win_text": "A loose purse at the bottom of the pack. Fourteen copper and a pressed flower.",
+   "lose_text": "The night porter's lamp swings into your face. \"Thief on the stair!\""}
+ },
+ "lord": {
+  "id": "billet",
+  "label": "Billet your riders here, unpaid",
+  "hint": "A lord's right of billet: the house feeds your people and keeps the tally. Your purse is spared; the innkeeper's is not.",
+  "rank_min": 3,
+  "once_per_day": true,
+  "effects": [{"till_take": 0.15}, {"eat": {"nutrition": 50.0}}, {"friend": -10}, {"standing": "Threaten"}],
+  "text": "The innkeeper chalks the bill on the wall where it will never be paid, and sets out the bowls."
+ },
+ "friend": {
+  "id": "best_room",
+  "label": "Ask for the best room, on the house",
+  "hint": "For a friend of the house: the room over the kitchen, warm as an oven, and a bath drawn.",
+  "min_friend": 50,
+  "once_per_day": true,
+  "effects": [{"buff": {"id": "bathed", "label": "Clean from the road", "hours": 12}}, {"sleep": true}, {"buff": {"id": "well_rested", "label": "Slept in a proper bed", "hours": 12}}],
+  "text": "\"Not a copper. You'd only spend it here anyway.\""
+ },
+ "wealth": [
+  {"price_bp": 9000, "stock_bp": 7000, "drop": ["private_room", "hot_bath"]},
+  {"price_bp": 10000, "stock_bp": 10000},
+  {"price_bp": 13000, "stock_bp": 12000, "add": [{"id": "roast_fowl", "words": "half a roast fowl with herbs", "price": 14, "qty": [2, 6], "use": {"eat": {"nutrition": 70.0, "buff": {"id": "fed_rich", "label": "A rich supper", "hours": 8, "stamina": 0.15, "warmth": 0.1}}}}]},
+  {"price_bp": 15000, "stock_bp": 14000, "drop": ["common_bed"], "add": [{"id": "feather_suite", "words": "the feather-bed suite with a fire laid", "price": 30, "qty": [1, 2], "use": {"sleep": true, "buff": {"id": "well_rested", "label": "Slept like a lord", "hours": 14}}}, {"id": "spiced_wine", "words": "a jug of spiced southern wine", "price": 18, "qty": [2, 5], "use": {"drink": 40.0, "buff": {"id": "warmed", "label": "Warmed by good wine", "hours": 4}}}]}
+ ],
+ "culture": {
+  "norse": {"drop": ["hot_bath"], "add": [{"id": "sweat_house", "words": "an hour in the sweat-house and a plunge", "price": 5, "qty": [2, 6], "use": {"buff": {"id": "bathed", "label": "Steamed and plunged", "hours": 14}, "heal": 0.15}}, {"id": "fish_stew", "words": "a bowl of fish and barley stew", "price": 7, "qty": [6, 16], "use": {"eat": {"nutrition": 55.0, "buff": {"id": "fed_warm", "label": "Fish stew inside you", "hours": 6, "stamina": 0.1, "warmth": 0.2}}}}], "words": {"greet": ["\"Shut the door, the wind's from the sea. Bench by the long-fire is free.\"", "\"Sleep in the loft, eat at the fire. Mead's extra.\""]}},
+  "latin": {"price_bp": 10500, "add": [{"id": "bath_suite", "words": "the warm, hot and cold baths, with oil", "price": 9, "qty": [2, 5], "use": {"buff": {"id": "bathed", "label": "Bathed in the old style", "hours": 16}, "heal": 0.15}}], "words": {"greet": ["\"Welcome, traveller. The baths are hot and the rooms swept. Your name for the register?\"", "\"Wine is watered at this table, unless you ask. Ask.\""]}},
+  "fey": {"add": [{"id": "dream_pillow", "words": "a pillow stuffed with sleepwort", "price": 12, "qty": [1, 3], "use": {"sleep": true, "buff": {"id": "sweet_dreams", "label": "Sweet, strange dreams", "hours": 12}}}], "words": {"greet": ["\"Rooms under the roots, beds of moss. You will wake when you are rested, not before.\""]}},
+  "steppe_riders": {"stock_bp": 12000, "add": [{"id": "yard_tent", "words": "a felt tent in the caravan yard", "price": 6, "qty": [4, 10], "use": {"sleep": true}}], "words": {"greet": ["\"Your horse first, then you. Water's in the trough, tea's in the pot.\""]}}
+ },
+ "crisis": {
+  "siege": {"price_bp": 16000, "stock_bp": 5000, "drop": ["private_room", "hot_bath", "stall_night"]},
+  "fire": {"stock_bp": 5000, "drop": ["hot_bath"]},
+  "plague": {"price_bp": 12000, "stock_bp": 6000},
+  "famine": {"price_bp": 15000, "drop": ["road_bundle"]},
+  "war": {"price_bp": 13000, "stock_bp": 7000},
+  "unrest": {"hours": {"open": 6, "close": 22}}
+ }
+}

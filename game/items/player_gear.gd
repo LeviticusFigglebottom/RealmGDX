@@ -448,4 +448,4 @@ func turned(zone: String, type: String, pierce := 0.0) -> float:
 		var cover := float((GearCatalog.armour_row(GearCatalog.armour_base(it)).get("coverage", {}) as Dictionary).get(zone, 0.0))
 		var red := float(GearCatalog.reduce_of(it).get(type, 0.0)) * (1.0 - clampf(pierce, 0.0, 0.9))
 		through *= 1.0 - cover * red
-	return clampf(1.0 - through, 0.0, 0.85)
+	return clampf(1.0 - through + SiteLoot.ward(ledger, slot, type), 0.0, 0.85)   # cloud DB loot: a set worn together

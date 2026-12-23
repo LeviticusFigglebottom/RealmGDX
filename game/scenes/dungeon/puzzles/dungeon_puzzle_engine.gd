@@ -228,7 +228,7 @@ const FLAGSTONE_SPECS := {
 		"glyph": "▽ I",
 		"note": "C3",
 		"pulse_pattern": "DOUBLE-RING",
-		"visual_cue": "[▽ I · LOW BELL C3 · DOUBLE PULSE]",
+		"visual_cue": "▽ the low bell, a double pulse",
 		"accessible_tag": "AMBER-CHEVRON",
 		"sfx_cue": "spell_earth_impact",
 		"pitch_milli": 780,
@@ -238,7 +238,7 @@ const FLAGSTONE_SPECS := {
 		"glyph": "◇ II",
 		"note": "E3",
 		"pulse_pattern": "SINGLE-CLEAR",
-		"visual_cue": "[◇ II · MID CHIME E3 · SINGLE CLEAR]",
+		"visual_cue": "◇ the middle chime, one clear note",
 		"accessible_tag": "CYAN-DIAMOND",
 		"sfx_cue": "ui_notice_chime",
 		"pitch_milli": 1000,
@@ -248,7 +248,7 @@ const FLAGSTONE_SPECS := {
 		"glyph": "△ III",
 		"note": "G3",
 		"pulse_pattern": "TRIPLE-SHIMMER",
-		"visual_cue": "[△ III · HIGH TOLL G3 · TRIPLE SHIMMER]",
+		"visual_cue": "△ the high toll, a triple shimmer",
 		"accessible_tag": "GOLD-TRIANGLE",
 		"sfx_cue": "spell_sanctity_cast",
 		"pitch_milli": 1220,
@@ -258,7 +258,7 @@ const FLAGSTONE_SPECS := {
 		"glyph": "◎ IV",
 		"note": "C2",
 		"pulse_pattern": "LONG-WAVE",
-		"visual_cue": "[◎ IV · DEEP GONG C2 · LONG WAVE]",
+		"visual_cue": "◎ the deep gong, a long wave",
 		"accessible_tag": "IVORY-RING",
 		"sfx_cue": "spell_sanctity_impact",
 		"pitch_milli": 680,
@@ -578,7 +578,7 @@ func _init_mechanisms() -> void:
 
 	_mechanisms["acoustic_bell_flagstones"] = {
 		"id": "acoustic_bell_flagstones",
-		"label": "Acoustic Bell Flagstones (G-33 Visual-Glyph Keyed)",
+		"label": "Acoustic Bell Flagstones",
 		"target_sequence": seq,
 		"target_visual_glyphs": visual_key,
 		"progress_index": 0,
@@ -985,17 +985,17 @@ func _emit_portcullis_feedback(acting_slot: int, notify_slots: Array[int], actio
 			notify_slots,
 			"Portcullis Chain",
 			"bars_rattle",
-			"%s OVERLOAD JAM at %s — iron ratchet pin locks at %d%%!" % [action_text, format_milli_kg(total), lift_pct],
+			"%s Too much weight (%s): the ratchet jams with the gate %d%% raised." % [action_text, format_milli_kg(total), lift_pct],
 			"warning",
 			SoundBank.BUS_SFX
 		)
 	elif bool(pc["latched_open"]):
-		var coop_tag := " [CO-OP DUAL-PLATE SYNC]" if bool(pc["coop_synchronized"]) else " [BALLAST BALANCED]"
+		var coop_tag := ", two of you on the plates" if bool(pc["coop_synchronized"]) else ""
 		_emit_audio_caption_many(
 			notify_slots,
 			"Portcullis Gate",
 			"door_open",
-			"%s Counterweight balanced at %s%s — portcullis hoists to 100%% and latches!" % [action_text, format_milli_kg(total), coop_tag],
+			"%s The counterweight balances at %s%s. The portcullis rises all the way and latches." % [action_text, format_milli_kg(total), coop_tag],
 			"success",
 			SoundBank.BUS_SFX
 		)
@@ -1103,9 +1103,9 @@ func turn_sluice_valve(slot_id: int, valve_id: String, transfer_mm: int) -> Dict
 		sid,
 		String(vspec["label"]),
 		"water_stream",
-		"Sluice shifts %d mm (%s -> %s): Upper=%dmm Canal=%dmm Grate=%dmm." % [
-			moved_mm, src, dst,
-			int(heights["cistern_upper"]), int(heights["cistern_canal"]), int(heights["cistern_grate"]),
+		"Water runs from the %s to the %s. It stands %d cm above, %d cm in the canal and %d cm at the grate." % [
+			src.replace("cistern_", "").replace("_", " "), dst.replace("cistern_", "").replace("_", " "),
+			int(heights["cistern_upper"]) / 10, int(heights["cistern_canal"]) / 10, int(heights["cistern_grate"]) / 10,
 		],
 		"info",
 		SoundBank.BUS_SFX
@@ -1114,9 +1114,9 @@ func turn_sluice_valve(slot_id: int, valve_id: String, transfer_mm: int) -> Dict
 	if quench_triggered:
 		_emit_audio_caption(
 			sid,
-			"MatterSim Quench",
+			"The Fire Grate",
 			"matter_quench_steam",
-			"Floodwater surges into the oil-fire sump — blazing fire curtain quenches into billowing white steam (680°C -> 98°C)!",
+			"The water floods the burning oil, and the white-hot grate goes out in a roar of steam.",
 			"success",
 			SoundBank.BUS_SFX
 		)
@@ -1126,7 +1126,7 @@ func turn_sluice_valve(slot_id: int, valve_id: String, transfer_mm: int) -> Dict
 			sid,
 			"Sluice Cistern",
 			"splash",
-			"Timber raft floats level with the upper vault ledge above the quenched fire-grate — sluice seal #3 releases!",
+			"The raft floats level with the upper ledge above the drowned grate. The third seal gives.",
 			"success",
 			SoundBank.BUS_SFX
 		)
@@ -1440,7 +1440,7 @@ func inspect_acoustic_frieze(slot_id: int) -> Dictionary:
 			"visual_cue": String(sp["visual_cue"]),
 			"accessible_tag": String(sp["accessible_tag"]),
 		})
-	var caption := "Choir Frieze [G-33 Visual Sequence]: %s" % " -> ".join(glyphs)
+	var caption := "The frieze shows the order: %s" % ", then ".join(glyphs)
 	_emit_audio_caption(sid, "Bell Frieze", "ui_notice_chime", caption, "info", SoundBank.BUS_SFX)
 	return {
 		"ok": true,
@@ -1509,7 +1509,7 @@ func step_flagstone(slot_id: int, stone_id: String) -> Dictionary:
 				sid,
 				"Bell Choir",
 				"ui_level_unlock",
-				"[✦ FULL CHORD · 4/4 GLYPHS LIT] Acoustic flagstones resonate in harmony — seal #5 unlocks!",
+				"All four stones ring together in one chord, and the fifth seal gives.",
 				"success",
 				SoundBank.BUS_SFX
 			)
@@ -1531,13 +1531,13 @@ func step_flagstone(slot_id: int, stone_id: String) -> Dictionary:
 		ac["progress_index"] = 0
 		ac["lit_stones"] = []
 		ac["reset_count"] = int(ac["reset_count"]) + 1
-		var reset_visual := "[✕ DISCORDANT · %s -> SEQUENCE RESET · SUBTERRANEAN RUMBLE]" % glyph
+		var reset_visual := "%s rings out of turn; the stones fall silent and the order starts again." % glyph
 		ac["last_visual_cue"] = reset_visual
 		_emit_audio_caption(
 			sid,
 			"Stone Flagstones",
 			"spell_earth_cast",
-			"%s Wrong flagstone (%s) — stone choir resets with a warning rumble!" % [reset_visual, stone_id],
+			"Wrong stone: %s" % reset_visual,
 			"warning",
 			SoundBank.BUS_SFX
 		)
@@ -1605,22 +1605,22 @@ func _engage_vault_lock(mechanism_id: String, acting_slot: int) -> void:
 			"locks_engaged": engaged.duplicate(),
 			"total_treasure_pence": total_pence,
 			"relics": loot_copy,
-			"chronicle_summary": "All five ancient seals of the %s yielded; the iron-bound sanctum opened to reveal relics valued at %d pence." % [vault_name, total_pence],
+			"chronicle_summary": "All five ancient seals of the %s yielded; the iron-bound sanctum opened to reveal relics worth %s." % [vault_name, VoiceWords.money(total_pence)],
 		}
 
 		_emit_audio_caption(
 			acting_slot,
 			"Master Vault",
 			"door_open",
-			"ALL 5 SEALS ENGAGED — the iron-bound door of %s grinds open!" % vault_name,
+			"All five seals are broken. The iron-bound door of %s grinds open." % vault_name,
 			"success",
 			SoundBank.BUS_SFX
 		)
 		_emit_audio_caption(
 			acting_slot,
-			"Chronicle Discovery",
+			"The Coffer",
 			"ui_coin_clink",
-			"Chronicle recorded: %s unsealed (%d relics, %d pence treasure)." % [vault_name, loot_copy.size(), total_pence],
+			"%s is open: %s, worth %s." % [vault_name, VoiceWords.count(loot_copy.size(), "relic"), VoiceWords.money(total_pence)],
 			"success",
 			SoundBank.BUS_SFX
 		)

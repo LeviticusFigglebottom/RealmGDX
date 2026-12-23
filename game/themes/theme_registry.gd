@@ -36,6 +36,80 @@ var _packs: Dictionary = {}
 var _active_theme_id: String = ""
 
 
+## The game's theme registry, built one way for every caller (menu, world HUD, theme-choice model, launcher):
+## the default theme's script pack first, then every data theme with a manifest `data/themes/<id>/theme.json`, then
+## every other script pack. A script pack is `res://themes/<id>/<id>_pack.gd` or `<id>_adapter.gd` with a static
+## `build_pack()` (or, for a `_pack.gd`, `register_into(registry)`); it is loaded by path, so core imports no theme class. The default
+## theme is left active. No theme but the default is named in code: a new theme is a folder. `op_registry`
+## (optional) also gets each data theme's builder ops.
+static func build_default(op_registry: ThemeOpRegistry = null) -> ThemeRegistry:
+	var reg := ThemeRegistry.new()
+	reg._register_script_pack(ThemeData.DEFAULT_ID)
+	for id: String in data_theme_ids():
+		if reg.has_pack(id):
+			continue
+		var res := reg.load_pack_from_file(data_manifest_rel(id))
+		if bool(res.get("ok", false)) and op_registry != null:
+			op_registry.register_pack_module(reg.get_pack(id))
+		elif not bool(res.get("ok", false)):
+			push_warning("ThemeRegistry: data theme '%s' did not load: %s" % [id, str(res.get("errors", []))])
+	var script_ids := Array(DirAccess.get_directories_at("res://themes"))
+	script_ids.sort()
+	for id_v: Variant in script_ids:
+		if not reg.has_pack(String(id_v)):
+			reg._register_script_pack(String(id_v))
+	if reg.has_pack(ThemeData.DEFAULT_ID):
+		reg.switch_theme(ThemeData.DEFAULT_ID)
+	return reg
+
+
+func _register_script_pack(id: String) -> void:
+	for suffix: String in ["pack", "adapter"]:
+		var spath := "res://themes/%s/%s_%s.gd" % [id, id, suffix]
+		if not ResourceLoader.exists(spath):
+			continue
+		var scr: Variant = ResourceLoader.load(spath)
+		if not (scr is Script):
+			continue
+		# `build_pack()` (a pack built in code) first; else a `<id>_pack.gd`'s `register_into(ThemeRegistry)`. An
+		# adapter's own `register_into` registers builder ops (ThemeOpRegistry), so it is not called here.
+		if (scr as Script).has_method(&"build_pack"):
+			var sp: Variant = (scr as Script).call(&"build_pack")
+			if sp is Dictionary and not (sp as Dictionary).is_empty():
+				register_pack(sp as Dictionary)
+		elif suffix == "pack" and (scr as Script).has_method(&"register_into"):
+			(scr as Script).call(&"register_into", self)
+		if has_pack(id):
+			return
+
+
+## Ids of the data themes: folders under `data/themes/` holding a `theme.json` manifest, sorted.
+static func data_theme_ids() -> Array[String]:
+	var out: Array[String] = []
+	var root := DataRoot.path("themes")
+	for d: String in DirAccess.get_directories_at(root):
+		if ThemeData.normalize(d) == d and FileAccess.file_exists(DataRoot.path(data_manifest_rel(d))):
+			out.append(d)
+	out.sort()
+	return out
+
+
+## `themes/<id>/theme.json`, relative to the data root.
+static func data_manifest_rel(theme_id: String) -> String:
+	return "themes/%s/theme.json" % theme_id
+
+
+## Registered ids in menu order: the default theme first, then the others by id.
+func ordered_ids() -> Array[String]:
+	var out: Array[String] = []
+	if _packs.has(ThemeData.DEFAULT_ID):
+		out.append(ThemeData.DEFAULT_ID)
+	for id: String in list_pack_ids():
+		if id != ThemeData.DEFAULT_ID:
+			out.append(id)
+	return out
+
+
 func register_pack(pack: Dictionary) -> Dictionary:
 	var report := validate_pack(pack)
 	if not bool(report["ok"]):

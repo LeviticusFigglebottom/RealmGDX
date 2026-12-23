@@ -623,6 +623,34 @@ static func report() -> Dictionary:
 	}
 
 
+## A rule value as the Chronicle may take it. The Chronicle (C++) checks biome ids against the shipped biome index
+## and plans its world from the shipped biomes; a pack's biomes live in the layered registry the GDScript worldgen
+## (the region plan) reads. So a "biome_set" or biome-registry "weights" knob keeps, for the Chronicle, only ids the
+## shipped index has (a set left empty is "all"); the full value still drives the region. Any other knob: unchanged.
+static func chronicle_value(kdef: Dictionary, val: Variant) -> Variant:
+	var t := String(kdef.get("type", ""))
+	var dom: Variant = kdef.get("domain", "")   # a list of keys on other weights knobs: never String(Array)
+	var by_reg := t == "weights" and dom is String and String(dom) == "biome_registry"
+	if t != "biome_set" and not by_reg:
+		return val
+	var core := {}
+	var idx: Variant = DataRoot.load_core_json("biomes/_index.json")
+	if idx is Dictionary:
+		for e: Variant in (idx as Dictionary).get("biomes", []):
+			if e is Dictionary:
+				core[String((e as Dictionary).get("id", ""))] = true
+	if t == "biome_set" and val is Array:
+		var keep: Array = (val as Array).filter(func(x: Variant) -> bool: return core.has(String(x)))
+		return keep if not keep.is_empty() else "all"
+	if by_reg and val is Dictionary:
+		var w := {}
+		for k: Variant in (val as Dictionary).keys():
+			if core.has(String(k)):
+				w[k] = (val as Dictionary)[k]
+		return w
+	return val
+
+
 ## The events where one pack changed what another pack had written (not core, not the theme): the cases a
 ## player with two mods needs to see. The later layer won; the report says which.
 static func conflicts(events: Array) -> Array:

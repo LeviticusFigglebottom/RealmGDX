@@ -26,7 +26,8 @@ Errors (fail --strict):
   E08 urgency `next_visit` without news_on_arrival or notice_board (the feed has nowhere to queue it)
   E09 channels.json does not declare a required channel or urgency, or declares one twice
   E10 a covered_elsewhere / not_surfaced row is invalid (unknown target, empty reason)
-  E11 a `now` entry has no valid toast text in themes/*/dialogue/notices.json (or a theme dialogue pack lacks notices.json)
+  E11 a `now` entry has no valid toast text in themes/*/dialogue/notices.json (or a theme dialogue pack lacks notices.json);
+      a theme other than the default is layered over the default theme's pack (no file, or "layer": "over_default")
   E12 a `notice_only_events` row is invalid (names a real EventKind, or has no reason)
 Warnings (reported, never fail): W01 a channel nobody feeds; W02 a channel listed twice in one entry;
 W03 a `now` entry with no `toast_when` (the feed cannot tell when to fire the toast);
@@ -375,6 +376,16 @@ def _hint(name, pool):
     return f" (did you mean '{close[0]}'?)" if close else ""
 
 
+def _default_theme(data_dir):
+    """The default theme's id (data/packs/registries.json theme.default; "fantasy" when it is not there)."""
+    p = os.path.join(data_dir, "packs", "registries.json")
+    try:
+        with open(p, encoding="utf-8") as f:
+            return str(json.load(f).get("theme", {}).get("default", "fantasy"))
+    except (OSError, ValueError, AttributeError):
+        return "fantasy"
+
+
 def check_notices(data_dir, items, rep):
     """Validate that every theme dialogue pack defines non-empty toast text in notices.json for every `now` entry."""
     theme_dirs = sorted(d for d in glob.glob(os.path.join(data_dir, THEME_DIALOGUE_GLOB)) if os.path.isdir(d))
@@ -387,7 +398,19 @@ def check_notices(data_dir, items, rep):
         theme_name = os.path.basename(os.path.dirname(tdir))
         rel = f"themes/{theme_name}/dialogue/notices.json"
         npath = os.path.join(tdir, "notices.json")
+        # B5 layering (TextGrammar, ThemeData.over_default): a theme other than the default is read over the default
+        # theme's dialogue pack, so a pack without its own notices.json, or one marked "layer": "over_default",
+        # speaks the default theme's toast text for what it does not word. The default theme's pack must be whole.
+        default_theme = _default_theme(data_dir)
+        layered = theme_name != default_theme and os.path.isdir(os.path.join(data_dir, "themes", default_theme, "dialogue"))
+        base_notices = {}
+        if layered:
+            bpath = os.path.join(data_dir, "themes", default_theme, "dialogue", "notices.json")
+            bdoc = load_json(bpath) if os.path.exists(bpath) else {}
+            base_notices = bdoc.get("notices", {}) if isinstance(bdoc, dict) and isinstance(bdoc.get("notices"), dict) else {}
         if not os.path.exists(npath):
+            if layered:
+                continue   # the default theme's pack is checked on its own
             rep.err("E11", rel, "theme dialogue pack has no notices.json for 'now' entries")
             continue
         doc = load_json(npath)
@@ -395,6 +418,8 @@ def check_notices(data_dir, items, rep):
         if not isinstance(notices, dict):
             rep.err("E11", rel, "notices.json must contain a 'notices' object")
             continue
+        if layered and doc.get("layer") == "over_default":
+            notices = {**base_notices, **notices}
         for nid in sorted(now_ids):
             if nid not in notices:
                 rep.err("E11", nid, f"urgency 'now' entry has no toast text in {rel}")

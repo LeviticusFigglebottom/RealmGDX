@@ -27,14 +27,14 @@ const PROGRESS_CAP := 0.92
 const GLINT_PERIOD_MS := 1800.0
 
 const TIPS: Array[String] = [
-	"The Flagon's door is always open: walk in, or stand at it and press E.",
-	"F7 opens the waypost's carriage routes; the signpost itself stands where the highroad leaves the square.",
+	"The Flagon's door is always open: walk in, or stand at it and press [@interact].",
+	"[@open_travel] opens the waypost's carriage routes; the signpost itself stands where the highroad leaves the square.",
 	"The valley keeps its own hours. What you leave at dusk may be different by morning.",
 	"People remember who helped them, and who did not.",
 	"A rest at the tavern passes the night; the valley's clock moves on with you.",
 	"Roads are safer than woods, and woods are richer than roads.",
 	"The notice board in the square carries the realm's small troubles. Some of them pay.",
-	"Esc opens the menu and its settings; F1 shows the keys for the place you are in.",
+	"[@pause] opens the menu and its settings; [@toggle_help] shows the keys for the place you are in.",
 ]
 
 var _root: Control
@@ -188,14 +188,14 @@ func _rule(c: Color) -> ColorRect:
 func next_tip() -> String:
 	var t := TIPS[_tip_i % TIPS.size()]
 	_tip_i += 1
-	return t
+	return InputPrompt.fill(t)   # "[@interact]" reads as the key or pad button the player has now
 
 
 ## Raises the card: `title` the place, `line` a sentence under it ("" = the next tip), `place` a small line above it
 ## (the settlement and the hour). The caller waits `await veil.drawn()` before it starts a load that blocks.
 func raise(title: String, line: String = "", place: String = "", progress: float = 0.0) -> void:
 	_title.text = title
-	_line.text = line if line != "" else next_tip()
+	_line.text = InputPrompt.fill(line) if line != "" else next_tip()
 	_place.text = place
 	_place.visible = place != ""
 	set_progress(progress)

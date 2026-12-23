@@ -1,0 +1,91 @@
+{
+  "schema": "realm-theme-skill-tree/1",
+  "theme": "fantasy",
+  "skill": {
+    "name": "Heavy Weapons",
+    "doc": "Axes, maces and hammers: weight that breaks guards, stances and doors.",
+    "work": "heavy-weapon work"
+  },
+  "perks": {
+    "heavy_1a": {
+      "name": "Woodsman",
+      "doc": "The axe-man's ease: 6% less stamina a swing and 15% more poise broken."
+    },
+    "heavy_1b": {
+      "name": "Stunning Weight",
+      "doc": "A foe your heavy weapon staggers (guard or stance broken) reels 0.35 s longer."
+    },
+    "heavy_2a": {
+      "name": "Shield-Splitter",
+      "doc": "Your blows wreck a guard: 35% more poise broken and +0.1 armour pierce."
+    },
+    "heavy_2b": {
+      "name": "Grim Harvest",
+      "doc": "Felling a foe with a heavy weapon gives you back 15 stamina."
+    },
+    "heavy_3a": {
+      "name": "Hook and Pull",
+      "doc": "The beard of the axe reaches: 0.2 m more reach and 20% more poise broken."
+    },
+    "heavy_3b": {
+      "name": "Full Weight",
+      "doc": "Every heavy-weapon blow does 12% more damage."
+    },
+    "heavy_4a": {
+      "name": "Cleaver",
+      "doc": "The weight goes through: 30% more poise broken, +0.15 armour pierce, a little less stamina."
+    },
+    "heavy_4b": {
+      "name": "Bowl Them Over",
+      "doc": "A heavy blow that lands drives the foe 0.5 m back."
+    },
+    "heavy_5a": {
+      "name": "Steady Swing",
+      "doc": "Heavy swings cost 15% less stamina."
+    },
+    "heavy_5b": {
+      "name": "Axe Drill",
+      "doc": "Leader's: members of your war band who fight with axes, maces or hammers hit 15% harder."
+    },
+    "heavy_6a": {
+      "name": "Stance-Breaker",
+      "doc": "A quarter more poise broken with every heavy blow."
+    },
+    "heavy_6b": {
+      "name": "Berserk Rhythm",
+      "doc": "Each kill gives back 12 stamina, and your blows drive foes 0.3 m back."
+    },
+    "heavy_7a": {
+      "name": "Crushing Blows",
+      "doc": "Every heavy-weapon blow does 12% more damage."
+    },
+    "heavy_7b": {
+      "name": "Ringing Helm",
+      "doc": "A foe you stagger reels 0.3 s longer."
+    },
+    "heavy_8a": {
+      "name": "Through the Plate",
+      "doc": "+0.12 armour pierce: plate stops less of your blow."
+    },
+    "heavy_8b": {
+      "name": "Hammer Line",
+      "doc": "Leader's: your war band's axe and mace fighters hit 12% harder."
+    },
+    "heavy_9a": {
+      "name": "Long Haft",
+      "doc": "0.15 m more reach with a heavy weapon."
+    },
+    "heavy_9b": {
+      "name": "Tireless Arms",
+      "doc": "12% less stamina a swing and 15% more poise broken."
+    },
+    "heavy_10a": {
+      "name": "Headsman",
+      "doc": "Every heavy-weapon blow does 15% more damage."
+    },
+    "heavy_10b": {
+      "name": "Unstoppable",
+      "doc": "Each foe you fell gives back 20 stamina, and swings cost a tenth less."
+    }
+  }
+}

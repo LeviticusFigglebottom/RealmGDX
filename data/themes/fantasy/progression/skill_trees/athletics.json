@@ -1,0 +1,91 @@
+{
+  "schema": "realm-theme-skill-tree/1",
+  "theme": "fantasy",
+  "skill": {
+    "name": "Athletics",
+    "doc": "Running, swimming, climbing and falling well; the long road on foot.",
+    "work": "legwork"
+  },
+  "perks": {
+    "athletics_1a": {
+      "name": "Long Legs",
+      "doc": "You run faster: a tenth more top speed at a sprint."
+    },
+    "athletics_1b": {
+      "name": "Second Wind",
+      "doc": "Your breath comes back sooner: stamina returns a fifth faster."
+    },
+    "athletics_2a": {
+      "name": "Strong Stroke",
+      "doc": "You swim a quarter faster."
+    },
+    "athletics_2b": {
+      "name": "Roll the Fall",
+      "doc": "A hard landing barely checks you: you keep most of your stride."
+    },
+    "athletics_3a": {
+      "name": "Road Legs",
+      "doc": "Alone on foot you make the walked roads faster: a trip takes about a ninth less time."
+    },
+    "athletics_3b": {
+      "name": "Forced March",
+      "doc": "When you lead a war band, it marches faster: a trip takes about a ninth less time."
+    },
+    "athletics_4a": {
+      "name": "Deep Lungs",
+      "doc": "You hold your breath under water six tenths longer."
+    },
+    "athletics_4b": {
+      "name": "Sprinter",
+      "doc": "A tenth more top speed at a sprint."
+    },
+    "athletics_5a": {
+      "name": "Tireless",
+      "doc": "Stamina returns a quarter faster."
+    },
+    "athletics_5b": {
+      "name": "Otter",
+      "doc": "You swim a fifth faster and hold your breath three tenths longer."
+    },
+    "athletics_6a": {
+      "name": "Light Landing",
+      "doc": "Hard landings check you half as much, and a little more sprint."
+    },
+    "athletics_6b": {
+      "name": "Drover's Pace",
+      "doc": "A war band you lead marches faster on the roads."
+    },
+    "athletics_7a": {
+      "name": "Wayfarer",
+      "doc": "Alone on foot the roads go by faster."
+    },
+    "athletics_7b": {
+      "name": "Steady Breath",
+      "doc": "Stamina returns a fifth faster."
+    },
+    "athletics_8a": {
+      "name": "Hare",
+      "doc": "A tenth more top speed at a sprint."
+    },
+    "athletics_8b": {
+      "name": "River Runner",
+      "doc": "Hard landings check you half as much and you swim faster."
+    },
+    "athletics_9a": {
+      "name": "Pearl Diver",
+      "doc": "You hold your breath half again as long, and your wind comes back faster."
+    },
+    "athletics_9b": {
+      "name": "Long Marches",
+      "doc": "The roads go by faster, alone or at the head of a band."
+    },
+    "athletics_10a": {
+      "name": "Courier",
+      "doc": "Faster at a sprint and quicker to get your breath back."
+    },
+    "athletics_10b": {
+      "name": "Column Leader",
+      "doc": "A war band you lead marches much faster on the roads."
+    }
+  }
+}

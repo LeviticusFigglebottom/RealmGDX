@@ -262,6 +262,8 @@ static func parse_event_line(raw: String, fallback_tick: int = -1) -> Dictionary
 			tag = t
 			body = s.substr(t.length()).strip_edges()
 			break
+	if tag == "":      # the core writes a tag this build has no label for ("ARMY      the Empire ..."): never a word to read
+		body = RegEx.create_from_string("^[A-Z]{3,}(?: [A-Z]{3,})? {2,}(?=\\S)").sub(body, "")
 
 	body = collapse_spaces(body)
 	if tag == "SITUATION":
@@ -292,6 +294,14 @@ static func format_why_prose(raw: String) -> String:
 	var p := parse_event_line(raw)
 	var line := prose(String(p["tag"]), String(p["body"]))
 	return ("%s — %s" % [String(p["date"]), line]) if String(p["date"]) != "" else line
+
+
+## A raw Chronicle line as someone would say it: a whole sentence, no date, no tag, no state words
+## ("SITUATION threat opens in Pellaemund" -> "A threat troubles Pellaemund.").
+static func told(raw: String) -> String:
+	var p := parse_event_line(raw)
+	var line := prose(String(p["tag"]), String(p["body"]))
+	return line if line == "" or line.right(1) in [".", "!", "?", "\""] else line + "."
 
 
 ## EventKinds that the Chronicle core writes as "kind 24" (chronicle/src/core_tokens.h), told in words. The words
@@ -337,7 +347,7 @@ static func prose(tag: String, body: String) -> String:
 			"moot":
 				b = "the %s in %s comes to nothing" % [kind, place]
 			"resolved":
-				b = "the %s in %s is laid to rest" % [kind, place]
+				b = "the %s in %s is %s" % [kind, place, "found" if kind.begins_with("missing") else "laid to rest"]
 			"failed":
 				b = "the %s in %s ends badly" % [kind, place]
 			"expired":

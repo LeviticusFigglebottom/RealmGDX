@@ -1,0 +1,71 @@
+{
+  "schema": "realm-combat/1",
+  "id": "sellswords",
+  "version": 1,
+  "doc": "Sellsword companies for hire in the walked world (game/combat/mercenaries/sellsword_contract.gd, SellswordContract; game/scenes/valley/valley_sellswords.gd, the camp by the training yard). A company's captain stands at its camp; the interact key there opens the contract card. A contract: `swords` (at most the room left under the war band's cap, never fewer than min_swords) for one of contract_days, for an advance paid at signing (advance_cp per sword) and a daily wage per sword (wage_cp_day, paid each dawn out of the one purse by the war band's own wages: WarBand.settle_days). The company's swords are war band members (source `sellsword`): they take the four shouts, share the band's morale and fight by the band's rules. The contract ends at the dawn of its last day (the company marches off; wages owed then become a debt to the company). Breaches: the player breaking the contract early forfeits the advance; swords unpaid desert_after_days (warband wages) walk off with the whole company; either way what is owed becomes a debt, the captain remembers it (a Betray deed against him in the valley's store) and the company refuses another contract for refuse_days and until the debt is paid. The company breaks the contract itself when it has lost break_losses_frac of its swords: the rest leave at the next dawn and the unearned share of the advance is paid back. Every price is x price_mult; a host may override it with player.sellsword_price_mult in its config overrides (0 = no contracts offered). One company per town, chosen by (world seed, settlement id).",
+  "price_mult": 1.0,
+  "min_swords": 2,
+  "contract_days": [3, 7],
+  "max_contract_days": 14,
+  "refuse_days": 10,
+  "break_losses_frac": 0.5,
+  "camp": {
+    "offset_from_yard": [-9.0, 0.0, 7.5],
+    "reach_m": 2.4,
+    "tents": 3,
+    "doc": "The camp: offset_from_yard from the training yard's centre (the valley's combat anchor), a banner, tents and the captain standing before them. The card is offered within reach_m of the captain."
+  },
+  "companies": [
+    {
+      "id": "grey_lances",
+      "name": "the Grey Lances",
+      "captain": "Orsa Vell",
+      "swords": 4,
+      "advance_cp": 20,
+      "wage_cp_day": 8,
+      "banner_rgb": [0.55, 0.57, 0.6],
+      "kit": {"archetype": "arming_sword", "tier": "iron", "shield": "heater_shield", "gear_kit": "sergeant", "role": "guard",
+        "hp": 85.0, "attack_damage": 13.0, "armor_pierce": 0.14, "poise_damage": 16.0, "move_speed": 3.4},
+      "names": ["Brand", "Corra", "Dusk", "Fenn", "Garth", "Hesk", "Ilse", "Moth", "Rook", "Sable", "Tarn", "Wick"]
+    },
+    {
+      "id": "red_hounds",
+      "name": "the Red Hounds",
+      "captain": "Jaskar the Hound",
+      "swords": 6,
+      "advance_cp": 15,
+      "wage_cp_day": 7,
+      "banner_rgb": [0.58, 0.14, 0.12],
+      "kit": {"archetype": "falchion", "tier": "iron", "shield": "buckler", "gear_kit": "sergeant", "role": "guard",
+        "hp": 72.0, "attack_damage": 12.0, "armor_pierce": 0.12, "poise_damage": 12.0, "move_speed": 3.7},
+      "names": ["Bitter", "Cael", "Dagny", "Ewan", "Frey", "Grim", "Hollis", "Karst", "Lark", "Mags", "Nyle", "Reeve"]
+    }
+  ],
+  "words": {
+    "prompt": "Talk to the sellsword captain",
+    "title": "The Sellswords' Camp",
+    "subtitle": "%s of %s",
+    "body": "%s, captain of %s, looks you over. \"We fight for whoever pays, and we keep count.\"",
+    "sign": "Contract %d swords for %d days: %d copper now, then %d a day",
+    "sign_off": "Contract %s for %d days",
+    "sign_hint": "%d copper in all if you pay every dawn. Unpaid %d days, they walk.",
+    "full": "Your war band has room for %d; the company will not split below %d.",
+    "short": "You hold %d copper.",
+    "break": "Break the contract (the %d copper advance is lost)",
+    "break_hint": "%d copper of wages owed becomes a debt to the company.",
+    "pay_debt": "Pay the %d copper you owe %s",
+    "refuse": "%s will not take your coin again before day %d%s.",
+    "refuse_debt": ", nor until you pay the %d copper you owe",
+    "on_contract": "%s serve you until the dawn of day %d.",
+    "off": "%s are not hiring out this season.",
+    "leave": "Leave",
+    "signed": "%s join your war band: %d swords until the dawn of day %d.",
+    "served": "The contract is served: %s march off.",
+    "served_owed": "The contract is served, but you owe %s %d copper.",
+    "broken_by_you": "You break the contract: %s march off, the advance lost.",
+    "walked": "Unpaid, %s walk off the field and remember it: you owe them %d copper.",
+    "broken_by_them": "%s have lost too many: the captain ends the contract and pays back %d copper.",
+    "debt_paid": "You pay %s the %d copper you owed.",
+    "cannot": "You cannot pay that."
+  }
+}

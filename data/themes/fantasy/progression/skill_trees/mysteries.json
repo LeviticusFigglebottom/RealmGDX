@@ -1,0 +1,91 @@
+{
+  "schema": "realm-theme-skill-tree/1",
+  "theme": "fantasy",
+  "skill": {
+    "name": "Mysteries",
+    "doc": "The magic of water, earth, rot, sanctity and mind: Tide, and any spell you compose in those schools.",
+    "work": "the deeper arts"
+  },
+  "perks": {
+    "mysteries_1a": {
+      "name": "Still Water",
+      "doc": "Tide and the other spells of water, earth, rot, sanctity and mind cost a quarter less Will."
+    },
+    "mysteries_1b": {
+      "name": "Deep Well",
+      "doc": "Your Will comes back 30% faster once it starts to."
+    },
+    "mysteries_2a": {
+      "name": "Broad Basin",
+      "doc": "Your Will pool holds a fifth more: more spells before you cast into debt."
+    },
+    "mysteries_2b": {
+      "name": "Quick Breath",
+      "doc": "Will starts coming back in half the time after a cast."
+    },
+    "mysteries_3a": {
+      "name": "Patient Spring",
+      "doc": "Your Will comes back a quarter faster."
+    },
+    "mysteries_3b": {
+      "name": "Thrifty Rite",
+      "doc": "Spells of water, earth, rot, sanctity and mind cost 15% less Will."
+    },
+    "mysteries_4a": {
+      "name": "Unbroken Focus",
+      "doc": "Will starts coming back sooner: six tenths of the wait."
+    },
+    "mysteries_4b": {
+      "name": "Deep Cistern",
+      "doc": "Your Will pool holds a quarter more."
+    },
+    "mysteries_5a": {
+      "name": "Hedge Rite",
+      "doc": "Deeper arts cost a tenth less Will, and your Will pool holds a tenth more."
+    },
+    "mysteries_5b": {
+      "name": "Tidal Mind",
+      "doc": "Will comes back 15% faster and starts after four fifths of the wait."
+    },
+    "mysteries_6a": {
+      "name": "Wellspring",
+      "doc": "Your Will comes back 30% faster."
+    },
+    "mysteries_6b": {
+      "name": "Spare Measure",
+      "doc": "Spells of water, earth, rot, sanctity and mind cost 15% less Will."
+    },
+    "mysteries_7a": {
+      "name": "Hallowed Vessel",
+      "doc": "Your Will pool holds a fifth more."
+    },
+    "mysteries_7b": {
+      "name": "Rising Tide",
+      "doc": "Your Will comes back a fifth faster."
+    },
+    "mysteries_8a": {
+      "name": "Quiet Practice",
+      "doc": "Deeper arts cost 15% less Will, and Will starts back after four fifths of the wait."
+    },
+    "mysteries_8b": {
+      "name": "Keeper's Well",
+      "doc": "Your Will pool holds 15% more, and Will comes back a tenth faster."
+    },
+    "mysteries_9a": {
+      "name": "No Pause Between",
+      "doc": "Will starts coming back after six tenths of the wait."
+    },
+    "mysteries_9b": {
+      "name": "Sparing Hand",
+      "doc": "Spells of water, earth, rot, sanctity and mind cost 15% less Will."
+    },
+    "mysteries_10a": {
+      "name": "Sea Within",
+      "doc": "Your Will pool holds 30% more."
+    },
+    "mysteries_10b": {
+      "name": "Ever-Full Cup",
+      "doc": "Your Will comes back 40% faster."
+    }
+  }
+}

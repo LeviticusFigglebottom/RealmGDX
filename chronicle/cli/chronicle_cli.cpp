@@ -55,6 +55,7 @@ void usage() {
                          "  [--animals [all|wild|<settlement>|<animal_id>]] [--prices <settlement|all>] [--caravans]\n"
                          "  [--situations [open|all|<settlement>]] [--situations-all] [--why <event_id>]\n"
                          "  [--sites [all|dungeon|lair|ruin|shrine|battlefield|mass_grave|plague_pit|landmark]] [--poi-events]\n"
+                         "  [--realms-every]  at every decade print one line of each realm's settlements (tools/world_vitality Rise table)\n"
                          "  [--stream-scale <stream id, e.g. 0x0903>]  print the stream's chance/spread scale after worldgen and exit\n"
                          "  settlement: numeric id | 0x hex id | s<N> (serial) | hamlet (lowest-id tier-0 settlement at the end) | all\n"
                          "  entity: numeric id | 0x hex id | ruler | rulerN (ruler of realm #N)\n"
@@ -110,6 +111,8 @@ bool parse_nudge(const std::string& s, JournalEntry& e) {
 //          cmd <seq> travel <s> | cmd <seq> buy <s> <good> <n> | cmd <seq> pay <person> <coin> | cmd <seq> rest
 //          cmd <seq> as <person> ...  (forged actor: must be rejected)  | deed <seq> <kind> <target>
 //          cmd <seq> directive <kind 1..5> [settlement] (the realm the actor is sworn to)   refs also: ruler_s<N>, enemy_s<N>
+//          cmd <seq> plot <action> [person] [amount] (OP_P_PLOT on the realm the actor is sworn to; action = start | join |
+//              back | win_persuade | win_pay | strike | revolt | expose | leave)   refs also: lord_s<N>, claimant_s<N>, court_s<N>
 struct PlayerLine { Tick when = 0; u32 line = 0; std::vector<std::string> tok; };
 Tick parse_when(const std::string& t) {
     if (t.empty()) return 0;
@@ -181,6 +184,32 @@ i64 player_ref(const World& w, u8 slot, const std::string& t) {
                 const u64 cand = (u64)w.settlements[j].id;
                 if (!best || cand < best) best = cand;
             }
+        return (i64)best;
+    }
+    if (t.rfind("lord_s", 0) == 0 || t.rfind("claimant_s", 0) == 0 || t.rfind("court_s", 0) == 0) {
+        // Plots (§20.12), in the realm of settlement N: lord_s = its most famous office holder other than the ruler and
+        // heir (a great lord to adopt with join); claimant_s = the person a plot may name as claimant, not of the ruler's
+        // blood, most willing to stand (plot_approach_odds; lowest id on a tie); court_s = the officer in no plot, not the
+        // ruler, the heir, the actor or kin, most willing to be won (as a player reading the odds would choose).
+        const size_t us = t.find("_s");
+        const EntityId sid = make_id(T_SETTLEMENT, (u64)std::atoll(t.c_str() + us + 2));
+        if (id_index(sid) >= w.settlements.size()) return 0;
+        const EntityId f = w.settlement(sid).owner;
+        if (!f || !(w.faction(f).flags & FF_ALIVE) || !w.faction(f).leader) return 0;
+        const Faction& fa = w.faction(f);
+        const Person& r = w.person(fa.leader);
+        const PlayerSlot* me = w.slot_row(slot);
+        const EntityId self = me ? me->person : 0;
+        auto kin = [&](const Person& n) { return n.spouse == r.id || n.parent == r.id || r.parent == n.id || (n.parent && n.parent == r.parent); };
+        EntityId best = 0; fx bf = FX_MIN;
+        w.each_faction_living(f, [&](const Person& p) {
+            if (!(p.flags & PF_ALIVE) || p.liege != f || p.id == fa.leader || p.id == self || (p.flags & PF_PLAYER) || p.role == ROLE_CHILD) return;
+            if (t[0] == 'l') { if (p.office && p.id != fa.heir && (p.fame > bf || !best)) { bf = p.fame; best = p.id; } return; }
+            const bool claim = t[0] == 'c' && t[1] == 'l';
+            if (kin(p) || (claim ? !plot_claimant_ok(w, f, p.id) : (p.plot || p.id == fa.heir || !(p.office || p.role == ROLE_NOBLE || p.role == ROLE_OFFICIAL)))) return;
+            const fx a = self ? plot_approach_odds(w, self, f, p.id, claim ? (u8)PA_BACK : (u8)PA_WIN_PERSUADE, 0).accept : 0;
+            if (!best || a > bf) { bf = a; best = p.id; }
+        });
         return (i64)best;
     }
     if (t.rfind("sit", 0) == 0) return (i64)make_id(T_SITUATION, (u64)std::atoll(t.c_str() + 3));
@@ -276,6 +305,14 @@ bool submit_player_line(Chronicle& ch, const PlayerLine& pl) {
         pc.args[0] = (i64)f; pc.args[1] = std::atoll(arg(k + 1).c_str());
         pc.args[2] = pl.tok.size() > k + 2 ? player_ref(w, slot, arg(k + 2)) : 0;
     }
+    else if (op == "plot") {                            // plot <action> [person] [amount]: the realm the actor is sworn to
+        pc.op = OP_P_PLOT;
+        const EntityId me = (EntityId)pc.actor_id;
+        pc.args[0] = me && w.person_exists(me) ? (i64)w.person(me).liege : 0;
+        for (u8 a = 1; a < PA_COUNT; ++a) if (arg(k + 1) == plot_action_token(a)) pc.args[1] = a;
+        pc.args[2] = pl.tok.size() > k + 2 ? player_ref(w, slot, arg(k + 2)) : 0;
+        pc.args[3] = std::atoll(arg(k + 3).c_str());
+    }
     else return false;
     ch.submit_command(pc, pl.when);
     return true;
@@ -314,6 +351,7 @@ int main(int argc, char** argv) {
     bool show_animals = false, show_caravans = false, show_situations = false, situations_all = false;
     bool show_sites = false, show_poi_events = false;
     u64 why_ev = 0;
+    bool realms_every = false;                                // --realms-every: one "realms at year" line per decade
     i64 stream_scale = -1;                                    // --stream-scale <stream id>: print its 13.3 scales and exit
     for (int i = 1; i < argc; ++i) {
         std::string a = argv[i];
@@ -370,6 +408,7 @@ int main(int argc, char** argv) {
             else sites_ref = "all";
         }
         else if (a == "--poi-events") show_poi_events = true;
+        else if (a == "--realms-every") realms_every = true;
         else if (a == "--stream-scale") stream_scale = (i64)std::strtoll(next().c_str(), nullptr, 0);
         else { usage(); return 2; }
     }
@@ -483,6 +522,16 @@ int main(int argc, char** argv) {
         flush_events(c);
         print_trace(c);
         if (hash) std::printf("%s\n", hash_line(c).c_str());
+        if (realms_every) {
+            // A per-decade view of who holds how many settlements, read by world_vitality.py's per-realm rise measure
+            // (names joined by '|'; a realm with no settlement is left out). Output only: the sim is untouched.
+            const World& cw = c.world();
+            std::printf("realms at year %lld:", (long long)year_of(cw.tick));
+            for (auto& f : cw.factions)
+                if ((f.flags & FF_ALIVE) && !f.settlements.empty())
+                    std::printf(" %s=%zu|", theme::realm_name(cw, f.id).c_str(), f.settlements.size());
+            std::printf("\n");
+        }
         if (delta_year >= 0 && year_of(c.world().tick) == delta_year) delta_base = c.save_bytes();
         auto it = save_at.find(year_of(c.world().tick));
         if (it != save_at.end()) {
@@ -895,6 +944,7 @@ int main(int argc, char** argv) {
         auto arr32 = [&](const char* k, const std::vector<i32>& v) { o += ",\""; o += k; o += "\":["; for (size_t i = 0; i < v.size(); ++i) { if (i) o += ','; o += std::to_string(v[i]); } o += "]"; };
         auto arru = [&](const char* k, const std::vector<u32>& v) { o += ",\""; o += k; o += "\":["; for (size_t i = 0; i < v.size(); ++i) { if (i) o += ','; o += std::to_string(v[i]); } o += "]"; };
         arr8("height", m.height); arr8("biome", m.biome); arr8("water", m.water); arr8("rbiome", m.rbiome);
+        if (!m.road.empty()) arr8("road", m.road);
         arr32("elev", m.elev); arr32("temp", m.temp); arr32("rain", m.rain); arru("flow", m.flow);
         std::vector<i32> prov(m.province.begin(), m.province.end()); arr32("province", prov);
         o += ",\"settlements\":[";
@@ -926,6 +976,15 @@ int main(int argc, char** argv) {
                + ",\"settlements\":" + std::to_string(f.settlements.size()) + ",\"culture\":" + std::to_string(f.culture)
                + ",\"government\":" + std::to_string(f.government) + ",\"created\":" + std::to_string((long long)f.created)
                + ",\"claims\":" + std::to_string(f.claims.size()) + ",\"pacts\":" + std::to_string(f.treaties.size()) + "}";
+        }
+        o += "],\"culture_homes\":[";
+        for (size_t k = 0; k < w.wd.homes.size(); ++k) {
+            const CultureHome& h = w.wd.homes[k];
+            std::string cid, bid;
+            for (auto& c : w.wd.cultures) if (c.index == h.culture) cid = c.id;
+            if (h.biome < w.wd.biomes.size()) bid = w.wd.biomes[h.biome].id;
+            o += (k ? ",{" : "{");
+            o += "\"culture\":" + std::to_string(h.culture) + ",\"id\":\"" + cid + "\",\"biome\":\"" + bid + "\",\"x\":" + std::to_string(h.x) + ",\"z\":" + std::to_string(h.z) + "}";
         }
         o += "],\"routes\":[";
         first = true;

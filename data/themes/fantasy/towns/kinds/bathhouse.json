@@ -1,0 +1,160 @@
+{
+ "id": "bathhouse",
+ "doc": "A public bathhouse: hot room, cold plunge, a scrub and oil, and the town's best place to hear what is said in it. Mornings are for bathing; by afternoon the water is grey and the fires are out.",
+ "from": "The Thermal Bathhouse (game/world/baths/thermal_bathhouse_sim.gd, the court-spectacle hub): the warm, hot and cold rooms taken in order mend more than a bath, and skipping the warm room can floor you (full_round, skip_warm); the boiler must be fed and mixed with the cold spring or it scalds (stoke); the bottled spring water stock row.",
+ "types": ["bathhouse", "cistern"],
+ "frontage": true,
+ "districts": ["market", "noble", "temple"],
+ "tier_min": "town",
+ "rarity": 0.35,
+ "needs": {"wealth_min": 1},
+ "why": "{town} has water enough and wood enough to heat it, and folk who like to be clean and talk about each other.",
+ "words": {
+  "noun": "bathhouse",
+  "verb": "Bathe at",
+  "names": ["The {town} Baths", "{owner}'s Steam House", "The Hot Spring Rooms", "The Copper Tub", "The Old Baths by the Wall", "{owner}'s Stews"],
+  "greet": ["\"Boots off, coin in the bowl, towel's on the peg. Hot room's hot.\"", "\"Mornings are best. The water's clean and the gossip's fresh.\"", "\"Mind the step to the plunge. Last week a cooper went in head first.\"", "\"Soap's extra. Talking's free, and everyone does it.\""],
+  "crisis": {
+   "siege": "\"No wood comes in, so the hot room is lukewarm. Same price, sorry.\"",
+   "fire": "\"Every bucket in town went to the fire. Come back when the cistern's full again.\"",
+   "plague": "\"The physicians say bathing opens the pores to the fever. We're open short hours, and empty.\"",
+   "famine": "\"Nobody bathes on an empty stomach. The tubs are cold half the day.\"",
+   "war": "\"Soldiers in the hot room, washing off the road. Keep your purse close.\"",
+   "unrest": "\"Doors barred by noon. Things said in a bathhouse get people hanged this month.\""
+  }
+ },
+ "staff": [
+  {"role": "bathkeeper", "shift": "day", "n": 1},
+  {"role": "stoker", "shift": "day", "n": [1, 2]},
+  {"role": "scrubber", "shift": "day", "n": [1, 3]}
+ ],
+ "hours": {"open": 6, "close": 14},
+ "stock": [
+  {"id": "hot_soak", "words": "a hot soak in the common tub", "price": 4, "qty": [20, 50], "use": {"buff": {"id": "bathed", "label": "Clean and warm from the baths", "hours": 10}}},
+  {"id": "scrub_oil", "words": "a scrub and an oiling", "price": 9, "qty": [6, 16], "use": {"buff": {"id": "bathed", "label": "Scrubbed, oiled and warm", "hours": 16}, "heal": 0.1}},
+  {"id": "soap_cake", "words": "a cake of tallow soap", "price": 3, "qty": [6, 20], "use": {"keep": "soap"}},
+  {"id": "mint_tea", "words": "a cup of mint tea by the stove", "price": 2, "qty": [10, 30], "use": {"drink": 20.0}},
+  {"id": "towel", "words": "a linen towel to keep", "price": 6, "qty": [3, 10], "use": {"keep": "towel"}},
+  {"id": "spring_flask", "words": "a stoppered flask of the spring water", "price": 5, "qty": [2, 8], "use": {"drink": 25.0, "keep": "spring_flask"}}
+ ],
+ "buys": ["timber", "cloth"],
+ "buy_bp": 9000,
+ "till": [60, 150, 320, 650],
+ "acts": [
+  {
+   "id": "steam_room",
+   "label": "Sit in the steam and listen",
+   "hint": "Half the town's business is done here with no clothes on. Keep your ears open.",
+   "cost": 4,
+   "once_per_day": true,
+   "effects": [{"buff": {"id": "bathed", "label": "Clean and warm from the steam", "hours": 10}}, {"rumour": true}, {"friend": 1}],
+   "text": "Through the steam two merchants are complaining, loudly, about everyone they know."
+  },
+  {
+   "id": "cold_plunge",
+   "label": "Dare the cold plunge",
+   "hint": "Straight from the hot room into the ice-water tank. Stay under for a count of twenty and the regulars cheer; come up gasping at five and they jeer.",
+   "once_per_day": true,
+   "chance": {"p": 0.55, "friend_bp": 10,
+    "win": [{"buff": {"id": "bracing", "label": "Braced by the cold plunge", "hours": 12}}, {"fame": 1}, {"heal": 0.1}],
+    "lose": [{"tire": 20.0}, {"fame": -1}],
+    "win_text": "...eighteen, nineteen, twenty. You surface roaring and the bench of old men bangs their cups.",
+    "lose_text": "The cold hits like a hammer and you are out before five, blue and swearing. The old men are delighted."}
+  },
+  {
+   "id": "wrestle",
+   "label": "Wrestle in the oil yard (5 copper wager)",
+   "hint": "Oiled bodies, a sand ring, a regular named Big Wat. Throw him and win the pot; get thrown and wash the sand out.",
+   "cost": 5,
+   "once_per_day": true,
+   "chance": {"p": 0.4, "friend_bp": 0,
+    "win": [{"coin": 12}, {"fame": 2}, {"tire": 30.0}],
+    "lose": [{"tire": 40.0}],
+    "win_text": "He slips, you twist, and Big Wat goes down like a felled oak. The yard roars and the pot is yours.",
+    "lose_text": "There is a blur of oil and elbow and then a lot of sky. Big Wat helps you up, very kindly."}
+  },
+  {
+   "id": "full_round",
+   "label": "Take the rooms in order: warm, hot, then the cold plunge",
+   "hint": "The old way and the slow one. The warm room opens you, the hot room sweats the road out, the plunge closes you up. Done in order it mends aches and wounds alike.",
+   "cost": 7,
+   "once_per_day": true,
+   "chance": {"p": 0.75, "friend_bp": 10, "busy_bp": -1500,
+    "win": [{"heal": 0.25}, {"buff": {"id": "bathed_round", "label": "The full round of the baths: rested to the bone", "hours": 16}}, {"tire": 60.0}],
+    "lose": [{"heal": 0.1}, {"buff": {"id": "bathed", "label": "Clean, if hurried", "hours": 6}}, {"tire": 60.0}],
+    "win_text": "An hour in the warm room, a long sweat in the hot, and the plunge to finish. You come out feeling a year younger, and the old ache in your side has gone quiet.",
+    "lose_text": "The hot room is packed elbow to elbow and you give up on it early. The plunge after the warm room alone is simply cold. Clean, at least."}
+  },
+  {
+   "id": "skip_warm",
+   "label": "Go straight into the hot room",
+   "hint": "Skip the warm room and save the time and the coin. Some can take the heat all at once; some faint on the bench.",
+   "cost": 3,
+   "once_per_day": true,
+   "chance": {"p": 0.5, "friend_bp": 0,
+    "win": [{"buff": {"id": "bathed", "label": "Clean and warm, in a hurry", "hours": 8}}, {"heal": 0.05}],
+    "lose": [{"tire": 45.0}, {"fame": -1}],
+    "win_text": "The heat hits you like an open oven, and you sit it out. Ten minutes, a dash through the plunge, and you are on your way.",
+    "lose_text": "The heat hits you all at once. You wake on the cool tiles with a scrubber fanning you with a towel and the bench of regulars much amused."}
+  },
+  {
+   "id": "stoke",
+   "label": "Stoke the boiler for the bathkeeper",
+   "hint": "An hour feeding oak into the furnace for a wage. Let in the cold spring as you go; overfire it and the hot room scalds.",
+   "once_per_day": true,
+   "chance": {"p": 0.65, "friend_bp": 20,
+    "win": [{"coin": 7}, {"friend": 3}, {"tire": 60.0}],
+    "lose": [{"friend": -5}, {"fame": -1}, {"tire": 60.0}],
+    "win_text": "Oak in, cold spring in, a steady roar in the flue. The hot room stays hot and nobody complains. The bathkeeper pays you and lets you warm your hands.",
+    "lose_text": "You forget the cold-spring valve. A hiss, a burst of steam and a yell from the hot room. Nobody is hurt, but the bathkeeper keeps your whole wage."}
+  }
+ ],
+ "thief": {
+  "id": "pegs",
+  "label": "Go through the clothes on the pegs",
+  "hint": "Everyone's purse is hanging up while they soak. If a bather comes back early, though.",
+  "chance": {"p": 0.5, "friend_bp": 0, "busy_bp": 2000,
+   "win": [{"coin": 11}],
+   "lose": [{"friend": -45}, {"law": "Pickpocket"}, {"fame": -3}],
+   "win_text": "A belt purse, a few coppers, back on the peg before anyone surfaces.",
+   "lose_text": "A wet hand closes on your wrist. \"That's my coat.\" The bathkeeper sends for the watch."}
+ },
+ "lord": {
+  "id": "private_hour",
+  "label": "Have the baths cleared for your private hour",
+  "hint": "A lord's privilege: the hot room to yourself. The regulars wait outside and grumble.",
+  "rank_min": 3,
+  "once_per_day": true,
+  "effects": [{"buff": {"id": "bathed", "label": "A lord's bath, alone and scalding", "hours": 24}}, {"heal": 0.3}, {"friend": -4}, {"fame": -1}],
+  "text": "The bathers are shooed out dripping. The water is fresh and the stoker builds the fire high just for you."
+ },
+ "friend": {
+  "id": "back_room",
+  "label": "Ask for the keeper's own tub",
+  "hint": "For regulars: the copper tub by the stove, fresh water, and the keeper's latest news.",
+  "min_friend": 50,
+  "once_per_day": true,
+  "effects": [{"buff": {"id": "bathed", "label": "A private tub, fresh and hot", "hours": 20}}, {"heal": 0.25}, {"rumour": true}],
+  "text": "\"Fresh water, just for you. Now, you'll never guess who was in here yesterday.\""
+ },
+ "wealth": [
+  {"price_bp": 8500, "stock_bp": 7000, "drop": ["towel", "scrub_oil"]},
+  {"price_bp": 10000, "stock_bp": 10000},
+  {"price_bp": 11500, "stock_bp": 12000, "add": [{"id": "rose_oil", "words": "a rub with rose oil", "price": 15, "qty": [2, 6], "use": {"buff": {"id": "perfumed", "label": "Scented with rose oil", "hours": 12}}}]},
+  {"price_bp": 13000, "stock_bp": 14000, "drop": ["soap_cake"], "add": [{"id": "rose_oil", "words": "a rub with rose oil", "price": 15, "qty": [4, 8], "use": {"buff": {"id": "perfumed", "label": "Scented with rose oil", "hours": 12}}}, {"id": "perfumed_soap", "words": "a cake of perfumed soap", "price": 12, "qty": [3, 8], "use": {"keep": "perfumed_soap"}}]}
+ ],
+ "culture": {
+  "latin": {"price_bp": 9000, "stock_bp": 13000, "add": [{"id": "strigil", "words": "a bronze strigil and a scrape", "price": 6, "qty": [4, 10], "use": {"buff": {"id": "bathed", "label": "Scraped clean, the old way", "hours": 14}}}], "words": {"greet": ["\"Tepid, hot, cold. In that order, citizen, or the gods will laugh at you.\"", "\"Senators bathe here, and fishwives. The water does not ask.\""]}},
+  "norse": {"drop": ["mint_tea"], "add": [{"id": "birch_sauna", "words": "a birch-switch sauna", "price": 5, "qty": [10, 30], "use": {"buff": {"id": "bracing", "label": "Switched with birch and steamed", "hours": 14}}}, {"id": "small_ale", "words": "a cup of small ale", "price": 2, "qty": [10, 30], "use": {"drink": 25.0}}], "words": {"greet": ["\"Sauna first, then the snow. Then ale. That is bathing.\"", "\"Pour water on the stones, not on the stoker.\""]}},
+  "wellfolk": {"price_bp": 8500, "words": {"greet": ["\"The spring comes up warm. We only built walls round it.\""]}},
+  "fey": {"add": [{"id": "moon_pool", "words": "a dip in the moon pool", "price": 8, "qty": [4, 10], "use": {"buff": {"id": "glimmering", "label": "The moon pool's glimmer on your skin", "hours": 18}}}], "words": {"greet": ["\"The pool remembers every face it has seen. Don't make it remember yours unkindly.\""]}}
+ },
+ "crisis": {
+  "siege": {"price_bp": 14000, "stock_bp": 5000},
+  "fire": {"stock_bp": 3000, "hours": {"open": 10, "close": 12}},
+  "plague": {"stock_bp": 6000, "hours": {"open": 8, "close": 11}},
+  "famine": {"stock_bp": 7000, "drop": ["mint_tea"]},
+  "war": {"price_bp": 12000},
+  "unrest": {"hours": {"open": 7, "close": 12}}
+ }
+}

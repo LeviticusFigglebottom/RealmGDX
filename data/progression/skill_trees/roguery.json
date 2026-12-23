@@ -1,0 +1,393 @@
+{
+  "schema": "realm-skill-tree/1",
+  "doc": "Theft, fences, disguises and the syndicate's work. Cloud SK part wits.",
+  "skill": {
+    "kind": "mind"
+  },
+  "sources": {
+    "lift_unseen": {
+      "skill": "roguery",
+      "xp": 30,
+      "max_per_use": 30,
+      "hook": "game/scenes/valley/sk/hooks/sk_hooks_wits.gd",
+      "doc": "lifting from a market stall and getting away unnamed (nobody saw, or nobody could put a name to you); at most five lifts a day teach"
+    },
+    "lift_seen": {
+      "skill": "roguery",
+      "xp": 10,
+      "max_per_use": 10,
+      "hook": "game/scenes/valley/sk/hooks/sk_hooks_wits.gd",
+      "doc": "lifting from a stall and being named for it (a lesson, but a small one); counted in the same five a day"
+    },
+    "fence_sale": {
+      "skill": "roguery",
+      "xp": 0.6,
+      "max_per_use": 40,
+      "hook": "game/scenes/valley/sk/hooks/sk_hooks_wits.gd",
+      "doc": "goods sold to the hooded man behind the Flagon (XP by the coppers paid)"
+    },
+    "syndicate_job": {
+      "skill": "roguery",
+      "xp": 25,
+      "max_per_use": 25,
+      "hook": "game/scenes/valley/sk/hooks/sk_hooks_wits.gd",
+      "doc": "a parcel carried for the Nightmarket Cutpurses and the pay collected (one job a night)"
+    }
+  },
+  "effect_keys": {
+    "roguery.lift_mult": {
+      "op": "mul",
+      "min": 1.0,
+      "max": 1.6,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/valley_deeds.gd",
+      "doc": "coin a stall theft takes (still no more than the keeper has)"
+    },
+    "roguery.fence_pay_mult": {
+      "op": "mul",
+      "min": 1.0,
+      "max": 1.5,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/valley_law.gd",
+      "doc": "what the fence pays for stolen goods (his quote and the sale)"
+    },
+    "roguery.name_range_mult": {
+      "op": "mul",
+      "min": 0.3,
+      "max": 1.0,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/valley_law.gd",
+      "doc": "unhooded, a witness must stand within 18 m x this to put a name to you (farther ones saw someone, not you)"
+    },
+    "roguery.hood_m_mult": {
+      "op": "mul",
+      "min": 0.4,
+      "max": 1.0,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/valley_law.gd",
+      "doc": "hooded, how close (2.5 m x this) a witness or a guard must be to see through the disguise"
+    },
+    "roguery.hood_wear_mult": {
+      "op": "mul",
+      "min": 0.4,
+      "max": 1.0,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/valley_law.gd",
+      "doc": "how much each crime wears the disguise (0.25 x this); less wear, more crimes per disguise"
+    },
+    "roguery.bounty_mult": {
+      "op": "mul",
+      "min": 0.5,
+      "max": 1.0,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/valley_law.gd",
+      "doc": "the bounty a named crime posts"
+    },
+    "roguery.sentence_mult": {
+      "op": "mul",
+      "min": 0.5,
+      "max": 1.0,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/valley_law.gd",
+      "doc": "hours in the lock-up when you go quietly"
+    },
+    "roguery.job_reward_add": {
+      "op": "add",
+      "min": 0.0,
+      "max": 20.0,
+      "min_step": 5,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/valley_law.gd",
+      "doc": "coppers added to the syndicate job's pay"
+    },
+    "roguery.sneak_add": {
+      "op": "add",
+      "min": 0.0,
+      "max": 0.25,
+      "min_step": 0.05,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/valley_siege.gd",
+      "doc": "chance added to slipping past siege lines with grain"
+    }
+  },
+  "perks": [
+    {
+      "id": "roguery_1a",
+      "tier": 1,
+      "side": "a",
+      "effects": [
+        {
+          "key": "roguery.lift_mult",
+          "value": 1.25,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "roguery_1b",
+      "tier": 1,
+      "side": "b",
+      "effects": [
+        {
+          "key": "roguery.fence_pay_mult",
+          "value": 1.2,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "roguery_2a",
+      "tier": 2,
+      "side": "a",
+      "effects": [
+        {
+          "key": "roguery.name_range_mult",
+          "value": 0.6,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "roguery_2b",
+      "tier": 2,
+      "side": "b",
+      "effects": [
+        {
+          "key": "roguery.hood_m_mult",
+          "value": 0.6,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "roguery_3a",
+      "tier": 3,
+      "side": "a",
+      "effects": [
+        {
+          "key": "roguery.bounty_mult",
+          "value": 0.7,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "roguery_3b",
+      "tier": 3,
+      "side": "b",
+      "effects": [
+        {
+          "key": "roguery.sentence_mult",
+          "value": 0.6,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "roguery_4a",
+      "tier": 4,
+      "side": "a",
+      "effects": [
+        {
+          "key": "roguery.hood_wear_mult",
+          "value": 0.5,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "roguery_4b",
+      "tier": 4,
+      "side": "b",
+      "effects": [
+        {
+          "key": "roguery.job_reward_add",
+          "value": 10,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "roguery_5a",
+      "tier": 5,
+      "side": "a",
+      "effects": [
+        {
+          "key": "roguery.sneak_add",
+          "value": 0.15,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "roguery_5b",
+      "tier": 5,
+      "side": "b",
+      "effects": [
+        {
+          "key": "roguery.lift_mult",
+          "value": 1.2,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "roguery_6a",
+      "tier": 6,
+      "side": "a",
+      "effects": [
+        {
+          "key": "roguery.name_range_mult",
+          "value": 0.7,
+          "scope": "self"
+        },
+        {
+          "key": "roguery.hood_m_mult",
+          "value": 0.8,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "roguery_6b",
+      "tier": 6,
+      "side": "b",
+      "effects": [
+        {
+          "key": "roguery.fence_pay_mult",
+          "value": 1.15,
+          "scope": "self"
+        },
+        {
+          "key": "roguery.job_reward_add",
+          "value": 5,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "roguery_7a",
+      "tier": 7,
+      "side": "a",
+      "effects": [
+        {
+          "key": "roguery.bounty_mult",
+          "value": 0.75,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "roguery_7b",
+      "tier": 7,
+      "side": "b",
+      "effects": [
+        {
+          "key": "roguery.sentence_mult",
+          "value": 0.7,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "roguery_8a",
+      "tier": 8,
+      "side": "a",
+      "effects": [
+        {
+          "key": "roguery.name_range_mult",
+          "value": 0.7,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "roguery_8b",
+      "tier": 8,
+      "side": "b",
+      "effects": [
+        {
+          "key": "roguery.hood_wear_mult",
+          "value": 0.7,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "roguery_9a",
+      "tier": 9,
+      "side": "a",
+      "effects": [
+        {
+          "key": "roguery.fence_pay_mult",
+          "value": 1.2,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "roguery_9b",
+      "tier": 9,
+      "side": "b",
+      "effects": [
+        {
+          "key": "roguery.lift_mult",
+          "value": 1.2,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "roguery_10a",
+      "tier": 10,
+      "side": "a",
+      "effects": [
+        {
+          "key": "roguery.name_range_mult",
+          "value": 0.6,
+          "scope": "self"
+        },
+        {
+          "key": "roguery.bounty_mult",
+          "value": 0.8,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "roguery_10b",
+      "tier": 10,
+      "side": "b",
+      "effects": [
+        {
+          "key": "roguery.job_reward_add",
+          "value": 10,
+          "scope": "self"
+        },
+        {
+          "key": "roguery.fence_pay_mult",
+          "value": 1.1,
+          "scope": "self"
+        }
+      ]
+    }
+  ]
+}

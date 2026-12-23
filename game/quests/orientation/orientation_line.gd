@@ -1,7 +1,7 @@
 class_name OrientationLine
 extends RefCounted
 ## The orientation questline "The Road In" (lane prod-quest; docs/slice/prod-quest/README.md): eight authored steps
-## from dusk on the meadow road to the barrow mouth. Not a second quest engine: each step is written into the
+## from the meadow road to the barrow mouth. Not a second quest engine: each step is written into the
 ## player's journal (PlayerQuestLog, the journal screen's source, `quest_kind = "orientation"`), pinned on the map the
 ## way ValleyQuestBoard pins (ValleySurfaces `add_map_pin`), and pays through the one purse (ValleySurfaces +
 ## ValleyPurse) and the slot's ItemLedger. This class holds the line's per-slot progress and its rules; the scene
@@ -100,6 +100,38 @@ static func flavoured(v: Variant, flavour: String) -> Variant:
 static func step_text(step_id: String, field: String, flavour: String) -> String:
 	var v: Variant = flavoured(step_def(step_id).get(field, ""), flavour)
 	return hours_words(String(v)) if v != null else ""
+
+
+## Full dark, by the clock (AtmosphereRig: the blue of dusk is gone by 20:30, first light is at five).
+const DARK_FROM_MIN := 20 * 60 + 30
+const DARK_UNTIL_MIN := 5 * 60
+
+
+## Whether it is dark at minute `minute_of_day`: the valley's one idea of dark. The goal's words here and every place that
+## opens or shuts with the light (WildPlaces.in_hours) ask this (QA audit 4 #7: at 20:16 nobody worked "in the dark" at
+## the weir, and at 20:43 the sky over the shrine was "too bright to read").
+static func is_dark(minute_of_day: int) -> bool:
+	var m := posmod(minute_of_day, 1440)
+	return m >= DARK_FROM_MIN or m < DARK_UNTIL_MIN
+
+
+## The step's objective at minute `minute_of_day`: after dark its `objective_after_dark` when it has one, so a goal that
+## says "before full dark" is never still asked for at night (QA audit 2 #5).
+static func objective_at(step_id: String, flavour: String, minute_of_day: int) -> String:
+	if is_dark(minute_of_day):
+		var late := step_text(step_id, "objective_after_dark", flavour)
+		if late != "":
+			return late
+	return step_text(step_id, "objective", flavour)
+
+
+## Keeps the open step's line in the journal the same as the goal on the screen.
+func sync_objective(slot: int, minute_of_day: int) -> void:
+	var sid := current_step_id(slot)
+	var s := session
+	if sid == "" or s == null or s.get(&"quest_log") == null:
+		return
+	(s.get(&"quest_log") as PlayerQuestLog).set_objective(slot, QUEST_PREFIX + sid, objective_at(sid, flavour(slot), minute_of_day))
 
 
 static var _hours_cache := {}
@@ -828,6 +860,8 @@ func beat(slot: int, resolve: Callable = Callable()) -> Dictionary:
 	var lessons := bool(step_def(sid).get("lessons", false))
 	var parts: Array[String] = []
 	var next_teach := ""
+	var lesson := ""
+	var note := ""
 	for c: Dictionary in checklist(slot):
 		var have := int(c.have)
 		var need := int(c.need)
@@ -836,19 +870,35 @@ func beat(slot: int, resolve: Callable = Callable()) -> Dictionary:
 		parts.append("%s %s%s" % ["✓" if have >= need else "◇", label, count])
 		if next_teach == "" and lessons and have < need:
 			next_teach = lesson_text(String(c.counter), "teach", fl)
+			lesson = String(c.counter)
+			note = label + count
 	if next_teach != "":
 		# The yard teaches on the card: the next lesson is the body, the step's own words stay in the journal.
 		body = "Ser Aldric: " + next_teach
+	# The card is small (OnboardingOverlay.TEXT_LINES): its own short words where the step has them, the line that says why he
+	# came on the first one; the yard names the lesson in its title, and one thing to do needs no checklist beside its hint.
+	var card := body if lessons else step_text(sid, "card", fl)
+	var drive := String((_slots[slot] as Dictionary).get("drive", ""))
+	if sid == "arrival" and drive == "resident":
+		card = body
+	elif sid == "arrival" and drive != "":
+		card = String((data().get("drive_lines", {}) as Dictionary).get(drive, ""))
+	if card == "":
+		card = body
 	if resolve.is_valid():
 		hint = String(resolve.call(hint))
 		body = String(resolve.call(body))
+		card = String(resolve.call(card))
 	return {
 		"quest_line": String(data().get("line_id", "the_road_in")),
 		"step_id": sid,
 		"eyebrow": step_text(sid, "eyebrow", fl),
 		"title": step_text(sid, "title", fl),
 		"body": body,
-		"checklist": "  ·  ".join(PackedStringArray(parts)),
+		"card": card,
+		"lesson": lesson,
+		"title_note": note,
+		"checklist": "" if lessons or parts.size() < 2 else "  ·  ".join(PackedStringArray(parts)),
 		"hint_resolved": "◆ " + hint,
 		"next_label": "Journal", "next_action": "journal",
 		"dismiss_label": "Hide", "dismiss_action": "hide",

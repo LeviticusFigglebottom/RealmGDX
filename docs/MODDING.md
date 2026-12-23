@@ -25,7 +25,12 @@ its id in `mods/enabled.json`:
 A pack that is not listed does nothing. `REALM_NO_MODS=1` turns every pack off. Packs are read when the game
 starts; restart after changing them.
 
-A worked example lives in `tools/mod_lint/examples/example_pack/`.
+Players turn packs on and off in the game: Title, **Mods** (the Mod Manager) lists every pack in the mods folder,
+valid or not with its reason, and the clashes between packs; turning one on writes `enabled.json` for you. Only the
+host can change the list. The change takes effect at the next start.
+
+Two worked examples: `tools/mod_lint/examples/example_pack/` shows every merge case on small registries, and
+`tools/mod_lint/examples/heathland_kit/` adds a biome, a culture, a building, a quest, an item and a spell (section 8).
 
 ## 2. The manifest, `pack.json`
 
@@ -159,7 +164,7 @@ The whole pack is refused when:
 - it holds a script, scene, resource, shader, archive or program (`.gd`, `.tscn`, `.tres`, `.res`,
   `.gdextension`, `.pck`, `.dll`, `.so`, `.exe`, `.py`, `.zip` and the like), anywhere;
 - it holds a symbolic link, or a file name with characters other than letters, digits, `_`, `-`, `.`;
-- it is too big: more than 512 data files, 16 MiB of data, or 4,096 files and folders in all;
+- it is too big: more than 1,024 data files, 16 MiB of data, or 4,096 files and folders in all;
 - another enabled folder uses the same id (both are refused).
 
 One file is rejected (the rest of the pack still loads) when:
@@ -193,3 +198,87 @@ python3 -I -B tools/mod_lint/scaffold_pack.py --id my_pack --name "My Pack" --ki
 
 `--kind` accepts `wildlife`, `biome`, `theme`, `rules`, or `all`. The generated pack carries a valid `pack.json`,
 starter JSON overrides conforming to `data/packs/registries.json`, and passes `mod_lint.py --strict` out of the box.
+
+## 8. Add content, step by step: the six kinds
+
+Every step is a JSON file in your pack's `data/` folder; no step needs code. The finished pack is
+`tools/mod_lint/examples/heathland_kit/`; copy it and rename. Words a player reads go in the theme's files
+(`data/themes/<theme>/...`); the core rows carry ids, tags and numbers. Run `mod_lint --strict` after each step.
+
+### 8.1 A biome
+
+1. `data/biomes/<id>.json`: a whole biome file; the file name is the id. Start from a game biome
+   (`data/biomes/temperate_meadow.json`) and change `id`, `name`, `tagline`, `placement` (temperature, rainfall,
+   height the biome likes), `palette` (your own colour groups; a group with the same colours as another biome is
+   reported) and `settlement` (walls, roofs, `economy`, `layout_bias`). `settlement.special_buildings` names only
+   types the structure variation matrix maps; `[]` is fine.
+2. `data/biomes/_index.json`: `{ "biomes": [ { "id": "<id>", "name": "...", "family": "temperate", "rollout": "v1",
+   "overlay": false, "layer": "surface" } ] }` (a new row; rows of the index cannot be removed).
+
+Where it shows: the biome registry, New Journey's **Biomes** rules (`biomes.enabled`, `biomes.weights`), and the
+country around the arrival town when the region is on. The world history (the Chronicle) is generated from the
+game's own biomes; your biome is planned into the country by the region planner.
+
+### 8.2 A culture
+
+1. `data/cultures/<id>.json`: a whole culture (start from `hearthfolk.json`): `seeding`, `architecture`,
+   `settlement.layout`, `holidays` (a `core: true` season holiday sets the opening's start day), `names`, `faith`, ...
+2. `data/cultures/_index.json`: a row `{ "id": "<id>", "kind": "people", "playable_origin": true,
+   "default_weight": 1.0, "top_biomes": ["<biome ids it lives in>"], ... }`.
+3. `data/themes/fantasy/cultures/<id>.json`: its words (`culture` = the id, `display` {name, adjective, plural,
+   homeland, language}, `names`, `holidays` text, ...).
+
+Where it shows: the origin list of New Journey's settlement picker, the settlement planner (a hamlet in one of its
+`top_biomes` that the world history does not name takes it), the opening's holiday. Settlements the world history
+founds keep the game's cultures.
+
+### 8.3 A building
+
+1. `data/structures/types/<group>.json`: a type row `{ "id": "<id>", "group": "rural", "role": "storage",
+   "rollout": "M3", "model": "<existing type>", ... }`. `model` names a building type the game can raise
+   (`barn`, `granary`, `cottage`, ...): yours is built as that model under its own id, role and tags.
+2. `data/structures/_index.json`: a `registry` row with the same id, group, role, setting, rollout.
+3. `data/themes/fantasy/structures/types.json`: `{ "types": { "<id>": { "name": "...", "blurb": "..." } } }`.
+4. To have settlements build it: `data/world/settlement_rules.json`, a trade's `work` list
+   (`{ "trades": [ { "id": "grain", "work": ["granary", "<id>"] } ] }`; a list of plain text is replaced whole,
+   so repeat the game's entries).
+
+### 8.4 A quest (an errand)
+
+`data/quests/errands.json`: `{ "errands": [ { "id", "title", "offer", "objective", "done_line", "days",
+"settlement" (optional valley hamlet key), "goal": { "good": "<market good>", "count": n },
+"reward": { "pay": n, "hoard": "<loot hoard id>", "spell": "<spell id>" } } ] }`. `id`, `title`, `objective`,
+`goal` and `reward` are required. The errand is posted on the arrival town's notice board; the player takes it
+into the journal, buys or brings the goods, and hands them in at the board for the reward. Market goods:
+`grain`, `meat_fish`, `timber`, `stone`, `iron`, `tools_weapons`, `cloth`, `luxury`.
+
+### 8.5 An item
+
+1. `data/monsters/loot.json`: `{ "items": { "<id>": { "tags": [...], "value": 3.0, "uses": [...], "doc": "...",
+   "stack": 1, "unique": true } }, "hoards": { "<hoard id>": { "rolls": [1, 1], "table": [ { "item": "<id>",
+   "weight": 1, "count": [1, 1] } ] } } }`. A `unique` item is a single item with its own history; otherwise it is a
+   stack of goods.
+2. `data/themes/fantasy/monsters/items.json`: `{ "items": { "<id>": { "name": "...", "desc": "..." } } }`.
+3. Give it to players: name the hoard in an errand's `reward.hoard`.
+
+### 8.6 A spell
+
+1. `data/magic/spells.json`: a row (start from a game spell of the same form, e.g. `ember_dart`): `id`,
+   `substance`, `school`, `form`, `rank`, `ops` (the matter operations the game already has: `paint`, `add_heat`,
+   ...), `will_cost`, `legality_class`, `act_tag`.
+2. `data/themes/fantasy/magic/spells.json`: `{ "spells": { "<id>": { "name": "...", "flavour": "...",
+   "incantation": "..." } } }`.
+3. Teach it: name it in an errand's `reward.spell`. A player who finished the errand finds it on the spell key's
+   cycle, after the three spells every player has. The game's casting rules (will, rank, cell caps) apply.
+
+## 9. Conflicts, refusals and load order in practice
+
+- Two packs that change the same row: both load, the later one (higher `priority`, then id) wins field by field,
+  `mod_lint` lists the pair under "Conflicts between packs", and the Mod Manager shows the clash. Give your pack a
+  priority that says which one should win.
+- `mod_lint` refuses (exit code not 0): a wrong `pack.json` (format, id, name, version), a folder name that is not
+  the id, any script or program file, a row that loses its id or lacks a required key (for example an errand with
+  no `reward`). An unknown manifest key is a warning, and `--strict` makes every warning fail.
+- The game applies the same rules when it starts and skips what `mod_lint` refuses; nothing in a pack runs.
+- The planted cases are tested in `tools/mod_lint/tests/test_heathland_kit.py`; the whole path, from the Mod Manager
+  to the six kinds in the world, in `game/tests/modkit/test_modkit_pack_e2e.gd`.

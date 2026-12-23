@@ -1803,11 +1803,15 @@ func _blp_talk_hud() -> void:
 	panel.player_id = int(p.person)
 	panel.bind_input(input_binder, local_slot)
 	add_child(panel)
-	panel.choice_selected.connect(func(npc: int, choice: String) -> void: send(&"dialogue_choice", {"npc": npc, "choice": choice}))
+	panel.choice_selected.connect(func(npc: int, choice: String) -> void:
+		if choice.begins_with(FlagonRoom.ASK):
+			_room_choice(choice)
+		else:
+			send(&"dialogue_choice", {"npc": npc, "choice": choice}))
 	bubble.dialogue_response.connect(func(pid: int, resp: Dictionary) -> void:
 		if pid == int(p.person):
 			talk_npc = int(resp.get("npc", talk_npc))
-			panel.show_response(resp))
+			panel.show_response(_with_room(resp)))
 	hud = HudT.new()
 	hud.scene = self
 	add_child(hud)
@@ -1894,7 +1898,7 @@ func _blp_finish() -> void:
 ## Verifies Gallows Hill dark-POI sight-line (respecting content.dark_places) from `from_eye`.
 func dark_poi_sightline_status(from_eye: Vector3 = Vector3.INF) -> Dictionary:
 	var enabled := dark_places_enabled()
-	var eye := from_eye if from_eye != Vector3.INF else (vpos(SPAWN_V) + Vector3(0.0, 1.55, 0.0))
+	var eye := from_eye if from_eye != Vector3.INF else door_eye()
 	var cage_w := vpos(gibbet_cage())
 	var vista_present := gibbet_remains != null and is_instance_valid(gibbet_remains) and gibbet_remains.visible
 	var hill_present := gallows_hill_vista != null and is_instance_valid(gallows_hill_vista) and gallows_hill_vista.visible
@@ -1975,12 +1979,22 @@ func _count_region_materials(lo: Vector3i, hi: Vector3i, mat_names: Array) -> in
 	return n
 
 
+## The eye at the inn door (the threshold the player arrived on, SPAWN_V, in tunnel C in line with the gibbet): where
+## OPENING.md section 4 asks the gallows to be seen from. The arrival spot (bubble.spawn_at, ARRIVE_V) is inside the
+## room and is not the door.
+func door_eye() -> Vector3:
+	return vpos(SPAWN_V) + Vector3(0.0, 1.55, 0.0)
+
+
 func verify_arrival_landmarks(slot: int) -> Dictionary:
 	if arrival_director == null or bubble == null or not bubble.players.has(slot):
 		return {"ok": false}
 	var a: RigActor = bubble.players[slot].actor
 	var spawn_p: Vector3 = bubble.spawn_at
-	var dark_info := dark_poi_sightline_status(spawn_p + Vector3(0.0, 1.55, 0.0))
+	# The gibbet is seen from the inn door (OPENING.md section 4: "visible from the inn door"), not from the arrival
+	# spot: since round ten that spot is inside the room, beside the door, and the front wall stands between it and
+	# the cage, so pillar 4 could never be verified (session P). The MatterSim props are still measured from the spawn.
+	var dark_info := dark_poi_sightline_status(door_eye())
 	var props_dict := matter_prop_distances(spawn_p)
 	var props_arr: Array = []
 	for pid: String in ["hearth", "well", "thatch"]:
@@ -2455,6 +2469,8 @@ func quicksave(label: String = "Sunken Flagon Quicksave", force: bool = true) ->
 	var keeper: Node = FlagonDoor.launcher_of(self) if is_interior() else null
 	if keeper != null and keeper.has_method(&"save_journey_from_interior"):
 		last_quicksave_result = keeper.call(&"save_journey_from_interior")
+		if bool(last_quicksave_result.get("ok", false)):
+			_unsaved_s = 0.0
 		_save_room()
 		if hud != null:
 			if bool(last_quicksave_result.get("ok", false)):
@@ -2470,6 +2486,7 @@ func quicksave(label: String = "Sunken Flagon Quicksave", force: bool = true) ->
 	var res := autosave_manager.save_quicksave(game_session, label, {"force": force})
 	last_quicksave_result = res
 	if bool(res.get("ok", false)) and bool(res.get("saved", false)):
+		_unsaved_s = 0.0
 		if hud != null:
 			hud.add_caption("Evening saved.", "ui")
 		if sound_bank != null:
@@ -2688,9 +2705,23 @@ func _apply_prefs() -> void:
 
 # ------------------------------------------------------------------ input (presentation -> commands)
 
+## Leaving asks (LeaveQuestion): play in this room since the last save, and in the valley waiting at the door.
+var _unsaved_s := 0.0
+
+func unsaved_play_s() -> float:
+	var keeper: Node = FlagonDoor.launcher_of(self) if is_interior() else null
+	var v: Variant = keeper.get(&"_parked_valley") if keeper != null else null
+	return _unsaved_s + (float((v as Object).call(&"unsaved_play_s")) if v is LivingValley and is_instance_valid(v) else 0.0)
+
+
+func save_before_leaving() -> Dictionary:
+	return quicksave()
+
+
 func _process(delta: float) -> void:
 	if pc == null:
 		return
+	_unsaved_s += delta
 	OrientationInteriorCard.tick(self)  # prod-quest: the orientation's current step on this interior's card
 	var a := pc.actor
 	var talking: bool = panel != null and bool(panel.visible)
@@ -3243,7 +3274,37 @@ func rebase_interior_purse(jp: Dictionary) -> void:
 
 
 ## Walks back out through the door into the valley (deferred: the launcher frees this scene).
-func action_leave_interior() -> Dictionary:
+## Marta's word about the room (FlagonRoom), for one who came in by the valley's door: elsewhere there is no night to sell.
+var _marta_resp: Dictionary = {}
+
+func _with_room(resp: Dictionary) -> Dictionary:
+	if bool(resp.get("closed", false)) or not is_interior() or int(resp.get("npc", 0)) != int(bubble.store.person_by_key(&"marta")):
+		return resp
+	_marta_resp = resp
+	var out := resp.duplicate(false)
+	out["menu"] = FlagonRoom.with_row(resp.get("menu", []))
+	return out
+
+
+func _room_choice(choice: String) -> void:
+	var launcher := FlagonDoor.launcher_of(self)
+	if _marta_resp.is_empty() or launcher == null:
+		return
+	if choice == FlagonRoom.TAKE:
+		action_leave_interior(true)
+		return
+	var v: Variant = launcher.get(&"_parked_valley")
+	var vs: ValleySession = (v as LivingValley).session if v is LivingValley and is_instance_valid(v) else null
+	var sf: ValleySurfaces = vs.surfaces if vs != null else null
+	var jp := InnJourneyPurse.find(self)
+	var minute := int((launcher.get(&"active_interior") as Dictionary).get("minute", 1080)) + interior_elapsed_minutes()
+	panel.show_response(FlagonRoom.answer(_marta_resp, choice, _marta_resp.get("menu", []), sf.room_rate(FlagonRoom.INN_ID) if sf != null else ValleySurfaces.INN_ROOM_RATE,
+		int(jp.readings()["authority"]) if jp != null and jp.is_active() else (sf.coin_of(local_slot) if sf != null else 0), FlagonRoom.wake_at(minute),
+		FlagonRoom.refusal(vs, local_slot, minute)))
+
+
+## `to_room`: he has taken Marta's room: the way out leads through the night (RealmLauncher.leave_interior).
+func action_leave_interior(to_room: bool = false) -> Dictionary:
 	if not is_interior():
 		return {"ok": false, "reason": "not_an_interior"}
 	var launcher := FlagonDoor.launcher_of(self)
@@ -3252,12 +3313,39 @@ func action_leave_interior() -> Dictionary:
 	if panel != null and panel.visible:
 		panel.close()
 	launcher.call_deferred(&"leave_interior_veiled" if launcher.has_method(&"leave_interior_veiled") else &"leave_interior",
-		{"slot": local_slot, "interior_elapsed_min": interior_elapsed_minutes()})  # P1 perf: behind the loading card
+		{"slot": local_slot, "interior_elapsed_min": interior_elapsed_minutes(), "to_room": to_room})  # P1 perf: behind the loading card
 	return {"ok": true, "deferred": true, "elapsed_min": interior_elapsed_minutes()}
+
+
+## The save and load keys while a talk, a page or a game of the room is open (LivingValley has the same).
+func _quick_key_over_a_page(event: InputEvent) -> bool:
+	var saves := InputMap.has_action(&"quick_save") and event.is_action_pressed(&"quick_save")
+	var loads := InputMap.has_action(&"quick_load") and event.is_action_pressed(&"quick_load")
+	if not (saves or loads) or (menu != null and menu.visible) or (world_hud != null and world_hud.is_dev_console_open()):
+		return false
+	if not ((panel != null and panel.visible) or is_inn_activity_open() or is_inn_tales_gear_open() or (world_hud != null and world_hud.is_screens_open())):
+		return false
+	var said := ""
+	if saves:
+		said = "Journey saved." if bool(quicksave().get("ok", false)) else "The journey could not be saved here. Step outside and try again."
+	else:
+		var caps := preload("res://ui/kit/ui_keycap.gd")
+		said = "Close this first. Then %s takes you back to your last quick save." % caps.action_text(&"quick_load", caps.pad_connected())
+	if _over_page == null:
+		_over_page = OverPageLine.new()
+		add_child(_over_page)
+	_over_page.say(said, world_hud.text_scale if world_hud != null else 1.0)
+	get_viewport().set_input_as_handled()
+	return true
+
+
+var _over_page: OverPageLine = null
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if pc == null:
+		return
+	if _quick_key_over_a_page(event):
 		return
 	if is_inn_activity_open():
 		var close_act := event.is_action_pressed(&"pause") \

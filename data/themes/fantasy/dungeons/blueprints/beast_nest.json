@@ -1,0 +1,2932 @@
+{
+ "format": "realm-dungeon-blueprints",
+ "schema_version": 1,
+ "kind": "beast_nest",
+ "props": {
+  "nest_scrape": {
+   "size": [
+    3.0,
+    2.0,
+    0.3
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "nest_scent_post": {
+   "size": [
+    0.8,
+    0.8,
+    1.6
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false
+  },
+  "nest_drag_marks": {
+   "size": [
+    1.0,
+    5.0,
+    0.0
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "nest_snare_line": {
+   "size": [
+    3.0,
+    0.2,
+    0.4
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false
+  }
+ },
+ "programme": {
+  "built_for": "a pack's own digging under a bank of roots, widened litter by litter, the kills dragged in along one trail",
+  "rooms": [
+   {
+    "purpose": "scratched_hole",
+    "count": [
+     1,
+     1
+    ],
+    "zone": "entry",
+    "roles": [
+     "entrance"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "sleeping_hollow",
+    "count": [
+     1,
+     3
+    ],
+    "zone": "any",
+    "roles": [
+     "room"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "gnawed_bone_cave",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "any",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "scent_post",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "drag_trail",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "any",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "puddle_cave",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "cub_den",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "any",
+    "roles": [
+     "side"
+    ]
+   },
+   {
+    "purpose": "dead_travellers_kit",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "deep",
+    "roles": [
+     "reward"
+    ]
+   },
+   {
+    "purpose": "poachers_camp",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "key",
+     "room"
+    ]
+   },
+   {
+    "purpose": "root_choke",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "lever"
+    ]
+   },
+   {
+    "purpose": "alpha_den",
+    "count": [
+     1,
+     1
+    ],
+    "zone": "deep",
+    "roles": [
+     "boss"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "old_sett",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "secret"
+    ]
+   },
+   {
+    "purpose": "bank_climb",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "stair_up",
+     "stair_down"
+    ]
+   },
+   {
+    "purpose": "root_drop",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "stair_up",
+     "stair_down"
+    ]
+   },
+   {
+    "purpose": "killing_ring",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "set_piece"
+    ]
+   }
+  ],
+  "near": [
+   [
+    "cub_den",
+    "sleeping_hollow"
+   ],
+   [
+    "gnawed_bone_cave",
+    "drag_trail"
+   ],
+   [
+    "poachers_camp",
+    "root_choke"
+   ]
+  ],
+  "far": [
+   [
+    "alpha_den",
+    "scratched_hole"
+   ],
+   [
+    "poachers_camp",
+    "alpha_den"
+   ]
+  ],
+  "reuse": {
+   "beasts": {
+    "sleeping_hollow": "web_cave",
+    "cub_den": "web_nest"
+   }
+  }
+ },
+ "blueprints": [
+  {
+   "id": "nest_scratched_hole",
+   "kinds": [
+    "beast_nest"
+   ],
+   "purposes": [
+    "scratched_hole"
+   ],
+   "roles": [
+    "entrance"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "root_mass",
+     "at": "wall",
+     "min_side": 11.5
+    },
+    {
+     "prop": "bone_pile",
+     "at": "wall",
+     "min_side": 10.5
+    },
+    {
+     "prop": "nest_drag_marks",
+     "at": [
+      0.5,
+      0.5
+     ]
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "paw_prints"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "nest_scrape"
+     ],
+     "add": [
+      {
+       "prop": "root_mass",
+       "at": "wall",
+       "min_side": 11.5
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "nest_scrape"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "nest_scrape",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "wild_pack": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "nest_scrape",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "web_mass",
+        "at": "wall"
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "root_mass",
+       "at": "wall",
+       "min_side": 11.5
+      }
+     ]
+    }
+   ],
+   "doc": "A hole scratched under the roots, the earth packed hard by paws, hair caught on every root."
+  },
+  {
+   "id": "nest_sleeping_hollow",
+   "kinds": [
+    "beast_nest"
+   ],
+   "purposes": [
+    "sleeping_hollow"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "root_mass",
+     "at": "wall",
+     "min_side": 11.5
+    },
+    {
+     "prop": "bone_pile",
+     "at": "wall",
+     "min_side": 10.5
+    },
+    {
+     "prop": "nest_scrape",
+     "at": [
+      0.3,
+      0.3
+     ]
+    },
+    {
+     "prop": "nest_scrape",
+     "at": [
+      0.7,
+      0.6
+     ]
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "shed_hair"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "nest_scrape"
+     ],
+     "add": [
+      {
+       "prop": "root_mass",
+       "at": "wall",
+       "min_side": 11.5
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "nest_scrape"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "nest_scrape",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "wild_pack": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "nest_scrape",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "web_mass",
+        "at": "wall"
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "root_mass",
+       "at": "wall",
+       "min_side": 11.5
+      }
+     ]
+    }
+   ],
+   "doc": "The hollow where the pack sleeps in a heap: scrapes in the earth, warm still."
+  },
+  {
+   "id": "nest_gnawing_hollow",
+   "kinds": [
+    "beast_nest"
+   ],
+   "purposes": [
+    "gnawed_bone_cave"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "bone_pile",
+     "at": "wall",
+     "min_side": 10.5
+    },
+    {
+     "prop": "bone_pile",
+     "at": "wall",
+     "min_side": 10.5
+    },
+    {
+     "prop": "bone_midden",
+     "at": "wall",
+     "min_side": 12.0
+    },
+    {
+     "prop": "bones_named",
+     "at": [
+      0.4,
+      0.3
+     ]
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "dog_collar"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "nest_scrape"
+     ],
+     "add": [
+      {
+       "prop": "root_mass",
+       "at": "wall",
+       "min_side": 11.5
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "nest_scrape"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "nest_scrape",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "wild_pack": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "nest_scrape",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "web_mass",
+        "at": "wall"
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "root_mass",
+       "at": "wall",
+       "min_side": 11.5
+      }
+     ]
+    }
+   ],
+   "doc": "Bones cracked for the marrow and dropped where they were finished, a collar among them."
+  },
+  {
+   "id": "nest_scent_post",
+   "kinds": [
+    "beast_nest"
+   ],
+   "purposes": [
+    "scent_post"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "nest_scent_post",
+     "at": "wall",
+     "min_side": 10.0
+    },
+    {
+     "prop": "root_mass",
+     "at": "wall",
+     "min_side": 11.5
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "gouge_height"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "nest_scrape"
+     ],
+     "add": [
+      {
+       "prop": "root_mass",
+       "at": "wall",
+       "min_side": 11.5
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "nest_scrape"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "nest_scrape",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "wild_pack": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "nest_scrape",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "web_mass",
+        "at": "wall"
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "root_mass",
+       "at": "wall",
+       "min_side": 11.5
+      }
+     ]
+    }
+   ],
+   "doc": "A root post the pack marks: rubbed bare, reeking, gouged at the height of a big dog's shoulder."
+  },
+  {
+   "id": "nest_drag_trail",
+   "kinds": [
+    "beast_nest"
+   ],
+   "purposes": [
+    "drag_trail"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "root_mass",
+     "at": "wall",
+     "min_side": 11.5
+    },
+    {
+     "prop": "nest_drag_marks",
+     "at": [
+      0.5,
+      0.5
+     ]
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "wool_tufts"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "nest_scrape"
+     ],
+     "add": [
+      {
+       "prop": "root_mass",
+       "at": "wall",
+       "min_side": 11.5
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "nest_scrape"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "nest_scrape",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "wild_pack": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "nest_scrape",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "web_mass",
+        "at": "wall"
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "root_mass",
+       "at": "wall",
+       "min_side": 11.5
+      }
+     ]
+    }
+   ],
+   "doc": "The trail the kills come in by, worn into a groove, wool and hide caught on the stones."
+  },
+  {
+   "id": "nest_puddle_cave",
+   "kinds": [
+    "beast_nest"
+   ],
+   "purposes": [
+    "puddle_cave"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "root_mass",
+     "at": "wall",
+     "min_side": 11.5
+    },
+    {
+     "prop": "boulder",
+     "at": "wall",
+     "min_side": 12.0
+    },
+    {
+     "prop": "pool",
+     "at": [
+      0.5,
+      0.4
+     ]
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "prints_in_mud"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "nest_scrape"
+     ],
+     "add": [
+      {
+       "prop": "root_mass",
+       "at": "wall",
+       "min_side": 11.5
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "nest_scrape"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "nest_scrape",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "wild_pack": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "nest_scrape",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "web_mass",
+        "at": "wall"
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "root_mass",
+       "at": "wall",
+       "min_side": 11.5
+      }
+     ]
+    }
+   ],
+   "doc": "A low cave where seep water pools; the pack drinks here and the prints in the mud tell how many."
+  },
+  {
+   "id": "nest_cub_den",
+   "kinds": [
+    "beast_nest"
+   ],
+   "purposes": [
+    "cub_den"
+   ],
+   "roles": [
+    "side"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     10
+    ],
+    "d": [
+     6,
+     10
+    ],
+    "h": [
+     3.0,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "bone_pile",
+     "at": "wall"
+    },
+    {
+     "prop": "nest_scrape",
+     "at": [
+      0.5,
+      0.4
+     ]
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "chewed_boots"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "cub_prints"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "nest_scrape"
+     ],
+     "add": [
+      {
+       "prop": "root_mass",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "nest_scrape"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "nest_scrape",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "wild_pack": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "nest_scrape",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "web_mass",
+        "at": "wall"
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "root_mass",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "The cubs' den, too small for a grown beast, scattered with chewed boots."
+  },
+  {
+   "id": "nest_dead_travellers_kit",
+   "kinds": [
+    "beast_nest"
+   ],
+   "purposes": [
+    "dead_travellers_kit"
+   ],
+   "roles": [
+    "reward"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     10
+    ],
+    "d": [
+     6,
+     10
+    ],
+    "h": [
+     3.0,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "sack_pile",
+     "at": "wall"
+    },
+    {
+     "prop": "bone_pile",
+     "at": "wall"
+    },
+    {
+     "prop": "bones_named",
+     "at": [
+      0.5,
+      0.4
+     ]
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "travellers_pack"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "travel_pass"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "nest_scrape"
+     ],
+     "add": [
+      {
+       "prop": "root_mass",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "nest_scrape"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "nest_scrape",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "wild_pack": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "nest_scrape",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "web_mass",
+        "at": "wall"
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "root_mass",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "Where the pack dragged a traveller and left what it could not eat: a pack, a purse, a walking staff."
+  },
+  {
+   "id": "nest_poachers_camp",
+   "kinds": [
+    "beast_nest"
+   ],
+   "purposes": [
+    "poachers_camp"
+   ],
+   "roles": [
+    "key",
+    "room"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     10
+    ],
+    "d": [
+     6,
+     10
+    ],
+    "h": [
+     3.0,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "bedroll",
+     "at": "wall"
+    },
+    {
+     "prop": "campfire",
+     "at": "wall"
+    },
+    {
+     "prop": "nest_snare_line",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "key"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "poachers_tally"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "nest_scrape"
+     ],
+     "add": [
+      {
+       "prop": "root_mass",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "nest_scrape"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "nest_scrape",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "wild_pack": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "nest_scrape",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "web_mass",
+        "at": "wall"
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "root_mass",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "A poachers' camp dug in at the side, snares laid out to dry, their key and their luck both run out."
+  },
+  {
+   "id": "nest_root_choke",
+   "kinds": [
+    "beast_nest"
+   ],
+   "purposes": [
+    "root_choke"
+   ],
+   "roles": [
+    "lever"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     10
+    ],
+    "d": [
+     6,
+     10
+    ],
+    "h": [
+     3.0,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "root_mass",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "wedge_stone"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "nest_scrape"
+     ],
+     "add": [
+      {
+       "prop": "root_mass",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "nest_scrape"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "nest_scrape",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "wild_pack": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "nest_scrape",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "web_mass",
+        "at": "wall"
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "root_mass",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "A choke of roots over a crawl; one great root wedged with a stone holds the rest up."
+  },
+  {
+   "id": "nest_alpha_den",
+   "kinds": [
+    "beast_nest"
+   ],
+   "purposes": [
+    "alpha_den"
+   ],
+   "roles": [
+    "boss"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     13,
+     18
+    ],
+    "d": [
+     13,
+     18
+    ],
+    "h": [
+     4.5,
+     6.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 4.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "bone_midden",
+     "at": "wall",
+     "min_side": 16.0
+    },
+    {
+     "prop": "root_mass",
+     "at": "wall",
+     "min_side": 15.5
+    },
+    {
+     "prop": "bone_pile",
+     "at": "wall",
+     "min_side": 14.5
+    },
+    {
+     "prop": "nest_scrape",
+     "at": [
+      0.5,
+      0.2
+     ]
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "trophy"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "old_spear_wound"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "nest_scrape"
+     ],
+     "add": [
+      {
+       "prop": "root_mass",
+       "at": "wall",
+       "min_side": 15.5
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "nest_scrape"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "nest_scrape",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "wild_pack": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 14.5
+       },
+       {
+        "prop": "nest_scrape",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "web_mass",
+        "at": "wall"
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 14.5
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "root_mass",
+       "at": "wall",
+       "min_side": 15.5
+      }
+     ]
+    }
+   ],
+   "doc": "The alpha's den: the biggest hollow, the best bones, and the beast that leads the pack, waiting."
+  },
+  {
+   "id": "nest_old_sett",
+   "kinds": [
+    "beast_nest"
+   ],
+   "purposes": [
+    "old_sett"
+   ],
+   "roles": [
+    "secret"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     8,
+     12
+    ],
+    "d": [
+     8,
+     12
+    ],
+    "h": [
+     3.0,
+     4.5
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "root_mass",
+     "at": "wall"
+    },
+    {
+     "prop": "chest",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "shiny_hoard"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "badger_runs"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "nest_scrape"
+     ],
+     "add": [
+      {
+       "prop": "root_mass",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "nest_scrape"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "nest_scrape",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "wild_pack": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "nest_scrape",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "web_mass",
+        "at": "wall"
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "root_mass",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "An older sett the pack broke into and never used: dry, cramped, and a badger's hoard of shiny things."
+  },
+  {
+   "id": "nest_bank_climb",
+   "kinds": [
+    "beast_nest"
+   ],
+   "purposes": [
+    "bank_climb",
+    "root_drop"
+   ],
+   "roles": [
+    "stair_up",
+    "stair_down"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "root_mass",
+     "at": "wall",
+     "min_side": 11.5
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "claw_holds"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "nest_scrape"
+     ],
+     "add": [
+      {
+       "prop": "root_mass",
+       "at": "wall",
+       "min_side": 11.5
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "nest_scrape"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "nest_scrape",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "wild_pack": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "nest_scrape",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "web_mass",
+        "at": "wall"
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "root_mass",
+       "at": "wall",
+       "min_side": 11.5
+      }
+     ]
+    }
+   ],
+   "doc": "A climb through roots and packed earth between the nest's levels, claw-holds worn into the bank."
+  },
+  {
+   "id": "nest_killing_ring",
+   "kinds": [
+    "beast_nest"
+   ],
+   "purposes": [
+    "killing_ring"
+   ],
+   "roles": [
+    "set_piece"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     16
+    ],
+    "d": [
+     9,
+     16
+    ],
+    "h": [
+     4.0,
+     6.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "bone_pile",
+     "at": "wall",
+     "min_side": 10.5
+    },
+    {
+     "prop": "bone_pile",
+     "at": "wall",
+     "min_side": 10.5
+    },
+    {
+     "prop": "bone_midden",
+     "at": "wall",
+     "min_side": 12.0
+    },
+    {
+     "prop": "nest_scrape",
+     "at": [
+      0.5,
+      0.5
+     ]
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "training_bones"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "nest_scrape"
+     ],
+     "add": [
+      {
+       "prop": "root_mass",
+       "at": "wall",
+       "min_side": 11.5
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "nest_scrape"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "nest_scrape",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "wild_pack": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "nest_scrape",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "web_mass",
+        "at": "wall"
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "root_mass",
+       "at": "wall",
+       "min_side": 11.5
+      }
+     ]
+    }
+   ],
+   "doc": "A ring of trampled earth where the pack teaches its young to kill, the bones of the lessons round its rim."
+  }
+ ]
+}

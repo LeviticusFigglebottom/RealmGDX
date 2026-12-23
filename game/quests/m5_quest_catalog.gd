@@ -298,7 +298,7 @@ const FALLBACK_BEAT_PROSE := {
 	"sympathetic_target.hook": "Smoke rises above the trees near #place#, and the watch warns that raiders are watching the road.",
 	"cursed_item.choice": "You weigh what to do with the blighted keepsake: hand it over as promised, seek a shrine to lift the hex, keep its strange power, or bury it deep.",
 	"doesnt_want_found.choice": "Now that you have found #subject#, the choice is yours: bring them home against their will, carry back the plain truth, tell a kind lie, or mend the rift.",
-	"double_hire.hire_A": "#subject0# draws you aside in #place# and presses silver into your palm to tip the quarrel their way.",
+	"double_hire.hire_A": "#subject0# draws you aside in #place# and presses coppers into your palm to tip the quarrel their way.",
 	"hidden_culprit.choice": "With the hoarded stores uncovered in #place#, you must decide whether to expose the culprit to the #official#, throw the barn open to the crowd, demand hush money, or put the storehouse to the torch.",
 	"ticking_hostage.exchange": "At the appointed meeting ground outside #place#, you can pay the ransom, draw steel, or gamble on a clever ruse.",
 	"rival_adventurer.outcome": "Either #rival# beats you to the prize and boasts of it in every tavern of #place#, or you finish first and settle the score between you.",
@@ -458,8 +458,6 @@ func load_all(base_data_dir := "", theme_name := "") -> bool:
 	loaded = false
 	var root_dir := base_data_dir if base_data_dir != "" else _DataRoot.dir()
 	var qdir := root_dir.path_join("quests")
-	var tdir := root_dir.path_join(_ThemeData.resolve_rel("quests", root_dir) if theme_name == "" \
-		else _ThemeData.rel("quests", theme_name))
 
 	var sit_raw := _load_json(qdir.path_join("situation_kinds.json"))
 	var st_raw := _load_json(qdir.path_join("story_templates.json"))
@@ -473,10 +471,10 @@ func load_all(base_data_dir := "", theme_name := "") -> bool:
 	director_rules = _load_json(qdir.path_join("director.json"))
 	var schema_raw := _load_json(root_dir.path_join("config").path_join("schema.json"))
 
-	text_kinds = _load_json(tdir.path_join("text_kinds.json"))
-	nouns = _load_json(tdir.path_join("nouns.json"))
-	var tt_raw := _load_json(tdir.path_join("text_templates.json"))
-	var tc_raw := _load_json(tdir.path_join("text_consequences.json"))
+	text_kinds = _theme_quest_doc(root_dir, theme_name, "text_kinds.json")
+	nouns = _theme_quest_doc(root_dir, theme_name, "nouns.json")
+	var tt_raw := _theme_quest_doc(root_dir, theme_name, "text_templates.json")
+	var tc_raw := _theme_quest_doc(root_dir, theme_name, "text_consequences.json")
 
 	situation_kinds.clear()
 	situation_kind_order.clear()
@@ -998,3 +996,13 @@ static func _scan_surface_field(field_name: String, text: String, token_leaks: A
 	var dleaks := find_dev_doc_leaks(text)
 	for dl: String in dleaks:
 		doc_leaks.append("%s:%s" % [field_name, dl])
+
+
+## One theme quest document, resolved per file (ThemeData): the active theme's copy when it ships one (merged onto
+## the default theme's when it is an `over_default` layer), else the default theme's. `theme_name` reads that theme.
+func _theme_quest_doc(root_dir: String, theme_name: String, file: String) -> Dictionary:
+	var sub := "quests/" + file
+	if theme_name != "":
+		return _load_json(root_dir.path_join(_ThemeData.rel(sub, theme_name)))
+	var doc: Variant = _ThemeData.over_default(_load_json(root_dir.path_join(_ThemeData.resolve_rel(sub, root_dir))), sub, root_dir)
+	return doc if doc is Dictionary else {}

@@ -1,0 +1,531 @@
+{
+ "id": "barracks",
+ "doc": "The town watch and its garrison: a sergeant who runs the drill yard, a quartermaster who sells off surplus kit, and a mess that feeds anyone who will march.",
+ "types": [
+  "barracks",
+  "watch_house",
+  "fortified_manor",
+  "stone_keep",
+  "citadel",
+  "river_fort"
+ ],
+ "frontage": true,
+ "districts": [
+  "garrison",
+  "noble"
+ ],
+ "tier_min": "town",
+ "needs": {},
+ "why": "{town} keeps a paid watch and a garrison, and they need somewhere to sleep.",
+ "words": {
+  "noun": "barracks",
+  "verb": "Enter",
+  "names": [
+   "The {town} Watch House",
+   "{owner}'s Barracks",
+   "The Drill Yard",
+   "The Spear and Shield",
+   "The Garrison of {town}"
+  ],
+  "greet": [
+   "\"Halt. State your business. Quartermaster's to the left, drill yard straight on.\"",
+   "\"Here to enlist or here to buy? Either way, wipe your boots.\"",
+   "\"Sergeant's in a mood. Don't stand in a line he can see.\""
+  ],
+  "crisis": {
+   "siege": "\"Every man to the walls! Surplus? There is no surplus. Out of the way!\"",
+   "fire": "\"Bucket chains from the yard to the well. Grab a bucket or get clear.\"",
+   "plague": "\"Half the garrison's down with it. The drill yard's a sick ward now.\"",
+   "famine": "\"Rations cut by a third. The lads are sharpening more than their spears.\"",
+   "war": "\"The lord's recruiting! A silver on signing and three meals a day. Step up!\"",
+   "unrest": "\"Curfew at dusk, by the lord's order. We're patrolling in fours tonight.\""
+  }
+ },
+ "staff": [
+  {
+   "role": "quartermaster",
+   "shift": "day",
+   "n": 1
+  },
+  {
+   "role": "sergeant",
+   "shift": "day",
+   "n": 1
+  },
+  {
+   "role": "watchman",
+   "shift": "day",
+   "n": [
+    3,
+    6
+   ]
+  },
+  {
+   "role": "watchman",
+   "shift": "night",
+   "n": [
+    2,
+    4
+   ]
+  },
+  {
+   "role": "mess cook",
+   "shift": "day",
+   "n": 1
+  }
+ ],
+ "hours": {
+  "open": 6,
+  "close": 20
+ },
+ "stock": [
+  {
+   "id": "mess_stew",
+   "words": "a mess-tin of barracks stew",
+   "price": 3,
+   "qty": [
+    8,
+    20
+   ],
+   "use": {
+    "eat": {
+     "nutrition": 45.0,
+     "buff": {
+      "id": "mess_fed",
+      "label": "Fed like a soldier",
+      "hours": 6,
+      "stamina": 0.08
+     }
+    }
+   }
+  },
+  {
+   "id": "surplus_spear",
+   "words": "a surplus spear, slightly bent",
+   "price": 30,
+   "qty": [
+    1,
+    4
+   ],
+   "use": {
+    "good": [
+     "tools_weapons",
+     1
+    ]
+   }
+  },
+  {
+   "id": "padded_jack",
+   "words": "a padded jack from the stores",
+   "price": 22,
+   "qty": [
+    1,
+    4
+   ],
+   "use": {
+    "good": [
+     "cloth",
+     1
+    ],
+    "buff": {
+     "id": "padded",
+     "label": "A padded jack",
+     "hours": 24
+    }
+   }
+  },
+  {
+   "id": "whetstone",
+   "words": "a regulation whetstone",
+   "price": 4,
+   "qty": [
+    3,
+    10
+   ],
+   "use": {
+    "keep": "whetstone"
+   }
+  },
+  {
+   "id": "iron_rations",
+   "words": "a bag of iron rations",
+   "price": 7,
+   "qty": [
+    4,
+    12
+   ],
+   "use": {
+    "eat": {
+     "nutrition": 30.0
+    }
+   }
+  }
+ ],
+ "buys": [
+  "iron",
+  "tools_weapons",
+  "cloth",
+  "grain",
+  "meat_fish"
+ ],
+ "buy_bp": 9000,
+ "till": [
+  150,
+  320,
+  600,
+  1000
+ ],
+ "acts": [
+  {
+   "id": "drill",
+   "label": "Enlist for a day's drill",
+   "hint": "March, wheel, present spears, run the wall twice. Hard work, a day's pay, and legs like iron for a while.",
+   "once_per_day": true,
+   "effects": [
+    {
+     "coin": 9
+    },
+    {
+     "tire": 240.0
+    },
+    {
+     "buff": {
+      "id": "drilled",
+      "label": "Drilled and fit",
+      "hours": 12
+     }
+    },
+    {
+     "friend": 3
+    }
+   ],
+   "text": "\"Left! Left! You call that a left?\" By sunset you can barely stand. Nine copper and a nod from the sergeant."
+  },
+  {
+   "id": "arm_wrestle",
+   "label": "Arm-wrestle the sergeant (4 copper stake)",
+   "hint": "Sergeant Grell has not lost in nine years. The whole mess hall will be watching.",
+   "cost": 4,
+   "once_per_day": true,
+   "chance": {
+    "p": 0.3,
+    "friend_bp": 20,
+    "busy_bp": 500,
+    "win": [
+     {
+      "coin": 15
+     },
+     {
+      "fame": 4
+     },
+     {
+      "friend": 2
+     },
+     {
+      "toast": "The mess hall roars."
+     }
+    ],
+    "lose": [
+     {
+      "tire": 30.0
+     },
+     {
+      "friend": 1
+     }
+    ],
+    "win_text": "The table creaks, the sergeant's knuckles hit the wood, and the mess goes silent. Then it erupts.",
+    "lose_text": "\"Good try.\" Your knuckles hit the wood. The sergeant buys you a drink anyway."
+   }
+  },
+  {
+   "id": "sparring",
+   "label": "Spar a bout with the watch's best (blunted blades)",
+   "hint": "A ring of chalk, wooden swords, a bet among the onlookers. Bruises either way.",
+   "once_per_day": true,
+   "chance": {
+    "p": 0.4,
+    "friend_bp": 15,
+    "win": [
+     {
+      "fame": 3
+     },
+     {
+      "coin": 5
+     },
+     {
+      "tire": 40.0
+     }
+    ],
+    "lose": [
+     {
+      "tire": 60.0
+     },
+     {
+      "friend": 1
+     }
+    ],
+    "win_text": "A feint, a step, a tap on the helm. The watchmen pay their bets to you, grumbling.",
+    "lose_text": "Flat on your back in the chalk. The watch's best offers a hand up and a grin."
+   }
+  }
+ ],
+ "thief": {
+  "id": "lift_from_stores",
+  "label": "Lift something from the quartermaster's stores",
+  "hint": "Stealing from soldiers. Bold. Easier when the yard is busy with drill.",
+  "chance": {
+   "p": 0.35,
+   "friend_bp": 0,
+   "busy_bp": 2000,
+   "win": [
+    {
+     "steal": 1
+    }
+   ],
+   "lose": [
+    {
+     "friend": -50
+    },
+    {
+     "law": "Theft"
+    },
+    {
+     "fame": -4
+    }
+   ],
+   "win_text": "Under your cloak and out past the gate guard, who is yawning.",
+   "lose_text": "Six spears point at you at once. \"Put. It. Down.\""
+  }
+ },
+ "lord": {
+  "id": "call_out_watch",
+  "label": "Call out the watch and review the garrison",
+  "hint": "Your right as lord: the whole watch turned out in the yard, and its pay chest opened for your audit.",
+  "rank_min": 3,
+  "once_per_day": true,
+  "effects": [
+   {
+    "till_take": 0.15
+   },
+   {
+    "fame": 3
+   },
+   {
+    "standing": "Recruit"
+   },
+   {
+    "friend": -2
+   }
+  ],
+  "text": "The watch stands to in the yard. You walk the line, find the pay chest a little heavy, and lighten it."
+ },
+ "friend": {
+  "id": "quartermasters_pick",
+  "label": "Ask the quartermaster for something from the back",
+  "hint": "Only for friends: the good kit that never makes it onto the surplus list.",
+  "min_friend": 50,
+  "once_per_day": true,
+  "effects": [
+   {
+    "good": [
+     "tools_weapons",
+     1
+    ]
+   },
+   {
+    "debt": 20
+   }
+  ],
+  "text": "\"This one's straight and sharp. Pay me when you've used it.\""
+ },
+ "wealth": [
+  {
+   "price_bp": 10000,
+   "stock_bp": 6000,
+   "drop": [
+    "padded_jack"
+   ]
+  },
+  {
+   "price_bp": 10000,
+   "stock_bp": 10000
+  },
+  {
+   "price_bp": 11000,
+   "stock_bp": 12000,
+   "add": [
+    {
+     "id": "mail_shirt",
+     "words": "a surplus mail shirt, rusty at the hem",
+     "price": 70,
+     "qty": [
+      1,
+      2
+     ],
+     "use": {
+      "good": [
+       "tools_weapons",
+       1
+      ],
+      "buff": {
+       "id": "mailed",
+       "label": "A mail shirt",
+       "hours": 48
+      }
+     }
+    }
+   ]
+  },
+  {
+   "price_bp": 12500,
+   "stock_bp": 14000,
+   "add": [
+    {
+     "id": "mail_shirt",
+     "words": "a surplus mail shirt, rusty at the hem",
+     "price": 70,
+     "qty": [
+      1,
+      3
+     ],
+     "use": {
+      "good": [
+       "tools_weapons",
+       1
+      ],
+      "buff": {
+       "id": "mailed",
+       "label": "A mail shirt",
+       "hours": 48
+      }
+     }
+    },
+    {
+     "id": "officers_brandy",
+     "words": "a nip of the officers' brandy",
+     "price": 9,
+     "qty": [
+      2,
+      5
+     ],
+     "use": {
+      "drink": 20.0
+     }
+    }
+   ]
+  }
+ ],
+ "culture": {
+  "norse": {
+   "words": {
+    "greet": [
+     "\"The huscarls eat first. You can wait or you can arm-wrestle Bjorn for it.\""
+    ]
+   },
+   "add": [
+    {
+     "id": "bearded_axe",
+     "words": "a bearded axe from the hall's rack",
+     "price": 34,
+     "qty": [
+      1,
+      3
+     ],
+     "use": {
+      "good": [
+       "tools_weapons",
+       1
+      ]
+     }
+    }
+   ],
+   "drop": [
+    "surplus_spear"
+   ]
+  },
+  "latin": {
+   "price_bp": 9500,
+   "stock_bp": 12000,
+   "words": {
+    "greet": [
+     "\"Castra rules: helmets on, voices down, latrines downhill.\"",
+     "\"The optio runs the drill. Fall in or fall out.\""
+    ]
+   }
+  },
+  "steppe_riders": {
+   "words": {
+    "greet": [
+     "\"No marching here. We ride. Can you ride?\""
+    ]
+   },
+   "add": [
+    {
+     "id": "horn_bow_string",
+     "words": "a spare horn-bow string",
+     "price": 6,
+     "qty": [
+      2,
+      6
+     ],
+     "use": {
+      "keep": "bowstring"
+     }
+    }
+   ]
+  },
+  "imperial": {
+   "price_bp": 9500,
+   "words": {
+    "greet": [
+     "\"Imperial garrison. Papers on entry, salute on exit.\""
+    ]
+   }
+  }
+ },
+ "crisis": {
+  "siege": {
+   "price_bp": 18000,
+   "stock_bp": 3000,
+   "drop": [
+    "surplus_spear",
+    "padded_jack"
+   ],
+   "hours": {
+    "open": 0,
+    "close": 24
+   }
+  },
+  "fire": {
+   "stock_bp": 7000
+  },
+  "plague": {
+   "stock_bp": 7000,
+   "hours": {
+    "open": 8,
+    "close": 14
+   }
+  },
+  "famine": {
+   "price_bp": 14000,
+   "drop": [
+    "mess_stew"
+   ]
+  },
+  "war": {
+   "price_bp": 14000,
+   "stock_bp": 6000,
+   "drop": [
+    "surplus_spear"
+   ]
+  },
+  "unrest": {
+   "price_bp": 12000,
+   "hours": {
+    "open": 6,
+    "close": 18
+   }
+  }
+ },
+ "rarity": 0.3
+}

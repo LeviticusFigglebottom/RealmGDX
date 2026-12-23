@@ -311,6 +311,8 @@ convention:
 | CRF_Repertoire 0x0E03 | `crafting.lore` | sim | entity = master, key 0 |
 | CRF_Feast 0x0E04 | `crafting.feasts` | sim | entity = eater (settlement for abstract feasts), key = meal serial |
 | PLR_Gather 0x0F01, PLR_Farm 0x0F02, PLR_Disease 0x0F03, PLR_Gamble 0x0F04 | `player.gather`, `player.farm`, `player.disease`, `player.gamble` | sim | entity = the acting player's Person (farm: the plot Building), key = that player's per-op serial. Drawn in P0 when the journaled command applies, so N players never share a counter. |
+| TWN_Life 0x1001, TWN_Act 0x1002, TWN_Arena 0x1003 | `town.life`, `town.acts`, `town.arena` | planner (life), sim (acts, arena) | life: entity = settlement, key = business index (who keeps it, its name, its quirk); acts: entity = the acting player's slot hashed with the business, key = that slot's per-business act serial; arena: entity = settlement, key = the bout's day and number (cloud CT, `game/world/townlife/`). |
+| PLR_Defeat 0x1101 | `player.defeat` | sim | entity = 0, world seed = the defeat's own draw key (world seed, slot, defeat serial hashed), key = which draw (outcome, wound, severity). Game side only (`game/scenes/valley/valley_defeat.gd`). |
 
 **Key conventions for existing streams (v0.3):** `GEN_Background` key 1 = start date and season; `QST_Director` key 0 =
 arrival start picker; `MON_LairGrowth` key = month index during play and year in epoch history, key = week for the
@@ -1638,7 +1640,8 @@ New player commands (v0.3; ops appended, names as exposed):
   Building rows owned by the actor (§6.5, §6.9).
 - `directive {faction, kind, settlement}` (`OP_P_DIRECTIVE`, 2026-12-18): a leader's directive (§20.8). GDExtension:
   `submit_directive(actor_id, slot, kind, settlement_id, client_seq)` (faction = the actor's liege), with the reads
-  `directive_check(actor_id, kind, settlement_id)`, `get_directives()`, `get_realm_policy(faction_id)`,
+  `directive_check(actor_id, kind, settlement_id)` (also `cost`, what the decree takes from the treasury at once, and
+  `host`, the men it calls up: `directive_cost`, the figure the applier charges), `get_directives()`, `get_realm_policy(faction_id)`,
   `directive_rejections(since)` and `directive_kinds()`.
 
 There is no setter on any view. GDScript code that needs to change world state goes through `submit`; a missing op
@@ -1860,7 +1863,9 @@ target settlement of `build_wall`.
 living realm with a capital; the issuer is **sworn** to it (`liege == faction`) and is an **officer**: its ruler or
 heir, an office holder (`Person.office`), a ruler/heir/noble/official by role, or a sworn member with
 `fame >= politics.directive_min_fame`. A player is an ordinary Person, so an adopted noble or official directs at once
-and a newcomer earns it by fame. One active directive per realm. `make_peace` needs a war, `muster` coin, `build_wall`
+and a newcomer earns it by fame. One active directive of each kind per realm (per target town for `build_wall` and
+`declare_war`), so several measures hold in a season; enacting `raise_taxes` repeals a `lower_taxes` in force and the
+reverse (`PolicyRepealed`, caused by the new enactment); the `DIRV` table is sorted by faction, kind, target. `make_peace` needs a war, `muster` coin, `build_wall`
 an own settlement below `politics.directive_wall_max` and `politics.directive_wall_cost` in the treasury. A refusal is
 logged in diagnostics as `{tick, slot, seq, 100 + DirectiveReject}` (`no_actor 1, bad_kind 2, bad_realm 3, not_sworn 4,
 not_officer 5, active 6, at_peace 7, treasury 8, bad_settlement 9, walls_max 10`).
@@ -1870,12 +1875,28 @@ raise/lower taxes multiply the monthly tax rate (`politics.directive_tax_raise` 
 `politics.directive_unrest_raise` / `_lower` to every town's daily unrest target; `make_peace` adds
 `politics.directive_peace_bonus` to the monthly peace chance (same `POL_Diplomacy` draw) and becomes the treaty's second
 cause; `muster` raises the host at once (even in peace; `EK_ARMY_RAISED` caused by the decree), keeps it under arms
-at home while the directive holds and multiplies the war levy by `politics.directive_muster_levy`; `build_wall` pays
+at home while the directive holds and multiplies the war levy by `politics.directive_muster_levy`; a `declare_war` the
+crown decrees also raises the host at once at the plain levy when none is under arms (the treasury pays, at most half); `build_wall` pays
 the treasury and raises `Settlement.walls` by one at once (a `BR_WALL` Building row waits for a wall building type in
 `sites.cpp`). Enacting emits `PolicyEnacted` (place = capital or the target town, actors issuer/faction/target,
 `subkind` = `DirectiveKind`, importance 0.6); the daily pass lapses it with `PolicyRepealed` (cause = the enactment,
 importance 0.35). `DirectiveKind` values are the first policy tags of `PolicyEnacted.subkind` (§6.12); the M7
 `POLI` Policy instances may later absorb `DIRV`. State: `DIRV` (§15.2); knobs: staged (§13.1).
+
+**A ruler's war (`declare_war`, cloud U; `players.cpp` "a ruler's war").** Kinds are appended: `terms_white 7,
+terms_take_tribute 8, terms_pay_tribute 9, terms_take_town 10, terms_cede_town 11, recall_war 12` (applied at once, never
+held in `DIRV`) and `terms_dictated 13` (an event's `subkind` only; nobody issues it). A decree war's two hosts wait at home
+until `politics.war_march_hour` of the next morning; until then `recall_war` ends it at the cost of legitimacy (0.03).
+At that hour at most `politics.war_answer_max` neighbours join the named realm's host with their levy: realms that border
+either side, are at peace with everyone, hold no pact with the declaring realm, whose ruler thinks no better than +300 of
+its ruler, and that it outweighs by `politics.war_answer_fear`; a named realm that is not itself outweighed so gets no
+help. Each joining emits `AllianceCall` (`subkind` 3; actors the named realm, the declaring realm, the one that answers;
+payload its men). Upkeep, the second war, the plain peace and the tribute read `politics.war_upkeep`, `war_feed_days`,
+`war_white_peace_days`, `war_tribute_share`. A town of a realm whose host is gone falls within `politics.war_siege_days` of siege in
+a decree war. When the siege of a **player's** capital succeeds while the realm still has another town or
+50 coin, the victor dictates a peace instead (a town, the tribute of a score of 3, legitimacy 0.15) and the realm lives;
+otherwise the town falls and the realm with it (`RealmFell`), and the player lives on as a subject. A player's realm is not
+annexed in peace. No draw anywhere; only worlds with a decree war or a player on a throne are touched.
 
 ### 20.9 Live politics cadence (staged, 2026-12-18)
 
@@ -1959,3 +1980,85 @@ runs every midnight **before** the caravan pass (`caravan_hazards`, `sys_economy
 
 Godot side: `game/scenes/valley/valley_economy_news.gd` tells "late by N days because ..." on the arrival notice and
 "held up near X by Y" / "lost on the road near X" for the valley's caravans from these events.
+
+### 20.12 Plots against a ruler (2026-12-21)
+
+A player overturns a ruler through the realm's own plot machinery (§6.11 `SK_PLOT`, `Person.plot`, the court's
+monthly uncovering in `faction_decide`, `OP_REVEAL_PLOT`), with reach and odds scaled by `deed_standing` (1..4:
+fame, office, wealth, the notables who think well of them; docs/VISION.md section 2.1). `OP_P_PLOT` (appended `Op`)
+is a `PlayerCommand`: target = the realm the actor is sworn to, `a0` = `PlotAction` (`start 1, join 2, back 3,
+win_persuade 4, win_pay 5, strike 6, revolt 7, expose 8, leave 9`, append-only), `a1` = the person acted on (a
+claimant, someone to win), `a2` = the gift in copper pennies (win_pay; the GDScript purse pays it, as `OP_P_TAX`
+§20.10, and the person's wealth rises by `a2 / politics.tax_cp_per_coin`).
+
+**Who may act (`plot_check`, `chronicle/src/players.cpp`).** A living, free player sworn to a living realm with a
+ruler, who is not its ruler. `start` and `back` need standing 2 and no plot of one's own (`start`: none in the realm;
+`back`: the realm's plot, if any, must be led by the claimant); `join` needs the realm's plot to be known (one is in
+it, knows its leader or a friend in it, has heard of it, or stands at 2); `win_*` need membership; `strike` and
+`revolt` need the plot's organiser (`wanting[2]`, else its leader) and standing 2, and a `strike` that would seat
+the organiser needs standing 3 (a backed claimant who stands in the plot sits instead); `revolt` needs plotters'
+land outside the capital; `expose` needs a known plot one does not lead. A refusal is logged as
+`{tick, slot, seq, 400 + PlotReject}` (`no_actor 1, bad_action 2, bad_realm 3, not_sworn 4, is_ruler 5, standing 6,
+no_plot 7, plot_exists 8, in_plot 9, not_member 10, not_organizer 11, bad_target 12, funds 13 (the desk's purse),
+unknown_plot 14, no_lands 15`).
+
+**State (no new chunk).** The plot is an `SK_PLOT` Situation as before; a player's plot also uses `wanting[1]` (the
+claimant it means to seat), `wanting[2]` (the player organising a plot someone else leads), and, once revealed,
+`subjects[1..2]` (players in prison), `due` (the day they go free) and `close_event` (their sentence). All are
+existing `SITU` fields (§15.2), so saves, deltas and hashes carry them unchanged.
+
+**Odds (`plot_odds`, `plot_approach_odds`; fixed point, clamped to 0..1).** might = the plotters' share of the
+realm's people + half the share of its officers in the plot + 0.15 x (standing - 1) + 0.15 x the court's regard for
+the player (`tax_standing` mean / 1000); guard = 0.15 + 0.30 x legitimacy + 0.30 x cohesion + 0.1 x the ruler's
+boldness (if bold) + 0.1 x the officers' mean regard for the ruler. strike = 0.4 + might - guard; revolt (with
+land) = 0.35 + 1.2 x share + 0.1 x (standing - 1) - 0.5 x cohesion + 0.15 x regard. A person asked to join (or a
+claimant asked to stand) says yes with 0.30 + 0.15 x (standing - 1) + 0.5 x their regard for the player - 0.4 x
+their regard for the ruler + 0.25 x ambition - 0.25 x loyalty - 0.2 x (cohesion - 0.5), + 0.1 if a friend of the
+leader, + a gift's weight (coin / (coin + 50 + own wealth / 4), x 0.5..1 by greed, - 0.2 x honesty), + 0.3 x
+ambition for a claimant; on a no they tell the ruler with 0.05 + 0.4 x loyalty + 0.4 x regard for the ruler - 0.4 x
+regard for the player. The ruler's own family (spouse, parent, child, sibling) who do not hate the ruler (regard >
+-300) never join and always tell. Each act draws once on `POL_Plot` keyed by the player and
+`(tick << 20) ^ seq ^ (action << 56)`; no other stream moves.
+
+**Outcomes (events with causes; `EF_PLAYER`, origin `EO_PLAYER`).**
+- `start`/`back` open the plot: `PlotFormed` (secret; subkind = the action; actor 2 = the claimant). `join`, a won
+  person, a claimant who agrees: `PlotJoined` (secret; subkind = the action; actor 2 = the player who won them;
+  causes {the plot, the approach}). Every approach is an `EK_DEED` (secret; `deed_kind` recruit or bribe; payload
+  {1 won | 0 refused | 2 refused and told, cp}); a refusal costs the player 100 (a refused gift 150) of that
+  person's regard.
+- A told refusal reveals the plot through `OP_REVEAL_PLOT` with `PlotRevealed.subkind` = betrayed (2), actor 2 = the
+  one who told, causes {the approach, the plot}.
+- `strike` won: the plot closes and `OP_SUCCEED` seats its claimant (else its organiser) on the SAME realm;
+  `Succession.subkind` = coup (1), `payload0` = 2, actor 3 = the organiser, caused by the plot; the old ruler is
+  driven out (liege 0, `PF_OUTLAW`, `Exile` caused by the coup); legitimacy and cohesion fall a further 0.10; the
+  plotters' regard for the new ruler rises 200, the rest of the court's falls 150 (a seat taken by force invites the
+  next plot); an organiser who does not sit gains fame 0.3 and 400 of the new ruler's regard.
+- `revolt` won: `OP_DECLARE_REVOLT` in the leader's name (a breakaway realm, distinct from the coup), its `Revolt`
+  marked `EF_PLAYER` with the player as actor 3.
+- `strike`/`revolt` lost: `PlotRevealed.subkind` = crushed (3), actor 2 = the player.
+- `expose`: the player leaves the plot, which is revealed with subkind informer (1); the ruler's regard for them
+  rises 300, the officers' 100, fame 0.2, and the treasury pays up to 50 x standing (at most a tenth of it).
+- `leave`: a leader's plot is abandoned (`PlotAbandoned`); an organiser stops backing; a member steps out.
+
+**Sentences (`plot_reveal_players`, the `OP_REVEAL_PLOT` hook; also when the court uncovers a plot a player is in).**
+Every player among the revealed plotters pays half their wealth to the treasury, gains 0.2 infamy, and by standing:
+below 2 (a nobody carrying messages) the gallows (`Execution`); below 3 a year in the ruler's prison (`Verdict`
+subkind prison, payload0 = the release tick, `PF_CAPTIVE`, the gallows instead for a plot's leader under a cruel
+ruler, kindness < -20); from 3 exile (liege 0, office and rank lost, `PF_OUTLAW`, `Exile`) and a price on their head
+(`BountyPosted`, payload0 = 150 x standing). A daily serial pass (`release_plot_prisoners`, only with player slots)
+frees a prisoner on their day (`Pardon`, caused by the sentence). NPC plotters are judged as before.
+
+**No player, no change.** Every path starts from an `OP_P_PLOT` or a player's membership; the `OP_REVEAL_PLOT`
+changes (the informer and how on the event, the act as its first cause) apply only when its command carries them,
+which only the player paths do. The six goldens are unchanged (6/6, 18/18). Tests: `chronicle/tests/plots.sh`
+(`plots_test`: validation, neutrality of a refused act, a coup with save/load and delta mid-plot, a backed claimant
+seated, a crushed strike's prison and release, exile and price, the gallows, betrayal by kin, a nobody's head, the
+informer's reward, a rising; and the soak's claimant script at threads 1 and 4).
+
+Godot side: `game/world/realm/plot_desk.gd` (`PlotDesk`, `ValleySession.plot_desk()`) lists the acts per slot with
+their odds and refusals (`Chronicle.plot_state`, `plot_targets`, `plot_check`), submits through the CommandBus and
+the session router (`realm_plot`) to `Chronicle.submit_plot`, and tells the outcome: a notice and a journal line
+for the slot, a rumour for every other slot when the plot is out in the open, and a price on the slot's head as a
+bounty with the walked town's watch (`TrialSim.record_crime`). The war-council map-table has a "Plots against the
+ruler" page and the plot's line (`valley_activity_stations.gd`). Words: `game/ui/strings/en_ui.json` `plot.*`.
+Test: `game/world/realm/tests/test_plot_live.gd`.

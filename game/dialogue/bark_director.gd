@@ -22,6 +22,11 @@ const D := preload("res://people/people_data.gd")
 const E := preload("res://people/people_enums.gd")
 const Ctx := preload("res://dialogue/dialogue_context.gd")
 const Grammar := preload("res://dialogue/text_grammar.gd")
+const Town := preload("res://dialogue/town_talk.gd")
+const TownStory := preload("res://people/town_story.gd")
+## An idle bark is about the town's troubles this often (by the stage of its most pressing matter; "" = quiet).
+const TOWN_IDLE := {"here": 0.6, "coming": 0.45, "easing": 0.4, "over": 0.25, "": 0.0}
+const TOWN_SYMBOL := "@town"
 
 const FIRST_SIGHT_MAX_S := 14.0
 const QUIRK_BARK_S := 2.5
@@ -43,6 +48,9 @@ var _symbol_last: Dictionary = {}  # symbol -> t
 var _seen: Dictionary = {}         # "hearer:speaker" -> t first in earshot
 var _next_idle: Dictionary = {}    # speaker -> t
 var log: Array = []                # [{t, speaker, text, kind, priority, hearer}] (tests, captions)
+## The hearer's DialogueMemory (hearer id -> object with set_day/note_fragment/heard_today), so a bark is not said to
+## the same player twice in a game day (docs/cloud/x/VOICE.md); none: barks as before.
+var memory_of: Callable = Callable()
 
 
 func _init(p_store: Object, p_grammar: Object = null) -> void:
@@ -114,6 +122,12 @@ func _first_sight(hearer: int, sid: int) -> void:
 
 func _idle_symbol(sid: int) -> String:
 	var role := String(store.token(int(store.persons[sid].role)))
+	var st: Variant = store.get(&"town_story")
+	var ms: Array = TownStory.live_matters(st, int(store.tick)) if st is Dictionary else []
+	if not ms.is_empty():
+		var r := R.Local.new(sid ^ R.hash_str("town") ^ int(t))
+		if r.unit() < float(TOWN_IDLE.get(String((ms[0] as Dictionary).stage), 0.0)):
+			return TOWN_SYMBOL
 	var act := String(store.schedule.get(sid, {}).get("activity", ""))
 	if role == "role.guard":
 		return "bark.guard.patrol"
@@ -221,7 +235,14 @@ func _drain(hearers: Array, speakers: Dictionary) -> void:
 			ov["knobs"] = kn
 		var ctx: Dictionary = Ctx.bark_ctx(store, sid, int(q.hearer), ov)
 		var seed := R.mix64(sid ^ R.hash_str(String(q.symbol)) ^ int(t * 4.0))
-		var text: String = grammar.realise(String(q.symbol), ctx, seed, {"quirk_tics": q.kind != "quirk", "address": false})
+		var text := ""
+		var mem: Object = memory_of.call(int(q.hearer)) if memory_of.is_valid() and int(q.hearer) != 0 else null
+		if mem != null and mem.has_method(&"set_day"):
+			mem.call(&"set_day", int(store.day_of(int(store.tick))))
+		if String(q.symbol) == TOWN_SYMBOL:
+			text = String(Town.line(store, grammar, sid, int(q.hearer), "bark", seed, mem, ov).get("text", ""))
+		else:
+			text = grammar.realise(String(q.symbol), ctx, seed, {"quirk_tics": q.kind != "quirk", "address": false, "memory": mem})
 		if text == "":
 			continue
 		var dur := QUIRK_BARK_S if q.kind == "quirk" else BARK_S

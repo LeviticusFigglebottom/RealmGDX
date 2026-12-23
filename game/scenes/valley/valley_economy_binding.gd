@@ -25,29 +25,34 @@ const BANDIT_HOARD := "camp_loot"
 
 ## Q5: legacy mechanics re-hosted on grounded voxel props that already stand in the valley.
 ## anchor: "smithy" = the forge (ValleyWorld.smithy_pos), "campfire" = the nearest roadside campfire,
-## "shrine" = the wayside shrine vignette (shrine_pos), "quarry" = the old quarry (quarry_pos).
+## "quarry" = the old quarry (quarry_pos).
 const REHOSTS: Array[Dictionary] = [
-	{"kind": "station", "id": "royal_stables", "anchor": "smithy", "prop": "the forge's farrier anvil"},
-	{"kind": "station", "id": "travellers_hearth", "anchor": "campfire", "prop": "a roadside campfire"},
-	{"kind": "site", "id": "standing_stone_shrine", "anchor": "shrine", "prop": "the wayside shrine"},
-	{"kind": "site", "id": "quarry_outcrop", "anchor": "quarry", "prop": "the old quarry face"},
+	{"kind": "station", "id": "royal_stables", "anchor": "smithy", "prop": "the forge's farrier anvil", "prompt": "See the farrier"},
+	{"kind": "station", "id": "travellers_hearth", "anchor": "campfire", "prop": "a roadside campfire", "prompt": "Sit by the travellers' fire"},
+	# The wayside shrine is not here: it is a wild place with its own words and card (cloud Y's ValleyPlaces, "wayshrine"),
+	# and the reading of the sky is on that card. Two prompts for one stone was QA audit 2 #7.
+	{"kind": "site", "id": "quarry_outcrop", "anchor": "quarry", "prop": "the old quarry face", "prompt": "Look over the old quarry"},
 	# Props lane: the mechanics that had no grounded prop now stand on their own (ValleyGroundedProps, anchor
 	# "prop:<id>" = that prop's use point).
-	{"kind": "station", "id": "sparring_ring", "anchor": "prop:sparring_ring", "prop": "the drill ring's tilting pell"},
-	{"kind": "station", "id": "guild_strongbox", "anchor": "prop:guild_strongbox", "prop": "the guild's practice strongbox"},
-	{"kind": "station", "id": "war_council_table", "anchor": "prop:war_council_table", "prop": "the retinue's map table"},
-	{"kind": "station", "id": "hunters_trailhead", "anchor": "prop:hunters_trailhead", "prop": "the hunter's spoor post"},
-	{"kind": "site", "id": "herbalist_glade", "anchor": "prop:herbalist_glade", "prop": "the herbalist's beds"},
-	{"kind": "site", "id": "wildlife_tracking_blind", "anchor": "prop:hunters_blind", "prop": "the hunter's blind"},
-	{"kind": "encounter", "id": "road_patrol", "anchor": "prop:road_patrol", "prop": "the road watch's checkpoint"},
-	{"kind": "encounter", "id": "wandering_minstrel", "anchor": "prop:wandering_minstrel", "prop": "the minstrel's stool"},
+	{"kind": "station", "id": "sparring_ring", "anchor": "prop:sparring_ring", "prop": "the drill ring's tilting pell", "prompt": "Practise at the pell"},
+	{"kind": "station", "id": "guild_strongbox", "anchor": "prop:guild_strongbox", "prop": "the guild's practice strongbox", "prompt": "Try the practice strongbox"},
+	{"kind": "station", "id": "war_council_table", "anchor": "prop:war_council_table", "prop": "the retinue's map table", "prompt": "Study the map table: the band, decrees and plots"},
+	{"kind": "station", "id": "hunters_trailhead", "anchor": "prop:hunters_trailhead", "prop": "the hunter's spoor post", "prompt": "Read the spoor post"},
+	{"kind": "site", "id": "herbalist_glade", "anchor": "prop:herbalist_glade", "prop": "the herbalist's beds", "prompt": "Tend the herb beds"},
+	{"kind": "site", "id": "wildlife_tracking_blind", "anchor": "prop:hunters_blind", "prop": "the hunter's blind", "prompt": "Watch from the hunter's blind"},
+	{"kind": "encounter", "id": "road_patrol", "anchor": "prop:road_patrol", "prop": "the road watch's checkpoint", "prompt": "Speak with the road watch"},
+	{"kind": "encounter", "id": "wandering_minstrel", "anchor": "prop:wandering_minstrel", "prop": "the minstrel's stool", "prompt": "Hear the minstrel"},
 	# polish-r4: the five waystones (ValleyPillarHub) on their standing stones (ValleyWaystoneStones, anchor
 	# "waystone:<id>" = the stone; only in the default game, the legacy kiosks keep their own interact).
-	{"kind": "waystone", "id": "grand_guild_post", "anchor": "waystone:grand_guild_post", "prop": "the guild waystone"},
-	{"kind": "waystone", "id": "civic_cathedral_board", "anchor": "waystone:civic_cathedral_board", "prop": "the abbey waystone"},
-	{"kind": "waystone", "id": "admiralty_wayfarer_post", "anchor": "waystone:admiralty_wayfarer_post", "prop": "the wayfarers' waystone"},
-	{"kind": "waystone", "id": "assize_exchequer_pillar", "anchor": "waystone:assize_exchequer_pillar", "prop": "the assize waystone"},
-	{"kind": "waystone", "id": "apothecary_physick_post", "anchor": "waystone:apothecary_physick_post", "prop": "the physick waystone"},
+	{"kind": "waystone", "id": "grand_guild_post", "anchor": "waystone:grand_guild_post", "prop": "the guild waystone", "prompt": "Read the guild waystone"},
+	{"kind": "waystone", "id": "civic_cathedral_board", "anchor": "waystone:civic_cathedral_board", "prop": "the abbey waystone", "prompt": "Read the abbey waystone"},
+	{"kind": "waystone", "id": "admiralty_wayfarer_post", "anchor": "waystone:admiralty_wayfarer_post", "prop": "the wayfarers' waystone", "prompt": "Read the wayfarers' waystone"},
+	{"kind": "waystone", "id": "assize_exchequer_pillar", "anchor": "waystone:assize_exchequer_pillar", "prop": "the assize waystone", "prompt": "Read the assize waystone"},
+	{"kind": "waystone", "id": "apothecary_physick_post", "anchor": "waystone:apothecary_physick_post", "prop": "the physick waystone", "prompt": "Read the physick waystone"},
+	# Cloud W craft: forging, cooking and alchemy at the town's stations (ValleyCraftStations, StationCraft).
+	{"kind": "craft", "id": "forge", "anchor": "craft:forge", "prop": "the smithy's forge", "prompt": "Work at the forge"},
+	{"kind": "craft", "id": "kitchen", "anchor": "prop:flagon_kitchen", "prop": "the Flagon's yard kitchen", "prompt": "Cook at the yard kitchen"},
+	{"kind": "craft", "id": "bench", "anchor": "prop:wise_bench", "prop": "the wise-woman's bench", "prompt": "Brew at the wise-woman's bench"},
 ]
 
 var host: Node = null
@@ -142,8 +147,25 @@ func hub_ctx() -> Dictionary:
 		"political_actions": session.hub_political,  # P5: the Council page's verbs (rank-gated, council_seat)
 		"notables_sim": session.hub_notables,
 		"market_state": market_state(),
+		"realm_treasury": realm_treasury,     # the Treasury & Council page's badge: the vault a ruler commands
 		"enable_m7_tabs": true,
 	}
+
+
+## The realm treasury the local slot commands: {realm, treasury, tax} when its person rules the realm they are sworn
+## to (Chronicle get_realm_policy through the session's DirectiveDesk), else {}.
+func realm_treasury() -> Dictionary:
+	if session == null or session.chronicle == null or not session.chronicle.has_method(&"get_realm_policy"):
+		return {}
+	var slot := _slot()
+	var pd := session.plot_desk() if session.chronicle.has_method(&"submit_plot") else null
+	if pd == null or not pd.is_ruler(slot):
+		return {}
+	var rs := session.directive_desk().realm_state(slot)
+	if int(rs.get("faction", 0)) == 0:
+		return {}
+	return {"realm": String(rs.get("name", "")), "treasury": int(float(rs.get("treasury", 0.0))),
+		"tax": "%.1f" % (float(rs.get("tax_rate", 0.0)) * 100.0)}
 
 
 ## The Market's state, kept as one Dictionary the Market page holds by reference and updated in place from
@@ -164,9 +186,10 @@ func market_state() -> Dictionary:
 			"id": gid,
 			"label": String(r.get("label", gid.capitalize())),
 			"base_cp": int(ValleySurfaces.BASE_PRICES.get(gsn, 12)),
-			"price_cp": session.surfaces.buy_price(gsn) if session.surfaces != null else int(r.get("shop_buy_cp", 12)),
+			# cloud SK: the local slot's own prices (its trade perks), as the stall will charge and pay them.
+			"price_cp": session.surfaces.buy_price_for(_slot(), gsn) if session.surfaces != null else int(r.get("shop_buy_cp", 12)),
 			# WS5b: the stall's payout itself, so the Market page shows exactly what a sale pays (no 1 cp rounding gap).
-			"sell_cp": session.surfaces.sell_price(gsn) if session.surfaces != null else 0,
+			"sell_cp": session.surfaces.sell_price_for(_slot(), gsn) if session.surfaces != null else 0,
 			"index_ratio": float(r.get("index_ratio", 1.0)),
 			"stock": int((sm.get("stock", {}) as Dictionary).get(gsn, 0)),
 			# Lane M: the change since yesterday, the smoothed price and the Chronicle's reason (last_shock_event).
@@ -186,7 +209,7 @@ func market_state() -> Dictionary:
 		"licence": "Valley Charter · %s" % sname,
 		"is_market_day": true,
 		"is_fence": false,
-		"closed": false,
+		"closed": session.surfaces != null and session.surfaces.market_closed_reason != "",
 		"merchant_coin": int(sm.get("merchant_coin", 0)),
 		"goods": goods,
 	}, true)
@@ -333,6 +356,14 @@ func after_world_ready() -> void:
 	lt = Time.get_ticks_usec()
 	ValleyMounts.of(host).build(host.get("world") as ValleyWorld)  # prod-mount: the stable, the horse, riding
 	LoadTrace.add("economy.mounts", lt)
+	ValleyLand.of(host).build(host.get("world") as ValleyWorld)  # lane N land: the strip, the race, the quarry, the wood, the pen, the buyer
+	ValleyNeeds.of(host).build(host.get("world") as ValleyWorld)  # lane N needs: well, river, hatch, healer, the fever
+	ValleyHomestead.of(host).build(host.get("world") as ValleyWorld)  # lane N home: the plot, the build, the home and shop
+	ValleyWater.of(host).build(host.get("world") as ValleyWorld)  # lane N water: the jetty's boats, swimming, horse gear
+	ValleyFamily.of(host).build(host.get("world") as ValleyWorld)  # lane N family: courtship, the heir, pets, dice, the barrel
+	ValleyWeave.of(host).build(host.get("world") as ValleyWorld)  # lane N weave: the family at home, remarks, work as exertion
+	ValleyRest.of(host)  # lane N time: the wait key (rest_wait) and the Flagon asks before a room
+	ValleyBandView.of(host)  # lane N review: the band in words, aside from the one met, no follower's E in a fight
 	ArrivalCardT.of(host).call(&"watch", host.get("world"))  # b1 safety: the loading card over a long arrival hold
 	if session != null and session.purse != null:
 		session.purse.reconcile(_slot())
@@ -422,11 +453,17 @@ func _on_combat_hit(hit: Dictionary) -> void:
 			action = "heavy_hit"
 	var tk := String(hit.get("target_kind", ""))
 	var target_kind := "training_dummy" if tk == "dummy" else ("sparring_partner" if (tk == "duelist" or bool(hit.get("spar_yielded", false))) else "live_foe")
-	last_skill_use = record_use(slot, weapon_id, action, target_kind)
+	# Play review 24 (lane N fights): the foe and the game day bound the gain (WeaponSkills._bound_live_gain).
+	var day := int(session._current_chronicle_tick()) / 1440 if session.has_method(&"_current_chronicle_tick") else -1
+	var bound := {"target_id": String(hit.get("target_id", ""))}
+	if day >= 0:
+		bound["day"] = day
+	last_skill_use = record_use(slot, weapon_id, action, target_kind, bound)
 
 
 ## One weapon-skill use for `slot` (falls back to the weapon's family when the item table does not know its id).
-func record_use(slot: int, weapon_id: String, action: String, target_kind: String = "live_foe") -> Dictionary:
+## `bound`: WeaponSkills' optional target_id and day (one fight is not three levels).
+func record_use(slot: int, weapon_id: String, action: String, target_kind: String = "live_foe", bound: Dictionary = {}) -> Dictionary:
 	if session == null or session.progression == null:
 		return {"ok": false, "error": "no progression"}
 	var ws := session.progression.weapon_skills
@@ -434,7 +471,7 @@ func record_use(slot: int, weapon_id: String, action: String, target_kind: Strin
 	if ws.resolve_skill_family(key) == "":
 		var fb: Dictionary = WeaponLoadoutController.FALLBACK_WEAPONS.get(weapon_id, {})
 		key = String(fb.get("family", "blade"))
-	var res := ws.record_combat_use(slot, key, action, {"target_kind": target_kind})
+	var res := ws.record_combat_use(slot, key, action, bound.merged({"target_kind": target_kind}))
 	res["weapon"] = weapon_id
 	res["action_kind"] = action
 	return res
@@ -459,7 +496,7 @@ func award_bandit_loot(slot: int, drop: Dictionary) -> Dictionary:
 			out["weapon_name"] = it.display_name
 	var names: Array = got["names"]
 	var more := " and %d other things" % (names.size() - 2) if names.size() > 3 else ""
-	out["line"] = "You take %d copper, %s%s." % [int(got["coin_cp"]), ", ".join(PackedStringArray(names.slice(0, 2 if more != "" else 3))), more] if not names.is_empty() else "You take %d copper." % int(got["coin_cp"])
+	out["line"] = "You take %s, %s%s." % [VoiceWords.money(int(got["coin_cp"])), ", ".join(PackedStringArray(names.slice(0, 2 if more != "" else 3))), more] if not names.is_empty() else "You take %s." % VoiceWords.money(int(got["coin_cp"]))
 	last_loot_award = out.duplicate(true)
 	return out
 
@@ -540,13 +577,13 @@ func _rehost_anchor(anchor: String, near: Vector3) -> Variant:
 	var world := w as ValleyWorld
 	if anchor.begins_with("prop:"):
 		return ValleyGroundedProps.use_point_of(host, anchor.substr(5))
+	if anchor.begins_with("craft:"):
+		return ValleyCraftStations.anchor_of(host, anchor.substr(6))  # cloud W craft
 	if anchor.begins_with("waystone:"):
 		return ValleyWaystoneStones.stone_of(host, anchor.substr(9))  # polish-r4
 	match anchor:
 		"smithy":
 			return world.smithy_pos
-		"shrine":
-			return world.shrine_pos
 		"quarry":
 			return world.quarry_pos
 		"campfire":
@@ -597,6 +634,8 @@ func open_rehost(rh: Dictionary) -> bool:
 		"encounter":
 			var r3: Variant = host.call(&"action_open_road_encounter", id)
 			return r3 is Dictionary and bool((r3 as Dictionary).get("ok", false))
+		"craft":  # cloud W craft: the crafting card (ValleyCraftStations)
+			return ValleyCraftStations.of(host).open(id)
 		"waystone":  # polish-r4: the waystone speaks on the interaction card (ValleyPillarHub)
 			var r4: Variant = host.call(&"action_interact_waystone", id, false)
 			return r4 is Dictionary and bool((r4 as Dictionary).get("ok", false))
@@ -696,12 +735,12 @@ func _outcome_line(out: Dictionary) -> String:
 		"escort_started":
 			return "Stay beside the cart. They will pay when the road is safe."
 		"escort_completed":
-			return "The carters press %d copper into your hand and wish you dry boots." % int(out.get("fee_cp", 0))
+			return "The carters press %s into your hand and wish you dry boots." % VoiceWords.money(int(out.get("fee_cp", 0)))
 		"escort_abandoned":
 			return "You fell too far behind. The caravan goes on without you."
 		"raid_plundered":
 			var loot: Dictionary = out.get("loot", {})
-			return "You took %d copper and what the cart carried. The guards fled to raise the hue and cry." % int(loot.get("coin_cp", 0))
+			return "You took %s and what the cart carried. The guards fled to raise the hue and cry." % VoiceWords.money(int(loot.get("coin_cp", 0)))
 		"raid_repelled":
 			return "The guards closed ranks and beat you back. You are bleeding, and they know your face."
 	return ""
