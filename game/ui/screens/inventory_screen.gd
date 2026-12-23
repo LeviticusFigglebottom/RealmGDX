@@ -1112,6 +1112,15 @@ func _fit_pack_cols() -> void:
 	var wide := text_scale <= 1.25 and doll_room >= DOLL_W - DOLL_W_LARGE_TEXT
 	_doll.custom_minimum_size.x = DOLL_W if wide else DOLL_W_LARGE_TEXT
 	var cols := clampi(1 + int(floorf((size.x - others) / step)), PACK_COLS_MIN, PACK_COLS)
+	# The hands stand on one line where the page has the room for it, as they always did.
+	var hands := -5.0
+	for n: Node in _quick_row.get_children():
+		if n is Control and not n.is_queued_for_deletion():
+			hands += (n as Control).get_combined_minimum_size().x + 5.0
+	var col := _quick_row.get_parent() as Control
+	_quick_row.custom_minimum_size.x = 0.0
+	var spare := size.x - split.row_words_px() + col.get_combined_minimum_size().x
+	_quick_row.custom_minimum_size.x = hands if cols == PACK_COLS and hands <= spare + 0.5 else 0.0
 	if cols != _pack_cols:
 		var was := _pack_cols
 		_pack_cols = cols

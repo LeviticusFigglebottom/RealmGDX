@@ -390,6 +390,35 @@ func _wide_rows() -> void:
 		var a: Rect2 = rects[0][i]
 		var b: Rect2 = rects[1][i]
 		same = same and a.position.distance_to(b.position) <= 1.5 and a.size.distance_to(b.size) <= 1.5
+	# The hub's header: a wrapping subtitle beside a row of its own of buttons (this stood on two lines once, at text 1.0).
+	var heads := []
+	for wrapping: bool in [false, true]:
+		var outer: Container = WordRowT.new() if wrapping else HBoxContainer.new()
+		var inner: Container = WordRowT.new() if wrapping else HBoxContainer.new()
+		if wrapping:
+			inner.set(&"separation", 10)
+		else:
+			inner.add_theme_constant_override(&"separation", 10)
+		_vp.add_child(outer)
+		var sub := Label.new()
+		sub.text = "Party 0 of 4, 0 deeds held, and a purse of 120 coin with the road before you"
+		sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		sub.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		outer.add_child(sub)
+		outer.add_child(inner)
+		for t: String in ["Q / E  Pages", "Chronicle Book", "Worldline", "Realm Ledger", "World Codex"]:
+			var b := Button.new()
+			b.text = t
+			inner.add_child(b)
+		outer.size = Vector2(900, 0)
+		await _frames(5)
+		heads.append([sub.get_rect(), inner.get_rect()])
+		outer.queue_free()
+	for i in 2:
+		var a: Rect2 = heads[0][i]
+		var b: Rect2 = heads[1][i]
+		same = same and a.position.distance_to(b.position) <= 1.5 and a.size.distance_to(b.size) <= 1.5
+	rects.append(heads)
 	await _brake()
 	_ok(same, "TF6 with room to spare the wrapping row stands as the plain row did (%s)" % str(rects))
 	await _frames(1)
