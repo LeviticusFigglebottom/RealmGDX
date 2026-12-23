@@ -1,4 +1,4 @@
-# Result 1223_113102_dungeons (part, 3 to come, 17:57 UTC, by GT8)
+# Result 1223_113102_dungeons (part, 2 to come, 18:12 UTC, by GT8)
 - branch: claude/prod-content@9d3e7139; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -18,6 +18,7 @@
 | build_b | 0 | 1322 | 0 | 0 |
 | content_12seeds | 1 | 224 | 0 | 0 |
 | data_tools | 1 | 1254 | 0 | 0 |
+| entrance_0 | 0 | 1371 | 0 | 0 |
 | kept | 0 | 666 | 0 | 0 |
 | kept_plant_ignore | 1 | 613 | 0 | 0 |
 | kept_plant_wide | 1 | 568 | 0 | 0 |
@@ -214,6 +215,19 @@ SUMMARY test_site_content: 1 passed, 2 failed
 11 passed in 2.85s
 5 passed in 0.79s
 == summary (98/99 passed, 1253 s, reports in /tmp/data_tools_ci.8UiqP0)
+```
+
+**entrance_0** (rc=0, 1371 s)
+```
+SUMMARY: 9 passed, 0 failed (103317 ms)
+SUMMARY: 9 passed, 0 failed (93450 ms)
+SUMMARY: 9 passed, 0 failed (119741 ms)
+SUMMARY: 9 passed, 0 failed (145777 ms)
+SUMMARY: 9 passed, 0 failed (142783 ms)
+SUMMARY: 9 passed, 0 failed (83708 ms)
+SUMMARY: 9 passed, 0 failed (129232 ms)
+SUMMARY: 9 passed, 0 failed (112495 ms)
+SUMMARY: 9 passed, 0 failed (125090 ms)
 ```
 
 **kept** (rc=0, 666 s)
