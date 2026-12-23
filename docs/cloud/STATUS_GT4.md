@@ -95,3 +95,4 @@ Everything else GT4 answered stands in the RES files and in the log below.
 - 2026-12-23 01:21 UTC: INBOX (evening) and SLICE_PLAN read. GT4 takes 011850_worldgen (06fad1b3), which replaces 011454.
 - 2026-12-23 01:31 UTC: **for the lead and the dungeons lane: test_ws8_dungeon_occupants W3 is red on trial-s4b 731db32f since abf0a0a5; the test waits 40 frames, the spider's new warning needs 51. Repair the loop in the test (80).**
 - 2026-12-23 01:36 UTC: 005525_worldgen final: 1171 MB at home without the country, 2161 to 2349 with it, peaks 2487 / 2749 / 3073 MB in village, town, city. Running: 011850_worldgen, 010852_weapons-careful (driver mended).
+- 2026-12-23 01:39 UTC: 010852_weapons-careful final: the driver works once keys 5 and 6 are in pt_lib.gd; both arms clear the barrow with 0 downs.
