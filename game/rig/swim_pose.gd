@@ -62,6 +62,27 @@ static func push(u: float, crawl: float) -> float:
 	return lerpf(0.747 + 0.55 * bump(u, 0.31, 0.16) + 1.10 * bump(u, 0.62, 0.15), 1.0 + 0.10 * cos(u * TAU * 2.0 - 2.4), crawl)
 
 
+## Nothing holds him any more: face down, the back uppermost, arms and legs hanging from it and moved by the water alone.
+## `lies` 1 when the bed has him: flat on it.
+static func limp(t: float, lies: float) -> Dictionary:
+	var a := sin(t * 0.9)
+	var b := sin(t * 0.7 + 1.3)
+	var out := {}
+	for side: float in [1.0, -1.0]:
+		var sfx := "_l" if side > 0.0 else "_r"
+		var w := (a if side > 0.0 else b) * (1.0 - lies)
+		out[StringName("upper_arm" + sfx)] = Vector3(lerpf(-74.0 + 9.0 * w, -28.0 - 14.0 * side, lies), 0.0, side * lerpf(26.0 + 6.0 * w, 48.0, lies))
+		out[StringName("lower_arm" + sfx)] = Vector3(lerpf(-30.0 - 7.0 * w, -22.0, lies), 0.0, 0.0)
+		out[StringName("hand" + sfx)] = Vector3(lerpf(22.0, 4.0, lies), 0.0, 0.0)
+		out[StringName("upper_leg" + sfx)] = Vector3(lerpf(-34.0 + 5.0 * w, 2.0, lies), 0.0, side * lerpf(9.0, 12.0, lies))
+		out[StringName("lower_leg" + sfx)] = Vector3(lerpf(30.0 - 6.0 * w, 6.0, lies), 0.0, 0.0)
+		out[StringName("foot" + sfx)] = Vector3(30.0, 0.0, 0.0)
+	out[&"hips"] = Vector3(lerpf(66.0 + 3.0 * a, 87.0, lies), 0.0, 5.0 * b * (1.0 - lies))
+	out[&"torso"] = Vector3(lerpf(12.0 + 2.0 * a, 0.0, lies), 0.0, 0.0)
+	out[&"head"] = Vector3(lerpf(26.0, 4.0, lies), lerpf(4.0 * b, 34.0, lies), 0.0)
+	return out
+
+
 ## The whole pose in degrees. `u` the clock, `t` seconds; weights 0..1: `flat` he lies and strokes (else he treads water),
 ## `crawl` the fast stroke, `back` he goes backwards, `spent` tired or short of breath, `drown` no breath left.
 ## `turn` which of three turns of the clock this is (the crawl breathes at every third stroke, now left, now right), `eyes` 1

@@ -110,6 +110,10 @@ var swim_fast := 0.0          # 0 breast stroke .. 1 the crawl
 var swim_low := 0.0           # 0 cloth .. 1 plate: low in the water, the legs hang
 var swim_spent := 0.0         # 0 fresh .. 1 out of wind or nearly out of breath
 var swim_drown := 0.0         # 0 .. 1 no breath left
+var swim_limp := 0.0          # 1: downed in the water, he hangs in it limp (RigActor._topple; gone with reset_death)
+var swim_bed := false         # ... and the bed is under him: he lies on it
+var _swim_limp := 0.0
+var _swim_lies := 0.0
 var swim_room := INF          # m of water before him: against a bank he does not lie flat into it
 var swim_w := 0.0             # smoothed: 0 on land .. 1 in the water
 var swim_flat := 0.0          # smoothed: 0 upright, treading .. 1 lying in his stroke
@@ -175,6 +179,9 @@ var _fell := false
 var _beat_windup_id := -1     # swing_id whose windup_full beat went out
 var _beat_heavy_id := -1
 var _dodge_kind := &"hop"
+var dodge_gone := 0.0                # m this dodge has carried him, and what is still to come (RigActor._move)
+var dodge_left := 0.0
+var dodge_steps := true              # false: the legs as the keys have them, soles in the ground (negative control)
 var _bow_wind_t := 0.0        # seconds into a bow wind-up (the nock, then the draw)
 var _bow_hold_t := 0.0        # seconds held at full draw (the tremble grows)
 var _bow_rel_t := -1.0        # seconds since the arrow left (-1: none): the release and follow-through
@@ -287,6 +294,8 @@ func block_impact(strength: float) -> void:
 func begin_dodge(local_dir: Vector3) -> void:
 	dodge_dir = local_dir.normalized() if local_dir.length() > 0.01 else Vector3(0, 0, -1)
 	_dodge_kind = dodge_kind()
+	dodge_gone = 0.0
+	dodge_left = 0.0
 
 
 ## &"roll" (third-person table), &"step" (first-person table) or &"hop" (no table).
@@ -317,6 +326,9 @@ func reset_death() -> void:
 	topple_v = 0.0
 	_death_t = 0.0
 	_fell = false
+	swim_limp = 0.0
+	_swim_limp = 0.0
+	_swim_lies = 0.0
 	_limp.clear()
 
 
@@ -433,6 +445,8 @@ func evaluate(dt: float) -> Dictionary:
 		_swim_layer(p, dt)
 	if climb >= 0.0:
 		_climb_layer(p)
+	elif line_w > 0.0:
+		_line_layer(p)
 	if reach_t >= 0.0:
 		_reach_layer(p, dt)
 	if _gesture != &"":
@@ -475,22 +489,33 @@ func evaluate(dt: float) -> Dictionary:
 	_guard_body(p, dt)
 	if sit != &"" and action != &"":
 		_act(p)
-	if dead:
+	if dead and swim_limp <= 0.0:
 		_death(p, dt)
 	# Soles on the ground (VoxelRig.plant_feet) wherever both feet are meant to stand: not walking, in the air,
 	# rolling, astride, sitting, getting on or off, or falling dead (those place their own feet).
 	var standing := 0.0 if (dead or _mclip != &"" or (fsm != null and fsm.state in [ActionFSM.State.DODGE, ActionFSM.State.DOWNED, ActionFSM.State.YIELDED])) else 1.0
 	_step_legs(p, dead)
-	if climb >= 0.0 and _climb_soles[0].x > 0.0 and not dead:
-		p[&"step_w"] = _climb_soles[0]
-		p[&"step_r"] = _climb_soles[1]
-		p[&"step_l"] = _climb_soles[2]
+	if fsm != null and fsm.state == ActionFSM.State.DODGE and dodge_steps and not dead:
+		_dodge_legs(p)
+	if (climb >= 0.0 or line_w > 0.0) and _climb_soles[0].x > 0.0 and not dead:
+		var walks := 0.0 if climb >= 0.0 else float((p.get(&"step_w", Vector3.ZERO) as Vector3).x)
+		if walks > 0.01:                       # from the step he was in onto the rungs
+			var on := _climb_soles[0].x
+			p[&"step_r"] = (p[&"step_r"] as Vector3).lerp(_climb_soles[1], on)
+			p[&"step_l"] = (p[&"step_l"] as Vector3).lerp(_climb_soles[2], on)
+			var how := (p[&"step_w"] as Vector3).lerp(_climb_soles[0], on)
+			p[&"step_w"] = Vector3(maxf(walks, on), how.y, how.z)
+		else:
+			p[&"step_w"] = _climb_soles[0]
+			p[&"step_r"] = _climb_soles[1]
+			p[&"step_l"] = _climb_soles[2]
 	standing *= (1.0 - leg_w) * (1.0 - sit_w) * (1.0 - air_w) * (1.0 - ride_w) * (1.0 - authored_w) * (1.0 - swim_w) * (1.0 if plant_on else 0.0)
-	plant_w = standing if dt <= 0.0 else lerpf(plant_w, standing, 1.0 - exp(-16.0 * dt))
+	if not (fsm != null and fsm.state == ActionFSM.State.DODGE and p.has(&"step_w")):
+		plant_w = standing if dt <= 0.0 else lerpf(plant_w, standing, 1.0 - exp(-16.0 * dt))
 	if plant_w > 0.001:
 		# How far the body may sink onto its legs: a little, but deep in a heavy two-handed blow or a spear's lunge.
 		var deep := fsm != null and fsm.is_attack() and ((fsm.heavy and _last_weapon_stance in TWO_HAND_STANCES) or (_last_weapon_stance == &"polearm" and fsm.dir == &"thrust"))
-		p[&"plant"] = Vector3(plant_w * (1.0 - (_climb_soles[0].x if climb >= 0.0 else 0.0)), 0.16 if deep else 0.07, 0.0)
+		p[&"plant"] = Vector3(plant_w * (1.0 - (_climb_soles[0].x if climb >= 0.0 or line_w > 0.0 else 0.0)), 0.16 if deep else 0.07, 0.0)
 	_last = p
 	return _to_radians(p)
 
@@ -1042,6 +1067,32 @@ func _dodge_layer(p: Dictionary, c: Dictionary) -> void:
 	if db.has("root_rot"):
 		p[&"root_rot"] = db.root_rot
 		p[&"root_pivot"] = db.root_pivot
+
+
+## A step to the side (or a hop back) is two steps: the foot on that side goes out first, the other pushes, comes off the
+## ground and is drawn after it. A foot that stands stays on its spot while the body goes over it (VoxelRig.walk_legs).
+const DODGE_LIFT := 0.10               # m a foot comes off the ground on its way
+func _dodge_legs(p: Dictionary) -> void:
+	if p.has(&"root_rot"):
+		return                                 # (the roll has its legs under it by its own keys)
+	var u := clampf(fsm.clip_t / maxf(float(style.clip(&"dodge").get("length", 0.42)), 0.01), 0.0, 1.0)
+	var lead := _dodge_foot(0, smoothstep(0.02, 0.50, u), clampf((u - 0.02) / 0.54, 0.0, 1.0), 0.0)
+	var after := _dodge_foot(1, smoothstep(0.12, 0.74, u), clampf((u - 0.10) / 0.70, 0.0, 1.0), 30.0 * smoothstep(0.0, 0.2, u))
+	var left := dodge_dir.x >= 0.0
+	var w := smoothstep(0.0, 0.10, u) * (1.0 - smoothstep(0.86, 1.0, u))
+	plant_w = minf(1.0, 2.0 * (1.0 - w))                          # (what is not in the step yet, or no more, stands on the floor)
+	p[&"step_w"] = Vector3(w, dodge_dir.x, dodge_dir.z)
+	p[&"step_l"] = lead if left else after
+	p[&"step_r"] = after if left else lead
+
+
+## (metres ahead of his place under the hip along the dodge, metres off the ground, degrees the heel is up)
+var _dodge_to: Array[float] = [0.0, 0.0]      # where each foot comes down, settled once it is down
+func _dodge_foot(i: int, on: float, high: float, push: float) -> Vector3:
+	if on < 1.0:
+		_dodge_to[i] = dodge_gone + dodge_left
+	var most := 0.75 * hips_rest * LEG_OF_HIPS      # (no further than the bent leg reaches with the sole on the floor)
+	return Vector3(clampf(_dodge_to[i] * on - dodge_gone, -most, most), DODGE_LIFT * sin(PI * pow(high, 0.8)), push * (1.0 - on))
 
 
 ## Samples a clip's keyframes at time ct. A five-key swing is timed by RigCombatMotion.key_at (anticipation,
@@ -1798,12 +1849,20 @@ func _swim_layer(p: Dictionary, dt: float) -> void:
 		if not _arm_turn.is_empty():
 			_arms_ashore(p, {}, dt)
 		return
+	if swim_limp > 0.0:
+		_swim_limp = move_toward(_swim_limp, 1.0, dt / 1.1)
+		_swim_lies = move_toward(_swim_lies, 1.0 if swim_bed else 0.0, dt / 1.4)
 	_swim_bank = lerpf(_swim_bank, clampf(rad_to_deg(yaw_rate) * 0.10 + swim_v.x * 5.0, -16.0, 16.0) if swim else 0.0, k)
 	if swim_ph < _swim_was - 0.5:
 		_swim_turn = (_swim_turn + 1) % 6
 	_swim_was = swim_ph
 	var q := SwimPose.pose(swim_ph, t, swim_flat, _swim_crawl, _swim_back, swim_spent, swim_drown, swim_pitch,
 		_swim_bank * swim_flat, _swim_deep, _swim_turn, swim_eyes)
+	var gone := smoothstep(0.0, 1.0, _swim_limp)
+	if gone > 0.0:
+		var slack := SwimPose.limp(t, smoothstep(0.0, 1.0, _swim_lies))
+		for b: StringName in q:
+			q[b] = _lerp_near(q[b], slack.get(b, Vector3.ZERO), gone)
 	var had := VoxelRig.real_hips(p.get(&"hips_offset", Vector3.ZERO), leg_k, hips_rest)
 	if p.has(&"gear_ik"):
 		var g: Vector3 = p[&"gear_ik"]
@@ -1819,8 +1878,12 @@ func _swim_layer(p: Dictionary, dt: float) -> void:
 	under_top += (0.5 - 0.5 * cos(t * 2.1)) * (0.09 * swim_spent * (1.0 - swim_flat) + 0.05 * swim_drown)
 	var bob := 0.018 * sin(swim_ph * TAU * 2.0) * (1.0 - swim_flat) + 0.05 * SwimPose.bump(swim_ph, 0.44, 0.2) * swim_flat * (1.0 - _swim_crawl)
 	var hips := lerpf(swim_top - under_top + bob, hips_rest + 0.06, _swim_deep)
+	hips = lerpf(hips, minf(hips, LIES_AT), gone * smoothstep(0.0, 1.0, _swim_lies))
 	p[&"hips_offset"] = had.lerp(Vector3(0.0, hips - hips_rest, -0.18 * swim_flat * sin(deg_to_rad(swim_pitch))), swim_w)
 	p[&"hips_abs"] = Vector3.ONE
+
+
+const LIES_AT := 0.16                  # m the hips of one who lies on the bed are over it
 
 
 ## Between the walk and the stroke an arm may turn half round, and which way is shorter changes while it does: so here the
@@ -1845,6 +1908,26 @@ func _arms_ashore(p: Dictionary, stroke: Dictionary, dt: float) -> void:
 		p[b] = to.get_euler() * (180.0 / PI)
 	if stroke.is_empty() and there:
 		_arm_turn.clear()
+
+
+## On a ladder or a rope (LineClimb): he hangs from his hands with a bent back, the hips go to the side of the foot that
+## stands, and the soles are on the rungs LineClimb gives.
+var line_w := 0.0
+var line_goes := 0.0                   # m/s up it
+var line_sway := 0.0
+var line_soles: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]      # right, left: ahead, up, degrees
+const LINE_RAISE := 0.10
+
+
+func _line_layer(p: Dictionary) -> void:
+	var had := VoxelRig.real_hips(p.get(&"hips_offset", Vector3.ZERO), leg_k, hips_rest)
+	p[&"hips_offset"] = had.lerp(Vector3(0.025 * line_sway, LINE_RAISE, -0.03), line_w)
+	p[&"hips_abs"] = Vector3.ONE
+	var looks := clampf(line_goes * 30.0, -26.0, 22.0)
+	_blend_into(p, {torso = Vector3(9.0, 5.0 * line_sway, 2.0 * line_sway), head = Vector3(-9.0 - looks, -4.0 * line_sway, 0.0), hips = Vector3.ZERO}, line_w, false)
+	_climb_soles[0] = Vector3(line_w, 0.0, 1.0)
+	_climb_soles[1] = line_soles[0]
+	_climb_soles[2] = line_soles[1]
 
 
 func _climb_layer(p: Dictionary) -> void:

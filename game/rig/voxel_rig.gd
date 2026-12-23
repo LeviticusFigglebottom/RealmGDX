@@ -1051,6 +1051,11 @@ func set_pose(pose: Dictionary, far := false) -> void:
 	_sling_step()
 
 
+## The posed body lifted by `up` metres until the next pose (a roll lies on the floor, RigActor._roll_on_floor).
+func raise_body(up: float) -> void:
+	_body.position.y += up
+
+
 ## The same sums in script (the library's are FigureBones.pose).
 func _pose_script(pose: Dictionary, far: bool) -> void:
 	for b: StringName in (TRUNK_AND_LEGS if far else RigParts.BONES):

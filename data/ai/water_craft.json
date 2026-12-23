@@ -40,11 +40,11 @@
     "seat_m": 0.25
   },
   "swim": {
-    "doc": "Swimming is SwimController's (buoyancy, diving, breath). The valley adds: swimming costs stamina (stroke_cost per second moving, tread_cost treading water); at no stamina the swimmer is warned to make for the bank. Nobody drowns: when breath runs out the swimmer is forced to the surface gasping and loses gasp_hp health (never below 1). warn_breath: below this breath under water the HUD warns.",
+    "doc": "Swimming is SwimController's (buoyancy, diving, breath). The valley adds: swimming costs stamina (stroke_cost per second moving, tread_cost treading water); at no stamina the swimmer is warned to make for the bank. Under water without breath the health runs out within drown_s seconds; at none he is downed and wakes to a rescue and its price. warn_breath: below this breath under water the HUD warns.",
     "stroke_cost": 3.0,
     "tread_cost": 0.6,
     "warn_breath": 35.0,
-    "gasp_hp": 8.0
+    "drown_s": 4.0
   },
   "prompts": {
     "post": "Hire a boat at Wade's Boats",
@@ -53,7 +53,8 @@
     "moor": "Tie up at the jetty",
     "no_bank": "No bank within reach. Row closer to the shore.",
     "breath": "Your lungs burn. Swim up!",
-    "gasp": "Gasping, you fight your way to the surface.",
+    "gasp": "Gasping, you break the surface.",
+    "armour": "Your armour drags you down. Walk for the bank and haul yourself up!",
     "tired": "Your arms are heavy. Make for the bank.",
     "sunk": "Your boat has swamped. Swim for it!"
   },

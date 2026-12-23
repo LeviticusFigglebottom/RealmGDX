@@ -235,6 +235,11 @@ static func _edge_from(body: CharacterBody3D, dir: Vector3, level: float, radius
 	return {}
 
 
+## Heavy armour is work under water: the breath goes up to half again as fast.
+static func breath_cost(armour_kg: float) -> float:
+	return 1.0 + 0.5 * smoothstep(HEAVY_ARMOUR_KG, 45.0, armour_kg)
+
+
 func query_water_y(world_pos: Vector3) -> float:
 	if water_query.is_valid() and world_pos.is_finite():
 		var wy := float(water_query.call(world_pos))
@@ -282,7 +287,7 @@ func step_actor(slot_key: int, actor: CharacterBody3D, want_xz: Vector3, vertica
 	var head_under := bool(st["in_water"]) and (pos.y + EYE_HEIGHT) < (wy - 0.03)
 	st["head_under"] = head_under
 	if head_under:
-		st["breath"] = maxf(0.0, float(st["breath"]) - BREATH_DRAIN_RATE * step_dt)
+		st["breath"] = maxf(0.0, float(st["breath"]) - BREATH_DRAIN_RATE * breath_cost(float(st["armour_mass_kg"])) * step_dt)
 		if float(st["breath"]) <= 0.0 and not bool(st["drowned"]):
 			st["drowned"] = true
 			drowned.emit(slot_key)

@@ -159,6 +159,19 @@ func _run() -> void:
 	var again := await _afloat(still, &"")
 	_ok("SP12", again.x > fresh.x - LOWER, "planted, rested again he is not taken for tired (%.2f)" % again.x)
 
+	for kg: float in [0.0, 45.0]:
+		var gone_under := _man(Vector3(0, WATER - 1.07, 22 + kg * 0.1), kg)
+		for i in 30:
+			await _tick(gone_under)
+		gone_under.drown()
+		var y0 := gone_under.global_position.y
+		for i in 120:
+			await _tick(gone_under)
+		var fell := y0 - gone_under.global_position.y
+		_ok("SP13", gone_under.is_down() and fell > (0.35 if kg == 0.0 else 1.2) and fell < 3.0 and _lie(gone_under) > 50.0 and gone_under.anim.swim_w > 0.9 and gone_under.anim.topple == 0.0,
+			"the water has him, %.0f kg: two seconds later he is %.2f m deeper, face down %.0f degrees" % [kg, fell, _lie(gone_under)])
+		gone_under.queue_free()
+
 	for fast: bool in [false, true]:
 		_told.clear()
 		still.stroked.connect(func(at: Vector3, _k: float) -> void: _told.append(at))

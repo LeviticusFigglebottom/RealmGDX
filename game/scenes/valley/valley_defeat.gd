@@ -45,6 +45,34 @@ const WOUND_TEXT := {
 }
 
 
+## The water took him (ValleyWater): the draw stands, told for what it was. He who is pulled out loses to the river what was
+## loose in his purse; nobody holds a drowned man for ransom or patches him up on credit.
+const WATER_COIN := 0.15
+const WATER_TEXT := {
+	&"rescued": "Someone saw you go under, dragged you out and got the water out of your chest. The river kept some of your coin.",
+	&"robbed": "You come to on the bank, soaked through. Whoever pulled you out has paid themselves from your purse.",
+	&"left": "The water gave you up. You wake on the bank, cold to the bone, hours later.",
+}
+const WATER_WOUND := "Your chest still aches from the water."
+
+
+static func by_water(plan: Dictionary, coin: int) -> Dictionary:
+	var out := plan.duplicate(true)
+	var how := StringName(out.get("outcome", &"rescued"))
+	if not WATER_TEXT.has(how):
+		how = &"rescued"
+		out["hours"] = int(WAKE[how]["hours"])
+		out["hp"] = float(WAKE[how]["hp"])
+	out["outcome"] = how
+	if how == &"rescued":
+		out["coin_taken"] = mini(coin, int(floor(float(coin) * WATER_COIN)))
+	out["text"] = String(WATER_TEXT[how])
+	if String(out.get("wound", "")) != "":
+		out["wound_text"] = WATER_WOUND
+	out["water"] = true
+	return out
+
+
 ## Play review 23 (lane N fights): a fall in a road fight is this same defeat, told once. `lead` says who did it and
 ## where (wild_encounters.json words.fight_lost, "The toll-takers beat you down on the mill road."); the plan's own
 ## words say what came of it. The road's journal and the wake's toast carry this one text.

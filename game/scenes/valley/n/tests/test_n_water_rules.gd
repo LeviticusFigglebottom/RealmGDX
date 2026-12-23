@@ -213,10 +213,19 @@ func _valley() -> void:
 	await _frames(4)
 	_ok("SADDLE", "a heavy blow throws him beside her, health never below 1", not vm.is_mounted(slot) and vs.falls == 1 and a.vitals.hp >= 1.0 and not a.is_riding()
 		and a.global_position.distance_to(hb.global_position) < 4.0, "hp %.1f %s" % [a.vitals.hp, str(vs.last_fall)])
-	# GASP: the drowning rule never kills.
-	a.vitals.hp = 3.0
-	vw._gasp(slot, a, sc.world.water_level)
-	_ok("GASP", "a gasp at 3 health leaves 1, never 0", is_equal_approx(a.vitals.hp, 1.0) and not a.dead and vw.gasps == 1)
+	# DROWN: without breath his health runs out in drown_s seconds; then he is downed, not dead.
+	a.vitals.hp = a.vitals.max_hp
+	for i in 10:
+		vw._drown(a, 0.2)
+	_ok("DROWN", "half the time spent he is still up, about half his health gone", not a.is_down() and absf(a.vitals.hp / a.vitals.max_hp - 0.5) < 0.06, "%.1f" % a.vitals.hp)
+	for i in 14:
+		vw._drown(a, 0.2)
+	_ok("DROWN", "then the water has him: downed, not dead", a.is_down() and not a.dead)
+	var bank := vw.nearest_bank(Vector3(-82.0, 0.0, 34.0))
+	_ok("DROWN", "there is a dry bank to wake on", bank.is_finite() and vw._dry_walkable(Vector2(bank.x, bank.z)), str(bank))
+	for kind: StringName in [&"rescued", &"robbed", &"left", &"captured"]:
+		var told: Dictionary = (load("res://scenes/valley/valley_defeat.gd") as GDScript).call(&"by_water", {"outcome": kind, "hours": 10, "hp": 0.3, "coin_taken": 50, "text": "x"}, 100)
+		_ok("DROWN", "%s by the water has its price and its words" % kind, String(told.text) != "x" and int(told.coin_taken) <= 50 and StringName(told.outcome) != &"captured", str(told))
 	sc.prepare_for_teardown()
 	sc.queue_free()
 	await _frames(6)
