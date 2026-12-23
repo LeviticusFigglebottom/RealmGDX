@@ -446,6 +446,10 @@ $godotSuites = @(
     @{ Name = "test_crime_seen"; Script = "res://tests/life/test_crime_seen.gd" },
     # Six thefts and nobody saw (law.md): the notice die per deed, the sight line over a counter, planted faults. Seconds.
     @{ Name = "test_crime_notice"; Script = "res://tests/life/test_crime_notice.gd" },
+    # Cloud X silencing a witness (law.md): price, odds, fear, court, saves and their planted faults on a headless session (under a minute).
+    @{ Name = "test_silence_rules"; Script = "res://tests/life/test_silence_rules.gd" },
+    # The same from New Journey: the stall's quiet word, paid, refused and told, frightened, F5/F9, the assize without her (several minutes).
+    @{ Name = "test_life_silence"; Script = "res://tests/life/test_life_silence.gd" },
     # Cloud X fix (QA audit 1 round 2 #2, #3, #10): downed at the bandits' camp, the wolf den and the barrow by keys:
     # one defeat, one consequence, woken clear of the foes; the Ironman hint says what the code does (about 8 min).
     @{ Name = "test_fix_defeat"; Script = "res://tests/life/test_fix_defeat.gd" },
