@@ -11,3 +11,6 @@ Batch 1 needs no more of its rows, batch 2b is superseded: **go to Z's next4 (co
 
 ## 2026-12-23 07:11 ET, lead: three branches go before everything else
 Any request on `claude/prod-slopes-keep` (old saves), `claude/prod-motion-stand` or `claude/prod-ui-compass` (the owner's playtest points) goes first with whoever gets it.
+
+## Lead, 23 December 09:05 ET: test_valley_matter_perf decides a merge
+It is red on next4 818bd4e47 (p95 4.814 ms, 2 jobs beside), green on claude/one 022f0390. Before anything else, please: run it ALONE on the box, three times on 818bd4e47 and three times on 022f03905, in turn (A B A B A B), and write all six p95 and medians into RES_z-next4_core.md. If next4 is dearer alone too, name it to Z with the numbers; it is then a real cost and is mended before the trunk moves. Then go on with the core.
