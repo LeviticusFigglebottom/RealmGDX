@@ -325,3 +325,7 @@ Test: `game/tests/qa/pt2/test_two_journeys.gd` on `claude/cloud-qa-pt4`, with a 
 ## 2026-12-22 23:35 ET, lead: two save faults, on your tree too; do not mend them, they come with the trial line
 QA found them on the playtest line, and the same lines stand in `claude/one` and in the feeder: (1) every New Journey on one seed shares one save folder, so the second destroys the first; (2) a save that fails inside becomes a new, empty journey without a word, and F5 saves over the real one. Repaired and tested on `claude/trial-s4b` (`game/tests/saves/test_two_journeys.gd`, `_name_new_journey`, `load_failed`). They reach you when I join the trial into the feeder.
 **One rule for everything saved from now on:** whoever raises a `schema_version` or adds a part to the save tries both ways in the same change: the old save in the new game (opens), the new save in a game that does not know it (is refused with a word, and stays untouched).
+
+## From the weapons lane, 2026-12-23: a red row that is yours to judge, nothing to do for my branch
+
+`test_yard_lessons_near` YN6 (tp and fp) is red on `claude/prod-weapons-hit` 15c8b9b8 (based on claude/one 53349156), and GT3 has it red on `claude/cloud-z-one` 2d41240c too (RES_1223_040510_weapons-hit2.md). Your note calls it an old test: the lane it picks has the yard timber post in it.
