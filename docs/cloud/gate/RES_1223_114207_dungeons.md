@@ -1,4 +1,4 @@
-# Result 1223_114207_dungeons (part, 15 to come, 12:42 UTC, by GT8)
+# Result 1223_114207_dungeons (part, 8 to come, 18:12 UTC, by GT8)
 - branch: claude/prod-moments-one@96cb3763; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -23,6 +23,13 @@
 | moments_siege_tunnel | 1 | 169 | 0 | 0 |
 | moments_smugglers_cove | 0 | 209 | 0 | 0 |
 | moments_vault_library | 0 | 130 | 0 | 0 |
+| test_barrow_halls | 0 | 386 | 0 | 0 |
+| test_db_site_after | 0 | 39 | 0 | 0 |
+| test_save_memory | 0 | 208 | 0 | 1 |
+| test_save_released_formats | 0 | 43 | 0 | 0 |
+| test_site_dungeon_plan | 0 | 178 | 0 | 0 |
+| test_site_puzzles | 0 | 105 | 0 | 0 |
+| test_valley_site_dungeon_mount | 0 | 207 | 0 | 3 |
 
 **again_mine** (rc=1, 180 s)
 ```
@@ -198,6 +205,40 @@ SUMMARY test_site_moments: 4 passed, 0 failed
 SUMMARY test_site_moments: 3 passed, 0 failed
 ```
 
+**test_barrow_halls** (rc=0, 386 s)
+```
+SUMMARY: 11/11 PASS, 0 FAIL
+```
+
+**test_db_site_after** (rc=0, 39 s)
+```
+DB_SITE_AFTER_SUMMARY: passed=36 failed=0 total=36
+```
+
+**test_save_memory** (rc=0, 208 s)
+```
+```
+
+**test_save_released_formats** (rc=0, 43 s)
+```
+RELEASED_SAVE_FORMATS_SUMMARY: passed=50 failed=0
+```
+
+**test_site_dungeon_plan** (rc=0, 178 s)
+```
+SUMMARY: 109/109 PASS, 0 FAIL
+```
+
+**test_site_puzzles** (rc=0, 105 s)
+```
+=== 23 passed, 0 failed ===
+```
+
+**test_valley_site_dungeon_mount** (rc=0, 207 s)
+```
+SUMMARY: 21/21 PASS, 0 FAIL
+```
+
 Kept short as in 1223_113102: dungeon_play with `--seeds 2`, build and entrance in parts at their own seeds. "The site save suites": no suite of that name exists; test_save_released_formats and test_save_memory run in their place.
 
 **The two reds of the first part**, read from the code; both run a second time (again_*; mine MO4 is red again, the same line; siege_tunnel MO8 likewise):
@@ -209,6 +250,6 @@ Plants so far: forget MO7 red, walled MO4 red, stiff MO10 red, as asked.
 Plant deaf on haunted_manor: MO9 red; its MO11 half runs on cult_shrine.
 Plant deaf on cult_shrine: MO11 red. All five plants are caught.
 
-**The THEN part (plan, build, play, entrance, puzzles, barrow_halls, site_after, mount, saves, data_tools) runs on the newer 22059f03** of the same branch, which came while it waited; op_lint of that commit stands in RES_1223_123929_dungeons. All rows named moments_, again_ or _plant_ are of 96cb3763.
+**The THEN part (plan, build, play, entrance, puzzles, barrow_halls, site_after, mount, saves, data_tools) runs on the newer 7ebcd06d** of the same branch, which came while it waited; op_lint of that commit stands in RES_1223_142639_dungeons. All rows named moments_, again_ or _plant_ are of 96cb3763.
 
 

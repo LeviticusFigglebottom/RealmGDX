@@ -1,6 +1,6 @@
 # STATUS GT5 (cloud test runner: nature*, look*, perf*)
 
-Heartbeat: 2026-12-23 17:43 UTC; running: test_at_ease test_every_script_loads; 44 jobs queued or running
+Heartbeat: 2026-12-23 18:11 UTC; running: test_home_land test_out_of_the_water test_region_far; 36 jobs queued or running
 
 ## Now
 The verdicts stand in `gate/RES_<name>.md`, pushed one by one as each suite ends. Everything this runner answered before 07:36 UTC is listed there too.
@@ -65,3 +65,5 @@ The verdicts stand in `gate/RES_<name>.md`, pushed one by one as each suite ends
 - 2026-12-23 17:19 UTC: 1223_164226_look: **Seven of seven green on 78d49c98, test_out_of_the_water for the first time in any tree here, and the sweep too: batch 5 has nothing red in what was asked.**
 - 2026-12-23 17:38 UTC: 1223_164330_look: test_site_dungeon_build and _play in one process each take 40 minutes to over an hour; GT5 stopped them with every row green so far and runs the other kinds in parts (play with 2 seeds a kind instead of 8).
 - 2026-12-23 17:40 UTC: 1223_171114_nature: **test_biome_flora on 56269e20: A2 is still red for savanna (4383 of 6198 plants stand where the temperate one does, 36 in a tree's foot) and steppe (3789 of 6198, 43); cactus_scrub, red on c7332d8e, is green now.** Everything else in the suite is green.
+- 2026-12-23 18:08 UTC: 1223_170827_nature: **test_region_sweep: the natural slopes' fault, already mended on the trunk side: this join has claude/pc-one-batch5 up to 052cf36a9, before the perf lane's mend came in (3bc13753, in 78d49c98, green there today: 1302 / 1897 / 1364 MB, no look without ground).** Here 2314 / 2830 / 2350 MB, 89 looks without ground under the focus. Merge 78d49c98 or newer and it should go.
+- 2026-12-23 18:11 UTC: 1223_170827_nature: Closed: superseded by 1223_181003_nature (48a763c1), which has the mend. test_home_land had 67 rows green and none red after 24 minutes.

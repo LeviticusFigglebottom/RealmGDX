@@ -36,3 +36,4 @@
 - 2026-12-23 17:29 UTC: GT8 takes 052006 (ROW 5 by keys, 2 of 2) after its open suites; 052001 (1 of 2) and 051957 stay free for any idle runner.
 - heartbeat 2026-12-23 17:32 UTC: running ct.again_test_db_bots ct.build_a ct.build_b ct.play_2seeds_a; 39 parts waiting
 - heartbeat 2026-12-23 17:47 UTC: running ct.BASE_test_db_bots ct.build_a ct.build_b ct.play_2seeds_b; 38 parts waiting
+- heartbeat 2026-12-23 18:03 UTC: running ct.entrance_0 ct.entrance_1 ct.entrance_2 m2.test_barrow_halls; 32 parts waiting

@@ -1,4 +1,4 @@
-# Result 1223_172411_worldgen (part, 1 to come, 17:50 UTC, by GT3)
+# Result 1223_172411_worldgen (final, 18:07 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ 03c938348; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 03c93834 differs from f115f6dc in three tests and one number of biome_looks.json only.
@@ -18,7 +18,9 @@ So it came with the join of prod-slopes-keep dc2e9abb (0569b1cf), or with 5e8b96
 
 (The first run of test_home_land was killed for memory by a check of mine beside it, no verdict; it runs again.)
 
-7 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: test_home_land_climate
+test_home_land, test_home_land_climate, test_region_landforms and test_every_script_loads PASS: of the seven suites only the two pins above are red, and cfd25f60 renews them.
+
+8 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: test_home_land, test_home_land_climate
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -27,6 +29,7 @@ So it came with the join of prod-slopes-keep dc2e9abb (0569b1cf), or with 5e8b96
 | test_biome_flora_digest_only_1.digest_on_cf221e33 | PASS | 120 | 2.6 | 2 |
 | test_biome_looks | PASS | 115 | 2.2 | 3 |
 | test_every_script_loads | PASS | 130 | 2.2 | 2 |
+| test_home_land | PASS | 1171 | 3.9 | 2 |
 | test_home_land_climate | PASS | 322 | 3.6 | 2 |
 | test_region_landforms | PASS | 140 | 2.9 | 2 |
 | test_region_plan | PASS | 81 | 2.1 | 3 |

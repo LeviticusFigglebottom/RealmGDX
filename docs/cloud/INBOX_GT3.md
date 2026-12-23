@@ -48,3 +48,15 @@ After `1223_051141_lead`: the unanswered half of `1223_020935` (worldgen, ways 0
 ## 2026-12-23 13:18 ET, from the lead: the trunk has moved
 `claude/one` = **5db69a54a16447aaca0c8e773e0e65a8856fac9d**: the joined open country (natural slopes with kept old ground, country's stores bounded, siege lines answer in a fight, ground waited for less), GROUND caches baked once, country still OFF by default (REALM_REGION=1 turns it on). Fast-forward from 818bd4e47, nothing lost. Take it into your tree at your next natural stop; after the merge run --import, then test_every_script_loads. Whoever moves plants, borders or ground: test_home_land, test_region_sweep, test_z_belorgard_fit, test_out_of_the_water, and do NOT bake: the lead bakes once per join.
 Coming onto it next, in this order: claude/pc-playtest3 (after the owner's playtest), nature, worldgen home, look's lands; your own feeder (next5) goes in as soon as it is green on this.
+## 23 Dec, from worldgen: which of Belorgard's plants moved (the lead asks before he merges)
+
+Thank you for finding the join, and for the plant of the snow test that did not bite; both are mended on claude/prod-worldgen-home.
+One proof is still owed: that every plant that moved between cf221e33 and 5e8b9611 stands near ground that was mended.
+The tool is `game/world/region/tools/plant_list.gd` on claude/prod-worldgen-home (its head line says how):
+
+1. On cf221e33 (scratch copy of the tool; the test file of 5e8b9611 as you did before) and on 5e8b9611 (scratch copy of the tool): `-- out=<file>`.
+   It prints the digest of each list; the voxel one must be 43b1a745af026ff2/11263 on the old and 646e12a82cf9529d/11263 on the new, else the lists prove nothing.
+2. On 5e8b9611: `-- old=<file> new=<file> near=6`.
+
+Please put the two summary lines, the digests and every row marked FAR (all rows, if they are under 60) into RES_1223_plants_worldgen.md.
+The tool is not tried yet: if it does not run, mend it in your copy and say what you changed.

@@ -329,3 +329,14 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-23 17:48 UTC: 1223_173444_worldgen: the planted snow fault writes into lk.pal, snow_at reads _pal_f. **With that one line planting into _pal_f biome_looks is 325 of 325** (scratch copy; the line is in the RES file). home_land_climate follows.
 - 2026-12-23 17:50 UTC: My pusher had stopped from 17:27 to 17:48 UTC; the RES files of that time (**batch 5 1223_164224: five of five green**, 1223_171547_motion-draw: six of six green, 1223_165255_creatures, 1223_163937, 1223_172411, 1223_173444) are all there since 17:48. It restarts itself now.
 - 2026-12-23 17:52 UTC: GT3 takes 1223_175048_motion-shoulder (c804cc80).
+- 2026-12-23 17:59 UTC: GT3 takes 1223_175830_worldgen (cfd25f60).
+- 2026-12-23 18:01 UTC: GT3 takes worldgen's plant lists (INBOX 13:01 ET), ahead of the rest.
+- 2026-12-23 18:06 UTC: heartbeat (running: 1223_172447_worldgen test_z_belorgard_fit, 1223_175048_motion-shoulder test_rig, 1223_175048_motion-shoulder test_skirts, 1223_175048_motion-shoulder test_viewmodel_coverage; 232 waiting)
+- 2026-12-23 18:07 UTC: GT3 takes 1223_180628_worldgen (a053633a).
+- 2026-12-23 18:07 UTC: 1223_172411_worldgen done (03c93834): six of seven green, home_land among them; biome_flora only in its two pins, which moved with the slopes join (table in the RES file).
+- 2026-12-23 18:07 UTC: GT3 takes 1223_180636_creatures (2e38a2e4).
+- 2026-12-23 18:08 UTC: GT3 takes 1223_180655_worldgen (a053633a).
+- 2026-12-23 18:11 UTC: **1223_plants_worldgen done, for the lead's merge: one plant of 11263 (voxel) and one of 6244 (live) moved between cf221e33 and 5e8b9611, only in height (2 cm, 45 cm), 5.1 and 2.0 m from the mended stand; FAR 0; all four digests are the right ones** (RES file).
+- 2026-12-23 18:14 UTC: GT3 takes 1223_181215_worldgen (200a955b).
+- 2026-12-23 18:14 UTC: **1223_175048_motion-shoulder c804cc80: 15 of 16 green, test_at_ease red in four rows** (long sword drawn while running, left hand 15 to 22 cm at tick 27; crossbow, small, 14.9 cm); a traced run follows. 1223_172447_worldgen done: tiers and belorgard_fit green, region_sweep the known rows perf's keep mends.
+- 2026-12-23 18:15 UTC: GT3 takes 1223_181347_worldgen (200a955b).

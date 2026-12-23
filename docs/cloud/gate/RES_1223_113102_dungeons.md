@@ -1,8 +1,10 @@
-# Result 1223_113102_dungeons (part, 6 to come, 17:50 UTC, by GT8)
+# Result 1223_113102_dungeons (part, 1 to come, 18:16 UTC, by GT8)
 - branch: claude/prod-content@9d3e7139; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|
+| BASE_build_beast_nest | 0 | 73 | 0 | 0 |
+| BASE_test_db_bots | 0 | 613 | 0 | 0 |
 | BASE_test_db_kinds | 0 | 84 | 0 | 0 |
 | BASE_test_s_site_dungeon_reach | 0 | 185 | 0 | 1 |
 | BASE_test_save_memory | 0 | 278 | 0 | 1 |
@@ -12,14 +14,19 @@
 | NEWER_0e2da5ad_test_site_dungeon_plan | 1 | 631 | 0 | 0 |
 | again_test_db_bots | 1 | 1068 | 0 | 0 |
 | again_test_save_memory | 0 | 303 | 0 | 1 |
+| build_a | 1 | 1528 | 0 | 0 |
 | build_b | 0 | 1322 | 0 | 0 |
 | content_12seeds | 1 | 224 | 0 | 0 |
 | data_tools | 1 | 1254 | 0 | 0 |
+| entrance_0 | 0 | 1371 | 0 | 0 |
+| entrance_1 | 0 | 1354 | 0 | 0 |
+| entrance_2 | 0 | 1276 | 0 | 0 |
 | kept | 0 | 666 | 0 | 0 |
 | kept_plant_ignore | 1 | 613 | 0 | 0 |
 | kept_plant_wide | 1 | 568 | 0 | 0 |
 | op_lint | 0 | 178 | 0 | 0 |
 | play_2seeds_a | 0 | 874 | 0 | 0 |
+| play_2seeds_b | 0 | 682 | 0 | 0 |
 | test_db_bots | 1 | 1025 | 0 | 0 |
 | test_db_judge | 1 | 101 | 0 | 0 |
 | test_db_judge_live | 0 | 66 | 0 | 0 |
@@ -43,6 +50,16 @@
 | test_valley_site_dungeon_mount | 0 | 269 | 0 | 3 |
 
 All 27 rows whole: `RES_1223_113102_dungeons_rows.md` (GT8 may push only RES_*.md files, so not in rows/*.jsonl; every line is one row).
+
+**BASE_build_beast_nest** (rc=0, 73 s)
+```
+SUMMARY: 4/4 PASS, 0 FAIL
+```
+
+**BASE_test_db_bots** (rc=0, 613 s)
+```
+SUMMARY: 21/21 PASS, 0 FAIL (554152 ms)
+```
 
 **BASE_test_db_kinds** (rc=0, 84 s)
 ```
@@ -125,6 +142,21 @@ SUMMARY: 20/21 PASS, 1 FAIL (1031421 ms)
 ```
 ```
 
+**build_a** (rc=1, 1528 s)
+```
+  [FAIL] [W:beast_nest] 4 seeds, 10 levels walk clean (styles { "den": 10 }) -- seed 8919 tier 2 L0: ["UNREACHABLE_LINK:K00@(381, 36, 416)", "STAIR_TOP_UNREACHABLE:K00:up"]
+SUMMARY: 51/52 PASS, 1 FAIL
+(tail)
+  [PASS] [X:ice_cavern] fast flood agrees with DungeonWalkability._WalkGrid on reached rooms (level 0) -- whole-volume 11000 ms (146508 cells) vs fast 2060 ms (146495 stands)
+  [PASS] [W:insect_hive] 4 seeds, 10 levels walk clean (styles { "burrow": 9, "terraced": 1 }) -- build mean 8844 ms max 15879, walk mean 3095 ms max 4666, 36.5 s wall
+  [PASS] [O:insect_hive] every pack placed reachable in its room (or the nearest standable one), deterministic -- 124 bodies, 0 spilled to a neighbouring room, 0 trimmed in tight rooms, occupants mean 1598 ms
+  [PASS] [D:insect_hive] same plan same voxel_hash, next seed differs -- 6336e16ac3e2 / 715da4e0dd3b
+  [PASS] [X:insect_hive] fast flood agrees with DungeonWalkability._WalkGrid on reached rooms (level 0) -- whole-volume 17177 ms (179471 cells) vs fast 2919 ms (179471 stands)
+levels built and walked: 130
+time 1498.3 s
+SUMMARY: 51/52 PASS, 1 FAIL
+```
+
 **build_b** (rc=0, 1322 s)
 ```
 SUMMARY: 48/48 PASS, 0 FAIL
@@ -187,6 +219,43 @@ SUMMARY test_site_content: 1 passed, 2 failed
 == summary (98/99 passed, 1253 s, reports in /tmp/data_tools_ci.8UiqP0)
 ```
 
+**entrance_0** (rc=0, 1371 s)
+```
+SUMMARY: 9 passed, 0 failed (103317 ms)
+SUMMARY: 9 passed, 0 failed (93450 ms)
+SUMMARY: 9 passed, 0 failed (119741 ms)
+SUMMARY: 9 passed, 0 failed (145777 ms)
+SUMMARY: 9 passed, 0 failed (142783 ms)
+SUMMARY: 9 passed, 0 failed (83708 ms)
+SUMMARY: 9 passed, 0 failed (129232 ms)
+SUMMARY: 9 passed, 0 failed (112495 ms)
+SUMMARY: 9 passed, 0 failed (125090 ms)
+```
+
+**entrance_1** (rc=0, 1354 s)
+```
+SUMMARY: 9 passed, 0 failed (165957 ms)
+SUMMARY: 9 passed, 0 failed (122092 ms)
+SUMMARY: 9 passed, 0 failed (146441 ms)
+SUMMARY: 9 passed, 0 failed (89194 ms)
+SUMMARY: 9 passed, 0 failed (75120 ms)
+SUMMARY: 9 passed, 0 failed (153872 ms)
+SUMMARY: 9 passed, 0 failed (85805 ms)
+SUMMARY: 9 passed, 0 failed (126850 ms)
+SUMMARY: 9 passed, 0 failed (99226 ms)
+```
+
+**entrance_2** (rc=0, 1276 s)
+```
+SUMMARY: 9 passed, 0 failed (103636 ms)
+SUMMARY: 9 passed, 0 failed (89506 ms)
+SUMMARY: 9 passed, 0 failed (123620 ms)
+SUMMARY: 9 passed, 0 failed (90940 ms)
+SUMMARY: 9 passed, 0 failed (195366 ms)
+SUMMARY: 9 passed, 0 failed (365925 ms)
+SUMMARY: 9 passed, 0 failed (87890 ms)
+```
+
 **kept** (rc=0, 666 s)
 ```
 SUMMARY test_site_kept: 8 passed, 0 failed
@@ -223,6 +292,11 @@ SUMMARY test_site_kept: 7 passed, 1 failed
 **play_2seeds_a** (rc=0, 874 s)
 ```
 SUMMARY: 15/15 PASS, 0 FAIL
+```
+
+**play_2seeds_b** (rc=0, 682 s)
+```
+SUMMARY: 14/14 PASS, 0 FAIL
 ```
 
 **test_db_bots** (rc=1, 1025 s)
@@ -422,5 +496,11 @@ test_db_kinds is 21 of 21 on the base: the reds are this branch's. **test_db_jud
 **From here on the parts not yet begun (build, play, entrance, again_test_db_bots) run on the newest head, a6cbcbc2** of this branch; all rows without NEWER_/BASE_ above them are of 9d3e7139.
 
 **test_db_bots BT5 is red a second time, on a6cbcbc2** (deaths 2 against 1, revisits 11 against 9, swings 30 against 33): the same sample, seed and skill do not play the same run. On prod-moments-one 92923f95 and prod-puzzles-by-hand 8ecc7f9d the suite is green on this box under the same load, so it looks like this branch: something in the plan, or in what is made from it, is not the same the second time in one process. claude/one 022f0390 runs next (BASE_).
+
+**BT5 is this branch's:** claude/one 022f0390 has test_db_bots 21 of 21 here.
+
+**test_site_dungeon_build on a6cbcbc2: 99 of 100; red is beast_nest,** seed 8919, tier 2, level 0: link K00 at (381, 36, 416) and the top of its stair out of reach. That one kind runs on claude/one too (BASE_). test_site_dungeon_play green (29, `--seeds 2`).
+
+beast_nest builds clean on claude/one (4 of 4), so that stair is this branch's as well. test_site_dungeon_entrance: all 25 entrances green. The missed note (SR3 of test_s_site_dungeon_reach, red at 9d3e7139 and 0e2da5ade) runs once more on a6cbcbc2.
 
 
