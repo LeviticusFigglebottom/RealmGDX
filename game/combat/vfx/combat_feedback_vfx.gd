@@ -71,6 +71,7 @@ const FLASH_SCREEN_CAP := 0.05            # ... and a contact flash this much (a
 const SPARK_STRETCH := 0.022              # s: a block or parry mote is drawn as a streak this much of its travel long
 const HIT_LIFE_S := 0.16
 const NEAR_CULL_M := 0.9
+const NEAR_SHRINK_M := 1.4                # from here to NEAR_CULL_M a cube shrinks away: it never stands large before the lens and is gone
 ## P3 round five: a guard's spark is struck on the far side of the hero, where his own back hides it from a lens behind
 ## him, and a near foe's hair hides the tell over his head in first person. Both are drawn this much nearer the lens on
 ## the same line of sight: the same place on the screen, in front of the body.
@@ -277,8 +278,8 @@ func _flash_star(at: Vector3, screen_frac: float, life := 0.1) -> int:
 			2: off = -right
 			3: off = up
 			4: off = -up
-		_cubes.append({"pos": at + off * edge * 0.8, "vel": Vector3.ZERO, "life": life * (1.0 if k == 0 else 0.7), "max_life": life * (1.0 if k == 0 else 0.7),
-			"size": edge * (1.0 if k == 0 else 0.5), "color": COLOR_FLASH, "hang": 1.0, "cool": COLOR_BLOCK_METAL, "fixed_size": true})
+		_cubes.append({"pos": at + off * edge * 0.6, "vel": Vector3.ZERO, "life": life * (1.0 if k == 0 else 0.7), "max_life": life * (1.0 if k == 0 else 0.7),
+			"size": edge * (1.0 if k == 0 else 0.4), "color": COLOR_FLASH, "hang": 1.0, "cool": COLOR_BLOCK_METAL, "fixed_size": true, "mid": at})
 		made += 1
 	return made
 
@@ -445,6 +446,9 @@ func spawn_impact(at: Vector3, normal: Vector3, material_class: String, spec: Di
 	var size := float(spec.get("size_vox", 1.5)) * (1.0 if scale <= 1.0 else 1.34)
 	var grav := float(spec.get("gravity", 9.8))
 	var start := _cubes.size()
+	# Thrown the way the blade goes, not straight back at whoever cut.
+	if streak_dir.length_squared() > 0.0001:
+		normal = (normal.normalized() * 0.6 + streak_dir.normalized()).normalized()
 	# Split the count over the class's colours, in order: the first colour is the hottest / brightest.
 	var per := maxi(1, ceili(float(count) / float(maxi(cols.size(), 1))))
 	var left := count
@@ -479,6 +483,7 @@ func _streak(at: Vector3, dir: Vector3, streak: Dictionary) -> int:
 	var length := float(streak.get("length_m", 0.5))
 	var life := float(streak.get("life_s", 0.09))
 	var col := Color.html(String(streak.get("color", "#fff8e8")))
+	var side := dir.cross(Vector3.UP if absf(dir.y) < 0.9 else Vector3.RIGHT).normalized()
 	var made := 0
 	for i in n:
 		if _cubes.size() >= MAX_BURST_CUBES:
@@ -486,8 +491,12 @@ func _streak(at: Vector3, dir: Vector3, streak: Dictionary) -> int:
 		var t := (float(i) / maxf(float(n - 1), 1.0) - 0.5) * length
 		# The middle of the streak is the thickest.
 		var sz := 2.0 if absi(i * 2 - (n - 1)) <= 1 else 1.0
-		_cubes.append({"pos": at + dir * t, "vel": dir * 1.5, "life": life, "max_life": life, "size": sz * VOXEL,
-			"color": col, "hang": 1.0, "grav": 0.0})
+		# Slivers along the cut, the foremost fastest and each off to its own side, under a mote's cap on the screen
+		# (a contact flash's, and all on one line, made of them a level row of blocks before the lens).
+		var off := side.rotated(dir, 2.4 * float(i))
+		var ahead := float(i) / maxf(float(n - 1), 1.0)
+		_cubes.append({"pos": at + dir * t + off * 0.05, "vel": dir * (2.0 + 3.0 * ahead) + off * (0.8 + 1.2 * ahead), "life": life, "max_life": life,
+			"size": sz * VOXEL, "color": col, "hang": 0.0, "grav": 0.0, "streak": true})
 		made += 1
 	return made
 
@@ -684,10 +693,16 @@ func step(dt: float) -> void:
 		var edge := edge_vox * VOXEL
 		var at := snap(c["pos"] as Vector3)
 		if cam != null:
-			var cap := (FLASH_SCREEN_CAP if float(c["hang"]) >= 1.0 else MOTE_SCREEN_CAP) * 2.0 * cam.global_position.distance_to(at) * tan(deg_to_rad(cam.fov) * 0.5)
+			var from_lens := cam.global_position.distance_to(at)
+			var cap := (FLASH_SCREEN_CAP if float(c["hang"]) >= 1.0 else MOTE_SCREEN_CAP) * 2.0 * from_lens * tan(deg_to_rad(cam.fov) * 0.5)
+			cap *= clampf((from_lens - NEAR_CULL_M) / (NEAR_SHRINK_M - NEAR_CULL_M), 0.0, 1.0)
+			var mid: Vector3 = c.get("mid", at)
+			if c.has("mid"):
+				cap *= 1.0 if mid.is_equal_approx(c["pos"] as Vector3) else 0.4      # a star's points are smaller than its heart
 			if edge > cap:
-				edge = cap
-				at = c["pos"]                  # finer than the grid: it flies, it does not step
+				# finer than the grid: it flies, it does not step; and a star is drawn in as one, not five squares apart
+				at = mid + ((c["pos"] as Vector3) - mid) * (cap / edge) if c.has("mid") else c["pos"] as Vector3
+				edge = maxf(cap, 0.0001)
 		var v: Vector3 = c["vel"]
 		if bool(c.get("streak", false)) and v.length() > 0.5:
 			var fwd := v.normalized()

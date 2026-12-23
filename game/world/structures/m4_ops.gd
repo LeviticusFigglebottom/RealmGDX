@@ -602,7 +602,7 @@ static func market_cross(vol: VoxelVolume, pal: VoxelPalette, origin: Vector3i, 
 						continue
 					var p := c.lp(lx, y, lz)
 					var top_edge := y == y1 and (absi(lx) == rr or absi(lz) == rr)
-					c.put_w(p, c.shade(coping_g, 3 if pal.groups[coping_g].size() > 3 else 0) if top_edge else c.stone(p, stone_g))
+					c.put_w(p, c.shade(coping_g, 3 if float(pal.groups[coping_g].size()) > 3 else 0) if top_edge else c.stone(p, stone_g))
 	# Moulded pedestal plinth (y = 9..19, 7x7 chamfered)
 	for y in range(9, 20):
 		var hw := 4 if (y <= 10 or y >= 18) else 3
@@ -1120,7 +1120,7 @@ static func stone_arch_bridge(vol: VoxelVolume, pal: VoxelPalette, origin: Vecto
 				elif y == deck_y and not is_parapet:
 					id = c.pick(cobble_g, Vector3i(p.x / 2, p.y, p.z / 2))
 				elif y == top_y and is_parapet:
-					id = c.shade(coping_g, 3 if pal.groups[coping_g].size() > 3 else 0)
+					id = c.shade(coping_g, 3 if float(pal.groups[coping_g].size()) > 3 else 0)
 				else:
 					id = c.stone(p, stone_g)
 				c.put_w(p, id)

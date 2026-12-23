@@ -858,7 +858,7 @@ static func synthesize_stem(
 		st_name = "wilderness_travel"
 	var dur := clampf(duration_sec if is_finite(duration_sec) else DEFAULT_STEM_SEC, 1.5, 8.0)
 	var n_samples := maxi(4096, int(round(dur * float(SAMPLE_RATE))))
-	var overlap := mini(n_samples / 4, int(round(0.30 * float(SAMPLE_RATE))))
+	var overlap := mini(int(n_samples / 4.0), int(round(0.30 * float(SAMPLE_RATE))))
 	var total_n := n_samples + overlap
 
 	var buf := PackedFloat32Array()

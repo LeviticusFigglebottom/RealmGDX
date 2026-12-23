@@ -91,7 +91,7 @@ const _FEET_1H := Vector3(1.6, 5.0, 40.0)
 const _FEET_LONE := Vector3(1.2, 4.6, 38.0)
 const _FEET_GREAT := Vector3(2.2, 6.0, 45.0)
 const _FEET_SPEAR := Vector3(1.8, 6.0, 40.0)
-const _FEET_DAGGER := Vector3(1.8, 4.4, 35.0)
+const _FEET_DAGGER := Vector3(1.3, 4.6, 35.0)
 ## Round ten (the lead): the two-handers' ready, the feet staggered front to back, hardly wider (wide feet lowered the body
 ## so far that a heavy thrust's hit zone dropped to the leg, test_rig hit_zones).
 const _FEET_STAGGER := Vector3(0.6, 6.0, 35.0)   # round eleven (the lead): the visible stagger; was 0.4, 4.0, 30
@@ -207,7 +207,9 @@ const STANCES := {
 		# dagger out before the right hip with its point up at the foe's belly, the empty hand forward as a ward.
 		# (First drawn with the dagger before the belly: from behind both elbows stood out and no blade showed. Now the
 		# body is bladed and the dagger held out past the right hip, point up and forward; the elbows hang down, not out.)
-		ready = {hips = Vector3(0, -24, 0), torso = Vector3(14, -10, 0), head = Vector3(-10, 34, 0), hips_offset = Vector3(0, -1.1, -0.2), feet = _FEET_DAGGER,
+		# (Later: he stands. The camera looks down on him from behind and the tunic hides the knees, so the deep crouch over wide
+		# feet read as kneeling, seen in the Sunken Vault. The hips came up from -1.1 to -0.5 and the feet in from 1.8 to 1.3.)
+		ready = {hips = Vector3(0, -24, 0), torso = Vector3(9, -10, 0), head = Vector3(-6, 34, 0), hips_offset = Vector3(0, -0.5, -0.2), feet = _FEET_DAGGER,
 			# Round ten (the lead: the blade pointed sideways from the front, the free hand lay across the belly): the point in at the
 			# foe, the free hand up and forward at the breast, warding.
 			# Round eleven (the lead: from the front the blade still read sideways): the wrist turned in, the point at the foe
@@ -382,7 +384,48 @@ const RIDE := {
 	blade_r = {fist = Vector3(-3.6, 2.6, 4.0), fwd = Vector3(-0.45, 0.8, 0.4), up = Vector3(-0.19, 0.35, -0.92)},
 	staff_r = {fist = Vector3(-2.4, 1.7, 4.4), fwd = Vector3(-0.22, 0.96, 0.18), up = Vector3(0.0, 0.18, -0.98)},
 	bow_l = {fist = Vector3(2.2, 1.7, 4.4), fwd = Vector3(0.40, 0.62, 0.68), up = Vector3(-0.2, 0.75, -0.62)},
+	# A long haft stands upright by his right hip, the butt outside his boot, as in a lance bucket: held as the rein hand it hung
+	# point down past her knee (the lead, 12-22).
+	haft_r = {fist = Vector3(-7.6, 2.2, 2.6), fwd = Vector3(-0.10, 0.97, 0.20), up = Vector3(0.0, 0.2, -0.97), pole = Vector3(-0.8, -0.3, -0.6)},
 }
+
+## Fighting from the saddle (stage four, round six; SaddleFight, RigAnimator._ride_fight). The seat and the legs are the
+## ride's; here is what the trunk adds to it and where the weapon hand goes. One hand cuts, whatever the weapon: the other
+## has the reins (`l` is given only where it leaves them). Trunk degrees: x + forward, y + to his left, z + tips to his right.
+##   right   up behind the right ear, down past her shoulder, away behind the boot, the trunk leaning out over it
+##   left    up at the right, across over her mane and down on the near side, the trunk turned after it
+##   jab     a haft under the arm, drawn back and thrust down at a man before her shoulder (`aim`: it points at him)
+##   lance   couched under the arm (`aim`), braced: the trunk behind it
+const RIDE_FIGHT := {
+	&"right_wind": {torso = Vector3(-8, -26, 6), head = Vector3(6, 4, -4),
+		r = {fist = Vector3(-9.4, 10.2, -0.6), fwd = Vector3(-0.20, 0.78, -0.59), up = Vector3(0.0, -0.60, -0.80), pole = Vector3(-1.0, 0.1, -0.4)}},
+	&"right_mid": {torso = Vector3(8, 0, 22), head = Vector3(4, -22, -12),
+		r = {fist = Vector3(-10.8, 4.6, 5.6), fwd = Vector3(-0.60, -0.30, 0.74), up = Vector3(-0.19, 0.95, 0.24), pole = Vector3(-0.9, 0.2, -0.5)}},
+	&"right_end": {torso = Vector3(14, -14, 26), head = Vector3(0, -16, -14),
+		r = {fist = Vector3(-11.0, 2.0, 1.6), fwd = Vector3(-0.50, -0.80, -0.33), up = Vector3(-0.42, 0.55, -0.72), pole = Vector3(-0.9, 0.1, -0.5)}},
+	&"left_wind": {torso = Vector3(-6, -14, 3), head = Vector3(4, 32, 0),
+		r = {fist = Vector3(-8.0, 11.4, 1.0), fwd = Vector3(-0.35, 0.80, -0.49), up = Vector3(-0.60, -0.55, -0.58), pole = Vector3(-1.0, 0.2, -0.2)}},
+	&"left_mid": {torso = Vector3(14, 34, -15), head = Vector3(0, 12, 4),
+		r = {fist = Vector3(-0.6, 5.4, 8.4), fwd = Vector3(0.46, 0.02, 0.89), up = Vector3(-0.70, 0.62, 0.35), pole = Vector3(-0.9, -0.2, 0.2)}},
+	&"left_end": {torso = Vector3(18, 52, -21), head = Vector3(-4, 4, 8),
+		r = {fist = Vector3(4.8, 2.6, 7.2), fwd = Vector3(0.80, -0.55, 0.25), up = Vector3(-0.52, -0.83, -0.18), pole = Vector3(-0.7, -0.2, 0.4)}},
+	&"jab_wind": {aim = 1.0, torso = Vector3(-2, -16, 2), head = Vector3(6, 14, 0),
+		r = {fist = Vector3(-7.6, 5.4, -1.6), up = Vector3(0.0, 1.0, 0.0), pole = Vector3(-0.7, 0.1, -1.0)}},
+	&"jab_mid": {aim = 1.0, torso = Vector3(16, 8, 5), head = Vector3(-2, -6, 0),
+		r = {fist = Vector3(-6.2, 5.0, 6.4), up = Vector3(0.0, 1.0, 0.0), pole = Vector3(-0.8, -0.2, -0.6)}},
+	&"jab_end": {aim = 1.0, torso = Vector3(20, 12, 6), head = Vector3(-4, -8, 0),
+		r = {fist = Vector3(-5.8, 4.8, 7.6), up = Vector3(0.0, 1.0, 0.0), pole = Vector3(-0.8, -0.2, -0.6)}},
+	&"lance": {aim = 1.0, torso = Vector3(10, -12, 3), head = Vector3(-4, 10, 0),
+		r = {fist = Vector3(-6.4, 3.8, 1.8), up = Vector3(0.0, 1.0, 0.0), pole = Vector3(-0.6, -0.1, -1.0)}},
+	&"lance_braced": {aim = 1.0, torso = Vector3(24, -6, 3), head = Vector3(-18, 5, 0),
+		r = {fist = Vector3(-6.2, 4.0, 3.0), up = Vector3(0.0, 1.0, 0.0), pole = Vector3(-0.6, -0.1, -1.0)}},
+	&"lance_struck": {aim = 1.0, torso = Vector3(-14, -30, 6), head = Vector3(12, 22, 0),
+		r = {fist = Vector3(-7.4, 4.6, -2.2), up = Vector3(0.0, 1.0, 0.0), pole = Vector3(-0.7, 0.1, -1.0)}},
+}
+
+
+static func ride_fight(name: StringName) -> Dictionary:
+	return RIDE_FIGHT.get(name, {})
 
 ## Swing keys. blade = one hand; the left arm is left out, so it stays where the stance holds it (a shield
 ## stays up through a cut). heavy = two hands: the right is the rear hand and the left follows the haft
@@ -429,6 +472,27 @@ const ATTACKS := {
 	&"lone_overhead_wind": {torso = Vector3(-12, -10, 0), head = Vector3(8, 27, 0),   # round fourteen: the head turned further from the rising fist (was 18; 30 met the left forearm)
 		r = {fist = Vector3(-10.60, 10.90, -0.75), fwd = Vector3(-0.42, 0.83, -0.36), up = Vector3(-0.54, -0.54, -0.65), pole = Vector3(-0.50, -0.97, -0.73)},
 		l = {wrist = Vector3(7.14, 1.88, 1.60), out = Vector3(0.98, -0.02, 0.21), pole = Vector3(0.16, -0.51, -0.49)}},
+	# Throws (Throwing): a javelin over the shoulder, level and pointing at the mark, the whole side drawn back from it; an axe,
+	# a knife or a stone from behind the ear. The mid key is where it leaves the hand. The off hand reaches out before him
+	# and is pulled in as the arm comes over.
+	&"throw_javelin_wind": {hips = Vector3(0, -34, 0), torso = Vector3(-10, -30, 4), head = Vector3(4, 60, 0), hips_offset = Vector3(0, -0.4, -1.0), feet = Vector3(0, -1.2, 0),
+		r = {fist = Vector3(-10.4, 8.6, 0.6), fwd = Vector3(0.80, 0.05, 0.60), up = Vector3(-0.04, 1.0, -0.03), pole = Vector3(-0.9, -0.3, -0.4)},
+		l = {wrist = Vector3(9.2, 3.8, 3.4), out = Vector3(0.3, 1.0, 0.0), pole = Vector3(0.6, -0.6, 0.2)}},
+	&"throw_javelin_mid": {hips = Vector3(0, -6, 0), torso = Vector3(12, 6, 0), head = Vector3(-8, 0, 0), hips_offset = Vector3(0, -0.3, 1.4), feet = Vector3(0.2, 3.4, 0),
+		r = {fist = Vector3(-5.4, 9.4, 6.2), fwd = Vector3(0.0, 0.04, 1.0), up = Vector3(0.0, 1.0, -0.04), pole = Vector3(-0.9, 0.0, -0.2)},
+		l = {wrist = Vector3(6.6, 2.6, 1.6), out = Vector3(1.0, 0.0, 0.0), pole = Vector3(0.5, -0.5, -0.8)}},
+	&"throw_javelin_end": {hips = Vector3(0, 16, 0), torso = Vector3(26, 26, 0), head = Vector3(-18, -34, 0), hips_offset = Vector3(0, -0.6, 1.8), feet = Vector3(0.4, 4.2, 0),
+		r = {fist = Vector3(-1.2, 2.4, 7.2), fwd = Vector3(0.45, -0.40, 0.80), up = Vector3(0.0, 0.9, 0.43), pole = Vector3(-0.8, -0.3, 0.2)},
+		l = {wrist = Vector3(7.2, 1.4, -1.4), out = Vector3(1.0, 0.0, 0.0), pole = Vector3(0.4, -0.3, -1.0)}},
+	&"throw_hand_wind": {hips = Vector3(0, -22, 0), torso = Vector3(-8, -28, 3), head = Vector3(4, 46, 0), hips_offset = Vector3(0, -0.3, -0.8), feet = Vector3(0, -1.0, 0),
+		r = {fist = Vector3(-8.6, 9.6, -1.4), fwd = Vector3(-0.15, 0.72, -0.68), up = Vector3(0.0, -0.69, -0.73), pole = Vector3(-1.0, 0.0, -0.3)},
+		l = {wrist = Vector3(8.8, 3.6, 3.6), out = Vector3(0.3, 1.0, 0.0), pole = Vector3(0.6, -0.6, 0.2)}},
+	&"throw_hand_mid": {hips = Vector3(0, -4, 0), torso = Vector3(12, 6, 0), head = Vector3(-8, 0, 0), hips_offset = Vector3(0, -0.3, 1.2), feet = Vector3(0.2, 3.2, 0),
+		r = {fist = Vector3(-5.2, 9.2, 6.4), fwd = Vector3(0.0, 0.55, 0.84), up = Vector3(0.0, 0.84, -0.55), pole = Vector3(-0.9, 0.0, -0.2)},
+		l = {wrist = Vector3(6.6, 2.4, 1.2), out = Vector3(1.0, 0.0, 0.0), pole = Vector3(0.5, -0.5, -0.8)}},
+	&"throw_hand_end": {hips = Vector3(0, 16, 0), torso = Vector3(24, 28, 0), head = Vector3(-16, -34, 0), hips_offset = Vector3(0, -0.5, 1.6), feet = Vector3(0.4, 4.0, 0),
+		r = {fist = Vector3(0.4, 2.6, 7.0), fwd = Vector3(0.40, -0.66, 0.64), up = Vector3(0.1, 0.72, 0.68), pole = Vector3(-0.8, -0.3, 0.2)},
+		l = {wrist = Vector3(7.2, 1.4, -1.4), out = Vector3(1.0, 0.0, 0.0), pole = Vector3(0.4, -0.3, -1.0)}},
 	&"blade_overhead_mid": {torso = Vector3(0, 10, 0),
 		r = {fist = Vector3(-6.6, 9.0, 5.0), fwd = Vector3(-0.10, 0.70, 0.70), up = Vector3(0.0, 0.7, -0.7)}},
 	&"blade_overhead_end": {torso = Vector3(22, 12, 0), head = Vector3(-15, -10, 0),

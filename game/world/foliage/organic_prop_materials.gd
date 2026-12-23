@@ -43,18 +43,18 @@ const PRESET_NAMES: PackedStringArray = [
 	"river_water",
 ]
 
-static var _cache: Dictionary = {}
+static var _cache: Dictionary = {}      # op_lint: static ok, the main thread's: a worker's get_material() is SgData's
 static var _foliage_cache: Dictionary = {}
-static var _shader_cache: Dictionary = {}
+static var _shader_cache: Dictionary = {}      # op_lint: static ok, the main thread's: a worker's get_material() is SgData's
 
 
 static func _load_shader(path: String) -> Shader:
 	if _shader_cache.has(path):
 		var cached: Shader = _shader_cache[path]
-		if cached != null:
+		if is_instance_valid(cached):
 			return cached
 	var sh := ResourceLoader.load(path) as Shader
-	if sh == null:
+	if not is_instance_valid(sh):
 		push_error("OrganicPropMaterials: failed to load shader at %s" % path)
 		return null
 	_shader_cache[path] = sh

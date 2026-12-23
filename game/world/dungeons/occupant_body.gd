@@ -49,7 +49,7 @@ static func material(sid: String, glow: bool) -> ShaderMaterial:
 ## The rig's parts in one mesh: a body surface and a glow surface, each vertex carrying its part's joint.
 static func bake(rig: Dictionary) -> ArrayMesh:
 	var tmp := MonsterRigBuilder.spawn_rig(rig, null, null, null, true)
-	if tmp == null:
+	if not is_instance_valid(tmp):
 		return null
 	var sid := String(rig.get("species_id", ""))
 	var acc := [_empty(), _empty()]
@@ -65,10 +65,10 @@ static func bake(rig: Dictionary) -> ArrayMesh:
 			if not (ch is Node3D):
 				continue
 			var cxf: Transform3D = xf * (ch as Node3D).transform
-			if ch is MeshInstance3D and (ch as MeshInstance3D).mesh != null:
+			if ch is MeshInstance3D and is_instance_valid((ch as MeshInstance3D).mesh):
 				var m := (ch as MeshInstance3D).mesh
 				for si in m.get_surface_count():
-					_append(acc[1 if m.surface_get_name(si) == "glow" else 0], m.surface_get_arrays(si), cxf, xf.origin, part)
+					_append(acc[1 if str(m.surface_get_name(si)) == "glow" else 0], m.surface_get_arrays(si), cxf, xf.origin, part)
 			else:
 				stack.append([ch, cxf])
 	tmp.free()
@@ -98,8 +98,8 @@ static func _empty() -> Dictionary:
 
 static func _append(a: Dictionary, src: Array, xf: Transform3D, joint: Vector3, part: int) -> void:
 	var v: PackedVector3Array = src[Mesh.ARRAY_VERTEX]
-	var n: PackedVector3Array = src[Mesh.ARRAY_NORMAL] if src[Mesh.ARRAY_NORMAL] != null else PackedVector3Array()
-	var c: PackedColorArray = src[Mesh.ARRAY_COLOR] if src[Mesh.ARRAY_COLOR] != null else PackedColorArray()
+	var n: PackedVector3Array = src[Mesh.ARRAY_NORMAL] if typeof(src[Mesh.ARRAY_NORMAL]) != TYPE_NIL else PackedVector3Array()
+	var c: PackedColorArray = src[Mesh.ARRAY_COLOR] if typeof(src[Mesh.ARRAY_COLOR]) != TYPE_NIL else PackedColorArray()
 	var base: int = (a.v as PackedVector3Array).size()
 	var vv: PackedVector3Array = a.v
 	var nn: PackedVector3Array = a.n
@@ -111,7 +111,7 @@ static func _append(a: Dictionary, src: Array, xf: Transform3D, joint: Vector3, 
 		nn.append((xf.basis * n[k]).normalized() if k < n.size() else Vector3.UP)
 		cc.append(c[k] if k < c.size() else Color.WHITE)
 		jj.append_array([joint.x, joint.y, joint.z, float(part)])
-	if src[Mesh.ARRAY_INDEX] != null:
+	if typeof(src[Mesh.ARRAY_INDEX]) != TYPE_NIL:
 		for k: int in (src[Mesh.ARRAY_INDEX] as PackedInt32Array):
 			ii.append(base + k)
 	else:

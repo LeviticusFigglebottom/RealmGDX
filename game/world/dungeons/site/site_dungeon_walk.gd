@@ -97,9 +97,9 @@ static func lint(built: Dictionary, plan: Dictionary = {}, level := -1, opts: Di
 			if mw < MIN_STAIR_W:
 				violations.append("STAIR_VOXEL_WIDTH:%s:%d" % [st.id, mw])
 		if not G.near((st.foot as Vector3i) - origin, 10, 4):
-			violations.append("STAIR_FOOT_UNREACHABLE:%s" % st.id)
+			violations.append("STAIR_FOOT_UNREACHABLE:%s" % str(st.id))
 		if not G.near((st.top as Vector3i) - origin, 10, 4):
-			violations.append("STAIR_TOP_UNREACHABLE:%s" % st.id)
+			violations.append("STAIR_TOP_UNREACHABLE:%s" % str(st.id))
 	# doors: the full clear rectangle across the depth (blockers open)
 	for d: Dictionary in built.get("doors", []):
 		var res := G.door_clear(d, origin)

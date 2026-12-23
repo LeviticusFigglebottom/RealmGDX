@@ -1382,6 +1382,357 @@
     {
      "arguments": [
       {
+       "name": "names",
+       "type": "Array"
+      },
+      {
+       "name": "rest",
+       "type": "PackedVector3Array"
+      },
+      {
+       "name": "bind",
+       "type": "Dictionary"
+      },
+      {
+       "name": "leg_k",
+       "type": "float"
+      }
+     ],
+     "name": "set_figure",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "pose",
+       "type": "Dictionary"
+      },
+      {
+       "name": "far",
+       "type": "bool"
+      },
+      {
+       "name": "step_room",
+       "type": "float"
+      }
+     ],
+     "name": "pose",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "how",
+       "type": "Vector3"
+      },
+      {
+       "name": "right",
+       "type": "Vector3"
+      },
+      {
+       "name": "left",
+       "type": "Vector3"
+      }
+     ],
+     "name": "walk_legs",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "w",
+       "type": "float"
+      },
+      {
+       "name": "feet",
+       "type": "Vector3"
+      },
+      {
+       "name": "max_sink",
+       "type": "float"
+      },
+      {
+       "name": "step",
+       "type": "Vector3"
+      }
+     ],
+     "name": "plant_feet",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "secs",
+       "type": "float"
+      }
+     ],
+     "name": "glide",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "nodes",
+       "type": "Array"
+      },
+      {
+       "name": "parents",
+       "type": "PackedInt32Array"
+      },
+      {
+       "name": "body",
+       "type": "Object"
+      },
+      {
+       "name": "head",
+       "type": "int"
+      }
+     ],
+     "name": "setup",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "skeleton",
+       "type": "RID"
+      }
+     ],
+     "name": "set_skeleton",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "cloth",
+       "type": "FigureCloth"
+      },
+      {
+       "name": "first",
+       "type": "int"
+      }
+     ],
+     "name": "set_cloth",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "pairs",
+       "type": "PackedInt32Array"
+      },
+      {
+       "name": "gone",
+       "type": "PackedInt32Array"
+      }
+     ],
+     "name": "set_parts",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "sways",
+       "type": "Dictionary"
+      }
+     ],
+     "name": "set_sways",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "bones",
+       "type": "Array"
+      },
+      {
+       "name": "first",
+       "type": "int"
+      }
+     ],
+     "name": "set_face",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "mark",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "keep",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "kept",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "world",
+       "type": "Transform3D"
+      },
+      {
+       "name": "in_tree",
+       "type": "bool"
+      },
+      {
+       "name": "dt",
+       "type": "float"
+      },
+      {
+       "name": "f",
+       "type": "float"
+      },
+      {
+       "name": "near",
+       "type": "bool"
+      },
+      {
+       "name": "secs",
+       "type": "float"
+      }
+     ],
+     "name": "sync",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "bone",
+       "type": "int"
+      }
+     ],
+     "name": "drawn",
+     "return_value": {
+      "type": "Transform3D"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "bone",
+       "type": "int"
+      }
+     ],
+     "name": "last_set",
+     "return_value": {
+      "type": "Transform3D"
+     }
+    }
+   ],
+   "name": "FigureBones",
+   "properties": []
+  },
+  {
+   "constants": [],
+   "inherits": "RefCounted",
+   "methods": [
+    {
+     "arguments": [
+      {
+       "name": "measures",
+       "type": "PackedFloat32Array"
+      },
+      {
+       "name": "legs",
+       "type": "PackedVector3Array"
+      }
+     ],
+     "name": "set_shape",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "reset",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "skeleton",
+       "type": "RID"
+      },
+      {
+       "name": "first",
+       "type": "int"
+      },
+      {
+       "name": "hips",
+       "type": "Transform3D"
+      },
+      {
+       "name": "legs",
+       "type": "PackedVector3Array"
+      },
+      {
+       "name": "drag",
+       "type": "Vector3"
+      },
+      {
+       "name": "dt",
+       "type": "float"
+      }
+     ],
+     "name": "step",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "panels",
+     "return_value": {
+      "type": "Array"
+     }
+    }
+   ],
+   "name": "FigureCloth",
+   "properties": []
+  },
+  {
+   "constants": [],
+   "inherits": "RefCounted",
+   "methods": [
+    {
+     "arguments": [
+      {
        "name": "colors",
        "type": "PackedColorArray"
       },
@@ -1473,6 +1824,90 @@
      "name": "set_relax",
      "return_value": {
       "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "on",
+       "type": "bool"
+      }
+     ],
+     "name": "set_round",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "rows",
+       "type": "PackedFloat32Array"
+      }
+     ],
+     "name": "set_sways",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "bone",
+       "type": "int"
+      },
+      {
+       "name": "first",
+       "type": "int"
+      },
+      {
+       "name": "waist",
+       "type": "float"
+      },
+      {
+       "name": "ring",
+       "type": "float"
+      },
+      {
+       "name": "z",
+       "type": "float"
+      }
+     ],
+     "name": "set_skirt",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "ops",
+       "type": "PackedFloat32Array"
+      }
+     ],
+     "name": "add",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "bone",
+       "type": "int"
+      },
+      {
+       "name": "points",
+       "type": "PackedVector2Array"
+      },
+      {
+       "name": "own",
+       "type": "PackedInt32Array"
+      }
+     ],
+     "name": "front",
+     "return_value": {
+      "type": "PackedFloat32Array"
      }
     },
     {
@@ -2615,6 +3050,22 @@
      "name": "height_at",
      "return_value": {
       "type": "float"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "x",
+       "type": "float"
+      },
+      {
+       "name": "z",
+       "type": "float"
+      }
+     ],
+     "name": "height_values",
+     "return_value": {
+      "type": "PackedFloat64Array"
      }
     }
    ],

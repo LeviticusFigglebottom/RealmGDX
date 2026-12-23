@@ -145,11 +145,11 @@ func _sync_camp() -> void:
 	for i in n:
 		var p := at - fwd * 5.5 + side * ((float(i) - float(n - 1) * 0.5) * 4.2)
 		p.y = _ground(p.x, p.z, at.y)
-		ValleySiegeProps.tent(camp, p, face, "Tent%d" % i)
+		ValleySiegeProps.camp_tent(camp, p, face, "Tent%d" % i)
 	var rgb: Array = co.get("banner_rgb", [0.5, 0.5, 0.5])
 	var bp := at - fwd * 1.5 + side * 2.2
 	bp.y = _ground(bp.x, bp.z, at.y)
-	ValleySiegeProps.banner(camp, bp, face, Color(float(rgb[0]), float(rgb[1]), float(rgb[2])), "CompanyBanner")
+	ValleySiegeProps.camp_banner(camp, bp, face, Color(float(rgb[0]), float(rgb[1]), float(rgb[2])), "CompanyBanner")
 	var kit: Dictionary = co.get("kit", {})
 	captain = ValleySiegeProps.figure(camp, "SellswordCaptain", absi(hash(cid)) % 100000 + 17, String(kit.get("gear_kit", "sergeant")),
 		String(kit.get("archetype", "arming_sword")), "steel", String(kit.get("shield", "")), at, face)

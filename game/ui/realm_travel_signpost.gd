@@ -177,6 +177,7 @@ var _footer_lbl: Label = null
 
 func _ready() -> void:
 	name = "RealmTravelSignpost"
+	add_to_group(&"back_key_takers")      # ValleyPauseMenu asks these before it opens
 	layer = 24
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	ensure_travel_input_action()
@@ -245,6 +246,11 @@ static func route_leagues(from_scene: String, to_scene: String) -> int:
 
 static func route_time_label(from_scene: String, to_scene: String) -> String:
 	return String(route_info(from_scene, to_scene).get("time", "2 hrs by road"))
+
+
+## The hours the signpost names, in minutes.
+static func route_minutes(from_scene: String, to_scene: String) -> int:
+	return route_time_label(from_scene, to_scene).get_slice(" ", 0).to_int() * 60
 
 
 static func realm_bit(scene_id: String) -> int:
@@ -451,6 +457,11 @@ func set_show_travel_pill(vis: bool) -> void:
 
 func active_skin_id() -> String:
 	return _active_skin_id
+
+
+## The pause menu's question to this group: does an open window here take the back key?
+func back_is_taken() -> bool:
+	return is_overlay_open()
 
 
 func is_overlay_open() -> bool:
