@@ -1,7 +1,7 @@
 # RES z-next4_core
-- **in work, 274 to go**, GT7, 2026-12-23 14:47 UTC. claude/cloud-z-next4, the core profile, begun on bda6215b3 and since 12:41 UTC on **818bd4e47** (only tests differ; 457 rows; the lead's word of 06:45 ET). Left out: the 33 rows STATUS_Z names as green there (11:30 UTC). First life_law, voice_slips, war_march and small_crown, which Z wants again; last the rows that were green on next3's f8bf3087c.
+- **in work, 273 to go**, GT7, 2026-12-23 14:49 UTC. claude/cloud-z-next4, the core profile, begun on bda6215b3 and since 12:41 UTC on **818bd4e47** (only tests differ; 457 rows; the lead's word of 06:45 ET). Left out: the 33 rows STATUS_Z names as green there (11:30 UTC). First life_law, voice_slips, war_march and small_crown, which Z wants again; last the rows that were green on next3's f8bf3087c.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **148 green, 5 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 80 suites.
+- **148 green, 5 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 81 suites.
 
 - **For the lead (09:05 ET), `test_valley_matter_perf` alone on the box, in turn, 14:06 to 14:18 UTC: next4 is not dearer, all six green. The red of 13:44 (p95 4.814 ms) was load: two jobs beside.**
 
@@ -38,6 +38,8 @@
 - `test_esc_takes_the_top` rc 1, 181 s, 0 SCRIPT ERROR, peak 4845 MB, 2 beside at start
     - [FAIL] ET5 :: planted: a menu that asks nobody comes up over the talk
 - `test_esc_takes_the_top` rc 1, 209 s, 0 SCRIPT ERROR, peak 4108 MB, 1 beside at start
+    - [FAIL] ET5 :: planted: a menu that asks nobody comes up over the talk
+- `test_esc_takes_the_top` rc 1, 211 s, 0 SCRIPT ERROR, peak 4022 MB, 1 beside at start
     - [FAIL] ET5 :: planted: a menu that asks nobody comes up over the talk
     - claude/one 022f0390: green 207 s
 
