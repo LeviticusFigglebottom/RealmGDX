@@ -1,16 +1,35 @@
-# Result 1223_150917_dungeons (part, 27 to come, 16:56 UTC, by GT8)
+# Result 1223_150917_dungeons (part, 24 to come, 16:59 UTC, by GT8)
 - branch: claude/prod-puzzles-by-hand@8ecc7f9d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|
+| byhand_borrowed | 0 | 75 | 0 | 0 |
+| byhand_house | 0 | 109 | 0 | 0 |
 | closed_1 | 0 | 831 | 0 | 0 |
 | closed_2 | 0 | 931 | 0 | 0 |
+| closed_3 | 0 | 1104 | 0 | 0 |
 | closed_4 | 0 | 692 | 0 | 0 |
 | near_things | 0 | 64 | 0 | 0 |
 | near_things_plant_tube | 1 | 71 | 0 | 0 |
 | op_lint | 0 | 82 | 0 | 0 |
 | test_tight_camera | 0 | 65 | 0 | 0 |
 | test_vault_interior_cut | 0 | 43 | 0 | 0 |
+
+**byhand_borrowed** (rc=0, 75 s)
+```
+PASS lines: 1
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+=== PUZZLES BY HAND ===
+SUMMARY: 1/1 PASS, 0 FAIL
+```
+
+**byhand_house** (rc=0, 109 s)
+```
+PASS lines: 1
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+=== PUZZLES BY HAND ===
+SUMMARY: 1/1 PASS, 0 FAIL
+```
 
 **closed_1** (rc=0, 831 s)
 ```
@@ -23,6 +42,16 @@ SUMMARY: 3/3 PASS, 0 FAIL
 ```
 
 **closed_2** (rc=0, 931 s)
+```
+PASS lines: 3
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+  [PASS] CL1 17 levels of the hand-made places; open: 
+  [PASS] CL2 120 levels of the kinds; open: 
+  [PASS] CL3 planted: of a voxel out of the floor, one out of the roof beside a shaft and one above it 2 are found (2 wanted)
+SUMMARY: 3/3 PASS, 0 FAIL
+```
+
+**closed_3** (rc=0, 1104 s)
 ```
 PASS lines: 3
 Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
