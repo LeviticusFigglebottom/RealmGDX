@@ -1,4 +1,4 @@
-# Result 1223_194009_worldgen (part, 4 to come, 19:53 UTC, by GT3)
+# Result 1223_194009_worldgen (part, 3 to come, 19:54 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ 3229fadb9; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_settlement_planner on 3229fadb: 15 of 20, four rows red by measure and one by time:**
@@ -16,9 +16,9 @@
 **test_region_pages, two red rows:**
 
 - **Belorgard's shipped field cache is not this ground's** ("shipped -"): the ground has moved with the lands' home, so the field is made anew at a first start; its cells are right (30121b6d81451869). It wants the lead's bake at the join, nothing from you.
-- **"the bounds are closed by a rise": the steepest 2 m step is 7.4 m, under 6 is allowed** (5.8 on an earlier commit of the lands, RES_1223_100944). The rest of that row is good: 0 of 352 places stay open. One run on the trunk 5db69a54 follows, to see whether the slopes or the lands bring it.
+- **"the bounds are closed by a rise": the steepest 2 m step is 7.4 m, under 6 is allowed** (5.8 on prod-worldgen-forms f3d5b9bd this morning, RES_1223_100944). The rest of that row is good: 0 of 352 places stay open. One run on the trunk 5db69a54 follows, to see whether the slopes or the lands bring it.
 
-2 pass, 4 not; SCRIPT ERROR lines 0; leaks at exit: none
+2 pass, 5 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -28,6 +28,7 @@
 | test_settlement_planner.on_5ab9c11b | PASS | 80 | 2.2 | 3 |
 | test_settlement_planner.on_cc6e5360 | **red** | 120 | 1.9 | 3 |
 | test_settlement_planner.on_cf221e33 | **red** | 136 | 1.9 | 3 |
+| test_settlement_planner.on_ecc5410d | **red** | 129 | 2.0 | 2 |
 
 test_region_pages:
 ```
@@ -61,4 +62,12 @@ FAIL every settlement has its landmark, the thing worth the ride (without: ["see
 FAIL 4 water works (fishery): 3 stand farther from the river than their settlement's centre; worst 230 m
 FAIL rural_spread 2 spreads the plots over 12 settlements of seeds 1 to 4: mean distance from the centre 37.3 m (default 36.3 m), mean nearest neighbour 23.0 m (default 16.2 m)
 SETTLEMENT PLANNER: 4 FAILED
+```
+
+test_settlement_planner.on_ecc5410d:
+```
+FAIL every settlement has its landmark, the thing worth the ride (without: ["seed 5 settlement_hamlet_2", "seed 7 settlement_hamlet_1"])
+FAIL 3 water works (fishery): 3 stand farther from the river than their settlement's centre; worst 230 m
+FAIL rural_spread 2 spreads the plots over 12 settlements of seeds 1 to 4: mean distance from the centre 37.7 m (default 32.5 m), mean nearest neighbour 23.8 m (default 16.3 m)
+SETTLEMENT PLANNER: 3 FAILED
 ```
