@@ -3994,6 +3994,11 @@
    "collections": []
   },
   {
+   "id": "themes.progression.sheet",
+   "match": "themes/*/progression/sheet.json",
+   "collections": []
+  },
+  {
    "id": "themes.magic.walked",
    "match": "themes/*/magic/walked.json",
    "collections": []

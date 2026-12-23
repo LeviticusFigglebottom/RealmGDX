@@ -85,6 +85,8 @@ var active_spec: Dictionary = {}
 var _prog: ProgressionWorld = null
 ## Cloud SK: () -> SkillTreeModel of this player (the host sets it before bind); without it the growth page says so.
 var skill_trees_fn: Callable = Callable()
+## Cloud SK: () -> CharacterSheetModel of this player (set as skill_trees_fn is); without it the overview has no words on him.
+var sheet_fn: Callable = Callable()
 var _command_bus: CommandBus = null
 var _seq_provider: Callable = Callable()
 var _on_promote_cb: Callable = Callable()
@@ -872,8 +874,9 @@ func _find_selected_skill() -> Dictionary:
 
 func _render_overview_tab() -> void:
 	_render_skill_list(true)
+	_render_sheet()
 
-	# Right panel: Selected family perks + top faction ranks + personal honours
+	# Right panel, after who he is: selected family perks + top faction ranks + personal honours
 	var sk := _find_selected_skill()
 	if not sk.is_empty():
 		var sec_p := Label.new()
@@ -889,16 +892,6 @@ func _render_overview_tab() -> void:
 			var mark := "✓" if bool(p["unlocked"]) else "◇"
 			perk_parts.append("%s %s (%d)" % [mark, String(p["display_name"]), int(p["required_level"])])
 		_right_box.add_child(_make_small_label(" · ".join(perk_parts), "", -2))
-
-		var mods: Dictionary = sk.get("combat_modifiers", {})
-		if not mods.is_empty():
-			var mod_line := "AP %d%% · Poise %.2fx · Riposte %.2fs · Stamina %.2fx" % [
-				int(round(float(mods.get("armour_pierce", 0.0)) * 100.0)),
-				float(mods.get("poise_break_mult", 1.0)),
-				float(mods.get("riposte_window_s", 0.6)),
-				float(mods.get("stamina_cost_mult", 1.0)),
-			]
-			_right_box.add_child(_make_small_label(mod_line, "SubtitleLabel", -2))
 
 	var sep1 := HSeparator.new()
 	sep1.add_theme_constant_override("separation", 4)
@@ -941,6 +934,15 @@ func _render_overview_tab() -> void:
 
 	if _status_message != "":
 		_right_box.add_child(_make_small_label("✓ " + _status_message, "SectionLabel"))
+
+
+## Cloud SK: who he is, how he is, what he is good at, what he has, what is wrong, then his numbers (docs/cloud/sk/SHEET.md).
+func _render_sheet() -> void:
+	var m := sheet_fn.call() as CharacterSheetModel if sheet_fn.is_valid() else null
+	for c: Dictionary in (m.cards() if m != null else []):
+		_right_box.add_child(_make_small_label(String(c["title"]), "SectionLabel"))
+		for line: String in c["lines"]:
+			_right_box.add_child(_make_small_label(line, "", -2))
 
 
 func _trees() -> SkillTreeModel:
