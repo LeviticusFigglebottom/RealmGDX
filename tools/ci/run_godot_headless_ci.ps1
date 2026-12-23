@@ -436,6 +436,7 @@ $godotSuites = @(
     @{ Name = "test_crime_seen"; Script = "res://tests/life/test_crime_seen.gd" },
     # Six thefts and nobody saw (law.md): the notice die per deed, the sight line over a counter, planted faults. Seconds.
     @{ Name = "test_crime_notice"; Script = "res://tests/life/test_crime_notice.gd" },
+    @{ Name = "test_w_watch_comes"; Script = "res://tests/life/test_w_watch_comes.gd" },
     # Cloud X fix (QA audit 1 round 2 #2, #3, #10): downed at the bandits' camp, the wolf den and the barrow by keys:
     # one defeat, one consequence, woken clear of the foes; the Ironman hint says what the code does (about 8 min).
     @{ Name = "test_fix_defeat"; Script = "res://tests/life/test_fix_defeat.gd" },

@@ -711,17 +711,37 @@ func charge_known_live(slot: int) -> int:
 		return 0
 	var first := not _known_sig.has(slot)
 	_known_sig[slot] = sig
-	var had := {}
-	for ch: Dictionary in open_charges(slot):
-		had[int(ch.ev)] = true
 	var n := charge_known(slot)
-	if n > 0 and not first:
+	if not first:
 		for ch: Dictionary in open_charges(slot):
-			if not had.has(int(ch.ev)):
+			if int(ch.ev) != 0 and not planted_no_word and not watch_told(int(ch.ev)) and not _called(slot, int(ch.ev)):
 				if not _hue.has(slot):
 					_hue[slot] = []
 				(_hue[slot] as Array).append({"guard": ValleyDeeds.WATCH_CAPTAIN_KEY, "ev": int(ch.ev), "teller": _teller_of(int(ch.ev))})
 	return n
+
+
+static var planted_no_word := false          # tests only (test_w_watch_comes): nobody carries it, as before
+
+
+## Has anybody of the watch heard of crime `ev`? A theft a bystander saw with no guard within HUE_M was charged there and then,
+## but told to nobody, and the hour's look passed it by because it stood on the sheet: "Guards!", and nobody came until the
+## night's report (QA, 2026-12-23). So the hour asks this of every open charge, and whoever saw it carries it to the captain.
+func watch_told(ev: int) -> bool:
+	var s: Object = store()
+	if s == null or not s.events.has(ev):
+		return true          # nothing there to tell
+	for id: int in s.persons.keys():
+		if s.token(int(s.persons[id].role)) == &"role.guard" and not (s.info_row(id, ev) as Dictionary).is_empty():
+			return true
+	return false
+
+
+func _called(slot: int, ev: int) -> bool:
+	for h: Dictionary in _hue.get(slot, []):
+		if int(h.ev) == ev:
+			return true
+	return false
 
 
 ## Who carries crime `ev` to the watch: its victim if they know of it, else the first of the town who does.

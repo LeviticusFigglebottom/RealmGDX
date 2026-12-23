@@ -257,6 +257,19 @@ func take_town_news(from_tick: int, to_tick: int) -> int:
 ## Sets the people's town pressure from the Chronicle's own settlement (docs/VISION.md section 2.1): a siege, famine,
 ## fire, ruins, war or unrest there pulls every mood in Belorgard down, plenty lifts it a little (TownPressure).
 ## Returns the TownPressure result, or {} with no Chronicle.
+static var planted_mute_fire := false          # tests only (test_w_watch_comes)
+const GRANARY_FIRE_MIN := 1440          # so long the burning granary is the town's fire (TownStory goes on from there: "since the fire ...")
+
+
+## Did the granary of `sid` burn within the last day?
+func granary_fire(sid: int) -> bool:
+	if planted_mute_fire or not is_instance_valid(session) or not (session as Object).has_method(&"get_structure_state"):
+		return false
+	var ss: Dictionary = session.get_structure_state(sid)
+	var at := int(ss.get("burn_tick", -1))
+	return bool(ss.get("granary_burned", false)) and at >= 0 and chronicle_tick() - at < GRANARY_FIRE_MIN
+
+
 func update_town_pressure() -> Dictionary:
 	if not is_instance_valid(store) or not is_instance_valid(session) or not is_instance_valid(session.get(&"chronicle")) \
 			or not (session.chronicle as Object).has_method(&"get_settlements"):
@@ -285,6 +298,9 @@ func update_town_pressure() -> Dictionary:
 	if se != null and se.mood != 0:
 		row = row.duplicate()
 		row["story_mood"] = se.mood
+	if granary_fire(sid):      # the Chronicle's own fires are flagged in its row; one set to the granary took its grain and was no word to anybody
+		row = row.duplicate()
+		row["fire"] = true
 	var tp := TownPressure.from_settlement(row, at_war)
 	store.town_pressure = int(tp.value)
 	store.town_reasons = ValleySiegeLook.reasons_for(session, (tp.reasons as Array).duplicate())   # + siege_shut: keepers in
