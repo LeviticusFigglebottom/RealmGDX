@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-23 16:51 UTC (running: 1223_163757_people test_home_land, 1223_164719_leaf4 test_shut_leaf, 1223_162935_openings4 test_db_boss_duels; 24 suites waiting)
+Heartbeat: 2026-12-23 17:05 UTC (running: 1223_164719_leaf4 test_shut_leaf, 1223_165704_openings5 test_db_boss_duels, 1223_165704_openings5 test_db_boss_duels; 23 suites waiting)
 
 ## Now
 | request | branch | commit | state |
