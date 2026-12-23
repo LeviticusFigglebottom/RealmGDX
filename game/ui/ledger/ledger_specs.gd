@@ -242,6 +242,9 @@ static func _theme_choice() -> Dictionary:
 static func _character() -> Dictionary:
 	return _page(&"character", MAT_WORKED, [
 		_sec("ledger.section.character.summary", func(m): return m.summary_card()),
+		_sec("ledger.section.character.attributes", func(m): return m.attribute_cards(), [
+			_verb("raise_attribute", func(m, c): return m.raise_attribute(String(c.get("attribute", ""))), func(c): return _has_op(c, "raise_attribute")),
+		]),
 		_sec("ledger.section.character.worn", func(m): return m.equipment_cards(), [
 			_verb("unequip", func(m, c): return m.unequip(String(c.get("equip_slot", "")))),
 			_verb("repair", func(m, c): return m.repair(int(c.get("item_id", 0))), func(c): return bool(c.get("can_repair", false))),

@@ -35,7 +35,7 @@ layer over it (`"layer": "over_default"`). The words file is left out of the shi
 | tolls | the bridge asks once a day; the ruler's greed moves it from half to double. No such law: a free bridge and no warden | the warden stops you (below), the notice at arrival, the market's line |
 | tithes | the collector comes each week; piety moves his rate from 0.6 to 1.8 of the realm's. No such law: nobody comes | he crosses the square to you, the notice board |
 | curfew | 22:00 to 5:00: a guard within 7 m who sees you out of doors in the town stops you. A torch or lantern in the pack, or a place in the host, answers him; "I am going in" once, for an hour; 6 copper; walk on and 12 are posted on your name (paid at the assize) | the bell's words, the guard's card |
-| magic_license | any spell in the town without the licence is a crime at 25 copper, once an hour, never in a fight. Licence: 30 copper, 90 days | who saw you and by what law, the arrest card; the clerk at the notice board |
+| magic_license | **one law on spells with cloud SK** (`MagicLaw`): it stands exactly where that people asks a licence for some school, as the first custom, and is never drawn. A spell that can hurt, seen, is warned of once, then a crime at 25 copper; a forbidden one 40. The licence (50 copper, 90 days) is the same one at the notice board and at the assize (`SpellCraft.licence_until`) | the clerk at the notice board, the assize, the arrest card |
 | forest_law | taking game (the wood, the hunting grounds, the snares) without leave: a forester sees it 35 times in 100, and then 18 copper on the watch's sheet. Leave: 12 copper, 30 days | the hunt's card and its answer, the arrest card |
 | guest_right | the Flagon's bed at 60 in the hundred; nobody is refused a bed or taken from one for a warrant | the morning's words |
 | open_market | goods 6 in the hundred cheaper, a quarter more of them | the stall's card, the market's line |
@@ -91,7 +91,7 @@ night's curfew. A save without it loads, and nothing is cried. Owed tolls are in
 seed), counts the ruler's greed and piety in its sums, answers the warden instead of being charged by standing on the
 bridge, and has a new leg, C11: without the laws, no toll, no warden, no collector.
 
-RESULTS
+On `claude/cloud-u-ready` (12-23): `test_realm_laws` 30/30, `test_realm_law_book` 39/39, `test_laws_journey` 39/39, `test_stop_and_ask_toll` 24/24, `_tithe` 11/11. On `claude/cloud-u-next`: see STATUS_U.
 
 ## Proposed for the Chronicle's binding (not made here)
 

@@ -46,7 +46,8 @@
         "self"
       ],
       "consumer": "game/combat/dungeon_fight.gd",
-      "doc": "a short-blade blow on a living foe at or below this share of his health is a finishing stroke (x3 damage)"
+      "doc": "a short-blade blow on a living foe at or below this share of his health is a finishing stroke (x3 damage)",
+      "act": "attack"
     },
     "short.band_flank_rate": {
       "op": "mul",
@@ -66,12 +67,14 @@
       "tier": 1,
       "side": "a",
       "legacy": "short_25",
+      "kind": "number",
       "effects": []
     },
     {
       "id": "short_1b",
       "tier": 1,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "short.backstab_arc_deg",
@@ -85,12 +88,14 @@
       "tier": 2,
       "side": "a",
       "legacy": "short_50",
+      "kind": "number",
       "effects": []
     },
     {
       "id": "short_2b",
       "tier": 2,
       "side": "b",
+      "kind": "act",
       "effects": [
         {
           "key": "short.finish_frac",
@@ -104,12 +109,14 @@
       "tier": 3,
       "side": "a",
       "legacy": "short_75",
+      "kind": "number",
       "effects": []
     },
     {
       "id": "short_3b",
       "tier": 3,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "short.backstab_mult",
@@ -123,12 +130,14 @@
       "tier": 4,
       "side": "a",
       "legacy": "short_100",
+      "kind": "number",
       "effects": []
     },
     {
       "id": "short_4b",
       "tier": 4,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "short.stamina_mult",
@@ -141,6 +150,7 @@
       "id": "short_5a",
       "tier": 5,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "short.band_flank_rate",
@@ -153,6 +163,7 @@
       "id": "short_5b",
       "tier": 5,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "short.poise_mult",
@@ -165,6 +176,7 @@
       "id": "short_6a",
       "tier": 6,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "short.backstab_mult",
@@ -177,6 +189,7 @@
       "id": "short_6b",
       "tier": 6,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "short.stamina_mult",
@@ -189,6 +202,7 @@
       "id": "short_7a",
       "tier": 7,
       "side": "a",
+      "kind": "act",
       "effects": [
         {
           "key": "short.finish_frac",
@@ -201,6 +215,7 @@
       "id": "short_7b",
       "tier": 7,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "short.pierce_add",
@@ -213,6 +228,7 @@
       "id": "short_8a",
       "tier": 8,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "short.backstab_arc_deg",
@@ -225,6 +241,7 @@
       "id": "short_8b",
       "tier": 8,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "short.pierce_add",
@@ -242,6 +259,7 @@
       "id": "short_9a",
       "tier": 9,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "short.stamina_mult",
@@ -259,6 +277,7 @@
       "id": "short_9b",
       "tier": 9,
       "side": "b",
+      "kind": "act",
       "effects": [
         {
           "key": "short.finish_frac",
@@ -271,6 +290,7 @@
       "id": "short_10a",
       "tier": 10,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "short.backstab_mult",
@@ -283,6 +303,7 @@
       "id": "short_10b",
       "tier": 10,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "short.band_flank_rate",

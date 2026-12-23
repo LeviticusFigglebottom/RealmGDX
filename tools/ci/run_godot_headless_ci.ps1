@@ -428,10 +428,57 @@ $godotSuites = @(
     # by player commands (lesson, rack, post, rest, the choice card, quick save/load; about 6 min).
     @{ Name = "test_sk_might_keys"; Script = "res://tests/sk/test_sk_might_keys.gd" },
     @{ Name = "test_sk_might"; Script = "res://tests/sk/test_sk_might.gd" },
+    # Cloud SK acts (docs/cloud/sk/ACTS.md): the weapon trees' acts at the foe's own brain and body, the rest at the rule
+    # that carries each with the count of all 400 perks (pure, about a minute each), and five of them by keys from New Journey.
+    @{ Name = "test_sk_acts_keys"; Script = "res://tests/sk/test_sk_acts_keys.gd" },
+    @{ Name = "test_sk_acts_rules"; Script = "res://tests/sk/test_sk_acts_rules.gd" },
+    @{ Name = "test_sk_acts"; Script = "res://tests/sk/test_sk_acts.gd" },
     # Cloud SK part lore: medicine, stewardship, elements, mysteries keys at their consumers (pure, seconds).
     @{ Name = "test_sk_lore_keys"; Script = "res://tests/sk/test_sk_lore_keys.gd" },
     # Cloud SK part lore: the bench, the staff, a house, the choice card after a rest, save/load (New Journey, minutes).
     @{ Name = "test_sk_lore"; Script = "res://tests/sk/test_sk_lore.gd" },
+    # Cloud SK magic, core: a spell learned, written, readied and cast from New Journey by keys and cards.
+    @{ Name = "test_sk_magic_core"; Script = "res://tests/sk/test_sk_magic_core.gd" },
+    # Cloud SK magic, bodies: what each school does to a body at its consumer (no valley), and lived from New Journey.
+    @{ Name = "test_sk_magic_bodies_keys"; Script = "res://tests/sk/test_sk_magic_bodies_keys.gd" },
+    @{ Name = "test_sk_magic_bodies"; Script = "res://tests/sk/test_sk_magic_bodies.gd" },
+    # Cloud SK magic, law: the regime table, what counts as harm, one cast one deed (no valley).
+    @{ Name = "test_sk_magic_law_rules"; Script = "res://tests/sk/test_sk_magic_law_rules.gd" },
+    # Cloud SK magic, law: warned, charged, arrested, licensed, and rot, from New Journey by keys and cards (minutes).
+    @{ Name = "test_sk_magic_law"; Script = "res://tests/sk/test_sk_magic_law.gd" },
+    @{ Name = "test_sk_magic_places"; Script = "res://tests/sk/test_sk_magic_places.gd" },
+    # Cloud SK magic, foes: the rules, bodies and the bone lich without a valley; then a hedge-caster met on the road, live.
+    @{ Name = "test_sk_magic_foes_keys"; Script = "res://tests/sk/test_sk_magic_foes_keys.gd" },
+    @{ Name = "test_sk_magic_foes"; Script = "res://tests/sk/test_sk_magic_foes.gd" },
+    # Cloud SK magic: statuses, Will, a mantle and a burn through quick save and quick load, on the road and in the barrow.
+    @{ Name = "test_sk_magic_saves"; Script = "res://tests/sk/test_sk_magic_saves.gd" },
+    # Cloud SK: attribute points and the open perk choice spent on the Character page (K) by keys; kept by a save.
+    @{ Name = "test_sk_points"; Script = "res://tests/sk/test_sk_points.gd" },
+    # Cloud SK magic, marks on the body: the count, the wearing off, the saved form (no valley); then from New Journey by keys,
+    # read off the drawn body and the first-person arms (minutes).
+    @{ Name = "test_sk_marks_rules"; Script = "res://tests/sk/test_sk_marks_rules.gd" },
+    @{ Name = "test_sk_magic_marks"; Script = "res://tests/sk/test_sk_magic_marks.gd" },
+    # Cloud SK magic, live proofs from New Journey: a spell as defence in the town and Sanctity on the war band; his spells at a
+    # wild lair on foot (REALM_REGION=1 set by the test); the bone lich reached on foot and his spell met (the same); the
+    # second seat (--slot=1) learning, casting, judged and saved. Minutes each.
+    @{ Name = "test_sk_magic_town"; Script = "res://tests/sk/test_sk_magic_town.gd" },
+    @{ Name = "test_sk_magic_wilds"; Script = "res://tests/sk/test_sk_magic_wilds.gd" },
+    @{ Name = "test_sk_magic_lich"; Script = "res://tests/sk/test_sk_magic_lich.gd" },
+    @{ Name = "test_sk_magic_seat"; Script = "res://tests/sk/test_sk_magic_seat.gd" },
+    # Cloud SK magic, weather and iron, live from New Journey: Storm and Flame at the yard's posts, dry and in rain.
+    @{ Name = "test_sk_magic_rain"; Script = "res://tests/sk/test_sk_magic_rain.gd" },
+    # Cloud SK magic: a theme that brings its own magic words brings all of them.
+    @{ Name = "test_sk_magic_words"; Script = "res://tests/sk/test_sk_magic_words.gd" },
+    # Soak, then shock, in the matter simulation (no special case in the code).
+    @{ Name = "test_soak_shock"; Script = "res://magic/tests/test_soak_shock.gd" },
+    # Cloud SK magic, river: ice on open water, foes at the water and rot on the lock-up's bars, by rule (seconds); then
+    # the river frozen, crossed and thawed under pursuers, and the way out through the bars, from New Journey (minutes each).
+    @{ Name = "test_sk_river_keys"; Script = "res://tests/sk/test_sk_river_keys.gd" },
+    @{ Name = "test_sk_river"; Script = "res://tests/sk/test_sk_river.gd" },
+    @{ Name = "test_sk_bars"; Script = "res://tests/sk/test_sk_bars.gd" },
+    # Cloud SK magic, balance: casters and fighters of the third hour against the same foes, on the game's own fight code
+    # with no valley (docs/cloud/sk/MAGIC_CURVES.md; about two and a half minutes; the wide sweep is SK_BALANCE="hours=...").
+    @{ Name = "test_sk_balance"; Script = "res://tests/sk/test_sk_balance.gd" },
     # Cloud SK part finesse: short blades, bows, riding learned by doing and their perks felt live, from New Journey.
     @{ Name = "test_sk_finesse"; Script = "res://tests/sk/test_sk_finesse.gd" },
     # Cloud SK part finesse: the finesse keys' consumers called with and without each perk (no valley).
@@ -444,6 +491,8 @@ $godotSuites = @(
     @{ Name = "test_life_factions"; Script = "res://tests/life/test_life_factions.gd" },
     # B2 cloud X part 5 (docs/cloud/x/law.md): a theft, the watch, a cell and time served, the fence, a disguise, the assize.
     @{ Name = "test_life_law"; Script = "res://tests/life/test_life_law.gd" },
+    # Cloud SK with X: who sees a crime: close and facing always does, a low crate hides nobody who stands (seconds, no valley).
+    @{ Name = "test_witness_rule"; Script = "res://tests/life/test_witness_rule.gd" },
     # Cloud W ledger, law lane: stolen wares are ItemLedger goods with the stolen mark; stall refuses, fence buys, F5/F9 keep it.
     @{ Name = "test_w_ledger_law"; Script = "res://tests/w_ledger/test_w_ledger_law.gd" },
     # AUDIT_1 item 4 (cloud X fix-forge): five E presses at the forge, grooming twice at the stables, a night, the forge again.
@@ -457,6 +506,8 @@ $godotSuites = @(
     # Cloud X: a crime is charged when it is seen, at what a hungry town asks; the watch catches a walking player (QA audit 2 #4).
     @{ Name = "test_crime_seen"; Script = "res://tests/life/test_crime_seen.gd" },
     # Six thefts and nobody saw (law.md): the notice die per deed, the sight line over a counter, planted faults. Seconds.
+    # What a witness, a gossip and a keeper say, checked for slips of grammar and for lines no person would say (seconds).
+    @{ Name = "test_grammar_fixes"; Script = "res://dialogue/tests/test_grammar_fixes.gd" },
     @{ Name = "test_crime_notice"; Script = "res://tests/life/test_crime_notice.gd" },
     @{ Name = "test_w_watch_comes"; Script = "res://tests/life/test_w_watch_comes.gd" },
     @{ Name = "test_w_dear_morning"; Script = "res://tests/life/test_w_dear_morning.gd" },
@@ -767,6 +818,8 @@ $godotSuites = @(
     @{ Name = "test_db_bosses_unit"; Script = "res://world/dungeons/db/tests/test_db_bosses_unit.gd" },
     # Cloud DB play item 3: every boss beaten by a reader who parries, one who dodges and one who guards, and lost by a stranger who reads nothing (~6 min).
     @{ Name = "test_db_boss_duels"; Script = "res://world/dungeons/db/tests/test_db_boss_duels.gd" },
+    # Cloud DB: a low body (rat, leech, drake, crocodile) can be struck in third person by every weapon; planted: without the stoop none is.
+    @{ Name = "test_db_low_foes"; Script = "res://world/dungeons/db/tests/test_db_low_foes.gd" },
     @{ Name = "test_db_bosses_e2e"; Script = "res://scenes/valley/tests/test_db_bosses_e2e.gd" },
     # Cloud DB part 3, loot worth the trip (docs/cloud/db/LOOT.md): rules and planted faults, the bounded manifest and the
     # ledger grant, and the live reach (reward rooms by the interact key into ItemLedger and the purse, a keepsake home; ~3 min).

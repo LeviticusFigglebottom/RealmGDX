@@ -30,7 +30,7 @@
     "tolls": "Whoever crosses the bridge pays the bridge-warden, once a day.",
     "tithes": "A collector comes each week and asks a share of purse and holdings.",
     "curfew": "From {from}:00 to {until}:00 nobody is abroad without a light or a reason. The watch asks, and the fine is {fine} copper.",
-    "magic_license": "Nobody works a spell where others can see it without the realm's licence: {cost} copper for {days} days at the notice board. The fine is {fine} copper.",
+    "magic_license": "Nobody works a spell that can hurt where others can see it without the realm's licence: {cost} copper for {days} days at the notice board. The fine is {fine} copper.",
     "guest_right": "A stranger's bed costs {off} in the hundred less, and the watch takes nobody from under an inn's roof.",
     "open_market": "Anyone may set up a stall. Goods cost {off} in the hundred less, and there are more of them.",
     "guild_charter": "Only guildsmen may sell in the square. Goods cost {more} in the hundred more, and there are fewer.",

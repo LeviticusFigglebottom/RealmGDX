@@ -131,6 +131,8 @@ func law_badge(recipe: Dictionary) -> Dictionary:
 	var illegal := bridge != null and bool(recipe.get("ok", false)) and bridge._is_cast_illegal(player_slot, recipe)
 	var needs_licence := illegal and bridge.law_regime == "licensed" and lcls != "forbidden" \
 		and not bool(recipe.get("profane", false))
+	if illegal and bridge.law_fn.is_valid():   # cloud SK magic: the town's law, school by school
+		needs_licence = String((bridge.law_fn.call(player_slot, recipe) as Dictionary).get("crime", "")) == "unlicensed"
 	var st_id := String(LEGALITY_STATUS.get(lcls, "info"))
 	if illegal:
 		st_id = "blocked"

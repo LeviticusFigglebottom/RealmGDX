@@ -26,6 +26,7 @@ const LEANS := {
 const TITHES := "tithes"                 # theme-lint: ok (a law's data id, never shown)
 const CHARTER := "guild_charter"         # theme-lint: ok (a law's data id, never shown)
 const BP := 10000
+const CASTING := "magic_license"
 const DRAW_COUNT := 0x4C31        # draw keys of this file on STREAM_POL_POLICY
 const DRAW_CUSTOM := 0x4C32
 const DRAW_OWN := 0x4C33
@@ -74,7 +75,8 @@ static func bias_of(culture: String) -> Dictionary:
 
 ## The laws of `realm` = {id, name, government, culture, ruler_id, ruler, traits: [8 ints, Chronicle order]} in world
 ## `seed_v`: [{tag, own: bool}] in the order they are read out, custom first. `realm.without`: laws nobody could feel in this
-## journey (RealmLawBook._unfelt), never drawn.
+## journey (RealmLawBook._unfelt), never drawn. `realm.casting`: "licensed" where MagicLaw asks a licence of this people: then
+## that law is the first custom, else it stands nowhere (one law on spells, not two); without the key it is drawn like any other.
 static func pick(seed_v: int, realm: Dictionary) -> Array:
 	var d := doc()
 	var ts: Array = d.get("laws", [])
@@ -89,7 +91,7 @@ static func pick(seed_v: int, realm: Dictionary) -> Array:
 	for i in ts.size():
 		var t: Dictionary = ts[i]
 		var tag := String(t.id)
-		if tag in (realm.get("without", []) as Array):
+		if tag in (realm.get("without", []) as Array) or (tag == CASTING and realm.has("casting")):
 			continue
 		var b := float(bias.get(tag, 1.0))
 		var w := b * b * float(gov.get(tag, 1.0)) * float(t.get("base", 1.0))
@@ -99,7 +101,7 @@ static func pick(seed_v: int, realm: Dictionary) -> Array:
 		var u := maxf(1e-9, RealmRng.draw_f01(seed_v, rid, RealmRng.STREAM_POL_POLICY, DRAW_CUSTOM, _tag_key(tag)))
 		ranked.append([pow(u, 1.0 / w), tag])
 	ranked.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0] or (a[0] == b[0] and String(a[1]) < String(b[1])))
-	var out: Array = []
+	var out: Array = [{"tag": CASTING, "own": false}] if String(realm.get("casting", "")) == "licensed" else []
 	for r: Array in ranked:
 		if out.size() >= n_old:
 			break
@@ -131,7 +133,7 @@ static func liked_by(seed_v: int, realm: Dictionary, d: Dictionary = {}) -> Arra
 		var t: Dictionary = t_v
 		var tag := String(t.id)
 		var b := float(bias.get(tag, 1.0))
-		if b < float(cnt.get("bias_floor", 0.05)) or tag in (realm.get("without", []) as Array):
+		if b < float(cnt.get("bias_floor", 0.05)) or tag in (realm.get("without", []) as Array) or (tag == CASTING and realm.has("casting")):
 			continue
 		var j := RealmRng.draw_float_range(seed_v, int(realm.get("ruler_id", 0)), RealmRng.STREAM_POL_POLICY, DRAW_OWN, _tag_key(tag), -1.0, 1.0)
 		out.append([liking(t, realm.get("traits", [])) + float(cnt.get("bias_pull", 0.06)) * log(b) + float(cnt.get("jitter", 0.02)) * j, tag])

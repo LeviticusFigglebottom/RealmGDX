@@ -21,6 +21,11 @@ const BASE_WILD_SURGE_CHANCE := 0.25
 const STEPS_PER_S := 30.0
 const RUNE_ARMED_S := 600.0          # data/magic/forms.json rune armed_s
 const WARD_STANDS_S := 60.0
+## Cloud SK magic: the site id of runes and wards laid on open ground, where no matter site is awake. Their `local_pos`
+## is a world position; SpellField arms, steps and springs them.
+const WORLD_SITE := "world"
+var world_ice: Array = []              # ice on open water (RiverIce.pack), kept here for the save
+const SPENT_STEPS := 60              # a spent one is kept this long, so the view can show it go
 
 var composer: M9SpellComposer
 var law_morph: M9CasterLawMorph
@@ -49,6 +54,15 @@ var _next_cast_seq: int = 1
 var cast_log: Array[Dictionary] = []
 var rune_triggers: Array[Dictionary] = []
 var surge_log: Array[Dictionary] = []
+var _world_acc := 0.0                 # steps owed to the open-ground runes and wards (step_world)
+## Cloud SK magic: Callable(slot, school, form, modifiers) -> error id ("" = may be written). SpellCraft sets it for a
+## session's bridge; without it (rigs, tests, the older panels) every recipe may enter the book.
+var book_gate: Callable
+## Cloud SK magic: Callable(slot, recipe) -> {regime, crime}: the walked valley's own law (MagicLaw), school by school.
+## While it is set it is the judge of what is lawful here, and it alone makes the deed (on_cast, once a cast).
+var law_fn: Callable
+## Cloud SK magic: Callable(recipe) -> the recipe with the Will the walked valley asks for it (SpellCraft.price).
+var cost_fn: Callable
 
 
 static func register_ops() -> bool:
@@ -163,6 +177,11 @@ func compose_for_slot(
 	var recipe := composer.compose_spell(raw_substance, raw_form, modifiers, opts)
 	if not bool(recipe.get("ok", false)):
 		return recipe
+	recipe = _priced(recipe)
+	if add_to_book and book_gate.is_valid():
+		var shut := String(book_gate.call(player_slot, String(recipe["substance"]), String(recipe["form"]), modifiers))
+		if shut != "":
+			return {"ok": false, "error": shut}
 	if add_to_book:
 		var book: Array = _spellbooks[player_slot]
 		var found := -1
@@ -186,8 +205,12 @@ func spellbook_of(player_slot: int) -> Array[Dictionary]:
 		return out
 	for r_v in (_spellbooks[player_slot] as Array):
 		if r_v is Dictionary:
-			out.append((r_v as Dictionary).duplicate(true))
+			out.append(_priced((r_v as Dictionary).duplicate(true)))
 	return out
+
+
+func _priced(recipe: Dictionary) -> Dictionary:
+	return cost_fn.call(recipe) if cost_fn.is_valid() else recipe
 
 
 func select_composed(player_slot: int, index: int) -> Dictionary:
@@ -198,7 +221,18 @@ func select_composed(player_slot: int, index: int) -> Dictionary:
 		return {}
 	var idx := posmod(index, book.size())
 	_selected_composed[player_slot] = idx
-	return (book[idx] as Dictionary).duplicate(true)
+	return _priced((book[idx] as Dictionary).duplicate(true))
+
+
+## Cloud SK magic: strikes entry `index` out of the slot's book; returns it ({} when there is none).
+func forget_composed(player_slot: int, index: int) -> Dictionary:
+	var book: Array = _spellbooks.get(player_slot, [])
+	if index < 0 or index >= book.size():
+		return {}
+	var gone: Dictionary = book[index]
+	book.remove_at(index)
+	_selected_composed[player_slot] = clampi(int(_selected_composed.get(player_slot, 0)), 0, maxi(0, book.size() - 1))
+	return gone
 
 
 func selected_composed_of(player_slot: int) -> Dictionary:
@@ -208,7 +242,7 @@ func selected_composed_of(player_slot: int) -> Dictionary:
 	if book.is_empty():
 		return {}
 	var idx := clampi(int(_selected_composed.get(player_slot, 0)), 0, book.size() - 1)
-	return (book[idx] as Dictionary).duplicate(true)
+	return _priced((book[idx] as Dictionary).duplicate(true))
 
 
 # ------------------------------------------------------------------ Validation & Command Execution
@@ -448,7 +482,8 @@ func execute_on_site(
 
 	# Legality check: emit MatterDeeds.Kind.ILLEGAL_CASTING when forbidden under regional law
 	var illegal := _is_cast_illegal(slot, recipe)
-	if illegal and site.deeds != null:
+	var law_deed := illegal and site.deeds != null and not law_fn.is_valid()     # cloud SK magic: one cast, one deed
+	if law_deed:
 		site.deeds.emit(
 			MatterDeeds.Kind.ILLEGAL_CASTING,
 			act_tag,
@@ -480,6 +515,7 @@ func execute_on_site(
 		"wild_surged": wild_surged,
 		"wild_surge": wild_surge,
 		"illegal": illegal,
+		"law_deed": law_deed,
 		"tick": region.tick,
 		"exec": exec_info,
 	}
@@ -490,6 +526,8 @@ func execute_on_site(
 
 
 func _is_cast_illegal(player_slot: int, recipe: Dictionary) -> bool:
+	if law_fn.is_valid():                      # cloud SK magic
+		return String((law_fn.call(player_slot, recipe) as Dictionary).get("crime", "")) != ""
 	var lcls := String(recipe.get("legality_class", "utility"))
 	if bool(recipe.get("profane", false)) or lcls == "forbidden":
 		return law_regime != "free"
@@ -886,6 +924,111 @@ func step_site(site: ValleyMatterSite, knobs: Dictionary = {}) -> Array[Dictiona
 	return triggered_now
 
 
+# ------------------------------------------------------------------ cloud SK magic: runes and wards on open ground
+
+## Lays a rune or raises a ward where there is no matter site: the same records as a site's, kept under WORLD_SITE with
+## a world position, so saves, the view (standing) and the ward rules read them alike. `keep`: how many of the kind a
+## slot may have standing; the oldest goes first. Returns {ok, id, kind}.
+func lay_world(slot: int, actor_id: int, recipe: Dictionary, pos: Vector3, dir: Vector3, keep: int, under := false) -> Dictionary:
+	if not pos.is_finite():
+		return {"ok": false}
+	var kind := "rune" if String(recipe.get("form", "")) == "rune" else "ward"
+	var src: Dictionary = _runes if kind == "rune" else _wards
+	var mine: Array[int] = []
+	for id: int in src:
+		var r: Dictionary = src[id]
+		if String(r.get("site_id", "")) == WORLD_SITE and int(r.get("caster_slot", -1)) == slot and _stands(kind, r):
+			mine.append(id)
+	mine.sort()
+	while mine.size() >= maxi(1, keep):
+		src.erase(mine.pop_front())
+	var at := [snappedf(pos.x, 0.001), snappedf(pos.y, 0.001), snappedf(pos.z, 0.001)]
+	var lasts := STEPS_PER_S * float(recipe.get("lifetime_mult", 1.0))
+	var sub := String(recipe.get("substance", ""))
+	if kind == "rune":
+		var rid := _next_rune_id
+		_next_rune_id += 1
+		_runes[rid] = {"rune_id": rid, "under": under, "site_id": WORLD_SITE, "caster_slot": slot, "actor_id": actor_id, "blame_slot": 0,
+			"recipe": recipe.duplicate(true), "local_pos": at, "trigger_radius_m": 0.85, "armed": true, "triggered": false,
+			"triggered_by": 0, "armed_ticks_remaining": int(round(RUNE_ARMED_S * lasts))}
+		return {"ok": true, "id": rid, "kind": kind}
+	var counters: Array[String] = []
+	for cv: Variant in recipe.get("counters", []):
+		counters.append(String(cv))
+	var wid := _next_ward_id
+	_next_ward_id += 1
+	var hp := 120.0 * float(recipe.get("intensity_mult", 1.0))
+	_wards[wid] = {"ward_id": wid, "under": under, "site_id": WORLD_SITE, "caster_slot": slot, "actor_id": actor_id, "blame_slot": 0,
+		"substance": sub, "profane": bool(recipe.get("profane", false)), "local_pos": at, "radius_m": 1.6,
+		"face": [snappedf(dir.x, 0.001), 0.0, snappedf(dir.z, 0.001)], "hp": hp, "max_hp": hp,
+		"remaining_ticks": int(round(WARD_STANDS_S * lasts)), "counters": counters, "cells_placed": 0}
+	return {"ok": true, "id": wid, "kind": kind}
+
+
+static func _stands(kind: String, r: Dictionary) -> bool:
+	if kind == "rune":
+		return bool(r.get("armed", false)) and not bool(r.get("triggered", false))
+	return float(r.get("hp", 0.0)) > 0.0 and int(r.get("remaining_ticks", 0)) > 0
+
+
+## Time for the open-ground ones, at a site's own step rate; spent ones are dropped after SPENT_STEPS. True while the
+## bridge holds any rune or ward at all (a site's too).
+## Forgets what was laid below ground: every dungeon stands in the same place in the world, so a sigil left in one would
+## lie in the next. SpellField calls it while the player is above.
+func drop_under() -> void:
+	for src: Dictionary in [_runes, _wards]:
+		for id: int in src.keys():
+			if bool((src[id] as Dictionary).get("under", false)):
+				src.erase(id)
+
+
+func step_world(dt: float) -> bool:
+	if _runes.is_empty() and _wards.is_empty():
+		return false
+	_world_acc += maxf(0.0, dt) * STEPS_PER_S
+	var n := int(_world_acc)
+	if n > 0:
+		_world_acc -= n
+		_step_world_kind("rune", _runes, "armed_ticks_remaining", n)
+		_step_world_kind("ward", _wards, "remaining_ticks", n)
+	return true
+
+
+func _step_world_kind(kind: String, src: Dictionary, clock: String, n: int) -> void:
+	for id: int in src.keys():
+		var r: Dictionary = src[id]
+		if String(r.get("site_id", "")) != WORLD_SITE:
+			continue
+		if _stands(kind, r):
+			r[clock] = maxi(0, int(r.get(clock, 0)) - n)
+			if kind == "rune" and int(r[clock]) <= 0:
+				r["armed"] = false
+			continue
+		r["gone"] = int(r.get("gone", 0)) + n
+		if int(r["gone"]) > SPENT_STEPS:
+			src.erase(id)
+
+
+## A rune goes off (SpellField: a hostile foot came down on it). Returns its record as it was, or {}.
+func spring_rune(id: int) -> Dictionary:
+	var r: Dictionary = _runes.get(id, {})
+	if r.is_empty() or not _stands("rune", r):
+		return {}
+	var was := r.duplicate(true)
+	r["armed"] = false
+	r["triggered"] = true
+	return was
+
+
+## What a ward turned wears it down by half (evaluate_ward_mitigation's own rate).
+func wear_ward(id: int, absorbed: float) -> float:
+	if not _wards.has(id):
+		return 0.0
+	var w: Dictionary = _wards[id]
+	w["hp"] = maxf(0.0, float(w.get("hp", 0.0)) - maxf(0.0, absorbed) * 0.5)
+	return float(w["hp"])
+
+
 func evaluate_ward_mitigation(site_id: String, local_pt: Vector3, incoming_substance: String, raw_damage: float) -> Dictionary:
 	if raw_damage < 0.0 or not is_finite(raw_damage) or not local_pt.is_finite():
 		return {"ok": false, "error": "invalid_ward_query"}
@@ -1007,7 +1150,7 @@ func export_state_dict() -> Dictionary:
 	wk.sort()
 	for wid_v in wk:
 		w_out[str(int(wid_v))] = (_wards[int(wid_v)] as Dictionary).duplicate(true)
-	return {
+	var out := {
 		"format": SCHEMA_FORMAT,
 		"world_seed_i64": RealmRng.to_hex64(world_seed),
 		"current_tick_i64": RealmRng.to_hex64(current_tick),
@@ -1023,6 +1166,9 @@ func export_state_dict() -> Dictionary:
 		"runes": r_out,
 		"wards": w_out,
 	}
+	if not world_ice.is_empty():
+		out["ice"] = world_ice.duplicate(true)      # absent: open water
+	return out
 
 
 static func _normalize_recipe(raw: Dictionary) -> Dictionary:
@@ -1079,7 +1225,7 @@ func import_state_dict(raw: Variant) -> Dictionary:
 		if not str(k).is_valid_int() or not ((d["runes"] as Dictionary)[k] is Dictionary):
 			return {"ok": false, "error": "bridge_bad_rune"}
 		var rd := ((d["runes"] as Dictionary)[k] as Dictionary).duplicate(true)
-		for ik: String in ["rune_id", "caster_slot", "actor_id", "blame_slot", "triggered_by", "armed_ticks_remaining"]:
+		for ik: String in ["rune_id", "caster_slot", "actor_id", "blame_slot", "triggered_by", "armed_ticks_remaining", "gone"]:
 			if rd.has(ik):
 				rd[ik] = int(rd[ik])
 		if rd.get("recipe") is Dictionary:
@@ -1091,7 +1237,7 @@ func import_state_dict(raw: Variant) -> Dictionary:
 		if not str(k).is_valid_int() or not ((d["wards"] as Dictionary)[k] is Dictionary):
 			return {"ok": false, "error": "bridge_bad_ward"}
 		var wd := ((d["wards"] as Dictionary)[k] as Dictionary).duplicate(true)
-		for ik: String in ["ward_id", "caster_slot", "actor_id", "blame_slot", "remaining_ticks", "cells_placed"]:
+		for ik: String in ["ward_id", "caster_slot", "actor_id", "blame_slot", "remaining_ticks", "cells_placed", "gone"]:
 			if wd.has(ik):
 				wd[ik] = int(wd[ik])
 		for fk: String in ["radius_m", "hp", "max_hp"]:
@@ -1112,6 +1258,7 @@ func import_state_dict(raw: Variant) -> Dictionary:
 	_slot_licensed = new_lic
 	_runes = new_runes
 	_wards = new_wards
+	world_ice = (d["ice"] as Array).duplicate(true) if d.get("ice") is Array else []
 	return {"ok": true, "slots": _spellbooks.size(), "runes": _runes.size(), "wards": _wards.size()}
 
 

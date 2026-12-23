@@ -22,7 +22,7 @@ const LJ := preload("res://tests/life/life_journey.gd")
 const ZJ := preload("res://tests/z/z_journey.gd")
 const Soak := preload("res://tests/world/valley_soak.gd")
 
-const DAYS := 30
+var DAYS := 30                # `-- --days=60` for a longer look
 const RUN_MPS := 7.0          # the player runs between stops (the sprint pace), as LifeJourney walks
 const SAVE_EVERY := 5
 const TOAST_CUT_MAX := 6
@@ -145,7 +145,6 @@ func _rest() -> int:
 	var e := FlagonDoor.of(v).entry()
 	var door: Vector3 = e["door"]
 	var od: Vector3 = e["out_dir"]
-	var t0 := tick()
 	for dist: float in [2.0, 1.5, 2.6, 1.0]:      # under the rest's words: no words, no act (QA audit 1 item 3)
 		await _run_to(door + od * dist, 0.0)
 		LJ.face(v, door + od * (dist + 4.0))
@@ -153,6 +152,8 @@ func _rest() -> int:
 		if v.hud.prompt_text().containsn("Rest at the tavern"):
 			break
 	await LJ.press(self, v, &"interact")
+	await LJ.wait_to_night(self, v)    # a room is let from dusk: the hours in the common room are no part of the night (LP1)
+	var t0 := tick()
 	await LJ.answer_inn(self, v)   # lane N time: the Flagon asks first
 	await _frames(4)
 	return tick() - t0
@@ -194,18 +195,23 @@ func _save_load() -> String:
 	return diff(before, snapshot())
 
 
-## Mean process time (ms) over `n` frames standing in the market square.
+## The middle one of `n` frames' process times (ms), standing in the market square: what a frame costs. One frame that writes a
+## save or waits for the machine is a hitch, which other tests judge; in the mean of 120 one such day read as 462 ms.
 func _frame_cost(n := 120) -> float:
 	await _run_to(SQUARE, 0.5)
 	await _frames(10)
-	var tot := 0.0
+	var all: Array[float] = []
 	for _i in n:
 		await process_frame
-		tot += Performance.get_monitor(Performance.TIME_PROCESS)
-	return tot / float(n) * 1000.0
+		all.append(Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0)
+	all.sort()
+	return all[all.size() >> 1]
 
 
 func _run() -> void:
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--days="):
+			DAYS = maxi(10, int(a.trim_prefix("--days=")))
 	var j: Dictionary = await ZJ.begin(self, "z_long")
 	v = j.get("v")
 	_gate("LP0", bool(j.get("ok", false)), "New Journey with every system on", String(j.get("error", "")))
@@ -272,8 +278,8 @@ func _run() -> void:
 		if day % SAVE_EVERY == 0:
 			roundtrips.append(await _save_load())
 		if day % 5 == 0:
-			print("  day %d: purse %d (earned %d), %d sleeps, frame %.2f ms, toasts %d cut %d" % [day, purse(), earned,
-				nights.size(), float(costs[-1]), int(v.hud.toasts_shown), int(v.hud.toasts_cut)])
+			print("  day %d: purse %d (earned %d), %d sleeps, frame %.2f ms, toasts %d cut %d, static memory %.2f MB" % [day, purse(), earned,
+				nights.size(), float(costs[-1]), int(v.hud.toasts_shown), int(v.hud.toasts_cut), float(OS.get_static_memory_usage()) / 1048576.0])
 	var sane := nights.all(func(n: int) -> bool: return n >= 60 and n <= 14 * 60)
 	_gate("LP1", day >= DAYS and sane and roundtrips.size() == DAYS / SAVE_EVERY, "thirty days pass; every sleep moves the clock (1-14 h), never none, never a day too many",
 		"days %d, sleeps %s" % [day, str(nights)])

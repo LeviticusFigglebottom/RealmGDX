@@ -9,7 +9,7 @@ const E := preload("res://people/people_enums.gd")
 const Judge := preload("res://people/deed_judge.gd")
 
 ## How a player looks to the people around them (morphology, kit, how witnesses saw them): the store's per-person
-## extras, key "player_look" = {morph: {soot, glow, scars}, armed, armour, wet, bloodied, look_phrase}, written by
+## extras, key "player_look" = {morph: {soot, rot, glow, scars}, armed, armour, wet, bloodied, look_phrase}, written by
 ## the Bubble when a player joins. It travels with the store's snapshot and delta (MULTIPLAYER_READY rule 1: no
 ## process-wide per-player state).
 static func player_look(store: Object, player_id: int) -> Dictionary:
@@ -78,6 +78,7 @@ static func listener(store: Object, player_id: int, speaker_id: int = 0) -> Dict
 		"fame": clampf(float(p.fame) / 65536.0, 0.0, 1.0), "infamy": clampf(float(p.infamy) / 65536.0, 0.0, 1.0),
 		"rank": 0, "bounty": 0, "background": String(ex.get("background", "nobody")),
 		"morph.soot": bool(morph.get("soot", false)), "morph.glow": bool(morph.get("glow", false)),
+		"morph.rot": bool(morph.get("rot", false)),
 		"morph.scars": int(morph.get("scars", 0)), "armed": bool(look.get("armed", false)),
 		"armour": String(look.get("armour", "none")), "bloodied": bool(look.get("bloodied", false)),
 		"wet": bool(look.get("wet", false)), "outlaw": (int(p.flags) & E.P_OUTLAW) != 0,

@@ -14,7 +14,8 @@ const HARMFUL := [&"Kill", &"Wound", &"Assault", &"Theft", &"Arson", &"Vandalism
 	&"LockPicked", &"Dig", &"Bribe"]
 const HELPFUL := [&"Rescue", &"Heal", &"Gift", &"Free", &"Extinguish", &"Repair", &"Spared", &"Trade", &"Mediate"]
 const CRIMES := [&"Kill", &"Wound", &"Assault", &"Theft", &"Arson", &"Vandalism", &"Desecrate", &"Pickpocket",
-	&"LockPicked", &"Poison", &"Poach", &"Plant", &"Threaten", &"Bribe", &"IllegalCasting"]
+	&"LockPicked", &"Poison", &"Poach", &"Plant", &"Threaten", &"Bribe",
+	&"IllegalCasting"]        # cloud SK magic (MagicLaw)
 const FALLBACK := {&"Poach": &"Theft", &"Pickpocket": &"Theft", &"Plant": &"Theft", &"LockPicked": &"Theft",
 	&"Dig": &"Vandalism", &"Poison": &"Assault"}
 

@@ -13,6 +13,8 @@
       {"t": "Storm's coming. Tie down anything you love.", "when": ["place.weather == storm"], "tags": ["folksy"]},
       {"t": "Hear that thunder? My gran said it was giants bowling skulls.", "when": ["place.weather == storm"], "tags": ["whimsy", "dark"]},
       {"t": "Lightning struck the old oak last storm. Split it like a loaf.", "when": ["place.weather == storm"], "tags": ["chatty"]},
+      {"t": "Lightning goes for iron. A knight in plate is the last man I'd stand beside today.", "when": ["place.weather in [storm, rain, downpour]"], "tags": ["folksy", "dark"]},
+      {"t": "I saw a storm-caster floor a man in mail. The lad next to him wore leather and walked home.", "when": ["place.weather in [cloudy, storm]"], "tags": ["chatty", "dark"]},
       {"t": "Lovely day. Too lovely. Something's bound to go wrong.", "when": ["place.weather == clear"], "tags": ["gloomy", "nervous"]},
       {"t": "Fine weather! Even the ducks look pleased.", "when": ["place.weather == clear"], "tags": ["merry", "whimsy"]},
       {"t": "Clear skies. Good for travel, good for bandits.", "when": ["place.weather == clear"], "tags": ["dark", "curt"]},

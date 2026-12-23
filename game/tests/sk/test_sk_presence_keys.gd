@@ -126,7 +126,8 @@ func _run() -> void:
 	var b0 := _book("")
 	var keys: Array[String] = []
 	for k: Variant in b0.effect_keys:
-		if String(k).get_slice(".", 0) in SKILLS:
+		# (the acts, `.act_` keys, move no number: proven by what they do in test_sk_acts_rules.gd)
+		if String(k).get_slice(".", 0) in SKILLS and not String(k).contains(".act_"):
 			keys.append(String(k))
 	keys.sort()
 	var missing: Array = []

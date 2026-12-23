@@ -39,7 +39,7 @@
       "id": "magic_license", "base": 0.8,
       "likes": {"pious": 0.4, "bold": -0.4, "honest": 0.3},
       "pleases": ["scholars", "householders"], "galls": ["hedge_casters"], "excludes": [],
-      "n": {"fine_cp": 25, "cost_cp": 30, "days": 90}
+      "n": {"fine_cp": 25, "cost_cp": 50, "days": 90}
     },
     {
       "id": "guest_right", "base": 1.0,
