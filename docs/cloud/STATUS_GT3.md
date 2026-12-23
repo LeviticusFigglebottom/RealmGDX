@@ -296,3 +296,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-23 15:49 UTC: heartbeat (running: 1223_051952_dungeons bots_steady_4, 1223_154137_worldgen test_home_land, 1223_154137_worldgen test_z_belorgard_fit; 2 waiting)
 - 2026-12-23 15:51 UTC: GT3 takes 1223_155033_worldgen (0569b1cf).
 - 2026-12-23 15:52 UTC: GT3 takes 1223_155109_worldgen (0569b1cf).
+- 2026-12-23 15:59 UTC: GT3 takes rows 229 to 457 (from test_sk_might to the end, from the bottom up) of the core list of 1223_155637_one-playtest3 (b39e1a4d), before the lanes' own requests; test_fix_companions first of all. **GT7: rows 1 to 228 are yours.** b39e1a4d has the shield's mend and 060583e7, which answers the companions' finding.
