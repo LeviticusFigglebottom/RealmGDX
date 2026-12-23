@@ -1,6 +1,6 @@
-# Result 1223_061124_dungeons (part, 8 to come, by GT6)
+# Result 1223_061124_dungeons (part, 7 to come, by GT6)
 - branch: claude/prod-hoard-call @ 507462ce; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly unless said
-- **4 pass, 1 red, 8 to come**; SCRIPT ERROR lines: 0; leaks at exit: test_barrow_end, test_barrow_end -- plant=asleep
+- **5 pass, 1 red, 7 to come**; SCRIPT ERROR lines: 0; leaks at exit: test_barrow_end, test_barrow_end -- plant=asleep, test_hoard_wakes
 
 | suite | verdict | s | SCRIPT ERROR |
 |---|---|---|---|
@@ -9,6 +9,7 @@
 | op_lint | pass | 64 | 0 |
 | test_barrow_end | pass | 92 | 0 |
 | test_barrow_end -- plant=asleep | **FAIL** rc=1 | 98 | 0 |
+| test_hoard_wakes | pass | 98 | 0 |
 
 **test_barrow_end -- plant=asleep** (rc=1, 98 s)
 ```
