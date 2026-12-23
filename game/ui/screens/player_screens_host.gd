@@ -66,6 +66,8 @@ const BIND_BEFORE_TREE: Array[StringName] = [&"crafting"]
 ## Pages whose _ensure_ui needs no tree (prebuild_step makes their controls a step before adding them).
 const UI_BEFORE_TREE: Array[StringName] = [&"crafting"]
 const WINDOW_MAX_SIZE := Vector2(1180, 780)
+## The map is a sheet to look at, not a list: it may have nearly the whole screen.
+const MAP_MAX_SIZE := Vector2(1480.0, 850.0)
 const SCRIM_ALPHA := 0.45
 ## Tab id of the tab that switches between the Journey and the Realm group.
 const GROUP_SWITCH_TAB := "__group"
@@ -743,6 +745,7 @@ func open_screen(screen_id: StringName) -> bool:
 	for sid: StringName in _screens:
 		(_screens[sid] as Control).visible = (sid == screen_id)
 
+	_win.configure({max_size = MAP_MAX_SIZE if screen_id == &"map" else WINDOW_MAX_SIZE})
 	_restore_page_theme(screen_id)
 	(_screens[screen_id] as Control).call("refresh")
 	_adopt_page(screen_id)
