@@ -49,6 +49,7 @@ func _initialize() -> void:
 	_test_material_bridge_and_captions(bank, prefs)
 	_test_negative_controls(bank)
 	_test_static_hygiene()
+	_test_bus_lock()
 
 	# Clean teardown (0 orphan nodes, 0 leaked temp files)
 	bank.unbridge_all_material_audio()
@@ -581,6 +582,36 @@ func _test_negative_controls(bank: SoundBank) -> void:
 
 
 # ---- 10. Static Hygiene Scan (Zero Raw RNG, Zero Player Singletons, RealmRng Present) ----
+## A bus written while the mixing thread reads it crashes the engine (signal 11 in AudioServer::_mix_step), so the game
+## changes a bus only through SoundBank, which holds the audio lock.
+static func _bus_writes(text: String) -> int:
+	var re := RegEx.create_from_string("AudioServer\\.(add_bus|remove_bus|move_bus|set_bus_name|set_bus_send|set_bus_layout|add_bus_effect|remove_bus_effect|swap_bus_effects|bus_count\\s*=[^=])")
+	var n := 0
+	for line: String in text.split("\n"):
+		n += int(not line.strip_edges().begins_with("#") and re.search(line) != null)
+	return n
+
+
+static func _scan_bus_writes(dir: String, out: PackedStringArray) -> void:
+	for d: String in DirAccess.get_directories_at(dir):
+		if not (d in ["tests", "addons", "tools"]) and not d.begins_with("."):
+			_scan_bus_writes(dir.path_join(d), out)
+	for f: String in DirAccess.get_files_at(dir):
+		if f.ends_with(".gd") and f != "sound_bank.gd" and _bus_writes(FileAccess.get_file_as_string(dir.path_join(f))) > 0:
+			out.append(dir.path_join(f))
+
+
+func _test_bus_lock() -> void:
+	var out := PackedStringArray()
+	_scan_bus_writes("res://", out)
+	_check(out.is_empty(), "buses are changed only through SoundBank, under the audio lock", ", ".join(out))
+	_check(_bus_writes("\tAudioServer.set_bus_send(1, &\"Master\")") == 1 and _bus_writes("\tAudioServer.set_bus_mute(0, true)") == 0, "planted: a bus written past the lock is found")
+	var n := AudioServer.bus_count
+	var i := SoundBank.ensure_bus(&"CtProbe")
+	_check(i == n and AudioServer.get_bus_send(i) == &"Master" and SoundBank.ensure_bus(&"CtProbe") == i and AudioServer.bus_count == n + 1, "ensure_bus makes a bus once")
+	AudioServer.remove_bus(i)
+
+
 func _test_static_hygiene() -> void:
 	var targets := ["res://audio/procedural_foley.gd", "res://audio/sound_bank.gd"]
 	var rng_re := RegEx.new()

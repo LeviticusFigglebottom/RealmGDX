@@ -1225,7 +1225,7 @@ func _apply_submerge_filter() -> void:
 		var lpf := AudioEffectLowPassFilter.new()
 		lpf.cutoff_hz = SUBMERGE_CUTOFF_HZ
 		lpf.resonance = SUBMERGE_RESONANCE
-		AudioServer.add_bus_effect(idx, lpf)
+		SoundBank.add_effect(idx, lpf)
 		_submerge_fx[bus_name] = lpf
 
 
@@ -1237,11 +1237,7 @@ func _clear_submerge_filter() -> void:
 		var idx := AudioServer.get_bus_index(bus_name)
 		if idx == -1:
 			continue
-		var cnt := AudioServer.get_bus_effect_count(idx)
-		for ei in range(cnt - 1, -1, -1):
-			if AudioServer.get_bus_effect(idx, ei) == fx:
-				AudioServer.remove_bus_effect(idx, ei)
-				break
+		SoundBank.remove_effect(idx, fx)
 	_submerge_fx.clear()
 
 

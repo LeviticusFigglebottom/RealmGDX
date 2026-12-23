@@ -159,15 +159,43 @@ func setup(
 # 5-Bus AudioServer Hierarchy & ClientPrefsStore Mixer Binding
 # ==============================================================================
 
+## The one door to a bus: made if it is not there, sent to Master. Returns its index. Under the audio lock: the mixing
+## thread looks a bus's send up by its name, and a send written meanwhile is empty for a moment, which crashed the
+## engine (signal 11 in AudioServer::_mix_step). A bus that is right already is not written at all.
+static func ensure_bus(bus_name: StringName) -> int:
+	var idx := AudioServer.get_bus_index(bus_name)
+	if idx != -1 and (idx == 0 or AudioServer.get_bus_send(idx) == BUS_MASTER):
+		return idx
+	AudioServer.lock()
+	if idx == -1:
+		AudioServer.add_bus()
+		idx = AudioServer.bus_count - 1
+		AudioServer.set_bus_name(idx, bus_name)
+	AudioServer.set_bus_send(idx, BUS_MASTER)
+	AudioServer.unlock()
+	return idx
+
+
+## An effect put on a bus, and taken off it, under the same lock.
+static func add_effect(idx: int, fx: AudioEffect) -> void:
+	AudioServer.lock()
+	AudioServer.add_bus_effect(idx, fx)
+	AudioServer.unlock()
+
+
+static func remove_effect(idx: int, fx: AudioEffect) -> void:
+	AudioServer.lock()
+	for ei in range(AudioServer.get_bus_effect_count(idx) - 1, -1, -1):
+		if AudioServer.get_bus_effect(idx, ei) == fx:
+			AudioServer.remove_bus_effect(idx, ei)
+			break
+	AudioServer.unlock()
+
+
 ## Configures Master -> Music, SFX, Voice, Ambience idempotently (headless-safe).
 func ensure_buses() -> Dictionary:
 	for bus_name: StringName in SUB_BUSES:
-		var idx := AudioServer.get_bus_index(bus_name)
-		if idx == -1:
-			AudioServer.add_bus()
-			idx = AudioServer.bus_count - 1
-			AudioServer.set_bus_name(idx, bus_name)
-		AudioServer.set_bus_send(idx, BUS_MASTER)
+		ensure_bus(bus_name)
 	return bus_status()
 
 

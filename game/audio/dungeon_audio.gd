@@ -80,10 +80,7 @@ func setup(zones: Array, listener: Callable) -> void:
 func _buses() -> void:
 	for bus: String in ["Music", "Ambience", "SFX"]:
 		if AudioServer.get_bus_index(bus) == -1:
-			AudioServer.add_bus()
-			var i := AudioServer.bus_count - 1
-			AudioServer.set_bus_name(i, bus)
-			AudioServer.set_bus_send(i, &"Master")
+			var i := SoundBank.ensure_bus(bus)
 			if bus == "SFX":
 				var rv := AudioEffectReverb.new()
 				rv.room_size = 0.62
@@ -91,7 +88,7 @@ func _buses() -> void:
 				rv.wet = 0.16
 				rv.dry = 1.0
 				rv.spread = 0.8
-				AudioServer.add_bus_effect(i, rv)
+				SoundBank.add_effect(i, rv)
 
 
 func has(name: StringName) -> bool:
