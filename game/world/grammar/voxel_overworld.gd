@@ -39,6 +39,7 @@ var _tree_shadow := {}              # species -> MultiMeshInstance3D (shadows on
 var _shadow_focus: Array[Vector3] = []
 var _shadow_used := {}             # species -> slots written at the last refresh
 var keep_clear: Array = []          # [Vector3(x, z, radius)] circles flora and cover stay out of (vignettes, buildings)
+var keep_lanes: Array = []          # [[Vector2 a, Vector2 b, half width]] lanes flora stays out of (a wild place's way from the road)
 var keep_rects: Array = []          # [Rect2] lots and yards flora and cover stay out of
 var mill_wheel: Node3D = null       # the watermill's wheel (ValleyWorld turns it)
 var fires: Array = []                # open flames: [place, size]
@@ -639,6 +640,13 @@ func _clear_of_keepouts(x: float, z: float, pad: float) -> bool:
 		var r := k.z + pad
 		if dx * dx + dz * dz < r * r:
 			return false
+	for ln: Array in keep_lanes:                      # lane N review: the way from the road to a wild place
+		var a: Vector2 = ln[0]
+		var ab: Vector2 = (ln[1] as Vector2) - a
+		var t := clampf((Vector2(x, z) - a).dot(ab) / maxf(ab.length_squared(), 0.0001), 0.0, 1.0)
+		var rl := float(ln[2]) + pad
+		if (a + ab * t).distance_squared_to(Vector2(x, z)) < rl * rl:
+			return false
 	return true
 
 
@@ -1115,12 +1123,13 @@ func _notification(what: int) -> void:
 
 
 func release_flora_collision() -> void:
-	var croot := get_node_or_null(^"FloraCollision")
-	if croot == null:
-		return
-	for b: Node in croot.get_children():
-		if b is CollisionObject3D:
-			release_shapes(b as CollisionObject3D)
+	for path: NodePath in [^"FloraCollision", ^"FloraWood"]:
+		var croot := get_node_or_null(path)
+		if croot == null:
+			continue
+		for b: Node in croot.get_children():
+			if b is CollisionObject3D:
+				release_shapes(b as CollisionObject3D)
 
 
 static func release_shapes(b: CollisionObject3D) -> void:
@@ -1133,10 +1142,13 @@ static func release_shapes(b: CollisionObject3D) -> void:
 ## between every instance of a variant. No child nodes: the shapes hang on the body's shape owners.
 func _build_flora_collision(buckets: Dictionary) -> void:
 	var shapes := {}                    # "name|k" -> BoxShape3D
-	var bodies := {}                    # "rx|rz" -> StaticBody3D
+	var bodies := {}                    # "rx|rz" -> StaticBody3D; what a shot flies through on another, "rx|rz|open"
 	var croot := Node3D.new()
 	croot.name = "FloraCollision"
 	add_child(croot)
+	var woods := Node3D.new()           # boxes for shots alone, inside the others: apart, so that whoever reads the plants there finds each once
+	woods.name = "FloraWood"
+	add_child(woods)
 	var n := 0
 	for key: String in buckets:
 		var parts := key.split("|")
@@ -1146,19 +1158,23 @@ func _build_flora_collision(buckets: Dictionary) -> void:
 			continue
 		var sc := Bank.TREE_SCALE if vname in Bank.TREES else 1.0
 		var fine := Bank.Fine.on()
-		var bkey := parts[0] + "|" + parts[1]
-		if not bodies.has(bkey):
-			var body := StaticBody3D.new()
-			body.name = "Flora_%s_%s" % [parts[0], parts[1]]
-			body.collision_layer = 1
-			body.collision_mask = 0
-			croot.add_child(body)
-			bodies[bkey] = body
-		var b: StaticBody3D = bodies[bkey]
 		for xf: Transform3D in buckets[key]:
 			var rot := xf.basis.orthonormalized()
 			var qs := xf.basis.x.length() if fine else sc
 			for k in bl.size():
+				var open := Bank.lets_through(bl[k])
+				var wood := not open and (bl[k] as Array).size() > 2
+				var bkey := parts[0] + "|" + parts[1] + ("|open" if open else ("|wood" if wood else ""))
+				if not bodies.has(bkey):
+					var body := StaticBody3D.new()
+					body.name = "Flora_%s_%s%s" % [parts[0], parts[1], "_open" if open else ("_wood" if wood else "")]
+					body.collision_layer = 1
+					body.collision_mask = 0
+					if open:
+						body.set_meta(Bank.SHOTS_PASS, true)
+					(woods if wood else croot).add_child(body)
+					bodies[bkey] = body
+				var b: StaticBody3D = bodies[bkey]
 				var skey := "%s|%d|%.2f" % [vname, k, qs]
 				if not shapes.has(skey):
 					var bs := BoxShape3D.new()
@@ -1167,7 +1183,7 @@ func _build_flora_collision(buckets: Dictionary) -> void:
 				var o := b.create_shape_owner(b)
 				b.shape_owner_add_shape(o, shapes[skey] as BoxShape3D)
 				b.shape_owner_set_transform(o, Transform3D(rot, xf * (bl[k][0] as Vector3)))
-				n += 1
+				n += 0 if wood else 1
 	stats["flora_col_boxes"] = n
 
 
@@ -2382,13 +2398,16 @@ func _mill_plants() -> void:
 			var u := _h2(k, q, 911)
 			var down := 0.6 + 4.6 * _h2(k, q, 913)
 			var at := pa.lerp(pb, u) + side * down
-			if _by_mill_wall(at, 1.2):
+			if _by_mill_wall(at, 1.2) or _by_watering(at, 1.4):
 				continue
 			var over := field.height_at(at.x, at.y) - field.water_level
 			var kind := "rocks" if _h2(k, q, 915) < 0.42 else "ferns"
 			if over < 0.35:
 				kind = "reeds" if _h2(k, q, 915) < 0.7 else "rocks"
 			(kinds[kind] as Array).append(Vector4(at.x, at.y, (0.32 + 0.45 * _h2(k, q, 917)) if kind == "rocks" else 0.8 + 0.5 * _h2(k, q, 917), TAU * _h2(k, q, 919)))
+	for wd: Array in SitePlan.WATERING_DRESS:
+		var wat: Vector2 = wd[1]
+		(kinds[wd[0]] as Array).append(Vector4(wat.x, wat.y, wd[2], TAU * _h2(roundi(wat.x * 10.0), roundi(wat.y * 10.0), 919)))
 	for kd: String in kinds:
 		var list: Array = kinds[kd]
 		var mm := MultiMesh.new()
@@ -2566,8 +2585,29 @@ static func _mill_bank(x: float, z: float) -> bool:
 	return false
 
 
-## The millrace is cut and walled: no beach grows in it (WaterSurface.mesh `bare`).
+## Within `r` of the watering place or the path to it: no bush of the bank grows into it.
+static func _by_watering(p: Vector2, r: float) -> bool:
+	for wp: Array in SitePlan.WATERING:
+		if (wp[0] as Vector2).distance_to(p) < float(wp[1]) + r:
+			return true
+	return false
+
+
+## How trodden the bank is at (x, z), 0..1: bare damp earth on the watering place and the path to it, no turf (WaterSurface.mesh `worn`).
+static func _trodden(x: float, z: float) -> float:
+	if x < -86.0 or x > -72.0 or z < 0.0 or z > 15.0:
+		return 0.0
+	var out := 0.0
+	for wp: Array in SitePlan.WATERING:
+		out = maxf(out, 1.0 - smoothstep(float(wp[1]) + 0.1, float(wp[1]) + 0.9, (wp[0] as Vector2).distance_to(Vector2(x, z))))
+	return out
+
+
+## The millrace is cut and walled, the spit before the falls is stone: no beach grows there (WaterSurface.mesh `bare`). On the spit the
+## shore's turf lay over the flags in soft green patches, round the hero's boots and before the lens.
 static func _mill_channel(x: float, z: float) -> bool:
+	if SitePlan.FALLS_SPIT.distance_squared_to(Vector2(x, z)) < 5.0 * 5.0:
+		return true
 	if x < -101.5 or x > -83.0 or z < 11.0 or z > 36.0:
 		return false
 	var p := Vector2(x, z)
@@ -2627,4 +2667,4 @@ func _water_task(t: int, out: Array) -> void:
 		return 0.25 if z < FALLS_TOP_Z and near_falls else 0.0
 	var skip := func(zc: float, w: float) -> bool:      # the falls' ledges: the curved sheet is drawn over them (_falls_task)
 		return (w > wl + 0.01 and w < UPPER_WATER_Y - 0.01) or (zc < FALLS_FOOT_Z and zc >= FALLS_TOP_Z and w > wl + 0.01)
-	out[t] = WaterSurface.mesh(field, tops, ti * L, tj * L, L, L, _water_flow, churn_at, skip, _mill_channel, _mill_bank)
+	out[t] = WaterSurface.mesh(field, tops, ti * L, tj * L, L, L, _water_flow, churn_at, skip, _mill_channel, _mill_bank, _trodden)

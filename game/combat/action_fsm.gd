@@ -56,8 +56,13 @@ var _queued: Array = []       # [dir, heavy] started during a combo window
 var tuning: Dictionary = {}   # CombatProfiles.resolve() table in use; empty = clip timings (legacy)
 var tuning_key := ""          # "archetype|profile" of the table in use or pending
 var tuning_shared: Dictionary = {}   # profiles.json shared.<profile> (dodge cooldown and stamina, shove, swap)
+## B2 skills (cloud X): how much faster than the table this body draws a bow (WeaponSkills.felt_combat_mods draw_mult,
+## 1.0..1.6; the host sets it for its own player only).
+var draw_speed_mult := 1.0
 var is_npc := false           # NPC actors: third-person table and the telegraph floor
 var telegraph_min := 0.0      # seconds; windups shorter than this are stretched (NPCs only)
+var patient := false          # the wind-up is held as long as the button is down (a throw being aimed)
+var stay := false             # hold the wound-up pose though the button is up (SaddleFight: the foe is not alongside yet)
 var stance_speed := 1.0       # stance attack speed while a table is in use (weapon speed is in the table)
 var dodge_cd := 0.0           # seconds until the next dodge may start
 var _pending_tuning: Array = []      # [table, shared, telegraph] waiting for the next state entry
@@ -137,7 +142,7 @@ func is_ranged_draw() -> bool:
 func draw_amount() -> float:
 	if not is_ranged_draw():
 		return 0.0
-	return clampf(hold / maxf(float(tuning["draw_full_f"]) * FRAME, 0.05), 0.0, 1.0)
+	return clampf(hold * draw_speed_mult / maxf(float(tuning["draw_full_f"]) * FRAME, 0.05), 0.0, 1.0)
 
 
 ## The table's [windup, active, recovery] frames for the swing in progress ({} with no table).
@@ -417,7 +422,7 @@ func tick(dt: float) -> void:
 	if charging:
 		hold += dt
 		# A drawn bow is held as long as the player likes (spec 4.3 E); everything else auto-releases.
-		if hold >= MAX_CHARGE and not is_ranged_draw():
+		if hold >= MAX_CHARGE and not is_ranged_draw() and not patient:
 			release_attack()
 	match state:
 		State.WINDUP, State.ACTIVE, State.RECOVER:
@@ -432,6 +437,8 @@ func tick(dt: float) -> void:
 					var min_hold := _heavy_min_hold()
 					if clip_t >= w - EPS and state_t < min_hold:
 						pass
+					elif stay and clip_t + adv >= w - EPS:
+						clip_t = w
 					else:
 						clip_t = minf(clip_t + adv, w)
 						if clip_t >= w - EPS and state_t >= min_hold:

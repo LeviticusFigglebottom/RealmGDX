@@ -17,14 +17,11 @@ const FILE := "voxel_props"
 static func voxel_m(m: Dictionary) -> float:
 	return float(m.get("voxel_m", S))
 
-static var _doc: Dictionary = {}
 static var _meshes: Dictionary = {}
 
 
 static func doc() -> Dictionary:
-	if _doc.is_empty():
-		_doc = AiData.load_doc(FILE)
-	return _doc
+	return AiData.load_doc(FILE)      # kept there, under its lock: workers ask for it (FineFlora.boxes)
 
 
 static func names() -> Array:
@@ -39,6 +36,21 @@ static func model(model_name: String) -> Dictionary:
 	return (doc().get("models", {}) as Dictionary).get(model_name, {}) as Dictionary
 
 
+## The model's cells, [[x, y, z, material], ...], whichever way it ships: a small one as "voxels", a big one as "runs"
+## along x [x, y, z, material, length]. Whoever needs the cells (mesh, collision) asks here: a reader of "voxels" alone
+## finds nothing in a big model (the stable stood without collision, 12-22).
+static func cells_of(model_name: String) -> Array:
+	var m := model(model_name)
+	if not m.has("runs"):
+		return m.get("voxels", []) as Array
+	var out: Array = (m.get("voxels", []) as Array).duplicate()
+	for r_v: Variant in (m["runs"] as Array):
+		var r := r_v as Array
+		for i in int(r[4]):
+			out.append([int(r[0]) + i, r[1], r[2], r[3]])
+	return out
+
+
 ## Size in metres (x across, y up, z along).
 static func size_m(model_name: String) -> Vector3:
 	var sz: Array = model(model_name).get("size", [0, 0, 0])
@@ -47,7 +59,6 @@ static func size_m(model_name: String) -> Vector3:
 
 static func clear_cache() -> void:
 	_meshes.clear()
-	_doc = {}
 
 
 ## The model's mesh: one surface, RigBake.material(). Null for an unknown name.
@@ -68,9 +79,9 @@ static func mesh(model_name: String) -> ArrayMesh:
 		surfs.append(int(VoxelGear.SURFACES.get(String(mat.get("surface", "MATTE")), 0)))
 	var sz: Array = m.get("size", [1, 1, 1])
 	var o: Array = m.get("origin", [0, 0, 0])
-	var full: ArrayMesh = VoxelGear._volume_mesh(m.get("voxels", []) as Array, Vector3i(int(sz[0]), int(sz[1]), int(sz[2])),
+	var full: ArrayMesh = VoxelGear._volume_mesh(cells_of(model_name), Vector3i(int(sz[0]), int(sz[1]), int(sz[2])),
 			colors, glows, surfs, voxel_m(m), Vector3(float(o[0]), float(o[1]), float(o[2])))
-	var out: ArrayMesh = RigBake.merge([{mesh = full}]) if full != null else null
+	var out: ArrayMesh = RigBake.merge([{mesh = full}]) if is_instance_valid(full) else null
 	_meshes[model_name] = out
 	return out
 
@@ -78,7 +89,7 @@ static func mesh(model_name: String) -> ArrayMesh:
 ## A node drawing one model. Small props cast no shadow (each cascade a caster falls in is a draw call).
 static func make(model_name: String, shadows := false) -> MeshInstance3D:
 	var me := mesh(model_name)
-	if me == null:
+	if not is_instance_valid(me):
 		return null
 	var mi := MeshInstance3D.new()
 	mi.name = "Model_" + model_name

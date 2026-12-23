@@ -1,0 +1,86 @@
+class_name ValleyKeyGate
+extends RefCounted
+## Cloud Z: one press of the interact key, one owner. LivingValley.interact_candidates() is the one list the key
+## and the HUD prompt use, but several systems read the key in their own _unhandled_input (the war band's muster,
+## the siege lines, the sellswords' captain, the muster field, lane N's family, homestead, boats and horses). They
+## run before the valley's own handler (children first) and took the key whenever the player was in their reach,
+## even with something of the valley's nearer and in view (the drill-master at the muster post, the ferry at the
+## boat post, Hilda at the Flagon's dice table: test_z_belorgard_fit FIT6).
+##
+## A system that reads the key itself asks `yields(host, my_distance_m)` first: true when the valley's own pick
+## (what its interact key would use now) is nearer to the player than this system's thing, so the press and the
+## prompt go to the valley. The pick is worked out once per frame and shared (it is the whole candidate list).
+## MULTIPLAYER_READY: the host's local player only, as every caller already is.
+
+const META := &"z_key_gate_pick"
+
+## Tests only (test_z_belorgard_fit FIT7, the planted fault): true turns the gate off, as before cloud Z.
+static var planted_off := false
+
+
+## The valley's pick this frame ({} when nothing), cached on the host for the frame.
+static func valley_pick(host: Object) -> Dictionary:
+	if host == null or not is_instance_valid(host) or not host.has_method(&"interact_target"):
+		return {}
+	var frame := Engine.get_process_frames()
+	var a: Node3D = host.get(&"player_actor") as Node3D
+	var at: Vector3 = a.global_position if a != null else Vector3.ZERO
+	var yaw: float = float(a.get(&"face_yaw")) if a != null else 0.0
+	var c: Variant = host.get_meta(META, null) if host.has_meta(META) else null
+	if c is Array and int((c as Array)[0]) == frame and (c as Array)[2] == at and float((c as Array)[3]) == yaw:
+		return (c as Array)[1]
+	var t: Dictionary = host.call(&"interact_target")
+	host.set_meta(META, [frame, t, at, yaw])
+	return t
+
+
+## The flat distance from the host's player to the valley's pick (INF when there is none).
+static func pick_distance(host: Object) -> float:
+	var t := valley_pick(host)
+	if t.is_empty() or float(t.get("bias_deg", 0.0)) <= -InteractPick.PRIORITY_DEG:
+		return INF     # nothing, or a last resort (a drink where one wades, a shut stall): whatever else answers goes first
+	var a: Node3D = host.get(&"player_actor") as Node3D
+	if a == null or not (t.get("pos", null) is Vector3):
+		return INF
+	var p: Vector3 = t["pos"]
+	return Vector2(a.global_position.x - p.x, a.global_position.z - p.z).length()
+
+
+## True when the valley's own pick is nearer than `my_distance_m`: leave the key and the prompt to it.
+## `system` is the asker's name for the first hour's pacing (ValleyFirstHour.may_meet): while a new system may not come
+## up yet it yields too. Ask only when the player is in reach of it: not yielding is what counts as having met it.
+static func yields(host: Object, my_distance_m: float, system := "") -> bool:
+	if planted_off:
+		return false
+	if pick_distance(host) < my_distance_m:
+		return true
+	var fh := (host as Node).get_node_or_null(ValleyFirstHour.NODE_NAME) as ValleyFirstHour if host is Node else null
+	if fh == null or system == "":
+		return false
+	if not fh.may_meet(system):
+		return true
+	fh.meet(system)
+	return false
+
+
+# ------------------------------------------------------------------ the words of the systems that read the key
+
+## The one way those systems put their words on the HUD, called every frame from their own look (QA audit 2 #13: they
+## used to look five times a second, so for a few frames E acted under no words, or the words of the spot just left
+## stood over nothing). `txt` is what the key would do now ("" for nothing), `last` the words this system put up last,
+## `owned` whether they are still its own. Returns the new `owned`. Words another system has put up meanwhile are left
+## alone, and nothing is drawn again while nothing changed.
+static func put_words(host: Object, txt: String, last: String, owned: bool) -> bool:
+	var h: Variant = host.get(&"hud") if host != null else null
+	if h == null or not is_instance_valid(h) or not (h as Object).has_method(&"show_prompt"):
+		return owned
+	var o := h as Object
+	var up := String(o.call(&"prompt_text")) if o.has_method(&"prompt_text") else ""
+	var manual := bool(o.call(&"prompt_is_manual")) if o.has_method(&"prompt_is_manual") else owned
+	if txt != "":
+		if up != txt or not manual:
+			o.call(&"show_prompt", txt)
+		return true
+	if owned and manual and (up == last or up == ""):
+		o.call(&"clear_prompt")
+	return false

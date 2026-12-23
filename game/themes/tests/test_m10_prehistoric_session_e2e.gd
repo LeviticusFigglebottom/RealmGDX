@@ -10,7 +10,7 @@ extends SceneTree
 
 const _ValleySession := preload("res://scenes/valley/valley_session.gd")
 const _Rig := preload("res://scenes/valley/tests/valley_magic_rig.gd")
-const STUB_DIR := "res://themes/tests/fixtures/prehistoric"
+const STUB_DIR := "themes/prehistoric"   # the shipped theme folder data/themes/prehistoric (DataRoot-relative)
 
 var _checks := 0
 var _fails := 0

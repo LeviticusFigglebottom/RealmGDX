@@ -38,6 +38,9 @@ var _chronicle_ready: bool = false
 var _chronicle_threads: int = 0
 var _schema_cache: Dictionary = {}
 var _schema_cache_path: String = ""
+## Called before anything of this session is read for a save: whoever holds a change half made (hours passing behind a
+## card, ValleyPassage) finishes it here, so no file holds half of it.
+var before_save: Callable = Callable()
 var _biome_ids_cache: Array[String] = []
 
 
@@ -90,8 +93,8 @@ func create_world(
 	var sets := {}
 	for k in overrides.keys():
 		var ks := String(k)
-		var v: Variant = overrides[k]
 		var ktype := String((knobs_meta.get(ks, {}) as Dictionary).get("type", ""))
+		var v: Variant = DataPacks.chronicle_value(knobs_meta.get(ks, {}) as Dictionary, overrides[k])   # B8: pack biomes stay GDScript-side
 		if v is bool:
 			sets[ks] = "true" if v else "false"
 		elif ktype == "int" and v is float:
@@ -158,7 +161,7 @@ func _load_schema_for_validation(schema_path_override: String = "") -> Dictionar
 		if bd != null:
 			bfiles = bd.get_files()
 	elif DirAccess.dir_exists_absolute(bdir):
-		bfiles = DirAccess.get_files_at(bdir)
+		bfiles = DataPacks.files_at(bdir)   # B8: a data pack's biome files count (DataPacks.chronicle_value keeps them off the Chronicle)
 	for fn: String in bfiles:
 		if fn.ends_with(".json") and not fn.begins_with("_"):
 			biomes.append(fn.trim_suffix(".json"))
@@ -610,6 +613,15 @@ func _snapshot_subsystems() -> Dictionary:
 	return snaps
 
 
+## Every registered subsystem's save state as it stands (a caller's rollback point; restore_subsystems puts it back).
+func snapshot_subsystems() -> Dictionary:
+	return _snapshot_subsystems()
+
+
+func restore_subsystems(snaps: Dictionary) -> void:
+	_restore_subsystems(snaps)
+
+
 func _restore_subsystems(snaps: Dictionary) -> void:
 	for sub_name: String in _subsystem_order:
 		if not snaps.has(sub_name):
@@ -722,6 +734,7 @@ func _apply_subsystem_chunks(env: Dictionary) -> Dictionary:
 ## `format`: 3 = native Format-3 TLV envelope (default); 2 = Format-2 Chronicle bridge.
 func save_to_file(path: String, opts: Dictionary = {}) -> Dictionary:
 	AutosaveManager.settle_all()                # P1 perf: a save still being written behind play comes first
+	_settle_for_save()
 	var fmt := int(opts.get("format", SaveGame.FORMAT_VERSION))
 	if fmt != SaveGame.FORMAT_VERSION and fmt != SaveGame.LEGACY_FORMAT_V2:
 		return {"ok": false, "code": "format_unknown", "error": "unsupported save format %d" % fmt}
@@ -730,9 +743,15 @@ func save_to_file(path: String, opts: Dictionary = {}) -> Dictionary:
 	return write_taken(path, take_for_save(ProjectSettings.globalize_path(path) + ".chron" + SaveGame.TMP_SUFFIX, opts), opts)
 
 
+func _settle_for_save() -> void:
+	if before_save.is_valid():
+		before_save.call()
+
+
 ## P1 perf: a save in two parts. take_for_save reads this session whole, on the main thread, between ticks; what it
 ## returns is a copy (with `own`), so write_taken can make and write the file on a worker while play goes on.
 func take_for_save(chron_tmp: String, opts: Dictionary = {}, own: bool = false) -> Dictionary:
+	_settle_for_save()
 	RealmRng.hold_encoding = own                # their JSON-safe forms too are made by whoever writes it
 	var plan := _collect_game_plan()
 	RealmRng.hold_encoding = false
@@ -770,7 +789,11 @@ func take_for_save(chron_tmp: String, opts: Dictionary = {}, own: bool = false) 
 static func write_taken(path: String, taken: Dictionary, opts: Dictionary = {}) -> Dictionary:
 	if not bool(taken["ok"]):
 		return taken
-	var game_chunks := encode_game_plan(taken["plan"])
+	var game_chunks: Array = []
+	var plan: Array = taken["plan"]
+	taken.erase("plan")                         # hundreds of megabytes in a long journey: each part goes once it is in words
+	while not plan.is_empty():
+		game_chunks.append_array(encode_game_plan([plan.pop_front()]))
 	var header: Dictionary = taken["header"]
 	if opts.has("save_serial"):
 		header["save_serial"] = int(opts["save_serial"])
@@ -792,13 +815,19 @@ static func write_taken(path: String, taken: Dictionary, opts: Dictionary = {}) 
 ## Transactional: on ANY failure (I/O, CRC, Chronicle, PLYR/NoticeFeed, or subsystem error), an
 ## already-booted GameSession is left completely untouched.
 func load_from_file(path: String, opts: Dictionary = {}) -> Dictionary:
+	var res := _load_from_file(path, opts)
+	SaveGame.forget_read()                      # the decoded file has done its work
+	return res
+
+
+func _load_from_file(path: String, opts: Dictionary = {}) -> Dictionary:
 	AutosaveManager.settle_all()
 	var sp := String(opts.get("schema_path", DataRoot.schema_path()))
 	var bak := String(opts.get("backup_path", ""))
 	var use_chronicle := bool(opts.get("load_chronicle", chronicle != null))
 
 	# 1. Read & validate RLMSAVE envelope (with .bak recovery) before touching any live state
-	var rec := SaveGame.load_file_with_recovery(path, bak)
+	var rec := SaveGame.load_file_with_recovery(path, bak, {}, true)
 	if not bool(rec["ok"]):
 		return rec
 	var env: Dictionary = rec["envelope"]

@@ -342,10 +342,12 @@ func _show(resp: Dictionary, opening: bool) -> Dictionary:
 	if opening:
 		_own_tic(out)
 	out = _decorate(out, opening)
+	out = SiteAfterLive.talk_decorate(self, out, opening)   # cloud DB life after: the town's news of a changed site
 	last_response = out
 	history.append(out)
 	var who := int(out.get("npc", 0))
 	if who != 0:
+		SaidGestures.fit(out.get("lines", []), who, _speaker_rig(who))
 		var st := _store()
 		var feeling := int((st.call(&"person", who) as Dictionary).get("mood", 0)) if st != null and st.has_method(&"person") else 0
 		play_lines(_speaker_rig(who), who, out.get("lines", []), feeling, _player_body())
@@ -374,7 +376,15 @@ func _own_tic(resp: Dictionary) -> void:
 			continue
 		var c: Dictionary = Ctx.build(st, npc, pid, svc.call(&"memory", pid), svc.call(&"overrides_for", pid))
 		var seed: int = svc.call(&"_seed", npc, "tic")
-		var own: String = svc.get(&"grammar").call(&"realise", "quirk.tic", c, seed, {"transforms": false, "conditioned_only": true})
+		var rig := _speaker_rig(npc)
+		var own := ""
+		for i in 8:                      # one whose gesture this body can do now, sitting or with a hoe in the hand
+			own = svc.get(&"grammar").call(&"realise", "quirk.tic", c, seed + i * 7919, {"transforms": false, "conditioned_only": true})
+			if SaidGestures.can(rig, own):
+				break
+		if not SaidGestures.can(rig, own):       # what he says of it himself
+			var told: String = svc.get(&"grammar").call(&"realise", "quirk.self", c, seed, {"transforms": false, "conditioned_only": true})
+			own = told if told.strip_edges() != "" else own
 		if own.strip_edges() != "":
 			l["text"] = own
 			l["quirk"] = true

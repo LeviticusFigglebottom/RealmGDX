@@ -23,6 +23,7 @@ const AIM_DEG := 30.0
 const STEPS := 8                  # points filled in between two frames: at 40 m/s the Tip moves 0.6 m a frame
 
 var _only := ""          # one archetype: its row is printed and put into the file, the rest is left as it is
+var _items := PackedStringArray()   # items=<weapon ids>: their own models and numbers, printed only
 var _out := "res://../docs/combat-profiles/measured_reach.json"
 
 
@@ -30,6 +31,8 @@ func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("out="):
 			_out = a.substr(4)
+		elif a.begins_with("items="):
+			_items = a.substr(6).split(",")
 		elif a.begins_with("only="):
 			_only = a.substr(5)
 	_run.call_deferred()
@@ -50,7 +53,10 @@ func _run() -> void:
 	await _frames(20)
 	var lo := WeaponLoadoutController.new(0)
 	var rows := {}
-	for arch: String in WeaponKit.list_archetypes() + ([WeaponLoadoutController.UNARMED] as Array[String]):
+	var names: Array[String] = WeaponKit.list_archetypes() + ([WeaponLoadoutController.UNARMED] as Array[String])
+	if not _items.is_empty():
+		names.assign(Array(_items))
+	for arch: String in names:
 		if _only != "" and arch != _only:
 			continue
 		lo.equip_slot(1, arch, "steel", "")
@@ -64,7 +70,17 @@ func _run() -> void:
 		var w := lo.build_active_weapon_node()
 		a.rig.hold(&"weapon_r", w)
 		a.weapon = w
-		CombatProfiles.bind(a.fsm, arch, &"tp")
+		if not _items.is_empty():
+			var ld := lo.get_active_loadout()
+			w = WeaponMeshFactory.build_item(WeaponMeshFactory.model_of(arch, String(ld["archetype"])), String(ld["archetype"]), "steel")
+			a.rig.hold(&"weapon_r", w)
+			a.weapon = w
+			var key := "%s:%s" % [ld["archetype"], arch]
+			CombatProfiles.bind(a.fsm, key, &"tp")
+			var p := CombatProfiles.resolve(key, "tp")
+			print("%s as %s; the table says reach %s, thrust %s" % [arch, ld["archetype"], p.get("reach_m"), p.get("thrust_reach_m")])
+		else:
+			CombatProfiles.bind(a.fsm, arch, &"tp")
 		await _frames(30)
 		var tip := func() -> Vector3: return a.weapon_segment()[1]      # a weapon's Tip, or the fist
 		var row := {"family_rig": String(fam), "stance": String(mv.get("stance_id", "")), "tip_len_m": snappedf((w.get_node("Tip") as Node3D).position.length() if w != null else 0.12, 0.001),
@@ -141,6 +157,9 @@ func _run() -> void:
 			row["swings"] = {}
 		for k: String in row["swings"]:
 			print("    %-16s %s" % [k, str(row["swings"][k])])
+	if not _items.is_empty():
+		quit(0)
+		return
 	if _only != "":
 		var doc: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_out))
 		(doc["archetypes"] as Dictionary)[_only] = rows[_only]

@@ -12,6 +12,7 @@ const S := 1.0 / 16.0
 const PEN_STRUCTURES: Array[String] = ["tavern_hall"]
 const Kit := preload("res://world/grammar/voxel_mesh_kit.gd")
 const Fine := preload("res://world/nature/fine_flora.gd")
+const FineMesh := preload("res://world/nature/fine_mesh.gd")
 
 var pal: VoxelPalette
 var _cache := {}
@@ -37,6 +38,7 @@ class Pen:
 	var cz: int
 	var gy := 8                 # ground level inside the volume (first air voxel); below it is footing
 	var lights: Array = []
+	var poles: Array = []               # [group, from, to, radius, radius]: pole()
 	var flames: Array = []              # {pos, size}: an open fire (VoxelOverworld._build_fires)
 	var hooks: Array = []
 	var sd := 0
@@ -135,6 +137,11 @@ class Pen:
 					for dz in thick:
 						set_v(group, int(round(p.x)) + dx, int(round(p.y)) + dy, int(round(p.z)) + dz)
 
+	## A straight round pole from `a` to `b` (prop coords, y from the ground), `ra` and `rb` thick at its ends: a shaft, a haft.
+	## A sloped beam of voxels is a stair. It is drawn with the prop's own surface (_finish) and stands in its collision.
+	func pole(group: StringName, a: Vector3, b: Vector3, ra: float, rb: float) -> void:
+		poles.append([group, a, b, ra, rb])
+
 	## Footing: extend whatever stands on the ground plane down into the terrain, so nothing floats on a step.
 	func footing() -> void:
 		for z in size.z:
@@ -174,7 +181,7 @@ class Pen:
 ## fewer vertices, which a town pays for once a building in memory and again in every shadow pass. Sway and glow
 ## faces are emitted voxel by voxel as before. On by default (see merged_on); REALM_NO_MERGED_MESH=1,
 ## or a native library without the merged mesher, keeps one quad a voxel face.
-static var _merged := -1
+static var _merged := -1      # op_lint: static ok, a number, the same whoever writes it
 
 
 static func merged_on() -> bool:
@@ -243,8 +250,47 @@ func _finish(p: Pen, _with_collision := true) -> Dictionary:
 	if faces is PackedVector3Array:
 		col = faces
 	solid_slices(p.vol, off, col)
+	if not p.poles.is_empty():
+		_add_poles(p, mesh, col)
 	return {"mesh": mesh, "col": col, "size": Vector3(p.size) * S, "lights": _lights_at(p, off), "hooks": p.hooks, "vol": p.vol,
 		"gy": p.gy, "flames": p.flames.map(func(f: Dictionary) -> Dictionary: return {"pos": (f["pos"] as Vector3) + off, "size": f["size"]})}
+
+
+## The pen's poles as one more surface of the mesh (whoever merges props merges it with the rest), and as faces of its collision.
+func _add_poles(p: Pen, mesh: ArrayMesh, col: PackedVector3Array) -> void:
+	var fm := FineMesh.new()
+	fm.sd = p.sd
+	for i in p.poles.size():
+		var q: Array = p.poles[i]
+		var group: StringName = q[0]
+		var cols: Array = []
+		for id: int in pal.groups[group]:
+			cols.append(pal._entries[id][0])
+		fm.set_groups({String(group): cols})
+		fm.stream(i)
+		var a: Vector3 = q[1]
+		var b: Vector3 = q[2]
+		var ra: float = q[3]
+		var rb: float = q[4]
+		var d := (b - a).normalized()
+		var side := d.cross(Vector3.UP if absf(d.y) < 0.9 else Vector3.RIGHT).normalized()
+		for s in 6:
+			var u0 := side.rotated(d, TAU * (float(s) - 0.5) / 6.0)
+			var u1 := side.rotated(d, TAU * (float(s) + 0.5) / 6.0)
+			var out := (u0 + u1).normalized()
+			var cc := fm.col(String(group), VoxelVolume.hash3(s, i, p.sd + 3))
+			var m2 := Vector2(a.x + b.x, a.z + b.z) * 0.5 * S
+			fm.tri((a + u0 * ra) * S, (b + u0 * rb) * S, (a + u1 * ra) * S, out, cc, cc, cc, Vector3.ZERO, FineMesh.WOOD, m2)
+			fm.tri((a + u1 * ra) * S, (b + u0 * rb) * S, (b + u1 * rb) * S, out, cc, cc, cc, Vector3.ZERO, FineMesh.WOOD, m2)
+			fm.tri(a * S, (a + u0 * ra) * S, (a + u1 * ra) * S, -d, cc, cc, cc, Vector3.ZERO, FineMesh.WOOD, m2)
+			fm.tri(b * S, (b + u0 * rb) * S, (b + u1 * rb) * S, d, cc, cc, cc, Vector3.ZERO, FineMesh.WOOD, m2)
+	var arr: Array = fm.result()["arrays"]
+	var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	for k: int in (arr[Mesh.ARRAY_INDEX] as PackedInt32Array):
+		col.append(v[k])
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	if mesh.get_surface_count() > 1:
+		mesh.surface_set_name(mesh.get_surface_count() - 1, mesh.surface_get_name(0))
 
 
 ## Pen lights are written in volume voxels; a prefab's are in metres from its origin.
@@ -801,13 +847,14 @@ func _campfire(sd: int) -> Dictionary:
 	return _finish(p)
 
 
+## A spoked wheel that rolls along X, as every cart here is drawn. (They stood across their carts, through the beds.)
 func _wheel(p: Pen, x: int, y: int, z: int, rad: int) -> void:
 	for dy in range(-rad, rad + 1):
-		for dz in range(-rad, rad + 1):
-			var d := sqrt(float(dy * dy + dz * dz))
-			if d <= float(rad) + 0.3 and (d >= float(rad) - 1.2 or absi(dy) <= 0 or absi(dz) <= 0 or absi(absi(dy) - absi(dz)) <= 0):
-				p.set_v(&"oak" if d >= float(rad) - 1.2 else &"plank", x, y + dy, z + dz)
-	p.box(&"iron", x, y - 1, z - 1, x, y + 1, z + 1)
+		for dx in range(-rad, rad + 1):
+			var d := sqrt(float(dy * dy + dx * dx))
+			if d <= float(rad) + 0.3 and (d >= float(rad) - 1.2 or dy == 0 or dx == 0 or absi(dy) == absi(dx)):
+				p.set_v(&"oak" if d >= float(rad) - 1.2 else &"plank", x + dx, y + dy, z)
+	p.box(&"iron", x - 1, y - 1, z, x + 1, y + 1, z)
 
 
 ## Covered trade wagon, tether post, trough, brazier, crates: a carter's stop.
@@ -1081,8 +1128,9 @@ func _hay_rick(sd: int) -> Dictionary:
 	_wheel(p, 24, 8, -12, 8)
 	_wheel(p, 24, 8, 12, 8)
 	p.box(&"oak", 24, 8, -11, 24, 8, 11)
-	p.beam(&"oak", Vector3(50, 10, -4), Vector3(62, 0, -4), 2)
-	p.beam(&"oak", Vector3(50, 10, 3), Vector3(62, 0, 3), 2)
+	p.pole(&"oak", Vector3(40, 13.5, -11.7), Vector3(68, 0.9, -8), 1.3, 0.9)
+	p.pole(&"oak", Vector3(40, 13.5, 11.7), Vector3(68, 0.9, 8), 1.3, 0.9)
+	p.pole(&"oak", Vector3(65, 2.3, -9.8), Vector3(65, 2.3, 9.8), 0.7, 0.7)
 	p.dome(&"hay", 34, 0, 12, 8, 9.0)
 	p.beam(&"wood", Vector3(-4, 0, 22), Vector3(-10, 30, 12))
 	p.hook("work_station:farmhand", 0, 26)
@@ -1518,8 +1566,10 @@ func _handcart(sd: int) -> Dictionary:
 	_wheel(p, -4, 8, -12, 8)
 	_wheel(p, -4, 8, 12, 8)
 	p.box(&"oak", -4, 8, -11, -4, 8, 11)
-	p.beam(&"oak", Vector3(14, 10, -8), Vector3(34, 2, -8), 1)
-	p.beam(&"oak", Vector3(14, 10, 8), Vector3(34, 2, 8), 1)
+	# Two shafts bolted to the bed's sides, resting on the ground, and the bar to pull by.
+	p.pole(&"oak", Vector3(7, 12.5, -11.6), Vector3(35, 0.8, -8), 1.2, 0.8)
+	p.pole(&"oak", Vector3(7, 12.5, 11.6), Vector3(35, 0.8, 8), 1.2, 0.8)
+	p.pole(&"oak", Vector3(32, 2.1, -9.8), Vector3(32, 2.1, 9.8), 0.7, 0.7)
 	p.box(&"oak", 12, 0, -1, 13, 8, 0)
 	p.fill(p.one(&"canvas", 0), -16, 11, -6, -8, 16, 0)
 	p.fill(p.one(&"canvas", 1), -15, 11, 2, -7, 15, 7)
@@ -2620,8 +2670,10 @@ func _tavern_frame(p: Pen, y0: int, y1: int, upper := false) -> void:
 		p.box(&"oak", -96, ry, fz1, 95, ry + 1, fz1)
 		p.box(&"oak", -96, ry, -72, -96, ry + 1, fz1)
 		p.box(&"oak", 95, ry, -72, 95, ry + 1, fz1)
+	# The front is braced in its two corner bays: in the others the braces ran across the door's head and over the windows.
+	for sg: int in [-1, 1]:
+		p.beam(&"oak", Vector3(93 * sg, mid + 2, fz1), Vector3(75 * sg, y1, fz1), 2)
 	for x2 in range(-96, 72, 48):
-		p.beam(&"oak", Vector3(x2 + 3, mid + 2, fz1), Vector3(x2 + 22, y1, fz1), 2)
 		p.beam(&"oak", Vector3(x2 + 3, mid + 2, -72), Vector3(x2 + 22, y1, -72), 2)
 	if upper:
 		# Jetty: joist ends and a bressumer under the overhang.
@@ -2726,8 +2778,8 @@ func _hay_wagon(sd: int) -> Dictionary:
 		for x in range(wx + 2 + k * 2, wx + 51 - k * 2):
 			var zr := int(r + p.r(x + k * 61) * 2.0)
 			p.fill(p.one(&"hay", (x / 3 + k) % 4), x, y, -mini(zr, 13), x, y + 3, mini(zr, 13))
-	p.beam(&"oak", Vector3(wx + 52, 12, -5), Vector3(wx + 76, 1, -5), 1)
-	p.beam(&"oak", Vector3(wx + 52, 12, 5), Vector3(wx + 76, 1, 5), 1)
+	p.pole(&"oak", Vector3(wx + 46, 11.2, -6), Vector3(wx + 77, 0.9, -5), 1.3, 0.9)
+	p.pole(&"oak", Vector3(wx + 46, 11.2, 6), Vector3(wx + 77, 0.9, 5), 1.3, 0.9)
 	# The fork, left standing in the load: tines down in the hay, only the shaft and its grip to be seen.
 	p.beam(&"oak", Vector3(wx + 20, 38, 2), Vector3(wx + 16, 54, 3), 2)
 	return _finish(p)

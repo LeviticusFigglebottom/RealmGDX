@@ -1,0 +1,250 @@
+class_name DelveLive
+extends RefCounted
+## The delve settings in the living valley (docs/cloud/db/DIFFICULTY.md, REACH.md "## Difficulty"): the few calls the
+## valley makes, each one line at its hook, so the logic stays here.
+##   profile_for_world(world)       ValleySiteDungeons.prefetch: the journey's setting and the players going down
+##   mouth_line(lv, entrance)       LivingValley.interact_prompt: the reading under "[E] Go down into ..." at a mouth
+##   on_level(lv)                   LivingValley._site_level_visited: the setting's supplies on a level reached first
+##   fall_story(lv, valley_plan)    LivingValley._wake_from_defeat: a fall below becomes the place's story ({} above)
+##   after_fall(lv, done)           ... then: out by the mouth, the toast, the fall recorded over the bus
+##   seed_rumours(session, slot, settlement_id)  SettlementTalk._news: the town tells how dangerous its dungeon is
+## Everything reads the journey's overrides (JourneyKnobs.overrides_of): the knob absent, the default setting.
+
+const _JK := preload("res://core/journey_knobs.gd")
+const _VD := preload("res://scenes/valley/valley_defeat.gd")
+
+
+## The journey's delve profile with `players`: the player slots of the session (they go down together), 1..4.
+static func profile_for_world(world: Object) -> Dictionary:
+	var session: Variant = world.get(&"session") if world != null else null
+	var p := setting_of(session as Object if session is Object else null)
+	p["players"] = players_of(session as Object if session is Object else null)
+	return p
+
+
+## The journey's delve profile (its overrides, else its saved journey record: a Continued journey keeps it).
+static func setting_of(session: Object) -> Dictionary:
+	var ov := _JK.overrides_of(session) if session != null else {}
+	var j: Variant = session.get(&"journey") if session != null else null
+	return DelveSettings.profile(DelveSettings.id_of_session(ov, j))
+
+
+static func players_of(session: Object) -> int:
+	var gs: Variant = session.get(&"game_session") if session != null else null
+	if gs is Object and (gs as Object).has_method(&"active_slot_ids"):
+		return clampi(((gs as Object).call(&"active_slot_ids") as Array).size(), 1, 4)
+	return 1
+
+
+## The best weapon skill level of `slot` (0 when unknown).
+static func skill_of(session: Object, slot: int) -> int:
+	var pw: Variant = session.get(&"progression") if session != null else null
+	var ws: Variant = (pw as Object).get(&"weapon_skills") if pw is Object else null
+	if not (ws is Object) or not (ws as Object).has_method(&"get_all_skills"):
+		return 0
+	var best := 0
+	var all: Variant = (ws as Object).call(&"get_all_skills", slot)
+	if all is Dictionary:
+		for f: Variant in (all as Dictionary).values():
+			if f is Dictionary:
+				best = maxi(best, int((f as Dictionary).get("level", 0)))
+	return best
+
+
+## The reading of the dungeon behind `e` (a RegionDesign entrance) for the player of `lv`: {} when it has no plan.
+static func reading_at(lv: Node, e: Dictionary) -> Dictionary:
+	var world: Variant = lv.get(&"world") if lv != null else null
+	if not (world is Object):
+		return {}
+	var sd: Variant = (world as Object).get(&"site_dungeons")
+	if not (sd is ValleySiteDungeons):
+		sd = ValleySiteDungeons.new(world as Node3D)   # the roster reader alone (nothing is built or mounted)
+	var site := (sd as ValleySiteDungeons).site_for_slot(int(e.get("slot", 0)))
+	if site.is_empty():
+		return {}
+	var session: Object = lv.get(&"session")
+	var prof := profile_for_world(world as Object)
+	return DelveDanger.reading(site.plan, prof, int(prof.players), skill_of(session, int(lv.get(&"local_slot"))), SettlementEntrances.site_name(e))
+
+
+## The line under the mouth's prompt ("" when the mouth has no planned dungeon).
+static func mouth_line(lv: Node, e: Dictionary) -> String:
+	var r := reading_at(lv, e)
+	return "\n" + String(r.line) if not r.is_empty() and String(r.get("line", "")) != "" else ""
+
+
+# ------------------------------------------------------------------ supplies
+
+## The things the setting leaves on `level` of a place of `levels` levels: [[thing, count], ...].
+static func cache_of(profile: Dictionary, level: int, levels: int) -> Array:
+	var sup: Dictionary = profile.get("supplies", {})
+	var out: Array = []
+	for row: Variant in sup.get("per_level", []):
+		out.append((row as Array).duplicate())
+	if level == levels - 1:
+		for row: Variant in sup.get("deepest", []):
+			out.append((row as Array).duplicate())
+	return out
+
+
+## The level the player of `lv` has just reached: the first time (over the bus, once a level per player) the setting's
+## supplies there go into his pack (PlayerGear.take_new: the one ItemLedger, as a chest's things do) and are told.
+## Returns {ok, first, names}.
+static func on_level(lv: Node) -> Dictionary:
+	var slot := int(lv.call(&"site_dungeon_slot_here"))
+	var world: Object = lv.get(&"world")
+	var session: Object = lv.get(&"session")
+	if slot < 0 or world == null or session == null:
+		return {"ok": false}
+	var st: Dictionary = (world.get(&"site_dungeons") as ValleySiteDungeons).state(slot)
+	if st.is_empty():
+		return {"ok": false}
+	var level := int(st.level)
+	var levels := (st.plan.levels as Array).size()
+	var cache := cache_of(profile_for_world(world), level, levels)
+	if cache.is_empty():
+		return {"ok": true, "first": false, "names": []}
+	var ps := int(lv.get(&"local_slot"))
+	var sent: Dictionary = session.call(&"submit_sim_command", ps, &"site_dungeon_progress", {site_id = String(st.site_id), action = "delve_supply", arg = level})
+	var res: Dictionary = sent.get("result", sent)
+	if not bool(res.get("first", false)):
+		return {"ok": bool(res.get("ok", false)), "first": false, "names": []}
+	var names := grant(session, ps, cache, "%s|L%d" % [String(st.site_id), level])
+	var hud: Variant = lv.get(&"hud")
+	if hud is Object and not names.is_empty():
+		var key := "supplies_deepest" if level == levels - 1 and level > 0 and (profile_for_world(world).supplies.get("per_level", []) as Array).is_empty() else "supplies"
+		(hud as Object).call(&"show_toast", DelveSettings.fill(String(DelveSettings.text().get(key, "{items}")), {items = ", ".join(names)}))
+	return {"ok": true, "first": true, "names": names}
+
+
+## Makes the things of `cache` for `slot` and puts them in his pack. Returns their names ("2 x Roll of bandages").
+static func grant(session: Object, slot: int, cache: Array, key: String) -> Array[String]:
+	var names: Array[String] = []
+	var gear := PlayerGear.of(session, slot)
+	var m9: Variant = session.get(&"m9_world")
+	var led: Variant = (m9 as Object).get(&"item_ledger") if m9 is Object else null
+	if gear == null or not (led is ItemLedger) or not (session is ValleySession):
+		return names
+	var who := RealmRng.hash_string(key) & 0x7FFFFFFFFFFF
+	var ctx := GearMaker.context(session as ValleySession, who, "poor")
+	var salt := 0
+	for row: Array in cache:
+		var got := 0
+		var title := ""
+		for k in int(row[1]):
+			salt += 1
+			var c := ctx.duplicate()
+			c["salt"] = salt
+			var it := GearMaker.make((led as ItemLedger).data, String(row[0]), c, {})
+			if it == null:
+				continue
+			it.owner_of_record = 0
+			if bool(gear.take_new(it, false).get("ok", false)):
+				got += 1
+				title = GearCatalog.title(it)
+		if got > 0:
+			names.append(title if got == 1 else "%d x %s" % [got, title])
+	return names
+
+
+# ------------------------------------------------------------------ falling below
+
+## The story of a fall in the site level the player of `lv` stands in, merged into the valley's plan `vp`
+## (ValleyDefeat.resolve's): {} when he is not in a site level (the valley's own defeat stands).
+static func fall_story(lv: Node, vp: Dictionary) -> Dictionary:
+	var slot := int(lv.call(&"site_dungeon_slot_here"))
+	if slot < 0:
+		return {}
+	var world: Object = lv.get(&"world")
+	var session: Object = lv.get(&"session")
+	var st: Dictionary = (world.get(&"site_dungeons") as ValleySiteDungeons).state(slot)
+	if st.is_empty():
+		return {}
+	var ps := int(lv.get(&"local_slot"))
+	var companion := ""
+	var pw: Variant = session.get(&"progression")
+	var cp: Variant = (pw as Object).get(&"companion_party") if pw is Object else null
+	if cp is CompanionParty and (cp as CompanionParty).has_slot(ps):
+		for m: Dictionary in (cp as CompanionParty).get_party(ps):
+			if String(m.get("name", "")) != "":
+				companion = String(m["name"])
+				break
+	var surf: Variant = session.get(&"surfaces")
+	var coin := int((surf as Object).call(&"coin_of", ps)) if surf is Object and (surf as Object).has_method(&"coin_of") else 0   # theme-lint: ok (the purse's method name)
+	var bound := SettlementEntrances.bound_for(lv)
+	var site := String(bound.get("site", ""))
+	if site == "":
+		site = SiteDungeonStory.title_name(st.plan, st.near)
+	var near := String(bound.get("near", (st.near as Dictionary).get("name", "")))
+	var fall := DelveDefeat.resolve(profile_for_world(world), st.plan, {
+		enabled = _VD.enabled_outcomes(_JK.overrides_of(session)), companion = companion, coin = coin,
+		falls = DelveRecord.falls(SiteDungeonSave.of(session), ps, String(st.site_id)), site = site, near = near})
+	fall["site_id"] = String(st.site_id)
+	fall["site"] = site
+	return DelveDefeat.merge(vp, fall)
+
+
+## After the valley carried out a fall's plan (`done`, ValleyDefeat.apply's result): the hero is taken out by the
+## mouth he went in by, the story is told, and the fall goes over the bus into the save and the world's memory.
+static func after_fall(lv: Node, done: Dictionary) -> void:
+	var f: Dictionary = done.get("delve", {})
+	if f.is_empty():
+		return
+	if bool(lv.get(&"_in_dungeon")):
+		lv.call(&"action_toggle_dungeon", true)    # out by the mouth gone in by (restoring: no toast, no autosave)
+	var session: Object = lv.get(&"session")
+	session.call(&"submit_sim_command", int(lv.get(&"local_slot")), &"site_dungeon_progress", {site_id = String(f.site_id),
+		action = "delve_fall", arg = {outcome = String(f.outcome), text = String(f.text), journal = String(f.journal),
+		rumour = String(f.rumour), site = String(f.site)}})
+
+
+# ------------------------------------------------------------------ the town's talk
+
+## The settlement `settlement_id`'s people know the dungeons near them: once per player, one rumour each (how big, how
+## dangerous for him, in the setting of the journey) into his quest log there, where SettlementReasons.news_for finds
+## it. Returns how many were new.
+static func seed_rumours(session: Object, slot: int, settlement_id: int) -> int:
+	if session == null or settlement_id == 0:
+		return 0
+	var roster: Variant = session.get(&"site_dungeon_roster")
+	var log: Variant = session.get(&"quest_log")
+	if not (roster is Dictionary) or not (log is Object):
+		return 0
+	var nears: Dictionary = (roster as Dictionary).get("near_by_site_id", {})
+	var plans: Dictionary = (roster as Dictionary).get("plans_by_site_id", {})
+	var ids := nears.keys()
+	ids.sort()
+	var prof := setting_of(session)
+	var players := players_of(session)
+	var skill := skill_of(session, slot)
+	var ch: Variant = session.get(&"chronicle")
+	var tick := int((ch as Object).call(&"get_tick")) if ch is Object and (ch as Object).has_method(&"get_tick") else 0
+	var n := 0
+	for sid: Variant in ids:
+		var near: Dictionary = nears[sid]
+		if SiteDungeonStory._near_id(near) != settlement_id or not plans.has(sid):
+			continue
+		var r := DelveDanger.reading(plans[sid], prof, players, skill, _town_name(session, roster as Dictionary, String(sid), plans[sid], near))
+		if String(r.rumour) == "":
+			continue
+		if bool((log as Object).call(&"record_rumor", slot, {"rumor_id": "delve_read_%s" % String(sid), "settlement_id": settlement_id,
+				"tick": tick, "text": String(r.rumour)})):
+			n += 1
+	return n
+
+
+## How a town names its dungeon: its own name and the place it is known by at the mouth ("Padruig's Hall, the haunted
+## manor by Draunbrook"; theme `rumour_site`), else its own name alone.
+static func _town_name(session: Object, roster: Dictionary, sid: String, plan: Dictionary, near: Dictionary) -> String:
+	var own := SiteDungeonStory.title_name(plan, near)
+	var slot := int((roster.get("slots_by_site_id", {}) as Dictionary).get(sid, 0))
+	var w: Variant = SettlementReasons.world_of(session) if slot > 0 else null
+	var r: Variant = (w as Object).get(&"region") if w is Object else null
+	var d: Variant = (r as Object).get(&"design") if r is Object else null
+	if not (d is RegionDesign) or String(near.get("name", "")) == "":
+		return own
+	for e: Dictionary in (d as RegionDesign).entrances:
+		if int(e.get("slot", 0)) == slot and SettlementEntrances.site_name(e) != "":
+			return DelveSettings.fill(String(DelveSettings.text().get("rumour_site", "{name}")), {name = own,
+				poi = SettlementEntrances.site_name(e).to_lower(), near = String(near.get("name", ""))})
+	return own

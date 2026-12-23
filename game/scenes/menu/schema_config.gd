@@ -24,7 +24,7 @@ const MAX_PREVIEW_YEARS := 200
 const MAX_SAFE_INT_FLOAT := 9007199254740991.0  # 2^53 - 1 exact integer range in IEEE-754 double
 
 var schema_version: int = 0
-var theme_id: String = "fantasy"
+var theme_id: String = ThemeData.DEFAULT_ID
 var schema_path: String = ""
 var presets_dir: String = ""
 
@@ -108,7 +108,7 @@ func _load_schema(path: String) -> Dictionary:
 		return {"ok": false, "error": "schema missing knobs[]"}
 
 	schema_version = int(root.get("schema_version", 0))
-	theme_id = String(root.get("theme", "fantasy"))
+	theme_id = String(root.get("theme", ThemeData.DEFAULT_ID))
 	var raw_tiers: Variant = root.get("tiers", {})
 	if not (raw_tiers is Dictionary):
 		return {"ok": false, "error": "schema tiers must be JSON object"}
@@ -251,6 +251,8 @@ func is_offered(key: String) -> bool:
 	var kd: Dictionary = knobs_by_key.get(key, {})
 	if kd.is_empty():
 		return false
+	if OutOfPlay.knob_hidden(key):   # read only by a system no player meets (data/ui/out_of_play.json)
+		return false
 	if _dynamic_keys.has(key):
 		return true
 	if String(kd.get("tier", "advanced")) == "hidden":
@@ -372,9 +374,16 @@ func apply_preset(preset_id: String) -> Dictionary:
 static func _menu_default(kd: Dictionary) -> Variant:
 	if String(kd.get("key", "")) == "history.epoch_years":
 		return _JourneyKnobs.DEFAULT_PROLOGUE_YEARS
+	if String(kd.get("key", "")) == "camera.default":
+		return CAMERA_MENU_DEFAULT
 	if CHRONICLE_MENU_DEFAULTS.has(String(kd.get("key", ""))):
 		return CHRONICLE_MENU_DEFAULTS[String(kd.get("key", ""))]
 	return kd.get("default")
+
+
+## camera.default starts at the view a journey that leaves the row alone really opens in (Settings > Camera View's own
+## default, over the shoulder): the schema row says first person, which the menu never hands the valley untouched.
+const CAMERA_MENU_DEFAULT := "third_person"
 
 
 ## Rules a New Journey starts at a value other than the schema's, and hands the Chronicle even untouched (the schema
@@ -1041,6 +1050,7 @@ func build_ui(parent: Control, opts := {}) -> Dictionary:
 		if String(kd_b.get("tier", "")) == "basic":
 			basic_count += 1
 	var tier_opt := OptionButton.new()
+	(load("res://polish/pad_controls.gd") as GDScript).call(&"wire_option", tier_opt)   # B9: d-pad steps it
 	tier_opt.name = "TierFilter"
 	for t_lbl: String in ["Common rules (%d)" % basic_count, "Finer rules", "Every rule (%d)" % offered_count, "Changed by you", "Outside tried range"]:
 		tier_opt.add_item(t_lbl)
@@ -1049,6 +1059,7 @@ func build_ui(parent: Control, opts := {}) -> Dictionary:
 	filter_row.add_child(tier_opt)
 
 	var group_opt := OptionButton.new()
+	(load("res://polish/pad_controls.gd") as GDScript).call(&"wire_option", group_opt)   # B9: d-pad steps it
 	group_opt.name = "GroupFilter"
 	group_opt.add_item("Every subject")
 	group_opt.set_item_metadata(0, "")
@@ -1318,6 +1329,7 @@ func _create_knob_row(kd: Dictionary, compact: bool, ui_handle: Dictionary) -> D
 			sl.max_value = hi
 			sl.step = st
 			sl.custom_minimum_size = Vector2(96, 20)
+			(load("res://polish/pad_controls.gd") as GDScript).call(&"wire_slider", sl)   # B9: d-pad steps it
 			var sb := SpinBox.new()
 			sb.min_value = lo
 			sb.max_value = hi
@@ -1343,6 +1355,7 @@ func _create_knob_row(kd: Dictionary, compact: bool, ui_handle: Dictionary) -> D
 		"enum":
 			var ob := OptionButton.new()
 			ob.custom_minimum_size = Vector2(138, 24)
+			(load("res://polish/pad_controls.gd") as GDScript).call(&"wire_option", ob)   # B9: d-pad steps it
 			ob.add_theme_font_size_override(&"font_size", 14)
 			var allowed := _allowed_options(kd)
 			for opt_s: String in allowed:
@@ -1453,7 +1466,7 @@ func refresh_ui(ui_handle: Dictionary, do_forecast := false) -> void:
 		(preset_buttons[pid] as Button).button_pressed = (String(pid) == active_preset_id)
 
 	var ov_count := override_count()
-	(ui_handle["diff_badge_label"] as Label).text = "Nothing changed" if ov_count == 0 else ("%d rule%s changed" % [ov_count, "" if ov_count == 1 else "s"])
+	(ui_handle["diff_badge_label"] as Label).text = "Nothing changed" if ov_count == 0 else ("%s changed" % VoiceWords.count(ov_count, "rule"))
 
 	var exp_list := get_experimental_knobs()
 	var exp_lbl: Label = ui_handle["exp_badge_label"]
@@ -1656,6 +1669,7 @@ const RULE_LABELS: Dictionary = {
 	"magic.prevalence": "How common magic is",
 	"combat.style": "Way of fighting",
 	"combat.difficulty": "How hard a fight is",
+	"dungeon.delve_setting": "The places below",
 	"combat.permadeath": "Ironman saves",
 	"content.gore": "Blood and wounds",
 	"content.dark_places": "Dark places",
@@ -1690,12 +1704,13 @@ const RULE_DOCS: Dictionary = {
 	"magic.prevalence": "How common those who work magic, and places touched by it, are.",
 	"combat.style": "Simple: light and heavy blows, block, dodge and shove. Directional: the blow follows the way you move the mouse.",
 	"combat.difficulty": "How hard enemies hit and how well they fight.",
-	"combat.permadeath": "On, your journey keeps a single save: no quicksaves, and no going back to an earlier day. Defeat still leaves you robbed, in debt, captured or rescued.",
+	"dungeon.delve_setting": "How the dwellers of the places below fight and what they leave you: how soon they notice you, whether they flank you and call for help, how many there are, how hard they hit, how plainly they show a heavy blow, and what you find on the way. Lantern lit suits a first delve, Old blood a veteran, No quarter a party that wants no mercy. Never only their health.",
+	"combat.permadeath": "On, your journey keeps a single save: no quicksaves, and no going back to an earlier day. Once you have an heir, a defeat is your death and the heir takes up your road; until then defeat still leaves you robbed, in debt, captured or rescued.",
 	"content.whimsy": "How often folk let a playful turn of phrase slip into their talk.",
 	"content.gore": "How much blood and how many of the dead are shown.",
 	"content.dark_places": "How many gallows, crypts, plague pits, barrows and old battlefields the land holds.",
 	"quests.density": "How much of the realm's trouble is brought to you as work.",
-	"camera.default": "The view you begin in. You can change it at any time.",
+	"camera.default": "The view you begin in. Left alone, your Settings view is kept; change it any time in Settings.",
 	"quests.opening_hook": "Begin with something already afoot: a loud neighbour, trouble brewing, a dark place in sight and someone you know.",
 	"dialogue.verbosity": "How much people say. Terse suits a fast player.",
 	"start.near_holiday_days": "Your journey opens this many days before a holiday of your people. 0 opens at the start of the calendar.",
@@ -1785,8 +1800,9 @@ func _deep_copy_typed(kd: Dictionary, val: Variant) -> Variant:
 	return _deep_copy(val)
 
 
-func _to_chronicle_json_value(key: String, val: Variant) -> String:
+func _to_chronicle_json_value(key: String, raw_val: Variant) -> String:
 	var ktype := String((knobs_by_key.get(key, {}) as Dictionary).get("type", ""))
+	var val: Variant = DataPacks.chronicle_value(knobs_by_key.get(key, {}) as Dictionary, raw_val)   # B8: pack biomes stay GDScript-side
 	if ktype == "int":
 		return str(int(val))
 	if ktype == "int_range" and val is Array and (val as Array).size() == 2:

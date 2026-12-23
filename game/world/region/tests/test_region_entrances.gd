@@ -189,7 +189,11 @@ func _region_on() -> void:
 			"N1 %s: the mouth is on live ground, level with its pad (%.2f against %.2f)" % [e["id"], vw.ground_y_at(m.x, m.y), float(e["y"])])
 		_ok(not vw.find_children("SiteCollision_%s" % String(e["id"]), "", true, false).is_empty(), "N1 %s: its piece stands (built with its block)" % e["id"])
 		var t := lv.interact_target()
-		_ok(String(t.get("kind", "")) == "dungeon_mouth" and lv.interact_prompt().contains(SettlementEntrances.place_name(lv, e)),
+		# cloud DB: one place, one name: the prompt names the site by its dungeon's title (as the banner does), the
+		# POI's place name only when the slot has no plan
+		var dm: Dictionary = vw.site_dungeons.site_for_slot(int(e["slot"])) if vw.site_dungeons != null else {}
+		var want := SiteDungeonStory.title_name(dm.plan, dm.get("near", {})) if not dm.is_empty() else SettlementEntrances.place_name(lv, e)
+		_ok(String(t.get("kind", "")) == "dungeon_mouth" and lv.interact_prompt().contains(want),
 			"N1 %s: the key's pick is the mouth ('%s')" % [e["id"], lv.interact_prompt()])
 		lv.action_context_interact()
 		await _through_door(lv)

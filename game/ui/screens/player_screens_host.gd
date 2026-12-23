@@ -80,16 +80,16 @@ const SCREEN_MATERIALS := {
 }
 
 const TAB_SPECS: Array[Dictionary] = [
-	{"id": &"journal", "tier": 1, "label": "Journal", "hotkey": "J", "action": &"open_journal", "aliases": [&"ui_journal"]},
-	{"id": &"inventory", "tier": 1, "label": "Inventory", "hotkey": "I", "action": &"open_inventory", "aliases": [&"ui_inventory"]},
-	{"id": &"map", "tier": 1, "label": "Map", "hotkey": "M", "action": &"open_map", "aliases": [&"ui_map"]},
-	{"id": &"market", "tier": 1, "label": "Market", "hotkey": "B", "action": &"open_market", "aliases": [&"ui_market"]},
-	{"id": &"crafting", "tier": 1, "label": "Crafting", "hotkey": "C", "action": &"open_crafting", "aliases": [&"ui_crafting"]},
-	{"id": &"chronicle", "tier": 1, "label": "Chronicle", "hotkey": "L", "action": &"open_chronicle", "aliases": [&"ui_chronicle"]},
-	{"id": &"character", "tier": 2, "label": "Character", "hotkey": "K", "action": &"open_character", "aliases": [&"ui_character"]},
-	{"id": &"companions", "tier": 2, "label": "Companions", "hotkey": "P", "action": &"open_companions", "aliases": [&"ui_companions"]},
-	{"id": &"council", "tier": 2, "label": "Council", "hotkey": "O", "action": &"open_council", "aliases": [&"ui_council"]},
-	{"id": &"crime", "tier": 2, "label": "Crime", "hotkey": "U", "action": &"open_crime", "aliases": [&"ui_crime"]},
+	{"id": &"journal", "tier": 1, "label": "Journal", "action": &"open_journal", "aliases": [&"ui_journal"]},
+	{"id": &"inventory", "tier": 1, "label": "Inventory", "action": &"open_inventory", "aliases": [&"ui_inventory"]},
+	{"id": &"map", "tier": 1, "label": "Map", "action": &"open_map", "aliases": [&"ui_map"]},
+	{"id": &"market", "tier": 1, "label": "Market", "action": &"open_market", "aliases": [&"ui_market"]},
+	{"id": &"crafting", "tier": 1, "label": "Crafting", "action": &"open_crafting", "aliases": [&"ui_crafting"]},
+	{"id": &"chronicle", "tier": 1, "label": "Chronicle", "action": &"open_chronicle", "aliases": [&"ui_chronicle"]},
+	{"id": &"character", "tier": 2, "label": "Character", "action": &"open_character", "aliases": [&"ui_character"]},
+	{"id": &"companions", "tier": 2, "label": "Companions", "action": &"open_companions", "aliases": [&"ui_companions"]},
+	{"id": &"council", "tier": 2, "label": "Council", "action": &"open_council", "aliases": [&"ui_council"]},
+	{"id": &"crime", "tier": 2, "label": "Crime", "action": &"open_crime", "aliases": [&"ui_crime"]},
 ]
 
 const CLOSE_ACTIONS: Array[StringName] = [&"menu_back", &"ui_cancel"]
@@ -185,6 +185,8 @@ var _seq_provider: Callable = Callable()
 
 var _win: UiWindow
 var _hint_lbl: Label
+var _tab_glyphs: int = -1
+const UiKeyCapGlyphs := preload("res://ui/kit/ui_keycap.gd")
 var _content_stack: Control
 var _page_ground: PanelContainer
 var _tab_buttons: Dictionary = {}        # StringName -> Button (the window's tab buttons)
@@ -194,7 +196,7 @@ var _worldline_btn: Button
 var _ledger_btn: Button
 var _codex_btn: Button
 var _screens: Dictionary = {}            # StringName -> Control (built pages only)
-var _pending: Dictionary = {}            # StringName -> Array[Callable(page)] for pages not built yet
+var _pending: Dictionary = {}            # StringName -> {key: Callable(page)} in order, for pages not built yet
 var _culture: Dictionary = {}            # StringName -> {skin: String, rot: bool, theme: Theme}
 var _page_themes: Dictionary = {}        # StringName -> Theme
 var _shown_title: String = ""
@@ -357,7 +359,7 @@ func _scr(sid: StringName) -> Control:
 	scr.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scr.visible = false
 	scr.rotation = 0.0
-	var calls: Array = _pending.get(sid, [])
+	var calls: Array = (_pending.get(sid, {}) as Dictionary).values()
 	_pending.erase(sid)
 	if sid in BIND_BEFORE_TREE:
 		# The Crafting page's _ready loads a CraftingData of its own when it has none yet (about 0.1 s): bound
@@ -422,18 +424,29 @@ var _pb_frames := 0
 
 
 ## Runs `call` on the page now if it is built, else when it is.
-func _defer(sid: StringName, call: Callable) -> void:
+## A page not opened yet keeps one waiting call per `key`, the newest: a bind replaces the bind before it. (They all
+## waited, and each held the world it was made for: every loaded save left the whole old Chronicle behind.)
+func _defer(sid: StringName, call: Callable, key: String = "") -> void:
 	if _screens.has(sid):
 		call.call(_screens[sid])
 		return
 	if not _pending.has(sid):
-		_pending[sid] = []
-	(_pending[sid] as Array).append(call)
+		_pending[sid] = {}
+	var waiting: Dictionary = _pending[sid]
+	if key == "":
+		_unkeyed += 1
+		key = "#%d" % _unkeyed
+	waiting.erase(key)                      # and goes to the end: later calls run later
+	waiting[key] = call
 
 
-## Public _defer: runs `call` (taking the page) now if the page is built, else when it is built.
-func with_screen(sid: StringName, call: Callable) -> void:
-	_defer(sid, call)
+var _unkeyed := 0
+
+
+## Public _defer: runs `call` (taking the page) now if the page is built, else when it is built. Give a `key` to a call that
+## is made again and again: only its newest waits.
+func with_screen(sid: StringName, call: Callable, key: String = "") -> void:
+	_defer(sid, call, key)
 
 
 ## True when the page has been built (tests, the perf probe).
@@ -561,21 +574,21 @@ func bind_all(ctx: Dictionary) -> void:
 	var bus := _command_bus
 	var aid := _actor_id
 	var seqp := _seq_provider
-	_defer(&"journal", func(s: Control) -> void: (s as JournalScreen).bind(ps, quest_log, notice_feed, chronicle, setl_id, oc, dk, rs))
+	_defer(&"journal", func(s: Control) -> void: (s as JournalScreen).bind(ps, quest_log, notice_feed, chronicle, setl_id, oc, dk, rs), "bind")
 	var gear_host: Object = ctx.get("gear_host", null)
 	_defer(&"inventory", func(s: Control) -> void:
 		(s as InventoryScreen).gear_host = gear_host
-		(s as InventoryScreen).bind(ps, ledger, bus, aid, oc, dk, rs, seqp))
-	_defer(&"map", func(s: Control) -> void: (s as MapScreen).bind(ps, notice_feed, chronicle, sites, oc, dk, rs, travel_cb, bus, aid, seqp))
-	_defer(&"market", func(s: Control) -> void: (s as MarketScreen).bind(ps, ledger, market_st, chronicle, notice_feed, bus, aid, sc, dk, rs, seqp))
+		(s as InventoryScreen).bind(ps, ledger, bus, aid, oc, dk, rs, seqp), "bind")
+	_defer(&"map", func(s: Control) -> void: (s as MapScreen).bind(ps, notice_feed, chronicle, sites, oc, dk, rs, travel_cb, bus, aid, seqp), "bind")
+	_defer(&"market", func(s: Control) -> void: (s as MarketScreen).bind(ps, ledger, market_st, chronicle, notice_feed, bus, aid, sc, dk, rs, seqp), "bind")
 	_defer(&"crafting", func(s: Control) -> void:
 		if chronicle != null and chronicle.has_method(&"get_year"):
 			(s as CraftingScreen).bench_year = int(chronicle.call(&"get_year"))
 			for st_v: Variant in chronicle.call(&"get_settlements"):
 				if int((st_v as Dictionary).get("id", 0)) == setl_id:
 					(s as CraftingScreen).bench_place = String((st_v as Dictionary).get("name", ""))
-		(s as CraftingScreen).bind(ps, ledger, cdata, bus, aid, eff_craft_cult, dk, rs, craft_station, seqp, req_mats))
-	_defer(&"chronicle", func(s: Control) -> void: (s as ChronicleViewerScreen).bind(ps, chronicle, setl_id, quest_log, eff_writer_cult, dk, rs))
+		(s as CraftingScreen).bind(ps, ledger, cdata, bus, aid, eff_craft_cult, dk, rs, craft_station, seqp, req_mats), "bind")
+	_defer(&"chronicle", func(s: Control) -> void: (s as ChronicleViewerScreen).bind(ps, chronicle, setl_id, quest_log, eff_writer_cult, dk, rs), "bind")
 
 	var has_m7_keys := _ctx_has_m7_keys(ctx)
 	if has_m7_keys:
@@ -671,13 +684,15 @@ func bind_m7_m8(
 	var aid := _actor_id
 	var seqp := _seq_provider
 	_defer(&"character", func(s: Control) -> void: (s as CharacterScreen).bind(
-		ps, progression_world, oc, dk, rs, bus, aid, extra_honours, promote_cb, seqp))
+		ps, progression_world, oc, dk, rs, bus, aid, extra_honours, promote_cb, seqp), "bind")
 	_defer(&"companions", func(s: Control) -> void: (s as CompanionsPropertyScreen).bind(
-		ps, progression_world, oc, dk, rs, bus, aid, stewardship, cbs, seqp))
-	_defer(&"council", func(s: Control) -> void: (s as BankingCouncilScreen).bind(
-		ps, econ, progression_world, pol, eff_setl, dk, rs, travel, bus, aid, cbs, seqp))
+		ps, progression_world, oc, dk, rs, bus, aid, stewardship, cbs, seqp), "bind")
+	var realm_fn: Callable = extra_ctx.get("realm_treasury", Callable()) if extra_ctx.get("realm_treasury") is Callable else Callable()
+	_defer(&"council", func(s: Control) -> void:
+		(s as BankingCouncilScreen).realm_treasury_fn = realm_fn
+		(s as BankingCouncilScreen).bind(ps, econ, progression_world, pol, eff_setl, dk, rs, travel, bus, aid, cbs, seqp), "bind")
 	_defer(&"crime", func(s: Control) -> void: (s as CrimeStatusScreen).bind(
-		ps, cc_session, eff_jur, dk, rs, bus, aid, cbs, seqp))
+		ps, cc_session, eff_jur, dk, rs, bus, aid, cbs, seqp), "bind")
 
 	_apply_all_skins()
 
@@ -687,11 +702,11 @@ func set_player_slot(p_slot: int, p_actor_id: int = -1) -> void:
 	player_slot = p_slot
 	if p_actor_id >= 0:
 		_actor_id = p_actor_id
-	_defer(&"journal", func(s: Control) -> void: s.call(&"set_player_slot", p_slot))
-	_defer(&"map", func(s: Control) -> void: s.call(&"set_player_slot", p_slot))
-	_defer(&"chronicle", func(s: Control) -> void: s.call(&"set_player_slot", p_slot))
+	_defer(&"journal", func(s: Control) -> void: s.call(&"set_player_slot", p_slot), "slot")
+	_defer(&"map", func(s: Control) -> void: s.call(&"set_player_slot", p_slot), "slot")
+	_defer(&"chronicle", func(s: Control) -> void: s.call(&"set_player_slot", p_slot), "slot")
 	for sid: StringName in [&"inventory", &"market", &"crafting", &"character", &"companions", &"council", &"crime"]:
-		_defer(sid, func(s: Control) -> void: s.call(&"set_player_slot", p_slot, p_actor_id))
+		_defer(sid, func(s: Control) -> void: s.call(&"set_player_slot", p_slot, p_actor_id), "slot")
 	_sync_tab_bar()
 
 
@@ -752,6 +767,7 @@ func focus_active_page() -> Control:
 	if not _open or not is_inside_tree() or not is_visible_in_tree():
 		return null
 	var scr: Control = _screens.get(_active_screen_id, null) as Control
+	PadNav.follow_focus_in(scr)          # B9: rows below the fold stay in the d-pad's reach
 	var target: Control = PadNav.first_focusable(scr) if scr != null else null
 	if target == null:
 		target = _tab_buttons.get(_active_screen_id, null) as Control
@@ -864,9 +880,9 @@ func get_hotkey_map() -> Dictionary:
 		var sid: StringName = spec["id"]
 		if sid in active_ids:
 			out[sid] = _resolved_hotkey_label(spec)
-	out[&"close"] = _resolved_action_label(&"menu_back", "ESC")
-	out[&"prev_tab"] = _resolved_action_label(&"menu_tab_prev", "[")
-	out[&"next_tab"] = _resolved_action_label(&"menu_tab_next", "]")
+	out[&"close"] = _resolved_action_label(&"menu_back", "")
+	out[&"prev_tab"] = _resolved_action_label(&"menu_tab_prev", "")
+	out[&"next_tab"] = _resolved_action_label(&"menu_tab_next", "")
 	return out
 
 
@@ -972,6 +988,14 @@ func dispatch_input_event(event: InputEvent) -> bool:
 		# A page rebuilt its rows under the focus: the next direction or accept puts focus back on the page.
 		if not has_focus_inside() and _any_action_pressed(event, PadNav.NAV_ACTIONS):
 			return focus_active_page() != null
+		# B9: a direction Godot's focus search found nothing for: the nearest control of the window that way.
+		var side := PadNav._side_of(event)
+		if side >= 0 and has_focus_inside() and _win != null:
+			PadNav.follow_focus_in(_screens.get(_active_screen_id, null) as Control)
+			var nxt: Control = PadNav.nearest_toward(vp.gui_get_focus_owner(), PadNav.focusables(_win), side)
+			if nxt != null:
+				nxt.grab_focus()
+				return true
 
 	for spec: Dictionary in TAB_SPECS:
 		var act: StringName = spec["action"]
@@ -1023,6 +1047,9 @@ func _any_action_pressed(event: InputEvent, actions: Array[StringName]) -> bool:
 
 
 func _resolved_action_label(action_id: StringName, fallback: String) -> String:
+	# The key or pad button the player has now (InputPrompt: InputMap + this slot's device); "(unbound: ...)" if none.
+	if InputMap.has_action(action_id):
+		return InputPrompt.key_for(action_id, player_slot)
 	if _input_binder != null and _input_binder.has_action(String(action_id)):
 		var eff: Dictionary = _input_binder.get_effective_binding(player_slot, String(action_id))
 		var keys: Array = eff.get("keys", [])
@@ -1030,12 +1057,20 @@ func _resolved_action_label(action_id: StringName, fallback: String) -> String:
 			var lbl: String = InputBinder.human_label(String(keys[0])).to_upper()
 			if lbl != "":
 				return lbl
-	return fallback
+	return fallback if fallback != "" else InputPrompt.cap_text(action_id, false)
+
+
+## The tab hint names the device in use: the pad's buttons (LB / RB) on a pad, else the bound keys.
+func _device_action_label(action_id: StringName, fallback: String) -> String:
+	if UiKeyCapGlyphs.pad_connected(player_slot):
+		var t: String = UiKeyCapGlyphs.action_text(action_id, true)
+		if t != "":
+			return t
+	return _resolved_action_label(action_id, fallback)
 
 
 func _resolved_hotkey_label(spec: Dictionary) -> String:
-	var fallback: String = String(spec["hotkey"])
-	return _resolved_action_label(spec["action"] as StringName, fallback)
+	return _resolved_action_label(spec["action"] as StringName, "")
 
 
 func _format_tab_text(spec: Dictionary) -> String:
@@ -1236,9 +1271,10 @@ func _sync_tab_bar() -> void:
 			else "Character, Companions, Council, Crime"
 		_group_btn.add_theme_font_size_override(&"font_size", tab_px)
 	_win.select_tab(String(shown), false)
-	_win.close_button.tooltip_text = "Close [%s]" % _resolved_action_label(&"menu_back", "ESC")
+	_win.close_button.tooltip_text = "Close [%s]" % _resolved_action_label(&"menu_back", "")
+	_tab_glyphs = UiKeyCapGlyphs.glyph_stamp()
 	if _hint_lbl != null:
-		_hint_lbl.text = "%s / %s  Pages" % [_resolved_action_label(&"menu_tab_prev", "["), _resolved_action_label(&"menu_tab_next", "]")]
+		_hint_lbl.text = "%s / %s  Pages" % [_device_action_label(&"menu_tab_prev", ""), _device_action_label(&"menu_tab_next", "")]
 		_hint_lbl.tooltip_text = "Previous page / next page"
 	if _book_btn != null:
 		_book_btn.visible = not chronicle_book_requested.get_connections().is_empty()
@@ -1280,6 +1316,8 @@ func _process(_dt: float) -> void:
 			_pb_frames = -1
 	if not _open:
 		return
+	if _tab_glyphs != UiKeyCapGlyphs.glyph_stamp():
+		_sync_tab_bar()   # pad <-> keys: the tab hint names the device in use
 	_sync_window_titles()
 	if _floor_dirty:
 		_floor_dirty = false

@@ -760,7 +760,7 @@ func _render_ledger(ledger: Dictionary) -> void:
 		grid.add_child(hl)
 	for g: Dictionary in ledger.get("goods", []):
 		var band := String(g.get("band", "fair"))
-		for cell: String in [String(g.get("label", g.get("theme_id", ""))), _ScreenWords.w("screen.annals.price", {"n": maxi(1, roundi(float(g.get("price", 1.0))))}),
+		for cell: String in [String(g.get("label", g.get("theme_id", ""))), _ScreenWords.w("screen.annals.price", {"n": VoiceWords.money(maxi(1, roundi(float(g.get("price", 1.0)))))}),
 				{"scarce": "Scarce, very dear", "dear": "Dear", "fair": "Fair", "cheap": "Cheap", "glut": "A glut, very cheap"}.get(band, band.capitalize()),
 				_ChronicleFormat.format_int_commas(int(round(float(g.get("stock", 0.0)))))]:
 			var l := Label.new()

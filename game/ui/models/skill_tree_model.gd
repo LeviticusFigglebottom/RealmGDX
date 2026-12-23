@@ -1,0 +1,199 @@
+class_name SkillTreeModel
+extends SessionCardsModel
+## Cloud SK: the skill trees' screen model, headless. The PC's panel draws it; this never draws.
+##   summary_card()        character level, XP to the next, free attribute and focus points, choices waiting
+##   attribute_cards()     six attributes: value, the skills under each
+##   skill_cards()         every skill: level, learning limit, focus, how fast it is learning now, next tier, chosen perks
+##   tree(skill)           ten tiers: level, both perks (name, what it does), which is chosen, locked / open / chosen
+##   next_choice()         the lowest waiting tier's two perks ({} when none)
+##   recent()              what changed and why (newest first): levels and their practice, tiers, choices, points
+##   choose / raise_attribute / add_focus   the player's actions (the same calls the choice card makes)
+## Names and perk words come from the theme's skill tree files (SkillBook.word); the frame's words from en_ui.json.
+
+const FORMAT := "realm-skill-tree-model/1"
+
+
+func _init(p_session: Object, p_slot: int = 0, p_strings: UiStrings = null) -> void:
+	super(p_session, p_slot, p_strings)
+
+
+func _book() -> SkillBook:
+	return SkillBook.of(session) if session != null else null
+
+
+func _pace(b: SkillBook, s: String) -> Array:
+	var r := b.rate(player_slot, s)
+	if r <= 0.0:
+		return ["blocked", "skilltree.pace.stopped"]
+	var base := b.rate(player_slot, s) / maxf(0.0001, b.rate_mult)
+	if b.limit(player_slot, s) - b.level(player_slot, s) <= int(b.rules.get("rate", {}).get("taper_band", 10)):
+		return ["caution", "skilltree.pace.slowing"]
+	return ["active", "skilltree.pace.fast"] if base >= 1.2 else ["info", "skilltree.pace.steady"]
+
+
+func summary_card() -> Dictionary:
+	var b := _book()
+	if b == null or not b.has_slot(player_slot):
+		return card("skilltree.summary", t("skilltree.title"), [t("error.action.not_ready")], status("idle"), false)
+	var pts := b.free_points(player_slot)
+	var waiting := b.pending(player_slot).size()
+	var lines: Array = [
+		t("skilltree.char_level", {"level": b.char_level(player_slot), "xp": int(ceil(b.char_xp_to_next(player_slot)))}),
+		t("skilltree.points", {"attr": int(pts["attr"]), "focus": int(pts["focus"])}),
+	]
+	if waiting > 0:
+		lines.append(t("skilltree.waiting", {"count": waiting}))
+	var st := status("ready", "skilltree.status.choice") if waiting > 0 else status("info")
+	var c := card("skilltree.summary", t("skilltree.title"), lines, st, true)
+	c["char_level"] = b.char_level(player_slot)
+	c["free_attr"] = int(pts["attr"])
+	c["free_focus"] = int(pts["focus"])
+	c["waiting"] = waiting
+	return c
+
+
+func attribute_cards() -> Array:
+	var out: Array = []
+	var b := _book()
+	if b == null or not b.has_slot(player_slot):
+		return out
+	var pts := b.free_points(player_slot)
+	for a_v: Variant in b.attributes:
+		var a := String((a_v as Dictionary)["id"])
+		var names: Array = []
+		for s: Variant in (a_v as Dictionary).get("skills", []):
+			names.append(b.word("skills", String(s)))
+		var v := b.attr(player_slot, a)
+		var can := int(pts["attr"]) > 0 and v < int(b.rules.get("attr_max", 10))
+		var c := card("skilltree.attr." + a, b.word("attributes", a),
+			[t("skilltree.attr_value", {"value": v}), b.word("attributes", a, "doc"), ", ".join(names)],
+			status("ready" if can else "info"), can, "" if can else t("skilltree.reason.no_attr_points"))
+		c["attribute"] = a
+		c["value"] = v
+		out.append(c)
+	return out
+
+
+func skill_cards() -> Array:
+	var out: Array = []
+	var b := _book()
+	if b == null or not b.has_slot(player_slot):
+		return out
+	for s: String in b.skill_order:
+		var lv := b.level(player_slot, s)
+		var lim := b.limit(player_slot, s)
+		var pace := _pace(b, s)
+		var into := b.xp(player_slot, s) - float(b.total_xp_for(lv))
+		var next_tier := mini(b.tier_count(), lv / b.tier_step() + 1)
+		var lines: Array = [
+			t("skilltree.level_line", {"level": lv, "limit": lim}),
+			t("skilltree.progress", {"have": int(into), "need": b.xp_step(lv)}),
+			t("skilltree.focus_line", {"focus": b.focus(player_slot, s), "max": int(b.rules.get("focus_max", 5))}),
+			t(String(pace[1])),
+		]
+		var chosen_names: Array = []
+		for t_i in range(1, b.tier_count() + 1):
+			var pid := b.chosen(player_slot, s, t_i)
+			if pid != "":
+				chosen_names.append(b.word("perks", pid))
+		if not chosen_names.is_empty():
+			lines.append(t("skilltree.chosen", {"perks": ", ".join(chosen_names)}))
+		if lv < b.tier_count() * b.tier_step():
+			lines.append(t("skilltree.next_tier", {"level": next_tier * b.tier_step()}))
+		var c := card("skilltree.skill." + s, b.word("skills", s), lines, status(String(pace[0]), String(pace[1])), true)
+		c["skill"] = s
+		c["attribute"] = b.attribute_of(s)
+		c["level"] = lv
+		c["limit"] = lim
+		c["focus"] = b.focus(player_slot, s)
+		c["perks_chosen"] = chosen_names.size()
+		out.append(c)
+	return out
+
+
+func _perk_row(b: SkillBook, pid: String) -> Dictionary:
+	return {"id": pid, "name": b.word("perks", pid), "doc": b.word("perks", pid, "doc")}
+
+
+func tree(skill_id: String) -> Array:
+	var out: Array = []
+	var b := _book()
+	if b == null or not b.has_slot(player_slot) or not b.skills.has(skill_id):
+		return out
+	var lv := b.level(player_slot, skill_id)
+	for t_i in range(1, b.tier_count() + 1):
+		var pr := b.pair(skill_id, t_i)
+		var ch := b.chosen(player_slot, skill_id, t_i)
+		var at := t_i * b.tier_step()
+		var state := "chosen" if ch != "" else ("open" if lv >= at else "locked")
+		out.append({"tier": t_i, "level": at, "state": state, "chosen": ch,
+			"a": _perk_row(b, String(pr[0])), "b": _perk_row(b, String(pr[1])),
+			"status": status("active" if state == "chosen" else "ready" if state == "open" else "idle", "skilltree.tier." + state)})
+	return out
+
+
+func next_choice() -> Dictionary:
+	var b := _book()
+	if b == null or not b.has_slot(player_slot):
+		return {}
+	var pend := b.pending(player_slot)
+	if pend.is_empty():
+		return {}
+	var p: Dictionary = pend[0]
+	return {"skill": String(p["skill"]), "skill_name": b.word("skills", String(p["skill"])), "tier": int(p["tier"]),
+		"level": int(p["tier"]) * b.tier_step(), "a": _perk_row(b, String(p["a"])), "b": _perk_row(b, String(p["b"])),
+		"waiting": pend.size()}
+
+
+## Newest first: [{text, kind, skill}] in the player's words.
+func recent() -> Array:
+	var out: Array = []
+	var b := _book()
+	if b == null or not b.has_slot(player_slot):
+		return out
+	var lg := b.recent(player_slot)
+	lg.reverse()
+	for e_v: Variant in lg:
+		var e: Dictionary = e_v
+		var s := String(e.get("skill", ""))
+		var text := ""
+		match String(e.get("kind", "")):
+			"level":
+				text = t("skilltree.recent.level", {"skill": b.word("skills", s), "level": int(e.get("value", 0)),
+					"why": _why(String(e.get("why", "")))})
+			"chosen":
+				text = t("skilltree.recent.chosen", {"skill": b.word("skills", s), "perk": b.word("perks", String(e.get("value", "")))})
+			"unpicked":
+				text = t("skilltree.recent.unpicked", {"skill": b.word("skills", s), "perk": b.word("perks", String(e.get("value", "")))})
+			"char_level":
+				text = t("skilltree.recent.char_level", {"level": int(e.get("value", 0))})
+			_:
+				continue
+		out.append({"text": text, "kind": String(e.get("kind", "")), "skill": s})
+	return out
+
+
+## A source id in the player's words (the source's own `doc` is for designers): "weapon_hit:blade" -> "fighting".
+func _why(source_id: String) -> String:
+	var key := "skilltree.why." + source_id.get_slice(":", 0)
+	return t(key) if strings.has_key(key) else t("skilltree.why.practice")
+
+
+func choose(skill_id: String, tier: int, side: String) -> Dictionary:
+	var b := _book()
+	return b.choose(player_slot, skill_id, tier, side) if b != null else {"ok": false, "reason": "not_ready"}
+
+
+func raise_attribute(attr_id: String) -> Dictionary:
+	var b := _book()
+	return b.raise_attribute(player_slot, attr_id) if b != null else {"ok": false, "reason": "not_ready"}
+
+
+func add_focus(skill_id: String) -> Dictionary:
+	var b := _book()
+	return b.add_focus(player_slot, skill_id) if b != null else {"ok": false, "reason": "not_ready"}
+
+
+func snapshot() -> Dictionary:
+	return {"format": FORMAT, "slot": player_slot, "summary": summary_card(), "attributes": attribute_cards(),
+		"skills": skill_cards(), "next_choice": next_choice(), "recent": recent()}

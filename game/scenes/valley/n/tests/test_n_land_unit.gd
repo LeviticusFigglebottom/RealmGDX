@@ -1,0 +1,143 @@
+extends SceneTree
+## Lane N part land, the fast part (docs/cloud/n/reach/land.md): no valley, instant.
+##   BOUND    ValleyLand.glutted_bp keeps every price within economy.price_band (and the surfaces' floor and ceiling)
+##            and never more than glut_max below the board's mean, over a sweep of means, gluts and bands
+##   LOOP     the glut a sale adds is capped; a day eases it and it always falls to 0 (the price comes back)
+##   DATA     data/ai/land.json names the six places, the tools, and every line the cards use
+##   SAVE     ValleyLandSave: a slot and the shared record go through make -> JSON -> validate -> read unchanged
+##   PLANTED  each check catches its fault: a glut function that ignores the band, one that never eases, a save
+##            record with a fractional count and one with a wrong schema are all caught
+## Exit code = failures. Run: godot --headless --path game --script res://scenes/valley/n/tests/test_n_land_unit.gd
+
+var _passed := 0
+var _failed := 0
+
+
+func _initialize() -> void:
+	_run()
+	print("N_LAND_UNIT_SUMMARY: passed=%d failed=%d" % [_passed, _failed])
+	quit(_failed)
+
+
+func _ok(gate: String, label: String, cond: bool, detail: String = "") -> void:
+	if cond:
+		_passed += 1
+		print("  [PASS] %s :: %s%s" % [gate, label, (" -- " + detail) if detail != "" else ""])
+	else:
+		_failed += 1
+		printerr("  [FAIL] %s :: %s%s" % [gate, label, (" -- " + detail) if detail != "" else ""])
+
+
+## What is wrong with a purse rule `fn` (Callable(coin, mean, step) -> int): from empty and from double it must reach
+## the mean within mean/step + 1 days and never move by more than a step.
+static func purse_faults(fn: Callable, mean: int, step: int) -> Array:
+	var out: Array = []
+	if mean <= 0 or step <= 0:
+		return ["no purse in the data"]
+	for start: int in [0, mean * 2]:
+		var c := start
+		for d in int(mean / step) + 1:
+			var nx := int(fn.call(c, mean, step))
+			if absi(nx - c) > step:
+				out.append("moved %d in a day" % absi(nx - c))
+				break
+			c = nx
+		if c != mean:
+			out.append("from %d it stands at %d" % [start, c])
+	return out
+
+
+## Violations of the price bound by `fn` (Callable(base, glut, band) -> int) over a sweep.
+static func bound_violations(fn: Callable, glut_max: int) -> Array:
+	var out: Array = []
+	for band: float in [2.0, 3.0, 4.0, 8.0]:
+		var lo := maxi(ValleySurfaces.MIN_PRICE_MULT_BP, int(ceil(10000.0 / band)))
+		var hi := mini(ValleySurfaces.MAX_PRICE_MULT_BP, int(floor(10000.0 * band)))
+		for base: int in [lo, 5000, 10000, 20000, hi]:
+			for glut: int in [0, 300, 1500, glut_max]:
+				var v := int(fn.call(base, glut, band))
+				var floor_by_glut := clampi(base - base * glut_max / 10000 - 1, lo, hi)
+				if v < lo or v > hi or v < floor_by_glut or v > base:
+					out.append([band, base, glut, v])
+	return out
+
+
+## Days `fn` (Callable(before, decay) -> int) takes to ease `start` to 0, or -1 when it never does in 60 days.
+static func days_to_clear(fn: Callable, start: int, decay: float) -> int:
+	var g := start
+	for d in 60:
+		if g <= 0:
+			return d
+		var n := int(fn.call(g, decay))
+		if n >= g and g > 0:
+			return -1
+		g = n
+	return -1 if g > 0 else 60
+
+
+func _run() -> void:
+	print("== lane N land: unit ==")
+	var m := ValleyLand.cfg("market")
+	var gmax := int(m.get("glut_max_bp", 3000))
+	var real_v := bound_violations(Callable(ValleyLand, &"glutted_bp"), gmax)
+	_ok("BOUND", "the glutted price stays within the band and within glut_max of the mean", real_v.is_empty(), str(real_v.slice(0, 3)))
+	var capped := ValleyLand.glut_after_sale(0, 1000, int(m.get("glut_step_bp", 300)), gmax)
+	_ok("LOOP", "a sale's glut is capped at glut_max", capped == gmax, "%d" % capped)
+	var d := days_to_clear(Callable(ValleyLand, &"glut_after_day"), gmax, float(m.get("decay_per_day", 0.5)))
+	_ok("LOOP", "a full glut eases to nothing within days", d > 0 and d <= 20, "days=%d" % d)
+	var pm := int(m.get("purse_mean_cp", 0))
+	var ps := int(m.get("purse_step_cp", 0))
+	_ok("PURSE", "the market's purse comes back from empty and from full to its mean, by at most a day's step", purse_faults(Callable(ValleyLand, &"purse_after_day"), pm, ps).is_empty(),
+		str(purse_faults(Callable(ValleyLand, &"purse_after_day"), pm, ps)))
+	_ok("PLANTED", "a purse nobody fills, and one filled at a stroke, are both caught", not purse_faults(func(c: int, _m: int, _s: int) -> int: return c, pm, ps).is_empty()
+		and not purse_faults(func(_c: int, mm: int, _s: int) -> int: return mm, pm, ps).is_empty())
+	_ok("LOOP", "even with no decay set the glut still falls", days_to_clear(Callable(ValleyLand, &"glut_after_day"), 50, 1.0) > 0)
+
+	var doc := ValleyLand.data()
+	var ids: Array[String] = []
+	for p: Dictionary in doc.get("places", []):
+		ids.append(String(p["id"]))
+	_ok("DATA", "the six places are in data", ids == ["field", "pen", "fishing", "quarry", "hunt", "buyer"], str(ids))
+	var tools_ok := true
+	for t: String in ["rod", "pick", "bow"]:
+		tools_ok = tools_ok and int(ValleyLand.tool_row(t).get("price_cp", 0)) > 0 and String(ValleyLand.tool_row(t).get("seller", "")) != ""
+	_ok("DATA", "each tool has a seller and a price", tools_ok)
+	var src := FileAccess.get_file_as_string("res://scenes/valley/n/valley_land.gd")
+	var re := RegEx.create_from_string("line\\(\"([a-z_]+)\"\\)")
+	var missing: Array[String] = []
+	for mt: RegExMatch in re.search_all(src):
+		if ValleyLand.line(mt.get_string(1)) == "":
+			missing.append(mt.get_string(1))
+	_ok("DATA", "every line the cards use is in data", missing.is_empty(), str(missing))
+	var no_model: Array[String] = []
+	for p2: Dictionary in doc.get("places", []):
+		for pr: Array in p2.get("props", []):
+			if AiVoxelModels.model(String(pr[0])).is_empty():
+				no_model.append(String(pr[0]))
+	_ok("DATA", "every prop a place shows is a voxel model the game has", no_model.is_empty(), str(no_model))
+	var gear := String(ValleyLand.tool_row("rod").get("gear", ""))
+	_ok("DATA", "the rod is a gear FarmingFishingSim knows", FarmingFishingSim.FISHING_GEAR.has(gear), gear)
+
+	var rec := {"tools": {"rod": true, "bow": true}, "rent_until": 2085, "hens": 2, "goats": 1, "fed_day": 2004,
+		"eggs": 3, "milk": 1, "caught": 7, "dug": 4, "hunted": 1, "harvested": 12, "sold": {"meat_fish": 5, "stone": 2}}
+	var sv := ValleyLandSave.make_slot(rec)
+	var parsed: Variant = JSON.parse_string(JSON.stringify(sv))
+	_ok("SAVE", "a slot record survives JSON and validates", parsed is Dictionary and ValleyLandSave.validate_slot(parsed) == "", ValleyLandSave.validate_slot(parsed) if parsed is Dictionary else "")
+	var back := ValleyLandSave.make_slot(ValleyLandSave.read_slot(parsed))
+	_ok("SAVE", "read -> make gives the same bytes", JSON.stringify(back) == JSON.stringify(sv))
+	var sh := ValleyLandSave.make_shared({"day": 2004, "stock": {"fishing": 5, "quarry": 12, "hunt": 6}, "glut": {"stone": 600}, "base_bp": {"stone": 40000}})
+	var psh: Variant = JSON.parse_string(JSON.stringify(sh))
+	_ok("SAVE", "the shared record survives JSON and validates", psh is Dictionary and ValleyLandSave.validate_shared(psh) == "")
+	_ok("SAVE", "the shared record reads back the same", JSON.stringify(ValleyLandSave.make_shared(ValleyLandSave.read_shared(psh))) == JSON.stringify(sh))
+
+	# PLANTED faults: each check above must catch them.
+	var no_band := func(base: int, glut: int, _band: float) -> int: return base * 2 - glut
+	_ok("PLANTED", "a glut function that ignores the band is caught", not bound_violations(no_band, gmax).is_empty())
+	var never_eases := func(before: int, _decay: float) -> int: return before
+	_ok("PLANTED", "a glut that never eases is caught", days_to_clear(never_eases, gmax, 0.5) == -1)
+	var bad := sv.duplicate(true)
+	bad["hens"] = 1.5
+	_ok("PLANTED", "a fractional count in a save is refused", ValleyLandSave.validate_slot(bad) != "")
+	var bad2 := sh.duplicate(true)
+	bad2["schema_version"] = 99
+	_ok("PLANTED", "a save of an unknown schema is refused", ValleyLandSave.validate_shared(bad2) != "")

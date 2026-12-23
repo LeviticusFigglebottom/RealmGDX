@@ -1,0 +1,42 @@
+{
+  "schema": "realm-ai/1",
+  "id": "mount_gear",
+  "version": 1,
+  "doc": "Lane N water (docs/cloud/n/reach/water.md): the horse's gear sold at Harrow's Stable, and the rules for fighting from the saddle. Read by game/mounts/mount_gear.gd (MountGear) for game/mounts/horse_body.gd (speed, stamina drain, turn) and game/scenes/valley/n/valley_saddle.gd (ValleySaddle). Every horse starts in its stock gear (the first item of each slot, price 0). speed and turn multiply the gait's; drain multiplies the stamina a gait costs (recovery is not slowed); seat is added to the rider's seat against a fall; ward takes that share off the force of a blow on horse and rider; saddle_combat marks the saddle you can fight from. Prices in copper.",
+  "slots": ["saddle", "bridle", "barding"],
+  "items": {
+    "riding_saddle": {"slot": "saddle", "name": "Riding saddle", "price_cp": 0, "seat": 0.0, "saddle_combat": false, "doc": "Bramble's own: comfortable on the road, no cantle to brace against a blow."},
+    "war_saddle": {"slot": "saddle", "name": "War saddle", "price_cp": 60, "seat": 18.0, "saddle_combat": true, "stirrups": "high_cantle_war", "doc": "High cantle and long stirrups: you can strike and brace a lance from it."},
+    "snaffle_bridle": {"slot": "bridle", "name": "Snaffle bridle", "price_cp": 0, "turn": 1.0},
+    "curb_bridle": {"slot": "bridle", "name": "Curb bridle", "price_cp": 25, "turn": 1.2, "seat": 4.0, "doc": "She answers the rein quicker; turns are tighter at every gait."},
+    "no_barding": {"slot": "barding", "name": "No barding", "price_cp": 0, "speed": 1.0, "drain": 1.0, "ward": 0.0},
+    "quilted_caparison": {"slot": "barding", "name": "Quilted caparison", "price_cp": 40, "speed": 0.97, "drain": 1.08, "ward": 0.15, "construction": "con.padded", "material": "linen"},
+    "mail_barding": {"slot": "barding", "name": "Mail barding", "price_cp": 110, "speed": 0.9, "drain": 1.25, "ward": 0.3, "construction": "con.mail", "material": "iron", "doc": "Heavy: slower and she tires sooner, but blows glance off."}
+  },
+  "saddle_combat": {
+    "doc": "Fighting from the saddle (needs a saddle with saddle_combat). A strike uses the weapon in hand: its moveset's damage times MountedCombatSim's speed and height multipliers; each costs the horse swing_stamina. A lance charge needs a polearm in hand, at least MountedCombatSim.MIN_COUCH_SPEED_MPS of speed held over run_up_m without a halt, and costs charge_stamina; it spends the charge (speed falls as MountedCombatSim's couched hit spends it). A blown horse will not charge. A blow on the rider throws him when its force (damage times force_per_damage, plus heavy_force for a heavy blow, less ward) passes his seat (seat_base plus the gear's seat); the fall costs fall_hp health (never below 1) and he lands beside her.",
+    "swing_stamina": 4.0,
+    "charge_stamina": 10.0,
+    "run_up_m": 12.0,
+    "lance_reach_m": 3.6,
+    "swing_cooldown_s": 0.6,
+    "seat_base": 22.0,
+    "force_per_damage": 1.0,
+    "heavy_force": 14.0,
+    "fall_hp": 10.0
+  },
+  "prompts": {
+    "card": "Tack and gear",
+    "card_hint": "Saddles, bridles and barding for your horse",
+    "need_saddle": "You cannot fight from a riding saddle. Harrow's Stable sells a war saddle.",
+    "charge_ready": "Lance couched! Strike as you reach him.",
+    "no_shield": "With a hand on the reins only a shield guards you.",
+    "too_slow": "Not fast enough to couch the lance. Gallop at it.",
+    "blown": "Your horse is blown. She will not charge.",
+    "thrown": "You are thrown from the saddle!",
+    "bought": "Bought: {item}.",
+    "equipped": "Fitted: {item}.",
+    "short": "Not enough in your purse for that.",
+    "no_horse": "You need a horse first."
+  }
+}

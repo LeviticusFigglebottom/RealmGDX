@@ -32,6 +32,11 @@ const MAX_QTY := 10000
 const MAX_FINE := 1000000
 const MAX_BOUNTY := 10000000
 const MAX_COIN := 1000000000
+## Cloud Z (test_z_long_play, P soak band S8): the player's journal here and the deed log kept only their newest
+## rows; both grew by every rest, shift and trade for as long as the game ran (the save with them).
+const JOURNAL_KEEP := 200
+const DEEDS_LOG_KEEP := 256
+const COMMAND_LOG_KEEP := 4096
 
 const NEEDS_MODE_OFF := &"off"
 const NEEDS_MODE_WET_COLD := &"wet_cold"
@@ -89,6 +94,19 @@ var command_log: Array[Dictionary] = []
 var deeds_log: Array[Dictionary] = []
 
 ## Settlement market state (shared world state observed & mutated cleanly via commands).
+## B2 (cloud X factions): the home market's buy-price relief from an enacted council tariff motion, in basis points
+## (0 = none, capped at MAX_POLICY_RELIEF_BP). Derived state: ValleyCouncil sets it from its saved policy effects on
+## every day and frame, so it is not saved here.
+const MAX_POLICY_RELIEF_BP := 2500
+var policy_buy_relief_bp := 0
+## Cloud SK: the skill book whose trade perks price a slot's own trades at the stall (set by the walked valley's
+## presence hooks; derived, not saved; null: every slot pays the board's price). `last_trade_cp`: the copper the
+## newest applied buy or sell moved (learning by doing reads it after command_applied).
+var skill_book: SkillBook = null
+var last_trade_cp := 0
+## A shut market (the walked town under siege, ValleySiege.apply_market): buy and sell are refused with this reason.
+## Not saved: re-derived from the siege at every Chronicle price sync.
+var market_closed_reason := ""
 var market: Dictionary = {
 	settlement_id = &"harrow_ford",
 	merchant_coin = 2000,
@@ -104,6 +122,13 @@ var market: Dictionary = {
 ##   inns:    inn id -> {name, rate}
 var markets: Dictionary = {}
 var inns: Dictionary = {}
+## The exchange rule of the active theme (B5), or null for coin. When set (ValleySession.set_theme_id, from the theme's
+## `economy/exchange.json` mode "barter"), a market buy is paid and a market sale is paid out in goods through it
+## (`can_pay(slot, cp)`, `settle_buy(slot, cp)`, `settle_sell(slot, cp)`; ThemeSitesLedger) and no coin moves on either
+## side. Null: the coin rules below, unchanged.
+var exchange: Object = null
+## The last barter settlement of a market trade ({} after a coin trade): {ok, id, qty, name}.
+var last_exchange: Dictionary = {}
 
 
 func _init(p_seed := 1, p_needs: RefCounted = null, p_audio: MaterialAudio = null,
@@ -200,13 +225,43 @@ func has_player(player_slot: int) -> bool:
 	return _players.has(player_slot)
 
 
+## The one wanted record (AUDIT_1 item 9): when the valley's law is bound (ValleyLaw.bind_surfaces), `wanted` and
+## `bounty` in player_state are read from it (law_record: slot -> {wanted, bounty}), and the fines below are mirrored
+## into it as they are issued, paid or resisted (law_fine: slot, op, fine, extra). `fines_due` keeps this list's own
+## sum. Unbound (a bare surfaces bus in a headless test), the fields are this bus's own as before.
+var law_record: Callable = Callable()
+var law_fine: Callable = Callable()
+
+
 func player_state(player_slot: int) -> Dictionary:
-	return (_players[player_slot] as Dictionary).duplicate(true)
+	var out: Dictionary = (_players[player_slot] as Dictionary).duplicate(true)
+	if law_record.is_valid():
+		var r: Dictionary = law_record.call(player_slot)
+		out["fines_due"] = int(out.get("bounty", 0))
+		out["wanted"] = bool(r.get("wanted", false))
+		out["bounty"] = int(r.get("bounty", 0))
+	return out
+
+
+func _law_fine(player_slot: int, op: StringName, f: Dictionary, extra: int = 0) -> void:
+	if law_fine.is_valid():
+		law_fine.call(player_slot, op, f.duplicate(), extra)
 
 
 func set_hp(player_slot: int, value: int) -> void:
 	if _players.has(player_slot):
 		_players[player_slot].hp = clampi(value, 0, int(_players[player_slot].max_hp))
+
+
+static func _qty_words(q: float) -> String:
+	return str(int(round(q))) if absf(q - round(q)) < 0.05 else "%.1f" % q
+
+
+## True when the slot can pay `total_cp` at the market: its purse, or under a barter exchange its goods.
+func can_pay(player_slot: int, total_cp: int) -> bool:
+	if exchange != null:
+		return bool(exchange.call(&"can_pay", player_slot, total_cp))
+	return coin_of(player_slot) >= total_cp
 
 
 ## The slot's purse in copper (-1 for an unknown slot). The valley's one purse (ValleyPurse mirrors it).
@@ -243,6 +298,8 @@ func credit_goods(player_slot: int, good: StringName, delta: int) -> int:
 func buy_price(good: StringName, market_id: StringName = &"") -> int:
 	var base: int = int(BASE_PRICES.get(good, 10))
 	var mult: int = int(market_of(market_id).get("price_mult_bp", {}).get(good, BP))
+	if market_id == &"" and policy_buy_relief_bp > 0:   # B2: a council's tariff relief at the home market
+		return maxi(1, (base * mult * (BP - clampi(policy_buy_relief_bp, 0, MAX_POLICY_RELIEF_BP))) / (BP * BP))
 	return maxi(1, (base * mult) / BP)
 
 
@@ -250,6 +307,46 @@ func sell_price(good: StringName, market_id: StringName = &"") -> int:
 	var base: int = int(BASE_PRICES.get(good, 10))
 	var mult: int = int(market_of(market_id).get("price_mult_bp", {}).get(good, BP))
 	return maxi(1, (base * mult * SELL_RATIO_BP) / (BP * BP))
+
+
+## Cloud SK: what `player_slot` pays a unit: the board's price (with the council's relief) x the slot's trade perk,
+## never under the board's floor (MIN_PRICE_MULT_BP of the base) nor over the board's price.
+func buy_price_for(player_slot: int, good: StringName, market_id: StringName = &"") -> int:
+	var unit := buy_price(good, market_id)
+	if skill_book == null or not skill_book.has_slot(player_slot):
+		return unit
+	var m := skill_book.fx(player_slot, "trade.buy_mult")
+	if m >= 1.0:
+		return unit
+	var floor_cp := maxi(1, (int(BASE_PRICES.get(good, 10)) * MIN_PRICE_MULT_BP) / BP)
+	return mini(unit, maxi(floor_cp, roundi(float(unit) * m)))
+
+
+## Cloud SK: what the stall pays `player_slot` a unit: the board's payout x the slot's trade perk, never above nine
+## tenths of what the same slot would pay for it (no loop of buying and selling can make coin from the one purse).
+func sell_price_for(player_slot: int, good: StringName, market_id: StringName = &"") -> int:
+	var unit := sell_price(good, market_id)
+	if skill_book == null or not skill_book.has_slot(player_slot):
+		return unit
+	var m := skill_book.fx(player_slot, "trade.sell_mult")
+	if m <= 1.0:
+		return unit
+	return maxi(unit, mini(roundi(float(unit) * m), (buy_price_for(player_slot, good, market_id) * 9) / 10))
+
+
+## What a stall whose board stands at `mult_bp` for `good` would pay `player_slot`: sell_price_for's rule for a market that
+## is not open yet (the waystone's word from another town).
+func sell_price_at(player_slot: int, good: StringName, mult_bp: int) -> int:
+	var base := int(BASE_PRICES.get(good, 10))
+	var unit := maxi(1, (base * mult_bp * SELL_RATIO_BP) / (BP * BP))
+	if skill_book == null or not skill_book.has_slot(player_slot):
+		return unit
+	var m := skill_book.fx(player_slot, "trade.sell_mult")
+	if m <= 1.0:
+		return unit
+	var board := maxi(1, (base * mult_bp) / BP)
+	var mine := mini(board, maxi(maxi(1, (base * MIN_PRICE_MULT_BP) / BP), roundi(float(board) * skill_book.fx(player_slot, "trade.buy_mult"))))
+	return maxi(unit, mini(roundi(float(unit) * m), (mine * 9) / 10))
 
 
 ## cloud F: the market a trade goes to: Belorgard's own (`market`) for "", else an opened settlement market ({} if none).
@@ -423,6 +520,8 @@ func handle_sim_command(cmd: GameCommand) -> Dictionary:
 		reason = String(res.get("reason", "")),
 	}
 	command_log.append(rec)
+	if command_log.size() > COMMAND_LOG_KEEP:       # cloud Z: in memory for replay tests; the newest only in a long game
+		command_log = command_log.slice(command_log.size() - (COMMAND_LOG_KEEP >> 1))
 	if bool(res.ok):
 		command_applied.emit(rec)
 	else:
@@ -459,7 +558,7 @@ func _apply(cmd: GameCommand) -> Dictionary:
 				return {ok = false, reason = "lease cap exceeded for %s" % inn_id}
 			leases[inn_id] = cur_nights + nights
 			p.rented_room = {active = true, inn_id = inn_id, nights_left = int(leases[inn_id])}
-			_add_journal_entry(p, &"lodging", "Rented room at %s" % _place_name(inn_id), "Paid %d copper for %d night(s)." % [cost, nights])
+			_add_journal_entry(p, &"lodging", "Rented room at %s" % _place_name(inn_id), "Paid %s for %s." % [VoiceWords.money(cost), VoiceWords.count(nights, "night")])
 			audio.play_sfx(s, &"coin_clink")
 			audio.voice_bark(s, &"innkeeper", &"hearthfolk", "Key's on the peg—warm hearth upstairs.")
 			return {ok = true}
@@ -541,6 +640,7 @@ func _apply(cmd: GameCommand) -> Dictionary:
 			var f := {id = fid, jurisdiction = jur, amount = amt, reason = reason, paid = false, resisted = false}
 			(p.fines as Array).append(f)
 			p.bounty = mini(MAX_BOUNTY, int(p.bounty) + amt)
+			_law_fine(s, &"issued", f)
 			_add_journal_entry(p, &"law", "Fine issued (%s)" % display_name(jur), "Owe %d copper for %s (fine #%d)." % [amt, reason, fid])
 			audio.play_sfx(s, &"fine_horn")
 			audio.voice_bark(s, &"guard", &"guard", "Halt! Answer the bailiff's fine.")
@@ -567,6 +667,7 @@ func _apply(cmd: GameCommand) -> Dictionary:
 				p.bounty = maxi(0, int(p.bounty) - amt)
 				if int(p.bounty) == 0:
 					p.wanted = false
+				_law_fine(s, &"paid", found)
 				_add_journal_entry(p, &"law", "Paid fine #%d" % fid, "Settled %d copper with %s." % [amt, display_name(found.jurisdiction)])
 				audio.play_sfx(s, &"coin_clink")
 				audio.voice_bark(s, &"guard", &"guard", "Debt squared. Keep the peace.")
@@ -597,6 +698,7 @@ func _apply(cmd: GameCommand) -> Dictionary:
 			found.amount = cur_amt + surcharge
 			p.bounty = mini(MAX_BOUNTY, int(p.bounty) + surcharge)
 			p.wanted = true
+			_law_fine(s, &"resisted", found, surcharge)
 			_add_journal_entry(p, &"law", "Resisted arrest (fine #%d)" % fid, "Bounty increased by %d to %d copper; wanted!" % [surcharge, int(p.bounty)])
 			audio.voice_bark(s, &"guard", &"guard", "Resisting the watch! Seize them!")
 			_emit_deed(&"ResistArrest", s, {fine_id = fid, bounty = int(p.bounty)})
@@ -616,6 +718,8 @@ func _apply(cmd: GameCommand) -> Dictionary:
 			return {ok = true}
 
 		&"buy":
+			if market_closed_reason != "" and str(a.get("market", "")) == "":
+				return {ok = false, reason = market_closed_reason}
 			var good := StringName(str(a.get("good", a.get("item", ""))))
 			var qty := int(a.get("qty", 1))
 			if qty <= 0 or qty > MAX_QTY:
@@ -629,20 +733,32 @@ func _apply(cmd: GameCommand) -> Dictionary:
 			var avail: int = int(mk.stock.get(good, 0))
 			if avail < qty:
 				return {ok = false, reason = "market short on %s (%d < %d)" % [good, avail, qty]}
-			var unit := buy_price(good, mid)
+			var unit := buy_price_for(s, good, mid)   # cloud SK: the slot's trade perk
 			var total := unit * qty
-			if total <= 0 or int(p.coin) < total:
-				return {ok = false, reason = "insufficient coin (%d < %d)" % [int(p.coin), total]}
-			p.coin = int(p.coin) - total
-			mk.merchant_coin = mini(MAX_COIN, int(mk.merchant_coin) + total)
+			last_trade_cp = total
+			last_exchange = {}
+			if exchange != null:
+				# Barter: goods worth `total` leave the slot's pack; neither purse moves.
+				var paid: Dictionary = exchange.call(&"settle_buy", s, total)
+				if not bool(paid.get("ok", false)):
+					return {ok = false, reason = String(paid.get("reason", "nothing to trade"))}
+				last_exchange = paid
+			else:
+				if total <= 0 or int(p.coin) < total:
+					return {ok = false, reason = "insufficient coin (%d < %d)" % [int(p.coin), total]}
+				p.coin = int(p.coin) - total
+				mk.merchant_coin = mini(MAX_COIN, int(mk.merchant_coin) + total)
 			mk.stock[good] = avail - qty
 			p.inventory[good] = int(p.inventory.get(good, 0)) + qty
-			_add_journal_entry(p, &"trade", "Bought %dx %s" % [qty, display_name(good)], "Paid %d copper (%d each) at %s." % [total, unit, display_name(market.settlement_id) if mid == &"" else _place_name(mid)])
+			var at_b := display_name(market.settlement_id) if mid == &"" else _place_name(mid)
+			_add_journal_entry(p, &"trade", "Bought %dx %s" % [qty, display_name(good)], ("Gave %s %s at %s." % [_qty_words(float(last_exchange.qty)), String(last_exchange.name), at_b]) if not last_exchange.is_empty() else "Paid %d copper (%d each) at %s." % [total, unit, at_b])
 			audio.play_sfx(s, &"coin_clink")
 			audio.voice_bark(s, &"merchant", &"merchant", "Fine goods, fair weight.")
 			return {ok = true}
 
 		&"sell":
+			if market_closed_reason != "" and str(a.get("market", "")) == "":
+				return {ok = false, reason = market_closed_reason}
 			var good := StringName(str(a.get("good", a.get("item", ""))))
 			var qty := int(a.get("qty", 1))
 			if qty <= 0 or qty > MAX_QTY:
@@ -656,15 +772,25 @@ func _apply(cmd: GameCommand) -> Dictionary:
 			var smk := market_of(smid)
 			if smk.is_empty():
 				return {ok = false, reason = "unknown market %s" % smid}
-			var unit := sell_price(good, smid)
+			var unit := sell_price_for(s, good, smid)   # cloud SK: the slot's trade perk
 			var payout := unit * qty
-			if payout <= 0 or int(smk.merchant_coin) < payout:
-				return {ok = false, reason = "merchant purse too low (%d < %d)" % [int(smk.merchant_coin), payout]}
+			last_trade_cp = payout
+			last_exchange = {}
+			if exchange != null:
+				# Barter: the merchant pays in goods worth `payout`; neither purse moves.
+				var got: Dictionary = exchange.call(&"settle_sell", s, payout)
+				if not bool(got.get("ok", false)):
+					return {ok = false, reason = String(got.get("reason", "nothing offered"))}
+				last_exchange = got
+			else:
+				if payout <= 0 or int(smk.merchant_coin) < payout:
+					return {ok = false, reason = "merchant purse too low (%d < %d)" % [int(smk.merchant_coin), payout]}
+				p.coin = mini(MAX_COIN, int(p.coin) + payout)
+				smk.merchant_coin = int(smk.merchant_coin) - payout
 			p.inventory[good] = have - qty
-			p.coin = mini(MAX_COIN, int(p.coin) + payout)
-			smk.merchant_coin = int(smk.merchant_coin) - payout
 			smk.stock[good] = int(smk.stock.get(good, 0)) + qty
-			_add_journal_entry(p, &"trade", "Sold %dx %s" % [qty, display_name(good)], "Received %d copper (%d each) at %s." % [payout, unit, display_name(market.settlement_id) if smid == &"" else _place_name(smid)])
+			var at_s := display_name(market.settlement_id) if smid == &"" else _place_name(smid)
+			_add_journal_entry(p, &"trade", "Sold %dx %s" % [qty, display_name(good)], ("Received %s %s at %s." % [_qty_words(float(last_exchange.qty)), String(last_exchange.name), at_s]) if not last_exchange.is_empty() else "Received %d copper (%d each) at %s." % [payout, unit, at_s])
 			audio.play_sfx(s, &"coin_clink")
 			audio.voice_bark(s, &"merchant", &"merchant", "Always buying—here's your coin.")
 			return {ok = true}
@@ -769,6 +895,8 @@ func _add_journal_entry(p: Dictionary, kind: StringName, title: String, body: St
 		title = title,
 		body = body,
 	})
+	if (p.journal as Array).size() > JOURNAL_KEEP:
+		p.journal = (p.journal as Array).slice((p.journal as Array).size() - JOURNAL_KEEP)
 
 
 func _emit_deed(kind: StringName, player_slot: int, payload: Dictionary) -> void:
@@ -781,6 +909,8 @@ func _emit_deed(kind: StringName, player_slot: int, payload: Dictionary) -> void
 		payload = payload.duplicate(true),
 	}
 	deeds_log.append(d)
+	if deeds_log.size() > DEEDS_LOG_KEEP:
+		deeds_log = deeds_log.slice(deeds_log.size() - DEEDS_LOG_KEEP)
 	deed_emitted.emit(d)
 
 
@@ -1315,3 +1445,17 @@ class _LocalNeedsState extends RefCounted:
 		for s: int in keys:
 			(out["slots"] as Array).append(slot_hash(s))
 		return RealmRng.hash_string(RealmRng.canonical_json(out))
+
+
+## lane N home (ValleyHomestead): a night in the slot's own bed, in a homestead it built: the &"rest" outcome (hp,
+## warm and dry, rest_count, journal, chime) without an inn's lease. The world hour moves only in single player (Rule
+## 8); the living clock is run to morning by the caller (ValleyOrientation.after_rest), as after the Flagon's rest.
+func rest_at_home(player_slot: int, home_id: StringName, hours := 8) -> Dictionary:
+	if not _players.has(player_slot):
+		return {ok = false, reason = "unknown player_slot %d" % player_slot}
+	if hours <= 0 or hours > 24:
+		return {ok = false, reason = "invalid sleep hours %d (must be 1..24)" % hours}
+	_complete_sleep(player_slot, home_id, hours)
+	if slots.count() <= 1:
+		world_hour += hours
+	return {ok = true}

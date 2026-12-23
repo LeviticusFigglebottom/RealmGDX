@@ -269,7 +269,7 @@ func _cards(lv: LivingValley) -> void:
 		u.check(_inside(orch.interaction_card), "notice board: the d-pad moves on the card")
 		await _pad(JOY_BUTTON_B)
 		u.check(not orch.is_interaction_card_open(), "notice board: B closes the card")
-	# ---- a stall: the card's second choice by d-pad then A (the theft)
+	# ---- a stall: down the card by d-pad to the theft, then A
 	var dl: ValleyDeeds = s.deeds
 	var keeper := int(dl.person_by_key("vela_loom"))
 	lv.deeds_presenter.open_stall(keeper)
@@ -277,8 +277,12 @@ func _cards(lv: LivingValley) -> void:
 	var card: Control = orch.interaction_card
 	u.check(orch.is_interaction_card_open() and _focus() == card.call(&"choice_button_at", 0), "stall: focus lands on the first choice", _fname())
 	await _pad(JOY_BUTTON_DPAD_DOWN)
-	var steal: Button = card.call(&"choice_button_at", 1) as Button
-	u.check(_focus() == steal, "stall: the d-pad moves to the second choice", _fname())
+	u.check(_focus() == card.call(&"choice_button_at", 1), "stall: the d-pad moves to the second choice", _fname())
+	for _i in 24:                # the theft, wherever the lanes' own choices put it on the card
+		if _focus() != null and String(_focus().get_meta(&"choice_id", "")) == "steal":
+			break
+		await _pad(JOY_BUTTON_DPAD_DOWN)
+	u.check(_focus() != null and String(_focus().get_meta(&"choice_id", "")) == "steal", "stall: the d-pad reaches the theft", _fname())
 	var thefts_before := s.deeds.log.filter(func(r): return String(r.kind) == "Theft").size()
 	await _pad(JOY_BUTTON_A)
 	await _settle(2)

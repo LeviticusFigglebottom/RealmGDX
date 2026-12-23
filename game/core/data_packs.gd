@@ -30,15 +30,15 @@ const VERB := {
 	"add_file": "add file", "replace_file": "replace file", "remove_file": "remove file",
 }
 
-static var _ready := false
+static var _ready := false      # op_lint: static ok, _ensure builds under _mutex and says _ready last
 static var _mutex := Mutex.new()
-static var _data_dir := ""
+static var _data_dir := ""      # op_lint: static ok, _ensure builds under _mutex and says _ready last
 static var _cfg: Dictionary = {}
-static var _spec: DataPackSpec = null
-static var _theme := ""
-static var _layers: Array = []        # [{kind, id, priority, version, files: {rel: path}, remove_files: []}]
-static var _setup: DataPackMerge.Report = null
-static var _content_key := ""         # memo of content_key(); "" = not worked out yet
+static var _spec: DataPackSpec = null      # op_lint: static ok, _ensure builds under _mutex and says _ready last
+static var _theme := ""      # op_lint: static ok, _ensure builds under _mutex and says _ready last
+static var _layers: Array = []        # [{kind, id, priority, version, files: {rel: path}, remove_files: []}]      # op_lint: static ok, _ensure builds under _mutex and says _ready last
+static var _setup: DataPackMerge.Report = null      # op_lint: static ok, _ensure builds under _mutex and says _ready last
+static var _content_key := ""         # memo of content_key(); "" = not worked out yet      # op_lint: static ok, _ensure builds under _mutex and says _ready last
 
 
 # ------------------------------------------------------------------------------------------------ set-up
@@ -621,6 +621,34 @@ static func report() -> Dictionary:
 		"errors": rep.count("error"), "warnings": rep.count("warn"),
 		"conflicts": conflicts(rep.events).size(),
 	}
+
+
+## A rule value as the Chronicle may take it. The Chronicle (C++) checks biome ids against the shipped biome index
+## and plans its world from the shipped biomes; a pack's biomes live in the layered registry the GDScript worldgen
+## (the region plan) reads. So a "biome_set" or biome-registry "weights" knob keeps, for the Chronicle, only ids the
+## shipped index has (a set left empty is "all"); the full value still drives the region. Any other knob: unchanged.
+static func chronicle_value(kdef: Dictionary, val: Variant) -> Variant:
+	var t := String(kdef.get("type", ""))
+	var dom: Variant = kdef.get("domain", "")   # a list of keys on other weights knobs: never String(Array)
+	var by_reg := t == "weights" and dom is String and String(dom) == "biome_registry"
+	if t != "biome_set" and not by_reg:
+		return val
+	var core := {}
+	var idx: Variant = DataRoot.load_core_json("biomes/_index.json")
+	if idx is Dictionary:
+		for e: Variant in (idx as Dictionary).get("biomes", []):
+			if e is Dictionary:
+				core[String((e as Dictionary).get("id", ""))] = true
+	if t == "biome_set" and val is Array:
+		var keep: Array = (val as Array).filter(func(x: Variant) -> bool: return core.has(String(x)))
+		return keep if not keep.is_empty() else "all"
+	if by_reg and val is Dictionary:
+		var w := {}
+		for k: Variant in (val as Dictionary).keys():
+			if core.has(String(k)):
+				w[k] = (val as Dictionary)[k]
+		return w
+	return val
 
 
 ## The events where one pack changed what another pack had written (not core, not the theme): the cases a

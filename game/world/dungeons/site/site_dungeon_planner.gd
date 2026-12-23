@@ -11,7 +11,7 @@ extends RefCounted
 const FORMAT := "realm-site-dungeon"
 const VERSION := 1
 const RULES_REL := "dungeons/site_rules.json"
-const THEME_KINDS_REL := "themes/fantasy/dungeons/kinds.json"
+const THEME_KINDS_SUB := "dungeons/kinds.json"   # in the active theme (ThemeData)
 
 const K_KIND := 1
 const K_ERA := 2
@@ -21,10 +21,13 @@ const K_MISSION := 5
 const K_PURPOSE := 6
 const K_OCCUPANTS := 7
 const K_STORY := 8
+const K_BAND := 9          # cloud DB: the size band (a den at tier 1, by the kind's share; SiteSize)
 const K_LEVEL := 100
 
 static var _rules_cache: Dictionary = {}
 static var _theme_cache: Dictionary = {}
+static var _theme_cache_id := ""
+static var _theme_lock := Mutex.new()     # a level is built on a worker while another is planned
 static var _family_cache: Dictionary = {}
 
 
@@ -39,10 +42,14 @@ static func theme_kinds(rel := "") -> Dictionary:
 	if rel != "":
 		var v2: Variant = DataRoot.load_json(rel)
 		return v2 if v2 is Dictionary else {}
-	if _theme_cache.is_empty():
-		var v: Variant = DataRoot.load_json(THEME_KINDS_REL)
+	_theme_lock.lock()
+	if _theme_cache.is_empty() or _theme_cache_id != ThemeData.active_id():
+		var v: Variant = ThemeData.load_json(THEME_KINDS_SUB)
 		_theme_cache = v if v is Dictionary else {}
-	return _theme_cache
+		_theme_cache_id = ThemeData.active_id()
+	var kinds := _theme_cache
+	_theme_lock.unlock()
+	return kinds
 
 
 ## The light and air of dungeon kind `kind` (themes/.../moods.json: ambient, fog, vfog, fill, lights, tints, air), {} when
@@ -89,6 +96,10 @@ static func plan(record: Dictionary, knobs: Dictionary, p_rules: Dictionary = {}
 	R = R.fork(RealmRng.hash_string(kind) & 0x7fffffff)
 	var tier := clampi(int(record.tier), 1, 6)
 	var TR: Dictionary = (RU.tiers as Dictionary)[str(tier)]
+	var band := SiteSize.band_of(record, K, tier, RU, R.fork(K_BAND))
+	var den := band == SiteSize.DEN
+	if den:
+		TR = SiteSize.rules(RU, band, tier)
 	var danger := float(record.danger)
 	if danger < 0.0:
 		danger = float((RU.tier_rules.danger_from_tier as Array)[tier - 1])
@@ -97,7 +108,7 @@ static func plan(record: Dictionary, knobs: Dictionary, p_rules: Dictionary = {}
 	var p := {
 		format = FORMAT, version = VERSION, site_id = String(record.site_id), seed = seed, kind = kind,
 		style = String(K.style), poi = String(record.poi), origin_story = String(K.get("origin_story", record.origin_story)),
-		tier = tier, danger = danger, biome = String(record.biome), family = family, ambience = amb,
+		tier = tier, size = band, danger = danger, biome = String(record.biome), family = family, ambience = amb,
 		entrance_piece = String(K.get("entrance", "")), era_layers = [], faction = "", knobs = knobs.duplicate(true),
 		levels = [], links = [], mission = {}, occupants = {}, story = {}, stats = {}, digest = "",
 	}
@@ -111,8 +122,12 @@ static func plan(record: Dictionary, knobs: Dictionary, p_rules: Dictionary = {}
 	var depth: Array = knobs.get("depth", [1, 3])
 	var levels := clampi(int(TR.levels), int(depth[0]), int(depth[1]))
 	var storeys := maxi(1, int(K.get("storeys_per_level", 1)))
+	if den:                  # a den: the mouth and one or two chambers, one level, no stair (site_rules size_bands)
+		total = RS.ir(TR.rooms)
+		levels = 1
+		storeys = 1
 	var nlev := levels * storeys
-	var min_per := 2 if storeys > 1 else 4
+	var min_per := 2 if storeys > 1 or den else 4
 	total = maxi(total, nlev * min_per)
 	var per := _split_rooms(total, nlev, min_per, RS, storeys > 1)
 	var loop_ratio := float(knobs.get("loop_ratio", 0.3))
@@ -138,10 +153,14 @@ static func plan(record: Dictionary, knobs: Dictionary, p_rules: Dictionary = {}
 		var ctx := {style = String(LK.style), level = i, n = int(per[i]), kind = LK, geo = RU.geometry, first = i == 0,
 			last = i == nlev - 1, rng = R.fork(K_LEVEL + i), loop_ratio = loop_ratio,
 			variants = variant_weights(RU, LK)}
+		var over := SiteSize.layout(RU, band)
+		if not over.is_empty():
+			ctx.style = String(over.style)
+			ctx.variants = over.variants
 		var lay := SiteLayouts.build(ctx)
 		lay["index"] = i
 		lay["kind"] = lk
-		lay["style"] = String(LK.style)
+		lay["style"] = String(ctx.style)
 		lay["layer"] = layer
 		(p.levels as Array).append(lay)
 	# links: the surface to the first entry, each level's way down to the next level's entry

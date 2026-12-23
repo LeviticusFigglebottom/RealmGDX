@@ -4,7 +4,7 @@ extends Node
 ##
 ## Every stall of a settlement's cast (SettlementPeople.cast: a market piece, or a selling work building's door) and
 ## every inn bed (service kind "bed", at the inn's door) is an interactable at its world spot. The interact key there
-## (one line in LivingValley.action_context_interact: `SettlementServices.interact(self, pos)`) opens the shared
+## (LivingValley lists the stall or bed in its pick, `point_near`; `SettlementServices.interact` for tools) opens the shared
 ## interaction card, as Belorgard's stall does (ValleyDeedsPresenter.open_stall), with that settlement's goods at its
 ## own prices (SettlementPeople.prices_for: the Chronicle's get_settlement_prices when the journey has them).
 ## Buying and selling go through ValleySurfaces like Belorgard's market (the canonical &"buy"/&"sell" with
@@ -239,6 +239,20 @@ static func place_name(rec: Dictionary) -> String:
 	return String(rec.get("name", "")) if String(rec.get("name", "")) != "" else String(rec["id"])
 
 
+## The town's own price board (good -> its price over the usual one), as ValleySession.price_board reads it: the waystone,
+## the news on arrival and the stalls all quote one price (they did not: the stalls looked the goods up by another name
+## and paid the usual price for them). {} without a Chronicle or for a town it does not know.
+static func board_ratios(rec: Dictionary, chronicle: Object) -> Dictionary:
+	var out := {}
+	var v: Variant = chronicle.call(&"view") if chronicle != null and chronicle.has_method(&"view") else null
+	if not (v is Object) or not (v as Object).has_method(&"prices") or int(rec.get("settlement_id", 0)) == 0:
+		return out
+	for gv: Variant in ((v as Object).call(&"prices", int(rec["settlement_id"])) as Dictionary).get("goods", []):
+		if gv is Dictionary:
+			out[String((gv as Dictionary).get("theme_id", (gv as Dictionary).get("core_token", "")))] = clampf(float((gv as Dictionary).get("index_ratio", 1.0)), 0.25, 4.0)
+	return out
+
+
 ## Opens (or re-prices) the settlement's market in ValleySurfaces from its prices. Returns the market id.
 static func open_market(surfaces: ValleySurfaces, rec: Dictionary, chronicle: Object = null) -> StringName:
 	var cf := cfg()
@@ -246,8 +260,9 @@ static func open_market(surfaces: ValleySurfaces, rec: Dictionary, chronicle: Ob
 	var own: Array = rec.get("goods", [])
 	var mult := {}
 	var stock := {}
+	var board := board_ratios(rec, chronicle)
 	for g: StringName in ValleySurfaces.BASE_PRICES:
-		mult[g] = int(round(float(pr.get(String(g), 1.0)) * float(ValleySurfaces.BP)))
+		mult[g] = int(round(float(board.get(String(g), pr.get(String(g), 1.0))) * float(ValleySurfaces.BP)))
 		stock[g] = int(cf.get("stock_own", 30)) if String(g) in own else int(cf.get("stock_other", 4))
 	var coins: Array = cf.get("merchant_coin_by_wealth", [300, 600, 1200, 2400])
 	var mid := market_id(rec)
@@ -334,7 +349,7 @@ func open_stall_card(pt: Dictionary, notice: Dictionary = {}) -> Dictionary:
 	var choices: Array = []
 	for g: String in goods:
 		var gn := StringName(g)
-		var price := sf.buy_price(gn, mid)
+		var price := sf.buy_price_for(slot, gn, mid)
 		var left := int(m.stock.get(gn, 0))
 		choices.append({"id": "buy:" + g, "text": word("buy") % [ValleySurfaces.display_name(gn), price],
 			"enabled": left > 0 and sf.coin_of(slot) >= price,
@@ -346,7 +361,7 @@ func open_stall_card(pt: Dictionary, notice: Dictionary = {}) -> Dictionary:
 		if sf.goods_of(slot, gk) <= 0 or sells >= int(cfg().get("card_sells_max", 5)):
 			continue
 		sells += 1
-		var sp := sf.sell_price(gk, mid)
+		var sp := sf.sell_price_for(slot, gk, mid)
 		choices.append({"id": "sell:" + String(gk), "text": word("sell") % [ValleySurfaces.display_name(gk), sp],
 			"enabled": int(m.merchant_coin) >= sp, "hint": word("sell_hint") % sf.goods_of(slot, gk)})
 	if host != null and host.get(&"valley_gear") is ValleyGear:

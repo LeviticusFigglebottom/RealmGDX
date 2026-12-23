@@ -29,6 +29,7 @@ const NAME_PATHS := [
 	"place.settlement", "place.ruler", "place.faction", "place.landmark", "place.region",
 	"situation.subject", "situation.place", "situation.giver", "situation.rival", "situation.solver",
 	"price.dear_place", "politics.enemy", "politics.plotter", "route.landmark",
+	"town.settlement", "town.realm", "town.ruler", "town.enemy", "town.loss",
 ]
 const _NON_NAME_FIRST := ["The", "A", "An", "My", "Our", "Your", "His", "Her", "Their", "Some"]
 const MAX_DEPTH := 14
@@ -45,23 +46,53 @@ var _re_var := RegEx.new()
 var missing_log: Array = []       # symbols that were asked for but do not exist (lint/test aid)
 
 static var _shared: Object = null
+static var _shared_lock := Mutex.new()      # workers may ask first
 
 
-## One grammar per process (the theme files are ~250 KB); `theme` selects data/themes/<theme>/dialogue.
+## One grammar per theme (the theme files are ~250 KB); `theme` selects data/themes/<theme>/dialogue. With no theme
+## given it follows the active theme (ThemeData; B5), else the pack resolver's theme: the grammar is built again only
+## when that theme changes, so under the default theme it is the one grammar it always was.
 static func shared(theme: String = "") -> Object:
-	if not is_instance_valid(_shared):
-		_shared = load("res://dialogue/text_grammar.gd").new(theme if theme != "" else DataPacks.active_theme())
+	_shared_lock.lock()
+	var got := _shared_locked(theme)
+	_shared_lock.unlock()
+	return got
+
+
+static func _shared_locked(theme: String = "") -> Object:
+	var want := theme if theme != "" else (ThemeData.active_id() if ThemeData.active_id() != ThemeData.DEFAULT_ID else DataPacks.active_theme())
+	if not is_instance_valid(_shared) or String(_shared.get(&"theme_id")) != want:
+		_shared = load("res://dialogue/text_grammar.gd").new(want)
 	return _shared
 
 
-func _init(theme: String = "fantasy") -> void:
+var theme_id := ""
+
+
+func _init(theme: String = "fantasy") -> void:  # theme-lint: ok (the default argument is the default theme's id)
+	theme_id = theme
 	_re_bind.compile("\\[(\\w+):#([^#]+)#\\]")
 	_re_opt.compile("\\(\\?(.*?)\\?\\)")
 	_re_sym.compile("#([^#\\s]+)#")
 	_re_var.compile("\\{([^}|]+)(?:\\|([^}]+))?\\}")
 	voice = D.data("dialogue/voice.json")
 	quirk_hooks = D.data("dialogue/quirk_hooks.json")
+	# B5 layering: a theme other than the default is read over the default theme's grammar, file by file and
+	# symbol by symbol (a theme ships only the symbols it words its own way; its lexicon is merged key by key).
+	# Under the default theme this is exactly the one folder it always read.
+	if theme != ThemeData.DEFAULT_ID and DirAccess.dir_exists_absolute(D.root().path_join("themes/%s/dialogue" % theme)):
+		_load_dialogue_dir(ThemeData.DEFAULT_ID)
+	_load_dialogue_dir(theme)
+	for cat: String in LEX_CATS:
+		var m: Variant = lexicon.get(cat, {})
+		if m is Dictionary:
+			for tok: String in m:
+				_lex_index[tok] = m[tok]
+
+
+func _load_dialogue_dir(theme: String) -> void:
 	var dir := D.root().path_join("themes/%s/dialogue" % theme)
+	var appends: Array = []   # ["+symbol" fragments]: added to the symbol of that name once every file is read
 	# Folder list and files through the layered resolver (docs/prod/packs/DESIGN.md): a pack can add a grammar
 	# file. With nothing layered this is the same listing and the same reads as before.
 	for f in DataPacks.files_at(dir):
@@ -71,19 +102,26 @@ func _init(theme: String = "fantasy") -> void:
 		if not (d is Dictionary):
 			continue
 		if f == "lexicon.json":
-			lexicon = d
+			lexicon = d if lexicon.is_empty() else ThemeData.merge_over(lexicon, d)
 			continue
-		var syms: Dictionary = (d as Dictionary).get("symbols", {})
-		for k: String in syms:
-			var arr: Array = []
-			for fr in syms[k]:
-				arr.append(_norm(fr))
+		_add_symbols((d as Dictionary).get("symbols", {}), appends)
+	# "+name": fragments another file adds to a symbol it does not own (town.json adds rumour.body lines for the
+	# Chronicle's town news), so the owner's file stays as it is.
+	for pair: Array in appends:
+		var into: Array = symbols.get(String(pair[0]), [])
+		into.append_array(pair[1])
+		symbols[String(pair[0])] = into
+
+
+func _add_symbols(syms: Dictionary, appends: Array) -> void:
+	for k: String in syms:
+		var arr: Array = []
+		for fr in syms[k]:
+			arr.append(_norm(fr))
+		if k.begins_with("+"):
+			appends.append([k.substr(1), arr])
+		else:
 			symbols[k] = arr
-	for cat: String in LEX_CATS:
-		var m: Variant = lexicon.get(cat, {})
-		if m is Dictionary:
-			for tok: String in m:
-				_lex_index[tok] = m[tok]
 
 
 static func _norm(fr: Variant) -> Dictionary:
@@ -147,6 +185,18 @@ func expand(symbol: String, ctx: Dictionary, rng: Object, bind: Dictionary, dept
 			continue
 		cands.append(i)
 		weights.append(w)
+	# A fragment the hearer heard today is left out while another fits (memory.heard_today; docs/cloud/x/VOICE.md).
+	var mem_h: Object = opts.get("memory")
+	if mem_h != null and mem_h.has_method(&"heard_today") and cands.size() > 1:
+		var c2: Array = []
+		var w2: Array = []
+		for k0 in cands.size():
+			if not bool(mem_h.call(&"heard_today", symbol, int(cands[k0]))):
+				c2.append(cands[k0])
+				w2.append(weights[k0])
+		if not c2.is_empty():
+			cands = c2
+			weights = w2
 	var tries := 0
 	while not cands.is_empty() and tries < 6:
 		var k := _pick(weights, rng)

@@ -22,6 +22,7 @@ extends RefCounted
 ## State is per slot (swing in flight, its contact record, the last swing's report).
 
 const LUNGE_TO_FOE_M := 0.3
+const LANCE_STOP_MS := 150
 
 var host: Object = null
 var _slots: Dictionary = {}          # slot -> {ctx, rec, resolved, last}
@@ -85,6 +86,8 @@ func pick_target(slot: int, reach: float, arc_cos: float) -> Dictionary:
 			face = cf.normalized()
 	var space: PhysicsDirectSpaceState3D = actor.get_world_3d().direct_space_state if actor.is_inside_tree() else null
 	var locked_id := ctrl.lock.target_id if (ctrl != null and ctrl.lock != null) else ""
+	if actor.saddle != null:
+		face = actor.saddle.strike_face()        # down to the side he cuts at, not where the horse goes
 	var sight_excl: Array[RID] = host.call(&"fight_shot_exclude", slot)
 	var best: Dictionary = {}
 	var best_d := INF
@@ -136,7 +139,8 @@ func on_strike(slot: int, actor: RigActor, t0: float, t1: float, a1: float) -> v
 		return
 	var row := pick_target(slot, float(ctx["reach"]), float(ctx["arc_cos"]))
 	var ctrl: PlayerController = host.call(&"fight_ctrl", slot)
-	var fp := ctrl != null and is_instance_valid(ctrl) and ctrl.view == &"fp"
+	# (From the saddle a cut goes down to the side, not to the crosshair: the body's own blade says when, in either view.)
+	var fp := ctrl != null and is_instance_valid(ctrl) and ctrl.view == &"fp" and actor.saddle == null
 	if MeleeContact.step(actor, rec, row, t0, t1, a1, fp):
 		var last: Dictionary = st.last
 		last["contact_gap_m"] = float(rec["gap"])
@@ -149,10 +153,31 @@ func on_strike(slot: int, actor: RigActor, t0: float, t1: float, a1: float) -> v
 		land_swing(slot, ctx, row, rec["point"] as Vector3)
 
 
+## A couched lance has gone home (SaddleFight): the same blow, feel and all, at the speed she came. `mult`: what the charge
+## is worth; `poise`: what it takes from his footing (18 = one light blow).
+func land_lance(slot: int, row: Dictionary, contact: Vector3, mult: float, poise: float) -> Dictionary:
+	var actor: RigActor = host.call(&"fight_actor", slot)
+	var ctx := begin_swing(slot, true, true)
+	if ctx.is_empty() or actor == null:
+		return {"hit": false, "target_id": "", "damage": 0.0}
+	var mv: Dictionary = ctx["swing_mv"]
+	mv["dmg_mult"] = mult
+	mv["guard_break"] = true
+	ctx["swing_dir"] = &"thrust"
+	ctx["reach"] = 5.0
+	ctx["lance"] = true
+	var tuned: Dictionary = (ctx["tuned"] as Dictionary).duplicate(true)
+	tuned["poise"] = {"light": poise, "heavy": poise}
+	tuned["arc_deg"] = 200.0
+	tuned["hitstop_ms"] = {"light": LANCE_STOP_MS, "heavy": LANCE_STOP_MS}
+	ctx["tuned"] = tuned
+	return land_swing(slot, ctx, row, contact)
+
+
 ## A swing's first half: the combo step, the whoosh, the trail, the step in. Reach, the hit cone, the lunge, poise
 ## damage and hit-stop come from data/combat/profiles.json for the weapon and the view; walls block it. {} = no
 ## weapon or nobody to fight.
-func begin_swing(slot: int, heavy: bool) -> Dictionary:
+func begin_swing(slot: int, heavy: bool, lance := false) -> Dictionary:
 	var actor: RigActor = host.call(&"fight_actor", slot)
 	var loadout: WeaponLoadoutController = host.call(&"fight_loadout", slot)
 	if actor == null or loadout == null or host.call(&"fight_foes", slot) == null:
@@ -191,6 +216,8 @@ func begin_swing(slot: int, heavy: bool) -> Dictionary:
 		trail.begin_swing(swing_mv.get("trail_color", WeaponTrailVfx.TRAIL_PRESETS["steel"]) as Color)
 	if ctrl != null and ctrl.vm != null and is_instance_valid(ctrl.vm):
 		ctrl.vm.trigger_swing_impulse(swing_dir, heavy)
+	if swing_dir == &"thrust":
+		swing_mv["dmg_mult"] = float(swing_mv["dmg_mult"]) * WeaponLoadoutController.point_mult(String(mv.get("weapon_id", "")))
 	var prof := String(host.call(&"fight_profile", slot))
 	var arch := String(host.call(&"fight_archetype", slot))
 	var feel: CombatFeelHooks = host.call(&"fight_feel", slot)
@@ -210,13 +237,16 @@ func begin_swing(slot: int, heavy: bool) -> Dictionary:
 	# Third person: the hero steps into the swing (lunge_m) during ACTIVE; half of that step is reach.
 	var lunge := float(tuned.get("lunge_m", 0.0)) if prof == "tp" else 0.0
 	reach += lunge * 0.5
+	# B2 skills (cloud X): a trained hand reaches a little farther (RigActor.skill_mods, bounded by WeaponSkills).
+	var skill_reach := float(actor.skill_mods.get("reach_add_m", 0.0))
+	reach += skill_reach
 	var arc_cos := cos(deg_to_rad(float(tuned.get("arc_deg", 120.0)) * 0.5))
 	var row := pick_target(slot, reach, arc_cos)
-	var last := {"hit": false, "reach_m": reach, "arc_deg": float(tuned.get("arc_deg", 120.0)), "lunge_m": 0.0, "heavy": heavy, "profile": prof, "archetype": arch, "target_id": ""}
+	var last := {"hit": false, "skill_reach_add_m": skill_reach, "reach_m": reach, "arc_deg": float(tuned.get("arc_deg", 120.0)), "lunge_m": 0.0, "heavy": heavy, "profile": prof, "archetype": arch, "target_id": ""}
 	_st(slot).last = last
 	# The step in: the full lunge at air, less when the target is already close (never into its body). It is an
 	# impulse on the actor's own knock channel (about 0.19 m per m/s), so walls and ledges stop it as usual.
-	if lunge > 0.0 and actor.is_on_floor():
+	if lunge > 0.0 and actor.is_on_floor() and not actor.is_riding():
 		var step_m := lunge
 		if not row.is_empty():
 			var t_feet: Vector3 = row.get("feet", row["point"])
@@ -226,8 +256,17 @@ func begin_swing(slot: int, heavy: bool) -> Dictionary:
 		if step_m > 0.01:
 			actor.knock += Vector3(sin(actor.face_yaw), 0.0, cos(actor.face_yaw)) * (step_m / 0.19)
 			last["lunge_m"] = step_m
-	return {"heavy": heavy, "mv": mv, "swing_mv": swing_mv, "swing_dir": swing_dir, "tuned": tuned, "prof": prof, "arch": arch,
+	var ctx := {"heavy": heavy, "mv": mv, "swing_mv": swing_mv, "swing_dir": swing_dir, "tuned": tuned, "prof": prof, "arch": arch,
 		"reach": reach, "arc_cos": arc_cos}
+	if actor.saddle != null and not lance:
+		actor.saddle.on_swing(ctx)
+	return ctx
+
+
+## cloud SK: a long weapon's point-blank damage multiplier (profiles.json point_blank) eased by the tree's
+## "<family>.close_add" for the weapon in hand (e.g. polearm Short Grip), never past 1.
+static func point_blank_mult(p_host: Object, slot: int, base_mult: float) -> float:
+	return minf(1.0, base_mult + SkWeaponFx.fx(p_host, slot, ".close_add"))
 
 
 ## A swing's second half: the blow lands on `row` (a lock-on candidate; {} = air) with the edge at `contact`.
@@ -257,26 +296,38 @@ func land_swing(slot: int, sw: Dictionary, row: Dictionary, contact: Vector3) ->
 	if extras.has("backstab"):
 		var bs: Dictionary = extras["backstab"]
 		var t_face := Vector3(sin(float(row.get("yaw", 0.0))), 0.0, cos(float(row.get("yaw", 0.0))))
-		if t_face.dot(dir) >= cos(deg_to_rad(float(bs.get("arc_deg", 60.0)))):
-			swing_mv["dmg_mult"] = float(swing_mv["dmg_mult"]) * float(bs.get("damage_mult", 2.0))
-	if extras.has("point_blank"):
+		var sb := short_blade_rule(_book(), slot, row, t_face.dot(dir), bs)   # cloud SK: the short-blade tree
+		swing_mv["dmg_mult"] = float(swing_mv["dmg_mult"]) * float(sb["mult"])
+		last["backstab"] = bool(sb["backstab"])
+		last["finish"] = bool(sb["finish"])
+	if extras.has("point_blank") and not sw.has("lance"):      # (a couched lance is never too near)
 		var pb: Dictionary = extras["point_blank"]
 		if dist < float(pb.get("within_m", 1.0)):
-			swing_mv["dmg_mult"] = float(swing_mv["dmg_mult"]) * float(pb.get("damage_mult", 0.5))
+			# cloud SK: <family>.close_add (e.g. polearm Short Grip) eases the point-blank penalty, never past 1.
+			var pb_mult := point_blank_mult(host, slot, float(pb.get("damage_mult", 0.5)))
+			swing_mv["dmg_mult"] = float(swing_mv["dmg_mult"]) * pb_mult
+			last["point_blank_mult"] = pb_mult
 	if tuned.has("poise"):
 		swing_mv["poise_damage"] = float((tuned["poise"] as Dictionary).get(kind, 14)) / 18.0
 	# P3: a blow on a reeling enemy (parried, guard broken, poise broken) or inside the parry's riposte window is a
 	# riposte: it hits harder and breaks more poise (data/combat/impact_feel.json riposte).
 	var feel_ctx := feel.riposte_context(row) if feel != null else {}
 	if bool(feel_ctx.get("riposte", false)):
+		swing_mv["riposte"] = true                 # cloud SK: the foes read it (<family>.riposte_through_guard)
 		swing_mv["dmg_mult"] = float(swing_mv["dmg_mult"]) * float(feel_ctx.get("damage_mult", 1.0))
 		swing_mv["poise_damage"] = float(swing_mv.get("poise_damage", 1.0)) * float(feel_ctx.get("poise_mult", 1.0))
 	swing_mv["hit_stop_ms"] = hit_stop_ms
+	# B2 skills (cloud X): the trained hand breaks more poise and finds the gaps in armour (RigActor.skill_mods).
+	var sk: Dictionary = actor.skill_mods
+	swing_mv["poise_damage"] = float(swing_mv.get("poise_damage", 1.0)) * float(sk.get("poise_mult", 1.0))
+	swing_mv["armor_pierce"] = clampf(float(swing_mv.get("armor_pierce", 0.10)) + float(sk.get("pierce_add", 0.0)), 0.0, 0.90)
+	last["skill_poise_mult"] = float(sk.get("poise_mult", 1.0))
+	last["skill_pierce_add"] = float(sk.get("pierce_add", 0.0))
 	# The reach, arc and wall test above already chose: the foes are told which target, and the same resolved reach
 	# and arc, so the two can never disagree.
 	swing_mv["target_id"] = String(row["id"])
 	swing_mv["reach_total_m"] = reach
-	swing_mv["arc_deg"] = float(tuned.get("arc_deg", 120.0))
+	swing_mv["arc_deg"] = float(sw.get("arc_deg", tuned.get("arc_deg", 120.0)))
 	swing_mv["contact_point"] = contact
 	swing_mv["heavy"] = heavy
 	var foes: Variant = host.call(&"fight_foes", slot)
@@ -309,4 +360,33 @@ func land_swing(slot: int, sw: Dictionary, row: Dictionary, contact: Vector3) ->
 	last["hit"] = bool(res.get("hit", false))
 	last["target_id"] = String(res.get("target_id", ""))
 	last["hit_stop_ms"] = hit_stop_ms
+	if actor.saddle != null and actor.fsm.is_attack() and not sw.has("lance"):
+		actor.saddle.on_landed(res)
 	return res
+
+
+# ------------------------------------------------------------------ cloud SK: the short-blade tree
+
+## The scene's skill book (SkillBook.of its session), or null where there is none (a test host, the Sunken Vault).
+func _book() -> SkillBook:
+	var sess: Variant = host.get(&"session") if host != null else null
+	return SkillBook.of(sess as Object) if sess is Object else null
+
+
+## A short blade's blow (the family whose profile has a `backstab` row): the stab in the back (`behind_dot` = the
+## foe's facing . the blow's direction; inside the profile's arc_deg, widened by short.backstab_arc_deg, it is in the
+## back: x damage_mult x short.backstab_mult) and the finishing stroke (a living foe at or below short.finish_frac of
+## his health: x3). {mult, backstab, finish}. With no book or no perk: the profile's rule alone, as before.
+static func short_blade_rule(b: SkillBook, slot: int, row: Dictionary, behind_dot: float, bs: Dictionary) -> Dictionary:
+	var arc := float(bs.get("arc_deg", 60.0)) + (b.fx(slot, "short.backstab_arc_deg") if b != null else 0.0)
+	var mult := 1.0
+	var back := behind_dot >= cos(deg_to_rad(minf(arc, 179.0)))
+	if back:
+		mult *= float(bs.get("damage_mult", 2.0)) * (b.fx(slot, "short.backstab_mult") if b != null else 1.0)
+	var fin_at := b.fx(slot, "short.finish_frac") if b != null else 0.0
+	var hp := float(row.get("hp", 0.0))
+	var fin := fin_at > 0.0 and hp > 0.0 and String(row.get("kind", "")) != "dummy" \
+		and hp <= fin_at * maxf(1.0, float(row.get("max_hp", 1.0)))
+	if fin:
+		mult *= 3.0
+	return {"mult": mult, "backstab": back, "finish": fin}

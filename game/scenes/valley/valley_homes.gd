@@ -1,0 +1,631 @@
+class_name ValleyHomes
+extends RefCounted
+## B2 property (cloud X): houses in the walked town that a player buys at the door, lives in, furnishes, keeps and
+## lets. The rules and words are data (data/progression/valley_homes.json); the deed, the stash, the hearth and the
+## upkeep are PropertyDeeds' (ProgressionWorld.property_deeds, saved in its PROG chunk). This class keeps what the
+## deed roll has no field for, per player slot: furnishing sets, the lodger, the weekly reckoning's counters and a
+## repossession notice. The walked-world side (door prompt, cards, bed, the placed furnishings) is ValleyHomesLife.
+##
+##   Houses   each data row names a real cottage of the valley's site plan; `ensure_houses(world)` registers it with
+##            PropertyDeeds from that site (its footprint in the valley's voxel grid as the lot, the hub settlement,
+##            price, upkeep, standing asked). Idempotent; after a load the PROG chunk already holds them.
+##   Buying   `buy(slot, bid)` through ProgressionWorld.buy_property (the model reads the settlement standing and the
+##            deeds purse, which ValleyPurse keeps equal to the one purse). Refusals come back with a reason.
+##   Weekly   `reckon(slot, day)` on the Chronicle's day (the living clock): for each completed week since the slot's
+##            first house (at most max_catchup_weeks at once), each lodger pays rent (fixed rule: base + per furnishing
+##            set), then PropertyDeeds.run_upkeep_cycle charges the homes that are not repossessed. A house that cannot
+##            pay is in arrears (a toast); after repossess_weeks weeks with upkeep owed it is repossessed: the door is locked to
+##            its owner, the lodger leaves, no more upkeep is charged (the debt is bounded) and the chest is kept.
+##            Paying the arrears at the door gives it back.
+## Per player slot; no singletons; no RNG (every rule is a fixed sum).
+
+const SUB_NAME := "valley_homes"
+const SCHEMA_VERSION := 1
+const DATA_PATH := "progression/valley_homes.json"
+const MONEY_KEY := "money_cp"
+const GOOD_PREFIX := "good:"
+const TICKS_PER_DAY := 1440
+const DAYS_PER_WEEK := 7
+const _SitePlanT := preload("res://world/grammar/valley_site_plan.gd")
+
+static var _cfg: Dictionary = {}
+
+var session: Object = null
+## site id -> {site, bid, label, door: Vector3, out: Vector3, side: Vector3, lot: Array}, filled by ensure_houses.
+var houses: Dictionary = {}
+var _order: Array[String] = []
+## slot -> {day0: int, weeks_done: int, homes: {bid(int): {sets, lodger, weeks_late, seized}}}
+var _slots: Dictionary = {}
+## The reckoning's lines per slot since the last read (the walked side toasts them): slot -> Array[String].
+var _news: Dictionary = {}
+
+
+static func cfg() -> Dictionary:
+	if _cfg.is_empty():
+		var raw: Variant = DataRoot.load_json(DATA_PATH)
+		_cfg = (raw as Dictionary) if raw is Dictionary else {"houses": [], "words": {}}
+	return _cfg
+
+
+static func word(key: String, args: Dictionary = {}) -> String:
+	var a := args.duplicate()
+	a["money"] = VoiceWords.unit(2)   # the theme's money word (docs/cloud/x/VOICE.md); sums say {n|money}
+	return VoiceWords.fill(String((cfg().get("words", {}) as Dictionary).get(key, key)), a)
+
+
+static func num(path: String, fallback: int) -> int:
+	var cur: Variant = cfg()
+	for part: String in path.split("."):
+		if not (cur is Dictionary) or not (cur as Dictionary).has(part):
+			return fallback
+		cur = (cur as Dictionary)[part]
+	return int(cur) if (cur is int or cur is float) else fallback
+
+
+# ------------------------------------------------------------------ registry
+
+static func register(p_session: Object) -> ValleyHomes:
+	var gs: GameSession = p_session.get(&"game_session") as GameSession if p_session != null else null
+	if gs == null:
+		return null
+	var cur: Object = gs.get_subsystem(SUB_NAME)
+	if cur is ValleyHomes:
+		(cur as ValleyHomes).session = p_session
+		return cur as ValleyHomes
+	var h := ValleyHomes.new()
+	h.session = p_session
+	gs.register_subsystem(SUB_NAME, h)
+	return h
+
+
+static func of(p_session: Object) -> ValleyHomes:
+	var gs: GameSession = p_session.get(&"game_session") as GameSession if p_session != null else null
+	if gs == null:
+		return null
+	var cur: Object = gs.get_subsystem(SUB_NAME)
+	if cur is ValleyHomes:
+		return cur as ValleyHomes
+	return register(p_session)
+
+
+# ------------------------------------------------------------------ session helpers
+
+func deeds_book() -> PropertyDeeds:
+	var prog: Variant = session.get(&"progression") if session != null else null
+	if not (prog is ProgressionWorld):
+		return null
+	var book := (prog as ProgressionWorld).property_deeds
+	var m9: Variant = session.get(&"m9_world")
+	var led: ItemLedger = (m9 as Object).get(&"item_ledger") as ItemLedger if m9 is Object else null
+	if book != null and led != null and book.item_ledger != led:
+		book.bind_ledger(led)   # the chests are the ledger's containers (normally bound by ValleyPurse.bind)
+	return book
+
+
+func _progression() -> ProgressionWorld:
+	var prog: Variant = session.get(&"progression") if session != null else null
+	return prog as ProgressionWorld if prog is ProgressionWorld else null
+
+
+func _surfaces() -> ValleySurfaces:
+	var s: Variant = session.get(&"surfaces") if session != null else null
+	return s as ValleySurfaces if s is ValleySurfaces else null
+
+
+func _reconcile(slot: int) -> void:
+	var purse: Variant = session.get(&"purse")
+	if purse is ValleyPurse:
+		(purse as ValleyPurse).reconcile(slot)
+
+
+## The slot's one purse (after every mirror's change is carried into it); -1 for an unknown slot.
+func purse_of(slot: int) -> int:
+	var surf := _surfaces()
+	if surf == null or not surf.has_player(slot):
+		return -1
+	_reconcile(slot)
+	return surf.coin_of(slot)
+
+
+## Moves `delta` in or out of the slot's purse; refuses a debit it cannot pay.
+func purse_move(slot: int, delta: int) -> bool:
+	var have := purse_of(slot)
+	if have < 0 or have + delta < 0:
+		return false
+	_surfaces().credit_coin(slot, delta)
+	_reconcile(slot)
+	return true
+
+
+func now_tick() -> int:
+	var ch: Variant = session.get(&"chronicle") if session != null else null
+	return int((ch as Object).call(&"get_tick")) if ch is Object and (ch as Object).has_method(&"get_tick") else 0
+
+
+func today() -> int:
+	return now_tick() / TICKS_PER_DAY
+
+
+func hub_settlement_id() -> int:
+	var vm: Variant = session.get(&"valley_map")
+	if vm is Object and (vm as Object).has_method(&"hub_settlement_id"):
+		var sid := int((vm as Object).call(&"hub_settlement_id"))
+		if sid > 0:
+			return sid
+	return maxi(1, int(session.get(&"active_settlement_id")))
+
+
+func standing_of(slot: int) -> int:
+	var prog := _progression()
+	if prog == null or prog.faction_ledger == null:
+		return 0
+	return int(prog.faction_ledger.get_settlement_rep(slot, hub_settlement_id()).get("standing", 0))
+
+
+# ------------------------------------------------------------------ houses
+
+## Reads the data rows against the valley's site plan and registers each house with PropertyDeeds (once).
+## `world` is the ValleyWorld (its landscape's site plan, voxel size S and offset). Returns the number known.
+func ensure_houses(world: Object) -> int:
+	var book := deeds_book()
+	if book == null:
+		return 0
+	if houses.is_empty() and world != null:
+		_read_sites(world)
+	var base := num("building_id_base", 8000000000)
+	for site: String in _order:
+		var h: Dictionary = houses[site]
+		var bid := int(h["bid"])
+		if book.properties.has(bid):
+			continue
+		var row: Dictionary = h["row"]
+		book.register_property({
+			"building_id": bid, "settlement_id": hub_settlement_id(), "settlement_name": String(session.call(&"settlement_name")) if session.has_method(&"settlement_name") else "",
+			"label": String(h["label"]), "building_type": "cottage", "lot": h["lot"], "storeys": 1,
+			"plan_seed": bid - base, "condition": "new", "deed_value": int(row.get("price", 200)),
+			"upkeep_cp": int(row.get("upkeep", 10)), "min_standing": int(row.get("min_standing", 0)),
+			"available_for_sale": true, "storage_chest_id": "home_%s" % site, "npc_owner_id": 0,
+		})
+	return houses.size()
+
+
+func _read_sites(world: Object) -> void:
+	var ls: Variant = world.get(&"landscape")
+	var plan: Variant = (ls as Object).get(&"site_plan") if ls is Object else null
+	if plan == null:
+		return
+	var vs := ValleyWorld.S
+	var off: Vector3 = world.get(&"off") if world.get(&"off") is Vector3 else Vector3.ZERO
+	var door_local: Vector2 = ValleyLandscapeBuilder.SITE_DOORS.get("cottage", Vector2(0.0, 3.2))
+	var base := num("building_id_base", 8000000000)
+	var rows: Array = cfg().get("houses", [])
+	for i in rows.size():
+		var row: Dictionary = rows[i]
+		var site := String(row.get("site", ""))
+		for st: Dictionary in (plan as Object).get(&"sites"):
+			if String(st.get("id", "")) != site:
+				continue
+			var pos: Vector2 = st["pos"]
+			var rot := int(st["rot"])
+			var half: Vector2 = st.get("half", Vector2(3.1, 3.1))
+			var dw := pos + _SitePlanT.turn(rot, door_local)
+			var od := _SitePlanT.turn(rot, Vector2(0.0, 1.0))
+			var gy := float((ls as Object).call(&"ground_y_at", dw.x, dw.y))
+			var lot := [roundi((pos.x - half.x) / vs - off.x), roundi((pos.y - half.y) / vs - off.z),
+				roundi((pos.x + half.x) / vs - off.x), roundi((pos.y + half.y) / vs - off.z)]
+			houses[site] = {"site": site, "bid": base + i + 1, "label": String(row.get("label", site)), "row": row,
+				"centre": Vector3(pos.x, gy, pos.y), "door": Vector3(dw.x, gy, dw.y), "out": Vector3(od.x, 0.0, od.y),
+				"side": Vector3(-od.y, 0.0, od.x), "lot": lot}
+			_order.append(site)
+			break
+
+
+func site_ids() -> Array[String]:
+	return _order.duplicate()
+
+
+func house(site: String) -> Dictionary:
+	return houses.get(site, {})
+
+
+func house_by_bid(bid: int) -> Dictionary:
+	for site: String in _order:
+		if int((houses[site] as Dictionary)["bid"]) == bid:
+			return houses[site]
+	return {}
+
+
+func owner_of(bid: int) -> int:
+	var book := deeds_book()
+	if book == null or not book.properties.has(bid):
+		return -1
+	return int((book.properties[bid] as Dictionary)["owner_slot"])
+
+
+func deed(bid: int) -> Dictionary:
+	var book := deeds_book()
+	return book.get_property(bid) if book != null else {}
+
+
+func min_standing_of(bid: int) -> int:
+	var book := deeds_book()
+	if book == null or not book.properties.has(bid):
+		return 0
+	return int((book.properties[bid] as Dictionary)["min_standing"])
+
+
+func upkeep_of(bid: int) -> int:
+	var book := deeds_book()
+	if book == null or not book.properties.has(bid):
+		return 0
+	# cloud SK: the owner's stewardship.upkeep_mult (town: a house you own).
+	return int(round(float((book.properties[bid] as Dictionary)["upkeep_cp"]) * book.property_upkeep_mult * upkeep_mult_for(LoreSk.book(session), owner_of(bid))))
+
+
+# ------------------------------------------------------------------ cloud SK: the owner's stewardship
+
+## cloud SK: the owner's stewardship.upkeep_mult (town scope): what the weekly upkeep is charged at.
+static func upkeep_mult_for(b: SkillBook, slot: int) -> float:
+	return LoreSk.fx(b, slot, "stewardship.upkeep_mult", 1.0, "town")
+
+
+## cloud SK: furnishing sets a house of `slot` may hold (furnish.max_sets + stewardship.max_sets_add, town scope).
+static func max_sets_for(b: SkillBook, slot: int) -> int:
+	return num("furnish.max_sets", 2) + int(round(LoreSk.fx(b, slot, "stewardship.max_sets_add", 0.0, "town")))
+
+
+## cloud SK: the price of a furnishing set for `slot` (stewardship.furnish_price_mult, self).
+static func furnish_price_for(b: SkillBook, slot: int) -> int:
+	return maxi(1, int(round(float(num("furnish.price", 30)) * LoreSk.fx(b, slot, "stewardship.furnish_price_mult", 1.0))))
+
+
+## cloud SK: weeks of owed upkeep before a house is repossessed (repossess_weeks + stewardship.grace_weeks_add, town).
+static func grace_weeks_for(b: SkillBook, slot: int) -> int:
+	return num("repossess_weeks", 3) + int(round(LoreSk.fx(b, slot, "stewardship.grace_weeks_add", 0.0, "town")))
+
+
+## cloud SK: a lodger's weekly rent: base + per set (up to the sets the house may hold) + stewardship.rent_add (town).
+static func rent_for(b: SkillBook, slot: int, sets: int) -> int:
+	return num("lodger.base_rent", 10) + num("lodger.rent_per_set", 6) * clampi(sets, 0, max_sets_for(b, slot)) \
+		+ int(round(LoreSk.fx(b, slot, "stewardship.rent_add", 0.0, "town")))
+
+
+# ------------------------------------------------------------------ per slot state
+
+func _st(slot: int) -> Dictionary:
+	if not _slots.has(slot):
+		_slots[slot] = {"day0": -1, "weeks_done": 0, "homes": {}}
+	return _slots[slot]
+
+
+func home_state(slot: int, bid: int) -> Dictionary:
+	var homes: Dictionary = _st(slot)["homes"]
+	if not homes.has(bid):
+		homes[bid] = {"sets": 0, "lodger": "", "weeks_late": 0, "seized": false}
+	return homes[bid]
+
+
+func sets_of(slot: int, bid: int) -> int:
+	return int(home_state(slot, bid)["sets"]) if owner_of(bid) == slot else 0
+
+
+func is_seized(slot: int, bid: int) -> bool:
+	return owner_of(bid) == slot and bool(home_state(slot, bid)["seized"])
+
+
+## True when the door opens to `slot`: its owner, not under a repossession notice. Everyone else is refused.
+func door_open_for(slot: int, bid: int) -> bool:
+	return owner_of(bid) == slot and not bool(home_state(slot, bid)["seized"])
+
+
+func rent_of(slot: int, bid: int) -> int:
+	return rent_for(LoreSk.book(session), slot, sets_of(slot, bid))   # cloud SK: stewardship (rent_for)
+
+
+func lodger_name(bid: int) -> String:
+	var names: Array = (cfg().get("lodger", {}) as Dictionary).get("names", ["A lodger"])
+	return String(names[posmod(bid, names.size())]) if not names.is_empty() else "A lodger"
+
+
+func take_news(slot: int) -> Array:
+	var out: Array = _news.get(slot, [])
+	_news.erase(slot)
+	return out
+
+
+func _say(slot: int, text: String) -> void:
+	if not _news.has(slot):
+		_news[slot] = []
+	(_news[slot] as Array).append(text)
+
+
+# ------------------------------------------------------------------ verbs
+
+## Buys house `bid` for `slot`. {ok, text, error}.
+func buy(slot: int, bid: int) -> Dictionary:
+	var prog := _progression()
+	var book := deeds_book()
+	var h := house_by_bid(bid)
+	if prog == null or book == null or h.is_empty():
+		return {"ok": false, "error": "no_house", "text": word("why_not_for_sale")}
+	_reconcile(slot)
+	var res := prog.buy_property(slot, bid)
+	if not bool(res.get("ok", false)):
+		var err := String(res.get("error", ""))
+		var args := {"price": int(res.get("required_cp", deed(bid).get("deed_value", 0))), "have": int(res.get("available_cp", purse_of(slot))),
+			"need": int(res.get("required_standing", 0)), "standing": int(res.get("current_standing", standing_of(slot))), "error": err}
+		var key := "why_" + err
+		return {"ok": false, "error": err, "text": word(key, args) if (cfg().get("words", {}) as Dictionary).has(key) else word("why_other", args)}
+	_reconcile(slot)
+	var st := _st(slot)
+	if int(st["day0"]) < 0:
+		st["day0"] = today()
+		st["weeks_done"] = 0
+	var hs := home_state(slot, bid)
+	hs["sets"] = 0
+	hs["lodger"] = ""
+	hs["weeks_late"] = 0
+	hs["seized"] = false
+	book.set_hearth_home(slot, bid)
+	return {"ok": true, "text": word("bought", {"label": String(h["label"])}), "receipt": res.get("receipt", {})}
+
+
+func set_hearth(slot: int, bid: int) -> Dictionary:
+	var book := deeds_book()
+	return book.set_hearth_home(slot, bid) if book != null else {"ok": false}
+
+
+## Buys one furnishing set (bounded by furnish.max_sets). {ok, text}.
+func furnish(slot: int, bid: int) -> Dictionary:
+	if not door_open_for(slot, bid):
+		return {"ok": false, "text": word("locked")}
+	var hs := home_state(slot, bid)
+	var skb := LoreSk.book(session)   # cloud SK: stewardship's sets and price
+	if int(hs["sets"]) >= max_sets_for(skb, slot):
+		return {"ok": false, "text": word("furnish_full")}
+	var price := furnish_price_for(skb, slot)
+	var have := purse_of(slot)
+	if not purse_move(slot, -price):
+		return {"ok": false, "text": word("why_insufficient_coin", {"price": price, "have": maxi(0, have)})}
+	hs["sets"] = int(hs["sets"]) + 1
+	return {"ok": true, "text": word("furnished"), "sets": int(hs["sets"])}
+
+
+## Lets the spare room to a lodger (needs lodger.min_sets furnishing sets; one lodger a house). {ok, text}.
+func let_room(slot: int, bid: int) -> Dictionary:
+	if not door_open_for(slot, bid):
+		return {"ok": false, "text": word("locked")}
+	var hs := home_state(slot, bid)
+	if String(hs["lodger"]) != "":
+		return {"ok": false, "text": word("lodger_in", {"lodger": String(hs["lodger"]), "rent": rent_of(slot, bid)})}
+	if int(hs["sets"]) < num("lodger.min_sets", 1):
+		return {"ok": false, "text": word("let_needs_furnish")}
+	hs["lodger"] = lodger_name(bid)
+	return {"ok": true, "text": word("lodger_in", {"lodger": String(hs["lodger"]), "rent": rent_of(slot, bid)})}
+
+
+func evict(slot: int, bid: int) -> Dictionary:
+	var hs := home_state(slot, bid)
+	var who := String(hs["lodger"])
+	if who == "":
+		return {"ok": false, "text": ""}
+	hs["lodger"] = ""
+	return {"ok": true, "text": word("lodger_out", {"lodger": who})}
+
+
+## Pays the house's upkeep arrears (PropertyDeeds.settle_arrears) and lifts a repossession notice. {ok, text}.
+func pay_arrears(slot: int, bid: int) -> Dictionary:
+	var book := deeds_book()
+	if book == null or owner_of(bid) != slot:
+		return {"ok": false, "text": word("locked")}
+	var owed := int(deed(bid).get("tax_arrears_cp", 0))
+	_reconcile(slot)
+	var r := book.settle_arrears(slot, bid)
+	if not bool(r.get("ok", false)):
+		return {"ok": false, "text": word("cannot_pay", {"owed": owed, "have": maxi(0, purse_of(slot))})}
+	_reconcile(slot)
+	var hs := home_state(slot, bid)
+	var was := bool(hs["seized"])
+	hs["seized"] = false
+	hs["weeks_late"] = 0
+	return {"ok": true, "text": word("paid_arrears_back" if was else "paid_arrears", {"owed": owed}), "paid": owed}
+
+
+## The chest: money (MONEY_KEY) or one market good (GOOD_PREFIX + id) in (`put` true) or out. {ok, text}.
+## The chest is the owner's ItemLedger container (PropertyDeeds.stash_deposit / stash_withdraw with the ledger bound):
+## the money or goods move between the pack and the chest, and the one purse follows the ledger (ValleyPurse).
+func stash_move(slot: int, bid: int, key: String, qty: int, put: bool) -> Dictionary:
+	var book := deeds_book()
+	if book == null or owner_of(bid) != slot or qty <= 0:
+		return {"ok": false, "text": word("locked")}
+	var what := ""
+	var id := ""
+	if key == MONEY_KEY:
+		what = VoiceWords.money(qty)
+		id = PropertyDeeds.STASH_COIN_ID
+	elif key.begins_with(GOOD_PREFIX):
+		id = key.trim_prefix(GOOD_PREFIX)
+		what = id.replace("_", " ")
+	else:
+		return {"ok": false, "text": word("empty_chest")}
+	_reconcile(slot)
+	var r := book.stash_deposit(slot, bid, id, qty) if put else book.stash_withdraw(slot, bid, id, qty)
+	_reconcile(slot)
+	if not bool(r.get("ok", false)):
+		if put and key == MONEY_KEY:
+			return {"ok": false, "text": word("why_insufficient_coin", {"price": qty, "have": maxi(0, purse_of(slot))})}
+		return {"ok": false, "text": word("empty_chest")}
+	return {"ok": true, "text": word("stored" if put else "taken", {"what": what})}
+
+
+## One of the owner's single items into (`put`) or out of the chest. {ok, text}.
+func stash_item(slot: int, bid: int, item_id: int, put: bool) -> Dictionary:
+	var book := deeds_book()
+	if book == null or owner_of(bid) != slot or book.item_ledger == null:
+		return {"ok": false, "text": word("locked")}
+	var it := book.item_ledger.get_item(slot, item_id)
+	var r := book.stash_put_item(slot, bid, item_id) if put else book.stash_take_item(slot, bid, item_id)
+	if it == null or not bool(r.get("ok", false)):
+		return {"ok": false, "text": word("chest_refused")}
+	return {"ok": true, "text": word("stored" if put else "taken", {"what": it.display_name})}
+
+
+## The chest's contents in the card's keys (MONEY_KEY, GOOD_PREFIX + good id); {} for a house the slot does not own.
+func stash_of(slot: int, bid: int) -> Dictionary:
+	if owner_of(bid) != slot:
+		return {}
+	var book := deeds_book()
+	var raw: Dictionary = book.stash_view(bid) if book != null else {}
+	var out := {}
+	for k: Variant in raw:
+		var id := String(k)
+		var key := MONEY_KEY if id == PropertyDeeds.STASH_COIN_ID else (id if id.begins_with(GOOD_PREFIX) else GOOD_PREFIX + id)
+		out[key] = int(out.get(key, 0)) + int(raw[k])
+	return out
+
+
+## The slot's houses in the walked town (bids, in data order).
+func homes_of(slot: int) -> Array[int]:
+	var out: Array[int] = []
+	for site: String in _order:
+		var bid := int((houses[site] as Dictionary)["bid"])
+		if owner_of(bid) == slot:
+			out.append(bid)
+	return out
+
+
+# ------------------------------------------------------------------ the week
+
+## Runs every week completed since the slot's first house up to `day` (Chronicle day). Returns the weeks run.
+func reckon(slot: int, day: int) -> int:
+	if not _slots.has(slot):
+		return 0
+	var st: Dictionary = _slots[slot]
+	if int(st["day0"]) < 0:
+		return 0
+	var due := (day - int(st["day0"])) / DAYS_PER_WEEK
+	var todo := due - int(st["weeks_done"])
+	if todo <= 0:
+		return 0
+	var cap := num("max_catchup_weeks", 4)
+	if todo > cap:
+		st["weeks_done"] = due - cap      # weeks beyond the cap are not charged (bounded catch-up)
+		todo = cap
+	for _w in todo:
+		_week(slot)
+		st["weeks_done"] = int(st["weeks_done"]) + 1
+	return todo
+
+
+func _week(slot: int) -> void:
+	var book := deeds_book()
+	if book == null or not book.has_slot(slot):
+		return
+	var charge: Array = []
+	for bid: int in homes_of(slot):
+		var hs := home_state(slot, bid)
+		var label := String(house_by_bid(bid).get("label", ""))
+		if bool(hs["seized"]):
+			continue
+		if String(hs["lodger"]) != "":
+			var rent := rent_of(slot, bid)
+			purse_move(slot, rent)
+			_say(slot, word("week_rent", {"lodger": String(hs["lodger"]), "rent": rent, "label": label}))
+		charge.append(bid)
+	if charge.is_empty():
+		return
+	_reconcile(slot)
+	# cloud SK: the owner's stewardship.upkeep_mult scales this week's charge (PropertyDeeds reads its own multiplier).
+	var skb := LoreSk.book(session)
+	var mult0 := book.property_upkeep_mult
+	book.property_upkeep_mult = mult0 * upkeep_mult_for(skb, slot)
+	var res := book.run_upkeep_cycle(slot, 1, charge)
+	book.property_upkeep_mult = mult0
+	_reconcile(slot)
+	var late: Array = res.get("delinquent_buildings", [])
+	var limit := grace_weeks_for(skb, slot)   # cloud SK: stewardship.grace_weeks_add
+	for bid2: int in charge:
+		var hs2 := home_state(slot, bid2)
+		var label2 := String(house_by_bid(bid2).get("label", ""))
+		var owed := int(deed(bid2).get("tax_arrears_cp", 0))
+		if not late.has(bid2):
+			_say(slot, word("week_paid", {"label": label2, "cost": upkeep_of(bid2)}))
+		if owed <= 0:
+			hs2["weeks_late"] = 0
+			continue
+		# Weeks with upkeep still owed count towards the notice, paid this week or not (the debt is what counts).
+		hs2["weeks_late"] = int(hs2["weeks_late"]) + 1
+		if int(hs2["weeks_late"]) >= limit:
+			hs2["seized"] = true
+			_say(slot, word("week_seized", {"label": label2, "owed": owed}))
+			if String(hs2["lodger"]) != "":
+				_say(slot, word("lodger_left_seized", {"lodger": String(hs2["lodger"]), "label": label2}))
+				hs2["lodger"] = ""
+		else:
+			_say(slot, word("week_arrears", {"label": label2, "owed": owed, "weeks": limit}))
+
+
+# ------------------------------------------------------------------ GameSession subsystem (PLYR, slot)
+
+func save_chunk_tag() -> String:
+	return "PLYR"
+
+
+func save_chunk_scope() -> String:
+	return "slot"
+
+
+func on_join_slot(_slot: int, _person_id: int = 0, _tick: int = 0) -> void:
+	pass
+
+
+func on_leave_slot(slot: int) -> void:
+	_slots.erase(slot)
+	_news.erase(slot)
+
+
+func to_dict(slot: int = -1) -> Dictionary:
+	if slot < 0 or not _slots.has(slot):
+		return {}
+	var st: Dictionary = _slots[slot]
+	var homes: Dictionary = {}
+	var ks: Array = (st["homes"] as Dictionary).keys()
+	ks.sort()
+	for k: Variant in ks:
+		var hs: Dictionary = (st["homes"] as Dictionary)[k]
+		homes[str(int(k))] = {"sets": int(hs["sets"]), "lodger": String(hs["lodger"]), "weeks_late": int(hs["weeks_late"]), "seized": bool(hs["seized"])}
+	return {"schema_version": SCHEMA_VERSION, "day0": int(st["day0"]), "weeks_done": int(st["weeks_done"]), "homes": homes}
+
+
+func from_dict(slot: Variant, d: Variant = null) -> Dictionary:
+	if not (slot is int):
+		return {"ok": false, "error": "PLYR.valley_homes needs a slot"}
+	var s := int(slot)
+	if not (d is Dictionary):
+		return {"ok": false, "error": "PLYR[%d].valley_homes is not a Dictionary" % s}
+	var dd: Dictionary = d
+	if dd.is_empty():
+		_slots.erase(s)
+		return {"ok": true, "error": ""}
+	if int(dd.get("schema_version", 0)) != SCHEMA_VERSION or not (dd.get("homes") is Dictionary):
+		return {"ok": false, "error": "PLYR[%d].valley_homes: bad schema" % s}
+	var homes: Dictionary = {}
+	var max_sets := num("furnish.max_sets", 2)
+	for k: Variant in (dd["homes"] as Dictionary).keys():
+		var hv: Variant = (dd["homes"] as Dictionary)[k]
+		if not (hv is Dictionary) or not String(k).is_valid_int():
+			return {"ok": false, "error": "PLYR[%d].valley_homes: bad home" % s}
+		var hd: Dictionary = hv
+		homes[String(k).to_int()] = {"sets": clampi(int(hd.get("sets", 0)), 0, max_sets), "lodger": String(hd.get("lodger", "")),
+			"weeks_late": maxi(0, int(hd.get("weeks_late", 0))), "seized": bool(hd.get("seized", false))}
+	_slots[s] = {"day0": int(dd.get("day0", -1)), "weeks_done": maxi(0, int(dd.get("weeks_done", 0))), "homes": homes}
+	return {"ok": true, "error": ""}
+
+
+func state_hash() -> String:
+	var out: Dictionary = {}
+	var ks: Array = _slots.keys()
+	ks.sort()
+	for k: Variant in ks:
+		out[str(int(k))] = to_dict(int(k))
+	return RealmRng.hash_variant(out)

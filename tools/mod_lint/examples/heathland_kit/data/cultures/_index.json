@@ -1,0 +1,26 @@
+{
+ "cultures": [
+  {
+   "id": "heathkin",
+   "kind": "people",
+   "rollout": "v1",
+   "style_family": "anglo",
+   "language_family": "lowland",
+   "playable_origin": true,
+   "default_weight": 1.0,
+   "top_biomes": [
+    "ember_heath"
+   ],
+   "trait_means": [
+    0,
+    33,
+    2,
+    -11,
+    10,
+    -11,
+    18,
+    6
+   ]
+  }
+ ]
+}

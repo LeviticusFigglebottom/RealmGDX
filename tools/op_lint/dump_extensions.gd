@@ -22,7 +22,15 @@ func _initialize() -> void:
 				t = String(r["class_name"]) if String(r["class_name"]) != "" else "Object"
 			elif int(r["type"]) == TYPE_INT and String(r["class_name"]) != "":
 				t = "int"
-			methods.append({"name": m["name"], "return_value": {"type": t}})
+			var args: Array = []                              # for tools/signal_fit
+			var asked := (m["args"] as Array).size() - (m["default_args"] as Array).size()
+			for g: Dictionary in m["args"]:
+				var gt := String(g["class_name"]) if int(g["type"]) == TYPE_OBJECT and String(g["class_name"]) != "" else type_string(int(g["type"]))
+				var row := {"name": g["name"], "type": "Variant" if int(g["type"]) == TYPE_NIL else gt}
+				if args.size() >= asked:
+					row["default_value"] = ""
+				args.append(row)
+			methods.append({"name": m["name"], "return_value": {"type": t}, "arguments": args})
 		var props: Array = []
 		for p: Dictionary in ClassDB.class_get_property_list(n, true):
 			if int(p["usage"]) & (PROPERTY_USAGE_CATEGORY | PROPERTY_USAGE_GROUP | PROPERTY_USAGE_SUBGROUP) == 0:

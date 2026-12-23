@@ -10,7 +10,7 @@ extends RefCounted
 ##   - RigActor.setup              -> combat.difficulty / hit_stop / directional_assist / defeat_outcomes
 ##   - ValleySession.boot          -> world.climate picks the valley's weather climate; player.skill_rate and
 ##                                    player.perk_pace set the valley's weapon skills (apply_progression)
-##   - LivingValley._ready         -> New Journey's combat style and gore become the slot's prefs
+##   - LivingValley._ready         -> New Journey's combat style, gore and starting view become the slot's prefs
 ##   - HamletDemo / SiteSource     -> the hamlet's Chronicle is created with the journey's rule sets
 ##   - MainMenu                    -> history.epoch_years (years of history) and history.start_mode (watch first)
 ## Only keys present in the overrides change anything: an untouched journey reads exactly what it read before.
@@ -22,14 +22,17 @@ const META := &"journey_overrides"
 
 ## RigActor.config keys taken from the journey. combat.permadeath is not one of them: the save policy (ironman) is
 ## live, but the valley has no death screen yet, so a killed player would be stranded (README "What remains").
-const COMBAT_KEYS: Array[String] = ["combat.difficulty", "combat.hit_stop", "combat.directional_assist", "combat.defeat_outcomes", "combat.helmet_vision"]
+const COMBAT_KEYS: Array[String] = ["combat.difficulty", "combat.hit_stop", "combat.directional_assist", "combat.defeat_outcomes",
+	"combat.wounds", "combat.npc_mercy", "combat.friendly_fire", "combat.helmet_vision"]
 
 ## Player-scope knobs offered by New Journey and the per-slot client pref each one sets (ClientPrefsStore.from_dict).
-## camera.default is not one: Settings > Camera View owns the view, and the menu no longer offers it.
+## camera.default is the view the journey begins in: set (the player changed the row) it becomes the slot's Settings >
+## Camera View pref, which LivingValley._starting_view reads; untouched, the slot keeps its own Settings view.
 const PLAYER_PREFS := {
 	"combat.style": "gameplay.combat_style",
 	"combat.directional_assist": "gameplay.directional_assist",
 	"content.gore": "gameplay.gore",
+	"camera.default": "camera.perspective",
 }
 
 ## world.climate -> the biome whose weather the valley lives under (data/biomes/<id>.json `weather`, placement
@@ -50,7 +53,7 @@ const DEFAULT_PROLOGUE_YEARS := 5
 const CASTER_KEYS: Array[String] = [
 	"magic.cost_scale", "magic.backlash", "magic.cast_variance", "magic.will_regen", "magic.schools",
 	"magic.cell_cap", "magic.cells_per_second", "magic.burning_cells_cap", "perf.matter_radius_m",
-	"sim.fire_response", "sim.fire_response_delay_s",
+	"sim.fire_response", "sim.fire_response_delay_s", "systems.fire_spread",
 ]
 
 ## NotablesV2Sim.configure keys (Council politics, plots, elections, succession crises & law harshness).
@@ -263,7 +266,7 @@ static func chronicle_sets(ov: Dictionary) -> Dictionary:
 		var kd: Dictionary = defs.get(k, {})
 		if kd.is_empty() or String(kd.get("scope", "world")) != "world" or String(kd.get("type", "")) == "macro":
 			continue
-		sets[k] = _chronicle_text(String(kd.get("type", "")), ov[kv])
+		sets[k] = _chronicle_text(String(kd.get("type", "")), DataPacks.chronicle_value(kd, ov[kv]))
 	return sets
 
 

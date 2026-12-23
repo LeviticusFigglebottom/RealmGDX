@@ -1,0 +1,47 @@
+{
+  "format": "realm-theme-quest-nouns",
+  "schema_version": 1,
+  "theme": "prehistoric",
+  "layer": "over_default",
+  "doc": "Prehistoric nouns for the quest layer, an over_default layer (ThemeData.over_default): every key named here replaces the default theme's; keys left out are the default theme's. Core tokens as keys, as in the default theme's file.",
+  "goods_by_tag": {
+    "food": ["smoked meat", "dried fish", "acorn cakes", "marrow fat", "dried berries"],
+    "fuel": ["dry peat", "birch bark", "bone for burning"],
+    "medicine": ["willow bark", "moss dressings", "the healer's red clay"],
+    "tool": ["flint cores", "bone awls", "antler picks"],
+    "metal": ["flint", "chert", "obsidian"],
+    "military": ["spears", "throwing sticks", "sling stones"],
+    "cloth": ["cured hides", "sinew thread", "woven rush"],
+    "luxury": ["amber", "shell beads", "red ochre"],
+    "build": ["mammoth ribs", "birch poles", "sod"],
+    "drink": ["birch sap", "berry water"],
+    "arcane": ["ochre and ash", "a painted skull", "the drum skins"]
+  },
+  "cart_unit": {"food": "sledge-load", "fuel": "sledge-load", "medicine": "pouch", "default": "sledge-load"},
+  "roles": {
+    "official": ["fire-keeper", "elder", "rack-keeper"],
+    "guard": ["spear-watcher", "night-watcher"],
+    "ruler": ["chief", "headwoman", "eldest mother"],
+    "noble": ["chief's kin", "first hunter"],
+    "priest": ["drum-speaker", "bone-reader", "ochre painter"],
+    "merchant": ["barter-runner", "amber trader", "shell trader"],
+    "farmer": ["gatherer", "root-digger"],
+    "herder": ["reindeer-follower", "dog-keeper"],
+    "healer": ["moss-healer", "bonesetter"],
+    "scholar": ["story-keeper", "star-counter"],
+    "executioner": ["outcaster"],
+    "gravedigger": ["cairn-builder"],
+    "criminal": ["hide-thief", "outcast"],
+    "entertainer": ["drummer", "story-dancer", "flute-player"]
+  },
+  "threat_occupants": {
+    "BanditCompany": ["raiders", "outcast spear-throwers", "the Painted Band"],
+    "MonsterTribe": ["wolves", "a cave bear", "sabre-cats", "a lone mammoth bull"],
+    "deserters": ["runaways", "a band cast out by their own clan"],
+    "undead": ["the restless dead", "the cold ones under the cairn"]
+  },
+  "tokens": ["a carved bone bird", "a string of shell beads", "a tooth on a thong", "an ochre-painted pebble", "a child's antler toy"],
+  "job_sources": {"notice_board": "the speaking stone", "guild_contract": "the barter-runners' tally sticks", "temple_duty": "the drum-speaker's fire", "noble_commission": "the chief's hearth", "bounty_post": "the spear post", "desperate_stranger": "a stranger", "the_players_home": "a sign scratched at your door"},
+  "clock_words": {"simmer": ["in a hand of days", "not yet, but soon"], "boil": ["in a few sleeps", "before the moon turns"], "crisis": ["any day now", "tomorrow, maybe"], "due": ["too late"], "hidden": ["nobody knows"]},
+  "places": {"gallows_hill": "the outcast rock", "gibbet_cage": "the crossing stones", "hanging_tree": "the old lightning tree", "plague_pit": "the burning ground", "execution_block": "the judging stone", "jail": "the pit", "churchyard": "the cairn field"}
+}

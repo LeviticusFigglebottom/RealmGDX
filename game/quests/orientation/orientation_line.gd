@@ -1,7 +1,7 @@
 class_name OrientationLine
 extends RefCounted
 ## The orientation questline "The Road In" (lane prod-quest; docs/slice/prod-quest/README.md): eight authored steps
-## from dusk on the meadow road to the barrow mouth. Not a second quest engine: each step is written into the
+## from the meadow road to the barrow mouth. Not a second quest engine: each step is written into the
 ## player's journal (PlayerQuestLog, the journal screen's source, `quest_kind = "orientation"`), pinned on the map the
 ## way ValleyQuestBoard pins (ValleySurfaces `add_map_pin`), and pays through the one purse (ValleySurfaces +
 ## ValleyPurse) and the slot's ItemLedger. This class holds the line's per-slot progress and its rules; the scene
@@ -100,6 +100,30 @@ static func flavoured(v: Variant, flavour: String) -> Variant:
 static func step_text(step_id: String, field: String, flavour: String) -> String:
 	var v: Variant = flavoured(step_def(step_id).get(field, ""), flavour)
 	return hours_words(String(v)) if v != null else ""
+
+
+## Full dark, by the clock (AtmosphereRig: the blue of dusk is gone by 20:30, first light is at five).
+const DARK_FROM_MIN := 20 * 60 + 30
+const DARK_UNTIL_MIN := 5 * 60
+
+
+## The step's objective at minute `minute_of_day`: after dark its `objective_after_dark` when it has one, so a goal that
+## says "before full dark" is never still asked for at night (QA audit 2 #5).
+static func objective_at(step_id: String, flavour: String, minute_of_day: int) -> String:
+	if minute_of_day >= DARK_FROM_MIN or minute_of_day < DARK_UNTIL_MIN:
+		var late := step_text(step_id, "objective_after_dark", flavour)
+		if late != "":
+			return late
+	return step_text(step_id, "objective", flavour)
+
+
+## Keeps the open step's line in the journal the same as the goal on the screen.
+func sync_objective(slot: int, minute_of_day: int) -> void:
+	var sid := current_step_id(slot)
+	var s := session
+	if sid == "" or s == null or s.get(&"quest_log") == null:
+		return
+	(s.get(&"quest_log") as PlayerQuestLog).set_objective(slot, QUEST_PREFIX + sid, objective_at(sid, flavour(slot), minute_of_day))
 
 
 static var _hours_cache := {}
@@ -301,6 +325,10 @@ func _new_state(flavour: String) -> Dictionary:
 		"flavour": normalize_flavour(flavour),
 		"step": 0,
 		"progress": {},           # counters of the current step
+		"ahead": {},              # "step.counter" -> amount: what was done before its step was on the card
+		"rest_base": 0,           # nights slept and things bought before the line began (what comes after counts)
+		"bought_base": 0,
+		"night_over": 0,          # 1 once the first morning is well up: the evening's steps are behind him
 		"offered_tick": 0,
 		"started_tick": -1,
 		"step_tick": -1,
@@ -375,7 +403,7 @@ func _tick() -> int:
 
 ## Starts the line for `slot` (a New Journey) with the start choice on the card: the first step is already live, so
 ## walking to the Flagon is the same as "Show me the valley". Returns false when the slot already has a line.
-func offer(slot: int, p_flavour: String, drive: String = "") -> bool:
+func offer(slot: int, p_flavour: String, drive: String = "", rest_base: int = 0, bought_base: int = 0) -> bool:
 	if slot < 0 or _slots.has(slot):
 		return false
 	var st := _new_state(p_flavour)
@@ -383,6 +411,8 @@ func offer(slot: int, p_flavour: String, drive: String = "") -> bool:
 	st["offered_tick"] = _tick()
 	st["status"] = ST_ACTIVE
 	st["started_tick"] = st["offered_tick"]
+	st["rest_base"] = rest_base
+	st["bought_base"] = bought_base
 	_slots[slot] = st
 	_start_step(slot, 0)
 	return true
@@ -443,44 +473,100 @@ func card_hidden(slot: int) -> bool:
 
 # ------------------------------------------------------------------ events
 
-## Counts one game event toward the current step (`counter` must be one of its requirements). Returns the ids of
+# The card must never stick (QA AUDIT_PLAYTEST_2, row 4): a deed counts whenever it is done. What a later step asks for is
+# remembered (`ahead`) and is there when that step comes; the steps of the first evening ("evening" in the data: reach the
+# Flagon, be welcomed, sleep) are passed over once their evening is behind him, and a step a later deed makes idle with
+# that deed ("past_with"). What is left can be done on any day.
+
+## The first step from the current one on that still needs `counter`, "" when none does.
+func _step_wanting(slot: int, counter: String) -> String:
+	if not is_active(slot):
+		return ""
+	var st: Dictionary = _slots[slot]
+	var ids := step_ids()
+	for i in range(int(st["step"]), ids.size()):
+		var req := requirements(ids[i], flavour(slot))
+		if req.has(counter) and count(slot, ids[i], counter) < int(req[counter]):
+			return ids[i]
+	return ""
+
+
+## How often `counter` of step `sid` is done so far, on the card or ahead of it.
+func count(slot: int, sid: String, counter: String) -> int:
+	var st: Dictionary = _slots.get(slot, {})
+	if st.is_empty():
+		return 0
+	return int((st["progress"] as Dictionary).get(counter, 0)) if sid == current_step_id(slot) else int((st["ahead"] as Dictionary).get("%s.%s" % [sid, counter], 0))
+
+
+## Is `sid` the current step or one still to come?
+func is_open(slot: int, sid: String) -> bool:
+	return is_active(slot) and step_index(sid) >= int(_slots[slot]["step"])
+
+
+func _set_count(slot: int, sid: String, counter: String, value: int) -> void:
+	var st: Dictionary = _slots[slot]
+	if sid == current_step_id(slot):
+		(st["progress"] as Dictionary)[counter] = value
+	else:
+		(st["ahead"] as Dictionary)["%s.%s" % [sid, counter]] = value
+
+
+## The first morning is well up: whatever of the evening's steps is still open is behind him.
+func night_is_over(slot: int) -> Array[String]:
+	var none: Array[String] = []
+	if not is_active(slot) or int(_slots[slot]["night_over"]) != 0:
+		return none
+	_slots[slot]["night_over"] = 1
+	return _advance_while_done(slot)
+
+
+## A step whose purpose is past: an evening step once he has slept or the night went by without him in a bed; any other
+## once a later deed that makes it idle ("past_with" in the data: who cleared the crag needs no yard) is done in full.
+func _is_past(slot: int, sid: String) -> bool:
+	for later: Variant in step_def(sid).get("past_with", []):
+		var req := requirements(String(later), flavour(slot))
+		var all := not req.is_empty()
+		for c: String in req:
+			all = all and count(slot, String(later), c) >= int(req[c])
+		if all:
+			return true
+	if not bool(step_def(sid).get("evening", false)):
+		return false
+	return int(_slots[slot]["night_over"]) != 0 or (sid != "rest" and count(slot, "rest", "rested") > 0)
+
+
+## Counts one game event toward the first step that still needs it, the current one or a later one. Returns the ids of
 ## the steps that completed (a step that is already satisfied on entry completes too).
 func record(slot: int, counter: String, amount: int = 1) -> Array[String]:
 	var done: Array[String] = []
 	if not is_active(slot) or amount <= 0:
 		return done
-	var sid := current_step_id(slot)
-	var req := requirements(sid, flavour(slot))
-	if not req.has(counter):
+	var sid := _step_wanting(slot, counter)
+	if sid == "":
 		return done
-	var prog: Dictionary = _slots[slot]["progress"]
-	prog[counter] = mini(int(prog.get(counter, 0)) + amount, int(req[counter]))
+	_set_count(slot, sid, counter, mini(count(slot, sid, counter) + amount, int(requirements(sid, flavour(slot))[counter])))
 	return _advance_while_done(slot)
 
 
-## Sets a world fact for the current step (`crag_clear`, `horse`, `morning`): the counter is the value, capped.
+## Sets a world fact (`crag_clear`, `horse`, `morning`) for the first step that needs it: the counter is the value, capped.
 func set_fact(slot: int, counter: String, value: int) -> Array[String]:
 	var done: Array[String] = []
 	if not is_active(slot):
 		return done
-	var sid := current_step_id(slot)
-	var req := requirements(sid, flavour(slot))
-	if not req.has(counter):
+	var sid := _step_wanting(slot, counter)
+	if sid == "":
 		return done
-	var prog: Dictionary = _slots[slot]["progress"]
-	var v := clampi(value, 0, int(req[counter]))
-	if int(prog.get(counter, 0)) >= v:
+	var v := clampi(value, 0, int(requirements(sid, flavour(slot))[counter]))
+	if count(slot, sid, counter) >= v:
 		return done
-	prog[counter] = v
+	_set_count(slot, sid, counter, v)
 	return _advance_while_done(slot)
 
 
-## Whether the current step needs `counter` still (the scene asks before it reads an expensive fact).
+## Whether the current step or a later one needs `counter` still (the scene asks before it reads an expensive fact).
 func wants(slot: int, counter: String) -> bool:
-	if not is_active(slot):
-		return false
-	var req := requirements(current_step_id(slot), flavour(slot))
-	return req.has(counter) and int((_slots[slot]["progress"] as Dictionary).get(counter, 0)) < int(req[counter])
+	return _step_wanting(slot, counter) != ""
 
 
 ## The current step's checklist: [{counter, label, have, need}] in data order (lessons in the flavour's order).
@@ -518,12 +604,29 @@ func _step_done(slot: int) -> bool:
 func _advance_while_done(slot: int) -> Array[String]:
 	var done: Array[String] = []
 	var guard := 0
-	while is_active(slot) and _step_done(slot) and guard < 16:
+	while is_active(slot) and guard < 16:
 		guard += 1
 		var sid := current_step_id(slot)
-		_complete_step(slot, sid)
-		done.append(sid)
+		if _step_done(slot) or (sid == "arrival" and count(slot, "welcome", "welcomed") > 0):    # who is welcomed there has arrived
+			_complete_step(slot, sid)
+			done.append(sid)
+		elif _is_past(slot, sid):
+			_pass_step(slot, sid)
+		else:
+			break
 	return done
+
+
+## Closes a step whose hour is past, as setting the road aside does: the journal says so, what it would have given is given.
+func _pass_step(slot: int, sid: String) -> void:
+	var st: Dictionary = _slots[slot]
+	if sid == "arrival" and int(st["arrival_tick"]) < 0:
+		st["arrival_tick"] = maxi(int(st["started_tick"]), int(st["offered_tick"]))      # the night is counted from the evening he came
+	st["offer_pending"] = false
+	_journal_complete(slot, sid, _tick(), String(data().get("pass_outcome", "")))
+	(st["set_aside"] as Array).append(sid)
+	_pay_reward(slot, sid)
+	_start_step(slot, int(st["step"]) + 1)
 
 
 func _start_step(slot: int, i: int) -> void:
@@ -538,6 +641,10 @@ func _start_step(slot: int, i: int) -> void:
 		return
 	st["step"] = i
 	st["progress"] = {}
+	for k: String in (st["ahead"] as Dictionary).keys():
+		if k.begins_with(ids[i] + "."):
+			(st["progress"] as Dictionary)[k.trim_prefix(ids[i] + ".")] = int(st["ahead"][k])
+			(st["ahead"] as Dictionary).erase(k)
 	st["step_tick"] = _tick()
 	st["card_hidden"] = false
 	var sid := ids[i]
@@ -745,6 +852,8 @@ func beat(slot: int, resolve: Callable = Callable()) -> Dictionary:
 	var lessons := bool(step_def(sid).get("lessons", false))
 	var parts: Array[String] = []
 	var next_teach := ""
+	var lesson := ""
+	var note := ""
 	for c: Dictionary in checklist(slot):
 		var have := int(c.have)
 		var need := int(c.need)
@@ -753,19 +862,35 @@ func beat(slot: int, resolve: Callable = Callable()) -> Dictionary:
 		parts.append("%s %s%s" % ["✓" if have >= need else "◇", label, count])
 		if next_teach == "" and lessons and have < need:
 			next_teach = lesson_text(String(c.counter), "teach", fl)
+			lesson = String(c.counter)
+			note = label + count
 	if next_teach != "":
 		# The yard teaches on the card: the next lesson is the body, the step's own words stay in the journal.
 		body = "Ser Aldric: " + next_teach
+	# The card is small (OnboardingOverlay.TEXT_LINES): its own short words where the step has them, the line that says why he
+	# came on the first one; the yard names the lesson in its title, and one thing to do needs no checklist beside its hint.
+	var card := body if lessons else step_text(sid, "card", fl)
+	var drive := String((_slots[slot] as Dictionary).get("drive", ""))
+	if sid == "arrival" and drive == "resident":
+		card = body
+	elif sid == "arrival" and drive != "":
+		card = String((data().get("drive_lines", {}) as Dictionary).get(drive, ""))
+	if card == "":
+		card = body
 	if resolve.is_valid():
 		hint = String(resolve.call(hint))
 		body = String(resolve.call(body))
+		card = String(resolve.call(card))
 	return {
 		"quest_line": String(data().get("line_id", "the_road_in")),
 		"step_id": sid,
 		"eyebrow": step_text(sid, "eyebrow", fl),
 		"title": step_text(sid, "title", fl),
 		"body": body,
-		"checklist": "  ·  ".join(PackedStringArray(parts)),
+		"card": card,
+		"lesson": lesson,
+		"title_note": note,
+		"checklist": "" if lessons or parts.size() < 2 else "  ·  ".join(PackedStringArray(parts)),
 		"hint_resolved": "◆ " + hint,
 		"next_label": "Journal", "next_action": "journal",
 		"dismiss_label": "Hide", "dismiss_action": "hide",

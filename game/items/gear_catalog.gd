@@ -16,9 +16,17 @@ const VALUE_CP := 110.0
 const TWO_RING_SLOTS: Array[String] = ["ring_0", "ring_1"]
 
 static var _doc := {}
+static var _doc_lock := Mutex.new()      # workers may ask first
 
 
 static func doc() -> Dictionary:
+	_doc_lock.lock()
+	var got := _doc_locked()
+	_doc_lock.unlock()
+	return got
+
+
+static func _doc_locked() -> Dictionary:
 	if _doc.is_empty():
 		var f := FileAccess.open(DATA, FileAccess.READ)
 		var v: Variant = JSON.parse_string(f.get_as_text()) if is_instance_valid(f) else null
@@ -232,7 +240,7 @@ static func price_cp(it: ItemModel) -> int:
 		&"clothing":
 			base = float(wear_row(it.base_id).get("price_cp", 10))
 		&"curio":
-			base = maxf(40.0, float(it.craft_profile.get("value", 0.0)) * VALUE_CP)
+			base = float(thing_row(it.base_id).get("price_cp", maxf(40.0, float(it.craft_profile.get("value", 0.0)) * VALUE_CP)))
 		_:
 			base = float(thing_row(it.base_id).get("price_cp", 4))
 	var st := String(it.condition.get("state", "sound"))

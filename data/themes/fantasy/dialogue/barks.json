@@ -450,6 +450,18 @@
      "pious",
      "hot"
     ]
+   },
+   {
+    "t": "Have you no fear of heaven?",
+    "tags": [
+     "calm"
+    ]
+   },
+   {
+    "t": "Somebody stop them, in the name of mercy!",
+    "tags": [
+     "nervous"
+    ]
    }
   ],
   "bark.crime.call_guard": [
@@ -459,6 +471,18 @@
     "t": "Somebody fetch the sergeant!",
     "tags": [
      "folksy"
+    ]
+   },
+   {
+    "t": "Help! Fetch the watch!",
+    "tags": [
+     "nervous"
+    ]
+   },
+   {
+    "t": "Run for the sergeant, quick!",
+    "tags": [
+     "brave"
     ]
    }
   ],
@@ -518,6 +542,18 @@
     "t": "Kind of them.",
     "tags": [
      "warm"
+    ]
+   },
+   {
+    "t": "Well, there's a kindness.",
+    "tags": [
+     "folksy"
+    ]
+   },
+   {
+    "t": "Wish more folk were like that.",
+    "tags": [
+     "weary"
     ]
    }
   ],
@@ -677,6 +713,18 @@
     "tags": [
      "gloomy"
     ]
+   },
+   {
+    "t": "Get them up! Get them up!",
+    "tags": [
+     "brave"
+    ]
+   },
+   {
+    "t": "Drag them clear, quickly!",
+    "tags": [
+     "calm"
+    ]
    }
   ],
   "bark.guard.patrol": [
@@ -792,7 +840,19 @@
      "menacing"
     ]
    },
-   "#threat.warn#"
+   "#threat.warn#",
+   {
+    "t": "Blade down. Last time I ask.",
+    "tags": [
+     "curt"
+    ]
+   },
+   {
+    "t": "Easy, friend. Put it away.",
+    "tags": [
+     "calm"
+    ]
+   }
   ],
   "bark.guard.outlaw": [
    "It's {listener.epithet}! Seize them!",
@@ -802,7 +862,19 @@
      "greedy"
     ]
    },
-   "#threat.arrest#"
+   "#threat.arrest#",
+   {
+    "t": "Stop right there, you!",
+    "tags": [
+     "curt"
+    ]
+   },
+   {
+    "t": "That one's wanted. After them!",
+    "tags": [
+     "brave"
+    ]
+   }
   ],
   "bark.guard.curfew": [
    "Curfew! Indoors!",
@@ -816,6 +888,18 @@
     "t": "Out after dark? That's a fine, or worse.",
     "tags": [
      "menacing"
+    ]
+   },
+   {
+    "t": "Lamps out, doors shut.",
+    "tags": [
+     "formal"
+    ]
+   },
+   {
+    "t": "Off the streets, now. Go on.",
+    "tags": [
+     "curt"
     ]
    }
   ],
@@ -838,6 +922,12 @@
     "when": [
      "fact.about_player"
     ]
+   },
+   {
+    "t": "Hear this, all of you! #news.item#",
+    "tags": [
+     "folksy"
+    ]
    }
   ],
   "deeds.what_crier": [
@@ -846,6 +936,24 @@
     "t": "{listener.epithet} has {fact.kind|verb_past} {fact.victim}! Remember the name!",
     "tags": [
      "boastful"
+    ]
+   },
+   {
+    "t": "News from {fact.place}! Someone {fact.kind|verb_past} {fact.victim}. The watch wants a name!",
+    "tags": [
+     "formal"
+    ]
+   },
+   {
+    "t": "Oyez! A stranger {fact.kind|verb_past} {fact.victim} at {fact.place}! Speak up if you saw it!",
+    "tags": [
+     "folksy"
+    ]
+   },
+   {
+    "t": "At {fact.place}, someone {fact.kind|verb_past} {fact.victim}! Mark it, good people!",
+    "tags": [
+     "calm"
     ]
    }
   ],
@@ -1227,6 +1335,18 @@
     "tags": [
      "whimsy"
     ]
+   },
+   {
+    "t": "You've been near a fire, by the smell.",
+    "tags": [
+     "folksy"
+    ]
+   },
+   {
+    "t": "Wash your face, friend.",
+    "tags": [
+     "curt"
+    ]
    }
   ],
   "bark.player.glow": [
@@ -1242,6 +1362,18 @@
     "tags": [
      "nervous",
      "whimsy"
+    ]
+   },
+   {
+    "t": "What's that light on you?",
+    "tags": [
+     "nervous"
+    ]
+   },
+   {
+    "t": "Saints preserve us.",
+    "tags": [
+     "pious"
     ]
    }
   ],
@@ -1281,6 +1413,18 @@
     "tags": [
      "curt"
     ]
+   },
+   {
+    "t": "Dry off before you catch your death.",
+    "tags": [
+     "warm"
+    ]
+   },
+   {
+    "t": "Swim here, did you?",
+    "tags": [
+     "whimsy"
+    ]
    }
   ],
   "bark.player.armed_inside": [
@@ -1295,6 +1439,18 @@
     "t": "Oh no. Oh no, no.",
     "tags": [
      "nervous"
+    ]
+   },
+   {
+    "t": "No blades indoors, if you please.",
+    "tags": [
+     "formal"
+    ]
+   },
+   {
+    "t": "Mind that edge in here.",
+    "tags": [
+     "folksy"
     ]
    }
   ],
@@ -1329,6 +1485,18 @@
     "tags": [
      "weary"
     ]
+   },
+   {
+    "t": "Nobody walks alone after dark now.",
+    "tags": [
+     "nervous"
+    ]
+   },
+   {
+    "t": "Keep the children in.",
+    "tags": [
+     "warm"
+    ]
    }
   ],
   "bark.situation.missing": [
@@ -1343,6 +1511,18 @@
     "t": "They'll turn up. They will.",
     "tags": [
      "nervous"
+    ]
+   },
+   {
+    "t": "Still no word of {situation.subject}.",
+    "tags": [
+     "gloomy"
+    ]
+   },
+   {
+    "t": "Search the river path again.",
+    "tags": [
+     "brave"
     ]
    }
   ],
@@ -1360,41 +1540,268 @@
      "gloomy",
      "dark"
     ]
+   },
+   {
+    "t": "Boil the water. Boil everything.",
+    "tags": [
+     "curt"
+    ]
+   },
+   {
+    "t": "Another house shut today.",
+    "tags": [
+     "gloomy"
+    ]
    }
   ],
   "bark.worried": [
    "Don't like it. Don't like it one bit.",
-   {"t": "Something's not right round here.", "tags": ["nervous"]},
-   {"t": "Gods keep us.", "tags": ["pious"]},
-   {"t": "Lock up early tonight, love.", "tags": ["warm"]},
-   {"t": "It'll be fine. Won't it?", "tags": ["nervous", "whimsy"]},
-   {"t": "Mark my words, this ends badly.", "tags": ["gloomy", "dark"]},
-   {"t": "Someone ought to tell the lord. Someone else.", "tags": ["whimsy", "weary"]},
-   {"t": "My knee's been aching. It only aches before trouble.", "tags": ["folksy", "whimsy"]},
-   {"t": "Keep the little ones close.", "tags": ["warm", "nervous"]},
-   {"t": "Bah. Worry later, work now.", "tags": ["curt"]},
-   {"t": "Half a loaf again. Half of half, soon.", "w": 2, "when": ["situation.kind == shortage"], "tags": ["gloomy"]},
-   {"t": "Did you hear it last night? Don't say you didn't.", "w": 2, "when": ["situation.kind == threat"], "tags": ["nervous", "dark"]},
-   {"t": "Not outside my house, you two!", "w": 2, "when": ["situation.kind == feud"], "tags": ["hot", "curt"]},
-   {"t": "Who's that knocking? If it's the collector, I've died.", "w": 2, "when": ["situation.kind == debt"], "tags": ["whimsy", "nervous"]}
+   {
+    "t": "Something's not right round here.",
+    "tags": [
+     "nervous"
+    ]
+   },
+   {
+    "t": "Gods keep us.",
+    "tags": [
+     "pious"
+    ]
+   },
+   {
+    "t": "Lock up early tonight, love.",
+    "tags": [
+     "warm"
+    ]
+   },
+   {
+    "t": "It'll be fine. Won't it?",
+    "tags": [
+     "nervous",
+     "whimsy"
+    ]
+   },
+   {
+    "t": "Mark my words, this ends badly.",
+    "tags": [
+     "gloomy",
+     "dark"
+    ]
+   },
+   {
+    "t": "Someone ought to tell the lord. Someone else.",
+    "tags": [
+     "whimsy",
+     "weary"
+    ]
+   },
+   {
+    "t": "My knee's been aching. It only aches before trouble.",
+    "tags": [
+     "folksy",
+     "whimsy"
+    ]
+   },
+   {
+    "t": "Keep the little ones close.",
+    "tags": [
+     "warm",
+     "nervous"
+    ]
+   },
+   {
+    "t": "Bah. Worry later, work now.",
+    "tags": [
+     "curt"
+    ]
+   },
+   {
+    "t": "Half a loaf again. Half of half, soon.",
+    "w": 2,
+    "when": [
+     "situation.kind == shortage"
+    ],
+    "tags": [
+     "gloomy"
+    ]
+   },
+   {
+    "t": "Did you hear it last night? Don't say you didn't.",
+    "w": 2,
+    "when": [
+     "situation.kind == threat"
+    ],
+    "tags": [
+     "nervous",
+     "dark"
+    ]
+   },
+   {
+    "t": "Not outside my house, you two!",
+    "w": 2,
+    "when": [
+     "situation.kind == feud"
+    ],
+    "tags": [
+     "hot",
+     "curt"
+    ]
+   },
+   {
+    "t": "Who's that knocking? If it's the collector, I've died.",
+    "w": 2,
+    "when": [
+     "situation.kind == debt"
+    ],
+    "tags": [
+     "whimsy",
+     "nervous"
+    ]
+   }
   ],
   "bark.crowd_gathers": [
    "What's happening? What is it?",
-   {"t": "Make way! Let me see!", "tags": ["hot"]},
-   {"t": "Don't push, there's children here!", "tags": ["warm", "curt"]},
-   {"t": "Somebody do something!", "tags": ["nervous"]},
-   {"t": "Best view in town, gods help me.", "tags": ["whimsy", "dark"]},
-   {"t": "Pray for them. Pray loudly.", "tags": ["pious"]},
-   {"t": "Should've sold tickets.", "tags": ["sly", "cruel", "whimsy"]},
-   {"t": "Stand back, the lot of you!", "tags": ["curt", "brave"]},
-   {"t": "I'm not looking. Tell me what's happening.", "tags": ["nervous", "whimsy"]},
-   {"t": "Stop gawping and help!", "tags": ["brave", "hot"]},
-   {"t": "Buckets, not gawping!", "w": 2, "when": ["situation.kind == fire"], "tags": ["curt", "hot"]},
-   {"t": "Whose house is it? ...Oh. Oh no.", "w": 2, "when": ["situation.kind == fire"], "tags": ["gloomy"]},
-   {"t": "Dawn, they said. It's nearly dawn.", "when": ["situation.kind != fire", "place.time in [small_hours, dawn]"], "tags": ["gloomy", "dark"]}
+   {
+    "t": "Make way! Let me see!",
+    "tags": [
+     "hot"
+    ]
+   },
+   {
+    "t": "Don't push, there's children here!",
+    "tags": [
+     "warm",
+     "curt"
+    ]
+   },
+   {
+    "t": "Somebody do something!",
+    "tags": [
+     "nervous"
+    ]
+   },
+   {
+    "t": "Best view in town, gods help me.",
+    "tags": [
+     "whimsy",
+     "dark"
+    ]
+   },
+   {
+    "t": "Pray for them. Pray loudly.",
+    "tags": [
+     "pious"
+    ]
+   },
+   {
+    "t": "Should've sold tickets.",
+    "tags": [
+     "sly",
+     "cruel",
+     "whimsy"
+    ]
+   },
+   {
+    "t": "Stand back, the lot of you!",
+    "tags": [
+     "curt",
+     "brave"
+    ]
+   },
+   {
+    "t": "I'm not looking. Tell me what's happening.",
+    "tags": [
+     "nervous",
+     "whimsy"
+    ]
+   },
+   {
+    "t": "Stop gawping and help!",
+    "tags": [
+     "brave",
+     "hot"
+    ]
+   },
+   {
+    "t": "Buckets, not gawping!",
+    "w": 2,
+    "when": [
+     "situation.kind == fire"
+    ],
+    "tags": [
+     "curt",
+     "hot"
+    ]
+   },
+   {
+    "t": "Whose house is it? ...Oh. Oh no.",
+    "w": 2,
+    "when": [
+     "situation.kind == fire"
+    ],
+    "tags": [
+     "gloomy"
+    ]
+   },
+   {
+    "t": "Dawn, they said. It's nearly dawn.",
+    "when": [
+     "situation.kind != fire",
+     "place.time in [small_hours, dawn]"
+    ],
+    "tags": [
+     "gloomy",
+     "dark"
+    ]
+   }
   ],
   "bark.weather": [
-   "#smalltalk.weather#"
+   "#smalltalk.weather#",
+   {
+    "t": "Here comes the rain again.",
+    "tags": [
+     "folksy"
+    ],
+    "when": [
+     "place.weather in [rain, downpour, drizzle, storm]"
+    ]
+   },
+   {
+    "t": "Wet one today.",
+    "tags": [
+     "curt"
+    ],
+    "when": [
+     "place.weather in [rain, downpour, drizzle, storm]"
+    ]
+   },
+   {
+    "t": "Look at that sky.",
+    "tags": [
+     "gloomy"
+    ]
+   },
+   {
+    "t": "Wind's changing.",
+    "tags": [
+     "folksy"
+    ]
+   },
+   {
+    "t": "Fair day, for once.",
+    "tags": [
+     "merry"
+    ],
+    "when": [
+     "place.weather == clear"
+    ]
+   },
+   {
+    "t": "Weather's on the turn, I'd say.",
+    "tags": [
+     "folksy"
+    ]
+   }
   ],
   "bark.night": [
    "Who's there?",
@@ -1937,7 +2344,37 @@
    }
   ],
   "bark.idle.guard": [
-   "#bark.guard.patrol#"
+   "#bark.guard.patrol#",
+   {
+    "t": "Keep it moving.",
+    "tags": [
+     "curt"
+    ]
+   },
+   {
+    "t": "Nothing to see here.",
+    "tags": [
+     "formal"
+    ]
+   },
+   {
+    "t": "All's well. For now.",
+    "tags": [
+     "weary"
+    ]
+   },
+   {
+    "t": "Long watch today.",
+    "tags": [
+     "weary"
+    ]
+   },
+   {
+    "t": "Eyes front, hands where I can see them.",
+    "tags": [
+     "menacing"
+    ]
+   }
   ],
   "bark.idle.soldier": [
    "When do we get paid?",
@@ -2398,6 +2835,18 @@
     "tags": [
      "whimsy"
     ]
+   },
+   {
+    "t": "A tune for a copper?",
+    "tags": [
+     "merry"
+    ]
+   },
+   {
+    "t": "Gather round, gather round.",
+    "tags": [
+     "merry"
+    ]
    }
   ],
   "bark.idle.criminal": [
@@ -2589,6 +3038,156 @@
    "Busy season."
   ],
   "bark.quirk": [
+   {
+    "t": "#quirk.hum#",
+    "when": [
+     "has:speaker.quirks:habit(hum)"
+    ]
+   },
+   {
+    "t": "#quirk.sing#",
+    "when": [
+     "has:speaker.quirks:habit(sing)"
+    ]
+   },
+   {
+    "t": "#quirk.whittle#",
+    "when": [
+     "has:speaker.quirks:habit(whittle)"
+    ]
+   },
+   {
+    "t": "#quirk.whistle#",
+    "when": [
+     "has:speaker.quirks:habit(whistle)"
+    ]
+   },
+   {
+    "t": "#quirk.count#",
+    "when": [
+     "has:speaker.quirks:habit(count)"
+    ]
+   },
+   {
+    "t": "#quirk.rhyme#",
+    "when": [
+     "has:speaker.quirks:habit(rhyme)"
+    ]
+   },
+   {
+    "t": "#quirk.drink#",
+    "when": [
+     "has:speaker.quirks:vice(drink)"
+    ]
+   },
+   {
+    "t": "#quirk.gamble#",
+    "when": [
+     "has:speaker.quirks:vice(gambling)"
+    ]
+   },
+   {
+    "t": "#quirk.fear_water#",
+    "when": [
+     "has:speaker.quirks:fear(water)"
+    ]
+   },
+   {
+    "t": "#quirk.fear_fire#",
+    "when": [
+     "has:speaker.quirks:fear(fire)"
+    ]
+   },
+   {
+    "t": "#quirk.fear_dark#",
+    "when": [
+     "has:speaker.quirks:fear(dark)"
+    ]
+   },
+   {
+    "t": "#quirk.fear_any#",
+    "when": [
+     "has:speaker.quirks:fear(*)"
+    ]
+   },
+   {
+    "t": "#quirk.love_any#",
+    "when": [
+     "has:speaker.quirks:love(*)"
+    ]
+   },
+   {
+    "t": "#quirk.hate_any#",
+    "when": [
+     "has:speaker.quirks:hate(*)"
+    ]
+   },
+   {
+    "t": "#quirk.secret_heretic#",
+    "when": [
+     "has:speaker.quirks:secret(heretic)"
+    ]
+   },
+   {
+    "t": "#quirk.secret_lover#",
+    "when": [
+     "has:speaker.quirks:secret(lover)"
+    ]
+   },
+   {
+    "t": "#quirk.secret_any#",
+    "when": [
+     "has:speaker.quirks:secret(*)"
+    ]
+   },
+   {
+    "t": "#quirk.collector#",
+    "when": [
+     "has:speaker.quirks:collector(*)"
+    ]
+   },
+   {
+    "t": "#quirk.vanity#",
+    "when": [
+     "has:speaker.quirks:vanity"
+    ]
+   },
+   {
+    "t": "#quirk.curious#",
+    "when": [
+     "has:speaker.quirks:curious"
+    ]
+   },
+   {
+    "t": "#quirk.phobia_place#",
+    "when": [
+     "has:speaker.quirks:phobia_place(*)"
+    ]
+   },
+   {
+    "t": "#quirk.oath#",
+    "when": [
+     "has:speaker.quirks:oath(*)"
+    ]
+   },
+   {
+    "t": "#quirk.appetite#",
+    "when": [
+     "has:speaker.quirks:appetite(*)"
+    ]
+   },
+   {
+    "t": "#quirk.habit_any#",
+    "when": [
+     "has:speaker.quirks:habit(*)"
+    ]
+   },
+   {
+    "t": "#quirk.vice_any#",
+    "when": [
+     "has:speaker.quirks:vice(*)"
+    ]
+   },
    "#quirk.tic#"
   ],
   "bark.companion.approve": [
