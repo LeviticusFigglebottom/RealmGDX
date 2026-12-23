@@ -8,6 +8,10 @@ extends SceneTree
 ##   WB3  walked against the walls to eight sides, a wide body stops where it has room for itself
 ##   WB4  one that stands in a tight place (an old save, a shove) walks out of it to where it has room
 ##   WB5  the bodies the level really fields: each stands where it has room, or is named in `cramped`
+##   WB6  a door that opens in play before one too wide for what lies behind: it is told apart anew, there and then, and
+##        gets to the door of the level as a man would. Put in with every door shut, then each is opened as
+##        ValleySiteDungeons opens it; and in a hall drawn for it, whose door is narrower than he is (no made or generated
+##        level seen so far has a great body behind one). (`--plant=deaf`: the bodies are not told of the door; WB6 must go red)
 ## Told: how much of a way each squeezed through a corner narrower than itself (DungeonBestiary._along).
 ## Plants: `-- --plant=narrow`, every body as narrow as a man: WB3 must go red. `-- --plant=stood`, the wide ones of the level
 ## shoved against a wall by the old rule before they are looked at: WB5 must go red.
@@ -35,6 +39,10 @@ var wide_fielded := 0
 var build_ms := 0.0
 var toggle_us := 0
 var no_place: Dictionary = {}
+var doors := 0
+var behind := 0
+var refit := 0
+var kept_in: Array[String] = []
 var squeezed: Dictionary = {}         # "species place" -> [steps in a tight place, steps]
 
 
@@ -71,6 +79,7 @@ func _run() -> void:
 			var p := SiteDungeonPlanner.plan(rec, DungeonRoster.resolve_knobs({}))
 			for lv in (p.levels as Array).size():
 				_level("%s/s%d/L%d" % [kind, s, lv], p, lv, _pool(th, kind))
+				_doors("%s/s%d/L%d" % [kind, s, lv], p, lv)
 				levels += 1
 	print("levels %d, walks %d, longest graph %.0f ms, longest change of width %.2f ms" % [levels, walks, build_ms, toggle_us / 1000.0])
 	for sp: String in no_place:
@@ -87,6 +96,8 @@ func _run() -> void:
 	_ok("WB3", pushed > 0 and into_wall.is_empty(), "%d pushes against the walls, %d ended too near %s" % [pushed, into_wall.size(), into_wall.slice(0, 6)])
 	_ok("WB4", freed > 0 and stays.is_empty(), "%d put in tight places, %d stayed there %s" % [freed, stays.size(), stays.slice(0, 6)])
 	_ok("WB5", wide_fielded > 0 and bad_stand.is_empty(), "%d bodies fielded, %d wide ones, %d stand too near a wall and are not named %s" % [fielded, wide_fielded, bad_stand.size(), bad_stand.slice(0, 6)])
+	_narrow_door()
+	_ok("WB6", doors > 0 and kept_in.is_empty(), "%d doors opened before %d wide bodies, %d told apart anew, %d kept in by their width %s" % [doors, behind, refit, kept_in.size(), kept_in.slice(0, 6)])
 	print("SUMMARY: %d passed, %d failed" % [_p, _f])
 	quit(0 if _f == 0 else 1)
 
@@ -191,6 +202,90 @@ func _level(label: String, p: Dictionary, lv: int, pool: Dictionary) -> void:
 		for w2: int in by:
 			if w2 > DungeonPaths.TIGHT:
 				_walk_out("%s %s" % [label, rid], b, Vector3(r3.cell as Vector3i), box, door, w2, by[w2])
+	b.free()
+
+
+## A hall, a passage nine cells wide that begins with a shut door, and the way out beyond it.
+func _narrow_door() -> void:
+	var cols := {}
+	for z in 200:
+		for x in 80:
+			if z < 80 or z >= 120 or (x >= 36 and x < 45):
+				cols[Vector2i(x, z)] = PackedInt32Array([24])
+	var b := DungeonBestiary.new()
+	b.paths = DungeonPaths.build(cols)
+	b._stand_cols = cols
+	b._door_c = Vector3(40, 24, 180)
+	b.paths.shut_door("drawn", Vector3i(34, 24, 88), Vector3i(47, 60, 92))
+	var me := {id = "behind the narrow door", species = "a body", room_id = "hall", cell = Vector3(40, 24, 40), home = Vector3(40, 24, 40), lurk = false, alive = true, radius = GREAT}
+	b._give_room(me)
+	b.occupants.append(me)
+	var had := int(me.room_c)
+	var box := [Vector3.ZERO, Vector3(80, 60, 80)]
+	var shut_in := _to(b, Vector3(me.cell), b._door_c, had, box)
+	if plant == "deaf":
+		b.paths.open_door("drawn")
+	else:
+		b.door_opened("drawn")
+	var goes := int(me.room_c)
+	var end := _to(b, Vector3(me.cell), b._door_c, goes, box)
+	_ok("WB6", had == DungeonPaths.width_of(GREAT) and not bool(shut_in.out) and goes < had and float(end.left) < 2.0,
+		"a door narrower than he is opens: he went as %d cells, now as %d, and comes to %.1f m of the way out" % [had, goes, float(end.left)])
+	b.free()
+
+
+## The level as a new save has it, every door shut; two great bodies in every room that has a pack; then the doors open.
+func _doors(label: String, p: Dictionary, lv: int) -> void:
+	var built := SiteDungeonBuilder.build_level(p, lv)
+	if (built.get("blockers", []) as Array).is_empty():
+		return
+	var reach: Dictionary = SiteDungeonWalk.lint(built, p, lv, {keep_reach = true}).get("reach", {})
+	var occ: Array = SiteDungeonOccupants.plan(p, lv, built, reach).get("occupants", [])
+	if occ.is_empty():
+		return
+	var roster: Array = ValleySiteDungeons.field_roster(occ, []).roster
+	var pre := DungeonBestiary.plan_data(built, reach, 1, roster)
+	pre["layout"] = ValleySiteDungeons.layout_of(occ, [], pre["monster_data"])
+	var b := DungeonBestiary.new()
+	root.add_child(b)
+	b.pre_planned = pre
+	b.setup(built, reach, 1, Vector3.ZERO, Vector3.ZERO, false, roster)
+	var o: Vector3i = built.get("origin", Vector3i.ZERO)
+	var door := Vector3((built.get("entrance_pos", Vector3i.ZERO) as Vector3i) - o)
+	var mine: Array[Dictionary] = []
+	var done := {}
+	for r: Dictionary in occ:
+		var rid := String(r.room_id)
+		if done.has(rid):
+			continue
+		done[rid] = true
+		var rm: Dictionary = (built.rooms as Dictionary)[rid]
+		for m: float in [0.7, GREAT]:
+			var me := {id = "%s %s %.2f m" % [label, rid, m], species = "a body", room_id = rid, cell = Vector3(r.cell as Vector3i), home = Vector3(r.cell as Vector3i),
+				lurk = false, alive = true, radius = m, box = [Vector3((rm.lo as Vector3i) - o), Vector3((rm.hi as Vector3i) - o)]}
+			b._give_room(me)
+			me["had"] = int(me.room_c)
+			b.occupants.append(me)
+			mine.append(me)
+	for bk: Dictionary in built.blockers:
+		doors += 1
+		ValleySiteDungeons.clear_blocker(built, String(bk.id))
+		if plant == "deaf":
+			b.paths.open_door(String(bk.id))
+		else:
+			b.door_opened(String(bk.id))
+	for me2: Dictionary in mine:
+		if int(me2.had) <= DungeonPaths.TIGHT:
+			continue
+		behind += 1
+		var goes := int(me2.room_c)
+		if goes < int(me2.had):
+			refit += 1
+			print("  TOLD APART ANEW: %s, %d cells and then %d" % [me2.id, int(me2.had), goes])
+		var old := _to(b, Vector3(me2.cell), door, DungeonPaths.TIGHT, me2.box)
+		var new := _to(b, Vector3(me2.cell), door, goes, me2.box)
+		if float(old.left) < 2.0 and float(new.left) > 3.5:
+			kept_in.append("%s (as one of %d cells, %.1f m before the door of the level)" % [me2.id, goes, new.left])
 	b.free()
 
 
