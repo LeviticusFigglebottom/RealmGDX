@@ -84,6 +84,8 @@ func _initialize() -> void:
 	var eye := Vector3(0, 3, 6)
 	var spots: Array[Vector3] = [eye.lerp(Vector3(-5, 1, -4), 0.5), eye.lerp(Vector3(-1, 1, -4), 0.5), eye.lerp(Vector3(3, 1, -4), 0.5)]
 	var had := [0.0, 0.0, 0.0]
+	var old_jump := 0.0                                  # the planted fault: the nearest foes cut to as they come, as it was
+	var old_had := [0.0, 0.0, 0.0]
 	for k in 150:
 		var at := Vector3(-5.0 + 8.0 * clampf(float(int((k - 30) / 3.0) * 3) / 60.0, 0.0, 1.0), 0, -4)        # twenty looks a second, 8 m/s
 		g.follow([], Vector3.ZERO, [one, at] if k < 110 else [one], true, 1.0 / 60.0)
@@ -92,7 +94,10 @@ func _initialize() -> void:
 			jump = maxf(jump, absf(a - float(had[q]))) if k > 0 else jump
 			most = maxf(most, a)
 			had[q] = a
-	_ok("SOFT", "a foe who comes into reach, runs through it and leaves opens and closes his gap over many frames", jump < 0.35 and most > 0.95 and g.foes.size() == 1, "the largest step in one frame %.2f, fully open %.2f, %d foe left" % [jump, most, g.foes.size()])
+			var b := CanopyFade.amount(spots[q], -10.0, eye, Vector3(0, 1, 0), CanopyFade.pick(Vector3.ZERO, [one, at] if k < 110 else [one]), g.cut, true)
+			old_jump = maxf(old_jump, absf(b - float(old_had[q]))) if k > 0 else old_jump
+			old_had[q] = b
+	_ok("SOFT", "a foe who comes into reach, runs through it and leaves opens and closes his gap over many frames", jump < 0.35 and old_jump > 0.35 and most > 0.95 and g.foes.size() == 1, "the largest step in one frame %.2f (%.2f without gaps of their own), fully open %.2f, %d foe left" % [jump, old_jump, most, g.foes.size()])
 
 	var awake := {"id": "a", "valid": true, "hostile": true, "aggro": true, "state": "idle"}      # behind a crown, waiting his turn
 	_ok("KNOWS", "a foe who has seen him counts while his row says idle or patrol", CombatReadiness.knows_of_him(awake) and CombatReadiness.knows_of_him(awake.merged({"state": "patrol"}, true)))

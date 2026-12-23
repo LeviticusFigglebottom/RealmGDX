@@ -191,6 +191,7 @@ func _fight(v: LivingValley, tree: Array, i: int) -> void:
 					"cut %.2f, foes %d, tree (%.1f, %.1f)" % [v.world.canopy_fade.cut, v.world.canopy_fade.foes.size(), t.x, t.z])
 	if i == 1:
 		await _strip(v, f, at, d, from)
+		await _crowd(v, t)
 	var t0 := Time.get_ticks_usec()
 	for k in 200:
 		v.world.call("_clear_fight", 0.06)
@@ -224,6 +225,24 @@ func _strip(v: LivingValley, f: Dictionary, at: Vector3, d: Vector3, from: Vecto
 			await process_frame
 	Engine.time_scale = 1.0
 	v.combat_encounters.remove_battle_fighter("crown_foe_b")
+
+
+## Twelve foes round one tree: what a look for them costs, and a frame between two looks.
+func _crowd(v: LivingValley, t: Vector3) -> void:
+	for k in 12:
+		var at := t + Vector3(cos(TAU * k / 12.0), 0.0, sin(TAU * k / 12.0)) * 3.5
+		at.y = v.world.ground_y_at(at.x, at.z)
+		var o: Dictionary = v.combat_encounters.spawn_battle_fighter({"id": "crowd_%d" % k, "brain_id": "bandit_skirmisher", "display_name": "Bandit", "kind": "soldier", "faction": "bandits",
+			"role": &"guard", "archetype": "arming_sword", "pos": at, "gear_kit": &"outlaw", "move_speed": 0.0, "hp": 500.0, "side": "b", "hostile": true})
+		o["aggro"] = true
+	await _frames(20)
+	for dt: float in [0.06, 0.001]:
+		var t0 := Time.get_ticks_usec()
+		for k in 40:
+			v.world.call("_clear_fight", dt)
+		print("CROWN twelve foes round a tree, %s: %.1f us, %d of them cut to" % ["a look (20 a second)" if dt > 0.05 else "a frame between", (Time.get_ticks_usec() - t0) / 40.0, v.world.canopy_fade.foes.size()])
+	for k in 12:
+		v.combat_encounters.remove_battle_fighter("crowd_%d" % k)
 
 
 ## A camp's own bandit and the wolves, met as a player meets them: how many foes the crowns make way for.
@@ -378,6 +397,7 @@ func _woods(v: LivingValley) -> void:
 		cam.look_at(Vector3(to.x, v.world.ground_y_at(to.x, to.z) + 3.0, to.z))
 		cam.make_current()
 		await _seconds(3.0)
+		print("CROWN the year stands at %s" % v.world.overworld.tree_material().get_shader_parameter(&"year"))
 		await _save("74_woods_%s" % s[0], "at %s" % cam.global_position)
 		cam.queue_free()
 
