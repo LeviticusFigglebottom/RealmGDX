@@ -261,6 +261,7 @@ const PRACTICE: Dictionary = {
 	"pick_wardlock_pin": {"minutes": 10, "bound": "pin", "source": "practice:pin"},
 	"test_spool_tension": {"minutes": 10, "bound": "feel", "source": "practice:feel"},
 	"disarm_crossbow_trap": {"minutes": 20, "bound": "trap", "source": "practice:trap"},
+	"test_charge_gait": {"minutes": 30, "bound": "ring", "source": "riding:ring"},
 }
 
 const FORMATION_CYCLE: Array[String] = ["shield_wall", "wedge_charge", "ambush_crescent"]
