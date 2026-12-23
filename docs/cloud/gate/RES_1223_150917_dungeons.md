@@ -1,15 +1,28 @@
-# Result 1223_150917_dungeons (part, 30 to come, 16:53 UTC, by GT8)
+# Result 1223_150917_dungeons (part, 27 to come, 16:56 UTC, by GT8)
 - branch: claude/prod-puzzles-by-hand@8ecc7f9d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|
 | closed_1 | 0 | 831 | 0 | 0 |
+| closed_2 | 0 | 931 | 0 | 0 |
 | closed_4 | 0 | 692 | 0 | 0 |
 | near_things | 0 | 64 | 0 | 0 |
 | near_things_plant_tube | 1 | 71 | 0 | 0 |
 | op_lint | 0 | 82 | 0 | 0 |
+| test_tight_camera | 0 | 65 | 0 | 0 |
+| test_vault_interior_cut | 0 | 43 | 0 | 0 |
 
 **closed_1** (rc=0, 831 s)
+```
+PASS lines: 3
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+  [PASS] CL1 17 levels of the hand-made places; open: 
+  [PASS] CL2 120 levels of the kinds; open: 
+  [PASS] CL3 planted: of a voxel out of the floor, one out of the roof beside a shaft and one above it 2 are found (2 wanted)
+SUMMARY: 3/3 PASS, 0 FAIL
+```
+
+**closed_2** (rc=0, 931 s)
 ```
 PASS lines: 3
 Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
@@ -50,6 +63,15 @@ SUMMARY: 3/4 PASS, 1 FAIL
 
 **op_lint** (rc=0, 82 s)
 ```
+```
+
+**test_tight_camera** (rc=0, 65 s)
+```
+```
+
+**test_vault_interior_cut** (rc=0, 43 s)
+```
+test_vault_interior_cut: 8 passed, 0 failed
 ```
 
 byhand_pure is the test as pushed with REALM_PZ_PURE=1 (PH0 to PH5). PH6 runs one process a seed (s1 to s12) and one a hand-made place, from a copy that builds only the seed it plays and leaves PH0 to PH5 to byhand_pure; the play is unchanged. test_site_dungeon_play with `--seeds 2`.
