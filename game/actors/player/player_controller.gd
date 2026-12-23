@@ -232,6 +232,7 @@ var _block_stun_prev := 0.0
 ## player tools); otherwise commands go through the bus, validated against `p_slot`.
 func attach(a: RigActor, bus: CommandBus = null, p_slot := 0, prefs := {}) -> void:
 	actor = a
+	a.set_meta(&"controller", self)         # whoever shakes the ground under him finds his lens by it (MonsterPresence)
 	readiness.watch(a)
 	slot = p_slot
 	a.step_over = true                      # the player's step (RigActor._step_up)
