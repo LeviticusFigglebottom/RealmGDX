@@ -39,10 +39,9 @@ func standing_card() -> Dictionary:
 	]
 	if gaol > 0:
 		lines.append(tp("law.gaol_line", gaol))
-	var disq_v: Variant = cc.disguise.get_slot_disguise(player_slot) if cc.disguise.has_method(&"get_slot_disguise") else {}
-	var disq: Dictionary = disq_v if disq_v is Dictionary else {}
-	var garb := String(disq.get("garb_faction", ""))
-	lines.append(t("law.disguise.wearing", {"faction": garb}) if garb != "" else t("law.disguise.none"))
+	var disq := cc.disguise.get_disguise(player_slot)
+	var garb := String(disq.get("garb_faction", "")) if bool(disq.get("active", false)) else ""
+	lines.append(t("law.disguise.wearing", {"faction": garb.replace("_", " ")}) if garb != "" else t("law.disguise.none"))
 	var st := status("ready", "law.clean")
 	if on_trial:
 		st = status("critical", "law.on_trial")

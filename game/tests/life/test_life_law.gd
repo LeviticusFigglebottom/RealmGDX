@@ -10,7 +10,8 @@ extends SceneTree
 ##        held; the crime's bounty is answered
 ##   LW6  the gate is locked: walking off puts you back in the cell
 ##   LW7  quick save and quick load mid-sentence keep the sentence (release time, held goods)
-##   LW8  waiting it out on the game clock lets you out with your goods
+##   LW8  waiting it out on the game clock lets you out with your own goods; what you stole stays with the watch (cloud Z,
+##        QA audit 3: given back, theft paid; until then this check wanted it back)
 ##   LW9  after dark the hooded man is behind the Flagon
 ##   LW10 PLANTED FAULT: the disguise is refused when the purse cannot pay it (purse and disguise unchanged)
 ##   LW11 the syndicate's job: a parcel to the well, a bounded reward, the heat rises (below lockdown)
@@ -314,9 +315,9 @@ func _run() -> void:
 	var same_inv := true
 	for gd: Variant in inv_before.keys():
 		same_inv = same_inv and int(inv_after.get(gd, 0)) == int(inv_before[gd])
-	_gate("LW8", waited and not law().serving(slot) and tick() >= rel0 and law().stolen_goods(slot).size() == stolen1 and same_inv
+	_gate("LW8", waited and not law().serving(slot) and tick() >= rel0 and stolen1 > 0 and law().stolen_goods(slot).is_empty() and same_inv
 		and LJ.ground(v, cell).distance_to(v.player_actor.global_position) > ValleyLawLife.CELL_R,
-		"sitting out the sentence on the clock lets you out with your goods", "prompt '%s', waited %d min, goods back %d" % [p8, tick() - t8, law().stolen_goods(slot).size()])
+		"sitting out the sentence on the clock lets you out with your own goods and without the stolen", "prompt '%s', waited %d min, stolen still carried %d" % [p8, tick() - t8, law().stolen_goods(slot).size()])
 
 	# ---- LW9-LW13: the fence after dark ----
 	var fence_at: Vector3 = life().places(v).fence
@@ -351,6 +352,8 @@ func _run() -> void:
 	var syn: Dictionary = v.session.hub_cc.underworld.get_syndicate(ValleyLaw.SYNDICATE)
 	_gate("LW11", dropped and reward >= ValleyLaw.JOB_REWARD_MIN_CP and reward <= ValleyLaw.JOB_REWARD_MAX_CP and law().heat() > h0 and law().heat() < float(syn.lockdown_cap),
 		"the syndicate's job: a parcel to the well, a bounded reward, the heat rises", "job=%s reward=%d heat %.2f->%.2f" % [str(job.get("contract_id", 0)), reward, h0, law().heat()])
+	# Another day's lifting to sell: the watch kept what it found on him.
+	law().ledger(slot).add_goods(slot, ValleyLaw.GOODS_ID, 2, {"stolen": true, "src": ValleyLaw.GOODS_SRC})
 	await _walk_use(fence_at, 1.2)
 	var q := law().fence_quote(slot)
 	var c12 := purse()
@@ -387,6 +390,12 @@ func _run() -> void:
 	_gate("LW16", undisguised and bool(rec3.get("identified", false)) and b16 > 0, "undisguised, the next theft is named and posts a bounty", "bounty %d" % b16)
 
 	# ---- LW17-LW18: disguised again, the watch leaves you be; the fence after dark ----
+	# A named theft in daylight sends the captain at once, and he won the race to the alley as often as not. The gate asks
+	# what the hood does, not who runs faster: he starts from the far side of the town (he must still come: `warrant`).
+	var cap: Object = v.ai_director.residents.agent(String(v.session.deeds.arrest_goal(slot).get("guard_key", "")))
+	if cap != null:
+		var away := (v.player_actor.global_position - fence_at).normalized() * 90.0
+		cap.pos = LJ.ground(v, Vector3(fence_at.x + away.x, 0.0, fence_at.z + away.z))
 	await _walk_use(fence_at, 1.2)
 	await _press_card("put_on")
 	await _walk_use(fence_at, 1.2)

@@ -651,7 +651,7 @@ func _wander_off(lv: Node, slot: int, e: Dictionary, tell := true) -> void:
 	var rum := WildEncounterDirector.fill(String(tx.get("rumour_seen", "")), e["vars"])
 	_trace(lv, slot, e, "passed", "passed", rum, 0, "")
 	if tell and bool(e.get("met", false)):         # QA audits 1 and 2: their leaving is told only to one who spoke with them
-		_toast(lv, WildEncounterDirector.fill(String((WildEncounterDirector.doc().get("words", {}) as Dictionary).get("toast_wandered", "")), e["vars"]))
+		ValleyFirstHour.tell(lv, WildEncounterDirector.fill(String((WildEncounterDirector.doc().get("words", {}) as Dictionary).get("toast_wandered", "")), e["vars"]), "road")   # the road's talk: paced
 	_notify_hook(lv, e, "passed", {"outcome": "passed"})
 	_clear(lv, slot)
 

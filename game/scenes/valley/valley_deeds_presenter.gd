@@ -253,6 +253,8 @@ func open_granary() -> Dictionary:
 	var burned := bool(st.get("granary_burned", false))
 	var grain: int = dl.pack_grain(player_slot)
 	var body := ThemeData.word("granary.body", "Sheaves of the valley's tithe lie stacked to the rafters under dry thatch. Old Wendel Marsh keeps the key.")
+	if AwayTown.is_away(valley):   # cloud Y: another town's granary has its own keeper
+		body = "Sheaves of the tithe of %s lie stacked to the rafters under dry thatch." % s.settlement_name()
 	if burned:
 		body = ThemeData.word("granary.burned", "Blackened posts stand over a floor of ash. The smell of scorched grain hangs over the yard.")
 	var facts: Array = [{"k": "Condition", "v": "Burnt out" if burned else ("Restocked" if bool(st.get("granary_resupplied", false)) else "Sound")}]
@@ -323,6 +325,11 @@ func open_stall(keeper: int, notice: Dictionary = {}) -> Dictionary:
 		{"id": "buy_grain", "text": ThemeData.word("stall.buy", "Buy a measure of grain"), "enabled": true, "hint": grain_offer()},
 	]
 	var barter := sf.exchange != null
+	if not barter:      # what a measure costs now, and how many the stall has yet today (ValleyLand.day_stock_left)
+		var grain_left := int(sf.market.stock.get(&"grain", 0))
+		choices[0]["enabled"] = grain_left > 0
+		choices[0]["hint"] = String(stall_cfg().get("grain_hint", "%d copper a measure; %d left today.")) % [sf.buy_price_for(player_slot, &"grain"), grain_left] \
+			if grain_left > 0 else String(stall_cfg().get("grain_out", "Sold out. More comes at dawn."))
 	for g: String in line:
 		if g == "grain":
 			continue
@@ -354,11 +361,15 @@ func open_stall(keeper: int, notice: Dictionary = {}) -> Dictionary:
 	var deals: Array = []
 	for g2: String in line:
 		deals.append(ValleySurfaces.display_name(StringName(g2)).to_lower())
+	# A dearth is spoken of where it is paid for (a world may open in one).
+	var dearth := ""
+	if not barter and int((sf.market.price_mult_bp as Dictionary).get(&"grain", 0)) >= int(stall_cfg().get("grain_dear_at_bp", 25000)):
+		dearth = "\n" + String(stall_cfg().get("grain_dear", "")) % dl.store.first_name(keeper)
 	var facts: Array = [{"k": SettlementServices.word("fact_purse"), "v": SettlementServices.word("money") % sf.coin_of(player_slot)},
 		{"k": SettlementServices.word("fact_stall_purse"), "v": SettlementServices.word("money") % int(sf.market.merchant_coin)}]
 	var spec := {"title": ThemeData.word("stall.title", "%s's Stall") % dl.store.first_name(keeper), "subtitle": ThemeData.word("stall.place", "The market square"),
 		"body": ThemeData.word("stall.body", "%s is busy with another customer. Coin and wares sit within easy reach.") % nm
-			+ "\n" + String(stall_cfg().get("deals_in", "Deals in %s.")) % ", ".join(deals),
+			+ "\n" + String(stall_cfg().get("deals_in", "Deals in %s.")) % ", ".join(deals) + dearth,
 		"facts": facts, "choices": choices, "show_hints": true, "realm_material": "forge_iron"}
 	if not notice.is_empty():
 		spec["notice"] = notice
@@ -406,7 +417,7 @@ func open_arrest() -> Dictionary:
 		facts.append({"k": "Charged with", "v": String(r.charge_words)})
 		facts.append({"k": "Fine", "v": VoiceWords.money(int(r.get("fine", 0)))})
 	facts.append({"k": "Your purse", "v": VoiceWords.money(int(r.get("purse", 0)))})
-	return _card.present({"title": String(r.guard.guard_name), "subtitle": "The watch of Belorgard",
+	return _card.present({"title": String(r.guard.guard_name), "subtitle": "The watch of %s" % _session().settlement_name(),
 		"body": "\n".join(r.lines), "facts": facts,
 		"choices": choices, "show_hints": true, "realm_material": "forge_iron"})
 
@@ -424,7 +435,7 @@ static func _arrest_row(id: String, label: String, r: Dictionary) -> Dictionary:
 		"arrest:jail":
 			return {"id": id, "text": label, "enabled": true, "hint": "A night in the cells, and the crime is answered."}
 		_:
-			return {"id": id, "text": label, "enabled": true, "hint": "Steel against the watch. Belorgard will not forget it."}
+			return {"id": id, "text": label, "enabled": true, "hint": "Steel against the watch. The town will not forget it."}
 
 
 func _on_choice(id: String) -> void:
@@ -458,6 +469,7 @@ func _on_choice(id: String) -> void:
 					(valley.get("valley_gear") as ValleyGear).open_shop("market")
 			elif id == "buy_grain":
 				_toast(buy_grain())
+				_reopen_stall()      # (the card went on saying the price and the stock of before)
 			elif id.begins_with("buy:"):
 				_toast(buy_good(StringName(id.trim_prefix("buy:"))))
 				_reopen_stall()
