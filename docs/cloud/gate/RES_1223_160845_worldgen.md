@@ -1,8 +1,28 @@
-# Result 1223_160845_worldgen (part, 5 to come, 16:17 UTC, by GT3)
+# Result 1223_160845_worldgen (part, 5 to come, 16:18 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ 5e8b96115; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 
 **test_every_script_loads PASS on 5e8b9611: test_biome_flora parses again. test_region_plan: the three RGN-D3 digests only, those of 0569b1cf to the digit** (seed1 bca86000..., seed7 62c6e637..., seed424242 be1ebb4b...).
+
+**test_region_lands, medium, 40 seeds: PASS, for the first time; the tundra of seed 22 is worn back too.**
+
+**test_biome_looks looks at many more borders now (143 rows, 31 before) and has six red:** five go back too far on their way, all of the mixed forest (three to the witchwood, two to the fen), and the widths of all borders together have a 4 and a 5 m among them (none under 10 wanted). With the place of each:
+```
+FAIL border mixed_forest/witchwood: near monotone (worst step back 50 %)
+   border mixed_forest -> witchwood at (-314, -581): change 0.125, 10-90 % width 63 m, biggest 1 m step 11 %, worst step back 50 %, patchy metres 41, a third land 0.00
+FAIL border mixed_forest/witchwood: near monotone (worst step back 87 %)
+   border mixed_forest -> witchwood at (90, 654): change 0.096, 10-90 % width 157 m, biggest 1 m step 23 %, worst step back 87 %, patchy metres 85, a third land 0.00
+FAIL border mixed_forest/witchwood: near monotone (worst step back 49 %)
+   border mixed_forest -> witchwood at (-294, -591): change 0.125, 10-90 % width 64 m, biggest 1 m step 12 %, worst step back 49 %, patchy metres 37, a third land 0.00
+FAIL border mixed_forest/fen: near monotone (worst step back 49 %)
+   border mixed_forest -> fen at (166, -597): change 0.128, 10-90 % width 46 m, biggest 1 m step 13 %, worst step back 49 %, patchy metres 22, a third land 0.00
+FAIL border mixed_forest/fen: near monotone (worst step back 53 %)
+   border mixed_forest -> fen at (176, -594): change 0.128, 10-90 % width 46 m, biggest 1 m step 14 %, worst step back 53 %, patchy metres 30, a third land 0.00
+FAIL borders change colour over >= 20 m, one in fifteen may be steeper, none under 10 m ([4, 5, 13, 17, 22, 23, 23, 24, 26, 30, 31, 34, 35, 35, 39, 39, 40, 44, 46, 46, 46, 48, 48, 49, 50, 52, 52, 53, 53, 55, 56, 58, 63, 64, 67, 68, 80, 110, 119, 119, 122, 157])
+   border mixed_forest -> witchwood at (-674, -306): change 0.125, 10-90 % width 4 m, biggest 1 m step 21 %, worst step back 6 %, patchy metres 8, a third land 0.00
+   border mixed_forest -> witchwood at (-669, -317): change 0.125, 10-90 % width 5 m, biggest 1 m step 22 %, worst step back 2 %, patchy metres 9, a third land 0.00
+FAIL: 137 passed, 6 failed
+```
 
 2 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: none
 
