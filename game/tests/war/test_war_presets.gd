@@ -21,19 +21,34 @@ func _run() -> void:
 	var only := _preset_only()
 	print("== a declared war in every realm ==")
 	if only in ["", "dark"]:
-		await _journey_there("DARK", "dark_age", 3, "great", true)
+		await _journey_there("DARK", "dark_age", _seed_where("dark_age", "great", _can_war, 3), "great", true)
 	if only in ["", "cities"]:
-		await _journey_there("CITIES", "free_cities", 10, "middling", false)
+		await _journey_there("CITIES", "free_cities", _seed_where("free_cities", "middling", func(ch: Object, r: Dictionary) -> bool:
+			return _can_war(ch, r) and _card_words(r).contains("lives in another town") and _targets(ch, r).filter(func(t: Dictionary) -> bool: return bool(t.pacted)).size() == 1, 10), "middling", false)
 	if only in ["", "frontier"]:
-		await _journey_there("FRONTIER", "frontier_colonies", 7, "great", false)
+		await _journey_there("FRONTIER", "frontier_colonies", _seed_where("frontier_colonies", "great", _can_war, 7), "great", false)
 	if only in ["", "old"]:
 		await _journey_old()
 	if only in ["", "wide"]:
-		await _journey_league("preset_wide", 1, "daggerfall_classic")
+		await _journey_league("preset_wide", _seed_to_call("daggerfall_classic"), "daggerfall_classic")
 		_ok("CALL", "the league was called by the click", _called)
 	if only in ["", "bound"]:
 		await _journey_bound()
 	_done()
+
+
+func _targets(ch: Object, r: Dictionary) -> Array:
+	return ch.call(&"war_targets", int(r.ruler))
+
+
+func _card_words(r: Dictionary) -> String:
+	return str(r.get("words", ""))
+
+
+## At peace, and his strongest neighbour can be declared war on.
+func _can_war(ch: Object, r: Dictionary) -> bool:
+	var ts := _targets(ch, r)
+	return not ts.is_empty() and int(ts[0].wars) == 0 and ts.any(func(t: Dictionary) -> bool: return bool(t.ok))
 
 
 func _journey_there(gate: String, preset: String, seed_val: int, crown: String, march: bool) -> void:
@@ -61,10 +76,7 @@ func _journey_there(gate: String, preset: String, seed_val: int, crown: String, 
 			await _quit_journey()
 			return
 		await _hear(gate)
-	for _i in 600:
-		await _frames(1)
-		if _wc().card_kind() == "terms":
-			break
+	await _envoy(gate)                            # since 2026-12-23 the terms come with a man under a white branch
 	var ids := _card_ids()
 	var end := Array(ids).filter(func(id: String) -> bool: return id.begins_with("terms_take_tribute:") or id.begins_with("terms_pay_tribute:") or id.begins_with("terms_white:"))
 	_ok(gate, "TERMS: after the battle a card offers terms that end the war", _wc().card_kind() == "terms" and not end.is_empty(), "%s %s" % [_wc().card_kind(), str(ids)])
@@ -103,18 +115,25 @@ func _march(gate: String) -> void:
 
 
 func _journey_old() -> void:
-	print("-- OLD frontier_colonies 4 great")
-	if not await _boot("preset_old", "great", 4, "frontier_colonies"):
+	print("-- OLD")
+	# A crown in a war it has the better of: more than a day old, and a tribute to be had.
+	var preset := "frontier_colonies"
+	var older := func(ch: Object, r: Dictionary) -> bool:
+		var ws: Array = ch.call(&"war_terms", int(r.ruler))
+		return ws.size() == 1 and int(ws[0].won) > int(ws[0].lost) and int(ch.call(&"get_tick")) - int(ws[0].since) > 2880 \
+			and (ws[0].terms as Array).any(func(t: Dictionary) -> bool: return String(t.token).contains("take_tribute") and bool(t.ok))
+	var sd := _seed_where(preset, "great", older, 4)
+	if sd == 0:
+		preset = "daggerfall_classic"
+		sd = _seed_where(preset, "great", older)
+	if not await _boot("preset_old", "great", sd, preset):
 		_ok("OLD", "New Journey boots the valley", false)
 		return
 	_ok("OLD", "the crown's card said it is at war", String(p.boot_info.get("crown_card", "")).contains("It is at war with"), String(p.boot_info.get("crown_card", "")))
-	for _i in 600:
-		await _frames(1)
-		if _wc().card_kind() == "terms":
-			break
+	await _envoy("OLD")
 	var old := _told("war_old")
 	var war: Dictionary = v.session.directive_desk().wars(v.local_slot)[0]
-	_ok("OLD", "the war is told once with its age and its battles, and no battle is told as news", old.size() == 1 and _told("battle").is_empty() and _wc().messenger.state == ""
+	_ok("OLD", "the war is told once with its age and its battles, and no battle is told as news", old.size() == 1 and _told("battle").is_empty()
 		and String(old[0].text).contains("%d battles won, %d lost" % [int(war.won), int(war.lost)]), "%s | %s" % [str(old), str(_told("battle"))])
 	_ok("OLD", "the terms it has earned are on a card", _wc().card_kind() == "terms", "%s %s" % [_wc().card_kind(), str(_card_ids())])
 	var t0 := _treasury()
@@ -126,7 +145,8 @@ func _journey_old() -> void:
 
 func _journey_bound() -> void:
 	print("-- BOUND dark_age 1 great")
-	if not await _boot("preset_bound", "great", 1, "dark_age"):
+	if not await _boot("preset_bound", "great", _seed_where("dark_age", "great", func(_ch: Object, r: Dictionary) -> bool:
+			return _card_words(r).contains("lives in another town") and _card_words(r).contains("no war can be declared")), "dark_age"):
 		_ok("BOUND", "New Journey boots the valley", false)
 		return
 	var card := String(p.boot_info.get("crown_card", ""))
