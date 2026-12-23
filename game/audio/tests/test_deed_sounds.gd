@@ -94,6 +94,12 @@ func _shoves(bank: SoundBank, bridge: WorldAudioBridge) -> void:
 		a.noise.emit(StringName("rung_" + of), a.global_position)
 	var held := bridge.event_log().map(func(r: Dictionary) -> String: return String(r["cue"]))
 	_ok("DS5", held == ["rung_iron", "rung_wood", "rope_grip"], "a hold on iron, wood and rope: %s" % [held])
+	bridge.clear_event_log()
+	a.emit_anim_event(&"earth_struck", {"point": a.global_position})
+	a.emit_anim_event(&"earth_left", {"point": a.global_position})
+	a.emit_anim_event(&"swing", {})
+	held = bridge.event_log().map(func(r: Dictionary) -> String: return String(r["cue"]))
+	_ok("DS5", held == ["earth_bites", "earth_lets_go"], "a blow into the ground and out of it, and no other beat: %s" % [held])
 	a.noise.emit(&"slide_on", a.global_position)
 	for i in 8:
 		await process_frame
