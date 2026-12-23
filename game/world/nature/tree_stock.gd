@@ -8,6 +8,11 @@ extends RefCounted
 ##   give_back(world, id)            it stands again
 ##   set_taken(world, ids)           the whole list at once, as a save has it; a tree whose page is laid later goes when it comes
 ##   taken(world)                    that list, sorted, for the save
+##   take(world, id, true), give_back(world, id, true)
+##                                   lent: a tree or shrub that makes way for a while (a camp's tents) and is in no save's list. One lent
+##                                   twice is back when both have given it back; one that was felled meanwhile stays felled
+##   near_shrubs(world, pos, radius) Belorgard's shrubs, stones and dead wood, rows as near gives them, for lending
+##   near_lent(world, pos, radius)   what is lent there now, trees and shrubs
 ##   parts(world, id, cut_m)         {stump, trunk, crown}: meshes in the tree's own space (draw them with its `xf`), sawn through
 ##                                   level `cut_m` over its foot, both cuts closed with the wood inside
 ##
@@ -19,6 +24,7 @@ const _META := &"tree_stock"
 const FloraField := preload("res://world/nature/flora_field.gd")
 
 var _world: WeakRef = null
+var _lent := {}                       # id -> by how many it is lent; each of them is in _gone too
 var _gone := {}                       # id -> the tree's Transform3D (null until its page has shown it)
 
 
@@ -75,6 +81,47 @@ static func _row(bank: Object, kind: String, xf: Transform3D) -> Dictionary:
 	return {"id": id_of(kind, xf.origin), "kind": kind, "pos": xf.origin, "radius_m": thick * k, "height_m": (m.get_aabb().end.y if m != null else 0.0) * k, "xf": xf}
 
 
+static func near_shrubs(world: Object, pos: Vector3, radius: float) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var ow: Object = world.get(&"overworld")
+	if ow == null:
+		return out
+	for row: Array in (ow.get(&"home_shrubs") as Dictionary).values():
+		var at := (row[1] as Transform3D).origin
+		if Vector2(at.x - pos.x, at.z - pos.z).length() <= radius:
+			out.append(_shrub_row(ow.get(&"bank"), String(row[0]), row[1]))
+	return out
+
+
+## What is lent there now, trees and shrubs: a second camp on the same ground borrows it as well.
+static func near_lent(world: Object, pos: Vector3, radius: float) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var ow: Object = world.get(&"overworld")
+	if ow == null:
+		return out
+	var bank: Object = ow.get(&"bank")
+	var stock := of(world)
+	for id: String in stock.get(&"_lent"):
+		var xf: Variant = (stock.get(&"_gone") as Dictionary).get(id)
+		if xf is Transform3D and Vector2((xf as Transform3D).origin.x - pos.x, (xf as Transform3D).origin.z - pos.z).length() <= radius:
+			var kind := id.get_slice("@", 0)
+			out.append(_row(bank, kind, xf) if bool(bank.call(&"is_tree", kind)) else _shrub_row(bank, kind, xf))
+	return out
+
+
+static func _shrub_row(bank: Object, kind: String, xf: Transform3D) -> Dictionary:
+	var k := xf.basis.x.length()
+	var wide := 0.3
+	var high := 0.0
+	# (when a bush has no body any more: what is drawn of it, spans_for, or tents are pitched in its leaves)
+	for bx: Array in bank.call(&"boxes_for", kind):
+		var c := bx[0] as Vector3
+		var h := (bx[1] as Vector3) * 0.5
+		wide = maxf(wide, maxf(absf(c.x) + h.x, absf(c.z) + h.z))
+		high = maxf(high, c.y + h.y)
+	return {"id": id_of(kind, xf.origin), "kind": kind, "pos": xf.origin, "radius_m": wide * k, "height_m": high * k, "xf": xf}
+
+
 static func of_hit(world: Object, collider: Object, shape: int) -> String:
 	var body := collider as StaticBody3D
 	if body == null or not String(body.name).begins_with("Flora_") or shape < 0:
@@ -97,7 +144,8 @@ static func _middles(bank: Object, kind: String, xf: Transform3D) -> PackedVecto
 
 
 static func taken(world: Object) -> PackedStringArray:
-	var out := PackedStringArray((of(world).get(&"_gone") as Dictionary).keys())
+	var lent: Dictionary = of(world).get(&"_lent")
+	var out := PackedStringArray((of(world).get(&"_gone") as Dictionary).keys().filter(func(id: String) -> bool: return not lent.has(id)))
 	out.sort()
 	return out
 
@@ -111,15 +159,39 @@ static func set_taken(world: Object, ids: PackedStringArray) -> void:
 
 
 ## True if the tree stood and is gone now. One that is not laid yet goes when its page comes (false).
-static func take(world: Object, id: String) -> bool:
-	return bool(of(world).call(&"_take", id))
+## `lent`: true too if another has it lent already; false for a felled one, which is not to be given back.
+static func take(world: Object, id: String, lent := false) -> bool:
+	return bool(of(world).call(&"_lend" if lent else &"_take", id))
 
 
-static func give_back(world: Object, id: String) -> bool:
-	return bool(of(world).call(&"_give_back", id))
+static func give_back(world: Object, id: String, lent := false) -> bool:
+	return bool(of(world).call(&"_back_from" if lent else &"_give_back", id))
+
+
+func _lend(id: String) -> bool:
+	if _lent.has(id):
+		_lent[id] = int(_lent[id]) + 1
+		return true
+	if _gone.has(id) or not id.contains("@"):
+		return false
+	_take(id)
+	_lent[id] = 1
+	return true
+
+
+func _back_from(id: String) -> bool:
+	if not _lent.has(id):                    # felled while it was lent
+		return false
+	_lent[id] = int(_lent[id]) - 1
+	if int(_lent[id]) > 0:
+		return false
+	_lent.erase(id)
+	return _give_back(id)
 
 
 func _take(id: String) -> bool:
+	if _lent.erase(id):                      # a save's list names it: felled from now on
+		return false
 	if _gone.get(id) != null or not id.contains("@"):
 		return false
 	_gone[id] = null
@@ -140,11 +212,17 @@ func _lift(id: String) -> bool:
 			_gone[id] = xf
 			_solid(id, xf, false)
 			return true
+	var shrubs: Dictionary = ow.get(&"home_shrubs")
+	if shrubs.has(spot) and String(shrubs[spot][0]) == kind:
+		_gone[id] = shrubs[spot][1]
+		shrubs.erase(spot)
+		_solid(id, _gone[id], false)
+		return true
 	return false
 
 
 func _give_back(id: String) -> bool:
-	if not _gone.has(id):
+	if not _gone.has(id) or _lent.has(id):
 		return false
 	var xf: Variant = _gone[id]
 	_gone.erase(id)
@@ -153,6 +231,10 @@ func _give_back(id: String) -> bool:
 		return false
 	var ow: Object = (_world.get_ref() as Object).get(&"overworld")
 	var kind := id.get_slice("@", 0)
+	if not bool((ow.get(&"bank") as Object).call(&"is_tree", kind)):
+		(ow.get(&"home_shrubs") as Dictionary)[spot_of(id)] = [kind, xf]
+		_solid(id, xf, true)
+		return true
 	var cells: Dictionary = (ow.get(&"_tree_hash") as Dictionary).get(kind, {})
 	var at := (xf as Transform3D).origin
 	var c := VoxelOverworld.SHADOW_CELL_M
