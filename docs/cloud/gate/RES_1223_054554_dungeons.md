@@ -113,6 +113,8 @@ SUMMARY: 8 passed, 0 failed
 - branch: claude/prod-wide-bodies @ c9b28ceb; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
 - **0 pass, 2 red, 6 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
+**The plant `deaf` is caught: WB6 is red ("he went as 12 cells, now as 12, and comes to 6.9 m of the way out").** Red here is what was asked for. WB5 in the parts barrow..cult_shrine and insect_hive..ruin_hideout is red only because of the split (no wide body is fielded there). `stood` follows.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_wide_bodies -- --seeds=2 --plant=deaf --only=barrow,beast_nest,catacomb,cave,crypt,cult_shrine | c9b28ceb | **FAIL** rc=1 | 688 | 2.3 | 0 |
