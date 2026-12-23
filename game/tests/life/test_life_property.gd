@@ -129,6 +129,7 @@ func _run() -> void:
 	var why := _hint(v, "home_buy")
 	var pressed := await _card(v, "home_buy")
 	var forced := homes.buy(slot, bid)
+	await _card(v, "home_leave")        # a shut button leaves the card open; he puts it down himself
 	_gate("PR2", ids.has("home_buy") and not pressed and not bool(forced["ok"]) and homes.owner_of(bid) < 0 and homes.purse_of(slot) == purse0
 		and why.contains("cannot pay") and why == String(forced["text"]), "planted fault: too poor, the button is shut with the sale's own refusal",
 		"purse=%d hint=%s" % [purse0, why])
@@ -139,6 +140,7 @@ func _run() -> void:
 	why = _hint(v, "home_buy")
 	pressed = await _card(v, "home_buy")
 	forced = homes.buy(slot, int(orchard["bid"]))
+	await _card(v, "home_leave")
 	_gate("PR3", not pressed and homes.owner_of(int(orchard["bid"])) < 0 and String(forced.get("error", "")) == "standing_too_low"
 		and why.contains("standing") and why == String(forced["text"]), "Orchard End's button is shut to a newcomer, for standing", why)
 
