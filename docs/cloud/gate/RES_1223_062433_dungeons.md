@@ -3,6 +3,7 @@
 - **0 pass, 3 red, 1 to come**; SCRIPT ERROR lines: 0; leaks at exit: none
 
 Every fault of 1223_054644 is mended, no SCRIPT ERROR. **One new red in the plain run: MO7 "loaded while it rose: it stands at 38.8".** Harsh is caught (MO3).
+Walled is caught (MO4 three times).
 
 | suite | verdict | s | SCRIPT ERROR |
 |---|---|---|---|

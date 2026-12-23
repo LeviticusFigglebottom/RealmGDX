@@ -1,6 +1,6 @@
 # Result 1223_053618_one-trial (part, 4 to come, by GT6)
 - branch: claude/pc-one-trial @ 6578bc11; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly unless said
-- **27 pass, 8 red, 4 to come**; SCRIPT ERROR lines: 0; leaks at exit: test_leaving_asks, test_barrow_end, test_two_journeys, test_barrow_no_standstill --fixed-fps 60, test_ws8b_valley_barrow, test_barrow_mouth, test_ws5c_one_purse, test_w_ledger_law, test_flagon_door, test_key_as_told, test_valley_site_dungeon_mount, test_vault_journey, test_z_first_hour, test_press_every_button, test_flagon_night_counts, test_z_belorgard_fit, test_flagon_night_counts (changed copy: presses ValleyRest card)
+- **27 pass, 9 red, 4 to come**; SCRIPT ERROR lines: 0; leaks at exit: test_leaving_asks, test_barrow_end, test_two_journeys, test_barrow_no_standstill --fixed-fps 60, test_ws8b_valley_barrow, test_barrow_mouth, test_ws5c_one_purse, test_w_ledger_law, test_flagon_door, test_key_as_told, test_valley_site_dungeon_mount, test_vault_journey, test_z_first_hour, test_press_every_button, test_flagon_night_counts, test_z_belorgard_fit, test_flagon_night_counts (changed copy: presses ValleyRest card), test_flagon_night_counts (changed copy, prints the hour and the purse)
 
 Names that are not on the branch, and what was run for them: test_released_formats = test_save_released_formats; test_flagon_night = test_flagon_night_counts; test_realm_travel = test_wave9_realm_travel; **test_wide_bodies is not on this branch (claude/prod-wide-bodies is not merged)**: on that branch it is green (1223_045124). op_lint runs alone and inside data_tools.
 test_life_journey does not exist either (life_journey.gd is a helper): test_town_life_journey and test_road_life_journey run in its place.
@@ -23,6 +23,7 @@ test_wave7_dungeon_reliquary 4B 4C 6D is the old red (also in 1222_202523_dungeo
 **test_dungeon_puzzles_integrated, 2 reds, a fault of the test after the join (read in the code):** lines 222 and 229 still want `[` and `RESET` in the caption, while the game says it in a player's words ("... rings out of turn; the stones fall silent and the order starts again."). The runs on both parents are in the two other RES files.
 They are old on ad69750d (4 red there: these two, the frieze and the ledger's pence) and green on trial-s4b 427dbe9d: the join mended two of four; the test's own playtest version of lines 222 and 229 is the right one.
 test_flagon_night_counts is green on trial-s4b 427dbe9d (it does not exist on ad69750d). Its card reader looks at the HUD's own interaction card, but in the joined tree the bed is asked for on ValleyRest's card, which it never presses: FN1, FN2 and FN3 follow from that. A changed copy that presses that card runs here.
+**The reason, measured: a New Journey stands at 15:00 and the joined tree lets a room by night only** (ValleyRest; may_sleep false, purse 130, rate 12): the card at the door offers "Sit an hour", "until dusk" and "Not now", no "sleep". The playtest let him sleep at once. Whether the first evening should let him lie down at 15:00 is a decision for the lead; the test follows it. A copy that sits until night and then takes the room runs here.
 
 | suite | verdict | s | SCRIPT ERROR |
 |---|---|---|---|
@@ -61,6 +62,7 @@ test_flagon_night_counts is green on trial-s4b 427dbe9d (it does not exist on ad
 | test_z_belorgard_fit | pass | 490 | 0 |
 | test_db_boss_duels | **FAIL** rc=1 | 468 | 0 |
 | test_flagon_night_counts (changed copy: presses ValleyRest card) | **FAIL** rc=1 | 200 | 0 |
+| test_flagon_night_counts (changed copy, prints the hour and the purse) | **FAIL** rc=1 | 204 | 0 |
 
 **test_ws8b_valley_barrow** (rc=1, 88 s)
 ```
@@ -126,6 +128,15 @@ FLAGON NIGHT COUNTS: FAIL (5 checks, 4 failed)
 ```
 
 **test_flagon_night_counts (changed copy: presses ValleyRest card)** (rc=1, 200 s)
+```
+  [FAIL] FN1 :: a night taken at the door: in the morning the market, her welcome done -- ["[@interact] Rest at the tavern", true, false, [false, "welcome", ["arrival"], [], "A Cup at the Sunken Flagon"]]
+  [FAIL] FN3 :: she speaks of the night, once, and knows him after a load -- [["Hold on — I know your face well enough. You still owe me twelve crowns from last we met, and I mean to collect.", "Plenty for all this season.", "*Hums a little tune*", "Come in off the road. A sword, is it? Hang it by the door. Nobody draws steel under my roof but me, and I only draw ale."], "Friend. What now? *Fidgets*", "There you are again. The twelve crowns are where they were: on my slate."]
+  [FAIL] FN2 :: the same after F9 and after Continue -- [[false, "welcome", ["arrival"], [], "A Cup at the Sunken Flagon"], [false, "welcome", ["arrival"], [], "A Cup at the Sunken Flagon"]]
+  [FAIL] FN4 :: a bed elsewhere is a night, not her welcome -- [[], ["arrival", "welcome"], "Hold on — I know your face well enough. You still owe me twelve crowns from last we met, and I mean to collect."]
+FLAGON NIGHT COUNTS: FAIL (5 checks, 4 failed)
+```
+
+**test_flagon_night_counts (changed copy, prints the hour and the purse)** (rc=1, 204 s)
 ```
   [FAIL] FN1 :: a night taken at the door: in the morning the market, her welcome done -- ["[@interact] Rest at the tavern", true, false, [false, "welcome", ["arrival"], [], "A Cup at the Sunken Flagon"]]
   [FAIL] FN3 :: she speaks of the night, once, and knows him after a load -- [["Hold on — I know your face well enough. You still owe me twelve crowns from last we met, and I mean to collect.", "Plenty for all this season.", "*Hums a little tune*", "Come in off the road. A sword, is it? Hang it by the door. Nobody draws steel under my roof but me, and I only draw ale."], "Friend. What now? *Fidgets*", "There you are again. The twelve crowns are where they were: on my slate."]
