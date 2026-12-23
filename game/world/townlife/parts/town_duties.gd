@@ -5,6 +5,9 @@ extends RefCounted
 ## kind serves the duty (the theme's `towns/duties.json`, in its order of choice). As a part of TownLife it puts the duty's
 ## row on that house's card, and the row opens the same station card the valley's own forge, kitchen and bench open
 ## (ValleyCraftStations): stock, prices, the buyer's purse and what was sold are by settlement in StationCraft already.
+## Lane N: a row whose `opens` is one of ValleyTownHouse.OPENS opens lane N's card for that house (healer, bed, table, barrel,
+## the neighbours' orders). `own`: kinds of house that do the thing by themselves already, so the row stands there only with
+## its `row_own` words, if it has any. `home`: the home valley's own place of that name.
 ## Nothing is saved here.
 
 const PART := "duty"
@@ -32,7 +35,13 @@ static func row_of(duty: String) -> Dictionary:
 
 ## The house of `sid` ("s<settlement id>") that serves `duty` ({} when the town has none of its kinds).
 static func house_of(tl: TownLife, lv: Node, sid: String, duty: String) -> Dictionary:
-	var houses := tl.businesses(lv).filter(func(b: Dictionary) -> bool: return String(b["sid"]) == sid)
+	return house_in(tl.businesses(lv).filter(func(b: Dictionary) -> bool: return String(b["sid"]) == sid), duty)
+
+
+## The same among the `houses` of one town.
+static func house_in(houses: Array, duty: String) -> Dictionary:
+	if ValleyTownHouse.planted_home_only and String(row_of(duty).get("opens", "")) in ValleyTownHouse.OPENS:
+		return {}
 	for k: String in (row_of(duty).get("kinds", []) as Array):
 		for b: Dictionary in houses:
 			if String(b["kind"]) == k:
@@ -47,12 +56,20 @@ static func at(tl: TownLife, lv: Node, settlement_id: int, duty: String) -> Dict
 	for t: Dictionary in tl.towns(lv):
 		if int((t["town"] as Dictionary).get("settlement_id", 0)) == settlement_id:
 			sid = String((t["town"] as Dictionary)["sid"])
+	if sid == TownLife.VALLEY_SID and row_of(duty).has("home"):
+		var h: Variant = _home_place(lv, String(row_of(duty)["home"]))
+		return {"ok": h is Vector3, "pos": h, "keeper": "", "name": "", "building_id": "", "home": true}
 	if sid == TownLife.VALLEY_SID:
 		var p: Variant = ValleyCraftStations.anchor_of(lv, String(row_of(duty).get("station", "")))
 		return {"ok": p is Vector3, "pos": p, "keeper": "", "name": "", "building_id": "", "home": true}
 	var b := house_of(tl, lv, sid, duty)
 	return {"ok": false, "home": false} if b.is_empty() else {"ok": true, "pos": b["pos"], "keeper": String(b["keeper"]), "name": String(b["name"]),
 		"building_id": String(b.get("building_id", "")), "home": false}
+
+
+## The home valley's own place `named` (a row's `home`). Null: none.
+static func _home_place(lv: Node, named: String) -> Variant:
+	return ValleyTownHouse.home_place(lv, named)
 
 
 static func _in_valley(biz: Dictionary) -> bool:
@@ -66,8 +83,9 @@ func extra_choices(tl: Object, lv: Node, biz: Dictionary, st: Dictionary) -> Arr
 	var out: Array = []
 	var v := t.vars_of(lv, biz)
 	for r: Dictionary in rows():
-		if String(house_of(t, lv, String(biz["sid"]), String(r["id"])).get("bid", "")) == String(biz["bid"]):
-			out.append({"id": "%s:%s" % [PART, String(r["id"])], "text": TownModel.fill(String(r["row"]), v), "enabled": true, "hint": TownModel.fill(String(r["hint"]), v)})
+		var key := ValleyTownHouse.row_key(r, biz)
+		if key != "" and String(house_of(t, lv, String(biz["sid"]), String(r["id"])).get("bid", "")) == String(biz["bid"]):
+			out.append({"id": "%s:%s" % [PART, String(r["id"])], "text": TownModel.fill(String(r[key]), v), "enabled": true, "hint": TownModel.fill(String(r["hint"]), v)})
 	return out
 
 
@@ -75,6 +93,8 @@ func choose(tl: Object, lv: Node, biz: Dictionary, id: String) -> Dictionary:
 	var r := row_of(id.get_slice(":", 1))
 	if r.is_empty() or _in_valley(biz):
 		return {"ok": false, "text": ""}
+	if String(r.get("opens", "")) in ValleyTownHouse.OPENS:
+		return ValleyTownHouse.open(tl as TownLife, lv, r, biz, id.get_slice(":", 2) if id.get_slice_count(":") > 2 else "")
 	var v := (tl as TownLife).vars_of(lv, biz)
 	v["house"] = String(biz["name"])
 	(tl as TownLife).put_down()        # one card at a time: the house's makes way for the station's

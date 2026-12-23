@@ -598,7 +598,10 @@ func _orders_day(slot: int, d: int) -> void:
 		func(g: String) -> int: return s.surfaces.sell_price_at(slot, StringName(g), base_bp(StringName(g))) if s != null and s.surfaces != null else 0)
 	match got:
 		"lapsed":
-			_regard(slot, String(ValleyOrders.kind(String(o["id"])).get("who", "")), int(ValleyOrders.cfg().get("opinion_broken", -60)), 0)
+			if o.has("sid") and s != null:
+				TownLifeLog.of(s).add_fame(slot, "s%d" % int(o["sid"]), int(ValleyTownHouse.doc().get("fame_broken", -2)))
+			else:
+				_regard(slot, String(ValleyOrders.kind(String(o["id"])).get("who", "")), int(ValleyOrders.cfg().get("opinion_broken", -60)), 0)
 			_order_news(slot, order_word("broken", o))
 		"asked":
 			_order_news(slot, order_word("news", rec["order"]))
@@ -658,7 +661,7 @@ func order_word(key: String, o: Dictionary, more: Dictionary = {}) -> String:
 	var w: Dictionary = ValleyOrders.cfg().get("words", {})
 	var k := ValleyOrders.kind(String(o.get("id", "")))
 	var left := int(o.get("until", 0)) - _day()
-	var args := {"who": asker_name(String(k.get("who", ""))), "ask": String(k.get("ask", "")), "good": ValleySurfaces.display_name(StringName(String(k.get("good", "")))),
+	var args := {"who": String(o["who"]) if o.has("who") else asker_name(String(k.get("who", ""))), "ask": String(k.get("ask", "")), "good": ValleySurfaces.display_name(StringName(String(k.get("good", "")))),
 		"qty": int(o.get("qty", 0)), "pay": VoiceWords.money(int(o.get("pay", 0))),
 		"when": String(w["today"]) if left <= 0 else (String(w["tomorrow"]) if left == 1 else String(w["days"]).format({"n": left}))}
 	args.merge(more, true)
@@ -668,8 +671,12 @@ func order_word(key: String, o: Dictionary, more: Dictionary = {}) -> String:
 ## The order's lines on the buyer's card: {body, fact, choices}; {} when nobody wants anything.
 func order_rows(slot: int) -> Dictionary:
 	var o: Dictionary = _ensure_slot(slot).get("order", {})
-	if o.is_empty():
+	if o.is_empty() or o.has("sid"):      # a country town's: at its own buyer (town_order_rows)
 		return {}
+	return _rows_of(slot, o)
+
+
+func _rows_of(slot: int, o: Dictionary) -> Dictionary:
 	var have := _goods(slot, StringName(String(o["good"])))
 	var more := {"have": have}
 	if int(o["taken"]) == 0:
@@ -677,6 +684,52 @@ func order_rows(slot: int) -> Dictionary:
 			"fact": order_word("fact_v", o)}
 	return {"body": order_word("taken", o, more), "fact": order_word("fact_v", o), "choices": [{"id": "order:give", "text": order_word("give", o),
 		"enabled": have >= int(o["qty"]), "hint": "" if have >= int(o["qty"]) else order_word("give_short", o, more)}]}
+
+
+## The neighbours' wishes at a country town's buyer (`here`: ValleyTownHouse.here_of; `askers`: {order kind: who of the town}):
+## {body, fact, choices}, always with a body. A wish is asked when he asks for one, at that town's prices.
+func town_order_rows(slot: int, here: Dictionary, askers: Dictionary) -> Dictionary:
+	_catch_up()
+	var rec := _ensure_slot(slot)
+	var sid := int(here["id"])
+	var said := ""
+	var t: Dictionary = rec.get("thanks", {})
+	if int(t.get("sid", 0)) == sid and _day() >= int(t["day"]):      # what came of the last one
+		said = ValleyTownHouse.word("orders", "thanks", here).replace("{who}", String(t["who"])).replace("{after}", String(ValleyOrders.kind(String(t["id"])).get("after", "")))
+		rec["thanks"] = {}
+	var o: Dictionary = rec.get("order", {})
+	if int(o.get("taken", 0)) == 1 and int(o.get("sid", 0)) != sid:
+		return {"body": (said + "\n\n" + ValleyTownHouse.word("orders", "elsewhere", here)).strip_edges(), "fact": order_word("fact_v", o), "choices": []}
+	if int(o.get("sid", 0)) != sid:
+		var s := _session()
+		var seed_v := _seed()
+		var d := _day()
+		ValleyOrders.ask_in_town(rec, d, sid, askers, func(g: String) -> int: return glut_bp_of_town(sid, StringName(g)),
+			func(salt: int, lo: int, hi: int) -> int: return RealmRng.draw_int_range(seed_v, (0x1A500 + slot) ^ (sid * 7919), STREAM, d, salt, lo, hi),
+			func(g: String) -> int: return s.surfaces.sell_price_at(slot, StringName(g), _town_board_bp(here, StringName(g))) if s != null and s.surfaces != null else 0)
+		o = rec.get("order", {})
+	if int(o.get("sid", 0)) != sid:
+		return {"body": (said + "\n\n" + ValleyTownHouse.word("orders", "none", here)).strip_edges(), "fact": "", "choices": []}
+	var rows := _rows_of(slot, o)
+	rows["body"] = (said + "\n\n" + String(rows["body"])).strip_edges()
+	return rows
+
+
+## What the stalls of a country town ask for `good` now, over its usual price (its Chronicle's board, SettlementServices).
+func _town_board_bp(here: Dictionary, good: StringName) -> int:
+	var s := _session()
+	var rec := ValleyTownHouse.record(host, int(here["id"]))
+	if rec.is_empty():
+		return BP
+	return int((s.surfaces.market_of(SettlementServices.open_market(s.surfaces, rec, s.chronicle)).get("price_mult_bp", {}) as Dictionary).get(good, BP))
+
+
+func town_order(slot: int, here: Dictionary, what: String) -> Dictionary:
+	if int((_ensure_slot(slot).get("order", {}) as Dictionary).get("sid", 0)) != int(here["id"]):
+		return {"ok": false, "line": ""}
+	var out := _order(slot, what)
+	worked.emit(slot, "order:" + what, out)
+	return out
 
 
 func _order(slot: int, what: String) -> Dictionary:
@@ -710,8 +763,8 @@ func _order(slot: int, what: String) -> Dictionary:
 func _try_thanks(slot: int) -> void:
 	var rec := _ensure_slot(slot)
 	var t: Dictionary = rec.get("thanks", {})
-	if t.is_empty() or _day() < int(t["day"]):
-		return
+	if t.is_empty() or _day() < int(t["day"]) or (t.has("sid") and _day() <= int(t["day"]) + int(ValleyOrders.cfg().get("thanks_keep_days", 12))):
+		return      # a country town's thanks wait at its buyer (town_order_rows)
 	if _day() > int(t["day"]) + int(ValleyOrders.cfg().get("thanks_keep_days", 12)):
 		rec["thanks"] = {}
 		return

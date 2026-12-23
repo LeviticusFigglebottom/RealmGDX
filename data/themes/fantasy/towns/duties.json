@@ -1,7 +1,7 @@
 {
  "format": "realm-town-duties",
  "schema_version": 1,
- "doc": "Cloud W (lead, 2026-12-23: services by role in every town): which house of a town serves which duty. `kinds` are tried in order: the first kind the town has serves it, so a hamlet without an apothecary has its remedies brewed at the inn. TownDuties (game/world/townlife/parts/town_duties.gd) finds the house and puts the duty's row on its card; `station` is StationCraft's. {keeper} is the house's own keeper. In the home valley the stations stand in the open with prompts of their own, so no row is added there.",
+ "doc": "Cloud W (lead, 2026-12-23: services by role in every town): which house of a town serves which duty. `kinds` are tried in order: the first kind the town has serves it, so a hamlet without an apothecary has its remedies brewed at the inn. TownDuties (game/world/townlife/parts/town_duties.gd) finds the house and puts the duty's row on its card; `station` is StationCraft's. {keeper} is the house's own keeper. In the home valley the stations stand in the open with prompts of their own, so no row is added there. Lane N (docs/cloud/n/reach/roles.md): `healer`, `bed`, `table`, `barrel` and `buyer` open lane N's cards (`opens`, ValleyTownHouse) in that town's and keeper's name; `meal` only says who feeds a traveller. `home`: the home valley's own place; `own`: kinds of house that sell the thing on their own shelf already.",
  "duties": [
   {"id": "forge", "kinds": ["smith", "armourer", "general_shop"], "station": "forge",
    "row": "Work at the forge", "hint": "Your own hands, {keeper}'s fire and anvil.",
@@ -11,6 +11,17 @@
    "title": "{house}", "body": "{keeper} points you to a scrubbed table, a pail of water and the end of the fire nobody is using."},
   {"id": "bench", "kinds": ["apothecary", "alchemist", "hospital", "inn", "general_shop"], "station": "bench",
    "row": "Brew at the still", "hint": "Herbs, a small still, and nobody hurrying you.",
-   "title": "{house}", "body": "{keeper} clears a worn table under the drying herbs. A small still sits ready on its pan of charcoal."}
+   "title": "{house}", "body": "{keeper} clears a worn table under the drying herbs. A small still sits ready on its pan of charcoal."},
+  {"id": "healer", "home": "healer", "opens": "healer", "kinds": ["hospital", "apothecary", "alchemist", "temple", "bathhouse", "inn", "tavern", "general_shop", "stable", "smith", "mill"], "own": ["hospital"],
+   "row": "Have your hurts seen to", "hint": "{keeper} looks after cuts and fevers here."},
+  {"id": "meal", "home": "inn", "kinds": ["inn", "cookshop", "tavern", "bakery", "general_shop", "mill"]},
+  {"id": "bed", "home": "inn", "opens": "bed", "kinds": ["inn", "tavern", "slum_lodging", "temple", "cookshop", "general_shop", "stable", "smith", "mill"], "own": ["inn", "slum_lodging"],
+   "row": "Ask for a bed, or a seat by the fire", "row_own": "Sit by the fire a while", "hint": "One sleep a night, from dusk. Until then there is the bench."},
+  {"id": "table", "home": "table", "opens": "table", "kinds": ["tavern", "gaming_house", "inn"],
+   "row": "Sit down to dice or cards", "hint": "Two dice each, or a hand of one-and-twenty. {keeper} keeps a share."},
+  {"id": "barrel", "home": "barrel", "opens": "barrel", "kinds": ["tavern", "inn"],
+   "row": "Step up on the barrel and perform", "hint": "Tunes, tales or a ballad. One set a night, and the hat goes round."},
+  {"id": "buyer", "home": "buyer", "opens": "orders", "kinds": ["general_shop", "market_hall", "inn", "tavern", "cookshop", "stable", "mill"],
+   "row": "Ask what the neighbours are short of", "hint": "A good somebody here wants by a day, at its full worth."}
  ]
 }

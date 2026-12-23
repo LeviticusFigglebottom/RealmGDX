@@ -54,6 +54,7 @@ var _card: InteractionCardPresenter = null
 var _card_kind := ""
 var _card_ref := ""
 var _card_slot := 0
+var _there: Dictionary = {}           # the country town's house whose table or barrel is open (ValleyTownHouse.here_of); {}: the Flagon's
 var _accum := 0.0
 var _day_seen := -1
 var _prompt_owned := false
@@ -81,6 +82,38 @@ static func doc() -> Dictionary:
 
 static func sec(key: String) -> Dictionary:
 	return doc().get(key, {}) as Dictionary
+
+
+## `word` in the name of the house and town that stand behind the open card.
+func say(key: String) -> String:
+	var w := ValleyTownHouse.word("tavern", key, _there) if not _there.is_empty() else ""
+	return w if w != "" else word(key)
+
+
+## Where the table or the barrel in use stands, and the town it is in (0: home).
+func table_at() -> Vector3:
+	return _there["pos"] if not _there.is_empty() else table_pos
+
+
+func stage_at() -> Vector3:
+	return _there["pos"] if not _there.is_empty() else stage_pos
+
+
+func town_id() -> int:
+	return int(_there.get("id", 0))
+
+
+## Folk about within `r_m` of `at`, [{who, pos}], in whichever town the open card stands.
+func folk(at: Vector3, r_m: float) -> Array:
+	if not _there.is_empty():
+		return ValleyTownHouse.folk(host, _there, r_m)
+	var out: Array = []
+	var r := _residents()
+	if r != null:
+		for a: ValleyResidents.Agent in r.agents:
+			if (a.phase == ValleyResidents.PH_AT or a.phase == ValleyResidents.PH_WALK) and a.pos.distance_to(at) <= r_m:
+				out.append({"who": a.speaker, "pos": a.pos})
+	return out
 
 
 static func word(key: String) -> String:
@@ -1250,7 +1283,8 @@ func card_open() -> bool:
 	return _card != null and is_instance_valid(_card) and _card.is_open()
 
 
-func open_card(slot: int, kind: String, ref: String = "") -> void:
+## `here`: the country town's house it stands in (ValleyTownHouse.here_of); {}: Belorgard's own.
+func open_card(slot: int, kind: String, ref: String = "", here: Dictionary = {}) -> void:
 	_card_slot = slot
 	_card_kind = kind
 	_card_ref = ref
@@ -1261,6 +1295,7 @@ func open_card(slot: int, kind: String, ref: String = "") -> void:
 		_card.choice_selected.connect(card_choose)
 		_card.dismissed.connect(_on_card_dismissed)
 	_card.bind(host.get("hud_orchestrator"), slot)
+	_there = here
 	_present({})
 	if host.has_method(&"sync_modal_input_state"):
 		host.call(&"sync_modal_input_state", true)
@@ -1294,7 +1329,7 @@ func card_choices(slot: int) -> Array:
 				return out
 			for a_v: Variant in (sec("stage").get("acts", []) as Array):
 				var ad := a_v as Dictionary
-				out.append({"id": "act:" + String(ad["id"]), "text": String(ad["label"]), "hint": "" if bool(can["ok"]) else word("stage_done"), "enabled": bool(can["ok"])})
+				out.append({"id": "act:" + String(ad["id"]), "text": String(ad["label"]), "hint": "" if bool(can["ok"]) else say("stage_done"), "enabled": bool(can["ok"])})
 		"stray":
 			var sd := _stray(_card_ref)
 			out.append({"id": "adopt", "text": word("adopt") % String(sd.get("name", "")), "hint": "", "enabled": true})
@@ -1321,16 +1356,16 @@ func _present(notice: Dictionary) -> void:
 	var body := ""
 	match _card_kind:
 		"table":
-			title = word("table_title")
+			title = say("table_title")
 			sub = word("table_sub") % int(sec("table").get("house_limit_cp", 100))
 			body = word("table_body") + " " + ValleyTavern.house_line(self)
 			if not _hand.is_empty():
 				title = word("cards_title")
 				body = ValleyTavern.hand_body(self, slot, _hand)
 		"stage":
-			title = word("stage_title")
-			sub = word("stage_sub")
-			body = word("stage_body") % crowd_size(slot)
+			title = say("stage_title")
+			sub = say("stage_sub")
+			body = say("stage_body") % crowd_size(slot)
 		"stray":
 			title = word("stray_title") % String(_stray(_card_ref).get("name", ""))
 			body = word("stray_body")
@@ -1407,6 +1442,7 @@ func _on_card_dismissed() -> void:
 		hold_cards()          # Esc with cards on the table: he holds what he has
 	if set_playing():
 		finish_set(false)     # Esc during the set: the rest of the hour passes at once, the hat still goes round
+	_there = {}
 	if host != null and host.has_method(&"sync_modal_input_state"):
 		host.call(&"sync_modal_input_state", true)
 
@@ -1470,22 +1506,30 @@ func play_dice(slot: int, call: String) -> Dictionary:
 	last_result = r
 	if not bool(r.get("ok", false)):
 		return {"ok": false, "error": String(r.get("error", "")), "line": String(r.get("error", ""))}
+	_mark_round(slot)
 	var rnd: Dictionary = (r.get("result", {}) as Dictionary).get("round", {})
 	var net := int(rnd.get("net_cp", 0))
 	var line := "%s %s. " % [str(rnd.get("dice", [])), "against " + str(rnd.get("opp_dice", [])) if call == "duel" else ""]
 	match String(rnd.get("outcome", "")):
 		"win":
 			line += word("toast_win") % net
-			_crowd_remark("win", table_pos)
+			_crowd_remark("win", table_at())
 		"push":
 			line += word("toast_push")
 		"caught":
 			line = _caught(slot, -net)
 		_:
 			line += word("toast_lose") % -net
-			_crowd_remark("lose", table_pos)
+			_crowd_remark("lose", table_at())
 	_toast(line)
 	return {"ok": true, "round": rnd, "line": line}
+
+
+## A round at a country town's table keeps the town: whoever is caught there is barred there, not everywhere.
+func _mark_round(slot: int) -> void:
+	var rounds: Array = _live_state(slot).get("gambling_ledger", [])
+	if town_id() != 0 and not rounds.is_empty():
+		(rounds[rounds.size() - 1] as Dictionary)["town"] = town_id()
 
 
 func _table_rules(sleight: String) -> Dictionary:
@@ -1496,7 +1540,7 @@ func _table_rules(sleight: String) -> Dictionary:
 func _caught(slot: int, lost: int) -> String:
 	_sleight.erase(slot)
 	ValleyTavern.on_caught(self, slot)
-	_crowd_remark("caught", table_pos)
+	_crowd_remark("caught", table_at())
 	return word("toast_caught") % [lost, int((sec("table").get("sleight", {}) as Dictionary).get("closed_days", 4))]
 
 
@@ -1534,6 +1578,7 @@ func hold_cards() -> Dictionary:
 	last_result = r
 	if not bool(r.get("ok", false)):
 		return {"ok": false, "error": String(r.get("error", "")), "line": ""}
+	_mark_round(slot)
 	var rnd: Dictionary = (r.get("result", {}) as Dictionary).get("round", {})
 	var net := int(rnd.get("net_cp", 0))
 	var line := word("cards_over") % [ValleyTavern.cards_text(rnd["dice"]), int(rnd["total"])] if int(rnd["total"]) > 21 \
@@ -1541,14 +1586,14 @@ func hold_cards() -> Dictionary:
 	match String(rnd.get("outcome", "")):
 		"win":
 			line += " " + word("toast_win") % net
-			_crowd_remark("win", table_pos)
+			_crowd_remark("win", table_at())
 		"push":
 			line += " " + word("toast_push")
 		"caught":
 			line = _caught(slot, -net)
 		_:
 			line += " " + word("toast_lose") % -net
-			_crowd_remark("lose", table_pos)
+			_crowd_remark("lose", table_at())
 	_toast(line)
 	return {"ok": true, "round": rnd, "line": line}
 
@@ -1558,12 +1603,7 @@ func hold_cards() -> Dictionary:
 ## Who would hear a performance now: residents out and about near the barrel, more in the evening (bounded).
 func crowd_size(_slot_i: int) -> int:
 	var sg: Dictionary = sec("stage")
-	var n := int(sg.get("crowd_base", 2))
-	var r := _residents()
-	if r != null:
-		for a: ValleyResidents.Agent in r.agents:
-			if (a.phase == ValleyResidents.PH_AT or a.phase == ValleyResidents.PH_WALK) and a.pos.distance_to(stage_pos) <= float(sg.get("crowd_m", 20.0)):
-				n += 1
+	var n := int(sg.get("crowd_base", 2)) + folk(stage_at(), float(sg.get("crowd_m", 20.0))).size()
 	var ev: Array = sg.get("evening", ["17:00", "23:30"])
 	if AiData.in_window(minute_of_day(), AiData.parse_hm(String(ev[0])), AiData.parse_hm(String(ev[1]))):
 		n += int(sg.get("evening_bonus", 4))
@@ -1614,8 +1654,8 @@ func skill_of(slot: int) -> int:
 ## and `stage.stamina` of the hero's, and pays once a night, bounded by tip_cap.
 func perform(slot: int, act: String, played_min: int = 0, subject: String = "") -> Dictionary:
 	if not bool(perform_allowed(slot)["ok"]):
-		_toast(word("stage_done"))
-		return {"ok": false, "error": "done_today", "line": word("stage_done")}
+		_toast(say("stage_done"))
+		return {"ok": false, "error": "done_today", "line": say("stage_done")}
 	var sg: Dictionary = sec("stage")
 	var a := _actor(slot)
 	var cost := float(sg.get("stamina", 15))
@@ -1645,12 +1685,14 @@ func perform(slot: int, act: String, played_min: int = 0, subject: String = "") 
 		var rec := perfs[perfs.size() - 1] as Dictionary
 		rec["day"] = day()          # the valley's day (the sim dates by its own counter)
 		rec["night"] = tonight      # the night it was played (once a night, saved with the family's performances)
+		if town_id() != 0:
+			rec["town"] = town_id()     # the country town it was played in: a song is stale only where it was heard
 		if not song.is_empty():
 			rec["subject"] = subject
 	var perf: Dictionary = (r.get("result", {}) as Dictionary).get("performance", {})
 	var q := float(perf.get("quality", 1.0))
 	var band := "perform_good" if q >= 1.1 else ("perform_fair" if q >= 0.85 else "perform_poor")
-	_crowd_remark(band, stage_pos)
+	_crowd_remark(band, stage_at())
 	var tips := int(perf.get("tips_cp", 0))
 	var line := word("toast_tips") % [tips, crowd]
 	if not song.is_empty():
@@ -1659,8 +1701,8 @@ func perform(slot: int, act: String, played_min: int = 0, subject: String = "") 
 			line += " " + said
 	_toast(line)
 	if band == "perform_good":
-		_goodwill(slot, stage_pos)
-		_notice(slot, "event.Performance", word("notice_perform") % String(state(slot).get("full_name", "")))
+		_goodwill(slot, stage_at())
+		_notice(slot, "event.Performance", say("notice_perform") % String(state(slot).get("full_name", "")))
 	return {"ok": true, "performance": perf, "crowd": crowd, "line": line, "band": band}
 
 
@@ -1673,8 +1715,8 @@ func start_set(slot: int, act: String, subject: String = "") -> Dictionary:
 	if set_playing():
 		return {"ok": false, "error": "playing", "line": ""}
 	if not bool(perform_allowed(slot)["ok"]):
-		_toast(word("stage_done"))
-		return {"ok": false, "error": "done_today", "line": word("stage_done")}
+		_toast(say("stage_done"))
+		return {"ok": false, "error": "done_today", "line": say("stage_done")}
 	var a := _actor(slot)
 	if a != null and a.vitals != null and (a.vitals.stamina < float(sec("stage").get("stamina", 15)) or a.vitals.winded > 0.0):
 		_toast(word("stage_tired"))
@@ -1713,6 +1755,8 @@ func _set_beat() -> void:
 		ValleyLand.of(host).pass_time(step)
 	_set["played"] = want
 	var lines: Array = ((sec("stage").get("set_lines", {}) as Dictionary).get(String(_set["act"]), []) as Array)
+	if not _there.is_empty():
+		lines = (ValleyTownHouse.doc().get("set_lines", {}) as Dictionary).get(String(_set["act"]), lines)
 	if i < lines.size():
 		var text := String(lines[i])
 		if text.contains("%d"):
@@ -1731,7 +1775,7 @@ func _present_set() -> void:
 	if _card == null or not is_instance_valid(_card) or _set.is_empty():
 		return
 	var ls: Array = _set["lines"]
-	_card.present({"title": word("set_title"), "subtitle": word("stage_title"), "body": "\n".join(PackedStringArray(ls)),
+	_card.present({"title": word("set_title"), "subtitle": say("stage_title"), "body": "\n".join(PackedStringArray(ls)),
 		"facts": [{"k": "Crowd", "v": str(int(_set["crowd"]))}, {"k": "Time", "v": word("set_wait") % [int(_set["played"]), _set_minutes()]}],
 		"notice": {}, "choices": [{"id": "set:skip", "text": word("set_skip"), "hint": word("set_skip_hint"), "enabled": true}],
 		"show_hints": true, "realm_material": "forge_iron"})
@@ -1764,6 +1808,9 @@ func finish_set(show := true) -> Dictionary:
 
 
 func _goodwill(slot: int, at: Vector3) -> void:
+	if not _there.is_empty():
+		ValleyTownHouse.fame(host, slot, _there, 1)
+		return
 	var r := _residents()
 	var s := _session()
 	var pid := _player_person(slot)
@@ -1784,13 +1831,12 @@ func _crowd_remark(kind: String, at: Vector3) -> void:
 	if lines.is_empty():
 		return
 	var who := "Someone in the crowd"
-	var r := _residents()
-	if r != null:
-		var best := INF
-		for a: ValleyResidents.Agent in r.agents:
-			if (a.phase == ValleyResidents.PH_AT or a.phase == ValleyResidents.PH_WALK) and a.pos.distance_to(at) < best and a.pos.distance_to(at) < 25.0:
-				best = a.pos.distance_to(at)
-				who = a.speaker
+	var best := INF
+	for a: Dictionary in folk(at, 25.0):
+		var d := (a["pos"] as Vector3).distance_to(at)
+		if d < best:
+			best = d
+			who = String(a["who"])
 	var i := posmod(remarks.size() + day(), lines.size())
 	var text := String(lines[i])
 	remarks.append({"who": who, "text": text, "kind": kind})
@@ -1806,7 +1852,7 @@ func _notice(slot: int, key: String, text: String) -> void:
 		return
 	if not s.notice_feed.has_slot(slot):
 		s.notice_feed.register_slot(slot)
-	s.notice_feed.push_notice(slot, key, {"text": text, "settlement_id": s.active_settlement_id,
+	s.notice_feed.push_notice(slot, key, {"text": text, "settlement_id": town_id() if town_id() != 0 else s.active_settlement_id,
 		"tick": int(s.chronicle.call(&"get_tick")) if s.chronicle != null else 0, "importance": 0.6, "player_caused": true})
 
 
