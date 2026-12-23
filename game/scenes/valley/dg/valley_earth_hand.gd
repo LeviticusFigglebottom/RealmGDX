@@ -287,8 +287,8 @@ func stroke(heavy := false) -> Dictionary:
 	last = {"ok": bool(res["ok"]), "broken": true, "mat": nm, "dug": res["dug"], "goods": _take_goods(res["dug"]), "deed": res["deed"]}
 	if StringName(res["deed"]) != &"":
 		_deed(res, target["at"])
-	if m == EarthStrata.STAINED:
-		say("stained")
+	if m == EarthStrata.STAINED or m == EarthStrata.PALED:
+		say("stained" if m == EarthStrata.STAINED else "paled")
 	return last
 
 
@@ -300,7 +300,7 @@ func _take_goods(dug: Dictionary) -> Dictionary:
 	for nm: String in dug:
 		var n := int(dug[nm])
 		var rock := y.has(nm) or nm == "set_stone"
-		minutes += n * int(mins["rock" if rock else "loose"])
+		minutes += n * int(mins.get(nm, mins["rock" if rock else "loose"]))
 		if not y.has(nm):
 			if nm != "set_wood" and nm != "set_stone":
 				spoil = mini(spoil + n, int(ValleyEarth.limit("spoil_max")))

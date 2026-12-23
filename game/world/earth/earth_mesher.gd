@@ -19,7 +19,7 @@ const NODE_DOWN := 60.0                # an opened plot's height-map nodes sink 
 const TOP_MAT := {                      # what a trodden floor of it is to the terrain shader (VoxelTerrainField.Mat)
 	EarthStrata.TURF: F.Mat.SOIL, EarthStrata.EARTH: F.Mat.SOIL, EarthStrata.CLAY: F.Mat.MUD, EarthStrata.SAND: F.Mat.SAND,
 	EarthStrata.GRAVEL: F.Mat.GRAVEL, EarthStrata.STONE: F.Mat.ROCK, EarthStrata.STAINED: F.Mat.ROCK,
-	EarthStrata.SET_EARTH: F.Mat.SOIL,
+	EarthStrata.SET_EARTH: F.Mat.SOIL, EarthStrata.PALED: F.Mat.ROCK, EarthStrata.ORE_RED: F.Mat.ROCK, EarthStrata.ORE_PALE: F.Mat.ROCK, EarthStrata.COAL: F.Mat.ROCK,
 }
 
 static var _tone := {}                 # op_lint: static ok, filled on the main thread by ensure_tables() before the first job
@@ -206,7 +206,8 @@ static func _bilc(c: PackedColorArray, b: int, u: float, w: float) -> Color:
 	return c[b].lerp(c[b + 1], u).lerp(c[b + 3].lerp(c[b + 2], u), w)
 
 
-## The faces a plot shows: {"faces": PackedInt32Array of (i, y, j, dir) for cell faces no longer nature's own}.
+## The faces a plot shows: (i, y, j, dir, bare) for cell faces no longer nature's own, and for the bare tops and sides
+## of a lode that comes to the day (bare 1: the floor under those is nature's still, so they carry no triangles).
 ## i, j on the snapshot's 34-grid (1..32 is the plot).
 static func faces_of(s: EarthSnap) -> PackedInt32Array:
 	const W := EarthSnap.W
@@ -226,7 +227,7 @@ static func faces_of(s: EarthSnap) -> PackedInt32Array:
 	for j in range(1, 33):
 		for i in range(1, 33):
 			var k2: int = j * W + i
-			if s.t[k2] == 0:
+			if s.t[k2] == 0 and s.o[k2] == 0:
 				continue
 			var lo: int = mini(mini(s.h[k2 - 1], s.h[k2 + 1]), mini(s.h[k2 - W], s.h[k2 + W]))
 			for y in range(mini(lo, s.h[k2]) - 1, s.h[k2]):
@@ -247,12 +248,14 @@ static func faces_of(s: EarthSnap) -> PackedInt32Array:
 			if s.solid(i + o.x, y + o.y, j + o.z):
 				continue
 			# Nature's own face of a whole column stands in the base mesh already.
-			if whole and y < s.h[j * W + i] and y + o.y >= s.h[(j + o.z) * W + i + o.x]:
+			var bare: int = 1 if whole and y < s.h[j * W + i] and y + o.y >= s.h[(j + o.z) * W + i + o.x] else 0
+			if bare == 1 and s.o[j * W + i] == 0:
 				continue
 			out.append(i)
 			out.append(y)
 			out.append(j)
 			out.append(d)
+			out.append(bare)
 	return out
 
 
@@ -270,14 +273,14 @@ static func patch(s: EarthSnap, own: Quads, open: bool) -> Dictionary:
 	if is_instance_valid(own):
 		for q in own.flip.size():
 			var cc: int = own.col[q]
-			if s.t[((cc >> 5) + 1) * W + (cc & 31) + 1] != 0:
+			if s.t[((cc >> 5) + 1) * W + (cc & 31) + 1] != 0 or s.o[((cc >> 5) + 1) * W + (cc & 31) + 1] != 0:
 				continue
 			var b: int = q * 4
 			out.add(own.v[b], own.v[b + 1], own.v[b + 2], own.v[b + 3], own.n[b], own.c[b], own.c[b + 1], own.c[b + 2], own.c[b + 3], own.uv[b], own.flip[q], cc)
 	var faces := faces_of(s)
 	var tris := PackedVector3Array()
 	var roof: Dictionary[int, int] = {}
-	for q in range(0, faces.size(), 4):
+	for q in range(0, faces.size(), 5):
 		var i: int = faces[q]
 		var y: int = faces[q + 1]
 		var j: int = faces[q + 2]
@@ -292,7 +295,8 @@ static func patch(s: EarthSnap, own: Quads, open: bool) -> Dictionary:
 		var p1: Vector3 = mid + hu - hw
 		var p2: Vector3 = mid + hu + hw
 		var p3: Vector3 = mid - hu + hw
-		tris.append_array([p0, p1, p2, p0, p2, p3])
+		if faces[q + 4] == 0:
+			tris.append_array([p0, p1, p2, p0, p2, p3])
 		var mt: int = s.mat(i, y, j)
 		var row: PackedColorArray = _tone[mt]
 		var hs: float = EarthStrata.hash3(s.plot.x * 32 + i, y, s.plot.y * 32 + j, 77)
@@ -311,14 +315,14 @@ static func patch(s: EarthSnap, own: Quads, open: bool) -> Dictionary:
 		var l1: float = _ao(s, ai, ay, aj, i4, -w4) * light
 		var l2: float = _ao(s, ai, ay, aj, i4, w4) * light
 		var l3: float = _ao(s, ai, ay, aj, -i4, w4) * light
-		var rock: bool = mt >= EarthStrata.GRAVEL and mt <= EarthStrata.COAL or mt == EarthStrata.SET_STONE
+		var rock: bool = mt >= EarthStrata.GRAVEL and mt <= EarthStrata.PALED or mt == EarthStrata.SET_STONE
 		var kd: float = M.KIND_STONE if rock else M.KIND_SOIL
 		var mb: int = int(TOP_MAT[mt]) * 4 + int(hs * 3.999) if d == 3 and TOP_MAT.has(mt) else 0
 		out.add(p0, p1, p2, p3, Vector3(o), Color(cl.r * l0, cl.g * l0, cl.b * l0), Color(cl.r * l1, cl.g * l1, cl.b * l1),
 			Color(cl.r * l2, cl.g * l2, cl.b * l2), Color(cl.r * l3, cl.g * l3, cl.b * l3), Vector2(float(mb), kd), 1 if l0 + l2 < l1 + l3 else 0, -2)
 	if open:
 		_ground_tris(s, tris, ox, oz)
-	return {"arrays": out.arrays(), "tris": tris, "faces": faces.size() / 4}
+	return {"arrays": out.arrays(), "tris": tris, "faces": faces.size() / 5}
 
 
 static func _light(s: EarthSnap, i: int, y: int, j: int) -> int:

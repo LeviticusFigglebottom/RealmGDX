@@ -8,9 +8,13 @@
     "pick": {"thing": "quarry_pick", "loose": 0.8, "rock": 1.0, "stamina": 7.0, "beat_s": 1.1, "price_cp": 30},
     "hands": {"thing": "", "loose": 0.25, "rock": 0.0, "stamina": 3.0, "beat_s": 1.0}
   },
-  "strokes": {"turf": 1.4, "earth": 1.0, "clay": 1.8, "sand": 0.8, "gravel": 1.4, "stone": 3.0, "stained": 2.8, "red_ore": 3.6, "pale_ore": 4.0, "coal": 2.2, "set_earth": 0.8, "set_wood": 2.0, "set_stone": 3.0},
+  "strokes": {"turf": 1.4, "earth": 1.0, "clay": 1.8, "sand": 0.8, "gravel": 1.4, "stone": 3.0, "stained": 2.8, "paled": 2.8, "red_ore": 3.6, "pale_ore": 4.0, "coal": 2.2, "set_earth": 0.8, "set_wood": 2.0, "set_stone": 3.0},
   "minutes": {"loose": 1, "rock": 3, "pay_in": 15},
-  "yields": {"stone": ["stone", 12], "stained": ["stone", 12], "red_ore": ["iron", 4], "pale_ore": ["luxury", 5]},
+  "yields": {"stone": ["stone", 12], "stained": ["stone", 12], "paled": ["stone", 12], "red_ore": ["iron", 4], "pale_ore": ["luxury", 5]},
+  "lodes": [
+    {"id": "iron", "ore": "red_ore", "near": "old_quarry", "offset": [16.0, -4.0], "search_m": 12.0, "half_long": 22, "half_deep": 14, "half_thick": 1.5, "sheets": 2, "gap": 7.0},
+    {"id": "silver", "ore": "pale_ore", "near": "watchtower_crag", "offset": [40.0, 10.0], "search_m": 24.0, "half_long": 18, "half_deep": 12, "half_thick": 1.2, "sheets": 2, "gap": 6.0}
+  ],
   "blocks": {"set_earth": {"spoil": 1}, "set_wood": {"good": "timber", "per": 4}, "set_stone": {"good": "stone", "per": 4}},
   "tones": {
     "turf": ["#6b4a2b", "#5c3f24"],
@@ -20,6 +24,7 @@
     "gravel": ["#8e8a82", "#7a7670", "#837e76", "#68645e"],
     "stone": ["#8c7a64", "#807870", "#7c6a54", "#746452"],
     "stained": ["#8f6648", "#80583c", "#865f45", "#714c34"],
+    "paled": ["#a8a294", "#9c9788", "#b2ac9f", "#938d7e"],
     "red_ore": ["#8a3f22", "#6f2f1a", "#7b3720", "#9a5330"],
     "pale_ore": ["#b9c0c8", "#8f98a3", "#a4adb7", "#cdd3d9"],
     "coal": ["#26262a", "#1c1c20", "#2e2e33", "#222226"],
@@ -50,9 +55,21 @@
     "iron": "Red ore, and heavy. A measure of iron.",
     "luxury": "Pale threads in the rock. Silver.",
     "stained": "The stone is stained red here. Something lies near.",
+    "paled": "The stone is bleached here, as if by frost. Something lies near.",
+    "ask_ore": "Ask about the ore",
+    "ore_journal": "Where the ore lies",
+    "ore_told": "\"Iron? You are standing by it. Go round the shoulder of the quarry and look for the red stripe in the grey. Take what you like, the lord's man only counts the blocks.\" He looks south, and lowers his voice. \"My father spoke of another. Past the watchtower crag, on the slope, where the stone goes white as if it had had a fright. Silver. He went back for it with a cart. We still have the cart.\"",
+    "ore_told_short": "The foreman says: iron in the red stripe round the shoulder of the old quarry; silver where the stone goes white, on the slope past the watchtower crag. A pick breaks both.",
+    "seam_prompt": "[@interact] Look at the stone",
+    "seam_iron": "A red stripe runs through the grey, and it is heavy: iron.",
+    "seam_silver": "Pale threads in bleached stone, bright where the rain has washed them: silver.",
+    "seam_new": "No tool has touched it.",
+    "seam_begun": "Somebody has begun on it, and there is plenty left.",
+    "seam_half": "The best of it is gone.",
+    "seam_out": "It is worked out. What is left would not pay for the pick.",
     "way_out": "You work a few holds into the side and climb out.",
     "way_out_prompt": "[@interact] Climb out",
     "prompt": "{tool}: {ground}"
   },
-  "ground": {"turf": "turf", "earth": "earth", "clay": "clay", "sand": "sand", "gravel": "gravel", "stone": "stone", "stained": "stained stone", "red_ore": "iron ore", "pale_ore": "silver ore", "coal": "coal", "set_earth": "packed earth", "set_wood": "timber", "set_stone": "laid stone"}
+  "ground": {"turf": "turf", "earth": "earth", "clay": "clay", "sand": "sand", "gravel": "gravel", "stone": "stone", "stained": "stained stone", "paled": "bleached stone", "red_ore": "iron ore", "pale_ore": "silver ore", "coal": "coal", "set_earth": "packed earth", "set_wood": "timber", "set_stone": "laid stone"}
 }

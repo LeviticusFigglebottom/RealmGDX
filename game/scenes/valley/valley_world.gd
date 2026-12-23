@@ -1564,7 +1564,7 @@ func out_of_world(w: Vector3) -> String:
 		if not region.ground_live(w.x, w.z):
 			return "in country that is not loaded"
 		terr_y = region.ground_y(w.x, w.z)
-	if w.y < terr_y - 2.0:
+	if w.y < terr_y - 2.0 and not (is_instance_valid(earth) and earth.dug_at(w)):   # lane DG: a man in his own cellar is not lost
 		return "%.2f m under ground" % (terr_y - w.y)
 	return ""
 

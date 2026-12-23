@@ -18,6 +18,7 @@ var _passed := 0
 var _failed := 0
 var _root_dir := ""
 var _launcher: Node = null
+var summary := "DG_EARTH_E2E_SUMMARY"
 
 
 func _initialize() -> void:
@@ -201,7 +202,7 @@ func _run() -> void:
 	var leaked := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)) - base_orphans
 	_ok("CLEAN", "0 orphan nodes at teardown", leaked <= 0, "orphans=%d" % leaked)
 	_rm(_root_dir)
-	print("DG_EARTH_E2E_SUMMARY: passed=%d failed=%d" % [_passed, _failed])
+	print("%s: passed=%d failed=%d" % [summary, _passed, _failed])
 	quit(_failed)
 
 
@@ -340,7 +341,7 @@ func _play(lv: LivingValley) -> void:
 		elif not is_nan(before[k]):
 			worst = maxf(worst, absf(y - float(before[k])))
 	_ok("GROUND", "opening the ground moves no floor", fell == 0 and worst < 0.02 and not e._open.is_empty(), "%d rays, %d fell through, worst %.3f m; %d plots open" % [before.size(), fell, worst, e._open.size()])
-	var orphan := e._nodes.keys()[0] as Vector2i          # planted: the same rays with one plot's floor away
+	var orphan := EarthLedger.plot_of(floori(at.x * 4.0), floori(at.y * 4.0))          # planted: the same rays with one plot's floor away
 	var cs := e._nodes[orphan]["shape"] as CollisionShape3D
 	cs.disabled = true
 	await _frames(3)

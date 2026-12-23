@@ -53,6 +53,7 @@ func _init() -> void:
 	EarthMesher.ensure_tables()
 	var f := field()
 	_strata(f)
+	_lodes(f)
 	_save(f)
 	_mesh(f)
 	_physics(f)
@@ -104,6 +105,89 @@ func _strata(f: VoxelTerrainField) -> void:
 			if ore.has(p + EarthMesher.DIRS[d]):
 				scattered += 1
 	ok(float(scattered) / float(ore.size()) < 1.0, "  planted: strewn ore has no neighbours", "%.2f a cell" % (float(scattered) / float(ore.size())))
+
+
+## A lode in the rock bank and one in the turf beside it.
+func _lode(f: VoxelTerrainField, s := 7) -> EarthLode:
+	var row := {"half_long": 18, "half_deep": 12, "half_thick": 1.4, "sheets": 2, "gap": 6.0}
+	return EarthLode.make("a", EarthStrata.ORE_RED, Vector3(34.0, float(ledger(f).base_top(34, 20)) - 4.0, 20.0), 30.0, 70.0, row, s)
+
+
+func _lodes(f: VoxelTerrainField) -> void:
+	print("ore bodies")
+	var a := _lode(f)
+	var cells := {}
+	for z in range(-10, 52):
+		for y in range(-20, 50):
+			for x in range(0, 70):
+				if a.at(x, y, z) == 2:
+					cells[Vector3i(x, y, z)] = true
+	ok(absf(float(cells.size()) / a.holds() - 1.0) < 0.35, "a lode holds about what its measures say", "%d cells, %.0f said" % [cells.size(), a.holds()])
+	var out_of := 0
+	for c: Vector3i in cells:
+		out_of += int(not a.plots().has(EarthLedger.plot_of(c.x, c.z)))
+	ok(out_of == 0 and cells.size() > 200, "and all of it in the plots it names")
+	var same := 0
+	var other := 0
+	var b := _lode(f)
+	var d := _lode(f, 8)
+	for c: Vector3i in cells:
+		same += int(b.at(c.x, c.y, c.z) == 2)
+		other += int(d.at(c.x, c.y, c.z) == 2)
+	ok(same == cells.size(), "the same seed lays the same seam", "%d of %d" % [same, cells.size()])
+	ok(other < cells.size() * 9 / 10, "  planted: another seed does not", "%d of %d" % [other, cells.size()])
+	var l := ledger(f)
+	l.set_lodes([a] as Array[EarthLode])
+	var bare := 0
+	for col: Vector2i in l.outcrop:
+		bare += int(l.material(Vector3i(col.x, l.base_top(col.x, col.y) - 1, col.y)) == EarthStrata.ORE_RED)
+	ok(bare >= 12 and l.outcrop.size() > bare, "it comes to the day, ore and stained stone", "%d columns, %d of ore" % [l.outcrop.size(), bare])
+	# Drawn by its cells, on the floor as nature made it.
+	var p := Vector2i(1, 0)
+	var c1: Dictionary = EarthMesher.cut(M.build_tile(f, 36), {p: true})["plots"]
+	var plain := ledger(f)
+	var r0 := EarthMesher.patch(plain.plot_copy(p), c1[p], true)
+	var r1 := EarthMesher.patch(l.plot_copy(p), c1[p], true)
+	ok(r0["tris"] == r1["tris"], "a bare seam changes no floor", "%d triangles" % ((r1["tris"] as PackedVector3Array).size() / 3))
+	var d0 := _drawn(r0["arrays"], p)
+	var d1 := _drawn(r1["arrays"], p)
+	ok(d0 == d1, "every face is still drawn once", "%d and %d" % [d0.size(), d1.size()])
+	var red0 := _reds(r0["arrays"])
+	var red1 := _reds(r1["arrays"])
+	ok(red1 > red0 + 10, "and the stripe can be seen on the untouched ground", "%d red faces, %d without it" % [red1, red0])
+	var blind := l.plot_copy(p)
+	blind.o.fill(0)
+	ok(_reds(EarthMesher.patch(blind, c1[p], true)["arrays"]) == red0, "  planted: a mesher told of no outcrop draws grass over it")
+	# Dug, saved, read back: the dug ore is gone and the rest is where it was.
+	var n0 := 0
+	for c: Vector3i in cells:
+		n0 += int(l.material(c) == EarthStrata.ORE_RED)
+	var took := 0
+	for c: Vector3i in cells:
+		if took < 40 and l.solid(c):
+			took += int(l.set_cell(c, 0))
+	var l2 := ledger(f)
+	l2.set_lodes([_lode(f)] as Array[EarthLode])
+	var err := l2.from_dict(JSON.parse_string(JSON.stringify(l.to_dict())))
+	var n2 := 0
+	for c: Vector3i in cells:
+		n2 += int(l2.material(c) == EarthStrata.ORE_RED)
+	ok(err == "" and took == 40 and n2 == n0 - 40, "a seam shrinks by what was dug, and stays so in the save", "%d, then %d" % [n0, n2])
+	var l3 := ledger(f)
+	l3.set_lodes([_lode(f)] as Array[EarthLode])
+	var n3 := 0
+	for c: Vector3i in cells:
+		n3 += int(l3.material(c) == EarthStrata.ORE_RED)
+	ok(n3 != n2, "  planted: a world that forgot the digging has it whole", "%d" % n3)
+
+
+## Faces plainly redder than turf or stone.
+func _reds(a: Array) -> int:
+	var c: PackedColorArray = a[Mesh.ARRAY_COLOR]
+	var out := 0
+	for q in c.size() / 4:
+		out += int(c[q * 4].r > c[q * 4].g * 2.6)
+	return out
 
 
 func _dig_pit(l: EarthLedger) -> void:

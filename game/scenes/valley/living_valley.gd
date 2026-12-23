@@ -3419,7 +3419,7 @@ func pick_words(t: Dictionary) -> String:
 		"land":  # lane N land
 			return ValleyLand.prompt_for(t)
 		"earth_out":                                # lane DG
-			return ValleyEarth.word("way_out_prompt")
+			return ValleyEarth.of(self).prompt_for(t)
 		"needs":  # lane N needs
 			return ValleyNeeds.prompt_of(String(t.get("ref", "")))
 		ValleyHamlet.KIND:  # lane DG
@@ -3513,8 +3513,7 @@ func use_interact_target(t: Dictionary) -> bool:
 		"land":  # lane N land
 			return ValleyLand.of(self).interact(t)
 		"earth_out":                                # lane DG
-			ValleyEarth.of(self).climb_out(local_slot, t["to"])
-			return true
+			return ValleyEarth.of(self).interact(local_slot, t)
 		"needs":  # lane N needs
 			return ValleyNeeds.of(self).interact(t)
 		ValleyHamlet.KIND:  # lane DG

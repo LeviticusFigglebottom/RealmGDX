@@ -21,6 +21,7 @@ const STAINED := 7
 const ORE_RED := 8
 const ORE_PALE := 9
 const COAL := 10
+const PALED := 11                     # the bleached stone beside pale ore
 ## Blocks set by hand (the one simple block of the brief): earth, wood and stone.
 const SET_EARTH := 16
 const SET_WOOD := 17
@@ -30,7 +31,7 @@ const MAX_ID := 18
 const NAMES := {
 	TURF: "turf", EARTH: "earth", CLAY: "clay", SAND: "sand",
 	GRAVEL: "gravel", STONE: "stone", STAINED: "stained", ORE_RED: "red_ore",
-	ORE_PALE: "pale_ore", COAL: "coal", SET_EARTH: "set_earth",
+	ORE_PALE: "pale_ore", COAL: "coal", PALED: "paled", SET_EARTH: "set_earth",
 	SET_WOOD: "set_wood", SET_STONE: "set_stone",
 }
 
@@ -97,10 +98,14 @@ static func vein_at(cx: int, cy: int, cz: int, s: int) -> float:
 
 
 ## The material of the natural ground at a cell. `top`: the column's ground height in cells (the first air cell),
-## `ground`: the field's material there (VoxelTerrainField.Mat).
-static func natural(cx: int, cy: int, cz: int, top: int, ground: int, s: int) -> int:
+## `ground`: the field's material there (VoxelTerrainField.Mat). `lodes`: the ore bodies near it; they come before all else.
+static func natural(cx: int, cy: int, cz: int, top: int, ground: int, s: int, lodes: Array[EarthLode] = []) -> int:
 	if cy >= top:
 		return AIR
+	for l: EarthLode in lodes:
+		var k0: int = l.at(cx, cy, cz)
+		if k0 > 0:
+			return l.ore if k0 == 2 else (STAINED if l.ore == ORE_RED else PALED)
 	var depth: int = top - 1 - cy
 	var cls: int = FIELD_CLASS.get(ground, 0)
 	var soil: int = soil_cells(cx, cz, cls, s)
