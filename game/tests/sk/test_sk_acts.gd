@@ -144,7 +144,27 @@ func _shove_him(tries: int) -> Dictionary:
 			await physics_frame
 			if bool(_acts().last.get("ok", false)):
 				return _acts().last.duplicate()
+		if String(_acts().last.get("why", "")) == "hard":       # the yard's stones: he draws him off onto the grass
+			var turf := _soft_near()
+			print("INFO hard ground at %s, soft at %s" % [str(v.player_actor.global_position), str(turf)])
+			await LJ.walk_to(self, v, turf, 0.0)
+			for _k in 240:
+				await physics_frame
+				if (_aldric()["pos"] as Vector3).distance_to(v.player_actor.global_position) < 2.1:
+					break
 	return _acts().last.duplicate()
+
+
+## The nearest spot with room round it that a hand can scoop from (as the horse's hooves know the ground).
+func _soft_near() -> Vector3:
+	var vm := v.get_node(ValleyMounts.NODE_NAME) as ValleyMounts
+	var at := v.player_actor.global_position
+	for r in range(3, 24, 2):
+		for k in 16:
+			var p := LJ.ground(v, at + Vector3(cos(TAU * k / 16.0) * r, 0.0, sin(TAU * k / 16.0) * r))
+			if absf(p.y - at.y) < 1.5 and range(4).all(func(q: int) -> bool: return SkActs.SOFT.has(vm.ground_kind(p + Vector3([2.0, -2.0, 0.0, 0.0][q], 0.0, [0.0, 0.0, 2.0, -2.0][q])))):
+				return p
+	return at
 
 
 ## Crouched behind one of the town's people out in the open, the steal key. {ok, victim, tried}.
@@ -241,7 +261,22 @@ func _rest() -> bool:
 	if s.surfaces.coin_of(slot) < 60:
 		s.surfaces.credit_coin(slot, 60)
 		s.purse.reconcile(slot)
-	await LJ.stand_for_rest(self, v)
+	var until := Time.get_ticks_msec() + 60000                 # (nobody sleeps with a bout on: he walks off, and it is over)
+	await LJ.walk_to(self, v, v.player_actor.global_position + Vector3(-40.0, 0.0, 0.0), 0.0)
+	while bool(_aldric()["spar_active"]) and Time.get_ticks_msec() < until:
+		await _frames(10)
+	await _to_hour(21)
+	var door := FlagonDoor.of(v).rest_point(v.world.world_pos(Vector3(v.world.anchors.tavern_door)))
+	await LJ.walk_to(self, v, door, 0.5)
+	for r: float in [2.5, 3.5, 4.5, 5.5]:
+		for k in 12:
+			if v.interact_prompt().to_lower().contains("rest"):
+				break
+			var a := TAU * float(k) / 12.0
+			LJ.stand(v, door + Vector3(cos(a) * r, 0.0, sin(a) * r), door)
+			await physics_frame
+			await _frames(2)
+	print("INFO rest: bout %s words '%s'" % [str(_aldric()["spar_active"]), v.interact_prompt()])
 	await _press(&"interact")
 	await _frames(5)
 	await SN.answer_inn(self, v)
@@ -283,7 +318,7 @@ func _run() -> void:
 	var bare0 := await _bare()
 	var sw0 := _acts().done.size()
 	var f1 := await _shove_him(3)
-	var steal0 := await _steal(3)
+	var steal0 := await _steal(4)
 	var blade0 := await _hold_blade()
 	var tide0 := await _tide()
 	var w0 := float(v._valley_spells().will_of(v.player_actor.actor_id).cur)
@@ -340,7 +375,7 @@ func _run() -> void:
 	var stolen := await _steal(40)
 	var rec: Dictionary = v.session.deeds.log.back() if v.session.deeds.log.size() > 0 else {}
 	_gate("ACT4", bool(stolen["ok"]) and v.session.surfaces.coin_of(slot) > c0 and v.session.deeds.log.size() > thefts and String(rec.get("kind", "")) == "Theft" and String(rec.get("subkind", "")) == "purse",
-		"crouched behind a resident the steal key has their purse, and the town's record has a theft", "%s coin %d -> %d, seen by %s" % [str(stolen), c0, v.session.surfaces.coin_of(slot), str(rec.get("witnesses", []))])
+		"crouched behind a resident the steal key has their purse, and the town's record has a theft", "%s coin %d -> %d, seen by %s" % [str(stolen).right(200), c0, v.session.surfaces.coin_of(slot), str(rec.get("witnesses", []))])
 
 	# ---- ACT5 the open hand
 	var blade := await _hold_blade()

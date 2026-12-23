@@ -277,26 +277,30 @@ func _melt(s: ValleySession) -> void:
 	var led: ItemLedger = s.m9_world.item_ledger
 	var g := PlayerGear.of(s, 0)
 	var ctx := GearMaker.context(s, 5, "poor")
-	var made := ItemSources.make_all([{"base": "wpn.blade.arming", "opts": {"tier": "iron"}, "salt": 1}, {"base": "wpn.short.knife", "opts": {"tier": "iron"}, "salt": 2}], led.data, ctx)
+	var made := ItemSources.make_all([{"base": "wpn.blade.arming", "opts": {"tier": "iron"}, "salt": 1}, {"base": "wpn.short.knife", "opts": {"tier": "iron"}, "salt": 2},
+		{"base": "wpn.short.dagger", "opts": {"tier": "iron"}, "salt": 3}], led.data, ctx)
 	for it: ItemModel in made:
 		g.take_new(it, false)
 	g.equip(made[0].item_id)
-	s.surfaces.credit_goods(0, &"timber", 1)
+	s.surfaces.credit_goods(0, &"timber", 1 - int(s.surfaces.player_state(0)["inventory"].get("timber", 0)))
 	var iron0 := int(s.surfaces.player_state(0)["inventory"].get("iron", 0))
 	var n0 := led.list_items(0).size()
 	_choose(s, "smithing_2a", true)
 	var none := sc.scrap_piece(s, 0)
 	var refused := sc.sell_item(s, 0, "forge", 0)          # (his own knife is no piece made at this forge: the buyer has no use for it)
 	_choose(s, "smithing_2a")
+	var mine := sc.scrap_piece(s, 0)                       # (the start's own knife, or none: these three are still another's)
+	for it: ItemModel in made:
+		it.owner_of_record = 0
 	var cmd := GameCommand.make(0, &"station_sell", {"station": "forge", "melt": true}, 0, 1)
 	cmd.slot = 0
 	var r := sc.handle(s, cmd)
 	var iron1 := int(s.surfaces.player_state(0)["inventory"].get("iron", 0))
 	var left := led.list_items(0).size()
 	var short := sc.handle(s, cmd)
-	_gate("ACTR5", none == null and not bool(refused["ok"]) and bool(r["ok"]) and int(r.get("melted_id", 0)) != made[0].item_id and iron1 == iron0 + 1 and left == n0 - 1
-		and g.in_hand() != null and g.in_hand().item_id == made[0].item_id and not bool(short["ok"]),
-		"smithing.act_melt: a spare weapon and a sack of charcoal are a bar of iron; what he holds stays; no charcoal, no melt; without the perk nothing", "%s then %s" % [str(r), str(short)])
+	_gate("ACTR5", none == null and made.size() == 3 and not made.has(mine) and not bool(refused["ok"]) and bool(r["ok"]) and int(r.get("melted_id", 0)) != made[0].item_id and iron1 == iron0 + 1 and left == n0 - 1
+		and g.in_hand() != null and g.in_hand().item_id == made[0].item_id and String(short.get("error", "")) == "short",
+		"smithing.act_melt: a spare weapon and a sack of charcoal are a bar of iron; what he holds and what is another's stays; no charcoal, no melt; without the perk nothing", "%s then %s; pack %s" % [str(r), str(short), str(led.list_items(0).map(func(i: ItemModel) -> String: return "%s %s %s" % [i.base_id, GearCatalog.tier_of(i), i.is_stolen()]))])
 
 
 func _ids(rows: Array) -> Array:
@@ -339,10 +343,13 @@ func _lv(s: Object) -> Field:
 func _rent(s: ValleySession) -> void:
 	var h := ValleyHomes.of(s)
 	var bid := 8000000901
-	h.houses["acts"] = {"site": "acts", "bid": bid, "label": "a house", "row": {}, "lot": [900, 900, 940, 940]}
+	h.houses["acts"] = {"site": "acts", "bid": bid, "label": "a house", "row": {}, "lot": [900, 900, 1100, 1100]}
 	h._order.append("acts")
-	h.deeds_book().register_property({"building_id": bid, "settlement_id": maxi(1, h.hub_settlement_id()), "settlement_name": "x", "label": "a house", "building_type": "cottage",
-		"lot": [900, 900, 940, 940], "storeys": 1, "plan_seed": 1, "condition": "new", "deed_value": 200, "upkeep_cp": 0, "min_standing": 0, "available_for_sale": true, "storage_chest_id": "acts", "npc_owner_id": 0})
+	var reg := h.deeds_book().register_property({"building_id": bid, "settlement_id": maxi(1, h.hub_settlement_id()), "settlement_name": "x", "label": "a house", "building_type": "cottage",
+		"lot": [900, 900, 1100, 1100], "storeys": 1, "plan_seed": 1, "condition": "new", "deed_value": 200, "upkeep_cp": 0, "min_standing": 0, "available_for_sale": true, "storage_chest_id": "acts", "npc_owner_id": 0})
+	if not bool(reg.get("ok", false)):
+		_gate("ACTR7", false, "the house is on the town's book", str(reg))
+		return
 	(h.deeds_book().properties[bid] as Dictionary)["owner_slot"] = 0
 	var hs := h.home_state(0, bid)
 	hs["sets"] = 1
@@ -376,17 +383,17 @@ func _rent(s: ValleySession) -> void:
 
 
 func _own_hands(s: ValleySession) -> void:
-	var f := _lv(s)
-	var hm := ValleyHomestead.new()
-	hm.host = null
-	f.add_child(hm)
 	var out := {}
 	for mode: String in ["builders", "own hands", "other side"]:
+		if mode != "builders":
+			s = _boot()                                        # (one homestead a journey: each way of raising it on its own)
+		var f := _lv(s)
+		var hm := ValleyHomestead.new()
+		f.add_child(hm)
 		_choose(s, "engineering_2a", mode == "other side")
 		hm.host = f
 		f.local_slot = 3                                       # (the clock and the body are the scene's: not this slot's here)
 		hm.state[0] = ValleyHomesteadSave.make_slot(0, "", {}, -1, 0, "", 0)
-		s.livelihoods.homesteads.state_of(0)["homesteads"] = {}
 		s.surfaces.credit_coin(0, 500)
 		s.purse.reconcile(0)
 		var p := hm.choose(0, "plan:plot_cottage")
@@ -398,7 +405,7 @@ func _own_hands(s: ValleySession) -> void:
 			days += 1
 			hm._work_day(0)
 		out[mode] = {"plan": bool(p["ok"]), "ok": bool(r["ok"]), "paid": c0 - s.surfaces.coin_of(0), "days": days, "valid": ValleyHomesteadSave.validate(hm.state[0])}
-	f.free()
+		f.free()
 	_gate("ACTR8", bool(out["builders"]["ok"]) and int(out["builders"]["paid"]) > 0 and bool(out["own hands"]["ok"]) and int(out["own hands"]["paid"]) == 0
 		and int(out["own hands"]["days"]) == int(out["builders"]["days"]) + 1 and not bool(out["other side"]["ok"]) and out["own hands"]["valid"] == "",
 		"engineering.act_own_hands: the stage goes up with no wage, a day later than the builders'; not without the perk", str(out))
@@ -467,8 +474,8 @@ func _line_and_dressing() -> void:
 	var wb := ValleyWarBand.of(f)
 	wb.auto_tick = false
 	var band := wb.band()
-	band.state(0)["members"].append(WarBandActs.member("m1"))
-	band.state(0)["members"].append(WarBandActs.member("m2"))
+	band.ensure_slot(0)["members"].append(WarBandActs.member("m1"))
+	band.ensure_slot(0)["members"].append(WarBandActs.member("m2"))
 	wb.bodies["0:m1"] = {"slot": 0, "pos": AT + Vector3(1.5, 0.0, 0.0), "down_t": 1.0}
 	wb.bodies["0:m2"] = {"slot": 0, "pos": AT + Vector3(1.0, 0.0, 0.0), "down_t": 0.0}
 	for m: Dictionary in band.members(0):

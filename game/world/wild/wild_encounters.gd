@@ -809,9 +809,9 @@ static func sk_choices(s: Object, slot: int, kind: String) -> Array:
 		if best != "":
 			var n := mini(PEDDLE_UNITS, int(inv[best]))
 			var cp := n * sf.sell_price_for(slot, StringName(best))
-			out.append({"id": PEDDLE, "label": SkActs.words(s, "act.trade.peddle", {"n": n, "good": ValleySurfaces.display_name(StringName(best)), "cp": cp}),
+			out.append({"id": PEDDLE, "label": SkActs.words(s, "act.trade.peddle", {"n": n, "good": ValleySurfaces.display_name(StringName(best)).to_lower(), "cp": cp}),
 				"hint": SkActs.words(s, "act.trade.peddle.hint"), "money": cp, "goods": {best: -n}, "minutes": 15, "trace": "talked",
-				"outcome": SkActs.words(s, "act.trade.peddle.done", {"good": ValleySurfaces.display_name(StringName(best)), "cp": cp})})
+				"outcome": SkActs.words(s, "act.trade.peddle.done", {"good": ValleySurfaces.display_name(StringName(best)).to_lower(), "cp": cp})})
 	return out
 
 
