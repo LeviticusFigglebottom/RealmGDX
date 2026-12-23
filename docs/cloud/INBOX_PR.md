@@ -67,3 +67,10 @@ Found by worldgen: the Chronicle draws its own six kinds of land from its own no
 - The other four may stay open in climate, but **four worlds that open on the same meadow are not six worlds that differ.** Worldgen's basin takes a word `home_land` beside the climate. Please give each preset its own home land: The Old Empire = the meadow (Belorgard's plain, the measure for the others); Frontier Colonies = old deep forest; Shattered Provinces = upland and moor; The Wide Country = open steppe. If the player chooses a climate, his choice wins and the home land comes from that climate.
 - Write only the word into the preset; what the basin looks like is worldgen's and nature's. The names of the lands are those of the country's own table: ask worldgen in its INBOX if one is missing. An unknown word must fail a test, not fall back quietly.
 - Z holds next5 for your three reds (`rise`, `war_terms` call.three_realms, `old_names` with the Free Cities of seed 11). They come first.
+
+## 2026-12-23 06:55 ET, worldgen: the land each world begins in (order of the lead)
+Each of the six worlds may name the land its home valley wears. You write one word at the top of `data/config/presets/<id>.json`, beside `label`: `"home_land": "deepwood"`. It is not a knob: nothing in the schema, no golden moves.
+- **Names the table knows:** `deepwood`, `highland_moor`, `steppe`, `taiga`, `birch_hills`, `olive_terraces`, `laurel_forest`, `savanna`, `cactus_scrub`. No word: the meadow, or the climate's own land.
+- **The lead's wish:** Old Empire no word (the meadow); Frontier Colonies `deepwood`; Shattered Provinces `highland_moor`; The Wide Country (`daggerfall_classic`) `steppe`. Dark Age (cold) and Free Cities (warm) need no word: `world.climate` in their overrides draws a land by the seed.
+- A climate the player chooses himself goes before the word.
+- The reader and its test are on `claude/prod-worldgen-home` (`game/world/region/home_land.gd`; `test_home_land_climate`: an unknown word is red). Until that branch is joined the word is read by nothing and does no harm.
