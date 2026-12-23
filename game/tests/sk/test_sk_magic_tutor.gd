@@ -64,10 +64,7 @@ func _regard(id: int, to: int) -> void:
 
 
 func _row(id: String) -> Dictionary:
-	for ch: Dictionary in (_ml()._card.get(&"_spec") as Dictionary).get("choices", []) if _ml().card() != null else []:
-		if String(ch["id"]) == id:
-			return ch
-	return {}
+	return _pick(_spec(), id)
 
 
 func _run() -> void:
@@ -93,7 +90,7 @@ func _person() -> void:
 	var c := _c()
 	var opened := await J.open_place(self, v, "table")
 	var ids := LJ.card_ids(v)
-	var tells := str((_ml()._card.get(&"_spec") as Dictionary).get("facts", []))
+	var tells := str(_spec().get("facts", []))
 	_ml().close_card()
 	var who := ValleyMagicLife.tutor_of(v)
 	_gate("MT0", opened and not Array(ids).any(func(s: String) -> bool: return s.begins_with("learn:schools")) and Array(ids).has("learn:forms:cone")
@@ -115,7 +112,7 @@ func _person() -> void:
 		_regard(int(who["id"]), int(at[1]))
 		_ml().open_place(v)
 		said[at[0]] = {"row": _row("learn:schools:cold"), "price": int(c.check(slot, "schools", "cold", "tutor", ValleyMagicLife.terms_of(v, who))["price_cp"]),
-			"body": String((_ml()._card.get(&"_spec") as Dictionary).get("body", ""))}
+			"body": String(_spec().get("body", ""))}
 		_ml().close_card()
 	c.note_rot(slot)
 	var rot := String(ValleyMagicLife.terms_of(v, who)["refuses"])
@@ -157,39 +154,207 @@ func _favour() -> void:
 		"Earth is not for strangers; a favour opens it and pays for it", "'%s' gave %s left %d regard %d owed %d took %s" % [no.get("hint", ""), gave, left, warm, owed, took])
 
 
+## The pack by its key, the thing chosen, its own button pressed. {opened, verb, card}
+func _use_from_pack(iid: int) -> Dictionary:
+	await J.press(self, &"open_inventory")
+	await J.frames(self, 12)
+	var inv := v.hud_orchestrator.screens_host.inventory_screen as InventoryScreen
+	var out := {"opened": inv != null and inv.is_visible_in_tree(), "verb": "", "card": false}
+	if inv == null:
+		return out
+	inv.select_item(iid)
+	await J.frames(self, 3)
+	var b := inv.find_child("EquipActionButton", true, false) as Button
+	if b != null:
+		out["verb"] = b.text
+		b.pressed.emit()
+		await J.frames(self, 6)
+	out["card"] = _ml().card() != null and _ml().step() == "tome"
+	return out
+
+
+func _tomes() -> Array[ItemModel]:
+	var out: Array[ItemModel] = []
+	for it: ItemModel in v.valley_gear.gear.ledger.list_items(slot):
+		if it.base_id.begins_with("kit.tome_"):
+			out.append(it)
+	return out
+
+
 ## A tome as the world's own tables make it.
 func _tome() -> void:
 	var c := _c()
-	var led := v.session.m9_world.item_ledger
-	var seen := {}
-	var ctx := GearMaker.context(v.session, 0)
+	var led := v.valley_gear.gear.ledger
+	var seen := {"market": 0, "chest": 0}
 	for n in 400:
 		for e: Dictionary in ItemSources.shop_plan("market", 7, n, v.session.world_seed, 400):
-			if String(e["base"]).begins_with("tome_"):
-				seen["market"] = int(seen.get("market", 0)) + 1
+			seen["market"] += 1 if String(e["base"]).begins_with("tome_") else 0
 		for e: Dictionary in ItemSources.chest_plan(2, n, v.session.world_seed)["plan"]:
-			if String(e["base"]).begins_with("tome_"):
-				seen["chest"] = int(seen.get("chest", 0)) + 1
+			seen["chest"] += 1 if String(e["base"]).begins_with("tome_") else 0
 	var barrow := v.world.dungeon_bestiary
+	var ctx := GearMaker.context(v.session, 0)
 	var from: Dictionary = {}
 	for o: Dictionary in barrow.occupants:
-		var r := LootRoller.roll_hoard(led.data, String(o.hoard) if String(o.hoard) != "" else "victims_pile", barrow.world_seed, 0x3B00 + int(o.uid), "underdeep", "", 300, 0, {})
+		var hoard := String(o.hoard) if String(o.hoard) != "" else "victims_pile"
+		var r := LootRoller.roll_hoard(led.data, hoard, barrow.world_seed, 0x3B00 + int(o.uid), "underdeep", "Hollowbone Barrow", 300, 0, {})
 		for it: ItemModel in r.get("items", []):
-			var real := ItemSources.real_thing(it, led.data, String(o.hoard), ctx)
-			print("barrow %s %s: %s -> %s" % [o.id, o.hoard, it.base_id, real.base_id])
+			var real := ItemSources.real_thing(it, led.data, hoard, ctx)
+			print("barrow %s %s: %s -> %s" % [o.id, hoard, it.base_id, real.base_id])
 			if real.base_id.begins_with("kit.tome_") and from.is_empty():
 				from = o
-	_gate("MT4a", int(seen.get("market", 0)) in range(20, 200) and int(seen.get("chest", 0)) > 20, "a stall has a tome now and then, a deep chest too", seen)
-	print("the one who has it: %s" % from.get("id", ""))
+	_gate("MT4a", int(seen.market) >= 20 and int(seen.market) <= 200 and int(seen.chest) > 20, "in 400 weeks a stall has a tome now and then; of 400 deep chests some hold one", seen)
+	if not from.is_empty():
+		ValleyEconomyBinding.of(v)._wire_barrow()
+		barrow._damage_occupant(from, 1e6, "crush", slot, Vector3.FORWARD, 0, "test")
+	await J.frames(self, 4)
+	var got := _tomes()
+	_gate("MT4b", got.size() >= 1, "one of the barrow's dead had a tome in his grave goods, and it is in the pack", "%s: %s" % [from.get("id", "nobody"), got.map(func(i: ItemModel) -> String: return i.display_name)])
+	if got.is_empty():
+		return
+	var it := got[0]
+	var id := it.base_id.trim_prefix("kit.")
+	var row := SpellCraft.tome(id)
+	var kind := String(row["kind"])
+	SkillBook.of(v.session).seed_slot(slot, {"levels": {"elements": 0, "mysteries": 0}})
+	(c._st(slot)[kind] as Array).erase(String(row["id"]))
+	var hard := await _use_from_pack(it.item_id)
+	var shut := _row("read")
+	_ml().close_card()
+	SkillBook.of(v.session).seed_slot(slot, {"levels": {"elements": 5, "mysteries": 5}})
+	v._in_dungeon = true
+	_ml()._show_tome(v)
+	var dark := _row("read")
+	_ml().close_card()
+	v._in_dungeon = false
+	var coin0 := c.coin(slot)
+	var use := await _use_from_pack(it.item_id)
+	var page := str((_spec().get("facts", []) as Array))
+	var t0 := c.now_tick()
+	var read := await J.click(self, v, "read")
+	await J.frames(self, 3)
+	_gate("MT5a", bool(hard.card) and not bool(shut.get("enabled", true)) and String(shut.get("hint", "")).contains("practice") and not bool(dark.get("enabled", true))
+		and String(dark.get("hint", "")).contains("dark"), "a page too hard for him, or read in the dark below, teaches nothing and says so", [hard, shut.get("hint", ""), dark.get("hint", "")])
+	_gate("MT5b", bool(use.opened) and String(use.verb) == "Read it" and bool(use.card) and page.contains("It teaches") and read and c.knows(slot, kind, String(row["id"]))
+		and c.now_tick() - t0 >= int(row["minutes"]) - 10 and c.coin(slot) == coin0 and led.get_item(slot, it.item_id) != null,
+		"%s is read from the pack: the page says what it teaches, the hours go, the book stays" % it.display_name, [use, page, c.now_tick() - t0, _ml().last_line])
+	var shop := ItemTrade.open(v.session, slot, "market")
+	_gate("MT5c", shop.refuses(it) == "" and shop.pays(it) >= 10 and GearCatalog.quickable(it), "the stall would buy it, and it can stand on the quick bar", shop.pays(it))
+
+
+func _spec() -> Dictionary:
+	var c: Control = v.hud_orchestrator.interaction_card if v.hud_orchestrator != null else null
+	return c.get(&"_spec") if c != null and bool(c.call(&"is_open")) else {}
 
 
 func _saved() -> void:
-	pass
+	var c := _c()
+	var who := ValleyMagicLife.tutor_of(v)
+	c._st(slot)["favour_day"] = -1
+	StationCraft.add_flora(v.session, slot, "herbs", 6)
+	_regard(int(who["id"]), 100)
+	await J.ask_tutor(self, v)
+	if ValleyMagicLife.of(v).card() == null:      # nothing left to ask for: the row is gone, the favour is not
+		_ml()._favour(v)
+	else:
+		await J.click(self, v, "favour")
+	_ml().close_card()
+	var was := {"owed": c.owed(slot), "open": c.favour_open(slot), "cold": c.knows(slot, "schools", "cold"), "earth": c.knows(slot, "schools", "earth"),
+		"tomes": _tomes().size(), "regard": _store().opinion(int(who["id"]), ValleyTalk.of(v)._player_person())}
+	await J.press(self, &"quick_save")
+	await J.frames(self, 30)
+	c.from_dict(slot, {})
+	_regard(int(who["id"]), -300)
+	for it: ItemModel in _tomes():
+		v.valley_gear.gear.ledger.remove_item(slot, it.item_id)
+	await J.press(self, &"quick_load")
+	await J.frames(self, 60)
+	c = _c()
+	who = ValleyMagicLife.tutor_of(v)
+	var now := {"owed": c.owed(slot), "open": c.favour_open(slot), "cold": c.knows(slot, "schools", "cold"), "earth": c.knows(slot, "schools", "earth"),
+		"tomes": _tomes().size(), "regard": _store().opinion(int(who["id"]), ValleyTalk.of(v)._player_person())}
+	_gate("MT6", was == now and int(was.owed) == 1 and not bool(was.open) and bool(was.cold) and int(was.tomes) >= 1 and int(was.regard) == 180,
+		"quick save and load keep the favour, the regard, the schools and the book", "%s -> %s" % [was, now])
 
 
 func _dead() -> void:
-	pass
+	var st := _store()
+	var first := ValleyMagicLife.tutor_of(v)
+	st.persons[int(first["id"])].flags = int(st.persons[int(first["id"])].flags) & ~PersonStore.E.P_ALIVE
+	var second := ValleyMagicLife.tutor_of(v)
+	(_c()._st(slot)["schools"] as Array).erase("cold")
+	var asked := await J.ask_tutor(self, v)
+	var by := String(_spec().get("title", ""))
+	_ml().close_card()
+	st.persons[int(second["id"])].flags = int(st.persons[int(second["id"])].flags) & ~PersonStore.E.P_ALIVE
+	var none := ValleyMagicLife.tutor_of(v)
+	var line := ValleyMagicLife.tutor_line(v, _c())
+	_gate("MT7", first.key == "edyth_barrow" and second.key == "odile_vane" and asked and by == String(second["name"]) and none.is_empty() and line.contains("nobody"),
+		"the next one teaches when the first is dead, and nobody when both are", "%s, %s, '%s'" % [first.name, by, line])
+	for t: Dictionary in [first, second]:
+		st.persons[int(t["id"])].flags = int(st.persons[int(t["id"])].flags) | PersonStore.E.P_ALIVE
 
 
+## Leads are turned down by their own cards until the guilds' comes, then its meetings are walked to the guild master's.
 func _story() -> void:
-	pass
+	var e := StoryEngine.of(v.session)
+	var trail: Array[String] = []
+	var no := {"past": "refuse"}
+	var go := {"g1": "ask", "g2": "look", "g3": "work_book"}
+	var before := _tomes().size()
+	var coin := {"id": "", "text": ""}
+	var c := _c()
+	var purse0 := 0
+	for _i in 40:
+		var ms := e.meetings(slot)
+		var m: Dictionary = {}
+		for x: Dictionary in ms:
+			if m.is_empty() or String(x["line"]) == "guilds":
+				m = x
+		if m.is_empty():
+			ValleyLawLife.pass_minutes(v, 720)
+			await J.frames(self, 80)
+			continue
+		if not await _meet(String(m["at"]), String(m["line"])):
+			trail.append("no card at %s for %s" % [m["at"], m["line"]])
+			ValleyLawLife.pass_minutes(v, 60)
+			await J.frames(self, 80)
+			continue
+		var stage := String(m["stage"])
+		var pick := String(go.get(stage, "")) if String(m["line"]) == "guilds" else String(no.get(String(m["line"]), "no"))
+		if stage == "g3":
+			coin = _pick(_spec(), "work")
+			purse0 = c.coin(slot)
+		var ok := LJ.press_card(v, pick)
+		await J.frames(self, 3)
+		LJ.press_card(v, "close")
+		await J.frames(self, 80)
+		trail.append("%s/%s:%s %s" % [m["line"], stage, pick, ok])
+		if stage == "g3":
+			break
+	var got := _tomes()
+	var run := e.run_of(slot, "guilds")
+	_gate("MT8", not coin.is_empty() and got.size() == before + 1 and got.any(func(i: ItemModel) -> bool: return i.base_id == "kit.tome_mantle") and String(run.get("stage", "")) == "g4"
+		and c.coin(slot) == purse0, "the guild master's work is paid with a book, a choice beside the coin", "%s; %d -> %d tomes, coin choice '%s'" % [trail, before, got.size(), coin.get("text", "")])
+
+
+static func _pick(spec: Dictionary, id: String) -> Dictionary:
+	for ch: Dictionary in spec.get("choices", []):
+		if String(ch["id"]) == id:
+			return ch
+	return {}
+
+
+func _meet(anchor: String, line: String) -> bool:
+	var at := ValleyStories.anchor_pos(anchor)
+	var f: Array = (StoryEngine.anchors().get(anchor, {}) as Dictionary).get("face", [at.x, at.z + 1.0])
+	var away := Vector3(at.x - float(f[0]), 0.0, at.z - float(f[1]))
+	away = away.normalized() if away.length() > 0.1 else Vector3(1, 0, 0)
+	for d: float in [1.3, 0.8, 1.8]:
+		await LJ.walk_to(self, v, at + away * d, 0.0)
+		LJ.face(v, at)
+		await J.frames(self, 3)
+		if String(v.interact_target().get("line", "")) == line:
+			await J.press(self, &"interact")
+			await J.frames(self, 3)
+			return not _spec().is_empty()
+	return false
