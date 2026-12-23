@@ -1,64 +1,75 @@
 # Where the game stands against what you asked for
 
-23 December 2026, first report. Measured on the joined tree `claude/one` (ad69750d3), not on the playtest build, which is ahead in fights and saves. Kept by the spec ledger session; the full list with a source and evidence for every line is `SPEC_LEDGER.md`.
+23 December 2026, second report, 14:50 UTC. Measured on the joined tree `claude/one` (818bd4e47). The published playtest is older: it has none of the wars, quarrels and families named below. Kept by the spec ledger session; the full list with a source and evidence for every line is `SPEC_LEDGER.md`.
 
-**In one sentence:** almost everything you asked for exists in some form, little of it has been met whole by a player, and the largest single reason is that the wide country is still switched off.
+**In one sentence:** the world has begun to answer the player, 44 demands are met where 18 were this morning, and the two things that hold the most back are still the wide country, which is switched off, and what a newcomer sees in the first five minutes.
 
-"Met" is strict here: somebody has played it by keys and found it whole. A passing test alone counts as "partly there".
+"Met" is strict: somebody has played it by keys and found it whole. A passing test alone counts as "partly there".
 
-| Part of the game | Demands | Met by a player | Partly there | Built, out of reach | Missing | Not measured |
+| Part of the game | Demands | Met by a player (this morning) | Partly there | Built, out of reach | Missing | Not measured |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1. Worlds | 57 | 3 | 44 | 6 | 3 | 1 |
-| 2. The open country | 23 | 0 | 10 | 8 | 1 | 4 |
-| 3. Biomes and scenic places | 19 | 0 | 8 | 6 | 3 | 2 |
-| 4. Settlements and cultures | 49 | 0 | 20 | 20 | 4 | 5 |
-| 5. Dungeons | 28 | 0 | 8 | 16 | 3 | 1 |
-| 6. Bosses | 9 | 0 | 2 | 6 | 1 | 0 |
-| 7. Combat and movement | 72 | 1 | 38 | 8 | 18 | 7 |
-| 8. Quests | 21 | 0 | 17 | 1 | 2 | 1 |
-| 9. Politics and war | 43 | 2 | 33 | 5 | 3 | 0 |
-| 10. Economy | 48 | 1 | 36 | 6 | 5 | 0 |
-| 11. A life | 81 | 4 | 67 | 3 | 7 | 0 |
-| 12. Drawn in | 22 | 1 | 14 | 1 | 5 | 1 |
-| 13. A world that evolves | 58 | 2 | 50 | 1 | 5 | 0 |
-| 14. Modular | 19 | 0 | 19 | 0 | 0 | 0 |
-| 15. Sound, screens, saves, speed | 46 | 3 | 26 | 0 | 2 | 15 |
+| 1. Worlds | 57 | 6 (3) | 41 | 6 | 3 | 1 |
+| 2. The open country | 23 | 0 (0) | 10 | 8 | 1 | 4 |
+| 3. Biomes and scenic places | 19 | 0 (0) | 8 | 6 | 3 | 2 |
+| 4. Settlements and cultures | 49 | 3 (0) | 17 | 20 | 4 | 5 |
+| 5. Dungeons | 29 | 1 (0) | 8 | 15 | 4 | 1 |
+| 6. Bosses | 9 | 0 (0) | 2 | 6 | 1 | 0 |
+| 7. Combat and movement | 74 | 3 (1) | 36 | 8 | 20 | 7 |
+| 8. Quests | 24 | 2 (0) | 16 | 1 | 4 | 1 |
+| 9. Politics and war | 44 | 5 (2) | 31 | 4 | 4 | 0 |
+| 10. Economy | 48 | 4 (1) | 34 | 6 | 4 | 0 |
+| 11. A life | 84 | 8 (4) | 67 | 2 | 7 | 0 |
+| 12. Drawn in | 24 | 2 (1) | 17 | 1 | 3 | 1 |
+| 13. A world that evolves | 60 | 2 (2) | 51 | 1 | 6 | 0 |
+| 14. Modular | 19 | 0 (0) | 19 | 0 | 0 | 0 |
+| 15. Sound, screens, saves, speed | 48 | 7 (3) | 25 | 0 | 1 | 15 |
 
-16 more demands stand beside the slice (tools, engine, permissions).
+18 more demands stand beside the slice (tools, engine, permissions). Eight of today's demands are new: faults that play and the new gauges found.
+
+## What a player can do now that he could not this morning
+- Hear on the second day what the town quarrels about, be called by a runner, and see the council's vote change something.
+- Go to war as a nobody, be paid and promoted; or rule, call a league, march and make peace; stand in a siege on either side.
+- Marry, have a child and play on as the heir. Sit in the cells. Run an inn for a week.
+- Win or lose a fight inside a great story, and the story goes on either way.
+- Ask why bread is dear and be told the true reason.
+- Start two journeys on the same seed without losing the first one's save.
 
 ## The ten widest gaps
-1. **The wide country is off.** The player walks one closed basin of 512 metres. Behind the switch wait the towns and castles, most of the 37 biomes, all 25 kinds of generated dungeon, the six hand-made ones and 23 great bosses.
-2. **Six worlds feel like one.** Two of them gave the same first evening in play. Their own rules now reach the valley; that has not been played yet.
-3. **The world does not draw him in.** In 85 questions over two days nobody named a quarrel or a side. The repair is written and waits to be merged.
-4. **A second journey on the same seed writes over the first one's save** on this tree. The playtest build has the cure.
-5. **Magic is six spells.** Three elements, by touch or bolt. The composer, teachers and foes who cast are written on a branch that waits.
-6. **The ground does not matter in a fight.** A shove into fire, water or off a ledge does nothing, and no blow breaks a crate or a door.
-7. **Hands in the world.** No digging, no building freely, no ladder, no torch in the hand, no plants to pick.
-8. **Houses are doors with a card.** Only the inn has an inside, and a bought cottage cannot be entered.
-9. **Sneaking is empty.** Darkness, crouching and noise change nothing, and nothing tells him whether he is seen.
-10. **Burning the granary pays about forty times a day's honest work.** The cure is written and waits to be merged.
+1. **The wide country is off.** Behind the switch wait the towns and castles, most of the 37 biomes, 24 of 25 kinds of dungeon and every great boss.
+2. **It must not open yet: seven of 36 dungeons cannot be finished by any key,** the first one of seed 1 among them. Handles for these puzzles are being built.
+3. **The first five minutes** (what you saw yourself): a drawn sword in a peaceful market, a compass without the goal, a poor map. All three are in work.
+4. **After the guided road the goal leads nowhere.** In eight journeys of two days, 28 errands were taken from the board and none could be done: they are about towns he cannot go to. The repair is written.
+5. **Six worlds still feel like one.** With the same seed, half the words on the first two days are the same, and the Dark Age is no more dangerous than the Old Empire. The repair is in the next batch.
+6. **Little is at stake.** Not one fall in eight journeys, and no danger on the first evening in seven of them.
+7. **Fighting has two holes:** in third person a blow passes over low beasts (1 of 58 landed), and wolves cannot hurt a rider at all. The first is cured in the next batch.
+8. **Where a system ends, only a sentence is left:** a prison without a cell, and an heir who is grown the day after his birth.
+9. **Hands in the world:** no digging, no building freely, no torch in the hand, no plants to pick. Digging and building are written and being tested.
+10. **Homes:** a bought cottage cannot be entered. Written, not merged.
 
-## What the new gauges found
-**Is the world deterministic? In history, yes.** Twelve worlds over a year came out the same in another process, by other steps, with eight workers and across a save. The walked town did too, over ten days with a player in it. One thing depends on the frame rate: which idle remarks people make.
+## What the gauges say
+**Fun, in numbers** (eight journeys of two days, two kinds of player):
+| | |
+| --- | --- |
+| First choice, first reward | within 1.3 minutes of play |
+| First danger | after 6 to 17 minutes |
+| Longest time without anything new | 2 minutes |
+| Share of time reading / walking / waiting / fighting and doing | 32-53 / 25-43 / 14-21 / 4-9 % |
+| A notice on the screen | every 16 to 27 seconds of play |
+| One goal line unchanged | 10 to 22 minutes |
 
-**World events, 60 histories of 300 years:**
-| | In 100 years | |
-| --- | --- | --- |
-| Wars | 41 to 364, by preset | half last three months or less; three in four name no cause |
-| Sieges | 56 to 1,386 | half last 16 days or less; no record is kept, so nobody remembers one |
-| Famines | 47 to 481 | half a year in the middle; one in seventy lasts over five years |
-| Plagues | 6 to 32 | a year each |
-| Festivals | none | the history never holds one |
-| Thrones taken by force without the player | none | |
+So it is never empty, but there is much to read and little to do, and too little that can go wrong. One man in the Flagon says 30 lines in 70 seconds; that is a fault, and reported.
 
-The world does not fall asleep: the longest time without a great event was 19 years; in half the histories it was under five.
+**Is the world deterministic? Yes.** History and town come out the same in another process, with other steps, with more workers and after a load. Only idle remarks and a few millimetres depend on the frame rate.
+
+**World events:** the next batches bring what was missing from the histories: crowns taken by force in 43 of 60 (none today), plots in every kind of world, sieges that last a month instead of two weeks. Yearly feasts and an end to endless famines are begun.
+
+**Where numbers and the tester differ:** he praises that the goal is always on the screen; the numbers show it stands still. He plays the great stories to their end; a player who takes what the board offers finishes nothing.
 
 ## What nobody has measured
-- Pictures, sound and frame times on this tree: that needs your PC. 39 of the 44 unmeasured demands wait for it or for the lead.
-- An hour's ride through the open country, and the memory it takes.
-- A play of thirty days in any world.
-- Fun in numbers, and the breadth and depth of each system: the gauges are being built and come with the next report.
+- Pictures, sound and frame times on this tree: 44 demands, most of them waiting for your PC. The tester's first pictures were drawn without a graphics card.
+- An hour's ride through the open country, and thirty days of play in any world.
+- How much each choice still matters a week later: that gauge is running now and comes with the next report.
 
 ## What only you can answer
 - Does the game open in first or in third person? The plan says first, the game opens in third.
-- The other author's written permission before a public build.
+- The other author's written permission before a wider public build.
