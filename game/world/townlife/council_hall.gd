@@ -396,6 +396,9 @@ static func names(rows: Array) -> String:
 func _sides(lv: Node, m: Dictionary) -> Array:
 	var c := council(lv)
 	var v := c.standing_vote(c.town_faction(), String(m["motion_id"]))
+	for sd: String in SIDE:
+		for b: Dictionary in v[sd]:
+			b["name"] = ValleyCouncil.voter_name(str(b["id"]), String(b["name"]), int(lv.get(&"local_slot")))
 	var facts: Array = [{"k": W("fact_for", {"n": v["ayes"]}), "v": names(v["aye"])}, {"k": W("fact_against", {"n": v["nays"]}), "v": names(v["nay"])}]
 	if not (v["abstain"] as Array).is_empty():
 		facts.append({"k": W("fact_open", {"n": (v["abstain"] as Array).size()}), "v": names(v["abstain"])})
@@ -474,12 +477,12 @@ func result(lv: Node) -> void:
 	var facts: Array = []
 	for o: Dictionary in outs:
 		var passed := bool(o["passed"])
-		var votes: Array = o.get("votes", [])
+		var votes: Array = (o.get("votes", []) as Array).map(func(v: Array) -> Array: return [v[0], ValleyCouncil.voter_name(String(v[0]), String(v[1]), slot), v[2]])
 		body.append(W("result_says_aye" if passed else "result_says_nay", {"chair": chair, "title": o["title"]}))
 		for w: Dictionary in o.get("words", []):
 			if int(w["slot"]) == slot:
-				var won := names(votes.filter(func(v: Array) -> bool: return (w["won"] as Array).has(v[0])).map(func(v: Array) -> String: return String(v[1])))
-				body.append(W("counted_nobody" if (w["won"] as Array).is_empty() else ("counted" if bool(w["counted"]) else "counted_not"), {"names": won}))
+				var won := votes.filter(func(v: Array) -> bool: return (w["won"] as Array).has(v[0]) and String(v[2]) == String(w["side"])).map(func(v: Array) -> String: return String(v[1]))
+				body.append(W("counted_nobody" if won.is_empty() else ("counted" if bool(w["counted"]) else "counted_not"), {"names": names(won)}))
 		for sd: Array in [["fact_for", "aye"], ["fact_against", "nay"]]:
 			var on := votes.filter(func(v: Array) -> bool: return String(v[2]) == sd[1]).map(func(v: Array) -> String: return String(v[1]))
 			facts.append({"k": W(sd[0], {"n": on.size()}), "v": names(on)})

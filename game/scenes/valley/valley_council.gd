@@ -502,7 +502,7 @@ func sit() -> Array:
 			rec["nays"] = int(res.get("nays", 0))
 			rec["swung_by_player"] = bool(res.get("swung_by_player", false))
 			rec["words"] = spoke
-			rec["votes"] = (res.get("ballots", []) as Array).map(func(b: Dictionary) -> Array: return [str(b["id"]), String(b["name"]), String(b["vote"])])
+			rec["votes"] = (res.get("ballots", []) as Array).map(func(b: Dictionary) -> Array: return [("p:" if String(b["voter_kind"]) == "player" else "") + str(b["id"]), String(b["name"]), String(b["vote"])])
 			_proclaim(word("proclamation_title", {"title": title, "verdict": verdict}), text, String(m["motion_id"]))
 			out.append(rec.duplicate(true))
 	return out
@@ -548,9 +548,15 @@ func standing_vote(fid: String, motion_id: String, less: Dictionary = {}) -> Dic
 		(out[b["vote"]] as Array).append(b)
 		n[b["vote"]] = int(n[b["vote"]]) + 1
 	for pv: Dictionary in (ledger().get_motion(fid, motion_id).get("player_votes", {}) as Dictionary).values():
+		(out[pv["vote"]] as Array).append({"id": "p:%d" % int(pv["player_slot"]), "name": "", "vote": String(pv["vote"])})
 		n[pv["vote"]] = int(n[pv["vote"]]) + int(pv["weight"])
 	out.merge({"ayes": n["aye"], "nays": n["nay"], "passed": int(n["aye"]) > int(n["nay"])})
 	return out
+
+
+## The name a voter goes by to `slot`: a member of the council by his own, a player as "you" or another member.
+static func voter_name(id: String, name: String, slot: int) -> String:
+	return name if not id.begins_with("p:") else word("sponsor_you" if id == "p:%d" % slot else "sponsor_other")
 
 
 func has_spoken(slot: int, motion_id: String) -> bool:

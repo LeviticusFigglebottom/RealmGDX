@@ -142,6 +142,12 @@ func _minds(kind: String, scores: Array) -> void:
 		_seats()[i].erase("pledge")
 
 
+func _rank(slot: int, idx: int) -> void:
+	var rep: Dictionary = (_fl()._slots[slot]["factions"] as Dictionary)[_fid()]
+	rep["rank_index"] = idx
+	rep["rank_id"] = String(FactionLedger.RANK_LADDER[idx]["id"])
+
+
 ## A motion of `kind` and no other before the council.
 func _put(kind: String) -> String:
 	for m: Dictionary in _c().open_motions(_fid()):
@@ -268,7 +274,8 @@ func _chair_of_a_player() -> void:
 		and not bool(twice["ok"]) and not bool(other["ok"]) and not ("ballot:aye" in ids1),
 		"the town's chair gives a player a ballot, once (planted: the other player has none)", "rank %d; %d to %d -> %d to %d" % [rank, before["ayes"], before["nays"], after["ayes"], after["nays"]])
 	var o: Dictionary = _c().sit_tonight()[0]
-	_ok("CS3a", bool(o["passed"]) and int(o["ayes"]) == 3, "and it carries the motion", "%d to %d" % [o["ayes"], o["nays"]])
+	ch.result(lv)
+	_ok("CS3a", bool(o["passed"]) and int(o["ayes"]) == 3 and String(ch.last_card["facts"][0]["v"]).ends_with(", you"), "and it carries the motion", "%d to %d, for: %s" % [o["ayes"], o["nays"], ch.last_card["facts"][0]["v"]])
 	# a Councillor, without the chair
 	var keys := (TownElection.doc()["people"] as Dictionary).keys()
 	_fl().set_town_chair(home, {"id": TownElection.CHAIR_ID, "name": "Orin Hartley", "role": "councillor", "traits": (TownElection.doc()["people"][keys[0]] as Dictionary)["traits"], "pledge": WATCH})
@@ -291,8 +298,7 @@ func _bonus() -> void:
 	var mid := _put(WATCH)
 	_minds(WATCH, [20.0, -8.0, -12.0, -16.0, -30.0])
 	for m: Array in [[0, 1], [1, 5]]:
-		var rep: Dictionary = (_fl()._slots[m[0]]["factions"] as Dictionary)[_fid()]
-		rep["rank_index"] = m[1]
+		_rank(m[0], m[1])
 	var one := _c().would_win(0, mid, "aye")
 	var two := _c().would_win(1, mid, "aye")
 	var a0 := int(_c().standing_vote(_fid(), mid)["ayes"])
@@ -307,7 +313,7 @@ func _two_words() -> void:
 	var mid := _put(WATCH)
 	_minds(WATCH, [20.0, 20.0, 9.0, -10.0, -20.0])
 	for slot in 2:
-		((_fl()._slots[slot]["factions"] as Dictionary)[_fid()] as Dictionary)["rank_index"] = 0
+		_rank(slot, 0)
 	var r0 := _c().speak(0, mid, "nay")
 	var clean := not _c().has_spoken(1, mid)
 	var r1 := _c().speak(1, mid, "aye")
@@ -327,7 +333,7 @@ func _two_words() -> void:
 		ch.result(lv)
 		said.append(ch.last_text)
 	lv.local_slot = 0
-	_ok("CS5b", said[0] != said[1] and said.all(func(t: String) -> bool: return t.contains("\n")), "each hears what became of their own word", str(said).replace("\n", " / "))
+	_ok("CS5b", said[0] != said[1] and String(said[0]).ends_with(TownCouncilHall.W("counted_nobody")) and String(said[1]).contains(String(r1["won"][0])), "each hears what became of their own word", str(said).replace("\n", " / "))
 
 
 func _ten_o_clock() -> void:
