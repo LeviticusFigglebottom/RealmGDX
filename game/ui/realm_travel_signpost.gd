@@ -59,6 +59,7 @@ const REALM_ORDER: Array[String] = ["valley", "hamlet", "inn", "dungeon"]
 ## The hamlet's own name, the one field every player-visible label of the hamlet reads (travel post, waypost arms,
 ## place label, stations, notices, codex). The valley's town is Belorgard; the hamlet is a different place 3 leagues
 ## off. Save ids, the world id and the people key still use the Chronicle site's name (`hamlet_demo.settlement_name`).
+## (Five lines of ui/strings/en_ui.json say the name too: rename it there as well; test_hamlet_place_name compares.)
 const HAMLET_PLACE_NAME := "Halungard"  # l10n: ok (the name of a place, the same in every tongue)
 const HAMLET_TITLE := HAMLET_PLACE_NAME + " Hamlet"  # l10n: ok (the name of a place)
 const REALM_BIT_INDEX := {
@@ -88,7 +89,7 @@ const REALM_CATALOG: Array[Dictionary] = [
 		"title": HAMLET_TITLE,
 		"short_title": HAMLET_PLACE_NAME,
 		"depart_label": "travel.depart_for_hamlet",
-		"location_line": HAMLET_PLACE_NAME + "travel.uplands_valley_road_timber",
+		"location_line": "travel.uplands_valley_road_timber",
 		"register_badge": "travel.village",
 		"skin_id": "hearthfolk",
 		"badge_bg_light": "#2d593b",

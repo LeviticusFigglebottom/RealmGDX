@@ -49,6 +49,8 @@ func _screen(tag: String, page: Node) -> void:
 		_ok(false, "%s is open" % tag)
 		return
 	var plain := _audit.plain_texts(page, tag)
+	var bare := _audit.scan_tree(page, tag)
+	_ok(bare.is_empty(), "%s: no key is shown as it stands (%s)" % [tag, LeakAudit.summary(bare)])
 	var said := 0
 	for row: Array in _audit.shown_texts(page):
 		said += 1 if String(row[1]).contains("[!!") else 0
@@ -100,6 +102,8 @@ func _planted() -> void:
 	box.add_child(b)
 	var got := _audit.plain_texts(box, "plant")
 	_ok(got.size() == 1 and String(got[0]["text"]) == b.text, "PS3 planted: a line written in code is named (%s)" % str(got))
+	b.text = "3 x menu.back, twice"
+	_ok(_audit.scan_tree(box, "plant").size() == 1, "PS3 planted: a key drawn inside a line is named")
 	box.queue_free()
 	var rows: Array = ScreenWords.said([{"id": "low road", "word": "menu.back", "n": 3}])
 	_ok(ScreenWords.put("{a} of {b}, {a}", [1, "x"]) == "1 of x, 1" and ScreenWords.put("%d left", [2]) == "2 left"

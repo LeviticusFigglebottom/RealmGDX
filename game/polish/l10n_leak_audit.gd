@@ -8,12 +8,14 @@ extends RefCounted
 ## A finding is one of:
 ##   missing   the text holds the dev-mode sentinel "[missing:"
 ##   raw_key   the whole text (or one line of it) is a dotted key whose first part is a namespace of en_ui.json
-##             ("panel.", "directive.", "ledger." ...): the release build's fallback for a missing key
+##             ("panel.", "directive.", "ledger." ...): the release build's fallback for a missing key; or a word
+##             of the text is a key the table has (a list of keys drawn without being asked of the table)
 ## Pure reads: nothing is changed. No theme words, no player singletons.
 
 const MISSING_MARK := "[missing:"
 const _RAW_KEY_RE := "^[a-z][a-z0-9_]*(\\.[a-z0-9_:\\-]+)+$"
 
+var known: Dictionary = {}          # every key of the table -> true
 var namespaces: Dictionary = {}     # first key segment -> true (from the string table)
 var _re: RegEx = null
 
@@ -30,6 +32,7 @@ func _init(strings_or_keys: Variant = null) -> void:
 		var k := String(k_v)
 		if k.find(".") > 0:
 			namespaces[k.get_slice(".", 0)] = true
+			known[k] = true
 
 
 ## Findings for one piece of player-visible text.
@@ -43,6 +46,10 @@ func scan_text(text: String, where: String) -> Array[Dictionary]:
 	for line: String in text.split("\n"):
 		var s := line.strip_edges()
 		if s == "" or _re.search(s) == null:
+			for word: String in s.split(" ", false):
+				if known.has(word.trim_suffix(",").trim_suffix(":").trim_suffix(".")):
+					out.append({"kind": "raw_key", "where": where, "text": s.substr(0, 120)})
+					break
 			continue
 		if namespaces.has(s.get_slice(".", 0)):
 			out.append({"kind": "raw_key", "where": where, "text": s.substr(0, 120)})

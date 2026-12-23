@@ -115,7 +115,7 @@ const CONTRACT_TEMPLATES: Array[Dictionary] = [
 		"title": "hamlet.activity_stations.timber_wolf_bounty_along_the",
 		"kind": "bounty",
 		"reward_silver": 28,
-		"objective": ("hamlet.activity_stations.drive_back_the_grey_pack" + RealmTravelSignpost.HAMLET_PLACE_NAME + "hamlet.activity_stations.s_north_pasture_and_bring"),
+		"objective": "hamlet.activity_stations.drive_back_the_grey_pack",
 		"cause": "hamlet.activity_stations.sheep_losses_on_the_upland",
 	},
 	{

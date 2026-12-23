@@ -439,7 +439,7 @@ func _rebuild_goods_rows() -> void:
 						cause_s = String(FormatLib.parse_event_line(String(why_arr[0])).get("body", ""))
 				raw_goods.append({
 					"id": gid,
-					"label": String(GOOD_LABELS.get(gid, gid.replace("_", " ").capitalize())),
+					"label": ScreenWords.w(GOOD_LABELS.get(gid, gid.replace("_", " ").capitalize())),
 					"base_cp": maxi(2, int(round(base_p * 10.0))),
 					"price_cp": maxi(2, int(round(live_p * 10.0))),
 					"index_ratio": ratio,
@@ -464,7 +464,7 @@ func _rebuild_goods_rows() -> void:
 			notice_idx += 1
 		_goods_rows.append({
 			"id": gid,
-			"label": String(rg.get("label", GOOD_LABELS.get(gid, gid.replace("_", " ").capitalize()))),
+			"label": String(rg.get("label", ScreenWords.w(GOOD_LABELS.get(gid, gid.replace("_", " ").capitalize())))),
 			"base_cp": base_cp,
 			"price_cp": price_cp,
 			"index_ratio": round(ratio * 100.0) / 100.0,
@@ -535,7 +535,7 @@ func _rebuild_sell_entries() -> void:
 			"stack_key": String(ck),
 			"kind": "commodity",
 			"commodity_id": cid,
-			"label": String(GOOD_LABELS.get(cid, cid.replace("_", " ").capitalize())),
+			"label": ScreenWords.w(GOOD_LABELS.get(cid, cid.replace("_", " ").capitalize())),
 			"count": cnt,
 			"sell_price_cp": sell_p,
 			"stolen": false,

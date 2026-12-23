@@ -62,7 +62,7 @@ const EVENT_ORDER: Array[String] = [
 
 const EVENT_DEFS := {
 	"village_crier": {
-		"title": (RealmTravelSignpost.HAMLET_PLACE_NAME + "hamlet.living_events.s_crier"),
+		"title": "hamlet.living_events.s_crier",
 		"short_label": "hamlet.living_events.town_crier",
 		"prompt_verb": "hamlet.living_events.hear_proclamation_fair_news",
 		"subtitle": "hamlet.living_events.a_bell_a_box_for_the_poor_and",
@@ -73,7 +73,7 @@ const EVENT_DEFS := {
 		],
 	},
 	"archery_butts": {
-		"title": (RealmTravelSignpost.HAMLET_PLACE_NAME + "hamlet.living_events.butts"),
+		"title": "hamlet.living_events.butts",
 		"short_label": "hamlet.living_events.archery_butts",
 		"prompt_verb": "hamlet.living_events.shoot_at_the_fair_butts",
 		"subtitle": "hamlet.living_events.three_arrows_one_straw_target",
@@ -95,7 +95,7 @@ const WIND_PROFILES: Array[Dictionary] = [
 ]
 
 const GOODWILL_TIERS: Array[Dictionary] = [
-	{"min_pts": 90, "title": ("hamlet.living_events.patron_of" + RealmTravelSignpost.HAMLET_PLACE_NAME)},
+	{"min_pts": 90, "title": "hamlet.living_events.patron_of"},
 	{"min_pts": 45, "title": "hamlet.living_events.hearthfolk_benefactor"},
 	{"min_pts": 15, "title": "hamlet.living_events.friend_of_the_green"},
 	{"min_pts": 0,  "title": "hamlet.living_events.passing_wayfarer"},

@@ -61,7 +61,7 @@ static func build_live_report(session: ValleySession, player_slot: int = 0, scan
 		var tick := int(d.get("tick", 0))
 		deeds.append({
 			"deed": kind,
-			"line": String(DEED_LINES.get(kind, kind.replace("_", " ").capitalize())),
+			"line": ScreenWords.w(DEED_LINES.get(kind, kind.replace("_", " ").capitalize())),
 			"place_name": String(names.get(int(d.get("settlement_id", 0)), session.settlement_name(int(d.get("settlement_id", 0))))),
 			"tick": tick,
 			"date": _ChronicleFormat.format_date_short(tick),

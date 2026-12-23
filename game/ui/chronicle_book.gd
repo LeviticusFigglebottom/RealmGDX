@@ -171,7 +171,7 @@ static func build_book_data(chronicle: Object, settlement_id: int, player_slot: 
 			goods_rows.append({
 				"index": int(g.get("index", 0)),
 				"theme_id": tid,
-				"label": String(GOOD_LABELS.get(tid, tid.capitalize())),
+				"label": ScreenWords.w(GOOD_LABELS.get(tid, tid.capitalize())),
 				"core_token": String(g.get("core_token", "")),
 				"base": float(g.get("base", 1.0)),
 				"price": float(g.get("price", 1.0)),
@@ -906,7 +906,7 @@ static func _format_top_traits(traits: PackedInt32Array) -> String:
 		var v := int(traits[i])
 		pairs.append({
 			"abs": absi(v),
-			"label": "%s (%+d)" % [TRAIT_POS[i] if v >= 0 else TRAIT_NEG[i], v],
+			"label": "%s (%+d)" % [ScreenWords.w(TRAIT_POS[i] if v >= 0 else TRAIT_NEG[i]), v],
 		})
 	pairs.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["abs"]) > int(b["abs"]))
 	var out: Array[String] = []

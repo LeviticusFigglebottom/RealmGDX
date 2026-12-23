@@ -387,13 +387,13 @@ func refresh() -> void:
 				})
 			_cached_skills.append({
 				"family": fam,
-				"label": String(FAMILY_LABELS.get(fam, fam.capitalize())),
+				"label": ScreenWords.w(FAMILY_LABELS.get(fam, fam.capitalize())),
 				"level": int(sk.get("level", 0)),
 				"xp": int(sk.get("xp", 0)),
 				"xp_in_level": int(sk.get("xp_in_level", 0)),
 				"xp_to_next": int(sk.get("xp_to_next", 20)),
 				"rank_tier": String(sk.get("rank_tier", "novice")),
-				"tier_badge": String(TIER_BADGES.get(String(sk.get("rank_tier", "novice")), ScreenWords.w("screen.character.tier_novice"))),
+				"tier_badge": ScreenWords.w(TIER_BADGES.get(String(sk.get("rank_tier", "novice")), "screen.character.tier_novice")),
 				"unlocked_perks": unlocked_arr.duplicate(),
 				"perks": perk_rows,
 				"live_uses": int(sk.get("live_uses", 0)),

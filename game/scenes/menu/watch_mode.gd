@@ -157,7 +157,7 @@ func render_map_snapshot(override_mode := -1) -> Dictionary:
 		"ok": true,
 		"error": "",
 		"mode": use_mode,
-		"label": String(MAP_MODE_LABELS[use_mode]),
+		"label": ScreenWords.w(MAP_MODE_LABELS[use_mode]),
 		"width": img.get_width(),
 		"height": img.get_height(),
 		"image": img,

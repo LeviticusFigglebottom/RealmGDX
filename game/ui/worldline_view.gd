@@ -259,7 +259,7 @@ static func run_scenario(params: Dictionary) -> Dictionary:
 			"settlement_name": focus_name,
 			"caravan_id": target_caravan_id,
 			"deed": deed_name,
-			"deed_label": String(DEED_LABELS.get(deed_name, deed_name)),
+			"deed_label": ScreenWords.w(DEED_LABELS.get(deed_name, deed_name)),
 			"forward_days": forward_days,
 			"player_slot": player_slot,
 		},
@@ -331,7 +331,7 @@ static func _diff_price_board(pb_ctl: Dictionary, pb_plr: Dictionary) -> Array[D
 		out.append({
 			"good_index": i,
 			"theme_id": tid,
-			"label": String(GOOD_LABELS.get(tid, tid.capitalize())),
+			"label": ScreenWords.w(GOOD_LABELS.get(tid, tid.capitalize())),
 			"core_token": String(p.get("core_token", "")),
 			"base": float(p.get("base", 1.0)),
 			"control_price": cp,
