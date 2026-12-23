@@ -32,3 +32,6 @@ One line a choice. "PT" is the playtest line, "cloud" the cloud tree. Chronicle:
   (Linux headless). Every check of the game itself is green on both. The bound is left as it was.
 - `test_ai_round_three` R3-PERF-02 (the AI director's tick, p95 at most 4 ms): 4.4 ms here with four games running. Z measured 6.0 to 7.1 ms on both lines alone (STATUS_Z, 22:32 UTC); the
   Windows number decides.
+- `test_ws8_dungeon_occupants` W3 (the giant spider spins its web at its quarry: 0 cells): red on `trial-s4b` 1a96e6f7 by itself too. PT changed the barrow's spiders (they come down one after the
+  other, abf0a0a5); whether the web is lost to the player or only to this test is for the dungeons lane.
+- `test_site_puzzles` T1 (its own 90 s limit): 113 s with four games running; every puzzle check green.
