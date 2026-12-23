@@ -2612,6 +2612,11 @@
    ]
   },
   {
+   "id": "themes.structures.country_bridge",
+   "match": "themes/*/structures/country_bridge.json",
+   "collections": []
+  },
+  {
    "id": "themes.structures.furnish_archetypes",
    "match": "themes/*/structures/furnish_archetypes.json",
    "collections": []
@@ -3038,6 +3043,11 @@
   {
    "id": "themes.dungeons.handmade",
    "match": "themes/*/dungeons/handmade/*.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dungeons.hollowbone",
+   "match": "themes/*/dungeons/hollowbone.json",
    "collections": []
   },
   {

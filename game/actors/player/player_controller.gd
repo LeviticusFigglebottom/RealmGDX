@@ -64,7 +64,8 @@ const TP_PROBE_MASK := 1         # world collision only; actors never move the c
 const TP_PULL_MARGIN := 0.05
 const TP_MIN_BOOM := 0.30
 const TP_RECOVER_DELAY := 0.25   # seconds the path must stay clear before the boom lets out again
-const TP_HEAD_HIDE_BOOM := 0.90  # boom shorter than this: hide the hero's head and torso
+const TP_HEAD_HIDE_BOOM := 0.90  # boom shorter than this: hide the hero's head and torso ...
+const TP_HEAD_SHOW_BOOM := 1.05  # ... until it is longer than this: at one mark he came and went
 const TP_NEAR := 0.05
 const FP_NEAR := 0.03
 const TP_NEAR_GUARD := 0.12      # a sphere this big at the lens must be clear of world collision
@@ -441,6 +442,10 @@ func _send(op: StringName, args := {}) -> void:
 
 
 ## State ops (move / look / block / crouch) are sent only when their value changes.
+var _guard_asked := false            # the block button is down (as the actor was told)
+var _was_free := true
+
+
 func _state(op: StringName, args: Dictionary) -> void:
 	if _sent.get(op, null) == args:
 		return
@@ -1175,8 +1180,16 @@ func poll(dt: float) -> void:
 	for c: Array in combat.poll(dt, eff_attack, block_active):
 		if c[0] == &"block":
 			_state(&"block", c[1])
+			_guard_asked = bool((c[1] as Dictionary).get("on", false))
 		else:
 			_send(c[0], c[1])
+	# The button is still down and his hands are free again (a blow, a roll or a stagger is over): the guard comes up by
+	# itself. Asked for once each time he comes free, so a guard that is refused (in the saddle, without a board) is not begged for.
+	var free := actor.fsm.state == ActionFSM.State.IDLE
+	if free and not _was_free and _guard_asked and not eff_attack:
+		_sent.erase(&"block")
+		_state(&"block", {"on": true, "dir": combat.guard_dir(), "kept": true})
+	_was_free = free
 	# Facing: 1st person always looks where the camera looks; 3rd person turns toward travel, but squares
 	# up to the camera's view while fighting.
 	var f := actor.fsm
@@ -1860,7 +1873,7 @@ func update_camera(dt: float = -1.0) -> void:
 
 	# A boom this short would fill the frame with the back of the hero's head: hide head, chest and arms, and the view
 	# is his own. The lens comes in along its arm at shoulder height; it never climbs for lack of room.
-	var hide_at := TP_HEAD_HIDE_BOOM
+	var hide_at := TP_HEAD_SHOW_BOOM if _tp_head_hidden else TP_HEAD_HIDE_BOOM
 	if inside:      # a helmet a metre from the lens is a fifth of the frame: his own view from a little further out, and no flicker
 		hide_at = INTERIOR_OWN_VIEW_OFF_M if _tp_head_hidden else INTERIOR_OWN_VIEW_M
 	var hide_head := boom < hide_at * body_scale

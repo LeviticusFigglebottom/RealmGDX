@@ -22,7 +22,7 @@ const ZF := preload("res://tests/z/test_z_belorgard_fit.gd")
 
 ## The bands where the old uses acted with no words: {act: [from m, to m]} from the use's point (flat).
 const SILENT_BANDS := {"rest": [3.6, 7.6], "barrow": [3.6, 5.6], "forge": [6.6, 6.95]}
-const WORDS := {"rest": "Rest at the tavern", "forge": "Work at the smithy", "barrow": "Descend into"}
+const WORDS := {"rest": "Rest at the tavern", "forge": "Work at the smithy", "barrow": "Go down into"}
 
 var checks := 0
 var fails := 0
@@ -110,7 +110,7 @@ func _use_points() -> Dictionary:
 	var w := v.world
 	var rest := FlagonDoor.of(v).rest_point(w.world_pos(Vector3(w.anchors.tavern_door)))
 	var forge: Vector3 = w.smithy_pos if w.smithy_pos != Vector3.ZERO else w.world_pos(Vector3(w.anchors.smithy_yard))
-	return {"rest": rest, "barrow": w.world_pos(Vector3(w.anchors.dungeon_portal)), "forge": forge}
+	return {"rest": rest, "barrow": w.world_pos(Vector3(w.anchors.barrow_mouth)), "forge": forge}
 
 
 ## Spots in `act`'s old silent band where nothing is picked, no words would show and no system reading the key

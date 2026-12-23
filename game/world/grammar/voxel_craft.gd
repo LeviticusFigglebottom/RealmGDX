@@ -37,6 +37,7 @@ class Pen:
 	var cx: int
 	var cz: int
 	var gy := 8                 # ground level inside the volume (first air voxel); below it is footing
+	var foot := -1              # how deep the footing goes (-1: all the way down)
 	var lights: Array = []
 	var poles: Array = []               # [group, from, to, radius, radius]: pole()
 	var flames: Array = []              # {pos, size}: an open fire (VoxelOverworld._build_fires)
@@ -143,12 +144,13 @@ class Pen:
 		poles.append([group, a, b, ra, rb])
 
 	## Footing: extend whatever stands on the ground plane down into the terrain, so nothing floats on a step.
+	## With `foot` set (a pen that has its own things below the ground) it goes that deep, and only under what has none.
 	func footing() -> void:
 		for z in size.z:
 			for x in size.x:
 				var id0 := vol.get_voxel(x, gy, z)
-				if id0 != 0:
-					vol.fill_column(x, z, 0, gy - 1, id0)
+				if id0 != 0 and (foot < 0 or vol.get_voxel(x, gy - 1, z) == 0):
+					vol.fill_column(x, z, 0 if foot < 0 else gy - foot, gy - 1, id0)
 
 	func light(x: int, y: int, z: int, col: Color, energy := 1.6, rng := 6.0) -> void:
 		lights.append({"pos": Vector3(float(x) + 0.5, float(y) + 0.5, float(z) + 0.5) * (1.0 / 16.0), "color": col, "energy": energy, "range": rng})
@@ -197,6 +199,16 @@ static func mesh_of(vol: VoxelVolume, from: Vector2i, to: Vector2i, scale: float
 	if merged_on():
 		return vol.call(&"build_mesh_merged", from, to, scale, offset)
 	return vol.build_mesh(from, to, scale, offset)
+
+
+## Whoever merges the prefab's surfaces with others itself (RegionSites) wants the arrays, not a mesh to read back from the card.
+var surfaces_only := false
+
+
+func _drawn(vol: VoxelVolume, to: Vector2i, offset: Vector3) -> Dictionary:
+	if surfaces_only and vol.has_method(&"mesh_surfaces"):
+		return {"surfaces": vol.call(&"mesh_surfaces", Vector2i.ZERO, to, S, offset, merged_on())}
+	return {"mesh": mesh_of(vol, Vector2i.ZERO, to, S, offset)}
 
 
 ## VoxelVolume.build_mesh / build_collision take their offset in voxels (it is scaled with the mesh); `off` here
@@ -406,6 +418,11 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 			for px in lot.x + 4:
 				if vol.get_column_top(px, pz) <= gy + 1:
 					vol.fill_box(Vector3i(px, 0, pz), Vector3i(px, gy + 1, pz), 0)
+				elif String(ctx.get("variant", "")) != "":
+					# A town's wall or gate: the builder's turf stays neither under an eave (it lay round the gateposts as a green
+					# slab) nor at a post's foot, which goes into the ground in its own stuff. Belorgard's pieces pass no variant.
+					var foot := vol.get_voxel(px, gy, pz)
+					vol.fill_box(Vector3i(px, gy - 2, pz), Vector3i(px, gy - 1, pz), foot)
 		var meta := {"m": 1, "m5": m5, "lot": [lot.x, lot.y, lot.z], "gy": gy, "lights": []}
 		for op: Variant in res.get("ops_placed", []):
 			if op is Dictionary and String((op as Dictionary).get("op", "")) == "waterwheel":
@@ -464,6 +481,15 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 			var at: Vector3i = d["at"]
 			meta2["front_door"] = [at.x, at.y, at.z, int(d.get("w", 12)), int(d.get("h", 32))]
 			break
+	if cctx.has("wealth"):
+		# What a check of its rooms needs (HouseRoom): where the hearth, the stairs and the beds of the ground floor are used from.
+		var uses: Array = []
+		for u: Dictionary in (pf.c as CottageBuilder).anchors.get(&"uses", []):
+			var on: StringName = u.floor
+			var what: StringName = u.kind
+			if on == &"g" and (what == &"hearth" or what == &"stair_foot" or String(what).begins_with("bed")):
+				uses.append([String(u.kind), (u.at as Array).map(func(q: Vector2i) -> Array: return [q.x, q.y])])
+		meta2["uses"] = uses
 	return {"vol": pf.vol, "meta": meta2}
 
 
@@ -493,8 +519,8 @@ func finish_structure(g: Dictionary) -> Dictionary:
 				"color": Color(float(l[3]), float(l[4]), float(l[5]), float(l[6])), "energy": 1.5, "range": 6.0})
 		var scol: PackedVector3Array = vol.build_collision(Vector2i(0, 0), Vector2i(lot.x + 4, lot.z + 4), S, off / S)
 		solid_slices(vol, off, scol)
-		out.merge({"mesh": mesh_of(vol, Vector2i(0, 0), Vector2i(lot.x + 4, lot.z + 4), S, off / S),
-			"col": scol,
+		out.merge(_drawn(vol, Vector2i(lot.x + 4, lot.z + 4), off / S))
+		out.merge({"col": scol,
 			"size": Vector3(lot) * S, "lights": lights, "hooks": [], "top": _chimney_top(vol, off)})
 		if meta.has("door"):
 			out["door"] = Vector3(_v3i(meta["door"])) * S + off
@@ -508,10 +534,10 @@ func finish_structure(g: Dictionary) -> Dictionary:
 	var off2 := Vector3(-float(lo2.x + hi2.x + 1) * 0.5, -float(y0), -float(lo2.z + hi2.z + 1) * 0.5) * S
 	var ccol: PackedVector3Array = vol.build_collision(Vector2i(0, 0), Vector2i(sz.x, sz.z), S, off2 / S)
 	solid_slices(vol, off2, ccol)
-	var out2 := {"mesh": mesh_of(vol, Vector2i(0, 0), Vector2i(sz.x, sz.z), S, off2 / S),
-		"col": ccol,
+	var out2 := _drawn(vol, Vector2i(sz.x, sz.z), off2 / S)
+	out2.merge({"col": ccol,
 		"size": Vector3(hi2 - lo2 + Vector3i.ONE) * S, "lights": [{"pos": Vector3(0.0, 1.4, 0.0), "color": Color(1.0, 0.70, 0.38), "energy": 1.4, "range": 6.5}],
-		"hooks": [], "top": _chimney_top(vol, off2)}
+		"hooks": [], "top": _chimney_top(vol, off2)})
 	if meta.has("front_door"):
 		var fd: Array = meta["front_door"]
 		# Prefab space: the doorway's centre line on the sill, at the outer face of the front wall plane.
@@ -536,10 +562,14 @@ func coarse_arrays(g: Dictionary, half: VoxelVolume) -> Array:
 		var hi2 := _v3i(meta["hi"])
 		off = Vector3(-float(lo2.x + hi2.x + 1) * 0.5, -float(int(meta["y0"])), -float(lo2.z + hi2.z + 1) * 0.5) * S
 	var hs := half.get_size()
-	var m := mesh_of(half, Vector2i.ZERO, Vector2i(hs.x, hs.z), S * 2.0, off / (S * 2.0))
 	var bt := Kit.Batch.new()
-	if is_instance_valid(m):
-		bt.add_mesh(m, Transform3D.IDENTITY)
+	if half.has_method(&"mesh_surfaces"):
+		for hf: Array in half.call(&"mesh_surfaces", Vector2i.ZERO, Vector2i(hs.x, hs.z), S * 2.0, off / (S * 2.0), merged_on()):
+			bt.add_arrays(hf[0] as Array, Transform3D.IDENTITY, bool(hf[1]))
+	else:
+		var m := mesh_of(half, Vector2i.ZERO, Vector2i(hs.x, hs.z), S * 2.0, off / (S * 2.0))
+		if is_instance_valid(m):
+			bt.add_mesh(m, Transform3D.IDENTITY)
 	var out: Array = [null, null]
 	for sf: Array in RegionPager.batch_surfaces(bt, null, null):
 		out[1 if bool(sf[2]) else 0] = sf[0]
@@ -1153,8 +1183,8 @@ func _falls_rock(sd: int) -> Dictionary:
 		for y in int(b[2]):
 			var t := float(y) / float(b[2])
 			var rr: float = float(b[3]) * pow(1.0 - t * t * t, 0.5) + 0.5 * sin(float(y) * 0.45 + float(b[0]))
-			# Dark where the water keeps it wet, moss on the crown.
-			p.drum(&"dark" if t < 0.3 else (&"dstone" if t < 0.85 else &"stone"), int(b[0]) + int(t * 2.0), int(b[1]), y, y, maxf(rr, 1.5))
+			# Dark stone, moss on the crown. (A black foot read as a hollow under the boulder wherever it stood dry.)
+			p.drum(&"dstone" if t < 0.85 else &"stone", int(b[0]) + int(t * 2.0), int(b[1]), y, y, maxf(rr, 1.5))
 		p.drum(&"moss", int(b[0]) + 2, int(b[1]), int(b[2]) - 1, int(b[2]) - 1, float(b[3]) * 0.45)
 	return _finish(p)
 
@@ -1528,7 +1558,11 @@ func _bench(sd: int) -> Dictionary:
 	p.box(&"oak", -14, 0, -3, -12, 7, 3)
 	p.box(&"oak", 12, 0, -3, 14, 7, 3)
 	p.slab(&"plank", -16, 8, -4, 16, 9, 4, 1)
-	p.slab(&"plank", -16, 10, -4, 16, 16, -4, 3)
+	# The back: two rails on three uprights with air between them, so it is a bench from behind too and not a board.
+	p.slab(&"plank", -16, 11, -4, 16, 13, -4, 3)
+	p.slab(&"plank", -16, 15, -4, 16, 16, -4, 2)
+	for ux: int in [-15, -1, 14]:
+		p.box(&"oak", ux, 8, -5, ux + 1, 17, -5)
 	p.hook("sit", 0, 6)
 	return _finish(p)
 
@@ -1685,7 +1719,11 @@ func _flower_tubs(sd: int) -> Dictionary:
 	p.box(&"oak", -14, 0, -3, -12, 7, 3)
 	p.box(&"oak", 12, 0, -3, 14, 7, 3)
 	p.slab(&"plank", -16, 8, -4, 16, 9, 4, 1)
-	p.slab(&"plank", -16, 10, -4, 16, 16, -4, 3)
+	# The back: two rails on three uprights with air between them, so it is a bench from behind too and not a board.
+	p.slab(&"plank", -16, 11, -4, 16, 13, -4, 3)
+	p.slab(&"plank", -16, 15, -4, 16, 16, -4, 2)
+	for ux: int in [-15, -1, 14]:
+		p.box(&"oak", ux, 8, -5, ux + 1, 17, -5)
 	p.hook("sit", 0, 6)
 	return _finish(p)
 
@@ -2078,19 +2116,27 @@ func _quarry_crane(sd: int) -> Dictionary:
 	return _finish(p)
 
 
-## The Sunken Barrow's mouth: a long grassed mound with a stone portal in its end, a slab-lined passage going back
-## into the dark, uprights stepping down on both sides of a forecourt, two fire bowls, candles left along the
-## passage and a dead thorn on the crown. The front is +Z.
+## The stair in the barrow's mouth: BARROW_STEPS steps of 4 voxels down and 8 back, the first edge at z -4.
+const BARROW_STEPS := 8
+const BARROW_DEEP := 40
+const BOWL_LIGHT := Color(1.0, 0.58, 0.22)     # the barrow's fire bowls and its first torch
+
+
+## A barrow's mouth: a long grassed mound with a stone portal in its end, a slab-lined passage going back to a low
+## inner door and a stair down behind it, a torch burning at its foot, uprights stepping down on both sides of a
+## forecourt, two fire bowls, candles left along the passage and a dead thorn on the crown. The front is +Z. The stair
+## shows where the ground under it is cut to its steps (ValleySitePlan does for Belorgard's); elsewhere it is in the earth.
 func _barrow_arch(sd: int) -> Dictionary:
-	var p := Pen.new(pal, 192, 150, 208, sd)
+	var p := Pen.new(pal, 192, 150 + BARROW_DEEP, 208, sd)
+	p.gy += BARROW_DEEP
+	p.foot = 8
 	_barrow_mound(p)
-	# The passage: cleared through the earth, lined and roofed with slabs, black at the back.
-	p.clear(-32, 0, -30, 32, 87, 80)
-	p.fill(p.one(&"dark", 0), -33, 0, -36, 33, 84, -31)
-	p.fill(p.one(&"dstone", 1), -32, 77, -30, 31, 87, 62)
-	for k in 3:
-		for side: int in [-1, 1]:
-			_orthostat(p, side * 33, -23 + k * 14, 6, 6, 76, k + side + 3)
+	# The passage: cleared through the earth, lined and roofed with slabs.
+	p.clear(-32, 0, -3, 32, 87, 80)
+	p.fill(p.one(&"dstone", 1), -32, 77, -3, 31, 87, 62)
+	_barrow_stair(p)
+	for side: int in [-1, 1]:
+		_orthostat(p, side * 33, 9, 6, 6, 76, side + 5)
 	# The portal: two great uprights, the capstone across them, and a second slab let into the earth above.
 	for side: int in [-1, 1]:
 		_orthostat(p, side * 40, 38, 13, 27, 87, side + 1)
@@ -2127,18 +2173,63 @@ func _barrow_arch(sd: int) -> Dictionary:
 		p.drum(&"iron", fx, 92, 16, 17, 6.0)
 		p.drum(&"ember", fx, 92, 18, 18, 4.5)
 		p.flame(fx + 0.5, 19.0, 92.5, 2.3)
-		p.light(p.cx + fx, 26 + p.gy, p.cz + 92, Color(1.0, 0.58, 0.22), 1.5, 8.5)
-		for c: Array in [[23, 30, 5], [20, 33, 3], [23, 8, 4], [22, -14, 6], [19, -11, 3]]:
+		p.light(p.cx + fx, 26 + p.gy, p.cz + 92, BOWL_LIGHT, 1.5, 8.5)
+		for c: Array in [[23, 30, 5], [20, 33, 3], [23, 19, 4], [22, 10, 6], [19, 8, 3]]:
 			var cx2 := side * int(c[0]) + (2 if side < 0 else 0)
 			p.fill(p.one(&"straw", 0), cx2, 0, c[1], cx2 + 1, int(c[2]) - 1, int(c[1]) + 1)
 			p.flame(cx2 + 1.0, float(c[2]), float(c[1]) + 1.0, 0.36)
-	p.light(p.cx, 14 + p.gy, p.cz, Color(1.0, 0.66, 0.34), 0.9, 4.0)
+	p.light(p.cx, 14 + p.gy, p.cz + 14, Color(1.0, 0.66, 0.34), 0.9, 4.0)
 	# A dead thorn on the crown.
 	p.beam(&"deadwood", Vector3(-22, 88, -34), Vector3(-17, 116, -30), 4)
 	for b: Array in [[-17, 114, -30, -34, 134, -26, 3], [-17, 116, -30, -4, 138, -36, 3], [-28, 127, -28, -46, 132, -20, 2], [-10, 128, -33, 12, 132, -28, 2], [-34, 134, -26, -36, 146, -34, 2],
 			[-4, 138, -36, -12, 147, -30, 2], [2, 130, -30, 14, 142, -26, 2], [-40, 130, -22, -52, 142, -18, 2]]:
 		p.beam(&"deadwood", Vector3(b[0], b[1], b[2]), Vector3(b[3], b[4], b[5]), b[6])
 	return _finish(p)
+
+
+## The barrow's inner door and the stair behind it: a low lintel, eight steps between dressed walls under slabs that go
+## down with them, and at the foot a way on into the dark with a torch beside it.
+func _barrow_stair(p: Pen) -> void:
+	var last := BARROW_STEPS - 1
+	var foot := -4 * BARROW_STEPS
+	var back := -4 - 8 * BARROW_STEPS - 16                                     # the wall at the foot of it
+	p.fill(p.one(&"dstone", 0), -40, -8, -12, 39, 86, -4)                      # the mass it is cut in
+	for k in 13:
+		var i := mini(k, last)
+		p.fill(p.one(&"dstone", 0), -40, -4 * i - 8, -11 - 8 * k, 39, 52 - 4 * i, -4 - 8 * k)
+	for k in 10:                                                               # the way through, its roof going down with it
+		var f := -4 * (mini(k, last) + 1)
+		p.clear(-22, f, -11 - 8 * k, 21, f + 45, -4 - 8 * k)
+	for side: int in [-1, 1]:                                                  # its walls in courses
+		var x := -23 if side < 0 else 22
+		for c in 10:
+			var y := 36 - c * 8
+			for n in 6:
+				var z1 := -9 - n * 16 - (c & 1) * 8
+				var z0 := maxi(z1 - 14, back + 1)
+				if z0 < z1:
+					p.fill(p.one(&"stone", c * 3 + n * 5 + side), x, y + 1, z0, x, y + 7, z1)
+	for i in BARROW_STEPS:                                                     # the treads
+		var f := -4 * (i + 1)
+		var z1 := -4 - i * 8
+		var z0 := z1 - 7 if i < last else back + 1
+		p.fill(p.one(&"stone", i + 1), -22, f, z0, 21, f, z1)
+		p.fill(p.one(&"dstone", i), -22, f, z1, 21, f, z1)
+		p.fill(p.one(&"moss", i), -22, f, z0, -19 + (i & 1) * 2, f, z0 + 3)
+	# The inner door: two uprights and a lintel.
+	for side: int in [-1, 1]:
+		_orthostat(p, side * 28, -2, 6, 6, 46, side + 2)
+	p.fill(p.one(&"stone", 2), -40, 47, -9, 39, 60, 5)
+	p.fill(p.one(&"dstone", 2), -36, 61, -7, 37, 76, 3)
+	p.fill(p.one(&"moss", 1), -30, 61, 4, -12, 61, 5)
+	# The foot: the way on, black, and the first torch.
+	p.clear(-11, foot, back - 3, 10, foot + 33, back)
+	p.fill(p.one(&"dark", 0), -12, foot, back - 6, 11, foot + 34, back - 4)
+	p.fill(p.one(&"stone", 3), -15, foot + 34, back, 14, foot + 39, back + 2)
+	p.fill(p.one(&"dark", 1), 16, foot + 20, back + 1, 16, foot + 21, back + 3)
+	p.fill(p.one(&"plank", 1), 16, foot + 18, back + 3, 16, foot + 25, back + 3)
+	p.flame(16.5, float(foot + 26), float(back) + 3.5, 0.8)
+	p.light(p.cx + 14, foot + 27 + p.gy, p.cz + back + 9, BOWL_LIGHT, 2.4, 7.0)
 
 
 ## The barrow's earth: one long grassed back, highest over the chamber, in 2-voxel steps. Its greens are the
@@ -2206,6 +2297,14 @@ func _jetty(sd: int) -> Dictionary:
 		p.fill(p.one(&"oak", px), px, -56, pz, px + 2, top, pz + 2)
 		if top > 0:
 			p.fill(p.one(&"rope", 0), px - 1, 5, pz - 1, px + 3, 6, pz + 3)
+	# Fender posts under its edge down to the bed, too close for a man: under the deck a swimmer found no way out, and in plate he
+	# walked in along the bed.
+	for run: Array in [[-99, -43, -18, -43], [-99, 42, -18, 42], [-99, -43, -99, 42], [-18, -43, -18, -15], [-18, 14, -18, 42], [-15, -13, 98, -13], [-15, 12, 98, 12]]:
+		var n := maxi(absi(int(run[2]) - int(run[0])), absi(int(run[3]) - int(run[1]))) / 10
+		for k in n + 1:
+			var fx := int(run[0]) + (int(run[2]) - int(run[0])) * k / n
+			var fz := int(run[1]) + (int(run[3]) - int(run[1])) * k / n
+			p.fill(p.one(&"oak", (fx * 7 + fz * 3) & 3), fx, -56, fz, fx + 1, -5, fz + 1)
 	# Lantern post, net rack, fish barrel and baskets.
 	p.fill(p.one(&"oak", 1), -98, 0, 20, -97, 40, 21)
 	p.fill(p.one(&"oak", 1), -98, 39, 20, -92, 40, 21)
@@ -2283,17 +2382,31 @@ func _bridge(sd: int) -> Dictionary:
 			p.fill(sto[posmod((x + 300) / 16, sto.size())], x, yt + 14, int(zs[0]) - 1, x, yt + 15, int(zs[1]) + 1)
 	# Cutwaters: pointed stone prows on both faces of the two piers, capped below the springing.
 	for pc: int in [-75, 75]:
-		for d in 14:
-			var hw := 16 - d
-			p.fill(sto[posmod(d, sto.size())], pc - hw, -80, -51 - d, pc + hw - 1, -8 - d, -51 - d)
-			p.fill(sto[posmod(d + 1, sto.size())], pc - hw, -80, 50 + d, pc + hw - 1, -8 - d, 50 + d)
+		# Laid in courses of blocks half a metre long, each tier under a weathered coping: slices a finger thick stood here, a nest
+		# of plates at the waterline.
+		for tier: Array in [[0, 8, 14, -7], [8, 15, 7, -13]]:
+			for d in range(int(tier[0]), int(tier[1])):
+				var hw := int(tier[2])
+				var top := int(tier[3])
+				for y0 in range(-80, top + 1, 6):
+					var row := (y0 + 80) / 6
+					var x := -hw
+					while x < hw:
+						var blk := (x + 48 + (row & 1) * 4) / 8
+						var x1 := mini(x + 7 - (x + 48 + (row & 1) * 4) % 8, hw - 1)
+						var idv := int(sto[posmod(row, sto.size())]) if y0 + 6 > top else int(ash[posmod(blk * 5 + row * 3 + int(tier[2]), ash.size())])
+						p.fill(idv, pc + x, y0, -51 - d, pc + x1, mini(y0 + 5, top), -51 - d)
+						p.fill(idv, pc + x, y0, 50 + d, pc + x1, mini(y0 + 5, top), 50 + d)
+						x = x1 + 1
 	# Moss and damp at the waterline.
 	var moss: Array = pal.groups[&"moss"]
 	for k in 60:
 		var mx := -HALF + int(p.r(k) * float(HALF * 2 - 12))
 		var face := -50 if (k & 1) == 0 else 49
 		if p.vol.get_voxel(p.cx + mx, p.gy - 20, p.cz + face) != 0:
-			p.fill(moss[k % moss.size()], mx, -26 + int(p.r(k + 90) * 4.0), face, mx + 4 + int(p.r(k + 40) * 6.0), -19 + int(p.r(k + 70) * 5.0), face)
+			for i in 5 + int(p.r(k + 40) * 6.0):                # a ragged beard, not a plate
+				var h := int((1.0 - absf(float(i) - 4.0) / 7.0) * (3.0 + p.r(k + 70) * 5.0) + p.r(k * 13 + i) * 3.0)
+				p.fill(moss[(k + i) % moss.size()], mx + i, -27, face, mx + i, -27 + h, face)
 	var off := Vector3(-float(p.cx) - 0.5, -float(p.gy), -float(p.cz) - 0.5) * S
 	# Lanterns on iron posts at the quarter points of each parapet.
 	for lx: int in [-140, 139]:
@@ -2794,7 +2907,11 @@ func _smith_stock(sd: int) -> Dictionary:
 		p.fill(p.one(&"iron", k), -4 + k * 2, 1, -22, -4 + k * 2, 30, -22)
 	# Horseshoe board.
 	p.box(&"oak", 26, 0, -24, 27, 34, -23)
-	p.slab(&"plank", 20, 18, -22, 34, 32, -22, 3)
+	p.slab(&"plank", 20, 18, -22, 34, 32, -22, 5)
+	for jy: int in [22, 27]:                              # three boards, held by battens behind
+		p.fill(p.one(&"oak", 0), 20, jy, -22, 34, jy, -22)
+	for bx: int in [21, 32]:
+		p.box(&"oak", bx, 17, -23, bx + 1, 33, -23)
 	for k2 in 6:
 		var hx := 22 + (k2 % 3) * 4
 		var hy := 20 + (k2 / 3) * 6
