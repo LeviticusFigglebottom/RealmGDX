@@ -105,6 +105,7 @@ func _day(v: LivingValley) -> void:
 	await _shot(v, "the first speaks, over the hearers' shoulders", at + out * 6.5 - side * 1.6 + Vector3(0, 2.3, 0), at + Vector3(0, 0.9, 0))
 	await _shot(v, "the same from the other side", at + out * 4.6 - side * 6.0 + Vector3(0, 3.0, 0), look)
 	await _shot(v, "over the lord's shoulder", at - out * 3.4 + side * 1.4 + Vector3(0, 2.5, 0), at + out * 2.0 + Vector3(0, 0.9, 0))
+	v.player_ctrl.cam_yaw = atan2(out.x, out.z) + PI          # (the view stays where it was when a body is only set down)
 	await _shot(v, "as the player sees it")
 	v.toggle_camera_view()
 	await _shot(v, "in the player's own eye")

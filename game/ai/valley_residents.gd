@@ -1101,7 +1101,7 @@ func _pose_agent(a: Agent, dt: float, pts: Array, night: bool) -> void:
 	pose = NpcAssembler.apply_posture(pose, a.look, sitting, 7.0, a.rig.bearing_of(a.look))
 	var kind := a.pose_kind
 	if a.staged != null:
-		kind = &""
+		kind = &"guard_talk" if a.held_r == &"spear" else &""      # upright: hanging in the hand it lay level through the crowd
 	elif a.kept != &"":
 		kind = &"stocks" if a.kept == &"stocks" else &""
 	elif a.phase == PH_WALK:

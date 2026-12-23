@@ -153,6 +153,21 @@ func _check_deed_fallback(u: Object) -> void:
 	c.fact = Ctx.fact(s, mags, row, player, svc.grammar)
 	var none_react: String = svc.reaction(mags, s.event(ev_id), c)
 	u.check(none_react == "gossip", "8. unmapped None deed targeting npc triggers neutral 'gossip', never 'thank' (got '%s')" % none_react)
+	# 8e. What a bench decided is told as that, to the one it was decided on: the stocks are not the gaol, a pardon not a break-out
+	var told := {"court_acquit": [&"Free", ["cells", "gaol", "pardon", "freed"]], "court_pardon": [&"Free", ["cells", "gaol", "nothing in it"]],
+		"court_fine": [&"Accuse", ["accused", "blame", "finger"]], "court_stocks": [&"Imprison", ["gaol", "chains", "irons"]],
+		"court_gaol": [&"Imprison", ["stocks", "chains", "irons"]], "": [&"Imprison", ["bench", "stocks"]]}
+	for sub: String in told:
+		var kind: StringName = told[sub][0]
+		var role := E.R_VICTIM if kind == &"Imprison" else E.R_TARGET
+		var ev: int = s.emit_event(&"Deed", [[player, E.R_AGENT], [mags, role]], s.venue, E.FX_ONE, StringName(sub), [0, 0], [0, 0], E.E_DEED | E.E_WITNESSED, E.O_BUBBLE_DEED, E.deed_kind(kind))
+		s.add_info(mags, ev, 0, 255, 0, 0, 200)
+		c.fact = Ctx.fact(s, mags, s.info_row(mags, ev), player, svc.grammar)
+		var said := {}
+		for sd in 60:
+			said[String(svc.grammar.realise("deeds.what.%s" % kind, c, sd * 7919 + 3, {"transforms": false}))] = true
+		var wrong := said.keys().filter(func(l: String) -> bool: return l.strip_edges() == "" or (told[sub][1] as Array).any(func(w: String) -> bool: return w in l.to_lower()))
+		u.check(said.size() >= (4 if sub != "" else 2) and wrong.is_empty(), "8. a verdict '%s' is told as what it was, %d ways: %s" % [sub, said.size(), said.keys()[0]], wrong)
 
 
 func _check_first_person_helpful(u: Object) -> void:

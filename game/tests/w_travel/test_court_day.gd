@@ -81,6 +81,20 @@ func _drawn(r: ValleyResidents, a: ValleyResidents.Agent) -> bool:
 	return a.draws == was + 1
 
 
+## How far from upright the thing in their right hand is, by its longest side; 180 for an empty hand.
+static func _lean(a: ValleyResidents.Agent) -> float:
+	var it := a.rig.held(&"weapon_r") if a.rig != null else null
+	if it == null:
+		return 180.0
+	var box := AABB()
+	var from := it.global_transform.affine_inverse()
+	for m: Node in it.find_children("*", "MeshInstance3D", true, false) + ([it] if it is MeshInstance3D else []):
+		var b: AABB = from * (m as MeshInstance3D).global_transform * (m as MeshInstance3D).get_aabb()
+		box = b if box.size == Vector3.ZERO else box.merge(b)
+	var axis := it.global_basis * Basis.IDENTITY[box.get_longest_axis_index()]
+	return rad_to_deg(axis.normalized().angle_to(Vector3.UP if axis.y >= 0.0 else Vector3.DOWN))
+
+
 func _reload(v: LivingValley, forget := false) -> void:
 	var ad := ValleyCourt.adapter_of(v.session)
 	var enc := SaveGame.encode_json_payload(ad.save_shared_dict())
@@ -194,6 +208,13 @@ func _with_a_seat(v: LivingValley) -> void:
 	var one: ValleyResidents.Agent = day._agent(day._one("accused"))
 	var drawn := await _drawn(day.residents(), one)
 	_gate("D2", drawn and one.anim.sit == day._as.stand(one.staged_as).sit, "drawn, the accused takes the pose of the place", "%s as %s" % [one.key, one.staged_as])
+	var guard: ValleyResidents.Agent = day._agent(day._one("guard"))
+	drawn = await _drawn(day.residents(), guard)
+	var leans := _lean(guard)
+	if guard.rig != null:
+		guard.rig.set_pose(guard.anim.evaluate(DT))
+	_gate("D2", drawn and leans < 30.0, "the watch holds the spear upright before the bench", "%s, %s, %.0f degrees off" % [guard.key, guard.held_r, leans])
+	_gate("D2", _lean(guard) > 50.0, "planted, a spear hanging in the hand lies level", "%.0f degrees off" % _lean(guard))
 	_gate("D2", not day._as.seats.has(one.key), "planted, looked up by the name of the person instead of the place's, nobody is there")
 	_gate("D2", _stride > 0.05 and _stride < 0.35, "they came on their own feet", "longest way in a tenth of a second %.2f m (%s)" % [_stride, _who])
 	_reload(v)
