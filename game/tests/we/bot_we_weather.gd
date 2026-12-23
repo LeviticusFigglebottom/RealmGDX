@@ -6,8 +6,8 @@ extends SceneTree
 ##   WE_BOT=month  thirty winter days, looked at twice a day
 ##   WE_BOT_PLANT=off  PLANTED: weather.consequences 0; the bot then notices less and WB2 and WB3 must fail
 ## The diary is printed ("DIARY ...") and written to user://we_bot_<mode>.md.
-##   WB1  the days saw at least three kinds of weather, each named on the screen
-##   WB2  in foul weather fewer people are out than at the same hours in fair weather
+##   WB1  the days saw at least three kinds of weather, and the sky that is drawn is always the weather that acts
+##   WB2  in foul weather at least two people fewer are out than at the same hours in fair weather, hour against hour
 ##   WB3  the journey over the hills asks longer, or is shut, on some day, and the screen says why
 ##   WB4  F5 and F9 half way: the same weather, ground and forecast
 ##   WB5  no script errors in his way, no orphan nodes
@@ -24,6 +24,7 @@ var diary: Array[String] = []
 var _seen := {}                         # every text already told, once
 var _out := {}                          # "foul" / "fair" -> {hour: [people out]}
 var _kinds := {}
+var _unlike: Array[String] = []
 var _hours := {}                        # hours the nearest far place asks -> times seen
 var _road_words := {}
 
@@ -122,8 +123,9 @@ func _look(day: int, hour: int) -> void:
 	var st := ws.weather_state
 	var label := String(ws.to_calendar_extra().get("weather", ""))
 	var screen := _screen()
-	if screen.any(func(t: String) -> bool: return t.to_lower().contains(st)):
-		_kinds[st] = true
+	_kinds[st] = true
+	if String((v.atmosphere_rig._last_telemetry as Dictionary).get("weather_state", "")) != st:
+		_unlike.append("day %d, %d:00" % [day, hour])      # the sky drawn is not the weather that acts
 	var said: Array = []
 	for r_v: Variant in v.ai_director.gate.log:
 		var line := String((r_v as Dictionary).get("text", (r_v as Dictionary).get("line", "")))
@@ -156,6 +158,15 @@ func _look(day: int, hour: int) -> void:
 		"On the screen: " + " | ".join(fresh.slice(0, 4)) + ". " if not fresh.is_empty() else "", "Roads: " + road if hour == 9 else ""])
 
 
+## The fields that are not the same in the two states of the weather, with both values.
+func _differs(a: Dictionary, b: Dictionary) -> Dictionary:
+	var out := {}
+	for k: String in a:
+		if str(a[k]) != str(b.get(k)):
+			out[k] = [a[k], b.get(k)]
+	return out
+
+
 func _mean(by: Dictionary, hours: Array) -> float:
 	var s := 0.0
 	var n := 0
@@ -175,7 +186,7 @@ func _run() -> void:
 		quit(1)
 		return
 	await _frames(30)
-	var days := 30 if mode == "month" else 7
+	var days := 30 if mode == "month" else (2 if mode == "save" else 7)
 	var looks := [9, 15] if mode == "month" else [6, 9, 12, 15, 18, 21]
 	var same := true
 	for d in days:
@@ -186,6 +197,7 @@ func _run() -> void:
 			var ws := v.session.weather_sim
 			await LJ.press(self, v, &"quick_save")
 			await _frames(40)
+			var full := ws.export_state_dict(false)
 			var was := [ws.weather_state, ws.ground_soak_bps, ws.ground_snow_bps, ws.ground_pass_bps, ws.ground_ice_bps, ws.peek_turns(3)]
 			ws.ground_soak_bps = 77
 			await LJ.press(self, v, &"quick_load")
@@ -193,14 +205,18 @@ func _run() -> void:
 			ws = v.session.weather_sim
 			var now := [ws.weather_state, ws.ground_soak_bps, ws.ground_snow_bps, ws.ground_pass_bps, ws.ground_ice_bps, ws.peek_turns(3)]
 			same = str(was) == str(now)
-			_gate("WB4", same, "saved and loaded half way: the same weather, ground and forecast", [was, now])
-	_gate("WB1", _kinds.size() >= 3, "three kinds of weather, named on the screen", _kinds.keys())
+			_gate("WB4", same, "saved and loaded half way: the same weather, ground and forecast", [was, now, _differs(full, ws.export_state_dict(false))])
+	_gate("WB1", _kinds.size() >= 3 and _unlike.is_empty(), "three kinds of weather or more, and the sky drawn is always the one that acts", [_kinds.keys(), _unlike])
 	var foul: Dictionary = _out.get("foul", {})
 	var fair: Dictionary = _out.get("fair", {})
 	var both := foul.keys().filter(func(h: int) -> bool: return fair.has(h))
-	var a := _mean(foul, both)
-	var b := _mean(fair, both)
-	_gate("WB2", not both.is_empty() and a < b - 0.5, "fewer people out in foul weather", "%.1f foul, %.1f fair, at the hours %s" % [a, b, both])
+	# hour by hour: the town is emptier at dawn than at noon whatever the sky does
+	var a := 0.0
+	var b := 0.0
+	for h: int in both:
+		a += _mean(foul, [h]) / both.size()
+		b += _mean(fair, [h]) / both.size()
+	_gate("WB2", not both.is_empty() and a < b - 2.0, "fewer people out in foul weather", "%.1f foul, %.1f fair, at the hours %s" % [a, b, both])
 	_gate("WB3", _hours.size() > ValleyRoadTravel.of(v).destinations(v.local_slot).size() and not _road_words.is_empty(), "the roads answered the weather, and said why", [_hours, _road_words.keys()])
 	_tell("In the end: %.1f people out in foul weather against %.1f in fair at the same hours; the roads asked %s." % [a, b, _hours.keys()])
 	var f := FileAccess.open("user://we_bot_%s.md" % mode, FileAccess.WRITE)

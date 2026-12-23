@@ -3443,7 +3443,10 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 		weather_sim.world_seed = world_seed
 		sync_weather_to_world("", now_t_ld, false)
 	if not ld_ov.is_empty() and weather_sim != null and weather_sim.has_method(&"apply_knobs"):
-		weather_sim.call(&"apply_knobs", ld_ov)
+		var w_ov := ld_ov.duplicate()
+		if not _valley_adapter.restored_weather_state.is_empty():
+			w_ov.erase("time.start_season")     # cloud WE: the season a journey began in is no season to go back to on every load
+		weather_sim.call(&"apply_knobs", w_ov)
 
 	_econ_adapter.clear_staged_load()
 	_valley_adapter.clear_staged_load()
