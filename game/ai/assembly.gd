@@ -65,7 +65,7 @@ const TAKE_ARMS := {both = [Vector3(2.1, 3.1, 6.2), Vector3(0.8, -1.0, 0.0)], he
 const HOLD_ARMS := {both = [Vector3(3.4, 2.0, 6.2), Vector3(0.9, -0.8, 0.0)], head = Vector3(5, 0, -5), trunk = Vector3(5, 0, 0), soft = true}      # and the other: hands outside and under those
 const PAY := {r = [Vector3(-1.0, 0.4, 6.4), Vector3(-0.8, -1.0, 0.0)], trunk = Vector3(6, 0, 0), head = Vector3(12, 0, 0), soft = true}      # the coins on the table
 const RISE_M := 0.42               # who gets up from a seat stands before it, not in it
-const SQUAT_M := 0.33              # so far behind the feet is the seat of who sits on the ground (rig_style_defaults sit_ground)
+const SQUAT_M := -0.1              # who sits on the ground has the seat a little behind the middle of the mat, the crossed legs before it
 const PART_M := 0.95               # the two halves of a crowd draw this far apart, each
 const HIDE_FACE := {both = [Vector3(1.0, 5.2, 3.6), Vector3(1.0, -0.9, 0.2)], head = Vector3(22, 0, 0), trunk = Vector3(9, 0, 0)}
 const RELIEF := {r = [Vector3(-0.5, 2.2, 3.3), Vector3(-1.0, -0.7, 0.9), Vector3(0, 0, 1), 0.6], head = Vector3(-14, 0, 0), trunk = Vector3(-3, 0, 0), flat = true}
@@ -91,7 +91,7 @@ func _init(p_kind := "council", p_seed := 1) -> void:
 	seed_val = p_seed
 
 
-## `more`: {lean, sit: &"" | &"sit" | &"sit_ground" (how he sits at his place), staff: he has one in his hand}.
+## `more`: {lean, sit: &"" | &"sit" | &"sit_cross" (how he sits at his place), staff: he has one in his hand}.
 func seat(id: String, place: String, at: Vector3, yaw: float, more := {}) -> void:
 	var n := seats.size()
 	seats[id] = {"place": place, "pos": at, "yaw": yaw, "home": at, "face": yaw, "lean": float(more.get("lean", FigureFaces.roll(seed_val + n * 131, 811) * 2.0 - 1.0)), "n": seed_val * 31 + n * 977,
@@ -181,7 +181,7 @@ func stand(id: String) -> Dictionary:
 	var at: Vector3 = s.pos
 	if s.sit == &"sit" and not s.off:      # up on his feet before the seat, and back over it as he sits down
 		at += _rise(s) * smoothstep(0.0, 1.0, float(s.up) / RISE_S)
-	elif s.sit == &"sit_ground" and s.get("down", true):      # on the ground the body leans back from where the feet were: the seat is the middle of the mat
+	elif s.sit == &"sit_cross" and s.get("down", true):
 		at += Basis(Vector3.UP, float(s.face)) * Vector3(0, 0, SQUAT_M) * (1.0 - smoothstep(0.0, 1.0, float(s.up) / RISE_S)) + Vector3(0, 0.03, 0)
 	return {"pos": at, "yaw": s.yaw, "speed": s.speed, "sit": s.sit if s.get("down", true) else &"", "gone": s.gone}
 
@@ -370,7 +370,8 @@ func _go(dt: float) -> void:
 		var far := flat.length()
 		var stands: bool = w.get("up", false) or far > 0.03
 		s["down"] = not stands
-		s["up"] = clampf(float(s.up) + (dt if stands else -dt), 0.0, RISE_S) if s.sit != &"" else RISE_S
+		var pace := minf(1.0, RISE_M / maxf((s.rise as Vector3).length(), 0.1))      # a longer way from the seat takes longer
+		s["up"] = clampf(float(s.up) + (dt if stands else -dt) * pace, 0.0, RISE_S) if s.sit != &"" else RISE_S
 		var top := WALK * (1.25 if holder() == id else 1.0) if far > 0.03 and float(s.up) >= RISE_S else 0.0
 		s["speed"] = move_toward(float(s.speed), minf(top, sqrt(2.0 * 2.2 * far) if far > 0.03 else 0.0), dt * 3.0)
 		var step := minf(far, float(s.speed) * dt)

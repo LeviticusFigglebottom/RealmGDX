@@ -44,7 +44,8 @@ var local_vel := Vector3.ZERO # velocity in the figure's frame (+z forward): str
 var vy := 0.0
 var on_floor := true
 var crouch := false
-var sit := &""                # &"" | &"sit" | &"sit_ground"
+static var _crossed := {}
+var sit := &""                # &"" | &"sit" | &"sit_ground" | &"sit_cross" (on a mat, the legs crossed; the seat is where the body stands)
 var action := &""             # seated hand action
 var yaw_rate := 0.0           # rad/s
 var aim_pitch := 0.0          # rad, + = looking up
@@ -95,6 +96,7 @@ var last_hit_strength := 0.6  # the last hit_react strength
 # ---- riding inputs (combat-anim round two; HorseBody sets them each tick while carrying the rider) ----
 var leg_k := 1.0              # this body's legs against the board's, and its hips at rest (m): RigActor sets them
 var hips_rest := 0.5625
+const MAT_JOINT := 0.095         # and over the ground, the legs crossed before them
 const SEAT_JOINT := 0.6 / 16.0  # a sitter's hip joints over the seat (m), as in NpcAssembler.apply_posture
 var seat_m := 7.0 / 16.0       # the seat's height over the floor he sits at (docs SCALE.md: 7 voxels)
 var saddle: SaddleFight = null   # what the rider fights with there (RigActor.saddle), or null
@@ -596,8 +598,11 @@ func _base(dt: float) -> Dictionary:
 		_add(p, b, (gait[b] as Vector3) * (1.0 - sit_w))
 	# Sitting replaces the legs (the seat takes the weight).
 	if sit_w > 0.001:
-		var sp := style.pose(sit if sit != &"" else &"sit")
-		if sit == &"sit" and not ride:
+		var sp := style.pose(sit if sit != &"" else &"sit") if sit != &"sit_cross" else cross_legged()
+		if sit == &"sit_cross" and not ride:
+			sp = sp.duplicate()
+			sp[&"hips_offset"] = Vector3(0.0, (MAT_JOINT - hips_rest) / S / leg_k, 0.0)
+		elif sit == &"sit" and not ride:
 			# On a seat of seat_m the hip joints lie a hand's half over it on every body, long legs or short; the feet are then
 			# set on the floor (below), and the knees come where that puts them.
 			sp = sp.duplicate()
@@ -626,6 +631,25 @@ func _base(dt: float) -> Dictionary:
 
 
 # ---------- 2-3. stance, weapon-family upper-body split, clips, block ----------
+
+## Down on a mat with the legs crossed: thighs out to the sides and a little up, shins folded in before the seat, the knee bent
+## about its own hinge and in no other way (degrees; made once).
+static func cross_legged() -> Dictionary:
+	if _crossed.is_empty():
+		_crossed = {torso = Vector3(5, 0, 0), head = Vector3(-3, 0, 0),
+			upper_arm_r = Vector3(-28, 0, -10), lower_arm_r = Vector3(-42, 0, 0), upper_arm_l = Vector3(-28, 0, 10), lower_arm_l = Vector3(-42, 0, 0)}
+		for side: int in [-1, 1]:
+			var k := "_r" if side < 0 else "_l"
+			var thigh := Vector3(0.78 * side, 0.1, 0.62).normalized()
+			var shin := Vector3(-0.97 * side, -0.2, 0.12 if side < 0 else 0.3).normalized()      # one before the other
+			var hinge := thigh.cross(shin).normalized()
+			var up := Basis(hinge, -thigh, hinge.cross(-thigh))
+			var low := Basis(hinge, -shin, hinge.cross(-shin))
+			_crossed[StringName("upper_leg" + k)] = up.get_euler() * (180.0 / PI)
+			_crossed[StringName("lower_leg" + k)] = (up.inverse() * low).get_euler() * (180.0 / PI)
+			_crossed[StringName("foot" + k)] = Vector3(35, 0, 0)
+	return _crossed
+
 
 ## The weapon stance right now as blendable targets (RigPoseKit.canon form): rest and ready by ready_w, the
 ## bow's draw, block on top by block_w. Authored in RigStances.

@@ -1092,7 +1092,7 @@ func _pose_agent(a: Agent, dt: float, pts: Array, night: bool) -> void:
 		a.anim.sit = a.staged.stand(a.key).sit
 		sitting = a.anim.sit != &""
 	elif a.kept == &"gaol":
-		a.anim.sit = &"sit_ground"
+		a.anim.sit = &"sit_cross"
 		sitting = true
 	else:
 		a.anim.sit = &"sit" if sitting else &""

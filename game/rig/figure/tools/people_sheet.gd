@@ -530,7 +530,7 @@ func _floor(stage: Node3D, plan: Dictionary, folk: String) -> Array:
 		if r.sit == &"sit":
 			var stone := under in ["stone", "boulder"]
 			things.append(_box(stage, Vector3(0.62, 0.43, 0.42), r.pos, r.yaw, Color("#8b8a84") if stone else Color("#7c5a38"), under in ["boulder", "stump"]))
-		elif r.sit == &"sit_ground":
+		elif r.sit == &"sit_cross":
 			things.append(_box(stage, Vector3(0.95, 0.025, 0.95), r.pos, r.yaw, Color("#9a3f34") if under == "carpet" else Color("#a68a62")))
 	if plan.rail:
 		for sd: int in [-1, 1]:

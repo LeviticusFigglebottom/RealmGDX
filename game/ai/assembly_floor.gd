@@ -16,7 +16,7 @@ const GAP := 1.0                   # the rail opens this far to either side of t
 ## How a people sits when it decides: [how the body sits, what is under it].
 const SEATS := {
 	"hearthfolk": [&"sit", "bench"], "fjordfolk": [&"sit", "log"], "imperial": [&"sit", "stone"], "clanfolk": [&"sit", "boulder"], "fenfolk": [&"sit", "bench"],
-	"wellfolk": [&"sit_ground", "carpet"], "steppe_riders": [&"sit_ground", "hide"], "canopy_kin": [&"sit_ground", "mat"], "hedgefolk": [&"sit", "stump"], "forgefolk": [&"sit", "stone"]}
+	"wellfolk": [&"sit_cross", "carpet"], "steppe_riders": [&"sit_cross", "hide"], "canopy_kin": [&"sit_cross", "mat"], "hedgefolk": [&"sit", "stump"], "forgefolk": [&"sit", "stone"]}
 const RADIUS := 2.5
 
 

@@ -188,9 +188,11 @@ void FigureCloth::hug(const PackedVector3Array &p, float *a, float *b, float *re
 			const int l = q / (SPOTS / 2);
 			const float t = AT[q % (SPOTS / 2)];
 			const Vector3 hip = p[l * 3], knee = p[l * 3 + 1], ankle = p[l * 3 + 2];
+			// how much the cloth lies in the leg at rest is forgiven; not at a knee that bends, that one shows
+			const float flex = clampf((knee - hip).angle_to(ankle - knee) / 0.5f, 0.0f, 1.0f);
 			const Vector3 at = t <= 1.0f ? hip.lerp(knee, t) : (t < 2.5f ? knee.lerp(ankle, t - 1.0f) : knee + (knee - ankle).normalized() * HEAD);
 			const Vector3 bone = t <= 1.0f ? knee - hip : ankle - knee;
-			const float r = (t <= 1.0f ? thigh : (t < 1.9f || t > 2.5f ? shin : shin * 0.55f)) - slack[q];
+			const float r = (t <= 1.0f ? thigh : (t < 1.9f || t > 2.5f ? shin : shin * 0.55f)) - slack[q] * (t > 2.5f || (t > 0.9f && t < 1.3f) ? 1.0f - flex : 1.0f);
 			// a limb that leans is longer in a level section, the way it leans
 			const float len = std::max(bone.length(), 0.01f), up = std::max(std::fabs(bone.y) / len, 0.35f);
 			// the section of the cloth at this height
@@ -272,6 +274,24 @@ bool FigureCloth::step(const RID &skeleton, int first, const Transform3D &hips, 
 			// the lower half lies down flat behind who kneels: cut aslant it would stand up past level
 			const Vector3 cut = on(i, 2) - on(i, 1);
 			b[i] = clampf(b[i] - base_b[i], 0.0f, 1.5f - std::max(std::atan2(std::sqrt(cut.x * cut.x + cut.z * cut.z), ring - hem), 0.0f)) * lifted;
+		}
+	}
+	// Who kneels: both shins lie along the ground. The cloth behind goes over them and down to the ground, not under them.
+	float lies = 1.0f;
+	Vector3 back;
+	for (int l = 0; l < 2; l++) {
+		const Vector3 th = legs[l * 3 + 1] - legs[l * 3], sh = legs[l * 3 + 2] - legs[l * 3 + 1];
+		const float up = std::atan2(std::sqrt(th.x * th.x + th.z * th.z), -th.y), flat = std::atan2(std::sqrt(sh.x * sh.x + sh.z * sh.z), -sh.y);
+		lies = std::min(lies, clampf((flat - 1.1f) / 0.3f, 0.0f, 1.0f) * clampf((0.6f - up) / 0.3f, 0.0f, 1.0f));
+		back += Vector3(sh.x, 0.0f, sh.z);
+	}
+	if (lies > 0.0f && back.length() > 0.05f) {
+		back.normalize();
+		const float l1 = std::max(waist - ring, 0.05f), over = std::acos(clampf(1.0f - (shin * 1.25f + 0.03f) / l1, -1.0f, 1.0f));
+		for (int i = 0; i < PANELS; i++) {
+			const float t = (float)i * 6.2831853f / (float)PANELS;
+			const float w = clampf((back.x * std::sin(t) + back.z * std::cos(t)) * 1.5f, 0.0f, 1.0f) * lies;
+			a[i] = std::max(a[i], over * w);
 		}
 	}
 	float open = 0.0f;

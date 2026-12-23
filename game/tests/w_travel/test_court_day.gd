@@ -15,6 +15,7 @@ extends "res://tests/w_travel/test_w_court_live.gd"
 const DT := 0.1
 var _stride := 0.0
 var _who := ""
+var _jump := false
 
 
 func _run() -> void:
@@ -46,6 +47,8 @@ func _pump(day: ValleyCourtDay, most: float, done := Callable()) -> bool:
 			was[id] = day._held[id].pos
 		r.tick(DT)
 		day.tick(DT)
+		if _jump and not day._held.is_empty():
+			(day._held.values()[0] as ValleyResidents.Agent).pos.x += 2.0
 		for id: int in day._held:
 			if was.has(id):
 				var d := Vector2(was[id].x - day._held[id].pos.x, was[id].z - day._held[id].pos.z).length()
@@ -59,11 +62,25 @@ func _pump(day: ValleyCourtDay, most: float, done := Callable()) -> bool:
 	return false
 
 
-func _reload(v: LivingValley) -> void:
+func _reload(v: LivingValley, forget := false) -> void:
 	var ad := ValleyCourt.adapter_of(v.session)
 	var enc := SaveGame.encode_json_payload(ad.save_shared_dict())
+	var back: Variant = SaveGame.decode_json_payload(enc["bytes"])["value"]
+	if forget:
+		_strike(back)
 	ad.begin_staged_load()
-	ad.load_shared_dict(SaveGame.decode_json_payload(enc["bytes"])["value"])
+	ad.load_shared_dict(back)
+
+
+## Planted: a save that knows nothing of the sitting.
+func _strike(d: Variant) -> void:
+	if d is Dictionary:
+		(d as Dictionary).erase("sitting")
+		for k: Variant in d:
+			_strike(d[k])
+	elif d is Array:
+		for e: Variant in d:
+			_strike(e)
 
 
 func _held_right(day: ValleyCourtDay) -> bool:
@@ -204,6 +221,20 @@ func _with_a_seat(v: LivingValley) -> void:
 	var c3 := _new_case(ct, "orin_forge", "dain_copper")
 	var orin := r.agent("orin_forge")
 	day.call_case(c3, v.local_slot)
+	await _pump(day, 6.0)
+	_reload(v, true)
+	await _pump(day, 0.3)
+	_gate("D3", day.step() == "", "planted, a save without the sitting is caught", day.step())
+	_up(day, ["orin_forge", "dain_copper", "torwald_reed", "garren_pike"])
+	day.call_case(c3, v.local_slot)
+	await _pump(day, 160.0, func() -> bool: return day.step() == "gathering")
+	_stride = 0.0
+	await _pump(day, 1.0)
+	var walked := _stride
+	_jump = true
+	await _pump(day, DT * 1.5)
+	_jump = false
+	_gate("D2", walked < 0.35 and _stride > 1.0, "planted, one who is put two metres on is caught", "%.2f m, then %.2f" % [walked, _stride])
 	await _pump(day, 480.0, func() -> bool: return day.step() == "sitting")
 	var jr := ct.judge(v.local_slot, c3, "stocks")
 	await _pump(day, 14.0)

@@ -87,11 +87,107 @@ func _run() -> void:
 		check(got[0] < (1.8 if long else 1.5) and got[1] < (2.0 if long else 1.75), "%s: at a walk the hem is %.2f times as wide as it is cut on the mean, %.2f at most" % [w[0], got[0], got[1]])
 		got = _hem(rig, style, w[1], p, m, 6.0)
 		check(got[0] > (1.8 if long else 1.5), "%s: planted, a gale in it is caught (%.2f)" % [w[0], got[0]])
+		var skin := _skin(rig)
+		for speed: float in [1.4, 2.1]:
+			var out := _knees(rig, style, w[1], p, m, skin, speed, true)
+			check(out < 0.02, "%s: at %.1f m/s no knee stands out of the cloth (%.0f mm)" % [w[0], speed, out * 1000.0])
+		var bare := _knees(rig, style, w[1], p, m, skin, 2.1, false)
+		if not String(w[0]) in ["kilt", "wrap skirt", "coat"]:
+			check(bare > 0.03, "%s: planted, cloth that does not give way shows the knee (%.0f mm)" % [w[0], bare * 1000.0])
+		var kneel: Dictionary = RigAnimator.new(style).evaluate(1.0 / 60.0)
+		ResidentPoses.apply(kneel, &"kneel", 0.0, rig.leg_drop_m)
+		rig.set_pose(kneel)
+		for i in 60:
+			rig._cloth.call(&"step", RID(), 0, Transform3D.IDENTITY, _legs(rig), Vector3.ZERO, 1.0 / 60.0)
+		var up := -9.0
+		for r: Array in _ring(rig, m):
+			up = maxf(up, r[2].y - r[1].y)
+		check(up < 0.01, "%s: who kneels has the hem on the ground, not standing up round them (%.2f m over the bend)" % [w[0], up])
 		rig.queue_free()
 		await process_frame
 	FigureModel.settle()
 	print("SKIRTS: %d checks, %d failed" % [checks, fails])
 	quit(fails)
+
+
+## The legs' joints in the hips' space, as the cloth is given them.
+func _legs(rig: VoxelRig) -> PackedVector3Array:
+	var inv := (rig.bones[&"hips"] as Node3D).global_transform.affine_inverse()
+	var legs := PackedVector3Array()
+	for b: StringName in [&"upper_leg_r", &"lower_leg_r", &"foot_r", &"upper_leg_l", &"lower_leg_l", &"foot_l"]:
+		legs.append(inv * (rig.bones[b] as Node3D).global_position)
+	return legs
+
+
+## The legs' own surface, bone by bone, every seventh corner.
+func _skin(rig: VoxelRig) -> Dictionary:
+	var f := FigureSculpt.new()
+	f.plan(rig.desc)
+	f.sculpt()
+	var skin := {}
+	for b: StringName in [&"upper_leg_r", &"lower_leg_r", &"upper_leg_l", &"lower_leg_l"]:
+		var a: Array = f.sculptor.call(&"bake", PackedInt32Array([FigureOps.bone_index(b)]), 1, PackedInt32Array(), true)
+		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var keep := PackedVector3Array()
+		for i in range(0, v.size(), 7):
+			keep.append(v[i])
+		skin[b] = keep
+	return skin
+
+
+## The eight seams of the cloth as it hangs: [waist, bend, hem] each.
+func _ring(rig: VoxelRig, m: PackedFloat32Array, hangs := true) -> Array:
+	var pn: Array = rig._cloth.call(&"panels")
+	var ring: Array = []
+	for k in 8:
+		var t := k * TAU / 8.0
+		var s := Vector2(sin(t), cos(t))
+		var a: Transform3D = pn[k] if hangs else Transform3D.IDENTITY
+		var b: Transform3D = pn[8 + k] if hangs else Transform3D.IDENTITY
+		ring.append([a * Vector3(s.x * m[4], m[0], s.y * m[5] + m[3]), a * Vector3(s.x * m[6], m[1], s.y * m[7] + m[3]), b * Vector3(s.x * m[8], m[2], s.y * m[9] + m[3])])
+	return ring
+
+
+static func _cut(r: Array, y: float) -> Vector3:
+	if y > r[0].y or y < r[2].y:
+		return Vector3.INF
+	return (r[0] as Vector3).lerp(r[1], (r[0].y - y) / maxf(r[0].y - r[1].y, 0.001)) if y >= r[1].y else (r[1] as Vector3).lerp(r[2], (r[1].y - y) / maxf(r[1].y - r[2].y, 0.001))
+
+
+## How far the legs' surface itself stands out of the cloth in a second and a half of a walk (the centres of the limbs, which
+## `_judge` asks for, never saw a kneecap: the head of the shin tips forward over the joint as the knee bends).
+func _knees(rig: VoxelRig, style: RigStyle, who: Dictionary, p: Dictionary, m: PackedFloat32Array, skin: Dictionary, speed: float, hangs: bool) -> float:
+	var an := RigAnimator.new(style)
+	an.on_floor = true
+	an.speed = speed
+	an.local_vel = Vector3(0, 0, speed)
+	an.walk = WalkStyle.of(NpcAssembler.look_for(p, {culture = who.culture}), 7)
+	var worst := 0.0
+	for i in 150:
+		rig.set_pose(an.evaluate(1.0 / 60.0))
+		rig._cloth.call(&"step", RID(), 0, Transform3D.IDENTITY, _legs(rig), Vector3(0, 0, -0.22 * speed), 1.0 / 60.0)
+		if i < 60 or i % 3:
+			continue
+		var inv := (rig.bones[&"hips"] as Node3D).global_transform.affine_inverse()
+		var ring := _ring(rig, m, hangs)
+		for b: StringName in skin:
+			var t := inv * (rig.bones[b] as Node3D).global_transform
+			for v0: Vector3 in skin[b]:
+				var v := t * v0
+				for k in 8:
+					var c0 := _cut(ring[k], v.y)
+					var c1 := _cut(ring[(k + 1) % 8], v.y)
+					if c0 == Vector3.INF or c1 == Vector3.INF:
+						continue
+					var e := c1 - c0
+					var l2 := e.x * e.x + e.z * e.z
+					var q := (v.x - c0.x) * e.x + (v.z - c0.z) * e.z
+					if l2 < 1e-4 or q < 0.0 or q > l2:
+						continue
+					var out := ((v.z - c0.z) * e.x - (v.x - c0.x) * e.z) / sqrt(l2)
+					if out < 0.15:
+						worst = maxf(worst, out)
+	return worst
 
 
 ## Fore and aft at the hem over two seconds of a walk of 1.4 m/s (a child's as its legs are shorter: the same walk goes by the root of the height), against the cut: [mean, most]. `wind`: times the drag of it.
