@@ -43,6 +43,9 @@ var biomes_by_id: Dictionary = {}
 var presets_by_id: Dictionary = {}
 var preset_order: Array[String] = []
 
+var pack_presets: Array[String] = []        # the presets packs bring (PackPresets), after the game's own
+var refused_presets: Array[Dictionary] = []  # the broken ones: {id, pack, why}
+
 var active_preset_id: String = "old_empire"
 var active_seed: int = 1
 
@@ -203,12 +206,29 @@ func _load_presets(dir_path: String) -> Dictionary:
 		presets_by_id[pid] = pd
 		found_ids.append(pid)
 	found_ids.sort()
+	# V173: a pack's presets stand after the game's own. A broken one is left out, and the page says why.
+	refused_presets.clear()
+	pack_presets.clear()
+	for mid: String in PackPresets.ids() if dir_path == DataRoot.presets_dir() else ([] as Array[String]):
+		var why := PackPresets.fault(mid)
+		var whole := PackPresets.path_of(mid) if why == "" else ""
+		if why == "" and whole == "":
+			why = "it could not be written to the game's own folder"
+		if why != "":
+			refused_presets.append({"id": mid, "pack": PackPresets.pack_of(mid), "why": why})
+			continue
+		var md: Dictionary = (DataRoot.load_json(PackPresets.rel_of(mid)) as Dictionary).duplicate(true)
+		md["path"] = whole
+		md["is_default"] = false
+		presets_by_id[mid] = md
+		pack_presets.append(mid)
 	for cid: String in CANONICAL_PRESET_ORDER:
 		if presets_by_id.has(cid):
 			preset_order.append(cid)
 	for fid: String in found_ids:
 		if not preset_order.has(fid):
 			preset_order.append(fid)
+	preset_order.append_array(pack_presets)
 	return {"ok": true, "error": ""}
 
 
@@ -297,6 +317,8 @@ func clone_model() -> M6SchemaConfig:
 	copy.biomes_by_id = biomes_by_id.duplicate(true)
 	copy.presets_by_id = presets_by_id.duplicate(true)
 	copy.preset_order = preset_order.duplicate()
+	copy.pack_presets = pack_presets.duplicate()
+	copy.refused_presets = refused_presets.duplicate(true)
 	copy.active_preset_id = active_preset_id
 	copy.active_seed = active_seed
 	copy._values = _values.duplicate(true)

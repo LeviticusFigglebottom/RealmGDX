@@ -782,7 +782,7 @@ func tick(dt: float) -> void:
 	if _card_kind == "arrest" and is_card_open() and pos != Vector3.INF \
 			and (g.is_empty() or (agent != null and (agent.get(&"pos") as Vector3).distance_to(pos) > ARREST_CARD_LEAVE_M)):
 		close_card()
-	if g.is_empty():
+	if g.is_empty() or not ThemeTown.offers("card:arrest"):      # B5: a theme's own town rights a wrong in its own way
 		_announced_arrest = 0
 		return
 	if _announced_arrest != int(g.cause):

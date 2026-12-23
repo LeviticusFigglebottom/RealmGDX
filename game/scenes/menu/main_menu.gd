@@ -655,6 +655,10 @@ func select_theme(theme_id: String) -> Dictionary:
 		return sw
 	active_theme_id = norm
 	schema_config.theme_id = norm
+	if not PackPresets.fits(schema_config.active_preset_id, norm):
+		select_preset(schema_config.preset_order[0])
+	if not schema_config.pack_presets.is_empty() and current_screen == SCREEN_NEW_GAME:
+		_rebuild_wizard_step_body.call_deferred()                 # the cards of the packs for this setting
 	var pack := theme_registry.get_pack(norm)
 	_active_theme_ui = _build_theme_ui_for_pack(pack)
 	for tid_k in _theme_cards_buttons.keys():
@@ -2389,6 +2393,8 @@ func _build_realm_page() -> void:
 	_wizard_body.add_child(grid)
 
 	for pid: String in schema_config.preset_order:
+		if not PackPresets.fits(pid, active_theme_id):      # a pack for another setting
+			continue
 		var card := PanelContainer.new()
 		card.name = "RealmCard_%s" % pid
 		card.theme_type_variation = &"CardPanel"
@@ -2432,6 +2438,11 @@ func _build_realm_page() -> void:
 			select_preset(target_pid))
 		card.add_child(btn)
 		_preset_cards_buttons[pid] = btn
+
+	for bad: Dictionary in schema_config.refused_presets:      # V173: a pack's broken preset is named, not hidden
+		var no := _label("The world \"%s\" of the mod \"%s\" cannot be begun: %s." % [String(bad["id"]), String(bad["pack"]), String(bad["why"])], &"SubtitleLabel", true)
+		no.name = "RefusedPreset_%s" % String(bad["id"])
+		_wizard_body.add_child(no)
 
 	var seed_row := (load("res://ui/kit/word_row.gd") as GDScript).new() as Container   # its words wrap onto a second line
 	seed_row.name = "SeedRow"

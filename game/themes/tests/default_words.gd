@@ -68,6 +68,10 @@ func _init(theme_id: String) -> void:
 		for st: Variant in (line as Dictionary).get("steps", []):
 			if st is Dictionary and String((st as Dictionary).get("title", "")) != "":
 				out[String(st["title"])] = true
+	# The words for coin are never the second theme's, whatever its own files say.
+	var never: Array = ["coin", "coins", "copper", "coppers", "silver", "purse", "money", "crowns", "penny", "pennies", "pence"]
+	for w: String in never:
+		out[w] = true
 	var own: Dictionary = DataRoot.load_core_json("themes/%s/theme.json" % theme_id)
 	for w: Variant in own.get("forbidden_fantasy_terms", []):
 		out[String(w)] = true
@@ -79,7 +83,7 @@ func _init(theme_id: String) -> void:
 	var alts := PackedStringArray()
 	for w: Variant in out:
 		var t := String(w).strip_edges()
-		if t.length() < 3 or t == "shine" or RegEx.create_from_string("\\b" + _esc(t.to_lower()) + "\\b").search(said) != null:
+		if t.length() < 3 or t == "shine" or (not never.has(t) and RegEx.create_from_string("\\b" + _esc(t.to_lower()) + "\\b").search(said) != null):
 			continue
 		terms.append(t)
 		alts.append(_esc(t))
