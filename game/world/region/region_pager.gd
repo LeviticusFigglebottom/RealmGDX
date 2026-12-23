@@ -23,6 +23,11 @@ const FIELD_M := 560.0              # a page's field is started inside this dist
 const FIELD_DROP_M := 700.0
 const _CraftJob := preload("res://world/grammar/voxel_craft_job.gd")
 var frame_budget_us := 1000         # all the pager's main-thread work a frame (STREAMING.md); one step may overrun it
+var held_sites_first := true         # what a held arrival waits for goes first (_held_steps_to_front) ...
+var held_alone := true               # ... and has the frame and the threads while nobody plays; a measurement switches both off (tools/perf/slow_ground.gd)
+const ALL_HELD_M := 64.0
+const HELD_BUDGET_US := 12000        # ... but this much while an arrival is held: the card is up and nobody sees the frames
+const HOUSES_WHOLE_M := 140.0        # houses_stand: nearer than this a place stands whole, further off as its silhouette
 var upload_budget_bytes := 4 << 20  # buffers handed to the rendering server a frame (_step_upload)
 const SHAPES_PER_BODY := 32         # flora boxes a body: a body enters the physics space in one step, at about 10 us a box
 const JOBS := 2                     # block tasks in flight
@@ -111,6 +116,9 @@ class SiteRun:
 	var gen := -1                    # the block's gen it was built for
 	var out := {}
 	var fence: StaticBody3D = null
+	var far := {}                        # its silhouette (RegionSites.far_end), until its page has it
+	var far_state := 0                   # FAR_NONE, FAR_LOOKING, FAR_FOUND
+	var missing: Array[String] = []      # its prefabs that are not on disk
 
 
 ## A 256 m quarter of a page: its trees' far meshes, per species (one MultiMesh for the quad far off, one per block
@@ -163,6 +171,7 @@ var _drop_tasks: Array[int] = []      # page fields let go on workers
 var _site_far_pending := 0            # stand-ins made but not yet in the tree (_step_far_sites)
 var _all_blocks: Array[Block] = []
 var _near_blocks: Array[Block] = []    # the blocks of the pages near a focus point: all a frame looks at
+var _all_held := false                # an arrival is held and nobody else plays meanwhile: nobody sees the frames
 var _misc_steps: Array[Callable] = []  # main-thread steps that belong to no block
 var _commit: Array[Block] = []
 var _first: Array[Vector3] = []       # this frame's places held arrivals wait at (priority_fn), read by _held_to_front
@@ -189,9 +198,37 @@ var _key_t0 := {}
 ## growth must never hold up a block): one on 4 to 8 threads, up to four where there are cores to spare. A city's 40
 ## prefabs at 1 to 5 s each kept a first visitor waiting over a minute at one at a time.
 var growers := clampi(OS.get_processor_count() / 6, 1, 4)
+## ... and this many while an arrival is held, for its houses and then the silhouettes round about (houses_stand): the card is up, nobody sees the frames, and every other thread
+## stood idle while a hamlet's houses grew one by one (its ground was in after 1.7 s, the arrival let go after 13). One thread is left for the blocks.
+var held_growers := maxi(growers, clampi(OS.get_processor_count() - 1, 1, 3))
 const PACK_EVERY_MS := 5000           # idle prefabs' surfaces are packed away this often (RegionSites.pack_idle) ...
 const PACK_IDLE_MS := 20000           # ... once no site has asked for them this long
 var _pack_task := -1
+## A site's houses are held from HOLD_M beyond the distance its block comes at (ten seconds at a gallop, in which they are
+## read from disk) until keep_ms after nobody asked for them; every other house of the country is on disk, and its site is
+## seen by its silhouette.
+const HOLD_MORE_M := 150.0
+var keep_ms := 60000                  # (tests shorten it)
+const STORE_MOST := 6                 # grown houses waiting for the disk before another is grown for a silhouette
+const WANT_EVERY_MS := 100
+const FAR_NEED := 1.0e6                # the need of a house wanted for a silhouette only: after all others
+var hold_all := false                 # tests only, the planted fault: every site of the country is wanted, as it once was
+var _want := {}                       # prefab key -> its need (_wanted_keys), and when it was made
+var _want_at := -WANT_EVERY_MS
+var _let_go_at := 0
+var _far_only := {}                   # prefab key -> true: held for a silhouette only
+var _by_need: Array[SiteRun] = []     # the sites, the nearest first
+enum {FAR_NONE, FAR_LOOKING, FAR_FOUND}
+var _far_look: SiteRun = null         # the site whose silhouette is looked for on disk
+var _far_look_task := -1
+var _far_run: SiteRun = null          # the site whose silhouette or missing houses are being grown ...
+var _far_work: RegionSites.FarSite = null
+var _far_todo: Array[String] = []     # ... the prefabs it still needs, the one at work, the task and its result
+var _far_key := ""
+var _far_task := -1
+var _far_out := {}
+var _to_store: Array[String] = []     # prefab keys grown here and not yet on disk (RegionSites.store_finished)
+var _store_task := -1
 var _packed_at := 0
 const SITE_JOBS := 2                  # site tasks in flight
 var far_sites := {}                   # Vector2i -> MeshInstance3D: a page's far stand-ins of its sites (PADS.md section 9)
@@ -274,6 +311,7 @@ func start(p_world: Node, p_overworld: VoxelOverworld, p_visuals: bool) -> void:
 		_water_mat = look.water_material(_water_mat)
 	for hx in VoxelOverworld.RING_COLS:
 		_ring_cols.append(Color(hx).srgb_to_linear())
+	sites_kit.turf_of = _site_turf
 	for p in open_pages:
 		var pg := Page.new()
 		pg.id = p
@@ -435,6 +473,15 @@ func _exit_tree() -> void:
 	if _pack_task >= 0:
 		_join(_pack_task)
 		_pack_task = -1
+	if _store_task >= 0:
+		_join(_store_task)
+		_store_task = -1
+	if _far_look_task >= 0 and _far_look != null:
+		_join(_far_look_task)
+		_far_look = null
+	if _far_task >= 0:
+		_join(_far_task)
+		_far_task = -1
 	if _up_task >= 0:
 		_join(_up_task)
 		_up_task = -1
@@ -532,7 +579,7 @@ func _process(_dt: float) -> void:
 	_dispatch_uploads()
 	_free_unhung()
 	frame_us = Time.get_ticks_usec() - t0
-	if frame_us > frame_budget_us:
+	if frame_us > (HELD_BUDGET_US if _all_held else frame_budget_us):
 		var ov: Dictionary = stats["over"]
 		ov["frames"] = int(ov["frames"]) + 1
 		if frame_us / 1000.0 > float(ov["worst_ms"]):
@@ -706,6 +753,7 @@ func _want_blocks(focus: Array[Vector3]) -> void:
 	var best_d := load_m
 	var first: Array[Vector3] = priority_fn.call() if priority_fn.is_valid() else ([] as Array[Vector3])
 	_first = first
+	_all_held = _nobody_plays(focus)
 	for b in _near_blocks:                  # a held arrival's place is a focus point too (ValleyWorld._region_focus_points)
 		if b.state == WORKING:
 			if WorkerThreadPool.is_task_completed(b.task):
@@ -740,6 +788,20 @@ func _want_blocks(focus: Array[Vector3]) -> void:
 		best.task = WorkerThreadPool.add_task(_block_task.bind(best), false, "region block")
 
 
+## True while someone is held and every point the country is wanted round is his (within ALL_HELD_M: his body, his camera):
+## with a second player in the world the other's frames and threads stay his own.
+func _nobody_plays(focus: Array[Vector3]) -> bool:
+	if not held_alone or _first.is_empty():
+		return false
+	for p in focus:
+		var his := false
+		for h in _first:
+			his = his or Vector2(p.x - h.x, p.z - h.z).length_squared() < ALL_HELD_M * ALL_HELD_M
+		if not his:
+			return false
+	return true
+
+
 ## Main-thread steps until the frame's budget is spent (time, or bytes handed to the rendering server): the misc steps
 ## (sites, prefab reads, quads) first, then the blocks' commits in the order their tasks finished. A block a held
 ## arrival waits on goes before all of them (_held_to_front). At least one step a frame, so the work always moves; the
@@ -747,8 +809,11 @@ func _want_blocks(focus: Array[Vector3]) -> void:
 func _run_steps(t0: int) -> void:
 	var ran := 0
 	var held := _held_to_front()
+	if held_sites_first:
+		_held_steps_to_front()
+	var budget := HELD_BUDGET_US if _all_held else frame_budget_us
 	while true:
-		if ran > 0 and Time.get_ticks_usec() - t0 > frame_budget_us:
+		if ran > 0 and Time.get_ticks_usec() - t0 > budget:
 			return
 		if not held and not _misc_steps.is_empty() and not _must_wait(_misc_steps[0]) and (ran == 0 or not _misc_steps[0].get_method() in _LAST):
 			var ms := Time.get_ticks_usec()
@@ -804,6 +869,42 @@ func _held_to_front() -> bool:
 				_commit.push_front(b)
 			return true
 	return false
+
+
+## What a held arrival waits for goes before every other misc step, each kind in its own order: the sites he will stand at
+## (collision_live), then those near enough to stand whole (houses_stand), each with the prefabs it needs, then the
+## silhouettes of the pages whose sites he will see. A town's houses are hundreds of steps, and they stood in one queue with
+## the far trees and the far ground of the whole country. Order alone: it takes no frame time from another player.
+func _held_steps_to_front() -> void:
+	if _first.is_empty() or _misc_steps.size() < 2:
+		return
+	var sites := {}                      # SiteRun -> 0 or 1, its place in the order
+	var keys := {}
+	var far := {}                        # pages
+	for run in site_runs:
+		var d := _distance(run.rect, _first)
+		if d <= load_m:
+			far[run.block.page.id] = true
+		if run.state == LIVE or d > HOUSES_WHOLE_M:
+			continue
+		var at := 0 if d <= HELD_REACH_M else 1
+		sites[run] = at
+		for key: String in run.keys:
+			keys[key] = mini(int(keys.get(key, at)), at)
+	var rows: Array = [[], [], [], []]
+	for st in _misc_steps:
+		var args := st.get_bound_arguments()
+		var of: Variant = args[0] if not args.is_empty() else null
+		var row := 3
+		if of is SiteRun:
+			row = int(sites.get(of, 3))
+		elif of is String:
+			row = int(keys.get(of, 3))
+		elif st.get_method() == &"_step_far_sites" and far.has(args[1]):
+			row = 2
+		(rows[row] as Array).append(st)
+	if rows[0].size() + rows[1].size() + rows[2].size() > 0:
+		_misc_steps.assign(rows[0] + rows[1] + rows[2] + rows[3])
 
 
 # ------------------------------------------------------------------ a block, on a worker
@@ -889,13 +990,15 @@ func _block_task(b: Block) -> void:
 ## flora go live on their own, and each of its sites follows when the prefabs IT needs have grown.
 ##   1 prefab growths that finished queue their surface reads (one main-thread step a surface) and a step that marks
 ##     the prefab ready;
-##   2 the next prefabs to grow (`growers` at a time) are those of the sites most needed: a site in a block that holds
+##   2 the prefabs wanted now (_wanted_keys: the sites near, and the few of the one silhouette at work), those nobody
+##     wants let go once they are on disk (_let_go_of_keys);
+##     the next prefabs to grow (`growers` at a time) are those of the sites most needed: a site in a block that holds
 ##     an arrival first, then by the distance from its footprint to the nearest focus point (any number of players);
-##     every other prefab of the valley after them (the warm-up);
+##     those for a silhouette after them;
 ##   3 a site task that finished is committed in one step (its node under the block's root, its body), unless its block
 ##     was let go meanwhile;
 ##   4 a site whose block is live and whose prefabs are ready gets its task (SITE_JOBS at a time, nearest first);
-##   5 a page whose sites' prefabs are all ready gets its stand-ins built.
+##   5 a site's silhouette comes from disk, or is grown once, a few houses at a time (_want_far_sites).
 func _want_sites(focus: Array[Vector3]) -> void:
 	if site_runs.is_empty():
 		return
@@ -913,21 +1016,20 @@ func _want_sites(focus: Array[Vector3]) -> void:
 			for si: int in sites_kit.surface_count(key):
 				_misc_steps.append(_step_site_read.bind(key, si))
 		_misc_steps.append(_step_key_ready.bind(key))
-	if _grow.size() < growers:
-		var need := {}
-		for run in site_runs:
-			var d := _site_need(run, focus, first)
-			for key: String in run.keys:
-				if not _key_state.has(key):
-					need[key] = minf(float(need.get(key, INF)), d)
-		var ks := need.keys()
-		ks.sort_custom(func(a: String, b: String) -> bool: return need[a] < need[b] if need[a] != need[b] else a < b)
+	var want := _wanted_keys(focus, first)
+	var most := maxi(growers, held_growers) if _all_held else growers
+	if _grow.size() < most:
+		var ks := want.keys().filter(func(k0: String) -> bool: return not _key_state.has(k0))
+		ks.sort_custom(func(a: String, b: String) -> bool: return want[a] < want[b] if want[a] != want[b] else a < b)
 		for key2: String in ks:
-			if _grow.size() >= growers:
+			if _grow.size() >= most:
 				break
 			_key_state[key2] = 1
+			if float(want[key2]) >= FAR_NEED:
+				_far_only[key2] = true
 			_key_t0[key2] = Time.get_ticks_msec()
 			_grow.append([WorkerThreadPool.add_task(sites_kit.prefab.bind(_key_part[key2]), true, "region site prefab"), key2])
+	_let_go_of_keys(want)
 	var working := 0
 	var best: SiteRun = null
 	var best_d := INF
@@ -966,7 +1068,7 @@ func _want_sites(focus: Array[Vector3]) -> void:
 		best.gen = best.block.gen
 		var mat := overworld.material() if visuals else null
 		var glow := overworld.glow_material() if visuals else null
-		best.task = WorkerThreadPool.add_task(_site_task.bind(best, mat, glow), false, "region site")
+		best.task = WorkerThreadPool.add_task(_site_task.bind(best, mat, glow), best_d < 0.0, "region site")   # ahead of the pool's scenery when someone waits
 	if visuals:
 		_want_far_sites()
 		if _pack_task >= 0 and WorkerThreadPool.is_task_completed(_pack_task):
@@ -975,6 +1077,29 @@ func _want_sites(focus: Array[Vector3]) -> void:
 		if _pack_task < 0 and Time.get_ticks_msec() - _packed_at > PACK_EVERY_MS:
 			_packed_at = Time.get_ticks_msec()
 			_pack_task = WorkerThreadPool.add_task(sites_kit.pack_idle.bind(PACK_IDLE_MS), false, "region pack surfaces")
+		_store_next()
+
+
+## Grown houses go to disk one at a time on a low-priority worker, and the cache is held to its size after the last.
+func _store_next() -> void:
+	if _store_task >= 0:
+		if not WorkerThreadPool.is_task_completed(_store_task):
+			return
+		WorkerThreadPool.wait_for_task_completion(_store_task)
+		_store_task = -1
+	if _to_store.is_empty():
+		for prop: Dictionary in sites_kit.props_to_store():
+			var pk := RegionSites.part_key(prop)
+			_key_part[pk] = prop
+			_to_store.append(pk)
+	if _to_store.is_empty():
+		return
+	var part: Dictionary = _key_part[_to_store.pop_front()]
+	var last := _to_store.is_empty()
+	_store_task = WorkerThreadPool.add_task(func() -> void:
+		sites_kit.store_finished(part)
+		if last:
+			RegionSites.CraftJob.prune(), false, "region store finished prefab")
 
 
 ## The block's roadside (RegionRoadside.build_block): its merged props and labels under the root (shown with the
@@ -1017,6 +1142,8 @@ func _site_task(run: SiteRun, mat: Material, glow: Material) -> void:
 func _step_key_ready(key: String) -> void:
 	_key_state[key] = 3
 	sites_kit.mark_key_ready(key, not visuals)
+	if visuals and not sites_kit.from_disk(key):
+		_to_store.append(key)
 
 
 ## One step, after its shapes: the site's node under its block's root, its body, its fence gone and its stand-in
@@ -1138,22 +1265,18 @@ func _step_site_read(key: String, si: int) -> void:
 
 ## A page's far stand-ins of its sites, on a worker: one mesh for all of them (1 draw call a page, none while every
 ## site of the page is live), and one MultiMesh of chimney smoke for the page (VoxelOverworld._build_smoke's puffs).
-func _far_sites_task(p: Vector2i, sts: Array, bidx: PackedInt32Array, mat: ShaderMaterial, smoke_mat: ShaderMaterial, slot: Dictionary) -> void:
+func _far_sites_task(p: Vector2i, fars: Array, bidx: PackedInt32Array, mat: ShaderMaterial, smoke_mat: ShaderMaterial, slot: Dictionary) -> void:
 	var t0 := Time.get_ticks_usec()
-	var turf := PackedColorArray()
-	for st: Dictionary in sts:
-		var c: Vector2 = st["pos"]
-		turf.append(far_colour(c.x, c.y, float(st["y"]), _ring_cols, look))
-	var arrays := sites_kit.far_arrays(sts, bidx, turf)
+	var arrays := RegionSites.far_page(fars, bidx)
 	slot["verts"] = (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
 	if int(slot["verts"]) > 0:
 		var mi := _mesh_node(arrays, mat, "FarSites_%d_%d" % [p.x, p.y], Vector3.ZERO)
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		slot["node"] = mi
 	var tops: Array[Vector3] = []
-	for st: Dictionary in sts:
-		if not st.has("dress"):          # a dressed settlement brings its own smoke while live (SettlementDress)
-			tops.append_array(sites_kit.chimneys(st))
+	for f: Dictionary in fars:
+		for at: Vector3 in f["tops"]:
+			tops.append(at)
 	if not tops.is_empty():
 		slot["smoke"] = site_smoke_node(tops, smoke_mat, "SiteSmoke_%d_%d" % [p.x, p.y])
 	slot["ms"] = (Time.get_ticks_usec() - t0) / 1000.0
@@ -1231,26 +1354,51 @@ func _apply_site_mask(p: Vector2i) -> void:
 
 ## A page's sites whose prefabs are all ready: its stand-ins and chimney smoke are built on a worker at low priority.
 func _want_far_sites() -> void:
+	# 1. What the disk has: one site after another on a low-priority worker, the nearest first.
+	if _far_look != null:
+		if WorkerThreadPool.is_task_completed(_far_look_task):
+			WorkerThreadPool.wait_for_task_completion(_far_look_task)
+			var got: Dictionary = _far_look.far
+			_far_look.far_state = FAR_FOUND
+			if not got.has("arrays"):
+				_far_look.far = {}
+			_far_look = null
+	if _far_look == null:
+		for run in _by_need:
+			if run.far_state == FAR_NONE:
+				run.far_state = FAR_LOOKING
+				_far_look = run
+				_far_look_task = WorkerThreadPool.add_task(func() -> void: run.far = sites_kit.far_find(run.st); run.missing = run.far["missing"], false, "region far look")
+				break
+	# 2. The nearest site whose silhouette or kinds are not on disk: grown kind by kind, each let go again once it is
+	#    drawn into the silhouette and stored.
+	if _far_run == null and _far_look == null:
+		for run2 in _by_need:
+			if run2.far_state == FAR_FOUND and (run2.far.is_empty() or not run2.missing.is_empty()):
+				_far_run = run2
+				_far_work = RegionSites.FarSite.new(run2.st) if run2.far.is_empty() else null
+				_far_todo = _far_work.todo.duplicate() if _far_work != null else run2.missing
+				run2.missing = []
+				break
+	if _far_run != null:
+		_far_step()
+	# 3. A page all of whose sites have theirs: one mesh.
 	var by_page := {}
-	for run in site_runs:
-		var p := run.block.page.id
+	for run3 in site_runs:
+		var p := run3.block.page.id
 		if _site_far_started.has(p):
 			continue
 		if not by_page.has(p):
 			by_page[p] = []
-		(by_page[p] as Array).append(run)
-	var ps := by_page.keys()
-	ps.sort()
-	for p2: Vector2i in ps:
-		var sts: Array = []
+		(by_page[p] as Array).append(run3)
+	for p2: Vector2i in by_page:
+		var fars: Array = []
 		var slots := PackedInt32Array()
-		var ready := true
-		for run2: SiteRun in by_page[p2]:
-			for key: String in run2.keys:
-				ready = ready and int(_key_state.get(key, 0)) == 3
-			sts.append(run2.st)
-			slots.append(run2.slot)
-		if not ready:
+		for run4: SiteRun in by_page[p2]:
+			if run4.far_state != FAR_LOOKING and not run4.far.is_empty():
+				fars.append(run4.far if not run4.st.has("dress") else {"arrays": run4.far["arrays"], "tops": []})   # a dressed settlement brings its own smoke while live
+				slots.append(run4.slot)
+		if fars.size() < (by_page[p2] as Array).size():
 			continue
 		_site_far_started[p2] = true
 		var mat := ShaderMaterial.new()
@@ -1259,7 +1407,94 @@ func _want_far_sites() -> void:
 		var smoke_mat := ShaderMaterial.new()
 		smoke_mat.shader = load("res://world/grammar/voxel_smoke.gdshader")
 		var slot := {}
-		_site_far_jobs.append([WorkerThreadPool.add_task(_far_sites_task.bind(p2, sts, slots, mat, smoke_mat, slot), false, "region far sites"), slot, p2])
+		_site_far_jobs.append([WorkerThreadPool.add_task(_far_sites_task.bind(p2, fars, slots, mat, smoke_mat, slot), false, "region far sites"), slot, p2])
+		for run5: SiteRun in by_page[p2]:
+			run5.far = {"arrays": []}      # the page has it now
+
+
+## The site being grown for its silhouette: one ready kind at a time into its columns, then the finished form to disk.
+func _far_step() -> void:
+	if _far_task >= 0:
+		if not WorkerThreadPool.is_task_completed(_far_task):
+			return
+		WorkerThreadPool.wait_for_task_completion(_far_task)
+		_far_task = -1
+		if _far_key != "":
+			_far_todo.erase(_far_key)
+			_far_key = ""
+		else:
+			_far_run.far = _far_out["far"]
+			_far_run = null
+			_far_work = null
+			return
+	for key: String in _far_todo:
+		if int(_key_state.get(key, 0)) == 3:
+			_far_key = key
+			var f := _far_work
+			_far_task = WorkerThreadPool.add_task(func() -> void:
+				if is_instance_valid(f):
+					sites_kit.far_add(f, key), false, "region far kind")
+			return
+	if _far_todo.is_empty():
+		if _far_work == null:
+			_far_run = null
+			return
+		var f2 := _far_work
+		_far_out = {}
+		var out := _far_out
+		_far_task = WorkerThreadPool.add_task(func() -> void:
+			out["far"] = sites_kit.far_end(f2)
+			sites_kit.far_store(f2.st, out["far"]), false, "region far end")
+
+
+## The prefabs wanted now -> how much (less is sooner): those of the sites within HOLD_M (a block comes at load_m; the rest
+## is the ride there) or of a live block whose site is still to come, then the next few of the silhouette at work. Nothing
+## here grows with the number of sites in the country.
+func _wanted_keys(focus: Array[Vector3], first: Array[Vector3]) -> Dictionary:
+	var now := Time.get_ticks_msec()
+	if now - _want_at < WANT_EVERY_MS and first.is_empty():
+		return _want
+	_want_at = now
+	var need := {}
+	var ds := {}
+	for run in site_runs:
+		var d := _site_need(run, focus, first)
+		ds[run] = d
+		if run.state == LIVE or (d > load_m + HOLD_MORE_M and run.state == IDLE and run.block.state != LIVE and not hold_all):
+			continue
+		for key: String in run.keys:
+			need[key] = minf(float(need.get(key, INF)), d)
+	_by_need = site_runs.duplicate()
+	_by_need.sort_custom(func(a: SiteRun, b: SiteRun) -> bool: return ds[a] < ds[b])
+	if _to_store.size() < STORE_MOST:
+		for k in mini(_far_todo.size(), (maxi(growers, held_growers) if _all_held else growers) + 1):
+			if not need.has(_far_todo[k]):
+				need[_far_todo[k]] = FAR_NEED + float(k)
+	else:
+		for key2: String in _far_todo:          # those grown already wait their turn, no new ones
+			if _key_state.has(key2) and not need.has(key2):
+				need[key2] = FAR_NEED
+	_want = need
+	return need
+
+
+## Prefabs nobody has wanted for a while go, once they are on disk (RegionSites.forget): at once those grown only for a
+## silhouette, the others keep_ms after a site last asked.
+func _let_go_of_keys(want: Dictionary) -> void:
+	if hold_all or Time.get_ticks_msec() - _let_go_at < 500:
+		return
+	_let_go_at = Time.get_ticks_msec()
+	sites_kit.forget_idle_props(keep_ms)
+	for key0: String in want:
+		if float(want[key0]) < FAR_NEED:
+			_far_only.erase(key0)
+	for key: String in _key_state.keys():
+		if int(_key_state[key]) != 3 or want.has(key) or key in _to_store or key == _far_key or not sites_kit.stored(key):
+			continue
+		if _far_only.has(key) or sites_kit.idle_ms(key) > keep_ms:
+			sites_kit.forget(key)
+			_key_state.erase(key)
+			_far_only.erase(key)
 
 
 ## True when every page with sites has its stand-ins in the tree (visuals off: always).
@@ -1275,10 +1510,52 @@ func far_sites_ready() -> bool:
 ## True when every prefab the sites need has grown (and been read back, with visuals).
 func site_prefabs_ready() -> bool:
 	for run in site_runs:
+		if run.state == LIVE or (not hold_all and run.block.state != LIVE and _site_need(run, focus_fn.call() if focus_fn.is_valid() else ([] as Array[Vector3]), [] as Array[Vector3]) > load_m + HOLD_MORE_M):
+			continue
 		for key: String in run.keys:
 			if int(_key_state.get(key, 0)) != 3:
 				return false
 	return true
+
+
+## True when what stands of the places round `p` is whole for one who looks about there: every site within HOUSES_WHOLE_M
+## live, every other as far as blocks reach live or a silhouette. An arrival is held, and the card stays up, until then.
+func houses_stand(p: Vector3) -> bool:
+	if not visuals:
+		return true
+	var here: Array[Vector3] = [p]
+	for run in site_runs:
+		if run.state == LIVE:
+			continue
+		var d := _distance(run.rect, here)
+		if d <= HOUSES_WHOLE_M or (d <= load_m and not far_sites.has(run.block.page.id)):
+			return false
+	return true
+
+
+## What an arrival at `p` still waits for, for the card's words: {name (of the nearest place still to come, "" where it has
+## none), near (it must stand whole; else its silhouette is still to come), done, of (its houses, by kind)}; {} once houses_stand.
+func houses_to_come(p: Vector3) -> Dictionary:
+	if houses_stand(p):
+		return {}
+	var here: Array[Vector3] = [p]
+	var best: SiteRun = null
+	var best_d := INF
+	for run in site_runs:
+		var d := _distance(run.rect, here)
+		if d < best_d and run.state != LIVE and (d <= HOUSES_WHOLE_M or not far_sites.has(run.block.page.id)):
+			best = run
+			best_d = d
+	if best == null:
+		return {}
+	var shown := ""
+	for rec: Dictionary in design.settlement_recs:
+		if String(rec["hamlet_id"]) == String(best.st.get("settlement", "-")):
+			shown = String(rec["name"])
+	var done := 0
+	for key: String in best.keys:
+		done += 1 if int(_key_state.get(key, 0)) == 3 else 0
+	return {"name": shown, "near": best_d <= HOUSES_WHOLE_M, "done": done, "of": best.keys.size()}
 
 
 ## Each site to the block that holds its centre.
@@ -1733,7 +2010,7 @@ func _start_far_ground() -> void:
 		return da < db if da != db else (a.y < b.y if a.y != b.y else a.x < b.x))
 	var mat: Material = _page_mat if is_instance_valid(_page_mat) else overworld.material()
 	for p: Vector2i in order:
-		_far_todo.append([p, mat])
+		_far_ground_todo.append([p, mat])
 	_far_dispatch()
 	_home_far_task = WorkerThreadPool.add_task(_home_far_ground.bind(overworld.material()), false, "Belorgard's far ground")
 
@@ -1761,11 +2038,11 @@ func _far_ground_task(p: Vector2i, slot: Dictionary, mat: Material) -> void:
 
 ## A few pages at a time: the pool's low-priority slots (a third of its threads) are where the engine's own threaded loads
 ## run too, and with every page queued at once the staged inn's load waited 38 s for a slot, the main thread with it.
-var _far_todo: Array = []              # [page, material], nearest first
+var _far_ground_todo: Array = []              # [page, material], nearest first
 
 func _far_dispatch() -> void:
-	while not _far_todo.is_empty() and _far_jobs.size() < maxi(1, OS.get_processor_count() / 8):
-		var next: Array = _far_todo.pop_front()
+	while not _far_ground_todo.is_empty() and _far_jobs.size() < maxi(1, OS.get_processor_count() / 8):
+		var next: Array = _far_ground_todo.pop_front()
 		var slot := {}
 		_far_jobs.append([WorkerThreadPool.add_task(_far_ground_task.bind(next[0], slot, next[1]), false, "region far ground"), slot, next[0]])
 
@@ -1792,6 +2069,15 @@ static func far_corner(top: PackedFloat64Array, w: int, i: int, j: int) -> float
 			if not is_nan(t):
 				lo = minf(lo, t)
 	return lo
+
+
+## The turf round a site as the ground shader draws it there, for the site's silhouette (a worker; pure).
+func _site_turf(st: Dictionary) -> Color:
+	var c: Vector2 = st["pos"]
+	var y := float(st["y"])
+	if visuals and is_instance_valid(look):
+		return look.ground_colour(c.x, y, c.y, VoxelTerrainField.Mat.MEADOW * 4 + 1, false, false)
+	return far_colour(c.x, c.y, y, _ring_cols, look)
 
 
 ## The far ground's plain colour at a place (its height band, the biomes' hue), without woods, water and roads.
@@ -1902,7 +2188,7 @@ static func home_far_arrays(b: ValleyLandscapeBuilder, cols: PackedColorArray) -
 
 ## True when every open page's far ground is in the tree.
 func far_ready() -> bool:
-	return _far_jobs.is_empty() and _far_todo.is_empty() and (not visuals or int(far_stats["pages"]) == open_pages.size())
+	return _far_jobs.is_empty() and _far_ground_todo.is_empty() and (not visuals or int(far_stats["pages"]) == open_pages.size())
 
 
 ## One page's far ground as mesh arrays: FAR_CELL cells that slope from corner to corner (far_corner), each with one light,
@@ -2742,6 +3028,11 @@ func _step_hide(b: Block) -> void:
 	for run in b.runs:
 		if run.state == LIVE:
 			run.state = IDLE
+			# Out of sight in the step that shows its silhouette: its nodes leave the tree over the next frames, and until then
+			# it stood there twice (test_country_holds C5).
+			var node := b.root.get_node_or_null(NodePath("Site_%s" % String(run.st["id"]))) as Node3D if b.root != null else null
+			if node != null:
+				node.visible = false
 	if not b.runs.is_empty():
 		_apply_site_mask(b.page.id)
 
