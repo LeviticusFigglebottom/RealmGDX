@@ -262,14 +262,6 @@ func open_granary() -> Dictionary:
 		{"id": "burn", "text": ThemeData.word("granary.burn", "Set the thatch alight"), "enabled": not burned,
 			"hint": "Fire is a deed. Whoever sees it will remember it, and so will the price of bread."},
 	]
-	var calls: Array = _board().grain_calls(player_slot).slice(0, 3)      # cloud PR: grain for a hungry town elsewhere
-	for i in calls.size():
-		var c: Dictionary = calls[i]
-		var give := mini(grain, int(c.measures))
-		choices.insert(i, {"id": "send:%d" % int(c.settlement_id), "enabled": grain > 0,
-			"text": "Send grain to %s" % String(c.name),
-			"hint": "Their carter waits at the door. %s would end the shortage in %s; %s" % [VoiceWords.count(int(c.measures), "measure"), String(c.name),
-				"you give %s of the %d you carry." % [VoiceWords.count(give, "measure"), grain] if grain > 0 else "you carry no grain. The market sells it by the measure."]})
 	_card_kind = "granary"
 	_ensure_card()
 	return _card.present({"title": String(mark.get("title", ThemeData.word("granary.title", "The Tithe Granary"))), "subtitle": s.settlement_name(),
@@ -293,8 +285,7 @@ func open_board() -> Dictionary:
 				"hint": String(n.objective)})
 			continue
 		choices.append({"id": "accept:" + String(n.quest_id), "text": ("Accepted: " if bool(n.accepted) else "Take on: ") + String(n.title),
-			"enabled": not bool(n.accepted), "hint": clock + (String(n.offer) if String(n.offer) != "" else String(n.objective))
-				+ (" " + String(n.how) if String(n.get("how", "")) != "" else "")})
+			"enabled": not bool(n.accepted), "hint": clock + (String(n.offer) if String(n.offer) != "" else String(n.objective))})
 	var notice := {}
 	if not bd.proclamations.is_empty():
 		var p: Dictionary = bd.proclamations[0]
@@ -304,8 +295,6 @@ func open_board() -> Dictionary:
 	var feast := TownFeast.notice(s)                                                              # cloud PR: a feast today or near
 	if not feast.is_empty():
 		facts.push_front(feast)
-	for t: Dictionary in bd.tidings(player_slot):                         # cloud PR: news of elsewhere, not work
-		facts.append({"k": "News from %s" % String(t.place), "v": String(t.title)})
 	for k: Dictionary in OldDeeds.customs(s.chronicle, s.active_settlement_id, player_slot):      # cloud PR: the days this town keeps
 		facts.append({"k": String(k.name), "v": "%s. Kept since %s, %s ago.%s" % [String(k.when), String(k.why), String(k.years),
 			" It is today." if int(k.days_to) == 0 else ""]})
@@ -454,12 +443,6 @@ func _on_choice(id: String) -> void:
 			elif id == "deliver":
 				close_card()
 				_done(dl.deliver_grain(player_slot, pos, observers()))
-			elif id.begins_with("send:"):
-				var to := int(id.trim_prefix("send:"))
-				close_card()
-				for c: Dictionary in _board().grain_calls(player_slot):
-					if int(c.settlement_id) == to:
-						_done(dl.send_grain(player_slot, pos, observers(), to, int(c.measures)))
 		"board":
 			if id.begins_with("accept:"):
 				var res: Dictionary = _board().accept(player_slot, id.trim_prefix("accept:"))

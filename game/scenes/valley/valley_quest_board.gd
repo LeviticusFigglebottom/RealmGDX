@@ -8,8 +8,6 @@ extends RefCounted
 ##     the player's journal (PlayerQuestLog, the journal screen's source).
 ##   - Watches QuestDirector.sync results: a quest that resolves by its predicate or goes moot posts a proclamation on
 ##     the board and a pin on the player's map, with the day it happened.
-##   - Offers only what the player can do (cloud PR, QA's fifth round): see `doable`. What nobody here can act on is told
-##     as news (`tidings`); a hungry town elsewhere is fed from the granary here, by its own carter (`grain_calls`).
 ## `accept_from_hook(slot, giver_id)` is the one call a dialogue `request.hook` needs (WS3).
 ## Per player slot; no player singletons.
 
@@ -154,8 +152,6 @@ func _proclaim(q: Dictionary, state: String, source: String) -> void:
 ## The visible clock of a quest, in words: "4 days left; the trouble is coming to the boil".
 static func clock_text(q: Dictionary) -> String:
 	var c: Dictionary = q.get("clock", {})
-	if c.has("words"):
-		return String(c["words"])          # work without a last day (ValleyErrands `slain`)
 	var state := String(q.get("state", "active"))
 	if state != "active":
 		return {"moot": "settled by others", "resolved": "settled", "failed": "too late"}.get(state, state)
@@ -181,141 +177,25 @@ func notices(slot: int, settlement_id: int = 0) -> Array:
 		return out
 	var sid := settlement_id if settlement_id != 0 else int(session.active_settlement_id)
 	for q: Dictionary in session.quest_director.get_quests_by_state("active"):
-		var taken: bool = not session.quest_log.get_entry(slot, String(q.quest_id)).is_empty()
-		if taken or doable(q, "chronicle"):
-			out.append(_notice(slot, q, "chronicle", taken, sid))
+		out.append(_notice(q, "chronicle", not session.quest_log.get_entry(slot, String(q.quest_id)).is_empty(), sid))
 	if density != null:
 		var acc: Dictionary = (density.get_slot_state(slot).get("accepted_quests", {}) as Dictionary) if _density_joined.has(slot) else {}
 		for q: Dictionary in density.beat_engine.get_quests_by_state("active"):
-			if acc.has(String(q.quest_id)) or doable(q, "m5"):
-				out.append(_notice(slot, q, "m5", acc.has(String(q.quest_id)), sid))
-	var idle := out.all(func(n: Dictionary) -> bool: return bool(n.accepted))
+			out.append(_notice(q, "m5", acc.has(String(q.quest_id)), sid))
 	for q3: Dictionary in errand_book().open_for(slot):
-		if bool(q3.get("when_idle", false)) and not idle and not bool(q3.accepted):
-			continue
-		var n3 := _notice(slot, q3, "errand", bool(q3.accepted), sid)
+		var n3 := _notice(q3, "errand", bool(q3.accepted), sid)
 		n3["ready"] = bool(q3.ready)
 		out.append(n3)
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		if bool(a.local) != bool(b.local):
 			return bool(a.local)
-		if bool(a.dear) != bool(b.dear):
-			return bool(b.dear)              # what the purse cannot pay for today comes last
 		if int(a.days_remaining) != int(b.days_remaining):
 			return int(a.days_remaining) < int(b.days_remaining)
 		return String(a.quest_id) < String(b.quest_id))
 	return out
 
 
-## The deeds of ValleySession.perform_deed that end a kind of work, where they are done.
-const ENDED_BY := {"deliver_grain": "relieve_shortage", "kill_bandit_captain": "clear_threat", "escort_caravan": "recover_caravan"}
-
-
-## Whether the player can do posted work `q` at all. With the wide country open every place is there to walk to, and all
-## work is offered as before. While it is closed three kinds have an end the player can reach: a town short of grain,
-## near or far (grain_calls), and here at home the raiders, while their captain lives, and the carts. A beat quest's
-## shortage is the director's own and not the Chronicle's, so only the Chronicle's is offered.
-func doable(q: Dictionary, source: String) -> bool:
-	if session == null or SettlementReasons.world_of(session) != null:
-		return true
-	match String(q.get("quest_kind", "")):
-		"relieve_shortage":
-			return source == "chronicle" and bool(ValleyDeedConsequences.shortage(session, int(q.get("settlement_id", 0))).get("open", false))
-		"clear_threat":
-			return int(q.get("settlement_id", 0)) == int(session.active_settlement_id) and (session.deeds == null or session.deeds.captain_alive())
-		"recover_caravan":
-			return int(q.get("settlement_id", 0)) == int(session.active_settlement_id)
-	return false
-
-
-## Open matters elsewhere that nobody can take on from here: [{place, title}], nearest clock first. News, not work.
-func tidings(slot: int, most := 3) -> Array:
-	var rows: Array = []
-	var qs: Array = []
-	for q: Dictionary in session.quest_director.get_quests_by_state("active"):
-		qs.append([q, "chronicle"])
-	if density != null:
-		for q: Dictionary in density.beat_engine.get_quests_by_state("active"):
-			qs.append([q, "m5"])
-	for p: Array in qs:
-		var q: Dictionary = p[0]
-		if String(q.get("quest_kind", "")) == "relieve_shortage" or doable(q, String(p[1])) \
-				or not session.quest_log.get_entry(slot, String(q.get("quest_id", ""))).is_empty():
-			continue
-		var place := String(q.get("settlement_name", ""))
-		rows.append({"place": place if place != "" else session.settlement_name(int(q.get("settlement_id", 0))),
-			"title": String((q.get("surfaces", {}) as Dictionary).get("title", "")),
-			"days": int((q.get("clock", {}) as Dictionary).get("days_remaining", 0)), "id": String(q.get("quest_id", ""))})
-	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		return int(a.days) < int(b.days) if int(a.days) != int(b.days) else String(a.id) < String(b.id))
-	return rows.slice(0, most)
-
-
-## The hungry towns elsewhere whose errand `slot` has taken: their carter loads at the granary here. Each {settlement_id,
-## name, measures (that end the shortage today, at least 1), days}, nearest clock first, one row a town.
-func grain_calls(slot: int) -> Array:
-	var out: Array = []
-	var seen := {}
-	for e: Dictionary in session.quest_log.get_entries(slot, "active"):
-		var sid := int(e.get("settlement_id", 0))
-		if String(e.get("quest_kind", "")) != "relieve_shortage" or sid == 0 or sid == int(session.active_settlement_id) or seen.has(sid):
-			continue
-		if SettlementReasons.region_settlement(session, sid) != 0:
-			continue                        # the wide country is open and the town is in it: he goes there himself
-		seen[sid] = true
-		out.append({"settlement_id": sid, "name": session.settlement_name(sid), "days": int(e.get("days_remaining", 0)),
-			"measures": maxi(1, int(ValleyDeedConsequences.shortage(session, sid).get("measures", 0)))})
-	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		return int(a.days) < int(b.days) if int(a.days) != int(b.days) else int(a.settlement_id) < int(b.settlement_id))
-	return out
-
-
-## Called by ValleySession.perform_deed: a deed that ends a kind of work ends the director's own quests of that kind too,
-## those `slot` has taken at that place (the Chronicle ends its own).
-func on_deed(slot: int, deed: String, sid: int) -> void:
-	var kind := String(ENDED_BY.get(deed, ""))
-	if kind == "" or density == null or not _density_joined.has(slot):
-		return
-	if kind == "relieve_shortage" and bool(ValleyDeedConsequences.shortage(session, sid).get("open", false)):
-		return                              # there is still too little
-	for qid: String in (density.get_slot_state(slot).get("accepted_quests", {}) as Dictionary).keys():
-		var q: Dictionary = density.beat_engine.get_quest(qid)
-		if String(q.get("state", "")) != "active" or String(q.get("quest_kind", "")) != kind or int(q.get("settlement_id", 0)) != sid:
-			continue
-		var opts: Array = q.get("resolution_options", [])
-		if opts.is_empty():
-			continue
-		var way := String((opts[0] as Dictionary).get("choice_id", ""))
-		for o: Dictionary in opts:
-			if String(o.get("approach_id", "")) == ("fight" if kind == "clear_threat" else "deliver"):
-				way = String(o.get("choice_id", ""))
-				break
-		var r: Dictionary = density.resolve_quest_branch(slot, qid, way)
-		if bool(r.get("ok", false)):
-			var line := String((r["resolution"] as Dictionary).get("chronicle_line", ""))
-			session.quest_log.complete_quest(slot, qid, int(session.chronicle.call(&"get_tick")), line)
-			_proclaim(density.beat_engine.get_quest(qid), "resolved", "m5")
-
-
-## How far-off hunger is met from here, in words: "" for all other work.
-func _how(q: Dictionary, sid: int, sh: Dictionary) -> String:
-	if String(q.get("quest_kind", "")) != "relieve_shortage" or int(q.get("settlement_id", 0)) == sid or not bool(sh.get("open", false)) \
-			or SettlementReasons.region_settlement(session, int(q.get("settlement_id", 0))) != 0:
-		return ""
-	return ThemeData.word("board.grain_call", "Their carter loads at the tithe granary here. {n} will do, and the market asks {p} a measure.").format(
-		{"n": VoiceWords.count(maxi(1, int(sh.get("measures", 0))), "measure"), "p": VoiceWords.money(session.surfaces.buy_price(&"grain"))})
-
-
-func _notice(slot: int, q: Dictionary, source: String, accepted: bool, sid: int) -> Dictionary:
-	var sh := ValleyDeedConsequences.shortage(session, int(q.get("settlement_id", 0))) if String(q.get("quest_kind", "")) == "relieve_shortage" else {}
-	var row := _notice_row(q, source, accepted, sid)
-	row["how"] = _how(q, sid, sh)
-	row["dear"] = String(row.how) != "" and session.surfaces.has_player(slot) \
-		and maxi(1, int(sh.get("measures", 0))) * int(session.surfaces.buy_price(&"grain")) > int(session.surfaces.coin_of(slot))
-	return row
-
-
-func _notice_row(q: Dictionary, source: String, accepted: bool, sid: int) -> Dictionary:
+func _notice(q: Dictionary, source: String, accepted: bool, sid: int) -> Dictionary:
 	var s: Dictionary = q.get("surfaces", {})
 	var c: Dictionary = q.get("clock", {})
 	return {"quest_id": String(q.get("quest_id", "")), "source": source, "title": String(s.get("title", "Work posted")),
@@ -331,23 +211,8 @@ func errand_book() -> ValleyErrands:
 	return errands
 
 
-## Accepts a posted quest for `slot` from the notice board. Returns {ok, quest_id, source, how, error?}. How far-off
-## hunger is met from here goes into the journal with it.
+## Accepts a posted quest for `slot` from the notice board. Returns {ok, quest_id, source, error?}.
 func accept(slot: int, quest_id: String) -> Dictionary:
-	var res := _accept(slot, quest_id)
-	if not bool(res.get("ok", false)):
-		return res
-	var q: Dictionary = session.quest_director.get_quest(quest_id)
-	if q.is_empty() and density != null:
-		q = density.beat_engine.get_quest(quest_id)
-	res["how"] = _how(q, int(session.active_settlement_id), ValleyDeedConsequences.shortage(session, int(q.get("settlement_id", 0)))) if not q.is_empty() else ""
-	if String(res.how) != "" and session.surfaces.has_player(slot):
-		session.surfaces.submit(slot, &"add_journal", {kind = &"quest", title = String((q.get("surfaces", {}) as Dictionary).get("title", "")), body = String(res.how)})
-		session.surfaces.flush()
-	return res
-
-
-func _accept(slot: int, quest_id: String) -> Dictionary:
 	if session == null:
 		return {"ok": false, "error": "no session"}
 	if ValleyErrands.is_errand_quest(quest_id):
