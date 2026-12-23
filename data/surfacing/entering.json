@@ -29,5 +29,5 @@
     "You have picked a week to come. Half of us are not speaking to the other half. Go and hear {teller} at {shop} before you hear the rest of us."]}
  ],
  "words": {"journal": "Trouble in {town}", "journal_body": "They say something is wrong in {town}, and that {teller} at {shop} can tell me what.",
-  "pin": "{town}: ask for {teller}", "lapsed": "In {town} it was settled without you.", "over": "What was wrong in {town} has passed.", "lost": "In {town} it was carried through, and it did not go well."}
+  "pin": "{town}: ask for {teller}", "lapsed": "In {town} it was settled without you.", "over": "What was wrong in {town} has passed."}
 }
