@@ -268,6 +268,9 @@ static func open_market(surfaces: ValleySurfaces, rec: Dictionary, chronicle: Ob
 	var mid := market_id(rec)
 	var mk := surfaces.open_market(mid, place_name(rec), mult, stock, int(coins[clampi(int(rec.get("wealth", 1)), 0, coins.size() - 1)]))
 	mk["settlement"] = int(rec.get("settlement_id", 0))      # whose stock a trade here moves (ValleyTradeFlow), and whose glut its prices bear (ValleyLand.unit_bp)
+	if chronicle != null and chronicle.has_method(&"get_tick"):
+		surfaces.refill_market(mid, int(chronicle.call(&"get_tick")) / 1440, int(coins[clampi(int(rec.get("wealth", 1)), 0, coins.size() - 1)]), stock,
+			int(cf.get("funds_back_bp", 800)), int(cf.get("stock_back_bp", 2500)))
 	return mid
 
 
@@ -441,6 +444,10 @@ func rest_here(pt: Dictionary) -> Dictionary:
 	var s := _session()
 	var sf: ValleySurfaces = s.get(&"surfaces")
 	var slot := _slot()
+	var fighting := ValleyRest.fight_refusal(host, slot)       # lane N: one rule for every bed
+	if fighting != "":
+		_toast(fighting)
+		return {"ok": false, "error": "fight"}
 	var r := rest(sf, slot, pt["rec"], pt["service"], _chronicle())
 	_reconcile(slot)
 	if bool(r["ok"]):

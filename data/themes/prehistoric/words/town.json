@@ -21,6 +21,7 @@
     "stall.place": "The trading ground",
     "stall.body": "%s is busy with another trader. Hides and flint lie within easy reach.",
     "stall.buy": "Trade for a measure of food",
-    "stall.buy_hint": "Goods for goods, at today's worth."
+    "stall.buy_hint": "Goods for goods, at today's worth.",
+    "stall.buy_offer": "Worth %s today. What you carry is worth %d."
   }
 }

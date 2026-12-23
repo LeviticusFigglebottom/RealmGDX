@@ -699,7 +699,8 @@ func table_choices(slot: int) -> Array:
 					"hint": word("carry_hint", {"have": carry, "want": want})})
 				var each := s.surfaces.buy_price_for(slot, StringName(g)) if s != null else 99
 				var avail := market_has(g)
-				var afford := s.surfaces.units_for(slot, &"buy", StringName(g), mini(want, avail), have) if s != null else 0
+				var most := mini(want, avail)
+				var afford := _site_units(s, slot, g, most, have)
 				out.append({"id": "buy:" + g, "text": word("buy_good", {"good": word(g), "n": afford, "cost": s.surfaces.trade_total(slot, &"buy", StringName(g), afford) if s != null else 0}),
 					"enabled": afford > 0, "hint": word("buy_good_hint", {"each": each}) if avail > 0 else word("market_out", {"good": word(g)})})
 			if int(st.get("paid_stage", -1)) != stg:
@@ -848,7 +849,7 @@ func choose(slot: int, choice_id: String) -> Dictionary:
 			var want2 := int(missing(slot).get(arg, 0))
 			if phase(slot) != "building" or want2 <= 0:
 				return {"ok": false, "error": "nothing"}
-			var n2 := s.surfaces.units_for(slot, &"buy", StringName(arg), mini(want2, market_has(arg)), _coin(slot))
+			var n2 := _site_units(s, slot, arg, mini(want2, market_has(arg)), _coin(slot))
 			if n2 <= 0:
 				return {"ok": false, "error": "short", "line": word("short")}
 			var g0 := _goods(slot, arg)
@@ -951,6 +952,30 @@ func _add_pile(slot: int, good: String, n: int) -> void:
 	pile[good] = int(pile.get(good, 0)) + n
 
 
+## What a night costs a man without a bed: the Flagon's room and a meal. The builders' buying leaves him that much.
+static func night_cp(s: ValleySession) -> int:
+	return (s.surfaces.room_rate(&"sunken_flagon") if s != null and s.surfaces != null else 0) + ValleyNeeds.MEAL_PRICE
+
+
+## How many of `most` units of `good` the site's buy button takes from `have` copper, each at the price the one before left
+## (ValleySurfaces.units_for): it leaves the price of the night (night_cp); when that leaves none, one is still to be had.
+static func _site_units(s: ValleySession, slot: int, good: String, most: int, have: int) -> int:
+	if s == null or s.surfaces == null:
+		return 0
+	var n := s.surfaces.units_for(slot, &"buy", StringName(good), most, maxi(0, have - night_cp(s)))
+	return n if n > 0 else s.surfaces.units_for(slot, &"buy", StringName(good), mini(most, 1), have)
+
+
+## How many of `most` units at `each` the site's buy button takes from `have` copper: it leaves `keep` for the night (it
+## used to take the last copper, and he slept on the road); when that leaves none, one is still to be had if he can pay it.
+static func can_buy(have: int, each: int, most: int, keep: int) -> int:
+	var e := maxi(1, each)
+	var n := maxi(0, have - keep) / e
+	if n < 1 and have >= e:
+		n = 1
+	return maxi(0, mini(most, n))
+
+
 ## Lane N time (QA audit 1 item 8): beds are for the night (ValleyOrientation.may_sleep); true without a valley.
 func _night() -> bool:
 	return host == null or ValleyOrientation.may_sleep(host)
@@ -970,6 +995,9 @@ func sleep_at_home(slot: int, camp := false) -> Dictionary:
 		return {"ok": false, "error": "no_bed"}
 	if host != null and slot == _slot() and not _night():
 		return {"ok": false, "error": "not_night", "line": word("sleep_hint_day")}
+	var fighting := ValleyRest.fight_refusal(host, slot) if slot == _slot() else ""
+	if fighting != "":
+		return {"ok": false, "error": "fight", "line": fighting}
 	var before := int(s.surfaces.player_state(slot).get("rest_count", 0))
 	var r: Dictionary = s.surfaces.rest_at_home(slot, &"plot" if camp else &"homestead", 8)
 	if not bool(r.get("ok", false)):

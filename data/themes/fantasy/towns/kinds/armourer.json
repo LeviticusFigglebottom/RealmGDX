@@ -40,7 +40,7 @@
  "till": [250, 500, 1000, 2000],
  "acts": [
   {
-   "id": "proof_test",
+   "id": "proof_test", "minutes": 30,
    "label": "Watch your coat proofed against the crossbow (6 copper)",
    "hint": "The old custom: a bolt at ten paces, on a post, at the coat you mean to buy. If it holds, the armourer stamps it 'proof' and the whole street knows your gear is sound.",
    "cost": 6,
@@ -52,7 +52,7 @@
     "lose_text": "The bolt goes through and pins the post. The armourer goes pale and offers to re-rivet."}
   },
   {
-   "id": "pell_bout",
+   "id": "pell_bout", "minutes": 45,
    "label": "Go three passes at the pell with the journeymen",
    "hint": "Test the gear in a friendly bout in the yard. Stay on your feet and earn a name; take a knock and lose your breath.",
    "once_per_day": true,
@@ -63,7 +63,7 @@
     "lose_text": "A blunt sword in the ribs and you sit in the sawdust. The mail held. Your pride did not."}
   },
   {
-   "id": "rivet_rings",
+   "id": "rivet_rings", "minutes": 180,
    "label": "Close rings at the bench for an afternoon",
    "hint": "Ten thousand rings make a shirt. A few hundred of them can be yours. Steady fingers pay.",
    "once_per_day": true,
@@ -91,7 +91,7 @@
   "text": "Coats come down off the poles and onto a cart. The armourer counts every one, out loud."
  },
  "friend": {
-  "id": "fitted_free",
+  "id": "fitted_free", "minutes": 60,
   "label": "Ask for a proper fitting, no charge",
   "hint": "For a friend: every strap and buckle adjusted, the padding re-stuffed.",
   "min_friend": 50,

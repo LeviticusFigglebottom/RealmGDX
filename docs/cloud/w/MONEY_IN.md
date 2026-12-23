@@ -14,7 +14,7 @@ produce buyer: 168 to 205 copper in the three worlds of the test (166 a day meas
 | Watch shift | `scenes/valley/valley_rank_verbs.gd:375` | 18, twice that in war; one a day, 6 hours | bound |
 | Fish, stone, game, eggs sold to the produce buyer | `scenes/valley/n/valley_land.gd:1713` | the places' `regen_per_day`; the good's glut; the market's purse | the honest day |
 | Any good sold at a stall, the buyer or the Market page | `surfaces/valley_surfaces.gd` `trade_total`, `scenes/valley/n/valley_land.gd:836` | each unit at the price it leaves; purse 1000, +160 a day; the Chronicle's own price (`ValleyTradeFlow`) | NL1 NL2 NL4 |
-| Goods sold at a country town's stall | `world/settlement/settlement_services.gd:290` | the same glut, by town; that seller's purse (300 to 2400), which does not refill | NL3 |
+| Goods sold at a country town's stall | `world/settlement/settlement_services.gd:290` | the same glut, by town; that seller's purse (300 to 2400), refilled by 8% a day | NL3 |
 | Goods sold to a town's shop | `world/townlife/town_life.gd:533` | the shop's till; the sale gluts the town | NL7 |
 | Market goods off a shop's shelf | `world/townlife/town_life.gd:478` | never under the stalls' price; the shelf refills by a third a day | NL7 |
 | Own forge, kitchen and bench work | `crafting/station_craft.gd:836` | 3 pieces (more with perks), falling price, the buyer's day purse (:48) | NL5 |

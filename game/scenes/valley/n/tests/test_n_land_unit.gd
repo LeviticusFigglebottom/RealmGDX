@@ -3,6 +3,10 @@ extends SceneTree
 ##   BOUND    ValleyLand.glutted_bp keeps every price within economy.price_band (and the surfaces' floor and ceiling)
 ##            and never more than glut_max below the board's mean, over a sweep of means, gluts and bands
 ##   LOOP     the glut a sale adds is capped; a day eases it and it always falls to 0 (the price comes back)
+##   HABIT    the same goods day after day pay less and less, down to about half; a lot is not paid at its first unit's
+##            price; a week left alone brings the price back. Planted: the rule before (half gone overnight, one price)
+##   ORDERS   a neighbour's wish (ValleyOrders) comes every few days, at the good's worth, for a good the player is not
+##            glutting; a promise lapses the day after its day; the record goes through the save
 ##   DATA     data/ai/land.json names the six places, the tools, and every line the cards use
 ##   SAVE     ValleyLandSave: a slot and the shared record go through make -> JSON -> validate -> read unchanged
 ##   PLANTED  each check catches its fault: a glut function that ignores the band, one that never eases, a save
@@ -75,6 +79,126 @@ static func days_to_clear(fn: Callable, start: int, decay: float) -> int:
 	return -1 if g > 0 else 60
 
 
+## What one seller sees: `qty` units of a good brought every day for `days` days, from a clean market, each day's lot by
+## `lot` (Callable(unit, qty, base, glut, step, max, band) -> copper); the day's take as a share of the first unit's price.
+static func habit(m: Dictionary, good: String, qty: int, days: int, keep: float, lot: Callable) -> Array[float]:
+	var out: Array[float] = []
+	var g := 0
+	var st := ValleyLand.step_of(m, "glut_step_bp", good, 300)
+	var mx := ValleyLand.step_of(m, "glut_max_bp", good, 3000)
+	for _d in days:
+		var unit := int(1000.0 * float(ValleyLand.glutted_bp(10000, g, 4.0)) / 10000.0)
+		out.append(float(lot.call(unit, qty, 10000, g, st, mx, 4.0)) / float(1000 * qty))
+		g = ValleyLand.glut_after_day(ValleyLand.glut_after_sale(g, qty, st, mx), keep, int(m.get("glut_ease_min_bp", 1)))
+	return out
+
+
+## Faults of the habit rule: the same goods day after day pay less and less, never under the floor; a week left alone
+## brings most of the price back; a cartload is not paid at the first unit's price.
+static func habit_faults(m: Dictionary, keep: float, lot: Callable) -> Array[String]:
+	var out: Array[String] = []
+	var few := habit(m, "stone", 3, 14, keep, lot)
+	var many := habit(m, "stone", 6, 14, keep, lot)
+	if few[6] > 0.75:
+		out.append("three a day for a week still pay %.2f" % few[6])
+	if many[13] > 0.55 or many[13] < 0.45:
+		out.append("six a day for two weeks pay %.2f, not about half" % many[13])
+	if habit(m, "stone", 20, 1, keep, lot)[0] > 0.8:
+		out.append("a cartload of twenty pays %.2f of the first unit's price each" % habit(m, "stone", 20, 1, keep, lot)[0])
+	return out
+
+
+## Sixty days of one slot's orders under `glut` (Callable(good) -> int), every one promised; each brought on its second day
+## while `keeps`. [record, asked goods, kinds in order, faults].
+static func order_days(keeps: bool, glut: Callable) -> Array:
+	var rec := {}
+	var goods: Array[String] = []
+	var kinds: Array[String] = []
+	var bad: Array[String] = []
+	var open_since := -1
+	var last_end := -99
+	for d in range(100, 160):
+		var had: Dictionary = rec.get("order", {})
+		var cands := ValleyOrders.candidates(String(rec.get("order_last", "")), "autumn", func(_k: String) -> bool: return true, glut)
+		var got := ValleyOrders.turn(rec, d, cands, func(salt: int, lo: int, hi: int) -> int: return RealmRng.draw_int_range(1, 7, ValleyLand.STREAM, d, salt, lo, hi), func(_g: String) -> int: return 40)
+		var o: Dictionary = rec.get("order", {})
+		if got == "asked":
+			if String(o["id"]) in kinds.slice(-int(ValleyOrders.cfg()["recent"])):
+				bad.append("%s asked again so soon" % String(o["id"]))
+			if d - last_end < int(ValleyOrders.cfg()["gap_days"]):
+				bad.append("no gap before day %d" % d)
+			if int(o["pay"]) < 40 * int(o["qty"]) or int(o["pay"]) > 50 * int(o["qty"]):
+				bad.append("%d for %d" % [int(o["pay"]), int(o["qty"])])
+			kinds.append(String(o["id"]))
+			goods.append(String(o["good"]))
+			o["taken"] = 1
+			open_since = d
+		elif got == "lapsed":
+			last_end = d
+			if d != int(had["until"]) + 1:
+				bad.append("lapsed on the wrong day")
+		if keeps and not o.is_empty() and d >= open_since + 2:
+			ValleyOrders.fulfil(rec, d)
+			last_end = d
+	return [rec, goods, kinds, bad]
+
+
+func _run_orders() -> void:
+	var free := func(_g: String) -> int: return 0
+	var r := order_days(true, free)
+	_ok("ORDERS", "sixty days of kept promises: a wish every few days, never one of the last five, at the good's worth", (r[3] as Array).is_empty() and (r[1] as Array).size() >= 10 and (r[1] as Array).size() <= 16
+		and int((r[0] as Dictionary)["orders_done"]) >= 10, "%d asked, %s, faults %s" % [(r[1] as Array).size(), str(r[2]), str(r[3])])
+	var b := order_days(false, free)
+	_ok("ORDERS", "promises not kept lapse the day after, and the next wish waits its gap", (b[3] as Array).is_empty() and int((b[0] as Dictionary).get("orders_done", 0)) == 0 and (b[1] as Array).size() >= 6, "%d asked, faults %s" % [(b[1] as Array).size(), str(b[3])])
+	var fishy := func(g: String) -> int: return 5000 if g == "meat_fish" else 0
+	var f := order_days(true, fishy)
+	_ok("ORDERS", "who sells nothing but meat is asked for other things", not (f[1] as Array).has("meat_fish"), str(f[1]))
+	_ok("PLANTED", "a chooser blind to the glut asks him for meat all the same", (r[1] as Array).has("meat_fish"), str(r[1]))
+	var ids := {}
+	var words_ok := true
+	for k: Dictionary in ValleyOrders.cfg()["kinds"]:
+		ids[String(k["id"])] = true
+		words_ok = words_ok and String(k["ask"]) != "" and String(k["after"]) != "" and StringName(String(k["good"])) in ValleyLand.LAND_GOODS
+	_ok("ORDERS", "every wish has its words and a good the land gives", words_ok and ids.size() == (ValleyOrders.cfg()["kinds"] as Array).size(), "%d wishes" % ids.size())
+	var rec := {"order": {"id": "chimney", "good": "stone", "qty": 4, "until": 2010, "pay": 170, "taken": 1}, "order_next": 2004, "orders_done": 2, "order_last": "wedding", "thanks": {"id": "wedding", "day": 2007}, "sold": {}}
+	var sv := ValleyLandSave.make_slot(rec)
+	var parsed: Variant = JSON.parse_string(JSON.stringify(sv))
+	_ok("ORDERS", "an order survives the save, byte for byte", ValleyLandSave.validate_slot(parsed) == "" and JSON.stringify(ValleyLandSave.make_slot(ValleyLandSave.read_slot(parsed))) == JSON.stringify(sv) and int((sv["order"] as Dictionary)["taken"]) == 1)
+	_ok("ORDERS", "a slot nobody has asked anything keeps its old bytes", not ValleyLandSave.make_slot({"sold": {}}).has("order"))
+	(parsed["order"] as Dictionary)["qty"] = 1.5
+	_ok("PLANTED", "half a measure in a saved order is refused", ValleyLandSave.validate_slot(parsed) != "")
+
+
+func _run_habit(m: Dictionary) -> void:
+	var keep := ValleyLand.keep_of(m, "stone", 1)
+	var lot := Callable(self, &"lot_of")
+	var f := habit_faults(m, keep, lot)
+	_ok("HABIT", "the same goods day after day pay less, down to about half; a cartload is not paid at the first unit's price", f.is_empty(),
+		"%s | three a day %s" % [str(f), str(habit(m, "stone", 3, 7, keep, lot).map(func(x: float) -> String: return "%.2f" % x))])
+	var g := int(m.get("glut_max_bp", 3000))
+	for _d in 7:
+		g = ValleyLand.glut_after_day(g, keep, int(m.get("glut_ease_min_bp", 1)))
+	_ok("HABIT", "a week left alone brings the price back to nine tenths", g <= 1100 and g > 0, "%d bp left" % g)
+	_ok("HABIT", "a dearth and a trader's luxury ease as before (half a day)", ValleyLand.keep_of(m, "stone", -1) == 0.5 and ValleyLand.keep_of(m, "luxury", 1) == 0.5)
+	_ok("PLANTED", "the old rule (half gone overnight, the lot at the first price) is caught on every count",
+		habit_faults(m, 0.5, func(unit: int, qty: int, _b: int, _g: int, _s: int, _m: int, _band: float) -> int: return unit * qty).size() == 3)
+	var land := ValleyLand.new()
+	var one_by_one := 0
+	for _i in 5:
+		one_by_one = land._glut_after(&"sell", "stone", one_by_one, 1, 10000)
+	_ok("HABIT", "a lot leaves the glut the same units sold one by one would", land._glut_after(&"sell", "stone", 0, 5, 10000) == one_by_one and one_by_one > 0, "%d bp" % one_by_one)
+	land.free()
+
+
+## A lot by the one rule (ValleyLand.unit_bp): each unit fetches the price it leaves.
+static func lot_of(unit: int, qty: int, base: int, glut: int, step: int, top: int, band: float) -> int:
+	var first := maxi(1, ValleyLand.glutted_bp(base, glut, band))
+	var total := 0
+	for k in qty:
+		total += int(float(unit) * float(ValleyLand.glutted_bp(base, ValleyLand.glut_after_sale(glut, k + 1, step, top), band)) / float(first))
+	return total
+
+
 func _run() -> void:
 	print("== lane N land: unit ==")
 	var m := ValleyLand.cfg("market")
@@ -83,8 +207,12 @@ func _run() -> void:
 	_ok("BOUND", "the glutted price stays within the band and within glut_max of the mean", real_v.is_empty(), str(real_v.slice(0, 3)))
 	var capped := ValleyLand.glut_after_sale(0, 1000, int(m.get("glut_step_bp", 300)), gmax)
 	_ok("LOOP", "a sale's glut is capped at glut_max", capped == gmax, "%d" % capped)
-	var d := days_to_clear(Callable(ValleyLand, &"glut_after_day"), gmax, float(m.get("decay_per_day", 0.5)))
-	_ok("LOOP", "a full glut eases to nothing within days", d > 0 and d <= 20, "days=%d" % d)
+	var least := int(m.get("glut_ease_min_bp", 1))
+	var eases := func(before: int, keep: float) -> int: return ValleyLand.glut_after_day(before, keep, least)
+	var d := days_to_clear(eases, gmax, ValleyLand.keep_of(m, "stone", 1))
+	_ok("LOOP", "a full glut eases to nothing within three weeks", d > 0 and d <= 20, "days=%d" % d)
+	_run_habit(m)
+	_run_orders()
 	var pm := int(m.get("purse_mean_cp", 0))
 	var ps := int(m.get("purse_step_cp", 0))
 	_ok("PURSE", "the market's purse comes back from empty and from full to its mean, by at most a day's step", purse_faults(Callable(ValleyLand, &"purse_after_day"), pm, ps).is_empty(),

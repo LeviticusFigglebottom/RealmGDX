@@ -54,7 +54,9 @@ func ask(scene: Object, view: Control, leave: Callable) -> bool:
 	var keeps := not (scene.has_method(&"keeps_no_save") and bool(scene.call(&"keeps_no_save")))
 	save_btn.visible = keeps
 	words.text = played_words(played) + " If you leave now, it is gone." if keeps \
-		else "Your journey is kept from the hour you set out. If you leave now, what you found here stays here."
+		else "This place keeps no save. If you leave now, your journey goes on from where it was last saved."
+	if not keeps and scene.get("leave_words") is String and String(scene.get("leave_words")) != "":
+		words.text = String(scene.get("leave_words"))
 	view.visible = false
 	visible = true
 	var first := save_btn if keeps else stay_btn

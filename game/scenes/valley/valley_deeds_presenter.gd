@@ -245,6 +245,8 @@ func open_granary() -> Dictionary:
 	var burned := bool(st.get("granary_burned", false))
 	var grain: int = dl.pack_grain(player_slot)
 	var body := ThemeData.word("granary.body", "Sheaves of the valley's tithe lie stacked to the rafters under dry thatch. Old Wendel Marsh keeps the key.")
+	if AwayTown.is_away(valley):   # cloud Y: another town's granary has its own keeper
+		body = "Sheaves of the tithe of %s lie stacked to the rafters under dry thatch." % s.settlement_name()
 	if burned:
 		body = ThemeData.word("granary.burned", "Blackened posts stand over a floor of ash. The smell of scorched grain hangs over the yard.")
 	var facts: Array = [{"k": "Condition", "v": "Burnt out" if burned else ("Restocked" if bool(st.get("granary_resupplied", false)) else "Sound")}]
@@ -313,7 +315,7 @@ func open_stall(keeper: int, notice: Dictionary = {}) -> Dictionary:
 	var sf: ValleySurfaces = s.surfaces
 	sf.stand_at_counter(player_slot, keeper, _haggle_day())
 	var choices: Array = [
-		{"id": "buy_grain", "text": ThemeData.word("stall.buy", "Buy a measure of grain"), "enabled": true, "hint": ThemeData.word("stall.buy_hint", "At the market's price today.")},
+		{"id": "buy_grain", "text": ThemeData.word("stall.buy", "Buy a measure of grain"), "enabled": true, "hint": grain_offer()},
 	]
 	var barter := sf.exchange != null
 	if not barter:      # what a measure costs now, and how many the stall has yet today (ValleyLand.day_stock_left)
@@ -421,7 +423,7 @@ func open_arrest() -> Dictionary:
 		facts.append({"k": "Charged with", "v": String(r.charge_words)})
 		facts.append({"k": "Fine", "v": VoiceWords.money(int(r.get("fine", 0)))})
 	facts.append({"k": "Your purse", "v": VoiceWords.money(int(r.get("purse", 0)))})
-	return _card.present({"title": String(r.guard.guard_name), "subtitle": "The watch of Belorgard",
+	return _card.present({"title": String(r.guard.guard_name), "subtitle": "The watch of %s" % _session().settlement_name(),
 		"body": "\n".join(r.lines), "facts": facts,
 		"choices": choices, "show_hints": true, "realm_material": "forge_iron"})
 
@@ -439,7 +441,7 @@ static func _arrest_row(id: String, label: String, r: Dictionary) -> Dictionary:
 		"arrest:jail":
 			return {"id": id, "text": label, "enabled": true, "hint": "A night in the cells, and the crime is answered."}
 		_:
-			return {"id": id, "text": label, "enabled": true, "hint": "Steel against the watch. Belorgard will not forget it."}
+			return {"id": id, "text": label, "enabled": true, "hint": "Steel against the watch. The town will not forget it."}
 
 
 func _on_choice(id: String) -> void:
@@ -509,6 +511,12 @@ func _on_choice(id: String) -> void:
 				_resist_grace = RESIST_GRACE_S
 			if bool(r.get("paid", false)):
 				_toast("You count %s into the guard's hand. Your purse holds %d." % [VoiceWords.money(int(r.fine)), int(r.purse)])
+
+
+## What the stall says beside the offer: today's price and the purse, before he pays, so that no coin leaves it unasked.
+func grain_offer() -> String:
+	var s := _session()
+	return ThemeData.word("stall.buy_offer", "%s at today's price. Your purse holds %d.") % [VoiceWords.money(s.surfaces.buy_price_for(player_slot, &"grain")), int(s.surfaces.coin_of(player_slot))]
 
 
 ## A measure of grain from the stall, paid from the one purse (the bus's canonical buy), with the purse's mirrors

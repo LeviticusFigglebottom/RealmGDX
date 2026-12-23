@@ -84,6 +84,8 @@ static func pick_matter(store: Object, speaker: int, seed: int) -> Dictionary:
 			w *= FRESH_FIRE_W
 		if lost and r in GRIEF and st != "coming":
 			w *= 1.6
+		if r == "siege" and st == "here":
+			w *= n      # a host before the walls is not drowned by however long a list of other troubles
 		ws.append(w)
 	var tot := 0.0
 	for w: float in ws:
