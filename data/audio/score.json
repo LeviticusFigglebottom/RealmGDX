@@ -26,12 +26,13 @@
   "none":     {"pieces": [], "enter": "end", "hold_s": 5, "first_s": [0, 0], "pause_s": [60, 60]}
  },
  "news": {
-  "event.Death": "death", "event.Burial": "death", "event.FellInBattle": "death", "event.Execution": "death", "event.Massacre": "death", "event.Plague": "death", "event.RealmFell": "loss", "event.Sacked": "loss",
-  "event.Wedding": "feast", "event.Married": "feast", "event.Feast": "feast", "event.Harvest": "feast", "event.ContestWon": "feast",
-  "event.Peace": "victory", "event.RevoltRecognised": "victory", "event.BanditCaptainSlain": "victory", "event.SiteCleared": "victory",
-  "event.Succession": "court", "event.Election": "council"
+  "Death": "death", "Burial": "death", "FellInBattle": "death", "Execution": "death", "Massacre": "death", "Plague": "death", "RealmFell": "loss", "Sacked": "loss",
+  "Wedding": "feast", "Married": "feast", "Feast": "feast", "Harvest": "feast", "ContestWon": "feast",
+  "Peace": "victory", "RevoltRecognised": "victory", "BanditCaptainSlain": "victory", "SiteCleared": "victory",
+  "Succession": "court", "Election": "council"
  },
  "news_holds_s": 75,
+ "news_between_s": 480,
  "after_fight_s": 70,
  "fight_leaves_after_s": 4.5,
  "least_between_s": 80,

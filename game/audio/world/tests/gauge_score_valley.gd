@@ -26,15 +26,28 @@ func _run() -> void:
 	var e := FlagonDoor.of(lv).entry()
 	if e.get("door") is Vector3:
 		spots.append(["flagon", (e["door"] as Vector3) + (e["out_dir"] as Vector3) * 6.0])
-	spots.append(["far", lv.player_actor.global_position + Vector3(170, 0, 150)])
+	var land := world.get(&"landscape") as Object
+	for k in 4000:                                         # a stretch of road well outside the village
+		var at := Vector2.from_angle(k * 0.7) * (110.0 + 0.03 * k)
+		if (land.call(&"_query_road_info", at.x, at.y) as Vector2).x < 0.5:
+			spots.append(["road", Vector3(at.x, float(lv.world.call(&"surface_height", at.x, at.y)) if lv.world.has_method(&"surface_height") else 12.0, at.y)])
+			break
+	spots.append(["siege", lv.player_actor.global_position + Vector3.UP * 0.2])
 	for sp: Array in spots:
 		if (sp[1] as Vector3).is_finite():
 			lv.player_actor.global_position = (sp[1] as Vector3) + Vector3.UP * 1.5
+		if sp[0] == "flagon":                              # eight in the evening: the bard is at it
+			(lv.ai_director.clock as ValleyClock).set_free_running(1210.0)
+		if sp[0] == "siege":
+			var vs := ValleySiege.of(lv)
+			print("GAUGE siege ", vs.force())
+			if not vs.is_besieged():
+				vs.begin(lv.session, int(lv.session.active_settlement_id), 1, 2, 1, Vector2(1, 0), true)
 		var t1 := Time.get_ticks_msec()
 		var cost := 0
 		var worst := 0
 		var n := 0
-		while Time.get_ticks_msec() - t1 < 16000:
+		while Time.get_ticks_msec() - t1 < 30000:
 			var u := Time.get_ticks_usec()
 			s.tick(0.0, ws.facts)
 			u = Time.get_ticks_usec() - u

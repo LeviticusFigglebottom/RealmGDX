@@ -61,6 +61,7 @@ var _streams: Dictionary = {}            # id -> AudioStream
 var _news_seq := -2
 var _news := ""
 var _news_s := 0.0
+var _news_at := -1e6
 var _fight_gone := 1e6                   # seconds since the last fight ended
 var _fought := false
 var _siege := false
@@ -180,7 +181,8 @@ func _remember(dt: float, f: SoundFacts) -> void:
 		_news_seq = f.news_seq                         # what was told before we came is no news
 	elif f.news_seq > _news_seq:
 		_news_seq = f.news_seq
-		_tell(String((rules.get("news", {}) as Dictionary).get(f.news, "")))
+		if _clock - _news_at >= float(rules.get("news_between_s", 480.0)):     # a land full of news is not a land full of music
+			_tell(String((rules.get("news", {}) as Dictionary).get(f.news.trim_prefix("event."), "")))
 	if _siege and not f.siege:
 		_tell("victory")
 	_siege = f.siege
@@ -196,6 +198,7 @@ func _remember(dt: float, f: SoundFacts) -> void:
 
 func _tell(what: String) -> void:
 	if what != "":
+		_news_at = _clock
 		_news = what
 		_news_s = float(rules.get("news_holds_s", 75.0))
 		_played_once = ""

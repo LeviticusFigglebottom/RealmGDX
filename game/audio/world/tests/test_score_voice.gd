@@ -75,6 +75,7 @@ func _run() -> void:
 	await _day()
 	await _danger()
 	await _bears()
+	await _news()
 	await _others()
 	await _tavern()
 	await _clock()
@@ -271,6 +272,23 @@ func _bears() -> void:
 		await _play(st, rows)
 		var changes := s.log_.filter(func(e: Dictionary) -> bool: return e["what"] == "state").size()
 		_check((changes <= 6) != planted, "%sforty flickers change the state %d times" % ["planted: " if planted else "", changes])
+		st["host"].queue_free()
+
+
+## Every notice of the land is not a piece of music.
+func _news() -> void:
+	for planted: bool in [false, true]:
+		var st: Dictionary = await _stage(9)
+		var s := st["s"] as ScoreVoice
+		if planted:
+			s.rules["news_between_s"] = 0.0
+			((s.rules["states"] as Dictionary)["death"] as Dictionary)["pause_s"] = [1.0, 1.0]
+		var rows: Array = [[2, COUNTRY]]
+		for k in 10:
+			rows.append([90, COUNTRY.merged({"news": "event.Death", "news_seq": k + 1}, true)])
+		await _play(st, rows)
+		var n := s.log_.filter(func(e: Dictionary) -> bool: return e["what"] == "begin" and e["piece"] == "death").size()
+		_check((n >= 1 and n <= 2) != planted, "%sten deaths told in a quarter of an hour: %d laments" % ["planted: " if planted else "", n])
 		st["host"].queue_free()
 
 
