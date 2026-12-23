@@ -32,7 +32,7 @@ func hold(dir: Vector3, sec: float, extra: Array = []) -> float:
 
 func here() -> String:
 	var g := p.v.player_actor.global_position
-	return "(%.1f,%.2f,%.1f) ground %.2f HUD '%s'" % [g.x, g.y, g.z, float(p.v.world.landscape.ground_y_at(g.x, g.z)), p.hud_prompt()]
+	return "mounted %s in water %s (%.1f,%.2f,%.1f) ground %.2f HUD '%s'" % [str(ValleyMounts.of(p.v).is_mounted(0)), str(p.v.player_actor.in_water), g.x, g.y, g.z, float(p.v.world.landscape.ground_y_at(g.x, g.z)), p.hud_prompt()]
 
 
 func _run() -> void:
@@ -44,11 +44,25 @@ func _run() -> void:
 	await p.survey("arrival")
 	await p.visit(["side:mounts"], [["saddle"]], "the stable")
 	print("[horse] after the stable: %s" % here())
-	for i in 6:
-		if p.hud_prompt().containsn("Dismount"):
+	var mo := ValleyMounts.of(p.v)
+	if not mo.owns_horse(0):
+		mo.grant_horse(0, "bramble", "earned")          # not a player act: he would earn or buy her first
+		print("[horse] HARNESS gave him the horse")
+		await p.visit(["side:mounts"], [["saddle"]], "the stable")
+	await p.frames(180)
+	for i in 5:
+		if mo.is_mounted(0):
 			break
+		await p.run_to(mo.body(0).global_position, 1.4)
+		QP.LJ.face(p.v, mo.body(0).global_position)
+		await p.frames(10)
+		print("[horse] beside her: %s" % here())
 		await p.press(&"interact")
-		await p.frames(30)
+		await p.frames(60)
+	if not mo.is_mounted(0):
+		print("[horse] NOT MOUNTED, giving up")
+		quit(1)
+		return
 	print("[horse] in the saddle? %s" % here())
 	for goal: Vector3 in [Vector3(-70, 0, 28), Vector3(-60, 0, 60)]:
 		for i in 14:
