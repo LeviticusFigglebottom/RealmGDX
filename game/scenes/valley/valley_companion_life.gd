@@ -335,7 +335,7 @@ func _sync_candidates(lv: Node, cp: CompanionParty, slot: int) -> void:
 		if _cand.has(cid) or not at.is_finite():
 			if _cand.has(cid) and at.is_finite():
 				var a := _cand[cid] as EncounterActor
-				if Vector2(a.global_position.x - at.x, a.global_position.z - at.z).length() > 0.5:
+				if Vector2(a.global_position.x - at.x, a.global_position.z - at.z).length() > 0.5 or absf(a.global_position.y - at.y) > 0.02:
 					a.place(at, a.rotation.y)            # a load or travel rebuilt the ground under them
 			continue
 		var a := _make_body(root, cp, slot, cid, at)
@@ -370,6 +370,7 @@ func _make_body(root: Node3D, cp: CompanionParty, slot: int, cid: String, at: Ve
 		var od: Vector3 = FlagonDoor.of(_lv).entry().get("out_dir", at - face)
 		yaw = atan2(od.x, od.z)
 	a.place(at, yaw)
+	a.at_peace(true, true)
 	a.encounter_tick(0.016)
 	return a
 
@@ -385,7 +386,7 @@ func _pose_candidates(lv: Node, dt: float) -> void:
 			continue
 		a.targets = []
 		a.move_speed_now = 0.0
-		a.anim.ready = false                             # at ease: nobody waits for work with a blade on guard
+		a.at_peace(true)                                 # at ease: nobody waits for work with a bare blade
 		a.encounter_tick(dt)
 
 

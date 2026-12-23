@@ -79,11 +79,19 @@ func _residents() -> Object:
 	return d.get(&"residents")
 
 
-func observers() -> Array:
+## The drawn residents as witnesses, each with the share of their sight the weather and the dark leave them (cloud WE:
+## WeWeatherLife.eyes). `by_fire`: the deed lights itself (a thatch set alight), so the dark hides nothing.
+func observers(by_fire := false) -> Array:
 	var dl := _deeds()
 	if dl == null:
 		return []
-	return People.observers_from_residents(dl.ensure(), _residents())
+	var out: Array = People.observers_from_residents(dl.ensure(), _residents())
+	var we := WeWeatherLife.on(valley)
+	var k := we.eyes(by_fire) if we != null else 1.0
+	if k < 1.0:
+		for o: Dictionary in out:
+			o["sight"] = k
+	return out
 
 
 ## How high above their feet the hands and chest of somebody at work are (m).
@@ -231,6 +239,9 @@ func stall_line_now(m: int) -> String:
 		var gone := (rw as RealmWatch).levied_keepers()      # AUDIT_2 R3-L8: a levied keeper's stall says so
 		if not gone.is_empty():
 			return "Nobody minds the stall. %s %s with the levy." % [" and ".join(PackedStringArray(gone)), "marches" if gone.size() == 1 else "march"]
+	var we := WeWeatherLife.on(valley)
+	if stalls_kept_at(m) and we != null and we.shut_stall_line() != "":
+		return we.shut_stall_line()                          # cloud WE: covered and tied down against the storm
 	return stall_line_at(m)
 
 
@@ -284,21 +295,28 @@ func open_granary() -> Dictionary:
 		{"id": "deliver", "text": ThemeData.word("granary.deliver", "Give your grain to the granary"), "enabled": grain > 0,
 			"hint": ("You carry %s of grain." % VoiceWords.count(grain, "measure") if grain > 0 else "You carry no grain. The market sells it by the measure.") + need_txt},
 		{"id": "burn", "text": ThemeData.word("granary.burn", "Set the thatch alight"), "enabled": not burned,
-			"hint": "Fire is a deed. Whoever sees it will remember it, and so will the price of bread."},
+			"hint": burn_hint() + WeWeatherLife.cover_hint(valley, true)},
 	]
-	var calls: Array = _board().grain_calls(player_slot).slice(0, 3)      # cloud PR: grain for a hungry town elsewhere
-	for i in calls.size():
-		var c: Dictionary = calls[i]
-		var give := mini(grain, int(c.measures))
-		choices.insert(i, {"id": "send:%d" % int(c.settlement_id), "enabled": grain > 0,
-			"text": "Send grain to %s" % String(c.name),
-			"hint": "Their carter waits at the door. %s would end the shortage in %s; %s" % [VoiceWords.count(int(c.measures), "measure"), String(c.name),
-				"you give %s of the %d you carry." % [VoiceWords.count(give, "measure"), grain] if grain > 0 else "you carry no grain. The market sells it by the measure."]})
 	_card_kind = "granary"
 	_ensure_card()
 	return _card.present({"title": String(mark.get("title", ThemeData.word("granary.title", "The Tithe Granary"))), "subtitle": s.settlement_name(),
 		"body": body, "facts": facts,
 		"choices": choices, "show_hints": true, "realm_material": "forge_iron"})
+
+
+## What he can see of a fire before he sets it (cloud WE): a wet thatch will not take, and in a wind the sparks fly on.
+func burn_hint() -> String:
+	match WeatherActs.thatch_refuses(_session()):
+		&"rain":
+			return ThemeData.word("granary.wet_rain", "The thatch runs with rain. Fire put to it now would smoke and go out, and whoever sees you will remember it all the same. Wait for a dry day.")
+		&"soaked":
+			return ThemeData.word("granary.wet_soaked", "The thatch is still soaked from the rains. Fire put to it now would smoke and go out. Give it a dry day or two.")
+		&"snow":
+			return ThemeData.word("granary.wet_snow", "The thatch lies under snow. Fire put to it now would smoke and go out.")
+	var line := ThemeData.word("granary.burn_hint", "Fire is a deed. Whoever sees it will remember it, and so will the price of bread.")
+	if ValleyWeatherFire.of(valley).lee_roofs("granary") > 0:
+		line += " " + ThemeData.word("granary.wind", "The wind blows toward the next roof, and sparks go with it.")
+	return line
 
 
 func open_board() -> Dictionary:
@@ -317,8 +335,7 @@ func open_board() -> Dictionary:
 				"hint": String(n.objective)})
 			continue
 		choices.append({"id": "accept:" + String(n.quest_id), "text": ("Accepted: " if bool(n.accepted) else "Take on: ") + String(n.title),
-			"enabled": not bool(n.accepted), "hint": clock + (String(n.offer) if String(n.offer) != "" else String(n.objective))
-				+ (" " + String(n.how) if String(n.get("how", "")) != "" else "")})
+			"enabled": not bool(n.accepted), "hint": clock + (String(n.offer) if String(n.offer) != "" else String(n.objective))})
 	var notice := {}
 	if not bd.proclamations.is_empty():
 		var p: Dictionary = bd.proclamations[0]
@@ -334,8 +351,6 @@ func open_board() -> Dictionary:
 	var feast := TownFeast.notice(s)                                                              # cloud PR: a feast today or near
 	if not feast.is_empty():
 		facts.push_front(feast)
-	for t: Dictionary in bd.tidings(player_slot):                         # cloud PR: news of elsewhere, not work
-		facts.append({"k": "News from %s" % String(t.place), "v": String(t.title)})
 	for k: Dictionary in OldDeeds.customs(s.chronicle, s.active_settlement_id, player_slot):      # cloud PR: the days this town keeps
 		facts.append({"k": String(k.name), "v": "%s. Kept since %s, %s ago.%s" % [String(k.when), String(k.why), String(k.years),
 			" It is today." if int(k.days_to) == 0 else ""]})
@@ -391,7 +406,7 @@ func open_stall(keeper: int, notice: Dictionary = {}) -> Dictionary:
 	if not barter:
 		choices.append(_haggle_row(keeper))
 	choices.append({"id": "steal", "text": "Lift something while %s looks away" % dl.store.first_name(keeper), "enabled": true,
-		"hint": "Theft is a deed. Eyes in the square may be on you."})
+		"hint": "Theft is a deed. Eyes in the square may be on you." + WeWeatherLife.cover_hint(valley)})
 	# Silencing a witness (law.md): the one you robbed works behind this counter, so the word with them starts here.
 	var hush: Dictionary = ValleyLaw.of(s).silence_stake(player_slot, keeper) if ValleyLaw.of(s) != null else {}
 	if not hush.is_empty():
@@ -403,6 +418,7 @@ func open_stall(keeper: int, notice: Dictionary = {}) -> Dictionary:
 	if law != null and not law.pack_goods(player_slot).is_empty():
 		choices.append({"id": "offer_goods", "text": "Offer %s the goods in your pack" % dl.store.first_name(keeper), "enabled": true,
 			"hint": "An honest stall buys clean goods. Stolen wares are known by their marks."})
+	choices.append_array(ValleyHuntingLaw.of(valley).stall_rows(valley, player_slot, keeper))   # cloud WE: game, and whether he will be asked for a licence
 	choices.append_array(ValleyRumours.stall_choices(valley))   # cloud U: the valley's map, as the innkeeper sells it
 	var deals: Array = []
 	for g2: String in line:
@@ -511,16 +527,13 @@ func _on_choice(id: String) -> void:
 		"granary":
 			if id == "burn":
 				close_card()
-				_done(dl.burn_granary(player_slot, pos, observers(), _los))
+				var lit: Dictionary = dl.burn_granary(player_slot, pos, observers(true), _los)
+				_done(lit)
+				if bool(lit.get("ok", false)) and not bool(lit.get("smoulder", false)):
+					ValleyWeatherFire.of(valley).building_burnt("granary")
 			elif id == "deliver":
 				close_card()
 				_done(dl.deliver_grain(player_slot, pos, observers()))
-			elif id.begins_with("send:"):
-				var to := int(id.trim_prefix("send:"))
-				close_card()
-				for c: Dictionary in _board().grain_calls(player_slot):
-					if int(c.settlement_id) == to:
-						_done(dl.send_grain(player_slot, pos, observers(), to, int(c.measures)))
 		"board":
 			if id == "laws":
 				close_card()
@@ -560,6 +573,9 @@ func _on_choice(id: String) -> void:
 				_reopen_stall()
 			elif id == "haggle":
 				open_haggle(int(_card_ctx.get("keeper", 0)))
+			elif id == "we_game":                     # cloud WE: game, with or without a licence
+				_toast(String(ValleyHuntingLaw.of(valley).sell_game(valley, player_slot, int(_card_ctx.get("keeper", 0))).get("line", "")))
+				_reopen_stall()
 			elif id == "offer_goods":
 				close_card()
 				var law: ValleyLaw = ValleyLaw.of(s)
@@ -800,6 +816,9 @@ func where_you_stand(rec: Dictionary) -> String:
 	var by_law := law_book.crime_line(String(rec.get("kind", ""))) if law_book != null and not w.is_empty() else ""
 	if by_law != "":
 		out = by_law + " " + out                 # cloud U laws: the law is named when it touches the player
+	var we := WeWeatherLife.on(valley)
+	if we != null:
+		out += we.hid_line(rec.get("weather_hid", []), st, String(rec.get("kind", "")) == "Arson")   # cloud WE: whom the weather kept from seeing it
 	last_stand = out
 	return out
 
@@ -904,9 +923,9 @@ func on_matter_deed(d: Dictionary) -> Dictionary:
 	var near_granary := Vector2(at.x, at.z).distance_to(Vector2(ValleyDeeds.GRANARY_POS.x, ValleyDeeds.GRANARY_POS.z)) <= GRANARY_REACH_M
 	var rec: Dictionary
 	if kind_name == "Arson" and near_granary:
-		rec = dl.burn_granary(player_slot, at, observers(), _los)
+		rec = dl.burn_granary(player_slot, at, observers(true), _los, String(d.get("from_kind", "")) == "BuildingDamaged")
 	elif kind_name in ["Arson", "Vandalism", "Extinguish", "Assault", "Wound", "IllegalCasting"]:
-		rec = dl.record(player_slot, StringName(kind_name), {"pos": at, "observers": observers(), "los": _los,
+		rec = dl.record(player_slot, StringName(kind_name), {"pos": at, "observers": observers(kind_name == "Arson"), "los": _los,
 			"magnitude": clampf(float(d.get("magnitude", 1.0)), 0.1, 2.0), "subkind": String(d.get("subkind", "")),
 			"victim_key": "wendel_marsh" if near_granary else "", "place_key": "granary" if near_granary else "market"})
 	else:
@@ -966,7 +985,9 @@ func tick(dt: float) -> void:
 	if law_hold:
 		pursuit.release(_residents())
 	else:
-		pursuit.tick(dt, dl, _residents(), pos)
+		var we := WeWeatherLife.on(valley)
+		if bool(pursuit.tick(dt, dl, _residents(), pos, we.eyes() if we != null else 1.0).get("lost", false)):
+			_toast(we.word("watch_lost") % we.air())        # cloud WE: fog, rain or the dark took you out of his sight
 	_resist_grace = maxf(0.0, _resist_grace - dt)
 	_tick_acc += dt
 	if _tick_acc < 0.5:

@@ -367,6 +367,9 @@ func after_world_ready() -> void:
 	ValleyGroundedProps.of(host).build(host.get("world") as ValleyWorld)  # props lane: grounded props for Q5
 	LoadTrace.add("economy.grounded_props", lt)
 	lt = Time.get_ticks_usec()
+	ValleyLife.of(host).loaded(host)       # cloud WE: what the life providers held of the journey before
+	ValleyWeIce.of(host).on_loaded()
+	ValleyWeRoads.of(host).on_loaded()
 	ValleyMounts.of(host).build(host.get("world") as ValleyWorld)  # prod-mount: the stable, the horse, riding
 	LoadTrace.add("economy.mounts", lt)
 	ValleyLand.of(host).build(host.get("world") as ValleyWorld)  # lane N land: the strip, the race, the quarry, the wood, the pen, the buyer
@@ -847,7 +850,9 @@ func apply_restored() -> Dictionary:
 			(ws as ValleyWildernessSites).import_state_dict(sh["wilderness_sites_state"])
 		var st: Variant = host.get("activity_stations")
 		if sh.get("activity_stations_state") is Dictionary and not (sh["activity_stations_state"] as Dictionary).is_empty() and st is ValleyActivityStations:
-			(st as ValleyActivityStations).import_state_dict(sh["activity_stations_state"])
+			var took := (st as ValleyActivityStations).import_state_dict(sh["activity_stations_state"])
+			if not bool(took.get("ok", false)):
+				push_warning("the stations' state was not taken back: %s" % String(took.get("error", "")))
 		if sh.get("caravans_state") is Dictionary and caravans != null:
 			caravans.import_state_dict(sh["caravans_state"])
 		var lc: Variant = host.get("living_clock")

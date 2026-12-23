@@ -918,4 +918,8 @@ PLACED = {
     "court_bench": [("table", (0, 0, 0), 0), ("stool", (0, 0, -14), 0), ("bench", (0, 0, 22), 0),
                     ("patrol_banner", (-26, 0, -8), 0), ("patrol_lantern_pole", (24, 0, -8), 0)],
     "stocks": [("stocks", (0, 0, 0), 0)],
+    # Cloud WE: the rail another's horse is tied at (game/scenes/valley/we/valley_horse_dealings.gd) and the post at a
+    # kept hunting ground.
+    "hitching_rail": [("hitching_rail", (0, 0, 0), 0)],
+    "hunting_post": [("hunting_post", (0, 0, 0), 0)],
 }

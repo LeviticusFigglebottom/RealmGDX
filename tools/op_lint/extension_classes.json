@@ -637,6 +637,57 @@
     {
      "arguments": [
       {
+       "name": "known",
+       "type": "bool"
+      },
+      {
+       "name": "pass",
+       "type": "int"
+      },
+      {
+       "name": "why",
+       "type": "String"
+      },
+      {
+       "name": "haul_loss",
+       "type": "float"
+      },
+      {
+       "name": "host_loss",
+       "type": "float"
+      }
+     ],
+     "name": "set_road_weather",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_road_weather",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "from_id",
+       "type": "int"
+      },
+      {
+       "name": "to_id",
+       "type": "int"
+      }
+     ],
+     "name": "road_over_mountain",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [
+      {
        "name": "army_id",
        "type": "int"
       },
@@ -3337,6 +3388,30 @@
     {
      "arguments": [
       {
+       "name": "field",
+       "type": "Dictionary"
+      }
+     ],
+     "name": "bend_nodes",
+     "return_value": {
+      "type": "PackedFloat32Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "field",
+       "type": "Dictionary"
+      }
+     ],
+     "name": "bent_cells",
+     "return_value": {
+      "type": "PackedByteArray"
+     }
+    },
+    {
+     "arguments": [
+      {
        "name": "tiles_h",
        "type": "Array"
       },
@@ -5074,6 +5149,34 @@
      "name": "build_mesh",
      "return_value": {
       "type": "ArrayMesh"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "from",
+       "type": "Vector2i"
+      },
+      {
+       "name": "to",
+       "type": "Vector2i"
+      },
+      {
+       "name": "scale",
+       "type": "float"
+      },
+      {
+       "name": "offset",
+       "type": "Vector3"
+      },
+      {
+       "name": "merged",
+       "type": "bool"
+      }
+     ],
+     "name": "mesh_surfaces",
+     "return_value": {
+      "type": "Array"
      }
     },
     {

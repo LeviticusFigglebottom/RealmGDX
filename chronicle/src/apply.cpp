@@ -315,6 +315,15 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         return;
     }
     if (c.op == OP_STRIKE) { apply_strike(w, c); return; }
+    if (c.op == OP_ROAD_WEATHER) {                                // the host's sky over the players (§20.18)
+        const i64 v = c.a[1], pass = v & 255, why = v >> 8 & 255, cart = v >> 16 & 65535, host = v >> 32 & 65535;
+        if (c.issuer || (c.flags & CF_PLAYER) || c.a[0] < 0 || c.a[0] > 1) return;       // host/system input only
+        if (!c.a[0]) { w.road_weather = RoadWeather{}; return; }
+        if (pass >= RP_COUNT || cart > 10000 || host > 10000) return;
+        if (why != CH_WEATHER && why != CH_MUD && why != CH_SNOW && why != CH_STORM) return;
+        w.road_weather = RoadWeather{1, (u8)pass, (u8)why, (u16)cart, (u16)host, w.tick};
+        return;
+    }
     if (c.op == OP_P_BATTLE) { apply_player_battle(w, c); return; }
     if (c.op == OP_P_TAX) { apply_player_tax(w, c); return; }
     if (c.op == OP_P_PLOT) { apply_player_plot(w, c); return; }
@@ -896,6 +905,8 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         if (!held) s.besieger = a.id;
         s.siege_progress = fx_add(s.siege_progress, (fx)c.a[0]);
         a.troops -= a.troops / 2000;                          // hourly attrition
+        if (w.road_weather.why == CH_SNOW && w.road_weather.host_loss && w.road_weather_at(s.x, s.z))
+            a.troops -= (u32)((u64)a.troops * w.road_weather.host_loss / 10000 / 500);   // §20.18: a winter siege: frost and hunger
         if (s.siege_progress < FX_ONE) return;
         EntityId loser = s.owner, sid = s.id, aid = a.id, owner = a.owner;
         // A player's realm does not end while it has anything left to give (cloud U): under the walls of its capital

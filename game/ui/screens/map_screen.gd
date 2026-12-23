@@ -1101,6 +1101,8 @@ func _render_inspector() -> void:
 	travel_btn.disabled = is_here or no_way or no_road != ""
 	travel_btn.pressed.connect(func() -> void: request_travel_to_selected())
 	act_row.add_child(travel_btn)
+	if no_road == "" and not is_here:
+		no_road = String(site.get("way", ""))          # cloud WE: he may go, and the mud or the snow makes it long
 	if no_road != "":
 		var why := Label.new()
 		why.name = "NoRoadWords"

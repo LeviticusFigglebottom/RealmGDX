@@ -54,8 +54,10 @@ func index() -> float:
 
 
 ## A relic is worth its silver and its name: what cloth fetches this week does not move it.
-func _index_for(it: ItemModel) -> float:
-	return 1.0 if GearCatalog.kind(it) == &"curio" else index()
+func _index_for(it: ItemModel, he_buys := false) -> float:
+	if GearCatalog.kind(it) == &"curio":
+		return 1.0
+	return index() * (ValleyWeSeasons.paid_for(session, it, SHOP_ASKS, SHOP_PAYS) if he_buys else ValleyWeSeasons.worth_of(session, it))      # cloud WE: a cloak in winter
 
 
 func _record() -> Dictionary:
@@ -107,7 +109,7 @@ func pays(it: ItemModel) -> int:
 	var st := _own_work(it)
 	if st != "":
 		return int(StationCraft.of(session).quote(session, slot, st, it).get("price", 1))
-	return maxi(1, floori(float(GearCatalog.price_cp(it)) * SHOP_PAYS * minf(_index_for(it), PAYS_INDEX_MAX)))
+	return maxi(1, floori(float(GearCatalog.price_cp(it)) * SHOP_PAYS * minf(_index_for(it, true), PAYS_INDEX_MAX)))
 
 
 ## The craft station whose buyer takes `it`, for a piece the player made at one ("" for anything else): at the boards it

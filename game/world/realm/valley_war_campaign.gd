@@ -935,7 +935,7 @@ func _step_march() -> void:
 	if not meet.is_empty():
 		var r := vb.open_battle(slot, meet)
 		if bool(r.get("ok", false)):
-			_tell(slot, "march_battle", "After %d hours on the road the hosts meet. The lines dress for battle." % int(m.h))
+			_tell(slot, "march_battle", ("After %d hours on the road the hosts meet." % int(m.h) if int(m.h) > 1 else "The hosts meet within the hour.") + " The lines dress for battle.")
 			slot_state(slot)["march"] = {}
 			return
 	var w := read_world(int(m.get("realm", 0)))

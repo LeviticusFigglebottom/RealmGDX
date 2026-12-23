@@ -119,6 +119,7 @@ PLACED = ["sparring_ring", "guild_strongbox", "war_council_table", "hunters_trai
           "weavers_loom", "potters_yard",     # W crafts two: the loom and the potter's wheel
           "counting_house", "ferry_landing",                       # W travel (valley_travel_places.gd)
           "works_scaffold", "works_rampart", "tax_notice",         # W lord play (valley_lord_places.gd)
+          "hitching_rail", "hunting_post",                         # cloud WE (valley_horse_dealings.gd, valley_hunting_law.gd)
           "court_bench", "stocks"]                                 # W lord play, the court (valley_court.gd)
 # The valley's waystones as standing stones (aip_waystones.py, docs/slice/polish-r4/README.md).
 WAYSTONES = ["waystone_guild", "waystone_cathedral", "waystone_wayfarer", "waystone_assize", "waystone_physick"]

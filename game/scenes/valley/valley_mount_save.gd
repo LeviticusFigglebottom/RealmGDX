@@ -100,6 +100,8 @@ static func validate(d: Dictionary) -> String:
 	var hs: Variant = d.get("horses", [])
 	if not (hs is Array):
 		return "horses must be an Array"
+	if d.has("goods") and not (d["goods"] is Dictionary):
+		return "goods must be a Dictionary"          # cloud WE (HorseBook): read leniently, row by row
 	for h_v: Variant in (hs as Array):
 		if not (h_v is Dictionary):
 			return "a horse is not a Dictionary"
