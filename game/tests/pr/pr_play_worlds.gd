@@ -219,6 +219,7 @@ func talk_round(n: int, max_s: float) -> void:
 				p.look_at(c.pos)
 		await p.frames(3)
 		if String(v.interact_target().get("kind", "")) != "talk":
+			p.log_row("wanted to speak with " + String(best.name), "E would use: " + str(v.interact_target().get("id", "")) + " " + p.hud_prompt())
 			continue
 		await p.key("E")
 		await p.frames(8)
@@ -230,8 +231,8 @@ func talk_round(n: int, max_s: float) -> void:
 
 
 func _panel() -> Node:
-	for n: Node in p.j.launcher.find_children("*", "Control", true, false):
-		if n.has_method(&"speech_text") and n.has_method(&"choice_buttons") and (n as Control).visible:
+	for n: Node in p.j.launcher.find_children("*", "", true, false):
+		if n.has_method(&"speech_text") and n.has_method(&"choice_buttons") and bool(n.get(&"visible")):
 			return n
 	return null
 
@@ -239,6 +240,7 @@ func _panel() -> Node:
 func _converse(who: Dictionary) -> void:
 	var dp := _panel()
 	if dp == null:
+		p.log_row("talk", "no talk panel found")
 		await close()
 		return
 	var nm := (dp.get(&"_name") as Label).text
@@ -255,8 +257,8 @@ func _converse(who: Dictionary) -> void:
 			var id := String(b.get_meta(&"choice_id", ""))
 			if tried.has(id) or b.disabled or ["farewell", "charm", "bribe", "threat", "accept", "insult", "steal", "goad", "back"].any(func(w: String) -> bool: return id.containsn(w)):
 				continue
-			next = b
-			break
+			if next == null or b.text.containsn("ruler"):
+				next = b                      # what he makes of the rulers is asked before the rest runs out
 		if next == null:
 			break
 		tried[String(next.get_meta(&"choice_id", ""))] = true
@@ -291,12 +293,12 @@ func read_pages(day: int) -> void:
 func country(max_s: float, from_i: int) -> void:
 	var t0 := Time.get_ticks_msec()
 	var i := from_i
-	p.stop_on_prompt = true
 	while Time.get_ticks_msec() - t0 < int(max_s * 1000.0):
+		p.stop_on_prompt = _out_of_town()     # in the streets he does not stop: that was the town's round
 		var to: Vector3 = COUNTRY[i % COUNTRY.size()]
 		p.doing = "in the country, toward (%d,%d)" % [int(to.x), int(to.z)]
 		await p.walk_keys(to, 3.0, 25.0, true)
-		if p.fresh_prompt() != "":
+		if _out_of_town() and p.fresh_prompt() != "":
 			var pr := p.hud_prompt()
 			await p.interact("(country)")
 			var w := screen_words(60)
@@ -304,13 +306,17 @@ func country(max_s: float, from_i: int) -> void:
 			note_seen("On the way: " + pr, w)
 			await close()
 		var foe := p.nearest_foe(18.0)
-		if not foe.is_empty():
+		if _out_of_town() and not foe.is_empty():
 			var fw := String(foe.get("name", foe.get("label", foe.get("kind", "?"))))
-			var r := await p.fight(20.0, "in the country")
+			var r := await p.fight(12.0, "in the country")
 			out.met.append({"at": p.clock_str(), "foe": fw, "fight": r})
 			note_seen("A fight", ["%s: my health %d -> %d%s" % [fw, int(r.hp0), int(r.hp1), ", beaten down" if bool(r.downed) else ""]])
 		i += 1
 	p.stop_on_prompt = false
+
+
+func _out_of_town() -> bool:
+	return Vector2(v.player_actor.global_position.x, v.player_actor.global_position.z).length() > 55.0
 
 
 func to_night() -> void:
@@ -412,8 +418,8 @@ func _run() -> void:
 	for day: int in [2, 3]:
 		day_mark(day)
 		await read_board(day)
-		await read_stall(day)
 		await talk_round(5, day_s * 0.5)
+		await read_stall(day)                 # the stalls open at half past seven
 		await country(day_s * 0.4, 3 * (day - 1))
 		if day == 3:
 			await read_pages(3)
