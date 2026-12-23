@@ -21,6 +21,20 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 
+const ONE_STEP_C := 10.0               # from one climate to the next the mean goes up by 9 to 13 degrees
+static var _bands := {}               # land -> its temperatures   # op_lint: static ok, the main thread's
+
+
+## How many degrees a climate's mean lies outside a land's own temperatures.
+static func _off_climate(id: String, climate: String) -> float:
+	if _bands.is_empty():
+		for d: Dictionary in Inputs.build(1, [], 0, {})["biomes"]:
+			_bands[String(d["id"])] = d["temperature_c"]
+	var b: Array = _bands.get(id, [-99.0, 99.0])
+	var c := float({"frozen": -14.0, "cold": -4.0, "temperate": 9.0, "warm": 18.0, "hot": 27.0}[climate])
+	return maxf(maxf(float(b[0]) - c, c - float(b[1])), 0.0)
+
+
 static func planner(seed_v: int, size: String, climate: String) -> RefCounted:
 	var p: RefCounted = Planner.new()
 	var given := Inputs.build(seed_v, [], 0, {"world.size": size, "world.climate": climate})
@@ -127,6 +141,8 @@ func _run() -> void:
 	var odd_worlds := 0
 	var odd_most := 0
 	var wrong := 0
+	var far_off := 0.0
+	var far_what := ""
 	var widest := 0.0
 	var widest_of := ""
 	var odd_wide := 0.0
@@ -170,6 +186,10 @@ func _run() -> void:
 					elif not strange.has(id) and ids.size() > 4 and sh > widest:
 						widest = sh
 						widest_of = "%s in %s %s seed %d" % [id, size, climate, s]
+					var how_far := _off_climate(id, climate)
+					if how_far > far_off:
+						far_off = how_far
+						far_what = "%s in %s %s seed %d" % [id, size, climate, s]
 					wrong += 1 if HOT.has(id) and climate in ["frozen", "cold", "temperate"] or FROST.has(id) and climate in ["temperate", "warm", "hot"] else 0
 					if all.has(id) and i < (r[2] as Array).size():
 						var km2 := float(r[2][i]) * float(r[3]) * float(r[3])
@@ -195,6 +215,8 @@ func _run() -> void:
 	if seeds >= 20 and climates.size() == 5:
 		_ok(never.is_empty(), "every land that needs no coast comes somewhere; never: %s" % str(never))
 	_ok(wrong == 0, "no dunes, savanna or jungle below warm, no glacier or tundra above cold (%d)" % wrong)
+	_ok(far_off <= ONE_STEP_C, "no land more than one step of warmth from its world: %.0f degrees at most (%s)" % [far_off, far_what])
+	_ok(_off_climate("savanna", "frozen") > ONE_STEP_C and _off_climate("glacier", "temperate") > ONE_STEP_C, "the rule itself: savanna in a frozen world, a glacier in a temperate one, are caught")
 	_ok(odd_most <= 2 and odd_worlds < worlds, "the strange lands in %d of %d worlds, at most %d in one" % [odd_worlds, worlds, odd_most])
 	_ok(smallest > (0.08 if "tiny" in sizes or "small" in sizes else 0.1), "the smallest land's whole piece is %.2f km2 (%s)" % [smallest, small_of])
 	print("W worlds with a wet side [all, fen, lakeland]: ", wet)

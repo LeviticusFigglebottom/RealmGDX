@@ -799,6 +799,13 @@ func _whole_pieces(win: PackedInt32Array, k: int, usual_k: int, basin_idx: int, 
 		stats["lands_grown"] = int(stats.get("lands_grown", 0)) + 1
 
 
+## How many degrees the world's mean lies outside a land's own temperatures.
+func _off_climate(d: Dictionary) -> float:
+	var tr: Array = d["temperature_c"]
+	var c := float(knobs.get("climate_c", 9.0))
+	return maxf(maxf(float(tr[0]) - c, c - float(tr[1])), 0.0)
+
+
 ## What balancing by weight could not bring down is worn back from its rim, layer by layer, by the lands that lie beside it: a
 ## strange land to a place in its country, any other (where five lands and more have come) to under half of it.
 func _wear_back(win: PackedInt32Array, k: int, usual_k: int, basin_idx: int, hold: PackedByteArray, odd_ones: PackedByteArray) -> void:
@@ -908,6 +915,8 @@ func _build_biomes() -> Dictionary:
 		if is_basin:
 			elig.append(d)
 			elig_w.append(maxf(w, 0.5))
+		elif all and not enabled.has(id) and _off_climate(d) > float((rules["biomes"] as Dictionary)["step_of_warmth_c"]):
+			continue                       # no savanna in a frozen world, however warm a valley of it
 		elif (all or enabled.has(id)) and w > 0.0:
 			elig.append(d)
 			elig_w.append(w)
