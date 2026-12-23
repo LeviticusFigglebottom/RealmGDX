@@ -316,3 +316,4 @@
 - 2026-12-23 18:39 UTC: playtest round, my rows 306 to 343 on c6f5dee3: 16 of 38 done, no red. After it: openings8, horse13, next1 and next2 (all taken). Open for an idle runner: first-morning, lords1.
 - heartbeat 2026-12-23 18:45 UTC (running: 155637_one-playtest3_c test_story_bots,155637_one-playtest3_c test_story_play_war,155637_one-playtest3_c test_story_play_past,155637_one-playtest3_c test_story_anchor_reach; 41 waiting)
 - heartbeat 2026-12-23 19:04 UTC (running: 155637_one-playtest3_c test_z_belorgard_fit,155637_one-playtest3_c test_z_first_hour,183402_horse13 test_every_script_loads; 73 waiting)
+- heartbeat 2026-12-23 19:22 UTC (running: 155637_one-playtest3_c test_story_play_war,155637_one-playtest3_c test_story_play_below; 3 waiting)
