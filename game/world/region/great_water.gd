@@ -561,6 +561,9 @@ static func shape(g: PackedFloat32Array, form: PackedFloat64Array, h: float, e: 
 		var y := maxf(h, lv + (side - lv) * (1.0 - _ss(110.0, 300.0, e)))
 		y = minf(y, side + maxf(e - 40.0, 0.0) * 0.5)
 		hs += y * form[T_FJORD]
-	hs += (minf(hs, lv + 0.1 + 0.55 * e) - hs) * _ss(0.3, 0.65, form[T_LAND])
+	# A landing: cut down into the rock, and under a cliff heaped up from the water as well, for there its foot is a level ledge.
+	var ramp := lv + 0.1 + 0.55 * e
+	var fill := hs + (maxf(hs, minf(ramp, lv + 0.7 * form[T_HIGH])) - hs) * _ss(0.3, 0.6, form[T_CLIFF])
+	hs += (minf(fill, ramp) - hs) * _ss(0.3, 0.65, form[T_LAND])
 	var out := h + (hs - h) * riv
 	return out + (h - out) * _ss(NEAR_M - 120.0, NEAR_M, e)

@@ -122,7 +122,7 @@ func _run() -> void:
 			if climate == "frozen" and wall + ease > 12:
 				_ok(wall * 5 > wall + ease and ease * 5 > wall + ease, "%s: along a fjord the bank is rock in %d places and a slope in %d" % [label, wall, ease])
 			# out of the water again: along rock a landing at least every 80 m, two at least on an island, two strides wide, under
-			# 45 degrees from where one feels the ground up to 20 m inland
+			# 45 degrees from where one feels the ground to the end of its way inland
 			var ls: PackedFloat32Array = d.great_water["landings"]
 			var steep := 0
 			var lands := 0
@@ -135,7 +135,7 @@ func _run() -> void:
 				var good := true
 				for off: float in [-0.8, 0.8]:
 					var was := INF
-					for q in range(-6, 21):
+					for q in range(-6, int(ls[k + 4]) + 1):
 						var on := lp + way * minf(float(q), ls[k + 4]) + way.orthogonal() * off
 						var hq := d.design_height(on.x, on.y)
 						good = good and (was == INF or hq - was <= 1.0)
@@ -145,6 +145,8 @@ func _run() -> void:
 					spots.append(lp)
 				else:
 					steep += 1
+					if steep <= 3:
+						print("     too steep: %s, %s, %.0f m in" % [lp.round(), d.shore_at(lp.x, lp.y)["form"], ls[k + 4]])
 			_ok(steep == 0 and lands > 8, "%s: %d landings, all of them walkable from the water (%d not)" % [label, lands, steep])
 			var lone := 0
 			var asked := 0
