@@ -55,7 +55,7 @@ Schema tags: core files use `realm-combat/1` and theme files use `realm-theme-co
 | Short | `short` | quiet, close, final | backstab ×3, finish, slip inside reach, pickpocket | silent kills, cuts bonds, pries locks |
 | Heavy (axes, picks) | `heavy` | committed swings that stagger and break guards | hyper-armour, guard break, hook shields, fell | doors, crates, timber walls, trees fall as bodies, shields split |
 | Blunt | `blunt` **(new token)** | crush through plate, knock out, take prisoners | dent, knock out (never kills outright), daze, shatter | shatters ice, glass, bone armour; ground slam; dents |
-| Polearms | `polearm` | reach and control | reach, brace (×2.5 vs charges), hook-trip, sweep 3 | holds doorways and bridges; pokes down lanterns and hives |
+| Polearms | `polearm` | reach and control | reach, brace (×2.5 vs charges; live: `game/combat/brace.gd`, `data/combat/brace.json`), hook-trip, sweep 3 | holds doorways and bridges; pokes down lanterns and hives |
 | Bows / crossbows / slings | `ranged` | aim, arc, light, pin | draw, ballistic arcs with wind, light arrows at any flame, pin cloth to wood | fire arrows ignite fuel; arrows stick and stay; sling stones break glass |
 | Thrown | `thrown` **(new token)** | throw anything, including liquids | flick, overhand, lob, entangle | flasks paint oil, water, acid or holy water; thrown lanterns start fires; rocks are free |
 | Unarmed and shields | `unarmed` | the environment is the weapon | shove, bash, grapple (throw, choke out, human shield, disarm), kick | into fire, water, lava, off ledges; kick doors; shields catch arrows and burn |

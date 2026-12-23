@@ -25,6 +25,7 @@ signal landed(impact: float, fall_speed: float)
 ## slot, family, stance (the weapon stance), dir, heavy, swing_id, clock and tip (the weapon tip, world), plus the
 ## kind's own fields. Emitted only on real ticks (never from the swing sub-steps), in the FSM's own order.
 signal anim_event(kind: StringName, info: Dictionary)
+signal brace_wanted                       # a charge comes at him and his spear is not set (Brace.coming): told once
 
 const _JourneyKnobs := preload("res://core/journey_knobs.gd")
 const S := 1.0 / 16.0
@@ -128,6 +129,9 @@ var block_dir := &""          # the guarded direction (directional blocks); &"" 
 var swim_vertical := 0.0      # -1 dive .. +1 surface (set via &"swim" command)
 var swim_controller: SwimController = null   # optional SwimController keyed by player_slot (no singleton)
 var is_swimming := false
+var brace_t := 0.0            # seconds his polearm has been set against a charge (Brace)
+var charge_t := 0.0           # a charge is on its way to him for this long yet
+var brace_told := false
 var in_water := false
 var leap_out := true          # (a test plants false: the jump from the water as it was, which the water's drag eats)
 var _leap_left := 0.0         # s left of a jump out of the water; its way and the edge's height
@@ -520,6 +524,7 @@ func tick(dt: float) -> void:
 	_riposte = maxf(0.0, _riposte - dt)
 	if fsm.state == ActionFSM.State.BLOCK:
 		_block_t += dt
+	Brace.tick(self, dt)
 	if saddle != null:
 		saddle.tick(dt)
 	# Simple style: a held auto swing turns into the family's heavy direction.

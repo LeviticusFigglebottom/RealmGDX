@@ -2401,7 +2401,9 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 	var speed := float(f["move_speed"]) * FoeTemper.mod(f, "move_speed")
 	var closing := false
 
-	if state == "staggered":
+	if _set_spear(f, actor, rows, dt):
+		_release_tokens(id)                      # a horse comes at him: he stands, his point set for her
+	elif state == "staggered":
 		_release_tokens(id)
 		f["stagger_t"] = maxf(0.0, float(f["stagger_t"]) - dt)
 		f["blocking"] = false
@@ -2660,6 +2662,53 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 		trail.step_trail(dt)
 
 
+## A man with a polearm sets it for a rider who comes at him (Brace.watch), and she is stopped on it. True: he stands so now.
+func _set_spear(f: Dictionary, actor: EncounterActor, rows: Array, dt: float) -> bool:
+	var spear := Brace.arms(String(f.get("archetype", "")))
+	var was := float(f.get("brace_t", 0.0)) > 0.0
+	var seen := {}
+	if not spear.is_empty() and String(f["state"]) in ["chase", "alert"]:
+		seen = Brace.watch(f, f["pos"] as Vector3, float(f["yaw"]), float(spear.reach), rows, dt)
+	if seen.is_empty():
+		f["brace_t"] = 0.0
+		if was:
+			f["blocking"] = false
+			actor.fsm.set_block(false)
+		return false
+	f["blocking"] = true
+	actor.fsm.set_block(true)
+	f["yaw"] = _lerp_angle_step(float(f["yaw"]), float(seen.yaw), Brace.foe("turn") * dt)
+	if bool(seen.met):
+		f["brace_t"] = 0.0
+		f["blocking"] = false
+		actor.fsm.set_block(false)
+		actor.anim.block_impact(1.4)
+		var hb := seen.horse as HorseBody
+		var info := Brace.throw_back(hb, float(f["attack_damage"]) * Brace.num("mult") * Brace.speed_k(hb.speed), {"name": String(f["display_name"]), "id": String(f["id"])})
+		if not info.is_empty():
+			_report_blow(info, f, "")
+	return true
+
+
+## The wolf in its spring has run onto a set spear: stopped, hurt and thrown down, and it bites nobody.
+func _on_a_point(w: Dictionary, pos: Vector3, way: Vector3, mps: float, rows: Array) -> bool:
+	for row: Dictionary in rows:
+		var a := row.get("actor") as RigActor
+		if a == null or bool(row.get("untouchable", false)):
+			continue
+		var m := Brace.meets(a, pos, way, mps, 0.6, 0.0, "wolf")
+		if m.is_empty():
+			continue
+		Brace.caught(a, way)
+		w["lunge_left"] = 0.0
+		_apply_damage_to_target(w, {"raw_damage": m.damage, "armor_pierce": 0.2, "poise_damage": m.poise, "hit_pos": pos + way * 0.6 + Vector3.UP * 0.6, "hit_dir": -way,
+			"hit_stop_ms": 90, "attacker_slot": a.slot, "attacker_pos": a.global_position, "heavy": true})
+		if bool(w["alive"]):
+			_stagger_target(w, float(m.stagger_s))
+		return true
+	return false
+
+
 ## Is the bout over without his yielding? The man he fights is down, the time is up, or the hero has gone.
 func _spar_over(f: Dictionary, rows: Array, dt: float) -> void:
 	f["spar_t"] = float(f.get("spar_t", 0.0)) + dt
@@ -2873,6 +2922,8 @@ func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
 			if not bool(w.get("committed", false)) and clock >= wu * _brain.commit_frac():
 				w["committed"] = true
 				w["lunge_dir"] = Vector3(sin(float(w["yaw"])), 0.0, cos(float(w["yaw"])))
+			if String(w["attack_id"]) == "lunge":
+				Brace.coming(row.get("actor") as RigActor)
 		elif state == "active":
 			# A straight, fixed path: no homing. A sidestep after the commit point is a clean dodge, and the jaw is
 			# swept through whatever it crosses, so a raised guard or a roll answers it.
@@ -2886,7 +2937,7 @@ func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
 				pos += ldir * step_m
 				w["yaw"] = atan2(ldir.x, ldir.z)
 			var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state if (is_inside_tree() and get_world_3d() != null) else null
-			for info: Dictionary in striker.sweep(pos, float(w["yaw"]), _row_actors(rows), _untouchables(rows), String(w["display_name"]), space):
+			for info: Dictionary in [] if _on_a_point(w, pos, ldir, move_spd, rows) else striker.sweep(pos, float(w["yaw"]), _row_actors(rows), _untouchables(rows), String(w["display_name"]), space):
 				_report_blow(info, w, "")
 		elif state == "recover":
 			frame = "stand"

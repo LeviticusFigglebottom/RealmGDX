@@ -1733,6 +1733,9 @@ func _spawn_local_player() -> void:
 		player_actor.executed.connect(_on_player_actor_executed)
 	if not player_actor.noise.is_connected(_on_player_actor_noise):
 		player_actor.noise.connect(_on_player_actor_noise)
+	player_actor.brace_wanted.connect(func() -> void:
+		if hud != null:
+			hud.show_toast(Brace.word("hint")))
 	_apply_active_weapon_loadout_to_player(false)
 	call_deferred(&"_ensure_live_mouse_captured")
 

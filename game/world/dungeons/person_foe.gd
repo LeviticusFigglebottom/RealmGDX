@@ -253,6 +253,11 @@ func show(xf: Transform3D, clip: String, phase: float, lands: float, dt: float, 
 					for i in 40:
 						anim.evaluate(0.05)
 			fsm.clip_t += step
+		"guard":                                      # his spear set for a horse (Brace)
+			fsm.state = ActionFSM.State.BLOCK
+			fsm.clip = &""
+			fsm.heavy = false
+			anim.telegraph = false
 		_:
 			if fsm.state == ActionFSM.State.DEAD:
 				anim.reset_death()
