@@ -15,9 +15,10 @@
   | 6 | one 022f03905 | 0.843 | 0.240 | 15.39 |
 
   Mean p95: next4 0.985, one 0.934. The 0.05 ms between them is less than the spread of `one` by itself (0.843 to 1.041); medians 0.261 and 0.254. Three runs a side cannot rule out a difference of that size, but nothing near the 4 ms bar.
+- **For the lead (09:25 ET), `test_valley_mounts` alone, in turn, 14:21 to 14:40 UTC: level, all six green. The red (156 us) was load.** Ridden tick, 100 us allowed: next4 818bd4e47 86.8, 94.8, 93.7 (mean 91.8); 022f03905 93.2, 94.6, 88.9 (mean 92.2). Nothing for W or N. The bar is close on both trees, 5 to 13 us away on this box, so any job beside may turn it red.
 - **claude/one is 818bd4e47 since 14:21 UTC (lead): this is the trunk's core profile now;** "claude/one 022f0390" below is the trunk before it.
 - `test_pad_pages` was red on bda6215b3 (the watch did not come at the arrest) and at another step on claude/one; Z mended the test in 818bd4e47, it runs again there. `test_journey_continuity` was killed for memory once (4 jobs), green alone.
-- **For Z and the lead: `test_esc_takes_the_top` is red on the trunk (818bd4e47) in ET5, its own planted fault; the 104 checks of the game pass.** ET5 opens a talk with the deaf menu in place and wants the menu caught over it. It fails when the menu is not caught, and also when `_talk()` finds nobody to talk to at that moment (line 201: then nothing is tried); the output does not say which. Two repeats here and the row on 022f03905 follow.
+- **For Z and the lead: `test_esc_takes_the_top` is red on the trunk (818bd4e47) in ET5, its own planted fault; the 104 checks of the game pass.** ET5 opens a talk with the deaf menu in place and wants the menu caught over it. It fails when the menu is not caught, and also when `_talk()` finds nobody to talk to at that moment (line 201: then nothing is tried); the output does not say which. **Again red on 818bd4e47 (2 of 2), green on 022f03905** ("Esc 1 opened the pause menu over it"): new on this trunk, not chance. A copy that says which of the two it is runs next.
 
 ## Red
 - `test_ai_round_three` rc 1, 183 s, 0 SCRIPT ERROR, peak 3070 MB, 2 beside at start

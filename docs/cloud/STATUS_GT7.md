@@ -39,3 +39,4 @@
 - 2026-12-23 14:23 UTC: INBOX 09:25 ET read: test_valley_mounts runs alone now, three a side. **For Z and the lead, a new red of the trunk: test_esc_takes_the_top, ET5 only (its planted fault not caught; the game's 104 checks pass); two repeats and the old trunk's row follow.**
 - heartbeat 2026-12-23 14:26 UTC. z-next4_core: 146 green, 5 red, 283 to go
 - heartbeat 2026-12-23 14:42 UTC. z-next4_core: 146 green, 5 red, 278 to go
+- 2026-12-23 14:42 UTC: **test_valley_mounts alone, six in turn, all green: ridden tick next4 86.8, 94.8, 93.7 us; old trunk 93.2, 94.6, 88.9 (100 allowed): level.** test_esc_takes_the_top ET5: red 2 of 2 on 818bd4e47, green on 022f03905, so new; its cause is looked for now.
