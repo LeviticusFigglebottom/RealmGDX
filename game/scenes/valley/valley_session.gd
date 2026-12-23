@@ -147,6 +147,7 @@ var _plot_desk: PlotDesk = null
 var hub_notables: NotablesV2Sim = null
 var hub_political: PoliticalActions = null
 var sim_router: _SimRouter = null
+var trade_flow: ValleyTradeFlow = null       # cloud W: what a player trades moves the Chronicle's stock and prices
 var _quest_data_theme_id: String = ""
 var music_director: AdaptiveMusicDirector = null
 var _owns_music_director: bool = false
@@ -251,6 +252,9 @@ func _wire_live_hooks() -> void:
 	if sim_router == null:
 		sim_router = _SimRouter.new(self)
 	game_session.bus.sim_sink = sim_router.on_bus_sim_command
+	if trade_flow == null:
+		trade_flow = ValleyTradeFlow.new(self)
+	trade_flow.bind(surfaces)
 	quest_director.bind_command_bus(game_session.bus, quest_log, Callable(self, &"_current_chronicle_tick"))
 	if livelihoods != null:
 		livelihoods.bind_notice_feed(notice_feed)
