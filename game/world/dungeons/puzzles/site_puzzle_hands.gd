@@ -147,7 +147,14 @@ static func work(pz: Dictionary, s: Dictionary, id: String, side := Vector2.ZERO
 		"lever":
 			return _do(pz, s, "pull:%d" % n)
 		"handle":
-			return _do(pz, s, "try")
+			var tried := s.duplicate(true)             # (`hold`: where the needle came to rest, for whoever looks later)
+			tried.hold = -1
+			var r0 := _do(pz, tried, "try")
+			if bool(r0.ok) and not bool(r0.solved):
+				for ev: Dictionary in r0.events:
+					if String(ev.kind) == "needle":
+						(r0.s as Dictionary)["hold"] = int(ev.right)
+			return r0 if bool(r0.ok) else _no(s, String(r0.say))
 		"gutter":
 			return _do(pz, s, "rotate:%d" % n)
 		"tap":
@@ -325,7 +332,7 @@ static func way_from(pz: Dictionary, s: Dictionary) -> Array:
 	var now := s.duplicate(true)
 	if String(pz.model) == "push":
 		return _push_way(pz, s)
-	if int(now.hold) >= 0 and String(pz.model) != "plates":         # lay down what he carries first
+	if int(now.hold) >= 0 and String(pz.model) != "plates" and String(pz.model) != "levers":         # lay down what he carries first
 		var back := "%s%d" % ["weight" if String(pz.model) == "balance" else "niche", int(now.hold)]
 		out.append([back, Vector2.ZERO])
 		var put := work(pz, now, back)

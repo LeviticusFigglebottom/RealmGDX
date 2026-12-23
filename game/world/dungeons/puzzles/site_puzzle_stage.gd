@@ -160,10 +160,7 @@ func nearest(at: Vector3, look := Vector3.ZERO) -> Dictionary:
 	_from = at
 	var best := {}
 	var least := INF
-	var face := look
-	if face == Vector3.ZERO:
-		var p := _player()
-		face = p.global_basis.z if p != null and p.global_position.distance_to(at) < 0.5 else Vector3.ZERO
+	var face := look if look != Vector3.ZERO or sd == null else sd.facing(at)
 	var pts := points()
 	for id: String in pts:
 		var off := (pts[id] as Vector3) - at
@@ -173,7 +170,7 @@ func nearest(at: Vector3, look := Vector3.ZERO) -> Dictionary:
 		var d := off.length()
 		if d > REACH_M:
 			continue
-		var score := d * (1.25 - 0.45 * face.normalized().dot(off.normalized())) if face != Vector3.ZERO and d > 0.05 else d
+		var score := KeyChoice.eyed(off, face)
 		if score < least:
 			least = score
 			best = {id = id, pos = pts[id], d = score}
@@ -418,9 +415,6 @@ func _event(w: Dictionary, p: Dictionary, ev: Dictionary, who: int, at: Vector3,
 		"needle":
 			_sound("wood", at)
 			told = _own(w.pz, "told", "needle", {n = int(ev.right), of = int(ev.of)})
-			var hand: Variant = (w.nodes as Dictionary).get("needle", null)
-			if hand is Node3D:
-				create_tween().tween_property(hand, ^"rotation:z", 1.1 - 2.2 * float(int(ev.right)) / maxf(1.0, float(int(ev.of))), 0.5)
 		"scrape": _sound("scrape", at)
 		"water":
 			_sound("water", at)

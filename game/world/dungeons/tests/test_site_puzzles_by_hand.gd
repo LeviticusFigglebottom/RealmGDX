@@ -9,7 +9,7 @@ extends SceneTree
 ##       same; a wrong try answers and costs, and it goes on
 ##   PH6 a player with keys only (DelveBot, nothing solved for him, the dwellers gone) gets from the door to the end of every
 ##       place: every lock open, every puzzle solved by its own things, every room of the main way seen
-## REALM_PZ_QUICK=1: seed 1 and the bell house only. REALM_PZ_ONLY=<part of a name> plays only those places in PH6; REALM_PZ_PURE=1 leaves PH6 out.
+## REALM_PZ_QUICK=1: seed 1, the bell house and the place named by ONLY. REALM_PZ_ONLY=<part of a name> plays only those places in PH6; REALM_PZ_PURE=1 leaves PH6 out.
 ## godot --headless --path game --script res://world/dungeons/tests/test_site_puzzles_by_hand.gd
 
 var _passed := 0
@@ -64,7 +64,10 @@ func _run() -> void:
 func _places() -> Dictionary:
 	var out := {}
 	var quick := OS.get_environment("REALM_PZ_QUICK") == "1"
-	for s in range(1, 2 if quick else 13):
+	var only := OS.get_environment("REALM_PZ_ONLY")
+	for s in range(1, 13):
+		if quick and s != 1 and not only.begins_with("s%d_" % s):
+			continue
 		var bel := ValleyLandscapeBuilder.new()
 		bel.prepare(s)
 		var d := RegionDesign.new()
@@ -74,7 +77,7 @@ func _places() -> Dictionary:
 		for id: String in by:
 			out["s%d_%s" % [s, id]] = by[id]
 	for id2: String in ["borrowed_supper", "drowned_choir", "house_that_counts", "last_shift", "tower_downward", "widows_light"]:
-		if quick and id2 != "house_that_counts":
+		if quick and id2 != "house_that_counts" and (only == "" or not id2.contains(only)):
 			continue
 		out[id2] = SitePresetProof.plan_for(id2)
 	return out
@@ -225,6 +228,11 @@ func _bells(world: DelveBotWorld, vs: ValleySession, plans: Dictionary) -> void:
 				return Vector3((p.out as Vector2i).x, 0.0, (p.out as Vector2i).y)
 		return Vector3.ZERO
 	var at: Vector3 = bell.call(first) + out_of.call(first) * 0.9
+	_faced(st, pid, "the bells")
+	KeyChoice.planted_elbow = true
+	var wrongs := _faced(st, pid, "planted")
+	KeyChoice.planted_elbow = false
+	_ok(wrongs > 0, "PH5 planted: with the elbow counting as before, another bell than the one he looks at rings", "%d places" % wrongs)
 	var struck := st.blow(at, -(out_of.call(first) as Vector3), 0)
 	_ok(struck == "%s/bell%d" % [pid, first] and int((st.state_of(pid).v as Array)[0]) == 1, "PH5 a blow rings the bell before him", "%s %s" % [struck, str(st.state_of(pid))])
 	_ok(st.blow(at, out_of.call(first), 0) == "", "PH5 a blow the other way rings nothing")
@@ -258,9 +266,50 @@ func _bells(world: DelveBotWorld, vs: ValleySession, plans: Dictionary) -> void:
 	_ok(clean.is_empty() and wordless(plain).size() == 1, "PH4 planted: one bell without a prompt is found", str(wordless(plain)))
 
 
+static func _flat(a: Vector3, b: Vector3) -> Vector3:
+	return Vector3(a.x - b.x, 0.0, a.z - b.z)
+
+
+## Wherever he stands before a thing and looks at it, the key is for that thing, not for its neighbour at his elbow. (Where
+## another stands in the same line of sight and nearer, that one may have it.)
+func _faced(st: SitePuzzleStage, pid: String, name: String) -> int:
+	var n := 0
+	var no_place := 0
+	var bad: Array[String] = []
+	var ids: Array = st.points().keys()
+	for p: Dictionary in (st._by_id[pid] as Dictionary).pieces:
+		var id := "%s/%s" % [pid, String(p.id)]
+		if not ids.has(id) or p.out == Vector2i.ZERO:
+			continue
+		var to := st.thing_at(pid, String(p.id))
+		for deg: int in [-50, -25, 0, 25, 50]:
+			for m: float in [0.8, 1.1, 1.4]:
+				var from := to + Vector3((p.out as Vector2i).x, 0.0, (p.out as Vector2i).y).rotated(Vector3.UP, deg_to_rad(deg)) * m
+				var look := (to - from).normalized()
+				var hidden := false
+				var inside := false                        # (nobody stands in the stone foot of the next lever)
+				for o: String in ids:
+					var off := (st.points()[o] as Vector3) - from
+					off.y = 0.0
+					if o != id and off.length() < 0.45:
+						inside = true
+					if o != id and off.length() < m and look.dot(off.normalized()) > 0.95:
+						hidden = true
+				no_place += int(inside)
+				if hidden or inside:
+					continue
+				n += 1
+				var got := String(st.nearest(from, look).get("id", ""))
+				if got != id:
+					bad.append("%s from %d degrees, %.1f m: %s, %.2f m from him, %.0f degrees off" % [String(p.id), deg, m, got, _flat(st.points().get(got, from), from).length(), rad_to_deg(_flat(st.points().get(got, from), from).angle_to(look))])
+	if name != "planted":
+		_ok(n > 20 and bad.is_empty(), "PH5 the key is for what he looks at (%s, %d places, %d more are inside the next thing)" % [name, n, no_place], "%d wrong %s" % [bad.size(), str(bad.slice(0, 5))])
+	return bad.size()
+
+
 ## Fire at a brazier, a foe and a thing let fall on the plates.
 func _other_ways(world: DelveBotWorld, plans: Dictionary) -> void:
-	for model: String in ["flip_ring", "plates"]:
+	for model: String in ["flip_ring", "plates", "levers"]:
 		for name: String in plans:
 			var pz := {}
 			for z: Dictionary in (SiteLive.site(plans[name]).puzzles as Dictionary).puzzles:
@@ -270,6 +319,8 @@ func _other_ways(world: DelveBotWorld, plans: Dictionary) -> void:
 				continue
 			var st := _mount(world, plans[name], "o_" + name, int(pz.level))
 			var pid := String(pz.id)
+			if model == "levers":
+				_faced(st, pid, "%s of %s" % [model, name])
 			var up := Vector3(0.0, 0.94, 0.0)
 			if model == "flip_ring":
 				var cold := (pz.start as Array).find(0)
@@ -279,6 +330,20 @@ func _other_ways(world: DelveBotWorld, plans: Dictionary) -> void:
 				var lit := int((st.state_of(pid).v as Array)[cold])
 				var wet := st.struck_at(at + up, 0, "water")
 				_ok(arrow == "" and fire != "" and lit == 1 and wet == fire and int((st.state_of(pid).v as Array)[cold]) == 0, "PH5 fire lights a cold brazier, water smothers it, a plain arrow does neither", name)
+			elif model == "levers":            # one tries the handle; the other comes later and sees the needle where it stayed
+				var P: Dictionary = pz.params
+				for i in int(P.n):                     # all right but the first
+					if (int((pz.start as Array)[i]) != int(P.target[i])) != (i == 0):
+						st.use("%s/lever%d" % [pid, i], 0)
+				st.use("%s/handle0" % pid, 0)
+				var stood := st.state_of(pid)
+				var n := int(P.n)
+				world.site_dungeons.unmount(1)
+				world.mount(1, int(pz.level))
+				st = world.site_dungeons.puzzle_stage(1)
+				var hand: Node3D = (st._by_id[pid] as Dictionary).nodes.get("needle", null)
+				var where := hand.rotation.z if hand != null else INF
+				_ok(int(stood.hold) == n - 1 and is_equal_approx(where, 1.1 - 2.2 * float(n - 1) / float(n)), "PH5 the needle stays where the last try left it, for whoever comes later", "%s %d of %d, at %.2f" % [name, int(stood.hold), n, where])
 			else:
 				var way := SitePuzzleHands.way_from(pz, SitePuzzleHands.fresh(pz))
 				var plate := func(i: int) -> Vector3: return st.thing_at(pid, String((way[i] as Array)[0]))

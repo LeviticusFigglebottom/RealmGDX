@@ -29,8 +29,9 @@ var rooms: Array[AABB] = []      # world boxes of the rooms; empty: nothing beyo
 ## Whole things that can stand in the way (a board, a pillar): owner -> [{box: AABB (world), host: Node3D or null (what
 ## moves or hangs on it), gone: 0..1}]. One that comes between the lens and him, or fills the lens beside it, goes whole.
 var blocks := {}
-const BLOCKS := 4                # so many at once (interior_cut.gdshader)
+const BLOCKS := 8                # so many at once (interior_cut.gdshader)
 const BLOCK_NEAR_M := 1.1        # nearer to the lens than this it fills the picture, on his line or not
+const TUBE_M := 0.78             # as wide as the shader's tube from the lens to him
 const BLOCK_SHORT_M := 0.35      # what begins this near to him, or behind him, is what he works at: it stays
 
 var _mat: ShaderMaterial
@@ -192,11 +193,14 @@ func follow(hero_feet: Vector3, on: bool, dt: float, look_yaw: float = 0.0, foe:
 func near_things(lens: Vector3, feet: Vector3, on: bool, dt: float) -> void:
 	var lo := PackedVector4Array()
 	var hi := PackedVector4Array()
+	var grazed: Array[AABB] = []
 	for list: Array in blocks.values():
 		for b: Dictionary in list:
 			var want := 1.0 if on and in_the_way(b.box, lens, feet) else 0.0
 			var was := float(b.gone)
 			if want == 0.0 and was == 0.0:
+				if on and (b.box as AABB).grow(TUBE_M).intersects_segment(lens, feet + Vector3(0.0, 1.0, 0.0)) != null:
+					grazed.append(b.box)
 				continue
 			var now := move_toward(was, want, RATE * dt) if dt > 0.0 else want
 			b.gone = now
@@ -207,6 +211,10 @@ func near_things(lens: Vector3, feet: Vector3, on: bool, dt: float) -> void:
 				var box: AABB = b.box
 				lo.append(Vector4(box.position.x, box.position.y, box.position.z, now))
 				hi.append(Vector4(box.end.x, box.end.y, box.end.z, 0.0))
+	for box: AABB in grazed:
+		if lo.size() < BLOCKS:
+			lo.append(Vector4(box.position.x, box.position.y, box.position.z, 0.0))
+			hi.append(Vector4(box.end.x, box.end.y, box.end.z, 0.0))
 	var n := lo.size()
 	if n == 0 and _blocks_on == 0:
 		return

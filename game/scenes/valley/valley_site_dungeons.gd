@@ -770,11 +770,24 @@ func title(slot: int) -> String:
 	return SiteDungeonStory.title_name(slots[slot].plan, slots[slot].near) if slots.has(slot) else ""
 
 
-## The usable mission point or link nearest `w` within reach in slot `slot`: {kind: "point"|"link", id, pos} or {}.
+## Which way he who plays here looks, when he stands at `w` (ZERO: nobody does): along the lens, for walking by a row of
+## levers his body looks down the row and he at the wall. Where the lens looks back at him it is his own front.
+func facing(w: Vector3) -> Vector3:
+	var v := world.get_parent() if is_instance_valid(world) else null
+	var a: Variant = v.get(&"player_actor") if v != null else null
+	if not (a is RigActor and is_instance_valid(a)) or (a as Node3D).global_position.distance_to(w) > 0.5:
+		return Vector3.ZERO
+	var c: Variant = v.get(&"player_ctrl")
+	return KeyChoice.looks(a as Node3D, (c as PlayerController).cam_yaw) if c is PlayerController and is_instance_valid(c) else (a as Node3D).global_basis.z
+
+
+## The usable mission point or link within reach of `w` in slot `slot`, the one he looks at before the one at his elbow
+## (KeyChoice.eyed): {kind: "point"|"link", id, pos} or {}.
 func nearest_use(slot: int, w: Vector3, in_fight := false, look := Vector3.ZERO) -> Dictionary:
 	if not slots.has(slot):
 		return {}
 	var built: Dictionary = slots[slot].built
+	var face := look if look != Vector3.ZERO else facing(w)
 	var best := {}
 	var bd := INF
 	var mps: Dictionary = built.get("mission_points", {})
@@ -789,6 +802,7 @@ func nearest_use(slot: int, w: Vector3, in_fight := false, look := Vector3.ZERO)
 		var d := p.distance_to(w)
 		if d > POINT_REACH_M:
 			continue
+		d = KeyChoice.eyed(p - w, face)
 		if String(id).begins_with("key:") and _held_by_a_puzzle(slot, String(id).trim_prefix("key:")):
 			d += POINT_REACH_M                       # not his yet: what gives it comes before it
 		if d < bd:
@@ -802,13 +816,13 @@ func nearest_use(slot: int, w: Vector3, in_fight := false, look := Vector3.ZERO)
 		if String(id).begins_with("puzzle:"):
 			continue                                 # worked at its own things, below
 		var p := _stand_world(slot, (sps[id] as Dictionary).pos as Vector3i)
-		var d := p.distance_to(w)
-		if d <= POINT_REACH_M and d < bd:
+		var d := KeyChoice.eyed(p - w, face)
+		if p.distance_to(w) <= POINT_REACH_M and d < bd:
 			bd = d
 			best = {kind = "s", id = "s|" + String(id), pos = p}
 	var works := puzzle_stage(slot)
 	if works != null and not in_fight:
-		var h := works.nearest(w, look)
+		var h := works.nearest(w, face)
 		if not h.is_empty() and float(h.d) < bd:
 			bd = float(h.d)
 			best = {kind = "h", id = "h|" + String(h.id), pos = h.pos}
@@ -819,8 +833,8 @@ func nearest_use(slot: int, w: Vector3, in_fight := false, look := Vector3.ZERO)
 		var bids := bps.keys()
 		bids.sort()
 		for id: Variant in bids:
-			var d := (bps[id] as Vector3).distance_to(w)
-			if d <= POINT_REACH_M and d < bd:
+			var d := KeyChoice.eyed((bps[id] as Vector3) - w, face)
+			if (bps[id] as Vector3).distance_to(w) <= POINT_REACH_M and d < bd:
 				bd = d
 				best = {kind = "b", id = "b|" + String(id), pos = bps[id]}
 	var lps: Dictionary = built.get("link_points", {})
@@ -830,8 +844,8 @@ func nearest_use(slot: int, w: Vector3, in_fight := false, look := Vector3.ZERO)
 		if link_target(slot, String(id)).is_empty():
 			continue
 		var p := _stand_world(slot, lps[id] as Vector3i)
-		var d := p.distance_to(w)
-		if d <= LINK_REACH_M and d < bd:
+		var d := KeyChoice.eyed(p - w, face)
+		if p.distance_to(w) <= LINK_REACH_M and d < bd:
 			bd = d
 			best = {kind = "link", id = String(id), pos = p}
 	return best

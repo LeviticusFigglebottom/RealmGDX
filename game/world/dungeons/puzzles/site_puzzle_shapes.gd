@@ -302,7 +302,11 @@ static func pose(st: SitePuzzleStage, w: Dictionary, s: Dictionary, at_once: boo
 				n.visible = int(v[1]) == 1 or done
 				_turn(st, n, ^"rotation:z", QUARTER if n.visible else 0.0, at_once)
 			"lever": _turn(st, n, ^"rotation:x", -0.6 if int(v[i]) == 1 else 0.6, at_once)
-			"handle": _turn(st, n, ^"rotation:x", 1.0 if done else 0.0, at_once)
+			"handle":
+				_turn(st, n, ^"rotation:x", 1.0 if done else 0.0, at_once)
+				if N.has("needle"):                      # it stays where the last try left it
+					var of := maxf(1.0, float(int(P.n)))
+					_turn(st, N["needle"], ^"rotation:z", 1.1 - 2.2 * (of if done else maxf(0.0, float(int(s.hold)))) / of, at_once)
 			"plate":
 				var down := (int(v[1]) >> i) & 1 == 1 and int(s.hold) >= 0 or done
 				_turn(st, n, ^"position:y", -0.055 if down else 0.0, at_once)

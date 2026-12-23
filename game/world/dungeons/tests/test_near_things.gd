@@ -4,6 +4,7 @@ extends SceneTree
 ##       them with them; the shader has their boxes
 ##   NT2 the thing he works at (before him), one behind the lens and one across the room stay; so does all in his own view
 ##   NT3 it comes back when he has passed, and one gone level takes its things with it
+##   NT5 one the shader's tube only grazes is handed over as whole (no speckled edge)
 ##   NT4 the pillars and puzzle things of real levels have boxes round solid rock or their own hosts, none as large as a room
 ## Planted (`-- --plant=tube`): the boxes are not handed over. NT1 red.
 ##   godot --headless --path game --script res://world/dungeons/tests/test_near_things.gd
@@ -47,7 +48,7 @@ func _run() -> void:
 	var line := _gone(v, _board(0.0, 1.5, host))
 	var boxes := int(mat.get_shader_parameter(&"blocks")) if mat.get_shader_parameter(&"blocks") != null else 0
 	var lo: Variant = mat.get_shader_parameter(&"block_lo")
-	var first := (lo as PackedVector4Array)[0] if lo is PackedVector4Array and (lo as PackedVector4Array).size() == 4 else Vector4.ZERO
+	var first := (lo as PackedVector4Array)[0] if lo is PackedVector4Array and (lo as PackedVector4Array).size() == InteriorView.BLOCKS else Vector4.ZERO
 	var shown := hung.transparency
 	var hand := _gone(v, _board(0.7, 1.2))
 	var beside := _gone(v, _board(-1.0, 2.3))
@@ -59,6 +60,12 @@ func _run() -> void:
 	var across := _gone(v, _board(-4.0, 0.5))
 	var own := _gone(v, _board(0.0, 1.5), false)
 	_ok("NT2", works + at_side + behind + across + own == 0.0, "before him %.0f, at his side %.0f, behind the lens %.0f, across the room %.0f, his own view %.0f" % [works, at_side, behind, across, own])
+	# the tube brushes its edge and it stands in nobody's way: it is handed over as whole, so that no part of it is speckled
+	var graze := _gone(v, _board(-1.1, 1.0))
+	var kept := int(mat.get_shader_parameter(&"blocks"))
+	var kept_lo: Variant = mat.get_shader_parameter(&"block_lo")
+	var w := (kept_lo as PackedVector4Array)[0].w if kept_lo is PackedVector4Array else -1.0
+	_ok("NT5", graze == 0.0 and kept == 1 and w == 0.0, "grazed: gone %.0f, boxes %d, share gone %.1f" % [graze, kept, w])
 	var b := _board(0.0, 1.5, host)
 	v.blocks[1] = [b]
 	v.near_things(LENS, FEET, true, 0.0)
