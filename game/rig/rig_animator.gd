@@ -647,7 +647,7 @@ static func cross_legged() -> Dictionary:
 			var low := Basis(hinge, -shin, hinge.cross(-shin))
 			_crossed[StringName("upper_leg" + k)] = up.get_euler() * (180.0 / PI)
 			_crossed[StringName("lower_leg" + k)] = (up.inverse() * low).get_euler() * (180.0 / PI)
-			_crossed[StringName("foot" + k)] = Vector3(35, 0, 0)
+			_crossed[StringName("foot" + k)] = Vector3(65, 0, 0)      # along the shin, or the toes stand up through a skirt
 	return _crossed
 
 

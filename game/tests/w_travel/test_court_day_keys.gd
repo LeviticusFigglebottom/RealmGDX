@@ -38,7 +38,6 @@ func _written(v: LivingValley) -> int:
 
 ## F9, and until the town stands again.
 func _load_key(v: LivingValley) -> bool:
-	var before := v.get(&"valley_residents")
 	var old := ValleyCourt.find(v).day.residents()
 	await _key(KEY_F9)
 	for i in 3000:
@@ -46,7 +45,7 @@ func _load_key(v: LivingValley) -> bool:
 		if not v.on_the_road and bool(v.get(&"_ready_done")) and ValleyCourt.find(v) != null and ValleyCourt.find(v).day.residents() != null and not is_same(ValleyCourt.find(v).day.residents(), old):
 			await _frames(5)
 			return true
-	print("    (the load never came: ", before, ")")
+	print("    (the load never came)")
 	return false
 
 

@@ -23,6 +23,7 @@ private:
 	float at_a[PANELS] = {}, at_b[PANELS] = {}, v_a[PANELS] = {}, v_b[PANELS] = {};
 	Transform3D out[PANELS * 2];
 	Vector3 on(int panel, int level) const;
+	float kneels(const PackedVector3Array &legs, Vector3 &back) const;
 	void need(const PackedVector3Array &legs, float *a, float *b) const;
 	static const int SPOTS = 20;
 	float slack[SPOTS] = {};

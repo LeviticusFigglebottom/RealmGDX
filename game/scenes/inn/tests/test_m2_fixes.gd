@@ -488,6 +488,8 @@ func _wake() -> void:
 		await frames(30)
 		low += int(a0.global_position.y < at.y - 0.3 and Vector2(a0.global_position.x - at.x, a0.global_position.z - at.z).length() < 0.2)
 		far = maxf(far, a0.global_position.distance_to(at))
+		if a0.global_position.distance_to(at) >= 1.0:
+			print("    thrown aside: saved at %s, woke at %s, then %s" % [v, vox(at), vox(a0.global_position)])
 	check(spots.size() >= 10 and stuck == spots.size(), "%d places inside tables and benches, %d of them found to hold a body fast" % [spots.size(), stuck])
 	check(free == spots.size(), "restored there, %d of %d stand free" % [free, spots.size()])
 	check(low == 0 and far < 1.0, "half a second later nobody has sunk back into it (%d), nor been thrown aside (%.2f m at most)" % [low, far])

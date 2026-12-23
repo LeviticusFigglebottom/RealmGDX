@@ -236,6 +236,10 @@ It is the same picture with far fewer vertices.
 
 ## Shipped caches: when to raise CONTENT_VERSION, and how to rebake
 
+The inn's volume also carries the mark of the scripts that lay it out (`game/world/room_mark.gd`): the shipped file's name and
+head hold it, and a file of another generator is refused and the room built. After a change to those scripts
+`test_shipped_cache` SC07 is red until the bake below, which writes the new mark first. A changed comment does not count.
+
 Raise `CONTENT_VERSION` in `game/core/shipped_cache.gd` whenever the voxel field, a craft prefab or the inn's
 dungeon volume would come out different for the same seed and data. That covers code changes to the field or page
 code, the craft grammars, the pack resolver or the dungeon builder. Then rebake with

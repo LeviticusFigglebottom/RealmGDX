@@ -102,6 +102,14 @@ func _run() -> void:
 		var up := -9.0
 		for r: Array in _ring(rig, m):
 			up = maxf(up, r[2].y - r[1].y)
+		var wide := 0.0
+		var past := 0.0
+		var feet := _legs(rig)
+		for r: Array in _ring(rig, m):
+			wide = maxf(wide, absf(r[2].x))
+			past = maxf(past, minf(feet[2].z, feet[5].z) - r[2].z)
+		if long:
+			check(wide < m[8] * 1.35 and past < 0.26, "%s: on the knees it lies along the shins, no train behind (%.2f times as wide as cut, %.2f m past the ankles)" % [w[0], wide / m[8], past])
 		check(up < 0.01, "%s: who kneels has the hem on the ground, not standing up round them (%.2f m over the bend)" % [w[0], up])
 		rig.queue_free()
 		await process_frame

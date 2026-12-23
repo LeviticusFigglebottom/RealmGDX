@@ -185,9 +185,9 @@ func _run() -> void:
 				rose = minf(rose, k * DT)
 	_ok("AS5 the hands come down, then the head rises", last > 0.0 and rose > last and rose < 3.0, "hands %.1f s, head %.1f s" % [last, rose])
 	var sunk_in := {&"sit_cross": "", &"sit_ground": ""}
-	for who: Dictionary in [{sex = &"m", culture = &"steppe_riders"}, {sex = &"f", culture = &"wellfolk"}, {sex = &"m", culture = &"canopy_kin", age_band = &"elder"}]:
+	for body: Dictionary in [{sex = &"m", culture = &"steppe_riders"}, {sex = &"f", culture = &"wellfolk"}, {sex = &"m", culture = &"canopy_kin", age_band = &"elder"}]:
 		var p := {person_seed = 77, role = &"commoner", wealth = &"common", age_band = &"adult"}
-		p.merge(who, true)
+		p.merge(body, true)
 		var rig := VoxelRig.new()
 		rig.build(NpcAssembler.build_rig_desc(NpcAssembler.look_for(p, {culture = p.culture})), null, null)
 		root.add_child(rig)
