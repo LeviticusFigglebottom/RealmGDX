@@ -96,7 +96,7 @@ LINE CLIMB: FAIL (16 of 17)
 
 **LA1 is red in both runs** (first lines out): one rung is missing in each of the six shafts, always at y 52, that is where the shaft leaves its level.
 
-**test_line_climb LC5** (one check of 17): with the stick let go he goes on from 2.23 to 2.43 m, and the check allows less than 0.2 m. That is at the edge of the bound, not a slide. Run twice more here, once at `--fixed-fps 60`. claude/one 022f03905 has no such suite, so there is no base to compare with; it came with claude/prod-motion-swim 382f325d0.
+**test_line_climb LC5** (one check of 17): with the stick let go he goes on from 2.23 to 2.43 m, and the check allows less than 0.2 m. That is at the edge of the bound, not a slide. All three runs give the same two numbers (one at `--fixed-fps 60`), so it is the branch and not the load. claude/one 022f03905 has no such suite, so there is no base to compare with; it came with claude/prod-motion-swim 382f325d0.
 
 **LA2 and LA3 are red in the plain run as well, on the same lines as with `--plant=bare`,** so the plant proves nothing yet. In both runs the body does not move at all: "he stands at" and "after walking at it" are the same to the last digit, though move_dir is set, and "on the floor: false" with no fall either. That looks like a body that is not being stepped in this test (or held fast), rather than a ladder he fails to take. Seen in the output only, not traced further.
 
