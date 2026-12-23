@@ -106,6 +106,9 @@ $godotSuites = @(
     # ci3: a building read back from the craft volume cache and the finished-prefab cache equals the one grown fresh
     # (per key: collision, metadata, merged surfaces), with planted faults (about 15 s).
     @{ Name = "test_craft_cache_roundtrip"; Script = "res://tests/world/test_craft_cache_roundtrip.gd" },
+    # The walked town's named houses, furnished for who lives there: people, pieces, a walk to each, the same outside (about 40 s); then the player's body through all four doors.
+    @{ Name = "test_homes_inside"; Script = "res://world/grammar/tests/test_homes_inside.gd" },
+    @{ Name = "test_homes_enter"; Script = "res://tests/townlife/test_homes_enter.gd" },
     @{ Name = "test_day_clock"; Script = "res://tests/world/test_day_clock.gd" },
     # World track round three: road grade, Belorgard density, falls, field determinism; the walkable Flagon and its door contract; dry landmarks.
     @{ Name = "test_valley_ground"; Script = "res://tests/world/test_valley_ground.gd" },
@@ -462,6 +465,11 @@ $godotSuites = @(
     @{ Name = "test_fix_defeat"; Script = "res://tests/life/test_fix_defeat.gd" },
     # Cloud CT: beaten out in the country he wakes on the ground there, not under it (about 3 min).
     @{ Name = "test_region_defeat_wake"; Script = "res://tests/life/test_region_defeat_wake.gd" },
+    # Cloud CT, P50: the ordinary homes: who is in, the words (pure); knocked at, walked into and looked at from New Journey (about 4 min).
+    @{ Name = "test_town_home_visits"; Script = "res://world/townlife/tests/test_town_home_visits.gd" },
+    @{ Name = "test_town_home_journey"; Script = "res://tests/townlife/test_town_home_journey.gd" },
+    # Cloud CT, V45: the rooms behind the trade houses, the keeper at work, one job done in each (about 5 min).
+    @{ Name = "test_town_trade_rooms"; Script = "res://tests/townlife/test_town_trade_rooms.gd" },
     # Cloud X defeat frame: the lost hours behind the card: the same hash as in one call, no frame over 0.1 s, and a second
     # blow, a save, a load and leaving in the middle (about 2 min).
     @{ Name = "test_defeat_frame"; Script = "res://tests/life/test_defeat_frame.gd" },
@@ -525,9 +533,15 @@ $godotSuites = @(
     @{ Name = "test_town_own"; Script = "res://world/townlife/tests/test_town_own.gd" },
     @{ Name = "test_town_own_card"; Script = "res://world/townlife/tests/test_town_own_card.gd" },
     @{ Name = "test_town_credit"; Script = "res://world/townlife/tests/test_town_credit.gd" },
+    # Cloud CT, A48: what a prayer gives, once a day, with an end and a number (pure).
+    @{ Name = "test_town_blessing"; Script = "res://world/townlife/tests/test_town_blessing.gd" },
     # Cloud CT: Belorgard's businesses from New Journey by player commands (shut at dusk, sleep, buy, haggle, work, save, steal).
     @{ Name = "test_town_life_journey"; Script = "res://tests/townlife/test_town_life_journey.gd" },
     @{ Name = "test_town_work_time"; Script = "res://tests/townlife/test_town_work_time.gd" },
+    @{ Name = "test_town_market_day"; Script = "res://tests/townlife/test_town_market_day.gd" },
+    @{ Name = "test_town_givers"; Script = "res://tests/townlife/test_town_givers.gd" },
+    # Cloud CT, A48: the paired run from New Journey, with and without a prayer (the wind that comes back, what a keeper asks).
+    @{ Name = "test_town_blessing_live"; Script = "res://tests/townlife/test_town_blessing_live.gd" },
     @{ Name = "test_ledger_as_player"; Script = "res://tests/ledger/test_ledger_as_player.gd" },
     # Cloud Y parts 3/4: all 88 POI types resolved in wild_places.json, the planner and cards (headless, seconds).
     @{ Name = "test_wild_places_data"; Script = "res://tests/wild/test_wild_places_data.gd" },
@@ -852,6 +866,7 @@ if ($Profile -eq "full") {
         # Cloud CT towns (INBOX 11:05 ET): from New Journey with the country on (the suite sets REALM_REGION=1 and two rules), two towns and a village of other cultures by player commands: own keepers, told apart, quiet arrival, sleep, next day, quick save/load (about 12 min).
         @{ Name = "test_town_towns_journey"; Script = "res://tests/townlife/test_town_towns_journey.gd" },
         # Cloud CT: three towns of three peoples, a day each: every house of a trade has its keeper, its words and one thing to do (long: --timeout 5400).
+        @{ Name = "test_town_home_country"; Script = "res://tests/townlife/test_town_home_country.gd" },
         @{ Name = "test_town_every_house"; Script = "res://tests/townlife/test_town_every_house.gd" },
         # Cloud CT days: a stranger lives three days in a country town by player commands; day 3 has what day 1 had not (about 15 to 25 minutes: run it with --timeout 2400).
         @{ Name = "test_town_three_days"; Script = "res://tests/townlife/test_town_three_days.gd" },

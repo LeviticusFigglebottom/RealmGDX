@@ -202,6 +202,7 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 		out["menu"] = FlagonRoom.with_row(out.get("menu", []))
 	if String(out.get("outcome", "")) == "room" and (out.get("menu", []) as Array).any(func(r: Dictionary) -> bool: return String(r["id"]) == FlagonRoom.TAKE):
 		return out                # she has named her price and waits for yes or no: nothing else is on the table (cloud Z)
+	_giver_rows(out, npc, opening)
 	if _offer.has(npc):
 		var menu: Array = (out.get("menu", []) as Array).duplicate()
 		var at := menu.size()
@@ -239,6 +240,28 @@ func _consequence_line(resp: Dictionary, npc: int) -> void:
 	resp["lines"] = lines
 
 
+## Work one person gives (giver_work.json): word the player carries to `npc` is told as the talk opens and answered; the
+## giver of a job in hand asks after it, and takes it when it is done.
+func _giver_rows(resp: Dictionary, npc: int, opening: bool) -> void:
+	var book := _book()
+	var key := _resident_key(npc)
+	if book == null or key == "":
+		return
+	var lines: Array = resp.get("lines", [])
+	if opening:
+		for t: String in book.tell(player_slot, key):
+			lines.append({"who": npc, "text": t, "kind": "request"})
+	var r := book.in_hand(player_slot, key)
+	if not r.is_empty():
+		if book.goal_met(player_slot, String(r["id"])):
+			var menu: Array = (resp.get("menu", []) as Array).duplicate()
+			menu.push_front({"id": "hook:turn_in", "label": ValleyErrands.giver_word("turn_in").replace("{title}", String(r["title"]))})
+			resp["menu"] = menu
+		elif opening:
+			lines.append({"who": npc, "text": ValleyErrands.giver_word("reminder").replace("{objective}", String(r["objective"])), "kind": "request"})
+	resp["lines"] = lines
+
+
 func _speaker_rig(npc: int) -> VoxelRig:
 	if _is_maud(npc) and _mounts() != null:
 		return _mounts().master_rig as VoxelRig
@@ -250,7 +273,7 @@ func _speaker_rig(npc: int) -> VoxelRig:
 func _is_giver(npc: int) -> bool:
 	var st := _store()
 	var key := String((st.get(&"extra") as Dictionary).get(npc, {}).get("key", ""))
-	if AwayTown.post_of(key) in GIVER_KEYS:
+	if AwayTown.post_of(key) in GIVER_KEYS or _book() != null and _book().is_giver(key):
 		return true
 	var svc := _service()
 	return svc != null and not (svc.call(&"_wanted_situation", npc) as Dictionary).is_empty()
@@ -260,10 +283,21 @@ func _giver_name(npc: int) -> String:
 	return String(_store().call(&"display_name", npc))
 
 
+func _book() -> ValleyErrands:
+	var s := _session()
+	return (s.get(&"quest_board") as ValleyQuestBoard).errand_book() if s != null and s.get(&"quest_board") != null else null
+
+
+## What they ask for: first the work they alone give; else, unless they give nothing else, the first on the board.
 func _hook_quest(npc: int) -> Dictionary:
 	var s := _session()
 	if s == null or s.get(&"quest_board") == null:
 		return {}
+	var key := _resident_key(npc)
+	if _book().is_giver(key):
+		var own := (s.get(&"quest_board") as ValleyQuestBoard).own_work(player_slot, key)
+		if not own.is_empty() or _book().only_own(key) or not _book().in_hand(player_slot, key).is_empty():
+			return own
 	return (s.get(&"quest_board") as ValleyQuestBoard).hook_quest(player_slot, 0, _giver_name(npc))
 
 
@@ -282,6 +316,10 @@ func _hook_lines(resp: Dictionary, npc: int, n: Dictionary) -> void:
 		var t: String = svc.get(&"grammar").call(&"realise", "request.hook", c, svc.call(&"_seed", npc, "hook", 0), {"quirk_tics": false})
 		if t.strip_edges() != "":
 			lines.append({"who": npc, "text": t, "kind": "hook"})
+	if n.has("ask"):              # their own work, in their own words, not a notice's
+		lines.append({"who": npc, "text": "%s (%s.)" % [n["ask"], n["clock"]], "kind": "request"})
+		resp["lines"] = lines
+		return
 	var where := String(n.get("settlement_name", ""))
 	var clock := String(n.get("clock", ""))
 	var work := "It's on the board as \"%s\"%s." % [String(n.title), (" in " + where) if where != "" and not bool(n.get("local", false)) else ""]
@@ -341,6 +379,8 @@ func _scene_choice(choice: String) -> Dictionary:
 		return _maud_choice(choice)
 	if choice.begins_with(FlagonRoom.ASK) and _resident_key(talking) == "marta_quillfeather":
 		return _room_choice(choice)
+	if choice == "hook:turn_in":
+		return _turn_in(talking)
 	if choice != "hook:accept":
 		return {}
 	var npc := talking
@@ -348,7 +388,13 @@ func _scene_choice(choice: String) -> Dictionary:
 	var svc := _service()
 	var pid := _player_person()
 	var lines: Array = []
-	var res: Dictionary = (s.get(&"quest_board") as ValleyQuestBoard).accept_from_hook(player_slot, 0, _giver_name(npc)) if s != null else {}
+	var res: Dictionary = {}
+	if s != null and (_offer.get(npc, {}) as Dictionary).has("ask"):          # the work they alone give
+		res = (s.get(&"quest_board") as ValleyQuestBoard).accept(player_slot, String(_offer[npc]["quest_id"]))
+		res["title"] = _offer[npc]["title"]
+		res["clock"] = _offer[npc]["clock"]
+	elif s != null:
+		res = (s.get(&"quest_board") as ValleyQuestBoard).accept_from_hook(player_slot, 0, _giver_name(npc))
 	var hud: Variant = host.get(&"hud")
 	if bool(res.get("ok", false)):
 		_offer.erase(npc)
@@ -365,6 +411,24 @@ func _scene_choice(choice: String) -> Dictionary:
 	var menu: Array = svc.call(&"_menu", pid, npc, c, sess)
 	return {"npc": npc, "player": pid, "speaker": _giver_name(npc), "lines": lines, "menu": menu, "closed": false,
 		"outcome": "accepted" if bool(res.get("ok", false)) else "", "accept": res}
+
+
+## The giver takes the finished work: their words, the pay into the one purse, the journal's entry closed.
+func _turn_in(npc: int) -> Dictionary:
+	var r := _book().in_hand(player_slot, _resident_key(npc))
+	var res: Dictionary = (_session().get(&"quest_board") as ValleyQuestBoard).turn_in(player_slot, ValleyErrands.quest_id_of(String(r.get("id", "")))) if not r.is_empty() else {}
+	var lines: Array = []
+	if bool(res.get("ok", false)):
+		lines.append({"who": npc, "text": String(res["line"]), "kind": "request"})
+		var hud: Variant = host.get(&"hud")
+		if hud != null and is_instance_valid(hud) and (hud as Object).has_method(&"show_toast"):
+			hud.call(&"show_toast", "%s: %s" % [String(r["title"]), ValleyErrands.giver_word("paid").replace("{pay}", str(int(res["pay"])))])
+	var svc := _service()
+	var pid := _player_person()
+	var c: Dictionary = Ctx.build(_store(), npc, pid, svc.call(&"memory", pid), svc.call(&"overrides_for", pid))
+	var sess: Dictionary = (svc.get(&"sessions") as Dictionary).get("%d:%d" % [pid, npc], {})
+	return {"npc": npc, "player": pid, "speaker": _giver_name(npc), "lines": lines, "menu": svc.call(&"_menu", pid, npc, c, sess), "closed": false,
+		"outcome": "turned_in" if bool(res.get("ok", false)) else "", "turn_in": res}
 
 
 ## Marta's room, asked for in the village: her price and hour, then the night itself.
