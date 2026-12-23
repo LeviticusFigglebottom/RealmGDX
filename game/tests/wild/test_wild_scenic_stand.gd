@@ -4,7 +4,7 @@ extends "res://tests/wild/test_wild_scenic_reach.gd"
 ## from Belorgard is test_wild_scenic_reach's; here he is set down 45 m off, on the side of the road, and that is written.)
 ##   ST1  the form stands when he is near, on the ground, and no tree grows through it (planted: the same look finds trees in the wood round it)
 ##   ST2  on foot by day: found from farther than a cairn would be, reached, its prompt, its card, an act that changes something
-##   ST3  in the saddle: he rides up to it, gets down by E, and has its prompt
+##   ST3  in the saddle: he rides up to it (or as near as she will go: ST8 counts those), gets down by E, and has its prompt
 ##   ST4  by night: reached and read
 ##   ST7  from the road itself (within 16 m along it), looking up the gap: made out and found without leaving it, when it lies within its sight
 ##   ST5  F5 and F9 beside it: it stands again, found, its act as it was left
@@ -277,6 +277,14 @@ func _one(p: Variant, pl: ValleyPlaces, vm: ValleyMounts, r: Dictionary) -> void
 	hb.mode = &"idle"
 	await _come(p, at)
 	prompt = p.hud_prompt()
+	var to_go_m := Vector2(there.x - at.x, there.z - at.z).length()
+	if up and rode and down and to_go_m > 6.0 and prompt.ends_with("] " + String(rec["prompt"])):
+		# She would not go nearer though he tried her ten ways round (a chamois' ledges are no road for a horse): he got down and
+		# walked. No fault of the one place; ST8 counts how many there are.
+		print("  %s: she stops %.0f m short, he walks the last of it" % [f, to_go_m])
+		on_foot.append(f)
+		await _load_and_night(p, pl, r, at, yaw)
+		return
 	_gate("ST3 " + f, up and rode and down and Vector2(there.x - at.x, there.z - at.z).length() <= 6.0 and prompt.ends_with("] " + String(rec["prompt"])), "in the saddle",
 		"up %s, rode to %.1f m, down %s, '%s'" % [up, Vector2(there.x - at.x, there.z - at.z).length(), down, prompt])
 

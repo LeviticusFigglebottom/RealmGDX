@@ -556,13 +556,14 @@ static func look_up(t: CountryTerrain, at: Vector2, road: Vector2, seen: float, 
 		var top := hs[0] + maxf(tall * 0.8, 1.0)
 		var eye := hs[n + 1] + 1.6
 		for i in range(1, n):
-			if hs[i] > lerpf(top, eye, 2.0 * float(i) / m) - 0.25:
+			if hs[i] > lerpf(top, eye, 2.0 * float(i) / m) - VIEW_CLEAR_M:
 				hidden = true
 				break
 	return {"road": road, "climb": climb, "hidden": hidden}
 
 
 const STANDS_CLEAR_M := 14.0      # between a scenic place and anything built
+const VIEW_CLEAR_M := 0.9         # the line of sight over the plan's ground: the ground itself has steps of half a metre, and banks along its roads
 const WAY_STOPS := 9             # road points looked at for one spot
 const SCENIC_TRIES := 80         # spots looked at for one scenic place, those at the wished distance from a road first
 const SCENIC_FAIR := 5.0         # ... and on through the whole land while the best of them has worse faults than this
