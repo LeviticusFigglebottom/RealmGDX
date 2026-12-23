@@ -145,6 +145,9 @@ func _read() -> void:
 	p._press_on(p.card(), "leave")
 	await _frames(6)
 	_ok("READ", "and away", not p.card_open() and not v._is_any_modal_open())
+	# Planted fault: without WorldHudOrchestrator.interaction_card_chosen_from the page of the second reading closes at once.
+	_ok("READ", "and read again", await _board() and _life().card_kind() == "page", str(p.read_card()).left(200))
+	await p.close_all()
 
 
 # ------------------------------------------------------------------ PAYS
