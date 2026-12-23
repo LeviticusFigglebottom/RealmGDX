@@ -1,6 +1,16 @@
 # STATUS QA (independent auditor)
 
-**2026-12-23 05:24 UTC, the third QA session, `trial-s4b` a9bcd4343, the changed fights: YES, better than before.** 7 runs, 0 SCRIPT ERROR, seed 11, by keys.
+**2026-12-23 05:28 UTC, the third QA session, `trial-s4b` 427dbe9da: nothing here stops the build, but I take back half of 05:24.** The barrow twice more, seed 11, 0 SCRIPT ERROR, all 7 foes killed.
+| Falls | 11e4f018e | a9bcd4343 | 427dbe9da |
+| --- | --- | --- | --- |
+| Dodging | 8 | 1 | 1 |
+| Guarding | 5 | 4, 0 | 5 |
+
+- **Dodging is better. Guarding is not shown to be:** 5 falls again; the 0 was one lucky run among four.
+- **The two spiders at the start cost this player the same on all three commits:** in five runs of six 100 to 32 health before the third room. So "a spider bite that misses no longer poisons you" may be true (the lane's test says so), but he does not feel it: he is bitten as they drop.
+- **For the notes, "Fairer fights":** the three facts in it I do not dispute; the heading promises more than I could play. "Fights in the barrow no longer get stuck" is the part I saw.
+
+**2026-12-23 05:24 UTC, the third QA session, `trial-s4b` a9bcd4343, the changed fights: YES; better for who dodges (corrected 05:28, above).** 7 runs, 0 SCRIPT ERROR, seed 11, by keys.
 | Barrow, the same driver | Before (11e4f018e) | Now |
 | --- | --- | --- |
 | Dodging | 8 falls, 145 s | 1 fall, 95 s |
