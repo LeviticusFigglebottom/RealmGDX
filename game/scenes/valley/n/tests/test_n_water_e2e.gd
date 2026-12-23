@@ -456,25 +456,33 @@ func _saddle(lv: LivingValley) -> void:
 		await _press_interact()
 	await _frames(20)
 	_ok("SADDLE", "interact puts the rider in the saddle", vm.is_mounted(slot))
-	# A man stands in the lane, out before the gate (the yard's own straw man is fenced in: nobody can ride at him). Walk her out
-	# west, then gallop back at him: a couched lance.
-	var man_x := dpos.x - 12.0
-	while man_x > dpos.x - 26.0:            # (what stands in the lane is the village's to say: the man stands before it)
-		var stops := _in_the_lane(lv, man_x - 3.0, lane_z)
+	# A man stands on open ground with a clear run of 32 metres at him (the lance comes down after 12 at the gallop): trees and houses are the village's to place, and before
+	# a trunk met square she stops, as she should. From the far end of it, gallop at him: a couched lance.
+	var from := Vector2(dpos.x - 12.0, lane_z)
+	var stand := Vector2.INF
+	for k in 900:
+		var at := from + Vector2.from_angle(k * 2.4) * sqrt(float(k)) * 2.0
+		var stops := ""
+		for back: float in [0.0, 13.0, 27.0]:
+			stops = _in_the_lane(lv, at.x - back, at.y)
+			if stops != "" or absf(float(lv.world.ground_y_at(at.x - back - 6.0, at.y)) - float(lv.world.ground_y_at(at.x - back + 6.0, at.y))) > 1.2:
+				stops = stops if stops != "" else "a slope"
+				break
 		if stops == "":
+			stand = at
 			break
-		print("    (the lane at %.0f: %s)" % [man_x, stops])
-		man_x -= 2.0
-	var man := _spawn_man(lv, "lane_man", man_x, lane_z)
+	_ok("SADDLE", "there is a clear run to ride at a man", stand != Vector2.INF, str(stand))
+	if stand == Vector2.INF:
+		return
+	lane_z = stand.y
+	var man := _spawn_man(lv, "lane_man", stand.x, stand.y)
 	_ok("SADDLE", "a man stands in the lane", not man.is_empty())
 	dpos = man["pos"]
 	_man = man
+	lv.world.teleport_player(lv.player_actor, Vector3(stand.x - 32.0, float(lv.world.ground_y_at(stand.x - 32.0, stand.y)), stand.y))
+	hb.place(Vector3(stand.x - 32.0, 0.0, stand.y), PI * 0.5)
+	await _seconds(1.0)
 	Input.action_press(&"move_forward")
-	t = 0.0
-	while t < 40.0 and hb.global_position.x > dpos.x - 32.0:
-		_look(lv, Vector2(hb.global_position.x - 8.0, lane_z) - Vector2(hb.global_position.x, hb.global_position.z))
-		await _seconds(0.1)
-		t += 0.1
 	var st0 := hb.stamina
 	if OS.get_environment("N_WATER_VIEW") == "fp":
 		lv.player_ctrl.set_view(&"fp")                # the same ride seen by the rider himself
@@ -667,6 +675,14 @@ func _trace(lv: LivingValley, hb: HorseBody, what: String) -> void:
 	print("    T %s at(%.1f,%.1f) him(%.2f,%.2f) v=%.1f st=%d dir=%s saddle=%s side=%s refusal=%s run=%.1f down=%.2f brace=%.2f fight=%s" % [what, hb.global_position.x, hb.global_position.z, q.x, q.z, hb.speed, a.fsm.state, a.fsm.dir, a.saddle != null,
 		a.saddle.side if a.saddle != null else &"", hb.refusal, a.saddle.run_up if a.saddle != null else 0.0, a.saddle.lance_down if a.saddle != null else 0.0, a.saddle.brace_t if a.saddle != null else 0.0,
 		str(lv.dungeon_fight().last_of(lv.local_slot)).left(170)])
+	if hb.refusal == &"wall" and hb.speed < 0.1 and hb.is_inside_tree():      # what stopped her, by name, over a fan and at three heights
+		for h: float in [0.3, HorseBody.WALL_RAY_Y, 2.0]:
+			for deg: float in [-40.0, -20.0, 0.0, 20.0, 40.0]:
+				var from := hb.global_position + Vector3(0.0, h, 0.0)
+				var d := Basis(Vector3.UP, hb.heading + deg_to_rad(deg)) * Vector3.BACK
+				var hit := lv.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + d * 3.0, 1, hb.exclude))
+				if not hit.is_empty():
+					print("      stops her: %.1f m up, %.0f degrees: %s at %s, face %s" % [h, deg, (hit.collider as Node).get_path(), hit.position, hit.normal])
 
 
 ## The spear and the sword are lent to him: the yard's rack belongs to the smith now, and his card stayed open over the whistle.
