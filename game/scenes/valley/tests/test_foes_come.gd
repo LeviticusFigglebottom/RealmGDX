@@ -101,6 +101,10 @@ func _level(slot: int) -> void:
 	if b == null:
 		_ok("FC1", false, "slot %d has no foes to meet" % slot)
 		return
+	var lord := lv.world.barrow.boss_live() if slot == 0 and lv.world.barrow != null else null
+	if lord != null and not lord.boss_rec().is_empty():      # cloud DB: the king keeps his seat and his dead stand back at his word;
+		lord.finished = true                              # without his rules all of them come like any other body, and are asked to
+		lord.boss_rec().erase("db_seated")
 	var foes: Array = b.occupants.filter(func(r: Dictionary) -> bool: return bool(r.alive) and not bool(r.get("lurk", false)) and not bool(r.get("dormant", false)))
 	var door := b.world_to_cell(a.global_position)
 	var cut_off: Array = []
