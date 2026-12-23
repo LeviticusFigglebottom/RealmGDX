@@ -248,6 +248,7 @@ $godotSuites = @(
     @{ Name = "test_figures"; Script = "res://rig/tests/test_figures.gd" },
     # WS8: the Hollowbone Barrow's occupants (reachability lint, spawn, MatterSim, combat both ways, loot, determinism).
     @{ Name = "test_ws8_dungeon_occupants"; Script = "res://world/dungeons/tests/test_ws8_dungeon_occupants.gd" },
+    @{ Name = "test_growth_by_kind"; Script = "res://world/dungeons/tests/test_growth_by_kind.gd" },
     # WS8b: arrows and spells hit the occupants (Flame burns the straw and silk); the faction in the save (Continue
     # byte-exact); the skeleton's reassembling and the spider's drop and web-spit.
     @{ Name = "test_ws8b_ranged_spells"; Script = "res://world/dungeons/tests/test_ws8b_ranged_spells.gd" },
