@@ -4,7 +4,7 @@ extends SceneTree
 ## not show whether he gets through the rooms"). Every door of every level of the seeds is tried from both sides, with
 ## everything else in the level open.
 ##   WR1  the seeds have such doors: how many, with how long a way round
-##   WR2  every one that has a way within DungeonBestiary.LEASH_M is walked: from the door to the hero, the seconds, the metres
+##   WR2  every one that has a way within DungeonBestiary.ROUND_DOOR_M is walked: from the door to the hero, the seconds, the metres
 ##        walked and the rooms gone through in its row; nobody throws himself at the door
 ##   WR4  no way and no walk goes through the wood of a shut leaf, at whatever cell it is felt (the leaf is one cell thick)
 ##        (these plans hardly have a loop of ordinary length: one place made by hand has, and is walked with the rest)
@@ -73,7 +73,7 @@ func _run() -> void:
 				_level("%s/s%d/L%d" % [kind, s, lv], p, lv)
 				await process_frame
 	lengths.sort()
-	_ok("WR1", walked > 0, "%d doors tried from both sides: %d times no other way, %d times one longer than %.0f m, %d within it; the ways round (m): %s" % [doors, none, far, DungeonBestiary.LEASH_M, walked,
+	_ok("WR1", walked > 0, "%d doors tried from both sides: %d times no other way, %d times one longer than %.0f m, %d within it; the ways round (m): %s" % [doors, none, far, DungeonBestiary.ROUND_DOOR_M, walked,
 		", ".join(lengths.map(func(l: float) -> String: return "%.0f" % l))])
 	for bs: String in beside:
 		print("  PAST THE LEAF %s" % bs)
@@ -200,7 +200,7 @@ func _door(label: String, b: DungeonBestiary, one: Dictionary, bk: Dictionary, o
 			continue
 		var m := DungeonPaths.length_of(pts) * S
 		lengths.append(m)
-		if m > DungeonBestiary.LEASH_M:
+		if m > DungeonBestiary.ROUND_DOOR_M:
 			far += 1
 			continue
 		if m < BESIDE_M and side == 0:
