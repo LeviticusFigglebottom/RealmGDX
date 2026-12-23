@@ -494,6 +494,7 @@ func _c10() -> void:
 	var drawn := roster.filter(func(r: Dictionary) -> bool: return bool(r.drawn))
 	_ok("C10", drawn.size() >= 1 and not keeper.is_empty() and bool(keeper[0].drawn), "the warden is drawn (a crowd figure) after %d frames; %d of %d arrivals drawn (the far ones wait until within %d m)" % [wait, drawn.size(), roster.size(), int(RealmArrivalsView.DRAW_M)], "drawn_all")
 	var v := rc.summon_collector(480)
+	view._asked_visit = int(v.get("day", -1))       # G075's crossing of the square has its own suite (tests/laws/test_stop_and_ask.gd)
 	view._refresh_t = 0.0
 	view.tick(0.0)
 	var cid := "collector:%d" % int(v.get("day", -1))
@@ -530,11 +531,18 @@ func _c10() -> void:
 	if pa is Node3D:
 		(pa as Node3D).global_position = bc3 + Vector3(0.0, 3.0, 0.0)
 		view._toll_inside = false
+		view.ask = {}
+		(sc.get("hud_orchestrator") as Object).call(&"close_interaction_card")
+		await process_frame
 		view.tick(0.016)
+		# G075: the warden no longer takes it by a toast; he stops the player and waits for yes or no.
+		_ok("C10", String(view.ask.get("role", "")) == "toll_keeper" and rc._purse(slot) == p0 and int(rc.slot_state(slot).get("toll_day", -1)) < 0,
+			"on the bridge he is stopped and asked; nothing is taken before he answers", "asked")
+		view._on_card_choice("pay")
 	var st := rc.slot_state(slot)
 	var paid := p0 - rc._purse(slot)
 	_ok("C10", int(st.get("toll_day", -1)) >= 0 and (paid == int(rc.toll_quote(slot).amount) or bool(rc.toll_quote(slot).waived)),
-		"standing on the bridge charges the toll (%d cp)" % paid, "toll")
+		"his yes pays the toll (%d cp)" % paid, "toll")
 	var eco := ValleyEconomyBinding.of(sc)
 	var ms: Dictionary = eco.market_state() if eco != null else {}
 	_ok("C10", String(ms.get("quote", "")).contains("toll"), "the market page's line: %s" % String(ms.get("quote", "")), "market")

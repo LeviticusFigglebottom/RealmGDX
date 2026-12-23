@@ -5,6 +5,8 @@ extends SceneTree
 ##   PEOPLE   the peoples differ: which laws, and what each is called; what a people will not have is never its custom
 ##   RULER    the greedy one tolls, the pious one tithes; a new ruler changes one or two laws, never the customs
 ##   WHY      the reason names the lean of this ruler; without a lean, or against it, the old custom's story
+##   MOTIVE   (V155) across ten seeds a greedy and a pious ruler give different reasons for the same act, for every law and
+##            every decree of the household, each naming the lean; a ruler who leans nowhere gives none
 ##   WORDS    every law has a name in every people, a sentence with every number in it, a reason for every lean that
 ##            can speak for it, folk it pleases and galls; no em dash; names are not shared by two laws of a people
 ##   THEME    another theme's words replace these and nothing else
@@ -26,6 +28,7 @@ func _init() -> void:
 	_people()
 	_ruler()
 	_why()
+	_motive()
 	_words()
 	_theme()
 	print("realm_laws: %d/%d checks pass" % [_checks - _fails, _checks])
@@ -192,6 +195,36 @@ func _why() -> void:
 	_ok("WHY", "a ruler who leans nowhere keeps it because it was there", String(RealmLaws.tell(r, "tolls", false).reason) == RealmLaws.fill(String(w.reasons.tolls.old), {"ruler": "Aldith"}))
 
 
+## How many of ten seeds' greedy and pious rulers say the same of `act`, or do not name their lean.
+static func same_motive(act: String, say: Callable) -> int:
+	var w := RealmLaws.words_doc()
+	var bad := 0
+	for sd in 10:
+		var g := _traits(4000 + sd, 1).map(func(v: int) -> int: return clampi(v, -20, 20))
+		var p := g.duplicate()
+		g[3] = 60
+		p[3] = 0
+		p[4] = 60
+		g[4] = 0
+		var a := String(say.call(act, g, "Aldith of Testmark"))
+		var b := String(say.call(act, p, "Aldith of Testmark"))
+		if a == b or not a.begins_with(String(w.leans.greedy[0]) + ":") or not b.begins_with(String(w.leans.pious[0]) + ":"):
+			bad += 1
+	return bad
+
+
+func _motive() -> void:
+	var acts: Array = RealmLaws.tags() + RealmLawBook.DECREES.values()
+	var bad: Array = acts.filter(func(a: String) -> bool: return same_motive(a, RealmLaws.motive) > 0)
+	_ok("MOTIVE", "ten seeds, %d acts: the greedy and the pious ruler never give one reason" % acts.size(), bad.is_empty(), str(bad))
+	for a: String in ["tolls", "raise_taxes", "make_peace"]:
+		print("     %s: %s / %s" % [a, RealmLaws.motive(a, [0, 0, 0, 60, 0, 0, 0, 0], "Aldith"), RealmLaws.motive(a, [0, 0, 0, 0, 60, 0, 0, 0], "Aldith")])
+	var none := RealmLaws.motive("muster", [0, 0, 0, 0, 0, 0, 0, 0], "Aldith of Testmark")
+	_ok("MOTIVE", "a ruler who leans nowhere gives none", none.contains("Aldith") and not none.contains(":"), none)
+	var deaf := func(act: String, _t: Array, _r: String) -> String: return RealmLaws.motive(act, [0, 0, 0, 60, 0, 0, 0, 0], "Aldith")
+	_ok("PLANTED", "a crier who gives every ruler the same motive is caught", same_motive("tolls", deaf) == 10)
+
+
 ## What is missing or wrong in a words document, [] when it is whole.
 static func word_faults(w: Dictionary) -> Array:
 	var out: Array = []
@@ -217,6 +250,13 @@ static func word_faults(w: Dictionary) -> Array:
 				out.append("folk " + String(f))
 		if (t.pleases as Array).is_empty() or (t.galls as Array).is_empty():
 			out.append("nobody minds " + tag)
+	for ps: Array in RealmLaws.LEANS.values():
+		for ln: String in ps:
+			if String((w.any_motive as Dictionary).get(ln, "")) == "":
+				out.append("motive " + ln)
+	for act: String in RealmLawBook.DECREES.values():
+		if ((w.decrees as Dictionary).get(act, {}) as Dictionary).size() < 4:
+			out.append("decree " + act)
 	if JSON.stringify(w).contains("—"):
 		out.append("em dash")
 	return out

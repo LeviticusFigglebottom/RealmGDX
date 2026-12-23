@@ -188,6 +188,30 @@ static func _cap(t: String) -> String:
 	return t.left(1).to_upper() + t.substr(1)
 
 
+# ------------------------------------------------------------------ a decree's motive (V155)
+
+## The Chronicle's decree kinds that are a ruler's housekeeping (DirectiveKind; a war and its terms speak for themselves).
+const DECREES := {1: "raise_taxes", 2: "lower_taxes", 3: "make_peace", 4: "muster", 5: "build_wall"}
+
+
+## `body` (the news of Chronicle event `ev`) with the motive of whoever gave the decree, in plain words from their own
+## traits; `body` itself for any other event.
+static func with_motive(p_session: Object, ev: Dictionary, body: String) -> String:
+	var act := String(DECREES.get(int(ev.get("subkind", 0)), ""))
+	if act == "" or body == "" or DirectiveDesk._event_kind_name(int(ev.get("kind", 0))) != &"PolicyEnacted":
+		return body
+	var actors: Array = ev.get("actors", [])
+	var ch: Object = p_session.get(&"chronicle") as Object if p_session != null else null
+	if actors.is_empty() or ch == null or not ch.has_method(&"get_notables"):
+		return body
+	var who := int((actors[0] as Dictionary).get("id", 0))
+	for p_v: Variant in ch.call(&"get_notables", 0):
+		var p: Dictionary = p_v
+		if int(p.get("id", 0)) == who:
+			return body.trim_suffix(".") + ". " + RealmLaws.motive(act, Array(p.get("traits", [])), String(p.get("name", "")))
+	return body
+
+
 # ------------------------------------------------------------------ the clock: what is applied, what is cried
 
 ## On every step of the clock (RealmCollectors.step): sets what the laws set, cries what changed. {changed, text}.
@@ -220,7 +244,7 @@ func check(now: int) -> Dictionary:
 	elif int(before.get("ruler", 0)) != int(row.ruler_id):
 		parts.append(line("change_new_ruler", String(tags[0]) if not tags.is_empty() else ""))
 	for t: String in ch["in"]:
-		parts.append(line("change_in", t, {"plain": String(law(t).plain)}))
+		parts.append(line("change_in", t, {"plain": String(law(t).plain), "reason": String(law(t).reason)}))
 	for t: String in ch["out"]:
 		parts.append(line("change_out", "", {"law": String((before.get("names", {}) as Dictionary).get(t, t))}))
 	var text := " ".join(PackedStringArray(parts))

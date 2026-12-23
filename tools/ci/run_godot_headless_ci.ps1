@@ -476,6 +476,9 @@ $godotSuites = @(
     @{ Name = "test_realm_laws"; Script = "res://tests/laws/test_realm_laws.gd" },
     @{ Name = "test_realm_law_book"; Script = "res://tests/laws/test_realm_law_book.gd" },
     @{ Name = "test_laws_journey"; Script = "res://tests/laws/test_laws_journey.gd" },
+    # G075: the bridge-warden and the collector stop the player, name the law, wait for yes or no; walking on is a refusal.
+    @{ Name = "test_stop_and_ask_toll"; Script = "res://tests/laws/test_stop_and_ask_toll.gd" },
+    @{ Name = "test_stop_and_ask_tithe"; Script = "res://tests/laws/test_stop_and_ask_tithe.gd" },
     # Cloud CT: town life, pure (catalogue, plan, hours, crises, the restock loop, prices in the band, acts, save; planted faults).
     @{ Name = "test_town_model"; Script = "res://world/townlife/tests/test_town_model.gd" },
     # Cloud CT: each kind file of the three kind batches (stock, prices, hours, crises, every act's outcomes).

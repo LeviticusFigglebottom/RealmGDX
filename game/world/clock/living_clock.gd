@@ -543,6 +543,8 @@ func _ingest_events() -> void:
 		var importance := float(ev.get("importance", 0.5))
 		var tick := int(ev.get("tick", 0))
 		var body := String(_ChronicleFormat.parse_event_line(String(ev.get("text", "")), tick).get("body", String(ev.get("text", ""))))
+		if kind == "PolicyEnacted":
+			body = RealmLawBook.with_motive(session, ev, body)     # cloud U laws: why, from the ruler's own temper
 		var any_routed := false
 		for slot in slots:
 			var here := int(session.slot_locations.get(slot, session.active_settlement_id))

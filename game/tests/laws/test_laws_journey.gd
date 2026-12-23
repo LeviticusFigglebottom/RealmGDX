@@ -1,0 +1,324 @@
+extends SceneTree
+## Cloud U laws (docs/cloud/u/LAWS.md): a law that costs and a law that forbids, played from New Journey.
+##
+## Title -> New Journey -> "The Open World" -> Begin Journey by button clicks (QA's driver); the player walks (its
+## stepping walk), presses keys (Input.parse_input_event) and clicks card buttons.
+##   READ     E at the notice board, "Read the laws of ...": four to six laws by name, why, whom they please; the laws abroad
+##   PAYS     onto the bridge: the purse is lighter by the toll and the law is named; the warden's card names it too
+##   FORBID   a spell worked in the square without the licence, by the cast key: a charge on the watch's sheet, the
+##            law's own fine, the law named; F5/F9 keeps the charge; a second cast in the same hour is not charged again
+##   LICENCE  bought at the board out of the one purse; F5/F9 keeps it; the next hour's spell is nobody's business
+##   CURFEW   out in the square after the bell: the bell's words, the watch's question, "say you are going in"; out again:
+##            the fine, paid; the law named each time; F5/F9 keeps the night's answer
+##   WELL     the bucket costs a copper and says why
+## Setup that is not a player act is printed as [SETUP]: the coin in the purse; which laws stand, where this world's
+## realm has not the one the leg is about; the hour.
+##   godot --headless --path game --script res://tests/laws/test_laws_journey.gd
+
+const LJ := preload("res://tests/life/life_journey.gd")
+const QP := preload("res://tests/qa/qa_play_common.gd")
+const SEED := 11
+
+var _checks := 0
+var _fails := 0
+var v: LivingValley = null
+var p: QP = null
+var heard: Array = []          # every toast the HUD showed
+
+
+func _initialize() -> void:
+	AudioServer.set_bus_mute(0, true)
+	_run.call_deferred()
+
+
+func _ok(gate: String, what: String, cond: bool, detail := "") -> bool:
+	_checks += 1
+	if not cond:
+		_fails += 1
+	print("%s [%s] %s%s" % ["PASS" if cond else "FAIL", gate, what, ("  (" + detail + ")") if detail != "" else ""])
+	return cond
+
+
+func _frames(n: int) -> void:
+	for _i in n:
+		await process_frame
+
+
+func _b() -> RealmLawBook:
+	return RealmLawBook.of(v.session)
+
+
+func _life() -> RealmLawLife:
+	return RealmLawLife.of(v)
+
+
+func _have() -> int:
+	return p.purse()
+
+
+func _purse_to(cp: int) -> void:
+	ValleyManor.of(v.session).purse_move(v.local_slot, cp - _have())
+	print("[SETUP] the purse holds %d" % _have())
+
+
+## The laws this leg is about: the realm's own where they stand, else set beside its first ones.
+func _need(tag: String) -> void:
+	if _b().stands(tag):
+		print("     %s stands here by the realm's own book" % tag)
+		return
+	var keep: Array = _b().here().map(func(l: Dictionary) -> String: return String(l.tag)).slice(0, 3)
+	_b().pins = {0: keep + [tag]}
+	_b().check(_b()._now())
+	print("[SETUP] this realm has no such law; now it stands: %s" % String(_b().law(tag).name))
+
+
+func _name(tag: String) -> String:
+	return String(_b().law(tag).get("name", "?"))
+
+
+func _board() -> bool:
+	await p.close_all()
+	var at := ValleyDeeds.NOTICE_BOARD_POS
+	await p.run_to(at, 1.4)
+	LJ.face(v, at)
+	await _frames(3)
+	await p.press(&"interact")
+	await _frames(4)
+	if String(p.read_card().get("title", "")) == "" or not JSON.stringify(p.read_card()).contains("\"laws\""):
+		# The collector or a passer-by stood nearer: a step round the board.
+		await p.close_all()
+		LJ.stand(v, at + Vector3(0.0, 0.0, 1.2), at)
+		await _frames(3)
+		await p.press(&"interact")
+		await _frames(4)
+	return await p.click_choice(["laws"]) == "laws"
+
+
+func _spec() -> Dictionary:
+	return p.card().get(&"_spec") as Dictionary if p.card_open() else {}
+
+
+func _run() -> void:
+	print("== the realm's laws, played ==")
+	p = QP.new(self, "u_laws")
+	var b: Dictionary = await p.boot("sandbox", SEED)
+	v = p.v
+	if not _ok("BOOT", "New Journey, \"The Open World\"", bool(b.get("ok", false)) and v != null):
+		quit(1)
+		return
+	v.enable_autosave = false
+	await _frames(20)
+	print("     laws: %s" % ", ".join(PackedStringArray(_b().here().map(func(l: Dictionary) -> String: return "%s (%s)" % [l.name, l.tag]))))
+	await _read()
+	await _pays()
+	await _forbid()
+	await _curfew()
+	await _well()
+	print("laws_journey: %d/%d checks pass" % [_checks - _fails, _checks])
+	p.launcher.queue_free()
+	await _frames(4)
+	quit(1 if _fails > 0 else 0)
+
+
+# ------------------------------------------------------------------ READ
+
+func _read() -> void:
+	var opened: bool = await _board()
+	if not _ok("READ", "E at the notice board, and a click on the laws", opened and _life().card_kind() == "page", str(p.read_card())):
+		return
+	var sp := _spec()
+	var fs: Array = sp.get("facts", [])
+	_ok("READ", "four to six laws, each by its name", fs.size() == _b().here().size() and fs.size() >= 4 and fs.size() <= 6, String(sp.title))
+	for f: Dictionary in fs:
+		print("       %s: %s" % [f.k, f.v])
+	_ok("READ", "what it asks, why it stands, whom it pleases", fs.all(func(f: Dictionary) -> bool: return String(f.v).contains("It pleases") and String(f.v).contains("galls") and not String(f.v).contains("{")))
+	await p.click_choice(["abroad"])
+	_ok("READ", "the laws of other realms", _life().card_kind() == "abroad" and (_spec().get("facts", []) as Array).size() >= 1, str(_spec().get("facts", [])).left(220))
+	await p.click_choice(["back"])
+	_ok("READ", "and back", _life().card_kind() == "page")
+	p._press_on(p.card(), "leave")
+	await _frames(6)
+	_ok("READ", "and away", not p.card_open() and not v._is_any_modal_open())
+
+
+# ------------------------------------------------------------------ PAYS
+
+func _pays() -> void:
+	_purse_to(80)
+	_need("tolls")
+	var rc := RealmCollectors.of(v.session)
+	var q := rc.toll_quote(v.local_slot)
+	var bc := ValleyLandscapeBuilder.BRIDGE_CENTER
+	var c0 := _have()
+	p.new_toasts()
+	await p.run_to(Vector3(bc.x + 8.0, 0.0, bc.y))
+	await _frames(10)
+	_ok("PAYS", "the warden asks first (G075; test_stop_and_ask.gd has the rest)", _have() == c0 and p.card_open())
+	p._press_on(p.card(), "pay")
+	await _frames(10)
+	var said := String((rc.log.back() as Dictionary).get("text", "")) if not rc.log.is_empty() else ""
+	_ok("PAYS", "the bridge takes its toll", _have() == c0 - int(q.amount) and int(q.amount) > 0, "%d -> %d" % [c0, _have()])
+	_ok("PAYS", "and says by what law", said.contains(_name("tolls")) and " ".join(PackedStringArray(p.new_toasts())).contains(_name("tolls")), said)
+	await p.run_to(Vector3(bc.x + 40.0, 0.0, bc.y))
+	await p.run_to(Vector3(bc.x, 0.0, bc.y))
+	await _frames(5)
+	_ok("PAYS", "once a day", _have() == c0 - int(q.amount))
+
+
+# ------------------------------------------------------------------ FORBID, LICENCE
+
+func _sheet() -> Array:
+	return ValleyLaw.of(v.session).open_charges(v.local_slot)
+
+
+func _cast_in_square() -> bool:
+	await p.close_all()
+	await p.run_to(Vector3(2.0, 0.0, -9.0))
+	if v._active_archetype() != "spell_staff":
+		await p.press(QuickBar.action_of(3))
+		await _frames(12)
+	v.player_ctrl.cam_yaw = v.player_actor.face_yaw + PI
+	v.player_ctrl.cam_pitch = -1.0
+	await _frames(3)
+	var caster: ValleySpellCaster = v._valley_spells()
+	var done := [false]
+	var cb := func(_s: int, res: Dictionary) -> void: done[0] = bool(res.get("ok", false))
+	caster.cast_submitted.connect(cb)
+	await p.press(&"cast_bolt")
+	var t := Time.get_ticks_msec() + 20000
+	while not done[0] and Time.get_ticks_msec() < t:
+		await process_frame
+	caster.cast_submitted.disconnect(cb)
+	await _frames(60)
+	return done[0]
+
+
+func _mine() -> Array:
+	return (v.session.deeds.log as Array).filter(func(r: Dictionary) -> bool: return String(r.get("kind", "")) == "IllegalCasting")
+
+
+func _forbid() -> void:
+	_need("magic_license")
+	v.action_equip_weapon_in_slot(3, "spell_staff")
+	print("[SETUP] a staff in his hand")
+	await _frames(10)
+	var ok: bool = await _cast_in_square()
+	if not _ok("FORBID", "a spell in the square, by the cast key", ok):
+		return
+	var recs := _mine()
+	_ok("FORBID", "it is a deed the town saw", recs.size() == 1 and not (recs[0].witnesses as Array).is_empty(), "%d deeds" % recs.size())
+	var pr: ValleyDeedsPresenter = v._deeds_presenter()
+	_ok("FORBID", "the player is told by what law", pr.last_stand.contains(_name("magic_license")), pr.last_stand)
+	var ch := _sheet()
+	_ok("FORBID", "the watch's sheet has it at the law's own fine", ch.size() == 1 and String(ch[0].kind) == "IllegalCasting" and int(ch[0].bounty) == _b().n_of("magic_license", "fine_cp"), str(ch))
+	await _cast_in_square()
+	_ok("FORBID", "a second spell in the same hour is not charged again", _mine().size() == 1 or v.session.deeds.chronicle_tick() / 60 != int(recs[0].tick) / 60, "%d deeds" % _mine().size())
+	await p.close_all()
+	var due := _sheet().size()
+	await p.quick_save_load()
+	v = p.v
+	_ok("FORBID", "F5, F9: still on the sheet", _sheet().size() == due and due >= 1)
+	# The watch comes for it, or he goes to the assize: here he pays the watch when it comes.
+	var t := Time.get_ticks_msec() + 45000
+	while pr._card_kind != "arrest" and Time.get_ticks_msec() < t:
+		pr = v._deeds_presenter()
+		await process_frame
+	if _ok("FORBID", "a guard comes for it", pr._card_kind == "arrest"):
+		var said := JSON.stringify(_spec().get("facts", []))
+		_ok("FORBID", "and his sheet names the law", said.contains(_name("magic_license")), said.left(300))
+		var c0 := _have()
+		await p.click_choice(["arrest:pay"])
+		_ok("FORBID", "the fine is paid and the matter closed", _have() < c0 and _sheet().is_empty(), "%d -> %d" % [c0, _have()])
+	_purse_to(60)
+	var opened: bool = await _board()
+	_ok("LICENCE", "the clerk sells it", opened and await p.click_choice(["licence"]) == "licence")
+	_ok("LICENCE", "for thirty copper, by name", _have() == 30 and _life().last_line.contains(_name("magic_license")), _life().last_line)
+	await p.close_all()
+	await p.quick_save_load()
+	v = p.v
+	_ok("LICENCE", "F5, F9: it holds", _b().days_left(v.local_slot, "cast_until") >= 89 and _have() == 30, "%d days" % _b().days_left(v.local_slot, "cast_until"))
+	var n := _mine().size()
+	ValleyLawLife.pass_minutes(v, 120)
+	print("[SETUP] two hours on")
+	await _cast_in_square()
+	_ok("LICENCE", "with it the spell is nobody's business", _mine().size() == n and _sheet().is_empty())
+
+
+# ------------------------------------------------------------------ CURFEW
+
+func _hour_to(h: float) -> void:
+	await p.close_all()
+	var m := posmod(int(h * 60.0) - int(TownLife.hour_of(v) * 60.0), 1440)
+	ValleyLawLife.pass_minutes(v, m)
+	await _frames(20)
+	print("[SETUP] the clock runs on to %s" % p.clock())
+
+
+## Stands by the nearest guard out of doors until he asks, at most `sec` seconds.
+func _meet_watch(sec: float) -> bool:
+	var end := Time.get_ticks_msec() + int(sec * 1000.0)
+	while Time.get_ticks_msec() < end:
+		if _life().card_kind() == "curfew":
+			return true
+		var best := {}
+		var st: Object = v.session.deeds.store
+		var me := v.player_actor.global_position
+		for o: Dictionary in v._deeds_presenter().observers():
+			if st.token(int(st.persons[int(o.id)].role)) == &"role.guard" and Vector2(o.pos.x, o.pos.z).length() < 80.0 \
+					and (best.is_empty() or (o.pos as Vector3).distance_to(me) < (best.pos as Vector3).distance_to(me)):
+				best = o
+		if not best.is_empty() and Vector2(best.pos.x - me.x, best.pos.z - me.z).length() > 4.0:
+			await p.run_to(best.pos, 2.5)
+		await _frames(10)
+	return false
+
+
+func _curfew() -> void:
+	_need("curfew")
+	_purse_to(40)
+	await _hour_to(22.5)
+	await p.run_to(Vector3(2.0, 0.0, -9.0))
+	await _frames(60)
+	var cf: Dictionary = _b().slot_state(v.local_slot).curfew
+	_ok("CURFEW", "the bell is told", int(cf.get("bell", 0)) == 1, _b().line("curfew_bell", "curfew"))
+	if not _ok("CURFEW", "a guard who sees him asks", await _meet_watch(60.0), str(_life().stops)):
+		return
+	_ok("CURFEW", "by the law's name", String(_spec().body).contains(_name("curfew")), String(_spec().body))
+	_ok("CURFEW", "no light, no lie: that answer is shut", not bool((_spec().choices as Array).filter(func(c: Dictionary) -> bool: return c.id == "light")[0].enabled) or RealmLawLife.has_light(v, v.local_slot))
+	await p.click_choice(["home"])
+	_ok("CURFEW", "\"I am going in\": let go, for an hour", not p.card_open() and int(cf.home_by) > 0 and _have() == 40, _life().last_line)
+	_ok("CURFEW", "and not asked again within it", not await _meet_watch(8.0))
+	await _hour_to(23.99)
+	if not _ok("CURFEW", "still out an hour later: he is asked again", await _meet_watch(60.0)):
+		return
+	_ok("CURFEW", "and may not say it twice", (_spec().choices as Array).filter(func(c: Dictionary) -> bool: return c.id == "home").is_empty(), String(_spec().body))
+	await p.click_choice(["pay"])
+	_ok("CURFEW", "he pays, and the law is named", _have() == 40 - _b().n_of("curfew", "fine_cp") and _life().last_line.contains(_name("curfew")), _life().last_line)
+	await p.quick_save_load()
+	v = p.v
+	_ok("CURFEW", "F5, F9: the night is paid for", int((_b().slot_state(v.local_slot).curfew as Dictionary).get("clear", 0)) == 1 and not await _meet_watch(8.0))
+
+
+# ------------------------------------------------------------------ WELL
+
+func _well() -> void:
+	_need("water_rights")
+	var pt: Dictionary = (ValleyNeeds.of(v)._points as Dictionary).get("well", {})
+	if not _ok("WELL", "the town has a well", not pt.is_empty()):
+		return
+	await p.close_all()
+	var at: Vector3 = pt.pos
+	for k in 8:                                    # round the well until the key means it (who stands by it goes first)
+		var a := TAU * k / 8.0
+		LJ.stand(v, at + Vector3(cos(a), 0.0, sin(a)) * 1.6, at)
+		await _frames(3)
+		if String(v.interact_target().get("id", "")) == "needs:well":
+			break
+	var pm := v.interact_prompt()
+	var c0 := _have()
+	p.new_toasts()
+	await p.press(&"interact")
+	await _frames(6)
+	var said := " ".join(PackedStringArray(p.new_toasts()))
+	_ok("WELL", "the price is on the prompt", pm.contains("1 copper"), pm)
+	_ok("WELL", "and the bucket costs it, by name", _have() == c0 - 1 and said.contains(_name("water_rights")), said)

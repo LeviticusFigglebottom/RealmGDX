@@ -461,7 +461,8 @@ func tithe_card(slot: int) -> Dictionary:
 				String(visit.realm_name), _pct(relief_bp)] if relief_bp > 0 else "Relief is for the realm's own (Initiate and above)",
 				"enabled": not done and not bool(due.pleaded) and int(due.amount) > 0},
 			{"id": "refuse", "text": "Refuse", "hint": "The debt stays on the roll with a surcharge; the realm and the square remember", "enabled": not done and int(due.amount) > 0},
-			{"id": "leave", "text": "Step away", "hint": "He stays until evening", "enabled": true},
+			{"id": "leave", "text": _line("collector_silent"), "hint": _line("collector_silent_hint"), "enabled": true} if not done and int(due.amount) > 0 \
+				else {"id": "leave", "text": "Step away", "hint": "He stays until evening", "enabled": true},
 		],
 		"show_hints": true,
 		"realm_material": "manuscript",
@@ -804,29 +805,112 @@ func pass_toll(slot: int) -> Dictionary:
 	if int(q.realm) == 0 or not bool(q.stands):
 		return {"ok": false, "outcome": "no_realm" if int(q.realm) == 0 else "no_law"}
 	st["toll_day"] = day
-	var vars := {"law": String(q.law), "keeper": String(q.keeper), "bridge": String(q.bridge), "amount": int(q.amount), "realm": String(q.realm_name),
+	var due := toll_due(slot, q)                   # today's, and what was written against the slot before
+	var vars := {"law": String(q.law), "keeper": String(q.keeper), "bridge": String(q.bridge), "amount": due, "realm": String(q.realm_name),
 		"why": String(q.why), "waive": String(q.waive)}
 	var outcome := "paid"
 	var text := ""
 	if bool(q.waived):
 		outcome = "waived"
 		text = _fill(_line("toll_waived"), vars)
-	elif int(q.amount) <= 0:
+	elif due <= 0:
 		outcome = "free"
-	elif maxi(0, _purse(slot)) >= int(q.amount) and _purse_move(slot, -int(q.amount)):
+	elif maxi(0, _purse(slot)) >= due and _purse_move(slot, -due):
 		text = _fill(_line("toll_paid"), vars)
-		st["toll_total"] = int(st.get("toll_total", 0)) + int(q.amount)
+		st["toll_total"] = int(st.get("toll_total", 0)) + due
+		st["toll_owed"] = 0
 	else:
 		outcome = "owed"
-		st["toll_owed"] = int(st.get("toll_owed", 0)) + int(q.amount)
+		st["toll_owed"] = due
 		text = _fill(_line("toll_short"), vars)
 	if text != "":
 		_ms_bump.clear()
 		_notify(slot, "event.Toll", text, now, 0.5)
 		_journal(slot, "toll_%d" % day, text, now)
 		_poll(now)
-	_log("toll_" + outcome, text, now, {"slot": slot, "amount": int(q.amount)})
-	return {"ok": true, "outcome": outcome, "amount": int(q.amount), "text": text, "quote": q}
+	_log("toll_" + outcome, text, now, {"slot": slot, "amount": due})
+	return {"ok": true, "outcome": outcome, "amount": due, "text": text, "quote": q}
+
+
+## What the warden asks of `slot` now: today's toll and what is owed from refusals and empty purses (0: waved through).
+func toll_due(slot: int, q: Dictionary = {}) -> int:
+	if q.is_empty():
+		q = toll_quote(slot)
+	if bool(q.waived) or not bool(q.stands) or int(q.realm) == 0:
+		return 0
+	return int(q.amount) + int(_st(slot).get("toll_owed", 0))
+
+
+## Whether the warden has a question for `slot` today.
+func toll_asks(slot: int) -> bool:
+	var now := _now()
+	return now >= 0 and int(_st(slot).get("toll_day", -1)) != now / TICKS_PER_DAY and toll_due(slot) > 0
+
+
+## G075: the slot refuses the toll, by word or (`walked`) by walking on without one. It crosses; the sum stays owed, the
+## realm's ledger has the deed (a graver one the second time), the square talks. {ok, outcome, amount, text, deed_kind}.
+func refuse_toll(slot: int, walked := false) -> Dictionary:
+	if not toll_asks(slot):
+		return {"ok": false, "outcome": "not_asked"}
+	var now := _now()
+	var st := _st(slot)
+	var q := toll_quote(slot)
+	var due := toll_due(slot, q)
+	var n := int(st.get("toll_refusals", 0))
+	st["toll_day"] = now / TICKS_PER_DAY
+	st["toll_owed"] = due
+	st["toll_refusals"] = n + 1
+	var tc: Dictionary = _texts().get("toll", {})
+	var kind := String(tc.get("refuse_deed_again" if n > 0 else "refuse_deed", "Trespass"))
+	var deed := _deed_in(int(q.realm), slot, kind, float(tc.get("refuse_deed_magnitude", 0.4)))
+	var vars := {"law": String(q.law), "keeper": String(q.keeper), "amount": due, "realm": String(q.realm_name), "player": _player_name(slot)}
+	var text := _fill(_line("toll_walked" if walked else "toll_refused"), vars)
+	_ms_bump.clear()
+	_notify(slot, "event.Toll", text, now, 0.6)
+	_journal(slot, "toll_refused_%d" % (now / TICKS_PER_DAY), text, now)
+	for s2: int in _slots_here():
+		if s2 != slot:
+			_rumour(s2, "toll_refused_%d_%d" % [now / TICKS_PER_DAY, slot], _fill(_rumour_line("toll_refused"), vars), now)
+	_log("toll_refused", text, now, {"slot": slot, "amount": due, "deed": kind, "walked": walked})
+	_poll(now)
+	return {"ok": true, "outcome": "refused", "amount": due, "text": text, "deed": deed, "deed_kind": kind}
+
+
+## The warden's question (InteractionCard spec): yes, no, or an empty purse.
+func toll_ask_card(slot: int) -> Dictionary:
+	var spec := toll_card(slot)
+	var q := toll_quote(slot)
+	var due := toll_due(slot, q)
+	var owed := due - int(q.amount)
+	var vars := {"law": String(q.law), "keeper": String(q.keeper), "amount": due, "owed": owed, "realm": String(q.realm_name),
+		"reason": String(q.get("law_reason", "")), "have": maxi(0, _purse(slot))}
+	spec["body"] = _fill(_line("toll_ask_owed" if owed > 0 else "toll_ask"), vars)
+	spec["choices"] = [
+		{"id": "pay", "text": _fill(_line("toll_pay"), vars), "hint": _fill(_line("toll_pay_hint"), vars), "enabled": int(vars.have) >= due},
+		{"id": "refuse", "text": _line("toll_refuse"), "hint": _fill(_line("toll_refuse_hint"), vars), "enabled": true},
+		{"id": "leave", "text": _line("toll_back"), "hint": _line("toll_back_hint"), "enabled": true}]
+	if int(vars.have) < due:
+		(spec["choices"] as Array).insert(1, {"id": "owe", "text": _line("toll_owe"), "hint": _line("toll_owe_hint"), "enabled": true})
+	spec["show_hints"] = true
+	return spec
+
+
+## Whether the collector still wants an answer of `slot` on this visit.
+func tithe_asks(slot: int) -> bool:
+	if not collector_here():
+		return false
+	var due := assess(slot)
+	return String(due.get("outcome", "")) == "" and int(due.get("amount", 0)) > 0
+
+
+## The slot walked off from the collector's question: a refusal, and it is told so.
+func tithe_walked(slot: int) -> Dictionary:
+	if not tithe_asks(slot):
+		return {"ok": false}
+	var r := tithe_act(slot, "refuse")
+	if bool(r.get("ok", false)):
+		r["text"] = _fill(_line("collector_walked"), _visit_vars()) + " " + String(r.text)
+	return r
 
 
 ## The toll told to every slot in the town at journey start, and again when its amount changes.
@@ -1133,8 +1217,12 @@ func _faction_key(rid: int) -> String:
 
 
 func _deed(slot: int, kind: String, magnitude: float) -> Dictionary:
+	return _deed_in(int(visit.get("realm", 0)), slot, kind, magnitude)
+
+
+func _deed_in(rid: int, slot: int, kind: String, magnitude: float) -> Dictionary:
 	var prog: Variant = session.get(&"progression")
-	var fid := _faction_key(int(visit.get("realm", 0)))
+	var fid := _faction_key(rid)
 	if not (prog is ProgressionWorld) or fid == "":
 		return {}
 	var sid := _valley_sid()

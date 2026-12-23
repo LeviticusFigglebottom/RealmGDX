@@ -4,9 +4,9 @@
   "id": "realm_laws",
   "doc": "The policies of a realm as templates (GAME_PLAN 4.5; docs/cloud/u/LAWS.md). RealmLaws (game/world/realm/realm_laws.gd) draws four to six of these for a realm: `old` of them are the realm's custom, drawn from its culture (data/cultures/<id>.json law.policy_bias) and government (`government` below) and the same under every ruler; `own` are the ruler's, by temperament (`likes`: trait -> weight, the Chronicle's -100..100 traits), so a new ruler changes one or two. Numbers only: every word is data/themes/<theme>/realm/law_words.json. `pleases` and `galls` are keys of its `folk`; `excludes` are laws that cannot stand beside this one; `n` are the numbers its effect reads; `scale` moves the first of them with the ruler's temperament (`per_point_bp` for each point of `trait`, inside `min_bp`..`max_bp` of the written number).",
   "count": {
-    "doc": "old_min..old_max customs and own_min..own_max laws of the ruler's: 4 to 6 in all. A second law of the ruler's own needs a score of own_second_score. reason_trait is how far a trait must lean before people name it. bias_floor: a culture's bias under it means the law is never a custom there.",
+    "doc": "old_min..old_max customs and own_min..own_max laws of the ruler's: 4 to 6 in all. A second law of the ruler's own needs a score of own_second_score. reason_trait is how far a trait must lean before people name it; any_motive_weight is how loud a lean speaks for an act it has no reason of its own for. bias_floor: a culture's bias under it means the law is never a custom there.",
     "old_min": 3, "old_max": 4, "own_min": 1, "own_max": 2,
-    "own_second_score": 0.09, "reason_trait": 8, "bias_floor": 0.05, "bias_pull": 0.06, "jitter": 0.02
+    "own_second_score": 0.09, "reason_trait": 8, "any_motive_weight": 0.35, "bias_floor": 0.05, "bias_pull": 0.06, "jitter": 0.02
   },
   "government": {
     "monarchy": {"forest_law": 1.4, "conscription": 1.2, "tolls": 1.1},

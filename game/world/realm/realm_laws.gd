@@ -198,15 +198,49 @@ static func reason_of(realm: Dictionary, t: Dictionary, own: bool) -> String:
 	var w := words_doc()
 	var told: Dictionary = (w.get("reasons", {}) as Dictionary).get(String(t.get("id", "")), {})
 	var vars := {"ruler": short_name(String(realm.get("ruler", ""))), "realm": String(realm.get("name", ""))}
+	if own:
+		return motive(String(t.get("id", "")), realm.get("traits", []), String(realm.get("ruler", "")))
 	var ln := lean_for(t, realm.get("traits", []))
 	if ln.size() == 2 and told.has(ln[1]):
 		var i: int = (LEANS[ln[0]] as Array).find(ln[1])
 		var lean_word := String(((w.get("leans", {}) as Dictionary).get(ln[0], ["", ""]) as Array)[i])
 		return fill(String(w.get("reason_named", "{reason}")), {"lean": lean_word, "reason": fill(String(told[ln[1]]), vars)})
 	var old := fill(String(told.get("old", "")), vars)
-	if not own and liking(t, realm.get("traits", [])) < -float(int((doc().get("count", {}) as Dictionary).get("reason_trait", 8))) / 100.0:
+	if liking(t, realm.get("traits", [])) < -float(int((doc().get("count", {}) as Dictionary).get("reason_trait", 8))) / 100.0:
 		return fill(String(w.get("reason_grudged", "{reason}")), {"ruler": vars.ruler, "reason": old})
 	return old
+
+
+## Why this ruler does this: `act` a law's id or a decree's (DirectiveDesk: raise_taxes, lower_taxes, make_peace, muster,
+## build_wall), from the traits alone. The loudest lean speaks: one the act has a reason for, at its full weight (a
+## law's own `likes`), any other at any_motive_weight of it with the lean's general reason. "Greedy: ...".
+static func motive(act: String, traits: Array, ruler: String) -> String:
+	var w := words_doc()
+	var cnt: Dictionary = doc().get("count", {})
+	var t := template(act)
+	var likes: Dictionary = t.get("likes", {})
+	var told: Dictionary = (w.get("reasons", {}) as Dictionary).get(act, (w.get("decrees", {}) as Dictionary).get(act, {}))
+	var any: Dictionary = w.get("any_motive", {})
+	var best := 0.0
+	var lean_word := ""
+	var text := ""
+	for i in mini(TRAITS.size(), traits.size()):
+		var v := int(traits[i])
+		if absi(v) < int(cnt.get("reason_trait", 8)):
+			continue
+		var side := 0 if v > 0 else 1
+		var ln: String = (LEANS[TRAITS[i]] as Array)[side]
+		var own_weight := maxf(0.0, float(likes.get(TRAITS[i], 0.0)) * signf(float(v))) if not t.is_empty() else 1.0
+		var tries: Array = [[own_weight * absf(float(v)), String(told.get(ln, ""))], [float(cnt.get("any_motive_weight", 0.35)) * absf(float(v)), String(any.get(ln, ""))]]
+		for c: Array in tries:
+			if String(c[1]) != "" and float(c[0]) > best:
+				best = float(c[0])
+				text = String(c[1])
+				lean_word = String(((w.get("leans", {}) as Dictionary).get(TRAITS[i], ["", ""]) as Array)[side])
+	var vars := {"ruler": short_name(ruler)}
+	if text == "":
+		return fill(String(w.get("no_motive", "")), vars)
+	return fill(String(w.get("reason_named", "{reason}")), {"lean": lean_word, "reason": fill(text, vars)})
 
 
 ## A ruler as people speak of one they talk about all day: the name before the seat ("Aldith" of "Aldith of Testmark").

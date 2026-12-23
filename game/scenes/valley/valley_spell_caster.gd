@@ -467,6 +467,16 @@ func _plain_cast_illegal(actor_id: int, row: Dictionary) -> bool:
 	return ps >= 0 and m9_bridge != null and m9_bridge._is_cast_illegal(ps, row)
 
 
+## A spell that meets no matter site is no less seen: against the law here, the deed sink hears it as MagicSystem would
+## have told it (kind, agent, slot, place).
+func _law_on_bare_ground(player_slot: int, actor_id: int, spell: String, at: Vector3) -> void:
+	var row: Dictionary = data.spell(spell)
+	if not deed_sink.is_valid() or not _plain_cast_illegal(actor_id, row):
+		return
+	deed_sink.call({"kind": MatterDeeds.Kind.ILLEGAL_CASTING, "kind_name": "IllegalCasting", "slot": player_slot, "agent": actor_id,
+		"place": at, "magnitude": 1.0, "subkind": StringName(String(row.get("act_tag", ""))), "targets": []})
+
+
 ## The site whose box holds a world point, else the nearest within `reach` metres of its centre (or null).
 func site_near(world_p: Vector3, reach := SITE_REACH_M) -> ValleyMatterSite:
 	var best: ValleyMatterSite = null
@@ -609,6 +619,7 @@ func cast(player_slot: int, world_origin: Vector3, world_point: Vector3, touch :
 	if site == null:
 		out.ok = true
 		out.why = "still waking" if not _pending.is_empty() else "no matter here"
+		_law_on_bare_ground(player_slot, int(p.actor), spell, world_origin)
 		cast_submitted.emit(player_slot, out)
 		return out
 	var n := int(_seq.get(player_slot, 0)) + 1

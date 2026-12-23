@@ -54,6 +54,24 @@
     "blood_price": {"cool": "{ruler} would rather count coin than graves.", "honest": "{ruler} wants a debt named and then ended.", "old": "It ended the last feud, and nobody wants to try without it."},
     "alms": {"kind": "{ruler} cannot pass a beggar without stopping.", "pious": "{ruler} was taught that the poor are asked after first.", "open_handed": "{ruler} never could keep hold of a coin.", "old": "A widow left money for it once, and it has never quite run out."}
   },
+  "decrees": {
+    "raise_taxes": {"greedy": "{ruler} has counted the chest and wants it fuller.", "pious": "{ruler} owes the gods a roof, and you will help pay for it.", "ambitious": "{ruler} has plans that cost more than the last ones.", "hard": "{ruler} says you can bear it, and has not asked.", "careful": "{ruler} wants something put by for a bad year."},
+    "lower_taxes": {"greedy": "{ruler} has learned that a starved cow gives no milk.", "pious": "{ruler} heard a sermon on the poor and took it to heart.", "kind": "{ruler} saw what the last collection left on the table.", "open_handed": "{ruler} never liked the sound of a full chest.", "careful": "{ruler} would rather be short of coin than short of friends."},
+    "make_peace": {"greedy": "{ruler} has seen what the war costs by the day.", "pious": "{ruler} says the gods have been sent enough of the young.", "kind": "{ruler} is tired of writing to widows.", "careful": "{ruler} does not care to find out how it ends.", "cool": "{ruler} has done the sum and does not like it."},
+    "muster": {"greedy": "{ruler} has a great deal, and wants it guarded.", "pious": "{ruler} calls it a duty owed to the gods.", "bold": "{ruler} would sooner meet trouble on the road than at the gate.", "ambitious": "{ruler} wants to be seen at the head of something.", "careful": "{ruler} does not sleep well without a guard at the door."},
+    "build_wall": {"greedy": "{ruler} wants the chest behind thicker stone.", "pious": "{ruler} would have the temple stand safe.", "careful": "{ruler} counts the ladders of other people.", "ambitious": "{ruler} wants to be seen from a day's ride off.", "kind": "{ruler} wants everybody inside when the time comes."}
+  },
+  "any_motive": {
+    "bold": "{ruler} would sooner do a thing than talk about it.", "careful": "{ruler} wants nothing left to chance.",
+    "kind": "{ruler} believes it will spare somebody something.", "hard": "{ruler} did not ask who would mind.",
+    "honest": "{ruler} says it is fair, and means it.", "sly": "{ruler} has a reason, and has told nobody which.",
+    "greedy": "{ruler} has worked out what it brings in.", "open_handed": "{ruler} thinks there is enough for everybody.",
+    "pious": "{ruler} prayed on it and came out certain.", "godless": "{ruler} says the temple has had its turn.",
+    "ambitious": "{ruler} means it to be remembered.", "content": "{ruler} wants a quiet reign.",
+    "loyal": "{ruler} promised it to old friends.", "fickle": "{ruler} thought otherwise last month.",
+    "hot": "{ruler} signed it in a temper.", "cool": "{ruler} thought about it for a week."
+  },
+  "no_motive": "{ruler} gives no reason.",
   "reason_named": "{lean}: {reason}",
   "reason_grudged": "{ruler} would be rid of it, and has not dared. {reason}",
   "lines": {
@@ -132,7 +150,7 @@
     "change_title": "A new law in {realm}",
     "change_new_ruler": "{ruler} rules {realm} now.",
     "change_new_realm": "{realm} holds this town now, and brings its laws.",
-    "change_in": "From today: the {law}. {plain}",
+    "change_in": "From today: the {law}. {plain} {reason}",
     "change_out": "The {law} is struck out.",
     "change_same": "The laws stand as they stood.",
     "rumour_change": "They have been changing the laws again. {text}"
