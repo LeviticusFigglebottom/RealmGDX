@@ -1,6 +1,6 @@
-# Result 1223_051948_dungeons (part, 12:11 UTC, by GT5; 5 parts ended, 13 to come)
+# Result 1223_051948_dungeons (part, 15:15 UTC, by GT5; 6 parts ended, 12 to come)
 - taken by GT5, 10:10 UTC
-- branch: claude/prod-bow-probe @ 49da8971; run_db_bots, setting=old_blood; Linux headless, no GPU, up to 2 other jobs beside; SCRIPT ERROR 0; BOT_ROW lines 90
+- branch: claude/prod-bow-probe @ 49da8971; run_db_bots, setting=old_blood; Linux headless, no GPU, up to 2 other jobs beside; SCRIPT ERROR 0; BOT_ROW lines 102
 - Not a pass or fail run. All BOT_ROW lines stand whole in `RES_1223_051948_dungeons_rows.md` (GT5 may write only RES_ files, so not in gate/rows/). A part is cut at 100 minutes. The kinds go in groups of two or three instead of six: a process of six was killed for memory in 1223_051932.
 
 | part | exit | seconds | what |
@@ -10,6 +10,7 @@
 | steady_2 | 0 | 2060 | steady hold,den,delve, seeds 21,22 cave,crypt,cult_shrine; 18 rows |
 | steady_4 | 0 | 1024 | steady hold,den,delve, seeds 21,22 flooded_depth,haunted_manor,ice_cavern; 18 rows |
 | steady_5 | 0 | 1530 | steady hold,den,delve, seeds 21,22 insect_hive,lair,lava_depth; 18 rows |
+| steady_7 | 0 | 983 | steady hold,den,delve, seeds 21,22 sewer,siege_tunnel; 12 rows |
 
 ```
 steady_1: BOT_FAULT {"class":"unfair","kind":"barrow","site_id":"bot_barrow_delve_t3_s21_steady","size":"delve","skill":"steady","what":"steady could not clear it (gave_up, 4 deaths)"}
@@ -49,4 +50,9 @@ steady_5: BOT_FAULT {"class":"unfair","kind":"lava_depth","site_id":"bot_lava_de
 steady_5: BOT_FAULT {"class":"unfair","kind":"lava_depth","site_id":"bot_lava_depth_delve_t3_s21_steady","size":"delve","skill":"steady","what":"steady could not clear it (gave_up, 3 deaths)"}
 steady_5: BOT_FAULT {"class":"unfair","kind":"lava_depth","site_id":"bot_lava_depth_delve_t3_s22_steady","size":"delve","skill":"steady","what":"steady could not clear it (gave_up, 7 deaths)"}
 steady_5: BOT_SUMMARY {"steady":{"boss_slain":11,"bosses":18,"cleared":11,"deaths":34,"minutes":89.4,"runs":18,"skipped":2,"supplies":181,"untold_deaths":0}}
+steady_7: BOT_FAULT {"class":"unfair","kind":"sewer","site_id":"bot_sewer_delve_t3_s21_steady","size":"delve","skill":"steady","what":"steady could not clear it (gave_up, 5 deaths)"}
+steady_7: BOT_FAULT {"class":"unfair","kind":"siege_tunnel","site_id":"bot_siege_tunnel_hold_t1_s22_steady","size":"hold","skill":"steady","what":"steady could not clear it (gave_up, 3 deaths)"}
+steady_7: BOT_FAULT {"class":"unfair","kind":"siege_tunnel","site_id":"bot_siege_tunnel_delve_t3_s21_steady","size":"delve","skill":"steady","what":"steady could not clear it (gave_up, 3 deaths)"}
+steady_7: BOT_FAULT {"class":"unfair","kind":"siege_tunnel","site_id":"bot_siege_tunnel_delve_t3_s22_steady","size":"delve","skill":"steady","what":"steady could not clear it (gave_up, 5 deaths)"}
+steady_7: BOT_SUMMARY {"steady":{"boss_slain":8,"bosses":12,"cleared":8,"deaths":20,"minutes":69.3,"runs":12,"skipped":0,"supplies":106,"untold_deaths":0}}
 ```
