@@ -37,8 +37,10 @@ func bind(surfaces: ValleySurfaces) -> void:
 		return
 	if old != null and (old as ValleySurfaces).command_applied.is_connected(_on_command):
 		(old as ValleySurfaces).command_applied.disconnect(_on_command)
+		(old as ValleySurfaces).sold_aside.disconnect(_on_sold_aside)
 	_bound = weakref(surfaces)
 	surfaces.command_applied.connect(_on_command)
+	surfaces.sold_aside.connect(_on_sold_aside)
 
 
 static func units_of(good: StringName) -> int:
@@ -61,6 +63,11 @@ func _on_command(rec: Dictionary) -> void:
 	var a: Dictionary = rec.get("args", {})
 	var good := StringName(str(a.get("good", a.get("item", ""))))
 	send(int(rec.get("player_slot", -1)), op == &"sell", good, int(a.get("qty", 1)), settlement_of(str(a.get("market", ""))))
+
+
+func _on_sold_aside(slot: int, good: StringName, qty: int) -> void:
+	if not planted_deaf:
+		send(slot, true, good, qty, settlement_of(""))
 
 
 ## One trade as the Chronicle's player command. Its trader has to stand in that town, so he is brought there first.

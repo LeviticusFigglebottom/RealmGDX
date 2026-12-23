@@ -267,7 +267,7 @@ static func open_market(surfaces: ValleySurfaces, rec: Dictionary, chronicle: Ob
 	var coins: Array = cf.get("merchant_coin_by_wealth", [300, 600, 1200, 2400])
 	var mid := market_id(rec)
 	var mk := surfaces.open_market(mid, place_name(rec), mult, stock, int(coins[clampi(int(rec.get("wealth", 1)), 0, coins.size() - 1)]))
-	mk["settlement"] = int(rec.get("settlement_id", 0))      # whose stock a trade here moves (ValleyTradeFlow)
+	mk["settlement"] = int(rec.get("settlement_id", 0))      # whose stock a trade here moves (ValleyTradeFlow), and whose glut its prices bear (ValleyLand.unit_bp)
 	return mid
 
 

@@ -699,8 +699,8 @@ func table_choices(slot: int) -> Array:
 					"hint": word("carry_hint", {"have": carry, "want": want})})
 				var each := s.surfaces.buy_price_for(slot, StringName(g)) if s != null else 99
 				var avail := market_has(g)
-				var afford := mini(mini(want, avail), have / maxi(1, each))
-				out.append({"id": "buy:" + g, "text": word("buy_good", {"good": word(g), "n": maxi(afford, 0), "cost": afford * each}),
+				var afford := s.surfaces.units_for(slot, &"buy", StringName(g), mini(want, avail), have) if s != null else 0
+				out.append({"id": "buy:" + g, "text": word("buy_good", {"good": word(g), "n": afford, "cost": s.surfaces.trade_total(slot, &"buy", StringName(g), afford) if s != null else 0}),
 					"enabled": afford > 0, "hint": word("buy_good_hint", {"each": each}) if avail > 0 else word("market_out", {"good": word(g)})})
 			if int(st.get("paid_stage", -1)) != stg:
 				var wage := build_wage(s, slot, plan_id, stg)
@@ -718,8 +718,8 @@ func table_choices(slot: int) -> Array:
 					"hint": word("stock_hint", {"units": units})})
 				var s2 := _session()
 				var each := s2.surfaces.buy_price_for(slot, StringName(good)) if s2 != null else 99
-				var nb := mini(mini(int((cfg().get("shop", {}) as Dictionary).get("stock_max_per_visit", 10)), market_has(good)), have / maxi(1, each))
-				out.append({"id": "buy_stock", "text": word("buy_stock", {"good": word(good), "n": nb, "cost": nb * each}), "enabled": nb > 0,
+				var nb := s2.surfaces.units_for(slot, &"buy", StringName(good), mini(int((cfg().get("shop", {}) as Dictionary).get("stock_max_per_visit", 10)), market_has(good)), have) if s2 != null else 0
+				out.append({"id": "buy_stock", "text": word("buy_stock", {"good": word(good), "n": nb, "cost": s2.surfaces.trade_total(slot, &"buy", StringName(good), nb) if s2 != null else 0}), "enabled": nb > 0,
 					"hint": word("buy_good_hint", {"each": each})})
 				var band := price_band(slot)
 				var price := int(biz.get("unit_price_cp", 0))
@@ -848,8 +848,7 @@ func choose(slot: int, choice_id: String) -> Dictionary:
 			var want2 := int(missing(slot).get(arg, 0))
 			if phase(slot) != "building" or want2 <= 0:
 				return {"ok": false, "error": "nothing"}
-			var each := s.surfaces.buy_price_for(slot, StringName(arg))
-			var n2 := mini(mini(want2, market_has(arg)), _coin(slot) / maxi(1, each))
+			var n2 := s.surfaces.units_for(slot, &"buy", StringName(arg), mini(want2, market_has(arg)), _coin(slot))
 			if n2 <= 0:
 				return {"ok": false, "error": "short", "line": word("short")}
 			var g0 := _goods(slot, arg)
@@ -895,8 +894,7 @@ func choose(slot: int, choice_id: String) -> Dictionary:
 			if biz3.is_empty():
 				return {"ok": false, "error": "no_shop"}
 			var good3 := shop_good(String(biz3["kind"]))
-			var each3 := s.surfaces.buy_price_for(slot, StringName(good3))
-			var n4 := mini(mini(int((cfg().get("shop", {}) as Dictionary).get("stock_max_per_visit", 10)), market_has(good3)), _coin(slot) / maxi(1, each3))
+			var n4 := s.surfaces.units_for(slot, &"buy", StringName(good3), mini(int((cfg().get("shop", {}) as Dictionary).get("stock_max_per_visit", 10)), market_has(good3)), _coin(slot))
 			if n4 <= 0:
 				return {"ok": false, "error": "short", "line": word("short")}
 			s.surfaces.submit(slot, &"buy", {source = &"market", good = StringName(good3), qty = n4})

@@ -74,7 +74,7 @@ func _click(id: String) -> bool:
 
 ## The good's price at this counter against what he pays anywhere (a merchant's own perk is in both).
 func _share(good: StringName) -> float:
-	return float(_sf().buy_price_for(p.v.local_slot, good)) / maxf(1.0, float(_sf()._own_buy_price(p.v.local_slot, good, &"")))
+	return float(_sf().buy_price_for(p.v.local_slot, good)) / maxf(1.0, float(_sf()._my_buy(p.v.local_slot, good, _sf().buy_price(good))))
 
 
 ## Is a price really struck: the card's row, the counter's price and what the purse pays all lower than the board's?

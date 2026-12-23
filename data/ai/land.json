@@ -57,14 +57,14 @@
     "doc": "Lane N weave: eating from your own goods through the land's eat path (the livelihoods' eat op, which player.needs = full takes off hunger): a measure of grain at the field, eggs, milk or meat at the pen."
   },
   "market": {
-    "glut_step_bp": 300, "glut_max_bp": 3000, "decay_per_day": 0.5, "notice_at_bp": 1200, "purse_mean_cp": 2000, "purse_step_cp": 160,
-    "glut_step_bp_by_good": {"luxury": 1500},
-    "glut_max_bp_by_good": {"luxury": 6000},
+    "glut_step_bp": 300, "glut_max_bp": 3000, "decay_per_day": 0.5, "notice_at_bp": 1200, "purse_mean_cp": 1000, "purse_step_cp": 160,
+    "glut_step_bp_by_good": {"luxury": 2400, "tools_weapons": 1700, "iron": 1000, "cloth": 900, "meat_fish": 600, "stone": 600, "timber": 450},
+    "glut_max_bp_by_good": {"luxury": 9000, "tools_weapons": 9000, "iron": 9000, "cloth": 9000, "meat_fish": 9000, "stone": 9000, "timber": 9000},
     "dearth_step_bp": 300,
     "dearth_max_bp": 3000,
-    "dearth_step_bp_by_good": {"luxury": 1800,
+    "dearth_step_bp_by_good": {"luxury": 1800, "tools_weapons": 1000,
       "grain": 500},
-    "dearth_max_bp_by_good": {"luxury": 6000,
+    "dearth_max_bp_by_good": {"luxury": 6000, "tools_weapons": 6000,
       "grain": 10000},
     "day_stock_goods": ["grain"],
     "short_at_bp": 15000,
@@ -75,6 +75,7 @@
     "doc_chronicle_units": "Cloud W: how much of the Chronicle's own stock one measure at a market is (ValleyTradeFlow sends every trade there as the player's command). Wares: about a fiftieth of what a town of two thousand uses in a month, so a load of sixteen is felt in a small town's own price for weeks and hardly in a city's. Food: the fiftieth of a stock the stalls show.",
     "doc_day_stock": "Cloud W (QA 2026-12-23, the burnt granary): a stall sells a day_stock good until its dearth is full (grain: 10000 / 500 = 20 measures), then no more that day; half comes back each dawn with the dearth. A town in want (the board's price at short_at_bp of the base or more) pays its price for the first measures only: each one sold there lowers it by short_glut_step_bp, down to short_glut_max_bp under it. Buying grain for a town in want is not limited (the relief of a famine).",
     "doc_dearth": "Cloud W (AUDIT_2 #3, the luxury run): each unit the player buys makes the good dearer at that town's stalls by dearth_step_bp (a negative glut, at most dearth_max_bp above the board's mean); it eases by decay_per_day like a glut. Luxury is a thin market: its steps are larger, so carrying it between towns pays about twice a day's work, not five times.",
+    "doc_lots": "Cloud W (docs/cloud/w/MONEY_IN.md): each unit of a lot goes at its own price: a buyer pays the price before his unit is gone, a seller gets the one it leaves, at the country's stalls too (ValleyLand.unit_bp). A dear good's glut steps are large, so that one cart of any good brings at most about two honest days; the town's own prices still differ as they did. Loosen a step or the purse and test_w_no_money_loop says so.",
     "doc": "Each unit the player sells of a good lowers that good's price at Belorgard's market by glut_step_bp (never more than glut_max_bp below the price the Chronicle's board gives, and never outside economy.price_band). The glut halves each day, so the price comes back to the board's mean. The market's purse (ValleySurfaces market.merchant_coin, which pays for every sale) comes back too: each day it moves at most purse_step_cp toward purse_mean_cp, so what the town can pay a seller is bounded and never runs dry for good."
   },
   "lines": {
