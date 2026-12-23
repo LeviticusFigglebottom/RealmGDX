@@ -520,7 +520,7 @@ func start_fight(lv: Node, line_id: String, f: Dictionary) -> Dictionary:
 		return {}
 	fr["aggro"] = true
 	fr["state"] = "chase"
-	_fight = {"line": line_id, "fid": fid, "slot": int(lv.get(&"local_slot")), "at": at}
+	_fight = {"line": line_id, "fid": fid, "slot": int(lv.get(&"local_slot")), "at": at, "fall": lv.get(&"last_defeat")}
 	return {"fid": fid, "pos": at}
 
 
@@ -537,7 +537,7 @@ func _watch_fight(lv: Node) -> void:
 	var won := not st.is_empty() and not bool(st.get("alive", true))
 	var player: Node3D = lv.get(&"player_actor") as Node3D
 	var gone := st.is_empty() or (player != null and player.global_position.distance_to(_fight["at"]) > FIGHT_GIVE_UP_M)
-	var downed := lv.has_method(&"player_is_down") and bool(lv.call(&"player_is_down"))
+	var downed := not is_same(lv.get(&"last_defeat"), _fight["fall"])   # a fall is a new record (LivingValley.last_defeat), wherever he wakes
 	if won or gone or downed:
 		var slot := int(_fight["slot"])
 		_fight = {}
