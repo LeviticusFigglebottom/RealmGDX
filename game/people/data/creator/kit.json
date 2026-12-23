@@ -14,7 +14,7 @@
     "smoked_venison": {"name": "Smoked venison", "kind": "dish", "weight_kg": 0.5, "volume_l": 0.5, "doc": "Strips of your last buck, smoked over alder."},
     "herb_satchel": {"name": "Satchel of herbs", "kind": "tool", "weight_kg": 0.4, "volume_l": 1.0, "doc": "Feverfew, yarrow, and something you do not name aloud."},
     "lockpicks": {"name": "Set of lockpicks", "kind": "tool", "weight_kg": 0.1, "volume_l": 0.1, "doc": "Rolled in a strip of oilcloth; never yours, if anyone asks."},
-    "debt_note": {"name": "Creased note of debt", "kind": "tool", "weight_kg": 0.05, "volume_l": 0.05, "doc": "Twelve crowns owed, in a hand you do not like."},
+    "debt_note": {"name": "Creased note of debt", "kind": "tool", "weight_kg": 0.05, "volume_l": 0.05, "doc": "Twelve coppers owed, in a hand you do not like."},
     "kin_letter": {"name": "Letter in green wax", "kind": "tool", "weight_kg": 0.05, "volume_l": 0.05, "doc": "From kin near Brackenford. The seal is a sheaf of barley."},
     "mourning_ribbon": {"name": "Black mourning ribbon", "kind": "tool", "weight_kg": 0.05, "volume_l": 0.05, "doc": "Tied at a graveside, never untied since."},
     "torn_broadsheet": {"name": "Torn broadsheet", "kind": "tool", "weight_kg": 0.05, "volume_l": 0.05, "doc": "A tavern notice with a name on it you know too well."},
