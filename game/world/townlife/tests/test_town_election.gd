@@ -66,6 +66,7 @@ func _run() -> void:
 	var all_turns := 0
 	var harms := 0
 	var close := 0
+	var hint_right := 0
 	for x: int in days:
 		var sim := ElectionCampaignSim.new(11)
 		var c := _open(sim, 11, x)
@@ -87,6 +88,12 @@ func _run() -> void:
 			if int(sp["delta_bp"]) > top:
 				top = int(sp["delta_bp"])
 				top_p = p
+		var movers := {}
+		for e: Dictionary in (c["electors"] as Dictionary).values():
+			movers[TownElection.care_of(sim, e)] = int(movers.get(TownElection.care_of(sim, e), 0)) + 1
+		var hinted := movers.keys()
+		hinted.sort_custom(func(a: String, b: String) -> bool: return int(movers[a]) > int(movers[b]) or (movers[a] == movers[b] and a < b))
+		hint_right += int(hinted[0] == top_p)
 		best_plea[top_p] = int(best_plea.get(top_p, 0)) + 1
 		var s3 := ElectionCampaignSim.new(11)
 		var c3 := _open(s3, 11, x)
@@ -95,11 +102,12 @@ func _run() -> void:
 		var greedy: Array = (c3["electors"] as Dictionary).values().filter(func(e: Dictionary) -> bool: return String(s3.count(c3)["ballots"][int(e["id"])]["candidate_id"]) != loser)
 		greedy.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(TownElection.offer_of(a)["price"]) < int(TownElection.offer_of(b)["price"]))
 		for e: Dictionary in greedy.slice(0, 2):
-			s3.buy_vote(0, int(c3["id"]), int(e["id"]), int(TownElection.offer_of(e)["price"]), 0, loser)
+			s3.buy_vote(0, int(c3["id"]), int(e["id"]), int(TownElection.offer_of(e)["price"]), int(TownElection.tells(11, 0, x, e)), loser)
 		s3.cast_ballot(0, int(c3["id"]), loser)
 		all_turns += int(String(s3.count(c3)["winner_id"]) == loser)
 	var share := float(won.get("low_levy", 0)) / days.size()
 	_ok("EL3", share >= 0.3 and share <= 0.7 and best_plea.values().all(func(n: int) -> bool: return n < 160) and best_plea.size() >= 2, "each pledge wins its share, no plea is always best", "%s, best plea %s, %d of 200 by five votes or fewer" % [won, best_plea, close])
+	_ok("EL3b", hint_right >= 100, "the plea the button says moves the most is the best one more often than not", "%d of 200" % hint_right)
 	_ok("EL4", best_turns >= 40 and best_turns <= 130 and all_turns > best_turns and all_turns <= 195 and harms > 0, "words alone turn some elections, words, money and a vote more, never all", "speech %d, all %d of 200, %d speeches fell flat of 600" % [best_turns, all_turns, harms])
 
 	var day: int = days[3]

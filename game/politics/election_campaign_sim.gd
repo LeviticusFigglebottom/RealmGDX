@@ -165,7 +165,8 @@ func open_campaign(
 
 
 ## The one open campaign of a walked town's seat, held until its hour: whatever was open for that seat gives way to it (its
-## id is kept, and a slot already standing in it stands in this one). `limits`: what one slot may do in it, {speeches, bribes}.
+## id is kept, and a slot already standing in it stands in this one). `limits`: what one slot may do in it, {speeches, bribes}, and
+## `speech_bar_bp`, what a speech must be better than.
 func open_town_campaign(seat_id: String, settlement_id: int, electors: Array, npc_candidates: Array, town_day: int, days_until: int, limits: Dictionary) -> Dictionary:
 	var old_id := 0
 	var standing := {}
@@ -442,7 +443,9 @@ func deliver_speech(slot: int, campaign_id: int, platform_id: String, for_candid
 	var avg_fit := (total_fit / count) if count > 0 else 0
 	var cap_m := int(_rules.get("speech_max_momentum_bp", 260))
 	var roll_bp := RealmRng.draw_int_range(world_seed, campaign_id * 31 + slot, RealmRng.STREAM_POL_POLICY, current_day, int(sl["speeches_given"]), -40, 60)
-	var delta_bp := clampi(avg_fit + roll_bp, -cap_m / 2, cap_m)
+	# A town square is not won by any good word: what they expect to hear anyway counts for nothing (`speech_bar_bp`).
+	var bar := int((c.get("limits", {}) as Dictionary).get("speech_bar_bp", 0))
+	var delta_bp := clampi(avg_fit - bar + roll_bp, -cap_m / 2, cap_m)
 	var cand: Dictionary = cands[cid]
 	var had_m := int(cand["momentum_bp"])
 	cand["momentum_bp"] = clampi(had_m + (-delta_bp if against else delta_bp), -cap_m, cap_m)

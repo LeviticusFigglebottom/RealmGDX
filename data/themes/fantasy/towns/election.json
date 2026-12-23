@@ -5,7 +5,7 @@
  "cycle": {"every_days": 14, "offset": 3},
  "hours": {"eve": 16, "from": 8, "crowd": 9, "count": 16, "until": 18},
  "voters": 7,
- "limits": {"speeches": 1, "bribes": 2},
+ "limits": {"speeches": 1, "bribes": 2, "speech_bar_bp": 140},
  "minutes": {"speech": 30, "offer": 10, "vote": 5},
  "offer": {
   "base": 60,
@@ -16,7 +16,7 @@
   "told_max": 75
  },
  "vote_min_rank": 1,
- "opinion_bp": 110,
+ "opinion_bp": 200,
  "fame": {"backed": 3, "spoke_against": -2, "found_out": -3},
  "stay_away": [
   "siege",
@@ -56,7 +56,7 @@
    "traits": {"bold": 20, "kind": 15, "honest": 50, "greedy": 10, "loyal": 25}
   },
   "marta_quillfeather": {
-   "traits": {"bold": 20, "kind": 30, "honest": 20, "greedy": 25, "loyal": 30}
+   "traits": {"bold": 20, "kind": 15, "honest": 20, "greedy": 25, "loyal": 30}
   },
   "maelis_coin": {
    "stands": "low_levy",
@@ -75,7 +75,7 @@
    "traits": {"bold": 35, "kind": 25, "honest": 40, "greedy": 15, "loyal": 25}
   },
   "wendel_marsh": {
-   "traits": {"kind": 30, "honest": 40, "greedy": 20, "pious": 25, "loyal": 25}
+   "traits": {"kind": 15, "honest": 40, "greedy": 30, "pious": 10, "loyal": 25}
   },
   "odile_vane": {
    "traits": {"bold": 10, "kind": 40, "honest": 50, "greedy": -20, "pious": 50, "loyal": 30}
@@ -96,7 +96,7 @@
    "traits": {"bold": 5, "kind": 50, "honest": 45, "greedy": -20, "pious": 35, "loyal": 30}
   },
   "baker": {
-   "traits": {"bold": 15, "kind": 20, "honest": 30, "greedy": 30, "loyal": 20}
+   "traits": {"bold": 15, "kind": 15, "honest": 30, "greedy": 35, "loyal": 20}
   }
  },
  "at": [
