@@ -223,6 +223,7 @@ const KINDS := {"hang": 611, "hang_wood": 613,
 	"marram": 65, "sage": 66, "prickly_pear": 67, "paintbrush": 68, "fireweed": 69, "gentian": 70, "saxifrage": 71, "dwarf_willow": 72, "reindeer_moss": 73, "frost_flower": 74, "feather_grass": 75, "red_grass": 76, "harebell": 77, "bog_asphodel": 78, "bilberry": 79, "flag_iris": 80, "sky_bell": 81, "asphodel": 82, "hartstongue": 83, "fen_lamp": 84, "flints": 85,
 	# the plants only one land has
 	"stubble": 116, "millet": 117, "cowberry": 86, "goldenrod": 87, "cones": 88, "ramsons": 89, "acorns": 90, "shelf_log": 91, "meadowsweet": 92, "water_mint": 93, "shells": 94, "peony": 95, "grape_bell": 96, "petal_drift": 97, "cloudberry": 98, "horsetail": 99, "labrador_tea": 100, "antler": 101, "glass_grass": 102, "moonwort": 103, "shard_bloom": 104, "ember_moss": 105, "iron_fern": 106, "ash_lily": 107, "rot_bell": 108, "puffsore": 109, "hanged_sun": 110, "heliconia": 111, "pitcher": 112, "taro": 113, "snow_lichen": 114, "frozen_reed": 115,
+	"quaking_grass": 118, "knapweed": 119, "molehill": 120, "birch_bolete": 121, "wood_sorrel": 122, "birch_bark": 123, "mandrake": 124, "nightshade": 125, "witch_knot": 126, "herb_paris": 127, "cuckoo_pint": 128, "nurse_log": 129, "peat_stack": 130, "alpenrose": 131, "cairn": 132, "horseshoe_vetch": 133, "veil_cap": 134, "coral_fungus": 135, "giant_puffball": 136, "thyme": 137, "spurge": 138, "olive_fall": 139,
 }
 
 
@@ -1095,6 +1096,282 @@ func _make(kind: String) -> void:
 				leaf(p.lerp(top, 0.6), Vector3(cos(a + 1.0), -0.5, sin(a + 1.0)), 0.14, 0.020, 0.3, pc(kind, 0), pc(kind, 1), PETAL, 0.05)
 				if posmod(i, 3) == 0:
 					leaf(top, Vector3(cos(a) * 0.3, -1.0, sin(a) * 0.3), 0.09, 0.022, 0.3, pc(kind, 1), pc(kind, 0), PETAL, 0.05)
+		"quaking_grass":                                    # hearts of chaff on hair-thin stalks, never still
+			_tuft(9, 0.09, 0.14, 0.24, 0.007, 0.06, pc(kind, 0), pc(kind, 1))
+			_stalks(8, 0.12, 0.34, 0.54, func(t: Vector3, a: float, _h: float) -> void:
+				for k in 6:
+					var b := a + 2.4 * float(k)
+					var q := t + Vector3(cos(b), 0, sin(b)) * (0.012 + 0.007 * float(k)) - Vector3(0, 0.021 * float(k), 0)
+					leaf(q, Vector3(cos(b) * 0.3, -1.0, sin(b) * 0.3), 0.028, 0.019, 0.3, pc(kind, 2), pc(kind, 3), PETAL, 1.3), 0, 0.1, hx(kind, 1))
+		"knapweed":                                         # purple brushes on black knobs, at the knee: the hay not yet cut
+			_stalks(6, 0.17, 0.42, 0.66, func(t: Vector3, _a: float, _h: float) -> void:
+				gemlet(t, 0.016, pc(kind, 4))
+				head(t + Vector3(0, 0.012, 0), 11, 0.042, 0.009, 0.35, pc(kind, 2), pc(kind, 3), pc(kind, 2), 0.006), 4, 0.13, hx(kind, 1))
+		"molehill":                                         # fresh earth thrown up in the turf, and another a yard on
+			for i in 3:
+				var p := Vector3(0.17 * float(i) - 0.17, 0, rr(-0.12, 0.12))
+				var big := rr(0.07, 0.12)
+				for k in 13:
+					var b := 2.4 * float(k)
+					var out := sqrt(float(k) / 13.0)
+					gemlet(p + Vector3(cos(b) * out * big, big * 0.62 * (1.0 - out * out) + 0.006, sin(b) * out * big), big * rr(0.24, 0.36), pc(kind, 0) if posmod(k, 3) > 0 else pc(kind, 1))
+		"birch_bolete":                                     # orange caps on rough grey stalks: only ever under a birch
+			for i in 4:
+				var p := _spot(0.17)
+				var h := rr(0.09, 0.17)
+				cap(p, h, h * 0.44, h * 0.34, pc(kind, 0), pc(kind, 1), pc(kind, 2), pc(kind, 3), FLAT, 9)
+				for k in 4:
+					var b := 1.57 * float(k)
+					leaf(p + Vector3(cos(b), 0, sin(b)) * h * 0.13 + Vector3(0, h * (0.25 + 0.14 * float(k)), 0), Vector3(cos(b), 0.6, sin(b)), 0.012, 0.010, 0.0, pc(kind, 4), pc(kind, 4), FLAT, 0.0)
+		"wood_sorrel":                                      # a low quilt of folded hearts, white cups over it
+			for i in 17:
+				var p := _spot(0.24)
+				var top := p + Vector3(rr(-0.02, 0.02), rr(0.035, 0.070), rr(-0.02, 0.02))
+				stem(p, top, 0.002, 0.0015, pc(kind, 0), pc(kind, 0), 3, 0.2)
+				var a := r() * TAU
+				for k in 3:
+					var b := a + TAU * float(k) / 3.0
+					leaf(top, Vector3(cos(b), 0.05, sin(b)), 0.036, 0.040, 0.25, pc(kind, 0), pc(kind, 1), LEAF, 0.2)
+			for i in 6:
+				var q := _spot(0.20)
+				stem(q, q + Vector3(0, 0.095, 0), 0.002, 0.0015, pc(kind, 0), pc(kind, 1), 3, 0.3)
+				head(q + Vector3(0, 0.095, 0), 5, 0.024, 0.017, 0.5, pc(kind, 2), pc(kind, 3), pc(kind, 4), 0.003)
+		"birch_bark":                                       # curls of white bark the wind has peeled: the best tinder there is
+			for i in 6:
+				var p := _spot(0.25) + Vector3(0, 0.004, 0)
+				var a := r() * TAU
+				var way := Vector3(cos(a), 0, sin(a))
+				var side := Vector3(-way.z, 0, way.x)
+				var rad := rr(0.018, 0.034)
+				var long := rr(0.07, 0.14)
+				for k in 5:                                  # three quarters of a tube, white without and tan within
+					var b1 := -0.6 + 0.95 * float(k)
+					var b2 := b1 + 0.95
+					var p1 := p + Vector3(0, rad, 0) + (side * cos(b1) + Vector3.UP * sin(b1)) * rad
+					var p2 := p + Vector3(0, rad, 0) + (side * cos(b2) + Vector3.UP * sin(b2)) * rad
+					var nm := (p1 + p2 - p * 2.0 - Vector3(0, rad * 2.0, 0)).normalized()
+					var col := pc(kind, 0) if posmod(k + i, 3) > 0 else pc(kind, 1)
+					_tri(p1, p2, p1 + way * long, nm, col, col, pc(kind, 0), FLAT, 0.0)
+					_tri(p2, p2 + way * long, p1 + way * long, nm, col, pc(kind, 0), pc(kind, 0), FLAT, 0.0)
+					_tri(p1, p1 + way * long, p2, -nm, pc(kind, 2), pc(kind, 3), pc(kind, 2), FLAT, 0.0)
+					_tri(p2, p1 + way * long, p2 + way * long, -nm, pc(kind, 2), pc(kind, 3), pc(kind, 3), FLAT, 0.0)
+		"mandrake":                                         # a crumpled rosette, pale violet cups and yellow apples in its lap
+			for i in 13:
+				var a := 2.4 * float(i)
+				var up := 0.20 + 0.055 * float(i)
+				leaf(Vector3(cos(a), 0, sin(a)) * 0.02, Vector3(cos(a), up, sin(a)), rr(0.17, 0.27) - 0.007 * float(i), 0.085, 0.32, pc(kind, 0), pc(kind, 1), LEAF, 0.3)
+			for i in 5:
+				var a := TAU * float(i) / 5.0 + 0.4
+				var q := Vector3(cos(a), 0, sin(a)) * rr(0.035, 0.075)
+				head(q + Vector3(0, 0.12, 0), 5, 0.042, 0.026, 0.55, pc(kind, 2), pc(kind, 3), pc(kind, 2), 0.004)
+			for i in 4:
+				var a := TAU * float(i) / 4.0
+				gemlet(Vector3(cos(a) * 0.11, 0.045, sin(a) * 0.11), 0.026, pc(kind, 4))
+		"nightshade":                                       # arching boughs to the hip, dull purple bells and berries like wet eyes
+			for i in 5:
+				var a := TAU * float(i) / 5.0 + rr(-0.3, 0.3)
+				var way := Vector3(cos(a), 0, sin(a))
+				var knee := way * 0.10 + Vector3(0, rr(0.44, 0.60), 0)
+				var end := way * rr(0.34, 0.44) + Vector3(0, knee.y * rr(0.72, 0.90), 0)
+				stem(Vector3.ZERO, knee, 0.010, 0.007, pc(kind, 4), pc(kind, 0), 3, 1.0)
+				stem(knee, end, 0.007, 0.004, pc(kind, 0), pc(kind, 1), 3, 1.0)
+				for k in 6:
+					var q := knee.lerp(end, 0.05 + 0.19 * float(k))
+					var s := 1.0 if posmod(k, 2) == 0 else -1.0
+					leaf(q, way * 0.7 + Vector3(-way.z, 0.15, way.x) * s, 0.15 - 0.010 * float(k), 0.070, 0.2, pc(kind, 0), pc(kind, 1), LEAF, 1.0)
+					if posmod(k, 2) == 0:
+						head(q - Vector3(0, 0.035, 0), 5, 0.040, 0.020, 0.9, pc(kind, 2), pc(kind, 3), pc(kind, 2), 0.0, Vector3(0, -1.9, 0) + way * 0.3)
+					else:
+						gemlet(q + Vector3(0, 0.014, 0), 0.015, pc(kind, 5))
+		"witch_knot":                                       # three peeled sticks bound with red thread, small bones hung in them. Who?
+			var top := Vector3(0, 0.46, 0)
+			for i in 3:
+				var a := TAU * float(i) / 3.0
+				var out := Vector3(cos(a), 0, sin(a))
+				stem(out * 0.20, top - out * 0.055 + Vector3(0, 0.12, 0), 0.013, 0.008, pc(kind, 0), pc(kind, 1), 5, 0.0)
+			for k in 4:
+				for i in 3:
+					var a := TAU * float(i) / 3.0 + 0.5
+					var b := a + TAU / 3.0
+					stem(top + Vector3(cos(a), 0.4 * float(k) - 0.6, sin(a)) * 0.026, top + Vector3(cos(b), 0.4 * float(k) - 0.5, sin(b)) * 0.026, 0.005, 0.005, pc(kind, 2), pc(kind, 2), 4, 0.0)
+			for i in 3:
+				var a := TAU * float(i) / 3.0 + 1.0
+				var hang := Vector3(cos(a), 0, sin(a)) * 0.045 + Vector3(0, 0.40, 0)
+				var low := hang - Vector3(0, rr(0.07, 0.15), 0)
+				stem(hang, low, 0.002, 0.002, pc(kind, 2), pc(kind, 2), 4, 0.5)
+				stem(low, low - Vector3(rr(-0.02, 0.02), 0.075, rr(-0.02, 0.02)), 0.006, 0.005, pc(kind, 3), pc(kind, 4), 5, 0.5)
+				gemlet(low, 0.010, pc(kind, 4))
+		"herb_paris":                                       # four leaves in a cross and one black berry: true woods, and old
+			for i in 5:
+				var p := _spot(0.20)
+				var h := rr(0.17, 0.26)
+				stem(p, p + Vector3(0, h + 0.05, 0), 0.004, 0.003, pc(kind, 0), pc(kind, 1), 3, 0.5)
+				var a := r() * TAU
+				for k in 4:
+					var b := a + TAU * float(k) / 4.0
+					leaf(p + Vector3(0, h, 0), Vector3(cos(b), 0.12, sin(b)), 0.105, 0.062, 0.15, pc(kind, 0), pc(kind, 1), LEAF, 0.5)
+				head(p + Vector3(0, h + 0.05, 0), 8, 0.034, 0.005, 0.1, pc(kind, 2), pc(kind, 3), pc(kind, 2), 0.0)
+				gemlet(p + Vector3(0, h + 0.060, 0), 0.013, pc(kind, 4))
+		"cuckoo_pint":                                      # clubs of orange berries on bare stalks, lit in the dark like lamps
+			for i in 5:
+				var p := _spot(0.19)
+				var h := rr(0.15, 0.24)
+				stem(p, p + Vector3(0, h, 0), 0.006, 0.005, pc(kind, 0), pc(kind, 1), 3, 0.3)
+				for k in 11:
+					var b := 2.4 * float(k)
+					gemlet(p + Vector3(cos(b) * 0.013, h + 0.0065 * float(k), sin(b) * 0.013), 0.0125, pc(kind, 2) if posmod(k, 4) > 0 else pc(kind, 3))
+			for i in 4:
+				var a := TAU * float(i) / 4.0 + 0.4
+				leaf(Vector3(cos(a), 0, sin(a)) * 0.05, Vector3(cos(a), 1.0, sin(a)), rr(0.14, 0.19), 0.085, 0.2, pc(kind, 0), pc(kind, 1), LEAF, 0.5)
+		"nurse_log":                                        # a trunk gone soft and green, and a row of young firs drawing on it
+			var way := Vector3(1, 0, -0.25).normalized()
+			var side := Vector3(-way.z, 0, way.x)
+			stem(-way * 0.42 + Vector3(0, 0.040, 0), way * 0.42 + Vector3(0, 0.050, 0), 0.085, 0.070, pc(kind, 0), pc(kind, 1), 7, 0.0)
+			for i in 22:
+				var q := way * rr(-0.38, 0.38) + side * rr(-0.05, 0.05) + Vector3(0, 0.10, 0)
+				blade(q, r() * TAU, rr(0.018, 0.036), 0.012, 0.012, pc(kind, 2), pc(kind, 3), 0.1)
+			for i in 5:
+				var p := way * (-0.32 + 0.16 * float(i)) + Vector3(0, 0.11, 0)
+				var h := rr(0.09, 0.19)
+				stem(p, p + Vector3(0, h, 0), 0.004, 0.002, pc(kind, 0), pc(kind, 4), 3, 0.4)
+				for k in 9:
+					var b := 2.4 * float(k)
+					var up := 0.25 + 0.75 * float(k) / 9.0
+					leaf(p + Vector3(0, h * up, 0), Vector3(cos(b), 0.35, sin(b)), 0.052 * (1.25 - up), 0.012, 0.1, pc(kind, 4), pc(kind, 5), LEAF, 0.4)
+		"peat_stack":                                       # turves cut and set on end to dry: somebody means to be warm
+			for i in 5:
+				var a := TAU * float(i) / 5.0
+				var out := Vector3(cos(a), 0, sin(a))
+				var foot := out * 0.115
+				stem(foot, Vector3(0, 0.30, 0) + out * 0.022, 0.046, 0.038, pc(kind, 0) if posmod(i, 2) == 0 else pc(kind, 1), pc(kind, 2), 4, 0.0)
+			stem(Vector3(-0.12, 0.33, 0.02), Vector3(0.12, 0.345, -0.02), 0.042, 0.042, pc(kind, 1), pc(kind, 2), 4, 0.0)
+			for i in 6:
+				var a := r() * TAU
+				blade(Vector3(cos(a) * 0.05, 0.36, sin(a) * 0.03), a, 0.055, 0.006, 0.03, pc(kind, 3), pc(kind, 4), 0.2)
+		"alpenrose":                                        # low bushes, rust under the leaf, rose-red in bunches: the slope blushes
+			for i in 11:
+				var p := _spot(0.19)
+				var top := p * 1.35 + Vector3(0, rr(0.16, 0.32), 0)
+				stem(p, top, 0.006, 0.004, pc(kind, 4), pc(kind, 0), 3, 0.4)
+				for k in 6:
+					var b := 2.4 * float(k) + float(i)
+					leaf(p.lerp(top, 0.45 + 0.10 * float(k)), Vector3(cos(b), 0.5, sin(b)), 0.062, 0.024, 0.25, pc(kind, 0), pc(kind, 1), LEAF, 0.4)
+				if posmod(i, 4) != 3:
+					for k in 5:
+						var b := TAU * float(k) / 5.0
+						head(top + Vector3(cos(b) * 0.024, 0.018, sin(b) * 0.024), 5, 0.027, 0.016, 0.55, pc(kind, 2), pc(kind, 3), pc(kind, 2), 0.0, Vector3(cos(b), 0, sin(b)) * 0.8)
+		"cairn":                                            # flat stones one on the other: this way, says somebody who went
+			var y := 0.0
+			for i in 5:
+				var w := 0.115 - 0.019 * float(i)
+				var thick := rr(0.036, 0.052)
+				stem(Vector3(rr(-0.012, 0.012), y, rr(-0.012, 0.012)), Vector3(rr(-0.008, 0.008), y + thick, rr(-0.008, 0.008)), w, w * 0.86, pc(kind, 0), pc(kind, 1), 6, 0.0)
+				for k in 6:                                  # the stone's face
+					var b1 := TAU * float(k) / 6.0
+					var b2 := TAU * float(k + 1) / 6.0
+					_tri(Vector3(0, y + thick, 0), Vector3(cos(b1), 0, sin(b1)) * w * 0.86 + Vector3(0, y + thick, 0), Vector3(cos(b2), 0, sin(b2)) * w * 0.86 + Vector3(0, y + thick, 0), Vector3.UP, pc(kind, 1), pc(kind, 1), pc(kind, 2), FLAT, 0.0)
+				y += thick * 0.94
+			for i in 5:
+				gemlet(_spot(0.26) + Vector3(0, 0.012, 0), rr(0.018, 0.030), pc(kind, 0))
+		"horseshoe_vetch":                                  # mats of yellow over the thin turf, blue butterflies' only bread
+			for i in 12:
+				var p := _spot(0.25)
+				var a := r() * TAU
+				var top := p + Vector3(cos(a) * 0.05, rr(0.05, 0.10), sin(a) * 0.05)
+				stem(p, top, 0.003, 0.002, pc(kind, 0), pc(kind, 1), 3, 0.2)
+				for k in 4:
+					var b := a + (1.2 if posmod(k, 2) == 0 else -1.2)
+					leaf(p.lerp(top, 0.3 + 0.18 * float(k)), Vector3(cos(b), 0.4, sin(b)), 0.028, 0.013, 0.2, pc(kind, 0), pc(kind, 1), LEAF, 0.2)
+				if posmod(i, 3) != 2:
+					head(top, 6, 0.028, 0.017, 0.3, pc(kind, 2), pc(kind, 3), pc(kind, 2), 0.0)
+		"veil_cap":                                         # a pale column under a dark thimble, and a net of lace let down from it
+			for i in 2:
+				var p := Vector3(-0.08 + 0.17 * float(i), 0, rr(-0.06, 0.06))
+				var h := rr(0.26, 0.36)
+				stem(p, p + Vector3(0, h, 0), 0.020, 0.015, pc(kind, 0), pc(kind, 1), 6, 0.0)
+				cap(p + Vector3(0, h - 0.01, 0), 0.012, 0.036, 0.050, pc(kind, 0), pc(kind, 2), pc(kind, 3), pc(kind, 3), FLAT, 7)
+				for ring in 4:
+					var y1 := h - 0.02 - 0.040 * float(ring)
+					var r1 := 0.028 + 0.024 * float(ring)
+					for k in 9:
+						var b := TAU * (float(k) + 0.5 * float(posmod(ring, 2))) / 9.0
+						for s: float in [-0.5, 0.5]:
+							var b2 := b + s * TAU / 9.0
+							stem(p + Vector3(cos(b) * r1, y1, sin(b) * r1), p + Vector3(cos(b2) * (r1 + 0.024), y1 - 0.040, sin(b2) * (r1 + 0.024)), 0.0026, 0.0026, pc(kind, 4), pc(kind, 5), 3, 0.15)
+		"coral_fungus":                                     # antlers of soft orange coral on the wood's black floor
+			for i in 7:
+				var p := _spot(0.13)
+				var out := (p * 3.0 + Vector3(0, 1.0, 0)).normalized()
+				var fork := p + out * rr(0.06, 0.09)
+				stem(p, fork, 0.012, 0.009, pc(kind, 0), pc(kind, 1), 5, 0.0)
+				for k in 3:
+					var b := TAU * float(k) / 3.0 + float(i)
+					var arm := fork + (out + Vector3(cos(b), 0, sin(b)) * 0.45).normalized() * rr(0.045, 0.070)
+					stem(fork, arm, 0.008, 0.006, pc(kind, 1), pc(kind, 1), 4, 0.0)
+					for j in 2:
+						var b2 := b + (1.0 if j == 0 else -1.0)
+						stem(arm, arm + (out + Vector3(cos(b2), 0, sin(b2)) * 0.6).normalized() * 0.040, 0.005, 0.002, pc(kind, 1), pc(kind, 2), 4, 0.0)
+		"giant_puffball":                                   # white as a skull in the dusk; the third has burst and smokes at a touch
+			for i in 3:
+				var a := TAU * float(i) / 3.0 + 0.5
+				var rad: float = [0.115, 0.075, 0.095][i]
+				var p := Vector3(cos(a), 0, sin(a)) * 0.15
+				var burst := i == 2
+				for ring in 3:
+					var t1 := -0.3 + 0.62 * float(ring)
+					var t2 := t1 + 0.62 if not (burst and ring == 2) else t1 + 0.20
+					for k in 8:
+						var b1 := TAU * float(k) / 8.0
+						var b2 := TAU * float(k + 1) / 8.0
+						var c0 := p + Vector3(0, rad * 0.75, 0)
+						var q := func(b: float, t: float) -> Vector3: return c0 + Vector3(cos(b) * cos(t), sin(t) * 0.86, sin(b) * cos(t)) * rad
+						var lo1: Vector3 = q.call(b1, t1)
+						var lo2: Vector3 = q.call(b2, t1)
+						var hi1: Vector3 = q.call(b1, t2)
+						var hi2: Vector3 = q.call(b2, t2)
+						var nm := (lo1 + hi2 - c0 * 2.0).normalized()
+						var low := pc(kind, 1) if ring == 0 else pc(kind, 0)
+						_tri(lo1, hi1, lo2, nm, low, pc(kind, 0), low, FLAT, 0.0)
+						_tri(hi1, hi2, lo2, nm, pc(kind, 0), pc(kind, 0), low, FLAT, 0.0)
+						if burst and ring == 2:
+							_tri(hi1, c0 - Vector3(0, rad * 0.1, 0), hi2, Vector3.UP, pc(kind, 2), pc(kind, 3), pc(kind, 2), FLAT, 0.0)
+						elif ring == 2:
+							_tri(hi1, c0 + Vector3(0, rad * 0.87, 0), hi2, Vector3.UP, pc(kind, 0), pc(kind, 0), pc(kind, 0), FLAT, 0.0)
+		"thyme":                                            # grey-green cushions gone all to purple: the terrace hums
+			for i in 24:
+				var p := _spot(0.22)
+				var h := (0.105 - 0.24 * p.length()) * rr(0.8, 1.2) + 0.02
+				stem(p, p + Vector3(p.x * 0.3, h, p.z * 0.3), 0.003, 0.002, pc(kind, 0), pc(kind, 1), 3, 0.2)
+				for k in 3:
+					var b := 2.4 * float(k) + float(i)
+					leaf(p + Vector3(p.x * 0.3, h, p.z * 0.3) * (0.4 + 0.25 * float(k)) + p * (0.6 - 0.25 * float(k)), Vector3(cos(b), 0.6, sin(b)), 0.022, 0.012, 0.2, pc(kind, 0), pc(kind, 1), LEAF, 0.2)
+				if posmod(i, 3) != 0:
+					head(p + Vector3(p.x * 0.3, h + 0.004, p.z * 0.3), 6, 0.017, 0.012, 0.5, pc(kind, 2), pc(kind, 3), pc(kind, 2), 0.0)
+		"spurge":                                           # sulphur-green domes on blue-grey stems: the first thing up in the dry
+			_stalks(7, 0.13, 0.34, 0.50, func(t: Vector3, a: float, h: float) -> void:
+				for k in 10:
+					var b := a + 2.4 * float(k)
+					leaf(Vector3(t.x, h * (0.30 + 0.065 * float(k)), t.z), Vector3(cos(b), 0.35, sin(b)), 0.062, 0.013, 0.1, pc(kind, 0), pc(kind, 1), LEAF, 0.7)
+				for k in 7:
+					var b := a + 2.4 * float(k)
+					head(t + Vector3(cos(b), 0, sin(b)) * 0.012 * float(k) * 0.55 + Vector3(0, 0.012 - 0.003 * float(k), 0), 4, 0.026, 0.022, 0.3, pc(kind, 2), pc(kind, 3), pc(kind, 4), 0.004), 0, 0.1, hx(kind, 0))
+		"olive_fall":                                       # black fruit and silver leaves under the trees, a few in a split basket
+			for i in 13:
+				gemlet(_spot(0.30) + Vector3(0, 0.011, 0), 0.0125, pc(kind, 0) if posmod(i, 3) > 0 else pc(kind, 1))
+			for i in 8:
+				var a := r() * TAU
+				leaf(_spot(0.30) + Vector3(0, 0.008, 0), Vector3(cos(a), 0.08, sin(a)), 0.050, 0.012, 0.1, pc(kind, 2), pc(kind, 3), FLAT, 0.0)
+			var at := Vector3(0.08, 0, 0.06)
+			for k in 11:                                     # the basket: staves, and one side gone
+				var b := TAU * float(k) / 13.0
+				var out := Vector3(cos(b), 0, sin(b))
+				stem(at + out * 0.070, at + out * 0.100 + Vector3(0, 0.13 if posmod(k, 4) > 0 else 0.09, 0), 0.013, 0.013, pc(kind, 4), pc(kind, 5), 4, 0.0)
+				var b2 := TAU * float(k + 1) / 13.0
+				if k < 10:
+					stem(at + out * 0.088 + Vector3(0, 0.070, 0), at + Vector3(cos(b2), 0, sin(b2)) * 0.088 + Vector3(0, 0.070, 0), 0.008, 0.008, pc(kind, 5), pc(kind, 5), 4, 0.0)
+			for i in 9:
+				var a := 2.4 * float(i)
+				gemlet(at + Vector3(cos(a) * 0.045, 0.030 + 0.004 * float(posmod(i, 3)), sin(a) * 0.045), 0.014, pc(kind, 0))
 		"flints":                                           # chips of chalk turned out of the turf, a black flint or two among them
 			for i in 9:
 				var p := _spot(0.34)
