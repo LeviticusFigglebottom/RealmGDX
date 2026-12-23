@@ -85,6 +85,12 @@ var _flee_to := Vector3.INF        # where he runs from under a stone or off a f
 var _flee_until := -1.0
 var _hunted: Dictionary = {}       # dweller id -> times he went after it when nothing else was left
 var _refused: Dictionary = {}      # [level, point id] -> _progress() when it was refused
+var _doing := "walk"                # what the clock is spent on now: walk, fight, solve, use, look, mend, wait
+var _spent: Dictionary = {}         # that -> seconds (result `spent`)
+var _look_next := ""                # a room just entered for the first time
+var _look_from := Vector3i.ZERO
+var _pace_k := 1.0                  # how much of his walk he goes at
+var _looked: Dictionary = {}        # [level, room] -> true once he has looked it over (skill `look`)
 var _hops := 0                      # levels changed since anything new happened (a guard against shuttling)
 
 
@@ -129,7 +135,7 @@ func _blank_result() -> Dictionary:
 		rooms_seen = 0, empty_in_a_row = 0, puzzles = 0, puzzles_solved = 0, puzzles_forced = 0, puzzles_skipped = 0,
 		clues_read = 0, secrets_found = 0, traps_sprung = 0, traps_disarmed = 0, loot_found = 0, kill_loot = 0,
 		blows_taken = 0, blows_parried = 0, blows_blocked = 0, untold_hits = 0, untold_deaths = 0, unexplained_hp = 0.0,
-		kills = 0, faction = "", packs = [], weapon = "", armoured = false, swings = 0, swing_hits = 0, ended = "", notes = []}
+		kills = 0, faction = "", packs = [], weapon = "", armoured = false, swings = 0, swing_hits = 0, ended = "", spent = {}, notes = []}
 
 
 # ------------------------------------------------------------------ the run
@@ -189,6 +195,11 @@ func _step() -> bool:
 	if hero.is_down():
 		_fallen()
 		return true
+	if _look_next != "" and _look_next == _cur_room:
+		_look_over(_look_next)
+		if hero.is_down():
+			return true
+	_look_next = ""
 	# 1. a usable point in reach of the room he is in (or a room he can reach and knows of)
 	var task := _next_task()
 	if not task.is_empty():
@@ -208,6 +219,69 @@ func _step() -> bool:
 		_take_link(link)
 		return true
 	return false
+
+
+## One who looks round (skill `look`): he stops inside the door, turns to every light of the room, goes to what stands in
+## it as far as he can, and along its walls to its far end, before he does anything with it. Seconds and paces: bots.json.
+func _look_over(room: String) -> void:
+	var lk: Dictionary = skill.get("look", {})
+	if lk.is_empty() or _looked.has([level, room]):
+		return
+	_looked[[level, room]] = true
+	_wait_as("look", float(lk.get("door_s", 2.0)))
+	if hero.is_down() or _cur_room != room:
+		return
+	var built: Dictionary = sd.state(slot).built
+	var rm: Dictionary = (built.rooms as Dictionary).get(room, {})
+	if rm.is_empty():
+		return
+	var lo := Vector3(rm.lo as Vector3i)
+	var hi := Vector3(rm.hi as Vector3i)
+	var lights := 0
+	for k: String in (built.anchors as Dictionary):
+		if not k in ["torches", "braziers", "bowls", "hearth", "lamps", "candles", "fungus", "crystal", "wisps", "shaft"]:
+			continue
+		for v: Variant in (built.anchors as Dictionary)[k]:
+			if (v is Vector3 or v is Vector3i) and AABB(lo, hi - lo).has_point(Vector3(v)):
+				lights += 1
+	var turns := mini(int(ceil(lights / maxf(1.0, float(lk.get("lights_a_look", 3.0))))), int(lk.get("max_looks", 5)))
+	_wait_as("look", turns * float(lk.get("light_s", 0.8)))
+	if String((rm.get("role", ""))) in ["set_piece", "boss"] or (built.get("mission_points", {}) as Dictionary).has("set_piece:" + room):
+		_wait_as("look", float(lk.get("piece_s", 6.0)))
+	# round it once: to the cell of the room farthest from him, then to the one farthest from both
+	for turn in int(lk.get("corners", 2)):
+		if hero.is_down() or _cur_room != room:
+			return
+		var here := _key_of(hero.global_position)
+		var fl := _flood_from(here)
+		var goal := here
+		var bd := 0.0
+		for c: Vector3i in _room_cells.get(room, []):
+			if not (fl.dist as Dictionary).has(c):
+				continue
+			var d := float((fl.dist as Dictionary)[c])
+			if turn > 0:
+				d = minf(d, Vector3(c - _look_from).length())
+			if d > bd:
+				bd = d
+				goal = c
+		if turn == 0:
+			_look_from = here
+		if goal == here:
+			return
+		var was := _doing
+		_doing = "look"
+		_pace_k = float(lk.get("pace", 0.7))
+		_walk_path(_path_to(fl, goal))
+		_pace_k = 1.0
+		_doing = was
+
+
+func _wait_as(what: String, sec: float) -> void:
+	var was := _doing
+	_doing = what
+	_wait(sec)
+	_doing = was
 
 
 func _hunt() -> bool:
@@ -528,6 +602,7 @@ func _tick(dt: float) -> void:
 
 func _tick_now(dt: float) -> void:
 	t += dt
+	_spent[_doing] = float(_spent.get(_doing, 0.0)) + dt
 	var b := _best()
 	var hp0 := hero.hp
 	_blows.clear()
@@ -839,6 +914,7 @@ func _enter_room(room: String) -> void:
 		return
 	(m.visited as Dictionary)[room] = true
 	_hops = 0
+	_look_next = room
 	out.rooms_seen = int(out.rooms_seen) + 1
 	var busy := _busy_rooms()
 	if busy.has(room):
@@ -1014,7 +1090,7 @@ func _do_task(task: Dictionary) -> void:
 	var from := sd.room_at(slot, hero.global_position)
 	var r := sd.use_point(slot, id, pslot, from)
 	(m.used as Dictionary)[id] = true
-	_wait(float(pace.get("search_s" if id.begins_with("secret:") else "use_s", 2.0)))
+	_wait_as("solve" if id.begins_with("secret:") else "use", float(pace.get("search_s" if id.begins_with("secret:") else "use_s", 2.0)))
 	if not bool(r.ok):
 		if String(r.why) == "barred_from_this_side":
 			(m.used as Dictionary).erase(id)        # another side, another time
@@ -1036,6 +1112,12 @@ func _do_task(task: Dictionary) -> void:
 
 ## A clue, lore, mark or puzzle: looked at, and a puzzle solved, forced or skipped as the skill plays it.
 func _use_s(sid: String) -> void:
+	_doing = "solve"
+	_read_s(sid)
+	_doing = "walk"
+
+
+func _read_s(sid: String) -> void:
 	var m: Dictionary = mem[level]
 	(m.read as Dictionary)[sid] = true
 	var look := sd.use_s_point(slot, sid, pslot, "")
@@ -1052,6 +1134,7 @@ func _use_s(sid: String) -> void:
 	var pid := sid.substr(7)
 	var pz := SiteLive.puzzle_of(plan, pid)
 	var alts: Dictionary = pz.get("alts", {})
+	_wait(float((skill.get("look", {}) as Dictionary).get("think_s", 0.0)))   # what a person needs to see how it works
 	for how: Variant in skill.get("puzzle", ["skip"]):
 		match String(how):
 			"solve":
@@ -1298,7 +1381,7 @@ func _take_link(id: String) -> void:
 	if hero.is_down():
 		return
 	var tg := sd.link_target(slot, id)
-	_wait(float(pace.get("use_s", 2.0)))
+	_wait_as("use", float(pace.get("use_s", 2.0)))
 	_enter_level(int(tg.level), id)
 
 
@@ -1306,7 +1389,7 @@ func _take_link(id: String) -> void:
 
 func _walk_path(path: Array) -> void:
 	var step_m := float(pace.get("walk_tick_m", 0.6))
-	var mps := float(pace.get("walk_mps", 2.6))
+	var mps := float(pace.get("walk_mps", 2.6)) * _pace_k
 	var acc := 0.0
 	var last := hero.global_position
 	var epoch := _epoch
@@ -1402,6 +1485,13 @@ func _foes_awake() -> bool:
 
 
 func _fight() -> void:
+	var was := _doing
+	_doing = "fight"
+	_fight_on()
+	_doing = was
+
+
+func _fight_on() -> void:
 	var dt := float(pace.get("fight_dt", 0.05))
 	var cap := t + float(pace.get("fight_cap_s", 240.0))
 	var wcfg: Dictionary = cfg.get("weapon", {})
@@ -1692,6 +1782,13 @@ func _drink() -> bool:
 
 
 func _use_item(id: String, sec: float) -> void:
+	var was := _doing
+	_doing = "mend"
+	_use_it(id, sec)
+	_doing = was
+
+
+func _use_it(id: String, sec: float) -> void:
 	kit[id] = int(kit[id]) - 1
 	out.supplies_used = int(out.supplies_used) + 1
 	var n := int(ceil(sec / float(pace.get("fight_dt", 0.05))))
@@ -1714,6 +1811,7 @@ func _after_fight() -> void:
 			break
 		_use_item(best, float(pace.get("bind_s", 2.0)))
 	if bool(skill.get("breath", false)):
+		_doing = "wait"
 		_wait(float(pace.get("breath_s", 4.0)), false)
 
 
@@ -1743,6 +1841,7 @@ func _go_back_up(why: String) -> void:
 			out["restocked"] = int(out.get("restocked", 0)) + 1
 	out.downtime_h = float(out.downtime_h) + hours
 	t += float(pace.get("return_down_s_per_level", 45.0)) * float(level)
+	_spent["walk"] = float(_spent.get("walk", 0.0)) + float(pace.get("return_down_s_per_level", 45.0)) * float(level)
 	_blocking = false
 	_answer.clear()
 	if level != 0:
@@ -1798,5 +1897,7 @@ func _finish() -> void:
 	out.cleared = int(st.get("cleared", 0)) == 1
 	out.boss_slain = int(st.get("boss_slain", 0)) == 1
 	out.minutes = snappedf(t / 60.0, 0.1)
+	for k: String in ["walk", "fight", "solve", "use", "look", "mend", "wait"]:
+		(out.spent as Dictionary)[k] = roundi(float(_spent.get(k, 0.0)))
 	out.loot_found = (save.slot_state(pslot, site_id).get("rewards_taken", []) as Array).size()   # chests and what puzzles gave
 	out.unexplained_hp = snappedf(float(out.unexplained_hp), 0.1)
