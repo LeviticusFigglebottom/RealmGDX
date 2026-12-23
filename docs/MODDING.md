@@ -282,3 +282,29 @@ into the journal, buys or brings the goods, and hands them in at the board for t
 - The game applies the same rules when it starts and skips what `mod_lint` refuses; nothing in a pack runs.
 - The planted cases are tested in `tools/mod_lint/tests/test_heathland_kit.py`; the whole path, from the Mod Manager
   to the six kinds in the world, in `game/tests/modkit/test_modkit_pack_e2e.gd`.
+
+## 10. Change a theme's small world (its camp, its days)
+
+The second theme's start is a small world written in data alone, and a pack changes it row by row like any other
+document. The worked example is `tools/mod_lint/examples/shore_traders`: no code, six files.
+
+| You want | File (under `data/` in your pack) | Row |
+|---|---|---|
+| a building of your own shape | `themes/<theme>/structures/ops.json` | `ops.<id>.steps`: box, disc, ring, posts, line, light, cone, dome, gable, lean, arch, scatter, clear, flame, anchor. Coordinates are 1/16 m; `role` is a material of the theme's palette |
+| the type that uses it | `themes/<theme>/theme.json` | `structures.types.<id>` (`lot_size`, `ops`, and `door` and `size` when it stands in the town plan) |
+| a place in the world with somebody at it | `themes/<theme>/structures/world_sites.json` | `sites[]`: `offset` in metres from the anchor, `use` (exchange, work, gather, eat, sleep, look), `spot` where the keeper stands, `prompt`, `lines`, `says` |
+| another building where one of the town's stands | `themes/<theme>/structures/town.json` | `sites[]` by `id`: `type`, `with` (its numbers), or `absent` |
+| the person | `ai/belorgard_residents.json`, `ai/belorgard_places.json` | `residents[]` (key, `speaker`, home, hours) and the `zones` they stand in |
+| a good told anew, a trade at the ring | `themes/<theme>/theme.json` `goods.items[]`, `themes/<theme>/economy/exchange.json` `offers[]` | by `id`; `when` shuts an offer until something is done |
+| work with a choice | `themes/<theme>/quests/work.json` | `works[]`: `giver` (a site), `need`, and `ends[]`, each with what it takes, gives and marks (`flags`) |
+| what people say of it later | the same file | `mentions[]` (`when`, `text`, `bark`), `talk[]` (questions a person can be asked) |
+
+`when` reads the player's own days: `{"has": [flags], "not": [flags], "days": {flag: n}, "until": {flag: n}}`. Besides
+your own flags there are `taken:<work>`, `done:<work>`, `met:<site>`, `gathered:<good>`, `ate`, `slept`. A site, a
+person, an offer, a line and a piece of work may all carry one, so what the player chose changes what stands.
+
+How a player turns it on: put the pack's folder in the mods folder (`user://mods/<id>/`), then in the game
+**Mods** on the title, **Turn on** beside the pack, **Keep these for next start**, and start the game again. The page
+works by keyboard and pad (arrows and Enter). `"themes": ["<theme>"]` in `pack.json` keeps it out of every other setting.
+Check it with `python3 -I tools/mod_lint/mod_lint.py <folder> --theme <theme> --strict`. The whole path is proved by
+`game/themes/tests/test_camp_mod_e2e.gd`: turned on by keys, its shelter, its woman, her work, her offer, what is said.
