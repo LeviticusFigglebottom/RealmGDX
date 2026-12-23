@@ -408,6 +408,11 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 			for px in lot.x + 4:
 				if vol.get_column_top(px, pz) <= gy + 1:
 					vol.fill_box(Vector3i(px, 0, pz), Vector3i(px, gy + 1, pz), 0)
+				elif String(ctx.get("variant", "")) != "":
+					# A town's wall or gate: the builder's turf stays neither under an eave (it lay round the gateposts as a green
+					# slab) nor at a post's foot, which goes into the ground in its own stuff. Belorgard's pieces pass no variant.
+					var foot := vol.get_voxel(px, gy, pz)
+					vol.fill_box(Vector3i(px, gy - 2, pz), Vector3i(px, gy - 1, pz), foot)
 		var meta := {"m": 1, "m5": m5, "lot": [lot.x, lot.y, lot.z], "gy": gy, "lights": []}
 		for op: Variant in res.get("ops_placed", []):
 			if op is Dictionary and String((op as Dictionary).get("op", "")) == "waterwheel":
@@ -466,6 +471,15 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 			var at: Vector3i = d["at"]
 			meta2["front_door"] = [at.x, at.y, at.z, int(d.get("w", 12)), int(d.get("h", 32))]
 			break
+	if cctx.has("wealth"):
+		# What a check of its rooms needs (HouseRoom): where the hearth, the stairs and the beds of the ground floor are used from.
+		var uses: Array = []
+		for u: Dictionary in (pf.c as CottageBuilder).anchors.get(&"uses", []):
+			var on: StringName = u.floor
+			var what: StringName = u.kind
+			if on == &"g" and (what == &"hearth" or what == &"stair_foot" or String(what).begins_with("bed")):
+				uses.append([String(u.kind), (u.at as Array).map(func(q: Vector2i) -> Array: return [q.x, q.y])])
+		meta2["uses"] = uses
 	return {"vol": pf.vol, "meta": meta2}
 
 

@@ -1804,6 +1804,11 @@ func _report_blow(info: Dictionary, src: Dictionary, source: String) -> void:
 	elif res == "dodged":       # b-combat-sys: rolls in a row draw a delayed strike (combat_systems.json ai_reactions)
 		src["player_dodges"] = int(src.get("player_dodges", 0)) + 1
 		src["player_blocks"] = 0
+	if res in ["blocked", "parried", "parry", "dodged"] and bool(src.get("spar_active", false)):
+		src["met"] = int(src.get("met", 0)) + 1
+	if res == "guard_broken" and bool(src.get("spar_active", false)) and target != null and target.guard_broken_row() == 2 and not bool(src.get("said_press", false)):
+		src["said_press"] = true
+		duelist_said.emit("\"Twice I have beaten that guard down. The third time I come through it. Move your feet.\"", false)
 	src["attack_connected"] = true
 	FoeTemper.landed(src, target, res)
 	if res == "parry":
@@ -1909,6 +1914,47 @@ func nudge_target(id: String, delta: Vector3) -> void:
 		actor.global_position = p
 
 
+## Thrown off his feet by something he cannot stand against (a couched lance at the gallop): down for `secs`, or for good if
+## the blow has killed him, and `metres` along `way`, short of a wall. False: he keeps his feet (a beast, a straw man, one
+## taller than THROWN_MAX_M): he reels.
+const THROWN_MAX_M := 2.2
+const THROWN_REEL_S := 1.2
+func throw_down(id: String, way: Vector3, metres: float, secs := 2.9) -> bool:
+	var t: Dictionary = _targets_by_id.get(id, {})
+	if t.is_empty() or String(t.get("kind", "")) == "dummy" or String(t.get("state", "")) in ["yielded", "parted"]:
+		return false
+	var standing := bool(t.get("alive", false))
+	if t.get("actor", null) == null or float(t.get("height", 1.7)) > THROWN_MAX_M:
+		if standing:
+			_stagger_target(t, THROWN_REEL_S)
+		return false
+	if standing:
+		_stagger_target(t, secs)
+	t["thrown_left"] = metres
+	t["thrown_way"] = Vector3(way.x, 0.0, way.z).normalized()
+	return true
+
+
+func _tick_thrown(f: Dictionary, dt: float) -> void:
+	var left := float(f.get("thrown_left", 0.0))
+	if left <= 0.0:
+		return
+	var way: Vector3 = f["thrown_way"]
+	var go := minf(left, maxf(left, 0.25) * 8.0 * dt)
+	var p: Vector3 = f["pos"]
+	var chest := p + Vector3(0.0, 0.8, 0.0)
+	if is_inside_tree() and HitSweeper.world_blocks(get_world_3d().direct_space_state, chest, chest + way * (go + 0.5)):
+		f["thrown_left"] = 0.0
+		return
+	f["thrown_left"] = left - go
+	p += way * go
+	p.y = _ground_y(p.x, p.z, p.y)
+	f["pos"] = p
+	var actor := f.get("actor", null) as EncounterActor
+	if actor != null and is_instance_valid(actor):
+		actor.global_position = p
+
+
 ## P3: a riposte ends the opening it punished: the target stops reeling within `left` seconds.
 func cut_stagger(id: String, left: float) -> void:
 	var t: Dictionary = _targets_by_id.get(id, {})
@@ -1957,6 +2003,7 @@ func tick_encounters(
 
 	# 2. Step Humanoid Fighters (Ser Aldric + 3 Watchtower Bandits) with <= 95 m culling
 	for f: Dictionary in _fighters:
+		_tick_thrown(f, safe_dt)
 		if not bool(f["alive"]):
 			_tick_corpse(f, safe_dt)
 			continue
@@ -2186,6 +2233,12 @@ func _brain_init(f: Dictionary) -> void:
 ## Loads the next attack of the enemy's pattern into the fighter record (wind-up with the 0.40 s floor applied).
 func _brain_select_attack(f: Dictionary, forced_id: String) -> void:
 	var id := String(f["id"])
+	if forced_id == "":
+		var every: Dictionary = _brain.enemy(id).get("every", {})      # a blow that comes each so-manieth time (Ser Aldric's sweep)
+		var ready := int(f.get("met", 0)) >= int(_brain.enemy(id).get("every_after_met", 0))
+		for e: String in every:
+			if ready and (int(f.get("swings", 0)) + 1) % maxi(1, int(every[e])) == 0:
+				forced_id = e
 	var a: Dictionary = _brain.attack(id, forced_id) if forced_id != "" else _brain.next_attack(id, String(f.get("last_attack", "")), int(f.get("player_blocks", 0)))
 	if a.is_empty():
 		f["windup_sec"] = maxf(float(f["windup_sec"]), _brain.floor_s)
@@ -2253,6 +2306,8 @@ func _attack_spec(f: Dictionary) -> Dictionary:
 		"overhead_chop":
 			spec["dir"] = "overhead"
 			spec["heavy"] = true
+		"sweep":
+			spec["heavy"] = bool(spec["guard_break"])    # the one no guard holds is drawn back as far as a heavy cut goes
 		"buckler_bash":
 			spec["dir"] = "thrust"
 			spec["seg"] = EncounterActor.SEG_SHIELD
@@ -2300,6 +2355,9 @@ func _brain_begin_windup(f: Dictionary, pool: CombatBrain.TokenPool) -> bool:
 	f["blocking"] = false
 	f["attack_connected"] = false
 	f["swings"] = int(f.get("swings", 0)) + 1
+	if bool(f.get("spar_active", false)) and String(f["attack_id"]) == "sweep" and not bool(f.get("said_sweep", false)):
+		f["said_sweep"] = true
+		duelist_said.emit("\"Now the wide one. No guard holds it and no blade turns it. Step out of it!\"", false)
 	peak_simultaneous_swings = maxi(peak_simultaneous_swings, pool.swinging.size())
 	return true
 
@@ -3352,6 +3410,12 @@ func start_sparring_duel() -> Dictionary:
 	duelist["hp"] = float(duelist["max_hp"])
 	duelist["poise"] = float(duelist["max_poise"])
 	duelist["spar_active"] = true
+	duelist["said_press"] = false
+	duelist["said_sweep"] = false
+	duelist["swings"] = 0
+	duelist["met"] = 0
+	if _brain != null and duelist.has("brain_ready"):
+		_brain_select_attack(duelist, "")
 	duelist["spar_t"] = 0.0
 	duelist["spar_far_t"] = 0.0
 	duelist["state"] = "chase"
