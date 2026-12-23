@@ -459,6 +459,12 @@ func _saddle(lv: LivingValley) -> void:
 	# A man stands in the lane, out before the gate (the yard's own straw man is fenced in: nobody can ride at him). Walk her out
 	# west, then gallop back at him: a couched lance.
 	var man_x := dpos.x - 12.0
+	while man_x > dpos.x - 26.0:            # (what stands in the lane is the village's to say: the man stands before it)
+		var stops := _in_the_lane(lv, man_x - 3.0, lane_z)
+		if stops == "":
+			break
+		print("    (the lane at %.0f: %s)" % [man_x, stops])
+		man_x -= 2.0
 	var man := _spawn_man(lv, "lane_man", man_x, lane_z)
 	_ok("SADDLE", "a man stands in the lane", not man.is_empty())
 	dpos = man["pos"]

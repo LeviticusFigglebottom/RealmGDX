@@ -7,7 +7,7 @@ extends RefCounted
 
 const OFF := 6.0 / 16.0           # m his middle is from the rungs
 const REACH := 0.42               # m from the place he would stand on it, at which he takes it
-const TAKE_S := 0.46              # s until he hangs on it with all four
+const TAKE_S := 0.54              # s until he hangs on it with all four
 const UP := {&"ladder": 0.75, &"rope": 0.5, &"rock": 0.42}
 const DOWN := {&"ladder": 0.95, &"rope": 0.7, &"rock": 0.5}
 const SLIDES := 2.4               # m/s with crouch
