@@ -19,8 +19,12 @@ func _run() -> void:
 	if not await p.boot_clicks("", seed_v):
 		quit(1)
 		return
-	await p.idle(5.0)
-	await p.close_all()
+	var ta := Time.get_ticks_msec()
+	while not ValleyOrientation.is_asking(p.v) and Time.get_ticks_msec() - ta < 20000:
+		await p.idle(0.2)
+	print("[folk] the question asked: %s" % str(ValleyOrientation.is_asking(p.v)))
+	await p.key("ENTER")
+	await p.idle(1.0)
 	print("[folk] arrival %s goal '%s'" % [p.clock_str(), p.goal()])
 	var done := {}
 	var first := true

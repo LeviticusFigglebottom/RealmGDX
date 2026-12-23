@@ -122,7 +122,11 @@ func _run() -> void:
 		quit(1)
 		return
 	p.t0_tick = p.tick()
-	await p.frames(20)
+	var tv := Time.get_ticks_msec()
+	while la.is_veiled() or la.loading_veil().visible:            # the curtain
+		await process_frame
+	print("[look] the curtain rose %d ms after the world was ready" % (Time.get_ticks_msec() - tv))
+	await p.frames(8)
 	match part:
 		"a": await part_a()
 		"b": await part_b()
@@ -136,7 +140,7 @@ func part_a() -> void:
 	await p.idle(6.0)
 	await pic("arrival_after_6_s")
 	print("[look] on the screen: %s" % seen())
-	print("[look] Esc needed: %d" % await p.close_all())
+	await answer()
 	await p.idle(1.0)
 	await pic("closed")
 	var g := goal_pos()
@@ -159,16 +163,25 @@ func part_a() -> void:
 	await p.close_all()
 
 
+## The arrival's question comes some seconds after the curtain and stays until it is answered.
+func answer() -> void:
+	var t := Time.get_ticks_msec()
+	while not ValleyOrientation.is_asking(p.v) and Time.get_ticks_msec() - t < 600000:
+		Input.action_press(&"move_forward")          # somebody who walks on hurries the arrival's camera
+		await p.idle(0.3)
+		Input.action_release(&"move_forward")
+		await p.idle(0.2)
+	print("[look] the question came at %s, %d ms after he began to look, asking %s: %s" % [p.clock_str(), Time.get_ticks_msec() - t, str(ValleyOrientation.is_asking(p.v)), seen().left(700)])
+	await pic("the_question")
+	await p.key("ENTER")
+	await p.idle(1.0)
+	print("[look] answered by Enter, asking still %s" % str(ValleyOrientation.is_asking(p.v)))
+
+
 func part_b() -> void:
+	await answer()
 	await p.close_all()
-	await p.idle(4.0)
-	await four("ease")
 	var pc := p.v.player_ctrl
-	await p.key("V")
-	await p.idle(1.2)
-	await pic("eyes_ease")
-	await p.key("V")
-	await p.idle(0.8)
 	await moving("walk", false)
 	await moving("run", true)
 	await p.click_left()
@@ -207,7 +220,7 @@ func part_b() -> void:
 
 
 func part_c() -> void:
-	await p.close_all()
+	await answer()
 	var e: Dictionary = FlagonDoor.of(p.v).entry()
 	var dr: Vector3 = e["door"]
 	var od: Vector3 = e["out_dir"]

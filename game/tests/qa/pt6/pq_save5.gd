@@ -68,6 +68,15 @@ func out_and_back(what: String, a: Dictionary) -> void:
 		return
 	print("[save] he presses '%s'" % ret.text)
 	ret.pressed.emit()
+	for _i in 30:
+		await process_frame
+	if la.active_world != null and p.v != null and is_instance_valid(p.v) and p.v.pause_menu != null:        # "Save before you go?"
+		var qs := buttons(root).filter(func(b: Button) -> bool: return not names.has(b.text))
+		print("[save] he is asked: %s" % str(qs.map(func(b: Button) -> String: return b.text)))
+		for b2: Button in qs:
+			if b2.text.containsn("save"):
+				b2.pressed.emit()
+				break
 	var t := Time.get_ticks_msec()
 	while Time.get_ticks_msec() - t < 30000 and not (la.menu_node != null and la.menu_node.visible and la.active_world == null):
 		await process_frame
@@ -111,8 +120,12 @@ func _run() -> void:
 	if not await p.boot_clicks("", 1):
 		quit(1)
 		return
-	await p.idle(4.0)
-	await p.close_all()
+	var ta := Time.get_ticks_msec()
+	while not ValleyOrientation.is_asking(p.v) and Time.get_ticks_msec() - ta < 20000:
+		await p.idle(0.2)
+	await p.key("ENTER")
+	await p.idle(1.0)
+	print("[save] the arrival's question answered: %s" % str(not ValleyOrientation.is_asking(p.v)))
 	match part:
 		1:
 			await p.click_left()
@@ -136,9 +149,11 @@ func _run() -> void:
 		3:
 			await in_the_flagon()
 		4:
-			ValleyOrientation.of(p.v)
-			ValleyOrientation.sleep_until_morning(p.v)          # HARNESS: the night
-			await p.idle(5.0)
+			for _k in 3:
+				ValleyOrientation.sleep_until_morning(p.v)          # HARNESS: the night, eight hours each time
+				await p.idle(4.0)
+				if p.v.atmosphere_rig.get_hour() > 6.5 and p.v.atmosphere_rig.get_hour() < 12.0:
+					break
 			await p.close_all()
 			var b := ValleyDeeds.NOTICE_BOARD_POS
 			await p.go(Vector3(b.x, 0, b.z), 1.6)
