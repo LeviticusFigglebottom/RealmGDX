@@ -139,6 +139,9 @@ var pre_planned: Dictionary = {}
 ## A delve setting's profile (cloud DB difficulty, DelveSettings.profile): {} here leaves every body as it was (the
 ## barrow, the wild lairs); a site level's bestiary is handed its journey's setting before setup (DelveWits).
 var delve: Dictionary = {}
+## Cloud DB: bodies that stand here beside the faction (rows in the layout's shape, set before setup: the barrow's king,
+## DbBarrow.guests). They fight like the rest; the faction's plan, its layout hash and its save know nothing of them.
+var guests: Array = []
 
 
 ## Builds the occupants of `built` (DungeonGrammar.build) on the stand cells of `reach`. `world_base` and `off`
@@ -562,7 +565,9 @@ func _spawn_occupants() -> void:
 	var led := {}                             # the first body of a hero-room line leads it, and wears its leader's look
 	for ln: Dictionary in (_roster if not _roster.is_empty() else DungeonOccupants.ROSTER):
 		led[String(ln.species)] = String(ln.get("where", "")) != "hero_room"
-	for o: Dictionary in layout.get("occupants", []):
+	for g: Dictionary in guests:
+		led[String(g.species)] = false
+	for o: Dictionary in (layout.get("occupants", []) as Array) + guests:
 		var sid := String(o.species)
 		var figure := creature_of(sid)
 		var st := MonsterLook.stature(figure) if MonsterLook.has(figure) else {}
@@ -1249,7 +1254,7 @@ func _keep_apart() -> void:
 
 ## One occupant's AI step. Returns true when it sensed its lair's matter (at most one body a step may: `may_sense`).
 func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -> bool:
-	if not bool(rec.alive):
+	if not bool(rec.alive) or bool(rec.get("db_seated", false)):      # cloud DB: a boss on his seat waits for who comes in
 		return false
 	if float(rec.hold_t) > 0.0 or float(rec.rise_anim_t) >= 0.0 or float(rec.reel_t) > 0.0:
 		return false
@@ -2326,12 +2331,17 @@ const TEMP_EPS_C := 2                 # a cell within this many whole degrees of
 const SAVE_AI_STATES := ["idle", "stalk", "flank", "flee", "enrage"]
 
 
+## The faction's own bodies come first in `occupants`, its guests after them.
+func own_count() -> int:
+	return occupants.size() - guests.size()
+
+
 ## The shared (section 255) state: per occupant alive/dead, hp, a coarse position (whole voxels, 1/16 m) and facing,
 ## loot taken, the skeleton's rise; per lair arena its boxes and the silk, straw, ash and char cells. Whole numbers
 ## only, so the save reads back byte for byte.
 func capture_state() -> Dictionary:
 	var occ: Array = []
-	for rec: Dictionary in occupants:
+	for rec: Dictionary in occupants.slice(0, own_count()):
 		var ai: MonsterAI = rec.ai
 		var c := Vector3(rec.cell)
 		occ.append({
@@ -2411,9 +2421,9 @@ func validate_state(d: Dictionary) -> String:
 	elif String(d.get("layout_hash", "")) != String(layout.get("layout_hash", "")):
 		return "barrow state is for another barrow (layout %s)" % String(d.get("layout_hash", "")).substr(0, 12)
 	var occ: Variant = d.get("occupants", null)
-	if not (occ is Array) or (occ as Array).size() != occupants.size():
-		return "barrow state has %s occupants, the barrow %d" % [str((occ as Array).size()) if occ is Array else "no", occupants.size()]
-	for i in occupants.size():
+	if not (occ is Array) or (occ as Array).size() != own_count():
+		return "barrow state has %s occupants, the barrow %d" % [str((occ as Array).size()) if occ is Array else "no", own_count()]
+	for i in own_count():
 		var o: Variant = (occ as Array)[i]
 		if not (o is Dictionary) or String((o as Dictionary).get("id", "")) != String(occupants[i].id):
 			return "barrow occupant %d does not match" % i
@@ -2431,7 +2441,7 @@ func restore_state(d: Dictionary) -> String:
 		return err
 	var occ: Array = d.occupants
 	var moved := int(d.get("schema_version", 0)) < SAVE_SCHEMA_HALLS
-	for i in occupants.size():
+	for i in own_count():
 		var rec: Dictionary = occupants[i]
 		var o: Dictionary = occ[i]
 		var ai: MonsterAI = rec.ai
@@ -2955,7 +2965,7 @@ func _sync_crowds(dt: float) -> void:
 			clip = "strike"
 			phase = lerpf(STRIKE_LANDS, 1.0, clampf(float(rec.attack_t) / 0.35, 0.0, 1.0))
 			lunge = float(rec.get("lunged", 0.0))
-		elif float(rec.hurt_t) >= 0.0 or float(rec.reel_t) > 0.0:
+		elif float(rec.hurt_t) >= 0.0 or (float(rec.reel_t) > 0.0 and not bool(rec.get("db_held", false))):   # cloud DB: a held escort stands, it does not cower
 			clip = "hurt"
 			phase = clampf(float(rec.hurt_t) / 0.25, 0.0, 1.0) if float(rec.hurt_t) >= 0.0 else 0.4
 		elif float(rec.seen_t) >= 0.0:

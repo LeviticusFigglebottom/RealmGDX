@@ -67,6 +67,8 @@ var _burn_at := -1.0
 var reach: Dictionary = {}            # the boss's level: the cells a player can stand on (its trophy lies on one)
 var _trophy_seen: Node3D = null       # the plain stand-in of a trophy nobody draws yet
 var _trophy_rec: Dictionary = {}      # the body it is on, until it is taken
+var hosted := false                   # his hall is no roster site's (DbBarrow): nothing of a level's furnishing is asked for
+var household: Array[String] = []     # those of his hall who are his by the place, not by his pack: they stand back when he rises
 var _adds_called := false             # some phase of his calls the escort by name (else his second phase does)
 
 
@@ -83,6 +85,7 @@ static func make(p_sd: ValleySiteDungeons, p_slot: int, prep: Dictionary, site: 
 	n.site_id = String(site.get("site_id", ""))
 	n.plan = site.get("plan", {})
 	n.near = site.get("near", {})
+	n.hosted = bool(n.plan.get("hosted", false))
 	n.built = prep.get("built", {})
 	n.card = c
 	n._rng = SiteRng.new(int(n.plan.get("seed", 0)), KEY).fork(n.level)
@@ -122,6 +125,8 @@ func _take_body() -> void:
 			rec = r
 		elif String(r.id).begins_with(pre):
 			add_ids.append(String(r.id))
+		elif bool(r.get("db_household", false)):
+			household.append(String(r.id))
 	if rec.is_empty():
 		return
 	boss_id = want
@@ -147,19 +152,58 @@ func _take_body() -> void:
 	base_windup = float(rec.windup_s)
 	# the escort waits in the walls until a phase calls it out (at most adds_max of them), or, when none does, until the
 	# boss's first later phase that leaves the room alone: every boss is met alone first, so his tells can be learnt
-	_quiet_escort()
 	_adds_called = false
 	for ph: Variant in def.get("phases", []):
 		if ((ph as Dictionary).get("room", []) as Array).has("adds"):
 			_adds_called = true
-	if not add_ids.is_empty():
-		var cap := int(DbBossBook.rules().get("adds_max", 4))
-		for id: String in add_ids.slice(0, cap):
-			var a := best.find(id)
-			if not a.is_empty():
-				a.reel_t = HELD_S
-				a.reel_kind = ""
-				a["db_held"] = true
+	_hold_escort()
+	if hosted:
+		rec["db_seated"] = true          # he keeps his seat until somebody comes into his hall, or strikes him there
+
+
+## The escort waits, at most adds_max of them.
+func _hold_escort() -> void:
+	_quiet_escort()
+	for id: String in add_ids.slice(0, int(DbBossBook.rules().get("adds_max", 4))):
+		var a := best.find(id)
+		if not a.is_empty() and bool(a.alive):
+			a.reel_t = HELD_S
+			a.reel_kind = ""
+			a["db_held"] = true
+
+
+## He rises from his seat, and those of his hall who live stand back from the one he will meet alone.
+func _rise(rec: Dictionary, at: Vector3) -> void:
+	if not bool(rec.get("db_seated", false)):
+		return
+	rec.erase("db_seated")
+	rec.reel_t = float(DbBarrow.rules().get("rise_s", 1.2))
+	rec.reel_kind = ""
+	rec.rise_anim_t = 0.0
+	if at.is_finite():
+		best._face(rec, at)
+	add_ids.append_array(household)
+	for id: String in household:
+		var a := best.find(id)
+		if not a.is_empty():
+			a.hold_t = 0.0
+			(a.ai as MonsterAI).state = &"idle"
+	_hold_escort()
+
+
+## One of his household who is struck while he stands back has been called out by it; one felled by what breaks bones
+## (the second time too, which the bestiary does not ask) is not there to be called again.
+func _provoked(hit: Dictionary) -> void:
+	var id := String(hit.get("target_id", ""))
+	var a := best.find(id) if household.has(id) else {}
+	if a.is_empty():
+		return
+	var dt := String(hit.get("damage_type", ""))
+	if bool(hit.get("defeated", false)) and ((a.rise_unless as Array).has(dt) or DungeonBestiary.BURN_UNLESS.has(dt)):
+		a.bones_broken = true
+	if bool(a.get("db_held", false)):
+		a.erase("db_held")
+		a.reel_t = minf(float(a.reel_t), 0.3)
 
 
 ## Those who come at his call are his household, not his equals (rules.body_band.escort).
@@ -238,6 +282,7 @@ func step() -> void:
 		if who.is_empty() or sd.room_at(slot, (who.actor as Node3D).global_position) != String(card.room):
 			return
 		engaged = true
+		_rise(rec, (who.actor as Node3D).global_position)
 		rec.awake = true
 		rec.lurk = false                       # a boss does not hide on his ceiling from one who has come for him
 		rec.hurt_by_slot = int(who.slot)
@@ -245,6 +290,8 @@ func step() -> void:
 		if known(int(who.slot)):
 			intro += " " + DbBossBook.line(card, "known_intro", {"known": DbBossBook.line(card, "weakness/known")})
 		_say(intro)
+		if household.any(func(id: String) -> bool: return bool(best.find(id).get("db_held", false))):
+			_say(String((DbBarrow.text().get("lines", {}) as Dictionary).get("stand_back", "")))
 		_cue(0)
 		_start_room(fight.opening_room(), int(who.slot))
 	var now := best.sim_time
@@ -334,13 +381,17 @@ func _nearest_row(rec: Dictionary) -> Dictionary:
 
 ## A blow landed on someone in this level: when it was the boss, its phase follows its health.
 func on_hit(hit: Dictionary) -> void:
-	if fight == null or String(hit.get("target_id", "")) != boss_id or finished:
+	if fight == null or finished:
+		return
+	if String(hit.get("target_id", "")) != boss_id:
+		_provoked(hit)
 		return
 	var rec := boss_rec()
 	if rec.is_empty():
 		return
 	if not engaged:
 		engaged = true
+		_rise(rec, Vector3.INF)
 		_say(DbBossBook.line(card, "intro"))
 	var ai: MonsterAI = rec.ai
 	for ev: Dictionary in fight.on_hp(ai.hp / maxf(ai.max_hp, 1.0)):
@@ -374,6 +425,10 @@ func _finish(_rec: Dictionary) -> void:
 		if not a.is_empty() and bool(a.get("db_held", false)):
 			a.reel_t = 0.0                    # the held escort comes out to a dead master
 	_leave_trophy()
+
+
+static func _bones_whole(rec: Dictionary) -> bool:
+	return not bool(rec.alive) and not bool(rec.bones_broken) and float(rec.rise_s) > 0.0
 
 
 # ------------------------------------------------------------------ the one thing taken from the body by hand
@@ -419,6 +474,10 @@ func _abs_cell(w: Vector3) -> Vector3i:
 	return Vector3i(sd.world_cell(slot, w).floor()) + (built.get("origin", Vector3i.ZERO) as Vector3i)
 
 
+func _furnishing() -> Array:
+	return [] if hosted else SiteLive.points(plan, level).values()
+
+
 ## Every other thing on the level that answers the interact key.
 func _others() -> Array[Vector3i]:
 	var out: Array[Vector3i] = [built.get("entrance_pos", Vector3i.ZERO) as Vector3i]
@@ -426,7 +485,7 @@ func _others() -> Array[Vector3i]:
 		out.append((m as Dictionary).pos as Vector3i)
 	for v: Variant in (built.get("link_points", {}) as Dictionary).values():
 		out.append(v as Vector3i)
-	for v: Variant in SiteLive.points(plan, level).values():
+	for v: Variant in _furnishing():
 		out.append((v as Dictionary).pos as Vector3i)
 	for p: Variant in points.values():
 		if (p as Dictionary).has("cell") and not String((p as Dictionary).kind) in ["end", "anchor"]:
@@ -468,6 +527,11 @@ func _start_room(actions: Array, striker: int) -> void:
 				var n := 0
 				for id: String in add_ids:
 					var rec := best.find(id)
+					if household.has(id) and not rec.is_empty() and _bones_whole(rec):
+						rec.rise_at = now + DungeonBestiary.STIR_S      # felled, and nobody broke his bones: he comes again
+						rec.hurt_by_slot = striker
+						n += 1
+						continue
 					if rec.is_empty() or not bool(rec.get("db_held", false)):
 						continue
 					rec.reel_t = 0.0
@@ -621,7 +685,7 @@ func _gaze(rec: Dictionary) -> void:
 
 func _lights_down(k: float) -> void:
 	_lights_back()
-	var vis: Node = get_parent().get_node_or_null("DungeonVisuals") if get_parent() != null else null
+	var vis: Node = get_parent().get_node_or_null("DungeonVisuals") if get_parent() != null and not hosted else get_parent()   # (the barrow's lights hang beside its walls)
 	if vis == null:
 		return
 	var rm: Dictionary = (built.rooms as Dictionary).get(String(card.room), {})
@@ -647,7 +711,7 @@ func _place_points(reach: Dictionary, settled: bool) -> void:
 	if settled or reach.is_empty():
 		return
 	var def: Dictionary = card.def
-	var from: Array = (def.get("weakness", {}) as Dictionary).get("from", [])
+	var from: Array = plan.get("learnt_from", (def.get("weakness", {}) as Dictionary).get("from", []))
 	var rooms: Dictionary = built.get("rooms", {})
 	var origin: Vector3i = built.get("origin", Vector3i.ZERO)
 	var rids: Array = rooms.keys()
@@ -658,7 +722,7 @@ func _place_points(reach: Dictionary, settled: bool) -> void:
 		avoid.append((m as Dictionary).pos as Vector3i)
 	for v: Variant in (built.get("link_points", {}) as Dictionary).values():
 		avoid.append(v as Vector3i)
-	for v: Variant in SiteLive.points(plan, level).values():       # clues and puzzles: they would take the key pressed at his book
+	for v: Variant in _furnishing():       # clues and puzzles: they would take the key pressed at his book
 		avoid.append((v as Dictionary).pos as Vector3i)
 	avoid.append(built.get("entrance_pos", Vector3i.ZERO) as Vector3i)
 	var entry := String(built.get("entry", ""))

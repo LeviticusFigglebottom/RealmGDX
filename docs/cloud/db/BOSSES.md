@@ -25,6 +25,9 @@ id); words: `data/themes/fantasy/dungeons/boss_text.json`; code: `game/world/dun
   who knows the weakness). A stroke's tell is said once; `rec.stroke` names it for the body that draws it. Lint refuses
   one that has no answer. `DbBossFight.tell_add_s` is what the place adds to every tell. A boss with `host` belongs to
   a scene outside the site plans (`vault_warden`: the Sunken Vault).
+  A boss's hall may also be no roster site at all: a plan marked `hosted` (`DbBarrow`, the barrow of the default game,
+  HOME_SITE.md) gives `DbBossLive` the same fight; there the boss keeps his seat until somebody comes in, and the
+  dwellers of his hall are his household.
 - **The room**: `adds` (the held escort steps out), `dark` (the boss room's lights drop to 12% for 12 s in 26, tells
   0.1 s quicker), `collapse` (dust warns 1.8 s, three stones in a ring 1.5-5.5 m round the middle; 16 hurt to whoever
   stands under one, 8% of the boss's health if it does: lure it), `flood` (3 hurt every 3 s except within 2.6 m of the

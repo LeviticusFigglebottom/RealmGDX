@@ -3561,6 +3561,9 @@ func record_site_dungeon_progress(
 	var plans: Dictionary = roster.get("plans_by_site_id", {})
 	var plan: Dictionary = plans.get(site_id, {})
 	var near: Dictionary = (roster.get("near_by_site_id", {}) as Dictionary).get(site_id, {})
+	if plan.is_empty():             # cloud DB: the barrow every journey has stands on no roster
+		plan = DbBarrow.plan_in(self, site_id)
+		near = DbBarrow.near_in(self) if not plan.is_empty() else near
 	var res: Dictionary
 	match action:
 		"take_errand":

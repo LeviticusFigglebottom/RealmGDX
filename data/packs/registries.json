@@ -3021,6 +3021,16 @@
    "collections": []
   },
   {
+   "id": "dungeons.db.home_site",
+   "match": "dungeons/db/home_site.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dungeons.home_site",
+   "match": "themes/*/dungeons/home_site.json",
+   "collections": []
+  },
+  {
    "id": "themes.dungeons.boss_text",
    "match": "themes/*/dungeons/boss_text.json",
    "collections": []

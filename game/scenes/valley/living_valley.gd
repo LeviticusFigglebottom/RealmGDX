@@ -2794,8 +2794,8 @@ func site_dungeon_trap_tick() -> String:
 ## The interact prompt in a site level ("" when nothing is in reach: the key is then the way out).
 func site_dungeon_prompt() -> String:
 	var slot := site_dungeon_slot_here()
-	if slot < 0:
-		return ""
+	if slot < 0:                    # cloud DB: the barrow is no roster site; what is in reach there is DbBarrow's
+		return world.barrow.words_at(player_actor.global_position) if _in_dungeon and world != null and world.barrow != null and player_actor != null else ""
 	if world.site_dungeons.at_mouth(slot, player_actor.global_position):
 		return ""                   # the key is the way out there (dungeon_prompt has its words)
 	return world.site_dungeons.use_prompt(slot, world.site_dungeons.nearest_use(slot, player_actor.global_position))
@@ -2806,7 +2806,7 @@ func site_dungeon_prompt() -> String:
 func site_dungeon_interact() -> bool:
 	var slot := site_dungeon_slot_here()
 	if slot < 0:
-		return false
+		return world.barrow != null and world.barrow.interact(self, player_actor.global_position, local_slot)   # cloud DB
 	var sd: ValleySiteDungeons = world.site_dungeons
 	var pos := player_actor.global_position
 	if sd.at_mouth(slot, pos):
