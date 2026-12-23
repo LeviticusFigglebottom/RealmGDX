@@ -32,7 +32,7 @@ def sources(d: dict) -> dict:
 def ruler_of(d: dict) -> tuple:
     pr = d["probe"].get("arrival", {})
     town = pr.get("town", {})
-    rid = town.get("realm", town.get("faction", town.get("faction_id", 0)))
+    rid = town.get("owner", 0)
     for r in pr.get("realms", []):
         if r.get("id") == rid:
             return r, pr, town
@@ -48,19 +48,27 @@ def main() -> int:
     ds = [json.load(open(p, encoding="utf-8")) for p in a.runs]
     names = [label(d) for d in ds]
     o = ["# Worlds compared", ""]
-    keys = ["name", "government", "ruler", "ruler_name", "law", "capital", "settlements", "population"]
+    keys = ["name", "government", "leader_name", "law", "capital", "settlements", "population"]
     o += ["## The realm (code)", "", "| | " + " | ".join(names) + " |", "|---" * (len(ds) + 1) + "|"]
     rr = [ruler_of(d) for d in ds]
-    seenk = [k for k in keys if any(k in r[0] for r in rr)] + sorted({k for r in rr for k, v in r[0].items() if not isinstance(v, (dict, list)) and k not in keys})
+    seenk = [k for k in keys if any(k in r[0] for r in rr)] + ["cohesion", "legitimacy", "treasury", "army", "founded_year"]
     for k in seenk:
         o.append(f"| {k} | " + " | ".join(str(r[0].get(k, ""))[:40] for r in rr) + " |")
     for k in ("date", "town_shown", "climate", "n_settlements", "overrides"):
         o.append(f"| {k} | " + " | ".join(str(r[1].get(k, ""))[:80] for r in rr) + " |")
-    o.append("| realms | " + " | ".join(str(len(r[1].get("realms", []))) for r in rr) + " |")
+    for k in ("population", "food_security", "prosperity", "unrest", "garrison", "walls", "caravans", "besieged"):
+        o.append(f"| town {k} | " + " | ".join(str(r[2].get(k, ""))[:6] for r in rr) + " |")
+    o.append("| situations open here | " + " | ".join(", ".join(str(x.get("kind_name", x.get("kind", ""))) for x in r[1].get("situations", []))[:80] for r in rr) + " |")
+    o.append("| realms alive (towns each) | " + " | ".join(", ".join(str(x["settlements"]) for x in r[1].get("realms", []) if x.get("alive")) for r in rr) + " |")
+    o.append("| other governments | " + " | ".join(", ".join(sorted({x["government"] for x in r[1].get("realms", []) if x.get("alive")})) for r in rr) + " |")
+    o.append("| realms at war | " + " | ".join(str(sum(1 for x in r[1].get("realms", []) if x.get("alive") and x.get("at_war_with"))) for r in rr) + " |")
+    o.append("| realms ever | " + " | ".join(str(len(r[1].get("realms", []))) for r in rr) + " |")
     o += ["", "## Prices in the town (code)", "", "| good | " + " | ".join(names) + " |", "|---" * (len(ds) + 1) + "|"]
     ps = []
     for r in rr:
         p = r[1].get("prices", {})
+        if isinstance(p, dict) and "goods" in p:      # as a share of the good's own fair price
+            p = {g["theme_id"]: f"{g['price'] / g['base']:.2f} {g['band']}" for g in p["goods"]}
         if isinstance(p, list):
             p = {str(x.get("good", x.get("name"))): x.get("price", x) for x in p if isinstance(x, dict)}
         ps.append({k: (v.get("price", v) if isinstance(v, dict) else v) for k, v in p.items()})
