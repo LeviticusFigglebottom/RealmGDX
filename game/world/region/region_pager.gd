@@ -1587,7 +1587,7 @@ func _flora(b: Block, gen: VoxelOverworld, root: Node3D, ups: Array) -> void:
 			var bl: Array = overworld.bank.boxes_for(vname)
 			var qs := xf.basis.x.length() if fine else sc
 			for k in bl.size():
-				(boxes[tk] as Array).append(["%s|%d|%.2f" % [vname, k, qs], (bl[k][1] as Vector3) * qs, Transform3D(rot, xf * (bl[k][0] as Vector3)), VoxelOverworld.Bank.lets_through(bl[k])])
+				(boxes[tk] as Array).append(["%s|%d|%.2f" % [vname, k, qs], (bl[k][1] as Vector3) * qs, Transform3D(rot * VoxelOverworld.Bank.lie_of(bl[k]), xf * (bl[k][0] as Vector3)), VoxelOverworld.Bank.lets_through(bl[k])])
 		if not visuals or (fine and not is_tree):
 			continue
 		if not is_tree:
