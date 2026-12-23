@@ -1,4 +1,4 @@
-# Result 1223_113102_dungeons (part, 2 to come, 18:12 UTC, by GT8)
+# Result 1223_113102_dungeons (final, 18:15 UTC, by GT8)
 - branch: claude/prod-content@9d3e7139; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -19,6 +19,8 @@
 | content_12seeds | 1 | 224 | 0 | 0 |
 | data_tools | 1 | 1254 | 0 | 0 |
 | entrance_0 | 0 | 1371 | 0 | 0 |
+| entrance_1 | 0 | 1354 | 0 | 0 |
+| entrance_2 | 0 | 1276 | 0 | 0 |
 | kept | 0 | 666 | 0 | 0 |
 | kept_plant_ignore | 1 | 613 | 0 | 0 |
 | kept_plant_wide | 1 | 568 | 0 | 0 |
@@ -228,6 +230,30 @@ SUMMARY: 9 passed, 0 failed (83708 ms)
 SUMMARY: 9 passed, 0 failed (129232 ms)
 SUMMARY: 9 passed, 0 failed (112495 ms)
 SUMMARY: 9 passed, 0 failed (125090 ms)
+```
+
+**entrance_1** (rc=0, 1354 s)
+```
+SUMMARY: 9 passed, 0 failed (165957 ms)
+SUMMARY: 9 passed, 0 failed (122092 ms)
+SUMMARY: 9 passed, 0 failed (146441 ms)
+SUMMARY: 9 passed, 0 failed (89194 ms)
+SUMMARY: 9 passed, 0 failed (75120 ms)
+SUMMARY: 9 passed, 0 failed (153872 ms)
+SUMMARY: 9 passed, 0 failed (85805 ms)
+SUMMARY: 9 passed, 0 failed (126850 ms)
+SUMMARY: 9 passed, 0 failed (99226 ms)
+```
+
+**entrance_2** (rc=0, 1276 s)
+```
+SUMMARY: 9 passed, 0 failed (103636 ms)
+SUMMARY: 9 passed, 0 failed (89506 ms)
+SUMMARY: 9 passed, 0 failed (123620 ms)
+SUMMARY: 9 passed, 0 failed (90940 ms)
+SUMMARY: 9 passed, 0 failed (195366 ms)
+SUMMARY: 9 passed, 0 failed (365925 ms)
+SUMMARY: 9 passed, 0 failed (87890 ms)
 ```
 
 **kept** (rc=0, 666 s)
