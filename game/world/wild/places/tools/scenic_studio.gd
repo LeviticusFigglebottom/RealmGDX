@@ -58,7 +58,7 @@ func _run() -> void:
 	Forms.warm()
 	var only := String(a.get("only", "")).split(",", false)
 	var spec: Variant = JSON.parse_string(String(a.get("spec", "{}")).replace("'", "\""))        # the dark places' forms: only=told_stone spec={'scene':'battle','stage':0}
-	for id: String in Forms.forms() + Dark.DARK.keys():
+	for id: String in Forms.forms().keys() + Dark.DARK.keys():
 		if not only.is_empty() and not only.has(id):
 			continue
 		var t0 := Time.get_ticks_usec()
