@@ -81,6 +81,7 @@ func _page(tag: String) -> Array:
 
 
 func _close() -> void:
+	d.v = null
 	d.launcher.queue_free()
 	await d.frames(4)
 
@@ -147,24 +148,30 @@ func _go() -> void:
 	var off := await _page("preset1")
 	u.check(off == six, "S7: with the pack off nobody new begins in it", off)
 	await _close()
-	for turn: String in ["S7: the pack is off", "S7: saved and opened again without it"]:
-		_forget_rules()
-		d.launcher = Drive.FD.make_launcher(self, OS.get_user_data_dir().path_join("camp_drive"), "preset1")
-		d.seen.clear()
-		back = await d.continue_journey()
-		u.check(back, "%s: Continue opens the journey" % turn)
-		if not back:
-			break
-		_has_rules(turn, doc)
+	_forget_rules()
+	d.launcher = Drive.FD.make_launcher(self, OS.get_user_data_dir().path_join("camp_drive"), "preset1")
+	d.seen.clear()
+	back = await d.continue_journey()
+	u.check(back, "S7: the pack is off: Continue opens the journey")
+	if back:
+		_has_rules("S7: the pack is off: the journey", doc)
 		await d.until(func() -> bool: return _said_off() != "", 10.0)
-		u.check(_said_off().contains(String(doc.label)), "%s: %s" % [turn, _said_off()])
-		u.check(FileAccess.file_exists(DataRoot.preset_path(PRESET)), "%s: a trip that builds the world anew finds its preset" % turn)
+		u.check(_said_off().contains(String(doc.label)) and _said_off().contains("goes on"), "S7: %s" % _said_off())
+		u.check(FileAccess.file_exists(DataRoot.preset_path(PRESET)), "S7: a trip that builds the world anew finds its preset")
 		await d.shut()
 		await d.tap(KEY_F5)
 		await d.frames(30)
-		d.launcher.return_to_menu()
-		await d.frames(4)
-		await _close()
+		d.v.session.pack_preset = {}
+		d.v.session.game_session.config_overrides = {}
+		PackPresets._kept_paths.clear()
+		_forget_rules()
+		await d.tap(KEY_F9)
+		await d.until(func() -> bool: return not d.v.session.pack_preset.is_empty(), 90.0)
+		await d.frames(20)
+		_has_rules("S7: saved without the pack and opened again (F5, F9)", doc)
+	d.launcher.return_to_menu()
+	await d.frames(4)
+	await _close()
 
 	# S4
 	_put("t_meddler/pack.json", JSON.stringify({"format": "realm-pack/1", "id": "t_meddler", "name": "Meddler", "version": "1.0.0"}))
@@ -200,7 +207,7 @@ func _go() -> void:
 	u.check(pressed and menu.schema_config.active_preset_id == PRESET, "S5: and the right one can still be chosen")
 	await _close()
 	_next_start([])
-	print("%d key presses" % d.keys)
+	print("%d key presses; %.0f MB held" % [d.keys, OS.get_static_memory_usage() / 1048576.0])
 	quit(u.finish())
 
 

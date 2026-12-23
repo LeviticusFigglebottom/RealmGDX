@@ -203,10 +203,11 @@ func _go() -> void:
 	await d.frames(10)
 	d.look()
 	await d.shut()
-	await d.tap(KEY_H)
+	await d.tap(KEY_F1)
 	await d.frames(6)
 	d.look()
-	await d.shut()
+	u.check(v.hud.is_help_visible(), "C7: F1 shows the keys")
+	await d.tap(KEY_F1)
 	u.check(not v._is_any_modal_open(), "C7: every page shuts with Esc")
 	var gate := v.get_node(ThemeKeyGate.NODE_NAME) as ThemeKeyGate
 	var stops := gate.stopped.size()

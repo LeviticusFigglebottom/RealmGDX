@@ -59,8 +59,11 @@ func _reads(site: String, id: String) -> String:
 
 
 func _evening() -> void:
-	if not ValleyOrientation.may_sleep(d.v):
-		await _do("P2", "sitting until dusk", HEARTH, ["dusk"])
+	await d.go_to(HEARTH)
+	await d.open_here()
+	if d.choice_ids().has("dusk"):          # read off the open card: dusk may fall while he walks there
+		u.check(await d.pick("dusk"), "P2: sitting until dusk", d.choice_ids())
+	await d.shut()
 
 
 func _arrest_card(sec: float) -> bool:
@@ -84,16 +87,18 @@ func _coin_words(drawn: Dictionary) -> Dictionary:
 
 ## Every page a player can open here, by its key, read and shut again.
 func _pages() -> void:
-	for k: Key in [KEY_J, KEY_I, KEY_H, KEY_ESCAPE]:
+	for k: Key in [KEY_J, KEY_I, KEY_F1, KEY_ESCAPE]:
 		await d.tap(k)
 		await d.frames(10)
-		u.check(d.v._is_any_modal_open(), "P6: a page opens with %s" % OS.get_keycode_string(k))
+		u.check(d.v.hud.is_help_visible() if k == KEY_F1 else d.v._is_any_modal_open(), "P6: a page opens with %s" % OS.get_keycode_string(k))
 		d.look()
 		if k == KEY_ESCAPE and await d.press_named(d.v.pause_menu, "SettingsMenuButton"):
 			await d.frames(10)
 			d.look()
+		if k == KEY_F1:
+			await d.tap(k)
 		await d.shut()
-	u.check(not d.v._is_any_modal_open(), "P6: and every one shuts")
+	u.check(not d.v.hud.is_help_visible() and not d.v._is_any_modal_open(), "P6: and every one shuts")
 
 
 func _go() -> void:
