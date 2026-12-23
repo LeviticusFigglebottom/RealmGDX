@@ -177,5 +177,6 @@ there, so its value stays out of the save's rule table, which the core checks ag
 
 ### To photograph (`REALM_REGION=1`)
 
-A Heathkin town (`test_pack_country_e2e` prints its name and place: seed 5, `world.generator` v2, `culture.enabled` heathkin alone,
-`biomes.weights` ember_heath 6), and the heath it prints, by day.
+Seed 5, `world.generator` v2, `culture.enabled` heathkin alone, `biomes.weights` ember_heath 6: Ithomund at (-540, 260), a grain
+town of the Heathkin on the heath itself (61 buildings); Uliamund at (140, -560) and Asharmere at (340, 560); the open heath
+round the point `test_pack_country_e2e` prints. By day, for the heather and the gorse.
