@@ -1913,6 +1913,29 @@ league for him: the same event with payload[1] = 0. Refusal: `DR_NO_PARTNER`. **
 its own (`faction_decide`, `played`). A realm behind in the score of a war with a player's draws no peace either: its terms are the ruler's to take. **A war another ruler declares on it** (`war_brought`) stands as that ruler's `declare_war` directive on its capital, so the rules of
 a decree war hold for both sides, and `war_answer` also brings the player's own league. No format change: directives, treaties and events as before.
 
+**Envoys in peace** (cloud U; a1 = a town of the realm they ride to; the crown's alone; applied at once; `players.cpp` `envoy_check`): `envoy_gift 16` moves a twentieth of the treasury (60 to 500 coin) and warms that ruler by 120, once in 30 days
+for each realm (`active`); `envoy_pact 17` binds both by a treaty of kind `TK_PACT 3` when that ruler thinks at least +100 of this one, +250 when his realm outweighs it by `politics.war_answer_fear` (19 `cold`), nothing binds them yet and they are at peace; `break_pact 18` ends it:
+that ruler thinks 300 the worse of him and no better than -100, every other ruler 60, legitimacy falls by 0.03. A pact counts for `pacted` (no war between the two). When a friend is attacked (he did not declare the war) `war_calls` calls the
+player as a league does; `leave_league` or three days' silence ends the pact (event payload[1] of 2 or 3). When the player is attacked, his friends with a free hand march in his host with his league (`defenders_of`).
+A league called with a friend in it replaces the pact.
+**Embassies at a player's court** (`court_initiative`, monthly, only for a realm a player rules, at peace, `politics.model` living, `politics.court_initiative` > 0; a counter draw on `POL_Diplomacy` at keys of its own):
+`AllianceCall` `subkind` 4 (a pact offered) or 5 (a tribute asked; payload the coin), actors the realm that sends, the player's, its ruler. Open for five days (`embassies`) until `envoy_pact`, `pay_demand 19`,
+`send_home 20` or the daily lapse (`send_home` with the player's silence). A tribute sent home costs 100 of that ruler's opinion and, by a draw keyed on the embassy (a half, by Bold and Kind), brings his war.
+
+**Fame travels** (cloud U; SPEC_LEDGER G052). A player's deed is judged at once in the town where it was done. The province's notables (standing 2) and the realm's court (standing 3) hear of it on the day word reaches
+their town: a day for every 15 km begun (`news_days`, at most 40), and think of him then. The words under way are `World::news` (chunk `NEWS`, optional: absent while empty, so worlds without a player and older saves are
+unchanged). `news_day` runs daily, serial, without a draw.
+
+**What the history remembers** (cloud U; SPEC_LEDGER S02, S03, S04, S06; `politics.model` living only, so the goldens keep their meaning):
+- `EK_SIEGE_LAID` (105): place the town, actors {the besieging realm, the town's realm, the host}, cause the war, payload {men, tier}. The first host before a town keeps the siege; a second one helps it on.
+  `EK_SIEGE_LIFTED` (106): actors {the town's realm, the besieger, the host}, cause the laying, payload {days}, `subkind` `SiegeEnd` (`marched off 0, host gone 1, peace 2, driven off 3`). A town taken is `SettlementCaptured` alone.
+  A daily pass (`sieges_day`) lifts the siege of a host that has gone. Both are witnessed: they frighten or gladden the town, and are talked of.
+- `EK_WAR_DECLARED` without a cause of its own names one (`war_grievance`): the last town taken or sacked, rising, claim, league, siege, battle or peace between the two within 30 years, else hunger in the attacker's
+  realm within a year, else its new ruler within five. No draw; it does not change who declares war.
+- `OP_STRIKE`: the leader of a plot of 60 days and two people strikes for the seat (6 % a month by Bold and Ambitious) at `plot_odds`' strike, the odds a player has. Won: a coup (`Succession` `subkind` coup, without
+  `EF_PLAYER` when no player is in it); lost: the plot is revealed and judged. A plot with a player in it waits for the player. A player put down this way keeps his life and his place in the town, not the crown.
+- Nobles and officials without a governor's office may plot too where the seat is elected or the realm is one town, and there ambition counts for more. A plot with no land outside the capital no longer calls a rising that nobody follows.
+
 ### 20.9 Live politics cadence (staged, 2026-12-18)
 
 At the live time scale (1 game day ≈ 30 real minutes) the monthly faction/injector pass (P7) runs once every ~15 real
@@ -2105,7 +2128,47 @@ realm_id, claimant_id)` -> {ok, reason, reason_code}, `seat_rejections(since_ind
 `{"do": "seat", "on": <role>}` (`game/world/stories/valley_stories.gd`) asks it. Tests: `chronicle/tests/claim.sh`
 (29 checks), `game/tests/stories/test_story_claim.gd`.
 
-### 20.14 The players' own sky on the roads (staged, 2026-12-23, cloud WE)
+### 20.14 Lairs that live, and the guard against a standstill (2026-12-23)
+
+`chronicle/src/lairs.cpp`. Under `economy.model=living` only: a classic world and a save from before it have no lair rows, draw nothing and keep their hashes.
+
+- **State** is the existing SITE row, kind `lair`, no new chunk: `population` = beasts, `threat` = what §20.11's caravans fear, `history` = its last 16 raids, `last_entered_tick` = when it was emptied. The town it hunts round is the one nearest to it (`map.nearest`).
+- **World making** (`WG_Lairs`): dens for 0.3 x `monsters.pressure` of the towns, one a town at most, 300 to 900 m out on dry ground.
+- **Each month** (P5, serial, on day `mix64(id) % 30`; one counter draw per den, stream and tick): it grows (`MON_LairGrowth`, `monsters.lair_growth`); a full one breeds out into an empty den or a new one round the next town (`MON_Migrate`), up to 0.5 x pressure of the towns; it raids (`MON_Raid`), twice as often in winter; the garrison hunts a den that has raided within the year (`MON_Response`, 3 men or more; a quiet one is let be), and one hunt, like the moot's, brings down 1 + men / 16 beasts (`lair_hunt_bag`), so a strong den is thinned and not emptied at a stroke; an empty one is found again after `monsters.recolonize_years` (`MON_Spawn`).
+- **A raid** (`EK_MONSTER_RAID`, actors {town victim, lair agent}, payload {food lost, herd head lost}) takes up to a twentieth of the food in store, a head of an unpenned herd and some safety, is witnessed, and opens a `threat` Situation with the lair as subject 1 when none is open. A strike of such a threat is a raid of that lair.
+- **Cleared** by the garrison (month or moot) or by a player: deed `DEED_CLEAR_LAIR` (`DK_KILL`, subkind `DS_CLEAR_LAIR` 9, place = the town). It answers a threat about beasts (subkind 1), never one about brigands. `EK_SITE_CLEARED`, actor 1 = the lair.
+- **Views:** `get_sites("lair")` lists the living dens with `beasts`; the invented ones of older worlds are left out where dens live, the other sites keep their ids.
+- **Standstill** (`sim.stagnation_guard`, `politics.model=living`): when no border has moved for 50 years (capture, annexation, revolt, fall of a realm, a colony founded or joined) the monthly plague, drought and ore chances are doubled, and one more times for every ten further years, up to four times.
+
+### 20.15 The fates of realms are remembered (2026-12-23)
+
+Under `politics.model=living` only: a classic world and its goldens do not change, nor does the save's shape (the rows are ordinary `INFO`). An older living save opens as it was and remembers what happens from then on.
+
+- **Which.** `EK_SUCCESSION` (by right, a coup, a claim), `EK_REALM_FELL` and `EK_PLAGUE` are *fates*. `World::witness` runs for each when it happens: the notables of the capital and the realm's ruler, heir and office holders learn it at once, at salience 230 (`kFateSalience`, a war's) or the event's own if higher. The weekly rumours (`PPL_Rumour`) carry it on among the people it concerns (`fact_valence` is not 0: those sworn to the realm, or to the conqueror of a fallen one, and those who live at the place; the plague only for the latter).
+- **What they do not do.** Their `fact_subject` is 0, so no opinion moves by them; no draw is made.
+- **Room.** A mind keeps `FACT_CAP` (8) rows and at most `kFateFacts` (2) of them are fates: a third takes the older one's place. In a full mind a fate takes the least salient row like any other memory.
+- **View.** `fates_remembered(world, settlement, max_age)` (`m4_views.h`), bound as `get_fates(settlement_id, max_days)`: newest first, what a living notable of the town, or sworn to the realm that holds it, still has in mind: `what` (`heir | coup | claim | fallen | plague`), `how` the old ruler went (`died | battle | gallows | driven_out`), `realm`, `ruler`, `old_ruler`, `conqueror` with their names, `place`, `here`, `days`, `holders`, `holders_here`, `ruler_is_player`.
+- **In the walked town** (`game/people/town_fates.gd`, `DialogueService.fates_fn`): one in four of the townsfolk brings it up unasked for 90 days, anyone tells it when asked for news for 360, each once to each player (`fate.*` lines, `data/themes/fantasy/dialogue/world.json`). A binary without `get_fates` leaves the talk as it was.
+- **Tests.** `chronicle/tests/fates.sh` (`--plant 1|2`), `game/tests/pr/test_fallen_ruler_told.gd` (`--plant`).
+
+### 20.16 A famine that lasts, and an Empire where one may be (2026-12-23)
+
+- `Settlement.flags` gains `SF_FAMINE_YEAR` (2) and `SF_FAMINE_LONG` (4), set at the turn of the year (`Chronicle::step`, `economy.model=living` only) while `SF_FAMINE` holds; the row's format is the same, a classic world never sets them.
+- In a famine half the craft households a year take to the land (§ demography, `short_hands`) only where the hands on it would grow under two thirds of what the town eats, or where the famine has seen two turns of the year. A passing drought leaves the crafts alone.
+- A first realm with half the towns is an Empire only where `politics.max_realm_share` is 0.5 or more; elsewhere its government is drawn like any other's and it bears `FF_KINGDOM`.
+
+### 20.17 A player's heir plays on (2026-12-23)
+
+`OP_P_SUCCEED` (appended `Op`, a `PlayerCommand`): target = 1 when the parent died of it, 0 when they step down; `a0..a2` = the heir's name, UTF-8, 24 bytes at most, low byte first. No draw beyond `spawn_person`'s own; a world
+without it is unchanged (goldens).
+
+- The slot's person keeps its id and is the heir: twenty years old, unwed, child of the parent. The seat, the decrees in force, the treasury and what people think of the house stay with the id.
+- The parent gets a new Person record with their name, birth, sex, spouse, parents and traits; dead when they died of it.
+- A crown handed on is an `EK_SUCCESSION`, subkind `SH_RIGHT`, actors {realm, heir, parent}, cause: the realm's last succession, `EF_PLAYER`, witnessed.
+- `HEIR` (staged optional contract chunk, v1, between `NEWS` and `SCHD`): {person, parent, since, was, name[3]}, absent while empty. `theme::person_name_at(id, tick)` reads it: an event is told with the name of its day.
+- Binding: `submit_succeed(actor_id, slot, name, died, client_seq)`; `ValleyFamily.hand_on` sends it. Tests: `chronicle/tests/succeed.sh`, `game/world/realm/tests/test_ruler_save.gd` RS9 to RS11.
+
+### 20.18 The players' own sky on the roads (staged, 2026-12-23, cloud WE)
 
 The host plays the weather the player sees (`WeatherClimateSim`); until told, the Chronicle rolled another one for the
 caravans (§20.11). `OP_ROAD_WEATHER` (appended `Op`; host/system input only, slot 255, a player's own command is ignored)

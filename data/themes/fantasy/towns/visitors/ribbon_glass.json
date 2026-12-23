@@ -1,0 +1,290 @@
+{
+ "id": "ribbon_glass",
+ "doc": "Ribbons on a pole, mirrors on a string, and every child in the village standing much too close.",
+ "types": [],
+ "frontage": false,
+ "tier_min": "village",
+ "rarity": 0.0,
+ "needs": {},
+ "why": "There is no glass made in {town}, and there are faces in it.",
+ "stand": [
+  "table",
+  "crate",
+  "basket_goods",
+  "banner_blue"
+ ],
+ "words": {
+  "noun": "ribbon pole",
+  "verb": "Look through",
+  "names": [
+   "{owner}'s Looking-Glasses",
+   "The Ribbon Pole",
+   "{owner}, Bright Things"
+  ],
+  "greet": [
+   "\"Go on, look. Nobody ever saw the back of their own head for nothing before.\"",
+   "\"Red for courting, blue for travelling, green for when you have not decided.\"",
+   "\"Mind the string. If one goes they all go, and that is a great deal of bad luck.\""
+  ],
+  "crisis": {
+   "famine": "\"I'll take an egg. I'll take half an egg.\"",
+   "war": "\"Black ribbon. I never bring enough black ribbon.\""
+  }
+ },
+ "staff": [
+  {
+   "role": "ribbon seller",
+   "shift": "day",
+   "n": 1
+  }
+ ],
+ "hours": {
+  "open": 7,
+  "close": 17
+ },
+ "stock": [
+  {
+   "id": "silk_ribbon",
+   "words": "an ell of silk ribbon",
+   "price": 5,
+   "qty": [
+    4,
+    12
+   ],
+   "use": {
+    "buff": {
+     "id": "ribboned",
+     "label": "A silk ribbon at your collar",
+     "hours": 48
+    }
+   }
+  },
+  {
+   "id": "pocket_mirror",
+   "words": "a pocket mirror in a tin case",
+   "price": 12,
+   "qty": [
+    2,
+    5
+   ],
+   "use": {
+    "keep": "pocket_mirror"
+   }
+  },
+  {
+   "id": "glass_marble",
+   "words": "a glass marble with a storm in it",
+   "price": 3,
+   "qty": [
+    5,
+    14
+   ],
+   "use": {
+    "keep": "storm_marble"
+   }
+  },
+  {
+   "id": "scented_card",
+   "words": "a card soaked in rose water",
+   "price": 4,
+   "qty": [
+    3,
+    9
+   ],
+   "use": {
+    "buff": {
+     "id": "perfumed",
+     "label": "Rose water",
+     "hours": 10
+    }
+   }
+  }
+ ],
+ "buys": [],
+ "buy_bp": 9000,
+ "till": [
+  35,
+  75,
+  130,
+  210
+ ],
+ "acts": [
+  {
+   "id": "three_mirrors",
+   "minutes": 10,
+   "label": "Find the coin in three mirrors (2 copper)",
+   "hint": "It is under one of them. The mirrors do not agree which.",
+   "once_per_day": true,
+   "chance": {
+    "p": 0.36,
+    "friend_bp": 20,
+    "win": [
+     {
+      "coin": 6
+     },
+     {
+      "fame": 1
+     }
+    ],
+    "lose": [],
+    "win_text": "You look at the hand and not at the glass. \"Oh, you are no fun at all,\" and the coin is yours.",
+    "lose_text": "Every mirror shows it. It is under none of them. It is behind your ear."
+   },
+   "cost": 2
+  },
+  {
+   "id": "hold_the_pole",
+   "minutes": 30,
+   "label": "Hold the ribbon pole while the seller eats",
+   "hint": "Twenty ribbons, one wind, and all the children.",
+   "once_per_day": true,
+   "chance": {
+    "p": 0.6,
+    "friend_bp": 20,
+    "win": [
+     {
+      "coin": 4
+     },
+     {
+      "friend": 3
+     },
+     {
+      "tire": 15.0
+     }
+    ],
+    "lose": [
+     {
+      "friend": 1
+     },
+     {
+      "tire": 15.0
+     }
+    ],
+    "win_text": "Not one is lost. You are paid, and there is a bow on your sleeve that you do not remember.",
+    "lose_text": "The blue one is last seen above the chimneys, and three children after it."
+   }
+  }
+ ],
+ "thief": {
+  "id": "slip_marble",
+  "label": "Let a marble roll into your boot",
+  "hint": "They roll about anyway.",
+  "chance": {
+   "p": 0.4,
+   "friend_bp": 0,
+   "busy_bp": 1500,
+   "win": [
+    {
+     "keep": "storm_marble"
+    }
+   ],
+   "lose": [
+    {
+     "friend": -50
+    },
+    {
+     "law": "Theft"
+    },
+    {
+     "fame": -3
+    }
+   ],
+   "win_text": "It clicks when you walk. You walk softly.",
+   "lose_text": "It clicks when you walk. The seller listens to you go, and calls."
+  }
+ },
+ "lord": {
+  "id": "stall_fee",
+  "label": "Ask for the lord's stall fee",
+  "hint": "A market pays for its ground.",
+  "minutes": 10,
+  "effects": [
+   {
+    "till_take": 0.15
+   },
+   {
+    "friend": -10
+   },
+   {
+    "standing": "Threaten"
+   }
+  ],
+  "text": "It is paid in small bright coins, each one breathed on and rubbed first.",
+  "rank_min": 3,
+  "once_per_day": true
+ },
+ "friend": {
+  "id": "true_glass",
+  "label": "Ask for a look in the true glass",
+  "hint": "It is wrapped in a stocking, and it is not for sale.",
+  "minutes": 20,
+  "effects": [
+   {
+    "buff": {
+     "id": "inspired",
+     "label": "You saw yourself as others do",
+     "hours": 24
+    }
+   }
+  ],
+  "text": "It is only a glass. But you stand a little straighter afterwards.",
+  "min_friend": 50,
+  "once_per_day": true
+ },
+ "wealth": [
+  {
+   "price_bp": 9500,
+   "stock_bp": 8000
+  },
+  {
+   "price_bp": 10000,
+   "stock_bp": 10000
+  },
+  {
+   "price_bp": 11500,
+   "stock_bp": 11500,
+   "add": [
+    {
+     "id": "moon_glass",
+     "words": "a looking-glass with a silver back",
+     "price": 45,
+     "qty": [
+      1,
+      1
+     ],
+     "use": {
+      "keep": "moon_glass"
+     }
+    }
+   ]
+  },
+  {
+   "price_bp": 13000,
+   "stock_bp": 12500,
+   "add": [
+    {
+     "id": "moon_glass",
+     "words": "a looking-glass with a silver back",
+     "price": 45,
+     "qty": [
+      1,
+      1
+     ],
+     "use": {
+      "keep": "moon_glass"
+     }
+    }
+   ]
+  }
+ ],
+ "culture": {},
+ "crisis": {
+  "famine": {
+   "price_bp": 12500
+  },
+  "war": {
+   "price_bp": 12500,
+   "stock_bp": 7000
+  }
+ }
+}

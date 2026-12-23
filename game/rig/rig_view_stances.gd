@@ -291,25 +291,26 @@ const OFF := {
 
 ## Shields, seen almost flat from behind: the board's right end near the middle of the view, its left and bottom outside.
 ## Raised, a strapped board is a wall across the lower left whose rim falls away to the right, so that a foe two metres off is
-## read down to his belt (test_viewmodel_coverage "foe"; it hid everything below his helmet).
+## read down to his belt (test_viewmodel_coverage "foe"; it hid everything below his helmet). Relaxed, it hangs at his side:
+## no more than its rim comes into the picture.
 const SHIELDS := {
 	&"heater_shield": {
 		ready = {centre = [0.16, 1.43, 0.42], roll = 4.0, pitch = -8.0, yaw = 6.0},
-		relaxed = {centre = [0.13, 1.53, 0.42], roll = 5.0, pitch = -8.0, yaw = 8.0},
+		relaxed = {centre = [0.13, 1.70, 0.42], roll = 5.0, pitch = -8.0, yaw = 8.0},
 		block = {centre = [0.31, 1.60, 0.34], roll = 7.0, pitch = -4.0, yaw = 3.0},
 		swing = {centre = [0.11, 1.52, 0.42], roll = 8.0, pitch = -8.0, yaw = 10.0},
 		lowered = {centre = [0.18, 1.68, 0.40], roll = 8.0, pitch = -8.0, yaw = 10.0},
 	},
 	&"kite_shield": {
 		ready = {centre = [0.12, 1.56, 0.45], roll = 4.0, pitch = -8.0, yaw = 6.0},
-		relaxed = {centre = [0.10, 1.68, 0.45], roll = 5.0, pitch = -8.0, yaw = 8.0},
+		relaxed = {centre = [0.10, 1.85, 0.45], roll = 5.0, pitch = -8.0, yaw = 8.0},
 		block = {centre = [0.28, 1.84, 0.36], roll = 7.0, pitch = -4.0, yaw = 3.0},
 		swing = {centre = [0.07, 1.63, 0.44], roll = 8.0, pitch = -8.0, yaw = 10.0},
 		lowered = {centre = [0.10, 1.70, 0.42], roll = 8.0, pitch = -8.0, yaw = 10.0},
 	},
 	&"buckler": {
 		ready = {centre = [0.16, 0.97, 0.50], roll = 0.0, pitch = -8.0, yaw = 12.0},
-		relaxed = {centre = [0.13, 1.10, 0.50], roll = 0.0, pitch = -10.0, yaw = 14.0},
+		relaxed = {centre = [0.13, 1.24, 0.50], roll = 0.0, pitch = -10.0, yaw = 14.0},
 		block = {centre = [0.24, 0.86, 0.44], roll = 0.0, pitch = -4.0, yaw = 4.0},
 		swing = {centre = [0.11, 0.93, 0.46], roll = 0.0, pitch = -8.0, yaw = 12.0},
 		lowered = {centre = [0.14, 1.16, 0.46], roll = 0.0, pitch = -10.0, yaw = 14.0},
@@ -318,28 +319,28 @@ const SHIELDS := {
 	# the foe's head (the tower shield went by the kite's rows and hid all but his helmet).
 	&"round_shield": {
 		ready = {centre = [0.13, 1.40, 0.42], roll = 4.0, pitch = -8.0, yaw = 6.0},
-		relaxed = {centre = [0.11, 1.50, 0.42], roll = 5.0, pitch = -8.0, yaw = 8.0},
+		relaxed = {centre = [0.11, 1.67, 0.42], roll = 5.0, pitch = -8.0, yaw = 8.0},
 		block = {centre = [0.18, 1.46, 0.36], roll = 14.0, pitch = -4.0, yaw = 3.0},
 		swing = {centre = [0.09, 1.50, 0.42], roll = 8.0, pitch = -8.0, yaw = 10.0},
 		lowered = {centre = [0.14, 1.64, 0.40], roll = 8.0, pitch = -8.0, yaw = 10.0},
 	},
 	&"tower_shield": {
 		ready = {centre = [0.08, 1.88, 0.45], roll = 4.0, pitch = -8.0, yaw = 6.0},
-		relaxed = {centre = [0.07, 1.98, 0.45], roll = 5.0, pitch = -8.0, yaw = 8.0},
+		relaxed = {centre = [0.07, 2.15, 0.45], roll = 5.0, pitch = -8.0, yaw = 8.0},
 		block = {centre = [0.12, 1.98, 0.36], roll = 12.0, pitch = -4.0, yaw = 3.0},
 		swing = {centre = [0.04, 1.96, 0.44], roll = 8.0, pitch = -8.0, yaw = 10.0},
 		lowered = {centre = [0.07, 2.02, 0.42], roll = 8.0, pitch = -8.0, yaw = 10.0},
 	},
 	&"barrel_lid": {
 		ready = {centre = [0.15, 1.20, 0.44], roll = 4.0, pitch = -8.0, yaw = 6.0},
-		relaxed = {centre = [0.12, 1.32, 0.44], roll = 5.0, pitch = -8.0, yaw = 8.0},
+		relaxed = {centre = [0.12, 1.48, 0.44], roll = 5.0, pitch = -8.0, yaw = 8.0},
 		block = {centre = [0.24, 1.22, 0.38], roll = 10.0, pitch = -4.0, yaw = 3.0},
 		swing = {centre = [0.10, 1.28, 0.44], roll = 8.0, pitch = -8.0, yaw = 10.0},
 		lowered = {centre = [0.14, 1.44, 0.42], roll = 8.0, pitch = -8.0, yaw = 10.0},
 	},
 	&"plank_door": {
 		ready = {centre = [0.07, 2.02, 0.45], roll = 4.0, pitch = -8.0, yaw = 6.0},
-		relaxed = {centre = [0.06, 2.12, 0.45], roll = 5.0, pitch = -8.0, yaw = 8.0},
+		relaxed = {centre = [0.06, 2.29, 0.45], roll = 5.0, pitch = -8.0, yaw = 8.0},
 		block = {centre = [0.10, 2.18, 0.36], roll = 12.0, pitch = -4.0, yaw = 3.0},
 		swing = {centre = [0.03, 2.10, 0.44], roll = 8.0, pitch = -8.0, yaw = 10.0},
 		lowered = {centre = [0.06, 2.16, 0.42], roll = 8.0, pitch = -8.0, yaw = 10.0},

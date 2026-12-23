@@ -17,7 +17,7 @@
     },
     "smithing_2a": {
       "name": "Charcoal Thrift",
-      "doc": "A piece at the forge takes one sack of charcoal (timber) less, never less than one."
+      "doc": "At the forge you can break up a weapon you have no use for and keep its iron. And a piece takes one sack of charcoal (timber) less, never less than one."
     },
     "smithing_2b": {
       "name": "Smith's Word",
@@ -87,5 +87,10 @@
       "name": "Famous Smith",
       "doc": "The buyer pays more and takes one more piece a day."
     }
+  },
+  "lines": {
+    "act.smithing.melt": "Break up your {piece} for its iron",
+    "act.smithing.melt.hint": "The poorest you carry and do not hold. A sack of charcoal, and it is a bar again.",
+    "act.smithing.melt.done": "Your {piece} goes into the fire. You draw out a bar of iron."
   }
 }

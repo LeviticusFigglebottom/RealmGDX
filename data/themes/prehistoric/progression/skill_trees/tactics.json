@@ -18,6 +18,10 @@
     },
     "tactics_9b": {
       "name": "Healers' Sledge"
+    },
+    "tactics_2b": {
+      "name": "Voice of the Line",
+      "doc": "In a battle everyone on your side obeys you: your Hold key stands them where they are, your Charge key sends them in at once."
     }
   }
 }

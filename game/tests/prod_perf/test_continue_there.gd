@@ -1,6 +1,7 @@
 extends SceneTree
 ## A journey to another village, the title, and Continue: he wakes in the village he went to. Through the real launcher, menu,
-## map button and Continue plaque. Country off.
+## map button and Continue plaque. Country off, where the roads are shut to players: the developer's switch (rebuild_trips)
+## opens them for this test.
 ##   godot --headless --path game --script res://tests/prod_perf/test_continue_there.gd -- --saves-root=<empty dir> --prefs-dir=<empty dir>
 
 var _failed := 0
@@ -49,14 +50,16 @@ func _run() -> void:
 	var home := lv._hamlet_idx
 	var to := (home + 1) % lv.session.valley_map.hamlets.size()
 	var sid := int(lv.session.valley_map.hamlets[to]["settlement_id"])
+	ValleyRoadTravel.of(lv).rebuild_trips = true
 	lv.hud_orchestrator.screens_host.open_screen(&"map")
 	await _seconds(0.5)
 	var map: MapScreen = lv.hud_orchestrator.screens_host.map_screen
+	map.set_sites(lv._build_orchestrator_sites())          # the roads are open now
 	map.select_site(sid)
 	await _seconds(0.2)
 	(map.find_child("TravelHereButton", true, false) as Button).pressed.emit()
 	await _seconds(2.0)
-	_ok("the map's button takes him to the next village", lv._hamlet_idx == to, String(lv.session.valley_map.hamlets[to]["name"]))
+	_ok("the map's button takes him to the next village", lv._hamlet_idx == to, "%s: %s" % [lv.session.valley_map.hamlets[to]["name"], ValleyRoadTravel.of(lv).last_outcome.get("error", "")])
 	var stood := lv.player_actor.global_position
 	_launcher.call("return_to_menu")
 	await _seconds(1.5)

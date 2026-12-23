@@ -228,6 +228,8 @@ var crown_id := CrownPicker.GREAT
 var _crowns: Dictionary = {}
 var _crowns_key := ""
 var _crowns_asked := 0            # the newest request to count them; an older one that wakes later does nothing
+var _grown_for_war := false       # the grown world's history ran on until there was a war (WarStart)
+var _war_town := 0                # and the town whose serjeant has a company to call out (0: none)
 var _crown_home := 0              # the capital the slot was placed in by its realm (0: the first place on offer)
 var _crown_box: VBoxContainer = null
 ## Where this slot's journey begins (the value `start.place` takes; JourneyPlaces).
@@ -897,6 +899,8 @@ func start_watch_world(initial_years: int = 5) -> Dictionary:
 	)
 	if not bool(res.get("ok", false)):
 		return res
+	_grown_for_war = false
+	_war_town = 0
 	if initial_years > 0:
 		watch_mode.step_years(initial_years)
 	return {
@@ -912,7 +916,7 @@ func start_watch_world(initial_years: int = 5) -> Dictionary:
 func _world_is_another() -> bool:
 	return (not M6WatchMode._is_live_chronicle(watch_mode.ch) or _slot_already_joined_in_watch()
 		or watch_mode.active_preset_id != schema_config.active_preset_id or watch_mode.active_seed != schema_config.active_seed
-		or JourneyKnobsT.watch_world_stale(watch_mode, schema_config))
+		or _grown_for_war != _wants_war() or JourneyKnobsT.watch_world_stale(watch_mode, schema_config))
 
 
 ## Grows the world New Journey asks for, once: the same world is kept until the seed, realm or rules change.
@@ -921,7 +925,42 @@ func _grow_world_if_needed() -> Dictionary:
 		return {"ok": true, "error": ""}
 	spawn_picker.reset_slots()
 	_experience_applied = ""
-	return start_watch_world(JourneyKnobsT.prologue_years(schema_config))
+	return _grow_prologue()
+
+
+## The history before the player, then, in a world of frequent wars, on until one has begun (JourneyKnobs.wait_for_war).
+var _war_home := 0                     # the first place on offer in a land at war, when the largest town keeps out of it
+var _opening_near := -1                 # days before a holiday this world's journey begins (-1: as the rule says)
+
+
+func _grow_prologue() -> Dictionary:
+	_opening_near = -1
+	_war_home = 0
+	var years := JourneyKnobsT.prologue_years(schema_config)
+	var res := start_watch_world(years)
+	if not bool(res.get("ok", false)):
+		return res
+	if _wants_war():          # "A Land at War", in any realm: history runs on until there is a war to join, in the town that calls for men
+		_war_town = int(WarStart.seek(watch_mode)["town"])
+		_grown_for_war = true
+		_opening_near = 0
+		return res
+	var war := JourneyKnobsT.wait_for_war(watch_mode.ch, schema_config)
+	_opening_near = int(war["near"]) if int(war["tick"]) > 0 else -1
+	_war_home = int(war["home"]) if not bool(war["own"]) else 0
+	if int(war["tick"]) > 0 and int(war["tick"]) < int(watch_mode.ch.get_tick()):
+		res = start_watch_world(years)                      # his own realm never was: the same world again, up to a day others were
+		if not bool(res.get("ok", false)):
+			return res
+		watch_mode.ch.run_to_tick(int(war["tick"]))
+	res["year"] = int(watch_mode.ch.get_year())
+	res["state_hash"] = String(watch_mode.ch.state_hash())
+	return res
+
+
+## The way to begin promises a war (experiences.json `begins`: "at_war").
+func _wants_war() -> bool:
+	return String(JourneyExperiences.find(experience_id).get("begins", "")) == "at_war"
 
 
 # --- "Rule a Realm": three realms of this world (CrownPicker) ---------------------
@@ -973,7 +1012,7 @@ func _crown_words(key: String, params: Dictionary = {}) -> String:
 ## holds it there any more.
 func _begin_in(sid: int, crown: Dictionary) -> int:
 	if not crown.is_empty():
-		return int(crown["capital"])
+		return int(crown["seat"])
 	return 0 if sid == _crown_home else sid
 
 
@@ -981,7 +1020,7 @@ func _begin_in(sid: int, crown: Dictionary) -> int:
 func _start_roster() -> Array[Dictionary]:
 	var roster := spawn_picker.inspect_settlements(watch_mode.ch)
 	for i in roster.size():
-		if int(roster[i]["id"]) == _crown_home:
+		if int(roster[i]["id"]) == (_crown_home if _crown_home != 0 else (_war_town if _war_town != 0 else _war_home)):
 			roster.push_front(roster.pop_at(i))
 			break
 	return roster
@@ -996,7 +1035,7 @@ func prepare_spawn_picker() -> Dictionary:
 	var crown := chosen_crown()
 	var cur_state := spawn_picker.get_slot_state(player_slot)
 	var sid := _begin_in(int(cur_state.get("settlement_id", 0)), crown)
-	_crown_home = int(crown.get("capital", 0))
+	_crown_home = int(crown.get("seat", 0))
 	var roster := _start_roster()
 	if roster.is_empty():
 		return {"ok": false, "error": "no settlements available in Chronicle world"}
@@ -1017,7 +1056,7 @@ func prepare_spawn_picker() -> Dictionary:
 ## it aside on the origin page and it stays aside.
 func _apply_experience(sid: int) -> void:
 	var crown := chosen_crown()
-	var key := "%s:%s:%d" % [experience_id, String(crown.get("id", "")), sid]
+	var key := "%s:%s:%d:%d" % [experience_id, String(crown.get("id", "")), sid, watch_mode.watched_days]   # who has watched on finds others there
 	if _experience_applied == key:
 		return
 	_experience_applied = key
@@ -1137,6 +1176,10 @@ func launch_new_world() -> Dictionary:
 	# Asked again here: the realm may have been changed since the place was chosen (Quick Begin skips the page).
 	if start_place() != JourneyPlaces.HUB and open_start_places(_start_roster()).any(func(p: Dictionary) -> bool: return String(p["place"]) == start_place()):
 		(session_config["overrides"] as Dictionary)["start.place"] = start_place()
+	if watch_mode.watched_days > 0:                         # who has watched the years go by begins on the day he stopped them
+		(session_config["overrides"] as Dictionary)[JourneyStartT.NEAR_HOLIDAY_KNOB] = 0
+	elif _opening_near >= 0:                                # a land at war begins on the day the war is on, holiday or not
+		(session_config["overrides"] as Dictionary)[JourneyStartT.NEAR_HOLIDAY_KNOB] = _opening_near
 	HeroLook.set_creator_for_slot(player_slot, creator)
 	start_world.emit(session_config)
 	return session_config
@@ -3035,10 +3078,10 @@ func _rebuild_advanced_body(tab_id: String) -> void:
 			or _slot_already_joined_in_watch()
 			or watch_mode.active_preset_id != schema_config.active_preset_id
 			or watch_mode.active_seed != schema_config.active_seed
-			or JourneyKnobsT.watch_world_stale(watch_mode, schema_config))
+			or _grown_for_war != _wants_war() or JourneyKnobsT.watch_world_stale(watch_mode, schema_config))
 		if needs_boot:
 			spawn_picker.reset_slots()
-			var booted := start_watch_world(JourneyKnobsT.prologue_years(schema_config))
+			var booted := _grow_prologue()
 			if not bool(booted.get("ok", false)):
 				_advanced_body.add_child(_label("The realm's history could not be prepared: %s" % String(booted.get("error", "")), &"", true))
 				return

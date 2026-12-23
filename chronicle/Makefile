@@ -64,6 +64,13 @@ build/linux/war_terms_test: tests/war_terms_test.cpp $(LIB_LOBJ) $(HDR)
 war_terms_test: build/linux/war_terms_test
 .PHONY: war_terms_test
 
+# An heir takes up the road (cloud U): the slot's person is the child, the parent has a record of their own (tests/succeed.sh)
+build/linux/succeed_test: tests/succeed_test.cpp $(LIB_LOBJ) $(HDR)
+	@mkdir -p build/linux
+	$(CXX) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme tests/succeed_test.cpp $(LIB_LOBJ) -o $@ -pthread
+succeed_test: build/linux/succeed_test
+.PHONY: succeed_test
+
 # The instanced battle (OP_P_BATTLE): the hold, the close's numbers, save/load with a held pair, no draw (tests/battle.sh)
 build/linux/battle_test: tests/battle_test.cpp $(LIB_LOBJ) $(HDR)
 	@mkdir -p build/linux
@@ -112,6 +119,13 @@ build/linux/rise_test: tests/rise_test.cpp $(LIB_LOBJ) $(HDR)
 rise_test: build/linux/rise_test
 .PHONY: rise_test
 
+# Lairs that live, and the guard against a standstill (src/lairs.cpp; tests/lairs.sh)
+build/linux/lairs_test: tests/lairs_test.cpp $(LIB_LOBJ) $(HDR)
+	@mkdir -p build/linux
+	$(CXX) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme tests/lairs_test.cpp $(LIB_LOBJ) -o $@ -pthread
+lairs_test: build/linux/lairs_test
+.PHONY: lairs_test
+
 # Live caravan hazards (economy.caravan_*, staged): no player = no change, delays/raids with a player, save/load (tests/caravan_delay.sh)
 build/linux/caravan_delay_test: tests/caravan_delay_test.cpp $(LIB_LOBJ) $(HDR)
 	@mkdir -p build/linux
@@ -119,7 +133,7 @@ build/linux/caravan_delay_test: tests/caravan_delay_test.cpp $(LIB_LOBJ) $(HDR)
 caravan_delay_test: build/linux/caravan_delay_test
 .PHONY: caravan_delay_test
 
-# The host's own sky on the roads (OP_ROAD_WEATHER, §20.14): shut passes, mud, hosts in snow, save/delta (tests/road_weather.sh)
+# The host's own sky on the roads (OP_ROAD_WEATHER, §20.18): shut passes, mud, hosts in snow, save/delta (tests/road_weather.sh)
 build/linux/road_weather_test: tests/road_weather_test.cpp $(LIB_LOBJ) $(HDR)
 	@mkdir -p build/linux
 	$(CXX) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme tests/road_weather_test.cpp $(LIB_LOBJ) -o $@ -pthread

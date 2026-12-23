@@ -1,0 +1,171 @@
+{
+ "format": "realm-giver-work/1",
+ "schema_version": 1,
+ "doc": "Work that only one person gives, asked for in talk (ValleyErrands, ValleyTalk; SP's order G136): Belorgard's clerk for the guild, the sister for the temple, the knight for the lord. A row is an errand (data/quests/errands.json) with a `giver` (a key of people/data/valley_cast.json) and never stands on the notice board. goal: {good, count} brought to the giver, or {tell: key}, word carried to a person by speaking to them (`heard` is what they say, `told_note` what the journal then says). reward: {pay} and, with worth, what the goods cost at the town's stalls today. One at a time from each giver, the next `gap_days` after the last; not done in `days`, it lapses. only_own: givers who ask for nothing else (the others also speak of the board's work).",
+ "gap_days": 1,
+ "only_own": [
+  "odile_vane"
+ ],
+ "words": {
+  "turn_in": "It's done: {title}",
+  "days": "{n} days to do it in",
+  "lapsed": "The days ran out.",
+  "reminder": "\"And the other thing? {objective}\"",
+  "paid": "{pay} copper"
+ },
+ "errands": [
+  {
+   "id": "guild_timber",
+   "giver": "rowan_ash",
+   "title": "Two loads for the carters",
+   "offer": "\"The carters' guild has a wagon with no floor and a client with no patience. Two loads of timber, bought in your name and not in theirs, or the price goes up as they cross the square. I pay what it cost, and something for the walk.\"",
+   "objective": "Buy two loads of timber at a stall and bring them to Clerk Rowan Ash.",
+   "done_line": "\"Two. I count two. The guild thanks you, which it does in copper.\"",
+   "days": 5,
+   "goal": {
+    "good": "timber",
+    "count": 2
+   },
+   "reward": {
+    "pay": 14,
+    "worth": true
+   }
+  },
+  {
+   "id": "guild_measure",
+   "giver": "rowan_ash",
+   "title": "A word in the smith's ear",
+   "offer": "\"The guild's yard measure is a thumb short. Everybody knows whose thumb. I cannot say so, I am the clerk. Tell Orin at the forge that the guild wants a new one by the week's end, and that nobody will ask about the old one.\"",
+   "objective": "Tell Orin at the forge that the guild wants a new yard measure.",
+   "told_note": "Orin has heard about the yard measure.",
+   "heard": "\"A thumb short, is it?\" A long look at the thumb. \"It'll be ready. Tell Rowan it'll be ready, and tell Rowan nothing else.\"",
+   "done_line": "\"Did he look at his thumb? He did. Good. It is settled, then, and it was never spoken of.\"",
+   "days": 4,
+   "goal": {
+    "tell": "orin_forge"
+   },
+   "reward": {
+    "pay": 16
+   }
+  },
+  {
+   "id": "guild_cloth",
+   "giver": "rowan_ash",
+   "title": "A bolt for the guild's banner",
+   "offer": "\"The guild walks behind its banner at the feast, and the moths have been at the banner. One bolt of cloth. Any colour that is not Dain Holloway's.\"",
+   "objective": "Buy a bolt of cloth at a stall and bring it to Clerk Rowan Ash.",
+   "done_line": "\"That will do. From ten paces it will look as if it had been meant.\"",
+   "days": 5,
+   "goal": {
+    "good": "cloth",
+    "count": 1
+   },
+   "reward": {
+    "pay": 18,
+    "worth": true
+   }
+  },
+  {
+   "id": "temple_fever",
+   "giver": "odile_vane",
+   "title": "The matron's sleepless child",
+   "offer": "\"There is a child in Matron Edyth's care that does not sleep. I have asked for it at the shrine three nights. Go and tell her that the lamp stays lit until it does. She would never ask me, so I am telling her.\"",
+   "objective": "Tell Matron Edyth that the shrine's lamp stays lit for the child.",
+   "told_note": "Edyth knows that the lamp stays lit.",
+   "heard": "She says nothing for a moment. \"Three nights? And never told me. Well. Tell her it slept an hour at dawn. Tell her that was the lamp.\"",
+   "done_line": "\"An hour.\" She shuts her eyes. \"An hour is a great deal. Take this, it is from the box, and it is meant for you.\"",
+   "days": 4,
+   "goal": {
+    "tell": "edyth_barrow"
+   },
+   "reward": {
+    "pay": 12
+   }
+  },
+  {
+   "id": "temple_bread",
+   "giver": "odile_vane",
+   "title": "Grain for the alms bench",
+   "offer": "\"At noon I sit on the bench by the market, and people sit down beside me who are only resting their feet. Three measures of grain and they can rest them for longer. The box pays what the stall asks, and a little over, because you will have carried it.\"",
+   "objective": "Buy three measures of grain at a stall and bring them to Sister Odile Vane.",
+   "done_line": "\"I will not say who it is from. They will guess wrong, and be polite to the wrong person all week.\"",
+   "days": 5,
+   "goal": {
+    "good": "grain",
+    "count": 3
+   },
+   "reward": {
+    "pay": 10,
+    "worth": true
+   }
+  },
+  {
+   "id": "temple_quarrel",
+   "giver": "odile_vane",
+   "title": "An apology, carried",
+   "offer": "\"Harl Tenpenny said a hard thing at my door last winter, and he has walked round by the mill ever since. It is a long way round. Tell him I have forgotten what it was. I have not. Tell him anyway.\"",
+   "objective": "Tell Harl Tenpenny that Sister Odile has forgotten what he said.",
+   "told_note": "Harl has heard that it is forgotten.",
+   "heard": "\"Forgotten? She never forgot a thing in her life.\" He looks up the road, the short way. \"Tell her thank you. No. I'll tell her.\"",
+   "done_line": "\"He came this way this morning. He looked at the ground, but he came this way.\"",
+   "days": 4,
+   "goal": {
+    "tell": "harl_tenpenny"
+   },
+   "reward": {
+    "pay": 12
+   }
+  },
+  {
+   "id": "lord_watch",
+   "giver": "ser_aldric",
+   "title": "The captain's drill",
+   "offer": "\"The watch drills like men looking for something they have dropped. I shall inspect them. Tell Captain Reed it will be a surprise, and tell him when. I want them to be surprised standing up straight.\"",
+   "objective": "Tell Captain Torwald Reed that Ser Aldric will inspect the watch.",
+   "told_note": "Captain Reed knows of the inspection.",
+   "heard": "\"A surprise. On what day?\" He writes it down. \"Tell him we shall be astonished.\"",
+   "done_line": "\"Astonished, he said? Then he has understood me. That is worth paying for.\"",
+   "days": 4,
+   "goal": {
+    "tell": "torwald_reed"
+   },
+   "reward": {
+    "pay": 20
+   }
+  },
+  {
+   "id": "lord_iron",
+   "giver": "ser_aldric",
+   "title": "Iron for the yard",
+   "offer": "\"Eleven recruits and seven swords. They take turns. It is not how a war is fought. A load of iron for the smith, and my name on it, so that nobody asks the town for the money.\"",
+   "objective": "Buy a load of iron at a stall and bring it to Ser Aldric.",
+   "done_line": "\"Good. Four more blades, and nobody need share. You will not take less than it cost you, I hope. I should hear of it.\"",
+   "days": 5,
+   "goal": {
+    "good": "iron",
+    "count": 1
+   },
+   "reward": {
+    "pay": 24,
+    "worth": true
+   }
+  },
+  {
+   "id": "lord_debt",
+   "giver": "ser_aldric",
+   "title": "What is owed at the Flagon",
+   "offer": "\"There was an evening at the Flagon. I am told I sang. I am told I also broke a bench. Tell Marta that it will be paid, and that it will not be spoken of. In that order.\"",
+   "objective": "Tell Marta Quillfeather that Ser Aldric's bench will be paid for.",
+   "told_note": "Marta has heard about the bench.",
+   "heard": "\"The bench I had forgotten. The singing I have not.\" She laughs so that people turn round. \"Tell him it's paid. Tell him it was a good song.\"",
+   "done_line": "He is quiet for a while. \"A good song, she said? Well. Here. And that is the end of it.\"",
+   "days": 4,
+   "goal": {
+    "tell": "marta_quillfeather"
+   },
+   "reward": {
+    "pay": 22
+   }
+  }
+ ]
+}

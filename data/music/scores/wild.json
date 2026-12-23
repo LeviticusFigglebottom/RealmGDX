@@ -1,0 +1,39 @@
+{
+ "format": "realm-score/1",
+ "id": "wild",
+ "title": "Under No Roof",
+ "about": "away from every road: a low flute with long silences, a held string, a harp far off",
+ "seed": 33,
+ "tonic": "A",
+ "mode": "aeolian",
+ "meter": "4/4",
+ "bpm": 66,
+ "room": "open",
+ "lufs": -23,
+ "form": "intro A B A coda; much of it is empty",
+ "players": {
+  "flute": {"instrument": "low_flute", "role": "lead", "octave": 3, "pan": 0.05, "gain": 0, "far": 1.4},
+  "harp": {"instrument": "harp", "role": "figure", "octave": 3, "pan": -0.4, "gain": -3},
+  "low": {"instrument": "drone", "role": "bass", "octave": 2, "pan": 0, "gain": -8},
+  "hum": {"instrument": "hum", "role": "pad", "octave": 3, "pan": 0.35, "gain": -9, "far": 1.8}
+ },
+ "figures": {"far": "r - - f - - T -", "held": "r+f"},
+ "sections": {
+  "intro": {"bars": 4, "chords": "1o 1o 6 1o", "bass": "1w | 1w | 6w | 1w"},
+  "A": {"bars": 6, "tune": "-q 1 (2 3) | (5h. 6q) | 5w /? | -q (1' 6 5) | (6h 5q 2) | 3w /", "bass": "1w | 1w | 3w | 6w | 4h 5 | 1w /", "chords": "1o 1o 3 6 4_5 1o"},
+  "B": {
+   "bars": 8,
+   "tune": "(3h 5) | 1'h. 7q | 6h (5q 4) | 5w /? | (4h 6) | (2'h 1'q 7) | (6q 7 1') 5 | 5w /?",
+   "bass": "3w | 6h 3 | 4w | 1w | 4w | 5w | 4h 3 | 1w /",
+   "chords": "3 6_3 4 1 4 5 4_3 1o"
+  },
+  "coda": {"bars": 4, "tune": "(5h 3q 2) | 1w / | -w | -w", "bass": "3h 5 | 1w | 1w | 1w /", "chords": "3_5 1o 1o 1o"}
+ },
+ "order": [
+  {"sec": "intro", "low": "bass", "harp": "@far", "dyn": "p"},
+  {"sec": "A", "flute": "tune", "low": "bass-", "harp": "@far", "dyn": "mp"},
+  {"sec": "B", "flute": "tune", "low": "bass", "harp": "@far", "hum": "@held-", "dyn": "mp"},
+  {"sec": "A", "mark": "A2", "flute": "tune", "low": "bass-", "harp": "@far", "dyn": "p"},
+  {"sec": "coda", "flute": "tune", "low": "bass", "harp": "@far", "dyn": "p", "rit": 0.75}
+ ]
+}

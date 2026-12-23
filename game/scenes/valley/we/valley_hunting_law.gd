@@ -130,7 +130,8 @@ static func _flat(a: Vector3, b: Vector3) -> float:
 
 
 func licence_days(lv: Node, slot: int) -> int:
-	return maxi(0, int(page(lv, slot).get("licence_until", -1)) - ValleyPlaces.today(lv))
+	var crown := RealmLawBook.of(lv.get(&"session"))          # the realm's own hunter's leave (cloud U laws) holds on kept ground too
+	return maxi(crown.days_left(slot, "hunt_until") if crown != null else 0, int(page(lv, slot).get("licence_until", -1)) - ValleyPlaces.today(lv))
 
 
 func bribed(lv: Node, slot: int) -> bool:

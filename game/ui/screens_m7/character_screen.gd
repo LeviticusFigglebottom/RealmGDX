@@ -23,7 +23,7 @@ const Page := preload("res://ui/screens/hub_page.gd")
 const PlayerWords := preload("res://ui/kit/player_words.gd")
 const SkinLib := preload("res://ui/ui_skin.gd")
 
-const TAB_ORDER: Array[StringName] = [&"overview", &"skills", &"factions", &"honours"]
+const TAB_ORDER: Array[StringName] = [&"overview", &"growth", &"skills", &"factions", &"honours"]
 
 const FAMILY_LABELS := {
 	"blade": "Blade",
@@ -45,6 +45,7 @@ const TIER_BADGES := {
 const STRINGS := {
 	"ui.char.title": "Arms & Standing",
 	"ui.char.tab_overview": "Overview",
+	"ui.char.tab_growth": "Growth",
 	"ui.char.tab_skills": "Skills",
 	"ui.char.tab_factions": "Factions",
 	"ui.char.tab_honours": "Honours",
@@ -82,6 +83,8 @@ var _page_theme: Theme = null
 var active_spec: Dictionary = {}
 
 var _prog: ProgressionWorld = null
+## Cloud SK: () -> SkillTreeModel of this player (the host sets it before bind); without it the growth page says so.
+var skill_trees_fn: Callable = Callable()
 var _command_bus: CommandBus = null
 var _seq_provider: Callable = Callable()
 var _on_promote_cb: Callable = Callable()
@@ -93,6 +96,7 @@ var _selected_family: String = "blade"
 var _selected_faction: String = ""
 var _error_message: String = ""
 var _status_message: String = ""
+var _hall_word := ""                 # what the hall asks, said on this page when a higher rank is asked for here
 
 var _cached_display_name: String = ""
 var _cached_skills: Array[Dictionary] = []
@@ -312,6 +316,14 @@ func request_promote_rank(faction_id: String = "") -> Dictionary:
 		var err2 := "Select a valid faction to request rank promotion."
 		set_error(err2)
 		return {"ok": false, "error": err2}
+
+	# Cloud X rank: in the walked valley rank is given at the realm's hall, with its oath and dues; the page says where.
+	if _prog.faction_ledger.hall_fn.is_valid():
+		var said: Dictionary = _prog.faction_ledger.hall_fn.call(player_slot, fid)
+		clear_error()
+		_hall_word = String(said.get("text", ""))
+		_render_current_view()
+		return said
 
 	var args := {"faction": fid, "step_all": false}
 	var cmd: GameCommand = _make_command(&"promote_rank", args)
@@ -814,6 +826,8 @@ func _render_current_view() -> void:
 	match _active_tab:
 		&"overview":
 			_render_overview_tab()
+		&"growth":
+			_render_growth_tab()
 		&"skills":
 			_render_skills_tab()
 		&"factions":
@@ -938,6 +952,87 @@ func _render_overview_tab() -> void:
 		_right_box.add_child(_make_small_label("✓ " + _status_message, "SectionLabel"))
 
 
+func _trees() -> SkillTreeModel:
+	return skill_trees_fn.call() as SkillTreeModel if skill_trees_fn.is_valid() else null
+
+
+## The six attributes with a button each while a point waits, and the perk choice that is open.
+func _render_growth_tab() -> void:
+	var m := _trees()
+	var cards := m.attribute_cards() if m != null else []
+	_left_sec_lbl.text = String((m.summary_card()["lines"] as Array)[1]) if not cards.is_empty() else tr_key("ui.char.tab_growth")
+	if cards.is_empty():
+		_left_list.add_child(Page.empty_state(_make_small_label(tr_key("ui.char.empty_world"), "SubtitleLabel")))
+		return
+	for c: Dictionary in cards:
+		var id := String(c["attribute"])
+		var box := VBoxContainer.new()
+		box.name = "Attr_%s" % id
+		box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_left_list.add_child(box)
+		var top := HBoxContainer.new()
+		box.add_child(top)
+		var head := _make_small_label("%s   %s" % [String(c["title"]), String((c["lines"] as Array)[0])], "SectionLabel", 0, false)
+		head.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		top.add_child(head)
+		var b := Button.new()
+		b.name = "Raise_%s" % id
+		b.text = ScreenWords.w("ledger.verb.raise_attribute")
+		b.disabled = not bool(c["enabled"])
+		b.tooltip_text = String(c["reason"])
+		_apply_compact_btn(b, 10, 3)
+		b.pressed.connect(raise_attribute.bind(id))
+		top.add_child(b)
+		for i in range(1, (c["lines"] as Array).size()):
+			box.add_child(_make_small_label(String((c["lines"] as Array)[i]), "SubtitleLabel" if i == 1 else "", -2))
+	if _status_message != "":
+		_right_box.add_child(_make_small_label("✓ " + _status_message, "SectionLabel"))
+	var ch := m.next_choice()
+	if ch.is_empty():
+		_right_box.add_child(_make_small_label(ScreenWords.w("skilltree.no_choice"), "SubtitleLabel"))
+		return
+	_right_box.add_child(_make_small_label("%s %d" % [String(ch["skill_name"]), int(ch["level"])], "SectionLabel"))
+	for side: String in ["a", "b"]:
+		var p: Dictionary = ch[side]
+		var pick := Button.new()
+		pick.name = "Pick_%s" % side
+		pick.text = String(p["name"])
+		_apply_compact_btn(pick, 10, 4)
+		pick.pressed.connect(choose_perk.bind(String(ch["skill"]), int(ch["tier"]), side, String(p["name"])))
+		_right_box.add_child(pick)
+		_right_box.add_child(_make_small_label(String(p["doc"]), "", -1))
+
+
+func raise_attribute(attr_id: String) -> Dictionary:
+	var m := _trees()
+	var r := m.raise_attribute(attr_id) if m != null else {"ok": false, "reason": "not_ready"}
+	_after_growth(r, ScreenWords.w("skilltree.raised", {"name": SkillBook.of(m.session).word("attributes", attr_id), "value": int(r.get("value", 0))}) if bool(r["ok"]) else "",
+		"Raise_%s" % attr_id)
+	return r
+
+
+func choose_perk(skill_id: String, tier: int, side: String, perk_name: String) -> Dictionary:
+	var m := _trees()
+	var r := m.choose(skill_id, tier, side) if m != null else {"ok": false, "reason": "not_ready"}
+	_after_growth(r, ScreenWords.w("skilltree.picked", {"perk": perk_name}) if bool(r["ok"]) else "", "Pick_a")
+	return r
+
+
+## Says what came of it, draws the page again and keeps the keys where they were.
+func _after_growth(r: Dictionary, said: String, focus_name: String) -> void:
+	_status_message = said
+	if bool(r["ok"]):
+		clear_error()
+	else:
+		set_error(ScreenWords.w("skilltree.reason.attr_full" if String(r.get("reason", "")) == "max" else "skilltree.reason.no_attr_points"))
+	_render_current_view()
+	var b := _frame.find_child(focus_name, true, false) as Button
+	if (b == null or b.disabled) and not (_tab_buttons[&"growth"] as Button).disabled:
+		b = _tab_buttons[&"growth"]
+	if b != null and b.is_visible_in_tree():
+		b.grab_focus()
+
+
 func _render_skills_tab() -> void:
 	_render_skill_list(false)
 	var sk := _find_selected_skill()
@@ -1013,8 +1108,10 @@ func _render_factions_tab() -> void:
 	_right_box.add_child(_make_small_label(stats_line, "", -1))
 
 	var verbs: Array = sel_f["unlocked_verbs"]
+	var in_valley := _prog != null and _prog.faction_ledger.hall_fn.is_valid()      # the P5 lines below say it in words
 	var v_text := "Unlocked Verbs: " + (", ".join(verbs) if not verbs.is_empty() else "None (reach Initiate)")
-	_right_box.add_child(_make_small_label(v_text, "SubtitleLabel", -2))
+	if not in_valley:
+		_right_box.add_child(_make_small_label(v_text, "SubtitleLabel", -2))
 
 	var next_r: Dictionary = sel_f.get("next_rank", {})
 	if not next_r.is_empty():
@@ -1037,7 +1134,12 @@ func _render_factions_tab() -> void:
 	pbtn.pressed.connect(request_promote_rank.bind(String(sel_f["faction_id"])))
 	act_row.add_child(pbtn)
 
-	if "requisition_supplies" in verbs:
+	if in_valley and _hall_word != "":
+		var hl := _make_small_label(_hall_word, "", -1)
+		hl.name = "HallWord"
+		hl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_right_box.add_child(hl)
+	if "requisition_supplies" in verbs and not in_valley:      # the realm's bread is drawn at the hall, by hand
 		var ibtn := Button.new()
 		ibtn.name = "InvokeSupplyBtn"
 		ibtn.text = "REQUISITION"

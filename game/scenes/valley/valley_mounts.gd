@@ -776,6 +776,8 @@ func _on_rider_executed(cmd: GameCommand, slot: int) -> void:
 	if a.fsm.state != ActionFSM.State.IDLE and a.fsm.state != ActionFSM.State.DEAD:
 		a.fsm.set_block(false)
 		a.fsm.call(&"_enter", ActionFSM.State.IDLE)
+	if op == &"shove" and SkActs.of(host).ride_down(body(slot, String(riding[slot]))):
+		return                            # cloud SK act: riding.act_ride_down
 	combat_refusals += 1
 	combat_refused.emit(slot, op)
 	if op != &"block" or bool(cmd.args.get("on", false)):

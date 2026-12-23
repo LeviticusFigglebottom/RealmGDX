@@ -87,6 +87,18 @@
       "consumer": "game/crafting/station_craft.gd",
       "token": "smithing.strikes_add",
       "doc": "hammer strikes a piece worked by hand needs (StationCraft._deep: target_strikes 5 + this)"
+    },
+    "smithing.act_melt": {
+      "op": "add",
+      "min": 0.0,
+      "max": 1.0,
+      "scopes": [
+        "self"
+      ],
+      "act": "card:forge",
+      "consumer": "game/crafting/station_craft.gd",
+      "token": "smithing.act_melt",
+      "doc": "the forge card's \"Break up\": a spare metal weapon and a sack of charcoal become a bar of iron (StationCraft._melt)"
     }
   },
   "perks": [
@@ -94,6 +106,7 @@
       "id": "smithing_1a",
       "tier": 1,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "smithing.hands_add",
@@ -106,6 +119,7 @@
       "id": "smithing_1b",
       "tier": 1,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "smithing.shift_add",
@@ -118,10 +132,16 @@
       "id": "smithing_2a",
       "tier": 2,
       "side": "a",
+      "kind": "act",
       "effects": [
         {
           "key": "smithing.thrift_add",
           "value": 1,
+          "scope": "self"
+        },
+        {
+          "key": "smithing.act_melt",
+          "value": 1.0,
           "scope": "self"
         }
       ]
@@ -130,6 +150,7 @@
       "id": "smithing_2b",
       "tier": 2,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "smithing.sale_mult",
@@ -142,6 +163,7 @@
       "id": "smithing_3a",
       "tier": 3,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "smithing.strikes_add",
@@ -154,6 +176,7 @@
       "id": "smithing_3b",
       "tier": 3,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "smithing.sales_add",
@@ -166,6 +189,7 @@
       "id": "smithing_4a",
       "tier": 4,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "smithing.hands_add",
@@ -178,6 +202,7 @@
       "id": "smithing_4b",
       "tier": 4,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "smithing.sale_mult",
@@ -190,6 +215,7 @@
       "id": "smithing_5a",
       "tier": 5,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "smithing.shift_add",
@@ -207,6 +233,7 @@
       "id": "smithing_5b",
       "tier": 5,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "smithing.strikes_add",
@@ -219,6 +246,7 @@
       "id": "smithing_6a",
       "tier": 6,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "smithing.sales_add",
@@ -231,6 +259,7 @@
       "id": "smithing_6b",
       "tier": 6,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "smithing.thrift_add",
@@ -243,6 +272,7 @@
       "id": "smithing_7a",
       "tier": 7,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "smithing.sale_mult",
@@ -255,6 +285,7 @@
       "id": "smithing_7b",
       "tier": 7,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "smithing.hands_add",
@@ -267,6 +298,7 @@
       "id": "smithing_8a",
       "tier": 8,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "smithing.strikes_add",
@@ -284,6 +316,7 @@
       "id": "smithing_8b",
       "tier": 8,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "smithing.shift_add",
@@ -296,6 +329,7 @@
       "id": "smithing_9a",
       "tier": 9,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "smithing.thrift_add",
@@ -313,6 +347,7 @@
       "id": "smithing_9b",
       "tier": 9,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "smithing.sales_add",
@@ -330,6 +365,7 @@
       "id": "smithing_10a",
       "tier": 10,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "smithing.hands_add",
@@ -342,6 +378,7 @@
       "id": "smithing_10b",
       "tier": 10,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "smithing.sale_mult",

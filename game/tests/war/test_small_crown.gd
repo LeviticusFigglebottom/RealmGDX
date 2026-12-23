@@ -15,13 +15,34 @@ func _run() -> void:
 	print("== a small crown calls a league ==")
 	var only := OS.get_environment("U_SMALL_ONLY")                               # "formed" | "called": one of the two, for a quick look
 	if only != "called":
-		await _journey_league("small_crown", SEED, "")                              # a league the realms formed before him
+		await _journey_league("small_crown", _seed_leagued(), "")                              # a league the realms formed before him
 	if only == "formed":
 		_done()
 		return
-	await _journey_league("small_crown_call", 6, "shattered_provinces")         # one he must call himself
+	var sd := _seed_to_call("shattered_provinces")                               # one he must call himself
+	await _journey_league("small_crown_call", sd, "shattered_provinces")
 	_ok("CALL", "in the second world the league was not there: it was called by the click", _called)
 	_done()
+
+
+## A world whose small realms are leagued against the great one before he comes: the beset crown is in it.
+func _seed_leagued() -> int:
+	return _seed_where("", "beset", WW.leagued, 11)
+
+
+## The first seed whose beset crown is at peace and would have two realms or more answer his call against a neighbour. 0: none in twenty.
+func _seed_to_call(preset: String, first := 1) -> int:
+	return _seed_where(preset, "beset", func(ch: Object, r: Dictionary) -> bool:
+		if not (ch.call(&"get_realms") as Array).any(func(q: Dictionary) -> bool: return int(q.leader) == int(r.ruler) and int(q.wars) == 0):
+			return false
+		var rows: Array = ch.call(&"war_targets", int(r.ruler))
+		rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.enemy_levy) > int(b.enemy_levy))
+		return not rows.is_empty() and String(rows[0].league_reason) == "ok" and (rows[0].league_would as Array).size() >= 2, first)
+
+
+## The first seed (`first`, then 1 to 20) whose crown `crown` fits `fits` (WarWorlds.crown_where). 0: none.
+func _seed_where(preset: String, crown: String, fits: Callable, first := 1) -> int:
+	return WW.crown_where(preset, crown, fits, first)
 
 
 func _done() -> void:
@@ -32,7 +53,7 @@ func _done() -> void:
 ## The league against the neighbour with the most men (the one _declare names), where there is a row for it.
 func _league_row() -> Dictionary:
 	var men := {}
-	for t: Dictionary in v.session.chronicle.call(&"war_targets", v.session.directive_desk().person_of(v.local_slot)):
+	for t: Dictionary in DirectiveDesk.targets_of(v.session.chronicle, v.session.directive_desk().person_of(v.local_slot)):
 		men[int(t.settlement)] = int(t.enemy_levy)
 	var best := {}
 	for o: Dictionary in v.session.directive_desk().options(v.local_slot):

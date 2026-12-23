@@ -22,6 +22,7 @@ extends Node3D
 
 signal return_to_menu_requested
 
+const OldDeeds := preload("res://people/old_deeds.gd")
 const _DataRoot = preload("res://core/data_root.gd")
 const _ProcessPriority = preload("res://core/process_priority.gd")
 const _ValleyHUD = preload("res://scenes/valley/valley_hud.gd")
@@ -1077,6 +1078,9 @@ func _mount_audio_stack() -> void:
 	sound_bank.name = "SoundBank"
 	add_child(sound_bank)
 	sound_bank.setup(SoundBank.DEFAULT_SOUNDS_JSON, SoundBank.DEFAULT_REQUESTS_REL, prefs_store, local_slot)
+	sound_bank.add_manifest("res://audio/moment_sounds.json")      # cloud AU: the dungeon kinds' moments, by their base names too
+	for beasts: String in ["creature_sounds", "mount_sounds"]:      # read by warm()'s thread, not in the frame that needs the first growl
+		sound_bank.add_manifest("res://audio/%s.json" % beasts)
 	if OS.get_environment("REALM_COLD_COMBAT") != "1":      # (first_blow_perf measures without)
 		sound_bank.warm()
 
@@ -1104,6 +1108,7 @@ func _mount_audio_stack() -> void:
 
 	var init_biome := String(world.biome_id) if world != null else "temperate_meadow"
 	audio_bridge.set_biome_ambience(init_biome, 0.0 if is_automated_mode() else 1.5, SoundBank.DEFAULT_AMBIENCE_DB)
+	WorldSound.mount(self, sound_bank, audio_bridge, valley_seed, local_slot)  # cloud AU: places, people, music, mix (game/audio/world)
 
 
 func _mount_autosave() -> void:
@@ -1428,7 +1433,7 @@ func _bind_hud_orchestrator() -> void:
 		"music_context": _build_valley_music_context(),
 		"photo_anchor_provider": Callable(self, &"_photo_mode_anchor"),
 		"player_grid_provider": Callable(self, &"_player_atlas_grid_coords"),
-		"route_open_map_to_atlas": true,
+		"route_open_map_to_atlas": false,      # one map: the key opens the drawn chart (ui/map); the old sheet of survey and sky is reached from it
 		"on_theme_changed": Callable(self, &"_on_orchestrator_theme_changed"),
 		"on_needs_mode": Callable(self, &"_on_orchestrator_needs_mode"),
 		"on_weather_changed": Callable(self, &"_on_orchestrator_weather_changed"),
@@ -1454,7 +1459,10 @@ func _bind_hud_orchestrator() -> void:
 	_register_hero_name()
 	ValleyFirstHour.of(self).bind()  # cloud Z first hour: the goal line and the notices' gate, before the feed's first poll
 	hud_orchestrator.bind_world(ctx)
+	_fill_map_page()
 	_bind_pad_pages()
+	# One map: the drawn chart of the interface lane (ui/map/chart_canvas.gd), on MapKnowledge. Cloud U's sheet of what the slot
+	# knows (world/mapknow/known_land_page.gd) stands on the same page and is not bound (docs/cloud/z/OWNERS.md).
 	if hud_orchestrator.acoustics_director != null and is_instance_valid(hud_orchestrator.acoustics_director):
 		hud_orchestrator.acoustics_director.suppress_procedural_audio_in_live_play = true
 	if hud_orchestrator.music_director != null and is_instance_valid(hud_orchestrator.music_director):
@@ -1551,9 +1559,7 @@ func _fill_orchestrator_pages() -> void:
 		var host := hud_orchestrator.screens_host
 		var sites := _build_orchestrator_sites()
 		host.with_screen(&"map", func(s: Control) -> void: (s as MapScreen).set_sites(sites), "sites")
-		if world != null:      # PLACES.md: the journey's pins and the waypoint, drawn (cloud U part 5: and the map's knowledge, region on or off)
-			var wpins := _map_world_pins()
-			host.with_screen(&"map", func(s: Control) -> void: (s as MapScreen).set_world_pins(wpins), "pins")
+		_fill_map_page()
 		host.with_screen(&"chronicle", func(s: Control) -> void: (s as ChronicleViewerScreen).set_settlement(sid), "settlement")
 		var actor_id := int(session.game_session.slots.person_of(local_slot)) if session.game_session != null else (1001 + local_slot)
 		var ledger: Variant = ValleyEconomyBinding.of(self).ledger()
@@ -1565,6 +1571,33 @@ func _fill_orchestrator_pages() -> void:
 		var dk := _in_dungeon
 		host.with_screen(&"market", func(s: Control) -> void: (s as MarketScreen).bind(
 			slot, ledger, mstate, chron, nfeed, bus, actor_id, cult, dk, false), "bind")
+
+
+const ChartSource := preload("res://ui/map/chart_source.gd")
+
+
+## The map page's share of the world. At the journey's start as well as at each change of scene: it came with the first
+## change only, and until then the page knew neither the journey's pins nor the ground.
+func _fill_map_page() -> void:
+	if world == null or hud_orchestrator == null or hud_orchestrator.screens_host == null:
+		return
+	var host := hud_orchestrator.screens_host
+	var wpins := _map_world_pins()      # PLACES.md: the journey's pins and the waypoint (cloud U part 5: and the map's knowledge, region on or off)
+	host.with_screen(&"map", func(s: Control) -> void: (s as MapScreen).set_world_pins(wpins), "pins")
+	ChartSource.Ground.of(world, "valley")
+	ChartSource.Ground.of(world, "country")      # null with the region off; its drawing begins now, long before he opens the page
+	host.with_screen(&"map", func(s: Control) -> void: _bind_chart(s as MapScreen), "chart")
+
+
+## The map page draws the ground he walks, himself on it, the goal and his pin (ui/map/chart_source.gd).
+func _bind_chart(page: MapScreen) -> void:
+	page.set_chart_source(func(sites: Array) -> Dictionary: return ChartSource.read(self, local_slot, sites) if world != null and session != null else {})
+	if not page.has_meta(&"chart_bound"):
+		page.set_meta(&"chart_bound", true)
+		page.set_zoom_mode(MapScreen.ZOOM_LOCAL)          # it opens on the ground about him; the whole valley is one press away
+		page.land_pinned.connect(func(slot: int, at: Vector2, label: String) -> void: ChartSource.set_pin(self, slot, at, label))
+		page.land_unpinned.connect(func(slot: int) -> void: ChartSource.clear_pin(self, slot))
+		page.atlas_asked.connect(action_open_atlas, CONNECT_DEFERRED)
 
 
 ## Region on (PLACES.md): the local slot's map pins (world x, z in metres, as SettlementReasons lays them) and where
@@ -1720,8 +1753,13 @@ func _spawn_local_player() -> void:
 	# The hero is the villagers' body at the villagers' size (scale 1.0), dressed in voxels (GearLayers).
 	# P5: the character the player made (journey.creator; today's soldier hero without one).
 	_ensure_gear()
-	var hero_desc: Dictionary = valley_gear.spawn_desc(CreatorJourney.hero_desc(session_config, local_slot, session))
+	var hero_desc: Dictionary = BodyMarks.spawn_desc(self, valley_gear.spawn_desc(CreatorJourney.hero_desc(session_config, local_slot, session)))
 	player_actor = RigWorld.spawn_actor(world, spawn_w, PI, mat, glow, hero_desc, &"", 1001 + local_slot)
+	# cloud SK magic: a new body counts its swings from one. The numbers kept from the body before a load would read its
+	# first shot or spell as one already loosed, and swallow it (test_sk_magic_core MC7b).
+	_last_swing_id_resolved = -1
+	_staff_blow_id = -1
+	_cast_press_id = -1
 	player_actor.slot = local_slot
 	_downed_t = -1.0                # a new body stands: a fall before the load is not this one's
 	world.add_player_body(player_actor)
@@ -1741,6 +1779,7 @@ func _spawn_local_player() -> void:
 	player_ctrl.host_owns_weapon_swap = true
 	player_ctrl.cam_pitch = PlayerController.TP_INITIAL_PITCH
 	player_ctrl.set_view(_starting_view())
+	player_ctrl.view_chosen = _keep_view
 	_bind_lock_on_and_aim_hud()
 	if player_ctrl.cam != null and player_ctrl.cam.is_inside_tree():
 		player_ctrl.cam.make_current()
@@ -1881,6 +1920,14 @@ func _wake_clear_of_foes() -> void:
 	_revive_grace_t = DEFEAT_WAKE_GRACE_S
 	last_defeat["woke"] = woke
 	last_defeat["woke_at"] = player_actor.global_position
+
+
+## The view he chose by the key is his Camera View setting from then on: quit and Continue, and a quick load, open in it (QA, V189).
+func _keep_view(view: StringName) -> void:
+	if prefs_store == null:
+		return
+	prefs_store.set_pref(local_slot, "camera.perspective", "first_person" if view == &"fp" else "third_person")
+	prefs_store.save_slot(local_slot)
 
 
 ## The player's `camera.perspective` pref: third person by default, first person when he chose it.
@@ -2041,6 +2088,8 @@ func _process(dt: float) -> void:
 	if not _in_dungeon:
 		ValleyLife.of(self).tick(self, dt)  # B2 cloud X: the life systems' own frame (skills, factions, companions, property, law)
 		ValleyWeatherFire.of(self).tick(dt)  # cloud WE: lightning, and sparks carried from roof to roof
+	else:
+		ValleyMagicLife.of(self).on_valley_tick(self, dt)  # cloud SK magic: spells on bodies run on underground too
 	if ai_director != null and is_instance_valid(ai_director):
 		ai_director.tick(dt, _in_dungeon)
 	if not _in_dungeon:
@@ -2962,7 +3011,8 @@ func site_dungeon_room_tick(dt: float) -> String:
 	return rid
 
 
-func _travel_to_hamlet(next_idx: int) -> void:
+## `save`: false when the caller sets him down elsewhere yet (a trip by road) and saves itself with `save_the_arrival`.
+func _travel_to_hamlet(next_idx: int, save := true) -> void:
 	# PLACES.md: with the region on every hamlet of the roster is a place of this one world; one that is not (no open
 	# ground there) is not gone to at all, rather than built as a world of its own.
 	if world != null and world.region != null and not world.hamlet_in_country(clampi(next_idx, 0, session.valley_map.hamlets.size() - 1)):
@@ -2989,7 +3039,12 @@ func _travel_to_hamlet(next_idx: int) -> void:
 		_show_active_arrival_digest(arrival_items, String(h["name"]), String(h.get("culture", "hearthfolk")))
 	if hud != null:
 		hud.show_toast("You reach %s." % String(h["name"]))
-	request_valley_autosave(AutosaveManager.TRIGGER_TRAVEL, "Travelled to %s" % String(h["name"]), true)
+	if save:
+		save_the_arrival()
+
+
+func save_the_arrival() -> void:
+	request_valley_autosave(AutosaveManager.TRIGGER_TRAVEL, "Travelled to %s" % String(session.valley_map.hamlets[_hamlet_idx]["name"]), true)
 
 
 func action_cycle_hamlet() -> void:
@@ -3080,7 +3135,7 @@ func action_rest_tavern() -> Dictionary:
 	var rests_after := int(session.surfaces.player_state(local_slot).get("rest_count", 0)) if session.surfaces.has_player(local_slot) else 0
 	if rests_after <= rests_before:  # cloud X: no room was paid for, so no night passed; say so instead of a sleep
 		if hud != null:
-			hud.show_toast("The innkeeper shakes their head: a room is %s and your purse cannot pay it." % VoiceWords.money(session.surfaces.room_rate(&"sunken_flagon")))
+			hud.show_toast("The innkeeper shakes their head: a room is %s and your purse cannot pay it." % VoiceWords.money(session.surfaces.room_rate(&"sunken_flagon", local_slot)))
 		return {"ok": false, "error": "no_room"}
 	var out := {}
 	var moved := ValleyOrientation.after_rest(self, rests_before, _wake_at_tavern.bind(rests_before, out), true)  # prod-quest: a night's rest runs the living clock to first light
@@ -3091,7 +3146,8 @@ func _wake_at_tavern(rests_before: int, out: Dictionary) -> void:
 	ValleyNeeds.of(self).after_sleep(local_slot, rests_before)  # lane N needs: the night drained as sleep, then rested
 	if hud != null:
 		hud.refresh(session, world, current_camera_label(), _in_dungeon)
-		hud.show_toast("You take a room for the night and sleep. You wake warm, dry and rested.")
+		var bed := RealmLawLife.bed_line(self)   # cloud U laws: guest right, by name
+		hud.show_toast("You take a room for the night and sleep. You wake warm, dry and rested." + (" " + bed if bed != "" else ""))
 	out.merge(request_valley_autosave(AutosaveManager.TRIGGER_SLEEP, "%s — Tavern Rest" % session.settlement_name(), true))
 
 
@@ -3430,7 +3486,8 @@ func pick_words(t: Dictionary) -> String:
 		"deeds_board":
 			return "[@interact] %s" % ThemeData.word("prompt.board", "Read the notice board")
 		"deeds_granary":
-			return "[@interact] %s" % ThemeData.word("prompt.granary", "The tithe granary")
+			var mark := OldDeeds.granary(session.chronicle, session.active_settlement_id, local_slot)   # cloud PR: named for an old deed
+			return "[@interact] %s" % String(mark.get("title", ThemeData.word("prompt.granary", "The tithe granary")))
 		"deeds_stall":
 			return "[@interact] %s" % ThemeData.word("prompt.stall", "Trade at the stall")
 		"dungeon_mouth":
@@ -3453,7 +3510,7 @@ func pick_words(t: Dictionary) -> String:
 		"land":  # lane N land
 			return ValleyLand.prompt_for(t)
 		"needs":  # lane N needs
-			return ValleyNeeds.prompt_of(String(t.get("ref", "")))
+			return ValleyNeeds.prompt_of(String(t.get("ref", ""))) + (RealmLawLife.well_suffix(self) if String(t.get("ref", "")) == "well" else "")
 		"theme_site":
 			var tsp := get_node_or_null(ThemeSites.NODE_NAME) as ThemeSites
 			return tsp.prompt_for(t) if tsp != null else ""
@@ -3970,6 +4027,14 @@ func _mount_ai_stack(force_visuals: bool = false) -> void:
 		ai_director.gate.memory_slot = local_slot
 		var ss: ValleySession = session
 		ai_director.gate.weather_fn = func() -> String: return ss.weather_sim.weather_state if ss.weather_sim != null else "clear"
+		# Cloud X rank: whom they greet (ValleyRegard): by his rank and standing, and by what they think of him themselves.
+		var rl := local_slot
+		ai_director.gate.regard_line_fn = func(key: String, who: int, role: String, age: String, max_chars: int, tags: Array, to: String) -> String:
+			var dd: ValleyDeeds = ss.deeds
+			var me := dd.person_of(rl) if dd != null else 0
+			var npc := dd.person_by_key(key) if me != 0 and key != "" else 0
+			var op := int(dd.store.opinion(npc, me)) / 10 if npc != 0 else 0
+			return ValleyRegard.street_line(ss, rl, who, ValleyRegard.kind_of(role, age), op, max_chars, tags, key == "", to)
 
 
 ## WS5: the valley's deeds and notice board for this slot, built on first use (a child: it goes with the scene).
@@ -4570,6 +4635,7 @@ func action_fire_recurve_bow(draw_amount: float = 1.0, arrow_variant: String = "
 	for rid: RID in _player_shot_exclude():
 		proj.exclude_rids.append(rid)
 	proj.impacted.connect(_on_player_projectile_impacted)
+	var sk_pin := SkActs.of(self).nock_pin(proj, clamped_draw)      # cloud SK act: ranged.act_pin
 	player_projectiles_root.add_child(proj)
 	_active_projectiles.append(proj)
 	var shooter := valley_gear.gear.in_hand() if valley_gear != null and valley_gear.gear != null else null
@@ -4601,6 +4667,7 @@ func action_fire_recurve_bow(draw_amount: float = 1.0, arrow_variant: String = "
 		"armor_pierce": ap,
 		"draw": clamped_draw,
 		"headshot_mult": proj.headshot_mult,
+		"sk_pin": sk_pin,
 		"projectile": proj,
 		"aim_point": shot["aim_point"],
 		"muzzle": shot["muzzle"],
@@ -4671,10 +4738,10 @@ func _on_spell_staged(school: String, form: String, stage: String, pos: Vector3)
 		AudioServer.set_bus_mute(0, true)
 
 
-## A composed spell leaves a player's hand (ValleySpellCaster.form_cast). Runes and wards on a matter site are drawn from
+## A composed spell leaves a player's hand (ValleySpellCaster.form_cast). Runes and wards are drawn from
 ## the bridge's own records instead (sync_standing), so they are what a loaded game shows too.
 func _on_form_cast(_ps: int, school: String, form: String, origin: Vector3, point: Vector3, res: Dictionary) -> void:
-	if form in ["rune", "ward"] and bool(res.get("matter", false)):
+	if form in ["rune", "ward"] and bool(res.get("ok", false)):   # cloud SK magic: on open ground too (SpellField keeps them)
 		_form_sync_t = 0.0
 		return
 	var who: Node3D = player_actor if form == "aura" and _ps == local_slot else null
@@ -4689,6 +4756,7 @@ func _sync_form_vfx(dt: float) -> void:
 	var xf := {}
 	for s: ValleyMatterSite in _spells.sites:
 		xf[s.site_id] = s.xf
+	xf[ValleyM9SpellBridge.WORLD_SITE] = Transform3D.IDENTITY   # cloud SK magic
 	spell_form_vfx().sync_standing(_spells.m9_bridge, xf)
 
 
@@ -4717,6 +4785,10 @@ func action_cast_composed(index: int = -1) -> Dictionary:
 			from = _ground_under(feet)
 		"aura": to = feet
 	var res := sp.cast_composed(local_slot, from, to, recipe)
+	_set_staff_rig_charge(0.0)
+	_staff_charge_t = 0.0
+	if bool(res.get("ok", false)):
+		ValleyMagicLife.left_hand(self, local_slot, recipe, from, to, res)
 	if player_ctrl != null and player_ctrl.vm != null and is_instance_valid(player_ctrl.vm):
 		player_ctrl.vm.trigger_swing_impulse(&"thrust", false)
 	return res
@@ -4857,6 +4929,9 @@ func action_cast_spell(charge_amount: float = 1.0) -> Dictionary:
 		if hud != null:
 			hud.show_toast("A spell needs a staff in your hand.")
 		return {"ok": false, "why": "no staff in hand"}
+	var readied := _valley_spells().spell_of(local_slot)
+	if readied.has("composed"):                # cloud SK magic: a spell out of his own book, in its own shape
+		return action_cast_composed(int(readied.composed))
 	if spell_touch_wanted():
 		return action_cast_spell_touch()
 	return action_cast_spell_bolt(charge_amount, _valley_spells().element_of(local_slot))
@@ -4868,7 +4943,21 @@ func action_cast_spell(charge_amount: float = 1.0) -> Dictionary:
 var _cast_press_id := -1
 
 
+## cloud SK act (mysteries.act_open_hand): with no staff in hand, a readied spell of the mysteries' schools still goes from
+## the open palm: its touch alone, at arm's length, for half as much Will again.
+const OPEN_HAND_WILL := 1.5
+
+func open_hand() -> bool:
+	if weapon_loadout == null or player_actor == null or _active_archetype() == "spell_staff" or not SkActs.has_act(session, local_slot, "mysteries.act_open_hand"):
+		return false
+	var sp := _valley_spells().spell_of(local_slot)
+	return not sp.has("composed") and ValleySpellCaster.sk_skill_of(SkillBook.of(session), String(sp.get("school", ""))) == "mysteries"
+
+
 func action_press_cast() -> void:
+	if open_hand() and not player_actor.is_down() and not player_actor.is_riding():
+		action_cast_spell_touch()
+		return
 	if player_actor == null or player_actor.fsm == null or _active_archetype() != "spell_staff":
 		action_cast_spell()
 		return
@@ -4882,7 +4971,8 @@ func action_press_cast() -> void:
 func action_cast_spell_touch() -> Dictionary:
 	if player_actor == null or weapon_loadout == null:
 		return {"ok": false}
-	if String(weapon_loadout.get_active_loadout().get("archetype", "")) != "spell_staff":
+	var bare := open_hand()                    # cloud SK act
+	if String(weapon_loadout.get_active_loadout().get("archetype", "")) != "spell_staff" and not bare:
 		if player_actor.anim != null:
 			player_actor.anim.hit_react(Vector3(0.0, 0.0, -0.15), 0.2)
 		return {"ok": false, "why": "no staff in hand"}
@@ -4891,10 +4981,14 @@ func action_cast_spell_touch() -> Dictionary:
 	var to: Vector3 = shot["aim_point"]
 	var reach := minf(from.distance_to(to), spell_touch_reach())     # onto the thing itself (it stopped at 1.5 m, short of what it was aimed at)
 	var at := from + (to - from).normalized() * reach
+	_valley_spells().hand_mult = OPEN_HAND_WILL if bare else 1.0
 	var res := _valley_spells().cast(local_slot, from, at, true)
+	_valley_spells().hand_mult = 1.0
+	res["open_hand"] = bare
 	_set_staff_rig_charge(0.0)
 	_staff_charge_t = 0.0
 	if bool(res.get("ok", false)):
+		ValleyMagicLife.left_hand(self, local_slot, ValleyMagicLife.plain_recipe(String(res.get("school", "heat")), "touch"), from, at, res)
 		# Seen and heard where it touches, also on bare stone that does not burn.
 		var el := String(res.get("element", "fire"))
 		spell_form_vfx().play(el, "touch", from, at, {quiet = true, seen_from = _staff_head.bind(from, at), marks = bool(shot["on_ground"])})
@@ -4928,7 +5022,8 @@ func action_cast_spell_bolt(charge_amount: float = 1.0, element: String = "arcan
 	var dmg := snappedf(float(mv.get("base_damage", 24.0)) * lerpf(0.8, 1.3, clamped_c), 0.1)
 	# cloud SK: the readied spell's school group (elements) hits harder with the tree's elements.bolt_damage_mult.
 	var sk_sp := _valley_spells()
-	dmg = snappedf(dmg * ValleySpellCaster.sk_school_fx(sk_sp.sk_book(), local_slot, String(sk_sp.spell_of(local_slot).school), ".bolt_damage_mult", 1.0), 0.1)
+	dmg = snappedf(dmg * ValleySpellCaster.sk_school_fx(sk_sp.sk_book(), local_slot, String(sk_sp.spell_of(local_slot).school), ".bolt_damage_mult", 1.0)
+		* float(SpellCraft.known_bolt("damage_mult", 1.0)), 0.1)   # cloud SK magic
 
 	var shot := _solve_shot(speed, grav, 0.65)
 	var proj := RangedArrowProjectile.create_launched(
@@ -4953,6 +5048,8 @@ func action_cast_spell_bolt(charge_amount: float = 1.0, element: String = "arcan
 	var spell_res := _valley_spells().cast(local_slot, shot["muzzle"] as Vector3, shot["aim_point"] as Vector3)
 
 	if bool(spell_res.get("ok", false)):
+		ValleyMagicLife.left_hand(self, local_slot, ValleyMagicLife.plain_recipe(String(spell_res.get("school", element)), "bolt"),
+			shot["muzzle"], shot["aim_point"], spell_res)
 		spell_form_vfx().play(element, "bolt", shot["muzzle"], shot["aim_point"], {speed = speed, quiet = true, seen_from = head, marks = bool(shot["on_ground"])})
 	_set_staff_rig_charge(0.0)
 	_staff_charge_t = 0.0
@@ -5055,7 +5152,10 @@ func _set_staff_rig_charge(amount: float) -> void:
 
 func _on_player_projectile_impacted(hit_info: Dictionary) -> void:
 	if combat_encounters != null and is_instance_valid(combat_encounters):
-		combat_encounters.register_projectile_hit(hit_info)
+		combat_encounters.register_projectile_hit(SpellField.of(self).bolt_meets(hit_info)   # cloud SK magic: water and metal on him
+			if String(hit_info.get("variant", "")) == "spell_bolt" else hit_info)
+	if String(hit_info.get("variant", "")) == "spell_bolt":
+		SpellField.of(self).bolt_landed(local_slot, hit_info)   # cloud SK magic: what the known bolts lay on a body
 
 
 func _tick_live_combat(dt: float) -> void:
@@ -5350,14 +5450,22 @@ func _show_combat_sides(rows: Array, ranged: bool) -> void:
 
 func _on_combat_hit(hit_info: Dictionary) -> void:
 	last_combat_hit = hit_info.duplicate(true)
-	if valley_gear != null and String(hit_info.get("target_kind", "")) != "dummy":
+	BodyMarks.on_blow(self, hit_info)
+	# cloud SK magic: the second and later bodies of one spell do not wear the staff again, and what burns on in a
+	# body is no blow of the hero's: no wear, no freeze, no kick (a death by it is still his).
+	var sk_src := String(hit_info.get("source", "melee"))
+	if sk_src == SpellField.SRC_TICK:
+		_deeds_presenter().on_combat_hit(hit_info)
+		_hud_last_sig = ""
+		return
+	if valley_gear != null and String(hit_info.get("target_kind", "")) != "dummy" and sk_src != SpellField.SRC_SPREAD:
 		valley_gear.on_blow_landed()
 	_deeds_presenter().on_combat_hit(hit_info)
 	if combat_feel != null:
 		# P3: a melee blow's feel is applied by action_perform_melee_swing (it knows the swing); an arrow's or a
 		# bolt's here. Either way the HUD line is the hooks' word, not a number.
 		if String(hit_info.get("source", "melee")) != "melee":
-			combat_feel.on_player_hit(hit_info, {"archetype": "spell_staff" if String(hit_info.get("source", "")) == "spell_bolt" else "recurve_bow",
+			combat_feel.on_player_hit(hit_info, {"archetype": "spell_staff" if sk_src in ["spell_bolt", SpellField.SRC_SPREAD] else "recurve_bow",
 				"dir": hit_info.get("hit_dir", Vector3.FORWARD)})
 		_hud_last_sig = ""
 		return

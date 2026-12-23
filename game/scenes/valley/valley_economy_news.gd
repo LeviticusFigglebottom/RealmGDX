@@ -51,7 +51,7 @@ const HAZARD_WEATHER := 1
 const HAZARD_WAR := 2
 const HAZARD_BANDITS := 3
 const HAZARD_BEASTS := 4
-## Cloud WE (SIM_CONTRACT §20.14): the weather that really lay on the roads round the player.
+## Cloud WE (SIM_CONTRACT §20.18): the weather that really lay on the roads round the player.
 const HAZARD_MUD := 5
 const HAZARD_SNOW := 6
 const HAZARD_STORM := 7

@@ -460,6 +460,7 @@ def scan_existing_assets(sounds_doc: dict, assets_dir: str, rep: Report, extra_d
     # Sibling cue manifests (`*_sounds.json` beside sounds.json, e.g. mount_sounds.json): their own cues, kept out of
     # the pinned sounds.json catalog. Same schema checks; their files are expected on disk (not orphans).
     extra_names: dict[str, str] = {}
+    extra_covers: dict[str, list[str]] = {}    # what a sibling's cue answers for, if its file is there
     for doc_name, doc in (extra_docs or {}).items():
         raw_extra = doc.get("sounds") if isinstance(doc, dict) else None
         if not isinstance(raw_extra, list):
@@ -477,16 +478,27 @@ def scan_existing_assets(sounds_doc: dict, assets_dir: str, rep: Report, extra_d
             if kind not in KIND_FOLDER:
                 rep.err("E04", name, f"{doc_name}: invalid kind {kind!r}")
                 continue
-            _check_seconds(rep, doc_name, name, kind, entry.get("seconds"))
+            why = entry.get("long_because")        # a one-shot over the bound says why in its own row, up to 30 s
+            if kind == "sfx" and isinstance(why, str) and why.strip() and _is_number(entry.get("seconds")) and entry["seconds"] <= 30.0:
+                pass
+            else:
+                _check_seconds(rep, doc_name, name, kind, entry.get("seconds"))
             prompt = entry.get("prompt")
             if not isinstance(prompt, str) or not prompt.strip():
                 rep.err("E04", name, f"{doc_name}: prompt must be a non-empty string")
             extra_names[name] = doc_name
-            rel_expected = f"{KIND_FOLDER[kind]}/{name}.mp3"
+            ext = entry.get("ext", "mp3")          # "ogg" where a loop must have no gap: an MP3's encoder pads its ends
+            if ext not in ("mp3", "ogg"):
+                rep.err("E04", name, f"{doc_name}: invalid ext {ext!r}")
+                continue
+            rel_expected = f"{KIND_FOLDER[kind]}/{name}.{ext}"
             expected_files.add(rel_expected)
-            if not os.path.isfile(os.path.join(assets_dir, KIND_FOLDER[kind], f"{name}.mp3")):
+            if not os.path.isfile(os.path.join(assets_dir, KIND_FOLDER[kind], f"{name}.{ext}")):
                 missing_assets.append(rel_expected)
                 rep.err("E01", name, f"missing on-disk audio asset: {rel_expected} ({doc_name})")
+            else:
+                covers = entry.get("covers")
+                extra_covers[name] = [t for t in covers if isinstance(t, str)] if isinstance(covers, list) else []
 
     # Walk --assets to detect orphan audio files
     on_disk: set[str] = set()
@@ -523,6 +535,7 @@ def scan_existing_assets(sounds_doc: dict, assets_dir: str, rep: Report, extra_d
         "missing_assets": sorted(missing_assets),
         "orphan_assets": orphans,
         "extra_entries": extra_names,
+        "extra_covers": extra_covers,
     }
 
 
@@ -717,6 +730,13 @@ def compute_coverage(src: dict, existing: dict, requests: dict, rep: Report) -> 
                 if tag.startswith("biome:") and entry.get("kind") != "amb":
                     continue
                 existing_map[tag].append(name)
+
+    # 1b. A surface cue may lie in a sibling manifest: SoundBank finds it on disk by that very name. It counts by its
+    # name or by a `surface:` tag, and only while its file is there. Every other domain asks sounds.json alone, as before.
+    for name, covers in existing.get("extra_covers", {}).items():
+        for cue in sorted({base_cue(name)} | {t[len("surface:"):] for t in covers if t.startswith("surface:")}):
+            if cue in surface_set and name not in existing_map[f"surface:{cue}"]:
+                existing_map[f"surface:{cue}"].append(name)
 
     # 2. Requested sound_requests.json coverage
     for name in requests["order"]:

@@ -22,6 +22,11 @@
   },
   "groups": [
     {
+      "id": "difficulty",
+      "label": "How hard it is",
+      "doc": "Fighting, trade and deadlines, each set by itself."
+    },
+    {
       "id": "world",
       "label": "World",
       "doc": "Map size, shape, terrain and climate."
@@ -349,6 +354,7 @@
     },
     {
       "key": "world.river_density",
+      "offered_when": {"world.generator": "v2"},
       "type": "float",
       "default": 1.0,
       "tier": "advanced",
@@ -369,6 +375,7 @@
     },
     {
       "key": "world.lake_density",
+      "offered_when": {"world.generator": "v2"},
       "type": "float",
       "default": 1.0,
       "tier": "advanced",
@@ -1582,7 +1589,7 @@
         1.0
       ],
       "supported_range": [
-        0.15,
+        0.12,
         0.9
       ],
       "reach": "chronicle"
@@ -1865,6 +1872,7 @@
     },
     {
       "key": "politics.colony_founding",
+      "offered_when": {"politics.realm_count": [0, 0]},
       "type": "float",
       "default": 0.3,
       "tier": "advanced",
@@ -2148,7 +2156,8 @@
       "read_by": [
         "chronicle.history"
       ],
-      "doc": "Enabled pressure injectors.",
+      "not_offered": ["omen", "flood", "blight_spread"],
+      "doc": "Shocks that strike a world by themselves: plague, drought, beasts driven from their ground, a prophet, a new vein of ore.",
       "options": [
         "plague",
         "drought",
@@ -2914,7 +2923,7 @@
       "type": "enum",
       "default": "normal",
       "tier": "basic",
-      "group": "combat",
+      "group": "difficulty",
       "read_by": [
         "combat",
         "chronicle.monsters"
@@ -3491,8 +3500,8 @@
       "key": "quests.clock_speed",
       "type": "float",
       "default": 1.0,
-      "tier": "advanced",
-      "group": "quests",
+      "tier": "basic",
+      "group": "difficulty",
       "read_by": [
         "chronicle.quests"
       ],
@@ -7190,6 +7199,37 @@
       "range": [
         0,
         6
+      ],
+      "live": true,
+      "staged": true,
+      "reach": "chronicle"
+    },
+    {
+      "key": "economy.trade_terms",
+      "type": "enum",
+      "default": "usual",
+      "tier": "basic",
+      "group": "difficulty",
+      "read_by": ["player"],
+      "doc": "What a stall pays a seller, as a share of its own price (ValleySurfaces.TRADE_TERMS): generous 0.85, usual 0.75, hard 0.5. Whatever perks stand beside it, a stall never pays more than nine tenths of what the same buyer would pay it. Never read by the Chronicle.",
+      "options": ["generous", "usual", "hard"],
+      "staged": true,
+      "reach": "live",
+      "proof": ["res://tests/pr/test_three_difficulties.gd"]
+    },
+    {
+      "key": "politics.court_initiative",
+      "type": "float",
+      "default": 1.0,
+      "tier": "advanced",
+      "group": "politics",
+      "read_by": [
+        "chronicle.politics"
+      ],
+      "doc": "How often a neighbour's court turns to a realm a player rules by itself: a strong one asks a tribute, a friendly or a threatened one offers a pact. 0: never.",
+      "range": [
+        0,
+        4
       ],
       "live": true,
       "staged": true,

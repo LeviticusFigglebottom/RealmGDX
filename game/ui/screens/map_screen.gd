@@ -8,8 +8,8 @@ extends Control
 ##   - Site descriptors (settlements, dungeons, crossings, roads, river & local landmarks)
 ##
 ## Features:
-##   - Stylized handmade parchment / plaster / dark-stone cartographic canvas drawn cleanly in _draw()
-##   - Rivers, roads, settlement/dungeon/crisis pins, compass rose & scale bar in reserved cells
+##   - The walked ground itself, drawn by a penman on vellum (ui/map/chart_ground.gd, chart_canvas.gd)
+##   - The hero and his heading, the tracked quest's banner, his own pin (set_chart_source)
 ##   - Local vs World zoom toggle (&"local" | &"world")
 ##   - Legend, selected-site inspector with local rumour/crisis status & travel action callback
 ##   - Strictly MULTIPLAYER_READY: bound explicitly to `player_slot: int`, ZERO player singletons.
@@ -18,13 +18,21 @@ signal site_selected(player_slot: int, site_id: int)
 signal travel_requested(player_slot: int, site_id: int, site: Dictionary)
 signal zoom_mode_changed(player_slot: int, zoom_mode: StringName)
 signal pin_added(player_slot: int, pin: Dictionary)
+## He sets his one pin on the land (`at`: world x, z), or takes it away.
+signal land_pinned(player_slot: int, at: Vector2, label: String)
+signal land_unpinned(player_slot: int)
+signal atlas_asked()                    # the sheet of survey, own marks and sky, until its last part has a place here
 
 const SkinLib := preload("res://ui/ui_skin.gd")
 const Page := preload("res://ui/screens/hub_page.gd")
 const FormatLib := preload("res://core/chronicle_format.gd")
+const Canvas := preload("res://ui/map/chart_canvas.gd")
+const GoalMark := preload("res://ui/kit/goal_mark.gd")
 
 const ZOOM_LOCAL := &"local"
 const ZOOM_WORLD := &"world"
+const COLUMN_DU := 225.0                 # the column beside the chart, no wider than its words need
+const TOWN_M := 85.0                     # within so much of its green he is in the town
 
 const STRINGS := {
 	"ui.map.title_world": "Cartographer's Chart",
@@ -86,10 +94,15 @@ var _slot_lbl: Label
 var _title_lbl: Label
 var _btn_local: Button
 var _btn_world: Button
+var _btn_atlas: Button
 var _error_panel: PanelContainer
 var _error_lbl: Label
 var _canvas_panel: PanelContainer
-var _map_canvas: _MapCanvas
+var _map_canvas: Canvas
+var _legend_box: HFlowContainer
+var _chart_source := Callable()               # (sites) -> what chart_source.gd reads; asked while the page is up
+var _chart := {}
+var _chart_t := 0.0
 var _inspector_panel: PanelContainer
 var _inspector_scroll: ScrollContainer
 var _inspector_box: VBoxContainer
@@ -167,6 +180,70 @@ func set_travel_callback(cb: Callable) -> void:
 	_travel_callback = cb
 
 
+## Where the chart comes from: a Callable (sites: Array) -> Dictionary (ui/map/chart_source.gd). Without one (tests, no
+## valley) the page shows blank vellum with its list of places.
+func set_chart_source(cb: Callable) -> void:
+	_chart_source = cb
+	_read_chart()
+
+
+func _read_chart() -> void:
+	_chart = _chart_source.call(_sites) if _chart_source.is_valid() and is_visible_in_tree() else _chart
+	_chart_t = 0.0
+	if _ui_built:
+		_sync_canvas()
+		_keep_where_true()
+
+
+## The words follow the chart: read again, they may name another place. The whole column is written only if they are not in it.
+func _keep_where_true() -> void:
+	var here := where_words()
+	if here == "" or _inspector_box == null or not is_visible_in_tree():
+		return
+	var l := _inspector_box.find_child("WhereYouStand", true, false) as Label
+	if l == null:
+		_render_inspector()
+	elif l.text != here:
+		l.text = here
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED and is_visible_in_tree() and _chart_source.is_valid():
+		_read_chart()
+
+
+## The hero may walk on behind the open page, and the ground may still be drying: looked at twice a second.
+func _process(dt: float) -> void:
+	_chart_t += dt
+	if _chart_t > 0.5 and _chart_source.is_valid() and is_visible_in_tree():
+		_read_chart()
+
+
+func _chart_places() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if _chart.has("places"):
+		out.assign(_chart["places"])
+		return out
+	for s: Dictionary in _sites:
+		out.append({"id": int(s["id"]), "name": String(s.get("name", "")), "at": ((s["pos"] as Vector2) - Vector2(0.5, 0.5)) * 2000.0,
+			"kind": "town" if String(s.get("kind", "settlement")) == "settlement" else String(s["kind"]), "rank": 0, "known": true, "crisis": bool(s.get("has_crisis", false))})
+	return out
+
+
+func _on_land_clicked(at: Vector2) -> void:
+	if not _chart_source.is_valid():
+		return
+	for p: Dictionary in _chart.get("pins", []):
+		if (p["at"] as Vector2).distance_to(at) < _map_canvas.view().size.x * 0.03:
+			land_unpinned.emit(player_slot)
+			_read_chart()
+			_render_inspector()
+			return
+	land_pinned.emit(player_slot, at, "")
+	_read_chart()
+	_render_inspector()
+
+
 func set_error(msg: String) -> void:
 	_error_message = msg.strip_edges()
 	_sync_error_banner()
@@ -215,6 +292,9 @@ func get_selected_site() -> Dictionary:
 	for s: Dictionary in _sites:
 		if int(s.get("id", 0)) == _selected_site_id:
 			return s.duplicate(true)
+	for p: Dictionary in _chart.get("places", []):          # a place of the valley he walks: no journey to it
+		if int(p["id"]) == _selected_site_id and bool(p["known"]):
+			return {"id": p["id"], "name": p["name"], "kind": p["kind"], "at": p["at"], "local": true, "reachable": false}
 	return {}
 
 
@@ -278,20 +358,27 @@ func select_site(site_id: int) -> bool:
 			_render_all()
 			site_selected.emit(player_slot, site_id)
 			return true
+	for p: Dictionary in _chart.get("places", []):
+		if int(p["id"]) == site_id and bool(p["known"]):
+			_selected_site_id = site_id
+			clear_error()
+			_render_all()
+			return true
 	set_error("Site %d is not charted on this map." % site_id)
 	return false
 
 
 ## Steps the selection to the next charted place (+1) or the one before (-1), wrapping. Returns the new site id.
 func select_next_site(dir: int = 1) -> int:
-	if _sites.is_empty():
+	var all: Array[Dictionary] = _chart_places().filter(func(p: Dictionary) -> bool: return bool(p["known"]))
+	if all.is_empty():
 		return 0
 	var idx := 0
-	for i in _sites.size():
-		if int(_sites[i].get("id", 0)) == _selected_site_id:
+	for i in all.size():
+		if int(all[i]["id"]) == _selected_site_id:
 			idx = i
 			break
-	var next: Dictionary = _sites[posmod(idx + dir, _sites.size())]
+	var next: Dictionary = all[posmod(idx + dir, all.size())]
 	select_site(int(next.get("id", 0)))
 	return _selected_site_id
 
@@ -485,6 +572,8 @@ func refresh() -> void:
 		if _selected_site_id == 0 and not _sites.is_empty():
 			_selected_site_id = int(_sites[0].get("id", 0))
 
+	if visible and _chart_source.is_valid():          # the window opens after the page is laid out: read now, it is laid out once
+		_chart = _chart_source.call(_sites)
 	_render_all()
 
 
@@ -738,6 +827,15 @@ func _ensure_ui() -> void:
 	_btn_world.custom_minimum_size = Vector2(150, 0)
 	_btn_world.pressed.connect(set_zoom_mode.bind(ZOOM_WORLD))
 	zoom_row.add_child(_btn_world)
+	var gap := Control.new()
+	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	zoom_row.add_child(gap)
+	_btn_atlas = Button.new()
+	_btn_atlas.name = "AtlasButton"
+	_btn_atlas.text = _words("btn_atlas")
+	_btn_atlas.visible = false
+	_btn_atlas.pressed.connect(func() -> void: atlas_asked.emit())
+	zoom_row.add_child(_btn_atlas)
 
 	_error_panel = PanelContainer.new()
 	_error_panel.name = "ErrorBanner"
@@ -756,7 +854,7 @@ func _ensure_ui() -> void:
 	split.name = "MapSplit"
 	split.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	split.add_theme_constant_override("separation", 14)
+	split.add_theme_constant_override("separation", 8)
 	root_v.add_child(split)
 
 	_canvas_panel = PanelContainer.new()
@@ -764,25 +862,35 @@ func _ensure_ui() -> void:
 	_canvas_panel.theme_type_variation = "InnerRecessPanel"
 	_canvas_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_canvas_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_canvas_panel.size_flags_stretch_ratio = 1.30
 	_canvas_panel.clip_contents = true
-	split.add_child(_canvas_panel)
+	var left := VBoxContainer.new()
+	left.name = "ChartColumn"
+	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left.add_theme_constant_override("separation", 4)
+	split.add_child(left)
+	left.add_child(_canvas_panel)
+	_legend_box = HFlowContainer.new()              # one line under the chart
+	_legend_box.name = "LegendBox"
+	_legend_box.add_theme_constant_override("h_separation", 14)
+	_legend_box.add_theme_constant_override("v_separation", 0)
+	left.add_child(_legend_box)
 
-	_map_canvas = _MapCanvas.new()
+	PlayerController._ensure_actions()      # keys come from data/input/actions.json, nowhere else
+	_map_canvas = Canvas.new()
 	_map_canvas.name = "CartographicCanvas"
 	_map_canvas.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_map_canvas.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_map_canvas.custom_minimum_size = Vector2(220, 160)
 	_map_canvas.site_clicked.connect(select_site)
+	_map_canvas.land_clicked.connect(_on_land_clicked)
 	_canvas_panel.add_child(_map_canvas)
 
 	_inspector_panel = PanelContainer.new()
 	_inspector_panel.name = "SiteInspectorPanel"
 	_inspector_panel.theme_type_variation = "LeafPanel"
 	_inspector_panel.clip_contents = true
-	_inspector_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_inspector_panel.size_flags_horizontal = Control.SIZE_FILL
 	_inspector_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_inspector_panel.size_flags_stretch_ratio = 0.90
 	split.add_child(_inspector_panel)
 
 	_inspector_scroll = ScrollContainer.new()
@@ -820,46 +928,80 @@ func _render_all() -> void:
 	_slot_lbl.text = "%d markers" % _all_map_markers.size()
 	_title_lbl.text = tr_key("ui.map.title_local") if _zoom_mode == ZOOM_LOCAL else tr_key("ui.map.title_world")
 	Page.toolbar_button(_btn_local, page_theme(), text_scale, _zoom_mode == ZOOM_LOCAL)
+	for b: Button in [_btn_local, _btn_world]:
+		b.custom_minimum_size.x = 150.0 * maxf(1.0, text_scale)
 	Page.toolbar_button(_btn_world, page_theme(), text_scale, _zoom_mode == ZOOM_WORLD)
 
-	# Update custom-drawn map canvas
-	if _map_canvas != null:
-		var lbl_font: Font = page_theme().get_font("font", "SectionLabel") if page_theme() != null else null
-		var body_font: Font = page_theme().get_font("font", "Label") if page_theme() != null else null
-		var drawn_pins: Array[Dictionary] = get_manual_pins()
-		drawn_pins.append_array(_world_pins)
-		_map_canvas.configure(
-			_sites,
-			drawn_pins,
-			_selected_site_id,
-			_current_site_id,
-			_zoom_mode,
-			_chart_colors(),
-			lbl_font,
-			body_font,
-			text_scale
-		)
-
+	_sync_canvas()
 	_render_inspector()
+
+
+func _sync_canvas() -> void:
+	var th := page_theme()
+	var pins: Array[Dictionary] = []
+	pins.assign(_chart.get("pins", []))
+	for p: Dictionary in get_manual_pins() + _world_pins:
+		if String(p.get("kind", "pin")) != "waypoint" and not (_chart.has("pins") and String(p.get("kind", "")) == "pin"):
+			pins.append({"at": ((p["pos"] as Vector2) - Vector2(0.5, 0.5)) * 2000.0, "label": String(p.get("label", "")), "kind": String(p.get("kind", "pin"))})
+	_map_canvas.near = _zoom_mode == ZOOM_LOCAL
+	_map_canvas.ground = _chart.get("ground_near" if _zoom_mode == ZOOM_LOCAL else "ground", null)
+	_map_canvas.places = _chart_places()
+	_map_canvas.hero = _chart.get("hero", {})
+	_map_canvas.goal = _chart.get("goal", {})
+	_map_canvas.pins = pins
+	_map_canvas.selected_id = _selected_site_id
+	_map_canvas.text_scale = text_scale
+	_map_canvas.words = {"scale": _words("scale")}
+	_map_canvas.name_font = th.get_font("font", "HeadingLabel") if th != null else null
+	_map_canvas.small_font = th.get_font("font", "Label") if th != null else null
+	_map_canvas.set_fog(_chart.get("fog", null))
+	_map_canvas.redraw()
+	_sync_legend.call_deferred()
+
+
+static func _words(key: String) -> String:
+	return UiPanelModel.shared_strings().tr_key("screen.map." + key)
+
+
+## The legend names what stands on the chart now, each with its own sign.
+func _sync_legend() -> void:
+	if not is_instance_valid(_legend_box):
+		return
+	var kinds := _map_canvas.shown_kinds()
+	if _legend_box.get_meta(&"kinds", []) == kinds and _legend_box.get_child_count() > 0:
+		return
+	_legend_box.set_meta(&"kinds", kinds)
+	_clear_box(_legend_box)
+	var u := Page.Metrics.font(16, text_scale, 14) / 16.0
+	for k: String in ["hero", "goal", "pin", "town", "dungeon", "landmark", "hint", "off"]:
+		if not kinds.has(k):
+			continue
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 3)
+		var sign := Control.new()
+		sign.custom_minimum_size = Vector2(26, 24) * u
+		sign.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		sign.draw.connect(_draw_legend_sign.bind(sign, k, u))
+		row.add_child(sign)
+		var l := Label.new()
+		l.text = _words("legend." + k)
+		row.add_child(l)
+		_legend_box.add_child(row)
+
+
+func _draw_legend_sign(ci: Control, k: String, u: float) -> void:
+	var c := ci.size * 0.5
+	_map_canvas.draw_sign(ci, k, c + Vector2(0, (11.0 if k in ["goal", "pin"] else 0.0) * u), (21.0 if k in ["goal", "pin"] else 15.0) * u)
 
 
 func _render_inspector() -> void:
 	_clear_box(_inspector_box)
+	_inspector_panel.custom_minimum_size.x = COLUMN_DU * lerpf(1.0, text_scale, 0.6)
+	_btn_atlas.visible = _chart_source.is_valid()
+	_say_where()
 
-	# Legend header (never colour-only: shape + label)
-	var leg_hdr := Label.new()
-	leg_hdr.theme_type_variation = "SectionLabel"
-	leg_hdr.text = tr_key("ui.map.sec_legend")
-	_inspector_box.add_child(leg_hdr)
-
-	var leg_line := Label.new()
-	leg_line.theme_type_variation = "SubtitleLabel"
-	leg_line.text = "◆ Town  ·  ▼ Crypt  ·  ! Crisis  ·  ● Here"
-	leg_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	leg_line.custom_minimum_size = Vector2(80, 0)
-	_inspector_box.add_child(leg_line)
-
-	_inspector_box.add_child(HSeparator.new())
+	if _inspector_box.get_child_count() > 0:
+		_inspector_box.add_child(HSeparator.new())
 
 	var site: Dictionary = get_selected_site()
 	if site.is_empty():
@@ -872,6 +1014,9 @@ func _render_inspector() -> void:
 		_inspector_box.add_child(empty_lbl)
 		return
 
+	if bool(site.get("local", false)):
+		_render_local_place(site)
+		return
 	var kind_s: String = String(site.get("kind", "settlement"))
 	var status_s: String = String(site.get("status", "Calm"))
 	var has_crisis: bool = bool(site.get("has_crisis", false))
@@ -880,6 +1025,8 @@ func _render_inspector() -> void:
 	var shdr := Label.new()
 	shdr.theme_type_variation = "SectionLabel"
 	shdr.text = "%s %s · %s" % [badge_sym, kind_s.to_upper(), status_s.to_upper()]
+	shdr.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	shdr.custom_minimum_size = Vector2(80, 0)
 	_inspector_box.add_child(shdr)
 
 	var stitle := Label.new()
@@ -895,7 +1042,7 @@ func _render_inspector() -> void:
 	var pop_v: int = int(site.get("population", 0))
 	var meta_parts: Array[String] = [biome_s, cult_s]
 	if pop_v > 0:
-		meta_parts.append("%s souls" % FormatLib.format_int_commas(pop_v))
+		meta_parts.append(_words("souls").format({"n": FormatLib.format_int_commas(pop_v)}))
 	if bool(site.get("is_current", false)) or int(site.get("id", 0)) == _current_site_id:
 		meta_parts.append("you are here")
 	var sub := Label.new()
@@ -950,6 +1097,7 @@ func _render_inspector() -> void:
 	var no_road := "" if is_here else String(site.get("no_road", ""))     # why nobody can set out for it, in the world's words
 	var no_way := not is_here and not bool(site.get("reachable", true))
 	travel_btn.text = "You are here" if is_here else tr_key("ui.map.btn_no_road" if no_way else "ui.map.btn_travel")
+	travel_btn.visible = not is_here          # the words above say so already
 	travel_btn.disabled = is_here or no_way or no_road != ""
 	travel_btn.pressed.connect(func() -> void: request_travel_to_selected())
 	act_row.add_child(travel_btn)
@@ -964,6 +1112,11 @@ func _render_inspector() -> void:
 		why.custom_minimum_size = Vector2(80, 0)
 		_inspector_box.add_child(why)
 
+	if _chart_source.is_valid():
+		for p: Dictionary in _chart_places():
+			if int(p["id"]) == _selected_site_id and _map_canvas.sheet_rect().has_point(p["at"]):
+				_inspector_box.add_child(_pin_button(p["at"], String(p["name"])))
+
 	# Quick site switcher buttons (for keyboard / gamepad navigation)
 	if _sites.size() > 1:
 		var ch_hdr := Label.new()
@@ -971,7 +1124,7 @@ func _render_inspector() -> void:
 		ch_hdr.text = "CHARTED PLACES"
 		_inspector_box.add_child(ch_hdr)
 		var wrap := GridContainer.new()
-		wrap.columns = 2
+		wrap.columns = 1
 		wrap.add_theme_constant_override("h_separation", 6)
 		wrap.add_theme_constant_override("v_separation", 6)
 		_inspector_box.add_child(wrap)
@@ -987,229 +1140,78 @@ func _render_inspector() -> void:
 			wrap.add_child(sb)
 
 
-# ------------------------------------------------------------------------------
-# Stylized Handmade Cartographic Canvas (_draw)
-# ------------------------------------------------------------------------------
+## The first thing he reads: where he is, by the nearest place he knows.
+func _say_where() -> void:
+	var here := where_words()
+	if here == "":
+		return
+	var head := Label.new()
+	head.theme_type_variation = "SectionLabel"
+	head.text = _words("stand")
+	_inspector_box.add_child(head)
+	var l := Label.new()
+	l.name = "WhereYouStand"
+	l.text = here
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size = Vector2(80, 0)
+	_inspector_box.add_child(l)
 
-class _MapCanvas:
-	extends Control
 
-	signal site_clicked(site_id: int)
+func where_words() -> String:
+	var hero: Dictionary = _chart.get("hero", {})
+	if hero.is_empty():
+		return ""
+	var town := ""
+	var best := {}
+	var best_m := INF
+	for p: Dictionary in _chart.get("places", []):
+		var m := (p["at"] as Vector2).distance_to(hero["at"])
+		if String(p["kind"]) == "town" and m < TOWN_M:
+			town = String(p["name"])
+		elif bool(p["known"]) and m < best_m:
+			best_m = m
+			best = p
+	if best.is_empty():
+		return ""
+	var key := "stand_below" if bool(hero.get("below", false)) else ("stand_by" if best_m < 14.0 else "stand_from")
+	var d: Vector2 = (hero["at"] as Vector2) - (best["at"] as Vector2)
+	var way := posmod(roundi(atan2(d.x, -d.y) / (TAU / 8.0)), 8)
+	var said := _words(key).format({"place": best["name"], "far": VoiceWords.count(maxi(10, roundi(best_m / 10.0) * 10), "pace"), "way": _words("way.%d" % way)})
+	return _words("stand_in").format({"town": town, "where": said}) if town != "" and not bool(hero.get("below", false)) else said
 
-	var _sites: Array[Dictionary] = []
-	var _pins: Array[Dictionary] = []
-	var _selected_id: int = 0
-	var _current_id: int = 0
-	var _zoom_mode: StringName = &"world"
-	var _spec: Dictionary = {}
-	var _label_font: Font = null
-	var _body_font: Font = null
-	var _hit_rects: Array[Dictionary] = []
-	var _name_px: int = 15
-	var _mark_px: int = 12
 
-	const ACTION_SELECT_SITE := &"map_select_site"
+func _render_local_place(site: Dictionary) -> void:
+	var title := Label.new()
+	title.name = "SelectedSiteTitle"
+	title.theme_type_variation = "HeadingLabel"
+	title.text = String(site["name"])
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	title.custom_minimum_size = Vector2(80, 0)
+	_inspector_box.add_child(title)
+	if _chart.get("hero", {}).has("at"):
+		var far := Label.new()
+		far.theme_type_variation = "SubtitleLabel"
+		var m := (site["at"] as Vector2).distance_to(_chart["hero"]["at"])
+		far.text = _words("here") if m < 12.0 else _words("away").format({"far": VoiceWords.count(roundi(m / 10.0) * 10, "pace")})
+		far.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		far.custom_minimum_size = Vector2(80, 0)
+		_inspector_box.add_child(far)
+	_inspector_box.add_child(_pin_button(site["at"], String(site["name"])))
 
-	static func _ensure_input_actions() -> void:
-		PlayerController._ensure_actions()      # keys come from data/input/actions.json, nowhere else
 
-	func _init() -> void:
-		clip_contents = true
-		rotation = 0.0
-		mouse_filter = Control.MOUSE_FILTER_STOP
-		_ensure_input_actions()
-
-	func configure(
-		p_sites: Array[Dictionary],
-		p_pins: Array[Dictionary],
-		p_selected: int,
-		p_current: int,
-		p_zoom: StringName,
-		p_spec: Dictionary,
-		p_label_font: Font,
-		p_body_font: Font,
-		p_text_scale: float = 1.0
-	) -> void:
-		_sites = p_sites
-		_pins = p_pins
-		_selected_id = p_selected
-		_current_id = p_current
-		_zoom_mode = p_zoom
-		_spec = p_spec
-		_label_font = p_label_font
-		_body_font = p_body_font
-		_name_px = Page.Metrics.font(15, p_text_scale, 13)
-		_mark_px = Page.Metrics.font(12, p_text_scale, 12)
-		queue_redraw()
-
-	func _gui_input(event: InputEvent) -> void:
-		if event is InputEventMouseButton and InputMap.has_action(ACTION_SELECT_SITE) and event.is_action_pressed(ACTION_SELECT_SITE):
-			var mp: Vector2 = (event as InputEventMouseButton).position
-			for h: Dictionary in _hit_rects:
-				if (h["rect"] as Rect2).has_point(mp):
-					site_clicked.emit(int(h["id"]))
-					accept_event()
-					return
-
-	func _focus_norm() -> Vector2:
-		for s: Dictionary in _sites:
-			if int(s.get("id", 0)) == _selected_id:
-				return s.get("pos", Vector2(0.5, 0.5)) as Vector2
-		for s: Dictionary in _sites:
-			if int(s.get("id", 0)) == _current_id:
-				return s.get("pos", Vector2(0.5, 0.5)) as Vector2
-		return Vector2(0.5, 0.5)
-
-	func _to_screen(norm: Vector2, rect: Rect2) -> Vector2:
-		if _zoom_mode == &"local":
-			var focus: Vector2 = _focus_norm()
-			var zoom_k: float = 2.0
-			var rel: Vector2 = (norm - focus) * zoom_k + Vector2(0.5, 0.48)
-			return Vector2(rect.position.x + rel.x * rect.size.x, rect.position.y + rel.y * rect.size.y)
-		return Vector2(rect.position.x + norm.x * rect.size.x, rect.position.y + norm.y * rect.size.y)
-
-	func _draw() -> void:
-		_hit_rects.clear()
-		var r := Rect2(Vector2.ZERO, size)
-		if r.size.x < 16.0 or r.size.y < 16.0:
-			return
-
-		var ground: Color = _spec.get("ground_color", Color.html("#1a2a28")) as Color
-		var ink: Color = _spec.get("ink_color", Color.html("#d8d4c8")) as Color
-		var muted: Color = _spec.get("muted_ink_color", Color.html("#9fb4ac")) as Color
-		var accent: Color = _spec.get("accent_color", Color.html("#c8f0dc")) as Color
-		var metal: Color = _spec.get("metal_color", Color.html("#9a7632")) as Color
-		var is_dark: bool = SkinLib.relative_luminance(ground) < 0.25
-
-		var map_bg: Color = ground.darkened(0.14) if is_dark else ground.darkened(0.05)
-		draw_rect(r, map_bg, true)
-		draw_rect(r.grow(-2.0), Color(metal.r, metal.g, metal.b, 0.55), false, 1.0)
-
-		# Subtle cartographic grid lines & hill contours
-		var grid_col := Color(muted.r, muted.g, muted.b, 0.14)
-		for gx in range(1, 5):
-			var x: float = r.size.x * float(gx) / 5.0
-			draw_line(Vector2(x, 4.0), Vector2(x, r.size.y - 4.0), grid_col, 1.0)
-		for gy in range(1, 4):
-			var y: float = r.size.y * float(gy) / 4.0
-			draw_line(Vector2(4.0, y), Vector2(r.size.x - 4.0, y), grid_col, 1.0)
-
-		# Stylized winding river across valley
-		var river_pts := PackedVector2Array()
-		var river_norm: Array[Vector2] = [
-			Vector2(0.04, 0.24), Vector2(0.22, 0.34), Vector2(0.42, 0.44),
-			Vector2(0.58, 0.58), Vector2(0.76, 0.66), Vector2(0.96, 0.78),
-		]
-		for rn: Vector2 in river_norm:
-			river_pts.append(_to_screen(rn, r))
-		var river_col: Color = Color.html("#3d6878") if not is_dark else Color.html("#3f7688")
-		draw_polyline(river_pts, Color(river_col.r, river_col.g, river_col.b, 0.55), 6.0 if _zoom_mode == &"world" else 10.0, true)
-		draw_polyline(river_pts, Color(ink.r, ink.g, ink.b, 0.28), 1.5, true)
-
-		# Roads between connected sites
-		var site_by_id: Dictionary = {}
-		for s: Dictionary in _sites:
-			site_by_id[int(s.get("id", 0))] = s
-		var road_col := Color(metal.r, metal.g, metal.b, 0.72)
-		var drawn_edges: Dictionary = {}
-		for s: Dictionary in _sites:
-			var a_id: int = int(s.get("id", 0))
-			var pa: Vector2 = _to_screen(s.get("pos", Vector2(0.5, 0.5)) as Vector2, r)
-			for nb_v in s.get("roads", []):
-				var b_id: int = int(nb_v)
-				if not site_by_id.has(b_id):
-					continue
-				var ekey: String = "%d|%d" % [mini(a_id, b_id), maxi(a_id, b_id)]
-				if drawn_edges.has(ekey):
-					continue
-				drawn_edges[ekey] = true
-				var sb: Dictionary = site_by_id[b_id]
-				var pb: Vector2 = _to_screen(sb.get("pos", Vector2(0.5, 0.5)) as Vector2, r)
-				draw_dashed_line(pa, pb, road_col, 2.0, 6.0)
-
-		# Local landmarks ring when zoomed into LOCAL mode
-		if _zoom_mode == &"local":
-			var fc: Vector2 = _to_screen(_focus_norm(), r)
-			draw_arc(fc, 38.0, 0.0, TAU, 32, Color(metal.r, metal.g, metal.b, 0.40), 1.5)
-			if _label_font != null:
-				for lm: Array in [["GATE", Vector2(-48, -24)], ["MARKET", Vector2(36, -18)], ["BRIDGE", Vector2(26, 26)]]:
-					draw_string(_label_font, fc + (lm[1] as Vector2), String(lm[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, _mark_px, muted)
-
-		# Empty chart notice if no sites
-		if _sites.is_empty():
-			if _body_font != null:
-				draw_string(_body_font, Vector2(18.0, r.size.y * 0.5), MapScreen.tr_key("ui.map.uncharted"), HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 36.0, _name_px, muted)
+## Sets his pin on the chosen place, or takes it away: the pad's way to what a click on the land does.
+func _pin_button(at: Vector2, label: String) -> Button:
+	var on := false
+	for p: Dictionary in _chart.get("pins", []):
+		on = on or (p["at"] as Vector2).distance_to(at) < 2.0
+	var btn := Button.new()
+	btn.name = "PinButton"
+	btn.text = _words("btn_del_pin" if on else "btn_add_pin")
+	btn.pressed.connect(func() -> void:
+		if on:
+			land_unpinned.emit(player_slot)
 		else:
-			# Draw site pins & upright labels
-			for s: Dictionary in _sites:
-				var sid: int = int(s.get("id", 0))
-				var sp: Vector2 = _to_screen(s.get("pos", Vector2(0.5, 0.5)) as Vector2, r)
-				if sp.x < 10.0 or sp.x > r.size.x - 10.0 or sp.y < 10.0 or sp.y > r.size.y - 26.0:
-					continue
-				var is_sel: bool = (sid == _selected_id)
-				var is_cur: bool = (sid == _current_id) or bool(s.get("is_current", false))
-				var is_crisis: bool = bool(s.get("has_crisis", false))
-				var kind_s: String = String(s.get("kind", "settlement"))
-
-				# Crisis double-halo ring (map_marker surfacing)
-				if is_crisis:
-					draw_arc(sp, 14.0, 0.0, TAU, 24, accent, 2.0)
-					draw_arc(sp, 18.0, 0.0, TAU, 24, Color(accent.r, accent.g, accent.b, 0.45), 1.2)
-				if is_sel:
-					draw_arc(sp, 11.0, 0.0, TAU, 24, ink, 2.0)
-
-				# Pin geometry (distinct by site kind — never colour-only!)
-				if kind_s == "dungeon":
-					var tri := PackedVector2Array([sp + Vector2(0, 8), sp + Vector2(-7, -5), sp + Vector2(7, -5)])
-					draw_colored_polygon(tri, accent if is_crisis else muted)
-					draw_polyline(PackedVector2Array([tri[0], tri[1], tri[2], tri[0]]), ink, 1.4)
-				else:
-					var dia := PackedVector2Array([sp + Vector2(0, -7), sp + Vector2(7, 0), sp + Vector2(0, 7), sp + Vector2(-7, 0)])
-					draw_colored_polygon(dia, accent if is_sel else metal)
-					draw_polyline(PackedVector2Array([dia[0], dia[1], dia[2], dia[3], dia[0]]), ink, 1.4)
-
-				if is_cur:
-					draw_arc(sp, 4.0, 0.0, TAU, 16, ink, 2.0)
-
-				# Crisp upright site name with subtle ground pill behind text for guaranteed >= 4.5:1 contrast
-				var nm_txt: String = String(s.get("name", "Site"))
-				if is_crisis:
-					nm_txt = "! " + nm_txt
-				if _body_font != null:
-					var fsize: int = _name_px
-					var tsz: Vector2 = _body_font.get_string_size(nm_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize)
-					var tx: float = clampf(sp.x - tsz.x * 0.5, 8.0, maxf(8.0, r.size.x - tsz.x - 8.0))
-					var ty: float = clampf(sp.y + 22.0, 18.0, r.size.y - 26.0)
-					var pill := Rect2(Vector2(tx - 4.0, ty - fsize + 1.0), Vector2(tsz.x + 8.0, float(fsize) + 4.0))
-					draw_rect(pill, Color(map_bg.r, map_bg.g, map_bg.b, 0.88), true)
-					draw_string(_body_font, Vector2(tx, ty), nm_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, ink)
-
-				_hit_rects.append({"id": sid, "rect": Rect2(sp - Vector2(18, 18), Vector2(36, 36))})
-
-		# Manual player pins
-		for p: Dictionary in _pins:
-			var pp: Vector2 = _to_screen(p.get("pos", Vector2(0.5, 0.5)) as Vector2, r)
-			draw_arc(pp, 6.0, 0.0, TAU, 16, accent, 1.5)
-			if String(p.get("kind", "")) == "waypoint":
-				draw_circle(pp, 3.0, accent)
-			if _label_font != null:
-				draw_string(_label_font, pp + Vector2(8.0, 4.0), "? " + String(p.get("label", "Pin")), HORIZONTAL_ALIGNMENT_LEFT, -1, _mark_px, ink)
-
-		# Reserved bottom-left Compass Rose (never overlaps labels)
-		var cc := Vector2(24.0, r.size.y - 22.0)
-		draw_line(cc + Vector2(0, -10), cc + Vector2(0, 10), metal, 1.5)
-		draw_line(cc + Vector2(-8, 0), cc + Vector2(8, 0), metal, 1.2)
-		if _label_font != null:
-			draw_string(_label_font, cc + Vector2(-4, -12), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, _mark_px, ink)
-
-		# Reserved bottom-right Scale Bar
-		var sx1: float = r.size.x - 14.0
-		var sx0: float = sx1 - 64.0
-		var sy: float = r.size.y - 14.0
-		draw_line(Vector2(sx0, sy), Vector2(sx1, sy), ink, 1.6)
-		draw_line(Vector2(sx0, sy - 4), Vector2(sx0, sy + 2), ink, 1.4)
-		draw_line(Vector2(sx1, sy - 4), Vector2(sx1, sy + 2), ink, 1.4)
-		if _label_font != null:
-			var sc_txt: String = "400 M" if _zoom_mode == &"local" else "20 LEAGUES"
-			var sc_w: float = _label_font.get_string_size(sc_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, _mark_px).x
-			draw_string(_label_font, Vector2(sx1 - sc_w, sy - 6.0), sc_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, _mark_px, muted)
+			land_pinned.emit(player_slot, at, label)
+		_read_chart()
+		_render_inspector())
+	return btn

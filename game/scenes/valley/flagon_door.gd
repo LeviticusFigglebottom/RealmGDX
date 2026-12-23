@@ -174,13 +174,36 @@ func at_door(p: Vector3, reach: float = INTERACT_REACH_M) -> bool:
 	return door_test(e, p, reach)
 
 
+## He is being shown the valley and Marta has not welcomed him: his goal is to go in, so the door has one verb, "Enter", as
+## far out as the room would be offered (QA LOOK_1 no. 2: "Rest" two metres before the door, "Enter" on its step, and the
+## goal said "Go into the Flagon"). Only by day, when no room is let yet: from dusk a tired man may ask for a bed at once.
+func first_visit() -> bool:
+	if not one_verb:
+		return false
+	var hour := valley_minute_of_day(host) / 60 if host != null else 0
+	if hour < ValleyOrientation.WAKE_HOUR or hour >= ValleyOrientation.SLEEP_FROM_HOUR:
+		return false
+	var o := host.get_node_or_null("ValleyOrientation") as ValleyOrientation if host != null else null
+	var l: OrientationLine = o.line() if o != null else null
+	var slot := int(host.get(&"local_slot")) if host != null and host.get(&"local_slot") != null else 0
+	return l != null and l.is_active(slot) and not l.offer_pending(slot) and not l.is_welcomed(slot)
+
+
+## Tests only: the shared journeys (test_flagon_door.make_launcher) ask for a room on their first afternoon and wait for dusk
+## in the common room, as somebody Marta knows; they turn this off. test_z_one_on_the_way OW6 holds the rule itself.
+static var one_verb := true
+
+
 ## Where the door has the words and the key: in the doorway, or on its step outside.
 func on_step(p: Vector3) -> bool:
 	if at_door(p):
 		return true
 	var e := entry()
-	if e.is_empty():
+	if e.is_empty() or AwayTown.is_away(host):
 		return false
+	if first_visit() and absf(p.y - (e["door"] as Vector3).y) < 1.0 \
+			and Vector2(p.x - (e["door"] as Vector3).x, p.z - (e["door"] as Vector3).z).length() <= ValleyHUD.PROXIMITY_PROMPT_RADIUS_M:
+		return true
 	var d: Vector3 = e["door"]
 	var od: Vector3 = e["out_dir"]
 	var rel := Vector2(p.x - d.x, p.z - d.z)
@@ -266,8 +289,10 @@ func enter() -> Dictionary:
 	if launcher == null:
 		if host != null and host.get("hud") != null:
 			host.get("hud").call(&"show_toast", "The Flagon's door is barred for the night.")
+			WorldSound.tell(host, "door:locked", (entry().get("door", Vector3.ZERO) as Vector3) + Vector3.UP)   # cloud AU
 		return {"ok": false, "reason": "no_launcher"}
 	_entering = true
+	WorldSound.tell(host, "door:open", (entry().get("door", Vector3.ZERO) as Vector3) + Vector3.UP)   # cloud AU
 	var slot := int(host.get("local_slot"))
 	var actor: Variant = host.get("player_actor")
 	var pos: Vector3 = (actor as Node3D).global_position if actor is Node3D else Vector3.ZERO
@@ -379,8 +404,9 @@ func pass_time(entry_minute: int, elapsed_min: int) -> Dictionary:
 	var target := t_restored + maxi(0, elapsed_min)
 	if entry_minute >= 0:
 		var sky := day_start + entry_minute
-		if sky < t_restored:
+		if t_restored - sky > 720:
 			sky += 1440            # the sky passed midnight before the Chronicle's next hourly step
+		# Less behind than that, an order had run the Chronicle on past the sky: no day is lost for it (it was, before).
 		target = maxi(target, sky + maxi(0, elapsed_min))
 	var clock: Variant = host.get("living_clock")
 	var lc: LivingClock = clock as LivingClock if clock is LivingClock and is_instance_valid(clock) else null
@@ -403,7 +429,7 @@ func pass_time(entry_minute: int, elapsed_min: int) -> Dictionary:
 		r.set_hour(float(posmod(target, 1440)) / 60.0, r.is_clock_held())
 		r.acknowledge_tick(t_now)
 	if lc != null:
-		lc.set(&"_pending_minutes", float(clampi(target - t_now, 0, maxi(lc.step_minutes - 1, 0))))
+		lc.settle(target - t_now)
 	res["minute_of_day"] = posmod(target, 1440)
 	return res
 

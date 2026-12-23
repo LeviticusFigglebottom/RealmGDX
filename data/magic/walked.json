@@ -1,0 +1,151 @@
+{
+ "format": "realm-magic/1",
+ "schema_version": 1,
+ "theme_boundary": "core: ids and numbers only; words in data/themes/<theme>/magic/walked.json",
+ "doc": "Magic as the walked valley teaches it (docs/cloud/sk/MAGIC.md): what a staff-bearer knows at the start, what is learned where, for how much coin and time, and at what level of the skill trees. Read by game/magic/spell_craft.gd.",
+ "foes": {
+  "doc": "Foes that cast by the player's rules (game/magic/foe_caster.gd, boss_caster.gd). A spell is shown windup_s (never under wind_floor_s, never under the telegraph floor), costs its Will as the wind-up begins, and is lost to a stagger or to one blow of break_damage health. A bolt keeps speed_mps on a straight line to where its mark stood when it left the hand and strikes within hit_m of his body: a walker who starts then, from near_m out, is clear of it; one with commit_s holds the line it had that long before it leaves the hand, so it can be stepped out of from close by too. A fan strikes everyone within reach_m and cone_deg when it ends. `touch` is what a school leaves on the one it hits.",
+  "wind_floor_s": 1.0,
+  "break_damage": 9.0,
+  "open_s": 1.4,
+  "hit_m": 0.55,
+  "clear_line_m": 0.75,
+  "max_bolts": 6,
+  "touches": {
+   "heat": {"kind": "burn", "s": 2.0, "hp_per_s": 1.5},
+   "cold": {"kind": "slow", "s": 1.8},
+   "charge": {"kind": "jolt", "stamina": 10.0}
+  },
+  "conduct": {
+   "doc": "What water and iron on a player's body make of a foe's spell (what iron does to charge's hurt: bodies.schools.charge.iron): times its damage, and times what the school leaves (0: it takes no hold).",
+   "charge": {"wet": 1.25, "metal_touch": 1.5},
+   "heat": {"wet": 0.7, "wet_touch": 0.0, "metal_touch": 1.4},
+   "cold": {"wet_touch": 1.5}
+  },
+  "gestures": {"heat": "flame", "cold": "tide", "water": "tide", "charge": "storm"},
+  "spells": {
+   "heat_bolt": {"school": "heat", "form": "bolt", "cost": 10, "windup_s": 1.3, "recover_s": 1.1, "near_m": 5.0, "far_m": 16.0, "speed_mps": 10.0, "damage": 15.0, "poise": 12.0},
+   "cold_bolt": {"school": "cold", "form": "bolt", "cost": 10, "windup_s": 1.3, "recover_s": 1.1, "near_m": 5.0, "far_m": 16.0, "speed_mps": 9.0, "damage": 12.0, "poise": 12.0},
+   "charge_bolt": {"school": "charge", "form": "bolt", "cost": 12, "windup_s": 1.5, "recover_s": 1.2, "near_m": 5.0, "far_m": 16.0, "speed_mps": 11.0, "damage": 16.0, "poise": 14.0},
+   "heat_fan": {"school": "heat", "form": "cone", "cost": 8, "windup_s": 1.1, "recover_s": 1.2, "near_m": 0.0, "far_m": 2.8, "reach_m": 3.4, "cone_deg": 80.0, "damage": 13.0, "poise": 14.0},
+   "cold_fan": {"school": "cold", "form": "cone", "cost": 8, "windup_s": 1.1, "recover_s": 1.2, "near_m": 0.0, "far_m": 2.8, "reach_m": 3.4, "cone_deg": 80.0, "damage": 11.0, "poise": 14.0},
+   "cold_lance": {"school": "cold", "form": "bolt", "cost": 20, "windup_s": 1.9, "commit_s": 0.5, "recover_s": 1.3, "near_m": 1.0, "far_m": 14.0, "speed_mps": 8.0, "damage": 26.0, "poise": 20.0}
+  },
+  "casters": {
+   "outlaw_caster": {
+    "will": 32.0, "regen_per_s": 0.9, "wake_frac": 0.4, "keep_m": [6.5, 13.0], "strike_m": 1.9,
+    "pairs": [["heat_bolt", "cold_fan"], ["cold_bolt", "heat_fan"], ["charge_bolt", "cold_fan"]]
+   },
+   "arch_undead": {
+    "will": 60.0, "regen_per_s": 1.2, "wake_frac": 0.34, "keep_m": [3.5, 14.0], "strike_m": 1.4, "cool_s": 9.0, "first_s": 4.0, "break_damage": 34.0, "open_s": 1.8,
+    "pairs": [["cold_lance"]]
+   }
+  },
+  "road": {"doc": "A caster among people met on the road (surfacing/wild_encounters.json fighters.caster names who): never in a player's first fights_first fights there, then by his chance times prevalence.",
+   "fights_first": 1, "prevalence": {"none": 0.0, "rare": 0.35, "common": 1.0, "everywhere": 2.0}}
+ },
+ "start": {"schools": ["heat", "water", "charge"], "forms": ["touch", "bolt"]},
+ "book_max": 6,
+ "write": {"price_cp": 6, "minutes": 30},
+ "staff": {"base_id": "wpn.blunt.staff", "tier": "iron", "price_cp": 45},
+ "hint_after_casts": 5,
+ "flourish_level": 20,
+ "flourishes": ["focused", "wide", "lingering", "quiet"],
+ "will": {
+  "doc": "What a spell asks of his Will in the walked valley: the shape's price x the school's x its flourishes' (modifiers.json cost_mult). A foe's bolt is 10 to 12 of his 32, a fan 8. A shape without a price costs what the composer reckons by the matter it moves.",
+  "forms": {"touch": 6, "bolt": 12, "cone": 15, "wave": 15, "rune": 12, "ward": 14, "aura": 14},
+  "schools": {"heat": 1.0, "cold": 0.8, "charge": 1.1, "water": 0.5, "earth": 1.1, "rot": 0.9, "sanctity": 1.6}
+ },
+ "skill_of": {"heat": "elements", "cold": "elements", "charge": "elements", "water": "mysteries", "earth": "mysteries", "rot": "mysteries", "sanctity": "mysteries"},
+ "schools": {
+  "cold": {"at": "table", "level": 3, "price_cp": 40, "minutes": 60},
+  "earth": {"at": "table", "level": 3, "price_cp": 40, "minutes": 60},
+  "sanctity": {"at": "shrine", "level": 5, "price_cp": 25, "minutes": 120},
+  "rot": {"at": "alley", "level": 5, "price_cp": 60, "minutes": 30}
+ },
+ "forms": {
+  "cone": {"at": "table", "level": 2, "price_cp": 25, "minutes": 60},
+  "ward": {"at": "table", "level": 4, "price_cp": 30, "minutes": 60},
+  "rune": {"at": "table", "level": 6, "price_cp": 35, "minutes": 60},
+  "wave": {"at": "table", "level": 8, "price_cp": 40, "minutes": 60},
+  "aura": {"at": "table", "level": 10, "price_cp": 50, "minutes": 60}
+ },
+ "law": {
+  "doc": "What the town makes of a cast (game/magic/magic_law.gd). harmful_schools hurt in any shape but the mild ones; feared_schools count as harmful in every shape. magnitude is the deed's: the watch asks 10 + 20 x it (dialogue_service.gd arrest_fine), so 25 without a licence and 40, the law's highest petty fine, for a forbidden spell.",
+  "default_regime": "licensed",
+  "harmful_schools": ["heat", "cold", "charge"],
+  "feared_schools": ["rot"],
+  "mild_forms": ["touch", "ward", "aura"],
+  "town_radius_m": 62.0,
+  "yard_radius_m": 8.0,
+  "defence_m": 18.0,
+  "defence_after_s": 8.0,
+  "magnitude": {"unlicensed": 0.75, "forbidden": 1.5},
+  "licence": {"price_cp": 50, "days": 90}
+ },
+ "places": {
+  "table": {"near_prop": "wise_bench", "offset": [2.6, 0.0], "reach_m": 1.9},
+  "shrine": {"wild_template": "shrine"},
+  "alley": {"law_place": "fence", "offset": [-2.6, -0.8], "reach_m": 1.4}
+ },
+ "ice": {
+  "doc": "What cold does to open water in the valley and heat to the ice (game/magic/river_ice.gd). shapes: metres of the water's face a cast takes, by its shape (long_m x wide_m along the way it goes, or reach_m about the place). lasts_s in mild air, up to cold_mult times as long when the air is cold_dc (tenths of a degree) or below, from mild_dc down. keep: patches of one caster at once, the oldest goes first; max_cells: square metres of one patch. crack_s: from then on it shows and is heard. dunk: what a fall through it costs (a player's limp and wind; foes take the statuses wet and chilled). wade_m: water a foe will walk through; swim_mps, how fast one who is in it makes for the bank; give_up_s: he stands at the bank so long before he turns for home; round_m: the longest way round by a bridge he takes.",
+  "lasts_s": 60.0, "cold_mult": 2.0, "mild_dc": 100, "cold_dc": 0, "crack_s": 12.0, "keep": 5, "max_cells": 90, "clear_m": 0.9, "boat_m": 2.4,
+  "shapes": {
+   "touch": {"reach_m": 1.6},
+   "bolt": {"long_m": 6.0, "wide_m": 3.0},
+   "cone": {"reach_m": 5.0},
+   "wave": {"long_m": 9.0, "wide_m": 3.0},
+   "aura": {"reach_m": 2.4, "every_s": 0.25}
+  },
+  "melt": {"touch": 1.4, "bolt": 1.6, "cone": 4.4, "wave": 1.2, "rune": 2.0, "aura": 1.6},
+  "dunk": {"limp_s": 8.0, "wind": 30.0, "reel_s": 1.2},
+  "foes": {"wade_m": 0.85, "swim_mps": 1.5, "give_up_s": 9.0, "round_m": 60.0}
+ },
+ "bars": {
+  "doc": "Rot on the bars of the lock-up (game/scenes/valley/valley_law_life.gd, from the cell's own card). stages casts, each will and bite_hp and minutes of the clock. The guard is at the rail, on his round or dozing, hour by hour (weights by day and by night, drawn from the world's seed): at the rail he sees it, from his round he may be back early (back_pct), dozing he may hear the last bar go (hears_pct). Caught: more_hours on the sentence, the bars mended, and he stays at the rail for watch_hours.",
+  "stages": 3, "will": 14.0, "bite_hp": 6.0, "minutes": 60, "night_from_h": 21, "night_to_h": 5,
+  "day": {"rail": 50, "round": 50, "doze": 0}, "night": {"rail": 20, "round": 35, "doze": 45},
+  "back_pct": 20, "hears_pct": 40, "more_hours": 4, "watch_hours": 6
+ },
+ "bodies": {
+  "doc": "What a spell does to a body (game/magic/spell_field.gd). base: raw damage per shape before the school's `hurt`, the recipe's strength and the body's armour. dtype: the damage words of data/monsters (the first the species knows, else the last). dead_from: a body whose weakness to sanctity is at least this recoils from it. mend.aura_m: how far a mantle mends his own (a band on the march keeps about 3.1 m behind him, combat/warband.json).",
+  "max_bodies": 32,
+  "max_flights": 8,
+  "base": {"touch": 26.0, "bolt": 22.0, "cone": 15.0, "wave": 17.0, "rune": 32.0, "aura": 5.0, "ward": 7.0},
+  "known_bolt": {"doc": "Flame, Tide and Storm off the staff (they fly as projectiles of their own): their share of the staff's listed damage, the poise they break, and whether a raised shield stops them. Stone is the school that breaks a guard.",
+   "damage_mult": 0.75, "poise": 14.0, "breaks_guard": false},
+  "soft": ["leather", "cloth", "padded"],
+  "rain": {"states": ["rain", "storm"], "from_bps": 2500, "roof_m": 14.0, "soaked_from": 0.5},
+  "width_of": {"wide": 1.4, "focused": 0.7},
+  "shapes": {
+   "touch": {"reach_m": 2.0, "width_m": 0.45},
+   "bolt": {"reach_m": 34.0, "width_m": 0.25, "speed_mps": 24.0, "past_m": 1.5},
+   "cone": {"reach_m": 4.4, "half_deg": 40.0},
+   "wave": {"width_m": 1.0, "speed_mps": 9.0, "up_m": 0.9},
+   "rune": {"reach_m": 2.0, "keep": 4},
+   "ward": {"width_m": 1.6, "thick_m": 0.18, "high_m": 2.0, "cover_m": 2.6, "keep": 2, "again_s": 1.2},
+   "aura": {"reach_m": 2.4, "lasts_s": 6.0, "pulse_s": 1.0}
+  },
+  "turns": {"solid": ["earth", "cold"], "whole": 1.0, "counter": 0.9, "else": 0.6},
+  "schools": {
+   "heat": {"hurt": 1.0, "pierce": 0.3, "poise": 14.0, "dtype": ["heat"], "on_wet": 0.6},
+   "cold": {"hurt": 0.95, "pierce": 0.3, "poise": 10.0, "dtype": ["cold"]},
+   "charge": {"iron": 1.38, "iron_pierce": 0.9, "hurt": 0.95, "pierce": 0.6, "poise": 12.0, "dtype": ["charge", "shock"], "on_wet": 1.35, "leap_m": 4.0, "leap_wet_m": 8.0, "leap_hurt": 0.6},
+   "water": {"hurt": 0.25, "pierce": 0.1, "poise": 10.0, "dtype": ["water"], "shove_m": 1.6},
+   "earth": {"hurt": 0.9, "pierce": 0.1, "poise": 60.0, "dtype": ["earth", "crush"], "breaks_guard": true},
+   "rot": {"hurt": 0.75, "pierce": 0.5, "poise": 6.0, "dtype": ["rot"], "bite_hp": 6.0},
+   "sanctity": {"hurt": 0.3, "pierce": 0.3, "poise": 8.0, "dtype": ["sanctity"], "dead_from": 1.8, "hurt_dead": 0.8, "bones_m": 1.2,
+    "mend": {"touch": 16.0, "aura": 5.0, "ward": 2.0, "aura_m": 3.8}, "hush_s": 12.0}
+  },
+  "statuses": {
+   "burning": {"s": 5.0, "every_s": 0.5, "raw": 2.0, "pierce": 0.7, "metal_lasts": 1.4},
+   "chilled": {"s": 6.0, "pace": 0.5},
+   "frozen": {"s": 1.6, "again_s": 9.0},
+   "wet": {"s": 12.0, "soft_lasts": 1.5, "soft_pace": 0.85},
+   "off_balance": {"s": 5.0, "poise_left": 0.4},
+   "rotted": {"s": 180.0, "bare": 0.2, "bare_max": 0.6, "taken": 1.25, "deal": 0.55, "calm_s": 10.0},
+   "awed": {"s": 3.0, "hold_s": 1.2, "shove_m": 1.1, "pace": 0.4}
+  }
+ }
+}

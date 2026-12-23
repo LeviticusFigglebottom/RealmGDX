@@ -605,6 +605,30 @@
        "type": "int"
       }
      ],
+     "name": "envoys",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "actor_id",
+       "type": "int"
+      }
+     ],
+     "name": "embassies",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "actor_id",
+       "type": "int"
+      }
+     ],
      "name": "war_calls",
      "return_value": {
       "type": "Array"
@@ -995,6 +1019,29 @@
     {
      "arguments": [
       {
+       "name": "settlement_id",
+       "type": "int"
+      },
+      {
+       "name": "max_days",
+       "type": "int"
+      }
+     ],
+     "name": "get_fates",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "is_living",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [
+      {
        "name": "actor_id",
        "type": "int"
       }
@@ -1185,6 +1232,34 @@
      "name": "plot_actions",
      "return_value": {
       "type": "PackedStringArray"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "actor_id",
+       "type": "int"
+      },
+      {
+       "name": "slot",
+       "type": "int"
+      },
+      {
+       "name": "name",
+       "type": "String"
+      },
+      {
+       "name": "died",
+       "type": "bool"
+      },
+      {
+       "name": "client_seq",
+       "type": "int"
+      }
+     ],
+     "name": "submit_succeed",
+     "return_value": {
+      "type": "bool"
      }
     },
     {
@@ -1510,6 +1585,22 @@
     {
      "arguments": [],
      "name": "get_poi_events",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "settlement_id",
+       "type": "int"
+      },
+      {
+       "name": "max_days",
+       "type": "int"
+      }
+     ],
+     "name": "get_fates",
      "return_value": {
       "type": "Array"
      }
