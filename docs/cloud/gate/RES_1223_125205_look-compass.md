@@ -1,4 +1,4 @@
-# Result 1223_125205_look-compass (part, 1 to come, 13:19 UTC, by GT8)
+# Result 1223_125205_look-compass (part, 1 to come, 13:22 UTC, by GT8)
 - branch: claude/prod-ui-compass@c09edd67; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -304,5 +304,8 @@ test_orientation_live, test_your_place, line, never_sticks, save_and_multislot a
 - **test_hud_layout L9 is this branch's red:** green on af736fff. The target bar of a locked foe is no longer where the test wants it inside the compass region (the FAIL line below has the numbers).
 - test_onboarding_card_height CH1: red on the base too (the same 244). Not the compass.
 - test_flagon_first_minute FF01 (vitals 0.35, weapons 1.00 in the inn) and test_valley_polish INPUT are red; both being run on af736fff. The one SCRIPT ERROR once shown for test_voice_slips was the words "0 SCRIPT ERRORs" in its own report.
+- L9 in numbers: the bar reaches y 195 where the region ends at 182, 13 px too low.
+- **test_overhaul_p6b_live_combat, alone: 10 of 10 green.** test_player_screens, test_settlement_reasons, test_z_e_rule green.
+- test_flagon_first_minute FF01: red on the base too, the same numbers. Not the compass.
 
 
