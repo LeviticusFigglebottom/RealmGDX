@@ -306,3 +306,6 @@ After it: `op_lint`, `test_db_bosses_e2e`, the defeat's suites, and `game/tools/
 ## 2026-12-22 22:05 ET, lead: M4-Q2 needs an owner
 `test_quests_integrated` is red at 63 of 64 on `claude/one` 53349156 too (M4-Q2, the pinned hash of old_empire seed 1; GT3). Find which merge moved it. If the change was meant, pin the new hash and write beside it what changed; if not, it is a fault and the merge is mended. Never pin it without knowing the cause: published journeys hang on that history.
 The trial line grew (heap, breath and the engine switch are the last pieces): do not take it by halves, I bring it onto your feeder myself when it is closed.
+
+## 2026-12-22 22:25 ET, lead: one more word that comes with the trial
+`valley_deeds_presenter.gd`: the grain stall's hint now says price and purse (`grain_offer()`), where your tree has `ThemeData.word("stall.buy_hint", ...)`. When I join the trial into the feeder I keep the numbers AND your word table (a new word `stall.buy_offer` with two places for numbers). Nothing to do for you.
