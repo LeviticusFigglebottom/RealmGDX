@@ -10,7 +10,8 @@ extends RefCounted
 ##   after_plan(built)               takes the pieces out of the voxels that are drawn by themselves (the wreck floats)
 ##   water(built, field)             the basin's water in the level's field; its own mesh
 ##
-## tags (SiteDungeonSave `moment`): "begun:<n>" it has happened (n: which way fell in), "dug" the way is clear again.
+## tags (SiteDungeonSave `moment`): "begun:<n>" it has happened (n: which way fell in), "dug" the way is clear again,
+## "lit:<n>" the n-th of the fires that went out burns again.
 ## Whoever loads in the middle finds it done: the heap lies, the water stands, the crew is up.
 
 const S := 1.0 / 16.0
@@ -56,6 +57,9 @@ static func lay(built: Dictionary, plan: Dictionary, level: int, tags: Array) ->
 		"collapse": _ways(built, plan, level, rm, m)
 		"crew": _ship(built, plan, level, rm, m)
 		"tide": _berth(built, plan, level, rm, m)
+		"dark": _lamps(built, rm, m, tags)
+		"watchers": _figures(built, plan, level, rm, m)
+		"call": _boards(built, plan, level, rm, m)
 	if not bool(m.get("ok", false)):
 		return {}
 	built["moment"] = m
@@ -484,6 +488,232 @@ static func _berth(built: Dictionary, plan: Dictionary, level: int, rm: Dictiona
 	m["ghost"] = ghost
 	_name_piece(built, String(m.room), Vector3i(c.x + (0 if along_x else half.x + 6), fy, c.y + (half.y + 6 if along_x else 0)))
 	m["ok"] = true
+
+
+# ------------------------------------------------------------------ the fires that go out
+
+## The room's fires, gathered to a few places where a hand can light them again.
+static func _lamps(built: Dictionary, rm: Dictionary, m: Dictionary, tags: Array) -> void:
+	var o: Vector3i = built.get("origin", Vector3i.ZERO)
+	var lo := Vector3((rm.lo as Vector3i) - o) - Vector3.ONE * 3.0
+	var hi := Vector3((rm.hi as Vector3i) - o) + Vector3.ONE * 3.0
+	var fy := int(rm.floor_y) - o.y
+	var lamps: Array = []
+	var spots: Array = []
+	for k: String in ["bowls", "braziers", "hearth", "torches", "candles"]:
+		for v: Variant in (built.anchors as Dictionary).get(k, []):
+			if not (v is Vector3 or v is Vector3i):
+				continue
+			var p := Vector3(v)                             # (anchors are the built volume's own cells, as SiteFx reads them)
+			if p.x < lo.x or p.x >= hi.x or p.z < lo.z or p.z >= hi.z or p.y < lo.y or p.y >= hi.y:
+				continue
+			var near := -1
+			for i in spots.size():
+				if near < 0 and Vector2((spots[i] as Vector3i).x - p.x, (spots[i] as Vector3i).z - p.z).length() < 56.0:
+					near = i
+			if near < 0 and spots.size() >= 4:
+				near = _nearest(spots, p)
+			if near < 0:
+				near = spots.size()
+				spots.append(Vector3i(int(p.x), fy, int(p.z)))
+			lamps.append({at = p, cluster = near})
+	if lamps.size() < 3:
+		return
+	var lit: Array = []
+	for t: Variant in tags:
+		if String(t).begins_with("lit:"):
+			lit.append(int(String(t).trim_prefix("lit:")))
+	m["lamps"] = lamps
+	m["spots"] = spots
+	m["lit"] = lit
+	m["ok"] = true
+
+
+static func _nearest(spots: Array, p: Vector3) -> int:
+	var got := 0
+	for i in spots.size():
+		if Vector3(spots[i] as Vector3i).distance_squared_to(p) < Vector3(spots[got] as Vector3i).distance_squared_to(p):
+			got = i
+	return got
+
+
+# ------------------------------------------------------------------ those who watch
+
+const FIGURE := Vector3i(14, 44, 14)
+
+## Robed figures of stone on low plinths along the walls, their heads apart (SiteStage turns them); `tell`: the door of this
+## room that is nearest to the end of the place.
+static func _figures(built: Dictionary, plan: Dictionary, level: int, rm: Dictionary, m: Dictionary) -> void:
+	var tell := _door_on(built, plan, rm, String(m.room))
+	if tell.x < 0:
+		return
+	var o: Vector3i = built.get("origin", Vector3i.ZERO)
+	var lo: Vector3i = (rm.lo as Vector3i) - o
+	var hi: Vector3i = (rm.hi as Vector3i) - o
+	var fy := int(rm.floor_y) - o.y
+	var vol: VoxelVolume = built.volume
+	var pal: VoxelPalette = built.pal
+	var stone: Array = pal.groups[&"dflag"]
+	var heads: Array = []
+	var ends: Array = [tell]
+	for e: Variant in rm.exits:
+		ends.append((e as Vector3i) - o)
+	for side in 4:
+		var x_wall := side < 2                               # which walls: the two across x, then the two across z
+		var a := lo.z if x_wall else lo.x
+		var b := hi.z if x_wall else hi.x
+		var n := floori((b - a - 40) / 38.0)
+		for i in n:
+			if heads.size() >= int((m.row as Dictionary).get("n", 10)):
+				break
+			var u := roundi(a + 20.0 + (b - a - 40.0) * (i + 0.5) / n)
+			var c := Vector2i.ZERO
+			match side:
+				0: c = Vector2i(lo.x + 13, u)
+				1: c = Vector2i(hi.x - 13, u)
+				2: c = Vector2i(u, lo.z + 13)
+				3: c = Vector2i(u, hi.z - 13)
+			if ends.any(func(d: Vector3i) -> bool: return Vector2(d.x - c.x, d.z - c.y).length() < 30.0):
+				continue
+			var half := Vector2i(7, 7)
+			if not _on_floor(vol, c, fy, half, 2) or _in_use(built, plan, level, Vector3i(c.x - 7, fy, c.y - 7), Vector3i(c.x + 7, fy + 44, c.y + 7)):
+				continue
+			var taken := heads.any(func(h: Dictionary) -> bool: return Vector2((h.at as Vector3).x - c.x, (h.at as Vector3).z - c.y).length() < 30.0)
+			if taken:
+				continue
+			_clear(built, Vector3i(c.x - 7, fy, c.y - 7), Vector3i(c.x + 7, fy + FIGURE.y, c.y + 7), fy + FIGURE.y)
+			_robed(vol, stone, Vector3i(c.x, fy, c.y), x_wall)
+			var yaw: float = [PI * 0.5, -PI * 0.5, 0.0, PI][side]
+			heads.append({at = Vector3(c.x + 0.5, fy + 34.0, c.y + 0.5), yaw = yaw})
+	if heads.size() < 4:
+		return
+	var head := VoxelVolume.new()
+	head.create(Vector3i(9, 10, 9))
+	pal.apply_to(head)
+	for x in 9:
+		for y in 10:
+			for z in 9:
+				var r := Vector3((x - 4) / 3.9, (y - 4.5) / 5.0, (z - 3.6) / 4.2).length()
+				var hood := r <= 1.0 and (z < 6 or absi(x - 4) >= 3 or y >= 8)
+				var face := z <= 6 and absi(x - 4) <= 2 and y >= 1 and y <= 7 and not (z == 6 and (y == 5 and absi(x - 4) in [1, 2] or y == 2 and absi(x - 4) <= 1))
+				var nose := z == 7 and x == 4 and y in [3, 4]
+				if hood or face or nose:
+					head.set_voxel(x, y, z, int(stone[int(VoxelVolume.hash3(x, y, z) * 0.999 * stone.size())]))
+	m["heads"] = heads
+	m["head"] = head
+	m["tell"] = tell
+	m["ok"] = true
+
+
+## A plinth and a robed figure on it, its hands folded, without a head; as wide as it is deep, so it may face any way.
+static func _robed(vol: VoxelVolume, stone: Array, c: Vector3i, x_wall: bool) -> void:
+	for y in 34:
+		var wide := 6.6 if y < 6 else lerpf(5.4, 4.0, clampf((y - 6) / 14.0, 0.0, 1.0))
+		if y >= 25 and y < 31:
+			wide = 5.6                                        # the shoulders
+		elif y >= 31:
+			wide = 2.2                                        # the neck
+		for a in range(-7, 7):
+			for b in range(-7, 7):
+				var p := Vector2(a + 0.5, b + 0.5)
+				var inside := maxf(absf(p.x), absf(p.y)) < wide if y < 6 else p.length() < wide * (1.0 if y >= 31 or posmod(int(p.angle() * 5.0), 2) == 0 or y > 24 else 0.9)
+				if not inside:
+					continue
+				var arm := y in [18, 19, 20] and absf(p.x if x_wall else p.y) > 3.0
+				vol.set_voxel(c.x + a, c.y + y, c.z + b, int(stone[posmod(y >> 3, 2) if y < 6 or arm else int(VoxelVolume.hash3(c.x + a, y >> 2, c.z + b) * 0.999 * stone.size())]))
+
+
+## The door of the room from which it is the fewest rooms to the end of the place; (-1, ..) when no door leads there.
+static func _door_on(built: Dictionary, plan: Dictionary, rm: Dictionary, room: String) -> Vector3i:
+	var o: Vector3i = built.get("origin", Vector3i.ZERO)
+	var goal := String(((plan.get("mission", {}) as Dictionary).get("boss", {}) as Dictionary).get("room", ""))
+	if goal == "" or goal == room:
+		for r: Dictionary in _rooms_of(plan):
+			if String(r.role) == "boss":
+				goal = String(r.id)
+	var best := Vector3i(-1, -1, -1)
+	var fewest := 1 << 20
+	for L: Dictionary in plan.levels:
+		for e: Dictionary in L.edges:
+			if String(e.kind) == "walled" or not room in [String(e.a), String(e.b)]:
+				continue
+			var other := String(e.b) if String(e.a) == room else String(e.a)
+			var steps := int(SiteJudge._bfs(plan, other, false).get(goal, 1 << 20)) if other != goal else 0
+			if steps >= fewest or not (built.rooms as Dictionary).has(other):
+				continue
+			var to: Dictionary = built.rooms[other]
+			var mid := (Vector3(to.lo as Vector3i) + Vector3(to.hi as Vector3i)) * 0.5
+			var near := INF
+			for x: Variant in rm.exits:
+				if Vector3(x as Vector3i).distance_to(mid) < near:
+					near = Vector3(x as Vector3i).distance_to(mid)
+					best = (x as Vector3i) - o
+					fewest = steps
+	return best
+
+
+static func _rooms_of(plan: Dictionary) -> Array:
+	var out: Array = []
+	for L: Dictionary in plan.levels:
+		out.append_array(L.rooms)
+	return out
+
+
+# ------------------------------------------------------------------ what goes over
+
+## A long table with a bench on either side, where there is room for them and for their falling over; none is no fault.
+static func _boards(built: Dictionary, plan: Dictionary, level: int, rm: Dictionary, m: Dictionary) -> void:
+	m["ok"] = true
+	m["boards"] = []
+	if int((m.row as Dictionary).get("tables", 0)) <= 0:
+		return
+	var o: Vector3i = built.get("origin", Vector3i.ZERO)
+	var lo: Vector3i = (rm.lo as Vector3i) - o
+	var hi: Vector3i = (rm.hi as Vector3i) - o
+	var fy := int(rm.floor_y) - o.y
+	var along_x := hi.x - lo.x >= hi.z - lo.z
+	var half := Vector2i(24, 26) if along_x else Vector2i(26, 24)
+	var c := _place(built, plan, level, lo, hi, fy, half)
+	if c.x < 0:
+		return
+	var vol: VoxelVolume = built.volume
+	var pal: VoxelPalette = built.pal
+	_clear(built, Vector3i(c.x - half.x, fy, c.y - half.y), Vector3i(c.x + half.x, fy + 30, c.y + half.y), fy + 30)
+	var yaw := 0.0 if along_x else PI * 0.5
+	var side := Vector3(0, 0, 1) if along_x else Vector3(1, 0, 0)
+	var at := Vector3(c.x, fy, c.y)
+	m["boards"] = [
+		{vol = _trestle(pal, Vector3i(40, 13, 12)), at = at, yaw = yaw, over = 6.0},
+		{vol = _trestle(pal, Vector3i(36, 7, 5)), at = at + side * 12.0, yaw = yaw, over = 2.5},
+		{vol = _trestle(pal, Vector3i(36, 7, 5)), at = at - side * 12.0, yaw = yaw, over = -2.5}]
+	var ghost: Array[Vector3i] = []                      # nobody of the level walks there, standing or fallen
+	var g := Vector2i(21, 20) if along_x else Vector2i(20, 21)
+	var beam: Array = pal.groups[&"dtimber"]
+	for x in range(c.x - g.x, c.x + g.x):
+		for z in range(c.y - g.y, c.y + g.y):
+			for y in range(fy, fy + 14):
+				if vol.get_voxel(x, y, z) == 0:
+					vol.set_voxel(x, y, z, int(beam[0]))
+					ghost.append(Vector3i(x, y, z))
+	m["ghost"] = ghost
+	_name_piece(built, String(m.room), Vector3i(c.x, fy, c.y) + (Vector3i(0, 0, 25) if along_x else Vector3i(25, 0, 0)))
+
+
+## A board on two trestles.
+static func _trestle(pal: VoxelPalette, sz: Vector3i) -> VoxelVolume:
+	var v := VoxelVolume.new()
+	v.create(sz)
+	pal.apply_to(v)
+	var plank: Array = pal.groups[&"dplank"]
+	var beam: Array = pal.groups[&"dtimber"]
+	for x in sz.x:
+		for z in sz.z:
+			v.set_voxel(x, sz.y - 1, z, int(plank[posmod(floori(z / 3.0) + (x >> 4), plank.size())]))
+			var leg := (x in [5, 6] or x in [sz.x - 7, sz.x - 6]) and (z < 2 or z >= sz.z - 2)
+			for y in sz.y - 1:
+				if leg or (y == sz.y - 2 and x in [5, 6, sz.x - 7, sz.x - 6]):
+					v.set_voxel(x, y, z, int(beam[0]))
+	return v
 
 
 ## After the walk and the occupants' places are known, before anything is meshed: a hull is drawn and stood on by itself, its

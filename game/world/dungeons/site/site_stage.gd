@@ -43,7 +43,8 @@ var _step := -1
 static func make(p_sd: ValleySiteDungeons, p_slot: int, p_built: Dictionary, p_best: DungeonBestiary) -> SiteStage:
 	if not p_built.has("moment"):
 		return null
-	var n := SiteStage.new()
+	var n: SiteStage = SiteStage.new() if String((p_built.moment as Dictionary).stage) in ["collapse", "crew", "tide"] \
+		else (load("res://world/dungeons/site/site_stage_rooms.gd") as GDScript).new() as SiteStage
 	n.name = "SiteStage"
 	n.sd = p_sd
 	n.slot = p_slot
@@ -60,8 +61,18 @@ func _ready() -> void:
 	match String(m.stage):
 		"crew": _seat_the_crew()
 		"tide": _float_the_hull()
+		_: _ready_more()
 	if way >= 0:
 		phase = "done"
+
+
+## The stages of SiteStageRooms.
+func _ready_more() -> void:
+	pass
+
+
+func _more_tick(_dt: float) -> void:
+	pass
 
 
 # ------------------------------------------------------------------ who and where
@@ -144,6 +155,7 @@ func _physics_process(dt: float) -> void:
 		"collapse": _collapse_tick()
 		"crew": _crew_tick(dt)
 		"tide": _tide_tick(dt)
+		_: _more_tick(dt)
 
 
 func _go(p: String) -> void:
@@ -531,9 +543,10 @@ func _gutter(k: float) -> void:
 		for n: Node in vis.find_children("*", "OmniLight3D", true, false):
 			if (n as OmniLight3D).global_position.distance_to((a + b) * 0.5) < 9.0:
 				_lights.append([n, (n as OmniLight3D).light_energy])
+	var fx := vis.get_node_or_null(^"SiteFx") as ValleySiteDungeonFx
 	for l: Array in _lights:
-		if is_instance_valid(l[0]):
-			(l[0] as OmniLight3D).light_energy = float(l[1]) * lerpf(1.0, float(row.get("light_k", 0.35)), k)
+		if is_instance_valid(l[0]) and fx != null:
+			fx.dim((l[0] as OmniLight3D).global_position, 0.8, lerpf(1.0, float(row.get("light_k", 0.35)), k))
 
 
 # ------------------------------------------------------------------ the tide

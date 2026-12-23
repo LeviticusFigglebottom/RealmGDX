@@ -446,14 +446,15 @@ static func _read_opt(row: Dictionary, r: Dictionary, sets: Array) -> void:
 
 # ------------------------------------------------------------------ the moment of a kind (SiteMoments)
 
-## What has happened in the room of the kind's moment, for everyone: "begun:<n>" (once, whichever way it began), "dug".
+## What has happened in the room of the kind's moment, for everyone: "begun:<n>" (once, whichever way it began), "dug", "lit:<n>".
 func mark_moment(site_id: String, tag: String) -> Dictionary:
-	if site_id == "" or not (tag == "dug" or (tag.begins_with("begun:") and tag.trim_prefix("begun:").is_valid_int())):
+	var numbered := (tag.begins_with("begun:") or tag.begins_with("lit:")) and tag.get_slice(":", 1).is_valid_int()
+	if site_id == "" or not (tag == "dug" or numbered):
 		return _r(false, false)
 	var had := SiteMoments.begun(moment_tags(site_id))
-	if tag == "dug" and had < 0:
+	if not tag.begins_with("begun:") and had < 0:
 		return _r(false, false)
-	if tag != "dug" and had >= 0:
+	if tag.begins_with("begun:") and had >= 0:
 		return _r(true, false)
 	var st := _site(site_id)
 	if not st.has("moment"):

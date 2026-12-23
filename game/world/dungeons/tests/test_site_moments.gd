@@ -12,13 +12,18 @@ extends SceneTree
 ##   MO7 saved in the middle and loaded into a new session: the heap lies there and can be cleared, the crew is up, the
 ##       water stands; a save without a moment has no row and is the same to the byte
 ##   MO8 begun by another player, it happens here too, once
+##   MO9 the dark: every fire of the room goes out, the farthest first; two of the near ones are called; a hand lights a
+##       cluster again and it burns after a load, the others stay out
+##   MO10 the watchers: the heads follow him round the room, then all look at the door that leads on, also after a load
+##   MO11 the call: those of the room come to him, then those near it; nobody of the level stands in what goes over
 ## Planted (`-- --plant=<name>`): `harsh` (it falls on whoever stands there) MO3 red; `forget` (the save loses the row) MO7
-## red; `walled` (the pulls do nothing) MO4 red.
+## red; `walled` (the pulls do nothing) MO4 red; `deaf` (nobody hears the call) MO11 and MO9 red; `stiff` (the heads do not
+## turn) MO10 red.
 ## godot --headless --path game --script res://world/dungeons/tests/test_site_moments.gd [-- --only=mine] [--seeds=N]
 
 const SLOT := 1
 const Rig := preload("res://world/dungeons/tests/ws8b_barrow_rig.gd")
-const KINDS := ["mine", "barrow", "smugglers_cove"]
+const KINDS := ["mine", "barrow", "smugglers_cove", "catacomb", "crypt", "ruin_hideout", "warren", "beast_nest", "sewer"]
 
 
 ## What SiteStage asks of the living valley.
@@ -68,6 +73,9 @@ func _run() -> void:
 				"mine": await _mine(_plans[kind])
 				"barrow": await _crew(_plans[kind])
 				"smugglers_cove": await _tide(_plans[kind])
+				"catacomb": await _dark(_plans[kind])
+				"crypt": await _watchers(_plans[kind])
+				_: await _called(kind, _plans[kind])
 	print("SUMMARY test_site_moments: %d passed, %d failed" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
 
@@ -81,7 +89,7 @@ func _table() -> void:
 	var kinds: Dictionary = SiteMoments.table().get("kinds", {})
 	for k: String in kinds:
 		var r: Dictionary = kinds[k]
-		if not String(r.get("stage", "")) in ["collapse", "crew", "tide"] or String(r.get("line", "")) == "" or String(r.get("after", "")) == "":
+		if not String(r.get("stage", "")) in ["collapse", "crew", "tide", "dark", "watchers", "call"] or String(r.get("line", "")) == "" or String(r.get("after", "")) == "":
 			bad.append(k)
 		for when: String in r.get("sounds", {}):
 			if not known.has(String((r.sounds[when] as Array)[0])):
@@ -395,5 +403,151 @@ func _tide(plan: Dictionary) -> void:
 	var high := _level_at(x)
 	_ok("MO6", began and over and mid > low and high > mid and (high - low) / 16.0 > 0.4 and st._hull.global_position.y > keel + 0.2, "the water rises %.2f m (%.1f, %.1f, %.1f), the hull %.2f m" % [(high - low) / 16.0, low, mid, high, st._hull.global_position.y - keel])
 	_ok("MO7", is_equal_approx(_level_at(y), high) and (y.stage as SiteStage).phase == "done", "loaded while it rose: it stands at %.1f" % _level_at(y))
+	await _end(y)
+	await _end(x)
+
+
+# ------------------------------------------------------------------ the dark, the watchers, the call
+
+func _dark(plan: Dictionary) -> void:
+	var vs := DelveBotRun.boot("")
+	var x := _place(vs, plan)
+	var st := x.stage as SiteStageRooms
+	if st == null:
+		_ok("MO9", false, "no stage in the mounted level")
+		return
+	if _plant == "deaf":
+		st.row = st.row.duplicate()
+		st.row["come"] = 0
+	var hero: RigActor = x.hero
+	hero.global_position = _stand(x, _way_in(x), 1.5)
+	var could := st._callable("near").size()
+	var order: Array = []
+	var on := func(what: String) -> void:
+		order.append(what)
+	st.happened.connect(on)
+	var first := {}
+	var t := 0.0
+	while t < 14.0 and st.phase != "done":
+		await physics_frame
+		t += 1.0 / Engine.physics_ticks_per_second
+		for i in st.strengths().size():
+			if st.strengths()[i] <= 0.0 and not first.has(i):
+				first[i] = t
+	var dark := 0
+	for k: float in st.strengths():
+		dark += 1 if k <= 0.0 else 0
+	var far := -1
+	var near := -1
+	for i in st._lamps.size():
+		var d := hero.global_position.distance_to(st._world((st._lamps[i] as Dictionary).at as Vector3))
+		if far < 0 or d > hero.global_position.distance_to(st._world((st._lamps[far] as Dictionary).at as Vector3)):
+			far = i
+		if near < 0 or d < hero.global_position.distance_to(st._world((st._lamps[near] as Dictionary).at as Vector3)):
+			near = i
+	_ok("MO9", dark == st._lamps.size() and dark >= 3 and float(first.get(far, 99.0)) < float(first.get(near, -1.0)) and st.called.size() == mini(2, could),
+		"%d of %d fires out, the farthest after %.1f s, the nearest after %.1f s; %d of %d near ones come; %s" % [dark, st._lamps.size(), first.get(far, -1.0), first.get(near, -1.0), st.called.size(), could, str(order)])
+	# a hand lights one place again
+	var ids := st.points().keys()
+	var said := ""
+	var reach_ok := true
+	for id: String in ids:
+		reach_ok = reach_ok and _stand(x, st.points()[id] as Vector3, 0.9).distance_to(st.points()[id] as Vector3) < ValleySiteDungeons.POINT_REACH_M
+	if not ids.is_empty():
+		said = String((x.sd as ValleySiteDungeons).use_point(SLOT, "m|" + String(ids[0]), 0).get("text", ""))
+	var y := _place(_reload(vs), plan)
+	var st2 := y.stage as SiteStageRooms
+	var burns := 0
+	for k2: float in st2.strengths():
+		burns += 1 if k2 > 0.0 else 0
+	_ok("MO9", reach_ok and said != "" and st2.phase == "done" and burns > 0 and st2.points().size() == ids.size() - 1, "\"%s\"; after a load %d of %d burn, %d places left to light; all within reach: %s" % [said, burns, st2._lamps.size(), st2.points().size(), reach_ok])
+	await _end(y)
+	await _end(x)
+
+
+func _way_in(x: Dictionary) -> Vector3:
+	var st: SiteStage = x.stage
+	var rm: Dictionary = (st.built.rooms as Dictionary)[String(st.m.room)]
+	return (x.sd as ValleySiteDungeons)._stand_world(SLOT, (rm.exits as Array)[0] as Vector3i)
+
+
+func _watchers(plan: Dictionary) -> void:
+	var vs := DelveBotRun.boot("")
+	var x := _place(vs, plan)
+	var st := x.stage as SiteStageRooms
+	if st == null:
+		_ok("MO10", false, "no stage in the mounted level")
+		return
+	if _plant == "stiff":
+		st.row = st.row.duplicate()
+		st.row["rate_deg"] = 0.0
+	if st.best != null:
+		Rig.freeze_others(st.best, [])
+	var hero: RigActor = x.hero
+	hero.global_position = _stand(x, st._middle(), 0.5)
+	await _until(st, "watch", 6.0)
+	await _frames(60 * 6)
+	var one := st.off_from(hero.global_position)
+	hero.global_position = _stand(x, st._middle(), 3.0)
+	await _frames(60 * 4)
+	var two := st.off_from(hero.global_position)
+	var over := await _until(st, "over", 24.0)
+	var last := st.off_from(st._tell())
+	_ok("MO10", st._heads.size() >= 4 and one < 0.05 and two < 0.05 and over and last < 0.05, "%d heads; off him by %.2f and, when he has moved, %.2f; at the end off the door by %.2f" % [st._heads.size(), one, two, last])
+	var y := _place(_reload(vs), plan)
+	var st2 := y.stage as SiteStageRooms
+	await _frames(3)
+	_ok("MO10", st2.phase == "done" and st2.off_from(st2._tell()) < 0.05, "loaded again they still look at the door (%.2f)" % st2.off_from(st2._tell()))
+	await _end(y)
+	await _end(x)
+
+
+func _called(kind: String, plan: Dictionary) -> void:
+	var vs := DelveBotRun.boot("")
+	var x := _place(vs, plan)
+	var st := x.stage as SiteStageRooms
+	if st == null or st.best == null:
+		_ok("MO11", false, "%s: no stage, or nobody in the level" % kind)
+		return
+	if _plant == "deaf":
+		st.row = st.row.duplicate()
+		st.row["waves"] = []
+	var hero: RigActor = x.hero
+	hero.vitals.max_hp = 1.0e6
+	hero.vitals.hp = 1.0e6
+	hero.global_position = _stand(x, _way_in(x), 1.5)
+	var here := st._callable("room").size()
+	var near := st._callable("near").size()
+	var at := {}
+	for rec: Dictionary in st.best.occupants:
+		at[String(rec.id)] = st.best.cell_to_world(rec.cell as Vector3).distance_to(hero.global_position)
+	var stuck := 0
+	var vol: VoxelVolume = st.built.volume
+	for b: Array in st._boards:
+		for rec2: Dictionary in st.best.occupants:
+			if st.best.cell_to_world(rec2.cell as Vector3).distance_to((b[0] as Node3D).global_position) < 1.0:
+				stuck += 1
+	if here + near < 2:
+		var began := await _until(st, "warn", 4.0)
+		_ok("MO11", not began, "%s: only %d could come, and nothing happens" % [kind, here + near])
+		await _end(x)
+		return
+	var t := 0.0
+	while t < 22.0:
+		await physics_frame
+		var dt := 1.0 / Engine.physics_ticks_per_second
+		t += dt
+		st.best.tick_combat(dt, Rig.rows(hero))
+	var came := 0
+	for id: String in st.called:
+		var rec3 := st.best.find(id)
+		if float(at.get(id, 0.0)) < 4.0 or st.best.cell_to_world(rec3.cell as Vector3).distance_to(hero.global_position) < float(at[id]) - 1.0:
+			came += 1
+	var want := mini(here, int((st.row.waves[0] as Dictionary).n)) if not (st.row.waves as Array).is_empty() else 1
+	var over_ok := st._boards.all(func(b2: Array) -> bool: return absf((b2[0] as Node3D).rotation.x) > 1.5)
+	_ok("MO11", st.called.size() >= maxi(want, 2) and came * 4 >= st.called.size() * 3 and stuck == 0 and over_ok and vol != null,
+		"%s: %d in the room and %d near; %d called, %d of them came nearer; %d boards over: %s; %d stood in them" % [kind, here, near, st.called.size(), came, st._boards.size(), over_ok, stuck])
+	var y := _place(_reload(vs), plan)
+	_ok("MO11", (y.stage as SiteStage).phase == "done", "%s: loaded again it does not begin a second time" % kind)
 	await _end(y)
 	await _end(x)
