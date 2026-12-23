@@ -39,6 +39,12 @@ const WAKE_US := 800
 const ROUTES_PER_FRAME := 4
 ## A resident leaves for the hour's place up to this many clock minutes after the hour (their own draw).
 const STAGGER_MIN := 25
+## A turn of the weather sends a resident in or out within this many minutes (each at their own), and the walk it starts
+## is over after this many; from then on the schedule's hours hold again.
+const SKY_STAGGER_MIN := 7
+const SKY_WALK_MIN := 120.0
+## Who keeps their post in any weather.
+const ON_DUTY: Array[String] = ["guard", "watch", "soldier"]
 const WALK_SPEED := ValleyResidents.WALK_SPEED
 const HEAD_YAW_MAX := ValleyResidents.HEAD_YAW_MAX
 const DENSIFY_M := 6.0
@@ -84,6 +90,11 @@ class Agent extends RefCounted:
 	var by_hour := PackedInt32Array()   # hour -> schedule entry index (SettlementPlaces.where's rule)
 	var stag := PackedInt32Array()      # hour -> departure minutes after the hour
 	var spots: Array = []               # entry -> {anchor, pt: Vector2, yaw, indoors, kind}
+	var hours := PackedInt32Array()     # by_hour as the weather has it now (sky): out of doors becomes under a roof
+	var hours_was := PackedInt32Array() # and as it had it before it turned
+	var under_roof := -1                # the schedule entry they shelter at: home, else the inn; -1: they have none
+	var on_duty := false                # stays out in any weather
+	var idle := false                   # goes in already for plain rain or snow
 	var routes: Dictionary = {}         # "from>to" entry pair -> {pts: PackedVector2Array, cum: PackedFloat32Array}
 	var phase: StringName = &"indoors"
 	var place_kind := "home"
@@ -136,6 +147,12 @@ var _drawn: Array = []        # tier A and B agents
 var _route_budget := 0
 var _torn_down := false
 var _design: Object = null
+## Cloud WE: what the weather asks of whoever is out of doors (WeatherActs.shelter), what it asked before, and the clock
+## minute it turned (-1: as it is now since long ago). WeWeatherLife tells it (sky); nothing of it is saved.
+var sky_asks: StringName = &""
+var sky_asked: StringName = &""
+var sky_since := -1.0
+var _sky_left := 0.0               # clock minutes the turn is still walked for
 var _going: Array = []             # just gone from the drawn ones, fading (CrowdRig.come_or_go)
 var _was_minute := 0.0
 var _jumped := false
@@ -235,6 +252,10 @@ func tick(dt: float, viewers: Array) -> void:
 	var moved := fposmod(minute - _was_minute + 720.0, 1440.0) - 720.0
 	_jumped = absf(moved) > 3.0 + clock.time_scale / 60.0 * dt * 3.0      # the time was set, not lived through
 	_was_minute = minute
+	if sky_since >= 0.0:
+		_sky_left -= maxf(0.0, moved)
+		if _jumped or _sky_left <= 0.0:
+			sky_since = -1.0                   # whoever went in or out for the weather is there
 	_viewer_moves.clear()
 	for i in viewers.size():
 		if viewers[i] is Vector3:
@@ -487,29 +508,65 @@ func _set_out(a: Agent, plan: Dictionary, from: Vector2) -> void:
 	a.walk_to = to
 
 
+## Cloud WE: what the weather asks of people now (WeatherActs.shelter: &"", &"wet" or &"hard"), from clock minute
+## `minute` on. `first`: it has been so for long (a journey just opened): nobody walks for it.
+func sky(asks: StringName, minute: float, first := false) -> void:
+	if asks == sky_asks:
+		return
+	sky_asked = asks if first else sky_asks
+	sky_asks = asks
+	sky_since = -1.0 if first else fposmod(minute, 1440.0)
+	_sky_left = SKY_WALK_MIN
+	for tw: Town in towns:
+		for a: Agent in tw.agents:
+			a.hours = _hours_under(a, sky_asks)
+			a.hours_was = _hours_under(a, sky_asked)
+
+
+## The day's schedule entries under weather that asks `asks`: whoever would be out of doors, and has no need to, is
+## under their own roof (or the inn's) instead.
+func _hours_under(a: Agent, asks: StringName) -> PackedInt32Array:
+	var out := a.by_hour.duplicate()
+	if asks == &"" or a.under_roof < 0 or a.on_duty or (asks == &"wet" and not a.idle):
+		return out
+	for h in 24:
+		if not bool((a.spots[out[h]] as Dictionary)["indoors"]):
+			out[h] = a.under_roof
+	return out
+
+
 ## What the clock says of a resident: {entry} standing there, or {entry, key, route, walked, length} on the way to it.
 func _plan(a: Agent, minute: float, budgeted: bool) -> Dictionary:
 	var m := fposmod(minute, 1440.0)
 	var h := int(m / 60.0)
-	var cur := a.by_hour[h]
+	var cur := a.hours[h]
+	if sky_since >= 0.0:                          # the weather turned a while ago: in or out from where they were then
+		var since := fposmod(m - sky_since, 1440.0)
+		var was := a.hours_was[int(sky_since / 60.0)]
+		if since < SKY_WALK_MIN and was != cur:
+			return _walk_plan(a, was, cur, since - float(a.eid % (SKY_STAGGER_MIN + 1)), budgeted)
 	var h0 := h
 	var back := 0
-	while back < 23 and a.by_hour[posmod(h0 - 1, 24)] == cur:
+	while back < 23 and a.hours[posmod(h0 - 1, 24)] == cur:
 		h0 = posmod(h0 - 1, 24)
 		back += 1
 	if back >= 23:
 		return {"entry": cur}
-	var prev := a.by_hour[posmod(h0 - 1, 24)]
 	var dep := float(h0 * 60 + a.stag[h0])
 	if h0 > h:
 		dep -= 1440.0
-	if m < dep:
+	return _walk_plan(a, a.hours[posmod(h0 - 1, 24)], cur, m - dep, budgeted)
+
+
+## The way from schedule entry `prev` to `cur`, `gone_min` clock minutes after setting out (below 0: not yet).
+func _walk_plan(a: Agent, prev: int, cur: int, gone_min: float, budgeted: bool) -> Dictionary:
+	if gone_min < 0.0:
 		return {"entry": prev}
 	var rt := _route(a, prev, cur, budgeted)
 	if rt.is_empty():
 		return {}
 	var ts := clock.time_scale if clock != null else 20.0
-	var walked := (m - dep) * 60.0 / maxf(ts, 0.001) * float(WALK_SPEED.get(a.age, 1.44))
+	var walked := gone_min * 60.0 / maxf(ts, 0.001) * float(WALK_SPEED.get(a.age, 1.44))
 	var cum: PackedFloat32Array = rt["cum"]
 	var length := cum[cum.size() - 1]
 	if walked >= length:
@@ -606,7 +663,13 @@ func _wake_some(tw: Town, budget_us: int) -> bool:
 			a.stag[h] = RealmRng.draw_int_range(seed_val, ent * 1000 + ri, RealmRng.STREAM_PPL_SCHEDULE, h, 0, 0, STAGGER_MIN)
 		for i in sched.size():
 			a.spots.append(_spot(tw, a, ri, String(sched[i][1]), String(sched[i][2]), bmap, pieces, i))
-		_at(a, a.by_hour[int(fposmod(clock.minute_f(), 1440.0) / 60.0)])
+			if a.under_roof < 0 and bool((a.spots[i] as Dictionary)["indoors"]):
+				a.under_roof = i
+		a.on_duty = String(r.get("role", "")) in ON_DUTY
+		a.idle = String(r.get("work", "")) == "" or a.age == "child"
+		a.hours = _hours_under(a, sky_asks)
+		a.hours_was = _hours_under(a, sky_asked)
+		_at(a, a.hours[int(fposmod(clock.minute_f(), 1440.0) / 60.0)])
 		tw.agents.append(a)
 		tw.by_key[a.key] = a
 		if visuals:

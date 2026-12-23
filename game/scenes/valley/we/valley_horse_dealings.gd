@@ -175,6 +175,8 @@ func settle(lv: Node, vm: ValleyMounts, slot: int) -> void:
 		vm.show_horse(hb, home)
 		if home:
 			_at_rail(vm, hid, hb)
+		else:
+			hb.mode = &"idle"                # sold away: she must not count as one that stands in the stable
 	var t := b.theft(slot)
 	if not t.is_empty() and not bool(t["found"]):
 		_at_den(vm, slot, t)
@@ -210,7 +212,7 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	var out: Array = []
 	for hid: String in vm.rails:
 		var o := b.other(slot, hid)
-		if owner_name(lv, hid) == "":
+		if owner_name(lv, hid) == "" or _his_own(vm, slot, hid):
 			continue
 		if String(o["st"]) == "home":
 			var hb := vm.body(slot, hid)
@@ -357,13 +359,26 @@ func open_take(lv: Node, hid: String) -> Dictionary:
 			{"id": "leave", "text": HorseStock.word("take", "leave"), "hint": "", "enabled": true}]})
 
 
+## One of the rails' horses that he has paid for: nobody can steal her from himself.
+static func _his_own(vm: ValleyMounts, slot: int, hid: String) -> bool:
+	var mine: Dictionary = vm.owned.get(slot, {})
+	return mine.has(hid) and String(mine[hid]) != ValleyMounts.TAKEN
+
+
+## A journey was opened in the same valley: what was cried out in the one before counts for nothing.
+func on_loaded(_lv: Node) -> void:
+	_said.clear()
+	_known.clear()
+	_fight = ""
+
+
 ## The deed: Theft from her owner, before whoever sees it; then he is up and away on her.
 func take(lv: Node, slot: int, hid: String) -> Dictionary:
 	var vm := mounts(lv)
 	var b := book(lv)
 	var d := _deeds(lv)
 	var o := b.other(slot, hid)
-	if d == null or String(o["st"]) != "home" or vm.is_mounted(slot):
+	if d == null or String(o["st"]) != "home" or vm.is_mounted(slot) or _his_own(vm, slot, hid):
 		return {"ok": false, "error": "not_here"}
 	var rec := _deed(lv, slot, hid, vm.body(slot, hid).global_position)
 	var ow := d.person_by_key(String(HorseStock.horse(hid)["owner"]))
@@ -769,7 +784,9 @@ func _owner_sees(lv: Node, slot: int, hid: String, o: Dictionary, who: ValleyRes
 	_cry(lv, res, who, a, HorseStock.word("owner", "know", vars(lv, hid)))
 	var d := _deeds(lv)
 	var ow := d.person_by_key(who.key)
-	if bool(o["named"]) and int(o["ev"]) != 0 and d.store.events.has(int(o["ev"])) and not _law(lv).disguised(slot):
+	if _law(lv).disguised(slot):
+		return                               # under a hood only the horse is known: no second charge for the one deed
+	if bool(o["named"]) and int(o["ev"]) != 0 and d.store.events.has(int(o["ev"])):
 		d.store.add_info(ow, int(o["ev"]), 0, 255, 0, 0, 230)     # the town's law takes it from here (ValleyLaw.charge_known_live)
 		o["known"] = true
 	else:

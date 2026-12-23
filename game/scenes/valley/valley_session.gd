@@ -1263,8 +1263,10 @@ func slot_has_mount(player_slot: int) -> bool:
 		var mad: Variant = gs_v.call(&"get_subsystem", "valley_mounts")
 		if mad != null and mad.has_method(&"to_dict"):
 			var rec: Dictionary = mad.call(&"to_dict", player_slot)
-			if not (rec.get("horses", []) as Array).is_empty():
-				return true
+			var gone := String(((rec.get("goods", {}) as Dictionary).get("theft", {}) as Dictionary).get("horse", ""))
+			for h: Variant in (rec.get("horses", []) as Array):
+				if not (h is Dictionary) or gone == "" or String((h as Dictionary).get("id", "")) != gone:       # cloud WE: a stolen one carries nobody
+					return true
 	if hub_m8 != null and hub_m8.travel != null and hub_m8.travel.slots.has(player_slot):
 		var ts: Dictionary = hub_m8.travel.slots[player_slot]
 		if int(ts.get("mounted_id", 0)) > 0 or not (ts.get("mounts", []) as Array).is_empty():

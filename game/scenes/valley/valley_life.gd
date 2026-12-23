@@ -98,6 +98,14 @@ func use(lv: Node, t: Dictionary) -> bool:
 	return bool(p.call(&"use_interact_target", lv, t))
 
 
+## A journey stands (boot, Continue, quick load): a provider with on_loaded(lv) lets go of what belonged to the last one.
+func loaded(lv: Node) -> void:
+	for n: String in _order:
+		var p: Object = _providers[n]
+		if p != null and p.has_method(&"on_loaded"):
+			p.call(&"on_loaded", lv)
+
+
 func tick(lv: Node, dt: float) -> void:
 	for n: String in _order:
 		var p: Object = _providers[n]

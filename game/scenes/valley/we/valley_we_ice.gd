@@ -134,6 +134,15 @@ func settle(at_once := false) -> void:
 		(skin.material_override as StandardMaterial3D).albedo_color = Color(1, 1, 1, 0.82 if st == "thin" else 0.95).lerp(Color(1.25, 1.22, 1.18, 1.0), white * 0.2)
 
 
+## A journey was opened in the same valley: the hole he made in the one before is not in this one.
+func on_loaded() -> void:
+	broken_until = -1
+	cracked = 0.0
+	_said = -1000000
+	_open_s = 0.0
+	settle(true)
+
+
 ## The first moments after the valley stands (a load puts him where he was).
 func _opened() -> bool:
 	return _open_s < 3.0

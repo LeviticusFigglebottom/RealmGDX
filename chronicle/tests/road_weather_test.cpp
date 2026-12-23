@@ -249,6 +249,17 @@ int main() {
         check(old.load_bytes(base, kSchema, err) && !old.world().road_weather.known, "save.an_old_save_knows_none", err);
         std::vector<u8> d = a.encode_delta(old);
         check(old.apply_delta(d, err) && old.state_hash(nullptr) == a.state_hash(nullptr) && old.world().road_weather.known, "delta.carries_it", err);
+        {   // a save whose bytes no host ever told is refused: `why` indexes an array of hazards
+            const RoadWeather good = a.world().road_weather;
+            Chronicle bad(nullptr, 64);
+            for (int k = 0; k < 4; ++k) {
+                RoadWeather r = good;
+                if (k == 0) r.why = 200; else if (k == 1) r.pass = RP_COUNT; else if (k == 2) r.haul_loss = 10001; else r.host_loss = 60000;
+                a.world().road_weather = r;
+                check(!bad.load_bytes(a.save_bytes(), kSchema, err), "save.crafted_refused", std::to_string(k));
+            }
+            a.world().road_weather = good;
+        }
         tell(a, 0, 0, 0, 0, 0);
         check(!a.world().road_weather.known && !chunk(a, "RWTH"), "forgotten.no_chunk");
         d = a.encode_delta(re);

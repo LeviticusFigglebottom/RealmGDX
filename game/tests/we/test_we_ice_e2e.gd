@@ -183,6 +183,9 @@ func _story() -> void:
 	await LJ.press(self, v, &"quick_save")
 	await _frames(60)
 	_gate("IC4", FileAccess.file_exists(v.quick_save_path()), "the journey is saved")
+	ice._break(a, s)                         # and then it goes under him: that hole is not in the journey he saved
+	await _frames(30)
+	_gate("IC4", _swims() and not ice.is_whole(), "after the save he goes through")
 	var ch_was := s.chronicle.get_instance_id()
 	await LJ.press(self, v, &"quick_load")
 	for _i in 2400:
@@ -194,7 +197,7 @@ func _story() -> void:
 	ice = ValleyWeIce.of(v)
 	a = v.player_actor
 	_gate("IC4", not _swims() and absf(a.global_position.y - ice._top()) < 0.12 and ice.is_whole() and Vector2(a.global_position.x - p.x, a.global_position.z - p.z).length() < 1.5,
-		"loaded, he stands on the ice where he was", "%s was %s" % [str(a.global_position), str(p)])
+		"loaded, the ice is whole and he stands on it where he was", "%s was %s" % [str(a.global_position), str(p)])
 	ice.set_physics_process(false)
 	ice.floor_body.collision_layer = 0
 	await _frames(60)

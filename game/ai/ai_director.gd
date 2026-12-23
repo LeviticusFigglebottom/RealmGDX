@@ -122,6 +122,7 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 		var chron: Variant = (ses as Object).get(&"chronicle") if ses is Object and is_instance_valid(ses) else null
 		s_opts["notables"] = (chron as Object).call(&"get_notables", 0) if chron is Object and (chron as Object).has_method(&"get_notables") else []
 		settlements = SettlementCrowd.new()
+		settlements.sky(weather_life.shelter, clock.minute_f() if clock != null else 720.0, true)   # cloud WE
 		add_child(settlements)
 		settlements.setup(world, clock, des as RegionDesign, s_opts)
 	if des is RegionDesign and not (des as RegionDesign).settlement_recs.is_empty() \

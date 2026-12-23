@@ -23,6 +23,8 @@ const STALLS_FROM_H := 7.5
 const STALLS_TO_H := 18.0
 const CHILD := "child"
 const ELDER := "elder"
+const ASK_ID := "weather:ask"
+const Ctx := preload("res://dialogue/dialogue_context.gd")
 
 static var _doc: Dictionary = {}
 
@@ -110,6 +112,8 @@ func read(first := false) -> void:
 	for y: YardAnimals in (director._yards() if director != null else []):
 		y.sheltering = shelter != &""
 	var now := WeatherActs.shelter(v)
+	if director != null and director.settlements != null and is_instance_valid(director.settlements):
+		director.settlements.sky(now, m, first)      # the people of the other settlements go by the same sky
 	if now == shelter and not first:
 		return
 	var was := shelter
@@ -253,6 +257,35 @@ func answer(npc: int, old := false) -> String:
 		t = t.replace("{when}", when_word(_minute(), float(c["in_hours"]))).replace("{hours}", hours_word(float(c["in_hours"])))
 	var knee: Array = doc().get("knee", [])
 	return (String(knee[posmod(pick, knee.size())]) if old and not knee.is_empty() else "") + t
+
+
+## `resp` with the row "What will the weather do?" beside small talk: Belorgard's talk and the other settlements' alike.
+static func talk_row(host: Object, resp: Dictionary) -> Dictionary:
+	var menu: Array = (resp.get("menu", []) as Array).duplicate()
+	var at := -1
+	for i in menu.size():
+		if String((menu[i] as Dictionary).get("id", "")) == "topic:smalltalk":
+			at = i + 1
+	if at < 0 or on(host) == null or WeatherActs.sim_of(host) == null:
+		return resp
+	menu.insert(at, {"id": ASK_ID, "label": String(doc().get("ask", ""))})
+	resp["menu"] = menu
+	return resp
+
+
+## The one `talk` is with (ResidentTalk) says what truly comes; the talk goes on. `old`: with a knee of their own.
+static func talk_choice(talk: ResidentTalk, host: Object, old: bool) -> Dictionary:
+	var we := on(host)
+	var svc := talk._service()
+	if we == null or svc == null:
+		return {}
+	var npc := talk.talking
+	var pid := talk._player_person()
+	var c: Dictionary = Ctx.build(talk._store(), npc, pid, svc.call(&"memory", pid), svc.call(&"overrides_for", pid))
+	var sess: Dictionary = (svc.get(&"sessions") as Dictionary).get("%d:%d" % [pid, npc], {})
+	return {"npc": npc, "player": pid, "speaker": String(talk._store().call(&"display_name", npc)),
+		"closed": false, "outcome": "", "lines": [{"who": npc, "text": we.answer(npc, old), "kind": "topic"}],
+		"menu": svc.call(&"_menu", pid, npc, c, sess)}
 
 
 ## The weather as the dialogue's grammar names it (smalltalk.weather).

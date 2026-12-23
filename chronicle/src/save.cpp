@@ -212,6 +212,10 @@ template <class A> void dirv(A& a, World& w) { vec_size(a, w.directives); for (a
 template <class A> void rwth(A& a, World& w) {
     RoadWeather& r = w.road_weather;
     a.v(r.known); a.v(r.pass); a.v(r.why); a.v(r.haul_loss); a.v(r.host_loss); a.v(r.since);
+    if constexpr (A::reading) {                                   // the same bounds as OP_ROAD_WEATHER's: `why` indexes an array
+        const bool why = r.why == CH_WEATHER || r.why == CH_MUD || r.why == CH_SNOW || r.why == CH_STORM;
+        if (r.known > 1 || r.pass >= RP_COUNT || !why || r.haul_loss > 10000 || r.host_loss > 10000) a.ok = false;
+    }
 }
 template <class A> void schd(A& a, World& w) {
     a.v(w.tick); a.v(w.next_tick);

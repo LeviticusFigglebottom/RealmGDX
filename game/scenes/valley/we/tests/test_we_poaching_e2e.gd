@@ -246,6 +246,11 @@ func _dress_and_quiet() -> void:
 	stag["hp"] = 0.0
 	stag["alive"] = false
 	stag["corpse_t"] = 60.0
+	hl._warned = false                       # shot from so far off that he could not know whose deer it was
+	hl.last_line = ""
+	hl._watch_the_herd(v, slot)
+	_ok("DRESS", "one shot by a man who was never told is no deed: he is told", int((v.session.deeds.log as Array).back()["seq"]) == last and hl.last_line.contains("crime"), hl.last_line)
+	hl._dead.clear()
 	hl._watch_the_herd(v, slot)
 	_ok("DRESS", "a deer of the herd shot on the ground is the same deed", int((v.session.deeds.log as Array).back()["seq"]) == last + 1 and String(hl.last_deed["kind"]) == "Poach", "%d" % n0)
 	hl._watch_the_herd(v, slot)

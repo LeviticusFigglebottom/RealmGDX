@@ -18,7 +18,6 @@ const GIVER_KEYS := ["rowan_ash", "torwald_reed", "ser_aldric"]
 ## Quirks a generated resident may carry: visible ones with a tic line of their own, so the first meeting shows it.
 const GEN_QUIRKS := ["whistles", "hums_while_working", "curious", "whittles", "counts_everything", "fears_dark"]
 const GEN_ROLES := {"guard": "role.guard", "baker": "role.artisan", "commoner": "role.laborer", "merchant": "role.merchant"}
-const WEATHER_ASK := "weather:ask"
 const ACCEPT_LABEL := "I'll take it on."
 
 var host: Node = null
@@ -330,33 +329,13 @@ func _maud_choice(choice: String) -> Dictionary:
 ## Cloud WE: "What will the weather do?" stands beside small talk; whoever is asked says what truly comes, and roughly
 ## when (WeWeatherLife.answer). The old say it with a knee.
 func _weather_row(resp: Dictionary) -> Dictionary:
-	var we := WeWeatherLife.on(host)
-	var menu: Array = (resp.get("menu", []) as Array).duplicate()
-	var at := -1
-	for i in menu.size():
-		if String((menu[i] as Dictionary).get("id", "")) == "topic:smalltalk":
-			at = i + 1
-	if we == null or at < 0 or WeatherActs.sim_of(host) == null:
-		return resp
-	menu.insert(at, {"id": WEATHER_ASK, "label": String(WeWeatherLife.doc().get("ask", ""))})
-	resp["menu"] = menu
-	return resp
+	return WeWeatherLife.talk_row(host, resp)
 
 
 func _weather_choice() -> Dictionary:
-	var we := WeWeatherLife.on(host)
-	var svc := _service()
-	if we == null or svc == null:
-		return {}
-	var npc := talking
-	var pid := _player_person()
 	var r := _residents()
-	var a := r.agent(_resident_key(npc)) if r != null else null
-	var c: Dictionary = Ctx.build(_store(), npc, pid, svc.call(&"memory", pid), svc.call(&"overrides_for", pid))
-	var sess: Dictionary = (svc.get(&"sessions") as Dictionary).get("%d:%d" % [pid, npc], {})
-	return {"npc": npc, "player": pid, "speaker": _giver_name(npc), "closed": false, "outcome": "",
-		"lines": [{"who": npc, "text": we.answer(npc, a != null and a.age == "elder"), "kind": "topic"}],
-		"menu": svc.call(&"_menu", pid, npc, c, sess)}
+	var a := r.agent(_resident_key(talking)) if r != null else null
+	return WeWeatherLife.talk_choice(self, host, a != null and a.age == WeWeatherLife.ELDER)
 
 
 func _maud_trade(slot: int) -> void:
@@ -368,7 +347,7 @@ func _maud_trade(slot: int) -> void:
 
 func _scene_choice(choice: String) -> Dictionary:
 	if choice == "topic:rumours" or choice.begins_with("rumours:"): return ValleyRumours.talk_choice(self, choice)  # cloud U part 4: tellers and a trader's map
-	if choice == WEATHER_ASK: return _weather_choice()  # cloud WE
+	if choice == WeWeatherLife.ASK_ID: return _weather_choice()  # cloud WE
 	if choice.begins_with("family:"): return ValleyFamily.of(host).talk_choice(self, choice)  # lane N family: courting rows
 	if choice.begins_with(ValleyUpbringing.PREFIX): return ValleyUpbringing.talk_choice(self, choice)  # cloud WE
 	if choice.begins_with("needs:"): return ValleyNeeds.of(host).talk_choice(self, choice)  # lane N (QA audit 2): the healer's rows

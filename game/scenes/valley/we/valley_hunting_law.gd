@@ -134,7 +134,7 @@ func licence_days(lv: Node, slot: int) -> int:
 
 
 func bribed(lv: Node, slot: int) -> bool:
-	return int(page(lv, slot).get("bribed_until", -1)) > ValleyPlaces.today(lv)
+	return int(page(lv, slot).get("bribed_until", -1)) >= ValleyPlaces.today(lv)      # whole days: that day itself counts
 
 
 ## A shortage of bread in the town: the same one its people talk of (ValleyDeedConsequences.shortage).
@@ -547,14 +547,33 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 		_carcass["left"] = float(_carcass["left"]) - TICK_S
 		if float(_carcass["left"]) <= 0.0:
 			_carcass.clear()
-	var g := ground_at(lv, a.global_position)
-	if g == "":
+	if not _in_bowshot(lv, a.global_position):
 		_warned = false
-	elif not _warned and _flat(_ground_pos(lv, g), a.global_position) <= 30.0:
-		_warned = true
-		if licence_days(lv, slot) <= 0:
-			_say(lv, word(lv, "warn"))
+	elif not _warned:
+		_warn(lv, slot)
 	_draw(lv, slot, a)
+
+
+## Whether a shot from `pos` can bring down a deer on kept ground.
+func _in_bowshot(lv: Node, pos: Vector3) -> bool:
+	for id: String in (doc()["grounds"] as Dictionary):
+		var c := _ground_pos(lv, id)
+		if c != Vector3.INF and _flat(c, pos) <= float((doc()["grounds"][id] as Dictionary).get("m", 60.0)) + float(num("warn_beyond_m", 30)):
+			return true
+	return false
+
+
+func _warn(lv: Node, slot: int) -> void:
+	_warned = true
+	if licence_days(lv, slot) <= 0:
+		_say(lv, word(lv, "warn"))
+
+
+## A journey was opened in the same valley: the deer he shot in the one before lives.
+func on_loaded(_lv: Node) -> void:
+	_carcass.clear()
+	_dead.clear()
+	_warned = false
 
 
 ## A deer that falls to the player's own hand on kept ground, in the open, is a kill like the stalked one (and can be dressed).
@@ -574,7 +593,9 @@ func _watch_the_herd(lv: Node, slot: int) -> void:
 			continue
 		_carcass = {"pos": s["pos"], "left": float(s.get("corpse_t", 60.0))}
 		var g := ground_at(lv, s["pos"])
-		if g != "":
+		if g != "" and not _warned:
+			_warn(lv, slot)                  # shot from farther off than the post can be known: he is told, not charged
+		elif g != "":
 			on_kill(lv, slot, g, s["pos"])
 
 

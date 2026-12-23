@@ -11,6 +11,7 @@ extends SceneTree
 ##   SAVE   quick save and quick load give it all back
 ##   LOST   a stabled horse is never taken; one left out is, but only after the sign; the whistle is answered; the stable
 ##          knows where; had back by word, by coin, by night and by force; in the end the stablemaster has her
+##   KEPT   her owner takes a price for Crumb: she is his, no key offers to steal her from him and no deed can be made of it
 ##   ORPHANS none
 ## Run: godot --headless --path game --script res://scenes/valley/we/tests/test_we_horse_e2e.gd
 
@@ -105,6 +106,7 @@ func _run() -> void:
 	await _buy_and_bags()
 	await _save()
 	await _lost()
+	await _kept()
 	await LJ.finish(self, j)
 	await _frames(4)
 	var orphans := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
@@ -226,6 +228,30 @@ func _known() -> void:
 		and _law().is_answered(slot, ev) and v.session.deeds.arrest_goal(slot).is_empty(), str(_law().open_charges(slot)))
 	t.close()
 	await _frames(4)
+
+
+func _kept() -> void:
+	await _until(3)
+	if String(vm.riding.get(slot, "")) != "":
+		vm.dismount(slot, true)
+	await _by("own_caravaner")
+	var before := hd.interact_candidates(v, vm.body(slot, "own_caravaner").global_position, Vector3.FORWARD).filter(func(c: Dictionary) -> bool: return c.get("horse", "") == "own_caravaner")
+	_ok("KEPT", "planted: while she is Tessa's the key offers to untie her", before.size() == 1, str(before))
+	hd.take(v, slot, "own_caravaner")
+	vm.dismount(slot, true)
+	await _frames(4)
+	_purse(1000)
+	var t := ValleyTalk.of(v)
+	t.talk_to(v.session.deeds.person_by_key("tessa_road"))
+	t.choose("horse:keep")
+	t.close()
+	await _frames(4)
+	_ok("KEPT", "he pays and she is his", _law().purse(slot) == 1000 - hd.keep_price("own_caravaner") and String(vm.owned[slot]["own_caravaner"]) == "bought", str(_law().purse(slot)))
+	var seq := int((v.session.deeds.log as Array).back()["seq"])
+	var now := hd.interact_candidates(v, vm.body(slot, "own_caravaner").global_position, Vector3.FORWARD).filter(func(c: Dictionary) -> bool: return c.get("horse", "") == "own_caravaner")
+	var r := hd.take(v, slot, "own_caravaner")
+	_ok("KEPT", "nobody steals his own horse", now.is_empty() and not bool(r["ok"]) and int((v.session.deeds.log as Array).back()["seq"]) == seq
+		and String(vm.owned[slot]["own_caravaner"]) == "bought", "%s %s" % [now, r])
 
 
 func _hooded() -> void:

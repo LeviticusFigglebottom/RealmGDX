@@ -100,6 +100,13 @@ static func insulation_of(p_host: Node, slot: int) -> float:
 	return float(we._warm[slot])
 
 
+## A journey was opened in the same valley: its season is no turn of the year, and the Chronicle is told anew.
+func on_loaded() -> void:
+	_season = ""
+	told = {}
+	_told_id = 0
+
+
 ## A new season is told when it turns, and a feast on its morning.
 func _tell_season(s: ValleySession) -> void:
 	var se := ValleyWeSeasons.season(s)
