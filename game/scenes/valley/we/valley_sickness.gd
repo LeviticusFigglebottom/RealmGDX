@@ -319,6 +319,7 @@ func _shun(hero: RigActor, s: ValleySession) -> void:
 			"listener_forward": Vector3(sin(hero.face_yaw), 0.0, cos(hero.face_yaw)), "priority": AmbientBarkGate.PRIORITY_BARK,
 			"head_node": rig, "head_height": (rig as CrowdRig).height if rig is CrowdRig else 1.7}):
 		barks.append(line)
+		d.gate.line_memory().hear(d.gate.memory_slot, LineMemory.key_of("ambient", line))      # heard only when it was said
 		_shunned[best["id"]] = tick
 		_shun_wait = float(r.get("every_s", 22.0))
 
@@ -358,11 +359,10 @@ func _shun_line(d: AiDirector, who: Dictionary, tick: int) -> String:
 			var t := String(l).replace("{where}", where)
 			if t.length() <= room:
 				pool.append(t)
-		if pool.is_empty():
-			continue
-		var line := String(d.gate.line_memory().pick(d.gate.memory_slot, "ambient", pool, {"speaker": int(who["eid"]), "quiet_when_spent": true}).get("text", ""))
-		if line != "":
-			return line
+		var mem := d.gate.line_memory()
+		pool = pool.filter(func(t: String) -> bool: return not mem.heard_today(d.gate.memory_slot, LineMemory.key_of("ambient", t)))
+		if not pool.is_empty():
+			return String(pool[RealmRng.draw_int_range(d.world_seed, int(who["eid"]), RealmRng.STREAM_CNT_TEXT, tick, 0x51D, 0, pool.size() - 1)])
 	return ""
 
 

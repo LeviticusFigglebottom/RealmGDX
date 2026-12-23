@@ -144,8 +144,9 @@ func _among_people(enough: int, rounds: int) -> void:
 			if _sick().barks.size() >= enough:
 				return
 			LJ.stand(v, a.pos + Vector3(sin(a.yaw), 0.0, cos(a.yaw)) * 1.6, a.pos)
-			for _i in 40:
-				await physics_frame
+			var gate := v.ai_director.gate
+			var until := gate.now_s + 2.5                               # seconds of the game's, however fast the box draws
+			while gate.now_s < until:
 				await process_frame
 			_sick()._shun_wait = minf(_sick()._shun_wait, 0.5)      # the pause between two lines is judged in _pause
 			v.ai_director.gate._last_caption_end_s = -1000.0
@@ -302,6 +303,9 @@ func _story() -> void:
 	var bed := ValleySickness.chill_env(v, {"ambient_temp_c": WeatherActs.air_c(s), "insulation": 0.15}, true, 60)
 	_ok("SJ9", float(thin["chill"]) >= FullNeedsDiseaseSim.CHILL_FROM and float(warm["chill"]) < FullNeedsDiseaseSim.CHILL_FROM and float(bed["chill"]) == 0.0,
 		"the falling snow goes through thin clothes, not through warm ones, and nobody is chilled in bed", [WeatherActs.air_c(s), thin["chill"], warm["chill"]])
+	needs.after_sleep(v.local_slot, -1)                              # dried and warmed: the hours begin anew
+	(_live()["warning_flags"] as Dictionary).erase("chilled")
+	_live()["chill_h"] = 0.0
 	ws.notices.clear()
 	var worn: Array = []
 	var gear := PlayerGear.of(s, v.local_slot)
@@ -322,7 +326,7 @@ func _story() -> void:
 			ill_h = h
 			break
 	road._warm_at.clear()
-	_ok("SJ9", told_h >= 0 and (ill_h < 0 or ill_h - told_h >= 3), "hours in it: told that he is chilled, and hours later the fever", "told in hour %d, sick in hour %d; wears %s" % [told_h, ill_h, worn])
+	_ok("SJ9", told_h >= 0 and (ill_h < 0 or ill_h - told_h >= 3), "hours in it: told that he is chilled, and hours later the fever", "told in hour %d, sick in hour %d; wears %s; %s, %s" % [told_h, ill_h, worn, ws.notices, (_state()["warnings"] as Array).slice(-3)])
 	_ok("SJ9", ill_h >= 0, "and it does come to a man who stays out in it")
 	s.livelihoods.needs_disease.apply_remedy(v.local_slot, "apothecary_purge")
 
