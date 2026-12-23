@@ -1,6 +1,6 @@
-# Result 1223_031154_weapons-wayfarer2 (part, 04:31 UTC)
+# Result 1223_031154_weapons-wayfarer2 (part, 04:37 UTC)
 - branch: claude/pt-weapons-batch @ 6b9ad2ee, driver f1654607; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
-- 1 pass, 4 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 1 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
+- 1 pass, 5 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 1 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
 
 **In short, for the lead**
 - **The staff (question 3): yes. The seventh comes round to him and his spells kill it: 0 falls, all 7 dead after 79 s.** Before the ground behind the stone, the same run stood 10 minutes and more over the bier.
@@ -19,6 +19,7 @@
 | run | downs | by whom | alive at the end | seconds below | downs in the first 300 s |
 |---|---|---|---|---|---|
 | linen_1 | 10, stopped | - | 5 at its last roll-call | 1113+ | 3 |
+| linen_2 | 9, stopped | - | 4 at its last roll-call | 1096+ | 6 |
 | staff | 0 | - | 0 of 7 | 79 | 0 |
 | wayfarer_1 | 7, stopped | - | 4 at its last roll-call | 1112+ | 4 |
 | wayfarer_2 | 30, stopped | - | 5 at its last roll-call | 1110+ | 6 |
@@ -181,6 +182,92 @@ linen_1:
 1102 s GT4 notice 'The spider spits a rope of silk. It clings to your legs.': he at (8176.3, 0.8, -2.3), speed 0.0, web cells within 3 and 8 of his feet and snared ticks 0 0 3
 1108 s GT4 long: no health lost on either side for 60 s; now 1195.6; he at (8176.3, 0.8, -2.3) hp 25 reach 2.1; nearest Skeleton attack hp 17.398375 at (8177.7, 1.5, -1.8), 1.6 m, sees true | foes since: 1183.9 barrow_giant_spider_3 windup 4.1 m; 1184.5 barrow_giant_spider_3 flee 4.1 m; 1189.0 barrow_giant_spider_3 windup 4.1 m; 1189.6 barrow_giant_spider_3 flee 4.1 m; 1194.1 barrow_giant_spider_3 windup 4.1 m; 1194.7 barrow_giant_spider_3 flee 4.1 m
 1112 s GT4 notice 'The spider spits a rope of silk. It clings to your legs.': he at (8176.3, 0.8, -2.3), speed 0.0, web cells within 3 and 8 of his feet and snared ticks 0 0 3
+```
+
+linen_2:
+```
+-26 s in hand wpn.short.knife, bar ["Iron knife x0", " x0", " x0", " x0", "Roll of bandages x2", "Heel of bread x2", " x0"]
+3 s GT4 notice 'Something moves on the web above you.': he at (8200.2, 2.5, -13.9), speed 1.9, web cells within 3 and 8 of his feet and snared ticks 0 0 0
+5 s GT4 notice 'Something heavy drops onto you from the dark above!': he at (8195.7, 2.5, -13.9), speed 2.0, web cells within 3 and 8 of his feet and snared ticks 0 0 0
+5 s GT4 spider blow: hit, 18.0 lost, hp 82, he at (8195.7, 2.5, -13.9), web cells within 3 and 8 of his feet and snared ticks 0 0 0
+6 s GT4 spider blow: blocked, 12.6 lost, hp 67, he at (8195.7, 2.5, -13.9), web cells within 3 and 8 of his feet and snared ticks 0 0 0
+8 s GT4 spider blow: blocked, 11.4 lost, hp 52, he at (8195.101, 2.5, -13.7), web cells within 3 and 8 of his feet and snared ticks 0 0 0
+12 s GT4 notice 'Something moves on the web above you.': he at (8194.3, 2.5, -13.5), speed 0.0, web cells within 3 and 8 of his feet and snared ticks 0 0 0
+14 s GT4 notice 'Something heavy drops onto you from the dark above!': he at (8194.7, 2.5, -12.8), speed 0.8, web cells within 3 and 8 of his feet and snared ticks 0 0 0
+14 s GT4 spider blow: hit, 18.0 lost, hp 30, he at (8194.7, 2.5, -12.8), web cells within 3 and 8 of his feet and snared ticks 0 0 0
+16 s GT4 notice 'The spider spits a rope of silk. It clings to your legs.': he at (8194.9, 2.5, -12.6), speed 0.0, web cells within 3 and 8 of his feet and snared ticks 0 0 3
+16 s GT4 spider blow: blocked, 12.6 lost, hp 15, he at (8194.9, 2.5, -12.6), web cells within 3 and 8 of his feet and snared ticks 0 0 2
+18 s GT4 spider blow: blocked, 11.5 lost, hp 0, he at (8194.601, 2.5, -12.9), web cells within 3 and 8 of his feet and snared ticks 0 0 0
+18 s ROLL going down, he stands at (8194.601, 2.5, -12.9) in cell (386.2, 40.2, 146.4)
+28 s GT4 notice 'The spider spits a rope of silk. It clings to your legs.': he at (8197.5, 2.5, -12.7), speed 0.0, web cells within 3 and 8 of his feet and snared ticks 0 0 3
+32 s GT4 spider blow: blocked, 11.4 lost, hp 63, he at (8198.3, 2.5, -12.8), web cells within 3 and 8 of his feet and snared ticks 0 0 0
+34 s GT4 spider blow: guard_break, 0.0 lost, hp 59, he at (8197.3, 2.5, -13.0), web cells within 3 and 8 of his feet and snared ticks 0 0 0
+36 s GT4 spider blow: blocked, 12.1 lost, hp 42, he at (8197.4, 2.5, -13.0), web cells within 3 and 8 of his feet and snared ticks 0 0 0
+37 s GT4 notice 'The giant spider falls. You take: 6 × spider silk, Wool cloak.': he at (8196.7, 2.5, -13.1), speed 0.2, web cells within 3 and 8 of his feet and snared ticks 0 0 0
+40 s GT4 notice 'The spider spits a rope of silk. It clings to your legs.': he at (8192.5, 2.5, -7.8), speed 0.0, web cells within 3 and 8 of his feet and snared ticks 0 0 3
+45 s ROLL going down, he stands at (8192.4, 2.5, -6.4) in cell (351.1, 40.2, 249.3)
+93 s ROLL going down, he stands at (8196.8, 2.5, -12.9) in cell (420.7, 40.2, 145.6)
+113 s ROLL going down, he stands at (8194.601, 2.5, -10.5) in cell (386.3, 40.2, 183.5)
+145 s ROLL going down, he stands at (8205.0, 2.5, 2.8) in cell (551.3, 40.1, 396.8)
+161 s ROLL going down, he stands at (8202.7, 2.5, 2.0) in cell (515.8, 40.1, 384.5)
+175 s GT4 notice 'The spider spits a rope of silk. It clings to your legs.': he at (8204.0, 2.5, 4.2), speed 0.0, web cells within 3 and 8 of his feet and snared ticks 0 0 3
+190 s GT4 notice 'The spider spits a rope of silk. It clings to your legs.': he at (8208.601, 2.5, 4.5), speed 1.6, web cells within 3 and 8 of his feet and snared ticks 0 0 3
+198 s GT4 long: no health lost on either side for 15 s; now 291.7; he at (8209.3, 2.8, 4.1) hp 15 reach 2.1; nearest Goblin flee hp 3.42 at (8208.7, 2.5, 2.3), 1.9 m, sees true | foes since: 276.6 barrow_giant_spider_3 flee 6.8 m; 276.8 barrow_goblin_tribe_5 windup 2.3 m; 276.8 barrow_goblin_tribe_6 enrage 1.0 m; 277.4 barrow_goblin_tribe_5 flee 1.5 m; 277.4 barrow_goblin_tribe_6 windup 2.0 m; 278.4 barrow_goblin_tribe_6 flee 1.4 m; 278.6 barrow_goblin_tribe_5 windup 2.3 m; 279.6 barrow_goblin_tribe_5 flee 1.5 m; 279.9 barrow_goblin_tribe_6 windup 2.3 m; 281.0 barrow_goblin_tribe_6 flee 1.6 m; 281.2 barrow_goblin_tribe_5 windup 2.3 m; 281.9 barrow_goblin_tribe_5 flee 1.4 m; 282.0 barrow_goblin_tribe_6 windup 2.3 m; 283.1 barrow_goblin_tribe_6 flee 1.6 m; 283.2 barrow_goblin_tribe_5 windup 2.3 m; 283.5 barrow_giant_spider_3 windup 8.7 m; 283.9 barrow_goblin_tribe_5 flee 1.6 m; 284.1 barrow_goblin_tribe_6 windup 2.5 m; 284.3 barrow_giant_spider_3 flee 9.1 m; 285.0 barrow_goblin_tribe_6 flee 2.9 m; 285.1 barrow_goblin_tribe_5 windup 2.3 m; 286.5 barrow_goblin_tribe_5 flee 2.1 m; 289.0 barrow_goblin_tribe_6 windup 2.6 m; 289.6 barrow_goblin_tribe_6 flee 1.6 m; 289.7 barrow_goblin_tribe_5 windup 2.4 m; 290.3 barrow_goblin_tribe_5 flee 1.4 m; 290.7 barrow_goblin_tribe_6 windup 2.1 m; 291.3 barrow_goblin_tribe_6 flee 1.5 m; 291.4 barrow_goblin_tribe_5 windup 2.1 m
+213 s GT4 long: no health lost on either side for 30 s; now 306.7; he at (8209.2, 2.5, 3.9) hp 15 reach 2.1; nearest Goblin flee hp 6.05 at (8209.0, 2.5, 2.5), 1.5 m, sees true | foes since: 293.0 barrow_goblin_tribe_5 windup 2.0 m; 293.0 barrow_goblin_tribe_6 flee 1.6 m; 293.7 barrow_goblin_tribe_5 flee 1.5 m; 293.9 barrow_goblin_tribe_6 windup 2.3 m; 294.6 barrow_goblin_tribe_5 windup 2.0 m; 294.6 barrow_goblin_tribe_6 flee 1.7 m; 295.2 barrow_goblin_tribe_5 flee 1.5 m; 295.4 barrow_goblin_tribe_6 windup 2.4 m; 295.9 barrow_goblin_tribe_6 flee 1.6 m; 296.1 barrow_goblin_tribe_5 windup 2.1 m; 296.7 barrow_goblin_tribe_5 flee 1.5 m; 296.8 barrow_goblin_tribe_6 windup 2.4 m; 297.4 barrow_goblin_tribe_6 flee 1.6 m; 297.5 barrow_goblin_tribe_5 windup 2.1 m; 298.1 barrow_goblin_tribe_5 flee 1.5 m; 298.2 barrow_goblin_tribe_6 windup 2.3 m; 298.8 barrow_goblin_tribe_6 flee 1.5 m; 298.9 barrow_goblin_tribe_5 windup 2.0 m; 299.5 barrow_goblin_tribe_5 flee 1.5 m; 299.6 barrow_goblin_tribe_6 windup 2.4 m; 300.2 barrow_goblin_tribe_6 flee 1.5 m; 300.3 barrow_goblin_tribe_5 windup 2.0 m; 300.9 barrow_goblin_tribe_5 flee 1.5 m; 301.0 barrow_goblin_tribe_6 windup 2.4 m; 301.6 barrow_goblin_tribe_6 flee 1.5 m; 301.7 barrow_goblin_tribe_5 windup 2.0 m; 302.3 barrow_goblin_tribe_5 flee 1.4 m; 302.3 barrow_goblin_tribe_6 windup 2.0 m; 302.9 barrow_goblin_tribe_6 flee 1.6 m; 303.1 barrow_goblin_tribe_5 windup 2.1 m; 303.7 barrow_goblin_tribe_5 flee 1.5 m; 303.8 barrow_goblin_tribe_6 windup 2.5 m; 304
+228 s GT4 long: no health lost on either side for 45 s; now 321.8; he at (8209.2, 2.5, 3.9) hp 15 reach 2.1; nearest Goblin windup hp 6.05 at (8209.4, 2.5, 2.4), 1.5 m, sees true | foes since: 307.9 barrow_goblin_tribe_5 flee 1.5 m; 307.9 barrow_goblin_tribe_6 windup 2.4 m; 308.6 barrow_goblin_tribe_6 flee 1.5 m; 308.7 barrow_goblin_tribe_5 windup 2.0 m; 309.3 barrow_goblin_tribe_5 flee 1.5 m; 309.3 barrow_goblin_tribe_6 windup 2.4 m; 310.0 barrow_goblin_tribe_6 flee 1.5 m; 310.1 barrow_goblin_tribe_5 windup 2.1 m; 310.7 barrow_goblin_tribe_5 flee 1.5 m; 310.7 barrow_goblin_tribe_6 windup 2.1 m; 311.4 barrow_goblin_tribe_6 flee 1.5 m; 311.5 barrow_goblin_tribe_5 windup 2.3 m; 312.1 barrow_goblin_tribe_5 flee 1.5 m; 312.1 barrow_goblin_tribe_6 windup 2.2 m; 312.8 barrow_goblin_tribe_6 flee 1.6 m; 312.9 barrow_goblin_tribe_5 windup 2.1 m; 313.5 barrow_goblin_tribe_5 flee 1.5 m; 313.6 barrow_goblin_tribe_6 windup 2.4 m; 314.2 barrow_goblin_tribe_6 flee 1.5 m; 314.3 barrow_goblin_tribe_5 windup 2.0 m; 314.9 barrow_goblin_tribe_5 flee 1.5 m; 315.0 barrow_goblin_tribe_6 windup 2.2 m; 315.6 barrow_goblin_tribe_6 flee 1.6 m; 315.7 barrow_goblin_tribe_5 windup 2.0 m; 316.3 barrow_goblin_tribe_5 flee 1.5 m; 316.4 barrow_goblin_tribe_6 windup 2.1 m; 317.0 barrow_goblin_tribe_6 flee 1.5 m; 317.1 barrow_goblin_tribe_5 windup 2.4 m; 317.7 barrow_goblin_tribe_5 flee 1.5 m; 317.8 barrow_goblin_tribe_6 windup 2.2 m; 318.4 barrow_goblin_tribe_6 flee 1.5 m; 318.5 barrow_goblin_tribe_5 windup 2.2 m; 3
+243 s GT4 long: no health lost on either side for 60 s; now 336.8; he at (8209.2, 2.5, 3.9) hp 15 reach 2.1; nearest Goblin flee hp 3.42 at (8208.9, 2.5, 2.2), 1.7 m, sees true | foes since: 323.3 barrow_goblin_tribe_5 flee 1.5 m; 323.4 barrow_goblin_tribe_6 windup 2.3 m; 324.0 barrow_goblin_tribe_6 flee 1.5 m; 324.1 barrow_goblin_tribe_5 windup 2.0 m; 324.7 barrow_goblin_tribe_5 flee 1.5 m; 324.8 barrow_goblin_tribe_6 windup 2.2 m; 325.4 barrow_goblin_tribe_5 windup 2.1 m; 325.4 barrow_goblin_tribe_6 flee 1.6 m; 326.0 barrow_goblin_tribe_5 flee 1.7 m; 326.1 barrow_goblin_tribe_6 windup 2.2 m; 326.7 barrow_goblin_tribe_6 flee 1.5 m; 326.8 barrow_goblin_tribe_5 windup 2.1 m; 327.4 barrow_goblin_tribe_5 flee 1.6 m; 327.5 barrow_goblin_tribe_6 windup 2.1 m; 328.1 barrow_goblin_tribe_6 flee 1.5 m; 328.2 barrow_goblin_tribe_5 windup 2.3 m; 328.8 barrow_goblin_tribe_5 flee 1.5 m; 328.9 barrow_goblin_tribe_6 windup 2.1 m; 329.5 barrow_goblin_tribe_6 flee 1.5 m; 329.6 barrow_goblin_tribe_5 windup 2.2 m; 330.2 barrow_goblin_tribe_5 flee 1.5 m; 330.3 barrow_goblin_tribe_6 windup 2.1 m; 330.9 barrow_goblin_tribe_6 flee 1.5 m; 331.0 barrow_goblin_tribe_5 windup 2.3 m; 331.6 barrow_goblin_tribe_5 flee 1.5 m; 331.7 barrow_goblin_tribe_6 windup 2.1 m; 332.3 barrow_goblin_tribe_6 flee 1.5 m; 332.4 barrow_goblin_tribe_5 windup 2.1 m; 333.0 barrow_goblin_tribe_5 flee 1.6 m; 333.1 barrow_goblin_tribe_6 windup 2.1 m; 333.7 barrow_goblin_tribe_6 flee 1.5 m; 333.8 barrow_goblin_tribe_5 windup 2.1 m; 334
+250 s GT4 notice 'The spider spits a rope of silk. It clings to your legs.': he at (8208.9, 2.5, 4.5), speed 0.0, web cells within 3 and 8 of his feet and snared ticks 0 0 3
+264 s GT4 long: no health lost on either side for 15 s; now 358.4; he at (8209.8, 3.1, 4.5) hp 15 reach 2.1; nearest Goblin flee hp 3.42 at (8208.8, 2.5, 3.3), 1.7 m, sees true | foes since: 342.9 barrow_goblin_tribe_6 windup 2.1 m; 343.4 barrow_giant_spider_3 windup 9.9 m; 343.5 barrow_goblin_tribe_6 flee 1.4 m; 344.2 barrow_giant_spider_3 flee 10.3 m; 351.0 barrow_goblin_tribe_5 windup 2.7 m; 353.0 barrow_goblin_tribe_5 flee 1.8 m; 353.3 barrow_goblin_tribe_6 windup 2.3 m; 354.8 barrow_goblin_tribe_6 flee 1.5 m; 355.5 barrow_goblin_tribe_5 windup 2.4 m; 356.1 barrow_goblin_tribe_5 flee 1.6 m; 356.2 barrow_goblin_tribe_6 windup 2.2 m; 356.8 barrow_goblin_tribe_6 flee 1.6 m; 356.9 barrow_goblin_tribe_5 windup 2.3 m; 357.5 barrow_goblin_tribe_5 flee 1.8 m; 357.6 barrow_goblin_tribe_6 windup 2.2 m; 358.2 barrow_goblin_tribe_6 flee 1.6 m; 358.3 barrow_goblin_tribe_5 windup 2.5 m
+279 s GT4 long: no health lost on either side for 30 s; now 373.4; he at (8209.7, 2.5, 3.7) hp 15 reach 2.1; nearest Goblin flee hp 6.05 at (8209.8, 2.5, 1.8), 1.9 m, sees true | foes since: 358.9 barrow_goblin_tribe_5 flee 1.8 m; 359.0 barrow_goblin_tribe_6 windup 2.2 m; 359.6 barrow_goblin_tribe_6 flee 1.6 m; 359.7 barrow_goblin_tribe_5 windup 2.5 m; 360.3 barrow_goblin_tribe_5 flee 1.8 m; 360.4 barrow_goblin_tribe_6 windup 2.2 m; 361.0 barrow_goblin_tribe_6 flee 1.6 m; 361.1 barrow_goblin_tribe_5 windup 2.6 m; 361.7 barrow_goblin_tribe_5 flee 2.2 m; 361.8 barrow_goblin_tribe_6 windup 2.1 m; 362.4 barrow_goblin_tribe_6 flee 1.8 m; 362.5 barrow_goblin_tribe_5 windup 2.5 m; 363.1 barrow_goblin_tribe_5 flee 1.6 m; 363.2 barrow_goblin_tribe_6 windup 2.3 m; 363.8 barrow_goblin_tribe_6 flee 1.6 m; 363.9 barrow_goblin_tribe_5 windup 2.1 m; 364.5 barrow_goblin_tribe_5 flee 1.6 m; 364.5 barrow_goblin_tribe_6 windup 2.5 m; 365.1 barrow_goblin_tribe_6 flee 1.8 m; 365.3 barrow_goblin_tribe_5 windup 2.3 m; 365.9 barrow_goblin_tribe_5 flee 1.4 m; 365.9 barrow_goblin_tribe_6 windup 2.1 m; 366.5 barrow_goblin_tribe_6 flee 1.6 m; 366.7 barrow_goblin_tribe_5 windup 2.1 m; 367.3 barrow_goblin_tribe_5 flee 1.5 m; 367.4 barrow_goblin_tribe_6 windup 2.4 m; 368.0 barrow_goblin_tribe_6 flee 1.5 m; 368.1 barrow_goblin_tribe_5 windup 2.0 m; 368.7 barrow_goblin_tribe_5 flee 1.5 m; 368.8 barrow_goblin_tribe_6 windup 2.7 m; 369.4 barrow_goblin_tribe_6 flee 1.6 m; 369.5 barrow_goblin_tribe_5 windup 2.1 m; 370
+294 s GT4 long: no health lost on either side for 45 s; now 388.4; he at (8209.7, 2.5, 2.0) hp 15 reach 2.1; nearest Goblin windup hp 6.05 at (8209.601, 2.5, 0.4), 1.5 m, sees true | foes since: 373.9 barrow_goblin_tribe_5 windup 2.0 m; 374.5 barrow_goblin_tribe_5 flee 1.6 m; 375.3 barrow_goblin_tribe_5 windup 2.0 m; 375.9 barrow_goblin_tribe_5 flee 1.6 m; 376.7 barrow_goblin_tribe_5 windup 2.0 m; 377.3 barrow_goblin_tribe_5 flee 1.6 m; 378.1 barrow_goblin_tribe_5 windup 2.0 m; 378.7 barrow_goblin_tribe_5 flee 1.5 m; 379.5 barrow_goblin_tribe_5 windup 2.0 m; 380.1 barrow_goblin_tribe_5 flee 1.5 m; 380.8 barrow_goblin_tribe_5 windup 2.0 m; 381.4 barrow_goblin_tribe_5 flee 1.5 m; 382.2 barrow_goblin_tribe_5 windup 2.0 m; 382.8 barrow_goblin_tribe_5 flee 1.5 m; 383.6 barrow_goblin_tribe_5 windup 2.0 m; 384.2 barrow_goblin_tribe_5 flee 1.5 m; 385.0 barrow_goblin_tribe_5 windup 1.9 m; 385.6 barrow_goblin_tribe_5 flee 1.5 m; 386.4 barrow_goblin_tribe_5 windup 2.0 m; 387.0 barrow_goblin_tribe_5 flee 1.5 m; 387.8 barrow_goblin_tribe_5 windup 1.9 m
+296 s GT4 notice 'The spider spits a rope of silk. It clings to your legs.': he at (8209.7, 2.5, 1.7), speed 0.0, web cells within 3 and 8 of his feet and snared ticks 0 0 3
+309 s GT4 notice 'The spider spits a rope of silk. It clings to your legs.': he at (8207.7, 2.5, 1.6), speed 2.5, web cells within 3 and 8 of his feet and snared ticks 0 0 3
+317 s GT4 long: no health lost on either side for 15 s; now 411.1; he at (8201.601, 2.5, -0.4) hp 15 reach 2.2; nearest Giant Spider flee hp 6.14999999999999 at (8200.101, 2.5, -0.6), 1.6 m, sees true | foes since: 394.9 barrow_giant_spider_3 flee 10.0 m; 402.3 barrow_giant_spider_3 windup 9.5 m; 402.9 barrow_giant_spider_3 flee 8.0 m; 407.4 barrow_giant_spider_3 windup 5.5 m; 408.0 barrow_giant_spider_3 flee 6.7 m
+326 s GT4 notice 'The spider spits a rope of silk. It clings to your legs.': he at (8201.7, 2.5, -1.3), speed 0.0, web cells within 3 and 8 of his feet and snared ticks 0 0 3
+339 s GT4 long: no health lost on either side for 15 s; now 433.5; he at (8199.601, 2.5, 0.4) hp 15 reach 2.2; nearest Giant Spider flee hp 6.14999999999999 at (8198.5, 2.5, 1.4), 1.5 m, sees true | foes since: 419.1 barrow_giant_spider_3 windup 3.1 m; 419.7 barrow_giant_spider_3 flee 3.7 m; 426.5 barrow_giant_spider_3 windup 9.8 m; 427.1 barrow_giant_spider_3 flee 8.3 m
+348 s GT4 notice 'The spider spits a rope of silk. It clings to your legs.': he at (8200.3, 2.5, 0.2), speed 0.0, web cells within 3 and 8 of his feet and snared ticks 0 0 3
+357 s GT4 notice 'The spider spits a rope of silk. It clings to your legs.': he at (8195.8, 2.5, 0.1), speed 2.1, web cells within 3 and 8 of his feet and snared ticks 0 0 3
+364 s GT4 notice 'The spider spits a rope of silk. It clings to your legs.': he at (8194.5, 2.5, -1.1), speed 2.1, web cells within 3 and 8 of his feet and snared ticks 0 0 3
+371 s GT4 notice 'The spider spits a rope of silk. It clings to your legs.': he at (8194.601, 2.5, -1.1), speed 1.7, web cells within 3 and 8 of his feet and snared ticks 0 0 3
+379 s GT4 notice 'The spider spits a rope of silk. It clings to your legs.': he at (8194.5, 2.5, -1.1), speed 2.1, web cells within 3 and 8 of his feet and snared ticks 0 0 3
+386 s GT4 notice 'The spider spits a rope of silk. It clings to your legs.': he at (8194.5, 2.5, -1.1), speed 2.1, web cells within 3 and 8 of his feet and snared ticks 0 0 3
+416 s ROLL going down, he stands at (8175.3, 1.5, -4.3) in cell (76.4, 23.7, 284.0)
+431 s GT4 notice 'The spider spits a rope of silk. It clings to your legs.': he at (8176.5, 1.5, -4.3), speed 0.0, web cells within 3 and 8 of his feet and snared ticks 0 0 3
+431 s ROLL going down, he stands at (8176.5, 1.5, -4.3) in cell (96.5, 24.1, 283.0)
+440 s GT4 notice 'The spider spits a rope of silk. It clings to your legs.': he at (8173.5, 1.5, -4.5), speed 0.0, web cells within 3 and 8 of his feet and snared ticks 0 0 3
+445 s TOAST [d1 23:39 +339m] The bones twitch on the flagstones. Smash them or burn them, or they will rise.
+453 s GT4 notice 'The spider spits a rope of silk. It clings to your legs.': he at (8178.8, 1.5, -1.4), speed 2.5, web cells within 3 and 8 of his feet and snared ticks 0 0 3
+456 s ROLL going down, he stands at (8179.8, 1.5, 3.8) in cell (148.2, 24.2, 412.1)
+465 s TOAST [d1 23:55 +355m] The bones knit together, and the skeleton rises again.
+466 s GT4 notice 'The spider spits a rope of silk. It clings to your legs.': he at (8173.7, 0.8, -0.7), speed 0.0, web cells within 3 and 8 of his feet and snared ticks 0 0 3
+491 s GT4 long: no health lost on either side for 15 s; now 584.8; he at (8173.7, 0.8, -3.1) hp 21 reach 2.1; nearest Skeleton attack hp 32.0 at (8174.2, 1.5, -0.3), 2.9 m, sees true | foes since: 569.8 barrow_skeleton_1 recover 1.9 m; 570.3 barrow_skeleton_2 windup 2.2 m; 570.6 barrow_skeleton_1 attack 3.9 m; 571.0 BLOW of barrow_skeleton_2: missed, 0.0 lost; 571.0 barrow_skeleton_2 attack 2.9 m
+506 s GT4 long: no health lost on either side for 30 s; now 599.8; he at (8173.7, 0.8, -3.1) hp 21 reach 2.1; nearest Skeleton attack hp 32.0 at (8174.2, 1.5, -0.3), 2.9 m, sees true | foes since:
+521 s GT4 long: no health lost on either side for 45 s; now 614.8; he at (8173.7, 0.8, -3.1) hp 21 reach 2.1; nearest Skeleton attack hp 32.0 at (8174.2, 1.5, -0.3), 2.9 m, sees true | foes since:
+536 s GT4 long: no health lost on either side for 60 s; now 629.8; he at (8173.7, 0.8, -3.1) hp 21 reach 2.1; nearest Skeleton attack hp 32.0 at (8174.2, 1.5, -0.3), 2.9 m, sees true | foes since:
+560 s GT4 long: no health lost on either side for 15 s; now 654.6; he at (8174.1, 0.8, -0.8) hp 6 reach 2.1; nearest Skeleton attack hp 17.685875 at (8175.2, 1.5, 0.1), 1.6 m, sees true | foes since: 639.6 barrow_skeleton_2 attack 1.9 m; 640.0 barrow_skeleton_1 stalk 1.0 m
+576 s GT4 long: no health lost on either side for 30 s; now 669.6; he at (8174.1, 0.8, -0.8) hp 6 reach 2.1; nearest Skeleton attack hp 17.685875 at (8175.2, 1.5, 0.1), 1.6 m, sees true | foes since:
+590 s GT4 long: no health lost on either side for 45 s; now 684.6; he at (8174.1, 0.8, -0.8) hp 6 reach 2.1; nearest Skeleton attack hp 17.685875 at (8175.2, 1.5, 0.1), 1.6 m, sees true | foes since:
+606 s GT4 long: no health lost on either side for 60 s; now 699.7; he at (8174.1, 0.8, -0.8) hp 6 reach 2.1; nearest Skeleton attack hp 17.685875 at (8175.2, 1.5, 0.1), 1.6 m, sees true | foes since:
+637 s GT4 long: no health lost on either side for 15 s; now 730.9; he at (8174.1, 0.8, -0.8) hp 6 reach 2.1; nearest Skeleton attack hp 17.685875 at (8175.2, 1.5, 0.2), 1.6 m, sees true | foes since:
+652 s GT4 long: no health lost on either side for 30 s; now 745.9; he at (8174.1, 0.8, -0.8) hp 6 reach 2.1; nearest Skeleton attack hp 17.685875 at (8175.2, 1.5, 0.2), 1.6 m, sees true | foes since:
+667 s GT4 long: no health lost on either side for 45 s; now 760.9; he at (8174.1, 0.8, -0.8) hp 6 reach 2.1; nearest Skeleton attack hp 17.685875 at (8175.2, 1.5, 0.2), 1.6 m, sees true | foes since:
+682 s GT4 long: no health lost on either side for 60 s; now 775.9; he at (8174.1, 0.8, -0.8) hp 6 reach 2.1; nearest Skeleton attack hp 17.685875 at (8175.2, 1.5, 0.2), 1.6 m, sees true | foes since:
+714 s GT4 long: no health lost on either side for 15 s; now 808.6; he at (8174.3, 0.8, -0.8) hp 6 reach 2.1; nearest Skeleton attack hp 17.685875 at (8175.3, 1.5, 0.3), 1.6 m, sees true | foes since:
+730 s GT4 long: no health lost on either side for 30 s; now 823.6; he at (8174.3, 0.8, -0.8) hp 6 reach 2.1; nearest Skeleton attack hp 17.685875 at (8175.3, 1.5, 0.3), 1.6 m, sees true | foes since:
+744 s GT4 long: no health lost on either side for 45 s; now 838.6; he at (8174.3, 0.8, -0.8) hp 6 reach 2.1; nearest Skeleton attack hp 17.685875 at (8175.3, 1.5, 0.3), 1.6 m, sees true | foes since:
+760 s GT4 long: no health lost on either side for 60 s; now 853.6; he at (8174.3, 0.8, -0.8) hp 6 reach 2.1; nearest Skeleton attack hp 17.685875 at (8175.3, 1.5, 0.3), 1.6 m, sees true | foes since:
+792 s GT4 long: no health lost on either side for 15 s; now 886.2; he at (8174.6, 0.7, -0.8) hp 6 reach 2.1; nearest Skeleton attack hp 17.685875 at (8175.3, 1.5, 0.5), 1.6 m, sees true | foes since:
+807 s GT4 long: no health lost on either side for 30 s; now 901.3; he at (8174.6, 0.7, -0.8) hp 6 reach 2.1; nearest Skeleton attack hp 17.685875 at (8175.3, 1.5, 0.5), 1.6 m, sees true | foes since:
+822 s GT4 long: no health lost on either side for 45 s; now 916.3; he at (8174.6, 0.7, -0.8) hp 6 reach 2.1; nearest Skeleton attack hp 17.685875 at (8175.3, 1.5, 0.5), 1.6 m, sees true | foes since:
+837 s GT4 long: no health lost on either side for 60 s; now 931.3; he at (8174.6, 0.7, -0.8) hp 6 reach 2.1; nearest Skeleton attack hp 17.685875 at (8175.3, 1.5, 0.5), 1.6 m, sees true | foes since:
+870 s GT4 long: no health lost on either side for 15 s; now 963.9; he at (8174.8, 0.7, -0.8) hp 6 reach 2.1; nearest Skeleton attack hp 17.685875 at (8175.4, 1.5, 0.6), 1.6 m, sees true | foes since:
+885 s GT4 long: no health lost on either side for 30 s; now 978.9; he at (8174.8, 0.7, -0.8) hp 6 reach 2.1; nearest Skeleton attack hp 17.685875 at (8175.4, 1.5, 0.6), 1.6 m, sees true | foes since:
+900 s GT4 long: no health lost on either side for 45 s; now 993.9; he at (8174.8, 0.7, -0.8) hp 6 reach 2.1; nearest Skeleton attack hp 17.685875 at (8175.4, 1.5, 0.6), 1.6 m, sees true | foes since:
+915 s GT4 long: no health lost on either side for 60 s; now 1008.9; he at (8174.8, 0.7, -0.8) hp 6 reach 2.1; nearest Skeleton attack hp 17.685875 at (8175.3, 1.5, 0.6), 1.6 m, sees true | foes since:
+947 s GT4 long: no health lost on either side for 15 s; now 1041.6; he at (8175.1, 0.7, -0.8) hp 6 reach 2.1; nearest Skeleton attack hp 17.685875 at (8175.3, 1.5, 0.7), 1.6 m, sees true | foes since:
+962 s GT4 long: no health lost on either side for 30 s; now 1056.6; he at (8175.1, 0.7, -0.8) hp 6 reach 2.1; nearest Skeleton attack hp 17.685875 at (8175.3, 1.5, 0.7), 1.6 m, sees true | foes since:
+977 s GT4 long: no health lost on either side for 45 s; now 1071.6; he at (8175.1, 0.7, -0.8) hp 6 reach 2.1; nearest Skeleton attack hp 17.685875 at (8175.3, 1.5, 0.7), 1.6 m, sees true | foes since:
+992 s GT4 long: no health lost on either side for 60 s; now 1086.6; he at (8175.1, 0.7, -0.8) hp 6 reach 2.1; nearest Skeleton attack hp 17.685875 at (8175.3, 1.5, 0.7), 1.6 m, sees true | foes since:
 ```
 
 staff:
@@ -529,6 +616,7 @@ wayfarer_3:
 | suite | verdict | seconds | peak GB | notes |
 |---|---|---|---|---|
 | linen_1 | **TIMEOUT** | 1203 | 0.0 |  |
+| linen_2 | **TIMEOUT** | 1203 | 0.0 |  |
 | staff | PASS | 170 | 2.5 |  |
 | wayfarer_1 | **TIMEOUT** | 1203 | 0.0 |  |
 | wayfarer_2 | **TIMEOUT** | 1203 | 0.0 |  |
@@ -540,6 +628,11 @@ linen_1
   . hp 24 BLOCK back false on false guard true held false sees true | Skeleton attack 17 1.6 m, at (8177.7, 1.5, -1.8), he at (8176.3, 0.8, -2.3)
   GT4 notice 'The spider spits a rope of silk. It clings to your legs.': he at (8176.3, 0.8, -2.3), speed 0.0, web cells within 3 and 8 of his feet and snared ticks 0 0 3
   . hp 24 BLOCK back false on false guard true held false sees true | Skeleton attack 11 1.6 m, at (8177.5, 1.5, -3.1), he at (8176.3, 0.8, -2.3)
+linen_2
+  [d2 07:50 +830m] (8175,-1) DUNGEON:Hollowbone Barrow Hollowbone Barrow |  | (ten-minute mark) => doing:  | GOAL '(no goal line in this build)' | prompt '' | panel '' |  | slow 26 ms
+  [d2 08:00 +840m] (8175,-1) DUNGEON:Hollowbone Barrow Hollowbone Barrow |  | (ten-minute mark) => doing:  | GOAL '(no goal line in this build)' | prompt '' | panel '' |  | slow 26 ms
+  [d2 08:10 +850m] (8175,-1) DUNGEON:Hollowbone Barrow Hollowbone Barrow |  | (ten-minute mark) => doing:  | GOAL '(no goal line in this build)' | prompt '' | panel '' |  | slow 24 ms
+  [d2 08:20 +860m] (8175,-1) DUNGEON:Hollowbone Barrow Hollowbone Barrow |  | (ten-minute mark) => doing:  | GOAL '(no goal line in this build)' | prompt '' | panel '' |  | slow 34 ms
 wayfarer_1
   [d2 07:50 +830m] (8202,-4) DUNGEON:Hollowbone Barrow Hollowbone Barrow |  | (ten-minute mark) => doing:  | GOAL '(no goal line in this build)' | prompt '' | panel '' |  | slow 79 ms
   . hp 2 BLOCK back false on false guard true held false sees true | Goblin flee 9 1.9 m, at (8201.7, 2.5, -2.2), he at (8202.3, 2.5, -4.0)
@@ -557,4 +650,4 @@ wayfarer_3
   . hp 23 BLOCK back false on false guard true held false sees true | Goblin attack 60 1.1 m, at (8187.5, 2.5, -10.6), he at (8187.3, 2.7, -9.5)
 ```
 
-To come: linen_2, linen_3
+To come: linen_3

@@ -1,6 +1,6 @@
-# Result 1223_030604_weapons-ways (part, 04:31 UTC)
+# Result 1223_030604_weapons-ways (final)
 - branch: claude/fix-barrow-stone @ 143437a9; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
-- 14 pass, 6 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 9 runs, 244 objects in 2 runs, 366 objects in 1 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
+- 20 pass, 6 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 9 runs, 244 objects in 3 runs, 366 objects in 1 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
 
 **A and B say what the lane expects: the ground behind the stone was the cause, and the fix holds.**
 - A, on 143437a9: test_barrow_ways_round 3 of 3 green. test_barrow_nowhere_safe with seed=11, which was red at 37 places on d32fce20, is green, 2 of 2.
@@ -71,6 +71,12 @@ BARROW_WAYS_ROUND_SUMMARY: passed=1 failed=2
 | test_way_back | PASS | 879 | 2.0 |  |
 | test_ws8_dungeon_occupants | **FAIL** (exit 1) | 94 | 1.8 |  |
 | test_ws8_valley_dungeon_combat | PASS | 66 | 2.4 |  |
+| test_ws8b_barrow_save | PASS | 118 | 2.0 |  |
+| test_ws8b_ranged_spells | PASS | 54 | 1.7 |  |
+| test_ws8b_species_hooks | PASS | 58 | 1.7 |  |
+| test_ws8b_valley_barrow | PASS | 100 | 2.6 |  |
+| test_ws8c_barrow_fire_save | PASS | 186 | 1.8 |  |
+| test_ws8c_lurk_lock | PASS | 50 | 1.7 |  |
 
 ```
 test_barrow_ways_round_on_a62d002e
@@ -87,5 +93,3 @@ test_out_of_the_water_on_a62d002e
 test_ws8_dungeon_occupants
   [FAIL] [W3] The giant spider spins live MatterSim mon_web at its quarry (cells blamed on it) -- web 0 -> 0, blame_slot=13 cells=0, events=0, tick 0.14 ms over 40 frames
 ```
-
-To come: test_ws8b_barrow_save, test_ws8b_ranged_spells, test_ws8b_species_hooks, test_ws8b_valley_barrow, test_ws8c_barrow_fire_save, test_ws8c_lurk_lock
