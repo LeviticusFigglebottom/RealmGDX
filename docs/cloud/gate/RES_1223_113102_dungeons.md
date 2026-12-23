@@ -206,4 +206,6 @@ No test_site_moments and no suite named for the site save on this branch (test_s
 
 test_db_kinds is 21 of 21 on the base: the reds are this branch's. **test_db_judge J1b** is red for the same dens.
 
+**Compared:** claude/one 022f03905 has all three green (test_site_dungeon_plan 109 of 109, test_db_kinds 21 of 21, test_s_site_dungeon_reach 6 of 6). So every one of these reds is this branch's. The newer 0e2da5ade has the same seven in test_db_kinds: drawing small sites more often does not mend the dens.
+
 
