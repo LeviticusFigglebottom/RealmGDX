@@ -5,12 +5,14 @@ extends RefCounted
 ## (SiteDungeonSave.kept, DUNG[255] `plans`): the plan itself, packed, so that no later planner has to know the earlier ones.
 ## Three cases when a world is loaded:
 ##   the save has the plan          it is that plan
-##   a record, but no plan by it    a save of the playtest of 21 December 2026 or before: that planner makes it (site/first)
+##   a record, but no plan by it    a save of a published playtest: the planner of that one makes it (site/first: 21 December
+##                                  2026, site/second: 23 December), told apart by what the session's part of the save holds
 ##   no record                      nobody has been there: today's planner, and the plan is kept from the first step on
 ## A site's plan before what has happened there since (SiteAfter lays that over it anew each time).
 
-const REV := 2                                 # 1: the planner of site/first; raise it when the planner changes
+const REV := 3                                 # 1, 2: the planners of site/first and site/second; raise it when the planner changes
 const First := preload("res://world/dungeons/site/first/first_planner.gd")
+const Second := preload("res://world/dungeons/site/second/second_planner.gd")
 const MOST := 8 * 1024 * 1024                  # bytes a plan may unpack to
 
 
@@ -47,22 +49,29 @@ static func lay(session: Object, roster: Dictionary) -> void:
 			continue
 		var row: Dictionary = save.kept.get(id, {})
 		var was := unpack(String(row.get("plan", ""))) if row.has("plan") else {}
-		if was.is_empty() and int(row.get("rev", 1)) < REV and recs.has(id):
-			was = first(recs[id], ((plans as Dictionary)[id] as Dictionary).get("knobs", {}))
+		var rev := int(row.get("rev", session.get(&"site_plans_rev")))
+		if was.is_empty() and rev < REV and recs.has(id):
+			was = of_rev(rev, recs[id], ((plans as Dictionary)[id] as Dictionary).get("knobs", {}))
 		if not was.is_empty():
 			base.erase(id)                      # (laid over a plan that is not this place's)
 			(plans as Dictionary)[id] = was
 		(roster.get_or_add("kept", {}) as Dictionary)[id] = true
 		if not row.has("plan"):
-			save.kept[id] = {"rev": int(row.get("rev", 1)) if not was.is_empty() else REV, "plan": pack(was if not was.is_empty() else _bare(roster, id))}
+			save.kept[id] = {"rev": rev if not was.is_empty() else REV, "plan": pack(was if not was.is_empty() else _bare(roster, id))}
 
 
-## The plan the playtest's planner makes, with the two things today's builder and rules ask of a plan: the name of its size, and
-## that its rooms are narrower than today's (`snug`).
-static func first(rec: Dictionary, knobs: Dictionary) -> Dictionary:
-	var p: Dictionary = First.plan(rec, knobs)
+## By the session's part of a save: which published build wrote it (the seed of the home ground came between the two).
+static func rev_of(shared: Dictionary) -> int:
+	return int(shared.get("site_plans_rev", 2 if shared.has("home_land_seed") else 1))
+
+
+## The plan an earlier planner makes, with the two things today's builder and rules ask of a plan: the name of its size, and
+## whether its rooms are narrower than a fight is wide today (`snug`).
+static func of_rev(rev: int, rec: Dictionary, knobs: Dictionary) -> Dictionary:
+	var p: Dictionary = First.plan(rec, knobs) if rev <= 1 else Second.plan(rec, knobs)
 	p["size"] = "hold" if int(p.tier) <= 2 else ("delve" if int(p.tier) <= 4 else "deep_delve")
-	p["snug"] = true
+	if rev <= 1:
+		p["snug"] = true
 	return p
 
 

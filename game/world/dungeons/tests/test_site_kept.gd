@@ -1,9 +1,9 @@
 extends SceneTree
 ## A dungeon somebody has been in keeps its rooms, doors and chests, whatever the planner has learnt since (SiteKept):
-##   KE1 the planner of the playtest of 21 December, kept in site/first, still makes the very plans it made (their digests were
-##       taken from that build: first_plans.json)
+##   KE1 the planners of the playtests of 21 and 23 December, kept in site/first and site/second, still make the very plans they
+##       made (their digests were taken from those builds: first_plans.json, second_plans.json)
 ##   KE2 a plan goes into a save and comes out the same, to the last value; a damaged one is not taken for a plan
-##   KE3 a save of that playtest with a hold half done: the rooms are those of that planner, what is opened is open, what is
+##   KE3 a save of either playtest with a hold half done: the rooms are those of that planner, what is opened is open, what is
 ##       emptied is empty, the level mounts and he stands where he stood; a place he never entered has today's plan
 ##   KE6 today's builder makes a level one can walk through of every one of those old plans
 ##   KE4 saved again and loaded: the same plan, now out of the save itself
@@ -12,7 +12,7 @@ extends SceneTree
 ## `wide` (the old rooms cleared as wide as today's): KE6 red.
 ## godot --headless --path game --script res://world/dungeons/tests/test_site_kept.gd
 
-const GOLD := "res://world/dungeons/tests/first_plans.json"
+const GOLD := ["res://world/dungeons/tests/first_plans.json", "res://world/dungeons/tests/second_plans.json"]
 const SLOT := 1
 var _p := 0
 var _f := 0
@@ -37,16 +37,19 @@ func _ok(id: String, ok: bool, what: String) -> void:
 
 
 func _run() -> void:
-	_gold()
+	for rev: int in [1, 2]:
+		_gold(rev)
 	_packed()
-	_walked()
-	await _playtest()
+	for rev2: int in [1, 2]:
+		_walked(rev2)
+		await _playtest(rev2)
+	_marks()
 	print("SUMMARY test_site_kept: %d passed, %d failed" % [_p, _f])
 	quit(int(_f > 0))
 
 
-func _gold() -> void:
-	var want: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(GOLD))
+func _gold(rev: int) -> void:
+	var want: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(GOLD[rev - 1]))
 	var bad: Array[String] = []
 	var knobs := DungeonRoster.resolve_knobs({})
 	for key: String in want:
@@ -58,9 +61,9 @@ func _gold() -> void:
 		else:
 			var s := int(k[2])
 			rec = SiteDungeonRecord.from_dict({site_id = "gold_%s_%s_%d" % [k[0], k[1], s], seed = 100 + s * 7919, kind = k[0], tier = int(k[1]), biome = ["temperate_forest", "alpine"][s], culture = "", poi = "cave"})
-		if String(SiteKept.First.plan(rec, knobs).digest) != String(want[key]):
+		if String((SiteKept.First if rev == 1 else SiteKept.Second).plan(rec, knobs).digest) != String(want[key]):
 			bad.append(key)
-	_ok("KE1", want.size() > 100 and bad.is_empty(), "%d plans of the playtest, %d others: %s" % [want.size(), bad.size(), ", ".join(bad.slice(0, 8))])
+	_ok("KE1", want.size() > 100 and bad.is_empty(), "rev %d: %d plans of that playtest, %d others: %s" % [rev, want.size(), bad.size(), ", ".join(bad.slice(0, 8))])
 
 
 func _packed() -> void:
@@ -81,21 +84,21 @@ func _packed() -> void:
 		"%d plans, the largest %d letters in the save; not the same: %s" % [n, most, str(bad)])
 
 
-func _walked() -> void:
+func _walked(rev: int) -> void:
 	var bad: Array[String] = []
 	var n := 0
 	for kind: String in (SiteKept.First.theme_kinds().kinds as Dictionary):
 		for t: int in [1, 2, 3, 5]:
 			for s in 2:
-				var p := SiteKept.first(SiteDungeonRecord.from_dict({site_id = "gold_%s_%d_%d" % [kind, t, s], seed = 100 + s * 7919, kind = kind, tier = t, biome = ["temperate_forest", "alpine"][s], poi = "cave"}), DungeonRoster.resolve_knobs({}))
-				if _plant == "wide":
+				var p := SiteKept.of_rev(rev, SiteDungeonRecord.from_dict({site_id = "gold_%s_%d_%d" % [kind, t, s], seed = 100 + s * 7919, kind = kind, tier = t, biome = ["temperate_forest", "alpine"][s], poi = "cave"}), DungeonRoster.resolve_knobs({}))
+				if _plant == "wide" and rev == 1:
 					p.erase("snug")
 				for lv in (p.levels as Array).size():
 					n += 1
 					var v: Array = SiteDungeonWalk.lint(SiteDungeonBuilder.build_level(p, lv), p, lv, {}).violations
 					if not v.is_empty():
 						bad.append("%s %d %d L%d %s" % [kind, t, s, lv, str(v).left(160)])
-	_ok("KE6", n > 200 and bad.is_empty(), "%d levels, %d with a fault: %s" % [n, bad.size(), "; ".join(bad.slice(0, 6))])
+	_ok("KE6", n > 200 and bad.is_empty(), "rev %d: %d levels, %d with a fault: %s" % [rev, n, bad.size(), "; ".join(bad.slice(0, 6))])
 
 
 # ------------------------------------------------------------------ a save of the playtest
@@ -136,10 +139,15 @@ func _loaded(shared: Variant, mine: Variant) -> ValleySession:
 	return vs
 
 
-func _playtest() -> void:
+## Which build wrote a save.
+func _marks() -> void:
+	_ok("KE7", SiteKept.rev_of({"world_seed": 5}) == 1 and SiteKept.rev_of({"home_land_seed": 1}) == 2 and SiteKept.rev_of({"home_land_seed": 1, "site_plans_rev": 1}) == 1, "a save of the 21st, of the 23rd, and one of the 21st saved again since are told apart")
+
+
+func _playtest(rev: int) -> void:
 	# what that build wrote for a mine half done: a lock opened, a chest emptied, a pack slain; and no word of plans
 	var rec: Dictionary = _records()[1]
-	var was := SiteKept.first(rec, DungeonRoster.resolve_knobs({}))
+	var was := SiteKept.of_rev(rev, rec, DungeonRoster.resolve_knobs({}))
 	var m: Dictionary = was.mission
 	var lock := String((m.locks[0] as Dictionary).id) if not (m.locks as Array).is_empty() else ""
 	var chest := String((m.rewards[0] as Dictionary).room)
@@ -154,12 +162,13 @@ func _playtest() -> void:
 	var mine: Variant = JSON.parse_string(JSON.stringify(old.to_dict(0)))
 
 	var vs := _loaded(shared, mine)
+	vs.site_plans_rev = rev
 	var ro := _roster(vs)
 	var p: Dictionary = ro.plans_by_site_id["kept_1"]
 	var today := SiteDungeonPlanner.plan(rec, DungeonRoster.resolve_knobs({}))
 	var rooms_same := str((p.levels[0] as Dictionary).rooms) == str((was.levels[0] as Dictionary).rooms) and str((p.levels[0] as Dictionary).edges) == str((was.levels[0] as Dictionary).edges)
-	var fresh := String((ro.plans_by_site_id["kept_0"] as Dictionary).digest) != String(SiteKept.First.plan(_records()[0], DungeonRoster.resolve_knobs({})).digest)
-	_ok("KE3", rooms_same and String(p.digest) == String(was.digest) and String(today.digest) != String(was.digest) and fresh, "the mine is that of the playtest: %s (today's would be another: %s); the barrow never entered is today's: %s" % [rooms_same, String(today.digest) != String(was.digest), fresh])
+	var fresh := String((ro.plans_by_site_id["kept_0"] as Dictionary).digest) != String(SiteKept.of_rev(rev, _records()[0], DungeonRoster.resolve_knobs({})).digest)
+	_ok("KE3", rooms_same and String(p.digest) == String(was.digest) and String(today.digest) != String(was.digest) and fresh, "rev %d: the mine is that of that playtest: %s (today's would be another: %s); the barrow never entered is today's: %s" % [rev, rooms_same, String(today.digest) != String(was.digest), fresh])
 
 	# the level stands, and he in it, where he was
 	var w := DelveBotWorld.new()
