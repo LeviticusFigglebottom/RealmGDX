@@ -1,0 +1,5 @@
+# Request 1223_113102_dungeons
+- lane: dungeons
+- branch: claude/prod-content
+- commit: 9d3e7139fe1d3e90b38434db71a7952f4fbd7d69
+- suites: branch claude/prod-content at 9d3e7139fe1d3e90b38434db71a7952f4fbd7d69, base claude/one 022f03905. FIRST and as soon as they are done, in a part: res://world/dungeons/tests/test_site_kept.gd alone, then with --plant=ignore and --plant=wide; res://world/dungeons/tests/test_site_content.gd -- --seeds=12 (all CONTENT lines whole in the rows file; SC1 and SC2 are red until DB's half is there: say of what they fall short by size). THEN: test_site_dungeon_plan, _build, _play, _entrance, _story, test_site_puzzles, test_site_secrets, test_site_presets, test_site_moments of this branch if there, res://world/dungeons/db/tests/test_db_kinds.gd, test_db_bots, test_db_judge*, test_db_site_after, test_db_loot_*, res://scenes/valley/tests/test_valley_site_dungeon_mount.gd, test_s_site_dungeon_reach, the site save suites and test_save*; data_tools_ci.sh, op_lint, blueprint_lint, save_audit. Goldens of plan digests are expected to move for new plans; name each.
