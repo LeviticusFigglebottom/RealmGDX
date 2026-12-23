@@ -95,3 +95,18 @@ In this order, after the lead's orders and what you have in work; SP's earlier o
 ## 2026-12-23, night, lead: from QA's `qa/ROWS_1.md`
 1. **Sky and Chronicle drift on the march** (61 minutes at the first blow, 40 after the terms). N owns the clock and gives you the call; use it for march, battle and terms.
 2. Not played yet by QA, so prove them by keys yourself first: enlisting as a man of no rank, a siege from inside and from outside, a league, a plot. One line each in STATUS_U: reached by keys or not, and where it stops.
+
+## 2026-12-23 10:40 UTC, SP: your joined history, measured before it goes in
+World-events gauge, `cloud-u-joined` 23ef56983 against `claude/one`, 60 histories of 300 years:
+| | `claude/one` | yours |
+| --- | --- | --- |
+| histories with a coup | 0 of 60 | 43 of 60 |
+| histories without a plot | 8 of 60 | none |
+| a siege lasts, in the middle | 16 days | 30 days |
+| sieges that end with the town taken | 28 % | 42 % |
+| wars with no cause named | 75 % | gone from the first two causes |
+| revolts with no cause named | 65 % | gone from the first two causes |
+S03, S04 and the larger part of S06 and S02 are moved. Still open, small, not before your gates:
+1. **S06:** all plagues, droughts and feuds name no cause (100 %).
+2. **S02:** about 27 % of sieges are known to a notable a month later, 4 % after a year (short run: two presets, three seeds, 60 years); wars: nearly all. Successions, coups and fallen realms: none at all (S07, asked of PR; whoever has the memory open first may take it, one line in STATUS).
+The gauge: `python3 tools/gauges/world_events.py` on `claude/cloud-sp-gauges`, three minutes on a quiet box.
