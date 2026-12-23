@@ -136,8 +136,83 @@ func _run() -> void:
 	_ok(FaunaLife.stands(bear, 60.0) == "" and FaunaLife.stands(bear, 12.0) == "stand" and FaunaLife.stands(bear, 3.0) == "back", "a bear stands its ground, and gives way at arm's length")
 	_ok(FaunaLife.stands(f.kinds["deer"] as Dictionary, 3.0) == "", "a deer does neither")
 	_knees()
+	_warmth()
 	print("FAUNA LIFE: %s (%d passed, %d failed)" % ["PASS" if fails == 0 else "FAILED", passed, fails])
 	quit(0 if fails == 0 else 1)
+
+
+## 6 the warmth of the place, held against the planner's own table; no beast of hot lands on frozen ground
+## 7 the day a region has a coast, something must live on it (seals and crabs wait for worldgen's great water)
+const SEA_KINDS := ["seal", "crab"]
+func _warmth() -> void:
+	var coasts: Array[String] = []
+	for def: Dictionary in RegionPlanInputs.build(1, [])["biomes"]:
+		if String(def.get("coast", "any")) == "required":
+			coasts.append(String(def["id"]))
+	_ok(coasts.size() >= 3, "lands that need a coast: %s" % [coasts])
+	for climate: String in ["frozen", "warm"]:
+		var inputs := RegionPlanInputs.build(4, [], 0, {"world.climate": climate})
+		var pl := RegionPlanner.new()
+		var plan: Dictionary = pl.run(inputs)
+		var w := RegionWarmth.new(plan)
+		var off := 0.0
+		for j in range(0, pl.n, 7):
+			for i in range(0, pl.n, 7):
+				off = maxf(off, absf(w.at(Vector2(pl._gx(i), pl._gx(j))) - pl.g_t[j * pl.n + i]))
+		_ok(off < 0.05, "%s: the warmth is the planner's own, %.3f C off at most" % [climate, off])
+		var bel := ValleyLandscapeBuilder.new()
+		bel.prepare(4, &"temperate_meadow", false)
+		var d := RegionDesign.new()
+		d.setup(bel, 4, plan, true)
+		var lk := RegionBiomeLook.new()
+		lk.start(d, true, {})
+		var f := RegionFauna.new()
+		f.setup(d, lk, 4)
+		var bad := _strays(f)
+		_ok(bad.is_empty(), "%s region: every beast stands where it is warm or cold enough for it %s" % [climate, bad.slice(0, 4)])
+		if climate == "frozen":
+			_ok("savanna" in d.biome_ids, "this frozen region is one that was given a savanna (else choose another seed for this row)")
+			f.warmth = null
+			var was := _strays(f, w)
+			_ok(not was.is_empty(), "planted: beasts that do not ask are found on ground too cold for them (%d herds)" % was.size())
+		_coast(d.biome_ids, coasts, f)
+	_ok(not _shore_ok(["coastal_cliffs"], coasts, {}), "planted: a coast nobody lives on is found")
+
+
+func _strays(f: RegionFauna, by: RegionWarmth = null) -> Array:
+	var w := by if by != null else f.warmth
+	var out: Array = []
+	for at: Vector2i in _cells(f):
+		for g: Dictionary in f.cell_plan(at):
+			# (a cell asks at its middle; a herd may stand some steps off it)
+			if not RegionFauna.lives_at(f.kinds[String(g["kind"])] as Dictionary, w.at(f.cell_centre(at))):
+				out.append("%s at %.1f C" % [g["kind"], w.at(f.cell_centre(at))])
+	return out
+
+
+func _cells(f: RegionFauna) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	var a := f.cell_at(-f.design.half, -f.design.half)
+	var b := f.cell_at(f.design.half, f.design.half)
+	for z in range(a.y, b.y + 1):
+		for x in range(a.x, b.x + 1):
+			out.append(Vector2i(x, z))
+	return out
+
+
+func _shore_ok(lands: Array, coasts: Array[String], met: Dictionary) -> bool:
+	for l: Variant in lands:
+		if coasts.has(String(l)):
+			return SEA_KINDS.any(func(k: String) -> bool: return met.has(k))
+	return true
+
+
+func _coast(lands: Array, coasts: Array[String], f: RegionFauna) -> void:
+	var met := {}
+	for at: Vector2i in _cells(f):
+		for g: Dictionary in f.cell_plan(at):
+			met[String(g["kind"])] = true
+	_ok(_shore_ok(lands, coasts, met), "a coast in %s has seals or crabs on it (none of these lands is a coast yet)" % [lands])
 
 
 ## What a beast plays, one after the other, asked for `want` over `secs`.

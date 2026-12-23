@@ -40,6 +40,7 @@ var _hamlets: Array = []               # [Vector2 centre, radius]
 var _carrion := {}                     # cell key -> [group]
 var _kind_keys := {}                   # kind -> small int (the draws' key)
 var _time := {}
+var warmth: RegionWarmth = null         # how warm a place is: a kind with `warm_c` [from, to] lives nowhere else
 
 
 static func load_rules() -> Dictionary:
@@ -58,6 +59,7 @@ func setup(p_design: RegionDesign, p_look: RegionBiomeLook, p_seed: int, p_rules
 	_names = rules.get("names", {}) as Dictionary
 	_biomes = rules.get("biomes", {}) as Dictionary
 	_keep = rules.get("keep", {}) as Dictionary
+	warmth = RegionWarmth.new(design.plan) if design.plan.has("elevation") else null
 	_time = rules.get("time", {}) as Dictionary
 	var ks: Array = kinds.keys()
 	ks.sort()
@@ -136,7 +138,19 @@ func mix_at(p: Vector2) -> Dictionary:
 				var c: Dictionary = out[cls]
 				c[kind] = float(c.get(kind, 0.0)) + float(add[kind]) * wv * float((kinds[kind] as Dictionary).get("rare", 1.0))
 	out["density"] = dens
+	if is_instance_valid(warmth):                     # whatever lands the plan has laid side by side: no elephant on frozen ground
+		var c_here := warmth.at(p)
+		for cls: String in ["ground", "flock", "motes"]:
+			var c: Dictionary = out[cls]
+			for kind: String in c.keys():
+				if not lives_at(kinds[kind] as Dictionary, c_here):
+					c.erase(kind)
 	return out
+
+
+static func lives_at(kd: Dictionary, c_here: float) -> bool:
+	var w: Array = kd.get("warm_c", []) as Array
+	return w.is_empty() or (c_here >= float(w[0]) and c_here <= float(w[1]))
 
 
 ## Region on, the existing WildlifeHerds asks whether one of its species belongs at a point of the country (data
