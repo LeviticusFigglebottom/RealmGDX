@@ -27,6 +27,7 @@ var v: LivingValley
 var pad_too := true
 var walked := {}
 var only := ""
+var nobody := {}
 
 
 func _initialize() -> void:
@@ -95,6 +96,8 @@ func _walk(tag: String, opener: Callable) -> void:
 	opener.call()
 	await h.settle(3)
 	var c := _card()
+	if c == null and nobody.has(tag.get_slice(" / ", 1)):
+		return
 	if not h.ok(c != null, h.row_tag + tag + ": the card opens"):
 		return
 	walked[tag] = true
@@ -226,7 +229,7 @@ func _motion(hall: ValleyFactionHall) -> void:
 		var fl := c.ledger()
 		var rep: Dictionary = ((fl.get(&"_slots") as Dictionary)[0]["factions"] as Dictionary)[fid]
 		rep["rank_index"] = 5
-		rep["standing"] = 90
+		rep["standing"] = 700
 		var r := fl.propose_motion(0, fid, String(ValleyCouncil.wired_motions()[0]))
 		if not bool(r.get("ok", false)):
 			print("  INFO no motion lies before the council of '%s': %s" % [fid, str(r)])
@@ -337,7 +340,10 @@ func _wild(out: Array) -> void:
 			var place := we.place_info(v, pos)
 			var read := we.read_world(v, place)
 			var e: Dictionary = we.call(&"_make", v, kind, read, place, {}, 0, RoadLife.now_min(v), pos + Vector3(4, 0, 0))
-			if not e.is_empty():
+			if e.is_empty():
+				print("  INFO %s: nobody here to cast it with" % kind)
+				nobody[kind] = true
+			else:
 				(we.get(&"_live") as Dictionary)[0] = e
 				we.open_card(v)])
 

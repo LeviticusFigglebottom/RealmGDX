@@ -63,6 +63,7 @@ const PerfTelemetryHudT := preload("res://polish/perf_telemetry_hud.gd")
 const L10nRuntimeBridgeT := preload("res://ui/l10n_runtime_bridge.gd")
 const UiWindowT := preload("res://ui/kit/ui_window.gd")
 const UiArtT := preload("res://ui/kit/ui_art.gd")
+const PadNavT := preload("res://ui/kit/pad_nav.gd")
 const UiMetricsT := preload("res://ui/kit/ui_metrics.gd")
 const HudLayoutT := preload("res://ui/kit/hud_layout.gd")
 const InteractionCardT := preload("res://ui/interaction_card.gd")
@@ -2053,6 +2054,9 @@ func _ensure_codex_overlay() -> WorldCodexScreen:
 	codex_screen.refresh_all()
 	for sig: StringName in [&"entry_selected", &"chapter_changed", &"skin_changed"]:
 		codex_screen.connect(sig, _on_surface_content_changed.unbind(1))
+	# The focus stands on the book when it opens: without it a pad could turn no page here, only close it. The back keys
+	# stay with this orchestrator, as for every window of its slot.
+	PadNavT.attach(codex_win, {"preferred": func() -> Control: return PadNavT.first_focusable(codex_screen)})
 	_refresh_codex_window_title()
 	return codex_screen
 
@@ -5231,6 +5235,7 @@ func _ensure_atlas_overlay() -> AtlasCompassOverlay:
 	atlas_overlay.survey_requested.connect(func(_sl: int, _gx: int, _gz: int) -> void: survey_area_for_slot())
 	atlas_overlay.pin_requested.connect(func(_sl: int, gx: int, gz: int, pt: String, lbl: String) -> void: place_atlas_pin(pt, lbl, gx, gz))
 	atlas_wrap.add_child(atlas_overlay)
+	PadNavT.attach(atlas_win, {"preferred": func() -> Control: return PadNavT.first_focusable(atlas_overlay)})
 	# Keep canonical InputMap action catcher last in hud_root so `open_map`/`menu_back` stay authoritative.
 	if _atlas_action_catcher != null and is_instance_valid(_atlas_action_catcher):
 		hud_root.move_child(_atlas_action_catcher, hud_root.get_child_count() - 1)

@@ -958,6 +958,9 @@ func _render_quest_detail(q: Dictionary) -> void:
 				var a_btn := Button.new()
 				a_btn.name = "QuestAction_" + a_id.replace(":", "_")
 				a_btn.text = String((a_v as Dictionary).get("label", a_id))
+				a_btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART      # a long deed takes two lines, it does not widen the book
+				a_btn.set_meta(&"wraps_in_row", true)
+				Page.WholeWords.keep(a_btn)
 				a_btn.pressed.connect(func() -> void:
 					quest_action_requested.emit(player_slot, q_id, a_id)
 					refresh())

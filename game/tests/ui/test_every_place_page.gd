@@ -10,7 +10,8 @@ extends SceneTree
 ##   HUD       the place's prompt, vitals and plate stand inside the middle frame and clear of each other
 ##   PF        planted: a card at another text size is seen; two plates over each other are seen
 ##   godot --headless --path game --script res://tests/ui/test_every_place_page.gd   (exit = failures)
-##   PLACE_ONLY="vault" (or valley, hamlet, inn) walks one place.
+## The four places are four suites (this one is the valley; _hamlet, _inn and _vault extend it): together they need more
+## memory than one process may hold here.
 
 const Host := preload("res://tests/ui/text_fit_host.gd")
 const FD := preload("res://tests/slice_ws2/test_flagon_door.gd")
@@ -25,6 +26,7 @@ var h: Host
 var la: RealmLauncher
 var pad_too := true
 var pages := 0
+var place := "valley"
 
 
 func _initialize() -> void:
@@ -46,16 +48,14 @@ func _run() -> void:
 	var j: Dictionary = FD.wizard_journey(la, "old_empire", 11, 0, "market_craft")
 	await h.settle(10)
 	if h.ok(bool(j.get("ok", false)) and la.active_world is LivingValley, "New Journey boots the valley (%s)" % String(j.get("error", ""))):
-		var only := OS.get_environment("PLACE_ONLY")
-		for place: Array in [["valley", _valley], ["hamlet", _hamlet], ["inn", _inn], ["vault", _vault]]:
-			if only == "" or only == String(place[0]):
-				await (place[1] as Callable).call()
-	h.ok(pages >= 20 or OS.get_environment("PLACE_ONLY") != "", "ALL %d pages were walked" % pages)
+		await call(StringName("_" + place))
+	h.ok(pages >= 15, "ALL %d pages of the %s were walked" % [pages, place])
+	print("  INFO memory %.0f MB" % (OS.get_static_memory_usage() / 1048576.0))
 	la.queue_free()
 	await h.settle(4)
 	FD._rm_tree(tmp)
 	ModalCard.force = false
-	quit(await h.finish("EVERY_PLACE_SUMMARY"))
+	quit(await h.finish("EVERY_PLACE_%s_SUMMARY" % place.to_upper()))
 
 
 # ------------------------------------------------------------------ the walk of one page
@@ -77,7 +77,7 @@ func _standing() -> Array[Control]:
 
 
 ## {page -> [open: Callable, window: Callable() -> Control ({} = the topmost UiWindow), shut: Callable]}
-func _walk_all(place: String, world: Node, list: Dictionary, shut_all: Callable) -> void:
+func _walk_all(world: Node, list: Dictionary, shut_all: Callable) -> void:
 	for row: Dictionary in [{"text": 1.0, "canvas": Vector2i(1600, 900), "pad": true}, {"text": 1.0, "canvas": Vector2i(2100, 900), "pad": false},
 			{"text": 1.75, "canvas": Vector2i(AccessibilityLive.smallest_canvas(1.75)), "pad": true}]:
 		h.TEXT_MAX = float(row["text"])
@@ -136,7 +136,9 @@ func _page(what: String, how: Array, shut_all: Callable) -> void:
 	var shape: Array = Shape.scan(page, rect, Vector2(h.CANVAS))
 	if what == "the pause menu":
 		# The arch keeps to the far left on 21:9 too, and leaves the middle to the world (valley_pause_menu._column_rect).
-		shape = shape.filter(func(f: Dictionary) -> bool: return String(f["kind"]) != "aside")
+		# On the smallest canvas it is as tall as its buttons with their words whole, and may use half the margin.
+		var inside := Rect2(Vector2.ZERO, Vector2(h.CANVAS)).grow(-6.0).encloses(rect)
+		shape = shape.filter(func(f: Dictionary) -> bool: return String(f["kind"]) != "aside" and not (String(f["kind"]) == "edge" and inside))
 	h.ok(shape.is_empty(), "%s: stands well on the screen%s" % [tag, (": " + Shape.summary(shape)) if not shape.is_empty() else ""])
 	var fo := h.vp.gui_get_focus_owner()
 	h.ok(fo != null and page.is_ancestor_of(fo) and fo.is_visible_in_tree(), "%s: the focus is on it (%s)" % [tag, String(fo.name) if fo != null else "nowhere"])
@@ -147,6 +149,9 @@ func _page(what: String, how: Array, shut_all: Callable) -> void:
 			" MISSED " + String(r["unreachable_names"]) if not un.is_empty() else ""])
 	await h.pad(JOY_BUTTON_B)
 	await h.settle(4)
+	if what.contains("talk") and page.is_visible_in_tree():
+		await h.pad(JOY_BUTTON_B)                   # the first says farewell, the second leaves (test_esc_hamlet_inn)
+		await h.settle(4)
 	h.ok(not is_instance_valid(page) or not page.is_visible_in_tree(), tag + ": B puts it away")
 	shut_all.call()
 	paused = false
@@ -219,7 +224,7 @@ func _valley() -> void:
 		"the atlas": [func() -> void: v.action_open_atlas(), none],
 		"the realm ledger": [func() -> void: v.action_toggle_realm_ledger(), none],
 		"the Chronicle Book": [func() -> void: v.action_toggle_book(), none],
-		"the Worldline": [func() -> void: v.action_toggle_worldline(), none],
+		"the Worldline": [func() -> void: v.action_toggle_worldline_ledger(), none],
 		"the valley map": [func() -> void: v.action_toggle_map(), none],
 	}
 	for sid: StringName in PlayerScreensHost.SCREEN_ORDER:
@@ -235,7 +240,7 @@ func _valley() -> void:
 		if v.hud.is_any_overlay_open():
 			v.hud.close_all_overlays()
 		v.sync_modal_input_state(true)
-	await _walk_all("valley", v, list, shut)
+	await _walk_all(v, list, shut)
 
 
 func _hamlet() -> void:
@@ -253,7 +258,7 @@ func _hamlet() -> void:
 		for c: Dictionary in talk.call(&"_candidates"):
 			if talk.talk_to_key(String(c.get("key", ""))):
 				return, func() -> Control: return talk.panel.get(&"_root") as Control]
-	await _walk_all("hamlet", w, list, func() -> void:
+	await _walk_all(w, list, func() -> void:
 		w.pause_menu.close(true)
 		w.hamlet_stations.close_modal(true)
 		w.hamlet_events.close_modal(true)
@@ -280,7 +285,7 @@ func _inn() -> void:
 			inn.send(&"dialogue_choice", {"npc": id, "choice": "open"})
 			if inn.panel.visible:
 				return, func() -> Control: return inn.panel.get(&"_root") as Control]
-	await _walk_all("inn", inn, list, func() -> void:
+	await _walk_all(inn, list, func() -> void:
 		inn.menu.close()
 		inn.panel.close()
 		inn.action_close_inn_activity()
@@ -305,7 +310,7 @@ func _vault() -> void:
 		list["the altar / " + seal] = [func() -> void:
 			d.action_open_reliquary()
 			d.reliquary_bridge.call(&"_on_card_choice", "go:" + seal), none]
-	await _walk_all("vault", d, list, func() -> void:
+	await _walk_all(d, list, func() -> void:
 		if d.vault_pause.visible:
 			d.vault_pause.close()
 		for f: String in ["action_close_reliquary", "action_close_hazards_panel", "action_close_alchemy_alcove"]:

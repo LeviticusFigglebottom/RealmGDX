@@ -246,6 +246,7 @@ func _apply_spec() -> void:
 
 
 var _keep_joined := false
+var _showing := false
 var _low_subtitle: Label = null
 
 
@@ -265,16 +266,29 @@ func _fit_body() -> void:
 
 
 ## The scroll box brings the focused choice into view when it takes the focus; the card is fitted a frame later, and a
-## choice far down a long list (the first that can be taken) then stood below the edge. Once fitted, it is shown again.
+## choice far down a long list (the first that can be taken) then stood outside it. Once fitted it is looked for again,
+## by its place in the list: the box's own way counts from where things stood before the last scroll, and overshoots.
 func _show_focus() -> void:
-	await get_tree().process_frame
-	if not is_inside_tree() or not visible:
+	if _showing:
 		return
-	var fo := get_viewport().gui_get_focus_owner()
-	if fo == null or not choice_box.is_ancestor_of(fo):
-		return
-	var box := (_scroll if choice_box.get_parent() == _body_col else _choice_scroll) as ScrollContainer
-	box.ensure_control_visible(fo)
+	_showing = true
+	for _i in 4:
+		await get_tree().process_frame
+		if not is_inside_tree() or not visible:
+			break
+		var fo := get_viewport().gui_get_focus_owner()
+		if fo == null:
+			fo = focus_first_choice()
+		if fo == null or not choice_box.is_ancestor_of(fo):
+			break
+		var box := (_scroll if choice_box.get_parent() == _body_col else _choice_scroll) as ScrollContainer
+		var r := fo.get_global_rect()
+		var room := box.get_global_rect()
+		if r.position.y >= room.position.y - 1.0 and (r.end.y <= room.end.y + 1.0 or r.size.y > room.size.y and r.position.y <= room.position.y + 1.0):
+			break
+		var at := r.position.y - (box.get_child(0) as Control).get_global_rect().position.y
+		box.scroll_vertical = int(at if r.position.y < room.position.y or r.size.y > room.size.y else at + r.size.y - room.size.y)
+	_showing = false
 
 
 func _measure_body() -> void:
