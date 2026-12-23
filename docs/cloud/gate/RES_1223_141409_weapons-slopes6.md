@@ -1,4 +1,4 @@
-# Result 1223_141409_weapons-slopes6 (part, 5 to come, 14:30 UTC, by GT8)
+# Result 1223_141409_weapons-slopes6 (part, 5 to come, 14:31 UTC, by GT8)
 - branch: claude/prod-slopes-keep@f81463df; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -50,5 +50,9 @@ VALLEY_GROUND_SUMMARY: passed=15 failed=1 total=16
 
 **test_valley_ground: 1 of 16 red, "no 0.25 m stair drawn across a road bed (road_ledges=1)".** The base 5bd352fb is green (16 of 16, 1223_141505, run beside it on this box), so it comes from after the first batch.
 The step:`    LEDGE west_bridge_mill at (-55.8, 5.5) 4->0` (road, x and z in metres, heights in 0.25 m steps).
+
+**test_n_water_e2e: 54 green, 6 red, all SADDLE:** no lance is couched, and the blows from the saddle land as plain swings (lance=0.0). GT7 found the same six on 9f1d60db6 (batch 2; RES_1223_132446). With 5bd352fb green, as the lane says, the change lies between those two commits and is not the keeping of old ground.
+
+**test_another_ground: 1 red,** "and the same when it is opened inside another journey: 317 differ": an old journey opened from within another one does not get its own ground back in 317 places.
 
 
