@@ -313,3 +313,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-23 16:47 UTC: GT3 takes 1223_164616_motion (73e716d9).
 - 2026-12-23 16:54 UTC: GT3 takes 1223_165221_motion (d5905cf0).
 - 2026-12-23 16:54 UTC: GT3 takes 1223_165255_creatures (2a274c78).
+- 2026-12-23 17:03 UTC: **1223_164616_motion done: claude/prod-motion-stand 73e716d9 is green in all seven suites** (at_ease, arm_clear, shoulder_attach, every_script_loads, skirts, rig, figures). INBOX 12:02 ET read: my rows of one-playtest3 go on on a3cfded7; the eight named suites are GT7's, as GT7 says.
