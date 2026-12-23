@@ -80,7 +80,7 @@
  "tomes": {
   "doc": "Books a school or a shape is read out of (game/items/data/items.json things, use: read). level: the practice it asks, lower than a teacher's; minutes: the reading. The book stays: it can be sold, lent or read by another. Where they lie: game/items/data/sources.json (market, chests, hoards) and what a story pays with.",
   "tome_earth": {"kind": "schools", "id": "earth", "level": 1, "minutes": 180},
-  "tome_sigil": {"kind": "forms", "id": "rune", "level": 3, "minutes": 150},
+  "tome_sigil": {"kind": "forms", "id": "rune", "level": 3, "minutes": 120},
   "tome_mantle": {"kind": "forms", "id": "aura", "level": 4, "minutes": 180}
  },
  "law": {

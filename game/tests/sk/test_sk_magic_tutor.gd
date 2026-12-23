@@ -369,7 +369,8 @@ func _boards() -> ExchangeWindow:
 		await LJ.walk_to(self, v, dp.stall_front_at(i, v.player_actor.global_position.y), 0.3)
 		await J.press(self, &"interact")
 		await J.frames(self, 5)
-		print("stall %d: minute %d, '%s', cards %s" % [i, ValleyLawLife.of(v).minute_of_day(v), v.interact_prompt(), LJ.card_ids(v)])
+		print("stall %d: minute %d, '%s', cards %s, held %s, input %s, window %s, pause %s" % [i, ValleyLawLife.of(v).minute_of_day(v), v.interact_prompt(), LJ.card_ids(v),
+			v.hud_orchestrator.get_active_suppression_reasons(), v.player_ctrl.input_enabled, v.valley_gear.is_exchange_open(), v.pause_menu.visible])
 		if LJ.card_ids(v).has("wares"):
 			LJ.press_card(v, "wares")
 			await J.frames(self, 5)
@@ -428,7 +429,8 @@ func _stall() -> void:
 	var w := await _boards()
 	var paid := c.coin(slot)
 	var key := ""
-	if w != null:
+	var kept := w != null
+	if kept:
 		var things := w.their_things()
 		for i in things.size():
 			if things[i].base_id.begins_with("kit.tome_"):
@@ -437,7 +439,7 @@ func _stall() -> void:
 		await _shut(w)
 	paid -= c.coin(slot)
 	var new := _tomes().filter(func(i: ItemModel) -> bool: return not had.has(i.item_id))
-	_gate("MT9a", new.size() == 1 and paid > 0, "a tome is bought at a stall of the market, over its card and boards", "waited %d days, boards %s, '%s', paid %d, got %s" % [wait / 1440, w != null, key, paid,
+	_gate("MT9a", new.size() == 1 and paid > 0, "a tome is bought at a stall of the market, over its card and boards", "waited %d days, boards %s, '%s', paid %d, got %s" % [wait / 1440, kept, key, paid,
 		new.map(func(i: ItemModel) -> String: return i.display_name)])
 	if new.is_empty():
 		return
@@ -465,7 +467,8 @@ func _stall() -> void:
 	inv.select_item(it.item_id)
 	await J.frames(self, 3)
 	var down := inv.find_child("DropActionButton", true, false) as Button
-	if down != null:
+	var could := down != null and not down.disabled
+	if could:
 		down.pressed.emit()
 	await _code(KEY_ESCAPE)
 	await J.frames(self, 6)
@@ -474,7 +477,7 @@ func _stall() -> void:
 	await J.press(self, &"interact")
 	await J.frames(self, 4)
 	var back := not ledger.is_away(slot, it.item_id) and ledger.get_item(slot, it.item_id) != null
-	_gate("MT9c", down != null and lies and back, "the book is laid down from the pack, lies on the ground and is taken up with the interact key", [down != null, lies, back, v.interact_prompt()])
+	_gate("MT9c", could and lies and back, "the book is laid down from the pack, lies on the ground and is taken up with the interact key", [could, lies, back, v.interact_prompt()])
 	var coin0 := c.coin(slot)
 	for _i in 6:                                   # the reading took the morning: when the stalls are shut, the next one
 		w = await _boards()
