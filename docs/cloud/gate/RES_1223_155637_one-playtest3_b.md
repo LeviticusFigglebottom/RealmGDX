@@ -1,4 +1,4 @@
-# Result 1223_155637_one-playtest3_b (part, 22 to come, 20:19 UTC, by GT3)
+# Result 1223_155637_one-playtest3_b (part, 17 to come, 20:20 UTC, by GT3)
 - branch: claude/pc-playtest3 @ 5ab9c11bf; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **My part since 13:24 ET (lead): rows 229 to 305, test_sk_might to test_wild_scenic, on c6f5dee3, since 18:50 UTC on the frozen 5ab9c11b (13:47 ET).** (test_town_at_peace is a new row 110, so in the list of c6f5dee3 these are 230 to 306. GT4's part then begins with test_wild_scenic_reach if you count by the old list.) Rows without a suffix ran on b39e1a4d; the others name their commit.
@@ -18,7 +18,7 @@
 **test_n_rv_words_e2e 22 of 23, ASSIZE:** "a shout from the stall is heard at the stall and not at the court", the keeper was 10 m from the player, twice alike. A shout carries 14 m (`barks.hearing`, valley_deeds_presenter.gd:747), and after the verdict he stands 10 m from the stall: by its own rule the game is right to let him hear it, the row wants a place further off than he is here. Not seen in another answer; whether it is new I have not tested.
 (test_toll_takers_strike was killed once for memory by an import of mine beside it, no verdict; it runs again.)
 
-82 pass, 5 not; SCRIPT ERROR lines 0; leaks at exit: test_crime_seen.on_5ab9c11b, test_defeat_frame.on_5ab9c11b, test_enlist_fell.on_5ab9c11b, test_enlist_field.on_5ab9c11b, test_enlist_miss.on_5ab9c11b, test_enlist_peace.on_5ab9c11b, test_enlist_serve.on_5ab9c11b, test_enlist_walk.on_5ab9c11b, test_fix_companions, test_fix_crime.on_5ab9c11b, test_fix_defeat.on_5ab9c11b, test_fix_forge.on_5ab9c11b, test_fix_lessons.on_5ab9c11b, test_groom_bound.on_5ab9c11b, test_life_factions.on_c6f5dee3, test_life_law.on_c6f5dee3, test_n_audit2_e2e, test_n_audit2_e2e.on_81679b04, test_n_band_e2e, test_n_battle_rest_e2e, test_n_cards_e2e, test_n_fights_e2e, test_n_healer_e2e.on_85539dd1, test_n_mixed_week_e2e, test_n_month_e2e, test_n_orders_e2e, test_n_rv_plots_e2e, test_n_rv_words_e2e, test_n_rv_words_e2e.run2, test_n_siege_look_e2e.on_85539dd1, test_n_time_e2e.on_85539dd1, test_n_wading_e2e, test_n_week_e2e, test_region_defeat_wake.on_5ab9c11b, test_road_life_journey.on_5ab9c11b, test_siege_host.on_5ab9c11b, test_siege_town.on_5ab9c11b, test_sk_finesse.on_c6f5dee3, test_sk_lore.on_c6f5dee3, test_sk_might.on_c6f5dee3, test_sk_wits.on_c6f5dee3, test_sleep_frame.on_5ab9c11b, test_small_crown.on_5ab9c11b, test_three_crowns.on_5ab9c11b, test_toll_takers_strike.on_5ab9c11b, test_voice_names.on_5ab9c11b, test_voice_slips.on_5ab9c11b, test_w_dear_morning.on_5ab9c11b, test_w_ledger_law.on_5ab9c11b, test_w_watch_comes.on_5ab9c11b, test_war_brought.on_5ab9c11b, test_war_lose.on_5ab9c11b, test_war_march.on_5ab9c11b, test_war_recall.on_5ab9c11b, test_war_stay.on_5ab9c11b, test_war_walls.on_5ab9c11b, test_wild_encounters_journey.on_5ab9c11b
+87 pass, 5 not; SCRIPT ERROR lines 0; leaks at exit: test_crime_seen.on_5ab9c11b, test_defeat_frame.on_5ab9c11b, test_enlist_absent.on_5ab9c11b, test_enlist_fell.on_5ab9c11b, test_enlist_field.on_5ab9c11b, test_enlist_miss.on_5ab9c11b, test_enlist_peace.on_5ab9c11b, test_enlist_serve.on_5ab9c11b, test_enlist_walk.on_5ab9c11b, test_fix_companions, test_fix_crime.on_5ab9c11b, test_fix_defeat.on_5ab9c11b, test_fix_forge.on_5ab9c11b, test_fix_lessons.on_5ab9c11b, test_groom_bound.on_5ab9c11b, test_life_factions.on_c6f5dee3, test_life_law.on_c6f5dee3, test_n_audit2_e2e, test_n_audit2_e2e.on_81679b04, test_n_band_e2e, test_n_battle_rest_e2e, test_n_cards_e2e, test_n_fights_e2e, test_n_healer_e2e.on_85539dd1, test_n_mixed_week_e2e, test_n_month_e2e, test_n_orders_e2e, test_n_rv_plots_e2e, test_n_rv_words_e2e, test_n_rv_words_e2e.run2, test_n_siege_look_e2e.on_85539dd1, test_n_time_e2e.on_85539dd1, test_n_wading_e2e, test_n_week_e2e, test_region_defeat_wake.on_5ab9c11b, test_road_life_journey.on_5ab9c11b, test_siege_host.on_5ab9c11b, test_siege_town.on_5ab9c11b, test_sk_finesse.on_c6f5dee3, test_sk_lore.on_c6f5dee3, test_sk_might.on_c6f5dee3, test_sk_wits.on_c6f5dee3, test_sleep_frame.on_5ab9c11b, test_small_crown.on_5ab9c11b, test_three_crowns.on_5ab9c11b, test_toll_takers_strike.on_5ab9c11b, test_town_brew_live.on_5ab9c11b, test_voice_names.on_5ab9c11b, test_voice_slips.on_5ab9c11b, test_w_dear_morning.on_5ab9c11b, test_w_ledger_law.on_5ab9c11b, test_w_watch_comes.on_5ab9c11b, test_war_brought.on_5ab9c11b, test_war_lose.on_5ab9c11b, test_war_march.on_5ab9c11b, test_war_recall.on_5ab9c11b, test_war_stay.on_5ab9c11b, test_war_walls.on_5ab9c11b, test_wild_encounters_journey.on_5ab9c11b
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -26,6 +26,7 @@
 | test_crime_seen.on_5ab9c11b | PASS | 232 | 3.3 | 3 |
 | test_db_bosses_unit | PASS | 29 | 2.2 | 3 |
 | test_defeat_frame.on_5ab9c11b | PASS | 219 | 3.3 | 2 |
+| test_enlist_absent.on_5ab9c11b | PASS | 149 | 3.2 | 2 |
 | test_enlist_fell.on_5ab9c11b | PASS | 190 | 3.2 | 2 |
 | test_enlist_field.on_5ab9c11b | PASS | 200 | 3.2 | 2 |
 | test_enlist_miss.on_5ab9c11b | PASS | 173 | 3.2 | 2 |
@@ -88,12 +89,16 @@
 | test_three_crowns.on_5ab9c11b | PASS | 177 | 3.3 | 2 |
 | test_toll_takers_strike.on_5ab9c11b | PASS | 748 | 3.2 | 2 |
 | test_town_arena.on_5ab9c11b | PASS | 33 | 2.2 | 2 |
+| test_town_bank.on_5ab9c11b | PASS | 31 | 2.2 | 2 |
+| test_town_brew_live.on_5ab9c11b | PASS | 70 | 3.0 | 2 |
+| test_town_crises.on_5ab9c11b | PASS | 27 | 2.2 | 1 |
 | test_town_kinds1.on_a3cfded7 | PASS | 29 | 2.1 | 3 |
 | test_town_kinds2 | PASS | 35 | 2.1 | 3 |
 | test_town_kinds3 | PASS | 26 | 2.1 | 3 |
 | test_town_matter.on_5ab9c11b | PASS | 32 | 2.2 | 2 |
 | test_town_model.on_a3cfded7 | PASS | 28 | 2.1 | 3 |
 | test_town_own | PASS | 27 | 2.1 | 3 |
+| test_town_sizes.on_5ab9c11b | PASS | 28 | 2.2 | 2 |
 | test_valley_site_dungeons_live_backend.on_85539dd1 | PASS | 52 | 2.1 | 3 |
 | test_voice_names.on_5ab9c11b | PASS | 74 | 3.1 | 2 |
 | test_voice_slips.on_5ab9c11b | PASS | 158 | 3.5 | 3 |
