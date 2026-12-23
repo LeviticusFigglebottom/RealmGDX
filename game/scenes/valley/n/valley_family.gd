@@ -577,7 +577,7 @@ func decorate_talk(talk: ResidentTalk, resp: Dictionary, npc: int, opening: bool
 	var first := _first(npc)
 	if is_spouse(slot, npc):
 		row = {"id": "family:household", "label": word("household_row")}
-	elif not AwayTown.is_away(host) and court_status(slot, npc)["ok"]:   # cloud Y: he courts where he can wed
+	elif not AwayTown.is_away(host) and not _strangers(slot, npc) and court_status(slot, npc)["ok"]:   # cloud Y: he courts where he can wed
 		row = {"id": "family:court", "label": word("court_row") % first}
 	if row.is_empty():
 		return resp
@@ -591,6 +591,14 @@ func decorate_talk(talk: ResidentTalk, resp: Dictionary, npc: int, opening: bool
 	m.insert(at, row)
 	resp["menu"] = m
 	return resp
+
+
+## Nobody is asked to walk out with him in the first talk they ever have (AUDIT_6 no. 6): from the second one on. A life
+## taken up here has known them for years and counts as met.
+func _strangers(slot: int, npc: int) -> bool:
+	var s := _session()
+	var svc: Object = s.deeds.dialogue if s != null and s.deeds != null else null
+	return svc != null and bool(svc.call(&"is_first_meeting", _player_person(slot), npc))
 
 
 func _remembrance(slot: int, npc: int, resp: Dictionary) -> void:
