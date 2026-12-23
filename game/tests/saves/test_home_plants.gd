@@ -1,0 +1,155 @@
+extends SceneTree
+## An older journey (seed 7 of 22 December, and the published save) opened on today's plants: none stands in or within a metre of a
+## house, fence or rail, a path, a field, a thing he laid down, him, his horse or a resident; each stands on that journey's ground;
+## what he gathered stays gathered. Where a tree of today would stand in his way it is left out for that journey (KeptPlaces).
+##   godot --headless --path game --script res://tests/saves/test_home_plants.gd [-- plant=1]
+## plant=1: the places are not kept. The tree that stands where he laid a thing must then be found, and the test fails.
+
+const Lib := preload("res://tests/saves/home_land_lib.gd")
+const DIR := "res://tests/saves/fixtures/released/"
+const F := preload("res://world/grammar/voxel_terrain_field.gd")
+
+var fails := 0
+var tmp := ""
+
+
+func _initialize() -> void:
+	AudioServer.set_bus_mute(0, true)
+	_run.call_deferred()
+
+
+func _ok(c: bool, what: String) -> void:
+	print("ok   " if c else "FAIL ", what)
+	fails += 0 if c else 1
+
+
+## [kind, place, half width of its foot, is it a tree] of every plant.
+static func plants(lv: LivingValley) -> Array:
+	var ow := lv.world.overworld
+	var b := {}
+	var n := int(512.0 / VoxelOverworld.SCATTER_M)
+	ow._scatter_flora(b, Rect2i(0, 0, n, n), Rect2(-253.0, -253.0, 506.0, 506.0))
+	var out: Array = []
+	for k: String in b:
+		var kind := k.get_slice("|", 2)
+		var tree: bool = ow.bank.is_tree(kind)
+		for xf0: Transform3D in b[k]:
+			var xf := FloraField.pose(xf0, tree)
+			out.append([kind, xf.origin, float(TreeStock._row(ow.bank, kind, xf)["radius_m"]) if tree else 0.3, tree])
+	return out
+
+
+## What a plant stands in or within a metre of, by the bodies in the world and by the ground's own marks: {what: [plant, ...]}.
+func _in_the_way(lv: LivingValley, all: Array) -> Dictionary:
+	var bad := {}
+	var fld: VoxelTerrainField = lv.world.landscape.voxel_field
+	var space := lv.world.get_world_3d().direct_space_state
+	var skip: Array[RID] = []
+	for body: Node in lv.world.find_children("*", "StaticBody3D", true, false):
+		if body.get_parent().name == &"FloraCollision" or String(body.name).begins_with("Terrain") or body.name == &"Ground" or body.name == &"FallNet":
+			skip.append((body as StaticBody3D).get_rid())
+	var round := CylinderShape3D.new()
+	round.height = 0.8
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = round
+	q.exclude = skip
+	q.collision_mask = 0xFFFFFFFF
+	var things: Array[Vector3] = []
+	for h: Dictionary in lv.valley_gear.gear.heaps():
+		things.append(ValleyGear._heap_at(h))
+	var say := func(what: String, p: Array) -> void:
+		if not bad.has(what):
+			bad[what] = []
+		(bad[what] as Array).append("%s (%.1f, %.1f)" % [p[0], (p[1] as Vector3).x, (p[1] as Vector3).z])
+	for p: Array in all:
+		var at: Vector3 = p[1]
+		var foot := float(p[2])
+		if fld.road_edge_at(at.x, at.z) < 1.0 + foot:
+			say.call("a path", p)
+		for d: Vector2 in [Vector2.ZERO, Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
+			var c := Vector2(at.x, at.z) + d * (1.0 + foot)
+			if fld.material_at(c.x, c.y) in [F.Mat.SOIL, F.Mat.STUBBLE, F.Mat.YARD]:
+				say.call("a field or yard", p)
+				break
+		for t: Vector3 in things:
+			if Vector2(t.x - at.x, t.z - at.z).length() < 1.0 + foot:
+				say.call("a thing laid down", p)
+		var r := fld.surface_range(at.x, at.z, 0.35, 0.35)
+		if at.y < r.x - 0.15 or at.y > r.y + 0.02:
+			say.call("the air or the earth", p)
+		round.radius = 1.0 + foot
+		q.transform = Transform3D(Basis.IDENTITY, at + Vector3.UP * 1.0)
+		for hit: Dictionary in space.intersect_shape(q, 4):
+			var n := hit["collider"] as Node
+			var who := String(n.name) if n != null else "?"
+			var up := n
+			while up != null and up != lv.world and up != lv and up.get_parent() != null and up.get_parent() != lv.world:
+				up = up.get_parent()
+			say.call("%s/%s" % [up.name if up != null else &"", who.rstrip("0123456789@")], p)
+	return bad
+
+
+func _judge(lv: LivingValley, name: String) -> Array:
+	for _i in 10:
+		await physics_frame
+	var all := plants(lv)
+	var bad := _in_the_way(lv, all)
+	_ok(all.size() > 3000, "%s: %d plants, ground %d, places kept: %d" % [name, all.size(), lv.session.saved_ground_rev, lv.session.kept_places.size()])
+	_ok(bad.is_empty(), "%s: none in the way of anything" % name)
+	for what: String in bad:
+		print("     %s: %d, %s" % [what, (bad[what] as Array).size(), str((bad[what] as Array).slice(0, 4))])
+	return all
+
+
+func _gathered(lv: LivingValley) -> String:
+	var g: Variant = lv.session._valley_adapter.save_shared_dict().get("gather_state", {})
+	return JSON.stringify(g, "", true)
+
+
+func _run() -> void:
+	OS.set_environment("REALM_REGION", "0")
+	var spoil := OS.get_cmdline_user_args().has("plant=1")
+	tmp = OS.get_user_data_dir().path_join("home_plants_test")
+	DirAccess.make_dir_recursive_absolute(tmp)
+	for old: String in ["home_land_seed7_f3", "playtest-2026-12-21_valley_f3"]:
+		var p := tmp.path_join(old + ".rlmsav")
+		var f := FileAccess.open(p, FileAccess.WRITE)
+		f.store_buffer(FileAccess.get_file_as_bytes(DIR + old + ".rlmsav.gz").decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP))
+		f.close()
+		var lv: LivingValley = await Lib.open(self, tmp, {"save_path": p})
+		_ok(lv.session.plants_rev == KeptPlaces.REV and not lv.session.kept_places.is_empty(), "%s: from before these plants, his places are kept" % old)
+		var all := await _judge(lv, old)
+		var got := _gathered(lv)
+		# A tree of today that would stand where he laid a thing down, yesterday.
+		var tree: Array = []
+		for t: Array in all:
+			var at: Vector3 = t[1]
+			if bool(t[3]) and Vector2(at.x, at.z).length() > 90.0 and lv.world.is_walkable(at + Vector3(1.5, 0.0, 0.0)):
+				tree = t
+				break
+		var spot: Vector3 = tree[1]
+		var gear := lv.valley_gear
+		var thing: ItemModel = gear.gear.ledger.list_items(lv.local_slot)[0]
+		_ok(bool(gear.gear.drop(thing.item_id, gear._place(spot)).get("ok", false)), "%s: a thing lies where today a %s stands" % [old, tree[0]])
+		lv.session.plants_rev = KeptPlaces.REV if spoil else 0
+		_ok(bool(lv.action_quick_save(true).get("ok", false)), "%s: saved" % old)
+		await Lib.close(self, lv)
+		lv = await Lib.open(self, tmp, {"save_path": tmp.path_join("home_land.rlmsav")})
+		all = await _judge(lv, old + ", the thing in the tree")
+		_ok(not all.any(func(t: Array) -> bool: return (t[1] as Vector3).distance_to(spot) < 0.1), "%s: the tree is left out" % old)
+		_ok(_gathered(lv) == got, "%s: what he gathered stays gathered" % old)
+		# He takes it up, saves and comes again: no tree has shot up there meanwhile.
+		var mine := lv.valley_gear.gear.heaps().filter(func(h: Dictionary) -> bool: return ValleyGear._heap_at(h).distance_to(spot) < 2.0)
+		if not mine.is_empty():
+			lv.valley_gear.take_heap(String(mine[0]["id"]))
+		lv.action_quick_save(true)
+		await Lib.close(self, lv)
+		lv = await Lib.open(self, tmp, {"save_path": tmp.path_join("home_land.rlmsav")})
+		_ok(not plants(lv).any(func(t: Array) -> bool: return (t[1] as Vector3).distance_to(spot) < 0.1), "%s: and stays out when the thing is taken up" % old)
+		await Lib.close(self, lv)
+	var young: LivingValley = await Lib.open(self, tmp, {"seed": 7})
+	_ok(young.session.kept_places.is_empty() and young.world.overworld.kept.is_empty(), "a new journey keeps nothing free")
+	await _judge(young, "a new journey")
+	await Lib.close(self, young)
+	print("FAILS %d" % fails)
+	quit(1 if fails > 0 else 0)

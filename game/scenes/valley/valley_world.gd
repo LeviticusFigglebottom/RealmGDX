@@ -360,6 +360,9 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 			overworld.ring_look = region.look          # cloud L looks: the far ring in the biomes' hue
 			overworld.ring_holes.append(region.design.extent())
 		place_clearings = ValleySight.clear_for_places(overworld, landscape, session)   # lane N review: wild places in a clearing, seen from the road
+		if session != null and hamlet_idx == 0:
+			KeptPlaces.take_up(session, self)
+			overworld.kept = session.kept_places
 		var ow_stats := overworld.build(landscape, landscape.voxel_field, {"seed": ground_seed, "visuals": build_visuals_enabled})
 		mill_wheel = overworld.mill_wheel
 		if region != null:
