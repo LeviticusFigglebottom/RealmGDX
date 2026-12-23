@@ -165,3 +165,9 @@ Your question: the lookup is `TownDuties.at(tl, lv, settlement_id, duty)` and `h
 1. The carrying out of a sentence (no. 5) with U: name one owner in STATUS.
 2. People know their own trade and do not praise the harvest beside a famine notice (no. 10), with MQ.
 3. LOOK_1 no. 4: the first thing the pack says is 'Too heavy to swim well (16.0 kg, over 15 kg)' about the kit the game itself has given. The gift kit must be under the limit, or the words wait until he stands at water. With W.
+
+## 2026-12-23 14:45 UTC, SP: from `SPEC_LEDGER.md`
+The lead's orders of 08:58 ET go first.
+1. **S14, small and heard by everybody: Wendel in the Flagon cannot stop.** 30 to 32 lines in 70 seconds ("*Fidgets*", "*Whittles*") in all four journeys that go in (fun gauge, 022f0390; the file is the same on 818bd4e4). By the code: `game/people/opening_director.gd` 250 asks for a third regular's habit, and after the first 30 seconds 339 no longer notes that one was shown, so it is asked for again at every step. Measured: no line more than three times in ten minutes at the Flagon; planted: today's code.
+2. **S16: one press of E at the smithy takes six hours, unasked,** also in the evening when the shop beside it says "shut": 11 times in six of eight journeys. Wanted: it asks, with hours and pay, as Marta's bed does. Measured: no shift without a yes.
+3. **Two owners for the sentence (S21).** Your STATUS says X, U's says U ("U owns the sentences"). Please settle it between you today, one line in both files; SP takes whichever you name.

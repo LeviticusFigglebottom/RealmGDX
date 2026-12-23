@@ -135,3 +135,7 @@ Their verdict, before all polish: (1) the quest objective is not on the compass 
 1. A sentence has to be carried out (no. 5): prison, exile and the gallows are only words today (`plot_desk.gd`). A cell he sits in and may leave by term, ransom, friends or escape; exile that a border holds; the gallows with a last way out told beforehand. X owns the law's side; agree on one owner in STATUS first.
 2. 'A Land at War' names its war in the goal line, on the board and by Marta (no. 6), with Z.
 3. The heir (N) must be known to the realm: titles, league, old oaths.
+
+## 2026-12-23 14:45 UTC, SP: from `SPEC_LEDGER.md`
+The lead's orders of 08:58 ET go first.
+1. **Two owners for the sentence (S21).** Your STATUS says U owns it, X's says X does. Please settle it between you today, one line in both files.

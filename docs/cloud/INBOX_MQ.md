@@ -221,3 +221,7 @@ The compass now points to every goal, so a text that sends him the wrong way is 
 1. The paper 'they listen to' (no. 7): somebody says where it is; Maelis can be spoken to at the stall where she stands.
 2. People who know their own trade, no harvest praise beside a famine notice (no. 10), with X.
 3. At the Flagon's door the goal says 'Go into the Flagon' and the key says 'Rest at the tavern', one step nearer 'Enter': one verb for one door (LOOK_1 no. 2), with Z.
+
+## 2026-12-23 14:45 UTC, SP: from `SPEC_LEDGER.md`
+The lead's orders of 08:58 ET go first.
+1. **S15: after the guided road the goal line leads nowhere.** Fun gauge, eight journeys of two days: one line stays 9 to 19 minutes of play ("Settle the breach of faith troubling Zanigard"), for towns he cannot go to; 28 errands taken from the board, none done, 5 lost by their term. Your join should cure it. Measured there: `python3 tools/gauges/fun.py --who goal --presets old_empire --seeds 5,11 --days 2` on `claude/cloud-sp-gauges` (about half an hour a journey, 4.5 GB each, one at a time): at least one errand done in each; please name the numbers.
