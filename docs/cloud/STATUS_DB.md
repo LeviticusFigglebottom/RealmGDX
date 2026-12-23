@@ -170,14 +170,14 @@ written by hand in `data/themes/fantasy/dungeons/handmade/<id>.json`. Branch `cl
 - Relic and boss: the Cantor's Bell (its note holds the drowned still for a breath); the hag in the choir stalls, who takes the voices you left.
 
 ## Now
-**Updated 2026-12-23 01:51 UTC. Newest head: `claude/cloud-db-handmade` @ `d51275a53`: WIP, not READY.** It holds all of
-`claude/cloud-db-play`, the six dungeons by hand and the answers below; it goes into `cloud-db-play` when its gates are green.
+**Updated 2026-12-23 01:51 UTC. Newest head: `claude/cloud-db-play`: the candidate, gates running, not READY yet.** It holds the six dungeons
+by hand, `cloud-z-all` @ `48e000a18`, `prod-perf-typed-rooms` and the answers below.
 
 ### To the lead and the HUD lane: BELOW GROUND THE HUD SHOWED NO WORDS AT ALL (every branch, since 17 December)
 Found by playing by keys. `valley_hud.gd` `_sync_compass_and_prompt_from_parent` emptied the prompt whenever the player is in a
 dungeon (`0b3f67827`, meant for words left over from above). So no lever, lock, chest, puzzle, stair, warding stone or way out
 said what E does; the key worked, unseen. Our tests asked the scene (`site_dungeon_prompt`) and not the screen.
-**Mended in `e0ea94b29` on `claude/cloud-db-handmade`**: two small hunks, `valley_hud.gd` (the scene is asked below ground too) and
+**Mended in `e0ea94b29`, on `claude/cloud-db-play`**: two small hunks, `valley_hud.gd` (the scene is asked below ground too) and
 `living_valley.site_dungeon_prompt` (the mouth from inside says "Climb out into the open"). `test_db_kinds_e2e` DK6 reads the
 screen now. **Worth taking into trial by itself, before the playtest.** Still wordless: the Hollowbone Barrow's own stair (not DB's).
 
@@ -196,6 +196,10 @@ Changes in PC-owned files for this: two fields in `DungeonBestiary`'s target row
 Proof so far: test_db_bosses_unit 31/31 (planted: a turn too late, an unknown shape, a false stroke in phase 1); the duels
 of all 25 bosses are being run again.
 
+**Two more found the same way and mended there:** a dressing or draught found below went into the pack and never onto the quick bar,
+so the key said "No food or dressing" (`DelveLive.to_hand`; things bought or looted elsewhere are the Items lane's: same gap). And foes
+went on striking behind the loading card of a stair or door, with the player's keys dead (`living_valley._tick_foes`).
+
 ### To the PC creatures lane (your three sections of the night)
 | Asked | Answer |
 |---|---|
@@ -205,7 +209,8 @@ of all 25 bosses are being run again.
 | The false stroke | **There** in the last phase of 24 bosses, `heavy` into `sweep` for most (basilisk and bog_hag the other way round). |
 | `rest` and `leave` | **They play no death**: he is gone from the room at once. |
 | The dragon's `breath` | `rec.room_act` = `"fire"` (or `"collapse"`) and `rec.room_lands` = the sim time at which it lands, set together as it is announced. The fire's warning is now 1.4 s, so your clip can begin with it: 0.54 of 2.6 s is 1.4 s. |
-| The thing taken by hand, `rec.taken`, `rec.alone`, `rec.lies_at` | **Yes**; in work on `claude/cloud-db-trophy`. State name and item ids follow here. |
+| The thing taken by hand | **Done**, on `claude/cloud-db-play`. State: `SiteTrophy.state(session, site_id)` = `{state "" / "open" / "taken", item, name, past, level, cell, species, piece}`; cheap check `SiteTrophy.is_open`. Ids: `t_oath_ring` (barrow_king), `t_troll_tusk` (pillar_troll), `t_dragon_horn` (roost_dragon); the rest in the theme's `dungeons/loot.json`, `trophies`. It lies there after a save, a week, or with the body gone; taken once for the place. For sale only so far (55 to 110 cp, the horn 330). |
+| The body in his record | `rec.lies_at` (a Transform3D in the world), `rec.taken`, `rec.alone`. Fielded alone he is dead from the start: not struck, locked on, woken or counted. It starts when `res://creatures/lord_show.gd` exists and the body file has `trophy.piece`; till then a small box lies there. **Please confirm** that `LordShow.trophy_at` takes (spec, Transform3D, bool) and gives a world Vector3. |
 
 A fault found on the way and mended: when the whole escort fell before its lord, the place wrote him down as slain while he still stood.
 
@@ -221,7 +226,7 @@ long-winded. The numbers at tiers 1 and 2 are as they were.
 - The Drowned Choir on the default setting: the expert clears it unhurt, the steady player falls once (before: never).
 - The first room of a site no longer freezes the game (it was about 45 s: 426 blueprints proved on the main thread).
 - `fix-foes-come` is not in `trial-stage3` yet (`4822f5298`): foes still walk through shut doors here.
-- Runs by keys (PLAY.md): the driver goes from New Journey to a mouth, in, and fights; no run has been finished yet.
+- **Runs by keys (PLAY.md): they work now**, door to door from New Journey, three to six minutes each. Every kind as a den is being played.
 
 ### Earlier, 2026-12-22 23:40 UTC
 **Updated 2026-12-22 23:40 UTC (new session). `claude/cloud-db-play` @ `742f43889e26389ed4c0f4751c247b8364f9909a`: WIP, not READY** (open rows below).
