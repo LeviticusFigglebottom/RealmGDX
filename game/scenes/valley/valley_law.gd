@@ -1458,7 +1458,7 @@ func silence_stake(slot: int, npc: int) -> Dictionary:
 	for r: Dictionary in s.info_of(npc):
 		var ev := int(r.event)
 		var e: Dictionary = s.events.get(ev, {})
-		if not PeopleSim._is_crime_event(e, s) or PeopleSim._actor(e, E.R_AGENT) != pid or E.DEED_KINDS[int(e.deed_kind)] == &"Bribe":
+		if not PeopleSim._is_crime_event(e, s) or PeopleSim._actor(e, E.R_AGENT) != pid or PeopleSim.is_bought(e, npc):
 			continue
 		var until := int(s.silenced.get("%d:%d" % [npc, ev], -1))
 		if until == 0 or settled(slot, ev) or not knows_of_witness(slot, npc, ev):
@@ -1504,6 +1504,8 @@ static func known_words(kind: String, sub: String, how: String, sex: int) -> Str
 			return "the fire at the granary" if where != "" else "the fire"
 		"Threaten":
 			return "your threats"
+		"Bribe":
+			return "the bribe you offered"
 		"Vandalism":
 			return "the damage you did"
 		"Assault", "Wound":

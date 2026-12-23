@@ -222,6 +222,11 @@ func _run() -> void:
 		and not PeopleSim.keeps_quiet(dl.store, _id("wendel_marsh"), int(bribe7[0].ev)) and law.court_witnesses(0).any(func(w: Dictionary) -> bool: return int(w.witness_id) == _id("wendel_marsh")),
 		"an honest one refuses and tells: a second charge", "%s bounty %d -> %d %s" % [_law_line(r7), b7, law.bounty(0), str(_kinds())])
 
+	_willing("wendel_marsh")
+	var again := _law_line(_ask("wendel_marsh", "bribe"))
+	_gate("SR7b", "what he saw at the stall and the bribe you offered" in again and not law.court_witnesses(0).any(func(w: Dictionary) -> bool: return int(w.witness_id) == _id("wendel_marsh")),
+		"bought after all, he says nothing of the refused bribe either", again)
+
 	# ---- SR8: fear ----
 	var f8 := _fear(false)
 	_gate("SR8", bool(f8.cowed) and (f8.during as Array).is_empty() and "Theft" in f8.late and "Threaten" in f8.late, "a threat holds for its days, then the theft and the threat come out", f8)

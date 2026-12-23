@@ -214,7 +214,8 @@ sheet (`_remembered_by_others`, `_teller_of`) and the court. The Bribe or Threat
 its own in `known_words` it reads "the poaching".
 
 **Changed besides.** In the walked town, who sees a bribe, a threat or a yielding in a talk is now a matter of sight
-within 6 m; it was whoever the schedule had at the inn, wherever the talk was. Somebody who took a bribe no longer
+within 6 m; it was whoever the schedule had at the inn, wherever the talk was. Bounties wear off before the
+hour's new charges are posted, so a crime that comes out after days away is not let go in the same breath. Somebody who took a bribe no longer
 reports that same bribe in the night (`nightly` did not ask `is_bought`).
 
 **Limits.** No eraser: it costs more than the theft gave, each witness is asked apart, a guard who has heard the cry

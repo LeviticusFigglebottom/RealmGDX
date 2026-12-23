@@ -209,7 +209,7 @@ func _live() -> void:
 	await _frames(4)
 	var line := ValleyLawLife.of(v).last_line
 	_gate("LS4", talked4 and PeopleSim.keeps_quiet(dl.store, kb, theft_ev) and "The charge stands, with one witness fewer" in said4
-		and "Witnesses: %d saw it" % saw in facts and deaf >= wit.size() and VoiceWords.count(saw, "eyewitness", "eyewitnesses") in line,
+		and "Witnesses: %d saw it" % saw in facts and deaf > wit.size() and "Will not speak: 1 other who knows" in facts and VoiceWords.count(saw, "eyewitness", "eyewitnesses") in line,
 		"paid at last: the charge stands, the assize card and the trial count without what she will not say",
 		"%s | %s | deaf court %d, court %d | %s" % [said4, facts, deaf, wit.size(), line])
 	await _press_card("leave")

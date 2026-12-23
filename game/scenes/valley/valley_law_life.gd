@@ -503,9 +503,9 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 			var saw := lw.watch_blaze(slot, TICK_S, (body as Node3D).global_position, pr.call(&"observers"), Callable(pr, &"_los"))
 			if not saw.is_empty():
 				_say(lv, "%s sees you by the light of the fire and cries out. The watch has your name." % String(lw.store().call(&"first_name", int(saw[0]))))
+	lw.decay(slot)                 # first: a crime that comes out after days away does not wear off for the days before it did
 	lw.charge_known_live(slot)
 	lw.sync_warrant(slot)
-	lw.decay(slot)
 
 
 # ------------------------------------------------------------------ bodies (with a display only)
