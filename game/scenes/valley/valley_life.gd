@@ -103,7 +103,7 @@ func tick(lv: Node, dt: float) -> void:
 	var a := lv.get(&"player_actor") as Node3D
 	if a != null and is_instance_valid(a):
 		quiet.tick(a.global_position, dt)
-		quiet.town(WildEncounters.town_edge_m(lv, a.global_position))
+		quiet.towns(WildEncounters.town_edges_m(lv, a.global_position))
 		var hud: Variant = lv.get(&"hud")
 		if hud is ValleyHUD and (hud as ValleyHUD).is_prompt_visible():
 			quiet.heard()

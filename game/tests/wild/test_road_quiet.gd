@@ -88,7 +88,7 @@ static func _at_town(way: float, change: Dictionary) -> int:
 	for i in 60:
 		var at := Vector3(150.0 + way * WALK * DT * i, 0, 0)
 		q.tick(at, DT)
-		q.town(at.x)
+		q.towns(PackedFloat32Array([at.x, 90.0 - way * at.x]))      # the other town, nearer, falls behind
 		if i > 10:
 			n = maxi(n, q.filter([_c("roadlife", "a", at)], at).size())
 	return n

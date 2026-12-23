@@ -21,7 +21,7 @@ extends SceneTree
 ## Run (one seed, ~15-40 min wall; JSON to out=, default user://country_count_<seed>.json):
 ##   REALM_REGION=1 XDG_DATA_HOME="$(mktemp -d)" $GODOT --headless --fixed-fps 60 --path game \
 ##       --script res://tests/wild/tools/country_count.gd -- seed=11 [preset=old_empire] [out=/abs/path.json] \
-##       [towns=3] [cap_min=120] [probe=1] [gait=walk]
+##       [towns=3] [cap_min=120] [probe=1] [gait=walk] [skip=legs already walked]
 ## Seed also from env COUNT_SEED. probe=1 boots, prints the country and the planned loop, and quits.
 
 const QP := preload("res://tests/qa/qa_play_lib.gd")
@@ -42,6 +42,7 @@ var preset := "old_empire"
 var out_path := ""
 var n_towns := 3
 var cap_s := 7200.0
+var skip := 0
 var probe := false
 var sprint := true              # gait=walk: W alone, no Shift
 
@@ -91,6 +92,7 @@ func _initialize() -> void:
 			"out": out_path = val
 			"towns": n_towns = int(val)
 			"cap_min": cap_s = float(val) * 60.0
+			"skip": skip = int(val)
 			"probe": probe = val == "1"
 			"gait": sprint = val != "walk"
 	if OS.get_environment("COUNT_SEED") != "" and not Array(OS.get_cmdline_user_args()).any(func(a: String) -> bool: return a.begins_with("seed=")):
@@ -678,6 +680,17 @@ func _run() -> void:
 	stops.append({"name": "Belorgard", "gi": s_i, "pos": start, "hamlet_id": ""})
 	var prev_name := "Belorgard"
 	for stop: Dictionary in stops:
+		if skip > 0:                                  # skip=N: the first N legs were walked in another run; he is set down at their end
+			skip -= 1
+			prev_name = String(stop["name"])
+			here = int(stop["gi"])
+			if skip == 0:
+				p.teleport(Vector3(g_pts[here].x, 0.0, g_pts[here].y))
+				await p.frames(240)
+				_town = _town_here(_xz())
+				_last_prompt = ""
+				print("COUNT set down at %s" % prev_name)
+			continue
 		var tr := _dijkstra(here)
 		var path := _path(tr, int(stop["gi"]))
 		path.append(stop["pos"] as Vector2)

@@ -25,8 +25,8 @@ var _rest := 0                        # frames in a row without a step
 var _now := 0.0
 var _last := -INF
 var _any := -INF                      # when words of any kind were last up
-var _town_m := INF
-var _nearing := false                 # the nearest town comes closer
+var _town_m := PackedFloat32Array()   # how far the edge of each town is, and whether it comes closer
+var _nearing: Array[bool] = []
 var _also: Array = []                 # everyday offers of the valley's own, for the next filter only
 var _up := ""                         # the everyday offer that has the word while he walks
 var _at := Vector3.INF
@@ -64,16 +64,25 @@ func since_words() -> float:
 	return _now - _any
 
 
-## How far the edge of the nearest town is; asked while he walks.
-func town(m: float) -> void:
-	if absf(m - _town_m) > 0.05:
-		_nearing = m < _town_m
-		_town_m = m
+## How far the edge of each town is (0 inside), always in one order; told once a frame.
+func towns(ms: PackedFloat32Array) -> void:
+	if ms.size() != _town_m.size():
+		_town_m = ms
+		_nearing.resize(ms.size())
+		_nearing.fill(false)
+		return
+	for i in ms.size():
+		if absf(ms[i] - _town_m[i]) > 0.05:
+			_nearing[i] = ms[i] < _town_m[i]
+			_town_m[i] = ms[i]
 
 
-## A town less than `m` ahead of him, and nearing.
+## A town less than `m` ahead of him, and nearing: not only the nearest one, which may lie behind him.
 func town_ahead(m: float) -> bool:
-	return _nearing and _town_m > 0.0 and _town_m < m
+	for i in _town_m.size():
+		if _nearing[i] and _town_m[i] > 0.0 and _town_m[i] < m:
+			return true
+	return false
 
 
 ## An everyday offer from outside ValleyLife (the caravan on its way): it is weighed with the rest at the next filter.

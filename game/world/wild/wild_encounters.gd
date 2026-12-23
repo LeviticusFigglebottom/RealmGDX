@@ -159,12 +159,16 @@ static func road_busy(lv: Node, rate: float) -> bool:
 	return q.since_words() < WildEncounterDirector.hold_s(d, "words", rate) or q.town_ahead(float(_pacing().get("hold_ahead_m", 0.0)))
 
 
-## Metres to the edge of the nearest town, 0 inside one.
-static func town_edge_m(lv: Node, pos: Vector3) -> float:
-	var t := town_at(lv, pos)
-	if bool(t["in_town"]):
-		return 0.0
-	return float(t["town_m"]) if float(t["town_m"]) >= 0.0 else Vector2(pos.x, pos.z).length() - float(_pacing().get("town_clear_m", 85.0))
+## Metres to the edge of each town (Belorgard first), 0 inside; the same circles as town_at.
+static func town_edges_m(lv: Node, pos: Vector3) -> PackedFloat32Array:
+	var clear := float(_pacing().get("town_clear_m", 85.0))
+	var xz := Vector2(pos.x, pos.z)
+	var out := PackedFloat32Array([maxf(0.0, xz.length() - clear)])
+	for t: Dictionary in towns(lv):
+		var c: Vector2 = t["pos"]
+		if c.length() >= 1.0:
+			out.append(maxf(0.0, xz.distance_to(c) - float(t["radius_m"])))
+	return out
 
 
 # ------------------------------------------------------------------ drawing and placing
