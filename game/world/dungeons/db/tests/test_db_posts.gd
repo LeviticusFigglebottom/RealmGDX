@@ -2,7 +2,8 @@ extends SceneTree
 ## Cloud DB: things to decide in a generated dungeon (docs/cloud/db/POSTS.md): the deal, its rules and its save.
 ##   PO1 every size owes what it owes, in every kind and over seeds: a price in a hold and larger, a fire in
 ##       delves, one question in each den; a held room has another door, found without a key (planted: each taken away)
-##   PO2 dealt twice it is the same, and the plan is not touched
+##   PO2 the deal is in the plan, the same twice, and goes through JSON (a save) unchanged; a plan without the mark, as an
+##       older save keeps it, has no price, post, fire or question laid over it, on the built level either
 ##   PO3 the prize is worth its price: a meant thing in every priced room, the site's caps kept (planted: a room without
 ##       the price's word falls short somewhere)
 ##   PO4 places: on a built level every thing to use stands on the floor a player walks, apart from the way out and from
@@ -73,8 +74,8 @@ func _deal(plans: Array) -> void:
 			kinds[x.kind] = int(kinds.get(x.kind, 0)) + 1
 		if not (posts.den as Dictionary).is_empty():
 			dens[posts.den.kind] = int(dens.get(posts.den.kind, 0)) + 1
-		if SiteDungeonPlanner.digest(p) != d:
-			bad.append("%s: the plan was written to" % p.site_id)
+		if SiteDungeonPlanner.digest(p) != d or int(p.posts.get("rev", 0)) != SitePosts.REV:
+			bad.append("%s: the deal is not in the plan its digest names" % p.site_id)
 	print("     dealt over %s: prices %s, dens %s" % [str(n), str(kinds), str(dens)])
 	_ok(bad.is_empty(), "PO1 every size has what it owes, over %d plans" % plans.size(), str(bad.slice(0, 8)) + " %d" % bad.size())
 	_ok(kinds.size() == 3 and dens.size() == 3, "PO1 all three prices and all three questions are met")
@@ -101,10 +102,23 @@ func _deal(plans: Array) -> void:
 				e.lock = "lock9"
 		_ok(SitePosts.violations(locked, SitePosts.of(kept[0])).any(func(v: String) -> bool: return v.begins_with("NO_WAY_ROUND")),
 			"PO1 planted: with the other doors locked it is no way round")
-	SitePosts._dealt.clear()
-	var a := JSON.stringify(SitePosts.of(delve))
-	SitePosts._dealt.clear()
-	_ok(a == JSON.stringify(SitePosts.of(delve)), "PO2 dealt twice it is the same")
+	var again := delve.duplicate(true)
+	again.erase("posts")
+	SitePosts.apply(again)
+	_ok(JSON.stringify(again.posts, "", true) == JSON.stringify(delve.posts, "", true), "PO2 dealt twice it is the same")
+	var kept_plan := hold.duplicate(true)
+	kept_plan.posts = JSON.parse_string(JSON.stringify(hold.posts))
+	var p1 := _built(hold, 0)
+	var p2 := _built(kept_plan, 0)
+	_ok(str(p1.posts.points) == str(p2.posts.points) and not (p1.posts.points as Dictionary).is_empty(), "PO2 a deal that went through a save stands in the same places")
+	var old := hold.duplicate(true)
+	old.erase("posts")
+	var p3 := _built(old, 0)
+	var none := SitePosts.of(old)
+	_ok((none.price as Array).is_empty() and (none.held as Array).is_empty() and (none.rests as Array).is_empty() and (none.den as Dictionary).is_empty()
+		and (p3.posts.points as Dictionary).is_empty() and (p3.posts.sleepers as Array).is_empty() and (p3.posts.held as Array).is_empty()
+		and not SitePosts.rewards(old).any(func(r: Dictionary) -> bool: return bool(r.get("priced", false))), "PO2 an older plan, without the mark, gets nothing laid over it")
+	_ok(not (p1.posts.points as Dictionary).is_empty(), "PO2 planted: the same plan with its mark does")
 
 
 func _loot(plans: Array) -> void:

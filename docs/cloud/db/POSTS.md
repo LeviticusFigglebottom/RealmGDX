@@ -5,8 +5,10 @@ Branch `claude/cloud-db-posts`. Code in `game/world/dungeons/db/`: `site_posts.g
 `site_posts_save.gd` (the save), `delve_bot_posts.gd` (the proof bots). Numbers: `data/dungeons/db/posts.json`. Words:
 `data/themes/fantasy/dungeons/posts_text.json`. Tests: `test_db_posts` (unit), `test_db_posts_e2e` (valley scene).
 
-Generated dungeons only: a place laid out by hand gets none. The plan is read and never written, so its digest, its pack
-keys and older saves stand. Nothing here is called from `site_mission.gd`, `site_dungeon_planner.gd` or `site_layouts.gd`.
+Generated dungeons only: a place laid out by hand gets none. The deal is made once, on the finished plan, by the planner's one
+call `SitePosts.apply(p)` before `p.digest`, and is kept in the plan (`plan.posts`, mark `rev`): an entered place keeps its plan
+in the save (`SiteKept`), so what it asks does not change under the player. A plan without the mark is an older one: nothing is
+laid over it (PO2). The planner's other parts, its packs and its rooms are only read.
 
 ## What a player meets
 

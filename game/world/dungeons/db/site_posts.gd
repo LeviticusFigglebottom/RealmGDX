@@ -6,15 +6,17 @@ extends RefCounted
 ##   held   a room whose pack keeps it and never leaves it, where the finished plan has another way in (none: no post)
 ##   rests  a fire that mends and brings the next watch (delves and deep delves)
 ##   den    what a den asks before its boss: a way round him, a thing to drop on him, a riddle that spares the fight
-## The plan is read, never written (its digest, its pack keys and older saves stand). Pure data, SiteRng on the plan's
-## own seed, typed throughout (a level's worker asks too). A dungeon laid out by hand has its own and gets none.
+## Dealt once, when the plan is made, and kept in it (`plan.posts`): what a place asks does not change under a player.
+## Pure data, SiteRng on the plan's own seed, typed throughout (a level's worker asks too). A dungeon laid out by hand has
+## its own and gets none; so does a plan made before this (no mark `rev`).
 ##   SitePosts.of(plan) -> {price: [{kind, level, room, reward, pack}], held: [{level, room, from, round, pack, shoots}],
-##                          rests: [{level, room}], den: {} | {kind, level, room, from}}
+##                          rests: [{level, room}], den: {} | {kind, level, room, from}, rev}
 ##   SitePosts.violations(plan, posts) -> what a size owes and does not have
 
 const DATA_REL := "dungeons/db/posts.json"
 const TEXT_SUB := "dungeons/posts_text.json"
 const KEY := 0x0B057
+const REV := 1                          # the mark of a plan that was dealt its posts
 const PRICE_KINDS := ["sleeper", "plate", "light"]
 const DEN_KINDS := ["round", "trap", "riddle"]
 
@@ -22,7 +24,6 @@ static var _doc: Dictionary = {}
 static var _text: Dictionary = {}
 static var _text_theme := ""
 static var _arch: Dictionary = {}
-static var _dealt: Dictionary = {}
 static var _lock := Mutex.new()
 static var dealt := true               # tools: false plays the places as they were before (run_db_bots.gd --posts=0)
 
@@ -85,30 +86,23 @@ static func size_of(plan: Dictionary) -> String:
 	return SiteSize.band(plan)
 
 
-## What `plan` holds (see the class notes). Dealt once for a plan as it stands (its digest, and who lives there now).
+## What `plan` holds: what was dealt when it was made. One without the mark (a plan an older save keeps, a place laid out
+## by hand) holds nothing, and nothing is laid over it.
 static func of(plan: Dictionary) -> Dictionary:
-	if not dealt or plan.is_empty() or String(plan.get("preset", "")) != "" or bool(plan.get("hosted", false)) or (plan.get("levels", []) as Array).is_empty():
-		return {price = [], held = [], rests = [], den = {}}
-	var key := "%s|%s|%s|%s" % [String(plan.get("site_id", "")), String(plan.get("digest", "")), String(plan.get("after_key", "")), _packs_key(plan)]
-	_lock.lock()
-	var have: Variant = _dealt.get(key)
-	_lock.unlock()
-	if have is Dictionary:
-		return have
+	var v: Variant = plan.get("posts", null)
+	if v is Dictionary and int((v as Dictionary).get("rev", 0)) >= 1:
+		return v
+	return {price = [], held = [], rests = [], den = {}}
+
+
+## SiteDungeonPlanner.plan's one call, before the digest: deals the posts into the finished plan (`plan.posts`, with the
+## mark `rev`), so an entered place keeps its own with its plan. Everything else of the plan is only read.
+static func apply(plan: Dictionary) -> void:
+	if not dealt or String(plan.get("preset", "")) != "" or (plan.get("levels", []) as Array).is_empty():
+		return
 	var out := _deal(plan)
-	_lock.lock()
-	if _dealt.size() > 256:
-		_dealt.clear()
-	_dealt[key] = out
-	_lock.unlock()
-	return out
-
-
-static func _packs_key(plan: Dictionary) -> int:
-	var h: int = 0
-	for pk: Variant in (plan.get("occupants", {}) as Dictionary).get("packs", []) as Array:
-		h = (h * 31 + SiteDungeonSave.pack_key(pk as Dictionary).hash()) & 0x7fffffff
-	return h
+	out["rev"] = REV
+	plan["posts"] = out
 
 
 static func _deal(plan: Dictionary) -> Dictionary:

@@ -156,6 +156,11 @@ static func _put(out: Dictionary, C: Dictionary, id: String, kind: String, cell:
 	(out.points as Dictionary)[id] = p
 
 
+## A body of the pack planned for `room` (whoever lives there now: a place that changed hands keeps its rooms).
+static func _of_room(r: Dictionary, lv: int, room: String) -> bool:
+	return String(r.pack_key).begins_with("%d/%s/" % [lv, room]) and String(r.role) != "boss"
+
+
 static func _lay_price(p: Dictionary, built: Dictionary, C: Dictionary, stand: Array, out: Dictionary) -> void:
 	var room := String(p.room)
 	var prize := Vector3.INF
@@ -176,7 +181,7 @@ static func _lay_price(p: Dictionary, built: Dictionary, C: Dictionary, stand: A
 	if String(p.kind) == "sleeper":
 		var first := true
 		for r: Dictionary in stand:
-			if String(r.pack_key) != String(p.pack):
+			if not _of_room(r, int(p.level), room):
 				continue
 			(out.sleepers as Array).append({id = "site_" + String(r.id), room = room})
 			if first:
@@ -214,9 +219,10 @@ static func _lay_held(h: Dictionary, plan: Dictionary, C: Dictionary, stand: Arr
 	var side := (far - door).cross(Vector3.UP).normalized()
 	var placed: Array[Vector3] = []
 	var ids: Array = []
+	var bow := false
 	var k := 0
 	for r: Dictionary in stand:
-		if String(r.pack_key) != String(h.pack):
+		if not _of_room(r, int(h.level), room):
 			continue
 		var want := line + side * (float((k + 1) / 2) * 28.0 * (1.0 if k % 2 == 1 else -1.0))
 		var got := NOWHERE
@@ -237,11 +243,12 @@ static func _lay_held(h: Dictionary, plan: Dictionary, C: Dictionary, stand: Arr
 		r["room_id"] = room
 		r["yaw"] = _yaw(Vector3(got), door)
 		ids.append("site_" + String(r.id))
+		bow = bow or SitePosts.shoots(String(r.species))
 		k += 1
 	if placed.is_empty():
 		return
 	var rm: Dictionary = (C.rooms as Dictionary)[room]
-	(out.held as Array).append({room = room, ids = ids, bow = bool(h.shoots), species = String(h.species), face = door, round = String(h.round),
+	(out.held as Array).append({room = room, ids = ids, bow = bow, face = door, round = String(h.round),
 		lo = Vector3((rm.lo as Vector3i) - (C.origin as Vector3i)), hi = Vector3((rm.hi as Vector3i) - (C.origin as Vector3i))})
 
 
