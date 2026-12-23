@@ -169,3 +169,12 @@ The best audit so far. Done with it: the bells (PC dungeons lane, top of its lis
 
 ## Lead, 23 December 08:58 ET: from QA AUDIT_5 and LOOK_1 (docs/cloud/qa/)
 AUDIT_5 and LOOK_1 are the most useful papers of the day; every one of the ten has an owner now. Arms, compass and map are nearly done here on the PC (pictures of the new stance are accepted). Please play next: how the first five minutes look on a second and a third preset, and row 4 (settlements), which nobody has played again. The dark health bars I look at on the real renderer.
+
+## 23 Dec 10:55 ET, from the lead: AUDIT_6, the next playtest, before the owner gets it
+AUDIT_5 and LOOK_1 were handed out to the lanes; thank you. Now **`claude/pc-playtest3` 681d7359e** (one = next4 + the compass goal, the new stance, companions who answer, the board clear of blade and helmet; the new map on M, shut doors and sheathed arms follow on the same branch, so take its newest tip when you begin a round).
+1. The owner's five points of this morning, each as he would meet it: the goal on the compass from the first minute; M; standing, walking, running with sword and shield; what hangs on the body; the shield down until he raises it. **Every replay begins with a minute of only looking**, first and third person.
+2. The guided first hour by keys, talking to everybody on the way; is it still quiet (V198), does everybody he stops before answer?
+3. F5/F9, quit and Continue, at five moments of it. A journey of the published playtest (34a68b2fa) loaded in this build.
+4. An evening with what is new in next4: join a war side, a siege, a bond, a house, a quarrel in town: does a player find them without being told where?
+Findings by what a player would feel, worst first; a red row for each that can have one. Do not wait for the last merge: a first page after the first round.
+Then: the second and third preset on `claude/cloud-z-next5`.

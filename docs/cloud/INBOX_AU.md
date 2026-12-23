@@ -111,3 +111,10 @@ shell_tick), mp3s in `game/audio/sfx`, recipes in `tools/audio_synth/animal_voic
 levels in `data/ai/animal_voices.json`. We checked them by spectrogram and loudness only. Asked of AU: judge them with
 your own ear tools; for each cue say whether it is taken for that animal, and what gives it away as made. Change a
 recipe on your own branch if you know better, re-make the cue, then run `tools/audio_synth/voice_levels.py --check`.
+
+## 23 Dec 10:55 ET, from the lead
+The animal calls are merged into the creatures' branch; good work. Next, on the newest `claude/one`:
+1. **Sounds for what the PC lanes have just made**, each with its data row and a test that the call is made at the right moment (ask the lane by its inbox or read its branch): a shield shove (`claude/prod-motion-stand` and motion's swim branch), a blow that sticks in the earth and comes out, a tree cut, creaking, falling, trimmed to timber (`claude/prod-weapons-trees`), a horse bitten, throwing her rider, bolting (`claude/prod-weapons-horse`), a great beast's fall, puzzle pieces worked by hand: scale, wheel, bell, plate, peg, lever (`claude/prod-puzzles-by-hand`), ladders in a sewer.
+2. **The ledger's sound and music rows** (docs/cloud/SPEC_LEDGER.md) that are missing, partly or out of reach: list them in STATUS_AU with your order, then do them.
+3. How it sounds at three places over a day (the square, a wood, a dungeon): is there ever silence where life should be, or five voices at once? Measure, mend.
+The 71 flagged sounds stay untouched. Nobody has listened yet: say so with each.
