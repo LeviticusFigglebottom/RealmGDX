@@ -9,7 +9,7 @@ extends SceneTree
 ##   OJ5  at the place (after dark) the second choice ends it and changes something he can count
 ##   OJ6  the next day somebody stands in town who tells of it and points on; the purse and the state move with the answer
 ##   OJ7  a townsman speaks of it in an ordinary talk
-##   OJ8  never two at once, one begun a day; the next is another one
+##   OJ8  never two at once, one begun a day; the next is another one, on another road
 ##   OJ9  F5 and F9 after the end: it stays ended, nothing is paid twice
 ##   OJ10 no card told a tag, a doubled article or an unfilled word; planted: a brace is caught
 ##   OJ11 no SCRIPT ERROR
@@ -148,7 +148,10 @@ func _run() -> void:
 	var days := {}
 	for k: Variant in begun.keys():
 		days[begun[k]] = true
-	_gate("OJ8", begun.size() == 2 and days.size() == 2 and (o.st()["runs"] as Dictionary).size() == 2, "the next day's thread is another one, one a day", str(begun))
+	var roads := {}
+	for r: Variant in (o.st()["runs"] as Dictionary).values():
+		roads[String((r as Dictionary)["road"])] = true
+	_gate("OJ8", roads.size() == 2 and begun.size() == 2 and days.size() == 2 and (o.st()["runs"] as Dictionary).size() == 2, "the next day's thread is another one on another road, one a day", str(begun) + " " + str(roads.keys()))
 
 	before = _shot()
 	purse0 = p.purse()

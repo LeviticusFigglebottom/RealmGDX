@@ -204,10 +204,16 @@ func _set_down(lv: Node, id: String, run: Dictionary) -> bool:
 	var near := OnwardThreads.span("near_m", Vector2(22, 75))
 	var best := {}
 	var bd := INF
+	var was := {}                                         # another road than the threads before, where one is near enough
+	for o: Variant in state(lv)["runs"].values():
+		was[String((o as Dictionary).get("road", ""))] = true
 	for r: Dictionary in _road_spots(lv):
 		var d := _flat(r["pos"], pos)
-		if d >= near.x and d < bd and _clear(lv, r["pos"]):
-			bd = d
+		if d < near.x:
+			continue
+		var score := d + (near.y if was.has(String(r["road"])) or d > near.y else 0.0)
+		if score < bd and _clear(lv, r["pos"]):
+			bd = score
 			best = r
 	if best.is_empty():
 		return false
