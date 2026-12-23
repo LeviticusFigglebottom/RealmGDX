@@ -63,3 +63,4 @@ The verdicts stand in `gate/RES_<name>.md`, pushed one by one as each suite ends
 - 2026-12-23 16:57 UTC: 1223_163800_perf-keep-b5b: test_region_sweep green: 1302 / 1896 / 1365 MB, +42 without what is made once; no look without ground.
 - 2026-12-23 16:57 UTC: 1223_165604_look-ahead: test_orphan: no suite of that name on 552f84fa (nothing with 'orphan' in its file name), so it is not run; every row's last column counts the orphan and leak lines instead. If another suite was meant, name it here.
 - 2026-12-23 17:19 UTC: 1223_164226_look: **Seven of seven green on 78d49c98, test_out_of_the_water for the first time in any tree here, and the sweep too: batch 5 has nothing red in what was asked.**
+- 2026-12-23 17:38 UTC: 1223_164330_look: test_site_dungeon_build and _play in one process each take 40 minutes to over an hour; GT5 stopped them with every row green so far and runs the other kinds in parts (play with 2 seeds a kind instead of 8).
