@@ -26,4 +26,6 @@ The test as pushed, with REALM_PZ_QUICK=1 beside REALM_PZ_ONLY, so that each par
 
 s5_ is answered on 936646bb in RES_1223_190843, as asked there; its part here was stopped.
 
+s4_ 22 of 22, s6_ 21 of 21. Final.
+
 
