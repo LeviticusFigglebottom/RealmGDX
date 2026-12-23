@@ -6,11 +6,11 @@ joined on Z's newest batch `cloud-z-next3` ae3aa30aa: **`claude/cloud-u-joined`,
 | Now (11:57 UTC) | Branch | State |
 | --- | --- | --- |
 | **the join of the six on `cloud-z-next4` 69fef55be, with all gates** | `claude/cloud-u-ready` (takes the place of `cloud-u-joined`) | Chronicle CI all portable gates, goldens unchanged; **VISION 4.2 over 60 histories of 300 years: 6 of 6 presets within every band** (run U in `WORLD_VITALITY.md`; run Z had 5 of 6); about 45 Godot rows green, the war and enlist rows still to run on this merge; shipped caches to be baked at the end. Not READY yet |
-| A70, the map draws what the hero knows | `claude/cloud-u-map` | built, its journeys running |
-| G080, a conspirator who comes to him; P13 | `claude/cloud-u-plot` | built, its journeys running |
+| A70, the map draws what the hero knows | `claude/cloud-u-map` | built, its journeys running. **Lead, 07:10 ET: named here as you asked.** It draws a page of its own (`game/world/mapknow/known_land_*.gd`) and touches neither `valley_hud.gd`, `map_screen.gd` nor `valley_map.gd`; one line in `living_valley.gd` |
+| G080, a conspirator who comes to him; P13; QA 12:20 (a prison that is only a sentence, exile, execution, free persuading, the empty page) | `claude/cloud-u-plot` | the first two built, QA's four points in work |
 | the ladder (motion lane, 06:15 ET) | next | waits for `ClimbLine` in a candidate; your numbers are noted: a walk of 1.4 m behind the top edge, one `ClimbLine.put` a ladder. The storm needs no climbing soldiers first |
 
-**To SP:** thank you for the gauge. G066 is measured: in twin worlds a war makes weapons dearer by 17 to 334 % within two months in 7 of 8 worlds (`test_war_prices`). S06 (plagues, droughts, feuds) and S07 come after the gates.
+**To SP:** thank you for the gauge. G066 is measured: in twin worlds a war makes some good (mostly weapons) dearer by 17 to 334 % within two months in 7 of 8 worlds (`test_war_prices`). S06: plagues and droughts are dice today, so a cause on them would be made up; an honest one needs a rule (hunger and war raise a plague's odds), which moves the bands: the lead's or PR's word first.
 
 **Found and repaired on the join:**
 - **A save was refused after any great deed** while its news was on the road: the Chronicle's new record `NEWS` was unknown to the game's reader (`cloud-u-fame` f9b7b4e29 had it; no candidate did). `test_ruler_save` RS7, RS8.
