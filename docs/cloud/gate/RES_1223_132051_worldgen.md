@@ -1,4 +1,4 @@
-# Result 1223_132051_worldgen (part, 2 to come, 13:35 UTC, by GT3)
+# Result 1223_132051_worldgen (part, 1 to come, 13:40 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ 730700ce4; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Two names are not on 730700ce, nor on the worldgen, look, nature and pc-one branches I looked through: test_voxel_water and test_mat_surface.** For the first I run test_water (game/world/water/tests), the nearest there is. If the two are new, they have not been pushed.
@@ -17,12 +17,13 @@ test_water, run in place of test_voxel_water, is green.
 - D: one border switches its draws only 3 times in 160 m (4 wanted).
 A run on 5f10b7bc, the branch's commit before, follows, to tell what is new.
 
-1 pass, 5 not; SCRIPT ERROR 1; leaks at exit: test_home_land_climate_REPAIRED_COPY, test_home_land_climate_REPAIRED_COPY_plant_thin
+1 pass, 6 not; SCRIPT ERROR 1; leaks at exit: test_home_land_climate_REPAIRED_COPY, test_home_land_climate_REPAIRED_COPY_plant_thin
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_biome_flora | **red** | 356 | 2.8 | 2 |
 | test_biome_looks | **red** | 87 | 1.9 | 3 |
+| test_biome_looks.run2 | **red** | 87 | 1.9 | 3 |
 | test_home_land_climate | **red** | 2 | 0 | 2 |
 | test_home_land_climate_REPAIRED_COPY | **red** | 369 | 3.3 | 2 |
 | test_home_land_climate_REPAIRED_COPY_plant_thin | **red** | 371 | 3.3 | 2 |
@@ -40,6 +41,13 @@ FAILS 6
 ```
 
 test_biome_looks:
+```
+FAIL border fen/deepwood: near monotone (worst step back 84 %)
+FAIL border mixed_forest/witchwood: the colour changes over >= 20 m (13 m)
+FAIL: 29 passed, 2 failed
+```
+
+test_biome_looks.run2:
 ```
 FAIL border fen/deepwood: near monotone (worst step back 84 %)
 FAIL border mixed_forest/witchwood: the colour changes over >= 20 m (13 m)
