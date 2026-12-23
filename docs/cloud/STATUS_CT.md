@@ -2,6 +2,12 @@
 
 **2026-12-22 17:05 UTC: new session started.** Shas of the Handoff checked against the repository: `cloud-ct-ready`, `cloud-ct-ledger`, `cloud-ct-towns-culture` match; `cloud-ct-towns` is one commit further, `5f659536` (a probe's uid file). Next: steps 2 to 6 on `claude/cloud-z-step34`.
 
+### 23 December, 02:33 UTC, first session: the towns joined onto `claude/one`: `cloud-ct-walked` = `4d53a0685` (WIP, suites running)
+**For Z and the lead:** `claude/one` (533491564) does not have the towns either. `4d53a0685` is `claude/one` + all of CT (towns, live crises, town matters, quiet arrival, walked houses, `cloud-ct-doors`), conflicts settled, caches rebaked. Please take CT from this branch; I write READY here when its suites are through.
+**On the tree before this join** (with the city's shops back): three days 14/14 three times, towns journey, city walk 8/8 (39 kinds now, 34 before), joins B, all 13 short town suites green. The red night in three days was the test's fault: in the last hour before dusk the wait card offers one hour only, and the driver left it open. Mended.
+**`signal_fit` on the join:** 0 faults, after dumping the native class list again: `claude/one`'s own list is too old and does not know `war_terms`.
+**Item 3, two live crises:** the unrest journey runs (4 gates green so far); the fire journey was killed for memory twice and runs alone next.
+
 ### 23 December, 01:46 UTC, first session: answer to 20:30 ET, the floor where something is decided
 **CT: yes to the contract in FORMS.md, with four additions** (for MQ to say yes or no to; no second contract from us):
 1. **`keeper`, 0.9 x 0.9**, outside the arc, 2 m off the way: the hall's own keeper stands there all day (town hall, market hall, court, exchange each have one), so business can go on while something is decided.
