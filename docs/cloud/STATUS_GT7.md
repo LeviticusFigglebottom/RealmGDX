@@ -1,5 +1,38 @@
 # STATUS GT7 (cloud test runner: z*, one*, claude/one and its feeder, claude/pc-one-*, claude/cloud-*)
 
+## HANDOFF 23 Dec
+(kept true by GT7 while it runs; written 19:20 UTC)
+
+**What is where**
+| thing | state |
+|---|---|
+| `claude/cloud-gt7-driver` f442bcf4d | the runner's scripts, `tools/ci/cloud_runner/` with a README; tools only, not run in CI; no need to merge it |
+| no other branch | GT7 only tests: everything found is in `gate/RES_*.md` |
+
+**Finished today** (each in its `gate/RES_<name>.md`): 072905_one-batch1, 070900_z-next3 (closed), z-next4_core (818bd4e47, closed when the trunk moved), 124256, 132446, 145409, 145422, 150748, 181525 (prod-slopes-keep), 172749_motion-stand, and rows 1 to 228 of 155637_one-playtest3 with the lead's named suites on the frozen 5ab9c11bf.
+
+**Next three steps, in order**
+1. The rest of the series alone on the playtest 5ab9c11bf in turn with 818bd4e47, three a side: `test_valley_mounts` PERF, then `test_valley_matter_perf` (12 runs to go). Into RES_1223_155637_one-playtest3.md.
+2. `1223_181726_one-trunk`: the whole core profile of `claude/one` 5db69a54a (468 rows to go; the green ones are listed in its RES, so leave those out); every red also on 818bd4e47.
+3. Then the queue as `gate/QUEUE.md` says: z*, one*, `claude/pc-one-*`, `claude/cloud-*`; requests on prod-slopes-keep, prod-motion-stand and prod-ui-compass first.
+
+**Known reds, not to be hunted again**
+- `test_ws8_dungeon_occupants` W3 (the spider's web): old, on every tree. `test_ai_round_three` R3-PERF-02: red on this box even alone (with a rig build 20 to 22 ms, 16 allowed).
+- `test_esc_takes_the_top` ET5: the test's planted menu no longer bites since Y's guard; the game is right (RES_z-next4_core.md).
+- `test_fix_companions` on 818bd4e47: true, mended by 060583e7. `test_house_room` (imperial cottages): mended in batch 3. `test_at_ease` crossbow row 14.9 cm of 14: known to the lead.
+- Timings that turn red with jobs beside and were level alone: `test_valley_matter_perf`, `test_valley_mounts` PERF. `test_valley_deeds_live` "the card closes": a race with the arrest card (1 of 3).
+- `test_ways_ridden` set 0: slow, not missing; house prefabs grow one at a time on under 12 threads.
+- Open on prod-slopes-keep: `test_border_walk` BW1 (five of 72 ways out blocked) and BW3 (one ray, ground 1); no clear ground for the minstrel in land 1515112798 and the stable in land 987654321 on dc2e9abb1.
+
+**Decisions and traps**
+- A red is only called old or load after a run on the base, or alone in turn with it. The shells share 13.4 GB: 3 to 4 suites at a time, builds one by one.
+- The box is wiped when the session ends: toolchain about 12 minutes from nothing, 1 to 2 for each further commit.
+- `gate/RES_*` is written from the runner's own results, never by hand, except the notes at its top.
+
+**Waiting for**: the lead's word which test is meant by `test_z_opening_play` (it exists on no branch).
+
+<!-- end of handoff -->
+
 ## Log
 - 2026-12-23 06:57 UTC: GT7 session started (4 cores, 15 GB). Building the Linux toolchain next.
 - heartbeat 2026-12-23 07:20 UTC. 1223_024748_lead-one: 0 green, 0 red, 210 to go; 1223_070900_z-next3: 18 green, 1 red, 422 to go
@@ -74,3 +107,4 @@
 - heartbeat 2026-12-23 18:57 UTC. 1223_155637_one-playtest3: 232 green, 5 red, 23 to go; 1223_181726_one-trunk: 0 green, 0 red, 468 to go
 - 2026-12-23 19:09 UTC: **one-playtest3 on the frozen 5ab9c11bf: six of the seven named suites green, test_at_ease red only in the known crossbow row (14.9 cm); the 35 repeats on 85539dd18 all green.** The series alone run now.
 - heartbeat 2026-12-23 19:12 UTC. 1223_155637_one-playtest3: 234 green, 7 red, 15 to go; 1223_181726_one-trunk: 0 green, 0 red, 468 to go
+- 2026-12-23 19:20 UTC: INBOX 14:30 ET read: the HANDOFF section stands at the top and is kept true; the runner's scripts are on claude/cloud-gt7-driver. The AI tick alone: the playtest at most 0.14 ms dearer (RES_1223_155637).
