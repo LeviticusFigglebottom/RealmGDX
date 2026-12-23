@@ -800,8 +800,9 @@ func nearest_use(slot: int, w: Vector3) -> Dictionary:
 	if stage != null:
 		for id: String in stage.points():
 			var d := (stage.points()[id] as Vector3).distance_to(w)
-			if d <= POINT_REACH_M and d < bd:
-				bd = d
+			var first := 1.5 if id == "dig" else 0.0          # the way out before a snare or a chest that lies beside it
+			if d <= POINT_REACH_M and d - first < bd:
+				bd = d - first
 				best = {kind = "m", id = "m|" + id, pos = stage.points()[id]}
 	var lps: Dictionary = built.get("link_points", {})
 	var lids := lps.keys()

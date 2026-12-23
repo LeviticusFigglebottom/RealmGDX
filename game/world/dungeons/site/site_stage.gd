@@ -171,7 +171,7 @@ func _comes_near() -> bool:
 		return false
 	if String(m.stage) == "collapse":
 		way = _nearest_way(p.global_position)
-		return way >= 0 and p.global_position.distance_to(_way_at(way)) >= 2.4
+		return way >= 0 and p.global_position.distance_to(_way_at(way)) >= 2.4 and not _hero_in(way)     # out from under it: the fall follows the warning
 	var a := _world(Vector3(m.lo as Vector3i))
 	var b := _world(Vector3(m.hi as Vector3i))
 	var q := p.global_position
@@ -219,19 +219,40 @@ func _nearest_way(p: Vector3) -> int:
 	return got
 
 
+func _hero_in(n: int) -> bool:
+	var w: Dictionary = (m.ways as Array)[n]
+	var lo := Vector3(w.slo as Vector3i) - Vector3.ONE * KEEP_CLEAR
+	var hi := Vector3(w.shi as Vector3i) + Vector3.ONE * KEEP_CLEAR
+	var p := _player()
+	return p != null and AABB(_world(lo), (hi - lo) * S).has_point(p.global_position + Vector3(0.0, 0.5, 0.0))
+
+
+## Another way in that may come down when a foe stands under the first and does not move; -1 none.
+func _other_way() -> int:
+	var p := _player()
+	for i in (m.ways as Array).size():
+		if i != way and p != null and p.global_position.distance_to(_way_at(i)) >= 2.4 and _way_free(i):
+			return i
+	return -1
+
+
 ## Nobody, hero, friend or foe, stands where the stones will lie.
 func _way_free(n: int) -> bool:
+	return _who_in(n) == ""
+
+
+## Whoever stands there: "hero", an occupant's id, a body's name; "" nobody.
+func _who_in(n: int) -> String:
 	var w: Dictionary = (m.ways as Array)[n]
 	var lo := Vector3(w.slo as Vector3i) - Vector3.ONE * KEEP_CLEAR
 	var hi := Vector3(w.shi as Vector3i) + Vector3.ONE * KEEP_CLEAR
 	var box := AABB(_world(lo), (hi - lo) * S)
-	var p := _player()
-	if p != null and box.has_point(p.global_position + Vector3(0.0, 0.5, 0.0)):
-		return false
+	if _hero_in(n):
+		return "hero"
 	if best != null and is_instance_valid(best):
 		for rec: Dictionary in best.occupants:
 			if bool(rec.alive) and box.has_point(best.cell_to_world(rec.cell as Vector3) + Vector3(0.0, 0.5, 0.0)):
-				return false
+				return String(rec.id)
 	var sh := BoxShape3D.new()
 	sh.size = box.size
 	var q := PhysicsShapeQueryParameters3D.new()
@@ -240,8 +261,8 @@ func _way_free(n: int) -> bool:
 	q.collision_mask = 0xffffffff
 	for hit: Dictionary in get_world_3d().direct_space_state.intersect_shape(q, 32):
 		if hit.collider is CharacterBody3D:
-			return false
-	return true
+			return String((hit.collider as Node).name)
+	return ""
 
 
 func _collapse_tick() -> void:
@@ -252,6 +273,9 @@ func _collapse_tick() -> void:
 		if t >= warn and _way_free(way):
 			_write("begun:%d" % way)
 			_go("run")
+		elif t >= warn + 2.0 and not _hero_in(way) and _other_way() >= 0:
+			way = _other_way()
+			t = maxf(0.0, warn - 0.8)                  # dust runs from that one now
 	elif phase == "run":
 		if t <= 0.05 or not m.has("fallen"):
 			if not _way_free(way):                 # (written by another; one of ours stands there: it waits for him)

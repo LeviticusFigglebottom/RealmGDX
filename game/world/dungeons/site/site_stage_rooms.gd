@@ -2,6 +2,9 @@ class_name SiteStageRooms
 extends SiteStage
 ## More moments of the kinds (SiteStage), each for any kind by its row in moments.json:
 ##   dark      the fires of the room go out, the farthest first; it stays dark until somebody lights them again by hand
+##             (`flare`: for one breath they burn high first)
+##   kindle    the fires of the room burn low until he is in it, then take one after another, the nearest first; they burn
+##             on for good; `come` of those near it are called when the last has taken
 ##   watchers  stone figures along the walls turn their heads after whoever crosses; when he has gone, or they have had
 ##             enough of him, they all look at the door that leads on, and keep looking at it
 ##   call      benches go over; those of the room come at once, those near it after them, in waves
@@ -19,7 +22,7 @@ var called: Array[String] = []             # whoever has been called (tests)
 
 func _ready_more() -> void:
 	match String(m.stage):
-		"dark": _find_lamps()
+		"dark", "kindle": _find_lamps()
 		"watchers": _set_heads()
 		"call": _set_boards()
 
@@ -27,6 +30,7 @@ func _ready_more() -> void:
 func _more_tick(dt: float) -> void:
 	match String(m.stage):
 		"dark": _dark_tick()
+		"kindle": _kindle_tick()
 		"watchers": _watch_tick(dt)
 		"call": _call_tick()
 
@@ -51,6 +55,11 @@ func _find_lamps() -> void:
 	_lamps = (m.lamps as Array).duplicate()
 	_k.resize(_lamps.size())
 	_k.fill(1.0)
+	if String(m.stage) == "kindle":
+		if way < 0:
+			_k.fill(float(row.get("low_k", 0.12)))
+			_burn.call_deferred()
+		return
 	if way >= 0:
 		for i in _lamps.size():
 			_k[i] = 1.0 if _lit(int((_lamps[i] as Dictionary).cluster)) else 0.0
@@ -80,7 +89,7 @@ func _burn() -> void:
 func _dark_tick() -> void:
 	if phase == "warn":
 		for i in _lamps.size():
-			_k[i] = 0.55 + 0.35 * sin(t * 31.0 + i * 2.1)
+			_k[i] = (0.55 + 0.35 * sin(t * 31.0 + i * 2.1)) if not row.has("flare") else lerpf(1.0, float(row.flare), smoothstep(0.0, 0.5, t))
 		_burn()
 		if t >= float(row.get("warn_s", 0.8)):
 			_write("begun:0")
@@ -112,6 +121,49 @@ func _dark_tick() -> void:
 				_sound("dark", _box().get_center())
 				happened.emit("dark")
 		if t >= last + float(row.get("come_s", 3.0)):
+			_call(int(row.get("come", 0)), "near")
+			_say(String(row.get("after", "")))
+			_go("done")
+			happened.emit("over")
+
+
+# ------------------------------------------------------------------ the fires that take
+
+func _kindle_tick() -> void:
+	if phase == "warn":
+		if t >= float(row.get("warn_s", 0.8)):
+			_write("begun:0")
+			_go("run")
+	elif phase == "run":
+		way = 0
+		m["begun"] = 0
+		if _out_at.is_empty():
+			var p := _player()
+			var at := p.global_position if p != null else _box().get_center()
+			var far := 0.1
+			for l: Dictionary in _lamps:
+				far = maxf(far, at.distance_to(_world(l.at as Vector3)))
+			for l2: Dictionary in _lamps:
+				_out_at.append(float(row.get("over_s", 3.0)) * at.distance_to(_world(l2.at as Vector3)) / far)
+		var low := float(row.get("low_k", 0.12))
+		var last := 0.0
+		var moving := false
+		for i in _lamps.size():
+			last = maxf(last, _out_at[i])
+			if t < _out_at[i] or _k[i] == 1.0:
+				continue
+			if _k[i] <= low and posmod(i, 2) == 0:
+				_sound("lit", _world((_lamps[i] as Dictionary).at as Vector3))
+			var a := t - _out_at[i]                               # it leaps up, and settles
+			_k[i] = 1.0 if a >= 0.9 else maxf(low + 0.01, lerpf(low, 1.5, smoothstep(0.0, 0.3, a)) - 0.5 * smoothstep(0.35, 0.9, a))
+			moving = true
+		if moving:
+			_burn()
+		if t >= last + 1.0 and not m.has("fallen"):
+			m["fallen"] = true
+			_sound("full", _box().get_center())
+			happened.emit("lit")
+		if t >= last + float(row.get("come_s", 1.5)):
 			_call(int(row.get("come", 0)), "near")
 			_say(String(row.get("after", "")))
 			_go("done")

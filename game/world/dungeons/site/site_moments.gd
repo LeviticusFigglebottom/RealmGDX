@@ -58,7 +58,7 @@ static func lay(built: Dictionary, plan: Dictionary, level: int, tags: Array) ->
 		"collapse": _ways(built, plan, level, rm, m)
 		"crew": _ship(built, plan, level, rm, m)
 		"tide": _berth(built, plan, level, rm, m)
-		"dark": _lamps(built, rm, m, tags)
+		"dark", "kindle": _lamps(built, rm, m, tags)
 		"watchers": _figures(built, plan, level, rm, m)
 		"call": _boards(built, plan, level, rm, m)
 	if not bool(m.get("ok", false)):
@@ -712,6 +712,23 @@ static func _figures(built: Dictionary, plan: Dictionary, level: int, rm: Dictio
 			_robed(vol, stone, Vector3i(c.x, fy, c.y), x_wall)
 			var yaw: float = [PI * 0.5, -PI * 0.5, 0.0, PI][side]
 			heads.append({at = Vector3(c.x + 0.5, fy + 34.0, c.y + 0.5), yaw = yaw})
+	if heads.size() < 4:                       # a cave has no wall to stand along: they stand about the floor
+		for gx in range(lo.x + 26, hi.x - 25, 34):
+			for gz in range(lo.z + 26, hi.z - 25, 34):
+				var c2 := Vector2i(gx + int(VoxelVolume.hash3(gx, 1, gz) * 14.0) - 7, gz + int(VoxelVolume.hash3(gz, 2, gx) * 14.0) - 7)
+				if heads.size() >= int((m.row as Dictionary).get("n", 10)) or VoxelVolume.hash3(gx, 3, gz) < 0.35:
+					continue
+				if ends.any(func(d2: Vector3i) -> bool: return Vector2(d2.x - c2.x, d2.z - c2.y).length() < 34.0) \
+						or heads.any(func(h2: Dictionary) -> bool: return Vector2((h2.at as Vector3).x - c2.x, (h2.at as Vector3).z - c2.y).length() < 30.0):
+					continue
+				var y := fy                            # the floor of a cave is not level
+				while y < fy + 8 and vol.get_voxel(c2.x, y, c2.y) != 0:
+					y += 1
+				if not _on_floor(vol, c2, y, Vector2i(7, 7), 9) or _in_use(built, plan, level, Vector3i(c2.x - 12, y, c2.y - 12), Vector3i(c2.x + 12, y + 44, c2.y + 12)):
+					continue
+				_clear(built, Vector3i(c2.x - 7, y, c2.y - 7), Vector3i(c2.x + 7, y + FIGURE.y, c2.y + 7), y + FIGURE.y)
+				_robed(vol, stone, Vector3i(c2.x, y, c2.y), false)
+				heads.append({at = Vector3(c2.x + 0.5, y + 34.0, c2.y + 0.5), yaw = floori(VoxelVolume.hash3(gx, 5, gz) * 4.0) * PI * 0.5})
 	if heads.size() < 4:
 		return
 	var head := VoxelVolume.new()
