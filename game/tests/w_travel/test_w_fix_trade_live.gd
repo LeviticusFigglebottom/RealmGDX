@@ -119,7 +119,11 @@ func _town_stall(want: String) -> Dictionary:
 			var ang := TAU * float(k) / 8.0
 			LJ.stand(v, at + Vector3(sin(ang), 0.0, cos(ang)) * 1.6, at)      # set down there: a straight run from the road's end meets houses, and the price is what is asked
 			LJ.face(v, at)
-			await p.frames(3)
+			for _h in 1800:                          # held until the ground there is live: no key acts till then
+				if not v.world.is_held(v.player_actor):
+					break
+				await p.frames(1)
+			await p.frames(6)
 			if not p.v.interact_prompt().contains("Trade"):
 				continue
 			await p.press(&"interact")
