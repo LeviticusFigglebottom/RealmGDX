@@ -1953,7 +1953,7 @@ func _on_foe_stirring(id: String, at: Vector3) -> void:
 		return
 	for rec: Dictionary in df.occupants:
 		if String(rec.id) == id:
-			ai_director.voices.cry(String(rec.species), "stir", at)
+			ai_director.voices.cry("hoard_keeper" if float(rec.get("rouse_t", -1.0)) >= 0.0 else String(rec.species), "stir", at)
 			return
 
 

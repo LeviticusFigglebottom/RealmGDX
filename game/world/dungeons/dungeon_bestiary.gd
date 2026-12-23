@@ -1173,6 +1173,12 @@ func tick_combat(dt: float, rows: Array, frozen := false) -> Dictionary:
 			rec.seen_t += dt
 			if float(rec.seen_t) > NOTICE_S or int(rec.hurt_by_slot) >= 0:
 				rec.seen_t = -1.0
+		if float(rec.get("rouse_t", -1.0)) >= 0.0:
+			rec.rouse_t = float(rec.rouse_t) + dt
+			if float(rec.rouse_t) > ROUSE_S or int(rec.hurt_by_slot) >= 0:
+				rec.rouse_t = -1.0                        # up, and it knows who it was (a blow in the meantime ends the pause)
+				if int(rec.hurt_by_slot) < 0:
+					rec.hurt_by_slot = int(rec.rouse_slot)
 		if float(rec.hurt_t) >= 0.0:
 			rec.hurt_t += dt
 			if float(rec.hurt_t) > 0.25:
@@ -1248,6 +1254,10 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 		return false
 	if String(rec.special) != "":
 		_resolve_special(rec, rows, out)    # its wind-up has run: the spit flies, or it drops
+		return false
+	if float(rec.get("rouse_t", -1.0)) >= 0.0:
+		if float(rec.rouse_t) >= ROUSE_TURN_S:
+			_face(rec, _actor_pos(int(rec.rouse_slot), rows, rec))
 		return false
 	var ai: MonsterAI = rec.ai
 	var arena: Dictionary = arenas.get(String(rec.arena), {}) if String(rec.arena) != "" else {}
@@ -1864,6 +1874,48 @@ func lie_dormant() -> int:
 		(rec.ai as MonsterAI).state = &"idle"
 		n += 1
 	return n
+
+
+# ---- whoever opens a hoard wakes the one who keeps it
+const ROUSE_S := 2.0                  # from the first grating of stone until it may come for the robber: his time to choose
+const ROUSE_TURN_S := 0.7             # it has heard it; now it turns
+const KEEPS_M := 12.0                 # a leader keeps the hoard of its own hall, this near
+
+## `slot` has opened a hoard at `at` for the first time (the caller's to know). Its keeper, if it sleeps: in a site level
+## (`room` given) the boss of that room, else the first body of the pack that lives there; in the barrow the leader near by.
+## `stirring` is sent at once (the sound), then it turns to him, and after ROUSE_S it is awake. Returns its id, "" for nobody.
+func rouse_keeper(slot: int, at: Vector3, room := "") -> String:
+	var best := {}
+	var best_rank := INF
+	for rec: Dictionary in occupants:
+		if not bool(rec.alive) or bool(rec.get("dormant", false)) or bool(rec.get("lurk", false)) or float(rec.get("rouse_t", -1.0)) >= 0.0:
+			continue
+		var off := cell_to_world(rec.cell as Vector3) - at
+		var boss := rec.has("db_boss")
+		if room != "":
+			if String(rec.room_id) != room or not (boss or String(rec.id).ends_with("#0")):
+				continue
+		elif not (boss or bool(rec.get("leads", false))) or off.length() > KEEPS_M or absf(off.y) > 3.0:
+			continue
+		var rank := off.length() - (1000.0 if boss else 0.0)
+		if rank < best_rank:
+			best_rank = rank
+			best = rec
+	if best.is_empty() or bool(best.awake) or int(best.hurt_by_slot) >= 0:
+		return ""                             # nobody, or it is after him already
+	best.rouse_t = 0.0
+	best.rouse_slot = slot
+	stirring.emit(String(best.id), cell_to_world(best.cell as Vector3))
+	return String(best.id)
+
+
+## Where the player in `slot` is; what the body looks at when he is gone.
+func _actor_pos(slot: int, rows: Array, rec: Dictionary) -> Vector3:
+	for row: Dictionary in rows:
+		var actor := row.get("actor") as RigActor
+		if int(row.get("slot", 0)) == slot and actor != null and is_instance_valid(actor):
+			return actor.global_position
+	return _nearest_pos(rec, rows)
 
 
 ## Wakes the dormant bones: they stir for STIR_S (the `stirring` signal, once each), then stand after `delay_s`, at
@@ -2674,7 +2726,7 @@ func _capture_awareness(rec: Dictionary) -> Dictionary:
 	return {
 		"awake": aware,
 		"target_slot": ai.target_slot if aware else -1,
-		"hurt_by_slot": int(rec.hurt_by_slot) if alive else -1,
+		"hurt_by_slot": (int(rec.rouse_slot) if float(rec.get("rouse_t", -1.0)) >= 0.0 else int(rec.hurt_by_slot)) if alive else -1,      # (the hoard is open: it wakes after a load too)
 		"ai_state": st if aware else "idle",
 		"aggro_milli": aggro,
 		"seen": seen,
@@ -2982,9 +3034,12 @@ func _sync_crowds(dt: float) -> void:
 		elif float(rec.seen_t) >= 0.0:
 			clip = "notice"
 			phase = clampf(float(rec.seen_t) / NOTICE_S, 0.0, 1.0)
+		elif float(rec.get("rouse_t", -1.0)) >= ROUSE_TURN_S and crowd.has_clip("notice"):
+			clip = "notice"
+			phase = clampf((float(rec.rouse_t) - ROUSE_TURN_S) / (ROUSE_S - ROUSE_TURN_S), 0.0, 1.0)
 		elif metres > 0.0015:
 			clip = "run" if kit and float(rec.gait_mps) > RUN_MPS and crowd.has_clip("run") else "walk"
-		elif kit and not bool(rec.awake):
+		elif kit and not bool(rec.awake) and float(rec.get("rouse_t", -1.0)) < ROUSE_TURN_S:
 			clip = String(rec.get("doing", "rest" if posmod(int(rec.uid), 3) != 1 else "feed"))
 		# A blow from a side (OccupantBody.side_of): wound up with the body turned and tipped to that side, square to him as it
 		# lands, and carried on past him.
