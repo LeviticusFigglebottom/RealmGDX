@@ -528,6 +528,7 @@ func mount(slot: int, horse_id: String = "bramble") -> Dictionary:
 	a.collision_layer = 0
 	a.collision_mask = 0
 	var hips_before := _hips_world(a)
+	var looked := a.rotation.y
 	a.command(&"sit", {"pose": &""})     # astride is not sitting (combat-anim: RigActor.is_riding, the ride pose)
 	a.carrier = hb
 	hb.rider = a
@@ -540,11 +541,12 @@ func mount(slot: int, horse_id: String = "bramble") -> Dictionary:
 		_exec_cb[a.get_instance_id()] = cb
 		a.executed.connect(cb)
 	hb._place_rider()
-	a.begin_mount_clip(&"mount", hips_before)      # combat-anim: the climb into the saddle, not a cut
+	a.begin_mount_clip(&"mount", hips_before, looked)      # combat-anim: the climb into the saddle, not a cut
 	var ctrl: Variant = host.get("player_ctrl")
 	if ctrl is PlayerController and is_instance_valid(ctrl):
 		var pc := ctrl as PlayerController
 		_cam_saved[slot] = {"dist": pc.tp_distance, "height": pc.tp_height, "fov": pc.tp_fov_offset}
+		pc.swing_view(hb.heading)
 	if slot == _slot():
 		_sync_prompt()
 	mounted.emit(slot, horse_id)
@@ -708,7 +710,7 @@ func call_horse(slot: int, horse_id: String = "bramble") -> Dictionary:
 	if d > MountData.rf("call_radius_m", 160.0) * float(rider_skill(_book(), slot)["call"]):   # cloud SK: riding
 		_toast(MountData.prompt("call_far"))
 		return {"ok": false, "error": "too_far", "distance_m": d}
-	hb.call_to(a.global_position)
+	hb.call_to(a.global_position, a)
 	a.play_gesture(&"whistle")                     # combat-anim: two fingers to the lips
 	_toast(MountData.prompt("call"))
 	horse_called.emit(slot, horse_id)
