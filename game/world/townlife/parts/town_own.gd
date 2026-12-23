@@ -302,11 +302,6 @@ static func rival_share_bp(e: Dictionary) -> int:
 	return clampi(s, 0, 7000)
 
 
-## The part of `week` the business was the player's, in bp (TownOwnTrade.part_of_week: the one rule, two lanes had it).
-static func open_days_bp(e: Dictionary, week: int) -> int:
-	return roundi(TownOwnTrade.part_of_week(e, week) * float(BP))
-
-
 ## One week of `e` (pure, does not change `e`): {week, takings, wages, tax, theft, net, rival_bp, goods, sold, rent}.
 ## `ctx`: {seed, slot, crises [..], lord (bool)} and what TownOwnTrade.fill_ctx adds; without that, a plain town.
 static func week_result(e: Dictionary, week: int, ctx: Dictionary) -> Dictionary:
