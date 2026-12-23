@@ -1237,6 +1237,7 @@ func register_projectile_hit(hit_info: Dictionary) -> Dictionary:
 				best_d = d
 				target = tgt
 
+	_note_shot(hit_pos, hit_info.get("dir", Vector3.ZERO), target)
 	if target.is_empty():
 		return {"hit": false, "target_id": "", "damage": 0.0, "impact_material": String(hit_info.get("impact_material", "stone"))}
 
@@ -1257,6 +1258,35 @@ func register_projectile_hit(hit_info: Dictionary) -> Dictionary:
 		"source": variant,
 		"archetype": "spell_staff" if variant == "spell_bolt" else "recurve_bow",
 	})
+
+
+const UnderFire := preload("res://combat/under_fire.gd")
+
+## A shot struck an outlaw or a wolf, or went by close: he knows of it, though nobody was in sight. Soldiers in a battle
+## have shots about them all the time and keep their ranks; a bout with the teacher is a bout.
+func _note_shot(at: Vector3, dir: Vector3, struck: Dictionary) -> void:
+	var near := float(EncounterTuning.under_fire().get("near_miss_m", 0.0))
+	for pool: Array[Dictionary] in [_fighters, _wolves]:
+		for f: Dictionary in pool:
+			if not bool(f["alive"]) or not String(f["kind"]) in ["bandit", "wolf"] or not bool(f.get("present", true)):
+				continue
+			var mid: Vector3 = (f["pos"] as Vector3) + Vector3.UP * float(f.get("height", 1.3)) * 0.5
+			if not is_same(f, struck) and (near <= 0.0 or dir == Vector3.ZERO or not UnderFire.went_by(at, dir, mid, near)):
+				continue
+			f["shot_t"] = sim_time
+			if is_same(f, struck) or bool(f["aggro"]):
+				continue                               # (the blow wakes the others itself: _apply_damage_to_target)
+			if String(f["kind"]) == "wolf":
+				if not wolves_lie_low:
+					_alert_wolf_pack(String(f["id"]))
+			elif not in_truce(f["pos"]):
+				_alert_bandit_camp(String(f["id"]))
+
+
+## Is he shot at now, and still too far off to strike? Then he does not wait in a ring for the next one.
+func _shot_at(f: Dictionary, dist: float) -> bool:
+	var cfg := EncounterTuning.under_fire()
+	return f.has("shot_t") and not cfg.is_empty() and sim_time - float(f["shot_t"]) <= float(cfg.hold_s) and dist > float(cfg.near_m)
 
 
 ## P5 war band: one blow of an allied fighter (ValleyWarBand) on `target_id`, resolved by the same rules as the
@@ -2522,6 +2552,9 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 				var keep: Array = beh.get("keep_m", [10.0, 22.0]) as Array
 				var kick_m := float(beh.get("kick_within_m", 2.5))
 				var tangent_r := Vector3(-dir_p.z, 0.0, dir_p.x) * float(f["strafe_sign"])
+				if float(f["relocate_t"]) <= 0.0 and _shot_at(f, dist) and float(f["shot_t"]) != float(f.get("shot_from", -1.0)):
+					f["shot_from"] = f["shot_t"]          # an archer who is shot at does not stand for the next one
+					f["relocate_t"] = 1.2
 				if float(f["relocate_t"]) > 0.0:
 					# Two shots loosed (or a kick landed): move to a new place before drawing again.
 					f["relocate_t"] = float(f["relocate_t"]) - dt
@@ -2570,7 +2603,17 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 					var off := angle_difference(hero.rotation.y, atan2(pos.x - player_pos.x, pos.z - player_pos.z))
 					if absf(off) > _FLANK_MAX_RAD:
 						apart = -signf(off) * 0.5
-				if ready and dist <= _attack_start_m(f):
+				if _shot_at(f, dist):
+					# Shot at from afar: a shield comes on behind it, whoever has none comes slantwise and faster.
+					var cfg := EncounterTuning.under_fire()
+					var covered := not String(f["shield_kind"]).is_empty()
+					var slant := 0.0 if covered else UnderFire.side(f, sim_time, cfg) * float(cfg.weave_rad)
+					var pace_f := speed * (0.9 if covered else float(cfg.hurry))
+					pos += dir_p.rotated(Vector3.UP, slant) * pace_f * dt
+					move_speed_actual = pace_f
+					closing = true
+					f["blocking"] = covered
+				elif ready and dist <= _attack_start_m(f):
 					if not _brain_begin_windup(f, pool):
 						f["cooldown_t"] = 0.25
 				elif ready:
@@ -2957,7 +3000,13 @@ func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
 							w["cooldown_t"] = 0.3
 				elif far:
 					w["darting"] = ""
-					pos += dir_p * sp * dt
+					var on := dir_p
+					if _shot_at(w, dist):
+						var cfg := EncounterTuning.under_fire()
+						on = dir_p.rotated(Vector3.UP, UnderFire.side(w, sim_time, cfg) * float(cfg.weave_rad))
+						sp *= float(cfg.hurry)
+						w["yaw"] = _lerp_angle_step(float(w["yaw"]), atan2(on.x, on.z), 14.0 * dt)
+					pos += on * sp * dt
 					move_spd = sp
 				elif to_slot.length() > 0.35:
 					pos += to_slot.normalized() * minf(sp * dt, to_slot.length())

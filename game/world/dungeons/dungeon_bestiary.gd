@@ -1623,6 +1623,7 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 
 
 ## A shot struck it or went close by it: it knows it is being shot at.
+const UnderFire := preload("res://combat/under_fire.gd")
 const SHOT_PAST_M := 14.0            # so far back along its flight a shot was heard going by
 
 func _note_shot(at: Vector3, dir: Vector3, struck: Dictionary) -> void:
@@ -1698,14 +1699,7 @@ func _come_weaving(rec: Dictionary, hero: Vector3, mps: float, cfg: Dictionary, 
 		return false
 	var side := 0.0
 	if weaves:
-		if sim_time >= float(rec.get("weave_until", -1.0)):
-			var n := int(rec.get("weave_n", 0)) + 1
-			var h := absi(hash("%s|%d" % [rec.id, n]))
-			var span: Array = cfg.weave_s
-			rec["weave_n"] = n
-			rec["weave_side"] = -float(rec.weave_side) if rec.has("weave_side") else (1.0 if h % 2 == 0 else -1.0)
-			rec["weave_until"] = sim_time + lerpf(float(span[0]), float(span[1]), float(h % 97) / 96.0)
-		side = float(rec.weave_side)
+		side = UnderFire.side(rec, sim_time, cfg)
 	for s: float in [side, -side] if weaves else [0.0]:
 		var dir := on.normalized().rotated(Vector3.UP, s * float(cfg.weave_rad))
 		var at := me
