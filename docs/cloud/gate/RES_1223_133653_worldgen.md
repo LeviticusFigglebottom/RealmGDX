@@ -1,22 +1,28 @@
-# Result 1223_133653_worldgen (part, 4 to come, 13:44 UTC, by GT3)
+# Result 1223_133653_worldgen (part, 3 to come, 13:45 UTC, by GT3)
 - branch: claude/prod-worldgen-duty @ 9c3e31a85; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**test_settlement_actors, three red rows:** in seeds 1 and 4 nobody walks between 07:00 and 08:00 (0 walking samples), and so the planted net without links catches nobody either. On the lead's batch 3 only that planted row was red, with 46 samples. A second run and one on the parent ecc5410d follow.
+**test_settlement_actors, three red rows:** in seeds 1 and 4 nobody walks between 07:00 and 08:00 (0 walking samples), and so the planted net without links catches nobody either. On the lead's batch 3 only that planted row was red, with 46 samples. The same three in a second run and on the parent ecc5410d: **not from the duty work, older.** One run on the home branch 5f10b7bc follows, to tell from which side it came.
 
-**test_town_duties: both plants are caught by their own row** (healer: "lacking 1: hearthfolk town of seed 1: apothecary"; unbuilt: smithy, watch and stable not built in 19 places). In both runs a second row is red that has nothing to do with the plant, "10 villages and towns of 10 peoples"; the run without a plant (seeds=2) is still going.
+**test_town_duties: both plants are caught by their own row** (healer: "lacking 1: hearthfolk town of seed 1: apothecary"; unbuilt: smithy, watch and stable not built in 19 places). The run without a plant (seeds=2) has all four rows of substance green and one red, "20 villages and towns of 10 peoples" (36 wanted).
+**That red is a fault of the test and hides something: no village is ever looked at.** It gives the places the tiers 2 and 3, and in TIER_BY_INDEX (settlement_town.gd:15) 1 is the village, 2 the town, 3 the city; so it builds towns and cities and passes over the cities. All 20 places counted are towns. A scratch copy with [1, 2] for [2, 3] runs next (REPAIRED_COPY, not committed), to see what the villages have.
 **test_town_kinds2, one row:** "a village chapel hosts a temple in some seeds, not all (12 of 12)". It is all of them now, which is what the new duty of a temple asks for: the row looks out of date, not the town. The lane's to decide.
-**test_settlement_tiers, two places:** settlement_hamlet_2_b3's door does not face its street in seeds 1 and 3. Runs of both on the parent ecc5410d follow.
+**test_settlement_tiers, two places:** settlement_hamlet_2_b3's door does not face its street in seeds 1 and 3. On the parent ecc5410d test_town_kinds2 is green; tiers and kinds1 are running there.
 
-4 pass, 7 not; SCRIPT ERROR 0; leaks at exit: none
+**test_town_kinds1, one row:** PLAN, "no kind of batch 1 in every town": inn, smith and stable are in every town now, which the new duties want (smith and stable at least). As with kinds2, the row and the duties contradict each other.
+
+5 pass, 9 not; SCRIPT ERROR 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_settlement_actors | **red** | 74 | 1.9 | 3 |
+| test_settlement_actors.on_parent_ecc5410d | **red** | 71 | 1.9 | 3 |
+| test_settlement_actors.run2 | **red** | 72 | 2.0 | 3 |
 | test_settlement_tiers | **red** | 247 | 2.0 | 3 |
 | test_town_duties_plant_healer | **red** | 103 | 1.9 | 2 |
 | test_town_duties_plant_unbuilt | **red** | 105 | 1.9 | 3 |
 | test_town_duties_seeds_2 | **red** | 166 | 1.9 | 2 |
 | test_town_kinds1 | **red** | 26 | 1.9 | 2 |
+| test_town_kinds1.on_parent_ecc5410d | PASS | 28 | 1.9 | 3 |
 | test_town_kinds2 | **red** | 2 | 0 | 3 |
 | test_town_kinds2.on_parent_ecc5410d | PASS | 2 | 0 | 3 |
 | test_town_kinds3 | PASS | 3 | 0 | 2 |
@@ -24,6 +30,22 @@
 | test_town_own | PASS | 25 | 1.9 | 3 |
 
 test_settlement_actors:
+```
+FAIL seed 1: 0 walking samples between 07:00 and 08:00, 0 off the streets 
+FAIL seed 4: 0 walking samples between 07:00 and 08:00, 0 off the streets 
+FAIL planted: a net without links leaves walkers off the streets ()
+FAILED (3)
+```
+
+test_settlement_actors.on_parent_ecc5410d:
+```
+FAIL seed 1: 0 walking samples between 07:00 and 08:00, 0 off the streets 
+FAIL seed 4: 0 walking samples between 07:00 and 08:00, 0 off the streets 
+FAIL planted: a net without links leaves walkers off the streets ()
+FAILED (3)
+```
+
+test_settlement_actors.run2:
 ```
 FAIL seed 1: 0 walking samples between 07:00 and 08:00, 0 off the streets 
 FAIL seed 4: 0 walking samples between 07:00 and 08:00, 0 off the streets 
