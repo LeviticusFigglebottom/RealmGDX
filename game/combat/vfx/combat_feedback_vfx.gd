@@ -63,7 +63,7 @@ const CHEVRON_PARTS := 4                  # two bars, each on a soot backing; a 
 const TELEGRAPH_CUBES := ARC_SEGMENTS * 2 + CHEVRON_PARTS + GLINT_PARTS             # a light blow's marker
 const TELEGRAPH_CUBES_HEAVY := ARC_SEGMENTS * 2 + CHEVRON_PARTS * 2 + GLINT_PARTS   # a heavy blow's
 const BLOCK_SPARK_CUBES := 8
-const IMPACT_STAR_SCREEN := 0.035         # P3: a landed blow's contact star, at least this much of the screen height
+const IMPACT_STAR_SCREEN := 0.012         # a landed blow's contact star, at least this much of the screen height (it was 0.035: a flat square as wide as his chest)
 const BLOCK_MOTE_SCREEN := 0.008          # P3: a block spark mote, at least this much (still a mote, not a blob)
 const IMPACT_MOTE_SCREEN := 0.012         # P3: and each impact mote at least this much (they read at 5-8 m)
 const MOTE_SCREEN_CAP := 0.015            # P3 round four: near the eye a mote is at most this much of the screen height ...
@@ -257,19 +257,20 @@ func _burst(at: Vector3, normal: Vector3, color: Color, count: int, cone_deg: fl
 ## P3 (round three: impacts read as a few flecks at third-person range): the contact of a landed blow is a hot
 ## four-point star, never smaller on screen than `screen_frac` of its height: a centre cube and four half-size arms
 ## along the view's right and up. Returns the cubes spawned.
-func _flash_star(at: Vector3, screen_frac: float, life := 0.1) -> int:
+func _flash_star(at: Vector3, screen_frac: float, life := 0.1, core_vox := 2.0) -> int:
 	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
-	var edge := 4.0 * VOXEL
+	var edge := core_vox * VOXEL
 	var right := Vector3.RIGHT
 	var up := Vector3.UP
 	if cam != null:
 		var d := cam.global_position.distance_to(at)
 		var near_cap := maxf(1.0, floorf(d / NEAR_VOXEL_STEP_M)) * VOXEL
-		edge = minf(maxf(edge, ceilf(screen_frac * 2.0 * d * tan(deg_to_rad(cam.fov) * 0.5) / VOXEL) * VOXEL), maxf(near_cap, 2.0 * VOXEL))
+		edge = minf(maxf(edge, ceilf(screen_frac * 2.0 * d * tan(deg_to_rad(cam.fov) * 0.5) / VOXEL) * VOXEL), maxf(near_cap, core_vox * VOXEL))
 		right = cam.global_basis.x
 		up = cam.global_basis.y
 	var made := 0
-	for k in 5:
+	# No cube is drawn under one voxel, so points round a heart this small would only make it a ball over his face.
+	for k in (5 if edge > 2.0 * VOXEL + 0.001 else 1):
 		if _cubes.size() >= MAX_BURST_CUBES:
 			break
 		var off := Vector3.ZERO
@@ -437,7 +438,7 @@ func spawn_impact(at: Vector3, normal: Vector3, material_class: String, spec: Di
 	if not _event_allowed(source):
 		return 0
 	impacts_spawned += 1
-	var made := _flash_star(at, IMPACT_STAR_SCREEN * (1.0 if scale <= 1.0 else 1.25))
+	var made := _flash_star(at, IMPACT_STAR_SCREEN, 0.1, 2.0 if scale > 1.0 else 1.0)      # a fist, no more
 	var cols: Array = spec.get("colors", ["#ffffff"])
 	var count := clampi(roundi(float(spec.get("count", 4)) * scale), 2, MAX_IMPACT_CUBES - made - (int(streak.get("cubes", 0)) if streak_dir != Vector3.ZERO else 0))
 	var cone := float(spec.get("cone_deg", 110.0))
@@ -518,20 +519,14 @@ func spawn_ring(at: Vector3, radius: float, color: Color, cubes := 8, life := 0.
 
 
 ## P3: the extra weight of a heavy blow, a riposte or a kill, so it reads at third-person range: a second, larger
-## burst of the material's cubes thrown wider and a big hot flash. `factor` > 1 scales count and size. At most
+## burst of the material's cubes thrown wider (the contact star is its flash). `factor` > 1 scales count and size. At most
 ## MAX_HEAVY_CUBES cubes.
 func spawn_heavy_burst(at: Vector3, normal: Vector3, spec: Dictionary, factor: float, source := "player") -> int:
 	if factor <= 1.0 or not _event_allowed(source + ":heavy"):
 		return 0
 	var made := 0
-	if _cubes.size() < MAX_BURST_CUBES:
-		# (P3 round three: 4 x factor voxels was a 40 cm white slab over the target's face; the contact star carries
-		# the flash now, this is a short hot core)
-		_cubes.append({"pos": at, "vel": Vector3.ZERO, "life": 0.1, "max_life": 0.1, "size": minf(2.5 * factor, 5.0) * VOXEL,
-			"color": COLOR_FLASH, "hang": 1.0})
-		made += 1
 	var cols: Array = spec.get("colors", ["#ffffff"])
-	var count := clampi(roundi(float(spec.get("count", 4)) * factor), 2, MAX_HEAVY_CUBES - 1)
+	var count := clampi(roundi(float(spec.get("count", 4)) * factor), 2, MAX_HEAVY_CUBES)
 	var size := float(spec.get("size_vox", 2.0)) * lerpf(1.0, factor, 0.5)
 	var speed := float(spec.get("speed", 3.0)) * lerpf(1.0, factor, 0.5)
 	var life := float(spec.get("life_s", 0.35)) * lerpf(1.0, factor, 0.5)

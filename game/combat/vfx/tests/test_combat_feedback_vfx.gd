@@ -114,7 +114,7 @@ func _run() -> void:
 		wide[planted] = 0.0
 		for dist: float in [0.95, 1.05, 1.2, 1.4, 2.0]:
 			vfx.clear_all()
-			vfx._flash_star(Vector3(0, 0, -dist), CombatFeedbackVfx.IMPACT_STAR_SCREEN)
+			vfx._flash_star(Vector3(0, 0, -dist), CombatFeedbackVfx.IMPACT_STAR_SCREEN, 0.1, 4.0 if planted else 2.0)
 			if planted:
 				for c: Dictionary in vfx._cubes:
 					var off := (c["pos"] as Vector3) - (c["mid"] as Vector3)
