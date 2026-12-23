@@ -101,11 +101,11 @@ func _texts(n: Node, into: Array, cap: int) -> void:
 		return
 	var t := ""
 	if n is Label:
-		t = (n as Label).text
+		t = (n as Label).atr((n as Label).text)          # as it is drawn: the town's record name is shown as Belorgard (TownName)
 	elif n is RichTextLabel:
-		t = (n as RichTextLabel).get_parsed_text()
+		t = (n as RichTextLabel).atr((n as RichTextLabel).get_parsed_text())
 	elif n is Button:
-		t = (n as Button).text
+		t = (n as Button).atr((n as Button).text)
 		if (n as Button).tooltip_text != "" and (n as Button).tooltip_text != t:
 			t += " (" + (n as Button).tooltip_text + ")"
 	t = t.strip_edges().replace("\n", " ")
@@ -245,7 +245,7 @@ func _converse(who: Dictionary) -> void:
 	var rec := {"at": p.clock_str(), "who": nm, "role": String(who.role), "lines": [], "asked": []}
 	var tried := {}
 	for _q in 12:
-		var said := String(dp.call(&"speech_text"))
+		var said := String(tr(String(dp.call(&"speech_text"))))
 		for l: String in said.split("\n", false):
 			if l.strip_edges() != "" and not rec.lines.has(l.strip_edges()):
 				rec.lines.append(l.strip_edges())

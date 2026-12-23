@@ -9,6 +9,9 @@ Cloud PR, brief item 1. Headless Linux, New Journey by clicks, then keys and car
 - Limits of pass 1: one seed, one run a world; day three ends in the morning; the walks outside the walls lasted under a
   minute and met nobody, so nothing is said here about dangers on the road. Pass 2 mends both.
 
+- Withdrawn: a first version said the town bears two names. The driver read the labels' stored text; what is drawn says Belorgard
+  everywhere (`game/scenes/valley/town_name.gd`). The driver now reads what is drawn.
+
 ## The short answer
 
 **On the untouched tree the six are one town with different prices, a different notice board and a different year.**
@@ -58,9 +61,7 @@ preset's own rules reached the history and nothing else, and no rule was kept in
 4. **The pages.** Crime, character and worldline: 100% of the lines shared; journal 95%; council 81-85%; chronicle 75-86%; the stall
    88-100% (names and numbers taken out). The board (22-43%) and talk (20-28%) differ most, talk by who was met and which place was gossiped of.
 5. **The law.** Tax 2 in the hundred, base toll 3 copper, "no bounty stands against you", the same two bands of thieves.
-6. **Two names for one town.** The board and the map say Belorgard; the annals of the same town say Seliaias, Pellaemund or
-   Belomund. A player cannot know that they mean where he stands.
-7. **No open trouble of the town itself:** the code has no situation open here in any of the six; every notice is about another town.
+6. **No open trouble of the town itself:** the code has no situation open here in any of the six; every notice is about another town.
 
 ## Dullest first, and the cheapest cure
 
@@ -73,7 +74,6 @@ preset's own rules reached the history and nothing else, and no rule was kept in
 | 5 | Old Empire | The question "will it hold" is never put | Talk about the ruler by legitimacy and cohesion (differ lane) |
 | 6 | The Wide Country | Lively, but not by its promise | More places to find than elsewhere needs the country's roads; until then the sentence promises too much |
 | - | All | One realm's name for all | Name and style of the first realm by the preset. **Pending: centuries lane** |
-| - | All | Two names for one town | The annals say the town's walked name (`ValleySession.recorded_name` is there for the reverse) |
 
-**A promise no rule can keep today:** `WildMonsters` (the reader of `monsters.pressure`, `monsters.undead`) is off while the region is off
+**A promise no rule can keep today:** `WildMonsters`, the reader of `monsters.pressure` that puts beasts in the open country, is off while the region is off
 (`game/ai/wild_monsters.gd` `enabled()`), and New Journey builds no region by default. So "monsters ascendant" cannot be met in the walked valley.
