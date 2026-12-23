@@ -123,7 +123,7 @@ func _say(line_id: String, args: Array = []) -> void:
 
 
 func _report(act: StringName, ok: bool, id: String, why := "") -> bool:
-	last = {"act": String(act), "ok": ok, "target_id": id, "why": why}
+	last = {"act": String(act), "ok": ok, "target_id": id, "why": "" if ok else why}
 	if ok:
 		done[String(act)] = int(done.get(String(act), 0)) + 1
 		acted.emit(act, last)
