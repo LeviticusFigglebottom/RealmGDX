@@ -26,7 +26,7 @@ SEASONS = {"leshy": [["summer", "birch"], ["summer", "birch"], ["autumn"], ["win
 VOICE = {}
 for kin, who in {
         "goblin": "goblin_tribe:1.1 hedge_goblin:1.4 redcap:.95 boss_goblin_warchief:.8", "brute": "hill_troll:.8 cave_troll:.75 boss_pillar_troll:.5 boss_forge_thrall:.52 boss_obsidian_warden:.55 yeti:.85 woodwose:1.15 stone_giant:.55 frost_giant:.58 chalk_giant:.52 rot_hulk:.6",
-        "dead": "ghoul:1.15 ash_ghoul:.95 bog_body:.85 drowned_dead:.8 mummy:.8 barrow_wight:.72 draugr:.66 ice_wight:.9 revenant_soldier:.9 lich:.62 plague_lord:.55 boss_barrow_king:.62 boss_bone_lich:.55",
+        "dead": "ghoul:1.15 ash_ghoul:.95 bog_body:.85 drowned_dead:.8 mummy:.8 barrow_wight:.72 draugr:.66 ice_wight:.9 revenant_soldier:.9 lich:.62 plague_lord:.55 boss_barrow_king:.62 boss_bone_lich:.55 boss_house_founder:.58",
         "hound": "carrion_hound:1.0 black_dog:.62 moor_hound:.75 blight_hound:.85 hyena_spirit:1.2 werewolf:.7", "beast": "cave_bear:.8 boss_den_mother:.55 dire_boar:.85 mammoth_revenant:.5", "cat": "lion:.42 were_jaguar:.5",
         "rat": "giant_rat:.75 rat_king:.55 boss_rat_king:.5", "reptile": "crocodile:.75 swamp_croc:.7 basilisk:.8 boss_basilisk:.5 giant_serpent:.8 boss_deep_serpent:.6 sea_serpent:.6 naga:1.0 boss_naga_oracle:.8 giant_leech:1.4 pike_monster:.7",
         "dragon": "salamander_drake:.8 river_drake:.9 prism_drake:1.0 canyon_wyvern:.95 hearth_drake:2.0 bone_dragon:.6 boss_roost_dragon:.45 frost_wyrm:.55 magma_wyrm:.5 sand_wyrm:.55",

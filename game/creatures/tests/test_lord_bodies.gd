@@ -34,6 +34,7 @@ func _run() -> void:
 		_reads(id)
 		_shows(id)
 		_ends(id)
+	_phases(lords)
 	_after_the_fall()
 	print("SUMMARY %d passed, %d failed" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
@@ -154,6 +155,29 @@ func _ends(id: String) -> void:
 				cut_a[n] = true
 	var both := cut_t.keys().filter(func(n: String) -> bool: return cut_a.has(n))
 	_ok("END", "%s: every piece is either the thing or the body" % id, both.is_empty() and cut_t.size() + cut_a.size() == parts and not cut_t.is_empty(), "%d pieces of it, %d of the body" % [cut_t.size(), cut_a.size()])
+
+
+## With the phase he shows himself, whole, and wears that phase's face from then on; one who has only one face keeps it.
+func _phases(lords: Array[String]) -> void:
+	var b := DungeonBestiary.new()
+	var faces := 0
+	for id in lords:
+		var sp := CreatureLibrary.spec_of(id)
+		var coats := (sp["coats"] as Dictionary).keys()
+		var two := coats.has("second")
+		faces += int(two)
+		for n in 3:
+			var rec := {"figure": id, "coat": 0}
+			b.show_phase(rec, n)
+			var now := LordShow.coat(sp, LordShow.face(sp, 0, int(rec["face"])), false, false)
+			var want := ["", "second", "third"][n] as String
+			var good := now == (coats.find(want) if two and n > 0 else 0)
+			if (sp["clips"] as Dictionary).has("signature"):
+				good = good and String(rec.get("seen_clip", "")) == "signature" and bool(rec.get("seen_whole", false))
+			if not good or (two and n == 2):
+				_ok("PHASE", "%s: in phase %d the face `%s`" % [id, n, coats[now]], good)
+	_ok("PHASE", "somebody has more than one face", faces >= 1, "%d" % faces)
+	b.free()
 
 
 ## The crowd hands the shader how long ago a fall ended, and only then.

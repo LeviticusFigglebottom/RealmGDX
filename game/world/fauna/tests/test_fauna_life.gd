@@ -29,7 +29,7 @@ static func _wrong(id: String, kd: Dictionary, warns: Dictionary) -> String:
 		return "%s: no body `%s`" % [id, who]
 	var clips := CreatureLibrary.spec_of(who).get("clips", {}) as Dictionary
 	for c: Array in [["sleeps", "sleep"], ["drinks", "drink"], ["stand_m", String(lf.get("threat", "threat"))]]:
-		if lf.has(c[0]) and not clips.has(c[1]):
+		if lf.has(c[0]) and not clips.has(c[1]) and not (c[1] == "drink" and clips.has("graze")):
 			return "%s: `%s` without the clip %s" % [id, c[0], c[1]]
 	for k: String in ["sleeps", "drinks"]:
 		for w: Array in lf.get(k, []):

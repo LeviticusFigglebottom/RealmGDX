@@ -1218,6 +1218,24 @@
     "She still wears the wreath. Do not take her hand, and if she lifts the veil, look at your boots."
    ]
   },
+  "boss_house_founder": {
+   "name": "House Founder",
+   "plural": "House Founders",
+   "collective": "hall",
+   "blurb": "He laid the first stone, and he has not put down the last.",
+   "rumours": [
+    "The old man's stone is gone from his grave. It was not stolen. He took it with him."
+   ]
+  },
+  "boss_rat_king": {
+   "name": "Rat King",
+   "plural": "Rat Kings",
+   "collective": "hall",
+   "blurb": "Nine rats, one knot, one crown.",
+   "rumours": [
+    "They came up tied together by the tails, and the one in the middle wore something."
+   ]
+  },
   "boss_roost_dragon": {
    "name": "Roost Dragon",
    "plural": "Roost Dragons",

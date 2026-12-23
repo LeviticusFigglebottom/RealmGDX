@@ -93,7 +93,7 @@ def motion(k, F, H):
            [osc("rib", "rz", 1.4), osc("rib", "rx", 1.0), osc("ear_l", "ry", 10, .2, 2), osc("tail4", "rx", 14, .3)], 5.6, feet={"fore_l": [.1, 1.2, 2.2], "fore_r": [0, 1.0, .4], "hind_l": [.1, 1.4, 1.4], "hind_r": [0, 1.0, -.8]}, attach=1)
     k.lies.append("sleep")
     # flat to the ground, ears gone, all teeth, the tail beating
-    k.loop("threat", {**FLAT, "body": [6, 0, 0, 0, -4.2, -.8], "loin": [-7, 0, 0], "hind": [-6, 0, 0], "chest": [5, 0, 0], "neck1": [6, 0, 0], "neck2": [-2, 0, 0], "head": [-18, 0, 7], "jaw": [36, 0, 0], "fangs": [0, 0, 0, 0, -1.0, .35], "lfangs": [0, 0, 0, 0, .62, 0], "tail0": [14, 0, 0], "tail1": [16, 0, 0]},
+    k.loop("threat", {**FLAT, "body": [6, 0, 0, 0, -4.2, -.8], "loin": [-7, 0, 0], "hind": [-6, 0, 0], "chest": [5, 0, 0], "neck1": [6, 0, 0], "neck2": [-2, 0, 0], "head": [-18, 0, 7], "jaw": [36, 0, 0], "fangs": [0, 0, 0, 0, -.8, .3], "lfangs": [0, 0, 0, 0, .62, 0], "tail0": [14, 0, 0], "tail1": [16, 0, 0]},
            [osc("body", "z", .4), osc("neck1", "rx", 4, .1), osc("head", "rz", 5, .2), osc("jaw", "rx", 8, 0, 2), *[dict(o, amp=o["amp"] * 2, k=2) for o in lash]], 1.8, feet={"fore_l": [.6, 0, 2.2], "fore_r": [-.6, 0, .8], "hind_l": [.6, 0, 1.8], "hind_r": [-.6, 0, 2.4]})
     # in the water: the back awash, the head laid along it
     k.gait("swim", 1.1, 1.1, .5, 1.6, {"hind_l": 0, "fore_r": .1, "hind_r": .5, "fore_l": .6}, {"body": [-7, 0, 0, 0, -12.6, 0], "neck1": [-10, 0, 0], "head": [14, 0, 0], "tail0": [36, 0, 0], "tail1": [10, 0, 0], "tail2": [14, 0, 0]},

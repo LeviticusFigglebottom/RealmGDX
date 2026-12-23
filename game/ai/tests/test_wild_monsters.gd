@@ -325,6 +325,8 @@ func _run() -> void:
 	# real: on its ground, awake to him, drawn, and gone when it is sent
 	var nobody: Array = []
 	for sid: String in md.species:
+		if String((md.species[sid] as Dictionary).get("fielded_by", "")) != "":
+			continue                            # halls field the lords, the herds their bears: no road calls them
 		var si := MonsterLook.stand_in(sid, 3)
 		if si.is_empty() or not MonsterLook.clips(String(si[0])).has(MonsterLook.clip_for(String(si[0]), "stand")) or (not MonsterLook.stature(String(si[0])).is_empty() and (MonsterLook.clip_for(String(si[0]), "alert") != "notice" or MonsterLook.clip_for(String(si[0]), "crouch") != "feed")):
 			nobody.append(sid)

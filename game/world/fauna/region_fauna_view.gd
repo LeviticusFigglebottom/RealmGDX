@@ -663,8 +663,8 @@ func _draw_herd(g: Dictionary, kd: Dictionary, cr: CreatureCrowd, plays: Array, 
 			yaw = atan2(look.x - p.x, look.y - p.y)
 		elif doing == "sleep" and not wary and cr.has_clip("sleep"):
 			clip = "sleep"
-		elif doing == "drink" and not wary and cr.has_clip("drink"):
-			clip = "drink" if fposmod(now_t * 0.05 + float(m["ph"]), 1.0) < 0.7 else "stand"
+		elif doing == "drink" and not wary and (cr.has_clip("drink") or cr.has_clip("graze")):
+			clip = ("drink" if cr.has_clip("drink") else "graze") if fposmod(now_t * 0.05 + float(m["ph"]), 1.0) < 0.7 else "stand"
 			yaw = atan2((g["drink"] as Vector2).x, (g["drink"] as Vector2).y) + (float(m["ph"]) - 0.5) * 0.7
 		elif wary:
 			clip = _first_clip(cr, ALERT)

@@ -38,13 +38,13 @@ def boss_rat_king():
     k = Kit("boss_rat_king", "Nine rats whose tails have grown into one knot, so long ago that none of them remembers it otherwise. Some carry, some are carried, one has been dead for a year and comes along all the same. The one in the middle they hold up highest, and it wears a crown that was trodden on once.", .25, 1.0)
     k.u = 1.0
     k.unsettled = True                                                 # it is held to the floor here
-    k.colors.update({"fa": "#5b4d3f", "fb": "#4a433c", "fc": "#6a5a46", "fd": "#4f473f", "fe": "#5f5347", "ff": "#6d6355", "fg": "#433a33", "fk": "#77705f", "fx": "#6b6551",
-                     "deep": "#2b2521", "light": "#8f8370", "rusty": "#6b4a33", "greasy": "#3a342e", "skin": "#7c655e", "skin_deep": "#4f3d3a", "skin_pale": "#94807a", "sore": "#7b3a34", "rope": "#765f59", "rope_deep": "#453634", "rope_wet": "#9c8780",
+    k.colors.update({"fa": "#5e4230", "fb": "#2d2724", "fc": "#69635a", "fd": "#5e584f", "fe": "#352c26", "ff": "#29231f", "fg": "#664834", "fk": "#716b5f", "fx": "#968c74",
+                     "deep": "#2b2521", "light": "#8f8370", "rusty": "#6b4a33", "greasy": "#3a342e", "skin": "#7c655e", "skin_deep": "#4f3d3a", "skin_pale": "#94807a", "sore": "#7b3a34", "rope": "#90736d", "rope_deep": "#62494a", "rope_wet": "#b9a099", "raw": "#a5827b", "raw_deep": "#734846", "raw_wet": "#c0a8a0", "ash": "#857e71", "ember_fur": "#77563d", "soot": "#1c1816", "bleached": "#b0a78f", "umber": "#3d2a1f",
                      "socket": "#352722", "eye": "#0d0908", "blind": "#b9b5a6", "tooth": "#9a8350", "tooth_deep": "#5e4826", "claw": "#3b322b", "maw": "#2f1a19", "bone": "#a89d84", "filth": "#3a3128", "straw": "#8d7a49", "hair": "#2f2822", "crown": "#786538", "crown_deep": "#3f3422", "verdigris": "#5f7a66"})
     k.finish["all"] = {"grain": .16, "streak": 3, "top": .09, "under": .26, "edge": .05}
     for c in RATS:
         k.mat("f" + c, "coat")
-    for m, kd in (("skin", "leather"), ("rope", "leather"), ("sore", "leather"), ("tooth", "matte"), ("claw", "matte"), ("maw", "matte"), ("socket", "matte"), ("bone", "matte"), ("filth", "matte"), ("straw", "matte"), ("hair", "hair"), ("blind", "matte"), ("crown", "metal")):
+    for m, kd in (("skin", "leather"), ("rope", "leather"), ("raw", "scale"), ("sore", "leather"), ("tooth", "matte"), ("claw", "matte"), ("maw", "matte"), ("socket", "matte"), ("bone", "matte"), ("filth", "matte"), ("straw", "matte"), ("hair", "hair"), ("blind", "matte"), ("crown", "metal")):
         k.mat(m, kd)
     k.mat("eye", "eye", grain=0, top=0, under=0, edge=0)
     H = Heap(k)
@@ -434,17 +434,26 @@ class Heap:
 # ------------------------------------------------------------------ what they are made of
 
 def _knot(k):
+    """Where they are one: tails wound through tails and grown together, worn raw and never dry. This is where to strike it."""
     rnd = random.Random(5)
-    for i, (x, y, z, w, h, d, rx, ry) in enumerate(((0, 7.8, 0, 2.7, 2.2, 2.6, 10, 20), (1.8, 7.0, 1.3, 1.9, 1.7, 2.0, -20, 60), (-1.9, 8.4, -1.0, 1.8, 1.9, 1.7, 30, -30))):
+    for i, (x, y, z, w, h, d, rx, ry) in enumerate(((0, 8.0, 0, 2.7, 2.5, 2.6, 10, 20), (1.8, 7.0, 1.3, 1.9, 1.7, 2.0, -20, 60), (-1.9, 8.8, -1.0, 1.8, 1.9, 1.7, 30, -30))):
         k.block("filth%d" % i, "filth", "knot", (x, y, z), (w, h, d), rot=[rx, ry, 0], c=.8, taper=.8, lopsided=True)
+    for i, (p, q, big, w) in enumerate(((10, 0, 3.7, 1.15), (74, 35, 3.6, 1.05), (62, -65, 3.9, .95), (96, 100, 3.5, 1.1), (35, 150, 4.1, .85))):
+        E, n, at = rot([p, q, 0]), 13, rnd.uniform(0, math.tau)
+        rows = []
+        for m in range(n + 1):                                         # not quite round, and over and under the others
+            a = at + math.tau * 1.04 * m / n
+            v = E @ V3(math.cos(a) * big, .55 * math.sin(3 * a + i), math.sin(a) * big * .86) * (1 + .09 * math.sin(2 * a + 2 * i))
+            rows.append([r(u) for u in V3(0, 8.0, 0) + v] + [r(w * (1 + .16 * math.sin(m * 2.4 + i)))] * 2)
+        k.tube("coil%d" % i, "raw", "knot", rows, lopsided=True)
     for i in range(15):
         a, b, n = rnd.uniform(0, math.tau), rnd.uniform(-.6, 1.0), rnd.uniform(2.6, 4.8)
         d = V3(math.cos(a) * math.cos(b), math.sin(b), math.sin(a) * math.cos(b))
-        o = V3(0, 8, 0) + d * 2.0
+        o = V3(0, 8, 0) + d * 3.0
         e = d + V3(rnd.uniform(-.7, .7), rnd.uniform(-.8, .3), rnd.uniform(-.7, .7))
-        w = rnd.uniform(.12, .2) if i % 3 else .32
+        w = rnd.uniform(.12, .2) if i % 3 else .2
         k.tube("chaff%d" % i, "straw" if i % 3 else "hair", "knot", [list(o) + [w, w], list(o + d * n * .6) + [w, w], list(o + d * n * .6 + e * n * .5) + [w * .5, w * .5]], lopsided=True, loose=[0, .3])
-    k.tube("finger_bone", "bone", "knot", [[2.0, 8.6, 2.0, .45, .4], [3.0, 9.6, 3.2, .3, .3], [3.8, 10.6, 4.0, .42, .4]], lopsided=True)
+    k.tube("finger_bone", "bone", "knot", [[2.6, 9.4, 2.6, .45, .4], [3.5, 10.5, 3.7, .3, .3], [4.2, 11.6, 4.4, .42, .4]], lopsided=True)
 
 
 TORSO = ((-4.9, -.9, 1.1, 1.2, "hind"), (-3.4, -.3, 2.8, 2.7, "hind"), (-.8, .4, 3.9, 3.8, "hind"), (2.4, .8, 4.1, 4.1, "ribs"), (6.0, .3, 3.3, 3.6, "chest"), (9.0, .1, 2.5, 2.8, "chest"), (11.3, .7, 1.95, 2.1, "head"))
@@ -595,17 +604,17 @@ def _crown(k, H):
 
 def _colours(k, H):
     fur = ["f" + c for c in RATS]
-    k.tint("greasy", .62, mats=fur, spots={"scale": 3.4, "min": .54, "seed": 5}, soft=1)
-    k.tint("light", .40, mats=fur, n=[0, 1, 0], nmin=.0, spots={"scale": 1.9, "min": .56, "seed": 8, "stretch": [1.4, 1.4, .6]})
-    k.tint("rusty", .45, mats=fur, spots={"scale": 4.6, "min": .60, "seed": 22})
-    k.tint("deep", .62, mats=fur, spots={"scale": 1.2, "max": .22, "min": -1, "kind": "cells", "seed": 7, "stretch": [1.3, 1.3, .5]})
+    # each coat broken in its own tones, and none of them borrowed: from six metres one must be able to count them
+    for who, dark, pale in (("ag", "umber", "ember_fur"), ("bef", "soot", "greasy"), ("cdk", "greasy", "ash"), ("x", "filth", "bleached")):
+        mats = ["f" + c for c in who]
+        k.tint(dark, .55, mats=mats, spots={"scale": 3.4, "min": .56, "seed": 5}, soft=1)
+        k.tint(pale, .60, mats=mats, n=[0, 1, 0], nmin=.0, spots={"scale": 1.9, "min": .54, "seed": 8, "stretch": [1.4, 1.4, .6]})
+        k.tint(dark, .60, mats=mats, spots={"scale": 1.2, "max": .22, "min": -1, "kind": "cells", "seed": 7, "stretch": [1.3, 1.3, .5]})
     k.tint("deep", .45, mats=fur, n=[0, -1, 0], nmin=.35)
-    k.tint("deep", .55, mats=["ff", "fg", "fk"], parts=["f*", "g*", "k*"], spots={"scale": 2.6, "min": .62, "seed": 41})
-    k.tint("light", .35, mats=["fk"], spots={"scale": 1.0, "min": .55, "seed": 14})
     # mange: the skin comes through
     for c, seed in zip(RATS, (3, 11, 19, 27, 35, 43, 51, 59, 67)):
-        k.tint("skin_deep", .85, [c + "body", c + "skull", c + "leg_*"], mats=["f" + c], spots={"scale": 2.3, "min": .80 if c not in "xk" else .73, "seed": seed})
-        k.tint("skin", .85, [c + "body", c + "skull"], mats=["f" + c], spots={"scale": 2.3, "min": .84 if c not in "xk" else .77, "seed": seed})
+        k.tint("skin_deep", .8 if c in "cdkx" else .5, [c + "body", c + "skull", c + "leg_*"], mats=["f" + c], spots={"scale": 2.3, "min": .80 if c not in "xk" else .73, "seed": seed})
+        k.tint("skin", .8 if c in "cdkx" else .45, [c + "body", c + "skull"], mats=["f" + c], spots={"scale": 2.3, "min": .84 if c not in "xk" else .77, "seed": seed})
     for c, g in (("c", 1), ("e", -1)):                                  # a whole flank of it
         o, s = H.o[c], H.s[c]
         ball = lambda q: {"at": [r(v) for v in o + V3(g * 4.0, .6, 3.0) * s], "r": [r(v * s * q) for v in (2.7, 3.2, 4.7)]}      # noqa: E731
@@ -622,6 +631,10 @@ def _colours(k, H):
     k.tint("skin_deep", .55, mats=["skin"], spots={"scale": 1.1, "min": .52, "seed": 12})
     k.tint("skin_pale", .45, mats=["skin"], n=[0, 1, 0], nmin=.2, spots={"scale": .9, "min": .56, "seed": 13})
     k.tint("filth", .7, ["*_toe*"] + [c + "leg_" + n + q for c in RATS for n in FEET for q in ("_wrist", "_sole", "_shank")] + [c + n + "_toe%d" % i for c in RATS for n in FEET for i in range(4)], spots={"scale": 1.2, "min": .5, "seed": 31})
+    k.tint("raw_deep", .75, mats=["raw"], spots={"scale": 1.0, "min": .56, "seed": 61})
+    k.tint("raw_deep", .85, mats=["raw"], ball={"at": [0, 8, 0], "r": [3.4, 3.1, 3.2]}, soft=.7)
+    k.tint("raw_wet", .7, mats=["raw"], n=[0, 1, 0], nmin=.1, spots={"scale": .9, "min": .44, "seed": 62})
+    k.tint("sore", .6, mats=["raw"], spots={"scale": 1.3, "min": .74, "seed": 63})
     k.tint("rope_deep", .75, mats=["rope"], spots={"scale": .8, "min": .56, "seed": 6})
     k.tint("filth", .7, mats=["rope"], spots={"scale": 2.1, "min": .60, "seed": 16})
     k.tint("rope_wet", .65, mats=["rope"], n=[0, 1, 0], nmin=.3, spots={"scale": 1.0, "min": .5, "seed": 26, "stretch": [1, 1, .5]})
@@ -657,7 +670,7 @@ def _clips(k, H):
             g=R("g", (-6.0, 9.6 + w(.55, .3), -4.6), -42, -14, -12, bend=(-4, 10, 0), look=(-20 + w(.45, 6), 16, 60), jaw=8, fore="reach", hind="hang"),
             k=R("k", (0 + w(.0, .3), 8.0 + w(.1, .25), -6.4), w(.12, 2), -50, 0, bend=(-6, 0, w(.05, 2)), neck=(4 + w(.2, 2), 0, w(.3, 3)), look=EYES, tilt=w(.4, 4), jaw=5 + w(.2, 3), fore="claw", hind="tuck"),
             x=R("x", (9.6, 2.6, -14.0), 142, 0, 84, bend=(10, -14, 0), head=(16, -20, 14), jaw=24, fore="hang", hind="hang", lie=True),
-            knot=knot(0, 8.0 + w(.3, .2), .6, 0, w(.2, 3), w(.4, 2)))
+            knot=knot(-.4, 9.4 + w(.3, .2), 5.0, 0, w(.2, 3), w(.4, 2)))
     s0 = stand()
     n = 10
     H.keys("stand", [(i / n, stand(i / n), 0, 1) for i in range(n)] + [(1, s0, 0, 1)], 5.6, once=False, near=.45)
@@ -728,8 +741,8 @@ def _clips(k, H):
         k=R("k", (0, 25.0, 10.6), 0, -34, 0, bend=(8, 0, 0), neck=(10, 0, 0), look=(0, 8, 60), jaw=46, fore="reach", hind="hang"), x=R("x", (10.6, 9.0, -8.0), 130, 60, 40, bend=(6, -10, 0), head=(-10, -16, 14), jaw=30, fore="hang", hind="hang"), knot=knot(0, 12.0, 3.4, 20, 40, 0))
     down = dict(
         k=R("k", (-.4, 5.6, 19.0), 0, 6, 0, bend=(-6, 0, 0), neck=(-4, 0, 0), look=(0, 5, 70), jaw=10, fore="stand", hind="hang", wide=1.5), b=R("b", (-9.4, 4.0, 18.0), -20, 4, -6, bend=(-4, 0, 0), look=(-20, 4, 70), jaw=16, wide=1.6), g=R("g", (8.4, 3.6, 17.0), 22, 4, 6, bend=(-4, 0, 0), look=(22, 4, 70), jaw=16, wide=1.6),
-        f=R("f", (3.6, 9.6, 12.0), 12, 12, 8, look=(10, 5, 70), jaw=12, fore="reach", hind="hang"), a=R("a", (10.6, 4.2, 7.6), 46, 4, 0, look=(36, 4, 40), jaw=10, wide=1.4), d=R("d", (-11.0, 4.2, 6.0), -58, 4, 0, look=(-40, 4, 30), jaw=10, wide=1.4),
-        c=R("c", (10.0, 5.0, -4.4), 112, -6, 0, look=(50, 8, -20), jaw=6), e=R("e", (-3.0, 4.8, -7.0), 190, -6, 0, look=(-10, 8, -60), jaw=6), x=R("x", (7.4, 3.0, -14.0), 150, 0, 96, bend=(10, -14, 0), head=(16, -20, 14), jaw=24, fore="hang", hind="hang", lie=True), knot=knot(0, 5.6, 6.8, 40, 40, 0))
+        f=R("f", (9.0, 9.8, 8.0), 34, 10, 10, look=(30, 5, 70), jaw=12, fore="reach", hind="hang"), a=R("a", (10.6, 4.2, 7.6), 46, 4, 0, look=(36, 4, 40), jaw=10, wide=1.4), d=R("d", (-11.0, 4.2, 6.0), -58, 4, 0, look=(-40, 4, 30), jaw=10, wide=1.4),
+        c=R("c", (10.0, 5.0, -4.4), 112, -6, 0, look=(50, 8, -20), jaw=6), e=R("e", (-3.0, 4.8, -7.0), 190, -6, 0, look=(-10, 8, -60), jaw=6), x=R("x", (7.4, 3.0, -14.0), 150, 0, 96, bend=(10, -14, 0), head=(16, -20, 14), jaw=24, fore="hang", hind="hang", lie=True), knot=knot(-1.0, 11.2, 7.0, 40, 40, 0))
     H.keys("strike", [(0, high1), (.28, lean, 0, 3), (LAND, down, 0, 4), (.76, down), (1, s0, .6)], .95)
 
     # ---- NO PARRY: flat, and wide: each as far from the others as its tail lets it, chins on the floor; the heads at the ends come up
@@ -741,7 +754,7 @@ def _clips(k, H):
             v = V3(math.sin(a - math.radians(lag)), 0, math.cos(a - math.radians(lag)))
             return R(c, p, ang - lag, 0, bank, bend=(up, -lag * .3, 0), look=p + v * 60 + V3(0, 8, 0), jaw=jaw, fore=feet, hind=feet, wide=1.5)
         return dict(a=one("a", 32, 15.5, -10), b=one("b", -30, 16), c=one("c", 86, 19.5, -30, .6), d=one("d", -88, 19, -30, .6), e=one("e", 176, 15), f=one("f", 128, 14, -12), g=one("g", -132, 16, -10),
-                    k=R("k", (0, 5.4 + y * .4, -4.6), 0, 4, 0, bend=(-6, 0, 0), neck=(-14, 0, 0), look=EYES, jaw=20, fore="stand", hind="tuck", wide=1.4), x=R("x", V3(6.6, 2.6, -16.0) + V3(.35, 0, -.9) * out, 152 - lag, 0, 84, bend=(10, -14, 0), head=(16, -20, 14), jaw=24, fore="hang", hind="hang", lie=True), knot=knot(0, 4.8 + y * .4, .4, 0, 10, 0))
+                    k=R("k", (0, 5.4 + y * .4, -9.4), 0, 4, 0, bend=(-6, 0, 0), neck=(-14, 0, 0), look=EYES, jaw=20, fore="stand", hind="tuck", wide=1.4), x=R("x", V3(6.6, 2.6, -16.0) + V3(.35, 0, -.9) * out, 152 - lag, 0, 84, bend=(10, -14, 0), head=(16, -20, 14), jaw=24, fore="hang", hind="hang", lie=True), knot=knot(0, 6.0 + y * .4, 9.0, 0, 10, 0))
     wide = flat()
     wide1 = dict(flat(1.0, -.4, 4, 0, 26), spin=-16.0)
     H.keys("rear2", [(0, s0), (.30, flat(-5.0, .8)), (.58, wide), (.80, wide), (1, wide1, .4)], 1.25)
@@ -752,9 +765,9 @@ def _clips(k, H):
     cock = dict(s0, a=R("a", (4.4, 9.0, 1.0), 12, -30, 0, bend=(12, 0, 0), look=(4, 14, 60), jaw=16, fore="claw", hind="tuck"), b=R("b", (-5.0, 9.4, .4), -12, -32, 0, bend=(12, 0, 0), look=(-4, 14, 60), jaw=18, fore="claw", hind="tuck"),
                 c=R("c", (10.4, 4.6, -2.4), 104, 0, 0, bend=(2, -10, 0), look=(46, 5, 0), jaw=8, wide=1.2), d=R("d", (-10.4, 4.8, -3.6), -112, 0, 0, bend=(2, 10, 0), look=(-46, 5, 0), jaw=8, wide=1.2), e=R("e", (-3.4, 4.2, -12.0), 188, 4, 0, look=(-10, 4, -60), jaw=12, wide=1.3),
                 f=R("f", (7.6, 10.4, -6.0), 74, 0, 12, look=(30, 12, 50), jaw=6, fore="hang", hind="hang"), g=R("g", (-7.0, 9.4, -6.4), -60, -10, -14, look=(-20, 14, 60), jaw=8, fore="reach", hind="hang"),
-                k=R("k", (0, 9.4, -8.6), 0, -60, 0, bend=(-14, 0, 0), neck=(-2, 0, 0), look=EYES, jaw=12, fore="claw", hind="tuck"), knot=knot(0, 9.0, -2.6, -30, 0, 0))
-    thrown = lambda z, y: dict(cock, a=R("a", (6.2, 9.0 + y, 22.0 + z), 6, 2 - y, 6, bend=(-6, 0, 0), look=(3, 14, 90), jaw=44, fore="reach", hind="reach"), b=R("b", (-6.0, 10.4 + y, 23.0 + z), -5, 0 - y, -6, bend=(-6, 0, 0), look=(-3, 16, 90), jaw=46, fore="reach", hind="reach"),      # noqa: E731
-                               k=R("k", (0, 8.0, -4.4), 0, -40, 0, bend=(4, 0, 0), neck=(16, 0, 0), look=(0, 16, 60), jaw=30, fore="reach", hind="tuck"), knot=knot(0, 8.8, 3.0, 26, 0, 0))
+                k=R("k", (0, 9.4, -8.6), 0, -60, 0, bend=(-14, 0, 0), neck=(-2, 0, 0), look=EYES, jaw=12, fore="claw", hind="tuck"), knot=knot(-.4, 14.0, 1.0, -30, 0, 0))
+    thrown = lambda z, y: dict(cock, a=R("a", (8.0, 9.0 + y, 22.0 + z), 6, 2 - y, 6, bend=(-6, 0, 0), look=(3, 14, 90), jaw=44, fore="reach", hind="reach"), b=R("b", (-8.0, 10.4 + y, 23.0 + z), -5, 0 - y, -6, bend=(-6, 0, 0), look=(-3, 16, 90), jaw=46, fore="reach", hind="reach"),      # noqa: E731
+                               k=R("k", (0, 8.0, -4.4), 0, -40, 0, bend=(4, 0, 0), neck=(16, 0, 0), look=(0, 16, 60), jaw=30, fore="reach", hind="tuck"), knot=knot(0, 10.4, 7.0, 26, 0, 0))
     H.keys("blow", [(0, s0), (.32, cock), (.5, cock), (.5 + LAND / 2 - .11, thrown(-9, 3), 0, 3), (.5 + LAND / 2, thrown(0, 0), 0, 3), (.86, thrown(-3, -2.4), 0, 2), (1, s0, .3)], 1.25)
 
     # ---- struck: it goes through all nine
@@ -765,10 +778,10 @@ def _clips(k, H):
     burst = dict(s0, **{c: dict(s0[c], p=s0[c]["p"] + V3(math.sin(math.radians(s0[c]["e"][1])), .1, math.cos(math.radians(s0[c]["e"][1]))) * 3.2, h=s0[c]["h"] + V3(-26, 0, 10), j=V3(34.0)) for c in WALK},
                  k=R("k", (0, 10.4, -7.0), 0, -72, 0, bend=(-14, 0, 0), neck=(-14, 0, 0), look=(4, 40, 40), jaw=40, fore="claw", hind="tuck"))
     slack = lambda q: dict(                                            # noqa: E731
-        k=R("k", (.6, 7.4, -.4), 6, 16, 10, bend=(22, 4, 0), neck=(14, 0, 0), head=(-14 + q, 8, 26), jaw=22, fore="hang", hind="hang"), a=R("a", (15.0, 4.0, 9.4), 58, 0, 164, bend=(-10, 10, 0), head=(-20, 14 + q, 0), jaw=26, fore="hang", hind="hang", lie=True),
+        k=R("k", (-5.4, 7.4, -1.6), -14, 16, 10, bend=(22, 4, 0), neck=(14, 0, 0), head=(-14 + q, 8, 26), jaw=22, fore="hang", hind="hang"), a=R("a", (15.0, 4.0, 9.4), 58, 0, 164, bend=(-10, 10, 0), head=(-20, 14 + q, 0), jaw=26, fore="hang", hind="hang", lie=True),
         b=R("b", (-13.0, 2.8, 9.0), -46, 0, -6, bend=(4, 16, 0), head=(6, 10 - q, -14), jaw=14, wide=1.7), c=R("c", (15.0, 2.8, -4.0), 104, 0, 8, bend=(6, -12, 0), head=(8, -8, 10 + q), jaw=12, wide=1.6), d=R("d", (-16.0, 3.4, -4.0), -110, 0, -88, bend=(6, 16, 0), head=(-10, 18, 0), jaw=26, fore="hang", hind="hang", lie=True),
         e=R("e", (-5.0, 3.2, -14.6), 192, 0, 0, head=(12, q, 0), jaw=10, wide=1.6), f=R("f", (8.6, 5.0, -12.0), 126, 14, 60, bend=(10, -10, 0), head=(10, 0, 10), jaw=20, fore="hang", hind="hang"), g=R("g", (-7.0, 6.4, -6.0), -72, 14, -34, bend=(8, 10, 0), head=(16, q, 0), jaw=12, fore="hang", hind="hang"),
-        x=R("x", (4.0, 2.6, -17.0), 156, 0, 84, bend=(10, -14, 0), head=(16, -20, 14), jaw=24, fore="hang", hind="hang", lie=True), knot=knot(0, 6.6, -2.4, 10, q, 0))
+        x=R("x", (4.0, 2.6, -17.0), 156, 0, 84, bend=(10, -14, 0), head=(16, -20, 14), jaw=24, fore="hang", hind="hang", lie=True), knot=knot(1.6, 8.0, 3.4, 10, q, 0))
     H.keys("reel", [(0, s0), (.12, burst, .4), (.34, slack(0)), (.54, slack(9)), (.74, slack(-2)), (1, s0)], 2.1)
 
     # ---- at rest: a heap of sleepers, one through the other. The dead one is no different then

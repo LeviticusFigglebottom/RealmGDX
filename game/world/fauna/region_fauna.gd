@@ -259,7 +259,7 @@ func cell_plan(c: Vector2i) -> Array:
 				for k: String in ck:
 					if ((kinds[k] as Dictionary).get("when", ["day"]) as Array).has(ph) and float(cand[k]) > 0.0 and (wet or not FaunaLife.life(kinds[k] as Dictionary).has("home")):
 						names.append(k)
-						ws.append(float(cand[k]))
+						ws.append(float(cand[k]) * (FaunaLife.BY_WATER_K if FaunaLife.life(kinds[k] as Dictionary).has("home") else 1.0))
 				if names.is_empty():
 					continue
 				var i := RealmRng.pick_weighted_index(ws, seed_val, ent, STREAM, ci * 64 + 1 + pi)
