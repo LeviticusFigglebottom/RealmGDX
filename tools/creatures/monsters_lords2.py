@@ -208,7 +208,7 @@ def _lich_clips(k):
     P.once("feint", [dict(stand, t=0), dict(lie, t=.30), dict(lie, t=.46), dict(lie, t=.54, pose=mix({q: v for q, v in lie["pose"].items() if not q.startswith("fist")}, open_)), dict(wide, t=.76), dict(wide, t=.9), dict(wide1, t=1)], 1.7)
     k.extra["feint"] = {"turn": .46, "end": 1.0, "hit": "strike2"}
     # the plain blow: a long finger laid on him, from the page
-    cock = dict(stand, pose=mix({q: v for q, v in stand["pose"].items() if not q.startswith("fist")}, fist("r", .1), {"body": [0, -20, 0, 0, -.6 * u, 0], "chest": [-4, -16, 0], "head": [-10, 30, 0]}), R=(-12.5, 26.0, 1.0))
+    cock = dict(stand, pose=mix({q: v for q, v in stand["pose"].items() if not q.startswith("fist")}, fist("r", .1), {"body": [-2, -8, 0, 0, -.6 * u, -1.2 * u], "chest": [-6, -8, 0], "head": [-8, 14, 0]}), R=(-6.5, 20.5, -3.0), L=(3.0, 18.0, 14.0))
     jab = dict(stand, pose=mix({q: v for q, v in stand["pose"].items() if not q.startswith("fist")}, fist("r", .1), {"body": [4, 16, 0, 0, -1.4 * u, 1.8 * u], "chest": [4, 16, 0], "head": [-20, -26, 0], "jaw": [16, 0, 0]}), R=(-3.0, 22.0, 30.0), feet={"leg_l": [.4, 0, 1.0], "leg_r": [-.5, 0, 3.8]})
     P.once("blow", [dict(stand, t=0), dict(cock, t=.30), dict(cock, t=.5), dict(jab, t=.5 + LAND / 2), dict(jab, t=.87), dict(stand, t=1)], 1.3)
     P.once("hurt", [dict(stand, t=0), dict(stand, t=.35, pose=mix(stand["pose"], {"body": [-6, 8, 3, 0, 0, -1.4 * u], "chest": [-16, 8, 6], "head": [-20, -12, 10], "jaw": [20, 0, 0]}), R=(-9.0, 27.0, 10.0), L=(5.0, 24.0, 13.0)), dict(stand, t=1)], .34)

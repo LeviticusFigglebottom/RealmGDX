@@ -3,7 +3,7 @@ extends "res://tools/visual_audit/dungeon_kind_frames.gd"
 ## matters: standing, each tell, struck, staggered, dying, and through a man's own eyes from behind his shield.
 ##   godot --path game --script res://tools/visual_audit/lord_frames.gd -- out=<dir> kinds=barrow,cave tier=3 [lords=a,b] [only=rear,dead]
 
-const LORDS := {"barrow": "boss_barrow_king", "cave": "boss_pillar_troll", "lair": "boss_roost_dragon"}
+const LORDS := {"barrow": "boss_barrow_king", "cave": "boss_pillar_troll", "lair": "boss_roost_dragon", "catacomb": "boss_bone_lich", "warren": "boss_goblin_warchief"}
 
 
 func _kind(kind: String) -> void:
@@ -73,7 +73,8 @@ func _level(kind: String, lv: int, nl: int, _want: Array, _seen: Dictionary) -> 
 	a.face_yaw = yaw
 	a.rotation.y = yaw
 	await _frames(4)
-	var far := off + 1.6 + tall * 0.55
+	var far := off + 0.9 + tall * 0.42
+	_cam.fov = 52.0 if tall < 5.0 else 70.0
 	var eye := here + fwd * far + side * 0.8 + Vector3(0, 1.75, 0)
 	var look := here + Vector3(0, minf(tall * 0.5, 5.0), 0)
 	var only: Array = Array(String(_args.only).split(",")) if _args.has("only") else []
@@ -85,8 +86,8 @@ func _level(kind: String, lv: int, nl: int, _want: Array, _seen: Dictionary) -> 
 		await _shoot(eye, look, "%s_%s_%02d" % [id, q[0], roundi(float(q[1]) * 100.0)])
 	# and in motion: every stroke from the first moment to the last, small, for a strip (strip=rear,strike,...)
 	for q: String in Array(String(_args.get("strip", "")).split(",", false)):
-		for i in 12:
-			show.call(q, minf(i / 11.0, 0.999))
+		for i in 10:
+			show.call(q, minf(i / 9.0, 0.999))
 			await _shoot(eye, look, "strip_%s_%s_%02d" % [id, q, i])
 	if only.is_empty() or only.has("dead"):
 		var body := here + fwd * tall * 0.3
@@ -113,6 +114,15 @@ func _level(kind: String, lv: int, nl: int, _want: Array, _seen: Dictionary) -> 
 	for q: Array in [["stand", 0.0], ["rear", 1.0], ["rear2", 1.0], ["blow", 0.5], ["feint", float(sp["feint"]["turn"])]]:
 		show.call(q[0], q[1])
 		await _hero_shot("%s_fp_%s" % [id, q[0]], 24)
+	# and with every lamp of the hall out: what is left is the outline and its own light
+	var lamps := _lv.find_children("*", "Light3D", true, false).filter(func(l: Node) -> bool: return (l as Light3D).visible)
+	for l: Light3D in lamps:
+		l.visible = false
+	for q: Array in [["rear", 1.0], ["rear2", 1.0]]:
+		show.call(q[0], q[1])
+		await _hero_shot("%s_dark_%s" % [id, q[0]], 24)
+	for l: Light3D in lamps:
+		l.visible = true
 	a.get("fsm").call("set_block", false)
 	_lv.player_ctrl.set_view(&"tp")
 	crowd.queue_free()

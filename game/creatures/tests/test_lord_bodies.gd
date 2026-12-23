@@ -63,8 +63,10 @@ func _parry(o: Dictionary, stand: Dictionary) -> bool:
 
 
 func _no_parry(o: Dictionary, stand: Dictionary, rear: Dictionary) -> bool:
+	# out to both sides, and much wider in all than it stands (one that trails a wing is wide on one side always)
 	var need := 1.25 * minf(float(stand.left), float(stand.right))
-	return float(o.top) <= float(rear.top) * 0.72 and float(o.left) >= need and float(o.right) >= need
+	var wide := float(o.left) + float(o.right) >= 1.4 * (float(stand.left) + float(stand.right))
+	return float(o.top) <= float(rear.top) * 0.72 and float(o.left) >= need and float(o.right) >= need and wide
 
 
 func _reads(id: String) -> void:
@@ -156,10 +158,7 @@ func _after_the_fall() -> void:
 		t += 0.05
 	for i in 30:
 		crowd.advance(play, "dead", 0.05, 0.0)
-	crowd.begin()
-	crowd.add(Transform3D.IDENTITY, play, 0)
-	crowd.finish()
-	var y := crowd.multimesh.get_instance_custom_data(0).g
+	var y := CreatureCrowd.row(play, 0).g          # without a renderer the multimesh gives nothing back
 	_ok("END", "the light goes out after the fall, not with it", during == 0.0 and play.over > 1.0 and absf(y - 2.0 - play.over) < 0.01, "%.2f s after a fall of %.2f" % [play.over, s])
 	crowd.advance(play, "stand", 0.05, 0.0)
 	_ok("END", "and one that stands again has its eyes", play.over == 0.0)

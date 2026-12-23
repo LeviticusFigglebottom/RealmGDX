@@ -85,7 +85,7 @@ Every pose keeps under the lowest roof of its halls: troll 4.1 m, roost 18 m, th
 | roost_dragon | 12.8 / 17.6 | the great right horn |
 | pillar_troll | 2.5 / 3.8 | the tusk |
 | barrow_king | 2.4 / 3.6 | the oath ring, where it rolled to |
-| bone_lich | 2.1 / 3.4 | the book |
+| bone_lich | 2.1 / 3.5 | the book |
 | goblin_warchief | 2.1 / 2.6 | the pot he wore for a crown |
 
 ## Open
