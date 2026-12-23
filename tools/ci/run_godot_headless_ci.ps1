@@ -474,6 +474,7 @@ $godotSuites = @(
     @{ Name = "test_war_people"; Script = "res://tests/war/test_war_people.gd" },
     @{ Name = "test_war_brought"; Script = "res://tests/war/test_war_brought.gd" },
     @{ Name = "test_war_reasons"; Script = "res://tests/war/test_war_reasons.gd" },
+    @{ Name = "test_war_prices"; Script = "res://tests/war/test_war_prices.gd" },
     @{ Name = "test_town_reasons"; Script = "res://tests/war/test_town_reasons.gd" },
     @{ Name = "test_envoys"; Script = "res://tests/war/test_envoys.gd" },
     # Cloud U (docs/cloud/u/PRESETS.md): a declared war in the realms of the settings that were never walked, one a row.
