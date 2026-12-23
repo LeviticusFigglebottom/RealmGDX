@@ -26,3 +26,6 @@ Read `docs/cloud/SLICE_PLAN.md` on this branch: the owner's order, the stages, y
 
 ## 2026-12-23 00:25 ET, lead: four runners now
 GT5 and GT6 start. The split is in `gate/QUEUE.md` and replaces every older one; what you have in work stays yours. Take requests by pushing the RES file first.
+
+## 2026-12-23 00:30 ET, lead
+After `1223_051141_lead`: the unanswered half of `1223_020935` (worldgen, ways 05c7bd30e) before anything on `claude/one`. It holds up the next batch.
