@@ -135,6 +135,9 @@ func _run() -> void:
 	# 5
 	_ok(FaunaLife.stands(bear, 60.0) == "" and FaunaLife.stands(bear, 12.0) == "stand" and FaunaLife.stands(bear, 3.0) == "back", "a bear stands its ground, and gives way at arm's length")
 	_ok(FaunaLife.stands(f.kinds["deer"] as Dictionary, 3.0) == "", "a deer does neither")
+	var sand := f.kinds["blowing_sand"] as Dictionary
+	_ok(RegionFauna.in_its_land(sand, {"desert_dunes": 0.9, "cactus_scrub": 0.1}) and not RegionFauna.in_its_land(sand, {"desert_dunes": 0.3, "cactus_scrub": 0.7}), "sand flies over the dunes and not in the wood beside them")
+	_ok(RegionFauna.in_its_land(f.kinds["deer"] as Dictionary, {"cactus_scrub": 1.0}), "planted: a kind that names no land is not kept out of any by this")
 	_knees()
 	_lean()
 	_apart(f)

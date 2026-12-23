@@ -34,9 +34,47 @@ func _film(lv: Node, world: ValleyWorld, _wm: WildMonsters, rider: RigActor, cam
 		await _fur(lv, world, rider, cam)
 	if what.has("sand"):
 		await _sand(lv, world, rider, view, cam)
+	if what.has("pack"):
+		await _pack(lv, world, rider, cam)
 	if own != null:
 		own.make_current()
 	return true
+
+
+## The dogs' kin in a row beside him, for their coats and their height: three wolves, the farm dog, the fox; sun and shade.
+func _pack(lv: Node, world: ValleyWorld, rider: RigActor, cam: Camera3D) -> void:
+	var c := Vector2(rider.global_position.x, rider.global_position.z) + Vector2(0.0, 40.0)
+	_put(lv, world, rider, c + Vector2(0.0, 1.6), c)
+	print("FILM pack at %s, there %s" % [c, await _here(lv, world, rider)])
+	await _seconds(3.0)
+	_clear_cards()
+	(lv.get("ai_director") as AiDirector).set_hour(13.0)
+	cam.make_current()
+	var row := [["wolf", 0, "stand", 0.0], ["wolf", 1, "alert", -1.9], ["wolf", 2, "stand", -3.8], ["dog", 0, "stand", -5.3], ["fox", 0, "stand", -6.5]]
+	for q: Array in row:
+		var crowd := CreatureCrowd.make("Pack", String(q[0]), [], 1, true)
+		world.add_child(crowd)
+		var pl := CreatureCrowd.Play.new()
+		pl.clip = maxi(0, crowd.model.clip_index(String(q[2])))
+		pl.last = pl.clip
+		crowd.begin()
+		crowd.add(Transform3D(Basis(Vector3.UP, 0.5), Vector3(c.x, world.ground_y_at(c.x, c.y + float(q[3])), c.y + float(q[3]))), pl, int(q[1]))
+		crowd.finish()
+	var board := MeshInstance3D.new()
+	var slab := BoxMesh.new()
+	slab.size = Vector3(60.0, 0.2, 60.0)
+	board.mesh = slab
+	board.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	world.add_child(board)
+	var y := world.ground_y_at(c.x, c.y)
+	board.global_position = Vector3(c.x, y + 26.0, c.y)
+	for shade: bool in [false, true]:
+		board.visible = shade
+		for shot: Array in [["row", 7.4, 1.5, -2.4, -2.4], ["wolf", 2.6, 0.95, -0.2, -0.1], ["dark", 2.6, 0.95, -2.1, -2.0], ["tawny", 2.6, 0.95, -4.0, -3.9], ["dogfox", 2.6, 0.8, -5.8, -5.9]]:
+			cam.global_position = Vector3(c.x + float(shot[1]), y + float(shot[2]), c.y + float(shot[3]))
+			cam.look_at(Vector3(c.x, y + (0.75 if String(shot[0]) == "row" else 0.42), c.y + float(shot[4])))
+			await _seconds(0.7)
+			await _save("pack_%s_%s" % [shot[0], "shade" if shade else "sun"])
 
 
 ## Each beast stands on the meadow at three hours, in the sun and then under a board that keeps the sun off it and is not in the
@@ -93,7 +131,7 @@ func _sand(lv: Node, world: ValleyWorld, rider: RigActor, view: RegionFaunaView,
 	for cz in range(c0.y, c1.y + 1):
 		for cx in range(c0.x, c1.x + 1):
 			for g: Dictionary in f.cell_plan(Vector2i(cx, cz)):
-				if String(g["kind"]) == "blowing_sand" and (best.is_empty() or (g["c"] as Vector2).length() < (best["c"] as Vector2).length()):
+				if String(g["kind"]) == "blowing_sand" and float(f.look.weights_at(Vector3((g["c"] as Vector2).x, 0.0, (g["c"] as Vector2).y)).get("desert_dunes", 0.0)) > 0.85 and (best.is_empty() or (g["c"] as Vector2).length() < (best["c"] as Vector2).length()):
 					best = g
 	if best.is_empty():
 		print("FILM no sand in the wind in this land")
@@ -101,7 +139,7 @@ func _sand(lv: Node, world: ValleyWorld, rider: RigActor, view: RegionFaunaView,
 	var c := best["c"] as Vector2
 	_put(lv, world, rider, c + Vector2(12.0, 0.0), c)
 	print("FILM sand at %s, there %s" % [c, await _here(lv, world, rider)])
-	(lv.get("ai_director") as AiDirector).set_hour(16.0)
+	(lv.get("ai_director") as AiDirector).set_hour(14.0)
 	await _seconds(4.0)
 	_clear_cards()
 	cam.make_current()

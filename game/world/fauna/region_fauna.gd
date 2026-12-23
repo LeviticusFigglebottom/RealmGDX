@@ -138,6 +138,11 @@ func mix_at(p: Vector2) -> Dictionary:
 				var c: Dictionary = out[cls]
 				c[kind] = float(c.get(kind, 0.0)) + float(add[kind]) * wv * float((kinds[kind] as Dictionary).get("rare", 1.0))
 	out["density"] = dens
+	for cls: String in ["ground", "flock", "motes"]:
+		var c: Dictionary = out[cls]
+		for kind: String in c.keys():
+			if not in_its_land(kinds[kind] as Dictionary, ws):
+				c.erase(kind)
 	if is_instance_valid(warmth):                     # whatever lands the plan has laid side by side: no elephant on frozen ground
 		var c_here := warmth.at(p)
 		for cls: String in ["ground", "flock", "motes"]:
@@ -146,6 +151,16 @@ func mix_at(p: Vector2) -> Dictionary:
 				if not lives_at(kinds[kind] as Dictionary, c_here):
 					c.erase(kind)
 	return out
+
+
+## A kind's `only_in` {land: share}: it is there only where one of these lands has so much of the ground. Sand flies over
+## open dunes, not through the wood at their edge.
+static func in_its_land(kd: Dictionary, ws: Dictionary) -> bool:
+	var need: Dictionary = kd.get("only_in", {}) as Dictionary
+	for id: String in need:
+		if float(ws.get(id, 0.0)) >= float(need[id]):
+			return true
+	return need.is_empty()
 
 
 static func lives_at(kd: Dictionary, c_here: float) -> bool:
