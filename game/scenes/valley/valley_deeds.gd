@@ -156,6 +156,7 @@ func sync() -> void:
 	if target <= int(store.tick):
 		return
 	update_town_pressure()
+	live_on(target / 1440)
 	var floor_tick := target - MAX_CATCHUP_DAYS * 1440
 	if int(store.tick) < floor_tick:
 		store.advance_ticks(0)
@@ -165,6 +166,107 @@ func sync() -> void:
 	take_town_news(from_tick, target)
 	for sl: int in slots:
 		reconcile_purse(sl)
+
+
+# ------------------------------------------------------------------ births and deaths (TownLives, docs/cloud/x/lives.md)
+
+## The town's own lives begin on the first day it is walked, with the people who have posts then (ResidentScheduleTable
+## rows). A save from before them begins on the day it is loaded.
+func begin_lives(table_people: Array) -> void:
+	ensure()
+	if (store.lives as Dictionary).is_empty():
+		store.lives = TownLives.begin(chronicle_tick() / 1440, store_seed, TownLives.rows_of(table_people))
+		for key: String in store.lives["born"]:
+			var id := int(store.person_by_key(StringName(key)))
+			if id != 0:
+				store.persons[id].birth_tick = int(store.lives["born"][key]) * 1440
+
+
+## Lives the days up to `day`: who dies, who is born, whose post is taken (every sync: the clock, a night, a trip).
+func live_on(day: int) -> void:
+	var st: Dictionary = store.lives
+	if st.is_empty() or day <= int(st["day"]):
+		return
+	var filled := TownLives.advance(st, store, lives_ctx(), day)
+	var rw: Variant = session.get(&"realm_watch") if is_instance_valid(session) else null
+	for key: String in filled:
+		if rw is RealmWatch and String((rw as RealmWatch).absent_keys.get(key, "")) == "fell":
+			(rw as RealmWatch).absent_keys.erase(key)      # somebody else has the post now
+	name_councillors()
+
+
+## What the Chronicle says of the town today, for TownLives: its head count, its food, its sickness; and who may not be
+## taken now.
+func lives_ctx() -> Dictionary:
+	var ctx := {"seed": store_seed, "spared": Callable(self, &"spared_now"), "fell": {}}
+	var home := AwayTown.home_of(session)
+	if is_instance_valid(session) and session.get(&"chronicle") != null and (session.chronicle as Object).has_method(&"get_settlements"):
+		for s_v: Variant in session.chronicle.call(&"get_settlements"):
+			var row: Dictionary = s_v
+			if home == 0 or int(row.get("id", 0)) == home:
+				ctx["pop"] = int(row.get("population", 90))
+				ctx["food_pm"] = int(float(row.get("food_security", 0.6)) * 1000.0)
+				ctx["plague"] = bool(row.get("plague", false))
+				break
+	var rw: Variant = session.get(&"realm_watch") if is_instance_valid(session) else null
+	if rw is RealmWatch:
+		for key: Variant in (rw as RealmWatch).absent_keys:
+			if String((rw as RealmWatch).absent_keys[key]) == "fell":
+				ctx["fell"][String(key)] = "war"
+	for key: String in (store.lives["base"] as Dictionary):       # and whoever died by a blade since
+		var id := int(store.person_by_key(StringName(key)))
+		if id != 0 and (int(store.persons[id].flags) & E.P_ALIVE) == 0 and not ctx["fell"].has(key):
+			ctx["fell"][key] = "blade"
+	return ctx
+
+
+## Whom the town may not lose today: the captain while the crag stands, a guard with a warrant in hand, whoever marches
+## with the levy, whoever a player's open work or promise names.
+func spared_now() -> Dictionary:
+	var out := {}
+	if captain_alive():
+		out[WATCH_CAPTAIN_KEY] = true
+	for g: int in store.goals:
+		out[String(store.extra[g].get("key", ""))] = true
+	if not is_instance_valid(session):
+		return out
+	var rw: Variant = session.get(&"realm_watch")
+	if rw is RealmWatch:
+		for key: Variant in (rw as RealmWatch).absent_keys:
+			out[String(key)] = true
+	var log_v: Variant = session.get(&"quest_log")
+	var dungeons := SiteDungeonSave.of(session)
+	var said := ""
+	for sl: int in slots:
+		if log_v is Object and log_v != null and bool((log_v as Object).call(&"has_slot", sl)):
+			var accepted: Dictionary = ((log_v as Object).call(&"ensure_slot", sl) as Dictionary)["accepted"]
+			for q: Dictionary in accepted.values():
+				if String(q.get("status", "")) == "active":
+					said += "%s %s %s " % [q.get("giver_name", ""), q.get("title", ""), q.get("objective", "")]
+		if dungeons != null:
+			for p: Dictionary in SiteLootBook.promises(dungeons, sl).values():
+				if String(p.get("state", "")) == "open":
+					out[String(p.get("owner", ""))] = true
+	for key: String in store.lives.get("base", {}):
+		var first := String(TownLives.holder(store.lives, key)["first"])
+		if first != "" and first in said:
+			out[key] = true
+	return out
+
+
+## The town's own guilds are kept by its people: a councillor's seat goes with the post.
+func name_councillors() -> void:
+	var pr: Variant = session.get(&"progression") if is_instance_valid(session) else null
+	var fl: Variant = (pr as Object).get(&"faction_ledger") if pr is Object and pr != null else null
+	if fl == null or store == null or (store.lives as Dictionary).is_empty():
+		return
+	var posts: Dictionary = store.lives["posts"]
+	for key: String in posts:
+		var h: Dictionary = posts[key]
+		for f: Dictionary in ((fl as Object).get(&"factions") as Dictionary).values():
+			for c: Dictionary in f.get("councillors", []):
+				if String(c.get("name", "")) in (h["was"] as Array):
+					c["name"] = String(h["name"])
 
 
 ## Town news (docs/WORLD_VITALITY.md section P2, the walked valley's soak): what the Chronicle records in Belorgard

@@ -246,6 +246,7 @@ func open_granary() -> Dictionary:
 	var burned := bool(st.get("granary_burned", false))
 	var grain: int = dl.pack_grain(player_slot)
 	var body := ThemeData.word("granary.body", "Sheaves of the valley's tithe lie stacked to the rafters under dry thatch. Old Wendel Marsh keeps the key.")
+	body = TownLives.renamed(dl.store.lives if dl.store != null else {}, "wendel_marsh", body)
 	if AwayTown.is_away(valley):   # cloud Y: another town's granary has its own keeper
 		body = "Sheaves of the tithe of %s lie stacked to the rafters under dry thatch." % s.settlement_name()
 	if burned:
