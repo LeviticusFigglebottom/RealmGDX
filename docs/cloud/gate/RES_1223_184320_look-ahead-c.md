@@ -1,4 +1,4 @@
-# Result 1223_184320_look-ahead-c (partial, 19:51 UTC, by GT5; 13 of 16)
+# Result 1223_184320_look-ahead-c (partial, 19:52 UTC, by GT5; 14 of 16)
 - taken by GT5, 2026-12-23 18:46 UTC
 - branch: claude/prod-ui-build-ahead @ 44153ba5; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -17,5 +17,13 @@
 | test_mouse_capture_modals | PASS | 79 | 3.0 | 0 | 1 |
 | test_playable_wave4_wiring | PASS | 106 | 3.2 | 0 | 4 |
 | test_playable_wave5_integrated | PASS | 196 | 4.0 | 0 | 4 |
+| test_m_deeds_live | **red** (exit 1) | 87 | 3.1 | 0 | 2 |
 
-Still to come: test_m_deeds_live, test_journey_card, test_continue_there
+Still to come: test_journey_card, test_continue_there
+
+### test_m_deeds_live: failing lines
+```
+CHECK FAIL WORLDLINE (F8): the arson with the price before, after and today Nothing you have done has reached beyond its moment yet. The valley's story is still its own.
+CHECK FAIL WORLDLINE (F8): the arson links to the shortage and the map's badges 
+TEST m_deeds_live FAIL (28 checks, 2 failed)
+```
