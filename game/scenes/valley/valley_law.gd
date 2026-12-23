@@ -690,6 +690,14 @@ static func _crime_word(kind: String, subtype: String = "") -> String:
 			return "poaching"                         # cloud WE
 		"Fine":
 			return "an unpaid fine"
+		"Bribe":
+			return "offering a bribe"
+		"Threaten":
+			return "making threats"
+		"Poach":
+			return "poaching"
+		"LockPicked":
+			return "picking a lock"
 	return kind.to_lower()
 
 
@@ -802,7 +810,7 @@ static func _remembered_by_others(s: Object, ev: int) -> bool:
 	var ids: Array = s.persons.keys()
 	ids.sort()
 	for id: int in ids:
-		if id == agent or s.is_player(id):
+		if id == agent or s.is_player(id) or PeopleSim.is_bought(e, id):
 			continue
 		if not (s.info_row(id, ev) as Dictionary).is_empty():
 			return true
@@ -1300,6 +1308,27 @@ func launder_start(slot: int) -> Dictionary:
 		led.put_goods_rows(slot, taken)
 	reconcile(slot)
 	return r
+
+
+## What he asks to take the mark off the next stolen ware in the pack, and how long he needs: {fee, minutes}; {} with
+## nothing to give him.
+func launder_quote(slot: int) -> Dictionary:
+	var c := cc(slot)
+	var goods := stolen_goods(slot)
+	if c == null or goods.is_empty():
+		return {}
+	var q: Dictionary = c.underworld.quote_fence_value(slot, SYNDICATE, int(goods[0].base_value_cp), float(goods[0].notoriety))
+	return {"fee": int(q["launder_fee_cp"]), "minutes": int(q["launder_cooldown_ticks"])} if bool(q.get("ok", false)) else {}
+
+
+## The wares the fence is working on for the slot: {working, ready}.
+func launder_jobs(slot: int) -> Dictionary:
+	var out := {"working": 0, "ready": 0}
+	var c := cc(slot)
+	for j: Dictionary in ((c.underworld.launder_jobs_by_slot.get(slot, {}) as Dictionary).values() if c != null else []):
+		if String(j.get("syndicate_id", "")) == SYNDICATE:
+			out["ready" if now_tick() >= int(j["ready_tick"]) else "working"] += 1
+	return out
 
 
 ## Collects every good the fence has finished with: it comes back into the pack as honest wares (the mark is gone).
