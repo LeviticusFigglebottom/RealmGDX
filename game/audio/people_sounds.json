@@ -1,0 +1,8127 @@
+{
+ "_doc": "Sounds of people (cloud AU, lane people): steps, blows, doors, tools, crowds, bells, horns. Made by tools/audio_synth/people_sounds.py; played by game/audio/world/people_voice.gd after data/audio/people.json. Kept beside sounds.json so that the pinned catalogue of 146 is unchanged.",
+ "sounds": [
+  {
+   "name": "pe_step_stone_light_1",
+   "kind": "sfx",
+   "seconds": 0.22,
+   "prompt": "A light step on laid stone, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:stone:light"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_stone_light_2",
+   "kind": "sfx",
+   "seconds": 0.19,
+   "prompt": "A light step on laid stone, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:stone:light"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_stone_light_3",
+   "kind": "sfx",
+   "seconds": 0.19,
+   "prompt": "A light step on laid stone, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:stone:light"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_stone_light_4",
+   "kind": "sfx",
+   "seconds": 0.16,
+   "prompt": "A light step on laid stone, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:stone:light"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_stone_common_1",
+   "kind": "sfx",
+   "seconds": 0.19,
+   "prompt": "A common step on laid stone, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:stone:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_stone_common_2",
+   "kind": "sfx",
+   "seconds": 0.2,
+   "prompt": "A common step on laid stone, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:stone:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_stone_common_3",
+   "kind": "sfx",
+   "seconds": 0.21,
+   "prompt": "A common step on laid stone, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:stone:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_stone_common_4",
+   "kind": "sfx",
+   "seconds": 0.19,
+   "prompt": "A common step on laid stone, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:stone:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_stone_common_5",
+   "kind": "sfx",
+   "seconds": 0.21,
+   "prompt": "A common step on laid stone, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:stone:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_stone_heavy_1",
+   "kind": "sfx",
+   "seconds": 0.2,
+   "prompt": "A heavy step on laid stone, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:stone:heavy"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_stone_heavy_2",
+   "kind": "sfx",
+   "seconds": 0.21,
+   "prompt": "A heavy step on laid stone, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:stone:heavy"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_stone_heavy_3",
+   "kind": "sfx",
+   "seconds": 0.21,
+   "prompt": "A heavy step on laid stone, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:stone:heavy"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_stone_heavy_4",
+   "kind": "sfx",
+   "seconds": 0.22,
+   "prompt": "A heavy step on laid stone, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:stone:heavy"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_run_stone_1",
+   "kind": "sfx",
+   "seconds": 0.13,
+   "prompt": "A running foot on laid stone, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "run:stone"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_run_stone_2",
+   "kind": "sfx",
+   "seconds": 0.14,
+   "prompt": "A running foot on laid stone, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "run:stone"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_run_stone_3",
+   "kind": "sfx",
+   "seconds": 0.15,
+   "prompt": "A running foot on laid stone, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "run:stone"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_run_stone_4",
+   "kind": "sfx",
+   "seconds": 0.16,
+   "prompt": "A running foot on laid stone, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "run:stone"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_land_stone_1",
+   "kind": "sfx",
+   "seconds": 0.16,
+   "prompt": "Two feet come down on laid stone, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "land:stone"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_land_stone_2",
+   "kind": "sfx",
+   "seconds": 0.16,
+   "prompt": "Two feet come down on laid stone, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "land:stone"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_land_stone_3",
+   "kind": "sfx",
+   "seconds": 0.16,
+   "prompt": "Two feet come down on laid stone, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "land:stone"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_land_stone_4",
+   "kind": "sfx",
+   "seconds": 0.16,
+   "prompt": "Two feet come down on laid stone, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "land:stone"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_wood_light_1",
+   "kind": "sfx",
+   "seconds": 0.28,
+   "prompt": "A light step on floor boards, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:wood:light"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_wood_light_2",
+   "kind": "sfx",
+   "seconds": 0.31,
+   "prompt": "A light step on floor boards, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:wood:light"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_wood_light_3",
+   "kind": "sfx",
+   "seconds": 0.3,
+   "prompt": "A light step on floor boards, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:wood:light"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_wood_light_4",
+   "kind": "sfx",
+   "seconds": 0.3,
+   "prompt": "A light step on floor boards, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:wood:light"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_wood_common_1",
+   "kind": "sfx",
+   "seconds": 0.32,
+   "prompt": "A common step on floor boards, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:wood:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_wood_common_2",
+   "kind": "sfx",
+   "seconds": 0.31,
+   "prompt": "A common step on floor boards, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:wood:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_wood_common_3",
+   "kind": "sfx",
+   "seconds": 0.3,
+   "prompt": "A common step on floor boards, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:wood:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_wood_common_4",
+   "kind": "sfx",
+   "seconds": 0.33,
+   "prompt": "A common step on floor boards, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:wood:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_wood_common_5",
+   "kind": "sfx",
+   "seconds": 0.31,
+   "prompt": "A common step on floor boards, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:wood:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_wood_heavy_1",
+   "kind": "sfx",
+   "seconds": 0.32,
+   "prompt": "A heavy step on floor boards, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:wood:heavy"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_wood_heavy_2",
+   "kind": "sfx",
+   "seconds": 0.32,
+   "prompt": "A heavy step on floor boards, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:wood:heavy"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_wood_heavy_3",
+   "kind": "sfx",
+   "seconds": 0.31,
+   "prompt": "A heavy step on floor boards, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:wood:heavy"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_wood_heavy_4",
+   "kind": "sfx",
+   "seconds": 0.3,
+   "prompt": "A heavy step on floor boards, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:wood:heavy"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_run_wood_1",
+   "kind": "sfx",
+   "seconds": 0.29,
+   "prompt": "A running foot on floor boards, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "run:wood"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_run_wood_2",
+   "kind": "sfx",
+   "seconds": 0.29,
+   "prompt": "A running foot on floor boards, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "run:wood"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_run_wood_3",
+   "kind": "sfx",
+   "seconds": 0.28,
+   "prompt": "A running foot on floor boards, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "run:wood"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_run_wood_4",
+   "kind": "sfx",
+   "seconds": 0.27,
+   "prompt": "A running foot on floor boards, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "run:wood"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_land_wood_1",
+   "kind": "sfx",
+   "seconds": 0.29,
+   "prompt": "Two feet come down on floor boards, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "land:wood"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_land_wood_2",
+   "kind": "sfx",
+   "seconds": 0.28,
+   "prompt": "Two feet come down on floor boards, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "land:wood"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_land_wood_3",
+   "kind": "sfx",
+   "seconds": 0.29,
+   "prompt": "Two feet come down on floor boards, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "land:wood"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_land_wood_4",
+   "kind": "sfx",
+   "seconds": 0.29,
+   "prompt": "Two feet come down on floor boards, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "land:wood"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_dirt_light_1",
+   "kind": "sfx",
+   "seconds": 0.23,
+   "prompt": "A light step on beaten earth, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:dirt:light"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_dirt_light_2",
+   "kind": "sfx",
+   "seconds": 0.19,
+   "prompt": "A light step on beaten earth, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:dirt:light"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_dirt_light_3",
+   "kind": "sfx",
+   "seconds": 0.21,
+   "prompt": "A light step on beaten earth, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:dirt:light"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_dirt_light_4",
+   "kind": "sfx",
+   "seconds": 0.23,
+   "prompt": "A light step on beaten earth, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:dirt:light"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_dirt_common_1",
+   "kind": "sfx",
+   "seconds": 0.21,
+   "prompt": "A common step on beaten earth, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:dirt:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_dirt_common_2",
+   "kind": "sfx",
+   "seconds": 0.22,
+   "prompt": "A common step on beaten earth, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:dirt:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_dirt_common_3",
+   "kind": "sfx",
+   "seconds": 0.21,
+   "prompt": "A common step on beaten earth, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:dirt:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_dirt_common_4",
+   "kind": "sfx",
+   "seconds": 0.23,
+   "prompt": "A common step on beaten earth, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:dirt:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_dirt_common_5",
+   "kind": "sfx",
+   "seconds": 0.22,
+   "prompt": "A common step on beaten earth, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:dirt:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_dirt_heavy_1",
+   "kind": "sfx",
+   "seconds": 0.25,
+   "prompt": "A heavy step on beaten earth, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:dirt:heavy"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_dirt_heavy_2",
+   "kind": "sfx",
+   "seconds": 0.25,
+   "prompt": "A heavy step on beaten earth, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:dirt:heavy"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_dirt_heavy_3",
+   "kind": "sfx",
+   "seconds": 0.25,
+   "prompt": "A heavy step on beaten earth, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:dirt:heavy"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_dirt_heavy_4",
+   "kind": "sfx",
+   "seconds": 0.25,
+   "prompt": "A heavy step on beaten earth, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:dirt:heavy"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_run_dirt_1",
+   "kind": "sfx",
+   "seconds": 0.16,
+   "prompt": "A running foot on beaten earth, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "run:dirt"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_run_dirt_2",
+   "kind": "sfx",
+   "seconds": 0.18,
+   "prompt": "A running foot on beaten earth, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "run:dirt"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_run_dirt_3",
+   "kind": "sfx",
+   "seconds": 0.17,
+   "prompt": "A running foot on beaten earth, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "run:dirt"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_run_dirt_4",
+   "kind": "sfx",
+   "seconds": 0.18,
+   "prompt": "A running foot on beaten earth, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "run:dirt"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_land_dirt_1",
+   "kind": "sfx",
+   "seconds": 0.17,
+   "prompt": "Two feet come down on beaten earth, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "land:dirt"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_land_dirt_2",
+   "kind": "sfx",
+   "seconds": 0.17,
+   "prompt": "Two feet come down on beaten earth, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "land:dirt"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_land_dirt_3",
+   "kind": "sfx",
+   "seconds": 0.16,
+   "prompt": "Two feet come down on beaten earth, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "land:dirt"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_land_dirt_4",
+   "kind": "sfx",
+   "seconds": 0.16,
+   "prompt": "Two feet come down on beaten earth, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "land:dirt"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_mud_light_1",
+   "kind": "sfx",
+   "seconds": 0.32,
+   "prompt": "A light step on mud that holds the sole, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:mud:light"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_mud_light_2",
+   "kind": "sfx",
+   "seconds": 0.31,
+   "prompt": "A light step on mud that holds the sole, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:mud:light"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_mud_light_3",
+   "kind": "sfx",
+   "seconds": 0.32,
+   "prompt": "A light step on mud that holds the sole, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:mud:light"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_mud_light_4",
+   "kind": "sfx",
+   "seconds": 0.3,
+   "prompt": "A light step on mud that holds the sole, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:mud:light"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_mud_common_1",
+   "kind": "sfx",
+   "seconds": 0.3,
+   "prompt": "A common step on mud that holds the sole, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:mud:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_mud_common_2",
+   "kind": "sfx",
+   "seconds": 0.33,
+   "prompt": "A common step on mud that holds the sole, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:mud:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_mud_common_3",
+   "kind": "sfx",
+   "seconds": 0.32,
+   "prompt": "A common step on mud that holds the sole, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:mud:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_mud_common_4",
+   "kind": "sfx",
+   "seconds": 0.31,
+   "prompt": "A common step on mud that holds the sole, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:mud:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_mud_common_5",
+   "kind": "sfx",
+   "seconds": 0.27,
+   "prompt": "A common step on mud that holds the sole, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:mud:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_mud_heavy_1",
+   "kind": "sfx",
+   "seconds": 0.33,
+   "prompt": "A heavy step on mud that holds the sole, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:mud:heavy"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_mud_heavy_2",
+   "kind": "sfx",
+   "seconds": 0.35,
+   "prompt": "A heavy step on mud that holds the sole, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:mud:heavy"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_mud_heavy_3",
+   "kind": "sfx",
+   "seconds": 0.35,
+   "prompt": "A heavy step on mud that holds the sole, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:mud:heavy"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_mud_heavy_4",
+   "kind": "sfx",
+   "seconds": 0.34,
+   "prompt": "A heavy step on mud that holds the sole, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:mud:heavy"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_run_mud_1",
+   "kind": "sfx",
+   "seconds": 0.27,
+   "prompt": "A running foot on mud that holds the sole, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "run:mud"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_run_mud_2",
+   "kind": "sfx",
+   "seconds": 0.27,
+   "prompt": "A running foot on mud that holds the sole, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "run:mud"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_run_mud_3",
+   "kind": "sfx",
+   "seconds": 0.25,
+   "prompt": "A running foot on mud that holds the sole, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "run:mud"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_run_mud_4",
+   "kind": "sfx",
+   "seconds": 0.24,
+   "prompt": "A running foot on mud that holds the sole, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "run:mud"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_land_mud_1",
+   "kind": "sfx",
+   "seconds": 0.26,
+   "prompt": "Two feet come down on mud that holds the sole, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "land:mud"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_land_mud_2",
+   "kind": "sfx",
+   "seconds": 0.26,
+   "prompt": "Two feet come down on mud that holds the sole, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "land:mud"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_land_mud_3",
+   "kind": "sfx",
+   "seconds": 0.23,
+   "prompt": "Two feet come down on mud that holds the sole, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "land:mud"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_land_mud_4",
+   "kind": "sfx",
+   "seconds": 0.25,
+   "prompt": "Two feet come down on mud that holds the sole, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "land:mud"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_metal_common_1",
+   "kind": "sfx",
+   "seconds": 0.52,
+   "prompt": "A common step on an iron grating, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:metal:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_metal_common_2",
+   "kind": "sfx",
+   "seconds": 0.53,
+   "prompt": "A common step on an iron grating, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:metal:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_metal_common_3",
+   "kind": "sfx",
+   "seconds": 0.51,
+   "prompt": "A common step on an iron grating, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:metal:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_metal_common_4",
+   "kind": "sfx",
+   "seconds": 0.53,
+   "prompt": "A common step on an iron grating, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:metal:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_metal_common_5",
+   "kind": "sfx",
+   "seconds": 0.51,
+   "prompt": "A common step on an iron grating, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:metal:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_run_metal_1",
+   "kind": "sfx",
+   "seconds": 0.51,
+   "prompt": "A running foot on an iron grating, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "run:metal"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_run_metal_2",
+   "kind": "sfx",
+   "seconds": 0.5,
+   "prompt": "A running foot on an iron grating, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "run:metal"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_run_metal_3",
+   "kind": "sfx",
+   "seconds": 0.5,
+   "prompt": "A running foot on an iron grating, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "run:metal"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_run_metal_4",
+   "kind": "sfx",
+   "seconds": 0.51,
+   "prompt": "A running foot on an iron grating, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "run:metal"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_land_metal_1",
+   "kind": "sfx",
+   "seconds": 0.5,
+   "prompt": "Two feet come down on an iron grating, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "land:metal"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_land_metal_2",
+   "kind": "sfx",
+   "seconds": 0.51,
+   "prompt": "Two feet come down on an iron grating, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "land:metal"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_land_metal_3",
+   "kind": "sfx",
+   "seconds": 0.5,
+   "prompt": "Two feet come down on an iron grating, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "land:metal"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_land_metal_4",
+   "kind": "sfx",
+   "seconds": 0.5,
+   "prompt": "Two feet come down on an iron grating, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "land:metal"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_glass_common_1",
+   "kind": "sfx",
+   "seconds": 0.28,
+   "prompt": "A common step on broken glass, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:glass:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_glass_common_2",
+   "kind": "sfx",
+   "seconds": 0.27,
+   "prompt": "A common step on broken glass, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:glass:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_glass_common_3",
+   "kind": "sfx",
+   "seconds": 0.28,
+   "prompt": "A common step on broken glass, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:glass:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_glass_common_4",
+   "kind": "sfx",
+   "seconds": 0.3,
+   "prompt": "A common step on broken glass, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:glass:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_glass_common_5",
+   "kind": "sfx",
+   "seconds": 0.33,
+   "prompt": "A common step on broken glass, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:glass:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_run_glass_1",
+   "kind": "sfx",
+   "seconds": 0.24,
+   "prompt": "A running foot on broken glass, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "run:glass"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_run_glass_2",
+   "kind": "sfx",
+   "seconds": 0.25,
+   "prompt": "A running foot on broken glass, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "run:glass"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_run_glass_3",
+   "kind": "sfx",
+   "seconds": 0.26,
+   "prompt": "A running foot on broken glass, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "run:glass"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_run_glass_4",
+   "kind": "sfx",
+   "seconds": 0.24,
+   "prompt": "A running foot on broken glass, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "run:glass"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_land_glass_1",
+   "kind": "sfx",
+   "seconds": 0.24,
+   "prompt": "Two feet come down on broken glass, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "land:glass"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_land_glass_2",
+   "kind": "sfx",
+   "seconds": 0.23,
+   "prompt": "Two feet come down on broken glass, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "land:glass"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_land_glass_3",
+   "kind": "sfx",
+   "seconds": 0.25,
+   "prompt": "Two feet come down on broken glass, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "land:glass"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_land_glass_4",
+   "kind": "sfx",
+   "seconds": 0.23,
+   "prompt": "Two feet come down on broken glass, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "land:glass"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_cloth_common_1",
+   "kind": "sfx",
+   "seconds": 0.2,
+   "prompt": "A common step on a rug, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:cloth:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_cloth_common_2",
+   "kind": "sfx",
+   "seconds": 0.22,
+   "prompt": "A common step on a rug, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:cloth:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_cloth_common_3",
+   "kind": "sfx",
+   "seconds": 0.19,
+   "prompt": "A common step on a rug, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:cloth:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_cloth_common_4",
+   "kind": "sfx",
+   "seconds": 0.22,
+   "prompt": "A common step on a rug, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:cloth:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_cloth_common_5",
+   "kind": "sfx",
+   "seconds": 0.22,
+   "prompt": "A common step on a rug, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:cloth:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_run_cloth_1",
+   "kind": "sfx",
+   "seconds": 0.15,
+   "prompt": "A running foot on a rug, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "run:cloth"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_run_cloth_2",
+   "kind": "sfx",
+   "seconds": 0.14,
+   "prompt": "A running foot on a rug, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "run:cloth"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_run_cloth_3",
+   "kind": "sfx",
+   "seconds": 0.15,
+   "prompt": "A running foot on a rug, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "run:cloth"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_run_cloth_4",
+   "kind": "sfx",
+   "seconds": 0.14,
+   "prompt": "A running foot on a rug, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "run:cloth"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_land_cloth_1",
+   "kind": "sfx",
+   "seconds": 0.16,
+   "prompt": "Two feet come down on a rug, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "land:cloth"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_land_cloth_2",
+   "kind": "sfx",
+   "seconds": 0.16,
+   "prompt": "Two feet come down on a rug, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "land:cloth"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_land_cloth_3",
+   "kind": "sfx",
+   "seconds": 0.16,
+   "prompt": "Two feet come down on a rug, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "land:cloth"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_land_cloth_4",
+   "kind": "sfx",
+   "seconds": 0.17,
+   "prompt": "Two feet come down on a rug, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "land:cloth"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_grass_light_1",
+   "kind": "sfx",
+   "seconds": 0.27,
+   "prompt": "A light step on turf, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:grass:light"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_grass_light_2",
+   "kind": "sfx",
+   "seconds": 0.23,
+   "prompt": "A light step on turf, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:grass:light"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_grass_light_3",
+   "kind": "sfx",
+   "seconds": 0.25,
+   "prompt": "A light step on turf, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:grass:light"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_grass_light_4",
+   "kind": "sfx",
+   "seconds": 0.24,
+   "prompt": "A light step on turf, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:grass:light"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_grass_common_1",
+   "kind": "sfx",
+   "seconds": 0.3,
+   "prompt": "A common step on turf, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:grass:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_grass_common_2",
+   "kind": "sfx",
+   "seconds": 0.27,
+   "prompt": "A common step on turf, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:grass:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_grass_common_3",
+   "kind": "sfx",
+   "seconds": 0.26,
+   "prompt": "A common step on turf, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:grass:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_grass_common_4",
+   "kind": "sfx",
+   "seconds": 0.29,
+   "prompt": "A common step on turf, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:grass:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_grass_common_5",
+   "kind": "sfx",
+   "seconds": 0.28,
+   "prompt": "A common step on turf, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:grass:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_grass_heavy_1",
+   "kind": "sfx",
+   "seconds": 0.27,
+   "prompt": "A heavy step on turf, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:grass:heavy"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_grass_heavy_2",
+   "kind": "sfx",
+   "seconds": 0.26,
+   "prompt": "A heavy step on turf, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:grass:heavy"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_grass_heavy_3",
+   "kind": "sfx",
+   "seconds": 0.28,
+   "prompt": "A heavy step on turf, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:grass:heavy"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_grass_heavy_4",
+   "kind": "sfx",
+   "seconds": 0.28,
+   "prompt": "A heavy step on turf, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:grass:heavy"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_run_grass_1",
+   "kind": "sfx",
+   "seconds": 0.19,
+   "prompt": "A running foot on turf, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "run:grass"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_run_grass_2",
+   "kind": "sfx",
+   "seconds": 0.22,
+   "prompt": "A running foot on turf, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "run:grass"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_run_grass_3",
+   "kind": "sfx",
+   "seconds": 0.19,
+   "prompt": "A running foot on turf, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "run:grass"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_run_grass_4",
+   "kind": "sfx",
+   "seconds": 0.21,
+   "prompt": "A running foot on turf, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "run:grass"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_land_grass_1",
+   "kind": "sfx",
+   "seconds": 0.23,
+   "prompt": "Two feet come down on turf, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "land:grass"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_land_grass_2",
+   "kind": "sfx",
+   "seconds": 0.22,
+   "prompt": "Two feet come down on turf, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "land:grass"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_land_grass_3",
+   "kind": "sfx",
+   "seconds": 0.23,
+   "prompt": "Two feet come down on turf, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "land:grass"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_land_grass_4",
+   "kind": "sfx",
+   "seconds": 0.22,
+   "prompt": "Two feet come down on turf, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "land:grass"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_water_light_1",
+   "kind": "sfx",
+   "seconds": 0.45,
+   "prompt": "A light step on water over the foot, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:water:light"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_water_light_2",
+   "kind": "sfx",
+   "seconds": 0.47,
+   "prompt": "A light step on water over the foot, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:water:light"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_water_light_3",
+   "kind": "sfx",
+   "seconds": 0.46,
+   "prompt": "A light step on water over the foot, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:water:light"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_water_light_4",
+   "kind": "sfx",
+   "seconds": 0.46,
+   "prompt": "A light step on water over the foot, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:water:light"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_water_common_1",
+   "kind": "sfx",
+   "seconds": 0.48,
+   "prompt": "A common step on water over the foot, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:water:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_water_common_2",
+   "kind": "sfx",
+   "seconds": 0.45,
+   "prompt": "A common step on water over the foot, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:water:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_water_common_3",
+   "kind": "sfx",
+   "seconds": 0.44,
+   "prompt": "A common step on water over the foot, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:water:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_water_common_4",
+   "kind": "sfx",
+   "seconds": 0.42,
+   "prompt": "A common step on water over the foot, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:water:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_water_common_5",
+   "kind": "sfx",
+   "seconds": 0.44,
+   "prompt": "A common step on water over the foot, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:water:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_water_heavy_1",
+   "kind": "sfx",
+   "seconds": 0.52,
+   "prompt": "A heavy step on water over the foot, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:water:heavy"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_water_heavy_2",
+   "kind": "sfx",
+   "seconds": 0.45,
+   "prompt": "A heavy step on water over the foot, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:water:heavy"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_water_heavy_3",
+   "kind": "sfx",
+   "seconds": 0.49,
+   "prompt": "A heavy step on water over the foot, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:water:heavy"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_water_heavy_4",
+   "kind": "sfx",
+   "seconds": 0.45,
+   "prompt": "A heavy step on water over the foot, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:water:heavy"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_run_water_1",
+   "kind": "sfx",
+   "seconds": 0.42,
+   "prompt": "A running foot on water over the foot, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "run:water"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_run_water_2",
+   "kind": "sfx",
+   "seconds": 0.42,
+   "prompt": "A running foot on water over the foot, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "run:water"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_run_water_3",
+   "kind": "sfx",
+   "seconds": 0.42,
+   "prompt": "A running foot on water over the foot, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "run:water"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_run_water_4",
+   "kind": "sfx",
+   "seconds": 0.37,
+   "prompt": "A running foot on water over the foot, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "run:water"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_land_water_1",
+   "kind": "sfx",
+   "seconds": 0.37,
+   "prompt": "Two feet come down on water over the foot, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "land:water"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_land_water_2",
+   "kind": "sfx",
+   "seconds": 0.4,
+   "prompt": "Two feet come down on water over the foot, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "land:water"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_land_water_3",
+   "kind": "sfx",
+   "seconds": 0.35,
+   "prompt": "Two feet come down on water over the foot, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "land:water"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_land_water_4",
+   "kind": "sfx",
+   "seconds": 0.36,
+   "prompt": "Two feet come down on water over the foot, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "land:water"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_snow_light_1",
+   "kind": "sfx",
+   "seconds": 0.25,
+   "prompt": "A light step on snow, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:snow:light"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_snow_light_2",
+   "kind": "sfx",
+   "seconds": 0.28,
+   "prompt": "A light step on snow, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:snow:light"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_snow_light_3",
+   "kind": "sfx",
+   "seconds": 0.28,
+   "prompt": "A light step on snow, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:snow:light"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_snow_light_4",
+   "kind": "sfx",
+   "seconds": 0.25,
+   "prompt": "A light step on snow, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:snow:light"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_snow_common_1",
+   "kind": "sfx",
+   "seconds": 0.26,
+   "prompt": "A common step on snow, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:snow:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_snow_common_2",
+   "kind": "sfx",
+   "seconds": 0.32,
+   "prompt": "A common step on snow, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:snow:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_snow_common_3",
+   "kind": "sfx",
+   "seconds": 0.27,
+   "prompt": "A common step on snow, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:snow:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_snow_common_4",
+   "kind": "sfx",
+   "seconds": 0.26,
+   "prompt": "A common step on snow, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:snow:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_snow_common_5",
+   "kind": "sfx",
+   "seconds": 0.31,
+   "prompt": "A common step on snow, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:snow:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_snow_heavy_1",
+   "kind": "sfx",
+   "seconds": 0.27,
+   "prompt": "A heavy step on snow, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:snow:heavy"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_snow_heavy_2",
+   "kind": "sfx",
+   "seconds": 0.31,
+   "prompt": "A heavy step on snow, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:snow:heavy"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_snow_heavy_3",
+   "kind": "sfx",
+   "seconds": 0.33,
+   "prompt": "A heavy step on snow, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:snow:heavy"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_snow_heavy_4",
+   "kind": "sfx",
+   "seconds": 0.32,
+   "prompt": "A heavy step on snow, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:snow:heavy"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_run_snow_1",
+   "kind": "sfx",
+   "seconds": 0.2,
+   "prompt": "A running foot on snow, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "run:snow"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_run_snow_2",
+   "kind": "sfx",
+   "seconds": 0.21,
+   "prompt": "A running foot on snow, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "run:snow"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_run_snow_3",
+   "kind": "sfx",
+   "seconds": 0.21,
+   "prompt": "A running foot on snow, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "run:snow"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_run_snow_4",
+   "kind": "sfx",
+   "seconds": 0.21,
+   "prompt": "A running foot on snow, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "run:snow"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_land_snow_1",
+   "kind": "sfx",
+   "seconds": 0.22,
+   "prompt": "Two feet come down on snow, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "land:snow"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_land_snow_2",
+   "kind": "sfx",
+   "seconds": 0.21,
+   "prompt": "Two feet come down on snow, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "land:snow"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_land_snow_3",
+   "kind": "sfx",
+   "seconds": 0.19,
+   "prompt": "Two feet come down on snow, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "land:snow"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_land_snow_4",
+   "kind": "sfx",
+   "seconds": 0.24,
+   "prompt": "Two feet come down on snow, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "land:snow"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_sand_light_1",
+   "kind": "sfx",
+   "seconds": 0.31,
+   "prompt": "A light step on sand, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:sand:light"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_sand_light_2",
+   "kind": "sfx",
+   "seconds": 0.27,
+   "prompt": "A light step on sand, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:sand:light"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_sand_light_3",
+   "kind": "sfx",
+   "seconds": 0.32,
+   "prompt": "A light step on sand, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:sand:light"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_sand_light_4",
+   "kind": "sfx",
+   "seconds": 0.3,
+   "prompt": "A light step on sand, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:sand:light"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_sand_common_1",
+   "kind": "sfx",
+   "seconds": 0.29,
+   "prompt": "A common step on sand, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:sand:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_sand_common_2",
+   "kind": "sfx",
+   "seconds": 0.35,
+   "prompt": "A common step on sand, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:sand:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_sand_common_3",
+   "kind": "sfx",
+   "seconds": 0.29,
+   "prompt": "A common step on sand, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:sand:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_sand_common_4",
+   "kind": "sfx",
+   "seconds": 0.31,
+   "prompt": "A common step on sand, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:sand:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_sand_common_5",
+   "kind": "sfx",
+   "seconds": 0.33,
+   "prompt": "A common step on sand, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:sand:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_sand_heavy_1",
+   "kind": "sfx",
+   "seconds": 0.35,
+   "prompt": "A heavy step on sand, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:sand:heavy"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_sand_heavy_2",
+   "kind": "sfx",
+   "seconds": 0.35,
+   "prompt": "A heavy step on sand, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:sand:heavy"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_sand_heavy_3",
+   "kind": "sfx",
+   "seconds": 0.34,
+   "prompt": "A heavy step on sand, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:sand:heavy"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_sand_heavy_4",
+   "kind": "sfx",
+   "seconds": 0.35,
+   "prompt": "A heavy step on sand, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:sand:heavy"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_run_sand_1",
+   "kind": "sfx",
+   "seconds": 0.26,
+   "prompt": "A running foot on sand, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "run:sand"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_run_sand_2",
+   "kind": "sfx",
+   "seconds": 0.24,
+   "prompt": "A running foot on sand, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "run:sand"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_run_sand_3",
+   "kind": "sfx",
+   "seconds": 0.25,
+   "prompt": "A running foot on sand, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "run:sand"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_run_sand_4",
+   "kind": "sfx",
+   "seconds": 0.26,
+   "prompt": "A running foot on sand, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "run:sand"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_land_sand_1",
+   "kind": "sfx",
+   "seconds": 0.26,
+   "prompt": "Two feet come down on sand, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "land:sand"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_land_sand_2",
+   "kind": "sfx",
+   "seconds": 0.28,
+   "prompt": "Two feet come down on sand, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "land:sand"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_land_sand_3",
+   "kind": "sfx",
+   "seconds": 0.24,
+   "prompt": "Two feet come down on sand, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "land:sand"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_land_sand_4",
+   "kind": "sfx",
+   "seconds": 0.23,
+   "prompt": "Two feet come down on sand, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "land:sand"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_gravel_light_1",
+   "kind": "sfx",
+   "seconds": 0.27,
+   "prompt": "A light step on gravel, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:gravel:light"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_gravel_light_2",
+   "kind": "sfx",
+   "seconds": 0.27,
+   "prompt": "A light step on gravel, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:gravel:light"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_gravel_light_3",
+   "kind": "sfx",
+   "seconds": 0.28,
+   "prompt": "A light step on gravel, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:gravel:light"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_gravel_light_4",
+   "kind": "sfx",
+   "seconds": 0.29,
+   "prompt": "A light step on gravel, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:gravel:light"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_gravel_common_1",
+   "kind": "sfx",
+   "seconds": 0.26,
+   "prompt": "A common step on gravel, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:gravel:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_gravel_common_2",
+   "kind": "sfx",
+   "seconds": 0.28,
+   "prompt": "A common step on gravel, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:gravel:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_gravel_common_3",
+   "kind": "sfx",
+   "seconds": 0.27,
+   "prompt": "A common step on gravel, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:gravel:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_gravel_common_4",
+   "kind": "sfx",
+   "seconds": 0.26,
+   "prompt": "A common step on gravel, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:gravel:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_gravel_common_5",
+   "kind": "sfx",
+   "seconds": 0.29,
+   "prompt": "A common step on gravel, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:gravel:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_gravel_heavy_1",
+   "kind": "sfx",
+   "seconds": 0.3,
+   "prompt": "A heavy step on gravel, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:gravel:heavy"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_gravel_heavy_2",
+   "kind": "sfx",
+   "seconds": 0.27,
+   "prompt": "A heavy step on gravel, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:gravel:heavy"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_gravel_heavy_3",
+   "kind": "sfx",
+   "seconds": 0.29,
+   "prompt": "A heavy step on gravel, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:gravel:heavy"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_gravel_heavy_4",
+   "kind": "sfx",
+   "seconds": 0.31,
+   "prompt": "A heavy step on gravel, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:gravel:heavy"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_run_gravel_1",
+   "kind": "sfx",
+   "seconds": 0.24,
+   "prompt": "A running foot on gravel, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "run:gravel"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_run_gravel_2",
+   "kind": "sfx",
+   "seconds": 0.24,
+   "prompt": "A running foot on gravel, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "run:gravel"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_run_gravel_3",
+   "kind": "sfx",
+   "seconds": 0.23,
+   "prompt": "A running foot on gravel, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "run:gravel"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_run_gravel_4",
+   "kind": "sfx",
+   "seconds": 0.24,
+   "prompt": "A running foot on gravel, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "run:gravel"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_land_gravel_1",
+   "kind": "sfx",
+   "seconds": 0.22,
+   "prompt": "Two feet come down on gravel, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "land:gravel"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_land_gravel_2",
+   "kind": "sfx",
+   "seconds": 0.22,
+   "prompt": "Two feet come down on gravel, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "land:gravel"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_land_gravel_3",
+   "kind": "sfx",
+   "seconds": 0.21,
+   "prompt": "Two feet come down on gravel, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "land:gravel"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_land_gravel_4",
+   "kind": "sfx",
+   "seconds": 0.22,
+   "prompt": "Two feet come down on gravel, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "land:gravel"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_leaves_light_1",
+   "kind": "sfx",
+   "seconds": 0.31,
+   "prompt": "A light step on dry leaves, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:leaves:light"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_leaves_light_2",
+   "kind": "sfx",
+   "seconds": 0.3,
+   "prompt": "A light step on dry leaves, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:leaves:light"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_leaves_light_3",
+   "kind": "sfx",
+   "seconds": 0.32,
+   "prompt": "A light step on dry leaves, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:leaves:light"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_leaves_light_4",
+   "kind": "sfx",
+   "seconds": 0.32,
+   "prompt": "A light step on dry leaves, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:leaves:light"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_leaves_common_1",
+   "kind": "sfx",
+   "seconds": 0.34,
+   "prompt": "A common step on dry leaves, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:leaves:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_leaves_common_2",
+   "kind": "sfx",
+   "seconds": 0.34,
+   "prompt": "A common step on dry leaves, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:leaves:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_leaves_common_3",
+   "kind": "sfx",
+   "seconds": 0.33,
+   "prompt": "A common step on dry leaves, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:leaves:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_leaves_common_4",
+   "kind": "sfx",
+   "seconds": 0.33,
+   "prompt": "A common step on dry leaves, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:leaves:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_leaves_common_5",
+   "kind": "sfx",
+   "seconds": 0.34,
+   "prompt": "A common step on dry leaves, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:leaves:common"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_leaves_heavy_1",
+   "kind": "sfx",
+   "seconds": 0.37,
+   "prompt": "A heavy step on dry leaves, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:leaves:heavy"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_leaves_heavy_2",
+   "kind": "sfx",
+   "seconds": 0.31,
+   "prompt": "A heavy step on dry leaves, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:leaves:heavy"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_leaves_heavy_3",
+   "kind": "sfx",
+   "seconds": 0.35,
+   "prompt": "A heavy step on dry leaves, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:leaves:heavy"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_step_leaves_heavy_4",
+   "kind": "sfx",
+   "seconds": 0.35,
+   "prompt": "A heavy step on dry leaves, heel then toe, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "step:leaves:heavy"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_run_leaves_1",
+   "kind": "sfx",
+   "seconds": 0.3,
+   "prompt": "A running foot on dry leaves, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "run:leaves"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_run_leaves_2",
+   "kind": "sfx",
+   "seconds": 0.3,
+   "prompt": "A running foot on dry leaves, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "run:leaves"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_run_leaves_3",
+   "kind": "sfx",
+   "seconds": 0.29,
+   "prompt": "A running foot on dry leaves, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "run:leaves"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_run_leaves_4",
+   "kind": "sfx",
+   "seconds": 0.29,
+   "prompt": "A running foot on dry leaves, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "run:leaves"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_land_leaves_1",
+   "kind": "sfx",
+   "seconds": 0.29,
+   "prompt": "Two feet come down on dry leaves, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "land:leaves"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_land_leaves_2",
+   "kind": "sfx",
+   "seconds": 0.28,
+   "prompt": "Two feet come down on dry leaves, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "land:leaves"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_land_leaves_3",
+   "kind": "sfx",
+   "seconds": 0.3,
+   "prompt": "Two feet come down on dry leaves, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "land:leaves"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_land_leaves_4",
+   "kind": "sfx",
+   "seconds": 0.28,
+   "prompt": "Two feet come down on dry leaves, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "land:leaves"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_gear_leather_1",
+   "kind": "sfx",
+   "seconds": 0.21,
+   "prompt": "With a step: straps and a jerkin creak, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "gear:leather"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_gear_leather_2",
+   "kind": "sfx",
+   "seconds": 0.23,
+   "prompt": "With a step: straps and a jerkin creak, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "gear:leather"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_gear_leather_3",
+   "kind": "sfx",
+   "seconds": 0.22,
+   "prompt": "With a step: straps and a jerkin creak, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "gear:leather"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_gear_leather_4",
+   "kind": "sfx",
+   "seconds": 0.19,
+   "prompt": "With a step: straps and a jerkin creak, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "gear:leather"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_gear_leather_5",
+   "kind": "sfx",
+   "seconds": 0.17,
+   "prompt": "With a step: straps and a jerkin creak, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "gear:leather"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_gear_mail_1",
+   "kind": "sfx",
+   "seconds": 0.3,
+   "prompt": "With a step: rings of mail, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "gear:mail"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_gear_mail_2",
+   "kind": "sfx",
+   "seconds": 0.29,
+   "prompt": "With a step: rings of mail, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "gear:mail"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_gear_mail_3",
+   "kind": "sfx",
+   "seconds": 0.31,
+   "prompt": "With a step: rings of mail, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "gear:mail"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_gear_mail_4",
+   "kind": "sfx",
+   "seconds": 0.31,
+   "prompt": "With a step: rings of mail, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "gear:mail"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_gear_mail_5",
+   "kind": "sfx",
+   "seconds": 0.31,
+   "prompt": "With a step: rings of mail, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "gear:mail"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_gear_plate_1",
+   "kind": "sfx",
+   "seconds": 0.2,
+   "prompt": "With a step: plates knock together, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "gear:plate"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_gear_plate_2",
+   "kind": "sfx",
+   "seconds": 0.22,
+   "prompt": "With a step: plates knock together, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "gear:plate"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_gear_plate_3",
+   "kind": "sfx",
+   "seconds": 0.21,
+   "prompt": "With a step: plates knock together, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "gear:plate"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_gear_plate_4",
+   "kind": "sfx",
+   "seconds": 0.21,
+   "prompt": "With a step: plates knock together, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "gear:plate"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_gear_plate_5",
+   "kind": "sfx",
+   "seconds": 0.2,
+   "prompt": "With a step: plates knock together, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "gear:plate"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_gear_pack_1",
+   "kind": "sfx",
+   "seconds": 0.2,
+   "prompt": "With a step: a loaded pack shifts, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "gear:pack"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_gear_pack_2",
+   "kind": "sfx",
+   "seconds": 0.2,
+   "prompt": "With a step: a loaded pack shifts, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "gear:pack"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_gear_pack_3",
+   "kind": "sfx",
+   "seconds": 0.2,
+   "prompt": "With a step: a loaded pack shifts, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "gear:pack"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_gear_pack_4",
+   "kind": "sfx",
+   "seconds": 0.2,
+   "prompt": "With a step: a loaded pack shifts, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "gear:pack"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_gear_pack_5",
+   "kind": "sfx",
+   "seconds": 0.2,
+   "prompt": "With a step: a loaded pack shifts, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "gear:pack"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_edge_flesh_1",
+   "kind": "sfx",
+   "seconds": 0.43,
+   "prompt": "edge on flesh, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:edge:flesh"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_edge_flesh_2",
+   "kind": "sfx",
+   "seconds": 0.47,
+   "prompt": "edge on flesh, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:edge:flesh"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_edge_flesh_3",
+   "kind": "sfx",
+   "seconds": 0.43,
+   "prompt": "edge on flesh, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:edge:flesh"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_blunt_flesh_1",
+   "kind": "sfx",
+   "seconds": 0.19,
+   "prompt": "blunt on flesh, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:blunt:flesh"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_blunt_flesh_2",
+   "kind": "sfx",
+   "seconds": 0.19,
+   "prompt": "blunt on flesh, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:blunt:flesh"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_blunt_flesh_3",
+   "kind": "sfx",
+   "seconds": 0.19,
+   "prompt": "blunt on flesh, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:blunt:flesh"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_point_flesh_1",
+   "kind": "sfx",
+   "seconds": 0.17,
+   "prompt": "point on flesh, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:point:flesh"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_point_flesh_2",
+   "kind": "sfx",
+   "seconds": 0.17,
+   "prompt": "point on flesh, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:point:flesh"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_point_flesh_3",
+   "kind": "sfx",
+   "seconds": 0.17,
+   "prompt": "point on flesh, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:point:flesh"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_fist_flesh_1",
+   "kind": "sfx",
+   "seconds": 0.17,
+   "prompt": "fist on flesh, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:fist:flesh"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_fist_flesh_2",
+   "kind": "sfx",
+   "seconds": 0.17,
+   "prompt": "fist on flesh, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:fist:flesh"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_fist_flesh_3",
+   "kind": "sfx",
+   "seconds": 0.17,
+   "prompt": "fist on flesh, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:fist:flesh"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_edge_cloth_1",
+   "kind": "sfx",
+   "seconds": 0.52,
+   "prompt": "edge on cloth, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:edge:cloth"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_edge_cloth_2",
+   "kind": "sfx",
+   "seconds": 0.48,
+   "prompt": "edge on cloth, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:edge:cloth"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_edge_cloth_3",
+   "kind": "sfx",
+   "seconds": 0.46,
+   "prompt": "edge on cloth, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:edge:cloth"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_blunt_cloth_1",
+   "kind": "sfx",
+   "seconds": 0.19,
+   "prompt": "blunt on cloth, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:blunt:cloth"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_blunt_cloth_2",
+   "kind": "sfx",
+   "seconds": 0.2,
+   "prompt": "blunt on cloth, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:blunt:cloth"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_blunt_cloth_3",
+   "kind": "sfx",
+   "seconds": 0.19,
+   "prompt": "blunt on cloth, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:blunt:cloth"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_point_cloth_1",
+   "kind": "sfx",
+   "seconds": 0.16,
+   "prompt": "point on cloth, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:point:cloth"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_point_cloth_2",
+   "kind": "sfx",
+   "seconds": 0.16,
+   "prompt": "point on cloth, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:point:cloth"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_point_cloth_3",
+   "kind": "sfx",
+   "seconds": 0.16,
+   "prompt": "point on cloth, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:point:cloth"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_fist_cloth_1",
+   "kind": "sfx",
+   "seconds": 0.16,
+   "prompt": "fist on cloth, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:fist:cloth"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_fist_cloth_2",
+   "kind": "sfx",
+   "seconds": 0.16,
+   "prompt": "fist on cloth, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:fist:cloth"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_fist_cloth_3",
+   "kind": "sfx",
+   "seconds": 0.16,
+   "prompt": "fist on cloth, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:fist:cloth"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_edge_leather_1",
+   "kind": "sfx",
+   "seconds": 0.48,
+   "prompt": "edge on leather, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:edge:leather"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_edge_leather_2",
+   "kind": "sfx",
+   "seconds": 0.46,
+   "prompt": "edge on leather, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:edge:leather"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_edge_leather_3",
+   "kind": "sfx",
+   "seconds": 0.44,
+   "prompt": "edge on leather, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:edge:leather"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_blunt_leather_1",
+   "kind": "sfx",
+   "seconds": 0.19,
+   "prompt": "blunt on leather, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:blunt:leather"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_blunt_leather_2",
+   "kind": "sfx",
+   "seconds": 0.19,
+   "prompt": "blunt on leather, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:blunt:leather"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_blunt_leather_3",
+   "kind": "sfx",
+   "seconds": 0.2,
+   "prompt": "blunt on leather, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:blunt:leather"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_point_leather_1",
+   "kind": "sfx",
+   "seconds": 0.13,
+   "prompt": "point on leather, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:point:leather"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_point_leather_2",
+   "kind": "sfx",
+   "seconds": 0.14,
+   "prompt": "point on leather, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:point:leather"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_point_leather_3",
+   "kind": "sfx",
+   "seconds": 0.14,
+   "prompt": "point on leather, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:point:leather"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_fist_leather_1",
+   "kind": "sfx",
+   "seconds": 0.14,
+   "prompt": "fist on leather, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:fist:leather"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_fist_leather_2",
+   "kind": "sfx",
+   "seconds": 0.14,
+   "prompt": "fist on leather, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:fist:leather"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_fist_leather_3",
+   "kind": "sfx",
+   "seconds": 0.14,
+   "prompt": "fist on leather, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:fist:leather"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_edge_mail_1",
+   "kind": "sfx",
+   "seconds": 0.64,
+   "prompt": "edge on mail, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:edge:mail"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_edge_mail_2",
+   "kind": "sfx",
+   "seconds": 0.65,
+   "prompt": "edge on mail, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:edge:mail"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_edge_mail_3",
+   "kind": "sfx",
+   "seconds": 0.66,
+   "prompt": "edge on mail, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:edge:mail"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_blunt_mail_1",
+   "kind": "sfx",
+   "seconds": 0.24,
+   "prompt": "blunt on mail, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:blunt:mail"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_blunt_mail_2",
+   "kind": "sfx",
+   "seconds": 0.26,
+   "prompt": "blunt on mail, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:blunt:mail"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_blunt_mail_3",
+   "kind": "sfx",
+   "seconds": 0.26,
+   "prompt": "blunt on mail, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:blunt:mail"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_point_mail_1",
+   "kind": "sfx",
+   "seconds": 0.27,
+   "prompt": "point on mail, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:point:mail"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_point_mail_2",
+   "kind": "sfx",
+   "seconds": 0.27,
+   "prompt": "point on mail, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:point:mail"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_point_mail_3",
+   "kind": "sfx",
+   "seconds": 0.26,
+   "prompt": "point on mail, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:point:mail"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_fist_mail_1",
+   "kind": "sfx",
+   "seconds": 0.27,
+   "prompt": "fist on mail, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:fist:mail"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_fist_mail_2",
+   "kind": "sfx",
+   "seconds": 0.28,
+   "prompt": "fist on mail, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:fist:mail"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_fist_mail_3",
+   "kind": "sfx",
+   "seconds": 0.23,
+   "prompt": "fist on mail, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:fist:mail"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_edge_plate_1",
+   "kind": "sfx",
+   "seconds": 0.71,
+   "prompt": "edge on plate, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:edge:plate"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_edge_plate_2",
+   "kind": "sfx",
+   "seconds": 0.71,
+   "prompt": "edge on plate, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:edge:plate"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_edge_plate_3",
+   "kind": "sfx",
+   "seconds": 0.71,
+   "prompt": "edge on plate, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:edge:plate"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_blunt_plate_1",
+   "kind": "sfx",
+   "seconds": 0.61,
+   "prompt": "blunt on plate, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:blunt:plate"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_blunt_plate_2",
+   "kind": "sfx",
+   "seconds": 0.6,
+   "prompt": "blunt on plate, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:blunt:plate"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_blunt_plate_3",
+   "kind": "sfx",
+   "seconds": 0.63,
+   "prompt": "blunt on plate, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:blunt:plate"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_point_plate_1",
+   "kind": "sfx",
+   "seconds": 0.64,
+   "prompt": "point on plate, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:point:plate"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_point_plate_2",
+   "kind": "sfx",
+   "seconds": 0.67,
+   "prompt": "point on plate, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:point:plate"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_point_plate_3",
+   "kind": "sfx",
+   "seconds": 0.57,
+   "prompt": "point on plate, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:point:plate"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_fist_plate_1",
+   "kind": "sfx",
+   "seconds": 0.64,
+   "prompt": "fist on plate, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:fist:plate"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_fist_plate_2",
+   "kind": "sfx",
+   "seconds": 0.66,
+   "prompt": "fist on plate, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:fist:plate"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_fist_plate_3",
+   "kind": "sfx",
+   "seconds": 0.62,
+   "prompt": "fist on plate, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:fist:plate"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_edge_wood_1",
+   "kind": "sfx",
+   "seconds": 0.43,
+   "prompt": "edge on wood, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:edge:wood"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_edge_wood_2",
+   "kind": "sfx",
+   "seconds": 0.42,
+   "prompt": "edge on wood, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:edge:wood"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_edge_wood_3",
+   "kind": "sfx",
+   "seconds": 0.46,
+   "prompt": "edge on wood, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:edge:wood"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_blunt_wood_1",
+   "kind": "sfx",
+   "seconds": 0.2,
+   "prompt": "blunt on wood, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:blunt:wood"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_blunt_wood_2",
+   "kind": "sfx",
+   "seconds": 0.2,
+   "prompt": "blunt on wood, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:blunt:wood"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_blunt_wood_3",
+   "kind": "sfx",
+   "seconds": 0.2,
+   "prompt": "blunt on wood, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:blunt:wood"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_point_wood_1",
+   "kind": "sfx",
+   "seconds": 0.18,
+   "prompt": "point on wood, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:point:wood"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_point_wood_2",
+   "kind": "sfx",
+   "seconds": 0.18,
+   "prompt": "point on wood, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:point:wood"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_point_wood_3",
+   "kind": "sfx",
+   "seconds": 0.18,
+   "prompt": "point on wood, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:point:wood"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_fist_wood_1",
+   "kind": "sfx",
+   "seconds": 0.19,
+   "prompt": "fist on wood, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:fist:wood"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_fist_wood_2",
+   "kind": "sfx",
+   "seconds": 0.2,
+   "prompt": "fist on wood, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:fist:wood"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_fist_wood_3",
+   "kind": "sfx",
+   "seconds": 0.19,
+   "prompt": "fist on wood, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:fist:wood"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_edge_shield_1",
+   "kind": "sfx",
+   "seconds": 0.65,
+   "prompt": "edge on shield, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:edge:shield"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_edge_shield_2",
+   "kind": "sfx",
+   "seconds": 0.65,
+   "prompt": "edge on shield, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:edge:shield"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_edge_shield_3",
+   "kind": "sfx",
+   "seconds": 0.67,
+   "prompt": "edge on shield, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:edge:shield"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_blunt_shield_1",
+   "kind": "sfx",
+   "seconds": 0.4,
+   "prompt": "blunt on shield, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:blunt:shield"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_blunt_shield_2",
+   "kind": "sfx",
+   "seconds": 0.42,
+   "prompt": "blunt on shield, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:blunt:shield"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_blunt_shield_3",
+   "kind": "sfx",
+   "seconds": 0.41,
+   "prompt": "blunt on shield, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:blunt:shield"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_point_shield_1",
+   "kind": "sfx",
+   "seconds": 0.44,
+   "prompt": "point on shield, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:point:shield"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_point_shield_2",
+   "kind": "sfx",
+   "seconds": 0.44,
+   "prompt": "point on shield, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:point:shield"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_point_shield_3",
+   "kind": "sfx",
+   "seconds": 0.43,
+   "prompt": "point on shield, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:point:shield"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_fist_shield_1",
+   "kind": "sfx",
+   "seconds": 0.45,
+   "prompt": "fist on shield, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:fist:shield"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_fist_shield_2",
+   "kind": "sfx",
+   "seconds": 0.46,
+   "prompt": "fist on shield, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:fist:shield"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_fist_shield_3",
+   "kind": "sfx",
+   "seconds": 0.45,
+   "prompt": "fist on shield, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:fist:shield"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_edge_stone_1",
+   "kind": "sfx",
+   "seconds": 0.68,
+   "prompt": "edge on stone, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:edge:stone"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_edge_stone_2",
+   "kind": "sfx",
+   "seconds": 0.66,
+   "prompt": "edge on stone, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:edge:stone"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_edge_stone_3",
+   "kind": "sfx",
+   "seconds": 0.65,
+   "prompt": "edge on stone, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:edge:stone"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_blunt_stone_1",
+   "kind": "sfx",
+   "seconds": 0.34,
+   "prompt": "blunt on stone, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:blunt:stone"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_blunt_stone_2",
+   "kind": "sfx",
+   "seconds": 0.31,
+   "prompt": "blunt on stone, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:blunt:stone"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_blunt_stone_3",
+   "kind": "sfx",
+   "seconds": 0.22,
+   "prompt": "blunt on stone, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:blunt:stone"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_point_stone_1",
+   "kind": "sfx",
+   "seconds": 0.39,
+   "prompt": "point on stone, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:point:stone"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_point_stone_2",
+   "kind": "sfx",
+   "seconds": 0.41,
+   "prompt": "point on stone, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:point:stone"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_point_stone_3",
+   "kind": "sfx",
+   "seconds": 0.39,
+   "prompt": "point on stone, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:point:stone"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_fist_stone_1",
+   "kind": "sfx",
+   "seconds": 0.4,
+   "prompt": "fist on stone, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:fist:stone"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_fist_stone_2",
+   "kind": "sfx",
+   "seconds": 0.38,
+   "prompt": "fist on stone, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:fist:stone"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_fist_stone_3",
+   "kind": "sfx",
+   "seconds": 0.4,
+   "prompt": "fist on stone, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:fist:stone"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_edge_earth_1",
+   "kind": "sfx",
+   "seconds": 0.47,
+   "prompt": "edge on earth, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:edge:earth"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_edge_earth_2",
+   "kind": "sfx",
+   "seconds": 0.46,
+   "prompt": "edge on earth, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:edge:earth"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_edge_earth_3",
+   "kind": "sfx",
+   "seconds": 0.49,
+   "prompt": "edge on earth, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:edge:earth"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_blunt_earth_1",
+   "kind": "sfx",
+   "seconds": 0.43,
+   "prompt": "blunt on earth, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:blunt:earth"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_blunt_earth_2",
+   "kind": "sfx",
+   "seconds": 0.38,
+   "prompt": "blunt on earth, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:blunt:earth"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_blunt_earth_3",
+   "kind": "sfx",
+   "seconds": 0.42,
+   "prompt": "blunt on earth, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:blunt:earth"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_point_earth_1",
+   "kind": "sfx",
+   "seconds": 0.42,
+   "prompt": "point on earth, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:point:earth"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_point_earth_2",
+   "kind": "sfx",
+   "seconds": 0.41,
+   "prompt": "point on earth, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:point:earth"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_point_earth_3",
+   "kind": "sfx",
+   "seconds": 0.36,
+   "prompt": "point on earth, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:point:earth"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_fist_earth_1",
+   "kind": "sfx",
+   "seconds": 0.35,
+   "prompt": "fist on earth, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:fist:earth"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_fist_earth_2",
+   "kind": "sfx",
+   "seconds": 0.4,
+   "prompt": "fist on earth, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:fist:earth"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_fist_earth_3",
+   "kind": "sfx",
+   "seconds": 0.41,
+   "prompt": "fist on earth, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:fist:earth"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_edge_bone_1",
+   "kind": "sfx",
+   "seconds": 0.64,
+   "prompt": "edge on bone, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:edge:bone"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_edge_bone_2",
+   "kind": "sfx",
+   "seconds": 0.64,
+   "prompt": "edge on bone, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:edge:bone"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_edge_bone_3",
+   "kind": "sfx",
+   "seconds": 0.63,
+   "prompt": "edge on bone, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:edge:bone"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_blunt_bone_1",
+   "kind": "sfx",
+   "seconds": 0.2,
+   "prompt": "blunt on bone, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:blunt:bone"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_blunt_bone_2",
+   "kind": "sfx",
+   "seconds": 0.24,
+   "prompt": "blunt on bone, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:blunt:bone"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_blunt_bone_3",
+   "kind": "sfx",
+   "seconds": 0.2,
+   "prompt": "blunt on bone, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:blunt:bone"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_point_bone_1",
+   "kind": "sfx",
+   "seconds": 0.17,
+   "prompt": "point on bone, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:point:bone"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_point_bone_2",
+   "kind": "sfx",
+   "seconds": 0.23,
+   "prompt": "point on bone, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:point:bone"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_point_bone_3",
+   "kind": "sfx",
+   "seconds": 0.23,
+   "prompt": "point on bone, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:point:bone"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_fist_bone_1",
+   "kind": "sfx",
+   "seconds": 0.14,
+   "prompt": "fist on bone, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:fist:bone"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_fist_bone_2",
+   "kind": "sfx",
+   "seconds": 0.15,
+   "prompt": "fist on bone, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:fist:bone"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_hit_fist_bone_3",
+   "kind": "sfx",
+   "seconds": 0.22,
+   "prompt": "fist on bone, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "hit:fist:bone"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_arrow_flesh_1",
+   "kind": "sfx",
+   "seconds": 0.23,
+   "prompt": "An arrow strikes flesh, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "arrow:flesh"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_arrow_flesh_2",
+   "kind": "sfx",
+   "seconds": 0.23,
+   "prompt": "An arrow strikes flesh, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "arrow:flesh"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_arrow_flesh_3",
+   "kind": "sfx",
+   "seconds": 0.24,
+   "prompt": "An arrow strikes flesh, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "arrow:flesh"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_arrow_flesh_4",
+   "kind": "sfx",
+   "seconds": 0.25,
+   "prompt": "An arrow strikes flesh, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "arrow:flesh"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_arrow_wood_1",
+   "kind": "sfx",
+   "seconds": 0.42,
+   "prompt": "An arrow strikes wood, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "arrow:wood"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_arrow_wood_2",
+   "kind": "sfx",
+   "seconds": 0.44,
+   "prompt": "An arrow strikes wood, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "arrow:wood"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_arrow_wood_3",
+   "kind": "sfx",
+   "seconds": 0.44,
+   "prompt": "An arrow strikes wood, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "arrow:wood"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_arrow_wood_4",
+   "kind": "sfx",
+   "seconds": 0.44,
+   "prompt": "An arrow strikes wood, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "arrow:wood"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_arrow_shield_1",
+   "kind": "sfx",
+   "seconds": 0.44,
+   "prompt": "An arrow strikes shield, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "arrow:shield"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_arrow_shield_2",
+   "kind": "sfx",
+   "seconds": 0.42,
+   "prompt": "An arrow strikes shield, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "arrow:shield"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_arrow_shield_3",
+   "kind": "sfx",
+   "seconds": 0.44,
+   "prompt": "An arrow strikes shield, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "arrow:shield"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_arrow_shield_4",
+   "kind": "sfx",
+   "seconds": 0.44,
+   "prompt": "An arrow strikes shield, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "arrow:shield"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_arrow_earth_1",
+   "kind": "sfx",
+   "seconds": 0.35,
+   "prompt": "An arrow strikes earth, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "arrow:earth"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_arrow_earth_2",
+   "kind": "sfx",
+   "seconds": 0.44,
+   "prompt": "An arrow strikes earth, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "arrow:earth"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_arrow_earth_3",
+   "kind": "sfx",
+   "seconds": 0.34,
+   "prompt": "An arrow strikes earth, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "arrow:earth"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_arrow_earth_4",
+   "kind": "sfx",
+   "seconds": 0.42,
+   "prompt": "An arrow strikes earth, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "arrow:earth"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_arrow_stone_1",
+   "kind": "sfx",
+   "seconds": 0.38,
+   "prompt": "An arrow strikes stone, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "arrow:stone"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_arrow_stone_2",
+   "kind": "sfx",
+   "seconds": 0.38,
+   "prompt": "An arrow strikes stone, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "arrow:stone"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_arrow_stone_3",
+   "kind": "sfx",
+   "seconds": 0.38,
+   "prompt": "An arrow strikes stone, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "arrow:stone"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_arrow_stone_4",
+   "kind": "sfx",
+   "seconds": 0.4,
+   "prompt": "An arrow strikes stone, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [
+    "arrow:stone"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_weight_1",
+   "kind": "sfx",
+   "seconds": 0.29,
+   "prompt": "The weight behind a hard blow, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_weight_2",
+   "kind": "sfx",
+   "seconds": 0.29,
+   "prompt": "The weight behind a hard blow, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_weight_3",
+   "kind": "sfx",
+   "seconds": 0.3,
+   "prompt": "The weight behind a hard blow, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_weight_4",
+   "kind": "sfx",
+   "seconds": 0.3,
+   "prompt": "The weight behind a hard blow, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_fall_1",
+   "kind": "sfx",
+   "seconds": 0.76,
+   "prompt": "A body goes down, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_fall_2",
+   "kind": "sfx",
+   "seconds": 0.7,
+   "prompt": "A body goes down, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_fall_3",
+   "kind": "sfx",
+   "seconds": 0.77,
+   "prompt": "A body goes down, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_fall_4",
+   "kind": "sfx",
+   "seconds": 0.74,
+   "prompt": "A body goes down, close, no music",
+   "category": "combat",
+   "priority": 2,
+   "covers": [],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_door_open_1",
+   "kind": "sfx",
+   "seconds": 0.96,
+   "prompt": "A door: open, close, no music",
+   "category": "door",
+   "priority": 2,
+   "covers": [
+    "door:open"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_door_open_2",
+   "kind": "sfx",
+   "seconds": 1.19,
+   "prompt": "A door: open, close, no music",
+   "category": "door",
+   "priority": 2,
+   "covers": [
+    "door:open"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_door_open_3",
+   "kind": "sfx",
+   "seconds": 0.82,
+   "prompt": "A door: open, close, no music",
+   "category": "door",
+   "priority": 2,
+   "covers": [
+    "door:open"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_door_open_4",
+   "kind": "sfx",
+   "seconds": 1.14,
+   "prompt": "A door: open, close, no music",
+   "category": "door",
+   "priority": 2,
+   "covers": [
+    "door:open"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_door_shut_1",
+   "kind": "sfx",
+   "seconds": 0.69,
+   "prompt": "A door: shut, close, no music",
+   "category": "door",
+   "priority": 2,
+   "covers": [
+    "door:shut"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_door_shut_2",
+   "kind": "sfx",
+   "seconds": 0.66,
+   "prompt": "A door: shut, close, no music",
+   "category": "door",
+   "priority": 2,
+   "covers": [
+    "door:shut"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_door_shut_3",
+   "kind": "sfx",
+   "seconds": 0.78,
+   "prompt": "A door: shut, close, no music",
+   "category": "door",
+   "priority": 2,
+   "covers": [
+    "door:shut"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_door_shut_4",
+   "kind": "sfx",
+   "seconds": 0.68,
+   "prompt": "A door: shut, close, no music",
+   "category": "door",
+   "priority": 2,
+   "covers": [
+    "door:shut"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_door_locked_1",
+   "kind": "sfx",
+   "seconds": 0.47,
+   "prompt": "A door: locked, close, no music",
+   "category": "door",
+   "priority": 2,
+   "covers": [
+    "door:locked"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_door_locked_2",
+   "kind": "sfx",
+   "seconds": 0.42,
+   "prompt": "A door: locked, close, no music",
+   "category": "door",
+   "priority": 2,
+   "covers": [
+    "door:locked"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_door_locked_3",
+   "kind": "sfx",
+   "seconds": 0.53,
+   "prompt": "A door: locked, close, no music",
+   "category": "door",
+   "priority": 2,
+   "covers": [
+    "door:locked"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_door_gate_open_1",
+   "kind": "sfx",
+   "seconds": 3.34,
+   "prompt": "A door: gate open, close, no music",
+   "category": "door",
+   "priority": 2,
+   "covers": [
+    "door:gate_open"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_door_gate_open_2",
+   "kind": "sfx",
+   "seconds": 3.34,
+   "prompt": "A door: gate open, close, no music",
+   "category": "door",
+   "priority": 2,
+   "covers": [
+    "door:gate_open"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_door_gate_shut_1",
+   "kind": "sfx",
+   "seconds": 2.35,
+   "prompt": "A door: gate shut, close, no music",
+   "category": "door",
+   "priority": 2,
+   "covers": [
+    "door:gate_shut"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_door_gate_shut_2",
+   "kind": "sfx",
+   "seconds": 2.29,
+   "prompt": "A door: gate shut, close, no music",
+   "category": "door",
+   "priority": 2,
+   "covers": [
+    "door:gate_shut"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_door_hatch_open_1",
+   "kind": "sfx",
+   "seconds": 1.36,
+   "prompt": "A door: hatch open, close, no music",
+   "category": "door",
+   "priority": 2,
+   "covers": [
+    "door:hatch_open"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_door_hatch_open_2",
+   "kind": "sfx",
+   "seconds": 1.36,
+   "prompt": "A door: hatch open, close, no music",
+   "category": "door",
+   "priority": 2,
+   "covers": [
+    "door:hatch_open"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_door_hatch_open_3",
+   "kind": "sfx",
+   "seconds": 1.36,
+   "prompt": "A door: hatch open, close, no music",
+   "category": "door",
+   "priority": 2,
+   "covers": [
+    "door:hatch_open"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_door_hatch_shut_1",
+   "kind": "sfx",
+   "seconds": 1.06,
+   "prompt": "A door: hatch shut, close, no music",
+   "category": "door",
+   "priority": 2,
+   "covers": [
+    "door:hatch_shut"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_door_hatch_shut_2",
+   "kind": "sfx",
+   "seconds": 1.03,
+   "prompt": "A door: hatch shut, close, no music",
+   "category": "door",
+   "priority": 2,
+   "covers": [
+    "door:hatch_shut"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_door_hatch_shut_3",
+   "kind": "sfx",
+   "seconds": 1.04,
+   "prompt": "A door: hatch shut, close, no music",
+   "category": "door",
+   "priority": 2,
+   "covers": [
+    "door:hatch_shut"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_door_grate_1",
+   "kind": "sfx",
+   "seconds": 1.73,
+   "prompt": "A door: grate, close, no music",
+   "category": "door",
+   "priority": 2,
+   "covers": [
+    "door:grate"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_door_grate_2",
+   "kind": "sfx",
+   "seconds": 1.73,
+   "prompt": "A door: grate, close, no music",
+   "category": "door",
+   "priority": 2,
+   "covers": [
+    "door:grate"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_door_grate_3",
+   "kind": "sfx",
+   "seconds": 1.73,
+   "prompt": "A door: grate, close, no music",
+   "category": "door",
+   "priority": 2,
+   "covers": [
+    "door:grate"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_door_flap_1",
+   "kind": "sfx",
+   "seconds": 0.43,
+   "prompt": "A door: flap, close, no music",
+   "category": "door",
+   "priority": 2,
+   "covers": [
+    "door:flap"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_door_flap_2",
+   "kind": "sfx",
+   "seconds": 0.43,
+   "prompt": "A door: flap, close, no music",
+   "category": "door",
+   "priority": 2,
+   "covers": [
+    "door:flap"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_door_flap_3",
+   "kind": "sfx",
+   "seconds": 0.43,
+   "prompt": "A door: flap, close, no music",
+   "category": "door",
+   "priority": 2,
+   "covers": [
+    "door:flap"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_door_knock_1",
+   "kind": "sfx",
+   "seconds": 0.58,
+   "prompt": "A door: knock, close, no music",
+   "category": "door",
+   "priority": 2,
+   "covers": [
+    "door:knock"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_door_knock_2",
+   "kind": "sfx",
+   "seconds": 0.6,
+   "prompt": "A door: knock, close, no music",
+   "category": "door",
+   "priority": 2,
+   "covers": [
+    "door:knock"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_door_knock_3",
+   "kind": "sfx",
+   "seconds": 0.6,
+   "prompt": "A door: knock, close, no music",
+   "category": "door",
+   "priority": 2,
+   "covers": [
+    "door:knock"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_anvil_1",
+   "kind": "sfx",
+   "seconds": 1.51,
+   "prompt": "Hands at work: anvil, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:anvil"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_anvil_2",
+   "kind": "sfx",
+   "seconds": 1.51,
+   "prompt": "Hands at work: anvil, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:anvil"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_anvil_3",
+   "kind": "sfx",
+   "seconds": 1.51,
+   "prompt": "Hands at work: anvil, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:anvil"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_anvil_4",
+   "kind": "sfx",
+   "seconds": 1.51,
+   "prompt": "Hands at work: anvil, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:anvil"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_anvil_5",
+   "kind": "sfx",
+   "seconds": 1.51,
+   "prompt": "Hands at work: anvil, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:anvil"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_anvil_6",
+   "kind": "sfx",
+   "seconds": 1.51,
+   "prompt": "Hands at work: anvil, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:anvil"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_quench_1",
+   "kind": "sfx",
+   "seconds": 1.51,
+   "prompt": "Hands at work: quench, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:quench"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_quench_2",
+   "kind": "sfx",
+   "seconds": 1.51,
+   "prompt": "Hands at work: quench, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:quench"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_stoke_1",
+   "kind": "sfx",
+   "seconds": 0.7,
+   "prompt": "Hands at work: stoke, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:stoke"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_stoke_2",
+   "kind": "sfx",
+   "seconds": 0.69,
+   "prompt": "Hands at work: stoke, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:stoke"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_stoke_3",
+   "kind": "sfx",
+   "seconds": 0.7,
+   "prompt": "Hands at work: stoke, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:stoke"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_sweep_1",
+   "kind": "sfx",
+   "seconds": 0.54,
+   "prompt": "Hands at work: sweep, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:sweep"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_sweep_2",
+   "kind": "sfx",
+   "seconds": 0.61,
+   "prompt": "Hands at work: sweep, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:sweep"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_sweep_3",
+   "kind": "sfx",
+   "seconds": 0.62,
+   "prompt": "Hands at work: sweep, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:sweep"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_sweep_4",
+   "kind": "sfx",
+   "seconds": 0.56,
+   "prompt": "Hands at work: sweep, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:sweep"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_sweep_5",
+   "kind": "sfx",
+   "seconds": 0.54,
+   "prompt": "Hands at work: sweep, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:sweep"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_hoe_1",
+   "kind": "sfx",
+   "seconds": 0.31,
+   "prompt": "Hands at work: hoe, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:hoe"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_hoe_2",
+   "kind": "sfx",
+   "seconds": 0.3,
+   "prompt": "Hands at work: hoe, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:hoe"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_hoe_3",
+   "kind": "sfx",
+   "seconds": 0.29,
+   "prompt": "Hands at work: hoe, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:hoe"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_hoe_4",
+   "kind": "sfx",
+   "seconds": 0.31,
+   "prompt": "Hands at work: hoe, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:hoe"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_hoe_5",
+   "kind": "sfx",
+   "seconds": 0.27,
+   "prompt": "Hands at work: hoe, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:hoe"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_spade_1",
+   "kind": "sfx",
+   "seconds": 1.06,
+   "prompt": "Hands at work: spade, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:spade"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_spade_2",
+   "kind": "sfx",
+   "seconds": 1.06,
+   "prompt": "Hands at work: spade, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:spade"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_spade_3",
+   "kind": "sfx",
+   "seconds": 0.99,
+   "prompt": "Hands at work: spade, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:spade"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_spade_4",
+   "kind": "sfx",
+   "seconds": 1.05,
+   "prompt": "Hands at work: spade, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:spade"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_scythe_1",
+   "kind": "sfx",
+   "seconds": 0.68,
+   "prompt": "Hands at work: scythe, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:scythe"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_scythe_2",
+   "kind": "sfx",
+   "seconds": 0.68,
+   "prompt": "Hands at work: scythe, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:scythe"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_scythe_3",
+   "kind": "sfx",
+   "seconds": 0.68,
+   "prompt": "Hands at work: scythe, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:scythe"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_scythe_4",
+   "kind": "sfx",
+   "seconds": 0.69,
+   "prompt": "Hands at work: scythe, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:scythe"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_pell_1",
+   "kind": "sfx",
+   "seconds": 0.47,
+   "prompt": "Hands at work: pell, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:pell"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_pell_2",
+   "kind": "sfx",
+   "seconds": 0.42,
+   "prompt": "Hands at work: pell, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:pell"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_pell_3",
+   "kind": "sfx",
+   "seconds": 0.45,
+   "prompt": "Hands at work: pell, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:pell"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_pell_4",
+   "kind": "sfx",
+   "seconds": 0.43,
+   "prompt": "Hands at work: pell, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:pell"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_pack_1",
+   "kind": "sfx",
+   "seconds": 0.35,
+   "prompt": "Hands at work: pack, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:pack"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_pack_2",
+   "kind": "sfx",
+   "seconds": 0.35,
+   "prompt": "Hands at work: pack, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:pack"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_pack_3",
+   "kind": "sfx",
+   "seconds": 0.35,
+   "prompt": "Hands at work: pack, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:pack"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_pack_4",
+   "kind": "sfx",
+   "seconds": 0.36,
+   "prompt": "Hands at work: pack, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:pack"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_saw_1",
+   "kind": "sfx",
+   "seconds": 0.5,
+   "prompt": "Hands at work: saw, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:saw"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_saw_2",
+   "kind": "sfx",
+   "seconds": 0.5,
+   "prompt": "Hands at work: saw, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:saw"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_saw_3",
+   "kind": "sfx",
+   "seconds": 0.49,
+   "prompt": "Hands at work: saw, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:saw"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_saw_4",
+   "kind": "sfx",
+   "seconds": 0.52,
+   "prompt": "Hands at work: saw, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:saw"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_saw_5",
+   "kind": "sfx",
+   "seconds": 0.49,
+   "prompt": "Hands at work: saw, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:saw"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_saw_6",
+   "kind": "sfx",
+   "seconds": 0.49,
+   "prompt": "Hands at work: saw, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:saw"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_axe_1",
+   "kind": "sfx",
+   "seconds": 0.45,
+   "prompt": "Hands at work: axe, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:axe"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_axe_2",
+   "kind": "sfx",
+   "seconds": 0.49,
+   "prompt": "Hands at work: axe, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:axe"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_axe_3",
+   "kind": "sfx",
+   "seconds": 0.5,
+   "prompt": "Hands at work: axe, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:axe"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_axe_4",
+   "kind": "sfx",
+   "seconds": 0.5,
+   "prompt": "Hands at work: axe, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:axe"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_axe_5",
+   "kind": "sfx",
+   "seconds": 0.49,
+   "prompt": "Hands at work: axe, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:axe"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_mortar_1",
+   "kind": "sfx",
+   "seconds": 0.47,
+   "prompt": "Hands at work: mortar, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:mortar"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_mortar_2",
+   "kind": "sfx",
+   "seconds": 0.48,
+   "prompt": "Hands at work: mortar, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:mortar"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_mortar_3",
+   "kind": "sfx",
+   "seconds": 0.48,
+   "prompt": "Hands at work: mortar, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:mortar"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_mortar_4",
+   "kind": "sfx",
+   "seconds": 0.48,
+   "prompt": "Hands at work: mortar, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:mortar"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_mortar_5",
+   "kind": "sfx",
+   "seconds": 0.48,
+   "prompt": "Hands at work: mortar, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:mortar"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_loom_1",
+   "kind": "sfx",
+   "seconds": 0.77,
+   "prompt": "Hands at work: loom, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:loom"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_loom_2",
+   "kind": "sfx",
+   "seconds": 0.78,
+   "prompt": "Hands at work: loom, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:loom"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_loom_3",
+   "kind": "sfx",
+   "seconds": 0.78,
+   "prompt": "Hands at work: loom, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:loom"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_loom_4",
+   "kind": "sfx",
+   "seconds": 0.77,
+   "prompt": "Hands at work: loom, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:loom"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_well_1",
+   "kind": "sfx",
+   "seconds": 1.14,
+   "prompt": "Hands at work: well, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:well"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_well_2",
+   "kind": "sfx",
+   "seconds": 1.13,
+   "prompt": "Hands at work: well, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:well"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_well_3",
+   "kind": "sfx",
+   "seconds": 1.14,
+   "prompt": "Hands at work: well, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:well"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_pour_1",
+   "kind": "sfx",
+   "seconds": 1.18,
+   "prompt": "Hands at work: pour, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:pour"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_pour_2",
+   "kind": "sfx",
+   "seconds": 1.07,
+   "prompt": "Hands at work: pour, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:pour"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_plane_1",
+   "kind": "sfx",
+   "seconds": 0.65,
+   "prompt": "Hands at work: plane, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:plane"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_plane_2",
+   "kind": "sfx",
+   "seconds": 0.62,
+   "prompt": "Hands at work: plane, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:plane"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_plane_3",
+   "kind": "sfx",
+   "seconds": 0.66,
+   "prompt": "Hands at work: plane, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:plane"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_plane_4",
+   "kind": "sfx",
+   "seconds": 0.72,
+   "prompt": "Hands at work: plane, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:plane"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_plane_5",
+   "kind": "sfx",
+   "seconds": 0.71,
+   "prompt": "Hands at work: plane, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:plane"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_quern_1",
+   "kind": "sfx",
+   "seconds": 1.31,
+   "prompt": "Hands at work: quern, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:quern"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_quern_2",
+   "kind": "sfx",
+   "seconds": 1.31,
+   "prompt": "Hands at work: quern, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:quern"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_quern_3",
+   "kind": "sfx",
+   "seconds": 1.31,
+   "prompt": "Hands at work: quern, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:quern"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_quern_4",
+   "kind": "sfx",
+   "seconds": 1.31,
+   "prompt": "Hands at work: quern, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:quern"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_quill_1",
+   "kind": "sfx",
+   "seconds": 0.5,
+   "prompt": "Hands at work: quill, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:quill"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_quill_2",
+   "kind": "sfx",
+   "seconds": 0.5,
+   "prompt": "Hands at work: quill, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:quill"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_quill_3",
+   "kind": "sfx",
+   "seconds": 0.45,
+   "prompt": "Hands at work: quill, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:quill"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_quill_4",
+   "kind": "sfx",
+   "seconds": 0.44,
+   "prompt": "Hands at work: quill, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:quill"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_mug_1",
+   "kind": "sfx",
+   "seconds": 0.17,
+   "prompt": "Hands at work: mug, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:mug"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_mug_2",
+   "kind": "sfx",
+   "seconds": 0.17,
+   "prompt": "Hands at work: mug, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:mug"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_mug_3",
+   "kind": "sfx",
+   "seconds": 0.16,
+   "prompt": "Hands at work: mug, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:mug"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_mug_4",
+   "kind": "sfx",
+   "seconds": 0.15,
+   "prompt": "Hands at work: mug, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:mug"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_mug_5",
+   "kind": "sfx",
+   "seconds": 0.17,
+   "prompt": "Hands at work: mug, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:mug"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_sew_1",
+   "kind": "sfx",
+   "seconds": 0.41,
+   "prompt": "Hands at work: sew, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:sew"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_sew_2",
+   "kind": "sfx",
+   "seconds": 0.41,
+   "prompt": "Hands at work: sew, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:sew"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_tool_sew_3",
+   "kind": "sfx",
+   "seconds": 0.41,
+   "prompt": "Hands at work: sew, one stroke, close, no music",
+   "category": "tool",
+   "priority": 2,
+   "covers": [
+    "tool:sew"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_babble_1",
+   "kind": "sfx",
+   "seconds": 0.71,
+   "prompt": "Someone speaks a few syllables without words, a throat of their own, close, no music",
+   "category": "crowd",
+   "priority": 2,
+   "covers": [
+    "crowd:voice"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_babble_2",
+   "kind": "sfx",
+   "seconds": 1.23,
+   "prompt": "Someone speaks a few syllables without words, a throat of their own, close, no music",
+   "category": "crowd",
+   "priority": 2,
+   "covers": [
+    "crowd:voice"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_babble_3",
+   "kind": "sfx",
+   "seconds": 0.97,
+   "prompt": "Someone speaks a few syllables without words, a throat of their own, close, no music",
+   "category": "crowd",
+   "priority": 2,
+   "covers": [
+    "crowd:voice"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_babble_4",
+   "kind": "sfx",
+   "seconds": 0.85,
+   "prompt": "Someone speaks a few syllables without words, a throat of their own, close, no music",
+   "category": "crowd",
+   "priority": 2,
+   "covers": [
+    "crowd:voice"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_babble_5",
+   "kind": "sfx",
+   "seconds": 0.69,
+   "prompt": "Someone speaks a few syllables without words, a throat of their own, close, no music",
+   "category": "crowd",
+   "priority": 2,
+   "covers": [
+    "crowd:voice"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_babble_6",
+   "kind": "sfx",
+   "seconds": 0.46,
+   "prompt": "Someone speaks a few syllables without words, a throat of their own, close, no music",
+   "category": "crowd",
+   "priority": 2,
+   "covers": [
+    "crowd:voice"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_babble_7",
+   "kind": "sfx",
+   "seconds": 0.52,
+   "prompt": "Someone speaks a few syllables without words, a throat of their own, close, no music",
+   "category": "crowd",
+   "priority": 2,
+   "covers": [
+    "crowd:voice"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_babble_8",
+   "kind": "sfx",
+   "seconds": 1.21,
+   "prompt": "Someone speaks a few syllables without words, a throat of their own, close, no music",
+   "category": "crowd",
+   "priority": 2,
+   "covers": [
+    "crowd:voice"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_babble_9",
+   "kind": "sfx",
+   "seconds": 1.49,
+   "prompt": "Someone speaks a few syllables without words, a throat of their own, close, no music",
+   "category": "crowd",
+   "priority": 2,
+   "covers": [
+    "crowd:voice"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_babble_10",
+   "kind": "sfx",
+   "seconds": 1.16,
+   "prompt": "Someone speaks a few syllables without words, a throat of their own, close, no music",
+   "category": "crowd",
+   "priority": 2,
+   "covers": [
+    "crowd:voice"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_babble_11",
+   "kind": "sfx",
+   "seconds": 0.54,
+   "prompt": "Someone speaks a few syllables without words, a throat of their own, close, no music",
+   "category": "crowd",
+   "priority": 2,
+   "covers": [
+    "crowd:voice"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_babble_12",
+   "kind": "sfx",
+   "seconds": 0.94,
+   "prompt": "Someone speaks a few syllables without words, a throat of their own, close, no music",
+   "category": "crowd",
+   "priority": 2,
+   "covers": [
+    "crowd:voice"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_babble_13",
+   "kind": "sfx",
+   "seconds": 0.72,
+   "prompt": "Someone speaks a few syllables without words, a throat of their own, close, no music",
+   "category": "crowd",
+   "priority": 2,
+   "covers": [
+    "crowd:voice"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_babble_14",
+   "kind": "sfx",
+   "seconds": 0.98,
+   "prompt": "Someone speaks a few syllables without words, a throat of their own, close, no music",
+   "category": "crowd",
+   "priority": 2,
+   "covers": [
+    "crowd:voice"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_babble_15",
+   "kind": "sfx",
+   "seconds": 0.64,
+   "prompt": "Someone speaks a few syllables without words, a throat of their own, close, no music",
+   "category": "crowd",
+   "priority": 2,
+   "covers": [
+    "crowd:voice"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_babble_16",
+   "kind": "sfx",
+   "seconds": 0.59,
+   "prompt": "Someone speaks a few syllables without words, a throat of their own, close, no music",
+   "category": "crowd",
+   "priority": 2,
+   "covers": [
+    "crowd:voice"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_babble_17",
+   "kind": "sfx",
+   "seconds": 1.23,
+   "prompt": "Someone speaks a few syllables without words, a throat of their own, close, no music",
+   "category": "crowd",
+   "priority": 2,
+   "covers": [
+    "crowd:voice"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_babble_18",
+   "kind": "sfx",
+   "seconds": 0.96,
+   "prompt": "Someone speaks a few syllables without words, a throat of their own, close, no music",
+   "category": "crowd",
+   "priority": 2,
+   "covers": [
+    "crowd:voice"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_babble_19",
+   "kind": "sfx",
+   "seconds": 0.45,
+   "prompt": "Someone speaks a few syllables without words, a throat of their own, close, no music",
+   "category": "crowd",
+   "priority": 2,
+   "covers": [
+    "crowd:voice"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_babble_20",
+   "kind": "sfx",
+   "seconds": 0.58,
+   "prompt": "Someone speaks a few syllables without words, a throat of their own, close, no music",
+   "category": "crowd",
+   "priority": 2,
+   "covers": [
+    "crowd:voice"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_babble_21",
+   "kind": "sfx",
+   "seconds": 0.39,
+   "prompt": "Someone speaks a few syllables without words, a throat of their own, close, no music",
+   "category": "crowd",
+   "priority": 2,
+   "covers": [
+    "crowd:voice"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_babble_22",
+   "kind": "sfx",
+   "seconds": 1.46,
+   "prompt": "Someone speaks a few syllables without words, a throat of their own, close, no music",
+   "category": "crowd",
+   "priority": 2,
+   "covers": [
+    "crowd:voice"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_babble_23",
+   "kind": "sfx",
+   "seconds": 0.83,
+   "prompt": "Someone speaks a few syllables without words, a throat of their own, close, no music",
+   "category": "crowd",
+   "priority": 2,
+   "covers": [
+    "crowd:voice"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_babble_24",
+   "kind": "sfx",
+   "seconds": 1.21,
+   "prompt": "Someone speaks a few syllables without words, a throat of their own, close, no music",
+   "category": "crowd",
+   "priority": 2,
+   "covers": [
+    "crowd:voice"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_babble_25",
+   "kind": "sfx",
+   "seconds": 0.42,
+   "prompt": "Someone speaks a few syllables without words, a throat of their own, close, no music",
+   "category": "crowd",
+   "priority": 2,
+   "covers": [
+    "crowd:voice"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_babble_26",
+   "kind": "sfx",
+   "seconds": 0.6,
+   "prompt": "Someone speaks a few syllables without words, a throat of their own, close, no music",
+   "category": "crowd",
+   "priority": 2,
+   "covers": [
+    "crowd:voice"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_babble_27",
+   "kind": "sfx",
+   "seconds": 1.15,
+   "prompt": "Someone speaks a few syllables without words, a throat of their own, close, no music",
+   "category": "crowd",
+   "priority": 2,
+   "covers": [
+    "crowd:voice"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_babble_28",
+   "kind": "sfx",
+   "seconds": 0.5,
+   "prompt": "Someone speaks a few syllables without words, a throat of their own, close, no music",
+   "category": "crowd",
+   "priority": 2,
+   "covers": [
+    "crowd:voice"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_babble_29",
+   "kind": "sfx",
+   "seconds": 0.46,
+   "prompt": "Someone speaks a few syllables without words, a throat of their own, close, no music",
+   "category": "crowd",
+   "priority": 2,
+   "covers": [
+    "crowd:voice"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_babble_30",
+   "kind": "sfx",
+   "seconds": 1.06,
+   "prompt": "Someone speaks a few syllables without words, a throat of their own, close, no music",
+   "category": "crowd",
+   "priority": 2,
+   "covers": [
+    "crowd:voice"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_babble_31",
+   "kind": "sfx",
+   "seconds": 0.43,
+   "prompt": "Someone speaks a few syllables without words, a throat of their own, close, no music",
+   "category": "crowd",
+   "priority": 2,
+   "covers": [
+    "crowd:voice"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_babble_32",
+   "kind": "sfx",
+   "seconds": 0.61,
+   "prompt": "Someone speaks a few syllables without words, a throat of their own, close, no music",
+   "category": "crowd",
+   "priority": 2,
+   "covers": [
+    "crowd:voice"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_babble_33",
+   "kind": "sfx",
+   "seconds": 0.82,
+   "prompt": "Someone speaks a few syllables without words, a throat of their own, close, no music",
+   "category": "crowd",
+   "priority": 2,
+   "covers": [
+    "crowd:voice"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_babble_34",
+   "kind": "sfx",
+   "seconds": 0.64,
+   "prompt": "Someone speaks a few syllables without words, a throat of their own, close, no music",
+   "category": "crowd",
+   "priority": 2,
+   "covers": [
+    "crowd:voice"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_babble_35",
+   "kind": "sfx",
+   "seconds": 0.9,
+   "prompt": "Someone speaks a few syllables without words, a throat of their own, close, no music",
+   "category": "crowd",
+   "priority": 2,
+   "covers": [
+    "crowd:voice"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_babble_36",
+   "kind": "sfx",
+   "seconds": 1.23,
+   "prompt": "Someone speaks a few syllables without words, a throat of their own, close, no music",
+   "category": "crowd",
+   "priority": 2,
+   "covers": [
+    "crowd:voice"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_laugh_1",
+   "kind": "sfx",
+   "seconds": 0.52,
+   "prompt": "Someone laughs, close, no music",
+   "category": "crowd",
+   "priority": 2,
+   "covers": [
+    "crowd:laugh"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_laugh_2",
+   "kind": "sfx",
+   "seconds": 0.64,
+   "prompt": "Someone laughs, close, no music",
+   "category": "crowd",
+   "priority": 2,
+   "covers": [
+    "crowd:laugh"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_laugh_3",
+   "kind": "sfx",
+   "seconds": 0.55,
+   "prompt": "Someone laughs, close, no music",
+   "category": "crowd",
+   "priority": 2,
+   "covers": [
+    "crowd:laugh"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_laugh_4",
+   "kind": "sfx",
+   "seconds": 0.86,
+   "prompt": "Someone laughs, close, no music",
+   "category": "crowd",
+   "priority": 2,
+   "covers": [
+    "crowd:laugh"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_laugh_5",
+   "kind": "sfx",
+   "seconds": 0.77,
+   "prompt": "Someone laughs, close, no music",
+   "category": "crowd",
+   "priority": 2,
+   "covers": [
+    "crowd:laugh"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_laugh_6",
+   "kind": "sfx",
+   "seconds": 0.53,
+   "prompt": "Someone laughs, close, no music",
+   "category": "crowd",
+   "priority": 2,
+   "covers": [
+    "crowd:laugh"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_cheer_1",
+   "kind": "sfx",
+   "seconds": 2.03,
+   "prompt": "A few dozen people cheer, close, no music",
+   "category": "crowd",
+   "priority": 2,
+   "covers": [
+    "crowd:cheer"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_cheer_2",
+   "kind": "sfx",
+   "seconds": 2.06,
+   "prompt": "A few dozen people cheer, close, no music",
+   "category": "crowd",
+   "priority": 2,
+   "covers": [
+    "crowd:cheer"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_cheer_3",
+   "kind": "sfx",
+   "seconds": 2.13,
+   "prompt": "A few dozen people cheer, close, no music",
+   "category": "crowd",
+   "priority": 2,
+   "covers": [
+    "crowd:cheer"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_crowd_10",
+   "kind": "loop",
+   "seconds": 23.0,
+   "prompt": "Without words, a loop: ten people talk, close, no music",
+   "category": "crowd",
+   "priority": 2,
+   "covers": [
+    "crowd:10"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_crowd_30",
+   "kind": "loop",
+   "seconds": 29.0,
+   "prompt": "Without words, a loop: thirty people talk, close, no music",
+   "category": "crowd",
+   "priority": 2,
+   "covers": [
+    "crowd:30"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_crowd_100",
+   "kind": "loop",
+   "seconds": 31.0,
+   "prompt": "Without words, a loop: a hundred people, close, no music",
+   "category": "crowd",
+   "priority": 2,
+   "covers": [
+    "crowd:100"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_crowd_market",
+   "kind": "loop",
+   "seconds": 37.0,
+   "prompt": "Without words, a loop: market day: buyers, hawkers, crates, close, no music",
+   "category": "crowd",
+   "priority": 2,
+   "covers": [
+    "crowd:market"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_crowd_inn",
+   "kind": "loop",
+   "seconds": 33.0,
+   "prompt": "Without words, a loop: an inn at evening: talk, mugs, laughter, close, no music",
+   "category": "crowd",
+   "priority": 2,
+   "covers": [
+    "crowd:inn"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_crowd_council",
+   "kind": "loop",
+   "seconds": 27.0,
+   "prompt": "Without words, a loop: a council: one speaks, some murmur, close, no music",
+   "category": "crowd",
+   "priority": 2,
+   "covers": [
+    "crowd:council"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_crowd_battle",
+   "kind": "loop",
+   "seconds": 29.0,
+   "prompt": "Without words, a loop: a battle: shields, shouting, close, no music",
+   "category": "crowd",
+   "priority": 2,
+   "covers": [
+    "crowd:battle"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_march",
+   "kind": "loop",
+   "seconds": 25.2,
+   "prompt": "A host on the road, a loop: feet, harness, carts, close, no music",
+   "category": "war",
+   "priority": 2,
+   "covers": [
+    "war:march"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_bell_small_1",
+   "kind": "sfx",
+   "seconds": 5.0,
+   "prompt": "A small bell, one stroke, close, no music",
+   "category": "bell",
+   "priority": 2,
+   "covers": [
+    "bell:small"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_bell_small_2",
+   "kind": "sfx",
+   "seconds": 5.0,
+   "prompt": "A small bell, one stroke, close, no music",
+   "category": "bell",
+   "priority": 2,
+   "covers": [
+    "bell:small"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_bell_small_3",
+   "kind": "sfx",
+   "seconds": 5.0,
+   "prompt": "A small bell, one stroke, close, no music",
+   "category": "bell",
+   "priority": 2,
+   "covers": [
+    "bell:small"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_toll_small_1",
+   "kind": "sfx",
+   "seconds": 5.0,
+   "prompt": "A small bell with a leathered clapper, one stroke, close, no music",
+   "category": "bell",
+   "priority": 2,
+   "covers": [
+    "toll:small"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_toll_small_2",
+   "kind": "sfx",
+   "seconds": 5.0,
+   "prompt": "A small bell with a leathered clapper, one stroke, close, no music",
+   "category": "bell",
+   "priority": 2,
+   "covers": [
+    "toll:small"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_bell_town_1",
+   "kind": "sfx",
+   "seconds": 8.0,
+   "prompt": "A town bell, one stroke, close, no music",
+   "category": "bell",
+   "priority": 2,
+   "covers": [
+    "bell:town"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_bell_town_2",
+   "kind": "sfx",
+   "seconds": 8.0,
+   "prompt": "A town bell, one stroke, close, no music",
+   "category": "bell",
+   "priority": 2,
+   "covers": [
+    "bell:town"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_bell_town_3",
+   "kind": "sfx",
+   "seconds": 8.0,
+   "prompt": "A town bell, one stroke, close, no music",
+   "category": "bell",
+   "priority": 2,
+   "covers": [
+    "bell:town"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_toll_town_1",
+   "kind": "sfx",
+   "seconds": 8.0,
+   "prompt": "A town bell with a leathered clapper, one stroke, close, no music",
+   "category": "bell",
+   "priority": 2,
+   "covers": [
+    "toll:town"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_toll_town_2",
+   "kind": "sfx",
+   "seconds": 8.0,
+   "prompt": "A town bell with a leathered clapper, one stroke, close, no music",
+   "category": "bell",
+   "priority": 2,
+   "covers": [
+    "toll:town"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_bell_great_1",
+   "kind": "sfx",
+   "seconds": 12.0,
+   "prompt": "A great bell, one stroke, close, no music",
+   "category": "bell",
+   "priority": 2,
+   "covers": [
+    "bell:great"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_bell_great_2",
+   "kind": "sfx",
+   "seconds": 12.0,
+   "prompt": "A great bell, one stroke, close, no music",
+   "category": "bell",
+   "priority": 2,
+   "covers": [
+    "bell:great"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_bell_great_3",
+   "kind": "sfx",
+   "seconds": 12.0,
+   "prompt": "A great bell, one stroke, close, no music",
+   "category": "bell",
+   "priority": 2,
+   "covers": [
+    "bell:great"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_toll_great_1",
+   "kind": "sfx",
+   "seconds": 12.0,
+   "prompt": "A great bell with a leathered clapper, one stroke, close, no music",
+   "category": "bell",
+   "priority": 2,
+   "covers": [
+    "toll:great"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_toll_great_2",
+   "kind": "sfx",
+   "seconds": 12.0,
+   "prompt": "A great bell with a leathered clapper, one stroke, close, no music",
+   "category": "bell",
+   "priority": 2,
+   "covers": [
+    "toll:great"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_horn_ox_1",
+   "kind": "sfx",
+   "seconds": 2.65,
+   "prompt": "A war horn (ox), call 1, close, no music",
+   "category": "war",
+   "priority": 2,
+   "covers": [
+    "horn:ox"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_horn_ox_2",
+   "kind": "sfx",
+   "seconds": 2.85,
+   "prompt": "A war horn (ox), call 2, close, no music",
+   "category": "war",
+   "priority": 2,
+   "covers": [
+    "horn:ox"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_horn_ox_3",
+   "kind": "sfx",
+   "seconds": 3.27,
+   "prompt": "A war horn (ox), call 3, close, no music",
+   "category": "war",
+   "priority": 2,
+   "covers": [
+    "horn:ox"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_horn_lur_1",
+   "kind": "sfx",
+   "seconds": 2.65,
+   "prompt": "A war horn (lur), call 1, close, no music",
+   "category": "war",
+   "priority": 2,
+   "covers": [
+    "horn:lur"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_horn_lur_2",
+   "kind": "sfx",
+   "seconds": 2.85,
+   "prompt": "A war horn (lur), call 2, close, no music",
+   "category": "war",
+   "priority": 2,
+   "covers": [
+    "horn:lur"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_horn_lur_3",
+   "kind": "sfx",
+   "seconds": 3.27,
+   "prompt": "A war horn (lur), call 3, close, no music",
+   "category": "war",
+   "priority": 2,
+   "covers": [
+    "horn:lur"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_horn_brass_1",
+   "kind": "sfx",
+   "seconds": 2.13,
+   "prompt": "A war horn (brass), call 1, close, no music",
+   "category": "war",
+   "priority": 2,
+   "covers": [
+    "horn:brass"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_horn_brass_2",
+   "kind": "sfx",
+   "seconds": 3.04,
+   "prompt": "A war horn (brass), call 2, close, no music",
+   "category": "war",
+   "priority": 2,
+   "covers": [
+    "horn:brass"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_horn_brass_3",
+   "kind": "sfx",
+   "seconds": 2.85,
+   "prompt": "A war horn (brass), call 3, close, no music",
+   "category": "war",
+   "priority": 2,
+   "covers": [
+    "horn:brass"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_horn_bone_1",
+   "kind": "sfx",
+   "seconds": 2.25,
+   "prompt": "A war horn (bone), call 1, close, no music",
+   "category": "war",
+   "priority": 2,
+   "covers": [
+    "horn:bone"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_horn_bone_2",
+   "kind": "sfx",
+   "seconds": 2.55,
+   "prompt": "A war horn (bone), call 2, close, no music",
+   "category": "war",
+   "priority": 2,
+   "covers": [
+    "horn:bone"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_horn_bone_3",
+   "kind": "sfx",
+   "seconds": 2.45,
+   "prompt": "A war horn (bone), call 3, close, no music",
+   "category": "war",
+   "priority": 2,
+   "covers": [
+    "horn:bone"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_drum_war_1",
+   "kind": "sfx",
+   "seconds": 1.01,
+   "prompt": "One stroke on a war drum, close, no music",
+   "category": "war",
+   "priority": 2,
+   "covers": [
+    "drum:war"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_drum_war_2",
+   "kind": "sfx",
+   "seconds": 1.01,
+   "prompt": "One stroke on a war drum, close, no music",
+   "category": "war",
+   "priority": 2,
+   "covers": [
+    "drum:war"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_drum_war_3",
+   "kind": "sfx",
+   "seconds": 1.01,
+   "prompt": "One stroke on a war drum, close, no music",
+   "category": "war",
+   "priority": 2,
+   "covers": [
+    "drum:war"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_drum_war_4",
+   "kind": "sfx",
+   "seconds": 1.01,
+   "prompt": "One stroke on a war drum, close, no music",
+   "category": "war",
+   "priority": 2,
+   "covers": [
+    "drum:war"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_drum_skin_1",
+   "kind": "sfx",
+   "seconds": 0.53,
+   "prompt": "One stroke on a skin drum, close, no music",
+   "category": "war",
+   "priority": 2,
+   "covers": [
+    "drum:skin"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_drum_skin_2",
+   "kind": "sfx",
+   "seconds": 0.61,
+   "prompt": "One stroke on a skin drum, close, no music",
+   "category": "war",
+   "priority": 2,
+   "covers": [
+    "drum:skin"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_drum_skin_3",
+   "kind": "sfx",
+   "seconds": 0.57,
+   "prompt": "One stroke on a skin drum, close, no music",
+   "category": "war",
+   "priority": 2,
+   "covers": [
+    "drum:skin"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_drum_skin_4",
+   "kind": "sfx",
+   "seconds": 0.58,
+   "prompt": "One stroke on a skin drum, close, no music",
+   "category": "war",
+   "priority": 2,
+   "covers": [
+    "drum:skin"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_alarm_iron_1",
+   "kind": "sfx",
+   "seconds": 1.31,
+   "prompt": "Iron struck on iron to call help, close, no music",
+   "category": "bell",
+   "priority": 2,
+   "covers": [
+    "alarm:iron"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_alarm_iron_2",
+   "kind": "sfx",
+   "seconds": 1.31,
+   "prompt": "Iron struck on iron to call help, close, no music",
+   "category": "bell",
+   "priority": 2,
+   "covers": [
+    "alarm:iron"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_alarm_iron_3",
+   "kind": "sfx",
+   "seconds": 1.31,
+   "prompt": "Iron struck on iron to call help, close, no music",
+   "category": "bell",
+   "priority": 2,
+   "covers": [
+    "alarm:iron"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_alarm_pipes_1",
+   "kind": "sfx",
+   "seconds": 3.0,
+   "prompt": "Pipes call help, close, no music",
+   "category": "bell",
+   "priority": 2,
+   "covers": [
+    "alarm:pipes"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_alarm_shout_1",
+   "kind": "sfx",
+   "seconds": 1.07,
+   "prompt": "Someone shouts for help, no word, close, no music",
+   "category": "bell",
+   "priority": 2,
+   "covers": [
+    "alarm:shout"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_alarm_shout_2",
+   "kind": "sfx",
+   "seconds": 1.08,
+   "prompt": "Someone shouts for help, no word, close, no music",
+   "category": "bell",
+   "priority": 2,
+   "covers": [
+    "alarm:shout"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_alarm_shout_3",
+   "kind": "sfx",
+   "seconds": 0.95,
+   "prompt": "Someone shouts for help, no word, close, no music",
+   "category": "bell",
+   "priority": 2,
+   "covers": [
+    "alarm:shout"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_alarm_shout_4",
+   "kind": "sfx",
+   "seconds": 0.99,
+   "prompt": "Someone shouts for help, no word, close, no music",
+   "category": "bell",
+   "priority": 2,
+   "covers": [
+    "alarm:shout"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  }
+ ]
+}
