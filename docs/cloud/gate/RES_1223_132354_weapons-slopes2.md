@@ -2,7 +2,7 @@
 - branch: claude/prod-slopes-keep @ 5f029402; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
 - 1 pass, 1 red; SCRIPT ERROR 0
 
-**The first word, test_another_ground: red in one row.** Whole output:
+**test_another_ground: red in one row, "369 differ", and by what it prints most of that is order, not place.** `AiDirector.nav.boxes[71]` to `[75]` hold the same five centres in both openings, only in another order; the rows of `_corners` and `_open` printed below follow from those boxes. The test compares by index; compared as a set these would fall away. Apart from them only the camera is printed (its pivot 0.10 m lower, `_tp_pivot_pos`). It prints 40 of the 369, the others were not seen. Whole output:
 ```
 Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
 ok   the old journey is opened inside the running new one
@@ -65,4 +65,4 @@ FAIL and the same when it is opened inside another journey: 369 differ
 SUMMARY 1 FAILED
 ```
 
-To come: test_out_of_the_water, test_review_props_travel, test_waystone_stones, test_z_belorgard_fit, test_every_place_stands, test_kept_ground
+To come: test_review_props_travel, test_waystone_stones, test_z_belorgard_fit, test_every_place_stands, test_kept_ground, test_out_of_the_water
