@@ -35,6 +35,16 @@ Also off, so nothing there can name or take coin: the market stalls, the default
 fines, the assize, taxes and collectors, caravans, the counting house and the ferry, buying a house. The words for coin
 are on the sweep's list whatever the theme's own files say.
 
+"Coin words" are looked for in every text drawn over four days, on the journal, the pack, the keys' page, the pause menu
+and its settings, and on New Journey's own page once the setting is chosen. That page then has no "How you want to begin"
+row and no "Where you begin": the lives they offer are the default town's, with its trades and a purse. A town lists what it
+has (`new_journey:experience`, `new_journey:origin` in `offers`), so the default theme's page is as it was.
+
+**A hand on the stone** (P66, P69): by the totems stands a slab with the clan's hands, painted by the theme's own operation
+`cave_paint` (its code module, `game/themes/prehistoric/prehistoric_ops.gd`). Once the first work is done the player may lay
+a hand on it: the stone is painted anew with one more, it stays through save and load, and somebody brings it up. The lodge,
+the pit-house and the totems are built by that module's operations too.
+
 What was chosen shows: other racks stand, a fire is dead or a mended tent stands, one more offer is at the ring,
 keepers' words change, and people bring it up in talk and call it across the camp.
 
@@ -77,7 +87,7 @@ With one setting left the row is not shown.
 - Its look: sky, light, seasons, the terrain's own palette, and people's clothes and faces (the default town's rigs).
 - The Chronicle's own names (rulers, realms, towns; C++ `chronicle/theme/theme.cpp`). They are kept away from the
   player here: the rumour, chronicle, ledger and codex pages are not offered.
-- New Journey's own pages (presets, backgrounds, birthplaces) speak in the default theme's words before Begin.
+- New Journey's first page (presets, rules, the forecast) speaks in the default theme's words before Begin, but of no coin.
 - The country beyond the camp is off (`country: false`): no roads out, no other settlement, no dungeon.
 - Only wolves are a danger. The clan's work is five pieces; after the second day it repeats.
 - The river landing by the weir is still the default town's jetty, with its lamp post.
@@ -96,7 +106,8 @@ With one setting left the row is not shown.
 6. The outcasts' fire (-43, 28) at 22:00; the next morning, dead.
 7. The fish weir (-66, 36) and the log bridge, from the bank: does the water meet them?
 8. The tent in the north (-14, -66), and Ketu's mended tent (-16, 39) after they come home.
-9. With the mod on: the shell shelter (14, 18), 10:00, and Suri's card.
+9. The Stone of Hands (about (-30, -31), 10:00) before and after the hand is laid on it: do the hands read as hands?
+10. With the mod on: the shell shelter (14, 18), 10:00, and Suri's card.
 
 ---
 

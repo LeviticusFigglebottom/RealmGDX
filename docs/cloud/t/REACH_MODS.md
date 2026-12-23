@@ -99,3 +99,25 @@ What it adds: the shell shelter in the camp at about (14, 18), Suri who lives th
 two ends, a good told anew (strings of shells), an offer at the barter ring, two things people say about what you did
 with the shells, and a question to ask others about her. `game/themes/tests/test_camp_mod_e2e.gd` turns it on by keys and meets each of
 them in play; turned off, nothing of it is left. In that test the new start is a drop of every data cache, not a new process.
+
+## 8. A world, a story and a kind of dungeon from a mod (V173, V177, V176)
+
+All three are in the worked example, `tools/mod_lint/examples/heathland_kit`; how to write one is `docs/MODDING.md` 8.7 to 8.9.
+
+| | Where the player meets it | Before | Now | Proof |
+|---|---|---|---|---|
+| Preset (`config/presets/burnt_moors.json`) | New Journey, a seventh card after the game's six | `config/` was closed to packs | a pack may add a file there, never change one of the six; a broken one is not offered and the page says which, whose and why | `test_pack_preset_e2e` |
+| Story line (`stories/lines/last_dry_peat.json`) | asked for at the Flagon, then map pins, cards and the journal | only the game's folder was read | packs' lines are read, checked as the game's are (two stages and one ending are enough), a broken one is left out with words in the log | `test_pack_story_play` |
+| Dungeon kind (`peat_cutting`) | a mouth in the wide country, its prompt, its banner | no code change was needed | same | `test_pack_dungeon_e2e` (region on: `REALM_REGION=1`) |
+
+**When the mod is off again.** A journey begun in a mod's world keeps the whole preset in its save (`TRVL` `pack_preset`),
+opens by those rules, says "... comes from the mod ..., which is off. This journey keeps its rules and goes on.", and saves
+and opens again without it. With the mod on it follows the mod, also when the mod has changed. A mod's story sleeps: nobody
+waits, it holds none of the three places, the journal says why; with the mod on it goes on at the same meeting. A dungeon of
+a mod's kind is planned anew from what is there, so with the mod off that place should become one of the game's kinds (read from the code; no test walks it).
+
+**Not done:** the Mods page does not list a story that was left out (the log does). A preset for another setting only is not
+offered while the page is first drawn under the default setting; choosing the setting draws it anew.
+
+**To photograph:** New Journey with the seventh card (1080p and 2560x1080), and the same page with a broken preset's line;
+the peat cutting's mouth and first room with `REALM_REGION=1`, seed 1 (the slot and place are printed by the test).

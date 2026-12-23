@@ -199,7 +199,7 @@ python3 -I -B tools/mod_lint/scaffold_pack.py --id my_pack --name "My Pack" --ki
 `--kind` accepts `wildlife`, `biome`, `theme`, `rules`, or `all`. The generated pack carries a valid `pack.json`,
 starter JSON overrides conforming to `data/packs/registries.json`, and passes `mod_lint.py --strict` out of the box.
 
-## 8. Add content, step by step: the six kinds
+## 8. Add content, step by step
 
 Every step is a JSON file in your pack's `data/` folder; no step needs code. The finished pack is
 `tools/mod_lint/examples/heathland_kit/`; copy it and rename. Words a player reads go in the theme's files
@@ -288,6 +288,40 @@ settings only, and only when the default setting is one of them (the page is dra
 `mod_lint` checks the file's shape; which rules exist and what they may be is checked by the game's page.
 A journey begun in your preset does not need the pack to go on: its save keeps the preset whole. With the pack off the
 journey opens by the rules it kept and says so; with the pack on it follows the pack, also when you have changed it since.
+
+### 8.8 A story line
+
+`data/stories/lines/<id>.json` in your pack is a story told by people of the town, like the game's seven great ones.
+The kit's is `last_dry_peat.json`: four meetings, three endings and one for a death.
+
+- `roles`: who is in it, each picked from the living world by a `rule` (`elder`, `labourer`, `merchant`, ...; the list is
+  `PERSON_RULES` in `game/world/stories/story_cast.gd`), with a `fallback` figure when nobody fits.
+- `stages`: each is one meeting: `at` (a place from `data/stories/stories.json` `anchors`), `who` (a role), `title`,
+  `body`, `journal` (one line for the journal) and `choices`. A choice goes to a stage (`"next": "s3"`), to an ending
+  (`"next": "end:warm"`) or stays (`"stay": true`); it may `set` something and another may `needs` it.
+- `endings`: `title`, `text`, `later`, `effects`, and `after`: what one of them says a week later.
+- `{old}` in a text is the name of the role `old`; `{home}` is the town. Never write he or she for a role: you do not
+  know who the game will pick.
+
+A pack's story needs at least two stages and one ending; the first stage must have a way to say no (`end:refused`), and
+every stage must lead to an ending. A line with a mistake is left out whole and the game's log says what is wrong with it.
+`lead.priority` decides when the town mentions it (lower is sooner); a player hears of it at the Flagon.
+If the pack is switched off in the middle, the story sleeps: the journal says so, and it goes on when the pack is on again.
+
+### 8.9 A kind of dungeon
+
+A kind is a row under `kinds` in `data/themes/fantasy/dungeons/kinds.json` (start from the game kind it is most like and
+keep the row's shape), and rows of the same id beside it:
+
+| File (`data/themes/fantasy/dungeons/`) | Says |
+|---|---|
+| `kinds.json` | layout style, sizes, room purposes, who lives there, traps; `poi_kind` and `origin_kind`: which places become it, and how often |
+| `site_text.json` | its name, its line, the words its names are made of |
+| `moods.json` | light, fog, colours |
+| `loot.json` (`boss_hoards`, `dwellers.by_kind`), `judge.json`, `after.json`, `puzzles.json` (`kind_weights`) | what is found, how it ends, who moves in after, which puzzles |
+| `blueprints/<id>.json` | rooms of its own (optional; a purpose without one is dressed by the game's rules) |
+
+The kit's is `peat_cutting`. Dungeons of a kind stand in the wide country (`REALM_REGION=1` until it is the default).
 
 ## 9. Conflicts, refusals and load order in practice
 
