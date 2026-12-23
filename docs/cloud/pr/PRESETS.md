@@ -146,3 +146,19 @@ The same trail, 20:00 to 23:30, seed 11, one run each.
 
 The dark age's dark now bites: the same wolves at nearly the same minutes, each blow about 1.7 times as heavy. It still bites at one place only, the wolf den. Off it nothing
 touched him in either world.
+
+## Free Cities, three days
+
+"Rich trading cities, proud guilds and quiet intrigue behind every door." In pass 1 an empire ruled here. Now:
+
+| Of the promise | Met | |
+|---|---|---|
+| Trading cities | The Free City of Alenmere, 7 towns; the other realms are free cities and one Holy See | kept |
+| Rich | A treasury of 227,099; tools, cloth, timber and iron at or under their fair price (in pass 1 at four times it). Only meat is still at four times | kept |
+| Proud guilds | "The guilds put Ulf of Bramiawick there. The guilds could take the chair away"; "The guild halls have better roofs than the chapel. That tells you who's praying to what"; "Magic's lawful here, if you've the paper for it. The paper costs more than the magic" | kept, in talk |
+| Quiet intrigue behind every door | "Two guilds want the same quay. That's all politics is, really." On the board from day two a debt, a suit at a guildhall, a missing man. **On the first evening the board is bare** | half |
+
+**Verdict: kept but for the intrigue, which has nothing yet for him to do.** The night cost 21 health, all at the wolf den. The cheapest cure for the bare board: the suit or the debt
+of day two posted on day one (`game/quests/density_director.gd`, by the world's own troubles).
+
+Seen in passing: prosperity is 1.0 in all three towns of this pass, also in the Dark Age, and grain is a glut in all three. The scarcity a Dark Age speaks of cannot be read in its market.
