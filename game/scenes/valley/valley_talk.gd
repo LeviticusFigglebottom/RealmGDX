@@ -59,7 +59,20 @@ func _service() -> Object:
 	if d == null:
 		return null
 	d.ensure()
+	# Where the town is drawn, a word or a purse is seen by those who can see it, not by all the Flagon's folk.
+	if _residents() != null:
+		d.dialogue.witness_fn = _who_sees
 	return d.dialogue
+
+
+## Who sees what is done to `target` in talk: the drawn residents, by the rule of every deed here (CrimeWitness).
+func _who_sees(agent: int, target: int) -> Array:
+	var me := _player_body()
+	if me == null:
+		return []
+	var los := Callable(host.call(&"_deeds_presenter") as Object, &"_los") if host.has_method(&"_deeds_presenter") else Callable()
+	return CrimeWitness.witnesses(_store(), agent, target, me.global_position + Vector3.UP,
+		ValleyPeople.observers_from_residents(_store(), _residents()), los)
 
 
 ## The player's Person in Belorgard's people: the one WS2's OPENING tied to the town (joined with the background's

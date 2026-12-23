@@ -534,6 +534,7 @@ $godotSuites = @(
     # line with its source, the hamlet's own people; E with nothing in reach does nothing; the S09 measures.
     @{ Name = "test_ws3_talk"; Script = "res://tests/slice_ws3/test_ws3_talk.gd" },
     @{ Name = "test_ws3_dialogue_s09"; Script = "res://tests/slice_ws3/test_ws3_dialogue_s09.gd" },
+    @{ Name = "test_ws3_bribe_kept"; Script = "res://tests/slice_ws3/test_ws3_bribe_kept.gd" },
     @{ Name = "test_ws3_valley_talk_live"; Script = "res://tests/slice_ws3/test_ws3_valley_talk_live.gd" },
     @{ Name = "test_ws3_hamlet_talk_live"; Script = "res://tests/slice_ws3/test_ws3_hamlet_talk_live.gd" },
     # prod-quest: the orientation questline "The Road In" (docs/slice/prod-quest/README.md): the line's rules, journal,

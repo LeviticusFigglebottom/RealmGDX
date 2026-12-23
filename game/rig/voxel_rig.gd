@@ -421,7 +421,11 @@ func say(lines: Array) -> void:
 	var at := Time.get_ticks_msec()
 	for l: Array in lines:
 		_saying.append([at, StringName(l[1])])
-		at += int(speech_secs(String(l[0])) * 1000.0)
+		var words := String(l[0])
+		if words.contains("*"):
+			words = BarkLabel.spoken(words)       # his mouth moves for what he says, not for what he does
+		if words != "":
+			at += int(speech_secs(words) * 1000.0)
 	_talk_ms = mini(at, Time.get_ticks_msec() + 12000)
 	_saying.append([at + 2600, &"rest"])
 

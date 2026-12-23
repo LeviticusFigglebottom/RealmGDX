@@ -51,6 +51,8 @@ var attitude_seq := 0
 ## (player_id, cause) -> int: the fine the arrest card asks, when a host keeps a charge sheet (the valley's law asks
 ## for every charge it holds, not only the warrant's own crime). Unset: arrest_fine(cause).
 var arrest_fine_fn: Callable = Callable()
+## (player_id, cause) -> String: the charges that fine is for, from the same sheet. Unset: the warrant's own crime.
+var arrest_charge_fn: Callable = Callable()
 
 
 func _init(p_store: Object, p_grammar: Object = null) -> void:
@@ -134,6 +136,7 @@ func _ctx(player_id: int, npc: int, sess: Dictionary) -> Dictionary:
 	var arrest: Dictionary = sess.get("arrest", {})
 	if not arrest.is_empty():
 		c.listener.bounty = "%d %s" % [int(arrest.fine), coin_word]
+		c.listener.charge = String(arrest.charge)
 	return c
 
 
@@ -278,7 +281,7 @@ func _about_player_rows(player_id: int, npc: int) -> Array:
 		var ev: Dictionary = store.events.get(int(r.event), {})
 		if ev.is_empty() or int(ev.kind) != E.event_kind(&"Deed"):
 			continue
-		if _actor(ev, E.R_AGENT) == player_id:
+		if _actor(ev, E.R_AGENT) == player_id and not Judge.took_bribe(store, npc, ev):
 			out.append(r)
 	return out
 
@@ -803,7 +806,8 @@ func attitude_score(verb: String, player_id: int, npc: int, c: Dictionary, extra
 	var vars := {"speech": 30.0, "presence": float(pl.attributes[3]), "might": float(pl.attributes[0]),
 		"wits": float(pl.attributes[2]), "opinion": float(c.rel.opinion), "fame": float(c.listener.fame),
 		"infamy": float(c.listener.infamy), "armed": bool(c.listener.armed), "party_size": 0.0,
-		"familiarity": float(c.rel.familiarity), "r": float(extra.get("r", 1.0))}
+		"familiarity": float(c.rel.familiarity), "r": float(extra.get("r", 1.0)),
+		"bribe_against_liege": String(c.speaker.role) in ["role.guard", "role.soldier"]}   # he is sworn to the lord whose law it is
 	var score := float(spec.score.get("offset", 0))
 	for term: Dictionary in spec.score.get("terms", []):
 		score += _term(String(term.from), vars, c) * float(term.w)
@@ -892,6 +896,8 @@ func _attitude(player_id: int, npc: int, verb: String, c: Dictionary, sess: Dict
 	var income := maxf(float(store.persons[npc].wealth) / 65536.0 / 30.0, 0.5)
 	var p := attitude_p(verb, player_id, npc, c, {"r": coin / income})
 	var ok := roll < p
+	if verb == "bribe" and grammar.pole_value(c, "honest") >= 60:
+		ok = false   # one whom the offer insults (below) does not take it, whatever the luck
 	attitude_seq += 1   # cloud SK: learning by doing reads the newest try
 	last_attitude = {"seq": attitude_seq, "verb": verb, "ok": ok, "npc": npc, "player": player_id, "p": p}
 	var pol := func(name: String) -> int: return grammar.pole_value(c, name)
@@ -955,12 +961,18 @@ func _attitude(player_id: int, npc: int, verb: String, c: Dictionary, sess: Dict
 
 func _arrest_open(player_id: int, npc: int, sess: Dictionary, goal: Dictionary) -> Dictionary:
 	var fine := int(arrest_fine_fn.call(player_id, int(goal.cause))) if arrest_fine_fn.is_valid() else arrest_fine(int(goal.cause))
-	sess.arrest = {"cause": int(goal.cause), "fine": fine}
+	var charge := String(arrest_charge_fn.call(player_id, int(goal.cause))) if arrest_charge_fn.is_valid() else ""
+	if charge == "":
+		charge = Judge.charge_word(store, store.events.get(int(goal.cause), {}))
+	sess.arrest = {"cause": int(goal.cause), "fine": fine, "charge": charge}
 	var c := _ctx(player_id, npc, sess)
 	var row: Dictionary = store.info_row(npc, int(goal.cause))
 	c.fact = Ctx.fact(store, npc, row if not row.is_empty() else {"event": int(goal.cause), "hops": 1, "confidence": 200}, player_id, grammar)
 	var lines: Array = []
 	_line(lines, npc, _say(c, "threat.arrest", _seed(npc, "arrest", int(goal.cause)), player_id, {"quirk_tics": false}), "threat", "stern")
+	# Whatever way he puts it, he says what the fine is for.
+	if charge != "" and not String((lines.back() as Dictionary).text if not lines.is_empty() else "").contains(charge):
+		_line(lines, npc, _say(c, "threat.charge", _seed(npc, "charge", int(goal.cause)), player_id, {"transforms": false}), "threat", "stern")
 	var menu: Array = []
 	menu.append({"id": "arrest:pay", "label": "Pay the fine (%d %s)" % [fine, coin_word]})
 	menu.append({"id": "arrest:jail", "label": "Go quietly"})
