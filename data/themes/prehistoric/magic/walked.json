@@ -4,9 +4,6 @@
  "theme": "prehistoric",
  "doc": "What the walked valley says about learning and marking spells, in this theme's words (data/magic/walked.json). The file is read whole, so it holds every key the default theme's file holds (test_sk_magic_words).",
  "coin": "coppers",
- "marks": {
-  "washed": "The ash comes off your hands and goes away with the water."
- },
  "foes": {
   "tell": {
    "heat": "{name} breathes on a coal that is not there, and it brightens.",
@@ -33,43 +30,6 @@
    "subtitle": "Behind the long hearth",
    "body": "A bundle of hides tied with gut, soft at the edges and smelling of wet leaves. Nobody will say whose they were. The camp hangs teeth and feathers against what is marked on them."
   }
- },
- "ice": {
-  "cut_off": [
-   "The river has him. Let it keep him!",
-   "I'm not wading into that.",
-   "There's no way over!"
-  ]
- },
- "bars": {
-  "choice": "Lay rot on the stakes ({n} of {of})",
-  "hint": "Will {will}, a bite of your own health, {time}. The wood goes black and soft under your palm.",
-  "short": "You have not the will for it. Rest first.",
-  "weak": "It would eat the last of you. Rest first.",
-  "guard": "The watcher",
-  "rail": "at the stakes, his eyes on you",
-  "round": "gone round the camp, and sometimes back early",
-  "doze": "asleep on his log, for now",
-  "bars": "The stakes",
-  "state": [
-   "sound",
-   "one stake eaten through",
-   "two stakes eaten through"
-  ],
-  "laid": "The stake turns soft as marrow and comes away in your hand. {left} more and you could squeeze through.",
-  "back": "He is back early. \"What is that in your hand?\" The watcher has the stakes mended and {hours} hours are put on your time.",
-  "seen": "\"What is that in your hand?\" The watcher has the stakes mended and {hours} hours are put on your time.",
-  "heard": "The last stake cracks on the stones and the watcher starts awake. He has the stakes mended, and {hours} hours are put on your time.",
-  "out": "The last stake goes and you are through the gap. They still hold your things, and you still owe them {hours} hours.",
-  "crime": "breaking out of the holding pen",
-  "owed": "Still owed",
-  "no_fine": "You broke out. The watchers do not take coppers for that: {hours} hours are still owed.",
-  "back_prompt": "Give yourself up at the holding pen",
-  "back_title": "The Holding Pen",
-  "back_body": "A fresh-cut stake stands pale among the old ones. The watcher looks up, and slowly gets to his feet.",
-  "back_choice": "Go back in and sit out the rest ({hours} hours)",
-  "back_hint": "What you broke out of is answered, and your things come back at the end of it.",
-  "journal": "You ate through the stakes of the holding pen with rot and got away. The watchers hold your things still, and {hours} hours of your time are owed."
  },
  "learn": {
   "schools": "Learn {name}",
@@ -160,6 +120,60 @@
    "forbidden": "forbidden magic"
   }
  },
+ "refuse": {
+  "level": "You need more practice first: {skill} {level}.",
+  "no_room": "You cannot carry it.",
+  "broke": "You need {price} {coin}.",
+  "known": "You know this already.",
+  "book_full": "Your hide holds {max} spells. Rub one out first.",
+  "cast_rot_today": "Nothing answers. Your hand has done rot's work today.",
+  "rot_today": "Your hands still smell of rot. Come back tomorrow.",
+  "not_here": "You cannot learn that here.",
+  "unknown_school": "You have not learned that school.",
+  "unknown_form": "You have not learned that mark.",
+  "flourish": "Flourishes come with practice: {level}.",
+  "needs_table": "Spells are marked at a marking stone. There is one by the wise-woman's bench."
+ },
+ "marks": {
+  "washed": "The ash comes off your hands and goes away with the water."
+ },
+ "ice": {
+  "cut_off": [
+   "The river has him. Let it keep him!",
+   "I'm not wading into that.",
+   "There's no way over!"
+  ]
+ },
+ "bars": {
+  "choice": "Lay rot on the stakes ({n} of {of})",
+  "hint": "Will {will}, a bite of your own health, {time}. The wood goes black and soft under your palm.",
+  "short": "You have not the will for it. Rest first.",
+  "weak": "It would eat the last of you. Rest first.",
+  "guard": "The watcher",
+  "rail": "at the stakes, his eyes on you",
+  "round": "gone round the camp, and sometimes back early",
+  "doze": "asleep on his log, for now",
+  "bars": "The stakes",
+  "state": [
+   "sound",
+   "one stake eaten through",
+   "two stakes eaten through"
+  ],
+  "laid": "The stake turns soft as marrow and comes away in your hand. {left} more and you could squeeze through.",
+  "back": "He is back early. \"What is that in your hand?\" The watcher has the stakes mended and {hours} hours are put on your time.",
+  "seen": "\"What is that in your hand?\" The watcher has the stakes mended and {hours} hours are put on your time.",
+  "heard": "The last stake cracks on the stones and the watcher starts awake. He has the stakes mended, and {hours} hours are put on your time.",
+  "out": "The last stake goes and you are through the gap. They still hold your things, and you still owe them {hours} hours.",
+  "crime": "breaking out of the holding pen",
+  "owed": "Still owed",
+  "no_fine": "You broke out. The watchers do not take coppers for that: {hours} hours are still owed.",
+  "back_prompt": "Give yourself up at the holding pen",
+  "back_title": "The Holding Pen",
+  "back_body": "A fresh-cut stake stands pale among the old ones. The watcher looks up, and slowly gets to his feet.",
+  "back_choice": "Go back in and sit out the rest ({hours} hours)",
+  "back_hint": "What you broke out of is answered, and your things come back at the end of it.",
+  "journal": "You ate through the stakes of the holding pen with rot and got away. The watchers hold your things still, and {hours} hours of your time are owed."
+ },
  "binding": {
   "title": "{name}, {school} bound ({left})",
   "title_spent": "{name}, {school} spent",
@@ -194,19 +208,5 @@
   "refuse_full": "You hold {max} bindings already. Let go of one first.",
   "refuse_unknown": "You have not learned that school.",
   "refuse_goods": "You are short of {goods}. The smithy trades metal, the wise-woman's bench herbs."
- },
- "refuse": {
-  "level": "You need more practice first: {skill} {level}.",
-  "no_room": "You cannot carry it.",
-  "broke": "You need {price} {coin}.",
-  "known": "You know this already.",
-  "book_full": "Your hide holds {max} spells. Rub one out first.",
-  "cast_rot_today": "Nothing answers. Your hand has done rot's work today.",
-  "rot_today": "Your hands still smell of rot. Come back tomorrow.",
-  "not_here": "You cannot learn that here.",
-  "unknown_school": "You have not learned that school.",
-  "unknown_form": "You have not learned that mark.",
-  "flourish": "Flourishes come with practice: {level}.",
-  "needs_table": "Spells are marked at a marking stone. There is one by the wise-woman's bench."
  }
 }
