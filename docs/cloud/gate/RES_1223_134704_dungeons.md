@@ -1,13 +1,15 @@
-# Result 1223_134704_dungeons (part, 14 to come, 14:11 UTC, by GT8)
+# Result 1223_134704_dungeons (part, 12 to come, 14:12 UTC, by GT8)
 - branch: claude/prod-moments-one@e9dc630d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|
 | moments_barrow | 0 | 188 | 0 | 0 |
+| moments_beast_nest | 0 | 160 | 0 | 0 |
 | moments_catacomb | 0 | 135 | 0 | 0 |
 | moments_crypt | 0 | 176 | 0 | 0 |
 | moments_mine | 0 | 171 | 0 | 0 |
 | moments_ruin_hideout | 0 | 135 | 0 | 0 |
+| moments_sewer | 0 | 165 | 0 | 0 |
 | moments_smugglers_cove | 0 | 207 | 0 | 0 |
 | moments_warren | 0 | 165 | 0 | 0 |
 
@@ -16,6 +18,13 @@
   [PASS] MO2 barrow: staged in 6 of 6 levels, new faults of the walk [], no room in []
   [PASS] MO30 barrow: nothing of it stands on a stair or before a door []; planted, one that does is found: true
 SUMMARY test_site_moments: 6 passed, 0 failed
+```
+
+**moments_beast_nest** (rc=0, 160 s)
+```
+  [PASS] MO2 beast_nest: staged in 6 of 6 levels, new faults of the walk [], no room in []
+  [PASS] MO30 beast_nest: nothing of it stands on a stair or before a door []; planted, one that does is found: true
+SUMMARY test_site_moments: 5 passed, 0 failed
 ```
 
 **moments_catacomb** (rc=0, 135 s)
@@ -44,6 +53,13 @@ SUMMARY test_site_moments: 11 passed, 0 failed
 ```
   [PASS] MO2 ruin_hideout: staged in 6 of 6 levels, new faults of the walk [], no room in []
   [PASS] MO30 ruin_hideout: nothing of it stands on a stair or before a door []; planted, one that does is found: true
+SUMMARY test_site_moments: 5 passed, 0 failed
+```
+
+**moments_sewer** (rc=0, 165 s)
+```
+  [PASS] MO2 sewer: staged in 6 of 6 levels, new faults of the walk [], no room in []
+  [PASS] MO30 sewer: nothing of it stands on a stair or before a door []; planted, one that does is found: true
 SUMMARY test_site_moments: 5 passed, 0 failed
 ```
 
