@@ -799,7 +799,7 @@ func will_short(player_slot: int) -> bool:
 	var w := will_of(int(p.actor))
 	var readied := spell_of(player_slot)
 	var row: Dictionary = readied.recipe if readied.has("recipe") else data.spell(String(readied.bolt))
-	var cost := float(row.get("will_cost", 0.0)) * float(knobs["magic.cost_scale"])
+	var cost := _row_cost(row) * float(knobs["magic.cost_scale"])
 	# cloud SK: the same price and debt floor charge_will uses.
 	var b := sk_book()
 	var sub := String(row.get("substance", ""))
@@ -807,12 +807,22 @@ func will_short(player_slot: int) -> bool:
 	return float(w.cur) - cost < -sk_debt_floor(b, player_slot, sub) * float(w.max)
 
 
+## cloud SK magic: what a row of the catalogue costs here: the walked valley's price for its school and shape
+## (SpellCraft.will_cost) while a session is bound, the catalogue's own (by the matter it moves) in a rig without one.
+## A written spell's row already carries its price (ValleyM9SpellBridge.cost_fn).
+func _row_cost(row: Dictionary) -> float:
+	var c := -1.0
+	if _session_w != null and _session_w.get_ref() != null and not row.has("recipe_hash"):
+		c = SpellCraft.will_cost(String(row.get("substance", "")), String(row.get("form", "")))
+	return c if c >= 0.0 else float(row.get("will_cost", 0.0))
+
+
 ## Spends a spell's Will for `actor_id` (MagicSystem's rule: overcast into debt down to -50 % of the pool, refused
 ## below). Returns {why ("" or "not enough will"), cost, over (the overspend: MagicSystem's backlash chance)}.
 func charge_will(actor_id: int, spell_id: String) -> Dictionary:
 	var row := data.spell(spell_id)
 	var w := will_of(actor_id)
-	var cost := float(row.get("will_cost", 0.0)) * float(knobs["magic.cost_scale"])
+	var cost := _row_cost(row) * float(knobs["magic.cost_scale"])
 	# cloud SK: the caster's magic skill (by the school) prices the cast and sets how deep into debt it may go.
 	var b := sk_book()
 	var ps := _slot_of_actor(actor_id)

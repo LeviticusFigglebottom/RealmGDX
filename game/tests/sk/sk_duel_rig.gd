@@ -48,6 +48,13 @@ const BUILDS := {
 	"sanctity": {"side": "caster", "path": "mage", "main": "mysteries", "buys": [["schools", "sanctity"], ["write", "sanctity", "touch"], ["write", "sanctity", "bolt"], ["forms", "ward"], ["forms", "aura"], ["write", "sanctity", "aura"]],
 		"spells": [["sanctity", "aura", "hurt 40", "no_aura"], ["sanctity", "touch", "hurt 30", "alone 3"], ["sanctity", "bolt", "dead"], ["heat", "bolt"]]},
 }
+## What the walked valley's own hooks let a skill learn in a game day (72 minutes of play), raw: sixty casts of 4
+## (sk_hooks_lore CAST_DAY_CAP), two steps of the weapon's level (WeaponSkills LIVE_DAY_MAX_STEPS). bots.json's hours know
+## no such bound; `live_caps` puts it on them.
+const LIVE_DAY_H := 1.2
+const LIVE_CASTS_RAW := 240.0
+var live_caps := false
+
 const FIGHTERS: Array[String] = ["sword", "axe", "spear", "dagger"]
 const CASTERS: Array[String] = ["flame", "frost", "storm", "tide", "stone", "rot", "sanctity"]
 
@@ -57,7 +64,7 @@ const FIGHTS := {
 	"three": {"road": ["bandit_skirmisher", "bandit_cleaver", "bandit_skirmisher"]},
 	"wolves": {"wolves": true},
 	"mail": {"road": ["bandit_cleaver"]},
-	"bones": {"bones": 3},
+	"bones": {"bones": 2},
 	"caster": {"road": ["outlaw_caster"]},
 	"day": {"chain": ["one", "wolves", "three"]},      # three fights, PAUSE_S between, nothing eaten or bound
 }
@@ -229,7 +236,7 @@ func _slab(at: Vector3, size: Vector3) -> StaticBody3D:
 	return b
 
 
-## Three skeletons on a flat floor, as the Sunken Vault seats its own (VaultFight): the barrow's bestiary unchanged.
+## Skeletons on a flat floor, as the Sunken Vault seats its own (VaultFight): the barrow's bestiary unchanged.
 func _hall() -> DungeonBestiary:
 	var vol := VoxelVolume.new()
 	vol.create(Vector3i(HALL, 48, HALL))
@@ -287,11 +294,17 @@ func _grow(b: Dictionary, hours: float) -> void:
 	var order: Array = plan.keys()
 	order.sort_custom(func(x: Variant, y: Variant) -> bool: return float(plan[x]) > float(plan[y]))
 	var played := 0.0
+	var taught := {}
 	while played < hours - 0.01:
 		for q in int(ceil(float(plan[order[0]]) * 4.0)):
 			for s: String in order:
 				if q < int(round(float(plan[s]) * 4.0)) and played < hours - 0.01:
-					book.practise(SLOT, s, float(bots.xp_per_hour.get(s, 0)) * 0.25, "bot")
+					var raw := float(bots.xp_per_hour.get(s, 0)) * 0.25
+					if live_caps and (s in ["elements", "mysteries"] or s in WeaponSkills.CANONICAL_FAMILIES):
+						var a_day := LIVE_CASTS_RAW if s in ["elements", "mysteries"] else 2.0 * WeaponSkills.xp_for_level_step(mini(99, book.level(SLOT, s)))
+						raw = clampf(a_day * ceilf((played + 0.25) / LIVE_DAY_H) - float(taught.get(s, 0.0)), 0.0, raw)
+						taught[s] = float(taught.get(s, 0.0)) + raw
+					book.practise(SLOT, s, raw, "bot")
 					played += 0.25
 			_spend(order, path)
 	ws.unregister_slot(SLOT)
@@ -465,7 +478,7 @@ func _stand() -> void:
 		for i in df.occupants.size():
 			var rec: Dictionary = df.occupants[i]
 			_reset_bones(rec, i < int(_fight.bones))
-			var at := AT + Vector3(sin(a), 0.0, cos(a)) * 7.0 + Vector3(cos(a), 0.0, -sin(a)) * (float(i) - 1.0) * 1.6
+			var at := AT + Vector3(sin(a), 0.0, cos(a)) * 7.0 + Vector3(cos(a), 0.0, -sin(a)) * (float(i) - 0.5) * 1.8
 			rec.cell = Vector3(df.world_to_cell(at).round())
 			rec.home = rec.cell
 			(rec.ai as MonsterAI).cell_pos = rec.cell

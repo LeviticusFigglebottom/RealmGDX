@@ -45,6 +45,11 @@
  "hint_after_casts": 5,
  "flourish_level": 20,
  "flourishes": ["focused", "wide", "lingering", "quiet"],
+ "will": {
+  "doc": "What a spell asks of his Will in the walked valley: the shape's price x the school's x its flourishes' (modifiers.json cost_mult). A foe's bolt is 10 to 12 of his 32, a fan 8. A shape without a price costs what the composer reckons by the matter it moves.",
+  "forms": {"touch": 5, "bolt": 8, "cone": 12, "wave": 13, "rune": 10, "ward": 14, "aura": 14},
+  "schools": {"heat": 1.0, "cold": 0.8, "charge": 1.2, "water": 0.5, "earth": 1.1, "rot": 0.9, "sanctity": 1.6}
+ },
  "skill_of": {"heat": "elements", "cold": "elements", "charge": "elements", "water": "mysteries", "earth": "mysteries", "rot": "mysteries", "sanctity": "mysteries"},
  "schools": {
   "cold": {"at": "table", "level": 3, "price_cp": 40, "minutes": 60},
