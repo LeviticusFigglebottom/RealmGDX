@@ -1076,6 +1076,9 @@ func _mount_audio_stack() -> void:
 	sound_bank.name = "SoundBank"
 	add_child(sound_bank)
 	sound_bank.setup(SoundBank.DEFAULT_SOUNDS_JSON, SoundBank.DEFAULT_REQUESTS_REL, prefs_store, local_slot)
+	sound_bank.add_manifest("res://audio/moment_sounds.json")      # cloud AU: the dungeon kinds' moments, by their base names too
+	for beasts: String in ["creature_sounds", "mount_sounds"]:      # read by warm()'s thread, not in the frame that needs the first growl
+		sound_bank.add_manifest("res://audio/%s.json" % beasts)
 	if OS.get_environment("REALM_COLD_COMBAT") != "1":      # (first_blow_perf measures without)
 		sound_bank.warm()
 
@@ -1103,6 +1106,7 @@ func _mount_audio_stack() -> void:
 
 	var init_biome := String(world.biome_id) if world != null else "temperate_meadow"
 	audio_bridge.set_biome_ambience(init_biome, 0.0 if is_automated_mode() else 1.5, SoundBank.DEFAULT_AMBIENCE_DB)
+	WorldSound.mount(self, sound_bank, audio_bridge, valley_seed, local_slot)  # cloud AU: places, people, music, mix (game/audio/world)
 
 
 func _mount_autosave() -> void:
@@ -1426,7 +1430,7 @@ func _bind_hud_orchestrator() -> void:
 		"music_context": _build_valley_music_context(),
 		"photo_anchor_provider": Callable(self, &"_photo_mode_anchor"),
 		"player_grid_provider": Callable(self, &"_player_atlas_grid_coords"),
-		"route_open_map_to_atlas": true,
+		"route_open_map_to_atlas": false,      # one map: the key opens the drawn chart (ui/map); the old sheet of survey and sky is reached from it
 		"on_theme_changed": Callable(self, &"_on_orchestrator_theme_changed"),
 		"on_needs_mode": Callable(self, &"_on_orchestrator_needs_mode"),
 		"on_weather_changed": Callable(self, &"_on_orchestrator_weather_changed"),
@@ -1453,7 +1457,10 @@ func _bind_hud_orchestrator() -> void:
 	_register_hero_name()
 	ValleyFirstHour.of(self).bind()  # cloud Z first hour: the goal line and the notices' gate, before the feed's first poll
 	hud_orchestrator.bind_world(ctx)
+	_fill_map_page()
 	_bind_pad_pages()
+	# One map: the drawn chart of the interface lane (ui/map/chart_canvas.gd), on MapKnowledge. Cloud U's sheet of what the slot
+	# knows (world/mapknow/known_land_page.gd) stands on the same page and is not bound (docs/cloud/z/OWNERS.md).
 	if hud_orchestrator.acoustics_director != null and is_instance_valid(hud_orchestrator.acoustics_director):
 		hud_orchestrator.acoustics_director.suppress_procedural_audio_in_live_play = true
 	if hud_orchestrator.music_director != null and is_instance_valid(hud_orchestrator.music_director):
@@ -1550,9 +1557,7 @@ func _fill_orchestrator_pages() -> void:
 		var host := hud_orchestrator.screens_host
 		var sites := _build_orchestrator_sites()
 		host.with_screen(&"map", func(s: Control) -> void: (s as MapScreen).set_sites(sites), "sites")
-		if world != null:      # PLACES.md: the journey's pins and the waypoint, drawn (cloud U part 5: and the map's knowledge, region on or off)
-			var wpins := _map_world_pins()
-			host.with_screen(&"map", func(s: Control) -> void: (s as MapScreen).set_world_pins(wpins), "pins")
+		_fill_map_page()
 		host.with_screen(&"chronicle", func(s: Control) -> void: (s as ChronicleViewerScreen).set_settlement(sid), "settlement")
 		var actor_id := int(session.game_session.slots.person_of(local_slot)) if session.game_session != null else (1001 + local_slot)
 		var ledger: Variant = ValleyEconomyBinding.of(self).ledger()
@@ -1564,6 +1569,33 @@ func _fill_orchestrator_pages() -> void:
 		var dk := _in_dungeon
 		host.with_screen(&"market", func(s: Control) -> void: (s as MarketScreen).bind(
 			slot, ledger, mstate, chron, nfeed, bus, actor_id, cult, dk, false), "bind")
+
+
+const ChartSource := preload("res://ui/map/chart_source.gd")
+
+
+## The map page's share of the world. At the journey's start as well as at each change of scene: it came with the first
+## change only, and until then the page knew neither the journey's pins nor the ground.
+func _fill_map_page() -> void:
+	if world == null or hud_orchestrator == null or hud_orchestrator.screens_host == null:
+		return
+	var host := hud_orchestrator.screens_host
+	var wpins := _map_world_pins()      # PLACES.md: the journey's pins and the waypoint (cloud U part 5: and the map's knowledge, region on or off)
+	host.with_screen(&"map", func(s: Control) -> void: (s as MapScreen).set_world_pins(wpins), "pins")
+	ChartSource.Ground.of(world, "valley")
+	ChartSource.Ground.of(world, "country")      # null with the region off; its drawing begins now, long before he opens the page
+	host.with_screen(&"map", func(s: Control) -> void: _bind_chart(s as MapScreen), "chart")
+
+
+## The map page draws the ground he walks, himself on it, the goal and his pin (ui/map/chart_source.gd).
+func _bind_chart(page: MapScreen) -> void:
+	page.set_chart_source(func(sites: Array) -> Dictionary: return ChartSource.read(self, local_slot, sites) if world != null and session != null else {})
+	if not page.has_meta(&"chart_bound"):
+		page.set_meta(&"chart_bound", true)
+		page.set_zoom_mode(MapScreen.ZOOM_LOCAL)          # it opens on the ground about him; the whole valley is one press away
+		page.land_pinned.connect(func(slot: int, at: Vector2, label: String) -> void: ChartSource.set_pin(self, slot, at, label))
+		page.land_unpinned.connect(func(slot: int) -> void: ChartSource.clear_pin(self, slot))
+		page.atlas_asked.connect(action_open_atlas, CONNECT_DEFERRED)
 
 
 ## Region on (PLACES.md): the local slot's map pins (world x, z in metres, as SettlementReasons lays them) and where
@@ -2964,7 +2996,8 @@ func site_dungeon_room_tick(dt: float) -> String:
 	return rid
 
 
-func _travel_to_hamlet(next_idx: int) -> void:
+## `save`: false when the caller sets him down elsewhere yet (a trip by road) and saves itself with `save_the_arrival`.
+func _travel_to_hamlet(next_idx: int, save := true) -> void:
 	# PLACES.md: with the region on every hamlet of the roster is a place of this one world; one that is not (no open
 	# ground there) is not gone to at all, rather than built as a world of its own.
 	if world != null and world.region != null and not world.hamlet_in_country(clampi(next_idx, 0, session.valley_map.hamlets.size() - 1)):
@@ -2991,7 +3024,12 @@ func _travel_to_hamlet(next_idx: int) -> void:
 		_show_active_arrival_digest(arrival_items, String(h["name"]), String(h.get("culture", "hearthfolk")))
 	if hud != null:
 		hud.show_toast("You reach %s." % String(h["name"]))
-	request_valley_autosave(AutosaveManager.TRIGGER_TRAVEL, "Travelled to %s" % String(h["name"]), true)
+	if save:
+		save_the_arrival()
+
+
+func save_the_arrival() -> void:
+	request_valley_autosave(AutosaveManager.TRIGGER_TRAVEL, "Travelled to %s" % String(session.valley_map.hamlets[_hamlet_idx]["name"]), true)
 
 
 func action_cycle_hamlet() -> void:
@@ -3093,7 +3131,8 @@ func _wake_at_tavern(rests_before: int, out: Dictionary) -> void:
 	ValleyNeeds.of(self).after_sleep(local_slot, rests_before)  # lane N needs: the night drained as sleep, then rested
 	if hud != null:
 		hud.refresh(session, world, current_camera_label(), _in_dungeon)
-		hud.show_toast("You take a room for the night and sleep. You wake warm, dry and rested.")
+		var bed := RealmLawLife.bed_line(self)   # cloud U laws: guest right, by name
+		hud.show_toast("You take a room for the night and sleep. You wake warm, dry and rested." + (" " + bed if bed != "" else ""))
 	out.merge(request_valley_autosave(AutosaveManager.TRIGGER_SLEEP, "%s — Tavern Rest" % session.settlement_name(), true))
 
 
@@ -3456,7 +3495,7 @@ func pick_words(t: Dictionary) -> String:
 		"land":  # lane N land
 			return ValleyLand.prompt_for(t)
 		"needs":  # lane N needs
-			return ValleyNeeds.prompt_of(String(t.get("ref", "")))
+			return ValleyNeeds.prompt_of(String(t.get("ref", ""))) + (RealmLawLife.well_suffix(self) if String(t.get("ref", "")) == "well" else "")
 		"theme_site":
 			var tsp := get_node_or_null(ThemeSites.NODE_NAME) as ThemeSites
 			return tsp.prompt_for(t) if tsp != null else ""

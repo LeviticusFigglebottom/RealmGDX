@@ -1,4 +1,4 @@
-"""Planted faults for the own-business rules (O01, O02) of tools/town_life/town_lint.py: the shipped file is clean."""
+"""Planted faults for the own-business rules (O01 to O03) of tools/town_life/town_lint.py: the shipped file is clean."""
 from __future__ import annotations
 
 import copy
@@ -26,8 +26,11 @@ def test_shipped_own_is_clean():
     ("O01", lambda f: f["stand"].pop("bakery")),
     ("O02", lambda f: f["stand"]["tailor"].append("no_such_prop")),
     ("O02", lambda f: f["stand"].update(tavern=[])),
+    ("O03", lambda f: f["days"].append(dict(f["days"][0]))),
+    ("O03", lambda f: f["days"].append({"if": {"trait": "saintly"}, "text": "x"})),
+    ("O03", lambda f: f.update(days=[d for d in f["days"] if d.get("if")])),
 ])
 def test_planted(code, fault):
     d = copy.deepcopy(DOC)
-    fault(d["found"])
+    fault(d if code == "O03" else d["found"])
     assert code in {x.split(" ")[0] for x in tl.validate_own(d, KINDS, MODELS)}

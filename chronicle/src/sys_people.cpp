@@ -67,6 +67,16 @@ i32 rank(const World& w, const Person& p) {
     }
     return p.office ? 1 : 0;
 }
+// Free cities and other realms of one town (politics.model living; cloud U, SPEC_LEDGER S03): they have few governors or none, so where
+// the seat is elected or the realm is one town its nobles and officials may plot too; with no land to break away with, for the seat itself (OP_STRIKE).
+bool one_town(const World& w, EntityId f) { return w.P.politics_living && w.faction(f).settlements.size() == 1; }
+// Where the seat is elected it might be anybody's: a content realm holds an ambitious man back half as much as one with a born heir.
+fx seat_lure(const World& w, const Person& p, fx coh) {
+    if (!w.P.politics_living || w.faction(p.liege).succession_law != SUCC_ELECTIVE) return 0;
+    return fx_add(fx_mul(F(4, 10), coh), fx_mul(F(4, 10), fx_max(0, tr(p, T_AMBITIOUS))));
+}
+bool may_plot(const World& w, const Person& p) { return p.office || ((p.role == ROLE_NOBLE || p.role == ROLE_OFFICIAL) && w.P.politics_living && p.liege &&
+                                                                          (one_town(w, p.liege) || w.faction(p.liege).succession_law == SUCC_ELECTIVE)); }
 fx plot_share(const World& w, const Situation& s) {
     EntityId f = s.subjects[0];
     u32 total = w.realm_population(f), held = 0;
@@ -413,7 +423,7 @@ void run_notable_chunk(World& w, const World::NotableSlotEntry* entries, size_t 
             op2_tgt = r.id; op2_seq = seq++; op2_val = (i16)nop; op2_hint = r_hint;
 
             // Fast exit when no plot branch can possibly trigger (most notables).
-            if (!p.plot && !fc.plot && !(p.office && p.role != ROLE_HEIR && p.spouse != r.id && p.parent != r.id)) { finish_item(); continue; }
+            if (!p.plot && !fc.plot && !(may_plot(w, p) && p.role != ROLE_HEIR && p.spouse != r.id && p.parent != r.id)) { finish_item(); continue; }
 
             Ctx c{w, tick, p.id, out, key_ok ? ok : 0};
             c.issuer_h = e.eh; c.key_pass = pass; c.key_lazy = !key_ok; c.seq = seq;
@@ -428,6 +438,7 @@ void run_notable_chunk(World& w, const World::NotableSlotEntry* entries, size_t 
                     u = fx_sub(u, fx_mul(F(5, 10), tr(p, T_LOYAL)));
                     u = fx_add(u, fx_mul(F(3, 10), tr(p, T_BOLD)));
                     u = fx_sub(u, fx_mul(F(8, 10), coh));
+                    u = fx_add(u, seat_lure(w, p, coh));
                     u = fx_sub(fx_add(u, noise()), F(25, 100));
                     if (u > 0 && rp.chance(F(3, 10))) c.emit(OP_FORM_PLOT, p.liege);
                 } else {
@@ -454,12 +465,12 @@ void run_notable_chunk(World& w, const World::NotableSlotEntry* entries, size_t 
                 if (s.wanting[0] == p.id) {
                     fx share = plot_share(w, s);
                     fx need = fx_sub(fx_add(F(10, 100), fx_mul(F(45, 100), coh)), fx_mul(F(5, 100), tr(p, T_BOLD)));
-                    if (share >= need) { c.emit(OP_DECLARE_REVOLT, s.id); }
+                    if (share >= need && (!w.P.politics_living || plot_holds_land(w, s))) { c.emit(OP_DECLARE_REVOLT, s.id); }
                     else {
                         fx u = fx_mul(F(-12, 10), o_fx);
                         u = fx_add(u, fx_mul(F(6, 10), tr(p, T_AMBITIOUS)));
                         u = fx_sub(u, fx_mul(F(5, 10), tr(p, T_LOYAL)));
-                        u = fx_add(fx_sub(u, fx_mul(F(8, 10), coh)), noise());
+                        u = fx_add(fx_add(fx_sub(u, fx_mul(F(8, 10), coh)), seat_lure(w, p, coh)), noise());
                         if (u < F(-45, 100)) c.emit(OP_LEAVE_PLOT, s.id);
                     }
                 } else {
@@ -573,12 +584,13 @@ void intent_notable(Ctx& c) {
     auto noise = [&]() { return fx_mul(rd.bell(F(15, 100)), fx_add(FX_ONE, fx_max(0, tr(p, T_HOT)))); };
     if (!p.plot) {
         if (!f.plot) {
-            if (p.office && p.role != ROLE_HEIR && p.spouse != r.id && p.parent != r.id) {
+            if (may_plot(w, p) && p.role != ROLE_HEIR && p.spouse != r.id && p.parent != r.id) {
                 fx u = fx_mul(F(-12, 10), o);
                 u = fx_add(u, fx_mul(F(6, 10), tr(p, T_AMBITIOUS)));
                 u = fx_sub(u, fx_mul(F(5, 10), tr(p, T_LOYAL)));
                 u = fx_add(u, fx_mul(F(3, 10), tr(p, T_BOLD)));
                 u = fx_sub(u, fx_mul(F(8, 10), coh));
+                u = fx_add(u, seat_lure(w, p, coh));
                 u = fx_sub(fx_add(u, noise()), F(25, 100));
                 if (u > 0 && rp.chance(F(3, 10))) c.emit(OP_FORM_PLOT, f.id);
             }
@@ -607,11 +619,11 @@ void intent_notable(Ctx& c) {
     if (s.wanting[0] == p.id) {
         fx share = plot_share(w, s);
         fx need = fx_sub(fx_add(F(10, 100), fx_mul(F(45, 100), coh)), fx_mul(F(5, 100), tr(p, T_BOLD)));
-        if (share >= need) { c.emit(OP_DECLARE_REVOLT, s.id); return; }
+        if (share >= need && (!w.P.politics_living || plot_holds_land(w, s))) { c.emit(OP_DECLARE_REVOLT, s.id); return; }
         fx u = fx_mul(F(-12, 10), o);
         u = fx_add(u, fx_mul(F(6, 10), tr(p, T_AMBITIOUS)));
         u = fx_sub(u, fx_mul(F(5, 10), tr(p, T_LOYAL)));
-        u = fx_add(fx_sub(u, fx_mul(F(8, 10), coh)), noise());
+        u = fx_add(fx_add(fx_sub(u, fx_mul(F(8, 10), coh)), seat_lure(w, p, coh)), noise());
         if (u < F(-45, 100)) c.emit(OP_LEAVE_PLOT, s.id);
     } else {
         fx u = fx_mul(-FX_ONE, o);

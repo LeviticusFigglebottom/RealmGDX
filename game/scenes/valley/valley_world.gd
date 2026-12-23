@@ -374,7 +374,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 			carpet.heads_fn = player_heads
 			_terrain_root.add_child(carpet)
 			ground_carpet = carpet
-		if build_visuals_enabled and DisplayServer.get_name() != "headless":
+		if build_visuals_enabled and WorldSound.on():
 			var voice := WaterVoice.new()
 			voice.flows.append(WaterFlow.belorgard(landscape))
 			if region != null and region.water_flow != null:

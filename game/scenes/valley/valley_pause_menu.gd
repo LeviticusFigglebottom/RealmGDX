@@ -558,6 +558,11 @@ func close(recapture := true) -> void:
 
 
 func _back_is_taken() -> bool:
+	# Cloud Y: Esc in a talk belongs to the talk. After a trip or a load the menu stands behind the talk in the tree and
+	# had the key first: it opened over the conversation, and the conversation never closed.
+	var orch: Variant = scene.get("hud_orchestrator")
+	if orch is WorldHudOrchestrator and (orch as WorldHudOrchestrator).is_dialogue_open():
+		return true
 	if scene.has_method(&"back_is_taken") and bool(scene.call(&"back_is_taken")):
 		return true
 	for n: Node in get_tree().get_nodes_in_group(&"back_key_takers"):   # windows outside the scene: the waypost's journal
