@@ -449,10 +449,15 @@ func _meet_one(word: PackedStringArray) -> String:
 		await LJ.press(self, v, &"interact")
 		await J.frames(self, 3)
 		if not talk.is_open():
+			print("INFO nobody answered at %s: '%s', cards %s, held %s" % [a.key, v.interact_prompt(), LJ.card_ids(v), v.hud_orchestrator.get_active_suppression_reasons()])
+			for way: String in ["close", "leave"]:
+				LJ.press_card(v, way)
+			await J.frames(self, 3)
 			continue
 		var said := str(talk.last_response.get("lines", []))
 		talk.close()
 		await J.frames(self, 3)
+		print("INFO %s was to say '%s' and said %s" % [a.key, t, said.left(300)])
 		if Array(word).any(func(w: String) -> bool: return said.contains(w)):
 			return "%s: %s" % [dl.store.first_name(id), t]
 	return ""
@@ -485,6 +490,10 @@ func _people() -> void:
 	var rot := _greets(words)
 	var hard := _charm()
 	var shown := bool(_seen()["morph.rot"])
+	# The fires he laid in town made him a wanted man, and that is spoken of before any hand: he has answered for them here.
+	SpellCraft.of(v.session).grant_licence(slot, 90)
+	var lw := ValleyLaw.of(v.session)
+	lw.answer_charges(slot, lw.open_charges(slot))
 	var face_to_face := ""
 	for _i in 14:                                    # who is about changes with the hour, and what each would say with the day
 		face_to_face = await _meet_one(words)
