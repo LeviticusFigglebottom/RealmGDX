@@ -16,7 +16,7 @@ extends Node
 ##       &"map"     (day rollover) the local map from the Chronicle and the structure states;
 ##                  together these are ValleySession.sync_all(), split so each lands in its own frame;
 ##       &"scene"   (day rollover, or every `scene_refresh_minutes`) the scene's weather/sky/calendar refresh.
-##   - A new journey starts at `DEFAULT_JOURNEY_START_HOUR` (18:00, dusk) of its start day (decision Q4):
+##   - A new journey starts at `DEFAULT_JOURNEY_START_HOUR` (15:00) of its start day:
 ##     `begin_journey()` moves a fresh Chronicle (minute 0 of a day) to that hour BEFORE the AtmosphereRig takes its
 ##     first snapshot, and the rig then starts its clock at the snapshot's own time of day.
 ##
@@ -53,8 +53,8 @@ signal day_rolled(day_start_tick: int, days_crossed: int)
 const TICKS_PER_DAY := 1440
 const DEFAULT_STEP_MINUTES := 60
 const PUMP_S := 0.25                 # seconds between reads of the sky clock (P1 perf, round six)
-## Decision Q4: a new journey arrives at dusk.
-const DEFAULT_JOURNEY_START_HOUR := 18.0
+## When a new journey arrives: the journey's own number (JourneyStart).
+const DEFAULT_JOURNEY_START_HOUR := float(preload("res://scenes/valley/journey_start.gd").START_HOUR)
 ## Weather and sky are refreshed at most this often (game minutes) between day rollovers.
 const DEFAULT_SCENE_REFRESH_MINUTES := 180
 ## Chronicle events below this importance are left to the world (prices, books, talk): no notice item.

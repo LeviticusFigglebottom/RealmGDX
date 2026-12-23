@@ -2,7 +2,7 @@ extends SceneTree
 ## Vertical slice WS1, journey continuity, through the real launcher and MainMenu wizard (headless):
 ##   JC01-JC07  two New Journey runs with a different preset, start settlement and background boot the valley in
 ##              their own start settlement, on the wizard's own Chronicle, with different OPENING ties.
-##   JC08-JC10  a new journey starts at 18:00 on the OPENING start date (N days before a core holiday), and the
+##   JC08-JC10  a new journey starts at 15:00 on the OPENING start date (N days before a core holiday), and the
 ##              sky clock shows it.
 ##   JC18       the journey sets the OPENING date, WS4's living clock sets the hour (no double move).
 ##   JC17       the start hour travels as the session-config key `start_hour` (wizard -> valley; WS4's clock reads it).
@@ -216,8 +216,8 @@ func _section_start_time(j: Dictionary) -> void:
 	var s := v.session
 	var tick := int(s.chronicle.call(&"get_tick"))
 	var start: Dictionary = s.journey.get("start", {}) if s.journey.get("start") is Dictionary else {}
-	_gate("JC08", posmod(tick, 1440) == 18 * 60 and int(start.get("tick", -1)) == tick,
-		"a new journey starts at 18:00 game time",
+	_gate("JC08", posmod(tick, 1440) == 15 * 60 and int(start.get("tick", -1)) == tick,
+		"a new journey starts at 15:00 game time (the lead, 22 December: the town still open, the evening ahead)",
 		"tick=%d minute_of_day=%d date=%s" % [tick, posmod(tick, 1440), String(s.chronicle.call(&"get_date"))])
 	var hols := JourneyStartT.core_holidays(s.settlement_culture(s.active_settlement_id))
 	var day_of_year := posmod(floori(float(tick) / 1440.0), 360) + 1
@@ -229,22 +229,22 @@ func _section_start_time(j: Dictionary) -> void:
 		"the start date is the OPENING date: %d days before a core holiday of the start culture" % JourneyStartT.DEFAULT_NEAR_HOLIDAY_DAYS,
 		"holiday=%s (%s) doy=%d" % [String(start.get("holiday_id", "")), String(start.get("holiday_name", "")), day_of_year])
 	var rig_hour := v.atmosphere_rig.get_hour() if v.atmosphere_rig != null else -1.0
-	_gate("JC10", absf(rig_hour - 18.0) < 0.25,
-		"the sky clock opens at dusk with the Chronicle", "rig_hour=%.3f" % rig_hour)
+	_gate("JC10", absf(rig_hour - 15.0) < 0.25,
+		"the sky clock opens in the afternoon with the Chronicle", "rig_hour=%.3f" % rig_hour)
 	# WS1 sets the OPENING date, WS4's living clock sets the hour: exactly one of them moves the hour.
 	var clock: Node = v.get("living_clock") as Node
-	_gate("JC18", String(start.get("hour_set_by", "")) == "living_clock" and clock != null and posmod(tick, 1440) == 18 * 60,
-		"the OPENING date comes from the journey, the 18:00 hour from the WS4 living clock (session_config start_hour)",
+	_gate("JC18", String(start.get("hour_set_by", "")) == "living_clock" and clock != null and posmod(tick, 1440) == 15 * 60,
+		"the OPENING date comes from the journey, the 15:00 hour from the WS4 living clock (session_config start_hour)",
 		"hour_set_by=%s clock=%s" % [String(start.get("hour_set_by", "")), str(clock != null)])
 	# The start hour is a session-config key (`start_hour`) that the wizard sets and WS4's living clock also reads.
 	var cfg: Dictionary = j.get("cfg", {}) as Dictionary
 	var cfg_h := JourneyStartT.start_hour_from_config(cfg)
 	var dawn := JourneyStartT.opening_start(0, "hearthfolk", 0, 6.5)
 	var dflt := JourneyStartT.opening_start(0, "hearthfolk", 0)
-	_gate("JC17", cfg.has(JourneyStartT.START_HOUR_KEY) and is_equal_approx(cfg_h, 18.0)
-		and is_equal_approx(JourneyStartT.start_hour_from_config({}), 18.0)
-		and int(dawn["tick"]) == 390 and int(dflt["tick"]) == 1080,
-		"the wizard asks for 18:00 through the shared `start_hour` key; the start moment follows it",
+	_gate("JC17", cfg.has(JourneyStartT.START_HOUR_KEY) and is_equal_approx(cfg_h, 15.0)
+		and is_equal_approx(JourneyStartT.start_hour_from_config({}), 15.0)
+		and int(dawn["tick"]) == 390 and int(dflt["tick"]) == 900,
+		"the wizard asks for 15:00 through the shared `start_hour` key; the start moment follows it",
 		"cfg start_hour=%.2f, 06:30 -> tick %d, default -> tick %d" % [cfg_h, int(dawn["tick"]), int(dflt["tick"])])
 
 

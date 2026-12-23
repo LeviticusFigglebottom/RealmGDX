@@ -1,6 +1,6 @@
 extends SceneTree
 ## A Chronicle siege in the walked town (part "war", item 2), headless, from New Journey:
-##   REACH    New Journey ("A Land at War"); the world lives on; the player travels (the atlas's travel_settlement
+##   REACH    New Journey ("A Land at War"); the world lives on; the player travels (the session's travel_settlement
 ##            command on the CommandBus, with the player's slot) to a town the Chronicle has under siege. ValleySiege reads the
 ##            Chronicle (get_settlements `besieged`, the host whose goal it is).
 ##   LOOKS    the besiegers' camp stands on the side their host came from: tents, a palisade, a trebuchet, a ram, a
@@ -98,7 +98,6 @@ func _wait_hours(lv: LivingValley, hours: int) -> void:
 		await _frames(1)
 
 
-const AtlasT := preload("res://ui/models/atlas_travel_model.gd")
 const MarketT := preload("res://ui/models/market_trade_model.gd")
 
 
@@ -156,7 +155,9 @@ func _run() -> void:
 				break
 			var plan: Dictionary = lv.session.plan_settlement_travel(slot, t, "trot")
 			if bool(plan.get("ok", false)) and int(plan.get("travel_days", 99)) <= 2:
-				trip = AtlasT.new(lv.session, slot).travel(t, "trot")      # the atlas page's Travel button
+				# The session's own travel command, not a player's way: with the country off no page offers a trip (QA audit
+				# 2 #2, test_z_audit2). What is proved here is the siege once he is in the town.
+				trip = lv.session.submit_sim_command(slot, &"travel_settlement", {"to_settlement_id": t, "gait": "trot", "advance_chronicle": true})
 				await _frames(3)
 				arrived = t in _besieged_towns(lv) and int(lv.session.active_settlement_id) == t
 				break
@@ -168,7 +169,7 @@ func _run() -> void:
 		await _frames(1)
 	var town := int(lv.session.active_settlement_id)
 	print("  after %d days: at %s (%d), home %d; trip %s" % [days, lv.session.settlement_name(town), town, home, str(trip.get("message", ""))])
-	_ok("REACH", "the player arrives in a town the Chronicle holds under siege (the atlas's travel command)", arrived, "%d days" % days)
+	_ok("REACH", "the player arrives in a town the Chronicle holds under siege (the session's travel command)", arrived, "%d days" % days)
 	_ok("REACH", "ValleySiege takes the Chronicle's siege into the walked town (its host found)", vs.is_besieged() and int(vs.state().siege.get("besieger", 0)) != 0,
 		str(vs.state().siege))
 	if not vs.is_besieged():

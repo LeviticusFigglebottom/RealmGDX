@@ -83,6 +83,24 @@ func _run() -> void:
 	var t0 := TownLife.now_min(v)
 	var slept := false
 	if not inn.is_empty():
+		if not ValleyOrientation.may_sleep(v):      # by day the beds are shut and say when; then the wait key, until dusk
+			await _go(v, inn)
+			await D.press(&"interact")
+			LJ.press_card(v, "buy")
+			await process_frame
+			var beds: Array = (tl.last_card["choices"] as Array).filter(func(c: Dictionary) -> bool: return (TownModel.row_of(inn, String(c["id"]).trim_prefix("buy:")).get("use", {}) as Dictionary).has("sleep"))
+			_gate("TJ5d", not beds.is_empty() and beds.all(func(c: Dictionary) -> bool: return not bool(c["enabled"]) and String(c["hint"]).contains("dusk")),
+				"by day (%.1f h) every bed at the inn is shut and says when" % TownLife.hour_of(v), str(beds))
+			LJ.press_card(v, "back")
+			await process_frame
+			LJ.press_card(v, "leave")
+			await process_frame
+			await D.press(&"rest_wait")
+			await process_frame
+			ValleyRest.of(v)._card.choice_selected.emit("wait_dusk")
+			for _i in 6:
+				await process_frame
+		t0 = TownLife.now_min(v)
 		await _go(v, inn)
 		await D.press(&"interact")
 		for id: String in LJ.card_ids(v):

@@ -14,6 +14,10 @@ extends SceneTree
 ##   L8  CLOCK   every trip takes the hours the waystone says, by the clock the player sees, and it named the hour of
 ##               arrival (and that the stalls are shut then, when they are). AUDIT_2 (trader): "3.5 h" took 2 h.
 ##   L7  SAVE    quick save and load keep Wilimere's dearth (the next unit's price).
+## Since QA audit 2 #2 a player has trips only with the country on, where Wilimere has its own ground and stalls
+## (test_w_fix_trade_live T7 trades there as he does). This run keeps to the two boards and the bound, which are the same
+## ledgers either way, on the ground built anew (ValleyRoadTravel.rebuild_trips). NOT proved here: the run on the country's
+## own stalls (for lane W).
 ##   godot --headless --path game --script res://tests/w_travel/test_w_fix_luxury_live.gd
 const QP := preload("res://tests/qa/qa_play_common.gd")
 const LJ := preload("res://tests/life/life_journey.gd")
@@ -164,6 +168,7 @@ func _run() -> void:
 	if not bool(b.get("ok", false)):
 		_finish()
 		return
+	ValleyRoadTravel.of(p.v).rebuild_trips = true      # the other town on this ground: see the head
 	await p.frames(30)
 	_gate("L1", _lux() >= 2, "START: the merchant's pack holds luxury", "luxury %d, purse %d" % [_lux(), p.purse()])
 	await p.sleep_flagon()
@@ -184,7 +189,7 @@ func _run() -> void:
 	var wc := await _waystone_card()
 	var row := _trip_row(wc, SOURCE)
 	var hint := String(row.get("hint", ""))
-	var rx := RegEx.create_from_string("Word from there: (.+) fetches (\\d+) cp a unit \\(here (\\d+)\\)")
+	var rx := RegEx.create_from_string("Word from there: (.+) fetches (\\d+) coppers? a unit \\(here (\\d+) coppers?\\)")
 	var mm := rx.search(hint)
 	var here_ok := false
 	var here_detail := hint

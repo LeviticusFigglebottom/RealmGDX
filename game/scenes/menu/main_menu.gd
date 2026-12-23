@@ -1102,7 +1102,7 @@ func launch_new_world() -> Dictionary:
 		"ok": true,
 		"mode": "new_game",
 		"scene": "valley",
-		# Lead decision Q4: the journey opens at dusk on the OPENING date (valley_session / WS4 living clock read it).
+		# Lead decision Q4: the journey opens at JourneyStart.START_HOUR on the OPENING date (valley_session / WS4 living clock read it).
 		"start_hour": float(JourneyStartT.START_HOUR),
 		"theme_id": active_theme_id,
 		"theme_name": String(active_pack.get("name", active_theme_id.capitalize())),

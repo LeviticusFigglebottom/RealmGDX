@@ -169,7 +169,7 @@ func _second_theme_stub(gs: GameSession) -> void:
 		"fantasy chronicle tag labels unchanged (Crown, Fealty, Treaty)")
 	_check(fan["n_options"] == 4 and fan["option0"] == "Deliver Relief Grain at Fair Price" and fan["option0_coin"] == 75,
 		"fantasy shortage resolutions unchanged (4 branches, first 'Deliver Relief Grain at Fair Price', 75)")
-	_check(fan["prize"] == "silver", "fantasy contest prize binding unchanged (silver)")
+	_check(fan["prize"] == "a purse", "fantasy contest prize binding is X's one money word (a purse; it was silver, VOICE.md 4)")
 	_check(fan["smithy_role"] == "smith" and fan["knapper_role"] != "smith", "fantasy: a smithy is a smith's, a knapper_hut is not a known type")
 	_check(fan["work_farmer"] == str(["barn", "farm", "yard", "stall"]) and fan["work_knapper"] == str(["default"]),
 		"fantasy work-site order unchanged (farmer: barn, farm, yard, stall)")

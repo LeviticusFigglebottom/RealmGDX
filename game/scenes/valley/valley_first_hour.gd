@@ -15,6 +15,9 @@ extends Node
 ## wait for it, kinds with a `per_day` cap wait for the next day. Urgent ones (danger, the result of the
 ## player's own act: everything said through ValleyHUD.show_toast directly, and the feed's deeds
 ## and urgent_feed_keys) pass, and count. Ambient words go through `ValleyFirstHour.tell(valley, text, kind)`.
+## New systems: on the guided road's first hour a new system (companions, pets, the barrel's stage, the sellswords, land...)
+## comes up at most once in `new_systems.gap_min` played minutes (`may_meet`): until then its words are not on the HUD and
+## the key does not answer for it, as for anything out of reach.
 ## Waiting notices older than `drop_after_min`, or past `queue_max`, are let go (the board, journal and rumours keep
 ## them). Per valley (one local slot); no singletons but the planted-fault switch; no RNG; nothing saved: the
 ## journey's start is the guided road's offered tick, which the save already holds.
@@ -287,6 +290,59 @@ func _older_waiting(seq: int) -> int:
 		if s > seq:
 			n += 1
 	return n
+
+
+# ------------------------------------------------------------------ one new system at a time
+
+var met := {}                     # system -> played minute it was first offered
+var shown_round := false          # he asked to be shown the valley (ValleyOrientation.choose "begin")
+
+
+## Only the first hour of a player being shown the valley is paced; one who set the road aside goes his own way.
+func pacing_systems() -> bool:
+	if planted_no_pacing or not shown_round or not _start_known or played_min() >= int(_r("first_hour_min", 60)):
+		return false
+	var o := host.get_node_or_null("ValleyOrientation") as ValleyOrientation
+	var l: OrientationLine = o.line() if o != null else null
+	var slot := int(host.get(&"local_slot"))
+	return l != null and l.is_active(slot) and not l.offer_pending(slot)
+
+
+## The system an interact candidate belongs to ("" for the town itself, which is never held).
+static func system_of(c: Dictionary) -> String:
+	var k := String(c.get("kind", ""))
+	if k == ValleyLife.KIND:
+		k = "life:" + String(c.get("provider", ""))
+	elif k == "rehost":
+		k = "rehost:" + String((c.get("rec", {}) as Dictionary).get("kind", ""))
+	return String(((_r("new_systems", {}) as Dictionary).get("of", {}) as Dictionary).get(k, ""))
+
+
+## Whether `system` may come up now: met before, or no other new one within the gap.
+func may_meet(system: String) -> bool:
+	if system == "" or met.has(system) or not pacing_systems():
+		return true
+	var gap := int((_r("new_systems", {}) as Dictionary).get("gap_min", 10))
+	var now := played_min()
+	for s: String in met:
+		if now - int(met[s]) < gap:
+			return false
+	return true
+
+
+## `system` has come up (its words are on the HUD).
+func meet(system: String) -> void:
+	if system != "" and not met.has(system) and pacing_systems():
+		met[system] = played_min()
+
+
+## LivingValley.interact_target: the pick among what may come up now.
+func pick(rule: InteractPick, cands: Array, pos: Vector3, fwd: Vector3) -> Dictionary:
+	if not pacing_systems():
+		return rule.pick(cands, pos, fwd)
+	var t := rule.pick(cands.filter(func(c: Dictionary) -> bool: return may_meet(system_of(c))), pos, fwd)
+	meet(system_of(t))
+	return t
 
 
 # ------------------------------------------------------------------ wiring and the frame
