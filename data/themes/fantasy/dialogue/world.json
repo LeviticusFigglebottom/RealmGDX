@@ -351,8 +351,10 @@
    "Towns have walked out before. Someone will be next, and I'd like it not to be us."
   ],
   "world.hold.firm": [
-   "{place.ruler} has a firm hand. You'll not hear loose talk about it here.",
-   "The roads are mended and the taxes are counted twice. That's {place.faction} for you.",
+   {"t": "{place.ruler} has a firm hand. You'll not hear loose talk about it here.", "when": ["world.rule != colony"]},
+   {"t": "{place.ruler} keeps the peace with a loud voice and a long table. It has held so far.", "when": ["world.rule == colony"]},
+   {"t": "The roads are mended and the taxes are counted twice. That's {place.faction} for you.", "when": ["world.rule != colony"]},
+   {"t": "Everybody turned out for the palisade. Nobody had to be asked twice, and I've lived in places where they were.", "when": ["world.rule == colony"]},
    "Nobody's fool enough to raise a banner against {place.ruler}. Not this year.",
    "Say what you like about {place.ruler}, the seal still means something."
   ],
@@ -592,7 +594,7 @@
   "feast.soon": [
    "{feast.name} is {feast.said}. Bring your appetite and leave your knife at home.",
    "You've come at a good time. {feast.name}'s {feast.said}.",
-   "{feast.said|cap}'s {feast.name}. I've been told to bring a pie, and I can't bake.",
+   "{feast.name}, {feast.said}. I've been told to bring a pie, and I can't bake.",
    "Stay for {feast.name}. It's {feast.said}, and the Flagon keeps a seat for anyone who sings."
   ],
   "feast.plain": [
