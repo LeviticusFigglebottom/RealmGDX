@@ -8,6 +8,7 @@ extends SceneTree
 ##   C5 a ride at a gallop to the largest place: in every frame each site is whole or shows its silhouette, and never both;
 ##      how far off each was when it turned whole (planted: slow reading brings that nearer);
 ##   C7 one set down in the middle of the place is held until it stands whole (planted: just before, houses_stand says no);
+##   C8 the same while a second player plays at home: no more houses at a time than in play, no frame on the card's budget;
 ##   C6 the place left again: the houses go, and a third visit holds no more than the first.
 ## godot --headless --path game --script res://world/region/tests/test_country_holds.gd [-- cold=1]
 ## cold=1 first empties the disk cache of finished houses (minutes: every house of the country is grown).
@@ -236,18 +237,35 @@ func _run() -> void:
 	body.global_position = Vector3(0, vw.ground_y_at(0, 0) + 1.0, 0)
 	var open := town
 	open.y = vw.ground_y_at(town.x, town.z) + 1.0
-	rg.focus_fn = func() -> Array[Vector3]: return ([at[0]] as Array[Vector3]) + vw.held_points()
+	rg.focus_fn = func() -> Array[Vector3]: return vw.held_points() if not vw.held_points().is_empty() else ([at[0]] as Array[Vector3])
 	_ok(not rg.houses_stand(open), "C7 planted: before the arrival nothing stands there, and houses_stand says so")
 	var t7 := Time.get_ticks_msec()
 	var held := bool(vw.arrive(body, open).get("held", false))
 	var words := {}
+	var at_work := [0]
 	await _wait(rg, func() -> bool:
+		at_work[0] = maxi(at_work[0], rg._grow.size())
 		words[vw.houses_words(open)] = true
 		return not vw.is_held(body), 120000)
 	print("     the card said: %s" % " / ".join(words.keys()))
 	_ok(words.size() >= 3 and vw.houses_words(open) == "", "C7 the card says what is being built, in %d different lines, and nothing once it stands" % words.size())
 	_ok(held and not vw.is_held(body) and largest.state == RegionPager.LIVE and rg.houses_stand(open),
 		"C7 set down in %s after %.1f s, and it stands whole" % [largest.st["id"], (Time.get_ticks_msec() - t7) / 1000.0])
+	_ok(rg.held_growers <= rg.growers or at_work[0] > rg.growers, "C7 while one is held %d houses are made at a time (%d in play, planted: held_growers = growers)" % [at_work[0], rg.growers])
+	# C8: the same place made for one who is held while a second player stands at home: what he has of the threads and the
+	#     frame is as in play (planted: ALL_HELD_M would have to reach across the country).
+	body.global_position = Vector3(0, vw.ground_y_at(0, 0) + 1.0, 0)
+	at[0] = home
+	await _wait(rg, func() -> bool: return largest.state != RegionPager.LIVE, 120000)
+	rg.focus_fn = func() -> Array[Vector3]: return ([at[0]] as Array[Vector3]) + vw.held_points()
+	var held2 := bool(vw.arrive(body, open).get("held", false))
+	var beside := [0, 0]
+	await _wait(rg, func() -> bool:
+		beside[0] = maxi(beside[0], rg._grow.size())
+		beside[1] += 1 if rg._all_held else 0
+		return not vw.is_held(body), 120000)
+	_ok(held2 and beside[0] <= rg.growers and beside[1] == 0 and largest.state == RegionPager.LIVE,
+		"C8 made while another plays: %d houses at a time at most (in play %d), %d frames with the card's budget" % [beside[0], rg.growers, beside[1]])
 	body.queue_free()
 	at[0] = home
 	await _wait(rg, func() -> bool: return rg.sites_kit.held() <= near, 120000)

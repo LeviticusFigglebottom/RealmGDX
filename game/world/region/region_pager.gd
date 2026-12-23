@@ -23,6 +23,7 @@ const FIELD_M := 560.0              # a page's field is started inside this dist
 const FIELD_DROP_M := 700.0
 const _CraftJob := preload("res://world/grammar/voxel_craft_job.gd")
 var frame_budget_us := 1000         # all the pager's main-thread work a frame (STREAMING.md); one step may overrun it
+const ALL_HELD_M := 64.0
 const HELD_BUDGET_US := 12000        # ... but this much while an arrival is held: the card is up and nobody sees the frames
 const HOUSES_WHOLE_M := 140.0        # houses_stand: nearer than this a place stands whole, further off as its silhouette
 var upload_budget_bytes := 4 << 20  # buffers handed to the rendering server a frame (_step_upload)
@@ -166,6 +167,7 @@ var _drop_tasks: Array[int] = []      # page fields let go on workers
 var _site_far_pending := 0            # stand-ins made but not yet in the tree (_step_far_sites)
 var _all_blocks: Array[Block] = []
 var _near_blocks: Array[Block] = []    # the blocks of the pages near a focus point: all a frame looks at
+var _all_held := false                # an arrival is held and nobody else plays meanwhile: nobody sees the frames
 var _misc_steps: Array[Callable] = []  # main-thread steps that belong to no block
 var _commit: Array[Block] = []
 var _first: Array[Vector3] = []       # this frame's places held arrivals wait at (priority_fn), read by _held_to_front
@@ -192,6 +194,9 @@ var _key_t0 := {}
 ## growth must never hold up a block): one on 4 to 8 threads, up to four where there are cores to spare. A city's 40
 ## prefabs at 1 to 5 s each kept a first visitor waiting over a minute at one at a time.
 var growers := clampi(OS.get_processor_count() / 6, 1, 4)
+## ... and this many while an arrival is held, for its houses and then the silhouettes round about (houses_stand): the card is up, nobody sees the frames, and every other thread
+## stood idle while a hamlet's houses grew one by one (its ground was in after 1.7 s, the arrival let go after 13). One thread is left for the blocks.
+var held_growers := clampi(OS.get_processor_count() - 1, growers, 8)
 const PACK_EVERY_MS := 5000           # idle prefabs' surfaces are packed away this often (RegionSites.pack_idle) ...
 const PACK_IDLE_MS := 20000           # ... once no site has asked for them this long
 var _pack_task := -1
@@ -567,7 +572,7 @@ func _process(_dt: float) -> void:
 	_dispatch_uploads()
 	_free_unhung()
 	frame_us = Time.get_ticks_usec() - t0
-	if frame_us > (frame_budget_us if _first.is_empty() else HELD_BUDGET_US):
+	if frame_us > (HELD_BUDGET_US if _all_held else frame_budget_us):
 		var ov: Dictionary = stats["over"]
 		ov["frames"] = int(ov["frames"]) + 1
 		if frame_us / 1000.0 > float(ov["worst_ms"]):
@@ -741,6 +746,7 @@ func _want_blocks(focus: Array[Vector3]) -> void:
 	var best_d := load_m
 	var first: Array[Vector3] = priority_fn.call() if priority_fn.is_valid() else ([] as Array[Vector3])
 	_first = first
+	_all_held = _nobody_plays(focus)
 	for b in _near_blocks:                  # a held arrival's place is a focus point too (ValleyWorld._region_focus_points)
 		if b.state == WORKING:
 			if WorkerThreadPool.is_task_completed(b.task):
@@ -775,6 +781,20 @@ func _want_blocks(focus: Array[Vector3]) -> void:
 		best.task = WorkerThreadPool.add_task(_block_task.bind(best), false, "region block")
 
 
+## True while someone is held and every point the country is wanted round is his (within ALL_HELD_M: his body, his camera):
+## with a second player in the world the other's frames and threads stay his own.
+func _nobody_plays(focus: Array[Vector3]) -> bool:
+	if _first.is_empty():
+		return false
+	for p in focus:
+		var his := false
+		for h in _first:
+			his = his or Vector2(p.x - h.x, p.z - h.z).length_squared() < ALL_HELD_M * ALL_HELD_M
+		if not his:
+			return false
+	return true
+
+
 ## Main-thread steps until the frame's budget is spent (time, or bytes handed to the rendering server): the misc steps
 ## (sites, prefab reads, quads) first, then the blocks' commits in the order their tasks finished. A block a held
 ## arrival waits on goes before all of them (_held_to_front). At least one step a frame, so the work always moves; the
@@ -782,7 +802,7 @@ func _want_blocks(focus: Array[Vector3]) -> void:
 func _run_steps(t0: int) -> void:
 	var ran := 0
 	var held := _held_to_front()
-	var budget := frame_budget_us if _first.is_empty() else HELD_BUDGET_US
+	var budget := HELD_BUDGET_US if _all_held else frame_budget_us
 	while true:
 		if ran > 0 and Time.get_ticks_usec() - t0 > budget:
 			return
@@ -952,11 +972,12 @@ func _want_sites(focus: Array[Vector3]) -> void:
 				_misc_steps.append(_step_site_read.bind(key, si))
 		_misc_steps.append(_step_key_ready.bind(key))
 	var want := _wanted_keys(focus, first)
-	if _grow.size() < growers:
+	var most := maxi(growers, held_growers) if _all_held else growers
+	if _grow.size() < most:
 		var ks := want.keys().filter(func(k0: String) -> bool: return not _key_state.has(k0))
 		ks.sort_custom(func(a: String, b: String) -> bool: return want[a] < want[b] if want[a] != want[b] else a < b)
 		for key2: String in ks:
-			if _grow.size() >= growers:
+			if _grow.size() >= most:
 				break
 			_key_state[key2] = 1
 			if float(want[key2]) >= FAR_NEED:
@@ -1401,7 +1422,7 @@ func _wanted_keys(focus: Array[Vector3], first: Array[Vector3]) -> Dictionary:
 	_by_need = site_runs.duplicate()
 	_by_need.sort_custom(func(a: SiteRun, b: SiteRun) -> bool: return ds[a] < ds[b])
 	if _to_store.size() < STORE_MOST:
-		for k in mini(_far_todo.size(), growers + 1):
+		for k in mini(_far_todo.size(), (maxi(growers, held_growers) if _all_held else growers) + 1):
 			if not need.has(_far_todo[k]):
 				need[_far_todo[k]] = FAR_NEED + float(k)
 	else:
