@@ -402,17 +402,20 @@ func _play(lv: LivingValley) -> void:
 	var y_was := lv.world.natural_y_at(dp.x, dp.y)
 	await _look(lv, Vector3(dp.x, y_was + 1.4, dp.y))
 	await _wait_until(func() -> bool: return not lv.player_actor.fsm.is_busy(), 5.0)
-	var fwd := InputEventAction.new()
-	fwd.action = &"move_forward"
-	fwd.pressed = true
-	fwd.strength = 0.4                       # a walk: at a run a man clears a metre's pit a step deep without touching its floor
-	Input.parse_input_event(fwd)
-	var down := await _wait_until(func() -> bool: 
+	for _step in 60:                        # step by step, as one goes down into a hole: at a stride he is over a metre's pit before he falls
 		var b := lv.player_actor.global_position
-		return b.y < y_was - 0.15 and absf(b.x - dp.x) < 0.6 and absf(b.z - dp.y) < 0.6, 8.0)
-	var fup := InputEventAction.new()
-	fup.action = &"move_forward"
-	Input.parse_input_event(fup)
+		if Vector2(b.x, b.z).distance_to(dp) < 0.3:
+			break
+		for pressed: bool in [true, false]:
+			var fwd := InputEventAction.new()
+			fwd.action = &"move_forward"
+			fwd.pressed = pressed
+			fwd.strength = float(pressed)
+			Input.parse_input_event(fwd)
+			await _frames(3)
+	var down := await _wait_until(func() -> bool:
+		var b := lv.player_actor.global_position
+		return b.y < y_was - 0.15 and absf(b.x - dp.x) < 0.6 and absf(b.z - dp.y) < 0.6, 4.0)
 	_ok("GROUND", "he walks down into it", down, "%.2f m, %s off its middle" % [lv.player_actor.global_position.y - y_was, Vector2(lv.player_actor.global_position.x, lv.player_actor.global_position.z) - dp])
 
 	# LAW

@@ -375,23 +375,31 @@ func put_back() -> Dictionary:
 	var d := Vector3i.ZERO
 	d[ax] = 1 if n[ax] > 0.0 else -1
 	var c: Vector3i = (target["cell"] as Vector3i) + d
-	var use := _block_at_hand()
-	if use == 0:
+	if not can_place(block):
 		return {"ok": false}
-	var res := earth.set_block(slot, c, use)
-	if bool(res["ok"]):
-		_spend_block(use)
-		_feel(target["at"], use, true)
-	elif String(res.get("reason", "")) != "":
+	var res := place(c, block)
+	if not bool(res["ok"]) and String(res.get("reason", "")) != "":
 		say("refused", String(res["reason"]))
 	return res
 
 
-func _block_at_hand() -> int:
-	if block == EarthStrata.SET_EARTH:
-		return block if spoil > 0 else 0
-	var good := &"stone" if block == EarthStrata.SET_STONE else &"timber"
-	return block if int(part.get("block_" + String(good), 0)) > 0 or ValleyLand.of(_host())._goods(slot, good) > 0 else 0
+## Has he what one block of `use` takes: a clod, or stone or timber (one good makes several, blocks.per)?
+func can_place(use: int) -> bool:
+	if use == EarthStrata.SET_EARTH:
+		return spoil > 0
+	var good := &"stone" if use == EarthStrata.SET_STONE else &"timber"
+	return int(part.get("block_" + String(good), 0)) > 0 or ValleyLand.of(_host())._goods(slot, good) > 0
+
+
+## Sets one block and takes what it costs: the one way for the tool in hand and for the builder's card (ValleyWorks).
+func place(c: Vector3i, use: int) -> Dictionary:
+	if not can_place(use):
+		return {"ok": false, "reason": ValleyEarth.word("no_block_%s" % EarthStrata.NAMES[use])}
+	var res := earth.set_block(slot, c, use)
+	if bool(res["ok"]):
+		_spend_block(use)
+		_feel(EarthLedger.centre(c), use, true)
+	return res
 
 
 func _spend_block(use: int) -> void:
