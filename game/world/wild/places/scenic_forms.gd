@@ -100,7 +100,7 @@ func tri(a: Vector3, b: Vector3, d: Vector3, na: Vector3, ca: Color, cb: Color, 
 	if pin.is_finite():
 		sw = Vector3(maxf(pin_y - a.y, 0.0), maxf(pin_y - b.y, 0.0), maxf(pin_y - d.y, 0.0))
 		mid = pin
-	super.tri(a, b, d, na, ca, cb, cd, sw, kind, mid, both, lit)
+	super.tri(a, b, d, na, ca, cb, cd, sw, kind, mid, false, lit)      # the shader draws both sides
 
 
 ## Runs `fn` with its faces made of `what`.
@@ -133,7 +133,7 @@ func quad(a: Vector3, b: Vector3, e: Vector3, f: Vector3, nm: Vector3, c0: Color
 ## A true box (planks, boards, frames): `b` its axes.
 func box(ce: Vector3, size: Vector3, b: Basis, role: String, kind := WOOD, tone := 1.0) -> void:
 	var h := size * 0.5
-	var t := tone * rr(0.90, 1.08)
+	var t := tone * rr(0.90, 1.08) * (1.35 if kind == WOOD else 1.0)
 	for ax in 3:
 		for s: float in [-1.0, 1.0]:
 			var nm := Vector3.ZERO
@@ -190,6 +190,7 @@ func turned(at_p: Vector3, prof: PackedVector2Array, sides: int, role: String, k
 func ball(ce: Vector3, rad: float, rings: int, role: String, kind: float, mark := Callable()) -> void:
 	var o0 := org
 	var cols := rings * 2
+	var t0 := r()
 	for j in rings:
 		for i in cols:
 			var ds: Array[Vector3] = []
@@ -199,7 +200,7 @@ func ball(ce: Vector3, rad: float, rings: int, role: String, kind: float, mark :
 				ds.append(Vector3(sin(th) * cos(ph), cos(th), sin(th) * sin(ph)))
 			var mid := (ds[0] + ds[1] + ds[2] + ds[3]).normalized()
 			var k := float(mark.call(mid)) if mark.is_valid() else 1.0
-			var cc := col(role, VoxelVolume.hash3(i, j, sd + _stream), k)
+			var cc := col(role, t0, k)
 			cc.a = clampf(0.72 + 0.35 * mid.y, 0.35, 1.0)
 			if j > 0:
 				_smooth(ce, rad, ds[0], ds[1], ds[2], cc, kind)
@@ -219,6 +220,7 @@ func _smooth(ce: Vector3, rad: float, a: Vector3, b: Vector3, d: Vector3, cc: Co
 ## A sheet between four corners, cut `nu` by `nv` so that it can move; hangs from its first edge (a-b).
 func sheet(a: Vector3, b: Vector3, e: Vector3, f: Vector3, nu: int, nv: int, role: String, tone := 1.0, loose := 1.0) -> void:
 	var nm := (b - a).cross(f - a).normalized()
+	var tn := r()
 	for j in nv:
 		var t0 := float(j) / float(nv)
 		var t1 := float(j + 1) / float(nv)
@@ -230,11 +232,11 @@ func sheet(a: Vector3, b: Vector3, e: Vector3, f: Vector3, nu: int, nv: int, rol
 			var q2 := a.lerp(b, s1).lerp(f.lerp(e, s1), t1)
 			var q3 := a.lerp(b, s0).lerp(f.lerp(e, s0), t1)
 			var l := (f - a).length() * loose
-			var cc := col(role, VoxelVolume.hash3(i, j, sd + _stream), tone * (0.93 + 0.10 * float(posmod(i, 2))))
+			var cc := col(role, tn, tone * (0.97 + 0.05 * float(posmod(i, 2))))
 			var m2 := Vector2((a.x + b.x) * 0.5, (a.z + b.z) * 0.5)
 			var k0 := stuff if stuff >= 0.0 else CLOTH
-			tri(q0, q1, q2, nm, cc, cc, cc, Vector3(t0 * l, t0 * l, t1 * l), k0, m2, true)
-			tri(q0, q2, q3, nm, cc, cc, cc, Vector3(t0 * l, t1 * l, t1 * l), k0, m2, true)
+			tri(q0, q1, q2, nm, cc, cc, cc, Vector3(t0 * l, t0 * l, t1 * l), k0, m2)
+			tri(q0, q2, q3, nm, cc, cc, cc, Vector3(t0 * l, t1 * l, t1 * l), k0, m2)
 
 
 ## A rope between two points with a belly.
@@ -256,11 +258,12 @@ func patch(x: float, z: float, rx: float, rz: float, role: String, up := 0.02, t
 		var a := TAU * float(s) / float(sides)
 		var q := rr(0.82, 1.10)
 		ring.append(on(x + cos(a) * rx * q, z + sin(a) * rz * q, up * 0.5))
+	var t0 := r()
 	for s in sides:
 		var p1 := ring[s]
 		var p2 := ring[posmod(s + 1, sides)]
-		var cc := col(role, r(), tone)
-		var ce2 := col(role, r(), tone * 0.7)
+		var cc := col(role, t0, tone * rr(0.985, 1.015))
+		var ce2 := Color(cc.r * 0.95, cc.g * 0.95, cc.b * 0.95, 1.0)
 		tri(ce, p1, p2, Vector3.UP, cc, ce2, ce2, Vector3.ZERO, STONE, Vector2(x, z))
 
 
@@ -294,9 +297,9 @@ func _f_door_in_sand() -> void:
 	const W := 1.06
 	const H := 2.16
 	# Drifts against both jambs and across the sill: it has stood here for some time.
-	mass(on(-1.15, -0.25, -0.04), Vector3(1.25, 0.34, 0.95), "sand", 0.16, 1.0, 0.0, 0.95, STONE, -0.2)
-	mass(on(1.05, 0.10, -0.06), Vector3(0.95, 0.22, 0.80), "sand", 0.16, 1.0, 0.0, 0.95, STONE, -0.2)
-	mass(on(0.1, -0.95, -0.10), Vector3(1.7, 0.20, 0.85), "sand", 0.12, 1.02, 0.0, 0.95, STONE, -0.2)
+	mass(on(-1.15, -0.25, -0.04), Vector3(1.35, 0.24, 1.0), "sand", 0.05, 1.0, 0.0, 0.95, STONE, -0.2)
+	mass(on(1.05, 0.10, -0.06), Vector3(1.05, 0.17, 0.85), "sand", 0.05, 1.0, 0.0, 0.95, STONE, -0.2)
+	mass(on(0.1, -0.95, -0.10), Vector3(1.8, 0.18, 0.95), "sand", 0.05, 1.02, 0.0, 0.95, STONE, -0.2)
 	var b := Basis(Vector3.BACK, 0.022)
 	# The sill, hollowed by feet.
 	box(Vector3(-0.42, 0.07, 0.02), Vector3(0.62, 0.15, 0.46), Basis.IDENTITY, "red_c", STONE)
@@ -393,7 +396,7 @@ func _f_one_tree() -> void:
 		limb(PackedVector3Array([o, o.lerp(e, 0.5) + Vector3(0, -0.03, 0), e]), PackedFloat32Array([0.022, 0.014, 0.006]), "bark", 5, 0.4)
 		for q in 26:
 			var u := Vector3(rr(-1, 1), rr(-0.5, 1), rr(-1, 1)).normalized()
-			leaf(e + u * rr(0.01, 0.075), (u + Vector3(0.7, 0.2, 0.0)).normalized(), rr(0.03, 0.05), 0.016, u, col("willow", r(), 0.8), col("willow", r(), 1.15), 0.12)
+			leaf(e + u * rr(0.01, 0.075), (u + Vector3(0.7, 0.2, 0.0)).normalized(), rr(0.045, 0.075), 0.026, u, col("willow", r(), 0.8), col("willow", r(), 1.15), 0.12)
 	_solid(Vector3(0.05, 0.25, 0.0), Vector3(0.3, 0.5, 0.3))
 	mass(on(0.95, 0.75, 0.02), Vector3(0.16, 0.09, 0.13), "stone", 0.3, 1.0, 0.0, 0.95, STONE, -0.4, "lichen", 0.3)
 
@@ -452,10 +455,10 @@ func _straw_person(what: int, role: String) -> void:
 
 func _f_scarecrow_wedding() -> void:
 	# Ripe barley, trodden flat along the aisle and where the couple stand.
-	for iz in 27:
-		for ix in 23:
-			var x := (float(ix) - 11.0) * 0.52 + rr(-0.22, 0.22)
-			var z := 4.6 - float(iz) * 0.42 + rr(-0.18, 0.18)
+	for iz in 34:
+		for ix in 29:
+			var x := (float(ix) - 14.0) * 0.41 + rr(-0.18, 0.18)
+			var z := 4.6 - float(iz) * 0.335 + rr(-0.15, 0.15)
 			if absf(x) < 0.95 + 0.12 * sin(z * 2.0) or (z < -3.6 and absf(x) < 1.7 and z > -5.6) or (x * x) / 36.0 + (z + 0.8) * (z + 0.8) / 33.0 > 1.0 + rr(-0.10, 0.05):
 				continue
 			var p0 := on(x, z, -0.03)
@@ -464,9 +467,12 @@ func _f_scarecrow_wedding() -> void:
 				var h := rr(0.58, 0.82)
 				leaf(p0, lean, h, 0.035, Vector3(rr(-0.5, 0.5), 0.8, rr(-0.5, 0.5)).normalized(), col("barleyfoot", r(), 0.75), col("barley", r()), 0.8)
 				leaf(p0 + lean.normalized() * h * 0.90, (lean + Vector3(0.45, 0.1, 0.2)).normalized(), 0.20, 0.055, Vector3(0.3, 0.9, 0.1).normalized(), col("barley", r(), 1.05), col("barley", r(), 1.3), 1.2)
-	for k in 12:
-		var z := 4.4 - float(k) * 0.80
-		patch(rr(-0.3, 0.3), z, rr(0.6, 0.85), 0.55, "barleyfoot", 0.012, rr(0.75, 1.0), 9)
+	for k in 20:
+		var z0 := 4.7 - 0.5 * float(k)
+		var w0 := 0.80 + 0.10 * sin(z0 * 1.7) + 0.8 * smoothstep(-3.0, -3.8, z0) * smoothstep(-5.4, -4.8, z0)
+		var w1 := 0.80 + 0.10 * sin((z0 - 0.5) * 1.7) + 0.8 * smoothstep(-3.0, -3.8, z0 - 0.5) * smoothstep(-5.4, -4.8, z0 - 0.5)
+		var c0 := col("barleyfoot", 0.2, rr(1.40, 1.50))
+		quad(on(-w0, z0, 0.02), on(w0, z0, 0.02), on(w1, z0 - 0.5, 0.02), on(-w1, z0 - 0.5, 0.02), Vector3.UP, c0, c0, STONE)
 	# The guests: ten a side in two rows, a little out of line, all looking one way.
 	var coats: Array[String] = ["coat_a", "coat_b", "coat_c", "coat_d", "coat_e", "coat_f"]
 	for s: float in [-1.0, 1.0]:
@@ -508,7 +514,7 @@ func _strata(rings: Array[PackedVector3Array], bands: Array[String]) -> void:
 			nm = nm.normalized()
 			if nm.dot((lo[s] + lo[s2]) * 0.5 - ce) < 0.0:
 				nm = -nm
-			var cc := col(role, VoxelVolume.hash3(s, i, sd + 3), rr(0.90, 1.10) * (0.86 + 0.14 * nm.y))
+			var cc := col(role, VoxelVolume.hash3(i, 5, sd + 3), rr(1.25, 1.38) * (0.88 + 0.12 * nm.y))
 			cc.a = clampf(0.75 + 0.35 * nm.y, 0.3, 1.0)
 			var foot := Color(cc.r * 0.8, cc.g * 0.8, cc.b * 0.8, cc.a * 0.8)
 			var m2 := Vector2(ce.x, ce.z)
@@ -529,15 +535,15 @@ func _f_long_swing() -> void:
 	var rings: Array[PackedVector3Array] = []
 	var steps := 21
 	for i in steps + 1:
-		var y := 11.4 * float(i) / float(steps)
+		var y := 11.4 * (float(i) + (0.0 if i == 0 or i == steps else 0.55 * (VoxelVolume.hash3(i, sd, 41) - 0.5))) / float(steps)
 		var t := y / 11.4
 		var fwd := -3.6 + 2.0 * t * t + 2.7 * smoothstep(0.80, 0.90, t)      # it leans, and juts out at the lip
-		var rx := lerpf(3.4, 2.2, pow(t, 0.7)) * (1.0 + 0.10 * sin(y * 2.9))
-		var rz := lerpf(1.5, 1.05, t) * (1.0 + 0.08 * sin(y * 3.7 + 1.0)) + 1.1 * smoothstep(0.80, 0.90, t)
+		var rx := lerpf(3.4, 2.2, pow(t, 0.7)) * (0.94 + 0.13 * VoxelVolume.hash3(posmod(i, 2) * 50 + i, sd, 43))
+		var rz := lerpf(1.5, 1.05, t) * (0.95 + 0.11 * VoxelVolume.hash3(posmod(i, 2) * 50 + i, sd, 47)) + 1.1 * smoothstep(0.80, 0.90, t)
 		var ring := PackedVector3Array()
-		for s in 13:
-			var a := TAU * float(s) / 13.0
-			var q := 0.90 + 0.22 * VoxelVolume.hash3(s, sd, 7) + 0.07 * VoxelVolume.hash3(s, i, sd)
+		for s in 17:
+			var a := TAU * float(s) / 17.0
+			var q := 0.84 + 0.34 * VoxelVolume.hash3(s, sd, 7) + 0.05 * VoxelVolume.hash3(s, i, sd)
 			ring.append(Vector3(cos(a) * rx * q, y - (0.5 if i == 0 else 0.0), fwd + sin(a) * rz * q))
 		rings.append(ring)
 	var bands: Array[String] = ["red_a", "red_a", "red_b", "red_a", "red_c", "red_b", "red_d", "red_a", "red_b"]
@@ -579,11 +585,11 @@ func _f_down_moon() -> void:
 		for k in 9:
 			patch(s * (0.6 + 0.92 * float(k)), rr(-0.08, 0.08), 0.75, lerpf(0.72, 0.34, float(k) / 8.0), "wornturf", 0.022, rr(0.86, 1.04), 10)
 	var key := sd
-	ball(Vector3(0.0, R - 0.06, 0.0), R, 22, "chalk", STONE, func(d: Vector3) -> float:
-		# Old coats, flaked in rings and seas; the side that was limed last is the whitest.
-		var q := 0.94 + 0.10 * clampf(d.dot(Vector3(0.5, 0.6, 0.6)), -1.0, 1.0)
-		q -= 0.10 * smoothstep(0.55, 0.75, VoxelVolume.hash3(int((d.x + 1.0) * 3.2), int((d.y + 1.0) * 3.2), int((d.z + 1.0) * 3.2) + key))
-		return q - 0.06 * smoothstep(0.80, 1.0, sin(d.y * 19.0 + d.x * 4.0)))
+	ball(Vector3(0.0, R - 0.06, 0.0), R, 30, "chalk", STONE, func(d: Vector3) -> float:
+		# Old coats: wide faint seas where one has flaked, thin rings where the brush went round.
+		var sea := sin(d.x * 3.1 + float(posmod(key, 7))) * cos(d.y * 2.7 + 1.0) + 0.6 * sin(d.z * 4.3 + d.x * 2.0)
+		var q := 0.97 + 0.03 * clampf(d.dot(Vector3(0.5, 0.6, 0.6)), -1.0, 1.0)
+		return q - 0.10 * smoothstep(0.35, 0.75, sea) - 0.05 * smoothstep(0.86, 1.0, sin(d.y * 21.0 + d.x * 3.0)))
 	_solid(Vector3(0.0, R, 0.0), Vector3(2.5, 3.4, 2.5))
 	_solid(Vector3(0.0, R, 0.0), Vector3(2.5, 3.4, 2.5), PI * 0.25)
 	for s: float in [-1.0, 1.0]:                      # wedges
@@ -598,8 +604,8 @@ func _f_down_moon() -> void:
 	for y: float in [0.07, 0.24]:
 		turned(on(1.35, 1.55, y), PackedVector2Array([Vector2(0.0, 0.165 + y * 0.09), Vector2(0.025, 0.168 + y * 0.09)]), 10, "iron", METAL, 1.0, 1.0, false)
 	patch(1.42, 1.72, 0.30, 0.22, "lime", 0.015)
-	limb(PackedVector3Array([on(0.95, 1.95, 0.02), Vector3(0.62, 1.2, 1.72), Vector3(0.35, 2.35, 1.50)]), PackedFloat32Array([0.022, 0.020, 0.018]), "wood", 5)
-	box(Vector3(0.32, 2.45, 1.46), Vector3(0.30, 0.16, 0.10), Basis(Vector3.RIGHT, -0.3), "lime", CLOTH)
+	limb(PackedVector3Array([on(0.95, 1.95, 0.02), Vector3(0.64, 1.2, 1.80), Vector3(0.35, 2.38, 1.68)]), PackedFloat32Array([0.022, 0.020, 0.018]), "wood", 5)
+	box(Vector3(0.33, 2.45, 1.70), Vector3(0.30, 0.16, 0.10), Basis(Vector3.RIGHT, -0.3), "lime", CLOTH)
 	beast("sheep", on(-3.6, 0.9), PI * 0.5 + 0.3, "stand")
 	beast("sheep", on(3.9, -0.8), -PI * 0.5 + 0.2, "graze")
 
@@ -629,8 +635,7 @@ func _sunflower(o: Vector3, h: float, yaw: float) -> void:
 func _f_stray_field() -> void:
 	const LX := 4.4
 	const LZ := 2.9
-	patch(0.0, 0.0, 6.6, 5.0, "blackmud", 0.02, 1.4, 22)
-	patch(0.4, 0.3, 5.2, 3.9, "mud", 0.03, 0.9, 20)
+	patch(0.0, 0.0, 6.4, 4.9, "mud", 0.02, 1.25, 30)
 	var tilt := 0.045
 	var up := func(x: float, z: float, y: float) -> Vector3: return Vector3(x, y + x * tilt + z * 0.02, z)
 	# Logs round the edge, packed reed under them, the black soil on top.
@@ -750,8 +755,6 @@ func _shirt(w: float) -> void:
 
 
 func _f_eleven_shirts() -> void:
-	tufts(0.0, 0.0, 3.6, 90, 0.34, 0.05, "heathgreen", "heathgreen", 0.5)
-	tufts(0.3, -0.4, 3.4, 110, 0.30, 0.055, "heather", "heathgreen", 0.45)
 	limb(PackedVector3Array([Vector3(0, -0.4, 0), Vector3(0.02, 1.8, 0), Vector3(-0.02, 3.6, 0.01), Vector3(0.03, 5.35, 0)]), PackedFloat32Array([0.135, 0.115, 0.095, 0.070]), "mast", 8, 0.16)
 	for k in 7:                                       # wedged with stones, as on any moor
 		var a := TAU * float(k) / 7.0 + 0.3
@@ -795,8 +798,8 @@ func _f_returned_things() -> void:
 			turned(o - Vector3(0, 0.1, 0), PackedVector2Array([Vector2(0.0, 0.62), Vector2(0.16, 0.40), Vector2(h * 0.5 + 0.1, rr(0.20, 0.27)), Vector2(h * 0.85 + 0.1, 0.34), Vector2(h + 0.12, 0.48)]), 9, "ice", GLASS, rr(0.9, 1.05)))
 		var top := o + Vector3(0, h + 0.10, 0)
 		_put(top, r() * TAU, func() -> void:
-			mass(Vector3.ZERO, Vector3(w * 1.25, 0.20, w * 0.95), "stone", 0.10, 0.95, 0.0, 0.95, STONE)
-			box(Vector3(0, 0.12, 0), Vector3(w * 1.55, 0.10, w * 1.05), Basis(Vector3.BACK, rr(-0.03, 0.03)), "stone", STONE, 1.05))
+			mass(Vector3.ZERO, Vector3(w * 1.25, 0.20, w * 0.95), "stone", 0.10, 1.3, 0.0, 0.95, STONE)
+			box(Vector3(0, 0.12, 0), Vector3(w * 1.55, 0.10, w * 1.05), Basis(Vector3.BACK, rr(-0.03, 0.03)), "stone", STONE, 1.4))
 		_solid(o + Vector3(0, h * 0.5, 0), Vector3(w * 1.6, h + 0.4, w * 1.3))
 		_put(top + Vector3(0, 0.175, 0), rr(-0.3, 0.3), _lost.bind(k, w))
 	# Meltwater finding its way between them.
@@ -941,7 +944,7 @@ func _bubble(o: Vector3, rad: float, role: String, afloat: bool) -> void:
 # ------------------------------------------------------------------ the trees that beat like a heart
 
 func _f_lamp_trees() -> void:
-	patch(0.0, -2.2, 8.6, 6.6, "mud", 0.02, 0.9, 24)
+	patch(0.0, -2.4, 8.3, 6.2, "mud", 0.02, 1.25, 34)
 	still_water(0.0, -2.6, 7.4, 5.2, 0.07, 34)
 	var at: Array[Vector3] = [Vector3(-3.3, 0, -2.4), Vector3(3.1, 0, -3.1), Vector3(-0.2, 0, -6.0)]
 	for k in 3:

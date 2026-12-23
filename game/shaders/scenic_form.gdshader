@@ -3,7 +3,7 @@ shader_type spatial;
 // openness in .a, UV.x how far a corner moves (metres under what holds it), UV.y what it is made of and how it moves, UV2 where it hangs from.
 //  whole part: 1 leaf, 2 stone, 3 wood, 4 cloth, 5 glass and ice, 6 metal, 7 a light of its own after dark
 //  tenths:     .0 to .4 stirred by the wind, .5 swings from UV2 as one piece, .75 rides up and down
-render_mode diffuse_lambert, specular_schlick_ggx;
+render_mode diffuse_lambert, specular_schlick_ggx, cull_disabled;
 
 #include "res://shaders/include/clouds.gdshaderinc"
 #include "res://shaders/include/corner_shade.gdshaderinc"
@@ -63,9 +63,6 @@ void vertex() {
 
 void fragment() {
 	vec3 c = corner_shade(COLOR.rgb, corner, 0.35, 2.8);
-	if (!FRONT_FACING && made > 3.5 && made < 4.5) {
-		NORMAL = -NORMAL;
-	}
 	ALBEDO = c * albedo_gain;
 	ROUGHNESS = made > 6.5 ? 0.6 : (made > 5.5 ? 0.38 : (made > 4.5 ? 0.10 : (made < 2.5 && made > 1.5 ? 0.84 : 0.92)));
 	SPECULAR = made > 4.5 && made < 6.5 ? 0.55 : 0.22;
@@ -88,10 +85,12 @@ void light() {
 		shade = cloud_shadow(world_pos, normalize((INV_VIEW_MATRIX * vec4(LIGHT, 0.0)).xyz));
 	}
 	float ndl = clamp(dot(NORMAL, LIGHT), 0.0, 1.0);
+	float att = ATTENUATION;
 	if (made > 3.5 && made < 4.5) {
+		att = mix(att, 1.0, LIGHT_IS_DIRECTIONAL ? 0.65 : 0.0);           // ... and its own shade is thin
 		ndl = max(ndl, 0.35 * clamp(dot(-NORMAL, LIGHT), 0.0, 1.0));      // thin stuff: the sun shows through
 	}
-	DIFFUSE_LIGHT += ndl * ATTENUATION * LIGHT_COLOR / PI * shade;
+	DIFFUSE_LIGHT += ndl * att * LIGHT_COLOR / PI * shade;
 	if (made > 4.5 && made < 6.5) {
 		vec3 hv = normalize(LIGHT + VIEW);
 		SPECULAR_LIGHT += pow(clamp(dot(NORMAL, hv), 0.0, 1.0), made > 5.5 ? 40.0 : 160.0) * ATTENUATION * LIGHT_COLOR * shade * 0.35;

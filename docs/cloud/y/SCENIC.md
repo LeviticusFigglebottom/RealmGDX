@@ -11,13 +11,31 @@ line, a tale, a form or an outcome (`test_wild_scenic` SC1).
   care (a place looked after is spoken of in town); the other is often a taking, with a price: an ill omen, a hurt, or the
   place bare for days. The effects are those the wild places had; nothing new to learn.
 
-## What the lanes must build
+## The ten that stand (2026-12-23)
 
-**Nothing of these forms is built.** Until then a plain stone cairn (`waycairn`) stands at each. The forms are written for
-look and nature: size, material, light, motion and the one thing the eye goes to. In the file: `places.<id>.form`.
-First, because they carry the most: `sc:one_tree`, `sc:door_in_sand`, `sc:the_waltz`, `sc:blue_nave`, `sc:lamp_trees`,
-`sc:rain_from_below`, `sc:gourd_council`, `sc:white_hand`, `sc:ship_of_birds`, `sc:drowned_light`.
-Sounds wanted (AU): bells (`bell_field`), the blowhole's note, the booming dune, frogs that begin one by one, the harp.
+Chosen from the table for being furthest from anything the game has, and from each other: one lone thing a man made, one crowd, one
+pendulum, one sphere, one farm adrift, one mast of flags, one shop counter on ice, one drift of colour, one light that beats by night, one thing too small to see.
+
+| Place | What carries it | What moves | By night |
+| --- | --- | --- | --- |
+| `door_in_sand` | carved frame, blue leaf, brass ring, a pot of dried paint | a cat beside it | - |
+| `one_tree` | a rope fence and a signboard round a tree as high as a knee | the owl on the board | - |
+| `scarecrow_wedding` | twenty guests, a bride, a groom, each dressed for themselves | veil and hems, barley, crows | - |
+| `long_swing` | a leaning red fin 11 m tall with a lip | the swing, one breath in six seconds | - |
+| `down_moon` | a chalk ball twice a man's height, the groove it rolls in | two sheep | shows white |
+| `stray_field` | a raft of logs with beans, cabbages, sunflowers, a hut, a gate | leaves | - |
+| `eleven_shirts` | a mast with four yards | eleven shirts, with the game's own wind | - |
+| `returned_things` | seven boulders on stems of ice, laid with what was lost | meltwater | - |
+| `glass_shore` | three hundred glass balls on shingle | those afloat ride and knock | - |
+| `lamp_trees` | three mangroves on their roots | leaves | a hundred and fifty fireflies beating as one, and their light |
+
+Code: `game/world/wild/places/scenic_forms.gd` (the shapes, on workers), `scenic_stand.gd` (up within 260 m, gone beyond 330 m), shades in
+`data/themes/fantasy/lands/scenic_palette.json`, shader `scenic_form.gdshader`. The woods keep off their ground (`NaturePlaces.hold`). They turn
+their open side to the nearest road, stand on the most level ground there is, follow what slope is left, and are found from as far off as they are tall and strange (70 to 160 m).
+To look at them: `scenic_studio.gd` (its head says how). Every other scenic place still has a plain cairn.
+
+Sounds wanted (AU): shirts beating, the swing's rope, glass knocking on glass, crows at the wedding; later bells (`bell_field`), the blowhole's note, the
+booming dune, frogs that begin one by one.
 
 ## The table: each place in one line
 
@@ -188,8 +206,8 @@ building: another outline, another act. `make_doc.py --check` fails when two are
 <!-- /FORMS -->
 ## Not proved
 
-- Seen by nobody: no frames, no forms.
-- Played by keys: see STATUS_Y for which place, on which seed. The others are proved by rule: that they stand, on fit ground
+- **Frames: llvmpipe / NOT GPU-verified.** The shapes were looked at in a software render, alone, under a plain sun; never in the country, never on a GPU.
+- Which places were reached by keys, on foot, in the saddle and by night: STATUS_Y. The others are proved by rule: that they stand, on fit ground
   of their own biome, and that each act does what its data says.
 - `underdeep` and `warscar` have places, but no country page is of those biomes today, so they are not met yet; the same holds for
   any biome a region does not lay out.

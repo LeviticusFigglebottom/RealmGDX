@@ -40,6 +40,8 @@ func _run() -> void:
 	sun.light_energy = 0.12 if night else 2.6
 	sun.light_color = Color("#8fa8d8") if night else Color("#fff0d4")
 	sun.shadow_enabled = true
+	sun.shadow_bias = 0.04                       # as AtmosphereRig's
+	sun.shadow_normal_bias = 1.2
 	sun.directional_shadow_max_distance = 60.0
 	root.add_child(sun)
 	var cam := Camera3D.new()
@@ -62,7 +64,10 @@ func _run() -> void:
 		pm.size = Vector2(300, 300)
 		floor_mi.mesh = pm
 		var fm := StandardMaterial3D.new()
-		fm.albedo_color = Color(String(GROUND.get(id, "#6a7a48"))).darkened(0.25)
+		fm.albedo_color = Color(String(GROUND.get(id, "#6a7a48")))
+		var lc := fm.albedo_color.srgb_to_linear() * VoxelOverworld.ALBEDO_GAIN
+		lc.a = 1.0
+		fm.albedo_color = lc.linear_to_srgb()
 		fm.roughness = 1.0
 		floor_mi.material_override = fm
 		node.add_child(floor_mi)
@@ -94,7 +99,7 @@ func _run() -> void:
 				var sp: Vector3 = made["spot"]
 				cam.position = sp + Vector3(1.2, 1.7, 3.2)
 			cam.look_at(mid if float(vw[2]) > 0.0 else Vector3(mid.x, clampf(mid.y, 0.9, 2.6), mid.z))
-			for _f in 6:
+			for _f in 2:
 				await process_frame
 			RenderingServer.force_draw()
 			root.get_texture().get_image().save_jpg(out.path_join("%s%s%s.jpg" % [id, vw[0], "_night" if night else ""]), 0.9)

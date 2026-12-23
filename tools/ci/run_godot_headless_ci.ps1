@@ -504,6 +504,8 @@ $godotSuites = @(
     @{ Name = "test_wild_country_nests"; Script = "res://tests/wild/test_wild_country_nests.gd" },
     # Cloud Y: the scenic places by biome, their acts and where the country sets them down (headless, seconds).
     @{ Name = "test_wild_scenic"; Script = "res://tests/wild/test_wild_scenic.gd" },
+    # Cloud Y: their forms: whole, unlike each other, open to foot and horse, on slopes, on workers (headless, a minute).
+    @{ Name = "test_wild_scenic_forms"; Script = "res://tests/wild/test_wild_scenic_forms.gd" },
     # The same as a player meets one: REALM_REGION=1 set by the test, by keys to the nearest, its card, a load (about 10 min).
     @{ Name = "test_wild_scenic_reach"; Script = "res://tests/wild/test_wild_scenic_reach.gd" },
     # Cloud Y, days two to four: the threads that call him onward, their data and rules (headless, seconds).
