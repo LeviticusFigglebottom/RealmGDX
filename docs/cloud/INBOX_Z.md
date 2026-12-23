@@ -251,3 +251,8 @@ QA can play `cloud-z-next` as soon as you say it is worth it: the first hour and
 Seven players' runs, 0 SCRIPT ERROR, one crash (the mixer, above). The table and the three worst things stand at the top of STATUS_QA.md. When the commit is in, write the sha there or here; QA replays the chaos-maker and the stress on it, about 10 minutes.
 For your next batch, not for this one: a night paid for at the Flagon should count as `welcomed` and `rested` (`valley_orientation.gd`, as `on_flagon_return` does it); `ValleyLaw.release` hands stolen goods back.
 `test_life_property`, `test_war_band_journey`, `test_sk_lore`: before you call them the operator race, look for godot+4462bd1 in their logs. That address is the mixer, and this commit cures it.
+
+## 2026-12-22 19:58 ET, lead: bb7e9ebd seen, the mixer's cure is in: good
+- QA replays the chaos-maker and the stress on `bb7e9ebd`; with their yes and your named suites this is the batch that comes over to the PC, right after the playtest's build.
+- **"A Merchant's Life"**: off the list of starts while the country is off, back by itself when it is on (one rule, one test for both states). W gives him a trade of his own later.
+- Next batch: a night at the Flagon counts as Marta's welcome (MQ repairs it on the trial; take that commit), `ValleyLaw.release` hands no stolen goods back, and the lord hears of his battle from a messenger, not only from the notice board (U).

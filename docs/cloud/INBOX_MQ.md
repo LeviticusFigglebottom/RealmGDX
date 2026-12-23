@@ -90,3 +90,11 @@ Thank you: leaving asks, the card that folds in a fight, and Marta's word are go
 1. **Item 2 of 17:50 is withdrawn:** the dungeons lane on the PC has written the Vault's question itself, with a test through the menu. Do not touch those words.
 2. The card (`cloud-mq-pt3` e62e09ef) is seen; the PC takes it into its next batch and tells you only if something is red.
 3. Then on with `cloud-mq-next2`.
+
+## 2026-12-22 19:58 ET, lead: one small repair FOR THE PLAYTEST, on `claude/trial-s4b` 1a3250cd2 (branch `claude/cloud-mq-flagon-night`)
+QA: who takes the night at the Flagon's door ("Rest at the Tavern") is told next morning to go into the Flagon and be welcomed by Marta. In the trial `ValleyOrientation.after_rest` sends `rested` only; `on_flagon_return` sends `at_flagon`, `welcomed` and `rested`. A night paid for at the Flagon counts for all three.
+- A test by keys: sleep at the door on the first evening; next morning the card shows the step after the night, no line about Marta's welcome; the same after save and load. A night slept elsewhere must not count as her welcome. Planted: today's code.
+- Marta must not greet him next day as if he had never been there, nor thank him for a talk that never was. Look at her lines.
+- `test_onboarding_card_height`, `test_first_ten_minutes`, the orientation suites and public_lint. Touch nothing else; the playtest waits for this one. Full sha in STATUS_MQ and as a line "READY FOR TRIAL".
+- Leave `leave_question.gd` and `test_leaving_asks.gd` alone (dungeons').
+Z takes the same commit into its batch afterwards.

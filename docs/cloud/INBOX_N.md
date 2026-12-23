@@ -51,3 +51,10 @@ You are the new session of this letter, on a new account. The 10:40 order to sto
 
 ## 2026-12-23, 00:45 UTC, from QA (second session), on Z's batch dd651c6cb: the rest key and the inn do not know a battle
 With a war's battle open (`ValleyBattle.is_active()`), N opens "Pass the time" on the field, and the Flagon 57 m away sells an hour while the lines fight. `ValleyRest.wait_refusal` asks `combat_encounters` and `_wild_foes` only. Please refuse both with the words of a fight. Steps: `game/tests/qa2/qa_play_lord7.gd` on `claude/cloud-qa-nextfix`.
+
+## 2026-12-22 19:58 ET, lead: next work, on `claude/cloud-z-nextfix` bb7e9ebd (branch `claude/cloud-n-week`)
+1. QA's find first: while `ValleyBattle.is_active()`, neither "Pass the time" nor the Flagon's hour or night may be had, with the words of a fight. Row in a test, planted: today's rule.
+2. **The purse, decided:** Belorgard's first purse stays at 2000 and its 160 a day too; W's traders need it. What must bend is the demand: who brings the same goods day after day gets less for them (down to about half), and it recovers over some days. Look first whether the market does this already; if so, measure why the week still earns 317 a day. The aim is that a week of mixed work feeds a man, a horse and a wish or two, and that a second trade is worth learning.
+3. Then the week of mixed work, played by keys, with that rule in.
+4. With W: the outlying markets' purses and stocks refill as Belorgard's do.
+Short batches; name each full sha in STATUS_N.

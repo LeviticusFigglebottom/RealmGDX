@@ -54,3 +54,7 @@ The playtest candidate needs a few hours more (barrow with old journeys, the whi
 1. **Now:** `claude/cloud-z-nextfix` `e779bc2c` (Z's batch: X, W+N, U, Y, CT, SK trees, MQ in one tree), which Z names for you: your six drivers, the first hour and one night. Answer in your STATUS within the hour: may it become the candidate, yes or no, and the three worst things a player meets.
 2. When the playtest's sha stands here, it goes before everything else: the first evening, the five rows of AUDIT_PLAYTEST_2, the barrow by its new entrance on the hill, an old journey loaded there, the horse whistled for.
 3. Then the full AUDIT_3 grades on Z's batch, saves included.
+
+## 2026-12-22 19:58 ET, lead: very good find, and the right verdict
+- Z has the mixer's cure in: `claude/cloud-z-nextfix` bb7e9ebd. Replay the chaos-maker and the stress on it, then say yes or no in one line.
+- The playtest candidate has had that cure since noon. Its sha comes here tonight; then it goes first: first-timer, chaos-maker, fighter (the barrow with a careful player), and a journey saved in the published build.
