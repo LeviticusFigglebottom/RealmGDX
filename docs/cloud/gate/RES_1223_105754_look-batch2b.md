@@ -1,4 +1,4 @@
-# Result 1223_105754_look-batch2b (partial, 14:20 UTC, by GT5; 12 of 18)
+# Result 1223_105754_look-batch2b (partial, 14:20 UTC, by GT5; 13 of 18)
 - taken by GT5, 2026-12-23 10:59 UTC
 - branch: claude/pc-one-batch2 @ 9f1d60db; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -16,8 +16,9 @@
 | test_stealth_gather_integrated | PASS | 3 | 0.2 | 0 | 0 |
 | test_settlement_actors | **red** (exit 1) | 53 | 1.9 | 0 | 0 |
 | test_wild_keep_out | PASS | 45 | 1.9 | 0 | 0 |
+| test_wildlife_ecology_integrated | PASS | 4 | 0.2 | 0 | 1 |
 
-Still to come: test_wildlife_ecology_integrated, test_horse_ride, test_out_of_the_water, test_nature, test_settlement_reasons, test_walk_smooth
+Still to come: test_horse_ride, test_out_of_the_water, test_nature, test_settlement_reasons, test_walk_smooth
 
 ### test_settlement_actors: failing lines
 ```
