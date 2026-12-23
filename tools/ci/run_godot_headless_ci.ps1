@@ -510,6 +510,7 @@ $godotSuites = @(
     # New Journey, never by its page: joined and struck, given up, kept quiet, a ruler warned, a notable who takes the seat.
     @{ Name = "test_plot_thread"; Script = "res://tests/plot/test_plot_thread.gd" },
     @{ Name = "test_plot_join"; Script = "res://tests/plot/test_plot_join.gd" },
+    @{ Name = "test_plot_won"; Script = "res://tests/plot/test_plot_won.gd" },
     @{ Name = "test_plot_expose"; Script = "res://tests/plot/test_plot_expose.gd" },
     @{ Name = "test_plot_silent"; Script = "res://tests/plot/test_plot_silent.gd" },
     @{ Name = "test_plot_warned"; Script = "res://tests/plot/test_plot_warned.gd" },

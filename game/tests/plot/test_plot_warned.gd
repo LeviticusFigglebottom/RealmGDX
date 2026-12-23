@@ -33,7 +33,7 @@ func _warned() -> void:
 	_ok("WARN", "somebody comes to the ruler and is heard", n >= 1 and bool(r.ok), "%d nights, %s" % [n, String(r.detail)])
 	print("     %s" % String(r.text))
 	st = _plot()
-	_ok("WARN", "who leads it, how many, and what he stands to lose in numbers", String(r.text).contains(String(st.leader_name)) and String(r.text).contains("%d people" % int(st.members))
+	_ok("WARN", "who leads it, how many, and what he stands to lose in numbers", String(r.text).contains(String(st.leader_name)) and String(r.text).contains("There are %d who" % int(st.members))
 		and String(r.text).contains("%s of a hundred" % PlotLife.pct(float(st.strike))))
 	_ok("WARN", "three answers", _card_ids().has("hang") and _card_ids().has("exile") and _card_ids().has("watch"), str(_card_ids()))
 	await _close_cards()

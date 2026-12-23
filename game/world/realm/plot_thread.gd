@@ -102,10 +102,10 @@ static func come_chance(standing: float) -> float:
 	return clampf(0.35 + 0.2 * (standing - 1.0), 0.35, 0.8)
 
 
-## Whether the plot in `st` (PlotDesk.state) sends somebody to this slot today. `began`: the tick the slot was first looked at.
+## Whether the plot in `st` (PlotDesk.state) sends somebody to this slot today (not one whose people have left the realm). `began`: the tick the slot was first looked at.
 static func comes(t: Dictionary, st: Dictionary, now: int, seed_val: int, s: int) -> bool:
 	var plot := int(st.get("plot", 0))
-	if plot == 0 or String(t.stage) != "" or bool(st.get("in_plot", false)) or bool(st.get("captive", false)) or (t.done as Array).has(plot):
+	if plot == 0 or int(st.get("members", 0)) <= 0 or String(t.stage) != "" or bool(st.get("in_plot", false)) or bool(st.get("captive", false)) or (t.done as Array).has(plot):
 		return false
 	if now - int(t.since) < GRACE_H * 60 or now < int(t.rest) or not in_hours(now, FROM_H, TO_H):
 		return false

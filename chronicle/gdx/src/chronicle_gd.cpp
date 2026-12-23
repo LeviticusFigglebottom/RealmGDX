@@ -1657,6 +1657,7 @@ Array Chronicle::plot_people(int64_t actor_id) const {
             const chr::Event& e = w.event(x->event);
             Dictionary q;
             q["event"] = (int64_t)e.id; q["tick"] = (int64_t)e.tick; q["kind"] = (int64_t)e.kind; q["place"] = (int64_t)e.place;
+            q["place_name"] = e.place && chr::id_type(e.place) == chr::T_SETTLEMENT ? S(theme::town(w, e.place)) : String();
             q["text"] = S(theme::describe(w, e)); q["weight"] = weight(*x);
             why.push_back(q);
         }

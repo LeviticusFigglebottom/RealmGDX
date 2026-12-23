@@ -1,6 +1,6 @@
 extends "res://tests/war/test_war_campaign_journey.gd"
 ## Cloud U plot (docs/cloud/u/PLOT.md): a player is drawn into the realm's own plot, from New Journey, by keys, without the plots page.
-## Title -> New Journey -> "The Open World" (The Old Empire, seed 37, whose realm has a plot of the Chronicle's own) by button clicks;
+## Title -> New Journey -> "The Open World" (The Old Empire, seed 4, whose realm has a plot of the Chronicle's own) by button clicks;
 ## then walking, the interact key, clicks on cards, the inn's bed, F5/F9.
 ##   COMES   nobody on the first day; on a later one a plotter walks up, and no card opens by itself
 ##   OFFER   the card: against whom, why (the Chronicle's own memory of its leader), what is asked, gained and risked, in numbers
@@ -12,7 +12,10 @@ extends "res://tests/war/test_war_campaign_journey.gd"
 ## Run: godot --headless --path game --script res://tests/plot/test_plot_join.gd
 ## Planted faults (by hand, reverted): docs/cloud/u/PLOT.md, "Faults".
 
-const JOIN_SEED := 37
+const JOIN_SEED := 4
+
+var _takes_time := true
+var _way_it_went := ""             # won | lost | told on
 
 
 func _run() -> void:
@@ -68,7 +71,7 @@ func _wait(pred: Callable, sec: float) -> bool:
 func _nights_until(pred: Callable, most: int) -> int:
 	for n in most:
 		for _i in 3:
-			if await _wait(pred, 9.0):
+			if await _wait(pred, _patience()):
 				return n
 			if _hour() >= 20 or _hour() < 6:
 				break
@@ -80,7 +83,12 @@ func _nights_until(pred: Callable, most: int) -> int:
 		await _flagon("sleep")
 		await _close_cards()
 		await _step_out()
-	return most if await _wait(pred, 9.0) else -1
+	return most if await _wait(pred, _patience()) else -1
+
+
+## Somebody whose hour has come needs a quiet moment to set out; else a look is enough.
+func _patience() -> float:
+	return 12.0 if String(_t().stage) != "" and int(_t().due) <= _tick() and _hour() >= PlotThread.FROM_H and _hour() < PlotThread.TO_H else 1.0
 
 
 ## Away from the inn's door, whose room has the key there.
@@ -155,13 +163,16 @@ func _journey(seed_val: int) -> void:
 	var text := String(r.text)
 	print("     %s" % text)
 	st = _plot()
-	_ok("OFFER", "against whom, who leads, how many, and the odds in numbers", text.contains(String(st.ruler_name)) and text.contains(String(st.leader_name)) and text.contains("%d people" % int(st.members))
+	_ok("OFFER", "against whom, who leads, how many, and the odds in numbers", text.contains(String(st.ruler_name)) and text.contains(String(st.leader_name)) and (int(st.members) < 2 or text.contains("There are %d of us" % int(st.members))) and text.contains("%d sworn" % int(st.members))
 		and text.contains("hold in %s of a hundred" % PlotLife.pct(float(st.strike))), str(st.members))
 	var lead: Dictionary = (v.session.chronicle.call(&"plot_people", v.session.plot_desk().person_of(0)) as Array)[0]
 	var why := PlotLife.reasons(lead, st)
 	_ok("OFFER", "why: the reasons of its leader, from the Chronicle", not why.is_empty() and why.all(func(w: String) -> bool: return text.contains(w)), str(lead.why).left(300))
 	_ok("OFFER", "the price for a nobody is named: the gallows", String(st.fate) == "gallows" and text.contains("The gallows"))
 	_ok("OFFER", "four answers", _card_ids().has("join") and _card_ids().has("time") and _card_ids().has("silent") and _card_ids().has("expose"), str(_card_ids()))
+	if not _takes_time:
+		await _join()
+		return
 	await _click("time")
 	_ok("TIME", "he goes, and nothing is decided", not bool(_plot().in_plot) and int(_t().asked) == 1 and L.card_kind() == "")
 	await _save_load()
@@ -169,8 +180,12 @@ func _journey(seed_val: int) -> void:
 	n = await _nights_until(func() -> bool: return L._body("offer") != null, 3)
 	r = await _hear_plot("offer")
 	_ok("TIME", "he is back the next day, and there is no third time", n >= 1 and bool(r.ok) and not _card_ids().has("time") and _card_ids().has("join"), "%d nights, %s, %s" % [n, str(_card_ids()), String(r.detail)])
+	await _join()
+
+
+func _join() -> void:
 	await _click("join")
-	st = _plot()
+	var st := _plot()
 	_ok("JOIN", "he is in the plot", bool(st.in_plot) and bool(_t().member) and String(_t().stage) in ["task", "meet"], _bodies())
 	_ok("JOIN", "the journal knows what is asked", _journal_line() != "", _journal_line())
 	await _tasks()
@@ -253,6 +268,7 @@ func _meeting() -> void:
 
 func _ending(how: String) -> void:
 	var L := _life()
+	_way_it_went = how
 	await _step_out()
 	print("     the end: %s, %s" % [how, str(_t().news)])
 	var purse := p.purse()

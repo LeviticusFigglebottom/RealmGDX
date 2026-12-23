@@ -157,6 +157,22 @@
   "role.farmer": "a freeholder",
   "role.ruler": "the ruler",
   "warn.body_loyal_alone": "\"{leader} came to me, and thought I would listen. {leader} means to have you off the seat, and is looking for others.\"",
-  "warn.body_again_alone": "\"{leader} is still at it, and you let it be. Alone yet, as far as I know.\""
+  "warn.body_again_alone": "\"{leader} is still at it, and you let it be. Alone yet, as far as I know.\"",
+  "why.kind.WarDeclared": "{leader} never wanted the war, and says so when the doors are shut.",
+  "why.kind.Peace": "{leader} calls the last peace a shameful one.",
+  "why.kind.Battle": "{leader} counts the dead of a lost battle, and counts them against {ruler}.",
+  "why.kind.SettlementCaptured": "{leader} has not forgotten the loss of {place}.",
+  "why.kind.Sacked": "{leader} saw what was left of {place} after the sack.",
+  "why.kind.SiegeLaid": "{leader} has not forgotten the siege of {place}, and who sent no help.",
+  "why.kind.Execution": "{leader} has not forgotten a hanging at {place}.",
+  "why.kind.Famine": "{leader} watched {place} starve, and nobody opened a granary.",
+  "why.kind.FireContained": "{leader} says {place} was left to burn.",
+  "why.kind.CaravanLost": "{leader} lost goods on a road {ruler} should have kept safe.",
+  "why.kind.SituationOpened": "{leader} brought the troubles of {place} to {ruler}, and nothing was done.",
+  "why.kind.SituationClosed": "{leader} says {place} asked for help and was left to itself.",
+  "why.kind.ThreatEscalated": "{leader} says the roads around {place} are the bandits' now.",
+  "why.kind.FeudEscalated": "{leader} says there is no justice to be had in {place}.",
+  "why.kind.MissingPresumedDead": "{leader} says people vanish around {place}, and nobody looks for them.",
+  "why.kind.DebtCollected": "{leader} says in {place} the poor pay, and only the poor."
  }
 }

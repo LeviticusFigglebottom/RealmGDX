@@ -347,7 +347,7 @@ func _row(lv: Node, pid: int) -> Dictionary:
 
 func _vars(extra: Dictionary = {}) -> Dictionary:
 	var v := {"leader": String(_st.get("leader_name", "")), "ruler": String(_st.get("ruler_name", "")), "realm": String(_st.get("realm_name", "")),
-		"count": VoiceWords.count(int(_st.get("members", 0)), "person", "people"), "odds": pct(float(_st.get("strike", 0.0))), "leak": pct(float(_st.get("leak", 0.0))),
+		"count": str(int(_st.get("members", 0))), "odds": pct(float(_st.get("strike", 0.0))), "leak": pct(float(_st.get("leak", 0.0))),
 		"sum": VoiceWords.money(int(_st.get("reward", 0)) * int(_st.get("cp_per_unit", 10)))}
 	v.merge(extra, true)
 	return v
@@ -358,9 +358,15 @@ func _vars(extra: Dictionary = {}) -> Dictionary:
 static func reasons(leader: Dictionary, st: Dictionary) -> Array[String]:
 	var v := {"leader": String(st.get("leader_name", "")), "ruler": String(st.get("ruler_name", "")), "realm": String(st.get("realm_name", ""))}
 	var out: Array[String] = []
-	for e: Dictionary in (leader.get("why", []) as Array).slice(0, 2):
+	for e: Dictionary in leader.get("why", []) as Array:
+		var k := "why.kind." + String(DirectiveDesk._event_kind_name(int(e.kind)))
+		v["place"] = String(e.get("place_name", ""))
 		v["what"] = ValleyWarCampaign._sentence(DirectiveDesk._body(String(e.text), int(e.tick)))
-		out.append(W("why.event", v))
+		var line := W(k, v)
+		if line == k:
+			line = W("why.event", v)
+		if not out.has(line) and out.size() < 2:
+			out.append(line)
 	var names: Array[String] = ["bold", "kind", "honest", "greedy", "pious", "ambitious", "", "hot"]      # core_tokens.h Trait
 	var tr: Array = Array(leader.get("traits", []))
 	var best := -1
@@ -670,7 +676,10 @@ func nameless(lv: Node, s: int) -> void:
 	var ch := _ch(lv)
 	ch.call(&"player_leave", s, _desk(lv)._chronicle_seq(s))
 	ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 2)
-	(lv.get(&"session") as Object).get(&"quest_director").call(&"ensure_player_joined", ch, s, int((lv.get(&"session") as Object).get(&"active_settlement_id")), 0)
+	var row: Dictionary = ((lv.get(&"session") as Object).get(&"quest_director") as Object).call(&"ensure_player_joined", ch, s, int((lv.get(&"session") as Object).get(&"active_settlement_id")), 0)
+	var seat: Dictionary = (gs.get(&"slots") as PlayerSlots).row(s)
+	if int(row.get("person", 0)) != 0 and not seat.is_empty():
+		seat["person"] = int(row.person)             # the commands he gives are the new life's
 	var a := lv.get(&"player_actor") as Node3D
 	var m := ValleyWarCampaign.of(lv).messenger
 	if a != null and m != null:
