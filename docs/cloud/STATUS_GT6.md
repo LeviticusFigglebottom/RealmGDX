@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-23 07:21 UTC (running: 063208_dungeons run_db_bots -- --mode=full --kinds=barrow,beast_nest,catacomb,cave,crypt,cult_shrine --sizes=den,hold,delve --skills=looker,steady --setting=wayfarer --seeds=21, 063208_dungeons run_db_bots -- --mode=full --kinds=delve_hold,dragon_roost,fey_hollow,flooded_depth,haunted_manor,ice_cavern --sizes=den,hold,delve --skills=looker,steady --setting=wayfarer --seeds=21, 060123_one-trial2 test_home_land, 063208_dungeons run_db_bots -- --mode=full --kinds=insect_hive,lair,lava_depth,mine,oubliette,ruin_hideout --sizes=den,hold,delve --skills=looker,steady --setting=wayfarer --seeds=21; 10 suites waiting)
+Heartbeat: 2026-12-23 07:29 UTC (running: 063208_dungeons run_db_bots -- --mode=full --kinds=barrow,beast_nest,catacomb,cave,crypt,cult_shrine --sizes=den,hold,delve --skills=looker,steady --setting=wayfarer --seeds=21, 063208_dungeons run_db_bots -- --mode=full --kinds=delve_hold,dragon_roost,fey_hollow,flooded_depth,haunted_manor,ice_cavern --sizes=den,hold,delve --skills=looker,steady --setting=wayfarer --seeds=21, 063208_dungeons run_db_bots -- --mode=full --kinds=insect_hive,lair,lava_depth,mine,oubliette,ruin_hideout --sizes=den,hold,delve --skills=looker,steady --setting=wayfarer --seeds=21, 063208_dungeons run_db_bots -- --mode=full --kinds=sewer,siege_tunnel,smugglers_cove,spire,sunken_temple,vault_library,warren --sizes=den,hold,delve --skills=looker,steady --setting=wayfarer --seeds=21; 9 suites waiting)
 
 ## Now
 | request | branch | commit | state |
@@ -14,7 +14,7 @@ Heartbeat: 2026-12-23 07:21 UTC (running: 063208_dungeons run_db_bots -- --mode=
 | 054554_dungeons | claude/prod-wide-bodies | c9b28ceb | 4/12 done, 2 red |
 | 054644_dungeons | claude/prod-moments | 3565a8fc | 4/4 done, 4 red |
 | 053618_one-trial_s4b | claude/trial-s4b | 427dbe9d | 4/4 done, 0 red |
-| 060123_one-trial2 | claude/pc-one-trial | b6d58511 | 8/9 done, 3 red |
+| 060123_one-trial2 | claude/pc-one-trial | b6d58511 | 9/9 done, 3 red |
 | 061124_dungeons | claude/prod-hoard-call | 507462ce | 13/13 done, 2 red |
 | 062433_dungeons | claude/prod-moments | 6676012c | 4/4 done, 4 red |
 | 063208_dungeons | claude/prod-looker | c99b5ec2 | 1/6 done, 0 red |
