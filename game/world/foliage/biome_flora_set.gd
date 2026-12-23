@@ -171,7 +171,7 @@ func _store_fine(v: String, mat: Material, gmat: Material) -> void:
 			m.surface_set_material(m.get_surface_count() - 1, gmat)
 			m.surface_set_name(m.get_surface_count() - 1, "glow")
 		ms.append(m)
-	var bx: Array = Bank.for_shots(v, lv[1]["arrays"], Fine.boxes(lv[1]["arrays"], is_tree(v)), true) if is_solid(v) else []
+	var bx: Array = Bank.for_shots(v, lv[1]["arrays"], Fine.boxes(lv[1]["arrays"], is_tree(v)), true, lv[1].get("stout", []) if is_tree(v) else null) if is_solid(v) else []
 	_mutex.lock()
 	arrays[v] = lv[1]["arrays"]
 	meshes[v] = ms[1]

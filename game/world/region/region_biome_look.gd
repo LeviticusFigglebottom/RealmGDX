@@ -328,6 +328,15 @@ func dress_water(m: ShaderMaterial) -> void:
 	_set_common(m)
 
 
+## The plants' material: the snow that lies at a tree's foot lies on its boughs too (nature_tree.gdshader `snow_here`).
+func dress_plants(m: ShaderMaterial) -> void:
+	_set_common(m)
+	var any := false
+	for s in slot_ids.size():
+		any = any or _pc(s, C_PARAM_B).a > 0.5
+	m.set_shader_parameter(&"snowy", any)
+
+
 # ------------------------------------------------------------------ CPU mirror (pictures, tests, far ground)
 
 func _pc(row: int, col: int) -> Color:
