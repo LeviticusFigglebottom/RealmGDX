@@ -12,6 +12,7 @@ extends "res://tests/townlife/test_town_crisis_matters.gd"
 ## The country is heavy, so what follows is a journey of its own (test_place_troubles_journey_2.gd, `whole`):
 ##   CM2 to CM7  he goes straight there and lives the matter to its end over three days (test_town_crisis_unrest's own steps)
 ##   ET6  taken up it was accepted at the director; carried to its end it is closed there, and the town's people say so
+##   ET6b what they say is how it came out, not that others settled it
 ##   ET7  one opening in all of it, and none stands open
 ## Run: godot --headless --path game --script res://tests/wild/test_place_troubles_journey.gd   (full profile; keep 5 GB free)
 
@@ -138,6 +139,8 @@ func _to_its_end(e: Dictionary, inn: Dictionary, other: Dictionary) -> void:
 	var news := SettlementReasons.news_for(v.session, v.local_slot, et_sid)
 	_gate("ET6", not acc.is_empty() and String(q.get("state", "")) in ["resolved", "moot"] and not bool(_rec()["open"]) and not news.is_empty(),
 		"taken up and carried through: the Situation is %s, and it is spoken of" % q.get("state", "-"), str(news).left(300))
+	var own := String(TownMatter.mark_on(tm.record(tl, v, "s%d" % et_sid), TownLife.today(v)).get("about", "?")).format({"town": String((e["town"] as Dictionary)["name"])})
+	_gate("ET6b", news.has(own) and not news.any(func(n: String) -> bool: return n.contains("other hands than yours")), "in the town's own words for how it came out, not as if others had done it", own)
 	_gate("ET7", EnteringLog.of(v.session).towns(v.local_slot).size() == 1 and _here().is_empty(), "one opening in all of it, and none stands open")
 
 

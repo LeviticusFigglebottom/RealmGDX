@@ -295,21 +295,25 @@ func _follow(lv: Node, tl: TownLife, slot: int) -> void:
 			density.call(&"accept_quest", slot, qid)
 		return
 	var town_name := String(tl.town_of(lv, key).get("name", ""))
+	var about := word("over").format({"town": town_name})
 	if begun:
 		rec["open"] = false
 		var lo := tl.last_outcome
+		about = String(TownMatter.mark_on(tr, tl.today(lv)).get("about", ""))      # the town's own words for how it came out
+		if about == "":
+			about = word("lapsed").format({"town": town_name})
 		if String(lo.get("beat", "")) == "end" and String(lo.get("matter", "")) == String(rec["matter"]) and bool(rec["took"]):
 			if bool(lo.get("won", false)):
 				_resolve(density, slot, qid)
 			else:
-				density.call(&"resolve_quest_moot", qid, town_name, word("lost").format({"town": town_name}))
+				density.call(&"resolve_quest_moot", qid, town_name, about)
 		else:
-			density.call(&"resolve_quest_moot", qid, town_name, word("lapsed").format({"town": town_name}))
-		_tell_board(board, density, qid)
+			density.call(&"resolve_quest_moot", qid, town_name, about)
+		_tell_board(board, density, qid, about.format({"town": town_name}))
 	elif not (String(rec["crisis"]) in tl.crises_at(lv, key)) or String(on.get("stage", "")) != "offer":
 		rec["open"] = false                   # the carts are back, the siege is lifted: nobody needed him
-		density.call(&"resolve_quest_moot", qid, town_name, word("over").format({"town": town_name}))
-		_tell_board(board, density, qid)
+		density.call(&"resolve_quest_moot", qid, town_name, about)
+		_tell_board(board, density, qid, about.format({"town": town_name}))
 
 
 ## The director's own way of a quest that was done: the choice of the best name among those it offers.
@@ -325,8 +329,13 @@ static func _resolve(density: Object, slot: int, qid: String) -> void:
 	density.call(&"resolve_quest_branch", slot, qid, best)
 
 
-static func _tell_board(board: Object, density: Object, qid: String) -> void:
+## The board and the townsfolk say what really came of it, not the director's stock words for a quest that others settled.
+static func _tell_board(board: Object, density: Object, qid: String, about: String) -> void:
 	var q: Dictionary = (density.get(&"beat_engine") as Object).call(&"get_quest", qid)
 	var st := String(q.get("state", ""))
-	if st != "" and st != "active":
-		board.call(&"_proclaim", q, st, "m5")
+	if st == "" or st == "active":
+		return
+	board.call(&"_proclaim", q, st, "m5")
+	var rows: Array = board.get(&"proclamations")
+	if not rows.is_empty() and String((rows[0] as Dictionary)["quest_id"]) == qid:
+		(rows[0] as Dictionary)["text"] = about
