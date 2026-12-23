@@ -178,6 +178,9 @@ var respawns: int:
 	get: return fall_net.respawns if fall_net != null else 0
 
 ## Arrivals (docs/slice/b1/SAFETY.md): a body set down where the ground is still to come is held there.
+## Belorgard stands on another ground than before in this same ValleyWorld (a journey of another home land was loaded into a running
+## one). Who sets things on that ground once and outlives a load listens and sets them again; what hangs under this node is built anew by every load.
+signal ground_is_another
 signal arrival_held(body: Node3D, at: Vector3)
 signal arrival_released(body: Node3D, at: Vector3, corrected: bool)
 var built_hamlet_idx := 0            # which of the session's hamlets this world was built as (the hub with the region on)
@@ -239,6 +242,9 @@ func build(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Dictionar
 	return build_valley(p_session, hamlet_idx, opts)
 
 
+var _home_ground := Vector2i.MIN          # the home land last built here: [seed, number]
+
+
 ## Builds the complete 512 m x 512 m sculpted Living Valley + 2 km mountain horizon scene!
 func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Dictionary = {}) -> Dictionary:
 	build_timings.clear()
@@ -281,6 +287,11 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		if hamlet_idx == 0:
 			ground_seed = session.home_land_seed
 
+	var another := false
+	if hamlet_idx == 0:
+		var land := Vector2i(ground_seed, land_rev)
+		another = _home_ground != Vector2i.MIN and land != _home_ground
+		_home_ground = land
 	_clear_roots()
 	structures.clear()
 	villagers.clear()
@@ -471,6 +482,8 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	_setup_matter_sim()
 
 	_stage("lights_matter_sim")
+	if another:
+		ground_is_another.emit()
 	return {
 		"ok": true,
 		"settlement_id": settlement_id,

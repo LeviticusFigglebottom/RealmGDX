@@ -136,6 +136,14 @@ func _actor(slot: int) -> RigActor:
 
 # ------------------------------------------------------------------ building
 
+var _stale := false                   # the ground under it is another (ValleyWorld.ground_is_another)
+
+
+func _on_ground() -> void:
+	_stale = true
+	build.call_deferred(world, visuals)
+
+
 ## Places the stable, the stablemaster and the horses on `p_world` (idempotent per world), wires the save capture,
 ## and puts back what the last load restored.
 func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "headless") -> void:
@@ -145,9 +153,12 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 	var ad := ValleyMountSave.adapter_of(sess) if sess != null else null
 	if ad != null:
 		ad.capture_slot = Callable(self, &"capture_slot")
-	if p_world != world or stable.is_empty():
+	if not p_world.ground_is_another.is_connected(_on_ground):
+		p_world.ground_is_another.connect(_on_ground)
+	if p_world != world or stable.is_empty() or _stale:
 		var lt := Time.get_ticks_usec()       # P1 perf round nine: load-trace spans for the parts of the build
 		_clear()
+		_stale = false
 		world = p_world
 		visuals = p_visuals
 		terrain = HorseTerrain.new(world)
@@ -209,6 +220,7 @@ func _place_stable() -> void:
 	var gp := ValleyGroundedProps.of(host)
 	var rec: Dictionary = {}
 	var lt := Time.get_ticks_usec()
+	gp.build(world, visuals)               # they come first, on this ground
 	if gp.world == world:
 		rec = gp._place(spec)
 	LoadTrace.add("mounts.stable_place", lt)

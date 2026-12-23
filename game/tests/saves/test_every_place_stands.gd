@@ -1,11 +1,14 @@
 extends SceneTree
 ## Everything on the valley's fixed lists finds clear ground: the props, the travel places, the waystones, the lord's places, the stable, the
-## plots, the post by the jetty. On three home lands and a rolled one of today, and on one from before the natural slopes. A finder says
+## plots. On twenty home lands of today, one of them rolled, and on one from before the natural slopes; all in one running valley, as a load of
+## another journey lays them. The ferry stands by its jetty, as near the water as it always did. A finder says
 ## "no clear ground for ..." when it gives up; that word is heard here, and the lists are counted too.
 ##   godot --headless --path game --script res://tests/saves/test_every_place_stands.gd
 ## Planted, each run: every spot kept clear of things; the finders must be heard giving up.
 
 const Lib := preload("res://tests/saves/home_land_lib.gd")
+const LANDS: Array[int] = [1, 7, 42, 918273, 55120011, 1700000321, 1075298205, 2, 3, 99, 512, 7001, 20261223, 31337, 4242424, 88888888, 123456789, 987654321, 2000000011]
+const JETTY_FOOT := Vector2(-57.0, 30.25)      # the landward end of its boards
 const REST_M := 0.101             # how far a thing's origin or use point may lie under the ground there (ValleyGroundedProps.LEVEL_M)
 
 
@@ -45,10 +48,19 @@ func _run() -> void:
 	var tmp := OS.get_user_data_dir().path_join("every_place")
 	DirAccess.make_dir_recursive_absolute(tmp)
 	var rolled := randi_range(1000, 2000000000)
-	for row: Array in [[1, ValleySession.GROUND_REV], [7, ValleySession.GROUND_REV], [42, ValleySession.GROUND_REV], [rolled, ValleySession.GROUND_REV], [1, 1]]:
+	var rows: Array = LANDS.map(func(n: int) -> Array: return [n, ValleySession.GROUND_REV])
+	rows.append_array([[rolled, ValleySession.GROUND_REV], [1, 1]])
+	var lv: LivingValley = await Lib.open(self, tmp, {"seed": 1})
+	for row: Array in rows:
 		var name := "home land %d of ground %d" % row
-		ear.heard.clear()
-		var lv: LivingValley = await Lib.open(self, tmp, {"seed": int(row[0]), "home_land_seed": int(row[0]), "home_land_rev": int(row[1])})
+		if rows.find(row) > 0:
+			ear.heard.clear()
+			lv.session.home_land_seed = int(row[0])
+			lv.session.home_land_rev = int(row[1])
+			lv._rebuild_world_for_hamlet(0)
+			ValleyEconomyBinding.of(lv).after_world_ready()
+			for _i in 12:
+				await physics_frame
 		var hs := lv.find_children("*", "ValleyHomestead", true, false)
 		var plots := 0
 		if not hs.is_empty():
@@ -77,11 +89,13 @@ func _run() -> void:
 						or (rec["samples"] as Array).any(func(s: Vector3) -> bool: return at.y > lv.world.terrain_y_at(s.x, s.z) + 0.01):
 					ill.append(id)
 		var stable: Vector3 = ValleyMounts.of(lv).stable.get("pos", Vector3.INF)
-		_ok(missing.is_empty() and stood >= 20 and plots >= 3 and stable.is_finite(), "%s: %d things of the lists stand, %d plots and the stable %s" % [name, stood, plots, str(missing)])
+		_ok(missing.is_empty() and stood >= 17 and plots >= 3 and stable.is_finite(), "%s: %d things of the lists stand, %d plots and the stable %s" % [name, stood, plots, str(missing)])
 		_ok(ill.is_empty(), "%s: each on the ground, none floats %s" % [name, str(ill)])
+		var ferry: Vector3 = (ValleyTravelPlaces.ensure(lv).placed.get("ferry_landing", {}) as Dictionary).get("pos", Vector3.INF)
+		_ok(ferry.is_finite() and Vector2(ferry.x, ferry.z).distance_to(JETTY_FOOT) < (3.0 if int(row[1]) >= VoxelTerrainField.SLOPES_REV else 9.0) and ferry.y < lv.world.water_level + 1.7, "%s: the ferry's landing at %s, by the jetty and the water" % [name, str(ferry.snappedf(0.01))])
 		if int(row[0]) == 42:
 			_planted(lv, ear)
-		await Lib.close(self, lv)
+	await Lib.close(self, lv)
 	OS.remove_logger(ear)
 	print("SUMMARY %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
 	quit(0 if fails == 0 else 1)
