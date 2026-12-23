@@ -58,7 +58,7 @@ static func snapshot(session: Object) -> Dictionary:
 	var ch: Object = session.get(&"chronicle") as Object if session != null else null
 	if ch == null:
 		return {}
-	var sid := int(session.get(&"active_settlement_id"))
+	var sid := AwayTown.home_of(session) if AwayTown.is_away(session) else int(session.get(&"active_settlement_id"))   # cloud Y: theirs is the home town
 	var setl := {}
 	var realm := 0
 	for s_v: Variant in ch.call(&"get_settlements"):
@@ -173,7 +173,7 @@ static func _at(lv: Node, p: Vector3, y: float) -> Vector3:
 
 func spots(lv: Node) -> Array:
 	var r := _roll(lv)
-	if r == null:
+	if r == null or AwayTown.is_away(lv):   # cloud Y: their haunts are round the home town
 		return []
 	var out: Array = []
 	if not r.order.is_empty():

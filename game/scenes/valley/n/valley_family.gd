@@ -565,7 +565,7 @@ func decorate_talk(talk: ResidentTalk, resp: Dictionary, npc: int, opening: bool
 	var first := _first(npc)
 	if is_spouse(slot, npc):
 		row = {"id": "family:household", "label": word("household_row")}
-	elif court_status(slot, npc)["ok"]:
+	elif not AwayTown.is_away(host) and court_status(slot, npc)["ok"]:   # cloud Y: he courts where he can wed
 		row = {"id": "family:court", "label": word("court_row") % first}
 	if row.is_empty():
 		return resp
@@ -1067,7 +1067,7 @@ func _own_interact_target(slot: int) -> Dictionary:
 			cands.append(["stray", String(sid), stray_pos[sid], float(sec("pets").get("reach_m", 1.8))])
 	for pk: Variant in pets(slot).keys():
 		cands.append(["pet", String(pk), pet_world_pos(slot, String(pk)), float(sec("pets").get("reach_m", 1.8))])
-	if not betrothed(slot).is_empty():
+	if not betrothed(slot).is_empty() and not AwayTown.is_away(host):   # cloud Y: the wedding is on the home town's green
 		cands.append(["wedding", "", green_pos, float(sec("court").get("green_reach_m", 4.0))])
 	for c: Array in cands:
 		var at: Vector3 = c[2]

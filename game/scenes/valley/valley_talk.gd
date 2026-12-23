@@ -247,7 +247,7 @@ func _speak(npc: int, lines: Array) -> void:
 func _is_giver(npc: int) -> bool:
 	var st := _store()
 	var key := String((st.get(&"extra") as Dictionary).get(npc, {}).get("key", ""))
-	if key in GIVER_KEYS:
+	if AwayTown.post_of(key) in GIVER_KEYS:
 		return true
 	var svc := _service()
 	return svc != null and not (svc.call(&"_wanted_situation", npc) as Dictionary).is_empty()

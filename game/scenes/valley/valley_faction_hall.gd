@@ -61,7 +61,7 @@ func hall_pos(v: Node) -> Vector3:
 func interact_candidates(v: Node, _pos: Vector3, _fwd: Vector3) -> Array:
 	lv = v
 	var at := hall_pos(v)
-	if at == Vector3.INF or council() == null:
+	if at == Vector3.INF or council() == null or AwayTown.is_away(v):   # cloud Y: the hall stands in the home town
 		return []
 	var reach := float((ValleyCouncil.data().get("hall", {}) as Dictionary).get("reach_m", 2.6))
 	return [{"id": "faction_hall", "pos": at, "reach": reach, "fixed": true}]

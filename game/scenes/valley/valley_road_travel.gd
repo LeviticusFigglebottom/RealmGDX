@@ -571,6 +571,9 @@ func _news(slot: int, trip: Dictionary, home_board: Dictionary) -> Dictionary:
 func _present_news(slot: int, trip: Dictionary, road_line: String) -> Dictionary:
 	var n: Dictionary = trip.get("news", {})
 	var facts: Array[Dictionary] = []
+	var town_line := ValleyVillages.arrival_of(host)   # cloud Y: what he sees coming in, and who to ask for
+	if town_line != "":
+		facts.append({"k": String(trip["to_name"]), "v": town_line})
 	if road_line != "":
 		facts.append({"k": word("news_k_road"), "v": road_line})
 	facts.append({"k": word("news_k_news"), "v": "\n".join(PackedStringArray(n.get("heard", [])))})
