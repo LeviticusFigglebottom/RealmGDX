@@ -145,7 +145,12 @@ func _look(v: LivingValley) -> void:
 	cp.recruit_gate = Callable()
 	var res: Dictionary = v.session.call(&"submit_sim_command", v.local_slot, &"recruit_companion", {"companion_id": cid})
 	life._join_band(v, cp, v.local_slot, cid, cid)
-	await _wait(4.0)
+	var calmed := 0                  # the bout beside him has put the player on guard: until that is over a follower rightly is too
+	for i in 60:
+		await _wait(0.5)
+		calmed = 0 if v.player_actor.anim.ready else calmed + 1
+		if calmed >= 8:
+			break
 	var fol := ValleyWarBand.of(v).body_of(v.local_slot, cid).get("actor") as EncounterActor
 	if fol == null:
 		_gate("T5", false, "a companion joins", str(res))
@@ -170,4 +175,4 @@ func _look(v: LivingValley) -> void:
 			wb._tick_member(wb.band(), v.local_slot, bd, m, [at, 0.0], DT, foes, [], at + Vector3(2.0, 0.0, 0.0), "hold", false)
 		held.append([fol.bares_blade(), fol.anim.shield_raised])
 	_gate("T7", held[0] == [false, false] and held[1][0] and held[2] == [false, false], "a band that holds has its arms put away until a foe is up near it", str(held))
-	_gate("T5", calm and up, "a companion keeps it put away beside a player at peace and draws with them", "calm %s, drawn %s" % [calm, up])
+	_gate("T5", calm and up, "a companion keeps it put away beside a player at peace and draws with them", "calm %s, drawn %s, the player at ease for %d half seconds" % [calm, up, calmed])
