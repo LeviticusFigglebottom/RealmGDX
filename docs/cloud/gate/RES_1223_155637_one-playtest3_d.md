@@ -1,6 +1,6 @@
-# Result 1223_155637_one-playtest3_d (part, 20 to come, by GT6)
+# Result 1223_155637_one-playtest3_d (part, 21 to come, by GT6)
 - branch: claude/pc-playtest3 @ c6f5dee3; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **18 pass, 2 red, 20 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 17
+- **18 pass, 3 red, 21 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 18
 
 **Core rows 344 (test_world_furnished_inn) to 381 (test_drop_words), taken by GT6 at the lead's word of 13:23 ET.** Counted as in GT7's and GT4's files: the list of b39e1a4d, 457 rows, the five lints first (306 test_wild_scenic_reach, 343 test_z_stations_purse). The row's number stands behind each suite. A red one runs once more alone, then on claude/one 818bd4e4.
 
@@ -28,6 +28,7 @@
 | test_ws9_prop_baker (row 361) | c6f5dee3 | pass | 2 | 0.0 | 0 |
 | test_ws9_census_dungeon (row 362) | c6f5dee3 | pass | 42 | 4.4 | 0 |
 | test_ws9_census_inn (row 363) | c6f5dee3 | **FAIL** rc=1 | 50 | 4.4 | 0 |
+| test_ws9_census_valley (row 364) | c6f5dee3 | **FAIL** rc=1 | 72 | 3.3 | 0 |
 
 **test_health_and_minute (row 357)** @ c6f5dee3 (rc=1, 267 s)
 ```
@@ -41,4 +42,16 @@ HEALTH AND MINUTE: FAIL (5 checks, 1 failed)
   [FAIL][estimate_in_play] estimate_in_play = 176 (budget 170)
   [FAIL][materials] materials = 17 (budget 15)
   [FAIL][materials] materials = 17 (budget 15)
+```
+
+**test_ws9_census_valley (row 364)** @ c6f5dee3 (rc=1, 72 s)
+```
+  [FAIL][estimate_start_view] estimate_start_view = 66 (budget 35)
+  [FAIL][estimate_start_view] estimate_start_view = 66 (budget 35)
+  [FAIL][estimate_worst_heading] estimate_worst_heading = 81 (budget 48)
+  [FAIL][estimate_worst_heading] estimate_worst_heading = 81 (budget 48)
+  [FAIL][geometry] geometry = 72 (budget 49)
+  [FAIL][geometry] geometry = 72 (budget 49)
+  [FAIL][mesh_surfaces] mesh_surfaces = 73 (budget 50)
+  [FAIL][mesh_surfaces] mesh_surfaces = 73 (budget 50)
 ```
