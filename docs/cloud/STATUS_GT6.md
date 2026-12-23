@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-23 07:09 UTC (running: 054554_dungeons test_wide_bodies -- --seeds=2 --only=barrow,beast_nest,catacomb,cave,crypt,cult_shrine, 054554_dungeons test_wide_bodies -- --seeds=2 --only=delve_hold,dragon_roost,fey_hollow,flooded_depth,haunted_manor,ice_cavern, 054125_people test_home_land (on ad69750d, the feeder it stands on); 15 suites waiting)
+Heartbeat: 2026-12-23 07:13 UTC (running: 054554_dungeons test_wide_bodies -- --seeds=2 --only=delve_hold,dragon_roost,fey_hollow,flooded_depth,haunted_manor,ice_cavern, 054125_people test_home_land (on ad69750d, the feeder it stands on), 054554_dungeons test_wide_bodies -- --seeds=2 --only=insect_hive,lair,lava_depth,mine,oubliette,ruin_hideout, 054554_dungeons test_wide_bodies -- --seeds=2 --only=sewer,siege_tunnel,smugglers_cove,spire,sunken_temple,vault_library,warren; 13 suites waiting)
 
 ## Now
 | request | branch | commit | state |
@@ -11,7 +11,7 @@ Heartbeat: 2026-12-23 07:09 UTC (running: 054554_dungeons test_wide_bodies -- --
 | 053618_one-trial | claude/pc-one-trial | 6578bc11 | 42/42 done, 11 red |
 | 054125_people | claude/people-bearing | 66df3d8f | 7/8 done, 1 red |
 | 053618_one-trial_base | claude/one (feeder claude/cloud-z-one) | ad69750d | 5/5 done, 3 red |
-| 054554_dungeons | claude/prod-wide-bodies | c9b28ceb | 0/12 done, 0 red |
+| 054554_dungeons | claude/prod-wide-bodies | c9b28ceb | 1/12 done, 1 red |
 | 054644_dungeons | claude/prod-moments | 3565a8fc | 4/4 done, 4 red |
 | 053618_one-trial_s4b | claude/trial-s4b | 427dbe9d | 4/4 done, 0 red |
 | 060123_one-trial2 | claude/pc-one-trial | b6d58511 | 8/8 done, 3 red |
