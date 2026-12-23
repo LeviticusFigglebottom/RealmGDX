@@ -5861,6 +5861,7 @@ func _tick_live_combat(dt: float) -> void:
 	# P3 ruling: that window is the only one; the hero's body asks it when a blow meets his guard (RigActor.parry_judge).
 	player_actor.parry_judge = _player_parry_open if combat_sys != null else Callable()
 	player_actor.strike_host = _on_hero_strike
+	player_actor.strike_height = dungeon_fight().strike_height.bind(local_slot)
 	player_actor.throw_judge = _throw_wanted
 	player_actor.shot_way = _hero_shot_way
 	if player_actor.anim != null and fsm != null:

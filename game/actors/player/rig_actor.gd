@@ -228,6 +228,8 @@ var ward_judge: Callable = Callable()
 var strike_host: Callable = Callable()
 ## cloud SK: (actor) on a shove's active frames: what the hand does by the skill trees' acts (SkActs)
 var shove_host: Callable = Callable()
+## The same host says, when a swing begins, how tall what it goes at stands (m; INF: nothing there, or as tall as a man).
+var strike_height: Callable = Callable()
 var _stance_switch := 0.0     # seconds left of a stance change (no attacks)
 var _pending_knock := Vector3.ZERO
 var _pending_react := []      # [local_dir, strength] applied when the hit-stop ends
@@ -1853,6 +1855,8 @@ func _on_fsm_state(from: ActionFSM.State, to: ActionFSM.State) -> void:
 	var S_ := ActionFSM.State
 	var ranged := anim != null and anim.get_effective_weapon_stance() in [&"bow_draw", &"staff_channel"]
 	if to == S_.WINDUP:
+		if anim != null:
+			anim.strike_low = RigCombatMotion.low_of(float(strike_height.call())) if strike_height.is_valid() and saddle == null and not ranged else 0.0
 		emit_anim_event(&"windup_start", {chained = from == S_.RECOVER or (from == S_.IDLE and _beat_idle_clock == _clock),
 			windup_s = fsm.windup_sec(), ranged = ranged})
 	elif from == S_.WINDUP and to == S_.ACTIVE:

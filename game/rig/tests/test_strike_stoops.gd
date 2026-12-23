@@ -1,0 +1,146 @@
+extends SceneTree
+## A blow at what lies low is seen to go down to it (the lead: "the arm must SHOW the stoop, or the owner sees a blow hit above
+## the beast"): the knees bend and the back bows, and the blade is led down. RigCombatMotion.stoop_body, told by
+## RigActor.strike_height when the swing begins.
+##   ST1  at a rat the steel comes far lower than at a man, with every weapon and from every side
+##   ST2  it does not go into the ground, and the feet stay on it
+##   ST3  the steel really passes the rat: within TOUCH_M of its body as it is, without MeleeContact's help
+##   ST4  at a man nothing is changed, not by a hair; and he stands up again after it
+##   STP  planted: a body that is not told how low it lies strikes over the rat
+##   godot --headless --path game --script res://rig/tests/test_strike_stoops.gd
+
+const ARCHS := ["rondel_dagger", "arming_sword", "flanged_mace", "great_dane_axe", "ash_spear"]
+const DIRS: Array[StringName] = [&"right", &"left", &"overhead", &"thrust"]
+const DT := 1.0 / 60.0
+const RAT := {height = 0.26, radius = 0.3}
+const TOUCH_M := 0.12
+const FEET_M := 0.05
+
+var _pass := 0
+var _fail := 0
+
+
+func _ok(id: String, cond: bool, what: String) -> void:
+	print("  [%s] [%s] %s" % ["PASS" if cond else "FAIL", id, what])
+	_pass += int(cond)
+	_fail += int(not cond)
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+## One swing at a body `tall` m high: {tip: the lowest the steel comes in the strike, gap: to a rat at arm's length, feet, path, after}
+func _swing(a: RigActor, dir: StringName, heavy: bool, tall: float) -> Dictionary:
+	var out := {tip = INF, gap = INF, feet = INF, high = -INF, path = PackedVector3Array(), after = 0.0}
+	a.strike_height = func() -> float: return tall
+	a.vitals.reset()
+	for i in 40:
+		a.tick(DT)
+	var hips := (a.rig.bones[&"hips"] as Node3D).global_position.y
+	a.fsm.begin_attack(dir, heavy, false)
+	for i in 240:
+		a.tick(DT)
+		if a.fsm.state == ActionFSM.State.IDLE:
+			break
+		for f: StringName in [&"foot_l", &"foot_r"]:
+			var y := (a.rig.bones[f] as Node3D).global_position.y
+			out.feet = minf(float(out.feet), y)
+		if a.fsm.state != ActionFSM.State.ACTIVE:
+			continue
+		var seg := a.weapon_segment()
+		(out.path as PackedVector3Array).append(seg[1])
+		out.tip = minf(float(out.tip), minf((seg[0] as Vector3).y, (seg[1] as Vector3).y))
+		for z: float in [0.6, 0.8, 1.0, 1.2]:             # wherever it stands at arm's length
+			var at := a.global_position + Vector3(0.0, 0.0, z)
+			var lo := at + Vector3(0.0, 0.08, 0.0)
+			var hi := at + Vector3(0.0, float(RAT.height), 0.0)
+			var p := Geometry3D.get_closest_points_between_segments(seg[0], seg[1], lo, hi)
+			out.gap = minf(float(out.gap), p[0].distance_to(p[1]) - float(RAT.radius) * 0.8)
+	for i in 40:
+		a.tick(DT)
+	out.after = absf((a.rig.bones[&"hips"] as Node3D).global_position.y - hips)
+	return out
+
+
+func _run() -> void:
+	print("== test_strike_stoops ==")
+	var ground := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	var bx := BoxShape3D.new()
+	bx.size = Vector3(20.0, 1.0, 20.0)
+	cs.shape = bx
+	ground.add_child(cs)
+	ground.position.y = -0.5
+	root.add_child(ground)
+	await physics_frame
+	var n := 0
+	var high: Array[String] = []
+	var deep: Array[String] = []
+	var feet: Array[String] = []
+	var wide: Array[String] = []
+	var other: Array[String] = []
+	var bent: Array[String] = []
+	var over := 0
+	for arch: String in ARCHS:
+		var mat := StandardMaterial3D.new()
+		var a := RigWorld.spawn_actor(root, Vector3.ZERO, 0.0, mat, mat, {}, &"blade", 700 + n)
+		var lo := WeaponLoadoutController.new(0)
+		lo.equip_slot(1, arch, "iron", "")
+		lo.select_slot(1)
+		SceneGear.arm(a, null, lo)
+		a.set_physics_process(false)
+		CombatProfiles.bind(a.fsm, arch, &"tp")
+		await physics_frame
+		for heavy: bool in [false, true]:
+			for dir: StringName in DIRS:
+				n += 1
+				var who := "%s %s %s" % [arch, "heavy" if heavy else "light", dir]
+				var man := _swing(a, dir, heavy, 1.75)
+				var rat := _swing(a, dir, heavy, float(RAT.height))
+				a.strike_height = Callable()
+				var none := _swing_plain(a, dir, heavy)
+				print("    %s: lowest %.2f m at a man, %.2f at a rat; the rat's body %.2f and %.2f m off; feet %.2f and %.2f" % [who, man.tip, rat.tip, man.gap, rat.gap, man.feet, rat.feet])
+				if float(rat.tip) > minf(float(man.tip) - 0.2, 0.55) and float(man.tip) > 0.3:
+					high.append("%s %.2f" % [who, rat.tip])
+				if float(rat.tip) < -0.03:
+					deep.append("%s %.2f" % [who, rat.tip])
+				if absf(float(rat.feet) - float(man.feet)) > FEET_M:
+					feet.append("%s %.2f" % [who, float(rat.feet) - float(man.feet)])
+				if float(rat.gap) > TOUCH_M:
+					wide.append("%s %.2f" % [who, rat.gap])
+				over += int(float(man.gap) > TOUCH_M)
+				if (man.path as PackedVector3Array) != (none.path as PackedVector3Array):
+					other.append(who)
+				if float(rat.after) > 0.01:
+					bent.append("%s %.2f" % [who, rat.after])
+		root.remove_child(a)
+		a.free()
+	_ok("ST1", high.is_empty(), "%d blows go down to a rat %s" % [n, ", ".join(high)])
+	_ok("ST2", deep.is_empty() and feet.is_empty(), "none into the ground %s, the feet stay %s" % [", ".join(deep), ", ".join(feet)])
+	_ok("ST3", wide.is_empty(), "each passes within %.0f cm of the rat itself %s" % [TOUCH_M * 100.0, ", ".join(wide)])
+	_ok("ST4", other.is_empty() and bent.is_empty(), "a blow at a man is what it was %s, and he stands up again %s" % [", ".join(other), ", ".join(bent)])
+	_ok("STP", over > n / 2, "planted: not told, %d of %d pass over the rat" % [over, n])
+	print("SUMMARY: %d/%d PASS, %d FAIL" % [_pass, _pass + _fail, _fail])
+	quit(0 if _fail == 0 else 1)
+
+
+## The same with nobody to tell him.
+func _swing_plain(a: RigActor, dir: StringName, heavy: bool) -> Dictionary:
+	var keep := a.strike_height
+	var out := {path = PackedVector3Array()}
+	a.strike_height = Callable()
+	a.vitals.reset()
+	for i in 40:
+		a.tick(DT)
+	a.fsm.begin_attack(dir, heavy, false)
+	for i in 240:
+		a.tick(DT)
+		if a.fsm.state == ActionFSM.State.IDLE:
+			break
+		if a.fsm.state == ActionFSM.State.ACTIVE:
+			(out.path as PackedVector3Array).append(a.weapon_segment()[1])
+	for i in 40:
+		a.tick(DT)
+	a.strike_height = keep
+	return out
