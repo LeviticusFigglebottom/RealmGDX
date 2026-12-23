@@ -90,7 +90,7 @@ func _roads(lb: ValleyLandscapeBuilder) -> void:
 						var h1: int = f.cell_h(c1.x, c1.y)
 						if h0 == h1:
 							continue
-						if f.cell_r(c0.x, c0.y) == 0 or f.cell_r(c1.x, c1.y) == 0:
+						if f.cell_r(c0.x, c0.y) != F.LIES_WAY or f.cell_r(c1.x, c1.y) != F.LIES_WAY:
 							other_steps += 1          # a bridge, a pad or the square: not road bed, levelled by design
 							continue
 						if smooth.call(c0.x, c0.y) and smooth.call(c1.x, c1.y):

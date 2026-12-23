@@ -140,6 +140,10 @@ func update(t: float) -> void:
 		veil.call(&"raise", TITLE, LINE, _place)
 	elif not clock.showing(t) and up:
 		veil.call(&"lower", 0)
+	elif up and _world.has_method(&"houses_words"):
+		for b2: Variant in _bodies.values():
+			veil.call(&"tell", String(_world.call(&"houses_words", (b2 as Node3D).global_position)))
+			break
 
 
 func is_showing() -> bool:

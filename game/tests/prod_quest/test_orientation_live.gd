@@ -262,7 +262,9 @@ func _run() -> void:
 	v.action_context_interact()      # asks Ser Aldric for a spar
 	var spar := bool(ce.get_target_status("duelist_ser_aldric").get("spar_active", false))
 	var stand := al + Vector3(0.0, 0.0, 1.6)
-	for _k in 400:
+	var spar_s := 0.0                 # (his wide cut, which nothing holds, comes in between and takes its time)
+	for _k in 1200:
+		spar_s += 0.025
 		var blocking_only := int((l.state(slot).get("progress", {}) as Dictionary).get("guard", 0)) < 2
 		ce.tick_encounters(0.025, stand, true, not blocking_only, false)
 		var pr: Dictionary = l.state(slot).get("progress", {})
@@ -274,7 +276,7 @@ func _run() -> void:
 	_gate("OQ06", spar and int(pr6.get("guard", 0)) == 2 and int(pr6.get("parry", 0)) == 2 and _step(v) == "yard"
 		and String(card6.get("body", "")).begins_with("Ser Aldric: "),
 		"Ser Aldric's spar: two blows turned on the guard and two parried, from his own swings; the card teaches the next lesson",
-		[spar, pr6, String(card6.get("body", "")).substr(0, 90)])
+		["%.1f s" % spar_s, spar, pr6, String(card6.get("body", "")).substr(0, 90)])
 
 	# ---- OQ07 save mid-lesson -> load
 	var before_save := JSON.stringify(l.to_dict(slot))
