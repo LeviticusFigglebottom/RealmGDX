@@ -1,6 +1,6 @@
 # STATUS GT5 (cloud test runner: nature*, look*, perf*)
 
-Heartbeat: 2026-12-23 07:13 UTC; running: test_region_close 
+Heartbeat: 2026-12-23 07:29 UTC; running: test_audio_bank test_herds_unseen test_walk_smooth 
 
 ## Now
 | request | branch | commit | state |
