@@ -1761,7 +1761,11 @@ func update_camera(dt: float = -1.0) -> void:
 	_tp_shoulder_cur = lerpf(_tp_shoulder_cur, want_shoulder, kb)
 	var locked_tight := tp_profile == &"locked" and lock_tight
 	_tp_fov_add_cur = lerpf(_tp_fov_add_cur, LOCK_ROOM_FOV_ADD if locked_tight else float(prof["fov_add"]), kb)
-	_tp_look_above_cur = lerpf(_tp_look_above_cur, float(prof["look_above"]), kb)
+	# The whole man stands in the picture, ground under his soles (HeroFraming); before a big foe his head goes first.
+	var above := float(prof["look_above"])
+	if tp_profile != &"aim":
+		above = lerpf(HeroFraming.look_above(above, cam_pitch, _tp_pivot_h_cur, _tp_smooth_dist, _tp_lift_cur, _effective_cam_fov(), body_scale), above, _big)
+	_tp_look_above_cur = lerpf(_tp_look_above_cur, above, kb)
 
 	# 2. Who turns the camera: the locked target, a recentre, or the player (already applied to cam_yaw).
 	if is_locked():
