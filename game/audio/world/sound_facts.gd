@@ -59,6 +59,10 @@ func _init(p_slot := 0) -> void:
 	_free.fill(RAY_M)
 
 
+static func _yes(v: Variant) -> bool:            # bool(null) is an error in GDScript
+	return v is bool and bool(v)
+
+
 static func night_of(h: float) -> float:
 	var x := fposmod(h, 24.0)
 	if x < 12.0:
@@ -80,8 +84,8 @@ func read(lv: Node, dt: float) -> void:
 			_cast(actor)
 	_was = pos
 	paused = lv.is_inside_tree() and lv.get_tree().paused
-	in_water = bool(actor.get(&"in_water"))
-	var below := bool(lv.get(&"_in_dungeon"))
+	in_water = _yes(actor.get(&"in_water"))
+	var below := _yes(lv.get(&"_in_dungeon"))
 	_read_time_and_sky(lv, below)
 	for k in 3:
 		_cast(actor)
@@ -156,7 +160,7 @@ func _read_place(lv: Node, below: bool) -> void:
 	town = ""
 	town_near = 0.0
 	town_people = 0
-	hearth = bool(lv.get(&"_last_near_hearth"))
+	hearth = _yes(lv.get(&"_last_near_hearth"))
 	if below:
 		place = DUNGEON
 		dungeon_kind = "barrow"
