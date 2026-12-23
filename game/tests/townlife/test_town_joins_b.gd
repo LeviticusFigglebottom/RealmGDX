@@ -13,19 +13,16 @@ extends SceneTree
 ## Planted faults it catches: a paid act pressed with an empty purse, and a once-a-day act pressed twice, are both
 ## refused with the purse and the act count unchanged.
 ##
-## Scaffolding, said plainly: the walked world has no city (see test_town_city_walk.gd), so a city's six fixed places
-## (an inn and the five kinds) are laid on open ground east of Belorgard through the session meta
-## `town_life_extra_towns`; the purse gets 600 copper so the acts can be paid for (the purse is not what is tested,
-## and it is emptied and refilled the same way for the planted fault).
+## The city is the country's own (REALM_REGION=1, seed 5, town_drive's COUNTRY rules), whose houses the settlement
+## planner laid. Scaffolding, said plainly: the purse gets 600 copper so the acts can be paid for (the purse is not
+## what is tested, and it is emptied and refilled the same way for the planted fault).
 ##
 ## Run: godot --headless --path game --script res://tests/townlife/test_town_joins_b.gd
 
 const LJ := preload("res://tests/life/life_journey.gd")
 const TD := preload("res://tests/townlife/town_drive.gd")
 
-const ORIGIN := Vector3(70.0, 0.0, 60.0)
-const STEP := 9.0
-const SID := "joinsb"
+const SEED := 5
 const KINDS: Array[String] = ["inn", "arena", "theatre", "bathhouse", "brewery", "library"]
 const JOINED := {
 	"library": ["print_run", "bind_manuscript", "underground_press"],
@@ -45,6 +42,7 @@ const SOURCES := {
 var D: RefCounted = null
 var v: LivingValley = null
 var tl: TownLife = null
+var sid := ""   # the city's
 var checks := 0
 var fails := 0
 var done_acts: Dictionary = {}   # kind -> {act id: true}
@@ -55,6 +53,7 @@ var planted_short := false
 
 func _initialize() -> void:
 	AudioServer.set_bus_mute(0, true)
+	OS.set_environment("REALM_REGION", "1")
 	_run.call_deferred()
 
 
@@ -86,16 +85,6 @@ func _enabled(id: String) -> bool:
 	return b != null and not b.disabled
 
 
-func _town() -> Dictionary:
-	var places: Array = []
-	var i := 0
-	for k: String in KINDS:
-		places.append({"kind": k, "pos": LJ.ground(v, ORIGIN + Vector3(float(i) * STEP, 0.0, 0.0)), "building_id": "joinsb:" + k})
-		i += 1
-	return {"sid": SID, "entity": 4242, "name": "Harrowby", "tier": "city", "wealth": 2, "culture": "", "family": "anglo",
-		"trades": ["grain", "trade"], "facts": {}, "crises": [], "buildings": [], "places": places}
-
-
 func _money() -> int:
 	return TownLife.money_of(v.session, v.local_slot)
 
@@ -103,7 +92,7 @@ func _money() -> int:
 func _snap(b: Dictionary) -> Dictionary:
 	var log := TownLifeLog.of(v.session)
 	var st := tl.state_of(v, b)
-	return {"money": _money(), "bag": log.bag(v.local_slot).duplicate(), "fame": log.fame(v.local_slot, SID),
+	return {"money": _money(), "bag": log.bag(v.local_slot).duplicate(), "fame": log.fame(v.local_slot, sid),
 		"friend": int(st.get("friend", 0)), "debt": int(st.get("debt", 0)), "serial": int(st.get("serial", 0))}
 
 
@@ -291,7 +280,7 @@ func _sleep_at(inn: Dictionary) -> bool:
 
 func _run() -> void:
 	D = TD.new(self, "town_joins_b")
-	var j: Dictionary = await D.boot()
+	var j: Dictionary = await D.boot("", SEED, TD.COUNTRY)
 	v = D.v
 	_gate("JB0", bool(j.get("ok", false)), "Title -> New Journey -> Begin Journey by the buttons boots the valley", str(j))
 	if not bool(j.get("ok", false)):
@@ -300,13 +289,17 @@ func _run() -> void:
 	var s := v.session
 	tl = ValleyLife.of(v).provider("townlife") as TownLife
 	s.surfaces.credit_coin(v.local_slot, 600)   # scaffolding: a purse to pay for the acts
-	s.set_meta(&"town_life_extra_towns", [_town()])
-	tl.replan()
+	var orient := ValleyOrientation.of(v)
+	if orient != null and orient.has_method(&"choose"):
+		orient.choose("skip")   # the guided road's offer, set aside by its button
+	var entry: Dictionary = D.biggest_town(tl, KINDS)
+	sid = String((entry.get("town", {}) as Dictionary).get("sid", ""))
+	var all_biz: Dictionary = D.kinds_of(entry)
 	var biz: Dictionary = {}
-	for b: Dictionary in tl.businesses(v):
-		if String(b["sid"]) == SID:
-			biz[String(b["kind"])] = b
-	_gate("JB1", biz.size() == KINDS.size(), "the city lays out its inn and the five joined kinds", str(biz.keys()))
+	for k: String in KINDS:
+		if all_biz.has(k):
+			biz[k] = all_biz[k]
+	_gate("JB1", biz.size() == KINDS.size(), "a city of the country keeps an inn and the five joined kinds", str(biz.keys()))
 	# ---- the data: each kind names the sim its rules came from, and has its joined acts with a win and a loss
 	var data_ok := true
 	var data_why: Array = []
@@ -335,7 +328,12 @@ func _run() -> void:
 		if all_done:
 			break
 		if day > 0:
-			var slept := await _sleep_at(inn)
+			var d0 := TownLife.today(v)
+			var slept := false
+			for _bed in 4:   # a bed taken by day wakes the player in the evening: to bed again until it is morning
+				slept = await _sleep_at(inn)
+				if not slept or (TownLife.today(v) > d0 and TownLife.hour_of(v) >= 5.5 and TownLife.hour_of(v) < 10.0):
+					break
 			_gate("JB-night%d" % day, slept and TownLife.hour_of(v) >= 5.5 and TownLife.hour_of(v) < 10.0,
 				"a night at the inn: the player wakes at %.1f h" % TownLife.hour_of(v))
 		# by the clock: the doors open now, then the player idles in the square (no keys) for the rest, up to a cap

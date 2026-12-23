@@ -166,3 +166,38 @@ func _run() -> void:
 	var corrupt := (d as Dictionary).duplicate(true)
 	corrupt["biz"] = []
 	_gate("TM19", not bool(log2.from_dict(0, corrupt).get("ok", true)), "planted: a corrupt saved section is refused")
+	# ---- a house raised for a trade is kept by it (generated towns), whatever the draw or the trade says
+	var bt := {"sid": "bt", "entity": 1, "name": "Brewton", "tier": "town", "wealth": 1, "culture": "", "family": "", "trades": ["fish"], "facts": {},
+		"own_people": true, "buildings": [{"id": "x", "type": "brewery", "pos": Vector3.ZERO, "district": "", "role": "work"}]}
+	var bt_no := bt.duplicate(true)
+	bt_no["buildings"] = []
+	var held := 0
+	var bare := 0
+	for e2 in 40:
+		bt["entity"] = e2
+		bt_no["entity"] = e2
+		held += int(TownModel.may_have(seed, bt, "brewery"))
+		bare += int(TownModel.may_have(seed, bt_no, "brewery"))
+	_gate("TM20", held == 40 and bare == 0, "a brewery the planner raised always has its brewer; planted: the same towns without the house do not (%d, %d of 40)" % [held, bare])
+	# ---- no workplace of a generated town stands dark, past the tier's cap too; a second house of a trade is a second business
+	var dk := {"sid": "dk", "entity": 3, "name": "Darkwell", "tier": "village", "wealth": 1, "culture": "", "family": "", "trades": ["grain"], "facts": {},
+		"own_people": true, "buildings": []}
+	var i_b := 0
+	for ty: String in ["inn", "smithy", "bakery", "temple", "temple", "temple", "watermill", "sawmill", "pottery", "tannery", "churchyard", "cooperage", "warehouse", "posting_house", "tavern"]:
+		(dk["buildings"] as Array).append({"id": "h%d" % i_b, "type": ty, "pos": Vector3(float(i_b) * 10.0, 0, 0), "district": "", "role": "work"})
+		i_b += 1
+	(dk["buildings"] as Array).append({"id": "g", "type": "gibbet", "pos": Vector3(500, 0, 0), "district": "", "role": "work"})
+	var dkb := TownModel.plan_town(seed, dk)
+	var at: Dictionary = {}
+	var names_d: Dictionary = {}
+	var bids_d: Dictionary = {}
+	for b_d: Dictionary in dkb:
+		at[String(b_d["building_id"])] = String(b_d["kind"])
+		names_d[String(b_d["name"])] = true
+		bids_d[String(b_d["bid"])] = true
+	var dark: Array = (dk["buildings"] as Array).filter(func(b_x: Dictionary) -> bool: return not at.has(String(b_x["id"]))).map(func(b_x: Dictionary) -> String: return String(b_x["type"]))
+	var temples := dkb.filter(func(b_x: Dictionary) -> bool: return String(b_x["kind"]) == "temple").size()
+	_gate("TM21", dark == ["gibbet"] and temples == 3 and names_d.size() == dkb.size() and bids_d.size() == dkb.size() and dkb.size() > 8,
+		"a village of 15 workhouses keeps them all (its cap is 8), three temples as three; only the gibbet has no keeper", "dark %s, temples %d, %d businesses, %d names" % [str(dark), temples, dkb.size(), names_d.size()])
+	dk["own_people"] = false
+	_gate("TM21p", TownModel.plan_town(seed, dk).size() <= 8, "planted: without the rule the same village stops at its cap")
