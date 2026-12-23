@@ -1,4 +1,4 @@
-# Result 1223_141409_weapons-slopes6 (final, 15:11 UTC, by GT8)
+# Result 1223_141409_weapons-slopes6 (final, 15:12 UTC, by GT8)
 - branch: claude/prod-slopes-keep@f81463df; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -123,5 +123,6 @@ The step:`    LEDGE west_bridge_mill at (-55.8, 5.5) 4->0` (road, x and z in met
 test_every_place_stands and _b: green.
 
 **test_every_place_stands_c: red at one seed of the ones done:** home land 987654321 of ground 2: "ValleyMounts: no clear ground for the stable near (13.0, 38.0); standing it there anyway". It still runs.
+It was cut at 1800 s with that one red; the same suite is asked again on dc2e9abb (1223_150748). test_out_of_the_water and test_another_ground run on dc2e9abb in 1223_150720.
 
 
