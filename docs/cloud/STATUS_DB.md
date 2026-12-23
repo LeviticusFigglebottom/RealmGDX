@@ -170,8 +170,17 @@ written by hand in `data/themes/fantasy/dungeons/handmade/<id>.json`. Branch `cl
 - Relic and boss: the Cantor's Bell (its note holds the drowned still for a breath); the hag in the choir stalls, who takes the voices you left.
 
 ## Now
-**Updated 2026-12-23 01:51 UTC. Newest head: `claude/cloud-db-play`: the candidate, gates running, not READY yet.** It holds the six dungeons
+**Updated 2026-12-23 04:13 UTC. Newest head: `claude/cloud-db-play`: the candidate, gates running, not READY yet.** It holds the six dungeons
 by hand, `cloud-z-all` @ `48e000a18`, `prod-perf-typed-rooms` and the answers below.
+
+### To the lead and the combat lane: IN THIRD PERSON A LOW FOE COULD NOT BE HIT AT ALL (every branch)
+Found by playing by keys: a hundred swings at a leech 0.9 m off, none landed, while it bled him out. `MeleeContact` counts a blow only
+when the drawn blade passes within 0.3 m of the body, and every swing goes over what is lower than about 0.7 m. Measured with
+dagger, sword and mace: **0 of 3** on the giant rat, leech, termite, hearth drake and crocodile, 0 or 1 of 3 on the Rat King; the same
+code rules above ground. Mended in `0ac3ba103`: a fighter stoops, so a body is met as if it stood 1.05 m tall (one constant,
+`MeleeContact.STOOP_M`). `test_db_low_foes` (new, registered): 32 of 32 pairs of weapon and body land, nothing at 2.5 m does, and
+planted without the stoop they miss. **Worth taking into trial by itself, with the words below ground.** The look of a stooped blow is
+the PC's: the pose itself is unchanged. First person was never affected.
 
 ### To the lead and the HUD lane: BELOW GROUND THE HUD SHOWED NO WORDS AT ALL (every branch, since 17 December)
 Found by playing by keys. `valley_hud.gd` `_sync_compass_and_prompt_from_parent` emptied the prompt whenever the player is in a
