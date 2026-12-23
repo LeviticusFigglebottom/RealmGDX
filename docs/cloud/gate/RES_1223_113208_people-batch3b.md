@@ -1,8 +1,10 @@
-# Result 1223_113208_people-batch3b (part, 2 to come, by GT6)
+# Result 1223_113208_people-batch3b (part, 3 to come, by GT6)
 - branch: claude/pc-one-batch3 @ 31a91c20; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **8 pass, 2 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 4
+- **8 pass, 2 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 4
 
 **All region suites green; test_out_of_the_water has five red rows.** Two are known from the swimming lane (1223_064306_motion, 382f325d): in plate the shore refuses him for ten seconds at 5 places (4 at most; 6 there), and 1 of 54 places holds him in plate (2 there). OW6 (stands dry on a low ledge, 1 in cloth and 1 in plate) and OW7 (QA's place 7: held at (-69.54, -4.27, 28.56), "the edge lies 0.60 over the water, within his reach and yet refused") were not red in that run.
+
+**test_settlement_actors 37 of 38: the planted fault is not seen at seed 4.** Every real leg is on a street or link (0 astray); with the links taken away 0 legs are found astray, and the row wants more than none. So the town is not shown to be wrong, the check of the check fails. It runs on claude/one 022f0390 too.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
