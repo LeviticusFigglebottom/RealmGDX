@@ -1,6 +1,6 @@
-# Result 1223_155637_one-playtest3_d (part, 24 to come, by GT6)
+# Result 1223_155637_one-playtest3_d (part, 23 to come, by GT6)
 - branch: claude/pc-playtest3 @ c6f5dee3; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **14 pass, 0 red, 24 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 12
+- **14 pass, 1 red, 23 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 13
 
 **Core rows 344 (test_world_furnished_inn) to 381 (test_drop_words), taken by GT6 at the lead's word of 13:23 ET.** Counted as in GT7's and GT4's files: the list of b39e1a4d, 457 rows, the five lints first (306 test_wild_scenic_reach, 343 test_z_stations_purse). The row's number stands behind each suite. A red one runs once more alone, then on claude/one 818bd4e4.
 
@@ -19,5 +19,11 @@
 | test_leaving_asks (row 354) | c6f5dee3 | pass | 247 | 4.3 | 0 |
 | test_onboarding_card_height (row 355) | c6f5dee3 | pass | 8 | 0.3 | 0 |
 | test_martas_room (row 356) | c6f5dee3 | pass | 88 | 4.8 | 0 |
+| test_health_and_minute (row 357) | c6f5dee3 | **FAIL** rc=1 | 267 | 3.5 | 0 |
 | test_talk_face_valley (row 359) | c6f5dee3 | pass | 76 | 3.3 | 0 |
 
+**test_health_and_minute (row 357)** @ c6f5dee3 (rc=1, 267 s)
+```
+  FAIL HM2 the Chronicle's next hour comes at 19:00  [900, 960, 960, 1141.0]
+HEALTH AND MINUTE: FAIL (5 checks, 1 failed)
+```
