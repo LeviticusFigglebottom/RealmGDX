@@ -1,13 +1,16 @@
 # RES 1223_150748_weapons-slopesMD
-- **in work, 5 to go**, GT7, 2026-12-23 15:40 UTC. claude/prod-slopes-keep dc2e9abb1, the named suites.
+- **in work, 4 to go**, GT7, 2026-12-23 15:42 UTC. claude/prod-slopes-keep dc2e9abb1, the named suites.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **3 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 3 suites.
+- **3 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 4 suites.
 
 ## Red
 - `test_every_place_stands_b` rc 1, 1181 s, 0 SCRIPT ERROR, peak 3694 MB, 2 beside at start
     - FAIL home land 1515112798 of ground 2: no finder gives up ["ValleyGroundedProps: no clear ground for wandering_minstrel near (-36.0, 9.5)"]
     - FAIL home land 1515112798 of ground 2: 20 things of the lists stand, 4 plots and the stable ["wandering_minstrel"]
     - SUMMARY 2 FAILED
+- `test_every_place_stands_c` rc 1, 1469 s, 0 SCRIPT ERROR, peak 3722 MB, 2 beside at start
+    - FAIL home land 987654321 of ground 2: no finder gives up ["ValleyMounts: no clear ground for the stable near (13.0, 38.0); standing it there anyway"]
+    - SUMMARY 1 FAILED
 
 ## Green (seconds)
 test_every_place_stands 1112 (orphans/leak lines), test_n_home_e2e 197 (orphans/leak lines), test_n_home_unit 30
