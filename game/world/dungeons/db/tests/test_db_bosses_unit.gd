@@ -331,6 +331,47 @@ func _initialize() -> void:
 	var deep := DbBossBook.body_band(9600.0, 90.0, 6)
 	_ok(float(rat.health) >= 200.0 and float(rat.damage) >= 10.0 and float(wyrm.health) <= 500.0 and float(wyrm.damage) <= 25.0 and float(deep.health) > float(wyrm.health) * 2.0,
 		"BU13 the place decides how hard the fight is: a rat's body %d health, a wyrm's %d at tier 1 and %d at tier 6" % [int(rat.health), int(wyrm.health), int(deep.health)])
+	# ---------------------------------------------------------------- BU14
+	var fnt := DbBossFight.new(bk)
+	var none_first := range(1, 13).all(func(n: int) -> bool: return (fnt.windup(n, 0.6, false).into as Dictionary).is_empty())
+	fnt = DbBossFight.new(bk)
+	fnt.on_hp(0.2)
+	var fw1 := fnt.windup(3, 0.3, false)
+	var fw2 := fnt.windup(6, 0.3, false)
+	var fw_into: Dictionary = fw2.into
+	_ok(none_first and (fw1.into as Dictionary).is_empty() and String(fw2.read) == "parry" and String(fw_into.get("read", "")) == "dodge" and bool(fw_into.get("guard_break", false))
+			and float(fw2.turns_s) >= 0.6 and float(fw2.s) >= float(fw2.turns_s) + 0.5,
+		"BU14 a false stroke: never in the first phase, the first in earnest, the second a %s that turns %.1f s before it lands (shown %.1f s) into a blow with the answer %s" % [fw2.sig, float(fw2.turns_s), float(fw2.s), fw_into.get("read", "")])
+	fnt.dark = true
+	var dk1 := fnt.windup(9, 0.6, false)
+	var dk2 := fnt.windup(12, 0.6, false)
+	fnt.dark = false
+	fnt.feints = false
+	var bg1 := fnt.windup(3, 0.6, false)
+	var bg2 := fnt.windup(6, 0.6, false)
+	_ok([dk1, dk2, bg1, bg2].all(func(w: Dictionary) -> bool: return (w.into as Dictionary).is_empty()), "BU14 none in the dark, none where the place is for beginners")
+	var short_gaze: Array[String] = []
+	for b_v: Variant in D.bosses:
+		var gf := DbBossFight.new(b_v)
+		gf.dark = true
+		for pi in gf.phases().size():
+			gf.phase = pi
+			for n: int in [3, 6]:
+				var gw := gf.windup(n, 0.2, false)
+				if bool(gw.gaze) and float(gw.s) < 1.2:
+					short_gaze.append("%s/%d" % [String((b_v as Dictionary).id), pi])
+	_ok(short_gaze.is_empty() and float(gl.windup(3, 0.2, false).s) >= 1.2, "BU14 every gaze is shown 1.2 s at least, from the quickest body in the dark %s" % ", ".join(short_gaze))
+	var planted_feints := {
+		"feint_too_late": func(b: Dictionary) -> void: b.phases[2].feint["turns_s"] = 0.3,
+		"feint_unknown": func(b: Dictionary) -> void: b.phases[2].feint["into"] = "cartwheel",
+		"phase_0_feint": func(b: Dictionary) -> void: b.phases[0]["feint"] = {of = "heavy", into = "sweep", turns_s = 0.8},
+	}
+	var caught_f := 0
+	for want: String in planted_feints:
+		var d4: Dictionary = D.duplicate(true)
+		(planted_feints[want] as Callable).call(DbBossBook.def_of("barrow_king", d4))
+		caught_f += int(DbBossBook.lint(d4, T, SP, KINDS, PENDING).any(func(x: String) -> bool: return x.contains(want)))
+	_ok(caught_f == planted_feints.size(), "BU14 planted false strokes caught: %d of %d" % [caught_f, planted_feints.size()])
 	var planted_reads := {
 		"no_parry_read": func(b: Dictionary, _x: Dictionary) -> void:
 			for ph: Dictionary in b.phases:

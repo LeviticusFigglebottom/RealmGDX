@@ -55,6 +55,7 @@ var hazards: Array = []               # live stones and fire: {kind, at (world),
 var sealed := false
 var _last_windup_at := -1.0
 var _gaze_at := -1.0
+var turned_n := 0                      # false strokes shown so far
 var _told: Dictionary = {}            # named strokes whose tell has been said (each once: the body shows it after that)
 var _cur: Dictionary = {}
 var _room: Dictionary = {}            # action -> {next: sim time}
@@ -98,6 +99,7 @@ static func make(p_sd: ValleySiteDungeons, p_slot: int, prep: Dictionary, site: 
 		n.best = bestiary
 		n.arena_check = DbBossBook.arena(n.built, String(c.room), prep.get("reach", {}))
 		n.fight = DbBossFight.new(c.def, {}, n.arena_check.get("drop", []))
+		n.fight.feints = int(n.plan.get("tier", 1)) >= int((DbBossBook.rules().get("feint", {}) as Dictionary).get("tier_min", 2))
 		n._take_body()
 	return n
 
@@ -240,12 +242,7 @@ func step() -> void:
 		_cur = w
 		rec.hold_t = maxf(0.05, float(w.s) - (now - float(rec.windup_at)))
 		rec.windup_s = float(w.s)
-		rec["deal_k"] = float(w.deal_k)
-		rec["guard_break_blow"] = bool(w.guard_break)
-		rec["parry_reel_k"] = float(w.parry_reel_k)
-		rec["blow_cone_deg"] = float(w.cone_deg)
-		rec["blow_reach_add_m"] = float(w.reach_add_m)
-		rec["stroke"] = String(w.stroke)
+		_shape(rec, w)
 		rec["blow_yaw"] = float(rec.yaw)
 		if String(w.stroke) != "":
 			if not _told.has(w.stroke):
@@ -265,16 +262,43 @@ func step() -> void:
 			_cue(fight.phase, "tell_" + String(w.sig))
 			if bool(w.gaze):
 				_gaze_at = float(rec.windup_at) + float(w.s)
+				rec["gaze_until"] = _gaze_at
+	# a false stroke: it turns into the other shape while there is still time to answer that one
+	if not (_cur.get("into", {}) as Dictionary).is_empty() and float(rec.hold_t) > 0.0 and float(rec.hold_t) <= float(_cur.turns_s):
+		_cur = (_cur.into as Dictionary).duplicate()
+		_shape(rec, _cur)
+		turned_n += 1
+		_say(DbBossBook.line(card, "reads/turned") + " " + DbBossBook.line(card, "reads/%s" % String(_cur.read)))
+		_cue(fight.phase, ("stroke_" if String(_cur.stroke) != "" else "tell_") + String(rec.tell))
 	# a named stroke: he turns after the hero until he commits, then its line stands
 	if String(_cur.get("stroke", "")) != "" and float(rec.hold_t) > float(_cur.commit_s) and not who.is_empty():
 		var to := (who.actor as Node3D).global_position - best.cell_to_world(rec.cell)
 		if Vector2(to.x, to.z).length() > 0.05:
 			rec.yaw = atan2(to.x, to.z)
 			rec["blow_yaw"] = rec.yaw
+	if _gaze_at > now and String(rec.reel_kind) == "staggered" and float(rec.reel_t) > 0.0:
+		_gaze_off(rec)                         # struck out of it: a gaze broken off finds nobody
 	if _gaze_at > 0.0 and now >= _gaze_at:
-		_gaze_at = -1.0
+		_gaze_off(rec)
 		_gaze(rec)
 	_room_tick(rec, now)
+
+
+## The wind-up now on his body is of shape `w` (DbBossFight.shape): what the blow, the telegraph's colour and the body
+## read. rec.tell: "heavy", "sweep", "gaze", a named stroke's id, or "" for a plain blow; it changes when a stroke turns.
+func _shape(rec: Dictionary, w: Dictionary) -> void:
+	rec["tell"] = String(w.stroke) if String(w.stroke) != "" else String(w.sig)
+	rec["deal_k"] = float(w.deal_k)
+	rec["guard_break_blow"] = bool(w.guard_break)
+	rec["parry_reel_k"] = float(w.parry_reel_k)
+	rec["blow_cone_deg"] = float(w.cone_deg)
+	rec["blow_reach_add_m"] = float(w.reach_add_m)
+	rec["stroke"] = String(w.stroke)
+
+
+func _gaze_off(rec: Dictionary) -> void:
+	_gaze_at = -1.0
+	rec.erase("gaze_until")
 
 
 func _nearest_row(rec: Dictionary) -> Dictionary:
@@ -309,7 +333,7 @@ func on_hit(hit: Dictionary) -> void:
 		rec.hold_t = 0.0
 		rec.reel_t = float(ev.reel_s)
 		rec.reel_kind = "staggered"
-		_gaze_at = -1.0
+		_gaze_off(rec)
 		_say(DbBossBook.line(card, "phases/%d" % int(ev.phase)))
 		_cue(int(ev.phase))
 		var acts: Array = (ev.room as Array).duplicate()
@@ -492,10 +516,12 @@ func _gaze(rec: Dictionary) -> void:
 			continue
 		var fwd := Vector3(sin(act.face_yaw), 0.0, cos(act.face_yaw))
 		if to.length() < 0.01 or rad_to_deg(fwd.angle_to(to.normalized())) <= float(g.get("cone_deg", 70.0)) * 0.5:
+			var held := act.fsm != null and act.fsm.state == ActionFSM.State.BLOCK      # behind a raised guard: his wind, not his health
 			if act.vitals != null:
-				act.vitals.hp = maxf(1.0, act.vitals.hp - float(g.get("hurt", 20.0)))
+				if not held:
+					act.vitals.hp = maxf(1.0, act.vitals.hp - float(g.get("hurt", 20.0)))
 				act.vitals.stamina = act.vitals.stamina * float(g.get("stamina_k", 0.5))
-			_say(DbBossBook.line(card, "gaze_hit"))
+			_say(DbBossBook.line(card, "gaze_held" if held else "gaze_hit"))
 		else:
 			_say(DbBossBook.line(card, "gaze_miss"))
 
