@@ -1,4 +1,4 @@
-# Result 1223_100944_worldgen (part, 5 to come, 10:42 UTC, by GT3)
+# Result 1223_100944_worldgen (part, 4 to come, 10:46 UTC, by GT3)
 - branch: claude/prod-worldgen-forms @ f3d5b9bd8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **data_tools: 94 gates pass, 5 fail, all of them by files this commit adds or touches:**
@@ -21,12 +21,13 @@ seed 3: settlement_hamlet_3_b3's door does not face its street (door 14.1 m, cen
 seed 4: settlement_hamlet_3_b3's door does not face its street (door 14.1 m, centre 16.0 m)
 ```
 
-2 pass, 4 not; SCRIPT ERROR 0; leaks at exit: none
+2 pass, 5 not; SCRIPT ERROR 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | data_tools | **red** | 1015 | 2.1 | 3 |
 | test_culture_forms | PASS | 49 | 1.9 | 3 |
+| test_house_room | **red** | 724 | 1.9 | 3 |
 | test_region_lay | PASS | 96 | 1.9 | 2 |
 | test_region_pages | **red** | 495 | 3.2 | 2 |
 | test_region_plan | **red** | 58 | 1.9 | 3 |
@@ -50,6 +51,12 @@ FAILED: save_audit mapping (--check docs/SAVES.md)
 FAILED: theme_lint tests
 FAILED: theme_lint check (no new hardcoded theme nouns/palettes)
 FAILED: op_lint check (no open operators in worker code)
+```
+
+test_house_room:
+```
+FAIL cottage: 2 of 20 without the room (least open floor 3.0 m) imperial w3: way to the bed_double under 0.9 m
+SUMMARY 1 FAILED (120 homes)
 ```
 
 test_region_pages:
