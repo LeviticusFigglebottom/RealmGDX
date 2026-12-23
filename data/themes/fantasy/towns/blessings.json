@@ -1,0 +1,38 @@
+{
+ "format": "realm-town-blessings",
+ "schema_version": 1,
+ "doc": "Cloud CT, row A48: what praying gives. One small blessing by the shrine's kind, one a day for each player, with an end the card names. Read by game/world/townlife/parts/town_blessing.gd (TownBlessing). A kind's numbers are only those something reads: `stamina_bp` is added to how fast the player's wind comes back (ValleyNeeds._apply_effects, in every needs mode), `price_bp` to what the keepers of the towns' businesses ask (TownModel.price_of, inside the price band). Who gives which: a temple's act `{\"bless\": \"altar\"}` (kinds/temple.json), a wild shrine's `blessing` (data/surfacing/wild_places.json, nature_acts.json: the template's prayer), pilgrims on the road (`bless` in data/surfacing/wayside_life.json).",
+ "kinds": {
+  "road": {
+   "name": "The road's breath",
+   "hours": 12,
+   "stamina_bp": 1500,
+   "said": "Something in your chest unknots. {name}: your wind comes back {pct}% faster, {until}."
+  },
+  "altar": {
+   "name": "The altar's peace",
+   "hours": 12,
+   "price_bp": -1000,
+   "said": "It shows in your face. {name}: keepers ask {pct}% less of you, {until}."
+  },
+  "frost": {
+   "name": "The frozen saint's patience",
+   "hours": 20,
+   "stamina_bp": 1000,
+   "said": "The cold goes through you and leaves you steady. {name}: your wind comes back {pct}% faster, {until}."
+  },
+  "dream": {
+   "name": "The spore dream",
+   "hours": 6,
+   "stamina_bp": 2000,
+   "said": "For a while your body weighs nothing. {name}: your wind comes back {pct}% faster, {until}."
+  }
+ },
+ "words": {
+  "until": "until {at}",
+  "until_next": "until {at} tomorrow",
+  "running": "{name}, {until}",
+  "fact": "Blessing",
+  "refused": "You have had your blessing for today. Come back tomorrow."
+ }
+}

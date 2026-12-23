@@ -232,7 +232,7 @@
     "rest": {"label": "Rest a while (one hour)", "hint": "The hour passes; a share of your hurts mend. Once a day at each camp.", "minutes": 60, "heal": 0.25, "once_a_day": true},
     "talk": {"label": "Pass the time of day", "hint": "Hear what they have to say."},
     "ask": {"label": "Ask about the road", "hint": "Hear what they have to say."},
-    "pray": {"label": "Kneel and pray with them", "hint": "A quiet minute. Calms the heart.", "minutes": 10, "heal": 0.05, "once_a_day": true},
+    "pray": {"label": "Kneel and pray with them", "hint": "A quiet minute. Calms the heart, and a blessing once a day.", "minutes": 10, "heal": 0.05, "bless": "road", "once_a_day": true},
     "drink": {"label": "Drink from the bucket", "hint": "A cold drink.", "minutes": 5, "heal": 0.03, "once_a_day": true},
     "help": {"label": "Lend a hand (two hours)", "hint": "Two hours of work for a few coins. Once a day here.", "minutes": 120, "pay": 6, "once_a_day": true},
     "browse": {"label": "Walk round the stalls", "hint": "An hour among the stalls; news from every road.", "minutes": 60},
