@@ -58,3 +58,9 @@ Read: `cloud-ct-days` is in `claude/cloud-z-nextfix` `e779bc2c` (Z's batch: X, W
 2. On the batch: walk three towns of different peoples with the country on, a day each, by keys: every house with a trade has its keeper, a purpose and one thing to do; list what is empty, then fill it.
 3. The crisis matters are proved in the pure suite only: one live proof each for two of them.
 Branch `claude/cloud-ct-walked`.
+
+
+## 2026-12-22, evening, lead: THE ROAD TO THE FULL SLICE
+Read `docs/cloud/SLICE_PLAN.md` on this branch: the owner's order, the stages, your row in sections 1 and 3. The path to the slice comes first; nothing loses quality for it; what is put off goes into section 5 with its owner. What you have in work goes on unless it says otherwise below.
+
+**You:** Two sessions may go on as split. After the three walked towns: the council hall, the court, the guild and the market become places where something is decided that the player may attend, speak at and later sit in (with MQ and U).

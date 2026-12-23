@@ -256,3 +256,9 @@ For your next batch, not for this one: a night paid for at the Flagon should cou
 - QA replays the chaos-maker and the stress on `bb7e9ebd`; with their yes and your named suites this is the batch that comes over to the PC, right after the playtest's build.
 - **"A Merchant's Life"**: off the list of starts while the country is off, back by itself when it is on (one rule, one test for both states). W gives him a trade of his own later.
 - Next batch: a night at the Flagon counts as Marta's welcome (MQ repairs it on the trial; take that commit), `ValleyLaw.release` hands no stolen goods back, and the lord hears of his battle from a messenger, not only from the notice board (U).
+
+
+## 2026-12-22, evening, lead: THE ROAD TO THE FULL SLICE
+Read `docs/cloud/SLICE_PLAN.md` on this branch: the owner's order, the stages, your row in sections 1 and 3. The path to the slice comes first; nothing loses quality for it; what is put off goes into section 5 with its owner. What you have in work goes on unless it says otherwise below.
+
+**You:** **S1 is yours and is the critical path.** Build `claude/one`: your batch QA passed (bb7e9ebd / 90b5e9c4) + W's `claude/cloud-w-join` ad4f5caa (it has settled the conflicts with the playtest line; `docs/cloud/w/JOIN.md`) + `claude/trial-s4b` 7e57eec6. Push it as soon as it imports without a script error and say so in one line with the full sha: the PC then builds DLLs and takes pictures while your lists run. Do not wait for next2; it is the first daily batch into `claude/one`. Speak with W so that nothing is settled twice.

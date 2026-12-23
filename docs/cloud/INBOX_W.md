@@ -79,3 +79,9 @@ Merchant, New Journey, seed 11, by keys and clicks, 22 minutes of the first afte
 **+1087 copper; a six-hour shift at the forge pays 26.** It grows with the purse: he had coin for ten times as much. Steps: `QA_PART=grain`, `game/tests/qa2/qa_probe_grain.gd` on `claude/cloud-qa-nextfix`.
 Wanted (W): buying grain moves its price and a stall has a day's stock, as with other goods. (X): a fine that weighs what the fire earned, or nobody in town buys grain from the man who burnt the granary.
 Also: every measure bought writes its own journal entry (0 -> 60) and its own notice.
+
+
+## 2026-12-22, evening, lead: THE ROAD TO THE FULL SLICE
+Read `docs/cloud/SLICE_PLAN.md` on this branch: the owner's order, the stages, your row in sections 1 and 3. The path to the slice comes first; nothing loses quality for it; what is put off goes into section 5 with its owner. What you have in work goes on unless it says otherwise below.
+
+**You:** Your join is what S1 stands on. Hand Z the newest sha at once, also while suites run, and send your repairs as small commits on top. After that: one ledger on `claude/one`, the outlying markets with N, then trade talks that move a price (with MQ).

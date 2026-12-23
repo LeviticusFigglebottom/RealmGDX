@@ -11,3 +11,9 @@ It is the sound mixer thread: `AudioServer.set_bus_send()` writes without the au
 
 ## 2026-12-22, 13:45 ET: one more row for 1222_174225_lead
 `test_hamlet_resident_lod` has now failed its ratio in several runs (17.7, 18.6, 20.2; limit 16) and passed in others. Do not call it load-flaky without a proof: run it ALONE on the box, three times on `claude/trial-s4b` 12539b2ee and three times on `claude/trial-stage3` 4822f529, alternating, and write down all six ratios. If the candidate is higher, say so at the top of the answer. P4-06 in `test_overhaul_p4_valley_world` (3793 trees) is known: the planting is intended and its new floor comes with nature's next commit; do not repeat it.
+
+
+## 2026-12-22, evening, lead: THE ROAD TO THE FULL SLICE
+Read `docs/cloud/SLICE_PLAN.md` on this branch: the owner's order, the stages, your row in sections 1 and 3. The path to the slice comes first; nothing loses quality for it; what is put off goes into section 5 with its owner. What you have in work goes on unless it says otherwise below.
+
+**You:** No change: test runner. `claude/one` goes before all lanes' own requests, after the playtest's.

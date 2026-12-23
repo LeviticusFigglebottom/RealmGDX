@@ -44,3 +44,9 @@ Offer each as soon as it is green, sha in STATUS_T. MQ keeps the rest (health an
 ## 2026-12-22, 16:35 ET: your three repairs are in the trial
 Merged and green on the PC (esc 105/0, key_as_told 8/8, drop_words 4/4, site_dungeon_mount 21/21, so SM14 was the machine). One change of mine: `host.on_back_taken` in `dungeon.gd` was a stored lambda, which `tools/op_lint/op_lint.py` refuses (it can outlive the scene); it is a named method now. Please run op_lint before READY.
 Next: the dungeon lane makes the way out of a barrow a place (E leaves only at the stair he came by) and changes your row KT6b with it. For you: the hamlet's and the inn's own pause menus, which you named as not checked, by the same test; then back to `cloud-t-next`.
+
+
+## 2026-12-22, evening, lead: THE ROAD TO THE FULL SLICE
+Read `docs/cloud/SLICE_PLAN.md` on this branch: the owner's order, the stages, your row in sections 1 and 3. The path to the slice comes first; nothing loses quality for it; what is put off goes into section 5 with its owner. What you have in work goes on unless it says otherwise below.
+
+**You:** Your list on the batch. Then row 14: one small world of the second theme walked by keys from New Journey, and one mod that changes it.

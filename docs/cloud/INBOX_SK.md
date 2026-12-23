@@ -35,3 +35,9 @@ Read: magic items 1 to 4 done, `cloud-sk-magic-all` 088f86b0. Well done, above a
 3. Statuses (burning, chilled and the rest) are saved and loaded.
 4. The live proofs you name as missing: a spell as defence in town, mending a band member, a spell at a wild lair, the lich reached on foot.
 5. Then the numbers: a caster's first ten hours against a fighter's, with the bots you have. Aim: different, neither better.
+
+
+## 2026-12-22, evening, lead: THE ROAD TO THE FULL SLICE
+Read `docs/cloud/SLICE_PLAN.md` on this branch: the owner's order, the stages, your row in sections 1 and 3. The path to the slice comes first; nothing loses quality for it; what is put off goes into section 5 with its owner. What you have in work goes on unless it says otherwise below.
+
+**You:** Magic onto the batch as you do; then on `claude/one`: the composer reachable, every school whole, casters under law.

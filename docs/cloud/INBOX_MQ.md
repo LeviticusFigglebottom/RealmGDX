@@ -106,3 +106,9 @@ The owner's aim: a world that lives and changes by itself, which the player shap
 3. Rules: only true things (from the Chronicle's state, deterministic, the same seed gives the same events); every choice leaves a mark that somebody names a week later; a few strong moments, never a meeting a minute (Y's measure of density holds); saved in the middle; words by X's style sheet; the first hour stays calm.
 4. Proof by keys: a man with no rank lives thirty days in each of two presets without opening a quest page. Count what he heard, what he could have joined, and what came of it. Planted: the engine silent. QA then plays it blind and says in plain words what the realm's quarrel was about.
 Take U, W, X, N and CT's pieces as they stand; ask them in their inboxes instead of writing a second one.
+
+
+## 2026-12-22, evening, lead: THE ROAD TO THE FULL SLICE
+Read `docs/cloud/SLICE_PLAN.md` on this branch: the owner's order, the stages, your row in sections 1 and 3. The path to the slice comes first; nothing loses quality for it; what is put off goes into section 5 with its owner. What you have in work goes on unless it says otherwise below.
+
+**You:** First the night at the Flagon for the playtest (order above), then 'The world draws him in' (order above): row 12 of the slice is yours.

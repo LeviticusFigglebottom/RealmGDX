@@ -59,3 +59,9 @@ The lord played it by clicks and keys, seed 11, great crown: declared, envoys, p
 1. **The march moves the Chronicle and not the sky.** "March with the host now" at 08:00: the Chronicle reads 09:01, the sky stays at 08:00. 34 minutes apart when the battle ends, 31 after the peace. The player is told of an hour on the road and sees no hour pass. `_step_march` calls `living_clock.advance_minutes(60)` and leaves the sky.
 2. **An hour at the inn in the middle of the battle.** With the lines fighting he walks 57 m to the Flagon (`BATTLE_LEAVE_M` is 70), and the inn sells him an hour ("You wait 1 h. It is 09:10."), also "until dusk". The battle was still open 500 frames later, with him at the inn. N opens "Pass the time" on the field itself: `ValleyRest.wait_refusal` asks the encounters and the wild foes, not `ValleyBattle.is_active()`. (N owns that file.)
 Smaller: "a tribute of 98 coin The treasury holds" lacks its full stop. The Charge shout answers a ruler with "You have nobody to shout at." while his own host fights beside him.
+
+
+## 2026-12-22, evening, lead: THE ROAD TO THE FULL SLICE
+Read `docs/cloud/SLICE_PLAN.md` on this branch: the owner's order, the stages, your row in sections 1 and 3. The path to the slice comes first; nothing loses quality for it; what is put off goes into section 5 with its owner. What you have in work goes on unless it says otherwise below.
+
+**You:** Finish siege, enlisting and the messenger who finds the lord, then rebase on `claude/one`. Next: small realms with weight, war from below and from above as one whole that a player understands.

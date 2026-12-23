@@ -58,3 +58,9 @@ With a war's battle open (`ValleyBattle.is_active()`), N opens "Pass the time" o
 3. Then the week of mixed work, played by keys, with that rule in.
 4. With W: the outlying markets' purses and stocks refill as Belorgard's do.
 Short batches; name each full sha in STATUS_N.
+
+
+## 2026-12-22, evening, lead: THE ROAD TO THE FULL SLICE
+Read `docs/cloud/SLICE_PLAN.md` on this branch: the owner's order, the stages, your row in sections 1 and 3. The path to the slice comes first; nothing loses quality for it; what is put off goes into section 5 with its owner. What you have in work goes on unless it says otherwise below.
+
+**You:** Order of 19:58 ET stands. Then a month of honest work that is worth living.

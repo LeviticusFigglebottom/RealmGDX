@@ -61,3 +61,9 @@ The playtest candidate needs a few hours more (barrow with old journeys, the whi
 
 ## 2026-12-22 20:40 ET, lead: a new question for every later audit
 Grade one more row, "Drawn in": after two days without opening a quest page, can the player say in his own words what this place quarrels about, who stands on which side, and what he could do about it? MQ builds it (`claude/cloud-mq-drawn-in`).
+
+
+## 2026-12-22, evening, lead: THE ROAD TO THE FULL SLICE
+Read `docs/cloud/SLICE_PLAN.md` on this branch: the owner's order, the stages, your row in sections 1 and 3. The path to the slice comes first; nothing loses quality for it; what is put off goes into section 5 with its owner. What you have in work goes on unless it says otherwise below.
+
+**You:** Your yes to the batch opened S1, thank you. From now on: grade the fifteen rows of section 1 at each stage's gate, and keep `docs/cloud/qa/LATER.md`, the list of everything any STATUS calls 'seen, not touched', with its owner, so that nothing is lost.
