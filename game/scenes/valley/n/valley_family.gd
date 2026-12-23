@@ -1647,6 +1647,8 @@ func _set_beat() -> void:
 			text = text % int(_set["crowd"])
 		if i == 1 and String(_set.get("title", "")) != "":
 			text = word("song_sung") % String(_set["title"])
+		elif i == 2 and String(_set.get("title", "")) != "":
+			text = String(((sec("stage").get("subjects", {}) as Dictionary).get(String(_set["subject"]), {}) as Dictionary).get("verse", text))
 		(_set["lines"] as Array).append(text)
 	_set["beat"] = i + 1
 	_set["t"] = 0.0

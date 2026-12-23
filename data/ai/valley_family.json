@@ -109,12 +109,12 @@
     "stale_nights": 2,
     "stale_pay": 0.6,
     "subjects": {
-      "old": {"title": "The Miller's Three Daughters", "hint": "An old one. Nobody minds it.", "pay": 1.0, "folk": 5},
-      "praise": {"title": "Long Live {ruler}", "hint": "The guard will like it", "hint_hard": "Times are hard: few will thank you but the guard", "pay": 1.1, "pay_hard": 0.6, "folk": 5, "folk_hard": -15, "court": 30},
-      "mock": {"title": "{ruler} and the Goose", "hint": "They will laugh; the guard will not", "hint_hard": "They are sore enough to love it; the guard is not", "pay": 1.2, "pay_hard": 1.4, "folk": 10, "folk_hard": 25, "court": -30},
-      "town": {"title": "The Town", "hint": "It is their own trouble you sing", "pay": 0.8, "pay_hard": 0.7, "folk": 30, "folk_hard": 30},
-      "own": {"title": "Yourself", "hint": "Word of it will go round. Who dislikes you will like you less.", "pay": 1.1, "folk": 12},
-      "founding": {"title": "The First Fire at {settlement}", "hint": "How the town began", "pay": 0.9, "folk": 15}
+      "old": {"verse": "The refrain comes round, and half the yard has it by heart.", "title": "The Miller's Three Daughters", "hint": "An old one. Nobody minds it.", "pay": 1.0, "folk": 5},
+      "praise": {"verse": "You give his name its full weight, and a pike butt beats the time.", "title": "Long Live {ruler}", "hint": "The guard will like it", "hint_hard": "Times are hard: few will thank you but the guard", "pay": 1.1, "pay_hard": 0.6, "folk": 5, "folk_hard": -15, "court": 30},
+      "mock": {"verse": "At the goose they are holding on to each other; somebody has to sit down.", "title": "{ruler} and the Goose", "hint": "They will laugh; the guard will not", "hint_hard": "They are sore enough to love it; the guard is not", "pay": 1.2, "pay_hard": 1.4, "folk": 10, "folk_hard": 25, "court": -30},
+      "town": {"verse": "Nobody claps in the middle. A man wipes his face with his cap.", "title": "The Town", "hint": "It is their own trouble you sing", "pay": 0.8, "pay_hard": 0.7, "folk": 30, "folk_hard": 30},
+      "own": {"verse": "You come to the part where it might have gone ill, and let them wait for it.", "title": "Yourself", "hint": "Word of it will go round. Who dislikes you will like you less.", "pay": 1.1, "folk": 12},
+      "founding": {"verse": "An old woman nods at every name in it.", "title": "The First Fire at {settlement}", "hint": "How the town began", "pay": 0.9, "folk": 15}
     },
     "town_songs": {
       "siege": "The Watch on the Wall",
