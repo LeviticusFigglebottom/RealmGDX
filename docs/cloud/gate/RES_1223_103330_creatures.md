@@ -6,6 +6,7 @@
 Its file is there (`data/themes/fantasy/lands/fauna_creatures/wild_antelope.json`); of the eight kinds in that folder it is the only one that extends `deer`, the other seven are found. `data/creatures/deer.json` differs between the two sides of the merge 575fb6ac. That is where I would look; the cause is not proven here. A second run gives the same row.
 **test_biome_fauna: one row, "none of 2642 ground animals in water", finds otters and swans in water at (-79, -271) to (-83, -277).** Both are kinds that live by the water; whether the row should leave out kinds whose `home` is water, or they are placed where they should not be, is for the lane to say. 13 objects leak at exit.
 A second run of test_biome_fauna gives the same row.
+test_dungeon_space is green, the siege tunnel included.
 
 6 pass, 4 not; SCRIPT ERROR 0; leaks at exit: test_biome_fauna, test_biome_fauna.run2
 

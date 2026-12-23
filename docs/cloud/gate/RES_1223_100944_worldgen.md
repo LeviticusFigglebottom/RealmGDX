@@ -1,4 +1,4 @@
-# Result 1223_100944_worldgen (part, 3 to come, 10:58 UTC, by GT3)
+# Result 1223_100944_worldgen (part, 3 to come, 10:59 UTC, by GT3)
 - branch: claude/prod-worldgen-forms @ f3d5b9bd8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **data_tools: 94 gates pass, 5 fail, all of them by files this commit adds or touches:**
@@ -22,6 +22,8 @@ seed 4: settlement_hamlet_3_b3's door does not face its street (door 14.1 m, cen
 ```
 
 **test_house_room:** the known red of this lane and no new one: 2 of 20 imperial w3 cottages, the way to the bed_double under 0.9 m, the same as on prod-worldgen2 and on f3419da5 (22 December).
+
+**On the parent 837751e2 test_settlement_tiers is green (21 of 21, 0 faults): the seven places above come with f3d5b9bd.**
 
 3 pass, 5 not; SCRIPT ERROR 0; leaks at exit: none
 
