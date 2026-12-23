@@ -1,4 +1,4 @@
-# Result 1223_144250_worldgen (part, 4 to come, 15:10 UTC, by GT3)
+# Result 1223_144250_worldgen (part, 4 to come, 15:13 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ e98dd7428; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_town_duties is not on e98dd742 either;** the duty branch 3a37f108 has it. The run on a local merge of the two (home e40c79f5 and duty 3a37f108) is PASS, 40 villages and towns: RES_1223_143951_worldgen.md.
@@ -17,6 +17,8 @@ seed424242_tiny_cold 443ed622e825753ebc30599a8ae994c667de4a56815b19a7459c51871b6
 The suites not in the table when 1223_150029 came are run on that request's newer ab13c99e (their names say so).
 
 **test_biome_looks on ab13c99e, 30 of 31:** fen / deepwood is green, the test now passes over borders where a third land colours the line (more than 0.2 of it). Left is mixed_forest / witchwood at 13 m (20 wanted).
+
+**test_home_land_climate plant=thin on ab13c99e is caught now** ("wrong in 1878"); its one red row is the plant.
 
 1 pass, 4 not; SCRIPT ERROR 0; leaks at exit: none
 
