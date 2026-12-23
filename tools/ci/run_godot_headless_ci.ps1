@@ -504,6 +504,10 @@ $godotSuites = @(
     @{ Name = "test_story_lines"; Script = "res://tests/stories/test_story_lines.gd" },
     # Cloud MQ: with the country closed the board posts only what can be done; grain goes to the hungry with the carters (about 1.5 min).
     @{ Name = "test_carters"; Script = "res://tests/world/test_carters.gd" },
+    # Cloud MQ: ten seeds, two presets, the country closed: no notice without an end, no empty board; one of each kind ended (about 2 min).
+    @{ Name = "test_board_ends"; Script = "res://tests/world/test_board_ends.gd" },
+    # Cloud MQ: a notice's matter ended on foot by the interact key and the cards; the places clear; a save in the middle (about 1 min).
+    @{ Name = "test_board_ends_walked"; Script = "res://tests/world/test_board_ends_walked.gd" },
     # Cloud MQ: the story engine on a real Chronicle: casting, one lead at a time, clocks, the world's answers, save (about 15 s).
     @{ Name = "test_story_engine"; Script = "res://tests/stories/test_story_engine.gd" },
     # Cloud MQ: a great line from New Journey by player commands (the Flagon, the green, the hall, the bridge, the singer, save).
