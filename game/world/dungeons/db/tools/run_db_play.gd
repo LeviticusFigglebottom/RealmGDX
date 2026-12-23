@@ -84,8 +84,9 @@ func _step(n := 1) -> void:
 	for _i in n:
 		await p.frames(1)
 		frames_below += 1
-		if frames_below % 1800 == 0:
-			print("PLAY_AT %.1f min (%d s of real time) level %d, %s, health %.0f, swings %d, falls %d" % [frames_below / 3600.0, Time.get_ticks_msec() / 1000,
+		if frames_below % 600 == 0:
+			print("PLAY_AT %.1f min (%d s of real time, frame %.0f ms, physics %.0f ms) level %d, %s, health %.0f, swings %d, falls %d" % [frames_below / 3600.0, Time.get_ticks_msec() / 1000,
+				Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0,
 				bot.level if bot != null else -1, sd.room_at(slot, _me()) if sd != null else "", p.v.player_actor.hp, int(out.swings), int(out.falls)])
 
 

@@ -654,61 +654,62 @@ it does not look about, so a first visit by a person takes longer.
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | borrowed_supper | lantern_lit | steady | yes | 2.5 | 0 | 0 | 2/0/0 of 2 | 1 | 1 | 0/5 | 0 | 1/6 |
 | borrowed_supper | lantern_lit | expert | yes | 2.7 | 0 | 0 | 2/0/0 of 2 | 1 | 1 | 0/5 | 0 | 1/6 |
-| borrowed_supper | wayfarer | steady | yes | 2.7 | 0 | 0 | 2/0/0 of 2 | 1 | 1 | 2/3 | 0 | 1/6 |
+| borrowed_supper | wayfarer | steady | yes | 2.8 | 0 | 0 | 2/0/0 of 2 | 1 | 1 | 2/3 | 0 | 1/6 |
 | borrowed_supper | wayfarer | expert | yes | 2.8 | 0 | 0 | 2/0/0 of 2 | 1 | 1 | 0/3 | 0 | 1/6 |
-| borrowed_supper | old_blood | steady | yes | 2.3 | 0 | 0 | 2/0/0 of 2 | 0 | 0 | 4/1 | 0 | 1/5 |
-| borrowed_supper | old_blood | expert | yes | 2.2 | 0 | 0 | 2/0/0 of 2 | 0 | 0 | 2/1 | 0 | 1/5 |
+| borrowed_supper | old_blood | steady | yes | 2.4 | 0 | 0 | 2/0/0 of 2 | 0 | 0 | 4/1 | 0 | 1/5 |
+| borrowed_supper | old_blood | expert | yes | 2.3 | 0 | 0 | 2/0/0 of 2 | 0 | 0 | 2/1 | 0 | 1/5 |
 | borrowed_supper | no_quarter | steady | no (gave_up) | 2.4 | 4 | 0 | 1/0/0 of 1 | 1 | 0 | 5/0 | 0 | 13/4 |
-| borrowed_supper | no_quarter | expert | yes | 4.4 | 1 | 1 | 2/0/0 of 2 | 1 | 0 | 8/0 | 0 | 15/5 |
+| borrowed_supper | no_quarter | expert | yes | 3.5 | 1 | 1 | 2/0/0 of 2 | 1 | 0 | 5/0 | 0 | 7/5 |
 | widows_light | lantern_lit | steady | yes | 5.0 | 0 | 0 | 2/0/0 of 2 | 1 | 2 | 5/10 | 1 | 9/14 |
 | widows_light | lantern_lit | expert | yes | 5.3 | 0 | 0 | 2/0/0 of 2 | 1 | 2 | 3/10 | 1 | 9/14 |
-| widows_light | wayfarer | steady | yes | 6.4 | 1 | 1 | 2/0/0 of 2 | 1 | 2 | 11/6 | 1 | 21/14 |
+| widows_light | wayfarer | steady | yes | 8.2 | 1 | 1 | 2/0/0 of 2 | 1 | 2 | 14/6 | 1 | 31/14 |
 | widows_light | wayfarer | expert | yes | 5.9 | 0 | 0 | 2/0/0 of 2 | 1 | 2 | 3/6 | 1 | 9/14 |
 | widows_light | old_blood | steady | no (gave_up) | 8.8 | 3 | 2 | 1/0/0 of 1 | 1 | 1 | 12/2 | 0 | 29/8 |
-| widows_light | old_blood | expert | yes | 6.5 | 0 | 0 | 2/0/0 of 2 | 1 | 2 | 6/2 | 1 | 15/14 |
+| widows_light | old_blood | expert | yes | 6.5 | 0 | 0 | 2/0/0 of 2 | 1 | 2 | 7/2 | 1 | 15/14 |
 | widows_light | no_quarter | steady | no (gave_up) | 0.6 | 4 | 1 | 0/0/0 of 0 | 0 | 0 | 6/0 | 0 | 5/2 |
 | widows_light | no_quarter | expert | no (gave_up) | 4.8 | 4 | 1 | 1/0/0 of 1 | 1 | 1 | 8/1 | 0 | 17/8 |
 | house_that_counts | lantern_lit | steady | yes | 4.6 | 0 | 0 | 2/0/0 of 2 | 2 | 3 | 5/11 | 1 | 5/14 |
 | house_that_counts | lantern_lit | expert | yes | 5.0 | 0 | 0 | 2/0/0 of 2 | 2 | 2 | 1/11 | 1 | 8/13 |
-| house_that_counts | wayfarer | steady | yes | 6.3 | 1 | 0 | 2/0/0 of 2 | 2 | 3 | 9/7 | 1 | 16/14 |
-| house_that_counts | wayfarer | expert | yes | 4.9 | 0 | 0 | 2/0/0 of 2 | 2 | 2 | 1/7 | 1 | 8/13 |
-| house_that_counts | old_blood | steady | yes | 5.0 | 0 | 0 | 2/0/0 of 2 | 2 | 3 | 7/3 | 1 | 5/14 |
-| house_that_counts | old_blood | expert | yes | 5.1 | 0 | 0 | 2/0/0 of 2 | 2 | 2 | 3/3 | 1 | 8/13 |
-| house_that_counts | no_quarter | steady | no (gave_up) | 5.7 | 5 | 0 | 0/0/0 of 0 | 0 | 0 | 7/2 | 0 | 17/5 |
-| house_that_counts | no_quarter | expert | no (gave_up) | 5.9 | 5 | 0 | 0/0/0 of 0 | 0 | 0 | 7/2 | 0 | 17/5 |
+| house_that_counts | wayfarer | steady | yes | 4.8 | 0 | 0 | 2/0/0 of 2 | 2 | 3 | 4/10 | 1 | 5/14 |
+| house_that_counts | wayfarer | expert | yes | 4.9 | 0 | 0 | 2/0/0 of 2 | 2 | 2 | 1/10 | 1 | 8/13 |
+| house_that_counts | old_blood | steady | yes | 4.8 | 0 | 0 | 2/0/0 of 2 | 2 | 3 | 6/6 | 1 | 5/14 |
+| house_that_counts | old_blood | expert | yes | 5.0 | 0 | 0 | 2/0/0 of 2 | 2 | 2 | 2/6 | 1 | 8/13 |
+| house_that_counts | no_quarter | steady | no (gave_up) | 5.7 | 5 | 0 | 0/0/0 of 0 | 0 | 0 | 8/5 | 0 | 17/5 |
+| house_that_counts | no_quarter | expert | no (gave_up) | 5.9 | 5 | 0 | 0/0/0 of 0 | 0 | 0 | 7/5 | 0 | 17/5 |
 | last_shift | lantern_lit | steady | yes | 7.1 | 0 | 0 | 2/0/0 of 2 | 2 | 4 | 5/18 | 1 | 11/22 |
 | last_shift | lantern_lit | expert | yes | 7.5 | 0 | 0 | 2/0/0 of 2 | 2 | 4 | 4/18 | 1 | 13/22 |
-| last_shift | wayfarer | steady | yes | 7.4 | 0 | 0 | 2/0/0 of 2 | 1 | 3 | 12/12 | 1 | 10/21 |
-| last_shift | wayfarer | expert | yes | 7.9 | 0 | 0 | 2/0/0 of 2 | 2 | 4 | 5/12 | 1 | 15/22 |
-| last_shift | old_blood | steady | no (gave_up) | 14.6 | 6 | 1 | 2/0/0 of 2 | 2 | 4 | 13/6 | 1 | 104/22 |
-| last_shift | old_blood | expert | yes | 8.6 | 0 | 0 | 2/0/0 of 2 | 2 | 4 | 9/6 | 1 | 17/22 |
+| last_shift | wayfarer | steady | yes | 7.4 | 0 | 0 | 2/0/0 of 2 | 1 | 3 | 10/12 | 1 | 10/21 |
+| last_shift | wayfarer | expert | yes | 7.7 | 0 | 0 | 2/0/0 of 2 | 2 | 4 | 3/12 | 1 | 15/22 |
+| last_shift | old_blood | steady | no (gave_up) | 14.9 | 6 | 1 | 2/0/0 of 2 | 2 | 4 | 13/6 | 1 | 104/22 |
+| last_shift | old_blood | expert | yes | 8.5 | 0 | 0 | 2/0/0 of 2 | 2 | 4 | 9/6 | 1 | 17/22 |
 | last_shift | no_quarter | steady | no (gave_up) | 11.6 | 4 | 3 | 1/0/0 of 1 | 2 | 2 | 19/2 | 0 | 39/11 |
 | last_shift | no_quarter | expert | yes | 12.0 | 1 | 1 | 2/0/0 of 2 | 2 | 4 | 17/5 | 1 | 47/22 |
 | tower_downward | lantern_lit | steady | yes | 9.9 | 0 | 0 | 2/0/0 of 2 | 2 | 5 | 12/24 | 1 | 16/28 |
 | tower_downward | lantern_lit | expert | yes | 10.8 | 0 | 0 | 1/0/1 of 2 | 3 | 6 | 6/24 | 1 | 21/29 |
-| tower_downward | wayfarer | steady | no (stuck) | 22.6 | 8 | 0 | 2/0/0 of 2 | 2 | 5 | 16/16 | 1 | 156/28 |
-| tower_downward | wayfarer | expert | yes | 13.6 | 1 | 0 | 1/0/1 of 2 | 3 | 7 | 9/16 | 1 | 41/29 |
-| tower_downward | old_blood | steady | yes | 19.0 | 4 | 1 | 2/0/0 of 2 | 2 | 6 | 20/8 | 1 | 110/28 |
-| tower_downward | old_blood | expert | yes | 11.6 | 0 | 0 | 1/0/1 of 2 | 3 | 6 | 12/8 | 1 | 25/29 |
+| tower_downward | wayfarer | steady | yes | 10.3 | 0 | 0 | 2/0/0 of 2 | 2 | 5 | 18/16 | 1 | 18/28 |
+| tower_downward | wayfarer | expert | yes | 11.3 | 0 | 0 | 1/0/1 of 2 | 3 | 6 | 6/16 | 1 | 23/29 |
+| tower_downward | old_blood | steady | yes | 11.7 | 1 | 1 | 2/0/0 of 2 | 2 | 5 | 15/8 | 1 | 39/28 |
+| tower_downward | old_blood | expert | yes | 12.3 | 0 | 0 | 1/0/1 of 2 | 3 | 6 | 9/8 | 1 | 25/29 |
 | tower_downward | no_quarter | steady | no (gave_up) | 9.3 | 8 | 1 | 0/0/0 of 0 | 0 | 0 | 12/2 | 0 | 28/4 |
 | tower_downward | no_quarter | expert | no (gave_up) | 10.5 | 7 | 2 | 0/0/0 of 0 | 0 | 0 | 16/2 | 0 | 33/4 |
 | drowned_choir | lantern_lit | steady | yes | 12.1 | 0 | 0 | 4/0/0 of 4 | 3 | 6 | 10/29 | 1 | 20/36 |
 | drowned_choir | lantern_lit | expert | yes | 13.6 | 0 | 0 | 4/0/0 of 4 | 3 | 6 | 7/29 | 1 | 24/36 |
-| drowned_choir | wayfarer | steady | yes | 12.8 | 0 | 0 | 4/0/0 of 4 | 3 | 6 | 14/19 | 1 | 20/36 |
-| drowned_choir | wayfarer | expert | yes | 14.5 | 0 | 0 | 4/0/0 of 4 | 3 | 6 | 7/19 | 1 | 24/36 |
-| drowned_choir | old_blood | steady | yes | 15.1 | 1 | 0 | 4/0/0 of 4 | 3 | 7 | 16/9 | 1 | 46/36 |
+| drowned_choir | wayfarer | steady | yes | 12.9 | 0 | 0 | 4/0/0 of 4 | 3 | 6 | 18/19 | 1 | 22/36 |
+| drowned_choir | wayfarer | expert | yes | 14.9 | 0 | 0 | 4/0/0 of 4 | 3 | 6 | 6/19 | 1 | 24/36 |
+| drowned_choir | old_blood | steady | yes | 25.8 | 4 | 2 | 4/0/0 of 4 | 2 | 6 | 28/9 | 1 | 166/35 |
 | drowned_choir | old_blood | expert | yes | 13.9 | 0 | 0 | 4/0/0 of 4 | 3 | 6 | 9/9 | 1 | 24/36 |
-| drowned_choir | no_quarter | steady | no (gave_up) | 14.5 | 10 | 1 | 0/0/0 of 0 | 1 | 1 | 15/1 | 0 | 56/8 |
-| drowned_choir | no_quarter | expert | no (gave_up) | 32.7 | 8 | 3 | 3/0/0 of 3 | 3 | 5 | 27/8 | 1 | 95/28 |
+| drowned_choir | no_quarter | steady | no (gave_up) | 12.6 | 9 | 2 | 0/0/0 of 0 | 1 | 1 | 16/1 | 0 | 32/4 |
+| drowned_choir | no_quarter | expert | no (gave_up) | 15.9 | 8 | 3 | 0/0/0 of 0 | 1 | 1 | 23/1 | 0 | 47/8 |
 
-What it says:
-- **lantern_lit:** all twelve runs cleared, no deaths. **wayfarer** (the default): eleven of twelve. **old_blood:** ten of
-  twelve. **no_quarter:** two of twelve, both by the expert (the Supper and Karrow).
-- **Fairness.** No death came by a blow without a tell. The one default run that failed is the steady bot in the Tower: it saw 28 of
-  29 rooms, solved both puzzles and fell eight times to the lich. The expert clears it, and the steady bot cleared it on
-  old_blood after four falls. That is the lich's own weight at tier 4 (`bosses.json`), handed to its owner; the Choir's hag at
-  tier 5 is the easier fight.
-- **no_quarter** stops both bots in the first rooms of the Tower and the House. It is the setting that promises that; the layouts
+What it says (the last three settings played on 23 December, after the bosses' bands were flattened; lantern_lit is the
+earlier run):
+- **lantern_lit:** all twelve runs cleared, no deaths. **wayfarer** (the default): 12 of 12. **old_blood:** 9 of 11.
+  **no_quarter:** 2 of 12 (borrowed_supper (expert), last_shift (expert)).
+- **Fairness.** No death came by a blow without a tell. Changed because of what the runs showed: at tier 4 the lich felled the steady
+  player six to eight times, since one stroke took most of his health (now half at most, BU15); the founder of the House struck
+  every second and a half and met a player with an empty kit (now slower, and a store lies on the tomb's level: three seeds of
+  three cleared, one fall in all); the Choir was too easy and holds more of the drowned.
+- **no_quarter** stops the steady bot everywhere. It is the setting that promises that; the layouts
   were not eased for it.
 - **Dull.** Nothing: never more than one empty room in a row, no dead end longer than one room. What walking back there is comes from falls.
 - **Changed after the first run:** fewer bodies in the four larger ones, the founder and the forge thrall and the lich alone, a
