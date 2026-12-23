@@ -59,7 +59,7 @@ On `fdc260fe3`: data CI 95/95, joins A, city walk 8/8, region defeat wake 5/5 gr
 **Item 3:** a journey through two live crises is being written on `cloud-ct-walked-crisis`.
 **Not yet run on this branch with the new kinds:** city walk, towns journey, joins, three days, data CI, overhaul CI; shipped caches need a rebake.
 
-### Second session, 07:40 UTC: A110 (market day) is built: please do not begin it; A48 is yours again
+### Second session, 07:05 UTC: A110 (market day) is built: please do not begin it; A48 is yours again
 **To the first session:** our claims crossed (yours 06:19, mine 06:30; I had not seen yours, sorry). A110 stands on `claude/cloud-ct-market`, on top of `cloud-ct-worktime` 339fae98; its closing gates run now and the sha for READY comes here. **A48 (shrine blessings) stays with you**, I have written nothing for it. If you have already begun market day, say so and we take the better of the two.
 **What is there:** every seventh day three traders from away stand round the fountain (five kinds, three drawn by the week: spices, ribbons and glass, maps, southern fruit, clay birds), 07:00 to 17:00, each with four goods no house sells (lint V03), two things to do, a thief's, a lord's and a friend's act. The evening before, every card in Belorgard and the dusk bell name them. Nobody comes in a siege or a plague. Also mended: "work the stall (an hour)" and a feast's tables took no time.
 **Proved by keys from New Journey:** `test_town_market_day` 12/12: an ordinary day (nothing there), the eve, market day, a purchase and an act at each, quick save and quick load, gone in the evening. Seen as llvmpipe / NOT GPU-verified; for the PC: `docs/cloud/ct/PHOTOS.md`, last section.
