@@ -487,6 +487,12 @@ $godotSuites = @(
     # Cloud X fix (QA audit 1 round 2 #2, #3, #10): downed at the bandits' camp, the wolf den and the barrow by keys:
     # one defeat, one consequence, woken clear of the foes; the Ironman hint says what the code does (about 8 min).
     @{ Name = "test_fix_defeat"; Script = "res://tests/life/test_fix_defeat.gd" },
+    # Cloud X V85: standing still in the barrow and the Sunken Vault: one defeat, one price, clear of the foes, F5/F9, planted faults (about 8 min).
+    @{ Name = "test_life_dungeon_defeat"; Script = "res://tests/life/test_life_dungeon_defeat.gd" },
+    # Cloud X G107: Ironman: a death ends the journey or hands it to the heir; no save brings the dead back (about 8 min).
+    @{ Name = "test_life_permadeath"; Script = "res://tests/life/test_life_permadeath.gd" },
+    # Cloud X G106: taken by the outlaws: held at their camp, every way out with its price, F5/F9, planted faults (about 4 min).
+    @{ Name = "test_life_captive"; Script = "res://tests/life/test_life_captive.gd" },
     # Cloud CT: beaten out in the country he wakes on the ground there, not under it (about 3 min).
     @{ Name = "test_region_defeat_wake"; Script = "res://tests/life/test_region_defeat_wake.gd" },
     # Cloud CT, P50: the ordinary homes: who is in, the words (pure); knocked at, walked into and looked at from New Journey (about 4 min).

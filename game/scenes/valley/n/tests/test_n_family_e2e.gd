@@ -550,6 +550,14 @@ func _gate_death(lv: LivingValley, vf: ValleyFamily, slot: int) -> void:
 	var store: Object = lv.session.deeds.store
 	_ok("DEATH", "the town's records name the heir", String(store.call(&"display_name", lv.session.deeds.person_of(slot))) == String(st.get("full_name", "")))
 	_ok("DEATH", "a notice remembers the parent", _noticed(lv, slot, "remembers " + parent))
+	# Since cloud X (docs/cloud/x/defeat.md) the last card stands before the heir until it is read, and he takes up the road
+	# six hours later, by night: the talk is had the next forenoon, when people are about.
+	var end := ValleyJourneysEnd.of(lv)
+	_ok("DEATH", "the last card names parent and heir", end != null and end.is_card_open() and String(end.told.get("name", "")) == parent)
+	if end != null and end.is_card_open():
+		end._card.dismiss()
+	ValleyOrientation.pass_minutes(lv, posmod(10 * 60 - ValleyOrientation.visible_minute(lv), 1440))
+	await _frames(60)
 	# A resident remembers them in talk.
 	var remembered := false
 	for a: ValleyResidents.Agent in lv.ai_director.residents.agents:

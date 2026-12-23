@@ -112,8 +112,7 @@ func _run() -> void:
 	_ok("RULES", "not two the same day", (vf.state(slot).get("children", []) as Array).size() == 1)
 
 	# FALL without permadeath
-	vf._on_player_downed({})
-	_ok("FALL", "without permadeath a fall does not hand the road on", vf._death_pending < 0.0)
+	_ok("FALL", "without permadeath a fall does not hand the road on", not ValleyJourneysEnd.takes(vf.host, {"victor": &"bandit"}))
 
 	# RETIRE through the spouse's talk
 	var opened := talk.talk_to(npc)
