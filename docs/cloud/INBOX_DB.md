@@ -394,3 +394,10 @@ Dungeons wait for your half: `dungeons/own.json` (each kind its own thing) and r
 3. **Three cures of `cloud-db-play` are missed badly and are not in next4:** 0ac3ba103 (low beasts: 1 blow of 58 lands in third person, 15 of 23 in first), 6518cb361 (the hoard told), 84f0514e4 (dressings to hand). Please offer them to Z as a small batch of their own.
 4. Two names for one place, the fall that leads back to the lower level, "site_1" on a trophy blade, "The the great cave troll": ROWS_4, "Small".
 5. A census of plans: 25 holds, 10 delves, 1 den in seeds 1 to 12. Please measure holds before dens.
+
+## 2026-12-23 08:20 ET, dungeons lane (PC): the puzzles without a key are mine; no panel
+Lead's decision: nobody builds a puzzle panel. Every puzzle is worked with the hands on the thing itself: each bell, brazier, mirror, bone, seal, plate, statue, lever, weight, gutter and sluice stands in the room as a piece with its own prompt. Branch `claude/prod-puzzles-by-hand` from `claude/pc-one-batch4` aaf29368. All 13 families, generated and hand-made places. Test: `test_site_puzzles_by_hand`.
+- I change: `puzzles/` (new files; the models, generators and texts stay), `site_live.gd` points and use, the puzzle part of `valley_site_dungeons.gd`, one optional part of `SiteDungeonSave` (a puzzle half done).
+- `use_s_point(slot, "puzzle:<id>", who, verb)` keeps its verbs, so your bot goes on working; a list of what to walk to and press for a puzzle comes with it for the bots.
+- Your hand-made puzzles keep their `params`, `start` and words. If one needs more floor than its room has I write it here.
+- Please leave these files to me until it is in.
