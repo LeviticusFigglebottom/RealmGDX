@@ -17,8 +17,7 @@
       {"t": "#quirk.vanity#", "when": ["has:speaker.quirks:vanity"]}, {"t": "#quirk.curious#", "when": ["has:speaker.quirks:curious"]},
       {"t": "#quirk.phobia_place#", "when": ["has:speaker.quirks:phobia_place(*)"]}, {"t": "#quirk.oath#", "when": ["has:speaker.quirks:oath(*)"]},
       {"t": "#quirk.appetite#", "when": ["has:speaker.quirks:appetite(*)"]}, {"t": "#quirk.habit_any#", "when": ["has:speaker.quirks:habit(*)"]},
-      {"t": "#quirk.vice_any#", "when": ["has:speaker.quirks:vice(*)"]},
-      "*fidgets*"
+      {"t": "#quirk.vice_any#", "when": ["has:speaker.quirks:vice(*)"]}
     ],
     "quirk.hum": ["*hums a little tune*", "*hm-hm-hmmm*", "*hums tunelessly*", "*hums the same three notes as always*"],
     "quirk.sing": ["*sings* ...and the goose went over the hill...", "*sings* Tra-la, tra-lee...", "*sings under their breath*", "*sings* Oh, the rope is long and the night is cold...", "*warbles*"],

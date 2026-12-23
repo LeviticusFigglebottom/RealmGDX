@@ -199,29 +199,54 @@ vec3 look_ground(vec3 base, int ms, vec3 wp, vec3 nrm, float kind, out float whi
 	vec2 g = (wp.xz - look_rect.xy) / look_rect.z - 0.5;
 	ivec2 i0 = ivec2(floor(g));
 	vec2 f = fract(g);
-	float gn = lk_n(wp.xz / look_grain) * 0.7 + lk_h(floor(wp.xz * 2.0)) * 0.3;
+	float gn = -1.0;                             // the grain of a border, worked out where there is one
+	// A slot's target is dear (patches, bands, snow) and the four texels nearly always ask for the same one: each is worked
+	// out once, and only where it shows.
+	int ka = -1;
+	int kb = -1;
+	vec3 ca = vec3(0.0);
+	vec3 cb = vec3(0.0);
+	float sa = 0.0;                              // and how much snow lies on each
+	float sb = 0.0;
 	vec3 acc = vec3(0.0);
 	for (int c4 = 0; c4 < 4; c4++) {
 		ivec2 o = ivec2(c4 & 1, c4 >> 1);
 		vec4 tx = lk_texel(i0 + o);
 		float wgt = (o.x == 1 ? f.x : 1.0 - f.x) * (o.y == 1 ? f.y : 1.0 - f.y);
+		if (tx.a >= 1.0) {
+			acc += base * wgt;                   // Belorgard's own ground
+			white += home_white * wgt;
+			continue;
+		}
 		int a = int(tx.r * 255.0 + 0.5);
 		int b = int(tx.g * 255.0 + 0.5);
 		float t = tx.b;
-		float td = clamp(t + (gn - 0.5) * look_dither * min(1.0, 8.0 * t * (1.0 - t)), 0.0, 1.0);
-		td = smoothstep(0.25, 0.75, td);
+		float td = 0.0;
+		if (a != b && t > 0.0) {
+			if (gn < 0.0) {
+				gn = lk_n(wp.xz / look_grain) * 0.7 + lk_h(floor(wp.xz * 2.0)) * 0.3;
+			}
+			td = clamp(t + (gn - 0.5) * look_dither * min(1.0, 8.0 * t * (1.0 - t)), 0.0, 1.0);
+			td = smoothstep(0.25, 0.75, td);
+		}
 		vec3 tgt = vec3(0.0);
-		float sn;
-		if (td < 0.999) {
-			tgt = lk_slot(a, ms, face, wp, steep, sn) * (1.0 - td);
-			white += sn * (1.0 - td) * (1.0 - tx.a) * wgt;
+		for (int side = 0; side < 2; side++) {
+			float share = side == 0 ? 1.0 - td : td;
+			if (share <= 0.0) {
+				continue;
+			}
+			int s = side == 0 ? a : b;
+			if (s != ka && s != kb) {
+				kb = ka;
+				cb = ca;
+				sb = sa;
+				ka = s;
+				ca = lk_slot(s, ms, face, wp, steep, sa);
+			}
+			tgt += (s == ka ? ca : cb) * share;
+			white += (s == ka ? sa : sb) * share * (1.0 - tx.a) * wgt;
 		}
-		if (td > 0.001) {
-			tgt += lk_slot(b, ms, face, wp, steep, sn) * td;
-			white += sn * td * (1.0 - tx.a) * wgt;
-		}
-		vec3 col = shade_k * tgt;
-		acc += mix(col, base, tx.a) * wgt;
+		acc += mix(shade_k * tgt, base, tx.a) * wgt;
 		white += home_white * tx.a * wgt;
 	}
 	return acc;

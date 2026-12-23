@@ -825,6 +825,12 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 			ringed = b.fill_homes(mini(homes_n / 4, 16), trade, spread, "square")      # the market's own ring of fronts, before the workshops
 		if not b.place_work(w, pf):
 			cx.miss("dropped_" + String(w["type"]))
+	if not b.buildings.any(func(x: Dictionary) -> bool: return String(x["role"]) == "work"):
+		# a place lives by its trade: its one workplace stands on the square, in the view or at the road outside rather than nowhere
+		b.sight_to.clear()
+		for w2: Dictionary in in_order:
+			if String(w2["role"]) == "work" and b.place_work(w2, pf, true):
+				break
 	# ---- homes, from the heart outward; a share is kept for the road outside the walls
 	var wspec: Dictionary = cplan.get("walls", {}) if not cplan.is_empty() else ((r["tiers"] as Dictionary).get("classic_walls", {}) as Dictionary).get(tier, {})
 	if String(cr.get("walls", "")) != "" and String(wspec.get("type", "none")) != "none":
@@ -2230,7 +2236,8 @@ class Build:
 
 	## Puts one work on the best frontage: near its district's anchor (or the water it needs), a landmark and an inn on the
 	## widest street or the square itself.
-	func place_work(w: Dictionary, pf: Dictionary) -> bool:
+	## `anyhow`: the square's own frontage and the road outside will do too.
+	func place_work(w: Dictionary, pf: Dictionary, anyhow := false) -> bool:
 		var cx := g.cx
 		var type := String(w["type"])
 		var role := String(w["role"])
@@ -2255,7 +2262,7 @@ class Build:
 			if st.has("court"):
 				continue
 			var sq_st := String(st.get("round", "")) == "square"
-			if not on_sq and sq_st and role == "work" and want != "market":
+			if not anyhow and not on_sq and sq_st and role == "work" and want != "market":
 				continue                                # the square's own frontage is for its halls, inns and shops
 			var lv := int(st.get("level", 1))
 			var pts: PackedVector2Array = st["points"]
@@ -2263,7 +2270,7 @@ class Build:
 			var k := 4.0
 			while k < L - 2.0:
 				var p: Vector2 = SettlementPlanner.poly_at(pts, k)[0]
-				if g.inside(p, 4.0):
+				if anyhow or g.inside(p, 4.0):
 					var cost := p.distance_to(aim) + float(lv) * 5.0
 					if want != "" and district_at(p) != want:
 						cost += 60.0
@@ -2283,7 +2290,7 @@ class Build:
 			for side: float in [1.0, -1.0]:
 				tries += 1
 				var sp := spot(int(cd[1]), float(cd[2]), side, model, 0.3 if cx.rows else 0.8)
-				if not fits(sp, 0.1 if cx.rows else 0.6):
+				if not fits(sp, 0.1 if cx.rows else 0.6, anyhow):
 					continue
 				var extra := {}
 				if w.has("since"):

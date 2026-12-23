@@ -79,7 +79,7 @@
       ]
     },
     "g4": {
-      "act": 1, "at": "flagon", "who": "boss",
+      "act": 1, "at": "flagon", "wait_days": 1, "hours": "night", "who": "boss",
       "title": "Behind the Flagon",
       "body": "Night. Behind the Flagon the fence keeps a lamp low and {boss} keeps a stool by the barrels. \"Sit. No, the other stool, that one's for people I like.\" A grin with a gap in it. \"My mother says I should be nicer to new faces. So: nice. You've been asking about rents. I have a job for a curious face. {box}, behind the granary. Bring me the ledger inside. Keep the silver. I'm not greedy. I'm thorough.\"",
       "journal": "{boss} wants the ledger from {box} behind the granary. Keep the silver, bring back the book.",
@@ -95,9 +95,9 @@
       ]
     },
     "g5": {
-      "act": 2, "at": "granary", "who": "pip",
+      "act": 2, "at": "granary", "hours": "midnight", "who": "pip",
       "title": "The Strongbox",
-      "body": "Past midnight behind the granary. {pip} is a shadow with elbows. \"Back shutter's rotten. Box is under the counting desk. Two locks. Guard sleeps from the second bell, unless his wife's been at him.\" A pause. \"Funny thing. The Knife's lads never rob this house. Rob everyone else. Never this one.\" Inside, the dark smells of wax and money.",
+      "body": "Midnight behind the granary. {pip} is a shadow with elbows. \"Back shutter's rotten. Box is under the counting desk. Two locks. Guard sleeps from the second bell, unless his wife's been at him.\" A pause. \"Funny thing. The Knife's lads never rob this house. Rob everyone else. Never this one.\" Inside, the dark smells of wax and money.",
       "journal": "Break into {box} behind the granary at night with {pip}, and take the ledger.",
       "choices": [
         {"id": "crack", "text": "Do it quietly.", "hint": "A real risk. Knowing the ledger's hand or a willing lookout helps.",
@@ -112,7 +112,7 @@
       "clock": {"days": 4, "next": "g6", "text": "{pip} tried {box} alone and was caught. {pip} gave them your name. The Knife wants a word, after dark."}
     },
     "g6": {
-      "act": 2, "at": "cottage", "who": "boss",
+      "act": 2, "at": "cottage", "hours": "night", "who": "boss",
       "title": "The Back Lane, After Dark",
       "body": "No moon. The back lane is narrow enough to touch both walls. {boss} steps out of a doorway with two shapes behind, sounding sad. \"I do my own collecting when it's personal. My mother says it builds character.\" A short knife turns, so the window-light runs along it. \"You can give me what you've got, or I can take it, and then I'll have to tell her I was rude.\"",
       "journal": "{boss} waits for you in the back lane at night.",
@@ -128,7 +128,7 @@
       ]
     },
     "g7": {
-      "act": 2, "at": "cottage", "who": "smith",
+      "act": 2, "at": "cottage", "wait_days": 1, "who": "smith",
       "title": "Two Columns, One Hand",
       "body": "{smith} reads by a stub of tallow, mouth moving. Then the ledger goes down flat. \"Guild dues, this column. Knife's rent, that one. Same hand. Same box.\" A thick finger slides down. \"And here. 'The reeve, for patience.' Paid by the guild on the first. Paid by the Knife on the second.\" One laugh, without any fun in it. \"One purse. They just charge us twice for the pleasure of being robbed.\"",
       "journal": "The ledger shows the guild and the Knife are one purse, and the reeve is paid by both. Decide who sees it.",
@@ -149,7 +149,7 @@
     "g8": {
       "act": 2, "at": "highroad", "who": "reeve",
       "title": "The Lock-Up",
-      "body": "The lock-up behind the road-watch smells of old straw. {reeve} sits outside your bars on an upturned bucket. \"I'm not a bad man. I'm a tired one. My roof leaks. My daughter wants a dowry.\" A sigh. \"Everyone pays me. The guild on the first, the Knife on the second. I keep a copy of both books, for when they turn on me.\" A look at your purse. \"You could pay me on the third.\"",
+      "body": "The lock-up behind the road-watch smells of old straw. {reeve} sits outside your bars on an upturned bucket. \"I'm not wicked. I'm tired. My roof leaks. My daughter wants a dowry.\" A sigh. \"Everyone pays me. The guild on the first, the Knife on the second. I keep a copy of both books, for when they turn on me.\" A look at your purse. \"You could pay me on the third.\"",
       "journal": "{reeve} has you in the lock-up, and a copy of the ledger that pays the reeve.",
       "choices": [
         {"id": "bribe", "text": "Pay up. Out, with the copy.", "hint": "A bribe on your name, and the reeve's copy in your hand.", "cost": 60,
@@ -165,7 +165,7 @@
       "clock": {"days": 3, "next": "g10", "text": "Nobody you know paid. Somebody you don't did. You were let out at dawn, and told the Knife would like to see the new property."}
     },
     "g9": {
-      "act": 3, "at": "hall", "who": "master",
+      "act": 3, "at": "hall", "wait_days": 1, "who": "master",
       "title": "The Guild's Offer",
       "body": "{master} reads two pages and closes the book gently, like a coffin. \"Of course it's one purse. Who else could keep order down there? Violence is a service. We bought the best.\" The gloves come off, finger by finger. \"But a partner who gets this sloppy is a partner who swings. Give me the book. I hand {boss} to the reeve, the guild cleans the lanes, and you are paid. Prices will rise. Order is not cheap.\"",
       "journal": "{master} will break the Knife in return for the ledger.",
@@ -181,7 +181,7 @@
       ]
     },
     "g10": {
-      "act": 3, "at": "flagon", "who": "boss",
+      "act": 3, "at": "flagon", "wait_days": 1, "who": "boss",
       "title": "The Knife's Offer",
       "body": "Behind the Flagon {boss} has two stools out, and both are for friends. \"So you know. The guild's my mother's other child, you could say. The guild does the talking. I do the rest.\" A coin goes to the teeth, picking. \"I'm tired of splitting. Give me that book, or what's in your head, and I'll eat the guild whole. Bread for half. Rent for everybody. Safe as houses, if you pay for the house.\"",
       "journal": "{boss} will swallow the guild with your help. Or you could try your own luck.",
@@ -198,7 +198,7 @@
       ]
     },
     "g11": {
-      "act": 3, "at": "hall", "who": "lord",
+      "act": 3, "at": "hall", "wait_days": 1, "who": "lord",
       "title": "The Lord's Justice",
       "body": "{lord} hears you at the hall door, cup in hand. \"In my {home}? Impossible. I rule {home}. I should know if someone else did.\" Reading. That face works through surprise, insult, and appetite. \"The reeve sits on the assize. If the reeve judges this, the paymasters walk. If I sit, I want witnesses, not stories.\" Behind, {reeve} is pretending to read a wall.",
       "journal": "Bring the guild and the Knife before {lord}. The reeve will try to bend the trial.",
@@ -214,7 +214,7 @@
       ]
     },
     "g12": {
-      "act": 3, "at": "green", "who": "smith",
+      "act": 3, "at": "green", "wait_days": 1, "hours": "noon", "who": "smith",
       "title": "Noon on the Green",
       "body": "The green is full. {smith} stands on a cart with the ledger open, reading names and sums in a flat voice until people stop talking. Weavers. Bakers. {pip}, on a wall, mouthing the numbers. At the back, {boss}'s lads, very still. \"One purse,\" says {smith}. \"So one answer. We stop paying. All of us, same day. They can't break every door.\" A look at you. \"Can they?\"",
       "journal": "{smith} reads the ledger to {home} on the green. The lanes could stand together.",
@@ -236,6 +236,8 @@
       "title": "The Scales Hold",
       "text": "{boss}'s lads are taken one by one, quietly, by the watch. The back lane gets lamps at last, with the guild's mark on every one. The second rent stops. The first rent goes up. \"Order,\" says {master}, \"is not cheap.\"",
       "later": "A year later the lanes are safe and nobody in them can afford a new coat. The guild sets the price of bread, nails and rope. {pip} works for the guild now, carrying a ledger.",
+      "after": {"at": "cottage", "who": "smith", "title": "One Rent",
+        "body": "{smith} has a lamp over the door and no customers. \"You can see right down the lane now. You can see there's nobody in it.\" The dues paper is nailed up beside the hinge. \"One rent. That's what we asked for, isn't it? One rent. It's the size of two.\" A shrug. \"Nobody's kicked my door in, mind. I'm grateful. It says there that I'm grateful.\""},
       "effects": [
         {"do": "price", "by": 1200},
         {"do": "mood", "by": 3},
@@ -249,6 +251,8 @@
       "title": "The Knife Eats the Guild",
       "text": "The guild hall changes hands without a single paper signed. Goods come cheap: nobody asks from where. Every shop pays {boss} on the second, and nobody pays on the first. The streets are quiet, the way a held breath is quiet.",
       "later": "A year later bread is cheap, the watch drinks free, and a weaver who said no is still missing. {boss} sends flowers to the widows. Everybody says how kind.",
+      "after": {"at": "flagon", "who": "boss", "title": "Your Usual Stool",
+        "body": "{boss} has a chair now, with arms. \"Sit! You never have to ask which stool again.\" Somebody brings bread that nobody ordered. \"See that shop with the shutters up? The weaver said no to me, on the very first day. Said it ever so bravely.\" A fond sigh. \"I sent flowers to the house. My mother says it's the little things. You look thin. Eat.\""},
       "effects": [
         {"do": "price", "by": -1500},
         {"do": "mood", "by": -10},
@@ -262,6 +266,8 @@
       "title": "Your Purse Now",
       "text": "The book is yours, and so is the box. The guild bows. The Knife bows lower. Coin comes to you on the third of the month, after everyone else has been paid. You are, it turns out, who really runs {home}.",
       "later": "A year later {you} is a name said quietly in the lanes. The watch keeps a bounty on you it never collects. Somebody you broke is saving up. You can tell by how politely they nod.",
+      "after": {"at": "fountain", "who": "pip", "title": "The Third of the Month",
+        "body": "{pip} falls in beside you, not too near. \"Your money's in the wall, where you said. I counted it. I didn't take any.\" A pause, with sums in it. \"The other kids used to say, watch out, the Knife's coming. Now they say, watch out, and it's you they mean.\" Small cold eyes, very level. \"I told them you had hold of my wrist once and it wasn't that bad. They said that was before.\""},
       "effects": [
         {"do": "mark", "key": "guilds.boss", "value": "you"},
         {"do": "mark", "key": "guilds.grudge", "value": "boss"},
@@ -276,6 +282,8 @@
       "title": "The Lord's Justice",
       "text": "{lord} sits the assize in person, and is pleased with how it sounds. {boss} hangs at the crossroads, still joking. {reeve} goes in the very lock-up that used to be for rent. {master} pays a fine large enough to weep over, and is let go, and dines with the lord.",
       "later": "A year later the watch is harder and faster to hang. The lanes are quieter and much less friendly. Children are told: steal, and you end at the crossroads, like {boss}.",
+      "after": {"at": "highroad", "who": "pip", "title": "The Clean Scarf",
+        "body": "{pip} is sitting on the verge with both hands in plain sight. \"There's a mother. We all thought that was a joke.\" A nod toward the crossroads, not a look. \"She comes at noon with a clean scarf. She has to borrow a ladder.\" Small fingers are counted, all ten. \"They took a boy off our lane for a loaf, yesterday. The lord said to use the same rope. It's paid for.\""},
       "effects": [
         {"do": "kill", "on": "boss"},
         {"do": "deed", "kind": "IMPRISON", "on": "reeve"},
@@ -290,6 +298,8 @@
       "title": "The Lanes Stand Up",
       "text": "On one day nobody in the back lane pays anybody. The guild threatens fines; the Knife threatens fire. Neither can break every door at once. {boss} leaves by the south road with three carts and a grudge. {master} lowers the dues and calls it charity.",
       "later": "A year later the lanes keep a common box and elect their own collector, who is honest and very boring. Prices are down. {smith} has a new door, with two good hinges.",
+      "after": {"at": "cottage", "who": "smith", "title": "The Common Box",
+        "body": "{smith} is looking at a wooden box as though it might bite. \"They voted me to hold it. I said I'd sooner have the Knife back.\" It rattles; it is not full. \"One wants a roof out of it. One wants a lawyer. We sat till midnight over who pays for the candle we were sitting by.\" The beginnings of a grin. \"Nobody hit anybody, though. I kept waiting for it.\""},
       "effects": [
         {"do": "mood", "by": 12},
         {"do": "price", "by": -800},

@@ -128,6 +128,7 @@ func glow_material() -> ShaderMaterial:
 func build(p_landscape: ValleyLandscapeBuilder, p_field: F, opts: Dictionary = {}) -> Dictionary:
 	landscape = p_landscape
 	field = p_field
+	_watering = SitePlan.watering(field.land_rev)
 	world_seed = int(opts.get("seed", 1))
 	visuals = bool(opts.get("visuals", true))
 	var t0 := Time.get_ticks_msec()
@@ -282,6 +283,7 @@ func _mesh_terrain(out: Array, relief: PackedFloat32Array) -> void:
 # the shipped files uses the terrain shipped with it (kind "terrain", the field's identity); any other field only the
 # user cache. A field built without a cache (REALM_NO_FIELD_CACHE) is meshed every time.
 
+var _watering: Array = []            # ValleySitePlan.watering of this ground
 const TERRAIN_CACHE_VERSION := 1
 const TERRAIN_MAGIC := 0x56544D31       # "VTM1"
 const TERRAIN_CACHE_PREFIX := "voxel_terrain_"
@@ -482,6 +484,8 @@ func _start_far_rows() -> void:
 	var cols := PackedColorArray()
 	var haze := Color("#b9cbd8").srgb_to_linear()
 	var hazy := float(((lk as RegionBiomeLook).wear as Dictionary).get("haze", 1.0)) if lk is RegionBiomeLook else 1.0
+	if lk is RegionBiomeLook and (lk as RegionBiomeLook).wear.has("haze_of"):
+		haze = Color(String((lk as RegionBiomeLook).wear["haze_of"])).srgb_to_linear()
 	for hx in RING_COLS:
 		cols.append(Color(hx).srgb_to_linear())
 	var grp := WorkerThreadPool.add_group_task(func(j: int) -> void:
@@ -838,6 +842,7 @@ func _at_a_foot(feet: Dictionary, p: Vector2, within: Rect2) -> bool:
 func setup_page(p_design: ValleyLandscapeBuilder, p_field: F, from: VoxelOverworld, p_seed: int) -> void:
 	landscape = p_design
 	field = p_field
+	_watering = SitePlan.watering(field.land_rev)
 	bank = from.bank
 	_tuft_inv = from._tuft_inv
 	world_seed = p_seed
@@ -2749,19 +2754,19 @@ static func _mill_bank(x: float, z: float) -> bool:
 
 
 ## Within `r` of the watering place or the path to it: no bush of the bank grows into it.
-static func _by_watering(p: Vector2, r: float) -> bool:
-	for wp: Array in SitePlan.WATERING:
+func _by_watering(p: Vector2, r: float) -> bool:
+	for wp: Array in _watering:
 		if (wp[0] as Vector2).distance_to(p) < float(wp[1]) + r:
 			return true
 	return false
 
 
 ## How trodden the bank is at (x, z), 0..1: bare damp earth on the watering place and the path to it, no turf (WaterSurface.mesh `worn`).
-static func _trodden(x: float, z: float) -> float:
+func _trodden(x: float, z: float) -> float:
 	if x < -86.0 or x > -72.0 or z < 0.0 or z > 15.0:
 		return 0.0
 	var out := 0.0
-	for wp: Array in SitePlan.WATERING:
+	for wp: Array in _watering:
 		out = maxf(out, 1.0 - smoothstep(float(wp[1]) + 0.1, float(wp[1]) + 0.9, (wp[0] as Vector2).distance_to(Vector2(x, z))))
 	return out
 

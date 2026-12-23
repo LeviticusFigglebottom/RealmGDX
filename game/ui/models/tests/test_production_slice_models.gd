@@ -173,6 +173,21 @@ func _run() -> void:
 		"PS06 LawCrimeModel links witnessed deed -> bounty -> trial -> plea -> verdict",
 		"bounty_init=%d verdicts=%d" % [int(st_law.get("bounty_cp", 0)), hist_law.size()])
 
+	# The standing card says the garb he wears, so the ledger's "take it off" (on only with a garb) is there; planted: the
+	# card asked the disguise for a function it did not have, and said "Walking openly" to a masked man.
+	var bare := lc0.standing_card()
+	var r_on := lc0.equip_disguise("crown_watch")
+	var masked := lc0.standing_card()
+	var other := LawCrimeModel.new(vs, 1, ui_strings).standing_card()
+	var r_off := lc0.clear_disguise()
+	var after := lc0.standing_card()
+	_ok(String(bare.get("disguise_faction", "?")) == "" and bool(r_on.get("ok", false))
+		and String(masked.get("disguise_faction", "")) == "crown_watch" and "crown watch" in str(masked.get("lines", []))
+		and String(other.get("disguise_faction", "?")) == "" and bool(r_off.get("ok", false))
+		and String(after.get("disguise_faction", "?")) == "",
+		"PS06b LawCrimeModel says the garb he wears, in words, his slot's alone, and it comes off",
+		"on=%s lines=%s off=%s" % [str(r_on.get("ok")), str(masked.get("lines", [])), str(r_off.get("ok"))])
+
 	# ---------------------------------------------------------------- PS07: Campcraft, Gather (player.gather_yield=2.0), Elections & Format-3 Save Round-Trip
 	var r_camp := vs.submit_sim_command(0, &"camp_deploy", {"shelter": "canvas_ridge_tent", "fuel": "seasoned_oak", "ignition": "flint_and_steel"})
 	var r_gath := vs.submit_sim_command(0, &"gather_forage", {"biome": "temperate_meadow"})

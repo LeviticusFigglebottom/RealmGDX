@@ -220,6 +220,7 @@ var creator_enabled: bool = true
 ## VISION P2: the way this journey begins (data/config/experiences.json, JourneyExperiences): the opening's road,
 ## optionally the world preset and whose life to take over. Applied to the place once per choice (`_experience_applied`).
 var experience_id: String = JourneyExperiences.default_id()
+var _experience_rules: Dictionary = {}      # rule -> {before, set}: the realm rules the chosen way to begin has set
 var _experience_applied := ""
 ## "Rule a Realm": the realm chosen of the three this world offers (CrownPicker; docs/cloud/u/CROWNS.md), counted once
 ## per grown world (`_crowns_key`) and never per frame.
@@ -877,6 +878,8 @@ func select_preset(preset_id: String) -> Dictionary:
 	ensure_initialized()
 	var res := schema_config.apply_preset(preset_id)
 	if bool(res.get("ok", false)):
+		_experience_rules = {}          # a preset puts every rule back to its own
+		_sync_experience_rules()
 		_sync_preset_cards()
 		_update_preset_forecast_label()
 	return res
@@ -1056,6 +1059,7 @@ func select_experience(id: String) -> Dictionary:
 	if id == "":
 		experience_id = ""
 		_experience_applied = ""
+		_sync_experience_rules()
 		return {"ok": true, "error": "", "experience": {}}
 	var exp := JourneyExperiences.find(id)
 	if exp.is_empty():
@@ -1064,7 +1068,26 @@ func select_experience(id: String) -> Dictionary:
 	_experience_applied = ""
 	if String(exp.get("preset", "")) != "":
 		select_preset(String(exp["preset"]))
+	_sync_experience_rules()
 	return {"ok": true, "error": "", "experience": exp}
+
+
+## The realm rules a way to begin brings (experiences.json `rules`) are set while it is chosen and put back when it no
+## longer is. A rule the player changed stays as the player set it.
+func _sync_experience_rules() -> void:
+	for key: String in _experience_rules.keys():
+		var row: Dictionary = _experience_rules[key]
+		if is_equal_approx(float(schema_config.get_value(key)), float(row["set"])):
+			schema_config.set_knob(key, row["before"])
+	_experience_rules = {}
+	var mine := schema_config.get_user_overrides()
+	var rules: Dictionary = JourneyExperiences.find(experience_id).get("rules", {})
+	for key: String in rules:
+		if mine.has(key):
+			continue
+		var before: Variant = schema_config.get_value(key)
+		if bool(schema_config.set_knob(key, rules[key], true).get("ok", false)):
+			_experience_rules[key] = {"before": before, "set": rules[key]}
 
 ## Finalizes New Game -> Spawn Picker -> `Chronicle.player_join` and emits `start_world(session_config)`.
 func launch_new_world() -> Dictionary:
@@ -2785,7 +2808,7 @@ func _build_origin_page() -> void:
 ## VISION P2: "How you want to begin": one toggle per way to begin (data/config/experiences.json), its pitch under the
 ## row. Choosing one may set the world preset (A Land at War) and whose life you take over where you begin.
 func _build_experience_row() -> void:
-	var exps := JourneyExperiences.all()
+	var exps := JourneyExperiences.offered(JourneyPlaces.region_on())
 	if exps.is_empty():
 		return
 	_wizard_body.add_child(_label("How you want to begin", &"SectionLabel"))
