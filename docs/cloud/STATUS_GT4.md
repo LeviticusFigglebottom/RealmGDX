@@ -270,3 +270,4 @@ Everything else GT4 answered stands in the RES files and in the log below.
 - 2026-12-23 16:11 UTC: **for the look lane and the lead (compass branch, 1565df36): the opened map does not say where he stands, the label is missing since fddb96c1 took one `_render_inspector()` out of map_screen.gd; test_map_truth MT1, details in RES_1223_155108.** 9 of 18 green so far, one old red.
 - 2026-12-23 16:19 UTC: **155108_look-map-b final (1565df36): 16 of 18 green; one new red, the map without its line "where you stand" (map_screen.gd, one call).** 155843_fire3: both fire suites all green.
 - heartbeat 2026-12-23 16:21 UTC (running: 160438_weapons-siege test_siege_host,160438_weapons-siege test_siege_town,160438_weapons-siege test_z_first_hour; 14 waiting)
+- 2026-12-23 16:23 UTC: **for the lead and U: test_siege_town is green on batch 5, 052cf36a; the siege lines answer in the fight again and test_bout_and_guard stays green.**
