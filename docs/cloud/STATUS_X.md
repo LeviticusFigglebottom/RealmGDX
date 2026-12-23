@@ -2,9 +2,22 @@
 
 **2026-12-23 10:00 UTC: new session started** (fourth X session). It goes on from `cloud-x-rank` b102a0b00 and `cloud-x-silence` 835d08556; first a joined, tested branch of both.
 
+## Now (fourth session, since 10:00 UTC)
+
+| Part | Branch | State |
+| --- | --- | --- |
+| Rank felt in talk + a witness silenced, joined on `claude/one` 022f0390 | `claude/cloud-x-town` `5cc062f15` | merged, gates starting; READY for Z when green |
+| The same + Z's `cloud-z-next3` ae3aa30aa | `claude/cloud-x-base` `8b64d269a` | base of the parts below, not run yet |
+| A28 crouch, dark, the eye; G154 purses and one real lock (with WE's sight) | `claude/cloud-x-stealth` | in work |
+| A39 the bought house walked into (on CT's rooms, `cloud-ct-trade`) | `claude/cloud-x-house` | in work |
+| V85 a defeat below ground, G107 permadeath | `claude/cloud-x-defeat` | in work |
+| A100 curfew and the night; a sentence takes people from their posts | `claude/cloud-x-night` | in work |
+
+Next: V129 births and deaths in town, P33/P34 lines, P16 a house struck by a rival. **Emperor greeted as a stranger (lead, 1):** built on `cloud-x-rank`, being gated now.
+
 **2026-12-23 00:10 UTC: new session started** (third X session). Working the 19:10 ET order.
 
-## Now (third session)
+## Third session
 
 **READY for Z: `claude/cloud-x-life` `f2a844b9e`** (contains `claude/one` `ad69750d`). One branch with everything below. No `chronicle/` change, no knob.
 

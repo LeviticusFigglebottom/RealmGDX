@@ -5,3 +5,4 @@
 - heartbeat 2026-12-23 07:20 UTC. 1223_024748_lead-one: 0 green, 0 red, 210 to go; 1223_070900_z-next3: 18 green, 1 red, 422 to go
 - heartbeat 2026-12-23 07:34 UTC. 1223_024748_lead-one: 0 green, 0 red, 210 to go; 1223_070900_z-next3: 52 green, 2 red, 387 to go
 - 2026-12-23 09:58 UTC: GT7 session started; building the Linux toolchain next.
+- 2026-12-23 10:01 UTC: GT7 carries on from the session that stopped at 07:34. Order: 1223_072905_one-batch1 (pc-one-batch1 5bd352fbf, taken now), then the 388 rows left of 1223_070900_z-next3 on ae3aa30aa (war, siege and crown rows first), then the 210 rows of 1223_024748_lead-one on claude/one 022f0390. A new small request passes them.

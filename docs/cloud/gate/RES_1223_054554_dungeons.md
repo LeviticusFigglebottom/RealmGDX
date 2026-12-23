@@ -107,3 +107,13 @@ levels 45, walks 51, longest graph 1577 ms, longest change of width 2.58 ms
 SUMMARY: 8 passed, 0 failed
 ```
 
+---
+
+## Carried on by the new GT6 session, 2026-12-23 10:00 UTC
+- branch: claude/prod-wide-bodies @ c9b28ceb; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
+- **0 pass, 0 red, 8 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+
+| suite | commit | verdict | s | peak GB | SCRIPT ERROR |
+|---|---|---|---|---|---|
+
+

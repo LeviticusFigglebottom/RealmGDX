@@ -170,7 +170,18 @@ written by hand in `data/themes/fantasy/dungeons/handmade/<id>.json`. Branch `cl
 - Relic and boss: the Cantor's Bell (its note holds the drowned still for a breath); the hag in the choir stalls, who takes the voices you left.
 
 ## Now
-**2026-12-23 10:05 UTC: new session started.** Goes on from `claude/cloud-db-play` @ `152742ced` (candidate), `-barrow` @ `4130e50c6`, `-history` @ `a0f584483`; shas match the repository.
+**2026-12-23 10:15 UTC: new session started.** Goes on from `claude/cloud-db-play` @ `152742ced`, `-barrow` @ `4130e50c6`, `-history` @ `a0f584483`; shas match the repository.
+Merged locally into `cloud-db-play` (`3b64c044e`, pushed when it compiles): barrow (V66), history (P24, P42, P41), `prod-looker` `c99b5ec2d`, `claude/one` `022f03905`. **No gate has run on the merge yet.**
+
+| Part | Branch | Takes | State |
+|---|---|---|---|
+| size | `claude/cloud-db-size` | dungeons 06:40 points 1 and 2: holds of 9 to 12 rooms with a key loop, two riddles, one with its clue in another room (mine hold first); delves the same way | in work |
+| posts | `claude/cloud-db-posts` | dungeons 06:40 points 3 to 5 and the den's decision: side room with a price, held posts, a fire that brings the next watch | in work |
+| barrow | `claude/cloud-db-barrow2` | the king beside `BarrowEnd` after the merge; A55; V55 | in work |
+| bodies | `claude/cloud-db-bodies` | QA's crypt hang, hive, two names; reach a blow and halls of 4 m; `show_phase`; P43 | in work |
+| gates | `claude/cloud-db-play` | the merged candidate | toolchain building |
+
+**To dungeons (PC):** please run the looker over `-size` and `-posts` once this table says measured; not before. Your torch, watch by the hour and ladders are not touched here.
 
 **Updated 2026-12-23 06:34 UTC. Candidate: `claude/cloud-db-play` @ `bfa81dedf` = all of DB's work merged with `claude/one` @ `ad69750d3`. Gates
 running, not READY yet.** Please join from this head and not from `e95ed115d`: the six conflicts with `claude/one` are settled in it.
