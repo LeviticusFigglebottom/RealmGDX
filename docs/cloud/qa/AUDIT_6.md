@@ -1,11 +1,11 @@
 # QA audit 6 (2026-12-23, from 16:00 UTC): the next playtest before the owner gets it
 
-**Tree:** `claude/pc-playtest3` b39e1a4d5, seed 1 (the seed New Journey offers), A Guided Beginning unless said. Drivers and the red test: `claude/cloud-qa-pl3`, `game/tests/qa/pt6/`. About 20 runs by keys; no script error in any of them. Three runs were killed for lack of memory and played again.
+**Tree:** `claude/pc-playtest3` b39e1a4d5, seed 1 (the seed New Journey offers), A Guided Beginning unless said. Drivers and the red test: `claude/cloud-qa-pl3` dc322f312, `game/tests/qa/pt6/`. About 20 runs by keys; no script error in any of them. Three runs were killed for lack of memory and played again.
 **Pictures:** `look6/`, software renderer, **NOT GPU-verified**: shapes, stance, places and words only; never colour or light (the red and blue grass is this renderer's).
-**First page.** Still being played: the map, the drawn stance after the first blow, the guard, the first day after the yard.
+**First and second page.** From section 2 on, what follows the yard was played on the newer tip 85539dd18. Still being looked at: the map.
 
 ## Verdict
-**Nothing met so far stops this build. The owner's first complaint of this morning is answered: he now stands like a man, and the compass knows where he is going.** What is left is no longer the first minute but the first morning: the goal sends the newcomer to shut stalls for the better part of an hour.
+**Nothing met so far stops this build. The owner's first complaint of this morning is answered: he now stands like a man, and the compass knows where he is going.** What is left is no longer the first minute but the first morning: the goal sends the newcomer to shut stalls for the better part of an hour, and **after Ser Aldric's last lesson he goes to three outlaws, and into the barrow, with bare hands.**
 
 ## 1. The owner's five points, as he would meet them
 | Point | Now | What I saw |
@@ -14,7 +14,7 @@
 | The map | *being looked at* | |
 | Standing | **yes, B+** | Weight on one leg, arms hanging, sword at the hip, shield on the back by its strap (`look6/at_ease.jpg`) |
 | What hangs on the body | **yes, B+** | Both lie against the body from all four sides; also at a walk and at a run (`moving_and_drawn.jpg`) |
-| The shield down until he raises it | **yes, as far as seen** | Arms away at peace in every picture, nothing in his view in first person (`through_his_eyes.jpg`). After a blow he stands with the shield up beside him; how long is being measured |
+| The shield down until he raises it | **yes, B+** | Arms away at peace in every picture, nothing in his view in first person (`through_his_eyes.jpg`). Measured with no foe near: after one blow, or a guard let go, he stands ready with the shield at shoulder height for 6 to 7 s and has everything put away after 8 to 9 s; the guard itself was never up without the button. Beside Ser Aldric, after a spar, at once (`drawn_and_guard.jpg`). If the owner still finds it long, the 6 s are what to shorten |
 
 ## 2. The first day, by who does only what the goal says and goes only where the compass points
 Three plays, the same faults each time.
@@ -25,7 +25,10 @@ Three plays, the same faults each time.
 | **16:15 to 18:00** | The goal is "Rest the night", and **nothing on the screen says that beds are let from dusk**. Only Marta says so, and only if he asks her. The card says "Ask Marta for the room": he asks and is refused. An hour and three quarters to fill | **2** |
 | **07:00 to 07:55** | Marta wakes him: "Buy at the market". The banner stands over **a shuttered stall** ("Its keeper opens it at half past seven"), then over **one without a keeper** ("come back when someone stands behind the counter"), three to five times. He has his grain at 07:55, 07:55 and 08:03 | **1** |
 | 08:00 to 08:50 | Aldric's yard. Guard and parry are good lessons, his words are the best of the day. **The heavy blow is taught as "(Mouse 5)"**, a button most mice do not have. Holding the left button does it too, and nobody says so | **3** |
-| the same | For the four lessons on the straw men the banner and the card's hint still say "Go to Ser Aldric and **spar with him** (E)" | 4 |
+| **09:03** | **The last lesson is the staff. Aldric takes his staff back, and the pupil stands there with bare hands,** his own sword in the pack, no word said; the HUD's corner says "Bare hands". The next goal is three outlaws. My player, who does what the goal says, fought them **with his fists**: 84 s, 36 blows, 100 to 33 health | **1a** |
+| 09:03 to 11:37 | The crag, Maud, Bramble (she is his for the asking, the crag being clear), the barrow's mouth: each found by the banner alone, no step stuck. **The whole guided road, title to barrow, by goal and compass: yes, B** | good |
+| 11:37 | He arrives at the barrow with 33 health, the same as an hour before, and nothing on the way says so or sends him to the healer or his bread. As he goes in, **three notices at once,** one of them sixty words long | 5 |
+| 08:00 to 09:00 | For the four lessons on the straw men the banner and the card's hint still say "Go to Ser Aldric and **spar with him** (E)" | 4 |
 
 ## 3. Everybody he stops before
 **Yes: 20 of 20 people answered** (three walks; most of them before Marta's welcome), nearly all within a tenth of a second and in words of their own. The cure of this morning holds. It is quiet too: in the first 80 minutes one or two notices. (V198 only half looked at: on one walk the forge and "Ask Bram Ironheel to join you" came up a minute apart, because he had stopped before Bram.)
@@ -58,8 +61,10 @@ Three days in The Open World and two in "A Land at War": he tries every word the
 
 ## The most useful things to do, in this order
 1. **The banner goes to a stall that is kept, and to the board until one is.** `quest_goal.gd` `_stall` takes the nearest stall and never asks whether anybody stands behind it. **Red test:** `test_q6_morning_errand.gd` (QE1, QE2). (PC interface, MQ)
+   **1a. His own sword back in his hand when the lent arms go.** `valley_gear.gd` `return_loans` only removes them. **Red test:** `test_q6_lent_arms.gd` (QL2; QL1 and QL3 are the controls). (MQ, weapons)
 2. **"Rest the night" says from when.** One half sentence on the card: "She lets her rooms from dusk"; the goal line may say "Pass the time till dusk". (MQ, Z)
 3. **The heavy blow taught by the button he has:** "hold the left button". (SK, T: whatever `{heavy_attack}` prints when it is a side button)
 4. **Banner and hint to the straw men** while the lesson is on the straw men. (MQ, PC interface)
 5. **"A Land at War" names its war.** Take U's cure before the owner tries that card. (U, Z)
-6. **One old teacher, the same indoors and out,** and courting only after a second meeting. (X)
+6. **A hurt man is told to mend before the barrow,** and the goodbye of the guided road comes as one card, not as three notices. (MQ)
+7. **One old teacher, the same indoors and out,** and courting only after a second meeting. (X)
