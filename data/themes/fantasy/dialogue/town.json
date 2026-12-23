@@ -480,7 +480,7 @@
       {"t": "Hungry folk heal slowly. I've scratches that are three weeks old.", "w": 3, "when": ["speaker.job == matron"]},
       {"t": "We put two men on the granary. They're hungry as well, mind.", "w": 3, "when": ["speaker.role == role.guard"]},
       {"t": "I've grain. I've also got eyes, I know how they look at me.", "w": 3, "when": ["speaker.job == broker"]},
-      {"t": "My stomach made a noise in lessons, and then everybody's did.", "w": 3, "when": ["speaker.age_band == child"]}
+      {"t": "My stomach made a noise in lessons, and then everybody's did.", "w": 12, "when": ["speaker.age_band == child"]}
     ],
   "town.hunger.easing": [
    "There's a bit more on the table this week.",
@@ -775,7 +775,7 @@
       {"t": "I read them the names when a list comes. I read slowly, so they can stop me.", "w": 3, "when": ["speaker.role in [role.priest, role.official]"]},
       {"t": "They water their horses here and pay in promises. I've a drawer of promises.", "w": 3, "when": ["speaker.job == innkeeper"]},
       {"t": "I've lost three drivers to the levy and the road's lost what sense it had.", "w": 3, "when": ["speaker.job == caravaner"]},
-      {"t": "We play at it, but nobody wants to be them.", "w": 3, "when": ["speaker.age_band == child"]}
+      {"t": "We play at it, but nobody wants to be them.", "w": 12, "when": ["speaker.age_band == child"]}
     ],
   "town.war.easing": [
    "They say it's peace now. We'll see how long it lasts.",
@@ -1074,7 +1074,22 @@
       {"t": "I've run out of columns. I've had to rule the grain in on the back of the goose toll.", "w": 3, "when": ["speaker.job == clerk"]},
       {"t": "Full bellies sleep early. It's been a kind month for the night watch.", "w": 3, "when": ["speaker.role == role.guard"]},
       {"t": "White flour, two days in the week. You should see their faces.", "w": 3, "when": ["speaker.job == baker"]},
-      {"t": "I've had honey cake four times. I was sick once, but it was worth it.", "w": 3, "when": ["speaker.age_band == child"]}
+      {"t": "I've had honey cake four times. I was sick once, but it was worth it.", "w": 12, "when": ["speaker.age_band == child"]},
+      {"t": "I went to borrow a cup of flour and came home with a sack.", "tags": ["warm"]},
+      {"t": "They've had to prop the barn door. It's what's behind it, pushing.", "tags": ["whimsy"]},
+      {"t": "My belt's on a new hole, and it isn't the hole I'm used to.", "tags": ["folksy"]},
+      {"t": "You can hear it in the square. People take longer over good morning.", "tags": ["calm"]},
+      {"t": "There's talk of a new bell, new benches, a new bridge. It's what we do with money, we talk.", "tags": ["sly"]},
+      {"t": "We've paid off the healer, the roof and my brother. I hardly know who we are.", "tags": ["honest"]},
+      {"t": "Three carts went out this morning, and nobody ran after them counting.", "tags": ["folksy"]},
+      {"t": "Last year I'd have eaten the peelings. This year the pig's getting fussy.", "tags": ["whimsy"]},
+      {"t": "Children have stopped asking if there's more. There's just more.", "tags": ["warm"]},
+      {"t": "They gave the poor box a proper lock. There's something in it now.", "tags": ["gossip"]},
+      {"t": "A year like this, you forgive people. I've done four so far.", "tags": ["whimsy"]},
+      {"t": "Everybody has a cousin visiting. It's remarkable how they smell a full pantry.", "tags": ["sly"]},
+      {"t": "There's jam on both sides now, if you want.", "w": 12, "when": ["speaker.age_band == child"]},
+      {"t": "We're allowed to finish the dish. All of it. With bread.", "w": 12, "when": ["speaker.age_band == child"]},
+      {"t": "I got new shoes, and they were nobody's before.", "w": 12, "when": ["speaker.age_band == child"]}
     ],
   "town.plenty.easing": [
    "The good times won't last forever, you know.",
@@ -1176,29 +1191,13 @@
       {"t": "I walked the whole wall last night and met a cat.", "w": 3, "when": ["speaker.role == role.guard"]},
       {"t": "The beans are in and the fences are up. Now we wait, which is most of farming.", "w": 3, "when": ["speaker.role == role.farmer", "place.season in [spring, summer]"]},
       {"t": "Everybody's eating, so everybody's cheerful. I hear the whole town at my hatch.", "w": 3, "when": ["speaker.job == baker"]},
-      {"t": "Nothing's happened since the cow got in the well house. That was good, though.", "w": 3, "when": ["speaker.age_band == child"]}
+      {"t": "Nothing's happened since the cow got in the well house. That was good, though.", "w": 12, "when": ["speaker.age_band == child"]},
+      {"t": "I'm bored. Are you bored? There's a well, if you want to look down it.", "w": 12, "when": ["speaker.age_band == child"]}
     ],
   "town.price.siege": [
-   {
-    "t": "Nothing's getting in past the camp outside. What I have is all there is, and it's dear.",
-    "tags": [
-     "honest"
-    ]
-   },
-   {
-    "t": "Siege prices, friend. Take it or leave it.",
-    "tags": [
-     "greedy",
-     "curt"
-    ]
-   },
-   {
-    "t": "I hate to charge this much. I've got to eat too.",
-    "tags": [
-     "humble",
-     "warm"
-    ]
-   },
+   {"t": "Nothing's getting in past the camp outside. What I have is all there is, and it's dear.", "tags": ["honest"], "when": ["speaker.role in [role.merchant, role.artisan, role.farmer, role.laborer]"]},
+   {"t": "Siege prices, friend. Take it or leave it.", "tags": ["greedy", "curt"], "when": ["speaker.role in [role.merchant, role.artisan, role.farmer, role.laborer]"]},
+   {"t": "I hate to charge this much. I've got to eat too.", "tags": ["humble", "warm"], "when": ["speaker.role in [role.merchant, role.artisan, role.farmer, role.laborer]"]},
    {
     "t": "Anything you want, it costs double. Anything you need, triple.",
     "tags": [
@@ -1219,12 +1218,7 @@
      "greedy"
     ]
    },
-   {
-    "t": "I'll sell you what I can, but I've got to keep some for the little ones.",
-    "tags": [
-     "warm"
-    ]
-   },
+   {"t": "I'll sell you what I can, but I've got to keep some for the little ones.", "tags": ["warm"], "when": ["speaker.role in [role.merchant, role.artisan, role.farmer, role.laborer]"]},
    {
     "t": "Food first, then everything else. And food's dear.",
     "tags": [
@@ -1246,16 +1240,16 @@
      "honest"
     ]
    },
-   {
-    "t": "Bread costs more. I don't like charging it.",
-    "tags": [
-     "warm"
-    ]
-   },
-      {"t": "I sell by the half-measure now, so there's some for the next one.", "tags": ["warm"]},
+   {"t": "Bread costs more. I don't like charging it.", "tags": ["warm"], "when": ["speaker.role in [role.merchant, role.artisan, role.farmer, role.laborer]"]},
+      {"t": "I sell by the half-measure now, so there's some for the next one.", "w": 1, "when": ["speaker.role in [role.merchant, role.artisan, role.farmer, role.laborer]"], "tags": ["warm"]},
       {"t": "Everything you can eat is dear, and everything you can't is on the floor marked down.", "tags": ["folksy"]},
-      {"t": "I had an offer for the lot from down the road. I said no. I'd like that remembered.", "tags": ["honest"]},
-      {"t": "Ask me the price of cloth. Please. Nobody asks me about cloth.", "tags": ["whimsy"]}
+      {"t": "I had an offer for the lot from down the road. I said no. I'd like that remembered.", "w": 1, "when": ["speaker.role in [role.merchant, role.artisan, role.farmer, role.laborer]"], "tags": ["honest"]},
+      {"t": "Ask me the price of cloth. Please. Nobody asks me about cloth.", "w": 1, "when": ["speaker.role in [role.merchant, role.artisan, role.farmer, role.laborer]"], "tags": ["whimsy"]},
+      {"t": "You'll want bread first, and after that you'll not want for choosing.", "tags": ["gloomy"]},
+      {"t": "A loaf's gone up by the thickness of the crust.", "tags": ["folksy"]},
+      {"t": "We're buying it the same as you are, at the same price, with the same face.", "w": 3, "when": ["speaker.role in [role.guard, role.priest, role.noble, role.official]"]},
+      {"t": "I used to give the heel away. Now there's a price for the heel.", "w": 1, "when": ["speaker.role in [role.merchant, role.artisan, role.farmer, role.laborer]"], "tags": ["honest"]},
+      {"t": "It's dear, and there's a queue, and it's dear at the end of the queue.", "tags": ["whimsy"]}
     ],
   "town.price.war": [
    "Iron and leather cost twice what they did, with the war on.",
@@ -1277,8 +1271,8 @@
      "honest"
     ]
    },
-      {"t": "They pay in paper now, and I give change in sighs.", "tags": ["whimsy"]},
-      {"t": "Leather's gone to saddles, iron's gone to points. I've got pots. Would you like a pot?", "tags": ["folksy"]}
+      {"t": "They pay in paper now, and I give change in sighs.", "w": 1, "when": ["speaker.role in [role.merchant, role.artisan, role.farmer, role.laborer]"], "tags": ["whimsy"]},
+      {"t": "Leather's gone to saddles, iron's gone to points. I've got pots. Would you like a pot?", "w": 1, "when": ["speaker.role in [role.merchant, role.artisan, role.farmer, role.laborer]"], "tags": ["folksy"]}
     ],
   "town.price.fire": [
    "Timber's dear since the fire. Everyone needs it at once.",
@@ -1345,37 +1339,25 @@
   ],
   "town.price.want": [
    "Prices are low, but nobody's got money anyway.",
-   {
-    "t": "I'll do you a deal. I need the custom.",
-    "tags": [
-     "humble"
-    ]
-   },
+   {"t": "I'll do you a deal. I need the custom.", "tags": ["humble"], "when": ["speaker.role in [role.merchant, role.artisan, role.farmer, role.laborer]"]},
    {
     "t": "Cheap as it gets, and still no one buys.",
     "tags": [
      "weary"
     ]
    },
-   {
-    "t": "Name a price. I'll probably take it.",
-    "tags": [
-     "humble"
-    ]
-   },
-      {"t": "I've marked it down as far as the wood.", "tags": ["whimsy"]},
-      {"t": "Offer me something. I'm past being insulted.", "tags": ["weary"]},
-      {"t": "If you've coin, you're the first today.", "tags": ["honest"]}
+   {"t": "Name a price. I'll probably take it.", "tags": ["humble"], "when": ["speaker.role in [role.merchant, role.artisan, role.farmer, role.laborer]"]},
+      {"t": "I've marked it down as far as the wood.", "w": 1, "when": ["speaker.role in [role.merchant, role.artisan, role.farmer, role.laborer]"], "tags": ["whimsy"]},
+      {"t": "Offer me something. I'm past being insulted.", "w": 1, "when": ["speaker.role in [role.merchant, role.artisan, role.farmer, role.laborer]"], "tags": ["weary"]},
+      {"t": "If you've coin, you're the first today.", "w": 1, "when": ["speaker.role in [role.merchant, role.artisan, role.farmer, role.laborer]"], "tags": ["honest"]},
+      {"t": "Nobody's asked me a price all morning. You've made me feel quite important.", "w": 1, "when": ["speaker.role in [role.merchant, role.artisan, role.farmer, role.laborer]"], "tags": ["whimsy"]},
+      {"t": "Cheap. I'd be happier if it were dear and somebody was buying.", "tags": ["honest"]},
+      {"t": "I'll take eggs, I'll take firewood, I'll take a promise if I know your mother.", "w": 1, "when": ["speaker.role in [role.merchant, role.artisan, role.farmer, role.laborer]"], "tags": ["folksy"]},
+      {"t": "You could have the pick of the square for what's in that purse.", "tags": ["calm"]}
     ],
   "town.price.plenty": [
    "Plenty of everything, and cheap too. Good time to buy.",
-   {
-    "t": "Everyone's spending. Business is good!",
-    "tags": [
-     "warm",
-     "chatty"
-    ]
-   },
+   {"t": "Everyone's spending. Business is good!", "tags": ["warm", "chatty"], "when": ["speaker.role in [role.merchant, role.artisan, role.farmer, role.laborer]"]},
    {
     "t": "Good time to buy. Prices won't stay this low.",
     "tags": [
@@ -1389,21 +1371,25 @@
     ]
    },
       {"t": "It's cheap because there's a lot of it, and that's the whole secret of trade.", "tags": ["honest"]},
-      {"t": "Take two. I'd only have to carry it back in.", "tags": ["whimsy"]},
-      {"t": "I've put the prices down twice, and I've still to shut the lid with my knee.", "tags": ["folksy"]},
-      {"t": "It's a buyer's month. I smile, and I think about winter.", "tags": ["sly"]},
-      {"t": "Stock up. Nobody ever does, and every winter they tell me I should have said.", "tags": ["warm"]},
-      {"t": "You're getting it for what I gave. I need the shelf.", "tags": ["honest"]},
-      {"t": "If you wait, it'll go lower. If everybody waits, I'll go under.", "tags": ["calm"]}
+      {"t": "Take two. I'd only have to carry it back in.", "w": 1, "when": ["speaker.role in [role.merchant, role.artisan, role.farmer, role.laborer]"], "tags": ["whimsy"]},
+      {"t": "I've put the prices down twice, and I've still to shut the lid with my knee.", "w": 1, "when": ["speaker.role in [role.merchant, role.artisan, role.farmer, role.laborer]"], "tags": ["folksy"]},
+      {"t": "It's a buyer's month. I smile, and I think about winter.", "w": 1, "when": ["speaker.role in [role.merchant, role.artisan, role.farmer, role.laborer]"], "tags": ["sly"]},
+      {"t": "Stock up. Nobody ever does, and every winter they tell me I should have said.", "w": 1, "when": ["speaker.role in [role.merchant, role.artisan, role.farmer, role.laborer]"], "tags": ["warm"]},
+      {"t": "You're getting it for what I gave. I need the shelf.", "w": 1, "when": ["speaker.role in [role.merchant, role.artisan, role.farmer, role.laborer]"], "tags": ["honest"]},
+      {"t": "If you wait, it'll go lower. If everybody waits, I'll go under.", "w": 1, "when": ["speaker.role in [role.merchant, role.artisan, role.farmer, role.laborer]"], "tags": ["calm"]},
+      {"t": "I bought some myself, from me. That's how low it is.", "w": 1, "when": ["speaker.role in [role.merchant, role.artisan, role.farmer, role.laborer]"], "tags": ["whimsy"]},
+      {"t": "Whatever you're after, there's more of it behind.", "w": 1, "when": ["speaker.role in [role.merchant, role.artisan, role.farmer, role.laborer]"], "tags": ["merry"]},
+      {"t": "Low, and sinking. It's good for you, so I'll be glad for you.", "tags": ["gloomy"]},
+      {"t": "You could fill a cart for what a sack cost my father.", "tags": ["folksy"]},
+      {"t": "Everything that grows is cheap. Everything that's made still has to be made.", "tags": ["calm"]},
+      {"t": "Pick through it, nobody minds. There's no hurry on any of it.", "tags": ["warm"]},
+      {"t": "Don't haggle, there's nothing left to take off.", "w": 1, "when": ["speaker.role in [role.merchant, role.artisan, role.farmer, role.laborer]"], "tags": ["curt"]},
+      {"t": "I don't sell the stuff, I only eat it, and it's never been cheaper to do.", "w": 3, "when": ["speaker.role in [role.guard, role.priest, role.noble, role.official]"], "tags": ["content"]},
+      {"t": "Mam sent me for one and they gave me two.", "w": 12, "when": ["speaker.age_band == child"]}
     ],
   "town.price.quiet": [
    "Prices are fair. Same as always.",
-   {
-    "t": "Steady trade. No complaints.",
-    "tags": [
-     "content"
-    ]
-   },
+   {"t": "Steady trade. No complaints.", "tags": ["content"], "when": ["speaker.role in [role.merchant, role.artisan, role.farmer, role.laborer]"]},
    {
     "t": "Fair price for fair goods.",
     "tags": [
@@ -1416,10 +1402,15 @@
      "calm"
     ]
    },
-      {"t": "Fair weight and a fair price. I've an aunt who'd hear of it otherwise.", "tags": ["honest"]},
+      {"t": "Fair weight and a fair price. I've an aunt who'd hear of it otherwise.", "w": 1, "when": ["speaker.role in [role.merchant, role.artisan, role.farmer, role.laborer]"], "tags": ["honest"]},
       {"t": "Nothing's moved since last market day, and that includes me.", "tags": ["whimsy"]},
       {"t": "You'll pay here what my neighbour pays.", "tags": ["curt"]},
-      {"t": "Same as last week. If it were different you'd have heard me.", "tags": ["folksy"]}
+      {"t": "Same as last week. If it were different you'd have heard me.", "tags": ["folksy"]},
+      {"t": "What you see is what it costs.", "tags": ["curt"]},
+      {"t": "It's gone neither up nor down, and nobody's written a song about it.", "tags": ["whimsy"]},
+      {"t": "I paid the same for my supper as I did last month.", "tags": ["content"]},
+      {"t": "Honest prices. If you find a dear stall, it's the one with the nice awning.", "tags": ["sly"]},
+      {"t": "Bread's bread and salt's salt. Nobody's been clever with either lately.", "tags": ["calm"]}
     ],
   "town.notice.siege.coming": [
    "By order of {town.ruler}: every household is to store food and water. The gates will close at the first sign of {town.enemy}.",

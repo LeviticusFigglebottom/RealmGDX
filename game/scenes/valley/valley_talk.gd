@@ -64,6 +64,7 @@ func _service() -> Object:
 	var sky := WEATHER_WORDS.get(_weather_state(), _weather_state()) as String
 	d.dialogue.overrides["weather"] = sky          # what they say of the weather is about this sky
 	d.barks.overrides["weather"] = sky
+	d.dialogue.overrides["building_role"] = "street"      # out of doors: only those who trade are asked how trade is
 	return d.dialogue
 
 
@@ -426,10 +427,11 @@ func _hook_lines(resp: Dictionary, npc: int, n: Dictionary) -> void:
 		if t.strip_edges() != "":
 			lines.append({"who": npc, "text": t, "kind": "hook"})
 	var where := String(n.get("settlement_name", ""))
-	var clock := String(n.get("clock", ""))
-	var work := "It's on the board as \"%s\"%s." % [String(n.title), (" in " + where) if where != "" and not bool(n.get("local", false)) else ""]
-	if clock != "":
-		work += " " + clock.substr(0, 1).to_upper() + clock.substr(1) + ("" if clock.ends_with(".") else ".")
+	var days := int(n.get("days_remaining", 0))
+	var cb: Dictionary = Ctx.build(_store(), npc, pid, svc.call(&"memory", pid), svc.call(&"overrides_for", pid))
+	cb["board"] = {"title": String(n.title), "where": (" in " + where) if where != "" and not bool(n.get("local", false)) else "",
+		"left": "" if String(n.get("clock", "")) == "" else ("less than a day left" if days <= 0 else ("a day left" if days == 1 else VoiceWords.count(days, "day") + " left"))}
+	var work := String(svc.get(&"grammar").call(&"realise", "request.board", cb, svc.call(&"_seed", npc, "board", 0), {"transforms": false, "memory": svc.call(&"memory", pid)}))
 	lines.append({"who": npc, "text": work, "kind": "request"})
 	resp["lines"] = lines
 

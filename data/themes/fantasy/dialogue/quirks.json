@@ -40,7 +40,12 @@
     "quirk.secret_any": ["*looks over a shoulder*", "...what was I saying? Nothing. I wasn't saying anything."],
     "quirk.collector": ["*pockets something shiny*", "Ooh - is that one of {quirk.arg}? May I see?", "*pats a bulging pouch of {quirk.arg}*"],
     "quirk.vanity": ["*adjusts their hair*", "*checks their reflection in a puddle*", "...do I look well today? I look well today.", "*preens*"],
-    "quirk.curious": ["Where are you from? What's that on your belt? Why are you here?", "*peers at your gear*", "Ooh, what's that? What does it do?"],
+    "quirk.curious": ["Where are you from? What's that on your belt? Why are you here?", "*peers at your gear*", "Ooh, what's that? What does it do?",
+      {"t": "That's a new knot. Who taught you that one?", "tags": ["merry"]},
+      {"t": "What did you pay for those boots? You needn't say. What did you pay?", "tags": ["whimsy"]},
+      {"t": "Is it true what they say about the next town? What do they say?", "tags": ["gossip"]},
+      {"t": "You came by the wood, didn't you? There's a burr on you.", "tags": ["sly"]}
+    ],
     "quirk.phobia_place": ["...as long as we're nowhere near {quirk.arg}.", "*shudders* Don't say {quirk.arg} to me."],
     "quirk.oath": ["...and I swore {quirk.arg}, so there it is.", "*touches a cord on their wrist - the oath*"],
     "quirk.appetite": ["*munches on {quirk.arg}*", "...could do with some {quirk.arg}.", "*sniffs* Is someone cooking {quirk.arg}?"],

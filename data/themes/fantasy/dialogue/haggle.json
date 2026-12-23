@@ -4,6 +4,28 @@
   "area": "haggle",
   "doc": "Haggling lines (attitudes.json haggle model) and price talk (topics.json prices). Price talk always tries to name a cause from the Event log, so the economy explains itself.",
   "symbols": {
+    "prices.figures": [
+      {"t": "That's {price.now_said} now, against {price.base_said} in a fair season.", "tags": ["calm"]},
+      {"t": "You'll pay {price.now_said} now. In an ordinary year it's {price.base_said}.", "tags": ["honest"]},
+      {"t": "I paid for some this morning. It's {price.now_said} now, and I've known it at {price.base_said}.", "tags": ["folksy"]},
+      {"t": "It's {price.now_said} now. I keep wanting to say {price.base_said}, out of habit.", "tags": ["whimsy"]},
+      {"t": "They ask {price.now_said} now, where they used to ask {price.base_said}.", "tags": ["curt"]},
+      {"t": "Call it {price.now_said} now. {price.base_said|cap} would be the proper price.", "tags": ["formal"]},
+      {"t": "The slate says {price.now_said} now. You can still see {price.base_said} rubbed out underneath.", "tags": ["whimsy"]},
+      {"t": "{price.now_said|cap} now, and {price.base_said} when the world's as it should be.", "tags": ["gloomy"]},
+      {"t": "I've {price.now_said} now down in the book, and {price.base_said} on the page before.", "w": 3, "when": ["speaker.job in [clerk, innkeeper]"]},
+      {"t": "My price is {price.now_said} now. My father's price was {price.base_said}, and he's still telling me.", "w": 3, "when": ["speaker.role == role.merchant"]},
+      {"t": "Ask on the square and it's {price.now_said} now. It ought to be {price.base_said}.", "tags": ["honest"]},
+      {"t": "I'd have said {price.base_said}, and it's {price.now_said} now. Shows what I know.", "tags": ["humble"]},
+      {"t": "It's cut on the tally at {price.now_said} now, and there's an old {price.base_said} beside it, scratched through.", "tags": ["folksy"]},
+      {"t": "What was {price.base_said} is {price.now_said} now. I've stopped being surprised.", "tags": ["weary"]},
+      {"t": "{price.now_said|cap} now. Remember {price.base_said}, though, for when they try it on.", "tags": ["sly"]},
+      {"t": "They're calling {price.now_said} now across the square, and {price.base_said} is what I grew up with.", "tags": ["folksy"]},
+      {"t": "We settle at {price.now_said} now, and nobody shakes on {price.base_said} any more.", "tags": ["calm"]},
+      {"t": "Mam says it's {price.now_said} now and it should be {price.base_said}. I only carry it.", "w": 12, "when": ["speaker.age_band == child"]},
+      {"t": "They give me {price.now_said} now. I'd sown it counting on {price.base_said}.", "w": 3, "when": ["speaker.role == role.farmer"]},
+      {"t": "At the gate they tell me {price.now_said} now. {price.base_said|cap}, it was, when I took this post.", "w": 3, "when": ["speaker.role == role.guard"]}
+    ],
     "haggle.open": [
       {"t": "Looking to buy? Everything's for sale. Except the cat.", "tags": ["whimsy", "merry"]},
       {"t": "Coin first, questions after.", "tags": ["curt", "greedy"]},
@@ -85,7 +107,12 @@
       {"t": "We've been going without {price.good|noun}. You find you can. #prices.cause#", "tags": ["humble"]},
       {"t": "I sell {price.good|noun} by the pinch and I hate doing it. #prices.cause#", "w": 3, "when": ["speaker.role == role.merchant"]},
       {"t": "If you've any {price.good|noun} in that pack, you've friends here. #prices.cause#", "tags": ["merry"]},
-      {"t": "Leave {price.good|noun} until the next carts are in. #prices.cause#", "tags": ["honest"]}
+      {"t": "Leave {price.good|noun} until the next carts are in. #prices.cause#", "tags": ["honest"]},
+      {"t": "{price.good|noun.cap}'s gone up. We've gone back to doing without.", "tags": ["folksy"]},
+      {"t": "I hid the {price.good|noun} from my own children. I'm not proud of it.", "when": ["speaker.age_band != child"], "tags": ["honest"]},
+      {"t": "They've got a boy standing by the {price.good|noun} with a stick. That's how dear it is.", "tags": ["whimsy"]},
+      {"t": "Buy half the {price.good|noun} you came for, and make it look like more.", "tags": ["calm"]},
+      {"t": "{price.good|noun.cap}, at that price! I put it back and I said sorry to it.", "tags": ["whimsy"]}
     ],
     "prices.down": [
       "{price.good|noun.cap}'s cheap this week. Buy while you can. #prices.cause#", {"t": "You can't give {price.good|noun} away at the moment. Ruined, I am. #prices.cause#", "tags": ["gloomy", "greedy"]},
@@ -98,7 +125,11 @@
       {"t": "A copper goes a long way in {price.good|noun}, at the moment. #prices.cause#", "tags": ["content"]},
       {"t": "There's {price.good|noun} at every stall, and every stall's a little cheaper than the last. #prices.cause#", "tags": ["honest"]},
       {"t": "I grew my share of that {price.good|noun}. You might look sorry when you buy it. #prices.cause#", "w": 3, "when": ["speaker.role == role.farmer"]},
-      {"t": "You'll not see {price.good|noun} lower. I said that last week as well. #prices.cause#", "tags": ["whimsy"]}
+      {"t": "You'll not see {price.good|noun} lower. I said that last week as well. #prices.cause#", "tags": ["whimsy"]},
+      {"t": "Even I can afford {price.good|noun} this week.", "tags": ["humble"]},
+      {"t": "They're throwing in {price.good|noun} when you buy something else.", "tags": ["gossip"]},
+      {"t": "It's a poor time to own {price.good|noun} and a fine time to want some.", "tags": ["calm"]},
+      {"t": "I've {price.good|noun} at home I paid twice that for. I try not to look at it.", "tags": ["gloomy"]}
     ],
     "prices.stable": [
       "Prices are steady. Dull, but steady.", {"t": "Nothing's moved. Market's asleep.", "tags": ["weary"]}, {"t": "Same as always. Too much, but the usual too much.", "tags": ["folksy"]},
@@ -110,7 +141,12 @@
       {"t": "The same money buys the same loaf. I don't look at the reasons too closely.", "tags": ["folksy"]},
       {"t": "I buy for my own table, so I'd know. Nothing's jumped.", "when": ["speaker.age_band != child"], "tags": ["honest"]},
       {"t": "I've had no complaints this week, and I sell to some who enjoy complaining.", "w": 3, "when": ["speaker.role == role.merchant"]},
-      {"t": "Mam gave me the same coppers and I came back with the same things.", "w": 3, "when": ["speaker.age_band == child"]}
+      {"t": "Mam gave me the same coppers and I came back with the same things.", "w": 12, "when": ["speaker.age_band == child"]},
+      {"t": "Prices? They're having a lie down.", "tags": ["whimsy"]},
+      {"t": "I couldn't tell you the last time it changed. Before the lambs, I think.", "tags": ["folksy"]},
+      {"t": "You'll have no surprises. I'd have liked one or two, myself.", "w": 3, "when": ["speaker.role == role.merchant"], "tags": ["weary"]},
+      {"t": "Fair, all round. I looked for something to grumble at and came away with an onion.", "tags": ["whimsy"]},
+      {"t": "About what you'd think. Then a copper more, because you're new.", "tags": ["sly"]}
     ],
     "prices.scarce": [
       "There's no {price.good|noun} to be had. Not for love nor coin. #prices.cause#", {"t": "Empty stalls. Folk are going hungry. #prices.cause#", "tags": ["gloomy", "dark"]},
@@ -120,7 +156,10 @@
       {"t": "You ask for {price.good|noun} and they laugh. It isn't a happy laugh. #prices.cause#", "tags": ["gloomy"]},
       {"t": "I scraped the bin for the last of the {price.good|noun}. You can see the marks. #prices.cause#", "tags": ["weary"]},
       {"t": "What {price.good|noun} there is, I'm keeping for the ones who were good to me. #prices.cause#", "w": 3, "when": ["speaker.role == role.merchant"]},
-      {"t": "We used to complain about the price of {price.good|noun}. Now we'd like to. #prices.cause#", "tags": ["whimsy"]}
+      {"t": "We used to complain about the price of {price.good|noun}. Now we'd like to. #prices.cause#", "tags": ["whimsy"]},
+      {"t": "I dreamt about {price.good|noun} last night. That's what we've come to.", "tags": ["whimsy"]},
+      {"t": "The {price.good|noun} went in the first hour, and I came in the second.", "tags": ["weary"]},
+      {"t": "If there's any {price.good|noun} coming, it's not coming by our road.", "tags": ["gloomy"]}
     ],
     "prices.glut": [
       "We're drowning in {price.good|noun}. #prices.cause#", {"t": "So much {price.good|noun} the rats are getting fat. #prices.cause#", "tags": ["whimsy"]},
@@ -130,7 +169,22 @@
       {"t": "There's too much {price.good|noun}, and only so many mouths. #prices.cause#", "tags": ["calm"]},
       {"t": "I'd have grown something else, if anyone had told me about the {price.good|noun}. #prices.cause#", "w": 3, "when": ["speaker.role == role.farmer"]},
       {"t": "A cart of {price.good|noun} is hardly worth its axle grease. #prices.cause#", "w": 3, "when": ["speaker.job in [carter, caravaner]"]},
-      {"t": "You could pave the square with {price.good|noun} this month. #prices.cause#", "tags": ["honest"]}
+      {"t": "You could pave the square with {price.good|noun} this month. #prices.cause#", "tags": ["honest"]},
+      {"t": "Please take some {price.good|noun}. You'd be doing the shelf a kindness.", "tags": ["warm"]},
+      {"t": "{price.good|noun.cap} for breakfast, {price.good|noun} for supper, and it's still winning.", "tags": ["whimsy"]},
+      {"t": "I've seen a man paid in {price.good|noun}, and he tried to give it back.", "tags": ["gossip"]},
+      {"t": "They're feeding {price.good|noun} to the pigs, and the pigs have begun to pick. #prices.cause#", "tags": ["whimsy"]},
+      {"t": "I've moved my bed to make room for {price.good|noun}. #prices.cause#", "tags": ["folksy"]},
+      {"t": "There's {price.good|noun} on every step and nobody's stealing it. That's how much there is. #prices.cause#", "tags": ["honest"]},
+      {"t": "More {price.good|noun} than sense, this month. #prices.cause#", "tags": ["curt"]},
+      {"t": "I bring {price.good|noun} to people when I visit now. They hide when they see me. #prices.cause#", "tags": ["whimsy"]},
+      {"t": "You'll trip over {price.good|noun} before you've crossed the square. #prices.cause#", "tags": ["calm"]},
+      {"t": "I've written {price.good|noun} at the top of so many pages that I've stopped reading it. #prices.cause#", "w": 3, "when": ["speaker.job == clerk"]},
+      {"t": "Bring me anything but {price.good|noun}. I've it in the cellar, and on the stairs. #prices.cause#", "w": 3, "when": ["speaker.job == innkeeper"]},
+      {"t": "We say grace over {price.good|noun} and then we sigh a bit. #prices.cause#", "w": 3, "when": ["speaker.role == role.priest"], "tags": ["pious"]},
+      {"t": "There's a guard on most things in this town. There's none on the {price.good|noun}. #prices.cause#", "w": 3, "when": ["speaker.role == role.guard"]},
+      {"t": "We made a slide out of the {price.good|noun} sacks. #prices.cause#", "w": 12, "when": ["speaker.age_band == child"]},
+      {"t": "Half of what I haul is {price.good|noun}, and the other half's {price.good|noun} coming back. #prices.cause#", "w": 3, "when": ["speaker.job == carter"]}
     ],
     "prices.cause": [
       {"t": "Ever since #prices.cause_phrase#.", "w": 3, "when": ["price.cause"]},
@@ -146,7 +200,12 @@
       {"t": "I don't ask why, I ask how much.", "tags": ["curt"]},
       {"t": "There'll be a reason. It won't help.", "tags": ["gloomy"]},
       {"t": "Someone will have done well out of it.", "tags": ["scheming"]},
-      {"t": "It does that, some seasons.", "tags": ["calm"]}
+      {"t": "It does that, some seasons.", "tags": ["calm"]},
+      {"t": "There's a story to it, and I've only been told the middle.", "tags": ["whimsy"]},
+      {"t": "They'll say it's the roads.", "tags": ["curt"]},
+      {"t": "It comes and goes like the tide, and I've never seen the tide.", "tags": ["folksy"]},
+      {"t": "Somebody bought at the wrong time, and now we all have to hear about it.", "tags": ["gossip"]},
+      {"t": "I blame nobody. It saves time.", "tags": ["content"]}
     ],
     "prices.cause_phrase": [
       {"t": "the granary burned", "when": ["price.cause.kind in [event.BuildingBurned, deed.Arson]"]},

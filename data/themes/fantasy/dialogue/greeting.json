@@ -71,10 +71,13 @@
       {"t": "A new face. I look at those for a living.", "w": 3, "when": ["speaker.role == role.guard"]},
       {"t": "Peace on you. The door's open, if it's the chapel you want, and it's open if it isn't.", "w": 3, "when": ["speaker.role == role.priest"]},
       {"t": "You're standing well on both feet. Good, I've enough to do.", "w": 3, "when": ["speaker.job == matron"]},
-      {"t": "You walked here? All that way? On purpose?", "w": 3, "when": ["speaker.age_band == child"]},
+      {"t": "You walked here? All that way? On purpose?", "w": 12, "when": ["speaker.age_band == child"]},
       {"t": "Have you come far? I've been here all day. It's about the same distance.", "tags": ["whimsy"]},
       {"t": "I saw you come in at the gate. I see everybody, I've a good window.", "tags": ["gossip"]},
-      {"t": "You look like somebody deciding whether to stay. I'd stay for supper, at least.", "tags": ["warm"]}
+      {"t": "You look like somebody deciding whether to stay. I'd stay for supper, at least.", "tags": ["warm"]},
+      {"t": "You're new. I know all the old ones.", "w": 12, "when": ["speaker.age_band == child"]},
+      {"t": "I'm allowed to talk to you if I stay where the gate can see me.", "w": 12, "when": ["speaker.age_band == child"]},
+      {"t": "Whose are you?", "w": 12, "when": ["speaker.age_band == child"]}
     ],
     "greet.again": [
       {"t": "{listener.name}! Back again.", "tags": ["warm"]},
@@ -98,7 +101,7 @@
       {"t": "You keep turning up. I'm beginning to expect it.", "tags": ["content"]},
       {"t": "No trouble since I saw you? Then neither of us has anything to tell.", "w": 3, "when": ["speaker.role == role.guard"]},
       {"t": "You were kinder to my shelves last time than my children are. Come in.", "w": 3, "when": ["speaker.role == role.merchant"]},
-      {"t": "It's you! I told them about you.", "w": 3, "when": ["speaker.age_band == child"]},
+      {"t": "It's you! I told them about you.", "w": 12, "when": ["speaker.age_band == child"]},
       {"t": "Sit, if you're stopping. Stand, if you're only asking.", "tags": ["curt"]}
     ],
     "greet.long_absence": [

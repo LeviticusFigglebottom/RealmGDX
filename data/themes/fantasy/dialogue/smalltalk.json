@@ -4,6 +4,16 @@
   "area": "smalltalk",
   "doc": "Weather, seasons, biome lore (every biome quirk has a folk saying that is actually true - P3), festivals, places, the speaker's own life, and faith.",
   "symbols": {
+    "self.child_wish": [
+      "I'm going to have a boat. We haven't got a river for it, but I'm going to.",
+      "When I'm big I'll have the whole bed.",
+      "I want a dog that's mine and not the lane's.",
+      "I'd like to be tall enough to see what's on the shelf.",
+      "I'm going to be a guard, or else a baker. The baker gets the ends.",
+      "I want to go up the crag and come down again and have everyone ask me about it.",
+      "I'd like one day with no hens in it.",
+      "I want a hat like yours. Not that one. One like it, though."
+    ],
     "smalltalk.weather": [
       {"t": "Rain again. My roof leaks in three places and the cat's found all of them.", "when": ["place.weather in [rain, downpour, drizzle]"], "tags": ["whimsy", "folksy"]},
       {"t": "Wet as a fish's armpit out there.", "when": ["place.weather in [rain, downpour]"], "tags": ["crude", "whimsy"]},
@@ -52,8 +62,8 @@
       {"t": "You can see a man coming half a mile off. That's my kind of weather.", "w": 3, "when": ["place.weather == clear", "speaker.role == role.guard"]},
       {"t": "Ink dries as fast as I can write. I've caught up as far as last month.", "w": 3, "when": ["place.weather == clear", "speaker.job == clerk"]},
       {"t": "Dough rises quick in this. I've had to run to keep up with it.", "w": 3, "when": ["place.weather == clear", "speaker.job == baker"]},
-      {"t": "We dammed the ditch and it dried up. So now it's a road.", "w": 3, "when": ["place.weather == clear", "speaker.age_band == child"]},
-      {"t": "It's too nice to be told things.", "w": 3, "when": ["place.weather == clear", "speaker.age_band == child"]},
+      {"t": "We dammed the ditch and it dried up. So now it's a road.", "w": 12, "when": ["place.weather == clear", "speaker.age_band == child"]},
+      {"t": "It's too nice to be told things.", "w": 12, "when": ["place.weather == clear", "speaker.age_band == child"]},
       {"t": "I can smell cut grass from somewhere, and I don't own any.", "when": ["place.weather == clear", "place.season in [summer, spring]"], "tags": ["content"]},
       {"t": "There was frost on the trough this morning, and sun on it by the time I'd dressed.", "when": ["place.weather == clear", "place.season == winter"], "tags": ["folksy"]},
       {"t": "Bright and bitter. Keep to the sunny side of the lane.", "when": ["place.weather == clear", "place.season == winter"], "tags": ["curt"]},
@@ -87,7 +97,7 @@
       {"t": "It runs down the spear, up the sleeve and out at the elbow. You learn to hold it lower.", "w": 3, "when": ["place.weather in [rain, downpour, drizzle]", "speaker.role == role.guard"]},
       {"t": "Damp paper takes the ink like a sponge. Nobody's to be born until it stops.", "w": 3, "when": ["place.weather in [rain, downpour, drizzle]", "speaker.job == clerk"]},
       {"t": "Wet wood, slow oven, late bread. Tell them it's the sky's fault.", "w": 3, "when": ["place.weather in [rain, downpour, drizzle]", "speaker.job == baker"]},
-      {"t": "I jumped in all of them from here to the well. There were thirty.", "w": 3, "when": ["place.weather in [rain, downpour, drizzle]", "speaker.age_band == child"]},
+      {"t": "I jumped in all of them from here to the well. There were thirty.", "w": 12, "when": ["place.weather in [rain, downpour, drizzle]", "speaker.age_band == child"]},
       {"t": "That's thunder. I'd not stand under the big tree if I were you.", "when": ["place.weather == storm"], "tags": ["warm"]},
       {"t": "I've tied the shutters with rope. If you hear banging, that's the neighbour's.", "when": ["place.weather == storm"], "tags": ["folksy"]},
       {"t": "The dog's under the table and I'm thinking about it.", "when": ["place.weather == storm"], "tags": ["whimsy"]},
@@ -107,7 +117,7 @@
       {"t": "It keeps the ground warm. I tell myself that every year, and the barley tells me back.", "w": 3, "when": ["place.weather == snow", "speaker.job == farmer"]},
       {"t": "Hot iron and cold feet. I've been moving the anvil nearer the fire by inches.", "w": 3, "when": ["place.weather == snow", "speaker.job == smith"]},
       {"t": "I leave a lamp in the chapel window when it's like this, in case somebody's still out.", "w": 3, "when": ["place.weather == snow", "speaker.job == priest"]},
-      {"t": "We made a man out of it and gave him the sergeant's nose.", "w": 3, "when": ["place.weather == snow", "speaker.age_band == child"]},
+      {"t": "We made a man out of it and gave him the sergeant's nose.", "w": 12, "when": ["place.weather == snow", "speaker.age_band == child"]},
       {"t": "I said good morning to a post on the way here. It was about the right height.", "when": ["place.weather == fog"], "tags": ["whimsy"]},
       {"t": "You hear the bell before you see the tower. Walk towards the bell.", "when": ["place.weather == fog"], "tags": ["warm"]},
       {"t": "Everything drips, and nothing's raining.", "when": ["place.weather == fog"], "tags": ["folksy"]},
@@ -125,7 +135,27 @@
       {"t": "It gets under the thatch and talks all night.", "when": ["place.weather == wind"], "tags": ["gloomy"]},
       {"t": "Shut the gate behind you. It won't stay shut because you asked it.", "when": ["place.weather == wind"], "tags": ["curt"]},
       {"t": "There's grit in everything today. I've been chewing my bread with care.", "when": ["place.weather == wind"], "tags": ["folksy"]},
-      {"t": "A wind like this, one spark would do it. We've doubled the walk.", "w": 3, "when": ["place.weather == wind", "speaker.role == role.guard"]}
+      {"t": "A wind like this, one spark would do it. We've doubled the walk.", "w": 3, "when": ["place.weather == wind", "speaker.role == role.guard"]},
+      {"t": "You could mistake noon for morning. I did, and I was late.", "when": ["place.weather == cloudy", "place.time in [dawn, morning, noon, afternoon]"], "tags": ["whimsy"]},
+      {"t": "The sky's sitting on the chimneys.", "when": ["place.weather == cloudy"], "tags": ["folksy"]},
+      {"t": "Not cold, not warm. I can't find a thing to say for it or against it.", "when": ["place.weather == cloudy"], "tags": ["content"]},
+      {"t": "It's the kind of day that makes a kitchen look good.", "when": ["place.weather == cloudy"], "tags": ["warm"]},
+      {"t": "I've brought the washing in, and put it out, and brought it in.", "when": ["place.weather == cloudy"], "tags": ["weary"]},
+      {"t": "Everything looks a bit further off, under a sky like that.", "when": ["place.weather == cloudy"], "tags": ["gloomy"]},
+      {"t": "There was a bit of sun at breakfast. That was our share.", "when": ["place.weather == cloudy"], "tags": ["honest"]},
+      {"t": "You feel it in the ears before it comes. Something's coming over that hill.", "when": ["place.weather == cloudy"], "tags": ["nervous"]},
+      {"t": "I do like it grey. You can look at things without squinting.", "when": ["place.weather == cloudy"], "tags": ["calm"]},
+      {"t": "Grey over, and no draught. The fire's sulking with me.", "w": 3, "when": ["place.weather == cloudy", "speaker.job == smith"]},
+      {"t": "They stay in and they stay late, under a sky like this. I've no quarrel with it.", "w": 3, "when": ["place.weather == cloudy", "speaker.job == innkeeper"]},
+      {"t": "I light the candles early on days like this. It looks as if there's a service on.", "w": 3, "when": ["place.weather == cloudy", "speaker.role == role.priest"]},
+      {"t": "I can't read my own figures by this. That may be a mercy.", "w": 3, "when": ["place.weather == cloudy", "speaker.job == clerk"]},
+      {"t": "I've ridden the bounds in worse. I've also stayed at home in better.", "w": 3, "when": ["place.weather == cloudy", "speaker.job == knight"]},
+      {"t": "Folk don't buy bright things on a dull day. I put the brown ones in front.", "w": 3, "when": ["place.weather == cloudy", "speaker.job == merchant"]},
+      {"t": "Rain'll make it dearer, sun'll make it cheaper, and that up there won't say which.", "w": 3, "when": ["place.weather == cloudy", "speaker.job == broker"]},
+      {"t": "Bread doesn't mind a grey day. Bread's very even-tempered.", "w": 3, "when": ["place.weather == cloudy", "speaker.job == baker"]},
+      {"t": "That cloud's a pig. It was a boat before.", "w": 12, "when": ["place.weather == cloudy", "speaker.age_band == child"]},
+      {"t": "We need sun, because we're drying a frog.", "w": 12, "when": ["place.weather == cloudy", "speaker.age_band == child"]},
+      {"t": "If it rains we have to go in, so it's not going to rain.", "w": 12, "when": ["place.weather == cloudy", "speaker.age_band == child"]}
     ],
     "smalltalk.season": [
       {"t": "Spring at last. Lambs, mud and everyone in love with the wrong person.", "when": ["place.season == spring"], "tags": ["whimsy", "merry"]},
@@ -370,11 +400,13 @@
       {"t": "I break colts and I mend harness, and I don't lend either.", "w": 3, "when": ["speaker.job == stablemaster"], "tags": ["curt"]},
       {"t": "I do a day's work for whoever wants a day's work done.", "w": 3, "when": ["speaker.job == commoner"], "tags": ["humble"]},
       {"t": "Bit of digging, bit of carrying, bit of thatching when the thatcher's in bed.", "w": 3, "when": ["speaker.job == commoner"], "tags": ["folksy"]},
-      {"t": "I'm not anything yet. I carry water and I'm not allowed near the kiln.", "w": 3, "when": ["speaker.age_band == child"]},
-      {"t": "I'm nearly big enough to help. They've said so for two years.", "w": 3, "when": ["speaker.age_band == child"]},
-      {"t": "I look after the hens. They don't know that I do.", "w": 3, "when": ["speaker.age_band == child"]},
+      {"t": "I'm not anything yet. I carry water and I'm not allowed near the kiln.", "w": 12, "when": ["speaker.age_band == child"]},
+      {"t": "I'm nearly big enough to help. They've said so for two years.", "w": 12, "when": ["speaker.age_band == child"]},
+      {"t": "I look after the hens. They don't know that I do.", "w": 12, "when": ["speaker.age_band == child"]},
       {"t": "I'm {speaker.trade|noun.a}. Ask around, they'll tell you if I'm any good.", "when": ["speaker.age_band != child"], "tags": ["honest"]},
-      {"t": "I do {speaker.trade|noun}'s work and I get a {speaker.trade|noun}'s sleep.", "when": ["speaker.age_band != child"], "tags": ["folksy"]}
+      {"t": "I do {speaker.trade|noun}'s work and I get a {speaker.trade|noun}'s sleep.", "when": ["speaker.age_band != child"], "tags": ["folksy"]},
+      {"t": "I fetch things. Mostly the wrong things.", "w": 12, "when": ["speaker.age_band == child"]},
+      {"t": "I'm the one who gets sent.", "w": 12, "when": ["speaker.age_band == child"]}
     ],
     "self.ambition": [
       {"t": "One day I'll have {speaker.ambition.target}. You'll see. Everyone will.", "tags": ["boastful", "scheming"]},
@@ -427,7 +459,7 @@
       {"t": "A night with no shouting in it. That's what I'd ask for, if somebody asked.", "w": 3, "when": ["speaker.role == role.guard"]},
       {"t": "Loaves out, fire down, feet up. I want that every day, and most days I get it.", "w": 3, "when": ["speaker.job == baker"]},
       {"t": "I'd like a dog.", "w": 6, "when": ["speaker.age_band == child"]},
-      {"t": "I want to stay up until the lamps are out. All the lamps.", "w": 3, "when": ["speaker.age_band == child"]}
+      {"t": "I want to stay up until the lamps are out. All the lamps.", "w": 12, "when": ["speaker.age_band == child"]}
     ],
     "self.household": [
       {"t": "Got {speaker.household.size} mouths at home and every one of them hungry.", "tags": ["weary"]},

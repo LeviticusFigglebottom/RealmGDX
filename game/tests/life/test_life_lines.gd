@@ -18,7 +18,7 @@ extends SceneTree
 ##   LN7  F5, F9: what was heard today is still known
 ##
 ## Run: godot --headless --path game --script res://tests/life/test_life_lines.gd
-##      ... -- --probe      prints the measure and the worst repeaters only (the base's number was taken so)
+##      LIFE_LINES_PROBE=1 in the environment also prints every line said, for reading
 
 const LJ := preload("res://tests/life/life_journey.gd")
 const LIMIT := 0.10                  # under one sentence in ten
@@ -172,12 +172,9 @@ func _run() -> void:
 		m["different"], m["shared"], m["share"], m7["different"], m7["shared"], m7["share"], Time.get_ticks_msec() - t0])
 	for w: Array in (m["worst"] as Array).slice(0, 60):
 		print("  %d mouths %d times | %s" % [w[0], w[1], w[2]])
-	if OS.get_cmdline_user_args().has("--probe"):          # every line said, for reading
+	if OS.get_environment("LIFE_LINES_PROBE") != "":          # every line said, for reading
 		for l: Dictionary in r["said"]:
 			print("  > %s | %s | %s | %s" % [l["key"], l["asked"], l["kind"], l["text"]])
-		await LJ.finish(self, j)
-		quit(0)
-		return
 	_gate("LN1", float(m["share"]) < LIMIT and int(r["people"]) >= 15 and int(m["different"]) >= 150, "one afternoon, everybody asked: under one sentence in ten from two or more mouths",
 		"%d of %d" % [m["shared"], m["different"]])
 	var svc: Object = v.session.deeds.dialogue
@@ -205,8 +202,10 @@ func _run() -> void:
 	ValleyLawLife.pass_minutes(v, posmod(13 * 60 - FlagonDoor.valley_minute_of_day(v), 1440))
 	await process_frame
 	DialogueMemory.planted_off = true
+	LineMemory.planted_off = true
 	var rp := await _afternoon(v)
 	DialogueMemory.planted_off = false
+	LineMemory.planted_off = false
 	var mp := measure(rp["said"], names)
 	_gate("LN2", float(mp["share"]) >= LIMIT, "planted fault: the memory across mouths off, and the measure is over its limit", "%d of %d = %.3f" % [mp["shared"], mp["different"], mp["share"]])
 

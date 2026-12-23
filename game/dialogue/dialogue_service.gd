@@ -147,7 +147,8 @@ func _ctx(player_id: int, npc: int, sess: Dictionary) -> Dictionary:
 func _address(c: Dictionary, npc: int) -> String:
 	for rule: Dictionary in grammar.voice.get("address_rules", {}).get("rules", []):
 		if grammar.eval_pred(String(rule.when), c):
-			return grammar.realise(String(rule.symbol), c, _seed(npc, "address"), {"transforms": false})
+			var a: String = grammar.realise(String(rule.symbol), c, _seed(npc, "address"), {"transforms": false})
+			return a if a == String(c.listener.get("rank_title", "")) else Grammar._lower_first(a, Grammar._known_names(c))   # "A word, neighbour, if you've a moment."
 	return "friend"
 
 
@@ -486,7 +487,7 @@ func _choose(player_id: int, npc: int, choice: String) -> Dictionary:
 				"people":
 					# Play review item 17: the intro ("I don't gossip. But since you asked...") is followed by the
 					# gossip itself, about a real person the speaker knows of, and the menu names the others.
-					var pl: Array = [{"who": npc, "text": _say(c, "rumour.intro", _seed(npc, "people_intro"), player_id, {"transforms": false}), "kind": "topic"}]
+					var pl: Array = [{"who": npc, "text": _say(c, "people.intro" if grammar.has_symbol("people.intro") else "rumour.intro", _seed(npc, "people_intro"), player_id, {"transforms": false}), "kind": "topic"}]
 					var who := _people_known(npc, c)
 					# Somebody no one has told the player about today, among those the speaker knows best.
 					for i in mini(3, who.size()):
@@ -652,9 +653,9 @@ func _topic_person(player_id: int, npc: int, subj: int, c: Dictionary, lines: Ar
 		sym = by_bond[bond]
 	elif int(c.subject.opinion) >= 30:
 		sym = "people.likes"
-	elif int(c.subject.opinion) <= -30:
-		sym = "people.dislikes"
-	elif (not known or gossip) and String(c.subject.pole) != "":
+	elif int(c.subject.opinion) <= -30 and not (String(c.subject.role) == "role.criminal" and String(c.subject.pole) != ""):
+		sym = "people.dislikes"              # (of an outlaw they say what he is known for)
+	elif (not known or gossip or String(c.subject.role) == "role.criminal") and String(c.subject.pole) != "":
 		sym = nature
 	else:
 		sym = "people.neutral"
@@ -680,7 +681,8 @@ func _topic_self(player_id: int, npc: int, c: Dictionary, lines: Array) -> void:
 	if visible:
 		_line(lines, npc, _say(c, "quirk.self", _seed(npc, "self_quirk"), player_id, {"quirk_tics": false, "or_silent": true}), "topic")
 	var amb: bool = grammar.pole_value(c, "ambitious") >= 30
-	_line(lines, npc, _say(c, "self.ambition" if amb else "self.content", _seed(npc, "self_amb"), player_id, {"quirk_tics": false}), "topic")
+	var wish := "self.child_wish" if String(c.speaker.age_band) == "child" and grammar.has_symbol("self.child_wish") else ("self.ambition" if amb else "self.content")
+	_line(lines, npc, _say(c, wish, _seed(npc, "self_amb"), player_id, {"quirk_tics": false}), "topic")
 
 
 func _topic_deeds(player_id: int, npc: int, c: Dictionary, lines: Array) -> void:
@@ -763,7 +765,9 @@ func _topic_prices_live(player_id: int, npc: int, c: Dictionary, lines: Array, l
 		sym = "prices.glut"
 	var line := _say(c, sym, _seed(npc, "prices", delta), player_id)
 	if sym != "prices.stable":
-		line += " (%d %s now, against %d in a fair season.)" % [int(c.price.now), coin_word, int(c.price.base)]
+		c.price.now_said = VoiceWords.money(1) if int(c.price.now) == 1 else "%d %s" % [int(c.price.now), coin_word]
+		c.price.base_said = str(int(c.price.base))
+		line += " " + _say(c, "prices.figures", _seed(npc, "prices_figures"), player_id, {"transforms": false})
 	_line(lines, npc, line, "topic")
 	if bool(live.get("dear_place_pays_more", false)) and String(c.price.dear_place) != "" and String(c.price.cheap_good) != "":
 		_line(lines, npc, _say(c, "prices.advice", _seed(npc, "prices_advice"), player_id, {"or_silent": true}), "topic")

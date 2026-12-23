@@ -4,6 +4,18 @@
  "area": "request",
  "doc": "Requests: how people who want something ask for it (Situation + QuestInstance). Lines rise in desperation as the clock runs (situation.urgency), and beat templates colour the ask. A lying giver uses the same words as an honest one - plus their liar's tell.",
  "symbols": {
+    "request.board": [
+      {"t": "It's on the board as \"{board.title}\"{board.where}, and there's {board.left}.", "when": ["board.left"]},
+      {"t": "Look for \"{board.title}\"{board.where} on the notice board. I make it {board.left}.", "when": ["board.left"], "tags": ["honest"]},
+      {"t": "They've written it up as \"{board.title}\"{board.where}, with {board.left}.", "when": ["board.left"], "tags": ["formal"]},
+      {"t": "The notice calls it \"{board.title}\"{board.where}, and I'd not wait, there's {board.left}.", "when": ["board.left"], "tags": ["nervous"]},
+      {"t": "You'll have walked past it on the board, \"{board.title}\"{board.where}. There's {board.left} to do it in.", "when": ["board.left"], "tags": ["folksy"]},
+      {"t": "\"{board.title}\"{board.where}, that's how it stands on the board, and there's {board.left}.", "when": ["board.left"], "tags": ["curt"]},
+      "It's on the board as \"{board.title}\"{board.where}.",
+      {"t": "You'll find it on the notice board, \"{board.title}\"{board.where}.", "when": ["!board.left"], "tags": ["calm"]},
+      {"t": "The clerk's put it up as \"{board.title}\"{board.where}.", "when": ["!board.left"], "tags": ["folksy"]},
+      {"t": "Read the notice, it says \"{board.title}\"{board.where}.", "when": ["!board.left"], "tags": ["curt"]}
+    ],
   "request.hook": [
    {
     "t": "You look capable. Are you capable? Please say you're capable.",

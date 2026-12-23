@@ -22,10 +22,13 @@
       {"t": "Vanity's a sin. Give me a moment to enjoy it first.", "w": 3, "when": ["speaker.role == role.priest"], "tags": ["pious"]},
       {"t": "You've manners. I can always find a minute for manners.", "tags": ["formal"]},
       {"t": "I was having a poor sort of day until just now.", "tags": ["honest"]},
-      {"t": "You're nice. Do you want to see my stone?", "w": 3, "when": ["speaker.age_band == child"]},
+      {"t": "You're nice. Do you want to see my stone?", "w": 12, "when": ["speaker.age_band == child"]},
       {"t": "Go on with you. I've gone red, haven't I?", "tags": ["nervous"]},
       {"t": "That's done me more good than supper.", "tags": ["content"]},
-      {"t": "I could get used to that, and I'd better not.", "tags": ["calm"]}
+      {"t": "I could get used to that, and I'd better not.", "tags": ["calm"]},
+      {"t": "You're not like the other big ones.", "w": 12, "when": ["speaker.age_band == child"]},
+      {"t": "I'll tell my mother you said that. She'll want to know what you're after.", "w": 12, "when": ["speaker.age_band == child"]},
+      {"t": "Say some more. I haven't got to be home yet.", "w": 12, "when": ["speaker.age_band == child"]}
     ],
     "attitude.charm.fail": [
       "Save it.", {"t": "Pretty words. Empty, though.", "tags": ["cold"]}, {"t": "Er. Thank you? Please stop.", "tags": ["nervous"]}, {"t": "I've been sweet-talked by better.", "tags": ["sneer"]},
@@ -40,8 +43,11 @@
       {"t": "I'm tired. Try me when I'm not.", "tags": ["weary"]},
       {"t": "If you want something, ask for it. It's quicker for both of us.", "tags": ["calm"]},
       {"t": "It doesn't suit you, that voice.", "tags": ["cold"]},
-      {"t": "You talk like my uncle when he's lost something of ours.", "w": 3, "when": ["speaker.age_band == child"]},
-      {"t": "The gods hear that sort of thing too, you know. I only sigh at it.", "w": 3, "when": ["speaker.role == role.priest"], "tags": ["pious"]}
+      {"t": "You talk like my uncle when he's lost something of ours.", "w": 12, "when": ["speaker.age_band == child"]},
+      {"t": "The gods hear that sort of thing too, you know. I only sigh at it.", "w": 3, "when": ["speaker.role == role.priest"], "tags": ["pious"]},
+      {"t": "That's what people say when they want you to go to bed.", "w": 12, "when": ["speaker.age_band == child"]},
+      {"t": "You've got your nice voice on.", "w": 12, "when": ["speaker.age_band == child"]},
+      {"t": "I'm not a baby, you know.", "w": 12, "when": ["speaker.age_band == child"]}
     ],
     "attitude.charm.seen_through": [
       "I know when I'm being buttered, and I'm not a crust.", {"t": "You don't mean a word of that. Speak plain or not at all.", "tags": ["honest"]},

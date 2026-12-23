@@ -782,6 +782,7 @@ func _transforms(line: String, ctx: Dictionary, rng: Object, opts: Dictionary) -
 	var tics := float(_path(ctx, "knob.dialogue.quirk_tics", 1.0))
 	var names: Array = []
 	var names_loaded := false
+	var opened := false
 	var sub := {}                      # an oath or an aside is remembered like any other line
 	for ok: String in ["memory", "trail"]:
 		if opts.has(ok):
@@ -796,6 +797,9 @@ func _transforms(line: String, ctx: Dictionary, rng: Object, opts: Dictionary) -
 			continue
 		if tr.has("unless") and eval_pred(String(tr.unless), ctx):
 			continue
+		var fronted := String(tr.op) in ["prefix", "interject"]
+		if fronted and opened:
+			continue                    # one way into a sentence is enough ("Let us be sensible. Straight answer: ...")
 		var ch := float(tr.get("chance", 1.0))
 		if tr.has("scale_by"):
 			ch *= clampf(pole_value(ctx, String(tr.scale_by)) / 100.0, 0.0, 1.0)
@@ -803,6 +807,7 @@ func _transforms(line: String, ctx: Dictionary, rng: Object, opts: Dictionary) -
 			ch *= tics
 		if rng.unit() >= ch:
 			continue
+		opened = opened or fronted
 		var sym := String(tr.get("symbol", ""))
 		match String(tr.op):
 			"prefix":

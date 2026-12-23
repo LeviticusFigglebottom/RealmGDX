@@ -102,3 +102,33 @@ planted fault that it catches.
 - **The healer who only talks** (Edyth, hp 30): the needs' places, she among them, are offered only with
   `player.needs` = full, and QA's fighter played the default. Lane N has the fix on `claude/cloud-n-rv-audit2`
   (`healer_open`, `wants_healer`); not repeated here.
+
+## 9. One afternoon, everybody asked (ledger P33, P34, V126; `test_life_lines`)
+
+What the player meets: he goes round Belorgard, asks each of them everything, and hears each in their own words. The
+smith talks of hinges, the clerk of his columns, the children of the frog; the weather they speak of is the one overhead.
+
+- **The measure.** Nineteen people, everything their talk offers but threats, bribes, trade and farewells, 13:00 to
+  about 16:00. Every sentence of 15 letters or more counts, with names masked ("I like Harl." and "I like Odile." are
+  one). On the base 104 of 278 sentences came from two mouths or more (0.37). The limit is one in ten.
+- **What is remembered.** `DialogueMemory.spoken` keeps today's sentences and who said them, whatever pool they came
+  from. `TextGrammar.realise` draws a line again (six times at most) when somebody else has said a sentence of it; what
+  need not be said at all (`or_silent`: a second remark, a price tip) is then left out. A pool that is spent begins
+  again with what was heard longest ago. Saved with the people, cleared each day, one memory for each player.
+- **Facts may be repeated, in other words.** So a fact has its pool too: the lost wagons, the figures of a price
+  (`prices.figures`), the notice (`request.board`), a rumour he holds already (`retell_other`; "As I told you" only
+  from the one who told him).
+- **A trait comes with its reason (V126).** Never "is loyal", but what he did or does. `people.known.<key>` has six lines
+  for each of the town's own, and each holds only while the trait, the quirk or the rival it speaks of is theirs
+  (`has:subject.poles:loyal`). Anybody else: a deed the speaker knows of (`subject.deed`), else a habit.
+  A new resident in `valley_cast.json` should get such a pool.
+- **One trade each.** `{speaker.trade|noun}` is the word for the person's own job (`jobs` in the lexicon). Do not write
+  `{speaker.role|noun}` of a speaker: a role has several nouns, and Marta was a chandler and a trader by turns.
+- **Lines for a speaker** carry `speaker.job`, `speaker.role` or `speaker.age_band` in `when` and a weight of 3 (a child's
+  12). Do not let a priest say what a shopkeeper would: "How's trade?" is asked out of doors only of those who trade.
+- **One way into a sentence**: a line gets one oath, hedge or "Truth is," at most.
+- **Speech (P32).** Charm's odds read the player's charm from the skill page: 30 with none, 100 at charm 200 (before, 30
+  for everybody). The listener's traits count as before: the vain are easier, the honest harder.
+
+For the PC to look at: the longer talk lines in the panel at the largest text size (Marta and Orin at noon), and a guard's
+barks at the gate in the evening.

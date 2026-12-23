@@ -85,7 +85,7 @@
       {"t": "He's brave enough, Aldric. I only wish he'd wear the helmet. He says it flattens his hair.", "when": ["has:subject.poles:bold", "has:subject.quirks:vanity"], "tags": ["whimsy"]}
     ],
     "people.known.torwald_reed": [
-      {"t": "The Captain's had two offers from bigger towns. He showed them to Ser Aldric, and then he lit the lamp with them.", "when": ["has:subject.poles:loyal", "speaker.first != Aldric"], "tags": ["gossip"]},
+      {"t": "Captain Torwald's had two offers from bigger towns. He showed them to Ser Aldric, and then he lit the lamp with them.", "when": ["has:subject.poles:loyal", "speaker.first != Aldric"], "tags": ["gossip"]},
       {"t": "Torwald knows the name of everyone who ever served under him. He has the dead ones written inside his coat.", "when": ["has:subject.poles:loyal"], "tags": ["warm"]},
       {"t": "Torwald's been after Gorm Ironhand for years. He took it hard when the wagons were lost on his road.", "when": ["subject.rival == Gorm"]},
       {"t": "When Garren was laid up, the Captain walked both their rounds for a month and told nobody. I've a window on the lane.", "when": ["has:subject.poles:loyal", "speaker.first != Garren"], "tags": ["gossip"]},
@@ -95,7 +95,7 @@
     "people.known.garren_pike": [
       {"t": "Garren grumbles from the gate to the well and back, and he hasn't missed a watch in nine years.", "when": ["has:subject.poles:loyal"], "tags": ["folksy"]},
       {"t": "Garren took a cudgel meant for the Captain. He's never brought it up. He's brought up the price of the surgeon.", "when": ["has:subject.poles:loyal", "speaker.first != Torwald"], "tags": ["whimsy"]},
-      {"t": "The Sergeant likes his ale, but you'll notice he sits where he can see the door.", "when": ["has:subject.quirks:vice(drink)"], "tags": ["sly"]},
+      {"t": "Garren likes his ale, but you'll notice he sits where he can see the door.", "when": ["has:subject.quirks:vice(drink)"], "tags": ["sly"]},
       {"t": "Don't push past Garren in a queue. He'll have you by the collar before you've said sorry, and he'll be sorry after.", "when": ["has:subject.poles:hot"], "tags": ["warm"]},
       {"t": "Garren's stood by the Captain since they were both carrying spears. You don't get one without the other.", "when": ["has:subject.poles:loyal"], "tags": ["calm"]},
       {"t": "Sergeant Pike went into the mill race after a boy. He can't swim. The boy pulled him out in the end.", "when": ["has:subject.poles:bold"], "tags": ["whimsy"]}
@@ -192,18 +192,58 @@
       {"t": "{subject.first} won't go to the woodshed after dark without a lamp, and it's four paces.", "w": 2, "when": ["has:subject.quirks:fear(dark)"], "tags": ["folksy"]},
       {"t": "{subject.first} asked me what was in my basket, and then what was under that.", "w": 2, "when": ["has:subject.quirks:curious"], "tags": ["folksy"]},
       {"t": "I know it of {subject.first} for a fact. It was {subject.pron} who {subject.deed|verb_past} {subject.deed_to}.", "w": 9, "when": ["subject.deed", "subject.deed_to"], "tags": ["honest"]},
-      {"t": "Folk can say what they like of {subject.first}. I know who {subject.deed|verb_past} {subject.deed_to}.", "w": 9, "when": ["subject.deed", "subject.deed_to"], "tags": ["gossip"]}
+      {"t": "Folk can say what they like of {subject.first}. I know who {subject.deed|verb_past} {subject.deed_to}.", "w": 9, "when": ["subject.deed", "subject.deed_to"], "tags": ["gossip"]},
+      {"t": "#people.odd#", "w": 0.02}
     ],
     "people.by_child": [
-      {"t": "{subject.first} gave me an apple once. It had a bite out of it, but only one.", "tags": ["warm"]},
-      {"t": "{subject.first} is all right. {subject.first} doesn't say you've grown.", "tags": ["honest"]},
+      {"t": "{subject.first} gave me an apple once. It had a bite out of it, but only one.", "when": ["!subject.role == role.criminal"], "tags": ["warm"]},
+      {"t": "{subject.first} is all right. {subject.first} doesn't say you've grown.", "when": ["!subject.role == role.criminal"], "tags": ["honest"]},
       {"t": "I'm scared of {subject.first}'s boots. The rest is all right.", "tags": ["nervous"]},
-      {"t": "{subject.first} knows all our names. Even the baby's.", "tags": ["warm"]},
-      {"t": "We knock on {subject.first}'s door and run. Yesterday the door was already open.", "tags": ["whimsy"]},
-      {"t": "{subject.first} can lift me with one arm. I made sure to be heavy.", "tags": ["merry"]},
-      {"t": "{subject.first} said a bad word when the cart slipped. I know which one.", "tags": ["sly"]},
-      {"t": "{subject.first} told us a story with a wolf in it and then walked us home.", "tags": ["warm"]}
+      {"t": "{subject.first} knows all our names. Even the baby's.", "when": ["!subject.role == role.criminal"], "tags": ["warm"]},
+      {"t": "We knock on {subject.first}'s door and run. Yesterday the door was already open.", "when": ["!subject.role == role.criminal"], "tags": ["whimsy"]},
+      {"t": "{subject.first} can lift me with one arm. I made sure to be heavy.", "when": ["subject.role in [role.guard, role.artisan, role.laborer, role.noble]"], "tags": ["merry"]},
+      {"t": "{subject.first} said a bad word when the cart slipped. I know which one.", "when": ["!subject.role == role.criminal"], "tags": ["sly"]},
+      {"t": "{subject.first} told us a story with a wolf in it and then walked us home.", "when": ["!subject.role == role.criminal"], "tags": ["warm"]},
+      {"t": "If you don't come in at dusk, {subject.first} gets you. That's what my gran says. She says it every dusk.", "when": ["subject.role == role.criminal"], "tags": ["nervous"]},
+      {"t": "I saw {subject.first} once, from the wall. I wasn't on the wall.", "when": ["subject.role == role.criminal"], "tags": ["sly"]},
+      {"t": "We play {subject.first} and the watch. Nobody wants to be the watch.", "when": ["subject.role == role.criminal"], "tags": ["whimsy"]},
+      {"t": "My brother says {subject.first} is only a man. My brother's under the bed when he says it.", "when": ["subject.role == role.criminal"], "tags": ["whimsy"]}
     ],
-    "people.odd": ["{subject.first} keeps to the middle of the road, in everything. I couldn't tell you a tale about it."]
+    "people.intro": [
+      {"t": "About whom? Never mind, I'll pick.", "tags": ["merry"]},
+      {"t": "I'll tell you nothing I wouldn't say with them standing here.", "tags": ["honest"]},
+      {"t": "You're better hearing it from me than from the next one.", "tags": ["gossip"]},
+      {"t": "There's one or two worth knowing.", "tags": ["calm"]},
+      {"t": "Well, you'll meet them all sooner or later.", "tags": ["folksy"]},
+      {"t": "I don't carry tales. This is only what everybody can see.", "tags": ["formal"]},
+      {"t": "Take this as it's meant, which is kindly. Mostly.", "tags": ["sly"]},
+      {"t": "Let me think who you'd like.", "tags": ["warm"]},
+      {"t": "I'll start with somebody who isn't listening.", "tags": ["whimsy"]},
+      {"t": "Ask me about people and I'm here till supper, so I'll keep it to one.", "tags": ["chatty"]},
+      {"t": "Since you'll be living among them for a bit.", "tags": ["folksy"]},
+      {"t": "If they ask, we were talking about the weather.", "tags": ["sly"]},
+      {"t": "I shouldn't. But you've an honest sort of face, so I will.", "tags": ["gossip"]},
+      {"t": "There's no harm in this one.", "tags": ["warm"]},
+      {"t": "I judge people by how they shut a gate. I've known this one a good while.", "tags": ["folksy"]},
+      {"t": "Not everyone in this town is worth your time. Some are worth mine.", "tags": ["sneer"]},
+      {"t": "I see them all, one after the other, across a counter.", "w": 3, "when": ["speaker.role == role.merchant"]},
+      {"t": "They all come for a drink in the end, so I know them all.", "w": 3, "when": ["speaker.job == innkeeper"]},
+      {"t": "I know every pair of boots that goes past this gate, and who's in them.", "w": 3, "when": ["speaker.role == role.guard"]},
+      {"t": "I've got them all in the rolls, with their dates. This isn't in the rolls.", "w": 3, "when": ["speaker.job == clerk"]},
+      {"t": "I'll not say what I've been told in the chapel. I can say what I've seen in the lane.", "w": 3, "when": ["speaker.role == role.priest"]},
+      {"t": "You learn a lot about somebody from what they bring you to mend.", "w": 3, "when": ["speaker.job == smith"]},
+      {"t": "You're long enough on a cart with people, you get to know them.", "w": 3, "when": ["speaker.job in [carter, caravaner]"]},
+      {"t": "I see them over the hedge, mostly. It's the best way to see people.", "w": 3, "when": ["speaker.role == role.farmer"]},
+      {"t": "I'll say this fast, there's one in the oven.", "w": 3, "when": ["speaker.job == baker"]},
+      {"t": "I know everybody. I know where they keep the jam.", "w": 12, "when": ["speaker.age_band == child"]},
+      {"t": "I know things about grown-ups.", "w": 12, "when": ["speaker.age_band == child"]},
+      {"t": "Bend down, then. I can't say it loud.", "w": 12, "when": ["speaker.age_band == child"]},
+      {"t": "I'll tell you about one if you guess how old I am. No. No. All right, I'll tell you.", "w": 12, "when": ["speaker.age_band == child"]}
+    ],
+    "people.odd": ["{subject.first} keeps to the middle of the road, in everything. I couldn't tell you a tale about it.",
+      {"t": "I've known {subject.first} for years, and I couldn't tell you a story. Perhaps that's the story.", "tags": ["whimsy"]},
+      {"t": "{subject.first} is the one you forget to count, and then find has done the washing up.", "tags": ["warm"]},
+      {"t": "{subject.first} neither borrows nor lends, and sleeps very well on it, I should think.", "tags": ["calm"]}
+    ]
   }
 }

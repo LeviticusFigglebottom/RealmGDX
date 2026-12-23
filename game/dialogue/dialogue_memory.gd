@@ -106,6 +106,8 @@ func heard_today(symbol: String, index: int) -> bool:
 
 
 func penalty(symbol: String, index: int, _ctx: Dictionary) -> float:
+	if planted_off:
+		return 1.0
 	var k := "%s#%d" % [symbol, index]
 	var m := 1.0
 	if k in recent:
