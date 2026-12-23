@@ -24,7 +24,7 @@ static func spec(c: ValleyWarCampaign, slot: int) -> Dictionary:
 	var lines: Array = []
 	var wars: Array = w.wars
 	if wars.is_empty():
-		lines.append(_w("peace") % String(w.realm_name))
+		lines.append(RealmWatch._sentence_case(_w("peace") % String(w.realm_name)))
 	for war: Dictionary in wars.slice(0, WARS_SHOWN):
 		lines.append(war_line(c, w, war))
 	if wars.size() > WARS_SHOWN:

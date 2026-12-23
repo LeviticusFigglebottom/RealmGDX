@@ -514,7 +514,7 @@ int main() {
     {
         Chronicle g(nullptr, 64); std::string err;
         EntityId me = 0, friend_ = 0, foe = 0;
-        for (u64 seed = 1; seed <= 12 && !me; ++seed) {            // three realms in a row at peace: ours, a partner and his neighbour
+        for (u64 seed = 1; seed <= 12 && !me; ++seed) {            // three realms at peace: ours, a partner, and one we do not border
             Knobs k;
             if (!k.load(kSchema, kPreset, {{"politics.model", "living"}}, err)) return 2;
             g.create(k, seed);
@@ -524,6 +524,7 @@ int main() {
                 if (me || a.id == b.id || b.id == c.id || a.id == c.id) continue;
                 bool ok3 = true;
                 for (const Faction* f : {&a, &b, &c}) if (!(f->flags & FF_ALIVE) || f->kind != FK_REALM || !f->capital || !f->wars.empty() || !f->leader || !f->treaties.empty()) ok3 = false;
+                for (EntityId sid : a.settlements) for (u32 j : m.routes[id_index(sid)]) if (m.settlements[j].owner == c.id) ok3 = false;   // the enemy lies beyond our border
                 if (ok3) { me = a.id; friend_ = b.id; foe = c.id; }
             }
         }
@@ -535,13 +536,29 @@ int main() {
             Command lc{me, 0, OP_LEAGUE, 0, foe, {0, (i64)friend_, 0, 0}, 0, 0, 0, 0};
             apply_command(m, lc, nullptr);
             check(league_with(m, me, foe).size() == 1 && war_calls(m, me).empty(), "call.a_league_at_peace_calls_nobody");
+            {                                                      // the same league, and it is he who is attacked
+                Chronicle h(nullptr, 64);
+                check(h.load_bytes(g.save_bytes(), kSchema, err), "called_for_him.load", err);
+                World& x = h.world_mut();
+                Command ac{0, 0, OP_DEBUG_HOST, 0, foe, {(i64)me, 0, 0, 0}, 0, 0, 0, 0};
+                apply_command(x, ac, nullptr);
+                const Tick dawn1 = war_march_tick(x, x.tick);
+                h.run_until(dawn1 - 1, nullptr);
+                std::vector<EntityId> come = war_answerers(x, foe, me);
+                const bool feared = std::find(come.begin(), come.end(), friend_) != come.end();
+                if (!feared) come.push_back(friend_);
+                i64 more = 0; for (EntityId f : come) more += war_answer_men(x, f);
+                const i64 own = army_alive(x, me) ? (i64)x.party(x.faction(me).army).troops : 0;
+                h.run_until(dawn1 + 1, nullptr);
+                check(!feared && army_alive(x, me) && (i64)x.party(x.faction(me).army).troops == own + more, "called_for_him.his_league_stands_in_his_host", n(own) + " + " + n(more));
+            }
             Command wc{0, 0, OP_DEBUG_HOST, 0, foe, {(i64)friend_, 0, 0, 0}, 0, 0, 0, 0};
             apply_command(m, wc, nullptr);
             const std::vector<WarCall> calls = war_calls(m, me);
             check(calls.size() == 1 && calls[0].partner == friend_ && calls[0].threat == foe && calls[0].until == m.tick + 3 * TICKS_PER_DAY, "call.the_partner's_war_calls_him");
             const std::vector<u8> asked = g.save_bytes();
             directive(g, who, me, DIR_DECLARE_WAR, ftown);
-            check(m.at_war(me, foe) && war_calls(m, me).empty() && !league_with(m, me, foe).empty(), "call.answered_by_a_decree_neighbour_or_not");
+            check(m.at_war(me, foe) && war_calls(m, me).empty() && !league_with(m, me, foe).empty(), "call.answered_by_a_decree_beyond_the_border");
             Chronicle r(nullptr, 64);
             check(r.load_bytes(asked, kSchema, err), "call.load", err);
             World& q = r.world_mut();

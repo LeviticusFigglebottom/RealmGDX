@@ -290,7 +290,7 @@ static func when(tick: int, now: int) -> String:
 	var days := tick / 1440 - now / 1440
 	@warning_ignore("integer_division")
 	var clock := "%02d:%02d" % [(tick % 1440) / 60, tick % 60]
-	return words("when.today") % clock if days <= 0 else words("when.tomorrow") % clock if days == 1 else words("when.days") % [days, clock]
+	return words("when.today") % clock if days <= 0 else words("when.tomorrow") % clock if days == 1 else words("when.days") % [clock, days]
 
 
 func _offer_call(slot: int, k: Dictionary, key: String) -> void:
@@ -299,7 +299,7 @@ func _offer_call(slot: int, k: Dictionary, key: String) -> void:
 	if String(k.reason) == "cant_feed":
 		why = words("cant_feed") % [int(k.feed_need), int(float(_desk().realm_state(slot).get("treasury", 0.0)))]
 	_enqueue({"slot": slot, "kind": "call", "key": key, "spec": {
-		"title": words("call.title"), "subtitle": String(k.partner_name), "body": words("call.body") % [String(k.partner_name), String(k.partner_name), when(int(k.until), _now())],
+		"title": words("call.title"), "subtitle": String(k.partner_name), "body": words("call.body") % [String(k.partner_name), String(k.threat_name), when(int(k.until), _now())],
 		"facts": [{"k": String(k.partner_name), "v": words("stands.men") % int(k.men)}, {"k": words("stands.fact.host"), "v": words("stands.men") % int(k.our_men)},
 			{"k": String(k.threat_name), "v": words("stands.men") % int(k.threat_men)}],
 		"choices": [{"id": "%s:%d" % [DirectiveDesk.WAR_ID, town], "text": words("call.march"), "hint": words("call.march.hint") % String(k.threat_name) if why == "" else why, "enabled": bool(k.ok)},
@@ -881,7 +881,7 @@ func choose(slot: int, kind: String, key: String, choice_id: String) -> Dictiona
 			return res
 		if kind == "call":
 			_mark(slot, "call_done|" + key)
-			_tell(slot, "call_answered", words("call.marched" if choice_id.begins_with(DirectiveDesk.WAR_ID) else "call.left") % String(res.get("text", "")))
+			_tell(slot, "call_answered", words("call.marched" if choice_id.begins_with(DirectiveDesk.WAR_ID) else "call.left") % String(res.get("text", "")).trim_suffix("."))
 		else:
 			_tell(slot, "league_called", String(res.get("text", "")))
 		poll()

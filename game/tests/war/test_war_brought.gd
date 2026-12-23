@@ -70,7 +70,7 @@ func _journey_call() -> void:
 	_declares(int(th.realm), int(partner.realm))
 	var text := await _card_of("call")
 	_ok("CALL", "a partner is attacked: his rider asks, with three hosts by number and the last hour for an answer", text.contains("called to arms") and text.contains(String(partner.realm_name))
-		and text.contains(String(th.name)) and text.contains("in 3 days, at") and text.count(" men") >= 3 and not _at_war_with(int(th.realm)), text.left(700))
+		and text.contains(String(th.name)) and text.contains("3 days from now") and text.count(" men") >= 3 and not _at_war_with(int(th.realm)), text.left(700))
 	_ok("CALL", "and nobody has answered for him: his realm is at peace", int(_pol().get("wars", 0)) == 0)
 	await _close_cards()
 	await _press(&"quick_save")
