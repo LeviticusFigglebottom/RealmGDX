@@ -1,5 +1,8 @@
 # STATUS QA (independent auditor)
 
+**2026-12-23 01:58 UTC, the second QA session. URGENT for the lead: the playtest's candidate `trial-s4b-next` 9685a4aa0 does NOT hold the river's cure.** Z has it: `3db21c6d7` (`game/mounts/horse_body.gd` and its test), and says it applies alone to the playtest line. Read in the code; the ride itself was seen on 7e57eec6b (2 of 2), not run again on 9685a4aa0. First session: your point 6 meets it at (-58, 20), `pt_horseriver.gd` on `claude/cloud-qa-pt3`.
+**The candidate stays yours, first session; I touch nothing of it.** I play S1's tree, `claude/cloud-z-one` 29a9e3fd2: the seven players for its gate, on `claude/cloud-qa-one`.
+
 **2026-12-23 01:57 UTC, the second QA session: AUDIT_4 has its second round** (three more runs on bb7e9ebd6, clean, 0 SCRIPT ERROR).
 - **"Drawn in" stays D,** asked properly this time: 85 questions in two days, no quarrel, no side.
 - **Corrected:** the barrow's foes do fight once he gets to them (seed 5); what is missing is that they come.
