@@ -1,4 +1,4 @@
-# Result 1223_120502_dungeons (final, 12:14 UTC, by GT8)
+# Result 1223_120502_dungeons (final, 12:15 UTC, by GT8)
 - branch: claude/prod-ladders@0041a4d9; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -39,5 +39,9 @@ Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
   [FAIL] LA3 level 1: takes it false, reaches its end false, the key there leads to level 0
 SUMMARY test_site_ladders: 0 passed, 3 failed
 ```
+
+**The down ladder works now: LA2 is green** (taken, climbed to its end, out again), and the missing rungs are gone; the hero moves. With `--plant=bare` LA2 goes red, so the plant is caught there.
+
+Still red: **LA1** "not free" in front of two of the twelve, 1/2 at (1117, 60, 760) and 2/2 at (75, 60, 52); **LA3** he does not take the ladder that leads up: walking at it he stops 0.22 m out from it, 0.42 m to the side of its middle (out 0.2216, aside -0.4189), on the floor. So he stands against something beside it, maybe the same that LA1 finds not free (not traced).
 
 
