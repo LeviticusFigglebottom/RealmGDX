@@ -1,4 +1,4 @@
-# Result 1223_134704_dungeons (part, 5 to come, 16:10 UTC, by GT8)
+# Result 1223_134704_dungeons (part, 2 to come, 16:13 UTC, by GT8)
 - branch: claude/prod-moments-one@e9dc630d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -7,9 +7,12 @@
 | moments_beast_nest | 0 | 160 | 0 | 0 |
 | moments_catacomb | 0 | 135 | 0 | 0 |
 | moments_crypt | 0 | 176 | 0 | 0 |
+| moments_cult_shrine | 0 | 140 | 0 | 0 |
 | moments_delve_hold | 0 | 115 | 0 | 0 |
+| moments_fey_hollow | 0 | 166 | 0 | 0 |
 | moments_haunted_manor | 0 | 148 | 0 | 0 |
 | moments_ice_cavern | 0 | 167 | 0 | 0 |
+| moments_lair | 0 | 162 | 0 | 0 |
 | moments_lava_depth | 0 | 205 | 0 | 0 |
 | moments_mine | 0 | 171 | 0 | 0 |
 | moments_ruin_hideout | 0 | 135 | 0 | 0 |
@@ -48,10 +51,24 @@ SUMMARY test_site_moments: 5 passed, 0 failed
 SUMMARY test_site_moments: 5 passed, 0 failed
 ```
 
+**moments_cult_shrine** (rc=0, 140 s)
+```
+  [PASS] MO2 cult_shrine: staged in 6 of 6 levels, new faults of the walk [], no room in []
+  [PASS] MO30 cult_shrine: nothing of it stands on a stair or before a door []; planted, one that does is found: true
+SUMMARY test_site_moments: 5 passed, 0 failed
+```
+
 **moments_delve_hold** (rc=0, 115 s)
 ```
   [PASS] MO2 delve_hold: staged in 6 of 6 levels, new faults of the walk [], no room in []
   [PASS] MO30 delve_hold: nothing of it stands on a stair or before a door []; planted, one that does is found: true
+SUMMARY test_site_moments: 4 passed, 0 failed
+```
+
+**moments_fey_hollow** (rc=0, 166 s)
+```
+  [PASS] MO2 fey_hollow: staged in 3 of 6 levels, new faults of the walk [], no room in ["den 1 (round (212, 66, 212))", "hold 0 (blob (156, 76, 416))", "hold 1 (blob (152, 60, 154))"]
+  [PASS] MO30 fey_hollow: nothing of it stands on a stair or before a door []; planted, one that does is found: true
 SUMMARY test_site_moments: 4 passed, 0 failed
 ```
 
@@ -67,6 +84,13 @@ SUMMARY test_site_moments: 5 passed, 0 failed
   [PASS] MO2 ice_cavern: staged in 6 of 6 levels, new faults of the walk [], no room in []
   [PASS] MO30 ice_cavern: nothing of it stands on a stair or before a door []; planted, one that does is found: true
 SUMMARY test_site_moments: 4 passed, 0 failed
+```
+
+**moments_lair** (rc=0, 162 s)
+```
+  [PASS] MO2 lair: staged in 5 of 6 levels, new faults of the walk [], no room in ["delve 1 (rect (148, 82, 162))"]
+  [PASS] MO30 lair: nothing of it stands on a stair or before a door []; planted, one that does is found: true
+SUMMARY test_site_moments: 5 passed, 0 failed
 ```
 
 **moments_lava_depth** (rc=0, 205 s)
