@@ -1,7 +1,8 @@
 extends "res://world/region/tools/region_tour.gd"
 ## The nature lane's tour: for every biome of the plan the same spots each time (from the design alone, so a change of
 ## plants or trees never moves them): the road from a walker's eye and a rider's, a forest's edge, its inside, a meadow
-## and a clearing. region_tour's arguments, with nature=1; `ids=a,b` keeps those biomes, `kinds=ride,walk,edge,path,inside,meadow,clearing` those views; `kinds=home` is Belorgard.
+## and a clearing. region_tour's arguments, with nature=1; `ids=a,b` keeps those biomes, `kinds=ride,walk,edge,path,inside,meadow,clearing` those views; `kinds=home` is Belorgard,
+## `kinds=sheet` the four pictures a biome is judged by (_sheet_shots).
 ##   REALM_REGION=1 godot --path game --script res://world/region/tools/nature_tour.gd -- out=<dir> nature=1 ...
 
 const EYE_WALK := 1.7
@@ -27,12 +28,36 @@ func _water_shots(d: RegionDesign, _n: int) -> Array:
 		return _home_shots() + (_mood_shots(d) if kinds.has("moods") else [])
 	if kinds.has("pieces") or kinds.has("moods"):
 		return _piece_shots(d) if kinds.has("pieces") else _mood_shots(d)
+	if kinds.has("sheet"):
+		return _sheet_shots(d, ids)
 	if kinds.is_empty():
 		kinds = ["ride", "edge", "path", "meadow"]        # some 9 minutes for six biomes; also walk and clearing
 	var out: Array = []
 	for s: Dictionary in nature_shots(d):
 		if (ids.is_empty() or ids.has(String(s["biome"]))) and (kinds.is_empty() or kinds.has(String(s["kind"]))):
 			out.append(s)
+	return out
+
+
+## Four pictures to judge a biome by (kinds=sheet): from afar, at a walk, at the feet, and at dusk by the wood's edge.
+func _sheet_shots(d: RegionDesign, ids: PackedStringArray) -> Array:
+	var by := {}
+	for s: Dictionary in nature_shots(d):
+		by["%s|%s" % [s["biome"], s["kind"]]] = s
+	var out: Array = []
+	for id: String in ids:
+		var open: Dictionary = by.get(id + "|meadow", by.get(id + "|clearing", {}))
+		var edge: Dictionary = by.get(id + "|edge", by.get(id + "|inside", open))
+		if open.is_empty():
+			print("nature_tour: the plan has no open place in %s" % id)
+			continue
+		var walk: Dictionary = by.get(id + "|walk", edge)
+		var at: Vector2 = open["at"]
+		var to := ((open["look"] as Vector2) - at).normalized()
+		out.append({"name": "%s_1_afar" % id, "biome": id, "at": at, "look": at + to * 90.0, "h": 14.0, "lh": 2.0})
+		out.append({"name": "%s_3_feet" % id, "biome": id, "at": at, "look": at + to * 3.4, "h": EYE_WALK, "lh": 0.1})
+		out.append({"name": "%s_2_walk" % id, "biome": id, "at": walk["at"], "look": walk["look"], "h": EYE_WALK, "lh": 1.6})
+		out.append({"name": "%s_4_dusk" % id, "biome": id, "at": edge["at"], "look": edge["look"], "h": EYE_WALK, "lh": 2.2, "hour": 18.4})
 	return out
 
 
