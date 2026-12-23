@@ -55,7 +55,9 @@ sulphur_garden, the_waltz, tide_chapel, tuning_field, upside_down_boat, widows_b
 
 Pictures: `scenic/forms_kit_1.jpg`, `forms_kit_2.jpg` (**llvmpipe / NOT GPU-verified**, on a bare floor, not in their lands).
 
-**In work** (session 5, `claude/cloud-y-forms-six`): agate_log, combed_gold, flowering_boots, hand_wall, lace_lady, red_thread. A cairn stands there until then.
+**The last six** (session 5, `scenic_forms_d.gd`): agate_log, combed_gold, flowering_boots, hand_wall, lace_lady, red_thread; picture `scenic/forms_six.jpg`.
+
+Pictures: `scenic/forms_first.jpg` (llvmpipe / NOT GPU-verified, on a bare floor; the white pegs are where a living beast stands).
 
 Code: `game/world/wild/places/scenic_forms.gd` and `scenic_forms_b.gd` (the shapes, on workers), `scenic_stand.gd` (up within 260 m, gone beyond 330 m), shades in
 `data/themes/fantasy/lands/scenic_palette.json`, shader `scenic_form.gdshader`. The woods keep off their ground (`NaturePlaces.hold`). They turn
