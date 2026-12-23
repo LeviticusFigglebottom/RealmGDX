@@ -12,6 +12,7 @@ extends Node3D
 ## Nothing here costs anything while no arrow flies and nothing lies dead: no frame call but draw_fallen(), which returns
 ## at once with no carcass near.
 
+const WHIRR_M := 2.6              # so near a missile goes by a beast before it runs from the sound of it
 const SCARE_M := 9.0              # an arrow in the ground this near sends a herd off
 const DRESS_M := 2.3
 const DRAW_M := 110.0
@@ -160,7 +161,7 @@ func beasts_near(a: Vector3, b: Vector3, grow := 3.0) -> Array:
 
 
 ## RangedArrowProjectile's swept test, against a body that lies along the way the beast faces.
-func projectile_sweep(from: Vector3, to: Vector3, _proj: Object = null) -> Dictionary:
+func projectile_sweep(from: Vector3, to: Vector3, proj: Object = null) -> Dictionary:
 	var best := {}
 	var seg := to - from
 	var n := seg.length()
@@ -170,7 +171,30 @@ func projectile_sweep(from: Vector3, to: Vector3, _proj: Object = null) -> Dicti
 		var hit := _meets(b, from, seg, n)
 		if not hit.is_empty() and (best.is_empty() or float(hit.t) < float(best.t)):
 			best = hit
+		elif hit.is_empty() and is_instance_valid(proj) and not _whirred.has(b.key):
+			var mid := (b.at as Vector3) + Vector3(0.0, (b.size as Vector2).y * 0.62, 0.0)
+			if Geometry3D.get_closest_point_to_segment(mid, from, to).distance_to(mid) < WHIRR_M:
+				_whirred[b.key] = {"b": b, "from": Vector2(from.x, from.z), "in_s": WHIRR_S}
 	return best
+
+
+## A missile went close by and struck nothing of theirs: they run from where it came. Only when it is well past, or the herd
+## would start from under an arrow that is still on its way to one of them.
+const WHIRR_S := 0.3
+var _whirred := {}                  # key -> {b, from, in_s}
+
+func _tick_whirred(dt: float) -> void:
+	for key: String in _whirred.keys():
+		var w: Dictionary = _whirred[key]
+		w.in_s = float(w.in_s) - dt
+		if float(w.in_s) > 0.0:
+			continue
+		_whirred.erase(key)
+		var b: Dictionary = w.b
+		if b.has("g") and view != null:
+			view.startle(b.g, w.from)
+		elif b.has("w") and herds != null and is_instance_valid(b.w) and (b.w as WildlifeHerds.Animal).state == WildlifeHerds.GRAZE:
+			herds.scare(b.w, w.from)
 
 
 static func _meets(b: Dictionary, from: Vector3, seg: Vector3, n: float) -> Dictionary:
@@ -389,6 +413,8 @@ func tick(dt: float) -> void:
 			_packs()
 	if not _out.is_empty():
 		_tick_out(dt)
+	if not _whirred.is_empty():
+		_tick_whirred(dt)
 	if _hurt.is_empty():
 		return
 	for key: String in _hurt.keys():

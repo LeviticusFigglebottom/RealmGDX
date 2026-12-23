@@ -202,10 +202,10 @@ func _at(view: RegionFaunaView, g: Dictionary) -> Vector2:
 
 
 ## He looks at that point through his own camera.
-func _look(lv: Node, rider: RigActor, to: Vector3) -> void:
+func _look(lv: Node, rider: RigActor, to: Vector3, beside := -0.16) -> void:
 	var c := rider.get_viewport().get_camera_3d()
 	var from := c.global_position if c != null else rider.global_position + Vector3.UP * 1.6
-	var d := (to - from).rotated(Vector3.UP, -0.16)          # a little beside it: he is not to stand in front of what is filmed
+	var d := (to - from).rotated(Vector3.UP, beside)          # a little beside it: he is not to stand in front of what is filmed
 	rider.set("face_yaw", atan2(d.x, d.z))
 	var pc := lv.get("player_ctrl") as Node
 	pc.set("cam_yaw", atan2(-d.x, -d.z))
@@ -275,9 +275,9 @@ func _hunt(lv: Node, world: ValleyWorld, rider: RigActor, view: RegionFaunaView,
 			break
 		near.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return (a.at as Vector3).distance_to(rider.global_position) < (b.at as Vector3).distance_to(rider.global_position))
 		var at := near[0].at as Vector3
-		_look(lv, rider, at + Vector3.UP * 0.75)
+		_look(lv, rider, at + Vector3.UP * 0.75, 0.0)
 		await _frames(3)
-		_look(lv, rider, at + Vector3.UP * 0.75)
+		_look(lv, rider, at + Vector3.UP * 0.75, 0.0)
 		await _frames(2)
 		var r: Dictionary = lv.call("action_fire_recurve_bow", 1.0)
 		print("FILM shot %d at %s %.1f m: %s" % [shot, near[0].get("key", ""), at.distance_to(rider.global_position), r.get("ok", false)])

@@ -157,6 +157,21 @@ func _world() -> void:
 	_ok(String(hit.get("target_id", "")) == "beast:" + String(b.key), "an arrow through its ribs meets it")
 	_ok((shot.call(mid + Vector3(0, (b.size as Vector2).y * 0.6, 0)) as Dictionary).is_empty(), "one over its back does not")
 	_ok(bool((shot.call(mid + f * (b.size as Vector2).x * 0.3) as Dictionary).get("is_headshot", false)) and not bool((shot.call(mid - f * (b.size as Vector2).x * 0.3) as Dictionary).get("is_headshot", false)), "before the middle it is a good shot, behind it a poor one")
+	# 1b a missile that goes close by sends them off, but only when it is past; one high over them, and a mere look along the line, does not
+	var gone := func(up: float, real: bool) -> Array:
+		var id := int(g["id"])
+		var was: Dictionary = view.herd_state(id).duplicate(true)
+		var at := mid + Vector3(0, up, 0)
+		hunt.projectile_sweep(at - side * 1.0, at + side * 1.0, RefCounted.new() if real else null)
+		hunt.tick(0.1)
+		var soon := bool(view.herd_state(id).moving)
+		hunt.tick(0.3)
+		var then := bool(view.herd_state(id).moving)
+		view._herds[id] = was
+		return [soon, then]
+	var over := (b.size as Vector2).y * 0.6 + 0.3
+	_ok(gone.call(over, true) == [false, true], "an arrow that goes close over it is heard, and they run when it is past")
+	_ok(gone.call(BeastHunt.WHIRR_M + 1.5, true) == [false, false] and gone.call(over, false) == [false, false], "one high over them is not, nor is a look along the line")
 	hunt.register_projectile_hit({"position": mid, "target_id": "somebody else", "damage": 999.0, "dir": side})
 	_ok(fh.down.is_empty() and hunt._hurt.is_empty(), "an arrow meant for another hurts no beast")
 	# 3 one clean arrow
