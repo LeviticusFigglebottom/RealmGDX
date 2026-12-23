@@ -46,6 +46,17 @@ func _run() -> void:
 		var pos: Vector2 = r["pos"]
 		print("REC %s %s tier=%s cult=%s w=%s trade=%s dist=%.0f plan=%s walls=%s districts=%s" % [r["hamlet_id"], r["name"], r.get("tier", "-"), r["culture"], r["wealth"], r["trade"], Vector2(p.x, p.z).distance_to(pos), (r.get("plan", {}) as Dictionary).get("kind_id", "-"), str(r.get("walls", "-")).left(80), str(r.get("districts", "-")).left(120)])
 		print("   ", types)
+		var kept := {}
+		for t2: Dictionary in tl.towns(v):
+			if String((t2["town"] as Dictionary)["sid"]) == "s%d" % int(r.get("settlement_id", 0)):
+				for b2: Dictionary in (t2["businesses"] as Array):
+					kept[String(b2["building_id"])] = String(b2["kind"])
+		var empty: Array = []
+		for b3: Dictionary in r["buildings"]:
+			if String(b3.get("role", "")) in ["work", "inn", "landmark"] and not kept.has(String(b3["id"])):
+				empty.append("%s/%s" % [b3.get("type", ""), b3.get("role", "")])
+		empty.sort()
+		print("EMPTY %s %s %s kept %d empty %d %s" % [r["name"], r.get("tier", "-"), r["culture"], kept.size(), empty.size(), str(empty)])
 	D.finish()
 	await D.frames(4)
 	quit(0)
