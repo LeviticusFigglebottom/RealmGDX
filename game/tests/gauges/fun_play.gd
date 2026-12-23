@@ -31,6 +31,7 @@ var tries := {}
 var bouts := 0
 var met := {}
 var spot_i := 0
+var _thefts := {}
 
 
 func _initialize() -> void:
@@ -220,6 +221,19 @@ func cards(depth: int) -> void:
 		await p.click_choice(c, id)
 
 
+## The acts of the town's businesses that are a thief's, or that the law may answer: the town's own data says which.
+func thefts() -> Dictionary:
+	if _thefts.is_empty():
+		for kid: String in TownCatalog.kind_ids():
+			var k := TownCatalog.kind(kid)
+			for role: String in TownCatalog.ACT_ROLES:
+				var acts: Array = k[role] if k.get(role) is Array else [k.get(role, {})]
+				for a: Variant in acts:
+					if a is Dictionary and (role == "thief" or JSON.stringify(a).contains('"law"')):
+						_thefts["act:" + String((a as Dictionary).get("id", ""))] = true
+	return _thefts
+
+
 ## Which button: never the way out; one not taken before if there is one.
 func choose_on(c: Dictionary) -> String:
 	for x: Dictionary in c.choices:
@@ -229,7 +243,7 @@ func choose_on(c: Dictionary) -> String:
 	for x: Dictionary in c.choices:
 		var id := String(x.get("id", ""))
 		if bool(x.get("enabled", true)) and not NOT_A_CHOICE.any(func(w: String) -> bool: return id == w or id.begins_with(w + "_")) \
-				and not CRIMES.any(func(w: String) -> bool: return id.contains(w)):
+				and not CRIMES.any(func(w: String) -> bool: return id.contains(w)) and not thefts().has(id):
 			open_.append(id)
 	var fresh := open_.filter(func(id: String) -> bool: return not taken.has(String(c.title) + id))
 	if fresh.is_empty():
@@ -277,6 +291,9 @@ func talk(pn: DialoguePanel) -> void:
 			p.note_state()
 		p.ev("outcome", {"card": "talk", "id": want, "label": "", "changed": str(p._st) != s0, "clock": 0, "said": ""})
 		if is_instance_valid(pn) and pn.visible:
+			if p.in_inn:                       # in the valley the talk itself tells the journal; in the inn's room nobody does
+				p.ev("line", {"who": "", "text": pn.speech_text(), "via": "talk"})
+				p._offer("talk", "talk with Marta", pn._menu)
 			await p.read(pn.speech_text())
 	await p.pass_s(0.5)
 
@@ -434,7 +451,7 @@ func below() -> void:
 	for k in 4:
 		if not p.v._in_dungeon or p.v.player_actor.is_down():
 			return
-		if not p.nearest_foe(14.0).is_empty():
+		if p._foe_on_him() or not p.nearest_foe(6.0).is_empty():     # one that only stands there farther off does not keep him from looking round
 			await p.duel("guard", 60.0, "below ground", 14.0)
 			continue
 		var a := TAU * float(k) / 4.0
@@ -459,9 +476,11 @@ func below() -> void:
 
 ## On the way a foe has seen him: he fights, with his guard up. (The wanderer strikes about him.)
 func trouble() -> bool:
-	if not p._foe_on_him():
+	if not p.foe_stops():
 		return false
 	var r: Dictionary = await p.duel("guard" if String(opt.who) == "goal" else "mash", 60.0, "on the way", 18.0)
+	if int(r.swings) == 0 and int(r.kills) == 0 and int(r.hurt_times) == 0:
+		p.let_be_until = p.sim_s + 60.0          # nobody came to blows: he goes on his way
 	p.ev("fight", {"downed": r.downed, "hp0": r.hp0, "hp1": r.hp1, "kills": r.kills, "secs": r.secs})
 	return true
 
@@ -559,6 +578,8 @@ func goal_step() -> void:
 			var b: Vector3 = p.v.world.barrow_pos
 			await p.go(b, 2.5)
 			await p.pass_s(2.0)
+			if step() == "barrow" and p.hud_prompt().containsn("go down"):
+				await use()
 		_:
 			await free_goal()
 
@@ -616,30 +637,44 @@ func lessons() -> void:
 		if step() != "yard" or done() or night():
 			return
 		pg = ValleyOrientation.of(p.v).line().state(0).get("progress", {})
-		if int(pg.get("guard", 0)) >= 2 and int(pg.get("parry", 0)) >= 2 and int(pg.get("heavy", 0)) >= 1:
+		if int(pg.get("guard", 0)) >= 2 and int(pg.get("parry", 0)) >= 2:
 			break
 		var at: Dictionary = p.v.combat_encounters.get_target_status("duelist_ser_aldric")
 		await p.go(at.get("pos", Vector3(34, 0, 16)), 1.8)
-		for near: float in [1.8, 1.4, 1.1]:             # up to him until the words name him
-			at = p.v.combat_encounters.get_target_status("duelist_ser_aldric")
+		for near: float in [1.8, 1.4, 1.1, 1.8, 1.4]:             # up to him until the words offer the bout ("Talk to" is another thing)
+			at = p.v.combat_encounters.get_target_status(EYES.ALDRIC)
 			await p.walk_keys(at.get("pos", Vector3(34, 0, 16)), near, 3.0)
 			p.look_at(at.get("pos", Vector3(34, 0, 16)))
-			await p.wait_frames(12)
-			if p.hud_prompt().contains("Aldric") or p.hud_prompt().containsn("spar"):
+			await p.wait_frames(20)
+			if p.hud_prompt().containsn("spar"):
 				break
 		p.ev("to_aldric", {"hud": p.hud_prompt(), "m": snappedf(p.v.player_actor.global_position.distance_to(at.pos), 0.1)})
 		await use()
 		await p.pass_s(0.5)
+		if not p.bout_on():                             # he talked and there was no bout: something else first
+			continue
 		bouts += 1
 		if bouts % 3 == 2:
 			for _k in 3:
 				p.look_at(p.v.combat_encounters.get_target_status("duelist_ser_aldric").pos)
 				await hold(0.8)
-		var r: Dictionary = await p.duel("guard" if bouts % 2 == 1 else "parry", 45.0, "Ser Aldric (start)", 14.0)
+		var r: Dictionary = await p.duel("guard" if bouts % 2 == 1 else "parry", 185.0, "Ser Aldric (start)", 14.0)      # to the bout's own end (SPAR_MAX_S)
 		p.ev("fight", {"downed": r.downed, "hp0": r.hp0, "hp1": r.hp1, "kills": r.kills, "secs": r.secs, "spar": true})
 		p.ev("lessons", {"done": ValleyOrientation.of(p.v).line().state(0).get("progress", {})})
 		await up()
+	pg = ValleyOrientation.of(p.v).line().state(0).get("progress", {})
+	if step() == "yard" and int(pg.get("heavy", 0)) < 1:       # the heavy blow, at the straw man: he keeps still
+		var post := Vector3(31.4, 0, 13.3)
+		await p.go(post, 1.6)
+		for _k in 3:
+			p.look_at(post)
+			await p.wait_frames(8)
+			await hold(0.8)
+			await p.wait_frames(40)
 	await p.go(Vector3(26.5, 0, 13.4), 0.5)
+	var hits: Array = []                             # what his shots met, for the journal
+	var on_hit := func(h: Dictionary) -> void: hits.append("%s %s" % [h.get("source", "?"), h.get("target_id", "?")])
+	p.v.combat_encounters.combat_hit.connect(on_hit)
 	for want: String in ["recurve_bow", "spell_staff"]:
 		var q := 0
 		while p.v._active_archetype() != want and q < 6:
@@ -652,6 +687,9 @@ func lessons() -> void:
 			await aim(Vector3(31.4, 3.85, 13.3))
 			await hold(1.3)
 			await p.wait_frames(80)
+			p.ev("shot", {"want": want, "hand": p.v._active_archetype(), "from": str(p.v.player_actor.global_position.snapped(Vector3.ONE * 0.1)), "hits": hits.duplicate()})
+			hits.clear()
+	p.v.combat_encounters.combat_hit.disconnect(on_hit)
 	p.ev("lessons", {"done": ValleyOrientation.of(p.v).line().state(0).get("progress", {})})
 	for _k in 6:
 		if p.v._active_archetype().contains("sword"):

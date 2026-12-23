@@ -619,6 +619,10 @@ var stop_on_prompt := false
 var _stopped_for := ""
 
 
+func foe_stops() -> bool:
+	return false                       # the gauge's change: fun_eyes.gd says when a foe on him ends the walk
+
+
 func walk_keys(to: Vector3, stop := 1.5, max_s := 60.0, sprint := false) -> float:
 	var start := _now()
 	Input.action_press(&"move_forward")
@@ -634,8 +638,8 @@ func walk_keys(to: Vector3, stop := 1.5, max_s := 60.0, sprint := false) -> floa
 		left = Vector2(to.x - p.x, to.z - p.z).length()
 		if left <= stop or _now() - start > int(max_s * 1000.0) or v._is_any_modal_open():
 			break
-		if stop_on_prompt and fresh_prompt() != "":
-			_stopped_for = fresh_prompt()
+		if stop_on_prompt and (fresh_prompt() != "" or foe_stops()):
+			_stopped_for = fresh_prompt() if fresh_prompt() != "" else "a foe"
 			break
 		look_at(to)
 		await tree.physics_frame
