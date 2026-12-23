@@ -650,12 +650,12 @@ def _troll_clips(k):
     for n in ("walk", "run"):                                         # the pillar comes down with the left foot, like a third leg
         k.clips[n]["osc"] = [o for o in k.clips[n]["osc"] if o["bone"] != "upper_arm_r"] + [{"bone": "upper_arm_r", "ch": "rx", "amp": 13 if n == "walk" else 24, "at": .5}, {"bone": "lower_arm_r", "ch": "rx", "amp": -6 if n == "walk" else -12, "at": .25}]
         k.clips[n]["pose"]["lower_arm_r"][0] -= 9
-    # PARRY: the pillar stands straight up over it, and it waits
-    high = {"pose": {"body": [-8, -10, 4, 0, .6 * u, -1.0 * u], "spine": [-6, 0, 0], "chest": [-14, -10, 6], "head": [16, 16, -4], "jaw": [20, 0, 0]}, "feet": {"leg_l": [1.4, 0, 4.6], "leg_r": [-1.6, 0, -5.0]}, "R": (-10.0, 70.0, 1.0), "L": (23.0, 28.0, 10.0)}
-    high1 = dict(high, pose=mix(high["pose"], {"chest": [-4, 0, 0], "body": [-2, 0, 0, 0, .4 * u, -.6 * u]}), R=(-9.0, 69.0, -5.0))
+    # PARRY: the pillar straight up beside its head, as high as the roofs of its halls let it (4.1 m the lowest), knees bent under the weight, the free hand down
+    high = {"pose": {"body": [-4, -12, 5, 0, -3.4 * u, -1.0 * u], "spine": [-4, 0, 2], "chest": [-10, -10, 8], "head": [10, 18, -8], "jaw": [20, 0, 0]}, "feet": {"leg_l": [2.0, 0, 4.6], "leg_r": [-2.2, 0, -5.0]}, "R": (-23.0, 50.0, -7.0), "L": (13.5, 10.0, 14.0)}
+    high1 = dict(high, pose=mix(high["pose"], {"chest": [-3, 0, 0], "body": [-2, 0, 0, 0, .2 * u, -.6 * u]}), R=(-22.0, 50.0, -11.0))
     down = {"pose": {"body": [20, 8, 0, 0, -4.4 * u, 2.4 * u], "spine": [12, 4, 0], "chest": [20, 8, 0], "head": [-34, -8, 0], "jaw": [26, 0, 0]}, "feet": {"leg_l": [1.0, 0, 3.0], "leg_r": [-1.2, 0, 4.0]}, "R": (-5.0, 1.0, 34.0), "L": (18.0, 8.0, 2.0)}
     P.once("rear", [dict(stand, t=0), dict(stand, t=.18, pose=mix(stand["pose"], {"body": [4, 6, 0, 0, -1.4 * u, 0], "chest": [6, 8, -4]}), R=(-15.0, 3.0, 8.0)), dict(high, t=.62), dict(high, t=.82), dict(high1, t=1)], 1.1)
-    P.once("strike", [dict(high1, t=0), dict(down, t=.32, R=(-7.0, 52.0, 24.0), pose=mix(down["pose"], {"body": [-8, 0, 0, 0, 2 * u, 0]})), dict(down, t=LAND + .02), dict(down, t=.80), dict(stand, t=1)], .56)
+    P.once("strike", [dict(high1, t=0), dict(down, t=.32, R=(-8.0, 47.0, 21.0), pose=mix(down["pose"], {"body": [-8, 0, 0, 0, 2 * u, 0]})), dict(down, t=LAND + .02), dict(down, t=.80), dict(stand, t=1)], .56)
     # NO PARRY: it goes down on its haunches and the pillar lies out sideways as far as it reaches, the free hand the other way
     wide = {"pose": {"body": [14, -26, 0, 0, -5.4 * u, -.6 * u], "spine": [6, -8, 0], "chest": [8, -18, 0], "head": [-20, 72, 0], "jaw": [14, 0, 0]}, "feet": {"leg_l": [3.0, 0, 5.0], "leg_r": [-3.4, 0, -5.0]}, "R": (-36.0, 26.0, -4.0), "L": (25.0, 25.0, 12.0)}
     wide1 = dict(wide, pose=mix(wide["pose"], {"body": [2, -5, 0, 0, -.6 * u, 0]}))
@@ -711,6 +711,66 @@ def _pillar_breaks(spec, clip, A):
 
 
 # ------------------------------------------------------------------ the dragon of the roost
+
+def grown(k):
+    return k.size or 1.0
+
+
+def under_roof(k, high, skip=("dead", "fly", "rest")):
+    """No wing goes through the roof of its hall, on the way from one pose to the next neither: what reaches over `high`
+    voxels is let down at the shoulder in the keys on both sides of that moment."""
+    P = Poser(k)
+    g = mk_ground(k)
+    wings = [i for i, n in enumerate(P.names) if n.startswith("wing")]
+    w = np.isin(g.b, wings)
+    b, v = g.b[w][::3], g.v[w][::3]
+    for n, c in k.clips.items():
+        if n in skip or "keys" not in c:
+            continue
+        for a, z in (("rear", "strike"), ("rear2", "strike2")):       # a stroke begins as its wind-up ended
+            if n == z:
+                c["keys"][0]["pose"].update({q: list(v) for q, v in k.clips[a]["keys"][-1]["pose"].items() if q.startswith("wing")})
+        P.mo.spec["clips"]["_w"] = c
+        for _ in range(70):
+            top = []
+            for i in range(49):
+                M = P.mo.pose("_w", i / 48) / P.size
+                y = (np.einsum("nj,nj->n", M[b][:, 1, :3], v) + M[b][:, 1, 3]) * 16
+                j = int(y.argmax())
+                top.append((float(y[j]), i / 48, P.names[b[j]][-2:]))
+            y, t, side = max(top)
+            if y <= high:
+                break
+            ks = c["keys"]
+            j = max(i for i in range(len(ks)) if ks[i]["t"] <= t + 1e-9)
+            bone, best = "wing0" + side, None
+            mine = [q for i, q in enumerate(ks) if j <= i <= j + 1 and i > 0 and (i < len(ks) - 1 or n == "rear") and (abs(q["t"] - t) < .09 or i == j)]
+            if not mine:                                              # both ends belong to others as well: a moment of its own between them
+                a, z = ks[j], ks[j + 1]
+                u = (t - a["t"]) / (z["t"] - a["t"])
+                six = lambda q: (list(q) + [0] * 6)[:6]               # noqa: E731
+                mid = {"t": r(t, 4), "pose": {o: [r(x + (y_ - x) * u, 2) for x, y_ in zip(six(a["pose"].get(o, [])), six(z["pose"].get(o, [])))] for o in sorted(set(a["pose"]) | set(z["pose"]))}}
+                fa, fz = a.get("feet", {}), z.get("feet", {})
+                if fa or fz:
+                    mid["feet"] = {o: [r(x + (y_ - x) * u, 2) for x, y_ in zip((list(fa.get(o, [])) + [0] * 4)[:4], (list(fz.get(o, [])) + [0] * 4)[:4])] for o in sorted(set(fa) | set(fz))}
+                ks.insert(j + 1, mid)
+                mine = [mid]
+
+            def reach():
+                M = P.mo.pose("_w", t) / P.size
+                return float((np.einsum("nj,nj->n", M[b][:, 1, :3], v) + M[b][:, 1, 3]).max()) * 16
+            was = [list((q["pose"].get(bone) or [0, 0, 0])) for q in mine]
+            for ax, d in ((2, 4), (2, -4), (0, 4), (0, -4), (1, 4), (1, -4)):      # the way of letting it down that helps most
+                for q, o in zip(mine, was):
+                    q["pose"][bone] = [r(x + (d if c_ == ax else 0), 2) for c_, x in enumerate(o[:3])]
+                m = reach()
+                if best is None or m < best[0]:
+                    best = (m, [list(q["pose"][bone]) for q in mine])
+            for q, o in zip(mine, best[1]):
+                q["pose"][bone] = o
+        else:
+            k.reach_bad = getattr(k, "reach_bad", []) + ["%s: a wing still reaches %.1f" % (n, y)]
+
 
 def wing_on_floor(k, side="l", most=.5):
     """The dragged wing lies on the ground in every clip and never in it: lifted at the shoulder by as much as it needs."""
@@ -863,8 +923,8 @@ def _dragon_clips(k):
             for b, v in rest_w.items():
                 q.setdefault("pose", {}).setdefault(b, list(v))
     s0 = {}
-    # PARRY: up on its haunches, the breast open and alight, both forefeet over him
-    high = mix({"body": [-44, 0, 0, 0, 3.2 * u, -3.4 * u], "chest": [-8, 0, 0], "neck1": [10, 0, 0], "neck2": [14, 0, 0], "head": [32, 0, 0], "jaw": [30, 0, 0], "tail0": [40, 0, 0]}, up, half)
+    # PARRY: up on its haunches, the breast open and alight, both forefeet over him (17.5 m: its hall has 18)
+    high = mix({"body": [-43, 0, 0, 0, 3.2 * u - 3.4, -3.4 * u], "chest": [-8, 0, 0], "neck1": [10, 0, 0], "neck2": [14, 0, 0], "head": [32, 0, 0], "jaw": [30, 0, 0], "tail0": [40, 0, 0]}, up, half)
     high1 = mix(high, {"body": [-3, 0, 0], "neck1": [-4, 0, 0]})
     hf = {"fore_l": [1.4 * u, 14.0 * u, 2.0 * u, 30], "fore_r": [-1.4 * u, 12.6 * u, 3.4 * u, 30], "hind_l": [.8 * u, 0, 0], "hind_r": [-.8 * u, 0, 0]}
     low = mix({"body": [8, 0, 0, 0, -2.2 * u, 2.0 * u], "chest": [5, 0, 0], "neck1": [22, 0, 0], "neck2": [6, 0, 0], "head": [-16, 0, 0], "jaw": [22, 0, 0]}, show, trail)
@@ -912,6 +972,7 @@ def _dragon_clips(k):
             q["pose"].update({b: list(v) for b, v in rest_w.items() if n == "rest" or b not in q["pose"]})
     for n in ("feed", "idle", "notice"):      # of notice there is room for none: the call serves
         C.pop(n, None)
+    under_roof(k, 17.6 / grown(k) * 16)                               # the roost has 18 m of clear air (site_dressing_roost.gd)
     wing_on_floor(k)
 
 
