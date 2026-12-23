@@ -1191,9 +1191,9 @@ func mods_folder() -> String:
 func open_mods_folder() -> Dictionary:
 	var dir := ProjectSettings.globalize_path(_mods_dir())
 	if DirAccess.make_dir_recursive_absolute(dir) != OK and not DirAccess.dir_exists_absolute(dir):
-		return _action_fail("bad_input", t("settings_panel.done.mods_folder_is", {"path": mods_folder()}), {"path": dir})
+		return _action_fail("bad_input", t("settings_panel.done.mods_folder_is", {"path": UiStrings.may_break(mods_folder())}), {"path": dir})
 	var opened := DisplayServer.get_name() != "headless" and OS.shell_open(dir) == OK
-	return _action_ok("settings_panel.done.mods_folder_open" if opened else "settings_panel.done.mods_folder_is", {"path": mods_folder()}, {"path": dir, "opened": opened})
+	return _action_ok("settings_panel.done.mods_folder_open" if opened else "settings_panel.done.mods_folder_is", {"path": UiStrings.may_break(mods_folder())}, {"path": dir, "opened": opened})
 
 
 func write_enabled_manifest() -> Dictionary:

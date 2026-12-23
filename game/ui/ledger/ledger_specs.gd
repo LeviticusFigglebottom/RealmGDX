@@ -828,7 +828,7 @@ static func _mods_card(m: Object) -> Dictionary:
 	var lines: Array = []
 	lines.append(m.t("ledger.mods.none_on") if on == 0 else m.tp("ledger.mods.count_on", on))
 	lines.append(m.t("ledger.mods.how"))
-	lines.append(m.t("ledger.mods.folder", {"path": m.mods_folder()}))
+	lines.append(m.t("ledger.mods.folder", {"path": UiStrings.may_break(m.mods_folder())}))
 	if bool(c.get("restart_required", false)) or bool(c.get("manifest_dirty", false)):
 		lines.append(m.t("settings_panel.mods.restart_required_line"))
 	c["lines"] = lines

@@ -1335,3 +1335,10 @@ class _JsonDupScanner extends RefCounted:
 				return false
 		return true
 
+
+## A path has no spaces to break a line at: an unseen break is put after each of its marks.
+static func may_break(path: String) -> String:
+	var out := path
+	for mark: String in ["/", "\\", "_", "-", "."]:
+		out = out.replace(mark, mark + "\u200b")
+	return out

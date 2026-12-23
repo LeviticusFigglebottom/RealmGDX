@@ -122,7 +122,7 @@ func _go() -> void:
 	await d.frames(6)
 	d.seen.clear()
 	d.look()
-	var all := "\n".join(PackedStringArray(d.seen.keys()))
+	var all := "\n".join(PackedStringArray(d.seen.keys())).replace("\u200b", "")
 	u.check(all.contains(_mods), "R4: it says where the folder lies: %s" % _mods, all if not all.contains(_mods) else "")
 	u.check(all.contains("wide country"), "R4: and which rows wait for the wide country")
 	var b: Button = null
@@ -134,7 +134,7 @@ func _go() -> void:
 	await d.tap(KEY_ENTER)
 	await d.frames(8)
 	d.look()
-	all = "\n".join(PackedStringArray(d.seen.keys()))
+	all = "\n".join(PackedStringArray(d.seen.keys())).replace("\u200b", "")
 	u.check(got and all.contains("The mods folder is " + _mods), "R4: the button answers Enter; without a screen it only names the folder", [got, all.left(600)])
 	var m := SettingsModsSaveModel.new(null, 0, null, true, "user://pack_refs_new")
 	var r := m.open_mods_folder()
