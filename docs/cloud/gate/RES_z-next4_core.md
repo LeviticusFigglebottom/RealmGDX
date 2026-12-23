@@ -1,8 +1,20 @@
 # RES z-next4_core
-- **in work, 279 to go**, GT7, 2026-12-23 14:17 UTC. claude/cloud-z-next4, the core profile, begun on bda6215b3 and since 12:41 UTC on **818bd4e47** (only tests differ; 457 rows; the lead's word of 06:45 ET). Left out: the 33 rows STATUS_Z names as green there (11:30 UTC). First life_law, voice_slips, war_march and small_crown, which Z wants again; last the rows that were green on next3's f8bf3087c.
+- **in work, 278 to go**, GT7, 2026-12-23 14:18 UTC. claude/cloud-z-next4, the core profile, begun on bda6215b3 and since 12:41 UTC on **818bd4e47** (only tests differ; 457 rows; the lead's word of 06:45 ET). Left out: the 33 rows STATUS_Z names as green there (11:30 UTC). First life_law, voice_slips, war_march and small_crown, which Z wants again; last the rows that were green on next3's f8bf3087c.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **144 green, 4 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 73 suites.
 
+- **For the lead (09:05 ET), `test_valley_matter_perf` alone on the box, in turn, 14:06 to 14:18 UTC: next4 is not dearer, all six green. The red of 13:44 (p95 4.814 ms) was load: two jobs beside.**
+
+  | run | commit | p95 ms (4 allowed) | median ms | max ms |
+  |---|---|---|---|---|
+  | 1 | next4 818bd4e47 | 0.979 | 0.247 | 5.62 |
+  | 2 | one 022f03905 | 0.918 | 0.255 | 5.35 |
+  | 3 | next4 818bd4e47 | 0.980 | 0.270 | 7.41 |
+  | 4 | one 022f03905 | 1.041 | 0.268 | 4.62 |
+  | 5 | next4 818bd4e47 | 0.996 | 0.267 | 6.24 |
+  | 6 | one 022f03905 | 0.843 | 0.240 | 15.39 |
+
+  Mean p95: next4 0.985, one 0.934. The 0.05 ms between them is less than the spread of `one` by itself (0.843 to 1.041); medians 0.261 and 0.254. Three runs a side cannot rule out a difference of that size, but nothing near the 4 ms bar.
 - `test_pad_pages` was red on bda6215b3 (the watch did not come at the arrest) and at another step on claude/one; Z mended the test in 818bd4e47, it runs again there. `test_journey_continuity` was killed for memory once (4 jobs), green alone.
 
 ## Red
