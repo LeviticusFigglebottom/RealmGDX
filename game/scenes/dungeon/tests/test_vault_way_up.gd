@@ -1,6 +1,7 @@
 extends SceneTree
 ## The one hole a player falls into in the Sunken Vault is the collapsed floor of cell B2. A real body, driven by the keys a
 ## player has (forward, jump, E and where he looks), falls through it and has to come up again:
+##   VW0  landed on the stone arch under that hole, he hops out again: both views, sword and shield or great axe, five places
 ##   VW1  he falls through B2's floor and stands in the drains, alive
 ##   VW2  up the servants' stair, the secret door opened from behind, through the wardrobe: he stands in the Gilded Room
 ##   VW3  and, fallen again, through the smugglers' door from its far side, the cellar and the hatch: he stands behind the bar
@@ -24,6 +25,7 @@ var _floors := {}
 var _open := {}
 var _jumps := 0
 var _doors_used: Array[String] = []
+const DROP := Vector2(342.6, 354.0)      # where a body fits down between the arch and the hole's east edge
 
 
 func _initialize() -> void:
@@ -105,6 +107,12 @@ func _way(from: Vector3i, there: Callable, not_by: Callable) -> Array[Vector3i]:
 					continue
 				came[n] = p
 				q.append(n)
+	var a := Vector3i(999, 999, 999)
+	var z := Vector3i.ZERO
+	for p: Vector3i in came:
+		a = a.min(p)
+		z = z.max(p)
+	print("     no way: %d cells reached from %s, between %s and %s" % [came.size(), from, a, z])
 	return []
 
 
@@ -206,13 +214,13 @@ func _walk(way: Array[Vector3i]) -> String:
 ## Into the hole on his own feet, from the floor of B2. Where he stands then, or (-1, -1, -1).
 func _fall() -> Vector3i:
 	var hole: Dictionary = DungeonBuilder.FLOOR_HOLE
-	var mid := Vector2((hole.lo.x + hole.hi.x) * 0.5, (hole.lo.z + hole.hi.z) * 0.5)
+	var mid := Vector2(hole.lo.x + 6.0, (hole.lo.z + hole.hi.z) * 0.5)      # one of the drain's arches crosses under the hole at lo.x + 12: whoever runs may land on it and get across
 	var spot := Vector3i(-1, -1, -1)
 	var near := INF
 	for x in range(hole.lo.x - 24, hole.hi.x + 24):
 		for z in range(hole.lo.z - 10, hole.hi.z + 24):
 			var far := Vector2(x - mid.x, z - mid.y).length()
-			if far < 16.0 or far > near:
+			if far < 12.0 or far > near or x >= hole.lo.x:             # from the west
 				continue
 			for f: Array in _floors_at(Vector2i(x, z)):
 				var c := Vector3i(x, f[0], z)
@@ -227,16 +235,66 @@ func _fall() -> Vector3i:
 		await physics_frame
 	print("     beside the hole at cell %s, on the floor %s" % [_cell(hero.global_position), hero.is_on_floor()])
 	var on := _world(Vector3i(int(mid.x), 48, int(mid.y))) - hero.global_position
-	for t in 60 * 8:
-		_face(hero.global_position + on)             # straight on: one of the drain's arches crosses under the hole, and he may land on it
-		_go(hero.global_position.y > 30.0 * S)
+	for t in 60 * 12:
+		var at := hero.global_position / S - cfg.voxel_offset
+		if hero.is_on_floor() and at.y < 46.0:
+			# on the arch under the hole: along it to where the broken floor stands furthest back, then off its east side
+			_face(hero.global_position + (Vector3(0.0, 0.0, DROP.y - at.z) if absf(DROP.y - at.z) > 0.4 and at.x < 338.5 else Vector3(DROP.x - at.x, 0.0, DROP.y - at.z)))
+		else:
+			_face(hero.global_position + on)
+		_go(at.y > 47.5 or hero.is_on_floor())
 		await physics_frame
-		if hero.global_position.y < 20.0 * S and hero.is_on_floor():
+		if t % 60 == 0:
+			print("     falling: %d at %s floor %s" % [t, at, hero.is_on_floor()])
+		if at.y < 20.0 and hero.is_on_floor():
 			break
 	_go(false)
 	for _k in 60:
 		await physics_frame
 	return _cell(hero.global_position)
+
+
+## From the arch under the hole: he runs at the edge until it stops him, then jumps with the ordinary key. "out", "down" or where he is.
+func _hop(z: float, dir: Vector3) -> String:
+	hero.global_position = (Vector3(337.0, 40.1, z) + cfg.voxel_offset) * S
+	hero.velocity = Vector3.ZERO
+	_go(false)
+	for _k in 30:
+		await physics_frame
+	for t in 60 * 5:
+		_face(hero.global_position + dir)
+		_go(true)
+		if t >= 60 and t % 40 == 0:
+			Input.action_press(&"jump")
+		elif t % 40 == 3:
+			Input.action_release(&"jump")
+		await physics_frame
+		var at := hero.global_position / S - cfg.voxel_offset
+		if hero.is_on_floor() and (at.y > 46.5 or at.y < 20.0):
+			_go(false)
+			Input.action_release(&"jump")
+			return "out" if at.y > 46.5 else "down"
+	_go(false)
+	return "held at %s" % (hero.global_position / S - cfg.voxel_offset)
+
+
+func _hops() -> void:
+	d.vault_loadout.fill_test_arms()
+	for arms: Array in [[1, "sword and shield"], [2, "great axe"]]:
+		d.vault_loadout.select_slot(arms[0])
+		d._vault_equip_active()
+		for view: StringName in [&"fp", &"tp"]:
+			pc.set_view(view)
+			var row := ""
+			var held := 0
+			var outs := 0
+			for z: float in [348.5, 353.5, 358.0, 364.5, 371.5]:
+				for dir: Vector3 in [Vector3.LEFT, Vector3.RIGHT]:
+					var end := await _hop(z, dir)
+					row += " %d%s:%s" % [int(z), "W" if dir.x < 0.0 else "E", end]
+					held += 1 if end.begins_with("held") else 0
+					outs += 1 if end == "out" else 0
+			_ok("VW0", held == 0 and outs >= 5, "off the arch, %s, %s view (in hand: %s):%s" % [arms[1], view, d.vault_loadout.get_active_loadout().get("archetype"), row])
 
 
 func _on_floor_cell(c: Vector3i) -> Vector3i:
@@ -273,6 +331,7 @@ func _run() -> void:
 			if args.has("plant=" + which):
 				door.locked = true
 
+	await _hops()
 	var ways: Array = [
 		["VW2", "up the servants' stair and through the secret door", "the Gilded Room",
 			func(c: Vector3i) -> bool: return c.y >= 104 and c.y <= 112 and c.z < 638 and c.x < 274,
