@@ -63,7 +63,7 @@ func _run() -> void:
 	if not await p.boot_clicks("", 11):
 		quit(1)
 		return
-	var mouth: Vector3 = p.v.world.world_pos(Vector3(p.v.world.anchors.dungeon_portal))
+	var mouth: Vector3 = p.v.world.world_pos(Vector3(p.v.world.anchors.get("barrow_mouth", p.v.world.anchors.dungeon_portal)))
 	var via := await p.go(mouth, 2.0)
 	p.log_row("at the barrow's mouth", "HUD '%s'" % p.hud_prompt(), via)
 	await p.key("E")
@@ -107,7 +107,7 @@ func _run() -> void:
 			elif out != "slow":
 				break
 		p.log_row("room %s (%s)" % [rm.id, rm.kind], "%s | %.0f s below | alive %d | %s" % [out, (Time.get_ticks_msec() - t0) / 1000.0, b.alive_count(), str(p.body_state())], "keys")
-		if p.hud_prompt() != "" and p.v._in_dungeon and not p.hud_prompt().containsn("climb") and not p.hud_prompt().containsn("up"):
+		if p.hud_prompt() != "" and p.v._in_dungeon and not p.hud_prompt().containsn("climb") and not p.hud_prompt().containsn("leave") and not p.hud_prompt().containsn("up"):
 			var h := p.hud_prompt()
 			await p.key("E")
 			await p.frames(20)

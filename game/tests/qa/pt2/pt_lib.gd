@@ -87,6 +87,9 @@ var boot_info := {}
 
 
 func boot_clicks(experience_id := "", seed_val := 11) -> bool:
+	for arg: String in OS.get_cmdline_user_args():          # seed=1: the world a new player gets
+		if arg.begins_with("seed="):
+			seed_val = int(arg.trim_prefix("seed="))
 	var tmp := OS.get_user_data_dir().path_join("qa3_" + tag)
 	DirAccess.make_dir_recursive_absolute(tmp)
 	var launcher: RealmLauncher = FD.make_launcher(tree, tmp, tag)
