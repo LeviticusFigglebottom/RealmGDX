@@ -69,11 +69,10 @@ const WATERING: Array = [
 const SINCE_SLOPES: Array[Vector2] = [Vector2(-76.5, 2.1), Vector2(-87.4, 11.6), Vector2(-87.2, 12.3), Vector2(-86.9, 13.0), Vector2(-86.6, 13.7), Vector2(-86.3, 14.4), Vector2(-86.0, 15.2), Vector2(-85.9, 16.1)]
 ## Levelled standing places on the natural slopes for things that must stand near a certain spot (ValleyGroundedProps): the bank is
 ## too steep there for a level foot. [place, radius or half extents, ground, apron, height over the water
-## or none: the ground's own]: the ferry landing beside the jetty's landward end, the wayfarer's and the cathedral's stones, the Flagon's
+## or none: the ground's own]: the ferry landing beside the jetty's landward end, the Flagon's
 ## kitchen. Not in `extra_pads`: nothing is kept off them.
 const STANDS: Array = [
-	[Vector2(-57.25, 28.5), 1.4, F.Mat.GRAVEL, 1.6, 0.6], [Vector2(-53.5, 0.75), 1.35, F.Mat.GRAVEL, 1.4],
-	[Vector2(-109.25, 21.0), 1.35, F.Mat.GRAVEL, 1.4], [Vector2(-14.5, -22.25), Vector2(2.25, 1.5), F.Mat.YARD, 0.75],
+	[Vector2(-57.25, 28.5), 1.4, F.Mat.GRAVEL, 1.6, 0.6], [Vector2(-14.5, -22.25), Vector2(2.25, 1.5), F.Mat.YARD, 0.75],
 ]
 ## What lies and grows round it: [kind, place, scale].
 const WATERING_DRESS: Array = [["rocks", Vector2(-76.0, 9.2), 0.45], ["rocks", Vector2(-75.9, 12.9), 0.5], ["rocks", Vector2(-74.1, 10.0), 0.3], ["rocks", Vector2(-77.3, 12.8), 0.35],

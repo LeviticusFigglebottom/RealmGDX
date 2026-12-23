@@ -136,6 +136,8 @@ func _actor(slot: int) -> RigActor:
 
 # ------------------------------------------------------------------ building
 
+const RAIL_M := 7.9                  # the hitching rail stands no further from the road's edge
+
 var _stale := false                   # the ground under it is another (ValleyWorld.ground_is_another)
 
 
@@ -217,6 +219,8 @@ func _place_stable() -> void:
 	var spec := {"id": String(sd.get("prop", "belorgard_stable")), "kind": "stable", "mech": "stable", "prop": String(sd.get("name", "")),
 		"want": Vector2(float(want_a[0]), float(want_a[1])), "search": float(sd.get("search", 14.0)),
 		"face": String(sd.get("face", "road")), "road_min": float(sd.get("road_min", 2.0))}
+	if world.landscape.land_rev >= VoxelTerrainField.SLOPES_REV:
+		spec["road_max"] = RAIL_M        # on the slopes level ground lies in more places, some far from the road; an old journey's stays where it is
 	var gp := ValleyGroundedProps.of(host)
 	var rec: Dictionary = {}
 	var lt := Time.get_ticks_usec()

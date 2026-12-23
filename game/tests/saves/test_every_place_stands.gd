@@ -1,13 +1,14 @@
 extends SceneTree
 ## Everything on the valley's fixed lists finds clear ground: the props, the travel places, the waystones, the lord's places, the stable, the
-## plots. On twenty home lands of today, one of them rolled, and on one from before the natural slopes; all in one running valley, as a load of
-## another journey lays them. The ferry stands by its jetty, as near the water as it always did. A finder says
+## plots. On twenty home lands of today, one of them rolled, and on one from before the natural slopes; seven in one running valley, as a load of
+## another journey lays them (this file, _b and _c). The ferry stands by its jetty, as near the water as it always did. A finder says
 ## "no clear ground for ..." when it gives up; that word is heard here, and the lists are counted too.
 ##   godot --headless --path game --script res://tests/saves/test_every_place_stands.gd
 ## Planted, each run: every spot kept clear of things; the finders must be heard giving up.
 
 const Lib := preload("res://tests/saves/home_land_lib.gd")
-const LANDS: Array[int] = [1, 7, 42, 918273, 55120011, 1700000321, 1075298205, 2, 3, 99, 512, 7001, 20261223, 31337, 4242424, 88888888, 123456789, 987654321, 2000000011]
+const LANDS: Array[int] = [1, 7, 42, 918273, 55120011, 1700000321, 1075298205]
+const LATE_S := 5.0               # the travel places and the lord's come with their keepers' next look at the town
 const JETTY_FOOT := Vector2(-57.0, 30.25)      # the landward end of its boards
 const REST_M := 0.101             # how far a thing's origin or use point may lie under the ground there (ValleyGroundedProps.LEVEL_M)
 
@@ -41,16 +42,19 @@ func _ok(c: bool, what: String) -> void:
 	fails += 0 if c else 1
 
 
+## The home lands this run lays: [number, ground rev]. The first is opened, the others are loaded into it.
+func _lands() -> Array:
+	return LANDS.map(func(n: int) -> Array: return [n, ValleySession.GROUND_REV])
+
+
 func _run() -> void:
 	OS.set_environment("REALM_REGION", "0")
 	var ear := Ear.new()
 	OS.add_logger(ear)
 	var tmp := OS.get_user_data_dir().path_join("every_place")
 	DirAccess.make_dir_recursive_absolute(tmp)
-	var rolled := randi_range(1000, 2000000000)
-	var rows: Array = LANDS.map(func(n: int) -> Array: return [n, ValleySession.GROUND_REV])
-	rows.append_array([[rolled, ValleySession.GROUND_REV], [1, 1]])
-	var lv: LivingValley = await Lib.open(self, tmp, {"seed": 1})
+	var rows := _lands()
+	var lv: LivingValley = await Lib.open(self, tmp, {"seed": int(rows[0][0])})
 	for row: Array in rows:
 		var name := "home land %d of ground %d" % row
 		if rows.find(row) > 0:
@@ -61,6 +65,11 @@ func _run() -> void:
 			ValleyEconomyBinding.of(lv).after_world_ready()
 			for _i in 12:
 				await physics_frame
+		var late := int(LATE_S * Engine.physics_ticks_per_second)
+		while late > 0 and not (_moved_in(lv, ValleyLordPlaces.find_lord(lv)) and _moved_in(lv, ValleyTravelPlaces.ensure(lv))):
+			await physics_frame
+			late -= 1
+		_ok(late > 0, "%s: the travel places and the lord's stand on it within %.0f s" % [name, LATE_S])
 		var hs := lv.find_children("*", "ValleyHomestead", true, false)
 		var plots := 0
 		if not hs.is_empty():
@@ -99,6 +108,10 @@ func _run() -> void:
 	OS.remove_logger(ear)
 	print("SUMMARY %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
 	quit(0 if fails == 0 else 1)
+
+
+static func _moved_in(lv: LivingValley, places: ValleyTravelPlaces) -> bool:
+	return places != null and places.is_built_for(lv.world)
 
 
 static func _list(gp: ValleyGroundedProps) -> Array[Dictionary]:

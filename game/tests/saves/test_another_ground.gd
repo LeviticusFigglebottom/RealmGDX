@@ -12,8 +12,9 @@ const DEEP := 5
 const NEAR_M := 0.02              # up or down: what the ground does; aside a body may drift by AWAY_M in its idle steps
 const AWAY_M := 0.4
 const ROWS := 400                 # entries of one list that are looked at
-## Not held places but what goes on: the carts under way (by the hour), where a body's limbs are in its idle sway, the sounds just played.
-const GOES_ON: Array[String] = ["/RoadTraffic~1.groups[", "[anim]._", "/WildlifeHerds~1._carts[", "/Rig~", ".anim.", "._seg_prev", "/SoundBank~", "/WorldAudioBridge~"]
+## Not held places but what goes on: the carts under way (by the hour), where a body's limbs are in its idle sway, the sounds just played, which way
+## the camera looks.
+const GOES_ON: Array[String] = ["/RoadTraffic~1.groups[", "[anim]._", "/WildlifeHerds~1._carts[", "/Rig~", ".anim.", "._seg_prev", "/SoundBank~", "/WorldAudioBridge~", "/PlayerController~"]
 
 var fails := 0
 var _seen := {}
