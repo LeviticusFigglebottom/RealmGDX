@@ -470,7 +470,7 @@ func unregister_slot(player_slot: int) -> Dictionary:
 				prop["tax_arrears_cp"] = 0
 				(prop["stash"] as Dictionary).clear()
 				_empty_chest(player_slot, prop)   # the house is lost: what lay in its chest is lost with it
-				prop["available_for_sale"] = (int(prop["npc_owner_id"]) == 0 and String(prop["condition"]) != "ruined")
+				prop["available_for_sale"] = ((int(prop["npc_owner_id"]) == 0 or not bool(prop["npc_alive"])) and String(prop["condition"]) != "ruined")
 	_slots.erase(player_slot)
 	return {"ok": true, "player_slot": player_slot}
 
@@ -584,6 +584,33 @@ func purchase_property(player_slot: int, building_id: int, settlement_standing: 
 	return {"ok": true, "deed": _public_deed(prop), "receipt": receipt}
 
 
+## A living notable names `heir_slot` in their will for every house of theirs that nobody holds. Returns how many.
+func set_will(npc_owner_id: int, heir_slot: int, relation: String) -> int:
+	var n := 0
+	if npc_owner_id <= 0 or not is_valid_slot(heir_slot):
+		return n
+	for bid_v: Variant in properties:
+		var prop: Dictionary = properties[bid_v]
+		if int(prop["npc_owner_id"]) == npc_owner_id and int(prop["owner_slot"]) < 0 and bool(prop["npc_alive"]):
+			prop["will_heir_slot"] = heir_slot
+			prop["will_heir_relation"] = relation
+			n += 1
+	return n
+
+
+## A notable died and left no will: the town sells their house at its price.
+func escheat_to_town(building_id: int, death_tick: int) -> bool:
+	var prop: Dictionary = properties.get(building_id, {})
+	if prop.is_empty() or int(prop["owner_slot"]) >= 0 or not bool(prop["npc_alive"]):
+		return false
+	prop["npc_alive"] = false
+	prop["death_tick"] = maxi(0, death_tick)
+	prop["will_heir_slot"] = -1
+	prop["will_heir_relation"] = ""
+	prop["available_for_sale"] = true
+	return true
+
+
 func record_notable_death(npc_owner_id: int, death_tick: int) -> Dictionary:
 	if not _is_valid_int(npc_owner_id) or npc_owner_id <= 0:
 		return {"ok": false, "error": "invalid npc_owner_id"}
@@ -607,7 +634,7 @@ func record_notable_death(npc_owner_id: int, death_tick: int) -> Dictionary:
 					"player_caused": false,
 					"importance": 0.80,
 					"tick": death_tick,
-					"text": "%s has passed; probate opened on %s." % [String(prop["npc_owner_name"]), String(prop["label"])],
+					"text": "%s is dead, and has left you %s in %s. The will is on its door." % [String(prop["npc_owner_name"]), String(prop["label"]), String(prop["settlement_name"])],
 				})
 
 	if probated.is_empty():
@@ -676,7 +703,7 @@ func claim_inheritance(player_slot: int, building_id: int, inheritance_tax_rate:
 			"player_caused": true,
 			"importance": 0.78,
 			"tick": tick,
-			"text": "Estate inherited: %s transferred from %s (tax %d cp)." % [String(prop["label"]), String(prop["npc_owner_name"]), tax_cp],
+			"text": "%s is yours by the will of %s. The town took %s." % [String(prop["label"]), String(prop["npc_owner_name"]), VoiceWords.money(tax_cp)],
 		})
 		notice_feed.push_event(player_slot, "event.Inheritance", {
 			"settlement_id": int(prop["settlement_id"]),

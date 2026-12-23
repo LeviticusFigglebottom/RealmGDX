@@ -3,9 +3,10 @@ extends Node3D
 ## Switches the view to underwater when the camera dips below a water surface: the full-screen
 ## underwater pass (shaders/underwater.gdshader), drifting silt around the eye, and no above-water
 ## haze. Reads the same body values as the surface material, so above and below agree.
-## Works anywhere: it only needs water_height(x, z) for the column the camera is in (a river's takes the point itself).
+## Works anywhere: it only needs water_height(x, z) for the column the camera is in (a river takes river_height, by the point).
 
 var water_height: Callable          # world (x, z) -> surface y, or -INF
+var river_height: Callable          # the same for a river: world point -> surface y, or -INF
 var surface_material: ShaderMaterial
 var environment: Environment
 var hide_when_under: Array[Node3D] = []   # above-water things (dust motes) that vanish under water
@@ -46,10 +47,10 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	var cam := get_viewport().get_camera_3d()
-	if cam == null or not water_height.is_valid():
+	if cam == null or not (river_height if river else water_height).is_valid():
 		return
 	var p := cam.global_position
-	var h: float = water_height.call(p) if river else water_height.call(p.x, p.z)
+	var h: float = river_height.call(p) if river else water_height.call(p.x, p.z)
 	var near_surface := h > -INF and p.y < h + 0.25
 	_quad.visible = near_surface
 	_quad.global_position = p - cam.global_basis.z * 0.5

@@ -848,10 +848,6 @@ func bind_world(ctx: Dictionary) -> void:
 		if realm_tag == "":
 			realm_tag = place_name.strip_edges() if place_name.strip_edges() != "" else (place_kind.strip_edges() if place_kind.strip_edges() != "" else "living_realm")
 		var chunk_cnt := int(ctx.get("chunk_count", 0))
-		if chunk_cnt <= 0 and get_parent() != null:
-			var w_obj: Variant = get_parent().get("world")
-			if w_obj is Object and (w_obj as Object).has_method(&"loaded_chunk_count"):
-				chunk_cnt = maxi(0, int((w_obj as Object).call(&"loaded_chunk_count")))
 		var pillar_cnt := int(ctx.get("active_sim_pillars", dev_console.subsystem_count() if dev_console != null else 0))
 		perf_telemetry_hud.set_realm_tags(realm_tag, chunk_cnt, pillar_cnt, player_slot)
 		perf_telemetry_hud.set_text_scale(clampf(text_scale * 0.88, 0.75, 1.35), int(_effective_viewport_size().y))

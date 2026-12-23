@@ -179,6 +179,9 @@ var respawns: int:
 	get: return fall_net.respawns if fall_net != null else 0
 
 ## Arrivals (docs/slice/b1/SAFETY.md): a body set down where the ground is still to come is held there.
+## Belorgard stands on another ground than before in this same ValleyWorld (a journey of another home land was loaded into a running
+## one). Who sets things on that ground once and outlives a load listens and sets them again; what hangs under this node is built anew by every load.
+signal ground_is_another
 signal arrival_held(body: Node3D, at: Vector3)
 signal arrival_released(body: Node3D, at: Vector3, corrected: bool)
 var built_hamlet_idx := 0            # which of the session's hamlets this world was built as (the hub with the region on)
@@ -240,6 +243,9 @@ func build(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Dictionar
 	return build_valley(p_session, hamlet_idx, opts)
 
 
+var _home_ground := Vector2i.MIN          # the home land last built here: [seed, number]
+
+
 ## Builds the complete 512 m x 512 m sculpted Living Valley + 2 km mountain horizon scene!
 func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Dictionary = {}) -> Dictionary:
 	build_timings.clear()
@@ -276,9 +282,17 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	# Belorgard's ground, plots and growth are the journey's home land, whatever the switches say today: the houses, chests and
 	# heroes of its saves stand on it. (A country of another seed does not yet join its rim: owed before the country is on.)
 	var ground_seed := world_seed_val
-	if session != null and hamlet_idx == 0:
-		ground_seed = session.home_land_seed
+	var land_rev := ValleySession.GROUND_REV
+	if session != null:
+		land_rev = session.home_land_rev        # the other hamlets' own basins as well: all are cut from one field
+		if hamlet_idx == 0:
+			ground_seed = session.home_land_seed
 
+	var another := false
+	if hamlet_idx == 0:
+		var land := Vector2i(ground_seed, land_rev)
+		another = _home_ground != Vector2i.MIN and land != _home_ground
+		_home_ground = land
 	_clear_roots()
 	structures.clear()
 	villagers.clear()
@@ -301,7 +315,9 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 
 	# 2. Prepare the valley's design, its site plan and the voxel ground (ValleyLandscapeBuilder.prepare).
 	landscape = _LandscapeBuilderT.new()
-	landscape.prepare(ground_seed, biome_id, build_visuals_enabled or (build_collision and not legacy_no_collision))
+	if session != null and session.get(&"chronicle") != null:
+		landscape.burnt = ValleySiege.burnt_sites(session, int(session.active_settlement_id))
+	landscape.prepare(ground_seed, biome_id, build_visuals_enabled or (build_collision and not legacy_no_collision), land_rev)
 	water_level = _LandscapeBuilderT.WATER_LEVEL
 	world_bounds = _LandscapeBuilderT.WORLD_BOUNDS
 	kill_y = landscape.min_height - 14.0
@@ -312,7 +328,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		region.name = "RegionPager"
 		region.use_native = OS.get_environment("REALM_REGION_NATIVE") != "0"
 		var rplan := RegionDesign.plan_for(session, settlement_id, world_seed_val, opts)
-		var settle_in := SettlementPlanner.journey_inputs(session, rplan)
+		var settle_in := SettlementPlanner.journey_inputs(session, rplan, RegionLay.key_of(world_seed_val, settlement_id))
 		settle_in["roadside"] = RegionRoadside.journey_facts(session, rplan, String(culture_id))   # cloud L roadside
 		region.prepare(landscape, world_seed_val, rplan, settle_in)
 		world_bounds = region.bounds()
@@ -459,7 +475,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		# The view from under the river: its murk, the shafts of light, silt drifting by the eye.
 		var under := Underwater.new()
 		under.name = "UnderwaterView"
-		under.water_height = query_water_y
+		under.river_height = query_water_y
 		under.river = true
 		if region != null and region.look != null:
 			under.river_look = region.look.dress_water
@@ -469,6 +485,8 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	_setup_matter_sim()
 
 	_stage("lights_matter_sim")
+	if another:
+		ground_is_another.emit()
 	return {
 		"ok": true,
 		"settlement_id": settlement_id,

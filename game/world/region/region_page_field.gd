@@ -390,8 +390,104 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, _my_pads: Array) -> Array:
 		if pd.is_empty():
 			return native.call(&"cells", ci0, cj0, nw, nh)
 		if native_pads and kernel_pads_ok():
-			return native.call(&"cells_padded", ci0, cj0, nw, nh, pd)
-	return _cells_gd(ci0, cj0, nw, nh, pd)
+			return _ways(native.call(&"cells_padded", ci0, cj0, nw, nh, pd), ci0, cj0, nw, nh, pd)
+	return _ways(_cells_gd(ci0, cj0, nw, nh, pd), ci0, cj0, nw, nh, pd)
+
+
+## A pad laid as a way (a town's street: its material number and a half, WAY) is graded like a road: its cells carry the road
+## flag, and the mesher draws them as a slope instead of a stair (VoxelTerrainMesher._road_grade). The passes read the
+## material's whole part, so only this looks at the half.
+const WAY := 0.5
+
+
+static func is_way(pads: PackedFloat64Array, p: int) -> bool:
+	return pads[p + 4] >= 0.0 and pads[p + 4] - floorf(pads[p + 4]) > 0.25
+
+
+## How much a way pad's height counts at `d` metres from its middle: all of it there, none at its edge.
+static func way_weight(d: float, r: float) -> float:
+	var t := 1.0 - d / r
+	return t * t + 0.0001
+
+
+## The cells of the ways: they carry the road flag, and stand at the weighted mean of the way pads round them (RegionDesign.
+## pads_height has the same rule). Laid one over the other as flat discs, the last on top, a rise meant for ten metres came down to
+## the two or three where one disc ended. Worked on the pads' half-metre lattice; a road's own cells stay as they are, and
+## what is laid over a street later (a square) keeps its level.
+func _ways(c: Array, ci0: int, cj0: int, nw: int, nh: int, pd: PackedFloat64Array) -> Array:
+	var li0 := ci0 >> 1
+	var lj0 := cj0 >> 1
+	var lw := ((ci0 + nw - 1) >> 1) - li0 + 1
+	var lh := ((cj0 + nh - 1) >> 1) - lj0 + 1
+	var sw := PackedFloat32Array()
+	var sy := PackedFloat32Array()
+	var top := PackedByteArray()                        # 1: a way lies here, 3: and its road flag; 0: none, or something over it
+	for p in range(0, pd.size(), PAD_N):
+		var way := is_way(pd, p)
+		if sw.is_empty():
+			if not way:
+				continue
+			sw.resize(lw * lh)
+			sy.resize(lw * lh)
+			top.resize(lw * lh)
+		var r := pd[p + 2]
+		var hx := pd[p + 5]
+		var hz := pd[p + 6]
+		var cx := (pd[p] - x0) * 2.0 - float(li0) - 0.5   # in lattice steps, from the first node
+		var cz := (pd[p + 1] - z0) * 2.0 - float(lj0) - 0.5
+		var ex := (hx if hx > 0.0 else r) * 2.0
+		var ez := (hz if hx > 0.0 else r) * 2.0
+		var y := pd[p + 3]
+		for j in range(maxi(ceili(cz - ez), 0), mini(floori(cz + ez), lh - 1) + 1):
+			var dz := (float(j) - cz) * 0.5
+			var ix := ex
+			if hx <= 0.0:
+				var q := r * r - dz * dz
+				if q <= 0.0:
+					continue
+				ix = sqrt(q) * 2.0
+			for i in range(maxi(ceili(cx - ix), 0), mini(floori(cx + ix), lw - 1) + 1):
+				var k := j * lw + i
+				if not way:
+					top[k] = top[k] & 2                    # the flag stays, the height is the other's
+					continue
+				var dx := (float(i) - cx) * 0.5
+				var d := sqrt(dx * dx + dz * dz)
+				var w := way_weight(d, r)
+				sw[k] += w
+				sy[k] += w * y
+				top[k] = top[k] | (3 if d < r - 0.5 else 1)
+	if sw.is_empty():
+		return c
+	var hq: PackedInt32Array = c[0]
+	var mm: PackedByteArray = c[1]
+	var rr: PackedByteArray = c[2]
+	for lj in lh:
+		for li in lw:
+			var k := lj * lw + li
+			var t := top[k]
+			if t == 0:
+				continue
+			var q := roundi(sy[k] / sw[k] * INV_CELL)
+			for j in range(maxi((lj + lj0) * 2 - cj0, 0), mini((lj + lj0) * 2 - cj0 + 1, nh - 1) + 1):
+				for i in range(maxi((li + li0) * 2 - ci0, 0), mini((li + li0) * 2 - ci0 + 1, nw - 1) + 1):
+					var at := j * nw + i
+					if t & 2 and (mm[at] >> 2) == VERGE_M:
+						mm[at] = (DIRT_M << 2) | (mm[at] & 3)      # a road's cut end has a grass shoulder too: not across the way
+					if rr[at] == LIES_WAY:
+						continue                           # the region's own road
+					if t & 1:
+						hq[at] = q
+					if t & 2:
+						rr[at] = LIES_WAY
+	c[0] = hq
+	c[1] = mm
+	c[2] = rr
+	return c
+
+
+const VERGE_M: int = Mat.VERGE
+const DIRT_M: int = Mat.DIRT
 
 
 ## VoxelTerrainField.cells_of for a page: the same rules without Belorgard's hand-drawn places, with the water level
@@ -513,7 +609,7 @@ func _cells_gd(ci0: int, cj0: int, nw: int, nh: int, pd: PackedFloat64Array = Pa
 					mb = pad_mat * 4 + (0 if paved else (mb & 3))
 				mm[(lj - MARGIN) * nw + (li - MARGIN)] = mb
 				if road < 1.5 and river > 2.0 and not padded:
-					rr[(lj - MARGIN) * nw + (li - MARGIN)] = 1
+					rr[(lj - MARGIN) * nw + (li - MARGIN)] = LIES_WAY
 				elif (river > 2.0 or (river > 0.6 and h > wl + 1.4)) and not on_pad:
 					rr[(lj - MARGIN) * nw + (li - MARGIN)] = bend_flag(mb >> 2)
 	# Neighbour passes (Jacobi, so the result does not depend on which tile computes a cell).

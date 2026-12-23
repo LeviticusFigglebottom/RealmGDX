@@ -40,7 +40,7 @@ const JourneyStartT := preload("res://scenes/valley/journey_start.gd")
 
 ## What realm travel carries between scenes (WS1): the journey's world and the player's choices.
 const JOURNEY_KEYS: Array[String] = [
-	"seed", "home_land_seed", "preset", "overrides", "settlement_id", "settlement_name", "background", "adopt_person", "opening_preset",
+	"seed", "home_land_seed", "home_land_rev", "preset", "overrides", "settlement_id", "settlement_name", "background", "adopt_person", "opening_preset",
 	"creator",   # P5: the character (appearance, lifepath, discipline), so every scene dresses the same body
 	"experience",   # VISION P2: the way the journey began ({id, road}), so the opening's road holds in every scene
 ]
@@ -168,7 +168,7 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	AutosaveManager.settle_all()                     # a save being written behind play is on disk before the program ends
-	for pw: Node in [_parked_valley, _parked_inn]:   # P1 perf: their detached WorldEnvironments go with them
+	for pw: Node in [_parked_valley, _parked_inn, _inn_build]:   # P1 perf: their detached WorldEnvironments go with them (the inn still being built behind play too)
 		if pw != null and is_instance_valid(pw):
 			WorldParkingT.discard(pw)
 	_teardown_realm_travel_ui(false)

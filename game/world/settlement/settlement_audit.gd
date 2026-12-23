@@ -4,7 +4,7 @@ extends RefCounted
 ## "random stuff everywhere ... not even oriented correctly"). Reads a finished design; every breach is a line of text:
 ##   prop    every loose piece belongs to something (its part's or dress row's `of`) and stands by it: against its building's
 ##           wall with its back to it, on the square, by its street, in its field or its compound; none in a street's way
-##   square  the square's own piece stands in its middle; stalls, seats and the board face the market
+##   square  the square's own piece stands on it, beside the ways that cross there; stalls, seats and the board face the market
 ##   house   every door looks at its street
 ##   gate    square to its road and to the wall either side of it, the road through its middle
 ##   wall    the ring closes: run meets run, no overlap, no step a walker sees; only water opens it
@@ -18,6 +18,13 @@ const FACES_IN := ["market_stall", "bench", "notice_board", "hitching_rail", "wa
 
 static func _cos(deg: float) -> float:
 	return cos(deg_to_rad(deg))
+
+
+static func _rect_poly(rc: Rect2, pts: PackedVector2Array) -> float:
+	var best := INF
+	for i in range(1, pts.size()):
+		best = minf(best, SettlementCity.rect_seg_dist(rc, pts[i - 1], pts[i]))
+	return best
 
 
 static func half_of(type: String, rot: int) -> Vector2:
@@ -74,7 +81,8 @@ static func faults(design: RegionDesign, rec: Dictionary) -> Array:
 			if FACES_IN.has(type) and pos.distance_to(c) > 2.0:
 				# to the middle, or across the market to the row opposite
 				var v := c - pos
-				if front.dot(v) < 0.5:
+				var heart: Vector2 = (rec["centre_pieces"] as Array)[0]["pos"] if not (rec["centre_pieces"] as Array).is_empty() else c
+				if front.dot(v) < 0.5 and (heart.distance_to(pos) > 7.0 or front.dot(heart - pos) < 0.5):      # nor on the well it stands by
 					out.append("square %s turns its back on the market" % said)
 		elif of == "street":
 			var best := INF
@@ -119,15 +127,82 @@ static func faults(design: RegionDesign, rec: Dictionary) -> Array:
 			if door.distance_to(pos) < 8.0 and SettlementCity.rect_seg_dist(rc, door, door + (b3["front"] as Vector2) * 1.2) < 0.35:
 				out.append("door %s blocks the door of %s" % [said, b3["id"]])
 	# ---- the square's middle
-	var mid: Array = (rec["centre_pieces"] as Array).filter(func(q: Dictionary) -> bool: return (q["pos"] as Vector2).distance_to(c) < 2.5)
+	var mid: Array = (rec["centre_pieces"] as Array).filter(func(q: Dictionary) -> bool: return not FACES_IN.has(String(q["type"])) and sq.grow(-0.5).has_point(q["pos"]))
 	if mid.is_empty():
 		out.append("square %s: nothing in its middle" % id)
+	for q2: Dictionary in rec["centre_pieces"]:                  # and every way through it is free: a horse was stopped by a well
+		var hq := SettlementCity._square_half(String(q2["type"]), int(q2["rot"]))
+		for st4: Dictionary in streets:
+			if int(st4.get("level", 1)) == 0 and _rect_poly(Rect2((q2["pos"] as Vector2) - hq, hq * 2.0), st4["points"]) < float(st4["half_width"]):
+				out.append("square %s: the %s at (%.1f, %.1f) stands in the way" % [id, q2["type"], (q2["pos"] as Vector2).x, (q2["pos"] as Vector2).y])
+				break
 	# ---- doors
 	for b4: Dictionary in rec["buildings"]:
 		var fr := SettlementPlanner.in_world(b4, Vector2(0, 1))
 		if fr.dot(b4["front"]) < 0.96 or fr.dot((b4["edge"] as Vector2) - (b4["door"] as Vector2)) < 0.0:
 			out.append("house %s: the door of %s (%s) does not look at its street" % [id, b4["id"], b4["type"]])
 	out.append_array(wall_faults(design, rec))
+	out.append_array(gate_ways(design, rec))
+	return out
+
+
+const GATE_WAY_M := 40.0
+const GATE_STEP_M := 0.15
+
+
+## The way in: along the road through each gate, the first forty metres inside are a way all along (a road's bed or a paved street),
+## and as it is drawn (its height averaged over the three metres round, as the mesher grades a way) no step is above 0.15 m.
+static func gate_ways(design: RegionDesign, rec: Dictionary) -> Array:
+	var out: Array = []
+	var c: Vector2 = rec["pos"]
+	for w: Dictionary in rec.get("walls", []):
+		if not bool(w["gate"]) or String(w["side"]) != "gate":
+			continue
+		var way := PackedVector2Array()
+		for rd: Dictionary in design.plan.get("roads", []):
+			if SettlementPlanner.poly_dist(w["pos"], rd["points"]) < 2.0:
+				way = rd["points"]
+		if way.is_empty():
+			for st: Dictionary in rec["streets"]:
+				if SettlementPlanner.poly_dist(w["pos"], st["points"]) < 2.0:
+					way = st["points"]
+		if way.is_empty():
+			out.append("way %s: no road or street through the gate at (%.0f, %.0f)" % [rec["hamlet_id"], (w["pos"] as Vector2).x, (w["pos"] as Vector2).y])
+			continue
+		var k0 := SettlementCity.Build._along(way, w["pos"])
+		var bed := design.graded_way(w["pos"])
+		if is_finite(bed) and absf(float(w["y"]) - bed) > GATE_STEP_M - 0.07:              # its floor is a voxel (0.06 m) proud
+			out.append("way %s: the gate's floor lies %.2f m off its road at (%.0f, %.0f)" % [rec["hamlet_id"], float(w["y"]) - bed, (w["pos"] as Vector2).x, (w["pos"] as Vector2).y])
+		var inn := 1.0 if (SettlementPlanner.poly_at(way, k0 + 6.0)[0] as Vector2).distance_to(c) < (w["pos"] as Vector2).distance_to(c) else -1.0
+		var hs := PackedFloat64Array()
+		var L := SettlementPlanner.poly_len(way)
+		var k := 0.0
+		while k <= GATE_WAY_M:
+			var at := k0 + inn * k
+			if at < 0.0 or at > L:
+				break
+			var p: Vector2 = SettlementPlanner.poly_at(way, at)[0]
+			var here := design.way_at(p.x, p.y)
+			if not bool(here[0]):
+				var sq: Rect2 = rec.get("square", Rect2())
+				if sq.grow(4.0).has_point(p):
+					break                                  # the way in ends at the market
+				out.append("way %s: no paving %.0f m inside the gate at (%.0f, %.0f)" % [rec["hamlet_id"], k, (w["pos"] as Vector2).x, (w["pos"] as Vector2).y])
+				break
+			hs.append(float(here[1]))
+			k += 0.25
+		var was := INF
+		for i in hs.size():
+			var sum := 0.0
+			var n := 0
+			for j in range(maxi(i - 6, 0), mini(i + 6, hs.size() - 1) + 1):
+				sum += hs[j]
+				n += 1
+			var g := sum / float(n)
+			if was != INF and absf(g - was) > GATE_STEP_M:
+				out.append("way %s: a step of %.2f m, %.0f m inside the gate at (%.0f, %.0f)" % [rec["hamlet_id"], absf(g - was), float(i) * 0.25, (w["pos"] as Vector2).x, (w["pos"] as Vector2).y])
+				break
+			was = g
 	return out
 
 
@@ -193,6 +268,9 @@ static func wall_faults(design: RegionDesign, rec: Dictionary) -> Array:
 				out.append("gate %s: no road through its middle (%.1f m off)" % [id, best])
 			else:
 				var rd := SettlementCity.way_dir(way, w["pos"])
+				var met := SettlementCity.meeting(design.plan.get("roads", []).map(func(r1: Dictionary) -> PackedVector2Array: return r1["points"]), w["pos"], rec["pos"])
+				if not met.is_empty():                       # roads that meet at the gate: square to the way through
+					rd = met[1]
 				if absf(rd.dot(w["dir"])) < _cos(GATE_DEG + 4.0):
 					out.append("gate %s: %.0f degrees off its road" % [id, rad_to_deg(acos(clampf(absf(rd.dot(w["dir"])), 0.0, 1.0)))])
 	# A road that comes to the wall finds a gate, or the wall stops for it: no run stands across its way.

@@ -748,6 +748,9 @@ func _write_job(job: Dictionary, ring_size: int) -> void:
 	if not job.has("path"):
 		var tgt := pick_autosave_target(wid, ring_size)
 		if not bool(tgt["ok"]):
+			var left: Dictionary = job["taken"]
+			if left.has("chronicle_file"):
+				DirAccess.remove_absolute(String(left["chronicle_file"]))
 			job["result"] = {"ok": false, "code": String(tgt["code"]), "error": String(tgt["error"])}
 			return
 		job["path"] = String(tgt["path"])

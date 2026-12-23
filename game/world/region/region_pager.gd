@@ -147,6 +147,7 @@ var priority_fn := Callable()         # () -> Array[Vector3]: places a held arri
 ## A held place's blocks: the one under it and any whose edge is within this of it (ValleyWorld sets the body down
 ## only when the ground this far round it is live too, so its first step does not cross into a block still to come).
 const HELD_REACH_M := 2.0
+const NOTES := 2000                   # so many of the newest lines and measurements are kept: a long journey made them without end
 var log_lines: Array[String] = []     # one line per page or block event (the spike's measurements)
 var frame_us := 0                     # main-thread time of the last _process
 var _casters: Array = []              # far_shadows: the live blocks' casters (Block.casters), shadows by distance
@@ -185,6 +186,7 @@ var _ring_cols := PackedColorArray()
 var _far_jobs: Array = []             # far-ground pages still at work: [task id, {node}]
 var far_ground := {}                  # Vector2i -> MeshInstance3D: every open page's far ground, once built
 var far_stats := {"verts": 0, "ms": 0.0, "pages": 0}
+var _town_ways: Array = []            # _ways_in_towns: made with the design, then only read (on workers)
 var _far_boxes := {}                  # tree variant -> AABB of its far mesh (read on workers)
 var _quads: Array[Quad] = []
 var _quad_busy: Quad = null
@@ -251,6 +253,7 @@ func prepare(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}
 	design = RegionDesign.new()
 	design.settlement_facts = p_settle.get("facts", {})      # cloud F, SETTLEMENTS.md: the journey's Chronicle facts
 	design.settlement_knobs = p_settle.get("knobs", {})      # and settlement.* settings
+	design.variant_of = p_settle.get("variant_of", Callable())      # houses burnt since (TownMarks)
 	design.set_meta(&"poi_knobs", p_settle.get("poi_knobs", {}))   # cloud L pois: world.poi_density, content.*
 	design.set_meta(&"poi_events", p_settle.get("poi_events", []))  # cloud L pois: Chronicle events with a place (POIS.md)
 	design.set_meta(&"poi_sites", p_settle.get("poi_sites", []))    # cloud L pois: Chronicle get_sites rows (POIS.md)
@@ -258,6 +261,7 @@ func prepare(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}
 	look = RegionBiomeLook.new()        # cloud L looks: palette now, ground map on workers
 	look.start(design)
 	open_pages = design.open_pages()
+	_town_ways = _ways_in_towns()
 	roadside = RegionRoadside.new()
 	roadside.setup(design, seed_val, p_settle.get("roadside", {}))
 	if Bank.Fine.on():
@@ -427,6 +431,14 @@ func collision_live(x: float, z: float) -> bool:
 	for run in site_runs:
 		if run.state != LIVE and run.rect.has_point(Vector2(x, z)):
 			return false
+	# A bridge's deck comes with the block its middle stands in: over the water of the next one there is nothing to stand on till then.
+	for bg: Dictionary in design.bridges:
+		var rel := Vector2(x, z) - (bg["pos"] as Vector2)
+		var bd: Vector2 = bg["dir"]
+		if absf(rel.dot(bd)) <= float(bg["half_len"]) + 0.5 and absf(rel.cross(bd)) <= float(bg["half_width"]):
+			var mid := block_at((bg["pos"] as Vector2).x, (bg["pos"] as Vector2).y)
+			if mid == null or mid.state != LIVE:
+				return false
 	return true
 
 
@@ -543,6 +555,39 @@ func _exit_tree() -> void:
 				body.free()
 	if overworld != null and is_instance_valid(overworld) and overworld.bank != null and overworld.bank.region != null:
 		overworld.bank.region.call(&"let_go")          # after the blocks above, which wait for the variants they draw
+	_let_go()
+
+
+## A page knows its blocks and quads, a block its page and its sites, a site its block, the travellers their roadside: rings
+## that count themselves alive for ever. Whoever quick-loaded with the country on kept the whole old country each time (about
+## 320 MB; probe_quickload_kept.gd names it), so the rings are opened when the pager goes.
+func _let_go() -> void:
+	for b in _all_blocks:
+		b.steps.clear()
+		b.out = {}
+		b.runs.clear()
+		b.page = null
+	for run in site_runs:
+		run.block = null
+		run.out = {}
+	for q in _quads:
+		q.page = null
+	for p: Vector2i in pages:
+		var pg: Page = pages[p]
+		pg.blocks.clear()
+		pg.quads.clear()
+	pages.clear()
+	_all_blocks.clear()
+	_near_blocks.clear()
+	_commit.clear()
+	_quads.clear()
+	_quad_busy = null
+	site_runs.clear()
+	_misc_steps.clear()
+	if roadside != null:
+		roadside.travellers = null
+	focus_fn = Callable()
+	priority_fn = Callable()
 
 
 func _process(_dt: float) -> void:
@@ -760,7 +805,7 @@ func _want_blocks(focus: Array[Vector3]) -> void:
 				WorkerThreadPool.wait_for_task_completion(b.task)
 				b.task = -1
 				b.state = COMMITTING
-				(stats["block_job_ms"] as Array).append(b.out["ms"])
+				_note("block_job_ms", b.out["ms"])
 				_commit.append(b)                # its steps were planned by its task (_plan_commit)
 			else:
 				busy += 1
@@ -1071,13 +1116,13 @@ func _want_sites(focus: Array[Vector3]) -> void:
 		best.task = WorkerThreadPool.add_task(_site_task.bind(best, mat, glow), best_d < 0.0, "region site")   # ahead of the pool's scenery when someone waits
 	if visuals:
 		_want_far_sites()
-		if _pack_task >= 0 and WorkerThreadPool.is_task_completed(_pack_task):
-			WorkerThreadPool.wait_for_task_completion(_pack_task)
-			_pack_task = -1
-		if _pack_task < 0 and Time.get_ticks_msec() - _packed_at > PACK_EVERY_MS:
-			_packed_at = Time.get_ticks_msec()
-			_pack_task = WorkerThreadPool.add_task(sites_kit.pack_idle.bind(PACK_IDLE_MS), false, "region pack surfaces")
 		_store_next()
+	if _pack_task >= 0 and WorkerThreadPool.is_task_completed(_pack_task):
+		WorkerThreadPool.wait_for_task_completion(_pack_task)
+		_pack_task = -1
+	if _pack_task < 0 and Time.get_ticks_msec() - _packed_at > PACK_EVERY_MS:
+		_packed_at = Time.get_ticks_msec()
+		_pack_task = WorkerThreadPool.add_task(sites_kit.pack_idle.bind(PACK_IDLE_MS), false, "region pack surfaces")
 
 
 ## Grown houses go to disk one at a time on a low-priority worker, and the cache is held to its size after the last.
@@ -1166,7 +1211,7 @@ func _step_site_shape(run: SiteRun, from: int) -> void:
 		add_child(body)
 		run.block.bodies.append(body)
 	RegionSites.add_shape(body, run.out["faces"], from)
-	(stats.get_or_add("site_shape_us", []) as Array).append(Time.get_ticks_usec() - t)
+	_note("site_shape_us", Time.get_ticks_usec() - t)
 
 
 ## One step: a repeated house's shared collision (RegionSites.grow_shape makes a shape a step, once a prefab), then set down
@@ -1186,7 +1231,7 @@ func _step_site_set_down(run: SiteRun, at: int, from := 0) -> void:
 	var next := sites_kit.set_down(body, String(pl[0]), pl[1], from)
 	if next >= 0:
 		_misc_steps.push_front(_step_site_set_down.bind(run, at, next))
-	(stats.get_or_add("site_set_down_us", []) as Array).append(Time.get_ticks_usec() - t)
+	_note("site_set_down_us", Time.get_ticks_usec() - t)
 
 
 ## The site's node under its block's root, hidden, then its parts from `from` on for at most PIECE_US a step (the
@@ -1223,7 +1268,7 @@ func _step_site_commit(run: SiteRun) -> void:
 	if body.get_parent() == null:              # a site with no collision faces
 		add_child(body)
 		b.bodies.append(body)
-	(stats.get_or_add("site_step_parts_us", []) as Array).append([t_node, Time.get_ticks_usec() - t - t_node])
+	_note("site_step_parts_us", [t_node, Time.get_ticks_usec() - t - t_node])
 	if run.fence != null:
 		run.fence.free()
 		run.fence = null
@@ -1234,9 +1279,9 @@ func _step_site_commit(run: SiteRun) -> void:
 			_add_caster(b, gi as GeometryInstance3D, (gi as GeometryInstance3D).global_transform * (gi as GeometryInstance3D).get_aabb())
 		_casters.append_array(b.casters.slice(n0))
 	_apply_site_mask(b.page.id)
-	(stats.get_or_add("site_step_us", []) as Array).append(Time.get_ticks_usec() - t)
-	(stats.get_or_add("site_ms", []) as Array).append(run.out["ms"])
-	(stats.get_or_add("site_draws", []) as Array).append(int(run.out["draws"]) if bool(run.out["merged"]) else -int(run.out["draws"]))
+	_note("site_step_us", Time.get_ticks_usec() - t)
+	_note("site_ms", run.out["ms"])
+	_note("site_draws", int(run.out["draws"]) if bool(run.out["merged"]) else -int(run.out["draws"]))
 	run.out = {}
 
 
@@ -1260,7 +1305,7 @@ func _site_fence(run: SiteRun) -> void:
 func _step_site_read(key: String, si: int) -> void:
 	var t := Time.get_ticks_usec()
 	sites_kit.read_surface(key, si)
-	(stats.get_or_add("site_read_us", []) as Array).append(Time.get_ticks_usec() - t)
+	_note("site_read_us", Time.get_ticks_usec() - t)
 
 
 ## A page's far stand-ins of its sites, on a worker: one mesh for all of them (1 draw call a page, none while every
@@ -1349,7 +1394,7 @@ func _apply_site_mask(p: Vector2i) -> void:
 			all_live = false
 	(mi.mesh.surface_get_material(0) as ShaderMaterial).set_shader_parameter(&"live_mask", mask)
 	mi.visible = not all_live
-	(stats.get_or_add("site_mask_us", []) as Array).append(Time.get_ticks_usec() - t)
+	_note("site_mask_us", Time.get_ticks_usec() - t)
 
 
 ## A page's sites whose prefabs are all ready: its stand-ins and chimney smoke are built on a worker at low priority.
@@ -1700,9 +1745,9 @@ func _water_mesh(f: RegionPageField, tiles: Array[int], root: Node3D, ups: Array
 	root.add_child(mi)
 
 
-## The plan's bridges whose middle lies in this block: a plank deck on trestles with a kerb each side. The road's bed
+## The plan's bridges whose middle lies in this block: planks on stone piers, railed (RegionBridge). The road's bed
 ## meets the deck at both abutments and the river runs under it (the terrain is never raised across the channel).
-## Plain work until the hamlet lane brings craft to the pages; the deck's collision is a box (_step_deck_body).
+## Its collision is a box for the deck and one a rail (_step_deck_body).
 func _bridge_decks(b: Block, root: Node3D) -> void:
 	for bg: Dictionary in _decks_of(b):
 		var p: Vector2 = bg["pos"]
@@ -1712,17 +1757,8 @@ func _bridge_decks(b: Block, root: Node3D) -> void:
 		var top := float(bg["deck_y"])
 		var node := Node3D.new()
 		node.name = "Bridge_%s" % String(bg["id"])
-		node.transform = Transform3D(Basis(Vector3(d.x, 0.0, d.y), Vector3.UP, Vector3(-d.y, 0.0, d.x)), Vector3(p.x, top, p.y))
-		var parts: Array = [[Vector3(0.0, -0.1875, 0.0), Vector3(hl * 2.0, 0.375, hw * 2.0), Color("#6b5236")],
-			[Vector3(0.0, 0.1875, hw - 0.125), Vector3(hl * 2.0, 0.375, 0.25), Color("#5a4630")],
-			[Vector3(0.0, 0.1875, -hw + 0.125), Vector3(hl * 2.0, 0.375, 0.25), Color("#5a4630")]]
-		var drop := top - float(bg["water_y"]) + 2.5
-		var n_piers := maxi(int(hl * 2.0 / 6.0), 1)
-		for k in range(1, n_piers):
-			var px := -hl + float(k) * hl * 2.0 / float(n_piers)
-			for side: float in [-1.0, 1.0]:
-				parts.append([Vector3(px, -0.375 - drop * 0.5, side * (hw - 0.5)), Vector3(0.5, drop, 0.5), Color("#4a3a28")])
-			parts.append([Vector3(px, -0.5625, 0.0), Vector3(0.375, 0.375, hw * 2.0), Color("#4a3a28")])
+		node.transform = Transform3D(Basis(Vector3(d.x, 0.0, d.y), Vector3.UP, Vector3(-d.y, 0.0, d.x)), Vector3(p.x, top + 0.03, p.y))            # over the road's cells, which run on under the planks
+		var parts := RegionBridge.parts(String(bg["id"]), hl, hw, top - float(bg["water_y"]) + 2.5)
 		if merge_bridges:
 			var mi2 := MeshInstance3D.new()
 			mi2.name = "Deck"
@@ -1735,7 +1771,7 @@ func _bridge_decks(b: Block, root: Node3D) -> void:
 			bm.size = part[1]
 			var mi := MeshInstance3D.new()
 			mi.mesh = bm
-			mi.position = part[0]
+			mi.transform = Transform3D(part[3] if part.size() > 3 else Basis.IDENTITY, part[0] as Vector3)
 			var sm := StandardMaterial3D.new()
 			sm.albedo_color = part[2]
 			sm.roughness = 0.9
@@ -1761,9 +1797,10 @@ static func bridge_mesh(parts: Array) -> ArrayMesh:
 		var pi: PackedInt32Array = a[Mesh.ARRAY_INDEX]
 		var base := v.size()
 		var off: Vector3 = part[0]
+		var turn: Basis = part[3] if part.size() > 3 else Basis.IDENTITY
 		for k in pv.size():
-			v.append(pv[k] + off)
-			n.append(pn[k])
+			v.append(turn * pv[k] + off)
+			n.append(turn * pn[k])
 			c.append(part[2] as Color)
 		for k2 in pi.size():
 			ix.append(base + pi[k2])
@@ -1822,14 +1859,160 @@ const NODES := 257                    # collision nodes per block side (0.5 m)
 
 func _collision_heights(f: RegionPageField, at: Vector2i) -> PackedFloat32Array:
 	if is_instance_valid(f.native):
-		return f.native.call(&"node_heights", _field_dict(f), at.x * 256, at.y * 256, NODES, NODES, 2.0)
+		var col: PackedFloat32Array = f.native.call(&"node_heights", _field_dict(f), at.x * 256, at.y * 256, NODES, NODES, 2.0)
+		_grade_ways(col, f, at)
+		return col
 	var out := PackedFloat32Array()
 	out.resize(NODES * NODES)
 	for j in NODES:
 		for i in NODES:
 			out[j * NODES + i] = f.node_height(at.x * 256 + i, at.y * 256 + j) * 2.0
+	_grade_ways(out, f, at)
 	return out
 
+
+const WAY_R := 3                      # nodes either way: the 3 m over which the mesher grades a way (GRADE_R)
+
+## A road and a street are drawn as a slope (VoxelTerrainMesher._road_grade); the ground under a hoof or a wheel is the same slope,
+## not the quarter-metre steps of the cells: every node on a way takes the mean of the way's nodes round it.
+func _grade_ways(col: PackedFloat32Array, f: RegionPageField, at: Vector2i) -> void:
+	var g0 := at * 256                 # the block's first node; a node is the corner of four cells, two cells apart
+	var tiles: int = F.TILES
+	var near := false                  # most blocks have no way: their tiles say so at once
+	for tj in range(maxi((g0.y * 2 - 8) >> 8, 0), mini((g0.y * 2 + 520) >> 8, tiles - 1) + 1):
+		for ti in range(maxi((g0.x * 2 - 8) >> 8, 0), mini((g0.x * 2 + 520) >> 8, tiles - 1) + 1):
+			var flags: PackedByteArray = f.tiles_r[tj * tiles + ti]
+			if flags.find(F.LIES_WAY) >= 0:
+				near = true
+	if not near:
+		return
+	var w := NODES + WAY_R * 2
+	var on := PackedByteArray()        # 1: all four cells of the node are way
+	on.resize(w * w)
+	var any := false
+	for j in w:
+		for i in w:
+			var ci := (g0.x + i - WAY_R) * 2
+			var cj := (g0.y + j - WAY_R) * 2
+			if f.cell_r(ci, cj) == F.LIES_WAY and f.cell_r(ci - 1, cj - 1) == F.LIES_WAY and f.cell_r(ci, cj - 1) == F.LIES_WAY and f.cell_r(ci - 1, cj) == F.LIES_WAY:
+				on[j * w + i] = 1
+				any = true
+	if not any:
+		return
+	var raw := col.duplicate()
+	var beyond := PackedFloat64Array()     # the heights just outside the block, each worked out once: up to 49 nodes ask for the same
+	beyond.resize(w * w)
+	beyond.fill(NAN)
+	var k := on.find(1)
+	while k >= 0:
+		var j := int(float(k) / float(w)) - WAY_R      # no whole-number / or % on a worker (briefs: the engine race)
+		var i := posmod(k, w) - WAY_R
+		if i >= 0 and j >= 0 and i < NODES and j < NODES:
+			var own := raw[j * NODES + i]
+			var sum := 0.0
+			var n := 0.0
+			for dj in range(-WAY_R, WAY_R + 1):
+				for di in range(-WAY_R, WAY_R + 1):
+					if on[k + dj * w + di] == 0:
+						continue
+					var m := (0.5 if absi(di) == WAY_R else 1.0) * (0.5 if absi(dj) == WAY_R else 1.0)
+					var x := i + di
+					var y := j + dj
+					if x >= 0 and y >= 0 and x < NODES and y < NODES:
+						sum += m * raw[y * NODES + x]
+					else:
+						var q := k + dj * w + di
+						if is_nan(beyond[q]):
+							beyond[q] = f.node_height(g0.x + x, g0.y + y) * 2.0
+						sum += m * beyond[q]
+					n += m
+			var v := sum / n
+			if absf(v - own) <= 1.5:       # three cells, as the mesher's GRADE_TOLERANCE (these heights are doubled)
+				col[j * NODES + i] = v
+		k = on.find(1, k + 1)
+
+
+## What would reach into a road, a town's main street or its gate at a rider's height: the scatter keeps a thing's middle 2.2 m from
+## the road's edge, but a fallen trunk, a bank of thorns or a pine's low skirt is six metres across and a great crown seventeen.
+## Taken out of the buckets themselves, near and far trees alike, once every plant of the block is in them (the wood's, the
+## towns', the set pieces'), and judged as it will stand: FloraField.pose turns and sizes it. Belorgard's own scatter is not touched.
+func _off_the_way(buckets: Dictionary, gen: VoxelOverworld, r: Rect2) -> void:
+	var fine := Bank.Fine.on()
+	var ways: Array = _town_ways.filter(func(w: Array) -> bool: return (w[0] as Rect2).intersects(r))
+	for key: String in buckets:
+		var vname := key.get_slice("|", 2)
+		var bl: Array = overworld.bank.boxes_for(vname)
+		var is_tree := overworld.bank.is_tree(vname)
+		var sc: float = Bank.TREE_SCALE if is_tree else 1.0
+		var mids := PackedVector3Array()                    # the boxes that may hang low enough: middle and half size
+		var halves := PackedVector3Array()
+		var reach := 0.0                                    # how far from its foot they come, at size 1
+		for b: Array in bl:
+			var mid: Vector3 = b[0]
+			var size: Vector3 = b[1]
+			if (mid.y - size.y * 0.5) * sc * 0.8 < RIDER_M + 2.0:      # (0.8: the smallest a plant is posed)
+				mids.append(mid)
+				halves.append(size * 0.5)
+				reach = maxf(reach, Vector2(mid.x, mid.z).length() + Vector2(size.x, size.z).length() * 0.5)
+		if mids.is_empty():
+			continue
+		var keep: Array = []
+		var list: Array = buckets[key]
+		for xf: Transform3D in list:
+			var stood := FloraField.pose(xf, is_tree) if fine else xf
+			var qs: float = stood.basis.x.length() if fine else sc
+			if _clear_of_ways(stood, qs, reach * qs, mids, halves, gen.field, ways):
+				keep.append(xf)
+		buckets[key] = keep
+
+
+func _clear_of_ways(xf: Transform3D, qs: float, reach: float, mids: PackedVector3Array, halves: PackedVector3Array, f: F, ways: Array) -> bool:
+	var foot := Vector2(xf.origin.x, xf.origin.z)
+	var near: Array = ways.filter(func(w: Array) -> bool: return SettlementPlanner.poly_dist(foot, w[1]) < float(w[2]) + reach + WAY_VERGE_M)
+	# (The field's edge is told truly only near a road: a crown's far side is asked for itself, below.)
+	if near.is_empty() and f.road_edge_at(foot.x, foot.y) > maxf(7.0, reach + WAY_VERGE_M):
+		return true
+	var turn := xf.basis.orthonormalized()
+	for k in mids.size():
+		var h: Vector3 = halves[k] * qs
+		var c: Vector3 = xf * mids[k]
+		var nx := maxi(2, ceili(h.x * 2.0 / WAY_FEEL_M))
+		var nz := maxi(2, ceili(h.z * 2.0 / WAY_FEEL_M))
+		for a in nx + 1:
+			for b in nz + 1:
+				var q: Vector3 = c + turn * Vector3(h.x * (2.0 * float(a) / float(nx) - 1.0), 0.0, h.z * (2.0 * float(b) / float(nz) - 1.0))
+				var edge: float = f.road_edge_at(q.x, q.z)
+				for w: Array in near:
+					edge = minf(edge, SettlementPlanner.poly_dist(Vector2(q.x, q.z), w[1]) - float(w[2]))
+				# over the way's own height there, not the tree's foot: a road may lie higher, and boughs may arch over it
+				if edge < WAY_VERGE_M and c.y - h.y < f.height_at(q.x, q.z) + RIDER_M:
+					return false
+	return true
+
+
+## The main streets and gates of the towns, which the field's road edge knows nothing of: [bounds, points, half width].
+func _ways_in_towns() -> Array:
+	var out: Array = []
+	var add := func(pts: PackedVector2Array, hw: float) -> void:
+		var r := Rect2(pts[0], Vector2.ZERO)
+		for p: Vector2 in pts:
+			r = r.expand(p)
+		out.append([r.grow(hw + 24.0), pts, hw])           # (24: a great crown's reach)
+	for rec: Dictionary in design.settlement_recs:
+		for st: Dictionary in rec.get("streets", []):
+			if int(st.get("level", 1)) == 0 and (st["points"] as PackedVector2Array).size() > 1:
+				add.call(st["points"], float(st["half_width"]))
+		for w: Dictionary in rec.get("walls", []):
+			if bool(w["gate"]):
+				var d: Vector2 = (w["dir"] as Vector2).normalized() * GATE_CLEAR_M
+				add.call(PackedVector2Array([(w["pos"] as Vector2) - d, (w["pos"] as Vector2) + d]), 1.5)
+	return out
+
+
+const WAY_VERGE_M := 0.3              # as near a way's edge as a bough may hang
+const WAY_FEEL_M := 1.0               # a box is felt over a way at points this far apart: no way is so narrow
+const GATE_CLEAR_M := 7.0             # in front of a gate and behind it: a cart and her horse
+const RIDER_M := 2.8                  # a rider's head over the ground, and a little
 
 ## Trees, undergrowth and their collision boxes for the block, from Belorgard's own scatter over this page's field.
 func _flora(b: Block, gen: VoxelOverworld, root: Node3D, ups: Array) -> void:
@@ -1839,6 +2022,7 @@ func _flora(b: Block, gen: VoxelOverworld, root: Node3D, ups: Array) -> void:
 	if is_instance_valid(places):
 		var pf := b.page.field
 		places.add_trees(buckets, b.rect, func(x: float, z: float) -> float: return pf.surface_at(x, z))
+	_off_the_way(buckets, gen, b.rect)
 	var centre := Vector3(b.rect.get_center().x, 0.0, b.rect.get_center().y)
 	var under := Kit.Batch.new()
 	var under_n := {}                    # variant -> [Transform3D] relative to the centre (under_instanced)
@@ -1874,7 +2058,7 @@ func _flora(b: Block, gen: VoxelOverworld, root: Node3D, ups: Array) -> void:
 			var bl: Array = overworld.bank.boxes_for(vname)
 			var qs := xf.basis.x.length() if fine else sc
 			for k in bl.size():
-				(boxes[tk] as Array).append(["%s|%d|%.2f" % [vname, k, qs], (bl[k][1] as Vector3) * qs, Transform3D(rot, xf * (bl[k][0] as Vector3)), VoxelOverworld.Bank.lets_through(bl[k])])
+				(boxes[tk] as Array).append(["%s|%d|%.2f" % [vname, k, qs], (bl[k][1] as Vector3) * qs, Transform3D(rot * VoxelOverworld.Bank.lie_of(bl[k]), xf * (bl[k][0] as Vector3)), VoxelOverworld.Bank.lets_through(bl[k])])
 		if not visuals or (fine and not is_tree):
 			continue
 		if not is_tree:
@@ -2377,6 +2561,17 @@ static func far_ground_arrays(d: RegionDesign, p: Vector2i, cols: PackedColorArr
 						st += told[q]
 						level = maxf(level, told[q].y)
 						n += 1.0
+				var wx := v[b0 + k].x
+				var wz := v[b0 + k].z
+				if level > RegionDesign.NO_WATER and maxf(absf(wx), absf(wz)) > RegionDesign.HALF_B:
+					# The water at this very spot. The highest of the cells round it lifted a fall's foot to its head, and flooded
+					# low ground that no water reaches.
+					if is_instance_valid(d.native):
+						var own: PackedFloat64Array = d.native.call(&"node_values", wx, wz)
+						level = own[RegionDesign.O_WATER + 1]
+					else:
+						d.node(wx, wz, nv)
+						level = nv[RegionDesign.O_WATER]
 				cl.append(sc / n)
 				rise = maxf(rise, level) - v[b0 + k].y
 				uv.append(Vector2(st.x / n, FAR_KIND + clampf(rise, 0.0, FAR_RISE_MAX)))
@@ -2595,6 +2790,7 @@ func _quad_task(q: Quad, f: RegionPageField) -> void:
 		SettlementDress.add_trees(design.sites, gen, buckets, br)
 		if is_instance_valid(places):
 			places.add_trees(buckets, br, func(x: float, z: float) -> float: return f.surface_at(x, z))
+		_off_the_way(buckets, gen, br)
 		for key: String in buckets:
 			var vname := key.get_slice("|", 2)
 			if not overworld.bank.is_tree(vname):
@@ -2903,6 +3099,14 @@ func _step_flora_shapes(body: StaticBody3D, list: Array, from: int) -> void:
 		body.shape_owner_set_transform(o, rec[2])
 
 
+## What plant a box on a flora body is (its shape's key: variant, box, size), "" for any other shape. For tests and tools.
+func plant_of(sh: Shape3D) -> String:
+	for key: String in _shapes:
+		if _shapes[key] == sh:
+			return key
+	return ""
+
+
 func _step_add_body(b: Block, body: StaticBody3D) -> void:
 	add_child(body)
 	b.bodies.append(body)
@@ -2914,6 +3118,11 @@ func _step_deck_body(b: Block, bg: Dictionary) -> void:
 	var body := _box(Vector3(p.x, float(bg["deck_y"]) - 0.25, p.y), Vector3(float(bg["half_len"]) * 2.0, 0.5, float(bg["half_width"]) * 2.0), "Deck_%s" % String(bg["id"]))
 	body.basis = Basis(Vector3(d.x, 0.0, d.y), Vector3.UP, Vector3(-d.y, 0.0, d.x))
 	b.bodies.append(body)
+	for side: float in [-1.0, 1.0]:                      # its rails hold a rider and a horse
+		var at := p + Vector2(-d.y, d.x) * side * (float(bg["half_width"]) - 0.06)
+		var rail := _box(Vector3(at.x, float(bg["deck_y"]) + 0.55, at.y), Vector3(float(bg["half_len"]) * 2.0, 1.1, 0.16), "Rail_%s_%d" % [String(bg["id"]), int(side)])
+		rail.basis = body.basis
+		b.bodies.append(rail)
 
 
 ## Which blocks are shown, for the ground shader: past them the far ground rises from under the live ground to its own true
@@ -3106,3 +3315,13 @@ func _build_outer_walls() -> void:
 
 func _log(s: String) -> void:
 	log_lines.append("%d %s" % [Time.get_ticks_msec(), s])
+	if log_lines.size() > NOTES:
+		log_lines.pop_front()
+
+
+## One more measurement of its kind in `stats`, the newest NOTES of them.
+func _note(kind: String, v: Variant) -> void:
+	var a: Array = stats.get_or_add(kind, [])
+	a.append(v)
+	if a.size() > NOTES:
+		a.pop_front()
