@@ -121,6 +121,7 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 		_:
 			last_result = {"ok": false, "error": "locked"}
 			_say(lv, ValleyHomes.word(door if door in ["held", "will_other"] else "locked", {"holder": h.holder_name(bid)}))
+			WorldSound.tell(lv, "door:locked", Vector3.INF)   # cloud AU
 	return true
 
 
