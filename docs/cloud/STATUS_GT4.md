@@ -126,3 +126,4 @@ Everything else GT4 answered stands in the RES files and in the log below.
 - 2026-12-23 02:58 UTC: **024947_weapons-stone: with valley_seed = 11 the test finds the fault: seven places so far (7 with full SAFE lines) where the leader stands 2.6 to 3.2 m off on the bier's other side and never strikes. The test should run on seed 11 (or both).** Its end comes in a minute.
 - 2026-12-23 03:01 UTC: **024947 final: seed 42 green, seed 11 RED: 37 places where the leader never comes.** 022205 part B stopped, void by the lane's word. GT4 takes 025743_weapons-breath3 now.
 - 2026-12-23 03:02 UTC: 025743 runs, three at a time; behind it the last six of 020701, then lead-one's second half (192 rows, answers in RES_1223_024748_lead-one_b.md).
+- 2026-12-23 03:07 UTC: GT4 takes 030604_weapons-ways at once (beside the breath3 runs).
