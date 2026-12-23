@@ -1,6 +1,6 @@
-# Result 1223_155637_one-playtest3_d (part, 15 to come, by GT6)
+# Result 1223_155637_one-playtest3_d (part, 13 to come, by GT6)
 - branch: claude/pc-playtest3 @ c6f5dee3; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **26 pass, 7 red, 15 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 27
+- **27 pass, 8 red, 13 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 28
 
 **Core rows 344 (test_world_furnished_inn) to 381 (test_drop_words), taken by GT6 at the lead's word of 13:23 ET.** Counted as in GT7's and GT4's files: the list of b39e1a4d, 457 rows, the five lints first (306 test_wild_scenic_reach, 343 test_z_stations_purse). The row's number stands behind each suite. A red one runs once more alone, then on claude/one 818bd4e4.
 
@@ -10,6 +10,7 @@
 - **Row 363, test_ws9_census_inn: NEW in this build, green on 818bd4e4.** The inn is over its drawing budget: estimate_in_play 176, trunk 160 (170 allowed), materials 17, trunk 15 (15 allowed). In the census the inn has gained two meshes, each with a material of its own and a shadow (geometry 129 to 131).
 - **Row 364, test_ws9_census_valley: red on the trunk too, but this build is further over**: start view 66 (trunk 51, 35 allowed), worst heading 81 (67, 48), geometry 72 (59, 49), mesh surfaces 73 (60, 50). Thirteen meshes more than on the trunk, each with a material of its own (materials 6 to 19), ten of them cast a shadow: one shared material, or one mesh, would take back most of it.
 - **Row 365, test_ws9_census_hamlet: NEW in this build, green on 818bd4e4.** One material too many: 10, trunk 8 (9 allowed). What else moved in its census, trunk and here: estimate_in_play 207 to 217, estimate_in_play_worst 256 to 264, estimate_start_view 258 to 266, estimate_worst_heading 279 to 287, geometry 136 to 138, mesh_surfaces 141 to 143, shadow_casters 44 to 46, shadow_surfaces 44 to 46.
+- **Row 369, test_w_fix_forge_live, F2 (WORTH): old, the trunk has it with the same numbers.** The test's own: it looks for "(N copper)" on the smith's sell button and finds nothing (`offer: -1` three times), and then wants the pay to equal that offer. The smith paid 178, 177 and 133 for pieces whose fair worth is 178, 177 and 179; whether 133 is what the third card said, this run cannot tell.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
@@ -42,10 +43,12 @@
 | test_w_ledger_herbs (row 370) | c6f5dee3 | pass | 183 | 3.6 | 0 |
 | test_prop_collision (row 371) | c6f5dee3 | pass | 82 | 3.1 | 0 |
 | test_prop_solids (row 372) | c6f5dee3 | pass | 34 | 2.2 | 0 |
+| test_ws9b_casters (row 375) | c6f5dee3 | pass | 2 | 0.0 | 0 |
 | test_health_and_minute (trunk_818bd4e4) | 818bd4e4 | **FAIL** rc=1 | 263 | 3.7 | 0 |
 | test_ws9_census_inn (trunk_818bd4e4) | 818bd4e4 | pass | 48 | 4.0 | 0 |
 | test_ws9_census_valley (trunk_818bd4e4) | 818bd4e4 | **FAIL** rc=1 | 76 | 3.3 | 0 |
 | test_ws9_census_hamlet (trunk_818bd4e4) | 818bd4e4 | pass | 120 | 5.3 | 0 |
+| test_w_fix_forge_live (trunk_818bd4e4) | 818bd4e4 | **FAIL** rc=1 | 138 | 3.2 | 0 |
 
 **test_health_and_minute (row 357)** @ c6f5dee3 (rc=1, 267 s)
 ```
@@ -100,4 +103,9 @@ HEALTH AND MINUTE: FAIL (5 checks, 1 failed)
   [FAIL][geometry] geometry = 59 (budget 49)
   [FAIL][mesh_surfaces] mesh_surfaces = 60 (budget 50)
   [FAIL][mesh_surfaces] mesh_surfaces = 60 (budget 50)
+```
+
+**test_w_fix_forge_live (trunk_818bd4e4)** @ 818bd4e4 (rc=1, 138 s)
+```
+  [FAIL] [F2] WORTH: the piece's worth follows that cost and its quality; the smith pays the offer on the card -- [{ "offer": -1, "paid": 178, "fair": 178, "cost": 157, "town_cost": 157, "q": 0.627 }, { "offer": -1, "paid": 177, "fair": 177, "cost": 157, "town_cost": 157, "q": 0.62 }, { "offer": -1, "paid": 133, "fair": 179, "cost": 157, "town_cost": 157, "q": 0.631 }]
 ```
