@@ -135,7 +135,7 @@ static func arrival_key(w: Dictionary) -> String:
 	if w.is_empty():
 		return ""
 	if int(w.get("wars", 0)) > 0:
-		return "war"
+		return "vast_war" if String(w.get("rule", "")) == "vast" else "war"      # an empire's war is not a feud
 	if int(w.get("wild", 1)) >= 4:
 		return "wild"
 	if w.has("far_a"):

@@ -133,7 +133,7 @@ func _go() -> void:
 	var t1 := int(wm.ch.get_tick())
 	for _i in 20:
 		await process_frame
-	u.check(still and ran >= 3 and said != "The realm in year %d" % opened and speed_before == "A month a second" and speed_after == "As fast as it goes",
+	u.check(still and ran >= 3 and said.contains(", ") and speed_before == "A month a second" and speed_after == "As fast as it goes",
 		"WC02 the button starts the clock, the date moves and the speed turns", [still, ran, said, speed_before, speed_after])
 	u.check(int(wm.ch.get_tick()) == t1 and t1 > t0 + ran * DAY and (h["pause_btn"] as Button).text == "Time: Stopped", "WC02 stopping stops it, on a whole day", [(t1 - t0) / DAY, t1 % DAY])
 	# --- Begin Here, with time still running

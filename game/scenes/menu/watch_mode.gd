@@ -771,6 +771,7 @@ func build_watch_ui(parent: Control, comparison := {}, opts := {}) -> Dictionary
 		jump_btn.text = "Begin Here"
 		jump_btn.theme_type_variation = &"PrimaryButton"
 		jump_btn.pressed.connect(func() -> void:
+			set_paused(true)               # the journey begins on this very day
 			(on_jump_in as Callable).call()
 		)
 		ctrl_row.add_child(jump_btn)
@@ -887,8 +888,6 @@ func build_watch_ui(parent: Control, comparison := {}, opts := {}) -> Dictionary
 	speed_btn.pressed.connect(func() -> void:
 		speed_btn.text = String(SPEED_LABELS[cycle_speed()])
 	)
-	if jump_btn != null:
-		jump_btn.pressed.connect(func() -> void: pause_btn.button_pressed = false)
 	var clock := WatchClock.new()
 	clock.name = "WatchClock"
 	clock.watch = self
@@ -917,7 +916,7 @@ class WatchClock extends Node:
 	var _turn := 0
 
 	func _process(delta: float) -> void:
-		if watch == null or watch.paused or not (handle["root"] as Control).is_visible_in_tree():
+		if watch == null or watch.paused or handle.is_empty() or not (handle["root"] as Control).is_visible_in_tree():
 			return
 		var t0 := Time.get_ticks_usec()
 		var n := watch.run_clock(delta)
@@ -937,7 +936,7 @@ class WatchClock extends Node:
 
 
 func refresh_watch_ui(handle: Dictionary) -> void:
-	if not _is_live_chronicle(ch):
+	if not _is_live_chronicle(ch) or handle.is_empty():
 		return
 	refresh_map(handle)
 	refresh_head(handle)
@@ -957,7 +956,7 @@ func refresh_map(handle: Dictionary) -> void:
 
 func refresh_head(handle: Dictionary) -> void:
 	(handle["year_label"] as Label).text = "The realm in year %d" % int(ch.get_year()) if paused \
-		else "The realm, %s" % MenuFormat.format_date_short(String(ch.get_date()), int(ch.get_tick()))
+		else "The realm, %s" % ChronicleFormat.format_calendar_tick(int(ch.get_tick()))
 
 
 func refresh_realms(handle: Dictionary) -> void:

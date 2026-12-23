@@ -358,6 +358,14 @@
   ],
   "world.hello": [
    {
+    "t": "One banner over all of it, and still a war. #world.rule.vast#",
+    "when": [
+     "world.rule == vast",
+     "world.wars >= 1"
+    ],
+    "w": 12
+   },
+   {
     "t": "You'll be new. #world.rule_any#"
    },
    {
