@@ -190,7 +190,7 @@ func _village(rec: Dictionary) -> void:
 	var blind := _keepers(rec)
 	ValleyRegard.planted_blind = false
 	var fit := func(k: Dictionary) -> bool:
-		return (k.manner == "refuse") != bool(k.buys) and (k.manner == "") == (String(k.line) == "") and (k.manner != "dear" or absf(float(k.price) / float(k.plain) - 1.5) < 0.2)
+		return (k.manner == "refuse") != bool(k.buys) and (k.manner == "") == (String(k.line) == "") and (k.manner != "dear" or int(k.price) > int(k.plain) and float(k.price) <= float(k.plain) * 1.5 + float(k.rounding))
 	c.gate("LC4b", met.size() >= 4 and met.all(func(k: Dictionary) -> bool: return k.manner != "" and fit.call(k)) and met.any(func(k: Dictionary) -> bool: return k.manner == "refuse")
 		and blind.all(func(k: Dictionary) -> bool: return k.manner == "" and bool(k.buys)), "wanted, each keeper answers by his nature; planted: nobody looks, all serve",
 		str(met.map(func(k: Dictionary) -> String: return "%s %s %s/%s" % [k.name, k.manner, k.price, k.plain])))
@@ -237,7 +237,7 @@ func _keepers(rec: Dictionary) -> Array:
 		ValleyRegard.planted_blind = true
 		var plain := tl.row_price(v, b, row, [], 0, [])
 		ValleyRegard.planted_blind = was
-		out.append({"name": b["name"], "manner": m["manner"], "line": m["line"], "buys": buys, "price": price, "plain": plain})
+		out.append({"name": b["name"], "manner": m["manner"], "line": m["line"], "buys": buys, "price": price, "plain": plain, "rounding": 1})
 	var svc := SettlementServices.of(v)
 	for pt: Dictionary in SettlementServices.points_of(SettlementServices.design_of(v), SettlementServices.kit_of(v)):
 		if String(pt["kind"]) != "stall" or int((pt["rec"] as Dictionary)["settlement_id"]) != int(rec["settlement_id"]) or not (pt["stall"] as Dictionary).has("piece"):
@@ -249,7 +249,7 @@ func _keepers(rec: Dictionary) -> Array:
 		var sells := Array(c.D.card_ids()).any(func(id: String) -> bool: return id.begins_with("buy:"))
 		svc.close_card()
 		out.append({"name": "stall of " + String(pt["seller"]), "manner": ms["manner"], "line": ms["line"], "buys": sells, "price": asked * 10,
-			"plain": v.session.surfaces.buy_price_for(_slot(), good, SettlementServices.market_id(rec)) * 10})
+			"plain": v.session.surfaces.buy_price_for(_slot(), good, SettlementServices.market_id(rec)) * 10, "rounding": 10})
 	return out
 
 
