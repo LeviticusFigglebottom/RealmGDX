@@ -66,7 +66,7 @@ func tick() -> void:
 	if a != null and is_instance_valid(a):
 		firm = under or _roofed(a)
 		var paved := firm or _paved(a.global_position)
-		a.ground_pace = 1.0 if firm else WeatherActs.pace_him(s, WeatherActs.FOOT, paved)
+		a.ground_pace = 1.0 if firm else WeatherActs.pace_him(s, WeatherActs.FOOT, paved) * ValleyOpenSky.gale_of(host, a.velocity)
 		_say(s, slot, a, firm or paved)
 	var foes := host.get(&"combat_encounters") as ValleyCombatEncounters
 	if foes != null and is_instance_valid(foes):
@@ -80,7 +80,7 @@ func tick() -> void:
 		for hv: Variant in (mounts.bodies.get(slot, {}) as Dictionary).values():
 			var hb := hv as HorseBody
 			if hb != null and is_instance_valid(hb):
-				hb.ground_pace = 1.0 if under else WeatherActs.pace_him(s, WeatherActs.MOUNT, _paved(hb.global_position))
+				hb.ground_pace = 1.0 if under else WeatherActs.pace_him(s, WeatherActs.MOUNT, _paved(hb.global_position)) * ValleyOpenSky.gale_of(host, hb.velocity())
 	var ai := host.get(&"ai_director") as AiDirector
 	if ai != null and is_instance_valid(ai):
 		if ai.traffic != null and is_instance_valid(ai.traffic):
