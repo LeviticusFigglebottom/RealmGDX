@@ -3905,6 +3905,11 @@
    "collections": []
   },
   {
+   "id": "magic.body_marks",
+   "match": "magic/body_marks.json",
+   "collections": []
+  },
+  {
    "id": "themes.magic.walked",
    "match": "themes/*/magic/walked.json",
    "collections": []

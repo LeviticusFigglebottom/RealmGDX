@@ -424,7 +424,7 @@ folders) to a chunk.
 | `game/combat/m9_directional_combat.gd` | `BUBL/ACTR` | world | M9 4-way directional combat guard/poise/stamina state |
 | `game/combat/systems/*` | `none:derived` | - | b-combat-sys tick state and reaction memory: snapshots feed tests and `CombatSys.digest()`, never a save (a fight does not survive Continue) |
 | `game/magic/m9_alchemy_forge.gd` | `LDGR` | slot | M9 alchemy & exotic forge session/item state |
-| `game/magic/m9_caster_law_morph.gd` | `BUBL/MATR` | world | M9 regional magic law, NPC caster policy & deed morphology state |
+| `game/magic/m9_caster_law_morph.gd` | `BUBL/MATR` | world | M9 regional magic law, NPC caster policy & deed morphology state; per slot also `marks` (cloud SK `BodyMarks`): for each mark on the body `off` (deeds that have worn off, been washed off or were over the day's measure), `t` (tick of the last), `day` and `n` (counted that day); ints; absent in an older save: nothing has worn off, so its counted deeds show |
 | `game/magic/m9_spell_composer.gd` | `BUBL/MATR` | world | M9 systemic spell runes, wards & MatterSim arena state |
 | `game/magic/m9_world_state.gd` | `BUBL/MATR` | world | M9 composite magic/combat world coordinator (`BUBL/MATR`) |
 | `game/magic/spell_craft.gd` | `PLYR` | slot | cloud SK magic (subsystem `spell_craft`): per slot the schools and shapes learned, the day rot was last used, the casting licence's end tick, how many spells were cast, whether the town has warned him once (absent: not warned);  `now`: Will left, the hush on it, a standing mantle, a burn and a chill's limp (absent: Will whole, nothing on him); a save without it knows only the start (`data/magic/walked.json`); ids the data no longer has are dropped |
