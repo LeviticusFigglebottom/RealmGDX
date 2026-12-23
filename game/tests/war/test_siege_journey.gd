@@ -272,9 +272,10 @@ func _journey_town() -> void:
 	var moved := false
 	var acts := {}
 	var saved := false
-	# Eight days he fights; every won day undoes a day of their work, so a stout defence can hold them off for longer than that
-	# (2026-12-23: 81 in a hundred after the eighth). Then he leaves the walls to themselves, and it has to end.
-	var fights := 8 if OS.get_environment("U_SIEGE_FIGHTS") == "" else int(OS.get_environment("U_SIEGE_FIGHTS"))      # fewer, for a quick look at the end
+	# Three days he fights; every won day undoes a day of their work, so a stout defence can hold them off for longer than eight
+	# (2026-12-23: 81 in a hundred after the eighth). Then he leaves the walls to themselves, and it has to end. It was eight days:
+	# with the envoy's walk and the first morning's rest (below) that ran past the suite's 900 s. What is checked is the same.
+	var fights := 4 if OS.get_environment("U_SIEGE_FIGHTS") == "" else int(OS.get_environment("U_SIEGE_FIGHTS"))      # fewer, for a quick look at the end
 	while days < 16 and _vs().is_besieged() and int(_pol().get("wars", 0)) > 0:
 		if not await _lines():
 			break
@@ -287,8 +288,8 @@ func _journey_town() -> void:
 		if days >= fights:
 			act = "rest"
 		# Since the envoy comes on foot (2026-12-23) the player can stand at the walls on the ring's first morning, with a tenth of
-		# it done: one won sally raises it, and F5/F9 in the siege was never played. Until it has been, he lets a young siege grow a day.
-		if not saved and before < 0.15:
+		# it done: one won sally raises it, and F5/F9 in the siege was never played. So he lets a young siege grow a day.
+		if days == 0 and before < 0.15:
 			act = "rest"
 		await _click(act)
 		acts[act] = int(acts.get(act, 0)) + 1
@@ -298,7 +299,7 @@ func _journey_town() -> void:
 		if _vs().is_besieged():
 			moved = moved or absf(_done() - before) > 0.05
 			print("  day %d %s: %.2f -> %.2f, %s" % [days, act, before, _done(), str(_vs().caption_log.back())])
-			if not saved:
+			if not saved and act != "rest":        # with a day's order given: it is part of what is saved
 				saved = true
 				await _close_cards()
 				var was := JSON.stringify(_vs().state().siege)
@@ -315,9 +316,10 @@ func _journey_town() -> void:
 			print("  day %d %s: the siege is over: %s" % [days, act, str(_vs().caption_log.slice(-2))])
 		days += 1
 	print("  %d swings; %s" % [_swings, str(ValleyBattle.of(v).history.map(func(h: Dictionary) -> String: return "%s %s, %d by his hand" % [h.outcome, str(h.lost), int(h.get("player_kills", 0))]))])
+	_ok("SAVE", "the siege was saved and loaded in its course", saved)
 	_ok("TOWN", "what the player does on the walls moves the Chronicle's own siege", moved, str(acts))
 	var a := ValleySiege.aftermath(v.session, home)
-	_ok("TOWN", "the siege comes to its end: raised by the defenders, or, the walls left alone after eight days of it, a peace under them", not a.is_empty(), "after %d days: %s; told %s" % [days, str(a), str(_told("dictated"))])
+	_ok("TOWN", "the siege comes to its end: raised by the defenders, or, the walls left alone after days of it, a peace under them", not a.is_empty(), "after %d days: %s; told %s" % [days, str(a), str(_told("dictated"))])
 	if not a.is_empty():
 		await _after("TOWN", home, false)
 	await _quit_journey()
