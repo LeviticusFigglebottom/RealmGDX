@@ -1,8 +1,11 @@
-# Result 1223_181729_motion-shoulder (part, 16 to come, 18:20 UTC, by GT3)
+# Result 1223_181729_motion-shoulder (part, 13 to come, 18:20 UTC, by GT3)
 - branch: claude/prod-motion-shoulder @ f68ea6ab6; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-1 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
+4 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_arm_clear | PASS | 25 | 0.3 | 3 |
+| test_relaxed_no_cost | PASS | 11 | 0.3 | 3 |
+| test_shoulder_attach | PASS | 15 | 0.3 | 3 |
+| test_weapon_fit | PASS | 36 | 0.3 | 3 |
