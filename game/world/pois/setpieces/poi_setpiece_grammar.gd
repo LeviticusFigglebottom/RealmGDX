@@ -10,6 +10,7 @@ extends RefCounted
 ## `grow` and `prefab` are pure and run on any thread (the region's page workers call them).
 
 const Canvas := preload("res://world/pois/setpieces/poi_canvas.gd")
+const Craft := preload("res://world/grammar/voxel_craft.gd")
 const DIR := "themes/fantasy/lands/pois/"
 const GROUND_SYMS: Array[String] = ["mound", "outcrop"]
 const STRUCT_SYMS: Array[String] = ["tower", "hut", "stilt_tower", "stilt_hut", "blockhouse", "wall_ring", "palisade",
@@ -300,16 +301,21 @@ static func _biome_pass(c: PoiCanvas, spec: Dictionary) -> void:
 
 ## The finished prefab the region's sites hang under a block (RegionSites.build): {mesh, col, size, lights, flames,
 ## hooks, grow_ms, sdigest, vdigest, palette_ids, floaters}. Runs on the page's worker.
-static func prefab(spec: Dictionary) -> Dictionary:
+static func prefab(spec: Dictionary, arrays_only := false) -> Dictionary:
 	var t0 := Time.get_ticks_usec()
 	var g := grow(spec)
 	var c: PoiCanvas = g["canvas"]
 	var off := Vector3(-float(c.cx), -float(c.gy), -float(c.cz))
-	var mesh: ArrayMesh = c.vol.build_mesh_merged(Vector2i(0, 0), Vector2i(c.sx, c.sz), Canvas.S, off)
+	var out := {"mesh": null}
+	if arrays_only and Craft.arrays_on():           # merged into its site, never drawn by itself (VoxelCraft.arrays_only)
+		out["surfaces"] = Craft.arrays_of(c.vol, Vector2i.ZERO, Vector2i(c.sx, c.sz), Canvas.S, off)
+	else:
+		out["mesh"] = c.vol.build_mesh_merged(Vector2i(0, 0), Vector2i(c.sx, c.sz), Canvas.S, off)
 	var col := PackedVector3Array()
 	var faces: Variant = c.vol.build_collision(Vector2i(0, 0), Vector2i(c.sx, c.sz), Canvas.S, off)
 	if faces is PackedVector3Array:
 		col = faces
-	return {"mesh": mesh, "col": col, "size": Vector3(c.sx, c.sy, c.sz) * Canvas.S, "lights": c.lights, "flames": c.flames,
+	out.merge({"col": col, "size": Vector3(c.sx, c.sy, c.sz) * Canvas.S, "lights": c.lights, "flames": c.flames,
 		"hooks": c.hooks, "grow_ms": (Time.get_ticks_usec() - t0) / 1000.0, "canvas_ms": g["ms"], "sdigest": g["sdigest"],
-		"vdigest": g["vdigest"], "palette_ids": c.pal._entries.size() - 1, "floaters": g["floaters"], "counts": c.counts}
+		"vdigest": g["vdigest"], "palette_ids": c.pal._entries.size() - 1, "floaters": g["floaters"], "counts": c.counts})
+	return out

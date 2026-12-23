@@ -76,6 +76,7 @@ var _props := {}                       # key -> part of the small props sites as
 var _asked := {}
 var decode_ms := {}                    # prefab key -> ms its raw surfaces took to decode (once, on a site's worker)
 var drop_meshes := false               # let a prefab's own mesh go once read (when sites are merged, nothing draws it)
+var arrays_only := true                # what is grown to be merged comes as arrays, not as a mesh to be read back; a comparison switches it off
 var _stored := {}                      # prefab keys written to disk by this process (stored)
 var _ready := {}                       # key -> true once its surfaces are all read
 
@@ -647,19 +648,20 @@ func prefab(part: Dictionary) -> Dictionary:
 		pj._src_hash = src
 		out = pj._pf_lookup(_disk_key(part))
 		if out.is_empty():
-			out = PoiGrammar.prefab(part["spec"])
+			out = PoiGrammar.prefab(part["spec"], drop_meshes and arrays_only)
 	else:
 		if src == "-":
 			src = CraftJob._sources_hash()
 		var job := CraftJob.new()
 		job.craft = Craft.new()
+		job.craft.arrays_only = drop_meshes and arrays_only
 		job._src_hash = src
 		job._specs = [part.duplicate(true)]
 		job.keys = [key]                     # its finished-prefab cache is keyed by this (CraftJob._grow)
 		job.built.resize(1)
 		job._grow(0)
 		out = job.built[0]
-	var on_disk: Array = out.get("surfaces", [])
+	var on_disk: Array = out.get("surfaces", [])        # from the disk, or grown without a mesh (VoxelCraft.arrays_only)
 	out.erase("surfaces")                    # held once, in _surfs, where they can be put away
 	if not on_disk.is_empty():
 		out["mesh"] = null                    # nothing goes to the card and nothing is read back; nobody draws it by itself (_mesh_of makes one)
@@ -676,7 +678,7 @@ func prefab(part: Dictionary) -> Dictionary:
 	_src_hash = src
 	_prefabs[key] = out
 	if not on_disk.is_empty() and not is_instance_valid(out.get("mesh")):
-		# Read whole from the craft job's finished-prefab cache: its surfaces are here already, nothing to read back.
+		# Its surfaces are here already, nothing to read back.
 		_surfs[key] = on_disk
 	if out.get("coarse") is Array:
 		var cs: Array = out["coarse"]

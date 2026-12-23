@@ -77,6 +77,11 @@ public:
 	Ref<ArrayMesh> build_mesh(const Vector2i &from, const Vector2i &to, float scale, const Vector3 &offset) const;
 	// P1 perf: build_mesh with same-looking solid faces merged per layer (the same picture, far fewer vertices).
 	Ref<ArrayMesh> build_mesh_merged(const Vector2i &from, const Vector2i &to, float scale, const Vector3 &offset) const;
+	// The same surfaces as [[mesh arrays, name], ...] and nothing sent to the card. Colours and normals are rounded as the
+	// card's buffers round them, so whoever merges them gets what a mesh read back would have given.
+	Array build_arrays_merged(const Vector2i &from, const Vector2i &to, float scale, const Vector3 &offset) const;
+	static Array as_read_back(const Array &arrays);
+	void merged_surfaces(const Vector2i &from, const Vector2i &to, float scale, const Vector3 &offset, SurfBuf *sb) const;
 	void mesh_region_merged(int x0, int x1, int z0, int z1, int y0, int y1, float scale, const Vector3 &off, SurfBuf *sb, MergeOut *mo = nullptr) const;
 	// P1 perf round nine: true = every lattice point on a merged face's border is a vertex (round eight); false (the
 	// default) = only the points where another face has a corner. Process-wide; for the A/B check.

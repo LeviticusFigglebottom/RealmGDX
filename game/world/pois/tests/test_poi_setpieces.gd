@@ -306,6 +306,14 @@ func _hook_checks(vw: ValleyWorld, rg: RegionPager) -> void:
 		_ok(String(found.get("id", "")) == String(st["id"]), "%s: the hook of %s is found from a step beside it" % [key, st["id"]])
 		_ok(PoiHooks.find(d2, at + Vector3(6.0, 0.0, 0.0)).get("id", "") != String(st["id"]), "%s: and not from 6 m away" % key)
 		var pf := PoiSetpieceGrammar.prefab(st["parts"][0]["spec"])
+		var bare := PoiSetpieceGrammar.prefab(st["parts"][0]["spec"], true)       # as the region merges it: arrays, no mesh to read back
+		if bare.has("surfaces"):
+			var read := RegionSites.new().mesh_arrays(pf["mesh"])
+			var alike := bare["mesh"] == null and read.size() == (bare["surfaces"] as Array).size() and not read.is_empty()
+			for si in (read.size() if alike else 0):
+				for slot: int in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_COLOR, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_TEX_UV2, Mesh.ARRAY_INDEX]:
+					alike = alike and read[si][0][slot] == bare["surfaces"][si][0][slot] and read[si][1] == bare["surfaces"][si][1]
+			_ok(alike, "%s: its surfaces come without a mesh, the same to the bit as read back from one" % key)
 		var hk := String(poi["hook"])
 		if hk != "person":
 			var near := false

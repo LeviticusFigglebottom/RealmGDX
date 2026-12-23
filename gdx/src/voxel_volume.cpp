@@ -338,19 +338,62 @@ static P to_packed(const std::vector<T> &src) {
 	return out;
 }
 
+static const char *NAMES[3] = { "solid", "sway", "glow" };
+
+static Array surface_arrays(const SurfBuf &sb) {
+	Array a;
+	a.resize(Mesh::ARRAY_MAX);
+	a[Mesh::ARRAY_VERTEX] = to_packed<PackedVector3Array>(sb.v);
+	a[Mesh::ARRAY_NORMAL] = to_packed<PackedVector3Array>(sb.n);
+	a[Mesh::ARRAY_COLOR] = to_packed<PackedColorArray>(sb.col);
+	a[Mesh::ARRAY_TEX_UV] = to_packed<PackedVector2Array>(sb.uv);
+	a[Mesh::ARRAY_TEX_UV2] = to_packed<PackedVector2Array>(sb.uv2);
+	a[Mesh::ARRAY_INDEX] = to_packed<PackedInt32Array>(sb.idx);
+	return a;
+}
+
+// 8 bits a colour channel, 16 bits each of a normal's two octahedral values, as RenderingServer stores them and
+// RegionSites.decode_raw reads them.
+static inline float byte_of(float c) {
+	return (float)((double)(uint8_t)CLAMP((double)c * 255.0, 0.0, 255.0) / 255.0);
+}
+
+static Vector3 normal_read_back(const Vector3 &n) {
+	const Vector2 e = n.octahedron_encode();
+	const uint16_t ex = (uint16_t)CLAMP((double)e.x * 65535.0, 0.0, 65535.0), ey = (uint16_t)CLAMP((double)e.y * 65535.0, 0.0, 65535.0);
+	const double ox = (double)ex / 65535.0 * 2.0 - 1.0, oy = (double)ey / 65535.0 * 2.0 - 1.0;
+	Vector3 r((float)ox, (float)oy, (float)(1.0 - Math::abs(ox) - Math::abs(oy)));
+	if (r.z < 0.0f) r = Vector3((float)((1.0 - Math::abs(oy)) * SIGN(ox)), (float)((1.0 - Math::abs(ox)) * SIGN(oy)), r.z);
+	return r.normalized();
+}
+
+Array VoxelVolume::as_read_back(const Array &arrays) {
+	Array out = arrays.duplicate();
+	if (out.size() < Mesh::ARRAY_MAX) return out;
+	if (out[Mesh::ARRAY_NORMAL].get_type() == Variant::PACKED_VECTOR3_ARRAY) {
+		PackedVector3Array n = out[Mesh::ARRAY_NORMAL];
+		Vector3 *w = n.ptrw();
+		Vector3 last, was;                         // a face's corners share one normal
+		for (int64_t i = 0, e = n.size(); i < e; i++) {
+			if (i == 0 || w[i] != was) { was = w[i]; last = normal_read_back(was); }
+			w[i] = last;
+		}
+		out[Mesh::ARRAY_NORMAL] = n;
+	}
+	if (out[Mesh::ARRAY_COLOR].get_type() == Variant::PACKED_COLOR_ARRAY) {
+		PackedColorArray c = out[Mesh::ARRAY_COLOR];
+		Color *w = c.ptrw();
+		for (int64_t i = 0, e = c.size(); i < e; i++) w[i] = Color(byte_of(w[i].r), byte_of(w[i].g), byte_of(w[i].b), byte_of(w[i].a));
+		out[Mesh::ARRAY_COLOR] = c;
+	}
+	out[Mesh::ARRAY_TANGENT] = Variant();          // the renderer's own; no merge takes them
+	return out;
+}
+
 static void commit_surfaces(Ref<ArrayMesh> &mesh, SurfBuf *sb) {
-	static const char *NAMES[3] = { "solid", "sway", "glow" };
 	for (int s = 0; s < 3; s++) {
 		if (sb[s].v.empty()) continue;
-		Array a;
-		a.resize(Mesh::ARRAY_MAX);
-		a[Mesh::ARRAY_VERTEX] = to_packed<PackedVector3Array>(sb[s].v);
-		a[Mesh::ARRAY_NORMAL] = to_packed<PackedVector3Array>(sb[s].n);
-		a[Mesh::ARRAY_COLOR] = to_packed<PackedColorArray>(sb[s].col);
-		a[Mesh::ARRAY_TEX_UV] = to_packed<PackedVector2Array>(sb[s].uv);
-		a[Mesh::ARRAY_TEX_UV2] = to_packed<PackedVector2Array>(sb[s].uv2);
-		a[Mesh::ARRAY_INDEX] = to_packed<PackedInt32Array>(sb[s].idx);
-		mesh->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, a);
+		mesh->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, surface_arrays(sb[s]));
 		mesh->surface_set_name(mesh->get_surface_count() - 1, NAMES[s]);
 	}
 }
@@ -732,6 +775,28 @@ Ref<ArrayMesh> VoxelVolume::build_mesh_merged(const Vector2i &from, const Vector
 	Ref<ArrayMesh> mesh;
 	if (vox.empty()) return mesh;
 	SurfBuf sb[3];
+	merged_surfaces(from, to, scale, offset, sb);
+	mesh.instantiate();
+	commit_surfaces(mesh, sb);
+	return mesh;
+}
+
+Array VoxelVolume::build_arrays_merged(const Vector2i &from, const Vector2i &to, float scale, const Vector3 &offset) const {
+	Array out;
+	if (vox.empty()) return out;
+	SurfBuf sb[3];
+	merged_surfaces(from, to, scale, offset, sb);
+	for (int s = 0; s < 3; s++) {
+		if (sb[s].v.empty()) continue;
+		Array one;
+		one.push_back(as_read_back(surface_arrays(sb[s])));
+		one.push_back(String(NAMES[s]));
+		out.push_back(one);
+	}
+	return out;
+}
+
+void VoxelVolume::merged_surfaces(const Vector2i &from, const Vector2i &to, float scale, const Vector3 &offset, SurfBuf *sb) const {
 	// Layers are independent (each layer's faces and merges read the volume only), so bands of layers mesh on
 	// threads and are joined in layer order: the same arrays, in the same order, as one pass over every layer.
 	const int x0 = MAX(from.x, 0), x1 = MIN(to.x, size.x), z0 = MAX(from.y, 0), z1 = MIN(to.y, size.z);
@@ -787,9 +852,6 @@ Ref<ArrayMesh> VoxelVolume::build_mesh_merged(const Vector2i &from, const Vector
 			}
 		}
 	}
-	mesh.instantiate();
-	commit_surfaces(mesh, sb);
-	return mesh;
 }
 
 // ---- collision: greedy-merged triangle soup (ported from the reference) ----
@@ -979,6 +1041,8 @@ void VoxelVolume::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("fill_cone", "base", "height", "radius_base", "radius_top", "ids", "roughness", "seed", "only_air"), &VoxelVolume::fill_cone, DEFVAL(0.2), DEFVAL(0), DEFVAL(false));
 	ClassDB::bind_method(D_METHOD("build_mesh", "from", "to", "scale", "offset"), &VoxelVolume::build_mesh);
 	ClassDB::bind_method(D_METHOD("build_mesh_merged", "from", "to", "scale", "offset"), &VoxelVolume::build_mesh_merged);
+	ClassDB::bind_method(D_METHOD("build_arrays_merged", "from", "to", "scale", "offset"), &VoxelVolume::build_arrays_merged);
+	ClassDB::bind_static_method("VoxelVolume", D_METHOD("as_read_back", "arrays"), &VoxelVolume::as_read_back);
 	ClassDB::bind_static_method("VoxelVolume", D_METHOD("set_merged_all_borders", "all"), &VoxelVolume::set_merged_all_borders);
 	ClassDB::bind_static_method("VoxelVolume", D_METHOD("get_merged_all_borders"), &VoxelVolume::get_merged_all_borders);
 	ClassDB::bind_static_method("VoxelVolume", D_METHOD("refuse_threads_after", "n"), &VoxelVolume::refuse_threads_after);

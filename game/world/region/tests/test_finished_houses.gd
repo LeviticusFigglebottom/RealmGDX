@@ -119,6 +119,7 @@ func _run() -> void:
 	var poi2 := {"kind": "poi", "type": "x", "seed": 3, "spec": {"a": 2, "at": Vector2(1, 2)}}
 	_ok(RegionSites._disk_key(poi) != RegionSites._disk_key(poi2) and RegionSites._disk_key(poi).begins_with(RegionSites.part_key(poi)), "F6 two places of one kind and seed told differently are two files")
 	_props()
+	_without_the_card()
 	_prune()
 	_end()
 
@@ -149,6 +150,59 @@ func _props() -> void:
 	_ok(kit.forget_idle_props(0) == 1 and kit.held() == 0 and not kit._surfs.has(k), "F7 idle and on disk: it goes")
 	var again: Array = kit.prop(p)["arrays"]
 	_ok(again == got["arrays"] and _merged(again) == _merged(want) and kit.from_disk(k), "F7 asked for again it comes from disk, the same")
+
+
+## F8: what is grown to be merged is never a mesh: nothing to read back, and to the bit what reading back gave.
+func _without_the_card() -> void:
+	_ok(RegionSites.Craft.arrays_on(), "F8 the library hands out a volume's surfaces as arrays")
+	var parts: Array[Dictionary] = [_part(true)]
+	for kind: String in ["smithy", "tavern", "granary", "blackhouse", "roundhouse", "fishery"]:
+		parts.append({"id": "b", "kind": "structure", "type": kind, "seed": 77})
+	for kind2: String in ["barrels", "lamp_clan", "notice_board", "field_corner_scarecrow", "market_stall", "roadside_campfire", "handcart", "hay_rick_and_wain", "hay_wagon", "jetty", "stone_bridge", "tavern_hall"]:
+		parts.append({"id": "d", "kind": "prop", "type": kind2, "seed": 5})
+	var same: Array[String] = []
+	var off: Array[String] = []
+	var surfaces := 0
+	var read_back := 0
+	for part in parts:
+		var key := RegionSites.part_key(part)
+		var pair: Array[RegionSites] = []
+		for k in 2:
+			var kit := RegionSites.new()
+			kit.drop_meshes = true
+			kit.arrays_only = k == 1
+			kit._src_hash = Job._sources_hash()
+			DirAccess.remove_absolute(_path(kit, part))
+			kit.prefab(part)
+			if k == 1:
+				read_back += kit.surface_count(key)
+			for si in kit.surface_count(key):
+				kit.read_surface(key, si)
+			kit.mark_key_ready(key)
+			pair.append(kit)
+		surfaces += pair[0]._surfaces(key).size()
+		if pair[0]._surfaces(key).is_empty():
+			continue                            # a kind this build does not know
+		(same if _same(pair[0], pair[1], part) else off).append(String(part["type"]))
+		if not off.is_empty() and off.back() == String(part["type"]):
+			_tell(pair[0]._surface_arrays(key), pair[1]._surface_arrays(key))
+	_ok(read_back == 0 and surfaces > 10, "F8 of %d surfaces the card is asked for %d" % [surfaces, read_back])
+	_ok(off.is_empty() and same.size() >= 8, "F8 the same to the bit as read back: %s; not the same: %s" % [same, off])
+
+
+static func _tell(a: Array, b: Array) -> void:
+	print("     surfaces %d and %d" % [a.size(), b.size()])
+	for i in mini(a.size(), b.size()):
+		for slot in Mesh.ARRAY_MAX:
+			var x: Variant = a[i][0][slot]
+			var y: Variant = b[i][0][slot]
+			if typeof(x) != typeof(y) or x != y:
+				print("     surface %d, slot %d: types %d, %d" % [i, slot, typeof(x), typeof(y)])
+				if typeof(x) == typeof(y) and typeof(x) != TYPE_NIL:
+					for k in mini(x.size(), y.size()):
+						if x[k] != y[k]:
+							print("       sizes %d, %d; first at %d: %s, %s" % [x.size(), y.size(), k, var_to_str(x[k]), var_to_str(y[k])])
+							break
 
 
 func _prune() -> void:

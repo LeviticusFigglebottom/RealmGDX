@@ -201,6 +201,29 @@ static func mesh_of(vol: VoxelVolume, from: Vector2i, to: Vector2i, scale: float
 	return vol.build_mesh(from, to, scale, offset)
 
 
+## A prefab whose surfaces are merged into a site is never drawn by itself: with `arrays_only` it is handed out as
+## {"mesh": null, "surfaces": [[arrays, glow], ...]}, as from the disk, and nothing goes to the card. (Made as a mesh it
+## had to be read back, which stalls the card once a surface: 164 of them kept an arriving player waiting 6 seconds.)
+var arrays_only := false
+
+
+static func arrays_on() -> bool:
+	return merged_on() and ClassDB.class_has_method(&"VoxelVolume", &"build_arrays_merged")
+
+
+static func arrays_of(vol: VoxelVolume, from: Vector2i, to: Vector2i, scale: float, offset: Vector3) -> Array:
+	var out: Array = []
+	for sf: Array in vol.call(&"build_arrays_merged", from, to, scale, offset):
+		out.append([sf[0], String(sf[1]) == "glow"])
+	return out
+
+
+func _meshed(vol: VoxelVolume, to: Vector2i, offset: Vector3) -> Dictionary:
+	if arrays_only and arrays_on():
+		return {"mesh": null, "surfaces": arrays_of(vol, Vector2i.ZERO, to, S, offset)}
+	return {"mesh": mesh_of(vol, Vector2i.ZERO, to, S, offset)}
+
+
 ## VoxelVolume.build_mesh / build_collision take their offset in voxels (it is scaled with the mesh); `off` here
 ## and in build_structure is the same offset in metres, which lights, doors and chimney tops are written in.
 ## Collision triangles INSIDE solid masses: one horizontal sheet every half metre wherever two stacked voxels are
@@ -246,20 +269,21 @@ static func solid_slices(vol: VoxelVolume, off: Vector3, out: PackedVector3Array
 func _finish(p: Pen, _with_collision := true) -> Dictionary:
 	p.footing()
 	var off := Vector3(-float(p.cx) - 0.5, -float(p.gy), -float(p.cz) - 0.5) * S
-	var mesh: ArrayMesh = mesh_of(p.vol, Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off / S)
+	var made := _meshed(p.vol, Vector2i(p.size.x, p.size.z), off / S)
 	var col := PackedVector3Array()
 	var faces: Variant = p.vol.build_collision(Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off / S)
 	if faces is PackedVector3Array:
 		col = faces
 	solid_slices(p.vol, off, col)
 	if not p.poles.is_empty():
-		_add_poles(p, mesh, col)
-	return {"mesh": mesh, "col": col, "size": Vector3(p.size) * S, "lights": _lights_at(p, off), "hooks": p.hooks, "vol": p.vol,
-		"gy": p.gy, "flames": p.flames.map(func(f: Dictionary) -> Dictionary: return {"pos": (f["pos"] as Vector3) + off, "size": f["size"]})}
+		_add_poles(p, made, col)
+	made.merge({"col": col, "size": Vector3(p.size) * S, "lights": _lights_at(p, off), "hooks": p.hooks, "vol": p.vol,
+		"gy": p.gy, "flames": p.flames.map(func(f: Dictionary) -> Dictionary: return {"pos": (f["pos"] as Vector3) + off, "size": f["size"]})})
+	return made
 
 
 ## The pen's poles as one more surface of the mesh (whoever merges props merges it with the rest), and as faces of its collision.
-func _add_poles(p: Pen, mesh: ArrayMesh, col: PackedVector3Array) -> void:
+func _add_poles(p: Pen, made: Dictionary, col: PackedVector3Array) -> void:
 	var fm := FineMesh.new()
 	fm.sd = p.sd
 	for i in p.poles.size():
@@ -290,6 +314,11 @@ func _add_poles(p: Pen, mesh: ArrayMesh, col: PackedVector3Array) -> void:
 	var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 	for k: int in (arr[Mesh.ARRAY_INDEX] as PackedInt32Array):
 		col.append(v[k])
+	if made.has("surfaces"):
+		var surfs: Array = made["surfaces"]
+		surfs.append([ClassDB.class_call_static(&"VoxelVolume", &"as_read_back", arr), not surfs.is_empty() and bool(surfs[0][1])])
+		return
+	var mesh: ArrayMesh = made["mesh"]
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	if mesh.get_surface_count() > 1:
 		mesh.surface_set_name(mesh.get_surface_count() - 1, mesh.surface_get_name(0))
@@ -495,8 +524,8 @@ func finish_structure(g: Dictionary) -> Dictionary:
 				"color": Color(float(l[3]), float(l[4]), float(l[5]), float(l[6])), "energy": 1.5, "range": 6.0})
 		var scol: PackedVector3Array = vol.build_collision(Vector2i(0, 0), Vector2i(lot.x + 4, lot.z + 4), S, off / S)
 		solid_slices(vol, off, scol)
-		out.merge({"mesh": mesh_of(vol, Vector2i(0, 0), Vector2i(lot.x + 4, lot.z + 4), S, off / S),
-			"col": scol,
+		out.merge(_meshed(vol, Vector2i(lot.x + 4, lot.z + 4), off / S))
+		out.merge({"col": scol,
 			"size": Vector3(lot) * S, "lights": lights, "hooks": [], "top": _chimney_top(vol, off)})
 		if meta.has("door"):
 			out["door"] = Vector3(_v3i(meta["door"])) * S + off
@@ -510,10 +539,10 @@ func finish_structure(g: Dictionary) -> Dictionary:
 	var off2 := Vector3(-float(lo2.x + hi2.x + 1) * 0.5, -float(y0), -float(lo2.z + hi2.z + 1) * 0.5) * S
 	var ccol: PackedVector3Array = vol.build_collision(Vector2i(0, 0), Vector2i(sz.x, sz.z), S, off2 / S)
 	solid_slices(vol, off2, ccol)
-	var out2 := {"mesh": mesh_of(vol, Vector2i(0, 0), Vector2i(sz.x, sz.z), S, off2 / S),
-		"col": ccol,
+	var out2 := _meshed(vol, Vector2i(sz.x, sz.z), off2 / S)
+	out2.merge({"col": ccol,
 		"size": Vector3(hi2 - lo2 + Vector3i.ONE) * S, "lights": [{"pos": Vector3(0.0, 1.4, 0.0), "color": Color(1.0, 0.70, 0.38), "energy": 1.4, "range": 6.5}],
-		"hooks": [], "top": _chimney_top(vol, off2)}
+		"hooks": [], "top": _chimney_top(vol, off2)})
 	if meta.has("front_door"):
 		var fd: Array = meta["front_door"]
 		# Prefab space: the doorway's centre line on the sill, at the outer face of the front wall plane.
@@ -538,10 +567,14 @@ func coarse_arrays(g: Dictionary, half: VoxelVolume) -> Array:
 		var hi2 := _v3i(meta["hi"])
 		off = Vector3(-float(lo2.x + hi2.x + 1) * 0.5, -float(int(meta["y0"])), -float(lo2.z + hi2.z + 1) * 0.5) * S
 	var hs := half.get_size()
-	var m := mesh_of(half, Vector2i.ZERO, Vector2i(hs.x, hs.z), S * 2.0, off / (S * 2.0))
 	var bt := Kit.Batch.new()
-	if is_instance_valid(m):
-		bt.add_mesh(m, Transform3D.IDENTITY)
+	if arrays_on():                        # as below, without a trip to the card that this worker would wait a frame for
+		for sf0: Array in arrays_of(half, Vector2i.ZERO, Vector2i(hs.x, hs.z), S * 2.0, off / (S * 2.0)):
+			bt.add_arrays(sf0[0], Transform3D.IDENTITY, sf0[1])
+	else:
+		var m := mesh_of(half, Vector2i.ZERO, Vector2i(hs.x, hs.z), S * 2.0, off / (S * 2.0))
+		if is_instance_valid(m):
+			bt.add_mesh(m, Transform3D.IDENTITY)
 	var out: Array = [null, null]
 	for sf: Array in RegionPager.batch_surfaces(bt, null, null):
 		out[1 if bool(sf[2]) else 0] = sf[0]
@@ -2288,10 +2321,11 @@ func _jetty(sd: int) -> Dictionary:
 	p.fill(p.one(&"oak", 0), -58, wl + 1, 49, -56, wl + 1, 52)
 	p.fill(p.one(&"rope", 0), -64, wl + 4, 44, -64, wl + 4, 48)
 	var faces: Variant = p.vol.build_collision(Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off / S)
-	var mesh: ArrayMesh = mesh_of(p.vol, Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off / S)
+	var made := _meshed(p.vol, Vector2i(p.size.x, p.size.z), off / S)
 	var fcol: PackedVector3Array = faces if faces is PackedVector3Array else PackedVector3Array()
 	solid_slices(p.vol, off, fcol)
-	return {"mesh": mesh, "col": fcol, "size": Vector3(p.size) * S, "lights": _lights_at(p, off), "hooks": p.hooks}
+	made.merge({"col": fcol, "size": Vector3(p.size) * S, "lights": _lights_at(p, off), "hooks": p.hooks})
+	return made
 
 
 static func _bridge_deck(x: int) -> int:
@@ -2361,10 +2395,11 @@ func _bridge(sd: int) -> Dictionary:
 			if lz < 0:
 				p.light(p.cx + lx, ly + 22 + p.gy, p.cz, Color(1.0, 0.80, 0.44), 2.0, 10.0)
 	var faces: Variant = p.vol.build_collision(Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off / S)
-	var mesh: ArrayMesh = mesh_of(p.vol, Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off / S)
+	var made := _meshed(p.vol, Vector2i(p.size.x, p.size.z), off / S)
 	var fcol: PackedVector3Array = faces if faces is PackedVector3Array else PackedVector3Array()
 	solid_slices(p.vol, off, fcol)
-	return {"mesh": mesh, "col": fcol, "size": Vector3(p.size) * S, "lights": _lights_at(p, off), "hooks": p.hooks}
+	made.merge({"col": fcol, "size": Vector3(p.size) * S, "lights": _lights_at(p, off), "hooks": p.hooks})
+	return made
 
 
 ## The watermill's wheel, turning on its own about the X axle at the origin: two felloes of oak shod with iron, eight arms a
