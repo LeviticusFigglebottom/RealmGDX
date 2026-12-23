@@ -56,6 +56,8 @@ enum TreatyKind : u8 { TK_MARRIAGE_PACT = 1, TK_LEAGUE = 2,
 enum AllianceCallKind : u8 { AC_LEAGUE_FORMED = 1, AC_LEAGUE_DISBANDED = 2, AC_WAR_ANSWERED = 3,
     AC_PACT_OFFERED = 4, AC_TRIBUTE_ASKED = 5 };   // an embassy to a player's court (players.cpp court_initiative)
 enum InheritanceKind : u8 { IK_CLAIM = 1, IK_UNION = 2 };
+// EK_INJECTOR_STARTED.subkind and OP_INJECTOR a0 (0 plague, 1 drought and 2 ore strike have events of their own). APPEND-ONLY.
+enum InjectorKind : u8 { INK_PLAGUE = 0, INK_DROUGHT = 1, INK_ORE_STRIKE = 2, INK_MONSTER_MIGRATION = 3, INK_PROPHET = 4 };
 enum FireResponse : u8 { FRS_NONE = 0, FRS_BASIC = 1, FRS_ORGANISED = 2 };
 
 // Event kinds (subset of §6.12; append-only).
@@ -145,10 +147,17 @@ enum Op : u16 {
     // Succession by claim (SIM_CONTRACT §20.13): a player's act seats a chosen living claimant on a realm's throne.
     // target = the realm, a0 = the claimant, a1 = a cause event (the deed that opened the way; 0 = none).
     OP_P_SEAT,
+    // The yearly feast of a town (economy.model=living, sys_people.cpp intent_feast): target = the town, a0 = FeastKind.
+    OP_FEAST,
     // A plot's own leader strikes for the crown (cloud U; politics.model living, no player among the plotters): target = the realm,
     // a0 = the unit draw against plot_odds' strike, the odds a player has. Won: a coup; lost: the plot is crushed.
     OP_STRIKE,
+    // A player's heir takes up the road (cloud U; SIM_CONTRACT 20.17): the slot's person is the heir from now on, the parent gets a
+    // record of their own. target = 1 the parent died of it, 0 they step down; a0..a2 = the heir's name, UTF-8, at most 24 bytes.
+    OP_P_SUCCEED,
 };
+// EK_FEAST.subkind: how a town kept its harvest feast; a town that could keep none has no event that year. APPEND-ONLY.
+enum FeastKind : u8 { FEAST_PLAIN = 1, FEAST_RICH = 2 };
 // OP_P_TAX outcomes (a1) and rejections (diagnostics reason = 300 + code). APPEND-ONLY.
 enum TaxOutcome : u8 { TAX_PAID = 0, TAX_PLEADED = 1, TAX_REFUSED = 2, TAX_OUTCOME_COUNT };
 enum TaxReject : u8 { TR_OK = 0, TR_NO_ACTOR = 1, TR_BAD_REALM = 2, TR_BAD_OUTCOME = 3, TR_BAD_AMOUNT = 4, TR_BAD_SETTLEMENT = 5, TR_COUNT };
@@ -289,6 +298,7 @@ enum DeedSubkind : TagId {
     DS_MEDIATE_FEUD = 6,
     DS_SETTLE_DEBT = 7,
     DS_RESCUE_MISSING = 8,
+    DS_CLEAR_LAIR = 9,                   // DK_KILL: the den that hunts round `place` is emptied (targets[0] = its site, or 0)
     DS_COUNT
 };
 // Named M4 Deed action identifiers for two-phase Deed submission helpers.

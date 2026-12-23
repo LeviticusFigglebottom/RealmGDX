@@ -2452,6 +2452,11 @@
    "collections": []
   },
   {
+   "id": "themes.dialogue.world",
+   "match": "themes/*/dialogue/world.json",
+   "collections": []
+  },
+  {
    "id": "themes.magic.barks",
    "match": "themes/*/magic/barks.json",
    "collections": [
@@ -3355,6 +3360,11 @@
    "collections": []
   },
   {
+   "id": "progression.regard",
+   "match": "progression/regard.json",
+   "collections": []
+  },
+  {
    "id": "progression.rank_privileges",
    "match": "progression/rank_privileges.json",
    "collections": [
@@ -3999,6 +4009,11 @@
    "collections": []
   },
   {
+   "id": "themes.towns.duty",
+   "match": "themes/*/towns/duty.json",
+   "collections": []
+  },
+  {
    "id": "themes.towns.rhythm",
    "match": "themes/*/towns/rhythm.json",
    "collections": []
@@ -4006,6 +4021,26 @@
   {
    "id": "themes.towns.sizes",
    "match": "themes/*/towns/sizes.json",
+   "collections": []
+  },
+  {
+   "id": "magic.walked",
+   "match": "magic/walked.json",
+   "collections": []
+  },
+  {
+   "id": "magic.body_marks",
+   "match": "magic/body_marks.json",
+   "collections": []
+  },
+  {
+   "id": "themes.magic.walked",
+   "match": "themes/*/magic/walked.json",
+   "collections": []
+  },
+  {
+   "id": "dungeons.db.boss_casts",
+   "match": "dungeons/db/boss_casts.json",
    "collections": []
   },
   {

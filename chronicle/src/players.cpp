@@ -6,6 +6,7 @@
 #include "animals.h"
 #include "knobs.h"
 #include "pipeline.h"
+#include "lairs.h"
 #include "situations.h"
 
 namespace chr {
@@ -617,6 +618,19 @@ bool apply_player(World& w, const Command& c, const i64* ext) {
             EntityId tid = find_open_situation(w, place, SK_THREAT);
             if (!tid && valid_open_m4_situation(w, targets[0], SK_THREAT, place)) tid = targets[0];
             if (tid) close_m4_situation(w, tid, SS_RESOLVED, SO_RESOLVED, c.issuer, clr_ev, is_plr);
+        } else if (sub == DS_CLEAR_LAIR && valid_settlement_id(w, place)) {
+            const EntityId den = lair_alive(w, targets[0]) ? targets[0] : lair_of_town(w, place);
+            if (den) lair_cull(w, den, w.site(den).population);
+            Settlement& s = w.settlement(place);
+            const fx kst = deed_standing(w, c.issuer);
+            s.safety = fx_min(FX_ONE, fx_add(s.safety, by_standing(F(12, 100), kst)));
+            if (alive_person(w, c.issuer)) w.person(c.issuer).fame = fx_add(w.person(c.issuer).fame, F(10, 100));
+            EventId clr_ev = w.emit(EK_SITE_CLEARED, place, {{c.issuer, AR_AGENT}, {den ? den : place, AR_TARGET}, {place, AR_BENEFICIARY}},
+                                    ev, 0, FX_ONE, F(35, 100), 0, 0, is_plr ? EF_PLAYER : 0);
+            nudge_locals_for_deed(w, place, c.issuer, ev, 30, 170);
+            // Only a need that names beasts is answered by it; brigands on the road are another matter.
+            EntityId tid = find_open_situation(w, place, SK_THREAT);
+            if (tid && w.situation(tid).subkind == 1) close_m4_situation(w, tid, SS_RESOLVED, SO_RESOLVED, c.issuer, clr_ev, is_plr);
         } else if ((sub == DS_MEDIATE_FEUD || kind == DK_MEDIATE) && valid_settlement_id(w, place)) {
             EntityId fid = find_open_situation(w, place, SK_FEUD);
             if (!fid && valid_open_m4_situation(w, targets[0], SK_FEUD, place)) fid = targets[0];
@@ -2451,6 +2465,48 @@ void drop_war_directives(World& w, EntityId a, EntityId b) {
         if (t && ((d.faction == a && t == b) || (d.faction == b && t == a))) { w.directives.erase(w.directives.begin() + (long)i); continue; }
         ++i;
     }
+}
+
+// ---------------------------------------------------------------- the heir takes up the road (OP_P_SUCCEED, 20.17)
+// The whole game knows a player by one person id (commands, deeds, the seat, the decrees), so the id goes to the heir, and the parent
+// moves into a record of their own: name, years, spouse, parents, health. What the heir inherits he has by keeping the id: the
+// seat, the purse, the decrees in force, what people think of the house. A crown handed on is a succession by right, witnessed like any.
+// The heir is a grown child of twenty; his temper is his own (genesis, from the parent). A world without the op is unchanged.
+constexpr i64 kHeirYears = 20;
+void apply_player_succeed(World& w, const Command& c) {
+    if (c.op != OP_P_SUCCEED || !w.is_player(c.issuer) || !alive_person(w, c.issuer) || !c.a[0]) return;
+    const EntityId me = c.issuer;
+    const Person was = w.person(me);
+    const EntityId old = w.spawn_person(was.residence, was.liege, ROLE_NOBLE, was.parent, was.birth_tick);
+    {
+        Person& o = w.person(old);
+        o.name_seed = was.name_seed; o.sex = was.sex; o.spouse = was.spouse; o.culture = was.culture; o.has_child = 1; o.wealth = 0;
+        for (int i = 0; i < NUM_TRAITS; ++i) o.traits[i] = was.traits[i];
+        if (was.spouse && w.person_exists(was.spouse)) w.person(was.spouse).spouse = old;
+    }
+    Heir h; h.person = me; h.parent = old; h.since = w.tick; h.was = was.name_seed;
+    for (int i = 0; i < 3; ++i) h.name[i] = (u64)c.a[i];
+    const Heir* mine = nullptr;                                 // an heir who hands on in turn keeps his name in his own record
+    for (auto& x : w.heirs) if (x.person == me) mine = &x;
+    Heir own; if (mine) own = *mine;
+    w.heirs.push_back(h);
+    if (own.person) { own.person = old; own.parent = 0; own.since = 0; w.heirs.push_back(own); }
+    {
+        Person& p = w.person(me);
+        p.parent = old; p.spouse = 0; p.has_child = 0; p.birth_tick = w.tick - kHeirYears * TICKS_PER_YEAR;
+    }
+    w.set_opinion(w.person(me), old, 500, BOND_KIN); w.set_opinion(w.person(old), me, 600, BOND_KIN);
+    EventId ev = 0;
+    const EntityId fid = was.liege;
+    if (faction_alive_u(w, fid) && w.faction(fid).leader == me) {
+        ev = w.emit(EK_SUCCESSION, w.faction(fid).capital, {{fid, AR_TARGET}, {me, AR_BENEFICIARY}, {old, AR_VICTIM}},
+                    w.faction(fid).last_succession, 0, FX_ONE, F(7, 10), 0, 0, EF_PLAYER, EO_PLAYER);
+        w.events.back().subkind = SH_RIGHT;
+        w.faction(fid).last_succession = ev;
+        ++w.faction_gen;
+        w.witness(ev);
+    }
+    if (c.target == 1) w.kill_person(old, ev);
 }
 
 // ---------------------------------------------------------------- succession by claim (OP_P_SEAT, §20.13)

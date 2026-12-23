@@ -68,18 +68,6 @@ static func sheet_facts(session: Object, charges: Array) -> Array:
 	return out
 
 
-## Whether a spell worked at `at` is a deed the town asks after. A world whose magic.legality is set by its host (not
-## "culture") charges as that regime says.
-static func charges_cast(session: Object, slot: int, at: Vector3, fighting: bool) -> bool:
-	var b := RealmLawBook.of(session)
-	if b == null:
-		return true
-	var ov: Variant = (session.get(&"game_session") as Object).get(&"config_overrides")
-	if ov is Dictionary and String((ov as Dictionary).get("magic.legality", "culture")) != "culture":
-		return true
-	return b.may_charge_cast(slot, at, fighting)
-
-
 ## What a drawn bucket costs, taken from the purse: the words, "" where no water right stands.
 static func at_well(lv: Node, slot: int) -> String:
 	var b := book(lv)

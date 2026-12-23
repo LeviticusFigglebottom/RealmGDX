@@ -115,6 +115,8 @@ func k_eff(id: String, world: Dictionary) -> float:
 		m *= float(model.get("famine_k", 0.75))
 	if bool(world.get("war", false)):
 		m *= float(model.get("war_k", 1.15))
+	if bool(r.get("history", false)) and world.has("den"):       # as strong as the den is in the Chronicle (ValleyPlaces.history_den)
+		m *= 0.8 + 0.4 * clampf(float(world["den"]) / float(model.get("den_full", 24)), 0.0, 1.0)
 	var band: Array = model.get("k_band", [0.6, 1.2])
 	return k * clampf(m, float(band[0]), float(band[1]))
 
@@ -131,7 +133,8 @@ func step_day(id: String, st: Dictionary, day: int, world: Dictionary) -> Array:
 	var season := season_of_day(day)
 	var n := float(st.get("n", 0.0))
 	var ke := k_eff(id, world)
-	if int(st.get("resettle_day", -1)) >= 0 and day >= int(st["resettle_day"]) and n <= 0.0 and season != "winter":
+	if int(st.get("resettle_day", -1)) >= 0 and day >= int(st["resettle_day"]) and n <= 0.0 and season != "winter" \
+			and not (bool(r.get("history", false)) and int(world.get("den", 1)) <= 0):     # nobody lives there in the history yet
 		n = float(r.get("founders", 2))
 		st["resettle_day"] = -1
 		out.append({"kind": "resettled", "id": id, "day": day})

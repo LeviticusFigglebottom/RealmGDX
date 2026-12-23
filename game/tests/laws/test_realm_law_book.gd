@@ -9,7 +9,7 @@ extends SceneTree
 ##   godot --headless --path game --script res://tests/laws/test_realm_law_book.gd
 
 const SEED := 11
-const REIGN_SEEDS := [7, 1]        # worlds whose first throne falls empty within a generation
+const REIGN_SEEDS := [7, 1, 3, 5]        # worlds whose first throne falls empty within a generation; more than two since the well's law is not drawn where nobody thirsts (2026-12-23)
 const MAX_YEARS := 30
 
 var _checks := 0
@@ -112,14 +112,16 @@ func _sets(s: ValleySession) -> void:
 	_ok("SET", "the bed is back at its price", sf.room_rate(&"sunken_flagon") == bed)
 	_with(s, ["magic_license"])
 	var br := s.m9_spell_bridge
-	_ok("SET", "a licence law: a harmless spell without the slip is against it", br.law_regime == "licensed" and br._is_cast_illegal(0, {"legality_class": "utility"}))
-	_ok("SET", "charged in the square once an hour, not in a fight, not in the country", not b.may_charge_cast(0, Vector3(4, 0, 4), true) and not b.may_charge_cast(0, Vector3(400, 0, 0), false)
-		and b.may_charge_cast(0, Vector3(4, 0, 4), false) and not b.may_charge_cast(0, Vector3(4, 0, 4), false))
+	var bolt := {"substance": "heat", "form": "bolt", "legality_class": "destructive"}
+	var held := MagicLaw.sold(SpellCraft.of(s))
+	b.pins = {}
+	_ok("SET", "one law on spells: the realm's book says it exactly where MagicLaw asks a licence, at its own price and days", b.stands("magic_license") == held and (not held or (b.n_of("magic_license", "cost_cp") == MagicLaw.price()
+		and b.n_of("magic_license", "days") == MagicLaw._days())), "sold %s, book %s" % [held, _tags(b)])
+	_ok("SET", "and the bridge asks MagicLaw", br._is_cast_illegal(0, bolt) == (String(SpellCraft.of(s).law_of(0, bolt).crime) != ""))
 	_with(s, none)
-	_ok("SET", "no licence law: free", br.law_regime == "free" and not br._is_cast_illegal(0, {"legality_class": "utility"}))
 	_ok("SET", "blood price halves the fine for a hurt and no other", b.fine("Assault", 30) == 15 and b.fine("Theft", 30) == 30)
 	_with(s, ["forest_law", "magic_license"])
-	_ok("SET", "the wood and the licence have their own fines", b.fine("Poach", 30) == 18 and b.fine("IllegalCasting", 30) == 25 and b.fine("Assault", 30) == 30)
+	_ok("SET", "the wood has its own fine; a spell keeps the one MagicLaw set", b.fine("Poach", 30) == 18 and b.fine("IllegalCasting", 40) == 40 and b.fine("Assault", 30) == 30)
 	_ok("SET", "and the watch's words name them", b.crime_line("Poach").contains(String(b.law("forest_law").name)) and b.crime_line("Theft") == "", b.crime_line("Poach"))
 	var rc := RealmCollectors.of(s)
 	_ok("SET", "no toll law: a free bridge", int(rc.toll_quote(0).amount) == 0 and String(rc.pass_toll(0).outcome) == "no_law")
@@ -132,12 +134,11 @@ func _slips(s: ValleySession) -> void:
 	var m := ValleyManor.of(s)
 	m.purse_move(0, 100 - m.purse_of(0))
 	var r := b.ask(0, "licence")
-	_ok("SLIPS", "the licence costs thirty and holds ninety days", bool(r.ok) and m.purse_of(0) == 70 and b.days_left(0, "cast_until") == 90, String(r.line))
-	_ok("SLIPS", "with it the spell is lawful, for this slot only", not s.m9_spell_bridge._is_cast_illegal(0, {"legality_class": "utility"}) and s.m9_spell_bridge._is_cast_illegal(1, {"legality_class": "utility"}))
-	_ok("SLIPS", "it is not sold twice", not bool(b.ask(0, "licence").ok) and m.purse_of(0) == 70)
-	_ok("SLIPS", "the hunter's leave costs twelve", bool(b.ask(0, "hunt").ok) and m.purse_of(0) == 58)
-	_ok("SLIPS", "no alms for a purse of fifty-eight", not bool(b.ask(0, "alms").ok) and m.purse_of(0) == 58, String(b.ask(0, "alms").line))
-	m.purse_move(0, -55)
+	_ok("SLIPS", "the licence costs fifty and holds ninety days, and is the one MagicLaw reads", bool(r.ok) and m.purse_of(0) == 50 and b.days_left(0, "cast_until") == 90 and SpellCraft.of(s).licensed(0) and not SpellCraft.of(s).licensed(1), String(r.line))
+	_ok("SLIPS", "it is not sold twice", not bool(b.ask(0, "licence").ok) and m.purse_of(0) == 50)
+	_ok("SLIPS", "the hunter's leave costs twelve", bool(b.ask(0, "hunt").ok) and m.purse_of(0) == 38)
+	_ok("SLIPS", "no alms for a purse of thirty-eight", not bool(b.ask(0, "alms").ok) and m.purse_of(0) == 38, String(b.ask(0, "alms").line))
+	m.purse_move(0, -35)
 	_ok("SLIPS", "six copper for a purse of three, once", bool(b.ask(0, "alms").ok) and m.purse_of(0) == 9 and not bool(b.ask(0, "alms").ok) and m.purse_of(0) == 9, String(b.ask(0, "alms").line))
 	_ok("SLIPS", "and no licence on credit", not bool(b.ask(0, "licence").ok))
 

@@ -96,6 +96,7 @@ var _tick_posed := -1
 var _skin_last: Array[Transform3D] = []   # P1 perf: what the skeleton holds now (sync_skin sets only what moved)
 var fade := 0.0          # 0 solid .. 1 gone (rig_voxel.gdshader `fade`): the largest any asker wants
 var _fade_asks := {}     # asker key (a player slot) -> amount
+var marks := Vector4.ZERO   # soot, frost, rot, light on the bare skin (BodyMarks; shaders/include/body_marks.gdshaderinc)
 var figure: FigureModel  # the sculpted body (null: the coarse meshes are drawn)
 var _job: FigureModel.Job
 var _full := false       # the 1/64 m meshes are the ones on the skins
@@ -259,6 +260,8 @@ func _add_skin(sk: MeshInstance3D, layers: int) -> void:
 		_attach_skeleton(sk)
 	if fade > 0.0:
 		sk.set_instance_shader_parameter(&"fade", fade)
+	if marks != Vector4.ZERO:
+		sk.set_instance_shader_parameter(&"body_marks", marks)
 
 
 # ---------- the sculpted figure ----------
@@ -1488,6 +1491,16 @@ func set_fade(amount: float, asker: int = 0) -> void:
 			sk.set_instance_shader_parameter(&"fade", fade)
 	for sname: StringName in sockets:
 		_fade_tree(sockets[sname] as Node, fade)
+
+
+## What this person's deeds have left on his skin (BodyMarks): on this body alone, and only when it changes.
+func set_marks(to: Vector4) -> void:
+	if to == marks:
+		return
+	marks = to
+	for sk in skins:
+		if is_instance_valid(sk):
+			sk.set_instance_shader_parameter(&"body_marks", marks)
 
 
 static func _fade_tree(n: Node, amount: float) -> void:

@@ -1921,10 +1921,21 @@ func ensure_interaction_card() -> Control:
 	card.text_scale = text_scale
 	card.handle_cancel_action = false   # the orchestrator routes the close actions
 	_window_layer.add_child(card)
-	card.choice_selected.connect(func(id: String) -> void: interaction_card_choice.emit(player_slot, id))
+	card.choice_selected.connect(_on_card_chosen)
 	card.dismissed.connect(func() -> void: close_interaction_card())
 	interaction_card = card
 	return card
+
+
+## Whose card was clicked, while the choice is told: a card opened by the answer is not asked the same question again (cloud U,
+## 2026-12-23: the notice board's laws opened once a session, for the second page took the click that had opened it and closed).
+var interaction_card_chosen_from: Object = null
+
+
+func _on_card_chosen(id: String) -> void:
+	interaction_card_chosen_from = interaction_card_owner
+	interaction_card_choice.emit(player_slot, id)
+	interaction_card_chosen_from = null
 
 
 ## Opens the card with `spec` (see InteractionCard.configure_card). Other modals of this slot close first.

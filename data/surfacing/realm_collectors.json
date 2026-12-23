@@ -34,7 +34,9 @@
   },
   "titles": {
     "tithe_coming": "The collector of {realm}",
+    "tithe_coming_colony": "The colony's share",
     "tithe_card": "{collector}, collector of {realm}",
+    "tithe_card_colony": "{collector}, who keeps the colony's chest",
     "toll": "The toll at {bridge}",
     "refugees_walk": "Refugees on the road"
   },
@@ -43,6 +45,9 @@
     "tithe_coming_war": "{collector}, collector of {realm}, walks in from the {road} with the realm's roll, by the {law}. War with {enemies}: he asks {rate} this time ({base_rate} and {war_rate} for the war) on purse and holdings, and stands by the notice board until evening.",
     "tithe_body": "{collector} unrolls the roll of {realm} before you. \"{player}: purse {purse} copper and holdings worth {holdings} copper. By the {law}, the realm asks {rate} of it.\"",
     "tithe_body_war": "{collector} unrolls the roll of {realm} before you. \"{player}: purse {purse} copper and holdings worth {holdings} copper. By the {law}, the realm asks {rate}: {base_rate} as ever and {war_rate} because {realm} is at war with {enemies}.\"",
+    "tithe_coming_colony": "{collector} comes in from the {road} with the colony's chest. No crown sees a copper of it: it buys salt, nails and watchmen for {realm}. {collector} will sit by the notice board until evening and ask each of you {rate} on purse and holdings.",
+    "tithe_body_colony": "{collector} sets the colony's chest under the notice board. \"{player}: purse {purse} copper and holdings worth {holdings} copper. We all put in {rate}, and we all sleep behind the same fence.\"",
+    "tithe_refused_colony": "You send {collector} away with nothing. {collector} writes {amount} copper against your name in the colony's book, and your neighbours saw it.",
     "tithe_paid": "You paid {amount} copper to {collector} for {realm}. He marks your name paid on the roll.",
     "tithe_paid_short": "Your purse holds {purse} copper of the {amount} copper due: {collector} takes it all and writes the rest, {left} copper, as arrears.",
     "tithe_plead_ok": "{collector} hears you out. A {rank} of {realm}: he strikes {relief} off what you owe; {amount} copper remain.",
@@ -103,6 +108,8 @@
   },
   "refugee_why": {
     "refugees_captured": "{owner} took the town",
+    "refugees_fighting": "the fighting came too near",
+    "refugees_wild": "something took the dogs first, then the sheep",
     "refugees_sacked": "the town burned",
     "refugees_besieged": "the siege; slipped out at night",
     "refugees_famine": "the granaries are empty"

@@ -251,7 +251,17 @@ Every response act is a Deed with a cause: the player can join the chain, which 
 
 ## 11. Knob reference (generated from `schema.json`)
 
-Schema version 2. There are 336 knobs: 30 basic, 274 advanced and 32 hidden (52 flagged *live*, changeable during play). By scope: 289 world, 37 player, 10 machine (§3). Strikethrough options are declared but unavailable.
+Schema version 2. There are 337 knobs: 32 basic, 273 advanced and 32 hidden (52 flagged *live*, changeable during play). By scope: 290 world, 37 player, 10 machine (§3). Strikethrough options are declared but unavailable.
+
+### How hard it is (`difficulty`)
+
+Fighting, trade and deadlines, each set by itself.
+
+| Key | Type | Range / options | Default | Tier | Read by | RNG streams | Description |
+|---|---|---|---|---|---|---|---|
+| `combat.difficulty` | enum | story \| easy \| normal \| hard \| brutal | `"normal"` | basic | combat, chronicle.monsters | combat.local | Damage/AI scale. *(live)* |
+| `quests.clock_speed` | float | 0.25..3.0 | `1.0` | basic | chronicle.quests | quests.clocks | Situation clock speed. |
+| `economy.trade_terms` | enum | generous \| usual \| hard | `"usual"` | basic | player | - | What a stall pays a seller, as a share of its own price (ValleySurfaces.TRADE_TERMS): generous 0.85, usual 0.75, hard 0.5. Whatever perks stand beside it, a stall never pays more than nine tenths of what the same buyer would pay it. Never read by the Chronicle. |
 
 ### World (`world`)
 
@@ -377,7 +387,7 @@ Realms, admin capacity, plots, war, succession, governments.
 | `politics.realm_structure` | macro | 0.0..1.0 | `0.85` | basic | ui | - | UI slider (many small 0 .. one empire 1). Moving it writes realm_count, minor_realms and max_realm_share using 'writes'; never read by the sim. |
 | `politics.realm_count` | int_range | 0..64 (tested 0..20) | `[1, 1]` | advanced | worldgen, chronicle.politics | worldgen.factions | Major realms at year 0 (drawn uniformly in range). |
 | `politics.minor_realms` | int_range | 0..32 | `[2, 2]` | advanced | worldgen, chronicle.politics | worldgen.factions | Small independent realms at year 0. |
-| `politics.max_realm_share` | float | 0.1..1.0 (tested 0.15..0.9) | `0.85` | advanced | worldgen, chronicle.politics | worldgen.factions | Largest share of settlements one realm may hold at start. |
+| `politics.max_realm_share` | float | 0.1..1.0 (tested 0.12..0.9) | `0.85` | advanced | worldgen, chronicle.politics | worldgen.factions | Largest share of settlements one realm may hold at start. |
 | `politics.admin_capacity_mult` | float | 0.2..3.0 (tested 0.4..2.0) | `0.6` | advanced | chronicle.politics | politics.admin | Admin capacity scale: low = big realms fracture sooner (Old Empire mutiny ~yr 60-120). |
 | `politics.plot_rate` | enum | none \| low \| medium \| high \| rampant | `"high"` | advanced | chronicle.politics | politics.plots | Plot formation rate. |
 | `politics.war_frequency` | enum | none \| low \| medium \| high \| constant | `"low"` | advanced | chronicle.politics | politics.war | Baseline war declaration rate. |
@@ -462,7 +472,7 @@ Epoch, dynamism, injectors, chronicle surfacing.
 | `history.snapshot_interval_years` | int | 10..50 | `10` | hidden | chronicle.history | - | Save keyframe cadence (a multiple of 10). Golden hashes are always per decade (SIM_CONTRACT §16), independent of this. |
 | `sim.dynamism` | enum | calm \| low \| medium \| high \| chaotic | `"medium"` | basic | chronicle.history, chronicle.people | people.decisions, history.injectors | 'Chaos': event volatility and decision noise. |
 | `sim.injector_rate` | float | 0.0..3.0 (tested 0.3..2.0) | `1.0` | advanced | chronicle.history | history.injectors | Pressure injector frequency. |
-| `sim.injector_set` | set | plague \| drought \| monster_migration \| omen \| prophet \| ore_strike \| flood \| blight_spread | `["plague", "drought", "monster_migration", "omen", "prophet", "ore_strike", "flood"]` | advanced | chronicle.history | history.injectors | Enabled pressure injectors. |
+| `sim.injector_set` | set | plague \| drought \| monster_migration \| omen \| prophet \| ore_strike \| flood \| blight_spread | `["plague", "drought", "monster_migration", "omen", "prophet", "ore_strike", "flood"]` | advanced | chronicle.history | history.injectors | Shocks that strike a world by themselves: plague, drought, beasts driven from their ground, a prophet, a new vein of ore. |
 | `sim.stagnation_guard` | bool |  | `true` | advanced | chronicle.history | - | Dynamism meter raises injector rate when borders freeze for 50 years. |
 | `chronicle.importance_threshold` | float | 0.0..1.0 | `0.35` | advanced | chronicle.history, ui, dialogue, content.text | - | Event importance needed to show in the viewer/books. |
 | `history.chronicler_bias` | float | 0.0..2.0 | `1.0` | advanced | chronicle.history, content.text, dialogue | history.eras, content.text | How strongly chroniclers' culture slants era names and book text (0 = neutral). The only chronicler knob (dialogue.chronicler_bias merged into it). |
@@ -563,7 +573,6 @@ Style (simple/directional), difficulty, permadeath, destruction.
 |---|---|---|---|---|---|---|---|
 | `combat.style` | enum | simple \| directional \| ~~arcade~~ | `"simple"` | basic | combat, ui | combat.local | simple = Barony/Minecraft immediacy (tap light, hold heavy, block, dodge, shove). directional = Mount & Blade swings from mouse direction. Weapon families, stances and timings are shared. **[owner #6]** *(live)* *(scope: player)* |
 | `combat.directional_assist` | float | 0.0..1.0 | `0.5` | advanced | combat | - | Directional style only: snap-to-best-direction assist. **[owner #6]** *(live)* *(scope: player)* |
-| `combat.difficulty` | enum | story \| easy \| normal \| hard \| brutal | `"normal"` | basic | combat, chronicle.monsters | combat.local | Damage/AI scale. *(live)* |
 | `combat.friendly_fire` | enum | off \| reduced \| full | `"reduced"` | advanced | combat, magic | - | Damage to allies. |
 | `combat.permadeath` | bool |  | `false` | basic | player, ui | combat.defeat | Off (default): defeat becomes a situation (robbed, in debt, captured, rescued). On: death ends the character. **[owner #5]** |
 | `combat.defeat_outcomes` | set | robbed \| debt \| captured \| rescued | `["robbed", "debt", "captured", "rescued"]` | advanced | player, chronicle.quests | combat.defeat | Which defeat situations can happen when permadeath is off. |
@@ -620,7 +629,6 @@ Density, moot, clocks, twists, director, hints.
 |---|---|---|---|---|---|---|---|
 | `quests.density` | float | 0.0..3.0 (tested 0.3..2.0) | `1.0` | basic | chronicle.quests | quests.templates | Situations surfaced as quests. |
 | `quests.moot_enabled` | bool |  | `true` | advanced | chronicle.quests | - | Quests can be solved by others. |
-| `quests.clock_speed` | float | 0.25..3.0 | `1.0` | advanced | chronicle.quests | quests.clocks | Situation clock speed. |
 | `quests.twist_rate` | float | 0.0..1.0 | `0.3` | advanced | chronicle.quests | quests.twists | Chance a quest gets a beat-template twist. |
 | `quests.director_strength` | enum | off \| gentle \| normal \| insistent | `"normal"` | advanced | director | director.nudge | How hard the situation director nudges the sim near the player. |
 | `quests.journal_hints` | enum | full \| light \| none | `"light"` | advanced | ui | - | Journal guidance. *(live)* *(scope: player)* |

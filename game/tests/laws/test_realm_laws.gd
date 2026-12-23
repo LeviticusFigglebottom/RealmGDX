@@ -89,6 +89,12 @@ func _count() -> void:
 					seen[t] = int(seen.get(t, 0)) + 1
 	_ok("COUNT", "four to six laws in every realm of 1320, one or two the ruler's own", bad == "", bad + str(sizes))
 	_ok("COUNT", "four, five and six all happen", sizes.has(4) and sizes.has(5) and sizes.has(6), str(sizes))
+	var dry := 0
+	for sd in 200:
+		var rr: Dictionary = _realm(sd + 1, "", _traits(sd, 1), "council").duplicate()
+		rr["without"] = ["water_rights"]
+		dry += int(RealmLaws.pick(sd, rr).any(func(l: Dictionary) -> bool: return String(l.tag) == "water_rights"))
+	_ok("COUNT", "a law nobody could feel in this journey is never drawn", dry == 0, "%d of 200" % dry)
 	_ok("COUNT", "every law stands somewhere", seen.size() == RealmLaws.tags().size(), str(seen))
 	_ok("PLANTED", "three laws, a law twice and a pair that excludes are all caught", book_fault([{"tag": "tolls", "own": true}]) != ""
 		and book_fault(_fake(["tolls", "tolls", "alms", "curfew"])) != "" and book_fault(_fake(["open_market", "guild_charter", "alms", "curfew"])) != "")

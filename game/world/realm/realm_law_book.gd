@@ -116,7 +116,8 @@ func _read() -> void:
 		_cache = {}
 		_cache_key = ""
 		return
-	var key := "%d:%d:%d:%s" % [ch.get_instance_id(), _now() / 60, int(session.get(&"active_settlement_id")), str(pins)]
+	var without := _unfelt()
+	var key := "%d:%d:%d:%s:%s" % [ch.get_instance_id(), _now() / 60, int(session.get(&"active_settlement_id")), str(pins), str(without)]
 	if key == _cache_key:
 		return
 	var traits := {}
@@ -130,9 +131,28 @@ func _read() -> void:
 			continue
 		var id := int(r.get("id", 0))
 		rows[id] = {"id": id, "name": String(r.get("name", "")), "government": String(r.get("government", "")), "culture": people_of(r),
-			"ruler_id": int(r.get("leader", 0)), "ruler": String(r.get("leader_name", "")), "traits": traits.get(int(r.get("leader", 0)), [])}
+			"ruler_id": int(r.get("leader", 0)), "ruler": String(r.get("leader_name", "")), "traits": traits.get(int(r.get("leader", 0)), []), "without": without, "casting": _casting(id, people_of(r))}
 	_cache = {"rows": rows, "home": home_realm(), "laws": {}}
 	_cache_key = key
+
+
+## Whether a spell that can hurt asks a licence among this people ("licensed" or ""): MagicLaw's own rule (cloud SK), which judges
+## every cast in the walked town. The realm's laws only say it aloud, and the notice board sells the same licence as the assize.
+func _casting(rid: int, people: String) -> String:
+	var knob := String(MagicLaw._Knobs.overrides_of(session).get(MagicLaw.KNOB, "culture"))
+	if rid == home_realm() and session.has_method(&"settlement_culture"):
+		people = String(session.call(&"settlement_culture"))
+	return "licensed" if M9SpellComposer.M9_SCHOOLS.any(func(sc: String) -> bool: return MagicLaw.regime_for(knob, people, sc) == "licensed") else ""
+
+
+func _craft() -> SpellCraft:
+	return SpellCraft.of(session) if session != null and session.get(&"game_session") != null else null
+
+
+## Laws with nothing to touch in this journey: the well is drawn from only where thirst is played (`player.needs` full), so a
+## price on its water would be read at the board and never met.
+func _unfelt() -> Array:
+	return [] if String(session.get(&"player_needs_mode")) == String(FullNeedsDiseaseSim.MODE_FULL) else ["water_rights"]
 
 
 ## The laws of realm `rid` (RealmLaws.of), [] for no realm.
@@ -275,15 +295,6 @@ func apply() -> void:
 	var surf: Variant = s.get(&"surfaces")
 	if surf is ValleySurfaces:
 		(surf as ValleySurfaces).inn_rate_bp = n_of("guest_right", "bed_bp") if stands("guest_right") else BP
-	var br: Variant = s.get(&"m9_spell_bridge")
-	if br is ValleyM9SpellBridge:
-		var b := br as ValleyM9SpellBridge
-		b.realm_regime = "licensed" if stands("magic_license") else "free"
-		var ov: Variant = (s.get(&"game_session") as Object).get(&"config_overrides")
-		if String((ov as Dictionary).get("magic.legality", "culture") if ov is Dictionary else "culture") == "culture":
-			b.set_law_regime(b.realm_regime)
-		for slot: int in slots.keys():
-			b.set_slot_licensed(slot, days_left(slot, "cast_until") > 0)
 
 
 ## The market's prices and stock under the realm's trade law (ValleySession._sync_market_prices_from_chronicle, on a
@@ -326,23 +337,11 @@ func crime_line(kind: String) -> String:
 ## The watch's fine for a crime under the realm's laws; `usual` where none speaks of it.
 func fine(kind: String, usual: int) -> int:
 	var t := String(CRIME_LAW.get(kind, ""))
-	if t != "" and stands(t):
+	if t != "" and t != RealmLaws.CASTING and stands(t):         # a spell's fine is MagicLaw's: a forbidden one costs more
 		return n_of(t, "fine_cp")
 	if kind in BLOOD_CRIMES and stands("blood_price"):
 		return maxi(1, usual * n_of("blood_price", "fine_bp") / BP)
 	return usual
-
-
-## Whether a spell worked now is charged: once an hour, in the town, and not in the middle of a fight.
-func may_charge_cast(slot: int, at: Vector3, fighting: bool) -> bool:
-	if not stands("magic_license") or fighting or Vector2(at.x, at.z).length() > CAST_TOWN_M:
-		return false
-	var st := slot_state(slot)
-	var h := _now() / 60
-	if int(st.cast_hour) == h:
-		return false
-	st["cast_hour"] = h
-	return true
 
 
 # ------------------------------------------------------------------ a slot's slips
@@ -354,6 +353,8 @@ func slot_state(slot: int) -> Dictionary:
 
 
 func days_left(slot: int, key: String) -> int:
+	if key == "cast_until" and _craft() != null:                 # the one licence (SpellCraft keeps and saves it)
+		return maxi(0, ceili(float(_craft().licence_until(slot) - _now()) / float(TICKS_PER_DAY)))
 	return maxi(0, int((slots.get(slot, {}) as Dictionary).get(key, -1)) - _now() / TICKS_PER_DAY)
 
 
@@ -377,10 +378,15 @@ func ask(slot: int, what: String) -> Dictionary:
 			var key := "cast_until" if what == "licence" else "hunt_until"
 			if not stands(tag) or days_left(slot, key) > 0:
 				return {"ok": false, "line": ""}
+			if what == "licence" and _craft() != null and MagicLaw._charged(_craft(), slot):
+				return {"ok": false, "line": MagicLaw._word(_craft(), "refuse_charge")}
 			var cost := n_of(tag, "cost_cp")
 			if not pay(slot, -cost):
 				return {"ok": false, "line": line("short", tag, {"have": have(slot)})}
-			st[key] = day + n_of(tag, "days")
+			if what == "licence" and _craft() != null:
+				_craft().grant_licence(slot, n_of(tag, "days"))
+			else:
+				st[key] = day + n_of(tag, "days")
 			apply()
 			return {"ok": true, "paid": cost, "line": line("licence_done" if what == "licence" else "leave_done", tag)}
 		"alms":

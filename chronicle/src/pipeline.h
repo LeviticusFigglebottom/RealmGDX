@@ -141,11 +141,20 @@ void intent_faction(Ctx&);      // P7 monthly  : admin, cohesion, legitimacy, wa
 void intent_injector(Ctx&);     // P7 monthly  : plague, drought, ore strike (also the live passes, §20.9)
 void intent_faction_live(Ctx&); // live pass (§20.9): the faction's draws only, every time.live_politics_days
 void intent_demography(Ctx&);   // P8 yearly   : births, deaths, splits, migration
+void intent_feast(Ctx&);        // P7 yearly   : the harvest feast of a town (kFeastDay; economy.model=living only)
 void intent_reaction(Ctx&);     // P1          : succession, response to revolt
 void intent_animal_season(Ctx&);     // P7 seasonal : livestock grazing/growth + wild biome packs/predation (animals.cpp)
 void intent_situation_detect(Ctx&);  // P5 daily-sl : detect M4 6-kind Situations from world conditions (situations.cpp)
 void intent_situation_tick(Ctx&);    // P5 daily    : advance visible clocks, strikes, organic moot transitions (situations.cpp)
 void situation_tick_serial_pass(World& w, Tick tick, u32 pass, Sink& out, u64& inline_cmds);
+
+// The day of the year (0-based) the harvest feast begins, at midnight: the day data/cultures sets harvest_home on
+// (year_frac 0.55), which the walked town's calendar keeps too (game: TownFeast). Poorer than kFeastFood keeps none
+// (that calendar's own gate); fewer than kFeastHouses is no town to hold one.
+constexpr i64 kFeastDay = 198;
+constexpr fx kFeastFood = FXR(35, 100);
+constexpr i64 kFeastPlenty = 75;          // days of food in store that make a feast a rich one: about one town in three
+constexpr size_t kFeastHouses = 5;
 
 // Applier (apply*.cpp): validate against the current state, then mutate. Serial only.
 // `ext` points at the command's payload (n_ext words) or is null.
@@ -236,6 +245,7 @@ void apply_player_plot(World& w, const Command& c);
 // applier and the bindings; the applier pushes {tick, slot, seq, 500 + SeatReject} to diagnostics.
 SeatReject seat_check(const World& w, EntityId actor, EntityId faction, EntityId claimant);
 void apply_player_seat(World& w, const Command& c);
+void apply_player_succeed(World& w, const Command& c);           // OP_P_SUCCEED: the slot's heir takes up the road
 const char* seat_reject_token(u8 reason);        // "dead" | "rules" | "player" | ...
 const char* plot_action_token(u8 action);         // "start" | "join" | "back" | ...
 const char* plot_reject_token(u8 reason);         // "standing" | "no_plot" | ...

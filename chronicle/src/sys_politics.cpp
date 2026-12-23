@@ -2,6 +2,7 @@
 // uncovered, injectors, armies (hourly), succession and revolt reactions. READ-ONLY intents.
 #include <algorithm>
 #include "pipeline.h"
+#include "lairs.h"
 
 namespace chr {
 namespace {
@@ -22,6 +23,15 @@ fx war_curve(const World& w) {
 // docs/VISION.md section 4: an imperial court's strength (below) wanes. After this long the old empire must hold
 // by its own means like any realm, so no world stays one realm's for good (the vitality soak's convergence band).
 constexpr i64 kImperialMandateTicks = 150LL * TICKS_PER_YEAR;
+// A New Journey opens after a hundred years of history. "One vast realm; will it hold?" is a question only while it
+// stands: in a world made of one vast realm (FF_MANDATE) every first realm has that strength for its first century, and
+// the player arrives as it ends (cloud PR, 2026-12-23; without it the realm was gone by then in half the worlds).
+constexpr i64 kFirstCenturyTicks = 100LL * TICKS_PER_YEAR;
+bool imperial_strength(const World& w, const Faction& f, Tick now) {
+    if (!w.P.politics_v2 || id_serial(f.id) != 1 || f.origin) return false;
+    if ((f.flags & FF_MANDATE) && now < kFirstCenturyTicks) return true;
+    return now < kImperialMandateTicks && (rng(w.R, 0, Stream::WG_Factions, 0x9000, 0) >> 32) % 3 == 0;
+}
 
 bool party_alive(const World& w, EntityId id) { return id && (w.party(id).flags & PTF_ALIVE); }
 bool faction_alive(const World& w, EntityId id) { return id && (w.faction(id).flags & FF_ALIVE); }
@@ -166,8 +176,7 @@ void faction_pass(Ctx& c, bool decide_only) {
     // every month) the first and greatest realm of the opening map has a court that can hold it: 2.5x admin
     // capacity, no extra load for foreign holdings, no overstretch fraying and a fifth of the uprisings. It holds,
     // weakened; elsewhere it must hold by its own means and mostly breaks.
-    const bool strong = w.P.politics_v2 && id_serial(f.id) == 1 && !f.origin && c.tick < kImperialMandateTicks &&
-                        (rng(w.R, 0, Stream::WG_Factions, 0x9000, 0) >> 32) % 3 == 0;
+    const bool strong = imperial_strength(w, f, c.tick);
     const fx tax = realm_tax_rate(w, f);
     fxl load = 0, income = 0;
     for (EntityId sid : f.settlements) {
@@ -231,8 +240,7 @@ void faction_decide(Ctx& c, const Faction& f, u32 pop, fx coh, fx wear, fx ls, f
     // v2 uprisings need the capital's province and the realm's imperial strength (the same pure counter draw as
     // faction_pass: rng() on a fixed key, so recomputing it here is identical and consumes nothing).
     const u32 cp = (u32)id_index(w.settlement(f.capital).province);
-    const bool strong = w.P.politics_v2 && id_serial(f.id) == 1 && !f.origin && c.tick < kImperialMandateTicks &&
-                        (rng(w.R, 0, Stream::WG_Factions, 0x9000, 0) >> 32) % 3 == 0;
+    const bool strong = imperial_strength(w, f, c.tick);
     RngCursor rw = c.rng(Stream::POL_War), rdp = c.rng(Stream::POL_Diplomacy), rj = c.rng(Stream::POL_Justice);
     // v2: politics.max_realm_share holds in play too, not only at worldgen: over = share of the world's people / cap.
     fx over = 0;
@@ -376,7 +384,11 @@ void faction_decide(Ctx& c, const Faction& f, u32 pop, fx coh, fx wear, fx ls, f
         if (w.P.politics_v2 && pop >= 800) { if (troops < 40) troops = 40; if (afford < 40) afford = 40; }
         c.emit(OP_RAISE_ARMY, f.id, troops < afford ? troops : afford, 0, 0, 0, f.wars[0].cause);
     }
-    if (f.wars.empty())                                          // peaceful annexation of a weak neighbour
+    // Roads up, loop back (cloud PR, 2026-12-23): nobody joins a feared crown of their own will. Where two or three realms
+    // are left no league can form, and what rose against the great one was annexed or swore fealty to it again within
+    // years (frontier_colonies: one realm kept two thirds of the world for a century). It must win its towns by war.
+    const bool shunned = living && !strong && town_share(w, f.id, held) >= kLeagueFear;
+    if (f.wars.empty() && !shunned)                              // peaceful annexation of a weak neighbour
         for (EntityId o : nbs) {
             const Faction& t = w.faction(o);
             if (w.realm_population(o) * 4 >= pop || t.cohesion >= F(1, 2) || w.pacted(f.id, o)) continue;
@@ -391,7 +403,7 @@ void faction_decide(Ctx& c, const Faction& f, u32 pop, fx coh, fx wear, fx ls, f
                 const Settlement& o = w.settlements[j];
                 if (!o.owner && o.population > 0 && (!cand || o.id < cand)) cand = o.id;
             }
-        if (cand) {
+        if (cand && !shunned) {
             RngCursor rc = c.rng(Stream::POL_Colony);
             fx p = fx_mul(F(15, 1000), fx_add(FX_ONE, fx_mul(F(1, 2), tr(*ruler, T_AMBITIOUS))));
             p = fx_mul(p, fx_max(F(2, 10), fx_add(F(1, 2), f.legitimacy)));
@@ -466,12 +478,20 @@ void intent_injector(Ctx& c) {
     if (pv.settlements.empty()) return;
     const fx ls = live_chance_scale(w);
     auto sc = [&](fx p) { return ls == FX_ONE ? p : fx_mul(p, ls); };
+    const fx still = standstill_scale(w, c.tick);           // lairs.h: a map that has not moved for fifty years gets more shocks
+    auto ij = [&](fx p) { return still == FX_ONE ? sc(p) : fx_mul(sc(p), still); };
     RngCursor r = c.rng(Stream::INJ_Roll);
-    bool plague = r.chance(sc(F(1, 1000))), drought = r.chance(sc(F(2, 1000))), strike = r.chance(sc(F(1, 1000)));
+    bool plague = r.chance(ij(F(1, 1000))), drought = r.chance(ij(F(2, 1000))), strike = r.chance(ij(F(1, 1000)));
     u32 pick = r.below((u32)pv.settlements.size());
     if (w.P.inj_plague && plague && pv.plague_until <= c.tick) c.emit(OP_INJECTOR, pv.id, 0, 12 * TICKS_PER_MONTH);
     if (w.P.inj_drought && drought && pv.drought_until <= c.tick) c.emit(OP_INJECTOR, pv.id, 1, 6 * TICKS_PER_MONTH);
     if (w.P.inj_ore && strike) c.emit(OP_INJECTOR, pv.id, 2, (i64)pv.settlements[pick]);
+    if (w.P.politics_living && w.P.economy_living) {       // draws of their own: a classic world's are untouched (lairs.cpp)
+        RngCursor more(w.R, pv.id, Stream::INJ_Roll, (u64)c.tick ^ (0x4D4F5645ull << 32));   // "MOVE"
+        const bool beasts = more.chance(ij(F(1, 1000))), prophet = more.chance(ij(F(1, 1000)));
+        if (w.P.inj_migration && beasts) c.emit(OP_INJECTOR, pv.id, INK_MONSTER_MIGRATION);
+        if (w.P.inj_prophet && prophet) c.emit(OP_INJECTOR, pv.id, INK_PROPHET);
+    }
     // Colony founding (S10): in a town that owes nobody fealty, its most ambitious free notable may
     // gather the free holds of the province under a charter (POL_Colony, scaled by
     // politics.colony_founding). Bigger towns and more ambitious founders move first.

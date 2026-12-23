@@ -150,7 +150,8 @@ func _ensure_own_card() -> void:
 
 
 func _on_orch_choice(slot: int, id: String) -> void:
-	if _open and slot == player_slot and _orch.get(&"interaction_card_owner") == self:
+	var from: Variant = _orch.get(&"interaction_card_chosen_from")          # null: the signal was sent by hand
+	if _open and slot == player_slot and (from if from != null else _orch.get(&"interaction_card_owner")) == self:
 		choice_selected.emit(id)
 
 

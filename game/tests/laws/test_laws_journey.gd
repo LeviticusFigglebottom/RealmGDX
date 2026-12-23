@@ -145,6 +145,9 @@ func _read() -> void:
 	p._press_on(p.card(), "leave")
 	await _frames(6)
 	_ok("READ", "and away", not p.card_open() and not v._is_any_modal_open())
+	# Planted fault: without WorldHudOrchestrator.interaction_card_chosen_from the page of the second reading closes at once.
+	_ok("READ", "and read again", await _board() and _life().card_kind() == "page", str(p.read_card()).left(200))
+	await p.close_all()
 
 
 # ------------------------------------------------------------------ PAYS
@@ -182,26 +185,35 @@ func _sheet() -> Array:
 	return ValleyLaw.of(v.session).open_charges(v.local_slot)
 
 
+## A bolt into the open sky from among people (into the ground at his feet it is a touch, and a mild one): he goes to where they
+## are and casts until the law has made something of it, or six tries.
 func _cast_in_square() -> bool:
-	await p.close_all()
-	await p.run_to(Vector3(2.0, 0.0, -9.0))
-	if v._active_archetype() != "spell_staff":
-		await p.press(QuickBar.action_of(3))
-		await _frames(12)
-	v.player_ctrl.cam_yaw = v.player_actor.face_yaw + PI
-	v.player_ctrl.cam_pitch = -1.0
-	await _frames(3)
-	var caster: ValleySpellCaster = v._valley_spells()
-	var done := [false]
-	var cb := func(_s: int, res: Dictionary) -> void: done[0] = bool(res.get("ok", false))
-	caster.cast_submitted.connect(cb)
-	await p.press(&"cast_bolt")
-	var t := Time.get_ticks_msec() + 20000
-	while not done[0] and Time.get_ticks_msec() < t:
-		await process_frame
-	caster.cast_submitted.disconnect(cb)
-	await _frames(60)
-	return done[0]
+	const J := preload("res://tests/sk/sk_magic_journey.gd")
+	var sent := false
+	for _try in 6:
+		await p.close_all()
+		var best := Vector3(2.0, 0.0, -9.0)
+		for o: Dictionary in v._deeds_presenter().observers():
+			if (o.pos as Vector3).length() < 40.0:
+				best = (o.pos as Vector3) + (o.facing as Vector3) * 5.0
+				break
+		await p.run_to(best)
+		var pool: Dictionary = v._valley_spells().will_of(v.player_actor.actor_id)
+		var end := Time.get_ticks_msec() + 60000
+		while float(pool.cur) < 30.0 and Time.get_ticks_msec() < end:
+			await _frames(10)
+		await J.staff(self, v)
+		for a in 8:
+			await J.look(self, v, v.player_actor.global_position + Vector3(sin(TAU * a / 8.0) * 14.0, 12.0, cos(TAU * a / 8.0) * 14.0))
+			if not v.spell_touch_wanted():
+				break
+		var ml := ValleyMagicLife.of(v)
+		ml.last_law = {}
+		sent = bool((await J.cast(self, v)).get("ok", false)) or sent
+		print("     a spell: %s, %s of it" % [str(ml.last_law.get("form", "?")), str(ml.last_law.get("what", "nothing"))])
+		if String(ml.last_law.get("what", "")) in ["warned", "charged", "lawful"] and String(ml.last_law.get("form", "")) != "touch":
+			break
+	return sent
 
 
 func _mine() -> Array:
@@ -216,14 +228,17 @@ func _forbid() -> void:
 	var ok: bool = await _cast_in_square()
 	if not _ok("FORBID", "a spell in the square, by the cast key", ok):
 		return
+	# One law on spells since 2026-12-23 (MagicLaw, cloud SK): the first one seen is warned of, the next is a deed.
+	_ok("FORBID", "the first one seen is only warned of", _mine().is_empty() and SpellCraft.of(v.session).warned(v.local_slot))
+	p.new_toasts()
+	await _cast_in_square()
 	var recs := _mine()
 	_ok("FORBID", "it is a deed the town saw", recs.size() == 1 and not (recs[0].witnesses as Array).is_empty(), "%d deeds" % recs.size())
 	var pr: ValleyDeedsPresenter = v._deeds_presenter()
-	_ok("FORBID", "the player is told by what law", pr.last_stand.contains(_name("magic_license")), pr.last_stand)
+	var told := " ".join(PackedStringArray(p.new_toasts()))
+	_ok("FORBID", "the player is told what he lacks", told.to_lower().contains("licence"), told)
 	var ch := _sheet()
 	_ok("FORBID", "the watch's sheet has it at the law's own fine", ch.size() == 1 and String(ch[0].kind) == "IllegalCasting" and int(ch[0].bounty) == _b().n_of("magic_license", "fine_cp"), str(ch))
-	await _cast_in_square()
-	_ok("FORBID", "a second spell in the same hour is not charged again", _mine().size() == 1 or v.session.deeds.chronicle_tick() / 60 != int(recs[0].tick) / 60, "%d deeds" % _mine().size())
 	await p.close_all()
 	var due := _sheet().size()
 	await p.quick_save_load()
@@ -244,11 +259,11 @@ func _forbid() -> void:
 	_purse_to(60)
 	var opened: bool = await _board()
 	_ok("LICENCE", "the clerk sells it", opened and await p.click_choice(["licence"]) == "licence")
-	_ok("LICENCE", "for thirty copper, by name", _have() == 30 and _life().last_line.contains(_name("magic_license")), _life().last_line)
+	_ok("LICENCE", "for fifty copper, by name", _have() == 10 and _life().last_line.contains(_name("magic_license")), _life().last_line)
 	await p.close_all()
 	await p.quick_save_load()
 	v = p.v
-	_ok("LICENCE", "F5, F9: it holds", _b().days_left(v.local_slot, "cast_until") >= 89 and _have() == 30, "%d days" % _b().days_left(v.local_slot, "cast_until"))
+	_ok("LICENCE", "F5, F9: it holds", _b().days_left(v.local_slot, "cast_until") >= 89 and _have() == 10, "%d days" % _b().days_left(v.local_slot, "cast_until"))
 	_need("magic_license")
 	var n := _mine().size()
 	ValleyLawLife.pass_minutes(v, 120)
@@ -316,6 +331,9 @@ func _curfew() -> void:
 # ------------------------------------------------------------------ WELL
 
 func _well() -> void:
+	_ok("WELL", "where nobody thirsts no realm sells its water", not _b().stands("water_rights"))
+	v.session.player_needs_mode = FullNeedsDiseaseSim.MODE_FULL
+	print("[SETUP] hunger and thirst are played (player.needs full)")
 	_need("water_rights")
 	var pt: Dictionary = (ValleyNeeds.of(v)._points as Dictionary).get("well", {})
 	if not _ok("WELL", "the town has a well", not pt.is_empty()):

@@ -79,6 +79,7 @@ public:
     Array plot_rejections(int64_t since_index) const;
     PackedStringArray plot_actions() const;
     // Succession by claim (OP_P_SEAT, SIM_CONTRACT §20.13; chronicle/src/players.cpp). Journaled like every player command.
+    bool submit_succeed(int64_t actor_id, int64_t slot, const String& name, bool died, int64_t client_seq);   // OP_P_SUCCEED
     bool submit_seat(int64_t actor_id, int64_t slot, int64_t realm_id, int64_t claimant_id, int64_t cause_event, int64_t client_seq);
     Dictionary seat_check(int64_t actor_id, int64_t realm_id, int64_t claimant_id) const;
     Array seat_rejections(int64_t since_index) const;
@@ -128,6 +129,8 @@ public:
     // Worldgen / Cloud K & L pure read-only site & positioned-event views (RECORDS.md §4; world_sites.h).
     Array get_sites(const String& kind = String()) const;
     Array get_poi_events() const;
+    Array get_fates(int64_t settlement_id, int64_t max_days) const;   // §20.15: thrones, fallen realms and plagues still remembered there
+    bool is_living() const;                                            // politics.model or economy.model is living
 
     // Commands (journaled)
     bool nudge(int64_t target, int64_t trait, int64_t delta);   // target 0 => ruler of realm #1; <0 => ruler of realm #-target
@@ -181,6 +184,7 @@ public:
     String get_site_descriptor_json(int64_t settlement_id) const;
     Array get_sites(const String& kind = String()) const;
     Array get_poi_events() const;
+    Array get_fates(int64_t settlement_id, int64_t max_days) const;   // §20.15: thrones, fallen realms and plagues still remembered there
 
 protected:
     static void _bind_methods();

@@ -274,6 +274,7 @@ func step() -> void:
 	if _gaze_at > 0.0 and now >= _gaze_at:
 		_gaze_at = -1.0
 		_gaze(rec)
+	BossCaster.tick(self, rec, who, now)              # cloud SK magic: the one spell of a boss that has one
 	_room_tick(rec, now)
 
 

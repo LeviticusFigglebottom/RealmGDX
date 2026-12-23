@@ -250,7 +250,10 @@ founds keep the game's cultures.
 "reward": { "pay": n, "hoard": "<loot hoard id>", "spell": "<spell id>" } } ] }`. `id`, `title`, `objective`,
 `goal` and `reward` are required. The errand is posted on the arrival town's notice board; the player takes it
 into the journal, buys or brings the goods, and hands them in at the board for the reward. Market goods:
-`grain`, `meat_fish`, `timber`, `stone`, `iron`, `tools_weapons`, `cloth`, `luxury`.
+`grain`, `meat_fish`, `timber`, `stone`, `iron`, `tools_weapons`, `cloth`, `luxury`. Instead of a good a goal may
+name a foe of the town's cast (`"goal": { "slain": "bandit_cleaver" }`): it is posted while that foe lives, without a
+last day, and paid at the board once the foe is dead. `"when_idle": true` posts it only while the board holds nothing
+else the player could take on. The game itself ships one such errand (`crag_captain`).
 
 ### 8.5 An item
 

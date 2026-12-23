@@ -820,6 +820,7 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	if weather_sim != null and not overrides.is_empty() and weather_sim.has_method(&"apply_knobs"):
 		weather_sim.call(&"apply_knobs", overrides)
 	_rebuild_m9_m11_m13(world_seed)
+	surfaces.apply_knobs(overrides)                        # economy.trade_terms
 	game_session.theme_id = theme_id
 	game_session.set_threads(threads)
 	if adopt_wizard:
@@ -945,10 +946,14 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	# purse and kit already rode `bg_in` (CreatorJourney.background_with_creator) into apply_background_start.
 	if opts.get("creator") is Dictionary and not (opts["creator"] as Dictionary).is_empty():
 		journey["creator"] = (opts["creator"] as Dictionary).duplicate(true)
+	if TownDuty.serves(String(bg_in.get("role", ""))) and bool(bg_in.get("takeover", false)):
+		journey["service"] = String(bg_in["role"])      # somebody gives him his day's work (TownDuty), from a fresh journey on
 	# VISION P2: the way the journey began ({id, road}); ValleyOrientation reads the road.
 	if opts.get("experience") is Dictionary and not (opts["experience"] as Dictionary).is_empty():
 		journey["experience"] = (opts["experience"] as Dictionary).duplicate(true)
 		journey["experience_goods"] = _give_experience_goods(int(join_slots[0]) if not join_slots.is_empty() else 0, String(journey["experience"].get("id", "")))
+		if not (JourneyExperiences.find(String(journey["experience"].get("id", ""))).get("own_business", []) as Array).is_empty():
+			journey["experience_business"] = ""      # a shop to be handed over (TownOwn.start_shop), once, on a fresh journey only
 
 	sync_weather_to_world("", _current_chronicle_tick(), false)
 	var req_weather := String(opts.get("weather", "")).strip_edges().to_lower()
@@ -1131,14 +1136,23 @@ func _join_progression(player_slot: int, person_id: int, tick: int) -> void:
 
 ## A slot that steps into a person of station (Chronicle: the ruler, an heir, a noble or official sworn to the realm)
 ## is known at the realm's hall from the first hour: the ruler as Councillor, any other officer by birth as Elder
-## (FactionLedger.seat_by_station). Anyone else starts as an Outsider and earns the ladder.
+## (FactionLedger.seat_by_station). A guard or a soldier is Sworn. Anyone else starts as an Outsider and earns the ladder.
 func _seat_by_station(player_slot: int, person_id: int) -> void:
 	var fl: FactionLedger = progression.faction_ledger if progression != null else null
 	if fl == null or chronicle == null or person_id <= 0 or not chronicle.has_method(&"directive_check"):
 		return
 	var chk: Dictionary = chronicle.call(&"directive_check", person_id, 1, 0)
 	var rid := int(chk.get("faction", 0))
-	if rid == 0 or not bool(chk.get("station", false)):
+	if rid == 0:
+		return
+	if not bool(chk.get("station", false)):
+		# QA 2026-12-23: one who takes up the life of a guard has sworn already; a trader or a farmer of the place has not.
+		var who: Dictionary = _start_who.get(player_slot, {})
+		if StartGear.kind_of(who.get("creator", {}), who.get("background", {})) != "takeover" or not (_role_of(person_id) in ["guard", "soldier"]):
+			return
+		for r_v: Variant in chronicle.call(&"get_realms"):
+			if int((r_v as Dictionary).get("id", 0)) == rid:
+				fl.seat_by_station(player_slot, "chron_realm_%d" % int((r_v as Dictionary).get("serial", rid & 0xFFFF)), 2)
 		return
 	for r_v: Variant in chronicle.call(&"get_realms"):
 		var r: Dictionary = r_v
@@ -2506,7 +2520,7 @@ func price_board(settlement_id: int = 0) -> Dictionary:
 		var base_cp := int(ValleySurfaces.BASE_PRICES.get(gsn, 12))
 		var mult_bp := clampi(int(round(ratio * float(ValleySurfaces.BP))), ValleySurfaces.MIN_PRICE_MULT_BP, ValleySurfaces.MAX_PRICE_MULT_BP)
 		var shop_buy := maxi(1, (base_cp * mult_bp) / ValleySurfaces.BP)
-		var shop_sell := maxi(1, (base_cp * mult_bp * ValleySurfaces.SELL_RATIO_BP) / (ValleySurfaces.BP * ValleySurfaces.BP))
+		var shop_sell := maxi(1, (base_cp * mult_bp * (surfaces.sell_ratio_bp if surfaces != null else ValleySurfaces.SELL_RATIO_BP)) / (ValleySurfaces.BP * ValleySurfaces.BP))
 		rows.append({
 			"theme_id": tid,
 			"label": ValleySurfaces.display_name(gsn),
@@ -2579,6 +2593,8 @@ func perform_deed(player_slot: int, deed_kind: String, opts: Dictionary = {}) ->
 			res = quest_director.deed_kill_bandit_captain(chronicle, player_slot, sid, target_id, quest_log)
 			if bool(res.get("ok", false)):
 				get_structure_state(sid)["bandits_cleared"] = true
+		"clear_lair":
+			res = quest_director.deed_clear_lair(chronicle, player_slot, sid, quest_log)
 		"raid_caravan":
 			var cid := int(opts.get("caravan_id", _pick_active_caravan_id()))
 			var csnap: Dictionary = chronicle.call(&"view").call(&"party", cid) if cid != 0 else {}
@@ -2639,6 +2655,7 @@ func perform_deed(player_slot: int, deed_kind: String, opts: Dictionary = {}) ->
 			"burn_granary": "Granary Put to the Torch",
 			"deliver_grain": "Grain Relief Delivered",
 			"kill_bandit_captain": "Bandit Captain Slain",
+			"clear_lair": "The Den Is Empty",
 			"raid_caravan": "Valley Caravan Raided",
 			"escort_caravan": "Caravan Escorted Safely",
 		}
@@ -2646,6 +2663,7 @@ func perform_deed(player_slot: int, deed_kind: String, opts: Dictionary = {}) ->
 			"burn_granary": "Fire consumed the tithe granary at %s; grain prices surged across the square." % sname,
 			"deliver_grain": "Delivered sacks of grain into %s, easing hunger and steadying market prices." % sname,
 			"kill_bandit_captain": "Cleared the raider leader menacing %s and restored safety to the road." % sname,
+			"clear_lair": "The beasts that hunted round %s are dead. The herds can go out again." % sname,
 			"raid_caravan": "Plundered a valley trade caravan on the road; merchants brace for shortages.",
 			"escort_caravan": "Saw a trade caravan safely through to market in %s." % sname,
 		}
@@ -2742,6 +2760,8 @@ func perform_deed(player_slot: int, deed_kind: String, opts: Dictionary = {}) ->
 			"tick": int(chronicle.call(&"get_tick")),
 			"worldline_count": wl_events.size(),
 		})
+		if quest_board != null:
+			quest_board.on_deed(player_slot, deed_kind, sid)
 	return rec
 
 
@@ -3257,6 +3277,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	# The loaded journey's rules, before anything below reads them (Continue boots a session that never had them).
 	var rules_before := game_session.config_overrides
 	game_session.config_overrides = LiveCadence.with_live_knobs(_JourneyKnobs.world_rules(preset_name, own_rules) if rules_kept else {}, opts)
+	surfaces.apply_knobs(game_session.config_overrides)    # economy.trade_terms
 
 	# Restore exact per-slot PlayerSlots metadata (last_client_seq, focus_province, joined, flags)
 	# so ValleySurfaces.slot_hash() and monotonic client_seq continue bit-identically.

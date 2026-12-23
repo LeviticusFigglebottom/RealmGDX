@@ -255,7 +255,6 @@ func _enlist(gate: String, days: int) -> int:
 	var open := await _to_post()
 	var said := _card_text()
 	_ok(gate, "PROMPT: a recruiting serjeant by the training yard, named on the HUD, opens a card", open and _buttons().any(func(r: Dictionary) -> bool: return String(r.id).begins_with("terms:")), "%s | %s" % [_sv().last_prompt, said.left(420)])
-	var bounty := 60 if days == 30 else 20
 	var pick := 0
 	var near := INF
 	for b: Dictionary in _sv().banners():
@@ -263,10 +262,13 @@ func _enlist(gate: String, days: int) -> int:
 		if pick == 0 or d < near:
 			pick = int(b.realm)
 			near = d
+	# What the serjeant himself will pay (a realm under a muster law pays half as much again); without a law 20 or 60.
+	var bounty := _sv()._bounty(pick, days, _sv()._mult())
+	_ok(gate, "BOUNTY: twenty for seven days, sixty for thirty, and more only by a law of the realm", bounty == (60 if days == 30 else 20) * (3 if RealmLawBook.of(v.session).stands("conscription", pick) else 2) / 2, "%d" % bounty)
 	await _click("terms:%d" % pick)
 	var t := _card_text()
 	_ok(gate, "TERMS: wage, bounty, roll, drum, desertion, discharge and the war are named in numbers before the click", t.contains("10 copper a day, and 10 more for a battle stood")
-		and t.contains("Sign for %d days: %d copper now" % [days, bounty]) and t.contains("every 3 days") and t.contains("fine of 70") and t.contains("2 copper a day served")
+		and t.contains("Sign for %d days: %d copper now" % [days, bounty]) and t.contains("every 3 days") and t.contains("fine of %d" % _sv()._desert_fine(pick, bounty, _sv()._mult())) and t.contains("2 copper a day served")
 		and (t.contains("At war with") or t.contains("No war now")), t.left(1200))
 	var coin0 := p.purse()
 	await _click("sign:%d:%d" % [pick, days])
@@ -367,6 +369,8 @@ func _war_boot(tag: String, gate: String, seed_v: int) -> int:
 	var sd := OS.get_environment("U_ENLIST_SEED")
 	if not _ok(gate, "New Journey, \"A Land at War\", boots the valley", await _boot(tag, "war", int(sd) if sd != "" else seed_v)):
 		return 0
+	await _frames(30)
+	_ok(gate, "GOAL: the line under the sky names the serjeant and where he stands, not a board that knows of no war (QA V10)", String(v.hud.goal_text()).contains(_sv().serjeant_name()) and String(v.hud.goal_text()).contains("training yard"), String(v.hud.goal_text()))
 	return await _enlist(gate, 7)
 
 

@@ -543,9 +543,10 @@ int main() {
     {
         Chronicle g(nullptr, 64); std::string err;
         EntityId me = 0, friend_ = 0, foe = 0;
-        for (u64 seed = 1; seed <= 12 && !me; ++seed) {            // three realms at peace: ours, a partner, and one we do not border
+        for (u64 seed = 1; seed <= 12 && !me; ++seed) {            // (the Old Empire stands whole for its first century: a land of many lords)
+                                                                    // three realms at peace: ours, a partner, and one we do not border
             Knobs k;
-            if (!k.load(kSchema, kPreset, {{"politics.model", "living"}}, err)) return 2;
+            if (!k.load(kSchema, "../data/config/presets/shattered_provinces.json", {{"politics.model", "living"}}, err)) return 2;
             g.create(k, seed);
             g.run_until(T0, nullptr);
             const World& m = g.world();
