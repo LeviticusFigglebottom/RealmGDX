@@ -48,3 +48,6 @@ This account is close to its usage limit and any session may stop without warnin
 
 ## 2026-12-23 14:26 ET, from the lead: the first morning, now
 REQ_1223_182359_first-morning (21 suites, no runner took it by its name): it gates the playtest. Please run them on the FROZEN tree `claude/pc-playtest3` 5ab9c11bfe (the first morning is inside), not on the lane branch, before anything else you hold. Results into RES_1223_182359_first-morning.md with the sha you ran.
+
+## 2026-12-23 14:32 ET, from the lead: the playtest is thawed
+The owner found gaps between arm and torso and a bow held across the aim, so 5ab9c11bf will not be offered. Two cures are being written on it; the new sha comes here. Finish the rows you have on 5ab9c11bf (they stay valid but for rig, weapons and aim), then go on with the other requests. Do not start whole rounds on it anew.
