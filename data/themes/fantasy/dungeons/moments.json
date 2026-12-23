@@ -1,0 +1,110 @@
+{
+ "format": "realm-dungeon-moments",
+ "schema_version": 1,
+ "doc": "What happens in the room of a kind's moment (judge.json `moment`), for SiteMoments (what is built, and what stays afterwards) and SiteStage (what is seen and heard). `stage`: collapse (the passage he came in by falls in), crew (sleepers sit in the room and rise one by one), tide (a basin fills and what lay in it floats), dark (the fires go out, the farthest first, until somebody lights them), watchers (stone heads turn after him, then to the door that leads on), call (`waves`: who comes, from the room or near it, and when). `line` is said when it begins, `after` when it is over. Times in seconds from the beginning, lengths in metres. `sounds`: when -> [cue, pitch, decibels].",
+ "dust": "5c5245",
+ "kinds": {
+  "mine": {
+   "stage": "collapse",
+   "line": "The props groan. Dust runs from the roof behind you.",
+   "after": "The gallery you came by has come down. One might dig a way through.",
+   "warn_s": 1.8,
+   "depth_m": 1.6,
+   "dig": {"prompt": "Pull the stones away", "pulls": 4, "lines": ["You drag a prop out of the heap.", "Stones roll past your boots.", "Air comes through a gap.", "The way is open again."]},
+   "stones": {"n": 3, "hurt": 9.0, "radius_m": 0.8, "ring_m": [1.2, 3.4], "warn_s": 1.1},
+   "sounds": {"warn": ["door_open", 0.45, 0.0], "fall": ["land_stone", 0.42, 3.0], "stone": ["land_stone", 0.7, -3.0], "dig": ["step_stone_2", 0.6, -4.0]}
+  },
+  "barrow": {
+   "stage": "crew",
+   "line": "The dead crew lift their heads from the oars.",
+   "after": "The last of the crew falls across the bench. The ship is still.",
+   "crew": {"species": "skeleton", "n": 3, "still": 3},
+   "first_s": 1.6,
+   "every_s": 1.5,
+   "near_m": 5.0,
+   "wait_s": 9.0,
+   "light_k": 0.35,
+   "light_s": 5.0,
+   "sounds": {"warn": ["door_open", 0.5, -4.0], "rise": ["bone_rattle", 0.85, 0.0]}
+  },
+  "smugglers_cove": {
+   "stage": "tide",
+   "line": "Water runs in under the rock. The tide has turned.",
+   "after": "The wreck lifts off the sand, and floats.",
+   "rise_s": 14.0,
+   "shore": ["#7a6c4c", "#8a7a56", "#6a5e44"],
+   "near_m": 6.0,
+   "wait_s": 5.0,
+   "sounds": {"warn": ["spell_water_cast", 0.6, -4.0], "rise": ["water_stream", 0.9, 0.0], "creak": ["door_open", 0.4, -3.0]}
+  },
+  "catacomb": {
+   "stage": "dark",
+   "line": "The candles gutter, all of them, though no wind blows.",
+   "after": "It is dark. Something has heard you. One might strike a light to the candles again.",
+   "wait_s": 2.5,
+   "warn_s": 0.9,
+   "out_s": 1.8,
+   "come_s": 3.0,
+   "come": 2,
+   "reach_m": 30.0,
+   "soft_k": 0.2,
+   "light": {"prompt": "Strike a light to the candles", "line": "The wicks take. The dark steps back."},
+   "sounds": {"out": ["pipe_puff", 1.3, -4.0], "dark": ["amb_dark", 1.0, -2.0], "lit": ["matter_ignite", 1.2, -4.0]}
+  },
+  "crypt": {
+   "stage": "watchers",
+   "line": "Stone grates on stone. The figures are looking at you.",
+   "after": "The stone heads have turned away. They all look at the same door.",
+   "n": 10,
+   "wait_s": 1.5,
+   "watch_s": 14.0,
+   "rate_deg": 42.0,
+   "sounds": {"warn": ["door_open", 0.35, -5.0], "away": ["door_close", 0.35, -4.0]}
+  },
+  "ruin_hideout": {
+   "stage": "call",
+   "line": "The talk stops. Every head comes round, and the benches go over.",
+   "after": "Nobody else comes.",
+   "tables": 1,
+   "wait_s": 0.4,
+   "warn_s": 0.9,
+   "least": 2,
+   "reach_m": 40.0,
+   "waves": [{"at_s": 0.0, "from": "room", "n": 6}, {"at_s": 5.0, "from": "near", "n": 2}, {"at_s": 16.0, "from": "near", "n": 2}],
+   "sounds": {"over": ["land_wood", 0.7, 2.0], "wave": ["goblin_grumble", 0.7, 0.0]}
+  },
+  "warren": {
+   "stage": "call",
+   "line": "A drum, somewhere below. Then another, nearer.",
+   "after": "The drums have stopped.",
+   "wait_s": 1.0,
+   "warn_s": 1.5,
+   "least": 2,
+   "reach_m": 60.0,
+   "waves": [{"at_s": 0.0, "from": "room", "n": 6}, {"at_s": 7.0, "from": "near", "n": 2}, {"at_s": 18.0, "from": "near", "n": 3}],
+   "sounds": {"warn": ["land_wood", 0.4, 0.0], "wave": ["land_wood", 0.45, 2.0]}
+  },
+  "beast_nest": {
+   "stage": "call",
+   "line": "Something pads round you in the dark, and it is not alone.",
+   "after": "The nest is quiet.",
+   "wait_s": 1.0,
+   "warn_s": 1.2,
+   "least": 2,
+   "reach_m": 45.0,
+   "waves": [{"at_s": 0.0, "from": "room", "n": 6}, {"at_s": 4.0, "from": "near", "n": 2}, {"at_s": 12.0, "from": "near", "n": 2}],
+   "sounds": {"warn": ["actor_beast_hurt", 0.6, -6.0], "wave": ["actor_beast_hurt", 0.75, 0.0]}
+  },
+  "sewer": {
+   "stage": "call",
+   "line": "The ledges move. Backs, hundreds of them, turn toward you.",
+   "after": "The last of them slips back through the grates.",
+   "wait_s": 0.6,
+   "warn_s": 0.8,
+   "least": 2,
+   "reach_m": 45.0,
+   "waves": [{"at_s": 0.0, "from": "room", "n": 8}, {"at_s": 4.0, "from": "near", "n": 3}, {"at_s": 11.0, "from": "near", "n": 3}],
+   "sounds": {"warn": ["rat_skitter", 0.8, 2.0], "wave": ["rat_squeak_1", 0.7, 2.0]}
+  }
+ }
+}
