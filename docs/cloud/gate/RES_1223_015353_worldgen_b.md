@@ -1,4 +1,4 @@
-# Result 1223_015353_worldgen, all but test_finished_houses (in parts, 02:08 UTC, by GT3; that one is GT4's)
+# Result 1223_015353_worldgen, all but test_finished_houses (in parts, 02:13 UTC, by GT3; that one is GT4's)
 - branch: claude/prod-worldgen-near @ cbc5deff; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 other jobs beside; SCRIPT ERROR 0
 - It compiles: region_pager.gd and the 427 other scripts of game/world, scenes, ui, ai and combat (without tests and tools) load and can be instantiated, 47 s in one process.
 - test_loading_veil is not on this branch. test_region_sweep runs on 5a25641f instead (020322).
@@ -11,6 +11,13 @@
 | test_country_holds, cold | **red** | 465 | 4.9 |
 | test_town_variants | PASS | 12 | 0.6 |
 | test_settlement_people | PASS | 16 | 0.6 |
+| test_region_stream_cost | killed for memory here | 194 | 3.8 |
+| test_settlement_build | PASS | 118 | 4.0 |
+| test_settlement_dress | PASS | 31 | 0.6 |
+| test_arrival_card | PASS | 2 | 0.0 |
+| test_settlement_services | PASS | 64 | 1.2 |
+| test_region_safety | PASS | 355 | 3.4 |
+| test_settlement_doors | PASS | 303 | 3.3 |
 
 test_finished_houses, every line:
 ```
