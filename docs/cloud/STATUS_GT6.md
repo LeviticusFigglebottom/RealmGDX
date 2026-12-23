@@ -1,16 +1,16 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-23 05:38 UTC (running: 035826_dungeons test_wide_bodies -- --plant=narrow, 052011_dungeons boss_bow_bot --fixed-fps 60 -- --why=1 --only=widows_light --from=L0R00 --cap=120, 052011_dungeons boss_bow_bot --fixed-fps 60 -- --why=1 --only=last_shift --from=L0R05 --cap=60, 053618_one-trial op_lint; 248 suites waiting)
+Heartbeat: 2026-12-23 05:39 UTC (running: 053618_one-trial data_tools, 053618_one-trial caches, 053618_one-trial test_two_journeys; 244 suites waiting)
 
 ## Now
 | request | branch | commit | state |
 |---|---|---|---|
 | 051757_people | claude/prod-people-2 | ea7fd928 | 6/6 done, 2 red |
-| 035826_dungeons | claude/prod-wide-bodies | 5eed965a | 7/8 done, 0 red |
+| 035826_dungeons | claude/prod-wide-bodies | 5eed965a | 8/8 done, 1 red |
 | 024748_lead-one_c | claude/cloud-z-one | ad69750d | 0/200 done, 0 red |
-| 052011_dungeons | claude/prod-bow-probe | 49da8971 | 2/4 done, 0 red |
+| 052011_dungeons | claude/prod-bow-probe | 49da8971 | 4/4 done, 0 red |
 | 052001_dungeons | claude/prod-bow-probe | 49da8971 | 0/12 done, 0 red |
-| 053618_one-trial | claude/pc-one-trial | 6578bc11 | 0/37 done, 0 red |
+| 053618_one-trial | claude/pc-one-trial | 6578bc11 | 2/37 done, 0 red |
 
 ## Log
 - 2026-12-23 05:18 UTC: GT6 session started; toolchain building.
