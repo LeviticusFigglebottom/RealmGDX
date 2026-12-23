@@ -22,3 +22,4 @@
 - heartbeat 2026-12-23 13:39 UTC: running ct.BASE_test_save_memory ct.again_test_save_memory h2.byhand_s1 h2.byhand_s2; 48 parts waiting
 - heartbeat 2026-12-23 13:55 UTC: running h2.byhand_s1 h2.byhand_s2 ld.build_sewer_fey_hollow ld.ladders; 77 parts waiting
 - heartbeat 2026-12-23 14:11 UTC: running c3.test_site_kept e9.moments_beast_nest e9.moments_sewer e9.moments_siege_tunnel; 59 parts waiting
+- heartbeat 2026-12-23 14:27 UTC: running c3.test_site_kept s6.test_another_ground s6.test_n_water_e2e s6.test_out_of_the_water; 80 parts waiting
