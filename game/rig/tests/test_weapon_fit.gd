@@ -369,7 +369,7 @@ func _third_person(stage: Node3D) -> void:
 						_meet(best, (tip.global_position - actor.global_position).dot(fwd), v, item)
 					if i % 4 == 0:
 						low = minf(low, _low(item))
-						cross = cross or (sh != null and _crosses(item, sh))
+					cross = cross or (sh != null and _crosses(item, sh))      # every tick: a cut is over the board's edge in two
 					if actor.fsm.state == ActionFSM.State.IDLE:
 						break
 				_judge_swing("3p", label, what, dir, best)
