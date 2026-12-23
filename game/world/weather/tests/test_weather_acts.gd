@@ -179,3 +179,12 @@ func _d_save() -> void:
 	_ok(one.weather_state == many.weather_state and one.ground_soak_bps == many.ground_soak_bps and one.ground_pass_bps == many.ground_pass_bps, "D3 one long stride leaves the ground of many small ones (%d/%d)" % [one.ground_soak_bps, many.ground_soak_bps])
 	many.ground_soak_bps += 1
 	_ok(one.state_hash() != many.state_hash(), "D4 planted: one point of wet more is another state")
+	var cold := _sim(5, "temperate_meadow", 270 * 1440)
+	var wrong := 0
+	var wet := 0
+	for _i in 90 * 4:
+		cold.advance_ticks(360)
+		var rains := cold.weather_state == "rain" or cold.weather_state == "storm"
+		wet += int(rains)
+		wrong += int(rains and cold.ambient_temp_dc < 0) + int((cold.weather_state == "snow" or cold.weather_state == "blizzard") and cold.ambient_temp_dc > 5)
+	_ok(wrong == 0 and wet > 0, "D5 a winter long no rain falls in the frost and no snow in a thaw (%d wet spells)" % wet)

@@ -1119,6 +1119,7 @@ func advance_ticks(ticks: int) -> Dictionary:
 ## snow lies while it freezes and melts into the soak, still water freezes and thaws. The hour's warmth is the season's
 ## own curve with the state's shift (no roll), so the ground never depends on when it is asked for.
 const PASS_COLDER_DC := 95              # a pass lies some 1500 m over the valley
+const RAIN_NO_COLDER_DC := 8               # rain and storm fall no colder than this (deci-degrees)
 const _GROUND_DRY_BPS := {"clear": 330, "overcast": 190, "fog": 80, "rain": 0, "storm": 0, "snow": 20, "blizzard": 20,
 	"sandstorm": 380, "heatwave": 420}
 @warning_ignore("integer_division")
@@ -1147,6 +1148,8 @@ func _step_ground(from_tick: int, to_tick: int) -> void:
 			t_dc = mini(t_dc, -15)
 			ground_snow_bps += falls / 9        # a snowy half day lies deep
 		else:
+			if weather_state == "rain" or weather_state == "storm":
+				t_dc = maxi(t_dc, RAIN_NO_COLDER_DC)     # as the air has it
 			ground_soak_bps += falls / 13       # half a day's rain is a road under water
 		if t_dc > 0:
 			var melt := mini(ground_snow_bps, t_dc * 6)
@@ -1356,6 +1359,8 @@ func _recompute_microclimate(seq: int) -> void:
 		ambient_temp_dc = -85
 	elif weather_state == "heatwave" and ambient_temp_dc < 330:
 		ambient_temp_dc = 365
+	elif (weather_state == "rain" or weather_state == "storm") and ambient_temp_dc < RAIN_NO_COLDER_DC:
+		ambient_temp_dc = RAIN_NO_COLDER_DC      # below it it would be snow
 
 	# 2. Fixed-point Wind Speed (deci-knots) & Azimuth (0..359)
 	if surface_precipitation_blocked:
