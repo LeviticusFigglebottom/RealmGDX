@@ -31,6 +31,6 @@
   "bridge_lairs": ["troll_bridge", "crossroads"],
   "bridge_doc": "These keep to the roadside instead of off it: between road_m of its edge and roadside_m.",
   "roadside_m": [3.0, 13.0],
-  "colors": {"wood": "#6b563d", "charred": "#241d19", "wood_dry": "#8d7a5a", "spine": "#6f6850", "bone": "#706a56", "rib": "#7a735c", "hide": "#7a6a52", "leaf_old": "#8c6124", "dust": "#70634f"},
+  "colors": {"wood": "#6b563d", "charred": "#241d19", "wood_dry": "#8d7a5a", "spine": "#6f6850", "bone": "#706a56", "rib": "#7a735c", "hide": "#7a6a52", "leaf_old": "#8c6124", "dust": "#70634f", "dust_high": "#b9ad98"},
   "colors_doc": "Of a great beast's roost (lair_dress.gd) and of what comes off a monster's feet and branches (monster_presence.gd). `hide` stands in where a species gives no colour of its own."
 }

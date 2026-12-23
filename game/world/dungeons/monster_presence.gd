@@ -112,7 +112,7 @@ func _thud(at: Vector3, much: float, h: float, ears: Array, felt := true) -> voi
 
 ## The cloud a whole body strikes out of the ground: it rolls out on every side as wide as the body is great, and thins.
 func _cloud(at: Vector3, much: float, h: float) -> void:
-	var tint := LairDress.color_of("dust").lerp(Color("#b9ad98"), 0.55)
+	var tint := LairDress.color_of("dust").lerp(LairDress.color_of("dust_high"), 0.55)
 	for i in int((26.0 + 9.0 * minf(h, 14.0)) * much):
 		var ang := _rng.randf_range(0.0, TAU)
 		var out := Vector3(cos(ang), 0.0, sin(ang))
