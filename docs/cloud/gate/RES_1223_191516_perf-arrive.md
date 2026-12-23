@@ -1,4 +1,4 @@
-# Result 1223_191516_perf-arrive (partial, 19:56 UTC, by GT5; 5 of 22)
+# Result 1223_191516_perf-arrive (partial, 19:57 UTC, by GT5; 6 of 22)
 - taken by GT5, 2026-12-23 19:17 UTC
 - branch: claude/prod-perf-arrive @ b5327e20; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -9,5 +9,6 @@
 | test_no_read_back | PASS | 109 | 3.5 | 0 | 3 |
 | test_roadside | PASS | 50 | 2.9 | 0 | 0 |
 | test_settlement_dress | PASS | 59 | 2.2 | 0 | 0 |
+| test_town_variants | PASS | 57 | 2.4 | 0 | 0 |
 
-Still to come: test_poi_setpieces, test_region_line, test_town_variants, test_region_sites, test_way_floor, test_over_the_way, test_region_far, test_region_pages, test_region_sweep, test_country_holds, test_ways_ridden_set_0, test_ways_ridden_set_1, test_ways_ridden_set_2, test_ways_ridden_set_3, test_ways_ridden_set_4, test_ways_ridden_set_5, test_ways_ridden_set_6
+Still to come: test_poi_setpieces, test_region_line, test_region_sites, test_way_floor, test_over_the_way, test_region_far, test_region_pages, test_region_sweep, test_country_holds, test_ways_ridden_set_0, test_ways_ridden_set_1, test_ways_ridden_set_2, test_ways_ridden_set_3, test_ways_ridden_set_4, test_ways_ridden_set_5, test_ways_ridden_set_6
