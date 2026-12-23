@@ -584,11 +584,11 @@ func price_word(slot: int, sid: int) -> String:
 		var has := s.surfaces.goods_of(slot, gsn) > 0
 		if carried and not has:
 			continue
-		var here_cp := s.surfaces.sell_price(gsn) if ValleySurfaces.BASE_PRICES.has(gsn) else int((home[g] as Dictionary)["shop_sell_cp"])
+		var here_cp := s.surfaces.sell_price_for(slot, gsn) if ValleySurfaces.BASE_PRICES.has(gsn) else int((home[g] as Dictionary)["shop_sell_cp"])
 		var there_cp := int(r["shop_sell_cp"])
 		if land != null and ValleySurfaces.BASE_PRICES.has(gsn):
 			var bp := land.town_mult_bp(sid, gsn, clampi(int(round(float(r["index_ratio"]) * float(ValleySurfaces.BP))), ValleySurfaces.MIN_PRICE_MULT_BP, ValleySurfaces.MAX_PRICE_MULT_BP))
-			there_cp = maxi(1, (int(ValleySurfaces.BASE_PRICES[gsn]) * bp * ValleySurfaces.SELL_RATIO_BP) / (ValleySurfaces.BP * ValleySurfaces.BP))
+			there_cp = s.surfaces.sell_price_at(slot, gsn, bp)
 		var d := there_cp - here_cp
 		if (has and not carried) or d > best_d:
 			best_d = d

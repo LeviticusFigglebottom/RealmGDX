@@ -301,7 +301,7 @@ func open_stall(keeper: int, notice: Dictionary = {}) -> Dictionary:
 		if g == "grain":
 			continue
 		var gn := StringName(g)
-		var price := sf.buy_price(gn)
+		var price := sf.buy_price_for(player_slot, gn)      # what he pays, his trade perk in it: the card and the purse say one sum
 		var left := int(sf.market.stock.get(gn, 0))
 		choices.append({"id": "buy:" + g, "text": SettlementServices.word("buy") % [ValleySurfaces.display_name(gn), price],
 			"enabled": left > 0 and (barter or sf.coin_of(player_slot) >= price),
@@ -313,7 +313,7 @@ func open_stall(keeper: int, notice: Dictionary = {}) -> Dictionary:
 		if sf.goods_of(player_slot, gk) <= 0 or sells >= int(stall_cfg().get("sells_max", 5)):
 			continue
 		sells += 1
-		var sp := sf.sell_price(gk)
+		var sp := sf.sell_price_for(player_slot, gk)
 		choices.append({"id": "sell:" + String(gk), "text": SettlementServices.word("sell") % [ValleySurfaces.display_name(gk), sp],
 			"enabled": barter or int(sf.market.merchant_coin) >= sp, "hint": SettlementServices.word("sell_hint") % sf.goods_of(player_slot, gk)})
 	choices.append({"id": "steal", "text": "Lift something while %s looks away" % dl.store.first_name(keeper), "enabled": true, "harm": true,
@@ -471,7 +471,7 @@ func buy_grain() -> String:
 ## step. Returns what the player is told.
 func buy_good(good: StringName) -> String:
 	var s := _session()
-	var price: int = s.surfaces.buy_price(good)
+	var price: int = s.surfaces.buy_price_for(player_slot, good)
 	var c0: int = s.surfaces.coin_of(player_slot)
 	var g0: int = s.surfaces.goods_of(player_slot, good)
 	var gname := ValleySurfaces.display_name(good).to_lower()

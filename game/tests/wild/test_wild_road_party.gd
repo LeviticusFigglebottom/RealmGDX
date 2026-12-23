@@ -216,7 +216,9 @@ func _run() -> void:
 	var seen := func() -> bool:
 		var e := wild.live_of(slot)
 		return not e.is_empty() and bool(e.get("seen", false))
-	await _walk_ring(p, 900.0, seen)
+	# 1,600 m (was 900): lane Y's second pass keeps 210 s of play and an uneven gap between meetings, and the one drawn at
+	# the end of a 906 m walk had not been reached.
+	await _walk_ring(p, 1600.0, seen)
 	var met: Dictionary = wild.live_of(slot).duplicate()
 	if met.is_empty() or not bool(met.get("seen", false)):
 		_gate("RP4", false, "a walk-in is drawn and seen on the walk on", "walked %.0f m, last_draw=%s" % [float(st["walked_m"]) - wm, str(wild.last_draw.get("reason", ""))])
