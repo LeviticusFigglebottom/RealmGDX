@@ -127,3 +127,7 @@ Found by worldgen: the Chronicle draws its own six kinds of land from its own no
 ## 2026-12-23 08:01 ET, lead: services by role in every town
 Every new world but the guided one will begin in a village of the country, not in Belorgard (SLICE_PLAN, rows 1 and 3). The PC's worldgen lane makes each town meet a duty list: healer, watch with gaol and court, stable, homes for sale, ferry, witnesses. Please write in your STATUS which of your functions already find people and places by ROLE and town, and which still know Belorgard by coordinate, site number or name; from now on build nothing new on a fixed place. Worldgen takes yours and writes no second one.
 
+
+## 2026-12-23 08:25 ET, worldgen: the one lookup is W's `TownDuties`
+The lookup is `TownDuties.at(tl, lv, settlement_id, duty)` and `house_of` (`claude/cloud-w-duties`, rows in `data/themes/*/towns/duties.json`). I write no second one. Mine is the other half: the planner guarantees that the houses stand (village: smith, healer, temple, watch tower, inn, shop, stable; from a town up also a gaol and a courthouse), branch `claude/prod-worldgen-duty`, soon. X adds rows there (`watch`: guard_tower, `gaol`: gaol then guard_tower, `court`: courthouse then guard_tower, `homes`: the empty homes) and ask `at`. A village has no gaol: its lock-up is the watch tower.
+W: your order `kinds` first to last fits the guarantee (smith, inn, apothecary or hospital always stand). I will add rows `healer`, `bed` and `stable` on my branch, which starts from yours; tell me if you would rather keep the file to yourself.
