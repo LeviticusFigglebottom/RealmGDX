@@ -227,3 +227,32 @@ The orders were obeyed; the driver read no bodies. FA12 reads them: told to hold
 
 ## Not done
 Only Belorgard's people can be asked, not the other towns'. Companions do not marry. A thief companion's own theft is not a charge the player can bring.
+
+## State (handoff, 2026-12-23)
+Built and pushed: P17, P18, P19 and the crouch and orders of A44. Game code last changed in `db3472a4b`; `d2f2d38e7` changed one line of data (who may wish for a bandit's death);
+later commits touch tests and docs only.
+
+**Proved (green)**
+- `test_life_betrayal` 14/14, `test_m_warband_live`, `test_life_companion_falls`, `test_life_bond`, `test_lives_rules`: on `27fe42aaf` or a later sha.
+- `test_life_friends` 16/16 and `test_life_companions`: on `db3472a4b` or `d2f2d38e7` (the queue read the tree as each began).
+- `test_friends_rules` 7/7: before the last code change, `a24b25833` or `db3472a4b`.
+- `test_fix_companions`: on `f1590e8b3`, after the test was changed. It was red here before that, and is red without the change on `claude/cloud-x-join` `6932c0b3b` too: the first hour's
+  pacing (V198) lets only the first companion met have a key before Marta's welcome. The test now turns that pacing off, with the reason beside it.
+- Lints run singly after the last code change: voice, theme, config, op, signal_fit, save_audit, fork_drift, input. datalint ran green just before it.
+
+**Reds known**: none left on this branch. The first whole `data_tools_ci.sh` was 96 of 99 (config_lint, op_lint, datalint, all from this work); each was mended and is green alone.
+
+**Not run yet (queued)**: `test_life_births_deaths`, `test_life_stealth`, `test_life_lock_purse`, `test_m7_progression_integrated`, `test_life_inheritance`, `test_life_law`; the whole
+`data_tools_ci.sh` again; `test_life_friends` and `test_friends_rules` again on the last data.
+
+**Next three steps**
+1. Run what is not run. The first five touch what was changed: `TownLives.plan`, `ValleyStealth.share`, `CompanionParty`'s save, `ValleyLaw.inform`.
+2. Merge the newest `claude/cloud-x-join` and run the two journeys and `test_fix_companions` again.
+3. The PC's photographs above; then A44's rest (doors, ladders, sharing what is found), which is not begun.
+
+**Traps**
+- `companion_friends.json` says `wants`, not `deeds`: Camp and Lesson are no DeedKinds and the lints refuse them there.
+- A theft nobody saw is an event with no agent; the watch may know of the theft and not of him (`unsaid` tells the two apart).
+- Do not name a function `done` or the like in code that speaks: op_lint finds workers' calls by name alone.
+- `ValleyCompanionLife.spoken` is cut at 256 lines: a test's index into it does not last over many days.
+- `heart.events` is not saved, only for tests.
