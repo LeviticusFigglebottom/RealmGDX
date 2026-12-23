@@ -945,7 +945,8 @@ func _wall_run(p: Pen, x0: int, z0: int, x1: int, z1: int, h := 15) -> void:
 	var dir := run / n
 	var side := Vector2(-dir.y, dir.x)
 	var tones: Array = (p.pal.groups[&"cobble"] as Array) + (p.pal.groups[&"stone"] as Array)
-	var joint: int = p.pal.groups[&"dstone"][p.pal.groups[&"dstone"].size() - 1]
+	var dark_ones: Array = p.pal.groups[&"dstone"]
+	var joint: int = dark_ones[dark_ones.size() - 1]
 	var moss: Array = p.pal.groups[&"moss"]
 	var sd := p.sd + x0 * 31 + z0 * 17
 	# the courses, big stones low: [first voxel, height]
@@ -992,12 +993,14 @@ func _wall_run(p: Pen, x0: int, z0: int, x1: int, z1: int, h := 15) -> void:
 			var d := absf(off) if over <= 0.0 else Vector2(off, over).length()
 			for c in courses.size():
 				var row: Array = laid[c * 2 + face]
-				var k: int = row[0][i]
+				var numbers: PackedInt32Array = row[0]
+				var opens: PackedByteArray = row[1]
+				var k := numbers[i]
 				var tone := VoxelVolume.hash3(sd + face, c * 5, k + 200)
 				var proud := 3.5 if VoxelVolume.hash3(sd + face, c * 5 + 1, k + 300) < 0.62 else 2.6
 				if c == 0:
 					proud += 0.6
-				var gap: bool = row[1][i] == 1
+				var gap := opens[i] == 1
 				for h2 in courses[c].y:
 					var yy := courses[c].x + h2
 					var bed := h2 == courses[c].y - 1 and VoxelVolume.hash3(sd + face, c * 5 + 2, k + 500) < 0.45
@@ -1009,12 +1012,14 @@ func _wall_run(p: Pen, x0: int, z0: int, x1: int, z1: int, h := 15) -> void:
 						id = moss[int(VoxelVolume.hash3(x, yy, z) * moss.size())]
 					_wall_set(p, x, yy, z, id)
 			var cap: Array = laid[courses.size() * 2]
-			var ck: int = cap[0][i]
+			var cap_no: PackedInt32Array = cap[0]
+			var cap_open: PackedByteArray = cap[1]
+			var ck := cap_no[i]
 			if d <= 3.9 and VoxelVolume.hash3(sd, 77, ck) > 0.09:
 				var thick := 2 if VoxelVolume.hash3(sd, 78, ck) < 0.7 else 1
-				if cap[1][i] == 0 or d <= 2.6:
+				if cap_open[i] == 0 or d <= 2.6:
 					for h2 in thick:
-						_wall_set(p, x, h + h2, z, joint if cap[1][i] == 1 else int(tones[int(VoxelVolume.hash3(sd, 79, ck) * tones.size())]))
+						_wall_set(p, x, h + h2, z, joint if cap_open[i] == 1 else int(tones[int(VoxelVolume.hash3(sd, 79, ck) * tones.size())]))
 	# the caps that are gone lie by the foot of the wall
 	var cap_of: PackedInt32Array = laid[courses.size() * 2][0]
 	var last := -1
