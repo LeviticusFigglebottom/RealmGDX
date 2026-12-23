@@ -1,6 +1,14 @@
-# Result 1223_005525_worldgen (part, 01:06 UTC)
+# Result 1223_005525_worldgen (part, 01:10 UTC)
 - branch: claude/prod-worldgen2 @ 6ea82415; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
 - 2 pass, 1 red; SCRIPT ERROR 0; leaks at exit: none
+
+The six measurements, one after the other, one user folder for all (4 cores; the shells may use 13.4 GB of 15; at most two other test jobs beside):
+```
+user folder files before run 1: 0
+               total        used        free      shared  buff/cache   available
+Mem:           16087         597       15130          16         631       15489
+4
+```
 
 test_ways_ridden, the lines asked for (9 leading blanks, the gates line, the sums and any FAIL):
 ```
@@ -24,6 +32,7 @@ ok   town: 0 places a cart would stop at
 ok   road: 0 places a cart would stop at
        set 5: 0 places in all
 SUMMARY PASS
+set=6: 0 lines with 9 leading blanks
 ```
 
 | suite | verdict | seconds | peak GB | notes |
