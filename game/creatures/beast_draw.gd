@@ -48,7 +48,7 @@ func sync(species: String, beasts: Array, dt: float) -> void:
 			to = yaw + clampf(wrapf(atan2(step.x, step.z) - yaw, -PI, PI), -1.35, 1.35)
 		elif String(act[0]).begins_with("prowl"):
 			to = float(m["yaw"])
-		var rate := TURN * (2.5 if String(act[0]) in ["crouch", "lunge"] else 1.0)
+		var rate := TURN * (2.5 if String(act[0]) in ["crouch", "lunge", "leap"] else 1.0)
 		m["yaw"] = lerp_angle(float(m["yaw"]), to, minf(1.0, rate * dt)) if dt > 0.0 else to
 		crowd.advance(play, String(act[0]), dt, metres, float(act[2]))
 		if float(act[1]) >= 0.0:
@@ -58,8 +58,12 @@ func sync(species: String, beasts: Array, dt: float) -> void:
 			var rise := float(ground.call(pos.x + f.x, pos.z + f.z, pos.y)) - float(ground.call(pos.x - f.x, pos.z - f.z, pos.y))
 			m["pitch"] = lerpf(float(m["pitch"]), clampf(-atan2(rise, 0.9), -0.45, 0.45), minf(1.0, dt * 8.0))
 		var k := float(b.get("scale", 1.0))
-		crowd.add(Transform3D((Basis(Vector3.UP, float(m["yaw"])) * Basis(Vector3.RIGHT, float(m["pitch"]))).scaled(Vector3.ONE * k), pos), play, int(m["coat"]))
+		crowd.add(Transform3D((Basis(Vector3.UP, float(m["yaw"])) * Basis(Vector3.RIGHT, float(m["pitch"]))).scaled(Vector3.ONE * k), pos + Vector3.UP * float(b.get("lift", 0.0))), play, int(m["coat"]))
 	crowd.finish()
+
+
+static func _leaps(species: String) -> bool:
+	return (CreatureLibrary.spec_of(species).get("clips", {}) as Dictionary).has("leap")
 
 
 ## [clip, phase set by the fight's clock or -1, crossfade seconds] for one record.
@@ -82,7 +86,7 @@ static func clip_for(species: String, b: Dictionary, speed: float, side := 0.0) 
 		"windup":
 			return ["crouch", float(b.get("windup_clock", 0.0)) / maxf(0.05, float(b.get("windup_sec", 0.5))), 0.12]
 		"active":
-			return ["lunge", float(b.get("state_t", 0.0)) / maxf(0.05, float(b.get("active_sec", 0.36))), 0.05]
+			return ["leap" if bool(b.get("leap", false)) and _leaps(species) else "lunge", float(b.get("state_t", 0.0)) / maxf(0.05, float(b.get("active_sec", 0.36))), 0.05]
 		"recover":
 			return ["recover", -1.0, 0.12]
 		"howl":

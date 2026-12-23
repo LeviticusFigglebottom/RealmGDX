@@ -2902,7 +2902,7 @@ func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
 				pos += ldir * step_m
 				w["yaw"] = atan2(ldir.x, ldir.z)
 			var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state if (is_inside_tree() and get_world_3d() != null) else null
-			for info: Dictionary in striker.sweep(pos + Vector3(0.0, _wolf_leap(w, row), 0.0), float(w["yaw"]), _row_actors(rows), _untouchables(rows), String(w["display_name"]), space):
+			for info: Dictionary in striker.sweep(pos + Vector3(0.0, _wolf_jaw_up(w), 0.0), float(w["yaw"]), _row_actors(rows), _untouchables(rows), String(w["display_name"]), space):
 				_report_blow(info, w, "")
 		elif state == "recover":
 			frame = "stand"
@@ -2999,6 +2999,8 @@ func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
 			var fixed := float(_brain.attack(id, String(w["attack_id"])).get("fixed_path_m", 0.0))
 			w["lunge_path"] = fixed if fixed > 0.0 else _NIP_HOP_M
 			w["lunge_left"] = float(w["lunge_path"])
+			var prey: Variant = row.get("actor")
+			w["leap"] = fixed > _NIP_HOP_M and is_instance_valid(prey) and (prey as RigActor).carrier is HorseBody
 			min_windup_played_s = minf(min_windup_played_s, striker.last_windup_s)
 		elif fs != ActionFSM.State.WINDUP:
 			_wolf_tokens.release(id, sim_time)
@@ -3030,21 +3032,35 @@ func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
 		var a_frame := fmod(float(w["gait_phase"]) / TAU * (1.0 if move_spd > 3.2 else 0.8), 1.0) < 0.5
 		frame = ("run_a" if a_frame else "run_b") if move_spd > 3.2 else ("walk_a" if a_frame else "walk_b")
 	w["frame"] = frame
+	w["lift"] = 0.0 if _wolf_leaps() else _wolf_jaw_up(w)
 	var wn: Node3D = w.get("node", null) as Node3D
 	if wn != null and is_instance_valid(wn):
-		wn.position = pos + Vector3(0.0, _wolf_leap(w, row), 0.0)
+		wn.position = pos + Vector3(0.0, float(w["lift"]), 0.0)
 		wn.rotation = Vector3(0.0, float(w["yaw"]), 0.0)
 
 
-## At a rider the wolf springs up, at the horse's flank (m over the ground, now); at a man on foot it goes low, as ever.
+## At a rider the wolf springs up, at the horse's flank; at a man on foot it goes low, as ever. The creatures' `leap` clip lifts
+## its forehand (LEAP_JAW: how high the jaw is in it, m, by share of the spring); a wolf without that clip is lifted whole.
 const LEAP_M := 0.5
-func _wolf_leap(w: Dictionary, row: Dictionary) -> float:
-	var up := 0.0
-	if String(w["state"]) == "active" and float(w.get("lunge_path", 0.0)) > _NIP_HOP_M:
-		var a: Variant = row.get("actor")
-		if is_instance_valid(a) and (a as RigActor).carrier is HorseBody:
-			up = LEAP_M * sin(PI * clampf(1.0 - float(w.get("lunge_left", 0.0)) / float(w["lunge_path"]), 0.0, 1.0))
-	return up
+const JAW_M := 0.6                   # BeastStriker.jaw
+const LEAP_JAW: Array[Vector2] = [Vector2(0.0, 0.2), Vector2(0.1, 0.44), Vector2(0.2, 0.89), Vector2(0.32, 1.2), Vector2(0.5, 1.18), Vector2(0.7, 1.17), Vector2(0.8, 1.0), Vector2(0.9, 0.69), Vector2(1.0, 0.52)]
+func _wolf_jaw_up(w: Dictionary) -> float:
+	if String(w["state"]) != "active" or not bool(w.get("leap", false)):
+		return 0.0
+	if _wolf_leaps():
+		return jaw_in_leap(float(w["state_t"]) / maxf(0.05, float(w["active_sec"]))) - JAW_M
+	return LEAP_M * sin(PI * clampf(1.0 - float(w.get("lunge_left", 0.0)) / maxf(float(w["lunge_path"]), 0.01), 0.0, 1.0))
+
+
+static func jaw_in_leap(u: float) -> float:
+	for i in range(1, LEAP_JAW.size()):
+		if u <= LEAP_JAW[i].x:
+			return lerpf(LEAP_JAW[i - 1].y, LEAP_JAW[i].y, clampf(inverse_lerp(LEAP_JAW[i - 1].x, LEAP_JAW[i].x, u), 0.0, 1.0))
+	return LEAP_JAW[-1].y
+
+
+static func _wolf_leaps() -> bool:
+	return (CreatureLibrary.spec_of("wolf").get("clips", {}) as Dictionary).has("leap")
 
 
 ## The id of the wolf already running in for its lunge ("" when the ring is whole).

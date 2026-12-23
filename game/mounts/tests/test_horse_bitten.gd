@@ -10,6 +10,7 @@ extends SceneTree
 ##   HB6  the save: her wounds come back; a sound horse is written as she always was
 ##   HB7  Maud dresses her wounds for coin; a night in the stall does it without
 ##   HB8  in a lair: what is lower than her belly has the horse, a bear or a troll has him
+##   HB10 the spring at a rider is a leap, at a man on foot the low lunge
 ##   HBP  planted: a jaw that passes over her back or a yard before her nose has nothing
 ##   godot --headless --path game --script res://mounts/tests/test_horse_bitten.gd
 
@@ -268,6 +269,13 @@ func _run() -> void:
 		got.append("%s" % ("him" if a.vitals.hp < hp0 else "her" if hb.wounds.hp < her else "nobody"))
 	_ok("HB8", got == (["her", "him"] as Array[String]), "0.8 m tall has %s, 2.6 m tall has %s" % got)
 
+	var w := {"alive": true, "state": "active", "state_t": 0.12, "active_sec": 0.36, "leap": true, "lunge_path": 4.0, "lunge_left": 2.0}
+	var has := (CreatureLibrary.spec_of("wolf")["clips"] as Dictionary).has("leap")
+	var clip := String(BeastDraw.clip_for("wolf", w, 1.0)[0])
+	var up := ce._wolf_jaw_up(w)
+	w["leap"] = false
+	_ok("HB10", clip == ("leap" if has else "lunge") and up > 0.35 and ce._wolf_jaw_up(w) == 0.0 and String(BeastDraw.clip_for("wolf", w, 1.0)[0]) == "lunge",
+		"at a rider the wolf springs with its %s, the jaw %.2f m higher; at a man on foot with its lunge, low" % ["own clip" if has else "whole body (no clip here yet)", up])
 	var mid := hb.global_position
 	var over := [mid + Vector3(-0.4, 1.9, -0.5), mid + Vector3(0.1, 1.9, -0.5)]
 	var ahead := [mid + hb.forward() * 2.6 + Vector3.UP * 0.6, mid + hb.forward() * 2.3 + Vector3.UP * 0.6]
