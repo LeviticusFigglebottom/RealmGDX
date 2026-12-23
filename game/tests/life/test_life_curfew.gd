@@ -57,12 +57,26 @@ func _aside() -> void:
 	await _frames(4)
 
 
-func _watchman() -> ValleyResidents.Agent:
+## The `n`-th watchman out at his work.
+func _watchman(n := 0) -> ValleyResidents.Agent:
 	var res := ValleyNightLife.residents_of(v)
+	var out: Array[ValleyResidents.Agent] = []
 	for a: ValleyResidents.Agent in res.agents:
 		if ValleyNightLife.on_duty(a) and (a.phase == ValleyResidents.PH_AT or a.phase == ValleyResidents.PH_WALK) and not res.external_hold.has(a.eid):
-			return a
-	return null
+			out.append(a)
+	return out[n % out.size()] if not out.is_empty() else null
+
+
+## Before one watchman after another until one has walked up and asks. Whether a man notices is thrown once an hour for each
+## (CrimeWitness, the law's own rule): when none of them does, the next hour has its own throw.
+func _asked() -> bool:
+	for _h in 3:
+		if await _before_watch(9.0, _stopped):
+			return true
+		await _aside()
+		ValleyLawLife.pass_minutes(v, 60)
+		await _frames(12)
+	return false
 
 
 ## Into a watchman's way: the player walks up before him, `m` paces off, and stands there until `until` holds (or `secs`).
@@ -71,7 +85,7 @@ func _before_watch(m: float, until: Callable, secs := 40.0) -> bool:
 	while Time.get_ticks_msec() - t0 < int(secs * 1000.0):
 		if bool(until.call()):
 			return true
-		var a := _watchman()
+		var a := _watchman((Time.get_ticks_msec() - t0) / 8000)
 		if a != null and night().mode == "":
 			for turn: float in [0.0, 0.5, -0.5, 1.0, -1.0]:      # in the open, not in somebody's wall
 				var q := a.pos + Vector3(sin(a.yaw + turn), 0.0, cos(a.yaw + turn)) * m
@@ -118,6 +132,8 @@ func _sprint(path: PackedVector2Array, until: Callable, secs := 40.0) -> void:
 		var step := 5.0 * v.get_process_delta_time()      # the frame's own time, which the watchman runs by: a full machine drops physics steps
 		var p := v.player_actor.global_position
 		var here := Vector2(p.x, p.z)
+		if path.is_empty():
+			path = _way_out(_guard_pos())         # at the end of that street: the next one
 		while step > 0.0 and not path.is_empty():
 			var d := here.distance_to(path[0])
 			if d <= step:
@@ -222,7 +238,7 @@ func _live() -> void:
 	st()["rolled"] = ValleyNight.night_of(now())
 	st()["on"] = false
 	var c2 := purse()
-	var came2 := await _before_watch(9.0, _stopped)
+	var came2 := await _asked()
 	await _press_card("go")
 	var cell: Vector3 = ValleyLawLife.of(v).places(v)["cell"]
 	var inside := Vector2(v.player_actor.global_position.x - cell.x, v.player_actor.global_position.z - cell.z).length() < 3.0
@@ -239,7 +255,7 @@ func _live() -> void:
 	st()["rolled"] = ValleyNight.night_of(now())
 	st()["on"] = false
 	var c3 := purse()
-	var came := await _before_watch(9.0, _stopped)
+	var came := await _asked()
 	var ids := LJ.card_ids(v)
 	var facts := _card_facts()
 	await _press_card("who")
@@ -269,10 +285,10 @@ func _live() -> void:
 	st()["rolled"] = ValleyNight.night_of(now())
 	st()["on"] = false
 	ValleyNightLife.planted_blind_watch = true
-	var blind := await _before_watch(9.0, func() -> bool: return night().mode != "", 12.0)
+	var blind := await _before_watch(9.0, func() -> bool: return night().mode != "", 17.0)
 	ValleyNightLife.planted_blind_watch = false
 	var c6 := purse()
-	var came6 := await _before_watch(9.0, _stopped)
+	var came6 := await _asked()
 	_gate("CF6a", not blind and came6, "PLANTED FAULT: a watch that looks past the curfew stops nobody; mended, the same place and hour stop him")
 	await _press_card("run")
 	var t6 := Time.get_ticks_msec()
@@ -286,12 +302,12 @@ func _live() -> void:
 	st()["rolled"] = ValleyNight.night_of(now())
 	st()["on"] = false
 	var c5 := purse()
-	var came5 := await _before_watch(9.0, _stopped)
+	var came5 := await _asked()
 	var way := _way_out(_guard_pos())
 	LJ.press_card(v, "run")                     # and off at once
 	await _sprint(way, func() -> bool: return night().mode == "")
 	_gate("CF5", came5 and night().last_stop == "away" and purse() == c5 and law().posted_fines(slot) == 20 and "posted on your name" in night().last_line,
-		"his heels: he gets away with his coin, but his face was known and the sum is posted", "%s; %s" % [night().last_stop, night().last_line])
+		"his heels: he gets away with his coin, but his face was known and the sum is posted", "stopped %s, %s; %s" % [str(came5), night().last_stop, night().last_line])
 
 	# ---- CF7: lifted ----
 	await _aside()

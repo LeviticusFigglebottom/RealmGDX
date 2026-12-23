@@ -163,7 +163,7 @@ func _live() -> void:
 	st()["on"] = false
 	st()["curfew"] = {"reason": "unrest", "at": now() - 200, "until": now() + 1000}
 	var c8 := purse()
-	var met := await _before_watch(9.0, _stopped)
+	var met := await _asked()
 	await _press_card("who")
 	_gate("LS8", met and night().last_stop == "who" and purse() == c8 and night().mode == "", "in a curfew he says who he is, and the watchman lets him pass", night().last_line)
 

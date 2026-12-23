@@ -281,7 +281,7 @@ func _tick_watch(lv: Node, dt: float) -> void:
 		"chase":
 			if _t > ValleyNight.num("curfew", "head_start_s", 2.5) and d <= ValleyNight.num("curfew", "caught_m", 1.9):
 				_caught(lv)
-			elif d >= ValleyNight.num("curfew", "away_m", 24.0) or _t > ValleyNight.num("curfew", "chase_s", 45.0):
+			elif d >= ValleyNight.num("curfew", "away_m", 16.0) or _t > ValleyNight.num("curfew", "chase_s", 45.0):
 				_got_away(lv)
 
 
