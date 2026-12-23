@@ -121,11 +121,12 @@ static func pick_distance(host: Object) -> float:
 ## True when the valley's own pick is nearer than `my_distance_m`: leave the key and the prompt to it.
 ## `system` is the asker's name for the first hour's pacing (ValleyFirstHour.may_meet): while a new system may not come
 ## up yet it yields too. Ask only when the player is in reach of it: not yielding is what counts as having met it.
-static func yields(host: Object, my_distance_m: float, system := "") -> bool:
+## `of_the_fight`: this thing belongs to a fight (the siege lines, with foes about by their nature): only a bout silences it.
+static func yields(host: Object, my_distance_m: float, system := "", of_the_fight := false) -> bool:
 	if planted_off:
 		return false
 	var fight := fight_on(host)
-	if fight != &"" and (fight == &"bout" or system not in FIGHT_KEEPS):
+	if fight != &"" and (fight == &"bout" or not of_the_fight and system not in FIGHT_KEEPS):
 		return true                               # nobody's words and nobody's key, until it is over
 	if pick_distance(host) < my_distance_m:
 		return true
