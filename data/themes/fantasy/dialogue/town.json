@@ -402,6 +402,12 @@
      "speaker.role == role.merchant"
     ],
     "w": 3
+   },
+   {
+    "t": "The baker's loaves get smaller every week.",
+    "tags": [
+     "weary"
+    ]
    }
   ],
   "town.hunger.here": [
@@ -456,6 +462,12 @@
      "nervous",
      "warm"
     ]
+   },
+   {
+    "t": "The baker's ovens are lit every day again.",
+    "tags": [
+     "folksy"
+    ]
    }
   ],
   "town.hunger.over": [
@@ -464,6 +476,18 @@
     "t": "Remember when bread cost a fortune? Not so long ago.",
     "tags": [
      "folksy"
+    ]
+   },
+   {
+    "t": "We ate thin for a while. Never again, I hope.",
+    "tags": [
+     "weary"
+    ]
+   },
+   {
+    "t": "The pantry's full. I still count the loaves.",
+    "tags": [
+     "nervous"
     ]
    }
   ],
@@ -544,6 +568,12 @@
     "tags": [
      "warm"
     ]
+   },
+   {
+    "t": "We drilled the bucket chain twice last month. Old habits.",
+    "tags": [
+     "calm"
+    ]
    }
   ],
   "town.ruins.here": [
@@ -614,6 +644,12 @@
     "tags": [
      "warm"
     ]
+   },
+   {
+    "t": "Every day another wall goes up.",
+    "tags": [
+     "brave"
+    ]
    }
   ],
   "town.ruins.over": [
@@ -622,6 +658,18 @@
     "t": "New timber on the old stones. That's {town.settlement} for you.",
     "tags": [
      "folksy"
+    ]
+   },
+   {
+    "t": "The new houses are better than the old ones, if I'm honest.",
+    "tags": [
+     "honest"
+    ]
+   },
+   {
+    "t": "We built it all again with our own hands.",
+    "tags": [
+     "warm"
     ]
    }
   ],
@@ -683,6 +731,12 @@
     "tags": [
      "warm"
     ]
+   },
+   {
+    "t": "The road's open again. Carts are coming through.",
+    "tags": [
+     "calm"
+    ]
    }
   ],
   "town.war.over": [
@@ -692,6 +746,18 @@
     "tags": [
      "weary",
      "warm"
+    ]
+   },
+   {
+    "t": "The war's done, but the widows are still here.",
+    "tags": [
+     "gloomy"
+    ]
+   },
+   {
+    "t": "Folk don't talk about the war much. Better that way.",
+    "tags": [
+     "calm"
     ]
    }
   ],
@@ -718,6 +784,12 @@
      "speaker.role == role.guard"
     ],
     "w": 3
+   },
+   {
+    "t": "Folk are muttering about the council.",
+    "tags": [
+     "calm"
+    ]
    }
   ],
   "town.unrest.here": [
@@ -761,13 +833,43 @@
     "tags": [
      "calm"
     ]
+   },
+   {
+    "t": "The council listened, in the end. Mostly.",
+    "tags": [
+     "folksy"
+    ]
+   },
+   {
+    "t": "Fewer fists in the tavern these days.",
+    "tags": [
+     "whimsy"
+    ]
    }
   ],
   "town.unrest.over": [
-   "There was trouble here a while back. All settled now."
+   "There was trouble here a while back. All settled now.",
+   {
+    "t": "We had our quarrel and we settled it.",
+    "tags": [
+     "calm"
+    ]
+   },
+   {
+    "t": "Angry times, those. Glad they're behind us.",
+    "tags": [
+     "warm"
+    ]
+   },
+   {
+    "t": "The square's quiet now. It wasn't, for a while.",
+    "tags": [
+     "folksy"
+    ]
+   }
   ],
   "town.want.here": [
-   "Times are hard. Nobody has a penny to spare.",
+   "Times are hard. Nobody has a copper to spare.",
    {
     "t": "Trade's dead. I haven't sold a thing all week.",
     "tags": [
@@ -783,10 +885,40 @@
     "tags": [
      "folksy"
     ]
+   },
+   {
+    "t": "Nobody's buying, so nobody's selling.",
+    "tags": [
+     "weary"
+    ]
+   },
+   {
+    "t": "Folk mend what they have rather than buy new.",
+    "tags": [
+     "calm"
+    ]
    }
   ],
   "town.want.easing": [
-   "Trade's picking up a little."
+   "Trade's picking up a little.",
+   {
+    "t": "Folk are spending again. A little.",
+    "tags": [
+     "calm"
+    ]
+   },
+   {
+    "t": "I sold two things today. Two.",
+    "tags": [
+     "whimsy"
+    ]
+   },
+   {
+    "t": "Better than it was. Not good, mind.",
+    "tags": [
+     "honest"
+    ]
+   }
   ],
   "town.plenty.here": [
    "Good times! The barns are full and the ale is flowing.",
@@ -822,10 +954,34 @@
     "tags": [
      "pious"
     ]
+   },
+   {
+    "t": "Plenty for all this season.",
+    "tags": [
+     "warm"
+    ]
    }
   ],
   "town.plenty.easing": [
-   "The good times won't last forever, you know."
+   "The good times won't last forever, you know.",
+   {
+    "t": "Prices are creeping up again.",
+    "tags": [
+     "folksy"
+    ]
+   },
+   {
+    "t": "Enjoy it while it lasts, I say.",
+    "tags": [
+     "merry"
+    ]
+   },
+   {
+    "t": "Fat years, lean years. We're between.",
+    "tags": [
+     "calm"
+    ]
+   }
   ],
   "town.quiet": [
    "Quiet day. Just how I like it.",
@@ -900,6 +1056,12 @@
      "humble",
      "warm"
     ]
+   },
+   {
+    "t": "Anything you want, it costs double. Anything you need, triple.",
+    "tags": [
+     "folksy"
+    ]
    }
   ],
   "town.price.famine": [
@@ -920,6 +1082,12 @@
     "tags": [
      "warm"
     ]
+   },
+   {
+    "t": "Food first, then everything else. And food's dear.",
+    "tags": [
+     "calm"
+    ]
    }
   ],
   "town.price.hunger": [
@@ -928,6 +1096,18 @@
     "t": "If you're buying bread, you'll pay for it.",
     "tags": [
      "greedy"
+    ]
+   },
+   {
+    "t": "Flour's gone up again. Everything else holds.",
+    "tags": [
+     "honest"
+    ]
+   },
+   {
+    "t": "Bread costs more. I don't like charging it.",
+    "tags": [
+     "warm"
     ]
    }
   ],
@@ -938,10 +1118,40 @@
     "tags": [
      "weary"
     ]
+   },
+   {
+    "t": "Horses and arrows, all dear now.",
+    "tags": [
+     "folksy"
+    ]
+   },
+   {
+    "t": "Anything a soldier needs costs more this season.",
+    "tags": [
+     "honest"
+    ]
    }
   ],
   "town.price.fire": [
-   "Timber's dear since the fire. Everyone needs it at once."
+   "Timber's dear since the fire. Everyone needs it at once.",
+   {
+    "t": "Nails are dear. Everyone's rebuilding at once.",
+    "tags": [
+     "folksy"
+    ]
+   },
+   {
+    "t": "Thatch costs more than it did.",
+    "tags": [
+     "weary"
+    ]
+   },
+   {
+    "t": "If you've timber, you'll get a good price.",
+    "tags": [
+     "greedy"
+    ]
+   }
   ],
   "town.price.ruins": [
    "Timber and nails, that's what everyone's buying. Rebuilding's not cheap.",
@@ -950,15 +1160,57 @@
     "tags": [
      "greedy"
     ]
+   },
+   {
+    "t": "Builders charge what they like these days.",
+    "tags": [
+     "weary"
+    ]
+   },
+   {
+    "t": "Stone's cheap. Timber isn't.",
+    "tags": [
+     "folksy"
+    ]
    }
   ],
   "town.price.unrest": [
-   "Nobody's buying much. They're all too busy being angry."
+   "Nobody's buying much. They're all too busy being angry.",
+   {
+    "t": "Prices hold. Customers don't.",
+    "tags": [
+     "whimsy"
+    ]
+   },
+   {
+    "t": "Folk buy what they need and go home quick.",
+    "tags": [
+     "nervous"
+    ]
+   },
+   {
+    "t": "Trade's slow while the square's angry.",
+    "tags": [
+     "folksy"
+    ]
+   }
   ],
   "town.price.want": [
    "Prices are low, but nobody's got money anyway.",
    {
     "t": "I'll do you a deal. I need the custom.",
+    "tags": [
+     "humble"
+    ]
+   },
+   {
+    "t": "Cheap as it gets, and still no one buys.",
+    "tags": [
+     "weary"
+    ]
+   },
+   {
+    "t": "Name a price. I'll probably take it.",
     "tags": [
      "humble"
     ]
@@ -972,6 +1224,18 @@
      "warm",
      "chatty"
     ]
+   },
+   {
+    "t": "Good time to buy. Prices won't stay this low.",
+    "tags": [
+     "honest"
+    ]
+   },
+   {
+    "t": "Cheap and plenty. Fill your pack.",
+    "tags": [
+     "merry"
+    ]
    }
   ],
   "town.price.quiet": [
@@ -980,6 +1244,18 @@
     "t": "Steady trade. No complaints.",
     "tags": [
      "content"
+    ]
+   },
+   {
+    "t": "Fair price for fair goods.",
+    "tags": [
+     "honest"
+    ]
+   },
+   {
+    "t": "Nothing dear, nothing cheap. A normal week.",
+    "tags": [
+     "calm"
     ]
    }
   ],
@@ -1023,7 +1299,7 @@
    "The grain market is back to its usual price."
   ],
   "town.notice.fire.here": [
-   "FIRE. All hands to the well."
+   "Fire in town. All hands to the well."
   ],
   "town.notice.fire.easing": [
    "The fire is out. Anyone with knowledge of how it started, speak to the watch."
@@ -1104,6 +1380,18 @@
     "tags": [
      "warm"
     ]
+   },
+   {
+    "t": "Thank you for the roof. I mean it.",
+    "tags": [
+     "warm"
+    ]
+   },
+   {
+    "t": "You put your back into it when we needed you.",
+    "tags": [
+     "folksy"
+    ]
    }
   ],
   "town.deed.set_fire": [
@@ -1125,6 +1413,12 @@
     "t": "You burned us out. Why?",
     "tags": [
      "nervous",
+     "cold"
+    ]
+   },
+   {
+    "t": "You'll not be welcome here again.",
+    "tags": [
      "cold"
     ]
    }
@@ -1171,12 +1465,30 @@
     "tags": [
      "honest"
     ]
+   },
+   {
+    "t": "We remember who took from us in the hungry months.",
+    "tags": [
+     "cold"
+    ]
    }
   ],
   "town.deed.gave": [
    "You've been generous to us in hard times. People notice.",
    {
     "t": "You gave when it mattered. Thank you.",
+    "tags": [
+     "warm"
+    ]
+   },
+   {
+    "t": "People still speak of what you gave.",
+    "tags": [
+     "folksy"
+    ]
+   },
+   {
+    "t": "There's bread on my table because of you.",
     "tags": [
      "warm"
     ]
@@ -1238,6 +1550,18 @@
      "speaker.role == role.merchant"
     ],
     "w": 3
+   },
+   {
+    "t": "Bring the herds in.",
+    "tags": [
+     "calm"
+    ]
+   },
+   {
+    "t": "Mend the gate.",
+    "tags": [
+     "curt"
+    ]
    }
   ],
   "town.bark.siege.here": [
@@ -1294,6 +1618,12 @@
     "tags": [
      "nervous"
     ]
+   },
+   {
+    "t": "The gates are open again.",
+    "tags": [
+     "calm"
+    ]
    }
   ],
   "town.bark.siege.over": [
@@ -1302,6 +1632,18 @@
     "t": "Mind the arrow marks.",
     "tags": [
      "folksy"
+    ]
+   },
+   {
+    "t": "We held. We'll hold again.",
+    "tags": [
+     "brave"
+    ]
+   },
+   {
+    "t": "Keep the walls mended.",
+    "tags": [
+     "curt"
     ]
    }
   ],
@@ -1317,6 +1659,12 @@
     "t": "Bread's thinner.",
     "tags": [
      "folksy"
+    ]
+   },
+   {
+    "t": "Half rations soon.",
+    "tags": [
+     "nervous"
     ]
    }
   ],
@@ -1365,6 +1713,18 @@
     "tags": [
      "humble"
     ]
+   },
+   {
+    "t": "Bread on the table again.",
+    "tags": [
+     "warm"
+    ]
+   },
+   {
+    "t": "The worst is past.",
+    "tags": [
+     "calm"
+    ]
    }
   ],
   "town.bark.famine.over": [
@@ -1373,6 +1733,18 @@
     "t": "No more nettle soup!",
     "tags": [
      "whimsy"
+    ]
+   },
+   {
+    "t": "Full bellies again.",
+    "tags": [
+     "merry"
+    ]
+   },
+   {
+    "t": "Fill the tithe barn.",
+    "tags": [
+     "curt"
     ]
    }
   ],
@@ -1384,6 +1756,24 @@
      "speaker.role == role.merchant"
     ],
     "w": 3
+   },
+   {
+    "t": "Bread's getting dear.",
+    "tags": [
+     "folksy"
+    ]
+   },
+   {
+    "t": "Tighten your belts.",
+    "tags": [
+     "weary"
+    ]
+   },
+   {
+    "t": "Thin bread this week.",
+    "tags": [
+     "gloomy"
+    ]
    }
   ],
   "town.bark.hunger.here": [
@@ -1403,13 +1793,61 @@
      "speaker.role == role.guard"
     ],
     "w": 3
+   },
+   {
+    "t": "Empty bowls tonight.",
+    "tags": [
+     "gloomy"
+    ]
+   },
+   {
+    "t": "Share what you can.",
+    "tags": [
+     "warm"
+    ]
    }
   ],
   "town.bark.hunger.easing": [
-   "Bread's cheaper again."
+   "Bread's cheaper again.",
+   {
+    "t": "A bit more bread now.",
+    "tags": [
+     "warm"
+    ]
+   },
+   {
+    "t": "Ovens lit again.",
+    "tags": [
+     "folksy"
+    ]
+   },
+   {
+    "t": "We'll manage now.",
+    "tags": [
+     "calm"
+    ]
+   }
   ],
   "town.bark.hunger.over": [
-   "Lean times, behind us."
+   "Lean times, behind us.",
+   {
+    "t": "Full larders again.",
+    "tags": [
+     "merry"
+    ]
+   },
+   {
+    "t": "No more thin soup.",
+    "tags": [
+     "whimsy"
+    ]
+   },
+   {
+    "t": "Waste nothing, mind.",
+    "tags": [
+     "curt"
+    ]
+   }
   ],
   "town.bark.fire.here": [
    "Fire! Buckets!",
@@ -1424,6 +1862,12 @@
     "tags": [
      "nervous"
     ]
+   },
+   {
+    "t": "Buckets! Quick!",
+    "tags": [
+     "brave"
+    ]
    }
   ],
   "town.bark.fire.easing": [
@@ -1433,10 +1877,40 @@
     "tags": [
      "hot"
     ]
+   },
+   {
+    "t": "The smoke's thinning.",
+    "tags": [
+     "calm"
+    ]
+   },
+   {
+    "t": "Mind the hot ash.",
+    "tags": [
+     "curt"
+    ]
    }
   ],
   "town.bark.fire.over": [
-   "Bucket by every door."
+   "Bucket by every door.",
+   {
+    "t": "Never again, that fire.",
+    "tags": [
+     "gloomy"
+    ]
+   },
+   {
+    "t": "Keep a bucket full.",
+    "tags": [
+     "curt"
+    ]
+   },
+   {
+    "t": "You can still see the scorch.",
+    "tags": [
+     "folksy"
+    ]
+   }
   ],
   "town.bark.ruins.here": [
    "Hands for the ruin!",
@@ -1476,10 +1950,40 @@
     "tags": [
      "warm"
     ]
+   },
+   {
+    "t": "Another roof today.",
+    "tags": [
+     "brave"
+    ]
+   },
+   {
+    "t": "Mind the scaffold.",
+    "tags": [
+     "curt"
+    ]
    }
   ],
   "town.bark.ruins.over": [
-   "Rebuilt, every house."
+   "Rebuilt, every house.",
+   {
+    "t": "Good as new. Better.",
+    "tags": [
+     "merry"
+    ]
+   },
+   {
+    "t": "New timber everywhere.",
+    "tags": [
+     "folksy"
+    ]
+   },
+   {
+    "t": "We built it all again.",
+    "tags": [
+     "warm"
+    ]
+   }
   ],
   "town.bark.war.here": [
    "War. Always war.",
@@ -1505,6 +2009,18 @@
      "speaker.role == role.merchant"
     ],
     "w": 3
+   },
+   {
+    "t": "Pray for the levy.",
+    "tags": [
+     "pious"
+    ]
+   },
+   {
+    "t": "Bad news from the front.",
+    "tags": [
+     "gloomy"
+    ]
    }
   ],
   "town.bark.war.easing": [
@@ -1513,6 +2029,18 @@
     "t": "The levy's coming home.",
     "tags": [
      "warm"
+    ]
+   },
+   {
+    "t": "Roads are open again.",
+    "tags": [
+     "calm"
+    ]
+   },
+   {
+    "t": "No more levies, please.",
+    "tags": [
+     "weary"
     ]
    }
   ],
@@ -1523,6 +2051,18 @@
     "tags": [
      "cold"
     ]
+   },
+   {
+    "t": "The war's long done.",
+    "tags": [
+     "calm"
+    ]
+   },
+   {
+    "t": "Light a candle for them.",
+    "tags": [
+     "pious"
+    ]
    }
   ],
   "town.bark.unrest.coming": [
@@ -1531,6 +2071,18 @@
     "t": "Trouble's brewing.",
     "tags": [
      "nervous"
+    ]
+   },
+   {
+    "t": "Mind your tongue today.",
+    "tags": [
+     "curt"
+    ]
+   },
+   {
+    "t": "The council's not listening.",
+    "tags": [
+     "hot"
     ]
    }
   ],
@@ -1551,16 +2103,64 @@
      "speaker.role == role.guard"
     ],
     "w": 3
+   },
+   {
+    "t": "Keep your head down.",
+    "tags": [
+     "nervous"
+    ]
+   },
+   {
+    "t": "Mind the crowd.",
+    "tags": [
+     "curt"
+    ]
    }
   ],
   "town.bark.unrest.easing": [
-   "Tempers cooling, finally."
+   "Tempers cooling, finally.",
+   {
+    "t": "Calmer now.",
+    "tags": [
+     "calm"
+    ]
+   },
+   {
+    "t": "Fewer shouts at night.",
+    "tags": [
+     "folksy"
+    ]
+   },
+   {
+    "t": "Let's keep it quiet.",
+    "tags": [
+     "warm"
+    ]
+   }
   ],
   "town.bark.unrest.over": [
-   "All quiet again."
+   "All quiet again.",
+   {
+    "t": "All forgiven. Mostly.",
+    "tags": [
+     "whimsy"
+    ]
+   },
+   {
+    "t": "Peace on the square.",
+    "tags": [
+     "calm"
+    ]
+   },
+   {
+    "t": "No more shouting, thank heaven.",
+    "tags": [
+     "pious"
+    ]
+   }
   ],
   "town.bark.want.here": [
-   "Not a penny to spare.",
+   "Not a copper to spare.",
    {
     "t": "Nobody's buying.",
     "tags": [
@@ -1570,10 +2170,46 @@
      "speaker.role == role.merchant"
     ],
     "w": 3
+   },
+   {
+    "t": "Hard times, friend.",
+    "tags": [
+     "weary"
+    ]
+   },
+   {
+    "t": "Nobody's spending.",
+    "tags": [
+     "folksy"
+    ]
+   },
+   {
+    "t": "Lean days.",
+    "tags": [
+     "gloomy"
+    ]
    }
   ],
   "town.bark.want.easing": [
-   "Trade's picking up."
+   "Trade's picking up.",
+   {
+    "t": "Few sales today.",
+    "tags": [
+     "calm"
+    ]
+   },
+   {
+    "t": "Better than last week.",
+    "tags": [
+     "warm"
+    ]
+   },
+   {
+    "t": "Folk are buying again.",
+    "tags": [
+     "folksy"
+    ]
+   }
   ],
   "town.bark.plenty.here": [
    "Feast tonight!",
@@ -1602,10 +2238,40 @@
      "speaker.role == role.guard"
     ],
     "w": 3
+   },
+   {
+    "t": "Plenty for everyone.",
+    "tags": [
+     "warm"
+    ]
+   },
+   {
+    "t": "Good harvest, this.",
+    "tags": [
+     "folksy"
+    ]
    }
   ],
   "town.bark.plenty.easing": [
-   "Good times don't last."
+   "Good times don't last.",
+   {
+    "t": "Prices creeping up.",
+    "tags": [
+     "folksy"
+    ]
+   },
+   {
+    "t": "Spend it while you can.",
+    "tags": [
+     "merry"
+    ]
+   },
+   {
+    "t": "Fat times thinning.",
+    "tags": [
+     "calm"
+    ]
+   }
   ],
   "town.bark.quiet": [
    "Quiet day.",
@@ -1637,6 +2303,12 @@
      "speaker.role == role.merchant"
     ],
     "w": 3
+   },
+   {
+    "t": "Nothing much doing.",
+    "tags": [
+     "calm"
+    ]
    }
   ],
   "menu.town": [

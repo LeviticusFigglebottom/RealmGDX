@@ -285,7 +285,7 @@ func _declare(gate: String, strongest := false) -> Dictionary:
 		wars.sort_custom(func(a: String, b: String) -> bool: return int(men.get(a, 0)) > int(men.get(b, 0)))
 	var row: Dictionary = rows.filter(func(o: Dictionary) -> bool: return String(o.id) == String(wars[0]).trim_prefix("decree_"))[0]
 	var hint := String(row.get("hint", ""))
-	_ok(gate, "PRICE: the war row names its price in numbers before the click", hint.contains("coin now") and hint.contains("a week") and hint.contains("calls out about"), hint)
+	_ok(gate, "PRICE: the war row names its price in numbers before the click", hint.contains("from the treasury now") and hint.contains("a week") and hint.contains("calls out about"), hint)
 	var t0 := _treasury()
 	await _click(String(wars[0]))
 	var pol := _pol()

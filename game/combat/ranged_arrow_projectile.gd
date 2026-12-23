@@ -61,6 +61,7 @@ var gravity: float = GRAVITY
 var air_drag: float = 0.0
 var base_damage: float = 22.0
 var armor_pierce: float = 0.10
+var headshot_mult: float = 1.5         # cloud SK: a head shot's bonus (the shooter's ranged.headshot_mult raises it)
 var shooter_id: int = 0
 var collision_mask: int = DEFAULT_COLLISION_MASK
 var exclude_rids: Array[RID] = []
@@ -291,7 +292,7 @@ func lodge_at(
 	var impact_speed := velocity.length()
 	var eff_mat := impact_material if not impact_material.is_empty() else _resolve_impact_material(collider)
 	var eff_headshot := is_headshot or _detect_headshot(collider)
-	var eff_damage := base_damage * (1.5 if eff_headshot else 1.0)
+	var eff_damage := base_damage * (headshot_mult if eff_headshot else 1.0)
 
 	# Embed tip slightly into impacted surface along flight direction while keeping tangent angle
 	var embed_depth := 0.09 if variant != "spell_bolt" else 0.0

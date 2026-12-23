@@ -722,21 +722,24 @@ func _key_label(slot: int, action_id: String, fallback: String) -> String:
 		var disp := _input_binder.get_binding_display(slot, action_id)
 		if disp != "" and disp != "Unbound":
 			return disp
-	return fallback
+	# No binder: the key or pad button the InputMap has now for the slot's device (InputPrompt), never a fixed letter.
+	return InputPrompt.key_for(StringName(action_id), slot) if fallback == "" else fallback
 
 
 func _resolve_key_tokens(slot: int, tmpl: String) -> String:
 	var out := tmpl
 	var map := {
-		"{move}": "WASD",
-		"{interact}": _key_label(slot, "interact", "E"),
-		"{open_journal}": _key_label(slot, "open_journal", "J"),
-		"{open_inventory}": _key_label(slot, "open_inventory", "I"),
-		"{open_map}": _key_label(slot, "open_map", "M"),
-		"{open_chronicle}": _key_label(slot, "open_chronicle", "L"),
-		"{craft}": "C",
-		"{rest_wait}": _key_label(slot, "rest_wait", "N"),
-		"{crouch}": _key_label(slot, "crouch", "C"),
+		"{move}": InputPrompt.key_for(&"move_forward", slot) if InputDeviceMode.is_pad(slot) else "".join(PackedStringArray([
+			InputPrompt.key_for(&"move_forward", slot), InputPrompt.key_for(&"move_left", slot),
+			InputPrompt.key_for(&"move_back", slot), InputPrompt.key_for(&"move_right", slot)])),
+		"{interact}": _key_label(slot, "interact", ""),
+		"{open_journal}": _key_label(slot, "open_journal", ""),
+		"{open_inventory}": _key_label(slot, "open_inventory", ""),
+		"{open_map}": _key_label(slot, "open_map", ""),
+		"{open_chronicle}": _key_label(slot, "open_chronicle", ""),
+		"{craft}": _key_label(slot, "open_crafting", ""),
+		"{rest_wait}": _key_label(slot, "rest_wait", ""),
+		"{crouch}": _key_label(slot, "crouch", ""),
 	}
 	for tok: String in map.keys():
 		if out.contains(tok):

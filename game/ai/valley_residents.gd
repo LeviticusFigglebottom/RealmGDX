@@ -115,6 +115,9 @@ var visuals := true
 var culture: StringName = &"hearthfolk"
 ## Set by the director when a combat encounter stands Ser Aldric on his post: the resident is then not drawn there.
 var duelist_proxy := false
+## Walking pace factor: people out in a besieged town hurry (lane N item 26; the town's reasons, read with the plan).
+var hurry := 1.0
+const SIEGE_HURRY := 1.6
 
 var agents: Array[Agent] = []
 var by_key: Dictionary = {}
@@ -566,6 +569,7 @@ func tick(dt: float, players: Array = []) -> void:
 		_plan_t = 0.0
 		_last_minute = minute
 		var market := clock.is_market_day()
+		hurry = SIEGE_HURRY if "siege" in table.current_town_reasons() else 1.0
 		for a: Agent in agents:
 			var plan := table.at_person(a.person, minute, market)
 			if String(plan.get("zone", "")) != a.zone or String(plan.get("activity", "")) != a.activity:
@@ -652,7 +656,8 @@ func _pose_rate(a: Agent, eyes: Array) -> void:
 	a.pose_every = 1 if a.pose_wait <= 0.0 else (2 if d <= POSE_THIRD_M else 3)
 
 
-const LEGS_BEYOND_S := 0.08         # a walker posed this seldom (past 60 m) has no legs of their own between poses
+const FAR_POSE_S := 0.08           # a walker past 60 m is posed this often
+const LEGS_BEYOND_S := 0.09         # somebody posed more seldom than this has no legs of their own between poses (nobody who walks)
 
 
 ## Seconds between two poses of somebody `dist` metres off (0: every frame). A walker's legs are seen to stutter
@@ -663,7 +668,7 @@ static func pose_step(dist: float, walking: bool) -> float:
 	if dist <= POSE_THIRD_M:
 		return 0.047
 	if walking:
-		return 0.064 if dist <= 60.0 else LEGS_BEYOND_S
+		return 0.064 if dist <= 60.0 else FAR_POSE_S
 	return 0.064 if dist <= 45.0 else 0.097
 
 
@@ -768,6 +773,7 @@ func _live(a: Agent, dt: float) -> void:
 		var spd := float(WALK_SPEED.get(a.age, 1.44))
 		if a.act.has("speed_mps") and a.final_phase == PH_AT and (a.row.is_empty() or not a.cycle_main):
 			spd = float(a.act["speed_mps"])
+		spd *= hurry
 		if a.walk.pos.distance_to(a.base) > 0.02:       # another hand moved them: on from here
 			a.walk.start(a.path.slice(a.path_i), a.base)
 			a.path = a.path.slice(a.path_i)
@@ -1056,7 +1062,9 @@ func _pose_agent(a: Agent, dt: float, pts: Array, night: bool) -> void:
 		kind = &""
 		if a.held_r == &"spear":
 			kind = &"patrol"
-		elif a.held_r in [&"sack", &"tankard"]:
+		elif a.held_r == &"sack":
+			kind = &"sack"
+		elif a.held_r == &"tankard":
 			kind = &"carry"
 		elif a.act.has("rows") and not a.cycle_main:
 			kind = &"hoe"

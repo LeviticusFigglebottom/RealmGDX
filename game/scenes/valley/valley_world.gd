@@ -64,6 +64,7 @@ var session: ValleySession
 var biome_id: StringName = &"temperate_meadow"
 var culture_id: StringName = &"hearthfolk"
 var settlement_id: int = 0
+var place_clearings: Array = []        # lane N review: [{id, pos, road}] the wild places' clearings (ValleySight)
 var settlement_name: String = "Belorgard"
 var build_visuals_enabled := true
 var enable_streamer := true
@@ -334,6 +335,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		if region != null:
 			overworld.ring_design = region.design
 			overworld.ring_holes.append(region.design.extent())
+		place_clearings = ValleySight.clear_for_places(overworld, landscape, session)   # lane N review: wild places in a clearing, seen from the road
 		var ow_stats := overworld.build(landscape, landscape.voxel_field, {"seed": world_seed_val, "visuals": build_visuals_enabled})
 		mill_wheel = overworld.mill_wheel
 		if region != null:

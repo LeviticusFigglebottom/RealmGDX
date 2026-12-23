@@ -35,6 +35,9 @@
 #                                       planners and UI must not rise above tools/theme_lint/baseline.json;
 #                                       `branches` (B5 hard gate): no theme branch and no non-default theme
 #                                       named in any scope, gated or report-only
+#  (21b) voice_lint self test + check  docs/cloud/x/VOICE.md section 7 (V01-V07: all caps, raw ids, lab units, old
+#                                       money words, twin/misspelt names, (s) plurals and [E] keys, one-line pools)
+#                                       in walked-world text must not rise above tools/voice_lint/baseline.json
 #  (21) datalint tests + data check     cross-area rules over data/ (S003/S004 keys come from data/packs/registries.json)
 #  (22) mod_lint tests + example packs  pack resolver twin, hostile fixtures; example_pack and heathland_kit lint clean (--strict)
 #                                       and the Python/GDScript parity fixture is current
@@ -47,6 +50,8 @@
 #                                       docs/cloud/db/LOOT.md)
 #  (25) interior_blueprints tests + check  settlement room blueprints (docs/cloud/s/INTERIORS.md): rules I01-I12,
 #                                       planted faults, and the GDScript parity fixture is current
+#  (26) skill_trees_lint tests + check  cloud SK: six attributes, twenty skills, ten paired tiers; every key bounded and
+#                                       read by its consumer, every skill learned by doing, both themes' words
 # Each pytest suite runs in its own invocation because the tools' tests/conftest.py files clash.
 # Every gate runs even if an earlier one failed; the script exits 1 if any gate failed.
 #
@@ -291,6 +296,8 @@ gate "dungeon_loot tests (planted faults L01-L09)"                pytest_suite t
 gate "dungeon_loot lint (no showers of junk; docs/cloud/db/LOOT.md)" $PY -I -B tools/dungeon_loot/loot_lint.py --root "$ROOT" --report "$OUT/dungeon_loot.md"
 gate "interior_blueprints tests (planted faults I01-I12)"          pytest_suite tools/interior_blueprints/tests
 gate "interior_blueprints --check (rules I01-I12, parity fixture)" $PY -I -B tools/interior_blueprints/interior_lint.py --check --json "$OUT/interior_blueprints.json"
+gate "skill_trees_lint tests (planted faults)"                    pytest_suite tools/skill_trees/tests
+gate "skill_trees_lint (cloud SK: every perk wired, bounded, a real choice)" $PY -I -B tools/skill_trees/skill_trees_lint.py
 gate "ai_schedules tests"                                         pytest_suite tools/ai_schedules/tests
 gate "ai_schedules check"                                         $PY -I -B tools/ai_schedules/schedules.py check
 gate "ai_combat tests"                                            pytest_suite tools/ai_combat/tests
@@ -302,6 +309,7 @@ gate "ai_props check"                                             $PY -I -B tool
 gate "ai_props export --check"                                    $PY -I -B tools/ai_props/ai_props.py export --check
 gate "mouse_capture_lint check"                                   $PY -I -B tools/input_lint/mouse_capture_lint.py check
 gate "shortcut_clash_lint check"                                  $PY -I -B tools/input_lint/shortcut_clash_lint.py check
+gate "key_text_lint check (no key name in a player sentence: [@action])" $PY -I -B tools/input_lint/key_text_lint.py check
 gate "camera_framing tests"                                       pytest_suite tools/camera_framing/tests
 gate "camera_framing check"                                       $PY -I -B tools/camera_framing/framing.py check
 gate "determinism_lint tests"                                     pytest_suite tools/determinism_lint/tests
@@ -313,6 +321,8 @@ gate "ai_budget report --check"                                   $PY -I -B tool
 gate "theme_lint tests"                                           pytest_suite tools/theme_lint/tests
 gate "theme_lint check (no new hardcoded theme nouns/palettes)"   $PY -I -B tools/theme_lint/theme_lint.py check
 gate "theme_lint branches (B5: no theme branch, no theme named)" $PY -I -B tools/theme_lint/theme_lint.py branches
+gate "voice_lint self test (a planted fault per rule V01-V07)"    $PY -I -B tools/voice_lint/test_voice_lint.py
+gate "voice_lint check (VOICE.md 7: no new findings per file)"    $PY -I -B tools/voice_lint/voice_lint.py check
 gate "datalint tests"                                             pytest_suite tools/datalint/tests
 gate "datalint data (baseline)"                                   $PY -I -B tools/datalint/datalint.py data --contract docs/SIM_CONTRACT.md --schema data/config/schema.json --baseline tools/datalint/baseline.json --no-info --json "$OUT/datalint.json"
 gate "mod_lint tests"                                             pytest_suite tools/mod_lint/tests

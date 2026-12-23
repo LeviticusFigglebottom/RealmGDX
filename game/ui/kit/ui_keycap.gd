@@ -22,7 +22,8 @@ const KEYCAP_WORDS := {
 }
 ## Gamepad button and axis names (Xbox layout; Godot's JoyButton / JoyAxis indices).
 const PAD_BUTTONS := {0: "A", 1: "B", 2: "X", 3: "Y", 4: "Back", 6: "Start", 7: "L-Stick", 8: "R-Stick", 9: "LB",
-	10: "RB", 11: "D-Pad ↑", 12: "D-Pad ↓", 13: "D-Pad ←", 14: "D-Pad →", 5: "Guide", 15: "Share"}
+	10: "RB", 11: "D-Pad ↑", 12: "D-Pad ↓", 13: "D-Pad ←", 14: "D-Pad →", 5: "Guide", 15: "Share", 16: "P1", 17: "P2",
+	18: "P3", 19: "P4", 20: "Touchpad"}
 const PAD_AXES := {4: "LT", 5: "RT", 0: "L-Stick", 1: "L-Stick", 2: "R-Stick", 3: "R-Stick"}
 
 var key: String = ""
@@ -121,11 +122,21 @@ func _draw_mouse() -> void:
 
 ## The cap texts for an action as bound now: keyboard/mouse caps, or the gamepad's when `pad` is true.
 ## Empty when the action is missing or unbound for that device.
+## On a pad, a layered binding (PadLayers: a chord, or the tap of a layer modifier) is named from the binder's table
+## ("LB + X", "LB"), and a plain button a held layer took away for the moment keeps its name.
 static func action_caps(action: StringName, pad: bool = false, max_caps: int = 1) -> PackedStringArray:
 	var out := PackedStringArray()
 	if not InputMap.has_action(action):
 		return out
-	for ev: InputEvent in InputMap.action_get_events(action):
+	if pad and PadLayers.is_layered(action):
+		var lt := pad_token_text(PadLayers.pad_token(action))
+		if lt != "":
+			out.append(lt)
+		return out
+	var evs: Array = InputMap.action_get_events(action)
+	if pad:
+		evs.append_array(PadLayers.displaced_events(action))
+	for ev: InputEvent in evs:
 		var t := event_text(ev, pad)
 		if t != "" and not out.has(t):
 			out.append(t)
@@ -157,6 +168,26 @@ static func event_text(ev: InputEvent, pad: bool = false) -> String:
 	return ""
 
 
+## The cap text of a pad token from data/input/actions.json: "A", "RT", or a chord "LB + X" (a stick direction in a
+## chord is named with its arrow: "RB + R-Stick ↑").
+static func pad_token_text(token: String) -> String:
+	var t := token.strip_edges()
+	if t == "":
+		return ""
+	var parts := InputBinder.pad_chord_parts(t)
+	if not parts.is_empty():
+		var m := pad_token_text(parts[0])
+		var b := pad_token_text(parts[1])
+		var bev := InputBinder.gamepad_token_to_event(parts[1])
+		if bev is InputEventJoypadMotion and int((bev as InputEventJoypadMotion).axis) <= 3:
+			var mv := bev as InputEventJoypadMotion
+			var arrow := ("←" if mv.axis_value < 0.0 else "→") if int(mv.axis) in [0, 2] else ("↑" if mv.axis_value < 0.0 else "↓")
+			b = "%s %s" % [b, arrow]
+		return "%s + %s" % [m, b] if m != "" and b != "" else ""
+	var ev := InputBinder.gamepad_token_to_event(t)
+	return event_text(ev, true) if ev != null else ""
+
+
 ## Prompt markers older code writes as a key ("[E] Mount", "Close [Esc]") mean an action, not a key. The HUD reads
 ## the action's bound key in their place, so a remap shows at once.
 const LEGACY_MARKERS := {"E": &"interact", "Esc": &"menu_back", "Escape": &"menu_back"}
@@ -166,7 +197,8 @@ const MOUSE_WORDS := {"@mouse_left": "Left Click", "@mouse_right": "Right Click"
 
 
 ## The cap text for a prompt marker: "@interact" or a legacy key marker ("E") gives the action's bound key or pad
-## button; anything else is returned as given.
+## button, "" when the player has bound none (the HUD then draws no cap; it wrote "@interact" on one);
+## anything else is returned as given.
 static func marker_cap(marker: String, pad: bool = false) -> String:
 	var m := marker.strip_edges()
 	var action := StringName()
@@ -179,7 +211,7 @@ static func marker_cap(marker: String, pad: bool = false) -> String:
 	var caps := action_caps(action, pad)
 	if caps.is_empty() and pad:
 		caps = action_caps(action, false)
-	return caps[0] if not caps.is_empty() else m
+	return caps[0] if not caps.is_empty() else ""
 
 
 ## The bound key of an action as plain words for text that draws no cap ("E", "Caps Lock", "Left Click", "X" on a
@@ -194,11 +226,19 @@ static func action_text(action: StringName, pad: bool = false) -> String:
 
 
 ## "[E] words" for an action as the player has it bound: a prompt line for plain-text labels.
-static func prompt_line(action: StringName, words: String) -> String:
-	var k := action_text(action, pad_connected())
+static func prompt_line(action: StringName, words: String, slot: int = 0) -> String:
+	var k := action_text(action, pad_connected(slot))
 	return ("[%s] %s" % [k, words]) if k != "" else words
 
 
-## True when a gamepad is connected (the help and prompts then name pad buttons).
-static func pad_connected() -> bool:
-	return not Input.get_connected_joypads().is_empty()
+## True when the local player is using a pad now (InputDeviceMode: the last event, else a connected pad); the help
+## and prompts then name pad buttons.
+static func pad_connected(slot: int = 0) -> bool:
+	return InputDeviceMode.is_pad(slot)
+
+
+## Changes whenever a prompt's key name may change: the player switched device (InputDeviceMode.revision) or the
+## binder applied new bindings (PadLayers.revision). A label that names keys redraws when this differs from the
+## stamp it drew with, so pad <-> keys flips at once.
+static func glyph_stamp() -> int:
+	return InputDeviceMode.revision * 65536 + PadLayers.revision

@@ -4,9 +4,14 @@ extends RefCounted
 ## adapter, `valley_land`, in the ECON chunk (mixed scope, like the livelihoods it sits beside). Typed canonical JSON,
 ## whole numbers only (no var_to_bytes), so Continue gives back the same bytes.
 ##   shared (section 255): {schema_version, day, stock {fishing, quarry, hunt}, glut {good: bp}, base_bp {good: bp}}
-##   per slot:             {schema_version, tools {rod, pick, bow}, rent_until, hens, goats, fed_day, eggs, milk,
-##                          caught, dug, hunted, harvested, sold {good: qty}}
-## The strip's crop, the creel and its freshness are FarmingFishingSim's, saved with the livelihoods (ECON).
+##   per slot:             {schema_version, rent_until, hens, goats, fed_day, eggs, milk, caught, dug, hunted,
+##                          harvested, sold {good: qty}}
+## Cloud W, one inventory: the tools (rod, pick, bow) are things in the ItemLedger and the creel is its Meat & Fish
+## stacks with a fresh_tick, saved with the ledger (LDGR). A save from before carries `tools {rod, pick, bow}` here
+## and the fish in FarmingFishingSim's `fish_creel`; ValleyLand moves them into the ledger once, on load (`tools`
+## is written again only while a tool is still waiting for a ledger to hold it). The strip's lease (`rent_until`) is
+## a right, not a thing carried, and stays here. The strip's crop is FarmingFishingSim's, saved with the
+## livelihoods (ECON).
 ## The live capture is ValleyLand.capture_slot / capture_shared (set while the valley runs); a load stages what it
 ## read until the valley's world is ready (ValleyLand.build, from ValleyEconomyBinding.after_world_ready).
 
@@ -111,7 +116,8 @@ static func make_slot(rec: Dictionary) -> Dictionary:
 	for t: String in TOOLS:
 		if bool((rec.get("tools", {}) as Dictionary).get(t, false)):
 			tools[t] = 1
-	out["tools"] = tools
+	if not tools.is_empty():
+		out["tools"] = tools    # only an old save's tools not yet in the ledger
 	out["sold"] = _int_map(rec.get("sold", {}))
 	return out
 
@@ -124,7 +130,8 @@ static func read_slot(d: Dictionary) -> Dictionary:
 	for t: String in TOOLS:
 		if int((d.get("tools", {}) as Dictionary).get(t, 0)) != 0:
 			tools[t] = true
-	out["tools"] = tools
+	if not tools.is_empty():
+		out["tools"] = tools    # an old save's tools: ValleyLand._migrate_old_tools makes them things in the pack
 	out["sold"] = _int_map(d.get("sold", {}))
 	return out
 

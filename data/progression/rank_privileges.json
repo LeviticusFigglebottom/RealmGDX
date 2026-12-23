@@ -96,7 +96,7 @@
   "words": {
     "refused": "Refused: needs rank {rank} in {realm} (you are {have}).",
     "refused_standing": "Refused: a {rank} of {realm} must hold standing {need} (you have {have}).",
-    "refused_cooldown": "Not yet: again in {days} day(s).",
+    "refused_cooldown": "Not yet: again in {days|day}.",
     "no_realm": "No realm holds this place.",
     "rank_line": "{realm}: {rank} · standing {standing} · trust {trust}",
     "next_line": "Next: {rank} at standing {standing}, trust {trust}, {deeds} good deeds",

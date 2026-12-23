@@ -100,6 +100,17 @@ func _wizard_journey(launcher: RealmLauncher, preset: String, seed_val: int, ros
 
 # ------------------------------------------------------------------ the player's means
 
+## Esc until no card or panel is open (Esc is bound to ui_cancel, menu_back and dialogue_close).
+func _esc_out(v: LivingValley) -> void:
+	for _i in 6:
+		if not v._is_any_modal_open():
+			return
+		for act: StringName in [&"dialogue_close", &"ui_cancel"]:
+			await _press_action(act)
+			if not v._is_any_modal_open():
+				return
+
+
 func _press_action(action: StringName) -> void:
 	var ev := InputEventAction.new()
 	ev.action = action
@@ -331,18 +342,18 @@ func _run() -> void:
 	var cur_trip := trip
 	while legs < 10:
 		var enc := String(cur_trip.get("encounter", "none"))
-		# Cloud Z: the wild director (lane Y) chooses who is met; the road stages its scene for that kind
-		# (director_stage, e.g. refugees -> pilgrim_news). A kind with no scene gives the News on Arrival card instead.
-		var staged := String(cur_trip.get("stage", ""))
-		if enc != "none" and staged != "":
-			enc = staged
+		# Cloud Z: the wild director (cloud Y) chooses who is met; W stages its road scene for the director's kind through
+		# director_stage (data/travel/road_travel_live.json). A kind W does not stage (a duel, a beast) is the News
+		# card's line only, so the road is met in the walked world when the director's kind maps onto a W scene.
+		var want := String(ValleyRoadTravel.cfg("director_stage").get(enc, enc))
+		if enc != "none" and want in ValleyRoadTravel.ENCOUNTER_KINDS:
 			var party := rt.party_of(slot)
 			var kind := String(party.get("kind", ""))
 			var card_ids := _card_ids(v)
 			var pos_ok := not party.is_empty() and Vector2((party["pos"] as Vector3).x - v.player_actor.global_position.x, (party["pos"] as Vector3).z - v.player_actor.global_position.z).length() < 16.0
 			var fighters_ok := kind != "road_bandits" or (party["fighters"] as Array).size() >= 1
-			_gate("T4", kind == enc and pos_ok and fighters_ok and not card_ids.is_empty(),
-				"the road is met in the walked world: %s stands on the road with its card" % enc, "%s %s" % [str(card_ids), str(party)])
+			_gate("T4", kind == want and String(cur_trip.get("stage", "")) == want and pos_ok and fighters_ok and not card_ids.is_empty(),
+				"the road is met in the walked world: the director's %s stands on the road as %s with its card" % [enc, want], "%s %s" % [str(card_ids), str(party)])
 			# The card closed and opened again with the interact key at the party.
 			rt.close_card()
 			await _frames(2)
@@ -366,6 +377,8 @@ func _run() -> void:
 		var t := _card_text(v)
 		if t.contains("News on arrival") and t.contains(s.settlement_name(s.active_settlement_id)):
 			news_seen = true
+			# AUDIT_2 #9: "It is y  5 m07." on the card: the date is said in words.
+			_gate("T3", t.contains("Year") and RegEx.create_from_string("(?i)\\by ?\\s*\\d+ m\\d").search(t) == null, "the card's date is in words", t.left(160))
 		rt.close_card()
 		await _frames(2)
 		if road_resolved:
@@ -383,6 +396,9 @@ func _run() -> void:
 		await _trip_via_waystone(v, tgt)
 		rt.close_card()
 		await _frames(2)
+	# A player leaves whatever card is still open with Esc before walking to the counting house (cloud W 12:45 UTC: an
+	# open waystone card took the interact key here).
+	await _esc_out(v)
 	var branch_a := s.active_settlement_id
 	_set_purse(v, 600)
 	var tp := rt.ensure_places()
@@ -411,8 +427,28 @@ func _run() -> void:
 		_gate("T5", s.purse.coin(slot) == p1 + 200 and (st.get("loans", []) as Array).size() == 1, "a loan of 200 cp is taken", "%d -> %d" % [p1, s.purse.coin(slot)])
 		rt.close_card()
 		await _frames(2)
-		# The letter is cashed at the other branch, after the road.
+		# The letter is cashed at the other branch, after the road. Not every place keeps a branch (a town, city or
+		# castle does: M8's world, has_counting_house; the clerk's table stands in every market and says where the
+		# nearest branch is). The merged world's tiers can move (cloud Z), so the player picks a road to a place with
+		# a branch other than the issuer's, as the table's card names them (read here from the same M8 world).
 		var other_idx := home_idx if s.active_settlement_id != home_sid else town_idx
+		var m8w: Variant = s.hub_m8.world if s.hub_m8 != null else null
+		var branch_names: Array[String] = []
+		for d: Dictionary in rt.destinations(slot):
+			var dsid := int(d["settlement_id"])
+			var has_b: bool = m8w != null and m8w.settlements.has(dsid) and bool((m8w.settlements[dsid] as Dictionary).get("has_counting_house", false))
+			if has_b:
+				branch_names.append(String(d["name"]))
+			if m8w != null and m8w.settlements.has(dsid):
+				print("      %s: %s (tier %s, population %s)" % [String(d["name"]), String((m8w.settlements[dsid] as Dictionary).get("archetype", "")),
+					str((m8w.settlements[dsid] as Dictionary).get("tier", "")), str((m8w.settlements[dsid] as Dictionary).get("population", ""))])
+		print("    places with a branch on the roads from %s: %s" % [s.settlement_name(s.active_settlement_id), str(branch_names)])
+		var oth_sid := int((s.valley_map.hamlets[other_idx] as Dictionary)["settlement_id"])
+		if m8w == null or not m8w.settlements.has(oth_sid) or not bool((m8w.settlements[oth_sid] as Dictionary).get("has_counting_house", false)):
+			for d: Dictionary in rt.destinations(slot):
+				if String(d["name"]) in branch_names:
+					other_idx = int(d["idx"])
+					break
 		await _trip_via_waystone(v, other_idx)
 		if not rt.party_of(slot).is_empty():
 			rt.road_act(slot, "flee" if String(rt.party_of(slot)["kind"]) == "road_bandits" else _resolve_choice(String(rt.party_of(slot)["kind"]), ["pay", "flee", "escort", "ride", "refuse", "listen", "help"]))
@@ -425,10 +461,11 @@ func _run() -> void:
 			await _press_action(&"interact")
 			var lid := int((letters[0] as Dictionary)["id"])
 			var p2 := s.purse.coin(slot)
+			var redeem_ids := _card_ids(v)
 			var clicked := _click(v, "bank_redeem_%d" % lid)
 			await _frames(3)
 			_gate("T5", clicked and s.purse.coin(slot) == p2 + int((letters[0] as Dictionary)["net_payout"]) and (rt.bank_state(slot).get("letters", []) as Array).is_empty(),
-				"the letter is cashed at %s's branch (net of the fee)" % s.settlement_name(s.active_settlement_id), "%d -> %d" % [p2, s.purse.coin(slot)])
+				"the letter is cashed at %s's branch (net of the fee)" % s.settlement_name(s.active_settlement_id), "%d -> %d; card %s; out %s" % [p2, s.purse.coin(slot), str(redeem_ids), str(rt.last_outcome).left(300)])
 			rt.close_card()
 			await _frames(2)
 		# The loan's day passes unpaid: nights at the inn (the tavern door, the interact key).

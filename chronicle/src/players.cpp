@@ -759,6 +759,30 @@ DirectiveReject directive_check(const World& w, EntityId issuer, EntityId fid, u
     return DR_OK;
 }
 
+// The host a decree calls up at once (a war decree by war_levy_estimate, a muster at politics.directive_muster_levy, at
+// most half the treasury's worth of men), 0 when the realm's host is already under arms or too few would answer.
+static i64 directive_host(const World& w, const Faction& f, u8 kind) {
+    if (kind != DIR_MUSTER && kind != DIR_DECLARE_WAR) return 0;
+    if (kind == DIR_DECLARE_WAR) return war_levy_estimate(w, f.id);    // cloud U: a small crown calls out its townsfolk, as its card says
+    if (f.army && id_index(f.army) < w.parties.size() && (w.party(f.army).flags & PTF_ALIVE)) return 0;
+    fx levy = fx_add(F(6, 10), fx_mul(F(4, 10), f.cohesion));
+    levy = fx_mul(levy, w.P.dir_muster_levy);
+    const i64 troops = fxl_floor(fxl_mul(fxl_from_int(w.realm_population(f.id) * 25 / 1000), levy));
+    const i64 host = std::min<i64>(troops, fxl_floor(f.treasury) / 2);
+    return host >= HOST_MIN_TROOPS ? host : 0;
+}
+
+// What a decree takes from the treasury the moment it is enacted: the one price, charged by apply_directive below
+// (the masons; raise_realm_army for a host) and quoted by the binding's directive_check.
+fxl directive_cost(const World& w, EntityId fid, u8 kind, i64* host) {
+    if (host) *host = 0;
+    if (!fid || id_type(fid) != T_FACTION || id_index(fid) >= w.factions.size()) return 0;
+    if (kind == DIR_BUILD_WALL) return w.P.dir_wall_cost;
+    const i64 n = directive_host(w, w.faction(fid), kind);
+    if (host) *host = n;
+    return host_cost((u32)n);
+}
+
 // OP_P_DIRECTIVE (P0, a PlayerCommand): target = faction, a0 = DirectiveKind, a1 = target settlement (build_wall).
 void apply_directive(World& w, const Command& c) {
     if (c.op != OP_P_DIRECTIVE) return;
@@ -803,7 +827,7 @@ void apply_directive(World& w, const Command& c) {
     if (alive_person(w, c.issuer)) w.learn(w.person(c.issuer), w.event(ev), 0, 200);
     if (kind == DIR_BUILD_WALL) {                                    // the treasury pays and the walls rise at once
         Settlement& s = w.settlement(target);
-        f.treasury -= w.P.dir_wall_cost;
+        f.treasury -= directive_cost(w, fid, kind);
         s.walls = (u8)(s.walls + 1);
     }
     if (kind == DIR_DECLARE_WAR) {                                   // the crown's own war: the decree is its cause
@@ -813,16 +837,8 @@ void apply_directive(World& w, const Command& c) {
     // Muster, and a war the crown declares: the host is called up at once (a war decree at the plain levy, a muster
     // at politics.directive_muster_levy), paid from the treasury (at most half of it), unless one is under arms.
     if (kind == DIR_MUSTER || kind == DIR_DECLARE_WAR) {
-        if (!(f.army && id_index(f.army) < w.parties.size() && (w.party(f.army).flags & PTF_ALIVE))) {
-            const u32 pop = w.realm_population(fid);
-            fx levy = fx_add(F(6, 10), fx_mul(F(4, 10), f.cohesion));
-            if (kind == DIR_MUSTER) levy = fx_mul(levy, w.P.dir_muster_levy);
-            i64 troops = fxl_floor(fxl_mul(fxl_from_int(pop * 25 / 1000), levy));
-            const i64 afford = fxl_floor(f.treasury) / 2;
-            if (troops > afford) troops = afford;
-            if (kind == DIR_DECLARE_WAR) troops = war_levy_estimate(w, fid);   // a small crown calls out its townsfolk, as its card says
-            if (troops > 0) raise_realm_army(w, fid, (u32)troops, ev);
-        }
+        const i64 troops = directive_host(w, f, kind);
+        if (troops > 0) raise_realm_army(w, fid, (u32)troops, ev);
     }
     // Their realm answers in arms (cloud U, AUDIT_2 #1): a decree war's enemy calls up its host at once, as the
     // decree card says, at its plain levy (at least 40 of its townsfolk), paid or not: its treasury may go into debt, and an

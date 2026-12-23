@@ -35,6 +35,8 @@ var green_pos := Vector3.ZERO
 var stray_pos: Dictionary = {}       # stray pet_id -> Vector3 (where it waits until taken home)
 var pet_pos: Dictionary = {}         # "slot:pet_id" -> Vector3 (the local slot's pets in the world)
 var last_prompt := ""
+var last_set: Dictionary = {}    # the last set played from the card: {lines, result} (tests)
+var _set: Dictionary = {}        # the set playing now (start_set): {slot, act, beat, t, played, crowd, lines}
 var last_toast := ""
 var last_remark := ""
 var last_result: Dictionary = {}     # the last card or talk action's outcome (tests and tools read it)
@@ -311,6 +313,7 @@ func _physics_process(dt: float) -> void:
 		return
 	var slot := _slot()
 	_move_pets(slot, dt)
+	_tick_set(dt)
 	_sync_prompt()      # every frame: the prompt never lags the key's decision (a running hound crosses reach fast)
 	if _death_pending >= 0.0:
 		_death_pending += dt
@@ -735,6 +738,8 @@ func talk_choice(talk: ResidentTalk, choice: String) -> Dictionary:
 			bonus = int(round(float(E.pole(tr, &"greedy")) * tw))
 		else:
 			bonus = int(round(float(E.pole(tr, &"kind") + E.pole(tr, &"loyal")) * tw * 0.5))
+		var s_sk := _session()
+		bonus += court_perk_bonus(s_sk.game_session.get_subsystem(SkillBook.SUB_NAME) as SkillBook if s_sk != null and s_sk.game_session != null else null, slot)  # cloud SK
 		var r := submit(slot, &"court_npc", args)
 		last_result = r
 		if not bool(r.get("ok", false)):
@@ -765,6 +770,11 @@ func talk_choice(talk: ResidentTalk, choice: String) -> Dictionary:
 		last_result = {"ok": true, "betrothed": npc}
 		outcome = "betrothed"
 	return _resp(talk, npc, lines, _court_menu(slot, npc), outcome)
+
+
+## Cloud SK: approval a courting walk or gift adds for `slot`'s charm perk (0 without the book or the perk).
+static func court_perk_bonus(bk: SkillBook, slot: int) -> int:
+	return roundi(bk.fx(slot, "charm.court_add")) if bk != null and bk.has_slot(slot) else 0
 
 
 func household_line(slot: int) -> String:
@@ -1038,7 +1048,19 @@ func interact_target(slot: int) -> Dictionary:
 	var t := _own_interact_target(slot)
 	if not t.is_empty() and ValleyKeyGate.yields(host, float(t.get("distance_m", 0.0))):
 		return {}
+	if String(t.get("kind", "")) == "pet" and not ValleyKeyGate.planted_off and _standing_use():
+		return {}
 	return t
+
+
+## A pet at the player's heels gives way to any thing that stands there (the Flagon's door, a stall, the forge): it
+## comes along to every door, and took the key for its own card where the inn should have asked about a room. With a
+## resident the nearer of the two still has the key.
+func _standing_use() -> bool:
+	if host == null or not host.has_method(&"key_use"):
+		return false
+	var u: Dictionary = host.call(&"key_use")
+	return u.has("act") or bool((u.get("pick", {}) as Dictionary).get("fixed", false))
 
 
 func _own_interact_target(slot: int) -> Dictionary:
@@ -1097,11 +1119,23 @@ func prompt_of(slot: int, t: Dictionary) -> String:
 ## hold (behind the player, out of its view) does not take the key from the thing the prompt names. The key acts only
 ## on what the HUD shows: if our prompt is up but names something else now (it moved since), the press only brings the
 ## prompt up to date; if the HUD shows another system's prompt, the key is left to it.
+## Tests only (test_n_audit2_e2e BARREL_E, the planted fault): the press asks the gate again, as before QA audit 2.
+var planted_gate_at_press := false
+
+
 func try_interact(slot: int) -> bool:
 	var t := key_target(slot)
 	var want := prompt_of(slot, t)
 	var shown := shown_prompt()
 	var ours := _prompt_owned and shown != "" and shown == last_prompt
+	if ours and want != shown and not planted_gate_at_press:
+		# Lane N (QA audit 2, PLAY_2 R3.4): the HUD named our thing on the frame the player read it, and the valley's
+		# pick crept nearer before the key went down (a resident walking by, a turn of the view): the gate yielded and
+		# E did nothing under the barrel's words. What the player read acts, while it is still in our own reach.
+		var own := _own_interact_target(slot)
+		if not own.is_empty() and prompt_of(slot, own) == shown:
+			t = own
+			want = shown
 	_sync_prompt()
 	if t.is_empty() or want != shown:
 		return ours
@@ -1213,7 +1247,7 @@ func _present(notice: Dictionary) -> void:
 		"wedding":
 			title = word("wedding_title")
 			body = word("wedding_body") % String(betrothed(slot).get("name", ""))
-	_card.present({"title": title, "subtitle": sub, "body": body, "facts": [{"k": "Purse", "v": "%d copper" % coin(slot)}],
+	_card.present({"title": title, "subtitle": sub, "body": body, "facts": [{"k": "Purse", "v": VoiceWords.money(coin(slot))}],
 		"notice": notice, "choices": card_choices(slot), "show_hints": true, "realm_material": "forge_iron"})
 
 
@@ -1230,8 +1264,13 @@ func card_choose(choice_id: String) -> void:
 		var r := play_dice(slot, choice_id.trim_prefix("call:"))
 		line = String(r.get("line", ""))
 	elif choice_id.begins_with("act:"):
-		var r2 := perform(slot, choice_id.trim_prefix("act:"))
-		line = String(r2.get("line", ""))
+		var started := start_set(slot, choice_id.trim_prefix("act:"))
+		if bool(started.get("ok", false)):
+			return
+		line = String(started.get("line", ""))
+	elif choice_id == "set:skip":
+		finish_set()
+		return
 	elif choice_id == "adopt":
 		adopt(slot, _card_ref)
 		_card.dismiss()
@@ -1252,6 +1291,8 @@ func card_choose(choice_id: String) -> void:
 
 
 func _on_card_dismissed() -> void:
+	if set_playing():
+		finish_set(false)     # Esc during the set: the rest of the hour passes at once, the hat still goes round
 	if host != null and host.has_method(&"sync_modal_input_state"):
 		host.call(&"sync_modal_input_state", true)
 
@@ -1383,7 +1424,7 @@ func skill_of(slot: int) -> int:
 
 ## A set on the barrel: it takes `stage.minutes` of the valley's time (the living clock, as ValleyLand's work does)
 ## and `stage.stamina` of the hero's, and pays once a night, bounded by tip_cap.
-func perform(slot: int, act: String) -> Dictionary:
+func perform(slot: int, act: String, played_min: int = 0) -> Dictionary:
 	if not bool(perform_allowed(slot)["ok"]):
 		_toast(word("stage_done"))
 		return {"ok": false, "error": "done_today", "line": word("stage_done")}
@@ -1400,7 +1441,7 @@ func perform(slot: int, act: String) -> Dictionary:
 	var tonight := night_of(now_minutes())
 	var s := _session()
 	if s != null and s.chronicle != null and host != null:
-		ValleyLand.of(host).pass_time(int(sg.get("minutes", 60)))   # the set is played out before the hat goes round
+		ValleyLand.of(host).pass_time(int(sg.get("minutes", 60)) - played_min)   # the set is played out before the hat goes round
 	var r := submit(slot, &"perform_act", {"act_kind": act, "venue_kind": "tavern", "skill_level": skill_of(slot), "crowd_size": crowd,
 		"tip_cap_cp": cap})
 	last_result = r
@@ -1422,6 +1463,99 @@ func perform(slot: int, act: String) -> Dictionary:
 		_goodwill(slot, stage_pos)
 		_notice(slot, "event.Performance", word("notice_perform") % String(state(slot).get("full_name", "")))
 	return {"ok": true, "performance": perf, "crowd": crowd, "line": line, "band": band}
+
+
+## Lane N (QA audit 2: "the barrel's hour passes in one click"): from the card a set plays out. Its hour passes in
+## `stage.set_beats` steps `stage.beat_s` real seconds apart, each with a line of the set and the crowd on the card;
+## then the hat goes round (perform, with the minutes already played). "Pass the hat now" or Esc plays the rest at
+## once. Bounded: a few real seconds, one set a night, the card stays up (the player cannot walk off mid-set).
+## {"ok": true} when the set began; else perform's refusal ({"ok": false, "line"}).
+func start_set(slot: int, act: String) -> Dictionary:
+	if set_playing():
+		return {"ok": false, "error": "playing", "line": ""}
+	if not bool(perform_allowed(slot)["ok"]):
+		_toast(word("stage_done"))
+		return {"ok": false, "error": "done_today", "line": word("stage_done")}
+	var a := _actor(slot)
+	if a != null and a.vitals != null and (a.vitals.stamina < float(sec("stage").get("stamina", 15)) or a.vitals.winded > 0.0):
+		_toast(word("stage_tired"))
+		return {"ok": false, "error": "tired", "line": word("stage_tired")}
+	_set = {"slot": slot, "act": act, "beat": 0, "t": 0.0, "played": 0, "crowd": crowd_size(slot), "lines": []}
+	_set_beat()
+	return {"ok": true}
+
+
+func set_playing() -> bool:
+	return not _set.is_empty()
+
+
+## The lines of the set so far (tests and the card).
+func set_lines() -> Array:
+	return (_set.get("lines", []) as Array).duplicate()
+
+
+func _set_minutes() -> int:
+	return int(sec("stage").get("minutes", 60))
+
+
+func _set_beats() -> int:
+	return maxi(1, int(sec("stage").get("set_beats", 4)))
+
+
+## One step of the set: its share of the hour passes and its line is said (the first names the crowd).
+func _set_beat() -> void:
+	var beats := _set_beats()
+	var i := int(_set["beat"])
+	var want := _set_minutes() * (i + 1) / beats
+	var step := want - int(_set["played"])
+	if step > 0 and host != null and _session() != null and _session().chronicle != null:
+		ValleyLand.of(host).pass_time(step)
+	_set["played"] = want
+	var lines: Array = ((sec("stage").get("set_lines", {}) as Dictionary).get(String(_set["act"]), []) as Array)
+	if i < lines.size():
+		var text := String(lines[i])
+		if text.contains("%d"):
+			text = text % int(_set["crowd"])
+		(_set["lines"] as Array).append(text)
+	_set["beat"] = i + 1
+	_set["t"] = 0.0
+	_present_set()
+
+
+func _present_set() -> void:
+	if _card == null or not is_instance_valid(_card) or _set.is_empty():
+		return
+	var ls: Array = _set["lines"]
+	_card.present({"title": word("set_title"), "subtitle": word("stage_title"), "body": "\n".join(PackedStringArray(ls)),
+		"facts": [{"k": "Crowd", "v": str(int(_set["crowd"]))}, {"k": "Time", "v": word("set_wait") % [int(_set["played"]), _set_minutes()]}],
+		"notice": {}, "choices": [{"id": "set:skip", "text": word("set_skip"), "hint": word("set_skip_hint"), "enabled": true}],
+		"show_hints": true, "realm_material": "forge_iron"})
+
+
+func _tick_set(dt: float) -> void:
+	if _set.is_empty():
+		return
+	_set["t"] = float(_set["t"]) + dt
+	if float(_set["t"]) < float(sec("stage").get("beat_s", 1.5)):
+		return
+	if int(_set["beat"]) < _set_beats():
+		_set_beat()
+	else:
+		finish_set()     # the last line has been on the card a beat: the hat goes round
+
+
+## Ends the set: the rest of the hour passes, the hat goes round (perform), and the card shows what it brought.
+func finish_set(show := true) -> Dictionary:
+	if _set.is_empty():
+		return {}
+	var st := _set
+	_set = {}
+	var r := perform(int(st["slot"]), String(st["act"]), int(st["played"]))
+	last_set = {"lines": st["lines"], "result": r}
+	if show and _card != null and is_instance_valid(_card) and _card.is_open():
+		_card_kind = "stage"
+		_present({"title": "", "text": String(r.get("line", ""))})
+	return r
 
 
 func _goodwill(slot: int, at: Vector3) -> void:

@@ -52,7 +52,7 @@ static func cfg(section: String) -> Dictionary:
 
 static func word(key: String, args: Dictionary = {}) -> String:
 	var w: Variant = (live_cfg().get("words", {}) as Dictionary).get(key, key)
-	return String(w).format(args) if not (w is Array) else ""
+	return VoiceWords.fill(String(w), args) if not (w is Array) else ""
 
 
 static func find(p_host: Node) -> ValleyLordWorks:
@@ -320,11 +320,11 @@ func interact_candidates(pos: Vector3) -> Array:
 			var key := "notice_prompt" if model == "tax_notice" else ("works_prompt_scaffold" if model == "works_scaffold" else "works_prompt_rampart")
 			var line := ValleyCourt.of(host).prompt(model, local_slot()) if model in COURT_MODELS else word(key)
 			out.append({"id": "lord:" + String(near["id"]), "kind": "w_lord", "ref": model,
-				"pos": Vector3((near["use"] as Vector3).x, pos.y, (near["use"] as Vector3).z), "reach": REACH_M, "fixed": true, "prompt": "[E] " + line})
+				"pos": Vector3((near["use"] as Vector3).x, pos.y, (near["use"] as Vector3).z), "reach": REACH_M, "fixed": true, "prompt": "[@interact] " + line})
 	for lpos: Vector3 in levy_positions():
 		if Vector2(lpos.x - pos.x, lpos.z - pos.z).length() <= REACH_M:
 			out.append({"id": "lord:levy", "kind": "w_lord", "ref": "levy", "pos": Vector3(lpos.x, pos.y, lpos.z), "reach": REACH_M,
-				"fixed": false, "prompt": "[E] " + word("levy_prompt")})
+				"fixed": false, "prompt": "[@interact] " + word("levy_prompt")})
 			break
 	return out
 

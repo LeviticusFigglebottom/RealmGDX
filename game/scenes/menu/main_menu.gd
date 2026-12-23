@@ -434,8 +434,13 @@ func _apply_responsive_title_sizing() -> void:
 	_title_column.offset_left = NAV_INSET
 	_title_column.offset_right = NAV_INSET + nav_w
 	_nav_wrap.custom_minimum_size = Vector2(nav_w, 0)
+	# Larger text: the wordmark (a logo, not words to read) and the air between plaques give way, so the five plaques
+	# still stand on a 720-high canvas at text 1.75 (CONTROLS_WORDS.md).
+	var big_text := _effective_text_scale() >= 1.5
+	if _nav_vb != null:
+		_nav_vb.add_theme_constant_override(&"separation", 6 if big_text else 10)
 	if _wordmark_lbl != null:
-		_wordmark_lbl.add_theme_font_size_override(&"font_size", 40 if is_pseudo else 72)
+		_wordmark_lbl.add_theme_font_size_override(&"font_size", 40 if is_pseudo else (60 if big_text else 72))
 	if _title_subtitle_lbl != null:
 		_title_subtitle_lbl.add_theme_font_size_override(&"font_size", _fs(16 if is_pseudo else 19, Metrics.FLOOR_BODY))
 	if _continue_sub_lbl != null:
@@ -569,7 +574,7 @@ func _effective_text_scale() -> float:
 	if prefs_store != null:
 		var ts_v: Variant = prefs_store.get_pref(player_slot, "accessibility.text_size")
 		if (ts_v is float or ts_v is int) and not (ts_v is bool):
-			tscale = clampf(float(ts_v), 0.75, 1.50)
+			tscale = clampf(float(ts_v), 0.75, 1.75)   # the largest text size Settings offers (client_prefs 0.85..1.75)
 	return tscale
 
 func _build_theme_ui_for_pack(pack: Dictionary, tscale: float = -1.0) -> Theme:
@@ -2171,9 +2176,10 @@ func _build_new_game_view() -> void:
 	_wizard_status_lbl = _label("", &"SubtitleLabel")
 	_wizard_status_lbl.name = "WizardStatusLabel"
 	_wizard_status_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_wizard_status_lbl.clip_text = true
-	_wizard_status_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_wizard_status_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # wraps at large text, never cut short with "..."
+	_wizard_status_lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	foot.add_child(_wizard_status_lbl)
+	preload("res://ui/kit/whole_words.gd").keep(_wizard_status_lbl)
 
 	_wizard_advanced_toggle_btn = Button.new()
 	_wizard_advanced_toggle_btn.name = "AdvancedWorldRulesButton"
@@ -2713,7 +2719,7 @@ func _build_origin_page() -> void:
 			var gear_names: Array[String] = []
 			for g in gear:
 				gear_names.append(String(g).replace("_", " "))
-			var carry := "You carry %d coin" % int(bg.get("starting_coin", 0))
+			var carry := "You carry %s" % VoiceWords.money(int(bg.get("starting_coin", 0)) * CreatorJourney.CP_PER_CROWN)
 			if not gear_names.is_empty():
 				carry += ", " + ", ".join(gear_names)
 			cvb.add_child(_label(carry + ".", &"SubtitleLabel", true))
@@ -2871,7 +2877,7 @@ func _build_who_you_are(detail: Control, place_name: String) -> void:
 	var gear: Array[String] = []
 	for g: Variant in bg.get("starting_gear", []):
 		gear.append(String(g).to_lower())
-	vb.add_child(_label("You have %d coin%s." % [int(bg.get("starting_coin", 0)), (", " + ", ".join(gear)) if not gear.is_empty() else ""], &"SubtitleLabel", true))
+	vb.add_child(_label("You have %s%s." % [VoiceWords.money(int(bg.get("starting_coin", 0)) * CreatorJourney.CP_PER_CROWN), (", " + ", ".join(gear)) if not gear.is_empty() else ""], &"SubtitleLabel", true))
 
 
 func _build_takeover_list(detail: Control, sid: int, place_name: String) -> void:
@@ -3095,7 +3101,7 @@ func _rebuild_load_list_ui() -> void:
 	if valid_n > 0:
 		sub = "%d saved journey%s, newest first" % [valid_n, "" if valid_n == 1 else "s"]
 	if bad_n > 0:
-		sub += " · %d file%s could not be read" % [bad_n, "" if bad_n == 1 else "s"]
+		sub += " · %s could not be read" % VoiceWords.count(bad_n, "file")
 	if _load_view != null:
 		(_load_view as UiWindowT).set_title("Load Journey", sub)
 
@@ -3384,7 +3390,7 @@ func _refresh_coop_lobby_hud() -> Dictionary:
 		row.add_child(state)
 
 	if _coop_status_lbl != null and is_instance_valid(_coop_status_lbl):
-		var head := "%d traveller%s here, %d ready." % [here, "" if here == 1 else "s", ready_n]
+		var head := "%s here, %d ready." % [VoiceWords.count(here, "traveller"), ready_n]
 		_coop_status_lbl.text = "%s %s" % [head, "Everyone is in step." if synced else "Catching up with the host."] if coop_dev_details_open \
 			else UiPanelModel.shared_strings().tr_key("title.coop_not_yet")
 	if _coop_lobby_parts != null and is_instance_valid(_coop_lobby_parts):

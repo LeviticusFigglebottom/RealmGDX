@@ -47,8 +47,8 @@
   "doc": "Belorgard (the walked valley, region off): which businesses stand at which of its landmarks; off is metres from the landmark in the world frame. The region's towns take theirs from their buildings' types instead."
  },
  "words": {
-  "prompt_open": "[E] {verb} {name}",
-  "prompt_closed": "[E] {name} (shut: opens at {open})",
+  "prompt_open": "[@interact] {verb} {name}",
+  "prompt_closed": "[@interact] {name} (shut: opens at {open})",
   "title": "{name}",
   "subtitle": "{noun} · {keeper} · {state}",
   "state_open": "open",

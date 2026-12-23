@@ -1,0 +1,22 @@
+{
+  "schema": "realm-theme-skill-trees/1",
+  "theme": "fantasy",
+  "attributes": {
+    "might": {"name": "Might", "doc": "Strength behind a blow: blades, heavy weapons and polearms."},
+    "finesse": {"name": "Finesse", "doc": "Quick hands and a light seat: knives, bows and riding."},
+    "grit": {"name": "Grit", "doc": "What a body can take and keep doing: fists, long roads and the forge."},
+    "wits": {"name": "Wits", "doc": "Seeing what others miss: thieving, scouting, battle sense and building."},
+    "presence": {"name": "Presence", "doc": "How people answer you: talk, command and trade."},
+    "lore": {"name": "Lore", "doc": "What is learned from books and patience: healing, holding land, and the two branches of magic."}
+  },
+  "lines": {
+    "rose": "Your %s improves: level %d.",
+    "tier": "Your %s has reached %d. You can choose how it grows.",
+    "points": "You feel ready to grow: %s.",
+    "at_limit": "Your %s has gone as far as your %s lets it. More focus or a stronger %s would take it further.",
+    "reflect_title": "Thinking Over the Days",
+    "reflect_body": "By the fire you turn the days over. What did they teach you?",
+    "unpick_title": "Unlearning a Habit",
+    "chosen": "You choose %s."
+  }
+}

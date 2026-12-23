@@ -13,11 +13,13 @@
   },
   "doc": "The walked valley's countryside (valley_landscape_builder.gd, 512 m square round Belorgard). Spacing: a POI's min_spacing_km scales to valley metres by km_to_valley_m and never falls under min_spacing_m. Anchors put a place where the valley already has its landmark (no marker prop is built there).",
   "reach_doc": "How far from a place's own point its prompt is offered (metres, flat): a place is an area, not a post. By the place's POI id, else its template, else default. Nests and grounds carry their own reach_m in wild_nests.json.",
-  "reach_m": {"default": 6.0, "templates": {"shrine": 8.0, "camp": 10.0, "battle": 9.0, "wonder": 8.0, "ruin": 7.0, "haunt": 6.0, "grave": 6.0, "spring": 6.0, "entrance": 6.0}, "places": {"standing_stones": 13.0, "waterfall_grotto": 9.0}},
+  "reach_m": {"default": 6.0, "running": 3.0, "templates": {"shrine": 8.0, "camp": 10.0, "battle": 9.0, "wonder": 8.0, "ruin": 7.0, "haunt": 6.0, "grave": 6.0, "spring": 6.0, "entrance": 6.0}, "places": {"standing_stones": 13.0, "waterfall_grotto": 9.0}},
   "vantages_doc": "High places with no place of their own: E there marks every place, nest and ground within reveal_m that the player has not found (map pin, journal, found), once a day. bias_deg < 0 lets a person standing there (the bandit chief at his lookout) take the key first.",
   "vantages": [
    {"id": "switchback_lookout", "xz": [-66.0, 151.0], "reach_m": 9.0, "bias_deg": -15.0, "title": "the lookout on the switchback", "prompt": "Look out over the valley", "reveal_m": 230.0}
   ],
+  "sight_doc": "No place is found while out of sight (WildSight): within sight_m, inside the cone the player faces (cone_deg either side), and with a clear line from the eye (eye_h above the feet) to one of the post's heights (post_h) over the ground and through walls (up to `trunks` things no more than 2 x thin_m across are looked past: trees are thin); within near_m it is found whatever the way you face.",
+  "sight": {"sight_m": 16.0, "near_m": 3.0, "cone_deg": 75.0, "eye_h": 1.6, "step_m": 1.5, "clear_m": 0.25, "thin_m": 1.25, "trunks": 3, "post_h": [0.8, 1.6, 2.6]},
   "max_places": 14,
   "max_chronicle_places": 4,
   "km_to_valley_m": 22.0,
@@ -102,10 +104,10 @@
     "poi": "bandit_camp",
     "landmark": "watchtower_crag",
     "offset": [
-     14.0,
-     -22.0
+     4.5,
+     -6.0
     ],
-    "doc": "below the crag, outside the bandits' own interact reach"
+    "doc": "the camp's own fire on the crag by the ruined watchtower (valley_landscape_builder.gd: the watchtower's campfire, +4.5, -6), among the outlaws the card speaks of. Play review 10 (lane N fights): it stood at (-28, 150) against the crag wall with nobody there"
    }
   ],
   "chronicle_kinds": [
@@ -163,6 +165,29 @@
    "Watchtower Crag & Sunken Barrow": "chalk_downs",
    "Belorgard Valley": "temperate_meadow"
   }
+ },
+ "country": {
+  "doc": "REALM_REGION=1 (docs/cloud/y/PLACES.md 'Country'): the wild places of the wide country beyond Belorgard's page, planned by game/world/wild/places/wild_country.gd on the region's design (never a loaded page) and the seed. Places along each region road at uneven gaps drawn from road_gaps_m ([metres, weight]: now two close together, now a long empty stretch that is meant; the mean is the road's pace), the first at road_first_m plus up to half a mean gap, beside it within roadside_m of its edge for a roadside kind, else off_road_m; one on a ring hamlet_ring_m past each outlying hamlet's pad; one in each open page with nothing within page_empty_m of its middle (40 m to page_reach_m from it); the region's farmstead is a place of its own, called from the lane where its track meets the road (`site:farmstead` in nature_acts.json). Never on Belorgard's page (plus basin_margin_m), within a hamlet's radius plus town_clear_m, near a dungeon mouth or the farmstead (keep_out_m), on water (river_clear_m), a site's pad, slopes over max_slope, or within edge_m of the playable edge. Kinds drawn by the biome there (data/biomes/<biome>.json pois, weighted), none of skip_templates (nests are WildNests', bridges want a river crossing, entrances would ape the real dungeon mouths); the same kind never twice within repeat_m, nor one that stands in Belorgard's own valley; every place spacing_m from the next. At most max_places. A country place is seen from further off than a valley one (sight_m) and its prompt reaches reach_bonus_m further (a rider on the road).",
+  "max_places": 40,
+  "road_gaps_m": [[300.0, 1.0], [600.0, 2.0], [900.0, 2.0], [1300.0, 1.0]],
+  "road_first_m": 120.0,
+  "roadside_m": [3.0, 8.0],
+  "off_road_m": [8.0, 18.0],
+  "reach_bonus_m": 3.0,
+  "hamlet_ring_m": [70.0, 120.0],
+  "page_empty_m": 260.0,
+  "page_reach_m": 200.0,
+  "basin_margin_m": 24.0,
+  "town_clear_m": 70.0,
+  "keep_out_m": {"entrance": 60.0, "farmstead": 45.0},
+  "river_clear_m": 4.0,
+  "max_slope": 0.6,
+  "edge_m": 40.0,
+  "repeat_m": 4000.0,
+  "spacing_m": 150.0,
+  "skip_templates": ["nest", "bridge", "entrance"],
+  "default_biome": "temperate_meadow",
+  "sight_m": 32.0
  },
  "rules": {
   "fresh_battle_years": 6,
@@ -470,8 +495,32 @@
   "fowl": "a brace of wildfowl",
   "wolf_pelt": "a wolf pelt",
   "boar_tusk": "a boar tusk",
+  "river_pearl": "a river pearl",
   "tribal_token": "a carved token",
-  "witch_herbs": "a bundle of witch herbs"
+  "witch_herbs": "a bundle of witch herbs",
+  "beast_fang": "a beast's fang",
+  "bear_pelt": "a bear pelt",
+  "bear_claw": "a bear claw",
+  "stolen_tools": "stolen tools",
+  "crow_feather": "a black feather",
+  "big_cat_pelt": "a lion's pelt",
+  "croc_hide": "a crocodile hide",
+  "leech_jar": "a jar of leeches",
+  "spider_silk": "a hank of spider silk",
+  "venom_sac": "a venom sac",
+  "rat_tail": "a rat's tail",
+  "wax_comb": "a slab of wax comb",
+  "bat_guano": "a bag of bat guano",
+  "griffin_feather": "a griffin feather",
+  "harpy_plume": "a harpy plume",
+  "moth_dust": "a paper of moth dust",
+  "chitin_plate": "a plate of chitin",
+  "mound_clay": "a lump of mound clay",
+  "basilisk_eye": "a basilisk's eye",
+  "serpent_skin": "a serpent's skin",
+  "yeti_pelt": "a yeti pelt",
+  "drake_scale": "a drake scale",
+  "wyvern_sting": "a wyvern's sting"
  },
  "templates": {
   "shrine": {
@@ -666,7 +715,7 @@
       "item": "{item}",
       "count": 1
      },
-     "result": "You pay and stow the {item_name}."
+     "result": "You pay and stow {item_the}."
     },
     {
      "id": "news",
@@ -1029,7 +1078,7 @@
   "hermit_cottage": {"template": "dweller", "title": "the hermit's cottage", "prompt": "Knock at the hermit's door", "line": "A one-room cottage far from the road, with a goat and a garden. Its owner left people long ago and remembers why.", "boon": "hermit_advice", "occupants": {"day": "the hermit, splitting kindling", "night": "the hermit, by a small fire", "default": "the hermit"}, "valley": {"fit": "woodland", "weight": 1.0}, "setpiece": "hermit_hut"},
   "giant_tree": {"template": "wonder", "title": "the elder tree", "prompt": "Rest under the giant tree", "line": "An oak three times the height of its neighbours. Its roots hold old offerings: a horseshoe, a child's carved bird.", "ritual": "Press your palm to the bark and listen", "boon": "deep_roots", "occupants": {"default": "an owl in the crown, watching"}, "valley": {"fit": "woodland", "weight": 1.0}},
   "wishing_well": {"template": "wonder", "title": "the wishing well", "prompt": "Look down the wishing well", "line": "A mossy well with no village near it. Coins glint far down in the dark water.", "ritual": "Drop a copper and make a wish", "boon": "small_wish", "occupants": {"default": "nobody; a frog on the rim"}, "ritual_cost": 1, "valley": {"fit": "meadow", "weight": 1.0}},
-  "waterfall_grotto": {"template": "wonder", "title": "the waterfall grotto", "prompt": "Stand in the spray of the falls", "line": "The river drops over the rocks into a cold pool. Behind the curtain of water there is a mossy ledge out of the wind.", "ritual": "Let the spray wash the road off your face", "boon": "clear_head", "occupants": {"default": "nobody; a dipper bird bobbing on a stone"}, "valley": {"fit": "riverside", "weight": 1.0}},
+  "waterfall_grotto": {"template": "wonder", "title": "the waterfall grotto", "prompt": "Stand in the spray of the falls", "line": "The river drops over the rocks into a cold pool. Behind the curtain of water there is a mossy ledge out of the wind.", "ritual": "Let the spray wash the road off your face", "boon": "clear_head", "also": {"ritual": {"drink": 1.0}}, "more": [{"id": "ledge", "text": "Reach behind the curtain of water", "hint": "The river leaves things on the ledge. Once taken, it needs days to bring more.", "effect": {"item": "river_pearl", "count": 1, "loot_days": 9}, "result": "Your arm goes numb to the shoulder. Among the mussel shells on the ledge your fingers close on {item_name}.", "refused_state": "Bare wet stone. The river has brought nothing new yet."}], "item": "river_pearl", "occupants": {"default": "nobody; a dipper bird bobbing on a stone"}, "valley": {"fit": "riverside", "weight": 1.0}},
   "beehive_garden": {"template": "work", "title": "the bee garden", "prompt": "Walk among the beehives", "line": "Straw skeps on stands among the flowers. Knock one and the bees remember you.", "item": "honey", "pay": 4, "occupants": {"day": "a bee-keeper with a smoking pot", "default": "only the bees"}, "valley": {"fit": "meadow", "weight": 1.0}},
   "toll_bridge": {"template": "bridge", "title": "the toll bridge", "prompt": "Speak to the bridge-keeper", "line": "A bridge with a toll booth. The keeper's rate depends on who rules this week.", "occupants": {"default": "the bridge-keeper, counting"}, "valley": {"fit": "riverside", "weight": 0.6}, "setpiece": "old_bridge"},
   "troll_bridge": {"template": "bridge", "title": "the troll bridge", "prompt": "Call under the old bridge", "line": "An old stone bridge with something living underneath. It takes its toll in riddles, or in flesh.", "occupants": {"default": "a voice under the arch"}, "setpiece": "old_bridge"},

@@ -10,6 +10,9 @@ extends RefCounted
 ## Per player slot; one pursuer per slot (the guard named by the warrant).
 
 const STRIDE_MPS := 2.1          # a guard on an errand: brisker than the town's 1.44 m/s walk, not a run
+const CHASE_MPS := 3.7           # after a player who is walking off (RigActor walks 2.8, sprints 5.0): he gains on a walk, a sprint leaves him behind
+const CHASE_SPEED_MPS := 0.6     # the player is walking off when they move faster than this
+const LEASH_M := 120.0           # a player this far from him has left his beat: he goes back to his rounds until they are near
 const STOP_M := 1.7              # where he stops, facing the player
 const REPATH_S := 1.0            # a new route at most once a second ...
 const REPATH_MOVE_M := 1.5       # ... and only when the player has moved this far from the last one's end
@@ -24,6 +27,8 @@ var repath_t := 0.0
 var walked_m := 0.0              # tests: how far he has walked this pursuit
 var arrived := false
 var pace := 0.0                  # m/s now
+var prey_mps := 0.0              # how fast the player moves over the ground, eased
+var _prey_at := Vector2.INF
 
 
 ## One frame. `deeds` ValleyDeeds, `residents` ValleyResidents (or null), `player_pos` the slot's body (INF if none).
@@ -39,12 +44,19 @@ func tick(dt: float, deeds: Object, residents: Object, player_pos: Vector3) -> D
 	var a: Object = residents.call(&"agent", key)
 	if a == null:
 		return {"pursuing": false}
-	if guard_key == "":
-		_take(residents, a, key)
 	var here := Vector2((a.pos as Vector3).x, (a.pos as Vector3).z)
 	var goal := Vector2(player_pos.x, player_pos.z)
 	var dist := here.distance_to(goal)
+	if dist > LEASH_M:
+		release(residents)
+		return {"pursuing": false}
+	if guard_key == "":
+		_take(residents, a, key)
 	repath_t -= dt
+	if _prey_at != Vector2.INF and dt > 0.0:
+		prey_mps = lerpf(prey_mps, minf(goal.distance_to(_prey_at) / dt, 6.0), clampf(dt * 4.0, 0.0, 1.0))
+	_prey_at = goal
+	var chasing := prey_mps > CHASE_SPEED_MPS
 	if dist <= STOP_M + (0.8 if arrived else 0.0):
 		arrived = true
 		pace = 0.0
@@ -54,13 +66,13 @@ func tick(dt: float, deeds: Object, residents: Object, player_pos: Vector3) -> D
 	arrived = false
 	if path_i >= path.size() or (repath_t <= 0.0 and path_goal.distance_to(goal) > REPATH_MOVE_M):
 		var nav: Variant = residents.get(&"nav")
-		path = (nav as Object).call(&"find_path", here, goal) if nav != null else PackedVector2Array([goal])
+		path = (nav as Object).call(&"find_path", here, _reach(goal)) if nav != null else PackedVector2Array([goal])
 		if path.is_empty():
 			path = PackedVector2Array([goal])
 		path_i = 0
 		path_goal = goal
 		repath_t = REPATH_S
-	pace = move_toward(pace, minf(STRIDE_MPS, maxf(0.5, 2.0 * (dist - STOP_M + 0.3))), 4.0 * dt)      # off the mark and up to them at a person's own ease
+	pace = move_toward(pace, minf(CHASE_MPS if chasing else STRIDE_MPS, maxf(0.5, 2.0 * (dist - STOP_M + 0.3) + (prey_mps if chasing else 0.0))), 4.0 * dt)      # off the mark and up to them at a person's own ease
 	var step := pace * dt
 	while step > 0.0 and path_i < path.size():
 		var wp := path[path_i]
@@ -84,6 +96,12 @@ func tick(dt: float, deeds: Object, residents: Object, player_pos: Vector3) -> D
 	return {"pursuing": true, "guard_key": key, "distance": here.distance_to(goal)}
 
 
+## Where he can come to him: before the way in of a tent the player has gone into.
+static func _reach(goal: Vector2) -> Vector2:
+	var door := WalkRound.door_of(goal)
+	return door if door != Vector2.INF else WalkRound.outside(goal)
+
+
 func _take(residents: Object, a: Object, key: String) -> void:
 	guard_key = key
 	eid = int(a.eid)
@@ -98,6 +116,8 @@ func _take(residents: Object, a: Object, key: String) -> void:
 	repath_t = 0.0
 	walked_m = 0.0
 	arrived = false
+	prey_mps = 0.0
+	_prey_at = Vector2.INF
 
 
 ## Lets the guard go back to his schedule (also when the warrant closes or the slot leaves).

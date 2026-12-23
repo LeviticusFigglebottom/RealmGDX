@@ -23,7 +23,18 @@
     "done_clear_m": 40.0,
     "reach_km": 60.0,
     "trace_window": 8,
-    "log_cap": 48
+    "log_cap": 48,
+    "repeat_window_play_min": 60.0, "quiet_play_s": 210.0, "floor_play_s": 45.0, "hold_place_s": 75.0, "hold_town_s": 45.0, "hold_doc": "Meant quiet: after a place is found, and after he leaves an outlying town, nobody is set on the road for this many seconds of play (divided by the rate): one thing at a time to look at, then the road, then the next.", "quiet_play_doc": "Seconds of play (the slot's play clock) between two encounters, divided by the rate, never under floor_play_s: with the metres and game minutes it keeps the road to about one meeting in four to five minutes on the road at rate 1 (COUNTRY.md measured one a minute without it).",
+    "repeat_window_doc": "No kind is met again within this many minutes of play (the slot's play clock: real seconds in the valley, saved), on top of the short memory. Play time, not the valley clock: the clock runs 48 game minutes a real minute and jumps on a sleep or a trip, so an hour on it would be 75 seconds of walking. 0 keeps the short memory only. docs/cloud/y/ENCOUNTERS.md."
+  },
+  "country": {
+    "doc": "The country round Belorgard (REALM_REGION=1): which region road kinds are which road class here (arterial: carts and caravans; trail/lane: hunters and beasts), what to call a country road on the card, the plan node kinds that are crossroads, how far past a hamlet's pad (radius_m) its streets still count as town, and the distances from a town's edge that make the near_town (1 at the edge, 0 at near_town_m) and far_from_town (0 at near_town_m, 1 at far_town_m) facts the kinds weigh.",
+    "road_class": {"highroad": "arterial", "lane": "lane", "trail": "trail"},
+    "road_kind_names": {"highroad": "the highroad", "lane": "the country lane", "trail": "the trail"},
+    "junction_node_kinds": ["junction"],
+    "town_pad_m": 20.0,
+    "near_town_m": 150.0,
+    "far_town_m": 450.0
   },
   "road_biomes": {
     "doc": "The walked valley's own country along each road (the hamlet's biome is the fallback): the woods and hills the roads run into.",
@@ -41,11 +52,11 @@
     "south_watchtower_switchback": "the watchtower switchback",
     "east_farmland_lane": "the farmland lane",
     "deepwood_glade_trail": "the deepwood trail",
-    "": "the open country"
+    "": "the open ground"
   },
   "words": {
     "toast_left": "They are gone down the road behind you.",
-    "toast_wandered": "No sign now of the {who} you saw on {road}.",
+    "toast_wandered": "No sign now of the {who} you met on {road}.",
     "fact_money": "Your purse",
     "fact_number": "Their number",
     "fact_road": "Where",
@@ -54,7 +65,7 @@
     "money_word": "coppers",
     "journal_title": "On {road}",
     "fight_won": "The last of them falls. The road is quiet again.",
-    "fight_lost": "They leave you in the road and go on their way.",
+    "fight_lost": "The {who} beat you down on {road}.",
     "fight_fled": "You leave the fight behind you on {road}.",
     "news_war": "They speak of {realm} at war with {enemy}.",
     "news_peace": "They say the realms are at peace, for now.",
@@ -69,6 +80,7 @@
       "weight": {
         "base": 0.55,
         "add": {
+          "far_from_town": 0.3,
           "bandit_lairs_near": 0.9,
           "home_unrest": 0.8,
           "famine_near": 0.3,
@@ -117,7 +129,7 @@
         ]
       },
       "texts": {
-        "prompt": "[E] Speak with the toll-takers",
+        "prompt": "[@interact] Speak with the toll-takers",
         "title": "Toll-takers on {road}",
         "body": "{count} {people} have dragged a felled branch across {road}. The tallest leans on a cudgel and names a price: {toll} {money} to pass, and no questions.",
         "travel": "Paid off {count} toll-takers on the road.",
@@ -190,6 +202,7 @@
       "weight": {
         "base": 0.0,
         "add": {
+          "far_from_town": 0.6,
           "war": 0.6,
           "armies_near": 0.9,
           "army_morale_low": 0.6,
@@ -239,7 +252,7 @@
         ]
       },
       "texts": {
-        "prompt": "[E] Speak with the ragged soldiers",
+        "prompt": "[@interact] Speak with the ragged soldiers",
         "title": "Deserters on {road}",
         "body": "{count} men in the torn colours of {realm} sit by the verge with their boots off. They have the look of men who walked away from {enemy}'s war and do not mean to walk back.",
         "travel": "Shared the road with {count} deserters of {realm}.",
@@ -355,7 +368,7 @@
         }
       },
       "texts": {
-        "prompt": "[E] Speak with the refugees",
+        "prompt": "[@interact] Speak with the refugees",
         "title": "Refugees on {road}",
         "body": "A family of {count} from {from_place} trudges along {road} with everything they own on their backs. The youngest is asleep on his father's shoulders.",
         "travel": "Passed {count} refugees from {from_place} on the road.",
@@ -422,6 +435,7 @@
       "weight": {
         "base": 0.5,
         "add": {
+          "near_town": 0.5,
           "season_spring": 0.3,
           "season_autumn": 0.3,
           "refugees_recent": -0.2
@@ -456,7 +470,7 @@
         }
       },
       "texts": {
-        "prompt": "[E] Speak with the pilgrims",
+        "prompt": "[@interact] Speak with the pilgrims",
         "title": "Pilgrims on {road}",
         "body": "{count} pilgrims in grey with staves and shell badges are singing their way along {road}. Their leader raises a hand in greeting.",
         "travel": "Walked a stretch with {count} pilgrims.",
@@ -516,6 +530,7 @@
       "weight": {
         "base": 0.35,
         "add": {
+          "far_from_town": 0.3,
           "road_trail": 0.5,
           "season_autumn": 0.4,
           "season_winter": 0.3,
@@ -561,7 +576,7 @@
         }
       },
       "texts": {
-        "prompt": "[E] Speak with the hunters",
+        "prompt": "[@interact] Speak with the hunters",
         "title": "Hunters on {road}",
         "body": "{count} hunters with bows unstrung sit over a brace of hares. They are after {quarry_pl}, they say: signs of them all along {road}. {tell}",
         "travel": "Met hunters tracking {quarry_pl}.",
@@ -647,6 +662,7 @@
       "weight": {
         "base": 0.3,
         "add": {
+          "near_town": 0.7,
           "war": 0.5,
           "home_unrest": 0.4,
           "patrol_strength": 0.5,
@@ -654,6 +670,7 @@
           "trace_robbed": 0.8
         },
         "mult": {
+          "far_from_town": -0.5,
           "night": -0.4
         },
         "need": [],
@@ -698,7 +715,7 @@
         ]
       },
       "texts": {
-        "prompt": "[E] Speak with the road watch",
+        "prompt": "[@interact] Speak with the road watch",
         "title": "The road watch on {road}",
         "body": "{count} of the watch of {home} walk {road} in a loose line, spears on their shoulders. The sergeant looks you over. {wanted}",
         "travel": "Was looked over by the road watch.",
@@ -812,7 +829,7 @@
         ]
       },
       "texts": {
-        "prompt": "[E] Speak with the challenger",
+        "prompt": "[@interact] Speak with the challenger",
         "title": "A challenge on {road}",
         "body": "A sword-for-hire in a patched coat blocks {road}, sword point resting on the stones. \"They say you are someone,\" she says. \"Show me.\"",
         "travel": "Was challenged on the road and walked on.",
@@ -868,6 +885,7 @@
       "weight": {
         "base": 0.0,
         "add": {
+          "near_town": 0.3,
           "caravans_transit": 0.7,
           "road_arterial": 0.2
         },
@@ -903,7 +921,7 @@
         }
       },
       "texts": {
-        "prompt": "[E] Hail the caravan",
+        "prompt": "[@interact] Hail the caravan",
         "title": "A caravan on {road}",
         "body": "{count} wagons roll along {road} under a merchant's flag, the drivers watching the verges.",
         "travel": "Fell in with a merchant caravan on the road.",
@@ -922,7 +940,7 @@
           "law_report": "tessa_road",
           "trace": "helped",
           "outcome": "You walk beside the lead wagon to the next milestone. The merchant pays {fee} {money}.",
-          "rumour": "Tessa Road heard a traveller rode guard on a caravan along {road}."
+          "rumour": "Tessa Merrow heard a traveller rode guard on a caravan along {road}."
         },
         {
           "id": "talk",
@@ -959,6 +977,7 @@
       "weight": {
         "base": 0.35,
         "add": {
+          "near_town": 0.4,
           "caravans_transit": 0.6,
           "road_arterial": 0.3,
           "storm": 0.3
@@ -993,7 +1012,7 @@
         }
       },
       "texts": {
-        "prompt": "[E] Speak with the carter",
+        "prompt": "[@interact] Speak with the carter",
         "title": "A broken cart on {road}",
         "body": "A cart lies canted on {road} with a wheel split clean through. The carter is sitting on the shaft with his head in his hands, and a mule cropping the verge.",
         "travel": "Helped a carter with a broken wheel.",
@@ -1012,7 +1031,7 @@
           "law_report": "tessa_road",
           "trace": "helped",
           "outcome": "Between you, you get the spare on. He pays {fee} {money} and swears he will stand you a drink.",
-          "rumour": "Tessa Road heard a traveller helped a carter fix his wheel on {road}."
+          "rumour": "Tessa Merrow heard a traveller helped a carter fix his wheel on {road}."
         },
         {
           "id": "talk",
@@ -1049,6 +1068,7 @@
       "weight": {
         "base": 0.25,
         "add": {
+          "far_from_town": 0.8,
           "beasts_near": 0.7,
           "lairs_near": 0.3,
           "season_winter": 0.4,
@@ -1056,6 +1076,7 @@
           "road_trail": 0.4
         },
         "mult": {
+          "near_town": -0.5,
           "road_arterial": -0.3
         },
         "need": [
@@ -1090,7 +1111,7 @@
         }
       },
       "texts": {
-        "prompt": "[E] Watch the {species_pl} on their kill",
+        "prompt": "[@interact] Watch the {species_pl} on their kill",
         "title": "{species_pl} on a kill",
         "body": "Off {road}, {count_word} {species_pl_low} are tearing at a fresh carcass. {tell} One lifts its head and looks straight at you.",
         "travel": "Saw {species_pl_low} on a kill and gave them a wide berth.",
@@ -1145,6 +1166,7 @@
       "weight": {
         "base": 0.0,
         "add": {
+          "far_from_town": 0.6,
           "crossroads": 0.8,
           "barrows_near": 0.5,
           "night": 0.3,
@@ -1183,7 +1205,7 @@
         }
       },
       "texts": {
-        "prompt": "[E] Face the shape at the crossroads",
+        "prompt": "[@interact] Face the shape at the crossroads",
         "title": "At the crossroads",
         "body": "Where the roads cross by {road} something waits that was not there a moment ago: {species_a_low}, grey as the mist, its eyes on you. {tell}",
         "travel": "Passed a crossroads where something waited in the dark.",
@@ -1307,7 +1329,7 @@
         ]
       },
       "texts": {
-        "prompt": "[E] Face the looters",
+        "prompt": "[@interact] Face the looters",
         "title": "Looters by {place}",
         "body": "{count} {people} with sacks and a pry-bar are coming up from {place}, close to {road}. One has a dead man's boots slung round his neck. They stop when they see you.",
         "travel": "Met looters coming up from {place}.",
@@ -1431,7 +1453,7 @@
         ]
       },
       "texts": {
-        "prompt": "[E] Approach the hooded figures",
+        "prompt": "[@interact] Approach the hooded figures",
         "title": "Hooded figures by {place}",
         "body": "{count} {people} in hoods walk in file from {place} toward {road}, carrying a bundle of bones wrapped in red cloth. The one in front asks, softly, whether you have come to hear.",
         "travel": "Passed hooded figures coming from {place}.",

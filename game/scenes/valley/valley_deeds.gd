@@ -41,7 +41,8 @@ const MAX_CATCHUP_DAYS := 10
 const THEFT_COIN := 4
 const THEFT_MAX_COIN := 20
 const THEFT_SHARE := 8                  # a grab from the till takes 1/THEFT_SHARE of what the keeper holds
-## What the valley's people call the player's coin: their ledger counts the one purse's copper pennies (WS5c).
+## The fantasy theme's money word, for a const context (the codex reads it). Text says a sum through
+## VoiceWords.money(n), which reads the active theme's lexicon (docs/cloud/x/VOICE.md).
 const COIN_WORD := "coppers"
 
 ## The ValleySession, held weakly (the session owns this object; a strong ref back would be a leaked cycle).
@@ -80,9 +81,10 @@ func ensure() -> Object:
 	store_seed = int(session.get(&"world_seed")) if session != null else 1
 	store = People.build(store_seed * 7919 + 0x7A11, chronicle_tick(), _JourneyKnobs.overrides_of(session))   # the journey's knobs (c-config)
 	dialogue = Svc.new(store)
-	dialogue.coin_word = COIN_WORD
+	dialogue.coin_word = VoiceWords.unit(2)
 	dialogue.price_board_fn = Callable(self, &"dialogue_prices")   # lane M: the Prices topic reads the live board
 	barks = Barks.new(store)
+	barks.memory_of = func(pid: int) -> Object: return dialogue.memory(pid) if dialogue != null else null   # no bark twice a day
 	_news_cursor = int(session.chronicle.call(&"event_count")) if session != null and session.get(&"chronicle") != null else 0
 	update_town_pressure()
 	store.town_mood = int(store.town_pressure) * 10   # a journey that starts mid-crisis opens on a town already feeling it
@@ -253,6 +255,7 @@ func update_town_pressure() -> Dictionary:
 			break
 	if row.is_empty():
 		return {}
+	row = ValleySiegeLook.row_for(session, row)   # lane N item 26: the walked town's siege (a forced one too) is felt
 	var at_war := false
 	var owner := int(row.get("owner", 0))
 	if owner != 0:
@@ -267,7 +270,7 @@ func update_town_pressure() -> Dictionary:
 		row["story_mood"] = se.mood
 	var tp := TownPressure.from_settlement(row, at_war)
 	store.town_pressure = int(tp.value)
-	store.town_reasons = (tp.reasons as Array).duplicate()
+	store.town_reasons = ValleySiegeLook.reasons_for(session, (tp.reasons as Array).duplicate())   # + siege_shut: keepers in
 	_update_town_story(int(row.get("id", sid)), row, at_war, tp)
 	return tp
 
@@ -359,7 +362,8 @@ func town_bark(slot: int, key: String, max_chars: int = 40) -> String:
 
 
 ## town_bark with what was said: {text, symbol, reason, stage, deed} or {}.
-## No bark is said again while it is among the slot's last RECENT_BARKS town barks.
+## No bark is said to the slot's player twice in a game day (the session's LineMemory, pool "town"; without one, while
+## it is among the slot's last RECENT_BARKS town barks). A passer-by with nothing new to say says nothing.
 const RECENT_BARKS := 16
 
 
@@ -379,11 +383,17 @@ func town_bark_line(slot: int, key: String, max_chars: int = 40) -> Dictionary:
 	if mem != null:
 		mem.set_day(int(store.day_of(store.tick)))
 	var recent: Array = _recent_barks.get(slot, [])
+	var heard := LineMemory.of(session) if session != null else null
 	for k in 4:
 		var tl: Dictionary = Talk.line(store, dialogue.grammar, speaker, pid, "bark", int(store.tick) * 7919 + speaker + k * 104729, mem, {}, max_chars)
 		var text := String(tl.get("text", ""))
 		if text == "" or text in recent:
 			continue
+		if heard != null:
+			var lkey := LineMemory.key_of("town", text)
+			if heard.heard_today(slot, lkey):
+				continue
+			heard.hear(slot, lkey)
 		recent.append(text)
 		if recent.size() > RECENT_BARKS:
 			recent.pop_front()
@@ -488,7 +498,13 @@ func record(slot: int, kind: StringName, opts: Dictionary = {}) -> Dictionary:
 	if place == 0:
 		place = int(store.venue)
 	var targets: Array = [victim] if victim != 0 else []
-	var payload: Array = [int(opts.get("coin", 0)), int(opts.get("flags", 0))]
+	var flags := int(opts.get("flags", 0))
+	# A fire's victim is seldom there: one who does not see the act (the witness rule itself, asked of them alone) has
+	# no name for the watch in the night. Where the walked town gives real sight lines only.
+	if kind == &"Arson" and victim != 0 and los.is_valid() \
+			and Witness.witnesses(store, agent, 0, pos, observers.filter(func(o: Dictionary) -> bool: return int(o.get("id", 0)) == victim), los, String(opts.get("mode", ""))).is_empty():
+		flags |= E.DF_UNSEEN_BY_VICTIM
+	var payload: Array = [int(opts.get("coin", 0)), flags]
 	var d: Dictionary = Witness.deed(String(kind), named, targets, place, float(opts.get("magnitude", 1.0)), wit,
 		2 if not wit.is_empty() else 1, payload, slot, String(opts.get("subkind", "")), next_seq())
 	store.submit_deed(d)
@@ -594,6 +610,12 @@ func _last_deed_event(agent: int, deed_kind: int) -> int:
 	return best
 
 
+## Cloud SK: the coin a stall theft of `coin` takes for `slot` (x roguery.lift_mult; the keeper's purse still caps it).
+static func lift_coin(p_session: Object, slot: int, coin: int) -> int:
+	var bk := SkillBook.of(p_session) if p_session != null else null
+	return roundi(float(coin) * (bk.fx(slot, "roguery.lift_mult") if bk != null else 1.0))
+
+
 ## Lifting goods from a market stall: Theft from its keeper (the nearest stall-keeper in `observers`).
 func steal_from_stall(slot: int, pos: Vector3, observers: Array, los: Callable = Callable(), coin: int = -1) -> Dictionary:
 	ensure()
@@ -605,7 +627,7 @@ func steal_from_stall(slot: int, pos: Vector3, observers: Array, los: Callable =
 	# risk worth taking), bounded THEFT_COIN..THEFT_MAX_COIN; a caller may name the coin.
 	if coin < 0:
 		coin = clampi(till / THEFT_SHARE, THEFT_COIN, THEFT_MAX_COIN)
-	var take := mini(coin, till)
+	var take := mini(lift_coin(session, slot, coin), till)   # cloud SK: roguery.lift_mult
 	if take <= 0:
 		return {"ok": false, "error": "nothing worth lifting"}
 	var rec := record(slot, &"Theft", {"victim": keeper, "pos": pos, "observers": observers, "los": los,
@@ -613,12 +635,14 @@ func steal_from_stall(slot: int, pos: Vector3, observers: Array, los: Callable =
 	# The Theft deed moved the coin in Belorgard's ledger (keeper -> player); record() carried it into the purse. A
 	# thief nobody could name (ValleyLaw: disguised, nobody close) took it from the keeper to no one: it is added here.
 	var named := bool(rec.get("identified", true))
-	_pack_adjust(slot, 0 if named else take, 0, "Lifted from a stall", "You took %d coppers' worth from %s's stall." % [take, store.first_name(keeper)])
+	_pack_adjust(slot, 0 if named else take, 0, "Lifted from a stall", "You took %s from %s's stall." % [VoiceWords.money(take), store.first_name(keeper)])
 	rec["coin"] = take
 	var law: ValleyLaw = ValleyLaw.of(session) if session != null else null
 	if law != null:
 		rec["goods"] = law.lift_goods(slot, store.display_name(keeper))   # the wares go in the pack, marked stolen
-	caption.emit("You lift %d coppers' worth from %s's stall." % [take, store.first_name(keeper)] + ("" if named else " Under the hood, nobody knows your face."), "deed")
+	# cloud SK: unhooded and unnamed (roguery.name_range_mult): nobody who saw stood near enough to know you.
+	var unnamed_line := " Under the hood, nobody knows your face." if law != null and law.disguised(slot) else " Nobody who saw stood near enough to know your face."
+	caption.emit("You lift %s from %s's stall." % [VoiceWords.money(take), store.first_name(keeper)] + ("" if named else unnamed_line), "deed")
 	return rec
 
 
@@ -630,7 +654,8 @@ func burn_granary(slot: int, pos: Vector3, observers: Array, los: Callable = Cal
 		return {"ok": false, "error": "the granary is already ash"}
 	var rec := record(slot, &"Arson", {"victim_key": "wendel_marsh", "pos": pos, "observers": observers, "los": los,
 		"magnitude": 1.6, "subkind": "granary", "place_key": "granary", "chronicle": "burn_granary", "pct": 90})
-	caption.emit("Flame takes the thatch of the tithe granary.", "deed")
+	var unseen := (rec.get("witnesses", []) as Array).is_empty()
+	caption.emit("Flame takes the thatch of the tithe granary." + (" Nobody saw you set it. Its light will soon show your face: be gone." if unseen else ""), "deed")
 	return rec
 
 
@@ -822,7 +847,7 @@ func arrest_choice(slot: int, choice: String) -> Dictionary:
 	var after := reconcile_purse(slot)
 	var paid := choice == "pay" and String(r.get("outcome", "")) == "fined"
 	if paid:
-		_pack_adjust(slot, 0, 0, "Paid the watch's fine", "You paid %d %s to %s of the watch, and the matter is closed." % [fine, COIN_WORD, String(g.guard_name)])
+		_pack_adjust(slot, 0, 0, "Paid the watch's fine", "You paid %s to %s of the watch, and the matter is closed." % [VoiceWords.money(fine), String(g.guard_name)])
 	var have := after if after >= 0 else int(store.persons[pid].wealth) / E.FX_ONE
 	return {"ok": true, "guard": g, "lines": (r.get("lines", []) as Array).map(func(l): return String(l.text)),
 		"menu": (r.get("menu", []) as Array).map(func(m): return {"id": String(m.id), "label": String(m.get("label", m.id))}),
