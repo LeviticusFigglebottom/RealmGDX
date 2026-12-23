@@ -7,7 +7,12 @@ joined on Z's newest batch `cloud-z-next3` ae3aa30aa: **`claude/cloud-u-joined`,
 in its long prologue: 7,177 of them in one world, 41 of the save's 52 MB; reading it back hung the game and took over 8 GB. Seen after calling a league, but any sync of all places does it. Cure on `claude/cloud-u-next` 718b2ad7e
 (`quest_director.gd` `_is_old_history`: an affair settled over a year ago that no board held and no player touched is history); it stands alone and can be picked. `test_quest_old_history` (new CI row): 0 of 3,646, 0.7 MB; with the rule taken out 3,646 and 21 MB, red.
 
-| Now (16:30 UTC) | Branch | State |
+**Lead, 10:12 ET, the siege that ends with nothing told:** on `cloud-u-next` `test_siege_town` is 18/18: the siege ends, its record is filled and the town is told. The rule changed there (a host in good heart is driven off only once it has
+been beaten back at these walls, `chronicle/src/apply.cpp`, and the end has words of its own); I have not run the test on 818bd4e47 itself, so whether that is the same fault GT4 sees is likely, not proved.
+**Red on plain `cloud-z-next5` too, not U's:** `test_town_work_time` WT3, WT6 (the smith's card gives no throw at 16:12; for T), `test_w_fix_ruler_live` R7 (nobody of the town is with the levy in the hundred-year world; for W).
+**A fault of the join, repaired:** in a ruler's first quarter of an hour "How does the war stand?" and "Send an envoy" at the map table did nothing (PR's quiet for the newly arrived held back what he had asked for himself).
+
+| Now (17:55 UTC) | Branch | State |
 | --- | --- | --- |
 | **the join of the six, the heir, the named war and the map, on `cloud-z-next5` 8a52a4689** | `claude/cloud-u-next` 7a229e686 (holds `cloud-u-ready`, `cloud-u-heir`, `cloud-u-map`) | not READY yet: the gate is running on this merge. Lints clean, caches baked. `chronicle/` changed |
 | **V95, QA 13:41 #1: the realm notices the heir** | in it | done: `OP_P_SUCCEED` (SIM_CONTRACT 20.17). The player's id is the heir from then on, under the name the family gave, twenty years old; the parent has a record of their own; a crown passes by right; events before it keep the parent's name. `chronicle/tests/succeed.sh`, `test_ruler_save` RS9 to RS11 (12/12), `test_n_family_unit`. For N: four lines in `valley_family.gd` `hand_on` |
