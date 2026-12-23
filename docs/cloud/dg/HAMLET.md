@@ -23,7 +23,8 @@ No schema knob: a world where nobody founded a place never runs this code. Small
 The proposals to lanes N and PR are in their inboxes; no answer read yet.
 
 ## The raid seen
-**`chronicle/` changed: rebuild the DLLs.** `ValleyHamletRaid`. When the Chronicle says that robbers or soldiers fell on the place, they are still there for six hours of the game's clock.
+**`chronicle/` changed: rebuild the DLLs.** `ValleyHamletRaid`. When the Chronicle says that robbers or soldiers fell on the place, they are still there for nine hours of the game's clock:
+the Chronicle's raids fall at midnight, so whoever slept the night at home still meets them in the morning.
 Whoever is within 70 m of the hearth in that time meets them: two men and one more for every six people, six at most, of the encounters' own bodies, arms and brains
 (`spawn_battle_fighter`), off the road. All but one go to the store and carry; the third or later one holds a torch to a house that is not the player's own. They turn on whoever comes near.
 - A carrier who falls or runs leaves his share. The share kept goes to the Chronicle once (`OP_P_PLACE` action `answer 5`, event `EK_PLACE_HELD 110`, both appended): the food is in the store

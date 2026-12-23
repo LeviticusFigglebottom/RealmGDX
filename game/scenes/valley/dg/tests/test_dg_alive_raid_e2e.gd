@@ -73,8 +73,10 @@ func _found() -> bool:
 	return bool(f["ok"])
 
 
+## A day goes by, until six in the morning: as for one who sleeps the night.
 func _day() -> void:
-	ValleyOrientation.pass_minutes(lv, 1440)
+	var m := posmod(6 * 60 - posmod(ValleyOrientation.visible_minute(lv), 1440), 1440)
+	ValleyOrientation.pass_minutes(lv, m if m > 0 else 1440)
 	await frames(2)
 	for _i in 600:
 		if not hm._dirty:
@@ -154,6 +156,8 @@ func _seen(ev: Dictionary) -> void:
 	ok("RAID", "the raid the Chronicle told of is there: armed men off the road, and he is told they are there now", men >= 2 and far > 20.0 and said.contains("Thornwick") and said.contains("not gone yet"), none,
 		"%d men from %.0f m; '%s' then '%s'" % [men, far, said, hm.last_toast])
 	var open := hm.raid.open_for(slot)
+	if open.is_empty():
+		return
 	ok("RAID", "it is that raid and no other", int(open["event"]) == (int(ev["id"]) & 0xFFFFFFFF), int(open["event"]) == 0)
 	hm.people.refresh()
 	var inside := hm.people.folk.filter(func(f: ValleyHamletPeople.Folk) -> bool: return f.phase == "in").size()

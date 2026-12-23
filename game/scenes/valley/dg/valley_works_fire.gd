@@ -207,7 +207,9 @@ func _gone(slot: int, id: int, l: Dictionary) -> void:
 ## `actor` (a Chronicle or body id, 0 nobody's) holds a torch to the piece `id` of `slot`. False when it will not burn.
 func set_alight(slot: int, id: int, actor := 0) -> bool:
 	var r := works.piece(slot, id)
-	if caster == null or r.is_empty() or is_stone(r) or planted == &"no_fire":
+	if not is_instance_valid(caster) and works.host != null and works.host.has_method(&"_valley_spells"):
+		works.host.call(&"_valley_spells")       # nobody has cast a spell yet: the valley makes its matter on demand (and binds us)
+	if not is_instance_valid(caster) or r.is_empty() or is_stone(r) or planted == &"no_fire":
 		return false
 	_torches.append({"slot": slot, "id": id, "left": TORCH_S, "actor": actor})
 	return true
@@ -234,5 +236,5 @@ func _hold_torches() -> void:
 
 ## Torches wait for their house to wake even while no site steps.
 func tick() -> void:
-	if caster != null and not _torches.is_empty() and caster.sites.is_empty():
+	if is_instance_valid(caster) and not _torches.is_empty() and caster.sites.is_empty():
 		_hold_torches()
