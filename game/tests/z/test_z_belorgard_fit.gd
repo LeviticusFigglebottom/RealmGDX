@@ -164,7 +164,7 @@ func _run() -> void:
 					silent[use_name(u)] = int(silent.get(use_name(u), 0)) + 1
 					if not silent_eg.has(use_name(u)):
 						silent_eg[use_name(u)] = "(%.1f,%.1f) h%.1f" % [x, z, h]
-				elif said != "" and planted_words.is_empty() and not said.contains("Descend into"):
+				elif said != "" and planted_words.is_empty() and not said.contains("Go down into"):
 					planted_words = said
 				if said == "":
 					v.planted_old_reach = true
@@ -226,7 +226,7 @@ func _run() -> void:
 	_gate("FIT6", double.is_empty(), "one press, one owner: no spot where two key readers both answer", "%d pairs" % double.size())
 	print("   E acts with no words on the HUD (grid spots): %s e.g. %s" % [str(silent), str(silent_eg)])
 	print("   planted (the old reach back): E would act with no words at %s" % str(planted_silent))
-	var caught8 := words_contradict(planted_words, "[@interact] Descend into Hollowbone Barrow")   # planted: E takes the stair where the HUD named another act
+	var caught8 := words_contradict(planted_words, "[@interact] Go down into Hollowbone Barrow")   # planted: E takes the stair where the HUD named another act
 	var caught8s := not planted_silent.is_empty()
 	_gate("FIT8", words_wrong_n == 0 and silent.is_empty() and caught8 and caught8s,
 		"E does what the HUD's words say: %d contradictions, %d silent spots (planted: '%s' vs the barrow caught=%s, the old reach caught=%s)"

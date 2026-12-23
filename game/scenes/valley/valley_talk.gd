@@ -100,9 +100,21 @@ func _candidates() -> Array:
 		# A keeper at their stall deals through the stall's card (WS5: buy, and the grain the granary needs).
 		if a.activity == "stall_front" and a.phase == ValleyResidents.PH_AT:
 			continue
-		out.append({"key": a.key, "name": a.speaker, "pos": a.pos, "role": String(a.person.get("role", "")),
+		out.append({"key": a.key, "name": a.speaker, "pos": _stands_at(a), "role": String(a.person.get("role", "")),
 			"age": a.age, "activity": a.activity})
 	return out
+
+
+## Where he is to be spoken to: where his body stands. Ser Aldric in the yard is the encounters' duelist, and a bout moves
+## him: measured to his post he could not be spoken to from beside him.
+func _stands_at(a: ValleyResidents.Agent) -> Vector3:
+	if a.phase == ValleyResidents.PH_AT and bool(a.act.get("duelist", false)):      # (with or without a screen)
+		var ce: Variant = host.get(&"combat_encounters") if host != null else null
+		if ce is ValleyCombatEncounters and is_instance_valid(ce):
+			var st := (ce as ValleyCombatEncounters).get_target_status("duelist_ser_aldric")
+			if bool(st.get("present", false)) and st.get("pos", null) is Vector3:
+				return st.pos
+	return a.pos
 
 
 func _person_for(cand: Dictionary) -> int:
@@ -473,8 +485,6 @@ func _hook_lines(resp: Dictionary, npc: int, n: Dictionary) -> void:
 	var work := "It's on the board as \"%s\"%s." % [String(n.title), (" in " + where) if where != "" and not bool(n.get("local", false)) else ""]
 	if clock != "":
 		work += " " + clock.substr(0, 1).to_upper() + clock.substr(1) + ("" if clock.ends_with(".") else ".")
-	if String(n.get("how", "")) != "":
-		work += " " + String(n.how)
 	lines.append({"who": npc, "text": work, "kind": "request"})
 	resp["lines"] = lines
 

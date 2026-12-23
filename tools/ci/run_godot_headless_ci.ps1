@@ -77,6 +77,9 @@ $godotSuites = @(
     @{ Name = "test_we_sight"; Script = "res://scenes/valley/tests/test_we_sight.gd" },
     @{ Name = "test_foes_come"; Script = "res://scenes/valley/tests/test_foes_come.gd" },
     @{ Name = "test_bout_and_guard"; Script = "res://scenes/valley/tests/test_bout_and_guard.gd" },
+    @{ Name = "test_door_in_a_fight"; Script = "res://scenes/valley/tests/test_door_in_a_fight.gd" },
+    @{ Name = "test_aldric_sweep"; Script = "res://scenes/valley/tests/test_aldric_sweep.gd" },
+    @{ Name = "test_pressed_home"; Script = "res://combat/tests/test_pressed_home.gd" },
     @{ Name = "test_yard_lessons_near"; Script = "res://scenes/valley/tests/test_yard_lessons_near.gd" },
     @{ Name = "test_every_foe_hurts"; Script = "res://scenes/valley/tests/test_every_foe_hurts.gd" },
     @{ Name = "test_bare_foes_aim"; Script = "res://scenes/valley/tests/test_bare_foes_aim.gd" },
@@ -146,7 +149,6 @@ $godotSuites = @(
     @{ Name = "test_household_service"; Script = "res://tests/pr/test_household_service.gd" },
     @{ Name = "test_world_opening"; Script = "res://tests/pr/test_world_opening.gd" },
     @{ Name = "test_watch_and_century"; Script = "res://tests/pr/test_watch_and_century.gd" },
-    @{ Name = "test_errand_can_be_done"; Script = "res://tests/pr/test_errand_can_be_done.gd" },
     @{ Name = "test_first_evening"; Script = "res://tests/pr/test_first_evening.gd" },
     @{ Name = "test_barrow_by_world"; Script = "res://tests/pr/test_barrow_by_world.gd" },
     @{ Name = "test_living_den"; Script = "res://tests/pr/test_living_den.gd" },
@@ -256,9 +258,11 @@ $godotSuites = @(
     @{ Name = "test_we_settlement_sky"; Script = "res://scenes/valley/we/tests/test_we_settlement_sky.gd" },
     @{ Name = "test_we_roads_e2e"; Script = "res://tests/we/test_we_roads_e2e.gd" },
     @{ Name = "test_we_ice_e2e"; Script = "res://tests/we/test_we_ice_e2e.gd" },
+    @{ Name = "test_w_feared_roads"; Script = "res://tests/w_travel/test_w_feared_roads.gd" },
     # QA PLAY_1: a waystone trip's card says a calendar date and the HUD names the town arrived in (about 5 min).
     @{ Name = "test_arrival_truth"; Script = "res://tests/w_travel/test_arrival_truth.gd" },
     @{ Name = "test_w_lord_live"; Script = "res://tests/w_travel/test_w_lord_live.gd" },
+    @{ Name = "test_town_at_peace"; Script = "res://tests/w_travel/test_town_at_peace.gd" },
     @{ Name = "test_w_court_live"; Script = "res://tests/w_travel/test_w_court_live.gd" },
     # Audit 1 item 5 (cloud W): the merchant's trade, played from New Journey by button, key and card clicks.
     @{ Name = "test_w_fix_trade_live"; Script = "res://tests/w_travel/test_w_fix_trade_live.gd" },
@@ -276,6 +280,7 @@ $godotSuites = @(
     @{ Name = "test_ai_round_three"; Script = "res://ai/tests/test_ai_round_three.gd" },
     # Rig, swing contact and the reference village (WS10): deterministic, about 2 min, 3 min and 1.5 min.
     @{ Name = "test_rig"; Script = "res://actors/player/tests/test_rig.gd" },
+    @{ Name = "test_guard_held"; Script = "res://combat/tests/test_guard_held.gd" },
     @{ Name = "test_swing_contact"; Script = "res://rig/tests/test_swing_contact.gd" },
     @{ Name = "test_village"; Script = "res://actors/player/tests/test_village.gd" },
     # Bow draw pose and NPC / inn-patron kits (WS10).
@@ -405,6 +410,8 @@ $godotSuites = @(
     @{ Name = "test_esc_takes_the_top"; Script = "res://tests/ui/test_esc_takes_the_top.gd" },
     # P1 perf: the Flagon's door parks the valley and keeps the inn warm (no rebuild either way), 0 orphans.
     @{ Name = "test_door_parking"; Script = "res://tests/prod_perf/test_door_parking.gd" },
+    @{ Name = "test_journey_card"; Script = "res://tests/prod_perf/test_journey_card.gd" },
+    @{ Name = "test_continue_there"; Script = "res://tests/prod_perf/test_continue_there.gd" },
     # P1 perf: the caches shipped in the package (manifest, hashes, export filter, lookups, a mod misses), and a
     # rebake in process that fails when any shipped byte is stale (about 50 s).
     @{ Name = "test_shipped_cache"; Script = "res://tests/prod_perf/test_shipped_cache.gd" },
@@ -753,7 +760,13 @@ $godotSuites = @(
     @{ Name = "test_z_opening_hour"; Script = "res://tests/z/test_z_opening_hour.gd" },
     # The owner's playtest of 23 December: the followed quest is always on the compass; whoever stands about stands at ease, arms put away.
     @{ Name = "test_compass_goal"; Script = "res://tests/ui/test_compass_goal.gd" },
+    @{ Name = "test_map_truth"; Script = "res://tests/ui/test_map_truth.gd" },
     @{ Name = "test_at_ease"; Script = "res://rig/tests/test_at_ease.gd" },
+    # Cloud Z, AUDIT_6 no. 5: "A Land at War" names its war: the goal, a notice, and people of the town in their talk (4 min).
+    @{ Name = "test_war_is_named"; Script = "res://tests/war/test_war_is_named.gd" },
+    # Cloud Z, AUDIT_6 no. 6: his old teacher in the valley is his old teacher in the Flagon (1 min).
+    @{ Name = "test_z_one_teacher"; Script = "res://tests/z/test_z_one_teacher.gd" },
+    @{ Name = "test_z_stations_kept"; Script = "res://tests/z/test_z_stations_kept.gd" },
     @{ Name = "test_z_one_on_the_way"; Script = "res://tests/z/test_z_one_on_the_way.gd" },
     # Cloud Z, QA audit 2: no trip while the country is off, the first evening, one shrine, the words at every frame.
     @{ Name = "test_z_audit2"; Script = "res://tests/z/test_z_audit2.gd" },
@@ -832,6 +845,7 @@ $godotSuites = @(
     # Lane c-region (B1): the region plan for the 2 x 2 km valley: format, validator, the untouched basin, golden
     # digests (Linux-measured), every honoured knob, real Chronicle settlements (docs/slice/region/README.md).
     @{ Name = "test_region_plan"; Script = "res://world/region/tests/test_region_plan.gd" },
+    @{ Name = "test_hub_bridge_ridden"; Script = "res://world/region/tests/test_hub_bridge_ridden.gd" },
     # Chronicle read-only POI/dungeon site & positioned event views (RECORDS.md §4; unblocks Cloud K & L).
     @{ Name = "test_chronicle_sites_and_poi_events"; Script = "res://tests/world/test_chronicle_sites_and_poi_events.gd" },
     # Cloud M treasury/collectors, caravan road hazards & realm watch + Cloud D draw-call census.

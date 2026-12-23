@@ -159,7 +159,7 @@ var _bow_beats := 0           # bit 1 nock sent, bit 2 full draw sent (this wind
 var _charge_beat := false
 var ride_w := 0.0             # 0 off .. 1 astride (smoothed)
 var _ride_g := {&"walk": 0.0, &"trot": 0.0, &"canter": 0.0, &"gallop": 0.0}   # gait weights (smoothed)
-var _mclip := &""             # &"mount" | &"dismount" | &"": the clip getting on or off
+var _mclip := &""             # &"mount" | &"dismount" | &"thrown" | &"": getting on or off, or struck out of the saddle
 var _mclip_t := 0.0
 var _mclip_turn := 0.0            # ... and how far round he was from the way he faces now (radians)
 var _mclip_from := Vector3.ZERO   # where the hips stood (mount) or sat (dismount), rig-local metres from rest
@@ -441,6 +441,8 @@ func evaluate(dt: float) -> Dictionary:
 	# Soles on the ground (VoxelRig.plant_feet) wherever both feet are meant to stand: not walking, in the air,
 	# rolling, astride, sitting, getting on or off, or falling dead (those place their own feet).
 	var standing := 0.0 if (dead or _mclip != &"" or (fsm != null and fsm.state in [ActionFSM.State.DODGE, ActionFSM.State.DOWNED, ActionFSM.State.YIELDED])) else 1.0
+	if fsm != null and fsm.state == ActionFSM.State.STAGGER and fsm.clip == &"laid_out":
+		standing = 0.0                     # flat on his back
 	_step_legs(p, dead)
 	standing *= (1.0 - leg_w) * (1.0 - sit_w) * (1.0 - air_w) * (1.0 - ride_w) * (1.0 - authored_w) * (1.0 if plant_on else 0.0)
 	plant_w = standing if dt <= 0.0 else lerpf(plant_w, standing, 1.0 - exp(-16.0 * dt))
@@ -461,10 +463,18 @@ func evaluate(dt: float) -> Dictionary:
 const EASE_S := 1.5                 # the weight goes over in this time
 const EASE_HOLD_S := 9.0            # ... and stays about so long
 const EASE_FEET := Vector3(0.45, 1.3, 20.0)
+const FOLD_S := 1.1
+const PALM_IN := 34.0            # degrees
+const FOLDED := {r = {wrist = Vector3(-2.7, 2.2, 1.9), out = Vector3(-0.2, 0.1, 1.0), pole = Vector3(-1.0, -0.3, -1.2)},
+	l = {wrist = Vector3(2.7, 1.9, 2.4), out = Vector3(0.2, 0.1, 1.0), pole = Vector3(1.0, -0.3, -1.2)}}
+var long_skirt := false          # VoxelRig.long_skirt
+var hilt_by_hand := false        # a sword at the left hip: that arm hangs beside it
 var _ease_w := 0.0
+var _folded := 0.0
+static var _folded_pose := {}
 
 
-func _at_ease(p: Dictionary, br: float) -> void:
+func _at_ease(p: Dictionary, br: float, dt: float) -> void:
 	_ease_w = (1.0 - gait_w) * (1.0 - sit_w) * (1.0 - air_w) * (1.0 - crouch_w) * (1.0 - ride_w)
 	p[&"lower_arm_r"] = Vector3(-15.0 * _ease_w, 0.0, 0.0)
 	p[&"lower_arm_l"] = Vector3(-12.0 * _ease_w, 0.0, 0.0)
@@ -487,6 +497,26 @@ func _at_ease(p: Dictionary, br: float) -> void:
 	_add(p, &"shoulder_r", Vector3(0.0, -0.10 + 0.03 * br, 0.0) * up)
 	_add(p, &"shoulder_l", Vector3(0.0, -0.10 + 0.03 * br, 0.0) * up)
 	_add(p, &"feet", EASE_FEET * up)
+	if not long_skirt:
+		return
+	# The leg that carries is not seen under a long skirt, and all that was left of the pose stood like a doll with its arms
+	# held off (the lead, 23 December): there the trunk carries more of it, and the hands mostly lie one over the other
+	# before the belt (one alone, where a hilt is in the other's way).
+	_add(p, &"hips", Vector3(0.0, -3.0 * k, 1.4 * k))
+	_add(p, &"torso", Vector3(1.0 * up, 4.0 * k, -2.6 * k))
+	_add(p, &"head", Vector3(3.0 * up, -3.0 * k, 2.2 * k))
+	var folds := (stowed or weapon_stance == &"") and fposmod(floorf(t / hold) + floorf(own * 7.0), 3.0) < 2.0
+	_folded = move_toward(_folded, 1.0 if folds else 0.0, dt / FOLD_S)
+	var lie := smoothstep(0.0, 1.0, _folded) * up
+	if lie > 0.001:
+		if _folded_pose.is_empty():
+			_folded_pose = RigPoseKit.pose(FOLDED)
+			for sd: float in [-1.0, 1.0]:                # they hang from the wrist, palms to the belt
+				var hand := &"hand_r" if sd < 0.0 else &"hand_l"
+				_folded_pose[hand] = (_folded_pose[hand] as Vector3) + Vector3(0.0, 0.0, -PALM_IN)
+		for b: StringName in ARMS:
+			if _folded_pose.has(b) and not (hilt_by_hand and String(b).ends_with("_l")):
+				p[b] = _lerp_near(p.get(b, Vector3.ZERO), _folded_pose[b], lie)
 
 func _base(dt: float) -> Dictionary:
 	var g := style
@@ -553,7 +583,7 @@ func _base(dt: float) -> Dictionary:
 	p[&"upper_arm_r"] = Vector3(0.0, 0.0, -2.0 - br * 0.6 - weight_shift * 0.6)
 	p[&"upper_arm_l"] = Vector3(0.0, 0.0, 2.0 + br * 0.6 - weight_shift * 0.6)
 	p[&"hips_offset"] = Vector3(weight_shift * 0.16 * S, br * 0.12 * S, 0.0)
-	_at_ease(p, br)
+	_at_ease(p, br, dt)
 	# Gait (additive on top of standing / crouching).
 	var w := gait_w
 	var s := sin(phase)
@@ -1723,7 +1753,32 @@ func play_gesture(kind: StringName) -> void:
 	event.emit(kind, {})
 
 
+## Struck out of the saddle: the limbs are the knockdown's (ActionFSM.stagger), only the hips come from up there: across
+## at an even pace and down as anything falls.
+const THROWN_LIFT_M := 0.12
+const THROWN_G := 9.8
+
+
+func _thrown_layer(p: Dictionary, dt: float) -> void:
+	_mclip_t += dt
+	var end := VoxelRig.real_hips(p.get(&"hips_offset", Vector3.ZERO), leg_k, hips_rest)
+	var up := maxf(_mclip_from.y - end.y, 0.05)
+	var v0 := sqrt(2.0 * THROWN_G * THROWN_LIFT_M)
+	var land := (v0 + sqrt(v0 * v0 + 2.0 * THROWN_G * up)) / THROWN_G
+	if _mclip_t >= land:
+		_mclip = &""
+		event.emit(&"body_fall", {weight = 1.0})
+		return
+	var u := _mclip_t / land
+	var y := _mclip_from.y + v0 * _mclip_t - 0.5 * THROWN_G * _mclip_t * _mclip_t
+	p[&"hips_offset"] = Vector3(lerpf(_mclip_from.x, end.x, u), y, lerpf(_mclip_from.z, end.z, u))
+	p[&"hips_abs"] = Vector3.ONE
+
+
 func _mount_layer(p: Dictionary, dt: float) -> void:
+	if _mclip == &"thrown":
+		_thrown_layer(p, dt)
+		return
 	var c := style.clip(_mclip)
 	if c.is_empty():
 		_mclip = &""

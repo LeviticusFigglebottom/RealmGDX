@@ -341,7 +341,7 @@ func _go() -> void:
 
 	# CG11
 	var fog: Dictionary = mk.slot(0)
-	(fog["fog"] as PackedByteArray).fill(0)
+	fog["fog"].fill(0)
 	var blank := PackedByteArray()
 	blank.resize(MapKnowledge.FOG_BYTES)
 	fog["fog"] = blank

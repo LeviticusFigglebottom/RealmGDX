@@ -2097,9 +2097,7 @@ func export_state_dict(include_checksum: bool = true) -> Dictionary:
 	}
 	if not systems_rumor_delay_enabled:
 		body["systems_rumor_delay_enabled"] = false
-	if include_checksum:
-		body["checksum_sha256"] = RealmRng.hash_variant(body)
-	return body
+	return RealmRng.sealed(body, "checksum_sha256", true) if include_checksum else body
 
 
 ## Atomic lossless `$i64` restore, rejecting tampered or malformed payloads cleanly!

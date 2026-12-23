@@ -843,7 +843,9 @@ func apply_restored() -> Dictionary:
 			(ws as ValleyWildernessSites).import_state_dict(sh["wilderness_sites_state"])
 		var st: Variant = host.get("activity_stations")
 		if sh.get("activity_stations_state") is Dictionary and not (sh["activity_stations_state"] as Dictionary).is_empty() and st is ValleyActivityStations:
-			(st as ValleyActivityStations).import_state_dict(sh["activity_stations_state"])
+			var took := (st as ValleyActivityStations).import_state_dict(sh["activity_stations_state"])
+			if not bool(took.get("ok", false)):
+				push_warning("the stations' state was not taken back: %s" % String(took.get("error", "")))
 		if sh.get("caravans_state") is Dictionary and caravans != null:
 			caravans.import_state_dict(sh["caravans_state"])
 		var lc: Variant = host.get("living_clock")

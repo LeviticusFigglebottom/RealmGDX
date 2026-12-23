@@ -14,6 +14,9 @@ const PEOPLE := {
 	"round": {body = "masc", build = "lean", height = "tall", skin = "bronze", hair = "topknot", dress = "spellblade", arch = "flanged_mace", shield = "round_shield"},
 	"belted": {body = "masc", build = "average", height = "average", skin = "umber", hair = "short", beard = "full", dress = "man_at_arms", arch = "", shield = "heater_shield", hip = "arming_sword"},
 	"lent": {body = "masc", build = "average", height = "average", skin = "umber", hair = "long", beard = "full", dress = "man_at_arms", arch = "arming_sword", shield = "kite_shield", back = "recurve_bow"},
+	"healer": {role = "healer", body = "fem", build = "average", height = "average", skin = "fair", hair = "tied", dress = "plain", arch = "arming_sword", shield = "round_shield"},
+	"unarmed": {role = "healer", body = "fem", build = "average", height = "average", skin = "fair", hair = "tied", dress = "plain", arch = "", shield = ""},
+	"gown": {role = "commoner", look = {"gear_kit": "outlaw"}, body = "fem", build = "average", height = "average", skin = "fair", hair = "tied", dress = "plain", arch = "falchion", shield = ""},
 	"shirt": {body = "masc", build = "lean", height = "average", skin = "tan", hair = "tied", beard = "none", dress = "plain", arch = "arming_sword", shield = ""},
 }
 const WORN := {"mail": ["arm.hauberk", "arm.coif", "arm.boots"], "plate": ["arm.hauberk", "arm.cuirass", "arm.spaulders", "arm.vambraces", "arm.gauntlets", "arm.cuisses", "arm.greaves", "arm.sabatons"], "cloak": ["arm.cloak"]}
@@ -40,7 +43,7 @@ static func person(parent: Node, name: String) -> RigActor:
 
 static func dressed(parent: Node, w: Dictionary) -> RigActor:
 	var look := {"body": w.body, "build": w.build, "height": w.height, "skin": w.skin, "hair": {"style": w.hair, "colour": "black"}, "beard": {"style": w.get("beard", "none")}}
-	var desc := HeroLook.rig_desc(look, String(w.dress))
+	var desc := HeroLook.rig_desc(look, String(w.dress)) if not w.has("role") else NpcAssembler.build_rig_desc({"role": w.role, "sex": "f", "person_seed": 77, "lineage_seed": 77}.merged(w.get("look", {})))
 	var kit := {}
 	for k: String in w.get("worn", []):
 		for base: String in WORN[k]:
@@ -121,6 +124,8 @@ func _run() -> void:
 			an.speed = v
 			an.local_vel = Vector3(0, 0, v)
 			an.stance = &""
+			an.long_skirt = a.rig.long_skirt
+			an.hilt_by_hand = a.rig.hilt_at_left()
 			if &"stowed" in a.rig:
 				a.rig.set(&"stowed", st in ["away", "walk", "run", "crouch", "sit"])
 				an.set(&"stowed", a.rig.get(&"stowed"))

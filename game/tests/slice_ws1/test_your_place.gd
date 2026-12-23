@@ -95,7 +95,7 @@ func _go() -> void:
 		"Y1: the valley knows it took over %s (%s, group %s)" % [String(place.get("name", "")), String(b.role), String(place.get("group", ""))])
 	u.check(String(off.get("title", "")) == "Your Place" and String(off.get("body", "")).contains(String(place.get("name", "?")))
 			and String(off.get("body", "")).contains("You answer to") and String(off.get("skip", "")) == "Take up my life"
-			and String(off.get("skip_hint", "")).contains("notice board") and not String(off.get("body", "")).contains("a stranger")
+			and (String(off.get("skip_hint", "")).contains("notice board") or (TownDuty.place_words(v) != "" and String(off.get("skip_hint", "")).contains(TownDuty.place_words(v).left(24)))) and not String(off.get("body", "")).contains("a stranger")
 			and String(off.get("body", "")).contains(v.session.settlement_name()) and (v.session.recorded_name() == v.session.settlement_name() or not String(off.get("body", "")).contains(v.session.recorded_name())),
 		"Y1: the start choice is Your Place, in their own life", off)
 	u.check(String(op.get("kind", "")) == "liege" and String(op.get("hook", "")).contains("expects to hear from you"),

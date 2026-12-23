@@ -75,12 +75,22 @@ func _boot(tag: String, crown := "", seed_val := 0, preset := "") -> bool:
 
 
 func _world(crown: String, preset: String) -> int:
+	# The war is fought once beforehand on a copy of the world (WW.fought); a setting that has no such war takes the next best.
+	var best: Callable = WW.march_and_win
+	var next: Callable = WW.can_win
+	var first := 8
 	match crown:
 		"beset":
-			return WW.crown_where(preset, "beset", WW.will_lose, 4)
+			best = WW.march_and_lose
+			next = WW.will_lose
+			first = 4
 		"middling":
-			return WW.crown_where(preset, "middling", func(ch: Object, r: Dictionary) -> bool: return WW.in_peace(ch, r) and not WW.targets(ch, r).is_empty())
-	return WW.crown_where(preset, "great", WW.can_win, 8)
+			best = WW.has_outsider
+			next = func(ch: Object, r: Dictionary) -> bool: return WW.in_peace(ch, r) and not WW.targets(ch, r).is_empty()
+			first = 11
+	var row := crown if crown != "" else "great"
+	var sd := WW.crown_where(preset, row, best, first)
+	return sd if sd != 0 else WW.crown_where(preset, row, next, first)
 
 
 func _quit_journey() -> void:
@@ -304,6 +314,10 @@ func _hear_person(kind: String, says: String, sec := 120.0, off_m := 15.0) -> Di
 		alone = alone and m.people.filter(func(q: WarMessenger.Person) -> bool: return q.state != "waiting").size() <= 1
 		var w := m.walker()
 		if w == null or w.kind != kind:
+			if m.state == "here" and m.last_prompt.contains("Hear the messenger"):    # the host's own runner came first: he is heard, and goes
+				await _press(&"interact")
+				await _frames(4)
+				await _click("messenger_go")
 			continue
 		if from == Vector3.INF:
 			from = w.pos
@@ -452,7 +466,7 @@ func _run() -> void:
 
 func _journey_march() -> void:
 	print("-- MARCH")
-	if not await _boot("march"):
+	if not await _boot("march", "", WW.crown_where("", "great", WW.long_road, 14)):
 		_ok("MARCH", "New Journey boots the valley", false)
 		return
 	var d := await _declare("MARCH")
