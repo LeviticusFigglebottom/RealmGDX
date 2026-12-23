@@ -1391,6 +1391,8 @@ func tick_combat(dt: float, rows: Array, frozen := false) -> Dictionary:
 				rec.rouse_t = -1.0                        # up, and it knows who it was (a blow in the meantime ends the pause)
 				if int(rec.hurt_by_slot) < 0:
 					rec.hurt_by_slot = int(rec.rouse_slot)
+		if float(rec.max_poise) > 0.0 and float(rec.height_m) > 0.0:
+			LordShow.maim(CreatureLibrary.spec_of(String(rec.figure)), rec, dt)
 		if float(rec.hurt_t) >= 0.0:
 			rec.hurt_t += dt
 			if float(rec.hurt_t) > 0.25:
@@ -3344,6 +3346,10 @@ func _sync_crowds(dt: float) -> void:
 				phase = float(st[1])
 			elif clip == "notice" and not crowd.has_clip("notice"):
 				clip = "signature"
+			var off := LordShow.maimed(shows, rec, clip, phase)
+			clip = String(off[0])
+			phase = float(off[1])
+			rec["stump"] = bool(off[2])
 		elif kit and int(rec.swing_n) % 2 == 0 and clip in ["rear", "strike"] and crowd.has_clip(clip + "2"):
 			clip += "2"
 		if not crowd.has_clip(clip):
@@ -3366,10 +3372,12 @@ func _sync_crowds(dt: float) -> void:
 		if kit and _as_person(rec, key, Transform3D(basis, at), clip, play.phase, dt):
 			continue
 		var solid := 1.0 - _ghost(rec, world_base + at, dt)
+		var wears := int(rec.coat)
 		if lord:
 			rec["lies_at"] = Transform3D(basis, at)
 			rec.coat = LordShow.coat(shows, LordShow.face(shows, int(rec.coat), int(rec.get("face", 0))), bool(rec.get("taken", false)), bool(rec.get("alone", false)))
-		crowd.add(Transform3D(basis, at), play, int(rec.coat) if kit else int(_crowd_coat.get(key, 0)), Color(Color.WHITE, solid))
+			wears = maxi(0, (shows["coats"] as Dictionary).keys().find("stump")) if bool(rec.get("stump", false)) else int(rec.coat)
+		crowd.add(Transform3D(basis, at), play, wears if kit else int(_crowd_coat.get(key, 0)), Color(Color.WHITE, solid))
 	for sid: String in _crowds:
 		(_crowds[sid] as CreatureCrowd).finish()
 	if presence != null:

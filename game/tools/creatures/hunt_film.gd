@@ -2,7 +2,8 @@ extends "res://tools/creatures/wild_frames.gd"
 ## The beasts of the open country as a player meets them, through his own camera: a bear's warning and the way out of it, a
 ## deer brought down with the bow and dressed, and what feet leave in snow, mud and sand.
 ##   REALM_REGION=1 godot --path game --script res://tools/creatures/hunt_film.gd -- out=<dir> --saves-root=<dir> --prefs-dir=<dir>
-##     [do=bear,hunt,prints]
+##     [do=bear,hunt,prints,tour] [kinds=seal,crab,...] [seed=<n>]
+## `tour`: the nearest group of each of the kinds in its own land, from where it does not mind him, near, and as he comes on.
 
 const SOILS := {1: "snow", 2: "mud", 3: "sand"}
 
@@ -23,6 +24,8 @@ func _film(lv: Node, world: ValleyWorld, _wm: WildMonsters, rider: RigActor, cam
 		await _bear(lv, world, rider, view, hunt)
 	if what.has("hunt"):
 		await _hunt(lv, world, rider, view, hunt)
+	if what.has("tour"):
+		await _tour(lv, world, rider, view, cam)
 	if what.has("prints"):
 		await _prints(lv, world, rider, dir, view, cam)
 	if own != null:
@@ -47,6 +50,64 @@ func _group(view: RegionFaunaView, kinds: Array, ok := Callable()) -> Dictionary
 				if not ok.is_valid() or bool(ok.call(g)):
 					best = g
 	return best
+
+
+func _tour(lv: Node, world: ValleyWorld, rider: RigActor, view: RegionFaunaView, cam: Camera3D) -> void:
+	var kinds: PackedStringArray = []
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("kinds="):
+			kinds = a.substr(6).split(",", false)
+	var f := view.fauna
+	for k: String in kinds:
+		var kd: Dictionary = f.kinds.get(k, {})
+		var best := {}
+		var when: Array = kd.get("when", ["day"])
+		var phase := "day" if when.has("day") else String(when[0])
+		var c0 := f.cell_at(-f.design.half, -f.design.half)
+		var c1 := f.cell_at(f.design.half, f.design.half)
+		for cz in range(c0.y, c1.y + 1):
+			for cx in range(c0.x, c1.x + 1):
+				for g: Dictionary in f.cell_plan(Vector2i(cx, cz)):
+					if String(g["kind"]) == k and f.group_shows(g, phase, "clear") and (best.is_empty() or (g["c"] as Vector2).length() < (best["c"] as Vector2).length()):
+						best = g
+		if best.is_empty():
+			print("FILM tour: no %s in this land" % k)
+			continue
+		var hour: float = {"day": 10.5, "dusk": 19.0, "night": 22.0}[phase]
+		(lv.get("ai_director") as AiDirector).set_hour(hour)
+		var c := best["c"] as Vector2
+		var bird := String(best["cls"]) != "ground"
+		_put(lv, world, rider, c + Vector2(30.0, 0.0), c)
+		print("FILM tour %s at %s (%s), there %s" % [k, c, phase, await _here(lv, world, rider)])
+		var snap: Dictionary = (lv.get("session").call("sync_weather_to_world", world.region.design.biome_at(c.x, c.y), -1, true) as Dictionary).duplicate(true)
+		snap["hour"] = int(hour)
+		snap["minute"] = 0
+		lv.get("atmosphere_rig").call("apply_snapshot", snap, {"target_center": Vector3(c.x, world.ground_y_at(c.x, c.y), c.y), "volume_radius": 30.0, "volume_height": 20.0, "apply_shader_globals": true, "precip_density_scale": 1.0})
+		await _seconds(4.0)
+		c = c if bird else _at(view, best)
+		var life := kd.get("life", {}) as Dictionary
+		var far := maxf(float(life.get("stand_m", 0.0)), float(kd.get("flee_m", 6.0))) + 2.0
+		_put(lv, world, rider, c + Vector2(far, 0.0), c)
+		await _seconds(2.0)
+		_clear_cards()
+		var spec := CreatureLibrary.spec_of(String(kd["creature"]))
+		var st := spec.get("stature", {}) as Dictionary
+		var big := maxf(float(st.get("height", 0.6)), float(st.get("length", 0.8)) * 0.6)
+		var y := maxf(world.ground_y_at(c.x, c.y), f.design.water_at(c.x, c.y)) + (4.0 if bird else 0.0)
+		cam.make_current()
+		for shot: Array in [["land", 7.0 + big * 4.0, 1.7], ["near", 1.0 + big * 2.6, 0.35 + big * 0.9]]:
+			for i in 3:
+				var way := Vector2.from_angle(0.5 + float(i) * 0.5)
+				var p := c + way * float(shot[1])
+				cam.global_position = Vector3(p.x, maxf(world.ground_y_at(p.x, p.y), y - 3.0) + float(shot[2]), p.y)
+				cam.look_at(Vector3(c.x, y + float(st.get("height", 0.5)) * 0.45, c.y))
+				await _seconds(0.5)
+				await _save("tour_%s_%s%d" % [k, shot[0], i])
+		if not bird:
+			_put(lv, world, rider, c + Vector2(maxf(float(life.get("stand_m", 0.0)) * 0.75, float(kd.get("flee_m", 6.0)) * 0.6), 0.0), c)
+			for i in 4:
+				await _seconds(0.5)
+				await _save("tour_%s_met%d" % [k, i])
 
 
 func _at(view: RegionFaunaView, g: Dictionary) -> Vector2:

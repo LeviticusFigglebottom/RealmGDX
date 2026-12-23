@@ -81,18 +81,19 @@ class Rime(Water):
             b("sway_crack%d" % i, e + (w - e) * (.08 + .33 * i), "sway_fore_r%d" % i)
         for i in range(SPLINTERS):
             b("sway_splinter%d" % i, e + (w - e) * (BREAKS[0] + .02 + .02 * i), "sway_fore_r0")
+        b("sway_stump", self.at["sway_upper_r"], "sway_trunk")         # what is left at the shoulder: it goes with the arm, and is inside it
         for n in self.order:
             k.bone(n, self.at[n], self.par[n])
 
     # ---- one moment
     USUAL = dict(trunk=(0, 27, 0), lean=(0, 0, 0), tip=(0, 0, 0), brow=(0, 0, 0), head=(0, 0, 0), lids=(0,), left=tuple(WRIST), right=(-17, 5.2, 5), pole_l=(.75, .8, -.4), pole_r=(-.75, .8, -.4), front_l=(0, 0, 1), front_r=(0, 0, 1),
-                 flat_l=(1,), flat_r=(1,), turn_l=(0,), turn_r=(0,), spin=(0,), crack=(0, 0, 0), mantle=(0, 0, 0), king=(0, 0, 0, 0, 0, 0))
+                 flat_l=(1,), flat_r=(1,), turn_l=(0,), turn_r=(0,), spin=(0,), crack=(0, 0, 0), mantle=(0, 0, 0), king=(0, 0, 0, 0, 0, 0), sunk=(0,))
 
     def state(self, free=None, limbs=None, **said):
         """trunk, lean: where the block is and how it is turned; tip: (x, z, 1) where its icicle stands on the floor, if it does: then that says how high the block is.
         left, right: the wrists, in the hall; pole: where the elbow goes; front: where the front of the forearm looks; flat: 1 the hand lies on the floor, 0 it goes on in the line of the arm, turned about the upright by `turn`.
         spin: all of it turned about where it stands. brow: the ice over his head; head: his own. crack: how far each length of the right arm is cracked.
-        king: (moved x y z, turned) from how he hangs; limbs: his own joints; free: {bone: (how far, place, turn)} what is no longer frozen to anything."""
+        king: (moved x y z, turned) from how he hangs; limbs: his own joints; free: {bone: (how far, place, turn)} what is no longer frozen to anything; sunk: 1 and the floor does not hold that up."""
         p = {n: np.atleast_1d(np.array(said.pop(n, v), float)) for n, v in self.USUAL.items()}
         assert not said, said
         for n, v in HANGS.items():
@@ -123,7 +124,7 @@ class Rime(Water):
         """Nothing goes into the floor: a hand that would is held higher, a piece that has come off lies on it."""
         said, S = p, self.laid(p)
         for _ in range(4):
-            sunk = {sd: self.low(S, "sway_hand_" + sd[0]) for sd in ("left", "right") if self.soles}
+            sunk = {sd: self.low(S, "sway_hand_" + sd[0]) for sd in ("left", "right") if self.soles and not (sd == "right" and p["sunk"][0])}
             if all(v > -.15 for v in sunk.values()):
                 break
             p = {n: v + (0, max(0.0, .1 - sunk[n]), 0) if n in sunk else v for n, v in p.items()}
@@ -142,7 +143,7 @@ class Rime(Water):
                 P, R = P + (q[1:4] - P) * q[0], falls.between(R, rot(q[4:7]), q[0])
                 v = self.soles.get(n + "+" if n + "+" in self.soles and "free " + n.replace("fore", "hand")[:-1] not in p else n)
                 if v is not None:
-                    P = P + V3(0, max(0.0, -P[1] - float((v @ R.T)[:, 1].min())), 0)
+                    P = P + V3(0, max(0.0, -P[1] - float((v @ R.T)[:, 1].min())) * (1 - min(1.0, p["sunk"][0])), 0)
             S[n] = (P, R)
 
         def on(n, par, R=None):
@@ -191,6 +192,8 @@ class Rime(Water):
             Ff, Fu = self.F0[sd]
             front = p["front" + sd]
             put("sway_upper" + sd, s, frame_of(e - s, Rt @ V3(0, 1, 0)) @ Fu.T)
+            if sd == "_r":
+                put("sway_stump", s, frame_of(e - s, Rt @ V3(0, 1, 0)) @ Fu.T)
             put("sway_fore" + sd + "0", e, frame_of(wr - e, front) @ Ff.T)
             for i in (1, 2):
                 on("sway_fore%s%d" % (sd, i), "sway_fore%s%d" % (sd, i - 1))
@@ -395,6 +398,20 @@ def _cracks(k, D, rnd):
         _ice(k, "splinter%d" % i, "sway_splinter%d" % i, a, a + F @ V3(x * .3, L, z * .3), r_, r_, rnd, up=F[:, 2], tip=.15, n=3, mat="ice")
 
 
+def _broken(k, D, rnd):
+    """Where the right arm was: the shoulder it broke from, clear and dark within, pale at the edge. The arm hides it while there is one."""
+    s = SHOULDER * V3(-1, 1, 1)
+    U = D.F0["_r"][1]
+    q = lambda x, l, z: s + U @ V3(x, l, z)                            # noqa: E731
+    k.tube("broken_a", "ice", "sway_stump", [list(q(0, -2.4, 0)) + [2.2, 2.2], list(q(0, 2.0, 0)) + [2.45, 2.4], list(q(0, 4.6, 0)) + [2.3, 2.2]], up=list(U[:, 2]), lopsided=True)
+    k.tube("broken_b", "deep", "sway_stump", [list(q(0, 3.0, 0)) + [1.75, 1.7], list(q(0, 4.95, 0)) + [1.6, 1.55]], up=list(U[:, 2]), lopsided=True)
+    for i in range(8):
+        a = math.tau * i / 8 + rnd.uniform(-.2, .2)
+        o = V3(math.sin(a), 0, math.cos(a))
+        L = (7.4, 5.4, 6.2, 5.0, 8.0, 5.5, 6.6, 5.1)[i]
+        _ice(k, "broken_%d" % i, "sway_stump", q(o[0] * 2.0, 1.2, o[2] * 2.0), q(o[0] * 2.15, L, o[2] * 2.15), .95, .55, rnd, up=U @ o, mat=("pale", "lip", "ice", "lip", "pale", "ice", "pale", "lip")[i], tip=.14, root=1.0, n=3)
+
+
 def boss_rime_wight():
     k = Kit("boss_rime_wight", "The rime wight: a king who died in the snow, small and old, and the ice took him up and went on. It walks on its two arms and swings him between them like the clapper of a bell. When an arm goes up, look along it: if a crack runs down, the blow will not come from there.", .24)
     for m, kd, f in (("ice", "crystal", dict(grain=.08, streak=5, top=.16, under=.30, edge=.12)), ("old", "crystal", dict(grain=.10, streak=4, top=.14, under=.28, edge=.10)), ("pale", "crystal", dict(grain=.08, streak=5, top=.14, under=.30, edge=.12)), ("deepice", "crystal", dict(grain=.10, streak=4, top=.16, under=.26, edge=.08)), ("deep", "matte", dict(grain=.10, streak=4, top=.10, under=.24, edge=.06)), ("lip", "matte", dict(grain=.05)), ("crack", "matte", dict(grain=0, top=0, under=0, edge=0)),
@@ -411,7 +428,8 @@ def boss_rime_wight():
     _king(k)
     _crown(k)
     _cracks(k, D, rnd)
-    ICE = ["back*", "flank*", "peak*", "tail*", "bar_*", "cowl*", "cap*", "drip*", "arm_*", "splinter*"]
+    _broken(k, D, random.Random(31))
+    ICE = ["back*", "flank*", "peak*", "tail*", "bar_*", "cowl*", "cap*", "drip*", "arm_*", "splinter*", "broken_*"]
     k.tint("ice_deep", .60, ICE, spots={"scale": 1.3, "stretch": [1, .10, 1], "min": .60, "seed": 3})                # it cracks and clears along its length
     k.tint("ice_lite", .55, ICE, spots={"scale": .9, "stretch": [1, .12, 1], "min": .68, "seed": 7})
     k.tint("silt", .65, ["back*", "flank*", "peak*", "tail*"], spots={"scale": 1.7, "stretch": [.22, 1.6, .22], "min": .70, "seed": 11})               # thin dirty years in it, as in every old glacier
@@ -434,6 +452,9 @@ def boss_rime_wight():
     k.extra.update(grand=True, hot=["signature"], impact="stone", stature={"height": 2.7, "radius": .62, "length": 1.4, "clear": 0.0})
     k.life = {"body": "sway_trunk", "head": "head", "look": [["head", .35, .3, 0]], "points": {"head": {"bone": "head", "at": [0, 33.15, 4.2]}, "weapon_r": {"bone": "sway_hand_r", "at": [r(v) for v in D.at["sway_hand_r"] + V3(0, -3, 1)]}}}
     leaves(k, ["crown*"], "sway_crown", list(CROWN))
+    arm = ["arm_r_*", "crack_*", "lip_*", "splinter*"]                 # and without the arm that broke (`a`: so that it does not count as a look of its own)
+    k.coats["stump"] = {"paint": [{"mode": "cut", "parts": arm, "a": 1}]}
+    k.coats["stump_taken"] = {"paint": [{"mode": "cut", "parts": arm + ["crown*"], "a": 1}]}
     _rime_clips(k, D)
     return k
 
@@ -517,13 +538,20 @@ def _rime_clips(k, D):
     low1 = S(free=fell(1, 2.0, 2.2), trunk=(1, 25, 3), tip=(0, -2, 1), lean=(20, -44, -4), head=(-14, 30, 0), left=(20, 5.2, 8), right=(-49, 24, -16), pole_r=(-.2, .2, -1), **stump)
     swept = S(free=fell(1, 2.0, 2.2), trunk=(2, 25, 9), tip=(0, 3, 1), lean=(20, 42, 4), head=(-12, -26, 0), left=(20, 5.2, 8), right=(7, 15, 56), pole_r=(-1, .3, .4), front_r=(1, 0, -.3), **stump)
     over = S(free=fell(1, 2.0, 2.2), trunk=(2, 25, 5), tip=(0, 1, 1), lean=(14, 50, 4), head=(-10, -30, 0), left=(20, 5.2, 8), right=(20, 14, 50), pole_r=(-1, .3, .6), front_r=(.8, 0, -.6), **stump)
-    whole = S(trunk=(1, 27, 1), tip=(0, 0, 1), lean=(8, 0, -1), head=(0, 0, 2), left=(17.4, 5.2, 4.4), right=(-20, 7, 10), turn_l=(8,), crack=(.6, .6, .6), flat_r=(.6,))
-    half = S(free=fell(.55, 3, 3), trunk=(1.5, 26, 3), tip=(0, .5, 1), lean=(12, 24, 2), head=(-6, -10, 0), left=(18, 5.2, 6), right=(-20, 16, 28), pole_r=(-1, .5, 0), front_r=(.6, 0, .5), crack=(1, 1, 1), flat_r=(0,))
+    # what struck does not outlast the blow: it goes at the shoulder, and he is left with none
+    laid_ = lambda sd, i, to: tuple(falls.eul(frame_of((math.sin(math.radians(to)), 0, math.cos(math.radians(to))), (0, 1, 0)) @ D.F0[sd][i].T, (0, 0, 0)))      # noqa: E731
+    f_, u_ = laid_("_r", 0, 118), laid_("_r", 1, 28)
+    gone = lambda y, a=0: {"sway_fore_r0": (1, (27, y, 27), (f_[0] + a, f_[1], f_[2] + a)), "sway_upper_r": (1, (10, y * .8, 33), (u_[0] - a, u_[1], u_[2])), "sway_splinter0": (1, (3, y * .5, 38), (84, 30, 0)), **fell(1, 2.0, 2.2)}      # noqa: E731
+    rest_ = dict(tip=(0, -1, 1), left=(20, 5.2, 8), right=(-34, 8, 20), pole_r=(-.7, .5, .8), flat_r=(0,), crack=(1, 1, 1))
+    flies = S(free=gone(9, 40), trunk=(2, 25, 4), lean=(13, 30, 8), brow=(-2, 0, 0), head=(-4, -20, 0), **rest_)
+    down_ = S(free=gone(0), trunk=(2.5, 24, 3), lean=(17, 2, 15), brow=(3, 0, 0), head=(12, -6, 6), **rest_)
+    off = S(free=gone(0), trunk=(2.5, 24.6, 3), lean=(14, -4, 13), brow=(2, 0, 0), head=(4, -4, 6), **rest_)
     E = .62
     L_ = E + (1 - E) * LAND
     D.keys("feint", [s0, (.14, S(**side)), (.25, lie((0, 0, 0))), (.28, lie((0, 0, 1))), (.31, lie((0, 1, 1))), (.34, lie((1, 1, 1))), (.40, lie((1, 1, 1))),
-                     (.47, S(free=fell(.7, 14, 12, 30), **dict(high, trunk=(1, 26, 1), lean=(4, -16, -6), right=(-36, 44, -8), pole_r=(-.6, -.3, -.8), crack=(1, 1, 1)))), (.54, low), (.57, low), (E, low1), (L_, swept), (L_ + .03, over), (.92, half), (.975, whole), end], 2.6, near_enough=.6)
+                     (.47, S(free=fell(.7, 14, 12, 30), **dict(high, trunk=(1, 26, 1), lean=(4, -16, -6), right=(-36, 44, -8), pole_r=(-.6, -.3, -.8), crack=(1, 1, 1)))), (.54, low), (.57, low), (E, low1), (L_, swept), (L_ + .03, over), (L_ + .075, flies), (.965, down_), (1, off)], 2.6, near_enough=.6)
     k.extra["feint"] = {"turn": .40, "end": E}
+    _mend(k, D, off, gone(0), rest_, end)
 
     # ---- struck, and staggered: one arm gives, and it stands on the icicle like something stuck in the snow
     D.keys("hurt", [s0, (.34, S(trunk=(0, 26.6, -5), lean=(-10, 12, 6), brow=(-8, 6, 3), head=(-14, 8, 9), left=(17.4, 5.2, 4.4), right=(-16.6, 5.2, 7.4), turn_l=(8,), turn_r=(-10,))), end], .5)
@@ -547,6 +575,65 @@ def _rime_clips(k, D):
     _the_end(k, D, stand)
 
 
+def _mend(k, D, off, lying, held, end):
+    """He stands on the one arm and his icicle until OPEN; then what lies about him goes into the floor, up the inside of him, and out at the shoulder:
+    each length comes out of the end of the one before, thick ones first, and he sets the new arm down."""
+    S = D.state
+    OPEN = .58
+    T = lambda u: OPEN + (1 - OPEN) * u                                # noqa: E731
+    lean = lambda y, x, a, b_, h, **q: S(free=lying, trunk=(2.5, y, 3), lean=(x, a, b_), brow=(2, 0, 0), head=h, **dict(held, **q))      # noqa: E731
+    ready = lean(24.4, 15, -6, 12, (-2, -10, 4), right=(-42, 45, 9), pole_r=(-.2, 1, .3))
+    rows = [(0, off), (.13, lean(24.0, 17, -5, 15, (14, -6, 8), lids=(.5,))), (.25, lean(24.9, 12, -3, 12, (6, 2, 5), lids=(.2,))), (.36, lean(24.1, 16, -6, 15, (12, 24, 6))), (.47, lean(24.8, 12, -4, 12, (4, 26, 4))), (OPEN, ready)]
+    arm = ["sway_upper_r", "sway_fore_r0", "sway_fore_r1", "sway_fore_r2", "sway_hand_r"]
+    small = ["sway_splinter%d" % i for i in range(SPLINTERS)]
+    place = lambda P, R, near=(0, 0, 0): (1, tuple(P), tuple(falls.eul(R, near)))      # noqa: E731
+    was = {n: ready[n] for n in arm + small}
+    body = lambda w, **q: dict(dict(trunk=(2.5 - 1.5 * w, 24.4 + 2.8 * w, 3 - 2 * w), tip=(0, -1, 1), lean=(15 - 10 * w, -6 + 12 * w, 12 - 15 * w), brow=(2 - 5 * w, 0, 0), head=(-2, -10 - 16 * w, 4), left=(20 - 2.6 * w, 5.2, 8 - 3.6 * w), turn_l=(8 * w,), crack=(0, 0, 0),      # noqa: E731
+                                    right=(-42, 45, 9), pole_r=(-.2, 1, .3), front_r=(0, .3, 1), flat_r=(0,), sunk=(1,)), **q)
+    lengths = [UPPER + .4, FORE * BREAKS[0], FORE * (BREAKS[1] - BREAKS[0]), FORE * (1 - BREAKS[1]), 7.0]
+    span = [(.17, .37), (.33, .50), (.47, .61), (.58, .70), (.68, .78)]     # when each length comes
+    near = {}
+
+    def grown(u):
+        q = body(pm.smooth(min(1, u / .8)))
+        N = D.solve(S(**q).said)
+        x = [pm.smooth(min(1, max(0, (u - a) / (b - a)))) for a, b in span]
+        s, e, w = N[arm[0]][0], N[arm[1]][0], N[arm[4]][0]
+        d, f = unit(e - s), unit(w - e)
+        # along the upper arm, as long as it is still in there
+        c = falls.between(np.eye(3), frame_of(d, (0, 0, 1)) @ frame_of(f, (0, 0, 1)).T, 1)
+        turned = lambda w_: falls.between(c, np.eye(3), w_)            # noqa: E731
+        out = {arm[0]: (s - d * lengths[0] * (1 - x[0]), N[arm[0]][1])}
+        at = out[arm[0]][0] + (e - s)
+        Q = turned(x[1])
+        for i in (1, 2, 3, 4):
+            out[arm[i]] = (at - Q @ f * lengths[i] * (1 - x[i]), Q @ N[arm[i]][1])
+            if i < 4:
+                at = out[arm[i]][0] + Q @ (N[arm[i + 1]][0] - N[arm[i]][0])
+        return q, out
+
+    def told(q, out, more=None):
+        fr = dict(more or {})
+        for n, (P, R) in out.items():
+            fr[n] = place(P, R, near.get(n, (0, 0, 0)))
+            near[n] = fr[n][2]
+        return S(free=fr, **q)
+    for n, (P, R) in was.items():
+        near[n] = tuple(falls.eul(R, lying[n][2] if n in lying else (0, 0, 0)))
+    rows.append((T(.10), told(body(.02, crack=(1, 1, 1)), {n: (P - V3(0, 10, 0), R) for n, (P, R) in was.items()})))
+    q, out = grown(.13)                                               # under him, and then so quickly up the icicle that nobody sees it
+    rows.append((T(.13), told(q, {n: (P + V3(2 - P[0] * .2, -52, 0), R) for n, (P, R) in out.items()}, {n: (0, (0, -30, 0), (0, 0, 0)) for n in small})))
+    rows.append((T(.133), told(*grown(.133))))
+    for i in range(23):
+        u = .16 + (.78 - .16) * i / 22
+        rows.append((T(u), told(*grown(u))))
+    w1 = body(pm.smooth(.78 / .8), sunk=(0,))
+    rows[-1] = (T(.78), S(**w1))
+    rows += [(T(.88), S(**dict(body(1, sunk=(0,)), right=(-37, 15, 11), pole_r=(-.7, .9, 0), front_r=(0, .1, 1), flat_r=(.4,)))), (T(.96), S(**dict(body(1, sunk=(0,)), trunk=(.3, 26.6, .6), lean=(7, 0, -1), head=(2, -4, 4), right=(-20, 6.6, 8.6), pole_r=(-.75, .8, -.4), front_r=(0, 0, 1), flat_r=(1,), turn_r=(-10,)))), end]
+    D.goes_on("mend", "feint", rows, 2.4, near_enough=.5)
+    k.extra["mend"] = {"open": OPEN}
+
+
 def _the_end(k, D, stand):
     """The arms go first, then the block sits down on its icicle and comes apart about him. He is let down on the floor, no bigger than he was, and the
     crown, which the ice had held up all the time, comes down on his head, and goes on down over his eyes."""
@@ -559,6 +646,7 @@ def _the_end(k, D, stand):
     arms = {"sway_fore_r0": (1, (-20, 0, 1), (0, 14, 84)), "sway_fore_r1": (1, (-27, 0, 13), (0, 32, -86)), "sway_fore_r2": (1, (-13, 0, 26), (84, -34, 0)), "sway_hand_r": (1, (-30, 0, 24), (72, 30, 0)), "sway_upper_r": (1, (-13, 0, -9), (0, 30, -40)),
             "sway_fore_l0": (1, (18, 0, 6), (0, -16, -84)), "sway_fore_l1": (1, (24, 0, 21), (-84, 26, 0)), "sway_fore_l2": (1, (22, 0, 24), (0, -30, 86)), "sway_hand_l": (1, (35, 0, 17), (76, -20, 10)), "sway_upper_l": (1, (13, 0, -10), (10, -30, 40)),
             "sway_splinter0": (1, (-22, 0, 20), (80, 10, 0)), "sway_splinter1": (1, (-9, 0, 25), (82, 40, 0)), "sway_splinter2": (1, (-24, 0, 7), (78, -50, 0))}
+    arms["sway_stump"] = arms["sway_upper_r"]
     held = dict(tip=(0, 0, 1), trunk=(0, 26, 0), left=(27, 5.2, 9), right=(-26, 5.2, 12), crack=(1, 1, 1))
     bare = S(free=arms, lean=(4, 0, 2), brow=(8, 0, 0), head=(22, 0, 4), lids=(.7,), **held)
     lie = lambda w: F(flank_l=(w, (12.5, 0, 9), (64, 34, 14)), flank_r=(w, (-12.5, 0, 9), (70, -40, -16)), peak_l=(w, (11.4, 0, -5), (30, 30, -40)), peak_r=(w, (-11.6, 0, -4), (24, -30, 50)), bar_a=(w, (7.5, 0, 17), (84, 50, 0)), bar_b=(w, (-6, 0, 18), (86, -40, 0)))      # noqa: E731

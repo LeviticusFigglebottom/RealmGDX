@@ -41,6 +41,9 @@ var _proclaimed_seen := 0
 var _last_proclaim_head := ""
 var _board_day := -1
 var _pages_due := false
+var _woken := false                # a dog's bark has somebody at the window, and the player was told
+const BARK_M := 30.0              # a dog that barks this near is barking at him
+const WOKEN_M := 34.0             # who sleeps this near it hears it
 ## WS5b: the guard holding this slot's warrant walks to the player (valley_watch_pursuit.gd).
 var pursuit := ValleyWatchPursuit.new()
 
@@ -81,7 +84,36 @@ func observers() -> Array:
 	var dl := _deeds()
 	if dl == null:
 		return []
-	return People.observers_from_residents(dl.ensure(), _residents())
+	var out := People.observers_from_residents(dl.ensure(), _residents())
+	out.append_array(People.observers_woken(dl.ensure(), _residents(), _barking(), WOKEN_M, 2))
+	return out
+
+
+## Where a dog of the town barks at this player by night (YardAnimals), Vector2.INF when none does.
+func _barking() -> Vector2:
+	var d: Variant = valley.get(&"ai_director") if valley != null else null
+	var p := _player_pos()
+	if d == null or not is_instance_valid(d) or p == Vector3.INF:
+		return Vector2.INF
+	var y: Variant = (d as Object).get(&"yard")
+	return (y as YardAnimals).barking_near(Vector2(p.x, p.z), BARK_M) if y is YardAnimals and is_instance_valid(y) else Vector2.INF
+
+
+## Tells the player, once a bark, that somebody has got up for it: from now on what he does here has eyes on it.
+func _tell_woken() -> void:
+	var dog := _barking()
+	if dog == Vector2.INF:
+		_woken = false
+		return
+	if _woken:
+		return
+	_woken = true
+	var dl := _deeds()
+	if dl == null:
+		return
+	var up := People.observers_woken(dl.ensure(), _residents(), dog, WOKEN_M, 1)
+	if not up.is_empty():
+		_toast("The dog has woken %s. Someone is at the window." % dl.ensure().display_name(int((up[0] as Dictionary).id)))
 
 
 func _los(from: Vector3, to: Vector3) -> bool:
@@ -758,6 +790,7 @@ func tick(dt: float) -> void:
 	if _tick_acc < 0.5:
 		return
 	_tick_acc = 0.0
+	_tell_woken()
 	# The Chronicle may have been moved by something that does not call sync_all (ws4's living clock steps it hourly):
 	# the people follow it, and on a new day the board settles its proclamations and the M5 director its day.
 	var now: int = dl.chronicle_tick()

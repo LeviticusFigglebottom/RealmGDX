@@ -437,7 +437,7 @@ def settle(spec, loose=()):
     for name, c in spec["clips"].items():
         if name in loose or name in AFLOAT:
             continue
-        if c.get("stride"):
+        if c.get("stride") and c.get("legs"):
             g = c["legs"]
             if min(float(ys(name, i / 32, slice(None)).min()) for i in range(32)) > -lim:
                 continue

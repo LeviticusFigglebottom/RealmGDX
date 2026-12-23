@@ -3,7 +3,9 @@ extends Node3D
 ## The tame animals of the village and its farm: hens, dogs, cats, cattle, sheep, goats, pigs. Who lives where and how
 ## is data (data/ai/yard_animals.json); the bodies are the species of data/creatures, one draw call a species. An animal
 ## keeps to its own ground, walks a little and does something its kind does, gives way to a player who comes too near,
-## and sleeps at night. A dog that sees somebody come quietly trots up, wags and sits by them for a while.
+## and sleeps at night. A dog that sees somebody come quietly trots up, wags and sits by them for a while; at night it
+## wakes for a stranger's step (habit `alarm`), comes as near as its ground lets it and barks at him, and the houses round
+## it hear that (`barking_near`: ValleyPeople.observers_woken makes witnesses of them).
 ##
 ## The outlying settlements reuse it (world/settlement/settlement_animals.gd, one per live settlement): `setup` opts
 ## `flocks` (placed at `at`, a Vector2, instead of a landmark; `"ring": true` keeps a flock inside its radius, fleeing
@@ -11,13 +13,14 @@ extends Node3D
 ## no TownNav), `trunks` (the trees round it, found once by the caller), `pens` (fenced pens, StockPens rows) and
 ## `settlement` (its id). Without `flocks` it is the yard of the data's own settlement: Belorgard's flocks and pens.
 
-enum Mode { DO, GO, FLEE, GREET }
+enum Mode { DO, GO, FLEE, GREET, ALARM }
 
 const TURN := 5.0
 const STOP_SHORT_M := 1.25         # a greeting dog sits this far from the player
 const TRUNK_M := 1.1               # nobody stands nearer a tree than this
 const GRASS := [0, 1, 2, 3, 6]     # VoxelTerrainField.Mat: meadow, lush, dry, forest, verge
 const HORSE_M := 1.9                # nor under a horse: this far from the middle of her
+const BARK_WAKES_S := 2.0           # so long a bark before a sleeper is at the window
 const PLAYER_GAP_M := 1.3          # a solid animal does not walk into a player this near
 
 
@@ -39,6 +42,7 @@ class Beast extends RefCounted:
 	var left := 0.0                # seconds of what it is doing
 	var goal := Vector2.ZERO
 	var rest := 0.0                # seconds until it greets again
+	var barked := 0.0              # seconds it has barked at somebody without a stop
 	var n := 0                     # draws taken from its random stream
 	var ring := false              # kept inside `radius` round `home` without a fence (settlement yards and folds)
 	var play := CreatureCrowd.Play.new()
@@ -445,6 +449,8 @@ func _live(b: Beast, dt: float, d: float, who: Vector2, gait: String) -> void:
 	b.left -= dt
 	b.rest = maxf(0.0, b.rest - dt)
 	var shy := float(b.habit.get("shy_m", 0.0)) * (0.5 if gait == "sneak" else 1.0)
+	if _alarm(b, dt, d, who, gait):
+		return
 	if d < shy and b.mode != Mode.FLEE:
 		_run_from(b, who)
 	var stop := STOP_SHORT_M
@@ -496,6 +502,51 @@ func _live(b: Beast, dt: float, d: float, who: Vector2, gait: String) -> void:
 				_turn(b, who - b.pos, dt)
 				var gc: Array = b.habit.get("greet_clips", ["stand"]) as Array
 				b.clip = String(gc[0]) if fmod(b.left, 9.0) > 5.0 or gc.size() == 1 else String(gc[1])
+
+
+## By night: whether it is up and barking at somebody `d` metres off. It hears a creeping step from half as far as it is
+## heard walking, tires of one who only passes, and lies down again when he has gone.
+func _alarm(b: Beast, dt: float, d: float, who: Vector2, gait: String) -> bool:
+	var al := b.habit.get("alarm", {}) as Dictionary
+	if al.is_empty():
+		return false
+	if b.mode != Mode.ALARM:
+		var hears := float((al["hears_m"] as Dictionary).get(gait, (al["hears_m"] as Dictionary)["walk"]))
+		if d > hears or b.rest > 0.0 or b.mode == Mode.FLEE or not _is_night():
+			return false
+		b.mode = Mode.ALARM
+		b.barked = 0.0
+		b.stand_yaw = INF
+		var s: Array = al["s"]
+		b.left = _draw_f(b, float(s[0]), float(s[1]))
+	if b.left <= 0.0 or d > float(al["loses_m"]) or not _is_night():
+		b.rest = float(al["rest_s"])
+		b.barked = 0.0
+		b.goal = b.home
+		b.mode = Mode.GO
+		if not _can_go(b, b.goal):
+			_choose(b)
+		return false
+	b.goal = who
+	var stop := float(al["stops_m"])
+	var to := b.pos + (who - b.pos).normalized() * minf(0.6, d)
+	if d > stop and _in_pen(b, to) and to.distance_to(b.home) <= b.radius and (nav == null or nav.is_clear(b.pos, to)) and b.barked < BARK_WAKES_S * 0.5:
+		_step(b, dt, float(b.habit.get("run_mps", 2.0)), String(b.habit.get("run_clip", "run")), stop)
+		return true
+	_turn(b, who - b.pos, dt)
+	b.barked += dt
+	b.clip = String(al["clip"]) if fmod(b.barked, 3.4) < 2.3 else String(al["still"])
+	return true
+
+
+## The place of an animal that has been barking long enough to wake people, and whose bark is about somebody within
+## `m` of `at`; Vector2.INF when there is none.
+func barking_near(at: Vector2, m: float) -> Vector2:
+	var best := Vector2.INF
+	for b in beasts:
+		if b.mode == Mode.ALARM and b.barked >= BARK_WAKES_S and b.pos.distance_to(at) <= minf(m, best.distance_to(at) if best != Vector2.INF else m):
+			best = b.pos
+	return best
 
 
 func _turn(b: Beast, to: Vector2, dt: float) -> float:

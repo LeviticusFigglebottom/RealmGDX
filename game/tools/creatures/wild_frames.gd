@@ -10,6 +10,7 @@ extends "res://tools/visual_audit/route_perf.gd"
 var _max := 12
 var _only: PackedStringArray = []
 var _notice := false
+var _seed := 0                         # seed=<n>: a world other than the one the launcher offers
 var _stage: PackedStringArray = []
 
 
@@ -20,6 +21,7 @@ func _run() -> void:
 		match k:
 			"max": _max = int(v)
 			"only": _only = v.split(",", false)
+			"seed": _seed = int(v)
 			"notice": _notice = v == "1"
 			"stage": _stage = v.split(",", false)
 	DirAccess.make_dir_recursive_absolute(_out)
@@ -31,6 +33,8 @@ func _run() -> void:
 	var menu := _menu()
 	menu.call("start_new_game_flow", 1)
 	await _seconds(1.0)
+	if _seed > 0:
+		menu.call("set_world_seed", _seed)
 	menu.call("launch_new_world")
 	await _wait_for(func() -> bool: return _valley() != null, 120.0)
 	await _seconds(8.0)

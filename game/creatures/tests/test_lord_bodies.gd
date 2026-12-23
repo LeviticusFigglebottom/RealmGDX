@@ -2,6 +2,11 @@ extends SceneTree
 ## The bodies of the lords of the halls (data/creatures/boss_*.json, tools/creatures/monsters_lords.py).
 ##   READ    a tell is told by the outline alone: PARRY stands far above how it stands, NO PARRY lies low and wide to both
 ##           sides, the plain blow is neither; a body whose two are changed about does not pass (the planted fault)
+##   FALSE   the false wind-up is told from the true one by its outline alone, from the front, in black, FAR_M away: a little
+##           at a third of the way to its turn (one that shouts from the start is no feint), plainly at six tenths
+##           (planted: the hive queen as she was first made, nothing in the arms)
+##   MEND    who loses a limb by its false stroke is without it as long as he is open and GROW_S more, and strikes with
+##           neither PARRY nor NO PARRY till then
 ##   SHOW    which clip answers which stroke, a false one turns when the rules say, a wind-up never jumps
 ##   END     the light goes out of a dead body after the fall and not with it; what is taken from it can be reached, is gone
 ##           from the body in the coat `taken`, and is all there is in the coat `alone`
@@ -33,6 +38,8 @@ func _run() -> void:
 	for id in lords:
 		_reads(id)
 		_shows(id)
+		_false(id)
+		_mends(id)
 		_ends(id)
 	_phases(lords)
 	_after_the_fall()
@@ -99,6 +106,124 @@ func _reads(id: String) -> void:
 	var high := true_ if up else lie
 	var low := lie if up else true_
 	_ok("READ", "%s: the false stroke begins %s" % [id, "low and ends high" if up else "high and ends low"], float(high.top) > float(stand.top) * 1.05 and float(low.top) < float(high.top) * 0.82, "%.2f then %.2f m" % [lie.top, true_.top])
+
+
+const FAR_M := 8.0
+const EYE_M := 1.55
+const PX := 20.0                     # to a metre, at the body
+const WIDE := 240
+const HIGH := 150
+const EARLY := 0.1                   # of all that either covers, so much is covered by only one: at a third of the way ...
+const LATER := 0.2                   # ... and at six tenths of it
+
+## What he covers of the picture, seen from in front: 1 where he is.
+func _black(arr: Array, m: CreatureMotion, clip: String, phase: float) -> PackedByteArray:
+	for c in m.clip_list:
+		if String(c.name) == clip:
+			m.begin()
+			m.add(c, phase)
+			m.solve()
+	var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var bi: PackedInt32Array = arr[Mesh.ARRAY_BONES]
+	var at := PackedVector2Array()
+	at.resize(vs.size())
+	for i in vs.size():
+		var p := m.xf[bi[i * 4]] * vs[i]
+		var k := FAR_M / maxf(FAR_M - p.z, 0.5) * PX
+		at[i] = Vector2(p.x * k + WIDE * 0.5, HIGH * 0.65 - (p.y - EYE_M) * k)
+	var out := PackedByteArray()
+	out.resize(WIDE * HIGH)
+	var ix: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+	for t in range(0, ix.size(), 3):
+		var tri: Array[Vector2] = [at[ix[t]], at[ix[t + 1]], at[ix[t + 2]]]
+		var top := minf(tri[0].y, minf(tri[1].y, tri[2].y))
+		var foot := maxf(tri[0].y, maxf(tri[1].y, tri[2].y))
+		for y in range(maxi(0, ceili(top)), mini(HIGH - 1, floori(foot)) + 1):
+			var lo := INF
+			var hi := -INF
+			for e in 3:
+				var p := tri[e]
+				var q := tri[(e + 1) % 3]
+				if (p.y <= y and q.y >= y) or (q.y <= y and p.y >= y):
+					var x := p.x if is_equal_approx(p.y, q.y) else p.x + (q.x - p.x) * (y - p.y) / (q.y - p.y)
+					lo = minf(lo, x)
+					hi = maxf(hi, x)
+			if lo > hi:
+				continue
+			for x in range(maxi(0, ceili(lo)), mini(WIDE - 1, floori(hi)) + 1):
+				out[y * WIDE + x] = 1
+	return out
+
+
+func _apart(a: PackedByteArray, b: PackedByteArray) -> float:
+	var one := 0
+	var all := 0
+	for i in a.size():
+		one += int(a[i] != b[i])
+		all += int(a[i] + b[i] > 0)
+	return float(one) / maxf(all, 1)
+
+
+## The least the wind-up `lie` (up to `turn`) differs from `of` at `part` of the way: against the nearest moments of `of`
+## too, so that being early or late is no difference.
+func _told_apart(arr: Array, m: CreatureMotion, lie: String, turn: float, of: String, part: float) -> float:
+	var his := _black(arr, m, lie, turn * part)
+	var least := 1.0
+	for off: float in [-0.12, -0.06, 0.0, 0.06, 0.12]:
+		least = minf(least, _apart(his, _black(arr, m, of, clampf(part + off, 0.0, 1.0))))
+	return least
+
+
+func _false(id: String) -> void:
+	if id in NO_FEINT:
+		return
+	var sp := CreatureLibrary.spec_of(id)
+	var arr: Array = CreatureMesh.new(sp).arrays({})
+	var m := CreatureMotion.new(sp)
+	var fe := sp["feint"] as Dictionary
+	var of := "rear2" if String(fe.get("hit", "")) == "strike" else "rear"
+	var early := _told_apart(arr, m, "feint", float(fe["turn"]), of, 1.0 / 3.0)
+	var later := _told_apart(arr, m, "feint", float(fe["turn"]), of, 0.6)
+	_ok("FALSE", "%s: his false stroke has a shape of its own" % id, early >= EARLY and later >= LATER, "%.3f of it at a third, %.3f at six tenths; at least %.2f, %.2f" % [early, later, EARLY, LATER])
+	if id != "boss_hive_queen":
+		return
+	var old := sp.duplicate(true)                    # planted: the true one again, only its feelers and wings held otherwise
+	var clip := ((old["clips"] as Dictionary)["rear"] as Dictionary).duplicate(true)
+	for key: Dictionary in clip["keys"]:
+		var pose := key.get("pose", {}) as Dictionary
+		for bone: String in pose:
+			if bone.begins_with("feel") or bone.contains("wing"):
+				(pose[bone] as Array)[0] = float((pose[bone] as Array)[0]) + 40.0
+	(old["clips"] as Dictionary)["feint"] = clip
+	var was := _told_apart(arr, CreatureMotion.new(old), "feint", 1.0, "rear", 0.6)
+	_ok("FALSE", "planted: feelers and wings alone are not told apart", was < LATER, "%.3f" % was)
+
+
+func _mends(id: String) -> void:
+	var sp := CreatureLibrary.spec_of(id)
+	if not sp.has("mend"):
+		return
+	var rec := {"attack_t": 0.0, "turns_s": 0.8, "reel_t": 0.0}
+	LordShow.maim(sp, rec, 0.0)
+	rec.attack_t = -1.0
+	rec.reel_t = 0.9
+	var whole_after := 0.0
+	var seen: Array = []
+	var jump := 0.0
+	var last := 0.0
+	while rec.has("maimed_s") and whole_after < 9.0:
+		var r := LordShow.maimed(sp, rec, "stand", -1.0)
+		if not seen.has(r[0]):
+			seen.append(r[0])
+		jump = maxf(jump, absf(float(r[1]) - last))
+		last = float(r[1])
+		LordShow.maim(sp, rec, 1.0 / 60.0)
+		rec.reel_t = maxf(0.0, float(rec.reel_t) - 1.0 / 60.0)
+		whole_after += 1.0 / 60.0
+	_ok("MEND", "%s: it is off while he is open, and grows after that" % id, seen == ["mend"] and absf(whole_after - 0.9 - LordShow.GROW_S) < 0.05 and jump < 0.05, "whole after %.2f s, most in a frame %.3f" % [whole_after, jump])
+	var true_one := {"attack_t": 0.0, "turns_s": 0.0, "reel_t": 0.0}
+	LordShow.maim(sp, true_one, 0.0)
+	_ok("MEND", "%s: a true stroke costs him nothing, and he has a coat without the limb" % id, not true_one.has("maimed_s") and (sp["coats"] as Dictionary).has("stump"))
 
 
 func _shows(id: String) -> void:

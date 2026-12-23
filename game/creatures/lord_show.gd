@@ -42,6 +42,38 @@ static func stroke(spec: Dictionary, tell: String, turns_s: float, clip: String,
 	return [clip, phase]
 
 
+## A body that loses a limb by its false stroke (`mend` {open}: the clip of that name, up to `open` maimed, from there the
+## limb grows back). While `maimed_s` is above 0 in its record it has no blow with that limb: neither PARRY nor NO PARRY.
+## It stays off as long as he is open, and grows in GROW_S after that; the opening itself is not made longer.
+const GROW_S := 1.0
+
+static func maim(spec: Dictionary, rec: Dictionary, dt: float) -> void:
+	if not spec.has("mend"):
+		return
+	if float(rec.attack_t) >= 0.0 and float(rec.get("turns_s", 0.0)) > 0.0:
+		rec["maimed_s"] = GROW_S
+		rec["maimed_for"] = 0.0
+	elif rec.has("maimed_s"):
+		if float(rec.reel_t) > 0.0:
+			rec["maimed_for"] = float(rec.maimed_for) + dt
+		else:
+			rec["maimed_s"] = float(rec.maimed_s) - dt
+			if float(rec.maimed_s) <= 0.0:
+				rec.erase("maimed_s")
+
+
+## What is shown of it: [clip, phase, whether the coat `stump` is on].
+static func maimed(spec: Dictionary, rec: Dictionary, clip: String, phase: float) -> Array:
+	if not rec.has("maimed_s") or clip in ["feint", "dead"]:
+		return [clip, phase, false]
+	if clip != "stand":
+		return [clip, phase, true]
+	var open := float((spec["mend"] as Dictionary)["open"])
+	if float(rec.reel_t) > 0.0:
+		return ["mend", open * float(rec.maimed_for) / maxf(float(rec.maimed_for) + float(rec.reel_t), 0.05), false]
+	return ["mend", lerpf(open, 1.0, 1.0 - float(rec.maimed_s) / GROW_S), false]
+
+
 ## The coat for the `n`th phase of his fight (0, 1, 2), for a body that has coats `second` and `third`.
 static func face(spec: Dictionary, now: int, n: int) -> int:
 	var i := (spec.get("coats", {}) as Dictionary).keys().find(["", "second", "third"][clampi(n, 0, 2)])

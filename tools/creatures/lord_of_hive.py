@@ -6,7 +6,7 @@ the litter is and how it leans (`raft`), how she holds herself on it, and what e
 bearers' backs, legs and arms from that, `Hive.bake` makes angles of it. Lengths are voxels (16 = 1 m); +z is before her,
 +x her left. The bearers are a b (fore), c d (middle), e f (hind); a c e go on her left."""
 from lord_kit import *                                                 # noqa: F401,F403
-from monsters_lords import end_of, leaves
+from monsters_lords import leaves, thing_low
 import copy
 import random                                                          # seeded: the same bearers every time
 import falls
@@ -65,9 +65,10 @@ def boss_hive_queen():
     k.colors.update({"pale": "#b3a68c", "pale_deep": "#7f6c58", "pale_lite": "#cfc6ae", "bruise": "#7a5550", "vein": "#6b4a42", "plate": "#3f3027", "plate_deep": "#241b17", "plate_lite": "#6a5442",
                      "mask": "#a89a80", "mask_deep": "#6b5a48", "eye": "#0f0c0b", "glint": "#c98f3c", "horn": "#2c211b", "horn_lite": "#5a4635", "wax": "#74603a", "wax_deep": "#463722", "wax_pale": "#93825a", "honey": "#a8641c",
                      "rag": "#6f6452", "rag_deep": "#3f372d", "rag_pale": "#978b74", "shell": "#33291f", "shell_deep": "#1c1613", "shell_lite": "#5b4935", "ash": "#544837", "blind": "#8c8169", "claw": "#19130f",
-                     "smoke": "#6a604f", "smoke_deep": "#433b31", "silver": "#8f8c80", "old": "#241a0f"})
+                     "smoke": "#6a604f", "smoke_deep": "#433b31", "silver": "#8f8c80", "old": "#241a0f",
+                     "bleached": "#4c4034", "bleached_deep": "#352c24", "bleached_worn": "#65584a", "smoked": "#2f2826", "smoked_deep": "#1a1615", "smoked_worn": "#574c45"})
     for m, kd, f in (("pale", "skin", dict(grain=.12, streak=1, under=.30)), ("plate", "leather", dict(grain=.16, edge=.12)), ("mask", "leather", dict(grain=.10, edge=.08)), ("horn", "leather", dict(grain=.14, streak=3, edge=.12)), ("wax", "matte", dict(grain=.18, edge=.10)),
-                     ("rag", "cloth", dict(grain=.16, streak=5)), ("shell", "leather", dict(grain=.20, edge=.14)), ("claw", "leather", {}), ("smoke", "cloth", dict(grain=.14, streak=4)), ("blind", "matte", {}), ("silver", "metal", dict(grain=.12)), ("old", "matte", {})):
+                     ("rag", "cloth", dict(grain=.16, streak=5)), ("shell", "leather", dict(grain=.20, edge=.14)), ("bleached", "leather", dict(grain=.16, edge=-.34)), ("bleached_worn", "leather", dict(grain=.16, edge=-.24)), ("smoked", "leather", dict(grain=.16, edge=-.70)), ("smoked_worn", "leather", dict(grain=.16, edge=-.45)), ("claw", "leather", {}), ("smoke", "cloth", dict(grain=.14, streak=4)), ("blind", "matte", {}), ("silver", "metal", dict(grain=.12)), ("old", "matte", {})):
         k.mat(m, kd, **f)
     k.mat("eye", "eye", grain=0, top=0, under=0, edge=0)
     k.mat("glint", "ember", grain=0, top=0, under=0, edge=0)
@@ -86,6 +87,7 @@ def boss_hive_queen():
     k.extra.update(grand=True, impact="leather", hot=["rear", "strike", "rear2", "strike2", "signature"])
     leaves(k, ["cell*"], "cell", [float(v) for v in CELL])
     _clips(k, H)
+    _lies(k)
     return k
 
 
@@ -182,7 +184,7 @@ class Hive:
         return V3(p[0] + v[0], .3, p[2] + v[2])
 
     # ---- a moment
-    def moment(self, at=(0, 0, 0), lean=(0, 0, 0), waist=(0, 0, 0), chest=(0, 0, 0), head=(0, 0, 0), jaw=0, L=None, R=None, pole=(1, -.35, -.6), belly=(0, 0, 0), mant=(0, 0, 0), feel=(0, 0, 0), small=0, cell=None, turn=0, each=None, **all_):
+    def moment(self, at=(0, 0, 0), lean=(0, 0, 0), waist=(0, 0, 0), chest=(0, 0, 0), head=(0, 0, 0), jaw=0, L=None, R=None, pole=(1, -.35, -.6), poleR=None, belly=(0, 0, 0), mant=(0, 0, 0), feel=(0, 0, 0), small=0, cell=None, turn=0, each=None, **all_):
         """at, lean: the litter, from where it is drawn. L, R: where the points of her long arms are; R=None: as L, mirrored.
         cell: None, or (place, turn) once it is out of her hands."""
         P, Q = RAFT + V3(*at), rot(lean)
@@ -192,6 +194,7 @@ class Hive:
         m["L"] = V3(*L)
         m["R"] = V3(*R) if R is not None else m_(L, -1)
         m["pole"] = V3(*pole)
+        m["poleR"] = V3(*(poleR or pole))                            # as if it were the left one
         m["cw"] = V3(0.0 if cell is None else 1.0)
         m["cp"], m["cR"] = (None, None) if cell is None else (V3(*cell[0]), rot(cell[1]))
         for c in BEARERS:
@@ -221,7 +224,7 @@ class Hive:
             H = S["chest"][0] + S["chest"][1] @ (at["uparm_" + n] - at["chest"])
             T = m["L" if g > 0 else "R"]
             a, b = np.linalg.norm(ELBOW - SHOULDER), np.linalg.norm(TIP - ELBOW)
-            K, E, p = bent(H, T, a, b, S["chest"][1] @ m_(m["pole"], g))
+            K, E, p = bent(H, T, a, b, S["chest"][1] @ m_(m["pole" if g > 0 else "poleR"], g))
             K0, E0, p0 = bent(m_(SHOULDER, g), m_(TIP, g), a, b, m_((1, -.35, -.6), g))
             S["uparm_" + n] = (H, frame_of(K - H, p) @ frame_of(K0 - m_(SHOULDER, g), p0).T)
             S["loarm_" + n] = (K, frame_of(E - K, p) @ frame_of(E0 - K0, p0).T)
@@ -247,7 +250,9 @@ class Hive:
                 e = Pr + Rr @ V3(PLACE[c][0] * SIDE[c] + g * 1.6, -HALF * .4, PLACE[c][1] + 2.4)
                 near = P + R @ (m_((2.4, -4.6, 5.2), g) * s)
                 x = R @ V3(g, .2, 0)
-                d = falls.between(frame_of(e - A, x), frame_of(near - A, x), max(q["free"][0], 1 - min(1.0, q["t"][0] * 1.5)))[:, 0]      # it swings over, never through its own shoulder; and none of them goes into the floor
+                u = max(q["free"][0], 1 - min(1.0, q["t"][0] * 1.5))
+                F0, F1, F2 = frame_of(e - A, x), frame_of(R @ V3(g * .35, .35, 1), x), frame_of(near - A, x)
+                d = (falls.between(F0, F1, u * 2) if u < .5 else falls.between(F1, F2, u * 2 - 1))[:, 0]      # it swings over before its face, never through its own shoulder; and none of them goes into the floor
                 d[1] = max(d[1], (1.0 - A[1]) / (9.8 * s))
                 e = A + d
                 S[c + "_arm" + t] = (A, frame_of(e - A, R @ V3(g, .2, 0)) @ frame_of(V3(g * .12, -1, .9), V3(g, .2, 0)).T)
@@ -396,15 +401,16 @@ def _bearer(k, H, c):
     """One that carries: gaunt, blind, the colour of old smoke, worn smooth on the back where the litter lies."""
     s, o = H.s[c], H.o[c]
     rnd = random.Random(ord(c))
+    coat = "smoked" if c in "cd" else "bleached"                      # every row another tone than the one it stands before
     at = lambda v: [r(q) for q in o + V3(*v) * s]                      # noqa: E731
     T = lambda n, mat, b, pts, **kw: k.tube(c + "_" + n, mat, c + "_" + b, [at(q[:3]) + [r(q[3] * s), r((q[4] if len(q) > 4 else q[3]) * s)] for q in pts], lopsided=True, **kw)      # noqa: E731
-    T("breast", "shell", "trunk", [(0, .1, -2.9, .7, .7), (0, .3, -1.8, 1.45, 1.6), (0, .5, .2, 1.75, 1.95), (0, .3, 2.2, 1.35, 1.6), (0, .15, 3.3, .7, .8)])
-    T("yoke", "ash", "trunk", [(0, 1.7, -1.7, .9, .5), (0, 2.1, .2, 1.25, .55), (0, 1.7, 2.0, .8, .5)])
+    T("breast", coat, "trunk", [(0, .1, -2.9, .7, .7), (0, .3, -1.8, 1.45, 1.6), (0, .5, .2, 1.75, 1.95), (0, .3, 2.2, 1.35, 1.6), (0, .15, 3.3, .7, .8)])
+    T("yoke", coat + "_worn", "trunk", [(0, 1.7, -1.7, .9, .5), (0, 2.1, .2, 1.25, .55), (0, 1.7, 2.0, .8, .5)])
     T("stalk", "claw", "gaster", [(0, .1, -2.7, .42, .42), (0, .7, -3.5, .55, .8), (0, .2, -4.3, .45, .45)])
-    T("gast", "shell", "gaster", [(0, .1, -4.0, .5, .5), (0, .3, -5.1, 1.9, 1.75), (0, .1, -6.9, 2.35, 2.2), (0, -.2, -8.8, 1.9, 1.8), (0, -.5, -10.4, 1.0, 1.0), (0, -.8, -11.3, .2, .2)])
+    T("gast", coat, "gaster", [(0, .1, -4.0, .5, .5), (0, .3, -5.1, 1.9, 1.75), (0, .1, -6.9, 2.35, 2.2), (0, -.2, -8.8, 1.9, 1.8), (0, -.5, -10.4, 1.0, 1.0), (0, -.8, -11.3, .2, .2)])
     for i, (z, w) in enumerate(((-6.0, 2.42), (-7.7, 2.38), (-9.3, 1.88))):
-        T("band%d" % i, "ash", "gaster", [(0, .15, z + .28, w * .97, w * .93), (0, .1, z - .28, w, w * .96)])
-    T("skull", "shell", "head", [(0, .1, 3.0, .7, .7), (0, .35, 4.0, 1.9, 1.6), (0, .1, 5.6, 2.05, 1.6), (0, -.4, 7.0, 1.35, 1.15), (0, -.8, 7.7, .8, .6)])
+        T("band%d" % i, coat + "_worn", "gaster", [(0, .15, z + .28, w * .97, w * .93), (0, .1, z - .28, w, w * .96)])
+    T("skull", coat, "head", [(0, .1, 3.0, .7, .7), (0, .35, 4.0, 1.9, 1.6), (0, .1, 5.6, 2.05, 1.6), (0, -.4, 7.0, 1.35, 1.15), (0, -.8, 7.7, .8, .6)])
     for g, t in ((1, "l"), (-1, "r")):
         T("scar" + t, "blind", "head", [(g * 1.62, .55, 4.7, .34, .62), (g * 1.55, .45, 6.0, .34, .55)])      # where its eyes were
         T("mand" + t, "claw", "head", [(g * 1.0, -.7, 7.0, .55, .5), (g * 1.7, -1.0, 8.6, .45, .4), (g * 1.1, -1.2, 10.0, .28, .26), (g * .25, -1.2, 10.4, .08, .08)])
@@ -414,13 +420,13 @@ def _bearer(k, H, c):
         T("vane" + t, "claw", "wing" + t, [(g * 1.0, 2.05, -.4, .20, .20), (g * 2.2, 2.3, -5.0, .16, .16), (g * 3.0, 2.15, -10.0, .06, .06)])
         a = m_(ARM, g)
         d = unit(V3(g * .12, -1, .9))
-        T("arm" + t, "shell", "arm" + t, [tuple(a) + (.62, .62), tuple(a + d * 4.2 + V3(g * .7, 0, .3)) + (.46, .5), tuple(a + d * 8.0) + (.32, .34), tuple(a + d * 9.6 + V3(-g * .5, .3, .4)) + (.08, .08)])
+        T("arm" + t, coat, "arm" + t, [tuple(a) + (.62, .62), tuple(a + d * 4.2 + V3(g * .7, 0, .3)) + (.46, .5), tuple(a + d * 8.0) + (.32, .34), tuple(a + d * 9.6 + V3(-g * .5, .3, .4)) + (.08, .08)])
     for n in FEET:
         hip, knee, foot = H.drawn(c, n)
         P = lambda v, w, h=None: [r(q) for q in v] + [r(w * s), r((h or w) * s)]      # noqa: E731
-        k.tube(c + "_" + n + "up", "shell", c + "_" + n + "0", [P(hip, .62), P(lerp(hip, knee, .45), .74, .86), P(knee, .50)], lopsided=True)
+        k.tube(c + "_" + n + "up", coat, c + "_" + n + "0", [P(hip, .62), P(lerp(hip, knee, .45), .74, .86), P(knee, .50)], lopsided=True)
         d = unit(foot - knee)
-        k.tube(c + "_" + n + "lo", "shell", c + "_" + n + "1", [P(knee - d * .3, .56), P(lerp(knee, foot, .30), .52, .58), P(lerp(knee, foot, .74), .30), P(foot, .20), P(foot + V3(d[0], 0, d[2]) * 1.3 + V3(0, -.12, 0), .10)], lopsided=True)
+        k.tube(c + "_" + n + "lo", coat, c + "_" + n + "1", [P(knee - d * .3, .56), P(lerp(knee, foot, .30), .52, .58), P(lerp(knee, foot, .74), .30), P(foot, .20), P(foot + V3(d[0], 0, d[2]) * 1.3 + V3(0, -.12, 0), .10)], lopsided=True)
         q = lerp(knee, foot, .42)
         k.tube(c + "_" + n + "thorn", "claw", c + "_" + n + "1", [P(q, .2), P(q + V3(d[0] * 1.2, .5, d[2] * 1.2) + V3(0, -1.2, 0), .04)], lopsided=True)
 
@@ -538,12 +544,14 @@ def _colours(k):
     k.tint("rag_deep", .7, ["mantle*"], spots={"scale": 1.0, "max": .20, "min": -1, "kind": "cells", "seed": 15})
     k.tint("rag_deep", .6, ["mantle*"], y=[0, 24], soft=5)
     k.tint("rag_pale", .5, ["mantle*"], spots={"scale": .9, "min": .62, "seed": 16, "stretch": [.5, 2, 1]})
-    sh = [c + "_" + n for c in BEARERS for n in ("breast", "gast", "skull", "arm*", "*up", "*lo")] + ["sleeper*", "hook*", "nurse*"]
-    k.tint("shell_deep", .7, sh, spots={"scale": 1.0, "min": .54, "seed": 17})
-    k.tint("shell_lite", .6, sh, spots={"scale": .7, "min": .64, "seed": 18})
-    k.tint("ash", .45, sh, n=[0, 1, 0], nmin=.4, spots={"scale": .8, "min": .56, "seed": 19})
-    k.tint("shell_lite", .45, ["sleeper*"], spots={"scale": 1.4, "min": .5, "seed": 24})
-    k.tint("shell_deep", .6, [c + "_" + n for c in BEARERS for n in ("yoke", "band*")], spots={"scale": .7, "min": .52, "seed": 20})
+    sh = ["sleeper*", "hook*", "nurse*"]
+    k.tint("shell_deep", .7, sh, spots={"scale": 1.0, "min": .50, "seed": 17})
+    k.tint("shell_lite", .35, sh, spots={"scale": .7, "min": .68, "seed": 18})
+    for tone in ("bleached", "smoked"):                                # kept few and faint: what tells one of them from the next is its tone and its light edges
+        k.tint(tone + "_deep", .5, mats=[tone, tone + "_worn"], spots={"scale": 1.0, "min": .60, "seed": 19})
+        k.tint(tone + "_deep", .6, mats=[tone], n=[0, -1, 0], nmin=.3)
+        k.tint(tone + "_worn", .55, mats=[tone], n=[0, 1, 0], nmin=.45)
+        k.tint(tone + "_worn", .5, [c + "_" + n + "lo" for c in BEARERS for n in FEET], mats=[tone])
     k.tint("smoke_deep", .7, [c + "_wing*" for c in BEARERS], spots={"scale": 1.1, "max": .22, "min": -1, "kind": "cells", "seed": 21})
     k.tint("wax_deep", .6, ["comb", "drip*", "diadem*", "cell", "cellrib*"], spots={"scale": .8, "min": .52, "seed": 22})
     k.tint("wax_pale", .55, ["comb", "drip*", "diadem*", "cell", "cellrib*"], spots={"scale": .6, "min": .62, "seed": 23})
@@ -645,10 +653,14 @@ def _strokes(k, H, M, stand):
         return m
     H.once("strike2", [(0, low1), (.20, back), (LAND, hit, "in"), (.68, past, "out"), (1, stand)], 1.15, .045, over=run_round)
     # the false one: lifted as high as ever, but not a wing moves. The hum has gone down; then she does
-    dead_up = M(at=(0, 13.6, -1.0), lean=(-5, 0, 0), waist=(-4, 0, 0), chest=(-6, 0, 0), head=(34, 0, 0), feel=(30, 0, -14), mant=(-6, -10, 0), L=(12.0, 60.0, 5.0), pole=(1, -.1, -.3), belly=(4, 0, 0), wing=0)
-    drop = M(at=(0, 2.0, 0), lean=(3, 0, 0), waist=(4, 0, 0), chest=(8, 0, 0), head=(-12, 0, 0), feel=(24, 0, 20), mant=(-24, 34, -14), L=(24.0, 30.0, 8.0), pole=(.6, .6, -.3), belly=(-8, 0, 0), wing=0, each={c: dict(q, out=q["out"] * .5, along=q["along"] * .5, yaw=q["yaw"] * .5) for c, q in AWAY.items()})
-    dip0 = M(at=(0, -3.0, 0), chest=(12, 0, 0), head=(16, 0, 0), feel=(10, 0, -8), mant=(-8, -8, 0), L=(9, 14, 14), wing=-.1)
-    H.once("feint", [(0, stand), (.14, dip0), (.375, dead_up), (.50, dead_up), (.62, drop, "in"), (.74, low), (.88, low), (1, low1)], 1.9, .022, near=.45)
+    # told by her arms: a hint at a third of the way (one blade comes out at her side, the other begins to fold), and then it is plain:
+    # ONE blade stands up, the other lies across her breast, over the cell
+    fold = lambda y, z: dict(R=(7.5, 21.5 + y, 11.5 + z), poleR=(.25, -1, -.1))      # noqa: E731
+    swing = M(at=(0, -.9, 0), lean=(0, 0, -1), chest=(3, 0, -2), head=(12, -4, 0), feel=(10, 0, -5), mant=(-4, -4, 0), L=(15.5, 20.0, 15.0), pole=(1, .1, -.5), wing=-.05, R=(3.0, 17.0, 14.5), poleR=(.6, -.7, -.3))      # out at her side, not past her own shoulder
+    one = M(at=(0, 5.0, -.4), lean=(0, 0, -2), chest=(2, 0, -4), head=(20, -8, 0), feel=(20, 0, -10), mant=(-8, -8, 0), L=(13.0, 59.0, 5.0), pole=(1, -.1, -.3), wing=-.1, **fold(5.0, 0))
+    dead_up = M(at=(0, 13.6, -1.0), lean=(-5, 0, -3), waist=(-4, 0, -2), chest=(-4, 0, -5), head=(34, -10, 0), feel=(30, 0, -14), mant=(-6, -10, 0), L=(12.5, 60.0, 5.0), pole=(1, -.1, -.3), belly=(4, 0, 0), wing=0, **fold(13.6, -1))
+    drop = M(at=(0, 2.0, 0), lean=(3, 0, 0), waist=(4, 0, 0), chest=(8, 0, 0), head=(-12, 0, 0), feel=(24, 0, 20), mant=(-24, 34, -14), L=(24.0, 30.0, 8.0), R=(-14.0, 20.0, 19.0), pole=(.6, .6, -.3), belly=(-8, 0, 0), wing=0, each={c: dict(q, out=q["out"] * .5, along=q["along"] * .5, yaw=q["yaw"] * .5) for c, q in AWAY.items()})
+    H.once("feint", [(0, stand), (.21, swing), (.31, one), (.40, dead_up), (.50, dead_up), (.63, drop, "in"), (.76, low), (.88, low), (1, low1)], 1.9, .022, near=.45)
     k.extra["feint"] = {"turn": .50, "end": 1.0, "hit": "strike2"}
     # the plain blow: one blade, drawn back beside her, and put through what stands there
     cock = M(at=(-.5, 1.2, -2.5), lean=(-4, 0, 3), waist=(-4, 10, 0), chest=(-4, 20, 0), head=(6, -26, 0), feel=(8, 0, 6), L=(13.0, 38.0, -9.0), R=(-7.0, 12.0, 12.0), pole=(1, .1, -.5), wing=.2)
@@ -687,7 +699,6 @@ def _hurts(k, H, M, stand):
     _the_end(k, H, M, stand, LIE)
 
 
-_END = {}
 
 
 def _the_end(k, H, M, stand, LIE):
@@ -804,17 +815,15 @@ def _the_end(k, H, M, stand, LIE):
         return m
     H.once("dead", [(0, stand), (.05, hush), (.17, set_), (.22, takes), (.245, has), (.31, over), (.36, down), (.38, down), (.42, lets), (.50, folds), (.70, still), (1, still)], secs, .06, near=.7, over=round_her)
     k.clips["dead"]["keys"][-1]["t"] = 1.0
-    _END["dead"] = copy.deepcopy(k.clips["dead"])
-    _END["falls"] = [[.17, .8, .0], [.36, .25, .5]]
+    k.extra["falls"] = [[.17, .8, .0], [.36, .25, .5]]                       # when she is set down, and when the cell is
 
 
-@end_of("boss_hive_queen")
-def _set_down(spec, clip, A):
-    """No fall: they do it for her. What falls.py wrote is taken out for it."""
-    if "dead" not in _END:
-        boss_hive_queen()
-    own = copy.deepcopy(_END["dead"])
-    clip["keys"][:] = own["keys"]
-    clip["pose"], clip["cycle_s"], clip["even"] = own["pose"], own["cycle_s"], True
-    spec["falls"] = copy.deepcopy(_END["falls"])
-    A.done = []
+def _lies(k):
+    """Where the cell lies at the end, metres, in her own frame. falls.py writes this only for those with a neck or legs to fall by."""
+    spec = k.spec()
+    t = k.extra["trophy"]
+    mo = pm.Motion(spec)
+    X = mo.pose("dead", 1.0)
+    i = mo.ix[t["bone"]]
+    t["at"] = [r(x) for x in X[i][:, :3] @ (np.array(t.pop("on"), float) - mo.bones[i][2]) / 16 + X[i][:, 3]]
+    t["low"] = r(max(0.0, thing_low(spec, X, t["parts"])))
