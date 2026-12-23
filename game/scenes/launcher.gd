@@ -683,7 +683,7 @@ func _on_menu_start_world(session_config: Dictionary) -> void:
 	var where := String(session_config.get("settlement_name", ""))
 	if where != "" and String(session_config.get("scene", SCENE_VALLEY)) == SCENE_VALLEY:
 		where = ValleyMap.HOME_NAME
-	_veiled(where if where != "" else "The Living Valley", "The road ends at dusk, at a village with its lamps already lit.",
+	_veiled(where if where != "" else "The Living Valley", JourneyStartT.opening_line(JourneyStartT.start_hour_from_config(session_config)),
 		"A new journey", _start_and_prewarm.bind(start_world_from_config.bind(session_config)))
 	if _veiled_busy:                  # the card is up: what happened in this very world before him passes on it
 		loading_veil().call(&"set_headlines", HistoryHeadlinesT.lines(session_config.get("chronicle") as Object))
