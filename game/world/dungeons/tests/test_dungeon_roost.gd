@@ -40,6 +40,16 @@ func _run() -> void:
 			low += int(tier == 1 and String(q.kind) == "lair")
 			high += int(tier == 4 and String(q.kind) == "lair")
 	_ok("RO1", low == 0 and high > 0, "of 60 monster lairs %d are the kind at tier 1 (it asks for 3), %d at tier 4" % [low, high])
+	# a roost is never the whole place: the smallest one has a way to it, and where only one level is asked for there is none
+	for one: bool in [false, true]:
+		var kn: Dictionary = knobs.duplicate(true)
+		if one:
+			kn["depth"] = [1, 1]
+		var small := SiteDungeonPlanner.plan(SiteDungeonRecord.from_dict({site_id = "s", seed = 1000, kind = "lair", size = "hold", tier = 1, biome = "badlands"}),
+			kn, SiteDungeonPlanner.rules(), th)
+		var fine := SiteDungeonLint.lint(small, SiteDungeonPlanner.rules())
+		var sts: Array = (small.levels as Array).map(func(l: Dictionary) -> String: return String(l.style))
+		_ok("RO1", bool(fine.ok) and sts.size() == (1 if one else 2) and sts.has("roost") != one, "tier 1%s: %s %s" % [", one level at most" if one else "", str(sts), str(fine.violations)])
 	for s in seeds:
 		var p := SiteDungeonPlanner.plan(SiteDungeonRecord.from_dict({site_id = "r%d" % s, seed = 700 + s * 37, kind = "lair", tier = 3 + s % 4, biome = "badlands"}),
 			knobs, SiteDungeonPlanner.rules(), th)

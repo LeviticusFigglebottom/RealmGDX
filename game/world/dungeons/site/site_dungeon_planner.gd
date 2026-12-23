@@ -129,6 +129,9 @@ static func plan(record: Dictionary, knobs: Dictionary, p_rules: Dictionary = {}
 	var depth: Array = knobs.get("depth", [1, 3])
 	var levels := clampi(int(TR.levels), int(depth[0]), int(depth[1]))
 	var storeys := maxi(1, int(K.get("storeys_per_level", 1)))
+	var ends := K.has("last_style") and not den and int(depth[1]) > 1      # a kind that ends in a place of its own has a way to it
+	if ends:
+		levels = maxi(levels, 2)
 	if den:                  # a den: the mouth and one or two chambers, one level, no stair (site_rules size_bands)
 		total = RS.ir(TR.rooms)
 		levels = 1
@@ -157,7 +160,7 @@ static func plan(record: Dictionary, knobs: Dictionary, p_rules: Dictionary = {}
 			lk = breach_kind
 			layer = "breach"
 		var LK: Dictionary = (TH.kinds as Dictionary)[lk]
-		var st := String(LK.get("last_style", LK.style)) if i == nlev - 1 else String(LK.style)      # (a dragon's lair ends in its roost)
+		var st := String(LK.get("last_style", LK.style)) if ends and i == nlev - 1 else String(LK.style)      # (a dragon's lair ends in its roost)
 		var ctx := {style = st, level = i, n = int(per[i]), kind = LK, geo = RU.geometry, first = i == 0,
 			last = i == nlev - 1, rng = R.fork(K_LEVEL + i), loop_ratio = loop_ratio,
 			variants = variant_weights(RU, LK) if st == String(LK.style) else {}}

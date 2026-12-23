@@ -3,13 +3,13 @@ extends SceneTree
 ## him: each boss's kinds of place (data/dungeons/db/bosses.json) at tiers TIERS, his room as SiteDungeonBuilder builds it, he
 ## stands on a grid of the floor a man can reach and turns four ways.
 ##   LR1  the shape he strikes in goes under the roof there, or no shape of his does and it is the lowest he has
-##   LR2  there is ground in the hall for the blow he raises (PARRY): FAIR of the floor at the least
-##   LR3  a plain blow fits nearly everywhere, so a phase keeps one to parry, one to guard and one to step away from
+##   LR2  the hall is as high as he strikes: the blow he raises (PARRY) goes under the roof over MOST of the fighting floor
+##        (the circle of `arena.boss_clear_m`, data/dungeons/db/bosses.json, about the middle of his room)
+##   LR3  a plain blow does too, so a phase keeps one to parry, one to guard and one to step away from
 ## Planted: without the choice his raised blow goes through some roof; a hall with its roof let down to 3 m fails LR2.
 ## godot --headless --path game --script res://world/dungeons/tests/test_lord_roofs.gd [-- --kinds a,b]
 
 const TIERS := [2, 3, 5]
-const FAIR := 0.3
 const MOST := 0.95
 const STEP := 12                       # voxels between the places he is tried on
 
@@ -31,7 +31,7 @@ func _initialize() -> void:
 
 ## The roof over the floor of the boss's room of this plan: one height for each place and way to turn; `let_down`: the roof
 ## at this height at the most (metres).
-static func roofs_of(plan: Dictionary, let_down := INF) -> PackedFloat32Array:
+static func roofs_of(plan: Dictionary, clear_m: float, let_down := INF) -> PackedFloat32Array:
 	var out := PackedFloat32Array()
 	var pk := DbBossBook.boss_pack(plan)
 	if pk.is_empty():
@@ -47,8 +47,11 @@ static func roofs_of(plan: Dictionary, let_down := INF) -> PackedFloat32Array:
 	var lo := (room.lo as Vector3i) - o
 	var hi := (room.hi as Vector3i) - o
 	var fy := int(room.get("floor_y", (room.lo as Vector3i).y)) - o.y
+	var mid := Vector2(lo.x + hi.x, lo.z + hi.z) * 0.5
 	for z in range(lo.z + 8, hi.z - 8, STEP):
 		for x in range(lo.x + 8, hi.x - 8, STEP):
+			if Vector2(x, z).distance_to(mid) * DungeonBestiary.S > clear_m * 0.5:
+				continue
 			for dy in range(-3, 12):
 				var c := Vector3i(x, fy + dy, z)
 				if reach.has(c):
@@ -95,13 +98,14 @@ func _run() -> void:
 			for kind: Variant in def.get("kinds", []):
 				if only.is_empty() or only.has(String(kind)):
 					lords.get_or_add(String(kind), []).append(body)
+	var clear_m := float((DbBossBook.rules().get("arena", {}) as Dictionary).get("boss_clear_m", 12.0))
 	var jobs: Array = []
 	for kind: String in lords:
 		for tier: int in TIERS:
 			jobs.append([kind, tier, SiteDungeonPlanner.plan(SiteDungeonRecord.from_dict({site_id = "roof_%s_%d" % [kind, tier], seed = 4000 + tier * 131, kind = kind, tier = tier}), knobs)])
 	var got := {}
 	var grp := WorkerThreadPool.add_group_task(func(j: int) -> void:
-		var r := roofs_of(jobs[j][2] as Dictionary)
+		var r := roofs_of(jobs[j][2] as Dictionary, clear_m)
 		_mutex.lock()
 		got[j] = r
 		_mutex.unlock(), jobs.size(), 4, true, "lords' roofs")
@@ -123,7 +127,7 @@ func _run() -> void:
 			through += int(r[3])
 			var who := "%s in %s tier %d" % [body, kind, jobs[j][1]]
 			_ok("LR1", float(r[0]) >= 0.999, "%s: under the roof in %.0f of a hundred" % [who, float(r[0]) * 100.0])
-			_ok("LR2", float(r[1]) >= FAIR, "%s: room to raise it in %.0f" % [who, float(r[1]) * 100.0])
+			_ok("LR2", float(r[1]) >= MOST, "%s: room to raise it in %.0f" % [who, float(r[1]) * 100.0])
 			_ok("LR3", float(r[2]) >= MOST, "%s: a plain blow in %.0f" % [who, float(r[2]) * 100.0])
 	_ok("LR0", asked > 0, "%d halls asked for their lords" % asked)
 	_ok("LR0", through > 0, "planted: without the choice he strikes through the roof in %d places" % through)
@@ -131,6 +135,6 @@ func _run() -> void:
 	flat.resize(40)
 	flat.fill(3.0)
 	var bad := judge(CreatureLibrary.spec_of("boss_pillar_troll"), flat)
-	_ok("LR0", float(bad[1]) < FAIR and float(bad[0]) >= 0.999, "planted: a roof at 3 m has no room for the troll's pillar, and he strikes low")
+	_ok("LR0", float(bad[1]) < MOST and float(bad[0]) >= 0.999, "planted: a roof at 3 m has no room for the troll's pillar, and he strikes low")
 	print("LORD ROOFS: %d checks, %d failed" % [_pass + _fail, _fail])
 	quit(0 if _fail == 0 else 1)

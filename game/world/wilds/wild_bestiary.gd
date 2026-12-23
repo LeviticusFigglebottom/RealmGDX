@@ -90,6 +90,21 @@ func _stand_at(c: Vector3) -> Vector3i:
 	return Vector3i(col.x, y, col.y)
 
 
+const GroundLean := preload("res://creatures/ground_lean.gd")
+
+## What goes on four legs or lies leans with its hill; what stands on two does not.
+func _on_slope(rec: Dictionary, at: Vector3, clip: String, dt: float) -> Basis:
+	var lies := clip in ["dead", "rest", "sleep", "heap"]
+	var st := MonsterLook.stature(String(rec.figure))
+	if clip == "fly" or not lies and float(st.get("length", 0.0)) < float(st.get("height", 1.0)):
+		return Basis.IDENTITY
+	var w := world_base + at
+	if not rec.has("leans"):
+		rec["leans"] = {}
+	return GroundLean.follow(rec["leans"] as Dictionary, Vector2(w.x, w.z), float(rec.drawn_yaw), float(st.get("height", 1.0)) * float(rec.size_k), lies, dt,
+		func(x: float, z: float) -> float: return float(wild.call(&"ground_y_at", x, z)))
+
+
 func floor_under(p: Vector3) -> float:
 	var y := float(wild.call(&"ground_y_at", p.x, p.z))
 	return y if is_finite(y) and absf(y - p.y) < 1.2 else INF

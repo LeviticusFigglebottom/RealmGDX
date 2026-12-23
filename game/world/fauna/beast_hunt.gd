@@ -481,6 +481,9 @@ func keeps_away(g: Dictionary) -> bool:
 # ------------------------------------------------------------------ the fallen
 
 ## Draws the dead near a viewer into the view's own crowds (called between their begin() and finish()).
+const GroundLean := preload("res://creatures/ground_lean.gd")
+var leans: Dictionary = {}                                        # id -> how it lies on its slope
+
 func draw_fallen(pts: Array[Vector3], dt: float) -> void:
 	if _store == null or _store.down.is_empty():
 		return
@@ -492,6 +495,7 @@ func draw_fallen(pts: Array[Vector3], dt: float) -> void:
 			near = near or p.distance_to(at) < DRAW_M
 		if not near:
 			_plays.erase(id)
+			leans.erase(id)
 			continue
 		var cr := view.crowd_of(String(r.creature))
 		if cr == null:
@@ -504,6 +508,9 @@ func draw_fallen(pts: Array[Vector3], dt: float) -> void:
 				cr.advance(play, "dead", 60.0, 0.0, 0.0)          # it lay there already
 			r["seen"] = true
 		var b := Basis(Vector3.UP, float(r.yaw))
+		if not leans.has(id):
+			leans[id] = {}
+		b = b * GroundLean.follow(leans[id] as Dictionary, Vector2(at.x, at.z), float(r.yaw), 0.0, true, dt, view.fauna.design.sample_height)
 		if bool(r.get("alive", false)):                           # under the net: it keeps low and watches
 			cr.advance(play, "sit" if cr.has_clip("sit") else ("alert" if cr.has_clip("alert") else "stand"), dt, 0.0, 0.1)
 		elif cr.has_clip("dead"):

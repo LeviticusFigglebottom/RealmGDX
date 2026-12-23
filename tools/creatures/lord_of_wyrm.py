@@ -572,6 +572,22 @@ def _clips(k):
     _dying(M, s0)
 
 
+def _laid(m, turns, sinks, rolls, out):
+    """The neck and the head long on the ground, whatever the trunk behind them does: each piece's heading, how far it goes down and
+    how it is rolled over, all in the hall's own frame; `out`: how far each has come out of the one before."""
+    at = np.eye(3)
+    for b in ("body", "hump", "chest"):
+        at = at @ pm.euler(np.radians(m[b][:3]))
+    for b, h, p, z, o in zip(("neck1", "neck2", "head"), turns, sinks, rolls, out):
+        W = pm.euler(np.radians([0, h, 0])) @ pm.euler(np.radians([p, 0, 0])) @ pm.euler(np.radians([0, 0, z]))
+        m[b] = [r(v, 2) for v in euler_of(at.T @ W)] + [0, 0, o]
+        at = W
+    return m
+
+
+SLEW = 36       # so far the hill slews round as it goes over: seen from behind, too, the neck lies out beside it
+
+
 def _dying(M, s0):
     """Once more it gets up with all its seams open; the left spade slips from under it, and the hill goes over upon that flank, the other
     spade standing up over it and falling last. Then the crust closes over it: from the tail on every piece draws shut and goes grey, and
@@ -582,11 +598,12 @@ def _dying(M, s0):
     up = moment(body=[-11, 0, 3, 0, 0, -2], hump=[-14], chest=[-13, 6, 0], neck1=[-2, 0, 0, 0, 0, 2], neck2=[0, 0, 0, 0, 0, 2], head=[6, 8, 8, 0, 0, 2], jaw=[34], tail=[6, 8, -4, -8], crust=wide, skirt=[20, 26, 30, 30, 26], arms=arm((21.0, 11.0, 13.0), (.6, .7, -.4), (.6, .4, .6)))
     gives = moment(up, body=[-9, -4, -10, 1, 0, -1], hump=[-11, 0, -5], chest=[-10, 0, -7], head=[4, 14, 14, 0, 0, 2], jaw=[40], l=arm((25.0, 5.0, 15.0), (.9, .3, -.2), (.95, -.1, .3)), r=arm((18.0, 22.0, 12.0), (.7, .5, -.5), (.5, .8, .3)))
     limp = arm((12.5, 5.0, 24.0), (.8, .5, .2), (.72, -.52, .45), (.3, .5, .8))
-    lain = moment(body=[0, 10, -52, 2, 0, 2], hump=[3, 0, -9], chest=[5, 5, -9], neck1=[6, 5, -4, 0, 0, 2], neck2=[4, 6, -4, 0, 0, 2], head=[-6, 10, -10, 0, 0, 1.5], jaw=[17], tail=[-11, -13, -7, 6], cl=[0] * 6, cr=[v * .8 for v in wide], sl=[0] * 5, sr=[26, 34, 38, 38, 32],
-                  l=arm((27.0, 4.0, 21.0), (.7, .5, -.3), (.8, -.10, .6)), r=limp)
+    lain = moment(round=[SLEW], body=[0, 10 + SLEW, -52, 2, 0, 2], hump=[3, 2, -9], chest=[5, 9, -6], jaw=[24], tail=[-11, -13, -7, 6], cl=[0] * 6, cr=[v * .8 for v in wide], sl=[0] * 5, sr=[26, 34, 38, 38, 32],
+                  l=arm((26.0, 4.0, 2.0), (.8, .5, .1), (.8, -.10, -.6)), r=limp)
+    _laid(lain, (56 + SLEW, 86 + SLEW, 94 + SLEW), (17, 13, 2), (-60, -58, -56), (6.0, 6.8, 4.5))
     high = arm((11.0, 36.0, 15.0), (.9, .2, -.4), (.1, .9, .4), (0, -.4, .9))
-    struck = moment(lain, body=[0, 10, -57, 2, 0, 2], jaw=[36], r=high)
-    back = moment(lain, body=[0, 10, -48, 2, 0, 2], hump=[0, 0, -8], head=[-10, 10, -4, 0, 0, 1.5], jaw=[24], r=arm((13.0, 33.0, 19.0), (.9, .3, -.2), (.2, .8, .5), (0, -.4, .9)))
+    struck = moment(lain, body=[0, 10 + SLEW, -57, 2, 0, 2], jaw=[36], r=high)
+    back = moment(lain, body=[0, 10 + SLEW, -48, 2, 0, 2], hump=[0, 0, -8], jaw=[30], r=arm((13.0, 33.0, 19.0), (.9, .3, -.2), (.2, .8, .5), (0, -.4, .9)))
     rows = [(0, s0), (.50 / whole, up), (.86 / whole, gives), (1.50 / whole, struck, "in"), (1.72 / whole, back, "out"), (1.95 / whole, moment(lain, r=arm((15.0, 26.0, 23.0), (.9, .4, 0), (.4, .4, .8), (0, -.2, .9)))), (2.30 / whole, moment(lain, jaw=[20]), "in"), (f, lain)]
     tr = lambda u, a, b: (lambda w: w * w * (3 - 2 * w))(max(0.0, min(1.0, (u - a) / (b - a))))      # noqa: E731
     for n in range(1, 25):
@@ -597,12 +614,11 @@ def _dying(M, s0):
         m = moment(lain, cr=c, sr=s, ash=shut, lid=[tr(u, .86, .93), tr(u, .90, 1.0)])
         m["jaw"] = [r(17 + 13 * tr(u, .56, .68) - 9 * tr(u, .84, .98), 2), 0, 0, 0, 0, 0]
         m["hump"][0] = 3 - 1.5 * math.sin(math.pi * tr(u, .3, .8))
-        back = shut[6]                                                 # the neck goes in again, and shuts
-        for b, z in (("neck1", 2.0), ("neck2", 2.0), ("head", 1.5)):
-            m[b][5] = r(z * (1 - back) - 1.1 * back, 2)
+        # the neck stays out, long on the ground (one is to see which end the head was); its gaps draw half shut as the fire goes by
+        m["neck1"][5], m["neck2"][5], m["head"][5] = r(6.0 - 2.6 * shut[5], 2), r(6.8 - 3.0 * shut[6], 2), r(4.5 - 1.8 * shut[7], 2)
         w = tr(u, .62, .72)
         go = 1 - (1 - max(0.0, min(1.0, (u - .70) / .24))) ** 2
-        m["coal"] = [w, r(2.0 - 7.5 * go, 2), r(47.0 + 8.0 * go, 2), r(330 * go, 2), 0]
+        m["coal"] = [w, r(53.0 + 7.0 * go, 2), r(-13.0 - 6.0 * go, 2), r(330 * go, 2), 0]
         rows.append((f + (1 - f) * u, m))
     keys = M.keys(rows[:8], 4)[:-1] + M.keys(rows[7:], 1)
     for a, b in zip(keys, keys[1:]):

@@ -36,6 +36,7 @@ void fragment() {
 """
 const STREAK_THIN := 0.28       # its thickness: a share of `size_m`
 const STREAK_A := 0.34          # and how much of what lies behind it a hair of sand hides at its middle
+const GroundLean := preload("res://creatures/ground_lean.gd")
 const IDLE_A := ["graze", "root", "peck", "sniff", "stand", "perch", "sit"]
 const IDLE_B := ["stand", "perch", "sit", "alert"]
 const ALERT := ["alert", "stand", "perch", "sit"]
@@ -749,8 +750,28 @@ func _draw_herd(g: Dictionary, kd: Dictionary, cr: CreatureCrowd, plays: Array, 
 		m["at"] = Vector3(p.x, maxf(ys[i], wl if floats else -INF) + lift, p.y)
 		cr.advance(play, clip, dt, (float(kd.get("speed", 7.0)) if not slow else maxf(float(kd.get("amble", 0.0)), 0.7)) * dt if moving else 0.0, 0.25)
 		var s := float(m["s"])
-		cr.add(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(s, s, s)), Vector3(p.x, maxf(ys[i], wl if floats else -INF) + lift, p.y)), play, coat if cr == herd else 0, tint if cr == herd else Color.WHITE)
+		var stood := Basis(Vector3.UP, yaw)
+		if not bird and not floats:
+			stood = stood * _on_slope(m, p, yaw, s * _high(cr), clip in ["sleep", "rest", "dead"], dt)
+		cr.add(Transform3D(stood.scaled(Vector3(s, s, s)), Vector3(p.x, maxf(ys[i], wl if floats else -INF) + lift, p.y)), play, coat if cr == herd else 0, tint if cr == herd else Color.WHITE)
 		cr = herd
+
+
+## Leant as the ground is (GroundLean). Asked of the land's design once a place.
+func _on_slope(m: Dictionary, p: Vector2, yaw: float, high: float, lies: bool, dt: float) -> Basis:
+	return GroundLean.follow(m, p, yaw, high, lies, dt, fauna.design.sample_height)
+
+
+## How high that body stands, metres at size 1.
+var _highs: Dictionary = {}
+func _high(cr: CreatureCrowd) -> float:
+	var k := cr.model.key
+	if not _highs.has(k):
+		var top := 0.0
+		for v: Vector3 in cr.model.arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array:
+			top = maxf(top, v.y)
+		_highs[k] = top
+	return float(_highs[k])
 
 
 func _draw_flock(g: Dictionary, kd: Dictionary, cr: CreatureCrowd, plays: Array, coat: int, tint: Color, dt: float) -> void:

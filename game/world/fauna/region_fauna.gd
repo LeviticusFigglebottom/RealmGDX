@@ -319,12 +319,13 @@ func _group(cls: String, ci: int, kind: String, rect: Rect2, ent: int, key: int,
 	var g := {"id": key * 256 + ci * 64 + int(_kind_keys.get(kind, 0)), "cls": cls, "kind": kind, "c": centre,
 		"y": design.sample_height(centre.x, centre.y), "u": cur.next_f01(), "dir": cur.next_range(0.0, TAU), "m": []}
 	var mem: Array = g["m"]
+	var apart := float(kd.get("apart_m", 0.0))          # what one takes up, seven tenths of its length: they stand beside, not in each other
 	match cls:
 		"ground":
 			for i in n:
 				var a := cur.next_range(0.0, TAU)
 				var d := cur.next_range(0.0, spread) if i > 0 else 0.0
-				var p := centre + Vector2(cos(a), sin(a)) * d
+				var p := _clear_of(mem, centre, Vector2(cos(a), sin(a)), d, apart)
 				var yaw := cur.next_range(0.0, TAU)
 				var s := cur.next_range(float(sc[0]), float(sc[1]))
 				var ph := cur.next_f01()
@@ -341,7 +342,7 @@ func _group(cls: String, ci: int, kind: String, rect: Rect2, ent: int, key: int,
 					var d3 := cur.next_range(0.6, 1.8)
 					var yaw3 := cur.next_range(0.0, TAU)
 					var ph3 := cur.next_f01()
-					mem.append({"p": centre + Vector2(cos(a3), sin(a3)) * d3, "yaw": yaw3, "s": 1.0, "ph": ph3, "kid": true})
+					mem.append({"p": _clear_of(mem, centre, Vector2(cos(a3), sin(a3)), d3, apart * 0.7), "yaw": yaw3, "s": 1.0, "ph": ph3, "kid": true})
 				g["kids"] = kids
 		"flock":
 			var rr: Array = kd.get("radius_m", [10.0, 20.0]) as Array
@@ -362,6 +363,23 @@ func _group(cls: String, ci: int, kind: String, rect: Rect2, ent: int, key: int,
 	if mem.is_empty():
 		return {}
 	return g
+
+
+## The first place outward from `d` along `way` that is `apart` from everybody already there.
+static func _clear_of(mem: Array, centre: Vector2, way: Vector2, d: float, apart: float) -> Vector2:
+	var p := centre + way * d
+	if apart <= 0.0:
+		return p
+	for step in 24:
+		var free := true
+		for m: Dictionary in mem:
+			if (m["p"] as Vector2).distance_to(p) < apart:
+				free = false
+				break
+		if free:
+			break
+		p += way * apart * 0.25
+	return p
 
 
 ## The ground a flock keeps above (design heights; planned with the cell): a circling flock's highest ground under

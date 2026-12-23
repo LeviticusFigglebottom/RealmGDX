@@ -1748,6 +1748,7 @@
   "dragon_roost": {"tier_min": 3,
    "origin_story": "cave",
    "style": "den",
+   "last_style": "roost",
    "entrance": "roost_ledge",
    "pitch": 256,
    "room_half": [
