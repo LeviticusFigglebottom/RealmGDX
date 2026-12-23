@@ -1,5 +1,5 @@
 # RES 1223_132446_weapons-slopes4
-- **in work, 2 to go**, GT7, 2026-12-23 13:46 UTC. claude/prod-slopes-keep 5f029402e, the named suites.
+- **in work, 2 to go**, GT7, 2026-12-23 13:48 UTC. claude/prod-slopes-keep 5f029402e, the named suites.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **9 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 8 suites.
 
