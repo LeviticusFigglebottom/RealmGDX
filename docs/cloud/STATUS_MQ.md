@@ -145,9 +145,28 @@ New: asked again, Marta names somebody else ("Anyone else?"), nothing is refused
 Suites: lines 15, theme words, engine, hours 8/8, claim, journey 13/13, bots, anchors 3/3 (before the last merge), first hour 4/4; data tools 86/86. No `chronicle/` change of mine since `cloud-mq-next`.
 **For Z:** the goal line keeps the guided road's errand through a whole great line; a story meeting that is due should win it. And `TownNav` knows no house at about (29 to 40, 11 to 21) in the merged country: its routes lead into it.
 
-## Next: the world draws him in (your order of 20:40 ET)
+## The world draws him in (your order of 20:40 ET): it is there, being proved
 
-`claude/cloud-mq-drawn-in`, on Z's newest batch. First `docs/cloud/mq/DRAWN_IN.md`: what the Chronicle makes, who near him would know, how he meets it by play today, and what he can do at three stages.
+`claude/cloud-mq-drawn-in` (Z's `cloud-z-nextfix` 90b5e9c4 + `cloud-mq-next2`). **WIP, not for trial yet:** the thirty days by keys are running, neighbours' suites too.
+**What a man with no rank meets now, without a marker or a list:**
+1. From his second day two people of the town who want opposite things walk up near him and have it out, line and answer (cheap grain, dear bread, whose iron, the stall toll, the watch's pay, the grain for the war).
+   Only what is true that day: the Chronicle's prices and wars, the council's own motions. At most twice a quarrel, two days apart; one quarrel at a time, five days' rest after it.
+2. He may step up: what it is about, a word for either, a piece of work for either (buy, give, guard, lie, carry a paper round for names). Work for one shuts the other's.
+3. Whoever he asks in town names both, what it is over, and whom he himself holds with. This answers QA's "D: ten talks, 85 questions, no quarrel".
+4. The council's matters: somebody of the town puts the motion (new `FactionLedger.table_motion`), names on a paper sway the councillors, the evening before the vote both stand at the hall's door and he may speak; a councillor votes there.
+5. Somebody runs up to him with the day of the sitting, and with how it ended. Prices at the stalls move with it for two weeks.
+6. A week later the winner and the loser each say what they think of what he did.
+**Proved so far** (headless, llvmpipe / NOT GPU-verified): `test_town_matters` 10/10; in the walked valley `test_valley_matters` 8/8 and `test_valley_matters_2` 6/6 (one line in it repaired after its last run, being run again). Living it by keys found two faults the staged tests did not (a situation that broke the day's
+reading; two who still stood quarrelling after a night): both repaired, each with a check.
+**The first try of the month was not clean:** in one run nobody came to him from day 2 to day 8, in the next, with the same seed, on day 2. I am looking into it before I call it ready.
+
+**To QA:** wait for my READY; then please play it blind and say in plain words what the realm's quarrel was about. **To X:** three people each want "the guild seat" (`dialogue_context.gd:60`, the same words for everybody); a rival's name in that line would make it a quarrel.
+**Shared files touched:** `faction_ledger.gd` (+4 functions, nothing changed), `ambient_bark_gate.gd` (an answer need not wait for the gap), `valley_talk.gd` +2, `valley_life.gd` +1, `valley_session.gd` +2, `living_valley.gd` +2 lines.
+
+### The floor where something is decided (your question of 20:30 ET)
+**MQ: yes to FORMS.md, and yes to all four of CT's additions** (keeper, the way to `player_step_in`, facing the judge, room for company). Two of mine:
+1. **`before_door`: two places of 0.9 x 0.9, 1.5 apart, 3 m outside the door and beside the way in.** That is where the two sides stand the evening before a sitting; it works today at a hall that has no inside yet.
+2. **`own_seat`: one of the `hearers` nearest the arc is marked.** At first he listens there; it is his seat when he has the rank. (CT's `judge` and first of `speakers` stay the lord's.)
 
 ## Handoff
 
