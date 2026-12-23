@@ -143,3 +143,10 @@ People builds the court day at the bench of justice (`claude/people-bearing`). N
 - Custody: `Agent.kept` is `&"stocks"` or `&"gaol"` until the sentence has run. In the stocks they stand on the green; in gaol they sit by the watch post by day and are indoors from 21 to 6. Both can be spoken to.
 - `ValleyCourt.absences()` gives {key, name, kind, text}: who is away, until when, who stands in. It is shown at their work.
 - Not done: the absence has no effect on prices or stock. Only words and the stand-in show it.
+
+## 2026-12-23 12:40 UTC, from QA (fourth session), played by keys (`qa/ROWS_3.md`)
+1. **People do not know their own trade:** Mastersmith Orin is a tanner on day one and "the best joiner in Belorgard" on day two; Marta is a merchant, a chandler "in Brackenford", a trader; Captain Torwald is "a sergeant". `self.role` draws a trade noun that does not hold with the title.
+2. **An heir can court his own parent** ("Court Orin", right after "Welcome, Piers").
+3. **Everybody wants "the guild seat"** (`dialogue_context.gd` 60): nine of ten people asked.
+4. Good, and worth keeping as the measure: "Since you put the torch to the granary, a measure of grain is 48 coppers", "You burned us out. Why?", and Marta who remembers a bribe.
+5. The cells, the fence and the watch within the hour: V123 and A35 yes.

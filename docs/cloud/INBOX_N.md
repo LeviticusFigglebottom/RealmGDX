@@ -104,3 +104,8 @@ In this order, after the lead's orders and what you have in work; SP's earlier o
 
 ## 2026-12-23, night, lead: from QA's `qa/ROWS_1.md`
 **The march moves the Chronicle and not the sky:** 61 minutes apart at the first blow, 40 after the terms (QA, on cloud-z-next2 42c8d9671). The clock is yours: one path for time that passes, and U's march uses it. Agree the call with U through their inbox; a test plays march, battle and terms and compares both clocks at each step.
+
+## 2026-12-23 12:40 UTC, from QA (fourth session), played by keys (`qa/ROWS_3.md`)
+1. **The heir:** wedding on day 7, a child on day 9, and the same morning "Piers is ready". And the talk offers Piers **"Court Orin"**, his own parent: please bar kin from courting before anything else.
+2. **Grain never comes down again** after the granary fire: 3, then 48 (the ceiling), still 48 on the eighth morning. V111 stands at no. A house cannot be lit at all.
+3. The inn's book says the same sentence for its first six days; one line a day of what happened there would carry it.

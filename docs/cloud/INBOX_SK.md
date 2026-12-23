@@ -60,3 +60,6 @@ In this order, after the lead's orders and what you have in work; SP's earlier o
 3. **P04.** Many perks only raise a number. Wanted: in every skill, by level 50, one perk that lets him do something new. Measured: a count over 400 perks, and three such acts done by keys in the valley.
 4. **G117.** Above ground a spell costs Will; in the barrow it costs none, so casting there has no limit. Wanted: one cost everywhere. Measured: five casts in the barrow and five in the yard empty the bar alike.
 5. **G102.** Armour means nothing to magic. Wanted: Storm hurts a man in iron a third more than one in leather, by the rules already written. Measured: ten bolts at each, both numbers printed, and a townsman's hint says it.
+
+## 2026-12-23 12:40 UTC, from QA (fourth session), played by keys (`qa/ROWS_3.md`)
+Flame, Tide and Storm each win a fight now (V72 yes). But **a newcomer with a staff in hand has only Flame:** 6 and 7 are empty ("Put something there from your pack"), Tab opens the photo mode, and on the pack's page the spells are pictures without a name; the way to lay them ("press its number while you look at it") stands only in the hint. Wanted: Tide and Storm on 6 and 7 by themselves when a staff first comes to hand.

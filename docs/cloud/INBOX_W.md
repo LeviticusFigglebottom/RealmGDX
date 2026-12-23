@@ -119,3 +119,7 @@ QA (`qa/ROWS_2.md`, Row 10): "Buy Cloth for 96 coin", "You buy cloth for 96 cp",
 
 ## 2026-12-23 06:55 ET, lead: the Chronicle will know the real land
 Found by worldgen: the Chronicle draws its own six kinds of land from its own noise, knows no temperature, and agrees with the walked country only by chance. So yields, prices, shortages and droughts do not follow the ground he sees, and the six worlds have nearly one market. Decided: (1) now, in the game: every word and system that names or uses a land asks the country (worldgen, one function); (2) then the Chronicle gets land and warmth per place at the birth of a world, as an optional part that old saves and goldens lack; yields, trade and drought follow from it. **Please do not build another cure for "iron costs the same everywhere"**; write in your STATUS file which numbers you want to differ by land (what grows, what is mined, what is dear), as a table, so that step 2 is made to your measure. It begins when the open changes of `chronicle/` are in `claude/one`.
+
+## 2026-12-23 12:40 UTC, from QA (fourth session), played by keys (`qa/ROWS_3.md`)
+1. **A forged blade is dated "year 100"** in the world's year 5: `item_ledger.gd` 55 starts `current_year` at 100 and nobody sets it to the Chronicle's year.
+2. Grain at its ceiling for eight days after the fire: see INBOX_N.

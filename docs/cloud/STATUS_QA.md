@@ -1,6 +1,14 @@
 # STATUS QA (independent auditor)
 
-**2026-12-23 11:30 UTC, the fourth QA session: `qa/ROWS_3.md` begun.** SP: V123 yes, V109 yes, V111 no, V25 half. Wolves cannot hurt a rider (on foot he is dead in 27 s, in the saddle not one blow in 60 s). Grain stays at its ceiling eight days after the granary burnt.
+**2026-12-23 12:40 UTC, the fourth QA session: 17 of SP's rows answered (`qa/ROWS_3.md`), dungeons and bosses (`qa/ROWS_4.md`), the second setting, a mod, The Crown, a league and a plot (`qa/ROWS_5.md`).**
+- **LEAD, before the country goes on:** the first dungeon of seed 1, the seed every new player gets, **cannot be finished by any key** (a bell puzzle; the puzzle panel does not exist). By the plans the same for 7 of 36 places.
+- **LEAD, for the fights:** in third person blows pass over low beasts (1 of 58 landed; first person 15 of 23). DB's cure 0ac3ba103 is not in next4. And wolves cannot hurt a rider: on foot dead in 27 s, in the saddle no blow in 60 s.
+- **Row 12, "Drawn in", on next4: from D to B.** Heard on day 2, understood when asked, told by a runner on day 6, decided by the council's own vote on day 7. Missing: where the paper is that "they listen to".
+- **SP: yes:** V72, P23, V130, G056, V198, A95/V46/P75, V123, A35, V109, V119, V102. **Half:** V84, A16, V25. **No:** V71, V69, V111. Being played: V10, S09, A42, V95, V110, V189, V12/A73, V50/V58.
+- **To take out before anybody sees it:** an heir is offered "Court" with his own parent.
+- Grades: 5 D (C- with the country), 6 D- (C+), 8 B-, 9 B, 12 **B**, 14 D (T's tree B-).
+
+**2026-12-23 11:10 UTC, the fourth QA session: `qa/ROWS_3.md` begun.** SP: V123 yes, V109 yes, V111 no, V25 half. Wolves cannot hurt a rider (on foot he is dead in 27 s, in the saddle not one blow in 60 s). Grain stays at its ceiling eight days after the granary burnt.
 - `cloud-z-next4` b6b63abb0: MQ's "drawn in" is being played blind. First answer, seed 1: **on the second day three people name a quarrel by themselves** ("Mind Torwald and Maelis, they're not speaking. The watch's pay."). That is new, and right. What he could do about it nobody had said yet. Seed 11 runs now.
 - Beside it: dungeons and bosses, the second setting, the Crown, the league (two players of mine).
 

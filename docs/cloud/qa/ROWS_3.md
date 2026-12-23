@@ -1,7 +1,7 @@
 # ROWS 3: SP's rows by keys, and what the repairs changed
 
-QA, the fourth session, from 2026-12-23 10:05 UTC. **Trees:** `cloud-z-next3` ae3aa30aa, and `cloud-z-next4` b6b63abb0 where it says **next4** (X's life and MQ's "drawn in" inside). Country off, seed 11 unless said. Drivers: `claude/cloud-qa-rows`, `claude/cloud-qa-next4`. Headless Linux: nothing here is about looks, sound or frame rate. HARNESS marks what was put in the player's hands.
-It goes on; what is not answered yet stands at the end.
+QA, the fourth session, from 2026-12-23 10:05 UTC. **Trees:** `cloud-z-next3` ae3aa30aa, and `cloud-z-next4` 69fef55be (the drawn-in plays: b6b63abb0) where it says **next4** (X's life and MQ's "drawn in" inside). Country off, seed 11 unless said. Drivers: `claude/cloud-qa-rows`, `claude/cloud-qa-next4`. Headless Linux: nothing here is about looks, sound or frame rate. HARNESS marks what was put in the player's hands.
+Dungeons and bosses: `ROWS_4.md`. The second setting, a mod, The Crown, a league and a plot: `ROWS_5.md`.
 
 ## The worst things met so far
 | # | What a player meets | Evidence | Lane |
@@ -11,9 +11,35 @@ It goes on; what is not answered yet stands at the end.
 | 3 | **People do not know their own trade.** Mastersmith Orin Hartley: "Tanner. It's honest work" on day one, "I'm the best joiner in Belorgard" on day two. Marta of the Flagon: a merchant, then "the best chandler in Brackenford", then a trader (next4) | `qa_play_drawnin.gd`, seed 1 | X, CT |
 
 ## SP's rows
-| Row | Answer | |
-| --- | --- | --- |
-| **V123** a sentence in the cells, a stolen thing to the fence | **yes** | Seen stealing and burning: Theft 22, Arson 300. He chooses the cell, sits there two days (or an hour at a time, by the guard's card), F5 and F9 inside hold, he is let out with a clean record. By night the hooded man pays 20 for what he stole. 2 runs |
-| **V109** a business for seven days | **yes** | The Belorgard House, 1300 coppers (HARNESS: 3000 in his purse): a second hand hired, prices set high, wages and levy paid by the book: "Week 1: took 119, wages 40, levy 11. Left in the till 68." **But the week itself is empty:** the book says the same sentence for six days, and at 68 a week the house is paid for after nineteen weeks |
-| **V111** a burnt house, seven days later | **no** | The house cannot be lit at all: Flame at three houses, near and far, 12 casts, nothing burns (1 run). The granary burns, and its prices do not come back: above, 2 |
-| **V25** one valley road from end to end | **half** | 510 m in the saddle, 1h08 on his clock, about two minutes at the keys: a pedlar, a monk, a caravan of four, a pedlar. No long empty stretch. But nobody on the way had a word for him, and he for nobody, while he rode. 2 runs, the same four |
+| Row | Answer | Tree | |
+| --- | --- | --- | --- |
+| **V72** a fight each by Flame, Tide, Storm | **yes** | next4 | A wolf each, from 12 m, two or three bolts, his staff lent by HARNESS; by G and by the left button. **But a newcomer cannot get at Tide and Storm by the keys he is told of:** 6 says "Nothing on 6. Put something there from your pack"; Tab opens the photo mode; the pack has the spells as pictures without a word ("press its number while you look at it" stands only in the hint). Done so, they lie on 6 and 7 and work (T, SK) |
+| **V71** three outlaws with the bow alone | **no** | next4 | 2 runs. Five arrows in the first man (24 each, he has 130 health) and he still stands; he is on the archer after three. Mine is no master, but he hit 10 of 15 (weapons: weigh it) |
+| **V84** Bramble through the river | **half** | next4 | In by keys, and out of the water after 9 s in one place and 83 s and fourteen headings in the other, each time on the side he came from. The other bank was not reached. The third try did not get in |
+| **A16** river, jump, wolf, a night in the stable | **three of four** | next3, next4 | Jump: yes. Stable: "I'll rub her down and see she's fed"; at night from the loft, "We're shut, whoever you are. Bramble's asleep, and so was I." River: as above. Wolf: no danger to a rider, 1 in the table above |
+| **V69** the war saddle and one mounted fight won | **no** | next3 | Bought, mounted, struck: 7 hits of 79 blows with the sword, 6 of 102 with the spear, from a standing or walking horse at arm's length; one and two wolves down in two minutes. Nobody can lose it either (1 above) |
+| **P23** his own name on a forged blade | **yes, with a wrong year** | next4 | Iron Arming Sword, two hours, "fine work": "Made by Hilda Redbrook, **year 100**". The world is in year 5, the bought ones say "year 2" (`item_ledger.gd` 55: `current_year` starts at 100 and nobody sets it) (W) |
+| **V130** a bed asked for in the morning | **yes** | next4 | "By daylight? I let my rooms from dusk, love." Asked five times; no day lost |
+| **G056** three people on why bread is dear | **yes, two of two asked** | next4 | "Since you put the torch to the granary, a measure of grain is 48 coppers. It was 3 coppers before. There's grain for 2.0 days in the whole town." And: "You burned us out. Why?" The best answer of the day. (In a town where nobody burnt anything nobody speaks of bread) |
+| **V198** his own walk, a quick load in the middle | **yes** | next4 | Three new systems in 65 minutes between the market and the Flagon (a companion, a great line, the barrel), never two within ten minutes; the load does not bring them back |
+| **A95, V46, P75** the clock moves by the hours named | **yes** | next4 | Odd job, pots, striking for the smith, hearth tales, prayer: 60 minutes each and said so; none can be done twice. The bell-tower's night watch and the vigil are not offered by day |
+| **V123** a sentence in the cells, a stolen thing to the fence | **yes** | next3 | Theft 22, Arson 300. He sits two days, or an hour at a time by the guard's card; F5 and F9 inside hold; he is let out clean. By night the hooded man pays 20. 2 runs |
+| **A35** the watch within the hour | **yes** | next3 | Theft at 15:04, seen; the sergeant before him at 15:12 and at 15:16. 2 runs |
+| **V109** a business for seven days | **yes** | next3 | The Belorgard House, 1300 (HARNESS: 3000 in his purse), a second hand hired, prices high: "Week 1: took 119, wages 40, levy 11. Left in the till 68." **But the book says the same sentence for six days**, and it is paid for after nineteen weeks |
+| **V119** courts, weds, a child, plays on as the heir | **yes** | next4 | Six days of walks and wreaths, "Yes. Yes! Tomorrow, on the green", a wedding with half the town; then "I still raise a cup to Hilda. Welcome, Piers." **But:** below, "The heir" |
+| **V111** a burnt house, seven days later | **no** | next3 | A house cannot be lit: Flame at three, near and far, 12 casts. The granary burns, and grain is still at 48 on the eighth morning |
+| **V25** one valley road from end to end | **half** | next3 | 510 m in the saddle, 1h08 on his clock: a pedlar, a monk, a caravan of four, a pedlar. No long empty stretch, but nobody had a word for him. 2 runs, the same four |
+| **V102** a league called as ruler | **yes** | next3 | `ROWS_5.md` |
+
+**The heir (N, X).** The child was there on the second morning after the wedding, and the same morning "Hand the family's road to Piers: Then it's time. Piers is ready." From wedding to a grown heir in two days. And the first thing the talk offers Piers with his own parent Orin is **"Court Orin"**. That line must go before anybody sees it.
+
+## Row 12, "Drawn in", on next4: from D to **B**
+Played blind (nothing read), seeds 1 and 11, then ten days with the quarrel followed.
+- **Day 2:** four people name it by themselves: "Mind Torwald and Maelis, they're not speaking. The watch's pay."
+- **Asked,** anybody says what it is about, what each of them wants, whom he himself holds with, who decides and when.
+- **Day 6:** a runner finds him: "The council sits tonight, about the watch's pay. Torwald says to come to the hall this evening if you want to be heard."
+- **Day 7:** the crier: "the council of the Empire of Caeliabrook has passed 'Fund Town Watch' (4-1)", and in the square "The council voted the watch more pay. A shift on the road pays better while it lasts."
+- **What he can do is still half hidden.** "They do listen to names on a paper", but in ten days nobody told him where the paper is, not even Torwald asked in person; Maelis stands at her stall and E there only trades. His player did not go to the hall; that evening is not judged here.
+- The two seeds gave the same quarrel, the same sides and, of about 150 sentences, 127 the same (PR: row 1).
+- "The barns are full and the ale is flowing", next to "Bread for Zanaven, at crisis" and "A Hungry Season".
+- "Back to the day they stole **my the** money" (`rumour.json`, "my {subject.grievance}").
