@@ -264,7 +264,7 @@ static func create_loot_unique(
 	it.holder_id = int(meta.get("holder_id", 0))
 	it.last_referenced_tick = it.crafted_tick
 	it.process_summary = String(loot_row.get("doc", loot_id))
-	it.display_name = String(meta.get("display_name", loot_id.replace("_", " ").capitalize()))
+	it.display_name = String(meta.get("display_name", loot_row.get("display_name", loot_id.replace("_", " ").capitalize())))
 	it.weight_kg = maxf(0.1, float(meta.get("weight_kg", 0.5)))
 	it.volume_l = maxf(0.2, float(meta.get("volume_l", 0.6)))
 	it.bulky = false

@@ -1,0 +1,483 @@
+{
+  "format": "realm-site-judge",
+  "schema_version": 1,
+  "theme": "fantasy",
+  "doc": "Cloud DB play judge (game/world/dungeons/db/site_judge.gd, docs/cloud/db/JUDGE.md): what a player remembers of each kind of site dungeon. Per kind: `boss` the kind's own boss (data/dungeons/db/bosses.json id; its body is given to the plan's boss when it has another); `moment` {type: what happens in play, at: set_piece | boss (the room it happens in; a plan without a set piece uses the spine's room before the boss), line: shown once when the player first enters that room}; `choice` {ending: the boss's other way than the sword, shown at the boss}; `way_out` {type: what it is in play, link: rope | lift (the builder's link), prompt: the interact line at its foot, line: shown when it opens}; `alike_to` the kind it is nearest to (JUDGE.md); `pc` what the PC must build to show it.",
+  "kinds": {
+    "barrow": {
+      "boss": "barrow_king",
+      "moment": {
+        "type": "wake",
+        "at": "set_piece",
+        "line": "As you pass the burial ship its dead crew lift their heads from the oars, and one by one they stand."
+      },
+      "choice": {
+        "ending": "rest"
+      },
+      "way_out": {
+        "type": "breach",
+        "link": "rope",
+        "prompt": "[@interact] Climb the robbers' rope up through the mound",
+        "line": "Grave robbers broke in through the mound's roof long ago; their rope still hangs to daylight."
+      },
+      "alike_to": "crypt",
+      "pc": "A ship (or horse) burial whose crew stand up in sequence as the player passes; a robbers' hole in the boss chamber's roof with a rope and a shaft of daylight."
+    },
+    "catacomb": {
+      "boss": "cult_hierophant",
+      "moment": {
+        "type": "dark",
+        "at": "set_piece",
+        "line": "Every candle in the bone chapel goes out at once. In the dark the skulls on the walls begin to whisper."
+      },
+      "choice": {
+        "ending": "spare"
+      },
+      "way_out": {
+        "type": "well",
+        "link": "rope",
+        "prompt": "[@interact] Climb the ossuary well to the churchyard",
+        "line": "A well shaft goes up from here to the churchyard above; a bucket rope hangs in it."
+      },
+      "alike_to": "crypt",
+      "pc": "Bone chapel candles going out together (light event) and whispering audio; a stone well shaft with a bucket rope in the boss room."
+    },
+    "cave": {
+      "boss": "deep_serpent",
+      "moment": {
+        "type": "reveal",
+        "at": "set_piece",
+        "line": "The lake is not still: a long wake crosses it, slow, from one dark shore to the other."
+      },
+      "choice": {
+        "ending": "leave_it_the_lake"
+      },
+      "way_out": {
+        "type": "climb",
+        "link": "rope",
+        "prompt": "[@interact] Climb the chimney toward the daylight",
+        "line": "A narrow chimney in the rock climbs to a crack of daylight; someone has left a knotted rope in it."
+      },
+      "alike_to": "ice_cavern",
+      "pc": "An underground lake with a moving wake (a long body just under the water); a rock chimney with daylight at its top in the boss cavern."
+    },
+    "mine": {
+      "boss": "pillar_troll",
+      "moment": {
+        "type": "collapse",
+        "at": "set_piece",
+        "line": "The props groan, then go: the gallery comes down behind you in a roar of dust. There is only forward now."
+      },
+      "choice": {
+        "ending": "bring_the_roof"
+      },
+      "way_out": {
+        "type": "lift",
+        "link": "lift",
+        "prompt": "[@interact] Ride the winding cage up to the pithead",
+        "line": "The old winding cage still hangs in its shaft; the counterweight will carry it up to the pithead."
+      },
+      "alike_to": "siege_tunnel",
+      "pc": "A gallery collapse behind the player (dust, falling props, the way closed by rubble); a winding cage in a shaft at the mother lode."
+    },
+    "ruin_hideout": {
+      "boss": "bandit_captain",
+      "moment": {
+        "type": "ambush",
+        "at": "set_piece",
+        "line": "The feast hall is full and loud until they see you. Every bench goes over at once."
+      },
+      "choice": {
+        "ending": "spare"
+      },
+      "way_out": {
+        "type": "tunnel",
+        "link": "rope",
+        "prompt": "[@interact] Take the chief's bolt hole out to the woods",
+        "line": "Behind the chief's chair a bolt hole runs out under the wall to the woods."
+      },
+      "alike_to": "oubliette",
+      "pc": "A feast hall full of seated bandits who stand all at once; a trapdoor bolt hole behind the chief's chair with a rope ladder."
+    },
+    "sunken_temple": {
+      "boss": "bog_hag",
+      "moment": {
+        "type": "reveal",
+        "at": "set_piece",
+        "line": "In the still pool the drowned city shows as it was, lit and full of people, before the water came."
+      },
+      "choice": {
+        "ending": "her_price"
+      },
+      "way_out": {
+        "type": "water",
+        "link": "lift",
+        "prompt": "[@interact] Let the rising water carry you up the well",
+        "line": "Open the old valve and the temple's well floods; the water will lift you to the surface."
+      },
+      "alike_to": "cult_shrine",
+      "pc": "A mirror pool whose reflection shows the lit city above (reflection shader trick); a flooded well that lifts the player up."
+    },
+    "delve_hold": {
+      "boss": "forge_thrall",
+      "moment": {
+        "type": "fire",
+        "at": "set_piece",
+        "line": "Something stirs the great forge: the old bellows breathe, and the hall lights red from end to end."
+      },
+      "choice": {
+        "ending": "strike_the_chain"
+      },
+      "way_out": {
+        "type": "lift",
+        "link": "lift",
+        "prompt": "[@interact] Ride the ore lift up to the gate",
+        "line": "The hold's ore lift still runs on its counterweights; it rises to the gatehouse."
+      },
+      "alike_to": "haunted_manor",
+      "pc": "The great forge relighting by itself (red light sweeping the hall, bellows audio); a counterweighted ore lift platform in the throne hall."
+    },
+    "spire": {
+      "boss": "bone_lich",
+      "moment": {
+        "type": "machine",
+        "at": "set_piece",
+        "line": "The orrery begins to turn. The floor turns with it, and the doors are no longer where they were."
+      },
+      "choice": {
+        "ending": "bargain"
+      },
+      "way_out": {
+        "type": "descent",
+        "link": "rope",
+        "prompt": "[@interact] Go out of the window and down the warden's rope",
+        "line": "A rope is made fast to the sanctum's window; it runs down the outside of the tower to the ground."
+      },
+      "alike_to": "vault_library",
+      "pc": "A turning orrery (brass rings in motion, the floor ring rotating); a sanctum window with a rope down the outside of the tower (a view of the region)."
+    },
+    "sewer": {
+      "boss": "rat_king",
+      "moment": {
+        "type": "swarm",
+        "at": "set_piece",
+        "line": "The rat court empties toward you: a carpet of backs pouring over the ledges and through the grates."
+      },
+      "choice": {
+        "ending": "burn_the_stores"
+      },
+      "way_out": {
+        "type": "drain",
+        "link": "rope",
+        "prompt": "[@interact] Go out through the outfall grate to the river",
+        "line": "The cistern's outfall grate is rusted half through; beyond it the river runs in daylight."
+      },
+      "alike_to": "flooded_depth",
+      "pc": "A rat swarm pouring out of a rat court (particles or many small bodies); a rusted outfall grate opening on daylight and a river."
+    },
+    "warren": {
+      "boss": "goblin_warchief",
+      "moment": {
+        "type": "chase",
+        "at": "set_piece",
+        "line": "Drums start somewhere below, then everywhere. Every burrow in the warren is waking."
+      },
+      "choice": {
+        "ending": "tribute"
+      },
+      "way_out": {
+        "type": "tunnel",
+        "link": "rope",
+        "prompt": "[@interact] Crawl up the chief's bolt run to the hillside",
+        "line": "The chief kept a bolt run of his own: a crawl straight up to the hillside."
+      },
+      "alike_to": "insect_hive",
+      "pc": "Warren drums (audio) and goblins coming from several burrows at once; a narrow crawl up from the boss den toward a lit opening."
+    },
+    "flooded_depth": {
+      "boss": "flood_spirit",
+      "moment": {
+        "type": "flood",
+        "at": "set_piece",
+        "line": "The waterfall roars louder; the lake is rising over the lower ledges as you watch."
+      },
+      "choice": {
+        "ending": "open_the_sluice"
+      },
+      "way_out": {
+        "type": "river",
+        "link": "rope",
+        "prompt": "[@interact] Let the underground river take you out",
+        "line": "The deep pool drains into a fast river through the rock; it comes out at a spring in the valley."
+      },
+      "alike_to": "sewer",
+      "pc": "A waterfall swelling and the lake rising (animated water level); a dark river channel leaving the boss pool."
+    },
+    "lava_depth": {
+      "boss": "ember_wyrm",
+      "moment": {
+        "type": "eruption",
+        "at": "set_piece",
+        "line": "The lava fall surges and spits; the causeway under your feet glows and grows hot."
+      },
+      "choice": {
+        "ending": "quench_the_vent"
+      },
+      "way_out": {
+        "type": "updraft",
+        "link": "lift",
+        "prompt": "[@interact] Ride the cage up the hot vent",
+        "line": "A chained cage hangs in the old vent; the hot air and the chain will carry it up to the crater's rim."
+      },
+      "alike_to": "dragon_roost",
+      "pc": "A lava fall surging (emissive pulse, heat haze), the causeway glowing; an iron cage on a chain in a vent shaft in the caldera."
+    },
+    "lair": {
+      "boss": "basilisk",
+      "moment": {
+        "type": "stone",
+        "at": "set_piece",
+        "line": "The field ahead is full of men standing still. They are stone, every one, and all face the same way."
+      },
+      "choice": {
+        "ending": "mirror_its_gaze"
+      },
+      "way_out": {
+        "type": "tunnel",
+        "link": "rope",
+        "prompt": "[@interact] Take the beast's own tunnel out to the hillside",
+        "line": "The beast did not come in by your way: its own tunnel, wide and worn, runs up to the hillside."
+      },
+      "alike_to": "beast_nest",
+      "pc": "A field of petrified men in mid-stride (stone statues of people); a wide worn tunnel leaving the great den toward daylight."
+    },
+    "crypt": {
+      "boss": "house_founder",
+      "moment": {
+        "type": "procession",
+        "at": "set_piece",
+        "line": "As you cross the court every effigy of the family turns its stone head to follow you."
+      },
+      "choice": {
+        "ending": "give_it_back"
+      },
+      "way_out": {
+        "type": "hoist",
+        "link": "lift",
+        "prompt": "[@interact] Ride the bier hoist up to the chapel",
+        "line": "The hoist that lowered every coffin of the house still hangs on its chain; it rises to the mausoleum's chapel."
+      },
+      "alike_to": "barrow",
+      "pc": "A court of family effigies whose heads turn to follow the player; a bier hoist (a coffin platform on a chain) in the founder's tomb."
+    },
+    "dragon_roost": {
+      "boss": "roost_dragon",
+      "moment": {
+        "type": "flyover",
+        "at": "set_piece",
+        "line": "A shadow passes over the roost's open roof, and the whole cavern shakes as the dragon lands somewhere above."
+      },
+      "choice": {
+        "ending": "tribute"
+      },
+      "way_out": {
+        "type": "descent",
+        "link": "rope",
+        "prompt": "[@interact] Go out by the dragon's gate and down the crag",
+        "line": "The dragon's own gate opens on the sky; a chain left by its tributaries runs down the crag outside."
+      },
+      "alike_to": "lava_depth",
+      "pc": "The dragon flying over an opening in the roost roof (shadow, wind, roar, dust falling) before the boss; the sky gate with a chain down the outside of the crag."
+    },
+    "beast_nest": {
+      "boss": "den_mother",
+      "moment": {
+        "type": "ambush",
+        "at": "set_piece",
+        "line": "The pack has been circling you in the dark. In the killing ring they close in from every side."
+      },
+      "choice": {
+        "ending": "leave_her_be"
+      },
+      "way_out": {
+        "type": "climb",
+        "link": "rope",
+        "prompt": "[@interact] Scramble up the root bank to daylight",
+        "line": "Roots hang from a broken bank at the back of the den, and light comes down through them."
+      },
+      "alike_to": "lair",
+      "pc": "A ring of eyes in the dark, then the pack closing from every side; a root bank with daylight through it at the back of the den."
+    },
+    "insect_hive": {
+      "boss": "hive_queen",
+      "moment": {
+        "type": "collapse",
+        "at": "set_piece",
+        "line": "The great comb cracks along its whole height and breaks, spilling wax, honey and the things that were sleeping in it."
+      },
+      "choice": {
+        "ending": "smoke_it_out"
+      },
+      "way_out": {
+        "type": "breach",
+        "link": "rope",
+        "prompt": "[@interact] Climb out through the broken comb",
+        "line": "The broken comb has opened the mound's flank; daylight shows through the wax."
+      },
+      "alike_to": "warren",
+      "pc": "A tall wall of comb that cracks and falls (destructible voxel wall, spilling honey and larvae); daylight through broken wax in the queen's chamber."
+    },
+    "oubliette": {
+      "boss": "gaoler",
+      "moment": {
+        "type": "drop",
+        "at": "boss",
+        "line": "The floor gives under you. You fall into the dark of the oubliette, among the bones of the forgotten."
+      },
+      "choice": {
+        "ending": "open_the_cells"
+      },
+      "way_out": {
+        "type": "tunnel",
+        "link": "rope",
+        "prompt": "[@interact] Climb the prisoners' rope up the escape tunnel",
+        "line": "Prisoners dug this: a tunnel up from the pit, and a rope of knotted rags at its end."
+      },
+      "alike_to": "ruin_hideout",
+      "pc": "A trap floor dropping the player into the boss pit (a fall cut, landing among bones); a rag rope hanging in a dug escape tunnel."
+    },
+    "smugglers_cove": {
+      "boss": "smuggler_queen",
+      "moment": {
+        "type": "tide",
+        "at": "set_piece",
+        "line": "The tide comes in through the sea door; the wreck in its berth lifts, creaks and floats."
+      },
+      "choice": {
+        "ending": "take_a_cut"
+      },
+      "way_out": {
+        "type": "boat",
+        "link": "rope",
+        "prompt": "[@interact] Take the captain's boat out by the sea door",
+        "line": "The captain's own boat is moored at the landing; the sea door opens on open water."
+      },
+      "alike_to": "flooded_depth",
+      "pc": "The tide rising and the wreck floating (animated water level, the hull rocking); a moored boat and a sea door with daylight on open water."
+    },
+    "haunted_manor": {
+      "boss": "grey_lady",
+      "moment": {
+        "type": "vision",
+        "at": "set_piece",
+        "line": "For one breath the ballroom is lit and full of dancers. Then it is dark and empty again, and the music goes on."
+      },
+      "choice": {
+        "ending": "return_the_ring"
+      },
+      "way_out": {
+        "type": "lift",
+        "link": "lift",
+        "prompt": "[@interact] Ride the dumbwaiter up to the kitchens",
+        "line": "The dumbwaiter in the master's dressing room still runs; it goes up to the kitchens by the back door."
+      },
+      "alike_to": "crypt",
+      "pc": "A ballroom flashing full of ghost dancers for a moment (lights, music, figures), then empty; a dumbwaiter hatch in the master bedchamber."
+    },
+    "ice_cavern": {
+      "boss": "rime_wight",
+      "moment": {
+        "type": "crack",
+        "at": "set_piece",
+        "line": "The ice under the bound ship booms and cracks; a line of black water opens toward you."
+      },
+      "choice": {
+        "ending": "return_the_crown"
+      },
+      "way_out": {
+        "type": "slide",
+        "link": "rope",
+        "prompt": "[@interact] Slide down the melt chute to the glacier's snout",
+        "line": "Meltwater has cut a chute through the glacier from here; it ends in daylight at the snout."
+      },
+      "alike_to": "cave",
+      "pc": "A ship bound in ice and the floor cracking open toward the player (cracks, black water); an ice chute sloping down to daylight."
+    },
+    "fey_hollow": {
+      "boss": "thorn_queen",
+      "moment": {
+        "type": "feast",
+        "at": "set_piece",
+        "line": "The banquet is laid and the court is waiting. A seat is kept for you, and the food smells like home."
+      },
+      "choice": {
+        "ending": "answer_the_riddle"
+      },
+      "way_out": {
+        "type": "ring",
+        "link": "rope",
+        "prompt": "[@interact] Step out through the ring of mushrooms",
+        "line": "A ring of mushrooms grows in the throne's shadow; step into it and you stand in the meadow above, at dusk."
+      },
+      "alike_to": "cave",
+      "pc": "A laid banquet with fey courtiers and an empty seat; a glowing mushroom ring in the throne room that sends the player to the meadow at dusk."
+    },
+    "cult_shrine": {
+      "boss": "naga_oracle",
+      "moment": {
+        "type": "ritual",
+        "at": "set_piece",
+        "line": "The rite is under way: chanting, a fire in the pit, and someone bound at its edge, still alive."
+      },
+      "choice": {
+        "ending": "offering"
+      },
+      "way_out": {
+        "type": "stair",
+        "link": "rope",
+        "prompt": "[@interact] Climb the oracle's stair to the hillside",
+        "line": "A worn stair behind the altar climbs to a hidden door in the hillside."
+      },
+      "alike_to": "sunken_temple",
+      "pc": "A rite in progress at the sacrifice pit (chanting cultists, a bound captive to free); a stair behind the altar to a hillside door."
+    },
+    "siege_tunnel": {
+      "boss": "sapper_captain",
+      "moment": {
+        "type": "blast",
+        "at": "set_piece",
+        "line": "The countermine goes off: the camouflet blows the tunnel in behind you, and the lamps die in the dust."
+      },
+      "choice": {
+        "ending": "spare"
+      },
+      "way_out": {
+        "type": "breach",
+        "link": "rope",
+        "prompt": "[@interact] Climb out through the breach into the ditch",
+        "line": "The sappers' last charge broke through to the ditch outside the wall; a rope hangs in the breach."
+      },
+      "alike_to": "mine",
+      "pc": "A blast (flash, shock, dust, lamps out) and a cave-in behind the player; a blown breach with daylight and a rope into the ditch."
+    },
+    "vault_library": {
+      "boss": "obsidian_warden",
+      "moment": {
+        "type": "wake",
+        "at": "set_piece",
+        "line": "The reading dome's lamps kindle one by one, and along the shelves the stone wardens open their eyes."
+      },
+      "choice": {
+        "ending": "command_word"
+      },
+      "way_out": {
+        "type": "lift",
+        "link": "lift",
+        "prompt": "[@interact] Ride the book lift up to the scriptorium",
+        "line": "The book lift that carried volumes from the stacks still runs; it rises to the scriptorium."
+      },
+      "alike_to": "spire",
+      "pc": "The reading dome's lamps kindling in a ring and stone wardens' eyes lighting along the shelves; a book lift cage in the forbidden stacks."
+    }
+  }
+}

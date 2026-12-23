@@ -27,25 +27,32 @@ const K_LEVEL := 100
 static var _rules_cache: Dictionary = {}
 static var _theme_cache: Dictionary = {}
 static var _theme_cache_id := ""
+static var _theme_lock := Mutex.new()     # a level is built on a worker while another is planned
 static var _family_cache: Dictionary = {}
 
 
 static func rules() -> Dictionary:
+	_theme_lock.lock()
 	if _rules_cache.is_empty():
 		var v: Variant = DataRoot.load_json(RULES_REL)
 		_rules_cache = v if v is Dictionary else {}
-	return _rules_cache
+	var out := _rules_cache
+	_theme_lock.unlock()
+	return out
 
 
 static func theme_kinds(rel := "") -> Dictionary:
 	if rel != "":
 		var v2: Variant = DataRoot.load_json(rel)
 		return v2 if v2 is Dictionary else {}
+	_theme_lock.lock()
 	if _theme_cache.is_empty() or _theme_cache_id != ThemeData.active_id():
 		var v: Variant = ThemeData.load_json(THEME_KINDS_SUB)
 		_theme_cache = v if v is Dictionary else {}
 		_theme_cache_id = ThemeData.active_id()
-	return _theme_cache
+	var kinds := _theme_cache
+	_theme_lock.unlock()
+	return kinds
 
 
 ## The light and air of dungeon kind `kind` (themes/.../moods.json: ambient, fog, vfog, fill, lights, tints, air), {} when
@@ -82,6 +89,10 @@ static func biome_family(biome: String) -> String:
 static func plan(record: Dictionary, knobs: Dictionary, p_rules: Dictionary = {}, theme: Dictionary = {}) -> Dictionary:
 	var RU: Dictionary = p_rules if not p_rules.is_empty() else rules()
 	var TH: Dictionary = theme if not theme.is_empty() else theme_kinds()
+	if String(record.get("preset", "")) != "":          # a dungeon laid out by hand (SitePreset): the same plan, authored
+		var laid := SitePreset.plan(record, knobs, RU, TH)
+		if not laid.is_empty():
+			return laid
 	var seed := int(record.seed)
 	var R := SiteRng.new(seed, 0x51D3)
 	var family := String(record.get("family", ""))
@@ -177,7 +188,8 @@ static func plan(record: Dictionary, knobs: Dictionary, p_rules: Dictionary = {}
 	for L: Dictionary in p.levels:
 		L.edges = (L.edges as Array).filter(func(e: Dictionary) -> bool: return String(e.kind) != "walled")
 	_purposes(p, K, R.fork(K_PURPOSE), TH)
-	_occupants(p, K, TH, R.fork(K_OCCUPANTS))
+	_occupants(p, K, TH, R.fork(K_OCCUPANTS), RU)
+	SiteJudge.apply(p, {}, TH)   # cloud DB play judge: the kind's own boss, its moment, choice and way out (JUDGE.md)
 	_story(p, record, K, R.fork(K_STORY))
 	p.stats = stats(p)
 	p.digest = digest(p)
@@ -309,13 +321,19 @@ static func _purposes(p: Dictionary, K0: Dictionary, R: SiteRng, TH: Dictionary 
 						(r.features as Array).append({id = f})
 
 
-static func _occupants(p: Dictionary, K: Dictionary, TH: Dictionary, R: SiteRng) -> void:
+static func _occupants(p: Dictionary, K: Dictionary, TH: Dictionary, R: SiteRng, RU: Dictionary = {}) -> void:
 	var fac: Dictionary = (TH.get("factions", {}) as Dictionary).get(String(p.faction), {})
 	var swap: Dictionary = (fac.get("biome_swap", {}) as Dictionary).get(String(p.family), {})
 	var lists := {}
+	var tier := int(p.tier)
+	# cloud DB bots: a dweller no stronger than the place (site_rules tier_rules.species_tier: a role's species may be
+	# at most `<role>_over` tiers above the site's; the species' own tier, else its archetype's). The proof bots found
+	# tier-3 dwellers standing guard in tier-1 sites: steady players could not clear them (docs/cloud/db/BOTS.md).
+	var gate: Dictionary = (RU.get("tier_rules", {}) as Dictionary).get("species_tier", {})
 	for role: String in ["guard", "lair", "boss"]:
 		lists[role] = swap.get(role, fac.get(role, []))
-	var tier := int(p.tier)
+		if gate.has(role + "_over"):
+			lists[role] = species_within(lists[role], tier + int(gate[role + "_over"]))
 	var packs: Array = []
 	var spine: Array = p.mission.get("spine", [])
 	for L: Dictionary in p.levels:
@@ -332,7 +350,7 @@ static func _occupants(p: Dictionary, K: Dictionary, TH: Dictionary, R: SiteRng)
 			elif (r.features as Array).any(func(f: Dictionary) -> bool: return String(f.id) == "spiral_stair"):
 				continue                          # a stair fills the middle: nobody waits to fight in a stairwell
 			elif role in ["hall", "key", "lever", "reward"] or (spine.has(id) and R.chance(0.55)):
-				line = {role = "guard", count = [1 + tier / 3, 2 + tier / 2]}
+				line = {role = "guard", count = [1 + tier / 4, 2 + tier / 3 if tier >= 3 else 2 + tier / 2]}   # cloud DB bots: a hall of three at tier 3 wore most players out
 			elif role in ["room", "junction"] and R.chance(0.35):
 				line = {role = "wander", count = [1, 2]}
 			if line.is_empty():
@@ -348,6 +366,45 @@ static func _occupants(p: Dictionary, K: Dictionary, TH: Dictionary, R: SiteRng)
 			line.live_species = String(R.pick(esc)) if String(line.role) == "boss" and not esc.is_empty() else String(fac.get("live", ""))
 			packs.append(line)
 	p.occupants = {faction = String(p.faction), packs = packs}
+
+
+static var _sp_tier: Dictionary = {}
+static var _sp_mutex := Mutex.new()
+
+
+## The species of `list` whose tier is at most `max_tier` (data/monsters species.json `tier`, else its archetype's);
+## when none is, the weakest of them (a faction is never left with nobody). Order kept, so a list nothing is cut from
+## plans exactly as before.
+static func species_within(list: Array, max_tier: int) -> Array:
+	if list.is_empty():
+		return list
+	var out: Array = []
+	var low := 99
+	for s: Variant in list:
+		low = mini(low, species_tier(String(s)))
+	for s: Variant in list:
+		var t := species_tier(String(s))
+		if t <= max_tier or (t == low and low > max_tier):
+			out.append(s)
+	return out
+
+
+static func species_tier(sid: String) -> int:
+	_sp_mutex.lock()
+	if _sp_tier.is_empty():
+		var spv: Variant = DataRoot.load_json("monsters/species.json")
+		var arv: Variant = DataRoot.load_json("monsters/archetypes.json")
+		var sp: Dictionary = ((spv as Dictionary).get("species", spv) as Dictionary) if spv is Dictionary else {}
+		var ar: Dictionary = ((arv as Dictionary).get("archetypes", arv) as Dictionary) if arv is Dictionary else {}
+		for k: Variant in sp.keys():
+			var row: Variant = sp[k]
+			if row is Dictionary:
+				var a: Variant = ar.get(String((row as Dictionary).get("archetype", "")), {})
+				_sp_tier[String(k)] = int((row as Dictionary).get("tier", (a as Dictionary).get("tier", 1) if a is Dictionary else 1))
+		_sp_tier["_loaded"] = 1
+	var t := int(_sp_tier.get(sid, 1))
+	_sp_mutex.unlock()
+	return t
 
 
 static func _story(p: Dictionary, record: Dictionary, K: Dictionary, R: SiteRng) -> void:

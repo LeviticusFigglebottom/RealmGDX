@@ -217,13 +217,13 @@ func _sync_props() -> void:
 		add_child(field)
 		var at := field_pos()
 		var rgb: Array = doc().get("banner_rgb", [0.2, 0.3, 0.6])
-		ValleySiegeProps.banner(field, at, _field_yaw, Color(float(rgb[0]), float(rgb[1]), float(rgb[2])), "MusterBanner")
+		ValleySiegeProps.camp_banner(field, at, _field_yaw, Color(float(rgb[0]), float(rgb[1]), float(rgb[2])), "MusterBanner")
 		var fwd := Vector3(sin(_field_yaw), 0.0, cos(_field_yaw))
 		var side := Vector3(fwd.z, 0.0, -fwd.x)
 		for i in 2:
 			var p := at - fwd * 12.0 + side * (float(i) * 2.0 - 1.0) * 6.0
 			p.y = _ground(p.x, p.z, at.y)
-			ValleySiegeProps.tent(field, p, _field_yaw, "Tent%d" % i)
+			ValleySiegeProps.camp_tent(field, p, _field_yaw, "Tent%d" % i)
 	elif not out and field != null:
 		field.queue_free()
 		field = null

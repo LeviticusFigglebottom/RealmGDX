@@ -81,8 +81,8 @@ static func split_sources(sources: Array, pal: VoxelPalette) -> Dictionary:
 					hi[b] = (hi[b] as Vector3i).max(p)
 	var out := {}
 	for b: StringName in cells:
-		var o: Vector3i = lo[b] - Vector3i(0, 1, 0)
-		var sz: Vector3i = hi[b] - o + Vector3i.ONE
+		var o: Vector3i = (lo[b] as Vector3i) - Vector3i(0, 1, 0)
+		var sz: Vector3i = (hi[b] as Vector3i) - o + Vector3i.ONE
 		var v := VoxelVolume.new()
 		v.create(sz)
 		pal.apply_to(v)

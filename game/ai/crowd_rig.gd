@@ -10,6 +10,13 @@ var body_mesh: MeshInstance3D:       # the drawn skin (tests count its surfaces)
 	get:
 		return skins[0] if not skins.is_empty() else null
 var _casts := true
+var bearing: Variant = null          # NpcAssembler.posture_pose of who this is, once asked for
+
+
+func bearing_of(look: NpcLook) -> Dictionary:
+	if bearing == null:
+		bearing = NpcAssembler.posture_pose(look)
+	return bearing
 
 
 ## Builds from a RigParts description (NpcAssembler.build_rig_desc). `mat` and `glow` are passed to VoxelRig.build.
@@ -19,6 +26,19 @@ static func from_desc(desc: Dictionary, mat: Material, glow: Material) -> CrowdR
 	# kneeling: the knees, not the ankles, come to the ground
 	out.leg_drop_m = (((desc.joints[&"lower_leg_l"] as Vector3) - (desc.root as Vector3)).y - 1.0) * S / out.leg_k
 	return out
+
+
+## The boxes of the two coarse parts a sculpted person is still measured by, for the worker to find (VoxelRig.build, desc
+## "coarse"). Boxes, not meshes: a scaled part mesh is read back from the renderer, which only the main thread answers. A
+## worker that asks stands still until the main thread is free, and for ever if that is waiting for the worker (22 December).
+static func coarse_of(desc: Dictionary) -> Dictionary:
+	return {&"torso": RigPhysique.mesh_box(desc.parts[&"torso"]), &"hips": RigPhysique.mesh_box(desc.parts[&"hips"])}
+
+
+## Behind every camera and without a shadow that might fall before one: not drawn, so not moved either. Whoever poses him
+## may take his time (`overlooked`); the frame somebody turns round, he goes on.
+func _nobody_sees() -> bool:
+	return not _casts and is_inside_tree() and get_viewport() == get_tree().root and FigureModel.out_of_sight(get_tree(), global_position)
 
 
 ## Comes into the picture and goes out of it (a doorway, the far edge of who is drawn) over COME_S instead of in one

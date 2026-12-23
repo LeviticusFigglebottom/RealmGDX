@@ -12,6 +12,7 @@ var phase := 0
 var warded := false
 var anchors_left := 0
 var dark := false
+var tell_add_s := 0.0                  # what the place gives him who fights there (light to see by): every tell this much longer
 var drop: Array = []                   # room actions the arena is too tight for (DbBossBook.arena)
 
 
@@ -69,28 +70,66 @@ func opening_room() -> Array:
 	return room
 
 
+## A boss with named strokes (def.strokes, a phase's `strokes` its order of them): the `n`th wind-up is one of them, {}
+## for a boss without. A stroke has its own numbers and so its own answer:
+##   windup_k, damage_k   its tell and its weight, on top of the phase's
+##   guard_break          no guard holds it
+##   cone_deg             it lands only this wide about the line he committed to (0: all round): step off the line
+##   reach_add_m          how much further (or less) than the body's own reach: step back from a short one
+##   commit_s             he turns after the hero until this long before it lands, then the line stands
+##   big                  a stroke worth a warning: its tell is longer for one who knows the weakness
+func stroke(n: int) -> Dictionary:
+	var order: Array = phase_row().get("strokes", [])
+	if order.is_empty() or n <= 0:
+		return {}
+	var id := String(order[(n - 1) % order.size()])
+	var st: Dictionary = (def.get("strokes", {}) as Dictionary).get(id, {})
+	if st.is_empty():
+		return {}
+	var out := st.duplicate()
+	out["id"] = id
+	return out
+
+
 ## The `n`th wind-up of the fight (1 = the first), its base length `base_s` (the body's own), the striker's knowledge:
 ## {s: how long it is shown, sig: "" or the signature's id, deal_k, guard_break, gaze}. Bounded by rules.tell_s.
 func windup(n: int, base_s: float, known: bool) -> Dictionary:
 	var row := phase_row()
 	var every := maxi(1, int(row.get("every", R.get("signature_every", 3))))
 	var sig := String(row.get("sig", "")) if n > 0 and n % every == 0 else ""
+	if sig != "" and String(row.get("sig2", "")) != "" and (n / every) % 2 == 0:
+		sig = String(row.get("sig2", ""))          # the phase's two signatures take turns
 	var s := base_s * float(row.get("windup_k", 1.0))
 	var deal := float(row.get("damage_k", 1.0))
 	var gb := false
 	var gaze := false
+	var st := stroke(n)
+	if not st.is_empty():
+		sig = ""
+		s *= float(st.get("windup_k", 1.0))
+		deal *= float(st.get("damage_k", 1.0))
+		gb = bool(st.get("guard_break", false))
+		if known and bool(st.get("big", false)):
+			s += float((R.get("known", {}) as Dictionary).get("tell_extra_s", 0.0))
+	var read := String(st.get("read", "dodge" if gb else ""))
+	var reel_k := float(st.get("parry_reel_k", 1.0))
 	if sig != "":
 		var sr: Dictionary = (R.get("signatures", {}) as Dictionary).get(sig, {})
 		s *= float(sr.get("windup_k", 1.0))
 		deal *= float(sr.get("damage_k", 1.0))
 		gb = bool(sr.get("guard_break", false))
 		gaze = sig == "gaze"
+		read = String(sr.get("read", ""))
+		reel_k = float(sr.get("parry_reel_k", 1.0))
 		if known:
 			s += float((R.get("known", {}) as Dictionary).get("tell_extra_s", 0.0))
 	if dark:
 		s -= float(((R.get("room", {}) as Dictionary).get("dark", {}) as Dictionary).get("windup_less_s", 0.0))
+	s += tell_add_s
 	var band: Array = R.get("tell_s", [0.45, 2.6])
-	return {s = clampf(s, float(band[0]), float(band[1])), sig = sig, deal_k = deal, guard_break = gb, gaze = gaze}
+	return {s = clampf(s, float(band[0]), float(band[1])), sig = sig, deal_k = deal, guard_break = gb, gaze = gaze, read = read, parry_reel_k = reel_k,
+		stroke = String(st.get("id", "")), cone_deg = float(st.get("cone_deg", 0.0)), reach_add_m = float(st.get("reach_add_m", 0.0)),
+		commit_s = float(st.get("commit_s", 0.45))}
 
 
 ## How much of a blow of damage type `dtype` gets through: its ward, and, when the striker `known`s the weakness,

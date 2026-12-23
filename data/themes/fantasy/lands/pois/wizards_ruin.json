@@ -1,0 +1,344 @@
+{
+ "format": "realm-lands-poi-kind",
+ "schema_version": 1,
+ "id": "wizards_ruin",
+ "registry_poi": "necromancer_tower",
+ "dark": false,
+ "place": "remote",
+ "road_m": [
+  45,
+  9999
+ ],
+ "half": [
+  10.5,
+  10.5
+ ],
+ "height": 20,
+ "relief_max": 3.0,
+ "weight": 0.9,
+ "biomes": {
+  "families": {
+   "arcane": 2.5,
+   "dark": 1.5,
+   "highland": 1.2
+  },
+  "default": 0.8
+ },
+ "states": {
+  "intact": 0.6,
+  "ruined": 3.0,
+  "occupied": 1.0,
+  "abandoned": 1.4
+ },
+ "hooks": {
+  "loot": 1.4,
+  "person": 0.6,
+  "clue": 2.0
+ },
+ "hooks_by_state": {
+  "occupied": {
+   "person": 2.5
+  }
+ },
+ "leads_to": {
+  "dungeon": 1.6,
+  "quest": 1.0,
+  "none": 0.2
+ },
+ "causes": {
+  "ruined": {
+   "experiment_went_wrong": 2,
+   "burned_by_the_faithful": 1.5,
+   "old_age": 1
+  },
+  "abandoned": {
+   "master_vanished": 2
+  },
+  "occupied": {
+   "apprentice_returned": 1.5,
+   "cultists": 1
+  },
+  "intact": {
+   "warded_and_waiting": 2
+  }
+ },
+ "layouts": [
+  {
+   "id": "spire",
+   "weight": 1.0,
+   "slots": [
+    {
+     "sym": "tower",
+     "at": [
+      0,
+      -0.15
+     ],
+     "params": {
+      "plan": "round",
+      "r": [
+       2.0,
+       2.6
+      ],
+      "storeys": [
+       5,
+       6
+      ],
+      "storey_h": [
+       2.3,
+       2.7
+      ],
+      "crown": {
+       "dome": 2,
+       "cone": 1
+      },
+      "arcane": true
+     }
+    },
+    {
+     "sym": "obelisk",
+     "ring": {
+      "r": 0.72,
+      "n": [
+       3,
+       5
+      ]
+     },
+     "params": {
+      "h": [
+       2.4,
+       3.4
+      ]
+     }
+    },
+    {
+     "sym": "ritual_circle",
+     "at": [
+      0,
+      0.5
+     ],
+     "params": {
+      "r": [
+       1.8,
+       2.4
+      ]
+     }
+    },
+    {
+     "sym": "crystals",
+     "scatter": "any",
+     "n": [
+      2,
+      4
+     ],
+     "params": {}
+    },
+    {
+     "sym": "tent",
+     "scatter": "front",
+     "n": 1,
+     "states": [
+      "occupied"
+     ],
+     "params": {
+      "w": [
+       1.8,
+       2.4
+      ],
+      "d": [
+       2.2,
+       3.0
+      ],
+      "h": [
+       1.4,
+       1.8
+      ],
+      "kind": {
+       "a_frame": 2,
+       "round": 1
+      }
+     }
+    },
+    {
+     "sym": "fire",
+     "scatter": "front",
+     "n": 1,
+     "states": [
+      "occupied"
+     ],
+     "params": {}
+    }
+   ]
+  },
+  {
+   "id": "observatory",
+   "weight": 1.0,
+   "slots": [
+    {
+     "sym": "rotunda",
+     "at": [
+      0,
+      -0.1
+     ],
+     "params": {
+      "r": [
+       4.0,
+       5.0
+      ],
+      "h": [
+       3.2,
+       4.0
+      ]
+     }
+    },
+    {
+     "sym": "obelisk",
+     "ring": {
+      "r": 0.85,
+      "n": [
+       4,
+       6
+      ]
+     },
+     "params": {
+      "h": [
+       2.0,
+       3.0
+      ]
+     }
+    },
+    {
+     "sym": "crystals",
+     "scatter": "edge",
+     "n": [
+      2,
+      4
+     ],
+     "params": {}
+    },
+    {
+     "sym": "fire",
+     "scatter": "front",
+     "n": 1,
+     "states": [
+      "occupied"
+     ],
+     "params": {}
+    },
+    {
+     "sym": "crates",
+     "scatter": "front",
+     "n": 1,
+     "states": [
+      "occupied"
+     ],
+     "params": {
+      "n": [
+       2,
+       3
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "sunken_study",
+   "weight": 1.0,
+   "slots": [
+    {
+     "sym": "hut",
+     "at": [
+      0,
+      -0.2
+     ],
+     "params": {
+      "w": [
+       9.0,
+       11.0
+      ],
+      "d": [
+       7.0,
+       8.5
+      ],
+      "h": [
+       3.0,
+       3.6
+      ],
+      "roof": {
+       "none": 1
+      },
+      "walls": "stone",
+      "broken": true
+     }
+    },
+    {
+     "sym": "ritual_circle",
+     "at": [
+      0,
+      -0.2
+     ],
+     "params": {
+      "r": [
+       2.0,
+       2.8
+      ]
+     }
+    },
+    {
+     "sym": "stair_down",
+     "at": [
+      0.25,
+      -0.4
+     ],
+     "params": {}
+    },
+    {
+     "sym": "crystals",
+     "scatter": "any",
+     "n": [
+      3,
+      5
+     ],
+     "params": {}
+    },
+    {
+     "sym": "obelisk",
+     "at": [
+      -0.7,
+      0.65
+     ],
+     "params": {
+      "h": [
+       2.0,
+       2.8
+      ]
+     }
+    },
+    {
+     "sym": "fire",
+     "scatter": "front",
+     "n": 1,
+     "states": [
+      "occupied"
+     ],
+     "params": {}
+    }
+   ]
+  }
+ ],
+ "hook_details": {
+  "person": [
+   "squatter",
+   "pilgrim",
+   "survivor"
+  ],
+  "loot": [
+   "trinket",
+   "heirloom"
+  ],
+  "clue": [
+   "letter",
+   "map_scrap",
+   "old_seal"
+  ]
+ }
+}

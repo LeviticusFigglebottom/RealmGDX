@@ -426,6 +426,21 @@
  "tier_rules": {
   "hard_floor": 1,
   "hard_ceiling": 6,
+  "dweller_band": {
+   "doc": "What an ordinary dweller may bring to a site of tier 1..6, whatever its body is worth in the open country: health and the weight of a plain blow at most this (the boss has his own band, bosses.json body_band). The proof bots fell four times in fifty seconds to tier-1 guards with 620 health. A delve setting's damage comes on top.",
+   "health": [80, 125, 160, 210, 280, 370],
+   "damage": [11, 15, 18, 21, 25, 29]
+  },
+  "weapon_floor": 0.35,
+  "weapon_floor_doc": "Below ground no dweller is past all steel: what a cut, a thrust or a crushing blow does to a body that would shrug it off (a haunting) is never less than this share, so a hero without a blessing can still win slowly (ValleySiteDungeons._as_occupants, DelveNumbers.weapon_floor).",
+  "sense_floor_m": 14.0,
+  "sense_floor_doc": "Every dweller below notices a hero this near, sight or none (a burrower has sight 0 and stood idle while it was cut down): DelveNumbers.sense_floor.",
+  "species_tier": {
+   "doc": "Who may stand in a site of a tier (cloud DB bots, docs/cloud/db/BOTS.md): a pack's species is at most <role>_over tiers above the site's tier (the species' tier in data/monsters/species.json, else its archetype's); a faction whose every choice is stronger keeps its weakest. Read by SiteDungeonPlanner._occupants.",
+   "guard_over": 1,
+   "lair_over": 1,
+   "boss_over": 2
+  },
   "danger_from_tier": [
    0.1,
    0.25,

@@ -368,7 +368,7 @@ func _open_battle(vb: ValleyBattle) -> Dictionary:
 	if bool(r.get("ok", false)):
 		return r
 	var r2 := vb.open_local(slot, {"why": "sk_test", "names": ["your company", "the raiders"], "leaders": ["", ""], "n": [4, 4],
-		"realms": [0, 0], "on_close": func(_o: int, _l: Array, _b: Dictionary) -> String: return ""})
+		"realms": [0, 0], "on_battle_over": func(_o: int, _l: Array, _b: Dictionary) -> String: return ""})
 	r2["via"] = "open_local (force: %s)" % String(r.get("reason", ""))
 	return r2
 

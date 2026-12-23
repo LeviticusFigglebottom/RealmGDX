@@ -318,7 +318,7 @@ func _set_pads(list: Array) -> void:
 		var apron := 3.0
 		if p.size() > 5:
 			apron = float(p[5])
-		var rec := [c.x, c.y, r, hgt, int(p[2]), half.x, half.y, apron]
+		var rec := [c.x, c.y, r, hgt, int(p[2]), half.x, half.y, apron, p.size() > 6 and bool(p[6])]
 		pads.append(rec)
 		var reach := maxf(r, maxf(half.x, half.y) * 1.42) + apron + float(MARGIN) * CELL
 		for tj in range(int(floor((c.y - reach - z0) / TILE_M)), int(floor((c.y + reach - z0) / TILE_M)) + 1):
@@ -479,6 +479,10 @@ func collision_heights() -> PackedFloat32Array:
 					a1 = tiles_h[(cj1 >> 8) * TILES + tcol]
 				sum += a0[(cj0 & 255) * TILE + (ci & 255)] + a1[(cj1 & 255) * TILE + (ci & 255)]
 			row[ni] = float(sum) * (CELL * 0.25)
+			if cell_r(ci1, cj1) == 1:
+				var g := _grade_node(ni, nj)
+				if not is_nan(g):
+					row[ni] = g
 		rows[nj] = row,
 		NODES, -1, true, "voxel terrain collision")
 	_wait_group(grp)
@@ -494,6 +498,30 @@ func collision_heights() -> PackedFloat32Array:
 			var nj := (NODES - 1 if ak.y > 0 else 0) if ak.y != 0 else k
 			out[nj * NODES + ni] = node_height(ni, nj)
 	return out
+
+
+## A road's smooth grade (m), as it is drawn (VoxelTerrainMesher._road_grade), at a node where four road cells meet: a step of the
+## road's bed is a ramp to ride on as well as to look at (half a metre at the bridge's west end stopped every horse). NAN elsewhere.
+func _grade_node(ni: int, nj: int) -> float:
+	const R := 6                          # VoxelTerrainMesher.GRADE_R
+	const TOLERANCE := 3.0                # VoxelTerrainMesher.GRADE_TOLERANCE
+	var a := ni * 2
+	var b := nj * 2
+	for k in 4:
+		if cell_r(a - 1 + (k & 1), b - 1 + (k >> 1)) != 1:
+			return NAN
+	var s := 0
+	var n := 0
+	for j in range(b - R, b + R):
+		for i in range(a - R, a + R):
+			if cell_r(i, j) == 1:
+				s += cell_h(i, j)
+				n += 1
+	var at := float(s) / float(n)
+	for k in 4:
+		if absf(at - float(cell_h(a - 1 + (k & 1), b - 1 + (k >> 1)))) > TOLERANCE:
+			return NAN
+	return at * CELL
 
 
 ## Collision height (m) of a 0.5 m node: the mean of the four cells that meet there, across an open border too.
@@ -518,8 +546,8 @@ func _find_bumps(only: Array = []) -> Array:
 	found.resize(ids.size())
 	var grp := WorkerThreadPool.add_group_task(func(k: int) -> void:
 		var t := int(ids[k])
-		var ti := t % TILES
-		var tj := t / TILES
+		var ti := posmod(t, TILES)
+		var tj := int(t / float(TILES))
 		var arr: PackedInt32Array = tiles_h[t]
 		var out: Array = []
 		for j in TILE:
@@ -597,6 +625,9 @@ func digest() -> String:
 
 # ------------------------------------------------------------------ design grids
 
+const ROAD_GRADE := 0.34               # a horse refuses 0.73 over her own length, and the ground's steps add to it
+
+
 func _prepare_road_beds() -> void:
 	var segs: Array = landscape._road_segments
 	var n := segs.size()
@@ -620,6 +651,27 @@ func _prepare_road_beds() -> void:
 			var prev := hs.duplicate()
 			for k in range(1, poly.size() - 1):
 				hs[k] = prev[k - 1] * 0.25 + prev[k] * 0.5 + prev[k + 1] * 0.25
+		# West of the stone bridge the ground falls to the river beside the road; the bed runs level with the deck's end over it, or a rider
+		# goes down into a hole two metres deep and meets the deck half a metre up.
+		if rid == "west_bridge_mill":
+			var west := ValleyLandscapeBuilder.BRIDGE_CENTER.x - ValleyLandscapeBuilder.BRIDGE_HALF_LEN
+			for k in poly.size():
+				if poly[k].x < ValleyLandscapeBuilder.BRIDGE_CENTER.x:
+					hs[k] = lerpf(hs[k], ValleyLandscapeBuilder.BRIDGE_END_Y, 1.0 - _sstep(9.0, 17.0, west - poly[k].x))
+		# The switchback under the crag rose 0.47 m in a metre: a horse stopped on it. No steeper than a cart climbs; what is cut off
+		# at its head is filled in at its foot.
+		if rid == "south_watchtower_switchback":      # theme-lint: ok (road id)
+			for _pass in 400:
+				var most := 0.0
+				for k in poly.size() - 1:
+					var over := absf(hs[k + 1] - hs[k]) - ROAD_GRADE * poly[k].distance_to(poly[k + 1])
+					if over > 0.002:
+						most = maxf(most, over)
+						var give := signf(hs[k + 1] - hs[k]) * over * 0.5
+						hs[k] += give
+						hs[k + 1] -= give
+				if most == 0.0:
+					break
 		for k in poly.size() - 1:
 			var seg: Dictionary = segs[si]
 			_seg_a[si] = seg["a"]
@@ -743,7 +795,7 @@ static func _sstep(e0: float, e1: float, x: float) -> float:
 
 
 func _tile_task(t: int) -> void:
-	var c := cells_of(t % TILES * TILE, t / TILES * TILE, TILE, TILE, _tile_pads[t] if not _tile_pads.is_empty() else [])
+	var c := cells_of(posmod(t, TILES) * TILE, int(t / float(TILES)) * TILE, TILE, TILE, _tile_pads[t] if not _tile_pads.is_empty() else [])
 	tiles_h[t] = c[0]
 	tiles_m[t] = c[1]
 	tiles_r[t] = c[2]
@@ -798,6 +850,7 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 					unit = 1                                  # the falls' ledges and ribs keep their exact heights
 			var pad_mat := -1
 			var padded := false
+			var worn := false
 			for pd: Array in my_pads:
 				# Distance on a 0.5 m lattice, so a pad's rim is square-stepped like everything else.
 				var pdx := (floorf(x * 2.0) + 0.5) * 0.5 - float(pd[0])
@@ -821,14 +874,17 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 					h = lerpf(float(pd[3]), h, _sstep(pr, pr + ap, dd))
 					if dd <= pr:
 						unit = 1
-						if dd <= pr - 0.5 or pr == 0.0:
+						if (dd <= pr - 0.5 or pr == 0.0) and not (worn and int(pd[4]) < 0):
 							pad_mat = int(pd[4])
+				if bool(pd[8]) and dd <= pr - 0.5:
+					worn = true                               # a path trodden through the road's grass verge: its ground, at the road's own height
+					pad_mat = int(pd[4])
 			var q := int(round(h * INV_CELL / float(unit))) * unit
 			hq[lj * w + li] = q
 			if inner_j and li >= MARGIN and li < MARGIN + nw:
 				var nr := r + (dg if tz > 0.5 else 0) + (1 if tx > 0.5 else 0)
 				var mb := _material(ci, cj, x, z, h, road, river, slope, unit, s, d_kind[nr], d_hw[nr], d_dir[nr])
-				if pad_mat >= 0 and road > 0.4:
+				if pad_mat >= 0 and (road > 0.4 or worn):
 					var paved := pad_mat == Mat.COBBLE or pad_mat == Mat.COBBLE_Z or pad_mat == Mat.FLAG or pad_mat == Mat.KERB
 					if not ((mb >> 2) == Mat.COBBLE or (mb >> 2) == Mat.COBBLE_Z or (mb >> 2) == Mat.FLAG or (mb >> 2) == Mat.KERB):
 						mb = pad_mat * 4 + (0 if paved else (mb & 3))
@@ -942,7 +998,7 @@ func _material(ci: int, cj: int, x: float, z: float, h: float, road: float, rive
 		var az := absf(z - SQUARE_C.y)
 		var ring := int(maxf(ax, az) * 4.0)
 		var sw := square_weight(x, z)
-		if sw < 0.10 or (ring % 14) == 13:
+		if sw < 0.10 or posmod(ring, 14) == 13:
 			mat = Mat.FLAG
 			shade = 2 if (sw < 0.10 and blob > 0.52) else 0
 		else:

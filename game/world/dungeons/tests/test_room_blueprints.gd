@@ -45,7 +45,16 @@ func _run() -> void:
 	var lib := RoomBlueprints.library()
 	var nbp := (lib.blueprints as Array).size()
 	_ok("B0", nbp >= 9 and not (lib.props as Dictionary).is_empty(), "library loads", "%d blueprints, %d props" % [nbp, (lib.props as Dictionary).size()])
-	_ok("B1", (lib.invalid as Dictionary).is_empty(), "every shipped blueprint passes the in-game validator", str((lib.invalid as Dictionary)).left(600))
+	var load_ms := Time.get_ticks_msec() - t0
+	# the shipped proofs (RoomBlueprints.SUMS_SUB) spare the player the full check: they must be what a full check gives now
+	var proofs := RoomBlueprints.prove_all()
+	var sums_v: Variant = ThemeData.load_json(RoomBlueprints.SUMS_SUB)
+	var sums: Dictionary = (sums_v as Dictionary).get("sums", {}) if sums_v is Dictionary else {}
+	var stale: Array = proofs.keys().filter(func(k: Variant) -> bool: return String(sums.get(k, "")) != String(proofs[k]))
+	_ok("B1", proofs.size() == nbp and sums.size() == nbp and stale.is_empty(),
+		"every shipped blueprint passes the in-game validator in full, and the kept proofs say so (stale: run tools/write_blueprint_sums.gd)", "%d proved, %d kept, stale %s" % [proofs.size(), sums.size(), str(stale.slice(0, 5))])
+	_ok("B1t", load_ms < 5000, "the library loads without the full check", "%d ms" % load_ms)
+	_ok("B1i", (lib.invalid as Dictionary).is_empty(), "every shipped blueprint passes the in-game validator", str((lib.invalid as Dictionary)).left(600))
 
 	# planted faults: each rule the in-game validator holds catches its fault, and the row is dropped from the library
 	var base: Dictionary = (lib.by_id as Dictionary).get("catacomb_priest_cell", {})
@@ -87,6 +96,10 @@ func _run() -> void:
 		bad.size = {w = bad.size.w, d = bad.size.d, h = [2.0, 2.2]}
 		var src := {play = lib.play, props = lib.props, files = {"catacomb": {"format": "realm-dungeon-blueprints", "kind": "catacomb", "blueprints": [base, bad]}}}
 		var lib2 := RoomBlueprints.build_library(src)
+		src["sums"] = {"catacomb_priest_cell": RoomBlueprints.proof_of(base, lib.props, JSON.stringify(lib.play)), "pack_bad_row": RoomBlueprints.proof_of(base, lib.props, JSON.stringify(lib.play))}
+		var lib3 := RoomBlueprints.build_library(src)
+		_ok("F:proof", (lib3.by_id as Dictionary).has("catacomb_priest_cell") and (lib3.invalid as Dictionary).has("pack_bad_row"),
+			"planted: a changed blueprint under an old proof is checked in full and caught")
 		_ok("F:pack", (lib2.by_id as Dictionary).has("catacomb_priest_cell") and not (lib2.by_id as Dictionary).has("pack_bad_row") and (lib2.invalid as Dictionary).has("pack_bad_row"),
 			"a failing pack row is left out of the library")
 

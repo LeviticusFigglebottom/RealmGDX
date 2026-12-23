@@ -16,16 +16,17 @@ extends RefCounted
 ## Bake: tools/ci/shipped_cache_check.sh --write (fresh user dir, REALM_BAKE_SHIPPED=<dir>, every loader copies what
 ## it wrote). REALM_NO_SHIPPED_CACHE=1 turns the lookup off.
 
-const CONTENT_VERSION := 1
+const CONTENT_VERSION := 2
 const DIR := "res://shipped_cache"
 const MANIFEST := "manifest.json"
 ## The data folders the field, craft and dungeon generators read (their JSON is hashed into every name).
 const DATA_DIRS := ["biomes", "cultures", "structures", "world", "themes", "magic"]
 ## Folders and files under DATA_DIRS that no shipped generator reads (the site dungeons are built on demand, never
 ## shipped; the outlying settlements' rules plan the country, and Belorgard's field and prefabs never see them; the
-## town's talk is presentation lines only, cloud P).
+## town's talk is presentation lines only, cloud P; the region pages' data (cloud L lands/pois) is region-only, and the
+## region is off in the default New Journey the caches are baked for: if it is ever on there, take its folder out and rebake).
 const THEMES_DIR := "themes"
-const DATA_SKIP := ["themes/fantasy/dungeons", "world/settlement_rules.json", "themes/fantasy/dialogue/town.json"]   # theme-lint: ok (folders and files left out of the cache key, not theme content read)
+const DATA_SKIP := ["themes/fantasy/dungeons", "themes/fantasy/lands", "world/settlement_rules.json", "themes/fantasy/dialogue/town.json"]   # theme-lint: ok (folders and files left out of the cache key, not theme content read)
 
 static var _data_key := ""
 static var _data_key_dir := ""
@@ -86,7 +87,9 @@ static func reset_data_key() -> void:
 
 static func _collect(abs_dir: String, rel: String, out: Array[String]) -> void:
 	var d := DirAccess.open(abs_dir)
-	if d == null:
+	if not is_instance_valid(d):
+		return
+	if DATA_SKIP.has(rel):
 		return
 	for f: String in d.get_files():
 		if f.ends_with(".json") and not DATA_SKIP.has(rel.path_join(f)):
@@ -120,7 +123,7 @@ static func bake_copy(kind: String, identity: String, src: String) -> void:
 	DirAccess.make_dir_recursive_absolute(dir)
 	var bytes := FileAccess.get_file_as_bytes(src)
 	var f := FileAccess.open(dir.path_join(file_name(kind, identity)), FileAccess.WRITE)
-	if f != null:
+	if is_instance_valid(f):
 		f.store_buffer(bytes)
 		f.close()
 
