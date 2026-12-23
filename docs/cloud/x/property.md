@@ -147,6 +147,14 @@ chest, pegs by the door and a shelf over head height. The floor is his.
 | The bed, the chest, the hearth | Sleep until morning (from dusk); the same chest as before; warm and dry in half an hour, and **the will** |
 | The doorway from within | "Step outside"; the open doorway can be walked through as well |
 
+**A house whose holder lives (Alden's; QA A42)** follows CT's rule for a home. E is a knock. By day, and whenever he
+travels with the player, the latch is up and one may go in. From 21:00 to 06:00 Alden, if he still waits to be asked,
+sleeps there (he is not at the Flagon in those hours, unless the player stands within 15 m of him); being found in it
+is a Trespass against him, once a night. Left to nobody or to another player, for sale, or repossessed: the leaf is shut.
+
+**Told in order (QA A42).** His death first; six seconds on, when it has been read, the house he left. The journal has
+both at once, in that order. A load to before the death takes the waiting line with it.
+
 A piece does not go where it would stand in a wall, on another piece, within 1.5 m inside the door, or where one stands
 to use the bed, chest or hearth; the words say so before the key is pressed, and E there offers to put it by. He who
 walks out with a piece in his arms has put it by.

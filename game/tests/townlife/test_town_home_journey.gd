@@ -124,7 +124,10 @@ func _run() -> void:
 	if orient != null and orient.has_method(&"choose"):
 		orient.choose("skip")   # the guided road's offer, set aside by its button
 	hv = ValleyLife.of(v).provider("home_visits") as HomeVisits
-	var hs := hv.homes(v)
+	var hs := hv.homes(v).duplicate()
+	for t: String in hs.keys():
+		if HomeVisits.trade_of(t) != "":
+			hs.erase(t)              # the trade houses came later and answer another card: test_town_trade_rooms has them
 	_gate("HO0", hs.size() >= 3, "New Journey boots; %d homes have an inside" % hs.size(), str(hs.keys()))
 	var before := _trespasses()
 	var said: Dictionary = {}
