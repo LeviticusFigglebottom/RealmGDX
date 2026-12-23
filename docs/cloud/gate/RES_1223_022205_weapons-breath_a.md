@@ -39,3 +39,17 @@ Mended in the scratch clone only, and running again:
 [FAIL] EF2 the cut takes health from every foe: { "bandit_skirmisher": 12.0, "bandit_cleaver": 0.0, "bandit_marksman": 17.9, ... } UNHURT ["bandit_cleaver"]
 ```
 - Both red ones run on a62d002e now, and a second time here.
+
+## 02:46 UTC: test_valley_breath to its end (7 passed, 2 failed), and what the parent says
+```
+[PASS] [BR3] after it he goes down a second time and gets up
+[PASS] [BR4] 5.7 s left behind his guard, 0.0 after his own blow
+[PASS] [BR5] planted: without the breath he is hurt within its six seconds
+[PASS] [BR6] a bout lost: 1.0 s, health 100, 'You get up, bruised and whole, and catch your breath.'
+[PASS] [BR8] nobody after him: 'You get back on your feet.'
+[FAIL] [BR7] in the open: down false, health 100 to 100, 0 ticks of a blow begun
+```
+- BR7: he was never struck down: the bandit set beside him in the open did not fell him within the test's 25 s. So the breath in the open is not tested yet; it is no proof against it.
+- test_journey_card PASS, 139 s.
+- **test_ws8_dungeon_occupants W3 is old:** a62d002e has it red with the same numbers (web 0 -> 0, cells 0), and here it is red twice of twice.
+- **test_foes_come: FC6 red** in the run that still goes: `slot 0: barrow_skeleton_1 never stands in the shut door's place in 10 s (it waited), and comes when it is open, after 11.7 s`. The parent runs it next.
