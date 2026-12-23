@@ -148,3 +148,5 @@ Which bosses are a beginner's is yours to say, by the tier of the places they ke
 - they are beginners': take `feint` out of these two rows (and give `rat_king` none), and let a check hold it;
 - one of them is not: say which. Then it keeps its feint, the body gets a clip and a sign of its own (creatures for the
   warchief, people for the captain), and BOSSES.md is changed.
+
+Correction to the note above: the body of the warchief has a feint clip already (`feint` in boss_goblin_warchief, with its sign). If you keep his feint, nothing is missing on him; only BOSSES.md changes. For the captain it stands as written.
