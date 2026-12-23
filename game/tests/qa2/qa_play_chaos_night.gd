@@ -108,3 +108,4 @@ func _run() -> void:
 	await p.open_panel(&"open_crime")
 	await p.close_all()
 	await p.finish({"resisted": resisted, "paid": paid})
+	quit(0)
