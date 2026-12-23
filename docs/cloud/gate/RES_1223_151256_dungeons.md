@@ -1,4 +1,4 @@
-# Result 1223_151256_dungeons (part, 1 to come, 15:56 UTC, by GT8)
+# Result 1223_151256_dungeons (final, 15:56 UTC, by GT8)
 - branch: claude/prod-light@01cdee56; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -8,6 +8,7 @@
 | op_lint | 0 | 78 | 0 | 0 |
 | test_carried_light | 0 | 62 | 0 | 1 |
 | test_site_dungeon_plan | 0 | 176 | 0 | 0 |
+| test_site_presets | 0 | 245 | 0 | 0 |
 | test_valley_site_dungeon_mount | 0 | 154 | 0 | 3 |
 
 **growth_by_kind** (rc=0, 90 s)
@@ -42,6 +43,11 @@ SUMMARY test_carried_light: 7 passed, 0 failed
 **test_site_dungeon_plan** (rc=0, 176 s)
 ```
 SUMMARY: 109/109 PASS, 0 FAIL
+```
+
+**test_site_presets** (rc=0, 245 s)
+```
+SUMMARY: 65/65 PASS, 0 FAIL, 215.9 s
 ```
 
 **test_valley_site_dungeon_mount** (rc=0, 154 s)
