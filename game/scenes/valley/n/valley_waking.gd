@@ -25,7 +25,8 @@ const SALT_WHO := 0x57414B57          # "WAKW": the band or the road; what they 
 const TICK_S := 0.25
 
 ## Planted faults for the tests: "" | "first" (the first night too) | "row" (any night) | "stranger" (somebody when nobody is
-## there) | "sky" (the Chronicle passes the hours, the sky does not) | "mend" (a broken night mends like a whole one).
+## there) | "sky" (the Chronicle passes the hours, the sky does not) | "mend" (a broken night mends like a whole one) |
+## "day" (a load does not bring the road's day back).
 static var planted := ""
 static var _doc: Dictionary = {}
 
@@ -694,12 +695,20 @@ func build() -> void:
 	if ad == null:
 		return
 	if ad.load_seq != _seen_load:
+		var from: Dictionary = ad.restored if not ad.restored.is_empty() or _seen_load >= 0 else ad._slots     # a valley built again on the same journey
 		_seen_load = ad.load_seq
 		slots.clear()
-		for sk: Variant in ad.restored.keys():
-			slots[int(sk)] = ValleyWakingSave.read_slot(ad.restored[sk])
+		for sk: Variant in from.keys():
+			slots[int(sk)] = ValleyWakingSave.read_slot(from[sk])
 		ad.restored.clear()
+		var rig := _sky()
+		if ad.road_day >= 0 and rig != null and planted != "day":
+			rig.set_day(ad.road_day)
+			var dir: Variant = host.get(&"ai_director")
+			if dir is AiDirector and is_instance_valid(dir) and (dir as AiDirector).clock != null:
+				(dir as AiDirector).clock.advance(0.0)
 	ad.capture_slot = capture_slot
+	ad.capture_day = _road_day
 	rec_of(_slot())
 
 
@@ -709,6 +718,17 @@ func _exit_tree() -> void:
 		for sk: Variant in slots.keys():
 			ad.to_dict(int(sk))
 		ad.capture_slot = Callable()
+		ad.save_shared_dict()
+		ad.capture_day = Callable()
+
+
+func _sky() -> AtmosphereRig:
+	var r: Variant = host.get(&"atmosphere_rig") if host != null else null
+	return r as AtmosphereRig if r is AtmosphereRig and is_instance_valid(r) else null
+
+
+func _road_day() -> int:
+	return _sky().get_day() if _sky() != null else -1
 
 
 func capture_slot(slot: int) -> Dictionary:

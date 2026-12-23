@@ -204,6 +204,9 @@ func _save() -> void:
 	var parsed: Dictionary = JSON.parse_string(JSON.stringify(sv))
 	_ok("WU10", "the record survives JSON", ValleyWakingSave.validate(parsed) == "" and JSON.stringify(ValleyWakingSave.read_slot(parsed)) == JSON.stringify(sv), ValleyWakingSave.validate(parsed))
 	_ok("WU10", "with nobody over him too; an empty slot writes nothing", ValleyWakingSave.validate(ValleyWakingSave.make_slot({"first": 3, "last": -1, "over": {}})) == "" and ValleyWakingSave.make_slot({}).is_empty())
+	var ad := ValleyWakingSave.Adapter.new()
+	_ok("WU10", "the road's day too; an old save has none, half a day is refused", bool(ad.load_shared_dict({"schema_version": 1, "road_day": 12.0})["ok"]) and ad.road_day == 12
+		and bool(ad.load_shared_dict({"schema_version": 1})["ok"]) and ad.road_day == -1 and not bool(ad.load_shared_dict({"road_day": 1.5})["ok"]))
 	var let_in: Array = []
 	for f: Array in [["", "first", 1.5], ["", "last", -2], ["", "over", []], ["", "schema_version", 9], ["over", "stage", "dead"], ["over", "mode", 3], ["over", "src", "sky"], ["over", "grp", "x"],
 			["over", "dist", -4], ["over", "sid", 7], ["over", "text", "x".repeat(700)], ["over", "slept", 700], ["over", "wake", 1038960]]:

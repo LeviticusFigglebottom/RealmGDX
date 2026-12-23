@@ -9,14 +9,18 @@ extends SceneTree
 ##   WK04 HIDE     hiding: past unseen, or found and answered; Esc is hiding
 ##   WK05 ON       sleeping on wakes him at 07:00 to the minute, sky and Chronicle; one more night on the count
 ##   WK06 ROW      the night after a broken one is whole
-##   WK07 TALK     speaking brings what the road tells; the party remembers him; twenty minutes on both clocks
+##   WK07 TALK     speaking (or sharing food) brings what the road tells; the party remembers him; twenty minutes on both clocks
 ##   WK08 FIGHT    the blade: armed men stand on the field; F5 and F9 in the fight bring back the fight; won, the night is
 ##                 his again, and the party is gone from the road (the band has lost men)
+##   WK13 ROB      the blade against travellers: they drop their purse and run, and will know him
+##   WK14 DAYS     every night slept is a day on the road's own calendar (ValleyClock.day): new people, market days; a load
+##                 brings the day back
 ##   WK09 UP       staying up leaves the clock where it is
-##   WK10 WAIT     a night waited out by N can break too, and mends nothing
-##   WK11 BED      no waking at the Flagon
+##   WK10 WAIT     a night waited out by N beside the west road can break too, and mends nothing
+##   WK11 BED      no waking at the Flagon, on the second night
 ##   WK12 ERRORS   0 script errors
-## Planted faults: N_WAKING_PLANT = first (WK01 red), row (WK06), stranger (WK02), sky (WK02), mend (WK02).
+## Planted faults: N_WAKING_PLANT = first (WK01 red), row (WK06), stranger (WK02), sky (WK02), mend (WK02), day (WK14: a load leaves the
+## road's day), stands (WK14: a night slept is no day on the road, as it was before this part).
 ## Exit code = failures. Run: godot --headless --path game --script res://scenes/valley/n/tests/test_n_waking_e2e.gd
 
 const LJ := preload("res://tests/life/life_journey.gd")
@@ -41,7 +45,9 @@ var _passed := 0
 var _failed := 0
 var v: LivingValley = null
 var trap := ErrorTrap.new()
-var done: Dictionary = {}              # what has been lived: hide | hidden | esc | talk | fight | up | save | wait
+const WANTED: Array[String] = ["save", "save_road", "hidden", "esc", "talk", "fight", "rob", "up", "on", "wait"]
+
+var done: Dictionary = {}              # what has been lived: save | save_road | hidden | esc | talk | fight | rob | up | on | wait
 var nights := 0
 var hp_down := 0.0                     # health as he lay down
 
@@ -165,6 +171,7 @@ func really_there() -> bool:
 func _run() -> void:
 	print("test_n_waking_e2e: a broken night")
 	ValleyWaking.planted = OS.get_environment("N_WAKING_PLANT")
+	ValleyOrientation.planted_day_stands = ValleyWaking.planted == "stands"
 	var j: Dictionary = await LJ.begin(self, "n_waking")
 	v = j.get("v")
 	if not bool(j.get("ok", false)) or v == null:
@@ -193,11 +200,14 @@ func _live() -> void:
 		"%s, hp %.0f, rec %s" % [clock(), hp(), str(wk().rec_of(v.local_slot))])
 	if bool(n1["woken"]):
 		return
+	await _flagon()
 
 	var whole_after := -1
 	var in_row := 0
-	while nights < 90 and not (done.has("talk") and done.has("fight") and done.has("hidden") and done.has("esc") and done.has("up") and done.has("wait") and done.has("on")):
-		var wait_it := done.has("on") and not done.has("wait") and whole_after != nights
+	var d0 := v.ai_director.clock.day()
+	var t_d0 := minute() / 1440
+	while nights < 90 and not (ValleyWaking.planted != "" and _failed > 0) and not WANTED.all(func(k: String) -> bool: return done.has(k)):
+		var wait_it := done.has("on") and (not done.has("wait") or not done.has("talk") or not done.has("rob"))
 		var n := (await wait_out()) if wait_it else (await camp())
 		if not bool(n["woken"]):
 			continue
@@ -207,7 +217,7 @@ func _live() -> void:
 		var o := over().duplicate()
 		var share := float(minute() - int(n["m0"])) / float(int(o["total"]))
 		var there := really_there()
-		if done.size() == 0 or wait_it or not there:
+		if done.size() == 0 or (wait_it and not done.has("wait")) or not there:
 			var want_hp := hp_down if wait_it else hp_down + (v.player_actor.vitals.max_hp - hp_down) * share
 			_ok("WK10" if wait_it else "WK02", "somebody the road has there wakes him", there and String(LJ.card_ids(v)[0]) == "hide", "night %d: %s '%s' (%s) %d m, %s" % [nights, o["grp"], o["name"], o["kind"], int(o["dist"]), wk().card_spec(v.local_slot)["body"]])
 			_ok("WK10" if wait_it else "WK02", "the sky and the Chronicle read the same minute", agree() and absi(minute() - int(o["woke"])) <= 3 and int(o["woke"]) > int(n["m0"]) + 40, clock())
@@ -219,15 +229,19 @@ func _live() -> void:
 		await _answer(o)
 		await close_all()
 	_ok("WK06", "never two broken nights in a row", in_row == 0, "%d nights" % nights)
-	for k: String in ["save", "hidden", "esc", "talk", "fight", "up", "on", "wait"]:
+	_ok("WK14", "the road's calendar has counted every day, through nights, loads and waits", v.ai_director.clock.day() - d0 == minute() / 1440 - t_d0 and minute() / 1440 > t_d0 + 5, "%d days on the road, %d in the Chronicle" % [v.ai_director.clock.day() - d0, minute() / 1440 - t_d0])
+	for k: String in WANTED:
 		_ok("LIVED", "%s was lived" % k, done.has(k), "%d nights, %s" % [nights, str(done.keys())])
-	await _flagon()
 
 
 func wait_out() -> Dictionary:
 	await close_all()
 	await until_dusk()
-	await at_table()
+	var rl := ValleyLife.of(v).provider("roadlife") as RoadLife
+	var r: Dictionary = rl.roads(v)["west_bridge_mill"]
+	var q: Vector2 = rl.road_point(r, float(r["len"]) * 0.6)["p"]
+	LJ.stand(v, Vector3(q.x + 8.0, 0.0, q.y), Vector3(q.x, 0.0, q.y))
+	await _frames(4)
 	for _i in 6:                                          # until first light is within the thirteen hours the card offers
 		await key(KEY_N)
 		if LJ.card_ids(v).has("wait_dawn"):
@@ -245,12 +259,14 @@ func wait_out() -> Dictionary:
 
 func _answer(o: Dictionary) -> void:
 	var grp := String(o["grp"])
-	if not done.has("save"):
+	if not done.has("save" if String(o["src"]) == "band" else "save_road"):
 		await _save_and_back(o)
 	if grp in ["band", "watch"] and not done.has("fight"):
 		await _fight(o)
-	elif not done.has("talk"):
+	elif String(o["src"]) == "road" and not done.has("talk"):
 		await _talk(o)
+	elif not (grp in ["band", "watch", "host"]) and not done.has("rob"):
+		await _rob(o)
 	elif not done.has("esc"):
 		await key(KEY_ESCAPE)
 		await _frames(6)
@@ -288,13 +304,14 @@ func _out(o: Dictionary) -> void:
 	var want := minf(full, h0 + float(int(o["miss"])) / 100.0 * float(int(o["wake"]) - m1) / float(int(o["total"])))
 	if not done.has("on") or on == "wait_on":
 		_ok("WK05", "on until first light, to the minute, sky and Chronicle", minute() - int(o["wake"]) in range(0, 4) and posmod(minute(), 1440) in range(420, 424) and agree() and over().is_empty(), clock())
-		_ok("WK05", "mended by the hours he slept, not whole" if on == "sleep_on" else "waiting mends nothing", absf(hp() - (want if on == "sleep_on" else h0)) < 2.0 and hp() < full, "%.1f -> %.1f, wanted %.1f" % [h0, hp(), want])
+		_ok("WK05", "mended by the hours he slept, not whole" if on == "sleep_on" else "waiting mends nothing", absf(hp() - (want if on == "sleep_on" else h0)) < 2.0 and hp() < full, "%.1f -> %.1f, wanted %.1f" % [h0, hp(), want if on == "sleep_on" else h0])
 		_ok("WK05", "the night is counted once" if on == "sleep_on" else "and no night is counted", int(v.session.surfaces.player_state(v.local_slot)["rest_count"]) == c0 + int(on == "sleep_on"))
 	done["on"] = true
 
 
 func _save_and_back(o: Dictionary) -> void:
-	done["save"] = true
+	done["save" if String(o["src"]) == "band" else "save_road"] = true
+	var day := v.ai_director.clock.day()
 	var body := String(wk().card_spec(v.local_slot)["body"])
 	var h := hp()
 	await key(KEY_F5)
@@ -304,11 +321,18 @@ func _save_and_back(o: Dictionary) -> void:
 		await pick("lie")
 	await pick("stay_up")
 	await close_all()
+	if String(o["src"]) == "road":                   # another day and a night go by before he goes back
+		await until_dusk()
+		await key(KEY_N)
+		LJ.press_card(v, "wait_dawn" if LJ.card_ids(v).has("wait_dawn") else "wait_hour")
+		await _frames(4)
+		await close_all()
 	await key(KEY_F9)
 	await _frames(60)
 	var o2 := over()
 	_ok("WK03", "F9 brings the card back, the same party over him", wk().card_open() and String(o2.get("sid", "")) == String(o["sid"]) and String(o2.get("stage", "")) == "woken" and String(wk().card_spec(v.local_slot)["body"]) == body and really_there(),
 		str(o2).left(300))
+	_ok("WK14", "and the road's day", v.ai_director.clock.day() == day, "%d, %d" % [day, v.ai_director.clock.day()])
 	_ok("WK03", "the same minute on the sky and the Chronicle, the same health", minute() - int(o["woke"]) in range(-1, 6) and agree() and absf(hp() - h) < 1.5, "%s, woke %s, hp %.1f -> %.1f" % [clock(), ValleyRest.clock_text(int(o["woke"])), h, hp()])
 
 
@@ -325,6 +349,15 @@ func _talk(o: Dictionary) -> void:
 		var mem := RoadLifeLog.of(v.session).memory_of(v.local_slot, String(o["sid"]))
 		_ok("WK07", "they remember him", int(mem.get("times", 0)) >= 1 and bool(mem.get("helped", false)) == share, str(mem))
 	_ok("WK07", "food costs, talk does not", (v.session.surfaces.coin_of(v.local_slot) < purse) == share or String(o["src"]) == "band", "%d -> %d" % [purse, v.session.surfaces.coin_of(v.local_slot)])
+
+
+func _rob(o: Dictionary) -> void:
+	done["rob"] = true
+	var purse := v.session.surfaces.coin_of(v.local_slot)
+	await pick("fight")
+	var mem := RoadLifeLog.of(v.session).memory_of(v.local_slot, String(o["sid"]))
+	_ok("WK13", "travellers drop their purse and run, and will know him", v.session.surfaces.coin_of(v.local_slot) > purse and bool(mem.get("harmed", false)) and String(over().get("stage", "")) == "after"
+		and RoadLifeLog.of(v.session).slot(v.local_slot)["fled"].has(String(o["sid"])), "%s: %d -> %d, %s" % [o["what"], purse, v.session.surfaces.coin_of(v.local_slot), str(over().get("text", ""))])
 
 
 func _standing() -> int:
@@ -403,10 +436,10 @@ func _fight(o: Dictionary) -> void:
 func _flagon() -> void:
 	await close_all()
 	await until_dusk()
-	wk().rec_of(v.local_slot)["last"] = -1
 	v.session.surfaces.credit_coin(v.local_slot, 40)          # code: the night's money
 	await LJ.stand_for_rest(self, v)
 	await key(KEY_E)
 	LJ.press_card(v, "sleep")
 	await _frames(6)
-	_ok("WK11", "a paid room is a whole night", not wk().card_open() and posmod(minute(), 1440) in range(420, 424) and agree(), clock())
+	nights += 1
+	_ok("WK11", "a paid room is a whole night, though the band is about", not wk().card_open() and posmod(minute(), 1440) in range(420, 424) and agree(), clock())
