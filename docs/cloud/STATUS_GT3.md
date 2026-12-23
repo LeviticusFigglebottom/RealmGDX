@@ -303,3 +303,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-23 16:11 UTC: GT3 takes 1223_160845_worldgen (5e8b9611).
 - 2026-12-23 16:12 UTC: GT3 takes 1223_161110_worldgen (5e8b9611).
 - 2026-12-23 16:12 UTC: 160845 and 161110_worldgen (home 5e8b9611): the short suites run between the rows of playtest3's core, the long ones after it.
+- 2026-12-23 16:16 UTC: GT3 takes 1223_161446_motion (f133c89e).
