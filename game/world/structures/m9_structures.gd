@@ -935,7 +935,7 @@ static func _blit_and_transform(
 		var av: Variant = res.anchors[ak]
 		if av is Vector3i:
 			new_anchors[ak] = _rot_world_pt(av, s_origin, canon_lot, d_origin, facing)
-		elif ak == &"stair" and not new_stairs.is_empty():
+		elif str(ak) == "stair" and not new_stairs.is_empty():
 			new_anchors[ak] = new_stairs[0]
 		else:
 			new_anchors[ak] = av

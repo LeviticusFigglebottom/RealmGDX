@@ -117,24 +117,61 @@ func _run() -> void:
 		and rig.skins[0].mesh.surface_get_material(0) == RigBake.material(), "a sculpted figure is one mesh, one surface, the rig material")
 	check(rig.meshes.size() == 15, "the 15 coarse part meshes are still there for hurt boxes and clearance")
 	# ---------- faces and hands ----------
-	rig._mood = &"rest"
-	rig.set_mood(&"angry")
+	var t0 := Time.get_ticks_msec()
+	while not rig._full and Time.get_ticks_msec() - t0 < 8000:
+		rig._use_full(true)
+		await process_frame
 	rig._face_step()
-	check(rig._shown[&"brow"] == &"brow_angry" and rig._shown[&"mouth"] == &"mouth_grim", "an angry face lowers its brows")
-	rig.set_mood(&"hurt", 0.05)
-	rig._face_step()
-	check(rig._shown[&"eyes"] == &"eyes_shut", "a blow shuts the eyes")
-	OS.delay_msec(80)                     # the clock, not the tree's time: the frame before was a long one
-	rig._face_step()
-	check(rig._shown[&"brow"] == &"brow_angry", "and the old mood comes back")
+	check(rig.figure.face != null and (rig.figure.face.rig.balls as Array).size() == 2, "the near mesh has a face that moves")
+	# every corner of the face hangs on the head or on one of its twelve bones, and at rest none of them moves it
+	var calm := FacePlay.new()
+	calm.setup(rig.figure.sculpt.spec.face, rig.figure.face.rig, 0.67, 1)
+	calm.rest = {}
+	calm.freeze(&"rest")
+	var still := true
+	for x: Transform3D in calm.bones():
+		still = still and x.is_equal_approx(Transform3D.IDENTITY)
+	check(calm.bones().size() == FigureOps.FACE_BONES and still, "a face at rest is as it was built")
+	var settle := func(mood: StringName, secs := 0.0) -> void:
+		rig.set_mood(mood, secs)
+		for i in 24:
+			rig._face_step()
+			OS.delay_msec(12)
+	settle.call(&"angry")
+	check(rig.face.now_of(&"brow_in") < -0.5, "an angry face draws its brows down (%.2f)" % rig.face.now_of(&"brow_in"))
+	settle.call(&"joy")
+	check(rig.face.now_of(&"smile") > 0.7 and rig.face.now_of(&"brow_in") > -0.3, "joy takes its place, by degrees")
+	settle.call(&"hurt", 0.4)
+	check(rig.face.now_of(&"lid") < -0.6, "a blow shuts the eyes (%.2f)" % rig.face.now_of(&"lid"))
+	OS.delay_msec(300)                     # the clock, not the tree's time: the frame before was a long one
+	for i in 24:
+		rig._face_step()
+		OS.delay_msec(12)
+	check(rig.face.now_of(&"smile") > 0.6, "and the old mood comes back")
 	rig.set_mood(&"rest")
 	rig.talk(1.0)
-	var mouths := {}
+	var lo := 9.0
+	var hi := -9.0
 	for i in 40:
 		rig._face_step()
-		mouths[rig._shown[&"mouth"]] = true
+		lo = minf(lo, rig.face._mouth.x)
+		hi = maxf(hi, rig.face._mouth.x)
 		await create_timer(0.02).timeout
-	check(mouths.size() >= 2, "a talking mouth moves (%s)" % [mouths.keys()])
+	check(hi - lo > 0.2, "a talking mouth opens and shuts (%.2f to %.2f)" % [lo, hi])
+	rig.glance(rig.eye_global() + Vector3(1.0, 0.0, 2.0), 1.0)
+	for i in 20:
+		rig._face_step()
+		OS.delay_msec(12)
+	check(rig.face.gaze.x > 0.15, "eyes go to what they glance at (%.2f)" % rig.face.gaze.x)
+	# whole faces: no two of the table alike, nobody rests in a frown, kin mostly share one
+	var kinds2 := {}
+	var glum := 0
+	for sd in 400:
+		var fc := {sex = "m" if sd % 2 == 0 else "f", age = ["adult", "adult", "elder", "child"][sd % 4], seed = sd * 13 + 1, stout = 0.0}
+		kinds2[FigureFaces.type_of(fc)] = true
+		if float(FigureFaces.numbers(fc).corner) < -0.031 or float(FigureFaces.temper(fc).get("smile", 0.0)) < 0.0:
+			glum += 1
+	check(FigureFaces.TYPES.size() >= 24 and kinds2.size() == FigureFaces.TYPES.size() and glum == 0, "%d whole faces, all of them met, none glum at rest" % kinds2.size())
 	check(rig._shown[&"hand_r"] == &"hand_r_open", "an empty hand is open")
 	rig.hold(&"weapon_r", Node3D.new())
 	rig._hands_step()

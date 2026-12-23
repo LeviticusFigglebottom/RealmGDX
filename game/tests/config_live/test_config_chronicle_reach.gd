@@ -60,6 +60,16 @@ const PLAYER_KNOBS := {
 	"time.live_politics_days": {"act": "", "days": 120, "base": {"politics.war_frequency": "constant"}, "preset": WAR_PRESET},
 	"politics.live_war_boost": {"act": "", "days": 90},
 	"politics.live_peace_boost": {"act": "", "days": 240, "base": WARS, "preset": WAR_PRESET},
+	# A ruler's war (cloud U): slot 0 is the ruler of the realm with the most towns and declares war on the neighbour the
+	# war table names first; after `days` it takes its tribute (kind 8) unless `terms` is false.
+	"politics.war_upkeep": {"act": "war", "days": 3},
+	"politics.war_feed_days": {"act": "war", "days": 3},
+	"politics.war_white_peace_days": {"act": "war", "days": 1},
+	"politics.war_march_hour": {"act": "war", "days": 2},
+	"politics.war_tribute_share": {"act": "war", "days": 3},
+	"politics.war_answer_max": {"act": "war", "days": 2},
+	"politics.war_answer_fear": {"act": "war", "days": 2},
+	"politics.war_siege_days": {"act": "war", "days": 14, "terms": false},
 	# The salts of streams that draw only while a player is joined: monsters (the live passes' lair draws) and travel
 	# (caravan hazards on the road).
 	"rng.salt.mon": {"act": "", "days": 180, "base": LIVE},
@@ -155,6 +165,8 @@ func _grow_player(sets: Dictionary, preset: String, sc: Dictionary) -> String:
 		print("create_with failed: ", ch.get_error(), " ", str(sets))
 		return ""
 	ch.run_years(JOIN_YEARS)
+	if String(sc.get("act", "")) == "war":
+		return _grow_war(ch, sc)
 	# The realm with the most officials and nobles, one of them to adopt, and its first settlement.
 	var count := {}
 	var person := {}
@@ -205,6 +217,48 @@ func _grow_player(sets: Dictionary, preset: String, sc: Dictionary) -> String:
 	var extra := [desk.get("ok", false), desk.get("reason", ""), desk.get("active_kind", ""), court.get("ruler", 0),
 		court.get("officers_mean", 0), court.get("officers", 0), ch.tax_rejections(0).size()]
 	return (_read(ch) + str(extra)).sha256_text()
+
+
+## The war scenario on a grown Chronicle: declared, its evening and its days, what the war table and the envoy say.
+func _grow_war(ch: Object, sc: Dictionary) -> String:
+	var realm: Dictionary = {}
+	for rv: Dictionary in ch.get_realms():
+		if bool(rv.get("alive", false)) and int(rv.get("leader", 0)) != 0 and int(rv.settlements) > int(realm.get("settlements", 0)):
+			realm = rv
+	if realm.is_empty():
+		print("no realm with a ruler")
+		return ""
+	var me := int(realm.leader)
+	ch.player_join(0, int(realm.capital), me)
+	ch.advance_days(1)
+	var town := 0
+	for t: Dictionary in ch.war_targets(me):
+		if bool(t.get("ok", false)):
+			town = int(t.settlement)
+			break
+	if town == 0:
+		print("no neighbour to declare war on")
+		return ""
+	ch.submit_directive(me, 0, 6, town, 1)
+	ch.run_to_tick(int(ch.get_tick()) + 60)
+	var heard: Array = [_war_words(ch, me)]
+	ch.advance_days(int(sc.get("days", 3)))
+	heard.append(_war_words(ch, me))
+	if bool(sc.get("terms", true)):
+		ch.submit_directive(me, 0, 8, town, 2)
+		ch.advance_days(1)
+	return (_read(ch) + str(heard)).sha256_text()
+
+
+## Which wars the table allows and which terms are open: yes, no and why, never a number of a knob's own.
+func _war_words(ch: Object, me: int) -> Array:
+	var out: Array = []
+	for t: Dictionary in ch.war_targets(me):
+		out.append([bool(t.get("ok", false)), String(t.get("reason", ""))])
+	for w: Dictionary in ch.war_terms(me):
+		for t2: Dictionary in w.get("terms", []):
+			out.append([String(t2.get("token", "")), bool(t2.get("ok", false))])
+	return out
 
 
 ## What a player can read of a Chronicle, as one hash: events, date, summary, settlements, realms, notables, caravans,

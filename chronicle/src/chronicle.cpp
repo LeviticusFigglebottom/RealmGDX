@@ -1113,6 +1113,7 @@ void Chronicle::step(Tick t, const std::function<void(const Chronicle&)>& on_dec
     if (t % TICKS_PER_HOUR != 0) return;
     std::vector<EntityId>& ids = ids_;
     // P4 World.Hourly: armies, then burning settlements.
+    if (!w.directives.empty()) war_answer(w, t);              // players.cpp: neighbours join a decree war's enemy (cloud U)
     if (!w.live_armies.empty()) {
         ids = w.live_armies;
         run_pass(ids, intent_army, SYS_ARMY);
@@ -1129,6 +1130,7 @@ void Chronicle::step(Tick t, const std::function<void(const Chronicle&)>& on_dec
     // P5 World.Daily: economy, caravans, fire risk and rebuilding.
     if (day) {
         if (!w.directives.empty()) expire_directives(w, t);   // players.cpp: serial, no draw (DIRV)
+        if (!w.directives.empty()) war_upkeep(w, t);          // players.cpp: decree wars' hosts are paid (cloud U)
         if (!w.slots.empty()) release_plot_prisoners(w, t);   // players.cpp: a plotter's prison term ends (§20.12)
         ensure_sett_slices();
         w.ensure_sett_rng();

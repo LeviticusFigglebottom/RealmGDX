@@ -4,7 +4,8 @@ extends Node
 ## One node under LivingValley (`ValleyOrientation.of(valley)`, built by the one-line hook in `_process`). It feeds the
 ## line (OrientationLine, the session's "orientation" subsystem) from real game events only:
 ##   arrival  the player at the Sunken Flagon's door (FlagonDoor's entry)
-##   welcome  back out through the Flagon's door after going in (the door's arrival), or a talk with Marta (ValleyTalk)
+##   welcome  back out through the Flagon's door after going in (the door's arrival), or a talk with Marta under its
+##            roof (ValleyTalk); a word with her in the street does not count
 ##   rest     a night's rest at the Flagon (`after_rest`, the hook in action_rest_tavern, or hours slept inside) and
 ##            the clock past first light
 ##   errand   a purchase on the one purse (ValleySurfaces journal "Bought") and the notice board read (its card, or
@@ -40,8 +41,8 @@ var _session_ref: WeakRef = null
 var _encounters_ref: WeakRef = null
 var _talk_ref: WeakRef = null
 var _mounts: Object = null
-var _bought_seen := -1
 var _beat_sig := ""
+var _objective_min := -1
 var _journal_wired: WeakRef = null
 var _overlay_wired: WeakRef = null
 const PRINTED_KEYS := {"BACKSLASH": "\\", "SEMICOLON": ";", "APOSTROPHE": "'", "COMMA": ",", "PERIOD": ".", "SLASH": "/", "MINUS": "-", "EQUAL": "="}
@@ -116,11 +117,13 @@ static func after_rest(valley: Node, rest_count_before: int) -> Dictionary:
 ## day start; the Chronicle steps in whole hours and may already stand in the next day while the sky reads 23:54, so a
 ## sleep just before midnight woke a day late (+1866 min).
 static func sleep_until_morning(valley: Node) -> Dictionary:
-	var now := visible_minute(valley)
-	var to_wake := posmod(WAKE_HOUR * 60 - posmod(now, 1440), 1440)
-	if to_wake == 0 or to_wake > 14 * 60:
-		to_wake = 8 * 60
-	return pass_minutes(valley, to_wake)
+	return pass_minutes(valley, sleep_minutes(posmod(visible_minute(valley), 1440)))
+
+
+## How long a sleep begun at `minute` of the day lasts: to the next WAKE_HOUR when that is at most 14 hours off, else 8.
+static func sleep_minutes(minute: int) -> int:
+	var to_wake := posmod(WAKE_HOUR * 60 - minute, 1440)
+	return 8 * 60 if to_wake == 0 or to_wake > 14 * 60 else to_wake
 
 
 ## Lane N (QA audit 1 item 8): a bed is for the night. One is taken from SLEEP_FROM_HOUR until an hour before first
@@ -131,8 +134,11 @@ const SLEEP_UNTIL_HOUR := 6
 
 
 static func may_sleep(valley: Node) -> bool:
-	var m := posmod(visible_minute(valley), 1440)
-	return m >= SLEEP_FROM_HOUR * 60 or m < SLEEP_UNTIL_HOUR * 60
+	return may_sleep_at(posmod(visible_minute(valley), 1440))
+
+
+static func may_sleep_at(minute: int) -> bool:
+	return minute >= SLEEP_FROM_HOUR * 60 or minute < SLEEP_UNTIL_HOUR * 60
 
 
 ## The absolute game minute the player sees: the Chronicle's tick (it moves in whole steps) set to the sky's minute of
@@ -184,6 +190,7 @@ static func pass_minutes(valley: Node, minutes: int) -> Dictionary:
 	var ch: Object = s.get(&"chronicle") as Object if s != null else null
 	if ch == null:
 		return {"ok": false, "advanced_min": 0}
+	ValleyPassage.finish(valley)          # hours still passing behind a card come first
 	var t0 := int(ch.call(&"get_tick"))
 	var now := visible_minute(valley)
 	if minutes <= 0:
@@ -198,7 +205,32 @@ static func pass_minutes(valley: Node, minutes: int) -> Dictionary:
 		else:
 			ch.call(&"run_to_tick", target)
 			s.call(&"sync_all")
-	var t1 := int(ch.call(&"get_tick"))
+	var t1 := _set_sky(valley, target)
+	return {"ok": true, "from_tick": t0, "to_tick": t1, "target_tick": target, "advanced_min": minutes}
+
+
+## pass_minutes in two halves, for ValleyPassage, which runs LivingClock.step_passage between them: the same target is
+## read here, the same sky and carry are set by `end_minutes`. {} when there is nothing to step (no living clock).
+static func begin_minutes(valley: Node, minutes: int) -> Dictionary:
+	var clock: Variant = valley.get(&"living_clock")
+	if minutes <= 0 or not (clock is LivingClock and is_instance_valid(clock)) or (clock as LivingClock).session == null \
+			or (clock as LivingClock).session.chronicle == null:
+		return {}
+	var target := visible_minute(valley) + minutes
+	(clock as LivingClock).begin_passage(target - int((clock as LivingClock).session.chronicle.call(&"get_tick")))
+	return {"clock": clock, "target_tick": target}
+
+
+static func end_minutes(valley: Node, move: Dictionary) -> void:
+	_set_sky(valley, int(move["target_tick"]))
+
+
+## The sky shows the minute `target`; what the Chronicle's whole steps did not take is owed on the clock. Returns the
+## Chronicle's tick.
+static func _set_sky(valley: Node, target: int) -> int:
+	var t1 := int(((valley.get(&"session") as Object).get(&"chronicle") as Object).call(&"get_tick"))
+	var clock: Variant = valley.get(&"living_clock")
+	var lc: LivingClock = clock as LivingClock if (clock is LivingClock and is_instance_valid(clock)) else null
 	var rig: Variant = valley.get(&"atmosphere_rig")
 	if rig is AtmosphereRig and is_instance_valid(rig):
 		var r := rig as AtmosphereRig
@@ -206,7 +238,7 @@ static func pass_minutes(valley: Node, minutes: int) -> Dictionary:
 		r.acknowledge_tick(t1)
 	if lc != null:
 		lc.set(&"_pending_minutes", float(clampi(target - t1, 0, maxi(lc.step_minutes - 1, 0))))
-	return {"ok": true, "from_tick": t0, "to_tick": t1, "target_tick": target, "advanced_min": minutes}
+	return t1
 
 
 ## The one-line hook in LivingValley._process.
@@ -228,6 +260,10 @@ func tick(_dt: float) -> void:
 		return
 	_apply_journey_road(l)
 	_poll_facts()
+	var vm := visible_minute(host)
+	if vm != _objective_min:                      # the goal's words follow the hour, in the journal too
+		_objective_min = vm
+		l.sync_objective(slot, posmod(vm, 1440))
 	_sync_card()
 	if _choice != null and not l.offer_pending(slot) and not _choice.is_told():
 		_close_road_choice()      # answered elsewhere (the journal, the card)
@@ -414,8 +450,7 @@ func _boot() -> void:
 		l.line_finished.connect(_on_line_finished)
 	var cfg: Dictionary = host.get(&"session_config") as Dictionary if host.get(&"session_config") is Dictionary else {}
 	if not l.has_slot(slot) and _should_offer(cfg):
-		l.offer(slot, resolve_flavour(), resolve_drive())
-	_bought_seen = _bought_count()
+		l.offer(slot, resolve_flavour(), resolve_drive(), _rest_count(), _bought_count())
 	# A horse the line has given is Bramble's (prod-mount saves ownership; this only repairs a save that lacks it).
 	var st := l.state(slot)
 	if "stable" in (st.get("done", []) as Array) or ("stable" in (st.get("set_aside", []) as Array) and horse_is_theirs()):
@@ -547,10 +582,9 @@ func _event(counter: String, amount: int = 1) -> Array[String]:
 	var l := line()
 	if l == null or not l.is_active(slot):
 		return []
-	var step := l.current_step_id(slot)
 	if not l.wants(slot, counter):
 		return []
-	_log(step, counter)
+	_log(l.current_step_id(slot), counter)
 	return l.record(slot, counter, amount)
 
 
@@ -574,7 +608,43 @@ func _poll_facts() -> void:
 	var l := line()
 	if l == null or not l.is_active(slot):
 		return
-	var step := l.current_step_id(slot)
+	_poll_step(l, l.current_step_id(slot))
+	_poll_n += 1
+	if _poll_n % POLL_AHEAD_FRAMES == 0:                # what a later step will ask for counts now too, and the evening passes
+		_poll_evening(l)
+		for sid: String in ["errand", "road", "stable", "barrow"]:
+			if l.is_open(slot, sid) and l.current_step_id(slot) != sid:
+				_poll_step(l, sid)
+
+
+const POLL_AHEAD_FRAMES := 20
+const NIGHT_OVER_MIN := 4 * 60          # this long after first light the first evening is behind him, slept or not
+var _poll_n := 0
+
+
+## A night slept anywhere is a night slept, and the evening does not come back: read from what the save knows (nights slept,
+## the calendar), so that a journey saved with its card stuck goes on after loading.
+func _poll_evening(l: OrientationLine) -> void:
+	if not l.is_open(slot, "rest"):
+		return
+	var st := l.state(slot)
+	if _rest_count() > int(st.get("rest_base", 0)):
+		_event("rested")
+	var came := int(st.get("arrival_tick", -1))
+	if came < 0:
+		came = int(st.get("offered_tick", 0))
+	if int(_session().get(&"chronicle").call(&"get_tick")) >= came - posmod(came, 1440) + 1440 + FIRST_LIGHT_MIN + NIGHT_OVER_MIN:
+		l.night_is_over(slot)
+
+
+func _rest_count() -> int:
+	var s := _session()
+	if s == null or s.get(&"surfaces") == null or not bool((s.get(&"surfaces") as Object).call(&"has_player", slot)):
+		return 0
+	return int(((s.get(&"surfaces") as Object).call(&"player_state", slot) as Dictionary).get("rest_count", 0))
+
+
+func _poll_step(l: OrientationLine, step: String) -> void:
 	var pa: Variant = host.get(&"player_actor")
 	var pos: Vector3 = (pa as Node3D).global_position if pa != null and is_instance_valid(pa) else Vector3.INF
 	match step:
@@ -596,10 +666,8 @@ func _poll_facts() -> void:
 			if arrived >= 0 and now >= first_light:
 				_fact("morning", 1)
 		"errand":
-			var n := _bought_count()
-			if n > _bought_seen:
+			if _bought_count() > int(l.state(slot).get("bought_base", 0)):
 				_event("bought")
-			_bought_seen = n
 			var dp: Variant = host.get(&"deeds_presenter")
 			var board_open: bool = dp != null and is_instance_valid(dp) and (dp as Object).call(&"is_card_open") and String((dp as Object).get(&"_card_kind")) == "board"
 			var orch: Variant = host.get(&"hud_orchestrator")
@@ -674,7 +742,7 @@ func _wire_signals() -> void:
 
 
 func _on_combat_hit(h: Dictionary) -> void:
-	if current_step_id() != "yard" or not (String(h.get("target_kind", "")) in YARD_KINDS) or not bool(h.get("hit", true)):
+	if not _yard_open() or not (String(h.get("target_kind", "")) in YARD_KINDS) or not bool(h.get("hit", true)):
 		return
 	var src := String(h.get("source", "melee"))
 	if src == "melee":
@@ -688,13 +756,19 @@ func _on_combat_hit(h: Dictionary) -> void:
 
 
 func _on_parry(p: Dictionary) -> void:
-	if current_step_id() == "yard" and String(p.get("attacker_id", "")) == DUELIST_ID and _for_me(p):
+	if _yard_open() and String(p.get("attacker_id", "")) == DUELIST_ID and _for_me(p):
 		_lesson("parry")
 
 
 func _on_enemy_attack(ev: Dictionary) -> void:
-	if current_step_id() == "yard" and String(ev.get("attacker_id", "")) == DUELIST_ID and String(ev.get("result", "")) == "blocked" and _for_me(ev):
+	if _yard_open() and String(ev.get("attacker_id", "")) == DUELIST_ID and String(ev.get("result", "")) == "blocked" and _for_me(ev):
 		_lesson("guard")
+
+
+## Ser Aldric's lessons count from the first day on, whatever the card is at.
+func _yard_open() -> bool:
+	var l := line()
+	return l != null and l.is_open(slot, "yard")
 
 
 func _for_me(ev: Dictionary) -> bool:
@@ -708,7 +782,7 @@ func _lesson(lesson: String) -> void:
 		return
 	var fl := l.flavour(slot)
 	var need := int(LineT.requirements("yard", fl).get(lesson, 1))
-	var had := int((l.state(slot).get("progress", {}) as Dictionary).get(lesson, 0))
+	var had := l.count(slot, "yard", lesson)
 	_event(lesson)
 	if had + 1 >= need:
 		_toast(LineT.lesson_text(lesson, "done", fl))
@@ -728,6 +802,15 @@ func talk_lines(speaker_key: String, npc: int = 0) -> Array:
 	return out
 
 
+## The player stands under the Flagon's roof (the valley's own taproom; the inn scene counts as he walks back out).
+func _in_the_flagon() -> bool:
+	var pa: Variant = host.get(&"player_actor")
+	var w: Variant = host.get(&"world")
+	var ls: Variant = (w as Object).get(&"landscape") if w is Object and is_instance_valid(w) else null
+	return pa is Node3D and is_instance_valid(pa) and ls is Object and (ls as Object).has_method(&"in_tavern") \
+		and bool((ls as Object).call(&"in_tavern", (pa as Node3D).global_position))
+
+
 func _on_talk_responded(resp: Dictionary) -> void:
 	var talk: Object = _talk_ref.get_ref() if _talk_ref != null else null
 	if talk == null:
@@ -736,7 +819,7 @@ func _on_talk_responded(resp: Dictionary) -> void:
 	if key == "":
 		return
 	var extra := talk_lines(key, int(resp.get("npc", 0)))
-	if key == "marta_quillfeather":
+	if key == "marta_quillfeather" and _in_the_flagon():     # "Go into the Flagon": a word in the street is not it
 		_event("welcomed")
 	if extra.is_empty() or bool(resp.get("orientation_lines", false)):
 		return
@@ -756,10 +839,10 @@ func _on_talk_responded(resp: Dictionary) -> void:
 func _resolve_tokens(t: String) -> String:
 	var binder: Variant = host.get(&"input_binder")
 	var map := {"{move}": "WASD", "{interact}": "interact", "{open_journal}": "open_journal", "{open_map}": "open_map",
-		"{block}": "block", "{attack}": "attack", "{heavy_attack}": "heavy_attack", "{cast_bolt}": "cast_bolt",
+		"{block}": "block", "{attack}": "attack", "{heavy_attack}": "heavy_attack", "{cast_bolt}": "cast_bolt", "{swap_weapon}": "swap_weapon",
 		"{open_market}": "open_market", "{open_ledger}": "open_ledger"}
 	var fallback := {"interact": "E", "open_journal": "J", "open_map": "M", "block": "right mouse", "attack": "left mouse",
-		"heavy_attack": "hold left mouse", "cast_bolt": "G", "open_market": "the Market page", "open_ledger": "\\"}
+		"heavy_attack": "hold left mouse", "cast_bolt": "G", "swap_weapon": "Q", "open_market": "the Market page", "open_ledger": "\\"}
 	var out := t.replace("{horse}", String((LineT.data().get("horse", {}) as Dictionary).get("theirs" if horse_is_theirs() else "not_theirs", "")))
 	for tok: String in map.keys():
 		if not out.contains(tok):
@@ -806,7 +889,7 @@ func goal_line() -> String:
 	if l == null or not l.has_slot(slot) or not l.is_active(slot) or l.offer_pending(slot):
 		return ""
 	var sid := l.current_step_id(slot)
-	return _resolve_tokens(_walked_names(LineT.step_text(sid, "objective", l.flavour(slot)))) if sid != "" else ""
+	return _resolve_tokens(_walked_names(LineT.objective_at(sid, l.flavour(slot), posmod(visible_minute(host), 1440)))) if sid != "" else ""
 
 
 func _overlay() -> Object:
@@ -821,6 +904,8 @@ func _sync_card() -> void:
 	var ov := _overlay()
 	if ov == null or not ov.has_method(&"set_quest_beat"):
 		return
+	if ov.has_method(&"set_in_fight") and host.has_method(&"is_in_fight"):
+		ov.call(&"set_in_fight", bool(host.call(&"is_in_fight")))
 	var b := card_beat()
 	if ValleyArrival.is_arriving(host):
 		b = {}                    # the first sight of the village is the village; the start choice has its own panel
@@ -885,6 +970,7 @@ func choose(action_id: String) -> bool:
 		return false
 	match action_id:
 		"begin":
+			ValleyFirstHour.of(host).shown_round = true      # the first hour brings one new system at a time
 			return l.begin(slot)
 		"skip":
 			return l.skip(slot)
@@ -964,12 +1050,8 @@ func _on_step_completed(p_slot: int, step_id: String) -> void:
 func _on_step_started(p_slot: int, step_id: String) -> void:
 	if p_slot != slot:
 		return
-	if step_id == "errand":
-		_bought_seen = _bought_count()
-	if step_id == "stable":
-		_offer_stable(true)
-	if step_id == "yard":
-		_yard_arms(true)
+	_offer_stable(step_id == "stable")          # also off again when a step was passed over (OrientationLine._pass_step)
+	_yard_arms(step_id == "yard")
 	_beat_sig = ""
 
 

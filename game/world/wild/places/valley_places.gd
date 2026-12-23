@@ -127,7 +127,10 @@ func _seed(lv: Node) -> int:
 
 
 func _settlement_row(lv: Node) -> Dictionary:
-	var s := _session(lv)
+	return _home_row(_session(lv))
+
+
+static func _home_row(s: ValleySession) -> Dictionary:
 	if s == null or s.chronicle == null:
 		return {}
 	for r_v: Variant in s.chronicle.call(&"get_settlements"):
@@ -159,8 +162,21 @@ func ensure_plan(lv: Node) -> void:
 		return
 	_plan_key = key
 	plan_count += 1
-	var t := WildPlaces.ValleyTerrain.new(w.landscape)
-	nest_list.clear()
+	var lay := layout(w.landscape, _session(lv))
+	nest_list = lay["nests"]
+	plan_list = lay["places"]
+	_plan_country(lv)
+	plan_list.append_array(country_list)
+	for r: Dictionary in country_nests:
+		nest_list.append({"id": String(r["id"]), "kind": String(r["kind"]), "pos": r["pos"]})
+	_build_markers(lv)
+
+
+## Where the places, nests and grounds stand on `landscape` for `s` (no side effects): {places, nests}. ValleyWorld
+## asks it before the flora is sown, so each stands in a clearing (lane N review, ValleySight.clear_for_places).
+func layout(landscape: Object, s: ValleySession) -> Dictionary:
+	var t := WildPlaces.ValleyTerrain.new(landscape)
+	var nests: Array = []
 	var reserved: Array = []
 	var snap := float(wn.model.get("snap_m", 24.0))
 	for id: String in wn.ids:
@@ -170,18 +186,13 @@ func ensure_plan(lv: Node) -> void:
 		var at := wp.snap(t, float(r["xz"][0]), float(r["xz"][1]), snap)
 		if not at.is_finite():
 			continue
-		nest_list.append({"id": id, "kind": String(r["kind"]), "pos": at})
+		nests.append({"id": id, "kind": String(r["kind"]), "pos": at})
 		reserved.append([Vector2(at.x, at.z), 30.0])
-	var s := _session(lv)
 	var rows: Array = s.chronicle.call(&"get_sites", "") if s != null and s.chronicle != null else []
-	var home := _settlement_row(lv)
-	plan_list = wp.plan(_seed(lv), t, rows, int(s.active_settlement_id) if s != null else 0,
+	var home := _home_row(s)
+	var places := wp.plan(int(s.world_seed) if s != null else 1, t, rows, int(s.active_settlement_id) if s != null else 0,
 		Vector2(float(home.get("x", 0)), float(home.get("z", 0))), reserved)
-	_plan_country(lv)
-	plan_list.append_array(country_list)
-	for r: Dictionary in country_nests:
-		nest_list.append({"id": String(r["id"]), "kind": String(r["kind"]), "pos": r["pos"]})
-	_build_markers(lv)
+	return {"places": places, "nests": nests}
 
 
 ## REALM_REGION=1: the country's own places, once a world (they hang on the seed and the region's design only).
@@ -355,13 +366,13 @@ func interact_prompt(_lv: Node, t: Dictionary) -> String:
 	var id := String(t.get("id", "")).trim_prefix(CAND)
 	var vt := vantage_by_id(id)
 	if not vt.is_empty():
-		return "[E] " + String(vt.get("prompt", ""))
+		return "[@interact] " + String(vt.get("prompt", ""))
 	var p := place_by_id(id)
 	if not p.is_empty():
-		return "[E] " + String((wp.places.get(String(p["poi"]), {}) as Dictionary).get("prompt", ""))
+		return "[@interact] " + String((wp.places.get(String(p["poi"]), {}) as Dictionary).get("prompt", ""))
 	var r := wn.rec(id)
 	if not r.is_empty():
-		return "[E] " + String((r.get("words", {}) as Dictionary).get("prompt", ""))
+		return "[@interact] " + String((r.get("words", {}) as Dictionary).get("prompt", ""))
 	return ""
 
 
@@ -433,8 +444,9 @@ func _discover(lv: Node) -> void:
 	if actor == null or not is_instance_valid(actor) or st == null:
 		return
 	var found: Dictionary = st.slot(_slot(lv))["discovered"]
+	var keen := discover_m(lv) - DISCOVER_M      # cloud SK: the scout's eye sees a place from farther off
 	for p: Dictionary in plan_list:
-		if not found.has(String(p["id"])) and bool(sees(lv, p["pos"], sight_m_of(String(p["id"])))["seen"]):
+		if not found.has(String(p["id"])) and bool(sees(lv, p["pos"], sight_m_of(String(p["id"])) + keen)["seen"]):
 			discover(lv, String(p["id"]))
 	for n: Dictionary in nest_list:                     # a nest or a ground is found the same way (QA: the den's wolves
 		if not found.has(String(n["id"])) and bool(sees(lv, n["pos"], sight_m_of(String(n["id"])))["seen"]):   # bit first)
@@ -483,6 +495,7 @@ func sees(lv: Node, at: Vector3, sight_m: float) -> Dictionary:
 ## A wall, a house, a rock between the eye and the post (the physics world): a hit within 2.5 m of the post is the
 ## place's own marker, not a wall. Trees are thin (WildSight): up to sight.trunks of them, each no more than
 ## 2 x sight.thin_m across, are looked past, as anyone does by a step to the side; a thicker wood hides.
+## Somebody walking by hides nothing (lane N, ValleySight.blocker): only what stands is asked.
 func _wall_ray(from: Vector3, to: Vector3, actor: Node3D) -> bool:
 	if not actor.is_inside_tree():
 		return false
@@ -491,10 +504,16 @@ func _wall_ray(from: Vector3, to: Vector3, actor: Node3D) -> bool:
 		return false
 	var rules: Dictionary = wp.valley.get("sight", {})
 	var q := PhysicsRayQueryParameters3D.create(from, to)
+	var ex: Array[RID] = []
 	if actor is CollisionObject3D:
-		q.exclude = [(actor as CollisionObject3D).get_rid()]
+		ex.append((actor as CollisionObject3D).get_rid())
+	q.exclude = ex
 	for _i in int(rules.get("trunks", 0)) + 1:
 		var hit := space.intersect_ray(q)
+		while not hit.is_empty() and not (hit["collider"] is StaticBody3D) and ex.size() < 12:
+			ex.append(hit["rid"] as RID)
+			q.exclude = ex
+			hit = space.intersect_ray(q)
 		if hit.is_empty():
 			return false
 		var hp: Vector3 = hit["position"]
@@ -513,6 +532,13 @@ static func _is_thin(hit: Dictionary, half_m: float) -> bool:
 	if d is Vector3:                                       # a box: its half extents
 		return maxf((d as Vector3).x, (d as Vector3).z) <= half_m
 	return d is Dictionary and (d as Dictionary).has("radius") and float((d as Dictionary)["radius"]) <= half_m
+
+
+## From how far the local slot finds a place at the least: DISCOVER_M + scouting.find_m_add (cloud SK).
+static func discover_m(lv: Node) -> float:
+	var s: Object = lv.get(&"session") as Object if lv != null else null
+	var bk := SkillBook.of(s) if s != null else null
+	return DISCOVER_M + (bk.fx(_slot(lv), "scouting.find_m_add") if bk != null else 0.0)
 
 
 ## Remembers a place as found by this slot: a toast, a journal line, a pin on the map. False when already found.
@@ -668,12 +694,18 @@ func lore_facts(lv: Node, p: Dictionary) -> Dictionary:
 	var evs := _town_events(lv)
 	if not evs.is_empty():
 		var pick: Dictionary = evs[posmod(RealmRng.hash_string(String(p.get("id", ""))), evs.size())]
-		out["history"] = {"event": String(pick.get("text", ""))}
-		out["death"] = {"event": String(pick.get("text", ""))}
-		out["rumour"] = {"event": String((evs[evs.size() - 1] as Dictionary).get("text", ""))}
+		out["history"] = {"event": event_words(pick)}
+		out["death"] = {"event": event_words(pick)}
+		out["rumour"] = {"event": event_words(evs[evs.size() - 1] as Dictionary)}
 	if not site.is_empty() and String(site.get("story", "")) != "":
 		out["story"] = {"line": String(site.get("story", ""))}
 	return out
+
+
+## A Chronicle event as the valley would tell it: a sentence without the record's tag, date or state words
+## (AUDIT_2 #9: "SITUATION threat opens in Pellaemund").
+static func event_words(ev: Dictionary) -> String:
+	return ChronicleFormat.told(String(ev.get("text", "")))
 
 
 ## How long ago this place's battle was: its own site's, or (a battlefield place of the valley's own) the nearest
@@ -893,6 +925,11 @@ func _place_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 	var r := wp.resolve(poi, choice_id, ctx)
 	if not bool(r.get("ok", false)) or bool(r.get("leave", false)):
 		return r
+	if bool(r.get("sky", false)):                 # only a reading that is granted is made (it teaches a star shape)
+		var ws: Variant = lv.get(&"wilderness_sites")
+		if ws is ValleyWildernessSites and is_instance_valid(ws):
+			ctx["sky_text"] = (ws as ValleyWildernessSites).read_sky(_slot(lv))
+			r = wp.resolve(poi, choice_id, ctx)
 	var slot := _slot(lv)
 	var st := store(lv)
 	var s := _session(lv)

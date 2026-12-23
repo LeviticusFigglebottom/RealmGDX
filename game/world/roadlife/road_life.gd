@@ -41,7 +41,7 @@ var view: RoadLifeView = null
 var visuals := true
 
 var _roads: Dictionary = {}          # id -> road record (RoadParties fields + pts, cum, bearing)
-var _roads_for := 0
+var _roads_for := ""                 # the world and town the roads were built for
 var _near: Array = []                # the parties near the player: RoadParties records + pos, yaw, vel
 var _t_acc := TICK_S
 var _real_t := 0.0
@@ -112,6 +112,9 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	_real_t += dt
 	var pos: Vector3 = (pa as Node3D).global_position
 	var T := now_min(lv)
+	var ai: Variant = lv.get(&"ai_director")
+	if ai is AiDirector and is_instance_valid(ai) and (ai as AiDirector).clock != null:
+		RoadLifeMix.set_time_scale((ai as AiDirector).clock.time_scale)      # a walk is a walk at every day length
 	# Between full ticks the parties walk on by their own speed (the model is worked out four times a second).
 	for p: Dictionary in _near:
 		var vel: Vector3 = p.get("vel", Vector3.ZERO)
@@ -260,7 +263,7 @@ func _read_chronicle(lv: Node, T: float) -> void:
 	var ch: Object = s.get(&"chronicle") if s != null else null
 	if ch == null or not ch.has_method(&"get_settlements"):
 		return
-	_home_sid = int(s.get(&"active_settlement_id"))
+	_home_sid = _town_sid(lv)
 	var names: Dictionary = {0: String(_places_doc().get("fallback_settlement_words", ""))}
 	for st_v: Variant in ch.call(&"get_settlements"):
 		if st_v is Dictionary:
@@ -351,6 +354,10 @@ func flee(lv: Node, p: Dictionary, T: float, what: String, key: String) -> void:
 	var td := _talk_doc()
 	log.set_fled(slot, String(p["sid"]), {"road": String(p["road"]), "t": T, "s": float(p["s"]), "heading": -float(p.get("heading", 1.0))})
 	p["state"] = "flee"
+	# `p` may be the record a card was opened on: the list is made anew four times a second, and the party in it flees too.
+	for q: Dictionary in _near:
+		if String(q["sid"]) == String(p["sid"]):
+			q["state"] = "flee"
 	if key == "" or _fled_enc.has(key):
 		return
 	_fled_enc[key] = true
@@ -358,7 +365,7 @@ func flee(lv: Node, p: Dictionary, T: float, what: String, key: String) -> void:
 	log.add_danger(slot, {"road": String(p["road"]), "s": float(p["s"]), "x": pp.x, "z": pp.z, "t": T, "level": float(td.get("danger_level", 1.0)),
 		"what": what}, int(td.get("danger_cap", 24)))
 	var v := vars_of(p)
-	v["what"] = what
+	v["what"] = String((td.get("danger_words", {}) as Dictionary).get(what, "danger"))     # words, not the encounter's id
 	_toast(lv, fill(String(td.get("toast_fled", "")), v))
 	var vl := ValleyLife.of(lv)
 	var rum: Object = vl.provider("rumours") if vl != null else null
@@ -371,11 +378,21 @@ func flee(lv: Node, p: Dictionary, T: float, what: String, key: String) -> void:
 
 func _ensure_roads(lv: Node) -> void:
 	var w: Object = lv.get(&"world")
-	var wid := w.get_instance_id() if w != null else 0
+	var wid := "%d:%d" % [w.get_instance_id(), _town_sid(lv)] if w != null else ""
 	if wid == _roads_for and not _roads.is_empty():
 		return
 	_roads_for = wid
 	_roads = build_roads(lv)
+	_facts_t = -INF                                  # another town's roads: the Chronicle's parties are read anew
+
+
+## The town this ground was built as (ValleyWorld.settlement_id): the end the valley's roads start from. With the
+## region on that is always Belorgard, wherever in the country the player stands; the session's active settlement is not.
+static func _town_sid(lv: Node) -> int:
+	var w: Object = lv.get(&"world")
+	var sid := int(w.get(&"settlement_id")) if w != null and w.get(&"settlement_id") != null else 0
+	var s: Object = lv.get(&"session")
+	return sid if sid != 0 or s == null else int(s.get(&"active_settlement_id"))
 
 
 ## Every road the walked world has: Belorgard's (the windows RoadTraffic walks, so its keep-outs hold) and, with the
@@ -388,7 +405,7 @@ func build_roads(lv: Node) -> Dictionary:
 	var pd := _places_doc()
 	var vr: Dictionary = pd.get("valley_roads", {}) as Dictionary
 	var s: Object = lv.get(&"session")
-	var home := String(s.call(&"settlement_name", 0)) if s != null and s.has_method(&"settlement_name") else String(pd.get("inner_words", ""))
+	var home := String(s.call(&"settlement_name", _town_sid(lv))) if s != null and s.has_method(&"settlement_name") else String(pd.get("inner_words", ""))
 	var tr_roads: Dictionary = {}
 	var ad: Variant = lv.get(&"ai_director")
 	if ad is Object and ad != null and is_instance_valid(ad):
@@ -450,9 +467,12 @@ func _valley_outer(lv: Node, rec: Dictionary, spec: Array) -> Array:
 			"hamlet":
 				var vm: Variant = s.get(&"valley_map") if s != null else null
 				if vm is Object and vm != null:
-					for h: Dictionary in ((vm as Object).get(&"hamlets") as Array):
-						if String(h.get("key", "")) == String(o.get("hamlet", "")):
-							var hp: Vector2 = h.get("pos_m", end)
+					var hams: Array = (vm as Object).get(&"hamlets") as Array
+					for hr: Dictionary in hams:
+						if String(hr.get("key", "")) == String(o.get("hamlet", "")):
+							# Walked as that hamlet itself (after a trip), the same road leads back to Belorgard.
+							var h: Dictionary = hams[0] if int(hr.get("settlement_id", 0)) == _town_sid(lv) else hr
+							var hp: Vector2 = hr.get("pos_m", end)
 							out.append({"tag": "hamlet", "words": String(h.get("name", "")), "dist_m": L + end.distance_to(hp)})
 			"settlement":
 				out.append(_settlement_by_bearing(lv, rec))
@@ -468,7 +488,7 @@ func _settlement_by_bearing(lv: Node, rec: Dictionary) -> Dictionary:
 	var ch: Object = s.get(&"chronicle") if s != null else null
 	if ch == null or not ch.has_method(&"get_settlements"):
 		return best
-	var home_sid := int(s.get(&"active_settlement_id"))
+	var home_sid := _town_sid(lv)
 	var home := Vector2.INF
 	var all: Array = ch.call(&"get_settlements")
 	for st_v: Variant in all:
@@ -505,6 +525,12 @@ func _region_roads(lv: Node, w: Object, out: Dictionary, home: String) -> void:
 	var pd := _places_doc()
 	var cls: Dictionary = pd.get("region_classes", {}) as Dictionary
 	var node_words: Dictionary = {}
+	var places: Dictionary = {}                      # node id -> the name of the settlement standing there
+	var passes: Dictionary = {}                      # node id -> the words for a pass out of the country or a wild site
+	for st: Dictionary in (dz.plan.get("sites", []) as Array):
+		var sn := SettlementEntrances.site_name(st).to_lower()
+		if sn != "" and String(st.get("node", "")) != "":
+			passes[String(st["node"])] = "the " + sn
 	var hamlet_names: Dictionary = {}
 	for rec: Dictionary in dz.settlement_recs:
 		hamlet_names[String(rec.get("hamlet_id", ""))] = String(rec.get("name", ""))
@@ -524,6 +550,10 @@ func _region_roads(lv: Node, w: Object, out: Dictionary, home: String) -> void:
 		elif nid.begins_with("edge_") or String(nd.get("kind", "")) == "gate":
 			words = String(pd.get("gate_words", ""))
 		node_words[nid] = words
+		if nid.begins_with("edge_"):
+			passes[nid] = words
+		elif words != String(pd.get("junction_words", "")) and String(nd.get("kind", "")) != "gate":
+			places[nid] = words
 	for rd: Dictionary in (dz.plan.get("roads", []) as Array):
 		if bool(rd.get("basin", false)):
 			continue
@@ -537,11 +567,53 @@ func _region_roads(lv: Node, w: Object, out: Dictionary, home: String) -> void:
 		rec["region"] = true
 		rec["s0"] = 4.0
 		rec["s1"] = float(rec["len"]) - 4.0
-		rec["inner_words"] = String(node_words.get(String(rd.get("from", "")), pd.get("junction_words", "")))
-		rec["outer"] = [{"tag": "*", "words": String(node_words.get(String(rd.get("to", "")), pd.get("junction_words", ""))), "dist_m": float(rec["len"])}]
+		var a := _place_past(dz, String(rd.get("from", "")), id, places, passes)
+		var b := _place_past(dz, String(rd.get("to", "")), id, places, passes)
+		rec["inner_words"] = String(a["words"]) if String(a["words"]) != "" else String(node_words.get(String(rd.get("from", "")), pd.get("junction_words", "")))
+		if String(b["words"]) == "" or String(b["words"]) == String(rec["inner_words"]):      # a loop: say the road's own end
+			b = {"words": String(node_words.get(String(rd.get("to", "")), pd.get("junction_words", ""))), "dist_m": 0.0}
+		rec["outer"] = [{"tag": "*", "words": String(b["words"]), "dist_m": float(rec["len"]) + float(b["dist_m"])}]
 		rec["tags"] = ["*"]
+		rec["inner_dist_m"] = float(a["dist_m"])
+		rec["words"] = String(pd.get("region_road_words", "")).replace("{to}", String(b["words"]))
 		rec["from_hub"] = String(rd.get("from", "")) == "hub"
 		out[id] = rec
+
+
+## The place a walker reaches past `node` without going back along `road`: {words, dist_m} by the plan's roads,
+## Belorgard's own among them. The pass or the wild site itself when the road ends at one, else the nearest settlement,
+## else the nearest of those ({words: ""} when that way leads to none). A road between two crossroads is thus
+## said by the places it joins, not "from the crossroads to the crossroads".
+static func _place_past(dz: RegionDesign, node: String, road: String, places: Dictionary, passes: Dictionary) -> Dictionary:
+	if passes.has(node):
+		return {"words": String(passes[node]), "dist_m": 0.0}
+	var out := {"words": "", "dist_m": 0.0}
+	var dist: Dictionary = {node: 0.0}
+	var done: Dictionary = {}
+	while true:
+		var at := ""
+		var ids: Array = dist.keys()
+		ids.sort()
+		for id: String in ids:
+			if not done.has(id) and (at == "" or float(dist[id]) < float(dist[at])):
+				at = id
+		if at == "":
+			break
+		if places.has(at):
+			return {"words": String(places[at]), "dist_m": float(dist[at])}
+		if passes.has(at) and String(out["words"]) == "":
+			out = {"words": String(passes[at]), "dist_m": float(dist[at])}
+		done[at] = true
+		for rd: Dictionary in (dz.plan.get("roads", []) as Array):
+			if String(rd.get("id", "")) == road:
+				continue
+			var to := String(rd["to"]) if String(rd["from"]) == at else (String(rd["from"]) if String(rd["to"]) == at else "")
+			if to == "" or done.has(to):
+				continue
+			var nd := float(dist[at]) + float(rd.get("length_m", 0.0))
+			if nd < float(dist.get(to, INF)):
+				dist[to] = nd
+	return out
 
 
 func road_point(r: Dictionary, s: float) -> Dictionary:
@@ -821,12 +893,12 @@ func vars_of(p: Dictionary) -> Dictionary:
 	var kw := String(spec.get("words", p.get("kind", "")))
 	var r: Dictionary = _roads.get(String(p.get("road", "")), {})
 	var rn: Dictionary = WildEncounterDirector.doc().get("road_names", {}) as Dictionary
-	var left := absf(float(p.get("dist_m", 0.0)) - float(p.get("s", 0.0))) if float(p.get("heading", 1.0)) > 0.0 else float(p.get("s", 0.0))
+	var left := absf(float(p.get("dist_m", 0.0)) - float(p.get("s", 0.0))) if float(p.get("heading", 1.0)) > 0.0 else float(p.get("s", 0.0)) + float(r.get("inner_dist_m", 0.0))
 	var dw: Dictionary = td.get("distance_words", {}) as Dictionary
 	var dist := String(dw.get("near", "")) if left < 500.0 else fill(String(dw.get("far", "")), {"km": "%.1f" % (left / 1000.0)})
 	var greet := _greet_line(p)
 	var out := {"name": String(names[0]) if not names.is_empty() else "", "kind": kw, "kind_cap": kw.capitalize() if kw != "" else "",
-		"from": String(p.get("from", "")), "to": String(p.get("to", "")), "road": String(rn.get(String(p.get("road", "")), r.get("inner_words", ""))),
+		"from": String(p.get("from", "")), "to": String(p.get("to", "")), "road": String(rn.get(String(p.get("road", "")), r.get("words", r.get("inner_words", "")))),
 		"dist": dist, "help_cost": "%d %s" % [int(d.get("help_cost", 3)), String(d.get("money_word", ""))], "greet": greet,
 		"realm": "", "enemy": "", "place": "", "home": String(r.get("inner_words", ""))}
 	if String(out["road"]) == "":
@@ -975,7 +1047,12 @@ static func hour_of(lv: Node) -> float:
 	return WildEncounters.hour_of(lv)
 
 
+## The ground under (x, z) anywhere in the walked world: the valley's own landscape answers only for Belorgard's
+## square; out in the country it is the world's (the region's page, or its design while the page is not built).
 static func _ground(lv: Node, x: float, z: float) -> float:
+	var w: Object = lv.get(&"world")
+	if w != null and is_instance_valid(w) and w.has_method(&"ground_y_at"):
+		return float(w.call(&"ground_y_at", x, z))
 	return WildEncounters._ground(lv, x, z, 0.0)
 
 

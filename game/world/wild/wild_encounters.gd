@@ -28,6 +28,7 @@ extends RefCounted
 
 const _E := preload("res://people/people_enums.gd")
 const _JourneyKnobs := preload("res://core/journey_knobs.gd")
+const _Defeat := preload("res://scenes/valley/valley_defeat.gd")
 
 const PROVIDER := "wild"
 const ID_PREFIX := "wild:"
@@ -76,6 +77,7 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 	var e: Dictionary = _live.get(_slot(lv), {})
 	if e.is_empty() or ID_PREFIX + str(int(e["id"])) != String(t.get("id", "")) or String(e["state"]) != "waiting":
 		return false
+	e["seen"] = true      # met: only then is their leaving told (AUDIT_2 PLAY_1 B7: within 35 m was still "never met")
 	open_card(lv)
 	return true
 
@@ -155,7 +157,7 @@ func check(lv: Node, pos: Vector3, now: float) -> Dictionary:
 	var st := log.slot(slot)
 	var d := WildEncounterDirector.doc()
 	var seed := _seed(s)
-	var rate := rate_of(s)
+	var rate := rate_of(s) * scout_rate(s, slot)   # cloud SK: scouting.encounter_rate_mult
 	var view := {"walked_m": st["walked_m"], "now_min": now, "last_m": st["last_m"], "last_min": st["last_min"],
 		"checks": st["checks"], "memory": st["memory"], "play_s": float(st.get("play_s", 0.0)), "last_play_s": float(st.get("last_play_s", 0.0)),
 		"hold_until_s": float(st.get("hold_until_s", 0.0))}
@@ -624,8 +626,6 @@ func _tick_live(lv: Node, slot: int, pos: Vector3, now: float) -> void:
 	var p := _pacing()
 	var ep: Vector3 = e["pos"]
 	var dist := Vector2(pos.x - ep.x, pos.z - ep.z).length()
-	if dist <= float(p.get("seen_m", 35.0)):
-		e["seen"] = true                 # came near enough to see them: only then is their leaving told
 	match String(e["state"]):
 		"waiting":
 			if now - float(e["born_min"]) > float(p.get("lifetime_min", 180.0)):
@@ -643,7 +643,7 @@ func _wander_off(lv: Node, slot: int, e: Dictionary, tell := true) -> void:
 	var tx := _texts(String(e["kind"]))
 	var rum := WildEncounterDirector.fill(String(tx.get("rumour_seen", "")), e["vars"])
 	_trace(lv, slot, e, "passed", "passed", rum, 0, "")
-	if tell and bool(e.get("seen", false)):        # QA audit 1: "moved on" toasts for people the player never saw
+	if tell and bool(e.get("met", false)):         # QA audits 1 and 2: their leaving is told only to one who spoke with them
 		_toast(lv, WildEncounterDirector.fill(String((WildEncounterDirector.doc().get("words", {}) as Dictionary).get("toast_wandered", "")), e["vars"]))
 	_notify_hook(lv, e, "passed", {"outcome": "passed"})
 	_clear(lv, slot)
@@ -750,6 +750,7 @@ func choose(lv: Node, choice_id: String) -> Dictionary:
 	var won := true
 	if c.has("odds"):
 		var p := WildEncounterDirector.odds_of(c["odds"], e["facts"], int(v.get("count", 1)))
+		p = minf(0.95, p + scout_odds(s, slot))   # cloud SK: scouting.odds_add (you saw them first)
 		won = WildEncounterDirector.roll_odds(p, _seed(s), slot, int(e["id"]))
 		eff.merge((c.get("win" if won else "lose", {}) as Dictionary), true)
 		e["odds"] = p
@@ -867,7 +868,8 @@ func _finish(lv: Node, slot: int, e: Dictionary, choice_id: String, eff: Diction
 	out["text"] = text
 	out["rumour"] = rum
 	_trace(lv, slot, e, choice_id, String(eff.get("trace", choice_id)), rum, int(out.get("money_delta", 0)), text)
-	_toast(lv, text)
+	if not bool(eff.get("quiet", false)):
+		_toast(lv, text)
 	_notify_hook(lv, e, choice_id, out)
 	e["state"] = "done"
 	e["done_min"] = now_min(lv)
@@ -1002,12 +1004,25 @@ func _tick_fight(lv: Node, slot: int, e: Dictionary, pos: Vector3) -> void:
 	var ep: Vector3 = e["pos"]
 	var hero := lv.get(&"player_actor") as RigActor
 	if standing > 0 and hero != null and is_instance_valid(hero) and hero.is_down():
-		# Beaten: they take what they came for and go, and nobody stands over the one who gets up (ValleyDefeat has the rest).
+		# Beaten: they take what they came for and go, and nobody stands over the one who gets up. Play review 23 (lane
+		# N fights): one story. ValleyDefeat's plan (robbed, captured, rescued...) is what happens; the road only says
+		# who did it ("The toll-takers beat you down on ..."), in the plan's own words, told once when he wakes (the
+		# valley's toast) and the same words in the journal. No toast of the road's own at the fall.
 		for fid: Variant in e["fighters"]:
 			if not dead.has(fid):
 				ce.call(&"remove_battle_fighter", String(fid))
-		var eff3 := {"outcome": String((WildEncounterDirector.doc().get("words", {}) as Dictionary).get("fight_lost", "")), "trace": "beaten"}
-		_finish(lv, slot, e, String(e["fight_choice"]), eff3, {"ok": true, "kind": String(e["kind"]), "won": false, "killed": dead.size()})
+		var lead := WildEncounterDirector.fill(String((WildEncounterDirector.doc().get("words", {}) as Dictionary).get("fight_lost", "")), e["vars"])
+		var plan_v: Variant = lv.get(&"defeat_plan")
+		if (not (plan_v is Dictionary) or (plan_v as Dictionary).is_empty()) and lv.has_method(&"_plan_defeat"):
+			lv.call(&"_plan_defeat")
+			plan_v = lv.get(&"defeat_plan")
+		var plan: Dictionary = plan_v if plan_v is Dictionary else {}
+		var story := _Defeat.told_by(plan, lead)
+		if not plan.is_empty():
+			plan["text"] = story                # the wake's toast (LivingValley._wake_from_defeat) tells this
+		var eff3 := {"outcome": story, "trace": "beaten", "quiet": true}
+		_finish(lv, slot, e, String(e["fight_choice"]), eff3, {"ok": true, "kind": String(e["kind"]), "won": false, "killed": dead.size(),
+			"money_delta": -int(plan.get("coin_taken", 0)), "defeat": String(plan.get("outcome", ""))})  # theme-lint: ok (ValleyDefeat plan key)
 		return
 	if standing == 0:
 		var won: Dictionary = e.get("fight_won", {})
@@ -1151,6 +1166,25 @@ static func travel_encounter(session: Object, slot: int, ent_id: int, tick: int)
 
 
 # ------------------------------------------------------------------ helpers
+
+## Cloud SK: the slot's scouting on how often the road brings a meeting: self always, band when his war band has
+## living members with him (scouting.encounter_rate_mult).
+static func scout_rate(s: Object, slot: int) -> float:
+	var bk := SkillBook.of(s) if s != null else null
+	if bk == null:
+		return 1.0
+	var m := bk.fx(slot, "scouting.encounter_rate_mult")
+	var band: WarBand = WarBandSave.band_of(s) if s != null else null
+	if band != null and band.has_slot(slot) and not band.living(slot).is_empty():
+		m *= bk.fx(slot, "scouting.encounter_rate_mult", "band")
+	return m
+
+
+## Cloud SK: chance added to a road encounter's risky answer (scouting.odds_add).
+static func scout_odds(s: Object, slot: int) -> float:
+	var bk := SkillBook.of(s) if s != null else null
+	return bk.fx(slot, "scouting.odds_add") if bk != null else 0.0
+
 
 static func rate_of(s: Object) -> float:
 	return WildEncounterDirector.clamp_rate(float(_JourneyKnobs.overrides_of(s).get("travel.encounter_rate", 1.0)))

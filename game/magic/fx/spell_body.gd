@@ -105,7 +105,7 @@ static func dress(e: Dictionary, look: Dictionary, p: Dictionary, rand: Callable
 			m.set_shader_parameter(&"thick", float(part[2]))
 			_colour(m, [cs[0], cs[1], cs[2]], look)
 			mm.mesh = _mesh("tube")
-		for q: Array in [["aim", p.get("aim", Vector3.BACK)], ["up_n", p.get("normal", Vector3.UP)], ["flight", maxf(0.01, float(p.get("flight", 0.01)))],
+		for q: Array in [["aim", p.get("aim", Vector3.BACK)], ["seen_from", p.get("seen_from", Vector3.ZERO)], ["up_n", p.get("normal", Vector3.UP)], ["flight", maxf(0.01, float(p.get("flight", 0.01)))],
 				["radius", float(p.get("radius", 1.0))], ["floor_y", float(p.get("floor_y", -1000.0))], ["life", float(p.get("life", -1.0))]]:
 			m.set_shader_parameter(StringName(q[0]), q[1])
 		var n := int(part[1])

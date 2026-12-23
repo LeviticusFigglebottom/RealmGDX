@@ -71,7 +71,7 @@ func interact_prompt(v: Node, _t: Dictionary) -> String:
 	lv = v
 	var c := council()
 	var fid := c.home(_slot()) if c != null else ""
-	return "[E] %s" % W("title", {"realm": c.realm_name(fid) if c != null else ""})
+	return "[@interact] %s" % W("title", {"realm": c.realm_name(fid) if c != null else ""})
 
 
 func use_interact_target(v: Node, _t: Dictionary) -> bool:

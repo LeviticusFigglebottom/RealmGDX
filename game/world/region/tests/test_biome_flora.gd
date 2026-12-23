@@ -1,0 +1,480 @@
+extends SceneTree
+## Gates for the biome flora of the region's pages (docs/cloud/l/FLORA.md, data/themes/fantasy/lands/biome_flora.json):
+##   A Belorgard is untouched: its flora scatter (every bucket, every transform) and the eight shared variants' meshes
+##     hash to the digest they had before biome flora existed;
+##   B every variant builds, twice the same (determinism), with no floating voxel (1/16 m) and no floating cell in its
+##     mesh grid, under 255 palette ids, with the sway semantics of docs/BIOMES.md 5;
+##   C every biome's flora set (trees, understory, rocks) differs from every other biome's;
+##   D on a page, the scatter picks each point's flora by RegionDesign.biome_pick: across a biome border the share of
+##     biome A's variants falls off over 20 m or more, interfingered (the draws switch back and forth), never at a line;
+##     the same page twice gives the same flora;
+##   E draw calls: the kinds of far tree in the whole country (one MultiMesh each); what one block holds is printed.
+## godot --headless --path game --script res://world/region/tests/test_biome_flora.gd [-- digest_only=1]
+
+const FloraSet := preload("res://world/foliage/biome_flora_set.gd")
+const RegionFloraT := preload("res://world/region/region_flora.gd")
+const ALLOWED_SWAY := [0.0, 0.35, 0.4, 0.5, 0.95, 1.0]
+
+# Belorgard's flora scatter + shared variant meshes, before biome flora. It was e06d99166c033a12/11645 until the river of 12-22,
+# which took eleven trees and nothing else (the lists compared plant by plant, the meshes' own hash unchanged): two oaks where the
+# barn stands now (111, 9) and (120, 12), and three birches and six oaks in the trough west of the stone bridge that was filled to the road's level.
+const BEL_DIGEST := "11cfc645d5d7a879/11634"
+## The woods the game plants there now (RegionFlora.choose_home, fine flora): which tree stands where, no meshes. BEL_DIGEST above
+## guards the voxel plants, which only REALM_FINE_FLORA=0 still draws (before-and-after pictures); it goes when that does.
+const LIVE_DIGEST := "3b0f0c295530caae/4533"
+
+var fails := 0
+
+
+func _ok(c: bool, what: String) -> void:
+	print(("ok   " if c else "FAIL ") + what)
+	if not c:
+		fails += 1
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+static func hash_arrays(ctx: HashingContext, arr: Array) -> void:
+	if arr.is_empty():
+		return
+	ctx.update((arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).to_byte_array())
+	ctx.update((arr[Mesh.ARRAY_COLOR] as PackedColorArray).to_byte_array())
+	ctx.update((arr[Mesh.ARRAY_INDEX] as PackedInt32Array).to_byte_array())
+
+
+## Belorgard's flora: the scatter over its whole square (with the keep-outs the build set) and the shared variants.
+static func bel_digest(ow: VoxelOverworld, meshes := true) -> String:
+	var buckets := {}
+	ow._scatter_flora(buckets, Rect2i(0, 0, int(512.0 / VoxelOverworld.SCATTER_M), int(512.0 / VoxelOverworld.SCATTER_M)), Rect2(-253.0, -253.0, 506.0, 506.0))
+	var ctx := HashingContext.new()
+	ctx.start(HashingContext.HASH_SHA256)
+	var keys := buckets.keys()
+	keys.sort()
+	var n := 0
+	for k: String in keys:
+		ctx.update(k.to_utf8_buffer())
+		for xf: Transform3D in buckets[k]:
+			ctx.update(var_to_bytes(xf))
+			n += 1
+	for v: String in (VoxelOverworld.Bank.SOLID if meshes else []):
+		hash_arrays(ctx, ow.bank.arrays[v] as Array)
+		hash_arrays(ctx, ow.bank.arrays[v + VoxelOverworld.Bank.FAR_SUFFIX] as Array if ow.bank.arrays.has(v + VoxelOverworld.Bank.FAR_SUFFIX) else [])
+	return "%s/%d" % [ctx.finish().hex_encode().substr(0, 16), n]
+
+
+func _run() -> void:
+	var digest_only := false
+	for a: String in OS.get_cmdline_user_args():
+		if a == "digest_only=1":
+			digest_only = true
+	var t0 := Time.get_ticks_msec()
+	# A judges the scatter (which tree stands where) with the voxel meshes it was fixed with; the fine meshes
+	# (world/nature) take over for the rest.
+	OS.set_environment("REALM_FINE_FLORA", "0")
+	var vw := ValleyWorld.new()
+	root.add_child(vw)
+	vw.build_valley(null, 0, {"region": false, "build_visuals": false, "build_dungeon": false, "build_nav": false})
+	var dg := bel_digest(vw.overworld)
+	print("     Belorgard flora digest %s (%d ms)" % [dg, Time.get_ticks_msec() - t0])
+	OS.set_environment("REALM_FINE_FLORA", "")
+	if digest_only:
+		quit(0)
+		return
+	_ok(BEL_DIGEST == "" or dg == BEL_DIGEST, "A Belorgard's flora scatter and shared variants unchanged (%s, expected %s)" % [dg, BEL_DIGEST])
+	var live := ValleyWorld.new()
+	root.add_child(live)
+	live.build_valley(null, 0, {"region": false, "build_visuals": false, "build_dungeon": false, "build_nav": false})
+	var ld := bel_digest(live.overworld, false)
+	_ok(ld == LIVE_DIGEST, "A the woods the game plants in Belorgard unchanged (%s, expected %s)" % [ld, LIVE_DIGEST])
+	live.free()
+	if not OS.get_cmdline_user_args().has("skip_b=1"):
+		_variants()
+	_sets()
+	_transitions(vw)
+	print("FAILS %d" % fails)
+	quit(1 if fails > 0 else 0)
+
+
+static func arrays_hash(arr: Array) -> String:
+	var ctx := HashingContext.new()
+	ctx.start(HashingContext.HASH_SHA256)
+	ctx.update(PackedByteArray([1]))
+	hash_arrays(ctx, arr)
+	return ctx.finish().hex_encode().substr(0, 16)
+
+
+## Side silhouette at 1/4 m (x-y occupancy) of a variant's final voxels, for the "every tree reads differently" check.
+static func silhouette(d: PackedByteArray, size: Vector3i) -> Dictionary:
+	var out := {}
+	var sxz := size.x * size.z
+	for y in size.y:
+		for z in size.z:
+			var row := y * sxz + z * size.x
+			for x in size.x:
+				if d[row + x] != 0:
+					out[Vector2i((x - size.x / 2) / 4, y / 4)] = true
+	return out
+
+
+# ---------------------------------------------------------------- B variants
+func _variants() -> void:
+	var fs := FloraSet.new()
+	_ok(not fs.variants.is_empty(), "B the data names %d variants" % fs.variants.size())
+	var bad_det: Array = []
+	var bad_float: Array = []
+	var bad_ids: Array = []
+	var bad_missing: Array = []
+	var empty: Array = []
+	var sil := {}
+	var glow_of := {}
+	var t0 := Time.get_ticks_msec()
+	var names: Array = fs.variants.keys()
+	names.sort()
+	for v: String in names:
+		var a := fs.build_variant(v, true)
+		var b := fs.build_variant(v)
+		var ha := arrays_hash(a["arrays"])
+		if ha != arrays_hash(b["arrays"]) or (a.has("far") and arrays_hash(a["far"]) != arrays_hash(b["far"])):
+			bad_det.append(v)
+		if a.has("glow"):
+			glow_of[v] = ((a["glow"] as Array)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+		var fl := FloraSet.floating(a["data"], a["size"], a["entries"], int(a["down"]))
+		var inf: Dictionary = a["info"]
+		if fl != Vector2i.ZERO:
+			bad_float.append("%s %s" % [v, fl])
+		if int(inf["ids"]) > 255:
+			bad_ids.append(v)
+		if not (inf["missing"] as Array).is_empty():
+			bad_missing.append("%s %s" % [v, inf["missing"]])
+		if (a["arrays"] as Array).is_empty():
+			empty.append(v)
+		if fs.is_tree(v):
+			sil[v] = silhouette(a["data"], a["size"])
+		print("     %-16s %-10s %6d tris  far %5d  ids %3d  grown-loose vox %5d cells %3d  %6.0f ms" % [v, String(fs.variants[v]["form"]), int(inf["tris"]),
+			0 if not a.has("far") or (a["far"] as Array).is_empty() else ((a["far"] as Array)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3,
+			int(inf["ids"]), int(inf["floating_vox"]), int(inf["floating_cells"]), float(inf["ms"])])
+	_ok(bad_det.is_empty(), "B every variant builds twice the same (%d variants, %d ms): %s" % [names.size(), Time.get_ticks_msec() - t0, bad_det])
+	_ok(bad_float.is_empty(), "B no floating voxel (1/16 m) and no floating mesh cell in any variant: %s" % [bad_float])
+	_ok(bad_ids.is_empty() and bad_missing.is_empty(), "B every variant's palette is under 255 ids and every group it names exists: %s %s" % [bad_ids, bad_missing])
+	_ok(empty.is_empty(), "B no variant is empty: %s" % [empty])
+	# Glow (embers, charm beads): every variant that names a glowing group gets a glow surface of its own.
+	var want_glow: Array = []
+	var pal_g: Dictionary = fs.data.get("palette", {})
+	for v2: String in names:
+		for role: String in (fs.variants[v2].get("groups", {}) as Dictionary):
+			var gname := String(fs.variants[v2]["groups"][role])
+			if pal_g.has(gname) and bool((pal_g[gname] as Dictionary).get("glow", false)) and not want_glow.has(v2):
+				want_glow.append(v2)
+	var no_glow: Array = []
+	for v3: String in want_glow:
+		if not glow_of.has(v3):
+			no_glow.append(v3)
+	_ok(not want_glow.is_empty() and no_glow.is_empty(), "B the variants with glowing groups (%s) carry a glow surface (%s): missing %s" % [str(want_glow), str(glow_of), str(no_glow)])
+	var bad_sway: Array = []
+	var pal: Dictionary = fs.data.get("palette", {})
+	for gname: String in pal:
+		var e: Dictionary = pal[gname]
+		var sw := float(e.get("sway", 0.0))
+		if not ALLOWED_SWAY.has(sw) or ((String(e.get("surface", "")) == "HANG") != (sw == 0.95)):
+			bad_sway.append(gname)
+		if (e["hex"] as Array).size() < 2 or (e["hex"] as Array).size() > 6:
+			bad_sway.append(gname + " shades")
+	_ok(bad_sway.is_empty(), "B the %d palette groups keep the sway semantics and 2-6 shades (BIOMES.md 5): %s" % [pal.size(), bad_sway])
+	# Every tree's side silhouette differs from every other's (overlap / union under 0.85).
+	var worst := 0.0
+	var worst_pair := ""
+	var tk: Array = sil.keys()
+	for i in tk.size():
+		for j in range(i + 1, tk.size()):
+			var a2: Dictionary = sil[tk[i]]
+			var b2: Dictionary = sil[tk[j]]
+			var inter := 0
+			for k: Vector2i in a2:
+				if b2.has(k):
+					inter += 1
+			var iou := float(inter) / float(a2.size() + b2.size() - inter)
+			if iou > worst:
+				worst = iou
+				worst_pair = "%s/%s" % [tk[i], tk[j]]
+	_ok(worst < 0.85, "B every tree's side silhouette differs from every other's (closest pair %s, overlap %.2f)" % [worst_pair, worst])
+
+
+# ---------------------------------------------------------------- C sets
+func _sets() -> void:
+	var fs := FloraSet.new()
+	var biomes: Dictionary = fs.data.get("biomes", {})
+	var sets := {}
+	var unknown: Array = []
+	for id: String in biomes:
+		var e: Dictionary = biomes[id]
+		var all: Array = []
+		for key in ["trees", "under", "rocks"]:
+			for v: String in (e.get(key, {}) as Dictionary):
+				all.append(v)
+		for key2 in ["trees", "under", "rocks", "waterside"]:
+			for v2: String in (e.get(key2, {}) as Dictionary):
+				if not fs.has_variant(v2) and not (v2 in VoxelOverworld.Bank.SOLID):
+					unknown.append("%s:%s" % [id, v2])
+		all.sort()
+		sets[id] = all
+	_ok(unknown.is_empty(), "C every variant a biome names exists: %s" % [unknown])
+	var same: Array = []
+	var ids: Array = sets.keys()
+	ids.sort()
+	for i in ids.size():
+		for j in range(i + 1, ids.size()):
+			if sets[ids[i]] == sets[ids[j]]:
+				same.append("%s=%s" % [ids[i], ids[j]])
+	_ok(same.is_empty() and ids.size() >= 15, "C each of the %d biomes' flora sets differs from every other's: %s" % [ids.size(), same])
+	var must := ["temperate_meadow", "mixed_forest", "birch_hills", "taiga", "pine_upland", "highland_moor", "fen", "coastal_cliffs", "alpine", "steppe", "desert_dunes", "badlands", "ashlands", "jungle", "witchwood"]
+	var lacking: Array = []
+	for m: String in must:
+		if not sets.has(m):
+			lacking.append(m)
+	_ok(lacking.is_empty(), "C the fifteen biomes of the brief all have flora: %s" % [lacking])
+
+
+# ---------------------------------------------------------------- D transitions
+func _transitions(vw: ValleyWorld) -> void:
+	var fs := FloraSet.new()
+	var want: Array = (fs.data.get("biomes", {}) as Dictionary).keys()
+	want.sort()
+	var plan := RegionDesign.make_plan(1, [], 0, {"biomes.enabled": want, "biomes.target_count": want.size(), "world.size": "large"})
+	var design := RegionDesign.new()
+	design.setup(vw.landscape, 1, plan, true)
+	var ch: RefCounted = RegionFloraT.new(design, fs.data)
+	var ch2: RefCounted = RegionFloraT.new(design, fs.data)
+	_ok(design.biome_ids.size() >= 12, "D a plan with %d of the listed biomes: %s" % [design.biome_ids.size(), str(design.biome_ids)])
+	# Determinism: two choosers over the same design draw the same flora at every point.
+	var same := true
+	var nonempty := 0
+	for k in 4000:
+		var x := -900.0 + float(k % 80) * 22.5
+		var z := -900.0 + float(k / 80) * 36.0
+		var b := design.sample_biome(x, z)
+		var r1: Array = ch.call(&"choose", x, z, k, k * 3, 77, b, 30.0, 0.5, 0.5)
+		var r2: Array = ch2.call(&"choose", x, z, k, k * 3, 77, b, 30.0, 0.5, 0.5)
+		same = same and r1 == r2
+		if not r1.is_empty() and String(r1[0]) != "":
+			nonempty += 1
+	_ok(same and nonempty > 400, "D the chooser is deterministic (4000 points, %d with flora)" % nonempty)
+	# Borders: walk along rays; where the dominant biome changes, measure across the border (along the weights'
+	# gradient) the share of points whose flora comes from biome A.
+	var found := 0
+	var narrow := 0
+	var lines := 0
+	var widths: Array = []
+	var switches_min := 1 << 30
+	for k in 48:
+		var a := k * TAU / 48.0
+		var prev := -1
+		var r := 380.0
+		while r < design.half - 80.0:
+			var p := Vector2(cos(a), sin(a)) * r
+			var w := design.biome_weights(p.x, p.y)
+			var best := _argmax(w)
+			if prev >= 0 and best != prev and w[best] > 0.45:
+				var res := _measure(design, ch, p, prev, best)
+				if res.x >= 0.0:
+					found += 1
+					widths.append(snappedf(res.x, 0.5))
+					if res.x < 20.0:
+						narrow += 1
+					switches_min = mini(switches_min, int(res.y))
+					if res.y < 4:
+						lines += 1
+				r += 120.0
+			prev = best
+			r += 6.0
+	widths.sort()
+	# The fall-off follows the plan's own blend (biomes.edge_blend_m, 48 m) widened by the wander; where the plan's
+	# blend is itself steep (an oblique or curved border) one in twenty may measure a little under 20 m with this
+	# estimator (2 m lines, 10 m smoothing): none may be under 14 m, the median must be 30 m or more.
+	var med: float = widths[widths.size() / 2] if not widths.is_empty() else 0.0
+	_ok(found >= 10 and narrow * 20 <= found and widths[0] >= 14.0 and med >= 30.0, "D across %d biome borders the share of biome A's flora falls from 80%% to 20%% over 20 m or more at %d, over 14 m at all, median %.0f m (widths %s)" % [found, found - narrow, med, str(widths)])
+	_ok(found >= 10 and lines == 0, "D every border interfingers: along the border's middle the draws switch biome at least 4 times in 160 m (fewest %d)" % switches_min)
+	_pages(vw, design)
+
+
+static func _argmax(w: PackedFloat32Array) -> int:
+	var best := 0
+	for i in w.size():
+		if w[i] > w[best]:
+			best = i
+	return best
+
+
+## (width of the 80 % -> 20 % fall of biome A's share across the border, switches along the border's middle), or
+## (-1, 0) when the border is not a clean two-biome one.
+func _measure(design: RegionDesign, ch: RefCounted, p: Vector2, a: int, b: int) -> Vector2:
+	# The direction from A to B: the gradient of (wB - wA).
+	var e := 4.0
+	var f := func(q: Vector2) -> float:
+		var w := design.biome_weights(q.x, q.y)
+		return w[b] - w[a]
+	var gx: float = f.call(p + Vector2(e, 0)) - f.call(p - Vector2(e, 0))
+	var gz: float = f.call(p + Vector2(0, e)) - f.call(p - Vector2(0, e))
+	var g := Vector2(gx, gz)
+	if g.length() < 1e-4:
+		return Vector2(-1, 0)
+	var n := g.normalized()
+	var t := Vector2(-n.y, n.x)
+	# Centre: where wB - wA crosses 0 along n.
+	var c := p
+	for _i in 30:
+		var v: float = f.call(c)
+		c -= n * clampf(v * 20.0, -4.0, 4.0)
+	# Share of A's flora on lines parallel to the border, 2 m apart, 81 points each over 160 m.
+	var share := {}
+	for s in range(-60, 61, 2):
+		var na := 0
+		var nb := 0
+		for k in 81:
+			var q := c + n * float(s) + t * (float(k) * 2.0 - 80.0)
+			var bi := int(ch.call(&"biome_at", q.x, q.y))
+			if bi == a:
+				na += 1
+			elif bi == b:
+				nb += 1
+		if na + nb < 66:
+			return Vector2(-1, 0)
+		share[s] = float(na) / float(na + nb)
+	if float(share[-60]) < 0.8 or float(share[60]) > 0.2:
+		return Vector2(-1, 0)
+	# The mixed band: from the first line (coming from A) whose share, smoothed over three lines, is under 80 %, to the
+	# last one (going on to B) still over 20 %.
+	var sm := {}
+	for s1 in range(-60, 61, 2):
+		var acc := 0.0
+		var nn := 0
+		for d in [-4, -2, 0, 2, 4]:
+			if share.has(s1 + d):
+				acc += float(share[s1 + d])
+				nn += 1
+		sm[s1] = acc / nn
+	var first_lo := -60
+	var last_hi := -60
+	for s2 in range(-60, 61, 2):
+		if float(sm[s2]) < 0.8:
+			last_hi = s2
+			break
+	for s3 in range(60, -61, -2):
+		if float(sm[s3]) > 0.2:
+			first_lo = s3
+			break
+	var mid := 0
+	for s5 in range(-60, 61, 2):
+		if absf(float(sm[s5]) - 0.5) < absf(float(sm[mid]) - 0.5):
+			mid = s5
+	var sw := 0
+	var prev := -1
+	for k2 in 161:
+		var q2 := c + n * float(mid) + t * (float(k2) - 80.0)
+		var bi2 := int(ch.call(&"biome_at", q2.x, q2.y))
+		if prev >= 0 and bi2 != prev:
+			sw += 1
+		prev = bi2
+	if first_lo - last_hi + 2 < 20:
+		var prof := []
+		for s4 in range(-60, 61, 6):
+			var wa := 0.0
+			var pk := 0.0
+			for k in 61:
+				var q := c + n * float(s4) + t * (float(k) * 2.0 - 60.0)
+				var w := design.biome_weights(q.x, q.y)
+				wa += w[a] / maxf(w[a] + w[b], 0.001)
+				pk += 1.0 if design.biome_pick(q.x, q.y, 17) == a else 0.0
+			prof.append("%.2f/%.2f/%.2f" % [float(share[s4]), wa / 61.0, pk / 61.0])
+		print("     narrow border at %s n %s (%s|%s): %s sw %d" % [c, n, design.biome_ids[a], design.biome_ids[b], str(prof), sw])
+	return Vector2(float(first_lo - last_hi + 2), sw)
+
+
+# ---------------------------------------------------------------- D2/E a real page
+## A page that holds several biomes, scattered block by block with the very call the pager makes, twice; its blocks'
+## tree species (one near MultiMesh, one far MultiMesh, one shadow set each) against Belorgard's rule on the same page.
+func _pages(vw: ValleyWorld, design: RegionDesign) -> void:
+	var ch: RefCounted = RegionFloraT.new(design, FloraSet.new().data)
+	var best := Vector2i.ZERO
+	var best_n := 0
+	for p: Vector2i in design.open_pages():
+		var r := RegionGrid.page_rect(p)
+		if r.end.x > design.half or r.end.y > design.half or r.position.x < -design.half or r.position.y < -design.half:
+			continue
+		var seen := {}
+		for k in 64:
+			seen[int(ch.call(&"biome_at", r.position.x + 32.0 + (k % 8) * 64.0, r.position.y + 32.0 + (k / 8) * 64.0))] = true
+		if seen.size() > best_n:
+			best_n = seen.size()
+			best = p
+	var t0 := Time.get_ticks_msec()
+	var f := RegionPageField.new()
+	f.setup_page(design, best, 1, true)
+	f.build_page()
+	var page_ms := Time.get_ticks_msec() - t0
+	t0 = Time.get_ticks_msec()
+	var runs: Array = []
+	for mode in 3:                               # 0, 1: biome flora twice; 2: Belorgard's rule
+		var per_block: Array = []
+		var all := {}
+		for bz in RegionGrid.BLOCKS:
+			for bx in RegionGrid.BLOCKS:
+				var br := RegionGrid.block_rect(best, Vector2i(bx, bz))
+				var gen := VoxelOverworld.new()
+				gen.setup_page(design, f, vw.overworld, 1 + best.x * 7919 + best.y * 104729)
+				if mode == 2:
+					gen.page_flora = null
+				var ko := RegionSites.keep_outs(design.sites, br)
+				gen.keep_rects = ko[0]
+				gen.keep_clear = ko[1]
+				var buckets := {}
+				gen.scatter_flora(buckets, br)
+				gen.free()
+				var species := {}
+				var unders := {}
+				for key: String in buckets:
+					var v := key.get_slice("|", 2)
+					all[v] = int(all.get(v, 0)) + (buckets[key] as Array).size()
+					if vw.overworld.bank.is_tree(v):
+						# Near and middle trees are one MultiMesh a species for the whole world (FloraField): what a block
+						# adds to a view is its far meshes, which look-alikes share.
+						species[vw.overworld.bank.far_key(v)] = true
+					else:
+						unders[v] = true
+				per_block.append([species.size(), unders.size(), buckets])
+		runs.append([per_block, all])
+		if mode == 0:
+			print("     page %s (%d biomes by the flora draw), field %d ms, first scatter with the variants built %d ms" % [best, best_n, page_ms, Time.get_ticks_msec() - t0])
+	var same := true
+	for k in (runs[0][0] as Array).size():
+		var a0: Dictionary = runs[0][0][k][2]
+		var a1: Dictionary = runs[1][0][k][2]
+		same = same and a0.keys() == a1.keys()
+		for key2: String in a0:
+			same = same and a1.has(key2) and str(a0[key2]) == str(a1[key2])
+	_ok(same, "D the same page scattered twice gives the same flora, block for block")
+	var new_max := 0
+	var old_max := 0
+	var new_sum := 0
+	var old_sum := 0
+	for k in (runs[0][0] as Array).size():
+		new_max = maxi(new_max, int(runs[0][0][k][0]))
+		old_max = maxi(old_max, int(runs[2][0][k][0]))
+		new_sum += int(runs[0][0][k][0])
+		old_sum += int(runs[2][0][k][0])
+	var nb := (runs[0][0] as Array).size()
+	print("     page flora: %s" % str(runs[0][1]))
+	print("     Belorgard's rule on it: %s" % str(runs[2][1]))
+	print("     E kinds of far tree in one block: biome flora at most %d, mean %.1f; Belorgard's rule at most %d, mean %.1f" % [new_max, float(new_sum) / nb, old_max, float(old_sum) / nb])
+	# Each kind of far tree is one MultiMesh for the whole world (FloraField), so what a view can draw is the count of kinds, not
+	# blocks times kinds: this bounds it whatever the plan puts side by side.
+	var far_all := {}
+	var fd: Dictionary = vw.overworld.bank.region.get(&"data")
+	for bid: String in (fd["biomes"] as Dictionary):
+		for role: String in ["trees", "waterside"]:
+			for v2: String in (((fd["biomes"] as Dictionary)[bid] as Dictionary).get(role, {}) as Dictionary):
+				for v3: String in [v2] + ((fd.get("ages", {}) as Dictionary).get(v2, []) as Array):
+					if v3 != "":
+						far_all[vw.overworld.bank.far_shape_of(vw.overworld.bank.far_key(v3))[0]] = true
+	_ok(far_all.size() <= 30, "E outlines of far tree over all %d biomes: %d, a draw call each for the whole country (at most 30)" % [(fd["biomes"] as Dictionary).size(), far_all.size()])

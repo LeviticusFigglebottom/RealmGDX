@@ -1,0 +1,26 @@
+{
+  "format": "realm-input-preset/1",
+  "id": "left_hand_arrows",
+  "label": "Left Hand: Arrow Keys",
+  "doc": "For the mouse in the left hand: walk with the arrow keys and reach the keys around them with the right hand. Look keys move to the number pad.",
+  "keys": {
+    "move_forward": ["KEY_UP"],
+    "move_back": ["KEY_DOWN"],
+    "move_left": ["KEY_LEFT"],
+    "move_right": ["KEY_RIGHT"],
+    "crouch": ["KEY_CTRL"],
+    "sit": ["KEY_END"],
+    "toggle_view": ["KEY_HOME"],
+    "look_up": ["KEY_KP_8"],
+    "look_down": ["KEY_KP_2"],
+    "look_left": ["KEY_KP_4"],
+    "look_right": ["KEY_KP_6"],
+    "interact": ["KEY_ENTER"],
+    "shove": ["KEY_DELETE"],
+    "swap_weapon": ["KEY_INSERT"],
+    "stance_cycle": ["KEY_PAGEUP"],
+    "toggle_style": ["KEY_PAGEDOWN"],
+    "cast_bolt": ["KEY_SLASH"],
+    "spell_radial": ["KEY_BACKSPACE"]
+  }
+}

@@ -18,7 +18,7 @@
  },
  "person_roles": {"guard": "role.guard", "baker": "role.artisan", "blacksmith": "role.artisan", "merchant": "role.merchant", "tavernkeep": "role.merchant", "priest": "role.priest", "noble": "role.noble", "farmer": "role.farmer"},
  "ui": {
-  "prompt": "[E] Speak with {elder}",
+  "prompt": "[@interact] Speak with {elder}",
   "leave": "Go on your way",
   "back": "Ask something else",
   "fact_office": "Office",

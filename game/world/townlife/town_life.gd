@@ -324,14 +324,15 @@ func _present_main(lv: Node, extra: String) -> Dictionary:
 		if not (TownCatalog.kind(String(b["kind"])).get("buys", []) as Array).is_empty():
 			choices.append({"id": "sell", "text": TownCatalog.word("sell"), "enabled": true, "hint": TownCatalog.word("sell_hint")})
 	if not banned(st):
-		var ctx := {"open": open, "friend": int(st.get("friend", 0)), "rank": rank_of(lv), "day": today(lv), "done": st.get("done", {}), "money": money, "crises": crises}
+		var ctx := {"open": open, "friend": int(st.get("friend", 0)), "rank": rank_of(lv), "day": today(lv), "done": st.get("done", {}), "money": money, "crises": crises, "no_bed": no_bed(lv)}
 		for e: Dictionary in TownModel.acts_for(b, ctx):
 			var a: Dictionary = e["act"]
 			var cost := int(a.get("cost", 0))
 			var label := String(a.get("label", ""))
 			if cost > 0:
 				label += " (%d %s)" % [cost, String(TownCatalog.top().get("money_word", ""))]
-			choices.append({"id": "act:" + String(a["id"]), "text": label, "enabled": bool(e["enabled"]), "hint": String(a.get("hint", ""))})
+			choices.append({"id": "act:" + String(a["id"]), "text": label, "enabled": bool(e["enabled"]),
+				"hint": String(ctx["no_bed"]) if String(e["why"]) == "bed" else String(a.get("hint", ""))})
 	if int(st.get("debt", 0)) > 0 and not banned(st):
 		var dv := v.duplicate()
 		dv["debt"] = int(st["debt"])
@@ -367,13 +368,15 @@ func _present_buy(lv: Node, extra: String) -> Dictionary:
 	var crises := crises_at(lv, String(b["sid"]))
 	var buffs := TownLifeLog.of(s).buffs_at(slot, now_min(lv))
 	var money := money_of(s, slot)
+	var bed := no_bed(lv)
 	var choices: Array = []
 	for r: Dictionary in TownModel.rows_of(b, crises):
 		var left := int((st["stock"] as Dictionary).get(String(r["id"]), 0))
 		var price := TownModel.price_of(b, r, crises, int(st.get("friend", 0)), buffs)
 		var v := {"item": String(r["words"]), "price": price, "money": String(TownCatalog.top().get("money_word", "")), "left": left}
-		choices.append({"id": "buy:" + String(r["id"]), "text": TownModel.fill(TownCatalog.word("buy_row"), v), "enabled": left > 0 and money >= price,
-			"hint": TownModel.fill(TownCatalog.word("buy_row_hint"), v)})
+		var shut := bed if TownModel.sleeps(r.get("use", {})) else ""
+		choices.append({"id": "buy:" + String(r["id"]), "text": TownModel.fill(TownCatalog.word("buy_row"), v), "enabled": left > 0 and money >= price and shut == "",
+			"hint": shut if shut != "" else TownModel.fill(TownCatalog.word("buy_row_hint"), v)})
 	choices.append({"id": "back", "text": TownCatalog.word("back"), "enabled": true, "hint": ""})
 	_page = "buy"
 	var v2 := vars_of(lv, b)
@@ -487,6 +490,8 @@ func buy(lv: Node, b: Dictionary, row_id: String) -> Dictionary:
 	var price := TownModel.price_of(b, r, crises, int(st.get("friend", 0)), TownLifeLog.of(s).buffs_at(slot, now_min(lv)))
 	if money_of(s, slot) < price:
 		return {"ok": false, "text": TownModel.fill(TownCatalog.word("short"), {"price": price, "money": mw})}
+	if TownModel.sleeps(r.get("use", {})) and no_bed(lv) != "":      # asked before the money is taken
+		return {"ok": false, "text": no_bed(lv)}
 	pay(lv, -price)
 	(st["stock"] as Dictionary)[row_id] = left - 1
 	st["till"] = int(st.get("till", 0)) + price
@@ -559,7 +564,7 @@ func do_act(lv: Node, b: Dictionary, aid: String) -> Dictionary:
 	if e.is_empty() or banned(st):
 		return {"ok": false, "text": ""}
 	var open := is_open_now(lv, b)
-	var ctx := {"open": open, "friend": int(st.get("friend", 0)), "rank": rank_of(lv), "day": today(lv), "done": st.get("done", {}), "money": money_of(s, slot), "crises": crises_at(lv, String(b["sid"]))}
+	var ctx := {"open": open, "friend": int(st.get("friend", 0)), "rank": rank_of(lv), "day": today(lv), "done": st.get("done", {}), "money": money_of(s, slot), "crises": crises_at(lv, String(b["sid"])), "no_bed": no_bed(lv)}
 	var listed := TownModel.acts_for(b, ctx)
 	var ok := false
 	for x: Dictionary in listed:
@@ -677,6 +682,16 @@ func apply_effects(lv: Node, b: Dictionary, st: Dictionary, effs: Array) -> Arra
 				pass
 		done.append({"key": k, "value": v, "ok": ok})
 	return done
+
+
+## Why no bed is to be had now, in words ("" when one is): the Flagon's own two rules hold at every bed in town. A night is
+## taken from dusk (ValleyOrientation.may_sleep: a bed let at 15:00 woke the player at 23:00), and nobody lodges whom the
+## watch holds a warrant for (ValleyLaw.refuses_rest).
+func no_bed(lv: Node) -> String:
+	if not ValleyOrientation.may_sleep(lv):
+		return TownModel.fill(TownCatalog.word("bed_by_day"), {"from": "%02d:00" % ValleyOrientation.SLEEP_FROM_HOUR})
+	var law := ValleyLaw.of(lv.get(&"session")) if lv.get(&"session") != null else null
+	return TownCatalog.word("bed_wanted") if law != null and law.refuses_rest(_slot(lv)) else ""
 
 
 ## The one way to sleep (docs/cloud/z/OWNERS.md): the surfaces' rest, then the living clock to first light

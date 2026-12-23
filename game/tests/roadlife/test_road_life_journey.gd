@@ -88,7 +88,7 @@ func _run() -> void:
 	if not p.is_empty():
 		want = RoadLife.fill(String(RoadLifeMix.doc()["talk"]["prompt" if String(p["state"]) == "moving" or String(p["state"]) == "halt" else ("prompt_camp" if String(p["state"]) == "camp" else "prompt_shelter")]), rl.vars_of(p))
 	var pr := LJ.prompt(v)
-	_gate("RJ6", not p.is_empty() and pr.begins_with("[E] Talk to ") and pr.contains(String((p["names"] as Array)[0])) and (pr.contains(String(p["to"])) or String(p["state"]) == "shelter"),
+	_gate("RJ6", not p.is_empty() and pr.begins_with("[@interact] Talk to ") and pr.contains(String((p["names"] as Array)[0])) and (pr.contains(String(p["to"])) or String(p["state"]) == "shelter"),
 		"facing a %s, the HUD says so" % String(p.get("kind", "")), pr)
 	if p.is_empty():
 		await _end(j)
@@ -173,6 +173,8 @@ func _run() -> void:
 	if not vic.is_empty():
 		await LJ.press(self, v, &"interact")
 		var purse3 := RoadLife.money_of(s, slot)
+		# The parties are worked out anew between the card and the threat, as happens now and then: they flee all the same.
+		rl._near = rl.parties_near(v, v.player_actor.global_position, 200.0)
 		LJ.press_card(v, "threaten")
 		for _i in 3:
 			await process_frame
@@ -280,7 +282,7 @@ func _approach(v: LivingValley, rl: RoadLife, want: Callable, tries := 14) -> Di
 			LJ.face(v, rl._body_pos(now))
 			await process_frame
 			var pick := v.interact_target() if v.has_method(&"interact_target") else {}
-			if LJ.prompt(v).begins_with("[E] Talk to ") and (pick.is_empty() or String(pick.get("id", "")) == RoadLife.ID_PREFIX + String(now["sid"])):
+			if LJ.prompt(v).begins_with("[@interact] Talk to ") and (pick.is_empty() or String(pick.get("id", "")) == RoadLife.ID_PREFIX + String(now["sid"])):
 				return now
 	return {}
 

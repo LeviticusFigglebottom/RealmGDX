@@ -490,7 +490,7 @@ func interact_prompt(lv: Node, t: Dictionary) -> String:
 	if later:
 		v["who"] = String(v.get(String(node.get("who", "")), ""))
 		return WildPlaces.fill(OnwardThreads.word("later_prompt"), v)
-	return "[E] " + WildPlaces.fill(String(OnwardThreads.at_hour(node, night(lv)).get("prompt", "")), v)
+	return "[@interact] " + WildPlaces.fill(String(OnwardThreads.at_hour(node, night(lv)).get("prompt", "")), v)
 
 
 func use_interact_target(lv: Node, t: Dictionary) -> bool:

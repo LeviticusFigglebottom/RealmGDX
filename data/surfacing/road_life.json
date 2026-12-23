@@ -729,6 +729,7 @@
     "inner_words": "the market cross",
     "gate_words": "the pass",
     "junction_words": "the crossroads",
+    "region_road_words": "the road to {to}",
     "fallback_settlement_words": "the next valley",
     "region_classes": {
       "1": "arterial",
@@ -770,9 +771,9 @@
     "danger_level": 1.0,
     "remember_cap": 64,
     "danger_cap": 24,
-    "prompt": "[E] Talk to {name}, {kind} bound for {to}",
-    "prompt_camp": "[E] Talk to {name}, {kind} camped on the way to {to}",
-    "prompt_shelter": "[E] Talk to {name}, {kind} sheltering from the rain",
+    "prompt": "[@interact] Talk to {name}, {kind} bound for {to}",
+    "prompt_camp": "[@interact] Talk to {name}, {kind} camped on the way to {to}",
+    "prompt_shelter": "[@interact] Talk to {name}, {kind} sheltering from the rain",
     "title": "{name}",
     "subtitle": "{kind_cap}, from {from} to {to}",
     "body_first": "{name} stops and looks you over. \"{greet}\"",
@@ -857,6 +858,12 @@
     "trade_none": "\"Sold out, I'm afraid. Next time.\"",
     "trade_poor": "\"You'll need more than that.\"",
     "toast_fled": "Travellers flee down {road}: {what}.",
+    "danger_words": {
+      "highwaymen": "toll-takers with drawn blades",
+      "deserters": "deserters on the road",
+      "beast_on_kill": "a beast at its kill",
+      "ghost": "something pale at the crossroads"
+    },
     "distance_words": {
       "near": "a short walk",
       "far": "{km} km"

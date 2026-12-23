@@ -94,6 +94,12 @@ const PERK_COMBAT_MODS: Dictionary = {
 var skill_rate: float = 1.0
 var perk_pace: float = 1.0
 var notice_feed: NoticeFeed = null
+## Cloud SK: when set, Callable(player_slot: int, perk_id: String) -> bool. A perk of this model counts only when the
+## gate allows it: the skill tree (SkillBook) owns which perks a person chose; this model keeps the felt numbers.
+var perk_gate: Callable = Callable()
+
+## Cloud SK: every successful use, after it is recorded (the skill tree learns from the same hits).
+signal use_recorded(player_slot: int, family: String, result: Dictionary)
 
 var families_data: Dictionary = {}       # family_id -> Dictionary from families.json
 var weapons_by_id: Dictionary = {}       # weapon_id -> Dictionary from weapons.json (+ skill_family)
@@ -104,6 +110,16 @@ var _data_loaded: bool = false
 
 ## Strictly per-slot skill state: int player_slot (0..254) -> Dictionary
 var _slots: Dictionary = {}
+
+## Play review 24 (lane N fights): one fight is not three levels. A live blow's XP falls with each blow already
+## landed on the same foe (1 / (1 + LIVE_TARGET_DIM * n), opts.target_id), and a family's live XP in one game day
+## (opts.day) is full up to LIVE_DAY_FULL_STEPS of its current level's step, at LIVE_DAY_TAIL beyond, and stops at
+## LIVE_DAY_MAX_STEPS. Callers that pass neither key (tools, unit tests) are not bounded. Not saved: a day's tally.
+const LIVE_TARGET_DIM := 1.0
+const LIVE_DAY_FULL_STEPS := 1.0
+const LIVE_DAY_TAIL := 0.25
+const LIVE_DAY_MAX_STEPS := 2.0
+var _live_bound: Dictionary = {}         # slot -> {family -> {"day": int, "xp": int, "targets": {id: blows}}}
 
 
 func _init() -> void:
@@ -493,6 +509,11 @@ func record_combat_use(player_slot: int, weapon_or_family: String, action: Strin
 	else:
 		var risk_m := float(TARGET_RISK_MULT[target_kind])
 		xp_gain = maxi(1, int(round(base_xp_f * risk_m * threat_mult * skill_rate)))
+		var bounded := _bound_live_gain(player_slot, fam, prev_level, xp_gain, opts)
+		if bounded < xp_gain:
+			anti_cheese_capped = true
+			cap_reason = "live_diminished"
+		xp_gain = bounded
 		if is_sparring:
 			var max_spar_xp := maxi(0, total_xp_for_level(SPARRING_MAX_LEVEL) - prev_xp)
 			if xp_gain > max_spar_xp:
@@ -524,7 +545,11 @@ func record_combat_use(player_slot: int, weapon_or_family: String, action: Strin
 	fstate["xp_to_next"] = xp_for_level_step(lvl)
 	fstate["rank_tier"] = rank_tier_for_level(lvl)
 
-	var newly_unlocked := _sync_family_perks(fstate, fam)
+	var synced := _sync_family_perks(fstate, fam)
+	# With a tree gate the tree tells of a perk when it is chosen; this model's own level unlocks nothing to tell.
+	var newly_unlocked: Array[String] = []
+	if not perk_gate.is_valid():
+		newly_unlocked = synced
 	var new_perks_only: Array[String] = []
 	for pid: String in newly_unlocked:
 		if not prev_perks.has(pid):
@@ -539,7 +564,7 @@ func record_combat_use(player_slot: int, weapon_or_family: String, action: Strin
 					"text": "Learned technique: %s (%s lvl %d)." % [pdisp, fam, lvl],
 				})
 
-	return {
+	var result := {
 		"ok": true,
 		"player_slot": player_slot,
 		"weapon_or_family": weapon_or_family,
@@ -552,10 +577,66 @@ func record_combat_use(player_slot: int, weapon_or_family: String, action: Strin
 		"level": lvl,
 		"rank_tier": String(fstate["rank_tier"]),
 		"newly_unlocked_perks": new_perks_only,
-		"unlocked_perks": (fstate["unlocked_perks"] as Array).duplicate(),
+		"unlocked_perks": _active_perks(player_slot, fam, fstate),
 		"anti_cheese_capped": anti_cheese_capped,
 		"cap_reason": cap_reason,
 	}
+	use_recorded.emit(player_slot, fam, result)
+	return result
+
+
+## Cloud SK: the perks in force. With a gate, the family's perks the tree chose (at the tree's level, whatever this
+## model's own level); without one, the ones this model's level unlocked.
+func _active_perks(player_slot: int, fam: String, fstate: Dictionary) -> Array[String]:
+	if not perk_gate.is_valid():
+		return _gated(player_slot, fstate["unlocked_perks"])
+	var all: Array = []
+	for pd_v: Variant in perks_by_family.get(fam, []):
+		all.append(String((pd_v as Dictionary)["id"]))
+	return _gated(player_slot, all)
+
+
+## Cloud SK: `ids` as the perk gate allows them (all of them with no gate).
+func _gated(player_slot: int, ids: Array) -> Array[String]:
+	var out: Array[String] = []
+	for pid_v: Variant in ids:
+		if not perk_gate.is_valid() or bool(perk_gate.call(player_slot, String(pid_v))):
+			out.append(String(pid_v))
+	return out
+
+
+## Play review 24: the live gain after the per-foe and per-day bounds (see LIVE_TARGET_DIM). May be 0 at the day's cap.
+func _bound_live_gain(player_slot: int, fam: String, level: int, raw: int, opts: Dictionary) -> int:
+	var has_t := opts.get("target_id") is String and String(opts["target_id"]) != ""
+	var has_d := opts.has("day") and _is_valid_int(opts["day"])
+	if not has_t and not has_d:
+		return raw
+	var per_slot: Dictionary = _live_bound.get(player_slot, {})
+	_live_bound[player_slot] = per_slot
+	var b: Dictionary = per_slot.get(fam, {"day": -1, "xp": 0, "targets": {}})
+	per_slot[fam] = b
+	var day := int(opts["day"]) if has_d else int(b["day"])
+	if day != int(b["day"]):
+		b["day"] = day
+		b["xp"] = 0
+		b["targets"] = {}
+	var f := float(raw)
+	if has_t:
+		var tid := String(opts["target_id"])
+		var n := int((b["targets"] as Dictionary).get(tid, 0))
+		(b["targets"] as Dictionary)[tid] = n + 1
+		f /= 1.0 + LIVE_TARGET_DIM * float(n)
+	if has_d:
+		var step := float(maxi(1, xp_for_level_step(level)))
+		var full := step * LIVE_DAY_FULL_STEPS
+		var cap := step * LIVE_DAY_MAX_STEPS
+		var had := float(b["xp"])
+		var at_full := clampf(full - had, 0.0, f)
+		var rest := (f - at_full) * LIVE_DAY_TAIL
+		f = minf(at_full + rest, maxf(0.0, cap - had))
+	var gain := maxi(0, int(round(f)))
+	b["xp"] = int(b["xp"]) + gain
+	return gain
 
 
 ## Character creator start (b-classes): raises `weapon_or_family` to at least `level` by setting its XP to that
@@ -617,7 +698,7 @@ func has_perk(player_slot: int, perk_id: String) -> bool:
 		return false
 	var fam := String((perks_by_id[perk_id] as Dictionary)["family"])
 	var fstate: Dictionary = (_slots[player_slot]["skills"] as Dictionary)[fam]
-	return (fstate["unlocked_perks"] as Array).has(perk_id)
+	return _active_perks(player_slot, fam, fstate).has(perk_id)
 
 
 func invoke_perk_verb(player_slot: int, perk_id: String) -> Dictionary:
@@ -656,7 +737,7 @@ func get_combat_modifiers(player_slot: int, weapon_or_family: String) -> Diction
 		return {}
 	var fstate: Dictionary = (_slots[player_slot]["skills"] as Dictionary)[fam]
 	var lvl := int(fstate["level"])
-	var unlocked: Array = fstate["unlocked_perks"]
+	var unlocked: Array = _active_perks(player_slot, fam, fstate)
 
 	var wpn: Dictionary = {}
 	if weapons_by_id.has(weapon_or_family):

@@ -145,7 +145,7 @@ void apply_player_battle(World& w, const Command& c) {
 }
 
 EntityId raise_realm_army(World& w, EntityId fid, u32 troops, EventId cause) {
-    if (troops < 40) return 0;
+    if (troops < HOST_MIN_TROOPS) return 0;
     Party a;
     a.id = make_id(T_PARTY, w.parties.size() + 1);
     a.flags = PTF_ALIVE; a.created = w.tick; a.kind = PK_ARMY; a.owner = fid;
@@ -154,7 +154,7 @@ EntityId raise_realm_army(World& w, EntityId fid, u32 troops, EventId cause) {
     a.leader = commander(w, fid); a.troops = troops; a.x = cap.x; a.z = cap.z; a.home = f.capital;
     a.speed = 160; a.strength = fx_from_int(troops); a.morale = FX_ONE; a.supplies = FX_ONE; a.cause = cause;
     f.army = a.id;
-    f.treasury -= fxl_from_int(troops * 2);
+    f.treasury -= host_cost(troops);
     w.parties.push_back(a);
     w.party_added(w.parties.back());
     w.emit(EK_ARMY_RAISED, a.home, {{fid, AR_AGENT}, {a.id, AR_INSTRUMENT}}, cause, 0, fx_from_int((i32)(troops > 30000 ? 30000 : troops)), F(2, 10), troops);
@@ -207,6 +207,15 @@ void apply_league(World& w, const Command& c) {
 
 void apply_command(World& w, const Command& c, const i64* ext) {
     if (c.op == OP_LEAGUE) { apply_league(w, c); return; }
+    if (c.op == OP_DEBUG_HOST) {                                  // test setup only (Chronicle.debug_set_host_troops)
+        if (c.target && id_type(c.target) == T_PARTY && id_index(c.target) < w.parties.size()) {
+            Party& p = w.party(c.target);
+            if ((p.flags & PTF_ALIVE) && p.kind == PK_ARMY && c.a[0] >= 40 && c.a[0] <= 100000) {
+                p.troops = (u32)c.a[0]; p.strength = fx_mul(fx_from_int((i32)p.troops), p.morale); ++w.faction_gen;
+            }
+        }
+        return;
+    }
     if (c.op == OP_P_BATTLE) { apply_player_battle(w, c); return; }
     if (c.op == OP_P_TAX) { apply_player_tax(w, c); return; }
     if (c.op == OP_P_PLOT) { apply_player_plot(w, c); return; }
@@ -478,6 +487,7 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         EntityId a = c.issuer, b = c.target;
         if (!faction_alive(w, a) || !faction_alive(w, b) || !w.at_war(a, b)) return;
         w.end_war(a, b);
+        if (!w.directives.empty()) drop_war_directives(w, a, b);   // a decree war ends with its peace (cloud U)
         if (w.P.politics_living) {
             // Roads up 4 and 6 (sys_politics.cpp), the loop back: a claim is pressed by one war. At the peace each
             // side gives up its claim on the other, so a claim drives a war, not a feud without end.
@@ -500,6 +510,7 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         EntityId a = c.issuer, b = c.target;
         if (!faction_alive(w, a) || !faction_alive(w, b) || w.at_war(a, b)) return;
         if (w.realm_population(b) * 4 >= w.realm_population(a)) return;
+        if (w.is_player(w.faction(b).leader)) return;             // a player's crown is not signed away behind their back
         EventId ev = w.emit(EK_ANNEXED, w.faction(b).capital, {{a, AR_AGENT}, {b, AR_VICTIM}}, 0, 0, FX_ONE, F(9, 10),
                             (i64)w.faction(b).settlements.size());
         std::vector<EntityId> lands = w.faction(b).settlements;
@@ -767,6 +778,10 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         a.troops -= a.troops / 2000;                          // hourly attrition
         if (s.siege_progress < FX_ONE) return;
         EntityId loser = s.owner, sid = s.id, aid = a.id, owner = a.owner;
+        // A player's realm does not end while it has anything left to give (cloud U): under the walls of its capital
+        // the victor dictates a peace instead (land, coin, standing). With nothing left the town falls, and the crown.
+        if (loser && faction_alive(w, loser) && w.faction(loser).capital == sid && w.is_player(w.faction(loser).leader) &&
+            war_dictate(w, owner, loser, c.cause)) return;
         EventId ev = w.emit(EK_SETTLEMENT_CAPTURED, sid, {{owner, AR_AGENT}, {loser, AR_VICTIM}, {aid, AR_INSTRUMENT}}, c.cause, 0,
                             FX_ONE, fx_add(F(3, 10), FXR(s.tier * 15, 100)), s.tier, (i64)s.population);
         w.witness(ev);

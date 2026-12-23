@@ -1,7 +1,7 @@
 {
  "format": "realm-wild-places",
  "schema_version": 1,
- "doc": "Cloud Y parts 3/4 (docs/cloud/y/PLACES.md): a reason to go to each of the 88 point-of-interest types in data/biomes/_pois.json. `places` has one entry per POI id (test_wild_places_data checks all 88 resolve): its card template, the HUD prompt, a distinct line, who is there by state (`occupants`: state -> words; states are computed by game/world/wild/places/wild_places.gd from the hour, the Chronicle and what players did), the story source (`lore`: battle | lair | death | history | story | rumour, filled from Chronicle.get_sites / events_since), the ritual and the boon, an item id for the pack (ledger commodity), the valley fit (`valley.fit`: roadside | meadow | woodland | high | riverside | rocky; absent = does not occur in the walked valley) and the set-piece kind on claude/duet-l-all-wired (`setpiece`, by POI id) so one can be attached later. `templates` are the cards: each choice's `effect` is read by wild_places.gd (cost_cp, pay_cp, heal 0..1 of max health, boon + boon_days, item + count, lore, tend_days, lay_days, loot_days, clear_days, hurt 0..1, hours day|night|dusk|dawn, needs_state, needs_not_state, once_per_day, mark). Words in braces are filled per place. All player-facing words live here.",
+ "doc": "Cloud Y parts 3/4 (docs/cloud/y/PLACES.md): a reason to go to each of the 88 point-of-interest types in data/biomes/_pois.json. `places` has one entry per POI id (test_wild_places_data checks all 88 resolve): its card template, the HUD prompt, a distinct line, who is there by state (`occupants`: state -> words; states are computed by game/world/wild/places/wild_places.gd from the hour, the Chronicle and what players did), the story source (`lore`: battle | lair | death | history | story | rumour, filled from Chronicle.get_sites / events_since), the ritual and the boon, an item id for the pack (ledger commodity), the valley fit (`valley.fit`: roadside | meadow | woodland | high | riverside | rocky; absent = does not occur in the walked valley) and the set-piece kind on claude/duet-l-all-wired (`setpiece`, by POI id) so one can be attached later. `templates` are the cards: each choice's `effect` is read by wild_places.gd (cost_cp, pay_cp, heal 0..1 of max health, boon + boon_days, item + count, lore, tend_days, lay_days, loot_days, clear_days, hurt 0..1, hours day|night|dusk|dawn, needs_state, needs_not_state, once_per_day, mark, sky). A place may add choices of its own to its template's with `more_choices` (they stand before \"leave\"). Words in braces are filled per place. All player-facing words live here.",
  "valley": {
   "props": {
     "doc": "What stands at a place (data/ai/voxel_props.json models, drawn when visuals are on): by the place's own id, else by its template; the nests by id. scale: models drawn at more than 1/16 m a voxel. Set pieces (the setpiece field) take over when that branch lands.",
@@ -104,10 +104,10 @@
     "poi": "bandit_camp",
     "landmark": "watchtower_crag",
     "offset": [
-     14.0,
-     -22.0
+     4.5,
+     -6.0
     ],
-    "doc": "below the crag, outside the bandits' own interact reach"
+    "doc": "the camp's own fire on the crag by the ruined watchtower (valley_landscape_builder.gd: the watchtower's campfire, +4.5, -6), among the outlaws the card speaks of. Play review 10 (lane N fights): it stood at (-28, 150) against the crag wall with nobody there"
    }
   ],
   "chronicle_kinds": [
@@ -715,7 +715,7 @@
       "item": "{item}",
       "count": 1
      },
-     "result": "You pay and stow {item_name}."
+     "result": "You pay and stow {item_the}."
     },
     {
      "id": "news",
@@ -1074,7 +1074,7 @@
   "windmill": {"template": "work", "title": "the windmill", "prompt": "Call at the windmill", "line": "A post-mill on a rise, sails turning with the wind. The miller is dusted white and short of hands at harvest.", "item": "flour", "pay": 6, "occupants": {"day": "the miller, cursing the wind", "default": "nobody; the sails are tied"}, "valley": {"fit": "meadow", "weight": 2.0}, "setpiece": "outlying_farm"},
   "standing_stones": {"template": "wonder", "title": "the standing stones", "prompt": "Walk among the standing stones", "line": "Weathered stones in a ring older than any name the valley keeps. At dusk the shadows all point to the same stone.", "ritual": "Touch the tallest stone as the sun goes down", "boon": "stone_calm", "hours": "dusk", "occupants": {"default": "nobody, though the grass inside is flattened"}, "valley": {"fit": "high", "weight": 1.5}, "setpiece": "standing_stones"},
   "fairy_ring": {"template": "wonder", "title": "the fairy ring", "prompt": "Step to the edge of the fairy ring", "line": "A perfect ring of pale caps in the grass. Nothing grows inside it, and the birds do not land there.", "ritual": "Leave a crust of bread inside the ring and walk away without looking back", "boon": "fey_luck", "hours": "night", "occupants": {"night": "small lights that move when you do not look", "default": "nobody"}, "valley": {"fit": "woodland", "weight": 1.2}},
-  "wayshrine": {"template": "shrine", "title": "the wayside shrine", "prompt": "Kneel at the wayside shrine", "line": "A little roofed shrine with a lamp that someone keeps lit. Travellers leave a copper and a prayer for the road.", "ritual": "Leave an offering and trim the lamp", "boon": "wayfarers_grace", "occupants": {"tended": "a pilgrim kneeling, lips moving", "neglected": "nobody; the lamp has gone out", "default": "nobody"}, "valley": {"fit": "roadside", "weight": 3.0}, "setpiece": "roadside_shrine"},
+  "wayshrine": {"template": "shrine", "title": "the wayside shrine", "prompt": "Kneel at the wayside shrine", "line": "A little roofed shrine with a lamp that someone keeps lit. Travellers leave a copper and a prayer for the road.", "ritual": "Leave an offering and trim the lamp", "boon": "wayfarers_grace", "more": [{"id": "stars", "text": "Read the sky above the shrine", "hint": "Free, once a night. What the moon is doing, and one star shape you did not know.", "effect": {"sky": true, "hours": "night", "once_per_day": true}, "refused_hours": "The sky is too bright to read. Come back after dark.", "result": "{sky_text}"}], "occupants": {"tended": "a pilgrim kneeling, lips moving", "neglected": "nobody; the lamp has gone out", "default": "nobody"}, "valley": {"fit": "roadside", "weight": 3.0}, "setpiece": "roadside_shrine"},
   "hermit_cottage": {"template": "dweller", "title": "the hermit's cottage", "prompt": "Knock at the hermit's door", "line": "A one-room cottage far from the road, with a goat and a garden. Its owner left people long ago and remembers why.", "boon": "hermit_advice", "occupants": {"day": "the hermit, splitting kindling", "night": "the hermit, by a small fire", "default": "the hermit"}, "valley": {"fit": "woodland", "weight": 1.0}, "setpiece": "hermit_hut"},
   "giant_tree": {"template": "wonder", "title": "the elder tree", "prompt": "Rest under the giant tree", "line": "An oak three times the height of its neighbours. Its roots hold old offerings: a horseshoe, a child's carved bird.", "ritual": "Press your palm to the bark and listen", "boon": "deep_roots", "occupants": {"default": "an owl in the crown, watching"}, "valley": {"fit": "woodland", "weight": 1.0}},
   "wishing_well": {"template": "wonder", "title": "the wishing well", "prompt": "Look down the wishing well", "line": "A mossy well with no village near it. Coins glint far down in the dark water.", "ritual": "Drop a copper and make a wish", "boon": "small_wish", "occupants": {"default": "nobody; a frog on the rim"}, "ritual_cost": 1, "valley": {"fit": "meadow", "weight": 1.0}},

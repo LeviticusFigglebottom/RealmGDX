@@ -49,8 +49,8 @@ static func cfg() -> Dictionary:
 
 static func word(key: String, args: Dictionary = {}) -> String:
 	var a := args.duplicate()
-	a["money"] = String(cfg().get("money_word", "money"))
-	return String((cfg().get("words", {}) as Dictionary).get(key, key)).format(a)
+	a["money"] = VoiceWords.unit(2)   # the theme's money word (docs/cloud/x/VOICE.md); sums say {n|money}
+	return VoiceWords.fill(String((cfg().get("words", {}) as Dictionary).get(key, key)), a)
 
 
 static func num(path: String, fallback: int) -> int:
@@ -92,7 +92,14 @@ static func of(p_session: Object) -> ValleyHomes:
 
 func deeds_book() -> PropertyDeeds:
 	var prog: Variant = session.get(&"progression") if session != null else null
-	return (prog as ProgressionWorld).property_deeds if prog is ProgressionWorld else null
+	if not (prog is ProgressionWorld):
+		return null
+	var book := (prog as ProgressionWorld).property_deeds
+	var m9: Variant = session.get(&"m9_world")
+	var led: ItemLedger = (m9 as Object).get(&"item_ledger") as ItemLedger if m9 is Object else null
+	if book != null and led != null and book.item_ledger != led:
+		book.bind_ledger(led)   # the chests are the ledger's containers (normally bound by ValleyPurse.bind)
+	return book
 
 
 func _progression() -> ProgressionWorld:
@@ -251,7 +258,36 @@ func upkeep_of(bid: int) -> int:
 	var book := deeds_book()
 	if book == null or not book.properties.has(bid):
 		return 0
-	return int(round(float((book.properties[bid] as Dictionary)["upkeep_cp"]) * book.property_upkeep_mult))
+	# cloud SK: the owner's stewardship.upkeep_mult (town: a house you own).
+	return int(round(float((book.properties[bid] as Dictionary)["upkeep_cp"]) * book.property_upkeep_mult * upkeep_mult_for(LoreSk.book(session), owner_of(bid))))
+
+
+# ------------------------------------------------------------------ cloud SK: the owner's stewardship
+
+## cloud SK: the owner's stewardship.upkeep_mult (town scope): what the weekly upkeep is charged at.
+static func upkeep_mult_for(b: SkillBook, slot: int) -> float:
+	return LoreSk.fx(b, slot, "stewardship.upkeep_mult", 1.0, "town")
+
+
+## cloud SK: furnishing sets a house of `slot` may hold (furnish.max_sets + stewardship.max_sets_add, town scope).
+static func max_sets_for(b: SkillBook, slot: int) -> int:
+	return num("furnish.max_sets", 2) + int(round(LoreSk.fx(b, slot, "stewardship.max_sets_add", 0.0, "town")))
+
+
+## cloud SK: the price of a furnishing set for `slot` (stewardship.furnish_price_mult, self).
+static func furnish_price_for(b: SkillBook, slot: int) -> int:
+	return maxi(1, int(round(float(num("furnish.price", 30)) * LoreSk.fx(b, slot, "stewardship.furnish_price_mult", 1.0))))
+
+
+## cloud SK: weeks of owed upkeep before a house is repossessed (repossess_weeks + stewardship.grace_weeks_add, town).
+static func grace_weeks_for(b: SkillBook, slot: int) -> int:
+	return num("repossess_weeks", 3) + int(round(LoreSk.fx(b, slot, "stewardship.grace_weeks_add", 0.0, "town")))
+
+
+## cloud SK: a lodger's weekly rent: base + per set (up to the sets the house may hold) + stewardship.rent_add (town).
+static func rent_for(b: SkillBook, slot: int, sets: int) -> int:
+	return num("lodger.base_rent", 10) + num("lodger.rent_per_set", 6) * clampi(sets, 0, max_sets_for(b, slot)) \
+		+ int(round(LoreSk.fx(b, slot, "stewardship.rent_add", 0.0, "town")))
 
 
 # ------------------------------------------------------------------ per slot state
@@ -283,7 +319,7 @@ func door_open_for(slot: int, bid: int) -> bool:
 
 
 func rent_of(slot: int, bid: int) -> int:
-	return num("lodger.base_rent", 10) + num("lodger.rent_per_set", 6) * clampi(sets_of(slot, bid), 0, num("furnish.max_sets", 2))
+	return rent_for(LoreSk.book(session), slot, sets_of(slot, bid))   # cloud SK: stewardship (rent_for)
 
 
 func lodger_name(bid: int) -> String:
@@ -344,9 +380,10 @@ func furnish(slot: int, bid: int) -> Dictionary:
 	if not door_open_for(slot, bid):
 		return {"ok": false, "text": word("locked")}
 	var hs := home_state(slot, bid)
-	if int(hs["sets"]) >= num("furnish.max_sets", 2):
+	var skb := LoreSk.book(session)   # cloud SK: stewardship's sets and price
+	if int(hs["sets"]) >= max_sets_for(skb, slot):
 		return {"ok": false, "text": word("furnish_full")}
-	var price := num("furnish.price", 30)
+	var price := furnish_price_for(skb, slot)
 	var have := purse_of(slot)
 	if not purse_move(slot, -price):
 		return {"ok": false, "text": word("why_insufficient_coin", {"price": price, "have": maxi(0, have)})}
@@ -395,53 +432,56 @@ func pay_arrears(slot: int, bid: int) -> Dictionary:
 
 
 ## The chest: money (MONEY_KEY) or one market good (GOOD_PREFIX + id) in (`put` true) or out. {ok, text}.
+## The chest is the owner's ItemLedger container (PropertyDeeds.stash_deposit / stash_withdraw with the ledger bound):
+## the money or goods move between the pack and the chest, and the one purse follows the ledger (ValleyPurse).
 func stash_move(slot: int, bid: int, key: String, qty: int, put: bool) -> Dictionary:
 	var book := deeds_book()
 	if book == null or owner_of(bid) != slot or qty <= 0:
 		return {"ok": false, "text": word("locked")}
-	var surf := _surfaces()
 	var what := ""
+	var id := ""
 	if key == MONEY_KEY:
-		what = "%d %s" % [qty, String(cfg().get("money_word", "money"))]
-		if put:
-			if not purse_move(slot, -qty):
-				return {"ok": false, "text": word("why_insufficient_coin", {"price": qty, "have": maxi(0, purse_of(slot))})}
-			var r := book.stash_deposit(slot, bid, key, qty)
-			if not bool(r.get("ok", false)):
-				purse_move(slot, qty)
-				return {"ok": false, "text": String(r.get("error", ""))}
-		else:
-			var r2 := book.stash_withdraw(slot, bid, key, qty)
-			if not bool(r2.get("ok", false)):
-				return {"ok": false, "text": word("empty_chest")}
-			purse_move(slot, qty)
+		what = VoiceWords.money(qty)
+		id = PropertyDeeds.STASH_COIN_ID
 	elif key.begins_with(GOOD_PREFIX):
-		var good := StringName(key.trim_prefix(GOOD_PREFIX))
-		what = String(good).replace("_", " ")
-		if put:
-			_reconcile(slot)
-			if surf.goods_of(slot, good) < qty:
-				return {"ok": false, "text": word("empty_chest")}
-			var r3 := book.stash_deposit(slot, bid, key, qty)
-			if not bool(r3.get("ok", false)):
-				return {"ok": false, "text": String(r3.get("error", ""))}
-			surf.credit_goods(slot, good, -qty)
-			_reconcile(slot)
-		else:
-			var r4 := book.stash_withdraw(slot, bid, key, qty)
-			if not bool(r4.get("ok", false)):
-				return {"ok": false, "text": word("empty_chest")}
-			surf.credit_goods(slot, good, qty)
-			_reconcile(slot)
+		id = key.trim_prefix(GOOD_PREFIX)
+		what = id.replace("_", " ")
 	else:
+		return {"ok": false, "text": word("empty_chest")}
+	_reconcile(slot)
+	var r := book.stash_deposit(slot, bid, id, qty) if put else book.stash_withdraw(slot, bid, id, qty)
+	_reconcile(slot)
+	if not bool(r.get("ok", false)):
+		if put and key == MONEY_KEY:
+			return {"ok": false, "text": word("why_insufficient_coin", {"price": qty, "have": maxi(0, purse_of(slot))})}
 		return {"ok": false, "text": word("empty_chest")}
 	return {"ok": true, "text": word("stored" if put else "taken", {"what": what})}
 
 
+## One of the owner's single items into (`put`) or out of the chest. {ok, text}.
+func stash_item(slot: int, bid: int, item_id: int, put: bool) -> Dictionary:
+	var book := deeds_book()
+	if book == null or owner_of(bid) != slot or book.item_ledger == null:
+		return {"ok": false, "text": word("locked")}
+	var it := book.item_ledger.get_item(slot, item_id)
+	var r := book.stash_put_item(slot, bid, item_id) if put else book.stash_take_item(slot, bid, item_id)
+	if it == null or not bool(r.get("ok", false)):
+		return {"ok": false, "text": word("chest_refused")}
+	return {"ok": true, "text": word("stored" if put else "taken", {"what": it.display_name})}
+
+
+## The chest's contents in the card's keys (MONEY_KEY, GOOD_PREFIX + good id); {} for a house the slot does not own.
 func stash_of(slot: int, bid: int) -> Dictionary:
 	if owner_of(bid) != slot:
 		return {}
-	return deed(bid).get("stash", {})
+	var book := deeds_book()
+	var raw: Dictionary = book.stash_view(bid) if book != null else {}
+	var out := {}
+	for k: Variant in raw:
+		var id := String(k)
+		var key := MONEY_KEY if id == PropertyDeeds.STASH_COIN_ID else (id if id.begins_with(GOOD_PREFIX) else GOOD_PREFIX + id)
+		out[key] = int(out.get(key, 0)) + int(raw[k])
+	return out
 
 
 ## The slot's houses in the walked town (bids, in data order).
@@ -495,10 +535,15 @@ func _week(slot: int) -> void:
 	if charge.is_empty():
 		return
 	_reconcile(slot)
+	# cloud SK: the owner's stewardship.upkeep_mult scales this week's charge (PropertyDeeds reads its own multiplier).
+	var skb := LoreSk.book(session)
+	var mult0 := book.property_upkeep_mult
+	book.property_upkeep_mult = mult0 * upkeep_mult_for(skb, slot)
 	var res := book.run_upkeep_cycle(slot, 1, charge)
+	book.property_upkeep_mult = mult0
 	_reconcile(slot)
 	var late: Array = res.get("delinquent_buildings", [])
-	var limit := num("repossess_weeks", 3)
+	var limit := grace_weeks_for(skb, slot)   # cloud SK: stewardship.grace_weeks_add
 	for bid2: int in charge:
 		var hs2 := home_state(slot, bid2)
 		var label2 := String(house_by_bid(bid2).get("label", ""))

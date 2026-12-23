@@ -22,6 +22,10 @@ choice buttons, walking to a place.
 ## 2. What is live now
 
 ### Item 3: travel
+- **Only with the wide country on** (22 December, QA audit 2 #2): with it off another town is Belorgard's own square under
+  another name, so the waystone, the map, the ledger's atlas and the ferry offer no trip and say why
+  (`ValleyRoadTravel.roads_shut`). With `REALM_REGION=1` the trip ends on that town's road, where a road post
+  (`town_post`) has the same card for the way on or back. `rebuild_trips` is the tests' way round the first.
 - **Fast travel (signpost)**: the wayfarers' waystone ("admiralty_wayfarer_post", by the west road out of the green) lists the
   valley's other places on its card with distance, hours and road risk (`ValleyRoadTravel.waystone_card`,
   `valley_road_travel.gd:344`; merged in `valley_pillar_hub.gd:528`, `:549`). Choosing one (`travel`, `:378`):

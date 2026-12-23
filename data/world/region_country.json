@@ -8,6 +8,9 @@
     "deepwood": {"forest": 0.94, "oak": 0.75, "birch": 0.0, "pine": 0.0, "spruce": 0.25, "rock": 0.2, "dry": -0.6, "moss": 0.75, "rough": 0.95},
     "birch_hills": {"forest": 0.46, "oak": 0.08, "birch": 0.92, "pine": 0.0, "spruce": 0.0, "rock": 0.12, "dry": 0.25, "moss": 0.0, "rough": 0.85},
     "pine_upland": {"forest": 0.7, "oak": 0.0, "birch": 0.05, "pine": 0.6, "spruce": 0.35, "rock": 0.6, "dry": 0.35, "moss": 0.1, "rough": 1.25},
-    "highland_moor": {"forest": 0.02, "oak": 0.0, "birch": 0.3, "pine": 0.7, "spruce": 0.0, "rock": 0.5, "dry": 0.8, "moss": 0.55, "rough": 0.75}
+    "highland_moor": {"forest": 0.02, "oak": 0.0, "birch": 0.3, "pine": 0.7, "spruce": 0.0, "rock": 0.5, "dry": 0.8, "moss": 0.55, "rough": 0.75},
+    "olive_terraces": {"forest": 0.3, "oak": 0.85, "birch": 0.0, "pine": 0.15, "spruce": 0.0, "rock": 0.35, "dry": 0.6, "moss": 0.0, "rough": 0.7},
+    "laurel_forest": {"forest": 0.86, "oak": 0.8, "birch": 0.0, "pine": 0.0, "spruce": 0.2, "rock": 0.2, "dry": -0.7, "moss": 0.6, "rough": 1.0},
+    "cactus_scrub": {"forest": 0.03, "oak": 0.6, "birch": 0.0, "pine": 0.4, "spruce": 0.0, "rock": 0.45, "dry": 1.0, "moss": 0.0, "rough": 0.5}
   }
 }

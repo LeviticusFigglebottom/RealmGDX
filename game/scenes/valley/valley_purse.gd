@@ -3,8 +3,8 @@ extends RefCounted
 ## One purse per player slot in the valley (WS7). ValleySurfaces holds the authoritative copper and market goods
 ## (day labour, rent, fines and the bus-routed market trades all change it, and its ECON chunk saves it). The
 ## hub's other ledgers keep a copy that this class keeps equal to it:
-##   - ItemLedger slot "coin" and its "<good>|fresh|common" commodity stacks for the eight market goods
-##     (Inventory, Market, Crafting read these);
+##   - ItemLedger slot "coin" and its honest commodity stacks for the eight market goods, counted over every
+##     freshness (new goods join the "<good>|fresh|common" stack; Inventory, Market, Crafting read these);
 ##   - ProgressionWorld property-deeds coin (Companions and Property reads it).
 ## Any change made in a mirror since the last reconcile (loot rolled into the ledger, a deed bought with deeds
 ## coin) is applied to the authority as a delta, then every mirror is set to the authority's value again. So all
@@ -43,6 +43,8 @@ func bind(p_surfaces: ValleySurfaces, p_ledger: ItemLedger, p_progression: Progr
 	surfaces = p_surfaces
 	ledger = p_ledger
 	progression = p_progression
+	if p_progression != null and p_progression.property_deeds != null and p_ledger != null:
+		p_progression.property_deeds.bind_ledger(p_ledger)   # house chests are ledger containers (cloud W ledger)
 
 
 ## Binds optional extended coin-mirror subsystems (lazily created M8, Maritime, Shipyard, Crime/Underworld,
@@ -206,22 +208,20 @@ const _EXT_MIRROR_KEYS: Array[String] = [
 ]
 
 
+## Every honest stack of `good` the slot carries, whatever its freshness (cloud W: the land's fish are `fresh` or
+## `salted` stacks with the tick they were caught; a stolen stack is the law's, not the purse's).
 func _ledger_goods(slot: int, good: StringName) -> int:
-	var comms: Dictionary = ledger.slot_state(slot).get("commodities", {})
-	var row: Variant = comms.get(stack_key(good), null)
-	return int((row as Dictionary).get("count", 0)) if row is Dictionary else 0
+	return ledger.goods_count(slot, String(good), "", 0)
 
 
+## Brings the slot's honest `good` to `n`: what is missing joins the plain stack, what is too much leaves the oldest
+## stacks first (a sale, a meal, a theft at the authority takes the stalest fish), so the stacks' marks are kept.
 func _set_ledger_goods(slot: int, good: StringName, n: int) -> void:
-	var st: Dictionary = ledger.slot_state(slot)
-	var comms: Dictionary = st.get("commodities", {})
-	var key := stack_key(good)
-	if n <= 0:
-		comms.erase(key)
-	elif comms.get(key) is Dictionary:
-		(comms[key] as Dictionary)["count"] = n
-	else:
-		comms[key] = {"id": String(good), "count": n, "freshness_state": "fresh", "quality_band": "common", "unit_kg": 0.5}
+	var have := _ledger_goods(slot, good)
+	if n > have:
+		ledger.add_goods(slot, String(good), n - have, {"unit_kg": 0.5})
+	elif n < have:
+		ledger.take_goods(slot, String(good), have - n, "", 0)
 
 
 ## Makes every mirror equal the authority without carrying any delta (on bind and after a load, where the

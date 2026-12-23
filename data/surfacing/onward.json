@@ -12,7 +12,7 @@
     "pin_start": "{title}",
     "pin_place": "{title}: {place}",
     "objective": "{lead} {Place} is about {dist} m {dir} of where it began.",
-    "later_prompt": "[E] Speak with {who}",
+    "later_prompt": "[@interact] Speak with {who}",
     "road": "the road",
     "leave": "Not now",
     "farewell": "Go",

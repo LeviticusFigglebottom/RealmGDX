@@ -1,0 +1,35 @@
+{
+  "schema": "realm-theme-skill-tree/1",
+  "theme": "prehistoric",
+  "skill": {
+    "name": "Stealing",
+    "doc": "Taking what is not yours and not being known for it.",
+    "work": "stealing"
+  },
+  "perks": {
+    "roguery_1b": {
+      "name": "Trader in the Dark"
+    },
+    "roguery_2b": {
+      "name": "Deep Hide"
+    },
+    "roguery_4a": {
+      "name": "Careful Hide"
+    },
+    "roguery_8b": {
+      "name": "Hide-Mender"
+    },
+    "roguery_9a": {
+      "name": "Dark Trader"
+    },
+    "roguery_10b": {
+      "name": "Chief of Thieves"
+    },
+    "roguery_3b": {
+      "name": "Quiet Captive"
+    },
+    "roguery_7b": {
+      "name": "Friends at the Pen"
+    }
+  }
+}

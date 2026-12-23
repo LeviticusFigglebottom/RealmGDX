@@ -389,6 +389,15 @@ static func fill(t: String, v: Dictionary) -> String:
 
 # ------------------------------------------------------------------ acts
 
+## Does this act, effect list or stock row's use put the player to bed for the night?
+static func sleeps(v: Variant) -> bool:
+	if v is Array:
+		return (v as Array).any(func(x: Variant) -> bool: return sleeps(x))
+	if v is Dictionary:
+		return bool((v as Dictionary).get("sleep", false)) or (v as Dictionary).values().any(func(x: Variant) -> bool: return (x is Array or x is Dictionary) and sleeps(x))
+	return false
+
+
 ## The acts on offer to a player at `biz`: [{act, role}] with role acts | thief | lord | friend. `ctx`: {open (bool),
 ## friend (int), rank (int), day (int), done {act: day}}. An act already done today (once_per_day) or one that
 ## needs the door open while it is shut is listed with `enabled` false and a `why`. An act with `crises` [..] is offered
@@ -420,6 +429,8 @@ static func acts_for(biz: Dictionary, ctx: Dictionary) -> Array:
 			why = "done_today"
 		elif int(a.get("cost", 0)) > int(ctx.get("money", 1 << 30)):
 			why = "short"
+		elif String(ctx.get("no_bed", "")) != "" and sleeps(a):
+			why = "bed"
 		out.append({"act": a, "role": role, "enabled": why == "", "why": why})
 	return out
 

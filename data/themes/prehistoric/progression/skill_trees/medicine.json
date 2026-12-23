@@ -1,0 +1,29 @@
+{
+  "schema": "realm-theme-skill-tree/1",
+  "theme": "prehistoric",
+  "skill": {
+    "name": "Herb-Lore",
+    "doc": "Roots, leaves and the care of the sick and the hurt.",
+    "work": "herb-lore"
+  },
+  "perks": {
+    "medicine_1a": {
+      "name": "Steady Hand at the Pot"
+    },
+    "medicine_2b": {
+      "name": "Wise-Woman's Favour"
+    },
+    "medicine_6a": {
+      "name": "Herb-Trader's Bargain"
+    },
+    "medicine_8b": {
+      "name": "Trusted at Her Fire"
+    },
+    "medicine_9b": {
+      "name": "Master of the Steeping"
+    },
+    "medicine_10a": {
+      "name": "The Band's Healer"
+    }
+  }
+}

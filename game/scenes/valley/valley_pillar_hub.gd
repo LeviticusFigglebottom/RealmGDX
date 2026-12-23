@@ -33,7 +33,8 @@ const WAYSTONE_SPECS: Array[Dictionary] = [
 		"voxel": Vector3i(336, 37, 338),
 		"accent_hex": "#d69b3a",
 		"roof_hex": "#5e3d24",
-		"motto": "Clockmakers, Armourers, Goldsmiths, Majolica & Organ-Builders",
+		"motto": "Cut for the crafts of the town: clockmakers, armourers, goldsmiths, potters and organ-builders.",
+		"read": "You read the guild waystone.",
 	},
 	{
 		"id": "civic_cathedral_board",
@@ -45,7 +46,8 @@ const WAYSTONE_SPECS: Array[Dictionary] = [
 		"voxel": Vector3i(432, 37, 338),
 		"accent_hex": "#5f8fc4",
 		"roof_hex": "#3d4c63",
-		"motto": "Cathedrals, Universities, Abbeys, Hydropower Mills & Polders",
+		"motto": "Cut for the great works: cathedrals, schools, abbeys, watermills and dykes.",
+		"read": "You read the abbey waystone.",
 	},
 	{
 		"id": "admiralty_wayfarer_post",
@@ -57,7 +59,8 @@ const WAYSTONE_SPECS: Array[Dictionary] = [
 		"voxel": Vector3i(444, 37, 418),
 		"accent_hex": "#4ca39b",
 		"roof_hex": "#2f5756",
-		"motto": "Shipyards, Post-Roads, Pound-Lock Canals, Caravanserais & Beacons",
+		"motto": "Cut for everyone on the way: ships, post-roads, canals, caravan inns and beacons.",
+		"read": "You read the wayfarers' waystone.",
 	},
 	{
 		"id": "assize_exchequer_pillar",
@@ -69,7 +72,8 @@ const WAYSTONE_SPECS: Array[Dictionary] = [
 		"voxel": Vector3i(324, 37, 418),
 		"accent_hex": "#c44b45",
 		"roof_hex": "#5a2826",
-		"motto": "Royal Assizes, Mint Bullion, Domesday Rolls, Dynasties & Guilds",
+		"motto": "Cut for law and coin: the assize, the mint, the land rolls, the great houses and the guilds.",
+		"read": "You read the assize waystone.",
 	},
 	{
 		"id": "apothecary_physick_post",
@@ -81,7 +85,8 @@ const WAYSTONE_SPECS: Array[Dictionary] = [
 		"voxel": Vector3i(398, 37, 282),
 		"accent_hex": "#5fa664",
 		"roof_hex": "#2f5434",
-		"motto": "Physick & Quarantine, Thermal Baths, Apiaries, Orangeries & Estates",
+		"motto": "Cut for the sick and the well: physick, baths, bees, orchards and vines.",
+		"read": "You read the physick waystone.",
 	},
 ]
 
@@ -148,6 +153,7 @@ func build_waystones(world: ValleyWorld, build_visuals: bool = true) -> Array[Di
 			"accent_hex": String(spec["accent_hex"]),
 			"roof_hex": String(spec["roof_hex"]),
 			"motto": String(spec["motto"]),
+			"read": String(spec["read"]),
 			"grounded": wpos.is_finite(),
 			"kiosk_pos": wpos,   # where the legacy kiosk stands; `world_pos` moves onto the waystone's stone
 		}
@@ -291,7 +297,7 @@ func _build_waystone_mesh(rec: Dictionary) -> Node3D:
 
 		var lbl := Label3D.new()
 		lbl.name = "ProximityBillboard"
-		lbl.text = "%s\n%s" % [String(rec["short_label"]), _KeyCapKit.prompt_line(&"interact", "Read Notices")]
+		InputPrompt.live(lbl, "%s\n[@interact] Read Notices" % String(rec["short_label"]))
 		lbl.font_size = 28
 		lbl.pixel_size = 0.0042
 		lbl.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
@@ -382,7 +388,6 @@ func interact_waystone(
 	var chapter_id := String(ws["chapter"])
 	var pillars: Array = ws.get("pillars", []) as Array
 	var pillar_reports: Array[Dictionary] = []
-	var summary_bits: Array[String] = []
 
 	if orchestrator != null and orchestrator.dev_console != null:
 		for i in mini(2, pillars.size()):
@@ -399,12 +404,9 @@ func interact_waystone(
 					"title": ptitle,
 					"state_hash": String(pdata.get("state_hash", "")),
 				})
-				summary_bits.append(ptitle)
 
-	var status_line := "%s — %s" % [
-		title,
-		(" · ".join(summary_bits) if not summary_bits.is_empty() else String(ws["motto"])),
-	]
+	# One short line for the toast and the notice; what the stone says is on its card (QA audit 2: ten names in a toast).
+	var status_line := String(ws["read"])
 
 	# 1. Dispatch real on-disk .mp3 UI foley (headless mute preserved)
 	var audio_receipt: Dictionary = {}

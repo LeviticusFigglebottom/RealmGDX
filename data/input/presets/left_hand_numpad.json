@@ -1,0 +1,26 @@
+{
+  "format": "realm-input-preset/1",
+  "id": "left_hand_numpad",
+  "label": "Left Hand: Number Pad",
+  "doc": "For the mouse in the left hand with its buttons swapped: walk with the number pad (8 4 5 6), jump with 0; the right mouse button strikes and the left one guards.",
+  "keys": {
+    "move_forward": ["KEY_KP_8"],
+    "move_back": ["KEY_KP_5"],
+    "move_left": ["KEY_KP_4"],
+    "move_right": ["KEY_KP_6"],
+    "jump": ["KEY_KP_0"],
+    "sprint": ["KEY_KP_ADD"],
+    "crouch": ["KEY_KP_PERIOD"],
+    "sit": ["KEY_KP_1"],
+    "toggle_view": ["KEY_KP_3"],
+    "interact": ["KEY_KP_ENTER"],
+    "dodge": ["KEY_KP_SUBTRACT", "MOUSE_BUTTON_XBUTTON1"],
+    "shove": ["KEY_KP_MULTIPLY"],
+    "swap_weapon": ["KEY_KP_DIVIDE"],
+    "stance_cycle": ["KEY_KP_7"],
+    "cast_bolt": ["KEY_KP_9"],
+    "spell_radial": ["KEY_KP_2"],
+    "attack": ["MOUSE_BUTTON_RIGHT"],
+    "block": ["MOUSE_BUTTON_LEFT"]
+  }
+}

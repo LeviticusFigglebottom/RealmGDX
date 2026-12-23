@@ -37,6 +37,8 @@ var last_sign: Dictionary = {}          # the last signpost read: {cells, marks,
 var _acc := 0.0
 var _views: Dictionary = {}             # slot -> {cell key: true}: high places already looked out from (not saved)
 var _town_y := NAN
+var last_walk_m := 0.0                  # cloud SK: the last walk's reveal radius (36 m x scouting.walk_reveal_mult)
+var last_lookout_m := 0.0               # cloud SK: the last high place's reveal radius (x scouting.lookout_mult)
 
 
 func _init() -> void:
@@ -51,6 +53,23 @@ static func _session(lv: Node) -> Object:
 
 static func _slot(lv: Node) -> int:
 	return int(lv.get(&"local_slot")) if lv != null else 0
+
+
+## Cloud SK: a scouting perk of the local slot (SkillBook.fx); 1.0 with no book.
+static func scout_mult(lv: Node, key: String) -> float:
+	var s := _session(lv)
+	var bk := SkillBook.of(s) if s != null else null
+	return bk.fx(_slot(lv), key) if bk != null else 1.0
+
+
+## Cloud SK: the radius the map clears round the walker (`base` x scouting.walk_reveal_mult).
+static func walk_m(lv: Node, base: float) -> float:
+	return base * scout_mult(lv, "scouting.walk_reveal_mult")
+
+
+## Cloud SK: a high place's reveal radius (`r` x scouting.lookout_mult).
+static func lookout_m(lv: Node, r: float) -> float:
+	return r * scout_mult(lv, "scouting.lookout_mult")
 
 
 static func _tick(lv: Node) -> int:
@@ -367,7 +386,8 @@ func step(lv: Node) -> void:
 	var pos := actor.global_position
 	var tick := _tick(lv)
 	var view: Dictionary = _words("view")
-	mk.reveal(slot, pos, float(view.get("walk_m", 36.0)))
+	last_walk_m = walk_m(lv, float(view.get("walk_m", 36.0)))   # cloud SK: scouting.walk_reveal_mult
+	mk.reveal(slot, pos, last_walk_m)
 	var rds := roads(lv)
 	var under := nearest_road(rds, pos, ROAD_UNDERFOOT_M)
 	if under != "":
@@ -399,6 +419,8 @@ func _look_out(lv: Node, slot: int, pos: Vector3) -> void:
 	if h < above:
 		return
 	var r := minf(float(view.get("radius_max_m", 260.0)), float(view.get("radius_base_m", 90.0)) + (h - above) * float(view.get("radius_per_m", 6.0)))
+	r = lookout_m(lv, r)   # cloud SK: scouting.lookout_mult
+	last_lookout_m = r
 	var cm := float(view.get("cell_m", 32.0))
 	var key := "%d:%d" % [floori(pos.x / cm), floori(pos.z / cm)]
 	if not _views.has(slot):
@@ -622,6 +644,30 @@ static func talk_decorate(talk: Object, out: Dictionary, _npc: int) -> Dictionar
 	menu.insert(at, {"id": "rumours:map", "label": RumourMill.fill(String(tk.get("map_label", "")), {"price": int(tk.get("map_price", 12))})})
 	out["menu"] = menu
 	return out
+
+
+## The market stall's card (ValleyDeedsPresenter.open_stall): the row that sells the valley's map, at the innkeeper's
+## price and under the same choice id. [] once this slot has it, or where nobody sells it.
+static func stall_choices(lv: Node) -> Array:
+	var self_r := _provider(lv, PROVIDER) as ValleyRumours
+	if self_r == null or self_r.book(lv) == null or not bool(self_r.mill.teller_row("pedlar").get("sells", false)):
+		return []
+	var slot := _slot(lv)
+	if (self_r.book(lv).slot(slot)["bought"] as Dictionary).has("map"):
+		return []
+	var tk: Dictionary = self_r._words("talk")
+	var price := int(tk.get("map_price", 12))
+	var s := _session(lv)
+	var surf: Object = s.get(&"surfaces") as Object if s != null else null
+	var held := int(surf.call(&"coin_of", slot)) if surf != null else 0  # theme-lint: ok (ValleySurfaces API name)
+	return [{"id": "rumours:map", "text": RumourMill.fill(String(tk.get("map_label", "")), {"price": price}), "enabled": held >= price,
+		"hint": String(tk.get("map_hint" if held >= price else "broke", ""))}]
+
+
+## The stall card's choice pressed: the same sale as in talk (buy). Returns what the trader says.
+static func stall_buy(lv: Node, choice: String) -> String:
+	var self_r := _provider(lv, PROVIDER) as ValleyRumours
+	return self_r.buy(lv, choice.trim_prefix("rumours:")) if self_r != null and choice == "rumours:map" else ""
 
 
 ## Buys a ware from a trader for this slot: "map" (the roads out of town and what lies along them) or "tales" (the

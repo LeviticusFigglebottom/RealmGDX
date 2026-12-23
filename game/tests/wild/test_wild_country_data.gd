@@ -182,7 +182,7 @@ func _run() -> void:
 	var prompts_ok := true
 	for r: Dictionary in rows:
 		got[String(r["poi"]).trim_prefix("n:")] = true
-		prompts_ok = prompts_ok and pl.interact_prompt(null, {"id": "places:" + String(r["id"])}).begins_with("[E] ")
+		prompts_ok = prompts_ok and pl.interact_prompt(null, {"id": "places:" + String(r["id"])}).begins_with("[@interact] ")
 	var only_ten := got.size() == 10
 	for k: Variant in kinds:
 		only_ten = only_ten and got.has(String(k))

@@ -1446,6 +1446,11 @@
    ]
   },
   {
+   "id": "names.canon",
+   "match": "names/canon.json",
+   "collections": []
+  },
+  {
    "id": "magic.budgets",
    "match": "magic/budgets.json",
    "collections": [
@@ -2876,6 +2881,27 @@
    ]
   },
   {
+   "id": "world.region_registry",
+   "match": "world/region_registry.json",
+   "collections": [
+    {
+     "path": "add",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "name",
+      "family"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "world.region_biome",
+   "match": "world/region_biomes/*.json",
+   "collections": []
+  },
+  {
    "id": "world.region_names",
    "match": "world/region_names.json",
    "collections": []
@@ -3249,6 +3275,94 @@
    "collections": []
   },
   {
+   "id": "progression.skill_trees.rules",
+   "match": "progression/skill_trees/rules.json",
+   "collections": [
+    {
+     "path": "attributes",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "skills"
+     ]
+    },
+    {
+     "path": "effect_keys",
+     "kind": "map",
+     "required": [
+      "op",
+      "min",
+      "max",
+      "consumer"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "progression.skill_trees.bots",
+   "match": "progression/skill_trees/bots.json",
+   "collections": [
+    {
+     "path": "paths",
+     "kind": "map",
+     "required": [
+      "lean",
+      "hours",
+      "attrs"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "progression.skill_trees.skill",
+   "match": "progression/skill_trees/*.json",
+   "collections": [
+    {
+     "path": "perks",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "tier",
+      "side"
+     ]
+    },
+    {
+     "path": "sources",
+     "kind": "map",
+     "required": [
+      "skill",
+      "xp",
+      "hook"
+     ]
+    },
+    {
+     "path": "effect_keys",
+     "kind": "map",
+     "required": [
+      "op",
+      "min",
+      "max",
+      "consumer"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "themes.progression.skill_trees",
+   "match": "themes/*/progression/skill_trees/*.json",
+   "collections": [
+    {
+     "path": "perks",
+     "kind": "map",
+     "required": [
+      "name"
+     ]
+    }
+   ]
+  },
+  {
    "id": "travel.road_travel_live",
    "match": "travel/road_travel_live.json",
    "collections": []
@@ -3266,6 +3380,16 @@
   {
    "id": "surfacing.realm_heralds",
    "match": "surfacing/realm_heralds.json",
+   "collections": []
+  },
+  {
+   "id": "themes.realm.decree_words",
+   "match": "themes/*/realm/decree_words.json",
+   "collections": []
+  },
+  {
+   "id": "themes.realm.war_words",
+   "match": "themes/*/realm/war_words.json",
    "collections": []
   },
   {
@@ -3339,6 +3463,21 @@
   {
    "id": "themes.settlements.services",
    "match": "themes/*/settlements/services.json",
+   "collections": []
+  },
+  {
+   "id": "themes.lands.file",
+   "match": "themes/*/lands/*.json",
+   "collections": []
+  },
+  {
+   "id": "themes.lands.fauna_creature",
+   "match": "themes/*/lands/fauna_creatures/*.json",
+   "collections": []
+  },
+  {
+   "id": "themes.lands.pois",
+   "match": "themes/*/lands/pois/*.json",
    "collections": []
   },
   {

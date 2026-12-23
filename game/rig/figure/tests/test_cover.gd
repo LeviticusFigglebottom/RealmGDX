@@ -35,14 +35,14 @@ const SITES := {
 	"waist": [&"torso", [&"torso", &"hips"], &"upper_leg_r", 2.4, Vector3(0.5, 0, 0.85)],
 	"hip": [&"upper_leg_r", [&"hips", &"upper_leg_r"], &"upper_leg_r", 0.0, Vector3(-1, 0, 0.2)],
 }
-## The same for the rules those seven do not try, each on the first person dressed for it: a bare knee through a kilt and a
-## bare forearm through its rolled sleeve are the posed rule's alone, a toe through a boot is the boots' rule.
+## The same for the rules those seven do not try, each on the first person dressed for it: a bare forearm through its rolled
+## sleeve is the posed rule's alone, a toe through a boot is the boots' rule. (A leg through a kilt was tried here while a
+## skirt was two halves on two thighs. It is one cloth that moves now, and test_skirts.gd judges it, with its own plant.)
 const MORE := {
-	"knee": [&"lower_leg_r", [&"upper_leg_r"], &"lower_leg_r", 1.5, Vector3(-1, 0, 0.3)],
 	"elbow": [&"lower_arm_r", [&"upper_arm_r"], &"lower_arm_r", 1.2, Vector3(-1, 0, 0)],
 	"toe": [&"foot_r", [&"foot_r"], &"foot_r", -1.2, Vector3(0, 0, 1)],
 }
-const ONLY := {"knee": "posed", "elbow": "posed", "toe": "boots"}
+const ONLY := {"elbow": "posed", "toe": "boots"}
 const PROUD := ["cloak", "fur_cloak", "plaid", "mantle"]
 
 var passed := 0
@@ -358,7 +358,7 @@ static func _dressed(s: Dictionary, bone: StringName, p: Vector3, up: float, arm
 	if b.begins_with("foot"):
 		return s.mats.has(&"boot")
 	if b.contains("leg"):
-		return not (String(s.garb) in ["kilt", "wrap_skirt"] or (s.garb == "dress" and not s.mats.has(&"trous")))
+		return not (String(s.garb) in ["kilt", "wrap_skirt"] or s.get("bare_legs", false) or (s.garb == "dress" and not s.mats.has(&"trous")))
 	var sleeved: bool = tunic or s.over in ["coat", "wrap_coat"]
 	if b.begins_with("upper_arm"):
 		# a rolled sleeve is rolled clear of the crook (figure_body: bare a little over half way from the elbow to the
@@ -459,9 +459,12 @@ func _rims(f: FigureSculpt) -> Array:
 		for k in AZ:
 			var rim := -1.0
 			var band := -1.0
+			var cell: Array[float] = [-1.0, -1.0, -1.0]      # the cloth's last cell (three rows): where it ends inside a cell, the widest of it is the rim
 			for row in rows:
 				var c := row * AZ + k
 				if body[c] >= 0.0:
+					cell.push_front(body[c])
+					cell.resize(3)
 					rim = body[c]
 				var hold := rim
 				if neck and worn[c] > 0.55:
@@ -469,7 +472,7 @@ func _rims(f: FigureSculpt) -> Array:
 					if sk[c] < 0.0:
 						band = worn[c]                 # nothing but the band here: its top is the rim the neck comes out of
 				elif neck and body[c] < 0.0:
-					hold = maxf(rim, band)
+					hold = maxf(cell.max(), band)
 				skin_seen = skin_seen or sk[c] >= 0.0
 				cloth_seen = cloth_seen or hold >= 0.0
 				if neck and sk[c] >= 0.0 and float(j[4]) + float(j[5]) * row > -0.2 and cos(TAU * k / AZ) < 0.45:
@@ -528,7 +531,6 @@ func _planted(poses: Dictionary, all: Array) -> void:
 				continue
 			var fit := false
 			match site:
-				"knee": fit = f.spec.garb == "kilt" and f.spec.age == "adult"
 				"elbow": fit = f.spec.rolled and f.spec.mats.has(&"tunic") and not f.spec.over in ["coat", "wrap_coat"]
 				"toe": fit = f.spec.mats.has(&"boot") and not f.spec.clogs
 			if not fit:
@@ -992,6 +994,10 @@ static func _no_collar(f: FigureSculpt) -> String:
 		return "plate"
 	if f.spec.pieces.get("mantle", -1) is int and int(f.spec.pieces.get("mantle", -1)) >= 0:
 		return "mantle"
+	# what the peoples lay over a collar and is broad on purpose (FigureGarb); the collar under it is still measured
+	for wide: String in ["ruff", "fall_collar", "shawl", "ermine_cape", "fur_shoulders", "leaf_collar", "leaf_cape", "toga", "palla", "fur_edge", "bib"]:
+		if (f.spec.get("extras", {}) as Dictionary).has(wide):
+			return wide
 	return String(f.spec.hat) if f.spec.get("hat", "") in ["hood", "cowl"] else ""
 
 
@@ -1007,6 +1013,9 @@ func _collar(f: FigureSculpt) -> Array:
 	var hooded: bool = String(f.spec.get("hat", "")) in ["hood", "cowl"]
 	# a leather tunic's own collar is leather all round the neck
 	var leather: bool = f.spec.mats.has(&"tunic") and int(f.ops._surfaces[int(f.spec.mats[&"tunic"])]) % 256 == VoxelPalette.Surface.WOOD
+	# the straps of an apron or of a gown worn over the shift lie on the shoulder a hand's breadth beside the neck, whatever
+	# they are cut from: they are no collar either. Cloth nearer than that is held to the rule as ever.
+	var strapped: bool = f.spec.over in ["apron", "leather_apron"] or (f.spec.get("extras", {}) as Dictionary).has("apron_dress")
 	var head := FigureOps.bone_index(&"head")
 	var torso := FigureOps.bone_index(&"torso")
 	var up: Vector3 = f.joints[head] - f.joints[torso]
@@ -1045,6 +1054,8 @@ func _collar(f: FigureSculpt) -> Array:
 			for i in range(int(neck), mini(int(neck) + 32, 60)):
 				# leather (an apron's strap, a baldric) lies over the shoulder beside the neck without being a collar; above
 				# the joint, where nothing but a collar stands, it counts like any cloth (a jerkin's collar)
+				if strapped and y < 0.5 and i > int(neck) + 6:
+					break
 				if tr[i] != 0 and tr[i] != SKIN and (above or leather or tr[i] != VoxelPalette.Surface.WOOD + 1):
 					cloth = i + 1
 			var gap := 0

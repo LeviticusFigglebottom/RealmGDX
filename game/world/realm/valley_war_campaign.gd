@@ -1,0 +1,751 @@
+class_name ValleyWarCampaign
+extends Node
+## Cloud U (INBOX_U 2026-12-22 09:55 ET, AUDIT_2 #1): a declared war that happens, within an evening of play.
+##
+## The Chronicle does the war (chronicle/src/players.cpp "a ruler's war"): the decree raises both hosts, both wait
+## for the first dawn, the realm the decree named marches out to meet the host, they fight, each day the hosts are
+## paid, and terms of peace follow the war's score. This node is what the player meets of it in the walked valley,
+## one large thing at a time, each said before it happens:
+##   1. the declaration: when the host marches (dawn), how many each side calls out, what it costs a day;
+##   2. dawn: the host marches out by the road (road parties draw it: RoadParties.chronicle_on_road). A slot that
+##      chose "March with the levy" (ValleyWarBand.march_choice) is asked once: march now or stay;
+##   3. the march: the slot stands with the levy on the muster field's edge and the hours pass, one an update, with a
+##      line each hour, until the hosts are within ValleyBattle's meeting reach: the instanced battle opens around
+##      the slot (ValleyBattle.open_battle, WarTip bounds his part). Bounded: march_cap_h;
+##   4. scouts' warning (two hours ahead) to every slot, marching or not: nobody at the forge is surprised;
+##   5. a battle fought without the slot: the news, both hosts' numbers before and after;
+##   6. after any battle, the ruler is shown the terms (DirectiveDesk.terms_options) on a card: take or pay a
+##      tribute, take or cede a town, a plain peace, or fight on. The peace and its price reach the treasury (O), the
+##      notice board, the journal's rumours and RealmWatch's levy home (who came back, who fell);
+##   7. the peace: what the war cost, in coin (the levy's hire included), from the declaration to the end;
+##   8. before the march, the neighbours who fear the realm: envoys are seen on the road, and a card names who will
+##      answer beside the enemy and with how many men. Until 08:00 the heralds may be called back;
+##   9. a lost war: under the walls of the capital the victor dictates a peace (land, coin, standing) and the reign
+##      goes on; a realm with nothing left falls, and the life goes on without a crown. Each is told once, on a card.
+## A card open when the journey is saved is asked again after the load (WarCampaignLog `cards`).
+## Nothing here draws a random number; the Chronicle decides. One large event at a time: a card waits while another
+## card, a battle or the pause is open (`_busy`), and only the first war of the realm is marched with.
+## Saved per slot by WarCampaignLog (GameSession subsystem `war_campaign`, PLYR): what has been told (capped), the
+## war's treasury at its start, the march in progress. Ticked from ValleyWarBand.frame. MULTIPLAYER_READY: per slot.
+
+const NODE_NAME := "ValleyWarCampaign"
+const TOLD_CAP := 96
+const VOX_PER_M := 16.0
+const MARCH_CAP_H := 48            # the march ends at a siege's lines after two days, whatever happens
+const WARN_KM := 2.6               # two hours of two hosts closing at 600 m an hour each
+const EVENTS_BACK := 4000           # how far back the Chronicle's record is read for a peace or a march just made
+const DIR_DICTATED := 13           # core_tokens.h DIR_TERMS_DICTATED
+const AC_WAR_ANSWERED := 3         # core_tokens.h AC_WAR_ANSWERED
+const TERMS_AGAIN_H := 24          # "Fight on": the terms are offered again after a day, or after the next battle
+
+var host: Node = null
+var auto_tick := true
+var log_lines: Array = []          # every line told, newest last (tests read it): {t, slot, kind, text}
+var _last_tick := -1
+var _last_pledge := 0
+var _queue: Array = []             # cards waiting: {slot, kind, key, spec}
+var _card: InteractionCardPresenter = null
+var _card_slot := 0
+var _card_kind := ""
+var _card_key := ""
+var _loads_seen := 0               # WarCampaignLog.loads when this node last looked
+var _march_wait := 0               # frames between two marching hours (ValleyBattle reads each hour)
+
+
+static var _words: Dictionary = {}
+
+
+## A word of the war that belongs to the theme (data/themes/<active>/realm/war_words.json): its money, its crown.
+static func words(key: String) -> String:
+	if _words.is_empty():
+		var d: Variant = ThemeData.load_json("realm/war_words.json")
+		if d is Dictionary:
+			_words = ((d as Dictionary).get("words", {}) as Dictionary).duplicate()
+	return String(_words.get(key, key))
+
+
+static func of(p_host: Node) -> ValleyWarCampaign:
+	var n := p_host.get_node_or_null(NODE_NAME)
+	if n is ValleyWarCampaign:
+		return n as ValleyWarCampaign
+	var v := ValleyWarCampaign.new()
+	v.name = NODE_NAME
+	v.host = p_host
+	p_host.add_child(v)
+	return v
+
+
+func _session() -> Object:
+	var s: Variant = host.get(&"session") if host != null else null
+	return s as Object if s != null and is_instance_valid(s) else null
+
+
+func _ch() -> Object:
+	var s := _session()
+	return s.get(&"chronicle") as Object if s != null else null
+
+
+func local_slot() -> int:
+	var v: Variant = host.get(&"local_slot") if host != null else 0
+	return int(v) if v != null else 0
+
+
+## True when a pledge to march may open the battle around `slot` (ValleyBattle's march rule asks this): in a war the
+## crown declared, only while the slot is on the road with the host (the campaign asks it to fall in). A host of a war
+## that others brought is met as before (the war band's own rule), and so is a host without the campaign node.
+static func on_march(p_host: Node, slot: int) -> bool:
+	var n := p_host.get_node_or_null(NODE_NAME) as ValleyWarCampaign
+	if n == null or not (n.slot_state(slot)["march"] as Dictionary).is_empty():
+		return true
+	var desk := n._desk()
+	return desk == null or not desk.wars(slot).any(func(w: Dictionary) -> bool: return bool(w.get("decree", false)))
+
+
+func slot_state(slot: int) -> Dictionary:
+	var lg := WarCampaignLog.of(_session())
+	return lg.slot(slot) if lg != null else {"told": {}, "cost0": {}, "march": {}, "cards": []}
+
+
+func _told(slot: int, key: String) -> bool:
+	return (slot_state(slot)["told"] as Dictionary).has(key)
+
+
+func _mark(slot: int, key: String) -> void:
+	var told: Dictionary = slot_state(slot)["told"]
+	told[key] = _now()
+	if told.size() > TOLD_CAP:
+		var oldest := ""
+		var ot := 1 << 62
+		for k: String in told:
+			if int(told[k]) < ot:
+				ot = int(told[k])
+				oldest = k
+		told.erase(oldest)
+
+
+func _now() -> int:
+	var ch := _ch()
+	return int(ch.call(&"get_tick")) if ch != null else 0
+
+
+# ------------------------------------------------------------------ the frame
+
+func frame(_dt: float) -> void:
+	if not auto_tick:
+		return
+	_after_load()
+	_step_march()
+	var now := _now()
+	var vb := _vb()
+	var pledged := int(vb.marching.get(local_slot(), 0)) if vb != null else 0
+	if now != _last_tick or pledged != _last_pledge:     # the Chronicle steps an hour at a time: a pledge is answered at once
+		_last_tick = now
+		_last_pledge = pledged
+		poll()
+	_show_next()
+
+
+## A load put another journey's (or an earlier hour's) cards in the log: what this node held before it goes, unanswered,
+## and the cards that were open when the journey was saved are asked again.
+func _after_load() -> void:
+	var lg := WarCampaignLog.of(_session())
+	if lg == null or lg.loads == _loads_seen:
+		return
+	_loads_seen = lg.loads
+	_queue.clear()
+	if is_card_open():
+		_card.dismiss()
+	_card_kind = ""
+	_last_tick = -1
+	var slot := local_slot()
+	var asked: Array = (slot_state(slot)["cards"] as Array).duplicate(true)
+	slot_state(slot)["cards"] = []
+	var w := read_world()
+	if w.is_empty():
+		return
+	for q: Dictionary in asked:
+		_ask_again(slot, w, String(q.kind), String(q.key), String(q.get("text", "")))
+
+
+func _ask_again(slot: int, w: Dictionary, kind: String, key: String, text: String) -> void:
+	if kind == "fallen" or kind == "dictated":
+		_offer_news(slot, kind, key, text)
+		return
+	for war: Dictionary in w.wars:
+		if String(war.key) != key:
+			continue
+		var vars := _vars(w, war)
+		match kind:
+			"march": _maybe_ask_march(slot, key, vars, _toward(w, war), int(w.army))
+			"terms": _offer_terms(slot, w, war, key)
+			"answer": _offer_answer(slot, w, war)
+
+
+## Puts a card in the line and in the slot's log, so that a save keeps it until it is answered.
+func _enqueue(q: Dictionary) -> void:
+	_queue.append(q)
+	var cards: Array = slot_state(int(q.slot))["cards"]
+	if not cards.any(func(c: Dictionary) -> bool: return String(c.kind) == String(q.kind) and String(c.key) == String(q.key)):
+		cards.append({"kind": String(q.kind), "key": String(q.key), "text": String(q.get("text", ""))})
+		if cards.size() > WarCampaignLog.CARDS_CAP:
+			cards.pop_front()
+
+
+func _answered(slot: int, kind: String, key: String) -> void:
+	var st := slot_state(slot)
+	st["cards"] = (st["cards"] as Array).filter(func(c: Dictionary) -> bool: return String(c.kind) != kind or String(c.key) != key)
+
+
+## One look at the world (once a Chronicle minute): what each slot here should be told or asked.
+func poll() -> void:
+	var w := read_world()
+	if w.is_empty():
+		return
+	var slot := local_slot()
+	for war: Dictionary in w.wars:
+		_war_step(slot, w, war)
+	_peace_step(slot, w)
+
+
+## The valley realm's wars as the campaign reads them: {realm, realm_name, capital, army, armies, wars: [{key,
+## enemy, enemy_name, since, decree, score, won, lost, town, town_name, terms, upkeep_day, enemy_army}], treasury}.
+func read_world() -> Dictionary:
+	var ch := _ch()
+	var s := _session()
+	if ch == null or s == null or not ch.has_method(&"war_terms"):
+		return {}
+	var sid := int(s.get(&"active_settlement_id"))
+	var setl := {}
+	for st: Dictionary in ch.call(&"get_settlements"):
+		setl[int(st.id)] = st
+	var here: Dictionary = setl.get(sid, {})
+	var vr := int(here.get("owner", 0))
+	if vr == 0:
+		return {}
+	var realms := {}
+	for r: Dictionary in ch.call(&"get_realms"):
+		realms[int(r.id)] = r
+	var realm: Dictionary = realms.get(vr, {})
+	var armies := {}
+	for p: Dictionary in ch.call(&"get_parties"):
+		if String(p.get("kind", "")) == "army":
+			armies[int(p.id)] = p
+	var pol: Dictionary = ch.call(&"get_realm_policy", vr)
+	var out := {"realm": vr, "realm_name": String(realm.get("name", "the realm")), "army": int(realm.get("army", 0)),
+		"armies": armies, "setl": setl, "here": here, "treasury": int(float(pol.get("treasury", 0.0))), "wars": [],
+		"enemies": Array(realm.get("enemies", PackedInt64Array())), "capital": int(realm.get("capital", 0))}
+	var desk := _desk()
+	var rows: Array = desk.wars(local_slot()) if desk != null else []
+	var by_enemy := {}
+	for row: Dictionary in rows:
+		by_enemy[int(row.get("realm", 0))] = row
+	var since: Array = Array(realm.get("war_since", PackedInt64Array()))
+	var enemies: Array = out.enemies
+	for i in enemies.size():
+		var eid := int(enemies[i])
+		var e: Dictionary = realms.get(eid, {})
+		var row: Dictionary = by_enemy.get(eid, {})
+		var st := int(since[i]) if i < since.size() else int(row.get("since", 0))
+		out.wars.append({"key": "%d|%d|%d" % [vr, eid, st], "enemy": eid, "enemy_name": String(e.get("name", "the enemy")),
+			"since": st, "decree": bool(row.get("decree", false)), "score": int(row.get("score", 0)), "won": int(row.get("won", 0)),
+			"lost": int(row.get("lost", 0)), "town": int(row.get("town", 0)), "town_name": String(row.get("town_name", "")),
+			"terms": row.get("terms", []), "upkeep_day": int(row.get("upkeep_day", 0)), "enemy_army": int(e.get("army", 0)),
+			"row": row})
+	return out
+
+
+func _desk() -> DirectiveDesk:
+	var s := _session()
+	return s.call(&"directive_desk") as DirectiveDesk if s != null and s.has_method(&"directive_desk") else null
+
+
+func _vb() -> ValleyBattle:
+	return ValleyBattle.of(host) if host != null else null
+
+
+static func _dist_m(a: Dictionary, b: Dictionary) -> float:
+	return Vector2(float(int(a.get("x", 0)) - int(b.get("x", 0))), float(int(a.get("z", 0)) - int(b.get("z", 0)))).length() / VOX_PER_M
+
+
+func _vars(w: Dictionary, war: Dictionary) -> Dictionary:
+	var ours: Dictionary = (w.armies as Dictionary).get(int(w.army), {})
+	var theirs: Dictionary = (w.armies as Dictionary).get(int(war.enemy_army), {})
+	var cap: Dictionary = (w.setl as Dictionary).get(int(w.capital), {})
+	return {"realm": String(w.realm_name), "enemy": String(war.enemy_name), "men": int(ours.get("troops", 0)),
+		"their_men": int(theirs.get("troops", 0)), "a_day": int(war.upkeep_day), "capital": String(cap.get("name", "the capital"))}
+
+
+func _toward(w: Dictionary, war: Dictionary) -> String:
+	var ours: Dictionary = (w.armies as Dictionary).get(int(w.army), {})
+	var goal: Dictionary = (w.setl as Dictionary).get(int(ours.get("goal", 0)), {})
+	return String(goal.get("name", war.town_name)) if not goal.is_empty() else String(war.town_name)
+
+
+func _war_step(slot: int, w: Dictionary, war: Dictionary) -> void:
+	var key := String(war.key)
+	var st := slot_state(slot)
+	var cost0: Dictionary = st["cost0"]
+	if not cost0.has(key):
+		cost0[key] = int(w.treasury) + int((war.row as Dictionary).get("levy_cost", 0))     # before the levy was paid
+	var ours: Dictionary = (w.armies as Dictionary).get(int(w.army), {})
+	var theirs: Dictionary = (w.armies as Dictionary).get(int(war.enemy_army), {})
+	var cap: Dictionary = (w.setl as Dictionary).get(int(w.capital), {})
+	var vars := _vars(w, war)
+	# 1. the declaration
+	if not _told(slot, "decl|" + key):
+		_mark(slot, "decl|" + key)
+		if bool(war.decree):
+			_tell(slot, "declared", words("declared") % [
+				vars.enemy, vars.realm, vars.capital, vars.men, vars.enemy, vars.their_men, vars.a_day])
+		else:
+			_tell(slot, "declared", "War with %s. The host of %s is %s." % [vars.enemy, vars.realm,
+				("in the field: %d men" % vars.men) if not ours.is_empty() else "not yet called out"])
+	# 1c. envoys and scouts: who will answer beside the enemy, an hour or more after the heralds rode, before the march
+	var row: Dictionary = war.row
+	var marches := int(row.get("march_tick", 0))
+	var answer: Array = row.get("answer", [])
+	if bool(war.decree) and _now() < marches and not answer.is_empty() and not _told(slot, "answer|" + key) and _now() - int(war.since) >= 45:
+		_mark(slot, "answer|" + key)
+		_tell(slot, "envoys", words("envoys") % [vars.enemy, DirectiveDesk.answer_names(answer), vars.enemy, vars.their_men + DirectiveDesk.answer_men(answer), vars.men])
+		_offer_answer(slot, w, war)
+	if marches > 0 and _now() >= marches and not _told(slot, "answered|" + key):
+		_mark(slot, "answered|" + key)
+		var joined := _joined(war)
+		if joined != "":
+			_tell(slot, "answered", words("answered") % [joined, vars.enemy, vars.their_men])
+	# 1b. the slot said it would march (the muster card): when, and where to be
+	var vbp := _vb()
+	if not ours.is_empty() and vbp != null and int(vbp.marching.get(slot, 0)) == int(ours.id) and not _told(slot, "pledge|%d" % int(ours.id)) \
+			and not cap.is_empty() and _dist_m(ours, cap) <= 60.0:
+		_mark(slot, "pledge|%d" % int(ours.id))
+		_tell(slot, "pledge", "You will march with the levy. The host leaves %s in the morning at 08:00; be up and about the town then, and you will be asked to fall in." % vars.capital)
+	# 2. the host marches (it has left its capital)
+	if not ours.is_empty() and not cap.is_empty() and _dist_m(ours, cap) > 60.0 and not _told(slot, "march|%d" % int(ours.id)):
+		_mark(slot, "march|%d" % int(ours.id))
+		var goal: Dictionary = (w.setl as Dictionary).get(int(ours.get("goal", 0)), {})
+		var toward := String(goal.get("name", "")) if not goal.is_empty() else String(war.town_name)
+		_tell(slot, "marched", "The host of %s marches out of %s by the road toward %s, %d men under the banners." % [
+			vars.realm, vars.capital, toward if toward != "" else vars.enemy, vars.men])
+		_maybe_ask_march(slot, key, vars, toward, int(ours.id))
+	elif not ours.is_empty() and _told(slot, "march|%d" % int(ours.id)) and int(war.won) + int(war.lost) == 0:
+		# Pledged after the host left, or asked and the card closed without an answer: asked (again after half an hour)
+		# while the hosts have not met.
+		var at := int((st["told"] as Dictionary).get("march_asked|%d" % int(ours.id), -1))
+		if (at < 0 or _now() - at >= 30) and not _told(slot, "march_answer|%d" % int(ours.id)):
+			_maybe_ask_march(slot, key, vars, _toward(w, war), int(ours.id))
+	# 4. scouts' warning
+	if not ours.is_empty() and not theirs.is_empty():
+		var d_km := _dist_m(ours, theirs) / 1000.0
+		var wk := "warn|%d|%d" % [int(ours.id), int(theirs.id)]
+		if d_km <= WARN_KM and not _told(slot, wk) and not (_vb() != null and _vb().is_active()):
+			_mark(slot, wk)
+			_tell(slot, "warning", "Scouts ride in: the host of %s is %.1f km from ours. The two will meet within two hours%s." % [
+				vars.enemy, d_km, " - you stand in the line" if not (st["march"] as Dictionary).is_empty() else ""])
+	# 5. battles: the count of battles won and lost moved
+	var bk := "battles|%s|%d|%d" % [key, int(war.won), int(war.lost)]
+	if int(war.won) + int(war.lost) > 0 and not _told(slot, bk):
+		_mark(slot, bk)
+		var vb2 := _vb()
+		var fought_here := vb2 != null and not vb2.history.is_empty() and int((vb2.history.back() as Dictionary).get("ours", 0)) == int(w.army)
+		if not fought_here:
+			_tell(slot, "battle", "News of the battle: the host of %s %s %s. Ours now %d men, theirs %d. The war stands at %d won, %d lost." % [
+				vars.realm, "beat" if int(war.score) > 0 else "was beaten by", vars.enemy, vars.men, vars.their_men, int(war.won), int(war.lost)])
+		_end_march(slot, "")
+		_offer_terms(slot, w, war, bk)
+	elif int(war.won) + int(war.lost) > 0:
+		var last := int((slot_state(slot)["told"] as Dictionary).get("terms_refused|" + key, -1))
+		if last >= 0 and _now() - last >= TERMS_AGAIN_H * 60:
+			(slot_state(slot)["told"] as Dictionary).erase("terms_refused|" + key)
+			_offer_terms(slot, w, war, "again|%s|%d" % [key, _now()])
+
+
+func _peace_step(slot: int, w: Dictionary) -> void:
+	var cost0: Dictionary = slot_state(slot)["cost0"]
+	var live := {}
+	for war: Dictionary in w.wars:
+		live[String(war.key)] = true
+	for key: String in cost0.keys():
+		if live.has(key):
+			continue
+		if not key.begins_with("%d|" % int(w.realm)):
+			_fallen_step(slot, w, key)
+			continue
+		var spent := int(cost0[key]) - int(w.treasury)
+		cost0.erase(key)
+		_end_march(slot, "")
+		if _told(slot, "peace|" + key):
+			continue
+		_mark(slot, "peace|" + key)
+		var dictated := _dictated_text(int(w.realm), int(key.get_slice("|", 2)))
+		var eid := int(key.get_slice("|", 1))
+		var ename := "the enemy"
+		for r: Dictionary in _ch().call(&"get_realms"):
+			if int(r.id) == eid:
+				ename = String(r.get("name", ename))
+		_tell(slot, "peace", words("peace") % [
+			ename, String(w.realm_name), int(w.treasury) + spent, int(w.treasury), "-" if spent >= 0 else "+", absi(spent)])
+		if dictated != "":
+			var txt := words("dictated") % [ename, dictated]
+			_tell(slot, "dictated", txt)
+			_offer_news(slot, "dictated", key, txt)
+
+
+## The valley's town has another lord and the realm of war `key` is gone: the reign is over, told once.
+func _fallen_step(slot: int, w: Dictionary, key: String) -> void:
+	var rid := int(key.get_slice("|", 0))
+	var rname := ""
+	for r: Dictionary in _ch().call(&"get_realms"):
+		if int(r.id) == rid:
+			if bool(r.get("alive", false)):
+				return                             # the realm lives on elsewhere
+			rname = String(r.get("name", ""))
+	(slot_state(slot)["cost0"] as Dictionary).erase(key)
+	_end_march(slot, "")
+	if rname == "" or _told(slot, "fallen|%d" % rid):
+		return
+	_mark(slot, "fallen|%d" % rid)
+	var txt := words("fallen") % [rname, String(w.realm_name), String((w.here as Dictionary).get("name", ""))]
+	_tell(slot, "fallen", txt)
+	_offer_news(slot, "fallen", key, txt)
+
+
+## The Chronicle's own words of a peace dictated to `realm` since `since` ("" when the war ended otherwise).
+func _dictated_text(realm: int, since: int) -> String:
+	var ch := _ch()
+	var n := int(ch.call(&"event_count"))
+	var evs: Array = ch.call(&"events_since", maxi(0, n - EVENTS_BACK), 0.0, false)
+	for i in range(evs.size() - 1, -1, -1):
+		var ev: Dictionary = evs[i]
+		if int(ev.get("tick", 0)) < since:
+			break
+		if int(ev.get("subkind", 0)) == DIR_DICTATED and String(DirectiveDesk._event_kind_name(int(ev.get("kind", 0)))) == "PolicyEnacted" \
+				and Array(ev.get("actors", [])).any(func(a: Variant) -> bool: return _actor_id(a) == realm):
+			return _sentence(DirectiveDesk._body(String(ev.get("text", "")), int(ev.get("tick", 0))))
+	return ""
+
+
+## Who joined the enemy's host at the march, from the Chronicle's record ("" for nobody).
+func _joined(war: Dictionary) -> String:
+	var ch := _ch()
+	var names: Array = []
+	var n := int(ch.call(&"event_count"))
+	for ev: Dictionary in ch.call(&"events_since", maxi(0, n - EVENTS_BACK), 0.0, false):
+		if int(ev.get("tick", 0)) < int(war.since) or int(ev.get("subkind", 0)) != AC_WAR_ANSWERED \
+				or String(DirectiveDesk._event_kind_name(int(ev.get("kind", 0)))) != "AllianceCall":
+			continue
+		var ids: Array = Array(ev.get("actors", [])).map(func(a: Variant) -> int: return _actor_id(a))
+		if ids.size() >= 3 and int(ids[0]) == int(war.enemy):
+			for r: Dictionary in ch.call(&"get_realms"):
+				if int(r.id) == int(ids[2]):
+					names.append(String(r.get("name", "")))
+	return words("answer_join").join(PackedStringArray(names))
+
+
+static func _actor_id(a: Variant) -> int:
+	return int((a as Dictionary).get("id", 0)) if a is Dictionary else int(a)
+
+
+static func _sentence(t: String) -> String:
+	var x := t.strip_edges()
+	return (x.left(1).to_upper() + x.substr(1) + ("" if x.ends_with(".") else ".")) if x != "" else ""
+
+
+# ------------------------------------------------------------------ the march
+
+func _maybe_ask_march(slot: int, key: String, vars: Dictionary, toward: String, army: int) -> void:
+	# Only a war the crown declared asks: in a war others brought, the pledge itself opens the battle (on_march).
+	if on_march(host, slot):
+		return
+	var vb := _vb()
+	if vb == null or int(vb.marching.get(slot, 0)) != army or not (slot_state(slot)["march"] as Dictionary).is_empty():
+		return
+	if _queue.any(func(q: Dictionary) -> bool: return String(q.kind) == "march") or card_kind() == "march":
+		return
+	_mark(slot, "march_asked|%d" % army)
+	_enqueue({"slot": slot, "kind": "march", "key": key, "army": army, "spec": {
+		"title": "The host marches",
+		"subtitle": "%s against %s" % [String(vars.realm), String(vars.enemy)],
+		"body": "The levy falls in behind the banners on the road toward %s. You said you would march with it: the hours pass on the road until the hosts meet, and you and your band stand in its line. Or stay, and hear the news here." % toward,
+		"facts": [{"k": "Our host", "v": "%d men" % int(vars.men)}, {"k": "Theirs", "v": "%d men" % int(vars.their_men)},
+			{"k": "The war costs", "v": words("a_day") % int(vars.a_day)}],
+		"choices": [{"id": "march_now", "text": "March with the host now", "hint": "Up to %d hours on the road" % MARCH_CAP_H, "enabled": true},
+			{"id": "march_stay", "text": "Stay in the valley", "hint": "The host marches without you", "enabled": true}],
+		"show_hints": true, "realm_material": words("card_material")}})
+
+
+## Begins the march: the slot stands at the muster field's edge with the levy; the hours pass in _step_march.
+func begin_march(slot: int) -> Dictionary:
+	var w := read_world()
+	if w.is_empty() or int(w.army) == 0:
+		return {"ok": false, "reason": "no_host"}
+	var st := slot_state(slot)
+	st["march"] = {"army": int(w.army), "h": 0, "t0": _now()}
+	var vb := _vb()
+	if vb != null:
+		vb.march_with(slot, int(w.army))
+	var mf := ValleyMusterField.of(host) if host != null else null
+	var actor: Node3D = host.get(&"player_actor") as Node3D if host != null and slot == local_slot() else null
+	if mf != null and actor != null:
+		var p := mf.field_pos()
+		actor.global_position = p + Vector3(0.0, 0.5, 0.0)
+	_tell(slot, "march_begin", "You fall in with the levy at the edge of the town. The road and the hours pass.")
+	return {"ok": true}
+
+
+func _end_march(slot: int, line: String) -> void:
+	var st := slot_state(slot)
+	if (st["march"] as Dictionary).is_empty():
+		return
+	st["march"] = {}
+	if line != "":
+		_tell(slot, "march_end", line)
+
+
+## While a slot marches: one hour a step (every few frames so ValleyBattle sees each hour), until the hosts are
+## within its meeting reach (then the battle opens around the slot), the war ends, or MARCH_CAP_H hours pass.
+func _step_march() -> void:
+	var slot := local_slot()
+	var m: Dictionary = slot_state(slot)["march"]
+	if m.is_empty():
+		return
+	var vb := _vb()
+	if vb == null or vb.is_active() or _busy(true):
+		return
+	if _march_wait > 0:
+		_march_wait -= 1
+		return
+	var rb := vb.realm_battle()
+	var meet := rb.find_meeting(slot, int(m.army))
+	if not meet.is_empty():
+		var r := vb.open_battle(slot, meet)
+		if bool(r.get("ok", false)):
+			_tell(slot, "march_battle", "After %d hours on the road the hosts meet. The lines dress for battle." % int(m.h))
+			slot_state(slot)["march"] = {}
+			return
+	var w := read_world()
+	if w.is_empty() or int(w.army) != int(m.army) or (w.wars as Array).is_empty():
+		_end_march(slot, "The march is over: the host is gone from the field.")
+		return
+	if int(m.h) >= MARCH_CAP_H:
+		_end_march(slot, "After %d hours the host settles before the walls; you come back to the valley." % int(m.h))
+		return
+	var clock: Variant = host.get(&"living_clock") if host != null else null
+	if clock == null:
+		return
+	(clock as Object).call(&"advance_minutes", 60)
+	if (clock as Object).has_method(&"flush_jobs"):
+		(clock as Object).call(&"flush_jobs")
+	m["h"] = int(m.h) + 1
+	_march_wait = 2
+	var ours: Dictionary = (w.armies as Dictionary).get(int(w.army), {})
+	var near := INF
+	for war: Dictionary in w.wars:
+		var th: Dictionary = (w.armies as Dictionary).get(int(war.enemy_army), {})
+		if not th.is_empty():
+			near = minf(near, _dist_m(ours, th) / 1000.0)
+	var line := "On the march with the host: %d h." % int(m.h)
+	if near < INF:
+		line += " Their host is %.1f km ahead." % near
+	_caption(line)
+
+
+# ------------------------------------------------------------------ terms
+
+func _offer_terms(slot: int, w: Dictionary, war: Dictionary, key: String) -> void:
+	var desk := _desk()
+	if desk == null:
+		return
+	var rows: Array = []
+	for o: Dictionary in desk.terms_options(slot):
+		if bool(o.get("enabled", false)) and int(String(o.id).get_slice(":", 1)) == int(war.town):
+			rows.append(o)
+	if rows.is_empty():
+		return
+	var won := int(war.score) > 0
+	var choices: Array = []
+	for o: Dictionary in rows:
+		choices.append({"id": String(o.id), "text": String(o.label), "hint": String(o.hint).get_slice(". Price:", 1).strip_edges().trim_prefix(" "), "enabled": true})
+	choices.append({"id": "fight_on", "text": "Fight on", "hint": words("fight_on.hint") % int(war.upkeep_day), "enabled": true})
+	_enqueue({"slot": slot, "kind": "terms", "key": String(war.key), "spec": {
+		"title": "%s %s" % [String(war.enemy_name), "sues for peace" if won else "names its terms"],
+		"subtitle": "Terms of peace",
+		"body": words("terms_body_won" if won else "terms_body_lost") % String(war.enemy_name),
+		"facts": [{"k": "The war", "v": "%d won, %d lost (score %d)" % [int(war.won), int(war.lost), int(war.score)]},
+			{"k": "The treasury", "v": words("treasury") % int(w.treasury)}, {"k": "It costs", "v": words("a_day") % int(war.upkeep_day)}],
+		"choices": choices, "show_hints": true, "realm_material": words("card_material")}})
+
+
+## The envoys' card: who stands beside the enemy, in numbers, and the last chance to call the war off.
+func _offer_answer(slot: int, w: Dictionary, war: Dictionary) -> void:
+	var row: Dictionary = war.row
+	var answer: Array = row.get("answer", [])
+	if answer.is_empty():
+		return
+	var vars := _vars(w, war)
+	var facts: Array = [{"k": "Our host", "v": "%d men" % int(vars.men)}, {"k": String(vars.enemy), "v": "%d men" % int(vars.their_men)}]
+	for a: Dictionary in answer:
+		facts.append({"k": String(a.get("realm_name", "")), "v": "%d men" % int(a.get("men", 0))})
+	var recall := ""
+	var desk := _desk()
+	for o: Dictionary in (desk.terms_options(slot) if desk != null else []):
+		if String(o.id).begins_with("terms_recall_war:") and bool(o.get("enabled", false)) and String(o.get("realm_name", "")) == String(war.enemy_name):
+			recall = String(o.id)
+	var choices: Array = [{"id": "stand", "text": words("answer.stand"), "hint": words("answer.stand.hint"), "enabled": true}]
+	if recall != "":
+		choices.append({"id": recall, "text": words("answer.recall"), "hint": words("answer.recall.hint"), "enabled": true})
+	_enqueue({"slot": slot, "kind": "answer", "key": String(war.key), "spec": {
+		"title": words("answer.title"), "subtitle": "%s against %s" % [String(vars.realm), String(vars.enemy)],
+		"body": words("answer.body") % [DirectiveDesk.answer_names(answer), String(vars.enemy)],
+		"facts": facts, "choices": choices, "show_hints": true, "realm_material": words("card_material")}})
+
+
+## A card that only tells (a peace dictated, a crown lost): one way on.
+func _offer_news(slot: int, kind: String, key: String, text: String) -> void:
+	if text == "":
+		return
+	_enqueue({"slot": slot, "kind": kind, "key": key, "text": text, "spec": {
+		"title": words(kind + "_card.title"), "subtitle": words("fallen_card.sub") if kind == "fallen" else "", "body": RealmWatch._sentence_case(text), "facts": [],
+		"choices": [{"id": "go_on", "text": words(kind + "_card.go"), "hint": "", "enabled": true}],
+		"show_hints": false, "realm_material": words("card_material")}})
+
+
+func choose(slot: int, kind: String, key: String, choice_id: String) -> Dictionary:
+	_answered(slot, kind, key)
+	if kind == "fallen" or kind == "dictated" or (kind == "answer" and choice_id == "stand"):
+		return {"ok": true}
+	if kind == "march":
+		var vb0 := _vb()
+		var aid := int(vb0.marching.get(slot, 0)) if vb0 != null else 0
+		if aid != 0:
+			_mark(slot, "march_answer|%d" % aid)
+		if choice_id == "march_now":
+			return begin_march(slot)
+		var vb := _vb()
+		if vb != null:
+			vb.march_with(slot, 0)
+		_tell(slot, "march_stay", "You stay in the valley; the host marches without you.")
+		return {"ok": true}
+	if kind == "terms" or kind == "answer":
+		if choice_id == "fight_on":
+			_mark(slot, "terms_refused|" + key)
+			_tell(slot, "fight_on", "You send the envoy away. The war goes on.")
+			return {"ok": true}
+		var desk := _desk()
+		var r := desk.issue(slot, choice_id) if desk != null else {"ok": false}
+		if bool(r.get("ok", false)):
+			var pol := desk.realm_state(slot)
+			_tell(slot, "terms", words("terms_done") % [String(r.get("text", "Peace is made.")), int(float(pol.get("treasury", 0.0)))])
+			poll()
+		else:
+			_tell(slot, "terms_refused", String(r.get("reason_text", "The terms are not taken.")))
+		return r
+	return {"ok": false}
+
+
+# ------------------------------------------------------------------ surfaces
+
+## True while something else holds the screen (a card, the pause, a battle): one large event at a time.
+func _busy(for_march := false) -> bool:
+	if host == null:
+		return true
+	if _card != null and is_instance_valid(_card) and _card.is_open():
+		return true
+	if host.has_method(&"_is_any_modal_open") and bool(host.call(&"_is_any_modal_open")):
+		return true
+	var vb := _vb()
+	return not for_march and vb != null and vb.is_active()
+
+
+func _show_next() -> void:
+	if _queue.is_empty() or _busy():
+		return
+	var q: Dictionary = _queue.pop_front()
+	if int(q.slot) != local_slot() or _stale(q):
+		_answered(int(q.slot), String(q.kind), String(q.key))
+		return
+	if _card == null or not is_instance_valid(_card):
+		_card = InteractionCardPresenter.new()
+		_card.name = "WarCampaignCard"
+		add_child(_card)
+		_card.choice_selected.connect(_on_card_choice)
+		_card.dismissed.connect(_on_card_dismissed)
+	_card.bind(host.get(&"hud_orchestrator"), int(q.slot))
+	_card_slot = int(q.slot)
+	_card_kind = String(q.kind)
+	_card_key = String(q.key)
+	_card.present(q.spec)
+	if host.has_method(&"sync_modal_input_state"):
+		host.call(&"sync_modal_input_state", true)
+
+
+## A card whose moment has passed is dropped, not shown: a march once the hosts have met or the slot no longer marches;
+## terms once the war is over or the ruler can no longer offer them.
+func _stale(q: Dictionary) -> bool:
+	if String(q.kind) == "fallen" or String(q.kind) == "dictated":
+		return false
+	var w := read_world()
+	var war: Dictionary = {}
+	for x: Dictionary in w.get("wars", []):
+		if String(x.key) == String(q.key):
+			war = x
+	if war.is_empty():
+		return true
+	if String(q.kind) == "answer":
+		return _now() >= int((war.row as Dictionary).get("march_tick", 0))
+	if String(q.kind) == "march":
+		var vb := _vb()
+		return int(war.won) + int(war.lost) > 0 or vb == null or int(vb.marching.get(int(q.slot), 0)) != int(q.get("army", 0)) or int(w.army) != int(q.get("army", 0))
+	if String(q.kind) == "terms":
+		var desk := _desk()
+		return desk == null or not desk.terms_options(int(q.slot)).any(func(o: Dictionary) -> bool: return bool(o.get("enabled", false)) and int(String(o.id).get_slice(":", 1)) == int(war.town))
+	return false
+
+
+func is_card_open() -> bool:
+	return _card != null and is_instance_valid(_card) and _card.is_open()
+
+
+func card_kind() -> String:
+	return _card_kind if is_card_open() else ""
+
+
+func pending() -> Array:
+	return _queue.map(func(q: Dictionary) -> String: return String(q.kind))
+
+
+func _on_card_choice(choice_id: String) -> void:
+	var kind := _card_kind
+	_card.dismiss()
+	choose(_card_slot, kind, _card_key, choice_id)
+
+
+func _on_card_dismissed() -> void:
+	_answered(_card_slot, _card_kind, _card_key)
+	if _card_kind == "terms":
+		_mark(_card_slot, "terms_refused|" + _card_key)      # closed without a choice: as "Fight on"
+	_card_kind = ""
+	if host != null and host.has_method(&"sync_modal_input_state"):
+		host.call(&"sync_modal_input_state", true)
+
+
+func _tell(slot: int, kind: String, said: String) -> void:
+	var text := RealmWatch._sentence_case(said)
+	log_lines.append({"t": _now(), "slot": slot, "kind": kind, "text": text})
+	if log_lines.size() > 200:
+		log_lines.pop_front()
+	var s := _session()
+	var rw: RealmWatch = s.get(&"realm_watch") as RealmWatch if s != null else null
+	var sid := int(s.get(&"active_settlement_id")) if s != null else 0
+	if rw != null:
+		var hid := "campaign|%s|%d|%d" % [kind, slot, _now()]
+		rw._post_board(hid, "war", "The war", text, _now())          # the notice board (RealmWatch's own surface)
+		rw._notify(slot, "event.War", text, sid, _now(), 0.85)       # the toast / notice feed
+		if kind in ["battle", "peace", "terms"]:
+			rw._rumour(slot, "war_%s_%d" % [kind, _now()], text, sid, _now())   # the journal's rumours: the talk of the town
+	_caption(text)
+
+
+func _caption(text: String) -> void:
+	var cs: Variant = host.get(&"caption_strip") if host != null else null
+	if cs != null and is_instance_valid(cs) and (cs as Object).has_method(&"push_caption"):
+		(cs as Object).call(&"push_caption", &"war", text, SoundBank.BUS_VOICE, "", false)

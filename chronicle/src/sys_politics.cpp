@@ -510,6 +510,13 @@ void intent_army(Ctx& c) {
         }
         return;                                                   // the lower id initiates
     }
+    if (!w.directives.empty()) {                                  // a decree war (cloud U, players.cpp): no draw
+        if (war_host_holds(w, a)) return;                         // the host waits at home until the morning
+        if (const EntityId o = war_intercept(w, a)) {             // the realm the decree named goes out to meet it
+            move_to(w.party(o).x, w.party(o).z);
+            return;
+        }
+    }
     EntityId goal = a.goal;
     if (!goal || !w.at_war(a.owner, w.settlement(goal).owner)) {
         goal = 0; i64 best = -1;
@@ -538,6 +545,10 @@ void intent_army(Ctx& c) {
         RngCursor rs = c.rng(Stream::FIRE_Ignite, goal);         // will the town be put to the torch?
         fx hour = fx_min(prog, F(1, 240));
         if (w.P.siege_rate != FX_ONE && w.live_player()) hour = fx_mul(hour, w.P.siege_rate);
+        // A decree war (cloud U, players.cpp): a realm whose host is beaten and gone cannot hold a town for months. Its
+        // siege is over within politics.war_siege_days, so a war already lost comes to its end.
+        if (!w.directives.empty() && directive_war(w, a.owner, g.owner) && !party_alive(w, w.faction(g.owner).army))
+            hour = fx_max(hour, fx_div(FX_ONE, fx_from_int(24 * w.P.war_siege_days)) + 1);
         c.emit(OP_SIEGE, goal, hour, rs.unit(), 0, 0, war_cause(w, a.owner, g.owner));
     } else move_to(g.x, g.z);
 }

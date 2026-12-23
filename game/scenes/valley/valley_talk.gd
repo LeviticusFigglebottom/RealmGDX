@@ -178,7 +178,6 @@ func _maud_menu(menu: Array) -> Array:
 func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 	var out := ValleyOpening.of(host).enrich(player_slot, resp)
 	var npc := int(out.get("npc", 0))
-	_speak(npc, out.get("lines", []))
 	if npc == 0 or bool(out.get("closed", false)):
 		return out
 	if _is_maud(npc):
@@ -196,6 +195,8 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 			if not n.is_empty():
 				_offer[npc] = n
 				_hook_lines(out, npc, n)
+	if _resident_key(npc) == "marta_quillfeather" and not String(out.get("outcome", "")).begins_with("room"):
+		out["menu"] = FlagonRoom.with_row(out.get("menu", []))
 	if _offer.has(npc):
 		var menu: Array = (out.get("menu", []) as Array).duplicate()
 		var at := menu.size()
@@ -208,7 +209,8 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 	out = SiteLoot.talk_decorate(self, out, npc)  # cloud DB loot: a keepsake's owner asks for it back
 	out = ValleyOnward.talk_decorate(self, out, npc, opening)  # cloud Y: what the town says of a thread on the road
 	out = ValleyRumours.talk_decorate(self, out, npc)  # cloud U part 4: a trader sells the valley's map and a book
-	return ValleyFamily.of(host).decorate_talk(self, out, npc, opening)  # lane N family: the Court row, the household, remembrance
+	out = ValleyFamily.of(host).decorate_talk(self, out, npc, opening)  # lane N family: the Court row, the household, remembrance
+	return ValleyNeeds.of(host).decorate_talk(self, out, npc)  # lane N (QA audit 2): Matron Edyth dresses the hurt from her talk
 
 
 ## Cloud M part 4 (docs/cloud/m/DEEDS.md): the town talks about what the player's newest deed here did, with
@@ -227,21 +229,12 @@ func _consequence_line(resp: Dictionary, npc: int) -> void:
 	resp["lines"] = lines
 
 
-## The resident's face says the line: the mouth moves as long as it would take to say, and the brow follows how they
-## feel about the player's company.
-func _speak(npc: int, lines: Array) -> void:
+func _speaker_rig(npc: int) -> VoxelRig:
+	if _is_maud(npc) and _mounts() != null:
+		return _mounts().master_rig as VoxelRig
 	var r := _residents()
-	var a := r.agent(_resident_key(npc)) if r != null and npc != 0 else null
-	if a == null or a.rig == null or not is_instance_valid(a.rig):
-		return
-	var said := 0.0
-	for l: Dictionary in lines:
-		if int(l.get("who", 0)) == npc:
-			said += VoxelRig.speech_secs(String(l.get("text", "")))
-	var rig := a.rig as VoxelRig
-	rig.talk(minf(said, 9.0))
-	var mood := int((_store().call(&"person", npc) as Dictionary).get("mood", 0)) if _store().has_method(&"person") else 0
-	rig.set_mood(&"pleased" if mood >= 15 else (&"stern" if mood <= -15 else &"rest"), said + 2.0)
+	var a := r.agent(_resident_key(npc)) if r != null else null
+	return a.rig as VoxelRig if a != null and a.rig != null and is_instance_valid(a.rig) else null
 
 
 func _is_giver(npc: int) -> bool:
@@ -329,10 +322,13 @@ func _maud_trade(slot: int) -> void:
 
 func _scene_choice(choice: String) -> Dictionary:
 	if choice == "topic:rumours" or choice.begins_with("rumours:"): return ValleyRumours.talk_choice(self, choice)  # cloud U part 4: tellers and a trader's map
-	if choice.begins_with("family:"): return ValleyFamily.of(host).talk_choice(self, choice)
-	if choice.begins_with(SiteLoot.MENU_PREFIX): return SiteLoot.talk_choice(self, choice)  # cloud DB loot: a keepsake goes home  # lane N family: courting rows
+	if choice.begins_with("family:"): return ValleyFamily.of(host).talk_choice(self, choice)  # lane N family: courting rows
+	if choice.begins_with("needs:"): return ValleyNeeds.of(host).talk_choice(self, choice)  # lane N (QA audit 2): the healer's rows
+	if choice.begins_with(SiteLoot.MENU_PREFIX): return SiteLoot.talk_choice(self, choice)  # cloud DB loot: a keepsake goes home
 	if choice.begins_with("maud:") and _is_maud(talking):
 		return _maud_choice(choice)
+	if choice.begins_with(FlagonRoom.ASK) and _resident_key(talking) == "marta_quillfeather":
+		return _room_choice(choice)
 	if choice != "hook:accept":
 		return {}
 	var npc := talking
@@ -357,6 +353,27 @@ func _scene_choice(choice: String) -> Dictionary:
 	var menu: Array = svc.call(&"_menu", pid, npc, c, sess)
 	return {"npc": npc, "player": pid, "speaker": _giver_name(npc), "lines": lines, "menu": menu, "closed": false,
 		"outcome": "accepted" if bool(res.get("ok", false)) else "", "accept": res}
+
+
+## Marta's room, asked for in the village: her price and hour, then the night itself.
+func _room_choice(choice: String) -> Dictionary:
+	var s := _session()
+	var pid := _player_person()
+	var svc := _service()
+	var c: Dictionary = Ctx.build(_store(), talking, pid, svc.call(&"memory", pid), svc.call(&"overrides_for", pid))
+	var sess: Dictionary = (svc.get(&"sessions") as Dictionary).get("%d:%d" % [pid, talking], {})
+	var resp := {"npc": talking, "player": pid, "speaker": _giver_name(talking), "lines": [], "menu": [], "closed": true, "outcome": "room"}
+	if choice == FlagonRoom.TAKE:
+		(func() -> void:
+			close()
+			host.call(&"action_rest_tavern")).call_deferred()
+		return resp
+	var sf: ValleySurfaces = s.get(&"surfaces")
+	var now := ValleyOrientation.visible_minute(host)
+	var out := FlagonRoom.answer(resp, choice, svc.call(&"_menu", pid, talking, c, sess), sf.room_rate(FlagonRoom.INN_ID), sf.coin_of(player_slot),
+		FlagonRoom.wake_at(now), FlagonRoom.refusal(s, player_slot, now))
+	out["outcome"] = "room"
+	return out
 
 
 func _modal_changed(_open: bool) -> void:

@@ -170,7 +170,7 @@ func _run() -> void:
 	for id: String in by_sign:
 		all_known = all_known and mk.knows_road(slot, id)
 	var sign_marks := mk.snapshot(slot, {"kinds": ["sign"], "fog": false})["marks"] as Array
-	_gate("RJ7", prompt == "[E] Read the signpost" and by_sign.size() >= 3 and all_known and sign_marks.size() >= 1,
+	_gate("RJ7", prompt == "[@interact] Read the signpost" and by_sign.size() >= 3 and all_known and sign_marks.size() >= 1,
 		"reading the signpost puts its roads and their places on the map", "%s | posts %d | roads %s | marks %d" % [prompt, posts.size(), str(by_sign), sign_marks.size()])
 
 	# RJ8: buy the valley's map from a trader.

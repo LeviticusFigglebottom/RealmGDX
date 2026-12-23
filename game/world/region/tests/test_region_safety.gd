@@ -145,7 +145,9 @@ func _watch(vw: ValleyWorld, bodies: Array) -> Array:
 			waiting = true
 			w.frames += 1
 			var p := b.global_position
-			w.margin = minf(w.margin, p.y - vw.region.design.sample_height(p.x, p.z))
+			# Against the ground the body meets: the page's cells once built (on a slope they step up to 0.25 m under
+			# the design's smooth height), the design's own before.
+			w.margin = minf(w.margin, p.y - vw.region.ground_y(p.x, p.z))
 			w.drift = maxf(w.drift, Vector2(p.x - (at0[i] as Vector3).x, p.z - (at0[i] as Vector3).z).length())
 			if b is RigActor:
 				(b as RigActor).move_dir = Vector3(1, 0, 0)
@@ -256,7 +258,7 @@ func _world_gates() -> void:
 		least = minf(least, k.margin)
 		most = maxf(most, k.drift)
 	_ok(all, "W2 all three are set down (%d, %d, %d ms)" % [(ws[0] as Watch).ms, (ws[1] as Watch).ms, (ws[2] as Watch).ms])
-	_ok(least >= -0.02 and most < 0.3, "W2 none dropped under the design's ground (least %.3f m) or was moved (%.3f m)" % [least, most])
+	_ok(least >= -0.02 and most < 0.3, "W2 none dropped under the ground (least %.3f m) or was moved (%.3f m)" % [least, most])
 	b.move_dir = Vector3.ZERO
 	await _frames(90)
 	_ok(_stands(vw, a) and _stands(vw, c) and a.is_on_floor() and c.is_on_floor(), "W2 the two on foot stand on live ground (%s, %s)" % [a.global_position, c.global_position])

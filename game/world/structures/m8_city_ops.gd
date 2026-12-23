@@ -59,7 +59,7 @@ static func _safe_int(v: Variant, fallback: int) -> int:
 
 
 static func place(op_name: StringName, vol: VoxelVolume, pal: VoxelPalette, origin: Vector3i, opts: Dictionary = {}) -> Dictionary:
-	if vol == null or pal == null:
+	if not is_instance_valid(vol) or not is_instance_valid(pal):
 		return {}
 	match op_name:
 		&"flying_buttress": return flying_buttress(vol, pal, origin, opts)
@@ -106,7 +106,7 @@ class _Ctx:
 		vol = v
 		pal = p
 		origin = o
-		sz = v.get_size() if v != null else Vector3i.ZERO
+		sz = v.get_size() if is_instance_valid(v) else Vector3i.ZERO
 		var raw_fac: Variant = opts.get("facing", Vector3i(0, 0, 1))
 		var fac := Vector3i(0, 0, 1)
 		if raw_fac is Vector3i:
@@ -139,7 +139,7 @@ class _Ctx:
 		return &"stone"
 
 	func shade(group: StringName, idx: int) -> int:
-		if pal == null or not pal.groups.has(group):
+		if not is_instance_valid(pal) or not pal.groups.has(group):
 			return 1
 		var g: Array = pal.groups[group]
 		if g.is_empty():
@@ -147,13 +147,13 @@ class _Ctx:
 		return g[clampi(idx, 0, g.size() - 1)]
 
 	func pick(group: StringName, p: Vector3i) -> int:
-		if pal == null or not pal.groups.has(group):
+		if not is_instance_valid(pal) or not pal.groups.has(group):
 			return 1
 		return pal.pick(group, p.x, p.y, p.z)
 
 	func timber(p: Vector3i, vertical: bool, group := &"") -> int:
-		var gn: StringName = group if (group != &"" and pal != null and pal.groups.has(group)) else grp(&"timber", [&"oak", &"dtimber", &"wood"])
-		if pal == null or not pal.groups.has(gn):
+		var gn: StringName = group if (group != &"" and is_instance_valid(pal) and pal.groups.has(group)) else grp(&"timber", [&"oak", &"dtimber", &"wood"])
+		if not is_instance_valid(pal) or not pal.groups.has(gn):
 			return 1
 		var g: Array = pal.groups[gn]
 		var n := VoxelVolume.hash3(p.x, p.y / 5 if vertical else p.y, p.z) if vertical else VoxelVolume.hash3(p.x / 5, p.y, p.z / 5)
@@ -161,8 +161,8 @@ class _Ctx:
 		return g[idx]
 
 	func stone(p: Vector3i, group := &"") -> int:
-		var gn: StringName = group if (group != &"" and pal != null and pal.groups.has(group)) else grp(&"stone", [&"ashlar", &"cstone", &"dstone", &"stone"])
-		if pal == null or not pal.groups.has(gn):
+		var gn: StringName = group if (group != &"" and is_instance_valid(pal) and pal.groups.has(group)) else grp(&"stone", [&"ashlar", &"cstone", &"dstone", &"stone"])
+		if not is_instance_valid(pal) or not pal.groups.has(gn):
 			return 1
 		if gn == &"brick" and pal.groups.has(&"mortar"):
 			return Masonry.brick(pal, p.x, p.y, p.z, gn)
@@ -171,7 +171,7 @@ class _Ctx:
 		return pal.pick(gn, p.x, p.y, p.z)
 
 	func put_w(p: Vector3i, id: int) -> void:
-		if vol == null or p.x < 0 or p.y < 0 or p.z < 0 or p.x >= sz.x or p.y >= sz.y or p.z >= sz.z:
+		if not is_instance_valid(vol) or p.x < 0 or p.y < 0 or p.z < 0 or p.x >= sz.x or p.y >= sz.y or p.z >= sz.z:
 			return
 		vol.set_voxel(p.x, p.y, p.z, id)
 		if id != 0:

@@ -350,7 +350,7 @@ func skill_cards() -> Array:
 			if TradeSkills.WORK_FOR_SKILL.values().has(sk_id):
 				# B2 skills (cloud X): what the trade is felt as (TradeSkills, the forge shift's pay) and how far plain work teaches.
 				shift_bonus = TradeSkills.shift_bonus_cp(lvl_f)
-				lines2.append(t("char.craft_skill.shift_bonus", {"cp": shift_bonus}))
+				lines2.append(t("char.craft_skill.shift_bonus", {"money": VoiceWords.money(int(shift_bonus))}))
 				var nb := TradeSkills.next_bonus_level(lvl_f)
 				if nb > 0:
 					lines2.append(t("char.craft_skill.shift_next", {"level": nb}))

@@ -47,7 +47,7 @@ func _init() -> void:
 		"StructureRegistry.furnish_archetypes(): 24 rows from structures/furnish_archetypes.json")
 	_check(QuestNamesT.meeting_house_names().size() == 6 and str(QuestNamesT.meeting_house_names()[0]) == "The Hearth & Barrel"
 		and str(QuestNamesT.meeting_house_names_bare()[5]) == "Red Goose", "QuestNames meeting houses (order kept)")
-	_check(QuestNamesT.rival_names().size() == 6 and str(QuestNamesT.rival_names()[0]) == "Aldric Longstride",
+	_check(QuestNamesT.rival_names().size() == 6 and str(QuestNamesT.rival_names()[0]) == "Baldwin Longstride",
 		"QuestNames rivals (order kept)")
 	_check(QuestNamesT.male_given_names().size() == 23 and QuestNamesT.female_given_names().size() == 17
 		and str(QuestNamesT.male_given_names()[22]) == "Hal" and str(QuestNamesT.female_given_names()[0]) == "Brana",
@@ -169,7 +169,7 @@ func _second_theme_stub(gs: GameSession) -> void:
 		"fantasy chronicle tag labels unchanged (Crown, Fealty, Treaty)")
 	_check(fan["n_options"] == 4 and fan["option0"] == "Deliver Relief Grain at Fair Price" and fan["option0_coin"] == 75,
 		"fantasy shortage resolutions unchanged (4 branches, first 'Deliver Relief Grain at Fair Price', 75)")
-	_check(fan["prize"] == "silver", "fantasy contest prize binding unchanged (silver)")
+	_check(fan["prize"] == "a purse", "fantasy contest prize binding is X's one money word (a purse; it was silver, VOICE.md 4)")
 	_check(fan["smithy_role"] == "smith" and fan["knapper_role"] != "smith", "fantasy: a smithy is a smith's, a knapper_hut is not a known type")
 	_check(fan["work_farmer"] == str(["barn", "farm", "yard", "stall"]) and fan["work_knapper"] == str(["default"]),
 		"fantasy work-site order unchanged (farmer: barn, farm, yard, stall)")

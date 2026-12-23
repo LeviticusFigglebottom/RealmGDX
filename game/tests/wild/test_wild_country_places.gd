@@ -531,7 +531,7 @@ func _run() -> void:
 	var good := 0
 	var notes: Array = []
 	for a: Dictionary in acts + ([farm_res] if not farm_res.is_empty() else []):
-		if String(a["prompt"]).begins_with("[E]") and String(a["card"]).contains("card:") and not (a["changed"] as Array).is_empty():
+		if String(a["prompt"]).begins_with("[@interact]") and String(a["card"]).contains("card:") and not (a["changed"] as Array).is_empty():
 			good += 1
 		notes.append("%s: '%s' %s %s %s" % [a["id"], a["prompt"], a["card"], a["pressed"], str(a["changed"]).left(120)])
 	var same := snap(p, pl, "")
@@ -545,7 +545,7 @@ func _run() -> void:
 	elif nature_res.is_empty():
 		_gate("WC6", false, "a nature set piece of the ten kinds near the road: prompt, card, a change", "none of the ten kinds within 60 m of the route")
 	else:
-		_gate("WC6", String(nature_res.get("prompt", "")).begins_with("[E]") and String(nature_res.get("card", "")).contains("card:") and not (nature_res.get("changed", []) as Array).is_empty(),
+		_gate("WC6", String(nature_res.get("prompt", "")).begins_with("[@interact]") and String(nature_res.get("card", "")).contains("card:") and not (nature_res.get("changed", []) as Array).is_empty(),
 			"a nature set piece (%s): prompt, E, card, a button changes something" % String(nature_res.get("kind", "")), str(nature_res))
 	_gate("WC7", p.trap.count == 0 and int(p.how["tp"]) == 0 and not lost, "no SCRIPT ERROR on the walk; walked by keys (no teleport); never fell through the world",
 		"errors %d %s | how %s | FallNet respawns %d" % [p.trap.count, str(p.trap.lines.slice(0, 4)), str(p.how), w.respawns - falls0])

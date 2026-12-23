@@ -196,7 +196,7 @@ static func map_weapon_id_to_archetype(weapon_id: String, weapon_row: Dictionary
 	var is_two_hand := false
 	if hands_v is int or hands_v is float:
 		is_two_hand = int(hands_v) >= 2
-	elif hands_v is Array and (2 in hands_v) and not (1 in hands_v):
+	elif hands_v is Array and (2 in (hands_v as Array)) and not (1 in (hands_v as Array)):
 		is_two_hand = true
 	match fam:
 		"blade":
@@ -279,9 +279,13 @@ static func build_item(model: String, archetype: String, material_tier: String =
 static func build_shield_item(shield_id: String, shield_kind: String, material_tier: String = "steel") -> Node3D:
 	var m := String(SHIELD_MODEL_OF.get(shield_id, ""))
 	if m == "" or not VoxelGear.has_item(m):
-		return build_shield(shield_kind, material_tier)
+		var plain := build_shield(shield_kind, material_tier)
+		if plain != null and shield_id != "":
+			plain.set_meta(&"shield_id", shield_id)
+		return plain
 	var n := VoxelGear.build_shield(m, normalize_material_tier(material_tier))
 	n.set_meta(&"model", m)
+	n.set_meta(&"shield_id", shield_id)
 	n.set_meta(&"shield_kind", shield_kind)
 	return n
 
