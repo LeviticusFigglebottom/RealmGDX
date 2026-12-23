@@ -1,10 +1,10 @@
-# Result 1223_031154_weapons-wayfarer2 (part, 04:12 UTC)
+# Result 1223_031154_weapons-wayfarer2 (part, 04:15 UTC)
 - branch: claude/pt-weapons-batch @ 6b9ad2ee, driver f1654607; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
-- 0 pass, 2 red; SCRIPT ERROR 0; leaks at exit: none
+- 0 pass, 3 red; SCRIPT ERROR 0; leaks at exit: none
 
-**For the lead: the wayfarer with a knife and bread does badly (all three runs still go; the table follows).** wayfarer_1: 7 downs in 11 minutes and two goblins left at least; wayfarer_2: 5 downs in its first 2 1/2 minutes. In both he then stands for minutes in one of two stalemates, and in neither does a foe's blow leave:
+**For the lead: the traveller with a knife and two breads (wayfarer_1 to 3) does not get through the barrow. No run cleared it in 1200 s; he fell 7, 30 and 3 times, and 4, 5 and all 7 foes were left.** In the first 100 seconds he falls 3 or 4 times in every run; the first fall comes 17 to 27 s after he comes in, to the first spider. That few falls came later in runs 1 and 3 is no good sign: there he stood in a stalemate for 12 and 13 of the 18 minutes. Two kinds, and in both no foe's blow ever leaves:
 - **Stalemate 1, a dying goblin that begins and breaks off (wayfarer_1, from second 217 on, again and again).** With 6 to 9 of its 60 health left it goes "windup", 0.6 s later "flee", 0.7 s later "windup", every 1.3 s, 1.6 to 2.0 m from him. No blow of it is ever resolved (no `BLOW` in the lists). He sees the wind-up each time and guards, so he never strikes either: up to 60 s a fight without a point lost. Careful player and goblin hold each other fast; own2 and wayfarer 1 of the earlier requests stood in the same.
-- **Stalemate 2, a strike that never comes (wayfarer_2, from second 231 for more than a minute and a half).** `barrow_giant_spider_3` went into "attack" at 3.8 m and stays in it; the roll shows it going "round" (no straight way), 1.6 m off with no wall between. A goblin with full health stands "idle" 0.3 to 0.5 m from him all that time and does not strike, as if the spider still held the turn. He guards because a foe within 5 m says "attack". It is not the breath: that had run out.
+- **Stalemate 2, foes that say "attack" and never strike (all of wayfarer_3 from its second minute on: 17 minutes; wayfarer_2 for a minute and a half).** wayfarer_3: he stands at (8187.3, 2.7, -9.5) with 23 health and guards; goblin 5 is 1.0 m from him, goblin 7 1.4 m, both with full health, both in "attack", no wall between, and not one `BLOW` of theirs in 17 minutes. **Both carry the mark `round`** (the way round, because no straight one is clear), and he stands 0.2 m higher than they do (2.7 against 2.5). So the likely cause, not proved here: a hero on a small rise counts as not straight to be reached; they stand before him, wait to come round, and the strike never begins. In wayfarer_2 it was `barrow_giant_spider_3`, "attack" and `round`, 1.6 m off, while a goblin with full health stood idle at 0.4 m. He never gets out because a foe within 5 m says "attack", so he guards; a player would strike.
 - "web cells" in the wayfarer runs counts 3 cells round the middle of his feet; it says 0 even at "You are caught fast in the web", so **do not read it as "he stood outside the web"**. The linen and staff runs print a wider count and whether the spider holds him snared.
 
 `wayfarer` = no bandages, `linen` = two rolls, `staff` = four rolls; times from his coming in. The driver of f1654607 on 6b9ad2ee with prints added by GT4 (lines `GT4 ...`), nothing of what he does is changed. A blow is `hit`, `blocked`, `missed` as the game's own signal says.
@@ -13,6 +13,7 @@
 |---|---|---|---|---|---|
 | wayfarer_1 | 7, stopped | - | 4 at its last roll-call | 1112+ | 4 |
 | wayfarer_2 | 30, stopped | - | 5 at its last roll-call | 1110+ | 6 |
+| wayfarer_3 | 3, stopped | - | 7 at its last roll-call | 1108+ | 3 |
 
 The CAREFUL lines whole:
 ```
@@ -271,10 +272,91 @@ wayfarer_2:
 1100 s GT4 notice 'The spider spits a rope of silk. It clings to your legs.': he at (8187.3, 2.5, 2.7), speed 0.7, web cells within 3 of his feet 0
 ```
 
+wayfarer_3:
+```
+-26 s in hand wpn.short.knife, bar ["Iron knife x0", " x0", " x0", " x0", " x0", "Heel of bread x2", " x0"]
+2 s GT4 notice 'Something moves on the web above you.': he at (8200.2, 2.5, -13.9), speed 1.9, web cells within 3 of his feet 0
+5 s GT4 notice 'Something heavy drops onto you from the dark above!': he at (8195.4, 2.5, -13.9), speed 2.0, web cells within 3 of his feet 0
+5 s GT4 spider blow: hit, 18.0 lost, hp 82, he at (8195.4, 2.5, -13.9), web cells within 3 of his feet 0
+6 s GT4 spider blow: blocked, 12.6 lost, hp 67, he at (8195.4, 2.5, -13.9), web cells within 3 of his feet 0
+8 s GT4 spider blow: blocked, 11.4 lost, hp 52, he at (8194.601, 2.5, -13.7), web cells within 3 of his feet 0
+12 s GT4 notice 'Something moves on the web above you.': he at (8194.0, 2.5, -13.5), speed 0.0, web cells within 3 of his feet 0
+14 s GT4 notice 'Something heavy drops onto you from the dark above!': he at (8194.4, 2.5, -12.8), speed 0.5, web cells within 3 of his feet 0
+14 s GT4 spider blow: hit, 18.0 lost, hp 30, he at (8194.4, 2.5, -12.8), web cells within 3 of his feet 0
+16 s GT4 notice 'The spider spits a rope of silk. It clings to your legs.': he at (8194.8, 2.5, -12.4), speed 0.0, web cells within 3 of his feet 0
+16 s GT4 spider blow: blocked, 12.6 lost, hp 15, he at (8194.8, 2.5, -12.4), web cells within 3 of his feet 0
+18 s GT4 spider blow: blocked, 11.5 lost, hp 0, he at (8194.2, 2.5, -13.0), web cells within 3 of his feet 0
+18 s ROLL going down, he stands at (8194.2, 2.5, -13.0) in cell (379.6, 40.2, 144.1)
+27 s GT4 notice 'The spider spits a rope of silk. It clings to your legs.': he at (8192.9, 2.5, -10.7), speed 0.0, web cells within 3 of his feet 0
+27 s GT4 notice 'Silk lashes about your legs. The spider is weaving you in.': he at (8192.9, 2.5, -10.8), speed 1.4, web cells within 3 of his feet 0
+28 s GT4 spider blow: guard_break, 0.0 lost, hp 34, he at (8192.9, 2.5, -11.9), web cells within 3 of his feet 0
+30 s GT4 spider blow: blocked, 12.5 lost, hp 19, he at (8192.9, 2.5, -11.4), web cells within 3 of his feet 0
+30 s GT4 notice 'You are caught fast in the web.': he at (8192.9, 2.5, -12.3), speed 0.1, web cells within 3 of his feet 42
+31 s GT4 spider blow: blocked, 15.5 lost, hp 0, he at (8192.9, 2.5, -12.3), web cells within 3 of his feet 42
+31 s ROLL going down, he stands at (8192.9, 2.5, -12.3) in cell (357.9, 40.2, 155.4)
+41 s GT4 notice 'The spider spits a rope of silk. It clings to your legs.': he at (8187.3, 2.7, -9.5), speed 15.0, web cells within 3 of his feet 0
+51 s ROLL going down, he stands at (8187.3, 2.7, -9.5) in cell (268.6, 43.3, 200.1)
+60 s GT4 notice 'The spider spits a rope of silk. It clings to your legs.': he at (8187.3, 2.7, -9.5), speed 15.1, web cells within 3 of his feet 0
+79 s GT4 long: no health lost on either side for 15 s; now 170.1; he at (8187.3, 2.7, -9.5) hp 23 reach 2.1; nearest Goblin attack hp 60.0 at (8187.5, 2.5, -10.5), 1.1 m, sees true | foes since: 155.1 barrow_goblin_tribe_5 attack 1.0 m; 156.0 barrow_giant_spider_3 windup 9.6 m; 156.7 barrow_giant_spider_3 flee 9.6 m
+94 s GT4 long: no health lost on either side for 30 s; now 185.1; he at (8187.3, 2.7, -9.5) hp 23 reach 2.1; nearest Goblin attack hp 60.0 at (8187.5, 2.5, -10.5), 1.1 m, sees true | foes since:
+109 s GT4 long: no health lost on either side for 45 s; now 200.1; he at (8187.3, 2.7, -9.5) hp 23 reach 2.1; nearest Goblin attack hp 60.0 at (8187.5, 2.5, -10.5), 1.0 m, sees true | foes since:
+124 s GT4 long: no health lost on either side for 60 s; now 215.1; he at (8187.3, 2.7, -9.5) hp 23 reach 2.1; nearest Goblin attack hp 60.0 at (8187.5, 2.5, -10.5), 1.1 m, sees true | foes since:
+156 s GT4 long: no health lost on either side for 15 s; now 247.2; he at (8187.3, 2.7, -9.5) hp 23 reach 2.1; nearest Goblin attack hp 60.0 at (8187.4, 2.5, -10.4), 0.9 m, sees true | foes since:
+171 s GT4 long: no health lost on either side for 30 s; now 262.2; he at (8187.3, 2.7, -9.5) hp 23 reach 2.1; nearest Goblin attack hp 60.0 at (8187.5, 2.5, -10.5), 1.0 m, sees true | foes since:
+186 s GT4 long: no health lost on either side for 45 s; now 277.2; he at (8187.3, 2.7, -9.5) hp 23 reach 2.1; nearest Goblin attack hp 60.0 at (8187.5, 2.5, -10.5), 1.1 m, sees true | foes since:
+201 s GT4 long: no health lost on either side for 60 s; now 292.2; he at (8187.3, 2.7, -9.5) hp 23 reach 2.1; nearest Goblin attack hp 60.0 at (8187.4, 2.5, -10.5), 1.0 m, sees true | foes since:
+233 s GT4 long: no health lost on either side for 15 s; now 324.2; he at (8187.3, 2.7, -9.5) hp 23 reach 2.1; nearest Goblin attack hp 60.0 at (8187.5, 2.5, -10.5), 1.1 m, sees true | foes since:
+248 s GT4 long: no health lost on either side for 30 s; now 339.3; he at (8187.3, 2.7, -9.5) hp 23 reach 2.1; nearest Goblin attack hp 60.0 at (8187.4, 2.5, -10.4), 0.9 m, sees true | foes since:
+263 s GT4 long: no health lost on either side for 45 s; now 354.3; he at (8187.3, 2.7, -9.5) hp 23 reach 2.1; nearest Goblin attack hp 60.0 at (8187.5, 2.5, -10.5), 1.0 m, sees true | foes since:
+278 s GT4 long: no health lost on either side for 60 s; now 369.3; he at (8187.3, 2.7, -9.5) hp 23 reach 2.1; nearest Goblin attack hp 60.0 at (8187.5, 2.5, -10.5), 1.1 m, sees true | foes since:
+310 s GT4 long: no health lost on either side for 15 s; now 401.3; he at (8187.3, 2.7, -9.5) hp 23 reach 2.1; nearest Goblin attack hp 60.0 at (8187.5, 2.5, -10.5), 1.0 m, sees true | foes since:
+325 s GT4 long: no health lost on either side for 30 s; now 416.3; he at (8187.3, 2.7, -9.5) hp 23 reach 2.1; nearest Goblin attack hp 60.0 at (8187.5, 2.5, -10.5), 1.1 m, sees true | foes since:
+340 s GT4 long: no health lost on either side for 45 s; now 431.3; he at (8187.3, 2.7, -9.5) hp 23 reach 2.1; nearest Goblin attack hp 60.0 at (8187.5, 2.5, -10.6), 1.1 m, sees true | foes since:
+355 s GT4 long: no health lost on either side for 60 s; now 446.3; he at (8187.3, 2.7, -9.5) hp 23 reach 2.1; nearest Goblin attack hp 60.0 at (8187.5, 2.5, -10.5), 1.0 m, sees true | foes since:
+387 s GT4 long: no health lost on either side for 15 s; now 478.4; he at (8187.3, 2.7, -9.5) hp 23 reach 2.1; nearest Goblin attack hp 60.0 at (8187.4, 2.5, -10.4), 0.9 m, sees true | foes since:
+402 s GT4 long: no health lost on either side for 30 s; now 493.4; he at (8187.3, 2.7, -9.5) hp 23 reach 2.1; nearest Goblin attack hp 60.0 at (8187.5, 2.5, -10.5), 1.0 m, sees true | foes since:
+417 s GT4 long: no health lost on either side for 45 s; now 508.4; he at (8187.3, 2.7, -9.5) hp 23 reach 2.1; nearest Goblin attack hp 60.0 at (8187.5, 2.5, -10.5), 1.1 m, sees true | foes since:
+432 s GT4 long: no health lost on either side for 60 s; now 523.4; he at (8187.3, 2.7, -9.5) hp 23 reach 2.1; nearest Goblin attack hp 60.0 at (8187.5, 2.5, -10.5), 1.0 m, sees true | foes since:
+466 s GT4 long: no health lost on either side for 15 s; now 557.5; he at (8187.3, 2.7, -9.5) hp 23 reach 2.1; nearest Goblin attack hp 60.0 at (8187.5, 2.5, -10.5), 1.0 m, sees true | foes since:
+481 s GT4 long: no health lost on either side for 30 s; now 572.5; he at (8187.3, 2.7, -9.5) hp 23 reach 2.1; nearest Goblin attack hp 60.0 at (8187.5, 2.5, -10.5), 1.0 m, sees true | foes since:
+496 s GT4 long: no health lost on either side for 45 s; now 587.5; he at (8187.3, 2.7, -9.5) hp 23 reach 2.1; nearest Goblin attack hp 60.0 at (8187.5, 2.5, -10.5), 1.0 m, sees true | foes since:
+511 s GT4 long: no health lost on either side for 60 s; now 602.5; he at (8187.3, 2.7, -9.5) hp 23 reach 2.1; nearest Goblin attack hp 60.0 at (8187.5, 2.5, -10.5), 1.1 m, sees true | foes since:
+545 s GT4 long: no health lost on either side for 15 s; now 636.5; he at (8187.3, 2.7, -9.5) hp 23 reach 2.1; nearest Goblin attack hp 60.0 at (8187.4, 2.5, -10.4), 0.9 m, sees true | foes since:
+560 s GT4 long: no health lost on either side for 30 s; now 651.5; he at (8187.3, 2.7, -9.5) hp 23 reach 2.1; nearest Goblin attack hp 60.0 at (8187.5, 2.5, -10.5), 1.0 m, sees true | foes since:
+575 s GT4 long: no health lost on either side for 45 s; now 666.5; he at (8187.3, 2.7, -9.5) hp 23 reach 2.1; nearest Goblin attack hp 60.0 at (8187.5, 2.5, -10.5), 1.1 m, sees true | foes since:
+590 s GT4 long: no health lost on either side for 60 s; now 681.5; he at (8187.3, 2.7, -9.5) hp 23 reach 2.1; nearest Goblin attack hp 60.0 at (8187.5, 2.5, -10.5), 1.0 m, sees true | foes since:
+624 s GT4 long: no health lost on either side for 15 s; now 715.6; he at (8187.3, 2.7, -9.5) hp 23 reach 2.1; nearest Goblin attack hp 60.0 at (8187.5, 2.5, -10.5), 1.1 m, sees true | foes since:
+639 s GT4 long: no health lost on either side for 30 s; now 730.6; he at (8187.3, 2.7, -9.5) hp 23 reach 2.1; nearest Goblin attack hp 60.0 at (8187.5, 2.5, -10.6), 1.1 m, sees true | foes since:
+654 s GT4 long: no health lost on either side for 45 s; now 745.6; he at (8187.3, 2.7, -9.5) hp 23 reach 2.1; nearest Goblin attack hp 60.0 at (8187.5, 2.5, -10.5), 1.0 m, sees true | foes since:
+669 s GT4 long: no health lost on either side for 60 s; now 760.6; he at (8187.3, 2.7, -9.5) hp 23 reach 2.1; nearest Goblin attack hp 60.0 at (8187.5, 2.5, -10.5), 1.1 m, sees true | foes since:
+703 s GT4 long: no health lost on either side for 15 s; now 794.7; he at (8187.3, 2.7, -9.5) hp 23 reach 2.1; nearest Goblin attack hp 60.0 at (8187.5, 2.5, -10.5), 1.1 m, sees true | foes since:
+718 s GT4 long: no health lost on either side for 30 s; now 809.7; he at (8187.3, 2.7, -9.5) hp 23 reach 2.1; nearest Goblin attack hp 60.0 at (8187.5, 2.5, -10.5), 1.0 m, sees true | foes since:
+733 s GT4 long: no health lost on either side for 45 s; now 824.7; he at (8187.3, 2.7, -9.5) hp 23 reach 2.1; nearest Goblin attack hp 60.0 at (8187.4, 2.5, -10.4), 0.9 m, sees true | foes since:
+748 s GT4 long: no health lost on either side for 60 s; now 839.7; he at (8187.3, 2.7, -9.5) hp 23 reach 2.1; nearest Goblin attack hp 60.0 at (8187.5, 2.5, -10.5), 1.1 m, sees true | foes since:
+783 s GT4 long: no health lost on either side for 15 s; now 874.2; he at (8187.3, 2.7, -9.5) hp 23 reach 2.1; nearest Goblin attack hp 60.0 at (8187.5, 2.5, -10.6), 1.1 m, sees true | foes since:
+798 s GT4 long: no health lost on either side for 30 s; now 889.2; he at (8187.3, 2.7, -9.5) hp 23 reach 2.1; nearest Goblin attack hp 60.0 at (8187.5, 2.5, -10.5), 1.0 m, sees true | foes since:
+813 s GT4 long: no health lost on either side for 45 s; now 904.2; he at (8187.3, 2.7, -9.5) hp 23 reach 2.1; nearest Goblin attack hp 60.0 at (8187.5, 2.5, -10.5), 1.1 m, sees true | foes since:
+828 s GT4 long: no health lost on either side for 60 s; now 919.2; he at (8187.3, 2.7, -9.5) hp 23 reach 2.1; nearest Goblin attack hp 60.0 at (8187.4, 2.5, -10.5), 1.0 m, sees true | foes since:
+862 s GT4 long: no health lost on either side for 15 s; now 953.3; he at (8187.3, 2.7, -9.5) hp 23 reach 2.1; nearest Goblin attack hp 60.0 at (8187.5, 2.5, -10.5), 1.1 m, sees true | foes since:
+877 s GT4 long: no health lost on either side for 30 s; now 968.3; he at (8187.3, 2.7, -9.5) hp 23 reach 2.1; nearest Goblin attack hp 60.0 at (8187.5, 2.5, -10.5), 1.0 m, sees true | foes since:
+892 s GT4 long: no health lost on either side for 45 s; now 983.3; he at (8187.3, 2.7, -9.5) hp 23 reach 2.1; nearest Goblin attack hp 60.0 at (8187.5, 2.5, -10.5), 1.1 m, sees true | foes since:
+907 s GT4 long: no health lost on either side for 60 s; now 998.3; he at (8187.3, 2.7, -9.5) hp 23 reach 2.1; nearest Goblin attack hp 60.0 at (8187.4, 2.5, -10.3), 0.9 m, sees true | foes since:
+941 s GT4 long: no health lost on either side for 15 s; now 1032.4; he at (8187.3, 2.7, -9.5) hp 23 reach 2.1; nearest Goblin attack hp 60.0 at (8187.4, 2.5, -10.5), 1.0 m, sees true | foes since:
+956 s GT4 long: no health lost on either side for 30 s; now 1047.4; he at (8187.3, 2.7, -9.5) hp 23 reach 2.1; nearest Goblin attack hp 60.0 at (8187.5, 2.5, -10.5), 1.0 m, sees true | foes since:
+971 s GT4 long: no health lost on either side for 45 s; now 1062.4; he at (8187.3, 2.7, -9.5) hp 23 reach 2.1; nearest Goblin attack hp 60.0 at (8187.5, 2.5, -10.5), 1.1 m, sees true | foes since:
+986 s GT4 long: no health lost on either side for 60 s; now 1077.4; he at (8187.3, 2.7, -9.5) hp 23 reach 2.1; nearest Goblin attack hp 60.0 at (8187.4, 2.5, -10.3), 0.9 m, sees true | foes since:
+1020 s GT4 long: no health lost on either side for 15 s; now 1111.5; he at (8187.3, 2.7, -9.5) hp 23 reach 2.1; nearest Goblin attack hp 60.0 at (8187.5, 2.5, -10.5), 1.0 m, sees true | foes since:
+1035 s GT4 long: no health lost on either side for 30 s; now 1126.5; he at (8187.3, 2.7, -9.5) hp 23 reach 2.1; nearest Goblin attack hp 60.0 at (8187.5, 2.5, -10.5), 1.1 m, sees true | foes since:
+1050 s GT4 long: no health lost on either side for 45 s; now 1141.5; he at (8187.3, 2.7, -9.5) hp 23 reach 2.1; nearest Goblin attack hp 60.0 at (8187.5, 2.5, -10.5), 1.0 m, sees true | foes since:
+1065 s GT4 long: no health lost on either side for 60 s; now 1156.5; he at (8187.3, 2.7, -9.5) hp 23 reach 2.1; nearest Goblin attack hp 60.0 at (8187.5, 2.5, -10.5), 1.1 m, sees true | foes since:
+1099 s GT4 long: no health lost on either side for 15 s; now 1190.6; he at (8187.3, 2.7, -9.5) hp 23 reach 2.1; nearest Goblin attack hp 60.0 at (8187.5, 2.5, -10.5), 1.0 m, sees true | foes since:
+```
+
 | suite | verdict | seconds | peak GB | notes |
 |---|---|---|---|---|
 | wayfarer_1 | **TIMEOUT** | 1203 | 0.0 |  |
 | wayfarer_2 | **TIMEOUT** | 1203 | 0.0 |  |
+| wayfarer_3 | **TIMEOUT** | 1203 | 0.0 |  |
 
 ```
 wayfarer_1
@@ -287,6 +369,11 @@ wayfarer_2
   . hp 8 IDLE back true on false guard false held false sees true | Giant Spider flee 1 5.3 m, at (8195.9, 2.5, 5.0), he at (8190.8, 2.5, 3.4)
   . hp 8 IDLE back true on false guard false held false sees true | Giant Spider flee 1 8.2 m, at (8195.9, 2.5, 5.0), he at (8188.1, 2.5, 2.5)
   . hp 8 IDLE back true on false guard false held false sees true | Giant Spider flee 1 9.2 m, at (8195.9, 2.5, 5.0), he at (8187.3, 2.5, 1.8)
+wayfarer_3
+  . hp 23 BLOCK back false on false guard true held false sees true | Goblin attack 60 1.1 m, at (8187.5, 2.5, -10.5), he at (8187.3, 2.7, -9.5)
+  . hp 23 BLOCK back false on false guard true held false sees true | Goblin attack 60 0.9 m, at (8187.4, 2.5, -10.4), he at (8187.3, 2.7, -9.5)
+  . hp 23 BLOCK back false on false guard true held false sees true | Goblin attack 60 1.0 m, at (8187.5, 2.5, -10.5), he at (8187.3, 2.7, -9.5)
+  . hp 23 BLOCK back false on false guard true held false sees true | Goblin attack 60 1.1 m, at (8187.5, 2.5, -10.6), he at (8187.3, 2.7, -9.5)
 ```
 
-To come: linen_1, linen_2, linen_3, staff, wayfarer_3
+To come: linen_1, linen_2, linen_3, staff
