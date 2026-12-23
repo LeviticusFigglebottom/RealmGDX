@@ -11,6 +11,18 @@ seed424242_tiny_cold 63d186f1753ab1d006cb10ae8214ed45c8427e69395ae999d50d17097e2
 
 **test_region_sites, one row, a time:** with prefabs slowed by 6 s the arrival off the site was set down after 8758 ms (its block live at 8738 ms) where the usual hold was 3476 ms; four or five jobs ran beside it. The first run gives no verdict on that row; a second follows.
 
+**How often the overlays come, 200 seeds, medium (worlds with it):**
+
+| climate | oasis | blighted_land |
+|---|---|---|
+| temperate | 3 | 0 |
+| warm | 24 | 0 |
+| hot | 59 | 0 |
+
+(No land with "blight" in its name stands in any of the logs, and data/world/region_rules.json and region_registry.json do not name it.)
+
+Of 200 seeds a climate two rows are red: the smallest whole piece 0.07 km2 (redrock_canyon, hot, seed 53) and a strange land with 0.52 of its country (ashlands, warm, seed 98; 0.22 allowed). Lakeland comes in 1 of 114 temperate worlds with a wet side.
+
 0 pass, 8 not; SCRIPT ERROR 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
