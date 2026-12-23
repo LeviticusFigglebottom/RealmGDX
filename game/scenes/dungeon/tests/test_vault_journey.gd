@@ -266,7 +266,7 @@ func _run() -> void:
 	await _press(menu, "MainMenuButton")
 	var q: LeaveQuestion = menu._leave_q
 	var asked := q.is_asking() and not q.save_btn.visible and q.leave_btn.visible and q.stay_btn.visible
-	var said := q.words.text
+	var asks := q.words.text
 	var want_words := "Nothing is saved down here. Leave now and your journey goes on from the hour you set out, without what you found."
 	var esc := InputEventKey.new()
 	esc.keycode = KEY_ESCAPE
@@ -286,8 +286,8 @@ func _run() -> void:
 	await _press(menu, "MainMenuButton")
 	await _press(menu, "LeaveButton")
 	var gone_up := launcher.active_world == null and launcher.menu_node != null and launcher.menu_node.visible and not paused
-	_ok("VJ11", asked and said == want_words and by_esc and by_stay and gone_up,
-		"the way out by the menu asks '%s'; Esc stays %s, Stay stays %s, Leave is the title %s" % [said, by_esc, by_stay, gone_up])
+	_ok("VJ11", asked and asks == want_words and by_esc and by_stay and gone_up,
+		"the way out by the menu asks '%s'; Esc stays %s, Stay stays %s, Leave is the title %s" % [asks, by_esc, by_stay, gone_up])
 	var newest: Dictionary = {}
 	for sv_v: Dictionary in launcher.menu_node.discovered_saves:
 		if String(sv_v.get("label", "")).contains("Setting out"):
