@@ -9,12 +9,15 @@ const FAR_M := 320.0
 const GRID := 41                 # heights are read on the main thread over GRID x GRID points...
 const GRID_M := 1.25             # ... this far apart, and the worker reads them from there
 
+const NIGHT_PART := "NightPart"   # a form's mesh seen only after dark
+
 var world: Object = null
 var stood: Dictionary = {}       # place id -> Node3D
 var _task := -1
 var _job: Dictionary = {}
 var _pool_mat: ShaderMaterial = null
 
+static var _trees_lock := Mutex.new()
 static var _trees: Dictionary = {}     # variant -> arrays of its near level; filled by the one task that runs
 
 
@@ -27,7 +30,11 @@ static func make(p_world: Node3D) -> ScenicView:
 
 
 ## `rows`: the country's scenic places (WildCountry rows).
-func step(rows: Array, at: Vector3) -> void:
+func step(rows: Array, at: Vector3, dark := false) -> void:
+	for n: Variant in stood.values():
+		var np := (n as Node3D).get_node_or_null(NIGHT_PART) as Node3D
+		if np != null:
+			np.visible = dark
 	if _task >= 0:
 		if not WorkerThreadPool.is_task_completed(_task):
 			return
@@ -85,10 +92,12 @@ static func _build(job: Dictionary) -> void:
 		return
 	for t: Array in (job["made"] as Dictionary).get("trees", []):
 		var v := String(t[0])
+		_trees_lock.lock()
 		if not _trees.has(v):
 			var fs: RefCounted = (load("res://world/foliage/biome_flora_set.gd") as GDScript).new()
 			var lv: Array = fs.call(&"fine_levels", v)
 			_trees[v] = (lv[0] as Dictionary)["arrays"] if not lv.is_empty() else []
+		_trees_lock.unlock()
 
 
 func _stand(job: Dictionary) -> void:
@@ -149,6 +158,16 @@ static func dress(n: Node3D, made: Dictionary, mat: Material, glow: Material, po
 	mi.mesh = am
 	mi.set_instance_shader_parameter(&"tree_like", 2.0)
 	n.add_child(mi)
+	if made.has("night"):
+		var nm2 := ArrayMesh.new()
+		nm2.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, made["night"])
+		nm2.surface_set_material(0, glow)
+		var ni := MeshInstance3D.new()
+		ni.name = NIGHT_PART
+		ni.mesh = nm2
+		ni.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		ni.visible = false
+		n.add_child(ni)
 	var wv: PackedVector3Array = made["water"]
 	if wv.is_empty():
 		return

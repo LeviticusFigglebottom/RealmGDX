@@ -9,6 +9,20 @@ var ground := Callable()                # (x, z) in the form's own axes -> heigh
 var still := PackedVector3Array()       # triangles of still water in the ground's own dip (the pool's water)
 
 
+var night_ix := PackedInt32Array()       # triangles seen only after dark
+
+
+## Runs `fn`; what it builds is seen only after dark, and shines (an aurora, a spirit light).
+func by_night(fn: Callable) -> void:
+	var a := ix.size()
+	var b := gx.size()
+	fn.call()
+	night_ix.append_array(ix.slice(a))
+	night_ix.append_array(gx.slice(b))
+	ix.resize(a)
+	gx.resize(b)
+
+
 ## The ground's height at (x, z) of the form, so that what is spread wide lies on the slope it is on.
 func gy(x: float, z: float) -> float:
 	return float(ground.call(x, z)) if ground.is_valid() else 0.0

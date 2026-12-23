@@ -1939,16 +1939,7 @@ func _aurora_strings() -> void:
 	for i in 12:                                           # carved notches, and a bead of the light on every tip
 		var tp := tips[i][8]
 		gem(tp + Vector3(0, 0.05, 0), 0.030, 0.06, "wisp", true)
-	for i in 110:                                          # what it answers: a veil of green rays over it, seen when it is dark
-		var t2 := float(i) / 109.0
-		var x := lerpf(-9.5, 9.5, t2) + rr(-0.12, 0.12)
-		var z := -9.0 + 2.2 * sin(t2 * 8.0) + 0.7 * sin(t2 * 23.0)
-		var y := 7.0 + 1.6 * sin(t2 * 6.0 + 1.0)
-		var l2 := (3.0 + 2.6 * h_noise(Vector3(t2 * 14.0, 2, 2))) * rr(0.55, 1.2) * smoothstep(0.0, 0.12, t2) * (1.0 - smoothstep(0.88, 1.0, t2))
-		var base2 := on(x, z, y)
-		var c0 := col("tealglow" if posmod(i, 7) == 0 else "wisp", r(), 0.95)
-		var c1 := col("ice", r(), 0.9)
-		tri(base2 - Vector3(0.055, 0, 0), base2 + Vector3(0.055, 0, 0), base2 + Vector3(0.1, l2 + 0.1, -0.3), Vector3.BACK, c0, c0, c1, Vector3.ZERO, GLOWS, Vector2.ZERO, true)
+	by_night(h_veil)                                       # what it answers, when it is dark
 	h_blades(0, -3.0, 9.0, 6.5, 420, "drygrass", 0.24, 0.035, func(x2: float, z2: float) -> bool: return Vector2(x2 / 5.0, (z2 + 4.0) / 2.6).length() > 1.0 and absf(x2) > 0.7)
 	h_blades(0, -3.0, 9.0, 6.5, 200, "red", 0.15, 0.05, func(x3: float, z3: float) -> bool: return Vector2(x3 / 5.0, (z3 + 4.0) / 2.6).length() > 1.0 and absf(x3) > 0.7)
 	for i in 9:
@@ -2690,3 +2681,17 @@ func _crooked_house() -> void:
 		quad(o5 - f5, o5 + s5, o5 + f5, o5 - s5, Vector3.UP, col(["orange", GILT, "tile", "needle"][posmod(i, 4)], r(), 0.85))
 	for q6: Array in [[-3.4, -15.0, 1.15], [5.2, -15.4, 1.2], [-6.2, -9.0, 1.0], [7.4, -8.4, 1.05], [-7.2, -1.8, 0.8]]:
 		_tree(on(float(q6[0]), float(q6[1])), CROOKED, float(q6[2]))
+
+
+## The green rays over the harp: only after dark (ScenicView shows them then).
+func h_veil() -> void:
+	for i in 110:                                          # what it answers: a veil of green rays over it, seen when it is dark
+		var t2 := float(i) / 109.0
+		var x := lerpf(-9.5, 9.5, t2) + rr(-0.12, 0.12)
+		var z := -9.0 + 2.2 * sin(t2 * 8.0) + 0.7 * sin(t2 * 23.0)
+		var y := 7.0 + 1.6 * sin(t2 * 6.0 + 1.0)
+		var l2 := (3.0 + 2.6 * h_noise(Vector3(t2 * 14.0, 2, 2))) * rr(0.55, 1.2) * smoothstep(0.0, 0.12, t2) * (1.0 - smoothstep(0.88, 1.0, t2))
+		var base2 := on(x, z, y)
+		var c0 := col("tealglow" if posmod(i, 7) == 0 else "wisp", r(), 0.95)
+		var c1 := col("ice", r(), 0.9)
+		tri(base2 - Vector3(0.055, 0, 0), base2 + Vector3(0.055, 0, 0), base2 + Vector3(0.1, l2 + 0.1, -0.3), Vector3.BACK, c0, c0, c1, Vector3.ZERO, GLOWS, Vector2.ZERO, true)

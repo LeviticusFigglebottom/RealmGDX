@@ -79,6 +79,8 @@ func _run() -> void:
 		var holder := Node3D.new()
 		root.add_child(holder)
 		ScenicView.dress(holder, made, tmat, gmat, pmat)
+		if holder.has_node(ScenicView.NIGHT_PART):
+			(holder.get_node(ScenicView.NIGHT_PART) as Node3D).visible = hour == "night"
 		for t: Array in made["trees"]:
 			var lv: Array = fs.call(&"fine_levels", String(t[0]))
 			if lv.is_empty():

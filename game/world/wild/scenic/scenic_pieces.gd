@@ -8,6 +8,7 @@ const FORMS := [preload("res://world/wild/scenic/scenic_forms_a.gd"), preload("r
 const PALETTE_REL := "scenic_palette.json"
 
 static var _groups: Dictionary = {}
+static var _lock := Mutex.new()
 
 
 static func has(id: String) -> bool:
@@ -24,11 +25,13 @@ static func ids() -> Array[String]:
 
 ## Call once on the main thread before a worker asks (it reads files).
 static func groups() -> Dictionary:
+	_lock.lock()
 	if _groups.is_empty():
 		var base: Dictionary = (preload("res://world/nature/plant_meshes.gd").palette()["pieces"] as Dictionary).duplicate()
 		var raw: Variant = ThemeData.load_json("lands/" + PALETTE_REL)
 		base.merge((raw as Dictionary).get("pieces", {}) if raw is Dictionary else {}, true)
 		_groups = base
+	_lock.unlock()
 	return _groups
 
 
@@ -48,5 +51,10 @@ static func make(id: String, key: int, ground := Callable(), level := 0) -> Dict
 		out["solids"] = m.get(&"solids")
 		out["water"] = m.get(&"still")
 		out["trees"] = m.get(&"trees")
+		var ni: PackedInt32Array = m.get(&"night_ix")
+		if not ni.is_empty():
+			var na: Array = (out["arrays"] as Array).duplicate()
+			na[Mesh.ARRAY_INDEX] = ni
+			out["night"] = na
 		return out
 	return {}

@@ -1527,7 +1527,7 @@ func _stand_scenic(lv: Node) -> void:
 		return
 	if scenic == null or not is_instance_valid(scenic) or scenic.world != w:
 		scenic = ScenicView.make(w)
-	scenic.step(country_list.filter(func(r: Dictionary) -> bool: return String(r["poi"]).begins_with(WildPlaces.SCENIC)), a.global_position)
+	scenic.step(country_list.filter(func(r: Dictionary) -> bool: return String(r["poi"]).begins_with(WildPlaces.SCENIC)), a.global_position, ValleyOnward.night(lv))
 
 
 ## The model a place shows is data: wild_places.json valley.props (by the place's id, else by its template).
