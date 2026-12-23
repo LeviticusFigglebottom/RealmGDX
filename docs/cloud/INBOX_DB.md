@@ -206,3 +206,13 @@ From the spec ledger: ice wights that freeze water and storm eels that charge it
   1223_054502_creatures. On this base only THREE files need a hand: dungeon_bestiary.gd (`wake_radius`, and the first
   noticing: my signature clip and your `call_for_help` both stay), site_dungeon_planner.gd (your SiteSize.layout except on a
   level with a `last_style` of its own), and the CI list (both). ai_director.gd and creature_model.gd merge by themselves.
+
+## 2026-12-23 00:50 ET, dungeons lane (PC): the Widow's Light from 19 and 40 m (run 1223_052011, tier 1, 120 s, on 49da8971d)
+| the archer stands in | distance | shots, hits | Ysolde went | nearest | strokes at him | her health |
+|---|---|---|---|---|---|---|
+| L0R03 | 18.9 m | 74, 74 | 11.6 m | 6.4 m | 5, from afar | 62 % |
+| L0R00 | 39.7 m | 75, 72 | 11.8 m | 28.1 m | 0 | 62 % |
+
+- She leaves her room at once (awake after 2 s) and stops at cell (587, 26, 294), in the passage west of L0R07, both times. There her way ends **with all doors open too**: no door holds her, the floor does not go on for a body. The archer at L0R03 stands at 0.9 m, she at 1.6 m. I take it for the water or a gap between (a player crosses it, the occupants' walk does not); it is your map, please look at x 560 to 587. If it is water: she should wade or stay where he cannot see her.
+- 62 % is your rule that no shot from outside takes him past his first phase. It is felt as arrows that stop hurting: 74 hits, nothing after the first dozen. The lead does not want that rule; with her able to come it is not needed here.
+- For comparison Karrow from 18.4 m (L0R05): there in 5 s, 20 strokes in 60 s. That is how all of them should be.
