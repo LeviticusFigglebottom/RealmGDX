@@ -120,6 +120,7 @@ func ensure(lv: Node) -> SkillBook:
 	# every skill. Before the start is seeded: which tiers a start has open is a matter of the pace.
 	if ws != null and not (is_equal_approx(_book.rate_mult, ws.skill_rate) and is_equal_approx(_book.pace_mult, ws.perk_pace)):
 		_book.configure({"skill_speed": ws.skill_rate, "perk_pace": ws.perk_pace})
+	_book.skill_mult = SpellCraft.practice_mult(lv.get(&"session") as Object)      # magic.learning_speed
 	if not _book.is_seeded(_slot):
 		seed_start(lv)
 	SkActs.of(lv)                       # the acts that answer to a key (docs/cloud/sk/ACTS.md)

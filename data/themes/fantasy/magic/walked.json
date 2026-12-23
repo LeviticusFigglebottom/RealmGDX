@@ -39,6 +39,7 @@
   "subtitle": "A lesson in the schools",
   "teaches": "Who teaches the schools",
   "none": "nobody in town, now",
+  "write_with": "Not alone. Ask one who teaches: {who}.",
   "at": "{name}, {where}",
   "where": {"well": "by the well", "homes": "at the cottage door", "shrine": "at the shrine", "market": "in the market", "walking": "about the lanes", "indoors": "indoors just now; try by day"},
   "regard": "How you stand",
@@ -73,6 +74,7 @@
   "close": "Close the book",
   "learned": "You read it twice and try it once. You know {name} now.",
   "known": "You have this already. Somebody else might not.",
+  "school_off": "You follow it to the end. Nothing in this world answers to it.",
   "level": "The words are plain and the sense is not. You need more practice: {skill} {level}.",
   "fight": "Not with somebody trying to kill you.",
   "below": "Too dark down here to read more than the title.",
@@ -232,6 +234,7 @@
   "refuse_goods": "You are short of {goods}. The smithy sells iron, the wise-woman's bench herbs."
  },
  "refuse": {
+  "school_off": "That school does not answer anybody in this world.",
   "level": "You need more practice first: {skill} {level}.",
   "no_room": "You cannot carry it.",
   "broke": "You need {price} {coin}.",

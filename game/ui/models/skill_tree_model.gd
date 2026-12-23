@@ -25,7 +25,7 @@ func _pace(b: SkillBook, s: String) -> Array:
 	var r := b.rate(player_slot, s)
 	if r <= 0.0:
 		return ["blocked", "skilltree.pace.stopped"]
-	var base := b.rate(player_slot, s) / maxf(0.0001, b.rate_mult)
+	var base := b.rate(player_slot, s) / maxf(0.0001, b.rate_mult * float(b.skill_mult.get(s, 1.0)))
 	if b.limit(player_slot, s) - b.level(player_slot, s) <= int(b.rules.get("rate", {}).get("taper_band", 10)):
 		return ["caution", "skilltree.pace.slowing"]
 	return ["active", "skilltree.pace.fast"] if base >= 1.2 else ["info", "skilltree.pace.steady"]

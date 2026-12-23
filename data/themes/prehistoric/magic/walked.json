@@ -76,6 +76,7 @@
   "subtitle": "A sitting with the powers",
   "teaches": "Who shows the powers",
   "none": "nobody in camp, now",
+  "write_with": "Not alone. Ask one who teaches: {who}.",
   "at": "{name}, {where}",
   "where": {"well": "by the water", "homes": "at the hut's mouth", "shrine": "at the standing stone", "market": "among the traders", "walking": "about the camp", "indoors": "inside just now; try by day"},
   "regard": "How you stand",
@@ -110,6 +111,7 @@
   "close": "Fold the hides",
   "learned": "You trace it twice and try it once. You know {name} now.",
   "known": "You have this already. Somebody else might not.",
+  "school_off": "You follow it to the end. Nothing in this world answers to it.",
   "level": "The marks are plain and the sense is not. You need more practice: {skill} {level}.",
   "fight": "Not with somebody trying to kill you.",
   "below": "Too dark down here to make out more than the first mark.",
@@ -209,6 +211,7 @@
   }
  },
  "refuse": {
+  "school_off": "That power answers nobody in this world.",
   "level": "You need more practice first: {skill} {level}.",
   "no_room": "You cannot carry it.",
   "broke": "You need {price} {coin}.",

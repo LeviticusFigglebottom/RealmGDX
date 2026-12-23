@@ -11,6 +11,7 @@ const SUB_NAME := "spell_craft"
 const SCHEMA_VERSION := 1
 const TICKS_PER_DAY := 1440
 const KINDS: Array[String] = ["schools", "forms"]
+const _Knobs := preload("res://core/journey_knobs.gd")
 
 static var _rules: Dictionary = {}
 static var _rules_lock := Mutex.new()     # a worker may ask first (ItemLedger, GearCatalog: SpellBinding)
@@ -88,6 +89,61 @@ func today() -> int:
 	return now_tick() / TICKS_PER_DAY
 
 
+# ------------------------------------------------------------------ the journey's own rules (New Journey, "magic.*")
+
+static func knob(p_session: Object, key: String, fallback: Variant) -> Variant:
+	return _Knobs.overrides_of(p_session).get(key, fallback) if p_session != null else fallback
+
+
+## magic.lore_density: how much teaching there is in the world (tomes, teachers, shrines). 0 = none but one's own practice.
+static func lore_of(p_session: Object) -> float:
+	return clampf(float(knob(p_session, "magic.lore_density", 1.0)), 0.0, 3.0)
+
+
+## magic.learning_speed as the skill trees want it: the skills of magic -> times their rate; {} at the usual pace.
+static func practice_mult(p_session: Object) -> Dictionary:
+	var sp := speed_of(p_session)
+	var out := {}
+	if not is_equal_approx(sp, 1.0):
+		for sk: Variant in (rules().get("skill_of", {}) as Dictionary).values():
+			out[String(sk)] = sp
+	return out
+
+
+static func speed_of(p_session: Object) -> float:
+	return clampf(float(knob(p_session, "magic.learning_speed", 1.0)), 0.25, 4.0)
+
+
+## Whether anybody at `place` teaches in this journey: no shrine and no person without lore; no person in a world whose
+## people work no magic. The writing table's own shapes go with the persons (the wise-woman's bench).
+func teaches(place: String) -> bool:
+	return lore_of(session) > 0.0 and (place == "shrine" or String(knob(session, "magic.prevalence", "common")) != "none")
+
+
+## What a lesson costs in this journey, times its price: dear where few work magic, and where little is written of it.
+func price_mult() -> float:
+	var j: Dictionary = rules().get("journey", {})
+	var by_folk := float((j.get("price", {}) as Dictionary).get(String(knob(session, "magic.prevalence", "common")), 1.0))
+	var lim: Array = j.get("lore_price", [1.0, 1.0])
+	return by_folk * clampf(1.0 / maxf(lore_of(session), 0.01), float(lim[0]), float(lim[1]))
+
+
+## A lesson's, a vigil's or a tome's minutes at this journey's learning speed, never under a quarter of an hour.
+func minutes_of(r: Dictionary) -> int:
+	return maxi(mini(15, int(r.get("minutes", 0))), roundi(float(r.get("minutes", 0)) / speed_of(session)))
+
+
+## Whether this journey's rules know the school at all (magic.schools, only when the journey names them).
+func school_on(id: String) -> bool:
+	var s: Variant = knob(session, "magic.schools", null)
+	return not (s is Array) or id in (s as Array)
+
+
+## magic.spellmaking "tutor_only": spells are written beside a teacher, not alone at the table.
+func by_tutor_only() -> bool:
+	return String(knob(session, "magic.spellmaking", "free")) == "tutor_only"
+
+
 # ------------------------------------------------------------------ what is known
 
 func knows(slot: int, kind: String, id: String) -> bool:
@@ -121,9 +177,11 @@ func row(kind: String, id: String) -> Dictionary:
 ## What a place teaches, in the data's order: [{kind, id}].
 func taught_at(place: String) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
+	if not teaches(place):
+		return out
 	for kind: String in KINDS:
 		for id: String in (rules().get(kind, {}) as Dictionary):
-			if String(row(kind, id).get("at", "")) == place:
+			if String(row(kind, id).get("at", "")) == place and (kind == "forms" or school_on(id)):
 				out.append({"kind": kind, "id": id})
 	return out
 
@@ -147,14 +205,14 @@ func _pay(slot: int, cp: int) -> void:
 func check(slot: int, kind: String, id: String, place: String, terms: Dictionary = {}) -> Dictionary:
 	var r := row(kind, id)
 	var p := practice(slot, kind, id)
-	var out := {"ok": false, "reason": "", "price_cp": int(r.get("price_cp", 0)), "minutes": int(r.get("minutes", 0)),
+	var out := {"ok": false, "reason": "", "price_cp": ceili(float(r.get("price_cp", 0)) * price_mult()), "minutes": minutes_of(r),
 		"skill": String(p["skill"]), "level": int(r.get("level", 0)), "owed": false}
 	if place == "tutor":
 		out["owed"] = owed(slot) > 0
 		out["price_cp"] = 0 if bool(out["owed"]) else ceili(float(out["price_cp"]) * float(terms.get("pace", 1.0)))
 	if knows(slot, kind, id):
 		out["reason"] = "known"
-	elif r.is_empty() or String(r.get("at", "")) != place or (place == "tutor" and terms.is_empty()):
+	elif r.is_empty() or String(r.get("at", "")) != place or (place == "tutor" and terms.is_empty()) or not teaches(place) or (kind == "schools" and not school_on(id)):
 		out["reason"] = "not_here"
 	elif String(terms.get("refuses", "")) != "":
 		out["reason"] = String(terms["refuses"])
@@ -239,9 +297,11 @@ func check_tome(slot: int, tome_id: String) -> Dictionary:
 	var kind := String(r.get("kind", "schools"))
 	var id := String(r.get("id", ""))
 	var p := practice(slot, kind, id)
-	var out := {"ok": false, "reason": "", "kind": kind, "id": id, "minutes": int(r.get("minutes", 0)), "skill": String(p["skill"]), "level": int(r.get("level", 0))}
+	var out := {"ok": false, "reason": "", "kind": kind, "id": id, "minutes": minutes_of(r), "skill": String(p["skill"]), "level": int(r.get("level", 0))}
 	if r.is_empty():
 		out["reason"] = "not_here"
+	elif kind == "schools" and not school_on(id):
+		out["reason"] = "school_off"
 	elif knows(slot, kind, id):
 		out["reason"] = "known"
 	elif int(p["level"]) < int(out["level"]):

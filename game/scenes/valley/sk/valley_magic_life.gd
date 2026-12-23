@@ -67,6 +67,8 @@ func places(lv: Node) -> Dictionary:
 func open_now(lv: Node, place: String) -> bool:
 	if place != "alley":
 		return true
+	if not craft(lv).teaches(place):
+		return false
 	var ll := ValleyLawLife.of(lv)
 	return ll != null and ll.fence_here(lv)
 
@@ -190,7 +192,7 @@ static func tutor_of(lv: Node) -> Dictionary:
 	var s: Object = lv.get(&"session") as Object if lv != null else null
 	var deeds: ValleyDeeds = s.get(&"deeds") as ValleyDeeds if s != null else null
 	var st: Object = deeds.ensure() if deeds != null else null
-	if st == null:
+	if st == null or not craft(lv).teaches("tutor"):
 		return {}
 	for key: String in SpellCraft.tutor_rules().get("people", []):
 		var id := deeds.person_by_key(key)
@@ -230,7 +232,7 @@ static func _tw(c: SpellCraft, id: String, fill: Dictionary = {}) -> String:
 
 
 static func _more_to_teach(c: SpellCraft, slot: int) -> bool:
-	return c.taught_at("tutor").any(func(t: Dictionary) -> bool: return not c.knows(slot, String(t["kind"]), String(t["id"])))
+	return c.by_tutor_only() or c.taught_at("tutor").any(func(t: Dictionary) -> bool: return not c.knows(slot, String(t["kind"]), String(t["id"])))
 
 
 ## The healer's own card (ValleyNeeds) has the interact key as often as her talk: the same row there, while `key` is the
@@ -309,6 +311,10 @@ func _open_tutor(lv: Node) -> void:
 		var open := c.favour_open(slot)
 		choices.append({"id": "favour", "text": _tw(c, "favour", {"count": int(f.get("count", 0))}), "enabled": open and have >= int(f.get("count", 0)),
 			"hint": String((tw["refuse"] as Dictionary).get("favour_wait", "")) if not open else (_tw(c, "favour_hint") if have >= int(f.get("count", 0)) else _tw(c, "favour_short", {"have": have, "count": int(f.get("count", 0))}))})
+	if no == "" and c.by_tutor_only():
+		var full := c.bridge().spellbook_of(slot).size() >= c.book_max()
+		choices.append({"id": "write", "text": c.word("write", ""), "enabled": not full,
+			"hint": refusal(c, {"reason": "book_full"}) if full else _cost(c, SpellCraft.rules().get("write", {}))})
 	choices.append({"id": "leave", "text": c.word("back", ""), "enabled": true, "hint": ""})
 	var band := int(terms["band"])
 	_present(lv, "place", {"title": String(t["name"]), "subtitle": _tw(c, "subtitle"),
@@ -489,8 +495,9 @@ func open_place(lv: Node) -> void:
 	if _place == "table":
 		var full := c.bridge().spellbook_of(slot).size() >= c.book_max()
 		var w: Dictionary = SpellCraft.rules().get("write", {})
-		choices.append({"id": "write", "text": c.word("write", ""), "enabled": not full,
-			"hint": refusal(c, {"reason": "book_full"}) if full else _cost(c, w)})
+		var alone := not c.by_tutor_only()
+		choices.append({"id": "write", "text": c.word("write", ""), "enabled": alone and not full,
+			"hint": _tw(c, "write_with", {"who": tutor_line(lv, c)}) if not alone else (refusal(c, {"reason": "book_full"}) if full else _cost(c, w))})
 		choices.append({"id": "law", "text": c.word("law", "ask"), "enabled": true, "hint": MagicLaw.summary(c)})
 	for t: Dictionary in c.taught_at(_place):
 		var kind := String(t["kind"])
