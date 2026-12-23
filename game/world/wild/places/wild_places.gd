@@ -734,8 +734,10 @@ func resolve(poi: String, choice_id: String, ctx: Dictionary) -> Dictionary:
 	if lore_kind != "":
 		vars["lore_text"] = lore_line(lore_kind, facts, vars)
 	vars["boon_text"] = boon_text(String(out["boon"])) if String(out["boon"]) != "" else ""
+	vars["boon_note"] = ""
 	var does := String((w.get("does", {}) as Dictionary).get(String((data.get("boons", {}).get(String(out["boon"]), {}) as Dictionary).get("does", "")), ""))
 	if String(vars["boon_text"]) != "" and does != "":
+		vars["boon_note"] = "(%s: %s.)" % [boon_name(String(out["boon"])), does]     # scenic places: the act has said the rest itself
 		vars["boon_text"] = "%s (%s: %s.)" % [String(vars["boon_text"]), boon_name(String(out["boon"])), does]
 	if bool(out["sky"]):
 		vars["sky_text"] = String(ctx.get("sky_text", ""))

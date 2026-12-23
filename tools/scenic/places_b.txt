@@ -10,15 +10,15 @@ weave | Weave a loose root into the rail | It will be strong when you are old. |
 cross | Walk across | It moves. It is supposed to. | b:careful_step,2;r:0.2,0.08,You catch the rail with your ribs. | In the middle you stop, and the whole thing goes on walking a little without you.
 
 karst
-river_goes_home
-the hole where the river goes
-Watch the river go down the hole
-A whole river walks up to this hole and steps in. There is no splash. If you wait, there is a sound like someone putting down a trunk.
-They threw in a barrel of red dye, to see where it came out. It came out nine days later, in three villages and one well, and the priest there had to answer some questions.
-a dipper, thinking better of it
-A clear stream 4 m wide sliding over a smooth lip into a round black shaft hung with ferns, a rainbow in the spray, a carved warning post, wet stone polished like a shoulder
-send | Send a leaf boat down with a wish in it | Somebody will find it at the other end. | b:small_wish,2 | It goes round twice, for the look of the thing, and is gone.
-ledge | Reach down to what has caught on the ledge | Rivers drop things when they are in a hurry. | i:river_pearl,11;r:0.35,0.12,The rock is as smooth as it looks. | Your fingers close on a mussel the river had not finished opening.
+basket_shop
+the shop on a rope
+Pull the string beside the basket
+A basket hangs from a rope at the foot of a stone needle. The rope goes up, and up, into the leaves at the top. There is a slate with prices.
+He went up thirty years ago to be alone, and found that he missed selling things. The prices are those of the year he went. People have tried to tell him, by letter. He sends down the change, and once, a cabbage, with regards.
+a hat, very small, right at the top
+A limestone needle 13 m tall and hardly 3 m thick, streaked grey and rust with ferns in its cracks, a green mop of trees on its head, a rope and pulley at the rim, a wide wicker basket at the foot beside a chalked slate, a bell on a string
+buy | Put in three coppers and pull | Honey, it says. The three is written like an eight. | c:3;i:honey,5 | Up it goes, turning. After some time it comes down again with a pot of honey and one copper too few, or too many. You never work it out.
+letter | Send up a letter with the news | He might like to know who is king. | b:road_news,2 | It comes back with a line under yours, in chalk: Who was it before?
 
 lakeland
 upside_down_boat
@@ -32,15 +32,15 @@ fire | Come in and sit by the stove | He keeps a stool for it. | h:0.45 | The ri
 row | Offer to row him out, once | Only to the middle, and back. | b:humble_heart,3 | He looks at the lake for a long time. "Next year," he says. But he has put his boots on.
 
 lakeland
-heron_court
-the island of grey judges
-Wade out to the herons' island
-On a small island every branch holds a heron, and every heron stands on one leg. They look down at you over their collars.
-The fishermen bring their disputes here. Each man states his case, aloud. Whichever of them the herons fly away from has lost. There has never been an appeal.
-thirty herons. They will hear you now
-An islet 15 m across crowned with three bare white-streaked trees, big stick nests, thirty grey herons on one leg facing the same way, lilies all round, a plank for the plaintiff
-plead | Say what you did, and why | Speak up. They are old. | b:true_answer,2 | You put it as fairly as you can, and then more fairly than that. Nobody flies away.
-feather | Take a dropped feather from under the nests | Mind your hat. | i:crow_feather,6;r:0.5,0.03,The court gives its finding, from above, all at once. | Long and grey, with a point as if it had been cut to write with.
+glass_shore
+the bay of glass balls
+Wade in among the glass
+The whole of the little bay is full of glass balls, green and blue and amber, thousands of them, knocking together as the water breathes.
+There is a glass blower on the far shore. He blows one for every day that his daughter is away, and lets it go, so that she can find the way home. She came home years ago. She lives on this side, and cannot think how to tell him.
+the sun, in all of them
+A pebble cove 12 m wide heaped with hollow glass balls from fist to head size in sea green, cobalt and amber, piled at the back and thinning to the waterline, each with a hard glint and a coloured shade, one wrapped in old net, a small hut's smoke across the water
+hold | Hold one up and look at the lake through it | A blue one. | b:far_dream,2 | Everything is upside down and very small, and all of it is there: the far shore, a chimney, and a man on a jetty.
+keep | Take one of the old ones, with a pearl of water in it | He has made a few. | i:river_pearl,12;b:fair_meeting,1 | The drop inside is older than the road. On the far shore, a small light goes on.
 
 mangrove
 lamp_trees
@@ -87,15 +87,15 @@ hang | Hang up your cloak and eat something | That is what it is for. | h:0.35 |
 pull | Pull | Everybody does. | b:deep_roots,1;H:0.03 | You pull until you see stars. The axe stays where it is. But you could swear that the oak leaned back.
 
 necropolis_plain
-street_of_lamps
-the street where they are at home
-Walk down the street of tombs
-Two rows of small stone houses face each other across a lane. In front of each stands a lamp, a doorstep and a boot scraper.
-The masons were told to build tombs, and had only ever built houses. The dead are known to be quieter here than anywhere on the plain. There is a waiting list.
-the neighbours. Most of them are in
-A straight 40 m lane between twenty small mausoleums built like cottages, doorsteps, shutters and iron lamps, some lit, long shadows under a low violet sun, swept gravel
-light | Light the lamps that have gone out | Knock first. It is polite. | b:quiet_dead,3;t:7 | You go down one side and up the other. By the last house somebody has left a chair out.
-door | Try a door that stands ajar | They are out, perhaps. | i:grave_goods,20;b:ill_omen,3 | It is laid out as neatly as a bride's chest. When you turn round, every door in the street is ajar.
+hour_graves
+the family of the hours
+Stand where the shadow lies
+A thin black needle of stone stands on the plain, with twelve graves round it in half a ring. Its shadow is lying across one of them.
+A clockmaker set it up for his household, and gave each of them an hour. So everyone is called on, every fine day, and nobody has to wait more than one. The youngest was afraid of the dark. She has noon.
+a raven, on time
+A slender four-sided obelisk of black stone 9 m tall with a gilt tip, twelve low white slabs laid round it in a half circle 14 m across, each with a number and a name, one long hard shadow like a clock hand across pale violet gravel
+wait | Wait with one of them until the shadow has passed | An hour, at the most. | b:quiet_dead,3;h:0.2 | It comes over the stone, and over your hands, and is gone. It felt very much like being remembered.
+gild | Scrape some gold from the tip where it has fallen | It is only the one flake. | i:grave_goods,25;b:ill_omen,2 | Gold leaf, as thin as an excuse. The shadow has got as far as your foot, and does not seem to be going on.
 
 necropolis_plain
 kings_picnic
@@ -131,15 +131,15 @@ untie | Find an old one, and pay it for him | They say who and how much, if you 
 tie | Tie one of your own | For what you owe and cannot pay. | b:clear_head,2 | You make the knot tight. It is good to see it hanging there with all the others, and moving a little in the wind.
 
 obsidian_fields
-black_mirror
-the glass that is slow
-Look at yourself in the black glass
-One wall of the frozen flow is as flat as a mirror, and black. You are in it, very clear. You are a little late.
-A captain shaved here on the morning of the battle, and saw himself wipe the razor, turn, and fall. He went home to his farm. People still say that he ran. He let them.
-you
-A vertical sheet of flawless black volcanic glass 3 m high in a jagged flow, a perfect dark reflection of the sky and a thin orange seam at its foot, a razor and a dry bowl on a ledge
-wait | Wait for yourself to catch up | Stand quite still. | b:careful_step,3 | At last you both blink at once. He nods first.
-shard | Break a blade from the edge | The sharpest thing in the world, and no handle. | i:obsidian_shard,8;H:0.08 | You do not feel it cut you. You only see it, in the glass, a moment afterwards.
+combed_gold
+the golden hair
+Touch the golden drift
+Something lies along the black rock in the lee of every edge, yellow as straw and as fine as hair. It stirs when you breathe.
+When the mountain is angry, the wind pulls the fire out into threads, and this is where it lets them fall. A bride once had a dress spun of it. She was the most beautiful thing that anyone had ever seen, and she did not sit down all day.
+nobody; a small brown bird that has learned to line its nest with something else
+Drifts of hair-thin golden volcanic glass up to a metre deep, combed by the wind into long parallel strands against jagged black glass, tufts streaming from every spike, a wooden comb and one torn glove on a ledge
+gather | Gather some with your gloves on | It gets through gloves. | i:obsidian_shard,9;H:0.05 | The rock beneath is sharper than the hair. You come away with a piece of it, and with forty small regrets.
+comb | Draw the comb through it, once | Slowly. With the wind. | b:glass_chime,2 | It goes through without catching. The whole drift rings, thinly, like somebody thinking of a tune.
 
 obsidian_fields
 ember_nursery
@@ -153,15 +153,15 @@ plant | Put a seed in an empty pot | There is a jar of them. | b:deep_roots,1;h:
 coal | Light a lamp from the crack and carry it off | They say that this fire does not blow out. | i:charcoal,7;b:warm_bones,2 | It does not. It does not seem to like you, either, but it is warm.
 
 pine_upland
-resin_saint
-the saint in the pine
-Look into the amber
-Resin has run down the oldest pine for so long that it has made a window, gold and as deep as your arm. There is something in it with folded hands.
-It is a wooden saint that a woodcutter nailed there after a bad fall. He had meant to paint it. The tree has done it for him. It took a hundred years over the face.
-a saint, and one surprised bee
-A massive old pine with a fall of clear golden resin 2 m tall over a hollow, a little wooden figure and a bee held inside, sun coming through from behind, needles and pale granite
-polish | Rub the amber clear with your sleeve | He likes to see out. | t:8;b:frost_ward,1 | It comes up like honey against a window. The bee, you notice, is looking at the saint.
-drop | Take a drop that has fallen | He has plenty. He made them. | i:peat_resin,6 | It is still warm. It smells like the inside of a violin.
+acorn_bank
+the bank of acorns
+Look closely at the studded trunk
+A dead pine stands silver in the sun, and from the root to the broken top it is set with acorns, each knocked into a hole of its own.
+The savings bank in the valley failed on a Monday. On the Tuesday someone nailed its brass plate up here. The woodpeckers have never missed a payment since, and there is a clerk who walks up on Sundays to look at the books.
+a red-capped woodpecker, who would like to see some proof of who you are
+A barkless silver pine trunk 9 m tall and 1.2 m through, covered in thousands of brown acorns fitted flush in rows like studs, a tarnished brass plate at eye level, chips and old cups heaped round its foot
+deposit | Find an acorn and knock it in | It has to fit the hole. That is the whole of banking. | b:patience,2 | The fourth hole takes it. A red cap looks round the trunk, checks it with two knocks, and lets it stand.
+withdraw | Take the wax and feathers from the hollow | It is where they keep the reserve. | i:crow_feather,8;r:0.45,0.04,The whole board of directors comes down on your hat. | Feathers, and a good many eyes on your back.
 
 pine_upland
 echo_saw
@@ -175,37 +175,37 @@ stop | Shut the sluice, and let it be quiet | It has been a long shift. | b:quie
 grease | Grease the wheel | It squeaks. He would not have liked that. | t:9 | It runs like a clock again. Two men might be working here, if you did not look.
 
 redrock_canyon
-ladder_town
-the town with the ladders drawn up
-Call up to the windows
-High in the red wall there is a town, with doors and windows, and corn on the sills. The ladders have been pulled up. It was a long time ago.
-They saw something come up the river, and pulled up the ladders, and waited for it to go. No one knows what it was. They are said to have been very patient people.
-someone's row of clay pots
-A sandstone alcove 30 m up a banded red cliff holding two dozen neat square houses with dark windows, ladders hanging just out of reach, corn cobs on a sill, a ribbon of green river below
-call | Call up that it has gone | Somebody ought to tell them. | b:humble_heart,2 | It has gone, says the wall. Gone, say the windows. A little later one small stone falls, as if someone had stood up.
-climb | Climb the finger holds | Cut for smaller hands. | i:tribal_token,20;r:0.4,0.18,The fifth hold was made to come out. They had thought about it, too. | The floor is swept. On it a child's game is laid out, half played. You take the piece that is winning.
+hand_wall
+the wall of hands
+Hold your hand up to the wall
+Under the overhang the red rock is covered with hands, white and black and yellow, hundreds of them, the lowest no higher than your knee.
+Each child is lifted up to leave one. The next year it is measured against it, and leaves another. There is one that comes back forty times, always the left. In the end it is held up by somebody else, and beside it there is a very small new one.
+swifts, in a hurry
+A leaning red sandstone wall 9 m long and 4 m high under an overhang, crowded with some three hundred stencilled handprints in white, charcoal and ochre, small ones low and large ones high, clay bowls of dried paint on a ledge, warm bounced light
+leave | Leave your own | There is paint in the bowl, if you spit. | b:ancestors_nod,3 | Between a tall yellow one and one with a finger missing there was a space. It fits you as if it had been kept.
+find | Look for the one that comes back | It has a crooked thumb. | b:humble_heart,2;h:0.2 | You lose it at about twenty, and find it again at thirty, a little higher, in blue. Something must have gone well that year.
 
 redrock_canyon
-the_kiss
-the two stones that lean
-Stand under the two stones
-Two red towers lean together high overhead, and do not quite touch. There is a hand's breadth of blue between them.
-They say it was a yard, in the old songs, and the songs are exact. The young people measure it on midsummer day, with a kite. There is going to be such a party.
-a wren in the gap, being tactful
-Two banded sandstone fins 25 m tall curving to within a hand of each other at the top, a sliver of blue sky, kite tails caught in the gap, warm bounced light on cream sand below
-lie | Lie on your back and look up through the gap | One cloud at a time. | h:0.35;b:light_feet,1 | You could swear it is less than a hand. You could swear you heard them hold their breath.
-kite | Free the oldest kite tail | It has been there since your grandmother's time. | b:fair_meeting,2;r:0.25,0.1,The kite comes down. So does what held it. | There is a name on it, and another name. Both are quite common hereabouts now.
+long_swing
+the long swing
+Sit down on the swing
+Two ropes come down out of the sky, from the lip of the red rock, and there is a board between them. It is moving, a little.
+A rope maker had a daughter who was afraid of falling. He said that one cannot fall from a thing which is always coming back. Nobody knows how he got up there. She sits in it on her name day. She is seventy, and he would not like her to go so high.
+the wind, having its turn
+A leaning red sandstone fin 11 m tall with a jutting lip, two pale ropes hanging 9 m from it to a worn plank seat that swings in a slow wide arc, a scuffed hollow in the cream sand below, ropes spliced in many colours of new and old hemp
+swing | Swing, as high as it goes | Oh, go on. | b:light_feet,2;h:0.2;r:0.15,0.08,You let go at the wrong end of it. | At the top there is a moment without any weight in it at all. You have it eleven times.
+splice | Look over the splices and tar the worn one | Someone is going to sit in it. | t:9 | You tar it, and test it with your whole weight, and then once more, for no reason that you would give.
 
 river_delta
-drowned_bell
-the tower that stands in the river
-Row your hand in the water by the bell
-The top of a tower stands out of the brown river, just the bell and the roof. Swallows live in it. Below it is the town.
-The river moved house one night, and the town was in the way. Each year, on that night, the ferrymen rest their oars, and the bell rings by itself for as long as it takes to climb to the roof.
-swallows, coming in over the old high street
-A tiled bell stage standing 3 m clear of a wide brown channel, a green bronze bell, swallows' nests under every beam, roof ridges just visible under the water, papyrus on both banks
-ring | Ring it once, with your hand | Once is for thank you. | b:storm_sense,1;t:6 | The note goes along the water and then, it seems, down. All the swallows leave and all come back.
-dive | Dive for what lies on the roofs | You can see the ridge tiles from here. | i:drowned_pearl,14;r:0.4,0.14,The high street has a current in it. | Your hand finds a gutter, and in the gutter a string of something round. A fish looks out of a window at you.
+stray_field
+the field that came with the flood
+Open the gate of the stray field
+A bean field lies on the mud bank, a little crooked, with its fence, its gate and its row of sunflowers. It was not here before the flood.
+It came down in the night with the farmer asleep in the hut. He woke up in another parish. The neighbours brought him soup, and wanted to know about his beans. He pays his tax up the river, his tithe down it, and has asked the flood to be good enough to leave it at that.
+a farmer, hoeing, on what he calls the poop
+A raft of logs and packed reeds 9 m long, aground and tilted by a hand's breadth, black soil on top with bean poles, cabbages in rows and a line of tall sunflowers, a wattle fence, a painted gate, roots hanging over the edge into the mud
+hoe | Hoe a row for him | It does not take long. It is a short field. | t:6;b:deep_roots,1 | He looks along your row and says that it leans to the north. Then he says that everything here does.
+rope | Help him double the mooring rope | He would like to stay. | b:safe_harbour,2 | Two turns round the willow. He pats the gatepost as if it were a horse.
 
 river_delta
 silt_library
@@ -263,15 +263,15 @@ follow | Follow it to the place where she stamped | A mile, and a mile back. | D
 tusk | Dig at the rubbing stone | Old ones come here to be scratched, at the end. | i:mammoth_ivory,30;b:ill_omen,3 | It is yellow and very smooth. On the ridge, where there was nothing, there is something large, quite still, looking.
 
 skyshard_reach
-rain_from_below
-the rain that goes up
-Put out your hand over the pool
-The pool is raining. Drop after drop lets go of the water and climbs past your face and is gone into the sky.
-A child asked where it goes. Her father said that somewhere up there somebody must be standing under it, looking up and saying what odd weather. She has set out a cup for him, up on a pole. It is upside down.
-nobody; a cup on a pole, the wrong way up
-A still round pool 6 m wide from which slow bright drops rise in columns to a floating rock overhead trailing roots, a tin cup inverted on a tall pole, rings on the water closing inwards
-catch | Drink it as it goes by | You have to be over it. | D:1;b:far_dream,1 | It tickles your chin. It tastes of having somewhere to be.
-send | Send up something to whoever is there | It would be only polite. | c:1;b:fey_luck,2 | You hold the copper over the pool and let go of it. It turns over once, winks, and goes up like a lark.
+leashed_stone
+the stone on a leash
+Lay your hand on the chain
+A ship's chain comes up out of the ground and goes straight into the air. At the other end of it a rock as big as a barn is pulling, like a dog that has seen something.
+They bought it from a village up the ridge, for the shade. In a dry summer it is walked over the turnips, eight men to the chain. It broke loose once and was gone for a week. It came back by itself, in the night, and somebody had tied a ribbon on it.
+a rock. It leans down a little
+A mossy boulder 6 m across hanging 9 m up, straining at a taut ship's chain that slants from a great iron ring in the bedrock, slow tugs running down the links, dust and pebbles drifting upwards from it, a faded ribbon, a round cold shade on the grass
+stay | Sit for a while in its shade | It goes where you go. | h:0.35;b:stone_calm,1 | You move a little to the left. After a decent pause, so does the shade.
+walk | Unhook the chain and take it for a turn | Eight men, they said. | b:light_feet,2;r:0.35,0.12,It has seen something. | You take it to the thorn tree and back, mostly on the ground.
 
 skyshard_reach
 staircase_house
@@ -329,15 +329,15 @@ meat | Leave some meat at the foot | It is an old account. | c:3;b:safe_passage,
 fur | Take the fur out of the cradle | It is the softest you ever felt. | i:wolf_pelt,20;b:ill_omen,3 | It is still warm. It has no business to be.
 
 temperate_meadow
-hedge_door
-the gate that stays where it was
-Go through the gate
-A gate stands in the middle of a hayfield. The hedge it belonged to is long gone. All the footpaths still go through it.
-They grubbed the hedge out in his father's time. He meant to take down the gate, but he had always kissed his wife there. So have their children, though not each other's wives, or not often.
-a robin on the top bar
-A silver-grey five-bar gate alone in deep hay, three trodden paths meeting at it and parting beyond, a worn latch, buttercups, a robin, thatch and elm trees far off
-through | Go through, and shut it behind you | One does. | b:light_feet,1;h:0.15 | There is nothing on the other side that was not there before. But you have arrived.
-swing | Sit on the top bar and swing | It squeaks in two notes. | h:0.3 | Out, and back. A long time ago somebody told you to get down from there.
+scarecrow_wedding
+the scarecrows' wedding
+Take a place among the guests
+Two rows of scarecrows stand in the barley in their best clothes, all turned one way. The two at the front are holding hands.
+The bride's father lost the hay and called it off until a better year. The clothes were made by then. Her aunts could not bear to fold them away, so they gave the wedding to somebody who had the time.
+crows, on both sides of the family
+Twenty-two straw figures 1.6 m tall in faded good coats, hats and skirts, two rows either side of a trodden aisle in ripe barley, bride and groom at the head with stuffed gloves pinned together, her veil lifting in the wind, a crow on most shoulders
+toast | Say a few words about the couple | Somebody ought to. | b:fair_meeting,2 | You do it rather well. One hat falls off, at the right moment.
+restuff | Put fresh straw in the best man | He has been letting himself go. | t:7 | He stands up straight again. From the lane you would swear that he was sober.
 
 temperate_meadow
 hay_cathedral
@@ -362,15 +362,15 @@ walk | Walk through the forest | From one side to the other. | b:careful_step,2 
 shelter | Build up the stones on the windy side | It has done well without you. | t:12 | You set six stones. Out of the wind, a leaf as small as a mouse's ear stops shaking for the first time in four hundred years.
 
 tundra
-aurora_strings
-the harp for the lights
-Sit down behind the harp
-A mammoth's ribs have been set in the ground in a row, with gut strung between them. There is nobody to play it. That is not what it is for.
-It is tuned for the green light. On the best nights all of it sounds, they say, and the dogs lie down. An old man tuned it for sixty years by ear. He was asked what the note was. He said, "You will know."
-snow, trying the low strings
-Twelve curved mammoth ribs 3 m tall in a fan on bare tundra strung with pale gut, little stone weights turning, snow in the strings, green curtains of light above after dark
-night | Wait for the lights | After dark, if at all. | b:far_dream,3;hr:night | It begins in your feet. Green goes over from one side of the world to the other, and every string says what it saw. You know.
-tune | Hang a new weight on a slack string | Turn it until it stops arguing. | t:9;b:glass_chime,1 | It grumbles, it whines, and then all at once it is not there, because it is in with the others.
+red_thread
+the red thread
+Take hold of the thread
+A red woollen line runs over the grey ground on knee-high pegs, straight as a rule, out to where the sky begins. It is tied with a bow.
+A woman went out for water in a white wind and was found in the thaw, ten steps from her door. Since then every house gives a ball of wool a year, all of it red. The line is eleven miles long, and nobody has been lost along it but one, who was colour blind.
+nobody; a snow bunting, using a peg
+A taut red wool line at knee height on two dozen driftwood pegs running dead straight across grey and rust lichen, frayed ends blown all one way, a bow at the near post, a basket of red balls under a flat stone, nothing else in sight
+follow | Shut your eyes and follow it a while | A hundred steps, by the hand alone. | b:careful_step,3 | You open them again in just the place you thought. It is the first time that has ever happened.
+mend | Knot in a new length where it is worn | Your own fingers are the needle. | t:10 | Three frayed yards made good. It hums a little when you let go.
 
 underdeep
 glow_stair

@@ -55,7 +55,7 @@ def build():
                 if len(a) != 5:
                     raise SystemExit("%s: an act needs five parts: %r" % (p["id"], l))
                 e = effect(a[3], p["id"])
-                row = {"id": a[0], "text": a[1], "hint": a[2], "effect": e, "result": a[4] + (" {boon_text}" if "boon" in e and e["boon"] != "ill_omen" else "")}
+                row = {"id": a[0], "text": a[1], "hint": a[2], "effect": e, "result": a[4] + (" {boon_note}" if "boon" in e and e["boon"] != "ill_omen" else "")}
                 if "item" in e: row["refused_state"] = WAIT
                 if "hours" in e: row["refused_hours"] = TOO_SOON
                 more.append(row)

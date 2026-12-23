@@ -70,7 +70,7 @@ static func _faults(wp: WildPlaces, ps: Dictionary) -> Array[String]:
 				out.append("%s: hours %s" % [id, e["hours"]])
 			free = free or (not e.has("cost_cp") and not e.has("hours"))
 			for t: String in [m["text"], m["hint"], m["result"]]:
-				if t.replace("{boon_text}", "").contains("{"):
+				if t.replace("{boon_note}", "").contains("{"):
 					out.append("%s: unfilled %s" % [id, t.left(40)])
 		if not free:
 			out.append("%s: nothing free at every hour" % id)
