@@ -218,6 +218,7 @@ func unsaved_play_s() -> float:
 
 ## "Save and leave": the quick save, or in an Ironman journey, which has none, its one own save.
 func save_before_leaving() -> Dictionary:
+	settle_fall()
 	if session != null and session.game_session != null and AutosaveManager.is_ironman_session(session.game_session):
 		return request_valley_autosave(AutosaveManager.TRIGGER_EXIT, "%s (Exit)" % session.settlement_name(), true, {"force": true, "background": false})
 	return action_quick_save(true)
@@ -232,6 +233,8 @@ func is_in_fight() -> bool:
 
 
 func request_return_to_menu() -> void:
+	if _downed_t >= 0.0 and ValleyJourneysEnd.takes(self, defeat_plan):
+		settle_fall()                      # Ironman: nobody walks out of his own death
 	if return_to_menu_callback.is_valid():
 		return_to_menu_callback.call()
 	else:
@@ -1768,7 +1771,30 @@ func _plan_defeat() -> void:
 	var traits: Dictionary = (attacker as RigActor).traits if attacker is RigActor else {}
 	var vk := StringName(_down_info.get("victor_kind", &"bandit"))
 	defeat_plan = _ValleyDefeat.resolve(vk, traits, ov, maxi(coin, 0), hash([valley_seed, local_slot, _defeat_seq]))
+	defeat_plan = ValleyCaptive.plan(self, defeat_plan)
 	_down_info = {}
+	if session != null and session.game_session != null:
+		session.game_session.before_save = _settle_in_save
+
+
+var _in_save := false                    # a save is being taken: what the fall brings asks for none of its own
+
+func _settle_in_save() -> void:
+	_in_save = true
+	settle_fall()
+	_in_save = false
+
+
+## Cloud X: whoever saves or leaves while the hero lies there takes the fall with him. The save used to hold a man beaten
+## and unpaid: loaded, he stood up where he had fallen. True when there was a fall to settle.
+func settle_fall() -> bool:
+	if session != null and session.game_session != null and session.game_session.before_save == _settle_in_save:
+		session.game_session.before_save = Callable()
+	if _downed_t < 0.0 or _bout_lost or ValleyPassage.is_running(self) or ValleyJourneysEnd.is_over(self):
+		return false
+	_wake_from_defeat()
+	ValleyPassage.finish(self)
+	return true
 
 
 ## Cloud T config: the down is over; carry out the plan (purse, clock, wound) and say what happened. The plan's hours
@@ -1778,6 +1804,8 @@ func _wake_from_defeat() -> void:
 		return                                 # one defeat, one consequence
 	if defeat_plan.is_empty():
 		_plan_defeat()
+	if ValleyJourneysEnd.wake(self, defeat_plan):
+		return                                 # Ironman: a fall is a death; an heir takes up the road, or the journey is over
 	var fall := DelveLive.fall_story(self, defeat_plan)   # cloud DB: a fall in a site dungeon becomes the place's story
 	if not fall.is_empty():
 		defeat_plan = fall
@@ -1791,7 +1819,45 @@ func _wake_from_defeat() -> void:
 	_rise_from_defeat(plan)
 
 
+## An Ironman journey's hero was struck down in a place that is no part of the valley (the Sunken Vault): he is brought here
+## to what that means (ValleyJourneysEnd).
+func fell_elsewhere(victor: StringName, where: String) -> void:
+	if player_actor == null or _downed_t >= 0.0:
+		return
+	player_actor._down()
+	_down_info = {"victor_kind": victor}
+	_downed_t = 0.0
+	_plan_defeat()
+	defeat_plan["place"] = where
+
+
+## The dead leave the road (ValleyJourneysEnd): out from below, whoever fought him back at his post, then `heir` puts the
+## next of the family on their feet at home.
+func rise_from_death(heir: Callable) -> void:
+	_downed_t = -1.0
+	defeat_plan = {}
+	_foes_stand_down()
+	if _in_dungeon:
+		action_toggle_dungeon(true)
+	heir.call()
+	_revive_grace_t = DEFEAT_WAKE_GRACE_S
+	_hud_last_sig = ""
+
+
+## Whoever felled him lets him be: below ground each goes back to its post (the dead stay dead, what he opened stays open),
+## in the open the camp, the pack and a lair's beasts walk home.
+func _foes_stand_down() -> void:
+	var df := _dungeon_foes()
+	if df == null:
+		df = _wild_foes()
+	if df != null:
+		df.stand_down(local_slot)
+	if combat_encounters != null and is_instance_valid(combat_encounters):
+		combat_encounters.stand_down()
+
+
 func _rise_from_defeat(plan: Dictionary) -> void:
+	_foes_stand_down()                     # while he is still among them: they are asked for by where he stands
 	_downed_t = -1.0
 	_hud_last_sig = ""
 	last_defeat = _ValleyDefeat.rise(plan, player_actor, session, local_slot)
@@ -1802,7 +1868,13 @@ func _rise_from_defeat(plan: Dictionary) -> void:
 		if String(last_defeat.get("wound_text", "")) != "":
 			hud.show_toast(String(last_defeat["wound_text"]))
 	_rising = defeat_behind_fade
-	_wake_clear_of_foes()
+	if bool(last_defeat.get("held", false)):
+		ValleyCaptive.of(self).begin(self)     # tied up in the camp of those who felled him (valley_captive.gd)
+		_revive_grace_t = DEFEAT_WAKE_GRACE_S
+		last_defeat["woke"] = "held"
+		last_defeat["woke_at"] = player_actor.global_position
+	else:
+		_wake_clear_of_foes()
 	_rising = false
 
 
@@ -1864,8 +1936,6 @@ func _wake_clear_of_foes() -> void:
 			to.y = float(world.ground_y_at(to.x, to.z)) + 0.1
 			world.teleport_player(player_actor, to)
 			player_actor.velocity = Vector3.ZERO
-	if combat_encounters != null and is_instance_valid(combat_encounters):
-		combat_encounters.stand_down()
 	_revive_grace_t = DEFEAT_WAKE_GRACE_S
 	last_defeat["woke"] = woke
 	last_defeat["woke_at"] = player_actor.global_position
@@ -3673,6 +3743,7 @@ func action_quick_save(quiet := false) -> Dictionary:
 		if hud != null:
 			hud.show_toast("This journey keeps itself: there is no quick save in Ironman.")
 		return err_res
+	settle_fall()
 	ValleyPassage.finish(self)             # a defeat's hours are whole before they are written
 	var save_summary := session.last_voxel_state_summary.duplicate(true)
 	if road_encounters != null and is_instance_valid(road_encounters):
@@ -5125,6 +5196,8 @@ func _tick_live_combat(dt: float) -> void:
 	# (ValleyDefeat: robbed, captured, in debt, rescued, left; hours pass; maybe a wound), clear of the foes, with grace.
 	if _downed_t >= 0.0:
 		_downed_t += dt
+		if not _bout_lost:
+			ValleyJourneysEnd.seal(self, defeat_plan, _downed_t)
 		if _downed_t >= 2.5:
 			if _bout_lost:
 				_downed_t = -1.0
@@ -5153,7 +5226,7 @@ func _tick_live_combat(dt: float) -> void:
 			combat_encounters.set_player_targets([{
 				"slot": local_slot, "actor": player_actor, "sprinting": player_actor.sprint,
 				"gait": WildlifeHerds.gait_of(player_actor),
-				"untouchable": _downed_t >= 0.0 or _revive_grace_t > 0.0,
+				"untouchable": _downed_t >= 0.0 or _revive_grace_t > 0.0 or ValleyCaptive.holds(self),
 				"held": card_hold(),
 			}])
 			var c_res := combat_encounters.tick_encounters(

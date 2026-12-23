@@ -9,6 +9,7 @@ extends Node
 ## Home (FlagonDoor.after_world_ready): `come_home(host, road)` puts purse, pack, mark and hours into the valley.
 ## Per player slot; no RNG.
 
+const ValleyDefeatT := preload("res://scenes/valley/valley_defeat.gd")
 const MARK := "vault"                         # session.journey[MARK]: {"taken": true}; saved with the valley
 const MINUTES_PER_SECOND := 0.8               # 30 real minutes are a day (AtmosphereRig's default)
 const SAINT := "Saint Aldric"
@@ -19,6 +20,11 @@ var taken := false                            # what the saint kept has been car
 var took_now := false
 var coin_in := 0
 var ledger_in := {}
+var rules := {}                               # the journey's overrides (its defeat rules)
+var falls: Array = []                         # rows for journey.defeats: the falls of this visit
+var falls_before := 0
+var ironman := false                          # a fall down here is his death
+var ended := false
 var ledger: ItemLedger = null
 var _secs := 0.0
 var _hp_seen := -1
@@ -34,7 +40,10 @@ static func pack_for(session: Object, p_slot: int) -> Dictionary:
 		return {}
 	var j: Dictionary = session.get("journey") if session.get("journey") is Dictionary else {}
 	var mark: Dictionary = j.get(MARK, {}) if j.get(MARK) is Dictionary else {}
-	return {"purse": purse, "taken": bool(mark.get("taken", false))}
+	var gs: Variant = session.get("game_session")
+	return {"purse": purse, "taken": bool(mark.get("taken", false)), "rules": preload("res://core/journey_knobs.gd").overrides_of(session),
+		"falls_before": (j["defeats"] as Array).size() if j.get("defeats") is Array else 0,
+		"ironman": gs is GameSession and AutosaveManager.is_ironman_session(gs as GameSession)}
 
 
 ## The valley as he comes home: his purse and pack as they are now, the vault's mark, and the hours gone.
@@ -46,13 +55,44 @@ static func come_home(host: Node, road: Dictionary) -> Dictionary:
 		res = JourneyPurse.apply_return(session, p_slot, road["purse_out"] as Dictionary)
 		if bool(road.get("taken", false)) and session.get("journey") is Dictionary:
 			(session.get("journey") as Dictionary)[MARK] = {"taken": true}
+	_bring_falls_home(host, session, p_slot, road.get("falls", []) as Array)
 	var gone := int(road.get("minutes", 0))
 	if gone > 0:
 		res["clock"] = FlagonDoor.of(host).pass_time(int(road.get("left_minute", -1)), gone)
 		_say_the_hour(host, int((res["clock"] as Dictionary).get("minute_of_day", 0)), gone)
 	if host.has_method(&"request_valley_autosave"):
 		host.call(&"request_valley_autosave", AutosaveManager.TRIGGER_TRAVEL, "Home from the Sunken Vault", true)
+	if bool(road.get("ended", false)) and host.has_method(&"fell_elsewhere"):
+		host.call_deferred(&"fell_elsewhere", &"undead", "in the Sunken Vault")
 	return res
+
+
+## Cloud X: what befell him down there goes into the journey's own record of defeats, and his wounds are his at home too.
+static func _bring_falls_home(host: Node, session: Object, p_slot: int, falls: Array) -> void:
+	if falls.is_empty() or not (session.get("journey") is Dictionary):
+		return
+	var j: Dictionary = session.get("journey")
+	var log: Array = j["defeats"] if j.get("defeats") is Array else []
+	log.append_array(falls)
+	j["defeats"] = log
+	ValleyDefeatT.reapply_wounds(host.get("player_actor") as Object, {"defeats": falls}, p_slot)
+
+
+## Struck down in the vault: the journey's defeat rules draw what comes of it, as they do on the road (ValleyDefeat). The
+## hours go onto his time below, the coin out of his purse, the row into `falls`. The bones want no ransom and no purse. In
+## an Ironman journey the fall is his death (ValleyJourneysEnd): the launcher takes him home to it. Returns the plan.
+func fall() -> Dictionary:
+	var plan := ValleyDefeatT.resolve(&"undead", {}, rules, coin(), RealmRng.hash_string("vault|%d|%d" % [falls_before + falls.size(), coin_in]))
+	falls.append(ValleyDefeatT.row_of(plan, slot))
+	_secs += float(int(plan.get("hours", 0)) * 60) / MINUTES_PER_SECOND
+	_set_coin(coin() - int(plan.get("coin_taken", 0)))
+	_hp_seen = -1
+	if ironman:
+		ended = true
+		var l := FlagonDoor.launcher_of(scene)
+		if l != null and l.has_method(&"travel_to_realm"):
+			(func() -> void: l.call(&"travel_to_realm", "valley", {"force": true})).call_deferred()
+	return plan
 
 
 static func _say_the_hour(host: Node, minute: int, gone: int) -> void:
@@ -77,6 +117,9 @@ static func mount(p_scene: Node3D, road: Dictionary, p_ledger: ItemLedger, p_slo
 func _take_in(road: Dictionary) -> void:
 	var purse: Dictionary = road.get("purse", {}) if road.get("purse") is Dictionary else {}
 	taken = bool(road.get("taken", false))
+	rules = road["rules"] if road.get("rules") is Dictionary else {}
+	falls_before = int(road.get("falls_before", 0)) + (road.get("falls", []) as Array).size()
+	ironman = bool(road.get("ironman", false))
 	if ledger == null:
 		return
 	if purse.get("ledger") is Dictionary and not (purse["ledger"] as Dictionary).is_empty():

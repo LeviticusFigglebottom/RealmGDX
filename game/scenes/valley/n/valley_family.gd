@@ -219,8 +219,6 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 	var a := _actor(_slot())
 	if a != null and not a.died.is_connected(_on_player_died):
 		a.died.connect(_on_player_died)
-	if a != null and not a.downed.is_connected(_on_player_downed):
-		a.downed.connect(_on_player_downed)
 
 
 static func _off(door: Vector3, out: Vector3, side: Vector3, o: Variant) -> Vector3:
@@ -321,7 +319,7 @@ func _physics_process(dt: float) -> void:
 		_death_pending += dt
 		if _death_pending >= 2.7:   # after LivingValley's own 2.5 s get-up, so the heir stands whole at home
 			_death_pending = -1.0
-			_succeed_on_death(slot)
+			succeed_on_death(slot)
 	_accum += dt
 	if _accum < TICK_S:
 		return
@@ -889,19 +887,9 @@ func _on_player_died() -> void:
 		_death_pending = 0.0
 
 
-## combat.permadeath (an ironman journey): "death ends the character". The valley's hero is downed rather than killed
-## (RigActor reads the combat defaults), so under permadeath a fall with an heir to follow is that death; without an
-## heir, or without permadeath, the hero gets up as before.
-func _on_player_downed(_info: Variant = null) -> void:
-	var s := _session()
-	if s == null or s.game_session == null or not AutosaveManager.is_ironman_session(s.game_session):
-		return
-	if not (state(_slot()).get("children", []) as Array).is_empty():
-		_death_pending = 0.0
-
-
-## Death with an heir: the heir takes up the road at home (the Flagon's door), on their feet.
-func _succeed_on_death(slot: int) -> void:
+## Death with an heir: the heir takes up the road at home (the Flagon's door), on their feet. Under combat.permadeath every
+## fall comes here from the valley's one defeat path (ValleyJourneysEnd); without it the hero gets up as before.
+func succeed_on_death(slot: int) -> void:
 	var r := hand_on(slot, "permadeath")
 	if not bool(r.get("ok", false)):
 		return

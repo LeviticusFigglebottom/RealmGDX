@@ -3894,8 +3894,18 @@
    ]
   },
   {
+   "id": "themes.realm.captive_words",
+   "match": "themes/*/realm/captive_words.json",
+   "collections": []
+  },
+  {
    "id": "themes.realm.decree_words",
    "match": "themes/*/realm/decree_words.json",
+   "collections": []
+  },
+  {
+   "id": "themes.realm.journeys_end",
+   "match": "themes/*/realm/journeys_end.json",
    "collections": []
   },
   {

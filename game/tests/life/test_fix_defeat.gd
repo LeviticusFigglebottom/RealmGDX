@@ -21,7 +21,7 @@ extends SceneTree
 ##        test_config_live_defeat does, and checks the same wake: labelled "code", not player reach)
 ##   permadeath (#10, a second New Journey with "Ironman saves" on):
 ##   PD1  the hint's words match what the code does: single save, no quicksaves (F5 refused), and a defeat without an
-##        heir still downs (not kills) him and leaves one of the promised consequences
+##        heir is the journey's end (test_life_permadeath plays it out)
 ##   DF9  zero script errors and zero orphan nodes (checked last)
 ##   godot --headless --path game --script res://tests/life/test_fix_defeat.gd
 ##
@@ -238,6 +238,8 @@ func fall_and_wake(tag: String) -> Dictionary:
 
 func promised(w: Dictionary) -> bool:
 	var o := String((w["plan"] as Dictionary).get("outcome", ""))
+	if bool((w["plan"] as Dictionary).get("held", false)):      # G106: tied up in their camp (test_life_captive)
+		return String(w["toast"]).contains(String((w["plan"] as Dictionary)["text"]))
 	return o in PROMISED and String(w["toast"]).contains(String(_Defeat.WAKE_TEXT.get(StringName(o), "?")))
 
 
@@ -399,19 +401,18 @@ func _run() -> void:
 	via = await go(LOOKOUT, 3.0)
 	via += " / " + await go(CAMP, 6.0)
 	down = await stand_until_down()
-	var killed := v.player_actor.dead
-	w = await fall_and_wake("ironman camp") if down else {}
-	var kids := 0
-	var fam := ValleyFamily.of(v)
-	if fam != null:
-		kids = (fam.state(v.local_slot).get("children", []) as Array).size()
+	# Changed 2026-12-23 (G107, the spec's "with it on, a death ends the journey"): this fall used to be asked to stay a
+	# defeat "until you have an heir". It is a death now; test_life_permadeath plays its end.
+	var ended := false
+	for _f in 600:
+		await _frames(1)
+		ended = ValleyJourneysEnd.is_over(v) and ValleyJourneysEnd.of(v).is_card_open()
+		if ended:
+			break
 	var words_ok := hint.contains("single save") and hint.contains("no quicksaves") and hint.contains("heir") \
-		and hint.contains("robbed, in debt, captured or rescued")
-	var code_ok := down and not killed and not w.is_empty() and kids == 0 and promised(w) and not v.player_actor.dead \
-		and f5.contains("no quick save")
-	_gate("PD1", words_ok and code_ok, "Ironman saves: the hint says what the code does (single save, no F5, no heir: still a defeat with its consequence)",
-		"F5 '%s' | downed %s killed %s children %d | %s | hint '%s'" % [f5.replace("\n", " / ").left(80), str(down), str(killed), kids,
-		str(w.get("plan", {})).left(120), hint])
+		and hint.contains("A defeat is your death") and hint.contains("the journey ends there")
+	_gate("PD1", words_ok and down and ended and f5.contains("no quick save"), "Ironman saves: the hint says what the code does (single save, no F5, no heir: a defeat is the end)",
+		"F5 '%s' | downed %s ended %s | hint '%s'" % [f5.replace("\n", " / ").left(80), str(down), str(ended), hint])
 	await _end(jp, base_orphans)
 
 

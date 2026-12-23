@@ -970,11 +970,42 @@ func on_arrest(slot: int, r: Dictionary) -> Dictionary:
 			return {"ok": true, "fined": int(r.get("fine", 0))}
 		"jailed":
 			# Going quietly answers every charge the watch holds: each crime of the player Belorgard remembers is
-			# dealt with (no guard takes a warrant for it after) and every open bounty is lifted.
+			# dealt with (no guard takes a warrant for it after) and every open bounty is lifted. The bread a fire burnt is
+			# paid for behind bars as it is at the guard's hand.
+			var owed := mini(_fires_cp(open_charges(slot)), GRANARY_MAX_CP)
 			answer_all(slot)
+			hold_back_bread(slot, owed)
 			var hours := sentence_hours(slot, int(r.get("fine", 20)))
 			return start_sentence(slot, hours, "taken by %s of the watch" % String(g.get("guard_name", "the watch")), cause)
 	return {"ok": false}
+
+
+## Cloud X (G053's neighbour): the watch keeps back `owed` for the bread somebody burnt, out of the purse and, for what the
+## purse has not, out of the grain in the pack at what the town pays for it now. Going quietly into the cell used to leave
+## him all that the fire had earned (+203 against -97 for the fine, lane W). What he has not got is not asked twice.
+## Returns {paid, grain}: coin taken, measures taken.
+func hold_back_bread(slot: int, owed: int) -> Dictionary:
+	var paid := clampi(owed, 0, maxi(0, purse(slot)))
+	var left := maxi(0, owed) - paid
+	if paid > 0:
+		pay(slot, -paid)
+	var taken := 0
+	var surf: Variant = session.get(&"surfaces") if session != null else null
+	if left > 0 and surf is ValleySurfaces and (surf as ValleySurfaces).has_player(slot):
+		var have := (surf as ValleySurfaces).goods_of(slot, &"grain")
+		var worth := maxi(1, int(ValleyDeedConsequences.shortage(session, int(session.get(&"active_settlement_id"))).get("grain_cp", 1)))
+		taken = mini(have, ceili(float(left) / float(worth)))
+		if taken > 0:
+			(surf as ValleySurfaces).credit_goods(slot, &"grain", -taken)
+			reconcile(slot)
+	if paid > 0 or taken > 0:
+		var what: Array[String] = []
+		if paid > 0:
+			what.append(VoiceWords.money(paid))
+		if taken > 0:
+			what.append(VoiceWords.count(taken, "measure") + " of grain")
+		_journal(slot, "Bread for the town", "The watch keeps back %s for the bread that burnt." % " and ".join(what))
+	return {"paid": paid, "grain": taken}
 
 
 ## The lock-up's hours for going quietly on a fine of `fine` (fine / 2, bounded; cloud SK: x roguery.sentence_mult).
@@ -1604,11 +1635,8 @@ func stand_trial(slot: int, guilty: bool) -> Dictionary:
 		fine = cap
 	# Bread is owed in full whatever the plea earns: the stocks halve a fine for theft, not for a burnt granary. What
 	# the purse cannot pay is not asked twice.
-	if verdict in ["fined", "stocks_pillory"] and fine < fires:
-		var more := mini(fires - fine, maxi(0, purse(slot)))
-		if more > 0:
-			pay(slot, -more)
-			fine += more
+	if verdict in ["fined", "stocks_pillory", "gaol_sentence"]:
+		fine += int(hold_back_bread(slot, fires - fine).paid)
 	fine = maxi(0, fine)
 	# The court answered these crimes: the watch's warrants for them close (every guard counts them dealt with).
 	var s: Object = store()

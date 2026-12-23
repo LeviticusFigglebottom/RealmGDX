@@ -1,0 +1,97 @@
+{
+ "doc": "Cloud X (docs/cloud/x/defeat.md): what is told when an Ironman journey's hero dies. ValleyJourneysEnd reads it; `deeds` is in order of weight, [once, more than once]. Theme data: another theme ships its own copy.",
+ "nobody": "A traveller",
+ "place_open": "under the open sky",
+ "place_below": "in {place}",
+ "how": {
+  "bandit": "{name} died by an outlaw's blade, {where}.",
+  "beast": "{name} died under the teeth of wild beasts, {where}.",
+  "undead": "{name} was struck down by the restless dead, {where}.",
+  "soldier": "{name} died with a soldier's steel in the body, {where}.",
+  "law": "{name} died by the hand of the watch, {where}.",
+  "cultist": "{name} died at the hands of the hidden brethren, {where}.",
+  "monster_intelligent": "{name} was struck down by those who live there, {where}.",
+  "other": "{name} died, {where}."
+ },
+ "lived": "{days|day} on the road, and {coin|money} in the purse at the last.",
+ "deeds_lead": "What the town will tell of {name}:",
+ "no_deeds": "The town has no tale of {name}, good or ill. It will miss a familiar step in the lane.",
+ "deeds": {
+  "Rescue": [
+   "a life saved",
+   "{n} lives saved"
+  ],
+  "Heal": [
+   "a sick one tended",
+   "{n} sick ones tended"
+  ],
+  "Free": [
+   "a captive set free",
+   "{n} captives set free"
+  ],
+  "Gift": [
+   "a gift freely given",
+   "{n} gifts freely given"
+  ],
+  "Kill": [
+   "one foe laid low",
+   "{n} foes laid low"
+  ],
+  "Spared": [
+   "a beaten foe let live",
+   "{n} beaten foes let live"
+  ],
+  "Extinguish": [
+   "a fire put out",
+   "{n} fires put out"
+  ],
+  "Build": [
+   "a thing built that will stand",
+   "{n} things built that will stand"
+  ],
+  "Repair": [
+   "a thing mended",
+   "{n} things mended"
+  ],
+  "Escort": [
+   "a traveller seen safely home",
+   "{n} travellers seen safely home"
+  ],
+  "Arson": [
+   "a house set burning",
+   "{n} fires set"
+  ],
+  "Theft": [
+   "a theft, not forgotten",
+   "{n} thefts, not forgotten"
+  ],
+  "Pickpocket": [
+   "a purse lifted",
+   "{n} purses lifted"
+  ],
+  "Threaten": [
+   "a threat, remembered",
+   "{n} threats, remembered"
+  ],
+  "Assault": [
+   "a blow struck in anger",
+   "{n} blows struck in anger"
+  ],
+  "Bribe": [
+   "a palm crossed",
+   "{n} palms crossed"
+  ]
+ },
+ "end": {
+  "title": "Here the road ends",
+  "line": "No child follows, and nobody takes up the pack. The journey is over; it cannot be gone back to.",
+  "choice": "Lay {name} to rest",
+  "hint": "To the title. Another road can be begun from there."
+ },
+ "heir": {
+  "title": "{heir} takes up the road",
+  "line": "The town buries {name}. {heir} stands at the door with the family's purse and the family's name.",
+  "choice": "Go on as {heir}",
+  "hint": "The death stands, and is written down."
+ }
+}

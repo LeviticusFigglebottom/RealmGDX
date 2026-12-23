@@ -63,6 +63,27 @@
     ],
     "npc_victor_choice": "mercy vs execute params (personalities.json) pick spare / bind (law) / finish / rob, combat.local"
   },
+  "captive": {
+    "doc": "Held at the outlaws' camp (ValleyCaptive, docs/cloud/x/defeat.md): numbers of the ransom, the rope and the hold. Hours are the game clock's; sums are the theme's coin; shares are of the purse.",
+    "reach_m": 400.0,
+    "post_off_m": [2.5, 2.5],
+    "hours_there": 4,
+    "hold_hours": 36,
+    "ransom_share": 0.25,
+    "ransom_min": 20,
+    "ransom_max": 400,
+    "over_share": 0.5,
+    "night_from": 20,
+    "night_to": 5,
+    "slip_base": 0.45,
+    "slip_step": 0.3,
+    "beaten_hp": 0.15,
+    "beaten_floor": 0.15,
+    "beaten_hours": 3,
+    "friend_share": 0.5,
+    "friend_hours": 2,
+    "work_hours": 10
+  },
   "resolution": {
     "flow": [
       "Fight ends with the player downed and no ally standing (companions downed too)",
