@@ -3,6 +3,7 @@
 - **7 pass, 1 red, 0 to come**; SCRIPT ERROR lines: 0; leaks at exit: test_hoard_wakes, test_valley_site_dungeon_mount, test_combat_blow_order, test_db_bosses_e2e
 
 Asked on 81967d28; run on the branch's newer commit 5eed965a. test_wide_bodies --seeds=2, test_foes_come and test_every_foe_hurts are green there already: RES_1223_045124_dungeons.md (GT3), not repeated.
+**The plant is caught: --plant=narrow turns WB3 red (398 of 448 pushes end too near a wall), as this commit wants.** WB5 is green under it: on 5eed965a the plant for WB5 is --plant=stood, red as it should be in 1223_045124. The one red below is the wanted one.
 
 | suite | verdict | s | SCRIPT ERROR |
 |---|---|---|---|
