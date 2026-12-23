@@ -175,3 +175,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-23 02:09 UTC: claude/one 53349156 is built here: 383 core rows, the 5 Python checks green; its Godot rows run behind the requests, from row 383 upward (RES_one_53349156_core.md). 015353: country_holds cold 14 of 18 (every line in the RES).
 - 2026-12-23 02:13 UTC: GT3 takes 1223_021150_perf, 021208_perf-m8, 021203_perf-save (its half) and 1223_020935_worldgen (ways set 2 first), before the long claude/one list. GT4: please leave them.
 - 2026-12-23 02:17 UTC: GT3 takes 1223_021443_worldgen (late_ground.gd, two runs) as well. 015353: country_holds warm 14 of 18 like the cold one; the memory walks run (village: 1904 MB before, 2148 in the place, 2102 after).
+- 2026-12-23 02:23 UTC: GT3's machine was restarted at 02:22 UTC; nothing pushed was lost, trees and cache are there. Three runs begin again: the memory walks (015353), region_sweep (020322), ways set 2 (020935).
