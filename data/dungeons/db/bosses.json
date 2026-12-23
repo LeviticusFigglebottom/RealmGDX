@@ -12,8 +12,10 @@
   "phase_reel_s": 1.4,
   "body_band": {
    "doc": "What a body may bring to a boss fight, by the site's tier 1..6: the same boss may wear a rat's body or a wyrm's, and the place decides how hard the fight is, not the body's own scale. health [lo, hi]: the body's health x hp_k, kept inside; damage [lo, hi]: the weight of the body's plain blow, kept inside (phases and signatures weigh on it); poise_min: no boss reels at every blow. A boss's own band_k (0.5 to 2.5) multiplies the health he is left with, for a body whose matter breaks under the right weapon.",
-   "health": [[200, 330], [280, 540], [340, 700], [420, 900], [520, 1150], [620, 1450]],
-   "damage": [[10, 15], [14, 24], [16, 28], [18, 33], [20, 38], [22, 43]],
+   "health": [[200, 330], [280, 540], [330, 640], [380, 760], [450, 920], [530, 1100]],
+   "damage": [[10, 15], [14, 24], [15, 26], [16, 28], [18, 31], [20, 34]],
+   "deal_k_doc": "deal_k_max: no stroke weighs more than so many plain blows, phase and signature together: a tell missed once hurts, it does not end the fight from full health.",
+   "deal_k_max": 2.0,
    "escort_doc": "escort: those who come when he calls are his household, not his equals: their health at most this share of the band's low end, their blow at most this share of its low end.",
    "escort": {"health": 0.3, "damage": 0.8},
    "poise_min": 60,

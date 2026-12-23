@@ -361,6 +361,28 @@ func _initialize() -> void:
 				if bool(gw.gaze) and float(gw.s) < 1.2:
 					short_gaze.append("%s/%d" % [String((b_v as Dictionary).id), pi])
 	_ok(short_gaze.is_empty() and float(gl.windup(3, 0.2, false).s) >= 1.2, "BU14 every gaze is shown 1.2 s at least, from the quickest body in the dark %s" % ", ".join(short_gaze))
+	# a tell missed once does not end the fight: the heaviest stroke of any boss, at any tier, on the hero fit for it
+	var heavy_max := func(rules: Dictionary) -> Array:
+		var worst := [0.0, ""]
+		var bands: Array = (rules.body_band as Dictionary).damage
+		for b_v: Variant in D.bosses:
+			var hf := DbBossFight.new(b_v, rules)
+			var ids: Array = ["heavy", "sweep"] + ((b_v as Dictionary).get("strokes", {}) as Dictionary).keys()
+			for pi in hf.phases().size():
+				hf.phase = pi
+				for id: String in ids:
+					for ti in bands.size():
+						var fit: Array = [[100.0, 0.0], [109.0, 0.12], [118.0, 0.2]][ti / 2]      # max health, turned (bots.json fit)
+						var share := float(bands[ti][1]) * float(hf.shape(id).deal_k) * (1.0 - float(fit[1])) / float(fit[0])
+						if share > float(worst[0]):
+							worst = [share, "%s %s tier %d" % [String((b_v as Dictionary).id), id, ti + 1]]
+		return worst
+	var hm: Array = heavy_max.call(DbBossBook.rules())
+	var wild: Dictionary = DbBossBook.rules().duplicate(true)
+	(wild.body_band as Dictionary).erase("deal_k_max")
+	(wild.body_band as Dictionary).damage[3] = [18, 33]
+	var hw: Array = heavy_max.call(wild)
+	_ok(float(hm[0]) <= 0.52 and float(hw[0]) > 0.52, "BU15 no stroke takes more than half of a fit hero's health (worst %d%%, %s); planted, the old band is named (%d%%, %s)" % [int(100.0 * float(hm[0])), hm[1], int(100.0 * float(hw[0])), hw[1]])
 	var planted_feints := {
 		"feint_too_late": func(b: Dictionary) -> void: b.phases[2].feint["turns_s"] = 0.3,
 		"feint_unknown": func(b: Dictionary) -> void: b.phases[2].feint["into"] = "cartwheel",
