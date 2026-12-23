@@ -80,9 +80,10 @@ func _far() -> void:
 	for i in range(1, s.valley_map.hamlets.size()):
 		if not v.world.hamlet_in_country(i):
 			continue
-		await _trip_via_waystone(v, i)
+		var went := await _trip_via_waystone(v, i)
 		await _settle_road(v, ValleyRoadTravel.find(v), slot)
 		stalls = _stalls()
+		print("  to %s: %s, %d stalls" % [s.settlement_name(int((s.valley_map.hamlets[i] as Dictionary)["settlement_id"])), "there" if bool(went.get("ok", false)) else str(went.get("error", "no trip")), stalls.size()])
 		if stalls.size() >= 2:
 			break
 	if stalls.size() < 2:

@@ -22,7 +22,7 @@
   },
   "lot": {"origin_x": 40000000, "origin_z": 40000000, "size": 128, "stride": 256},
   "building_id_base": 9000000000,
-  "_road_due": "What a caravan met on the road to or from his land owes the lord of it (ValleyManor.road_due): copper, more for each guard, at most `most`; every one taken in the last `days` days halves the next, for the traders send lighter carts.",
+  "_road_due": "What a caravan met on the road to or from his land owes the lord of it: copper, more for each guard, at most `most`; every one taken in the last `days` days halves the next, for the traders send lighter carts.",
   "road_due": {"cp": 24, "cp_per_guard": 6, "most": 45, "least": 3, "days": 14},
   "dues": {
     "doc": "Cloud W: the manor's tax day (game/scenes/valley/valley_manor_dues.gd). The reeve brings the week's rents and produce money to the lord between from_minute and to_minute; in hard times, or at raised rents, one household is short by half its share. rent_step_bp: how far the lord may set next week's rents either way. opinion_*: what a household thinks of the lord for it (-1000..1000): forgiven or pressed, its neighbours (kin), and all of them each week the rents stand high or low.",

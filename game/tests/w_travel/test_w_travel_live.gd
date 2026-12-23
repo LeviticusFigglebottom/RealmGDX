@@ -223,12 +223,30 @@ func _wayfarer_use(v: LivingValley) -> Dictionary:
 
 
 ## Walks up to the wayfarers' waystone, presses the interact key, picks the trip to hamlet `idx` on its card.
+## The realm's collector may cross the square and put his question first (laws, "stop and ask"): paid, as a man in a hurry
+## does, and the stone's card is asked for again.
+func _answer_the_official(v: LivingValley, rec: Dictionary) -> void:
+	for _i in 3:
+		var ids := _card_ids(v)
+		if not ("refuse" in ids and "pay" in ids):
+			return
+		_click(v, "pay")
+		await _frames(4)
+		var view := v.get_node_or_null(RealmArrivalsView.NODE_NAME) as RealmArrivalsView
+		if view != null and view._card != null and view._card.is_open():      # his receipt
+			view._card.dismiss()
+		await _frames(6)
+		await _stand(v, rec["use"], rec["pos"])
+		await _press_action(&"interact")
+
+
 func _trip_via_waystone(v: LivingValley, idx: int) -> Dictionary:
 	var rec := _wayfarer_use(v)
 	if rec.is_empty():
 		return {"ok": false, "error": "no wayfarers' stone"}
 	await _stand(v, rec["use"], rec["pos"])
 	await _press_action(&"interact")
+	await _answer_the_official(v, rec)
 	var ids := _card_ids(v)
 	var rt := ValleyRoadTravel.find(v)
 	var before := rt.last_trip.duplicate(true)
