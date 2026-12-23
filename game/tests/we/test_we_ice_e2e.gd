@@ -147,7 +147,7 @@ func _story() -> void:
 	await _days("clear", 6)
 	land._apply_market()
 	var t_winter := land.town_mult_bp(s.active_settlement_id, &"timber", 10000)
-	_gate("SE1", t_winter > t_summer * 1.2 and int(board.call(&"timber")) > s.surfaces.sell_price(&"timber"), "firewood is dear in winter, for buyer and seller",
+	_gate("SE1", t_winter > t_summer * 1.15 and int(board.call(&"timber")) > s.surfaces.sell_price(&"timber"), "firewood is dear in winter, for buyer and seller",
 		"board %d, summer x%.2f winter x%.2f; asks %d pays %d" % [base_t, t_summer / 10000.0, t_winter / 10000.0, int(board.call(&"timber")), s.surfaces.sell_price(&"timber")])
 	var shop := ItemTrade.open(s, 0, "market")
 	_gate("SE2", shop.ask(cloak) > cloak_summer and shop.pays(cloak) < shop.ask(cloak), "a cloak costs more in winter", "%d in summer, %d now, he would pay %d" % [cloak_summer, shop.ask(cloak), shop.pays(cloak)])
@@ -183,8 +183,13 @@ func _story() -> void:
 	# ---- the save
 	await LJ.press(self, v, &"quick_save")
 	await _frames(60)
+	var ch_was := s.chronicle.get_instance_id()
 	await LJ.press(self, v, &"quick_load")
-	await _frames(150)
+	for _i in 2400:
+		await process_frame
+		if v.session.chronicle != null and v.session.chronicle.get_instance_id() != ch_was and v._ready_done and not v.world.is_held(v.player_actor):
+			break
+	await _frames(90)
 	s = v.session
 	ice = ValleyWeIce.of(v)
 	a = v.player_actor

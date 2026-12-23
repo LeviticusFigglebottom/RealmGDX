@@ -27,3 +27,16 @@ Without the rebuild the game runs as before (every call asks `has_method` first)
 - **Ice on the millpond.** Weeks of frost make a floor he can walk on; it groans while it is young. Thin ice is there to be seen, cracks
   for two and a half seconds with a warning, and goes: cold water, never death by itself; the hole stays open three hours. A
   horse still has water before her, and a boat is frozen fast. The mill race and the river never freeze.
+
+## The Chronicle change
+`OP_ROAD_WEATHER`, `RWTH` chunk, `CaravanHazard` 5-8 (docs/SIM_CONTRACT.md 20.13). On the final change `tools/ci/chronicle_ci.sh` ran whole:
+**goldens 6/6 OK, long goldens 18/18 OK** (100 years, seeds 1-3), threads, save and replay, all standalone tests: ALL PORTABLE GATES
+PASS. (A later rename of one field, `haul_loss`, is spelling only.) Before that every golden was broken by the lane's new knob
+row, which was not `staged`; core has the fix.
+
+## No hoard
+The best a store brings over a year is measured in `test_we_roads_unit` (H): every good, cheapest season to dearest, ten measures a day up to 40,
+stores without end and nothing spoiling (kinder than the game). Market goods pay 75 % of the board (90 % with the best trade perks), each
+unit moves the price, and the market's purse gets 160 a day. Things on the keeper's stall have no glut, so there
+his buying price stops short: a thing laid by never sells for more than 0.90 of what it cost at its cheapest (apples would
+have paid 1.72 times at the asking price's season, never 3.75: he asks 1.2 and pays 0.55). Winter firewood came down from 1.25 to 1.2.

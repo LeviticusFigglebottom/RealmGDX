@@ -179,7 +179,7 @@ func tell_chronicle(s: ValleySession) -> void:
 		return
 	if _told_id != ch.get_instance_id():             # a journey just opened: what its save knows already is not told twice
 		_told_id = ch.get_instance_id()
-		var was: Dictionary = ch.call(&"get_road_weather")
+		var was: Dictionary = ch.call(&"get_road_weather")      # signal_fit: ok the native Chronicle
 		was.erase("since")
 		if _same(was, now):
 			told = now
