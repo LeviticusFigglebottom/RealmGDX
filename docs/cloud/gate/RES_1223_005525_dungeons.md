@@ -21,3 +21,6 @@ SUMMARY test_vault_way_up: 0 passed, 3 failed
 - Both times he starts beside the hole at cell (352, 48, 358) and ends at (309, 48, 358): 43 cells further on in x at the SAME height, 48. VW1 wants a height of 4 to 12. So he passed the hole, or it is closed for a body, and VW2 and VW3 only say that there is no way from where he stands.
 - Both doors are found, shut and not locked.
 - Read beside it: `DungeonBuilder.FLOOR_HOLE` is x 324 to 348, z 340 to 376. He goes in at x 352, z 358 and comes to rest at x 309, so he walked straight ACROSS the whole opening on the level of B2's floor and 15 cells beyond it. Something bears him there: the opening is closed for a body, or its collision is not the drawn floor's (the dungeon was `loaded from cache` in this run). Not traced further.
+
+## Part 2: the plants (each once): both red, with exactly the same three lines as without a plant
+`plant=secret` and `plant=smugglers`: 0 passed, 3 failed, he ends at (309, 48, 358) each time. They prove nothing until VW1 is green; three runs of three show the same, so it is neither chance nor load.
