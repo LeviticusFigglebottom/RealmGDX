@@ -254,7 +254,7 @@
     },
     "world": {
       "doc": "What kind of world the town stands in (game/people/town_world.gd), from the live realms and the journey's rules.",
-      "rule": "none | colony | free_city | council | theocracy | chiefdom | vast | feuding | crown",
+      "rule": "none | colony | free_city | council | theocracy | chiefdom | vast | feuding | wide | crown",
       "hold": "firm | shaky, whether people trust the realm to last",
       "realms": "how many realms stand",
       "realms_said": "the same, as a person says it",
@@ -274,6 +274,14 @@
       "quarrel_b": "the second",
       "quarrel_over": "what they quarrel about (the cloth contract)",
       "quarrel_end": "how it was settled: guild_a | guild_b | peace | named | bought | unheard | alone",
+      "deep": "0..3, how thick the land is with old places under the hills (world.dungeon_density: 0 as usual, 3 what it is known for)",
+      "borders": "true where war is the land's habit and towns change hands",
+      "muster": "war | roll, while a recruiting serjeant takes any sword (absent otherwise)",
+      "fell_town": "the nearest town that changed hands in living memory, in such a land (absent otherwise)",
+      "fell_to": "the realm that has it now",
+      "fell_from": "the realm that had it",
+      "fell_ago": "how long since, as a person says it (three years ago)",
+      "fell_here": "true when it is this town",
       "magic": "culture | free | licensed | feared | banned",
       "climate": "frozen | cold | temperate | warm | hot"
     },
@@ -293,6 +301,8 @@
       "ruler": "who rules it now",
       "old_ruler": "who ruled it before",
       "conqueror": "the realm that ended it",
+      "town": "the town that changed hands (fate.taken.*, fate.signed.*: game/people/town_falls.gd)",
+      "old_realm": "the realm that had it",
       "ago": "how long since, as a person says it (a month ago)"
     },
     "quirk": {

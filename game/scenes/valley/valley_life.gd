@@ -35,6 +35,7 @@ static func of(lv: Node) -> ValleyLife:
 
 ## One line per B2 part. Keep this list sorted by name.
 func register_all(_lv: Node) -> void:
+	add_provider("any_sword", AnySword.new())  # cloud PR: the levy's notice and the way to the recruiting serjeant (game/people/any_sword.gd)
 	add_provider("companions", ValleyCompanionLife.new())  # B2 part 3: recruit, follow, opinions, camp, gear
 	add_provider("factions", ValleyFactionHall.new())  # the realm's hall: join, rank, council, members' door
 	add_provider("law", ValleyLawLife.new())  # cloud X B2 part 5: lock-up, assize, fence (valley_law_life.gd)
@@ -50,6 +51,7 @@ func register_all(_lv: Node) -> void:
 	add_provider("villains", ValleyVillains.new())  # cloud Y part 2: villains with a life (game/world/wild/villains/)
 	add_provider("villages", ValleyVillages.new())  # cloud Y: the towns down the road, each with its own people and trouble (game/world/wild/villages)
 	add_provider("wayside", WaysideLife.new())  # cloud U parts 2/3: life beside the road, animals crossing (game/world/wayside)
+	add_provider("ways_down", ValleyWaysDown.new())  # cloud PR: people who live by the old holes under the hills (game/world/ways_down)
 	add_provider("wild", WildEncounters.new())  # cloud Y part 1: encounters on the road and in the wild
 
 

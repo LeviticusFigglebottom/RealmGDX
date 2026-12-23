@@ -225,7 +225,7 @@ func _open(player_id: int, npc: int) -> Dictionary:
 	# The town's trouble, or what the player did about it, when the town has one (TownTalk; a quiet town adds nothing).
 	# A good or a lean season does not outrank what marks this world, for a stranger and half the townsfolk (cloud PR).
 	var world_first := first_meeting and not hostile and not (c.get("world", {}) as Dictionary).is_empty() \
-		and (not _town_in_trouble() or (sessions.size() == 1 and String((c["world"] as Dictionary).get("rule", "")) == "vast")) \
+		and (not _town_in_trouble() or (sessions.size() == 1 and (String((c["world"] as Dictionary).get("rule", "")) == "vast" or int((c["world"] as Dictionary).get("deep", 0)) >= 3 or (c["world"] as Dictionary).has("muster")))) \
 		and (sessions.size() == 1 or (_seed(npc, "world_hello") & 1) == 0)
 	# A ruler fallen or a realm gone is news for a season: a few of the townsfolk bring it up, each of them once.
 	# The first person he ever talks to here says what marks this world instead.

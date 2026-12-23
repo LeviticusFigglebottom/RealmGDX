@@ -3993,6 +3993,32 @@
    "id": "themes.realm.service_words",
    "match": "themes/*/realm/service_words.json",
    "collections": []
+  },
+  {
+   "id": "themes.realm.muster_words",
+   "match": "themes/*/realm/muster_words.json",
+   "collections": []
+  },
+  {
+   "id": "themes.quests.ways_down",
+   "match": "themes/*/quests/ways_down.json",
+   "collections": [
+    {
+     "path": "jobs",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "deep",
+      "door",
+      "goal",
+      "notice",
+      "start",
+      "back",
+      "ends"
+     ]
+    }
+   ]
   }
  ]
 }

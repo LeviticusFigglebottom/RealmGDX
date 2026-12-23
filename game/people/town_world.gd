@@ -7,7 +7,8 @@ extends RefCounted
 ## settlement_info, where DialogueContext.world already reads them, and adds `world`, the few facts a line may ask for:
 ##
 ##   rule     none | colony | free_city | council | theocracy | chiefdom | vast (one realm holds half the towns or more)
-##            | feuding (FEUDING or more, none large) | crown
+##            | feuding (FEUDING or more, none large) | wide (the same in a large land where war is no habit: too far apart to
+##            quarrel) | crown
 ##   hold     firm | shaky (SHAKY), "" without a realm
 ##   realms   how many realms stand      share   the part of the held towns this town's realm holds (0..1)
 ##   wars     how many wars the town's realm is in
@@ -15,6 +16,10 @@ extends RefCounted
 ##   trade    0..1: a land that lives by trade (trade_level: many guilds, a council or a free city, many caravans)
 ##   quarrel  open | settled, with quarrel_a, quarrel_b (the two guilds), quarrel_over and quarrel_end: the quarrel of the
 ##            town's guilds, while the stories hold one (StoryEngine.town_facts); absent otherwise
+##   deep     0..3, how thick the land is with old places to go down into (deep_level, from world.dungeon_density: 0 as usual)
+##   borders  true where war is the land's habit (HABIT: wars frequent by the rules, or feuding realms): towns change hands
+##   muster   "war" | "roll", while a recruiting serjeant takes any sword for it (AnySword); absent otherwise
+##   fell_town, fell_to, fell_from, fell_ago, fell_here   the nearest town that changed hands in living memory (TownFalls)
 ##   magic    culture | free | licensed | feared | banned        climate   frozen .. hot
 ##
 ## Keyed to facts and rules, never to a preset's name: a world of the player's own making speaks the same way.
@@ -28,6 +33,12 @@ const VAST_SHARE := 0.5
 const LEVELS := {"off": 0, "none": 0, "few": 1, "rare": 1, "low": 1, "normal": 2, "medium": 2, "many": 3, "plentiful": 3, "high": 3, "very_high": 4}
 ## Below this legitimacy or cohesion people doubt that their realm will hold.
 const SHAKY := 0.45
+## war_frequency at this level and more makes war a land's habit; a world.size at this level is a wide one.
+const HABIT := 3
+const WIDE := 3
+const SIZES := {"tiny": 0, "small": 1, "medium": 2, "large": 3, "huge": 4}
+## world.dungeon_density from which old places are talked of, lived by, and what the land is known for (deep 1, 2, 3).
+const DEEP_AT := [1.15, 1.4, 1.75]
 const NUMBERS := ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "a dozen or more"]
 const KINDS := ["free_city", "council", "theocracy", "chiefdom", "colony"]
 ## A tax this far over a fair ruler's (2 in 100) is one people complain of.
@@ -67,6 +78,10 @@ static func refresh(store: Object, session: Object, row: Dictionary) -> Dictiona
 		si["ruler"] = String(realm.get("leader_name", "")) if String(realm.get("leader_name", "")) != "" else "an empty seat"
 	si["policies"] = policies(policy, w)
 	w.merge(_quarrel(session))
+	w.merge(TownFalls.top(session))
+	var muster := AnySword.call_of(session)
+	if not muster.is_empty():
+		w["muster"] = String(muster["war"])
 	si["world"] = w
 	store.settlement_info = si
 	return w
@@ -83,11 +98,13 @@ static func facts(realms: int, realm: Dictionary, held: int, ov: Dictionary, all
 	elif share >= VAST_SHARE:
 		rule = "vast"
 	elif realms >= FEUDING and share < FEUD_SHARE:
-		rule = "feuding"
+		rule = "wide" if int(SIZES.get(String(ov.get("world.size", "medium")), 2)) >= WIDE and _level(ov, "politics.war_frequency", 1) < HABIT else "feuding"
 	var out := {"rule": rule, "hold": "" if realm.is_empty() else ("shaky" if minf(float(realm.get("legitimacy", 1.0)), float(realm.get("cohesion", 1.0))) < SHAKY else "firm"),
 		"realms": realms, "realms_said": NUMBERS[realms] if realms < NUMBERS.size() else "a score of", "share": snappedf(share, 0.01), "wars": int(realm.get("wars", 0)),
 		"magic": String(ov.get("magic.legality", "culture")), "climate": String(ov.get("world.climate", "temperate"))}
 	out.merge(levels(ov))
+	out["deep"] = deep_level(ov)
+	out["borders"] = rule == "feuding" or _level(ov, "politics.war_frequency", 1) >= HABIT
 	out["trade"] = trade_level(ov, gov if not realm.is_empty() else "")
 	if int(out["wars"]) == 0:                                      # others' war: the largest realm in one, and its foe
 		var a := {}
@@ -107,6 +124,17 @@ static func facts(realms: int, realm: Dictionary, held: int, ov: Dictionary, all
 static func levels(ov: Dictionary) -> Dictionary:
 	return {"wild": _level(ov, "monsters.pressure", 1), "undead": _level(ov, "monsters.undead", 2), "bandits": _level(ov, "factions.bandits", 2),
 		"cults": _level(ov, "factions.cults", 1), "guilds": _level(ov, "factions.guilds", 2)}
+
+
+## How thick the land is with old places, 0 (as usual, or fewer) .. 3 (DEEP_AT).
+static func deep_level(ov: Dictionary) -> int:
+	var d := float(ov.get("world.dungeon_density", 1.0))
+	return DEEP_AT.filter(func(x: float) -> bool: return d >= x).size()
+
+
+## The same for a session's world; nothing of the Chronicle is read.
+static func deep_of(session: Object) -> int:
+	return deep_level(JK.overrides_of(session)) if session != null else 0
 
 
 ## How far the land lives by trade, 0 (the usual) .. 1: many guilds, a realm without a throne, more caravans than usual.
@@ -155,6 +183,8 @@ static func of_session(session: Object) -> Dictionary:
 static func arrival_key(w: Dictionary) -> String:
 	if w.is_empty():
 		return ""
+	if int(w.get("deep", 0)) >= 3 and int(w.get("wild", 1)) < 4:      # what the land is known for, war or no war
+		return "deep_war" if int(w.get("wars", 0)) > 0 else "deep"
 	if int(w.get("wars", 0)) > 0:
 		return "vast_war" if String(w.get("rule", "")) == "vast" else "war"      # an empire's war is not a feud
 	if int(w.get("wild", 1)) >= 4:
@@ -191,6 +221,9 @@ static func board_lean(w: Dictionary) -> Dictionary:
 	if int(w.get("guilds", 2)) >= 3:
 		add.call("debt", 2.6)
 		add.call("ambition_blocked", 2.6)
+	if int(w.get("deep", 0)) >= 2:
+		add.call("missing_person", 1.0 + 0.4 * float(w["deep"]))
+		add.call("lost_item", 1.0 + 0.3 * float(w["deep"]))
 	if int(w.get("wars", 0)) > 0:
 		add.call("siege", 1.6)
 		add.call("feud", 1.6)
@@ -223,6 +256,8 @@ static func hope(w: Dictionary, id: int) -> String:
 			pool = ["a post in the capital", "the bailiff's chair", "a seal of my own"]
 		"feuding":
 			pool = ["the lord's favour", "a quiet farm no army marches through", "a captain's pay"]
+	if int(w.get("deep", 0)) >= 3:
+		pool = ["a rope that I trust", "a door nobody has opened yet", "a map with no white on it", "one good find, and then a chair by the fire"]
 	if int(w.get("wild", 1)) >= 4:
 		pool = ["a house with stone walls and one good door", "a winter with nobody missing at the end of it", "a dog that never sleeps"]
 	elif int(w.get("guilds", 2)) >= 3:
