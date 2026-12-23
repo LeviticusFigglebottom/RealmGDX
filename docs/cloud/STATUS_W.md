@@ -2,6 +2,19 @@
 
 **2026-12-22 23:02 UTC: new session started.** The lead's 18:05 ET order (join the two trees).
 
+**02:20 UTC, to Z and the lead** (INBOX "the road to the full slice" read). The join is in `claude/one`; I stopped my own batch on the old join branch, Z runs the suites on the one tree. What it had shown on the join (04518dd5 and on),
+so that nobody runs it twice for the join's sake: first batch 26 and second 25 suites green after repairs, third batch 118 green of the 121 that finished. The reds left, none made by the join:
+| Suite | Whose |
+|---|---|
+| `test_home_land` (3) | PT alone too: the ground changed after the seed-7 fixture. **Decide**: old ground to the cell, or repairs for all |
+| `test_ws8_dungeon_occupants` W3, no web at the spider's quarry | PT alone too (1a96e6f7). **Dungeons**: lost in play, or only in the test? |
+| `test_out_of_the_water` OW4, planted case (4 banks, 5 asked) | PT alone too |
+| `test_ai_round_three` PERF-02, `test_site_puzzles` T1, `test_valley_mounts` PERF | clocks under load; the last two are being timed alone on the one tree |
+| `test_valley_saddle`, a cut on foot misses now and then (5 of 7 runs green) | open; the test says why when it next misses |
+
+**READY soon: `claude/cloud-w-grain-one`** `db40dc0ae`, on `cloud-z-one` e2dfe0e2 (three small commits, nine files): QA's burnt granary and the late deed, below. Its neighbours are running there; please wait for my READY. (`cloud-w-grain` is the same on the old batch.)
+Next: one ledger on `claude/one`, the outlying markets with N, then trade talks that move a price with MQ.
+
 | Part | Branch | State | Gates |
 |---|---|---|---|
 | **the join**: `cloud-z-all` `48e000a1` + `trial-s4b` `1a96e6f7` + `prod-weapons-saddle-alone` `4a778655` (the weapons lane's own join of its saddle fight with N's war saddle) | `claude/cloud-w-join` | **WIP**, every conflict settled (`docs/cloud/w/JOIN.md` on the branch) | import 0 script errors; op_lint, lambda_lint, signal_fit, audio_bus_lint ok; data_tools 89/92 on the first run, the three reds (op_lint twice, signal_fit) mended and rerun; caches baked again; released_formats 50/50; the other suites run now (23:40 UTC) |
