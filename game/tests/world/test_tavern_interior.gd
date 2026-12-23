@@ -162,7 +162,10 @@ func _run() -> void:
 	var hgy := int(pf["gy"])
 	var out_at := 0
 	for eye: Vector3 in [Vector3(0.0, 1.6, 0.5), Vector3(-3.0, 1.6, -2.0), Vector3(-4.0, 1.6, 3.5), Vector3(2.0, 1.6, 2.5), Vector3(1.0, 5.4, 0.0)]:
-		out_at += sky_lines(vol, hgy, eye)
+		var where: Array[Vector2i] = []
+		out_at += sky_lines(vol, hgy, eye, AABB(Vector3(-0.8, 0.0, 4.1), Vector3(1.6, 2.6, 0.9)), where)
+		if not where.is_empty():
+			print("  out from %s at [degrees round, up] %s" % [eye, where.slice(0, 40)])
 	_ok(out_at == 0, "no sky is seen from inside the closed hall (%d sight lines out)" % out_at)
 	if OS.get_cmdline_user_args().has("scan"):
 		_scan()
@@ -181,8 +184,10 @@ func _hall(sd: int) -> Dictionary:
 
 
 ## Sight lines from `eye` (metres from the site's centre, above its floor), 3 to 60 degrees up, that leave the volume and meet nothing.
-static func sky_lines(vol: VoxelVolume, gy: int, eye: Vector3) -> int:
+## `door`: the doorway (metres from the site's centre), shut for this. `where` gathers [degrees round, degrees up] of each.
+static func sky_lines(vol: VoxelVolume, gy: int, eye: Vector3, door := AABB(), where: Array[Vector2i] = []) -> int:
 	var sz := vol.get_size()
+	var shut := AABB(door.position * 16.0 + Vector3(float(sz.x / 2), float(gy), float(sz.z / 2)), door.size * 16.0)
 	var from := Vector3(float(sz.x / 2) + eye.x * 16.0, float(gy) + eye.y * 16.0, float(sz.z / 2) + eye.z * 16.0)
 	var n := 0
 	for a in 240:
@@ -196,6 +201,9 @@ static func sky_lines(vol: VoxelVolume, gy: int, eye: Vector3) -> int:
 				var c := Vector3i(p.floor())
 				if c.x < 0 or c.y < 0 or c.z < 0 or c.x >= sz.x or c.y >= sz.y or c.z >= sz.z:
 					n += 1
+					where.append(Vector2i(a * 3 / 2, e))
+					break
+				if shut.has_point(p):
 					break
 				if vol.get_voxel(c.x, c.y, c.z) != 0:
 					break
@@ -214,7 +222,10 @@ func _scan() -> void:
 		if gv == null:
 			print("SCAN %s %d: no volume" % [kinds[i], sd])
 			continue
-		print("SCAN %s %d: %d lines out, keys %s" % [kinds[i], sd, sky_lines(gv, int(g.get("gy", 0)), Vector3(0.0, 1.6, 0.0)), g.keys()])
+		var meta: Dictionary = g["meta"]
+		var at: Array[Vector2i] = []
+		var n := sky_lines(gv, int(meta.get("gy", 0)), Vector3(0.0, 1.6, 0.0), AABB(), at)
+		print("SCAN %s %d: %d lines out %s %s" % [kinds[i], sd, n, at.slice(0, 400) if i < 6 else [], meta.keys()])
 
 
 func _finish(vw: Node) -> void:

@@ -2589,6 +2589,8 @@ func _tavern_hall(sd: int) -> Dictionary:
 		_tavern_window(p, int(w2[0]), int(w2[1]), 70, 92, true)
 	p.box(&"oak", -96, 104, -72, 95, 107, -69)
 	p.box(&"oak", -96, 104, 74, 95, 107, 77)
+	for gx0: int in [-96, 92]:                   # and under the gables: the sky stood in a strip over the loft's side walls
+		p.box(&"oak", gx0, 104, -68, gx0 + 3, 107, 73)
 	# ---- roof: a steep thatch from front eave (z 83) to back eave (z -78), ridge along x, gables plastered
 	var rz0 := -78
 	var rz1 := 83
