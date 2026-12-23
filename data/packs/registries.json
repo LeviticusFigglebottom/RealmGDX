@@ -3051,6 +3051,11 @@
    "collections": []
   },
   {
+   "id": "themes.dungeons.vault_lodgers",
+   "match": "themes/*/dungeons/vault_lodgers.json",
+   "collections": []
+  },
+  {
    "id": "themes.dungeons.hollowbone",
    "match": "themes/*/dungeons/hollowbone.json",
    "collections": []
