@@ -459,3 +459,28 @@ What makes the difference, by quiet and variety and not by a plain cut:
 - **Dens and hunting grounds** (new, 3-5 a country) keep 260 m from the road's places; about half stand out in the pages for those who
   leave the road. A first count with 4-7 of them, 80 m clear, put seeds 5 and 13 back to a look every 45 s, hence these numbers.
 
+## Third count: the one tree, every lane's road life in it (2026-12-23, `claude/cloud-y-one` `621af332`)
+
+Same tool and loops, on foot, sprint held, headless. New since the second pass: 74 scenic places (lane Y), and the everyday traffic and
+wayside of lane U, the nature lane's set pieces and the towns' life, which came with `claude/one`.
+
+| Seed | Mean s between look moments | Longest nothing | Acts / 10 min | Lane Y's own: encounters, places |
+|---|---|---|---|---|
+| 13 | 52 -> **41** | 95 -> **50** s | 9.8 -> **43.5** | 3, 6 (was 3, 6: nine looks in all) |
+| 5 | 51 -> **41** | 111 -> **45** s | 7.2 -> **50.8** | 2, 5 (was 7 looks in all) |
+| 11 | 68 -> **43** | 104 -> **37** s | 4.4 -> **42.0** | 2, 4 (was 6 looks in all) |
+
+**Far above the owner's aim** (something to act on every five minutes or so, quiet stretches that are meant). Lane Y's part has not
+grown: no scenic place was met on any of the three loops, since they lie off the roads. What the prompts are:
+
+| | Seed 13 (75) | Seed 5 (56) | Seed 11 (57) |
+|---|---|---|---|
+| Talk to a traveller on the road | 21 | 14 | 13 |
+| Watch the rabbit, the birds, the crows, the deer | 22 | 16 | 19 |
+| Rest at the camp, lend a hand in the field, meet the caravan, road posts | 16 | 14 | 14 |
+| All the rest (towns, tolls, places, encounters) | 16 | 12 | 11 |
+
+So about four in five are the road's everyday life (`road_life.json`, `wayside.json`), each pleasant and together a prompt every 12 to 14 seconds. (Seed 11 first hung in the tool itself, a rounding fault in its road graph; mended).
+Not touched here: it is lane U's to tune. What helped lane Y's own places and may help there: no words while he runs past (`reach_m.running`), an animal
+watched once an hour and not at each meeting, and a stretch of play with no prompt after one was used.
+

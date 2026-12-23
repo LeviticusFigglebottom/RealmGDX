@@ -329,13 +329,14 @@ func _nearest(q: Vector2) -> int:
 ## Dijkstra with a binary heap: [dist, prev].
 func _dijkstra(from: int) -> Array:
 	var n := g_pts.size()
-	var dist := PackedFloat32Array()
+	var dist := PackedFloat64Array()
 	dist.resize(n)
 	dist.fill(1e9)
 	var prev := PackedInt32Array()
 	prev.resize(n)
 	prev.fill(-1)
-	var hk := PackedFloat32Array()
+	# 64 bits: rounded to 32 a distance could look shorter again, and the queue doubled for ever (seed 11 on the one tree).
+	var hk := PackedFloat64Array()
 	var hv := PackedInt32Array()
 	dist[from] = 0.0
 	_hpush(hk, hv, 0.0, from)
@@ -354,7 +355,7 @@ func _dijkstra(from: int) -> Array:
 	return [dist, prev]
 
 
-static func _hpush(hk: PackedFloat32Array, hv: PackedInt32Array, k: float, val: int) -> void:
+static func _hpush(hk: PackedFloat64Array, hv: PackedInt32Array, k: float, val: int) -> void:
 	hk.append(k)
 	hv.append(val)
 	var i := hk.size() - 1
@@ -367,7 +368,7 @@ static func _hpush(hk: PackedFloat32Array, hv: PackedInt32Array, k: float, val: 
 		i = par
 
 
-static func _hpop(hk: PackedFloat32Array, hv: PackedInt32Array) -> Array:
+static func _hpop(hk: PackedFloat64Array, hv: PackedInt32Array) -> Array:
 	var out := [hk[0], hv[0]]
 	var last := hk.size() - 1
 	hk[0] = hk[last]
@@ -603,7 +604,7 @@ func _run() -> void:
 	var towns: Array = []
 	for rec1: Dictionary in rg.design.settlement_recs:
 		var gi := _nearest(rec1["pos"] as Vector2)
-		var dd: float = (t_start[0] as PackedFloat32Array)[gi]
+		var dd: float = (t_start[0] as PackedFloat64Array)[gi]
 		var row := {"name": String(rec1.get("name", "")), "hamlet_id": String(rec1.get("hamlet_id", "")), "pos": rec1["pos"], "gi": gi,
 			"road_m": dd, "crow_m": start.distance_to(rec1["pos"] as Vector2), "off_m": g_pts[gi].distance_to(rec1["pos"] as Vector2),
 			"trade": String(rec1.get("trade", ""))}
@@ -624,10 +625,10 @@ func _run() -> void:
 	var best_order: Array = []
 	var best_len := INF
 	for order: Array in _perms(range(pick.size())):
-		var total := float((t_start[0] as PackedFloat32Array)[int(pick[order[0]]["gi"])])
+		var total := float((t_start[0] as PackedFloat64Array)[int(pick[order[0]]["gi"])])
 		for k in range(1, order.size()):
-			total += float((trees[pick[order[k - 1]]["hamlet_id"]][0] as PackedFloat32Array)[int(pick[order[k]]["gi"])])
-		total += float((trees[pick[order[order.size() - 1]]["hamlet_id"]][0] as PackedFloat32Array)[s_i])
+			total += float((trees[pick[order[k - 1]]["hamlet_id"]][0] as PackedFloat64Array)[int(pick[order[k]]["gi"])])
+		total += float((trees[pick[order[order.size() - 1]]["hamlet_id"]][0] as PackedFloat64Array)[s_i])
 		if total < best_len - 0.5:
 			best_len = total
 			best_order = order
