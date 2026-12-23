@@ -62,6 +62,20 @@ static func walk_to(tree: SceneTree, v: LivingValley, to: Vector3, stop_short :=
 	await tree.physics_frame
 
 
+## A dry day, for a test of fire that is not one of weather: in rain, or with the thatch soaked, a fire only smokes and
+## goes out (cloud WE, WeatherActs.thatch_refuses; test_we_fire_journey plays that).
+static func dry_sky(v: LivingValley) -> void:
+	v.set_live_weather("clear")
+	dry_session(v.session)
+
+
+## The same for a session without its valley.
+static func dry_session(s: ValleySession) -> void:
+	s.set_weather_mode("clear")
+	s.weather_sim.ground_soak_bps = 0
+	s.weather_sim.ground_snow_bps = 0
+
+
 static func action_event(action_id: StringName, pressed := true) -> InputEventAction:
 	var ev := InputEventAction.new()
 	ev.action = action_id
