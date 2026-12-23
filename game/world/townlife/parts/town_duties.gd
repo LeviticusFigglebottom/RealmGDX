@@ -87,5 +87,5 @@ func choose(tl: Object, lv: Node, biz: Dictionary, id: String) -> Dictionary:
 	var v := (tl as TownLife).vars_of(lv, biz)
 	v["house"] = String(biz["name"])
 	(tl as TownLife).put_down()        # one card at a time: the house's makes way for the station's
-	var ok := ValleyCraftStations.of(lv).open(String(r["station"]), {"title": TownModel.fill(String(r["title"]), v), "body": TownModel.fill(String(r["body"]), v)})
+	var ok := ValleyCraftStations.of(lv).open(String(r["station"]), {"title": TownModel.fill(String(r["title"]), v), "body": TownModel.fill(String(r["body"]), v), "keeper": String(biz["keeper"])})
 	return {"ok": ok, "text": ""}

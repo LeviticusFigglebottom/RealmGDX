@@ -9,26 +9,26 @@
   "qualities": [
     {"id": "plain", "label": "plain and sound", "skill": 45, "days": 1, "markup": 1.35},
     {"id": "good", "label": "good work", "skill": 68, "days": 2, "markup": 1.5},
-    {"id": "best", "label": "his best", "skill": 95, "days": 4, "markup": 1.7}
+    {"id": "best", "label": "the smith's best", "skill": 95, "days": 4, "markup": 1.7}
   ],
   "words": {
     "open": "Order a piece from the smith",
-    "open_hint": "He makes it while you are about your own affairs",
-    "away": "He is away with the levy and takes no orders",
-    "full": "He has enough of your orders on his bench already",
+    "open_hint": "Made while you are about your own affairs",
+    "away": "The smith is away with the levy and takes no orders",
+    "full": "There are enough of your orders on the bench already",
     "piece": "Piece: {piece}",
-    "piece_hint": "Change what he makes for you",
+    "piece_hint": "Change what is made for you",
     "quality": "Work: {quality}",
     "quality_hint": "The better the work, the longer and the dearer",
     "place": "Order it: {price}, {deposit} of it now",
     "place_hint": "Ready in {days}; it waits for you after that",
     "poor": " (you are short)",
     "back": "Back to your own work",
-    "take": "Take {piece} from him: pay {due}",
-    "take_free": "Take {piece} from him",
-    "ready_hint": "It is done and waits on his shelf",
+    "take": "Take {piece}: pay {due}",
+    "take_free": "Take {piece}",
+    "ready_hint": "It is done and waits on the shelf",
     "not_ready": "Ready in {days}",
-    "ordered": "The smith takes {deposit} and nods. {piece} will be ready in {days}, and {due} more is his when you fetch it.",
-    "taken": "{piece} is yours: {band}. He has his {due}."
+    "ordered": "The smith takes {deposit} and nods. {piece} will be ready in {days}, and {due} more is owed when you fetch it.",
+    "taken": "{piece} is yours: {band}. The smith has the {due}."
   }
 }

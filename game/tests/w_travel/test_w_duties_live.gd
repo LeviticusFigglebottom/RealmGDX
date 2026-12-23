@@ -2,8 +2,9 @@ extends "res://tests/w_travel/test_w_travel_live.gd"
 ## Cloud W: a town's duties by role (TownDuties; lead, INBOX_W 2026-12-23 08:01 ET), the wide country on, from New Journey.
 ##   TD1  every generated town of the country has a house for each duty of towns/duties.json (forge, kitchen, still)
 ##   TD2  by the waystone's trip to another town; at the house that serves as its forge E opens the house's card with the row
-##   TD3  the row opens the forge's card in that house's name, without the home smith's orders or the walk to his anvil
+##   TD3  the row opens the forge's card in that house's name, with orders to its own smith and without the walk to the home anvil
 ##   TD4  stock bought, a knife made and sold there: the coin is his, and the books are that town's, not home's
+##   TD6  a piece ordered there bears that town's smith's name when it is fetched, and home's smith knows of no order
 ##   TD5  planted: with the row's kinds emptied the town has no forge, and TD1's count says so
 ##   godot --headless --path game --script res://tests/w_travel/test_w_duties_live.gd
 
@@ -86,8 +87,8 @@ func _duties(v: LivingValley) -> void:
 	await _frames(4)
 	var cs := ValleyCraftStations.of(v)
 	ids = _card_ids(v)
-	_gate("TD3", cs.is_open() and cs.open_station == "forge" and _card_text(v).contains(String(forge["name"])) and "make" in ids and not "order:open" in ids,
-		"the forge's card opens in the house's name", "%s | %s" % [str(ids), _card_text(v).left(120)])
+	_gate("TD3", cs.is_open() and cs.open_station == "forge" and _card_text(v).contains(String(forge["name"])) and "make" in ids and "order:open" in ids,
+		"the forge's card opens in the house's name, and its smith takes orders", "%s | %s" % [str(ids), _card_text(v).left(120)])
 	var sc := StationCraft.of(s)
 	var p0 := s.purse.coin(slot)
 	_click(v, "buy")
@@ -103,7 +104,26 @@ func _duties(v: LivingValley) -> void:
 	var home: Dictionary = (sc.buyers.get(str(home_sid), {}) as Dictionary).get("forge", {})
 	_gate("TD4", int(made.get("item_id", 0)) != 0 and int(there.get("spent_cp", 0)) > 0 and home.is_empty() and took >= 110 and took <= 130,
 		"a knife made and sold there, in that town's books", "purse %d -> %d, there %s, home %s, took %d min" % [p0, s.purse.coin(slot), str(there), str(home), took])
+	_click(v, "order:open")
+	await _frames(3)
+	_click(v, "order:place")
+	await _frames(3)
+	var mine := sc.orders_of(s, slot)
+	v.living_clock.call(&"advance_minutes", 2 * 1440)
+	v.living_clock.call(&"flush_jobs")
+	await _frames(6)
 	cs.close()
+	await _frames(3)
+	var iid := 0
+	if not mine.is_empty():
+		var res := s.submit_sim_command(slot, &"station_collect", {"station": "forge", "order_id": int(mine[0]["commission_id"])})
+		iid = int((res.get("result", {}) as Dictionary).get("item_id", 0))
+	var got: ItemModel = s.m9_world.item_ledger.get_item(slot, iid) if iid != 0 else null
+	s.slot_locations[slot] = home_sid
+	var at_home := sc.orders_of(s, slot).size()
+	s.slot_locations[slot] = sid
+	_gate("TD6", mine.size() == 1 and got != null and got.maker_name == String(forge["keeper"]) and at_home == 0, "a piece ordered of the smith there bears the smith's name",
+		"%d order, by '%s', the keeper is '%s'" % [mine.size(), got.maker_name if got != null else "nobody", forge["keeper"]])
 	var r := TownDuties.row_of("forge")
 	var kinds: Array = r["kinds"]
 	r["kinds"] = []

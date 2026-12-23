@@ -415,8 +415,24 @@ func keeper_on_levy(session: Object, station: String) -> bool:
 	var key := String(LEVIED_KEEPER.get(station, town_row(station).get("keeper", "")))
 	if key == "" or not RealmWatch.on_levy(session, key):
 		return false
-	var vm: Variant = session.get(&"valley_map")      # the home town's keeper: another town's house has its own
-	return not (vm is ValleyMap) or (vm as ValleyMap).hamlets.is_empty() or int((vm as ValleyMap).hamlets[0]["settlement_id"]) == int(session.get(&"active_settlement_id"))
+	return at_home(session, int(session.get(&"active_settlement_id")))      # another town's house has its own keeper
+
+
+## True in the home town, whose keepers are known by name (data); every other town's are its houses' own (TownDuties).
+static func at_home(session: Object, settlement_id: int) -> bool:
+	var vm: Variant = session.get(&"valley_map")
+	return not (vm is ValleyMap) or (vm as ValleyMap).hamlets.is_empty() or int((vm as ValleyMap).hamlets[0]["settlement_id"]) == settlement_id
+
+
+## Who takes orders and mends at the forge of the town the slot is in: {key, maker_id, name, guild}. `called`: the name of the
+## keeper of the house there, when it is not the home smithy.
+func smith_here(session: Object, slot: int, called := "") -> Dictionary:
+	var maker: Dictionary = orders_doc()["maker"]
+	var sid := _settlement(session, slot)
+	if at_home(session, sid):
+		return maker
+	var nm := called if called != "" else String(session.call(&"settlement_name", sid))
+	return {"key": "town_smith", "maker_id": hash("%d:%s" % [sid, nm]) & 0x7FFFFFFF, "name": nm, "guild": maker["guild"]}
 
 
 ## What the station's own stock (SUPPLY goods) costs in this town against the realm's ordinary prices, 0.25..4 (the
@@ -1228,7 +1244,7 @@ func orders_of(session: Object, slot: int) -> Array[Dictionary]:
 	var cm := _commissions(session, slot)
 	if cm == null:
 		return out
-	for c: Dictionary in cm.open_commissions(slot, String((orders_doc()["maker"] as Dictionary)["key"])):
+	for c: Dictionary in cm.open_commissions(slot, String(smith_here(session, slot)["key"])):
 		if int(c.get("settlement_id", 0)) == _settlement(session, slot):
 			out.append(c)
 	return out
@@ -1247,7 +1263,7 @@ func order_refusal(session: Object, slot: int) -> String:
 
 
 ## The piece as the smith makes it, not yet anybody's: the ledger's own forge rule with his hand. null when it cannot be.
-func _ordered_piece(session: Object, slot: int, recipe_id: String, quality_id: String, cost_cp: int) -> ItemModel:
+func _ordered_piece(session: Object, slot: int, recipe_id: String, quality_id: String, cost_cp: int, called := "") -> ItemModel:
 	var doc := orders_doc()
 	var r := recipe_of("forge", recipe_id)
 	var q := order_quality(quality_id)
@@ -1259,7 +1275,7 @@ func _ordered_piece(session: Object, slot: int, recipe_id: String, quality_id: S
 	var prof := CraftProfile.derive_forge(led.data, spec)
 	if not bool(prof.get("ok", false)):
 		return null
-	var maker: Dictionary = doc["maker"]
+	var maker := smith_here(session, slot, called)
 	var me := int(led.slot_state(slot).get("person_id", 0))
 	var it := ItemModel.create_forged(led.data, 0, spec, prof, {"maker_id": int(maker["maker_id"]), "maker_name": String(maker["name"]),
 		"origin_settlement": origin["settlement"], "origin_biome": origin["biome"], "year": led.current_year, "tick": _tick(session),
@@ -1302,7 +1318,7 @@ func _cmd_order(session: Object, slot: int, a: Dictionary) -> Dictionary:
 	if surf == null or surf.coin_of(slot) < int(q["deposit_cp"]):
 		return {"ok": false, "error": "short of coin", "price_cp": int(q["deposit_cp"])}
 	surf.credit_coin(slot, -int(q["deposit_cp"]))
-	var maker: Dictionary = orders_doc()["maker"]
+	var maker := smith_here(session, slot, String(a.get("smith", "")))
 	var now := _tick(session)
 	var cid := cm.open_commission(slot, {"master_id": String(maker["key"]), "master_name": String(maker["name"]), "guild": String(maker["guild"]),
 		"settlement": String(session.call(&"settlement_name", _settlement(session, slot))), "settlement_id": _settlement(session, slot), "culture": String(_origin(session, slot)["culture"]),
@@ -1328,7 +1344,7 @@ func _cmd_collect(session: Object, slot: int, a: Dictionary) -> Dictionary:
 	if surf == null or surf.coin_of(slot) < due:
 		return {"ok": false, "error": "short of coin", "price_cp": due}
 	var sp: Dictionary = order["spec"]
-	var it := _ordered_piece(session, slot, String(sp["recipe"]), String(sp["quality"]), int(order["cost_cp"]))
+	var it := _ordered_piece(session, slot, String(sp["recipe"]), String(sp["quality"]), int(order["cost_cp"]), String(order.get("master_name", "")))
 	if it == null:
 		return {"ok": false, "error": "the piece cannot be made"}
 	surf.credit_coin(slot, -due)
@@ -1379,7 +1395,7 @@ func _cmd_mend(session: Object, slot: int, a: Dictionary) -> Dictionary:
 			return {"ok": false, "error": "away"}
 		if surf == null or surf.coin_of(slot) < int(q["smith_cp"]):
 			return {"ok": false, "error": "short of coin", "price_cp": int(q["smith_cp"])}
-		var maker: Dictionary = orders_doc()["maker"]
+		var maker := smith_here(session, slot, String(a.get("smith", "")))
 		args.merge({"smith_id": int(maker["maker_id"]), "smith_name": String(maker["name"]), "remake": true})
 	else:
 		if not bool(q["can_self"]):

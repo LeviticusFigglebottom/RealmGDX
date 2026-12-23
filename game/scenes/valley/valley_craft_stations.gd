@@ -26,7 +26,7 @@ const FORGE_OFFSET := Vector3(1.2, 0.0, -2.4)
 var host: Node = null
 var card: InteractionCardPresenter = null
 var open_station := ""
-var house: Dictionary = {}          # {title, body}: the town's house the station is in (TownDuties); empty: the valley's own, in the open
+var house: Dictionary = {}          # {title, body, keeper}: the town's house the station is in (TownDuties); empty: the valley's own, in the open
 var ordering := false               # the card shows the smith's order page
 var mending := 0                    # the piece the card's mending page shows (ItemLedger id; 0 = another page)
 var picks: Dictionary = {}          # slot -> {station: {recipe, material, process}}
@@ -242,7 +242,7 @@ func choices(station: String) -> Array:
 	if wearable != null:
 		var called := {"item": wearable.display_name.to_lower()}
 		out.append({"id": "wear", "text": StationCraft.town_word(station, "wear").format(called), "hint": StationCraft.town_word(station, "wear_hint")})
-	if station == "forge" and house.is_empty():      # orders are the home smith's (valley_smith_orders.json names him)
+	if station == "forge":
 		_order_rows(out, sess, sc, slot)
 		_mend_row(out, sess, sc, slot)
 	if station == "kitchen":
@@ -474,7 +474,7 @@ func _on_order(id: String) -> void:
 			_present({})
 			return
 		"order:place":
-			res = send(&"station_order", {"station": "forge", "recipe": pk["order"], "quality": pk["quality"]})
+			res = send(&"station_order", {"station": "forge", "recipe": pk["order"], "quality": pk["quality"], "smith": String(house.get("keeper", ""))})
 			ordering = not bool(res.get("ok", false))
 			last_line = _order_word("ordered", {"deposit": VoiceWords.money(int(res.get("deposit_cp", 0))), "due": VoiceWords.money(int(res.get("due_cp", 0))),
 				"piece": _first_up(_piece_of(String(pk["order"]))), "days": _days(int(res.get("days", 0)) * 1440)})
@@ -529,7 +529,7 @@ func _on_mend(id: String) -> void:
 			mending = 0
 			_present({})
 			return
-	var res := send(&"station_mend", {"station": "forge", "item_id": mending, "by": id.get_slice(":", 1)})
+	var res := send(&"station_mend", {"station": "forge", "item_id": mending, "by": id.get_slice(":", 1), "smith": String(house.get("keeper", ""))})
 	if bool(res.get("ok", false)):
 		var land := ValleyLand.of(host)
 		if land != null:
