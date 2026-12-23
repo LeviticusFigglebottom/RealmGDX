@@ -40,7 +40,7 @@
  "till": [140, 300, 600, 1100],
  "acts": [
   {
-   "id": "strike_for_smith",
+   "id": "strike_for_smith", "minutes": 60,
    "label": "Swing the sledge as striker for an hour",
    "hint": "The smith taps where, you strike. Miss the beat and the work is spoiled; keep it and earn a coin and the smith's respect.",
    "once_per_day": true,
@@ -62,7 +62,7 @@
     "lose_text": "The shoe thuds into the mud a hand short. \"Again?\""}
   },
   {
-   "id": "temper_test",
+   "id": "temper_test", "minutes": 30,
    "label": "Bring your blade for the smith's test of temper",
    "hint": "Ten copper: the smith flexes, rings and files your steel and tells you the truth. If it's good, it's honed for nothing; if it's bad, at least you know.",
    "cost": 10,
@@ -94,7 +94,7 @@
   "text": "The smith takes the best blade off the rack and hands it over hilt first, slowly."
  },
  "friend": {
-  "id": "forge_time",
+  "id": "forge_time", "minutes": 60,
   "label": "Ask to use the forge after hours",
   "hint": "A friend of the smith may work the fire when the shop is shut. Bring your own iron; leave the edge sharper.",
   "min_friend": 50,
@@ -112,7 +112,16 @@
   "norse": {"add": [{"id": "bearded_axe", "words": "a bearded axe", "price": 60, "qty": [1, 3], "use": {"good": ["tools_weapons", 1]}}], "drop": ["hand_axe"], "words": {"greet": ["\"Axes for wood, axes for raiders. Same edge.\"", "\"Bog iron, but I fold it well. Try it.\""]}},
   "forgefolk": {"price_bp": 9000, "stock_bp": 14000, "add": [{"id": "rune_chisel", "words": "a mason's chisel with a maker's rune", "price": 22, "qty": [2, 5], "use": {"good": ["tools_weapons", 0], "keep": "chisel"}}], "words": {"greet": ["\"Our iron. Our fire. Our marks. You'll not find better above ground.\""]}},
   "latin": {"add": [{"id": "short_sword", "words": "a short stabbing sword, legion pattern", "price": 60, "qty": [1, 2], "use": {"good": ["tools_weapons", 1]}}], "words": {"greet": ["\"Made to the pattern, stamped with the mark. Tell the quartermaster it's mine.\""]}},
-  "clanfolk": {"add": [{"id": "dirk", "words": "a long dirk with a bog-oak grip", "price": 24, "qty": [1, 4], "use": {"keep": "dirk"}}]}
+  "clanfolk": {"price_bp": 9500, "stock_bp": 9000, "add": [{"id": "dirk", "words": "a long dirk with a bog-oak grip", "price": 24, "qty": [1, 4], "use": {"keep": "dirk"}}], "words": {"greet": ["\"A dirk for every grown son and every grown daughter. Good iron for kin and guests. Not for them over the hill.\""]}},
+  "hearthfolk": {"price_bp": 9500, "stock_bp": 11000, "add": [{"id": "door_horseshoe", "words": "a horseshoe for over the door, for luck", "price": 3, "qty": [3, 8], "use": {"keep": "lucky_horseshoe"}}, {"id": "billhook", "words": "a hedging billhook", "price": 16, "qty": [1, 4], "use": {"keep": "billhook"}}], "words": {"greet": ["\"Ploughshares Monday, horseshoes Tuesday, anything else when the kettle's on.\""]}},
+  "fjordfolk": {"price_bp": 10000, "stock_bp": 9500, "drop": ["hand_axe"], "add": [{"id": "clench_rivets", "words": "a bag of clench-rivets for a boat", "price": 7, "qty": [3, 8], "use": {"good": ["iron", 0], "keep": "rivets"}}, {"id": "shipwright_axe", "words": "a broad shipwright's axe", "price": 60, "qty": [1, 3], "use": {"good": ["tools_weapons", 1]}}], "words": {"greet": ["\"Rivets for the boat, an axe for the boat, an edge for the man in the boat.\""]}},
+  "imperial": {"price_bp": 11000, "stock_bp": 11000, "add": [{"id": "hobnails", "words": "a bag of hobnails for marching boots", "price": 6, "qty": [4, 10], "use": {"keep": "hobnails"}}, {"id": "stamped_knife", "words": "a pattern knife with the armoury stamp", "price": 20, "qty": [2, 5], "use": {"keep": "stamped_knife"}}], "words": {"greet": ["\"Every piece stamped and logged. Show your licence if you want anything longer than a forearm.\""]}},
+  "fenfolk": {"price_bp": 9500, "stock_bp": 10500, "add": [{"id": "eel_spear", "words": "a barbed eel-spear", "price": 14, "qty": [1, 4], "use": {"keep": "eel_spear"}}], "words": {"greet": ["\"Eel-spears, punt-hooks, sluice irons. Rust's the enemy out here, so I oil the lot.\""]}},
+  "steppe_riders": {"price_bp": 10000, "stock_bp": 8500, "add": [{"id": "stirrups", "words": "a pair of iron stirrups", "price": 12, "qty": [1, 4], "use": {"keep": "stirrups"}}, {"id": "arrowheads", "words": "a bundle of twenty arrowheads", "price": 9, "qty": [2, 6], "use": {"keep": "arrowheads"}}], "words": {"greet": ["\"The forge comes down at the new moon and we ride. Buy now or chase us across the grass.\""]}},
+  "wellfolk": {"price_bp": 10500, "stock_bp": 10500, "add": [{"id": "copper_ewer", "words": "a hammered copper water ewer", "price": 16, "qty": [1, 4], "use": {"keep": "ewer"}}], "words": {"greet": ["\"Copper for water, iron for the road. Sit, the boy will bring you tea while the edge cools.\""]}},
+  "canopy_kin": {"price_bp": 11000, "stock_bp": 9000, "add": [{"id": "bush_knife", "words": "a heavy bush-knife for cutting cane", "price": 16, "qty": [1, 4], "use": {"keep": "bush_knife"}}, {"id": "bronze_hooks", "words": "a card of bronze fish-hooks", "price": 4, "qty": [4, 10], "use": {"keep": "fish_hooks"}}], "words": {"greet": ["\"Iron comes upriver by canoe, so it's dear. The bush-knife pays for itself in a day.\""]}},
+  "hedgefolk": {"price_bp": 10500, "stock_bp": 9500, "drop": ["nails", "knife", "hand_axe", "iron_bar"], "add": [{"id": "copper_pegs", "words": "a bag of copper pegs (no iron nails here)", "price": 7, "qty": [4, 10], "use": {"keep": "copper_pegs"}}, {"id": "bronze_sickle", "words": "a bronze sickle for cutting herbs by night", "price": 14, "qty": [1, 4], "use": {"keep": "bronze_sickle"}}], "words": {"greet": ["\"Iron? Not in this lane. Copper, bronze, and a kind word from the smith-wife.\""]}},
+  "goblin_warren": {"price_bp": 8500, "stock_bp": 7000, "drop": ["iron_bar"], "add": [{"id": "jagged_cleaver", "words": "a jagged cleaver, freshly un-stolen", "price": 12, "qty": [2, 6], "use": {"keep": "cleaver"}}], "words": {"greet": ["\"Sharp! Very sharp! Sharper than the last owner, anyway.\""]}}
  },
  "crisis": {
   "siege": {"price_bp": 16000, "stock_bp": 7000, "drop": ["nails"]},

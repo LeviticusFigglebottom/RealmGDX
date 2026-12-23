@@ -727,6 +727,9 @@ Section 20's street layer (`SettlementTown.network`), its quarter-turn wall ring
    (`part.dir`, stretched by `part.sx` to meet; `RegionSites.part_xf`). A share of the homes (`suburb`) stands outside, on the roads.
 7. **History.** The oldest looks at the heart, the newest at the rim; the sacked quarter in the rebuilt look, some of its houses
    still black shells (`style.state` "burnt") for about 25 years.
+   What befalls a house later (burnt, scorched, under scaffold) is kept by TownMarks for every town and read when the country is laid.
+   **Known gap:** a house out in the country that already stands is not drawn anew at once, only at the next visit to the game, and
+   only Belorgard's houses can catch fire in play. A marked house is a kind of its own, on disk too, so it comes back as marked.
 8. **Peoples** (`town_cultures`). Each culture's homes by wealth and district, `swap` (the form it gives a civic type), looks,
    paving, square, lamp and wall. The forms are `CultureForms` (26 buildings: yurts and wagon tents, bowed longhouses and a stave
    hall, court, dome and wind houses, stilt houses, tree houses and saddle roofs, holds cut in rock, villas and insulae,

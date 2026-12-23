@@ -22,6 +22,18 @@ static func all() -> Array:
 	return (data().get("experiences", []) as Array).duplicate(true)
 
 
+## Tests only: every way is offered, whatever the country is. The merchant's own suites (his stalls, his forge, his one
+## ledger) walk the valley without the country, which no player can begin as a merchant.
+static var offer_all := false
+
+
+## The ways New Journey offers: one that `needs_country` (a merchant lives by the roads to other towns) is left out while
+## the country round Belorgard is off, and is back by itself when it is on. find() still knows it, for journeys begun so.
+static func offered(country_on: bool) -> Array:
+	return all().filter(func(e: Variant) -> bool:
+		return e is Dictionary and (country_on or offer_all or not bool((e as Dictionary).get("needs_country", false))))
+
+
 static func default_id() -> String:
 	return String(data().get("default", ""))
 

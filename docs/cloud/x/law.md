@@ -167,3 +167,20 @@ Test: `game/tests/life/test_fix_crime.gd` (CR0-CR12, registered in CI), from New
 
 Test: `game/tests/life/test_crime_seen.gd` (CS1-CS9, two journeys). PC: burn the granary at 18:00 and stay (who
 points, the captain's stride as he follows you round the square); the assize card's "Charges" line.
+
+## Six thefts and nobody saw (2026-12-23)
+
+`test_life_law` was red in about one run of four (LW3/LW4, at times LW10/LW16/LW17 after it): six thefts among people and no witness.
+Two faults in the game, both met by a player:
+
+- **One throw of the notice die an hour.** `CrimeWitness` drew "did they notice" from (seed, person, tick), and the
+  valley's store tick moves an hour at a time. Whoever missed the first theft was blind to every other one until the
+  next hour, from three metres too. Which hour, and who stood near, came from real seconds, so it changed from run to
+  run. Now the n-th deed of a tick takes the n-th number of the same cursor (`deeds_this_tick`). The first deed of a
+  tick draws what it always drew, the chances are unchanged, and asking before the deed still gives the deed's answer.
+- **The sight line went to the thief's feet**, which the stall's counter hides, so even the keeper looking straight at
+  them had no line. `ValleyDeedsPresenter._los` now looks for the chest (`BODY_M`), then the feet. The burning
+  granary's look round uses the same rule.
+
+`test_crime_notice` (seconds, no valley) holds both, each with its planted fault: with one throw an hour 47 of 200
+sprees of six, done 6 m from a bystander looking on, go wholly unseen; with one per deed, none.

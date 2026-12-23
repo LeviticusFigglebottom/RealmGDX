@@ -170,6 +170,7 @@ func _run() -> void:
 	var we := ValleyLife.of(v).provider("wild") as WildEncounters
 	var vars := {"who": "toll-takers", "road": "the mill road"}
 	var lines: Array = []
+	ValleyFirstHour.planted_no_pacing = true      # the words are judged here; how soon the road's talk may come is test_z_first_hour's
 	for met: bool in [false, true]:
 		v.hud.show_toast("nothing yet")
 		await _frames(2)
@@ -178,6 +179,7 @@ func _run() -> void:
 		we._wander_off(v, v.local_slot, we._live[v.local_slot])
 		await _frames(2)
 		lines.append(_toast())
+	ValleyFirstHour.planted_no_pacing = false
 	_gate("VS4", not String(lines[0]).contains("No sign now") and String(lines[1]).contains("No sign now of the toll-takers you met on the mill road."),
 		"strangers never spoken to go without a word; those spoken to are missed", str(lines))
 

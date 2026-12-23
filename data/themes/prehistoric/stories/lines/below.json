@@ -1,0 +1,234 @@
+{
+  "schema": "realm-story-words/1",
+  "id": "below",
+  "_doc": "Prehistoric words for data/stories/lines/below.json (StoryEngine.themed). Words only.",
+  "title": "The Thing Below",
+  "summary": "Something in the deepest cave under the barrow is waking. Four people of {home} tell it four ways; at the bottom of the steps you decide which of them was right, and what it costs.",
+  "args": {
+    "deepest": "The deepest chamber",
+    "stair": "the barrow steps"
+  },
+  "roles": {
+    "scholar": {"label": "the story-keeper"},
+    "gravedigger": {"label": "the cairn-builder"},
+    "elder": {"label": "the elder"},
+    "miner": {"label": "the flint-digger"},
+    "deep_site": {"label": "the deep place"},
+    "wearer": {"label": "the one who came back"}
+  },
+  "stages": {
+    "s1": {
+      "title": "A Chief Who Would Not Lie Down",
+      "body": "{scholar} has ochre to the wrists and a painted shoulder-bone held flat against the wind. 'Look at that. No, there. A great chief of the first people, put in the barrow with all his hearth, and the paint says he went down \"not yet dead\". Not dying. Not dead. Not yet.' A breath. 'Three goats gone from the south fold. The bottom step of {stair} is wet every morning. I am not a brave person, {you}. I need someone who is, or who can fake it.'",
+      "journal": "{scholar} thinks a buried chief is stirring under {home}.",
+      "choices": {
+        "listen": {"text": "Tell me about this chief.",
+                   "hint": "The story begins. Others in {home} tell it differently.",
+                   "result": "'Good. Good. Ask the cairn-builder next. {gravedigger} will say I am mad, and is wrong about everything except graves.'"},
+        "later": {"text": "Not now.", "hint": "{scholar} will still be here, still frightened."},
+        "no": {"text": "Let the dead keep their own business.", "hint": "The story goes on without you."}
+      }
+    },
+    "s2": {
+      "title": "The Cairn-Builder's Opinion",
+      "body": "{gravedigger} leans on an antler pick with the patience of someone paid by the hole. 'A chief? Lovely. Chiefs don't come up through the clay. Damp does. Rot does. The ground by the barrow is warm in winter, and everything I put in it comes out the wrong colour.' A spit. 'And {wearer}'s grave is empty. Dug it myself, stoned it myself, and now it's a hole with opinions. Sickness, mark me. Something sick under there, and it's getting out.'",
+      "journal": "{gravedigger} says it is a sickness, and that a grave is empty.",
+      "choices": {
+        "drink": {"text": "Share a skin of berry mash and hear the rest.",
+                  "hint": "A few shells. {gravedigger} talks better wet.",
+                  "result": "Two swallows in, you hear about the red clay: clay and stone packed tight, the old way to shut a sick pit. 'Costs a season of digging. Works, mostly.'"},
+        "dig": {"text": "Help open the empty grave.",
+                "hint": "Free, but you will see what is in it. Or isn't.",
+                "result": "No body. Scratch marks on the underside of the capstone, and they go down, not up. {gravedigger} makes the warding sign with the pick. 'Well. That's new.'"},
+        "soil": {"text": "Taste the grave soil.",
+                 "hint": "Your old trade. It tells you what nobody else here knows.",
+                 "result": "Rust-red stone, wet ash, and something sweet that has no business in soil. Not a sickness. Something that would like to be one."},
+        "skip": {"text": "Enough talk. Where's the way down?",
+                 "hint": "You go to the barrow knowing less. Some ways at the bottom stay shut.",
+                 "result": "'South. The mouth in the hill. Don't come crying to me after.' A pause. 'Do, actually. I'll need to know how deep.'"}
+      }
+    },
+    "s3": {
+      "title": "What the First Mothers Promised",
+      "body": "{elder} does not look at you, only at the dancing ground, where the first mothers' stone stood before somebody used it to prop a hut. 'My grandmother said it plain. I never did. They came to this valley hungry. They found the barrow, and something in it, and they made it a promise. Fat herds. And once a lifetime, one of us goes down the steps and does not come back.' Old hands shake. 'Sixty winters. Nobody went. Nobody wanted to be the one to say it was time.'",
+      "journal": "{elder} says the first mothers made a bargain, and it is overdue.",
+      "choices": {
+        "who": {"text": "Who went down last time?",
+                "hint": "{elder} will tell you. It costs something to say.",
+                "result": "'My aunt. Singing, when she went.' {elder} wipes both eyes. 'If you go down, take the words. I still have them.'"},
+        "prayer": {"text": "Sing the first mothers' chant back.",
+                   "hint": "Your wandering taught you chants older than this camp.",
+                   "result": "You know its shape from a spirit cave three valleys away. {elder} finishes it with you, and the words weigh more sung by two. 'Then they were true. Spirits help us.'"},
+        "skip": {"text": "Bargains are for traders. The way down?",
+                 "hint": "You go down without the first mothers' words. That way stays shut.",
+                 "result": "'South,' {elder} says, to the dancing ground. 'Under the hill's mouth. You'll know it by the cold.'"}
+      }
+    },
+    "s4": {
+      "title": "The Seam",
+      "body": "{miner} has flint dust in every crease of both hands and nothing in the pouch. 'Don't care what it is. Chiefs, sickness, grandmothers' promises. There's a seam of black flint under this valley thick as your arm, glassy, the best anyone's seen, and it runs right under that barrow. I broke through at the quarry face last moon.' A long drink. 'Heard breathing. Slow. Big. I stopped digging. Didn't stop wanting to. Clear it, or tell me it can't be cleared. Either way I'll know where I stand.'",
+      "journal": "{miner} wants the flint seam under the barrow, whatever lies on it.",
+      "choices": {
+        "deal": {"text": "Show me where you broke through.",
+                 "hint": "Free. You'll owe {miner} the seam if you reach it.",
+                 "result": "A crack in the quarry face, warm air sighing in and out of it, slow as a sleeper. {miner} presses a bundle of fire-setting wood and a water skin on you. 'Heat the rock, douse it, it cracks. Bring me back the seam.'"},
+        "stop": {"text": "Here. Stop digging till I've been down.",
+                 "hint": "Buys patience, not agreement. The seam is closed to you.",
+                 "result": "{miner} counts the shells twice and wedges a slab over the crack. 'Half a moon. Then I'm back at it, whatever you find.'"}
+      }
+    },
+    "s5": {
+      "title": "The Mouth in the Hill",
+      "body": "The sunken mouth sits in the hill like something somebody forgot to close. {scholar} has brought two fat lamps, a coil of sinew cord and a look of deep regret. 'I painted everything on the shelter wall. If neither of us comes back, someone will at least know we were wrong in good order.' Cold air sighs out of the dark. Not wind. 'Tonight, or not at all. Every night we wait, more of it is awake.'",
+      "journal": "Meet {scholar} at the sunken mouth and go down.",
+      "choices": {
+        "down": {"text": "Down. Now.", "hint": "You go as you are.",
+                 "result": "{scholar} lights the lamps with steady hands and a very unsteady voice."},
+        "hire": {"text": "Pay two diggers to come down too.",
+                 "hint": "More hands in the dark, better odds below.",
+                 "result": "{gravedigger} sends two nephews. They are very large and say nothing at all. It is a comfort."},
+        "wait": {"text": "Not tonight.", "hint": "Every night you wait, it comes closer to the steps by the camp."}
+      },
+      "clock": {
+        "text": "While you waited, something came up {stair} in the night.",
+        "effects": {"1": {"text": "Something came up {stair} at {home} last night. Three door-hides were found torn open on the path."}}
+      }
+    },
+    "s5b": {
+      "title": "Up the Steps",
+      "body": "{gravedigger} has a fur hood off, which is how you know it is bad. 'Came up the barrow steps by the old path. Three door-hides torn open. The Holla dog in two pieces. Nobody saw it. Everybody heard it.' A look at the pick. 'One hole for the dog, and one for a girl who isn't dead yet, the moss-healer says. I'm not one to wait for the elders to talk it over.' A pause. 'Go down, or I go and get the red clay.'",
+      "journal": "Something came up the steps. {gravedigger} waits on the dancing ground.",
+      "choices": {
+        "go": {"text": "Then we go down tonight.", "hint": "Late. It knows you are coming now.",
+               "result": "'Good. Take the long pick. It's got a better reach.'"},
+        "board": {"text": "Block the steps with stones. Let it be.",
+                  "hint": "The deep stays as it is. {home} learns to lash its door-hides tight.",
+                  "result": "You heave the stones yourself. Something on the other side listens to every one."}
+      }
+    },
+    "s6": {
+      "title": "The Long Steps",
+      "body": "The steps go down further than the hill is tall. The walls are painted: an antlered figure, then a body covered in sores, then a kneeling crowd, then something nobody painted with a steady hand. {scholar} reads them aloud to stop shaking. 'Chief. Sickness. Bargain. Each of them painted what they believed, one over the other.' The cord runs out. The lamps sputter. Below, something breathes, slow, in and out, just as {miner} said.",
+      "journal": "Find the way down through the painted dark with {scholar}.",
+      "choices": {
+        "read": {"text": "Read the old paintings and find the way.",
+                 "hint": "Everything you heard up top helps. Fail, and you are lost in the dark."},
+        "breath": {"text": "Follow the breathing.", "hint": "Quick and sure, but it will hear you coming.",
+                   "result": "You follow it down. It stops breathing when you get close, which is worse."}
+      }
+    },
+    "s6b": {
+      "title": "Lamp Out",
+      "body": "The lamp dies. In the full dark {scholar}'s voice comes from the left and from the right at once, and only one of them is {scholar}. Then a hand finds your collar: dirt under the nails, a smell of berry mash. 'It's {gravedigger}. Followed you. Somebody has to bury you properly.' You are pulled along a wall by touch. 'Don't answer anything that calls you by name. The living don't need to.'",
+      "journal": "Lost in the dark below. {gravedigger} has you by the collar.",
+      "choices": {
+        "follow": {"text": "Hold on and follow.", "hint": "You come out where it wants you, bruised.",
+                   "result": "You come out into lamplight that nobody lit."},
+        "answer": {"text": "Answer the voice.", "hint": "It might be {scholar}. It costs you either way.",
+                   "result": "'Here,' you say. Something laughs in {scholar}'s voice, very close, and goes on ahead to wait for you."}
+      }
+    },
+    "s7": {
+      "title": "The One Who Came Back",
+      "body": "It stands in the passage wearing {wearer}: the face, the burial furs, the tilt of the head. It smiles with the wrong number of teeth. 'You're the one asking about me,' it says, in {wearer}'s voice, kindly. 'Everybody asks about the chief. Nobody asks what he was chief of.' It does not step aside. Behind it, a slab of black stone, warm air, and the sound of something very large being patient.",
+      "journal": "Something wearing {wearer}'s name blocks the way.",
+      "choices": {
+        "fight": {"text": "Put it back in the ground.",
+                  "hint": "A hard fight in a narrow place. Lose, and it walks up into {home}."},
+        "toll": {"text": "Pay it the shells for its eyes.",
+                 "hint": "The old toll of the dead. It may let you by. It will remember you paid.",
+                 "result": "It takes the shells and puts them in its mouth, one by one. 'Fair,' it says, and steps aside, and follows at a distance."},
+        "name": {"text": "Call it by its own name.",
+                 "hint": "Your old trade: every borrowed face has a real one under it.",
+                 "result": "You say a word you were taught never to say by the fire. The face slides off like wet hide. What is underneath bows, and goes ahead to roll the slab aside."}
+      }
+    },
+    "s7b": {
+      "title": "It Walked Up",
+      "body": "You wake at the hill's mouth with grit in your teeth and no memory of the climb. By the time you reach {home} it is already there: walking between the huts in {wearer}'s furs, scratching at door-hides, asking for people by name. {gravedigger} found it by the spring and put it down with a pick and a great deal of language. 'It's in the pit now, under red clay. Something's still breathing down there, mind. Your business, or nobody's.'",
+      "journal": "It came up into {home}. Go back down, or leave it.",
+      "choices": {
+        "back": {"text": "Back down. All the way, this time.",
+                 "hint": "You go down hurt, and the camp saw you fail.",
+                 "result": "{gravedigger} hands you the long pick without a word."},
+        "board": {"text": "Block the hill's mouth. Let it sleep.",
+                  "hint": "The deep stays as it is. {home} learns to lash its door-hides tight.",
+                  "result": "'Sensible,' says {gravedigger}, who does not look as if it is."}
+      }
+    },
+    "s8": {
+      "prompt": "Go down to the deepest chamber",
+      "title": "The Deepest Chamber",
+      "body": "{deepest}. Low and round, the walls sweating. A seat of stone, and in it something that was a man once, antlered, or capped with grey mould, or both. Around its feet the first mothers' hands are printed in a red ring. Behind the seat a seam of black flint crosses the rock like a frozen river, and the whole chamber breathes: in, slowly, and out. It has waited a long time. Whatever it is, it is awake, and it is looking at you.",
+      "journal": "Decide what becomes of the deep under {home}.",
+      "choices": {
+        "seal": {"text": "Shut it with red clay and the old words.",
+                 "hint": "The old price: {elder} goes down with the stones, and has known it all along.",
+                 "result": "{elder} is waiting at the top of the steps, fur wrap on, ready."},
+        "bargain": {"text": "Renew the first mothers' bargain.",
+                    "hint": "Good seasons for {home}, and a debt that falls due in a lifetime.",
+                    "result": "You say the words. The chamber says them back."},
+        "burn": {"text": "Burn it, and the chamber with it.",
+                 "hint": "{scholar} will not leave the last unread wall. Fire does not wait.",
+                 "result": "The fat goes on the seat, the walls, the red hands. {scholar} goes on reading."},
+        "seam": {"text": "Crack the seam open for {miner}.",
+                 "hint": "The best flint in the world for {home}. Whatever breathes here gets a way up.",
+                 "result": "The fire-setting takes the wall behind the seat. Black flint, and warm air, and a long sigh."},
+        "leave": {"text": "Back away. Up the steps. Forget it.",
+                  "hint": "Nothing changes down here. Up there, people learn not to ask.",
+                  "result": "It watches you go. It does not seem to mind. It has time."}
+      }
+    }
+  },
+  "endings": {
+    "sealed": {
+      "title": "Shut Again",
+      "text": "You come up with red clay on your hands and {elder}'s fur wrap over your arm. {elder} went down past you singing, the old song, and the stones went in after. {gravedigger} filled the mouth with earth and asked nobody for anything.",
+      "later": "A year on, the barrow is a green mound with a log beside it. Children are told not to sit there, so they do. The ground is cold in winter now, the way ground should be.",
+      "after": {"title": "Cold Ground",
+        "body": "{gravedigger} is sitting on the mound, eating dried fish. \"Ground's cold. First time in my life the ground here's been cold.\" A scrap goes to a crow. \"I keep listening for the singing. It stopped the third night. I'd got to like it.\" A long chew. \"I've raised a cairn for {elder}, up in the good corner. Nothing under it. But somebody ought to have a stone to be missed at.\""},
+      "effects": {"5": {"text": "They sang {elder} down the barrow steps, and shut the dark in after."}}
+    },
+    "bargained": {
+      "title": "The Bargain Kept",
+      "text": "You say the first mothers' words in a chamber that answers. Something agrees. On the climb back the air is warm and smells of roasting fat, and you do not look behind you.",
+      "later": "The hunting after was the best in memory, and the season after that. Nobody in {home} gives thanks aloud. Somebody leaves a bowl at the steps each night, and each morning it is clean. In a lifetime, someone will have to go down. {home} has stopped asking who.",
+      "after": {"title": "The Shoots Are Up",
+        "body": "{elder} will not quite meet your eye. \"Shoots are up. Seven sleeps. I only pushed the seeds in to give my hands something to do.\" They are knee high and very green. \"I ate one. Best thing I ever tasted, and I went and was sick behind the hut.\" The old hands fold. \"You did what they did. I'm not blaming. I'd only like to know who goes next. I'd like it not to be a child.\""},
+      "effects": {
+        "5": {"text": "At {home} they leave a bowl at the barrow steps every night. The herds have never been fatter."},
+        "6": {"text": "Meat by the fire and a bowl on the stair; {home} eats well and does not ask where."}
+      }
+    },
+    "destroyed": {
+      "title": "Burned Out",
+      "text": "The fire takes the seat and the thing in it, the grey mould and the first mothers' hands. It takes {scholar} too, who would not leave the last unread wall. 'Go, I've nearly got it,' is the last thing you hear. You never learn what it said.",
+      "later": "A year on, the barrow is a black hole that does not breathe. {gravedigger} raised a cairn for {scholar} with nothing under it, and for once a grave stays empty the way it should. Some nights that still feels like losing.",
+      "after": {"title": "A Bundle of Things",
+        "body": "{gravedigger} has a bundle. \"{scholar}'s things. No kin, so they came to me. Everything comes to me.\" Ochre sticks, one good mitten, a long knotted cord. \"I had the last knots read to me. They're about you. 'I asked for someone brave, or someone who could fake it. I don't believe this one knows the difference.'\" The bundle is tied up again, gently. \"I can't put that under a cairn. You have it.\""},
+      "effects": {
+        "5": {"text": "The barrow at {home} burned for three days. They say the story-keeper is still down there, reading."},
+        "6": {"text": "{scholar} read the last wall by the light of the burning."}
+      }
+    },
+    "opened": {
+      "title": "The Seam",
+      "text": "{miner}'s diggers crack the seam open half a moon later, singing. Black flint comes up the steps by the sledge-load. So does the warm air, and the breathing, which nobody mentions. Your share is in your pouch before you have washed.",
+      "later": "A year on, {home} has new hide roofs, dear meat, and a watch at the steps paid double. Twice something came up. Twice it was put back. The third time, the watch says, it asked for {miner} by name.",
+      "after": {"title": "The Tenth Load",
+        "body": "{miner} has new boots and has not slept. \"Nine loads of black flint. Nine! In seven sleeps!\" Too loud. Then not loud at all. \"My cousin went down for the tenth, and came up by himself in the morning. Says he's well. Says it ever so nicely. He never said a nice thing in his life.\" The boots shift. \"You stood down there. You felt it breathe. Tell me that was the wind.\""},
+      "effects": {"6": {"text": "Black flint out of the barrow at {home}. They pay the step-watch double, and nobody says why."}}
+    },
+    "forgotten": {
+      "title": "Left in the Dark",
+      "text": "You block it up and walk away. So does everybody else. By the next trading day people speak of the barrow the way they speak of debts: not at the fire.",
+      "later": "A year on, every door-hide in {home} is lashed twice and nobody says why. Children dare each other to touch the hill's mouth. The bottom step of {stair} is wet every morning. Something down there counts the days. Nobody up here does.",
+      "after": {"title": "Four Steps",
+        "body": "{scholar} sees you coming and stops drawing in the dirt. \"I've stopped. You'll be glad. Everyone's very glad.\" The ochre has been scrubbed off, nearly. \"It's four steps now. The wet. It was one, when I first asked you.\" A nod, quite polite. \"I'm not angry. I only count them. Somebody ought to know the number.\""},
+      "effects": {"2": {"text": "Don't ask about the barrow at {home}. They'll only tell you to lash your door-hide."}}
+    }
+  },
+  "adapt": {
+    "town_fallen": {"note": "{home} has new masters, and the new masters do not want to hear about the deep."}
+  }
+}

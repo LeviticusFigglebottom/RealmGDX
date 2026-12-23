@@ -4,9 +4,10 @@ extends RefCounted
 ## ones (docs/cloud/u/CROWNS.md):
 ##   great     whose ruler Rule a Realm has always taken over, the one who sits in the world's largest town; where
 ##             only a lord lives there, the ruler with the most men
-##   beset     the one its strongest neighbour outweighs most, at least BESET_RATIO times in men
-##   middling  the median realm by men, then people, among the rest that border another, with two towns or more when
-##             one has them
+##   beset     the one most neighbours outweigh, at least BESET_RATIO times in men each; among equals, the one its
+##             strongest neighbour outweighs most; one that can feed its levy, if there is one
+##   middling  the median realm by men, then people, among the rest that border another: of those one neighbour outweighs
+##             when there are any, with two towns or more when one has them
 ## Read from the Chronicle alone (get_realms, get_settlements, get_notables, war_targets, get_realm_policy). No draws;
 ## every tie goes to the lower id; nothing is written. A crown the world does not have is left out and `missing` says why.
 ##
@@ -22,6 +23,8 @@ const BESET_RATIO := 1.5
 ## A capital with fewer people than this does not fill the walked town (ValleyMap's own fallback for a town).
 const MIN_PEOPLE := 45
 const MIN_AGE := 16
+## A beset crown keeps its levy in the field for ten days, where the world has such a one: with less there is no war to lose.
+const FED_COIN_A_MAN := 10
 
 
 ## {ok, rows: [row in IDS order], missing: {id: words}}. `tell` is (key: String, params: Dictionary) -> String, the
@@ -55,7 +58,7 @@ static func pick(ch: Object, player_slot := 0, tell := Callable()) -> Dictionary
 
 ## Every living realm as a row, ascending id: {realm, realm_name, capital, capital_name, ruler, ruler_name, towns,
 ## people, men, men_full, treasury, neighbours: [{realm, realm_name, men, men_full, at_war, pacted}], strongest,
-## outweighed, at_war_with: [names], playable}.
+## outweighed, stronger (how many neighbours outweigh it BESET_RATIO times), at_war_with: [names], playable}.
 static func survey(ch: Object, player_slot := 0) -> Array:
 	var towns := {}
 	for s: Dictionary in ch.call(&"get_settlements"):
@@ -82,7 +85,7 @@ static func survey(ch: Object, player_slot := 0) -> Array:
 			"ruler": ruler, "ruler_name": String(r.get("leader_name", "")),
 			"towns": int(r.get("settlements", 0)), "people": int(r.get("population", 0)),
 			"men": 0, "men_full": 0, "treasury": floori(float(r.get("treasury", 0.0))),
-			"neighbours": [], "strongest": {}, "outweighed": 0.0, "at_war_with": [], "at_war_ids": Array(r.get("at_war_with", [])),
+			"neighbours": [], "strongest": {}, "outweighed": 0.0, "stronger": 0, "at_war_with": [], "at_war_ids": Array(r.get("at_war_with", [])),
 			"playable": not who.is_empty() and String(who.get("role", "")) == "ruler" and int(who.get("age", 0)) >= MIN_AGE
 				and int(who.get("residence", 0)) == int(r["capital"]) and not taken.has(ruler) and int(cap.get("population", 0)) >= MIN_PEOPLE,
 		}
@@ -119,6 +122,8 @@ static func survey(ch: Object, player_slot := 0) -> Array:
 				mine["strongest"] = row
 		if not (mine["strongest"] as Dictionary).is_empty():
 			mine["outweighed"] = float(mine["strongest"]["men"]) / float(maxi(1, int(mine["men_full"])))
+			mine["stronger"] = (mine["neighbours"] as Array).filter(func(o: Dictionary) -> bool:
+				return float(o["men"]) >= BESET_RATIO * float(maxi(1, int(mine["men_full"])))).size()
 	return out
 
 
@@ -143,15 +148,22 @@ static func _great(ch: Object, free: Array) -> Dictionary:
 
 
 static func _beset(free: Array) -> Dictionary:
+	var fed: Array = free.filter(func(r: Dictionary) -> bool: return int(r["stronger"]) > 0 and int(r["treasury"]) >= FED_COIN_A_MAN * int(r["men_full"]))
+	if not fed.is_empty():
+		free = fed
 	var best := {}
 	for r: Dictionary in free:
-		if float(r["outweighed"]) >= BESET_RATIO and (best.is_empty() or float(r["outweighed"]) > float(best["outweighed"])):
+		if int(r["stronger"]) > 0 and (best.is_empty() or int(r["stronger"]) > int(best["stronger"])
+				or (int(r["stronger"]) == int(best["stronger"]) and float(r["outweighed"]) > float(best["outweighed"]))):
 			best = r
 	return best
 
 
 static func _middling(free: Array) -> Dictionary:
 	free = free.filter(func(r: Dictionary) -> bool: return not (r["neighbours"] as Array).is_empty())
+	var one: Array = free.filter(func(r: Dictionary) -> bool: return int(r["stronger"]) == 1)
+	if not one.is_empty():
+		free = one
 	var pool: Array = free.filter(func(r: Dictionary) -> bool: return int(r["towns"]) >= 2)
 	if pool.is_empty():
 		pool = free
@@ -175,7 +187,7 @@ static func words(r: Dictionary, tell: Callable) -> Dictionary:
 	var them: Dictionary = r["strongest"]
 	var facts := {"realm": r["realm_name"], "ruler": r["ruler_name"], "towns": r["towns"], "people": number(int(r["people"])),
 		"men": number(int(r["men"])), "treasury": number(int(r["treasury"])), "neighbour": them.get("realm_name", ""),
-		"their_men": number(int(them.get("men", 0)))}
+		"their_men": number(int(them.get("men", 0))), "stronger": r["stronger"]}
 	var lines: Array[String] = [String(tell.call("new_game.reign.has_one" if int(r["towns"]) == 1 else "new_game.reign.has", facts)),
 		String(tell.call("new_game.reign.neighbour.%s" % standing(r), facts))]
 	if not (r["at_war_with"] as Array).is_empty():
@@ -186,10 +198,13 @@ static func words(r: Dictionary, tell: Callable) -> Dictionary:
 
 
 ## How the strongest neighbour stands to the realm: none, stronger (it besets it; stronger_one when the realm has no
-## town to give up but its capital, which no peace takes), weaker (the other way round) or even.
+## town to give up but its capital, which no peace takes; several when more than one neighbour does), weaker (the other
+## way round) or even.
 static func standing(r: Dictionary) -> String:
 	if (r["strongest"] as Dictionary).is_empty():
 		return "none"
+	if int(r["stronger"]) > 1:
+		return "several"
 	if float(r["outweighed"]) >= BESET_RATIO:
 		return "stronger" if int(r["towns"]) > 1 else "stronger_one"
 	return "weaker" if float(r["men"]) >= BESET_RATIO * float(r["strongest"]["men"]) else "even"

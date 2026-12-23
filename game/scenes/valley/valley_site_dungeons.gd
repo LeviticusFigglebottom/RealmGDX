@@ -622,8 +622,10 @@ func _on_site_hit(hit: Dictionary, slot: int) -> void:
 		if int(p[1]) == 0:
 			var session: Object = world.get(&"session")
 			if session != null and session.has_method(&"submit_sim_command"):
-				session.call(&"submit_sim_command", int(hit.get("slot", 0)), &"site_dungeon_progress",
+				var sent: Variant = session.call(&"submit_sim_command", int(hit.get("slot", 0)), &"site_dungeon_progress",
 					{site_id = String(st.site_id), action = "slay", arg = String(p[0])})
+				if sent is Dictionary:
+					SiteLoot.on_hoard(world.get_parent(), int(hit.get("slot", 0)), sent as Dictionary)   # cloud DB: what the boss kept is told
 		return
 
 
@@ -796,7 +798,7 @@ func title(slot: int) -> String:
 
 
 ## The usable mission point or link nearest `w` within reach in slot `slot`: {kind: "point"|"link", id, pos} or {}.
-func nearest_use(slot: int, w: Vector3) -> Dictionary:
+func nearest_use(slot: int, w: Vector3, in_fight := false) -> Dictionary:
 	if not slots.has(slot):
 		return {}
 	var built: Dictionary = slots[slot].built
@@ -806,6 +808,8 @@ func nearest_use(slot: int, w: Vector3) -> Dictionary:
 	var ids := mps.keys()
 	ids.sort()
 	for id: Variant in ids:
+		if in_fight and not ValleyKeyGate.fight_keeps_point(String(id), mps[id]):
+			continue                                 # in a fight: doors, gates, the boss's own points and the ways out
 		if not USABLE.has(String(id).split(":", true, 1)[0]):
 			continue
 		var p := _stand_world(slot, (mps[id] as Dictionary).pos as Vector3i)
@@ -815,7 +819,7 @@ func nearest_use(slot: int, w: Vector3) -> Dictionary:
 			best = {kind = "point", id = String(id), pos = p}
 	# cloud S: clues, lore, the shortcut mark and puzzles (SiteLive), id "s|<point id>"
 	var sps := SiteLive.points(slots[slot].plan, int(slots[slot].level))
-	var sids := sps.keys()
+	var sids := sps.keys() if not in_fight else []
 	sids.sort()
 	for id: Variant in sids:
 		var p := _stand_world(slot, (sps[id] as Dictionary).pos as Vector3i)
