@@ -132,6 +132,22 @@ func loose() -> void:
 	fsm.release_attack()
 
 
+## Is there nothing to fight for? Then the blade is in its scabbard, what is long on the back, a spear upright in the hand; when
+## there is, they are drawn again with a reach of the hand, or at once for a blow or a guard (RigActor._put_away).
+## `at_once`: they stood like that before anybody saw them.
+func at_peace(on: bool, at_once := false) -> void:
+	rests_arms = true
+	anim.ready = not on
+	if on and at_once and _sheathes() and not (weapon != null and is_instance_valid(weapon) and carried_in_hand(weapon)):
+		rig.stowed = true
+		anim.stowed = true
+
+
+## A bare blade in the hand, for whoever looks (the row "nobody walks the square with a drawn blade").
+func bares_blade() -> bool:
+	return not dead and not rig.stowed and weapon != null and is_instance_valid(weapon) and String(weapon.get_meta(&"archetype", "")) in ArmsWorn.BLADES
+
+
 func place(pos: Vector3, yaw: float) -> void:
 	global_position = pos
 	rotation.y = yaw
@@ -230,6 +246,8 @@ func encounter_tick(dt: float) -> Vector3:
 			anim.bow_draw_weight = draw
 			if weapon != null and weapon.has_method(&"set_draw_amount"):
 				weapon.call(&"set_draw_amount", draw)
+		if rests_arms:
+			_put_away(dt)
 		_pose(anim.evaluate(dt))
 	_was_at = global_position
 	if downed_t >= 0.0:

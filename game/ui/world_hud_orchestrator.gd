@@ -5117,9 +5117,6 @@ func ensure_cartography_sim() -> CartographySim:
 		cartography_sim.explore_step(player_slot, start_g.x, start_g.y, {"vantage": "valley", "quiet": true})
 		var p_name := _last_place_name if _last_place_name != "" else "Valley Hamlet"
 		cartography_sim.place_pin(player_slot, start_g.x, start_g.y, "shelter", "%s Camp" % p_name, "Arrival beacon")
-		var watch_x := clampi(start_g.x + 4, 2, CartographySim.GRID_W - 3)
-		var watch_z := clampi(start_g.y - 3, 2, CartographySim.GRID_H - 3)
-		cartography_sim.place_pin(player_slot, watch_x, watch_z, "quest", "Hilltop Watchtower", "High vantage survey point")
 	return cartography_sim
 
 

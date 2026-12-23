@@ -122,14 +122,14 @@ func _run() -> void:
 	var cal_rect := Rect2(orch.calendar_hud.position, orch.calendar_hud.size) if orch.calendar_hud != null else Rect2()
 	var pill_no_overlap := (not pill_rect.intersects(cal_rect)) and pill_rect.position.x > 505.0
 	_ok(
-		pill_quiet and pill != null and pill.visible and orch.show_atlas_pill and orch.route_open_map_to_atlas
+		pill_quiet and pill != null and pill.visible and orch.show_atlas_pill and not orch.route_open_map_to_atlas
 		and is_zero_approx(pill.rotation) and pill_no_overlap and orch.is_all_upright(),
 		"G02 Live Astronomy/Cartography HUD Pill quiet until asked for, then visible, upright & zero-overlap with CalendarHud/StatusCard",
 		"pill_rect=%s cal_rect=%s" % [str(pill_rect), str(cal_rect)]
 	)
 
 	# --------------------------------------------------------------------------
-	# G03: Open AtlasCompassOverlay via Canonical `open_map` InputMap Action (0 raw keys!)
+	# G03: `open_map` opens the one drawn map; the sheet of survey and sky is reached from its own button there
 	# --------------------------------------------------------------------------
 	print("== 2. Fog-of-War AtlasCompassOverlay, Survey & Astronomy Compass Strip")
 	var open_ev := InputEventAction.new()
@@ -137,10 +137,13 @@ func _run() -> void:
 	open_ev.pressed = true
 	var handled_open := orch.dispatch_input_event(open_ev)
 	await _render_frames(2)
+	var one_map := orch.screens_host.is_open() and orch.screens_host.map_screen.is_visible_in_tree() and not orch.is_atlas_open()
+	(orch.screens_host.map_screen.find_child("AtlasButton", true, false) as Button).pressed.emit()
+	await _render_frames(3)
 	_ok(
-		handled_open and orch.is_atlas_open() and orch.atlas_overlay != null and orch.atlas_overlay.visible
+		handled_open and one_map and not orch.screens_host.is_open() and orch.is_atlas_open() and orch.atlas_overlay != null and orch.atlas_overlay.visible
 		and (not pill.visible) and orch.is_all_upright(),
-		"G03 Canonical `open_map` InputMap action opens AtlasCompassOverlay & hides HUD Pill cleanly",
+		"G03 Canonical `open_map` opens the drawn map, its button the AtlasCompassOverlay, which hides the HUD Pill",
 		"open=%s upright=%s" % [str(orch.is_atlas_open()), str(orch.is_all_upright())]
 	)
 
