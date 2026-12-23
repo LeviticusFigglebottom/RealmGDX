@@ -1005,6 +1005,11 @@ func _design_row_task(j: int, rows: Array) -> void:
 # ------------------------------------------------------------------ tiles
 
 ## The waterfall's rock bowl: the ledges, ribs and the wet cliff either side.
+## The shore of the plunge pool, where the shore's skin leaves the ground bare (VoxelOverworld._mill_channel): the falls' ledges are not in it.
+static func _pool_shore(x: float, z: float) -> bool:
+	return absf(x - ValleyLandscapeBuilder.WATERFALL_CENTER.x) < 24.0 and z > ValleyLandscapeBuilder.FALLS_POOL_Z + 2.0 and z < -148.0
+
+
 static func _in_falls(x: float, z: float) -> bool:
 	return absf(x - ValleyLandscapeBuilder.WATERFALL_CENTER.x) < 24.0 and z > -181.0 and z < -160.0
 
@@ -1073,6 +1078,8 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 					unit = 4
 				elif slope > 0.11:
 					unit = 2
+				if road < 1.5 and river > 2.0:
+					unit = 1                                  # its shoulder is drawn on the road's grade: a step of one and a half metres stood out of it as a block
 				if river < 1.0 and _in_falls(x, z):
 					unit = 1                                  # the falls' ledges and ribs keep their exact heights
 			var pad_mat := -1
@@ -1123,6 +1130,8 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 				# shore's skin bends too: two metres of it stood there in blocks.
 				if (river > 2.0 or (river > 0.6 and h > water_level + 1.4 and not _in_falls(x, z))) and not on_pad and square_weight(x, z) <= 0.0:
 					rr[(lj - MARGIN) * nw + (li - MARGIN)] = 1 if road < 1.5 and not padded else bend_flag(mb >> 2)
+				elif _pool_shore(x, z) and h > water_level + 0.1:
+					rr[(lj - MARGIN) * nw + (li - MARGIN)] = 2      # the rock shelf before the falls and the pool's banks: worn by the water, in no steps
 	# Neighbour passes (Jacobi, so the result does not depend on which tile computes a cell).
 	for _pass in MARGIN - 1:
 		var src := hq.duplicate()

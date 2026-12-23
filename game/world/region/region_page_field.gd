@@ -609,6 +609,9 @@ func _page_material(ci: int, cj: int, x: float, z: float, h: float, road: float,
 		var hw2 := hol if hol > 0.0 else 0.0
 		var nw := 1.0 - _sstep(3.0, 14.0, river) if river < 14.0 and h < wl + 4.0 else 0.0
 		var e := (ValleyLandscapeBuilder._vnoise(x * 0.9 + 1.5, z * 0.9 - 4.5, s + 601) - 0.5) * 0.24 + (ValleyLandscapeBuilder._vnoise(x * 0.23 - 6.0, z * 0.23 + 2.0, s + 603) - 0.5) * 0.36 + (_h2(ci >> 1, cj >> 1, s + 607) - 0.5) * 0.12
+		if slope > 0.5:
+			# On a bank the map's noise runs down it in stripes: there its beds answer, level and uneven.
+			e += (ValleyLandscapeBuilder._vnoise(h * 1.3 + x * 0.25, z * 0.25 - 8.0, s + 621) - 0.5) * 0.7 * _sstep(0.5, 1.1, slope)
 		shade = clampi(int((pr + e * 0.25 - 0.2) * 6.6), 0, 3)     # the tones melt into each other as the covers do
 		var bare := _sstep(0.35, 0.95, slope) * 0.95 + rock * 0.55 + sh * (0.12 + rock * 0.3) - hw2 * 0.45 + e
 		var moist := hw2 * 0.55 + nw * 0.6 + (drift - 0.5) * 0.55 - dry * 0.25 - slope * 0.3 + e

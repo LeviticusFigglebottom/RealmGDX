@@ -100,6 +100,7 @@ int RegionKernel::material(int64_t ci, int64_t cj, double x, double z, double hh
 		double hol = clampd(cv / 0.35, -1.0, 1.0), sh = hol < 0.0 ? -hol : 0.0, hw2 = hol > 0.0 ? hol : 0.0;
 		double nw = rv < 14.0 && hh < wl + 4.0 ? 1.0 - sstep(3.0, 14.0, rv) : 0.0;
 		double e = (vnoise(x * 0.9 + 1.5, z * 0.9 - 4.5, s + 601) - 0.5) * 0.24 + (vnoise(x * 0.23 - 6.0, z * 0.23 + 2.0, s + 603) - 0.5) * 0.36 + (h2(ci >> 1, cj >> 1, s + 607) - 0.5) * 0.12;
+		if (sl > 0.5) e += (vnoise(hh * 1.3 + x * 0.25, z * 0.25 - 8.0, s + 621) - 0.5) * 0.7 * sstep(0.5, 1.1, sl);
 		shade = (int)((pr + e * 0.25 - 0.2) * 6.6);
 		shade = shade < 0 ? 0 : (shade > 3 ? 3 : shade);
 		double bare = sstep(0.35, 0.95, sl) * 0.95 + rk * 0.55 + sh * (0.12 + rk * 0.3) - hw2 * 0.45 + e;
