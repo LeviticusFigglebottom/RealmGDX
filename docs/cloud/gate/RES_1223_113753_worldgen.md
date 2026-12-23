@@ -1,4 +1,4 @@
-# Result 1223_113753_worldgen (part, 6 to come, 12:35 UTC, by GT3)
+# Result 1223_113753_worldgen (part, 6 to come, 12:36 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ 5f10b7bcc; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 Run on the branch's newer 5f10b7bc (1223_115723) instead of 77091d61, of which nothing had begun; test_home_land_climate stands in RES_1223_115723_worldgen.md.
@@ -8,12 +8,15 @@ Run on the branch's newer 5f10b7bc (1223_115723) instead of 77091d61, of which n
 
 **test_home_land: six rows red, and not by this branch.** An old journey does not keep the ground and the 35 houses it was played on. They are the same six rows, 1678 of 1792 places among them, that stand in RES_1223_113127_lead-batch3a.md; they came with 9037f89c (natural slopes), which this branch contains. New journeys and the barrow's rows are green. No second run of 20 minutes for it.
 
-4 pass, 3 not; SCRIPT ERROR 0; leaks at exit: test_two_journeys
+**test_region_far 27 of 28:** on page (-1, 1) one far cell lies level with the field cell it should lie under (-0.00 m, at (-420, 572); 1.42 m under on average). It is green on 31a91c20. A run on 83245ec2, which contains this branch, follows.
+
+4 pass, 4 not; SCRIPT ERROR 0; leaks at exit: test_home_land, test_two_journeys
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_biome_looks | **red** | 104 | 1.9 | 1 |
 | test_config_live_world | PASS | 31 | 2.0 | 2 |
+| test_home_land | **red** | 1410 | 3.8 | 2 |
 | test_preset_rules_reach | PASS | 65 | 2.0 | 2 |
 | test_region_far | **red** | 367 | 4.3 | 2 |
 | test_save_behind_play | PASS | 44 | 2.1 | 2 |
@@ -24,6 +27,17 @@ test_biome_looks:
 ```
 FAIL border fen/deepwood: near monotone (worst step back 84 %)
 FAIL: 30 passed, 1 failed
+```
+
+test_home_land:
+```
+FAIL the old save: its own ground but for the places repaired since: 10 of 10 named squares changed, others changed: [(-256, -256), (-240, -256), (-96, -256), (-80, -256), (-256, -240), (-240, -240), (-96, -240), (-80, -240), (-96, -224), (-80, -224), (16, -224), (-96, -208), (-80, -208), (-16, -208), (0, -208), (16, -208), (-256, -192), (-240, -192), (-112, -192), (-96, -192), (-80, -192), (-32, 
+FAIL the old save: its own 35 houses
+FAIL saved again and loaded: its own ground but for the places repaired since: 10 of 10 named squares changed, others changed: [(-256, -256), (-240, -256), (-96, -256), (-80, -256), (-256, -240), (-240, -240), (-96, -240), (-80, -240), (-96, -224), (-80, -224), (16, -224), (-96, -208), (-80, -208), (-16, -208), (0, -208), (16, -208), (-256, -192), (-240, -192), (-112, -192), (-96, -192), (-80, -19
+FAIL saved again and loaded: its own 35 houses
+FAIL a journey looks only at what moved after it
+FAIL who stands on the ground of today is left there (1678 of 1792 places)
+SUMMARY 6 FAILED
 ```
 
 test_region_far:
