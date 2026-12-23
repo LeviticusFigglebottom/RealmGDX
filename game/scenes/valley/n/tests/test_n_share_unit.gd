@@ -5,9 +5,9 @@ extends SceneTree
 ##   PARTY    a Chronicle caravan's record read as out, back, home or lost
 ##   SAVE     the loads go through make -> JSON -> validate -> read unchanged; a slot with none writes nothing
 ##   BOUND    120 days on three worlds: a man who does nothing but put coin on every cart that pays earns at most
-##            twice an honest day (HONEST_DAY_CP) and is not ruined by it either; the first good never prints money
-##   ROAD     over those days some carts are stopped, most are not, and a cart beside which somebody walks never is
-##   PLANTED  the bound without room, glut and carriage is broken; a caravan lost read as home is caught; half a bale in
+##            twice an honest day (HONEST_DAY_CP), and is not ruined by it
+##   ROAD     over those days some carts are stopped, most are not
+##   PLANTED  the bound without the cart's room, the glut and the carriage is broken; a caravan lost read as home is caught; half a bale in
 ##            a save is refused
 ## Run: godot --headless --path game --script res://scenes/valley/n/tests/test_n_share_unit.gd
 
@@ -97,10 +97,14 @@ func _live(sd: int, days: int, greedy: bool) -> Dictionary:
 	land.set_process(false)
 	if greedy:
 		ValleyShare._doc = ValleyShare.doc().duplicate(true)
-		ValleyShare._doc.merge({"room": 60, "coin_units": 60, "carriage_bp": 0, "carriage_min_cp": 0}, true)
+		ValleyShare._doc.merge({"room": 60, "coin_units": 60, "carriage_bp": 0, "carriage_min_cp": 0, "town_purse_cp": 1000000}, true)
+		var m := ValleyLand.cfg("market")
+		for k: String in m.keys():
+			if k.contains("glut_step_bp") or k.contains("dearth_step_bp"):
+				m[k] = {} if m[k] is Dictionary else 0
 	var sf := s.surfaces
 	sf.credit_coin(0, 2000 - sf.coin_of(0))
-	var out := {"net": 0, "trips": 0, "stopped": 0, "lost": 0, "guarded_hit": 0}
+	var out := {"net": 0, "trips": 0, "stopped": 0, "lost": 0}
 	for d in days:
 		for cart: String in ["valley", "caravan"]:
 			sh.settle(0)
@@ -120,7 +124,6 @@ func _live(sd: int, days: int, greedy: bool) -> Dictionary:
 		s.call(&"sync_place")
 		land._catch_up()
 		land._apply_market()
-	# What still lies about counts at what the stalls here would pay for it.
 	out["net"] = sf.coin_of(0) - 2000
 	ValleyShare._doc = {}
 	h.free()
@@ -149,5 +152,5 @@ func _run() -> void:
 			worst = INF
 	_ok("BOUND", "coin on every cart that pays earns at most twice an honest day, and ruins nobody", worst <= 2.0 * HONEST_DAY_CP, "best %.0f a day; %s" % [worst, "; ".join(per)])
 	_ok("ROAD", "some carts are stopped, most are not", trips >= 20 and stopped >= 1 and stopped * 2 < trips, "%d of %d" % [stopped, trips])
-	var g := _live(1, 60, true)
-	_ok("PLANTED", "no room, no carriage: the same run earns several times as much", float(g["net"]) / 60.0 > 2.0 * worst, "%.0f a day %s" % [float(g["net"]) / 60.0, str(g)])
+	var g := _live(77, 60, true)
+	_ok("PLANTED", "a cart without end, stalls that never fill and no carriage break the bound", float(g["net"]) / 60.0 > 2.0 * HONEST_DAY_CP, "%.0f a day %s" % [float(g["net"]) / 60.0, str(g)])

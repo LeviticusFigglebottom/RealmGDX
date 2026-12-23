@@ -68,7 +68,7 @@
     "held_men": "Men stopped the cart on the highroad.",
     "held_road": "It was held up on the road by {why}.",
     "story_guarded": "Nobody touched it, thanks to you.",
-    "story_sold": "Your {what} went for {sum} in {to}. {carriage} of it is the carriage.",
+    "story_sold": "Your {what} went for {sum} in {to}, less {carriage} for the carriage.",
     "story_unsold": "The purses of {to} would not stretch to the rest: {what} came home again.",
     "story_shut": "The gates of {to} were shut, and nobody was buying. It all came home again.",
     "story_taken": "Men took {what} from it on the highroad, with nobody beside it to say no.",

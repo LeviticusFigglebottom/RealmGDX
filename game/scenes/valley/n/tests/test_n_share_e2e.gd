@@ -252,7 +252,7 @@ func _run() -> void:
 	var told := sh.last_told
 	await _frames(60)
 	var journal: Array = sf.player_state(sl)["journal"]
-	_ok("SH08", "Tessa Merrow says how it went, once, and the journal has it", told.contains(town) == ValleyShare.word("tell_guarded").contains("{to}") and told.begins_with("Caravaner Tessa") or told.contains("Tessa"), told)
+	_ok("SH08", "Tessa Merrow says how it went, once, and the journal has it", told.begins_with("Tessa Merrow: ") and told.ends_with(ValleyShare.word("tell_guarded")), told)
 	_ok("SH08", "it stands in the journal", journal.any(func(e: Dictionary) -> bool: return String(e["body"]) == told) and (sh.rec_of(sl)["tell"] as Dictionary).is_empty())
 
 	# The same men, and nobody beside it.
@@ -286,7 +286,7 @@ func _run() -> void:
 	LJ.stand(v, land.place_pos("buyer") + Vector3(2.0, 0.0, 0.0))
 	await _frames(40)
 	_ok("SH10", "he runs and they have their third; nobody is left on the road", were == "out" and sh.ride.is_empty() and int((_load()["taken"] as Dictionary).get("stone", 0)) == 4 and String(_load()["stage"]) != "loading"
-		and not tr.held.has(tid) and v.combat_encounters._targets_by_id.keys().filter(func(k: Variant) -> bool: return String(k).begins_with("road_toll")).is_empty(), str(_load()))
+		and sh._traffic().held.is_empty() and v.combat_encounters._targets_by_id.keys().filter(func(k: Variant) -> bool: return String(k).begins_with("road_toll")).is_empty(), str(_load()))
 
 	# The Chronicle's caravan.
 	await _caravan(sl)
