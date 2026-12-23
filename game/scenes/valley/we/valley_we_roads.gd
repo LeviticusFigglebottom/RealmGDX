@@ -78,12 +78,12 @@ func tick() -> void:
 		for hv: Variant in (mounts.bodies.get(slot, {}) as Dictionary).values():
 			var hb := hv as HorseBody
 			if hb != null and is_instance_valid(hb):
-				hb.ground_pace = 1.0 if under else WeatherActs.pace(s, WeatherActs.HORSE, _paved(hb.global_position))
+				hb.ground_pace = 1.0 if under else WeatherActs.pace(s, WeatherActs.MOUNT, _paved(hb.global_position))
 	var ai := host.get(&"ai_director") as AiDirector
 	if ai != null and is_instance_valid(ai):
 		if ai.traffic != null and is_instance_valid(ai.traffic):
 			ai.traffic.pace_foot = WeatherActs.pace(s, WeatherActs.FOOT)
-			ai.traffic.pace_cart = WeatherActs.pace(s, WeatherActs.CART)
+			ai.traffic.pace_cart = WeatherActs.pace(s, WeatherActs.HAUL)
 		if ai.roadside_travellers != null and is_instance_valid(ai.roadside_travellers):
 			ai.roadside_travellers.pace = WeatherActs.pace(s, WeatherActs.FOOT)
 
@@ -138,7 +138,7 @@ func _roofed(a: RigActor) -> bool:
 func _say(s: ValleySession, slot: int, a: RigActor, firm: bool) -> void:
 	if firm or Vector2(a.velocity.x, a.velocity.z).length() < 0.6 and a.carrier == null:
 		return
-	var who := WeatherActs.HORSE if a.carrier != null else WeatherActs.FOOT
+	var who := WeatherActs.MOUNT if a.carrier != null else WeatherActs.FOOT
 	var why := WeatherActs.pace_why(s, who)
 	if why == &"":
 		return
@@ -153,20 +153,20 @@ func _say(s: ValleySession, slot: int, a: RigActor, firm: bool) -> void:
 
 # ------------------------------------------------------------------ the Chronicle hears of it
 
-## What lies on the roads here as the Chronicle takes it: {known, pass, why, cart_loss, host_loss}. A caravan keeps partly to
+## What lies on the roads here as the Chronicle takes it: {known, pass, why, haul_loss, host_loss}. A caravan keeps partly to
 ## made roads and has the day to do its way in: it loses WeatherActs' `caravan.share` of what a cart loses.
 static func road_weather(from: Variant) -> Dictionary:
 	var ws := WeatherActs.sim_of(from)
 	if ws == null or WeatherActs.strength(ws) <= 0.0:
-		return {"known": false, "pass": 0, "why": "weather", "cart_loss": 0.0, "host_loss": 0.0}
+		return {"known": false, "pass": 0, "why": "weather", "haul_loss": 0.0, "host_loss": 0.0}
 	var c: Dictionary = WeatherActs.rules().get("caravan", {})
-	var cart := (1.0 - WeatherActs.pace(ws, WeatherActs.CART)) * float(c.get("share", 0.5))
-	var why := String(WeatherActs.pace_why(ws, WeatherActs.CART))
+	var cart := (1.0 - WeatherActs.pace(ws, WeatherActs.HAUL)) * float(c.get("share", 0.5))
+	var why := String(WeatherActs.pace_why(ws, WeatherActs.HAUL))
 	if WeatherActs.state(ws) in ["storm", "blizzard"]:
 		cart += float(c.get("storm", 0.15)) * WeatherActs.strength(ws)
 		why = "storm"
 	return {"known": true, "pass": ["open", "hard", "shut"].find(String(WeatherActs.pass_state(ws))),
-		"why": why if why != "" else "weather", "cart_loss": snappedf(clampf(cart, 0.0, 0.9), 0.05),
+		"why": why if why != "" else "weather", "haul_loss": snappedf(clampf(cart, 0.0, 0.9), 0.05),
 		"host_loss": snappedf(1.0 - WeatherActs.pace(ws, WeatherActs.HOST), 0.05)}
 
 
@@ -184,13 +184,13 @@ func tell_chronicle(s: ValleySession) -> void:
 		if _same(was, now):
 			told = now
 			return
-	if bool(ch.call(&"set_road_weather", now["known"], now["pass"], now["why"], now["cart_loss"], now["host_loss"])):
+	if bool(ch.call(&"set_road_weather", now["known"], now["pass"], now["why"], now["haul_loss"], now["host_loss"])):
 		told = now
 
 
 static func _same(a: Dictionary, b: Dictionary) -> bool:
 	return bool(a.get("known", false)) == bool(b["known"]) and int(a.get("pass", 0)) == int(b["pass"]) and String(a.get("why", "")) == String(b["why"]) \
-		and is_equal_approx(float(a.get("cart_loss", 0.0)), float(b["cart_loss"])) and is_equal_approx(float(a.get("host_loss", 0.0)), float(b["host_loss"]))
+		and is_equal_approx(float(a.get("haul_loss", 0.0)), float(b["haul_loss"])) and is_equal_approx(float(a.get("host_loss", 0.0)), float(b["host_loss"]))
 
 
 # ------------------------------------------------------------------ a trip in this weather

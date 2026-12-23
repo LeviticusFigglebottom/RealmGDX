@@ -211,7 +211,7 @@ template <class A> void dirv(A& a, World& w) { vec_size(a, w.directives); for (a
 // RWTH v1 (cloud WE, staged optional chunk): the weather on the roads as the host last told it; one row.
 template <class A> void rwth(A& a, World& w) {
     RoadWeather& r = w.road_weather;
-    a.v(r.known); a.v(r.pass); a.v(r.why); a.v(r.cart_loss); a.v(r.host_loss); a.v(r.since);
+    a.v(r.known); a.v(r.pass); a.v(r.why); a.v(r.haul_loss); a.v(r.host_loss); a.v(r.since);
 }
 template <class A> void schd(A& a, World& w) {
     a.v(w.tick); a.v(w.next_tick);

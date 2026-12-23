@@ -119,6 +119,7 @@ func _weather_for(state: String, hours: int) -> void:
 func _open_waystone() -> void:
 	var rt := ValleyRoadTravel.find(v)
 	rt.close_card()
+	_shut_card()
 	await _frames(4)
 	var rec: Dictionary = ValleyWaystoneStones.find(v).placed["waystone_wayfarer"]
 	await LJ.walk_to(self, v, rec["use"], 0.0)
@@ -174,7 +175,7 @@ func _story() -> void:
 	_gate("WR4", horse.ground_pace < share and tr != null and tr.pace_cart < tr.pace_foot and tr.pace_foot < 1.0, "a horse labours more than a man, a cart most of all",
 		"horse %.2f, foot %.2f, cart %.2f" % [horse.ground_pace, share, tr.pace_cart if tr != null else -1.0])
 	var rw: Dictionary = s.chronicle.call(&"get_road_weather")
-	_gate("WR5", bool(rw["known"]) and String(rw["why"]) == "mud" and float(rw["cart_loss"]) > 0.05, "the Chronicle knows the mud", str(rw))
+	_gate("WR5", bool(rw["known"]) and String(rw["why"]) == "mud" and float(rw["haul_loss"]) > 0.05, "the Chronicle knows the mud", str(rw))
 	await _open_waystone()
 	var ds := rt.destinations(0)
 	var plan: Dictionary = ds[0]["plan"]
@@ -218,6 +219,7 @@ func _story() -> void:
 	var told: Dictionary = s.chronicle.call(&"get_road_weather")
 	var g0 := [s.weather_sim.ground_pass_bps, s.weather_sim.ground_snow_bps]
 	rt.close_card()
+	_shut_card()
 	await _frames(4)
 	await LJ.press(self, v, &"quick_save")
 	await _frames(60)
@@ -244,6 +246,7 @@ func _story() -> void:
 	var pressed := LJ.press_card(v, "trip_%d_guide" % idx)
 	for _i in 900:
 		await process_frame
+		rt = ValleyRoadTravel.of(v)
 		if not rt.last_trip.is_empty():
 			break
 	var trip := rt.last_trip
@@ -256,6 +259,13 @@ func _story() -> void:
 	var eco := ValleyEconomyBinding.of(v)
 	var news: ValleyEconomyNews = eco.news
 	_gate("WR10", news.hazard_words(ValleyEconomyNews.HAZARD_PASS_SHUT, 0) == "snow on the pass" and news.hazard_words(ValleyEconomyNews.HAZARD_MUD, 0).contains("mud"), "the news has the words")
+
+
+## The waystone's own card, put away as its Leave does.
+func _shut_card() -> void:
+	var card: Control = v.hud_orchestrator.interaction_card if v.hud_orchestrator != null else null
+	if card != null and bool(card.call(&"is_open")):
+		card.call(&"dismiss")
 
 
 func _hint(rt: ValleyRoadTravel, id: String) -> String:

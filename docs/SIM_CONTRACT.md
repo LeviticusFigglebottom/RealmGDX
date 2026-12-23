@@ -2070,7 +2070,7 @@ The host plays the weather the player sees (`WeatherClimateSim`); until told, th
 caravans (§20.11). `OP_ROAD_WEATHER` (appended `Op`; host/system input only, slot 255, a player's own command is ignored)
 tells it: `a0` = 1 known / 0 forgotten, `a1` = pass (`RoadPass`: open 0, hard 1, shut 2) | why (`CaravanHazard`) << 8 |
 cart loss << 16 | host loss << 32 (basis points of a day's way, 0..10000). Godot: `Chronicle.set_road_weather(known, pass,
-why, cart_loss, host_loss)`, `get_road_weather()`, `road_over_mountain(from, to)`.
+why, haul_loss, host_loss)`, `get_road_weather()`, `road_over_mountain(from, to)`.
 
 - **Where it holds** (`World::road_weather_at`): known, and the place lies in an active slot's focus province or one next to
   it. Everywhere else, and in a world nobody told, §20.11 stands as it was.

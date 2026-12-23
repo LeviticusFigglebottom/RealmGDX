@@ -11,8 +11,8 @@ const DATA_REL := "world/weather_acts.json"
 const PERSON := &"person"
 const BEAST := &"beast"
 const FOOT := &"foot"
-const HORSE := &"horse"
-const CART := &"cart"
+const MOUNT := &"mount"
+const HAUL := &"haul"
 const HOST := &"host"
 
 static var _rules := {}
@@ -160,7 +160,7 @@ static func snow01(from: Variant) -> float:
 	return clampf(float(ws.ground_snow_bps) / 10000.0, 0.0, 1.0) if ws != null else 0.0
 
 
-## The share of his pace a traveller keeps on a way (`paved` or not): FOOT, HORSE, CART, HOST.
+## The share of his pace a traveller keeps on a way (`paved` or not): FOOT, MOUNT (a ridden beast), HAUL (goods on wheels), HOST.
 static func pace(from: Variant, who: StringName = FOOT, paved := false) -> float:
 	var k := strength(from)
 	if k <= 0.0:
@@ -194,7 +194,7 @@ static func pass_state(from: Variant) -> StringName:
 	return &"hard" if s >= float(p.get("hard", 0.35)) else &"open"
 
 
-## Whether the ice on still water bears `who`: "man", "horse" or "cart".
+## Whether the ice on still water bears `who`: "man", "mount" or "haul".
 static func ice_bears(from: Variant, who: StringName = &"man") -> bool:
 	var ws := sim_of(from)
 	if ws == null or strength(ws) <= 0.0:

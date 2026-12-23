@@ -243,7 +243,7 @@ int main() {
         std::vector<u8> snap = a.save_bytes();
         Chronicle re(nullptr, 64), old(nullptr, 64); std::string err;
         check(re.load_bytes(snap, kSchema, err) && re.state_hash(nullptr) == a.state_hash(nullptr) && re.world().road_weather.pass == RP_SHUT &&
-              re.world().road_weather.cart_loss == 3000, "save.kept", err);
+              re.world().road_weather.haul_loss == 3000, "save.kept", err);
         a.run_until(T0 + 60 * TICKS_PER_DAY, nullptr); re.run_until(T0 + 60 * TICKS_PER_DAY, nullptr);
         check(a.state_hash(nullptr) == re.state_hash(nullptr), "save.goes_on_alike");
         check(old.load_bytes(base, kSchema, err) && !old.world().road_weather.known, "save.an_old_save_knows_none", err);

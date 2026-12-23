@@ -437,7 +437,7 @@ struct Params {
 struct RoadWeather {
     u8 known = 0;                        // 0: nobody has told it: caravans take the season's dice, hosts march as ever
     u8 pass = RP_OPEN, why = CH_WEATHER; // RoadPass; the CaravanHazard a hold-up is put down to
-    u16 cart_loss = 0, host_loss = 0;    // basis points of a day's way lost on it
+    u16 haul_loss = 0, host_loss = 0;    // basis points of a day's way lost on it
     Tick since = 0;
 };
 

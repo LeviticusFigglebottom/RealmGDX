@@ -902,7 +902,7 @@ bool Chronicle::debug_set_host_troops(int64_t army_id, int64_t troops) {
 }
 
 // Cloud WE (SIM_CONTRACT §20.13): the weather on the roads round the players, through the journal (host/system slot).
-bool Chronicle::set_road_weather(bool known, int64_t pass, const String &why, double cart_loss, double host_loss) {
+bool Chronicle::set_road_weather(bool known, int64_t pass, const String &why, double haul_loss, double host_loss) {
     if (!ok()) return false;
     chr::i64 hz = -1;
     for (chr::u8 h : {chr::CH_WEATHER, chr::CH_MUD, chr::CH_SNOW, chr::CH_STORM})
@@ -912,7 +912,7 @@ bool Chronicle::set_road_weather(bool known, int64_t pass, const String &why, do
     chr::JournalEntry e;
     e.arrival = next_arrival(); e.kind = chr::JK_COMMAND;
     e.payload[0] = chr::OP_ROAD_WEATHER; e.payload[2] = known ? 1 : 0;
-    if (known) e.payload[3] = pass | hz << 8 | bp(cart_loss) << 16 | bp(host_loss) << 32;
+    if (known) e.payload[3] = pass | hz << 8 | bp(haul_loss) << 16 | bp(host_loss) << 32;
     ch_->submit(e);
     return true;
 }
@@ -922,7 +922,7 @@ Dictionary Chronicle::get_road_weather() const {
     if (!ok()) return d;
     const chr::RoadWeather& r = ch_->world().road_weather;
     d["known"] = r.known != 0; d["pass"] = (int64_t)r.pass; d["why"] = String(chr::caravan_hazard_token(r.why));
-    d["cart_loss"] = r.cart_loss / 10000.0; d["host_loss"] = r.host_loss / 10000.0; d["since"] = (int64_t)r.since;
+    d["haul_loss"] = r.haul_loss / 10000.0; d["host_loss"] = r.host_loss / 10000.0; d["since"] = (int64_t)r.since;
     return d;
 }
 
@@ -1608,7 +1608,7 @@ void Chronicle::_bind_methods() {
     ClassDB::bind_method(D_METHOD("cell_at", "x_vox", "z_vox"), &Chronicle::cell_at);
     ClassDB::bind_method(D_METHOD("nudge", "target", "trait", "delta"), &Chronicle::nudge);
     ClassDB::bind_method(D_METHOD("debug_ignite", "settlement_id", "intensity", "delay_hours"), &Chronicle::debug_ignite);
-    ClassDB::bind_method(D_METHOD("set_road_weather", "known", "pass", "why", "cart_loss", "host_loss"), &Chronicle::set_road_weather);
+    ClassDB::bind_method(D_METHOD("set_road_weather", "known", "pass", "why", "haul_loss", "host_loss"), &Chronicle::set_road_weather);
     ClassDB::bind_method(D_METHOD("get_road_weather"), &Chronicle::get_road_weather);
     ClassDB::bind_method(D_METHOD("road_over_mountain", "from_id", "to_id"), &Chronicle::road_over_mountain);
     ClassDB::bind_method(D_METHOD("debug_set_host_troops", "army_id", "troops"), &Chronicle::debug_set_host_troops);

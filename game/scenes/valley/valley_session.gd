@@ -1310,7 +1310,7 @@ func plan_settlement_travel(player_slot: int, to_settlement_id: int, gait: Strin
 	var speed_kph := (4.8 if not mounted else 9.6) * gait_mult
 	var dry_hours := maxf(1.0, snappedf(dist_km / speed_kph, 0.5))
 	var pr: Dictionary = WeatherActs.rules().get("pass", {})
-	var rider := WeatherActs.HORSE if mounted else WeatherActs.FOOT
+	var rider := WeatherActs.MOUNT if mounted else WeatherActs.FOOT
 	var ground := 1.0 if by == "ferry" else WeatherActs.pace(self, rider)
 	if way["state"] == &"hard":
 		ground *= float(pr.get("hard_pace", 0.75))

@@ -20,8 +20,8 @@
   "damp": {"rain": 0.55, "storm": 0.85, "snow": 0.3, "blizzard": 0.55, "fog": 0.05},
   "carry": {"from_ms": 4.0, "full_ms": 14.0, "reach_m": 14.0},
   "pace": {
-    "mud": {"foot": 0.12, "horse": 0.22, "cart": 0.45, "host": 0.35},
-    "snow": {"foot": 0.25, "horse": 0.2, "cart": 0.5, "host": 0.45},
+    "mud": {"foot": 0.12, "mount": 0.22, "haul": 0.45, "host": 0.35},
+    "snow": {"foot": 0.25, "mount": 0.2, "haul": 0.5, "host": 0.45},
     "paved_share": 0.2,
     "floor": 0.4
   },
@@ -29,7 +29,7 @@
   "pass": {"hard": 0.35, "shut": 0.65, "hard_pace": 0.75, "hard_danger": 0.06, "round_most": 3.0,
     "guide_pace": 0.5, "guide_danger": 0.1, "guide_cp": 40, "guide_cp_per_km": 2, "guide_lost": 0.15, "guide_lost_hours": 6},
   "caravan": {"share": 0.5, "storm": 0.15},
-  "ice": {"man": 0.3, "horse": 0.6, "cart": 0.85, "shows": 0.12, "groans": 0.45, "warn_s": 2.5, "hole_min": 180},
+  "ice": {"man": 0.3, "mount": 0.6, "haul": 0.85, "shows": 0.12, "groans": 0.45, "warn_s": 2.5, "hole_min": 180},
   "season": {
     "spring": {"grain": 1.12, "meat_fish": 1.05, "apple": 2.5, "salted_provisions": 1.15},
     "summer": {"timber": 0.92, "meat_fish": 0.95, "warm_clothes": 0.9, "apple": 1.5},

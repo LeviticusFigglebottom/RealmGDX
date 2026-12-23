@@ -60,16 +60,16 @@ func _run() -> void:
 	ws.ground_snow_bps = 0
 	ws.ground_ice_bps = 0
 	var dry := ValleyWeRoads.road_weather(ws)
-	_ok("C", bool(dry["known"]) and dry["why"] == "weather" and dry["cart_loss"] == 0.0 and dry["pass"] == 0, "a dry road holds nobody (%s)" % str(dry))
+	_ok("C", bool(dry["known"]) and dry["why"] == "weather" and dry["haul_loss"] == 0.0 and dry["pass"] == 0, "a dry road holds nobody (%s)" % str(dry))
 	ws.ground_soak_bps = 10000
 	var mud := ValleyWeRoads.road_weather(ws)
 	ws.ground_soak_bps = 0
 	ws.ground_snow_bps = 10000
 	ws.ground_pass_bps = 9000
 	var snow := ValleyWeRoads.road_weather(ws)
-	_ok("C", mud["why"] == "mud" and float(mud["cart_loss"]) > 0.15 and snow["why"] == "snow" and snow["pass"] == 2 and float(snow["host_loss"]) > 0.3, "mud and snow by name (%s, %s)" % [mud, snow])
+	_ok("C", mud["why"] == "mud" and float(mud["haul_loss"]) > 0.15 and snow["why"] == "snow" and snow["pass"] == 2 and float(snow["host_loss"]) > 0.3, "mud and snow by name (%s, %s)" % [mud, snow])
 	ws.set_weather_override("blizzard")
-	_ok("C", ValleyWeRoads.road_weather(ws)["why"] == "storm" and float(ValleyWeRoads.road_weather(ws)["cart_loss"]) > float(snow["cart_loss"]), "a storm on top of it")
+	_ok("C", ValleyWeRoads.road_weather(ws)["why"] == "storm" and float(ValleyWeRoads.road_weather(ws)["haul_loss"]) > float(snow["haul_loss"]), "a storm on top of it")
 	ws.knob_consequences = 0.0
 	_ok("C", not bool(ValleyWeRoads.road_weather(ws)["known"]), "the knob at 0: nothing is told, the season's own dice again")
 	ws.knob_consequences = 1.0
@@ -107,7 +107,7 @@ func _run() -> void:
 		seen.append(ValleyWeIce.state(ws))
 	_ok("I", seen == (["", "thin", "sound", "sound"] as Array[String]), "none, thin, sound (%s)" % str(seen))
 	ws.ground_ice_bps = 3200
-	_ok("I", WeatherActs.ice_bears(ws, &"man") and not WeatherActs.ice_bears(ws, &"horse") and not WeatherActs.ice_bears(ws, &"cart"), "it bears a man, not a horse, not a cart")
+	_ok("I", WeatherActs.ice_bears(ws, &"man") and not WeatherActs.ice_bears(ws, &"mount") and not WeatherActs.ice_bears(ws, &"haul"), "it bears a man, not a horse, not a cart")
 
 	var lost := 0
 	for t in 1000:

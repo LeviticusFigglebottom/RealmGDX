@@ -767,9 +767,9 @@ void caravan_hazards(World& w, Tick t) {
                     // It stands on the near side: at the leg's start when it has got past the first height on paper.
                     if (!w.over_mountain(x, z, gs.x, gs.z)) { foot_x = p.x; foot_z = p.z; }
                 }
-            } else if (rw.cart_loss) {
+            } else if (rw.haul_loss) {
                 RngCursor r(w.R, pid, Stream::TRV_Weather, (u64)t);
-                const fx pw = fx_mul(FXR((i64)rw.cart_loss * (high ? 2 : 1), 10000), P.car_weather);
+                const fx pw = fx_mul(FXR((i64)rw.haul_loss * (high ? 2 : 1), 10000), P.car_weather);
                 if (r.chance(pw)) days[rw.why] = 1 + (rw.why == CH_STORM ? r.below(2) : 0);
             }
         } else if (P.car_weather > 0) {
