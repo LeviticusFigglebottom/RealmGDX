@@ -3370,11 +3370,6 @@
    "collections": []
   },
   {
-   "id": "surfacing.villages",
-   "match": "surfacing/villages.json",
-   "collections": []
-  },
-  {
    "id": "surfacing.realm_collectors",
    "match": "surfacing/realm_collectors.json",
    "collections": []
@@ -3426,6 +3421,21 @@
      "required": []
     }
    ]
+  },
+  {
+   "id": "surfacing.road_quiet",
+   "match": "surfacing/road_quiet.json",
+   "collections": []
+  },
+  {
+   "id": "surfacing.nature_acts",
+   "match": "surfacing/nature_acts.json",
+   "collections": []
+  },
+  {
+   "id": "surfacing.villages",
+   "match": "surfacing/villages.json",
+   "collections": []
   },
   {
    "id": "surfacing.wild_nests",
@@ -3841,11 +3851,6 @@
   {
    "id": "themes.realm.war_words",
    "match": "themes/*/realm/war_words.json",
-   "collections": []
-  },
-  {
-   "id": "surfacing.nature_acts",
-   "match": "surfacing/nature_acts.json",
    "collections": []
   },
   {

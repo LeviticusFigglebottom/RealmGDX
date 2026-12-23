@@ -233,7 +233,9 @@ func _beside(t: CountryTerrain, poi: String, at: Vector2, dir: Vector2, key: int
 
 
 ## Off-road ground near `at` (a ring of tries): INF when none.
-func _near(t: CountryTerrain, at: Vector2, r0: float, r1: float, key: int, world_seed: int) -> Vector3:
+func _near(t: CountryTerrain, at: Vector2, r0: float, r1: float, key: int, world_seed: int, level_m := 0.0) -> Vector3:
+	var best := Vector3.INF                              # with level_m: the most level of them over so many metres
+	var best_s := INF
 	var a0 := RealmRng.draw_f01(world_seed, ENTITY, STREAM_PLACE, key, 9) * TAU
 	for k in 16:
 		var a := a0 + float(k) * TAU * 0.381966
@@ -243,8 +245,55 @@ func _near(t: CountryTerrain, at: Vector2, r0: float, r1: float, key: int, world
 		if t.road_edge(q.x, q.y) < float((_r("off_road_m", [8.0, 18.0]) as Array)[0]):
 			continue
 		if ground_ok(t, q.x, q.y) == "":
-			return Vector3(q.x, t.height(q.x, q.y), q.y)
-	return Vector3.INF
+			if level_m <= 0.0:
+				return Vector3(q.x, t.height(q.x, q.y), q.y)
+			var s := unevenness(t, q, level_m, best_s)
+			if s < best_s - 0.01:
+				best_s = s
+				best = Vector3(q.x, t.height(q.x, q.y), q.y)
+	return best
+
+
+## The metres between the highest and the lowest of the ground round `q`, water and roads counted as cliffs.
+## `good`: no need to look closer once it is worse than that.
+static func unevenness(t: CountryTerrain, q: Vector2, rad: float, good := INF) -> float:
+	var lo := INF
+	var hi := -INF
+	var off := 0.0
+	for k in 13:
+		var d := 0.0 if k == 0 else (rad if k % 2 == 0 else rad * 0.55)
+		var p := q + Vector2(cos(TAU * float(k) / 12.0), sin(TAU * float(k) / 12.0)) * d
+		var h := t.height(p.x, p.y)
+		lo = minf(lo, h)
+		hi = maxf(hi, h)
+		if t.road_edge(p.x, p.y) < 1.0 or t.river_edge(p.x, p.y) < 1.0:
+			off += 3.0
+		if hi - lo + off >= good:
+			return hi - lo + off
+	for k in 4:                                          # pads last: the dearest question
+		if not t.building_clear(q.x + cos(TAU * float(k) / 4.0) * rad, q.y + sin(TAU * float(k) / 4.0) * rad):
+			off += 3.0
+	return hi - lo + off
+
+
+## The way from `p` to the nearest road, as a yaw: a scenic place turns its open side to whoever comes from there.
+static func road_yaw(roads: Array, p: Vector2) -> float:
+	var to := road_point(roads, p) - p
+	return atan2(to.x, to.y)
+
+
+## The point of a road nearest to `p` (a step south of it where there are none).
+static func road_point(roads: Array, p: Vector2) -> Vector2:
+	var best := INF
+	var to := p + Vector2(0.0, 1.0)
+	for rd: Dictionary in roads:
+		var pts: PackedVector2Array = rd["points"]
+		for i in range(1, pts.size()):
+			var q := Geometry2D.get_closest_point_to_segment(p, pts[i - 1], pts[i])
+			if q.distance_to(p) < best:
+				best = q.distance_to(p)
+				to = q
+	return to
 
 
 ## The metres to the next place on a road: one of road_gaps_m by weight.
@@ -372,53 +421,69 @@ func add_scenic(world_seed: int, t: CountryTerrain, out: Array, nests: Array, de
 	for bm_v: Variant in names:
 		var bm := String(bm_v)
 		var at: Array = lands[bm_v]
-		# A detour, not a secret: the spots about detour_m off a road first, each shifted a little by the seed.
-		var want := float(_r("scenic_detour_m", 140.0))
-		var ranked: Array = []
-		for i in at.size():
-			var far := WildCountryNests.road_dist(roads_v, at[i] as Vector2)
-			ranked.append([absf(far - want) + 120.0 * RealmRng.draw_f01(world_seed, RealmRng.hash_string(bm) & 0x7FFFFFFF, STREAM_PLACE, i, 3), i])
-		ranked.sort_custom(func(x: Array, y: Array) -> bool: return float(x[0]) < float(y[0]) or (float(x[0]) == float(y[0]) and int(x[1]) < int(y[1])))
+		var fars: Array[float] = []
+		for q: Vector2 in at:
+			fars.append(WildCountryNests.road_dist(roads_v, q))
 		for poi: String in scenic_of(bm):
+			# A detour, not a secret: the spots about detour_m off a road first (one with a form: as far off as it is made out from the
+			# road, through the gap the woods leave), each shifted a little by the seed.
+			var want := float(_r("scenic_detour_m", 140.0))
+			if ScenicStand.seen_m(poi) > 0.0:
+				want = clampf(ScenicStand.seen_m(poi) * 0.75, 45.0, want)
+			var ranked: Array = []
+			for i in at.size():
+				ranked.append([absf(fars[i] - want) + 120.0 * RealmRng.draw_f01(world_seed, RealmRng.hash_string(bm) & 0x7FFFFFFF, STREAM_PLACE, i, 3), i])
+			ranked.sort_custom(func(x: Array, y: Array) -> bool: return float(x[0]) < float(y[0]) or (float(x[0]) == float(y[0]) and int(x[1]) < int(y[1])))
 			if out.any(func(o: Dictionary) -> bool: return String(o["poi"]) == poi):
 				continue
-			var level := bool((wp.places.get(poi, {}) as Dictionary).get("level", false))
-			for kk in at.size() * (2 if level else 1):       # water wants level ground: once round for that, then as it comes
-				var k := posmod(kk, at.size())
+			var steep := {}                                  # the best of those a horse would refuse on the way up from the road: only if there is no other
+			var steep_s := INF
+			for k in at.size():
 				key += 1
-				var q := _near(t, at[int(ranked[k][1])] as Vector2, 10.0, 90.0, key, world_seed)
+				var q := _near(t, at[int(ranked[k][1])] as Vector2, 10.0, 90.0, key, world_seed, ScenicStand.radius_of(poi))
 				if not q.is_finite() or t.biome(q.x, q.z) != bm or not _spaced(Vector2(q.x, q.z), poi, out):
-					continue
-				if level and kk < at.size() and _fall(t, q) > float(_r("scenic_level_m", 0.9)):
 					continue
 				if nests.any(func(n: Dictionary) -> bool: return Vector2((n["pos"] as Vector3).x - q.x, (n["pos"] as Vector3).z - q.z).length() < den_clear_m):
 					continue
-				var row := _row(poi, q, "scenic")
-				row["yaw"] = _open_side(roads_v, Vector2(q.x, q.z))
+				var row := _row(poi, q, "scenic", {"yaw": road_yaw(roads_v, Vector2(q.x, q.z)), "road": road_point(roads_v, Vector2(q.x, q.z))})
+				if ScenicStand.seen_m(poi) > 0.0:
+					var rough := unevenness(t, Vector2(q.x, q.z), ScenicStand.radius_of(poi), LEVEL_M)
+					var climb := steepest(t, Vector2(q.x, q.z), row["road"])
+					if rough >= LEVEL_M or climb > RIDE_SLOPE or not in_view(t, Vector2(q.x, q.z), row["road"], ScenicStand.seen_m(poi), ScenicStand.tall_m(poi)):
+						if rough + climb * 4.0 < steep_s:
+							steep_s = rough + climb * 4.0
+							steep = row
+						continue
+				steep = {}
 				out.append(row)
 				added.append(row)
 				break
+			if not steep.is_empty():
+				out.append(steep)
+				added.append(steep)
 	return added
 
 
-## The way a scenic place's open side (+z) turns: to the nearest road, where he comes from.
-static func _open_side(roads: Array, p: Vector2) -> float:
-	var best := INF
-	var to := Vector2(0, 1)
-	for rd: Dictionary in roads:
-		var pts: PackedVector2Array = rd["points"]
-		for i in range(1, pts.size()):
-			var q := Geometry2D.get_closest_point_to_segment(p, pts[i - 1], pts[i])
-			if q.distance_to(p) < best:
-				best = q.distance_to(p)
-				to = q - p
-	return atan2(to.x, to.y)
+## From the road, does the land itself leave the top of a thing `tall` metres high at `at` in view? (Farther off than `far` it need not.)
+static func in_view(t: CountryTerrain, at: Vector2, road: Vector2, far: float, tall: float) -> bool:
+	if road.distance_to(at) > far:
+		return true
+	return WildSight.ground_clear(Vector3(road.x, t.height(road.x, road.y) + 1.6, road.y), Vector3(at.x, t.height(at.x, at.y) + maxf(tall * 0.8, 1.0), at.y),
+		func(x: float, z: float) -> float: return t.height(x, z), 3.0, 0.1)
 
 
-## How far the ground falls or rises within ten metres of a spot.
-static func _fall(t: CountryTerrain, q: Vector3) -> float:
+const LEVEL_M := 1.4             # a form stands on ground no rougher than this from edge to edge, where there is such
+const RIDE_SLOPE := 0.42          # metres up a metre, over two: a horse refuses 36 degrees over her own length (data/ai/mounts.json max_climb_deg), and the ground has steps
+
+
+## The steepest of the straight way from `a` to `b`, metres of height a metre, over 2 m at a time; not beyond 200 m.
+static func steepest(t: CountryTerrain, a: Vector2, b: Vector2) -> float:
+	var n := mini(int(a.distance_to(b) / 2.0), 100)
 	var worst := 0.0
-	for i in 8:
-		var a := TAU * float(i) / 8.0
-		worst = maxf(worst, absf(t.height(q.x + cos(a) * 10.0, q.z + sin(a) * 10.0) - q.y))
+	var h0 := t.height(a.x, a.y)
+	for i in n:
+		var p := a.move_toward(b, 2.0 * float(i + 1))
+		var h := t.height(p.x, p.y)
+		worst = maxf(worst, absf(h - h0) / 2.0)
+		h0 = h
 	return worst

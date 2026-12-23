@@ -1,341 +1,172 @@
 {
- "format": "realm-scenic-palette/1",
- "schema_version": 1,
- "doc": "Colours of the scenic places' forms (game/world/wild/scenic), beside nature_palette.json `pieces`, whose roles they may use too. A role: a few shades of one thing, drawn from by the seed.",
+ "format": "realm-scenic-palette/1", "schema_version": 1,
+ "doc": "The shades of the scenic places' forms (game/world/wild/places/scenic_forms.gd), added to nature_palette.json's `pieces`. roles: shades drawn face by face. forms: spot, where one stands to use it (metres in the form); radius; seen, how far off it is made out; tall; bare, where no blade grows; kit: shaped by game/world/wild/scenic (its shades: `pieces`).",
+ "forms": {
+  "door_in_sand": {"spot": [0.0, 0.0, 1.5], "radius": 3.0, "seen": 90.0, "tall": 2.6},
+  "one_tree": {"spot": [0.0, 0.0, 3.1], "radius": 4.0, "seen": 70.0, "tall": 1.7},
+  "scarecrow_wedding": {"spot": [0.0, 0.0, 5.2], "radius": 9.0, "seen": 90.0, "tall": 1.7, "bare": [-1.0, -5.6, 2.0, 10.6]},
+  "long_swing": {"spot": [1.7, 0.0, 1.6], "radius": 6.0, "seen": 140.0, "tall": 11.0},
+  "down_moon": {"spot": [0.0, 0.0, 2.5], "radius": 6.0, "seen": 160.0, "tall": 3.3},
+  "stray_field": {"spot": [0.0, 0.0, 4.6], "radius": 7.0, "seen": 90.0, "tall": 2.6, "bare": [-5.6, -4.2, 11.2, 8.4]},
+  "eleven_shirts": {"spot": [0.9, 0.0, 1.1], "radius": 4.0, "seen": 140.0, "tall": 5.2},
+  "returned_things": {"spot": [0.0, 0.0, 0.6], "radius": 6.0, "seen": 80.0, "tall": 1.9, "bare": [-4.4, -5.0, 8.8, 7.6]},
+  "glass_shore": {"spot": [0.0, 0.0, -1.6], "radius": 7.5, "seen": 80.0, "tall": 0.5, "bare": [-5.6, -8.2, 11.2, 9.2]},
+  "lamp_trees": {"spot": [0.0, 0.0, 3.6], "radius": 9.0, "seen": 110.0, "tall": 5.0, "bare": [-7.4, -7.8, 14.8, 10.4]},
+  "acorn_bank": {"spot": [0.0, 0.0, 1.7], "radius": 3.5, "seen": 80.0, "tall": 8.5},
+  "gourd_council": {"spot": [0.0, 0.0, 2.6], "radius": 6.0, "seen": 90.0, "tall": 3.0, "bare": [-2.4, -2.4, 4.8, 4.8]},
+  "hay_cathedral": {"spot": [0.4, 0.0, 4.3], "radius": 7.5, "seen": 150.0, "tall": 6.2},
+  "borrowed_axe": {"spot": [0.0, 0.0, 1.9], "radius": 5.0, "seen": 60.0, "tall": 2.0},
+  "letter_trees": {"spot": [0.6, 0.0, 1.6], "radius": 9.5, "seen": 80.0, "tall": 6.0},
+  "crooked_house": {"spot": [-0.3, 0.0, 3.4], "radius": 5.5, "seen": 100.0, "tall": 5.5},
+  "bell_field": {"spot": [0.0, 0.0, 1.6], "radius": 6.5, "seen": 90.0, "tall": 3.4},
+  "hour_graves": {"spot": [0.0, 0.0, 8.6], "radius": 9.0, "seen": 170.0, "tall": 9.0},
+  "basket_shop": {"spot": [0.9, 0.0, 3.2], "radius": 5.0, "seen": 170.0, "tall": 13.0},
+  "answering_hollow": {"spot": [0.0, 0.0, 6.6], "radius": 11.0, "seen": 110.0, "tall": 6.5},
+  "two_crofts": {"spot": [2.3, 0.0, 3.3], "radius": 6.5, "seen": 110.0, "tall": 3.4},
+  "stump_school": {"spot": [0.0, 0.0, 3.9], "radius": 6.5, "seen": 70.0, "tall": 2.4, "bare": [-0.7, -2.6, 1.4, 5.8]},
+  "echo_saw": {"spot": [0.6, 0.0, 3.9], "radius": 7.5, "seen": 100.0, "tall": 4.2, "bare": [-4.7, -7.4, 2.0, 14.8]},
+  "leashed_stone": {"spot": [1.6, 0.0, 1.8], "radius": 7.0, "seen": 170.0, "tall": 11.0},
+  "chamois_stair": {"kit": true, "radius": 9.8, "seen": 161.0, "tall": 10.2},
+  "tide_chapel": {"kit": true, "radius": 16.0, "seen": 125.0, "tall": 5.3, "bare": [-11.2, -16.2, 22.4, 15.6]},
+  "puffin_parliament": {"kit": true, "radius": 11.5, "seen": 107.0, "tall": 4.4, "bare": [-11.4, -14.2, 22.8, 14.0]},
+  "glass_footprints": {"kit": true, "radius": 12.1, "seen": 84.0, "tall": 2.0},
+  "sulphur_garden": {"kit": true, "radius": 8.9, "seen": 93.0, "tall": 3.5},
+  "listening_heads": {"kit": true, "radius": 9.7, "seen": 126.0, "tall": 6.7},
+  "last_garden": {"kit": true, "radius": 9.3, "seen": 83.0, "tall": 2.4},
+  "clock_house": {"kit": true, "radius": 8.9, "seen": 109.0, "tall": 5.1},
+  "petal_weir": {"kit": true, "radius": 10.7, "seen": 84.0, "tall": 2.3, "bare": [-3.6, -12.4, 11.4, 12.7]},
+  "long_table": {"kit": true, "radius": 7.5, "seen": 73.0, "tall": 1.8},
+  "dew_mirror": {"kit": true, "radius": 16.0, "seen": 87.0, "tall": 1.5, "bare": [-6.0, -13.6, 12.0, 12.0]},
+  "organ_cave": {"kit": true, "radius": 8.4, "seen": 95.0, "tall": 3.8},
+  "widows_benches": {"kit": true, "radius": 16.0, "seen": 92.0, "tall": 2.0, "bare": [-15.0, -22.6, 30.0, 20.0]},
+  "rose_window": {"kit": true, "radius": 6.2, "seen": 100.0, "tall": 4.7},
+  "tuning_field": {"kit": true, "radius": 11.5, "seen": 87.0, "tall": 2.4},
+  "drowned_light": {"kit": true, "radius": 6.4, "seen": 101.0, "tall": 4.8},
+  "moss_king": {"kit": true, "radius": 8.6, "seen": 84.0, "tall": 2.6},
+  "singing_slope": {"kit": true, "radius": 16.0, "seen": 150.0, "tall": 7.8},
+  "butter_hole": {"kit": true, "radius": 7.0, "seen": 64.0, "tall": 1.0, "bare": [-1.5, -4.1, 3.1, 2.7]},
+  "post_office": {"kit": true, "radius": 9.7, "seen": 118.0, "tall": 5.8},
+  "the_waltz": {"kit": true, "radius": 6.0, "seen": 87.0, "tall": 3.5},
+  "ladder_tree": {"kit": true, "radius": 16.0, "seen": 170.0, "tall": 42.8},
+  "frog_choir": {"kit": true, "radius": 11.2, "seen": 153.0, "tall": 9.1, "bare": [-3.0, -6.9, 6.0, 6.0]},
+  "needle_bridge": {"kit": true, "radius": 16.0, "seen": 170.0, "tall": 34.0},
+  "upside_down_boat": {"kit": true, "radius": 16.0, "seen": 102.0, "tall": 3.0, "bare": [-12.3, -20.1, 25.7, 12.1]},
+  "stilt_shrine": {"kit": true, "radius": 10.4, "seen": 111.0, "tall": 5.0, "bare": [-6.3, -10.0, 13.3, 8.7]},
+  "kings_picnic": {"kit": true, "radius": 16.0, "seen": 149.0, "tall": 7.7},
+  "sharing_stone": {"kit": true, "radius": 11.9, "seen": 79.0, "tall": 1.5},
+  "palm_of_debts": {"kit": true, "radius": 7.4, "seen": 162.0, "tall": 10.8},
+  "ember_nursery": {"kit": true, "radius": 5.3, "seen": 67.0, "tall": 1.7},
+  "silt_library": {"kit": true, "radius": 16.0, "seen": 124.0, "tall": 5.2, "bare": [-18.4, -16.7, 36.9, 17.7]},
+  "ship_of_birds": {"kit": true, "radius": 15.8, "seen": 145.0, "tall": 7.4, "bare": [-9.0, -13.2, 18.5, 12.6]},
+  "salt_widow": {"kit": true, "radius": 16.0, "seen": 90.0, "tall": 1.8, "bare": [-12.4, -19.1, 24.8, 14.0]},
+  "judges_baobab": {"kit": true, "radius": 13.8, "seen": 170.0, "tall": 14.1},
+  "elephants_road": {"kit": true, "radius": 16.0, "seen": 90.0, "tall": 1.8},
+  "staircase_house": {"kit": true, "radius": 16.0, "seen": 170.0, "tall": 23.6},
+  "sky_drum": {"kit": true, "radius": 10.2, "seen": 99.0, "tall": 3.9},
+  "sauna_for_the_dead": {"kit": true, "radius": 8.8, "seen": 144.0, "tall": 8.6, "bare": [-5.0, -3.1, 1.6, 1.0]},
+  "wolf_mother": {"kit": true, "radius": 7.4, "seen": 170.0, "tall": 18.1},
+  "horse_poles": {"kit": true, "radius": 15.0, "seen": 91.0, "tall": 2.1},
+  "glow_stair": {"kit": true, "radius": 16.0, "seen": 170.0, "tall": 13.7, "bare": [-8.4, -14.8, 16.6, 9.6]},
+  "slow_drop": {"kit": true, "radius": 10.0, "seen": 150.0, "tall": 9.0, "bare": [-2.4, -3.9, 1.4, 1.0]},
+  "piano_field": {"kit": true, "radius": 10.8, "seen": 105.0, "tall": 4.4, "bare": [-6.9, -10.3, 14.6, 11.6]},
+  "poppy_line": {"kit": true, "radius": 16.0, "seen": 84.0, "tall": 1.2},
+  "agate_log": {"kit": true, "radius": 11.2, "seen": 79.0, "tall": 1.7},
+  "combed_gold": {"kit": true, "radius": 10.4, "seen": 95.0, "tall": 3.4},
+  "flowering_boots": {"kit": true, "radius": 11.5, "seen": 70.0, "tall": 0.7, "bare": [-11.0, -4.4, 21.0, 4.3]},
+  "hand_wall": {"kit": true, "radius": 8.8, "seen": 126.0, "tall": 6.8},
+  "lace_lady": {"kit": true, "radius": 6.0, "seen": 90.0, "tall": 3.8},
+  "red_thread": {"kit": true, "radius": 16.0, "seen": 80.0, "tall": 0.8}
+ },
+ "roles": {
+  "lamp_green": ["#cfe870"], "lamp_low": ["#ff9a3c"], "lamp_warm": ["#ffa848"], "lamp_window": ["#ffb860"], "lamp_ember": ["#ff8a3c"],
+  "sand": ["#d8b47c", "#e2c08a", "#cda870", "#dcb980"], "door_blue": ["#2f6fa8", "#3a7cb6", "#2a659c"], "door_dark": ["#234f7a", "#1f4870"], "metal_yellow": ["#c89a3c", "#e0b656", "#a87c2a"],
+  "driftwood": ["#a39a8a", "#b4ab9a", "#91887a"], "rope": ["#b79a68", "#a5895a", "#c4aa7a"], "ropered": ["#a8483a"], "ropeblue": ["#4a6a8a"], "ink": ["#2a2420"], "lichen": ["#b8a89a", "#c88a7a", "#a8b08a", "#d0c4b0"], "willow": ["#8a9a5a", "#9cab68", "#76874c"],
+  "sack": ["#c2a878", "#b2976a", "#cfb688"], "barley": ["#d2a850", "#e0bc68", "#c09442", "#cda24c"], "barleyfoot": ["#8f7a3a", "#9c8644"], "coat_a": ["#5a4a6a", "#64537a"], "coat_b": ["#6a7a52", "#748659"], "coat_c": ["#8a4a3a", "#96543f"], "coat_d": ["#3f5a74", "#486580"], "coat_e": ["#9a7a44", "#a7864e"], "coat_f": ["#7c6a5c", "#877467"], "black": ["#26242a", "#302e36"], "hatstraw": ["#d8b868", "#c8a656"], "gown": ["#f0ebe0", "#faf6ee", "#e4ddd0"],
+  "red_a": ["#a65238", "#b15b3e", "#9a4931"], "red_b": ["#c27650", "#cb825b", "#b66c48"], "red_c": ["#d8a47c", "#e0b08a"], "red_d": ["#83402c", "#8c4732"],
+  "chalk": ["#eeeadf", "#f7f4ea", "#e4dfd2"], "lime": ["#ffffff", "#fbfaf4"], "wornturf": ["#a9a27a", "#b7af88", "#9b946c"], "turf": ["#5f7f3c", "#6d8d46"],
+  "reed": ["#b8a35e", "#c8b36c", "#a28e50"], "soil": ["#3e3024", "#48382a", "#34281e"], "log": ["#6a5238", "#765c40"], "bean": ["#4c8a3a", "#5b9a44", "#3f7a32"], "beanflower": ["#c83a2c", "#d84a34"], "cabbage": ["#7ab08a", "#8fc09a", "#69a07c"], "cabbageheart": ["#b8d8a0", "#c8e2ae"], "sunleaf": ["#5a8a38", "#6a9a42"], "sunpetal": ["#f0b820", "#f8c838", "#e8a818"], "sunheart": ["#4a3020", "#5a3a24"], "gatepaint": ["#3f8a78", "#4a9684"], "root": ["#8a7458", "#776349"],
+  "shirt": ["#f4f2ea", "#ffffff", "#e8e6de"], "mast": ["#8f8474", "#7f7566", "#9d9282"], "heather": ["#8a5a8a", "#9a689a", "#7a4c7c"], "heathgreen": ["#5a6a3c", "#667646"],
+  "ice": ["#8ec8e0", "#a8d8ea", "#74b4d4", "#c0e4f0"], "dirtysnow": ["#d8dee2", "#c8ced2", "#e6ebee"], "kettle": ["#3a3a3e", "#46464a"], "hatred": ["#b8322c", "#c43c34"], "fiddle": ["#9a4a22", "#aa5628"], "leather": ["#6a4a30", "#5a3e28"],
+  "pebble": ["#8f938e", "#a5a7a0", "#7b807d", "#b5b0a4"], "glass_green": ["#4ab088", "#62c49a", "#3a9a78"], "glass_blue": ["#2a62c8", "#3a78dc", "#2450a8"], "glass_amber": ["#e09a30", "#eeb048", "#c88424"], "glass_clear": ["#c0e0dc", "#d4ece8"], "net": ["#6f6a52", "#807a60"],
+  "mangrove": ["#6a5644", "#75604c", "#5c4a3a"], "mangroveleaf": ["#3f7a4a", "#4d8a54", "#356a40", "#5a985c"], "mud": ["#5a4e3c", "#665944", "#4e4334"], "firefly": ["#d8f070", "#c8e858", "#e8f890"],
+  "metal_brown": ["#a87a3a", "#8a6430", "#6a8a70"], "larch": ["#5a4434", "#665040"], "larchneedle": ["#8aa84a", "#98b456"], "gentian": ["#2a4ac0", "#3a5ad0"], "wire": ["#4a4a4a"],
+  "gourd": ["#e07a1c", "#ec8a2a", "#cc6a14", "#d8902c"], "gourdlit": ["#ffb030", "#ff9a20"], "witchbark": ["#54464c", "#5e4e54", "#483c42"], "fallleaf": ["#d0641c", "#c04a18", "#e08a2c", "#a83c18"],
+  "obelisk": ["#26262c", "#2e2e36", "#1e1e24"], "gilt": ["#f0c040", "#f8d060"], "slab": ["#c4c0b6", "#d0ccc2", "#b6b2a8"], "gravel": ["#a89cb0", "#b4a8ba"],
+  "karst": ["#a8aca4", "#b8bbb2", "#949a92"], "karstrust": ["#b08a68", "#a07c5c"], "ficus": ["#4a8a44", "#5a9a50", "#3c7638"], "wicker": ["#b48c50", "#a47e46"], "slate": ["#3c4448", "#465054"],
+  "metal_dark": ["#5a5650", "#66605a", "#6e4e3a"], "skyrock": ["#8a8494", "#9a94a4", "#7a7484"],
+  "boot": ["#5a3e2a", "#4a3222", "#6a4a34", "#3e2e24"], "bootred": ["#b8342c"], "marigold": ["#f4c81c", "#fcd838"], "blackmud": ["#2a2620", "#34302a"]
+ },
  "pieces": {
-  "red": [
-   "#a8342c",
-   "#b84034",
-   "#8c2a26"
-  ],
-  "orange": [
-   "#d9772a",
-   "#e58a34",
-   "#c4641f"
-  ],
-  "gold": [
-   "#c89a3a",
-   "#dcb04c",
-   "#a87e2c"
-  ],
-  "bronze": [
-   "#7a5a30",
-   "#8c6a3a",
-   "#665028"
-  ],
-  "verdigris": [
-   "#4f8a76",
-   "#5e9a84",
-   "#417664"
-  ],
-  "iron": [
-   "#4a4d52",
-   "#585c62",
-   "#3a3d42"
-  ],
-  "silver": [
-   "#b8bcc0",
-   "#cdd1d4",
-   "#9ca0a6"
-  ],
-  "brass": [
-   "#b08c3e",
-   "#c49e4a"
-  ],
-  "blood": [
-   "#5c1f1c",
-   "#6c2622"
-  ],
-  "poppy": [
-   "#c8281e",
-   "#dc3a28",
-   "#a81e18"
-  ],
-  "skyblue": [
-   "#4a86b8",
-   "#5c98c8",
-   "#3c749f"
-  ],
-  "turquoise": [
-   "#2f9a9a",
-   "#44b0ac",
-   "#268484"
-  ],
-  "teal": [
-   "#1f6a70",
-   "#2a7c80",
-   "#17565c"
-  ],
-  "violet": [
-   "#6a5488",
-   "#7c649c",
-   "#584474"
-  ],
-  "rose": [
-   "#d08a9a",
-   "#e0a0ae",
-   "#b87284"
-  ],
-  "pink": [
-   "#f0b8cc",
-   "#f8d0de"
-  ],
-  "ice": [
-   "#a8d0e4",
-   "#c4e2f0",
-   "#88bcd8"
-  ],
-  "icedeep": [
-   "#4a90b8",
-   "#5ca2c8",
-   "#3a7aa4"
-  ],
-  "snow": [
-   "#eef4f8",
-   "#ffffff",
-   "#dfe8f0"
-  ],
-  "chalk": [
-   "#efece2",
-   "#f8f6ee",
-   "#e2ddd0"
-  ],
-  "salt": [
-   "#f2efec",
-   "#ffffff",
-   "#e4dfdc"
-  ],
-  "sand": [
-   "#d8b478",
-   "#e4c48a",
-   "#c8a268"
-  ],
-  "cream": [
-   "#e8d8b8",
-   "#f0e4c8",
-   "#d8c8a4"
-  ],
-  "redrock": [
-   "#a8523a",
-   "#b86048",
-   "#94452f"
-  ],
-  "ochre": [
-   "#b07c34",
-   "#c08c40",
-   "#986a2a"
-  ],
-  "ash": [
-   "#5a5654",
-   "#686462",
-   "#4a4644"
-  ],
-  "cinder": [
-   "#2c2826",
-   "#383230",
-   "#201d1c"
-  ],
-  "sulphur": [
-   "#e0cc3a",
-   "#ecd850",
-   "#d0a82c"
-  ],
-  "clay": [
-   "#a87858",
-   "#b88868",
-   "#94684a"
-  ],
-  "clayrose": [
-   "#c08a7c",
-   "#cc9a8a"
-  ],
-  "claygreen": [
-   "#8a9478",
-   "#98a284"
-  ],
-  "mud": [
-   "#4e4032",
-   "#5a4a3a",
-   "#42362a"
-  ],
-  "silt": [
-   "#8a7a5c",
-   "#988868"
-  ],
-  "glassblack": [
-   "#0e0f13",
-   "#17181e",
-   "#08090c"
-  ],
-  "ember": [
-   "#ff7a22",
-   "#ff9a3a",
-   "#f05a12"
-  ],
-  "flame": [
-   "#ffd27a",
-   "#ffb84a",
-   "#ffe6a8"
-  ],
-  "crystalblue": [
-   "#4a78d8",
-   "#6a98ec",
-   "#345cb8"
-  ],
-  "crystalrose": [
-   "#d86a9c",
-   "#ec8ab4",
-   "#b84e80"
-  ],
-  "wisp": [
-   "#7cf0a0",
-   "#a8ffc4"
-  ],
-  "tealglow": [
-   "#40d8c8",
-   "#78f0e0"
-  ],
-  "firefly": [
-   "#e8f07a",
-   "#fff8b0"
-  ],
-  "amber": [
-   "#d8902a",
-   "#e8a83e",
-   "#c0781c"
-  ],
-  "jade": [
-   "#3a8a5c",
-   "#4c9c6c"
-  ],
-  "plaster": [
-   "#d8ccb4",
-   "#e4dac4",
-   "#c8baa0"
-  ],
-  "thatch": [
-   "#b8944e",
-   "#c8a45c",
-   "#a08040"
-  ],
-  "tile": [
-   "#9a4a34",
-   "#a85640",
-   "#863e2a"
-  ],
-  "tar": [
-   "#26211d",
-   "#302a25"
-  ],
-  "rope": [
-   "#a08a5c",
-   "#b09a6a"
-  ],
-  "linen": [
-   "#e8e0cc",
-   "#f4eee0"
-  ],
-  "clothgreen": [
-   "#4a6a48",
-   "#587a54"
-  ],
-  "skin": [
-   "#c89a7a",
-   "#d8ac8a",
-   "#a87a5c"
-  ],
-  "hair": [
-   "#3a2a20",
-   "#5a4230"
-  ],
-  "fur": [
-   "#7a7470",
-   "#8c8682",
-   "#65605c"
-  ],
-  "feather": [
-   "#8a929c",
-   "#a0a8b0",
-   "#707882"
-  ],
-  "featherwhite": [
-   "#f0f0ec",
-   "#ffffff"
-  ],
-  "beak": [
-   "#e08a2a",
-   "#f09a34"
-  ],
-  "hay": [
-   "#d4b050",
-   "#e0c064",
-   "#bc9840"
-  ],
-  "reed": [
-   "#8a8a4a",
-   "#9a9a56",
-   "#76763e"
-  ],
-  "heather": [
-   "#8a5a8c",
-   "#9c6a9c",
-   "#744a78"
-  ],
-  "heath": [
-   "#7a5a3a",
-   "#8a6844"
-  ],
-  "lichen": [
-   "#b8b89a",
-   "#a8b0a0",
-   "#c8b8a0"
-  ],
-  "grass": [
-   "#5a7a34",
-   "#688a3e",
-   "#4c6a2c"
-  ],
-  "drygrass": [
-   "#b8a058",
-   "#c8b068",
-   "#a08c48"
-  ],
-  "jungle": [
-   "#2a6a34",
-   "#367c3e",
-   "#205a2a"
-  ],
-  "palm": [
-   "#5a8a3a",
-   "#6a9a44"
-  ],
-  "mush": [
-   "#5a7ab0",
-   "#4a9aa0",
-   "#7a6ab0"
-  ],
-  "mushstem": [
-   "#d0d4c8",
-   "#bcc4b8"
-  ],
-  "grave": [
-   "#8a8a92",
-   "#9898a0",
-   "#76767e"
-  ],
-  "blight": [
-   "#6a5a72",
-   "#7a6880",
-   "#58495f"
-  ],
-  "blightvein": [
-   "#a060d0",
-   "#b880e0"
-  ],
-  "gourd": [
-   "#d8741e",
-   "#e8862a",
-   "#c0600f"
-  ]
+  "red": ["#a8342c", "#b84034", "#8c2a26"],
+  "orange": ["#d9772a", "#e58a34", "#c4641f"],
+  "gold": ["#c89a3a", "#dcb04c", "#a87e2c"],
+  "bronze": ["#7a5a30", "#8c6a3a", "#665028"],
+  "verdigris": ["#4f8a76", "#5e9a84", "#417664"],
+  "iron": ["#4a4d52", "#585c62", "#3a3d42"],
+  "silver": ["#b8bcc0", "#cdd1d4", "#9ca0a6"],
+  "brass": ["#b08c3e", "#c49e4a"],
+  "blood": ["#5c1f1c", "#6c2622"],
+  "poppy": ["#c8281e", "#dc3a28", "#a81e18"],
+  "skyblue": ["#4a86b8", "#5c98c8", "#3c749f"],
+  "turquoise": ["#2f9a9a", "#44b0ac", "#268484"],
+  "teal": ["#1f6a70", "#2a7c80", "#17565c"],
+  "violet": ["#6a5488", "#7c649c", "#584474"],
+  "rose": ["#d08a9a", "#e0a0ae", "#b87284"],
+  "pink": ["#f0b8cc", "#f8d0de"],
+  "ice": ["#a8d0e4", "#c4e2f0", "#88bcd8"],
+  "icedeep": ["#4a90b8", "#5ca2c8", "#3a7aa4"],
+  "snow": ["#eef4f8", "#ffffff", "#dfe8f0"],
+  "chalk": ["#efece2", "#f8f6ee", "#e2ddd0"],
+  "salt": ["#f2efec", "#ffffff", "#e4dfdc"],
+  "sand": ["#d8b478", "#e4c48a", "#c8a268"],
+  "cream": ["#e8d8b8", "#f0e4c8", "#d8c8a4"],
+  "redrock": ["#a8523a", "#b86048", "#94452f"],
+  "ochre": ["#b07c34", "#c08c40", "#986a2a"],
+  "ash": ["#5a5654", "#686462", "#4a4644"],
+  "cinder": ["#2c2826", "#383230", "#201d1c"],
+  "sulphur": ["#e0cc3a", "#ecd850", "#d0a82c"],
+  "clay": ["#a87858", "#b88868", "#94684a"],
+  "clayrose": ["#c08a7c", "#cc9a8a"],
+  "claygreen": ["#8a9478", "#98a284"],
+  "mud": ["#4e4032", "#5a4a3a", "#42362a"],
+  "silt": ["#8a7a5c", "#988868"],
+  "glassblack": ["#0e0f13", "#17181e", "#08090c"],
+  "ember": ["#ff7a22", "#ff9a3a", "#f05a12"],
+  "flame": ["#ffd27a", "#ffb84a", "#ffe6a8"],
+  "crystalblue": ["#4a78d8", "#6a98ec", "#345cb8"],
+  "crystalrose": ["#d86a9c", "#ec8ab4", "#b84e80"],
+  "wisp": ["#7cf0a0", "#a8ffc4"],
+  "tealglow": ["#40d8c8", "#78f0e0"],
+  "firefly": ["#e8f07a", "#fff8b0"],
+  "amber": ["#d8902a", "#e8a83e", "#c0781c"],
+  "jade": ["#3a8a5c", "#4c9c6c"],
+  "plaster": ["#d8ccb4", "#e4dac4", "#c8baa0"],
+  "thatch": ["#b8944e", "#c8a45c", "#a08040"],
+  "tile": ["#9a4a34", "#a85640", "#863e2a"],
+  "tar": ["#26211d", "#302a25"],
+  "rope": ["#a08a5c", "#b09a6a"],
+  "linen": ["#e8e0cc", "#f4eee0"],
+  "clothgreen": ["#4a6a48", "#587a54"],
+  "skin": ["#c89a7a", "#d8ac8a", "#a87a5c"],
+  "hair": ["#3a2a20", "#5a4230"],
+  "fur": ["#7a7470", "#8c8682", "#65605c"],
+  "feather": ["#8a929c", "#a0a8b0", "#707882"],
+  "featherwhite": ["#f0f0ec", "#ffffff"],
+  "beak": ["#e08a2a", "#f09a34"],
+  "hay": ["#d4b050", "#e0c064", "#bc9840"],
+  "reed": ["#8a8a4a", "#9a9a56", "#76763e"],
+  "heather": ["#8a5a8c", "#9c6a9c", "#744a78"],
+  "heath": ["#7a5a3a", "#8a6844"],
+  "lichen": ["#b8b89a", "#a8b0a0", "#c8b8a0"],
+  "grass": ["#5a7a34", "#688a3e", "#4c6a2c"],
+  "drygrass": ["#b8a058", "#c8b068", "#a08c48"],
+  "jungle": ["#2a6a34", "#367c3e", "#205a2a"],
+  "palm": ["#5a8a3a", "#6a9a44"],
+  "mush": ["#5a7ab0", "#4a9aa0", "#7a6ab0"],
+  "mushstem": ["#d0d4c8", "#bcc4b8"],
+  "grave": ["#8a8a92", "#9898a0", "#76767e"],
+  "blight": ["#6a5a72", "#7a6880", "#58495f"],
+  "blightvein": ["#a060d0", "#b880e0"],
+  "gourd": ["#d8741e", "#e8862a", "#c0600f"]
  }
 }

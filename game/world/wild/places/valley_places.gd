@@ -78,6 +78,7 @@ var _acc := 0.0
 var _card: InteractionCardPresenter = null
 var _open: Dictionary = {}       # {type: place | nest | ground, id}
 var _markers: Node3D = null
+var scenic: ScenicStand = null      # the scenic places' own forms (the country on)
 var _wolf_alive: Dictionary = {}
 
 
@@ -195,6 +196,40 @@ func layout(landscape: Object, s: ValleySession) -> Dictionary:
 	return {"places": places, "nests": nests}
 
 
+## The country's places of this design, the scenic ones among them: pure of the seed, the design and the valley's own places (no
+## lair, no loaded page), kept for the design they were asked for, so that the woods know them before the first tree is sown.
+static var _country_kept: Dictionary = {}
+
+static func _country_places(p_wp: WildPlaces, t: WildCountry.RegionTerrain, world_seed: int, valley_rows: Array) -> Array:
+	var id := t.d.get_instance_id()
+	if int(_country_kept.get("design", 0)) != id or int(_country_kept.get("seed", 0)) != world_seed:
+		var t0 := Time.get_ticks_usec()
+		var c := WildCountry.new(p_wp)
+		# The kinds that stand in the valley on this seed whatever happens (not the Chronicle's new battles: those come and go
+		# with the years, and a country place must not move for them).
+		var list := c.plan(world_seed, t, valley_rows.filter(func(r: Dictionary) -> bool: return String(r.get("source", "")) in ["anchor", "native"]))
+		var n := WildCountryNests.new(c)
+		var dens := n.plan(world_seed, t, list)              # where the dens would lie if no beast had its lair yet: they keep their room
+		c.add_scenic(world_seed, t, list, dens, float(n.rules.get("place_clear_m", 260.0)))
+		_country_kept = {"design": id, "seed": world_seed, "list": list, "ms": float(Time.get_ticks_usec() - t0) / 1000.0}
+	return (_country_kept["list"] as Array).duplicate(true)
+
+
+## ValleyWorld, before the country's woods are sown: their ground is kept from the first block on, on a load as well.
+static func hold_country(landscape: Object, region: Object, hamlets: Array, s: ValleySession, world: Object) -> void:
+	var woods: Object = region.get(&"places") as Object if region != null else null
+	if s == null or not is_instance_valid(woods) or not woods.has_method(&"hold"):
+		return
+	var vp := ValleyPlaces.new()
+	var lay := vp.layout(landscape, s)
+	var list := _country_places(vp.wp, WildCountry.RegionTerrain.new(region.get(&"design"), hamlets), int(s.world_seed), lay["places"])
+	var st := ScenicStand.new()
+	st.setup(world, list, int(s.world_seed), false)
+	var held := st.ground_held()
+	st.free()
+	woods.call(&"hold", held[0], held[1])
+
+
 ## REALM_REGION=1: the country's own places, once a world (they hang on the seed and the region's design only).
 func _plan_country(lv: Node) -> void:
 	var w := _world(lv)
@@ -210,13 +245,34 @@ func _plan_country(lv: Node) -> void:
 	_country_key = key
 	var t := WildCountry.RegionTerrain.new(region.get(&"design"), w.get(&"hamlet_places") if w.get(&"hamlet_places") is Array else [],
 		w.get(&"wild_monsters") as Object)
-	# The kinds that stand in the valley on this seed whatever happens (not the Chronicle's new battles: those come and go
-	# with the years, and a country place must not move for them).
-	country_list = wc.plan(_seed(lv), t, plan_list.filter(func(r: Dictionary) -> bool: return String(r.get("source", "")) in ["anchor", "native"]))
+	var bare := WildCountry.RegionTerrain.new(region.get(&"design"), t.hamlet_places)
+	country_list = _country_places(wp, bare, _seed(lv), plan_list)
 	country_nests = wcn.plan(_seed(lv), t, country_list)
-	wc.add_scenic(_seed(lv), t, country_list, country_nests, float(wcn.rules.get("place_clear_m", 260.0)))
+	wc.stats["ms"] = float(_country_kept.get("ms", 0.0))
 	wn.set_country(country_nests)
+	_stand_scenic(lv, w, region)
 	country_ms = float(wc.stats.get("ms", 0.0)) + float(wcn.stats.get("ms", 0.0))
+
+
+## The scenic places' own forms (scenic_stand.gd), and the woods told to keep off their ground.
+func _stand_scenic(lv: Node, w: Object, region: Object) -> void:
+	if is_instance_valid(scenic):
+		scenic.queue_free()
+	scenic = ScenicStand.new()
+	scenic.name = "ScenicPlaces"
+	lv.add_child(scenic)
+	scenic.setup(w, country_list, _seed(lv), bool(w.get(&"build_visuals_enabled")) and StandIns.shown())
+
+
+func _tend_scenic(lv: Node) -> void:
+	if not is_instance_valid(scenic):
+		return
+	var a := lv.get(&"player_actor") as Node3D
+	var eyes: Array[Vector3] = []
+	if a != null and is_instance_valid(a):
+		eyes.append(a.global_position)
+	var h := hour(lv)
+	scenic.tend(eyes, clampf(maxf((h - 18.5) / 1.5, (6.5 - h) / 1.5), 0.0, 1.0))
 
 
 func place_by_id(id: String) -> Dictionary:
@@ -415,7 +471,6 @@ func _track_speed(lv: Node, dt: float) -> void:
 	_speed_at = at
 
 
-var scenic: ScenicView = null            # the forms of the scenic places near him (game/world/wild/scenic)
 var _day_people: Array[String] = []     # StandIns ids of those who work or live at a place, there by day
 
 
@@ -429,9 +484,9 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	ensure_plan(lv)
 	live_to_today(lv)
 	_discover(lv)
-	_stand_scenic(lv)
 	_watch_wolves(lv)
 	_calm_pack(lv)
+	_tend_scenic(lv)
 	var rig: Variant = lv.get(&"atmosphere_rig")
 	if _markers is StandIns and is_instance_valid(_markers) and rig is AtmosphereRig and is_instance_valid(rig):
 		var h := (rig as AtmosphereRig).get_hour()
@@ -449,7 +504,7 @@ func _discover(lv: Node) -> void:
 	var found: Dictionary = st.slot(_slot(lv))["discovered"]
 	var keen := discover_m(lv) - DISCOVER_M      # cloud SK: the scout's eye sees a place from farther off
 	for p: Dictionary in plan_list:
-		if not found.has(String(p["id"])) and bool(sees(lv, p["pos"], sight_m_of(String(p["id"])) + keen)["seen"]):
+		if not found.has(String(p["id"])) and bool(sees(lv, p["pos"], sight_m_of(String(p["id"])) + keen, ScenicStand.tall_m(String(p["poi"])))["seen"]):
 			discover(lv, String(p["id"]))
 	for n: Dictionary in nest_list:                     # a nest or a ground is found the same way (QA: the den's wolves
 		if not found.has(String(n["id"])) and bool(sees(lv, n["pos"], sight_m_of(String(n["id"])))["seen"]):   # bit first)
@@ -462,6 +517,8 @@ func sight_m_of(id: String) -> float:
 	var base := float((wp.valley.get("sight", {}) as Dictionary).get("sight_m", DISCOVER_M))
 	var p := plan_row(id)
 	if not p.is_empty():
+		if ScenicStand.seen_m(String(p["poi"])) > 0.0:         # a form is made out as far as it is tall and strange
+			return ScenicStand.seen_m(String(p["poi"]))
 		return float((wp.data.get("country", {}) as Dictionary).get("sight_m", base)) if String(p.get("source", "")) == WildCountry.SOURCE else base
 	return maxf(base, float(wcn.rules.get("sight_m", base)) if wn.is_country(id) else reach_of(id) + 6.0)
 
@@ -480,13 +537,16 @@ func facing(lv: Node) -> Vector3:
 
 ## Does the player see the point `at` from where they stand, within `sight_m` (WildSight: the cone, the ground between,
 ## walls through a physics ray)? {seen, why}.
-func sees(lv: Node, at: Vector3, sight_m: float) -> Dictionary:
+## `tall`: how high the thing there stands; its top shows over what hides its foot.
+func sees(lv: Node, at: Vector3, sight_m: float, tall := 0.0) -> Dictionary:
 	var actor := lv.get(&"player_actor") as Node3D
 	var w := _world(lv)
 	if actor == null or w == null:
 		return {"seen": false, "why": "nobody"}
 	var rules: Dictionary = (wp.valley.get("sight", {}) as Dictionary).duplicate()
 	rules["sight_m"] = sight_m
+	if tall > 0.0:
+		rules["post_h"] = (WildSight.rule(rules, "post_h") as Array) + [tall]
 	var pos := actor.global_position
 	if Vector2(at.x - pos.x, at.z - pos.z).length() > sight_m:
 		return {"seen": false, "why": "far"}
@@ -520,7 +580,7 @@ func _wall_ray(from: Vector3, to: Vector3, actor: Node3D) -> bool:
 		if hit.is_empty():
 			return false
 		var hp: Vector3 = hit["position"]
-		if Vector2(hp.x - to.x, hp.z - to.z).length() <= 2.5:
+		if Vector2(hp.x - to.x, hp.z - to.z).length() <= 2.5 or (is_instance_valid(scenic) and scenic.is_ancestor_of(hit["collider"] as Node)):
 			return false
 		if not _is_thin(hit, float(rules.get("thin_m", 0.0))):
 			return true
@@ -1519,17 +1579,6 @@ func on_encounter_outcome(lv: Node, hook: Dictionary, choice: String, outcome: D
 
 # ------------------------------------------------------------------ what stands at a place (visuals on only)
 
-## The scenic places near him stand in their forms (ScenicView), also without a display: their solids are the world's.
-func _stand_scenic(lv: Node) -> void:
-	var w := _world(lv)
-	var a := lv.get(&"player_actor") as Node3D
-	if w == null or a == null or country_list.is_empty():
-		return
-	if scenic == null or not is_instance_valid(scenic) or scenic.world != w:
-		scenic = ScenicView.make(w)
-	scenic.step(country_list.filter(func(r: Dictionary) -> bool: return String(r["poi"]).begins_with(WildPlaces.SCENIC)), a.global_position, ValleyOnward.night(lv))
-
-
 ## The model a place shows is data: wild_places.json valley.props (by the place's id, else by its template).
 func _build_markers(lv: Node) -> void:
 	if _markers != null and is_instance_valid(_markers):
@@ -1547,9 +1596,7 @@ func _build_markers(lv: Node) -> void:
 	var by_nest: Dictionary = props.get("nests", {})
 	var plain := String(by_tpl.get("wonder", ""))
 	for p: Dictionary in plan_list:
-		if bool(p.get("anchor", false)) or String(p["poi"]).begins_with("site:"):     # the farmstead stands already
-			continue
-		if ScenicPieces.has(String(p["poi"]).trim_prefix(WildPlaces.SCENIC)):         # it has a form of its own (_stand_scenic)
+		if bool(p.get("anchor", false)) or String(p["poi"]).begins_with("site:") or ScenicStand.seen_m(String(p["poi"])) > 0.0:     # these stand already
 			continue
 		var poi := String(p["poi"])
 		var tpl := String((wp.places.get(poi, {}) as Dictionary).get("template", ""))

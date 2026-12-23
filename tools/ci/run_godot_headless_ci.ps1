@@ -66,6 +66,8 @@ function Resolve-GodotConsole {
 $godot = Resolve-GodotConsole -Requested $GodotExe
 
 $godotSuites = @(
+    # Cloud Z: every script compiles, tests included (merges broke three unseen; about 1 min).
+    @{ Name = "test_every_script_loads"; Script = "res://tests/test_every_script_loads.gd" },
     @{ Name = "test_foes_come"; Script = "res://scenes/valley/tests/test_foes_come.gd" },
     @{ Name = "test_bout_and_guard"; Script = "res://scenes/valley/tests/test_bout_and_guard.gd" },
     @{ Name = "test_yard_lessons_near"; Script = "res://scenes/valley/tests/test_yard_lessons_near.gd" },
@@ -504,10 +506,16 @@ $godotSuites = @(
     @{ Name = "test_wild_country_nests"; Script = "res://tests/wild/test_wild_country_nests.gd" },
     # Cloud Y: the scenic places by biome, their acts and where the country sets them down (headless, seconds).
     @{ Name = "test_wild_scenic"; Script = "res://tests/wild/test_wild_scenic.gd" },
+    # Cloud Y (G137): the road's everyday life asks now and then, not at every step (headless, seconds).
+    @{ Name = "test_road_quiet"; Script = "res://tests/wild/test_road_quiet.gd" },
+    # Cloud Y: their forms: whole, unlike each other, open to foot and horse, on slopes, on workers (headless, a minute).
+    @{ Name = "test_wild_scenic_forms"; Script = "res://tests/wild/test_wild_scenic_forms.gd" },
     # The six forms built last (scenic_forms_d.gd): whole, bounded, solid where they are hard, the same each time (headless, seconds).
     @{ Name = "test_wild_scenic_forms_d"; Script = "res://tests/wild/test_wild_scenic_forms_d.gd" },
     # The same as a player meets one: REALM_REGION=1 set by the test, by keys to the nearest, its card, a load (about 10 min).
     @{ Name = "test_wild_scenic_reach"; Script = "res://tests/wild/test_wild_scenic_reach.gd" },
+    # Cloud Y: each scenic place with a form, come to on foot, in the saddle, by night, from the road, and after a load (REALM_REGION=1; long).
+    @{ Name = "test_wild_scenic_stand"; Script = "res://tests/wild/test_wild_scenic_stand.gd" },
     # Cloud Y, days two to four: the threads that call him onward, their data and rules (headless, seconds).
     @{ Name = "test_onward_data"; Script = "res://tests/wild/test_onward_data.gd" },
     # The same as a player meets them: New Journey by clicks, keys and card buttons, a load in the middle (minutes).
@@ -650,6 +658,10 @@ $godotSuites = @(
     # Cloud DB kinds live: a new-kind mouth's prompt names kind and size, the key takes the player in, the entry
     # banner names them (region on, seed 1; planted faults; ~3 min).
     @{ Name = "test_db_kinds_e2e"; Script = "res://scenes/valley/tests/test_db_kinds_e2e.gd" },
+    # Whoever opens a hoard wakes its keeper: sound, turn, and two seconds before it may strike (barrow and site level).
+    @{ Name = "test_hoard_wakes"; Script = "res://scenes/valley/tests/test_hoard_wakes.gd" },
+    # No body stands or walks with its shoulders in the rock, and none is shut in by its width: every kind, every pack room.
+    @{ Name = "test_wide_bodies"; Script = "res://world/dungeons/tests/test_wide_bodies.gd" },
     # Cloud DB life after: the model, caps, planted faults and the save (unit + ValleySession), then from New Journey with the
     # region on: a site cleared over the CommandBus, nights at the Flagon, the town's talk, the mouth and the banner (~4 min).
     @{ Name = "test_db_site_after"; Script = "res://world/dungeons/db/tests/test_db_site_after.gd" },

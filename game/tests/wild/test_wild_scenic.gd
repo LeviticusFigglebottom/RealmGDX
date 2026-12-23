@@ -9,13 +9,15 @@ extends SceneTree
 ##   SC4  a made-up country of each biome gets both of that biome's places, once each, never another biome's, clear of
 ##        towns and water as every place is, the same twice (planted: without the once-only rule a place stands twice)
 ##   SC5  the shipped file is what its sources say (tools/scenic/build_scenic.py writes it)
-##   SC6  every scenic place has a form (ScenicPieces)
-##   SC7  each form is whole, at most 60 000 triangles and 46 m, the same each time, follows the ground, no two alike, and
+##   SC6  every scenic place has a form (scenic_palette.json `forms`: scenic_forms.gd or ScenicPieces), but the few named in COMING
+##   SC7  each form of the second kit (ScenicPieces; test_wild_scenic_forms has the first) is whole, at most 60 000 triangles and 46 m, the same each time, follows the ground, no two alike, and
 ##        leaves the spot and the way to it open (planted: a wall before it)
 ##
 ## Run: godot --headless --path game --script res://tests/wild/test_wild_scenic.gd
 
 const CD := preload("res://tests/wild/test_wild_country_data.gd")
+
+const COMING: Array[String] = []      # forms still in work
 
 var checks := 0
 var fails := 0
@@ -73,7 +75,7 @@ static func _faults(wp: WildPlaces, ps: Dictionary) -> Array[String]:
 				out.append("%s: hours %s" % [id, e["hours"]])
 			free = free or (not e.has("cost_cp") and not e.has("hours"))
 			for t: String in [m["text"], m["hint"], m["result"]]:
-				if t.replace("{boon_text}", "").contains("{"):
+				if t.replace("{boon_note}", "").contains("{"):
 					out.append("%s: unfilled %s" % [id, t.left(40)])
 		if not free:
 			out.append("%s: nothing free at every hour" % id)
@@ -213,8 +215,11 @@ func _forms(ps: Dictionary) -> void:
 	var slow := 0.0
 	for id_v: Variant in ps.keys():
 		var id := String(id_v).trim_prefix(WildPlaces.SCENIC)
-		if not ScenicPieces.has(id):
+		if ScenicStand.seen_m(String(id_v)) <= 0.0 and not COMING.has(id):
 			none.append(id)
+		if ScenicStand.seen_m(String(id_v)) > 0.0 and COMING.has(id):
+			none.append(id + " has come: take it off COMING")
+		if not ScenicPieces.has(id):
 			continue
 		var t0 := Time.get_ticks_usec()
 		var a := ScenicPieces.make(id, 77)
@@ -230,7 +235,7 @@ func _forms(ps: Dictionary) -> void:
 		if alike.has(h):
 			bad.append("%s is %s" % [id, alike[h]])
 		alike[h] = id
-	var wall := {"arrays": ScenicPieces.make("one_tree", 77)["arrays"], "solids": [[Vector3(0, 1, 1), Vector3(2, 2, 1), 0.0]]}
+	var wall := {"arrays": ScenicPieces.make(ScenicPieces.ids()[0], 77)["arrays"], "solids": [[Vector3(0, 1, 1), Vector3(2, 2, 1), 0.0]]}
 	_gate("SC6", none.is_empty(), "every scenic place has a form", "%d without: %s" % [none.size(), str(none.slice(0, 12))])
 	_gate("SC7", bad.is_empty() and not form_faults("planted", wall).is_empty(), "each form is whole, bounded, the same each time, on its ground, and leaves the spot open (planted: a wall before it)",
 		"%s; slowest %.0f ms" % [str(bad.slice(0, 6)), slow])

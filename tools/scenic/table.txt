@@ -1,0 +1,75 @@
+# id | what one sees from afar | whose story it is | the nearest thing the game has (a POI kind, a nature piece n:, or another scenic place) | how near: 0 nothing like it, 1 a cousin, 2 mind it
+bell_field | a glitter on a wire between two bent trees, and a sound | a herdsman's | gallows_hill | 0
+chamois_stair | a white scar at the top of a zigzag of green ledges | the hunters' | cliff_dwellings | 1
+tide_chapel | a white cube on a black rock with a green waterline | a hermit's | sunken_temple | 1
+puffin_parliament | a green cap on a sea stack that will not keep still | drowned debtors' | tor | 1
+glass_footprints | nothing; a pale sheet among black cinders | someone who was carried | fossil_bed | 0
+sulphur_garden | a yellow patch that steams | a potter's widow's | sulfur_vent | 2
+listening_heads | eleven tall hats leaning together | nobody's; they are listening | standing_stones | 1
+agate_log | a fallen trunk that flashes red | a settler's boy's | fossil_bed | 1
+answering_hollow | a ring of white trunks round a bowl of grass | two sisters' | n:blossom_ring | 1
+letter_trees | nine birches in a row, too dark for birches | conscripts' | giant_tree | 0
+last_garden | one square of green in a violet waste | an old woman who had just put the beans in | beehive_garden | 1
+clock_house | a single clean lit window | a family of five's | haunted_manor | 2
+petal_weir | a pink line across a brook | girls', and now the old's | fishing_weir | 1
+long_table | a long white cloth under blossom, with candles by day | the thirteenth guest's | n:orchard | 0
+dew_mirror | a piece of sky lying on a hilltop | the shepherds' | waterhole | 1
+down_moon | the moon, resting on the ridge | two villages' | chalk_figure | 0
+organ_cave | puffs of spray out of the turf | a wrecker's | sinkhole | 1
+widows_benches | a small bench with the whole sea behind it | three widows' | lighthouse | 0
+rose_window | a sheet of coloured light standing on edge | travellers of four faiths' | geode_grotto | 1
+tuning_field | rows of small blue lights going on and off | a deaf bell founder's | resonance_spire | 2
+drowned_light | one pillar of sun in a black wood | the charcoal burners' | giant_tree | 0
+moss_king | a hill with a shoulder | the foresters' | giant_grave | 2
+singing_slope | a smoking crest on the tallest dune | two armies' | buried_city | 0
+door_in_sand | a blue upright stroke on bare sand | a daughter's | mirage_shrine | 0
+flowering_boots | a straggling yellow line across black mud | those who let go of their boots | bog_body_site | 0
+butter_hole | an ink spot in ochre moss with pegs round it | a family's, and their great-great-grandmother's | peat_cuttings | 1
+lace_lady | a white bell of lace twice a man's height, with a light in it | a lacemaker's | mushroom_hollow | 1
+post_office | roots of light running to one stump | the aunt's | spore_shrine | 1
+returned_things | grey tables on blue stems, laid with odds and ends | everyone who ever dropped anything | ice_shrine | 0
+the_waltz | a dark window in the snow, with red in it | two dancers' | ice_cave | 0
+eleven_shirts | white signals flying from a mast, on a moor | whoever is wet | hanging_tree | 0
+two_crofts | two huts and one smoke | two brothers' | shepherd_hut | 1
+ladder_tree | a tree that stands out of the forest's roof | a boy's who went up | giant_tree | 2
+frog_choir | a square of carved stone in the roots, full of sound | the priests', and the frogs' | overgrown_ziggurat | 1
+needle_bridge | a green thread between two stone towers | a grandfather's | natural_arch | 1
+basket_shop | a stone needle with trees for hair and a rope down its face | a man's who wished to be alone | resonance_spire | 0
+upside_down_boat | a black hull, keel up, with a chimney | a man's who was told he would drown | shipwreck | 1
+glass_shore | a bay that glints in three colours | a glass blower's, and his daughter's | n:pool | 0
+lamp_trees | three trees that blink together | the boatmen's | hanging_tree | 0
+stilt_shrine | a doll's house on long legs, with washing-line colours | the first to build on legs | stilt_village_ruin | 1
+stump_school | rows of stumps, facing one | eleven pupils' | n:stump_ring | 2
+borrowed_axe | a coat hanging on a tree by nothing | a girl's who was hungry | hanging_tree | 0
+hour_graves | a black needle, and its shadow going round | a clockmaker's household | mausoleum_row | 1
+kings_picnic | the one small green mound among the giants | a cook's | barrow | 2
+sharing_stone | brass winking on a stone in turquoise water | two tribes at war | waterhole | 1
+palm_of_debts | a palm with coloured rain hanging from it | everyone who owes | caravanserai | 0
+combed_gold | yellow hair blowing along black rock | a bride's who could not sit down | glass_garden | 1
+ember_nursery | an orange seam with flower pots round it | a woman's who has seen more springs than anyone | lava_tube | 1
+acorn_bank | a silver trunk that looks as though it had been knitted | savers' | giant_tree | 1
+echo_saw | a mill wheel turning beside a silent shed | a sawyer's partner's | windmill | 2
+hand_wall | a rust-coloured overhang that seems to be waving | somebody's who came back forty times | cliff_dwellings | 1
+long_swing | two pale lines from the sky, and something going to and fro | a rope maker's daughter's | natural_arch | 0
+stray_field | sunflowers behind a fence, on a mud bank, crooked | a farmer's who woke in another parish | floodgate | 0
+silt_library | a long reed roof with shelves instead of walls | whoever wrote one | drowned_village | 1
+ship_of_birds | the ribs of a ship, and every rib alive | a town's that watched the grain go | shipwreck | 2
+salt_widow | a white woman looking down the road | a joke of the salters' | salt_pans | 0
+judges_baobab | a grey tree as wide as a house, with a door | two who came out engaged | giant_tree | 2
+elephants_road | a dead straight trench to the skyline | the oldest cow's | mammoth_graveyard | 0
+leashed_stone | a rock in the sky, on a chain | a village's that bought some shade | skyshard_isle | 1
+staircase_house | stones rising in a curve to an apple tree in the air | an old woman's with goats | skyshard_isle | 2
+horse_poles | nine posts in a row on empty grass | nine riders' who were asked to wait | nomad_camp | 0
+sky_drum | a round table on a low rise, which is a drum | the tents' | kurgan | 0
+sauna_for_the_dead | a red spark under the eaves, and steam | the dead's, on the shortest day | hot_spring | 1
+wolf_mother | the blackest spruce, with something small hung in it | a child's who smelt of wolf | wolf_den | 0
+scarecrow_wedding | a crowd in its best clothes, standing in the barley | a bride's whose hay was lost | n:hives | 0
+hay_cathedral | a golden loaf as high as a house | whoever would rather not sleep at home | windmill | 0
+one_tree | a signboard and a rope fence, round nothing | the people's who are proud of it | giant_tree | 0
+red_thread | one red line ruled to the horizon | a woman's who was ten steps from her door | mammoth_graveyard | 0
+glow_stair | stars, where there cannot be any | a miner's who lay down to die | cave_mouth | 1
+slow_drop | two pale points about to meet, and a child's chair | whoever will be there | cave_mouth | 1
+piano_field | something gilded, with its lid up, among pikes | a boy's who played for as long as he could | battlefield | 1
+poppy_line | a red field that stops as if at a wall | a gardener's, or nobody's | battlefield | 1
+gourd_council | a ring of orange faces under black trees | a witch's who outlived her friends | witch_hut | 1
+crooked_house | a house nearer to the road than it was | the house's own | witch_hut | 2

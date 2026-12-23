@@ -786,7 +786,43 @@ func _summary() -> Dictionary:
 		"looks_per_10": snappedf(n_look / maxf(end / BIN_S, 0.01), 0.1), "acts_per_10": snappedf(n_act / maxf(end / BIN_S, 0.01), 0.1),
 		"look_moments": moments.size(), "echo_toasts": echoes, "moments_per_10": snappedf(moments.size() / maxf(end / BIN_S, 0.01), 0.1),
 		"mean_s_between_moments": roundi(end / maxf(moments.size(), 1.0)), "longest_without_a_look_moment_s": roundi(mlong), "moments": moments,
-		"longest_nothing_s": roundi(lg), "longest_nothing_at": lg_at, "gaps_over_2min": long_gaps, "bins": bins}
+		"longest_nothing_s": roundi(lg), "longest_nothing_at": lg_at, "gaps_over_2min": long_gaps, "bins": bins, "gauge": _gauge()}
+
+
+## The gauge of SPEC_LEDGER G137, road by road: minutes of play between two things to act on (from setting out to the first, and from the last to the
+## end of the road, counted too). Two within MOMENT_S of each other are one.
+func _gauge() -> Array:
+	var roads := {}
+	var order: Array[String] = []
+	var last_leg := ""
+	for e: Dictionary in events:
+		var lg := String(e["leg"])
+		if not roads.has(lg):
+			roads[lg] = {"from": float(e["t"]), "to": float(e["t"]), "acts": [] as Array[float]}
+			order.append(lg)
+			if roads.has(last_leg):
+				(roads[lg] as Dictionary)["from"] = float((roads[last_leg] as Dictionary)["to"])
+		last_leg = lg
+		var r: Dictionary = roads[lg]
+		r["to"] = float(e["t"])
+		var ts: Array[float] = r["acts"]
+		if String(e["cat"]) == "act" and (ts.is_empty() or float(e["t"]) - ts[ts.size() - 1] > MOMENT_S):
+			ts.append(float(e["t"]))
+	var out: Array = []
+	for lg: String in order:
+		var r: Dictionary = roads[lg]
+		var marks: Array[float] = [float(r["from"])]
+		marks.append_array(r["acts"] as Array[float])
+		marks.append(float(r["to"]))
+		var longest := 0.0
+		var shortest := INF
+		for i in range(1, marks.size()):
+			longest = maxf(longest, marks[i] - marks[i - 1])
+			if i > 1 and i < marks.size() - 1:
+				shortest = minf(shortest, marks[i] - marks[i - 1])
+		out.append({"road": lg, "min": snappedf((float(r["to"]) - float(r["from"])) / 60.0, 0.1), "acts": (r["acts"] as Array).size(),
+			"longest_min": snappedf(longest / 60.0, 0.1), "shortest_min": snappedf(shortest / 60.0, 0.1) if is_finite(shortest) else -1.0})
+	return out
 
 
 func _event_at(t: float) -> Dictionary:

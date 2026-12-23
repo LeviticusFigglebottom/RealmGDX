@@ -1,0 +1,8 @@
+{
+ "format": "realm-road-quiet/1", "schema_version": 1,
+ "doc": "How often the road's everyday life asks for a hand (game/world/wild/road_quiet.gd, docs/cloud/y/COUNTRY.md). The providers named here (ValleyLife) are the travellers, the camps, the beasts by the way: always there to be seen. While a player walks on, one of them at most has words for the key, and then none for between_s seconds of play; whoever stands still for still_s has the words of all he stands by. What is rare or his own business (encounters, places, threads, villains) is not held back.",
+ "everyday": ["roadlife", "wayside"],
+ "between_s": 150.0,
+ "still_s": 0.25,
+ "still_mps": 0.6
+}
