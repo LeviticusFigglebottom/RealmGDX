@@ -193,7 +193,7 @@ Under the hall's own door (`cottage_ne`; the hall card has "Go down to the counc
   that wide inside (the cottages are 7 x 6 m outside, the Flagon's hall is its own scene), and a new or wider house changes the voxel world: every shipped
   cache and the hamlet's goldens. So it is a vault 12 m under that door, wider than the house over it, with its own walls: no voxel of the world, no
   seed and no site changes. `ValleyWorld.rooms_below` tells the fall net that who stands in it is not lost; `ValleyLife.room_of` keeps the street above out of reach of the key.
-- **When.** The council still votes every seventh day (ValleyCouncil). It *sits* the evening before that day turns, 17:00 to 22:00; a vote taken in the room, or at 22:00, is
+- **When.** The council still votes every seventh day (ValleyCouncil). It *sits* the evening before that day turns, 17:00 to 22:00; a vote taken while a player is in the room (at 22:00 at the latest) is
   that sitting (`sat_for`), and the turn of the day takes only what is left. `sits_when()` says it everywhere; the notice board says it on the day.
 - **What is before it.** A member's motions as before (`propose`). With none, the town's own business (`next_item`), put by the councillor who wants it most, but only once somebody has come down
   to hear it: unheard, it waits a week. So a town nobody listens to changes as little as it did before (soak, `test_life_factions`).

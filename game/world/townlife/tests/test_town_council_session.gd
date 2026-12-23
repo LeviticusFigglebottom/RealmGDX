@@ -14,6 +14,8 @@ extends SceneTree
 ##        the vote less the wrong player's word is another vote
 ##   CS6  nobody calls the vote: at 22:00 it is taken with the player there, and told; planted: not at 21:00; the day's turn does not vote again
 ##   CS7  the stall toll through the chamber: carried, every stall is cheaper by the council's own bound; planted: voted down, no price moves
+##   CS9  the quarrel the town puts before the council (ValleyMatters) begins and ends on the same days whether frames are many or
+##        none between the nights; planted: left to the frames' poll it does not
 ##   CS8  a save and a load keep the motion, who put it, both words, the chair and its promise
 ## Run: godot --headless --path game --script res://world/townlife/tests/test_town_council_session.gd
 
@@ -38,7 +40,12 @@ class World extends Node3D:
 	var culture_id := &"hearthfolk"
 
 
+class Clock extends Node:
+	signal day_rolled(day_start: int, days: int)
+
+
 class Valley extends Node:
+	var living_clock: Clock = null
 	var session: ValleySession = null
 	var local_slot := 0
 	var world: World = null
@@ -170,9 +177,8 @@ func _run() -> void:
 		_ten_o_clock()
 		_toll()
 		_saved()
-		var last := lv.session
+		_same_days()
 		lv.free()
-		last.release()
 	print("TOWN COUNCIL SESSION: %d/%d passed" % [_n - _fails, _n])
 	quit(1 if _fails > 0 else 0)
 
@@ -392,6 +398,41 @@ func _toll_vote(score: float) -> Array:
 		out[String(g)] = [s.buy_price(g), now]
 		s.policy_buy_relief_bp = bp
 	return [bool((_c().last_outcomes()[-1] as Dictionary)["passed"]), out]
+
+
+## Forty days of a fresh journey, `polls` frames of a second in each, the council and the matter told of each day's turn as LivingClock tells
+## them: what began and ended when.
+func _forty(polls: int, told: bool) -> String:
+	var s := ValleySession.new()
+	s.boot({"seed": 11, "preset": "old_empire", "jump_in_year": 2, "player_slots": [0], "starting_coin": 100})
+	_valley(s)
+	var vm := ValleyMatters.new()
+	if told:
+		lv.living_clock = Clock.new()
+		lv.add_child(lv.living_clock)
+	vm.on_valley_tick(lv, 0.01)
+	var d0 := _c().today()
+	for d in range(1, 41):
+		s.chronicle.run_to_tick((d0 + d) * 1440 + 8 * 60)
+		_c().on_day()
+		if told:
+			lv.living_clock.day_rolled.emit((d0 + d) * 1440, 1)
+		if d % 9 == polls or polls > 1:
+			for _i in 8:
+				vm.on_valley_tick(lv, 0.25)
+	var out := str(vm.log)
+	s.release()
+	return out
+
+
+func _same_days() -> void:
+	lv.session.release()
+	var many := _forty(3, true)
+	var few := _forty(1, true)
+	var p_many := _forty(3, false)
+	var p_few := _forty(1, false)
+	_ok("CS9", many == few and many.contains("began"), "the town's quarrels fall on the same days however the frames fall (planted: by the poll alone they do not)", many.left(260))
+	_ok("CS9p", p_many != p_few, "planted: left to the poll", "%s | %s" % [p_many.left(140), p_few.left(140)])
 
 
 func _saved() -> void:

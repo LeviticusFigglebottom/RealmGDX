@@ -175,10 +175,9 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	var st := state_of(lv)
 	if here and st == "sitting":
 		c.open_sitting()
-	elif c.sits_in_days() == 1 and TownLife.hour_of(lv) >= float(cfg().get("to_hour", 22)) and not c.open_motions(c.town_faction()).is_empty():
-		c.sit_tonight()
-		if here:
-			result(lv)
+	elif here and c.sits_in_days() == 1 and TownLife.hour_of(lv) >= float(cfg().get("to_hour", 22)) and not c.open_motions(c.town_faction()).is_empty():
+		c.sit_tonight()        # with nobody down here to see it, it is the turn of the day's: no frame decides its date
+		result(lv)
 	fill(lv, here or pc.global_position.distance_to(r.at(CouncilRoom.DOOR) + Vector3.UP * CouncilRoom.DEPTH_M) < FILL_M)
 
 
