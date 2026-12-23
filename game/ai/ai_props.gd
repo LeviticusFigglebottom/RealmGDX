@@ -105,6 +105,20 @@ const FIT := {
 }
 
 
+## Tankards that stand on a table instead of hanging in a fist: one MultiMesh for `n` of them ...
+static func standing_tankards(node_name: String, n: int) -> MultiMeshInstance3D:
+	return AiVoxelModels.make_multimesh(node_name, "tankard", n)
+
+
+## ... and where one stands: the middle of its foot at `at`, its handle turned by `yaw`. (In the model the mouth is at +z,
+## the foot three voxels under the fist and the middle of the body five beyond it.)
+static func tankard_at(at: Vector3, yaw: float) -> Transform3D:
+	var k := float(FIT[&"tankard"].size)
+	var foot := Vector3(0.0, -5.0 * S, AiVoxelModels.mesh("tankard").get_aabb().position.z)
+	var turn := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, -PI / 2.0) * Basis.from_scale(Vector3.ONE * k)
+	return Transform3D(turn, at - turn * foot)
+
+
 ## The watch carry the armoury's own ash spear: the prop's shaft was a whole voxel thick, more than a fist can close on.
 const SPEAR_BUTT_M := 0.92         # the butt hangs this far below the fist, just clear of the ground
 

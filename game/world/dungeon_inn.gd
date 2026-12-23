@@ -202,7 +202,7 @@ func _bar() -> void:
 		kit.lantern(Vector3i(BAR_X0 + 8, HI.y - 8, z), 26)
 	# Bar stools.
 	for z in range(BAR_Z0 + 10, BAR_Z1 - 6, 18):
-		kit.stool(Vector3i(BAR_X0 - 8, FY, z))
+		kit.stool(Vector3i(BAR_X0 - 8, FY, z), 11)      # the bar is 18 high
 	# On the bar: mugs, a bowl of stew, coins, a candle, a jug.
 	var p := BAR_TOP
 	kit.mug(Vector3i(BAR_X0 + 3, p, BAR_Z0 + 8))
@@ -369,10 +369,10 @@ func _tables() -> void:
 
 
 func _trestle(o: Vector3i, len: int) -> void:
-	kit.table(o, len, 14, 14)
+	kit.table(o, len, 14, DungeonKit.TABLE_H)
 	kit.bench(o + Vector3i(2, 0, -6), len - 4)
 	kit.bench(o + Vector3i(2, 0, 16), len - 4)
-	var top := o.y + 14
+	var top := o.y + DungeonKit.TABLE_H
 	var foods: Array[StringName] = [&"bread", &"meat", &"cheese", &"stew"]
 	var x := o.x + 6
 	var i := 0
@@ -389,11 +389,11 @@ func _trestle(o: Vector3i, len: int) -> void:
 
 
 func _round(c: Vector3i, r: int, seed: int) -> void:
-	kit.round_table(c, r, 14)
-	var top := c.y + 14
-	kit.item(&"candle", c + Vector3i(0, 14, -1), Vector3i(1, 0, 0), Vector3i(0, 0, 1), seed)
-	kit.mug(c + Vector3i(3, 14, 3))
-	kit.plate(c + Vector3i(-3, 14, 3), [&"bread", &"cheese", &"meat"][seed % 3], seed)
+	kit.round_table(c, r, DungeonKit.TABLE_H)
+	var top := c.y + DungeonKit.TABLE_H
+	kit.item(&"candle", c + Vector3i(0, DungeonKit.TABLE_H, -1), Vector3i(1, 0, 0), Vector3i(0, 0, 1), seed)
+	kit.mug(c + Vector3i(3, DungeonKit.TABLE_H, 3))
+	kit.plate(c + Vector3i(-3, DungeonKit.TABLE_H, 3), [&"bread", &"cheese", &"meat"][seed % 3], seed)
 	# Dice and a few coins.
 	b.put(c.x + 3, top, c.z - 3, &"bone", 2)
 	b.put(c.x + 4, top, c.z - 2, &"bone", 2)
@@ -405,7 +405,7 @@ func _round(c: Vector3i, r: int, seed: int) -> void:
 
 ## Who is in tonight: the plan's seating list (DungeonPlan.inn_patrons_reference() for the reference),
 ## each a PatronBuilder recipe from NpcLook.patron_recipe(name), animated by VoxelNpc. Seats: benches and
-## stools have their tops 9 up; a sitter's anchor is the seat under their neck, facing `face` or at `yaw`.
+## stools have their tops DungeonKit.SEAT_H up; a sitter's anchor is the seat under their neck, facing `face` or at `yaw`.
 func _patrons() -> void:
 	var fy := float(FY)
 	var p: Array = b.anchors.patrons

@@ -228,7 +228,7 @@ func _guardroom() -> void:
 		for dz in range(-2, 2):
 			for dy in 3:
 				if Vector3(dx, dy * 1.4, dz + 0.5).length() < 2.8:
-					b.put(lo.x + 50 + dx, lo.y + 9 + dy, hi.z - 2 + dz, &"iron", 1 if dy < 2 else 0)
+					b.put(lo.x + 50 + dx, lo.y + DungeonKit.SEAT_H + dy, hi.z - 2 + dz, &"iron", 1 if dy < 2 else 0)
 	k.boots(Vector3i(lo.x + 40, lo.y, hi.z - 8), X, Z, false)
 	b.torch(Vector3i(lo.x + 92, lo.y + 30, lo.z), Z)
 	b.torch(Vector3i(lo.x + 4, lo.y + 30, hi.z - 1), -Z)
@@ -246,8 +246,8 @@ func _guardroom() -> void:
 	k.barrel(Vector3i(e - 84, lo.y, hi.z - 6), 4, 11)
 	# The card game, mid-hand, with room to walk round it: cards dealt, a pot of coin, mugs, dice.
 	var t := Vector3i(e - 66, lo.y, lo.z + 20)
-	k.table(t, 24, 14, 13)
-	var top := lo.y + 13
+	k.table(t, 24, 14, DungeonKit.TABLE_H)
+	var top := lo.y + DungeonKit.TABLE_H
 	for c in 4:
 		var cx := t.x + 3 + c * 5
 		for dz in 2:

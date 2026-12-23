@@ -211,8 +211,8 @@ func _company(r: Dictionary) -> void:
 	# The table: map spread out, a dagger stuck in it, dice, mugs, a gnawed bone, the candle.
 	var tx := lo.x + 26
 	var tz := lo.z + 30
-	k.table(Vector3i(tx, y0, tz), 26, 14, 13)
-	var top := y0 + 13
+	k.table(Vector3i(tx, y0, tz), 26, 14, DungeonKit.TABLE_H)
+	var top := y0 + DungeonKit.TABLE_H
 	for x in range(tx + 4, tx + 18):
 		for z in range(tz + 2, tz + 11):
 			var ink := absf(VoxelVolume.value_noise(x / 4.0, z / 4.0, 9) - 0.5) < 0.06

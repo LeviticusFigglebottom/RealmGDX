@@ -6,6 +6,8 @@ extends RefCounted
 ## room builds from these so the generator can reuse them. Small items take a local frame:
 ## o = front-left-bottom, a = along, d = away from the viewer, up = +y.
 
+const SEAT_H := 7            # seats: air begins 7 over the floor (docs SCALE.md, 0.44 m)
+const TABLE_H := 12          # tables: 0.75 m
 var b: DungeonBuilder
 
 
@@ -99,22 +101,23 @@ func cat(c: Vector3i, coat := &"fur") -> void:
 		b.put(c.x + int(cos(a) * 7.0), c.y, c.z + int(sin(a) * 5.0) + 2, coat, 2 if k < 8 else 0)
 
 
+## Its back is to -x. Seat SEAT_H up, arms a forearm's height over it.
 func armchair(o: Vector3i) -> void:
 	var w := 14
-	b.box(o, o + Vector3i(2, 6, 2), &"dtimber")
-	b.box(o + Vector3i(w - 2, 0, 0), o + Vector3i(w, 6, 2), &"dtimber")
-	b.box(o + Vector3i(0, 0, w - 2), o + Vector3i(2, 6, w), &"dtimber")
-	b.box(o + Vector3i(w - 2, 0, w - 2), o + Vector3i(w, 6, w), &"dtimber")
-	for y in range(6, 9):
+	var deep := 12
+	for x: int in [0, deep - 2]:
+		for z: int in [0, w - 2]:
+			b.box(o + Vector3i(x, 0, z), o + Vector3i(x + 2, SEAT_H - 3, z + 2), &"dtimber")
+	for y in range(SEAT_H - 3, SEAT_H):
 		for z in range(0, w):
-			for x in range(0, w):
-				b.put(o.x + x, o.y + y, o.z + z, &"rug", 1 if y < 8 else 2)
-	for y in range(9, 26):
+			for x in range(0, deep):
+				b.put(o.x + x, o.y + y, o.z + z, &"rug", 1 if y < SEAT_H - 1 else 2)
+	for y in range(SEAT_H, SEAT_H + 14):
 		for z in range(0, w):
 			for x in range(0, 3):
-				b.put(o.x + x, o.y + y, o.z + z, &"rug", 1 if y < 24 and z > 1 and z < w - 2 else 0)
+				b.put(o.x + x, o.y + y, o.z + z, &"rug", 1 if y < SEAT_H + 12 and z > 1 and z < w - 2 else 0)
 	for side: int in [0, w - 3]:
-		b.box(o + Vector3i(0, 9, side), o + Vector3i(w, 14, side + 3), &"dtimber")
+		b.box(o + Vector3i(0, SEAT_H, side), o + Vector3i(deep, SEAT_H + 4, side + 3), &"dtimber")
 
 
 func sword(base: Vector3i) -> void:
@@ -530,9 +533,9 @@ func table(o: Vector3i, len: int, width: int, top_h: int) -> void:
 func bench(o: Vector3i, len: int) -> void:
 	for i in len:
 		for j in 4:
-			b.put(o.x + i, o.y + 8, o.z + j, &"dplank", 2 if j > 0 and j < 3 else 1)
+			b.put(o.x + i, o.y + SEAT_H - 1, o.z + j, &"dplank", 2 if j > 0 and j < 3 else 1)
 	for i: int in [2, len - 3]:
-		for k in 8:
+		for k in SEAT_H - 1:
 			b.put(o.x + i, o.y + k, o.z + 1, &"dtimber", 1)
 			b.put(o.x + i, o.y + k, o.z + 2, &"dtimber", 2)
 
@@ -549,13 +552,13 @@ func round_table(c: Vector3i, r: int, top_h: int) -> void:
 		b.put(c.x + d.x, c.y, c.z + d.y, &"dtimber", 2)
 
 
-func stool(c: Vector3i) -> void:
+func stool(c: Vector3i, high := SEAT_H) -> void:
 	for dz in range(-2, 3):
 		for dx in range(-2, 3):
 			if absi(dx) + absi(dz) < 4:
-				b.put(c.x + dx, c.y + 8, c.z + dz, &"dplank", 2)
+				b.put(c.x + dx, c.y + high - 1, c.z + dz, &"dplank", 2)
 	for d: Vector2i in [Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(1, 1)]:
-		for k in 8:
+		for k in high - 1:
 			b.put(c.x + d.x, c.y + k, c.z + d.y, &"dtimber", 1)
 
 
@@ -594,8 +597,13 @@ func plate(p: Vector3i, food: StringName, seed: int) -> void:
 			b.put(p.x + 1, p.y + 2, p.z, &"herb", 1)
 
 
-## A tankard of ale (wooden, iron hoops, a foamy head); returns nothing.
+## A tankard of ale. A host that draws small things itself lists them in anchors.mugs [where it stands (voxels), its turn]
+## and gets AiProps' tankard, 13 cm across; for the others it is cut from whole voxels, twice the size of a real one.
 func mug(p: Vector3i, foam := true) -> void:
+	var anchors: Variant = b.get(&"anchors")
+	if anchors is Dictionary and (anchors as Dictionary).has("mugs"):
+		(anchors["mugs"] as Array).append([Vector3(p.x + 0.5, p.y, p.z + 0.5), float(posmod(p.x * 37 + p.z * 101, 63)) * 0.1])
+		return
 	for k in 4:
 		for dz in range(-1, 2):
 			for dx in range(-1, 2):

@@ -196,25 +196,20 @@ func _cosy_corner() -> void:
 	for dz in range(-6, 7):
 		for dx in range(-6, 7):
 			if dx * dx + dz * dz <= 38:
-				b.put(t.x + dx, FY + 12, t.z + dz, &"dplank", 2 if dx * dx + dz * dz < 26 else 1)
-	b.box(Vector3i(t.x - 1, FY, t.z - 1), Vector3i(t.x + 1, FY + 12, t.z + 1), &"dtimber")
+				b.put(t.x + dx, FY + 11, t.z + dz, &"dplank", 2 if dx * dx + dz * dz < 26 else 1)
+	b.box(Vector3i(t.x - 1, FY, t.z - 1), Vector3i(t.x + 1, FY + 11, t.z + 1), &"dtimber")
 	b.box(Vector3i(t.x - 4, FY, t.z - 4), Vector3i(t.x + 4, FY + 1, t.z + 4), &"dtimber")
-	kit.item(&"candle", Vector3i(t.x - 2, FY + 13, t.z - 2), Vector3i(1, 0, 0), Vector3i(0, 0, 1), 1)
+	kit.item(&"candle", Vector3i(t.x - 2, FY + 12, t.z - 2), Vector3i(1, 0, 0), Vector3i(0, 0, 1), 1)
 	# A mug and a few cards.
-	for k in 3:
-		for dz in range(0, 3):
-			for dx in range(0, 3):
-				if not (dx == 1 and dz == 1) or k == 0:
-					b.put(t.x + 2 + dx, FY + 13 + k, t.z + dz, &"clay", 1)
-	b.put(t.x + 5, FY + 14, t.z + 1, &"clay", 0)
+	kit.mug(Vector3i(t.x + 3, FY + 12, t.z + 1), false)
 	for c in 3:
-		b.put(t.x - 3 + c * 2, FY + 13, t.z + 3 + (c % 2), &"bone", 2)
+		b.put(t.x - 3 + c * 2, FY + 12, t.z + 3 + (c % 2), &"bone", 2)
 	for dz in range(-3, 4):
 		for dx in range(-3, 4):
 			if dx * dx + dz * dz <= 10:
-				b.put(t.x + 12 + dx, FY + 8, t.z + dz, &"dplank", 2)
+				b.put(t.x + 12 + dx, FY + 6, t.z + dz, &"dplank", 2)
 	for p: Vector2i in [Vector2i(10, -2), Vector2i(14, -2), Vector2i(12, 2)]:
-		b.box(Vector3i(t.x + p.x, FY, t.z + p.y), Vector3i(t.x + p.x + 1, FY + 8, t.z + p.y + 1), &"dtimber")
+		b.box(Vector3i(t.x + p.x, FY, t.z + p.y), Vector3i(t.x + p.x + 1, FY + 6, t.z + p.y + 1), &"dtimber")
 	kit.barrel(Vector3i(CX0 - 10, FY, HI.z - 10), 6, 14)
 	for s in 4:
 		var p := Vector3i(CX0 - 12 + (s % 2) * 4, FY + 14, HI.z - 12 + (s / 2) * 4)

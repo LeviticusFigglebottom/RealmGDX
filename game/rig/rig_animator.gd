@@ -95,6 +95,8 @@ var last_hit_strength := 0.6  # the last hit_react strength
 # ---- riding inputs (combat-anim round two; HorseBody sets them each tick while carrying the rider) ----
 var leg_k := 1.0              # this body's legs against the board's, and its hips at rest (m): RigActor sets them
 var hips_rest := 0.5625
+const SEAT_JOINT := 0.6 / 16.0  # a sitter's hip joints over the seat (m), as in NpcAssembler.apply_posture
+var seat_m := 7.0 / 16.0       # the seat's height over the floor he sits at (docs SCALE.md: 7 voxels)
 var saddle: SaddleFight = null   # what the rider fights with there (RigActor.saddle), or null
 var ride := false             # astride a mount: the ride pose takes the seat (not `sit`: a rider is not sitting)
 var ride_gait := &"halt"      # the mount's gait: halt | walk | trot | canter | gallop | back
@@ -445,6 +447,8 @@ func evaluate(dt: float) -> Dictionary:
 		# How far the body may sink onto its legs: a little, but deep in a heavy two-handed blow or a spear's lunge.
 		var deep := fsm != null and fsm.is_attack() and ((fsm.heavy and _last_weapon_stance in TWO_HAND_STANCES) or (_last_weapon_stance == &"polearm" and fsm.dir == &"thrust"))
 		p[&"plant"] = Vector3(plant_w, 0.16 if deep else 0.07, 0.0)
+	if sit == &"sit" and not ride and not dead and air_w < 0.5 and ride_w < 0.5:
+		p[&"plant"] = Vector3(maxf(plant_w, sit_w), 0.0, 0.0)
 	_last = p
 	return _to_radians(p)
 
@@ -588,7 +592,12 @@ func _base(dt: float) -> Dictionary:
 	# Sitting replaces the legs (the seat takes the weight).
 	if sit_w > 0.001:
 		var sp := style.pose(sit if sit != &"" else &"sit")
-		if sit != &"" and leg_k != 1.0:
+		if sit == &"sit" and not ride:
+			# On a seat of seat_m the hip joints lie a hand's half over it on every body, long legs or short; the feet are then
+			# set on the floor (below), and the knees come where that puts them.
+			sp = sp.duplicate()
+			sp[&"hips_offset"] = Vector3(0.0, (seat_m + SEAT_JOINT - hips_rest) / S, (sp.get(&"hips_offset", Vector3.ZERO) as Vector3).z) / leg_k
+		elif sit != &"" and leg_k != 1.0:
 			# The hips stay where the bench is; on longer legs it is the feet that stand further out (real_hips scales both).
 			sp = sp.duplicate()
 			var seat_at: Vector3 = sp.get(&"hips_offset", Vector3.ZERO)
