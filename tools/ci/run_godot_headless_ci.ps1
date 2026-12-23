@@ -71,6 +71,8 @@ $godotSuites = @(
     @{ Name = "test_foes_come"; Script = "res://scenes/valley/tests/test_foes_come.gd" },
     @{ Name = "test_bout_and_guard"; Script = "res://scenes/valley/tests/test_bout_and_guard.gd" },
     @{ Name = "test_door_in_a_fight"; Script = "res://scenes/valley/tests/test_door_in_a_fight.gd" },
+    @{ Name = "test_shut_door"; Script = "res://scenes/valley/tests/test_shut_door.gd" },
+    @{ Name = "test_door_way_round"; Script = "res://world/dungeons/tests/test_door_way_round.gd" },
     @{ Name = "test_aldric_sweep"; Script = "res://scenes/valley/tests/test_aldric_sweep.gd" },
     @{ Name = "test_pressed_home"; Script = "res://combat/tests/test_pressed_home.gd" },
     @{ Name = "test_yard_lessons_near"; Script = "res://scenes/valley/tests/test_yard_lessons_near.gd" },
@@ -734,6 +736,7 @@ $godotSuites = @(
     @{ Name = "test_valley_site_dungeons_live_backend"; Script = "res://tests/world/test_valley_site_dungeons_live_backend.gd" },
     # Stage 3 C3: site dungeon levels mounted in their roster slots, region on (WIRING.md items 5-6; ~3 min).
     @{ Name = "test_valley_site_dungeon_mount"; Script = "res://scenes/valley/tests/test_valley_site_dungeon_mount.gd" },
+    @{ Name = "test_site_break"; Script = "res://scenes/valley/tests/test_site_break.gd" },
     # Cloud S live reach: banner purpose and story, clues and lore by the interact key into the save, a puzzle solved (~3 min).
     @{ Name = "test_s_site_dungeon_reach"; Script = "res://scenes/valley/tests/test_s_site_dungeon_reach.gd" },
     # Cloud DB kinds live: a new-kind mouth's prompt names kind and size, the key takes the player in, the entry
@@ -767,6 +770,7 @@ $godotSuites = @(
     @{ Name = "test_db_loot_ten"; Script = "res://world/dungeons/db/tests/test_db_loot_ten.gd" },
     @{ Name = "test_db_loot_reach"; Script = "res://world/dungeons/db/tests/test_db_loot_reach.gd" },
     @{ Name = "test_db_trophy"; Script = "res://world/dungeons/db/tests/test_db_trophy.gd" },
+    @{ Name = "test_site_moments"; Script = "res://world/dungeons/tests/test_site_moments.gd" },
     # Cloud DB proof bots, CI mode: novice, steady and expert bots clear a sample of kinds x sizes through the player's
     # commands on a sim clock; bands (steady clears tier 1, expert deaths, no untold deaths, dead ends, repeats, stuck,
     # time) each with a planted fault (~8 min). Full mode: world/dungeons/db/tools/run_db_bots.gd (docs/cloud/db/BOTS.md).

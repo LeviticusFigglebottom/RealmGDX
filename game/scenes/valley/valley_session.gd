@@ -3596,6 +3596,12 @@ func record_site_dungeon_progress(
 			res = save.open_shortcut(player_slot, site_id)
 		"open_oneway":
 			res = save.open_oneway(player_slot, site_id, String(arg))
+		"look_in_thing":
+			res = save.break_thing(player_slot, site_id, SiteBreak.LOOKED + String(arg))
+		"break_thing":
+			res = save.break_thing(player_slot, site_id, String(arg))
+		"shut_door", "open_door":   # an unlocked door shut behind one, or opened again (SiteDoors)
+			res = save.shut_door(site_id, String(arg), action == "shut_door")
 		"spring_trap":
 			res = save.spring_trap(site_id, String(arg))
 		"loot_reward":
@@ -3616,6 +3622,8 @@ func record_site_dungeon_progress(
 			res = DbBossEnd.apply(self, save, player_slot, site_id, String(arg), plan, near)
 		"trophy_lay", "trophy_take":   # cloud DB: the one thing on the slain boss, left there and taken by hand (SiteTrophy)
 			res = SiteTrophy.apply(self, save, player_slot, site_id, action, String(arg), plan, near)
+		"moment":       # dungeons: what the kind's moment has changed for good (SiteMoments)
+			res = save.mark_moment(site_id, String(arg))
 		_:
 			return {"ok": false, "first": false, "events": [], "hooks_fired": 0, "error": "unknown action: %s" % action}
 

@@ -143,6 +143,7 @@ class _B extends RefCounted:
 	var link_points := {}
 	var mission_points := {}
 	var blockers: Array = []
+	var breakables: Array = []         # crates and barrels a blow breaks: [{id, room, kind, lo, hi}] (hi exclusive), as blockers
 	var water_pools: Array = []
 	var dark_anchors: Array = []
 	var corr_boxes: Array = []
@@ -2748,13 +2749,19 @@ class _B extends RefCounted:
 		put(p.x + 4, p.y + 1, p.z + 4, &"ember", 1)
 		(anchors.hearth as Array).append(Vector3(p.x + 4.5, p.y + 2, p.z + 4.5))
 
+	## Notes a thing of wood that a blow breaks (SiteBreak). It changes no voxel.
+	func breakable(kind: String, rm: Dictionary, lo: Vector3i, hi: Vector3i) -> void:
+		breakables.append({id = "%s:%d/%s/%d" % [kind, level, String(rm.id), breakables.size()], room = String(rm.id), kind = kind, lo = lo, hi = hi})
+
 	func _crates(rm: Dictionary) -> void:
 		var p := spot(rm, 8, 8, 14, true)
 		if p == NONE:
 			return
 		box(Vector3i(p.x, p.y, p.z), Vector3i(p.x + 7, p.y + 7, p.z + 7), &"dplank")
-		if R.chance(0.6):
+		var two := R.chance(0.6)
+		if two:
 			box(Vector3i(p.x + 1, p.y + 7, p.z + 1), Vector3i(p.x + 6, p.y + 12, p.z + 6), &"dplank")
+		breakable("crate", rm, p, p + Vector3i(7, 12 if two else 7, 7))
 		for y in range(p.y, p.y + 7):
 			put(p.x, y, p.z, &"dtimber", 0)
 			put(p.x + 6, y, p.z + 6, &"dtimber", 0)
@@ -3029,7 +3036,7 @@ class _B extends RefCounted:
 	## seal or a secret wall. Recorded in blockers (the walk treats it as open); returns the stand point before it: in
 	## the room at that end (a secret wall's finder, a one-way door's deep side) or, with `near_side`, on the side nearer
 	## the entrance (a lock's user).
-	func _block_edge(e: Dictionary, at_b: bool, kind: String, id: String, near_side := false) -> Vector3i:
+	func _block_edge(e: Dictionary, at_b: bool, kind: String, id: String, near_side := false, bound := false) -> Vector3i:
 		var path: Array = e.path
 		var p: Vector3i = path[path.size() - 1] if at_b else path[0]
 		var q: Vector3i = path[path.size() - 2] if at_b else path[1]
@@ -3064,11 +3071,17 @@ class _B extends RefCounted:
 						"seal":
 							put(v.x, v.y, v.z, &"cstone" if posmod(y - p.y, 7) != 3 else &"srune")
 						_:
-							put(v.x, v.y, v.z, &"iron" if posmod(y - p.y, 12) == 4 else &"dplank")
+							# bound: two broad bands and uprights of iron, the wood only in the squares between them; else
+							# planks on ledges of old timber, and no iron at all: he sees which one an axe will open
+							var row := posmod(y - p.y, 9)
+							if bound:
+								put(v.x, v.y, v.z, &"iron" if row in [3, 4] or posmod(s, 6) == 0 else &"dplank")
+							else:
+								put(v.x, v.y, v.z, &"dtimber" if posmod(y - p.y, 14) in [4, 5] else &"dplank", 1 + posmod(s, 5) / 2 if posmod(y - p.y, 14) not in [4, 5] else -1)
 					lo = Vector3i(mini(lo.x, v.x), mini(lo.y, v.y), mini(lo.z, v.z))
 					hi = Vector3i(maxi(hi.x, v.x + 1), maxi(hi.y, v.y + 1), maxi(hi.z, v.z + 1))
 		if hi.x > lo.x:
-			blockers.append({id = id, edge = String(e.id), kind = kind, lo = lo, hi = hi})
+			blockers.append({id = id, edge = String(e.id), kind = kind, lo = lo, hi = hi, bound = bound})
 		if near_side:
 			# a lock is used from the side nearer the entrance: in the room at this end when that room is the nearer,
 			# else in the corridor before the leaf
@@ -3087,7 +3100,7 @@ class _B extends RefCounted:
 				if not e.is_empty():
 					var lk := String(lock.kind)
 					var bk := "door" if lk == "key" else ("gate" if lk == "lever" else lk)
-					var pos := _block_edge(e, true, bk, "lock:" + String(lock.id), true)
+					var pos := _block_edge(e, true, bk, "lock:" + String(lock.id), true, bk == "door" and SiteMission.bound(plan, lock))
 					mission_points["lock:" + String(lock.id)] = {kind = "lock", lock_kind = lk, edge = String(e.id), pos = pos, room = String(e.b)}
 			if int(lock.get("key_level", -1)) == level and rooms.has(String(lock.key_room)):
 				var rm: Dictionary = rooms[String(lock.key_room)]
@@ -3662,6 +3675,12 @@ class _B extends RefCounted:
 			b2.lo = (b.lo as Vector3i) + origin
 			b2.hi = (b.hi as Vector3i) + origin
 			bl.append(b2)
+		var br: Array = []
+		for b: Dictionary in breakables:
+			var b2 := b.duplicate()
+			b2.lo = (b.lo as Vector3i) + origin
+			b2.hi = (b.hi as Vector3i) + origin
+			br.append(b2)
 		var wp: Array = []
 		for w: Dictionary in water_pools:
 			var w2 := w.duplicate()
@@ -3703,6 +3722,6 @@ class _B extends RefCounted:
 			rooms = rooms_out, entry = entry, exit_down = exit_d, hero_room = hero,
 			entrance_pos = Vector3i(int(ent_rm.c.x), int(ent_rm.fy), int(ent_rm.c.y)) + origin,
 			hero_room_pos = Vector3i(int(hero_rm.c.x), int(hero_rm.fy), int(hero_rm.c.y)) + origin,
-			doors = dr, stair_links = st, blockers = bl, water_pools = wp, dark_anchors = da, anchors = an,
+			doors = dr, stair_links = st, blockers = bl, breakables = br, water_pools = wp, dark_anchors = da, anchors = an,
 			link_points = lp, mission_points = mp, floors = fl, voxel_hash = hx, hash = hx, ms = prof,
 		}

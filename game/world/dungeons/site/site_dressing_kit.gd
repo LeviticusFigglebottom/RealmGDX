@@ -850,6 +850,7 @@ static func barrels(b: RefCounted, rm: Dictionary) -> void:
 				for dx in range(-3, 4):
 					if Vector2(dx, dz).length() <= (3.4 if y > 1 and y < 9 else 2.9):
 						b.put(p.x + 3 + i * 7 + dx, p.y + y, p.z + 4 + dz, &"rust" if hoop else &"dplank", -1 if hoop else 1 + absi(dx + dz) % 3)
+		b.breakable("barrel", rm, Vector3i(p.x + i * 7, p.y, p.z + 1), Vector3i(p.x + 7 + i * 7, p.y + 11, p.z + 8))
 
 
 ## A mushroom as tall as a child, its cap lit from below.

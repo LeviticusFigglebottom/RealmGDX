@@ -3106,6 +3106,11 @@
    "collections": []
   },
   {
+   "id": "themes.dungeons.moments",
+   "match": "themes/*/dungeons/moments.json",
+   "collections": []
+  },
+  {
    "id": "dungeons.puzzle_rules",
    "match": "dungeons/puzzle_rules.json",
    "collections": []

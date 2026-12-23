@@ -35,6 +35,8 @@ const USABLE := ["key", "lock", "secret", "oneway", "reward", "trap"]
 
 var world: Node3D = null
 ## slot -> {site_id, plan, near, level, built, reach_n, walk_ok, occupants, lights, local_off, node, cleared}
+signal door_worked(slot: int, id: String, what: String, at: Vector3)      # SiteDoors: shut, open, beaten, broken
+
 var slots := {}
 ## slot -> {level -> job}: levels on their way or standing by, none of them in the tree. A job is {task, out: [prep],
 ## slain (the packs it left out), steps (what is left to assemble, null until the worker is done), ctx, ready}.
@@ -101,11 +103,14 @@ static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool,
 	for id: Variant in opened:
 		if clear_blocker(built, String(id)):
 			cleared[String(id)] = true
+	SiteMoments.lay(built, plan, level, SiteMoments.tags_of(opened))      # before the walk: what it builds is walked round
 	var walk := SiteDungeonWalk.lint(built, plan, level, {keep_reach = true})
 	var reach: Dictionary = walk.get("reach", {})
 	# cloud DB: the journey's delve setting sizes the packs (and the party that goes down together); {} as before
 	var occ := SiteDungeonOccupants.plan(DelveNumbers.packs_for(plan, delve, int(delve.get("players", 1))) if not delve.is_empty() else plan, level, built, reach)
 	occ["occupants"] = DbBossBook.own_body(occ.get("occupants", []), plan)   # cloud DB: a boss with a figure of his own
+	(occ.occupants as Array).append_array(SiteMoments.crew_rows(built, reach, slain))
+	SiteMoments.after_plan(built)
 	var fielded := field_roster(occ.get("occupants", []), slain)
 	var best_seed := (int(plan.get("seed", 1)) * 31 + level) & 0x7fffffff
 	var best_pre := DungeonBestiary.plan_data(built, reach, best_seed, fielded.roster) if not (fielded.roster as Array).is_empty() else {}
@@ -129,7 +134,8 @@ static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool,
 	var wf: RefCounted = null
 	var wm: ArrayMesh = null
 	var wat := water_of(built)
-	if not (wat.water_pools as Array).is_empty() or not (wat.wet as Array).is_empty():
+	var tide: bool = String((built.get("moment", {}) as Dictionary).get("stage", "")) == "tide"
+	if tide or not (wat.water_pools as Array).is_empty() or not (wat.wet as Array).is_empty():
 		wf = DungeonGrammar.build_water_field(wat, S)
 		if is_instance_valid(wf):
 			wf.set(&"offset", off)
@@ -143,6 +149,10 @@ static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool,
 				wf.set("levels", sunk)
 				wm = wf.call(&"build_liquid_mesh", 8)
 				wf.set("levels", wet)
+			if tide:                       # its basin has a surface of its own, that SiteStage lets rise
+				if want_vis:
+					built.moment["water_mesh"] = SiteMoments.water_mesh(built, wf)
+				SiteMoments.set_water(built, wf, 1.0 if int(built.moment.begun) >= 0 else 0.0)
 	return {
 		water_field = wf, water_mesh = wm,
 		built = built, level = level, cleared = cleared, local_off = off,
@@ -240,10 +250,18 @@ static func local_off_of(sz: Vector3i) -> Vector3:
 
 ## Clears blocker `id`'s voxel box (hi exclusive) in `built.volume`. False when the level has no such blocker.
 static func clear_blocker(built: Dictionary, id: String) -> bool:
-	for b: Dictionary in built.get("blockers", []):
+	for b: Dictionary in (built.get("blockers", []) as Array) + (built.get("breakables", []) as Array):
 		if String(b.id) == id:
+			if b.has("cells"):             # a heap fills only what was air
+				for c: Vector3i in b.cells:
+					(built["volume"] as VoxelVolume).set_voxel(c.x, c.y, c.z, 0)
+				return true
 			var lo: Vector3i = (b.lo as Vector3i) - (built.get("origin", Vector3i.ZERO) as Vector3i)
 			var hi: Vector3i = (b.hi as Vector3i) - (built.get("origin", Vector3i.ZERO) as Vector3i) - Vector3i.ONE
+			if SiteDoors.is_door(b):        # he may shut it behind him: the leaf is kept as it stands, with its gashes
+				var leaf := SiteDoors.leaf_kept(built["volume"] as VoxelVolume, lo, hi + Vector3i.ONE)
+				if not leaf.is_empty():
+					b["leaf"] = leaf
 			(built["volume"] as VoxelVolume).fill_box(lo, hi, 0)
 			return true
 	return false
@@ -398,6 +416,12 @@ static func open_ids(save: SiteDungeonSave, site_id: String) -> Array:
 	for pair: Array in [["lock", "locks_opened"], ["secret", "secrets_opened"], ["oneway", "oneways_opened"]]:
 		for id: Variant in st.get(pair[1], []):
 			out.append("%s:%s" % [pair[0], String(id)])
+	out = out.filter(func(id: Variant) -> bool: return not SiteDoors.is_shut(st, String(id)))
+	for id: Variant in st.get("broken", []):
+		if not String(id).begins_with(SiteBreak.LOOKED) and not out.has(String(id)):
+			out.append(String(id))
+	for tag: Variant in st.get("moment", []):
+		out.append("moment:%s" % String(tag))
 	out.sort()
 	return out
 
@@ -554,6 +578,10 @@ func _commit(slot: int, root: Node3D, rel: Vector3, prep: Dictionary, ctx: Dicti
 	if boss != null:
 		n.add_child(boss)
 		slots[slot]["boss"] = boss
+	var stage := SiteStage.make(self, slot, built, ctx.bestiary)      # the kind's moment, played and heard (SiteMoments)
+	if stage != null:
+		slots[slot]["stage"] = stage
+		n.add_child(stage)
 
 
 static func _vis_node(i: int, mesh: ArrayMesh, view: Variant) -> MeshInstance3D:
@@ -732,7 +760,7 @@ func banner(slot: int, room_id: String, player_slot := 0) -> Dictionary:
 	b["level"] = int(st.level)
 	b["room_id"] = room_id
 	b["kind_label"] = SiteSize.label(st.plan)          # cloud DB: the kind and its size band ("An ice cavern, a delve")
-	b["moment_line"] = SiteJudge.moment_line(st, room_id)   # cloud DB judge: the moment to tell about, once a visit
+	b["moment_line"] = "" if st.has("stage") else SiteJudge.moment_line(st, room_id)   # cloud DB judge: the moment to tell about, once a visit
 	b["size_band"] = SiteSize.band(st.plan)
 	return b
 
@@ -757,14 +785,17 @@ func nearest_use(slot: int, w: Vector3, in_fight := false) -> Dictionary:
 	var mps: Dictionary = built.get("mission_points", {})
 	var ids := mps.keys()
 	ids.sort()
+	var site := SiteDoors._site(self, slot)
 	for id: Variant in ids:
+		if SiteDoors.may_swing(site, String(id)) and not SiteDoors.door(self, slot, String(id)).is_empty():
+			continue                                 # unlocked: it opens and shuts (SiteDoors), nothing is left to try
 		if in_fight and not ValleyKeyGate.fight_keeps_point(String(id), mps[id]):
 			continue                                 # in a fight: doors, gates, the boss's own points and the ways out
 		if not USABLE.has(String(id).split(":", true, 1)[0]):
 			continue
 		var p := _stand_world(slot, (mps[id] as Dictionary).pos as Vector3i)
 		var d := p.distance_to(w)
-		if d <= POINT_REACH_M and d < bd:
+		if d <= POINT_REACH_M and d < bd and not SiteDoors.barred(self, slot, w, p, String(id)):
 			bd = d
 			best = {kind = "point", id = String(id), pos = p}
 	# cloud S: clues, lore, the shortcut mark and puzzles (SiteLive), id "s|<point id>"
@@ -774,7 +805,7 @@ func nearest_use(slot: int, w: Vector3, in_fight := false) -> Dictionary:
 	for id: Variant in sids:
 		var p := _stand_world(slot, (sps[id] as Dictionary).pos as Vector3i)
 		var d := p.distance_to(w)
-		if d <= POINT_REACH_M and d < bd:
+		if d <= POINT_REACH_M and d < bd and not SiteDoors.barred(self, slot, w, p):
 			bd = d
 			best = {kind = "s", id = "s|" + String(id), pos = p}
 	# cloud DB: the boss's points (DbBossLive.use_points), id "b|<point id>"
@@ -785,9 +816,17 @@ func nearest_use(slot: int, w: Vector3, in_fight := false) -> Dictionary:
 		bids.sort()
 		for id: Variant in bids:
 			var d := (bps[id] as Vector3).distance_to(w)
-			if d <= POINT_REACH_M and d < bd:
+			if d <= POINT_REACH_M and d < bd and not SiteDoors.barred(self, slot, w, bps[id] as Vector3):
 				bd = d
 				best = {kind = "b", id = "b|" + String(id), pos = bps[id]}
+	var stage: SiteStage = slots[slot].get("stage", null)
+	if stage != null:
+		for id: String in stage.points():
+			var d := (stage.points()[id] as Vector3).distance_to(w)
+			var first := 1.5 if id == "dig" else 0.0          # the way out before a snare or a chest that lies beside it
+			if d <= POINT_REACH_M and d - first < bd and not SiteDoors.barred(self, slot, w, stage.points()[id] as Vector3):
+				bd = d - first
+				best = {kind = "m", id = "m|" + id, pos = stage.points()[id]}
 	var lps: Dictionary = built.get("link_points", {})
 	var lids := lps.keys()
 	lids.sort()
@@ -799,7 +838,10 @@ func nearest_use(slot: int, w: Vector3, in_fight := false) -> Dictionary:
 		if d <= LINK_REACH_M and d < bd:
 			bd = d
 			best = {kind = "link", id = String(id), pos = p}
-	return best
+	var swing := SiteDoors.near(self, slot, w)
+	if not swing.is_empty() and float(swing.d) + (0.0 if in_fight or bool(swing.shut) else SiteDoors.ASIDE_M) < bd:
+		best = swing
+	return best if not best.is_empty() else SiteBreak.unlooked_near(self, slot, w)
 
 
 ## True when the voxel under `w` in slot `slot` is open lava (SiteDungeonBuilder.hazard_ids).
@@ -845,8 +887,14 @@ func use_prompt(slot: int, u: Dictionary) -> String:
 		if String(sp.get("kind", "")) == "puzzle" and save != null:
 			solved = save.is_puzzle_solved(String(slots[slot].site_id), String(sp.ref))
 		return SiteLive.prompt(sp, solved)
+	if String(u.kind) == "d":
+		return SiteDoors.words("open" if bool(u.get("shut", false)) else "shut")
+	if String(u.kind) == "thing":
+		return String((SiteBreak.rules().get("text", {}) as Dictionary).get("look", ""))
 	if String(u.kind) == "b" and (slots[slot] as Dictionary).get("boss", null) is DbBossLive:
 		return (slots[slot].boss as DbBossLive).prompt(String(u.id).substr(2))   # cloud DB
+	if String(u.kind) == "m":
+		return (slots[slot].stage as SiteStage).prompt(String(u.id).substr(2))
 	if String(u.kind) == "link":
 		var t := link_target(slot, String(u.id))
 		if bool(t.get("way_out", false)):   # cloud DB judge: the kind's own words for its way out
@@ -923,6 +971,12 @@ func use_point(slot: int, point_id: String, player_slot: int, from_room := "") -
 		if bl is DbBossLive and is_instance_valid(bl):
 			return (bl as DbBossLive).use(point_id.substr(2), player_slot)
 		return {ok = false, why = "no_boss", opened = [], events = [], results = []}
+	if point_id.begins_with("d|"):
+		return SiteDoors.work(self, slot, player_slot, point_id.substr(2))
+	if point_id.begins_with("t|"):
+		return SiteBreak.look_in(self, slot, player_slot, point_id.substr(2))
+	if point_id.begins_with("m|"):
+		return (slots[slot].stage as SiteStage).use(point_id.substr(2), player_slot) if slots[slot].has("stage") else {ok = false, why = "no_such_point", opened = [], events = [], results = []}
 	if point_id.begins_with("s|"):
 		# the interact key alone: the first press looks; on a puzzle with a force way, each later press is one
 		# strike at it (noise) until it gives. Its other verbs need the puzzle panel (REACH.md, for the PC UI lane).
@@ -944,6 +998,8 @@ func use_point(slot: int, point_id: String, player_slot: int, from_room := "") -
 	ps = SiteLoot.tool_steps(session, st.plan, st.built, player_slot, point_id, ps)   # cloud DB loot: the key ring, the grapnel
 	var out := {ok = bool(ps.ok), why = String(ps.why), opened = [], events = [], results = [], text = String(ps.get("text", ""))}
 	if not bool(ps.ok):
+		if out.why == "no_key" and SiteBreak.is_bound(st.built, point_id):
+			out.text = String((SiteBreak.rules().get("text", {}) as Dictionary).get("bound_lock", ""))
 		return out
 	for step: Array in ps.steps:
 		var r: Dictionary = session.call(&"submit_sim_command", player_slot, &"site_dungeon_progress",
@@ -1028,21 +1084,65 @@ func sync_blockers(slot: int) -> Array:
 			var foes: Variant = st.get("bestiary", null)
 			if foes is DungeonBestiary and is_instance_valid(foes):
 				(foes as DungeonBestiary).door_opened(String(id))
-			for b: Dictionary in built.blockers:
-				if String(b.id) == String(id):
+			for b: Dictionary in (built.blockers as Array) + (built.get("breakables", []) as Array):
+				if String(b.id) == String(id) and bool(b.get("apart", false)):      # a body of its own (SiteStage)
+					if is_instance_valid(b.get("body")):
+						(b.body as Node).queue_free()
+				elif String(b.id) == String(id):
 					var lo: Vector3i = (b.lo as Vector3i) - origin
 					var hi: Vector3i = (b.hi as Vector3i) - origin
 					for cz in range(floori(float(lo.z - 1) / CHUNK), floori(float(hi.z) / CHUNK) + 1):
 						for cx in range(floori(float(lo.x - 1) / CHUNK), floori(float(hi.x) / CHUNK) + 1):
 							chunks[Vector2i(maxi(cx, 0), maxi(cz, 0))] = true
-	if not done.is_empty():
+	# a door somebody shut again goes back into its frame
+	var site := save.site_state(String(st.site_id))
+	var shut_now: Array = []
+	var back := false
+	for b: Dictionary in built.blockers:
+		var did := String(b.id)
+		if not SiteDoors.is_door(b) or not SiteDoors.is_shut(site, did):
+			continue
+		shut_now.append(did)
+		if cleared.has(did) and b.has("leaf"):
+			var lo: Vector3i = (b.lo as Vector3i) - origin
+			var hi: Vector3i = (b.hi as Vector3i) - origin
+			SiteDoors.leaf_back(built.volume as VoxelVolume, lo, hi, b.leaf as PackedInt32Array)
+			cleared.erase(did)
+			back = true
+			for c: Vector2i in chunks_of(lo, hi):
+				chunks[c] = true
+	SiteDoors.tell(self, slot, shut_now)
+	if not done.is_empty() or back:
 		_rebuild_chunks(slot, chunks.keys())
+		var lights: Variant = world.get(&"light_here")       # what stood in the light behind it is asked again
+		if lights is Object and (lights as Object).has_method(&"forget"):
+			(lights as Object).call(&"forget", "site%d" % slot)
 	return done
+
+
+## The chunks a voxel box (hi exclusive, the volume's own cells) touches.
+static func chunks_of(lo: Vector3i, hi: Vector3i) -> Array:
+	var out: Array = []
+	for cz in range(maxi(0, floori(float(lo.z - 1) / CHUNK)), floori(float(hi.z) / CHUNK) + 1):
+		for cx in range(maxi(0, floori(float(lo.x - 1) / CHUNK)), floori(float(hi.x) / CHUNK) + 1):
+			out.append(Vector2i(cx, cz))
+	return out
 
 
 func _rebuild_chunks(slot: int, chunks: Array) -> void:
 	var st: Dictionary = slots[slot]
 	var n: Node3D = st.node
+	for b: Dictionary in (st.built as Dictionary).get("blockers", []):       # what lay there as a body of its own goes into the level now
+		if bool(b.get("apart", false)):
+			var bo: Vector3i = (st.built as Dictionary).get("origin", Vector3i.ZERO)
+			var its := chunks_of((b.lo as Vector3i) - bo, (b.hi as Vector3i) - bo)
+			if its.any(func(c: Vector2i) -> bool: return chunks.has(c)):
+				b["apart"] = false
+				if is_instance_valid(b.get("body")):
+					(b.body as Node).queue_free()
+				for c0: Vector2i in its:
+					if not chunks.has(c0):
+						chunks.append(c0)
 	var body := n.get_node_or_null(^"DungeonCollision") as StaticBody3D
 	var vol: VoxelVolume = (st.built as Dictionary).volume
 	var sz := vol.get_size()

@@ -2883,9 +2883,25 @@ func site_dungeon_interact() -> bool:
 	if String(u.id).begins_with("reward:") and (bool(res.get("ok", false)) or valley_gear.has_found("find.%s" % chest)):
 		valley_gear.open_find(chest, int(((st.built.mission_points as Dictionary).get(String(u.id), {}) as Dictionary).get("tier", 1)))
 		return true
+	if String(u.kind) == "d" and bool(res.ok):
+		return true                # he sees and hears the door
 	if hud != null:
 		hud.show_toast(_site_use_line(res))
 	return true
+
+
+## A door of the dungeon was worked, by him or by one of its people (SiteDoors): it is heard where it stands.
+func _on_site_door(_slot: int, _id: String, what: String, at: Vector3) -> void:
+	if audio_bridge == null:
+		return
+	match what:
+		"open": audio_bridge.play_layer(&"impact_wood", at, local_slot, 1.25, -9.0)
+		"shut": audio_bridge.play_layer(&"impact_wood", at, local_slot, 0.8, -3.0)
+		"beaten": audio_bridge.play_layer(&"impact_wood", at, local_slot, 0.6, 3.0)
+		"broken":
+			audio_bridge.play_layer(&"impact_wood", at, local_slot, 0.5, 5.0)
+			if hud != null and site_dungeon_slot_here() == _slot:
+				hud.show_toast(String((SiteBreak.rules().get("text", {}) as Dictionary).get("broken_door", "")))
 
 
 static func _site_use_line(res: Dictionary) -> String:
@@ -2897,8 +2913,8 @@ static func _site_use_line(res: Dictionary) -> String:
 	if not (res.get("opened", []) as Array).is_empty():
 		return "Something gives way."
 	match String(res.get("why", "")):
-		"no_key": return "It is locked. The key must be somewhere below."
-		"barred_from_this_side": return "It is barred from the other side."
+		"no_key": return "It is locked. The key must be somewhere below. An axe or a hammer would open it too, and be heard."
+		"barred_from_this_side": return "It is barred from the other side. An axe or a hammer would get through, and be heard."
 		"the_mechanism_holds_it": return "It will not move. The mechanism in this room holds it."
 		"already_open": return "It already stands open."
 		"already_held": return "You already carry that key."
@@ -2931,6 +2947,8 @@ func site_dungeon_room_tick(dt: float) -> String:
 	var slot := site_dungeon_slot_here()
 	if slot < 0:
 		return ""
+	if not world.site_dungeons.door_worked.is_connected(_on_site_door):
+		world.site_dungeons.door_worked.connect(_on_site_door)
 	world.site_dungeons.prefetch_links(slot, player_actor.global_position)   # the next level builds while they near its stair
 	var rid := world.site_dungeons.room_at(slot, player_actor.global_position)
 	if rid == "" or rid == _site_room:
@@ -4440,6 +4458,55 @@ func fight_archetype(_slot: int) -> String:
 	return _active_archetype()
 
 
+## A shut door, a crate or a barrel of the site dungeon he is in, in reach of the swing (SiteBreak).
+func fight_things(_slot: int, reach: float) -> Dictionary:
+	var place := site_dungeon_slot_here()
+	if place < 0 or world.site_dungeons == null or player_actor == null or not blows_break():
+		return {}
+	return SiteBreak.row_near(world.site_dungeons, place, player_actor.global_position, Vector3(sin(player_actor.face_yaw), 0.0, cos(player_actor.face_yaw)), reach)
+
+
+## Nobody in reach, and before him stands something a cut to the side would go over (SiteBreak: a crate, a keg).
+func _low_thing_ahead() -> bool:
+	var row := fight_things(local_slot, LOW_THING_REACH_M)
+	return not row.is_empty() and float(row.height) < LOW_THING_M and dungeon_fight().pick_target(local_slot, LOW_THING_REACH_M, 0.5).is_empty()
+
+
+const LOW_THING_M := 1.0
+const LOW_THING_REACH_M := 1.9
+
+
+## The world rule combat.destruction ("off": weapons never change the place).
+func blows_break() -> bool:
+	var ov: Variant = session.game_session.config_overrides if session != null and session.game_session != null else null
+	return not (ov is Dictionary) or String((ov as Dictionary).get("combat.destruction", "full")) != "off"
+
+
+func fight_break(slot: int, row: Dictionary, wid: String, dir: StringName, heavy: bool, at: Vector3) -> Dictionary:
+	var res := SiteBreak.blow(world.site_dungeons, site_dungeon_slot_here(), slot, row, wid, dir, heavy)
+	var T: Dictionary = SiteBreak.rules().get("text", {})
+	var door := String(row.get("thing", "")) == "door"
+	var say := ""
+	if bool(res.broken):
+		say = String(T.get("broken_door", "")) if door else (String(T.get("found", "%s")) % res.found if String(res.found) != "" else (String(T.get("spoiled", "")) if bool(res.spoiled) else ""))
+		if combat_feedback_vfx != null and is_instance_valid(combat_feedback_vfx):
+			var back := (player_actor.global_position - at) * Vector3(1.0, 0.0, 1.0)
+			var spec: Dictionary = ((CombatImpactFeel.doc().get("vfx", {}) as Dictionary).get("classes", {}) as Dictionary).get("chips", {})
+			for up: float in [-0.5, 0.1, 0.6]:
+				combat_feedback_vfx.spawn_impact(at + Vector3(0.0, up, 0.0), back.normalized(), "chips", spec, 2.2)
+	elif bool(res.bound):
+		say = String(T.get("bound", ""))
+	elif door and not bool(res.bites):
+		say = String(T.get("stout", ""))
+	elif door and float(res.share) <= 0.5 and float(res.share) > 0.0:
+		say = String(T.get("splits", ""))
+	if say != "" and hud != null:
+		hud.show_toast(say)
+	if bool(res.bites) and valley_gear != null:
+		valley_gear.on_blow_landed()              # wood wears an edge as a body does
+	return res
+
+
 func fight_aim_ray(_slot: int) -> Dictionary:
 	return _player_aim_ray()
 
@@ -5087,6 +5154,7 @@ func _tick_live_combat(dt: float) -> void:
 	player_actor.parry_judge = _player_parry_open if combat_sys != null else Callable()
 	player_actor.strike_host = _on_hero_strike
 	player_actor.strike_height = dungeon_fight().strike_height.bind(local_slot)
+	player_actor.low_ahead = _low_thing_ahead
 	player_actor.throw_judge = _throw_wanted
 	if not player_actor.anim_event.is_connected(_on_hero_beat):
 		player_actor.anim_event.connect(_on_hero_beat)

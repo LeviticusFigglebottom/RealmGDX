@@ -199,6 +199,9 @@ var parry_judge: Callable = Callable()
 var strike_host: Callable = Callable()
 ## The same host says, when a swing begins, how tall what it goes at stands (m; INF: nothing there, or as tall as a man).
 var strike_height: Callable = Callable()
+## -> bool: nobody is in reach and what stands before him is low (a crate): the simple press is a chop from above, for a
+## cut to the side goes over it. Unset: never.
+var low_ahead: Callable = Callable()
 var _stance_switch := 0.0     # seconds left of a stance change (no attacks)
 var _pending_knock := Vector3.ZERO
 var _pending_react := []      # [local_dir, strength] applied when the hit-stop ends
@@ -427,7 +430,9 @@ func _press_attack(d: StringName) -> void:
 			return                             # the couched lance is braced
 		d = saddle.pick_dir(d)
 	_auto_swing = d == &"auto"
-	if _auto_swing:
+	if _auto_swing and low_ahead.is_valid() and bool(low_ahead.call()):
+		d = &"overhead"
+	elif _auto_swing:
 		var chain := CombatData.simple_chain(_chain_family())
 		if _clock - _last_attack_clock > CHAIN_RESET:
 			_chain = 0
