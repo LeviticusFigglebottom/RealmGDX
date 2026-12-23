@@ -2641,7 +2641,7 @@ func flush_valley_autosave(label: String = "", opts: Dictionary = {}) -> Diction
 	fl_opts["background"] = bool(opts.get("background", autosave_behind_play))
 	if label != "":
 		fl_opts["label"] = label
-	if bool(fl_opts["background"]) and autosave_manager.can_trigger_now():   # a sleep's save is read behind its card
+	if bool(fl_opts["background"]) and (bool(fl_opts.get("force", false)) or autosave_manager.can_trigger_now()):   # a sleep's save is read behind its card
 		var held := session.game_session
 		if ValleyPassage.hold_save(self, func() -> void: _flush_autosave(held, fl_opts)):
 			return {"ok": true, "code": "", "saved": false, "deferred": false, "started": true, "error": ""}

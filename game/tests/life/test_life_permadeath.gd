@@ -68,6 +68,7 @@ func _run() -> void:
 	await _frames(60)
 	var l: RealmLauncher = j["launcher"]
 	v.enable_autosave = true
+	v.autosave_behind_play = true      # as in a window: the save is read behind the card
 	await key(KEY_F5)
 	await _frames(10)
 	var plain := v.quick_save_path()
@@ -85,6 +86,7 @@ func _run() -> void:
 		await _end(j, base_orphans)
 		return
 	v.enable_autosave = true
+	v.autosave_behind_play = true      # as in a window: the save is read behind the card
 	await _frames(60)
 	v.request_valley_autosave(AutosaveManager.TRIGGER_EXIT, "", true, {"force": true, "background": false})
 	var wid := v.session.game_session.world_id
@@ -132,6 +134,7 @@ func _run() -> void:
 		await _end(j, base_orphans)
 		return
 	v.enable_autosave = true
+	v.autosave_behind_play = true      # as in a window: the save is read behind the card
 	await _frames(60)
 	var fam := ValleyFamily.of(v)
 	var slot := v.local_slot
@@ -181,6 +184,7 @@ func _vault_end(l: RealmLauncher, iron: Dictionary) -> void:
 	if not _gate("PV0", v != null and AutosaveManager.is_ironman_session(v.session.game_session), "a third Ironman journey boots"):
 		return
 	v.enable_autosave = true
+	v.autosave_behind_play = true      # as in a window: the save is read behind the card
 	await _frames(60)
 	var wid := v.session.game_session.world_id
 	(l.get("_world_host") as Node).child_entered_tree.connect(func(n: Node) -> void:
