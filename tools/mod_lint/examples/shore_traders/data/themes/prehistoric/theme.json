@@ -1,7 +1,7 @@
 {
  "goods": {
   "items": [
-   {"id": "amber", "name": "Strung Shell Beads"}
+   {"id": "amber", "name": "Strung Shell Beads", "unit": "string", "measure_singular": "shell-string", "measure_plural": "shell-strings"}
   ]
  },
  "structures": {

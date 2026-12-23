@@ -121,12 +121,14 @@ func _go() -> void:
 	u.check(_flag("shells_worn"), "K4: the string is worn")
 	var offers: Array = ThemeSitesLedger.exchange_rule().offers
 	var i := offers.size() - 1
-	u.check(String(offers[i].id) == "shells_for_hide", "K4: the pack's offer is among the ring's")
+	u.check(String(offers[i].id) == "shells_for_blades", "K4: the pack's offer is among the ring's")
 	await d.go_to("barter_ring")
 	await d.open_here()
 	u.check(d.choice_text("barter:%d" % i).contains("From the shore"), "K4: it is on the stone: %s" % d.choice_text("barter:%d" % i), d.choice_ids())
 	await d.shut()
 	u.check(ThemeLife.mention(v.session, 0, "vela_loom", true) != "" and (ThemeLife.doc().mentions as Array).any(func(m: Dictionary) -> bool: return String(m.id) == "shells_worn"), "K4: people have the pack's lines about it")
+	await _do("K4", "flint for a hide, hides for a third blade, three blades for a string of shells", "barter_ring", ["barter:1", "barter:0", "barter:%d" % i])
+	u.check(ThemeSitesLedger.of(v.session).carried(0, "amber") == 1.0, "K4: the pack's good is in the player's hands")
 	u.check(ThemeSitesLedger.of(v.session).good_name(7) == "strung shell beads", "K4: its good is told anew")
 
 	# K5

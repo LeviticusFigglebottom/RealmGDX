@@ -1,6 +1,6 @@
 extends RefCounted
 ## The words that belong to the default theme's town, read from the default theme's data (not a hand list): the names of
-## its people and their trades' titles, its houses and landmarks, its building types, its coin, its peoples and gods, and
+## its people and their trades' titles, its houses and landmarks, its building types, its coin, its peoples, their gods and feasts, and
 ## the words the second theme's own manifest forbids. A name the second theme also uses in its own data is not one.
 ## Not a test: preload it.
 
@@ -45,6 +45,24 @@ func _init(theme_id: String) -> void:
 	var cal: Variant = DataRoot.load_core_json(dd + "chronicle/calendar.json")
 	for m: Variant in ((cal as Dictionary).get("months", []) if cal is Dictionary else []):
 		out[String(m)] = true
+	# Its peoples, their gods and feasts, and the small days of its towns.
+	for f: String in DirAccess.get_files_at(DataRoot.path(dd + "cultures")):
+		var cu: Variant = DataRoot.load_core_json(dd + "cultures/" + f) if f.ends_with(".json") else null
+		if not (cu is Dictionary):
+			continue
+		var called: Array = [((cu as Dictionary).get("display", {}) as Dictionary).get("name", "")]
+		for group: String in ["holidays", "deities"]:
+			for row: Variant in ((cu as Dictionary).get(group, {}) as Dictionary).values() if (cu as Dictionary).get(group) is Dictionary else []:
+				if row is Dictionary:
+					called.append_array([(row as Dictionary).get("name", ""), (row as Dictionary).get("lean_name", "")])
+		if f == "_observances.json":
+			called.append_array((cu as Dictionary).get("saints_pool", []))
+			for kind: Variant in ((cu as Dictionary).get("names", {}) as Dictionary).values():
+				called.append_array((kind as Dictionary).values())
+		for w: Variant in called:
+			var bare := String(w).trim_prefix("the ").trim_prefix("The ")
+			if bare != "" and not bare.contains("{"):
+				out[bare] = true
 	var line: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://quests/data/orientation.json"))
 	if line is Dictionary:
 		for st: Variant in (line as Dictionary).get("steps", []):

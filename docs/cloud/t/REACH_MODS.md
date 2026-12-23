@@ -87,3 +87,15 @@ M1 proves the Mod Manager turns the pack on and the restart loads it; M9 that tu
 5. Press the spell cycle key until "Peat Spark is ready."; cast at a cottage wall (fire tracer colour, scorch).
 6. Region on: ride to an outlying heath hamlet: the heath palette (heather purple, peat brown, gorse yellow) and a
    peat shed (the barn model) among its work buildings.
+
+## 7. A mod that changes the second theme's world (row 14)
+
+`tools/mod_lint/examples/shore_traders`, data only (`"themes"` keeps it to that theme). Turned on by the player as
+players do it: Title, **Mods**, **Turn on**, **Keep these for next start**, and a new start of the game. By keys this was
+broken: Enter on a button of the Mods page moved the focus to the title behind it and the press was lost. `PadNav` now
+leaves the focus alone while a page drawn over its own holds it.
+
+What it adds: the shell shelter in the camp at about (14, 18), Suri who lives there and her words, a piece of work with
+two ends, a good told anew (strings of shells), an offer at the barter ring, two things people say about what you did
+with the shells, and a question to ask others about her. `game/themes/tests/test_camp_mod_e2e.gd` turns it on by keys and meets each of
+them in play; turned off, nothing of it is left. In that test the new start is a drop of every data cache, not a new process.
