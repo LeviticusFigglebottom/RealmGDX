@@ -251,6 +251,8 @@ founds keep the game's cultures.
 `goal` and `reward` are required. The errand is posted on the arrival town's notice board; the player takes it
 into the journal, buys or brings the goods, and hands them in at the board for the reward. Market goods:
 `grain`, `meat_fish`, `timber`, `stone`, `iron`, `tools_weapons`, `cloth`, `luxury`.
+A row with a `giver` (a resident's key) is asked by that person in talk instead, with two `ways` to end it and what comes
+of each days later; the game's own ten in that file show the shape (`goal` and `reward` stay, empty).
 
 ### 8.5 An item
 

@@ -1804,6 +1804,9 @@ func _blp_talk_hud() -> void:
 		if choice == ValleyStories.ASK_ID:          # cloud MQ: "Anyone need a hand?" of the innkeeper in her own house
 			panel.show_response(_with_room(ValleyStories.inn_answer(self, npc)))
 			return
+		if choice.begins_with(ValleyErrandTalk.PREFIX):   # cloud MQ: a resident's errand, asked or answered at her bar
+			panel.show_response(_with_room(ValleyErrandTalk.inn_answer(self, npc, choice)))
+			return
 		if choice.begins_with(FlagonRoom.ASK):
 			_room_choice(choice)
 			return
@@ -1811,7 +1814,7 @@ func _blp_talk_hud() -> void:
 	bubble.dialogue_response.connect(func(pid: int, resp: Dictionary) -> void:
 		if pid == int(p.person):
 			talk_npc = int(resp.get("npc", talk_npc))
-			panel.show_response(_with_room(ValleyStories.inn_decorate(self, resp))))
+			panel.show_response(_with_room(ValleyStories.inn_decorate(self, ValleyErrandTalk.inn_decorate(self, resp)))))
 	hud = HudT.new()
 	hud.scene = self
 	add_child(hud)
