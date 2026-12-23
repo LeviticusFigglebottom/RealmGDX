@@ -219,14 +219,14 @@ func _run() -> void:
 
 	# Step right first stone, then deliberately step WRONG stone -> triggers reset + subterranean rumble + visual warning glyph!
 	var step_ok_1 := eng.step_flagstone(0, String(target_seq[0]))
-	_check(bool(step_ok_1["matched"]) and int(step_ok_1["progress_index"]) == 1 and String(step_ok_1["visual_cue"]).contains("["),
+	_check(bool(step_ok_1["matched"]) and int(step_ok_1["progress_index"]) == 1 and String(step_ok_1["visual_glyph"]) != "" and String(step_ok_1["visual_cue"]).begins_with(String(step_ok_1["visual_glyph"]).left(1)),
 		"Correct first flagstone advances harmonic progress (1/4) with explicit G-33 visual glyph cue")
 
 	var wrong_stone := String(target_seq[3])  # guaranteed != target_seq[1]
 	var step_wrong := eng.step_flagstone(0, wrong_stone)
 	_check(not bool(step_wrong["matched"]) and bool(step_wrong["reset_triggered"])
 		and int(step_wrong["progress_index"]) == 0 and int(step_wrong["reset_count"]) == 1
-		and String(step_wrong["sfx_cue"]) == "spell_earth_cast" and String(step_wrong["visual_cue"]).contains("RESET"),
+		and String(step_wrong["sfx_cue"]) == "spell_earth_cast" and String(step_wrong["visual_cue"]).contains("starts again"),
 		"Wrong acoustic flagstone resets sequence to 0/4, emits warning rumble & G-33 visual reset cue",
 		str(step_wrong))
 
