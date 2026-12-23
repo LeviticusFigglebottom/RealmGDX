@@ -92,9 +92,21 @@ func _candidates() -> Array:
 		# A keeper at their stall deals through the stall's card (WS5: buy, and the grain the granary needs).
 		if a.activity == "stall_front" and a.phase == ValleyResidents.PH_AT:
 			continue
-		out.append({"key": a.key, "name": a.speaker, "pos": a.pos, "role": String(a.person.get("role", "")),
+		out.append({"key": a.key, "name": a.speaker, "pos": _stands_at(a), "role": String(a.person.get("role", "")),
 			"age": a.age, "activity": a.activity})
 	return out
+
+
+## Where he is to be spoken to: where his body stands. Ser Aldric in the yard is the encounters' duelist, and a bout moves
+## him: measured to his post he could not be spoken to from beside him.
+func _stands_at(a: ValleyResidents.Agent) -> Vector3:
+	if a.hidden_as_duelist:
+		var ce: Variant = host.get(&"combat_encounters") if host != null else null
+		if ce is ValleyCombatEncounters and is_instance_valid(ce):
+			var at: Variant = (ce as ValleyCombatEncounters).get_target_status("duelist_ser_aldric").get("pos", null)
+			if at is Vector3:
+				return at
+	return a.pos
 
 
 func _person_for(cand: Dictionary) -> int:
