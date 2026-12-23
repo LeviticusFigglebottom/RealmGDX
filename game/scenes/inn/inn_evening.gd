@@ -3297,6 +3297,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed(&"interact"):
 		var it := interaction()
+		if hud != null and bool(hud.offers_nothing(it)):
+			it = {}                       # the HUD has no words for it yet, so the key does nothing
 		match String(it.get("kind", "")):
 			"npc":
 				send(&"dialogue_choice", {"npc": int(it.id), "choice": "open"})
@@ -3310,17 +3312,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				action_open_inn_tales_gear(String(it.get("station_id", "")), local_slot)
 			"flagon_exit":
 				action_leave_interior()
-			_:
-				var opened_near := false
-				if hearth_activities != null and is_instance_valid(hearth_activities):
-					var near_st := hearth_activities.find_nearest_station(pc.actor.global_position, 2.2)
-					if not near_st.is_empty():
-						action_open_inn_activity(String(near_st.get("id", "")), local_slot)
-						opened_near = true
-				if not opened_near and patron_tales_gear != null and is_instance_valid(patron_tales_gear):
-					var near_tg := patron_tales_gear.find_nearest_station(pc.actor.global_position, 2.2)
-					if not near_tg.is_empty():
-						action_open_inn_tales_gear(String(near_tg.get("id", "")), local_slot)
+			# Nothing in view, or only what the take key does: the HUD offers this key nothing, and it does nothing (it
+			# used to open the nearest table behind his back).
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"steal"):
 		var it := interaction()

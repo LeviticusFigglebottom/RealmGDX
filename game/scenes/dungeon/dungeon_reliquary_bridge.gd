@@ -399,11 +399,11 @@ var host_prompt := false
 var prompt_words := ""
 
 
-func update_proximity_prompt(viewer_pos: Vector3, walking_mode: bool) -> bool:
+func update_proximity_prompt(viewer_pos: Vector3, walking_mode: bool, suppressed: bool = false) -> bool:
 	prompt_words = ""
 	if not is_instance_valid(_prompt_panel) or not is_instance_valid(_prompt_label):
 		return false
-	if is_panel_open:
+	if is_panel_open or suppressed:
 		_prompt_panel.visible = false
 		return false
 	var near := is_position_near_altar(viewer_pos)
