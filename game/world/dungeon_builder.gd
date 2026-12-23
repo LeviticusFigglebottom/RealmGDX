@@ -795,7 +795,7 @@ const HEAP_Z := 361               # north of it the drain stays free, a body's w
 ## drain's walkway south, then west along the wall to B2's edge, which sags toward it. It bears a body all the way, so nobody
 ## is caught below (test_vault_way_up).
 func _fallen_floor(lo: Vector3i, hi: Vector3i) -> void:
-	carve(Vector3i(lo.x, 34, 347), Vector3i(hi.x, 40, 376))      # the drain's arch came down with it; its stub hangs on in the north wall
+	carve(Vector3i(lo.x, 34, 344), Vector3i(hi.x, 40, 376))      # the drain's arch came down with it, whole: a stub would hang at his head
 	var under := {}
 	for z: int in range(350, 376):
 		for x: int in range(lo.x - 11, hi.x + 6):
@@ -823,7 +823,8 @@ func _fallen_floor(lo: Vector3i, hi: Vector3i) -> void:
 		box(Vector3i(int(j[0]), int(j[1]), HEAP_Z - 3), Vector3i(int(j[0]) + 3, int(j[1]) + 3, HEAP_Z + 1), &"dtimber")
 	for z: int in [342, 352]:
 		box(Vector3i(lo.x, 42, z), Vector3i(lo.x + 3, 45, z + 3), &"dtimber")
-		box(Vector3i(hi.x - 3, 42, z), Vector3i(hi.x, 45, z + 3), &"dtimber")
+		if z < 350:                                              # (over the first treads it would hit his head)
+			box(Vector3i(hi.x - 3, 42, z), Vector3i(hi.x, 45, z + 3), &"dtimber")
 	for y: int in range(8, 40):
 		var x := hi.x + 9 - floori(float(y - 8) * 0.22)
 		for dz: int in 3:
