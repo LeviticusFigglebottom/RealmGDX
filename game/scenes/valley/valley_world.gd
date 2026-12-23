@@ -76,6 +76,10 @@ var legacy_no_collision := false     # Negative control: omit collision to prove
 var landscape: ValleyLandscapeBuilder
 var water_level: float = _LandscapeBuilderT.WATER_LEVEL
 var world_bounds: Rect2 = _LandscapeBuilderT.WORLD_BOUNDS
+var canopy_fade := CanopyFade.new()      # the crowns between the lens and a foe who fights him (_clear_fight)
+var fight_ctrl_fn := Callable()          # -> the PlayerController whose foes those are (LivingValley sets it)
+var _fight_scan := 0.0
+var _fight_rows: Array[Dictionary] = []
 var ground_carpet: GroundCarpet = null   # the small plants and small life near every lens (world/nature)
 var nature_voice: NatureVoice = null     # birds, bees and far wolves (world/nature)
 var wild_monsters: WildMonsters = null  # the lairs of the open country (AiDirector owns it), null with the region off
@@ -275,8 +279,11 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	# Belorgard's ground, plots and growth are the journey's home land, whatever the switches say today: the houses, chests and
 	# heroes of its saves stand on it. (A country of another seed does not yet join its rim: owed before the country is on.)
 	var ground_seed := world_seed_val
-	if session != null and hamlet_idx == 0:
-		ground_seed = session.home_land_seed
+	var land_rev := ValleySession.GROUND_REV
+	if session != null:
+		land_rev = session.home_land_rev        # the other hamlets' own basins as well: all are cut from one field
+		if hamlet_idx == 0:
+			ground_seed = session.home_land_seed
 
 	_clear_roots()
 	structures.clear()
@@ -300,7 +307,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 
 	# 2. Prepare the valley's design, its site plan and the voxel ground (ValleyLandscapeBuilder.prepare).
 	landscape = _LandscapeBuilderT.new()
-	landscape.prepare(ground_seed, biome_id, build_visuals_enabled or (build_collision and not legacy_no_collision))
+	landscape.prepare(ground_seed, biome_id, build_visuals_enabled or (build_collision and not legacy_no_collision), land_rev)
 	water_level = _LandscapeBuilderT.WATER_LEVEL
 	world_bounds = _LandscapeBuilderT.WORLD_BOUNDS
 	kill_y = landscape.min_height - 14.0
@@ -356,6 +363,9 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 			overworld.ring_look = region.look          # cloud L looks: the far ring in the biomes' hue
 			overworld.ring_holes.append(region.design.extent())
 		place_clearings = ValleySight.clear_for_places(overworld, landscape, session)   # lane N review: wild places in a clearing, seen from the road
+		if session != null and hamlet_idx == 0:
+			KeptPlaces.take_up(session, self)
+			overworld.kept = session.kept_places
 		var ow_stats := overworld.build(landscape, landscape.voxel_field, {"seed": ground_seed, "visuals": build_visuals_enabled})
 		mill_wheel = overworld.mill_wheel
 		if region != null:
@@ -454,6 +464,15 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	# Bind unified water query across BOTH Valley River/Millpond AND Flooded Reliquary dungeon basins!
 	if session != null and session.swim != null:
 		session.swim.water_query = query_water_y
+	if build_visuals_enabled and DisplayServer.get_name() != "headless":
+		# The view from under the river: its murk, the shafts of light, silt drifting by the eye.
+		var under := Underwater.new()
+		under.name = "UnderwaterView"
+		under.river_height = query_water_y
+		under.river = true
+		if region != null and region.look != null:
+			under.river_look = region.look.dress_water
+		add_child(under)
 
 	# 10. Initialize native MatterSim material table for live physics-to-deed arson proof.
 	_setup_matter_sim()
@@ -671,7 +690,7 @@ func terrain_field_at(x: float, z: float) -> VoxelTerrainField:
 func terrain_y_at(x: float, z: float) -> float:
 	var f := terrain_field_at(x, z)
 	if f != null:
-		return f.height_at(x, z)
+		return f.surface_at(x, z)
 	return region.design.sample_height(x, z) if region != null else ground_y_at(x, z)
 
 
@@ -1735,6 +1754,7 @@ func _draw_levels() -> void:
 func _process(dt: float) -> void:
 	_sim_time += dt
 	_draw_levels()
+	_clear_fight(dt)
 	if site_dungeons != null:
 		site_dungeons.advance(SITE_LEVEL_BUDGET_US)      # a prefetched site level is assembled a little a frame
 	if granary_mesh != null:
@@ -1743,6 +1763,31 @@ func _process(dt: float) -> void:
 	# Rotate the undershot wooden watermill paddlewheel smoothly in the river current!
 	if mill_wheel != null and is_instance_valid(mill_wheel):
 		mill_wheel.rotation.x -= dt * 0.78
+
+
+## No crown hides a foe who fights the player, whichever view he plays in: the tree material's cut follows those who know
+## of him, and the one he is locked on, within CanopyFade.FOE_M. Four looks a second while there is none, twenty once
+## there is: a wolf at a run comes 0.4 m between two of them, well inside the gap (CanopyFade.RADIUS).
+func _clear_fight(dt: float) -> void:
+	if overworld == null or not fight_ctrl_fn.is_valid():
+		return
+	var pc := fight_ctrl_fn.call() as PlayerController
+	if pc == null or not is_instance_valid(pc.actor) or not pc.actor.is_inside_tree():
+		return
+	_fight_scan -= dt
+	if _fight_scan <= 0.0:
+		_fight_rows = CombatReadiness.foes_near(pc.actor, pc.lock, get_tree(), CanopyFade.FOE_M + 2.0)
+		_fight_scan = 0.25 if _fight_rows.is_empty() else 0.05
+	if _fight_rows.is_empty() and canopy_fade.cut <= 0.0:
+		return
+	var feet: Array = []
+	for r: Dictionary in _fight_rows:
+		if not bool(r.get("hostile", r.get("aggro", true))) and String(r["id"]) != pc.lock.target_id:
+			continue
+		var p: Vector3 = r["point"]
+		var f: Vector3 = r.get("feet", p - Vector3(0.0, 1.0, 0.0))
+		feet.append(Vector4(f.x, f.y, f.z, clampf(p.y - f.y, 0.4, 6.0)))
+	canopy_fade.follow([overworld.tree_material()], pc.actor.global_position, feet, true, dt)
 
 
 func _granary_mesh() -> ValleyGranaryMesh:

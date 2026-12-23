@@ -1171,7 +1171,7 @@ func _wall(f: StringName, room: StringName, w: int, dep: int, h: int, draw: Call
 		# A piece no higher than a step is walked over (a rug, a low crate), but nobody walks over a bed:
 		# a straw pallet (3 high) laid across the way to 2062's double bed left that bed's use point on it.
 		var blocks := h > STEP or String(kind).begins_with("bed")
-		_bed_now = String(kind).begins_with("bed") and room == &"main"
+		_bed_now = String(kind).begins_with("bed") and f == &"g"      # downstairs, in the hall or in the wing
 		if not _ok(f, cells if blocks else [], [cd[5]]):
 			continue
 		if _bed_now:

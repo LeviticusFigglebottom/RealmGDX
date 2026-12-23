@@ -42,9 +42,9 @@ func _run() -> void:
 		var b := body as StaticBody3D
 		var seen := {}
 		for o: int in b.get_shape_owners():
-			var sh := b.shape_owner_get_shape(o, 0) as BoxShape3D
+			var sz := Bank.size_of(b.shape_owner_get_shape(o, 0))
 			var at: Vector3 = b.global_transform * b.shape_owner_get_transform(o).origin
-			var v := String(by_size.get("%d|%d" % [roundi(sh.size.x / sh.size.y * 2000.0), roundi(sh.size.z / sh.size.y * 2000.0)], "?"))
+			var v := String(by_size.get("%d|%d" % [roundi(sz.x / sz.y * 2000.0), roundi(sz.z / sz.y * 2000.0)], "?"))
 			var spot_id := "%s|%d|%d" % [v, roundi(at.x * 2.0), roundi(at.z * 2.0)]
 			if seen.has(spot_id):
 				continue

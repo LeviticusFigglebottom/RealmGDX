@@ -180,7 +180,7 @@ func _fit(spec: Dictionary, fp: Rect2, at: Vector2, yaw: float, use_l: Vector3) 
 		return r
 	var u := Basis(Vector3.UP, yaw) * use_l
 	var y := float(r["y"])
-	if absf(world.ground_y_at(at.x, at.y) - y) > 0.1 or absf(world.ground_y_at(at.x + u.x, at.y + u.z) - y) > 0.1:
+	if absf(world.ground_y_at(at.x, at.y) - y) > LEVEL_M or absf(world.ground_y_at(at.x + u.x, at.y + u.z) - y) > LEVEL_M:
 		return {}
 	return r
 

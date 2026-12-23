@@ -56,6 +56,9 @@ const SHAPE_TRIS := 128                # a site's collision triangles per main-t
                                        # 256 made a 4.2-4.9 ms step on the PC)
 const FAR_BASE := 7.0                  # the stand-in's sides reach this far under the yard (the far ground lies 2-6 m under it)
 const FAR_YARD_SINK := 0.25
+const FAR_PITCH := 1.1                 # neighbouring cells of a stand-in no further apart than this (m) are one roof
+const FAR_BANK := 5.0                  # how far out the bank round a stand-in's yard runs while it falls to FAR_BASE
+const FAR_TROD := 5                    # cells round what stands where the yard is bare earth; beyond, the country's own turf
 const FAR_YARD := "#8c6e48"            # the YARD ground's second shade (voxel_terrain_mesher.gd), the stand-in's yard
 
 var _prefabs := {}                     # "kind|type|seed" -> prefab (VoxelCraft), shared by the block tasks
@@ -956,28 +959,24 @@ func prefab(part: Dictionary) -> Dictionary:
 			src = CraftJob._sources_hash()
 		var job := CraftJob.new()
 		job.craft = Craft.new()
+		job.craft.surfaces_only = true
 		job._src_hash = src
 		job._specs = [part.duplicate(true)]
 		job.keys = [key]                     # its finished-prefab cache is keyed by this (CraftJob._grow)
 		job.built.resize(1)
 		job._grow(0)
 		out = job.built[0]
-		if not out.has("mesh") and out.has("surfaces"):
-			# A prefab from the user cache (the valley's own buildings write it) comes as surfaces, not a mesh.
-			var m := ArrayMesh.new()
-			for sf: Array in out["surfaces"]:
-				m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, sf[0] as Array)
-				if bool(sf[1]):
-					m.surface_set_name(m.get_surface_count() - 1, "glow")
-			out["mesh"] = m
 	if grow_delay_ms > 0:
 		OS.delay_msec(grow_delay_ms)      # tests: a slow growth (test_region_sites)
 	_mutex.lock()
 	_src_hash = src
 	_prefabs[key] = out
 	if out.has("surfaces") and not is_instance_valid(out.get("mesh")):
-		# Read whole from the craft job's finished-prefab cache: its surfaces are here already, nothing to read back.
+		# Grown as arrays, or read whole from the craft job's finished-prefab cache: nothing to read back from the card. (Its mesh went up,
+		# came back a surface at a time, 175 ms in one frame at worst, and was let go.)
 		_surfs[key] = out["surfaces"]
+		out.erase("surfaces")                # one holder: _surfs packs them away when they are not asked for
+		out["mesh"] = null
 	if out.get("coarse") is Array:
 		var cs: Array = out["coarse"]
 		_surfs[key + "|coarse"] = [[cs[0], false], [cs[1], true]].filter(func(sf: Array) -> bool: return typeof(sf[0]) != TYPE_NIL)
@@ -1686,10 +1685,10 @@ func chimneys(st: Dictionary) -> Array[Vector3]:
 ## The far stand-ins of `sts` (one page's sites) as one set of mesh arrays: each site a coloured height field in
 ## FAR_GRID cells of everything it stands up (its parts' own faces and its hedge, read from their meshes: the top
 ## of each cell and its colour, the colour of the walls in it), its yard at the yard's level in the YARD ground's
-## colour, and sides down to FAR_BASE under the yard. Any kind of site: it reads only the contract's parts, hedge,
+## colour where people tread and in `turf[i]`, the far country's own colour there, elsewhere, with a bank down to FAR_BASE. Any kind of site: it reads only the contract's parts, hedge,
 ## posts, pos, half and y. UV.x carries `bidx[i]`, site i's slot among its page's sites (0..127), for far_site.gdshader
 ## to fold the site away while it is live. Needs `site_ready` for every site; deterministic.
-func far_arrays(sts: Array, bidx: PackedInt32Array) -> Array:
+func far_arrays(sts: Array, bidx: PackedInt32Array, turf := PackedColorArray()) -> Array:
 	var v := PackedVector3Array()
 	var nr := PackedVector3Array()
 	var cl := PackedColorArray()
@@ -1724,20 +1723,39 @@ func far_arrays(sts: Array, bidx: PackedInt32Array) -> Array:
 		var c: Vector2 = st["pos"]
 		var h: Vector2 = st["half"]
 		var yard := Color(FAR_YARD).srgb_to_linear()
+		var grass := turf[si] if si < turf.size() else yard
+		# How far the yard's cells lie from what stands, in cells: bare earth near it, with a ragged edge.
+		var trod := {}
+		var ring: Array[Vector2i] = []
+		for key: Vector2i in cells:
+			if top[cells[key]] > y + 0.5:
+				trod[key] = 0
+				ring.append(key)
+		for step in range(1, FAR_TROD + 1):
+			var next: Array[Vector2i] = []
+			for key: Vector2i in ring:
+				for o: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+					if not trod.has(key + o):
+						trod[key + o] = step
+						next.append(key + o)
+			ring = next
 		for j in range(int(floor((c.y - h.y) / FAR_GRID)), int(ceil((c.y + h.y) / FAR_GRID))):
 			for i in range(int(floor((c.x - h.x) / FAR_GRID)), int(ceil((c.x + h.x) / FAR_GRID))):
 				var key := Vector2i(i, j)
 				var k: int = cells.get(key, -1)
+				var bare := int(trod.get(key, 99)) <= FAR_TROD - int(VoxelVolume.hash3(i >> 1, j >> 1, 41) * 3.99)
+				var gc := yard if bare else grass
 				if k < 0:
 					k = top.size()
 					cells[key] = k
 					top.append(y - FAR_YARD_SINK)
-					tc.append(Color(yard.r, yard.g, yard.b, 1.0))
+					tc.append(Color(gc.r, gc.g, gc.b, 1.0))
 					sc.append(Color(0, 0, 0, 0))
 				elif top[k] <= y + 0.05:
 					top[k] = y - FAR_YARD_SINK
-					tc[k] = Color(yard.r, yard.g, yard.b, 1.0)
-		_far_mesh(cells, top, tc, sc, y - FAR_BASE, float(bidx[si]), v, nr, cl, uv, ix)
+					tc[k] = Color(gc.r, gc.g, gc.b, 1.0)
+		_far_mesh(cells, top, tc, sc, y, y - FAR_BASE, float(bidx[si]), v, nr, cl, uv, ix)
+		_far_bank(((c - h) / FAR_GRID).floor() * FAR_GRID, ((c + h) / FAR_GRID).ceil() * FAR_GRID, y - FAR_YARD_SINK, y - FAR_BASE, _q(grass), float(bidx[si]), v, nr, cl, uv, ix)
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = v
@@ -1850,9 +1868,9 @@ static func _q(c: Color) -> Color:
 	return Color(snappedf(c.r, 1.0 / 128.0), snappedf(c.g, 1.0 / 128.0), snappedf(c.b, 1.0 / 128.0), 1.0)
 
 
-## A site's cells as a mesh: the tops (runs of equal height and colour along x as one quad) and a side wherever a cell
-## stands above its neighbour (or above `base` at the edge), in the colour of the walls in that cell.
-static func _far_mesh(cells: Dictionary, top: PackedFloat32Array, tc: PackedColorArray, sc: PackedColorArray, base: float, tag: float,
+## A site's cells as a mesh: the tops (runs of equal height and colour along x as one quad), roofs as slopes, and a side
+## wherever a cell stands above its neighbour (or above `base` at the edge), in the colour of the walls in that cell.
+static func _far_mesh(cells: Dictionary, top: PackedFloat32Array, tc: PackedColorArray, sc: PackedColorArray, yard: float, base: float, tag: float,
 		v: PackedVector3Array, nr: PackedVector3Array, cl: PackedColorArray, uv: PackedVector2Array, ix: PackedInt32Array) -> void:
 	if cells.is_empty():
 		return
@@ -1863,7 +1881,7 @@ static func _far_mesh(cells: Dictionary, top: PackedFloat32Array, tc: PackedColo
 		hi = hi.max(key)
 	var g := FAR_GRID
 	var t := Vector2(tag, 0.0)
-	var tops := {}                         # Vector2i -> [top, colour, side colour] of the cells that stand (have a top)
+	var tops := {}                         # Vector2i -> [top, colour, side colour, corner heights] of the cells that stand (have a top)
 	for key: Vector2i in cells:
 		var k: int = cells[key]
 		if top[k] == -INF:
@@ -1872,7 +1890,23 @@ static func _far_mesh(cells: Dictionary, top: PackedFloat32Array, tc: PackedColo
 		var top_c := _q(Color(cc.r / cc.a, cc.g / cc.a, cc.b / cc.a))
 		var ss := sc[k]
 		var side_c := _q(Color(ss.r / ss.a, ss.g / ss.a, ss.b / ss.a)) if ss.a > 0.0 else _q(top_c * 0.85)
-		tops[key] = [top[k], top_c, side_c]
+		tops[key] = [top[k], top_c, side_c, Vector4.ZERO]
+	# A roof is a slope, not a stair: a corner stands at the mean of the cells round it that belong to the same slope.
+	for key: Vector2i in tops:
+		var own := float(tops[key][0])
+		var q := Vector4(own, own, own, own)      # at (0, 0), (1, 0), (1, 1), (0, 1)
+		if own > yard + 0.5:
+			for m in 4:
+				var o: Vector2i = [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(0, 0), Vector2i(-1, 0)][m]
+				var sum := 0.0
+				var cnt := 0
+				for w: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
+					var t2: Variant = tops.get(key + o + w)
+					if t2 is Array and float(t2[0]) > yard + 0.5 and absf(float(t2[0]) - own) <= FAR_PITCH:
+						sum += float(t2[0])
+						cnt += 1
+				q[m] = sum / float(maxi(cnt, 1))
+		tops[key][3] = q
 	for j in range(lo.y, hi.y + 1):
 		var i := lo.x
 		while i <= hi.x:
@@ -1881,55 +1915,86 @@ static func _far_mesh(cells: Dictionary, top: PackedFloat32Array, tc: PackedColo
 				i += 1
 				continue
 			var rec: Array = tops[key]
+			var q: Vector4 = rec[3]
 			var run := 1
-			while tops.has(Vector2i(i + run, j)) and float(tops[Vector2i(i + run, j)][0]) == float(rec[0]) and (tops[Vector2i(i + run, j)][1] as Color) == (rec[1] as Color):
-				run += 1
+			if q.x == q.y and q.z == q.w:
+				while tops.has(Vector2i(i + run, j)) and (tops[Vector2i(i + run, j)][3] as Vector4) == q and (tops[Vector2i(i + run, j)][1] as Color) == (rec[1] as Color):
+					run += 1
 			var x0 := float(i) * g
 			var x1 := float(i + run) * g
 			var z0 := float(j) * g
 			var z1 := z0 + g
-			var y := float(rec[0])
-			var c: Color = rec[1]
-			var b := v.size()
-			v.append_array(PackedVector3Array([Vector3(x0, y, z0), Vector3(x1, y, z0), Vector3(x1, y, z1), Vector3(x0, y, z1)]))
-			nr.append_array(PackedVector3Array([Vector3.UP, Vector3.UP, Vector3.UP, Vector3.UP]))
-			cl.append_array(PackedColorArray([c, c, c, c]))
-			uv.append_array(PackedVector2Array([t, t, t, t]))
-			ix.append_array(PackedInt32Array([b, b + 1, b + 2, b, b + 2, b + 3]))
+			var up := Vector3((q.x + q.w - q.y - q.z) * 0.5 / (g * float(run)), 1.0, (q.x + q.y - q.z - q.w) * 0.5 / g).normalized()
+			_far_side(v, nr, cl, uv, ix, [Vector3(x0, q.x, z0), Vector3(x1, q.y, z0), Vector3(x1, q.z, z1), Vector3(x0, q.w, z1)], up, rec[1], t)
 			i += run
-	for j in range(lo.y, hi.y + 1):
-		for i in range(lo.x, hi.x + 1):
-			var key := Vector2i(i, j)
-			if not tops.has(key):
+	for key: Vector2i in tops:
+		var rec: Array = tops[key]
+		var q: Vector4 = rec[3]
+		var stands := float(rec[0]) > yard + 0.5
+		var x0 := float(key.x) * g
+		var x1 := x0 + g
+		var z0 := float(key.y) * g
+		var z1 := z0 + g
+		for s4 in 4:
+			var nk: Vector2i = key + ([Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)][s4] as Vector2i)
+			var nb: Variant = tops.get(nk)
+			if not nb is Array and not stands:
+				continue                   # the yard's edge goes down as a bank (_far_bank)
+			var n4: Vector4 = nb[3] if nb is Array else Vector4(base, base, base, base)
+			var a := Vector3.ZERO
+			var b := Vector3.ZERO
+			var ya := 0.0
+			var yb := 0.0
+			var sn := Vector3.ZERO
+			match s4:
+				0:
+					a = Vector3(x0, q.x, z0)
+					b = Vector3(x0, q.w, z1)
+					ya = n4.y
+					yb = n4.z
+					sn = Vector3.LEFT
+				1:
+					a = Vector3(x1, q.z, z1)
+					b = Vector3(x1, q.y, z0)
+					ya = n4.w
+					yb = n4.x
+					sn = Vector3.RIGHT
+				2:
+					a = Vector3(x1, q.y, z0)
+					b = Vector3(x0, q.x, z0)
+					ya = n4.z
+					yb = n4.w
+					sn = Vector3.FORWARD
+				3:
+					a = Vector3(x0, q.w, z1)
+					b = Vector3(x1, q.z, z1)
+					ya = n4.x
+					yb = n4.y
+					sn = Vector3.BACK
+			if a.y - ya < 0.02 and b.y - yb < 0.02:
 				continue
-			var rec: Array = tops[key]
-			var y := float(rec[0])
-			var c: Color = rec[2]
-			var x0 := float(i) * g
-			var x1 := x0 + g
-			var z0 := float(j) * g
-			var z1 := z0 + g
-			for s4 in 4:
-				var nk: Vector2i = key + ([Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)][s4] as Vector2i)
-				var yb := float(tops[nk][0]) if tops.has(nk) else base
-				if yb >= y - 0.001:
-					continue
-				var b := v.size()
-				var sn: Vector3
-				match s4:
-					0:
-						v.append_array(PackedVector3Array([Vector3(x0, y, z0), Vector3(x0, y, z1), Vector3(x0, yb, z1), Vector3(x0, yb, z0)]))
-						sn = Vector3.LEFT
-					1:
-						v.append_array(PackedVector3Array([Vector3(x1, y, z1), Vector3(x1, y, z0), Vector3(x1, yb, z0), Vector3(x1, yb, z1)]))
-						sn = Vector3.RIGHT
-					2:
-						v.append_array(PackedVector3Array([Vector3(x1, y, z0), Vector3(x0, y, z0), Vector3(x0, yb, z0), Vector3(x1, yb, z0)]))
-						sn = Vector3.FORWARD
-					3:
-						v.append_array(PackedVector3Array([Vector3(x0, y, z1), Vector3(x1, y, z1), Vector3(x1, yb, z1), Vector3(x0, yb, z1)]))
-						sn = Vector3.BACK
-				nr.append_array(PackedVector3Array([sn, sn, sn, sn]))
-				cl.append_array(PackedColorArray([c, c, c, c]))
-				uv.append_array(PackedVector2Array([t, t, t, t]))
-				ix.append_array(PackedInt32Array([b, b + 1, b + 2, b, b + 2, b + 3]))
+			_far_side(v, nr, cl, uv, ix, [a, b, Vector3(b.x, minf(yb, b.y), b.z), Vector3(a.x, minf(ya, a.y), a.z)], sn, rec[2], t)
+
+
+static func _far_side(v: PackedVector3Array, nr: PackedVector3Array, cl: PackedColorArray, uv: PackedVector2Array, ix: PackedInt32Array, q: Array, n: Vector3, c: Color, t: Vector2) -> void:
+	var b := v.size()
+	v.append_array(PackedVector3Array(q))
+	nr.append_array(PackedVector3Array([n, n, n, n]))
+	cl.append_array(PackedColorArray([c, c, c, c]))
+	uv.append_array(PackedVector2Array([t, t, t, t]))
+	ix.append_array(PackedInt32Array([b, b + 1, b + 2, b, b + 2, b + 3]))
+
+
+## The yard's edge: a grassy bank from its rim down under the far ground, so a hamlet lies in its meadow and not on a slab.
+static func _far_bank(lo: Vector2, hi: Vector2, y: float, base: float, c: Color, tag: float, v: PackedVector3Array, nr: PackedVector3Array, cl: PackedColorArray, uv: PackedVector2Array, ix: PackedInt32Array) -> void:
+	var rim: Array[Vector2] = [Vector2(lo.x, lo.y), Vector2(hi.x, lo.y), Vector2(hi.x, hi.y), Vector2(lo.x, hi.y)]
+	var out: Array[Vector2] = [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]
+	for k in 4:
+		var m := posmod(k + 1, 4)
+		var a := rim[k]
+		var b := rim[m]
+		var a2 := a + out[k] * FAR_BANK
+		var b2 := b + out[m] * FAR_BANK
+		var side := (out[k] + out[m]) * 0.5
+		_far_side(v, nr, cl, uv, ix, [Vector3(a.x, y, a.y), Vector3(a2.x, base, a2.y), Vector3(b2.x, base, b2.y), Vector3(b.x, y, b.y)],
+			Vector3(side.x * 0.3, 1.0, side.y * 0.3).normalized(), c, Vector2(tag, 0.0))
