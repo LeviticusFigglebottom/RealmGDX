@@ -79,6 +79,7 @@ var world_bounds: Rect2 = _LandscapeBuilderT.WORLD_BOUNDS
 var ground_carpet: GroundCarpet = null   # the small plants and small life near every lens (world/nature)
 var nature_voice: NatureVoice = null     # birds, bees and far wolves (world/nature)
 var wild_monsters: WildMonsters = null  # the lairs of the open country (AiDirector owns it), null with the region off
+var ice: RiverIce = null              # cloud SK magic: ice a spell laid on open water, null when there is none
 var region: RegionPager = null      # the streamed country round Belorgard (world/region), null when off
 var player_spawn: Vector3 = Vector3.ZERO
 var spawn_point: Vector3 = Vector3.ZERO
@@ -653,6 +654,13 @@ func ground_y_at(x: float, z: float) -> float:
 	if is_instance_valid(landscape):
 		return landscape.ground_y_at(x, z)
 	return float(GROUND_Y + 1) * S
+
+
+## Cloud SK magic: what bears a body at (x, z): the ice a spell laid on the water, else the ground. For whoever walks
+## without physics. Main thread only (ground_y_at is asked by workers, and they want the ground).
+func stand_y_at(x: float, z: float) -> float:
+	var top: float = ice.top_at(x, z) if is_instance_valid(ice) else -INF
+	return top if top > -INF else ground_y_at(x, z)
 
 
 # B1 callers (docs/slice/b1/CALLERS.md): the voxel ground's answers by world position, right on any page. Inside
@@ -1642,7 +1650,7 @@ func _physics_process(dt: float) -> void:
 
 ## Unified water surface query across the entire Valley River, Millpond & Flooded Reliquary dungeon!
 func query_water_y(w_pos: Vector3) -> float:
-	if not w_pos.is_finite():
+	if not w_pos.is_finite() or (ice != null and ice.covers(w_pos)):
 		return -INF
 	if in_dungeon(w_pos):
 		var dslot := dungeon_slot_at(w_pos)

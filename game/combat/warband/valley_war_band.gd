@@ -1211,7 +1211,7 @@ func encounter_rows() -> Array:
 func _ground(x: float, z: float, fallback: float) -> float:
 	var w: Variant = host.get(&"world") if host != null else null
 	if w != null and is_instance_valid(w) and (w as Object).has_method(&"ground_y_at"):
-		return float((w as Object).call(&"ground_y_at", x, z))
+		return float((w as Object).call(&"stand_y_at" if (w as Object).has_method(&"stand_y_at") else &"ground_y_at", x, z))   # (ice bears them too: cloud SK magic)
 	return fallback
 
 

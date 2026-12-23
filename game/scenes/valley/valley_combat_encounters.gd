@@ -100,6 +100,7 @@ var _bandit_home := Vector3.ZERO
 var _wolf_home := Vector3.ZERO
 var wolves_lie_low := false
 var _wolf_front_angle := 0.0
+var _water: FoeWater = null        # cloud SK magic: rivers, ice and bridges as the foes see them
 ## Set by the AiDirector from the player's RigActor each tick: sneak, walk, run or sprint ("" = use the sprint flag).
 var player_gait := ""
 var _stag_flee_m: Dictionary = {"sneak": 6.0, "walk": 11.0, "run": 14.0, "sprint": 22.0}
@@ -269,7 +270,7 @@ func _init_shared_resources() -> void:
 
 func _ground_y(x: float, z: float, fallback_y: float = 0.0) -> float:
 	if _world != null and is_instance_valid(_world):
-		return _world.ground_y_at(x, z)
+		return _world.stand_y_at(x, z)
 	return fallback_y
 
 
@@ -1926,6 +1927,20 @@ func cut_stagger(id: String, left: float) -> void:
 		t["poise"] = float(t.get("max_poise", t.get("poise", 0.0)))
 
 
+## cloud SK magic: one who is in the water strikes at nobody until he is out (FoeWater).
+func keep_reeling(t: Dictionary, left: float) -> void:
+	if String(t.get("state", "")) != "staggered":
+		_stagger_target(t, left)
+	t["stagger_t"] = maxf(float(t.get("stagger_t", 0.0)), left)
+
+
+## cloud SK magic: what these foes make of water (null before there is a world to ask).
+func water() -> FoeWater:
+	if _water == null and _world != null and is_instance_valid(_world):
+		_water = FoeWater.new(_world)
+	return _water
+
+
 ## Deterministic tick for all four encounters with 95 m distance culling. `player_pos` and the two guard booleans
 ## describe the stand-in target and are ignored when set_player_targets() has given real actors.
 func tick_encounters(
@@ -2608,7 +2623,18 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 		f["yaw"] = _lerp_angle_step(float(f["yaw"]), atan2(pos.x - was.x, pos.z - was.z), 12.0 * dt)
 	if f.has("sf_pace"):
 		pos = (f["pos"] as Vector3).lerp(pos, float(f["sf_pace"]))   # cloud SK magic: a slowed body
+	var fw := water()
+	if fw != null:                                     # cloud SK magic: no deeper than he can wade, over ice, or cut off
+		var hunts := engaged and has_target and not (state in ["return", "flee"]) and not (f.has("side") and battle_rows_fn.is_valid())
+		var before := pos
+		pos = fw.step(self, f, was, pos, player_pos if hunts else Vector3.INF, speed * float(f.get("sf_pace", 1.0)), dt)
+		if pos != before:
+			move_speed_actual = Vector2(pos.x - was.x, pos.z - was.z).length() / maxf(dt, 0.001)
+		if fw.gives_up(f) and String(f["state"]) == "chase":
+			_give_up(f)
 	pos.y = _ground_y(pos.x, pos.z, pos.y)
+	if fw != null:
+		pos.y = fw.feet_y(pos, pos.y)
 	f["pos"] = pos
 
 	# The body: placed where the brain says, then one step of its FSM, its pose and its swept blow.
@@ -2634,7 +2660,11 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 	var step := actor.encounter_tick(pose_dt)
 	if step != Vector3.ZERO:
 		pos = round_it.next(pos, pos + step, 0.0)
+		if fw != null:
+			pos = fw._hold(f["pos"], pos)
 		pos.y = _ground_y(pos.x, pos.z, pos.y)
+		if fw != null:
+			pos.y = fw.feet_y(pos, pos.y)
 		f["pos"] = pos
 		actor.global_position = pos
 	_sync_fighter(f, actor, pool, dist, engaged)
@@ -2642,6 +2672,21 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 	var trail: WeaponTrailVfx = f.get("trail", null) as WeaponTrailVfx
 	if trail != null and is_instance_valid(trail):
 		trail.step_trail(dt)
+
+
+## cloud SK magic: the river is between them and no way over it: he says so and goes home. A blow wakes him again.
+func _give_up(f: Dictionary) -> void:
+	f.erase("fw_cut")
+	_release_tokens(String(f["id"]))
+	f["state"] = "return"
+	f["state_t"] = 0.0
+	f["aggro"] = false
+	f["far_t"] = 0.0
+	var d: Variant = DataPacks.theme_json("magic/walked.json")
+	var lines: Array = ((d as Dictionary).get("ice", {}) as Dictionary).get("cut_off", []) if d is Dictionary else []
+	if not lines.is_empty() and sim_time >= _call_out_at:
+		_call_out_at = sim_time + 7.0
+		BarkLabel.spawn(_encounters_root, (f["pos"] as Vector3) + Vector3(0.0, 1.9, 0.0), String(lines[int(f["eid"]) % lines.size()]), 3.0, 30, int(f["eid"]))
 
 
 ## Is the bout over without his yielding? The man he fights is down, the time is up, or the hero has gone.
@@ -2990,7 +3035,15 @@ func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
 	pos = WalkRound.of(w).next(w["pos"], pos, dt)
 	if w.has("sf_pace"):
 		pos = (w["pos"] as Vector3).lerp(pos, float(w["sf_pace"]))   # cloud SK magic: a slowed body
+	var fw := water()
+	if fw != null:                                     # cloud SK magic: as the fighters
+		pos = fw.step(self, w, w["pos"], pos, player_pos if bool(w["aggro"]) and has_target and String(w["state"]) != "return" else Vector3.INF, 4.0 * float(w.get("sf_pace", 1.0)), dt)
+		if fw.gives_up(w):
+			w.erase("fw_cut")
+			_wolf_pack_break_off()
 	pos.y = _ground_y(pos.x, pos.z, pos.y)
+	if fw != null:
+		pos.y = fw.feet_y(pos, pos.y)
 	w["pos"] = pos
 	w["gait_phase"] = fmod(float(w["gait_phase"]) + dt * (2.2 + move_spd * 2.4), TAU * 16.0)
 	if frame == "stand" and move_spd > 0.3:
