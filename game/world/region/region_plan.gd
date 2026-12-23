@@ -7,7 +7,10 @@ const FORMAT := "realm-region-plan"
 const VERSION := 1
 ## Planner revision (additive key `planner_rev`, PLAN_FORMAT.md section 1): goes up when the planner's output for the
 ## same inputs changes while the layout (VERSION) stays the same. 1 = plans without the key (commit ad0d6ad7).
-const PLANNER_REV := 3
+## 4: the river opens into a great water on its way south, a harbour town on its shore (rules "great_water"). The planner
+## still makes revision 3 when its inputs ask for it: a journey keeps the land it began in (RegionLay "land").
+const PLANNER_REV := 4
+const REV_GREAT_WATER := 4
 
 ## Belorgard's reach above its falls (planner_rev 3): the water covers the bed by REACH_DEPTH_M; the bed is sampled
 ## every REACH_STEP_M along the river, the highest ground within REACH_PROBE_M of its middle. Defaults in code, not in
@@ -128,7 +131,8 @@ static func river_at(plan: Dictionary, x: float, z: float) -> Dictionary:
 	var pts: PackedVector2Array = r["points"]
 	var hw: PackedFloat32Array = r["half_width"]
 	var sy: PackedFloat32Array = r["surface_y"]
-	var best_d2 := 1.0e30
+	var best_e := 1.0e30                 # the nearest bank, not the nearest middle: a great water is wide here and narrow there
+	var best_d := 1.0e30
 	var best_i := 0
 	var best_t := 0.0
 	for i in range(pts.size() - 1):
@@ -142,16 +146,18 @@ static func river_at(plan: Dictionary, x: float, z: float) -> Dictionary:
 			t = clampf(((x - ax) * bx + (z - az) * bz) / l2, 0.0, 1.0)
 		var dx := x - (ax + bx * t)
 		var dz := z - (az + bz * t)
-		var d2 := dx * dx + dz * dz
-		if d2 < best_d2:
-			best_d2 = d2
+		var d1 := sqrt(dx * dx + dz * dz)
+		var e1 := d1 - (float(hw[i]) * (1.0 - t) + float(hw[i + 1]) * t)
+		if e1 < best_e:
+			best_e = e1
+			best_d = d1
 			best_i = i
 			best_t = t
 	if pts.size() < 2:
 		return {"edge_m": 1.0e9, "half_width": 0.0, "surface_y": 0.0, "index": 0, "dist_m": 1.0e9}
 	var w := float(hw[best_i]) * (1.0 - best_t) + float(hw[best_i + 1]) * best_t
 	var s := float(sy[best_i]) * (1.0 - best_t) + float(sy[best_i + 1]) * best_t
-	var d := sqrt(best_d2)
+	var d := best_d
 	return {"edge_m": d - w, "half_width": w, "surface_y": s, "index": best_i, "dist_m": d}
 
 

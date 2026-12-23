@@ -243,6 +243,11 @@ static func solid_slices(vol: VoxelVolume, off: Vector3, out: PackedVector3Array
 
 func _finish(p: Pen, _with_collision := true) -> Dictionary:
 	p.footing()
+	return _finish_open(p)
+
+
+## The same without a footing: what stands on piles, or has its own foot.
+func _finish_open(p: Pen) -> Dictionary:
 	var off := Vector3(-float(p.cx) - 0.5, -float(p.gy), -float(p.cz) - 0.5) * S
 	var mesh: ArrayMesh = mesh_of(p.vol, Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off / S)
 	var col := PackedVector3Array()
@@ -345,6 +350,8 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 	var biome := StringName(String(ctx.get("biome", "temperate_meadow")))
 	var culture := StringName(String(ctx.get("culture", "hearthfolk")))
 	var kn := StringName(kind)
+	if PeopleWalls.has(kn):
+		return PeopleWalls.raise(kn, seed_v, ctx)
 	if CultureForms.has_type(kn):
 		return CultureForms.grow(kn, seed_v, ctx)      # a people's own building (docs/CULTURES.md 7.4)
 	var civic := civic_builder(kn)
@@ -377,6 +384,8 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 			# A region settlement's building (only they pass wealth): the builders may lay its rooms for walking in
 			# (M4StructureBuilder reads `region`: the tavern's first table stands off the door's line).
 			plan["region"] = true
+			if String(ctx.get("variant", "")) == "":
+				DoorFit.roomy(plan, kn)
 		var lot: Vector3i = plan.lot_size
 		var vol := VoxelVolume.new()
 		var gy := 14
@@ -430,7 +439,9 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 			meta["door"] = [dw.x, dw.y, dw.z]
 			if res.has("door_facing"):
 				var dn := Vector3i(res["door_facing"])
-				meta["door_n"] = [dn.x, dn.y, dn.z]       # the door's outward facing (SettlementDoors); read by nothing else
+				meta["door_n"] = [dn.x, dn.y, dn.z]       # the door's outward facing (SettlementDoors, DoorFit)
+		if ctx.has("wealth") and String(ctx.get("variant", "")) == "":
+			DoorFit.widen(vol, meta)
 		return {"vol": vol, "meta": meta}
 	var cctx := {culture = String(culture), biome = String(biome)}
 	if ctx.has("wealth"):
@@ -635,7 +646,7 @@ func build_prop(kind: String, seed_v: int = 1) -> Dictionary:
 		"smith_stock": out = _smith_stock(seed_v)
 		"water_trough": out = _water_trough(seed_v)
 		"chicken_coop": out = _chicken_coop(seed_v)
-		_: out = CultureProps.build(self, kind, seed_v) if CultureProps.has(kind) else _campfire(seed_v)
+		_: out = CultureProps.build(self, kind, seed_v) if CultureProps.has(kind) else HarbourProps.build(self, kind, seed_v) if HarbourProps.has(kind) else _campfire(seed_v)
 	return out
 
 

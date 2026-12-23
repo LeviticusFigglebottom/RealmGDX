@@ -8,10 +8,14 @@ extends RefCounted
 ## One record a (world seed, focus settlement). Held as text (JSON with every digit), and read back from that text the first
 ## time too, so that the first day and every later one see the very same numbers.
 
+const RegionPlan := preload("res://world/region/region_plan.gd")
 const SUB_NAME := "region_lay"
 const SCHEMA_VERSION := 1
 
-var records: Dictionary = {}          # "seed:focus" -> {"rows": String, "facts": String}
+const FIRST_LAND := 3                  # the planner's revision of every record that does not name one
+
+var records: Dictionary = {}          # "seed:focus" -> {"rows": String, "facts": String, "land": int}
+var _begun_before := false             # read from a save that had no record: its land is the first one
 
 
 static func register(session: Object) -> RegionLay:
@@ -28,6 +32,15 @@ static func register(session: Object) -> RegionLay:
 
 static func key_of(seed_v: int, focus: int) -> String:
 	return "%d:%d" % [seed_v, focus]
+
+
+## The planner's revision this journey's land was made by (RegionPlan.PLANNER_REV): a later one lays other water and other
+## roads, so a journey stays with the one it began in. Ask before `rows`: a record without it is an old one.
+func land(key: String) -> int:
+	var rec: Dictionary = records.get_or_add(key, {})
+	if not rec.has("land"):
+		rec["land"] = FIRST_LAND if _begun_before or String(rec.get("rows", "")) != "" else RegionPlan.PLANNER_REV
+	return int(rec["land"])
 
 
 ## The settlement rows this journey's region is planned from: the record's, or `now` reduced and written down.
@@ -75,6 +88,8 @@ func save_shared_dict() -> Dictionary:
 	keys.sort()
 	for k: Variant in keys:
 		out[String(k)] = {"rows": String(records[k].get("rows", "")), "facts": String(records[k].get("facts", ""))}
+		if (records[k] as Dictionary).has("land"):
+			out[String(k)]["land"] = int(records[k]["land"])
 	return {"schema_version": SCHEMA_VERSION, "records": out}
 
 
@@ -83,6 +98,7 @@ func load_shared_dict(d: Variant) -> Dictionary:
 		return {"ok": false, "error": "TRVL[255].region_lay is not a Dictionary"}
 	var dd: Dictionary = d
 	records = {}
+	_begun_before = dd.is_empty()
 	if dd.is_empty():
 		return {"ok": true, "error": ""}                 # a save from before this record: the next build writes it
 	if int(dd.get("schema_version", 0)) != SCHEMA_VERSION or not (dd.get("records") is Dictionary):
@@ -91,6 +107,8 @@ func load_shared_dict(d: Variant) -> Dictionary:
 		var r: Variant = dd["records"][k]
 		if r is Dictionary:
 			records[String(k)] = {"rows": String((r as Dictionary).get("rows", "")), "facts": String((r as Dictionary).get("facts", ""))}
+			if (r as Dictionary).has("land"):
+				records[String(k)]["land"] = int(r["land"])
 	return {"ok": true, "error": ""}
 
 

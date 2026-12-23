@@ -16,6 +16,7 @@
     "half_width_north_edge": 4.0, "half_width_south_edge": 11.0,
     "depth_m": 2.25
   },
+  "great_water": {"chance": 1.0, "from_basin_m": 170.0, "edge_margin_m": 90.0, "length_m": [420.0, 760.0], "half_width_m": [130.0, 185.0], "shore_noise": 0.22, "shore_wavelength_m": 90.0, "no_bridge_half_m": 24.0, "harbour_clear_m": 16.0},
   "terrain": {
     "floor_min_m": 50.0, "floor_max_m": 150.0,
     "side_rise_m": 20.0, "side_rise_far_m": 34.0,

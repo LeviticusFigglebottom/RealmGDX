@@ -17,7 +17,7 @@ extends VoxelTerrainField
 const DESIGN_APRON := 6
 const _Kernel := &"RegionKernel"          # the native cells and mesher (gdx/src/region); GDScript without it
 const D := preload("res://world/region/region_design.gd")
-const KERNEL_ABI := 9                     # RegionKernel::abi() of the kernel these scripts match (6: river banks)
+const KERNEL_ABI := 11                    # RegionKernel::abi() of the kernel these scripts match (6: river banks)
 const TERRACE_NEAR_M := 6.0               # terraces are cut as Belorgard cuts them this near its border,
 const TERRACE_FAR_M := 56.0               # ... and broken up in full from here on (`_cells_gd`)
 const TERRACE_WANDER := 0.11              # how far a step line's height wanders, m per cell of its step (0.25 m)

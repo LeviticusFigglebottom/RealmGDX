@@ -28,6 +28,12 @@ const NO_WATER := -1000.0
 const RIVER_REACH_M := 40.0           # river buckets answer this far from the bank
 const CORNER_M := 260.0               # the climb past the bounds turns the valley's corners on this radius
 const BLEND_MAX_M := 160.0            # the blend from Belorgard's border never runs further than this
+const SHELF_M := 8.0                  # ... and is at its depth this far out at the most, however wide the water
+const GREAT_HW0_M := 24.0             # half widths between which a river becomes a great water
+const GREAT_HW1_M := 60.0
+const GREAT_DEPTH_M := 5.5            # how much deeper it goes than the river
+const GREAT_SHELF0_M := 4.0           # ... from here off its shore
+const GREAT_SHELF1_M := 70.0          # ... to here
 const BANK_M := 3.0                   # the bank eases into the channel over this distance past the nominal edge
 const FOOT_MAX_M := 300.0             # a shoulder of the mountains reaches at most this far in from the bounds
 const FOOT_CELL_M := 40.0             # the lattice of `_foot`
@@ -162,6 +168,8 @@ var sites: Array = []
 var site_pads := PackedFloat64Array()
 ## The outlying settlements (SettlementPlanner records, SETTLEMENTS.md), planned with the sites.
 var settlement_recs: Array = []
+## The burial plains: their ways, graves, barrows and stones (region_necropolis.gd says what a field holds).
+var necropolis: Array[Dictionary] = []
 ## The dungeon sites' entrances (RegionSites.plan_mouths, docs/slice/b1/ENTRANCES.md): one per dungeon site,
 ## [{id, plan_site, poi, slot, pos, rot, y, mouth, out, seed, piece}].
 var entrances: Array = []
@@ -177,8 +185,8 @@ var variant_of := Callable()
 
 
 ## A plan for `seed_v` from default inputs (no session), or from a journey's settlements and overrides.
-static func make_plan(seed_v: int, settlements: Array = [], focus_id := 0, overrides: Dictionary = {}) -> Dictionary:
-	return RegionPlanner.plan(RegionPlanInputs.build(seed_v, settlements, focus_id, overrides))
+static func make_plan(seed_v: int, settlements: Array = [], focus_id := 0, overrides: Dictionary = {}, rev := RegionPlan.PLANNER_REV) -> Dictionary:
+	return RegionPlanner.plan(RegionPlanInputs.build(seed_v, settlements, focus_id, overrides, rev))
 
 
 ## `p_plan`: a region plan (PLAN_FORMAT.md); empty makes one from the seed and default inputs.
@@ -2405,8 +2413,11 @@ func _height(x: float, z: float, o: PackedFloat64Array) -> float:
 			var level := _level_f(s)
 			o[O_WATER] = level
 			if edge < BANK_M:
+				# A great water (wider than any river) shelves as a river does, then goes down to its own depth.
 				var bed := level - depth
-				h = bed + (h - bed) * _ss(-o[O_HW] * 0.5 - bar, BANK_M - bar, edge)
+				if o[O_HW] > GREAT_HW0_M:
+					bed -= GREAT_DEPTH_M * _ss(GREAT_HW0_M, GREAT_HW1_M, o[O_HW]) * _ss(GREAT_SHELF0_M, GREAT_SHELF1_M, -edge)
+				h = bed + (h - bed) * _ss(-minf(o[O_HW] * 0.5, SHELF_M) - bar, BANK_M - bar, edge)
 	if lf_on:
 		h = _basins(x, z, h, o)
 	if t < 1.0:
@@ -2484,9 +2495,11 @@ static func plan_for(session: Object, settlement_id: int, seed_v: int, opts: Dic
 				over = (gs as Object).get("config_overrides")
 			var rows: Array = (ch as Object).call(&"get_settlements")
 			var lay := RegionLay.register(session)            # the numbers this journey's country was first laid from
+			var rev := RegionPlan.PLANNER_REV
 			if lay != null:
+				rev = lay.land(RegionLay.key_of(seed_v, settlement_id))
 				rows = lay.rows(RegionLay.key_of(seed_v, settlement_id), rows)
-			var p := make_plan(seed_v, rows, settlement_id, over)
+			var p := make_plan(seed_v, rows, settlement_id, over, rev)
 			if not p.has("error"):
 				return p
 			push_warning("region plan from the journey failed (%s); planning from the seed alone" % str(p["error"]))
@@ -2774,6 +2787,28 @@ func _query_river_info(x: float, z: float) -> Vector2:
 		var dl := Vector2(x - _lakes[l], z - _lakes[l + 1]).length() - _lakes[l + 2] * 1.2
 		e = minf(e, dl)
 	return Vector2(e, o[O_HW])
+
+
+## Where (x, z) lies by the shore of the great water: {d: metres from its bank (negative in the water), over: the ground above
+## its surface, salt}. {} farther than RIVER_REACH_M off, or beside the river alone.
+func shore_at(x: float, z: float) -> Dictionary:
+	if not plan.has("great_water"):
+		return {}
+	var o := PackedFloat64Array()
+	o.resize(O_N)
+	_river(x, z, o)
+	if o[O_EDGE] > RIVER_REACH_M or o[O_HW] < GREAT_HW0_M:
+		return {}
+	return {"d": o[O_EDGE], "over": sample_height(x, z) - _level_f(o[O_S]), "salt": bool((plan["great_water"] as Dictionary).get("salt", false))}
+
+
+## The burial plains' fields that touch `r` (region_necropolis.gd). Safe on any thread once setup is done.
+func necropolis_in(r: Rect2) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for f in necropolis:
+		if (f["box"] as Rect2).intersects(r):
+			out.append(f)
+	return out
 
 
 func _query_road_info(x: float, z: float) -> Vector2:

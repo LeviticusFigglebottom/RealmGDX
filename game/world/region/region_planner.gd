@@ -300,6 +300,7 @@ func _build_river() -> void:
 	# the falls by reach_depth_m, so it only falls, and the river above comes in at that level.
 	_setup_reach_cover(_reach_in, float(rr.get("reach_depth_m", P.REACH_DEPTH_M)))
 	sy_first = maxf(sy_first, _reach_cover(float(first.y)))
+	_plan_great_water(float(last.y))
 	r_hw.resize(r_pts.size())
 	r_sy.resize(r_pts.size())
 	for i in r_pts.size():
@@ -314,7 +315,11 @@ func _build_river() -> void:
 		else:
 			var t := clampf((pz - float(last.y)) / maxf(half - float(last.y), 1.0), 0.0, 1.0)
 			r_hw[i] = P.q16(hw_last + (float(rr["half_width_south_edge"]) - hw_last) * t)
-			r_sy[i] = P.q16(sy_last - grade_down * (pz - float(last.y)))
+			var fall := pz - float(last.y)
+			if not great.is_empty():                  # a great water lies level: the river falls before and after it
+				fall -= clampf(pz - float(great["z0"]), 0.0, float(great["z1"]) - float(great["z0"]))
+				r_hw[i] = P.q16(maxf(float(r_hw[i]), _great_half_width(pz)))
+			r_sy[i] = P.q16(sy_last - grade_down * fall)
 
 	# The river at each grid row.
 	row_x.resize(n)
@@ -340,6 +345,48 @@ func _build_river() -> void:
 				total += src[jj]
 				count += 1
 			row_sy_smooth[j] = total / float(count)
+
+
+# ===================================================================== The great water
+
+## Where the river opens into a great water on its way south (rules "great_water"), {} when the country has no room for one:
+## {z0, z1, half_width, level}. It is the river itself, grown wide and lying level, so banks, distances, bridges and the
+## kernel know it without another word, and the river runs in and out of it. Planned before the biomes, that can ask for it.
+var great := {}
+var _great_n: LatticeNoise = null
+
+
+func _plan_great_water(from_z: float) -> void:
+	great = {}
+	var gw: Dictionary = rules.get("great_water", {})
+	if gw.is_empty() or _f01(RealmRng.STREAM_WG_RIVERS, 3, 0) >= float(gw.get("chance", 1.0)):
+		return
+	var a := from_z + float(gw["from_basin_m"])
+	var b := half - float(gw["edge_margin_m"])
+	var lr: Array = gw["length_m"]
+	if b - a < float(lr[0]):
+		return
+	var length := minf(lerpf(float(lr[0]), float(lr[1]), _f01(RealmRng.STREAM_WG_RIVERS, 3, 1)), b - a)
+	var z0 := a + (b - a - length) * _f01(RealmRng.STREAM_WG_RIVERS, 3, 2)
+	var wr: Array = gw["half_width_m"]
+	var hw := minf(lerpf(float(wr[0]), float(wr[1]), _f01(RealmRng.STREAM_WG_RIVERS, 3, 3)), length * 0.36)
+	great = {"z0": P.q16(z0), "z1": P.q16(z0 + length), "half_width": P.q16(hw)}
+	_great_n = LatticeNoise.new(seed, RealmRng.STREAM_WG_RIVERS, 4, half, float(gw["shore_wavelength_m"]))
+
+
+## Half the great water's width at `z`: it opens and closes in a bow, its shore in bays and points. 0 beside it.
+func _great_half_width(z: float) -> float:
+	var t := (z - float(great["z0"])) / (float(great["z1"]) - float(great["z0"]))
+	if t <= 0.0 or t >= 1.0:
+		return 0.0
+	var u := 1.0 - (2.0 * t - 1.0) * (2.0 * t - 1.0)
+	var bow := 0.45 * sqrt(u) + 0.55 * u
+	return float(great["half_width"]) * bow * (1.0 + float((rules["great_water"] as Dictionary)["shore_noise"]) * (2.0 * _great_n.at(0.0, z) - 1.0))
+
+
+## Whether grid row `z` runs through the great water's open part (wide enough for a harbour).
+func _great_row(z: float, least := 0.55) -> bool:
+	return not great.is_empty() and _great_half_width(z) >= float(great["half_width"]) * least
 
 
 ## Suffix maxima of the reach's beds plus the depth: _cover_y[k] is the level that covers every bed from station k
@@ -445,7 +492,7 @@ func _build_elevation() -> void:
 ## Fills g_redge with the distance from every node to the river's edge (negative in the water): exact within
 ## 80 m of the river, carried outward from there by a two-pass chamfer sweep (within a few percent of true).
 func _river_distance_field() -> void:
-	var reach := 80.0
+	var reach_m := 80.0
 	var dist := PackedFloat64Array()
 	dist.resize(n * n)
 	dist.fill(1.0e30)
@@ -457,6 +504,7 @@ func _river_distance_field() -> void:
 		var l2 := bx * bx + bz * bz
 		if l2 < 1.0e-9:
 			continue
+		var reach := reach_m + (0.0 if great.is_empty() else maxf(float(r_hw[s]), float(r_hw[s + 1])))
 		var i0 := maxi(int(floorf((minf(ax, ax + bx) - reach + half) / cell)), 0)
 		var i1 := mini(int(ceilf((maxf(ax, ax + bx) + reach + half) / cell)), n - 1)
 		var j0 := maxi(int(floorf((minf(az, az + bz) - reach + half) / cell)), 0)
@@ -977,6 +1025,13 @@ func _place_hamlets(biome_field: Dictionary) -> Array:
 	var used_biomes := {}
 	var placed_pos: Array[Vector2] = []
 	var unplaced := 0
+	# The harbour town: the greatest of the outlying places stands on the great water's shore.
+	var harbour := -1
+	var harbour_clear := float((rules.get("great_water", {}) as Dictionary).get("harbour_clear_m", 0.0))
+	if not great.is_empty():
+		for hk0 in mini(count, maxi(others.size(), 1)):
+			if harbour < 0 or (hk0 < others.size() and int((others[hk0] as Dictionary).get("tier", 0)) > int((others[harbour] as Dictionary).get("tier", 0))):
+				harbour = hk0
 	for hk in count:
 		var rec: Dictionary = others[hk] if hk < others.size() else {}
 		var radius := P.q16(clampf(float(hr["radius_base_m"]) + float(hr["radius_per_tier_m"]) * float(int(rec.get("tier", 0)))
@@ -1000,7 +1055,7 @@ func _place_hamlets(biome_field: Dictionary) -> Array:
 					if cheb + radius + edge_margin > half or cheb - radius < basin_half + basin_clear:
 						continue
 					var o := j * n + i
-					if g_redge[o] < radius + river_clear:
+					if g_redge[o] < radius + (river_clear if hk != harbour or relax > 2.0 else harbour_clear):
 						continue
 					if _slope(i, j) > max_slope * relax:
 						continue
@@ -1025,6 +1080,8 @@ func _place_hamlets(biome_field: Dictionary) -> Array:
 							+ 0.6 * float(def.get("habitability", 0.5)) \
 							+ (0.0 if used_biomes.has(g_dom[o]) else 0.5) \
 							+ 0.25 * _f01(RealmRng.STREAM_WG_SITE_FOUNDING, hk + 1, 100 + o)
+					if hk == harbour and _great_row(z):
+						s += 6.0 * (1.0 - _sstep(0.0, 160.0, g_redge[o] - radius - harbour_clear))
 					if s > best_s:
 						best_s = s
 						best = o
@@ -1047,6 +1104,9 @@ func _place_hamlets(biome_field: Dictionary) -> Array:
 			"ground_y": ground, "biome": String(ids[g_dom[best]]), "culture": String(rec.get("culture", "")),
 			"population": int(rec.get("population", 0)), "tier": int(rec.get("tier", 0)), "node": hid,
 		})
+		if hk == harbour and _great_row(float(pos.y)) and g_redge[best] < radius + river_clear:
+			var ri := _river_at_z(float(pos.y))
+			(out[out.size() - 1] as Dictionary)["harbour"] = {"dir": P.qdir(_unit(float(ri[0]) - float(pos.x), 0.0)), "level": P.q16(float(ri[2])), "shore_m": P.q16(g_redge[best])}
 		hamlet_nodes.append(best)
 	if unplaced > 0:
 		stats["hamlets_unplaced"] = unplaced
@@ -1353,6 +1413,8 @@ func _prepare_road_grids(hamlets: Array) -> void:
 					+ float(rr["basin_shy_cost"]) * (1.0 - _sstep(0.0, shy_m, cheb - basin_half - cell))
 			g_block[o] = 1 if (cheb < basin_half + cell + 0.5 or cheb > half - margin + 0.5) else 0
 			g_water[o] = 1 if g_redge[o] < band else 0
+			if g_water[o] != 0 and not great.is_empty() and _great_half_width(_gx(j)) > float(rules["great_water"]["no_bridge_half_m"]):
+				g_block[o] = 1                    # nobody bridges a great water: the road goes round it
 			g_pad[o] = 0.0
 	for hi in range(1, hamlets.size()):
 		var h: Dictionary = hamlets[hi]
@@ -1900,7 +1962,7 @@ func _assemble(inputs: Dictionary, biome_field: Dictionary, hamlets: Array, net:
 	var plan := {
 		"format": P.FORMAT,
 		"version": P.VERSION,
-		"planner_rev": P.PLANNER_REV,
+		"planner_rev": int(inputs.get("planner_rev", P.PLANNER_REV)),
 		"seed": seed,
 		"inputs": {
 			"knobs": knobs.duplicate(true),
@@ -1926,5 +1988,7 @@ func _assemble(inputs: Dictionary, biome_field: Dictionary, hamlets: Array, net:
 		"sites": sites,
 		"stats": stats,
 	}
+	if not great.is_empty():
+		plan["great_water"] = great
 	plan["digest"] = P.compute_digest(plan)
 	return plan

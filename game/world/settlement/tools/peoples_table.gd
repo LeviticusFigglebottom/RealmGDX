@@ -3,7 +3,7 @@ extends SceneTree
 ## site_plans.json, on a region's hamlets), and what each of them holds: walls, gates, districts, grounds of their own, water
 ## front, and for each kind of business the building it stands in. Headless, quick, no pictures:
 ##
-##   godot --headless --path game --script res://world/settlement/tools/peoples_table.gd -- [seeds=1,7] [grow=1] [out=/abs/file.json]
+##   godot --headless --path game --script res://world/settlement/tools/peoples_table.gd -- [seeds=1,7] [sizes=town/fortress_town] [grow=1] [out=/abs/file.json]
 ##
 ## Lines begin with "P ". grow=1 also grows each different building once and measures its inside (HouseRoom): the largest open
 ## floor reached from the front door. tools/worldgen/peoples_table.py makes the table (there / half / missing) of out=.
@@ -22,6 +22,14 @@ func _run() -> void:
 	var args := {}
 	for a: String in OS.get_cmdline_user_args():
 		args[a.get_slice("=", 0)] = a.substr(a.find("=") + 1)
+	if args.has("bodies"):                      # measure the buildings of an earlier table again, without laying any place
+		var old: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(String(args["bodies"])))
+		_measure(old["bodies"])
+		var g := FileAccess.open(String(args["out"]), FileAccess.WRITE)
+		g.store_string(JSON.stringify(old, " "))
+		g.close()
+		quit(0)
+		return
 	var peoples: Array = SettlementPlanner.cultures().map(func(c: Dictionary) -> String: return String(c["id"]))
 	var seeds := Array(String(args.get("seeds", "1,7")).split(",", false)).map(func(x: String) -> int: return x.to_int())
 	var places: Array = []
@@ -31,7 +39,7 @@ func _run() -> void:
 		bel.prepare(sd)
 		var asked: Array = []
 		for p: String in peoples:
-			for z: String in SIZES:
+			for z: String in (SIZES if not args.has("sizes") else Array(String(args["sizes"]).split(",", false))):
 				asked.append("%s:%s" % [z, p])
 		var at := 0
 		while at < asked.size():
@@ -107,5 +115,5 @@ func _measure(bodies: Dictionary) -> void:
 			print("P inside %s: not grown" % key)
 			continue
 		var m := HouseRoom.measure(gr["vol"] as VoxelVolume, gr["meta"], solid)
-		b["inside"] = {} if m.is_empty() else {"clear_m": float(m["clear"]) / 16.0, "door_m": float(m["door"]) / 16.0, "room_m2": float(m["room"]) / 256.0}
+		b["inside"] = {} if m.is_empty() else {"clear_m": float(m["clear"]) / 16.0, "door_m": float(m["door"]) / 16.0, "step_m": float(m["step"]) / 16.0, "court_m": float(m["court"]) / 16.0, "room_m2": float(m["room"]) / 256.0}
 		print("P inside %s: %s, %d ms" % [key, JSON.stringify(b["inside"]), Time.get_ticks_msec() - t0])

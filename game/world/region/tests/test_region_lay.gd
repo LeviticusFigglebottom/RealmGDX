@@ -4,6 +4,7 @@ extends SceneTree
 ##   godot --headless --path game --script res://world/region/tests/test_region_lay.gd
 
 const D := preload("res://world/region/region_design.gd")
+const RegionPlan := preload("res://world/region/region_plan.gd")
 const Inputs := preload("res://world/region/region_plan_inputs.gd")
 const Lab := preload("res://world/settlement/tools/town_lab.gd")
 
@@ -96,6 +97,18 @@ func _run() -> void:
 	_ok(_lay(h2) == first, "loaded thirty years on, the same streets and the same house ids")
 	_ok(_lay(h2, false) != first, "without the record it would be another country (so the check can fail)")
 	_ok(bool(RegionLay.new().load_shared_dict({})["ok"]) and not bool(RegionLay.new().load_shared_dict({"schema_version": 9})["ok"]), "a save from before the record loads; a stranger's does not")
+	var key := String((kept["records"] as Dictionary).keys()[0])
+	_ok(int(kept["records"][key].get("land", 0)) == RegionPlan.PLANNER_REV, "the record names the land it was laid by")
+	var older: Dictionary = kept.duplicate(true)
+	(older["records"][key] as Dictionary).erase("land")
+	var h3 := Host.new()
+	h3.chronicle = Years.new()
+	h3.game_session = Subs.new()
+	RegionLay.register(h3).load_shared_dict(older)
+	var focus3 := int(h3.chronicle.call(&"get_settlements")[0]["id"])
+	var p3: Dictionary = D.plan_for(h3, focus3, 1, {})
+	_ok(int(p3["planner_rev"]) == 3 and not p3.has("great_water") and String(p3["digest"]) == String(D.make_plan(1, h3.chronicle.call(&"get_settlements"), focus3, {}, 3)["digest"]), "a journey begun before the great waters keeps its valley")
+	_ok((D.plan_for(h, focus3, 1, {}) as Dictionary).has("great_water"), "and a new one has one (so the check can fail)")
 	_marks()
 	print("SUMMARY %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
 	quit(0 if fails == 0 else 1)

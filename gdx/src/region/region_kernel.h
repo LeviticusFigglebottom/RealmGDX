@@ -58,7 +58,7 @@ public:
 	// in the GDScript's order (tile by tile as listed, row by row).
 	static PackedInt32Array find_bumps(const Array &tiles_h, const PackedInt32Array &ids, int apron);
 	// The version of this kernel's contract with the scripts (RegionPageField.KERNEL_ABI). Raise both together.
-	static int abi() { return 9; }   // 9: rock steps up to a metre; 8: small steps in rock too; 7: small steps in the colour of their top (and the shore, water lane); 6: banks that lie back, a waterline that wanders; 5: jointed tors; 4: mesa caps in ledges, landforms eased on the shoulders (3: landforms, lakes and pools)
+	static int abi() { return 11; }  // 11: a great water goes down to its own depth (10: the look lane's sloping ground); 9: rock steps up to a metre; 8: small steps in rock too; 7: small steps in the colour of their top (and the shore, water lane); 6: banks that lie back, a waterline that wanders; 5: jointed tors; 4: mesa caps in ledges, landforms eased on the shoulders (3: landforms, lakes and pools)
 
 	// The design grids of a page (or any lattice of `step` metres), filled on any number of threads:
 	//   design_begin(...)       sizes the grids; nodes i0..i1 x j0..j1 will be filled, node (i, j) at

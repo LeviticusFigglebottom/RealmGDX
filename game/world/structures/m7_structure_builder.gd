@@ -917,6 +917,13 @@ class BuildState:
 		return res
 
 	func make_cottage_plan(bays_x: int, bays_z: int, storeys: float, facade: Dictionary, opts: Dictionary = {}) -> BuildingPlan:
+		var more: Vector2i = plan.get("roomier", Vector2i.ZERO)      # a settlement's own: bays more, DoorFit
+		if more != Vector2i.ZERO:
+			bays_x += more.x
+			bays_z += more.y
+			facade = DoorFit.wider(facade, more)
+			if opts.has("upper_facade"):
+				opts["upper_facade"] = DoorFit.wider(opts["upper_facade"], more)
 		var bp := BuildingPlan.new()
 		bp.type = plan.type
 		bp.seed = int(plan.seed)

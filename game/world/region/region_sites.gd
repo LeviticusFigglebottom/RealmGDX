@@ -23,6 +23,7 @@ const CraftJob := preload("res://world/grammar/voxel_craft_job.gd")
 const Kit := preload("res://world/grammar/voxel_mesh_kit.gd")
 const SitePlan := preload("res://world/grammar/valley_site_plan.gd")
 const PoiPlan := preload("res://world/pois/setpieces/poi_setpiece_plan.gd")
+const Necropolis := preload("res://world/region/region_necropolis.gd")
 const PoiGrammar := preload("res://world/pois/setpieces/poi_setpiece_grammar.gd")
 const BEL_HALF := 256.0
 
@@ -135,6 +136,7 @@ static func plan(design: RegionDesign) -> void:
 	if not gates.is_empty():
 		_ease_ways(design, _gate_ways(design, gates))
 		design.index_site_pads()
+	Necropolis.plan_into(design)
 
 
 const GATE_FLAT_M := 2.5               # to either side of a gate the way lies level with its floor

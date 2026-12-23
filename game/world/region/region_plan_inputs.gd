@@ -216,13 +216,16 @@ static func demo_settlements() -> Array:
 
 ## Builds the planner's inputs. `settlements` is Chronicle.get_settlements() (or any array of such records);
 ## `overrides` holds schema keys ("world.size": "tiny"). Returns {"error": "..."} when a data file is missing.
-static func build(seed: int, settlements: Array, focus_settlement_id: int = 0, overrides: Dictionary = {}) -> Dictionary:
+static func build(seed: int, settlements: Array, focus_settlement_id: int = 0, overrides: Dictionary = {}, rev: int = P.PLANNER_REV) -> Dictionary:
 	var knobs := resolve_knobs(overrides)
 	if knobs.is_empty():
 		return {"error": "config schema not found at %s" % DataRoot.schema_path()}
 	var rules: Variant = DataRoot.load_json(RULES_REL)
 	if not (rules is Dictionary):
 		return {"error": "missing %s" % DataRoot.path(RULES_REL)}
+	if rev < P.REV_GREAT_WATER:                    # a land begun before there were great waters, to the byte
+		rules = (rules as Dictionary).duplicate()
+		(rules as Dictionary).erase("great_water")
 	var basin: Variant = DataRoot.load_json(BASIN_REL)
 	if not (basin is Dictionary):
 		return {"error": "missing %s" % DataRoot.path(BASIN_REL)}
@@ -231,6 +234,7 @@ static func build(seed: int, settlements: Array, focus_settlement_id: int = 0, o
 		return {"error": "no biomes under %s" % DataRoot.biomes_dir()}
 	return {
 		"seed": seed,
+		"planner_rev": rev,
 		"settlements": reduce_settlements(settlements),
 		"focus_settlement_id": focus_settlement_id,
 		"knobs": knobs,

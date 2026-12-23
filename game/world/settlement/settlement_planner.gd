@@ -862,10 +862,15 @@ class _Ctx:
 		_lay[k] = h
 		return h
 
+	var quay_way := PackedVector2Array()       # the street along a harbour's quay
+
 	func dry(rc: Rect2) -> bool:
 		var m := float(r["plots"]["river_clear_m"])
+		if not quay_way.is_empty() and SettlementPlanner.poly_dist(rc.get_center(), quay_way) < 12.0:
+			m = 4.0                                 # along a quay, whose stones hold the bank, houses front the water
+		var by_edge := m == 4.0                     # water_at gives the river's level to 12 m from its bank, dry or not
 		for p: Vector2 in [rc.position, rc.end, Vector2(rc.position.x, rc.end.y), Vector2(rc.end.x, rc.position.y), rc.get_center()]:
-			if design._query_river_info(p.x, p.y).x < m or design.water_at(p.x, p.y) > RegionDesign.NO_WATER:
+			if design._query_river_info(p.x, p.y).x < m or not by_edge and design.water_at(p.x, p.y) > RegionDesign.NO_WATER:
 				return false
 		return true
 
@@ -1037,6 +1042,8 @@ static func finish_place(cx: _Ctx, pf: Dictionary, r: Dictionary, plan: Dictiona
 	var street_len := 0.0
 	for st5: Dictionary in cx.streets:
 		street_recs.append({"points": st5["points"], "half_width": st5["half_width"], "real": st5["real"], "ring": st5["ring"]})
+		if st5.has("quay"):
+			(street_recs[street_recs.size() - 1] as Dictionary)["quay"] = true
 		if bool(o["town"]):
 			(street_recs[street_recs.size() - 1] as Dictionary)["level"] = int(st5.get("level", 1))
 		street_len += poly_len(st5["points"])
@@ -1048,7 +1055,7 @@ static func finish_place(cx: _Ctx, pf: Dictionary, r: Dictionary, plan: Dictiona
 		"lamps": lamps, "streets": street_recs, "fields": fields, "sites": sites.map(func(x: Dictionary) -> String: return String(x["id"])),
 		"max_reach": max_reach, "misses": cx.why}
 	if bool(o["town"]):
-		for k9: String in ["tier", "layout", "net", "districts", "walls", "compounds", "square", "own_ground"]:
+		for k9: String in ["tier", "layout", "net", "districts", "walls", "compounds", "square", "own_ground", "harbour"]:
 			rec[k9] = o[k9]
 	var arr := arrival
 	if not plan.is_empty():

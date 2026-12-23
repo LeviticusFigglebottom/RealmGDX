@@ -119,12 +119,46 @@ func run(plan: Dictionary, inputs: Dictionary, opts: Dictionary) -> Dictionary:
 			_err("basin.exits: entry is not a dictionary")
 	var rules: Dictionary = inputs.get("rules", {})
 
+	_check_great_water()
 	_check_fields(minimal, rules)
 	_check_river(inputs)
 	_check_hamlets(minimal, rules)
 	_check_roads(inputs)
 	_check_sites(minimal, inputs)
 	return {"ok": errors.is_empty(), "errors": errors}
+
+
+# ------------------------------------------------------------------ the great water
+
+## Rule 8 (additive, planner_rev 4): a great water lies level, the river runs in and out of it, no bridge goes over its open
+## part and its harbour town stands within reach of its shore.
+func _check_great_water() -> void:
+	if not _plan.has("great_water"):
+		return
+	var gw: Dictionary = _plan["great_water"]
+	if not _shape(gw, {"z0": TYPE_FLOAT, "z1": TYPE_FLOAT, "half_width": TYPE_FLOAT}, "great_water"):
+		return
+	var pts: PackedVector2Array = _plan["river"]["points"]
+	var sy: PackedFloat32Array = _plan["river"]["surface_y"]
+	var hw: PackedFloat32Array = _plan["river"]["half_width"]
+	var lo := INF
+	var hi := -INF
+	var widest := 0.0
+	for i in pts.size():
+		if pts[i].y >= float(gw["z0"]) and pts[i].y <= float(gw["z1"]):
+			lo = minf(lo, sy[i])
+			hi = maxf(hi, sy[i])
+			widest = maxf(widest, hw[i])
+	if hi - lo > 0.13:
+		_err("great_water: its surface falls %.2f m from end to end" % (hi - lo))
+	if widest < float(gw["half_width"]) * 0.6:
+		_err("great_water: it is %.0f m wide at its widest, planned for %.0f m" % [widest * 2.0, float(gw["half_width"]) * 2.0])
+	for b: Dictionary in _plan["bridges"]:
+		if float(P.river_at(_plan, (b["pos"] as Vector2).x, (b["pos"] as Vector2).y)["half_width"]) > 40.0:
+			_err("great_water: bridge %s goes over it" % String(b["id"]))
+	for h: Dictionary in _plan["hamlets"]:
+		if h.has("harbour") and float(P.river_at(_plan, (h["pos"] as Vector2).x, (h["pos"] as Vector2).y)["edge_m"]) > float(h["radius_m"]) + 60.0:
+			_err("great_water: %s is a harbour, its shore %.0f m off" % [String(h["id"]), float(P.river_at(_plan, (h["pos"] as Vector2).x, (h["pos"] as Vector2).y)["edge_m"])])
 
 
 # ------------------------------------------------------------------ fields

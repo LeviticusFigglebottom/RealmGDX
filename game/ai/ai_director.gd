@@ -26,6 +26,7 @@ var settlements: SettlementCrowd = null
 var settlement_animals: SettlementAnimals = null
 ## Travellers on the region's roads (region on only): world/roadside/roadside_traveller_view.gd (cloud L roadside).
 var roadside_travellers: RoadsideTravellerView = null
+var harbour_ships: HarbourShips = null       # world/settlement/harbour_ships.gd
 ## The people standing at the region's places of interest (region on only): world/pois/setpieces/poi_people_view.gd.
 var poi_people: PoiPeopleView = null
 ## The region's visible fauna by biome near every viewer (region on only): world/fauna/region_fauna_view.gd (cloud L fauna).
@@ -131,6 +132,9 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 		roadside_travellers = RoadsideTravellerView.new()
 		add_child(roadside_travellers)
 		roadside_travellers.setup(world, clock, rs_v as RegionRoadside, common)
+		harbour_ships = HarbourShips.new()
+		add_child(harbour_ships)
+		harbour_ships.setup(world.get(&"region"), clock)
 	if des is RegionDesign and bool(opts.get("ai_poi_people", true)):
 		poi_people = PoiPeopleView.new()
 		add_child(poi_people)
@@ -320,7 +324,7 @@ func teardown() -> void:
 		rigs.close()
 	if world != null and is_instance_valid(world) and wild != null:
 		world.set(&"wild_monsters", null)
-	for n: Node in [wild, residents, traffic, wildlife, yard, settlement_animals, settlements, roadside_travellers, poi_people, region_fauna]:
+	for n: Node in [wild, residents, traffic, wildlife, yard, settlement_animals, settlements, roadside_travellers, harbour_ships, poi_people, region_fauna]:
 		if n != null and is_instance_valid(n):
 			n.call(&"teardown")
 			if n.get_parent() != null:
@@ -328,6 +332,7 @@ func teardown() -> void:
 			n.free()
 	residents = null
 	roadside_travellers = null
+	harbour_ships = null
 	poi_people = null
 	region_fauna = null
 	traffic = null
@@ -413,6 +418,8 @@ func tick(dt: float, in_dungeon: bool = false) -> void:
 		settlements.tick(dt, pts)
 	if roadside_travellers != null:
 		roadside_travellers.tick(dt, pts)
+	if harbour_ships != null:
+		harbour_ships.tick(pts)
 	if poi_people != null:
 		poi_people.tick(dt, pts)
 	tp = _part(parts, "residents", tp)

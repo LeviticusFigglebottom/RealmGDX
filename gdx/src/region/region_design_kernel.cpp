@@ -39,6 +39,7 @@ inline double hash2(int64_t ix, int64_t iz, int64_t s) {
 }
 
 constexpr double HALF_B = 256.0, BK_M = 32.0, RIVER_REACH_M = 40.0, BANK_M = 3.0, NO_WATER = -1000.0, CORNER_M = 260.0, BLEND_MAX_M = 160.0, COVER_NEAR_M = 36.0, COVER_FAR_M = 150.0, SCARP_M = 18.0, SCARP_W_M = 46.0;
+constexpr double SHELF_M = 8.0, GREAT_HW0_M = 24.0, GREAT_HW1_M = 60.0, GREAT_DEPTH_M = 5.5, GREAT_SHELF0_M = 4.0, GREAT_SHELF1_M = 70.0;
 constexpr int NC = 9, NL = 14, NP = NC + NL * 2, LAKE_N = 5;
 // RegionDesign's LF_* and K_*.
 enum { LF_MESA, LF_CANYON, LF_DUNE, LF_CRAG, LF_TOR, LF_HOLLOW, LF_HUMMOCK, LF_POOL, LF_CONE, LF_LAVA, LF_TERRACE, LF_CLIFF, LF_BENCH, LF_MIRE };
@@ -625,8 +626,10 @@ double RegionDesignKernel::height(double x, double z, Out &o) const {
 			double lv = level_f(s);
 			o.water = lv;
 			if (edge < BANK_M) {
+				// A great water (wider than any river) shelves as a river does, then goes down to its own depth (RegionDesign._height).
 				double bed = lv - depth;
-				h = bed + (h - bed) * ss(-o.hw * 0.5 - bar, BANK_M - bar, edge);
+				if (o.hw > GREAT_HW0_M) bed -= GREAT_DEPTH_M * ss(GREAT_HW0_M, GREAT_HW1_M, o.hw) * ss(GREAT_SHELF0_M, GREAT_SHELF1_M, -edge);
+				h = bed + (h - bed) * ss(-(o.hw * 0.5 < SHELF_M ? o.hw * 0.5 : SHELF_M) - bar, BANK_M - bar, edge);
 			}
 		}
 	}

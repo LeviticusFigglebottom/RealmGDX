@@ -23,9 +23,13 @@ const RegionPlanValidator := preload("res://world/region/region_plan_validator.g
 ## Re-measured on claude/duet-l-all-wired (cloud L's registry and biomes merged onto integration b0a01e7b, whose
 ## goldens were seed1 6855936a..., seed7 eb49321d..., seed424242_tiny_cold 092a3b07...): L's data moves the digests.
 const GOLDENS := {
-	"seed1_default": "0b16e02d83d4bcc0e6c169ef22365fd51783602ffd5577e1ddd4592f2bd0adef",
-	"seed7_default": "101ba0990fd39ec33041838590467d382d80f7e243f99a96d839f99005a33b0e",
-	"seed424242_tiny_cold": "11388b112afe50820efcb299062e47679d7fcdc1e4e248ffaaeef47c967276df",
+	# (revision 3: what a journey begun before the great waters keeps, unchanged to the byte)
+	"rev3_seed1_default": "0b16e02d83d4bcc0e6c169ef22365fd51783602ffd5577e1ddd4592f2bd0adef",
+	"rev3_seed7_default": "101ba0990fd39ec33041838590467d382d80f7e243f99a96d839f99005a33b0e",
+	"rev3_seed424242_tiny_cold": "11388b112afe50820efcb299062e47679d7fcdc1e4e248ffaaeef47c967276df",
+	"seed1_default": "",
+	"seed7_default": "",
+	"seed424242_tiny_cold": "",
 }
 
 var _passed := 0
@@ -295,6 +299,20 @@ func _run() -> void:
 	var p_tiny: Dictionary = _plan(424242, {"world.size": "tiny", "world.climate": "cold"})[0]
 	_check(String(p7["digest"]) != String(plan["digest"]), "[RGN-D2] another seed gives another plan")
 	var got := {"seed1_default": String(plan["digest"]), "seed7_default": String(p7["digest"]), "seed424242_tiny_cold": String(p_tiny["digest"])}
+	for old: Array in [["rev3_seed1_default", 1, {}], ["rev3_seed7_default", 7, {}], ["rev3_seed424242_tiny_cold", 424242, {"world.size": "tiny", "world.climate": "cold"}]]:
+		var op := RegionPlanner.plan(RegionPlanInputs.build(old[1], RegionPlanInputs.demo_settlements(), 0, old[2], 3))
+		got[old[0]] = String(op["digest"])
+		_check(not op.has("great_water") and int(op["planner_rev"]) == 3, "[RGN-D3b] %s has no great water" % old[0])
+	_check(plan.has("great_water") and (plan["hamlets"] as Array).any(func(h: Dictionary) -> bool: return h.has("harbour")), "[RGN-W1] the land of today has a great water and a harbour town")
+	if plan.has("great_water"):
+		var tilt := plan.duplicate(true)
+		var tsy: PackedFloat32Array = (tilt["river"]["surface_y"] as PackedFloat32Array).duplicate()
+		for ti in tsy.size():
+			if (tilt["river"]["points"] as PackedVector2Array)[ti].y > float(plan["great_water"]["z1"]) - 100.0:
+				tsy[ti] -= 0.5
+		tilt["river"]["surface_y"] = tsy
+		tilt["digest"] = RegionPlan.compute_digest(tilt)
+		_check((_valid(tilt, inputs)["errors"] as Array).any(func(e2: Variant) -> bool: return String(e2).contains("its surface falls")), "[RGN-W2] a great water that slopes is refused")
 	for name: String in GOLDENS.keys():
 		print("  GOLDEN %s %s" % [name, String(got[name])])
 		_check(String(GOLDENS[name]) == String(got[name]), "[RGN-D3] golden digest %s (Linux-measured)" % name,

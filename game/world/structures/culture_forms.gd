@@ -53,10 +53,13 @@ static func has_type(t: StringName) -> bool:
 
 
 static func grow(t: StringName, seed_v: int, ctx: Dictionary) -> Dictionary:
-	var f := CultureForms.new()
+	return grow_form(CultureForms.new(), t, LOT_SIZES[t] if LOT_SIZES.has(t) else WALL_SIZES[t], seed_v, ctx)
+
+
+## The form `f` draws under the name `t` (its method `_<t>`), in a volume of `lot`.
+static func grow_form(f: CultureForms, t: StringName, lot: Vector3i, seed_v: int, ctx: Dictionary) -> Dictionary:
 	f.sd = seed_v
 	f.wealth = clampi(int(ctx.get("wealth", 1)), 0, 3)
-	var lot: Vector3i = LOT_SIZES[t] if LOT_SIZES.has(t) else WALL_SIZES[t]
 	f.w = lot.x
 	f.h = lot.y
 	f.d = lot.z
@@ -324,13 +327,20 @@ func rug(x: int, y: int, z: int, a: int, b: int) -> void:
 
 
 func steps(x: int, z0: int, y: int, half_w: int, g: StringName) -> void:
-	# down from height y at z0 towards +Z, two voxels a step, four deep
-	var yy := y - 2
+	# down from height y at z0 towards +Z, two voxels a step and four deep; steeper where the lot ends before the ground is reached
+	var up := 2
+	var deep := 4
+	for by: Array in [[2, 4], [3, 4], [3, 3], [4, 3]]:
+		up = by[0]
+		deep = by[1]
+		if ceili(float(y - 1) / float(up)) * deep <= d - z0:
+			break
+	var yy := y - up
 	var z := z0
-	while yy >= 0 and z + 3 < d:
-		box(x - half_w, maxi(yy - 3, 0), z, x + half_w, yy, z + 3, g)
-		yy -= 2
-		z += 4
+	while yy >= 0 and z + deep - 1 < d:
+		box(x - half_w, maxi(yy - up - 1, 0), z, x + half_w, yy, z + deep - 1, g)
+		yy -= up
+		z += deep
 
 
 # ------------------------------------------------------------------ steppe riders

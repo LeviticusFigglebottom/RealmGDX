@@ -8,7 +8,39 @@ const HEAD := 27                 # air a body needs over the floor (CottageInter
 const STEP := 5                  # a rise this small is floor
 
 
-## {clear, door, ways: [[kind, width]], room: cells reached}: voxels. `meta` is VoxelCraft.grow_structure's.
+## The level one stands on just inside a door at `at`; `ground` is the terrain's own, where the building laid no floor (-1: none).
+static func floor_at(vol: VoxelVolume, at: Vector3i, out_dir: Vector2i, ground := -1) -> int:
+	var sz := vol.get_size()
+	for k in range(6, 26, 2):
+		var p := Vector2i(at.x, at.z) - out_dir * k
+		if p.x < 0 or p.y < 0 or p.x >= sz.x or p.y >= sz.z:
+			break
+		for y in range(at.y + 5, maxi(at.y - 7, 1), -1):
+			if vol.get_voxel(p.x, y, p.y) == 0 and (vol.get_voxel(p.x, y - 1, p.y) != 0 or y == ground):
+				return y
+	return -1
+
+
+## The highest single rise on the way in, from the ground before the door to the floor behind it: voxels.
+static func rise(vol: VoxelVolume, at: Vector3i, out_dir: Vector2i, fy: int, ground: int) -> int:
+	var sz := vol.get_size()
+	var on := ground
+	var most := 0
+	for q in range(40, -9, -1):
+		var p := Vector2i(at.x, at.z) + out_dir * q
+		var y := fy + 2 if q > 0 else fy + STEP
+		var hit := ground
+		if p.x >= 0 and p.y >= 0 and p.x < sz.x and p.y < sz.z:
+			while y > ground and vol.get_voxel(p.x, y - 1, p.y) == 0:
+				y -= 1
+			hit = y
+		most = maxi(most, hit - on)
+		on = hit
+	return most
+
+
+## {clear, door, step, court, ways: [[kind, width]], room: cells reached}: voxels. `meta` is VoxelCraft.grow_structure's. `court` is
+## the largest open square reached whether or not a roof is over it.
 static func measure(vol: VoxelVolume, meta: Dictionary, solid: PackedByteArray) -> Dictionary:
 	var at := Vector3i.ZERO
 	var out_dir := Vector2i(0, 1)
@@ -25,18 +57,8 @@ static func measure(vol: VoxelVolume, meta: Dictionary, solid: PackedByteArray) 
 	var data := vol.get_data()
 	var lay := sz.x * sz.z
 	# the floor's level inside: the first standing level a little way in
-	var fy := -1
-	for k in range(6, 26, 2):
-		var p := Vector2i(at.x, at.z) - out_dir * k
-		if p.x < 0 or p.y < 0 or p.x >= sz.x or p.y >= sz.z:
-			break
-		for y in range(at.y + 5, maxi(at.y - 7, 1), -1):
-			var i := p.x + sz.x * p.y
-			if solid[data[i + lay * (y - 1)]] == 1 and solid[data[i + lay * y]] == 0:
-				fy = y
-				break
-		if fy >= 0:
-			break
+	var ground := int(meta.get("gy", -1))       # the overworld's ground is the floor where the builder's bare pad came out
+	var fy := floor_at(vol, at, out_dir, ground)
 	if fy < 0:
 		return {}
 	var open := PackedByteArray()
@@ -48,7 +70,7 @@ static func measure(vol: VoxelVolume, meta: Dictionary, solid: PackedByteArray) 
 			var i2 := x + sz.x * z
 			var floor_y := -1
 			for y2 in range(fy + STEP, fy - STEP - 1, -1):
-				if y2 > 0 and solid[data[i2 + lay * (y2 - 1)]] == 1 and solid[data[i2 + lay * y2]] == 0:
+				if y2 > 0 and solid[data[i2 + lay * y2]] == 0 and (y2 == ground or solid[data[i2 + lay * (y2 - 1)]] == 1):
 					floor_y = y2
 					break
 			if floor_y < 0:
@@ -87,6 +109,16 @@ static func measure(vol: VoxelVolume, meta: Dictionary, solid: PackedByteArray) 
 		if _largest(open, body, size2, n):
 			clear = n
 			break
+	var court := clear
+	var yard := _cover(air, size2, start, 9)
+	for n2 in range(80, clear, -4):
+		if _largest(air, yard, size2, n2):
+			court = n2
+			break
+	var low := ground if ground >= 0 else int(meta.get("y0", fy))
+	var up := rise(vol, at, out_dir, fy, low)
+	if up > 4 and reached(vol, at, out_dir, fy, low):
+		up = 4                                   # not straight in, but by a stair
 	var ways: Array = []
 	for u: Array in meta.get("uses", []):
 		var best := 0
@@ -96,7 +128,7 @@ static func measure(vol: VoxelVolume, meta: Dictionary, solid: PackedByteArray) 
 				best = w
 				break
 		ways.append([u[0], best])
-	return {"clear": clear, "door": door, "ways": ways, "room": body.count(1), "open": open, "body": body}
+	return {"clear": clear, "door": door, "court": court, "step": up, "ways": ways, "room": body.count(1), "open": open, "body": body}
 
 
 static func _on(g: PackedByteArray, sz: Vector2i, p: Vector2i) -> bool:
@@ -175,4 +207,49 @@ static func _largest(g: PackedByteArray, near: PackedByteArray, sz: Vector2i, n:
 		for x in range(0, sz.x - n + 1):
 			if near[x + n / 2 + sz.x * (z + n / 2)] == 1 and _full(pre, sz, x, z, n):
 				return true
+	return false
+
+
+## Whether a body half a metre wide comes from the ground outside to the floor behind the door, no step over `most` voxels: for a
+## door reached by a stair along the front or round a corner, which rise() does not see.
+static func reached(vol: VoxelVolume, at: Vector3i, out_dir: Vector2i, fy: int, ground: int, most := 4) -> bool:
+	var sz := vol.get_size()
+	var free := func(x: int, z: int, y0: int, y1: int) -> bool:
+		for y in range(y0, y1):
+			if vol.get_voxel(x, y, z) != 0:
+				return false
+		return true
+	var goal := Vector2i(at.x, at.z) - out_dir * 8
+	var seen := {}
+	var q: Array[Vector3i] = [Vector3i(goal.x, fy, goal.y)]       # from the floor down and out: a step down is a step up for one who comes
+	seen[Vector2i(goal.x, goal.y) * 1000 + Vector2i(fy, 0)] = true
+	var i := 0
+	while i < q.size() and i < 40000:
+		var c := q[i]
+		i += 1
+		if c.y <= ground and (c.x < 3 or c.z < 3 or c.x > sz.x - 4 or c.z > sz.z - 4):
+			return true
+		for d: Vector2i in [Vector2i(2, 0), Vector2i(-2, 0), Vector2i(0, 2), Vector2i(0, -2)]:
+			var x := c.x + d.x
+			var z := c.z + d.y
+			if x < 0 or z < 0 or x >= sz.x or z >= sz.z:
+				continue
+			var y := mini(c.y + most, sz.y - 1)
+			while y > maxi(c.y - most, ground) and vol.get_voxel(x, y - 1, z) == 0:
+				y -= 1
+			if y > ground and vol.get_voxel(x, y - 1, z) == 0 or y > c.y + most - 1 and vol.get_voxel(x, y, z) != 0:
+				continue
+			var k := Vector2i(x, z) * 1000 + Vector2i(y, 0)
+			if seen.has(k) or not free.call(x, z, y, mini(y + HEAD, sz.y)):
+				continue
+			var fits := true
+			for e: Vector2i in [Vector2i(3, 0), Vector2i(-3, 0), Vector2i(0, 3), Vector2i(0, -3)]:
+				var ex := x + e.x
+				var ez := z + e.y
+				if ex >= 0 and ez >= 0 and ex < sz.x and ez < sz.z and not free.call(ex, ez, y + most + 1, mini(y + HEAD, sz.y)):
+					fits = false
+					break
+			if fits:
+				seen[k] = true
+				q.append(Vector3i(x, y, z))
 	return false

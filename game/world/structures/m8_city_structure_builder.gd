@@ -1090,6 +1090,13 @@ class _BuildState:
 				add_light(Vector3(a[&"lamp"]), &"COLD" if (prof.is_underground or plan.dark) else &"LAMP", 1.2, 5.5)
 
 	func make_cottage_plan(bays_x: int, bays_z: int, storeys: float, facade: Dictionary, opts: Dictionary = {}) -> BuildingPlan:
+		var more: Vector2i = plan.get("roomier", Vector2i.ZERO)      # a settlement's own: bays more, DoorFit
+		if more != Vector2i.ZERO:
+			bays_x += more.x
+			bays_z += more.y
+			facade = DoorFit.wider(facade, more)
+			if opts.has("upper_facade"):
+				opts["upper_facade"] = DoorFit.wider(opts["upper_facade"], more)
 		var bp := BuildingPlan.new()
 		bp.type = plan.type
 		bp.seed = int(plan.seed)
@@ -1453,8 +1460,8 @@ static func _build_warehouse(st: _BuildState) -> void:
 	var cb := st.build_cottage_shell(bp, Vector3i(x0, 0, z0))
 	var g_y := 7
 	var u_y: int = cb._y_up - st.origin.y
-	var x1 := x0 + 80
-	var z1 := z0 + 64
+	var x1 := x0 + 80 + 16 * (st.plan.get("roomier", Vector2i.ZERO) as Vector2i).x
+	var z1 := z0 + 64 + 16 * (st.plan.get("roomier", Vector2i.ZERO) as Vector2i).y
 	var door_x := x0 + 2 * 16 + 8  # 58
 
 	# Cobbled port loading apron & mooring bollards
@@ -1713,8 +1720,8 @@ static func _build_brewery(st: _BuildState) -> void:
 	var cb := st.build_cottage_shell(bp, Vector3i(x0, 0, z0))
 	var g_y := 7
 	var u_y: int = cb._y_up - st.origin.y
-	var x1 := x0 + 80
-	var z1 := z0 + 64
+	var x1 := x0 + 80 + 16 * (st.plan.get("roomier", Vector2i.ZERO) as Vector2i).x
+	var z1 := z0 + 64 + 16 * (st.plan.get("roomier", Vector2i.ZERO) as Vector2i).y
 	var door_x := x0 + 2 * 16 + 8  # 62
 
 	st.paint_path(door_x - 10, z1 + 1, door_x + 10, st.lot.z - 2, st.mats.cobble)
@@ -1796,8 +1803,8 @@ static func _build_armourer(st: _BuildState) -> void:
 	var cb := st.build_cottage_shell(bp, Vector3i(x0, 0, z0))
 	var g_y := 7
 	var u_y: int = cb._y_up - st.origin.y
-	var x1 := x0 + 80
-	var z1 := z0 + 64
+	var x1 := x0 + 80 + 16 * (st.plan.get("roomier", Vector2i.ZERO) as Vector2i).x
+	var z1 := z0 + 64 + 16 * (st.plan.get("roomier", Vector2i.ZERO) as Vector2i).y
 	var door_x := x0 + 2 * 16 + 8  # 58
 
 	st.paint_path(door_x - 10, z1 + 1, door_x + 10, st.lot.z - 2, st.mats.cobble)
@@ -1861,8 +1868,8 @@ static func _build_apothecary(st: _BuildState) -> void:
 	var cb := st.build_cottage_shell(bp, Vector3i(x0, 0, z0))
 	var g_y := 7
 	var u_y: int = cb._y_up - st.origin.y
-	var x1 := x0 + 80
-	var z1 := z0 + 64
+	var x1 := x0 + 80 + 16 * (st.plan.get("roomier", Vector2i.ZERO) as Vector2i).x
+	var z1 := z0 + 64 + 16 * (st.plan.get("roomier", Vector2i.ZERO) as Vector2i).y
 	var door_x := x0 + 2 * 16 + 8  # 58
 
 	st.paint_path(door_x - 8, z1 + 1, door_x + 8, st.lot.z - 2)
