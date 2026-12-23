@@ -352,6 +352,8 @@
         "hybrid": "The road is in your legs. Marta has a room under the eaves; the sword goes under the bed, the staff against the door, and you lie awake a while deciding which you trust more. Sleep. The valley will still be here at first light."
       },
       "hint": "Ask Marta for the room, or rent it at the Flagon's door ({interact}).",
+      "objective_early": "Rest the night at the Sunken Flagon. Marta lets her rooms from dusk.",
+      "hint_early": "Marta lets her rooms from dusk, at six. Look about the town, or pass the time till then ({rest_wait}).",
       "requires": {
         "default": {
           "rested": 1,
@@ -395,6 +397,14 @@
         "hybrid": "\"A measure of grain for my ovens,\" Marta says, \"and read the board. Steel or sparks, there is work posted for both.\" The market cross is busy at this hour, prices chalked on slates."
       },
       "hint": "Buy at a stall, then read the notice board ({interact}).",
+      "objective_shut": "Read the notice board by the market cross. The market opens at half past seven.",
+      "hint_shut": "Read the notice board first ({interact}): the market opens at half past seven.",
+      "objective_shut_read": "Buy at the market. It opens at half past seven.",
+      "hint_shut_read": "The market opens at half past seven. You can pass the time till then ({rest_wait}).",
+      "objective_away": "Read the notice board by the market cross. Nobody keeps a stall just now.",
+      "hint_away": "Read the notice board first ({interact}): nobody keeps a stall just now.",
+      "objective_away_read": "Buy at the market. Nobody keeps a stall just now.",
+      "hint_away_read": "Nobody keeps a stall just now. Wait by the board for a keeper, or pass the time ({rest_wait}).",
       "requires": {
         "default": {
           "bought": 1,
@@ -473,6 +483,8 @@
           "spell": 2
         }
       },
+      "objective_straw": "Learn the yard's lessons on the straw men in Ser Aldric's yard.",
+      "hint_straw": "This lesson is on the straw men in Ser Aldric's yard: hit one of them, not him.",
       "lesson_order": {
         "default": [
           "guard",

@@ -99,6 +99,7 @@ func glow_material() -> ShaderMaterial:
 	if not is_instance_valid(_glow):
 		_glow = ShaderMaterial.new()
 		_glow.shader = load("res://shaders/voxel_glow.gdshader")
+		_glow.set_shader_parameter(&"day", 1.0 - night_t)
 	return _glow
 
 
@@ -1407,7 +1408,8 @@ func _process(dt: float) -> void:
 ## across the valley, and each building's own window light reaches NIGHT_LIGHT_REACH times as far, so its pool lies
 ## out on the road. Only the range: CraftCellPatch owns the lights' energy (a burnt house goes dark). The perf lane's
 ## culling rules stand: no shadows, the same distance_fade_begin (LIGHT_FADE_M) and fade length, and no new lights.
-## By day nothing changes.
+## By day the lamp glass and the panes are out (QA LOOK_1: at three in the afternoon every window burned): the glow shader's
+## `day`; the coals of a forge are not touched, and neither is the light inside a house.
 const NIGHT_GLOW_ENERGY := 1.8
 const NIGHT_LIGHT_REACH := 1.6
 var night_t := 0.0                  # what the window lights were last set to (0 by day, 1 in full night)
@@ -1445,6 +1447,7 @@ func set_night(t: float, force := false) -> void:
 		return
 	night_t = t
 	glow_material().set_shader_parameter(&"energy", lerpf(1.0, NIGHT_GLOW_ENERGY, t))
+	glow_material().set_shader_parameter(&"day", 1.0 - smoothstep(0.0, 0.35, t))     # lit early in the dusk, out with the dawn
 	var reach := lerpf(1.0, NIGHT_LIGHT_REACH, t)
 	if not is_inside_tree():
 		return
