@@ -2377,6 +2377,17 @@ static func far_ground_arrays(d: RegionDesign, p: Vector2i, cols: PackedColorArr
 						st += told[q]
 						level = maxf(level, told[q].y)
 						n += 1.0
+				var wx := v[b0 + k].x
+				var wz := v[b0 + k].z
+				if level > RegionDesign.NO_WATER and maxf(absf(wx), absf(wz)) > RegionDesign.HALF_B:
+					# The water at this very spot. The highest of the cells round it lifted a fall's foot to its head, and flooded
+					# low ground that no water reaches.
+					if is_instance_valid(d.native):
+						var own: PackedFloat64Array = d.native.call(&"node_values", wx, wz)
+						level = own[RegionDesign.O_WATER + 1]
+					else:
+						d.node(wx, wz, nv)
+						level = nv[RegionDesign.O_WATER]
 				cl.append(sc / n)
 				rise = maxf(rise, level) - v[b0 + k].y
 				uv.append(Vector2(st.x / n, FAR_KIND + clampf(rise, 0.0, FAR_RISE_MAX)))
