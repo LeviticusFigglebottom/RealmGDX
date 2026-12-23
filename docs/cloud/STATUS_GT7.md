@@ -62,3 +62,4 @@
 - 2026-12-23 17:28 UTC: GT7 takes 1223_172749_motion-stand (prod-motion-stand 4793f1edd), first.
 - heartbeat 2026-12-23 17:37 UTC. 1223_155637_one-playtest3: 182 green, 3 red, 54 to go; z-next4_core: 161 green, 6 red, 259 to go
 - 2026-12-23 17:39 UTC: **1223_172749_motion-stand (4793f1edd): nine of nine green, test_weapon_fit 803 checks, 0 failed.** INBOX 12:36 ET read: one-playtest3 goes on on 85539dd18; 35 green rows that touch rig, band, foes or dungeons are repeated at the end, named in the RES. 186 green, 3 red so far.
+- heartbeat 2026-12-23 17:53 UTC. 1223_155637_one-playtest3: 202 green, 4 red, 69 to go; z-next4_core: 161 green, 6 red, 259 to go
