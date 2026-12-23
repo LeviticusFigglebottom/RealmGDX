@@ -44,6 +44,9 @@ more at the next door he opens in that town.
 - `game/tests/w_travel/test_w_own_trade_live.gd`: from New Journey, "The Open World", seed 11, E and clicks, F5 and F9. The days
   between visits are passed with the living clock by the test, and the 1200 copper of savings for the stall are given by it.
   `W_OWN_PLANT=1` must fail OT5 and OT10.
+- Measured (seed 11): the leased general shop leaves 102 a week after wages and levy, 74 after rent; an honest day is about 75.
+- On a trial merge with `claude/cloud-pr-differ` 83a9930a7 (no conflict) this journey and `test_merchant_shop` both pass. Both lanes
+  change `town_own.gd`, `docs/SAVES.md` and the CI list.
 
 ## 4. To photograph (PC)
 
