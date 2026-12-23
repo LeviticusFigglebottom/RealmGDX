@@ -650,6 +650,9 @@ func _topic_self(player_id: int, npc: int, c: Dictionary, lines: Array) -> void:
 	if visible:
 		_line(lines, npc, _say(c, "quirk.self", _seed(npc, "self_quirk"), player_id, {"quirk_tics": false}), "topic")
 	var amb: bool = grammar.pole_value(c, "ambitious") >= 30
+	if String((c.speaker as Dictionary).get("ambition_line", "")) != "":
+		_line(lines, npc, String(c.speaker["ambition_line"]), "topic")
+		return
 	_line(lines, npc, _say(c, "self.ambition" if amb else "self.content", _seed(npc, "self_amb"), player_id, {"quirk_tics": false}), "topic")
 
 

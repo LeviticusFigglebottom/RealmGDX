@@ -57,7 +57,7 @@ static func speaker(store: Object, id: int) -> Dictionary:
 		"faith": String(store.token(int(p.faith))), "culture": int(p.culture), "wealth_tier": tier,
 		"age_band": String(ex.get("age_band", "adult")), "sex": ["f", "m", "x"][clampi(int(p.sex), 0, 2)],
 		"health": health, "drunk": drunk, "employer": int(p.employer), "liege": int(p.liege),
-		"ambition": {"template": int(amb.template), "target": ""}, "ambition.target": "the guild seat",
+		"ambition": {"template": int(amb.template), "target": ""}, "ambition.target": "a place of my own",
 		"ambition_flags": [], "household.size": 3, "household.food_days": 12,
 		"is_companion": (int(p.flags) & E.P_COMPANION) != 0, "fame": float(p.fame) / 65536.0,
 		"infamy": float(p.infamy) / 65536.0, "kin_name": kin if kin != "" else "my old mother",
@@ -157,6 +157,12 @@ static func world(store: Object, overrides: Dictionary = {}) -> Dictionary:
 static func build(store: Object, speaker_id: int, player_id: int, memory: Object = null, overrides: Dictionary = {}) -> Dictionary:
 	var ctx := world(store, overrides)
 	ctx.speaker = speaker(store, speaker_id)
+	# What this one wants, by name (overrides.ambitions: resident key -> {target, line}; cloud MQ: the trades' seat has three
+	# claimants, and each says so in words of their own).
+	var want: Dictionary = (overrides.get("ambitions", {}) as Dictionary).get(String((store.extra.get(speaker_id, {}) as Dictionary).get("key", "")), {})
+	if not want.is_empty() and not (ctx.speaker as Dictionary).is_empty():
+		ctx.speaker["ambition.target"] = String(want.get("target", ctx.speaker["ambition.target"]))
+		ctx.speaker["ambition_line"] = String(want.get("line", ""))
 	ctx.listener = listener(store, player_id, speaker_id)
 	ctx.rel = rel(store, speaker_id, player_id, memory)
 	ctx.conversation = {"turn": 0, "topic": "", "last_attitude": "none", "strikes": 0}

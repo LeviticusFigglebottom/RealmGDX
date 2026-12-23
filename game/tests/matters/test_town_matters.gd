@@ -11,6 +11,13 @@ extends SceneTree
 ##   TM9  a town with nothing true to quarrel about, and the planted silence, say nothing
 ##   TM11 the runner comes from the side he stood by, won or lost
 ##   TM10 the war's matter needs a war
+##   TM12 the trades' seat: three want it, the book decides, his names turn it, and the seat is held for its weeks; planted:
+##        a third side without work, and one with no word for whoever stood by it, are named
+##   TM13 the great events keep their bounds over sixty days of one true thing a day; planted: without the bounds they do not
+##   TM14 the claimant's matter needs a claimant on the wanted board, and is let go when he is gone
+##   TM15 whoever holds the seat votes with the realm's council, keeps it when the council is read again, and leaves it empty
+##   TM16 afterwards winner and losers each have their own words, for him who stood by them and for him who did not
+##   TM17 his rank's act counts, once, and where he stood is remembered from it
 ##   godot --headless --path game --script res://tests/matters/test_town_matters.gd
 
 var _failed := 0
@@ -145,5 +152,151 @@ func _initialize() -> void:
 	var silent := _run(TownMatters.new(), 30, all_true)
 	TownMatters.planted_silent = false
 	_ok("TM9", calm.is_empty() and silent.is_empty(), "nothing true, nothing said; the planted silence")
+
+	# TM12
+	var seat_snap := func(dd: int, sd: int) -> Dictionary: return _snap(dd, {}, {"seed": sd, "council": true})
+	var won_alone := {}
+	var won_with := 0
+	var runs := 0
+	var held_ok := true
+	for sd in 24:
+		for his: String in ["", "a", "b", "c"]:
+			var sm := TownMatters.new()
+			sm.advance(seat_snap.call(100, sd))
+			sm.advance(seat_snap.call(101, sd))
+			held_ok = held_ok and String(sm.cur.get("id", "")) == "guild_seat"
+			var b0 := sm.book()
+			if his != "":
+				sm.side(0, his, 0)
+				sm.work(0, his)
+			var b1 := sm.book()
+			held_ok = held_ok and (int(b0["a"]) + int(b0["b"]) + int(b0["c"]) == 7) and (his == "" or int(b1[his]) == int(b0[his]) + 5)
+			sm.advance(seat_snap.call(107, sd))
+			var w1 := String((sm.past[0] as Dictionary)["won"])
+			held_ok = held_ok and String(sm.seat["key"]) == String((TownMatters.matter("guild_seat")[w1] as Dictionary)["key"]) and not sm.holds("guild_seat", seat_snap.call(108, sd))
+			if his == "":
+				won_alone[w1] = int(won_alone.get(w1, 0)) + 1
+			else:
+				runs += 1
+				won_with += int(w1 == his)
+			sm.advance(seat_snap.call(107 + TownMatters.rule("seat_days"), sd))
+			held_ok = held_ok and sm.seat.is_empty()
+	var br3 := d.duplicate(true)
+	(br3["matters"]["guild_seat"]["work"] as Dictionary).erase("c")
+	(br3["matters"]["guild_seat"]["after"]["a"] as Dictionary).erase("c_with")
+	_ok("TM12", held_ok and won_alone.size() == 3 and won_with >= runs * 9 / 10 and TownMatters.validate(br3).size() == 2, "three claimants, one book, any of them may win and he can turn it", [won_alone, "%d/%d his way" % [won_with, runs], TownMatters.validate(br3)])
+
+	# TM13
+	var rules: Dictionary = TownMatters.data()["rules"]
+	var kept_rules := rules.duplicate(true)
+	var measure := func() -> Dictionary:
+		var em := TownMatters.new()
+		var began: Array = []
+		var refs := {}
+		for dd in range(100, 160):
+			em.advance(_snap(dd, {}))
+			var evs: Array = []
+			var all_ev := ["host_near", "peace_made", "new_ruler", "feast_soon", "caravan_lost", "refugees", "war_goes_on", "two_claimants"]
+			for i in all_ev.size():
+				evs.append({"id": all_ev[(dd + i) % all_ev.size()], "ref": "%s|%d" % [all_ev[(dd + i) % all_ev.size()], dd / 4], "args": {}})
+			var got := em.offer(evs)
+			if got != "":
+				began.append(dd)
+				refs[String(em.ev["ref"])] = true
+				em.side_event(0, "a")
+				em.ev["heard"] = 1
+		var most := 0
+		var least := 99
+		for i in began.size():
+			most = maxi(most, began.filter(func(x: int) -> bool: return x >= int(began[i]) and x < int(began[i]) + 7).size())
+			if i > 0:
+				least = mini(least, int(began[i]) - int(began[i - 1]))
+		return {"n": began.size(), "first": began[0], "most_in_7": most, "least_gap": least, "refs": refs.size(), "past": em.past.size()}
+	var kept: Dictionary = measure.call()
+	rules["events_per_week"] = 99
+	rules["event_gap_days"] = 0
+	rules["event_first_day"] = 0
+	var loose: Dictionary = measure.call()
+	for k: String in ["events_per_week", "event_gap_days", "event_first_day"]:
+		rules[k] = kept_rules[k]
+	var within := func(m: Dictionary) -> bool: return int(m["first"]) >= 102 and int(m["most_in_7"]) <= 2 and int(m["least_gap"]) >= 3 and int(m["refs"]) == int(m["n"])
+	_ok("TM13", int(kept["n"]) >= 10 and within.call(kept) and not within.call(loose), "a strong moment is rare, new, and never on the first evenings", [kept, loose])
+
+	# TM14
+	var cl := {"vid": "v2", "person": 9, "who": "Lord Aldan Reeve", "first": "Aldan", "realm": "Selorwyn", "ruler": "Queen Isa"}
+	var um := TownMatters.new()
+	um.advance(_snap(100, {}))
+	var none := um.advance(_snap(101, {}))
+	um.advance(_snap(102, {}, {"usurper": cl}))
+	var on := String(um.cur.get("id", ""))
+	um.side(0, "b", 0)
+	var gone := um.advance(_snap(104, {}))
+	var um2 := TownMatters.new()
+	um2.advance(_snap(100, {}))
+	um2.advance(_snap(101, {}, {"usurper": cl}))
+	um2.work(0, "a")
+	um2.advance(_snap(107, {}, {"usurper": cl}))
+	um2.day = 114
+	_ok("TM14", none.is_empty() and on == "usurper" and um.cur.is_empty() and gone.is_empty() and um.past.is_empty() and String(um2.past[0]["text"]).contains("Lord Aldan Reeve")
+		and String(um2.after_line(0, "dain_copper")["text"]).contains("Aldan"), "nobody on the board, nobody to argue about; gone, and it is let go; his name is in the words", [on, um2.past[0]["text"], um2.after_line(0, "dain_copper").get("text", "")])
+
+	# TM15
+	var tally := func(side: String) -> Dictionary:
+		var fl := FactionLedger.new(7)
+		if side != "":
+			fl.seat_delegate("iron_crown", (TownMatters.matter("guild_seat")[side] as Dictionary)["seat"])
+		var out := {"n": ((fl.factions["iron_crown"] as Dictionary)["councillors"] as Array).size()}
+		for k: String in ["lower_tariff", "fund_watch"]:
+			var mo := String(fl.table_motion("iron_crown", k)["motion_id"])
+			var lean := fl.leaning("iron_crown", mo)
+			var res: Dictionary = fl.resolve_council_vote("iron_crown", mo)["result"]
+			out[k] = Vector2i(int(res["ayes"]), int(res["nays"]))
+			out[k + "_same"] = lean == out[k]
+		return out
+	var empty: Dictionary = tally.call("")
+	var by_o: Dictionary = tally.call("a")
+	var by_m: Dictionary = tally.call("b")
+	var by_l: Dictionary = tally.call("c")
+	var aye := Vector2i(1, 0)
+	var nay := Vector2i(0, 1)
+	var fl2 := FactionLedger.new(7)
+	var row: Dictionary = (TownMatters.matter("guild_seat")["c"] as Dictionary)["seat"]
+	fl2.seat_delegate("iron_crown", row)
+	fl2.seat_delegate("iron_crown", row)
+	var twice := ((fl2.factions["iron_crown"] as Dictionary)["councillors"] as Array).size()
+	var fl3 := FactionLedger.new(7)
+	var ld3 := fl3.from_shared_save_dict(JSON.parse_string(JSON.stringify(fl2.to_shared_save_dict())))
+	var kept3 := int(((fl3.factions["iron_crown"] as Dictionary)["delegate"] as Dictionary)["id"])
+	fl2.seat_delegate("iron_crown", {})
+	_ok("TM15", int(by_o["n"]) == int(empty["n"]) + 1 and by_o["lower_tariff"] - empty["lower_tariff"] == aye and by_o["fund_watch"] - empty["fund_watch"] == aye
+		and by_m["lower_tariff"] - empty["lower_tariff"] == aye and by_m["fund_watch"] - empty["fund_watch"] == nay
+		and by_l["lower_tariff"] - empty["lower_tariff"] == nay and by_l["fund_watch"] - empty["fund_watch"] == aye and bool(by_l["lower_tariff_same"])
+		and twice == int(empty["n"]) + 1 and bool(ld3["ok"]) and kept3 == int(row["id"]) and ((fl2.factions["iron_crown"] as Dictionary)["councillors"] as Array).size() == int(empty["n"]),
+		"one voter more, who votes as was promised for the seat", [empty, by_o, by_m, by_l, twice, ld3])
+
+	# TM16
+	var texts := {}
+	var n16 := 0
+	for won_s: String in ["a", "b", "c"]:
+		for his: String in ["", "a", "b", "c"]:
+			for who: String in ["a", "b", "c"]:
+				var am := TownMatters.new()
+				am.day = 110
+				am.past = [{"id": "guild_seat", "day": 103, "won": won_s, "heard": 1, "said": {} if his == "" else {"0": his}, "worked": {}, "told": {}, "text": ""}]
+				var ln := am.after_line(0, String((TownMatters.matter("guild_seat")[who] as Dictionary)["key"]))
+				var kind := "you" if his == won_s else ("with" if his == who else "plain")
+				texts[String(ln["text"])] = "%s%s%s" % [won_s, who, kind]
+				n16 += int(ln["yours"] == (kind != "plain"))
+	_ok("TM16", texts.size() == 9 + 9 + 6 and n16 == 36, "their own words for each way it went", [texts.size(), n16])
+
+	# TM17
+	var rm := TownMatters.new()
+	rm.advance(_snap(100, {}, {"war": true}))
+	rm.advance(_snap(101, {}, {"war": true}))
+	rm.cur["lean"] = 2
+	var first := rm.acted(0, "b")
+	var second := rm.acted(0, "a")
+	rm.advance(_snap(107, {}, {"war": true}))
+	_ok("TM17", first and not second and String(rm.past[0]["won"]) == "b" and TownMatters.stood(rm.past[0], 0) == "b" and TownMatters.stood(rm.past[0], 1) == "", "what his rank let him do turns it", rm.past)
 	print("TOWN MATTERS: %s (%d checks, %d failed)" % ["PASS" if _failed == 0 else "FAIL", _checks, _failed])
 	quit(1 if _failed > 0 else 0)

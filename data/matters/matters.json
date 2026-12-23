@@ -1,8 +1,33 @@
 {
   "schema": "realm-matters/1",
-  "doc": "What the town quarrels about (docs/cloud/mq/DRAWN_IN.md). A matter is one true thing with two sides. 'ground' is what must be true in the Chronicle or the council; 'a' and 'b' are residents (data/ai/belorgard_residents.json keys). 'talk' is what is overheard, line and answer, at most 'Name: ' + the line = 48 letters. Words may claim only what the effects do.",
-  "rules": {"decide_days": 6, "rest_days": 5, "after_days": 7, "effect_days": 14, "first_day": 1, "from_hour": 9, "to_hour": 17, "kept": 12,
-    "lean": 2, "weight": {"word": [1, 2, 3], "work": 4}, "sway": {"word": [4, 8, 12], "work": 20}, "hearing_from": 17, "hearing_to": 22, "news_days": 3, "hear_times": 2, "hear_gap_days": 2, "runner_not": ["guard", "tavernkeep", "noble"]},
+  "doc": "What the town quarrels about (docs/cloud/mq/DRAWN_IN.md). A matter is one true thing with two sides. 'ground' is what must be true in the Chronicle or the council; 'a' and 'b' are residents (data/ai/belorgard_residents.json keys). 'talk' is what is overheard, line and answer, at most 'Name: ' + the line = 48 letters. Words may claim only what the effects do. A matter with 'c' has three sides. 'event' marks a great event: spoken of once, nothing to decide, 'after' is one line a side for whom he agreed with. 'acts' are what a rank (0 to 5) lets him do about it: decree:<id>, watch_shift, plot:<act>, terms, pay, give. 'pull' brings a matter forward. 'book' names the trades' people who write in it; 'seat' is the holder's row on the council.",
+  "rules": {
+    "decide_days": 6,
+    "rest_days": 5,
+    "after_days": 7,
+    "effect_days": 14,
+    "first_day": 1,
+    "from_hour": 9,
+    "to_hour": 17,
+    "kept": 12,
+    "lean": 2,
+    "weight": {"word": [1, 2, 3], "work": 4, "act": 5},
+    "sway": {"word": [4, 8, 12], "work": 20},
+    "hearing_from": 17,
+    "hearing_to": 22,
+    "news_days": 3,
+    "hear_times": 2,
+    "hear_gap_days": 2,
+    "runner_not": ["guard", "tavernkeep", "noble"],
+    "events_per_week": 2,
+    "event_gap_days": 3,
+    "event_first_day": 2,
+    "event_days": 3,
+    "seat_days": 42,
+    "regard": {"stood_won": 70, "stood_lost": 90, "against": -60, "event": 30, "event_against": -10},
+    "titles": ["Lord", "Lady", "Ser", "Dame", "Sir", "King", "Queen", "Duke", "Duchess", "Baron", "Baroness", "Count", "Countess", "Prince", "Princess", "Prior", "Captain", "Old", "Young"],
+    "ask_rank": 2
+  },
   "words": {
     "prompt": "Put in a word with {a} and {b}",
     "subtitle": "{a} and {b}",
@@ -21,17 +46,37 @@
     "names_no": "Not to that paper. I'd sign the other.",
     "names_count": "That makes {n} of the {need} {who} needs.",
     "names_full": "That is the last name {who} needed. The council will read it.",
-    "days": "It is settled in {n} days.", "tomorrow": "It is settled tomorrow.", "today": "It is settled today.",
-    "folk_open": ["{a} and {b} are at odds again. {Title}, this time.", "You'll have heard {a} and {b}. No? {Title}. You will.", "Mind {a} and {b}, they're not speaking. {Title}.",
-      "Half the town's for {a} and half for {b}. {Title}, if you're asking.", "{who} was round here about {title}. I said what I'd say to you: that's the one with the right of it.", "If {a} asks you about {title}, you never spoke to me. Nor if {b} does."],
+    "days": "It is settled in {n} days.",
+    "tomorrow": "It is settled tomorrow.",
+    "today": "It is settled today.",
+    "folk_open": [
+      "{a} and {b} are at odds again. {Title}, this time.",
+      "You'll have heard {a} and {b}. No? {Title}. You will.",
+      "Mind {a} and {b}, they're not speaking. {Title}.",
+      "Half the town's for {a} and half for {b}. {Title}, if you're asking.",
+      "{who} was round here about {title}. I said what I'd say to you: that's the one with the right of it.",
+      "If {a} asks you about {title}, you never spoke to me. Nor if {b} does."
+    ],
     "after_bark": "You there. I've a word for you.",
-    "folk_row": "What is it between {a} and {b}?", "folk_holds": "I hold with {who}, myself. {when}", "folk_barks": ["{a} and {b}, at it again.", "{who} has the right of it."],
-    "about_row": "What is it between you and {other}?", "side_row": "I'll speak up for you.", "side_said": "{who} nods. \"I'll not forget it.\"",
+    "folk_row": "What is it between {a} and {b}?",
+    "folk_holds": "I hold with {who}, myself. {when}",
+    "folk_barks": ["{a} and {b}, at it again.", "{who} has the right of it."],
+    "about_row": "What is it between you and {other}?",
+    "side_row": "I'll speak up for you.",
+    "side_said": "{who} nods. \"I'll not forget it.\"",
     "rumour": "{a} and {b} are at odds over {title}.",
-    "fact_when": "Settled", "fact_money": "Your coin", "fact_grain": "Your grain", "fact_council": "The council",
-    "leans_a": "More of them stand with {a} than with {b}.", "leans_b": "More of them stand with {b} than with {a}.", "leans_even": "They are evenly split.",
-    "hearing_prompt": "Step up beside {a} and {b}", "hearing": "The realm's council sits tonight. Before it does, anyone may be heard at the hall's door. {leans}",
-    "vote": "Cast your own vote for {who}", "vote_hint": "You sit on this council.", "voted": "Your vote is written down for {who}.",
+    "fact_when": "Settled",
+    "fact_money": "Your coin",
+    "fact_grain": "Your grain",
+    "fact_council": "The council",
+    "leans_a": "More of them stand with {a} than with {b}.",
+    "leans_b": "More of them stand with {b} than with {a}.",
+    "leans_even": "They are evenly split.",
+    "hearing_prompt": "Step up beside {a} and {b}",
+    "hearing": "The realm's council sits tonight. Before it does, anyone may be heard at the hall's door. {leans}",
+    "vote": "Cast your own vote for {who}",
+    "vote_hint": "You sit on this council.",
+    "voted": "Your vote is written down for {who}.",
     "runner_prompt": "Hear {who} out",
     "runner_bark": "Hold on! Word for you.",
     "runner_title": "Word from the Town",
@@ -39,11 +84,50 @@
     "runner_ends": "\"It's settled. {text} {who} said to find you first.\"",
     "runner_lost": "\"It's settled. {text} {who} wanted you to hear it from a friend, seeing it went against you both.\"",
     "runner_close": "Thank {who}",
-    "deed_side": "spoke for {who} over {title}"
+    "deed_side": "spoke for {who} over {title}",
+    "event_side": "Tell {who} you see it the same way",
+    "event_said": "{who} looks at you a little longer than before. \"Well. That's one.\"",
+    "prompt3": "Put in a word with {a}, {b} and {c}",
+    "hearing_prompt3": "Step up beside {a}, {b} and {c}",
+    "subtitle3": "{a}, {b} and {c}",
+    "rumour3": "{a}, {b} and {c} are at odds over {title}.",
+    "folk_row3": "What is it between {a}, {b} and {c}?",
+    "about_row3": "What is it between you, {other} and {third}?",
+    "folk_open3": [
+      "{a}, {b} and {c}, all after one chair. {Title}. You'll hear them.",
+      "If you want peace, don't mention {title} near {a}. Or {b}. Or {c}.",
+      "Three want {title} and it only has room for one. I'd give it to {who}."
+    ],
+    "book": "In the book now: {rows}.",
+    "book_row": "{who} {n}",
+    "hearing_book": "The trades' book is closed tonight and read out in the morning. Before it is, anyone may be heard at the hall's door.",
+    "hearing_plain": "It is settled tomorrow. Tonight anyone may be heard at the hall's door.",
+    "lobby": "Take {name} of the council aside for {who}",
+    "lobby_hint": "The sworn may speak to a councillor before a vote.",
+    "act_hint": "Your rank lets you do this. It is done at once.",
+    "claim_row": "What do they say of {who}?",
+    "claim_welcome": [
+      "{first}? On the board, wanted, and I'd still open my door. Don't look at me like that.",
+      "They say {who} means to have the chair of {realm}. Could be worse. Is worse, some days.",
+      "{who} wants {ruler}'s seat. I'd not lift a hand for it. Nor against it."
+    ],
+    "claim_fear": [
+      "{who}? It's on the wanted board, read it. Chairs like that get emptied with fire.",
+      "{who} means to unseat {ruler}. And who do you think feeds both sides while they settle it?",
+      "I say nothing of {who}. I'd advise you to do the same, louder."
+    ],
+    "runner_asks": "\"{who} sent me. {Title}, it's about. It would help if somebody the realm knows heard them all out, before it's settled.\"",
+    "runner_eve": "\"It's settled tomorrow, about {title}. {who} says to come to the hall this evening if you want to be heard.\"",
+    "event_row": "What do you say of {title}?",
+    "side_row_event": "I see it as you do.",
+    "herald_call": "Hear ye! ",
+    "feast_tomorrow": "tomorrow",
+    "feast_after": "the day after tomorrow"
   },
   "matters": {
     "cheap_grain": {
-      "title": "the price of grain", "ground": {"band": "grain", "in": ["glut"]},
+      "title": "the price of grain",
+      "ground": {"band": "grain", "in": ["glut"]},
       "a": {"key": "wendel_marsh", "name": "Wendel", "want": "Wendel wants a price he can live on."},
       "b": {"key": "dain_copper", "name": "Dain", "want": "Dain buys while it is cheap, and sells when it is not."},
       "talk": [
@@ -52,20 +136,43 @@
       ],
       "about": "The barns are full and nobody wants grain. Wendel cannot get for a measure what it cost him to grow. Dain will buy all of it at that price and keep it in his barn until the price turns. If the farmers hold out together they may get more. If they break, Dain has it all.",
       "work": {
-        "a": {"label": "Buy ten measures from Wendel at his price", "do": "buy_grain", "cost": 40, "grain": 10, "text": "Wendel counts it twice. \"That's a price. I'll tell them somebody paid it.\""},
-        "b": {"label": "Tell the farmers the price will only fall", "do": "lie", "pay": 20, "text": "You say it to three of them, one after another. Two believe you. Dain pays without looking up."}
+        "a": {
+          "label": "Buy ten measures from Wendel at his price",
+          "do": "buy_grain",
+          "cost": 40,
+          "grain": 10,
+          "text": "Wendel counts it twice. \"That's a price. I'll tell them somebody paid it.\""
+        },
+        "b": {
+          "label": "Tell the farmers the price will only fall",
+          "do": "lie",
+          "pay": 20,
+          "text": "You say it to three of them, one after another. Two believe you. Dain pays without looking up."
+        }
       },
       "ends": {
         "a": {"text": "The farmers held out. Grain sells dearer at the stalls for a while, and Dain's barn is half empty.", "price": {"grain": 2000}},
         "b": {"text": "The farmers sold. Grain is cheaper still at the stalls for a while, and Dain has a full barn.", "price": {"grain": -1500}}
       },
       "after": {
-        "a": {"a": "We held, and they paid. First week I've slept.", "b": "They held out. I'd not have thought it of Wendel.", "a_you": "You paid my price when nobody would. The rest followed.", "b_you": "You cost me a barnful. I keep accounts, you know."},
-        "b": {"a": "I sold. We all sold. Don't ask me about it.", "b": "A full barn is a quiet mind.", "a_you": "You told us it would fall. I sold on your word.", "b_you": "They took your word for it. Useful, a face like yours."}
-      }
+        "a": {
+          "a": "We held, and they paid. First week I've slept.",
+          "b": "They held out. I'd not have thought it of Wendel.",
+          "a_you": "You paid my price when nobody would. The rest followed.",
+          "b_you": "You cost me a barnful. I keep accounts, you know."
+        },
+        "b": {
+          "a": "I sold. We all sold. Don't ask me about it.",
+          "b": "A full barn is a quiet mind.",
+          "a_you": "You told us it would fall. I sold on your word.",
+          "b_you": "They took your word for it. Useful, a face like yours."
+        }
+      },
+      "acts": [{"side": "a", "min": 4, "do": "decree:lower_taxes"}]
     },
     "dear_bread": {
-      "title": "the price of bread", "ground": {"band": "grain", "in": ["scarce", "dear"], "or_situation": "shortage"},
+      "title": "the price of bread",
+      "ground": {"band": "grain", "in": ["scarce", "dear"], "or_situation": ["shortage", "famine"]},
       "a": {"key": "edyth_barrow", "name": "Edyth", "want": "Edyth wants grain where the hungry can reach it."},
       "b": {"key": "dain_copper", "name": "Dain", "want": "Dain has sacks, and means to sell them dear."},
       "talk": [
@@ -82,12 +189,24 @@
         "b": {"text": "The store stays shut. Grain is dearer at the stalls for a while.", "price": {"grain": 2000}}
       },
       "after": {
-        "a": {"a": "The store's open. It took long enough.", "b": "I opened it. I'd rather sell cheap than be hated.", "a_you": "Your six measures shamed him. I wrote that down too.", "b_you": "You and the Matron. That cost me, you know."},
-        "b": {"a": "Full store, thin soup. I know what I'd call that.", "b": "Business is business. I sleep. Mostly.", "a_you": "You stood at his door. I saw you. So did they.", "b_you": "Good evening's work, that door. I don't forget it."}
-      }
+        "a": {
+          "a": "The store's open. It took long enough.",
+          "b": "I opened it. I'd rather sell cheap than be hated.",
+          "a_you": "Your six measures shamed him. I wrote that down too.",
+          "b_you": "You and the Matron. That cost me, you know."
+        },
+        "b": {
+          "a": "Full store, thin soup. I know what I'd call that.",
+          "b": "Business is business. I sleep. Mostly.",
+          "a_you": "You stood at his door. I saw you. So did they.",
+          "b_you": "Good evening's work, that door. I don't forget it."
+        }
+      },
+      "acts": [{"side": "a", "min": 4, "do": "decree:lower_taxes"}]
     },
     "war_grain": {
-      "title": "the grain for the war", "ground": {"war": true},
+      "title": "the grain for the war",
+      "ground": {"war": true},
       "a": {"key": "torwald_reed", "name": "Torwald", "want": "Torwald wants sacks sent to the realm's men."},
       "b": {"key": "edyth_barrow", "name": "Edyth", "want": "Edyth wants what is in the granary to stay in it."},
       "talk": [
@@ -96,20 +215,42 @@
       ],
       "about": "The realm is at war, and men under arms must eat. Torwald wants the town to send them grain, so that they stay where they are. Edyth says that what leaves the town now will be missed here. Nobody has given an order. It will be settled by whichever of them finds the sacks, or the hands, first.",
       "work": {
-        "a": {"label": "Put 30 coppers toward sacks for the men", "do": "pay_in", "cost": 30, "text": "Torwald writes the sum on the back of an old warrant. \"That is a day's bread for somebody who needs it.\""},
-        "b": {"label": "Give six measures to the granary", "do": "give_grain", "grain": 6, "text": "Six measures go in. Edyth puts the bar across herself. \"Let them try and tell me it was going spare.\""}
+        "a": {
+          "label": "Put 30 coppers toward sacks for the men",
+          "do": "pay_in",
+          "cost": 30,
+          "text": "Torwald writes the sum on the back of an old warrant. \"That is a day's bread for somebody who needs it.\""
+        },
+        "b": {
+          "label": "Give six measures to the granary",
+          "do": "give_grain",
+          "grain": 6,
+          "text": "Six measures go in. Edyth puts the bar across herself. \"Let them try and tell me it was going spare.\""
+        }
       },
       "ends": {
         "a": {"text": "The sacks went to the realm's men. Grain is dearer at the stalls for a while.", "price": {"grain": 1500}},
         "b": {"text": "The sacks stayed in the town. Grain is cheaper at the stalls for a while.", "price": {"grain": -1000}}
       },
       "after": {
-        "a": {"a": "The sacks went. I don't ask who's eating them.", "b": "They took it. I counted every sack out.", "a_you": "Your coin fed a few of them. I'd do the same for you.", "b_you": "You helped him load it. I hope they were hungry."},
-        "b": {"a": "Nothing sent. We'll see who thanks us for it.", "b": "It's still in there. I look every morning.", "a_you": "You sided with the granary. I'd not say it to a soldier.", "b_you": "Your measures are in there yet. I know which."}
-      }
+        "a": {
+          "a": "The sacks went. I don't ask who's eating them.",
+          "b": "They took it. I counted every sack out.",
+          "a_you": "Your coin fed a few of them. I'd do the same for you.",
+          "b_you": "You helped him load it. I hope they were hungry."
+        },
+        "b": {
+          "a": "Nothing sent. We'll see who thanks us for it.",
+          "b": "It's still in there. I look every morning.",
+          "a_you": "You sided with the granary. I'd not say it to a soldier.",
+          "b_you": "Your measures are in there yet. I know which."
+        }
+      },
+      "acts": [{"side": "a", "min": 4, "do": "decree:muster"}, {"side": "b", "min": 4, "do": "decree:make_peace"}]
     },
     "whose_iron": {
-      "title": "the next load of iron", "ground": {"band": "iron", "in": ["scarce", "dear"]},
+      "title": "the next load of iron",
+      "ground": {"band": "iron", "in": ["scarce", "dear"]},
       "a": {"key": "orin_forge", "name": "Orin", "want": "Orin wants it for ploughs and hinges."},
       "b": {"key": "torwald_reed", "name": "Torwald", "want": "Torwald wants it for blades."},
       "talk": [
@@ -118,7 +259,12 @@
       ],
       "about": "Iron is dear and there is little of it on the road. When the next load comes there will be enough for the forge's ploughs or for the watch's blades, not both. Orin and Torwald have both promised to buy it. Whoever has the coin ready when the cart stops will have it.",
       "work": {
-        "a": {"label": "Put 30 coppers toward the forge's iron", "do": "pay_in", "cost": 30, "text": "Orin turns the coins over with a black thumb. \"That's a plough-share. I'll put your mark on it.\""},
+        "a": {
+          "label": "Put 30 coppers toward the forge's iron",
+          "do": "pay_in",
+          "cost": 30,
+          "text": "Orin turns the coins over with a black thumb. \"That's a plough-share. I'll put your mark on it.\""
+        },
         "b": {"label": "Put 30 coppers toward the watch's iron", "do": "pay_in", "cost": 30, "text": "Torwald nods once. \"That's a blade on the north road. I'll see it's a good one.\""}
       },
       "ends": {
@@ -126,55 +272,390 @@
         "b": {"text": "The watch has the iron. Tools are dearer at the stalls for a while.", "price": {"tools_weapons": 1500}}
       },
       "after": {
-        "a": {"a": "That load's ploughs by now. Good ones.", "b": "Cracked blades, still. Pray for a dull winter.", "a_you": "Your mark's on the second share. Go and see it.", "b_you": "You backed the ploughs. I hope the ploughs back you."},
-        "b": {"a": "No iron. I'm mending with wire and bad language.", "b": "New blades on the north road. You can hear it.", "a_you": "You paid for swords. I'd have thought better of you.", "b_you": "One of those blades is yours, by rights. Thank you."}
-      }
+        "a": {
+          "a": "That load's ploughs by now. Good ones.",
+          "b": "Cracked blades, still. Pray for a dull winter.",
+          "a_you": "Your mark's on the second share. Go and see it.",
+          "b_you": "You backed the ploughs. I hope the ploughs back you."
+        },
+        "b": {
+          "a": "No iron. I'm mending with wire and bad language.",
+          "b": "New blades on the north road. You can hear it.",
+          "a_you": "You paid for swords. I'd have thought better of you.",
+          "b_you": "One of those blades is yours, by rights. Thank you."
+        }
+      },
+      "acts": [{"side": "b", "min": 1, "do": "watch_shift"}, {"side": "b", "min": 4, "do": "decree:muster"}]
     },
     "tariff": {
-      "title": "the stall toll", "ground": {"council": "lower_tariff"},
+      "title": "the stall toll",
+      "ground": {"council": "lower_tariff"},
       "a": {"key": "vela_loom", "name": "Vela", "want": "Vela wants the toll on the stalls lowered."},
       "b": {"key": "torwald_reed", "name": "Torwald", "want": "Torwald wants it left: it pays the watch."},
       "talk": [
         [["a", "I weave six days. The seventh's the toll."], ["b", "That toll walks the road at night."], ["a", "Walks it, or sits in the Flagon?"], ["b", "Come out with us once and see."]],
         [["b", "Drop the toll and I drop two men."], ["a", "Drop the men, then. I'll buy a dog."], ["b", "Bandits like dogs."], ["a", "Bandits don't come every market day."]]
       ],
-      "hearing": [["a", "Lower it, and you'll see more stalls."], ["b", "Lower it, and you'll see more thieves."], ["a", "The weavers pay for your boots, Captain."], ["b", "And my boots walk past their doors."]],
+      "hearing": [
+        ["a", "Lower it, and you'll see more stalls."],
+        ["b", "Lower it, and you'll see more thieves."],
+        ["a", "The weavers pay for your boots, Captain."],
+        ["b", "And my boots walk past their doors."]
+      ],
       "about": "The realm's council is to vote on the toll the stalls pay. Vela wants it lowered; everything on the stalls would cost less for a month. Torwald says the toll is what pays for men on the road. The notables of the council decide it at their next sitting. They do listen to names on a paper.",
       "work": {
         "a": {"label": "Take round Vela's paper for names", "do": "names", "need": 3, "text": "Vela rolls it up small. \"Three names. People who mean it, mind. Not Harl.\""},
         "b": {"label": "Take round Torwald's paper for names", "do": "names", "need": 3, "text": "It is a short paper. \"Three names. I'd ask them myself, but they'd say yes to the sword.\""}
       },
-      "ends": {
-        "a": {"text": "The council lowered the toll. Goods cost less at the stalls while it lasts."},
-        "b": {"text": "The council left the toll as it was."}
-      },
+      "ends": {"a": {"text": "The council lowered the toll. Goods cost less at the stalls while it lasts."}, "b": {"text": "The council left the toll as it was."}},
       "after": {
-        "a": {"a": "They lowered it! I can price a bolt honestly.", "b": "They lowered it. We'll walk the road thinner.", "a_you": "Those names did it. They read them out, you know.", "b_you": "Your paper cost me the toll. No hard feelings. Some."},
-        "b": {"a": "They left it. Six days mine, one day theirs.", "b": "They left the toll. We keep the night watch.", "a_you": "You carried his paper. I sold you thread!", "b_you": "They read your names out. That was well done."}
+        "a": {
+          "a": "They lowered it! I can price a bolt honestly.",
+          "b": "They lowered it. We'll walk the road thinner.",
+          "a_you": "Those names did it. They read them out, you know.",
+          "b_you": "Your paper cost me the toll. No hard feelings. Some."
+        },
+        "b": {
+          "a": "They left it. Six days mine, one day theirs.",
+          "b": "They left the toll. We keep the night watch.",
+          "a_you": "You carried his paper. I sold you thread!",
+          "b_you": "They read your names out. That was well done."
+        }
       }
     },
     "watch_pay": {
-      "title": "the watch's pay", "ground": {"council": "fund_watch"},
+      "title": "the watch's pay",
+      "ground": {"council": "fund_watch"},
       "a": {"key": "torwald_reed", "name": "Torwald", "want": "Torwald wants the watch paid properly."},
       "b": {"key": "maelis_coin", "name": "Maelis", "want": "Maelis says the traders pay enough already."},
       "talk": [
         [["a", "My lads have one cloak between two."], ["b", "And I have one purse for ten taxes."], ["a", "It's your carts they walk beside."], ["b", "It's my coin they walk on."]],
         [["b", "Pay them more and for what?"], ["a", "For going out at all, some nights."], ["b", "I'm grateful. I'm still not paying."], ["a", "Say that to Lyra. She's on tonight."]]
       ],
-      "hearing": [["a", "Pay them, and they'll walk at night."], ["b", "And who pays when the traders leave?"], ["a", "Nobody leaves by a road they fear."], ["b", "You talk well for a man with a sword."]],
+      "hearing": [
+        ["a", "Pay them, and they'll walk at night."],
+        ["b", "And who pays when the traders leave?"],
+        ["a", "Nobody leaves by a road they fear."],
+        ["b", "You talk well for a man with a sword."]
+      ],
       "about": "The realm's council is to vote on more pay for the road-watch. Torwald says men who are paid stay, and men who stay know the road. Maelis says every coin of it comes off a trader's cart in the end. The notables of the council decide it at their next sitting. They do listen to names on a paper.",
       "work": {
         "a": {"label": "Take round Torwald's paper for names", "do": "names", "need": 3, "text": "It is a short paper. \"Three names. I'd ask them myself, but they'd say yes to the sword.\""},
         "b": {"label": "Take round Maelis's paper for names", "do": "names", "need": 3, "text": "The paper is very well written. \"Three names will do. Good ones are worth more than many.\""}
       },
+      "ends": {"a": {"text": "The council voted the watch more pay. A shift on the road pays better while it lasts."}, "b": {"text": "The council voted the watch nothing more."}},
+      "after": {
+        "a": {
+          "a": "Paid, and on time. You can see it in the boots.",
+          "b": "Well, they voted it. I suppose the road's quieter.",
+          "a_you": "Your names bought those boots. I told them so.",
+          "b_you": "You carried his paper. I'll know where to send the bill."
+        },
+        "b": {
+          "a": "Nothing. I'm to hold a road on thanks.",
+          "b": "They saw sense. It does happen.",
+          "a_you": "You carried her paper. Walk careful on the north road.",
+          "b_you": "Good names, those. I shan't forget who fetched them."
+        }
+      },
+      "acts": [{"side": "a", "min": 1, "do": "watch_shift"}]
+    },
+    "guild_seat": {
+      "title": "the trades' seat",
+      "pull": 0.6,
+      "ground": {"seat": true},
+      "book": ["maelis_coin", "vela_loom", "dain_copper", "tessa_road", "wendel_marsh", "harl_tenpenny", "baker"],
+      "a": {
+        "key": "orin_forge",
+        "name": "Orin",
+        "want": "Orin would pay the watch and lower the stall toll.",
+        "seat": {
+          "id": 500202,
+          "name": "Mastersmith Orin Hartley",
+          "role": "voice of the trades",
+          "traits": {"bold": 45, "kind": 35, "honest": 70, "greedy": 20, "pious": 15, "ambitious": 50, "loyal": 60, "hot": 20},
+          "mandate": {"lower_tariff": 30, "fund_watch": 30}
+        }
+      },
+      "b": {
+        "key": "marta_quillfeather",
+        "name": "Marta",
+        "want": "Marta would lower the toll, and pay the watch no more.",
+        "seat": {
+          "id": 500206,
+          "name": "Marta Quillfeather",
+          "role": "voice of the trades",
+          "traits": {"bold": 20, "kind": 10, "honest": -10, "greedy": 55, "pious": 0, "ambitious": 40, "loyal": 30, "hot": 45},
+          "mandate": {"lower_tariff": 70, "fund_watch": -50}
+        }
+      },
+      "c": {
+        "key": "lyra_fenwick",
+        "name": "Lyra",
+        "want": "Lyra would pay the watch and leave the toll alone.",
+        "seat": {
+          "id": 500102,
+          "name": "Warden Lyra Fenwick",
+          "role": "voice of the trades",
+          "traits": {"bold": 35, "kind": 60, "honest": 70, "greedy": -20, "pious": 30, "ambitious": 5, "loyal": 80, "hot": -45},
+          "mandate": {"lower_tariff": -90, "fund_watch": 30}
+        }
+      },
+      "talk": [
+        [
+          ["a", "That seat's for a hand that makes things."],
+          ["b", "It's for a head that counts, Orin."],
+          ["c", "It's for someone who's up at night."],
+          ["b", "You're up now, Lyra. You look it."]
+        ],
+        [
+          ["b", "I feed half that council as it is."],
+          ["c", "And water their ale, Marta."],
+          ["a", "I'd vote the watch its pay. Write that."],
+          ["c", "So would I. And I'd leave the toll be."],
+          ["b", "I'd have it lower. Ask who's paying it."]
+        ]
+      ],
+      "hearing": [["b", "Last call. Marta for the seat."], ["a", "I'm no talker. My work's on your doors."], ["c", "I'm the one who tries them at night."]],
+      "about": "The realm's council keeps one seat for a voice from the town's trades, and it is empty. Orin, Marta and Lyra all want it. Whoever has it votes with the councillors for six weeks. Orin would pay the watch and lower the stall toll. Marta would lower the toll and pay the watch no more. Lyra would pay the watch and leave the toll alone. Seven of the trades write a name in the book, and the names brought on paper are counted with them.",
+      "work": {
+        "a": {
+          "label": "Take round Orin's paper for names",
+          "do": "names",
+          "need": 2,
+          "text": "There is a thumbprint on it already, black. \"Two names. Ask them plain. If they say no, thank them.\""
+        },
+        "b": {
+          "label": "Stand the Flagon a round in Marta's name (15 coppers)",
+          "do": "pay_in",
+          "cost": 15,
+          "text": "Marta counts your coins and hums. \"A round from a friend of mine. They'll remember who poured it.\""
+        },
+        "c": {
+          "label": "Take round Lyra's paper while she sleeps",
+          "do": "names",
+          "need": 2,
+          "text": "\"Two names. When you're all awake I'm asleep, and nobody signs anything at midnight. Thank you.\""
+        }
+      },
       "ends": {
-        "a": {"text": "The council voted the watch more pay. A shift on the road pays better while it lasts."},
-        "b": {"text": "The council voted the watch nothing more."}
+        "a": {"text": "Orin has the trades' seat. For six weeks he votes with the realm's council."},
+        "b": {"text": "Marta has the trades' seat. For six weeks she votes with the realm's council."},
+        "c": {"text": "Lyra has the trades' seat. For six weeks she votes with the realm's council."}
       },
       "after": {
-        "a": {"a": "Paid, and on time. You can see it in the boots.", "b": "Well, they voted it. I suppose the road's quieter.", "a_you": "Your names bought those boots. I told them so.", "b_you": "You carried his paper. I'll know where to send the bill."},
-        "b": {"a": "Nothing. I'm to hold a road on thanks.", "b": "They saw sense. It does happen.", "a_you": "You carried her paper. Walk careful on the north road.", "b_you": "Good names, those. I shan't forget who fetched them."}
+        "a": {
+          "a": "They sat me next to a lord. He asked about hinges.",
+          "a_you": "You spoke for me. I sit there in a clean shirt because of it.",
+          "b": "Orin has the seat. He'll nod through every bill of the watch.",
+          "b_you": "You put Orin up there. Pay for your own next round.",
+          "b_with": "You stood by me and I lost. There's a cup here for you, all the same.",
+          "c": "Orin got it. He'll do. He mends what he breaks.",
+          "c_you": "You were for Orin. So was I, second.",
+          "c_with": "You carried my paper and it wasn't enough. I noticed who carried it."
+        },
+        "b": {
+          "b": "I sit with the council now. They tip badly.",
+          "b_you": "You helped me to that chair. I've written it down, on the good side.",
+          "a": "Marta has it. She counts better than I do, they say.",
+          "a_you": "You were for Marta. Well. I still shoe your horse.",
+          "a_with": "We lost it, you and me. I'd ask you again.",
+          "c": "Marta's in, and the watch can whistle for its pay.",
+          "c_you": "You were Marta's friend that day. The night watch has heard.",
+          "c_with": "You spoke for me. On a cold round I think of that."
+        },
+        "c": {
+          "c": "I vote by day and walk by night. I sleep on Sundays.",
+          "c_you": "I have the seat, and I know who brought the names.",
+          "a": "Lyra has it. She'll be awake for it, at least.",
+          "a_you": "You were for Lyra. No harm. She's honest.",
+          "a_with": "You stood up for me. A thing like that keeps.",
+          "b": "Lyra has the seat. The toll stays. Guess who pays it.",
+          "b_you": "You gave it to the night watch. Don't knock here after closing.",
+          "b_with": "We lost to a woman who was yawning. I shan't forget you tried."
+        }
       }
+    },
+    "usurper": {
+      "title": "the claim on the ruler's chair",
+      "pull": 0.8,
+      "ground": {"usurper": true},
+      "a": {"key": "dain_copper", "name": "Dain", "want": "Dain would welcome a new ruler."},
+      "b": {"key": "rowan_ash", "name": "Rowan", "want": "Rowan is afraid of what it costs a town."},
+      "talk": [
+        [["b", "That name's on the wanted board, Dain."], ["a", "Every crown began on one."], ["b", "And most of them ended there."], ["a", "Then keep your pen dry, and wait."]],
+        [["a", "New ruler, new debts. I'd welcome it."], ["b", "You'd lend to the hangman."], ["a", "New ones pay. Old ones owe."], ["b", "We swore to the old court. I wrote it."]]
+      ],
+      "hearing": [["a", "Nobody here is asked to do anything."], ["b", "No. Only to look away."], ["a", "It's free, looking away."], ["b", "It never has been."]],
+      "about": "The wanted board says {who} means to take the seat of {realm}, which {ruler} holds. Dain would welcome it: he says a new court borrows, and pays its debts to be liked. Rowan keeps the realm's book here and is afraid of it: he says two people cannot sit on one chair, and towns burn while they find out. Neither will lift a sword. But a claimant lives by how many doors stay open, and that is what they are quarrelling about.",
+      "work": {
+        "a": {
+          "label": "Put 20 coppers toward {first}'s party",
+          "do": "party",
+          "cost": 20,
+          "text": "Dain folds the coins into a letter with no name on it. \"You never gave me this. They'll know anyway.\""
+        },
+        "b": {
+          "label": "Write down for Rowan who comes and goes",
+          "do": "witness",
+          "text": "Rowan blots it twice. \"That is evidence. Take it to the wanted board and they must act on it. I'd not wait.\""
+        }
+      },
+      "acts": [{"side": "a", "min": 0, "do": "plot:back"}, {"side": "a", "min": 0, "do": "plot:join"}, {"side": "b", "min": 0, "do": "plot:expose"}],
+      "ends": {
+        "a": {"text": "The town keeps its doors open to {who}. The claimant's party is larger for it.", "claimant": {"followers": 3}},
+        "b": {"text": "The town has shut its doors to {who}. The realm hunts the claimant harder.", "claimant": {"heat": 0.5}}
+      },
+      "after": {
+        "a": {
+          "a": "I open my door, that's all. Doors open.",
+          "b": "They come through at night now. I hear the horses.",
+          "a_you": "You were for {first}. Remember who else was, one day.",
+          "b_you": "You were for {first}. I've left it out of the book. So far."
+        },
+        "b": {
+          "a": "Nobody lends a claimant a cup of water now. Pity.",
+          "b": "The horses have stopped. I sleep a little.",
+          "a_you": "You shut that door on {first}. I hope {ruler} thanks you.",
+          "b_you": "You stood by the book when it was only a book. Thank you."
+        }
+      }
+    },
+    "host_near": {
+      "event": true,
+      "gap_days": 7,
+      "title": "the host on the road",
+      "ground": {"herald": ["army_near"]},
+      "a": {"key": "tessa_road", "name": "Tessa", "want": "Tessa has carts out, and wants the road open."},
+      "b": {"key": "torwald_reed", "name": "Torwald", "want": "Torwald wants every cart in and the road empty."},
+      "talk": [[["a", "My carts are out there, Captain."], ["b", "So are a great many spears."], ["a", "Shut the road and I lose the load."], ["b", "Leave it open and you lose the carts."]]],
+      "about": "{text} Tessa hires out carts and lives by the road being open. Torwald would have every wheel inside the houses until they are past. Neither can order the other.",
+      "after": {"a": "The carts came in or they didn't. But you didn't tell me to hide.", "b": "You were for shutting the road. Nobody thanks you for a thing that didn't happen. I do."},
+      "acts": [{"side": "b", "min": 1, "do": "watch_shift"}, {"side": "b", "min": 4, "do": "decree:muster"}]
+    },
+    "war_goes_on": {
+      "event": true,
+      "gap_days": 14,
+      "title": "the war",
+      "ground": {"herald": ["war_new", "war_ongoing"]},
+      "a": {"key": "garren_pike", "name": "Garren", "want": "Garren says you finish what you start. The watch is paid double."},
+      "b": {"key": "vela_loom", "name": "Vela", "want": "Vela wants terms, before anyone else goes."},
+      "talk": [[["a", "You don't stop a war halfway, Mistress."], ["b", "I'd stop it by supper."], ["a", "With what?"], ["b", "A pen. Men who can't come home can't buy."]]],
+      "about": "{text} While it lasts the watch is paid double, and Garren says stopping halfway only means starting again. Vela says the realm should ask for terms now. That is for the court to say; but courts hear what towns say.",
+      "after": {"a": "You were for seeing it through. Not many say so sober.", "b": "You were for terms. I said to Maelis, there's one with sense."},
+      "acts": [{"side": "b", "min": 4, "do": "decree:make_peace"}, {"side": "b", "min": 4, "do": "terms"}, {"side": "a", "min": 4, "do": "decree:muster"}]
+    },
+    "peace_made": {
+      "event": true,
+      "gap_days": 7,
+      "title": "the peace",
+      "ground": {"herald": ["peace"]},
+      "a": {"key": "edyth_barrow", "name": "Edyth", "want": "Edyth is glad of it at any price."},
+      "b": {"key": "garren_pike", "name": "Garren", "want": "Garren loses the war's double pay."},
+      "talk": [[["a", "It's over. Thank whoever you thank."], ["b", "Over, and so is the double pay."], ["a", "You'd have them dead for a wage?"], ["b", "I'd have them paid for not being."]]],
+      "about": "{text} Edyth asks nothing about the terms. Garren does: the watch was paid double while the war went on, and now it is not, and the men who come home will want work.",
+      "after": {"a": "You were glad with me, when it ended. I've not forgotten it.", "b": "You saw it, about the pay. The others only saw the flags."}
+    },
+    "new_ruler": {
+      "event": true,
+      "gap_days": 7,
+      "title": "the new ruler",
+      "ground": {"herald": ["new_ruler"]},
+      "a": {"key": "ser_aldric", "name": "Ser Aldric", "want": "Aldric would have the stalls shut a day for the old ruler."},
+      "b": {"key": "maelis_coin", "name": "Maelis", "want": "Maelis would trade as on any day."},
+      "talk": [[["a", "A day's quiet. It's little enough."], ["b", "It's a day's takings, Ser."], ["a", "I swore to that name."], ["b", "I sold to it. Late, and on credit."]]],
+      "about": "{text} Ser Aldric swore to the old name and would have the stalls shut for a day. Maelis says a market that stops for every crown would never open. Nobody has ordered either.",
+      "after": {"a": "You thought a day's quiet was owed. So few did.", "b": "You said trade on. We traded on."}
+    },
+    "two_claimants": {
+      "event": true,
+      "gap_days": 7,
+      "title": "the two claimants",
+      "ground": {"herald": ["crisis"]},
+      "a": {"key": "maelis_coin", "name": "Maelis", "want": "Maelis would wait, and sell to both."},
+      "b": {"key": "ser_aldric", "name": "Ser Aldric", "want": "Aldric says one chair, one oath."},
+      "talk": [[["b", "One chair. One oath. It's simple."], ["a", "It's simple until the other one wins."], ["b", "And then what are you, Factor?"], ["a", "Open for business, Ser."]]],
+      "about": "{text} Ser Aldric holds with the oath he swore, whoever wins. Maelis would swear to nobody until it is over, and sell to both. The hall's book says who the realm's ruler is today, and only that.",
+      "after": {"a": "Swear late and sell early. You understood that.", "b": "You held with the oath. It is a small company."}
+    },
+    "feast_soon": {
+      "event": true,
+      "gap_days": 14,
+      "title": "the feast",
+      "ground": {"feast": true},
+      "a": {"key": "marta_quillfeather", "name": "Marta", "want": "Marta wants the tables out in the street."},
+      "b": {"key": "odile_vane", "name": "Odile", "want": "Odile wants half of it given away first."},
+      "talk": [[["a", "Tables in the street, Sister. All of it."], ["b", "And who's not at the table, Marta?"], ["a", "Whoever stays at home."], ["b", "Whoever has no bowl to bring."]]],
+      "about": "{feast} is {when}, and the Flagon keeps open late for it. Marta wants every table out and every barrel up. Odile says half of what is poured would fill the bowls of those who will not come, and that they ought to be filled first.",
+      "after": {"a": "You were for the tables. You should have seen it after midnight.", "b": "There were bowls filled that day. You had a word in that."},
+      "acts": [
+        {"side": "a", "min": 0, "do": "pay", "cost": 10, "label": "Put 10 coppers toward the tables", "text": "Marta bites one and hums. \"That's a bench and a half.\""},
+        {"side": "b", "min": 0, "do": "pay", "cost": 10, "label": "Put 10 coppers toward the bowls", "text": "Odile does not count it. \"They won't know who. I shall.\""}
+      ]
+    },
+    "caravan_lost": {
+      "event": true,
+      "gap_days": 10,
+      "title": "the lost caravan",
+      "ground": {"caravan": true},
+      "a": {"key": "maelis_coin", "name": "Maelis", "want": "Maelis wants men sent out after it."},
+      "b": {"key": "garren_pike", "name": "Garren", "want": "Garren will not send men after sacks."},
+      "talk": [[["a", "That was a whole caravan, Sergeant."], ["b", "And that's a whole town behind me."], ["a", "Somebody drove those carts."], ["b", "Then ask somebody who isn't on watch."]]],
+      "about": "A caravan of this town's trade was lost on the road. Maelis wants men sent after it: the goods, and whoever drove them. Garren says every man he sends is a door nobody is watching. The road's troubles are on the notice board, for anyone not on watch.",
+      "after": {"a": "You'd have gone out for them. I noticed that.", "b": "You saw why I stayed put. Most only shout."},
+      "acts": [{"side": "b", "min": 1, "do": "watch_shift"}]
+    },
+    "refugees": {
+      "event": true,
+      "gap_days": 7,
+      "title": "the people on the road",
+      "ground": {"herald": ["refugees_sacked", "refugees_captured", "refugees_besieged", "refugees_famine"]},
+      "a": {"key": "edyth_barrow", "name": "Edyth", "want": "Edyth would let them in and feed them."},
+      "b": {"key": "wendel_marsh", "name": "Wendel", "want": "Wendel says the town has only so much bread."},
+      "talk": [
+        [
+          ["a", "They've walked for days, Wendel."],
+          ["b", "I know. And they'll be hungry."],
+          ["a", "That's generally why one opens a door."],
+          ["b", "It's my field they'll be eating, Matron."]
+        ]
+      ],
+      "about": "{text} Edyth would open the granary to them. Wendel is not a hard man, but he knows what is in it, to the measure, and how long it is until harvest.",
+      "after": {"a": "You said open the door. Some of them asked me your name.", "b": "You could see it was arithmetic. I took no joy in it."},
+      "acts": [
+        {
+          "side": "a",
+          "min": 0,
+          "do": "give",
+          "grain": 3,
+          "label": "Give three measures to the granary for them",
+          "text": "Three measures go in. Edyth writes no name beside it, only what it is for."
+        }
+      ]
+    }
+  },
+  "ambitions": {
+    "doc": "What each of the town wants when asked about himself (DialogueContext, overrides.ambitions). 'target' goes into the talk's own sentences; the three who want the trades' seat have whole lines: before it is given, while they hold it, while another does ({who}, {until}).",
+    "maelis_coin": {"target": "a warehouse at both ends of the road"},
+    "dain_copper": {"target": "a debt from everyone in this town"},
+    "tessa_road": {"target": "ten carts, all of them mine"},
+    "ser_aldric": {"target": "a student who outlives me"},
+    "torwald_reed": {"target": "a watch with boots on every foot"},
+    "rowan_ash": {"target": "a book with no lies in it"},
+    "orin_forge": {
+      "want": "I want the trades' seat on the council. Marta would sell it and Lyra would sleep in it. I'd mend something.",
+      "holds": "I've the trades' seat on the council. Marta wants to know what it pays. Nothing, I tell her.",
+      "other": "{who} has the trades' seat. I'll ask for it again when it falls empty."
+    },
+    "marta_quillfeather": {
+      "want": "The trades' seat. I count what comes in and what goes out, and Orin counts nails. Lyra only counts bandits.",
+      "holds": "I've the seat, and I've told Orin and Lyra there's no hard feelings. There are.",
+      "other": "{who} has the seat I wanted. I'm being very good about it. Ask anyone."
+    },
+    "lyra_fenwick": {
+      "want": "The trades' seat on the council. Orin and Marta want it too. They sleep at night, so they think the night's free.",
+      "holds": "I hold the trades' seat. Orin was kind about it. Marta was polite.",
+      "other": "{who} has the trades' seat. I walk my round, and I wait."
     }
   }
 }
