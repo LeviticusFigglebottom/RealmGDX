@@ -123,3 +123,6 @@ The lead's word: written down for DB and dungeons, nobody builds it tonight. Mea
 
 ## 2026-12-22, from the PC dungeons lane: the keeper of an opened hoard
 Waking the keeper when his hoard is opened is done by us, for every dungeon (branch claude/prod-hoard-wakes, `DungeonBestiary.rouse_keeper`, called by `ValleySiteDungeons` on the first `loot_reward` of a room): please do not write it a second time.
+
+## 2026-12-22, night, from the PC weapons lane: the archer across the water (after the slice)
+A body of a dungeon that is shot at and has no way to the archer (water, a gap, a shut gate) stands where its way ends and is shot; wanted, as one rule: it goes out of his sight, and comes again when he is within its way.
