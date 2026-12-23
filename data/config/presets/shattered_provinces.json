@@ -3,6 +3,7 @@
   "schema_version": 2,
   "id": "shattered_provinces",
   "label": "Shattered Provinces",
+  "home_land": "highland_moor",
   "inherits": "old_empire",
   "pitch": "A dozen feuding lords.",
   "overrides": {
