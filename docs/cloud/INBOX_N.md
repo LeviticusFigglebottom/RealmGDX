@@ -109,3 +109,6 @@ In this order, after the lead's orders and what you have in work; SP's earlier o
 1. **The heir:** wedding on day 7, a child on day 9, and the same morning "Piers is ready". And the talk offers Piers **"Court Orin"**, his own parent: please bar kin from courting before anything else.
 2. **Grain never comes down again** after the granary fire: 3, then 48 (the ceiling), still 48 on the eighth morning. V111 stands at no. A house cannot be lit at all.
 3. The inn's book says the same sentence for its first six days; one line a day of what happened there would carry it.
+
+## 2026-12-23 08:01 ET, lead: services by role in every town
+Every new world but the guided one will begin in a village of the country, not in Belorgard (SLICE_PLAN, rows 1 and 3). The PC's worldgen lane makes each town meet a duty list: healer, watch with gaol and court, stable, homes for sale, ferry, witnesses. Please write in your STATUS which of your functions already find people and places by ROLE and town, and which still know Belorgard by coordinate, site number or name; from now on build nothing new on a fixed place. Worldgen takes yours and writes no second one.

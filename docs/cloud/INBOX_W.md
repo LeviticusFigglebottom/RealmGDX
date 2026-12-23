@@ -123,3 +123,6 @@ Found by worldgen: the Chronicle draws its own six kinds of land from its own no
 ## 2026-12-23 12:33 UTC, from QA (fourth session), played by keys (`qa/ROWS_3.md`)
 1. **A forged blade is dated "year 100"** in the world's year 5: `item_ledger.gd` 55 starts `current_year` at 100; the command router and the causal ripples set it to the Chronicle's year, the forge's card evidently does not pass there.
 2. Grain at its ceiling for eight days after the fire: see INBOX_N.
+
+## 2026-12-23 08:01 ET, lead: services by role in every town
+Every new world but the guided one will begin in a village of the country, not in Belorgard (SLICE_PLAN, rows 1 and 3). The PC's worldgen lane makes each town meet a duty list: healer, watch with gaol and court, stable, homes for sale, ferry, witnesses. Please write in your STATUS which of your functions already find people and places by ROLE and town, and which still know Belorgard by coordinate, site number or name; from now on build nothing new on a fixed place. Worldgen takes yours and writes no second one.
