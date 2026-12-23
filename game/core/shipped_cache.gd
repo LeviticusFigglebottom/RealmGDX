@@ -25,7 +25,7 @@ const DATA_DIRS := ["biomes", "cultures", "structures", "world", "themes", "magi
 ## shipped; the outlying settlements' rules plan the country, and Belorgard's field and prefabs never see them; the
 ## town's talk is presentation lines only, cloud P).
 const THEMES_DIR := "themes"
-const DATA_SKIP := ["themes/fantasy/dungeons", "world/settlement_rules.json", "themes/fantasy/dialogue/town.json"]   # theme-lint: ok (folders and files left out of the cache key, not theme content read)
+const DATA_SKIP := ["themes/fantasy/dungeons", "world/settlement_rules.json", "themes/fantasy/dialogue/town.json", "themes/fantasy/dialogue/world.json"]   # theme-lint: ok (folders and files left out of the cache key, not theme content read)
 
 static var _data_key := ""
 static var _data_key_dir := ""
