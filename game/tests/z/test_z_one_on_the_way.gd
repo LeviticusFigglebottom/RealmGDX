@@ -7,7 +7,8 @@ extends SceneTree
 ##   OW2  after a quick save and a quick load it is still that one (the pacing was forgotten by a load)
 ##   OW3  after the welcome, and the gap, the next one comes up (the hound), and the story waits its own gap; the first
 ##        one still answers, and so do his fellows (companions are one system)
-##   OW5  until the welcome the Flagon's door has one verb, "Enter", as far out as it speaks; afterwards the bed is offered too
+##   OW5  by day, until the welcome, the Flagon's door has one verb, "Enter", as far out as it speaks; from dusk or once he is
+##        welcomed the bed is offered too
 ##   OW4  planted: with the pacing off at least three come up, so the walk does reach them
 ##   godot --headless --path game --script res://tests/z/test_z_one_on_the_way.gd
 
@@ -92,6 +93,7 @@ func _verbs() -> Dictionary:
 
 func _go() -> void:
 	var j: Dictionary = await LJ.begin(self, "z_one_way")
+	FlagonDoor.one_verb = true               # as the game ships it (the shared journey turned it off)
 	v = j.get("v", null)
 	if not bool(j.get("ok", false)):
 		_ok("OW0", false, "a journey begins", j.get("error", ""))
@@ -119,6 +121,12 @@ func _go() -> void:
 	# OW5: one verb at the Flagon's door until the welcome.
 	var verbs0 := await _verbs()
 	_ok("OW5", verbs0.keys() == ["enter"] and int(verbs0["enter"]) >= 6, "before the welcome the door says one thing, from as far as it speaks", verbs0)
+
+	var h0 := v.atmosphere_rig.get_hour()
+	v.atmosphere_rig.set_hour(19.0, true)
+	var dusk := await _verbs()
+	v.atmosphere_rig.set_hour(h0, true)
+	_ok("OW5a", dusk.has("rest"), "from dusk, when rooms are let, a tired man may ask for a bed, welcomed or not", dusk)
 
 	o = v.get_node("ValleyOrientation") as ValleyOrientation
 	o._event("welcomed")
