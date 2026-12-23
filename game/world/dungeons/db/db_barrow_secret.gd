@@ -330,8 +330,8 @@ func _draw_goods() -> void:
 	var T := site.things
 	goods.global_position = _w(at.inside) - Vector3(0.0, 0.3 * S, 0.0)
 	goods.rotation.y = atan2(-float((at.dir as Vector3i).x), -float((at.dir as Vector3i).z))
-	for part: Array in [[Vector3(0.0, 0.0, -3.0), Vector3(7.0, 5.0, 4.0), "bundle"], [Vector3(0.0, 5.0, -3.0), Vector3(4.0, 4.0, 4.0), "bone"], [Vector3(0.0, 7.5, -3.0), Vector3(5.0, 2.5, 5.0), "iron"],
+	for part: Array in [[Vector3(0.0, 0.0, -3.0), Vector3(7.0, 5.0, 4.0), "bundle"], [Vector3(0.0, 5.0, -3.0), Vector3(4.0, 4.0, 4.0), "bone"], [Vector3(0.0, 7.5, -3.0), Vector3(5.0, 2.5, 5.0), "metal"],
 			[Vector3(-2.5, 0.0, 3.0), Vector3(1.5, 1.5, 8.0), "bone"], [Vector3(2.5, 0.0, 3.0), Vector3(1.5, 1.5, 8.0), "bone"],
-			[Vector3(-1.0, 2.0, 2.0), Vector3(11.0, 1.0, 1.0), "bundle_cord"], [Vector3(5.5, 1.2, 2.0), Vector3(3.0, 3.0, 3.0), "iron"]]:
+			[Vector3(-1.0, 2.0, 2.0), Vector3(11.0, 1.0, 1.0), "bundle_cord"], [Vector3(5.5, 1.2, 2.0), Vector3(3.0, 3.0, 3.0), "metal"]]:
 		T.box(goods, part[0], part[1], part[2])
 	goods.visible = not is_empty()
