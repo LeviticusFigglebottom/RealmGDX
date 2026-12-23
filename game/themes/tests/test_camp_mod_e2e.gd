@@ -101,6 +101,7 @@ func _go() -> void:
 		quit(u.finish())
 		return
 	d.seen.clear()
+	d.read_card()
 	var v := d.v
 	u.check(DataPacks.layers().any(func(l: Dictionary) -> bool: return String(l.id) == "pack:" + PACK), "K2: the pack is a layer of this world")
 	var s := d.site(PLACE)

@@ -177,8 +177,17 @@ func continue_journey() -> bool:
 	if not await until(func() -> bool: return launcher.active_world is LivingValley and bool((launcher.active_world as LivingValley).get(&"_ready_done")), 300.0):
 		return false
 	v = launcher.active_world as LivingValley
+	read_card()
 	await frames(10)
 	return true
+
+
+## The loading card's words, which no headless run raises: its title and place as a control would draw them, its line,
+## or every tip it may show.
+func read_card() -> void:
+	for t: String in launcher.last_card + (Array(LoadingVeil.tips()) if String(launcher.last_card[1]) == "" else []):
+		if t != "":
+			seen[launcher.atr(InputPrompt.fill(t))] = "LoadingCard: " + t
 
 
 # ------------------------------------------------------------------ walking

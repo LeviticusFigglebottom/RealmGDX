@@ -66,7 +66,12 @@ With one setting left the row is not shown.
 - New Journey's own pages (presets, backgrounds, birthplaces) speak in the default theme's words before Begin.
 - The country beyond the camp is off (`country: false`): no roads out, no other settlement, no dungeon.
 - Only wolves are a danger. The clan's work is five pieces; after the second day it repeats.
-- Everything here is headless. Nothing was seen on a GPU.
+- The river landing by the weir is still the default town's jetty, with its lamp post.
+- On a fresh start of the game the Title's Continue line names a camp save by the record ("Belorgard", "Ciderfall"):
+  no setting is chosen yet when it is drawn.
+- Everything here is headless, but for one software render (llvmpipe, compatibility renderer / NOT GPU-verified): the
+  camp stands as laid out and nothing of the default town is in view. Grass and flowers came out flat blue and red
+  there, over the default valley's own plants: to be looked at on a GPU.
 
 **For the PC to photograph** (seed 9, Quick Begin with Prehistoric):
 1. The arrival card and the first view of the camp, dusk.

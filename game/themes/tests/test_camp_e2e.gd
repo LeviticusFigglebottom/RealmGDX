@@ -85,7 +85,9 @@ func _go() -> void:
 		quit(u.finish())
 		return
 	d.seen.clear()
+	d.read_card()
 	ThemeWording.overlaid.clear()
+	u.check(d.launcher.last_card.size() == 3 and String(d.launcher.last_card[1]) == ThemeData.word("card.begin", "?"), "C1: the loading card says the theme's line: %s" % str(d.launcher.last_card[1]))
 	var v := d.v
 	u.check(v.session.theme_id == theme_id and ThemeTown.on() and DataPacks.active_theme() == theme_id, "C1: session, town and data layers follow the chosen theme")
 	var arrival := ValleyOrientation.of(v).way_words()

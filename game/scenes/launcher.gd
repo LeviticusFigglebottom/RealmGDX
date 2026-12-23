@@ -674,10 +674,11 @@ func _on_menu_start_world(session_config: Dictionary) -> void:
 		return
 	if active_world != null and is_instance_valid(active_world) and (menu_node == null or not menu_node.visible):
 		return
+	ThemeData.set_active(String(session_config.get("theme_id", active_theme_id)))      # B5: the card speaks the chosen setting's words
 	var where := String(session_config.get("settlement_name", ""))
 	if where != "" and String(session_config.get("scene", SCENE_VALLEY)) == SCENE_VALLEY:
 		where = ValleyMap.HOME_NAME
-	_veiled(where if where != "" else "The Living Valley", "The road ends at dusk, at a village with its lamps already lit.",
+	_veiled(where if where != "" else "The Living Valley", ThemeData.word("card.begin", "The road ends at dusk, at a village with its lamps already lit."),
 		"A new journey", _start_and_prewarm.bind(start_world_from_config.bind(session_config)))
 
 
@@ -686,6 +687,7 @@ func _on_menu_load_world(save_path: String, header: Dictionary) -> void:
 		return
 	if active_world != null and is_instance_valid(active_world) and (menu_node == null or not menu_node.visible):
 		return
+	ThemeData.set_active(String(header.get("theme_id", "")))      # B5: the card of the save's own setting
 	var where := String(header.get("settlement_name", header.get("label", "")))
 	_veiled("The Living Valley", "", where if where != "" else "The journey goes on",
 		_start_and_prewarm.bind(load_world_from_save.bind(save_path, header)))
@@ -1029,9 +1031,13 @@ func loading_veil() -> CanvasLayer:
 	return _veil
 
 
+var last_card: Array = []      # the words of the last loading card, [title, line ("" = a tip), place]: headless raises none, tests read these
+
+
 ## Runs `job` (a world swap that blocks) behind the loading card: the card is drawn first, so the player never sees
 ## a frozen game frame, and it swallows input until the new place has drawn a few frames.
 func _veiled(title: String, line: String, place: String, job: Callable) -> void:
+	last_card = [title, line, place]
 	if not use_loading_veil or DisplayServer.get_name() == "headless" or not is_inside_tree():
 		job.call()
 		return
