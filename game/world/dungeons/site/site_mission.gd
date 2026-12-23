@@ -338,6 +338,24 @@ static func _all_edges(plan: Dictionary) -> Array:
 	return out
 
 
+## Is lock `lock`'s door bound with iron? Such a door gives to its key only, and the builder makes it look it; any other
+## wooden one can be broken (SiteBreak). The plan's lock may say so itself (`bound`); else it is the door whose key a
+## riddle guards, and the last one before the lord of the place.
+static func bound(plan: Dictionary, lock: Dictionary) -> bool:
+	if String(lock.get("kind", "key")) != "key":
+		return false
+	if lock.has("bound"):
+		return bool(lock.bound)
+	var e := _edge_by_id(plan, String(lock.get("edge", "")))
+	var boss := String(((plan.get("mission", {}) as Dictionary).get("boss", {}) as Dictionary).get("room", ""))
+	if boss != "" and (String(e.get("a", "")) == boss or String(e.get("b", "")) == boss):
+		return true
+	for pz: Dictionary in (SiteLive.site(plan).puzzles as Dictionary).get("puzzles", []):
+		if String((pz.get("opens", {}) as Dictionary).get("lock", "")) == String(lock.id):
+			return true
+	return false
+
+
 static func _edge_by_id(plan: Dictionary, eid: String) -> Dictionary:
 	for e: Dictionary in _all_edges(plan):
 		if String(e.id) == eid:

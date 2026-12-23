@@ -3582,6 +3582,8 @@ func record_site_dungeon_progress(
 			res = save.open_shortcut(player_slot, site_id)
 		"open_oneway":
 			res = save.open_oneway(player_slot, site_id, String(arg))
+		"look_in_thing":
+			res = save.break_thing(player_slot, site_id, SiteBreak.LOOKED + String(arg))
 		"break_thing":
 			res = save.break_thing(player_slot, site_id, String(arg))
 		"spring_trap":

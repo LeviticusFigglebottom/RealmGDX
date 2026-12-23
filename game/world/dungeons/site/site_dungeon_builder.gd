@@ -3036,7 +3036,7 @@ class _B extends RefCounted:
 	## seal or a secret wall. Recorded in blockers (the walk treats it as open); returns the stand point before it: in
 	## the room at that end (a secret wall's finder, a one-way door's deep side) or, with `near_side`, on the side nearer
 	## the entrance (a lock's user).
-	func _block_edge(e: Dictionary, at_b: bool, kind: String, id: String, near_side := false) -> Vector3i:
+	func _block_edge(e: Dictionary, at_b: bool, kind: String, id: String, near_side := false, bound := false) -> Vector3i:
 		var path: Array = e.path
 		var p: Vector3i = path[path.size() - 1] if at_b else path[0]
 		var q: Vector3i = path[path.size() - 2] if at_b else path[1]
@@ -3071,11 +3071,17 @@ class _B extends RefCounted:
 						"seal":
 							put(v.x, v.y, v.z, &"cstone" if posmod(y - p.y, 7) != 3 else &"srune")
 						_:
-							put(v.x, v.y, v.z, &"iron" if posmod(y - p.y, 12) == 4 else &"dplank")
+							# bound: two broad bands and uprights of iron, the wood only in the squares between them; else
+							# planks on ledges of old timber, and no iron at all: he sees which one an axe will open
+							var row := posmod(y - p.y, 9)
+							if bound:
+								put(v.x, v.y, v.z, &"iron" if row in [3, 4] or posmod(s, 6) == 0 else &"dplank")
+							else:
+								put(v.x, v.y, v.z, &"dtimber" if posmod(y - p.y, 14) in [4, 5] else &"dplank", 1 + posmod(s, 5) / 2 if posmod(y - p.y, 14) not in [4, 5] else -1)
 					lo = Vector3i(mini(lo.x, v.x), mini(lo.y, v.y), mini(lo.z, v.z))
 					hi = Vector3i(maxi(hi.x, v.x + 1), maxi(hi.y, v.y + 1), maxi(hi.z, v.z + 1))
 		if hi.x > lo.x:
-			blockers.append({id = id, edge = String(e.id), kind = kind, lo = lo, hi = hi})
+			blockers.append({id = id, edge = String(e.id), kind = kind, lo = lo, hi = hi, bound = bound})
 		if near_side:
 			# a lock is used from the side nearer the entrance: in the room at this end when that room is the nearer,
 			# else in the corridor before the leaf
@@ -3094,7 +3100,7 @@ class _B extends RefCounted:
 				if not e.is_empty():
 					var lk := String(lock.kind)
 					var bk := "door" if lk == "key" else ("gate" if lk == "lever" else lk)
-					var pos := _block_edge(e, true, bk, "lock:" + String(lock.id), true)
+					var pos := _block_edge(e, true, bk, "lock:" + String(lock.id), true, bk == "door" and SiteMission.bound(plan, lock))
 					mission_points["lock:" + String(lock.id)] = {kind = "lock", lock_kind = lk, edge = String(e.id), pos = pos, room = String(e.b)}
 			if int(lock.get("key_level", -1)) == level and rooms.has(String(lock.key_room)):
 				var rm: Dictionary = rooms[String(lock.key_room)]

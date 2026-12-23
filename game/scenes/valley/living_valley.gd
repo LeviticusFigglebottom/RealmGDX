@@ -4416,12 +4416,14 @@ func fight_break(slot: int, row: Dictionary, wid: String, dir: StringName, heavy
 	var door := String(row.get("thing", "")) == "door"
 	var say := ""
 	if bool(res.broken):
-		say = String(T.get("broken_door", "")) if door else (String(T.get("found", "%s")) % res.found if String(res.found) != "" else "")
+		say = String(T.get("broken_door", "")) if door else (String(T.get("found", "%s")) % res.found if String(res.found) != "" else (String(T.get("spoiled", "")) if bool(res.spoiled) else ""))
 		if combat_feedback_vfx != null and is_instance_valid(combat_feedback_vfx):
 			var back := (player_actor.global_position - at) * Vector3(1.0, 0.0, 1.0)
 			var spec: Dictionary = ((CombatImpactFeel.doc().get("vfx", {}) as Dictionary).get("classes", {}) as Dictionary).get("chips", {})
 			for up: float in [-0.5, 0.1, 0.6]:
 				combat_feedback_vfx.spawn_impact(at + Vector3(0.0, up, 0.0), back.normalized(), "chips", spec, 2.2)
+	elif bool(res.bound):
+		say = String(T.get("bound", ""))
 	elif door and not bool(res.bites):
 		say = String(T.get("stout", ""))
 	elif door and float(res.share) <= 0.5 and float(res.share) > 0.0:

@@ -395,7 +395,8 @@ static func open_ids(save: SiteDungeonSave, site_id: String) -> Array:
 		for id: Variant in st.get(pair[1], []):
 			out.append("%s:%s" % [pair[0], String(id)])
 	for id: Variant in st.get("broken", []):
-		out.append(String(id))
+		if not String(id).begins_with(SiteBreak.LOOKED):
+			out.append(String(id))
 	out.sort()
 	return out
 
@@ -791,7 +792,7 @@ func nearest_use(slot: int, w: Vector3) -> Dictionary:
 		if d <= LINK_REACH_M and d < bd:
 			bd = d
 			best = {kind = "link", id = String(id), pos = p}
-	return best
+	return best if not best.is_empty() else SiteBreak.unlooked_near(self, slot, w)
 
 
 ## True when the voxel under `w` in slot `slot` is open lava (SiteDungeonBuilder.hazard_ids).
@@ -837,6 +838,8 @@ func use_prompt(slot: int, u: Dictionary) -> String:
 		if String(sp.get("kind", "")) == "puzzle" and save != null:
 			solved = save.is_puzzle_solved(String(slots[slot].site_id), String(sp.ref))
 		return SiteLive.prompt(sp, solved)
+	if String(u.kind) == "thing":
+		return String((SiteBreak.rules().get("text", {}) as Dictionary).get("look", ""))
 	if String(u.kind) == "b" and (slots[slot] as Dictionary).get("boss", null) is DbBossLive:
 		return (slots[slot].boss as DbBossLive).prompt(String(u.id).substr(2))   # cloud DB
 	if String(u.kind) == "link":
@@ -915,6 +918,8 @@ func use_point(slot: int, point_id: String, player_slot: int, from_room := "") -
 		if bl is DbBossLive and is_instance_valid(bl):
 			return (bl as DbBossLive).use(point_id.substr(2), player_slot)
 		return {ok = false, why = "no_boss", opened = [], events = [], results = []}
+	if point_id.begins_with("t|"):
+		return SiteBreak.look_in(self, slot, player_slot, point_id.substr(2))
 	if point_id.begins_with("s|"):
 		# the interact key alone: the first press looks; on a puzzle with a force way, each later press is one
 		# strike at it (noise) until it gives. Its other verbs need the puzzle panel (REACH.md, for the PC UI lane).
@@ -936,6 +941,8 @@ func use_point(slot: int, point_id: String, player_slot: int, from_room := "") -
 	ps = SiteLoot.tool_steps(session, st.plan, st.built, player_slot, point_id, ps)   # cloud DB loot: the key ring, the grapnel
 	var out := {ok = bool(ps.ok), why = String(ps.why), opened = [], events = [], results = [], text = String(ps.get("text", ""))}
 	if not bool(ps.ok):
+		if out.why == "no_key" and SiteBreak.is_bound(st.built, point_id):
+			out.text = String((SiteBreak.rules().get("text", {}) as Dictionary).get("bound_lock", ""))
 		return out
 	for step: Array in ps.steps:
 		var r: Dictionary = session.call(&"submit_sim_command", player_slot, &"site_dungeon_progress",

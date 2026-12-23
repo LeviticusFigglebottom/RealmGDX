@@ -20,7 +20,7 @@ const SLOT_INT_SETS := ["levels_visited"]
 ## Cloud S (puzzles, clues): sets written only when they hold something, so a save without them stays byte-equal.
 ## cloud DB: delve_falls (falls the place remembers), boss_end (how its boss was settled); delve_marks (supplies found,
 ## falls of this player, DelveRecord), boss_known (where its boss's weakness was learnt)
-## broken: crates and barrels a blow has broken (SiteBreak; ids of the level's `breakables`).
+## broken: crates and barrels a blow has broken (SiteBreak; ids of the level's `breakables`), and "open:<id>" those looked into.
 const SHARED_OPT_SETS := ["puzzles_solved", "puzzles_skipped", "delve_falls", "boss_end", "broken"]
 const SLOT_OPT_SETS := ["clues_read", "delve_marks", "boss_known"]
 const STAGES := ["", "open", "done"]
