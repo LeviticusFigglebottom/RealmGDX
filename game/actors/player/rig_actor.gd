@@ -1036,7 +1036,8 @@ func _on_fsm_state(from: ActionFSM.State, to: ActionFSM.State) -> void:
 		if anim != null:
 			anim.strike_low = RigCombatMotion.low_of(float(strike_height.call())) if strike_height.is_valid() and saddle == null and not ranged else 0.0
 			anim.strike_fit = PackedFloat32Array()
-			_low_fitted = false
+			anim.strike_fit_off = 0.0
+			_low_key = ""
 		emit_anim_event(&"windup_start", {chained = from == S_.RECOVER or (from == S_.IDLE and _beat_idle_clock == _clock),
 			windup_s = fsm.windup_sec(), ranged = ranged})
 	elif from == S_.WINDUP and to == S_.ACTIVE:
@@ -1321,18 +1322,25 @@ func _plan_edge(ct: float, a0: float, a1: float) -> int:
 	return 1 if float(cost[0]) <= float(cost[1]) else -1
 
 
-## A long haft swung by a man bowed low would go into the ground. When such a blow begins the body is posed through its
+## A long haft swung by a man bowed low would go into the ground. When such a blow begins (or a held one turns heavy) the body is posed through its
 ## live frames, and where the steel would come under LOW_CLEAR_M he bows only as far as it stays above. Whether he now
 ## stands otherwise than before the call.
 const LOW_STEPS := 9
 const LOW_CLEAR_M := 0.03
-var _low_fitted := false
+var _low_key := ""
 
 
 func _fit_low() -> bool:
-	if _low_fitted or _edge_planning or anim == null or anim.strike_low <= 0.0 or not fsm.is_attack() or weapon == null:
+	if _edge_planning or anim == null or anim.strike_low <= 0.0 or not fsm.is_attack() or weapon == null:
 		return false
-	_low_fitted = true
+	var key := "%d|%s|%s" % [fsm.swing_id, fsm.clip, fsm.heavy]
+	if key == _low_key:
+		return false
+	var had := anim.low_left(fsm.clip_t) + anim.strike_fit_off
+	var anew := _low_key != ""
+	_low_key = key
+	anim.strike_fit = PackedFloat32Array()
+	anim.strike_fit_off = 0.0
 	var active: Array = style.clip(fsm.clip).active
 	var a0 := float(active[0])
 	var a1 := float(active[1])
@@ -1366,6 +1374,7 @@ func _fit_low() -> bool:
 	fsm.clip_t = ct
 	_edge_planning = false
 	if not cut:
+		anim.strike_fit_off = had - 1.0 if anew else 0.0
 		return true
 	# The least of three neighbours, then the mean of three: he rises evenly, and nowhere bows deeper than was measured.
 	for pass_n in 2:
@@ -1377,6 +1386,7 @@ func _fit_low() -> bool:
 		fit = next
 	anim.strike_fit = PackedFloat32Array(fit)
 	anim.strike_fit_t = Vector2(a0, a1)
+	anim.strike_fit_off = had - anim.low_left(ct) if anew else 0.0
 	return true
 
 

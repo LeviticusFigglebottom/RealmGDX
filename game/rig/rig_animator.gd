@@ -85,6 +85,8 @@ var strike_low := 0.0
 ## How much of it the length of his weapon leaves him, evenly over the live frames `strike_fit_t` (RigActor._fit_low); empty: all.
 var strike_fit := PackedFloat32Array()
 var strike_fit_t := Vector2.ZERO
+var strike_fit_off := 0.0          # what the last change of it left over, gone in LOW_EASE_S (a held blow turns heavy half way up)
+const LOW_EASE_S := 0.12
 var telegraph := false
 var telegraph_heavy := false
 const TELE_REACH_LIGHT := 0.45    # share of the wind-up spent reaching the held coil
@@ -898,7 +900,8 @@ func _attack_body(p: Dictionary, c: Dictionary, dt: float) -> void:
 	var legs := (1.0 - gait_w) * (1.0 - crouch_w) * (1.0 - sit_w)
 	var bp := RigCombatMotion.attack_body(c, _tele_t(c), dir, heavy_body, charge, t, legs, scale)
 	if strike_low > 0.0 and _last_weapon_stance != &"staff_channel":
-		var down := RigCombatMotion.stoop_body(c, fsm.clip_t, dir, strike_low * _low_left(fsm.clip_t), legs)
+		strike_fit_off = move_toward(strike_fit_off, 0.0, maxf(dt, 0.0) / LOW_EASE_S)
+		var down := RigCombatMotion.stoop_body(c, fsm.clip_t, dir, strike_low * clampf(low_left(fsm.clip_t) + strike_fit_off, 0.0, 1.0), legs)
 		for sb: StringName in down:
 			bp[sb] = (bp.get(sb, Vector3.ZERO) as Vector3) + (down[sb] as Vector3)
 	if _on_line():
@@ -2037,7 +2040,7 @@ static func _to_radians(p: Dictionary) -> Dictionary:
 	return out
 
 
-func _low_left(ct: float) -> float:
+func low_left(ct: float) -> float:
 	if strike_fit.is_empty():
 		return 1.0
 	var last := strike_fit.size() - 1
