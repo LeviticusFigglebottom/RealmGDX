@@ -401,7 +401,7 @@ func _build_steps() -> Array:
 	st.append(["inn.environment", _build_environment])
 	st.append(["inn.audio", _build_audio])
 	st.append(["inn.lights", func() -> void:
-		_build_mugs()
+		_build_laid()
 		_build_lights()
 		_light_the_way_in()])
 	st.append(["inn.dust", _build_dust])
@@ -586,6 +586,7 @@ func _generate_ready() -> bool:
 
 
 func _exit_tree() -> void:
+	Trouble.clear()
 	prepare_for_teardown()
 
 

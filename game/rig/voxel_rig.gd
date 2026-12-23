@@ -461,13 +461,19 @@ func said_now() -> Array:
 ## Nothing in this hand but what he took out himself for the line.
 func hand_free(slot: StringName) -> bool:
 	var it := held(slot)
-	return it == null or it == _out.get(slot)
+	return it == null or it == _out.get(slot) or (rests != null and it == rests.lifted())
 
 
 ## Takes these into his hands (`{r, l}`: AiProps' names) when they are empty.
 func take_out(things: Dictionary) -> void:
 	for k: String in things:
 		var slot: StringName = &"weapon_r" if k == "r" else &"weapon_l"
+		if slot == &"weapon_r" and rests != null:
+			if StringName(things[k]) == &"tankard":
+				if rests.lift():                 # his own, from the table before him
+					_out[slot] = held(slot)
+			elif rests.lifted() != null:
+				rests.put_down()
 		if held(slot) == null:
 			_out[slot] = AiProps.make_prop(things[k])
 			hold(slot, _out[slot])
@@ -492,8 +498,10 @@ func _said_end() -> void:
 
 
 func _put_away() -> void:
+	if rests != null:
+		rests.ease_from_here()
 	for slot: StringName in _out:
-		if is_instance_valid(_out[slot]) and held(slot) == _out[slot]:
+		if is_instance_valid(_out[slot]) and held(slot) == _out[slot] and (rests == null or _out[slot] != rests.lifted()):
 			hold(slot, null)
 	_out.clear()
 
@@ -591,6 +599,8 @@ func _hands_step() -> void:
 	var right := HandMesh.shape_for(main)
 	if main == null and reins:
 		right = &"thin"
+	elif main == null and rests != null and rests.round_cup:
+		right = HandMesh.shape_for(rests.lifted()) if rests.lifted() != null else &"grip"
 	elif main == null and off != null and off.has_method(&"set_draw_amount"):
 		right = &"draw" if _grip_r else &"open"
 	var left := HandMesh.shape_for(off)
@@ -946,7 +956,24 @@ func set_pose(pose: Dictionary, far := false) -> void:
 		_in_gear_ik = true
 		_gear_ik(pose[&"gear_ik"])
 		_in_gear_ik = false
+	if rests == null and pose.has(&"rest_r") and is_inside_tree():
+		rests = HandRests.new(self)
+	if rests != null and is_inside_tree():
+		rests.step(pose)
 	_sling_step()
+
+
+## Where a sitter's hands lie (there from the first time he sits).
+var rests: HandRests = null
+
+
+func hands_changed() -> void:
+	_hands_due = true
+
+
+## Whether he still has this out for what his line says.
+func busy_with(item: Node3D) -> bool:
+	return _said != &"" and _out.get(&"weapon_r") == item
 
 
 ## The same sums in script (the library's are FigureBones.pose).

@@ -562,8 +562,30 @@ func stool(c: Vector3i, high := SEAT_H) -> void:
 			b.put(c.x + d.x, c.y + k, c.z + d.y, &"dtimber", 1)
 
 
+## Lists a small thing for the scene to draw at its true size (TableThings), its foot at `at` (voxels). False when the host
+## draws none itself (no `anchors.laid`): then it has to be cut from whole voxels, two or three times the size of a real one.
+func lay(model: String, at: Vector3, yaw := 0.0) -> bool:
+	var anchors: Variant = b.get(&"anchors")
+	if not (anchors is Dictionary and (anchors as Dictionary).has("laid")):
+		return false
+	(anchors["laid"] as Array).append([model, at, yaw])
+	return true
+
+
+## Food as somebody left it there: a loaf whole or cut, a joint or what is left of one.
+static func _laid_food(food: StringName, seed: int) -> String:
+	match food:
+		&"bread":
+			return "laid_loaf" if posmod(seed, 3) == 0 else "laid_loaf_cut"
+		&"meat":
+			return "laid_plate" if posmod(seed, 3) == 0 else "laid_meat"
+	return "laid_" + food
+
+
 ## Things laid on a table top at p (first air voxel above it).
 func plate(p: Vector3i, food: StringName, seed: int) -> void:
+	if lay(_laid_food(food, seed), Vector3(p.x + 0.5, p.y, p.z + 0.5), (float(posmod(p.x * 53 + p.z * 29 + seed * 11, 9)) - 4.0) * 0.12):
+		return
 	for dz in range(-2, 3):
 		for dx in range(-2, 3):
 			if absi(dx) + absi(dz) < 4:
@@ -597,12 +619,9 @@ func plate(p: Vector3i, food: StringName, seed: int) -> void:
 			b.put(p.x + 1, p.y + 2, p.z, &"herb", 1)
 
 
-## A tankard of ale. A host that draws small things itself lists them in anchors.mugs [where it stands (voxels), its turn]
-## and gets AiProps' tankard, 13 cm across; for the others it is cut from whole voxels, twice the size of a real one.
+## A tankard of ale.
 func mug(p: Vector3i, foam := true) -> void:
-	var anchors: Variant = b.get(&"anchors")
-	if anchors is Dictionary and (anchors as Dictionary).has("mugs"):
-		(anchors["mugs"] as Array).append([Vector3(p.x + 0.5, p.y, p.z + 0.5), float(posmod(p.x * 37 + p.z * 101, 63)) * 0.1])
+	if lay("tankard", Vector3(p.x + 0.5, p.y, p.z + 0.5), float(posmod(p.x * 37 + p.z * 101, 63)) * 0.1):
 		return
 	for k in 4:
 		for dz in range(-1, 2):

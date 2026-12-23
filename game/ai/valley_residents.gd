@@ -1136,6 +1136,10 @@ func tick_barks(dt: float, listener_pos: Vector3, listener_forward: Vector3) -> 
 			a.near_last = false
 			continue
 		var d := Vector2(a.pos.x - listener_pos.x, a.pos.z - listener_pos.z).length()
+		var bad := Trouble.near(a.pos)
+		if not bad.is_empty():
+			_dread(a, String(bad.kind), dt, d, rules.get("trouble", {}) as Dictionary, listener_pos, listener_forward)
+			continue
 		var near := d <= float(pass_r.get("range_m", 3.0))
 		var fire := false
 		if near and not a.near_last:
@@ -1157,6 +1161,20 @@ func tick_barks(dt: float, listener_pos: Vector3, listener_forward: Vector3) -> 
 					"head_node": a.rig if (a.drawn and a.rig != null) else null,
 					"head_height": (a.rig.height if a.rig != null else 1.7) * (0.74 if a.seated else 1.0),
 				})
+
+
+## A fight, or somebody dead: they say nothing, or something about that.
+func _dread(a: Agent, kind: String, dt: float, d: float, rule: Dictionary, listener_pos: Vector3, listener_forward: Vector3) -> void:
+	a.bark_t += dt
+	if a.bark_t < float(rule.get("every_s", 7.0)) or d > float(rule.get("range_m", 9.0)):
+		return
+	a.bark_t = 0.0
+	if not RealmRng.draw_chance(world_seed, a.eid, RealmRng.STREAM_CNT_TEXT, clock.minute_of_day(), (int(a.t) & 0xFFFF) + 29, float(rule.get("chance", 0.35))):
+		return
+	var line := gate.pick_trouble_line(a.speaker, kind, a.eid)
+	if line != "":
+		gate.say(a.speaker, line, {"speaker_pos": a.pos, "listener_pos": listener_pos, "listener_forward": listener_forward,
+			"head_node": a.rig if (a.drawn and a.rig != null) else null, "head_height": a.rig.height if a.rig != null else 1.7})
 
 
 # ------------------------------------------------------------------ queries (tests, director, captures)

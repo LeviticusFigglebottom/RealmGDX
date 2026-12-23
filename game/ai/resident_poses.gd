@@ -15,6 +15,10 @@ const SHOULDER_ROLL := 0.032
 
 static func _put(p: Dictionary, bone: StringName, deg: Vector3) -> void:
 	p[bone] = deg * D
+	if bone == &"upper_arm_r":
+		p.erase(&"rest_r")                 # the hand is at something (HandRests)
+	elif bone == &"upper_arm_l":
+		p.erase(&"rest_l")
 
 
 static func _plus(p: Dictionary, bone: StringName, deg: Vector3) -> void:
@@ -111,12 +115,15 @@ static func apply(p: Dictionary, kind: StringName, t: float, leg_drop_m: float =
 			var lift := _pulse(u, 0.05, 0.30)
 			_put(p, &"upper_arm_r", Vector3(-30.0 - 38.0 * lift, 0.0, -8.0))
 			_put(p, &"lower_arm_r", Vector3(-62.0 - 62.0 * lift, 0.0, 0.0))
+			if kind == &"sit_drink":
+				p[&"rest_r"] = Vector3(1.0 - lift, 0.0, 0.0)      # on the knee between (HandRests)
 			_plus(p, &"head", Vector3(-12.0 * lift, 18.0 * sin(t * 0.37), 0.0))
 			_plus(p, &"torso", Vector3(-4.0 * lift, 6.0 * sin(t * 0.37), 0.0))
 		&"sit_talk":
 			# Talking over a drink: the cup is down on the knee, clear of the face.
 			_put(p, &"upper_arm_r", Vector3(-6.0, 0.0, -10.0))
 			_put(p, &"lower_arm_r", Vector3(-46.0, 0.0, 0.0))
+			p[&"rest_r"] = Vector3.RIGHT
 		&"sit_give":
 			var u := fposmod(t, 9.0) / 9.0
 			var reach := _pulse(u, 0.10, 0.45)

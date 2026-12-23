@@ -609,6 +609,8 @@ func matter_tick() -> void:
 		elif kind in [&"fetch", &"throw"]:
 			it = _route(n, it)
 		n.fire_intent = it
+		if not it.is_empty():
+			Trouble.tell(Trouble.FIRE, "inn", n.global_position, 3.0)
 
 
 ## One sim tick of the settle queue: new burning spots every SETTLE_TICKS (merged as before), the bricks that changed,

@@ -66,9 +66,13 @@ static func known(text: String) -> bool:
 	return w == "" or TABLE.has(w) or TABLE.keys().any(func(k: String) -> bool: return k.ends_with(" ") and w.begins_with(k))
 
 
-## Whether this body can do what the line says, now: it stands, and its hands are empty. A body nobody sees can do anything.
+## Whether this body can do what the line says, now: it stands, its hands are empty, and nothing terrible goes on beside it. A body nobody sees can do anything.
 static func can(rig: VoxelRig, text: String) -> bool:
-	if of(text) in [NONE, SOUND] or not is_instance_valid(rig):
+	if not is_instance_valid(rig):
+		return true
+	if words(text) != "" and Trouble.any() and rig.is_inside_tree() and not Trouble.near(rig.global_position).is_empty():
+		return false                       # neither whistles nor whittles by a fire, a fight or a corpse
+	if of(text) in [NONE, SOUND]:
 		return true
 	var hips := rig.bones.get(&"hips") as Node3D
 	if hips != null and hips.position.y < (rig.rest[&"hips"] as Vector3).y * 0.8:

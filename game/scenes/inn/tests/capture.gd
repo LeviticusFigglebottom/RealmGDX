@@ -88,7 +88,11 @@ func shot_seats() -> void:
 			continue
 		for turn: float in [-1.45, 1.45, 0.7]:
 			var mid := n.global_position + Vector3(0, 0.65, 0)
-			cam.global_position = mid + Vector3(sin(n.rotation.y + turn), 0.22, cos(n.rotation.y + turn)) * 2.3
+			var way := Vector3(sin(n.rotation.y + turn), 0.22, cos(n.rotation.y + turn))
+			await physics_frame
+			var q := PhysicsRayQueryParameters3D.create(mid + way * 0.7, mid + way * 2.5, 1)
+			var wall: Dictionary = n.get_world_3d().direct_space_state.intersect_ray(q)
+			cam.global_position = mid + way * (2.3 if wall.is_empty() else maxf(0.8, mid.distance_to(wall.position) / way.length() - 0.2))
 			cam.look_at(mid)
 			for k in 20:
 				await process_frame

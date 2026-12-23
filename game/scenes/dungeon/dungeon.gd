@@ -172,7 +172,7 @@ func _ready() -> void:
 		t1 - t0, t2 - t1, Time.get_ticks_msec() - t2, dungeon_collision_shape_count, dungeon_backface_shape_count])
 	_build_environment()
 	_build_audio()
-	_build_mugs()
+	_build_laid()
 	_build_lights()
 	_build_dust()
 	vault_player_mode = _player_session()
@@ -816,7 +816,7 @@ static func _generate_builder(cfg: DungeonSceneConfig, use_cache: bool, known_ke
 		if hit:
 			print("Dungeon: loaded from cache")
 			return builder
-	builder.anchors["mugs"] = []        # this scene draws the tankards itself (_build_mugs)
+	builder.anchors["laid"] = []        # this scene draws what stands on its tables itself (_build_laid)
 	builder.build()
 	if not use_cache:
 		return builder
@@ -1504,16 +1504,11 @@ func _build_environment() -> void:
 		add_child(sky)
 
 
-## The tankards on the tables, in one draw call (DungeonKit.mug lists them).
-func _build_mugs() -> void:
-	var mugs: Array = builder.anchors.get("mugs", [])
-	if mugs.is_empty():
-		return
-	var mi := AiProps.standing_tankards("Mugs", mugs.size())
-	for i in mugs.size():
-		mi.multimesh.set_instance_transform(i, AiProps.tankard_at(vpos(mugs[i][0]), float(mugs[i][1])))
-	mi.multimesh.visible_instance_count = mugs.size()
-	add_child(mi)
+## Food, plates and tankards on the tables (DungeonKit.lay lists them).
+func _build_laid() -> void:
+	var t := TableThings.make(builder.anchors.get("laid", []), vpos)
+	if t != null:
+		add_child(t)
 
 
 func _build_lights() -> void:

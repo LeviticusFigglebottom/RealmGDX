@@ -87,7 +87,7 @@ const SAID := {
 ## `t` the person's own seconds; `right`, `left`: that hand is free. Changes `p` in place. `rig`: whose body it is; while a
 ## line of his says what he does, he does that and nothing of his own.
 static func apply(p: Dictionary, look: NpcLook, t: float, right := true, left := true, rig: VoxelRig = null) -> Dictionary:
-	if look == null or float((p.get(&"plant", Vector3.ZERO) as Vector3).x) < 0.5:
+	if look == null or p.has(&"rest_r") or float((p.get(&"plant", Vector3.ZERO) as Vector3).x) < 0.5:
 		return p                                # he walks, sits or fights
 	if rig != null:
 		var said := rig.said_now()
@@ -106,6 +106,14 @@ static func apply(p: Dictionary, look: NpcLook, t: float, right := true, left :=
 	var lean := sin(at * 0.31) * 1.6
 	_plus(p, &"torso", Vector3(0, 0, lean))
 	_plus(p, &"head", Vector3(0, 0, -lean * 0.7))
+	if rig != null and Trouble.any() and rig.is_inside_tree():
+		var bad := Trouble.near(rig.global_position)
+		if not bad.is_empty():               # he stands and looks that way
+			var to := rig.global_transform.affine_inverse() * (bad.at as Vector3)
+			var yaw := clampf(rad_to_deg(atan2(to.x, to.z)), -68.0, 68.0)
+			_plus(p, &"torso", Vector3(0, yaw * 0.3, 0))
+			_plus(p, &"head", Vector3(clampf(8.0 - Vector2(to.x, to.z).length(), 0.0, 8.0) * 1.6 if bad.kind == Trouble.CORPSE else 0.0, yaw * 0.7, 0))
+			return p
 	var pick := FigureFaces.roll(sd + turn * 7919, 803)
 	if pick < (0.12 if role in ["beggar", "ruler", "priest"] else 0.34):
 		return p
@@ -184,6 +192,9 @@ static func _said(p: Dictionary, look: NpcLook, rig: VoxelRig, habit: StringName
 		if wr.z > 2.0:
 			wr.z += belly * (1.0 - up)
 		_arm(p, side, wr, pole, w)
+		var rest: StringName = &"rest_r" if side < 0 else &"rest_l"
+		if p.has(rest):
+			p[rest] = (p[rest] as Vector3) * (1.0 - w)         # it leaves the board or the knee for this
 
 
 static func _plus(p: Dictionary, bone: StringName, deg: Vector3) -> void:

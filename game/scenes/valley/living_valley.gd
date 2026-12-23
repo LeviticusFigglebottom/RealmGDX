@@ -693,6 +693,7 @@ func _can_recapture_live_mouse() -> bool:
 
 
 func _exit_tree() -> void:
+	Trouble.clear()
 	prepare_for_teardown()
 
 

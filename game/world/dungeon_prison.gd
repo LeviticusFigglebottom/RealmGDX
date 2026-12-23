@@ -254,12 +254,19 @@ func _guardroom() -> void:
 			b.put(cx, top, t.z + 3 + dz * 7, &"canvas", 0)
 			b.put(cx + 1, top, t.z + 3 + dz * 7, &"canvas", 0)
 		b.put(cx, top, t.z + 3, &"rug", 3)
-	for c in 6:
-		b.put(t.x + 11 + c % 3, top + c / 3, t.z + 7, &"gold", 2)
+	if k.lay("laid_coins", Vector3(t.x + 12, top, t.z + 7), 0.5):
+		k.lay("laid_coins", Vector3(t.x + 13.2, top, t.z + 7.8), 2.0)
+		k.lay("laid_coins", Vector3(t.x + 11.2, top, t.z + 8.1), 1.1)
+	else:
+		for c in 6:
+			b.put(t.x + 11 + c % 3, top + c / 3, t.z + 7, &"gold", 2)
 	k.mug(Vector3i(t.x + 3, top, t.z + 7))
 	k.mug(Vector3i(t.x + 20, top, t.z + 6), false)
-	b.put(t.x + 17, top, t.z + 10, &"bone", 2)
-	b.put(t.x + 18, top, t.z + 11, &"bone", 2)
+	if k.lay("laid_die", Vector3(t.x + 17.5, top, t.z + 10.5), 0.3):
+		k.lay("laid_die", Vector3(t.x + 18.3, top, t.z + 11.2), 1.0)
+	else:
+		b.put(t.x + 17, top, t.z + 10, &"bone", 2)
+		b.put(t.x + 18, top, t.z + 11, &"bone", 2)
 	k.candle(Vector3i(t.x + 12, top, t.z + 11), 3)
 	k.stool(Vector3i(t.x + 6, lo.y, t.z - 4))
 	k.stool(Vector3i(t.x + 18, lo.y, t.z + 18))

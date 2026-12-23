@@ -481,6 +481,8 @@ func _build_training_yard(anchor: Dictionary) -> void:
 	})
 	_fighters.append(duelist)
 	_targets_by_id[String(duelist["id"])] = duelist
+	if duelist.get("actor") is Node:
+		(duelist["actor"] as Node).set_meta(&"bout", true)      # he fights only when asked: nobody is afraid of it (Trouble)
 	_build_recruits(ty_root, center, dpos)
 
 
@@ -1257,6 +1259,8 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 	var dmg_ratio := snappedf(final_dmg / maxf(0.1, raw_dmg * crit_mult), 0.001)
 
 	target["hits_taken"] = int(target.get("hits_taken", 0)) + 1
+	if not kind in ["dummy", "duelist"]:
+		Trouble.tell(Trouble.FIGHT, tid, target["pos"] as Vector3)
 	target["last_damage"] = final_dmg
 
 	# Where the blow landed. The sparks themselves are the shared feedback VFX's (CombatFeedbackVfx, at most 8 cubes
@@ -1346,6 +1350,7 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 				_wolf_tokens.release(tid, sim_time)
 			target["corpse_t"] = _CORPSE_S
 			if body != null:
+				Trouble.tell(Trouble.CORPSE, tid, target["pos"] as Vector3, _CORPSE_S)
 				# The body topples where it stood and lies a while before it is taken off the field.
 				# A heavy blow throws him back; so does any blow from arm's reach (he would crumple into the lens).
 				var near := params.get("attacker_pos", null) is Vector3 and _flat_dist(params["attacker_pos"], target["pos"]) < 1.7

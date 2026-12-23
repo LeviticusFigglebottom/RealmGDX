@@ -105,13 +105,9 @@ const FIT := {
 }
 
 
-## Tankards that stand on a table instead of hanging in a fist: one MultiMesh for `n` of them ...
-static func standing_tankards(node_name: String, n: int) -> MultiMeshInstance3D:
-	return AiVoxelModels.make_multimesh(node_name, "tankard", n)
-
-
-## ... and where one stands: the middle of its foot at `at`, its handle turned by `yaw`. (In the model the mouth is at +z,
-## the foot three voxels under the fist and the middle of the body five beyond it.)
+## A tankard that stands on a table instead of hanging in a fist (TableThings): the middle of its foot at `at`, its handle
+## turned by `yaw`: from handle to body is +z then. (In the model the mouth is at +z, the foot three voxels under the fist
+## and the middle of the body five beyond it.)
 static func tankard_at(at: Vector3, yaw: float) -> Transform3D:
 	var k := float(FIT[&"tankard"].size)
 	var foot := Vector3(0.0, -5.0 * S, AiVoxelModels.mesh("tankard").get_aabb().position.z)

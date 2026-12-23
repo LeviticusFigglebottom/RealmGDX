@@ -373,31 +373,42 @@ func _trestle(o: Vector3i, len: int) -> void:
 	kit.bench(o + Vector3i(2, 0, -6), len - 4)
 	kit.bench(o + Vector3i(2, 0, 16), len - 4)
 	var top := o.y + DungeonKit.TABLE_H
-	var foods: Array[StringName] = [&"bread", &"meat", &"cheese", &"stew"]
-	var x := o.x + 6
-	var i := 0
-	while x < o.x + len - 6:
-		var z := o.z + (3 if i % 2 == 0 else 10)
-		if i % 3 == 1:
-			kit.mug(Vector3i(x, top, z))
-		elif i % 5 == 4:
+	# Down the middle what is for all: a candle, a loaf, a cheese, no two tables alike. Before the benches what is one man's:
+	# a tankard, a plate or a bowl beside it, and bare board between.
+	var shared: Array[StringName] = [&"candle", &"bread", &"", &"cheese", &"candle", &"bread"]
+	var own: Array[StringName] = [&"stew", &"", &"meat", &"", &"meat"]
+	var turn := o.x / 16
+	var n := (len - 8) / 9
+	for i in n:
+		var x := o.x + 6 + i * 9
+		var what := shared[(i + turn) % shared.size()]
+		if what == &"candle":
 			kit.item(&"candle", Vector3i(x, top, o.z + 6), Vector3i(1, 0, 0), Vector3i(0, 0, 1), i)
-		else:
-			kit.plate(Vector3i(x, top, z), foods[(i + o.x) % foods.size()], i)
-		x += 7
-		i += 1
+		elif what != &"":
+			kit.plate(Vector3i(x, top, o.z + 7), what, i + turn)
+		var z := o.z + (3 if (i + turn) % 2 == 0 else 11)
+		if (i * 5 + turn) % 3 > 0:
+			kit.mug(Vector3i(x + 4, top, z))
+		if own[(i + turn) % own.size()] != &"":
+			kit.plate(Vector3i(x + 1, top, z), own[(i + turn) % own.size()], i + turn)
 
 
 func _round(c: Vector3i, r: int, seed: int) -> void:
 	kit.round_table(c, r, DungeonKit.TABLE_H)
 	var top := c.y + DungeonKit.TABLE_H
-	kit.item(&"candle", c + Vector3i(0, DungeonKit.TABLE_H, -1), Vector3i(1, 0, 0), Vector3i(0, 0, 1), seed)
-	kit.mug(c + Vector3i(3, DungeonKit.TABLE_H, 3))
-	kit.plate(c + Vector3i(-3, DungeonKit.TABLE_H, 3), [&"bread", &"cheese", &"meat"][seed % 3], seed)
-	# Dice and a few coins.
-	b.put(c.x + 3, top, c.z - 3, &"bone", 2)
-	b.put(c.x + 4, top, c.z - 2, &"bone", 2)
-	b.put(c.x - 3, top, c.z - 3, &"gold", 2)
+	kit.item(&"candle", c + Vector3i(-3, DungeonKit.TABLE_H, -3), Vector3i(1, 0, 0), Vector3i(0, 0, 1), seed)
+	kit.mug(c + Vector3i(4, DungeonKit.TABLE_H, 3))
+	kit.plate(c + Vector3i(0, DungeonKit.TABLE_H, 1), [&"bread", &"stew", &"cheese"][seed % 3], seed)
+	# A game of dice, and the stakes.
+	var m := Vector3(c.x + 0.5, top, c.z + 0.5)
+	if seed % 2 == 1 and not kit.lay("laid_die", m + Vector3(3.2, 0, -2.6), 0.4):
+		b.put(c.x + 3, top, c.z - 3, &"bone", 2)
+		b.put(c.x + 4, top, c.z - 2, &"bone", 2)
+		b.put(c.x - 3, top, c.z - 3, &"gold", 2)
+	elif seed % 2 == 1:
+		kit.lay("laid_die", m + Vector3(4.1, 0, -1.8), 1.2)
+		kit.lay("laid_coins", m + Vector3(1.6, 0, -4.4), 0.7)
+		kit.lay("laid_coins", m + Vector3(-1.0, 0, 5.0), 2.1)
 	for k in 4:
 		var a := k * TAU / 4.0 + seed
 		kit.stool(c + Vector3i(int(cos(a) * (r + 5)), 0, int(sin(a) * (r + 5))))

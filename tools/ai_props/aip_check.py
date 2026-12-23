@@ -52,7 +52,8 @@ REQUIRED = ("cart_body", "cart_wheel", "wagon_body", "wagon_wheel_front", "bench
             "basket_goods", "barrel", "hammer", "ladle", "broom", "basket", "lantern", "hoe", "scythe",
             # asked for by name in game/ai and data/ai (schedules, road traffic, encounters)
             "tankard", "poker", "sack", "waster", "spear", "ledger", "pail", "staff",
-            "knife_small", "carving", "flask", "cards", "candle", "morsel")
+            "knife_small", "carving", "flask", "cards", "candle", "morsel",
+            "laid_loaf", "laid_loaf_cut", "laid_cheese", "laid_meat", "laid_plate", "laid_stew", "laid_die", "laid_coins")
 
 
 def family_of(name):

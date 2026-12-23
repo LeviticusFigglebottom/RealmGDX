@@ -230,6 +230,11 @@ func pick_line(speaker: String, activity: String, hour_f: float, entity_id: int)
 	return _pick_fitting(speaker, pool, entity_id)
 
 
+## What is said where something terrible goes on: `kind` fight | corpse (Trouble).
+func pick_trouble_line(speaker: String, kind: String, entity_id: int) -> String:
+	return _pick_fitting(speaker, ((_doc.get("trouble", {}) as Dictionary).get(kind, []) as Array), entity_id)
+
+
 func pick_road_line(speaker: String, group_type: String, entity_id: int) -> String:
 	return _pick_fitting(speaker, ((_doc.get("road", {}) as Dictionary).get(group_type, []) as Array), entity_id)
 

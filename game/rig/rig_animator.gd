@@ -433,6 +433,10 @@ func evaluate(dt: float) -> Dictionary:
 			_add(p, &"upper_arm_r", Vector3(-hm * 10.0, 0.0, -hm * 16.0))
 			_add(p, &"upper_arm_l", Vector3(-hm * 10.0, 0.0, hm * 16.0))
 	_guard_body(p, dt)
+	if sit == &"sit" and not ride and not dead:
+		# a hand with nothing to do lies somewhere (HandRests); what he does with it (below) takes it from there
+		p[&"rest_r"] = Vector3(sit_w, 0, 0)
+		p[&"rest_l"] = Vector3(sit_w, 0, 0)
 	if sit != &"" and action != &"":
 		_act(p)
 	if dead:
@@ -1873,15 +1877,26 @@ func _death(p: Dictionary, dt: float) -> void:
 
 # ---------- 6. seated hand actions (VoxelNpc's vocabulary on real arms) ----------
 
+static var _mug_arm := {}          # the arm with a mug at the mouth
+
+
 func _act(p: Dictionary) -> void:
+	if action in [&"wipe", &"strum", &"sleep"]:
+		p.erase(&"rest_r")                 # both hands are at it
+		p.erase(&"rest_l")
+	elif action == &"dice":
+		p.erase(&"rest_r")
 	match action:
 		&"drink":
 			var c := fmod(t, 9.0)
 			var lift := smoothstep(0.0, 0.9, c) * (1.0 - smoothstep(2.6, 3.4, c))
-			p[&"upper_arm_r"] = Vector3(lerpf(-30.0, -75.0, lift), lerpf(0.0, 25.0, lift), -6)
-			p[&"lower_arm_r"] = Vector3(lerpf(-55.0, -110.0, lift), 0, 0)
-			p[&"hand_r"] = Vector3(lerpf(0.0, -40.0, lift), 0, 0)
-			_add(p, &"head", Vector3(-25.0 * lift, 0, 0))
+			if _mug_arm.is_empty():
+				_mug_arm = RigPoseKit.arm(-1, {wrist = RigPoseKit.to_board(Vector3(-0.9, 5.4, 4.4)), out = Vector3(-1, 0, 0.2), pole = Vector3(-1, -0.5, 0.2)}, 0.5)
+			for b: StringName in [&"upper_arm_r", &"lower_arm_r", &"hand_r"]:
+				p[b] = _mug_arm[b]
+			p[&"rest_r"] = Vector3((1.0 - lift) * sit_w, 0, 0)      # the mug goes straight from the board to the mouth
+			p[&"cup"] = Vector3(lift, 0, 0)
+			_add(p, &"head", Vector3(-14.0 * lift, 0, 0))
 		&"wipe":
 			var w := t * 3.2
 			var hold := smoothstep(0.85, 1.0, sin(t * 0.35))
@@ -1894,6 +1909,7 @@ func _act(p: Dictionary) -> void:
 			p[&"upper_arm_r"] = Vector3(-30.0 - g * 25.0 + sin(t * 2.3) * 10.0 * g, sin(t * 2.3) * 20.0 * g, -8.0 - g * 10.0)
 			p[&"lower_arm_r"] = Vector3(-50.0 - sin(t * 3.1) * 15.0 * g, 0, 0)
 			p[&"hand_r"] = Vector3(0, sin(t * 2.3) * 25.0 * g, 0)
+			p[&"rest_r"] = Vector3((1.0 - smoothstep(0.05, 0.5, g)) * sit_w, 0, 0)
 			_add(p, &"head", Vector3(maxf(0.0, sin(t * 5.0)) * 4.0 * g, 0, 0))
 		&"strum":
 			p[&"upper_arm_r"] = Vector3(-35, 20, -6)
@@ -1995,7 +2011,7 @@ static func _to_radians(p: Dictionary) -> Dictionary:
 	var out := {}
 	for b in p:
 		var v: Vector3 = p[b]
-		if b == &"hips_offset" or b == &"root_pivot" or b == &"gear_ik" or b == &"plant" or b == &"feet" or b == &"step" or b == &"step_r" or b == &"step_l" or b == &"step_w":
+		if b == &"hips_offset" or b == &"root_pivot" or b == &"gear_ik" or b == &"plant" or b == &"feet" or b == &"step" or b == &"step_r" or b == &"step_l" or b == &"step_w" or b == &"rest_r" or b == &"rest_l" or b == &"cup":
 			out[b] = v
 		elif b == &"root_rot":
 			out[b] = v
