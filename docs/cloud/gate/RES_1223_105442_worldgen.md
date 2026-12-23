@@ -1,4 +1,4 @@
-# Result 1223_105442_worldgen (part, 1 to come, 13:34 UTC, by GT3)
+# Result 1223_105442_worldgen (final, 13:49 UTC, by GT3)
 - branch: claude/prod-worldgen-forms @ 21d79ba3e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 test_rooms_owed is run on the newer 58325f1f (1223_110312) and not here.
@@ -9,7 +9,7 @@ test_rooms_owed is run on the newer 58325f1f (1223_110312) and not here.
 
 test_region_landforms is green.
 
-4 pass, 1 not; SCRIPT ERROR 0; leaks at exit: none
+5 pass, 1 not; SCRIPT ERROR 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -18,6 +18,7 @@ test_region_landforms is green.
 | test_people_walls.on_58325f1f | PASS | 25 | 0.3 | 2 |
 | test_region_landforms | PASS | 194 | 2.7 | 3 |
 | test_region_necropolis.on_58325f1f | PASS | 60 | 1.9 | 2 |
+| test_region_sites.on_58325f1f | PASS | 165 | 2.8 | 3 |
 
 data_tools:
 ```
