@@ -551,7 +551,7 @@ func has_edge(slot: int) -> bool:
 	if it == null:
 		return false
 	for pre: Variant in rules().get("edges", []):
-		if it.base_id.begins_with(String(pre)):
+		if it.base_id.begins_with("wpn." + String(pre)):
 			return true
 	return false
 
