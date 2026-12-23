@@ -24,5 +24,5 @@ test_hoard_wakes+asleep:
 [PASS] HW4 loaded as he rose: barrow_skeleton_1 up after 0.10 s, 0 new sounds 
 [PASS] HW5 struck in the pause he is up at once
 [PASS] HW6 reward:0 in slot 1 (L0R03): opened true, woke ["site_0/L0R03/bone_cult#0"]; opened again false, 0 more
-MMARY: 6 passed, 0 failed
+SUMMARY: 6 passed, 0 failed
 ```
