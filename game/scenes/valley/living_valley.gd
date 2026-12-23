@@ -1735,6 +1735,7 @@ func _spawn_local_player() -> void:
 	player_ctrl.host_owns_weapon_swap = true
 	player_ctrl.cam_pitch = PlayerController.TP_INITIAL_PITCH
 	player_ctrl.set_view(_starting_view())
+	player_ctrl.view_chosen = _keep_view
 	_bind_lock_on_and_aim_hud()
 	if player_ctrl.cam != null and player_ctrl.cam.is_inside_tree():
 		player_ctrl.cam.make_current()
@@ -1875,6 +1876,14 @@ func _wake_clear_of_foes() -> void:
 	_revive_grace_t = DEFEAT_WAKE_GRACE_S
 	last_defeat["woke"] = woke
 	last_defeat["woke_at"] = player_actor.global_position
+
+
+## The view he chose by the key is his Camera View setting from then on: quit and Continue, and a quick load, open in it (QA, V189).
+func _keep_view(view: StringName) -> void:
+	if prefs_store == null:
+		return
+	prefs_store.set_pref(local_slot, "camera.perspective", "first_person" if view == &"fp" else "third_person")
+	prefs_store.save_slot(local_slot)
 
 
 ## The player's `camera.perspective` pref: third person by default, first person when he chose it.

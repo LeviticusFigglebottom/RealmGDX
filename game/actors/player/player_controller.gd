@@ -473,6 +473,12 @@ func first_person_picture() -> bool:
 
 func toggle_view() -> void:
 	set_view(&"tp" if view == &"fp" else &"fp")
+	if view_chosen.is_valid():
+		view_chosen.call(view)
+
+
+## Told the view the player has just chosen by his key (&"fp" | &"tp"): the scene keeps it for the next load.
+var view_chosen := Callable()
 
 
 func _ensure_probe() -> void:
