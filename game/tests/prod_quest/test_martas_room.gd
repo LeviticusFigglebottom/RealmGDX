@@ -5,6 +5,8 @@ extends SceneTree
 ##   MR2  "I'll take it": out through the night: seven in the morning, the price paid once, the card at the market
 ##   MR3  with too light a purse she says so and offers no bed
 ##   MR4  in the village her talk has the same word, and the same night
+##   MR6  by day she lets no room, inside or in the village, and says from when (the door card's own rule); planted: at dusk
+##        the same question sells one
 ##   MR5  planted: another guest's talk has no such row, and an evening begun without the valley's door has none either
 ##   godot --headless --path game --script res://tests/prod_quest/test_martas_room.gd
 
@@ -57,6 +59,10 @@ func _run() -> void:
 		ori.choose("begin")
 	v.world.teleport_player(v.player_actor, (FlagonDoor.of(v).entry()["outside"] as Vector3) + Vector3(0.0, 0.1, 0.0))
 	await _frames(20)
+	_ok("MR6", FlagonRoom.refusal(v.session, 0, ValleyOrientation.visible_minute(v)) == "not_yet" and FlagonRoom.refusal(v.session, 0, 19 * 60) == "",
+		"at three in the afternoon she lets no room, at seven in the evening she does", ValleyOrientation.visible_minute(v) % 1440)
+	ValleyOrientation.pass_minutes(v, posmod(19 * 60 - ValleyOrientation.visible_minute(v), 1440))
+	await _frames(10)
 	var coin0 := v.session.surfaces.coin_of(0)
 	var rate := v.session.surfaces.room_rate(&"sunken_flagon")
 	var e := FlagonDoor.of(v).entry()
@@ -104,6 +110,11 @@ func _run() -> void:
 	var c1 := v.session.surfaces.coin_of(0)
 	var had := int(v.session.surfaces.player_state(0).get("rest_count", 0))
 	var ids4 := _ids(talk.last_response) if not r1.is_empty() else []
+	talk.panel.choice_selected.emit(npc, FlagonRoom.ASK)
+	await _frames(3)
+	_ok("MR6", not _ids(talk.last_response).has(FlagonRoom.TAKE) and _text(talk.panel).contains("from dusk"), "in the village by day she says from when", _text(talk.panel).left(200))
+	ValleyOrientation.pass_minutes(v, posmod(19 * 60 - ValleyOrientation.visible_minute(v), 1440))
+	await _frames(3)
 	talk.panel.choice_selected.emit(npc, FlagonRoom.ASK)
 	await _frames(3)
 	var ids4b := _ids(talk.last_response)

@@ -296,7 +296,7 @@ static func refusal_line(why: String) -> String:
 
 ## cloud SK: the bound session's skill book (null in a rig with no session: every perk then reads as none).
 func sk_book() -> SkillBook:
-	var s: Object = _session_w.get_ref() if _session_w != null else null
+	var s: Object = _session_w.get_ref() if is_instance_valid(_session_w) else null
 	return LoreSk.book(s)
 
 
@@ -328,14 +328,14 @@ static func sk_debt_floor(b: SkillBook, player_slot: int, substance: String) -> 
 ## cloud SK: Will's comeback for a slot: {rate_mult (mysteries.will_regen_mult), wait_s (3 s x
 ## mysteries.regen_wait_mult)}.
 static func sk_regen(b: SkillBook, player_slot: int) -> Dictionary:
-	if b == null or player_slot < 0:
+	if not is_instance_valid(b) or player_slot < 0:
 		return {"rate_mult": 1.0, "wait_s": 3.0}
 	return {"rate_mult": b.fx(player_slot, "mysteries.will_regen_mult"), "wait_s": 3.0 * b.fx(player_slot, "mysteries.regen_wait_mult")}
 
 
 ## cloud SK: the size of a slot's Will pool: MagicSystem's 74 x mysteries.will_pool_mult.
 static func sk_pool_max(b: SkillBook, player_slot: int) -> float:
-	return 74.0 * (b.fx(player_slot, "mysteries.will_pool_mult") if b != null and player_slot >= 0 else 1.0)
+	return 74.0 * (b.fx(player_slot, "mysteries.will_pool_mult") if is_instance_valid(b) and player_slot >= 0 else 1.0)
 
 
 # ------------------------------------------------------------------ sites

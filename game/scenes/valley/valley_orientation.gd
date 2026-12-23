@@ -117,11 +117,13 @@ static func after_rest(valley: Node, rest_count_before: int) -> Dictionary:
 ## day start; the Chronicle steps in whole hours and may already stand in the next day while the sky reads 23:54, so a
 ## sleep just before midnight woke a day late (+1866 min).
 static func sleep_until_morning(valley: Node) -> Dictionary:
-	var now := visible_minute(valley)
-	var to_wake := posmod(WAKE_HOUR * 60 - posmod(now, 1440), 1440)
-	if to_wake == 0 or to_wake > 14 * 60:
-		to_wake = 8 * 60
-	return pass_minutes(valley, to_wake)
+	return pass_minutes(valley, sleep_minutes(posmod(visible_minute(valley), 1440)))
+
+
+## How long a sleep begun at `minute` of the day lasts: to the next WAKE_HOUR when that is at most 14 hours off, else 8.
+static func sleep_minutes(minute: int) -> int:
+	var to_wake := posmod(WAKE_HOUR * 60 - minute, 1440)
+	return 8 * 60 if to_wake == 0 or to_wake > 14 * 60 else to_wake
 
 
 ## Lane N (QA audit 1 item 8): a bed is for the night. One is taken from SLEEP_FROM_HOUR until an hour before first
@@ -132,8 +134,11 @@ const SLEEP_UNTIL_HOUR := 6
 
 
 static func may_sleep(valley: Node) -> bool:
-	var m := posmod(visible_minute(valley), 1440)
-	return m >= SLEEP_FROM_HOUR * 60 or m < SLEEP_UNTIL_HOUR * 60
+	return may_sleep_at(posmod(visible_minute(valley), 1440))
+
+
+static func may_sleep_at(minute: int) -> bool:
+	return minute >= SLEEP_FROM_HOUR * 60 or minute < SLEEP_UNTIL_HOUR * 60
 
 
 ## The absolute game minute the player sees: the Chronicle's tick (it moves in whole steps) set to the sky's minute of

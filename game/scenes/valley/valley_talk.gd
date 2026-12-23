@@ -368,7 +368,9 @@ func _room_choice(choice: String) -> Dictionary:
 			host.call(&"action_rest_tavern")).call_deferred()
 		return resp
 	var sf: ValleySurfaces = s.get(&"surfaces")
-	var out := FlagonRoom.answer(resp, choice, svc.call(&"_menu", pid, talking, c, sess), sf.room_rate(FlagonRoom.INN_ID), sf.coin_of(player_slot), ValleyOrientation.wake_text(host))
+	var now := ValleyOrientation.visible_minute(host)
+	var out := FlagonRoom.answer(resp, choice, svc.call(&"_menu", pid, talking, c, sess), sf.room_rate(FlagonRoom.INN_ID), sf.coin_of(player_slot),
+		FlagonRoom.wake_at(now), FlagonRoom.refusal(s, player_slot, now))
 	out["outcome"] = "room"
 	return out
 

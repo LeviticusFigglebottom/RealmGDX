@@ -52,6 +52,8 @@
     "not_now": "Not tonight",
     "not_now_answer": "Suit yourself. It'll keep.",
     "too_poor": "Under the eaves, {rate} copper. You've {have}, love. Come back when your purse is heavier.",
+    "not_yet": "By daylight? I let my rooms from dusk, love. Sit by the fire till then, or come back when the lamps are lit.",
+    "wanted": "The watch is asking after you. No room here until that's settled.",
     "nothing": "none"
   },
   "skip_outcome": "Set aside: you already knew this road.",

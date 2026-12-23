@@ -3262,11 +3262,13 @@ func _room_choice(choice: String) -> void:
 		action_leave_interior(true)
 		return
 	var v: Variant = launcher.get(&"_parked_valley")
-	var sf: ValleySurfaces = (v as LivingValley).session.surfaces if v is LivingValley and is_instance_valid(v) else null
+	var vs: ValleySession = (v as LivingValley).session if v is LivingValley and is_instance_valid(v) else null
+	var sf: ValleySurfaces = vs.surfaces if vs != null else null
 	var jp := InnJourneyPurse.find(self)
 	var minute := int((launcher.get(&"active_interior") as Dictionary).get("minute", 1080)) + interior_elapsed_minutes()
 	panel.show_response(FlagonRoom.answer(_marta_resp, choice, _marta_resp.get("menu", []), sf.room_rate(FlagonRoom.INN_ID) if sf != null else ValleySurfaces.INN_ROOM_RATE,
-		int(jp.readings()["authority"]) if jp != null and jp.is_active() else (sf.coin_of(local_slot) if sf != null else 0), FlagonRoom.wake_at(minute)))
+		int(jp.readings()["authority"]) if jp != null and jp.is_active() else (sf.coin_of(local_slot) if sf != null else 0), FlagonRoom.wake_at(minute),
+		FlagonRoom.refusal(vs, local_slot, minute)))
 
 
 ## `to_room`: he has taken Marta's room: the way out leads through the night (RealmLauncher.leave_interior).
