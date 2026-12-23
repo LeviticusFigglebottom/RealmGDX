@@ -1,4 +1,4 @@
-# Result 1223_113753_worldgen (part, 5 to come, 12:50 UTC, by GT3)
+# Result 1223_113753_worldgen (part, 4 to come, 12:57 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ 5f10b7bcc; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 Run on the branch's newer 5f10b7bc (1223_115723) instead of 77091d61, of which nothing had begun; test_home_land_climate stands in RES_1223_115723_worldgen.md.
@@ -8,7 +8,7 @@ Run on the branch's newer 5f10b7bc (1223_115723) instead of 77091d61, of which n
 
 **test_home_land: six rows red, and not by this branch.** An old journey does not keep the ground and the 35 houses it was played on. They are the same six rows, 1678 of 1792 places among them, that stand in RES_1223_113127_lead-batch3a.md; they came with 9037f89c (natural slopes), which this branch contains. New journeys and the barrow's rows are green. No second run of 20 minutes for it.
 
-**test_region_far 27 of 28:** on page (-1, 1) one far cell lies level with the field cell it should lie under (-0.00 m, at (-420, 572); 1.42 m under on average). It is green on 31a91c20. A run on 83245ec2, which contains this branch, follows.
+**test_region_far 27 of 28:** on page (-1, 1) one far cell lies level with the field cell it should lie under (-0.00 m, at (-420, 572); 1.42 m under on average). It is green on 31a91c20. A run on 1f092a55, which contains this branch, follows (RES_1223_125532_worldgen.md).
 
 4 pass, 6 not; SCRIPT ERROR 0; leaks at exit: test_home_land, test_two_journeys
 
