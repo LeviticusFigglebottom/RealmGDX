@@ -4,7 +4,8 @@
 
 **test_valley_mounts on the base: 111 of 112. The one red is PERF, a timing row that flips with load here: ridden 168.8 us (under 100 wanted), idle 10.7 us (under 10), three other jobs beside. No verdict on it.** The STABLE row (rail within 8 m of the road), red on prod-slopes-keep 5f029402 and on pc-one-batch2 9f1d60db (GT7, 1223_132446), is green on this base.
 
-**test_n_water_e2e: the four SADDLE rows that are red on prod-slopes-keep 5f029402 (GT7, 1223_132446: no lance strikes at the end of a gallop's run-up) are green on this base 5bd352fb:** the lance hits at 9.6 m/s, 0.04 m from his body, and costs her 31 stamina.
+**test_n_water_e2e is wholly green on this base; the six SADDLE rows that are red on prod-slopes-keep 5f029402 (GT7, 1223_132446: no lance strikes at the end of a gallop's run-up) are green on this base 5bd352fb:** the lance hits at 9.6 m/s, 0.04 m from his body, and costs her 31 stamina.
+They are red on pc-one-batch2 9f1d60db as well, so the lance (and the STABLE row) was lost between 5bd352fb (batch 1) and batch 2, not in the slopes branch.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
