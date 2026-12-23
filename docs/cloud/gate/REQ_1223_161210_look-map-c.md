@@ -1,0 +1,5 @@
+# Request 1223_161210_look-map-c
+- lane: look-map-c
+- branch: claude/prod-ui-compass-one
+- commit: 518b758f9fe657a9128ab32ef9fcf7c9c540668b
+- suites: test_map_truth test_l10n_string_table test_overhaul_p1_ui_detox test_player_screens test_ten_screens_host test_compass_goal test_ws7_economy test_playable_wave4_wiring test_mouse_capture_modals test_controls_remap_journey test_pad_first_hour test_z_first_hour test_z_one_on_the_way test_region_places test_living_valley_integrated
