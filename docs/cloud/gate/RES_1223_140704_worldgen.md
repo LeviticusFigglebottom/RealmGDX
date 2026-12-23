@@ -1,4 +1,4 @@
-# Result 1223_140704_worldgen (part, 2 to come, 14:30 UTC, by GT3)
+# Result 1223_140704_worldgen (part, 2 to come, 14:31 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ 6c4a625e7; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **theme_lint: 8 findings groups in 6 files, the same files as on 83245ec2, none new by this commit:** `nature/plant_meshes.gd` (9 "dwarf", 2 "iron", 5 colours), `nature/cave_plants.gd` 16 to 27 (9 colours), `foliage/voxel_flora_bank.gd:47` ("witch"), `grammar/valley_site_plan.gd` (one "barrow" over its baseline), `region_biome_look.gd` 186 and 249, `region_pager.gd` 3091 and 3120. land_lint is green.
@@ -29,8 +29,10 @@ seed424242_tiny_cold 443ed622e825753ebc30599a8ae994c667de4a56815b19a7459c51871b6
 | cc6e5360 | e498e3d9fef9d67e/11267 |
 | 759862c3 | 43b1a745af026ff2/11263 |
 | 6c4a625e | 43b1a745af026ff2/11263 |
+| aecbc483 (nature-bark as it was merged) | **7f492a19a507ede5/11085, the pin** |
+| d3e67d8d (merge of nature-bark into the far ground) | 43b1a745af026ff2/11263 |
 
-**None of the four moved it: it had moved before ca6844cd^ already, and on the line of cc6e5360 too, otherwise.** The pin 7f492a19 was measured on claude/prod-nature-bark; 7eb64182 has that branch merged with the far ground (d3e67d8d). Two more runs follow, at aecbc483 (nature-bark as it was merged) and at the merge d3e67d8d.
+**None of the four you named moved it. The merge d3e67d8d did ("Merge claude/prod-nature-bark (aecbc4839)", 06:06 ET): nature-bark alone gives its pin to the digit, joined with the far ground it is 178 plants more, and it has not moved since.** So no single change is at fault: nature-bark measured its pins before the far ground was under it. If Belorgard's plants look right, the pins want renewing on the joined tree. cc6e5360 stands on another line (with the natural slopes 9037f89c, without nature-bark) and has its own value.
 
 14 pass, 8 not; SCRIPT ERROR 0; leaks at exit: test_home_land_climate, test_home_land_climate_plant_thin
 
