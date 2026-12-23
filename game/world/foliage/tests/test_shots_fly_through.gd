@@ -34,7 +34,7 @@ static func _kinds(size: Vector3, bank: RefCounted, names: Array) -> Array[Strin
 ## after them; of any other tree its crown (`old`: which boxes, first and last).
 static func _open(key: String, old: Dictionary) -> bool:
 	var v := key.get_slice("|", 0)
-	return v in ["hazel", "hawthorn", "holly", "briar", "oak_young", "thicket"] or (old.has(v) and int(key.get_slice("|", 1)) >= (old[v] as Vector2i).x and int(key.get_slice("|", 1)) < (old[v] as Vector2i).y)
+	return v in ["hazel", "hawthorn", "holly", "briar", "oak_young", "thicket", "juniper_low", "gorse", "maquis", "bay_shrub", "creosote_bush", "thornbush", "witch_bramble"] or (old.has(v) and int(key.get_slice("|", 1)) >= (old[v] as Vector2i).x and int(key.get_slice("|", 1)) < (old[v] as Vector2i).y)
 
 
 ## Boxes on the wrong sort of body: [open ones that stop a shot, others that let it through, boxes with no kind, all told].
@@ -201,6 +201,18 @@ func _run() -> void:
 	var none := _wrong(country, by_name, func(_b: StaticBody3D) -> bool: return false, old)
 	var all := _wrong(country, by_name, func(_b: StaticBody3D) -> bool: return true, old)
 	_ok(none[0] > 0 and all[1] > 0, "the check sees shrubs without the mark (%d) and trunks with it (%d)" % [none[0], all[1]])
+
+	# Every bush of the lands is on the list: low juniper was not, and stopped arrows across the slopes when it came to grow there.
+	var lands: Dictionary = ThemeData.load_json("lands/biome_flora.json")
+	var missed: Array[String] = []
+	var bushes_n := 0
+	for kind: String in (lands["variants"] as Dictionary):
+		var spec: Dictionary = lands["variants"][kind]
+		if bool(spec.get("solid", false)) and not bool(spec.get("tree", false)) and String(spec["form"]) in ["mound", "tangle", "thicket"]:
+			bushes_n += 1
+			if not kind in Bank.SHOTS_FLY_THROUGH:
+				missed.append(kind)
+	_ok(bushes_n >= 10 and missed.is_empty(), "each of the lands' %d bushes lets a shot through: %s" % [bushes_n, missed])
 
 	# For walkers, riders and the lens a shrub is as solid as it was.
 	await physics_frame

@@ -10,7 +10,7 @@ extends SceneTree
 ## Run: godot --headless --path game --script res://combat/tests/test_shots_and_shrubs.gd
 
 const Bank := preload("res://world/foliage/voxel_flora_bank.gd")
-const SHRUBS: Array[String] = ["hazel", "hawthorn", "holly", "briar", "oak_young", "thicket"]
+const SHRUBS: Array[String] = ["hazel", "hawthorn", "holly", "briar", "oak_young", "thicket", "juniper_low", "gorse", "maquis", "bay_shrub", "creosote_bush", "thornbush", "witch_bramble"]
 const WOOD_WITHIN: Array[String] = ["deadfall", "apple_wild"]      # their wide boxes are marked, narrow ones round the wood are not
 const TRUNKS: Array[String] = ["oak_old", "pine_a", "birch_a"]
 const UP_M := 400.0             # over the valley, where nothing else stands

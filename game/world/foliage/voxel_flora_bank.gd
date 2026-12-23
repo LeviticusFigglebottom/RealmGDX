@@ -44,7 +44,7 @@ const SOLID: Array[String] = ["oak_a", "oak_b", "birch_a", "pine_a", "pine_b", "
 ## Shrubs a bolt, an arrow or a thrown weapon flies through: their boxes are far wider than their leaves. They still
 ## stop bodies and the lens. Such boxes hang on bodies of their own, which bear the meta SHOTS_PASS; whoever casts for
 ## a shot goes on past such a body.
-const SHOTS_FLY_THROUGH: Array[String] = ["hazel", "hawthorn", "holly", "briar", "oak_young", "thicket"]
+const SHOTS_FLY_THROUGH: Array[String] = ["hazel", "hawthorn", "holly", "briar", "oak_young", "thicket", "juniper_low", "gorse", "maquis", "bay_shrub", "creosote_bush", "thornbush", "witch_bramble"]
 ## Of these only the wood stops a shot: their old boxes stay for bodies and the lens, and narrow ones inside them take the shot.
 const SHOTS_MEET_WOOD: Array[String] = ["deadfall", "apple_wild"]
 const SHOTS_PASS := &"shots_pass"
