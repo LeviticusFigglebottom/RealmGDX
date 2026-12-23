@@ -47,9 +47,9 @@ enum { K_WIND_X, K_WIND_Z, K_ROAD0, K_ROAD1, K_RIV0, K_RIV1, K_POOL_DEPTH, K_POO
 	K_MIRE_CELL, K_MIRE_DEPTH, K_MIRE_ISLE, K_MIRE_MAX, K_CANYON_WALL, K_MESA_LEDGE, K_RISE0, K_RISE1, K_RISE_KEEP, K_N };
 
 // GreatWater's enums (great_water.gd).
-enum { G_LEVEL, G_MX, G_MZ, G_UX, G_UZ, G_V0, G_STEP, G_COUNT, G_HOT, G_SEED, G_N };
-enum { T_LAND, T_TRUE, T_BEACH, T_CLIFF, T_MARSH, T_FJORD, T_HIGH, T_N };
-constexpr double GW_NEAR_M = 420.0, GW_FAR_M = 1.0e6;
+enum { G_LEVEL, G_X0, G_Z0, G_CELL, G_NX, G_NZ, G_HOT, G_SEED, G_N };
+enum { T_EDGE, T_BEACH, T_CLIFF, T_MARSH, T_FJORD, T_HIGH, T_N };
+constexpr double GW_HOLD_M = 456.0, GW_NEAR_M = 420.0, GW_FAR_M = 1.0e6;
 inline double mind(double a, double b) { return a < b ? a : b; }
 
 } // namespace
@@ -77,25 +77,34 @@ void RegionDesignKernel::setup(const Dictionary &p) {
 	floor_ = p["floor"];
 	gw = p.get("gw", PackedFloat32Array());
 	gwt = p.get("gwt", PackedFloat32Array());
-	if (gw.size() < G_N || gwt.size() < 2 * T_N) gw = PackedFloat32Array();
+	if (gw.size() < G_N || gwt.size() < 4 * T_N) gw = PackedFloat32Array();
 }
 
 // GreatWater.edge: metres to the shoreline, negative on the water.
-double RegionDesignKernel::gw_edge(double x, double z, double form[7]) const {
+double RegionDesignKernel::gw_edge(double x, double z, double form[6]) const {
 	const float *g = gw.ptr(), *tab = gwt.ptr();
-	double rx_ = x - (double)g[G_MX], rz_ = z - (double)g[G_MZ];
-	double t = rx_ * (double)g[G_UX] + rz_ * (double)g[G_UZ];
-	double v = rx_ * (double)g[G_UZ] - rz_ * (double)g[G_UX];
-	double p = clampd((v - (double)g[G_V0]) / (double)g[G_STEP], 0.0, (double)g[G_COUNT] - 1.001);
-	int i = (int)std::floor(p);
-	double f = p - (double)i;
-	int a = i * T_N, b = a + T_N;
-	for (int q = 0; q < T_N; q++) form[q] = (double)tab[a + q] + ((double)tab[b + q] - (double)tab[a + q]) * f;
-	return (form[T_LAND] - t) * form[T_TRUE];
+	double px = (x - (double)g[G_X0]) / (double)g[G_CELL], pz = (z - (double)g[G_Z0]) / (double)g[G_CELL];
+	double qx = clampd(px, 0.0, (double)g[G_NX] - 1.001), qz = clampd(pz, 0.0, (double)g[G_NZ] - 1.001);
+	int i = (int)std::floor(qx), j = (int)std::floor(qz);
+	double fx = qx - (double)i, fz = qz - (double)j;
+	int nx = (int)g[G_NX];
+	int a = (j * nx + i) * T_N, b = a + nx * T_N;
+	for (int q = 0; q < T_N; q++) {
+		double lo = (double)tab[a + q] + ((double)tab[a + T_N + q] - (double)tab[a + q]) * fx;
+		double hi = (double)tab[b + q] + ((double)tab[b + T_N + q] - (double)tab[b + q]) * fx;
+		form[q] = lo + (hi - lo) * fz;
+	}
+	double e = form[T_EDGE];
+	double past = maxd(std::fabs(px - qx), std::fabs(pz - qz)) * (double)g[G_CELL];
+	if (past > 1.0) {
+		if (e >= GW_HOLD_M - 60.0) e += past;
+		else if (e <= -(GW_HOLD_M - 60.0)) e -= past;
+	}
+	return e;
 }
 
 // GreatWater.shape: the ground near the water, form by form.
-double RegionDesignKernel::gw_shape(const double form[7], double h, double e, double n1, double n2, double riv) const {
+double RegionDesignKernel::gw_shape(const double form[6], double h, double e, double n1, double n2, double riv) const {
 	const double lv = (double)gw.ptr()[G_LEVEL];
 	if (e >= GW_NEAR_M) return h;
 	if (e <= 0.0) {
@@ -106,6 +115,7 @@ double RegionDesignKernel::gw_shape(const double form[7], double h, double e, do
 		double d_marsh = mind(0.25 + s * 0.022 + maxd(s - 28.0, 0.0) * 0.10, 6.0);
 		double d_fjord = mind(2.0 + s * 0.9, 14.0);
 		double d = d_beach * form[T_BEACH] + d_cliff * form[T_CLIFF] + d_marsh * form[T_MARSH] + d_fjord * form[T_FJORD] - (n2 - 0.5) * 0.4;
+		d += (9.0 + 3.0 * (n1 - 0.5) - d) * ss(90.0, 230.0, s);
 		double bed = lv - maxd(d, 0.12);
 		return riv > 0.0 || h > bed ? bed : h;
 	}
@@ -147,7 +157,7 @@ double RegionDesignKernel::gw_shape(const double form[7], double h, double e, do
 
 double RegionDesignKernel::great_edge(double x, double z) const {
 	if (gw.size() == 0) return GW_FAR_M;
-	double form[7];
+	double form[6];
 	return gw_edge(x, z, form);
 }
 
@@ -653,7 +663,7 @@ double RegionDesignKernel::height(double x, double z, Out &o) const {
 	o.pad = pad;
 	h += det * (1.0 - pad);
 	double rs_ = rise(x, z);
-	double ge = GW_FAR_M, gf[7];
+	double ge = GW_FAR_M, gf[6];
 	if (gw.size() > 0) {
 		ge = gw_edge(x, z, gf);
 		if (ge < 460.0) rs_ *= ss(40.0 - 30.0 * gf[T_FJORD], 460.0, ge);

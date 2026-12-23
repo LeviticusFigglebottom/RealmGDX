@@ -182,8 +182,10 @@ func _check_fields(minimal: bool, rules: Dictionary) -> void:
 			_err("biomes: %d samples do not add up to %d" % [bad, P.WEIGHT_SUM])
 		if not minimal:
 			var want := int(_plan["inputs"].get("knobs", {}).get("biome_target_count", 0))
-			if want == 0 and k < 6:
-				_err("biomes: %d biomes, an automatic count wants at least 6" % k)
+			var fit := int(_plan["stats"].get("lands_fit", 7))
+			var most := mini(6, fit - 1 if fit == 6 else fit)        # a frozen or dry world honestly has ground for few; one with room for just six may do without one (_choose_lands)
+			if want == 0 and k < most:
+				_err("biomes: %d biomes, an automatic count wants at least %d" % [k, most])
 			var min_share := float(rules.get("biomes", {}).get("min_share_valid", 0.02))
 			if k >= 6:
 				for b in k:

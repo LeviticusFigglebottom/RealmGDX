@@ -65,8 +65,8 @@ public:
 	double basins(double x, double z, double h, Out &o) const;
 	void pool_centre(double cx, double cz, double out[5]) const;
 	double level_f(double s) const;
-	double gw_edge(double x, double z, double form[7]) const;
-	double gw_shape(const double form[7], double h, double e, double n1, double n2, double riv) const;
+	double gw_edge(double x, double z, double form[6]) const;
+	double gw_shape(const double form[6], double h, double e, double n1, double n2, double riv) const;
 	double height(double x, double z, Out &o) const;
 	double node(double x, double z, Out &o) const;
 

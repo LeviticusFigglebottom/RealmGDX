@@ -146,6 +146,7 @@ func _run() -> void:
 	quit(0 if fails == 0 else 1)
 
 
+const RegionPlanInputs := preload("res://world/region/region_plan_inputs.gd")
 const RegionPlanValidatorT := preload("res://world/region/region_plan_validator.gd")
 
 

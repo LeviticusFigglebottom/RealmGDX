@@ -1,18 +1,21 @@
 class_name GreatWater
 extends RefCounted
-## The great water some countries have to the south: a sea, or a lake too wide to see over, that the river runs into. Its shore is
-## a line across the country, told by a table of stations along it (how far the land reaches there, what kind of shore it is); every
-## height near it is a pure function of the place and that table. The planner lays it (`lay`), the design shapes the ground with it
-## (`edge`, `shape`), the kernel's twin reads the same numbers (RegionDesignKernel.gw_*). docs/slice/region/PLAN_FORMAT.md, "great_water".
+## The great water some countries have to the south: a sea, or a lake too wide to see over, that the river runs into. The planner
+## lays its shore (`lay`): a line across the country with bays and headlands, the kinds of shore along it, a fjord's arms, islands.
+## `field` makes of that a grid of true distances to the shoreline, with the kinds and heights of the nearest shore; every height
+## near the water is a pure function of the place and that grid (`edge`, `shape`), and the kernel's twin reads the same grid
+## (RegionDesignKernel.gw_*). docs/slice/region/PLAN_FORMAT.md, "great_water".
 ##
 ## Kinds of shore: BEACH (flat sand, a ridge of dunes, bars), CLIFF (rock that stands in the water, a ledge at its foot), MARSH
 ## (reeds and creeks; in the hot lands mangrove in shallow water), FJORD (steep land and long narrow arms, in the cold only).
 
 enum { BEACH, CLIFF, MARSH, FJORD, FORMS }
 const FORM_NAMES: Array[String] = ["beach", "cliff", "marsh", "fjord"]
-enum { G_LEVEL, G_MX, G_MZ, G_UX, G_UZ, G_V0, G_STEP, G_COUNT, G_HOT, G_SEED, G_N }
-enum { T_LAND, T_TRUE, T_BEACH, T_CLIFF, T_MARSH, T_FJORD, T_HIGH, T_N }
-const STEP_M := 8.0
+enum { G_LEVEL, G_X0, G_Z0, G_CELL, G_NX, G_NZ, G_HOT, G_SEED, G_N }
+enum { T_EDGE, T_BEACH, T_CLIFF, T_MARSH, T_FJORD, T_HIGH, T_N }
+const STEP_M := 8.0                    # from one station of the shore line to the next
+const CELL_M := 12.0                   # and between the nodes of the grid
+const HOLD_M := 456.0                  # the grid tells distances up to here, and goes so far past the line
 const NEAR_M := 420.0                  # further inland than this no height is changed
 const FAR_M := 1.0e6                   # the edge where a country has no great water
 const REACH_M := 2600.0                # the table goes on so far past the country's bounds
@@ -41,7 +44,7 @@ static func _along(seed_v: int, key: int, v: float, wl: float) -> float:
 ## surface where it leaves the basin, `fall` how far it comes down from there. `high`: how high the land stands behind a place
 ## (Callable(x, z) -> metres over the river). Returns the plan's record.
 static func lay(seed_v: int, half: float, basin_half: float, climate_c: float, mouth: Vector2, level: float, high: Callable) -> Dictionary:
-	var q := (_f01(seed_v, 1, 0) * 2.0 - 1.0) * 0.42           # the shore lies aslant by so much
+	var q := (_f01(seed_v, 1, 0) * 2.0 - 1.0) * 0.26           # the shore lies aslant by so much
 	var l := sqrt(1.0 + q * q)
 	var ux := q / l
 	var uz := 1.0 / l
@@ -53,7 +56,7 @@ static func lay(seed_v: int, half: float, basin_half: float, climate_c: float, m
 	var cold := climate_c < 2.0
 	var hot := climate_c >= 23.0
 
-	# The kinds, stretch by stretch: 110 to 300 m each, never the same twice running. High land makes cliffs, low land beach and marsh.
+	# The kinds, stretch by stretch: 150 to 420 m each, never the same twice running. High land makes cliffs, low land beach and marsh.
 	var kinds := PackedInt32Array()
 	kinds.resize(count)
 	var highs := PackedFloat32Array()
@@ -63,7 +66,7 @@ static func lay(seed_v: int, half: float, basin_half: float, climate_c: float, m
 	var turn := 0
 	var k := 0
 	while k < count:
-		var length := 110.0 + 190.0 * _f01(seed_v, 2, turn)
+		var length := 150.0 + 270.0 * _f01(seed_v, 2, turn)
 		var mid := at + length * 0.5
 		var hx := mx + uz * mid - ux * 90.0
 		var hz := mz - ux * mid - uz * 90.0
@@ -95,31 +98,16 @@ static func lay(seed_v: int, half: float, basin_half: float, climate_c: float, m
 		last = kind
 		turn += 1
 
-	# How far the land reaches: long bays and small ones; a fjord's arms run in; the line stays off the basin.
+	# How far the land reaches: long bays and headlands, small ones in them; the line stays off the basin.
 	var land := PackedFloat32Array()
 	land.resize(count)
 	for i in count:
 		var v := v0 + float(i) * STEP_M
-		var d := 95.0 * _along(seed_v, 5, v, 560.0) + 34.0 * _along(seed_v, 6, v, 190.0) + 9.0 * _along(seed_v, 7, v, 62.0) + 2.5 * _along(seed_v, 8, v, 23.0)
+		var d := 150.0 * _along(seed_v, 5, v, 640.0) + 58.0 * _along(seed_v, 6, v, 230.0) + 17.0 * _along(seed_v, 7, v, 84.0) + 4.0 * _along(seed_v, 8, v, 27.0)
 		d *= _ss(20.0, 260.0, absf(v))                           # the river's mouth is where it was put
 		if kinds[i] == CLIFF:
-			d += 6.0 * _along(seed_v, 9, v, 31.0)                   # headlands and coves
+			d += 9.0 * _along(seed_v, 9, v, 33.0)                   # points and coves
 		land[i] = d
-	if cold:
-		var a := v0 + 120.0
-		var arm := 0
-		while a < -v0 - 120.0:
-			var i := clampi(int((a - v0) / STEP_M), 0, count - 1)
-			if kinds[i] == FJORD:
-				var wide := 34.0 + 26.0 * _f01(seed_v, 10, arm)
-				var deep := 170.0 + 170.0 * _f01(seed_v, 11, arm)
-				for j in range(maxi(i - 20, 0), mini(i + 21, count)):
-					var off := absf(v0 + float(j) * STEP_M - a) / wide
-					land[j] -= deep * (1.0 - _ss(0.35, 1.0, off))
-				a += 260.0 + 160.0 * _f01(seed_v, 12, arm)
-			else:
-				a += 60.0
-			arm += 1
 	var keep := basin_half + 210.0
 	for i in count:
 		var v := v0 + float(i) * STEP_M
@@ -133,57 +121,306 @@ static func lay(seed_v: int, half: float, basin_half: float, climate_c: float, m
 		var src := land.duplicate()
 		for i in range(1, count - 1):
 			land[i] = 0.25 * src[i - 1] + 0.5 * src[i] + 0.25 * src[i + 1]
-
-	var tab := PackedFloat32Array()
-	tab.resize(count * T_N)
 	for i in count:
-		var b := i * T_N
-		var g := (land[mini(i + 1, count - 1)] - land[maxi(i - 1, 0)]) / (2.0 * STEP_M)
-		tab[b + T_LAND] = floorf(float(land[i]) * 256.0 + 0.5) / 256.0
-		tab[b + T_TRUE] = _q(1.0 / sqrt(1.0 + g * g))
-		for f in FORMS:                                          # one kind passes into the next over some fifty metres
-			var share := 0
-			for j in range(i - 3, i + 4):
-				share += 1 if kinds[clampi(j, 0, count - 1)] == f else 0
-			tab[b + T_BEACH + f] = float(share) / 7.0
-		var tall2 := 0.0
-		for j in range(i - 3, i + 4):
-			tall2 += highs[clampi(j, 0, count - 1)]
-		tab[b + T_HIGH] = _q(tall2 / 7.0)
-	var g0 := PackedFloat32Array()
-	g0.resize(G_N)
-	g0[G_LEVEL] = level
-	g0[G_MX] = mx
-	g0[G_MZ] = mz
-	g0[G_UX] = _q(ux)
-	g0[G_UZ] = _q(uz)
-	g0[G_V0] = v0
-	g0[G_STEP] = STEP_M
-	g0[G_COUNT] = float(count)
-	g0[G_HOT] = 1.0 if hot else 0.0
-	g0[G_SEED] = float(seed_v % 65521)
+		land[i] = floorf(float(land[i]) * 256.0 + 0.5) / 256.0
+
+	# A fjord's arms: long narrow water that winds inland and thins out, some with a second arm.
+	var arms: Array = []
+	if cold:
+		var a := v0 + 200.0
+		var arm := 0
+		while a < -v0 - 200.0 and arms.size() < 14:
+			var i := clampi(int((a - v0) / STEP_M), 0, count - 1)
+			arm += 1
+			if kinds[i] != FJORD or absf(a) < 170.0 or absf(mx + uz * a) > half + 60.0:
+				a += 40.0
+				continue
+			var from := Vector2(mx + uz * a + ux * land[i], mz - ux * a + uz * land[i])
+			var way := Vector2(-ux, -uz)
+			_arm(arms, seed_v, 20 + arm * 3, from + Vector2(ux, uz) * 40.0, way, 24.0 + 12.0 * _f01(seed_v, 10, arm), 300.0 + 300.0 * _f01(seed_v, 11, arm), keep, _f01(seed_v, 14, arm) < 0.5)
+			a += 250.0 + 200.0 * _f01(seed_v, 12, arm)
+	# Islands: a few before the shore, more in the cold.
+	var isles := PackedFloat32Array()
+	for q2 in (9 if cold else 6):
+		if _f01(seed_v, 15, q2) < 0.45:
+			continue
+		var v2 := (_f01(seed_v, 16, q2) * 2.0 - 1.0) * half * 0.9
+		var i2 := clampi(int((v2 - v0) / STEP_M), 0, count - 1)
+		var r := 15.0 + 34.0 * _f01(seed_v, 17, q2) * _f01(seed_v, 18, q2)
+		var out_m := land[i2] + r + 75.0 + 190.0 * _f01(seed_v, 19, q2)
+		if absf(v2) < 150.0:                                      # the river's way out stays open
+			continue
+		isles.append_array(PackedFloat32Array([_q(mx + uz * v2 + ux * out_m), _q(mz - ux * v2 + uz * out_m), r, 0.55 + 0.45 * _f01(seed_v, 13, 40 + q2), 5.0 + 0.24 * r]))
 	return {"level": level, "kind": "lake" if _f01(seed_v, 13, 0) < 0.4 else "sea", "side": "south", "salt": _f01(seed_v, 13, 0) >= 0.4,
-		"mouth": mouth, "num": g0, "tab": tab}
+		"mouth": mouth, "ux": _q(ux), "uz": _q(uz), "v0": v0, "half": half, "hot": hot, "seed": seed_v % 65521,
+		"land": land, "kinds": kinds, "highs": highs, "arms": arms, "isles": isles}
+
+
+## One arm from `at` along `way`: [x, z, half width, ...] every 12 m, thinner and thinner; it bends, and stays off the basin.
+static func _arm(arms: Array, seed_v: int, key: int, at: Vector2, way: Vector2, wide: float, long: float, keep: float, forks: bool) -> void:
+	var out := PackedFloat32Array()
+	var p := at
+	var d := way
+	var side := way.orthogonal()
+	var steps := int(long / 12.0)
+	for k in steps:
+		var t := float(k) / float(steps)
+		out.append_array(PackedFloat32Array([_q(p.x), _q(p.y), _q(lerpf(wide, 7.0, t))]))
+		var lean := 0.95 * _along(seed_v, key, float(k) * 12.0, 130.0) * minf(float(k) / 6.0, 1.0)
+		d = (way + side * lean).normalized()
+		p += d * 12.0
+		if maxf(absf(p.x), absf(p.y)) < keep + 30.0:
+			break
+		if forks and k == steps / 3:
+			_arm(arms, seed_v, key + 1, p, (way + side * (1.1 if _f01(seed_v, key, 5) < 0.5 else -1.1)).normalized(), wide * 0.6, long * 0.45, keep, false)
+	if out.size() >= 12:
+		arms.append(out)
+
+
+static var _last := []                # the last fields made: [record's hash, field]   # op_lint: static ok, behind _lock
+static var _lock := Mutex.new()
+
+
+## The grid for a plan's record: {num (G_*), tab (T_N numbers a node)}. Pure; the last few are kept, planner and design ask for the same.
+static func field(rec: Dictionary) -> Dictionary:
+	var key := hash([rec["mouth"], rec["level"], rec["land"], rec["kinds"], rec["highs"], rec["arms"], rec["isles"], rec["half"]])
+	_lock.lock()
+	for row: Array in _last:
+		if int(row[0]) == key:
+			var had: Dictionary = row[1]
+			_lock.unlock()
+			return had
+	_lock.unlock()
+	var made := _field(rec)
+	_lock.lock()
+	_last.push_front([key, made])
+	if _last.size() > 3:
+		_last.resize(3)
+	_lock.unlock()
+	return made
+
+
+static func _field(rec: Dictionary) -> Dictionary:
+	var land: PackedFloat32Array = rec["land"]
+	var kinds: PackedInt32Array = rec["kinds"]
+	var highs: PackedFloat32Array = rec["highs"]
+	var arms: Array = rec["arms"]
+	var isles: PackedFloat32Array = rec["isles"]
+	var mouth: Vector2 = rec["mouth"]
+	var ux := float(rec["ux"])
+	var uz := float(rec["uz"])
+	var v0 := float(rec["v0"])
+	var reach := float(rec["half"]) + 420.0
+	var count := land.size()
+	# the line's stations, and those the grid can see
+	var lx := PackedFloat32Array()
+	var lz := PackedFloat32Array()
+	lx.resize(count)
+	lz.resize(count)
+	var top := INF
+	var i_a := count
+	var i_b := 0
+	for i in count:
+		var v := v0 + float(i) * STEP_M
+		lx[i] = mouth.x + uz * v + ux * land[i]
+		lz[i] = mouth.y - ux * v + uz * land[i]
+		if absf(lx[i]) < reach + 60.0:
+			i_a = mini(i_a, i)
+			i_b = maxi(i_b, i)
+			top = minf(top, lz[i])
+	for a: PackedFloat32Array in arms:
+		for k in range(1, a.size(), 3):
+			top = minf(top, a[k] - 60.0)
+	i_b = mini(i_b, count - 2)
+	var x0 := -ceilf(reach / CELL_M) * CELL_M
+	var z0 := floorf((top - HOLD_M) / CELL_M) * CELL_M
+	z0 = maxf(z0, x0)
+	var nx := int(-x0 * 2.0 / CELL_M) + 1
+	var nz := int((-x0 - z0) / CELL_M) + 1
+	var near := PackedInt32Array()
+	near.resize(nx * nz)
+	near.fill(-1)
+	var d2 := PackedFloat32Array()
+	d2.resize(nx * nz)
+	d2.fill(1.0e12)
+	# the nodes beside the line know their piece of it; the others learn it from their neighbours, once down and once up
+	for i in range(i_a, i_b + 1):
+		var ax := lx[i]
+		var az := lz[i]
+		var bx := lx[i + 1]
+		var bz := lz[i + 1]
+		for j in range(maxi(int(floorf((minf(az, bz) - z0) / CELL_M)), 0), mini(int(floorf((maxf(az, bz) - z0) / CELL_M)) + 2, nz)):
+			for c in range(maxi(int(floorf((minf(ax, bx) - x0) / CELL_M)), 0), mini(int(floorf((maxf(ax, bx) - x0) / CELL_M)) + 2, nx)):
+				var o := j * nx + c
+				var dd := _seg2(x0 + float(c) * CELL_M, z0 + float(j) * CELL_M, ax, az, bx, bz)
+				if dd < d2[o]:
+					d2[o] = dd
+					near[o] = i
+	for pass_i in 2:
+		var down := pass_i == 0
+		var beside: Array[int] = [-1, -nx - 1, -nx, -nx + 1]
+		if not down:
+			beside = [1, nx + 1, nx, nx - 1]
+		for jj in nz:
+			var j := jj if down else nz - 1 - jj
+			var z := z0 + float(j) * CELL_M
+			for cc in nx:
+				var c := cc if down else nx - 1 - cc
+				var o := j * nx + c
+				var x := x0 + float(c) * CELL_M
+				var best := near[o]
+				var bd := d2[o]
+				for b: int in beside:
+					var o2 := o + b
+					if o2 < 0 or o2 >= nx * nz or absi(o2 % nx - c) > 1:
+						continue
+					var i := near[o2]
+					if i < 0 or i == best:
+						continue
+					var dd := _seg2(x, z, lx[i], lz[i], lx[i + 1], lz[i + 1])
+					if dd < bd:
+						bd = dd
+						best = i
+				near[o] = best
+				d2[o] = bd
+	var tab := PackedFloat32Array()
+	tab.resize(nx * nz * T_N)
+	for j in nz:
+		var z := z0 + float(j) * CELL_M
+		for c in nx:
+			var o := j * nx + c
+			var x := x0 + float(c) * CELL_M
+			var rx := x - mouth.x
+			var rz := z - mouth.y
+			var t := rx * ux + rz * uz
+			var p := clampf((rx * uz - rz * ux - v0) / STEP_M, 0.0, float(count) - 1.001)
+			var i := int(p)
+			var e := minf(sqrt(d2[o]), HOLD_M)
+			if t > land[i] + (land[i + 1] - land[i]) * (p - float(i)):
+				e = -e
+			var b := o * T_N
+			var st := maxi(near[o], 0)
+			tab[b + T_EDGE] = e
+			tab[b + T_BEACH + kinds[st]] = 1.0
+			tab[b + T_HIGH] = highs[st]
+	# the arms and the islands, each in its own neighbourhood
+	for a: PackedFloat32Array in arms:
+		for k in range(0, a.size() - 3, 3):
+			_stamp(tab, x0, z0, nx, nz, a, k)
+	for k in range(0, isles.size(), 5):
+		_isle(tab, x0, z0, nx, nz, isles, k)
+	# one kind passes into the next over some fifty metres
+	for _pass in 3:
+		for axis in 2:
+			var step := T_N if axis == 0 else nx * T_N
+			for q in range(T_BEACH, T_N):
+				for j in range(0 if axis == 0 else 1, nz if axis == 0 else nz - 1):
+					var prev := tab[(j * nx) * T_N + q] if axis == 0 else 0.0
+					for c in range(1 if axis == 0 else 0, nx - 1 if axis == 0 else nx):
+						var b := (j * nx + c) * T_N + q
+						if axis == 0:
+							var now := tab[b]
+							tab[b] = 0.25 * prev + 0.5 * now + 0.25 * tab[b + step]
+							prev = now
+						else:
+							tab[b] = (tab[b - step] + 2.0 * tab[b] + tab[b + step]) * 0.25
+	for o in nx * nz:                                          # shares of a whole again
+		var b := o * T_N
+		var sum := tab[b + T_BEACH] + tab[b + T_CLIFF] + tab[b + T_MARSH] + tab[b + T_FJORD]
+		for f in FORMS:
+			tab[b + T_BEACH + f] = tab[b + T_BEACH + f] / sum
+	var g := PackedFloat32Array()
+	g.resize(G_N)
+	g[G_LEVEL] = float(rec["level"])
+	g[G_X0] = x0
+	g[G_Z0] = z0
+	g[G_CELL] = CELL_M
+	g[G_NX] = float(nx)
+	g[G_NZ] = float(nz)
+	g[G_HOT] = 1.0 if bool(rec["hot"]) else 0.0
+	g[G_SEED] = float(rec["seed"])
+	return {"num": g, "tab": tab}
+
+
+static func _seg2(x: float, z: float, ax: float, az: float, bx: float, bz: float) -> float:
+	var ex := bx - ax
+	var ez := bz - az
+	var t := clampf(((x - ax) * ex + (z - az) * ez) / maxf(ex * ex + ez * ez, 0.0001), 0.0, 1.0)
+	var qx := x - ax - ex * t
+	var qz := z - az - ez * t
+	return qx * qx + qz * qz
+
+
+## An arm's piece `k`: the water within its half width, and its own steep land about it.
+static func _stamp(tab: PackedFloat32Array, x0: float, z0: float, nx: int, nz: int, a: PackedFloat32Array, k: int) -> void:
+	var ax := a[k]
+	var az := a[k + 1]
+	var bx := a[k + 3]
+	var bz := a[k + 4]
+	var far := 230.0
+	for j in range(maxi(int((minf(az, bz) - far - z0) / CELL_M), 0), mini(int((maxf(az, bz) + far - z0) / CELL_M) + 2, nz)):
+		var z := z0 + float(j) * CELL_M
+		for c in range(maxi(int((minf(ax, bx) - far - x0) / CELL_M), 0), mini(int((maxf(ax, bx) + far - x0) / CELL_M) + 2, nx)):
+			var x := x0 + float(c) * CELL_M
+			var b := (j * nx + c) * T_N
+			var e := sqrt(_seg2(x, z, ax, az, bx, bz)) - a[k + 2]
+			if e < tab[b + T_EDGE]:
+				tab[b + T_EDGE] = e
+				for f in FORMS:
+					tab[b + T_BEACH + f] = 1.0 if f == FJORD else 0.0
+				tab[b + T_HIGH] = 27.0
+
+
+## An island: a round of rock and turf, longer than wide, never tied to the land.
+static func _isle(tab: PackedFloat32Array, x0: float, z0: float, nx: int, nz: int, isles: PackedFloat32Array, k: int) -> void:
+	var r := isles[k + 2]
+	var flat := isles[k + 3]
+	var far := r + 130.0
+	for j in range(maxi(int((isles[k + 1] - far - z0) / CELL_M), 0), mini(int((isles[k + 1] + far - z0) / CELL_M) + 2, nz)):
+		for c in range(maxi(int((isles[k] - far - x0) / CELL_M), 0), mini(int((isles[k] + far - x0) / CELL_M) + 2, nx)):
+			var dx := x0 + float(c) * CELL_M - isles[k]
+			var dz := (z0 + float(j) * CELL_M - isles[k + 1]) / flat
+			var b := (j * nx + c) * T_N
+			var e := (r - sqrt(dx * dx + dz * dz)) * flat
+			if e > tab[b + T_EDGE] and tab[b + T_EDGE] < -20.0:
+				tab[b + T_EDGE] = e
+				tab[b + T_BEACH] = 0.35
+				tab[b + T_CLIFF] = 0.65
+				tab[b + T_MARSH] = 0.0
+				tab[b + T_FJORD] = 0.0
+				tab[b + T_HIGH] = isles[k + 4]
 
 
 static func _q(v: float) -> float:
 	return floorf(v * 65536.0 + 0.5) / 65536.0
 
 
-## Metres to the shoreline, over land positive, over water negative (as a river's edge). Fills `form` (T_N numbers) when it has room.
+## Metres to the shoreline, over land positive, over water negative (as a river's edge); past the grid the shore goes on as it leaves
+## it. Fills `form` (T_N numbers) when it has room.
 static func edge(g: PackedFloat32Array, tab: PackedFloat32Array, x: float, z: float, form: PackedFloat64Array) -> float:
-	var rx := x - g[G_MX]
-	var rz := z - g[G_MZ]
-	var t := rx * g[G_UX] + rz * g[G_UZ]
-	var v := rx * g[G_UZ] - rz * g[G_UX]
-	var p := clampf((v - g[G_V0]) / g[G_STEP], 0.0, g[G_COUNT] - 1.001)
-	var i := int(floorf(p))
-	var f := p - float(i)
-	var a := i * T_N
-	var b := a + T_N
+	var px := (x - g[G_X0]) / g[G_CELL]
+	var pz := (z - g[G_Z0]) / g[G_CELL]
+	var qx := clampf(px, 0.0, g[G_NX] - 1.001)
+	var qz := clampf(pz, 0.0, g[G_NZ] - 1.001)
+	var i := int(floorf(qx))
+	var j := int(floorf(qz))
+	var fx := qx - float(i)
+	var fz := qz - float(j)
+	var nx := int(g[G_NX])
+	var a := (j * nx + i) * T_N
+	var b := a + nx * T_N
 	for q in T_N:
-		form[q] = float(tab[a + q]) + (float(tab[b + q]) - float(tab[a + q])) * f
-	return (form[T_LAND] - t) * form[T_TRUE]
+		var lo := float(tab[a + q]) + (float(tab[a + T_N + q]) - float(tab[a + q])) * fx
+		var hi := float(tab[b + q]) + (float(tab[b + T_N + q]) - float(tab[b + q])) * fx
+		form[q] = lo + (hi - lo) * fz
+	var e := form[T_EDGE]
+	var past := maxf(absf(px - qx), absf(pz - qz)) * g[G_CELL]
+	if past > 1.0:                                             # out there it only grows: land behind the land, water behind the water
+		if e >= HOLD_M - 60.0:
+			e += past
+		elif e <= -(HOLD_M - 60.0):
+			e -= past
+	return e
 
 
 ## The ground's height near the water: `h` as it would be, `e` and `form` as `edge` gives them, `n1` and `n2` two noises of 0..1 at
@@ -200,6 +437,7 @@ static func shape(g: PackedFloat32Array, form: PackedFloat64Array, h: float, e: 
 		var d_marsh := minf(0.25 + s * 0.022 + maxf(s - 28.0, 0.0) * 0.10, 6.0)
 		var d_fjord := minf(2.0 + s * 0.9, 14.0)
 		var d := d_beach * form[T_BEACH] + d_cliff * form[T_CLIFF] + d_marsh * form[T_MARSH] + d_fjord * form[T_FJORD] - (n2 - 0.5) * 0.4
+		d += (9.0 + 3.0 * (n1 - 0.5) - d) * _ss(90.0, 230.0, s)      # far out one bottom, whatever the shore is
 		var bed := lv - maxf(d, 0.12)
 		return bed if riv > 0.0 or h > bed else h                # the river's own deeper bed runs on into it
 	var hs := 0.0

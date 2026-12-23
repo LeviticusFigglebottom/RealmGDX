@@ -175,10 +175,10 @@ var settlement_knobs := {}
 ## What has befallen houses (settlement id, house id) -> "" or a state (TownMarks.variant_of; SettlementPlanner.apply_marks).
 ## Read once, on the thread that calls setup (the main one in the game).
 var variant_of := Callable()
-## The great water to the south (GreatWater, plan "great_water"): {level, kind, side, salt, mouth, num, tab}; {} when this country has none.
+## The great water to the south (GreatWater, plan "great_water"): its record (GreatWater.lay); {} when this country has none.
 var great_water := {}
 var _gw := PackedFloat32Array()         # its numbers (GreatWater.G_*), empty without one
-var _gwt := PackedFloat32Array()        # its stations
+var _gwt := PackedFloat32Array()        # its grid of distances and kinds (GreatWater.field)
 var home_land := ""                    # the land Belorgard's basin wears in this world's climate (HomeLand), "" its own meadow
 
 
@@ -228,8 +228,9 @@ func setup(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}, 
 	_lakes = PackedFloat64Array()
 	_falls_s = PackedFloat64Array()
 	great_water = plan.get("great_water", {})
-	_gw = great_water.get("num", PackedFloat32Array())
-	_gwt = great_water.get("tab", PackedFloat32Array())
+	var gwf: Dictionary = {} if great_water.is_empty() else GreatWater.field(great_water)
+	_gw = gwf.get("num", PackedFloat32Array())
+	_gwt = gwf.get("tab", PackedFloat32Array())
 	_lfk[K_LF_ON] = 0.0                   # the roads' beds are laid on the ground without landforms
 	var t1 := Time.get_ticks_usec()
 	_setup_foot()
@@ -517,7 +518,7 @@ func _setup_river() -> void:
 	var ws: Array[float] = []
 	var ss: Array[float] = []
 	for i in n:
-		if not _gw.is_empty() and float(pts[i].y) > float(_gw[GreatWater.G_MZ]) + 60.0:
+		if not _gw.is_empty() and float(pts[i].y) > (great_water["mouth"] as Vector2).y + 60.0:
 			break                          # the great water has it
 		xs.append(float(pts[i].x))
 		zs.append(float(pts[i].y))
