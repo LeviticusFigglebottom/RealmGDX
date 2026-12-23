@@ -25,6 +25,18 @@ eye), `valley_thief_life.gd` (purses, the strongbox), `game/ui/hud/seen_eye.gd` 
 - **Unseen**, the deed names nobody and there is no charge; one to three hours later the owner misses it and says so.
 - **The hooded man** buys all of it and sells two picks for 12 coppers.
 
+## Found on the way
+- The heist sim joined the player's slot as "burglar 90000": after a look at the Ledger's heist page (or now at a lock)
+  every command of the bus was refused, a room at the inn too. It keeps the slot's own person now.
+- A deed with no name on it was logged under some earlier deed's event; it has its own now.
+
+## Tests
+`tests/life/test_life_stealth.gd` (past one watchman by the keys, day and night, upright, crouched, with a lantern; the
+eye against the witnesses at every step; planted: the dark ignored, the crouch ignored) and
+`tests/life/test_life_lock_purse.gd` (one evening: a purse and a belonging unseen, a purse seen, the box picked and
+emptied unseen; F5/F9, what is missed, the fence; three days on the box broken by day and seen). What is staged is said
+at the head of each.
+
 ## Bounds
 One try a person and day, and never more coin than is his; the box is filled and locked anew (another lock) after three
 days; goods leave the market's stock; a belonging is worth 5 to 20 coppers and the fence pays his cut; the law's own caps

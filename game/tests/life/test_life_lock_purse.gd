@@ -15,7 +15,7 @@ extends "res://tests/life/test_fix_crime.gd"
 ##   LP8  the same evening another purse is tried before eyes: charged by the law, with its witnesses
 ##   LP9  days later the box is full and locked again; broken open by day before the square: charged
 ##   LP11 working at locks leaves the player who he is: the bus still takes his commands (it had made him another)
-##   LP10 PLANTED FAULT: with the crouch and the dark ignored the same lift at the same place has a witness
+##   LP10 PLANTED FAULT: with the crouch and the dark ignored the watchman nine metres off can see him at the box
 ##   CR12 zero script errors, zero orphan nodes
 ##   godot --headless --path game --script res://tests/life/test_life_lock_purse.gd
 
@@ -351,12 +351,18 @@ func _live() -> void:
 			break
 	Input.action_press(&"crouch")
 	await _frames(20)
-	var honest := _witnesses().size()
+	# (whether he can notice at all; whether he does, once he can, is the notice die's, about seven times in ten here)
+	var can := func() -> int:
+		for o: Dictionary in dp().observers():
+			if String(o.key) == "night_watch":
+				return CrimeWitness.notice_pm(o, v.player_actor.global_position, dp()._los, "realistic")
+		return -1
+	var honest: int = can.call()
 	ValleyStealth.planted_no_dark = true
 	ValleyStealth.planted_no_crouch = true
-	var blind := _witnesses().size()
+	var blind: int = can.call()
 	ValleyStealth.planted_no_dark = false
 	ValleyStealth.planted_no_crouch = false
 	Input.action_release(&"crouch")
 	_res().external_hold.erase(w.eid)
-	_gate("LP10", honest == 0 and blind > 0, "PLANTED FAULT: with the dark and the crouch ignored the watchman nine metres off sees him", "%d, planted %d" % [honest, blind])
+	_gate("LP10", honest == 0 and blind > 0, "PLANTED FAULT: with the dark and the crouch ignored the watchman nine metres off can see him", "%d in a thousand, planted %d" % [honest, blind])
