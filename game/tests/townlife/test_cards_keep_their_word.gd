@@ -309,7 +309,7 @@ func _warden() -> void:
 	var tells := func(text: String) -> bool:
 		var ok := text.contains(String(q.get("realm_name", "?"))) and text.contains(str(int(q["base"])))
 		if int(q["pressure_bp"]) > 0:
-			ok = ok and text.contains(RealmCollectors._pct(int(q["pressure_bp"]))) and text.contains(RealmCollectors._num(int(round(float(q["treasury"])))))
+			ok = ok and text.contains(RealmCollectors._share(int(q["pressure_bp"]))) and text.contains(RealmCollectors._num(int(round(float(q["treasury"])))))
 		for e: String in q.get("enemies", []):
 			ok = ok and text.contains(e)
 		return ok

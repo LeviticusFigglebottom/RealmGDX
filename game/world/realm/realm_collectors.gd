@@ -681,8 +681,8 @@ func _relief_bp(rank_index: int) -> int:
 
 func _visit_vars(extra: Dictionary = {}) -> Dictionary:
 	var v := {"realm": String(visit.get("realm_name", "the realm")), "collector": String(visit.get("collector", "the collector")),
-		"road": _road_name(String(visit.get("road", ""))), "rate": _pct(int(visit.get("rate_bp", 0))),
-		"base_rate": _pct(int(visit.get("base_bp", 0))), "war_rate": _pct(int(visit.get("war_bp", 0))),
+		"road": _road_name(String(visit.get("road", ""))), "rate": _share(int(visit.get("rate_bp", 0))),
+		"base_rate": _pct(int(visit.get("base_bp", 0))).trim_suffix("%"), "war_rate": _pct(int(visit.get("war_bp", 0))).trim_suffix("%"),
 		"enemies": _join(visit.get("enemies", []) as Array), "war_note": ""}
 	v.merge(extra, true)
 	return v
@@ -971,8 +971,8 @@ func toll_answer(slot: int) -> String:
 	if int(q.realm) == 0:
 		return ""
 	var vars := {"realm": String(q.realm_name), "base": int(q.base), "bridge": String(q.bridge), "amount": int(q.amount), "waive": String(q.waive),
-		"treasury": _num(int(round(float(q.treasury)))), "pop": _num(int(q.pop)), "pressure": _pct(int(q.pressure_bp)),
-		"enemies": _join(q.enemies as Array), "war": _pct(int(q.war_bp))}
+		"treasury": _num(int(round(float(q.treasury)))), "pop": _num(int(q.pop)), "pressure": _share(int(q.pressure_bp)),
+		"enemies": _join(q.enemies as Array), "war": _share(int(q.war_bp))}
 	var said: Array[String] = [_fill(_line("toll_told"), vars)]
 	if int(q.pressure_bp) > 0:
 		said.append(_fill(_line("toll_told_treasury"), vars))
@@ -1269,6 +1269,11 @@ static func _join(names: Array) -> String:
 
 static func _num(n: int) -> String:
 	return RealmWatch._num(n)
+
+
+## A share as people say it ("6 in a hundred"): no percent sign in a spoken or written sentence (VOICE.md section 2).
+static func _share(bp: int) -> String:
+	return "%s in a hundred" % _pct(bp).trim_suffix("%")
 
 
 static func _pct(bp: int) -> String:
