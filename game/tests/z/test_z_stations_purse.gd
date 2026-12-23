@@ -18,6 +18,7 @@ extends SceneTree
 ##   SE1 every button of every station pressed: no lab units, no ids, no capitals in what a player reads or hears
 ##       captioned (planted: the old lines)
 ##   SF1 one dark: no minute is too dark for work and too bright for stars (planted: the old hours)
+##   SH1 the old quarry's haulers buy one load a day, of ore he chipped, and it is gone from him
 ##   SG1 a save from before: the fictional purse is forgotten, the real one is read; the bounty paid stays paid
 ##   SZ  no script error
 ##
@@ -179,6 +180,7 @@ func _run() -> void:
 	await _bounty()
 	await _salt()
 	await _farrier()
+	await _quarry()
 	await _watch()
 	await _all_words()
 	_dark()
@@ -254,6 +256,22 @@ func _salt() -> void:
 	_gate("SB2", p.purse() == 0 and x.salt == 0 and [x, y, z].all(func(r: Dictionary) -> bool: return String(r.said).contains("your purse holds no coppers")),
 		"an empty purse buys nothing, and is told so", [x, y, z])
 	_money(had)
+
+
+## One load of chipped ore a day, sold and gone: the old card paid about 44 coppers a click without end.
+func _quarry() -> void:
+	await p.close_all()
+	v.action_open_wilderness_site("quarry_outcrop", slot)
+	await p.frames(4)
+	var led := v.session.m9_world.item_ledger
+	var ore0 := led.goods_count(slot, "ferrous.deep")
+	var bare := await _click("load_salvaged_ore")
+	await _click("chip_ore_seam")
+	var rows: Array = [await _click("load_salvaged_ore"), await _click("load_salvaged_ore"), await _click("load_salvaged_ore")]
+	var one_load := func(r: Array) -> bool: return int(r[0].purse) > 0 and int(r[1].purse) == 0 and int(r[2].purse) == 0
+	_gate("SH1", bare.id != "" and bare.purse == 0 and String(bare.said).contains("nothing chipped") and one_load.call(rows) and String(rows[1].said).contains("once a day")
+		and led.goods_count(slot, "ferrous.deep") == ore0 and not one_load.call([{"purse": 44}, {"purse": 44}, {"purse": 44}]),
+		"the haulers buy one chipped load a day and take it along (planted: the old card's three)", [bare, rows, ore0, led.goods_count(slot, "ferrous.deep")])
 
 
 func _farrier() -> void:

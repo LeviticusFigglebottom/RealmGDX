@@ -176,7 +176,7 @@ const SITE_SPECS: Array[Dictionary] = [
 			{
 				"id": "load_salvaged_ore",
 				"label": "3. Load ore for the haulers",
-				"hint": "They pay for each load on the spot",
+				"hint": "They come by once a day and pay on the spot",
 				"cue": "ui_coin_clink",
 			},
 		],
@@ -1162,6 +1162,7 @@ func register_slot(slot_id: int, opts: Dictionary = {}) -> Dictionary:
 		"assays_completed": 0,
 		"last_assay_purity_bp": 0,
 		"ore_loaded_loads": 0,
+		"ore_load_day": -1,
 		"salvage_coin_cp": 0,
 		"coin_cp": 360,
 		"discoveries": [],
@@ -1227,6 +1228,11 @@ func perform_site_action(site_id: String, action_id: String, slot_id: int = -1, 
 			return {"ok": false, "error": "unsupported_site:" + clean_site}
 
 	if not bool(result.get("ok", false)):
+		if String(result.get("text", "")) != "":           # a refusal in words stands on the card, as an act's result does
+			(slot_rec["last_badge_by_site"] as Dictionary)[clean_site] = "Not now"
+			(slot_rec["last_summary_by_site"] as Dictionary)[clean_site] = String(result["text"])
+			if _modal_open and _active_site_id == clean_site and _active_slot_id == sid:
+				_refresh_modal()
 		if was_muted or DisplayServer.get_name() == "headless":
 			AudioServer.set_bus_mute(0, true)
 		return result
@@ -1430,6 +1436,8 @@ func _exec_herbalist_action(sid: int, slot_rec: Dictionary, act_id: String, _opt
 			return {"ok": false, "error": "unknown_herbalist_action:" + act_id}
 
 
+const HAULERS_GONE := "The haulers have been and gone. They come by once a day."
+const NOTHING_TO_LOAD := "There is nothing chipped to load. Work the seam first."
 const SKY_READ_TODAY := "You have read tonight's sky. It will be the same until tomorrow."
 const MOON_WORDS := {
 	"new_moon": "There is no moon tonight.", "waxing_crescent": "The moon is a thin sickle, and growing.",
@@ -1809,11 +1817,19 @@ func _exec_quarry_action(sid: int, slot_rec: Dictionary, act_id: String, _opts: 
 			}
 
 		"load_salvaged_ore":
-			# Ensure slot has at least 1 stamped or raw iron unit (auto-chip if empty)
+			# In a journey the haulers take one load a day, of ore he has chipped, and what they pay for leaves with them. The
+			# button paid about 44 coppers a click without end and left the ore in the pack (cloud Z; the land's own quarry,
+			# ValleyLand, is where digging is a trade). Without a session the old rule stands: a load is chipped if there is none.
+			var in_journey: bool = _session != null and _session.chronicle != null
+			var today := int(_session.chronicle.call(&"get_tick")) / 1440 if in_journey else 0
+			if in_journey and int(slot_rec.get("ore_load_day", -1)) == today:
+				return {"ok": false, "error": "once_a_day", "text": HAULERS_GONE}
 			var m_sl: Dictionary = mining_sim.slots[sid] as Dictionary
 			var stamped_map: Dictionary = m_sl["stamped_ore_stock"] as Dictionary
 			var raw_map: Dictionary = m_sl["raw_ore_stock"] as Dictionary
 			if int(stamped_map.get("hematite_iron", 0)) <= 0 and int(raw_map.get("hematite_iron", 0)) <= 0:
+				if in_journey:
+					return {"ok": false, "error": "no_ore", "text": NOTHING_TO_LOAD}
 				var chip_r := mining_sim.excavate_shift(sid, cid, 2, null, false)
 				if not bool(chip_r.get("ok", false)):
 					return chip_r
@@ -1837,8 +1853,12 @@ func _exec_quarry_action(sid: int, slot_rec: Dictionary, act_id: String, _opts: 
 				var ldst: Dictionary = ledger.slot_state(sid)
 				var comms: Dictionary = ldst["commodities"] as Dictionary
 				var q_band := "prime" if used_concentrate else "common"
+				if in_journey:
+					load_units = 0         # sold, not kept
 				var skey := "ferrous.deep|raw|%s" % q_band
-				if comms.has(skey):
+				if load_units <= 0:
+					pass
+				elif comms.has(skey):
 					(comms[skey] as Dictionary)["count"] = int((comms[skey] as Dictionary)["count"]) + load_units
 				else:
 					comms[skey] = {
@@ -1851,6 +1871,7 @@ func _exec_quarry_action(sid: int, slot_rec: Dictionary, act_id: String, _opts: 
 				ldst["coin"] = int(ldst.get("coin", 0)) + payout_cp
 				ledger._recompute_encumbrance(ldst)
 
+			slot_rec["ore_load_day"] = today
 			slot_rec["ore_loaded_loads"] = int(slot_rec["ore_loaded_loads"]) + 1
 			slot_rec["salvage_coin_cp"] = int(slot_rec["salvage_coin_cp"]) + payout_cp
 			slot_rec["coin_cp"] = _purse_now(sid, int(slot_rec["coin_cp"]) + payout_cp)
@@ -2354,7 +2375,7 @@ func import_state_dict(state: Dictionary) -> bool:
 				"omen_cursor", "morale_points", "warmth_bonus", "spoor_inspected",
 				"spoor_cursor", "scent_checks", "scent_cursor", "last_scent_mm",
 				"census_submissions", "ore_chipped_tons", "assays_completed",
-				"last_assay_purity_bp", "ore_loaded_loads", "salvage_coin_cp", "coin_cp",
+				"last_assay_purity_bp", "ore_loaded_loads", "ore_load_day", "salvage_coin_cp", "coin_cp",
 			]:
 				sr[ik] = int(sr.get(ik, 0))
 			if sr.get("action_counts") is Dictionary:
