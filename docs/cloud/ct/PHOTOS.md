@@ -32,3 +32,8 @@ Also to judge:
 - **The look wanted:** each stall told from the others by its table's load before one reads its name: spice twists and sacks; ribbons on a pole and mirrors on a string; rolled maps
   in a quiver; heaped southern fruit; a board of clay birds. Today they are a table, a basket or a crate, and a banner out of the shared prop set, with a merchant behind.
 - Seen here only as llvmpipe / NOT GPU-verified: they stand on the setts round the fountain, facing the walk, clear of the town's own stalls.
+
+## A stall of one's own (spec rows A40, V109)
+- **How:** any new journey with 400 coppers and more; the general shop's card, "Rent a frontage to open a business of your own", cookshop. Then its own card, "Look over your business", staff, hire.
+- **Where and when:** x -12, z -19, by the market cross, facing -x; once with nobody hired, once at noon with a hand hired. All eight kinds that can be founded put other goods out (`own.json`, `found.stand`).
+- **The look wanted:** one sees from across the square that this is a stall and what it sells, and whether somebody minds it. Not judged here at all.

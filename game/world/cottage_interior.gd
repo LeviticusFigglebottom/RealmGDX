@@ -804,7 +804,7 @@ func _build_stair(s: Dictionary, G: int, U: int) -> void:
 ## lean-to when there is one. Counts and extras scale with wealth.
 func _furnish() -> void:
 	if plan.interior.has("trade"):
-		preload("res://world/trade_rooms.gd").new(self).furnish(plan.interior.trade, fl.has(&"u") and not stair.is_empty())
+		preload("res://world/trade_rooms.gd").new(self).furnish_trade(plan.interior.trade, fl.has(&"u") and not stair.is_empty())
 		return
 	var rich := wealth == &"wealthy"
 	var poor := wealth == &"poor"

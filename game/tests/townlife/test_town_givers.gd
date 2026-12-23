@@ -100,6 +100,8 @@ func _bye() -> void:
 
 ## Walks up to `key` and talks; waits by the wait key, an hour at a time, until the day has them out of doors. The words said.
 func _meet(key: String) -> String:
+	var names := Array(_board().errand_book()._name_of(key).split(" ", false)).filter(func(w: String) -> bool: return not w in ["Clerk", "Sister", "Matron", "Ser", "Old"])
+	var first := String(names[0]) if not names.is_empty() else key
 	for _h in 40:
 		var a := _agent(key)
 		if a != null and String(a.get(&"phase")) in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK]:
@@ -109,7 +111,7 @@ func _meet(key: String) -> String:
 				await D.run_to(at + Vector3(off.x, 0.0, off.z).normalized() * 1.2, at)
 				LJ.face(v, _agent(key).get(&"pos"))
 				await D.frames(2)
-				if D.prompt().contains("Talk to"):
+				if D.prompt().contains("Talk to") and D.prompt().contains(first):      # nobody else: a word he carries would be told in passing
 					await D.press(&"interact")
 					await D.frames(4)
 				if _talk().is_open() and _talk()._resident_key(_talk().talking) == key:

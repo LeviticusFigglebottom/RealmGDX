@@ -18,8 +18,19 @@
   "price_till_mult": 2,
   "rent_by_wealth": [60, 120, 240, 480],
   "host_kinds": ["town_hall", "general_shop"],
-  "valley_frontage": {"landmark": "market_cross", "off": [-6.0, 3.0]},
-  "doc": "Founding: a choice on the town hall's card (the first of host_kinds the town has), else the general shop's. Cost = the kind's till at the town's wealth x price_till_mult + rent_by_wealth[wealth]; only kinds whose tier and wealth the town allows and whose cost the purse covers are listed. The shop takes a free frontage building (top.frontage_types not used by another business); Belorgard's stands at valley_frontage."
+  "valley_frontage": {"landmark": "market_cross", "off": [-6.0, 3.0], "yaw_deg": -90.0},
+  "stand": {
+   "general_shop": ["table", "crate", "sack"],
+   "cookshop": ["table", "basket_goods", "barrel"],
+   "bakery": ["table", "basket", "sack"],
+   "tailor": ["table", "basket", "banner_blue"],
+   "apothecary": ["table", "planter", "basket"],
+   "pawnbroker": ["table", "ledger", "crate"],
+   "tavern": ["table", "barrel", "stool"],
+   "bowyer": ["table", "crate", "basket"],
+   "other": ["table", "crate"]
+  },
+  "doc": "Founding: a choice on the town hall's card (the first of host_kinds the town has), else the general shop's. Cost = the kind's till at the town's wealth x price_till_mult + rent_by_wealth[wealth]; only kinds whose tier and wealth the town allows and whose cost the purse covers are listed. The shop takes a free frontage building (top.frontage_types not used by another business); Belorgard's stands at valley_frontage, a stall that faces yaw_deg with the goods of `stand` (voxel props; the first is the counter); whoever is hired stands behind it in the kind's hours."
  },
  "week": {
   "days": 7,

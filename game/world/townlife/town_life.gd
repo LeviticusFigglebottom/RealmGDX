@@ -807,14 +807,17 @@ func _sleep(lv: Node, slot: int, b: Dictionary) -> bool:
 	sf.call(&"flush")
 	sf.call(&"submit", slot, &"rest", {"kind": &"sleep", "hours": 8, "inn_id": lease_key})  # theme-lint: ok (the surfaces' lease argument name)
 	sf.call(&"flush")
-	ValleyOrientation.after_rest(lv, before)
 	var after := int((sf.call(&"player_state", slot) as Dictionary).get("rest_count", 0))
 	if after <= before:
 		return false
+	ValleyOrientation.after_rest(lv, before, _woken.bind(lv, slot, before, String(b.get("name", ""))))
+	return true
+
+
+static func _woken(lv: Node, slot: int, before: int, place: String) -> void:
 	ValleyNeeds.of(lv).after_sleep(slot, before)
 	if lv.has_method(&"request_valley_autosave"):
-		lv.call(&"request_valley_autosave", AutosaveManager.TRIGGER_SLEEP, String(b.get("name", "")), true)
-	return true
+		lv.call(&"request_valley_autosave", AutosaveManager.TRIGGER_SLEEP, place, true)
 
 
 static func _buff_arg(v: Dictionary) -> Dictionary:

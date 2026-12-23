@@ -28,6 +28,8 @@ and who answers the interact key) and `game/tests/z/test_z_long_play.gd` (30 day
 | The town's election: the Ledger's page and the hustings | **`ElectionCampaignSim`** holds the one campaign of a seat; the seat is `FactionLedger`'s `chair` of the town | CT's `TownElection` opens it for its day and counts it at its hour; until then the Ledger's "count" is refused | Done |
 | A trip's hours | one pace, `ValleyRoadTravel._pace_of`, for the card and the clock | - | Done |
 | A fall in a dungeon | **DB** tells the story | **X** draws the fade and passes the hours | Done |
+| Somebody runs up with news: the war's man (U) and the town's (MQ) | **`WarMessenger.afoot`** says whether the war's is about; he goes first | `ValleyMatters` sends nobody meanwhile; one of the town already on his way finishes, and the war's man waits (`runner_out`) | Done (VM16, planted) |
+| New systems in the first hour | **`ValleyFirstHour.may_meet`** and `data/ui/first_hour.json`; what was met is saved in the guided road's own state (`met`) | Every system that reads the key gives its name to `ValleyKeyGate.yields`; life providers are named in the data | One before Marta's welcome, then one in ten minutes (`test_z_one_on_the_way`) |
 | Notices | **`ValleyFirstHour.tell`** paces them: one new system in ten minutes at first, one paced notice on arriving in a town (CT) | - | Done |
 
 ## One purse

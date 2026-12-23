@@ -166,7 +166,7 @@ func open_campaign(
 
 ## The one open campaign of a walked town's seat, held until its hour: whatever was open for that seat gives way to it (its
 ## id is kept, and a slot already standing in it stands in this one). `limits`: what one slot may do in it, {speeches, bribes}, and
-## `speech_bar_bp`, what a speech must be better than.
+## `speech_bar_bp`, what a speech must be better than; `count_hour`, the hour a refused count names.
 func open_town_campaign(seat_id: String, settlement_id: int, electors: Array, npc_candidates: Array, town_day: int, days_until: int, limits: Dictionary) -> Dictionary:
 	var old_id := 0
 	var standing := {}
@@ -561,7 +561,7 @@ func tally_campaign(campaign_id: int) -> Dictionary:
 	if cands.is_empty():
 		return {"ok": false, "reason": "no_candidates"}
 	if bool(c.get("held", false)):
-		return {"ok": false, "reason": "not_yet"}
+		return {"ok": false, "reason": "not_yet", "count_hour": int((c.get("limits", {}) as Dictionary).get("count_hour", -1))}
 	var res := count(c)
 	var counts: Dictionary = res["votes"]
 	var ballots: Dictionary = res["ballots"]

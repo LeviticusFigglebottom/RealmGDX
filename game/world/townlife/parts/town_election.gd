@@ -185,10 +185,15 @@ func campaign(tl: Object, lv: Node, day: int) -> Dictionary:
 	var c := sim.town_campaign(_seat(s), day) if sim != null else {}
 	if not c.is_empty() or sim == null:
 		return c
+	for o: Dictionary in sim.campaigns.values():      # put off to a later day: what was said and paid in it stands, no other opens
+		if String(o["seat_id"]) == _seat(s) and String(o["state"]) == "open" and int(o.get("town_day", -1)) > day:
+			return {}
 	var r := roll(TownLife._seed(s), day, _names(lv))
 	if (r["candidates"] as Array).size() < 2 or (r["electors"] as Array).is_empty():
 		return {}
-	sim.open_town_campaign(_seat(s), int(s.get(&"active_settlement_id")), r["electors"], r["candidates"], day, day - TownLife.today(lv), doc().get("limits", {}) as Dictionary)
+	var limits := (doc().get("limits", {}) as Dictionary).duplicate()
+	limits["count_hour"] = _hour("count")
+	sim.open_town_campaign(_seat(s), int(s.get(&"active_settlement_id")), r["electors"], r["candidates"], day, day - TownLife.today(lv), limits)
 	return sim.town_campaign(_seat(s), day)
 
 
