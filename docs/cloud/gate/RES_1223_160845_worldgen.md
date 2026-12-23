@@ -1,4 +1,4 @@
-# Result 1223_160845_worldgen (part, 4 to come, 16:21 UTC, by GT3)
+# Result 1223_160845_worldgen (part, 4 to come, 16:36 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ 5e8b96115; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 
@@ -23,6 +23,8 @@ FAIL borders change colour over >= 20 m, one in fifteen may be steeper, none und
    border mixed_forest -> witchwood at (-669, -317): change 0.125, 10-90 % width 5 m, biggest 1 m step 22 %, worst step back 2 %, patchy metres 9, a third land 0.00
 FAIL: 137 passed, 6 failed
 ```
+
+Suites whose names end in on_f115f6dc run on the branch's newer commit (1223_163523).
 
 3 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: test_kept_ground
 
