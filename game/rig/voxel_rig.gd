@@ -1174,15 +1174,11 @@ static func _band_on(strap: MeshInstance3D, band: PackedVector3Array) -> void:
 		return
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_color(SLING_STRAP)
 	for v in band:
 		st.add_vertex(v)
 	st.generate_normals()
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = SLING_STRAP
-	mat.roughness = 0.9
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	st.set_material(mat)
-	strap.mesh = st.commit()
+	strap.mesh = ArmsWorn.leather(ArmsWorn._both_sides(st.commit_to_arrays()))
 
 
 ## The band for the trunk as it is drawn. To bake the trunk and go through its triangles is a tenth of a second: on a worker,
@@ -1323,13 +1319,19 @@ func _stow_step() -> void:
 			var empty := (rest[0] as Node3D).find_child("Scabbard*", false, false) as Node3D
 			if empty != null:
 				it.transform = empty.transform
+				ArmsWorn.filled(empty, true)
 			elif ArmsWorn.sheathed(it) and not it.has_node(^"Scabbard"):
 				var shell := ArmsWorn._scabbard(it)
 				shell.name = "Scabbard"
 				shell.set_meta(&"for_stow", true)
 				it.add_child(shell)
+				ArmsWorn.filled(shell, true)
 				it.transform = ArmsWorn.seated(self, it, &"arms_back" if ArmsWorn.on_back(it) else &"arms_hip")
 		else:
+			var from := sockets.get(&"arms_back" if ArmsWorn.on_back(it) else &"arms_hip") as Node3D
+			var empty := from.find_child("Scabbard*", false, false) as Node3D if from != null else null
+			if empty != null:
+				ArmsWorn.filled(empty, false)
 			it.get_parent().remove_child(it)
 			(sockets[StringName(it.get_meta(&"in_hand_at"))] as Node3D).add_child(it)
 			it.transform = it.get_meta(&"in_hand")

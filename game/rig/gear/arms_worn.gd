@@ -92,7 +92,9 @@ static func hang(rig: VoxelRig, away: Array, drawn: Node3D = null) -> Array[Node
 			it.queue_free()
 			continue
 		if it != shell and sheathed(it):
-			it.add_child(_scabbard(it))
+			var own := _scabbard(it)
+			it.add_child(own)
+			filled(own, true)
 		at.add_child(it)
 		if it == shell:
 			shell.set_meta(&"lies_as", _lie(drawn, row[1]))
@@ -176,7 +178,7 @@ static func _off_head(rig: VoxelRig, it: Node3D, lie: Transform3D) -> Vector3:
 	for m: MeshInstance3D in it.find_children("*", "MeshInstance3D", true, false):
 		if m.mesh != null:
 			var x := lie * GearSeat._within(it, m)
-			for v: Vector3 in m.mesh.get_faces():
+			for v: Vector3 in hard_faces(m.mesh):
 				var p := x * v
 				if p.y > joint.y - 0.12:
 					high.append(p)
@@ -279,7 +281,7 @@ static func _middle(it: Node3D) -> float:
 
 static func _box(it: Node3D) -> AABB:
 	var mi := it.get_node_or_null("Mesh") as MeshInstance3D
-	return mi.transform * mi.mesh.get_aabb() if mi != null and mi.mesh != null else AABB()
+	return mi.transform * (mi.mesh.get_meta(&"box", mi.mesh.get_aabb()) as AABB) if mi != null and mi.mesh != null else AABB()
 
 
 static var _shells := {}         # kind of blade -> its scabbard's mesh: cut once
@@ -301,11 +303,9 @@ static func _scabbard(blade: Node3D) -> Node3D:
 	var m := MeshInstance3D.new()
 	m.name = "Mesh"
 	root.add_child(m)
-	var kind := "%s|%s|%.3f|%.3f" % [GearHolds.model(blade), blade.get_meta(&"archetype", ""), y0, y1]
+	var kind := "%s|%s|%.3f|%.3f|%s" % [GearHolds.model(blade), blade.get_meta(&"archetype", ""), y0, y1, on_back(blade)]
 	if _shells.has(kind):
 		m.mesh = _shells[kind]
-		if not on_back(blade):
-			root.add_child(_frog(m.mesh.get_meta(&"mouth")))
 		return root
 	# The guard may stand over the blade's root: the mouth is where the blade's own width begins.
 	var mi := blade.get_node_or_null("Mesh") as MeshInstance3D
@@ -361,30 +361,80 @@ static func _scabbard(blade: Node3D) -> Node3D:
 			var c: Vector3 = rings[i + 1][f]
 			var d: Vector3 = rings[i + 1][e]
 			st.set_color(Color("#6b6e72") if iron else (LEATHER if e in [1, 4] else LEATHER_EDGE))
-			for q: Vector3 in [a, c, b, a, d, c]:
+			for q: Vector3 in [a, b, c, a, c, d]:
 				st.add_vertex(q)
 	st.set_color(Color("#120d0a"))
 	for e in range(1, 5):
-		for q: Vector3 in [rings[0][0], rings[0][e], rings[0][e + 1]]:
+		for q: Vector3 in [rings[0][0], rings[0][e + 1], rings[0][e]]:
 			st.add_vertex(q - Vector3(0, -0.002, 0))
+	st.set_color(Color("#6b6e72"))
+	for e in range(1, 5):
+		for q: Vector3 in [rings[-1][0], rings[-1][e], rings[-1][e + 1]]:
+			st.add_vertex(q)
 	st.generate_normals()
-	var mat := StandardMaterial3D.new()
-	mat.vertex_color_use_as_albedo = true
-	mat.vertex_color_is_srgb = true
-	mat.roughness = 0.85
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	st.set_material(mat)
-	m.mesh = st.commit()
-	m.mesh.set_meta(&"mouth", [y0, z_lo[1], z_hi[1], thick[1]])
-	_shells[kind] = m.mesh
+	var a := st.commit_to_arrays()
+	var own := (a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+	var box := AABB((a[Mesh.ARRAY_VERTEX] as PackedVector3Array)[0], Vector3.ZERO)
+	for v: Vector3 in a[Mesh.ARRAY_VERTEX]:
+		box = box.expand(v)
 	if not on_back(blade):
-		root.add_child(_frog(m.mesh.get_meta(&"mouth")))
+		var frog := _both_sides(_frog([y0, z_lo[1], z_hi[1], thick[1]]))
+		for k: int in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_COLOR]:
+			a[k] += frog[k]
+	m.mesh = leather(a)
+	m.mesh.set_meta(&"own", own)             # the frog after it is no part of its measure
+	m.mesh.set_meta(&"box", box)
+	_shells[kind] = m.mesh
 	return root
+
+
+## A sword in its scabbard throws the shadow of both: the leather, a finger wider, needs none of its own.
+static func filled(shell: Node3D, by_blade: bool) -> void:
+	(shell.get_node(^"Mesh") as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if by_blade else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+
+
+## The triangles of what hangs on somebody, without the frog of a scabbard: that lies on the belt and runs into it.
+static func hard_faces(mesh: Mesh) -> PackedVector3Array:
+	var f := mesh.get_faces()
+	return f.slice(0, int(mesh.get_meta(&"own"))) if mesh.has_meta(&"own") else f
+
+
+## Leather, iron and cloth as the gear is drawn: the one material of every person and weapon (RigBake), so a scabbard or a strap
+## is no material of its own. `a`: triangles without an index, colours as painted (sRGB).
+static func leather(a: Array) -> ArrayMesh:
+	var c: PackedColorArray = a[Mesh.ARRAY_COLOR]
+	var uv := PackedVector2Array()
+	uv.resize(c.size())
+	for i in c.size():
+		uv[i] = Vector2(0.0, VoxelPalette.Surface.WOOD)
+		c[i] = c[i].srgb_to_linear()
+	a[Mesh.ARRAY_COLOR] = c
+	a[Mesh.ARRAY_TEX_UV] = uv
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	out.surface_set_material(0, RigBake.material())
+	return out
+
+
+## A band has no thickness and the material draws fronts only: the same triangles once more, the other way about.
+static func _both_sides(a: Array) -> Array:
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var n: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+	var c: PackedColorArray = a[Mesh.ARRAY_COLOR]
+	for t in range(0, v.size(), 3):
+		for i: int in [t, t + 2, t + 1]:
+			v.append(v[i])
+			n.append(-n[i])
+			c.append(c[i])
+	a[Mesh.ARRAY_VERTEX] = v
+	a[Mesh.ARRAY_NORMAL] = n
+	a[Mesh.ARRAY_COLOR] = c
+	return a
 
 
 ## What joins a scabbard to the belt: a band round its mouth, and a strap from a hand down it, back and up to the belt (its
 ## axes: +Y down the blade, +Z back and up, -X to the body).
-static func _frog(mouth: Array) -> MeshInstance3D:
+static func _frog(mouth: Array) -> Array:
 	var y0: float = mouth[0]
 	var lo: float = mouth[1]
 	var hi: float = mouth[2]
@@ -406,16 +456,7 @@ static func _frog(mouth: Array) -> MeshInstance3D:
 	var up := Vector3(-t - 0.004, y0 + 0.045, (lo + hi) * 0.5)
 	_leaf(st, [up + Vector3(0, 0, -0.018), up + Vector3(-0.006, -0.085, -0.018), up + Vector3(-0.006, -0.085, 0.018), up + Vector3(0, 0, 0.018)], LEATHER)
 	st.generate_normals()
-	var mat := StandardMaterial3D.new()
-	mat.vertex_color_use_as_albedo = true
-	mat.vertex_color_is_srgb = true
-	mat.roughness = 0.85
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	st.set_material(mat)
-	var m := MeshInstance3D.new()
-	m.name = "Frog"
-	m.mesh = st.commit()
-	return m
+	return st.commit_to_arrays()
 
 
 static func _leaf(st: SurfaceTool, q: Array[Vector3], c: Color) -> void:
@@ -437,7 +478,7 @@ static func _edges(mi: MeshInstance3D) -> PackedVector3Array:
 	for s in mi.mesh.get_surface_count():
 		var arr := mi.mesh.surface_get_arrays(s)
 		var v: PackedVector3Array = mi.transform * (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array)
-		var ix: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(v.size()))
+		var ix: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(int(mi.mesh.get_meta(&"own", v.size()))))
 		for t in range(0, ix.size() - 2, 3):
 			for e in 3:
 				var a := v[ix[t + e]]

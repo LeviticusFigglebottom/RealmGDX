@@ -400,10 +400,8 @@ static func inner(it: Node3D, bas: Basis) -> Dictionary:
 	for m: MeshInstance3D in it.find_children("*", "MeshInstance3D", true, false):
 		if m.mesh == null or not m.visible:
 			continue
-		if m.name == &"Frog":
-			continue
 		var x := _within(it, m)
-		for v: Vector3 in m.mesh.get_faces():
+		for v: Vector3 in ArmsWorn.hard_faces(m.mesh):
 			var p := x * v
 			p.z = maxf(p.z, rim)
 			tris.append(bas * p * U)
