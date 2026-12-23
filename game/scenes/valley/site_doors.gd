@@ -127,6 +127,19 @@ static func near(sd: ValleySiteDungeons, slot: int, w: Vector3, reach := REACH_M
 	return best
 
 
+## Does something shut that one cannot see through (a door, a seal, a secret wall) stand between `from` and `to`? No word
+## for what lies behind it (lead: "Make it safe" stood on the screen before a shut door). `own`: the point's own blocker.
+static func barred(sd: ValleySiteDungeons, slot: int, from: Vector3, to: Vector3, own := "") -> bool:
+	var st: Dictionary = sd.slots[slot]
+	for b: Dictionary in (st.built as Dictionary).get("blockers", []):
+		if not (String(b.get("kind", "")) in ["door", "seal", "secret"]) or String(b.id) == own or (st.cleared as Dictionary).has(String(b.id)):
+			continue
+		var box := box_of(sd, slot, b)
+		if AABB(box[0], box[1] - box[0]).intersects_segment(from + Vector3.UP * 0.9, Vector3(to.x, maxf(to.y, box[0].y) + 0.3, to.z)) != null:
+			return true
+	return false
+
+
 ## Why the door cannot shut now: "" | "somebody" | "something".
 static func held_open(sd: ValleySiteDungeons, slot: int, id: String) -> String:
 	var b := door(sd, slot, id)

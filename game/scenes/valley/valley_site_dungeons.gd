@@ -787,7 +787,7 @@ func nearest_use(slot: int, w: Vector3, in_fight := false) -> Dictionary:
 			continue
 		var p := _stand_world(slot, (mps[id] as Dictionary).pos as Vector3i)
 		var d := p.distance_to(w)
-		if d <= POINT_REACH_M and d < bd:
+		if d <= POINT_REACH_M and d < bd and not SiteDoors.barred(self, slot, w, p, String(id)):
 			bd = d
 			best = {kind = "point", id = String(id), pos = p}
 	# cloud S: clues, lore, the shortcut mark and puzzles (SiteLive), id "s|<point id>"
@@ -797,7 +797,7 @@ func nearest_use(slot: int, w: Vector3, in_fight := false) -> Dictionary:
 	for id: Variant in sids:
 		var p := _stand_world(slot, (sps[id] as Dictionary).pos as Vector3i)
 		var d := p.distance_to(w)
-		if d <= POINT_REACH_M and d < bd:
+		if d <= POINT_REACH_M and d < bd and not SiteDoors.barred(self, slot, w, p):
 			bd = d
 			best = {kind = "s", id = "s|" + String(id), pos = p}
 	# cloud DB: the boss's points (DbBossLive.use_points), id "b|<point id>"
@@ -808,7 +808,7 @@ func nearest_use(slot: int, w: Vector3, in_fight := false) -> Dictionary:
 		bids.sort()
 		for id: Variant in bids:
 			var d := (bps[id] as Vector3).distance_to(w)
-			if d <= POINT_REACH_M and d < bd:
+			if d <= POINT_REACH_M and d < bd and not SiteDoors.barred(self, slot, w, bps[id] as Vector3):
 				bd = d
 				best = {kind = "b", id = "b|" + String(id), pos = bps[id]}
 	var stage: SiteStage = slots[slot].get("stage", null)
@@ -816,7 +816,7 @@ func nearest_use(slot: int, w: Vector3, in_fight := false) -> Dictionary:
 		for id: String in stage.points():
 			var d := (stage.points()[id] as Vector3).distance_to(w)
 			var first := 1.5 if id == "dig" else 0.0          # the way out before a snare or a chest that lies beside it
-			if d <= POINT_REACH_M and d - first < bd:
+			if d <= POINT_REACH_M and d - first < bd and not SiteDoors.barred(self, slot, w, stage.points()[id] as Vector3):
 				bd = d - first
 				best = {kind = "m", id = "m|" + id, pos = stage.points()[id]}
 	var lps: Dictionary = built.get("link_points", {})
