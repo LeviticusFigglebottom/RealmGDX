@@ -1,4 +1,4 @@
-# Result 1223_015353_worldgen, all but test_finished_houses (in parts, 02:13 UTC, by GT3; that one is GT4's)
+# Result 1223_015353_worldgen, all but test_finished_houses (in parts, 02:17 UTC, by GT3; that one is GT4's)
 - branch: claude/prod-worldgen-near @ cbc5deff; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 other jobs beside; SCRIPT ERROR 0
 - It compiles: region_pager.gd and the 427 other scripts of game/world, scenes, ui, ai and combat (without tests and tools) load and can be instantiated, 47 s in one process.
 - test_loading_veil is not on this branch. test_region_sweep runs on 5a25641f instead (020322).
@@ -18,6 +18,7 @@
 | test_settlement_services | PASS | 64 | 1.2 |
 | test_region_safety | PASS | 355 | 3.4 |
 | test_settlement_doors | PASS | 303 | 3.3 |
+| test_country_holds | **red** | 387 | 5.1 |
 
 test_finished_houses, every line:
 ```
@@ -82,6 +83,37 @@ ValleyWorld arrival: @CharacterBody3D@11993 set down at (60.00, 26.75, -700.00) 
      the card said: What stands close by is being raised: 0 of 12 kinds of building have their timbers up. / What stands close by is being raised: 1 of 12 kinds of building have their timbers up. / What stands close by is being raised: 2 of 12 kinds of building have their timbers up. / What stands close by is being raised: 3 of 12 kinds of building have their timbers up. / What stands close by is being raised: 4 of 12 kinds of building have their timbers up. / What stands close by is being raised: 5 of 12 kinds of building have their timbers up. / What stands close by is being raised: 6 of 12 kinds of building have their timbers up. / What stands close by is being raised: 7 of 12 kinds of bu
 ok   C7 the card says what is being built, in 14 different lines, and nothing once it stands
 ok   C7 set down in settlement_hamlet_1_c after 26.9 s, and it stands whole
+FAIL C5 planted, each house four seconds slow to read: whole only 0 m off, and its silhouette till then
+COUNTRY HOLDS: FAIL (14/18)
+```
+
+test_country_holds, every line:
+```
+region settlement hamlet_1 "" at (60, -700): fish, green round well_square, 13 buildings, hearthfolk, mixed_forest
+region settlement hamlet_2 "" at (-480, -300): timber, street round timber_yard, 6 buildings, hedgefolk, deepwood
+region settlement hamlet_3 "" at (-180, 560): grain, cross round green, 13 buildings, imperial, temperate_meadow
+     53 sites, 68 kinds of house in the country, 38 of them near home; the largest place settlement_hamlet_1_c, 12 kinds, 677 m off
+ok   C1 every silhouette stands after 77.4 s; at most 37 houses were held for it (near home 38, allowed 50, in the country 68)
+ok   C2 at home 22 houses are held, the sites near need 38
+ok   C2 two hundred more places far off: 21 kinds wanted at home, 21 before
+ok   C2 planted, every site wanted as it once was: 253
+ok   C3 the largest place's silhouette and all its houses are on disk
+FAIL C3 house by house it is the one made in plan order (15412 corners; no colour further off than 0.6953)
+ok   C4 a house let go leaves its door, chimney and lamps, and nothing heavy
+ok   C4 it comes back the same
+ok   C4 a burnt house is a kind of its own, on disk too
+FAIL C5 every site whole or a silhouette, never neither or both, in every frame of the ride (9 frames bad; first: settlement_hamlet_3_g-1_-2 both at 583 m)
+     turned whole at (m): { "poi_shipwreck_319_-477": 501.460060764884, "settlement_hamlet_1_g0_2": 478.363831607109, "poi_waystation_-155_-564": 427.450806277259, "settlement_hamlet_2_c": 479.828815426195, "settlement_hamlet_2_g-1_-1": 537.864136422838, "settlement_hamlet_1_g1_0": 432.771755425189, "settlement_hamlet_1_g-1_0": 442.407605822069, "settlement_hamlet_1_c": 423.574377425625, "settlement_hamlet_1_g0_0": 441.226238386061, "settlement_hamlet_1_g0_-1": 454.996042412183, "settlement_hamlet_1_g1_-1": 456.655304985413, "settlement_hamlet_1_g-1_-1": 469.899978637695, "settlement_hamlet_1_g-1_-2": 494.549865722656, "poi_hermit_hut_-84_-762": 506.872670652951, "settlement_hamlet_1_g2_-1":
+ok   C5 settlement_hamlet_1_c turned whole 424 m before the rider
+FAIL C6 the second visit holds 27 houses at most, the first 35
+ok   C6 home again, 18 and 19 houses are held (near home: 38); static memory 3562 and 3545 MB
+ok   C6 it does not grow from one visit to the next
+ok   C7 planted: before the arrival nothing stands there, and houses_stand says so
+ValleyWorld arrival: @CharacterBody3D@12198 held at (60.00, 26.75, -700.00) until the ground there is live
+ValleyWorld arrival: @CharacterBody3D@12198 set down at (60.00, 26.75, -700.00) after 13.2 s
+     the card said: What stands close by is being raised: 0 of 12 kinds of building have their timbers up. / What stands close by is being raised: 1 of 12 kinds of building have their timbers up. / What stands close by is being raised: 2 of 12 kinds of building have their timbers up. / What stands close by is being raised: 3 of 12 kinds of building have their timbers up. / What stands close by is being raised: 4 of 12 kinds of building have their timbers up. / What stands close by is being raised: 5 of 12 kinds of building have their timbers up. / What stands close by is being raised: 6 of 12 kinds of building have their timbers up. / What stands close by is being raised: 7 of 12 kinds of bu
+ok   C7 the card says what is being built, in 14 different lines, and nothing once it stands
+ok   C7 set down in settlement_hamlet_1_c after 13.2 s, and it stands whole
 FAIL C5 planted, each house four seconds slow to read: whole only 0 m off, and its silhouette till then
 COUNTRY HOLDS: FAIL (14/18)
 ```
