@@ -48,8 +48,8 @@
 | test_n_audit2_e2e_on_818bd4e4 | **red** (exit 5) | 131 | 3.1 | 0 | 1 |
 | test_n_band_e2e_on_818bd4e4 | **red** (exit 3) | 319 | 3.0 | 0 | 1 |
 | test_n_fix_barrel_dog_again_alone | **red** (exit 5) | 95 | 3.1 | 0 | 1 |
-| test_n_audit2_e2e_again_alone | **red** (exit 1) | 134 | 3.0 | 1 | 1 |
-| test_n_band_e2e_again_alone | **red** (exit 2) | 311 | 3.1 | 1 | 1 |
+| test_n_audit2_e2e_again_alone | **red** (exit 1) | 134 | 3.0 | 0 | 1 |
+| test_n_band_e2e_again_alone | **red** (exit 2) | 311 | 3.1 | 0 | 1 |
 
 
 

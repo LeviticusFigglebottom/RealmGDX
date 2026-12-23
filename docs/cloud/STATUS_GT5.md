@@ -8,9 +8,9 @@ Written 19:22 UTC at the lead's word; kept true below. GT5 is a test runner: it 
 **Branch**: `claude/cloud-gt5-runner` 47c8f022: the runner's scripts and a README (`tools/ci/gt5/`), working, not for merging. Nothing else is unpushed.
 
 **In work, in this order**
-1. `1223_155637_one-playtest3_f`: core rows 420 to 457 of the playtest tree, since 18:55 UTC on the frozen 5ab9c11b. One red so far: `test_n_fix_barrel_dog` (5 rows: a townsman's prompt in the barrel's place, no prompt on arrival). A red is run again alone and on claude/one 818bd4e47.
-2. `1223_183642_look` (1f298c7d), then `1223_184320_look-ahead-c` (44153ba5), then `1223_191516_perf-arrive` (b5327e20; test_ways_ridden as its seven sets).
-3. What is left of `1223_164330_look` (test_site_dungeon_build and _play in parts by kind), `1223_171559_look` (test_live_play_fixes_b on its base 78d49c98), and the expert rows of `1223_051948_dungeons` (old_blood).
+1. Finished 19:41 UTC: `1223_155637_one-playtest3_f`, core rows 420 to 457 of the playtest tree (5ab9c11b, withdrawn by the owner's word for rig and aim): 35 green, 3 red (test_n_fix_barrel_dog, test_n_audit2_e2e, test_n_band_e2e), all red on 818bd4e47 too.
+2. `1223_184320_look-ahead-c` (44153ba5), then `1223_191516_perf-arrive` (b5327e20; test_ways_ridden as its seven sets), then `1223_193047_look` (ea456e1f, the same).
+3. What is left of `1223_164330_look` (test_site_dungeon_build and _play in parts by kind), and the expert rows of `1223_051948_dungeons` (old_blood).
 
 Not GT5's any more: the nine suites of `1223_181003_nature` (GT3). Open and unclaimed when this was written: `1223_051952`, `051957`, `052006_dungeons`, `1223_182359_first-morning`, `1223_183033_lords1`.
 
@@ -19,7 +19,7 @@ Not GT5's any more: the nine suites of `1223_181003_nature` (GT3). Open and uncl
 - The other 18 MB in the sweep came with the trees' crowns (926930d8); the sweep now weighs what is made once by itself.
 - test_settlement_actors: only its planted row of seed 4 is red (batches 2, 4, 5): the test needs another seed, the game's row holds.
 - test_m_deeds_live, two WORLDLINE rows (the arson): red on the old trunk 818bd4e4.
-- test_live_play_fixes_b ARCH on claude/look-gorge-wip: 167 mesh surfaces, 120 allowed; not yet compared with its base.
+- test_live_play_fixes_b ARCH on claude/look-gorge-wip: 167 mesh surfaces, 120 allowed; the same on its base 78d49c98, so it is the trunk's.
 - test_valley_mounts PERF, test_region_safety's loading card, test_ai_round_three: times, they flip with load.
 
 **Traps**
