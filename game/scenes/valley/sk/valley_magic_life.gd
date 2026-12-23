@@ -115,6 +115,7 @@ static func left_hand(lv: Node, slot: int, recipe: Dictionary, from: Vector3, to
 		return
 	if String(recipe.get("substance", "")) == "rot":
 		c.note_rot(slot)
+	BodyMarks.on_cast(lv, slot, recipe, bool(res.get("matter", false)) and not bool(recipe.get("plain", false)))
 	var judged := MagicLaw.on_cast(lv, slot, recipe, from, res)
 	var ml := of(lv)
 	if ml != null:
@@ -130,6 +131,7 @@ static func left_hand(lv: Node, slot: int, recipe: Dictionary, from: Vector3, to
 func on_valley_tick(lv: Node, dt: float) -> void:
 	SpellField.of(lv).tick(dt)
 	MagicLaw.tick(lv, dt)
+	BodyMarks.of(lv).tick(lv, dt)
 
 
 static func plain_recipe(school: String, form: String) -> Dictionary:
@@ -165,6 +167,7 @@ static func keep_vigil(lv: Node, choice_id: String) -> Dictionary:
 	var r := c.learn(int(lv.get(&"local_slot")), "schools", id, "shrine")
 	if bool(r["ok"]):
 		ValleyLawLife.pass_minutes(lv, int(r["minutes"]))
+		BodyMarks.on_vigil(lv, int(lv.get(&"local_slot")))
 	return {"ok": bool(r["ok"]), "title": _place_word(c, "shrine", "title"),
 		"text": c.word("learned", "", {"name": school_name(id)}) if bool(r["ok"]) else refusal(c, r)}
 

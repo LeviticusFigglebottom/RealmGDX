@@ -248,24 +248,43 @@ func strike(sp: Dictionary, target: RigActor, at: Vector3, from: Vector3, attack
 	if bool(w.turned) and float(info.damage) <= 0.5:
 		info.result = &"turned"
 		return info
+	var on := conducts(lv, target, String(sp.school), field)
+	info.damage = float(info.damage) * float(on.hurt)
+	info["wet"] = bool(on.wet)
+	info["metal"] = bool(on.metal)
+	if SpellField.wears_iron(lv, target.slot):                 # cloud SK magic: iron draws the storm on the hero too
+		var iron := SpellField.on_iron(String(sp.school), "iron")
+		if not iron.is_empty():
+			info.damage = float(info.damage) * float(iron.mult)
+			info.dtype = String(sp.school)                     # (no plate turns it)
 	var before := target.hp
 	info.result = target.receive_hit(info)
 	info.hp_lost = maxf(0.0, before - target.hp)
-	if info.result == &"hit" and not info.warded:
-		_touch(String(sp.school), target)
+	if info.result == &"hit" and not info.warded and float(on.touch) > 0.0:
+		_touch(String(sp.school), target, float(on.touch))
 	return info
 
 
-## What his school leaves on the one it hit: short, and never the death of him.
-func _touch(school: String, target: RigActor) -> void:
+## Water and metal on the one it reaches (SpellField.conducts): {hurt, touch, wet, metal}.
+static func conducts(lv: Node, target: RigActor, school: String, field: Object = null) -> Dictionary:
+	var f := field
+	if f == null and lv != null:
+		f = SpellField.of(lv)
+	if f == null or not f.has_method(&"conducts"):
+		return {"hurt": 1.0, "touch": 1.0, "wet": false, "metal": false}
+	return f.call(&"conducts", target, school)
+
+
+## What his school leaves on the one it hit, `k` times the usual: short, and never the death of him.
+func _touch(school: String, target: RigActor, k := 1.0) -> void:
 	var t: Dictionary = (rules().get("touches", {}) as Dictionary).get(school, {})
 	match String(t.get("kind", "")):
 		"burn":
-			burn(target, float(t.s), float(t.hp_per_s))
+			burn(target, float(t.s) * k, float(t.hp_per_s))
 		"slow":
-			target.vitals.limp = maxf(target.vitals.limp, float(t.s))
+			target.vitals.limp = maxf(target.vitals.limp, float(t.s) * k)
 		"jolt":
-			target.vitals.stamina = maxf(0.0, target.vitals.stamina - float(t.stamina))
+			target.vitals.stamina = maxf(0.0, target.vitals.stamina - float(t.stamina) * k)
 
 
 func burn(target: RigActor, s: float, hp_per_s: float) -> void:

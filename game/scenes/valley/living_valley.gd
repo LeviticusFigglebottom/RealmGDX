@@ -136,6 +136,9 @@ var _hud_last_sig := ""
 var _hud_skipped_refreshes := 0
 var _last_district_name := ""
 var _initial_load_path := ""
+## Why the save this valley was to open could not be opened ("" when it was, or when none was asked for). The valley then
+## stops before it builds or saves anything, and the launcher goes back to the title: it must never go on as a new journey.
+var load_failed := ""
 
 var _active_projectiles: Array[RangedArrowProjectile] = []
 var _equipped_world_weapon: Node3D = null
@@ -585,6 +588,13 @@ func _ready() -> void:
 				_hamlet_idx = loaded_idx
 			session.slot_locations[local_slot] = session.active_settlement_id
 			active_theme_id = session.theme_id
+		else:
+			load_failed = String(init_ld.get("error", "the save could not be restored"))
+	elif _initial_load_path != "" and String(session_config.get("mode", "")) == "load_game":
+		load_failed = "the save is not there any more"
+	if load_failed != "":
+		printerr("REALM Living Valley: the saved journey could not be opened: ", load_failed)
+		return
 	session_config.erase("chronicle")     # the session has it now; kept here it would outlive the first loaded save
 	SaveGame.forget_read()                # a new journey: the save the title read last is not wanted (hundreds of MB)
 
@@ -1094,6 +1104,19 @@ func _mount_audio_stack() -> void:
 func _mount_autosave() -> void:
 	autosave_manager = AutosaveManager.new(prefs_store, _effective_saves_root(), true)
 	autosave_manager.autosave_completed.connect(_on_autosave_completed)
+	_name_new_journey()
+
+
+## A journey's folder was named by its seed alone, and every player is offered the same seed first: his second New Journey
+## saved over his first. A new journey takes the next free name; the name goes with it in every save's header.
+func _name_new_journey() -> void:
+	if String(session_config.get("mode", "")) != "new_game" or _initial_load_path != "" or session == null or session.game_session == null:
+		return
+	var named := session.game_session.world_id
+	var n := 2
+	while DirAccess.dir_exists_absolute(String(autosave_manager.resolve_world_dir(session.game_session.world_id).get("path", ""))):
+		session.game_session.world_id = "%s-%d" % [named, n]
+		n += 1
 
 
 func _mount_hud_and_pause() -> void:
@@ -1683,7 +1706,7 @@ func _spawn_local_player() -> void:
 	# The hero is the villagers' body at the villagers' size (scale 1.0), dressed in voxels (GearLayers).
 	# P5: the character the player made (journey.creator; today's soldier hero without one).
 	_ensure_gear()
-	var hero_desc: Dictionary = valley_gear.spawn_desc(CreatorJourney.hero_desc(session_config, local_slot, session))
+	var hero_desc: Dictionary = BodyMarks.spawn_desc(self, valley_gear.spawn_desc(CreatorJourney.hero_desc(session_config, local_slot, session)))
 	player_actor = RigWorld.spawn_actor(world, spawn_w, PI, mat, glow, hero_desc, &"", 1001 + local_slot)
 	# cloud SK magic: a new body counts its swings from one. The numbers kept from the body before a load would read its
 	# first shot or spell as one already loosed, and swallow it (test_sk_magic_core MC7b).
@@ -2629,7 +2652,7 @@ func action_toggle_dungeon(restoring := false) -> void:
 		if hud != null:
 			hud.refresh(session, world, current_camera_label(), _in_dungeon)
 			if not restoring:
-				hud.show_toast(SettlementEntrances.enter_line(self, "You go down into the Hollowbone Barrow."))  # B1: the site gone in by
+				hud.show_toast(SettlementEntrances.enter_line(self, String(BarrowEnd.text()["going_in"])))  # B1: the site gone in by
 		_site_room = ""
 		_site_level_visited()
 		LoadTrace.add("enter.hud", lt)
@@ -2638,8 +2661,9 @@ func action_toggle_dungeon(restoring := false) -> void:
 			request_valley_autosave(AutosaveManager.TRIGGER_DUNGEON_ENTRY, "Entered %s" % dungeon_place_name(), true)
 		LoadTrace.add("enter.save", lt)
 	else:
-		var p := world.world_pos(Vector3(world.anchors.dungeon_portal))
-		world.teleport_player(player_actor, by_mouth.get("pos", p + Vector3(-1.5, 0.3, 0.0)))  # B1: out by the mouth gone in by, facing out
+		if by_mouth.is_empty():
+			by_mouth = world.barrow_way_up()
+		world.teleport_player(player_actor, by_mouth["pos"])  # B1: out by the mouth gone in by, facing out
 		if by_mouth.has("yaw"):
 			player_actor.face_yaw = float(by_mouth["yaw"])
 			player_actor.rotation.y = player_actor.face_yaw
@@ -2655,7 +2679,7 @@ func action_toggle_dungeon(restoring := false) -> void:
 		if hud != null:
 			hud.refresh(session, world, current_camera_label(), _in_dungeon)
 			if not restoring:
-				hud.show_toast(SettlementEntrances.out_line(self, "You come back up into %s." % session.settlement_name()))  # B1: the mouth come out by
+				hud.show_toast(SettlementEntrances.out_line(self, String(BarrowEnd.text()["coming_out"])))  # B1: the mouth come out by
 
 
 ## The pages' dress for where he is now, then the music's mood: some 50 and 100 ms, so in play each has a frame of its own
@@ -2692,7 +2716,7 @@ func site_dungeon_slot_here() -> int:
 func dungeon_place_name() -> String:
 	var slot := site_dungeon_slot_here()
 	var t := world.site_dungeons.title(slot) if slot >= 0 else ""
-	return t if t != "" else "Hollowbone Barrow"
+	return t if t != "" else String(BarrowEnd.text()["name"])
 
 
 ## Puts the light and air of the site level the player stands in into the atmosphere (none: the common underground).
@@ -2799,14 +2823,25 @@ func site_dungeon_trap_tick() -> String:
 	return String(t.trap)
 
 
-## The interact prompt in a site level ("" when nothing is in reach: the key is then the way out).
+const WAY_OUT_WORDS := "[@interact] Climb back up"
+
+
+## The interact prompt under ground ("" when nothing is in reach: the key then does nothing). The way out is where he came in.
 func site_dungeon_prompt() -> String:
 	var slot := site_dungeon_slot_here()
 	if slot < 0:
-		return ""
+		return world.barrow_end.prompt(player_actor.global_position) if _in_dungeon and world != null and world.barrow_end != null else ""
 	if world.site_dungeons.at_mouth(slot, player_actor.global_position):
-		return ""
+		return WAY_OUT_WORDS
 	return world.site_dungeons.use_prompt(slot, world.site_dungeons.nearest_use(slot, player_actor.global_position))
+
+
+## Where the key is the way up: at the foot of the way he came down, and nowhere else.
+func at_way_out(pos: Vector3) -> bool:
+	var slot := site_dungeon_slot_here()
+	if slot >= 0:
+		return world.site_dungeons.at_mouth(slot, pos)
+	return world.barrow_end == null or world.barrow_end.use_at(pos) == "way_out"
 
 
 ## Uses the key, lock, lever, secret, door, reward or stair in reach in a site level (its effect over the CommandBus).
@@ -2814,7 +2849,7 @@ func site_dungeon_prompt() -> String:
 func site_dungeon_interact() -> bool:
 	var slot := site_dungeon_slot_here()
 	if slot < 0:
-		return false
+		return world.barrow_end != null and world.barrow_end.use(self, player_actor.global_position)
 	var sd: ValleySiteDungeons = world.site_dungeons
 	var pos := player_actor.global_position
 	if sd.at_mouth(slot, pos):
@@ -2833,11 +2868,12 @@ func site_dungeon_interact() -> bool:
 				_site_level_visited())
 		return true
 	var res := sd.use_point(slot, String(u.id), local_slot, sd.room_at(slot, pos))
-	if String(u.id).begins_with("reward:") and bool(res.get("ok", false)):
-		if SiteLoot.on_reward(self, slot, res):   # cloud DB loot: the find said, a chart's site on the map; no old chest
-			return true
-		var st: Dictionary = sd.slots[slot]
-		valley_gear.open_find("%s|%s" % [String(st.site_id), String(u.id)], int(((st.built.mission_points as Dictionary).get(String(u.id), {}) as Dictionary).get("tier", 1)))
+	var st: Dictionary = sd.slots[slot]
+	var chest := "%s|%s" % [String(st.site_id), String(u.id)]
+	if String(u.id).begins_with("reward:") and bool(res.get("ok", false)) and SiteLoot.on_reward(self, slot, res):
+		return true                # cloud DB loot: the find said, a chart's site on the map; no old chest
+	if String(u.id).begins_with("reward:") and (bool(res.get("ok", false)) or valley_gear.has_found("find.%s" % chest)):
+		valley_gear.open_find(chest, int(((st.built.mission_points as Dictionary).get(String(u.id), {}) as Dictionary).get("tier", 1)))
 		return true
 	if hud != null:
 		hud.show_toast(_site_use_line(res))
@@ -3017,7 +3053,7 @@ func action_rest_tavern() -> Dictionary:
 	session.surfaces.submit(local_slot, &"rent_room", {inn_id = &"sunken_flagon", nights = 1})
 	session.surfaces.submit(local_slot, &"rest", {kind = &"sleep", hours = 8})
 	session.surfaces.flush()
-	ValleyOrientation.after_rest(self, rests_before)  # prod-quest: a night's rest runs the living clock to first light
+	ValleyOrientation.after_rest(self, rests_before, true)  # prod-quest: a night's rest runs the living clock to first light
 	var rests_after := int(session.surfaces.player_state(local_slot).get("rest_count", 0)) if session.surfaces.has_player(local_slot) else 0
 	if rests_after <= rests_before:  # cloud X: no room was paid for, so no night passed; say so instead of a sleep
 		if hud != null:
@@ -3492,8 +3528,8 @@ func action_context_interact() -> void:
 	if _in_dungeon:
 		if valley_gear != null and not valley_gear.candidate(pos).is_empty():   # what he laid down below
 			valley_gear.take_heap(String(valley_gear.candidate(pos)["ref"]))
-		elif not site_dungeon_interact():  # WIRING.md item 6: a site level's key, lock, lever, secret or stair
-			action_toggle_dungeon()        # else the key is the way out, and the HUD says so (dungeon_prompt)
+		elif not site_dungeon_interact() and at_way_out(pos):  # WIRING.md item 6: a site level's key, lock, lever, secret or stair
+			action_toggle_dungeon()        # the way out is where he came down; elsewhere no words and no act (dungeon_prompt)
 		return
 	if ValleyTalk.of(self).is_open():
 		return
@@ -3543,7 +3579,7 @@ func action_forge_shift() -> Dictionary:
 ## anybody underground, PC play review).
 const LEGACY_USES := [
 	{"act": &"forge", "anchor": "smithy_yard", "words": "[@interact] Work at the smithy"},
-	{"act": &"barrow", "anchor": "dungeon_portal", "words": "[@interact] Descend into Hollowbone Barrow"},
+	{"act": &"barrow", "anchor": "barrow_mouth", "words": ""},      # its theme's words (hollowbone.json)
 	{"act": &"rest", "anchor": "tavern_door", "words": "[@interact] Rest at the tavern"},
 ]
 ## Tests only (test_z_belorgard_fit FIT8, test_z_e_rule: the planted fault): the old uses act at their old reach
@@ -3551,7 +3587,9 @@ const LEGACY_USES := [
 var planted_old_reach := false
 
 
-## The old use at `pos` ({act, words, distance_m}; {} when none is in reach): the nearest row of LEGACY_USES.
+## The old use at `pos`, {act, words, distance_m}, the nearest of LEGACY_USES; {} when none is within
+## ValleyHUD.PROXIMITY_PROMPT_RADIUS_M (the smithy along its front, SMITHY_REACH_M from the forge; the barrow all the way
+## from before its arch to the foot of its stair).
 func legacy_use(pos: Vector3) -> Dictionary:
 	if world == null or _in_dungeon:
 		return {}
@@ -3568,9 +3606,13 @@ func legacy_use(pos: Vector3) -> Dictionary:
 		var d := Vector2(pos.x - wp.x, pos.z - wp.z).length()
 		if k == "smithy_yard":    # the smithy is a building: its work is offered along its front, not at one point
 			d = maxf(0.0, d - (ValleyHUD.SMITHY_REACH_M - ValleyHUD.PROXIMITY_PROMPT_RADIUS_M))
+		var words := String(row["words"])
+		if k == "barrow_mouth":
+			d = world.barrow_mouth_m(pos)
+			words = "[@interact] " + String((BarrowEnd.text()["prompts"] as Dictionary)["mouth"])
 		if d <= best_d and (best.is_empty() or d < float(best["distance_m"])):
 			best_d = d
-			best = {"act": row["act"], "words": String(row["words"]), "distance_m": d}
+			best = {"act": row["act"], "words": words, "distance_m": d}
 	if not best.is_empty() and best["act"] == &"forge":
 		best["words"] = ValleyHUD._smithy_prompt(self, String(best["words"]))   # lane X: "worked today, again after dawn"
 	return best
@@ -3597,10 +3639,9 @@ func legacy_key_action(pos: Vector3) -> StringName:
 	return lu["act"] if not lu.is_empty() else &""
 
 
-## The words for the key below ground: what lies or stands in reach, else the way out.
+## The words for the key below ground: what lies or stands in reach, or the way out where he came down; else none.
 func dungeon_prompt() -> String:
-	var words := interact_prompt()
-	return words if words != "" else "[@interact] Leave %s" % dungeon_place_name()
+	return interact_prompt()
 
 
 func quick_save_path() -> String:
@@ -4478,6 +4519,7 @@ func action_fire_recurve_bow(draw_amount: float = 1.0, arrow_variant: String = "
 	for rid: RID in _player_shot_exclude():
 		proj.exclude_rids.append(rid)
 	proj.impacted.connect(_on_player_projectile_impacted)
+	var sk_pin := SkActs.of(self).nock_pin(proj, clamped_draw)      # cloud SK act: ranged.act_pin
 	player_projectiles_root.add_child(proj)
 	_active_projectiles.append(proj)
 	var shooter := valley_gear.gear.in_hand() if valley_gear != null and valley_gear.gear != null else null
@@ -4509,6 +4551,7 @@ func action_fire_recurve_bow(draw_amount: float = 1.0, arrow_variant: String = "
 		"armor_pierce": ap,
 		"draw": clamped_draw,
 		"headshot_mult": proj.headshot_mult,
+		"sk_pin": sk_pin,
 		"projectile": proj,
 		"aim_point": shot["aim_point"],
 		"muzzle": shot["muzzle"],
@@ -4783,7 +4826,21 @@ func action_cast_spell(charge_amount: float = 1.0) -> Dictionary:
 var _cast_press_id := -1
 
 
+## cloud SK act (mysteries.act_open_hand): with no staff in hand, a readied spell of the mysteries' schools still goes from
+## the open palm: its touch alone, at arm's length, for half as much Will again.
+const OPEN_HAND_WILL := 1.5
+
+func open_hand() -> bool:
+	if weapon_loadout == null or player_actor == null or _active_archetype() == "spell_staff" or not SkActs.has_act(session, local_slot, "mysteries.act_open_hand"):
+		return false
+	var sp := _valley_spells().spell_of(local_slot)
+	return not sp.has("composed") and ValleySpellCaster.sk_skill_of(SkillBook.of(session), String(sp.get("school", ""))) == "mysteries"
+
+
 func action_press_cast() -> void:
+	if open_hand() and not player_actor.is_down() and not player_actor.is_riding():
+		action_cast_spell_touch()
+		return
 	if player_actor == null or player_actor.fsm == null or _active_archetype() != "spell_staff":
 		action_cast_spell()
 		return
@@ -4797,7 +4854,8 @@ func action_press_cast() -> void:
 func action_cast_spell_touch() -> Dictionary:
 	if player_actor == null or weapon_loadout == null:
 		return {"ok": false}
-	if String(weapon_loadout.get_active_loadout().get("archetype", "")) != "spell_staff":
+	var bare := open_hand()                    # cloud SK act
+	if String(weapon_loadout.get_active_loadout().get("archetype", "")) != "spell_staff" and not bare:
 		if player_actor.anim != null:
 			player_actor.anim.hit_react(Vector3(0.0, 0.0, -0.15), 0.2)
 		return {"ok": false, "why": "no staff in hand"}
@@ -4806,7 +4864,10 @@ func action_cast_spell_touch() -> Dictionary:
 	var to: Vector3 = shot["aim_point"]
 	var reach := minf(from.distance_to(to), spell_touch_reach())     # onto the thing itself (it stopped at 1.5 m, short of what it was aimed at)
 	var at := from + (to - from).normalized() * reach
+	_valley_spells().hand_mult = OPEN_HAND_WILL if bare else 1.0
 	var res := _valley_spells().cast(local_slot, from, at, true)
+	_valley_spells().hand_mult = 1.0
+	res["open_hand"] = bare
 	_set_staff_rig_charge(0.0)
 	_staff_charge_t = 0.0
 	if bool(res.get("ok", false)):
@@ -4973,7 +5034,8 @@ func _set_staff_rig_charge(amount: float) -> void:
 
 func _on_player_projectile_impacted(hit_info: Dictionary) -> void:
 	if combat_encounters != null and is_instance_valid(combat_encounters):
-		combat_encounters.register_projectile_hit(hit_info)
+		combat_encounters.register_projectile_hit(SpellField.of(self).bolt_meets(hit_info)   # cloud SK magic: water and metal on him
+			if String(hit_info.get("variant", "")) == "spell_bolt" else hit_info)
 	if String(hit_info.get("variant", "")) == "spell_bolt":
 		SpellField.of(self).bolt_landed(local_slot, hit_info)   # cloud SK magic: what the known bolts lay on a body
 
@@ -5267,6 +5329,7 @@ func _show_combat_sides(rows: Array, ranged: bool) -> void:
 
 func _on_combat_hit(hit_info: Dictionary) -> void:
 	last_combat_hit = hit_info.duplicate(true)
+	BodyMarks.on_blow(self, hit_info)
 	# cloud SK magic: the second and later bodies of one spell do not wear the staff again, and what burns on in a
 	# body is no blow of the hero's: no wear, no freeze, no kick (a death by it is still his).
 	var sk_src := String(hit_info.get("source", "melee"))

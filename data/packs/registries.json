@@ -3041,6 +3041,11 @@
    "collections": []
   },
   {
+   "id": "themes.dungeons.hollowbone",
+   "match": "themes/*/dungeons/hollowbone.json",
+   "collections": []
+  },
+  {
    "id": "themes.dungeons.judge",
    "match": "themes/*/dungeons/judge.json",
    "collections": []
@@ -3897,6 +3902,11 @@
   {
    "id": "magic.walked",
    "match": "magic/walked.json",
+   "collections": []
+  },
+  {
+   "id": "magic.body_marks",
+   "match": "magic/body_marks.json",
    "collections": []
   },
   {

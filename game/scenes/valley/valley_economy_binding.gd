@@ -147,9 +147,15 @@ func hub_ctx() -> Dictionary:
 		"political_actions": session.hub_political,  # P5: the Council page's verbs (rank-gated, council_seat)
 		"notables_sim": session.hub_notables,
 		"market_state": market_state(),
+		"skill_trees": skill_trees,           # cloud SK: the Character page's attribute points and perk choices
 		"realm_treasury": realm_treasury,     # the Treasury & Council page's badge: the vault a ruler commands
 		"enable_m7_tabs": true,
 	}
+
+
+## The skill trees' screen model of the local player (cloud SK), for the Character page.
+func skill_trees() -> SkillTreeModel:
+	return SkillTreeModel.new(session, _slot()) if session != null else null
 
 
 ## The realm treasury the local slot commands: {realm, treasury, tax} when its person rules the realm they are sworn
@@ -848,6 +854,8 @@ func apply_restored() -> Dictionary:
 		if d.get("loadout") is Dictionary:      # a journey from before the quick bar: its four weapons become his own things
 			var pid := int((vg as ValleyGear).ledger().slot_state(_slot()).get("person_id", 0)) if (vg as ValleyGear).ledger() != null else 0
 			(vg as ValleyGear).gear.adopt_old_loadout(d["loadout"], GearMaker.context(session, pid))
+		if host.get("world") is ValleyWorld:
+			(vg as ValleyGear).settle_heaps((host.get("world") as ValleyWorld).settled)
 		(vg as ValleyGear).sync(true)
 		res["loadout"] = true
 	var actor: Variant = host.get("player_actor")

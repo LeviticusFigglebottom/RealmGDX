@@ -5,5 +5,13 @@
     "name": "Sky-Calling",
     "doc": "Calling fire, frost, lightning and wind.",
     "work": "sky-calling"
+  },
+  "perks": {
+    "elements_2a": {
+      "doc": "When your Will is spent, a calling of fire, frost, sky or wind still goes: it takes your own blood for the rest, never the last of it."
+    }
+  },
+  "lines": {
+    "act.elements.blood": "The calling takes its price in blood."
   }
 }

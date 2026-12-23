@@ -7,6 +7,7 @@ extends RefCounted
 ## 10.5 m chambers, the crypt 10 m wide, the rest 9 m, the passages 3.25 m with 2.25 m doors, with the same rooms,
 ## doors, stairs and passages in the same places relative to one another. The lairs are dressed here (cover, bones and webs along the walls, the floor left open), the warren
 ## gets side burrows its goblins come out of, and each lair has its own pools of light (`plan.lair_lights`).
+## The room at the end holds the hero the barrow was raised for (`lay_the_hero`; BarrowEnd is what a player does there).
 ## Pure data and seeded (RealmRng through DungeonGrammar); safe on a worker thread.
 
 const LAIR_HALF := 84                # 10.5 m square
@@ -322,6 +323,60 @@ static func _web_hollow(b: DungeonBuilder, k: BedroomKit, plan: DungeonGrammar.P
 	# Moonlight through a crack in the roof: the one clear pool, over the middle of the floor.
 	var m := _mid(r)
 	_pool(plan, Vector3(m.x, fy + 56, m.y), Color(0.56, 0.68, 0.95), 3.4, 6.0)
+
+
+# ------------------------------------------------------------------ the end of it: the hero on his bier
+
+const HERO_TEXT := "dungeons/hollowbone.json"
+
+
+## The bier of the barrow's hero at `c` (on the floor) and the stone behind it (BarrowHero lies on it), `toward` the way
+## from the doors to him. The chest itself is BarrowEnd's (it opens); its place is left free. Fills `r.bier`.
+static func lay_the_hero(b: DungeonBuilder, k: BedroomKit, plan: DungeonGrammar.Plan, r: Dictionary, c: Vector3i, toward: Vector3i) -> void:
+	var t := ThemeData.table(HERO_TEXT)
+	var right := Vector3i(-toward.z, 0, toward.x)       # of one who stands before him and looks at him
+	var put := func(across: int, deep: int, up: int, group: StringName, shade: int) -> void:
+		var p := c + right * across + toward * deep + Vector3i(0, up, 0)
+		b.put(p.x, p.y, p.z, group, shade)
+	# Two steps of worn stone and the slab.
+	for deep in range(-11, 12):
+		for across in range(-22, 23):
+			for up in 10:
+				var half := Vector2i(22, 11) if up < 2 else (Vector2i(19, 8) if up < 8 else Vector2i(20, 9))
+				if absi(across) > half.x or absi(deep) > half.y:
+					continue
+				if absi(across) == half.x and absi(deep) == half.y:
+					continue                                # corners knocked off
+				var worn := int(VoxelVolume.hash3(across / 3, up, deep / 3) * 1.99)
+				var niche := up >= 3 and up < 7 and deep == -8 and posmod(across + 19, 8) >= 2 and posmod(across + 19, 8) < 6
+				if niche:
+					put.call(across, deep, up, &"dark", 0)
+					continue
+				put.call(across, deep, up, &"cstone", (3 if up >= 8 else 1) + worn)
+	# A cloth under him, over the edge toward whoever comes.
+	for across in range(-15, 16):
+		for deep in range(-6, 7):
+			put.call(across, deep, 10, &"rug", 0 if absi(across) == 15 or absi(deep) == 6 else 1 + int(VoxelVolume.value_noise(across / 5.0, deep / 4.0, 17) * 1.6))
+	for across in range(-6, 7):
+		for up in range(4, 11):
+			put.call(across, -10, up, &"rug", 0 if absi(across) == 6 or up == 4 else 1 + int(VoxelVolume.value_noise(across / 5.0, up / 4.0, 17) * 1.6))
+	# The body of the stone at his back. Its face, the words in it, himself and his shield are BarrowHero's.
+	for up in 54:
+		var half := BarrowHero.stone_half(up)
+		for across in range(-half, half + 1):
+			for deep in range(16, 20):
+				put.call(across, deep, up, &"cstone", int(VoxelVolume.hash3(across / 4, up / 3, 9) * 1.99))
+	# Candles that should have gone out long ago, and their light on him.
+	var lamp: Array = (t["lights"] as Dictionary)["candle"]
+	var over: Array = (t["lights"] as Dictionary)["over_him"]
+	for side: int in [-1, 1]:
+		var cp := c + right * side * 27 + toward * 6
+		k.candelabra(cp)
+		_pool(plan, Vector3(cp) + Vector3(0.0, 17.0, 0.0) - Vector3(toward) * 6.0, Color.html(String(lamp[0])), float(lamp[1]), float(lamp[2]))
+	_pool(plan, Vector3(c) + Vector3(0.0, 46.0, 0.0) - Vector3(toward) * 12.0, Color.html(String(over[0])), float(over[1]), float(over[2]))
+	# One walks round behind the stone: without a light of its own its back was a black slab.
+	_pool(plan, Vector3(c) + Vector3(0.0, 34.0, 0.0) + Vector3(toward) * 46.0, Color.html(String(lamp[0])), 2.2, 5.0)
+	r.bier = {at = c, toward = toward, right = right, chest = c + right * 34 - toward * 14, stone = c + toward * 14}
 
 
 static func _cocoon(b: DungeonBuilder, c: Vector3i, size: float) -> void:

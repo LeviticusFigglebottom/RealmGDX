@@ -122,6 +122,7 @@ func ensure(lv: Node) -> SkillBook:
 		_book.configure({"skill_speed": ws.skill_rate, "perk_pace": ws.perk_pace})
 	if not _book.is_seeded(_slot):
 		seed_start(lv)
+	SkActs.of(lv)                       # the acts that answer to a key (docs/cloud/sk/ACTS.md)
 	if ws != null and ws != _ws_bound:
 		_ws_bound = ws
 		ws.perk_gate = Callable(_book, &"legacy_allowed")

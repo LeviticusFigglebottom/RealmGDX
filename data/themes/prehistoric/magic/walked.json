@@ -1,0 +1,225 @@
+{
+ "format": "realm-theme-magic/1",
+ "schema_version": 1,
+ "theme": "prehistoric",
+ "doc": "What the walked valley says about learning and marking spells, in this theme's words (data/magic/walked.json). The file is read whole, so it holds every key the default theme's file holds (test_sk_magic_words).",
+ "coin": "coppers",
+ "marks": {
+  "washed": "The ash comes off your hands and goes away with the water."
+ },
+ "foes": {
+  "tell": {
+   "heat": "{name} breathes on a coal that is not there, and it brightens.",
+   "cold": "{name} draws the warmth out of the air into one open hand: step out of its line!",
+   "charge": "The hair stands on your arms. {name} has raised a hand."
+  },
+  "broken": "The blow scatters what {name} was gathering.",
+  "turned": "Your ward takes it."
+ },
+ "places": {
+  "table": {
+   "prompt": "Sit at the wise-woman's marking stone",
+   "title": "The Marking Stone",
+   "subtitle": "By the wise-woman's bench",
+   "body": "Ochre, a chewed reed and a stack of scraped hides. She lets anyone with a staff and a clean pair of hands copy her marks."
+  },
+  "shrine": {
+   "vigil": "Sit out the hours for {name}",
+   "title": "The Long Sitting"
+  },
+  "alley": {
+   "prompt": "Look at the stained hides",
+   "title": "Stained Hides",
+   "subtitle": "Behind the long hearth",
+   "body": "A bundle of hides tied with gut, soft at the edges and smelling of wet leaves. Nobody will say whose they were. The camp hangs teeth and feathers against what is marked on them."
+  }
+ },
+ "ice": {
+  "cut_off": [
+   "The river has him. Let it keep him!",
+   "I'm not wading into that.",
+   "There's no way over!"
+  ]
+ },
+ "bars": {
+  "choice": "Lay rot on the stakes ({n} of {of})",
+  "hint": "Will {will}, a bite of your own health, {time}. The wood goes black and soft under your palm.",
+  "short": "You have not the will for it. Rest first.",
+  "weak": "It would eat the last of you. Rest first.",
+  "guard": "The watcher",
+  "rail": "at the stakes, his eyes on you",
+  "round": "gone round the camp, and sometimes back early",
+  "doze": "asleep on his log, for now",
+  "bars": "The stakes",
+  "state": [
+   "sound",
+   "one stake eaten through",
+   "two stakes eaten through"
+  ],
+  "laid": "The stake turns soft as marrow and comes away in your hand. {left} more and you could squeeze through.",
+  "back": "He is back early. \"What is that in your hand?\" The watcher has the stakes mended and {hours} hours are put on your time.",
+  "seen": "\"What is that in your hand?\" The watcher has the stakes mended and {hours} hours are put on your time.",
+  "heard": "The last stake cracks on the stones and the watcher starts awake. He has the stakes mended, and {hours} hours are put on your time.",
+  "out": "The last stake goes and you are through the gap. They still hold your things, and you still owe them {hours} hours.",
+  "crime": "breaking out of the holding pen",
+  "owed": "Still owed",
+  "no_fine": "You broke out. The watchers do not take coppers for that: {hours} hours are still owed.",
+  "back_prompt": "Give yourself up at the holding pen",
+  "back_title": "The Holding Pen",
+  "back_body": "A fresh-cut stake stands pale among the old ones. The watcher looks up, and slowly gets to his feet.",
+  "back_choice": "Go back in and sit out the rest ({hours} hours)",
+  "back_hint": "What you broke out of is answered, and your things come back at the end of it.",
+  "journal": "You ate through the stakes of the holding pen with rot and got away. The watchers hold your things still, and {hours} hours of your time are owed."
+ },
+ "tutor": {
+  "ask": "Would you show me one of the powers?",
+  "subtitle": "A sitting with the powers",
+  "teaches": "Who shows the powers",
+  "none": "nobody in camp, now",
+  "at": "{name}, {where}",
+  "where": {"well": "by the water", "homes": "at the hut's mouth", "shrine": "at the standing stone", "market": "among the traders", "walking": "about the camp", "indoors": "inside just now; try by day"},
+  "regard": "How you stand",
+  "owed": "Sittings owed to you",
+  "bands": ["Not well", "A stranger still", "In good favour", "A friend"],
+  "says": [
+   "\"The camp talks of you, and not kindly. I'll show you, for I'd sooner you knew what you were holding. But you'll pay for my patience.\"",
+   "\"Sit, then. A power isn't a trick, it's a way of listening. Pay first; my knees are old and the wind gets in.\"",
+   "\"Ah, it's you. Push the dog off the hide. We'll go slowly and do it right, and I'll ask less than I'd ask a wanderer.\"",
+   "\"I was hoping you'd ask. Half of what the others give, and only because you'd be shamed by nothing.\""
+  ],
+  "favour": "Hand over {count} bunches of herbs for the drying rack",
+  "favour_hint": "It is worth one sitting, and it will be remembered.",
+  "favour_short": "You carry {have} of {count}. They grow in the glade and along the wood's edge.",
+  "favour_done": "{name} sorts them by smell. \"That's the cold moons' coughs seen to. I owe you a sitting.\"",
+  "owed_cost": "Paid with a favour, {time}.",
+  "learned": "{name} makes you do it until you stop thinking about it. You know {school} now.",
+  "refuse": {
+   "dislike": "\"No. I don't put fire in a hand I wouldn't hold. Mend what you've done here, then ask me.\"",
+   "wanted": "\"The watchers are asking after you. Settle that at the elders' seat. I'll not have it said I armed you.\"",
+   "rot_today": "\"I can smell it on you. That stuff and mine don't share a pair of hands. Come back tomorrow, washed.\"",
+   "regard": "\"Not that one, not yet. It breaks rock, and I hardly know you. Do me a good turn first.\"",
+   "favour_wait": "\"The rack is full, bless you. Ask me again in a few days.\""
+  }
+ },
+ "tome": {
+  "subtitle": "A bundle of marks",
+  "teaches": "It teaches",
+  "asks": "It asks",
+  "read": "Follow it through",
+  "read_hint": "It takes {time}. The bundle is still yours after.",
+  "close": "Fold the hides",
+  "learned": "You trace it twice and try it once. You know {name} now.",
+  "known": "You have this already. Somebody else might not.",
+  "level": "The marks are plain and the sense is not. You need more practice: {skill} {level}.",
+  "fight": "Not with somebody trying to kill you.",
+  "below": "Too dark down here to make out more than the first mark.",
+  "pages": {
+   "tome_earth": "Stone rises, stands, and goes back to sand: three marks, drawn over and over. A hut under the stone is struck through. A fire on one side of it and a store of grain on the other is not.",
+   "tome_sigil": "Feet, then the mark, then no feet. A small figure sits far off with its back turned. Each trap has been carefully scratched across, so that it cannot go off.",
+   "tome_mantle": "A figure with a hut drawn round it, close as a skin. The hut has one door, and the figure holds it shut. A knotted cord still ties the bundle: somebody meant to come back for it."
+  }
+ },
+ "learn": {
+  "schools": "Learn {name}",
+  "forms": "Copy the mark of the {name}"
+ },
+ "effects": {
+  "heat": "It burns on after it lands, longest in metal. A foe wet with rain or water will not catch.",
+  "cold": "It slows. A foe wet with rain or water freezes where he stands.",
+  "charge": "It leaps to whoever stands near, and further in the rain. Metal on a body draws it and makes it worse.",
+  "water": "It soaks and shoves, and puts fires out. Wet hide drags at the legs.",
+  "earth": "It knocks a foe off balance. Raised as a wall it stops arrows and feet.",
+  "rot": "It eats a foe's hides and weakens the arm. It takes its share from you as well.",
+  "sanctity": "The dead fear it and stay down. It mends the living. Afterwards your will is slow to return."
+ },
+ "forms": {
+  "touch": "One foe, at arm's length.",
+  "bolt": "One foe, far off.",
+  "cone": "Everyone close in front of you.",
+  "wave": "A line along the ground.",
+  "rune": "A trap that waits for the next foot.",
+  "ward": "A wall that stands for a minute.",
+  "aura": "About you, for a few breaths."
+ },
+ "statuses": {
+  "burning": "Alight",
+  "chilled": "Chilled",
+  "frozen": "Frozen fast",
+  "wet": "Soaked",
+  "off_balance": "Off balance",
+  "rotted": "Hides eaten",
+  "awed": "Recoils"
+ },
+ "stilled": "The bones lie quiet. This one will not rise again.",
+ "staff": "Trade for a plain ash staff",
+ "staff_hint": "Without a staff no spell leaves the hand. {price} {coin}.",
+ "staff_bought": "The staff is yours. Take it up from your quick bar and cast with [@cast_bolt].",
+ "hint": "The wise-woman by the north-west hut lets staff-bearers copy her marks.",
+ "plain": "Leave it plain",
+ "write": "Mark a new spell",
+ "strike_out": "Rub out {name}",
+ "strike_menu": "Rub out a spell",
+ "back": "Back",
+ "learned": "You know {name} now.",
+ "written": "{name} is marked. Ready it with [@spell_radial].",
+ "struck": "{name} is rubbed out.",
+ "know": "What you know",
+ "book": "Your hide of marks",
+ "book_empty": "nothing marked yet",
+ "purse": "Your pouch",
+ "cost": "{price} {coin}, {time}",
+ "law": {
+  "ask": "Ask the camp's rule on magic",
+  "title": "The Camp's Rule on Magic",
+  "subtitle": "Scratched into the stone",
+  "body": "It holds inside the camp, before anyone's eyes. The training ring is open ground for practice, though nothing banned may be cast even there. Nobody blames a spell thrown at a foe who is on you. The elders' seat gives leave, for a price.",
+  "held": {
+   "free": "free to all",
+   "licensed": "by the elders' leave, wherever it can hurt someone",
+   "feared": "feared, and a wrong wherever it can hurt someone",
+   "banned": "banned, and a wrong in any shape"
+  },
+  "short": {
+   "free": "Nothing here is forbidden.",
+   "licensed": "By leave: {names}.",
+   "feared": "Feared: {names}.",
+   "banned": "Banned: {names}."
+  },
+  "licence": "The elders' leave to cast",
+  "none": "you have none",
+  "runs": "runs {days} more days",
+  "runs_last": "runs out within the day",
+  "buy": "Buy the elders' leave ({price} {coin})",
+  "buy_hint": "The elders cut your sign into the stick for {days} days. The night-watchers leave a marked hand alone.",
+  "bought": "The elders cut your sign. It holds {days} days.",
+  "refuse_charge": "Not while a wrong stands against you.",
+  "refuse_broke": "It costs {price} {coin}.",
+  "warned": "{name}: \"You need the elders' leave to cast that in camp. Ask at their seat. Next time I call the watchers.\"",
+  "charged": "{name} saw you cast without leave and calls for the watchers.",
+  "cried": "{name}: \"{cry}\"",
+  "unknown_face": "{name} saw the spell, but not whose hand it left.",
+  "cries": [
+   "{school}! In the middle of the camp! Watchers!",
+   "Keep off! That's forbidden work! Watchers, here!",
+   "Don't let it touch me! Somebody fetch the watchers!"
+  ],
+  "crime": {
+   "unlicensed": "casting without leave",
+   "forbidden": "forbidden magic"
+  }
+ },
+ "refuse": {
+  "level": "You need more practice first: {skill} {level}.",
+  "no_room": "You cannot carry it.",
+  "broke": "You need {price} {coin}.",
+  "known": "You know this already.",
+  "book_full": "Your hide holds {max} spells. Rub one out first.",
+  "cast_rot_today": "Nothing answers. Your hand has done rot's work today.",
+  "rot_today": "Your hands still smell of rot. Come back tomorrow.",
+  "not_here": "You cannot learn that here.",
+  "unknown_school": "You have not learned that school.",
+  "unknown_form": "You have not learned that mark.",
+  "flourish": "Flourishes come with practice: {level}.",
+  "needs_table": "Spells are marked at a marking stone. There is one by the wise-woman's bench."
+ }
+}

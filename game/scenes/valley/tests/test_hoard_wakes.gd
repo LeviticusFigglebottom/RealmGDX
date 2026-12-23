@@ -185,27 +185,31 @@ func _site() -> void:
 		var slot := int(e["slot"])
 		if vw.ensure_dungeon(slot, vw.roster_spec(slot)) == null or vw.site_dungeons == null:
 			continue
-		var st := vw.site_dungeons.state(slot)
-		var best: Variant = st.get("bestiary", null)
-		if not (best is DungeonBestiary):
-			continue
-		tried += 1
-		var mps: Dictionary = (st.built as Dictionary).get("mission_points", {})
-		var ids := mps.keys()
-		ids.sort()
-		for id: String in ids:
-			if not id.begins_with("reward:"):
+		# (the first level that has both; in the made places the hoards lie below the first)
+		for lvl in ((vw.site_dungeons.state(slot).plan as Dictionary).levels as Array).size():
+			if vw.site_dungeon_slot(slot, lvl) == null:
 				continue
-			var room := String((mps[id] as Dictionary).get("room", ""))
-			for rec: Dictionary in (best as DungeonBestiary).occupants:
-				if String(rec.room_id) == room and String(rec.id).ends_with("#0") and bool(rec.alive) and not bool(rec.lurk) and not rec.has("db_boss"):
-					_use(vw.site_dungeons, slot, id, best as DungeonBestiary, rec, lv.local_slot)
-					lv.prepare_for_teardown()
-					root.remove_child(lv)
-					lv.free()
-					await process_frame
-					return
-	_ok("HW6", false, "no reward with a pack in its room on the first level of %d sites" % tried)
+			var st := vw.site_dungeons.state(slot)
+			var best: Variant = st.get("bestiary", null)
+			if not (best is DungeonBestiary):
+				continue
+			tried += 1
+			var mps: Dictionary = (st.built as Dictionary).get("mission_points", {})
+			var ids := mps.keys()
+			ids.sort()
+			for id: String in ids:
+				if not id.begins_with("reward:"):
+					continue
+				var room := String((mps[id] as Dictionary).get("room", ""))
+				for rec: Dictionary in (best as DungeonBestiary).occupants:
+					if String(rec.room_id) == room and String(rec.id).ends_with("#0") and bool(rec.alive) and not bool(rec.lurk) and not rec.has("db_boss"):
+						_use(vw.site_dungeons, slot, id, best as DungeonBestiary, rec, lv.local_slot)
+						lv.prepare_for_teardown()
+						root.remove_child(lv)
+						lv.free()
+						await process_frame
+						return
+	_ok("HW6", false, "no reward with a pack in its room on any of %d levels of the sites" % tried)
 
 
 func _use(sd: ValleySiteDungeons, slot: int, id: String, best: DungeonBestiary, rec: Dictionary, player_slot: int) -> void:
