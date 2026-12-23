@@ -2,7 +2,8 @@
 """Gauge: depth. How many real decisions each system offers in the walked valley, and what is left of them a week later.
 
     python3 tools/gauges/depth.py                      every point of the valley (long, see below)
-    python3 tools/gauges/depth.py --jobs 2 --keep DIR  the same, the traveller's points in two halves, two Godots at once
+    python3 tools/gauges/depth.py --jobs 2 --keep DIR  the same with two Godots at once (4.4 GB each)
+                                                       (the same command again takes up a run that was stopped)
     python3 tools/gauges/depth.py --only 'home:|law:'  only the points whose id matches (a minute, and 8 s a choice)
     python3 tools/gauges/depth.py --from DIR           no run: the tables again from the files of an earlier one (--keep DIR)
     python3 tools/gauges/depth.py --roles              what a bystander, a servant and a lord can do in each world event
@@ -27,6 +28,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import depth_roles
@@ -40,6 +42,8 @@ LORD = r"war_council|faction_hall|lord:|court|assize|counting|open_council|warba
 # Rows that are no part of the world: counters of the save itself, clocks and places of the player's body, words that wait
 # to be spoken, the picture of where he has stood, the practice of walking up, the order two cries of one day are cried in,
 # the stamp of when a thing was last looked at, the people's copy of the purse.
+WHATS = ["calm", "night", "no coin", "wanted", "siege", "fire"]
+WALKS = ["traveller", "variants", "lord", "siege"]
 MASK = re.compile(r"client_seq|/seq$|next_\w*seq|checksum|state_hash|_ms(/|$)|/clock/|pos_mm|/yaw|/barks/|store/rev$|store/_dirty|"
                   r"map_knowledge|fog_cells|xp/scouting|skill_book/total_xp|notice_feed|autosave|CHRON/hash|\$i64|walked_mm|"
                   r"board/proclamations|stride:|xp/athletics|valley_surfaces/tick|journey/shops/.*/week$|"
@@ -113,22 +117,66 @@ def godot():
     return os.environ.get("GODOT") or os.path.expanduser("~/.cache/realmgdx-cloud/godot/godot")
 
 
-def play(folder, tag, **opts):
-    """One Godot run; its rows. A fresh save folder each time."""
-    out = os.path.join(folder, tag + ".jsonl")
-    with tempfile.TemporaryDirectory() as home:
-        env = dict(os.environ, XDG_DATA_HOME=home)
-        cmd = [godot(), "--headless", "--fixed-fps", "60", "--path", os.path.join(ROOT, "game"), "--script", SCRIPT, "--", "out=" + out, "mask=" + MASK.pattern]
-        cmd += [f"{k}={v}" for k, v in opts.items()]
-        with open(os.path.join(folder, tag + ".log"), "w") as log:
-            subprocess.run(cmd, env=env, stdout=log, stderr=subprocess.STDOUT, timeout=4 * 3600)
-    return load(out)
+def play(folder, tag, tries=8, **opts):
+    """One walk: {tag: its rows}. A Godot that is stopped before its end (the machine ran out of memory) loses only the
+    point it was at: the next one, `tag.2` and so on, takes up what is left. An earlier run's files in `folder` count.
+    A walk that never came to its end keeps its cut last file, and faults() names it."""
+    runs, skip = {}, []
+    for n in range(1, tries + 1):
+        name = tag + (f"-{n}" if n > 1 else "")
+        out = os.path.join(folder, name + ".jsonl")
+        if not os.path.exists(out):
+            wait_for_memory()
+            with open(os.path.join(folder, name + ".skip.json"), "w", encoding="utf-8") as f:
+                json.dump(skip, f)
+            with tempfile.TemporaryDirectory() as home:         # a user folder of its own
+                env = dict(os.environ, XDG_DATA_HOME=home)
+                cmd = [godot(), "--headless", "--fixed-fps", "60", "--path", os.path.join(ROOT, "game"), "--script", SCRIPT, "--", "out=" + out,
+                       "mask=" + MASK.pattern, "skip=" + f.name] + [f"{k}={v}" for k, v in opts.items()]
+                with open(os.path.join(folder, name + ".log"), "w") as log:
+                    code = subprocess.run(cmd, env=env, stdout=log, stderr=subprocess.STDOUT, timeout=4 * 3600).returncode
+            if code:
+                print(f"KILLED {name}: Godot was stopped by signal {-code}" if code < 0 else f"FAILED {name}: Godot left with {code}", file=sys.stderr, flush=True)
+        rows = whole_points(load(out))
+        runs[name] = rows
+        if rows and not cut(rows):
+            return runs
+        skip += [done(r) for r in rows if r["kind"] in ("point", "disrupt")]
+        print(f"CUT {name}: no end mark; {len(skip)} points are whole, the rest is walked again", file=sys.stderr, flush=True)
+    return runs
+
+
+def done(row):
+    return row["point"] if row["kind"] == "point" else f"{row['what']} {row['days']}"
+
+
+def cut(rows):
+    return not rows or rows[-1]["kind"] != "end"
+
+
+def wait_for_memory(need_mb=5120):
+    """One Godot of this gauge grows to 4.4 GB; started without that much free, it gets itself or a neighbour killed."""
+    while os.path.exists("/proc/meminfo"):
+        with open("/proc/meminfo", encoding="ascii") as f:
+            if int(re.search(r"MemAvailable:\s+(\d+)", f.read()).group(1)) // 1024 > need_mb:
+                return
+        time.sleep(15)
 
 
 def load(path):
-    rows = [json.loads(line) for line in open(path, encoding="utf-8")] if os.path.exists(path) else []
-    if not rows or rows[-1].get("kind") != "end":
-        print(f"warning: {os.path.basename(path)} did not run to its end", file=sys.stderr)
+    rows = []
+    for line in open(path, encoding="utf-8", errors="replace") if os.path.exists(path) else ():
+        try:
+            rows.append(json.loads(line))
+        except ValueError:                                      # the line it was writing when it was stopped
+            break
+    return rows
+
+
+def whole_points(rows):
+    """The rows of a stopped run without the point it was at: that one is not measured."""
+    if cut(rows) and rows and rows[-1]["kind"] in ("point", "choice"):
+        return [r for r in rows if r.get("point") != rows[-1]["point"]]
     return rows
 
 
@@ -216,7 +264,7 @@ def disrupted(rows):
     """{system: {what: (offers in calm, shut by it, back after 7 days, back after 28)}}"""
     by = {(r["what"], r["days"]): r["offers"] for r in rows if r["kind"] == "disrupt" and r.get("ok")}
     out = collections.defaultdict(dict)
-    for what in ["night", "no coin", "wanted", "siege", "fire"]:
+    for what in WHATS[1:]:
         if (what, 0) not in by:
             continue
         for p, calm in by[("calm", 0)].items():
@@ -234,14 +282,14 @@ def rank(tag):
 
 
 def tables(runs):
-    ms = [dict(m, run=tag) for tag in sorted(runs, key=rank) if tag != "variants" for m in moments(runs[tag])]
+    ms = [dict(m, run=tag) for tag in sorted(runs, key=rank) if walk_of(tag) != "variants" for m in moments(runs[tag])]
     seen, uniq = set(), []
     for m in ms:                                            # the lord meets the same cards; what only he is offered is new
         key = (m["point"], tuple(m["at"]), tuple(sorted(c["id"] for c in m["choices"])))
         if key not in seen:
             seen.add(key)
             uniq.append(m)
-    dis = disrupted(runs.get("variants", []))
+    dis = disrupted([r for tag, rows in runs.items() if walk_of(tag) == "variants" for r in rows])
     out = ["| System | Moments with a choice | Choices tried | Real decisions (two or more different results) | Take it or leave it | Still different after a week | ... beyond purse, pack, shop and practice | Other systems touched | Interrupted by | Put right |",
            "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     names = ASKED + sorted({m["system"] for m in uniq} - set(ASKED))
@@ -290,23 +338,36 @@ def tables(runs):
     return "\n".join(out), uniq
 
 
-def faults(runs):
-    out = []
+def walk_of(tag):
+    return re.split(r"[.-]", tag)[0]
+
+
+def faults(runs, want=()):
+    """What makes the tables untrue. want: the walks a full run has."""
+    out = [f"{w}: this walk is missing" for w in want if w not in {walk_of(t) for t in runs}]
     for tag, rows in runs.items():
         n = next((r for r in rows if r["kind"] == "noise"), None)
+        if cut(rows):                                           # stopped: sound only when another run came to the end
+            part = re.sub(r"-\d+$", "", tag)
+            if not any(re.sub(r"-\d+$", "", t) == part and not cut(r) for t, r in runs.items()):
+                out.append(f"{tag}: the run stopped before its end and no other finished it")
+        elif rows[-1]["restore_bad"]:
+            out.append(f"{tag}: {rows[-1]['restore_bad']} of {rows[-1]['restore_checked']} checked restores were not the saved start")
+        out += [f"{tag}: {r['text']}" for r in rows if r["kind"] == "note" and r["text"].startswith("no ")]
         if n is None:
-            out.append(f"{tag}: the run gave no noise row")
+            if not cut(rows):
+                out.append(f"{tag}: the run gave no noise row")
             continue
         if n["restore"]:
             out.append(f"{tag}: two restores of the same start differ in {len(n['restore'])} rows")
         left = {k for k in n["same"] if not MASK.search(k)}
         if left:
             out.append(f"{tag}: two runs that did nothing differ in {len(left)} rows that are not masked, first {sorted(left)[:3]}")
-        end = next((r for r in rows if r["kind"] == "end"), None)
-        if end is None:
-            out.append(f"{tag}: the run stopped before its end")
-        elif end["restore_bad"]:
-            out.append(f"{tag}: {end['restore_bad']} of {end['restore_checked']} checked restores were not the saved start")
+    tried = {(r["what"], r["days"]): r["ok"] for rows in runs.values() for r in rows if r["kind"] == "disrupt"}
+    gone = [f"{w} {d}" for w in WHATS for d in (0, 7, 28) if (w, d) not in tried and tried.get((w, 0), True)]
+    if tried and gone:
+        out.append(f"variants: {len(gone)} disruptions have no row, first {gone[:3]}")
+    out += [f"variants: {w} could not be brought about" for (w, d), ok in tried.items() if not ok]
     return out + halves(runs)
 
 
@@ -316,7 +377,7 @@ def halves(runs):
     for tag, rows in runs.items():
         for r in rows:
             if r["kind"] == "ids":
-                walks[tag.split(".")[0]].append((tag, r["all"], {x["point"] for x in rows if x["kind"] == "point"}))
+                walks[walk_of(tag)].append((tag, r["all"], {x["point"] for x in rows if x["kind"] == "point"}))
     for walk, parts in walks.items():
         if len({json.dumps(p[1]) for p in parts}) > 1:
             out.append(f"{walk}: its parts did not see the same points")
@@ -330,12 +391,13 @@ def noise_words(runs):
     out = []
     for tag, rows in runs.items():
         n = next((r for r in rows if r["kind"] == "noise"), None)
-        e = next((r for r in rows if r["kind"] == "end"), {"restores": 0, "ms": 0})
+        e = next((r for r in rows if r["kind"] == "end"), None)
         if n:
             left = [k for k in n["same"] if not MASK.search(k)]
             out.append(f"- {tag}: {n['paths']} rows compared a run; two restores differ in {len(n['restore'])}; two weeks of doing nothing differ in {len(n['same'])}, "
                        f"all in the notice bar's order" * (not left) + f", {len(left)} unmasked" * bool(left)
-                       + f"; two seconds of standing elsewhere change {len(n['idle'])} rows, masked. {e['restores']} restores, {e['ms'] // 60000} minutes.")
+                       + f"; two seconds of standing elsewhere change {len(n['idle'])} rows, masked. " + (f"{e['restores']} restores, {e['restore_checked']} of them compared whole with the start, {e['restore_bad']} bad; {e['ms'] // 60000} minutes." if e else
+                                                                                                               "Killed before its end; the point it was at was walked again by the next."))
     return "\n".join(out)
 
 
@@ -349,7 +411,7 @@ def self_test(folder, with_godot=True):
 
     point = "^deeds:granary$|^home:cottage_e$"
     for tag, undo in (("whole", 0), ("undone", 1)) if with_godot else ():
-        ms = moments(play(folder, tag, only=point, depth=1, undo=undo))
+        ms = moments(sum(play(folder, tag, only=point, depth=1, undo=undo).values(), []))
         real = sum(1 for m in ms if judge(m)["now"] >= 1)
         want = real > 0 if not undo else real == 0 and any(m["choices"] for m in ms)
         said(want, f"{tag}: {real} of {len(ms)} moments change something" + (" (every choice was undone after it was taken)" if undo else ""))
@@ -368,9 +430,15 @@ def self_test(folder, with_godot=True):
             "a later restore that is not the start": {"t": [quiet, dict(end, restore_bad=1)]},
             "a run that broke off": {"t": [quiet]},
             "a run without a row": {"t": []},
+            "disruptions never tried": {"variants": [quiet, {"kind": "disrupt", "what": "calm", "days": 0, "ok": True}, end]},
             "a point in neither half": {"t.1": [quiet, ids, at[0], end], "t.2": [quiet, ids, end]},
             "halves of two different walks": {"t.1": [quiet, ids, at[0], at[1], end], "t.2": [quiet, dict(ids, all=["a"]), end]}}.items():
         said(len(faults(runs)) == 1, f"{what}: {faults(runs)}")
+    half = [quiet, ids, at[0], {"kind": "choice", "point": "a"}, at[1], {"kind": "choice", "point": "b"}]
+    said([r["point"] for r in whole_points(half) if "point" in r] == ["a", "a"], "a killed run loses the point it was at, no other")
+    said(any("no other finished" in f for f in faults({"t.1": whole_points(half)})), "a killed run that nobody finished is a fault")
+    said(not faults({"t.1": whole_points(half), "t.1-2": [quiet, ids, at[1], end]}), "a killed run that the next one finished is none")
+    said(any("missing" in f for f in faults({"traveller.1": [quiet, end]}, ["traveller", "lord"])), "a walk that was never made is a fault")
     gone = "game/scenes/valley/valley_court.gd::func judge"
     named = [f for f in depth_roles.check([gone])[2] if "valley_court.gd" in f]
     clean = depth_roles.check()[2]
@@ -387,7 +455,8 @@ def main():
     ap.add_argument("--roles", action="store_true")
     ap.add_argument("--self-test", action="store_true")
     ap.add_argument("--no-godot", action="store_true", help="with --self-test: only what needs no Godot")
-    ap.add_argument("--jobs", type=int, default=1, help="Godot runs at once; the traveller's points are split in as many parts")
+    ap.add_argument("--jobs", type=int, default=1, help="Godot runs at once; each takes a core and up to 4.4 GB")
+    ap.add_argument("--parts", type=int, default=2, help="how many runs the traveller's points are split into")
     ap.add_argument("--write", action="store_true", help="put the tables into tools/gauges/results/depth.md, below its mark; the words above it stay")
     a = ap.parse_args()
     if a.roles and not a.write:
@@ -400,22 +469,27 @@ def main():
         os.makedirs(folder, exist_ok=True)
         if a.self_test:
             return 0 if self_test(folder, not a.no_godot) else 1
+        runs = {}
         if a.src:
-            runs = {f[:-6]: load(os.path.join(folder, f)) for f in sorted(os.listdir(folder)) if f.endswith(".jsonl")}
+            runs = {f[:-6]: whole_points(load(os.path.join(folder, f))) for f in sorted(os.listdir(folder)) if f.endswith(".jsonl")}
             about = json.load(open(os.path.join(folder, "about.json"), encoding="utf-8"))
         else:
             head = subprocess.run(["git", "rev-parse", "--short=9", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
             about = {"commit": head, "date": f"{datetime.date.today():%d %B %Y}", "seed": a.seed, "only": a.only}
-            json.dump(about, open(os.path.join(folder, "about.json"), "w", encoding="utf-8"))
-            todo = {f"traveller.{i + 1}": dict(only=a.only, part=f"{i + 1}/{a.jobs}") for i in range(a.jobs)}
+            kept = os.path.join(folder, "about.json")
+            if os.path.exists(kept):                            # a run that goes on: the commit it began with
+                about = json.load(open(kept, encoding="utf-8"))
+            json.dump(about, open(kept, "w", encoding="utf-8"))
+            todo = {f"traveller.{i + 1}": dict(only=a.only, part=f"{i + 1}/{a.parts}") for i in range(a.parts)}
             if not a.only:
                 todo["variants"] = dict(start="war", host=1, variants=1)
                 todo["lord"] = dict(start="rule", only=LORD)
                 todo["siege"] = dict(start="war", siege=1)
             with concurrent.futures.ThreadPoolExecutor(a.jobs) as pool:
-                runs = dict(zip(todo, pool.map(lambda tag: play(folder, tag, seed=a.seed, **todo[tag]), todo)))
+                for got in pool.map(lambda tag: play(folder, tag, seed=a.seed, **todo[tag]), todo):
+                    runs.update(got)
         text, _ = tables(runs)
-        bad = faults(runs)
+        bad = faults(runs, () if about["only"] else WALKS)
         rows, idle, gone = depth_roles.check()
         page = [MARK, f"\nMeasured on {about['commit']}, {about['date']}, seed {about['seed']}, The Old Empire" + (f", only `{about['only']}`" if about["only"] else "") + ".\n",
                 text, "\n### How sure\n\n" + noise_words(runs), "\nFaults: " + ("; ".join(bad) if bad else "none") + ".",

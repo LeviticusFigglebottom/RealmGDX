@@ -7,7 +7,7 @@ extends SceneTree
 ##
 ##   gd --headless --fixed-fps 60 --path game --script res://tests/gauges/depth_choices.gd -- out=/tmp/x.jsonl
 ##      [start=sandbox] [seed=11] [purse=2000] [only=regex of point ids] [depth=3] [fam=2] [alike=2] [days=7] [undo=1]
-##      [variants=1] [host=1] [siege=1] [part=1/2]
+##      [variants=1] [host=1] [siege=1] [part=1/2] [skip=file]
 ##
 ## undo=1 is the planted fault: every choice is taken back (the start is restored) before the world is looked at.
 
@@ -20,7 +20,8 @@ const PAGES: Array[StringName] = [&"open_character", &"open_companions", &"open_
 const BATTLE_FRAMES := 5400
 const PACE := 70                  # frames between two presses: what looks once a second (skills, laws) sees each act
 
-var opt := {"out": "", "start": "sandbox", "seed": "11", "purse": "2000", "only": "", "depth": "3", "fam": "2", "alike": "2", "days": "7", "undo": "0", "variants": "0", "siege": "0", "host": "0", "part": "1/1", "mask": ""}
+var opt := {"out": "", "start": "sandbox", "seed": "11", "purse": "2000", "only": "", "depth": "3", "fam": "2", "alike": "2", "days": "7", "undo": "0", "variants": "0", "siege": "0", "host": "0", "part": "1/1", "skip": "", "mask": ""}
+var skip: Array = []              # what an earlier, stopped run has already written
 var mask: RegEx = null            # rows that are no part of the world (depth.py's MASK): a choice that changes only these gets no week
 var chrome := {}                  # the tabs every page of the hub carries
 var p: QP
@@ -42,6 +43,9 @@ func _init() -> void:
 		if a.contains("="):
 			opt[a.get_slice("=", 0)] = a.substr(a.find("=") + 1)
 	mask = RegEx.create_from_string(String(opt.mask) if String(opt.mask) != "" else "$^")
+	if String(opt.skip) != "":
+		var had: Variant = JSON.parse_string(FileAccess.get_file_as_string(String(opt.skip)))
+		skip = had if had is Array else []
 	_run.call_deferred()
 
 
@@ -549,6 +553,8 @@ func wait_for_host() -> int:
 func variants(ids: Array) -> void:
 	for what: String in ["calm", "night", "no coin", "wanted", "siege", "fire"]:
 		for days: int in [0, 7, 28]:
+			if skip.has("%s %d" % [what, days]):
+				continue
 			await restore(base_path)
 			if not await disrupt(what):
 				write({"kind": "disrupt", "what": what, "days": days, "ok": false})
@@ -661,7 +667,7 @@ func _run() -> void:
 		var all := ids
 		ids = []
 		for i in all.size():
-			if i % part_n == part_k:
+			if i % part_n == part_k and not skip.has(String(all[i])):
 				ids.append(all[i])
 		for id: String in ids:
 			if id == "door:flagon":           # another scene: the town is not there to compare
