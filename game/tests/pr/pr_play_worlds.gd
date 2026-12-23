@@ -16,16 +16,13 @@ const QP := preload("res://tests/qa/qa_play_lib.gd")
 const FT := preload("res://tests/qa/qa_play_firsttimer.gd")
 const FD := preload("res://tests/slice_ws2/test_flagon_door.gd")
 
-## Out of the walls and back: where a walker meets the road, the wood and whoever waits there.
-const COUNTRY := [Vector3(60, 0, 40), Vector3(90, 0, 60), Vector3(110, 0, 0), Vector3(80, 0, -70), Vector3(0, 0, -100),
-	Vector3(-80, 0, -60), Vector3(-90, 0, 30), Vector3(-30, 0, 90)]
 const PAGES := [&"open_journal", &"open_map", &"open_character", &"open_chronicle", &"open_council", &"open_crime",
 	&"open_market", &"open_ledger", &"open_chronicle_book", &"open_worldline"]
 
-var opt := {"preset": "old_empire", "way": "sandbox", "tag": "w0", "out": "user://", "seed": "11", "day_s": "150"}
+var opt := {"preset": "old_empire", "way": "sandbox", "tag": "w0", "out": "user://", "seed": "11", "day_s": "150", "road_s": "210"}
 var p: QP
 var v: LivingValley
-var out := {"meta": {}, "probe": {}, "seen": [], "talk": [], "board": [], "stall": [], "pages": {}, "days": [], "met": []}
+var out := {"meta": {}, "probe": {}, "seen": [], "talk": [], "board": [], "stall": [], "pages": {}, "days": [], "met": [], "road": []}
 var _rest := {}          # words on the resting HUD, left out of what a page shows
 var _known := {}
 var talked := {}
@@ -289,30 +286,110 @@ func read_pages(day: int) -> void:
 		await close()
 
 
-## Out in the country for `max_s` real seconds: what stops him there is read; what bites is fought.
-func country(max_s: float, from_i: int) -> void:
+## A road out of town and back by keys, for `max_s` real seconds: the game sets people on the road only past 85 m from
+## the market cross, and only after minutes of walking (data/surfacing/wild_encounters.json pacing), so he keeps to it.
+## What waits there is spoken to: the card is read, and the first answer that is not a fight is given.
+func road_walk(which: int, max_s: float) -> void:
+	var spl: Dictionary = v.world.landscape.get(&"road_splines")
+	var ids: Array = spl.keys().filter(func(id: Variant) -> bool:
+		return Array(spl[id]).any(func(q: Vector2) -> bool: return q.length() > 130.0))
+	ids.sort()
+	if ids.is_empty():
+		p.log_row("the road", "no road leads farther than 130 m from the cross")
+		return
+	var id := String(ids[which % ids.size()])
+	var pts: Array = Array(spl[id])
+	if (pts[0] as Vector2).length() > (pts[-1] as Vector2).length():
+		pts.reverse()
+	var way: Array = []
+	for q: Vector2 in pts:
+		if way.is_empty() or (way[-1] as Vector2).distance_to(q) > 12.0:
+			way.append(q)
 	var t0 := Time.get_ticks_msec()
-	var i := from_i
-	while Time.get_ticks_msec() - t0 < int(max_s * 1000.0):
-		p.stop_on_prompt = _out_of_town()     # in the streets he does not stop: that was the town's round
-		var to: Vector3 = COUNTRY[i % COUNTRY.size()]
-		p.doing = "in the country, toward (%d,%d)" % [int(to.x), int(to.z)]
-		await p.walk_keys(to, 3.0, 25.0, true)
+	var i := 0
+	var step := 1
+	var far := 0.0
+	var spoke := 0
+	var lost := 0
+	while Time.get_ticks_msec() - t0 < int(max_s * 1000.0) and lost < 8:
+		var to := Vector3((way[i] as Vector2).x, 0, (way[i] as Vector2).y)
+		p.doing = "on the road %s, toward (%d,%d)" % [id, int(to.x), int(to.z)]
+		p.stop_on_prompt = _out_of_town()
+		var left := await p.walk_keys(to, 3.0, 30.0, true)
 		if _out_of_town() and p.fresh_prompt() != "":
-			var pr := p.hud_prompt()
-			await p.interact("(country)")
-			var w := screen_words(60)
-			out.met.append({"at": p.clock_str(), "prompt": pr, "words": w})
-			note_seen("On the way: " + pr, w)
+			spoke += 1
+			await _meet()
+			continue
+		if v._is_any_modal_open():
+			note_seen("On the road", screen_words(60))
 			await close()
 		var foe := p.nearest_foe(18.0)
 		if _out_of_town() and not foe.is_empty():
-			var fw := String(foe.get("name", foe.get("label", foe.get("kind", "?"))))
-			var r := await p.fight(12.0, "in the country")
-			out.met.append({"at": p.clock_str(), "foe": fw, "fight": r})
-			note_seen("A fight", ["%s: my health %d -> %d%s" % [fw, int(r.hp0), int(r.hp1), ", beaten down" if bool(r.downed) else ""]])
-		i += 1
+			var r := await p.fight(20.0, "on the road")
+			out.met.append({"at": p.clock_str(), "foe": String(foe.get("name", "?")), "fight": r})
+		if left > 6.0:                       # something stands in the way: round it by keys, then the next stretch
+			left = await p.seek(to, 3.0, 12.0)
+			if left > 6.0:
+				lost += 1
+				p.log_row("the road", "cannot get to (%d,%d): %.0f m short; %s" % [int(to.x), int(to.z), left, p._what_blocks(to)], "keys")
+		far = maxf(far, Vector2(v.player_actor.global_position.x, v.player_actor.global_position.z).length())
+		if i + step < 0 or i + step >= way.size() or (step < 0 and (way[i] as Vector2).length() < 95.0):
+			step = -step
+		i = clampi(i + step, 0, way.size() - 1)
 	p.stop_on_prompt = false
+	var st: Dictionary = WildEncounterLog.of(v.session).slot(v.local_slot)
+	var rec := {"road": id, "far_m": roundi(far), "walked_out_m": roundi(float(st.get("walked_m", 0.0))), "checks": st.get("checks", 0),
+		"kinds_met": st.get("memory", []), "spoke": spoke, "lost": lost, "real_s": (Time.get_ticks_msec() - t0) / 1000}
+	out.road.append(rec)
+	p.log_row("the road %s" % id, str(rec), "keys")
+
+
+func _meet() -> void:
+	var pr := p.hud_prompt()
+	await p.interact("(on the road)")
+	if ValleyTalk.of(v).is_open():
+		for c: Dictionary in ValleyTalk.of(v)._candidates():
+			if pr.contains(String(c.name)):
+				await _converse(c)
+				return
+	var w := screen_words(60)
+	var rec := {"at": p.clock_str(), "prompt": pr, "words": w}
+	note_seen("On the road: " + pr, w)
+	var ids := p.card_ids()
+	var pick := QP.choose(ids, ["talk", "ask", "listen", "help", "share", "pay", "give", "wait"], ["fight", "attack", "steal", "rob", "kill", "burn", "enter", "descend", "sell", "buy"])
+	if pick != "" and v._is_any_modal_open():
+		await p.press_card(pick)
+		await p.frames(8)
+		var after := screen_words(60).filter(func(t: String) -> bool: return not w.has(t))
+		rec["chose"] = pick
+		rec["then"] = after
+		note_seen("After I answered", after)
+	out.met.append(rec)
+	await close()
+
+
+func _wait_dusk() -> void:
+	var e := FlagonDoor.of(v).entry()
+	var door: Vector3 = e["door"]
+	var od: Vector3 = e["out_dir"]
+	await p.go(door + od * 2.0, 0.6)
+	for k in 9:
+		p.look_at(door + od * 10.0)
+		await p.frames(3)
+		if p.hud_prompt().containsn("rest"):
+			break
+		var a := TAU * k / 8.0
+		await p.walk_keys(door + od * 2.0 + Vector3(sin(a), 0, cos(a)) * 1.5, 0.4, 3.0)
+	if not p.hud_prompt().containsn("rest"):
+		return
+	await p.key("E")
+	await p.frames(10)
+	var rq := ValleyRest.of(v)
+	if rq.card_open() and rq.choice_ids().has("wait_dusk"):
+		rq._card.choice_selected.emit("wait_dusk")
+		await p.frames(10)
+	p.log_row("wait at the Flagon for dusk", p.clock_str(), "click")
+	await close()
 
 
 func _out_of_town() -> bool:
@@ -413,20 +490,27 @@ func _run() -> void:
 	probe("hour1")
 	write_all()
 	print("== FIRST HOUR done: played %d min, wall %d s" % [p.played_min(), (Time.get_ticks_msec() - wall) / 1000])
-	await country(day_s * 0.25, 0)
 	await to_night()
 	for day: int in [2, 3]:
 		day_mark(day)
 		await read_board(day)
 		await talk_round(5, day_s * 0.5)
 		await read_stall(day)                 # the stalls open at half past seven
-		await country(day_s * 0.4, 3 * (day - 1))
+		await road_walk(day - 2, float(opt.road_s))
 		if day == 3:
 			await read_pages(3)
 		probe("day%d" % day)
 		write_all()
 		if day == 2:
 			await to_night()
+	# The third evening: to the Flagon, wait for dusk there, and speak with whoever is about.
+	for _k in 3:
+		if posmod(p.tick(), 1440) >= 18 * 60:
+			break
+		await _wait_dusk()
+	talked.clear()
+	await talk_round(4, day_s * 0.4)
+	probe("evening3")
 	day_mark(4)
 	write_all()
 	print("== DONE %s: played %d min, wall %d s, errors %d, how %s, clock %s" % [opt.tag, p.played_min(), (Time.get_ticks_msec() - wall) / 1000, p.trap.count, str(p.how), p.clock_str()])
