@@ -46,12 +46,12 @@ LORD = r"war_council|faction_hall|lord:|court|assize|counting|open_council|warba
 WHATS = ["calm", "night", "no coin", "wanted", "siege", "fire"]
 WALKS = ["traveller", "variants", "lord", "siege"]
 MASK = re.compile(r"client_seq|/seq$|next_\w*seq|checksum|state_hash|_ms(/|$)|/clock/|pos_mm|/yaw|/barks/|store/rev$|store/_dirty|"
-                  r"map_knowledge|fog_cells|xp/scouting|skill_book/total_xp|notice_feed|autosave|CHRON/hash|\$i64|walked_mm|"
+                  r"map_knowledge|fog_cells|(xp|level)/scouting|skill_book/total_xp|notice_feed|autosave|CHRON/hash|\$i64|walked_mm|"
                   r"(audio|vfx|caption)_log/|last_(badge|cue|summary)_by_|(decree|plot)_mode$|valley_craft/mode$|"      # sound, pictures and what page a card was on
                   r"board/proclamations|stride:|xp/athletics|valley_surfaces/tick|journey/shops/.*/week$|"
                   r"((^|/|_)tick(_i64)?|/day|_day|_days?_left|/date|/ms)$|persons/\d+/wealth")
 # Records: what happened is written down. Alone they are not a change that lasts.
-RECORD = re.compile(r"journal|discovered_rumors|deed_history|deeds_log|/log/|history|line_memory|/seen|toasts|/notices?/|said|last_\w*(tick|day)|"
+RECORD = re.compile(r"town_life/(biz/[^/]+/(done/|serial$)|parts/own/(serial|v)$)|rumours/told/|journal|discovered_rumors|deed_history|deeds_log|/log/|history|line_memory|/seen|toasts|/notices?/|said|last_\w*(tick|day)|"
                     r"met_by|_by_encounter|investigation_notes|rest_count|skill_book/log|store/(events|info)/|people/log|dialogue/memor|codex|/count$|visits|KEYF|orientation|discovered|CHRON/players/.*cursor")
 # Owner of a changed row, first match wins.
 OWNERS = [
@@ -63,6 +63,7 @@ OWNERS = [
     ("family", r"family|spouse|heir|/pets"),
     ("companions and band", r"war_band|warband|companion|retinue|sellsword|/party/"),
     ("mounts", r"mount|horse|saddle|stables"),
+    ("people's minds", r"town_life/biz/[^/]+/friend"),
     ("standing", r"faction_ledger|standing|rank_verbs|reputation|/fame|renown|valley_council|faction_council"),
     ("skills", r"skill|/xp/|perk|weapon_skills|lessons|trade_skill"),
     ("body and needs", r"vitals|needs|hardship|disease|hunger|/hp|stamina|swim|wounds|buff|livelihoods"),
@@ -194,6 +195,7 @@ class Reader:
         self.noise = next((r for r in rows if r["kind"] == "noise"), {"same": {}, "idle": {}, "restore": {}})
         # What two more seconds of standing about change by themselves is no choice's doing.
         self.idle = {shape(k) for k in self.noise["idle"]}
+        self.end = self.noise.get("tick", 0) + 7 * 1440
 
     def kept(self, diff):
         return {k: v for k, v in (diff or {}).items() if not MASK.search(k) and shape(k) not in self.idle}
@@ -201,6 +203,12 @@ class Reader:
     def world(self, diff):
         """The changed rows that count, without the records."""
         return {k: v for k, v in self.kept(diff).items() if not RECORD.search(k)}
+
+    def week(self, diff):
+        """The same a week later, without what is written down but over: a blessing whose hour has passed, a rumour that has faded."""
+        over = {k.rsplit("/", 1)[0] + "/" for k, v in (diff or {}).items()
+                if k.endswith("/until") and re.fullmatch(r"\d+", str(v[1])) and int(v[1]) <= self.end or k.endswith("/state") and v[1] == "faded"}
+        return {k: v for k, v in self.world(diff).items() if k.rsplit("/", 1)[0] + "/" not in over and not any(k.startswith(o) for o in over)}
 
 
 def owner(path):
@@ -238,7 +246,7 @@ def moments(rows):
         if not row.get("pressed") or row.get("left_valley"):
             m["failed"] += 1
             continue
-        now, week = r.world(row.get("now")), r.world(row.get("week"))
+        now, week = r.world(row.get("now")), r.week(row.get("week"))
         way = tuple(row["at"])
         whole[(row["point"], way + (row["choice"],))] = (now, week)
         while way and way[-1] == "E":
@@ -437,6 +445,9 @@ def self_test(folder, with_godot=True):
             "a point in neither half": {"t.1": [quiet, ids, at[0], end], "t.2": [quiet, ids, end]},
             "halves of two different walks": {"t.1": [quiet, ids, at[0], at[1], end], "t.2": [quiet, dict(ids, all=["a"]), end]}}.items():
         said(len(faults(runs)) == 1, f"{what}: {faults(runs)}")
+    blessed = {"kind": "choice", "point": "x", "at": [], "title": "x", "choice": "pray", "pressed": True, "now": {"T/blessed/label": [None, "Blessed"]},
+               "week": {"T/blessed/label": [None, "Blessed"], "T/blessed/until": [None, "50"], "T/ill/label": [None, "Ill"], "T/ill/until": [None, "99999"]}}
+    said(set(moments([dict(quiet, tick=0), blessed])[0]["choices"][0]["week"]) == {"T/ill/label", "T/ill/until"}, "a blessing that is over does not last the week, one that is not does")
     half = [quiet, ids, at[0], {"kind": "choice", "point": "a"}, at[1], {"kind": "choice", "point": "b"}]
     said([r["point"] for r in whole_points(half) if "point" in r] == ["a", "a"], "a killed run loses the point it was at, no other")
     said(any("no other finished" in f for f in faults({"t.1": whole_points(half)})), "a killed run that nobody finished is a fault")

@@ -375,7 +375,8 @@ func open_point(id: String) -> bool:
 
 
 static func family(id: String) -> String:
-	return id.get_slice(":", 0) if id.contains(":") and not id.begins_with("page:") and not id.begins_with("act:") else id
+	# With its colon: "buy" opens a shop's shelves, "buy:0 loaf" takes from them.
+	return id.get_slice(":", 0) + ":" if id.contains(":") and not id.begins_with("page:") and not id.begins_with("act:") else id
 
 
 ## The acts of a card that this point has not shown before; none: the same moment again (a shop with one loaf fewer).
