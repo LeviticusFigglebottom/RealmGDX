@@ -1,8 +1,10 @@
-# Result 1223_062949_netflask (part, 07:04 UTC)
+# Result 1223_062949_netflask (part, 07:08 UTC)
 - branch: claude/prod-weapons-netflask @ 7ad38912; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
-- 12 pass, 2 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 7 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
+- 14 pass, 2 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 8 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
 
 **test_net_flask 65 of 66, no script error, every row runs now.** Red: NF10 "rain has it out sooner": 6.02 s in rain against 6.03 s in the clear, one frame, so rain does nothing to speak of. The other suites follow.
+
+**test_ws8_dungeon_occupants W3 is red without this branch:** the same line (web 0 -> 0, 40 frames) on trial-s4b 731db32f, and in 030604 (ways), 045220 (standstill) and 062308 (brace). It was last green here in 1222_201004_homeland (web 0 -> 81, 35 frames). GT3 is running it on the parent 6578bc11 itself (1223_070225).
 
 test_net_flask, whole output:
 ```
@@ -87,8 +89,10 @@ WARNING: 122 ObjectDB instances were leaked at exit (run with `--verbose` for de
 | test_item_loop | PASS | 40 | 2.0 |  |
 | test_net_flask | **FAIL** (exit 1) | 225 | 3.2 |  |
 | test_throwing | PASS | 161 | 3.0 |  |
+| test_thrown_each | PASS | 167 | 3.2 |  |
 | test_valley_spell_barrow | PASS | 60 | 2.3 |  |
 | test_valley_spell_matter | PASS | 66 | 2.0 |  |
+| test_viewmodel_coverage | PASS | 11 | 0.3 |  |
 | test_ws8_dungeon_occupants | **FAIL** (exit 1) | 110 | 2.5 |  |
 | test_ws8_valley_dungeon_combat | PASS | 139 | 2.9 |  |
 | test_ws8b_barrow_save | PASS | 125 | 2.4 |  |
@@ -104,4 +108,4 @@ test_ws8_dungeon_occupants
   [FAIL] [W3] The giant spider spins live MatterSim mon_web at its quarry (cells blamed on it) -- web 0 -> 0, blame_slot=13 cells=0, events=0, tick 0.21 ms over 40 frames
 ```
 
-To come: test_db_boss_duels, test_overhaul_p6b_live_combat, test_thrown_each, test_viewmodel_coverage, test_ws8b_valley_barrow
+To come: test_db_boss_duels, test_overhaul_p6b_live_combat, test_ws8b_valley_barrow
