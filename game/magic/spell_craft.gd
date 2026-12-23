@@ -13,6 +13,7 @@ const TICKS_PER_DAY := 1440
 const KINDS: Array[String] = ["schools", "forms"]
 
 static var _rules: Dictionary = {}
+static var _rules_lock := Mutex.new()     # a worker may ask first (ItemLedger, GearCatalog: SpellBinding)
 
 var session: Object = null
 var _slots: Dictionary = {}      # slot -> {schools: [], forms: [], rot_day, licence_until, warned}
@@ -22,6 +23,13 @@ var live: WeakRef = null              # the valley's SpellField: what a save ask
 
 
 static func rules() -> Dictionary:
+	_rules_lock.lock()
+	var got := _rules_locked()
+	_rules_lock.unlock()
+	return got
+
+
+static func _rules_locked() -> Dictionary:
 	if _rules.is_empty():
 		var d: Variant = DataRoot.load_json("magic/walked.json")
 		_rules = d if d is Dictionary else {}

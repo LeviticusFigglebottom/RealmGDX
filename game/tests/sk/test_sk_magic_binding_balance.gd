@@ -2,7 +2,8 @@ extends SceneTree
 ## Cloud SK magic, what a spell bound to a blade is worth (docs/cloud/sk/MAGIC.md): the duel bench (sk_duel_rig.gd: the
 ## valley's own fight code and foes, one player's habits), fighters three hours into their lives, with their weapon bare and
 ## with each school bound in it, fresh at the first blow and not filled again within a sequence.
-##   XB0  a binding is worth having: over the sequence each school's best weapon does better than bare
+##   XB0  a binding is worth having: over the sequence each school's best weapon does better than bare (Tide aside: it only
+##        readies a body for the next spell, which no fighter here casts; test_sk_magic_binding_rules SB4)
 ##   XB1  and no more than about a fifth: seconds to win and health lost, all weapons together, against the same fights bare
 ##   XB2  the caster keeps his own ground: against mail and the dead he still loses less blood than any bound blade, and one
 ##        cast of his own Touch does more than one bound blow lays
@@ -87,7 +88,7 @@ func _run() -> void:
 		rig.close()
 		quit(0)
 		return
-	var dull := schools.filter(func(sc: String) -> bool: return not builds.any(func(b: String) -> bool:
+	var dull := schools.filter(func(sc: String) -> bool: return sc != "water" and not builds.any(func(b: String) -> bool:
 		return float(rows[b][sc].t) < float(rows[b][""].t) or float(rows[b][sc].left) > float(rows[b][""].left)))
 	_gate("XB0", dull.is_empty(), "every school is worth its iron to somebody", "none for %s" % str(dull))
 	var over := schools.filter(func(sc: String) -> bool: return sqrt(float(worth[sc][0]) * float(worth[sc][1])) > FIFTH)

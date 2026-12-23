@@ -85,7 +85,7 @@
  },
  "binding": {
   "doc": "A written touch bound to the weapon in the hand at the writing table (game/magic/spell_binding.gd): the practice it asks, its price in things of the valley (the smithy sells iron, the healer's bench herbs), the blows it holds, the Will each binding keeps back from its binder's pool while a blow is left in it, and how often the town looks at a feared or banned one on a drawn blade. Storm is not among the schools: it stays in nothing and leaps. What a blow of it does: bodies.blow.",
-  "level": 8,
+  "level": 15,
   "schools": ["heat", "cold", "water", "earth", "rot", "sanctity"],
   "forms": ["touch"],
   "charges": 12,
@@ -107,7 +107,7 @@
   "max_bodies": 32,
   "max_flights": 8,
   "base": {"touch": 26.0, "bolt": 22.0, "cone": 15.0, "wave": 17.0, "rune": 32.0, "aura": 5.0, "ward": 7.0},
-  "blow": {"doc": "A blow of a blade with a spell bound in it: raw hurt beside the steel's own before the school's `hurt`, and the share of water's shove it keeps.", "raw": 5.0, "shove": 0.35},
+  "blow": {"doc": "A blow of a blade with a spell bound in it: raw hurt beside the steel's own before the school's `hurt`. It shoves nobody: a body pushed out of his reach is no help to a swordsman (measured).", "raw": 5.0},
   "known_bolt": {"doc": "Flame, Tide and Storm off the staff (they fly as projectiles of their own): their share of the staff's listed damage, the poise they break, and whether a raised shield stops them. Stone is the school that breaks a guard.",
    "damage_mult": 0.75, "poise": 14.0, "breaks_guard": false},
   "soft": ["leather", "cloth", "padded"],

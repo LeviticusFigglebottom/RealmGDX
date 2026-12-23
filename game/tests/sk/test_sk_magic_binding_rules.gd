@@ -7,7 +7,7 @@ extends SceneTree
 ##   SB1  the table refuses: empty hands, a staff, a bow, a lent sword, no practice, no Touch written, no iron; nothing is taken
 ##   SB2  binding takes the iron and the herbs, names the blade, and keeps its Will out of the pool
 ##   SB3  a landed blow lays the touch, hurts a little more and spends one; a straw man, a shield and the air spend none
-##   SB4  each school does on a blow what its touch does; Rot bites the hand and stops at the bottom of the armour
+##   SB4  each school does on a blow what its touch does (Tide readies him for Storm, and shoves nobody); Rot bites the hand and stops at the bottom of the armour
 ##   SB5  hallowed steel: nothing to the living, the dead recoil and do not rise, and it is silent in a hand that used Rot today
 ##   SB6  a blade in a hand that does not hold its seal is plain steel; sold and bought back it wakes; let go, it is plain
 ##        for good and the Will is free, though the blade be gone
@@ -72,8 +72,8 @@ func _left() -> int:
 	return int(SpellBinding.of_item(SpellBinding.in_hand(c, S)).get("left", -1))
 
 
-func _take(archetype: String, shield := "") -> ItemModel:
-	rig.lv.action_equip_weapon_in_slot(1, archetype, "steel", shield)
+func _take(archetype: String, shield := "", cell := 1) -> ItemModel:
+	rig.lv.action_equip_weapon_in_slot(cell, archetype, "steel", shield)
 	return SpellBinding.in_hand(c, S)
 
 
@@ -163,7 +163,7 @@ func _words() -> void:
 
 func _refuses() -> void:
 	_stock()
-	_levels(12)
+	_levels(16)
 	var got := {}
 	var ask := func(k: String) -> void: got[k] = String(SpellBinding.check(c, S).reason)
 	ask.call("no_page")
@@ -178,7 +178,7 @@ func _refuses() -> void:
 	sword.craft_spec.erase(ValleyGear.LOAN_KEY)
 	_levels(0)
 	ask.call("level")
-	_levels(12)
+	_levels(16)
 	rig.session.surfaces.credit_goods(S, &"iron", -_iron())
 	rig.session.purse.reconcile(S)
 	ask.call("goods")
@@ -237,6 +237,11 @@ func _blows() -> void:
 		"a landed blow lays Flame and spends one; straw, shield and air spend none", "steel %.1f, Flame %.1f, %s; spent %d; post %d shield %d air %d" % [res.get("damage", 0.0), extra, lit, spent, post, shield, air])
 
 
+## What a Storm bolt off the staff would do to him now.
+func _storm(f: Dictionary) -> float:
+	return float(SpellField.of(rig.lv).bolt_meets({"element": "charge", "damage": 20.0, "target_id": String(f.id), "position": f["pos"]}).damage)
+
+
 func _schools() -> void:
 	var got := {}
 	var hero := rig.hero
@@ -246,11 +251,14 @@ func _schools() -> void:
 		f["hp"] = 900.0
 		f["max_hp"] = 900.0
 		hero.vitals.hp = hero.vitals.max_hp
+		_put(f)
 		var at0: Vector3 = f["pos"]
+		var storm0 := _storm(f) if sc == "water" else 0.0
 		_blow(f)
 		got[sc] = _on(f)
 		if sc == "water":
 			got["shoved"] = snappedf(((f["pos"] as Vector3) - at0).length(), 0.01)
+			got["storm"] = snappedf(_storm(f) / storm0, 0.01)
 		if sc == "rot":
 			got["bite"] = hero.vitals.max_hp - hero.vitals.hp
 			for _i in 6:
@@ -258,7 +266,7 @@ func _schools() -> void:
 			got["rot_spent"] = int(SpellBinding.rules().charges) - _left()
 			got["all_bites"] = hero.vitals.max_hp - hero.vitals.hp
 			got["stain"] = c.rot_today(S)
-	_gate("SB4", got["cold"] == ["chilled"] and got["water"] == ["wet"] and got["earth"] == ["off_balance"] and got["rot"] == ["rotted"] and float(got["shoved"]) > 0.1 and float(got["shoved"]) < 0.8
+	_gate("SB4", got["cold"] == ["chilled"] and got["water"] == ["wet"] and got["earth"] == ["off_balance"] and got["rot"] == ["rotted"] and float(got["shoved"]) < 0.05 and float(got["storm"]) > 1.2
 		and is_equal_approx(got["bite"], 6.0) and got["rot_spent"] == 3 and is_equal_approx(got["all_bites"], 18.0) and got["stain"], "each school does its own; Rot bites and ends at the bottom of the armour", str(got))
 
 
@@ -350,10 +358,10 @@ func _runs_out() -> void:
 func _two() -> void:
 	_stock()
 	var first := SpellBinding.in_hand(c, S)
-	var axe := _take("great_dane_axe")
+	var axe := _take("great_dane_axe", "", 2)
 	var b := SpellBinding.bind(c, S, 0)
 	var two := c.bound(S).size()
-	_take("ash_spear")
+	_take("ash_spear", "", 3)
 	var third := SpellBinding.bind(c, S, 0)
 	rig.lv.valley_gear.gear.equip(axe.item_id, "main_hand")
 	var over := SpellBinding.bind(c, S, 0)

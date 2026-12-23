@@ -2,7 +2,7 @@ extends SceneTree
 ## Cloud SK magic, a spell bound to a blade (docs/cloud/sk/MAGIC.md; rows P27 and A113), lived from New Journey ("hybrid": a
 ## sword and a staff) by keys and card buttons: iron bought at the smithy, herbs at the wise-woman's bench, a Flame Touch
 ## written and bound at her table, a foe on the road cut with it by the attack key.
-## Seeded and placed, said here: Elements and Mysteries to 12 and the purse to 400 (hours of casting and work); the
+## Seeded and placed, said here: Elements and Mysteries to 16 and the purse to 400 (hours of casting and work); the
 ## toll-takers are put ahead on the road as test_sk_magic_foes does, and the hero is kept from falling; for BL6 the
 ## blows left are set to two (twelve blows are SB7's); for BL8 Rot is given to him (its own lesson is test_sk_magic_places).
 ##   BL0  New Journey boots; with no practice the table says nothing of blades (the first hour is as it was)
@@ -180,7 +180,7 @@ func _run() -> void:
 	_gate("BL0", "write" in first and not first.any(func(id: String) -> bool: return id.get_slice("|", 0) in SpellBindingCard.IDS), "a beginner's table says nothing of blades", str(first))
 	ml().close_card()
 
-	J.grant(v, 12, 400, [], [])
+	J.grant(v, 16, 400, [], [])
 	var had := [iron(), herbs()]
 	await _buy("forge", 1)
 	await _buy("bench", 3)
@@ -358,7 +358,7 @@ func _walk_about(secs: float, cond: Callable) -> bool:
 
 
 func _street() -> void:
-	J.grant(v, 12, 300, ["rot"], [])
+	J.grant(v, 16, 300, ["rot"], [])
 	v.session.surfaces.credit_goods(slot, &"iron", 1)
 	StationCraft.add_flora(v.session, slot, "herbs", 4)
 	v.session.purse.reconcile(slot)

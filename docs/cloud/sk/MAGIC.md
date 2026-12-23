@@ -65,7 +65,7 @@ is bought at the assize. Rot in sight of anyone is a crime at once. Fires, wound
 at least a second (stance, light, sound), flies slowly enough to step aside, can be blocked at a cost, is turned by a
 ward, and a hit during the wind-up breaks it. A foe pays Will too and runs dry.
 
-**A spell bound to a blade** (`SpellBinding`, spec P27 and A113). At the writing table, from level 8, a written Touch is
+**A spell bound to a blade** (`SpellBinding`, spec P27 and A113). At the writing table, from level 15, a written Touch is
 bound to the weapon in the hand: iron, herbs, two hours, and 16 of his Will kept back while a blow is left in it. Twelve
 blows, each laying the school's touch on the body struck through `SpellField.blow`, then it is filled again for herbs. Two
 bindings a hand, one a weapon. A blade answers only the hand that holds its seal. Storm cannot be bound. Rot bites the hand

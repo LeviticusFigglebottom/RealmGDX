@@ -78,9 +78,11 @@ static func refuses(it: ItemModel) -> String:
 
 ## The Will a slot's bindings keep back from its pool (ValleySpellCaster.will_of). 0 with no session or no binding.
 static func held_will(session: Object, slot: int) -> float:
-	var gs := session.get(&"game_session") as GameSession if session != null and slot >= 0 else null
-	var c := gs.get_subsystem(SpellCraft.SUB_NAME) as SpellCraft if gs != null else null
-	return float(rules().get("hold_will", 0.0)) * c.bound(slot).size() if c != null else 0.0
+	if slot < 0 or not is_instance_valid(session):
+		return 0.0
+	var gs := session.get(&"game_session") as GameSession
+	var c := gs.get_subsystem(SpellCraft.SUB_NAME) as SpellCraft if is_instance_valid(gs) else null
+	return float(rules().get("hold_will", 0.0)) * float(c.bound(slot).size()) if is_instance_valid(c) else 0.0
 
 
 static func _ledger(c: SpellCraft) -> ItemLedger:

@@ -556,7 +556,7 @@ func blow(slot: int, recipe: Dictionary, id: String, dir: Vector3) -> bool:
 	_price(slot, rule)
 	var b: Dictionary = rules().get("blow", {})
 	var ctx := _ctx(slot, recipe)
-	ctx["shove"] = float(b.get("shove", 1.0))
+	ctx["shove"] = 0.0
 	last = {"slot": slot, "school": school, "form": "blow", "hits": [id], "bones": 0, "leapt": ""}
 	_show(school, "touch", _mid(row), _mid(row))
 	var raw := float(b.get("raw", 0.0)) * float(ctx.k) * float(rule.get("hurt_dead", rule.get("hurt", 0.0)) if _is_dead(row) else rule.get("hurt", 0.0))

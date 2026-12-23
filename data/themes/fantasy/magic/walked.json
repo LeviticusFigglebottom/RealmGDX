@@ -137,7 +137,7 @@
   "seen": "In this town it is {held}: do not draw it in the street.",
   "on_blade_heat": "Whoever it cuts burns on, unless he is wet.",
   "on_blade_cold": "Whoever it cuts slows. A wet one freezes where he stands.",
-  "on_blade_water": "Whoever it cuts is soaked and driven back a step.",
+  "on_blade_water": "Whoever it cuts is soaked: Frost will freeze him, and Storm strikes him harder.",
   "on_blade_earth": "Whoever it cuts is off balance for the next blow.",
   "on_blade_rot": "It eats armour and weakens the arm, and takes its bite of you with each blow.",
   "on_blade_sanctity": "Only the dead feel it. What it fells does not rise.",
