@@ -192,6 +192,19 @@ func _initialize() -> void:
 	var fr := TownOwn.found(recf, SEED, SLOT, town, fb, cost, cost, 70)
 	_ok(bool(fr["ok"]) and int(fr["paid"]) == cost and bool(TownOwn.entry(recf, String(fb["bid"]))["founded"]), "founding a business records it (%d)" % cost)
 
+	# The page says something of each day; planted: the page as it was, one sentence for the whole week.
+	var said := {}
+	var had_staff := false
+	var de := TownOwn.entry(recf, String(fb["bid"])).duplicate(true)
+	de["staff"] = [{"name": "Tib Marl", "trait": "lazy", "wage": 10}]
+	for dd in range(71, 78):
+		var dl := TownOwn.day_line(de, dd)
+		said[dl] = true
+		had_staff = had_staff or dl.contains("Tib Marl")
+	_ok(TownOwn.day_line(de, 70) == "" and said.size() == 7 and not said.has(""), "seven days, seven different lines on the page (%d)" % said.size())
+	_ok(had_staff or range(78, 90).any(func(x: int) -> bool: return TownOwn.day_line(de, x).contains("Tib Marl")), "and one of them is about who works there")
+	_ok(TownOwn.summary(de, "Testford", 72) != TownOwn.summary(de, "Testford", 73) and TownOwn.summary(de, "Testford") == TownOwn.summary(de, "Testford"), "planted: without the day the page says the same twice")
+
 	# Save round-trip of parts.own through TownLifeLog (through JSON, as a save file).
 	var log := TownLifeLog.new()
 	var p := log.part(SLOT, "own")
