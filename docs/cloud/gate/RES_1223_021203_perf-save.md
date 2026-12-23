@@ -1,5 +1,5 @@
-# Result 1223_021203_perf-save (part, 02:54 UTC, by GT3; 15 of 16)
-- branch: claude/prod-perf-savecopy @ 66e1645d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 3 other jobs beside; SCRIPT ERROR 0
+# Result 1223_021203_perf-save (final, 04:25 UTC, by GT3; 16 of 16)
+- branch: claude/prod-perf-savecopy @ 66e1645d; test_health_and_minute on the newer 8e1e38cd; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 3 other jobs beside; SCRIPT ERROR 0
 
 | suite | verdict | seconds | peak GB |
 |---|---|---|---|
@@ -18,6 +18,7 @@
 | test_maritime_shipping_integrated | PASS | 24 | 0.4 |
 | test_journey_card | PASS | 145 | 2.9 |
 | test_continue_there | PASS | 147 | 2.8 |
+| test_health_and_minute, run 2 | PASS | 215 | 2.9 |
 
 test_quests_integrated:
 ```
