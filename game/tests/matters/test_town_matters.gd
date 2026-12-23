@@ -19,6 +19,7 @@ extends SceneTree
 ##   TM16 afterwards winner and losers each have their own words, for him who stood by them and for him who did not
 ##   TM18 the seat is held for a term, empty again on its day, and asked for anew; TM19 nobody else in town says he wants it
 ##   TM20 saves of both older forms load (the seat as a name and a day, or as one dictionary; the matter's older name)
+##   TM22 a matter whose people are not in the town does not begin (planted: somebody else is away)
 ##   TM21 what is named is what he did: his word is not thanked as work
 ##   TM17 his rank's act counts, once, and where he stood is remembered from it
 ##   godot --headless --path game --script res://tests/matters/test_town_matters.gd
@@ -145,6 +146,14 @@ func _initialize() -> void:
 	var ended3 := 107 + TownMatters.rule("seat_days")
 	var signs := g3.cur.is_empty() or ["rowan_ash", "edyth_barrow", "vela_loom", "dain_copper", "wendel_marsh"].all(func(k: String) -> bool: return TownMatters.sides("guild_seat").filter(func(s: String) -> bool: return g3.would_sign(k, s)).size() == 1)
 	_ok("TM18", held3.size() >= 3 and held3[1][0] == 107 and held3[1][1] != "" and held3[2] == [ended3, ""] and log3[2] == [ended3, "began"] and signs, "a term with an end: held, empty again on its day, and asked for anew", [held3, log3, signs])
+
+	# TM22
+	var here := TownMatters.new()
+	var off := TownMatters.new()
+	for dd in [100, 101, 102]:
+		here.advance(_snap(dd, {}, {"war": true, "absent": ["rowan_ash"]}))
+		off.advance(_snap(dd, {}, {"war": true, "absent": ["torwald_reed"]}))
+	_ok("TM22", String(here.cur.get("id", "")) == "war_grain" and off.cur.is_empty(), "who marched with the levy quarrels with nobody at home", [here.cur.get("id"), off.cur])
 
 	# TM19
 	var wants := {}

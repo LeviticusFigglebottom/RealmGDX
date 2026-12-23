@@ -143,7 +143,13 @@ static func snapshot(session: ValleySession) -> Dictionary:
 				if c.ledger().table_why(fid, k) == "":
 					can.append(k)
 	return {"seed": session.world_seed, "day": int(ch.call(&"get_tick")) / StoryEngine.TICKS_PER_DAY, "bands": bands, "situations": sits, "war": war,
-		"motions": motions, "closed": closed, "can_table": can, "council": fid != "", "usurper": claimant(session)}
+		"motions": motions, "closed": closed, "can_table": can, "council": fid != "", "usurper": claimant(session), "absent": absent_of(session)}
+
+
+## The residents who are not in the town: marched with the levy, or fallen (RealmWatch).
+static func absent_of(session: ValleySession) -> Array:
+	var rw := session.get(&"realm_watch") as RealmWatch
+	return rw.absent_keys.keys() if rw != null else []
 
 
 ## Whoever the wanted board names as after the realm's chair: {vid, person, who, first, realm, ruler}, {} when nobody. Only what
@@ -182,7 +188,7 @@ static func events(lv: Node) -> Array:
 	var rw: RealmWatch = s.get(&"realm_watch") as RealmWatch
 	var days := TownMatters.rule("event_days")
 	for id: Variant in (TownMatters.data()["matters"] as Dictionary).keys():
-		if not TownMatters.is_event(String(id)):
+		if not TownMatters.is_event(String(id)) or not TownMatters.all_here(String(id), absent_of(s)):
 			continue
 		var g: Dictionary = TownMatters.matter(String(id))["ground"]
 		if g.has("cried") and rw != null:
@@ -629,10 +635,10 @@ static func _may_come(lv: Node, t: TownMatters) -> bool:
 	return OneVoice.planted_crowd or (t.came_day(_slot(lv)) != t.day and OneVoice.may(lv, "matters"))
 
 
-## May a runner set out: nobody is at odds before him now, and the town has not come today, unless this is the same word he would
+## May a runner set out: the town has not come today, unless this is the same word he would
 ## not stop for a while ago.
 func _may_run(lv: Node, t: TownMatters) -> bool:
-	return _phase == "" and (_may_come(lv, t) or (_run_tries > 0 and OneVoice.may(lv, "matters")))
+	return _may_come(lv, t) or (_run_tries > 0 and OneVoice.may(lv, "matters"))
 
 
 func _call_pair(lv: Node) -> void:
@@ -643,6 +649,8 @@ func _call_pair(lv: Node) -> void:
 	var hearing := hearing_now(lv)
 	var h := _hour(lv)
 	if not (hearing and t.involved(_slot(lv))) and (_run != null or not _may_come(lv, t)):      # his own great line has him today, or the town came to him already
+		return
+	if not hearing and String(t.next_news(_slot(lv)).get("kind", "")) == "sits":      # he is to be told of tonight first, and that is today's
 		return
 	var ev := not hearing and not t.ev.is_empty() and int(t.ev["heard"]) == 0           # the realm's news before the town's own quarrel
 	if not hearing and (t.talk_day == t.day or h < float(TownMatters.rule("from_hour")) or h >= float(TownMatters.rule("to_hour"))):
@@ -909,7 +917,7 @@ func _send_runner(lv: Node) -> void:
 	if t == null or res == null or not _free(lv) or not _ctx.is_empty():
 		return
 	var n := t.next_news(_slot(lv))
-	if n.is_empty() or _hour(lv) < 7.0 or _hour(lv) >= 21.0 or other_runner(lv) or (String(n["kind"]) != "sits" and not _may_run(lv, t)):
+	if n.is_empty() or _hour(lv) < 7.0 or _hour(lv) >= 21.0 or other_runner(lv) or _phase != "" or (String(n["kind"]) != "sits" and not _may_run(lv, t)):
 		return                                        # the day of a sitting cannot wait; the rest of the news can
 	var me := _player(lv)
 	var best := RUN_LEASH_M

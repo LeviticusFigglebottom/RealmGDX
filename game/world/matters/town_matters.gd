@@ -113,7 +113,7 @@ static func of(p_session: Object) -> TownMatters:
 # ------------------------------------------------------------------ the days
 
 ## `snap`: {seed, day, bands: {good: band}, situations: [kinds], war: the realm is at war, motions: {kind: motion_id}, closed: {motion_id: passed},
-## can_table: [motion kinds the council could be given], usurper: {vid, who, first, realm, ruler} or {}}. Returns what happened: [{began: id} | {ended: past row}].
+## can_table: [motion kinds the council could be given], usurper: {vid, who, first, realm, ruler} or {}, absent: [keys of residents who are away with the levy]}. Returns what happened: [{began: id} | {ended: past row}].
 func advance(snap: Dictionary) -> Array:
 	var out: Array = []
 	var d := int(snap.get("day", -1))
@@ -169,12 +169,17 @@ func holds(id: String, snap: Dictionary) -> bool:
 	return band in (g.get("in", []) as Array) or (g.get("or_situation", []) as Array).any(func(k: Variant) -> bool: return k in (snap.get("situations", []) as Array))
 
 
+## Is everybody the matter is about in the town? Whoever marched with the levy, or fell with it, quarrels with nobody here.
+static func all_here(id: String, absent: Array) -> bool:
+	return sides(id).all(func(s: String) -> bool: return not (String((matter(id)[s] as Dictionary)["key"]) in absent))
+
+
 ## The true matter not heard for longest; of those never heard, the draw decides.
 func _pick(snap: Dictionary) -> String:
 	var best := ""
 	var best_v := INF
 	for id: String in ids():
-		if not holds(id, snap):
+		if not holds(id, snap) or not all_here(id, snap.get("absent", [])):
 			continue
 		var last := -1
 		for p: Dictionary in past:
