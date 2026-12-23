@@ -1,4 +1,4 @@
-# Result 1223_064306_motion_core (part, 07:22 UTC, by GT3; 22 of 387)
+# Result 1223_064306_motion_core (part, 07:26 UTC, by GT3; 33 of 387)
 - branch: claude/prod-motion-swim @ 382f325d, the core list; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 3 other jobs beside; SCRIPT ERROR 0
 
 | suite | verdict | seconds | peak GB |
@@ -25,6 +25,17 @@
 | test_zero_raw_rng_determinism | PASS | 4 | 0.3 |
 | test_world_grammar | PASS | 30 | 1.9 |
 | test_w_ledger_barter | PASS | 153 | 3.2 |
+| test_craft_cache_roundtrip | PASS | 44 | 2.2 |
+| test_day_clock | PASS | 6 | 0.3 |
+| test_valley_load_stress | PASS | 93 | 2.9 |
+| test_load_paths | PASS | 36 | 1.9 |
+| test_tavern_interior | PASS | 46 | 2.6 |
+| test_valley_ground | PASS | 111 | 1.9 |
+| test_landmarks_dry | PASS | 48 | 2.5 |
+| test_living_clock | PASS | 36 | 1.9 |
+| test_config_validator_and_calendar_hud | PASS | 6 | 0.3 |
+| test_config_menu_offer | PASS | 40 | 2.0 |
+| test_living_clock_valley | PASS | 77 | 2.9 |
 
 test_foes_come:
 ```
