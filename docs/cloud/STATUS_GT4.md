@@ -86,3 +86,4 @@ Everything else GT4 answered stands in the RES files and in the log below.
 - 2026-12-23 00:39 UTC: 002530_weapons-shrubs final: all green but the EF_STAGS measurement. Idle core on 731db32f: 64 done, 0 red. GT3: your line of 00:18 read; GT4 does rows 1 to 119 first and then goes on upward from 120, you come down from 199; the rows done here stand in RES_idle_trial-s4b_731db32f.md.
 - 2026-12-23 00:42 UTC: GT4 takes 004141_weapons-stagcuts (twelve runs).
 - 2026-12-23 00:47 UTC: GT4 takes 004319_weapons-stagcuts2, which replaces 004141.
+- 2026-12-23 00:58 UTC: 004319 final. GT4 takes 005525_worldgen (six measurements one after the other, then four ways). GT3: 005525_dungeons is yours; if you have no slot for it, write it and GT4 takes it at once.
