@@ -188,7 +188,7 @@ static func _grant(session: Object, slot: int, plan: Dictionary, sl: Dictionary,
 				continue
 			if cls == "set" and id.split(":")[0] != String(f.id).split(":")[0]:
 				continue
-			if cls == "lore" and (held.ids as Dictionary).has(id):
+			if cls in ["lore", "relic"] and (held.ids as Dictionary).has(id):   # LOOT_TEN: a second one of the same is junk
 				continue
 			if cls == "tool" and (held.tools as Dictionary).has(String(cat.row("tools", id).get("tool", ""))):
 				continue
@@ -285,9 +285,49 @@ static func _held(led: ItemLedger, slot: int) -> Dictionary:
 	return {ids = ids, tools = tools}
 
 
+## The author's line for tool `tool` when what holds it is a relic ("" for a plain tool: the catalogue's own line).
+static func _relic_line(session: Object, slot: int, tool: String) -> String:
+	var led := ledger_of(session, slot)
+	var it := led.get_item(slot, int((_held(led, slot).tools as Dictionary).get(tool, 0))) if led != null else null
+	return String(SiteLootCatalog.get_default().row("uniques", String(SiteLootGrant.meta(it).get("id", ""))).get("tool_line", ""))
+
+
+## Relics that quiet some dwellers, of every player going down: [{species [ids], mult}] (DelveLive.profile_for_world ->
+## DelveWits.tune: such a body notices a hero at that share of its distance).
+static func quiets(session: Object) -> Array:
+	var out: Array = []
+	var gs: Variant = session.get(&"game_session") if session != null else null
+	var here: Array = (gs as Object).call(&"active_slot_ids") as Array if gs is Object and (gs as Object).has_method(&"active_slot_ids") else [0]
+	for sv: Variant in here:
+		var slot := int(sv)
+		var led := ledger_of(session, slot)
+		if led == null:
+			continue
+		var items: Dictionary = led.slot_state(slot).get("items", {})
+		for iid: Variant in items.keys():
+			var q: Variant = SiteLootGrant.meta(items[iid] as ItemModel).get("quiet", null)
+			if q is Dictionary:
+				out.append(q)
+	return out
+
+
+## How much more a meal feeds `slot` with a relic that feeds in the pack (1.0 without).
+static func meal_k(led: ItemLedger, slot: int) -> float:
+	var k := 1.0
+	if led != null and led.is_slot_active(slot):
+		var items: Dictionary = led.slot_state(slot).get("items", {})
+		for iid: Variant in items.keys():
+			k = maxf(k, float(SiteLootGrant.meta(items[iid] as ItemModel).get("feeds", 1.0)))
+	return clampf(k, 1.0, 2.0)
+
+
 static func holds_tool(session: Object, slot: int, tool: String) -> bool:
 	var led := ledger_of(session, slot)
 	return led != null and (_held(led, slot).tools as Dictionary).has(tool)
+
+
+static func _or(a: String, b: String) -> String:
+	return a if a != "" else b
 
 
 static func _place(session: Object, plan: Dictionary) -> String:
@@ -321,7 +361,7 @@ static func _chart_target(session: Object, slot: int, site_id: String, save: Sit
 	ids.sort()
 	var free: Array = []
 	for id: Variant in ids:
-		if String(id) != site_id and not SiteLootBook.in_list(save, slot, "charted", String(id)):
+		if String(id) != site_id and String((plans[id] as Dictionary).get("preset", "")) == "" and not SiteLootBook.in_list(save, slot, "charted", String(id)):
 			free.append(String(id))
 	if free.is_empty():
 		return {}
@@ -502,15 +542,15 @@ static func tool_steps(session: Object, plan: Dictionary, built: Dictionary, pla
 	if why == "no_key" and holds_tool(session, player_slot, "key_ring"):
 		if SiteLootBook.in_list(save, player_slot, "rings", site_id):   # one lock a site (loot_rules key_ring_uses_per_site)
 			var out := ps.duplicate()
-			out["text"] = cat.text("key_ring_spent")
+			out["text"] = cat.text("key_ring_spent") if _relic_line(session, player_slot, "key_ring") == "" else cat.text("relic_spent")
 			return out
 		SiteLootBook.add_to_list(save, player_slot, "rings", site_id)
-		return {ok = true, why = "", steps = [["open_lock", id]], text = cat.text("key_ring"), tool = "key_ring"}
+		return {ok = true, why = "", steps = [["open_lock", id]], text = _or(_relic_line(session, player_slot, "key_ring"), cat.text("key_ring")), tool = "key_ring"}
 	if why == "barred_from_this_side" and holds_tool(session, player_slot, "grapnel"):
 		var steps: Array = [["open_oneway", id]]
 		if String(((plan.get("mission", {}) as Dictionary).get("shortcut", {}) as Dictionary).get("edge", "")) == id:
 			steps.append(["open_shortcut", ""])
-		return {ok = true, why = "", steps = steps, text = cat.text("grapnel"), tool = "grapnel"}
+		return {ok = true, why = "", steps = steps, text = _or(_relic_line(session, player_slot, "grapnel"), cat.text("grapnel")), tool = "grapnel"}
 	return ps
 
 
@@ -527,7 +567,7 @@ static func lantern_line(session: Object, player_slot: int, plan: Dictionary, le
 	for s_v: Variant in (plan.get("mission", {}) as Dictionary).get("secrets", []):
 		var s: Dictionary = s_v
 		if int(s.get("level", -1)) == level and not found.has(String(s.get("id", ""))):
-			return _fill(cat.text("lantern"), {"tell": String(tells.get(String(s.get("tell", "")), String(s.get("tell", ""))))})
+			return _fill(_or(_relic_line(session, player_slot, "lantern"), cat.text("lantern")), {"tell": String(tells.get(String(s.get("tell", "")), String(s.get("tell", ""))))})
 	return ""
 
 

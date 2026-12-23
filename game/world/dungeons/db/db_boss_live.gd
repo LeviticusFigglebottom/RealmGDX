@@ -55,12 +55,15 @@ var hazards: Array = []               # live stones and fire: {kind, at (world),
 var sealed := false
 var _last_windup_at := -1.0
 var _gaze_at := -1.0
+var _told: Dictionary = {}            # named strokes whose tell has been said (each once: the body shows it after that)
 var _cur: Dictionary = {}
 var _room: Dictionary = {}            # action -> {next: sim time}
 var _dark_until := -1.0
 var _lights: Array = []               # [OmniLight3D, energy]
 var _rng: SiteRng = null
 var _burn_acc := 0.0
+var _burn_at := -1.0
+var _adds_called := false             # some phase of his calls the escort by name (else his second phase does)
 
 
 ## The fight for the level of `prep` (ValleySiteDungeons.prepare) standing in `slot`, or null when the plan has no boss.
@@ -116,23 +119,31 @@ func _take_body() -> void:
 	var def: Dictionary = card.def
 	var ai: MonsterAI = rec.ai
 	var k := clampf(float(def.get("hp_k", 1.0)), 1.0, float(DbBossBook.rules().get("hp_k_max", 4.0)))
-	if sealed:
-		k *= float((DbBossBook.rules().get("endings", {}) as Dictionary).get("sealed_hp_k", 0.55))
 	body_hp = ai.max_hp
-	ai.max_hp = ai.max_hp * k
+	var dk := float(rec.get("dmg_k", 1.0))                # the delve setting's weight, on top of the band
+	var stats: Dictionary = ai.species_data.get("stats", {})
+	var fit := DbBossBook.body_band(ai.max_hp * k, float(stats.get("damage", 12.0)) / maxf(dk, 0.01), int(plan.get("tier", 1)))
+	ai.species_data = ai.species_data.duplicate(true)      # its own: its kin keep their blows
+	(ai.species_data["stats"] as Dictionary)["damage"] = float(fit.damage) * dk
+	ai.max_hp = float(fit.health) * clampf(float(def.get("band_k", 1.0)), 0.5, 2.5)   # (a body that shatters needs more of it)
+	if sealed:
+		ai.max_hp *= float((DbBossBook.rules().get("endings", {}) as Dictionary).get("sealed_hp_k", 0.55))
 	ai.hp = ai.max_hp
-	rec.max_poise = float(def.get("poise", rec.max_poise))
+	rec.max_poise = maxf(float(def.get("poise", rec.max_poise)), float((DbBossBook.rules().get("body_band", {}) as Dictionary).get("poise_min", 0.0)))
 	rec.poise = rec.max_poise
 	rec.display_name = String(card.name)
 	rec["db_boss"] = String(card.id)
+	rec["guard_k"] = float((DbBossBook.rules().get("body_band", {}) as Dictionary).get("guard_k", 1.0))
 	rec["taken_k"] = _taken_k
 	base_windup = float(rec.windup_s)
-	# the escort waits in the walls when a phase is to call it out (at most adds_max of them)
-	var calls := false
+	# the escort waits in the walls until a phase calls it out (at most adds_max of them), or, when none does, until the
+	# boss's first later phase that leaves the room alone: every boss is met alone first, so his tells can be learnt
+	_quiet_escort()
+	_adds_called = false
 	for ph: Variant in def.get("phases", []):
 		if ((ph as Dictionary).get("room", []) as Array).has("adds"):
-			calls = true
-	if calls:
+			_adds_called = true
+	if not add_ids.is_empty():
 		var cap := int(DbBossBook.rules().get("adds_max", 4))
 		for id: String in add_ids.slice(0, cap):
 			var a := best.find(id)
@@ -140,6 +151,24 @@ func _take_body() -> void:
 				a.reel_t = HELD_S
 				a.reel_kind = ""
 				a["db_held"] = true
+
+
+## Those who come at his call are his household, not his equals (rules.body_band.escort).
+func _quiet_escort() -> void:
+	var E: Dictionary = (DbBossBook.rules().get("body_band", {}) as Dictionary).get("escort", {})
+	if E.is_empty():
+		return
+	var low := DbBossBook.body_band(0.0, 0.0, int(plan.get("tier", 1)))
+	for id: String in add_ids:
+		var a := best.find(id)
+		if a.is_empty():
+			continue
+		var ai: MonsterAI = a.ai
+		ai.max_hp = minf(ai.max_hp, float(low.health) * float(E.get("health", 1.0)))
+		ai.hp = minf(ai.hp, ai.max_hp)
+		ai.species_data = ai.species_data.duplicate(true)
+		var st: Dictionary = ai.species_data["stats"]
+		st["damage"] = minf(float(st.get("damage", 12.0)), float(low.damage) * float(E.get("damage", 1.0)) * float(a.get("dmg_k", 1.0)))
 
 
 func boss_rec() -> Dictionary:
@@ -193,6 +222,7 @@ func step() -> void:
 			return
 		engaged = true
 		rec.awake = true
+		rec.lurk = false                       # a boss does not hide on his ceiling from one who has come for him
 		rec.hurt_by_slot = int(who.slot)
 		var intro := DbBossBook.line(card, "intro")
 		if known(int(who.slot)):
@@ -212,14 +242,35 @@ func step() -> void:
 		rec.windup_s = float(w.s)
 		rec["deal_k"] = float(w.deal_k)
 		rec["guard_break_blow"] = bool(w.guard_break)
+		rec["parry_reel_k"] = float(w.parry_reel_k)
+		rec["blow_cone_deg"] = float(w.cone_deg)
+		rec["blow_reach_add_m"] = float(w.reach_add_m)
+		rec["stroke"] = String(w.stroke)
+		rec["blow_yaw"] = float(rec.yaw)
+		if String(w.stroke) != "":
+			if not _told.has(w.stroke):
+				_told[w.stroke] = true
+				var ts := DbBossBook.line(card, "tells/%s" % String(w.stroke))
+				if String(w.read) != "":
+					ts += " " + DbBossBook.line(card, "reads/%s" % String(w.read))
+				if known(striker):
+					ts += " " + DbBossBook.line(card, "answer/%s" % String(w.stroke))
+				_say(ts)
+			_cue(fight.phase, "stroke_" + String(w.stroke))
 		if String(w.sig) != "":
-			var t := DbBossBook.line(card, "tells/%s" % String(w.sig))
+			var t := DbBossBook.line(card, "tells/%s" % String(w.sig)) + " " + DbBossBook.line(card, "reads/%s" % String(w.read))
 			if known(striker):
 				t += " " + DbBossBook.line(card, "answer/%s" % String(w.sig))
 			_say(t)
 			_cue(fight.phase, "tell_" + String(w.sig))
 			if bool(w.gaze):
 				_gaze_at = float(rec.windup_at) + float(w.s)
+	# a named stroke: he turns after the hero until he commits, then its line stands
+	if String(_cur.get("stroke", "")) != "" and float(rec.hold_t) > float(_cur.commit_s) and not who.is_empty():
+		var to := (who.actor as Node3D).global_position - best.cell_to_world(rec.cell)
+		if Vector2(to.x, to.z).length() > 0.05:
+			rec.yaw = atan2(to.x, to.z)
+			rec["blow_yaw"] = rec.yaw
 	if _gaze_at > 0.0 and now >= _gaze_at:
 		_gaze_at = -1.0
 		_gaze(rec)
@@ -261,7 +312,11 @@ func on_hit(hit: Dictionary) -> void:
 		_gaze_at = -1.0
 		_say(DbBossBook.line(card, "phases/%d" % int(ev.phase)))
 		_cue(int(ev.phase))
-		_start_room(ev.room, int(hit.get("slot", 0)))
+		var acts: Array = (ev.room as Array).duplicate()
+		if not _adds_called and (fight.phase_row(int(ev.phase)).get("room", []) as Array).is_empty():
+			acts.append("adds")                   # (a phase that has the room itself against him needs nobody more)
+			_adds_called = true
+		_start_room(acts, int(hit.get("slot", 0)))
 	if bool(hit.get("defeated", false)):
 		_finish(rec)
 
@@ -363,7 +418,8 @@ func _room_tick(rec: Dictionary, now: float) -> void:
 	# stones fall and fire burns
 	var keep: Array = []
 	var said_fire := false
-	_burn_acc += get_process_delta_time() if is_inside_tree() else 0.0
+	_burn_acc += clampf(now - _burn_at, 0.0, 0.25) if _burn_at >= 0.0 else 0.0   # the fight's own clock, not the frame's
+	_burn_at = now
 	var burn_now := false
 	var fr: Dictionary = R.get("fire", {})
 	if _burn_acc >= float(fr.get("burn_every_s", 0.5)):
@@ -483,6 +539,8 @@ func _place_points(reach: Dictionary, settled: bool) -> void:
 		avoid.append((m as Dictionary).pos as Vector3i)
 	for v: Variant in (built.get("link_points", {}) as Dictionary).values():
 		avoid.append(v as Vector3i)
+	for v: Variant in SiteLive.points(plan, level).values():       # clues and puzzles: they would take the key pressed at his book
+		avoid.append((v as Dictionary).pos as Vector3i)
 	avoid.append(built.get("entrance_pos", Vector3i.ZERO) as Vector3i)
 	var entry := String(built.get("entry", ""))
 	if level == 0:
@@ -537,7 +595,17 @@ static func _antechamber(rooms: Dictionary, boss_room: String, entry: String) ->
 
 ## A stand cell (absolute) in room `rid` nearest its middle and at least `clear` voxels from every cell of `avoid`
 ## (Vector3i(-9999...) when it has none).
+## A cramped room gets it closer to its other things (half the clearance, then a quarter) rather than none: what teaches
+## the weakness must be there to be found.
 func _cell_in(cells: Dictionary, rid: String, rooms: Dictionary, origin: Vector3i, avoid: Array[Vector3i], clear: float) -> Vector3i:
+	for k: float in [1.0, 0.5, 0.25]:
+		var c := _cell_clear(cells, rid, rooms, origin, avoid, clear * k)
+		if c.x > -9999:
+			return c
+	return Vector3i(-9999, -9999, -9999)
+
+
+func _cell_clear(cells: Dictionary, rid: String, rooms: Dictionary, origin: Vector3i, avoid: Array[Vector3i], clear: float) -> Vector3i:
 	var pool: Array = cells.get(rid, [])
 	var mid: Vector3 = Vector3(((rooms.get(rid, {}) as Dictionary).get("centre", Vector3i.ZERO) as Vector3i) - origin)
 	var best_c := Vector3i(-9999, -9999, -9999)

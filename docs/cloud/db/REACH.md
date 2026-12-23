@@ -207,3 +207,51 @@ Not reachable / open:
 PC photographs (seed 1, region on): slot 1 (Black Wenna of the Crooked Road, ruin hideout, level 0): the survivor in
 the entry room; the boss room at the intro; phase 2 (the escort out, "side doors bang open"); phase 3 (fire patches on
 the floor). Slot 3 (Quorrin, spire, level 3): the ward anchors in phase 2 and the roof dust in phase 3.
+
+## Proof
+
+**What the bots prove, and how far.** Three proof bots (novice, steady, expert; `docs/cloud/db/BOTS.md`) play a
+sample of every dungeon kind and size from its mouth, as a player: they walk only where `SiteDungeonWalk` says a body
+can stand (shut doors shut), use what is in reach through `ValleySiteDungeons.use_point` / `use_s_point` / `take_link`
+(every effect over the CommandBus, `site_dungeon_progress`), and fight the level's own `DungeonBestiary` with the
+journey's own hero (`ItemLedger` gear, `DungeonFight.perform_swing`, `RigActor.receive_hit`), reading tells only as
+the HUD shows them. The level is mounted as the valley mounts it (`ValleySiteDungeons.mount` in a dungeon slot of a
+small stand-in world, `DelveBotWorld`), in a booted New Journey session (slot 0); the bots do not walk from the title
+screen to the mouth (the other parts' end-to-end tests do that): they start at the mouth.
+
+**Proved by** `game/world/dungeons/db/tests/test_db_bots.gd` (CI, `test_db_bots`): the CI sample cleared within the
+bands, every band's planted fault caught, the save is the bots' own count (over the bus), determinism, and the kill of
+a guard of the boss's own kind no longer marks the boss slain (BT7). The full run: `run_db_bots.gd` (BOTS.md
+"Results").
+
+**Measured** (full run on the merged lane, partial at the handoff):
+
+<!-- bots:reach -->
+191 runs (16 kinds of 25, all 4 size bands, all 3 skills; delve setting `wayfarer`; rows in
+`docs/cloud/db/bots_rows.jsonl`). The other 9 kinds and the three other settings were not run before the handoff
+(see BOTS.md "Run status").
+
+| size | skill | runs | cleared | deaths/run | mean min (cleared) | band min | supplies/run | puzzles skipped | bosses slain |
+|---|---|---|---|---|---|---|---|---|---|
+| den | novice | 16 | 5 | 3.1 | 0.7 | 3.0-8.0 | 3.4 | 0 | 5 of 16 |
+| den | steady | 16 | 11 | 1.9 | 1.8 | 3.0-8.0 | 6.1 | 0 | 11 of 16 |
+| den | expert | 16 | 14 | 0.2 | 1.5 | 3.0-8.0 | 3.7 | 0 | 15 of 16 |
+| hold | novice | 16 | 1 | 3.8 | 1.9 | 10.0-30.0 | 3.4 | 4 | 2 of 16 |
+| hold | steady | 16 | 5 | 2.5 | 3.0 | 10.0-30.0 | 6.5 | 0 | 6 of 16 |
+| hold | expert | 16 | 13 | 0.5 | 3.1 | 10.0-30.0 | 4.9 | 0 | 13 of 16 |
+| delve | novice | 16 | 2 | 3.6 | 6.8 | 30.0-90.0 | 5.1 | 4 | 3 of 16 |
+| delve | steady | 16 | 3 | 2.2 | 9.9 | 30.0-90.0 | 8.2 | 2 | 3 of 16 |
+| delve | expert | 16 | 4 | 1.1 | 12.4 | 30.0-90.0 | 9.0 | 1 | 4 of 16 |
+| deep_delve | novice | 16 | 0 | 4.0 | 0.0 | 90.0-180.0 | 7.6 | 1 | 0 of 16 |
+| deep_delve | steady | 16 | 0 | 1.7 | 0.0 | 90.0-180.0 | 10.2 | 2 | 1 of 16 |
+| deep_delve | expert | 15 | 0 | 0.5 | 0.0 | 90.0-180.0 | 11.1 | 2 | 3 of 15 |
+
+0 deaths by a blow with no tell on screen (7,548 blows taken); the longest empty dead end is 1 room, never more than 3
+empty rooms in a row; 2 runs stuck (a deep delve's expert). Steady could not clear 10 of 32 tier-1 samples (each with
+a tier-2/3 boss: barrow wight, werewolf, cave troll, hag, cave bear ...): BOTS.md "Listed for their owner".
+<!-- /bots:reach -->
+
+**Not yet:** the bots start at the mouth (the door's hold, `SiteDescent`, and the walk there are the other parts'
+e2e tests'); bows, spells, shields' bash, sneaking, companions and the party are not played; the bots carry a fixed kit
+(bots.json) plus the setting's supplies rather than buying it in town; a boss's "other way out" (bargain, trick, starve)
+is not tried: bots fight.

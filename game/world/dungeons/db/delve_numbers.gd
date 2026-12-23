@@ -111,3 +111,64 @@ static func bodies_top(plan: Dictionary, level := -1) -> int:
 		if String(pk.get("role", "")) == "boss":
 			n += int((pk.get("escort", [0, 0]) as Array)[1])
 	return n
+
+
+## No dweller of a site is past all steel: the share of a cut, a thrust or a crushing blow that reaches a body is at
+## least site_rules tier_rules.weapon_floor. A body it changes gets its own copy of the species' matter.
+static func weapon_floor(occupants: Array, floor_k := -1.0) -> int:
+	var k := floor_k if floor_k >= 0.0 else float((SiteDungeonPlanner.rules().get("tier_rules", {}) as Dictionary).get("weapon_floor", 0.0))
+	var n := 0
+	for rec: Dictionary in occupants:
+		var ai: MonsterAI = rec.get("ai", null)
+		if ai == null:
+			continue
+		var low: Array = ["cut", "pierce", "crush"].filter(func(dt: String) -> bool: return ai.damage_multiplier(dt) < k)
+		if low.is_empty():
+			continue
+		ai.species_data = ai.species_data.duplicate(true)
+		for dt: String in low:
+			((ai.species_data["matter"] as Dictionary)["resist"] as Dictionary)[dt] = k
+		n += 1
+	return n
+
+
+## No dweller of a site is blind to a hero beside it: the reach of its sight is at least site_rules tier_rules.sense_floor_m
+## (MonsterAI picks its quarry by sight alone, so a body with none never fought back).
+static func sense_floor(occupants: Array, floor_m := -1.0) -> int:
+	var m := floor_m if floor_m >= 0.0 else float((SiteDungeonPlanner.rules().get("tier_rules", {}) as Dictionary).get("sense_floor_m", 0.0))
+	var n := 0
+	for rec: Dictionary in occupants:
+		var ai: MonsterAI = rec.get("ai", null)
+		if ai == null or float((ai.species_data.get("stats", {}) as Dictionary).get("sight_m", 30.0)) >= m:
+			continue
+		ai.species_data = ai.species_data.duplicate(true)
+		(ai.species_data["stats"] as Dictionary)["sight_m"] = m
+		n += 1
+	return n
+
+
+## An ordinary dweller is no stronger than the place (site_rules tier_rules.dweller_band): its health and its plain blow at
+## most the tier's. The boss himself (`boss_id`) is left to DbBossLive. Returns how many it changed.
+static func dweller_band(occupants: Array, tier: int, boss_id: String) -> int:
+	var B: Dictionary = (SiteDungeonPlanner.rules().get("tier_rules", {}) as Dictionary).get("dweller_band", {})
+	if B.is_empty():
+		return 0
+	var i := clampi(tier, 1, 6) - 1
+	var hp := float((B.health as Array)[i])
+	var dmg_at := float((B.damage as Array)[i])
+	var n := 0
+	for rec: Dictionary in occupants:
+		var ai: MonsterAI = rec.get("ai", null)
+		if ai == null or String(rec.id) == boss_id:
+			continue
+		var dmg := dmg_at * float(rec.get("dmg_k", 1.0))     # the delve setting's weight stays on top
+		var was := float((ai.species_data.get("stats", {}) as Dictionary).get("damage", 12.0))
+		if ai.max_hp <= hp and was <= dmg:
+			continue
+		n += 1
+		ai.max_hp = minf(ai.max_hp, hp)
+		ai.hp = minf(ai.hp, ai.max_hp)
+		if was > dmg:
+			ai.species_data = ai.species_data.duplicate(true)
+			(ai.species_data["stats"] as Dictionary)["damage"] = dmg
+	return n
