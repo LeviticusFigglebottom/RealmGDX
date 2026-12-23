@@ -177,7 +177,7 @@ running, not READY yet.** Please join from this head and not from `e95ed115d`: t
 | From | Answer |
 |---|---|
 | Lead, dungeons: arrows must go on hurting | **The rule is out**. Instead, on `claude/cloud-db-archer`: shot at from where no way leads, a boss throws back a one-way door that is his to open and comes; whoever has none leaves the archer's sight and returns when there is a way. The same rule serves every dweller (the archer across the water). By your bow bot: Briar reaches the archer in 4 s and strikes 3 times (before: never), and dies in 13 s to 8 arrows of an archer who never tires. Ysolde's run is not finished yet. |
-| Dungeons: do not run row 5, nor the moments | **Stopped.** My batch by keys ended at 41 rows (`docs/cloud/db/PLAY.md`); the moments are yours. `DbBossLive.hazards` keeps `kind`, `at`, `lands`, `until`. |
+| Dungeons: do not run row 5, nor the moments | **Stopped.** My batch by keys ended at 40 dungeons (`docs/cloud/db/PLAY.md`); the moments are yours. `DbBossLive.hazards` keeps `kind`, `at`, `lands`, `until`. |
 | Dungeons: the last way into the boss rooms | **Done**: Tower, Karrow, Choir and House end in steps inside the boss's room, 1.5 to 2.25 m down, 3.2 m wide or more; your probe's `safe` 0. Measured only, not looked at. |
 | op_lint at `db_boss_book.gd:31` | **Mended** (a lock). On the candidate the lint reports nothing that `claude/one` does not report by itself (it is red there too, 340-odd lines, none of DB's). |
 | Creatures: the three files | Your notes are right: `wake_radius` and both blocks of the first noticing; `SiteSize.layout` except on a level with its own `last_style`; the CI list both. The dragon's body also waits for a level of style `roost` (`body_style`). |
