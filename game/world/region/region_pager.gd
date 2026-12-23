@@ -1461,6 +1461,31 @@ func houses_stand(p: Vector3) -> bool:
 	return true
 
 
+## What an arrival at `p` still waits for, for the card's words: {name (of the nearest place still to come, "" where it has
+## none), near (it must stand whole; else its silhouette is still to come), done, of (its houses, by kind)}; {} once houses_stand.
+func houses_to_come(p: Vector3) -> Dictionary:
+	if houses_stand(p):
+		return {}
+	var here: Array[Vector3] = [p]
+	var best: SiteRun = null
+	var best_d := INF
+	for run in site_runs:
+		var d := _distance(run.rect, here)
+		if d < best_d and run.state != LIVE and (d <= HOUSES_WHOLE_M or not far_sites.has(run.block.page.id)):
+			best = run
+			best_d = d
+	if best == null:
+		return {}
+	var shown := ""
+	for rec: Dictionary in design.settlement_recs:
+		if String(rec["hamlet_id"]) == String(best.st.get("settlement", "-")):
+			shown = String(rec["name"])
+	var done := 0
+	for key: String in best.keys:
+		done += 1 if int(_key_state.get(key, 0)) == 3 else 0
+	return {"name": shown, "near": best_d <= HOUSES_WHOLE_M, "done": done, "of": best.keys.size()}
+
+
 ## Each site to the block that holds its centre.
 func _assign_sites() -> void:
 	for st: Dictionary in design.sites:

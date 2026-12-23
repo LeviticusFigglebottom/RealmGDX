@@ -240,7 +240,12 @@ func _run() -> void:
 	_ok(not rg.houses_stand(open), "C7 planted: before the arrival nothing stands there, and houses_stand says so")
 	var t7 := Time.get_ticks_msec()
 	var held := bool(vw.arrive(body, open).get("held", false))
-	await _wait(rg, func() -> bool: return not vw.is_held(body), 120000)
+	var words := {}
+	await _wait(rg, func() -> bool:
+		words[vw.houses_words(open)] = true
+		return not vw.is_held(body), 120000)
+	print("     the card said: %s" % " / ".join(words.keys()))
+	_ok(words.size() >= 3 and vw.houses_words(open) == "", "C7 the card says what is being built, in %d different lines, and nothing once it stands" % words.size())
 	_ok(held and not vw.is_held(body) and largest.state == RegionPager.LIVE and rg.houses_stand(open),
 		"C7 set down in %s after %.1f s, and it stands whole" % [largest.st["id"], (Time.get_ticks_msec() - t7) / 1000.0])
 	body.queue_free()

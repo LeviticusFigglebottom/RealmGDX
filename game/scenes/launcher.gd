@@ -1100,6 +1100,7 @@ func _ground_grown() -> void:
 		var plants := (w as ValleyWorld).plants_stand(at) or Time.get_ticks_msec() - t0 > int(ValleyWorld.PLANTS_WAIT_S * 1000.0)
 		if plants and (w as ValleyWorld).houses_stand(at):
 			return
+		loading_veil().call(&"tell", (w as ValleyWorld).houses_words(at))
 		await get_tree().process_frame
 
 

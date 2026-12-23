@@ -1201,6 +1201,19 @@ func houses_stand(p: Vector3) -> bool:
 	return region == null or in_dungeon(p) or region.houses_stand(p)
 
 
+## The loading card's line while the houses round `p` are still to come ("" when none are), in the world's words.
+func houses_words(p: Vector3) -> String:
+	var w: Dictionary = region.houses_to_come(p) if region != null and not in_dungeon(p) else {}
+	if w.is_empty():
+		return ""
+	var there := String(w["name"])
+	if not bool(w["near"]):
+		return "Far roofs rise along the skyline%s." % (", those of %s first" % there if there != "" else "")
+	if int(w["done"]) >= int(w["of"]):
+		return "%s: the last doors are hung." % (there if there != "" else "Close by")
+	return "%s is being raised: %d of %d kinds of building have their timbers up." % [there if there != "" else "What stands close by", w["done"], w["of"]]
+
+
 ## True while `body` (or the mount under it) waits for its ground.
 func is_held(body: Node3D) -> bool:
 	return _hold_of(body) != null
