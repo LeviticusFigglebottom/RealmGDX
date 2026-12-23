@@ -931,6 +931,8 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	# purse and kit already rode `bg_in` (CreatorJourney.background_with_creator) into apply_background_start.
 	if opts.get("creator") is Dictionary and not (opts["creator"] as Dictionary).is_empty():
 		journey["creator"] = (opts["creator"] as Dictionary).duplicate(true)
+	if TownDuty.serves(String(bg_in.get("role", ""))) and bool(bg_in.get("takeover", false)):
+		journey["service"] = String(bg_in["role"])      # somebody gives him his day's work (TownDuty), from a fresh journey on
 	# VISION P2: the way the journey began ({id, road}); ValleyOrientation reads the road.
 	if opts.get("experience") is Dictionary and not (opts["experience"] as Dictionary).is_empty():
 		journey["experience"] = (opts["experience"] as Dictionary).duplicate(true)
