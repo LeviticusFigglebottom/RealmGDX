@@ -15,6 +15,7 @@ extends SceneTree
 ##   ST7  the trouble of a line somebody asks him about is talked of in town before he has met it: one line a day, each once, kept
 ##        through a save, not in the first hour's quiet, not once he has taken it up; the asker calls out once. Planted: no hook
 ##   ST8  a meeting on market day is on the days the valley's clock keeps market, by day; missed, it is the next week's
+##   ST9  at one place the meeting he has agreed to goes before a new asker
 ##   ST6  the goal line's word: a meeting that is due, not one that waits; the pinned line before the older; planted: no way
 ##   godot --headless --path game --script res://tests/stories/test_story_town.gd   (exit = failures)
 
@@ -197,6 +198,16 @@ func _hooks(snap: Dictionary) -> void:
 	var bare: Dictionary = StoryEngine.line("crown").duplicate(true)
 	bare.erase("hook")
 	_gate("ST7p", str(StoryEngine.validate_line(bare)).contains("hook has no call"), "planted: a line nobody speaks of is refused")
+	# two at one place: the one he has agreed to meet goes before one who only asks for him
+	var f := StoryEngine.new()
+	f.join(0)
+	f.advance(_at(snap, 100))
+	f.slots[0]["runs"].clear()
+	f.slots[0]["quiet_until"] = 0
+	_open(f, snap, "crown", "petition")["state"] = "lead"
+	_open(f, snap, "past", "s5")
+	var row: Array = f.meetings(0).map(func(x: Dictionary) -> String: return String(x["line"]))
+	_gate("ST9", row == ["past", "crown"], "at one place the meeting agreed to goes before a new asker", row)
 	# the market day: the meeting waits for the next one the valley's clock keeps, by day; missed, it is the next week's
 	var m := _open(e, snap, "past", "market")
 	m["stage_day"] = 104

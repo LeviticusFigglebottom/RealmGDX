@@ -76,6 +76,9 @@ func _talk(v: LivingValley, anchor: String) -> Dictionary:
 	var t := await _meet(v, anchor)
 	if String(t.get("provider", "")) == "stories":
 		await LJ.press(self, v, &"interact")
+	var e := StoryEngine.of(v.session)
+	print("  AT %s: he %s, they %s; key: %s %s; meetings %s; card %s; hour %.1f" % [anchor, v.player_actor.global_position, ValleyStories.anchor_pos(anchor), t.get("id", ""), t.get("line", ""),
+		str(e.meetings(0).map(func(m: Dictionary) -> String: return "%s:%s@%s" % [m["line"], m["stage"], m["at"]])), str(LJ.card_ids(v)), e.hour()])
 	return t
 
 
@@ -160,8 +163,6 @@ func _run() -> void:
 		await _frames(2)
 		var st := String(e.run_of(0, "past")["stage"])
 		trail.append("%s:%s->%s" % [step[0], str(pressed), st])
-		if not pressed:
-			print("  STUCK at %s: he %s, they %s, target %s, meetings %s, cards %s, hour %.1f" % [step[0], v.player_actor.global_position, ValleyStories.anchor_pos(String(step[0])), str(t), str(e.meetings(0)).left(300), str(LJ.card_ids(v)), e.hour()])
 		path_ok = path_ok and pressed and st == String(step[2])
 	_gate("SJ5", path_ok, "each meeting is where the journal says and moves the line on", trail)
 
@@ -200,6 +201,8 @@ func _run() -> void:
 	var on_board := false
 	for p: Dictionary in s.quest_board.proclamations:
 		on_board = on_board or String(p.get("source", "")) == "stories"
+	_gate("SJ7m", market and v.ai_director.clock.day() == e.day and bool(TownRhythm.day_of(s.world_seed, {"sid": TownLife.VALLEY_SID, "tier": "town", "entity": 1}, TownLife.today(v), 10.0)["market_day"]),
+		"nights slept through count: the town's market day comes, the same for its people, its stalls and the story", [market, v.ai_director.clock.day(), e.day])
 	_gate("SJ7a", oath and said and String(e.run_of(0, "past")["ending"]) == "named" and String(q.get("status", "")) != "active" and on_board
 		and String(e.marks.get("past.name", "")) == "spoken", "the oath and both names: the journal is settled, the board proclaims, the world is marked",
 		"%s status=%s marks=%s" % [str(ids), String(q.get("status", "")), str(e.marks)])

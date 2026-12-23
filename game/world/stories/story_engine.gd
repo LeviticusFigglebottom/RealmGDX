@@ -1211,6 +1211,8 @@ func meetings(s: int) -> Array:
 	var out: Array = []
 	var ids: Array = runs(s).keys()
 	ids.sort()
+	# what he has agreed to comes first: two at one place share it, and a new asker must not stand before the one he is to meet
+	ids = ids.filter(func(l: String) -> bool: return String(runs(s)[l].get("state", "")) != "lead") + ids.filter(func(l: String) -> bool: return String(runs(s)[l].get("state", "")) == "lead")
 	for lid: String in ids:
 		var run: Dictionary = runs(s)[lid]
 		if not ready(run):
