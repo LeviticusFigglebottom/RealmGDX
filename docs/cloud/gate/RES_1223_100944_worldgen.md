@@ -1,4 +1,4 @@
-# Result 1223_100944_worldgen (part, 2 to come, 11:04 UTC, by GT3)
+# Result 1223_100944_worldgen (part, 1 to come, 11:08 UTC, by GT3)
 - branch: claude/prod-worldgen-forms @ f3d5b9bd8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **data_tools: 94 gates pass, 5 fail, all of them by files this commit adds or touches:**
@@ -26,7 +26,7 @@ seed 4: settlement_hamlet_3_b3's door does not face its street (door 14.1 m, cen
 **On the parent 837751e2 test_settlement_tiers is green (21 of 21, 0 faults): the seven places above come with f3d5b9bd.**
 A second run of test_settlement_tiers gives the same seven.
 
-3 pass, 6 not; SCRIPT ERROR 0; leaks at exit: none
+3 pass, 7 not; SCRIPT ERROR 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -36,6 +36,7 @@ A second run of test_settlement_tiers gives the same seven.
 | test_region_lay | PASS | 96 | 1.9 | 2 |
 | test_region_pages | **red** | 495 | 3.2 | 2 |
 | test_region_plan | **red** | 58 | 1.9 | 3 |
+| test_settlement_placement | **red** | 241 | 1.9 | 3 |
 | test_settlement_tiers | **red** | 417 | 2.0 | 3 |
 | test_settlement_tiers.on_parent_837751e2 | PASS | 392 | 2.0 | 3 |
 | test_settlement_tiers.run2 | **red** | 446 | 1.9 | 3 |
@@ -77,6 +78,12 @@ test_region_plan:
   [FAIL] [RGN-D3] golden digest seed1_default (Linux-measured) -- expected  got 8504d1222d54211fc508de311977cd86ed0ea2d658f977f5a37633880be7a343
   [FAIL] [RGN-D3] golden digest seed7_default (Linux-measured) -- expected  got 058eb652f7445188d0d78f6e740b813473f304a90a0ba16e80f3b513904051fa
   [FAIL] [RGN-D3] golden digest seed424242_tiny_cold (Linux-measured) -- expected  got 88af352b57419fcb66b5b7e3fcf2719c6e308bcf7732560c028af0718f2bd737
+```
+
+test_settlement_placement:
+```
+FAIL nothing loose, nothing askew: 250 faults { "prop": 250 }
+SUMMARY 1 FAILED
 ```
 
 test_settlement_tiers:
