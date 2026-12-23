@@ -655,6 +655,14 @@ static func _crime_word(kind: String, subtype: String = "") -> String:
 			return "damage to property"
 		"Fine":
 			return "an unpaid fine"
+		"Bribe":
+			return "offering a bribe"
+		"Threaten":
+			return "making threats"
+		"Poach":
+			return "poaching"
+		"LockPicked":
+			return "picking a lock"
 	return kind.to_lower()
 
 
@@ -747,7 +755,7 @@ static func _remembered_by_others(s: Object, ev: int) -> bool:
 	var ids: Array = s.persons.keys()
 	ids.sort()
 	for id: int in ids:
-		if id == agent or s.is_player(id):
+		if id == agent or s.is_player(id) or PeopleSim.is_bought(e, id):
 			continue
 		if not (s.info_row(id, ev) as Dictionary).is_empty():
 			return true
