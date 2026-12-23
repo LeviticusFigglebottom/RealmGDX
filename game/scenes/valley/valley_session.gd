@@ -713,6 +713,7 @@ func _register_session_subsystems() -> void:
 	RumourBook.register(self); MapKnowledge.register(self)  # cloud U parts 4/5: rumours heard, the map's knowledge (PLYR, rumours / map_knowledge)
 	ValleyNeedsSave.register(self)  # lane N needs: Belorgard's fever (TRVL, valley_needs)
 	ValleyHomesteadSave.register(self)  # lane N home: the slot's plot, plan, site and shop (TRVL, valley_homestead)
+	ValleyHamletSave.register(self)  # lane DG: the slot's place in the walked valley (TRVL, valley_hamlet)
 	LineMemory.register(self)  # cloud X voice: the lines each slot's player heard today (PLYR, line_memory)
 
 
@@ -3081,6 +3082,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	ValleyExtendedSave.begin_load(self)
 	ValleyNeedsSave.begin_load(self)  # lane N needs
 	ValleyHomesteadSave.begin_load(self)  # lane N home
+	ValleyHamletSave.begin_load(self)  # lane DG
 	WildEncounterLog.begin_load(self)  # cloud Y: a save from before encounters keeps nobody on the road
 	var pre_ext := ValleyExtendedSave.snapshot_all(self)
 

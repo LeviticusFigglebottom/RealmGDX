@@ -2073,7 +2073,7 @@ sieges, fires, situations and demography then treat it as they treat every town.
 (`Chronicle::submit_place`, binding `submit_place`): `found 1 {x, z, houses | hearth << 8 | fence << 16, metres to the road,
 name}`, `state 2 {houses | hearth << 8 | fence << 16, metres}`, `rename 3 {name}`, `give 4 {good, units}`. A name is at most 40
 bytes of UTF-8. The Bubble counts houses, hearth, fence and road by geometry; houses leave out the founder's own. A refusal is
-logged as `{tick, slot, seq, 500 + PlaceReject}` (`no_actor 1, bad_action 2, has_place 3, too_close 4` (100 m from another
+logged as `{tick, slot, seq, 500 + PlaceReject}` (`no_actor 1, bad_action 2, has_place 3, too_close 4` (60 m from another
 green)`, off_map 5, water 6, no_houses 7, no_hearth 8, name 9, not_yours 10, bad_goods 11`).
 
 **State.** `PLCE` v1, a staged optional chunk like `DIRV`: absent, unsaved and unhashed while empty. One row a founded place:

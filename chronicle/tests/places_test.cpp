@@ -62,7 +62,7 @@ struct Game {
     }
     static i64 stands(i64 homes, i64 hearth, i64 fence) { return homes | hearth << 8 | fence << 16; }
     std::vector<i64> founding(i64 homes = 3, i64 hearth = 1, i64 road = 40, const std::string& name = "Larkrest", i32 off = 4000) const {
-        std::vector<i64> v{(i64)w().settlement(home).x + off, (i64)w().settlement(home).z + 1200, stands(homes, hearth, 0), road};
+        std::vector<i64> v{(i64)w().settlement(home).x + off, (i64)w().settlement(home).z + 700, stands(homes, hearth, 0), road};
         for (i64 x : pack_place_name(name)) v.push_back(x);
         return v;
     }

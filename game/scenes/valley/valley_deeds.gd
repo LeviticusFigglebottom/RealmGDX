@@ -196,9 +196,10 @@ func take_town_news(from_tick: int, to_tick: int) -> int:
 		if t <= from_tick or t > to_tick or bool(ev.get("secret", false)) or k <= 0 or k >= E.EVENT_KINDS.size() or E.EVENT_KINDS[k] in NEWS_SKIP:
 			continue
 		var here := int(ev.get("place", 0)) == sid or int(ev.get("home", 0)) == sid
-		if not here and (owner == 0 or not (owner in (ev.get("realms", []) as Array)) or float(ev.get("importance", 0.0)) < NEWS_REALM_FLOOR):
+		var founded := ValleyHamlet.founded_row(ch, int(ev.get("place", 0))) if k >= ValleyHamlet.EK_FOUNDED_PLACE else {}   # lane DG: the player's place next door is the town's talk
+		if founded.is_empty() and not here and (owner == 0 or not (owner in (ev.get("realms", []) as Array)) or float(ev.get("importance", 0.0)) < NEWS_REALM_FLOOR):
 			continue
-		picked.append({"ev": ev, "here": here, "w": float(ev.get("importance", 0.0)) + (1.0 if here else 0.0)})
+		picked.append({"ev": ev, "here": here, "founded": founded, "w": float(ev.get("importance", 0.0)) + (1.0 if here or not founded.is_empty() else 0.0)})
 	if picked.is_empty():
 		return 0
 	picked.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
@@ -226,7 +227,10 @@ func take_town_news(from_tick: int, to_tick: int) -> int:
 		var ev: Dictionary = p.ev
 		var cid := int(ev.get("id", 0))
 		var mag := clampi(int(float(ev.get("importance", 0.3)) * float(E.FX_ONE)), E.FX_ONE / 10, E.FX_ONE * 2)
-		var id: int = store.emit_event(E.EVENT_KINDS[int(ev.kind)], [], int(store.settlement_id) if bool(p.here) else 0, mag,
+		var at := int(store.settlement_id) if bool(p.here) else 0
+		if not (p.founded as Dictionary).is_empty():
+			at = ValleyHamlet.store_place(store, int(ev.get("place", 0)), String((p.founded as Dictionary)["name"]))
+		var id: int = store.emit_event(E.EVENT_KINDS[int(ev.kind)], [], at, mag,
 			&"chronicle", [0, 0], [cid, 0], 0, E.O_CHRONICLE, 0, int(ev.get("tick", 0)))
 		var who: Array = [hearers[posmod(cid, hearers.size())]]
 		if bool(p.here) and hearers.size() > 1:

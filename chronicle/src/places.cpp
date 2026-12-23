@@ -18,7 +18,7 @@ namespace chr {
 namespace {
 constexpr fx F(i64 n, i64 d) { return FXR(n, d); }
 constexpr u64 kPlaceKey = 0x504C4345ull << 32;      // "PLCE": no other draw of these streams uses it
-constexpr i32 kMinGap = 1600;                       // voxels: 100 m from another settlement's green
+constexpr i32 kMinGap = 960;                        // voxels: 60 m from another settlement's green
 constexpr u32 kRoadMax = 250;                       // metres a cart will be led over grass
 constexpr i64 kFoodDays = 20;                       // days of food in store before a household trusts the place
 constexpr i64 kLeanHousehold = 4;                   // mouths counted for the household that is thinking of coming
