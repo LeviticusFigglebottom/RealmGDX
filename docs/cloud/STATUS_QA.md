@@ -1,5 +1,7 @@
 # STATUS QA (independent auditor)
 
+**2026-12-23 04:58 UTC, the third QA session, 2d92b4e3f: (d) YES, as a second opinion** (the first session's answer stands before mine when it comes). In the second journey, by keys: grain bought, in at the Flagon's door, F5 there, out, F5, quit, Continue: his own journey, purse 102, at his place; the first one's file the same to the byte. `test_two_journeys` 9 of 9 here too, which covers the unreadable save of (c) but not by keys. 0 SCRIPT ERROR. The Ironman answer follows.
+
 **2026-12-23 04:51 UTC, the third QA session, on `trial-s4b` 2d92b4e3f: (a) YES.** A second New Journey on the offered seed, F5 twice: the first one's file is the same to the byte, the Load page has "2 saved journeys", Continue opens the second. 0 SCRIPT ERROR.
 - Also yes: a journey file of the 21 December build in seed 1's folder stays untouched by a New Journey beside it, and opens by its row on the Load page (the released fixture, laid into that folder by me).
 - Also yes: from the second journey by the waypost (F7) to the hamlet and back, then F5: saved in his own folder, the first one untouched.
