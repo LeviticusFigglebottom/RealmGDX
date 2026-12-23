@@ -862,7 +862,7 @@ var _toast_dur := 0.0
 func show_toast(msg: String, duration := 3.5) -> void:
 	if _status_toast_panel == null:
 		return
-	var text := InputPrompt.fill(msg.strip_edges())   # "[@interact]" in a toast reads as the key or pad button now
+	var text := VoiceWords.say(InputPrompt.fill(msg.strip_edges()))   # "[@interact]" in a toast reads as the key or pad button now
 	toasts_shown += 1
 	var unread := _status_toast_timer > 0.0 and _toast_dur - _status_toast_timer < TOAST_READ_S
 	if unread and text != "" and not _status_toast_lbl.text.split("\n").has(text):

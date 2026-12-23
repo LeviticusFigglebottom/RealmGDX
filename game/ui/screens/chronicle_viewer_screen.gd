@@ -583,7 +583,7 @@ func _populate_chapters_from_book_data() -> void:
 			"_row_id": "good:%s" % tid,
 			"_chapter": &"places_prices",
 			"event_id": shock_ev,
-			"title": "%s — %.2f cp (%s %s)".replace(" cp", Page.money()) % [glbl, float(g.get("price", 1.0)), sym, band.to_upper()],
+			"title": VoiceWords.say("%s — %.2f cp (%s %s)" % [glbl, float(g.get("price", 1.0)), sym, band.to_upper()]),
 			"subtitle": "%s · %.2fx usual · Stock %s" % [focus_name, ratio, FormatLib.format_int_commas(int(round(float(g.get("stock", 0.0)))))],
 			"date": String(_book_data.get("date", "")),
 			"tag": "%s %s" % [sym, band.to_upper()],
@@ -591,9 +591,9 @@ func _populate_chapters_from_book_data() -> void:
 			"place_name": focus_name,
 			"is_local": true,
 			"worldline": false,
-			"body": "%s trades at %.2f cp in %s (base %.2f cp, ratio %.2fx, band %s).".replace(" cp", Page.money()) % [
+			"body": VoiceWords.say("%s trades at %.2f cp in %s (base %.2f cp, ratio %.2fx, band %s)." % [
 				glbl, float(g.get("price", 1.0)), focus_name, float(g.get("base", 1.0)), ratio, band.to_upper()
-			],
+			]),
 			"details": [
 				"Storehouse Stock: %s  |  Monthly Demand: %s" % [
 					FormatLib.format_int_commas(int(round(float(g.get("stock", 0.0))))),

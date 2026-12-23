@@ -981,7 +981,7 @@ func _render_resolved_template(key: String, template: String, params: Dictionary
 			"missing": missing,
 		})
 	# An action marker ("[@interact]") reads as the present key or pad button (InputPrompt).
-	return InputPrompt.fill(String(formatted["text"]))
+	return VoiceWords.say(InputPrompt.fill(String(formatted["text"])))
 
 
 func _resolve_missing_output(key: String, params: Dictionary, fallback: String) -> String:
