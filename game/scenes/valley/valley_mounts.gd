@@ -136,6 +136,16 @@ func _actor(slot: int) -> RigActor:
 
 # ------------------------------------------------------------------ building
 
+const RAIL_M := 7.9                  # the hitching rail stands no further from the road's edge
+
+var _stale := false                   # the ground under it is another (ValleyWorld.ground_is_another)
+
+
+func _on_ground() -> void:
+	_stale = true
+	build.call_deferred(world, visuals)
+
+
 ## Places the stable, the stablemaster and the horses on `p_world` (idempotent per world), wires the save capture,
 ## and puts back what the last load restored.
 func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "headless") -> void:
@@ -145,9 +155,12 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 	var ad := ValleyMountSave.adapter_of(sess) if sess != null else null
 	if ad != null:
 		ad.capture_slot = Callable(self, &"capture_slot")
-	if p_world != world or stable.is_empty():
+	if not p_world.ground_is_another.is_connected(_on_ground):
+		p_world.ground_is_another.connect(_on_ground)
+	if p_world != world or stable.is_empty() or _stale:
 		var lt := Time.get_ticks_usec()       # P1 perf round nine: load-trace spans for the parts of the build
 		_clear()
+		_stale = false
 		world = p_world
 		visuals = p_visuals
 		terrain = HorseTerrain.new(world)
@@ -206,9 +219,12 @@ func _place_stable() -> void:
 	var spec := {"id": String(sd.get("prop", "belorgard_stable")), "kind": "stable", "mech": "stable", "prop": String(sd.get("name", "")),
 		"want": Vector2(float(want_a[0]), float(want_a[1])), "search": float(sd.get("search", 14.0)),
 		"face": String(sd.get("face", "road")), "road_min": float(sd.get("road_min", 2.0))}
+	if world.landscape.land_rev >= VoxelTerrainField.SLOPES_REV:
+		spec["road_max"] = RAIL_M        # on the slopes level ground lies in more places, some far from the road; an old journey's stays where it is
 	var gp := ValleyGroundedProps.of(host)
 	var rec: Dictionary = {}
 	var lt := Time.get_ticks_usec()
+	gp.build(world, visuals)               # they come first, on this ground
 	if gp.world == world:
 		rec = gp._place(spec)
 	LoadTrace.add("mounts.stable_place", lt)
@@ -368,7 +384,7 @@ func ground_kind(p: Vector3, on_road := false) -> StringName:
 	match s:
 		VoxelPalette.Surface.GRASS, VoxelPalette.Surface.LEAF:
 			return &"dirt" if on_road else &"turf"
-		VoxelPalette.Surface.STONE, VoxelPalette.Surface.METAL, VoxelPalette.Surface.GLASS:
+		VoxelPalette.Surface.STONE, VoxelPalette.Surface.METAL, VoxelPalette.Surface.GLASS, VoxelPalette.Surface.PANE:
 			return &"stone"
 		VoxelPalette.Surface.WOOD:
 			return &"wood"
