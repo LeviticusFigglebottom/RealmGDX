@@ -24,7 +24,7 @@
 | 14. Modular | 19 | 0 (0) | 19 | 0 | 0 | 0 |
 | 15. Sound, screens, saves, speed | 48 | 7 (3) | 25 | 0 | 1 | 15 |
 
-18 more demands stand beside the slice (tools, engine, permissions). Eight of today's demands are new: faults that play and the new gauges found.
+18 more demands stand beside the slice (tools, engine, permissions). Sixteen demands were added today: faults that play and the new gauges found.
 
 ## What a player can do now that he could not this morning
 - Hear on the second day what the town quarrels about, be called by a runner, and see the council's vote change something.
@@ -63,7 +63,7 @@ So it is never empty, but there is much to read and little to do, and too little
 
 **World events:** the next batches bring what was missing from the histories: crowns taken by force in 43 of 60 (none today), plots in every kind of world, sieges that last a month instead of two weeks. Yearly feasts and an end to endless famines are begun.
 
-**Where numbers and the tester differ:** he praises that the goal is always on the screen; the numbers show it stands still. He plays the great stories to their end; a player who takes what the board offers finishes nothing.
+**Where numbers and the tester differ:** the tester praises that the goal is always on the screen; the numbers show it stands still. The tester plays the great stories to their end; a player who takes what the board offers finishes nothing.
 
 ## What nobody has measured
 - Pictures, sound and frame times on this tree: 44 demands, most of them waiting for your PC. The tester's first pictures were drawn without a graphics card.
