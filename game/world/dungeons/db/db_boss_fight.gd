@@ -139,6 +139,8 @@ func windup(n: int, base_s: float, known: bool) -> Dictionary:
 	if feints and phase > 0 and not dark and String(fe.get("of", "-")) == id and bool(_earnest.get(id, false)):
 		_earnest.erase(id)
 		out["into"] = shape(String(fe.get("into", "")))
+		out.into["false_reach_m"] = float(fe.get("reach_m", 0.0))      # (0: as far and as wide as the true one)
+		out.into["false_cone_deg"] = float(fe.get("cone_deg", 0.0))
 		out["turns_s"] = float(fe.get("turns_s", 0.8))
 		s = maxf(s, float(out.turns_s) + float((R.get("feint", {}) as Dictionary).get("show_min_s", 0.5)))
 	elif id != "":

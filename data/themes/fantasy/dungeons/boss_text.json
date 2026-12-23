@@ -416,9 +416,9 @@
    "title": "the {body} of {place}",
    "intro": "Heat rolls out of the dark ahead of it. The {body} drags itself up out of the glowing rock.",
    "phases": ["", "The {body} rakes the floor and the rock splits into fire.", "The {body} beats the walls in fury; fire and stone come down together."],
-   "tells": {"sweep": "The {body} draws its tail round in a glowing arc.", "heavy": "The {body} rears and its throat brightens."},
-   "answer": {"sweep": "Water and frost dull its scales; strike as it swings.", "heavy": "Cold into its throat as it rears."},
-   "cues": [{"sound": "rock_sizzle", "visual": "tail_arc_glow"}, {"sound": "floor_split_roar", "visual": "fire_cracks"}, {"sound": "stone_rain", "visual": "ember_rain"}],
+   "tells": {"sweep": "The {body} goes down flat, one foot shut under it: it will roll over that flank.", "heavy": "The {body} rears and its throat brightens."},
+   "answer": {"sweep": "Get out from beside it before it rolls; water and frost dull its scales.", "heavy": "Cold into its throat as it rears."},
+   "cues": [{"sound": "rock_sizzle", "visual": "roll_over_flank"}, {"sound": "floor_split_roar", "visual": "fire_cracks"}, {"sound": "stone_rain", "visual": "ember_rain"}],
    "weakness": {
     "record": "\"The fire-worm's scales go dull and soft in water. We drove it off with the cistern once.\"",
     "survivor": "",

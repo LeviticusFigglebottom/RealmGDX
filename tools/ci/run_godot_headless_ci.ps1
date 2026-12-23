@@ -599,6 +599,9 @@ $godotSuites = @(
     @{ Name = "test_vault_fight"; Script = "res://scenes/dungeon/tests/test_vault_fight.gd" },
     @{ Name = "test_vault_lodgers"; Script = "res://scenes/dungeon/tests/test_vault_lodgers.gd" },
     @{ Name = "test_vault_fire"; Script = "res://scenes/dungeon/tests/test_vault_fire.gd" },
+    # Cloud DB P43: the crypt's ice wight freezes real water, its storm eel charges it, each can be turned on the other;
+    # planted: a breath without cold, a charge on dry stone.
+    @{ Name = "test_vault_cold"; Script = "res://scenes/dungeon/tests/test_vault_cold.gd" },
     @{ Name = "test_vault_journey"; Script = "res://scenes/dungeon/tests/test_vault_journey.gd" },
     @{ Name = "test_vault_way_up"; Script = "res://scenes/dungeon/tests/test_vault_way_up.gd" },
     # b-review regressions (docs/slice/b-review/README.md).
@@ -666,6 +669,10 @@ $godotSuites = @(
     @{ Name = "test_db_low_foes"; Script = "res://world/dungeons/db/tests/test_db_low_foes.gd" },
     # Cloud DB: a sheer pool can be left by W and Space at every depth; planted: as it was, a pool 1.33 m deep held him for ever.
     @{ Name = "test_db_pool_exit"; Script = "res://world/dungeons/db/tests/test_db_pool_exit.gd" },
+    # Cloud DB: a boss's own body: each blow hurts as far as it is drawn, his face turns with the phase, the phase is in the save; planted.
+    @{ Name = "test_db_boss_bodies"; Script = "res://world/dungeons/db/tests/test_db_boss_bodies.gd" },
+    # Cloud DB: what is read at the mouth and the first room agree, all 25 kinds at tier 1; planted: venom left out, five in a hall.
+    @{ Name = "test_db_first_room"; Script = "res://world/dungeons/db/tests/test_db_first_room.gd" },
     # Cloud DB: a boss shot at from where no way leads opens the door that is his and comes, or leaves the line; planted: without the rule both are shot where they stand.
     @{ Name = "test_db_archer"; Script = "res://world/dungeons/db/tests/test_db_archer.gd" },
     @{ Name = "test_db_bosses_e2e"; Script = "res://scenes/valley/tests/test_db_bosses_e2e.gd" },

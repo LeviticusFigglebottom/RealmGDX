@@ -19,8 +19,8 @@ const SLOT_SETS := ["keys_taken", "secrets_found", "rewards_taken", "packs_slain
 const SLOT_INT_SETS := ["levels_visited"]
 ## Cloud S (puzzles, clues): sets written only when they hold something, so a save without them stays byte-equal.
 ## cloud DB: delve_falls (falls the place remembers), boss_end (how its boss was settled), trophy (what its slain boss left to be taken by hand: SiteTrophy); delve_marks (supplies found,
-## falls of this player, DelveRecord), boss_known (where its boss's weakness was learnt)
-const SHARED_OPT_SETS := ["puzzles_solved", "puzzles_skipped", "delve_falls", "boss_end", "trophy"]
+## falls of this player, DelveRecord), boss_phase (the phase a fight now on has come to: ["1"], DbBossLive._resume), boss_known (where its boss's weakness was learnt)
+const SHARED_OPT_SETS := ["puzzles_solved", "puzzles_skipped", "delve_falls", "boss_end", "trophy", "boss_phase"]
 const SLOT_OPT_SETS := ["clues_read", "delve_marks", "boss_known"]
 const STAGES := ["", "open", "done"]
 
@@ -215,6 +215,7 @@ func slay(player_slot: int, site_id: String, key: String, plan: Dictionary = {})
 		for pk: Variant in (plan.get("occupants", {}) as Dictionary).get("packs", []):
 			if pk is Dictionary and pack_key(pk) == key and String((pk as Dictionary).get("role", "")) == "boss" and int(st.boss_slain) == 0:
 				st.boss_slain = 1
+				st.erase("boss_phase")
 				ev.append("boss_slain")
 		ev.append_array(_cleared_events(site_id, plan))
 	return _r(true, first, ev)
@@ -518,6 +519,7 @@ func end_boss(player_slot: int, site_id: String, tag: String, pack_key_s: String
 	if not st.has("boss_end"):
 		st["boss_end"] = []
 	_add(st["boss_end"], tag)
+	st.erase("boss_phase")
 	var ev: Array = ["boss_ended"]
 	if tag.begins_with("sealed@"):
 		return _r(true, true, ev)
@@ -530,6 +532,24 @@ func end_boss(player_slot: int, site_id: String, tag: String, pack_key_s: String
 		ev.append("boss_slain")
 	ev.append_array(_cleared_events(site_id, plan))
 	return _r(true, true, ev)
+
+
+## The phase a fight with `site_id`'s boss has come to (0: none is on), for a save made in the middle of it.
+func set_boss_phase(site_id: String, n: int) -> Dictionary:
+	if site_id == "" or n < 0 or n > 9:
+		return _r(false, false)
+	var was := boss_phase(site_id)
+	if n == 0 or int(site_state(site_id).boss_slain) != 0 or boss_settled(site_id):
+		if was > 0:
+			_site(site_id).erase("boss_phase")
+	else:
+		_site(site_id)["boss_phase"] = [str(n)]
+	return _r(true, was != n)
+
+
+func boss_phase(site_id: String) -> int:
+	var v: Array = site_state(site_id).get("boss_phase", [])
+	return clampi(String(v[0]).to_int(), 0, 9) if v.size() == 1 else 0
 
 
 ## The tags of `site_id`'s boss ending ([] when it has none).

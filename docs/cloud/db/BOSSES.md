@@ -68,6 +68,36 @@ id); words: `data/themes/fantasy/dungeons/boss_text.json`; code: `game/world/dun
   tribute leaves x1.04 and the talk of tribute; slain, the prices return, its news goes in the journal and the deed
   feed, and the town says so (`DbBossRegion`, BU10 with a planted runaway factor).
 
+## Their own bodies
+
+What a creature's own file says of its body rules the fight, by two words that come with the bodies
+(`claude/prod-roost-beast`); while they are not there, or say nothing of a body, everything is as it was.
+
+- **Reach** (`MonsterLook.reach(creature)`: {plain, heavy, sweep}, metres from his middle at size 1; read through
+  `DbBossBook.of_body`). Each blow hurts as far as it is drawn and a hand's breadth (0.2 m) more; he comes as near as the
+  shorter of plain and heavy needs. A named stroke keeps its own `reach_add_m` on top.
+  A false stroke of which only a part lands says so in its own data (`feint.reach_m`, `feint.cone_deg`): the rime wight's
+  lands 2.41 m to the front, his true sweep 3.14 m all round.
+- **The faces** (`DungeonBestiary.show_phase(rec, n, 2.6)`). At the start of every later phase, in place of the stagger, a
+  body that has the clip `signature` turns to its new face: 2.6 s in which he stands, faces the hero whichever way he goes,
+  and winds nothing up. Blows hurt him as they always do, but he does not reel: it is a breath for both. A body without that
+  clip is staggered 1.4 s as before. `rec.face` is the phase either way.
+- **Halls.** No boss's hall is laid out under 4.0 m high (`DungeonSpace.BOSS_H`; `test_db_kinds` K6 over 25 kinds, six tiers
+  and the hand-made ones). A place entered before that keeps its old hall: it reads "low" (so does one lower than the
+  `needs.high` of the body that stands in it), `collapse` and `fire` are dropped there, and the fight goes on.
+
+Proof: `test_db_boss_bodies` (the two words put in by the test).
+
+## A save in the middle of the fight
+
+The rule: **a load finds him in the phase the fight had come to, with the health that phase begins at.** He has the right
+face and never less health than he was left with, so nothing is won by saving and loading; the most that is lost is the
+part of a phase already fought. The room of that phase and the escort begin anew; a ward stands only when it is that phase's
+own. Before this he was whole again, which was the harder rule but put a smiling mask on a man in his last phase.
+
+The phase is kept for that fight alone (`boss_phase` in the site's row). Who goes out or in by the mouth, takes a stair, or
+falls and is carried out, gives it up: he finds a boss who has rested. So nobody wears him down by a phase a visit.
+
 ## Reading a boss: parry, dodge, guard
 
 - Every signature and named stroke says what it asks (`read`), in the words of its tell and in the colour of its
@@ -318,9 +348,9 @@ dragon body is fielded by today's kinds (the new `dragon_roost` should list `bon
 
 - **Kinds:** `lava_depth`; factions: elementals, great_beast; **bodies:** `magma_wyrm`, `salamander_drake`, `fire_elemental`, `hearth_drake`
 - **Who:** unnamed ("the {body} of {place}"); health x3.0 of the body, poise 70.
-- **Phase 1** (from 100% health; wind-ups x1.00, blows x1.00; signature `sweep` and `heavy` by turns, every 3rd wind-up; room: none). Line: "Heat rolls out of the dark ahead of it. The {body} drags itself up out of the glowing rock." Tell: "The {body} draws its tail round in a glowing arc." Answer (known): "Water and frost dull its scales; strike as it swings." Cue: sound `rock_sizzle`, look `tail_arc_glow`.
+- **Phase 1** (from 100% health; wind-ups x1.00, blows x1.00; signature `sweep` and `heavy` by turns, every 3rd wind-up; room: none). Line: "Heat rolls out of the dark ahead of it. The {body} drags itself up out of the glowing rock." Tell: "The {body} goes down flat, one foot shut under it: it will roll over that flank." Answer (known): "Get out from beside it before it rolls; water and frost dull its scales." Cue: sound `rock_sizzle`, look `roll_over_flank`.
 - **Phase 2** (from 60% health; wind-ups x0.92, blows x1.15; signature `heavy` every 3rd wind-up; room: fire). Line: "The {body} rakes the floor and the rock splits into fire." Tell: "The {body} rears and its throat brightens." Answer (known): "Cold into its throat as it rears." Cue: sound `floor_split_roar`, look `fire_cracks`.
-- **Phase 3** (from 30% health; wind-ups x0.86, blows x1.25; signature `sweep` and `heavy` by turns, every 3rd wind-up, false: `heavy` that turns into `sweep` 0.8 s before it lands; room: fire, collapse). Line: "The {body} beats the walls in fury; fire and stone come down together." Tell: "The {body} draws its tail round in a glowing arc." Answer (known): "Water and frost dull its scales; strike as it swings." Cue: sound `stone_rain`, look `ember_rain`.
+- **Phase 3** (from 30% health; wind-ups x0.86, blows x1.25; signature `sweep` and `heavy` by turns, every 3rd wind-up, false: `heavy` that turns into `sweep` 0.8 s before it lands; room: fire, collapse). Line: "The {body} beats the walls in fury; fire and stone come down together." Tell: "The {body} goes down flat, one foot shut under it: it will roll over that flank." Answer (known): "Get out from beside it before it rolls; water and frost dull its scales." Cue: sound `stone_rain`, look `ember_rain`.
 - **Weakness:** `cold` blows x1.5; signature tells +0.3 s with the answer named; learnt from rumour, record.
   - rumour: town talk ("Rumours?"): "Smiths say you'd need cold, a lot of it, to hurt the thing in {place}. Fire only feeds it."
   - record: "a smelter's log" in the room next to the boss room: ""The fire-worm's scales go dull and soft in water. We drove it off with the cistern once.""
