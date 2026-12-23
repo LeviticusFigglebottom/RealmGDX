@@ -894,8 +894,10 @@ func _sync_wizard_chrome() -> void:
 
 func select_preset(preset_id: String) -> Dictionary:
 	ensure_initialized()
+	var chosen := _first_rules_chosen()
 	var res := schema_config.apply_preset(preset_id)
 	if bool(res.get("ok", false)):
+		_keep_first_rules(chosen)
 		_experience_rules = {}          # a preset puts every rule back to its own
 		_sync_experience_rules()
 		_sync_preset_cards()
@@ -2472,6 +2474,8 @@ func _build_realm_page() -> void:
 		no.name = "RefusedPreset_%s" % String(bad["id"])
 		_wizard_body.add_child(no)
 
+	_build_first_rules()
+
 	var seed_row := (load("res://ui/kit/word_row.gd") as GDScript).new() as Container   # its words wrap onto a second line
 	seed_row.name = "SeedRow"
 	seed_row.set(&"separation", 10)
@@ -2518,6 +2522,35 @@ func _build_realm_page() -> void:
 	_build_setting_row()
 	_sync_preset_cards()
 	_update_preset_forecast_label(true)
+
+
+var _first_rules: FirstRules = null
+
+
+## P88: the eight settings that change a player's life most stand on this page (FirstRules), above Advanced's whole list.
+func _build_first_rules() -> void:
+	_first_rules = FirstRules.make(schema_config, _effective_text_scale())
+	_first_rules.changed.connect(func(_key: String) -> void:
+		_play_menu_foley(&"button_click")
+		_update_preset_forecast_label())
+	_wizard_body.add_child(_first_rules)
+
+
+## The settings the player chose on the first page stay his when he then picks another world: {rule: value}.
+func _first_rules_chosen() -> Dictionary:
+	var out := {}
+	var mine := schema_config.get_user_overrides()
+	for key: String in JourneyWords.first_keys():
+		if mine.has(key):
+			out[key] = mine[key]
+	return out
+
+
+func _keep_first_rules(chosen: Dictionary) -> void:
+	for key: String in chosen:
+		schema_config.set_knob(key, chosen[key], true)
+	if _first_rules != null and is_instance_valid(_first_rules):
+		_first_rules.sync()
 
 
 ## Cloud T (GAME_PLAN 5.4): twenty years of the realm under the rules as they stand, told on both pages that set them.
