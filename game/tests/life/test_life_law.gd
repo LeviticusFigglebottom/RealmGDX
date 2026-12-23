@@ -97,6 +97,7 @@ func _rest() -> int:
 		await _frames(2)
 	var t0 := tick()
 	if not await LJ.stand_for_rest(self, v):      # under the rest's words: no words, no act (QA audit 1 item 3)
+		print("  no words for a room: '%s' at %s, %02d:%02d" % [LJ.prompt(v), str(v.player_actor.global_position), life().minute_of_day(v) / 60, life().minute_of_day(v) % 60])
 		return 0
 	await LJ.press(self, v, &"interact")
 	var slept := await LJ.answer_inn(self, v)   # lane N time: the Flagon asks first
@@ -384,6 +385,7 @@ func _run() -> void:
 
 	# ---- LW14-LW15: a disguised theft nobody can name; the honest stall refuses ----
 	await _rest()
+	print("  morning %02d:%02d, weather %s" % [life().minute_of_day(v) / 60, life().minute_of_day(v) % 60, WeatherActs.state(v)])
 	var st2 := await _manned_stall(func(r: Dictionary) -> float: return float(_near(r, 10.0)) if _near(r, ValleyLaw.IDENTIFY_M + 0.6) == 0 else -1.0)
 	var b14 := law().bounty(slot)
 	var crimes14: int = (v.session.hub_cc.trials.crimes_by_slot.get(slot, []) as Array).size()

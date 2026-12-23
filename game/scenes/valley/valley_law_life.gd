@@ -318,6 +318,9 @@ func open_fence(lv: Node) -> Dictionary:
 			"hint": "In it nobody farther than an arm's length knows your face. Two crimes wear it out."})
 	else:
 		choices.append_array(_disguise_rows(lw, slot))
+	var pk := ValleyThiefLife.pick_offer(lv, slot)      # cloud X stealth: picks for the locks of others
+	if not pk.is_empty():
+		choices.append(pk)
 	if job.is_empty():
 		choices.append({"id": "take_job", "text": "Ask for work", "enabled": true, "hint": "The Nightmarket Cutpurses pay for quiet errands."})
 	elif String(job.get("stage", "")) == "delivered":
@@ -399,6 +402,8 @@ func _on_choice(id: String, lv_ref: WeakRef) -> void:
 					r2 = lw.put_on_disguise(slot)
 				"take_off":
 					r2 = lw.take_off_disguise(slot)
+				"buy_picks":
+					r2 = ValleyThiefLife.buy_picks(lv, slot)
 				"take_job":
 					r2 = lw.take_job(slot)
 				"collect_job":
@@ -501,7 +506,7 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 		var pr: Object = lv.call(&"_deeds_presenter") if lv.has_method(&"_deeds_presenter") else null
 		var body: Variant = lv.get(&"player_actor")
 		if pr != null and body is Node3D:
-			var saw := lw.watch_blaze(slot, TICK_S, (body as Node3D).global_position, pr.call(&"observers"), Callable(pr, &"_los"))
+			var saw := lw.watch_blaze(slot, TICK_S, (body as Node3D).global_position, pr.call(&"observers", true), Callable(pr, &"_los"))
 			if not saw.is_empty():
 				_say(lv, "%s sees you by the light of the fire and cries out. The watch has your name." % String(lw.store().call(&"first_name", int(saw[0]))))
 	lw.decay(slot)                 # first: a crime that comes out after days away does not wear off for the days before it did

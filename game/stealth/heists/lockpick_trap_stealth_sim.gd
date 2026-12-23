@@ -799,7 +799,11 @@ func register_slot(slot_id: int, config: Dictionary = {}) -> Dictionary:
 	}
 	_slots[slot_id] = rec
 
-	if _player_slots != null:
+	# A slot somebody plays keeps its person: joining it again as burglar 90000 took the player's place from him, and
+	# every command of the bus after it (a room, a sale) was refused.
+	if _player_slots != null and _player_slots.is_active(slot_id):
+		rec["person_id"] = _player_slots.person_of(slot_id)
+	elif _player_slots != null:
 		_player_slots.join(int(rec["person_id"]), current_tick, slot_id)
 
 	# Ensure every existing guard initializes an isolated alert row for this slot.
@@ -856,6 +860,18 @@ func set_slot_position_and_stance(
 		sd["surface"] = surface
 	var lum := compute_slot_luminance(slot_id)
 	return {"ok": true, "slot_id": slot_id, "luminance": lum}
+
+
+## `n` more picks of the kind in hand (bought); a snapped last pick is replaced by a whole one.
+func add_picks(slot_id: int, n: int) -> void:
+	if not _slots.has(slot_id) or n <= 0:
+		return
+	var sd: Dictionary = _slots[slot_id]
+	var tier := String(sd["active_pick_tier"])
+	var inv: Dictionary = sd["pick_inventory"]
+	if int(inv.get(tier, 0)) <= 0 or int(sd["pick_durability_milli"]) <= 0:
+		sd["pick_durability_milli"] = int((PICK_TIERS[tier] as Dictionary)["max_durability_milli"])
+	inv[tier] = maxi(0, int(inv.get(tier, 0))) + n
 
 
 func equip_pick_tier(slot_id: int, pick_tier: String) -> Dictionary:

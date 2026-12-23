@@ -44,6 +44,7 @@ const ONBOARDING := &"onboarding"
 const VITALS := &"vitals"
 const COMPASS := &"compass"
 const DIGEST := &"digest"
+const EYE := &"eye"                  # cloud X stealth: whether he is seen, while he creeps
 const FEEDBACK := &"feedback"
 const SUBTITLE := &"subtitle"
 const PROMPT := &"prompt"
@@ -57,7 +58,7 @@ const WEAPONS := &"weapons"
 const DIALOGUE := &"dialogue"
 const DIALOGUE_MAX := Vector2(1100.0, 360.0)
 
-const ALL: Array[StringName] = [CAPTIONS, STORY_CARD, ONBOARDING, VITALS, COMPASS, DIGEST, FEEDBACK, SUBTITLE, PROMPT,
+const ALL: Array[StringName] = [CAPTIONS, STORY_CARD, ONBOARDING, VITALS, COMPASS, DIGEST, EYE, FEEDBACK, SUBTITLE, PROMPT,
 	CLOCK, TOASTS, HELP, SPELL, WEAPONS]
 
 ## Frame-local rows (du from the frame's top; the frame is 836 du tall at every size). [y, height]
@@ -80,6 +81,7 @@ const _RIGHT := {
 const _CENTRE := {
 	COMPASS: [0.0, 150.0],
 	DIGEST: [162.0, 132.0],
+	EYE: [626.0, 34.0],          # between the help's foot (624) and the feedback line
 	FEEDBACK: [664.0, 52.0],
 	SUBTITLE: [724.0, 52.0],
 	PROMPT: [784.0, 52.0],
