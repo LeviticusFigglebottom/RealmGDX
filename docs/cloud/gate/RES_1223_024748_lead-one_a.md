@@ -1,7 +1,8 @@
-# Result 1223_024748_lead-one, FIRST half (rows 1 to 192 of 384; 23 Dec 03:31 UTC, by GT3)
+# Result 1223_024748_lead-one, FIRST half (rows 1 to 192 of 384; 23 Dec 03:36 UTC, by GT3)
 - branch: claude/cloud-z-one @ 2d41240c
-- Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 other jobs beside; extensions built from the branch's own sources; SCRIPT ERROR 0
-- **67 green, 2 red of the rows to run; 69 done.** The 5 Python checks are green.
+- Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 other jobs beside; extensions built from the branch's own sources; SCRIPT ERROR 1
+- **83 green, 4 red of the rows to run; 87 done.** The 5 Python checks are green.
+- SCRIPT ERROR in: test_pad_pages (1)
 
 ## Reds
 
@@ -11,13 +12,32 @@
 SUMMARY: 35/36 PASS, 1 FAIL
 ```
 
-**test_panel_models** (rc=1, 26s, 1 run; on a62d002e not run yet)
+**test_panel_models** (rc=1, 26s, 1 run; trial-s4b a62d002e: 1 of 1 green)
 ```
 FAIL every decree kind and refusal has its words (["directive.reason.cant_feed", "directive.reason.terms"])
 ```
 
+**test_biome_flora** (rc=1, 227s, 1 run; on a62d002e not run yet)
+```
+FAIL A Belorgard's flora scatter and shared variants unchanged (f37ef1b121d4ca19/11088, expected 11cfc645d5d7a879/11634)
+FAIL A the woods the game plants in Belorgard unchanged (2b38ae467749ccbf/4341, expected 3b0f0c295530caae/4533)
+FAILS 2
+```
+
+**test_pad_pages** (rc=1, 64s, 1 run; on a62d002e not run yet)
+```
+CHECK FAIL granary: X opens the card
+CHECK FAIL granary: E opens the card
+CHECK FAIL notice board: X opens the card
+CHECK FAIL stall: focus lands on the first choice /root/LivingValley/ValleyTalk/DialoguePanel/DialogueRoot/DialogueRow/DialogueColumn/DialogueBody/ChoiceColumn/ChoiceScroll/ChoicesList/Choice1
+CHECK FAIL worldline: B closes it
+CHECK FAIL worldline: Esc closes it
+CHECK FAIL zero script errors and zero orphan nodes after teardown errors=1 orphans=0 res://scenes/valley/tests/test_pad_pages.gd:280 _cards: Cannot call method 'call' on a null value.
+TEST pad_pages FAIL (57 checks, 7 failed)
+```
+
 ## Green (seconds)
-test_every_foe_hurts 93, test_bout_and_guard 134, test_shots_and_shrubs 56, test_bare_foes_aim 95, test_overhaul_p4_valley_world 94, lint_player_singleton 4, test_step0_core 30, test_foes_come 399, test_water_query_wired 28, test_mod_pack_multi_layer_stress 2, test_commands 2, test_theme_data 28, test_theme_fantasy_digest 8, test_data_packs 93, test_b5_second_theme_journey 74, test_m10_prehistoric_session_e2e 32, test_theme_data_layers_ops 2, test_m10_second_theme_gate 30, test_zero_raw_rng_determinism 4, test_world_grammar 26, test_w_ledger_barter 131, test_craft_cache_roundtrip 34, test_day_clock 4, test_valley_load_stress 83, test_load_paths 30, test_tavern_interior 42, test_living_clock 30, test_landmarks_dry 42, test_config_validator_and_calendar_hud 6, test_valley_ground 79, test_config_menu_offer 32, test_config_live_people 30, test_config_live_quests 26, test_config_live_combat 4, test_living_clock_valley 60, test_config_live_combat_valley 26, test_config_live_road_sims 26, test_config_live_magic 66, test_config_live_fire 38, test_config_live_world 28, test_config_live_camera 99, test_config_chronicle_reach 32, test_config_seed_worlds 26, test_water 30, test_config_live_defeat 135, test_config_live_phase_b_reach 24, test_config_live_wave6_reach 26, test_config_live_wave7a_world_systems 30, test_config_live_wave7b_gameplay_rules 28, test_config_live_wave8b_world_rules 8, test_config_live_wave8a_magic_history 30, test_config_live_wave10_culture_biomes_world 6, test_config_live_wave9_society_factions 26, test_config_region_reach 318, test_config_live_look_knobs 318, test_audio_bank 6, test_audio_pack_146 4, test_config_live_wave12_rng_salts 28, test_ui_skin 4, test_audio_buses 24, test_world_audio_bridge 30, test_hud_layout 26, test_ui_safe_zone 34, test_hub_window_rule 28, test_hub_empty_states 26, test_production_slice_models 34, test_extended_panel_models 28
+test_every_foe_hurts 93, test_bout_and_guard 134, test_shots_and_shrubs 56, test_bare_foes_aim 95, test_overhaul_p4_valley_world 94, lint_player_singleton 4, test_step0_core 30, test_foes_come 399, test_water_query_wired 28, test_mod_pack_multi_layer_stress 2, test_commands 2, test_theme_data 28, test_theme_fantasy_digest 8, test_data_packs 93, test_b5_second_theme_journey 74, test_m10_prehistoric_session_e2e 32, test_theme_data_layers_ops 2, test_m10_second_theme_gate 30, test_zero_raw_rng_determinism 4, test_world_grammar 26, test_w_ledger_barter 131, test_craft_cache_roundtrip 34, test_day_clock 4, test_valley_load_stress 83, test_load_paths 30, test_tavern_interior 42, test_living_clock 30, test_landmarks_dry 42, test_config_validator_and_calendar_hud 6, test_valley_ground 79, test_config_menu_offer 32, test_config_live_people 30, test_config_live_quests 26, test_config_live_combat 4, test_living_clock_valley 60, test_config_live_combat_valley 26, test_config_live_road_sims 26, test_config_live_magic 66, test_config_live_fire 38, test_config_live_world 28, test_config_live_camera 99, test_config_chronicle_reach 32, test_config_seed_worlds 26, test_water 30, test_config_live_defeat 135, test_config_live_phase_b_reach 24, test_config_live_wave6_reach 26, test_config_live_wave7a_world_systems 30, test_config_live_wave7b_gameplay_rules 28, test_config_live_wave8b_world_rules 8, test_config_live_wave8a_magic_history 30, test_config_live_wave10_culture_biomes_world 6, test_config_live_wave9_society_factions 26, test_config_region_reach 318, test_config_live_look_knobs 318, test_audio_bank 6, test_audio_pack_146 4, test_config_live_wave12_rng_salts 28, test_ui_skin 4, test_audio_buses 24, test_world_audio_bridge 30, test_hud_layout 26, test_ui_safe_zone 34, test_hub_window_rule 28, test_hub_empty_states 26, test_production_slice_models 34, test_extended_panel_models 28, test_full_production_slice_skeleton_e2e 36, test_all_31_models_multi_theme_and_l10n 34, test_realm_ledger 30, test_screen_jargon_scrub 2, test_ledger_pursuits_and_mods 28, test_world_days_follow 26, test_valley_extended_wiring_save 32, test_valley_router_purse_complete 26, test_modkit_pack_e2e 56, test_valley_causal_ripples 28, test_accessibility_live_reach 64, test_pad_reach_all_screens 84, test_pad_reach_in_world 78, test_controls_remap_page 38, test_text_fit_largest 34, test_input_prompt_words 66
 
 ## Notes
 - **test_biome_flora is not on the CI list (I ran it besides). It is red here and on claude/one 53349156 in two rows, same values: the woods the game really plants in Belorgard have 192 trees fewer than the test's list (4341 against 4533, `LIVE_DIGEST`)**, and the voxel plants 546 fewer. On f19a6d39 and claude/nature-crown-shots the live woods are as listed; there only the voxel plants' hash is red, with the right number. So the trees went between f19a6d39 and 53349156. If they went on purpose, the digest wants renewing; if not, something takes trees away.
