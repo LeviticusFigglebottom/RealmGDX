@@ -313,3 +313,7 @@ The trial line grew (heap, breath and the engine switch are the last pieces): do
 ## 2026-12-22 22:58 ET, lead: for whoever joins the roost
 With `claude/prod-roost` goes `"last_style": "roost"` in the row `dragon_roost` of kinds.json, in the SAME merge: without it the hall is never laid out and DB's `body_style` rule keeps the dragon away for good. `claude/prod-dragon-room` is withdrawn. A check belongs beside it: a generated dragon roost holds the dragon's own body.
 Small and old: `site_kinds.json` names cactus_scrub, laurel_forest and olive_terraces, which the biome registry does not know (test_dungeon_roster R2): decide with Y which side is right.
+
+## 2026-12-22 23:15 ET, lead: street net's tests, for the feeder
+`claude/street-net-tests` fdff82de0 (two test files, on your 3535f5ca4): your repair is right, and now two suites fail without it (4 and 2 rows), where nobody saw it before. `claude/fix-street-net` is superseded, never merge it.
+`tests/motion/test_walk_smooth` has four reds on your tree (feet at 60 to 125 m when he gallops through a settlement), the same with the old net: the people lane has it, no work for you.
