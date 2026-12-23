@@ -38,5 +38,30 @@ breastplate and none on a jerkin; the way there on foot, no locked door; planted
 Proof: `test_vault_fire` 7/7 (drawn breath and its answer, straw lit, the fire's own spread, the drake dead of it, the way
 there on foot; planted: a breath without heat).
 
+## The crypt: an ice wight and a storm eel (P43)
+
+- **Where**: the crypt under the Sunken Chapel (from the hall by the crack in its north wall, then down the stair behind the
+  north pews): the wight among the sarcophagi, the eel in the flooded south aisle, 3.5 m by 1.1 m of real water. That
+  water is live matter (`VaultColdBestiary.flood`: the crypt's own MatterSim arena, water where the builder laid water).
+- **Warned**: rime on the lower steps and smoking breath (a line on the stair); a dead rat with its fur on end in water that
+  ticks (a line at the edge). Neither has moved yet.
+- **The wight's breath**: from 1.3 to 4.2 m it draws in the cold for 1.5 s, lit, told, then lets it go along the line where
+  he stood. `MatterSim.add_heat` takes the heat out of what lies there: water becomes ice, and thaws by itself. Who has
+  stepped aside is not touched; who stands with wet feet is hurt more.
+- **The eel's storm**: it never leaves the water. He need only stand at the brink (0.9 m) and it gathers for 1.7 s, the water
+  lit from below, then `MatterSim.discharge`: the charge runs as far as the water conducts it, and whoever stands in charged
+  water is struck. The answer is to get his feet out. Dry stone and ice carry nothing.
+- **Turned on them**: a breath drawn across the water shuts the eel in ice: it cannot move or gather, the ice eats its health,
+  and it stands open to a blade. A wight that wades after him is struck by the eel and reels for 2.6 s.
+- No guard holds either. Numbers: `encounter_tuning.json` encounters.vault (wight 96 health, 11 a blow; eel 52, 9).
+- The eel wears the giant serpent's body at a fifth of its size. **For the creatures lane:** a body of its own, `storm_eel`:
+  two metres, low, blue-black, a row of pale lights along the flank that can brighten.
+
+Proof: `test_vault_cold` (both answers, both turnings, the thaw, ice as an insulator; planted: a breath without cold, a charge
+on dry stone).
+
+**To photograph** (vault, any seed): the crypt from the stair's foot; the aisle as the eel gathers (1 s in); the ice a second after
+the wight's breath, with the eel in it.
+
 Not done: an ooze does not yet split when cut (its data says it does); the clue's sword is a tinted stand-in; it, the straw,
 the glow and the flame were never looked at on a GPU; nobody but the tests has fought either of them by keys; what a lodger leaves is told by nobody and goes into no pack, as with the hall's bones.

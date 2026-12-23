@@ -47,6 +47,7 @@ const MATTER_COLORS := {
 	"fire": Color(1.0, 0.55, 0.16),
 	"ash": Color(0.32, 0.31, 0.30),
 	"char": Color(0.16, 0.13, 0.11),
+	"ice": Color(0.72, 0.86, 0.94),          # theme-lint: ok (matter, as the five above)
 }
 const IMPACT_MATERIAL := {"skeleton": "bone", "giant_spider": "leather", "goblin_tribe": "flesh"}
 const RADIUS_M := {"skeleton": 0.36, "giant_spider": 0.55, "goblin_tribe": 0.32}
@@ -107,7 +108,7 @@ var _crowd_2h: Dictionary = {}          # crowd key -> true when the variant swi
 
 ## The creature kit's figure for an occupant species whose id differs (round eight: creatures' risen skeleton). Drawn
 ## only once the kit has it (CreatureLibrary.has), so without it the barrow keeps its baked figure.
-const CREATURE_OF := {"skeleton": "skeleton_risen", "skeleton_host": "skeleton_risen"}
+const CREATURE_OF := {"skeleton": "skeleton_risen", "skeleton_host": "skeleton_risen", "storm_eel": "giant_serpent"}
 ## Its looks, picked by the occupant's uid % 2: [name, outfits, coat, two-handed]. Each look is a crowd (a draw call);
 ## round nine dropped the bare one so the faction stays inside its six calls (ws8b S6 counted seven with three).
 const CREATURE_VARIANTS := {"skeleton": [
