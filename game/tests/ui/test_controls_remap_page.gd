@@ -13,7 +13,7 @@ extends SceneTree
 ##   R9  a held modifier plus a key records a chord (Ctrl + F); a modifier alone binds itself
 ##   R10 a key fixed to a locked action is refused by name
 ##   R11 the pad column by pad: d-pad, A starts, a button binds, a clash answered by A on Swap; a trigger binds by axis
-##       (Replace); Start stops pad capture; a held shoulder + button records a chord (LB + R3)
+##       (Replace); Start stops pad capture; a held shoulder + button records a chord (LB + RB)
 ##   R12 hold / toggle per row (sprint): the binder and the input.toggle_sprint pref follow, the pref row too
 ##   R13 Default per row; Reset All asks first (Esc keeps everything), then resets
 ##   R14 the presets: every shipped preset validates; a planted clash preset and a locked-action preset are refused;
@@ -280,22 +280,23 @@ func _r11_pad() -> void:
 	await u.pad(JOY_BUTTON_A)
 	u.ok(got and on_rep and str(ib.get_effective_binding(0, "sit")["gamepad"]) == "JOY_AXIS_TRIGGER_LEFT" and ib.get_effective_binding(0, "block")["gamepad"] == null,
 		"R11 a pulled trigger binds by axis; Replace leaves Guard without a pad binding (%s)" % str(ib.get_effective_binding(0, "block")["gamepad"]))
+	# (LB + RB since lane DG: LB + R3, free until then, is build_mode's own default and would ask about the clash.)
 	# A held shoulder + a button: the chord when the pad grammar has chords, else the button alone.
-	var chord_ok := InputBinder.is_valid_gamepad_token("JOY_BUTTON_LEFT_SHOULDER+JOY_BUTTON_RIGHT_STICK")
+	var chord_ok := InputBinder.is_valid_gamepad_token("JOY_BUTTON_LEFT_SHOULDER+JOY_BUTTON_RIGHT_SHOULDER")
 	var tv_before := str(ib.get_effective_binding(0, "toggle_view")["gamepad"])
 	var tv := page.call(&"pad_button", "toggle_view") as Button
 	await u.walk_to(tv, true)
 	await u.pad(JOY_BUTTON_A)
 	await u.pad_down(JOY_BUTTON_LEFT_SHOULDER)
-	await u.pad(JOY_BUTTON_RIGHT_STICK)
+	await u.pad(JOY_BUTTON_RIGHT_SHOULDER)
 	await u.pad_up(JOY_BUTTON_LEFT_SHOULDER)
 	await u.frames(2)
 	if bool(page.call(&"is_prompt_open")):
 		await u.pad(JOY_BUTTON_B)
-	var want := "JOY_BUTTON_LEFT_SHOULDER+JOY_BUTTON_RIGHT_STICK" if chord_ok else "JOY_BUTTON_RIGHT_STICK"
+	var want := "JOY_BUTTON_LEFT_SHOULDER+JOY_BUTTON_RIGHT_SHOULDER" if chord_ok else "JOY_BUTTON_RIGHT_SHOULDER"
 	var have := str(ib.get_effective_binding(0, "toggle_view")["gamepad"])
 	u.ok(have == want or (not chord_ok and have == tv_before),
-		"R11 LB held + R3: %s (pad chords in the grammar: %s; bound %s; label '%s')" % [want, str(chord_ok), have, (page.call(&"pad_button", "toggle_view") as Button).text])
+		"R11 LB held + RB: %s (pad chords in the grammar: %s; bound %s; label '%s')" % [want, str(chord_ok), have, (page.call(&"pad_button", "toggle_view") as Button).text])
 	if not chord_ok:
 		print("  NOTE: pad chord grammar not on this branch yet: the held shoulder fell back to the button alone")
 
