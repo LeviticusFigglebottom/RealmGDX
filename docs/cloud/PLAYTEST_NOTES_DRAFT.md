@@ -24,9 +24,11 @@ Windows 10/11, x86-64, a Vulkan-capable GPU. Please have about 6 GB of memory an
 Journeys from the last two playtests load in this one. A journey saved here cannot be opened in the older builds.
 
 ## Known problems, being worked on
-- Loading a journey takes about as long as starting a new one.
+- Loading a journey takes a while: @LOAD@ on our PC.
 - The guards shout after a thief but come very late, and a burnt granary is hardly spoken of.
-- Grain can cost a great deal on the first morning in some worlds.
+- Grain is dear on your first morning: Marta's errand can take a third of your purse. The stall tells you the price first.
+- You cannot fight from the saddle yet.
+- The six worlds of New Journey still play nearly alike in the valley.
 - The Warden of the Vault is still too easy.
 - Standing your ground as a mage in the barrow is very hard: keep moving.
 - Some windows are lit at noon, and some hillsides rise in steps.
