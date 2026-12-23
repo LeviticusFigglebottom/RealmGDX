@@ -51,7 +51,7 @@ Run on claude/prod-ladders bc7332b0, as the text asks (the header names another 
 
 **LA3 is still red, and it is not the place he walks to.** Two things seen, from the output and the code (not traced further):
 1. The test puts him at 0.0 aside, 1.0 m out; twenty ticks later, with no push of the stick, he stands at 0.31 aside, 0.25 m out. Something shoves him 0.8 m while he stands still, so the floor there or a body beside it is not as free as LA1 finds it.
-2. Where he ends (up 0.009, aside -0.336, out 0.223, move_dir 0.99 into the ladder) every bound of `LineClimb.seek` for a ladder that leads up is met: aside under 0.4, out between -0.05 and 0.795, on the floor or within its reach. So the refusal must lie before or beside those bounds: the ladder of level 1 not in the group or not visible in the tree, its `hangs_from`, or `RigActor._seek_line` returning early (down, staggered, blocking). One print of those four would settle it.
+2. Where he ends (up 0.009, aside -0.336, out 0.223, move_dir 0.99 into the ladder) every bound of `LineClimb.seek` for a ladder that leads up is met: aside under 0.4 (**wrong, corrected 14:45 UTC: the ladder is 0.31 m wide, so the bound is 0.30, and at 0.336 he is refused; see RES_1223_142702_dungeons for the cause**), out between -0.05 and 0.795, on the floor or within its reach. So the refusal must lie before or beside those bounds: the ladder of level 1 not in the group or not visible in the tree, its `hangs_from`, or `RigActor._seek_line` returning early (down, staggered, blocking). One print of those four would settle it.
 
 op_lint: 0 open operators. Build of sewer and fey_hollow 8 of 8.
 
