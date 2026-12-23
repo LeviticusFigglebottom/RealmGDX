@@ -1,6 +1,6 @@
-# Result 1223_142744_look-compass (part, 5 to come, by GT6)
+# Result 1223_142744_look-compass (part, 4 to come, by GT6)
 - branch: claude/prod-ui-compass-one @ d0804383; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **16 pass, 0 red, 5 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 9
+- **17 pass, 0 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 10
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
@@ -20,4 +20,5 @@
 | test_colour_not_alone | d0804383 | pass | 28 | 2.1 | 0 |
 | test_player_screens [--fixed-fps 30] | d0804383 | pass | 34 | 2.0 | 0 |
 | test_input_and_prefs_wiring [--fixed-fps 60] | d0804383 | pass | 32 | 2.3 | 0 |
+| test_key_as_told | d0804383 | pass | 90 | 3.3 | 0 |
 
