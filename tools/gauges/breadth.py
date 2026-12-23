@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Gauge: breadth. What a seed really puts within a player's reach, in each world preset, and how much two worlds differ.
 
-    python3 tools/gauges/breadth.py                          six presets and ten seeds, country off and on (about an hour)
+    python3 tools/gauges/breadth.py                          six presets and ten seeds, country off and on (30 worlds, about 45 minutes with one Godot)
     python3 tools/gauges/breadth.py --quick                  six presets, seed 1, country off (about eight minutes)
     python3 tools/gauges/breadth.py --keep DIR               keep each world's JSON in DIR and use those already there
     python3 tools/gauges/breadth.py --self-test              the planted faults (about six minutes)
@@ -262,7 +262,13 @@ def pairs_report(label, named):
         row = f"{na} and {nb}: {v} (what he lives in and does {pct(statistics.mean(k.values()))} different, names {pct(statistics.mean(n.values()))})"
         (other if v == "different" else same).append(row)
     pr = [f"{label}: {len(same)} of {len(same) + len(other)} pairs are the same world, by content or by all but the names."]
-    return pr + ["- " + s for s in same] + (["", "Different:"] + ["- " + s for s in other] if other else []), len(same)
+    pr += ["- " + s for s in same]
+    if len(other) > 15:
+        v = sorted(int(re.search(r"does (\d+)%", s).group(1)) for s in other)
+        pr += ["", f"The other {len(other)} pairs differ by {v[0]}% to {v[-1]}% in what he lives in and does (median {v[len(v) // 2]}%)."]
+    elif other:
+        pr += ["", "Different:"] + ["- " + s for s in other]
+    return pr, len(same)
 
 
 def main():

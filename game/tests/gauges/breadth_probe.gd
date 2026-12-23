@@ -185,7 +185,7 @@ func _settlements() -> void:
 	for c: Variant in (DataRoot.load_json("cultures/_index.json") as Dictionary).get("cultures", []):
 		cults.append(String((c as Dictionary)["id"]))
 	_declare("peoples", cults)
-	_declare("governments", ["monarchy", "council", "theocracy", "free_city", "chiefdom"])
+	_declare("governments", ["monarchy", "council", "theocracy", "free_city", "chiefdom", "colony"])
 	var near := _near_ids()
 	var rows := {}
 	for r: Dictionary in ch.call(&"get_settlements"):
