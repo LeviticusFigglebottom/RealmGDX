@@ -47,7 +47,7 @@ var _journal_wired: WeakRef = null
 var _overlay_wired: WeakRef = null
 const QuestGoalT := preload("res://quests/quest_goal.gd")
 const SIDE_BUTTON := "MOUSE_BUTTON_XBUTTON"
-static var planted_side_buttons := false         # planted fault for the tests: the lessons name them as before
+static var planted_old_words := false         # planted fault for the tests: the side buttons named and the hour not told, as before
 const PRINTED_KEYS := {"BACKSLASH": "\\", "SEMICOLON": ";", "APOSTROPHE": "'", "COMMA": ",", "PERIOD": ".", "SLASH": "/", "MINUS": "-", "EQUAL": "="}
 var _way_told := false                  # the arrival card of a chosen way to begin has been read (way_offer)
 var _choice: RoadChoicePanel = null     # the start choice asked in the middle of the screen (ask_road_choice)
@@ -938,10 +938,10 @@ func _bound_name(binder: InputBinder, act: String) -> String:
 	if eff.is_empty():
 		return ""
 	if eff["gamepad"] != null and UiKeycapT.pad_connected():
-		if act == "heavy_attack" and not InputBinder.pad_chord_parts(String(eff["gamepad"])).is_empty() and not planted_side_buttons:
+		if act == "heavy_attack" and not InputBinder.pad_chord_parts(String(eff["gamepad"])).is_empty() and not planted_old_words:
 			return "hold " + _bound_name(binder, "attack")        # one trigger held, not two buttons at once
 		return InputBinder.human_label(eff["gamepad"])
-	var keys: Array = (eff["keys"] as Array).filter(func(k: Variant) -> bool: return planted_side_buttons or not String(k).begins_with(SIDE_BUTTON))
+	var keys: Array = (eff["keys"] as Array).filter(func(k: Variant) -> bool: return planted_old_words or not String(k).begins_with(SIDE_BUTTON))
 	if keys.is_empty():
 		if act == "heavy_attack":                # only on a side button, which most mice do not have: the attack held does the same
 			var by_attack := _bound_name(binder, "attack")
@@ -973,7 +973,7 @@ func card_beat() -> Dictionary:
 ##   yard    "straw" while the lesson is one for the straw men
 func step_now() -> String:
 	var l := line()
-	if l == null or not l.has_slot(slot) or not l.is_active(slot):
+	if l == null or not l.has_slot(slot) or not l.is_active(slot) or planted_old_words:
 		return ""
 	var sid := l.current_step_id(slot)
 	match sid:
