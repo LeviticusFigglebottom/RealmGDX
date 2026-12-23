@@ -13,6 +13,7 @@ extends SceneTree
 ##   LR6  SpellCraft keeps the warning and the licence through a save, per slot; an old save is not warned; buying a
 ##        licence wipes the warning
 ##   LR7  eyes(): whoever stands past the spell's radius cannot witness it but stays on the list for the hue and cry
+##   LR9  the same for a few seconds after he breaks off, while he is near; not for one far off or long after
 ##   LR8  a foe within reach that is fighting this slot makes a cast a defence; a far one, a friend or a quiet street
 ##        does not (a stand-in for the valley's foes)
 ## Run: godot --headless --path game --script res://tests/sk/test_sk_magic_law_rules.gd
@@ -179,6 +180,20 @@ func _run() -> void:
 	lv.foes.on = false
 	out.append(MagicLaw.defending(lv, 0, Vector3.ZERO))
 	_gate("LR8", out == [true, false, false, false, false, false, false], "defence is a foe on this caster", str(out))
+	# LR9: he has just turned for home, still near; then far; then long after; planted: without the look nothing is known of the fight
+	var after: Array = []
+	after.append(MagicLaw.defending(lv, 0, Vector3.ZERO))
+	lv.foes.on = true
+	MagicLaw.tick(lv, 0.1)
+	lv.foes.on = false
+	MagicLaw.tick(lv, 3.0)
+	after.append(MagicLaw.defending(lv, 0, Vector3.ZERO))
+	lv.foes.rows = foe.call(60.0)
+	after.append(MagicLaw.defending(lv, 0, Vector3.ZERO))
+	lv.foes.rows = foe.call(4.0)
+	MagicLaw.tick(lv, 30.0)
+	after.append(MagicLaw.defending(lv, 0, Vector3.ZERO))
+	_gate("LR9", after == [false, true, false, false], "a foe who has just broken off is still the fight's while he is near", str(after))
 	lv.free()
 	print("sk_magic_law_rules: %d checks, %d failed" % [checks, fails])
-	quit(1 if fails > 0 or checks < 9 else 0)
+	quit(1 if fails > 0 or checks < 10 else 0)

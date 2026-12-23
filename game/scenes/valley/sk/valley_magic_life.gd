@@ -124,6 +124,7 @@ static func left_hand(lv: Node, slot: int, recipe: Dictionary, from: Vector3, to
 ## The valley's frame (ValleyLife; underground LivingValley calls it itself): what spells left on bodies and on the ground.
 func on_valley_tick(lv: Node, dt: float) -> void:
 	SpellField.of(lv).tick(dt)
+	MagicLaw.tick(lv, dt)
 
 
 static func plain_recipe(school: String, form: String) -> Dictionary:

@@ -17,6 +17,7 @@ extends RefCounted
 ##
 ## The warning and the licence are SpellCraft's (per slot, saved). No state here; static functions; no RNG.
 
+const FOUGHT := &"magic_law_fought"      # on the valley: slot -> seconds since a foe was last on him
 const DEED := &"IllegalCasting"
 const SUB_UNLICENSED := "casting.unlicensed"
 const SUB_FORBIDDEN := "casting.forbidden"
@@ -105,10 +106,26 @@ static func in_yard(lv: Node, pos: Vector3) -> bool:
 	return Vector2(pos.x - at.x, pos.z - at.z).length() <= float(rules().get("yard_radius_m", 8.0))
 
 
-## A foe is on the caster: the live fight's own word (is_player_in_combat), and one of them within defence_m.
+## Once a look: who is in a fight now, so that the blow after it is still the fight's (defending). Seconds since, per slot.
+static func tick(lv: Node, dt: float) -> void:
+	var foes: Variant = lv.call(&"_melee_foes") if lv.has_method(&"_melee_foes") else null
+	var slot := int(lv.get(&"local_slot")) if lv.get(&"local_slot") != null else 0
+	var on := foes != null and is_instance_valid(foes) and bool((foes as Object).call(&"is_player_in_combat", slot))
+	if not on and not lv.has_meta(FOUGHT):
+		return
+	var since: Dictionary = lv.get_meta(FOUGHT, {})
+	since[slot] = 0.0 if on else float(since.get(slot, INF)) + dt
+	lv.set_meta(FOUGHT, since)
+
+
+## A foe is on the caster: the live fight's own word (is_player_in_combat), or it was so within the last defence_after_s
+## (he turns for home, still in arm's reach), and one of them within defence_m.
 static func defending(lv: Node, slot: int, pos: Vector3) -> bool:
 	var foes: Variant = lv.call(&"_melee_foes") if lv.has_method(&"_melee_foes") else null
-	if foes == null or not is_instance_valid(foes) or not bool((foes as Object).call(&"is_player_in_combat", slot)):
+	if foes == null or not is_instance_valid(foes):
+		return false
+	var since := float((lv.get_meta(FOUGHT, {}) as Dictionary).get(slot, INF))
+	if not bool((foes as Object).call(&"is_player_in_combat", slot)) and since > float(rules().get("defence_after_s", 0.0)):
 		return false
 	var reach := float(rules().get("defence_m", 18.0))
 	for r: Dictionary in (foes as Object).call(&"get_lock_on_candidates", slot):

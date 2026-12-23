@@ -68,6 +68,7 @@
   "town_radius_m": 62.0,
   "yard_radius_m": 8.0,
   "defence_m": 18.0,
+  "defence_after_s": 8.0,
   "magnitude": {"unlicensed": 0.75, "forbidden": 1.5},
   "licence": {"price_cp": 50, "days": 90}
  },
