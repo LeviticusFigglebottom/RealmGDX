@@ -2,7 +2,9 @@ extends SceneTree
 ## Cloud MQ, G131: he reads the board on the first evening, takes nothing, and lives ten days by the keys (W, E, nights at the
 ## Flagon). Whoever he speaks with, or passes, tells him how the notices he left were ended, and by whom.
 ##   LF0  New Journey; the board read by E; nothing taken    LF1  nobody speaks of it on the first evening
-##   LF2  within two days of its end a townsman says how a notice ended, truly by the quest's own state, at most one a day
+##   LF2  a townsman says how a notice ended, truly by the quest's own state, at most one a day, and on the first day after its end that
+##        he speaks with anybody who has not a quarrel, a story or the road to talk of (OneVoice: that comes first, this another day).
+##        (It was "within two days". Three may end in one night, and one is told a day; so each day is looked at by itself.)
 ##   LF3  0 SCRIPT ERROR
 ##   godot --headless --path game --script res://tests/pleas/test_pleas_left.gd [-- planted]   (PLANTED: silence; LF2 must fail)
 
@@ -12,6 +14,7 @@ var _failed := 0
 var _checks := 0
 var p: Variant
 var _greeted: Array = []
+var _free: Dictionary = {}                 # the days somebody he spoke with had nothing else to tell
 
 
 func _initialize() -> void:
@@ -52,7 +55,10 @@ func _greet() -> Array:
 		await p.key(KEY_E)
 		await p.frames(6)
 		if ValleyTalk.of(p.v).is_open():
-			print("  greets %s: %s" % [key, ValleyTalk.of(p.v).last_response.get("lines", []).map(func(l: Dictionary) -> String: return String(l.get("kind", "")))])
+			var kinds: Array = ValleyTalk.of(p.v).last_response.get("lines", []).map(func(l: Dictionary) -> String: return String(l.get("kind", "")))
+			print("  greets %s: %s" % [key, kinds])
+			if not kinds.any(func(k: String) -> bool: return k in ["stories", "onward", "matters"]):
+				_free[int(p.v.session.chronicle.call(&"get_tick")) / 1440] = true
 			for l: Dictionary in ValleyTalk.of(p.v).last_response.get("lines", []):
 				if String(l.get("kind", "")) == "pleas":
 					out.append([key, l["text"]])
@@ -99,8 +105,9 @@ func _go() -> void:
 		if days.has(e["day"]):
 			bad.append("two on day %d" % e["day"])
 		days[e["day"]] = true
-		if int(e["day"]) > int(e["ended"]) + 2:
-			bad.append("late: %s" % str(e))
+		for d: int in _free:
+			if d > int(e["ended"]) and d < int(e["day"]) and not told.any(func(o: Dictionary) -> bool: return int(o["day"]) == d):
+				bad.append("he was spoken with on day %d and not told: %s" % [d, str(e)])
 		var q := ValleyPleas.quest(p.v.session, String(e["qid"]))
 		if {"moot": "moot", "own": "moot", "failed": "failed"}[String(e["how"])] != String(q["state"]) or (String(e["how"]) == "moot" and not String(e["text"]).to_lower().contains(String(q["moot_cause"]).get_slice(" resolved", 0).to_lower())):
 			bad.append("not so: %s, %s %s" % [e["text"], q["state"], q["moot_cause"]])
