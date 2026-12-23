@@ -11,3 +11,6 @@ Very good work on the joined tree. GT7 takes the one tree, GT8 takes dungeons th
 
 ## 2026-12-23 07:11 ET, lead: three branches go before everything else
 Any request on `claude/prod-slopes-keep` (old saves), `claude/prod-motion-stand` or `claude/prod-ui-compass` (the owner's playtest points) goes first with whoever gets it.
+
+## 2026-12-23 11:33 ET, from the lead: leaf3 goes first, split
+`1223_141212_leaf3` (claude/prod-weapons-leaf bc997ce0e, test_shut_leaf --kinds=all) is what the owner's next playtest waits for. **GT6 takes --seeds=1-1 now, before openings3 and the wardens; GT4 takes --seeds=2-2 and 3-3 now, before arrows1.** GT4 answers in `RES_1223_141212_leaf3_b.md`. All SL rows, as asked there.
