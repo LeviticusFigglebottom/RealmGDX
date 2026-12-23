@@ -38,6 +38,7 @@ const GROUP_TABS := {
 	"accessibility": "accessibility",
 	"gameplay": "gameplay",
 	"save": "gameplay",
+	"records": "gameplay",
 }
 const TAB_ALIASES := {"graphics": "display", "video": "display", "input": "controls", "save": "gameplay"}
 const GROUP_HEADERS := {
@@ -48,6 +49,7 @@ const GROUP_HEADERS := {
 	"gameplay": "Combat and Presentation",
 	"accessibility": "Readability",
 	"save": "Autosave",
+	"records": "Play Log",
 }
 const PREF_LABELS := {
 	"audio.master_volume": "Master Volume",
@@ -94,6 +96,7 @@ const PREF_LABELS := {
 	"save.autosave_on_travel": "Autosave After Travel",
 	"save.autosave_on_sleep": "Autosave After Resting",
 	"save.autosave_on_dungeon_entry": "Autosave Before Dungeons",
+	"records.play_log": "Keep a Play Log",
 }
 const PREF_DOCS := {
 	"audio.master_volume": "Everything you hear, all at once.",
@@ -140,6 +143,7 @@ const PREF_DOCS := {
 	"save.autosave_on_travel": "Save on arriving in a new settlement.",
 	"save.autosave_on_sleep": "Save after resting at an inn or hearth.",
 	"save.autosave_on_dungeon_entry": "Save before going down into a crypt or barrow.",
+	"records.play_log": "Writes down how long you played, the fights you lost, what money you had over time, and how soon the world answered something you did. No names. It stays on this machine: the game never sends it anywhere.",
 }
 const ENUM_LABELS := {
 	"first_person": "First Person",
@@ -199,6 +203,7 @@ var _defaults_armed_ms: int = -1
 var _is_setup: bool = false
 var _controls_page: ControlsPage = null
 var _scale_notice: Label = null
+var _log_place: Label = null         # where the play log's file stands
 
 
 func _init() -> void:
@@ -672,7 +677,33 @@ func _build_pref_row(box: VBoxContainer, tab: String, pd: Dictionary) -> void:
 		_scale_notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_scale_notice.visible = false
 		right.get_parent().get_child(0).add_child(_scale_notice)
+	if key == PLAY_LOG_KEY:
+		_log_place = Label.new()
+		_log_place.name = "PlayLogPlace"
+		_log_place.custom_minimum_size = Vector2(200, 0)
+		_log_place.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_log_place.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY   # a path has no spaces to break at
+		right.get_parent().get_child(0).add_child(_log_place)
 	_rows[key] = rec
+
+
+const PLAY_LOG_KEY := "records.play_log"
+
+## Names the play log's file: this sitting's in a journey, the saves' folder at the title.
+func _refresh_log_place() -> void:
+	if _log_place == null or not is_instance_valid(_log_place):
+		return
+	var on := bool(_read(PLAY_LOG_KEY))
+	if scene is LivingValley:
+		var p := ValleyPlayLog.of(scene as LivingValley).place()
+		_log_place.text = ("Written to: %s" if on else "It would be written to: %s") % p
+	else:
+		var root_dir := String(_opts.get("saves_root", "user://saves"))
+		_log_place.text = "One file for each sitting, in the journey's own folder under %s" % ProjectSettings.globalize_path(root_dir)
+
+
+func log_place_text() -> String:
+	return _log_place.text if _log_place != null else ""
 
 
 func _show_scale() -> void:
@@ -813,6 +844,7 @@ func _refresh_all() -> void:
 		_opt_fps.select(FPS_CAP_VALUES.find(Engine.max_fps))
 	_refresh_binding_modes()
 	_refresh_scale_notice()
+	_refresh_log_place()
 	_syncing = false
 
 
@@ -847,6 +879,8 @@ func _after_change(key: String, value: Variant) -> void:
 	else:
 		_dirty_slot = true
 	_apply_live(key, value)
+	if key == PLAY_LOG_KEY:
+		_refresh_log_place()
 	pref_changed.emit(key, value)
 	if key == "accessibility.text_size" and not _dragging_text:
 		set_text_scale(float(value))
