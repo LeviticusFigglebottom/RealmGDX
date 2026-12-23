@@ -1243,6 +1243,7 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 	# MonsterAI measures reach centre to centre; it is shown the near surface of the player's body instead
 	# (player capsule + this body's radius closer), so it closes to contact and strikes from there.
 	var any := false
+	var waits := false                    # one it knows of is down or getting up: it stands off and waits for him
 	var my_w := cell_to_world(rec.cell)
 	for row: Dictionary in rows:
 		var actor := row.get("actor") as RigActor
@@ -1261,6 +1262,13 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 			(ai.actors_by_slot[slot] as Dictionary)["stamina_frac"] = actor.vitals.stamina / maxf(actor.vitals.max_stamina, 1.0)
 		if active:
 			any = true
+		elif noticed and bool(row.get("untouchable", false)):
+			waits = true
+	if waits and not any and bool(rec.awake) and not bool(rec.get("lurk", false)):
+		ai.state = &"idle"                 # (a wind-up he fell under is not finished on him as he stands up)
+		ai.telegraph_ticks_left = 0
+		_give_ground(rec, rows)
+		return false
 	if any and bool(rec.awake) and paths != null and _lost_him(rec, rows):
 		any = false
 	if not any:

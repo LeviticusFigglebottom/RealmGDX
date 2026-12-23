@@ -2286,6 +2286,7 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 		var is_ranged := bool(f.get("ranged", false))
 		var reach := float(f["reach_m"])
 		var beh: Dictionary = _brain.behaviour(id)
+		var spared := bool(row.get("untouchable", false))      # he is getting up: nobody steps in, they circle
 
 		if state == "windup":
 			# The body turns with its target until the commit point, then the line of the blow is fixed. When the
@@ -2331,7 +2332,7 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 					if float(f["relocate_t"]) <= 0.0:
 						f["shots"] = 0
 						f["strafe_sign"] = -float(f["strafe_sign"])
-				elif dist <= kick_m and float(f["cooldown_t"]) <= 0.0 and _brain.has_attack(id, "kick"):
+				elif dist <= kick_m and float(f["cooldown_t"]) <= 0.0 and not spared and _brain.has_attack(id, "kick"):
 					# Too close to draw: he steps in and boots the player away.
 					_brain_select_attack(f, "kick")
 					if dist > _attack_start_m(f):
@@ -2348,7 +2349,7 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 					move_speed_actual = speed * 0.85
 				elif int(f["shots"]) >= int(beh.get("relocate_after_shots", 2)):
 					f["relocate_t"] = 2.4
-				elif float(f["cooldown_t"]) <= 0.0:
+				elif float(f["cooldown_t"]) <= 0.0 and not spared:
 					_brain_select_attack(f, "bow_loose")
 					_brain_begin_windup(f, pool)
 			else:
@@ -2362,7 +2363,7 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 					f["strafe_sign"] = -float(f["strafe_sign"])
 				# P3: one at a time leaves the ring to strike; whoever waits keeps his distance and his own side of the
 				# player, so every fighter is a separate figure and the one stepping in is the one to watch.
-				var ready := float(f["cooldown_t"]) <= 0.0 and pool.may_step_in(id, sim_time)
+				var ready := float(f["cooldown_t"]) <= 0.0 and not spared and pool.may_step_in(id, sim_time)
 				var apart := _bearing_push(f, pos, player_pos)
 				# Nobody waits behind the player's back, where he reads as nothing (or stands in the lens): round to a flank.
 				var hero := row.get("actor", null) as RigActor
@@ -2728,7 +2729,7 @@ func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
 				# One wolf at a time: the pack's single lunge token. The runner asks most often. The wolf whose turn it
 				# is darts in from the ring to lunge range (the lunge carries 2.5 m), crouches, then springs.
 				var lunge_from := 3.1
-				var my_turn := float(w["cooldown_t"]) <= 0.0 and not far \
+				var my_turn := float(w["cooldown_t"]) <= 0.0 and not far and not bool(row.get("untouchable", false)) \
 					and (_wolf_tokens.swinging.is_empty() and (String(w.get("darting", "")) != "" or _wolf_darter() == ""))
 				if my_turn:
 					w["darting"] = "1"

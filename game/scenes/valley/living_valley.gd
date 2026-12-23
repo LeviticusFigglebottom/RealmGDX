@@ -172,6 +172,8 @@ var last_enemy_attack_event: Dictionary = {}
 var _downed_t := -1.0
 const UP_AFTER_FALL := 0.4       # his health when he is back on his feet
 var _revive_grace_t := 0.0
+const BREATH_S := 6.0            # after a real fall nobody strikes him this long, or until he strikes himself
+var _breath := false             # the grace that runs is that breath
 var _target_bar_t := 0.0
 var _telegraph_cued: Dictionary = {}
 var _lock_plate_on := false
@@ -1763,6 +1765,14 @@ func _tick_foes(df: DungeonBestiary, dt: float, frozen: bool) -> void:
 		if player_ctrl != null and player_ctrl.lock != null:
 			player_ctrl.lock.clear()
 		_hud_last_sig = ""
+
+
+## Whether a foe who is after him stands near.
+func _pressed() -> bool:
+	for r: Dictionary in _lock_on_candidates(local_slot):
+		if bool(r.get("hostile", true)) and bool(r.get("aggro", true)) and (r.get("pos", Vector3.INF) as Vector3).distance_to(player_actor.global_position) < 12.0:
+			return true
+	return false
 
 
 ## A spider moves on its web above him: he hears it from where it hangs, and a caption says it.
@@ -4277,6 +4287,8 @@ func action_cast_composed(index: int = -1) -> Dictionary:
 			from = _ground_under(feet)
 		"aura": to = feet
 	var res := sp.cast_composed(local_slot, from, to, recipe)
+	if _breath:
+		_revive_grace_t = 0.0                 # (a composed spell goes off without a swing)
 	if player_ctrl != null and player_ctrl.vm != null and is_instance_valid(player_ctrl.vm):
 		player_ctrl.vm.trigger_swing_impulse(&"thrust", false)
 	return res
@@ -4710,21 +4722,27 @@ func _tick_live_combat(dt: float) -> void:
 				live_p.append(p)
 		_active_projectiles = live_p
 
-	# Downed: 0 HP puts the hero on the ground; he gets up after 2.5 s at 40% HP with 1 s of grace.
+	# Downed: 0 HP puts the hero on the ground; he gets up after 2.5 s at 40% HP with BREATH_S of grace
+	# (a friendly bout: 1 s, whole).
 	if _downed_t >= 0.0:
 		_downed_t += dt
 		if _downed_t >= 2.5:
 			_downed_t = -1.0
-			_revive_grace_t = 1.0
+			_breath = not _bout_lost
+			_revive_grace_t = BREATH_S if _breath else 1.0
 			player_actor.get_up(1.0 if _bout_lost else UP_AFTER_FALL)      # a friendly bout costs him nothing, won or lost
 			if hud != null:
-				hud.show_toast("You get up, bruised and whole, and catch your breath." if _bout_lost else "You get back on your feet.")
+				hud.show_toast("You get up, bruised and whole, and catch your breath." if _bout_lost else "You get back on your feet." + (" They give you a breath: step away, bind your wounds." if _pressed() else ""))
 			_bout_lost = false
 			_hud_last_sig = ""
 	if on_the_road:
 		_revive_grace_t = 0.5                 # nobody strikes a hero who cannot see him for the card
 	if _revive_grace_t > 0.0:
 		_revive_grace_t = maxf(0.0, _revive_grace_t - dt)
+		if _breath and player_actor.fsm != null and (player_actor.fsm.is_attack() or player_actor.fsm.state == ActionFSM.State.SHOVE):
+			_revive_grace_t = 0.0             # he strikes, shoots, casts, throws or shoves: the breath is over
+	else:
+		_breath = false
 
 	# Tick the encounters (frozen during hit-stop: both sides hold the frame).
 	if not _in_dungeon and combat_encounters != null and is_instance_valid(combat_encounters):
