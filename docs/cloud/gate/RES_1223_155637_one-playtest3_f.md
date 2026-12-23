@@ -2,6 +2,7 @@
 - taken by GT5, 2026-12-23 18:27 UTC
 - branch: claude/pc-playtest3 @ c6f5dee3; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 - **The lead's share for GT5 (INBOX 13:24 ET): core rows 420 (test_db_loot_rules) to 457 (test_n_month_e2e)**, counted as in the other parts: the list of b39e1a4d, 457 rows, the five static checks first. The long suites go first. A red one runs once more alone, then on claude/one 818bd4e47.
+- **On c6f5dee3: test_n_month_e2e, test_n_week_e2e, test_db_loot_rules, test_db_loot_roller, test_db_loot_ten, test_db_loot_reach, test_n_mixed_week_e2e, test_db_bots, test_n_fights_e2e. Every other row runs on the frozen tree 5ab9c11b** (lead, 13:48 ET), from 18:50 UTC on.
 
 | suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
 |---|---|---|---|---|---|
