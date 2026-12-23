@@ -48,7 +48,7 @@ Shattered Provinces, seed 5, country on: the first street of the restless town a
 | --- | --- | --- |
 | `test_place_troubles` (core) | the rules, the director's caps, the save, five planted faults | 12/12 |
 | `test_place_troubles_journey` (full) | New Journey by clicks, into a calm town and a restless one by run, told by the key, F5/F9, set down again as by a trip | 9/9 |
-| `test_place_troubles_journey_2` (full) | the matter lived over three days; the Situation closed at the director and spoken of | see the log in STATUS |
+| `test_place_troubles_journey_2` (full) | the matter lived over three days; the Situation closed at the director and spoken of | 10/10 |
 | `test_quests_integrated`, `test_config_live_quests`, `test_settlement_reasons` | neighbours | 64/64, 11/11, 53/53 |
 
 Found on the way: a caption holds the caller's name too (48 characters together), so the first calls were never heard; they are 28 at
