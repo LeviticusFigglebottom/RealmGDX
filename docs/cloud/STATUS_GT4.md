@@ -161,3 +161,4 @@ Everything else GT4 answered stands in the RES files and in the log below.
 - 2026-12-23 05:11 UTC: **050743_spider3: her drop can be walked away from now and stepped-aside silk does not hold; one leftover: a missed bite still costs 2 health (24.0 for 12), since _apply_venom runs before _consume_events clears it.** GT4 takes 050839_guard.
 - 2026-12-23 05:12 UTC: 050839_guard: the new check is red on 11e4f018e and green on a4ff1501, as it should be; its suites run.
 - 2026-12-23 05:14 UTC: GT4 takes 051350_venom at once; the rest of 050743 is stopped (its test_ws8b_species_hooks does not parse: "stood" is declared twice, line 194).
+- 2026-12-23 05:17 UTC: **051350_venom: test_ws8b_species_hooks 13 of 13 on 6d8e177a (a missed bite: 0 steps, 0 health); on 494ecd4c the missing bite's S5b is red, the landing one green, as wanted.** The other three suites run.
