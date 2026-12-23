@@ -139,9 +139,9 @@ func _keeping(e: ValleyEarth) -> void:
 	_ok("CE2", "and what lay in the cellar is as good as it went in", good("meat_fish") == f0, "%d of %d; %s" % [good("meat_fish"), f0, ways().last_line])
 
 
-## The middle of the stair's first step or of its last (twelve steps, four columns wide, first in the plan).
+## The middle of the stair's first step or of its last (four columns wide, first in the plan).
 func _step_mid(plan: Array[Vector3i], first: bool) -> Vector3:
-	var stair := plan.slice(0, EarthWaysCellar.STAIR)
+	var stair := plan.slice(0, EarthWaysCellar.stair_cells(int(EarthWaysCellar.num("floor_cells"))))
 	var want := plan[0].y
 	for c: Vector3i in stair:
 		want = maxi(want, c.y) if first else mini(want, c.y)
@@ -262,7 +262,7 @@ func _house(e: ValleyEarth) -> void:
 	_ok("CE3", "and by key he walks up the stair", v.player_actor.global_position.y > o.y - 0.6, "%.2f, the floor %.2f" % [v.player_actor.global_position.y, o.y])
 	await put(Vector3(at.x, at.y + 0.1, at.z))
 	var stair := {}
-	for c: Vector3i in plan.slice(0, 312):
+	for c: Vector3i in plan.slice(0, EarthWaysCellar.stair_cells(int(EarthWaysCellar.num("floor_cells")))):
 		if not e.solid(c):
 			stair[c] = true
 			e.ledger.set_cell(c, EarthStrata.SET_EARTH)

@@ -788,9 +788,11 @@ func _start_job() -> bool:
 	if not opens.is_empty():
 		for p: Vector2i in opens:
 			_opening[p] = false
+	var t0 := Time.get_ticks_usec()
 	for p: Vector2i in plots:
 		snaps.append(ledger.plot_copy(p, false))
 		owns.append(_own.get(p))
+	_note("copy", Time.get_ticks_usec() - t0)
 	var job := {"plots": plots, "snaps": snaps, "owns": owns, "opens": not opens.is_empty(), "tile": tile, "visuals": visuals, "out": []}
 	if not opens.is_empty():
 		var holes := {}
@@ -805,7 +807,9 @@ func _start_job() -> bool:
 		var fz := (float(tile.y) + 0.5) * 64.0
 		var f := world.terrain_field_at(fx, fz)
 		job["field"] = f
+		t0 = Time.get_ticks_usec()
 		job["sinks"] = _pieces(opens)
+		_note("pieces", Time.get_ticks_usec() - t0)
 		job["t"] = (floori((fz - f.z0) / 64.0)) * F.TILES + floori((fx - f.x0) / 64.0)
 		if visuals:
 			var tn := _terrain_nodes(tile, f, int(job["t"]))
@@ -819,7 +823,9 @@ func _start_job() -> bool:
 		had.append((_nodes[p] as Dictionary)["parts"] if _nodes.has(p) else [])
 	job["had"] = had
 	_job = job
+	t0 = Time.get_ticks_usec()
 	_task = WorkerThreadPool.add_task(_work.bind(job), true, "earth")
+	_note("task", Time.get_ticks_usec() - t0)
 	stats["jobs"] = int(stats["jobs"]) + 1
 	return true
 

@@ -309,7 +309,7 @@
   "cellar": {
     "deep_m": 2.0,
     "columns": 36,
-    "floor_cells": 12,
+    "floor_cells": 10,
     "spells": 3,
     "spell_min": 120,
     "reach_m": 2.6,

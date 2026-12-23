@@ -10,7 +10,6 @@ extends RefCounted
 
 const COIN := 47
 const HEAD := 6                    # cells of headroom that make it a room
-const STAIR := 312                 # the stair's cells come first in a plan: twelve steps, four columns wide
 const LAY_CELLS := 90              # of the old cellar, a tick of the ways (half a second)
 
 var _key: Array = []
@@ -121,6 +120,7 @@ func plan(lv: Node, slot: int, b: Dictionary) -> Array[Vector3i]:
 		var all := _plan_way(lv, b, way)
 		var ok: Array[Vector3i] = []
 		var stair := 0
+		var steps := stair_cells(_down(b, way))
 		var cols := {}
 		for i in all.size():
 			var c := all[i]
@@ -136,7 +136,7 @@ func plan(lv: Node, slot: int, b: Dictionary) -> Array[Vector3i]:
 				free = free and (c.y < s.x or c.y > s.y)
 			if free:
 				ok.append(c)
-				stair += int(i < STAIR)                # a stair he cannot get into is none
+				stair += int(i < steps)                # a stair he cannot get into is none
 		var score := ok.size() + stair * 20
 		if score > most:
 			most = score
@@ -155,6 +155,17 @@ func _kept(lv: Node, slot: int) -> Array:
 	return out
 
 
+## How many steps down: as deep as the data says, or as the house is long with a landing of two cells at the foot.
+static func _down(b: Dictionary, way: int) -> int:
+	var h: Vector2 = b["half"]
+	return clampi(mini(int(num("floor_cells")), floori((h.x if way % 4 < 2 else h.y) * 8.0 - 4.0) - 2), 8, 14)
+
+
+## The stair's cells, which come first in a plan: a cell deeper every step, four columns wide.
+static func stair_cells(down: int) -> int:
+	return down * (down + 1) * 2
+
+
 func _plan_way(lv: Node, b: Dictionary, way: int) -> Array[Vector3i]:
 	var c: Vector3 = b["centre"]
 	var h: Vector2 = b["half"]
@@ -167,7 +178,7 @@ func _plan_way(lv: Node, b: Dictionary, way: int) -> Array[Vector3i]:
 	var top := roundi(EarthWaysEarth.base_y(lv, c.x, c.z) / EarthWaysEarth.CELL_M)
 	var len := mini(floori(hl * 2.0 / EarthWaysEarth.CELL_M), 14)
 	var wide := mini(floori(hw * 2.0 / EarthWaysEarth.CELL_M), 13)
-	var down := mini(int(num("floor_cells")), len)
+	var down := _down(b, way)
 	var at := func(a: int, w: int, y: int) -> Vector3i:
 		var u := (a - len / 2) * turn
 		var s := (w - wide / 2) * side
@@ -180,7 +191,7 @@ func _plan_way(lv: Node, b: Dictionary, way: int) -> Array[Vector3i]:
 				out.append(at.call(a, w, y))
 	for a in range(0, len):
 		for w in range(0 if a >= down else 4, wide):
-			for y in range(top - 5, top - down - 1, -1):
+			for y in range(top - 3, top - down - 1, -1):
 				out.append(at.call(a, w, y))
 	return EarthWaysEarth.in_ground(lv, out)
 
