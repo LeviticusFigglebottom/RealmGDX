@@ -98,6 +98,8 @@ func _wishes() -> void:
 		if purse() >= ValleyMounts.price_cp("bramble") + keep and bool(mo.choose(sl, "buy").get("ok", false)):
 			_step("the mare", c0 - purse())
 		return
+	if hs.phase(sl) == "home" and not hs.business(sl).is_empty():
+		await _hands()
 	match hs.phase(sl):
 		"sale":
 			if purse() >= ValleyHomestead.plot_price() + keep and _hs("buy_plot"):
@@ -123,6 +125,43 @@ func _wishes() -> void:
 			if hs.business(sl).is_empty():
 				if _hs("open_shop:farmstall", true):
 					_step("a produce stall of his own", 0)
+
+
+var wages := 0
+var shed_goods := 0
+var hired: Array[String] = []
+
+
+## The evening's round of the hands: the shed emptied, the wages paid when they fall due (N_HANDS=0: he hires nobody).
+func _hands() -> void:
+	if OS.get_environment("N_HANDS") == "0":
+		return
+	var sl := v.local_slot
+	var hd := land.hands
+	var r := hd.choose(sl, "shed")
+	if bool(r.get("ok", false)):
+		shed_goods += int(r["qty"])
+	for h: Dictionary in (hd.rec_of(sl)["list"] as Array).duplicate():
+		if int(h["since"]) >= 7:
+			wages += int(hd.choose(sl, "pay:" + String(h["key"])).get("paid", 0))
+
+
+## In the morning, while folk sit on the bench: one for the land, one for the stall.
+func _hire() -> void:
+	var sl := v.local_slot
+	if OS.get_environment("N_HANDS") == "0" or hs.phase(sl) != "home" or hs.business(sl).is_empty() or hour() >= 11.0:
+		return
+	if land.hands.hand(sl, hired[-1] if not hired.is_empty() else "").is_empty() or hired.size() < 2:
+		if not await open("hiring"):
+			return
+		for job: String in ["land", "stall"]:
+			for c: Dictionary in land.card_choices.duplicate():
+				if String(c["id"]).begins_with("hire:%s:" % job) and bool(c["enabled"]) and land.hands._count(sl, job) == 0:
+					if bool((await pick(String(c["id"]))).get("ok", false)):
+						hired.append(String(c["id"]).get_slice(":", 2))
+						_step("%s for the %s" % [land.hands.full_name(hired[-1]), job], 0)
+					break
+		await leave()
 
 
 var shop_cp := 0
@@ -199,6 +238,7 @@ func _run() -> void:
 		var c0 := purse()
 		await _answer_morning()
 		await drink()
+		await _hire()
 		var h0 := hour()
 		if not land.has_tool(v.local_slot, "rod"):
 			await trade("fishing", "buy:rod")
@@ -245,6 +285,9 @@ func _run() -> void:
 	_ok("MO04", "the work neither dries up nor runs away", last <= first * 1.25 and last >= first * MONTH_KEEP, "first ten days %d, last ten %d" % [first, last])
 	_ok("MO05", "his own shop pays", shop_cp > 0, "%d copper" % shop_cp)
 	_ok("MO06", "neighbours ask, and most promises are kept", orders_kept >= 3, "%d kept" % orders_kept)
+	print("  hands: %s; wages %d, %d measures from the shed; told: %s" % [str(hired), wages, shed_goods, " | ".join(land.hands.log_lines)])
+	if OS.get_environment("N_HANDS") != "0":
+		_ok("MO07", "a hand for the land and one for the stall, paid on the day, still with him at the end", hired.size() >= 2 and wages > 0 and shed_goods > 0 and (land.hands.rec_of(v.local_slot)["list"] as Array).size() >= 2, "%s, wages %d, %d measures" % [str(hired), wages, shed_goods])
 	_ok("WK06", "0 script errors", trap.count == 0, "\n".join(trap.lines))
 	print("test_n_month_e2e: %d passed, %d failed" % [_passed, _failed])
 	await LJ.finish(self, j)
