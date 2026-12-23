@@ -280,28 +280,32 @@ func _test_disk_drop_auto_upgrade(bank: SoundBank, scratch_dir: String) -> void:
 	# Synthesize a known distinct WAV and write it as a real RIFF PCM .wav file on disk
 	var custom_wav := ProceduralFoley.synthesize(&"ui_notice_chime", 12345, 0.25)
 	var custom_sha := ProceduralFoley.pcm_sha256(custom_wav)
-	var wav_path := sfx_dir.path_join("step_mud.wav")
+	var wav_path := sfx_dir.path_join("saw_cut.wav")
 	_write_riff_wav(wav_path, custom_wav)
 
-	# Before override: deferred extra cue step_mud resolves procedurally
+	# (A64: step_mud and clink_glass, which stood here, have a file of their own since people_sounds.json; the rule is asked of
+	# two cues that have none yet, and the two are held to their files below.)
+	# Before override: deferred extra cue saw_cut resolves procedurally
 	bank.override_asset_dir = ""
 	bank.clear_cache()
-	var before := bank.resolve_stream_info(&"step_mud", 0, 0, 0)
+	var before := bank.resolve_stream_info(&"saw_cut", 0, 0, 0)
 	_check(String(before["source"]) == "procedural", "upgrade.before_procedural")
 
-	# After dropping .wav into override dir: step_mud upgrades to disk automatically!
+	# After dropping .wav into override dir: saw_cut upgrades to disk automatically!
 	bank.override_asset_dir = scratch_dir
 	bank.clear_cache()
-	var after := bank.resolve_stream_info(&"step_mud", 0, 0, 0)
+	var after := bank.resolve_stream_info(&"saw_cut", 0, 0, 0)
 	_check(String(after["source"]) == "disk", "upgrade.after_disk", str(after["source"]))
 	var loaded_wav := after["stream"] as AudioStreamWAV
 	_check(loaded_wav != null and ProceduralFoley.pcm_sha256(loaded_wav) == custom_sha, "upgrade.loaded_exact_wav_bytes")
 
 	# Other deferred extra cues remain procedural and promoted/legacy sounds.json assets remain disk!
-	var other_extra := bank.resolve_stream_info(&"clink_glass", 0, 0, 0)
+	var other_extra := bank.resolve_stream_info(&"wheat_scythe", 0, 0, 0)
 	var legacy_mp3 := bank.resolve_stream_info(&"page_turn", 0, 0, 0)
 	var synth_mp3 := bank.resolve_stream_info(&"ui_panel_open", 0, 0, 0)
 	_check(String(other_extra["source"]) == "procedural", "upgrade.other_extra_still_procedural")
+	for own: StringName in [&"step_mud", &"clink_glass"]:
+		_check(String(bank.resolve_stream_info(own, 0, 0, 0)["source"]) == "disk", "upgrade.%s_has_its_own_file" % own)
 	_check(String(legacy_mp3["source"]) == "disk", "upgrade.legacy_mp3_still_disk")
 	_check(String(synth_mp3["source"]) == "disk", "upgrade.batch1_mp3_on_disk")
 
