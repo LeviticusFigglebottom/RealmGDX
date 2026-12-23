@@ -347,7 +347,7 @@ func _run() -> void:
 		await _run_ticks(100)
 		r7.append({"mode": mode, "nocked": nocked, "came_on_m": snappedf(z0 - float((f["pos"] as Vector3).z), 0.01)})
 	hero.crouched = false
-	var near := _man(1.6)
+	var near := _man(1.4)                  # (inside the 1.55 m he starts a blow from: pinned, he cannot step in)
 	SkFoeActs.pin(enc, near)
 	var struck := {"n": 0}
 	await _run_ticks(120, func() -> void:

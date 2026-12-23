@@ -407,6 +407,11 @@ $godotSuites = @(
     # by player commands (lesson, rack, post, rest, the choice card, quick save/load; about 6 min).
     @{ Name = "test_sk_might_keys"; Script = "res://tests/sk/test_sk_might_keys.gd" },
     @{ Name = "test_sk_might"; Script = "res://tests/sk/test_sk_might.gd" },
+    # Cloud SK acts (docs/cloud/sk/ACTS.md): the weapon trees' acts at the foe's own brain and body, the rest at the rule
+    # that carries each with the count of all 400 perks (pure, about a minute each), and five of them by keys from New Journey.
+    @{ Name = "test_sk_acts_keys"; Script = "res://tests/sk/test_sk_acts_keys.gd" },
+    @{ Name = "test_sk_acts_rules"; Script = "res://tests/sk/test_sk_acts_rules.gd" },
+    @{ Name = "test_sk_acts"; Script = "res://tests/sk/test_sk_acts.gd" },
     # Cloud SK part lore: medicine, stewardship, elements, mysteries keys at their consumers (pure, seconds).
     @{ Name = "test_sk_lore_keys"; Script = "res://tests/sk/test_sk_lore_keys.gd" },
     # Cloud SK part lore: the bench, the staff, a house, the choice card after a rest, save/load (New Journey, minutes).

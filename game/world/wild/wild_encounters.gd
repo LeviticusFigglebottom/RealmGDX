@@ -780,12 +780,10 @@ const AMBUSH := "sk_ambush"
 const PEDDLE := "sk_peddle"
 const AMBUSH_REEL_S := 3.0
 const PEDDLE_UNITS := 3
-## Those who would buy a measure of something on the way.
-const BUYERS: Array[String] = ["caravan", "pilgrims", "hunters", "refugees", "broken_cart"]
 
 ## The choices the slot's trees add to an encounter's own, in the data's own shape, so its own rules carry them:
 ## scouting.act_ambush (outlaws only: an hour in the thorn, then on them before they know; they may hear him) and
-## trade.act_peddle (the good he has most of, PEDDLE_UNITS of it, at what the stall would give).
+## trade.act_peddle (before those the data says would buy, a kind's `buys`: the good he has most of, PEDDLE_UNITS of it, at what the stall would give).
 static func sk_choices(s: Object, slot: int, kind: String) -> Array:
 	var out: Array = []
 	var spec := _spec(kind)
@@ -799,7 +797,7 @@ static func sk_choices(s: Object, slot: int, kind: String) -> Array:
 				"odds": {"base": 0.8, "count": -0.05}, "win": {"outcome": SkActs.words(s, "act.scouting.ambush.done")},
 				"lose": {"outcome": SkActs.words(s, "act.scouting.ambush.heard")}}, true)
 			out.append(c)
-	if BUYERS.has(kind) and SkActs.has_act(s, slot, "trade.act_peddle"):
+	if bool(spec.get("buys", false)) and SkActs.has_act(s, slot, "trade.act_peddle"):
 		var sf := s.get(&"surfaces") as ValleySurfaces
 		var best := ""
 		var inv: Dictionary = sf.player_state(slot).get("inventory", {}) if sf != null and sf.has_player(slot) else {}

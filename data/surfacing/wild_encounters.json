@@ -333,6 +333,7 @@
       ]
     },
     "refugees": {
+      "buys": true,
       "who": "refugees",
       "weight": {
         "base": 0.0,
@@ -432,6 +433,7 @@
       ]
     },
     "pilgrims": {
+      "buys": true,
       "who": "pilgrims",
       "weight": {
         "base": 0.5,
@@ -527,6 +529,7 @@
       ]
     },
     "hunters": {
+      "buys": true,
       "who": "hunters",
       "weight": {
         "base": 0.35,
@@ -882,6 +885,7 @@
       ]
     },
     "caravan": {
+      "buys": true,
       "who": "caravan",
       "weight": {
         "base": 0.0,
@@ -974,6 +978,7 @@
       ]
     },
     "broken_cart": {
+      "buys": true,
       "who": "carter",
       "weight": {
         "base": 0.35,
