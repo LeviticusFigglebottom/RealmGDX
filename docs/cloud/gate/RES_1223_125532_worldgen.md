@@ -1,4 +1,4 @@
-# Result 1223_125532_worldgen (final, 14:39 UTC, by GT3)
+# Result 1223_125532_worldgen (final, 14:45 UTC, by GT3)
 - branch: claude/prod-worldgen-land @ 1f092a557; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **A thing beside the tests: 1f092a55 turns all 312 lines of `game/dialogue/dialogue_context.gd` into CRLF and changes no word in them.** Everybody else's edit of that file will conflict with it; better taken back before the merge.

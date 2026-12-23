@@ -1,4 +1,4 @@
-# Result 1223_112238_worldgen (final, 14:39 UTC, by GT3)
+# Result 1223_112238_worldgen (final, 14:45 UTC, by GT3)
 - branch: claude/prod-worldgen-ways2 @ a7d32472b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **a7d32472, set=0, alone on the box (every other job of mine suspended): PASS, 0 places, 758 s; the longest wait for ground 57.6 s, a gate at (-460.0, -167.4).** Peak memory 6.5 GB.

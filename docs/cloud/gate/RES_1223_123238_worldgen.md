@@ -1,4 +1,4 @@
-# Result 1223_123238_worldgen (final, 14:39 UTC, by GT3)
+# Result 1223_123238_worldgen (final, 14:45 UTC, by GT3)
 - branch: claude/prod-worldgen-land @ 83245ec2c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_land_of cannot end on 83245ec2, by a fault of the test: line 53 calls `create_with(..., PackedStringArray())`, and the fourth argument is a Dictionary (`{}`; map_layers_check.gd:20 has it right).** The SCRIPT ERROR ends `_run`, nothing calls quit, and the run stands for ever; I stopped all three after 8 to 10 minutes (shown as red below, rc -15). Its first 16 rows are green; the atlas, the roads and the talk were not reached. (plant=word is caught before line 53, plant=atlas is not reached.)

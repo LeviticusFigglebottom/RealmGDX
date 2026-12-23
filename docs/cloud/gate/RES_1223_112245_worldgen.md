@@ -1,4 +1,4 @@
-# Result 1223_112245_worldgen (final, 14:39 UTC, by GT3)
+# Result 1223_112245_worldgen (final, 14:45 UTC, by GT3)
 - branch: claude/prod-worldgen-ways-m-05c7bd3 @ c81b5789d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **c81b5789, set=0, alone on the box (my other jobs suspended or not begun): PASS, 0 places, 776 s; the longest wait for ground 47.4 s, road_1 at (60.0, -700.0).** For comparison a7d32472: PASS, 758 s, longest wait 57.6 s (a gate). The same two waits ran out without counting, road_8 at (-263.8, 58.2) 124 s and road_13 at (266.3, -18.5) 74 s: see RES_1223_112238_worldgen.md.
