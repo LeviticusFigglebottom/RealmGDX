@@ -1,8 +1,10 @@
-# Result 1223_155637_one-playtest3_c (part, 18:49 UTC)
+# Result 1223_155637_one-playtest3_c (part, 18:51 UTC)
 - branch: claude/pc-playtest3 @ c6f5dee3; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
 - 20 pass, 0 red; SCRIPT ERROR 0
 
 **The lead's share for GT4 (INBOX 13:22 ET): core rows 306 (test_wild_scenic_reach) to 343 (test_z_stations_purse) on claude/pc-playtest3 c6f5dee3.** Counted as in the list of b39e1a4d (457 rows, the five static checks first), where test_sk_might is 229. In the list of c6f5dee3 every row stands one lower (test_town_at_peace is new), so whoever counts there: GT4 has 307 to 344.
+
+From 18:55 UTC on the rows run on **5ab9c11b**, the frozen playtest tree (lead, 13:47 ET); those before stay on c6f5dee3. Every row says its commit.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
