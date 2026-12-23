@@ -55,7 +55,7 @@ func _initialize() -> void:
 func _ok(gate: String, label: String, cond: bool, detail: String = "") -> void:
 	if cond:
 		_passed += 1
-		print("  [PASS] %s :: %s%s" % [gate, label, (" -- " + detail) if detail != "" else ""])
+		print("  %4d s [PASS] %s :: %s%s" % [Time.get_ticks_msec() / 1000, gate, label, (" -- " + detail) if detail != "" else ""])
 	else:
 		_failed += 1
 		printerr("  [FAIL] %s :: %s%s" % [gate, label, (" -- " + detail) if detail != "" else ""])

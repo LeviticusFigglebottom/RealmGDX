@@ -216,7 +216,7 @@ func _band_hook(pos: Vector3) -> Dictionary:
 	if vil == null or Vector2(lk.x - pos.x, lk.z - pos.z).length() > num("band_m") or AwayTown.is_away(_session()):
 		return {}
 	for h: Dictionary in vil.encounter_hooks(host, pos):
-		if String(h.get("kind", "")) == "highwaymen" and int((h.get("facts", {}) as Dictionary).get("followers", 0)) >= 1:
+		if String(h.get("kind", "")) == "highwaymen" and int((h.get("facts", {}) as Dictionary).get("followers", 0)) >= 2:
 			var out := h.duplicate(true)
 			out["source"] = ValleyVillains.NAME
 			return out

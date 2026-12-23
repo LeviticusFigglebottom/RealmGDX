@@ -53,7 +53,7 @@
       "rider": "Hooves, then quiet. {name}, {kind}, out of {from} for {to}, has reined in and is peering at your camp.",
       "folk": "A child coughs in the dark. {name} and the family, {count} of them, on the way from {from} to {to} with all they own, have seen your camp.",
       "traveller": "A twig snaps. {name}, {kind}, on the way from {from} to {to}, stands at the edge of your camp.",
-      "band": "Whispers, close by. {count} of {chief}'s men are down from the lookout, and one of them has seen your camp."
+      "band": "Whispers, close by. {count} men of {chief}'s band are down from the lookout, and one of them has seen your camp."
     },
     "asks_fire": "They would like to sit at your embers a while.",
     "asks_food": "They would like to sit at your embers a while, and nobody has eaten today.",
