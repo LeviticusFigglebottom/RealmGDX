@@ -1,5 +1,10 @@
 # STATUS QA (independent auditor)
 
+**2026-12-23 01:10 UTC, the first QA session: Z's batch at `bb7e9ebd6`: YES, it may become the candidate.** Replayed on it: the mixer's stress lived through 6,898,000 calls, the chaos-maker (8 h) and the first-timer (two nights) went to their ends, no crash, 0 SCRIPT ERROR. The other four players were not run again on this sha.
+
+**For the playtest line (`trial-s4b` at `1a3250cd2`, not yet named), the whistled horse:** she comes from 12 to 116 m, and he can mount (stable 3 s, green 8 s, the yard's fence 20 s, over the river 33 s). **Whistled for back from over the river, she stops in the water at (-76, 12) and never comes again**, not at the next seven calls either; each time he is told either nothing new or "You whistle for Bramble". (`pt_whistle.gd` on `claude/cloud-qa-pt2`, 1 run; not tried whether he can ride her out.) Second: behind the Flagon at (-22, -26) he can mount but not get down ("There is no room to dismount here"), nor ride more than 6 m on any of four sides, 2 runs of 2.
+The ten repair tests of playtest 2 pass on that sha (7 and 3). Three journeys saved on `d001a62ba` (before the mouth, at the village stair, below ground) are ready for the final one, which waits for its sha.
+
 **2026-12-23 00:40 UTC, the first QA session: the answer on Z's batch (`e779bc2c`): may it become the candidate?**
 
 **NO as it stands. YES as soon as `d4a888343` is in it** (one commit, applies without a conflict). Everything else below can wait for the next batch.
