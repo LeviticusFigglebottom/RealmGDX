@@ -23,11 +23,15 @@ extends RefCounted
 
 const OP := &"realm_plot"
 ## PlotAction tokens in Chronicle order (index = PlotAction).
-const ACTIONS: Array[String] = ["none", "start", "join", "back", "win_persuade", "win_pay", "strike", "revolt", "expose", "leave", "hear"]
+const ACTIONS: Array[String] = ["none", "start", "join", "back", "win_persuade", "win_pay", "strike", "revolt", "expose", "leave", "hear", "served"]
 ## A gift offered from the purse when none is named (copper pennies).
 const GIFT_CP := 500
 ## How many people each "win" or "back" act lists (the most willing first).
 const TARGETS_SHOWN := 4
+## Winning somebody over at the map table: how long it takes to find them and speak alone, and the hours nobody can be spoken to.
+const ASK_MIN := 60
+const ABED_FROM_H := 23
+const ABED_TO_H := 6
 ## Kinds whose people are named in the realm's talk once the plot is out (a rumour for every slot in the realm).
 const PUBLIC_OUTCOMES: Array[String] = ["coup", "crushed", "betrayed", "exposed", "taken", "revolt"]
 
@@ -189,12 +193,24 @@ func is_ruler(player_slot: int) -> bool:
 func _targets(pid: int, action: int, amount: int, limit: int) -> Array:
 	var rows: Array = _chronicle().call(&"plot_targets", pid, action, amount)
 	var out: Array = []
+	var s := _slot_of(pid)
+	for r0: Dictionary in rows:
+		if bool(r0.get("ok", false)) and PlotThread.of(session).tried_today(s, int(r0.person), int(_chronicle().call(&"get_tick"))):
+			r0["ok"] = false
+			r0["reason"] = "asked_today"
 	for r_v: Variant in rows:
 		var r: Dictionary = r_v
 		_names[int(r.get("person", 0))] = String(r.get("name", ""))
 		if out.size() < limit:
 			out.append(r)
 	return out
+
+
+func _slot_of(pid: int) -> int:
+	for row: Dictionary in _chronicle().call(&"players"):
+		if int(row.get("person", 0)) == pid:
+			return int(row.get("slot", 0))
+	return 0
 
 
 func _purse(player_slot: int) -> int:
@@ -228,11 +244,16 @@ func issue(player_slot: int, option_id: String, opts: Dictionary = {}) -> Dictio
 	var chk: Dictionary = ch.call(&"plot_check", pid, a, target, amount)
 	if not bool(chk.get("ok", false)):
 		return _fail(player_slot, String(chk.get("reason", "bad_action")))
+	if action in ["back", "win_persuade", "win_pay"]:
+		if PlotThread.of(session).tried_today(player_slot, target, int(ch.call(&"get_tick"))):
+			return _fail(player_slot, "asked_today")
 	if action == "win_pay" and not _purse_move(player_slot, -amount):
 		return _fail(player_slot, "funds")
 	var before := state(player_slot)
 	if target != 0 and not _names.has(target):
 		_targets(pid, a if a in [3, 4, 5] else 4, amount, 64)
+	if action in ["back", "win_persuade", "win_pay"]:
+		PlotThread.of(session).note_try(player_slot, target, int(ch.call(&"get_tick")))
 	var ev_before := int(ch.call(&"event_count"))
 	var rej_before: int = (ch.call(&"plot_rejections", 0) as Array).size()
 	var gs: Object = session.get(&"game_session") as Object
@@ -288,12 +309,29 @@ func pay(player_slot: int, cp: int) -> int:
 
 ## Somebody told the slot of the realm's plot (PA_HEAR): it may join or expose it from now on. Nothing is said about it.
 func hear(player_slot: int) -> bool:
+	return _quiet_act(player_slot, "hear")
+
+
+static func abed(tick: int) -> bool:
+	return PlotThread.in_hours(tick, ABED_FROM_H, ABED_TO_H)
+
+
+func refuse_abed(player_slot: int) -> Dictionary:
+	return _fail(player_slot, "abed")
+
+
+## The slot has sat out the walked world's cell (PA_SERVED): the Chronicle holds its person no longer.
+func served(player_slot: int) -> bool:
+	return _quiet_act(player_slot, "served") and not bool(state(player_slot).get("captive", false))
+
+
+func _quiet_act(player_slot: int, act: String) -> bool:
 	var ch := _chronicle()
 	var pid := person_of(player_slot)
-	if not _bound() or pid == 0 or not bool((ch.call(&"plot_check", pid, ACTIONS.find("hear"), 0, 0) as Dictionary).get("ok", false)):
+	if not _bound() or pid == 0 or not bool((ch.call(&"plot_check", pid, ACTIONS.find(act), 0, 0) as Dictionary).get("ok", false)):
 		return false
 	var want := _chronicle_seq(player_slot)
-	_to_chronicle(player_slot, ACTIONS.find("hear"), 0, 0)
+	_to_chronicle(player_slot, ACTIONS.find(act), 0, 0)
 	var t0 := int(ch.call(&"get_tick"))
 	for step: int in [1, 60]:
 		ch.call(&"run_to_tick", t0 + step)

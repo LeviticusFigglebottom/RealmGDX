@@ -525,6 +525,7 @@ $godotSuites = @(
     @{ Name = "test_plot_silent"; Script = "res://tests/plot/test_plot_silent.gd" },
     @{ Name = "test_plot_warned"; Script = "res://tests/plot/test_plot_warned.gd" },
     @{ Name = "test_plot_crown"; Script = "res://tests/plot/test_plot_crown.gd" },
+    @{ Name = "test_plot_cell"; Script = "res://tests/plot/test_plot_cell.gd" },
     # Cloud CT: town life, pure (catalogue, plan, hours, crises, the restock loop, prices in the band, acts, save; planted faults).
     @{ Name = "test_town_model"; Script = "res://world/townlife/tests/test_town_model.gd" },
     # Cloud CT days: what goes on in a town over days, pure (choice by the world, beats, endings, marks, the regular, the save; planted faults).

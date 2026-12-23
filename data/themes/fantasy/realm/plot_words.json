@@ -27,7 +27,7 @@
   "fact.gain_v": "If {leader} sits on the seat: the new ruler's favour, a name in the realm, and about {sum} from the treasury.",
   "fact.risk": "What you risk",
   "fact.risk.gallows": "The gallows. For somebody of your standing there is no milder end if it comes out.",
-  "fact.risk.prison": "A year in the ruler's prison and half of what you own, if it comes out.",
+  "fact.risk.prison": "Half of what you own and two days in the cell, if it comes out. The sentence is a year; your own coin buys down the rest.",
   "fact.risk.exile": "Your office and half of what you own, banishment, and a price on your head, if it comes out.",
   "fact.odds": "How it stands",
   "fact.odds_v": "{count} sworn. Struck tonight, the blow would hold in {odds} of a hundred. Each month {leak} of a hundred such plots come out.",
@@ -115,11 +115,11 @@
   "fate.body": "{how} Your name was among those spoken.",
   "fate.gallows": "The sentence is the gallows, and it is carried out before noon. But the rope is old and the hangman was paid twice. You wake in a ditch outside the town. To the realm you are dead: your name, your friends there and what you were are gone.",
   "fate.gallows.go": "Get up, and be nobody",
-  "fate.prison": "The sentence is a year in the prison at {place}, and half of what you own.",
-  "fate.prison.go": "Serve the year",
-  "fate.prison.done": "A year is gone. They open the door, and nobody says a word.",
-  "fate.exile": "You are banished from {realm}. {price} is set on your head, and the watch of every town has your likeness.",
-  "fate.exile.go": "Go, while you can",
+  "fate.prison": "The sentence is a year in prison. Half of what you own is taken, and buys it down to two days in the lock-up here.",
+  "fate.prison.go": "Go with them",
+  "fate.prison.done": "The year is paid for. In the realm's eyes, too, you are free.",
+  "fate.exile": "You are banished from {realm}. Half of what you own is taken, {price} is set on your head, and they walk you out of the town. Come back, and the watch will know you. The assize hears whoever gives themselves up.",
+  "fate.exile.go": "Go with them, out of the town",
   "warn.title": "A warning",
   "warn.sub": "{name}, {role}",
   "warn.body_repents": "\"I swore to them, and I cannot sleep. There are {count} who mean to have you off the seat, and {leader} leads them. Do what you will with me.\"",
@@ -181,6 +181,8 @@
   "role.herder": "an owner of herds",
   "role.miner": "a master of a mine",
   "role.fisher": "a master of boats",
-  "role.laborer": "somebody the workmen listen to"
+  "role.laborer": "somebody the workmen listen to",
+  "fate.prison.reason": "taken as a plotter against {ruler}",
+  "fate.exile.done": "They leave you on the road, well out of the town, and stand there until you turn your back."
  }
 }

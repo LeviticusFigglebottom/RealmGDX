@@ -2024,7 +2024,7 @@ A player overturns a ruler through the realm's own plot machinery (§6.11 `SK_PL
 monthly uncovering in `faction_decide`, `OP_REVEAL_PLOT`), with reach and odds scaled by `deed_standing` (1..4:
 fame, office, wealth, the notables who think well of them; docs/VISION.md section 2.1). `OP_P_PLOT` (appended `Op`)
 is a `PlayerCommand`: target = the realm the actor is sworn to, `a0` = `PlotAction` (`start 1, join 2, back 3,
-win_persuade 4, win_pay 5, strike 6, revolt 7, expose 8, leave 9, hear 10`, append-only), `a1` = the person acted on (a
+win_persuade 4, win_pay 5, strike 6, revolt 7, expose 8, leave 9, hear 10, served 11`, append-only), `a1` = the person acted on (a
 claimant, someone to win), `a2` = the gift in copper pennies (win_pay; the GDScript purse pays it, as `OP_P_TAX`
 §20.10, and the person's wealth rises by `a2 / politics.tax_cp_per_coin`).
 
@@ -2037,7 +2037,7 @@ the organiser needs standing 3 (a backed claimant who stands in the plot sits in
 land outside the capital; `expose` needs a known plot one does not lead. A refusal is logged as
 `{tick, slot, seq, 400 + PlotReject}` (`no_actor 1, bad_action 2, bad_realm 3, not_sworn 4, is_ruler 5, standing 6,
 no_plot 7, plot_exists 8, in_plot 9, not_member 10, not_organizer 11, bad_target 12, funds 13 (the desk's purse),
-unknown_plot 14, no_lands 15, not_ready 16`).
+unknown_plot 14, no_lands 15, not_ready 16, not_held 17`).
 
 **State (no new chunk).** The plot is an `SK_PLOT` Situation as before; a player's plot also uses `wanting[1]` (the
 claimant it means to seat), `wanting[2]` (the player organising a plot someone else leads), and, once revealed,
@@ -2092,6 +2092,8 @@ frees a prisoner on their day (`Pardon`, caused by the sentence). NPC plotters a
   plot's own leader strikes at `plot_odds` as above, if `leader_dares`: strike odds of at least 0.10 - 0.05 x the leader's boldness;
   else `not_ready` (16) and nothing is lost. `OP_STRIKE` (a leader's own hour, §20.12 S04) now also comes with a player among
   the members, never when a player leads or organises.
+- `served` (11): a plot's prisoner has sat at least a day in the walked world's cell; the half of what he owned that the sentence took
+  has bought down the rest: free now, with the `Pardon` the day itself would bring. Else `not_held` (17). Without it the year stands.
 - `strike` seats the organiser below standing 3 too (from 2, as ever) when at least 4 are sworn and they are more than half of the
   realm's officers (`acclaimed`; `politics.model living`): the court has chosen him. The odds are the strike's own.
 - A coup thanks a player who stood in it without leading or sitting: fame 0.3, 400 of the new ruler's regard, and the informer's sum

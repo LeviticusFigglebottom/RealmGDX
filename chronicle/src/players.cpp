@@ -1285,13 +1285,13 @@ i64 plot_reward(const World& w, EntityId actor, EntityId fid) {
 }
 
 const char* plot_action_token(u8 a) {
-    static const char* n[] = {"none", "start", "join", "back", "win_persuade", "win_pay", "strike", "revolt", "expose", "leave", "hear"};
+    static const char* n[] = {"none", "start", "join", "back", "win_persuade", "win_pay", "strike", "revolt", "expose", "leave", "hear", "served"};
     return a < PA_COUNT ? n[a] : "unknown";
 }
 const char* plot_reject_token(u8 r) {
     static const char* n[] = {"ok", "no_actor", "bad_action", "bad_realm", "not_sworn", "is_ruler", "standing", "no_plot",
                               "plot_exists", "in_plot", "not_member", "not_organizer", "bad_target", "funds", "unknown_plot",
-                              "no_lands", "not_ready"};
+                              "no_lands", "not_ready", "not_held"};
     return r < PR_COUNT ? n[r] : "unknown";
 }
 
@@ -1385,8 +1385,34 @@ PlotApproach plot_approach_odds(const World& w, EntityId actor, EntityId fid, En
     return q;
 }
 
+// The closed plot whose sentence holds `p`, null for none.
+static const Situation* prison_row(const World& w, const Person& p) {
+    if (!(p.flags & PF_CAPTIVE)) return nullptr;
+    for (size_t i = w.situations.size(); i-- > 0;) {
+        const Situation& s = w.situations[i];
+        if (s.kind == SK_PLOT && s.state != SS_OPEN && (s.subjects[1] == p.id || s.subjects[2] == p.id)) return &s;
+    }
+    return nullptr;
+}
+static void free_prisoner(World& w, Situation& s, EntityId pid) {
+    s.subjects[s.subjects[1] == pid ? 1 : 2] = 0;
+    const EventId verdict = s.close_event;
+    const EntityId fid = s.subjects[0];
+    if (!s.subjects[1] && !s.subjects[2]) s.due = -1;
+    Person& p = w.person(pid);
+    p.flags &= ~PF_CAPTIVE;
+    const EntityId ruler = fid && (w.faction(fid).flags & FF_ALIVE) ? w.faction(fid).leader : 0;
+    const EntityId place = fid && (w.faction(fid).flags & FF_ALIVE) ? w.faction(fid).capital : p.residence;
+    w.emit(EK_PARDON, place, {{pid, AR_BENEFICIARY}, {ruler, AR_AGENT}}, verdict, 0, FX_ONE, F(3, 10), 0, 0, EF_PLAYER, EO_PLAYER);
+}
+
 PlotReject plot_check(const World& w, EntityId actor, EntityId fid, u8 action, EntityId target, i64 amount) {
     const Person* p = w.find_person(actor);
+    if (action == PA_SERVED) {
+        if (!p || !(p->flags & PF_ALIVE) || !w.is_player(actor)) return PR_NO_ACTOR;
+        const Situation* s = prison_row(w, *p);
+        return s && s->close_event && w.tick - w.event(s->close_event).tick >= TICKS_PER_DAY ? PR_OK : PR_NOT_HELD;
+    }
     if (!p || !(p->flags & PF_ALIVE) || (p->flags & PF_CAPTIVE) || !w.is_player(actor)) return PR_NO_ACTOR;
     if (action == PA_NONE || action >= PA_COUNT) return PR_BAD_ACTION;
     if (!plot_realm_ok(w, fid)) return PR_BAD_REALM;
@@ -1576,6 +1602,9 @@ void apply_player_plot(World& w, const Command& c) {
         });
         return;
     }
+    case PA_SERVED:
+        free_prisoner(w, w.situation(prison_row(w, p)->id), me);
+        return;
     case PA_HEAR: {                                              // no event: a word in the ear is nobody else's news
         const EntityId lead = w.situation(w.faction(fid).plot).wanting[0];
         if (lead != me && !w.rel(p, lead)) w.set_opinion(p, lead, 20);
@@ -1612,23 +1641,8 @@ void release_plot_prisoners(World& w, Tick t) {
     for (size_t k = 0; k < w.slots.size(); ++k) {
         const EntityId pid = w.slots[k].person;
         if (!alive_person(w, pid) || !(w.person(pid).flags & PF_CAPTIVE)) continue;
-        for (size_t i = w.situations.size(); i-- > 0;) {
-            Situation& s = w.situations[i];
-            if (s.kind != SK_PLOT || s.state == SS_OPEN) continue;
-            const int slot = s.subjects[1] == pid ? 1 : (s.subjects[2] == pid ? 2 : 0);
-            if (!slot) continue;
-            if (s.due > t) break;
-            s.subjects[slot] = 0;
-            const EventId verdict = s.close_event;
-            const EntityId fid = s.subjects[0];
-            if (!s.subjects[1] && !s.subjects[2]) s.due = -1;
-            Person& p = w.person(pid);
-            p.flags &= ~PF_CAPTIVE;
-            const EntityId ruler = fid && (w.faction(fid).flags & FF_ALIVE) ? w.faction(fid).leader : 0;
-            const EntityId place = fid && (w.faction(fid).flags & FF_ALIVE) ? w.faction(fid).capital : p.residence;
-            w.emit(EK_PARDON, place, {{pid, AR_BENEFICIARY}, {ruler, AR_AGENT}}, verdict, 0, FX_ONE, F(3, 10), 0, 0, EF_PLAYER, EO_PLAYER);
-            break;
-        }
+        const Situation* s = prison_row(w, w.person(pid));
+        if (s && s->due <= t) free_prisoner(w, w.situation(s->id), pid);
     }
 }
 // ---------------------------------------------------------------- a ruler's war (cloud U, AUDIT_2 #1)

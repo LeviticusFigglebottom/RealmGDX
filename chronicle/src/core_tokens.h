@@ -207,6 +207,7 @@ enum PlotAction : u8 {
     PA_NONE = 0, PA_START = 1, PA_JOIN = 2, PA_BACK = 3, PA_WIN_PERSUADE = 4, PA_WIN_PAY = 5, PA_STRIKE = 6,
     PA_REVOLT = 7, PA_EXPOSE = 8, PA_LEAVE = 9,
     PA_HEAR = 10,         // somebody told the actor of the realm's plot (its own man, or one who warns a ruler): they know its leader from then on
+    PA_SERVED = 11,       // a prisoner of a plot has sat a day at least in the walked world's cell; what he owned bought him out
     PA_COUNT
 };
 enum PlotReject : u8 {
@@ -214,6 +215,7 @@ enum PlotReject : u8 {
     PR_STANDING = 6, PR_NO_PLOT = 7, PR_PLOT_EXISTS = 8, PR_IN_PLOT = 9, PR_NOT_MEMBER = 10, PR_NOT_ORGANIZER = 11,
     PR_BAD_TARGET = 12, PR_FUNDS = 13, PR_UNKNOWN_PLOT = 14, PR_NO_LANDS = 15,
     PR_NOT_READY = 16,    // the plot's own leader will not strike yet (leader_dares)
+    PR_NOT_HELD = 17,     // served: no prisoner of a plot, or not yet a day
     PR_COUNT
 };
 // How a plot came to light (EK_PLOT_REVEALED.subkind; 0 = the court found it, as before). APPEND-ONLY.

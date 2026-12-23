@@ -53,6 +53,10 @@ func _warned() -> void:
 	_ok("TAKE", "the plot is over, and he rules on", int(st.plot) == 0 and bool(st.is_ruler), str(L.said.slice(-2)))
 	_ok("TAKE", "its leader is driven out, not hanged: his own word", (v.session.chronicle.call(&"get_notables", 0) as Array).any(func(x: Dictionary) -> bool: return int(x.id) == leader and int(x.liege) == 0))
 	_ok("TAKE", "the notice board tells the town", L.said.any(func(x: Dictionary) -> bool: return x.kind == "town"))
+	await _close_cards()
+	await _table()
+	await _click("realm_plots")
+	_ok("NONE", "the table's page says there is no plot against him, and offers him no blow", _card_text().contains("No plot against you has reached your ears") and not _card_text().contains("The blow"), _card_text().left(300))
 	await _quit_journey()
 
 

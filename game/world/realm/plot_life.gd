@@ -33,6 +33,7 @@ var _st: Dictionary = {}                         # PlotDesk.state at the last lo
 var _people: Array = []                          # Chronicle.plot_people then
 var _rows: Dictionary = {}                       # person id -> Chronicle.get_notables' row, kept for the hour
 var _tick := -1
+var _sat := false                                # in the lock-up at the last frame
 var _town := 0
 var _loads := -1
 var _look_t := 0.0
@@ -102,6 +103,11 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	var th := thread(lv)
 	if th.loads != _loads:
 		_after_load(lv, th)
+	var lw := ValleyLaw.of(lv.get(&"session"))
+	var sits := lw != null and lw.serving(_local(lv))
+	if _sat and not sits:                         # the guard has let him out: the Chronicle hears of it now, not in an hour
+		_tick = -1
+	_sat = sits
 	_quiet = _quiet + dt if quiet(lv) else 0.0
 	_look_t -= dt
 	var now := _now(lv)
@@ -177,6 +183,9 @@ func look(lv: Node) -> void:
 		t["stage"] = "idle"
 	elif bool(t.member) and int(t.plot) != 0 and not bool(_st.get("in_plot", false)):
 		th.over(s, now)
+	if bool(_st.get("captive", false)) and String(t.stage) != "news" and not _sat and _desk(lv).served(s):
+		_say(lv, W("fate.prison.done"))
+		_st = _desk(lv).state(s)
 	if int(_st.get("plot", 0)) != 0 and int(_st.plot) == int(t.plot):
 		t["ev"] = int(_ch(lv).call(&"event_count"))
 		t["realm"] = int(_st.get("realm", 0))
@@ -638,10 +647,11 @@ func answer(lv: Node, s: int, kind: String, id: String) -> void:
 		_:
 			if kind in ["news", "fate"]:
 				var f := String((t.news as Dictionary).get("fate", ""))
+				var told: Dictionary = (t.news as Dictionary).get("vars", {})
 				desk.pay(s, int((t.news as Dictionary).get("paid", 0)))
 				th.over(s, now)
 				_done_speaking("news")
-				_serve(lv, s, f)
+				_serve(lv, s, f, told)
 
 
 ## "Let me win one more": whoever is left, whether the leader would dare tonight or not.
@@ -660,21 +670,39 @@ func _next_target(lv: Node, s: int, now: int) -> void:
 
 # ------------------------------------------------------------------ the sentence in the walked world
 
-## What the Chronicle has already done to the slot's person, done to the one who walks: the year passes; the hanged lives on as nobody.
-func _serve(lv: Node, s: int, fate: String) -> void:
+const CELL_H := 48                               # ValleyLaw.SENTENCE_MAX_H: what the coin taken leaves of the year
+const OUT_OF_TOWN_M := 45.0
+
+## What the Chronicle has already done to the slot's person, done to the one who walks: two days in the watch's lock-up, with its own
+## guard, card and release (ValleyLawLife), and the Chronicle frees him when the guard does (look); the banished is walked out onto the
+## road, with the price on the one wanted record; the hanged lives on as nobody.
+func _serve(lv: Node, s: int, fate: String, v: Dictionary) -> void:
 	match fate:
 		"prison":
-			var st := _desk(lv).state(s)
-			var left := int(st.get("release_tick", 0)) - _now(lv)
-			while left > 0:
-				var step := mini(left + 60, 30 * PlotThread.DAY)
-				ValleyLawLife.pass_minutes(lv, step)
-				left -= step
-				if not bool(_desk(lv).state(s).get("captive", false)):
-					break
-			_say(lv, W("fate.prison.done"))
+			var life := ValleyLawLife.of(lv)
+			ValleyLaw.of(lv.get(&"session")).start_sentence(s, CELL_H, W("fate.prison.reason", v))
+			_sat = true
+			life._place_in_cell(lv)
+			life.open_cell(lv)
+		"exile":
+			_put_out(lv)
+			_say(lv, W("fate.exile.done"))
 		"gallows":
 			nameless(lv, s)
+
+
+func _put_out(lv: Node) -> void:
+	var a := lv.get(&"player_actor") as Node3D
+	var m := ValleyWarCampaign.of(lv).messenger
+	if a == null or m == null:
+		return
+	var road := m._road_in()
+	var off := Vector3(road.x, 0.0, road.z).normalized() * OUT_OF_TOWN_M
+	var at := road + off
+	while off.length() > 5.0 and not m._stands(at):       # a river or a slope there: less far
+		off *= 0.8
+		at = road + off
+	(lv.get(&"world") as Object).call(&"teleport_player", a, m._on_ground(WalkRound.outside3(at)) + Vector3(0.0, 0.1, 0.0))
 
 
 ## Hanged in the Chronicle, alive in the ditch: the slot takes up a new life there with no name, no friends and no office. (Defeat is never

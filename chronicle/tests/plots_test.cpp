@@ -439,6 +439,30 @@ int main() {
         });
         check(before_half && plot_check(w, pid, f, PA_STRIKE, 0, 0) == PR_OK, "acclaim.most_of_the_court_seats_him", std::to_string(in) + " of " + std::to_string(o0.officers));
     }
+    // ---------------------------------------------------------------- [11] bought out of prison by what was taken (the walked world's cell)
+    {
+        Chronicle ch(nullptr, 64);
+        if (!make_world(ch)) return 2;
+        ch.run_until(T0, nullptr);
+        World& wm = ch.world_mut(); const World& w = ch.world();
+        const EntityId f = realm_of_s1(w), lord = pick_lord(wm, f);
+        if (wm.faction(f).plot) { Command lv{wm.situation(wm.faction(f).plot).wanting[0], 0, OP_LEAVE_PLOT, 0, wm.faction(f).plot, {0, 0, 0, 0}, 0, 0, 0, 0}; apply_command(wm, lv, nullptr); }
+        const EntityId pid = join(ch, w.person(lord).residence, lord);
+        wm.person(pid).fame = 0; wm.person(w.faction(f).leader).traits[T_KIND] = 0;
+        Seq q;
+        check(plot_check(w, pid, f, PA_SERVED, 0, 0) == PR_NOT_HELD, "served.a_free_man_is_not_held");
+        plot(ch, q, pid, f, PA_START);
+        Command rc{f, 0, OP_REVEAL_PLOT, 0, w.faction(f).plot, {0, 0, 0, 0}, 0, 0, 0, 0};
+        apply_command(wm, rc, nullptr);
+        check((w.person(pid).flags & PF_CAPTIVE) != 0, "served.held");
+        plot(ch, q, pid, f, PA_SERVED);
+        check(last_reject(w) == 400 + PR_NOT_HELD && (w.person(pid).flags & PF_CAPTIVE), "served.not_before_a_day");
+        ch.run_until(w.tick + 2 * TICKS_PER_DAY, nullptr);
+        const size_t ev0 = w.events.size();
+        plot(ch, q, pid, f, PA_SERVED);
+        ch.run_until(w.tick + 60, nullptr);          // it arrives at the next step
+        check(!(w.person(pid).flags & PF_CAPTIVE) && last_event(w, EK_PARDON, ev0), "served.free_and_pardoned", std::to_string(last_reject(w)) + " captive " + std::to_string((w.person(pid).flags & PF_CAPTIVE) != 0));
+    }
     std::printf(g_fails ? "PLOTS: %d FAILED\n" : "PLOTS: ALL PASS\n", g_fails);
     return g_fails ? 1 : 0;
 }

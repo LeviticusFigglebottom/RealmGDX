@@ -16,8 +16,8 @@ func _run() -> void:
 	quit(1 if _fails > 0 else 0)
 
 
-## New Journey's wizard as a noble or official of the realm with the fewest towns (test_n_rv_plots_e2e's calls).
-func _begin_noble(seed_val: int) -> bool:
+## New Journey's wizard as a noble or official of the realm with the fewest towns, or the most (test_n_rv_plots_e2e's calls).
+func _begin_noble(seed_val: int, smallest := true) -> bool:
 	p = QP.new(self, "u_plot_crown")
 	var tmp := OS.get_user_data_dir().path_join("u_plot_crown")
 	DirAccess.make_dir_recursive_absolute(tmp)
@@ -35,10 +35,10 @@ func _begin_noble(seed_val: int) -> bool:
 		owner[int(s.id)] = int(s.get("owner", 0))
 		towns[int(s.get("owner", 0))] = int(towns.get(int(s.get("owner", 0)), 0)) + 1
 	var best := ""
-	var best_n := 999
+	var best_n := 999 if smallest else 0
 	for row: Dictionary in menu.spawn_picker.inspect_settlements(ch):
 		var n := int(towns.get(int(owner.get(int(row["id"]), 0)), 999))
-		if int(owner.get(int(row["id"]), 0)) == 0 or n >= best_n:
+		if int(owner.get(int(row["id"]), 0)) == 0 or (n >= best_n if smallest else n <= best_n):
 			continue
 		for bg: Dictionary in (menu.spawn_picker.generate_backgrounds(ch, int(row["id"]), 0).get("backgrounds", []) as Array):
 			var title := String(bg.get("title", ""))
@@ -88,6 +88,7 @@ func _crown(seed_val: int) -> void:
 	_ok("START", "a plot of his own", bool(st.in_plot) and int(st.leader) == desk.person_of(0))
 	_ok("START", "alone he may not take the seat himself", String((v.session.chronicle.call(&"plot_check", desk.person_of(0), 6, 0, 0) as Dictionary).reason) == "standing")
 	var tries := 0
+	var nights := 0
 	while tries < 30 and bool(_plot().get("in_plot", false)):
 		if bool((v.session.chronicle.call(&"plot_check", desk.person_of(0), 6, 0, 0) as Dictionary).ok) and float(_plot().strike) >= 0.6:
 			break
@@ -99,11 +100,19 @@ func _crown(seed_val: int) -> void:
 			if String(o.id).begins_with("win_persuade:") and bool(o.enabled) and float(o.get("tell", 1.0)) * (1.0 - float(o.get("accept", 0.0))) < 0.25 and _card_ids().has("plot_" + String(o.id)):
 				pick = "plot_" + String(o.id)
 				break
-		if pick == "":
-			break
+		if pick == "" or PlotDesk.abed(_tick()):          # nobody else today, or the court is asleep
+			nights += 1
+			if nights > 5:
+				break
+			await _close_cards()
+			await _flagon("sleep")
+			continue
+		var t0 := _tick()
 		await _click(pick)
 		await _frames(3)
 		tries += 1
+		if tries == 1:
+			_ok("COURT", "asking somebody takes an hour, and nobody is asked twice in a day", _tick() - t0 >= 50 and not desk.options(0).any(func(o: Dictionary) -> bool: return bool(o.enabled) and String(o.id).ends_with(pick.get_slice(":", 1))), "%d min" % (_tick() - t0))
 	st = _plot()
 	print("     after %d approaches: %d sworn, %d of %d at court, strike %.2f" % [tries, int(st.get("members", 0)), int(st.get("officers_in", 0)), int(st.get("officers", 0)), float(st.get("strike", 0.0))])
 	_ok("COURT", "most of the court has sworn, and the seat is his to take", bool(st.get("in_plot", false)) and bool((v.session.chronicle.call(&"plot_check", desk.person_of(0), 6, 0, 0) as Dictionary).ok), str(desk.last_result(0).get("text", "")))

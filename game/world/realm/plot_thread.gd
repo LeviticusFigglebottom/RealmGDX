@@ -61,7 +61,7 @@ static func of(session: Object) -> PlotThread:
 
 
 static func blank() -> Dictionary:
-	var d := {"stage": "", "member": false, "done": [], "asked_of": [], "news": {}}
+	var d := {"stage": "", "member": false, "done": [], "asked_of": [], "tried": {}, "news": {}}
 	for k: String in INTS:
 		d[k] = 0
 	return d
@@ -167,6 +167,19 @@ static func _worth(r: Dictionary) -> float:
 func knows(s: int, plot: int) -> bool:
 	var t := slot(s)
 	return plot != 0 and ((t.done as Array).has(plot) or (int(t.plot) == plot and (bool(t.member) or int(t.asked) > 0)))
+
+
+## One try a person a day: whoever was asked to join or to stand today is not pressed again before tomorrow.
+func tried_today(s: int, pid: int, now: int) -> bool:
+	return int((slot(s).tried as Dictionary).get(pid, -1)) == now / DAY
+
+
+func note_try(s: int, pid: int, now: int) -> void:
+	var d: Dictionary = slot(s).tried
+	for k: int in d.keys():
+		if int(d[k]) != now / DAY:
+			d.erase(k)
+	d[pid] = now / DAY
 
 
 func began(s: int, now: int) -> void:
@@ -300,7 +313,9 @@ func to_dict(s: int = -1) -> Dictionary:
 		return {}
 	var t: Dictionary = _slots[s]
 	var out := {"schema_version": SCHEMA_VERSION, "stage": String(t.stage), "member": bool(t.member),
-		"done": (t.done as Array).map(func(x: Variant) -> String: return str(int(x))), "asked_of": (t.asked_of as Array).map(func(x: Variant) -> String: return str(int(x))), "news": (t.news as Dictionary).duplicate(true)}
+		"done": (t.done as Array).map(func(x: Variant) -> String: return str(int(x))), "asked_of": (t.asked_of as Array).map(func(x: Variant) -> String: return str(int(x))), "tried": {}, "news": (t.news as Dictionary).duplicate(true)}
+	for pid: int in t.tried:
+		(out.tried as Dictionary)[str(pid)] = int(t.tried[pid])
 	for k: String in INTS:
 		out[k] = str(int(t[k]))
 	return out
@@ -325,6 +340,9 @@ func from_dict(s: Variant, d: Variant = null) -> Dictionary:
 	t["done"] = (dd.done as Array).slice(0, KEEP).map(func(x: Variant) -> int: return str(x).to_int())
 	var ao: Variant = dd.get("asked_of", [])
 	t["asked_of"] = (ao as Array).slice(0, KEEP).map(func(x: Variant) -> int: return str(x).to_int()) if ao is Array else []
+	if dd.get("tried") is Dictionary:
+		for k: Variant in (dd.tried as Dictionary):
+			(t.tried as Dictionary)[str(k).to_int()] = int(dd.tried[k])
 	var n: Dictionary = dd.news
 	for k: Variant in n:
 		(t.news as Dictionary)[String(k)] = int(n[k]) if n[k] is float else n[k]
