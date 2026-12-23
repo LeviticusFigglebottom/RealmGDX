@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-23 06:50 UTC (running: 064420_people test_valley_life, 064420_people test_grounded_props, 061124_dungeons test_hoard_wakes -- plant=asleep; 254 suites waiting)
+Heartbeat: 2026-12-23 06:51 UTC (running: 061124_dungeons test_audio_buses, 061124_dungeons test_world_audio_bridge, 061124_dungeons test_soundscape_integrated; 248 suites waiting)
 
 ## Now
 | request | branch | commit | state |
@@ -17,12 +17,12 @@ Heartbeat: 2026-12-23 06:50 UTC (running: 064420_people test_valley_life, 064420
 | 054644_dungeons | claude/prod-moments | 3565a8fc | 4/4 done, 4 red |
 | 053618_one-trial_s4b | claude/trial-s4b | 427dbe9d | 4/4 done, 0 red |
 | 060123_one-trial2 | claude/pc-one-trial | b6d58511 | 8/8 done, 3 red |
-| 061124_dungeons | claude/prod-hoard-call | 507462ce | 6/13 done, 1 red |
+| 061124_dungeons | claude/prod-hoard-call | 507462ce | 10/13 done, 2 red |
 | 062433_dungeons | claude/prod-moments | 6676012c | 4/4 done, 4 red |
 | 063208_dungeons | claude/prod-looker | c99b5ec2 | 0/6 done, 0 red |
 | 063217_dungeons | claude/prod-looker | c99b5ec2 | 0/1 done, 0 red |
 | 063423_dungeons | claude/prod-moments | 1a8cc440 | 0/11 done, 0 red |
-| 064420_people | claude/people-bearing | bfe4d3ff | 11/13 done, 1 red |
+| 064420_people | claude/people-bearing | bfe4d3ff | 13/13 done, 1 red |
 
 ## Log
 - 2026-12-23 05:18 UTC: GT6 session started; toolchain building.
