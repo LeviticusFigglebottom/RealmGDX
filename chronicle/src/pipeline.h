@@ -204,6 +204,11 @@ TaxStanding tax_standing(const World& w, EntityId faction, EntityId person);
 // applier and the bindings; the applier pushes {tick, slot, seq, 400 + PlotReject} to diagnostics.
 PlotReject plot_check(const World& w, EntityId actor, EntityId faction, u8 action, EntityId target, i64 amount);
 void apply_player_plot(World& w, const Command& c);
+// Succession by claim (players.cpp, OP_P_SEAT, §20.13): seat_check is the whole validation rule, shared by the
+// applier and the bindings; the applier pushes {tick, slot, seq, 500 + SeatReject} to diagnostics.
+SeatReject seat_check(const World& w, EntityId actor, EntityId faction, EntityId claimant);
+void apply_player_seat(World& w, const Command& c);
+const char* seat_reject_token(u8 reason);        // "dead" | "rules" | "player" | ...
 const char* plot_action_token(u8 action);         // "start" | "join" | "back" | ...
 const char* plot_reject_token(u8 reason);         // "standing" | "no_plot" | ...
 // What a player's plot can do now (the binding's options and the odds the applier draws against). All fx in 0..1

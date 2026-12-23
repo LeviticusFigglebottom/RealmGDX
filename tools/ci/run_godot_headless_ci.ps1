@@ -489,12 +489,30 @@ $godotSuites = @(
     @{ Name = "test_villains_journey"; Script = "res://tests/wild/test_villains_journey.gd" },
     # Cloud MQ: the great lines are sound (8-12 stages, 3+ endings, all reachable), with 9 planted faults (seconds).
     @{ Name = "test_story_lines"; Script = "res://tests/stories/test_story_lines.gd" },
+    # Cloud MQ: a theme's words for the lines (data/themes/<theme>/stories): real keys, valid placeholders, full coverage, no fantasy words, 6 planted faults (seconds).
+    @{ Name = "test_story_theme_words"; Script = "res://tests/stories/test_story_theme_words.gd" },
     # Cloud MQ: the story engine on a real Chronicle: casting, one lead at a time, clocks, the world's answers, save (about 15 s).
     @{ Name = "test_story_engine"; Script = "res://tests/stories/test_story_engine.gd" },
+    # Cloud MQ: night scenes at night (through a save), the first hour's quiet, asking the innkeeper for work (about 15 s).
+    @{ Name = "test_story_hours"; Script = "res://tests/stories/test_story_hours.gd" },
     # Cloud MQ: a great line from New Journey by player commands (the Flagon, the green, the hall, the bridge, the singer, save).
     @{ Name = "test_stories_journey"; Script = "res://tests/stories/test_stories_journey.gd" },
     # Cloud MQ: bots play every branch of the seven lines in three presets, with saves, cast deaths, a year later (about 4 min).
     @{ Name = "test_story_bots"; Script = "res://tests/stories/test_story_bots.gd" },
+    # Cloud MQ: "The Crown" keeps its word: the crowned ending seats the named claimant (Chronicle OP_P_SEAT), three presets.
+    @{ Name = "test_story_claim"; Script = "res://tests/stories/test_story_claim.gd" },
+    # Cloud MQ play: the war line as a player plays it from New Journey (buttons, keys, pins, goal line): enlist, a siege, a change of sides, F5/F9 (minutes).
+    @{ Name = "test_story_play_war"; Script = "res://tests/stories/test_story_play_war.gd" },
+    # Cloud MQ play: "What You Left Behind" as a first-timer plays it from New Journey beside the guided road, to an ending, F5/F9 (minutes).
+    @{ Name = "test_story_play_past"; Script = "res://tests/stories/test_story_play_past.gd" },
+    # Cloud MQ: every meeting place of every line can be walked to in the town as it stands (minutes).
+    @{ Name = "test_story_anchor_reach"; Script = "res://tests/stories/test_story_anchor_reach.gd" },
+    # Cloud MQ play: the other five lines from New Journey by keys and clicks, asked for at the Flagon, autosaves on, to an ending and its echo a week later (each 15 to 25 minutes, about 4 GB).
+    @{ Name = "test_story_play_crown"; Script = "res://tests/stories/test_story_play_crown.gd" },
+    @{ Name = "test_story_play_below"; Script = "res://tests/stories/test_story_play_below.gd" },
+    @{ Name = "test_story_play_faith"; Script = "res://tests/stories/test_story_play_faith.gd" },
+    @{ Name = "test_story_play_guilds"; Script = "res://tests/stories/test_story_play_guilds.gd" },
+    @{ Name = "test_story_play_wild"; Script = "res://tests/stories/test_story_play_wild.gd" },
     # Cloud U parts 2/3: life beside the road and animals crossing it, pure model (mean, hour, season, war, fair, bounds; seconds).
     @{ Name = "test_wayside_model"; Script = "res://tests/wayside/test_wayside_model.gd" },
     # Cloud U parts 2/3: from New Journey, walk every road, ask, rest, a hanging, war, animals crossing and fleeing, save (about 3 min).

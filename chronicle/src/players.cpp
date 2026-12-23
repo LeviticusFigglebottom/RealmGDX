@@ -1833,4 +1833,100 @@ void drop_war_directives(World& w, EntityId a, EntityId b) {
         ++i;
     }
 }
+
+// ---------------------------------------------------------------- succession by claim (OP_P_SEAT, §20.13)
+// A player's act seats a chosen living claimant on a realm's throne (a story's ending that names its claimant). The
+// claimant must be alive, sworn to the realm, not its ruler already, and not a player's person (a player takes a
+// seat only through the plot machinery, by standing). The seat changes hands like a coup, with the usual marks: an
+// EK_SUCCESSION (subkind SH_CLAIM; the player its fourth actor; caused by the act that opened the way, else the
+// realm's open plot or its last succession), legitimacy and cohesion down, unrest up in every town of the realm, the
+// old ruler (when alive) exiled and outlawed, the claimant's own plot closed, the old court resentful, the new ruler
+// grateful to the player. No draw: nothing here is left to chance. A world with no OP_P_SEAT is unchanged.
+namespace {
+constexpr i32 kSeatLegitimacyPct = 12;   // the seat taken by a claim costs the realm this much legitimacy
+constexpr i32 kSeatCohesionPct = 8;      // ... and cohesion
+constexpr i32 kSeatUnrestPct = 8;        // ... and adds this much unrest in each of its towns
+void seat_diag(World& w, const Command& c, SeatReject r) {
+    w.diagnostics.push_back(w.tick); w.diagnostics.push_back(w.slot_of(c.issuer));
+    w.diagnostics.push_back(c.seq); w.diagnostics.push_back(500 + (i64)r);
+}
+} // namespace
+
+SeatReject seat_check(const World& w, EntityId actor, EntityId fid, EntityId claimant) {
+    // The claimant's own reasons first (dead, a player's person), then the realm's.
+    if (!alive_person(w, actor)) return SEATR_NO_ACTOR;
+    if (!claimant || id_type(claimant) != T_PERSON || !w.person_exists(claimant) || !alive_person(w, claimant)) return SEATR_DEAD;
+    if (w.is_player(claimant)) return SEATR_PLAYER;
+    if (!plot_realm_ok(w, fid)) return SEATR_BAD_REALM;
+    if (w.faction(fid).leader == claimant || w.person(claimant).role == ROLE_RULER) return SEATR_RULES;
+    if (w.person(claimant).liege != fid) return SEATR_NOT_SWORN;
+    return SEATR_OK;
+}
+
+const char* seat_reject_token(u8 r) {
+    static const char* n[] = {"ok", "no_actor", "bad_realm", "dead", "rules", "player", "not_sworn"};
+    return r < SEATR_COUNT ? n[r] : "unknown";
+}
+
+void apply_player_seat(World& w, const Command& c) {
+    if (c.op != OP_P_SEAT) return;
+    const EntityId fid = c.target, pick = (EntityId)c.a[0], me = c.issuer;
+    const SeatReject why = seat_check(w, me, fid, pick);
+    if (why != SEATR_OK) { seat_diag(w, c, why); return; }
+    const EntityId old = w.faction(fid).leader;
+    const bool old_alive = alive_person(w, old);
+    EventId cause = (EventId)c.a[1];
+    if (cause && (id_index(cause) >= w.events.size() || w.events[id_index(cause)].id != cause)) cause = 0;
+    const Situation* plot = open_plot_row(w, w.faction(fid).plot, fid);
+    const EventId cause2 = plot ? plot->event : w.faction(fid).last_succession;
+    if (plot && (plot->wanting[0] == pick || plot->wanting[1] == pick)) plot_end(w, plot->id);   // the claim is won
+    std::vector<EntityId> court;
+    w.each_faction_living(fid, [&](const Person& p) { if (p.id != pick && p.id != me && plot_officer(w, p, fid)) court.push_back(p.id); });
+    {
+        Faction& f = w.faction(fid);
+        if (f.heir == pick) f.heir = 0;
+        f.leader = pick;
+        Person& r = w.person(pick);
+        r.role = ROLE_RULER; r.plot = 0;
+        f.legitimacy = fx_max(0, fx_sub(f.legitimacy, F(kSeatLegitimacyPct, 100)));
+        f.cohesion = fx_max(0, fx_sub(f.cohesion, F(kSeatCohesionPct, 100)));
+        ++w.faction_gen;
+    }
+    const EventId ev = w.emit(EK_SUCCESSION, w.faction(fid).capital, {{fid, AR_TARGET}, {pick, AR_BENEFICIARY}, {old, AR_VICTIM}, {me, AR_AGENT}},
+                              cause ? cause : cause2, cause ? cause2 : 0, FX_ONE, F(8, 10), 2, 0, EF_PLAYER, EO_PLAYER);
+    w.events.back().subkind = SH_CLAIM;
+    w.faction(fid).last_succession = ev;
+    if (old_alive && old != pick) {
+        Person& r = w.person(old);
+        r.role = ROLE_NOBLE; r.plot = 0;
+        w.set_person_liege(r, 0); r.flags |= PF_OUTLAW;
+        if (r.office) { const EntityId off = r.office; r.office = 0; w.appoint_governor(off, ev); }
+        EventId ex = w.emit(EK_EXILE, w.faction(fid).capital, {{old, AR_VICTIM}, {pick, AR_AGENT}}, ev, 0, FX_ONE, F(5, 10), 0, 0, EF_PLAYER, EO_PLAYER);
+        w.witness(ex);
+    }
+    {   // the heir: the new ruler's eldest child sworn to the realm, else whoever was heir (if not the new ruler)
+        EntityId kid = 0; Tick bt = 0;
+        w.each_faction_living(fid, [&](const Person& p) { if ((p.flags & PF_ALIVE) && p.parent == pick && p.liege == fid && (!kid || p.birth_tick < bt)) { kid = p.id; bt = p.birth_tick; } });
+        const EntityId h0 = w.faction(fid).heir;
+        if (kid && kid != h0) {
+            if (h0 && w.person_exists(h0) && w.person(h0).role == ROLE_HEIR) w.person(h0).role = ROLE_NOBLE;
+            w.faction(fid).heir = kid;
+            if (w.person(kid).role != ROLE_CHILD) w.person(kid).role = ROLE_HEIR;
+        }
+    }
+    for (EntityId st : w.faction(fid).settlements) {
+        Settlement& s = w.settlement(st);
+        s.unrest = fx_min(FX_ONE, fx_add(s.unrest, F(kSeatUnrestPct, 100)));
+    }
+    for (EntityId m : court) {
+        Person& p = w.person(m);
+        const i32 was = old ? w.opinion(p, old) : 0;
+        if (was > 0) w.set_opinion(p, pick, (i16)std::clamp<i32>(w.opinion(p, pick) - 150, -1000, 1000));
+    }
+    if (alive_person(w, me)) {
+        Person& r = w.person(pick);
+        w.set_opinion(r, me, (i16)std::clamp<i32>(w.opinion(r, me) + 300, -1000, 1000));
+    }
+    w.witness(ev);
+}
 } // namespace chr
