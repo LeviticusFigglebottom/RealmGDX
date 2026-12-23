@@ -15,3 +15,6 @@ Still to come: test_far_water, test_region_far, test_region_sites, test_region_s
 FAIL seed 4: every leg of a walk follows a street or a link (0 astray); without links 0 are found astray
 FAILED (1)
 ```
+
+## Notes
+- test_settlement_actors: only the planted row of seed 4, as on batch 2 and batch 4 (the game's own row holds); test_valley_ground, red on batch 4, is green here.
