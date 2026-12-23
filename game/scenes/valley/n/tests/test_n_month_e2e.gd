@@ -129,6 +129,7 @@ func _wishes() -> void:
 
 var wages := 0
 var shed_goods := 0
+var brought: Dictionary = {}       # hand -> measures by the wage days
 var hired: Array[String] = []
 
 
@@ -138,6 +139,9 @@ func _hands() -> void:
 		return
 	var sl := v.local_slot
 	var hd := land.hands
+	for b: Dictionary in hd.rec_of(sl)["list"]:
+		if int(b["since"]) >= 7:
+			brought[String(b["key"])] = int(brought.get(String(b["key"]), 0)) + int(b["brought"])
 	var r := hd.choose(sl, "shed")
 	if bool(r.get("ok", false)):
 		shed_goods += int(r["qty"])
@@ -252,6 +256,8 @@ func _run() -> void:
 		var what: String = ["quarry", "hunt", "farm"][d % 3]
 		var wants := String((land.slot_state(v.local_slot).get("order", {}) as Dictionary).get("good", ""))
 		what = {"stone": "quarry", "grain": "farm", "luxury": "farm"}.get(wants, what)
+		if what == "farm" and land.hands._count(v.local_slot, "land") > 0:
+			what = "quarry" if d % 2 == 0 else "hunt"      # the strip and the pen are the hand's now: the day is his own
 		await call(&"day_" + what, d)
 		_keep_grain = false
 		var h1 := hour()
@@ -285,9 +291,9 @@ func _run() -> void:
 	_ok("MO04", "the work neither dries up nor runs away", last <= first * 1.25 and last >= first * MONTH_KEEP, "first ten days %d, last ten %d" % [first, last])
 	_ok("MO05", "his own shop pays", shop_cp > 0, "%d copper" % shop_cp)
 	_ok("MO06", "neighbours ask, and most promises are kept", orders_kept >= 3, "%d kept" % orders_kept)
-	print("  hands: %s; wages %d, %d measures from the shed; told: %s" % [str(hired), wages, shed_goods, " | ".join(land.hands.log_lines)])
+	print("  hands: %s; wages %d, %d measures from the shed; told: %s" % [str(hired), str(brought), wages, shed_goods, " | ".join(land.hands.log_lines)])
 	if OS.get_environment("N_HANDS") != "0":
-		_ok("MO07", "a hand for the land and one for the stall, paid on the day, still with him at the end", hired.size() >= 2 and wages > 0 and shed_goods > 0 and (land.hands.rec_of(v.local_slot)["list"] as Array).size() >= 2, "%s, wages %d, %d measures" % [str(hired), wages, shed_goods])
+		_ok("MO07", "a hand for the land and one for the stall, paid on the day, still with him at the end; each brings in something every week", hired.size() >= 2 and wages > 0 and brought.size() >= 2 and brought.values().all(func(x: int) -> bool: return x >= 3) and (land.hands.rec_of(v.local_slot)["list"] as Array).size() >= 2, "%s, wages %d" % [str(brought), wages])
 	_ok("WK06", "0 script errors", trap.count == 0, "\n".join(trap.lines))
 	print("test_n_month_e2e: %d passed, %d failed" % [_passed, _failed])
 	await LJ.finish(self, j)

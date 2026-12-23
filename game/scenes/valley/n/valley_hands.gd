@@ -21,7 +21,7 @@ const PLACE := "hiring"
 const HAND := "hand:"
 const HOST := 99                 # record `threat`: a host stands about the town (else the days the outlaws still lurk)
 const E := preload("res://people/people_enums.gd")
-const COUNTERS: Array[String] = ["days", "since", "account", "mood", "hurt", "stopped", "kept", "scold", "praise", "bonus", "low", "quiet", "taken", "told", "found", "spoke", "tended", "answered", "staff", "carry"]
+const COUNTERS: Array[String] = ["days", "since", "account", "mood", "hurt", "stopped", "kept", "scold", "praise", "bonus", "low", "quiet", "taken", "told", "found", "spoke", "tended", "answered", "staff", "carry", "brought"]
 
 static var _doc: Dictionary = {}
 
@@ -667,6 +667,7 @@ func _do_task(slot: int, rec: Dictionary, h: Dictionary, t: String) -> bool:
 			return true
 		"collect":
 			var got := land.gather_pen(lr)
+			h["brought"] = int(h["brought"]) + int(got[0])
 			_shed_add(rec, String(ValleyLand.cfg("pen").get("good", "meat_fish")), int(got[0]))
 			return int(got[0]) > 0
 		"harvest":
@@ -675,6 +676,7 @@ func _do_task(slot: int, rec: Dictionary, h: Dictionary, t: String) -> bool:
 			if not bool(r.get("ok", false)):
 				return false
 			var m := ValleyLand.measures_of(r)
+			h["brought"] = int(h["brought"]) + int(m[1])
 			_shed_add(rec, String(m[0]), int(m[1]))
 			return true
 		"till":
@@ -736,6 +738,7 @@ func _work_stall(slot: int, h: Dictionary) -> Array[String]:
 	if n > 0:
 		sim.stock_business(slot, ValleyHomestead.SHOP_ID, n * per)
 		sim.set_business_open(slot, ValleyHomestead.SHOP_ID, true)
+		h["brought"] = int(h["brought"]) + n
 		did.append("stock")
 	return did
 
@@ -885,7 +888,8 @@ func _hand_card(slot: int, key: String) -> Dictionary:
 		elif int(h["found"]) == 0:
 			add.call("count", "count_till")
 	add.call("send_off", "send_off", "send_off_hint", land._purse(slot) >= owed(h))
-	return {"body": " ".join(lines), "facts": [{"k": full_name(key), "v": String(person_row(key)["kin_word"])}, {"k": word("fact_work"), "v": _state_words(h)}], "choices": c}
+	return {"body": " ".join(lines), "facts": [{"k": full_name(key), "v": String(person_row(key)["kin_word"])}, {"k": word("fact_work"), "v": _state_words(h)},
+		{"k": word("fact_brought"), "v": word("brought_" + String(h["job"]), {"n": int(h["brought"])})}], "choices": c}
 
 
 func _bonus_cp(h: Dictionary) -> int:
@@ -921,6 +925,7 @@ func choose(slot: int, choice_id: String) -> Dictionary:
 				_regard(slot, key, "paid")
 			h["since"] = 0
 			h["account"] = 0
+			h["brought"] = 0
 			return {"ok": true, "paid": cp, "line": word("paid", a)}
 		"bonus":
 			var bc := _bonus_cp(h)

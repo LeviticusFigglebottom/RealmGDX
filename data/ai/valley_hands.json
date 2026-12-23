@@ -383,6 +383,9 @@
     "count_till": "Go over the till with {first}",
     "fact_work": "At work",
     "news_outlaws": "Men from the crag were seen looking over the fields. {name} asks whether to go out tomorrow.",
-    "news_safe": "The danger is past. {name} goes back to work."
+    "news_safe": "The danger is past. {name} goes back to work.",
+    "fact_brought": "Since the last wage",
+    "brought_land": "{n|measure} brought in",
+    "brought_stall": "{n|measure} on the counter"
   }
 }
