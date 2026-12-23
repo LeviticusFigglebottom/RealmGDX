@@ -3,7 +3,7 @@ extends "res://tools/visual_audit/first_look.gd"
 ## arrival, on foot and in the saddle, with the move key, the lens behind him at a level and a steep pitch.
 ##   REALM_REGION=0 godot --path game --script res://world/nature/tools/crown_look.gd -- out=<dir> only=arrival,choice,yard [trees=4] [near=x,z] [foot=0] [fight=0] [ride=0]
 ##       [woods=1: only the woods from three fixed places, for old against new]
-##       [whose=1: what draws in the lower left at the falls] [boles=1 limb=old: trunks and boughs near and at 20 m, at noon and at dusk]
+##       [whose=1: what draws in the lower left at the falls] [boles=1 kinds=oak_a,beech limb=old: trunks and boughs near and at 20 m, at noon and at dusk]
 ##       [low=1] [cost=High,Low] [old=<name>,.. shaders=<dir>]   (each old shader pair: <dir>/<name>_tree.gdshader, <name>_plant.gdshader)
 ## A picture as he passes each bole. Prints "CROWN" lines: how near he and the lens came, and whether he stuck.
 
@@ -413,7 +413,7 @@ func _boles(v: LivingValley) -> void:
 	cam.far = GraphicsQuality.VIEW_FAR_M
 	cam.fov = 55.0
 	var home := Vector3(-22, 0, -15)
-	for kind: String in ["oak_a", "beech", "scots_pine", "birch_a"]:
+	for kind: String in String(_a.get("kinds", "oak_a,beech,scots_pine,birch_a")).split(","):
 		var at := Vector3.INF
 		for key: String in buckets:
 			if key.get_slice("|", 2) == kind:

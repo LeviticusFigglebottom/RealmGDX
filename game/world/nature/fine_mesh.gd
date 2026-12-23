@@ -36,7 +36,7 @@ var org := Vector3.ZERO               # added to every vertex: where the piece b
 var turn_y := 0.0                     # ... and how it is turned
 var _k := 0
 var _stream := 0
-var bark_skin := ""                   # what a trunk's bark is marked with near by: "furrow", "plate", "scar" or nothing
+var bark_skin := ""                   # what a trunk's bark is marked with near by: "furrow", "plate", "scar", "dash" or nothing
 var _bole := false                    # the limb being built is a trunk: _skin() lays its moss, not limb()
 var _rings: Array = []                # the last limb's rings and its sides' colours and normals, for _skin()
 var _side_c := PackedColorArray()
@@ -436,13 +436,43 @@ func _patch(s: int, below: Vector2, above: Vector2, a0: float, a1: float, c0: Co
 		at = next
 
 
+## A mark that lies round the trunk like an eye: from `u` on side `s` over `span` sides, thickest in its middle (`half`, in rings) and
+## out to nothing at both ends. It is cut at each edge, so it lies on the wood.
+func _dash(s: int, u: float, span: float, at: float, half: float, cc: Color) -> void:
+	if at - half < 0.02 or at + half > float(_rings.size() - 1) - 0.02 or floorf(at - half) != floorf(at + half):
+		return                                         # over a bend it would sink into the wood
+	var sides: int = (_rings[0] as PackedVector3Array).size()
+	var x := u
+	var end := u + span
+	var mid := u + span * 0.5
+	while x < end - 0.001:
+		var next := minf(floorf(x + 0.001) + 1.0, end)
+		if x < mid - 0.001 and next > mid:
+			next = mid
+		var on := floorf(x + 0.001)
+		var side := posmod(s + int(on), sides)
+		var h0 := half * (1.0 - absf(x - mid) / (span * 0.5))
+		var h1 := half * (1.0 - absf(next - mid) / (span * 0.5))
+		var nm := _side_n[int(at) * sides + side]
+		var p0 := _on_bark(side, x - on, at - h0, 0.004)
+		var p1 := _on_bark(side, next - on, at - h1, 0.004)
+		var p2 := _on_bark(side, x - on, at + h0, 0.004)
+		var p3 := _on_bark(side, next - on, at + h1, 0.004)
+		var m := Vector2((p0.x + p3.x) * 0.5, (p0.z + p3.z) * 0.5)
+		if h0 > 0.0001:
+			tri(p0, p2, p1, nm, cc, cc, cc, Vector3.ZERO, WOOD, m)
+		if h1 > 0.0001:
+			tri(p1, p2, p3, nm, cc, cc, cc, Vector3.ZERO, WOOD, m)
+		x = next
+
+
 ## The bark's own quiet marks, and the moss that climbs it: tongues of two tones, each to a height of its own, higher on the side
 ## the sun does not reach. `ring_m` metres from ring to ring.
 func _skin(ring_m: float, moss: float) -> void:
 	var sides: int = (_rings[0] as PackedVector3Array).size()
 	var high := minf(float(_rings.size() - 1) * 0.72, 4.2 / ring_m)       # where one stands before it
 	stream(150)
-	var count: int = {"furrow": 46, "plate": 38, "scar": 18}.get(bark_skin, 0)
+	var count: int = {"furrow": 46, "plate": 38, "scar": 9, "dash": int(num("marks", 24.0) * 2.2)}.get(bark_skin, 0)
 	for i in count:
 		var s := int(r() * 0.999 * float(sides))
 		var at := rr(0.12, high)
@@ -451,7 +481,14 @@ func _skin(ring_m: float, moss: float) -> void:
 		var tone := r()
 		var wide := r()
 		var long := r()
-		if bark_skin == "furrow":
+		if bark_skin == "dash":
+			# Birch: lying dashes, thin to their ends, thick near the foot and fine above, some round half the trunk.
+			at = rr(0.05, float(_rings.size() - 1) * 0.80) if tone > 0.35 else rr(0.05, 2.2 / ring_m)
+			var low := 1.0 - clampf(at / (float(_rings.size() - 1) * 0.6), 0.0, 1.0)
+			var round_m := float(sides) * (lerpf(0.15, 0.32, wide) if long < 0.75 else lerpf(0.42, 0.62, wide))
+			var ink := col("mark", r(), 1.2)
+			_dash(s, u, round_m, at, lerpf(0.005, 0.015, low) * lerpf(0.6, 1.4, r()) / ring_m, Color(ink.r, ink.g, ink.b, 0.85))
+		elif bark_skin == "furrow":
 			var w := lerpf(0.10, 0.20, wide)
 			var u0 := lerpf(0.06, 0.94 - w, u)
 			var k := 0.46 if tone < 0.6 else 1.55
@@ -464,12 +501,11 @@ func _skin(ring_m: float, moss: float) -> void:
 			var c2 := Color(base.r * k2, base.g * k2, base.b * k2, 0.82)
 			_patch(s, Vector2(u1, u1 + w2), Vector2(u1 + 0.05, u1 + w2 - 0.04), at, at + lerpf(0.14, 0.34, long) / ring_m, c2, c2, 0.010)
 		else:
-			var w3 := lerpf(0.30, 0.66, wide)
-			var u2 := lerpf(0.05, 0.95 - w3, u)
-			var c3 := Color(base.r * 0.58, base.g * 0.58, base.b * 0.58, 0.8)
-			var half := lerpf(0.018, 0.045, long) / ring_m
-			_patch(s, Vector2(u2 + w3 * 0.3, u2 + w3 * 0.7), Vector2(u2, u2 + w3), at, at + half, c3, c3, 0.010)
-			_patch(s, Vector2(u2, u2 + w3), Vector2(u2 + w3 * 0.35, u2 + w3 * 0.65), at + half, at + half * 2.0, c3, c3, 0.010)
+			# A branch once grew here: a wide flat eye, and a thinner brow over it, no two alike.
+			var span := lerpf(0.55, 1.25, wide)
+			var eye := lerpf(0.022, 0.050, long)
+			_dash(s, u - span * 0.5, span, at, eye / ring_m, Color(base.r * 0.74, base.g * 0.74, base.b * 0.74, 0.84))
+			_dash(s, u - span * lerpf(0.60, 0.72, tone), span * 1.32, at + (eye * 2.0 + 0.035) / ring_m, eye * 0.32 / ring_m, Color(base.r * 0.82, base.g * 0.82, base.b * 0.82, 0.84))
 	if moss <= 0.0:
 		return
 	stream(170)

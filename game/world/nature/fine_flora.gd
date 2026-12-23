@@ -326,24 +326,9 @@ func _birch() -> void:
 	var h := num("height", 90.0) / 16.0 * 1.12
 	var girth := 0.115 + h * 0.008
 	stream(50)
+	bark_skin = "dash" if has("mark") else ""
 	var pts := trunk(h, girth, 0.028, Vector3(r() - 0.5, 0, r() - 0.5) * 1.5, 0.30, "bark", 7, 9, 0.0)
 	roots(4, girth * 2.0, girth, girth * 1.6, "mark" if has("mark") else "bark", 0.0)
-	if lod == NEAR and has("mark"):
-		stream(150)
-		for i in int(num("marks", 24.0)):
-			var t := rr(0.03, 0.78)
-			var q := along(pts, t)
-			var rad := lerpf(girth, 0.028, pow(t, 0.85)) * 1.03
-			var a := r() * TAU
-			var u := Vector3(cos(a), 0, sin(a))
-			var s := Vector3(-u.z, 0, u.x) * rad * rr(0.55, 1.0)
-			var back := u * s.length() * 0.35
-			var hh := rr(0.02, 0.055)
-			var cc := col("mark", r(), 1.2)
-			cc.a = 0.85
-			var o := q + u * (rad + 0.004)
-			tri(o - s - back, o + Vector3(0, hh, 0), o + s - back, u, cc, cc, cc, Vector3.ZERO, WOOD, Vector2(q.x, q.z))
-			tri(o - s - back, o + s - back, o - Vector3(0, hh, 0), u, cc, cc, cc, Vector3.ZERO, WOOD, Vector2(q.x, q.z))
 	stream(200)
 	const NB := 9
 	for i in NB:
