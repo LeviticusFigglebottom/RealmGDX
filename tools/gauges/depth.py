@@ -37,6 +37,7 @@ ROOT = depth_roles.ROOT
 SCRIPT = "res://tests/gauges/depth_choices.gd"
 RESULTS = os.path.join(ROOT, "tools", "gauges", "results", "depth.md")
 MARK = "## The tables (written by `depth.py --write`)"
+WAR_SEED = 9            # A Land at War that has foreign hosts in the field on its first day; at seed 11 the walked valley saw none in 60 days
 LORD = r"war_council|faction_hall|lord:|court|assize|counting|open_council|warband|drill|arrival:"
 
 # Rows that are no part of the world: counters of the save itself, clocks and places of the player's body, words that wait
@@ -482,16 +483,16 @@ def main():
             json.dump(about, open(kept, "w", encoding="utf-8"))
             todo = {f"traveller.{i + 1}": dict(only=a.only, part=f"{i + 1}/{a.parts}") for i in range(a.parts)}
             if not a.only:
-                todo["variants"] = dict(start="war", host=1, variants=1)
+                todo["variants"] = dict(start="war", seed=WAR_SEED, host=1, variants=1)
                 todo["lord"] = dict(start="rule", only=LORD)
-                todo["siege"] = dict(start="war", siege=1)
+                todo["siege"] = dict(start="war", seed=WAR_SEED, siege=1)
             with concurrent.futures.ThreadPoolExecutor(a.jobs) as pool:
-                for got in pool.map(lambda tag: play(folder, tag, seed=a.seed, **todo[tag]), todo):
+                for got in pool.map(lambda tag: play(folder, tag, **{"seed": a.seed, **todo[tag]}), todo):
                     runs.update(got)
         text, _ = tables(runs)
         bad = faults(runs, () if about["only"] else WALKS)
         rows, idle, gone = depth_roles.check()
-        page = [MARK, f"\nMeasured on {about['commit']}, {about['date']}, seed {about['seed']}, The Old Empire" + (f", only `{about['only']}`" if about["only"] else "") + ".\n",
+        page = [MARK, f"\nMeasured on {about['commit']}, {about['date']}, seed {about['seed']}, The Old Empire" + (f", only `{about['only']}`" if about["only"] else f"; siege and disruptions: A Land at War, seed {WAR_SEED}") + ".\n",
                 text, "\n### How sure\n\n" + noise_words(runs), "\nFaults: " + ("; ".join(bad) if bad else "none") + ".",
                 "\n### What each role can do in each event (`--roles`)\n", depth_roles.table(rows, idle),
                 "\n" + ("\n".join("FAULT " + g for g in gone) or f"All {len(rows)} verbs have their place in the code and a caller outside tests.")]

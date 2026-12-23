@@ -537,7 +537,7 @@ func disrupt(what: String) -> bool:
 
 ## Lives on, day by day, until another realm's host is in the field (a siege needs one). Returns the days, -1 for none.
 func wait_for_host() -> int:
-	for d in 400:
+	for d in 90:
 		var home := 0
 		for st: Dictionary in v.session.chronicle.call(&"get_settlements"):
 			if int(st.id) == v.session.active_settlement_id:
@@ -545,6 +545,8 @@ func wait_for_host() -> int:
 		for party: Dictionary in v.session.chronicle.call(&"get_parties"):
 			if String(party.get("kind", "")) == "army" and int(party.get("owner", 0)) != home:
 				return d
+		if d % 10 == 0:
+			print("DEPTH waiting for a host, day %d, %d s, %d parties" % [d, (Time.get_ticks_msec() - t_start) / 1000, (v.session.chronicle.call(&"get_parties") as Array).size()])
 		ValleyLawLife.pass_minutes(v, 1440)
 		await p.frames(1)
 	return -1
@@ -615,7 +617,8 @@ func _run() -> void:
 	await p.survey()
 	await p.frames(30)
 	if String(opt.host) == "1" or String(opt.siege) == "1":
-		write({"kind": "note", "text": "days lived until a host was in the field: %d" % await wait_for_host()})
+		var lived := await wait_for_host()
+		write({"kind": "note", "text": "days lived until a host was in the field: %d" % lived if lived >= 0 else "no host was in the field in 90 days"})
 	if String(opt.siege) == "1":
 		if not await disrupt("siege"):
 			write({"kind": "note", "text": "no host in the field could lay the siege"})
