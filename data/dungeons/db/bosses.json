@@ -97,7 +97,7 @@
    ]
   },
   {
-   "id": "house_founder", "band_k": 0.76, "body": "boss_house_founder",
+   "id": "house_founder", "band_k": 0.72, "body": "boss_house_founder",
    "kinds": [
     "crypt"
    ],
@@ -108,7 +108,7 @@
    ],
    "named": true,
    "sim_archetype": "barrow_wight",
-   "opens": {"missed_add_s": 0.4}, "hp_k": 3.2,
+   "opens": {"missed_add_s": 0.4, "heavy_add_s": 0.3}, "hp_k": 3.2,
    "poise": 65,
    "phases": [
     {
@@ -370,8 +370,8 @@
    "endings": [{"id": "smoke_it_out", "kind": "starve", "needs_known": false, "forfeit_reward": false, "result": "sealed"}]
   },
   {
-   "id": "gaoler", "body": "boss_gaoler", "sim_archetype": "troll_matriarch", "kinds": ["oubliette"], "factions": [], "bodies": ["bandit", "revenant_soldier", "tyrant_guard", "deserters", "rot_hulk"], "any_body": true,
-   "named": true, "opens": {"missed_add_s": 0.4}, "hp_k": 3.0, "poise": 70,
+   "id": "gaoler", "band_k": 0.92, "body": "boss_gaoler", "sim_archetype": "troll_matriarch", "kinds": ["oubliette"], "factions": [], "bodies": ["bandit", "revenant_soldier", "tyrant_guard", "deserters", "rot_hulk"], "any_body": true,
+   "named": true, "opens": {"missed_add_s": 0.55}, "hp_k": 3.0, "poise": 70,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "heavy", "room": []},
     {"at": 0.6, "windup_k": 0.92, "damage_k": 1.1, "sig": "sweep", "sig2": "heavy", "room": ["adds"]},
