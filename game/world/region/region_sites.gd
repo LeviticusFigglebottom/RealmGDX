@@ -1747,7 +1747,7 @@ static func _rasterise(a: Array, xf: Transform3D, cells: Dictionary, top: Packed
 
 
 ## _rasterise from a surface's raw buffers (RenderingServer.mesh_get_surface): positions, the normal of each quad's
-## first vertex (octahedral, 16 bits a component) and its colour (RGBA8), at the offsets the renderer reports.
+## first vertex (octahedral, 16 bits a component) and its corners' colours (RGBA8), at the offsets the renderer reports.
 static func _rasterise_raw(raw: Dictionary, xf: Transform3D, cells: Dictionary, top: PackedFloat32Array, tc: PackedColorArray, sc: PackedColorArray) -> void:
 	var n := int(raw["vertex_count"])
 	var fmt := int(raw["format"])
@@ -1778,10 +1778,9 @@ static func _rasterise_raw(raw: Dictionary, xf: Transform3D, cells: Dictionary, 
 		if nv.z < 0.0:
 			nv = Vector3((1.0 - absf(oy)) * signf(ox), (1.0 - absf(ox)) * signf(oy), nv.z)
 		nr[q] = nv.normalized()
-		var co := off_c + q * ast
-		var c := Color(float(ad[co]) / 255.0, float(ad[co + 1]) / 255.0, float(ad[co + 2]) / 255.0, 1.0)
-		for k2 in 4:
-			cl[q + k2] = c
+		for k2 in 4:                       # each corner's own: a quad is shaded from corner to corner
+			var co := off_c + (q + k2) * ast
+			cl[q + k2] = Color(float(ad[co]) / 255.0, float(ad[co + 1]) / 255.0, float(ad[co + 2]) / 255.0, 1.0)
 	var a: Array = []
 	a.resize(Mesh.ARRAY_MAX)
 	a[Mesh.ARRAY_VERTEX] = v

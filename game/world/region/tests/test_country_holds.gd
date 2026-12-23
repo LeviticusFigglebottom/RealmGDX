@@ -76,7 +76,7 @@ func _ride(rg: RegionPager, at: Array, a: Vector3, b: Vector3) -> Dictionary:
 		out["held_most"] = maxi(int(out["held_most"]), rg.sites_kit.held())
 		for run2 in rg.site_runs:
 			var node := run2.block.root.get_node_or_null(NodePath("Site_%s" % String(run2.st["id"]))) as Node3D if run2.block.root != null else null
-			var whole := node != null and node.visible and run2.block.root.visible      # (a block let go is hidden at its root, in the step that unfolds)
+			var whole := node != null and node.visible
 			if whole == not _folded(rg, run2):
 				out["bad"] = int(out["bad"]) + 1
 				if String(out["first_bad"]) == "":

@@ -196,7 +196,7 @@ var _key_t0 := {}
 var growers := clampi(OS.get_processor_count() / 6, 1, 4)
 ## ... and this many while an arrival is held, for its houses and then the silhouettes round about (houses_stand): the card is up, nobody sees the frames, and every other thread
 ## stood idle while a hamlet's houses grew one by one (its ground was in after 1.7 s, the arrival let go after 13). One thread is left for the blocks.
-var held_growers := clampi(OS.get_processor_count() - 1, growers, 8)
+var held_growers := maxi(growers, clampi(OS.get_processor_count() - 1, 1, 3))
 const PACK_EVERY_MS := 5000           # idle prefabs' surfaces are packed away this often (RegionSites.pack_idle) ...
 const PACK_IDLE_MS := 20000           # ... once no site has asked for them this long
 var _pack_task := -1
@@ -2850,6 +2850,11 @@ func _step_hide(b: Block) -> void:
 	for run in b.runs:
 		if run.state == LIVE:
 			run.state = IDLE
+			# Out of sight in the step that shows its silhouette: its nodes leave the tree over the next frames, and until then
+			# it stood there twice (test_country_holds C5).
+			var node := b.root.get_node_or_null(NodePath("Site_%s" % String(run.st["id"]))) as Node3D if b.root != null else null
+			if node != null:
+				node.visible = false
 	if not b.runs.is_empty():
 		_apply_site_mask(b.page.id)
 
