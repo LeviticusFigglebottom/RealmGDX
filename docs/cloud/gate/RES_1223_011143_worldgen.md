@@ -1,11 +1,14 @@
-# Result 1223_011143_worldgen: the ways rule on one commit (01:47 UTC, by GT3; 19 runs done)
+# Result 1223_011143_worldgen: the ways rule on one commit (01:56 UTC, by GT3; 21 runs done)
 - branch: claude/prod-worldgen2 @ f0249184; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, 3 other jobs beside; SCRIPT ERROR 0
 - These names do not exist on this branch: test_region_build, test_region_doors, test_region_people. test_world_hashes neither: the tool tools/perf/world_hashes.gd with only=country runs in its place.
+
+**Final: sets 0, 1, 3, 4, 5 and 6 without a place, set 2 with one: a slope of 0.33 at a gate of the hearthfolk village hamlet_3, (522.0, -197.2). All suites and data_tools green.**
 
 ## test_ways_ridden
 | set | verdict | seconds | lines with 9 leading blanks |
 |---|---|---|---|
 | 0 | PASS | 660 | 0 |
+| 1 | PASS | 644 | 0 |
 | 2 | **red** rc=1 | 530 | 1 |
 | 3 | PASS | 443 | 0 |
 | 4 | PASS | 432 | 0 |
@@ -20,6 +23,17 @@ ok   bridge: 0 places a cart would stop at
 ok   town: 0 places a cart would stop at
 ok   road: 0 places a cart would stop at
        set 0: 0 places in all
+SUMMARY PASS
+```
+
+set=1:
+```
+ok   a gate stood clear for the planted beams (9 gates gone through)
+ok   gate: 0 places a cart would stop at
+ok   bridge: 0 places a cart would stop at
+ok   town: 0 places a cart would stop at
+ok   road: 0 places a cart would stop at
+       set 1: 0 places in all
 SUMMARY PASS
 ```
 
@@ -95,6 +109,7 @@ SUMMARY PASS
 | test_settlement_services | PASS | 97 |
 | world_hashes+country | PASS | 280 |
 | test_biome_flora | PASS | 357 |
+| data_tools | PASS | 635 |
 
 world_hashes only=country:
 ```
