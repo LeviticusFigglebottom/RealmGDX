@@ -158,7 +158,8 @@ func _standing(lv: LivingValley, bank: Bank) -> void:
 		for bx: Array in bank.boxes_for(v):
 			var z: Vector3 = bx[1]
 			var key := "%d|%d" % [roundi(z.x / z.y * 2000.0), roundi(z.z / z.y * 2000.0)]
-			of[key] = "" if of.has(key) and of[key] != v else v          # two plants of one proportion: not judged
+			var who := v if v in SHRUBS or (bx[0] as Vector3).y - z.y * 0.5 < 1.0 else ""      # (of a tree the trunk; its crown may be marked)
+			of[key] = "" if of.has(key) and of[key] != who else who          # two plants of one proportion: not judged
 	var right := {}
 	var wrong := {}
 	var through := {}
