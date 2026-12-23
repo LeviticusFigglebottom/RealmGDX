@@ -58,7 +58,9 @@ func _sheet_shots(d: RegionDesign, ids: PackedStringArray) -> Array:
 		out.append({"name": "%s_3_feet" % id, "biome": id, "at": at, "look": at + to * 3.4, "h": EYE_WALK, "lh": 0.1})
 		out.append({"name": "%s_2_walk" % id, "biome": id, "at": walk["at"], "look": walk["look"], "h": EYE_WALK, "lh": 1.6})
 		out.append({"name": "%s_4_dusk" % id, "biome": id, "at": edge["at"], "look": edge["look"], "h": EYE_WALK, "lh": 2.2, "hour": 18.4})
-	return out
+	# A run cut short is taken up again: what lies in the folder already is not photographed twice.
+	var there := DirAccess.get_files_at(_out)
+	return out.filter(func(s: Dictionary) -> bool: return not Array(there).any(func(f: String) -> bool: return f.begins_with(String(s["name"]))))
 
 
 ## One of each kind of set piece, the nearest to Belorgard, from a walker's eye a little beyond its edge; and a fey pool
