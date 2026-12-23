@@ -34,6 +34,19 @@ static func work(wid: String, dir: StringName, cls: String) -> float:
 	return float(w.get("voxel_power", 0.2)) * got / sum if sum > 0.0 else 0.0
 
 
+## Web, vines, cloth, rope (`places.soft`): the row of the rules, {} for wood.
+static func soft(kind: String) -> Dictionary:
+	var r: Variant = (rules().get("soft", {}) as Dictionary).get(kind, {})
+	return r if r is Dictionary else {}
+
+
+## Has the weapon an edge for this way of striking?
+static func cuts(wid: String, dir: StringName) -> bool:
+	var w := CombatData.weapon(wid)
+	var prof: Dictionary = w.get("thrust", {}) if dir == &"thrust" and w.has("thrust") else w.get("swing", w.get("thrust", {}))
+	return float(prof.get("cut", 0.0)) > 0.0
+
+
 ## The things of slot `slot` still whole that a blow may break: [{id, kind, lo, hi}] (absolute cells, hi exclusive).
 static func things(sd: ValleySiteDungeons, slot: int) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
@@ -132,7 +145,8 @@ static func _said(sd: ValleySiteDungeons, st: Dictionary, player_slot: int, acti
 static func blow(sd: ValleySiteDungeons, slot: int, player_slot: int, row: Dictionary, wid: String, dir: StringName, heavy: bool) -> Dictionary:
 	var R := rules()
 	var kind := String(row.get("thing", ""))
-	var T: Dictionary = R.get(kind, {})
+	var give := soft(kind)
+	var T: Dictionary = give if not give.is_empty() else R.get(kind, {})
 	var out := {bites = false, broken = false, bound = bool(row.get("bound", false)), found = "", spoiled = false, share = 1.0}
 	if T.is_empty() or not sd.slots.has(slot):
 		return out
@@ -141,7 +155,11 @@ static func blow(sd: ValleySiteDungeons, slot: int, player_slot: int, row: Dicti
 	if (st.cleared as Dictionary).has(id):
 		return out
 	var w := work(wid, dir, String(T.get("class", "timber")))
-	hear(st, sd, slot, row.point as Vector3, player_slot, float(T.get("noise_m", 6.0)), String(row.get("edge", "")))
+	hear(st, sd, slot, row.point as Vector3, player_slot, float(T.get("noise_m", 6.0)) if give.is_empty() else float((R.soft as Dictionary).get("noise_m", 2.0)), String(row.get("edge", "")))
+	if not give.is_empty():
+		out["feel"] = String(give.get("feel", "cloth"))
+		if not cuts(wid, dir):
+			return out
 	if bool(out.bound) or w < float(T.get("bites", 0.0)):
 		return out
 	out.bites = true
@@ -158,12 +176,31 @@ static func blow(sd: ValleySiteDungeons, slot: int, player_slot: int, row: Dicti
 		return out
 	var looked: Array = ValleySiteDungeons.save_of(sd.world.get(&"session")).site_state(String(st.site_id)).get("broken", [])
 	out.broken = _break(sd, st, slot, player_slot, id, kind)
-	if bool(out.broken):
+	if bool(out.broken) and not give.is_empty():
+		sd.thing_broken.emit(slot, id, kind, player_slot)
+	elif bool(out.broken):
+		sd.thing_broken.emit(slot, id, kind, player_slot)
 		hear(st, sd, slot, row.point as Vector3, player_slot, float(T.get("noise_broken_m", 12.0)), String(row.get("edge", "")))
 		if kind != "door" and not looked.has(LOOKED + id):
 			var what := _found(sd, String(st.site_id), player_slot, id, true)
 			out.spoiled = what == SPOILED
 			out.found = "" if out.spoiled else what
+	return out
+
+
+## Fire has fallen at `at` (a bolt of flame, a flask): what hangs there and burns is gone. Returns the ids.
+static func burn(sd: ValleySiteDungeons, slot: int, player_slot: int, at: Vector3, reach_m := -1.0) -> PackedStringArray:
+	var out := PackedStringArray()
+	var m := reach_m if reach_m >= 0.0 else float((rules().get("soft", {}) as Dictionary).get("burn_m", 1.4))
+	for b: Dictionary in things(sd, slot):
+		if bool(b.get("bound", false)) or not bool(soft(String(b.kind)).get("burns", false)):
+			continue
+		var origin: Vector3i = ((sd.slots[slot] as Dictionary).built as Dictionary).get("origin", Vector3i.ZERO)
+		var lo := sd.cell_world(slot, Vector3((b.lo as Vector3i) - origin))
+		var hi := sd.cell_world(slot, Vector3((b.hi as Vector3i) - origin))
+		if at.clamp(lo.min(hi), hi.max(lo)).distance_to(at) <= m and _break(sd, sd.slots[slot], slot, player_slot, String(b.id), String(b.kind)):
+			sd.thing_broken.emit(slot, String(b.id), String(b.kind), player_slot)
+			out.append(String(b.id))
 	return out
 
 

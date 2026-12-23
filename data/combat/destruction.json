@@ -51,6 +51,16 @@
         "last": "The last length of it. Only the stump is left."
       }
     },
+    "soft": {
+      "doc": "What gives to an edge and to nothing blunt: webs across a way, vines before a nook, a cloth on the wall, the rope a load hangs on (the level's rows, kind = the name). burns: fire takes it, burn_m from where the fire falls. What a riddle or a key hangs on carries bound: no blade and no fire takes it.",
+      "web":   { "class": "fibre", "whole": 0.5, "burns": true, "feel": "cloth" },
+      "vines": { "class": "vegetation", "whole": 1.4, "burns": true, "feel": "leather" },
+      "cloth": { "class": "fibre", "whole": 0.8, "burns": true, "feel": "cloth" },
+      "rope":  { "class": "fibre", "whole": 1.0, "burns": false, "feel": "cloth" },
+      "noise_m": 2.0,
+      "burn_m": 1.4,
+      "text": { "blunt": "It gives, and swings back. It wants an edge.", "bound": "The edge slides off it. Something else holds this fast." }
+    },
     "shut": {
       "doc": "A door he has unlocked and shut behind him (SiteDoors). hands: the kinds (data/monsters/archetypes.json) that open it, opens_after_s after they stand at it. beats: what each throw of a heavy beast against it does to the door (whole 6), one every beats_every_s; any other beast cannot, and gives him up. An iron-bound door holds against every beast but the lord of the place (boss_beats). noise_m: how far the door is heard when he works it.",
       "opens_after_s": 1.2,

@@ -9,6 +9,7 @@ extends SceneTree
 ##        the same each time and lands in the pack; an old save without the set reads as before
 ##   SB8  looking into a crate gives what it holds and calls nobody; once only, and a blow after it finds nothing. Breaking
 ##        never gives more than looking: it spoils about half
+##   SB11 web, vines, cloth and rope give to an edge, not to a mace; fire takes the first three; what is bound holds; told once
 ##   SB10 a blow that bites is seen in the door, and at half it is split through
 ##   SB9  a door a riddle guards, and the last one before the lord, is bound with iron: it looks it, no axe opens it, the
 ##        key does; the others have no iron and give. Whoever is in the room behind a door hears the blow on it
@@ -228,6 +229,74 @@ func _look_in() -> void:
 	_ok("SB8", bool((s[1] as Dictionary).get("broken", false)) and String(s[1].found) == "" and not bool(s[1].spoiled), "broken after it, it holds nothing more %s" % str(s[1]))
 
 
+## SB11: web, vines, cloth, rope: rows as the level will bring them, hung in the open before a crate's place.
+func _soft() -> void:
+	var k := _find("crate")
+	if k.is_empty():
+		k = _find("barrel")
+	if k.is_empty():
+		_ok("SB11", false, "there is a place to hang them")
+		return
+	var slot := int(k.slot)
+	await _stand(k)
+	_hush(slot)
+	var built: Dictionary = (sd.slots[slot] as Dictionary).built
+	var heard: Array[String] = []
+	var hear := func(_s: int, id: String, kind: String, by: int) -> void: heard.append("%s/%s/%d" % [id, kind, by])
+	sd.thing_broken.connect(hear)
+	var face := Vector3(sin(a.face_yaw), 0.0, cos(a.face_yaw))
+	var origin: Vector3i = built.get("origin", Vector3i.ZERO)
+	var c0 := sd.cell_world(slot, Vector3.ZERO)
+	var one := sd.cell_world(slot, Vector3.ONE) - c0
+	var at := (a.global_position + face * 0.8 - c0) / one
+	var lo := Vector3i(roundi(at.x) - 3, roundi(at.y), roundi(at.z) - 3) + origin
+	var hi := lo + Vector3i(6, 24, 6)
+	var row := func(kind: String, bound: bool, n: int) -> Dictionary:
+		var b := {id = "%s:test/%d" % [kind, n], room = "", kind = kind, lo = lo, hi = hi, bound = bound, soft = n}
+		(built.get_or_add("breakables", []) as Array).append(b)
+		return {slot = slot, thing = b, at = k.at}
+	var n := 0
+	for kind: String in ["web", "vines", "cloth", "rope"]:
+		n += 1
+		var f: Dictionary = row.call(kind, false, n)
+		await _give("wpn.blunt.mace")
+		var past := 0                                      # (a cut goes by a thin thing now and then: till one meets it)
+		var m := await _swing(f, 1)
+		while (m[1] as Dictionary).is_empty() and past < 6:
+			past += 1
+			m = await _swing(f, 1)
+		var blunt := not (m[1] as Dictionary).is_empty() and not bool((m[1] as Dictionary).get("bites", true)) and _told(String((SiteBreak.rules().soft.text as Dictionary).blunt))
+		await _give("wpn.short.dagger")
+		var s := await _swing(f, 8)
+		_ok("SB11", blunt and bool((s[1] as Dictionary).get("broken", false)) and heard.count("%s/%s/%d" % [f.thing.id, kind, lv.local_slot]) == 1, "%s: a mace does nothing, a dagger is through in %d; told once (the mace: %s after %d that went by, said %s; heard %d)" % [kind, s[0], m[1], past, _told(String((SiteBreak.rules().soft.text as Dictionary).blunt)), heard.count("%s/%s/%d" % [f.thing.id, kind, lv.local_slot])])
+	var held: Dictionary = row.call("web", true, 5)
+	var h := await _swing(held, 2)
+	SiteBreak.burn(sd, slot, 0, a.global_position + face * 0.8 + Vector3.UP * 0.5)
+	_ok("SB11", not bool((h[1] as Dictionary).get("bites", true)) and not (sd.slots[slot].cleared as Dictionary).has(String(held.thing.id)), "one that is bound gives neither to a blade nor to fire")
+	(built.breakables as Array).erase(held.thing)
+	var burns: Dictionary = row.call("vines", false, 6)
+	var rope: Dictionary = row.call("rope", false, 7)
+	var foes: Variant = (sd.slots[slot] as Dictionary).get("bestiary", null)
+	var bolt := {position = a.global_position + face * 0.8 + Vector3.UP * 0.5, variant = "spell_bolt", element = "arcane", attacker_slot = 0, damage = 0.0}
+	if foes is DungeonBestiary:
+		(foes as DungeonBestiary).register_projectile_hit(bolt)
+		var cold := not (sd.slots[slot].cleared as Dictionary).has(String(burns.thing.id))
+		for el: String in DungeonBestiary.ELEMENT_DTYPE:
+			if String(DungeonBestiary.ELEMENT_DTYPE[el]) == "heat":
+				bolt.element = el
+		var hp0 := a.vitals.hp
+		(foes as DungeonBestiary).register_projectile_hit(bolt)
+		for i in 180:
+			await physics_frame
+		_ok("SB11", a.vitals.hp >= hp0, "it burns away an arm's length from him and he is not burnt: %.0f of %.0f health after 3 s" % [a.vitals.hp, hp0])
+		var cleared: Dictionary = sd.slots[slot].cleared
+		_ok("SB11", cold and cleared.has(String(burns.thing.id)) and not cleared.has(String(rope.thing.id)), "a bolt of flame (%s) takes the vines, another does not; the rope holds" % bolt.element)
+	else:
+		_ok("SB11", false, "nobody lives here to hear the bolt fall")
+	(built.breakables as Array).erase(rope.thing)
+	sd.thing_broken.disconnect(hear)
+
+
 var _plain_iron := -1.0                 # of the plain door, before it is broken (-1: none was looked at)
 
 
@@ -415,6 +484,7 @@ func _run() -> void:
 				lost = -10000
 		_ok("SB8", lost > whole / 4 and lost < whole * 3 / 4, "of %d that held something the blow spoiled %d, and gave nothing the hand would not have" % [whole, lost])
 		await _look_in()
+		await _soft()
 		await _bound_door(save)
 	root.remove_child(lv)
 	lv.free()

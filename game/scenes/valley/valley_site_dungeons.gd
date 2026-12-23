@@ -35,6 +35,7 @@ const USABLE := ["key", "lock", "secret", "oneway", "reward", "trap"]
 
 var world: Node3D = null
 ## slot -> {site_id, plan, near, level, built, reach_n, walk_ok, occupants, lights, local_off, node, cleared}
+signal thing_broken(slot: int, id: String, kind: String, player_slot: int)      # SiteBreak: a blow or a fire took it, just now (not on load)
 signal door_worked(slot: int, id: String, what: String, at: Vector3)      # SiteDoors: shut, open, beaten, broken
 
 var slots := {}
@@ -255,6 +256,8 @@ static func clear_blocker(built: Dictionary, id: String) -> bool:
 			if b.has("cells"):             # a heap fills only what was air
 				for c: Vector3i in b.cells:
 					(built["volume"] as VoxelVolume).set_voxel(c.x, c.y, c.z, 0)
+				return true
+			if b.has("soft"):              # drawn, not of voxels: the level takes its piece away itself (thing_broken, or `cleared` on load)
 				return true
 			var lo: Vector3i = (b.lo as Vector3i) - (built.get("origin", Vector3i.ZERO) as Vector3i)
 			var hi: Vector3i = (b.hi as Vector3i) - (built.get("origin", Vector3i.ZERO) as Vector3i) - Vector3i.ONE
@@ -553,6 +556,7 @@ func _as_occupants(slot: int, n: Node3D, prep: Dictionary, ctx: Dictionary) -> v
 	DelveNumbers.sense_floor(best.occupants)    # cloud DB: a body without sight feels who stands by it
 	DelveNumbers.weapon_floor(best.occupants)   # cloud DB: a haunting feels steel a little (site_rules weapon_floor)
 	best.combat_hit.connect(_on_site_hit.bind(slot))
+	best.heat_fell.connect(func(at: Vector3, by: int) -> void: SiteBreak.burn(self, slot, by, at))
 	ctx.bestiary = best
 
 

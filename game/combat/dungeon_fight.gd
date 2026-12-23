@@ -184,7 +184,7 @@ func land_on_thing(slot: int, sw: Dictionary, row: Dictionary, contact: Vector3)
 	actor.notify_contact(&"hit" if bites else &"blocked", contact, String(row["id"]))
 	var face := Vector3(sin(actor.face_yaw), 0.0, cos(actor.face_yaw))
 	if feel != null:
-		feel.on_player_hit({"hit": true, "blocked": not bites, "impact_material": "wood", "spark_pos": contact, "defeated": bool(res.get("broken", false))},
+		feel.on_player_hit({"hit": true, "blocked": not bites, "impact_material": String(res.get("feel", "wood")), "spark_pos": contact, "defeated": bool(res.get("broken", false))},
 			{"archetype": String(sw["arch"]), "weapon_id": String(mv.get("weapon_id", "")), "heavy": heavy, "dir": face, "swing_dir": Vector3.UP})
 	else:
 		host.call(&"fight_hitstop", slot, 0.06)
