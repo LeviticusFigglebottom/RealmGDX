@@ -496,7 +496,7 @@ class _B extends RefCounted:
 			sol[i] = 1 if float(e[i][1]) <= 0.0 else 0
 		for id: String in room_ids:
 			_headroom_guard(rooms[id], d, sol)
-		_rungs()                                   # (the guard cuts rock out of low places; a rung is no rock)
+		_rungs()                                   # (last: the guard cuts rock out of low places, and a rung is no rock)
 		_tick("guard")
 
 	## No standing surface near a room's floor (rubble slopes, the dais, props) under less than 32 of headroom: a
@@ -1702,6 +1702,9 @@ class _B extends RefCounted:
 		for l: Dictionary in ladders:
 			var foot: Vector3i = (l.rows as Array)[0]
 			var side: Vector3i = (l.rows as Array)[2]
+			var s: Rect2i = l.shaft
+			if not bool(l.down):                   # nothing hung or grown since stands in the way up
+				carve(Vector3i(s.position.x, foot.y, s.position.y), Vector3i(s.end.x, size.y - 1, s.end.y))
 			for y in range(foot.y + 4, int((l.rows as Array)[1]), 4):
 				for q in range(-2, 3):
 					if y >= 0:

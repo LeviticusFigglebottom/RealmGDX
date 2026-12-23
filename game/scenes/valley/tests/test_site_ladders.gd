@@ -116,6 +116,7 @@ func _run() -> void:
 		var start := c.at(c.high, -0.9) if down else c.at(0.0, 1.0)
 		hero.global_position = start + Vector3(0.0, 0.1, 0.0)
 		hero.velocity = Vector3.ZERO
+		hero.move_dir = Vector3.ZERO
 		await _phys(20)
 		var on := func() -> bool: return hero.on_line != null
 		var toward := start + (out if down else -out) * 3.0
