@@ -451,6 +451,10 @@ $godotSuites = @(
     @{ Name = "test_silence_rules"; Script = "res://tests/life/test_silence_rules.gd" },
     # The same from New Journey: the stall's quiet word, paid, refused and told, frightened, F5/F9, the assize without her (several minutes).
     @{ Name = "test_life_silence"; Script = "res://tests/life/test_life_silence.gd" },
+    # Cloud X people with lives (lives.md): ten years of births, deaths and heirs in eight towns, saves, planted faults (seconds).
+    @{ Name = "test_lives_rules"; Script = "res://tests/life/test_lives_rules.gd" },
+    # The same from New Journey: a neighbour dies, the talk, the graveside, F5/F9, the heir at the post, a cradle (several minutes).
+    @{ Name = "test_life_births_deaths"; Script = "res://tests/life/test_life_births_deaths.gd" },
     @{ Name = "test_w_watch_comes"; Script = "res://tests/life/test_w_watch_comes.gd" },
     @{ Name = "test_w_dear_morning"; Script = "res://tests/life/test_w_dear_morning.gd" },
     # Cloud X fix (QA audit 1 round 2 #2, #3, #10): downed at the bandits' camp, the wolf den and the barrow by keys:

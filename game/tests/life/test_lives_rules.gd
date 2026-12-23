@@ -204,7 +204,7 @@ func _save() -> void:
 	t.load_snapshot(s.snapshot())
 	var cap := ValleyPeopleSave.capture(s, ValleyPeopleSave.STORE_SKIP)
 	var u: Object = _town(35)
-	ValleyPeopleSave.restore(u, JSON.parse_string(JSON.stringify(cap["v"], "", false, true)))
+	ValleyPeopleSave.restore(u, RealmRng.parse_json_safe(RealmRng.canonical_json(cap["v"], true))["value"])
 	_live(t, _ctx(33), 300)
 	_live(u, _ctx(33), 300)
 	_live(s, _ctx(33), 300)

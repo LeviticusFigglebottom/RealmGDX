@@ -76,8 +76,9 @@ static func begin(day: int, seed: int, people: Array) -> Dictionary:
 static func rows_of(table_people: Array) -> Array:
 	var out: Array = []
 	for p: Dictionary in table_people:
-		var lk: Dictionary = p.get("look", {})
-		out.append({"key": String(p["key"]), "name": String(p["name"]), "speaker": String(p["speaker"]), "home": String(p.get("home", "")),
+		var was: Dictionary = p.get("was", p)            # an heir's row, of a journey left for this one
+		var lk: Dictionary = was.get("look", {})
+		out.append({"key": String(p["key"]), "name": String(was["name"]), "speaker": String(was["speaker"]), "home": String(p.get("home", "")),
 			"sex": String(lk.get("sex", "m")), "age_band": String(lk.get("age_band", "adult"))})
 	return out
 
@@ -709,7 +710,12 @@ static func dress(st: Dictionary, row: Dictionary) -> bool:
 	if int(row.get("gen", 0)) == gen:
 		return false
 	row["gen"] = gen
-	var look: Dictionary = (row["look"] as Dictionary).duplicate()
+	if not row.has("was"):
+		row["was"] = {"name": row["name"], "speaker": row["speaker"], "look": row["look"]}
+	var was: Dictionary = row["was"]                 # a load may bring the first keeper back
+	row["name"] = String(was["name"])
+	row["speaker"] = String(was["speaker"])
+	var look: Dictionary = (was["look"] as Dictionary).duplicate()
 	if not h.is_empty():
 		row["name"] = String(h["name"])
 		row["speaker"] = String(h["speaker"])

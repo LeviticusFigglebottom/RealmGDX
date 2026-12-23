@@ -85,16 +85,12 @@ static func cradle_at(lv: Node, b: Dictionary) -> Vector3:
 	return r.places.ground((h["door"] as Vector2) + (h["out"] as Vector2) * 1.0 + (h["side"] as Vector2) * 2.4)
 
 
-## The burial going on now: its funeral row, {} at any other hour.
-static func burial_now(lv: Node) -> Dictionary:
+## Whether grave `n` is being filled now, and `slot` has not stood there yet.
+static func burying(lv: Node, st: Dictionary, n: int, slot: int) -> bool:
 	var hrs: Array = TownLives.rule("burial")
-	if not AiData.in_window(minute(lv), AiData.parse_hm(String(hrs[0])), AiData.parse_hm(String(hrs[1]))):
-		return {}
-	var d := today(lv)
-	for f: Dictionary in lives(lv).get("funerals", []):
-		if int(f["day"]) == d and int(f["grave"]) >= 0:
-			return f
-	return {}
+	var f := TownLives.funeral(st, n)
+	return not f.is_empty() and int(f["day"]) == today(lv) and not (slot in (f["came"] as Array)) \
+		and AiData.in_window(minute(lv), AiData.parse_hm(String(hrs[0])), AiData.parse_hm(String(hrs[1])))
 
 
 static func _by_day(lv: Node) -> bool:
@@ -110,12 +106,11 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	if st.is_empty() or AwayTown.is_away(lv) or _residents(lv) == null:
 		return out
 	var slot := _slot(lv)
-	var f := burial_now(lv)
 	for g: Dictionary in st["graves"]:
 		var at := grave_at(lv, int(g["at"]))
 		if Vector2(at.x - pos.x, at.z - pos.z).length() > NEAR_M:
 			continue
-		var now: bool = not f.is_empty() and int(f["n"]) == int(g["n"]) and not (slot in (f["came"] as Array))
+		var now := burying(lv, st, int(g["n"]), slot)
 		out.append({"id": "lives:grave:%d" % int(g["n"]), "what": "burial" if now else "grave", "n": int(g["n"]),
 			"pos": Vector3(at.x, pos.y, at.z), "reach": REACH_BURIAL if now else REACH_GRAVE, "fixed": true, "bias_deg": 60.0 if now else 0.0})
 	if _by_day(lv):
