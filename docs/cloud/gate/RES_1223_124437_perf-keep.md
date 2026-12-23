@@ -1,8 +1,23 @@
-# Result 1223_124437_perf-keep (partial, 12:46 UTC, by GT5; 0 of 11)
+# Result 1223_124437_perf-keep (partial, 13:13 UTC, by GT5; 1 of 11)
 - taken by GT5, 2026-12-23 12:46 UTC
 - branch: claude/prod-perf-keep @ c2b24555; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
 | suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
 |---|---|---|---|---|---|
+| test_region_sweep | **red** (exit 1) | 345 | 3.0 | 0 | 0 |
 
-Still to come: test_region_sweep, test_region_stream_cost, test_way_floor, test_town_variants, test_region_sites, test_valley_ground, test_settlement_actors, test_settlement_doors, test_ways_ridden, test_region_pages, test_region_safety
+Still to come: test_region_stream_cost, test_way_floor, test_town_variants, test_region_sites, test_valley_ground, test_settlement_actors, test_settlement_doors, test_ways_ridden, test_region_pages, test_region_safety
+
+### test_region_sweep: 4 lines
+```
+ok   east to west (2120 m in 64 s): the ground under the focus was live at every one of 321 looks (0 misses) and so was the ground 250 m ahead (0 misses)
+ok   corner to corner (2998 m in 91 s): the ground under the focus was live at every one of 453 looks (0 misses) and so was the ground 250 m ahead (0 misses)
+FAIL static memory is back where it began: 1220 MB before, 1809 MB at the peak of the sweep, 1282 MB after
+     block job on a worker: median 364 ms, slowest 2156 ms
+```
+
+### test_region_sweep: failing lines
+```
+FAIL static memory is back where it began: 1220 MB before, 1809 MB at the peak of the sweep, 1282 MB after
+REGION SWEEP: 1 FAILED
+```
