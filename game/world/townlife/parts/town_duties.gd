@@ -102,11 +102,6 @@ func extra_body(_tl: Object, lv: Node, biz: Dictionary, _st: Dictionary) -> Stri
 	return String(ValleyLawLife.of(lv).towns_of(lv).shop_manner(biz)["line"]) if lv is LivingValley else ""
 
 
-## And what the risk costs him where it is taken for coin.
-func price_bp(tl: Object, lv: Node, biz: Dictionary) -> int:
-	return int((ValleyRegard.data().get("keepers", {}) as Dictionary).get("dear_bp", 15000)) - 10000 if (tl as TownLife).manner_of(lv, biz) == "dear" else 0
-
-
 static func _horse_words(lv: Node, r: Dictionary) -> Dictionary:
 	if String(r.get("opens", "")) != "stable":
 		return {}

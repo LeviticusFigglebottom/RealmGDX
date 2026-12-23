@@ -334,6 +334,8 @@ func _ensure_card() -> void:
 
 
 func close_card() -> void:
+	if _session() != null and _session().get(&"surfaces") != null:
+		(_session().get(&"surfaces") as ValleySurfaces).risk_bp.erase(_slot())       # dear at that counter only
 	if _card != null and is_instance_valid(_card):
 		_card.dismiss()
 

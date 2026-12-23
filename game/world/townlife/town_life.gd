@@ -533,6 +533,8 @@ func row_price(lv: Node, b: Dictionary, r: Dictionary, crises: Array, friend: in
 	var sf: Object = s.get(&"surfaces") if s != null else null
 	if g is Array and (g as Array).size() == 2 and sf != null and sf.has_method(&"buy_price"):
 		price = maxi(price, int((g as Array)[1]) * int(sf.call(&"buy_price", StringName(String((g as Array)[0])))))
+	if manner_of(lv, b) == "dear":           # what the risk of serving him costs (SP S26)
+		price = ceili(float(price) * float((ValleyRegard.data().get("keepers", {}) as Dictionary).get("dear_bp", 15000)) / 10000.0)
 	return price
 
 

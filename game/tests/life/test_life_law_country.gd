@@ -190,7 +190,7 @@ func _village(rec: Dictionary) -> void:
 	var blind := _keepers(rec)
 	ValleyRegard.planted_blind = false
 	var fit := func(k: Dictionary) -> bool:
-		return (k.manner == "refuse") != bool(k.buys) and (k.manner == "") == (String(k.line) == "") and (k.manner != "dear" or int(k.price) > int(k.plain) and float(k.price) <= float(k.plain) * 1.5 + float(k.rounding))
+		return (k.manner == "refuse") != bool(k.buys) and (k.manner == "") == (String(k.line) == "") and (k.manner != "dear" or int(k.price) > int(k.plain) and absf(float(k.price) - float(k.plain) * 1.5) <= float(k.rounding))
 	c.gate("LC4b", met.size() >= 4 and met.all(func(k: Dictionary) -> bool: return k.manner != "" and fit.call(k)) and met.any(func(k: Dictionary) -> bool: return k.manner == "refuse")
 		and blind.all(func(k: Dictionary) -> bool: return k.manner == "" and bool(k.buys)), "wanted, each keeper answers by his nature; planted: nobody looks, all serve",
 		str(met.map(func(k: Dictionary) -> String: return "%s %s %s/%s" % [k.name, k.manner, k.price, k.plain])))
