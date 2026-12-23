@@ -1,4 +1,4 @@
-# Result 1223_155637_one-playtest3_b (part, 217 to come, 16:33 UTC, by GT3)
+# Result 1223_155637_one-playtest3_b (part, 215 to come, 16:38 UTC, by GT3)
 - branch: claude/pc-playtest3 @ b39e1a4d5; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_fix_companions is 11 of 11 on b39e1a4d:** 060583e7 ("Whoever he stops before answers him") mends what was red on 81679b04. The shield's mend e701ce6a is in as well.
@@ -7,7 +7,7 @@
 
 **test_n_band_e2e, two old rows (PLACES: a thicket too near the standing stones and the wolf den; the fairy ring hidden from its road by one box), word for word as on claude/one 022f0390** (1223_150447_people). The FIGHT row that was new in batch 5's line is green here: 060583e7 mends it too.
 
-11 pass, 3 not; SCRIPT ERROR lines 0; leaks at exit: test_fix_companions, test_n_audit2_e2e, test_n_audit2_e2e.on_81679b04, test_n_band_e2e, test_n_battle_rest_e2e, test_n_mixed_week_e2e, test_n_month_e2e, test_n_orders_e2e, test_n_rv_plots_e2e, test_n_wading_e2e, test_n_week_e2e
+13 pass, 3 not; SCRIPT ERROR lines 0; leaks at exit: test_fix_companions, test_n_audit2_e2e, test_n_audit2_e2e.on_81679b04, test_n_band_e2e, test_n_battle_rest_e2e, test_n_mixed_week_e2e, test_n_month_e2e, test_n_orders_e2e, test_n_rv_plots_e2e, test_n_wading_e2e, test_n_week_e2e
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -24,6 +24,8 @@
 | test_n_rv_plots_e2e | PASS | 148 | 3.2 | 3 |
 | test_n_wading_e2e | PASS | 78 | 3.1 | 3 |
 | test_n_week_e2e | PASS | 328 | 3.5 | 3 |
+| test_save_released_formats | PASS | 47 | 2.1 | 3 |
+| test_save_scale_recovery_and_migration | PASS | 5 | 0.2 | 3 |
 | test_wide_bodies | PASS | 431 | 2.6 | 3 |
 
 test_n_audit2_e2e:
