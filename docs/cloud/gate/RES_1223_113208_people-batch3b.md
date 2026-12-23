@@ -4,7 +4,7 @@
 
 **All region suites green; test_out_of_the_water has five red rows.** Two are known from the swimming lane (1223_064306_motion, 382f325d): in plate the shore refuses him for ten seconds at 5 places (4 at most; 6 there), and 1 of 54 places holds him in plate (2 there). OW6 (stands dry on a low ledge, 1 in cloth and 1 in plate) and OW7 (QA's place 7: held at (-69.54, -4.27, 28.56), "the edge lies 0.60 over the water, within his reach and yet refused") were not red in that run.
 
-**test_settlement_actors 37 of 38: the planted fault is not seen at seed 4.** Every real leg is on a street or link (0 astray); with the links taken away 0 legs are found astray, and the row wants more than none. So the town is not shown to be wrong, the check of the check fails. On claude/one 022f0390 the suite is green (38 of 38), so it came with this batch: the town laid at seed 4 is another one now, and its walks to work seem to need no link.
+**test_settlement_actors 37 of 38: the planted fault is not seen at seed 4.** Every real leg is on a street or link (0 astray); with the links taken away 0 legs are found astray, and the row wants more than none. So the town is not shown to be wrong, the check of the check fails. On claude/one 022f0390 the suite is green (38 of 38), with 1 leg found astray where it is 0 here (42 walking samples there, 46 here). So the plant hung on a single leg already and the batch moved it; the row wants a seed or an hour with more walks over links.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
