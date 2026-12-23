@@ -2,7 +2,7 @@
  "format": "realm-ground-plants",
  "schema_version": 1,
  "doc": "The small plants of the ground by biome (game/world/nature/ground_carpet.gd). `kinds`: how far each plant is drawn: it grows in between the first two metres and dies away between the next two; near, mid or far is the ring of cells that holds it. `default` and `biomes`: `grass` = tint over the turf's own colour, height, how much of the sward is filled, share of tall seeding grass; then per habitat (open meadow, lush, dry, forest floor, verge of a road, shore, rock, bare earth) plant -> [chance inside its drift, drift size m, how rare drifts are 0..1]. A habitat a biome does not name is the default's. `air`: the small life of the air per 8 m cell [in the open, under trees]: butterfly, bee, dragonfly, moth, firefly, down, petal, leaf, wisp, spark (nature_flier.gdshader). `moods`: rare patches (NatureDesign.mood) that lie over the biomes named in fey_in and stark_in, with a sward, plants and small life of their own. `far`: flower -> [colour, how much it shows] in the ground's tint beyond the reach of the plants (bloom_map.gd).",
- "far": {"daisy": ["#fbf8ee", 1], "buttercup": ["#f8cc30", 1], "cowslip": ["#f0cc50", 0.9], "poppy": ["#de3222", 1], "cornflower": ["#6080e4", 0.9], "bluebell": ["#7c86ea", 1], "foxglove": ["#c070b0", 1], "lupin": ["#b478c8", 1], "orchid": ["#dc80bc", 0.8], "marigold": ["#f4a820", 1], "yarrow": ["#f4ecdc", 0.8], "moonflower": ["#b8e8f4", 0.8], "cotton": ["#f4f0e8", 1], "heather": ["#a86aa0", 1], "edelweiss": ["#ecebdc", 0.5], "lily": ["#fbfbf6", 0.7], "violet": ["#8a5ac8", 0.4], "thistle": ["#b068c0", 0.4], "clover": ["#cfa0a8", 0.3], "saltwort": ["#b86a5a", 0.6]},
+ "far": {"sea_lavender": ["#a090d0", 0.9], "daisy": ["#fbf8ee", 1], "buttercup": ["#f8cc30", 1], "cowslip": ["#f0cc50", 0.9], "poppy": ["#de3222", 1], "cornflower": ["#6080e4", 0.9], "bluebell": ["#7c86ea", 1], "foxglove": ["#c070b0", 1], "lupin": ["#b478c8", 1], "orchid": ["#dc80bc", 0.8], "marigold": ["#f4a820", 1], "yarrow": ["#f4ecdc", 0.8], "moonflower": ["#b8e8f4", 0.8], "cotton": ["#f4f0e8", 1], "heather": ["#a86aa0", 1], "edelweiss": ["#ecebdc", 0.5], "lily": ["#fbfbf6", 0.7], "violet": ["#8a5ac8", 0.4], "thistle": ["#b068c0", 0.4], "clover": ["#cfa0a8", 0.3], "saltwort": ["#b86a5a", 0.6]},
  "kinds": {
   "grass": [0, 0, 18, 30, "near"],
   "grass_far": [17, 27, 48, 78, "far"],
@@ -49,6 +49,8 @@
   "crop": [0, 0, 34, 56, "mid"],
   "reed": [0, 0, 42, 60, "mid"],
   "cattail": [0, 0, 42, 60, "mid"],
+  "papyrus": [0, 0, 42, 60, "mid"],
+  "sea_lavender": [0, 0, 34, 56, "mid"],
   "wheat": [0, 0, 42, 60, "mid"],
   "hang": [0, 0, 40, 62, "mid"],
   "hang_wood": [0, 0, 40, 62, "mid"]
@@ -1505,6 +1507,7 @@
     "tall": 0.5
    },
    "open": {
+    "papyrus": [0.22, 9, 0.58],
     "clover": [0.4, 9, 0.4],
     "buttercup": [0.6, 12, 0.5],
     "cowslip": [0.55, 9, 0.58],
@@ -1516,6 +1519,7 @@
     "cattail": [0.25, 8, 0.6]
    },
    "shore": {
+    "papyrus": [0.8, 7, 0.32],
     "reed": [0.8, 9, 0.25],
     "cattail": [0.4, 7, 0.55],
     "sedge": [0.5, 8, 0.4],
@@ -1536,12 +1540,14 @@
     "tall": 0.6
    },
    "open": {
+    "sea_lavender": [0.75, 11, 0.4],
     "saltwort": [0.7, 9, 0.35],
     "sedge": [0.6, 9, 0.35],
     "cotton": [0.25, 8, 0.62],
     "deadstalk": [0.2, 9, 0.5]
    },
    "lush": {
+    "sea_lavender": [0.4, 10, 0.5],
     "saltwort": [0.6, 8, 0.4],
     "reed": [0.5, 8, 0.42]
    },

@@ -219,7 +219,7 @@ const KINDS := {"hang": 611, "hang_wood": 613,
 	"caps_brown": 28, "caps_red": 29, "caps_glow": 30, "dock": 31, "nettle": 32, "bramble": 33,
 	"daisy": 40, "buttercup": 41, "poppy": 42, "cornflower": 43, "bluebell": 44, "foxglove": 45, "cowslip": 46, "violet": 47,
 	"anemone": 48, "lupin": 49, "thistle": 50, "yarrow": 51, "marigold": 52, "orchid": 53, "edelweiss": 54, "moonflower": 55,
-	"lily": 56, "cotton": 57, "deadstalk": 58, "pebbles": 59, "sprout": 60, "saltwort": 61, "succulent": 62,
+	"lily": 56, "cotton": 57, "deadstalk": 58, "pebbles": 59, "sprout": 60, "saltwort": 61, "succulent": 62, "papyrus": 63, "sea_lavender": 64,
 }
 
 
@@ -474,6 +474,53 @@ func _make(kind: String) -> void:
 				stem(p, top, 0.009, 0.007, pc("cattail", 2), pc("cattail", 3), 3, 0.45)
 				stem(top - Vector3(0, 0.20, 0), top - Vector3(0, 0.02, 0), 0.026, 0.024, pc("cattail", 4), pc("cattail", 5), 6, 0.45)
 				stem(top - Vector3(0, 0.02, 0), top + Vector3(0, 0.09, 0), 0.006, 0.002, pc("cattail", 6), pc("cattail", 7), 3, 0.45)
+		"wall_moss":                                        # a hanging mat for a wet wall: its back on z = 0, it grows toward +z
+			for i in 26:
+				var x := rr(-0.55, 0.55)
+				var y := rr(-0.42, 0.42) * sqrt(maxf(1.0 - x * x / 0.36, 0.05))
+				var rad := rr(0.07, 0.15)
+				var tone := pc("moss", 0).lerp(pc("moss", 1), r())
+				var high := Vector3(x, y, rad * 0.42)
+				for k in 6:
+					var a1 := TAU * float(k) / 6.0
+					var a2 := TAU * float(k + 1) / 6.0
+					_tri(Vector3(x + cos(a1) * rad, y + sin(a1) * rad, 0.004), high, Vector3(x + cos(a2) * rad, y + sin(a2) * rad, 0.004), Vector3(cos((a1 + a2) * 0.5), sin((a1 + a2) * 0.5), 1.1).normalized(), dim(tone, 0.6), tone, dim(tone, 0.6), FLAT, 0.0)
+			for i in 34:                                    # and threads that hang from it, longer in the middle
+				var x2 := rr(-0.5, 0.5)
+				var from := Vector3(x2, rr(-0.35, 0.10), rr(0.02, 0.06))
+				leaf(from, Vector3(rr(-0.06, 0.06), -1.0, rr(0.0, 0.10)), rr(0.14, 0.50) * (1.2 - absf(x2)), 0.013, 0.1, dim(pc("moss", 0), 0.8), pc("moss", 1), FLAT, 0.0)
+		"papyrus":
+			for i in 5:
+				var p := _spot(0.20)
+				var a := r() * TAU
+				var h := rr(1.55, 2.35)
+				var top := p + Vector3(cos(a) * h * 0.10, h, sin(a) * h * 0.10)
+				stem(p, top, 0.016, 0.010, pc("papyrus", 0), pc("papyrus", 1), 3, 0.5)
+				for k in 20:                                # the mop: thin rays that rise, then hang by their tips
+					var b := TAU * (float(k) + r() * 0.6) / 20.0
+					var out := Vector3(cos(b), 0.0, sin(b))
+					var l := rr(0.20, 0.32)
+					var mid := top + out * l * 0.55 + Vector3(0, l * rr(0.12, 0.70), 0)
+					stem(top, mid, 0.008, 0.007, pc("papyrus", 1), pc("papyrus", 2), 3, 0.6)
+					leaf(mid, (out + Vector3(0, rr(-0.55, 0.05), 0)).normalized(), l * 0.62, 0.022, 0.4, pc("papyrus", 2), pc("papyrus", 3))
+			_tuft(7, 0.18, 0.35, 0.80, 0.030, 0.45, pc("papyrus", 0), pc("papyrus", 1))
+		"sea_lavender":
+			for i in 7:
+				var a := TAU * float(i) / 7.0 + rr(-0.2, 0.2)
+				leaf(Vector3.ZERO, Vector3(cos(a), 0.30, sin(a)), rr(0.10, 0.15), 0.034, 0.3, pc("sea_lavender", 0), pc("sea_lavender", 1))
+			for i in 4:                                    # wiry sprays, flat-topped, set with small papery flowers
+				var p := _spot(0.06)
+				var a := r() * TAU
+				var h := rr(0.17, 0.27)
+				var fork := p + Vector3(cos(a) * h * 0.25, h * 0.6, sin(a) * h * 0.25)
+				stem(p, fork, 0.006, 0.004, pc("sea_lavender", 1), pc("sea_lavender", 1), 3, 0.5)
+				for k in 4:
+					var b := a + rr(-1.5, 1.5)
+					var tip := fork + Vector3(cos(b) * 0.11, h * rr(0.35, 0.55), sin(b) * 0.11)
+					stem(fork, tip, 0.004, 0.002, pc("sea_lavender", 1), pc("sea_lavender", 1), 3, 0.5)
+					for q in 4:
+						var e := r() * TAU
+						leaf(tip - Vector3(0, 0.018 * float(q), 0), Vector3(cos(e), 0.7, sin(e)), 0.034, 0.024, 0.4, pc("sea_lavender", 2), pc("sea_lavender", 3), PETAL, 1.0)
 		"wheat":
 			for i in 12:
 				var p := _spot(0.27)
