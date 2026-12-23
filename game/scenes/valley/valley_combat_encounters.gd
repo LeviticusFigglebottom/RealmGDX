@@ -109,7 +109,7 @@ var peak_simultaneous_swings := 0
 ## Enemy blows that touched a body, by how the body answered: hit, blocked, guard_broken, parry, dodged.
 var swept_blows := 0
 var swing_results: Dictionary = {}
-var _shoved: Dictionary = {}      # player body -> the shove of his that has met a foe
+var _shoved: Dictionary = {}      # player body -> his shove in hand: {swing, at: whom it is for, done}
 var _player_targets: Array = []
 ## P5 war band: () -> Array of target rows for the allied fighters (ValleyWarBand.encounter_rows). Enemies may strike
 ## them as they strike a player; each row has a member's own `slot` (WarBand.row_slot) and `ally = true`.
@@ -2051,8 +2051,14 @@ func tick_encounters(
 func _player_shoves(rows: Array) -> void:
 	for r: Dictionary in rows:
 		var a := r.get("actor") as RigActor
-		if a == null or bool(r.get("ally", false)) or bool(r.get("proxy", false)) or a.fsm.state != ActionFSM.State.SHOVE or not a.fsm.is_active() \
-				or int(_shoved.get(a.get_instance_id(), -1)) == a.fsm.swing_id:
+		if a == null or bool(r.get("ally", false)) or bool(r.get("proxy", false)) or a.fsm.state != ActionFSM.State.SHOVE:
+			continue
+		# He is taken as the shove begins, and it lands on him unless he has got clear of it since.
+		var mine: Dictionary = _shoved.get(a.get_instance_id(), {})
+		if int(mine.get("swing", -1)) != a.fsm.swing_id:
+			mine = {"swing": a.fsm.swing_id, "at": "", "done": false}
+			_shoved[a.get_instance_id()] = mine
+		if bool(mine.done):
 			continue
 		var by: Dictionary = FoeTemper.doc().get("opened_by", {})
 		var ahead := Vector3(sin(a.rotation.y), 0.0, cos(a.rotation.y))
@@ -2062,13 +2068,17 @@ func _player_shoves(rows: Array) -> void:
 			if not bool(f["alive"]) or not bool(f.get("present", true)) or bool(f.get("friendly", false)) or not (bool(f["aggro"]) or bool(f["spar_active"])):
 				continue
 			var to := ((f["pos"] as Vector3) - a.global_position) * Vector3(1, 0, 1)
-			if to.length() <= best_m and absf((f["pos"] as Vector3).y - a.global_position.y) < 1.2 \
+			var gap := to.length() - (float(by.get("shove_give_m", 0.5)) if String(f["id"]) == String(mine.at) else 0.0)
+			if gap <= best_m and absf((f["pos"] as Vector3).y - a.global_position.y) < 1.2 \
 					and to.normalized().dot(ahead) >= cos(deg_to_rad(float(by.get("shove_arc_deg", 100.0)) * 0.5)):
 				best = f
-				best_m = to.length()
+				best_m = gap
 		if best.is_empty():
 			continue
-		_shoved[a.get_instance_id()] = a.fsm.swing_id
+		mine.at = String(best["id"])
+		if not a.fsm.is_active():
+			continue
+		mine.done = true
 		var sh := CombatData.shove()
 		_apply_damage_to_target(best, {"raw_damage": float(sh.get("dmg_crush", 2.0)), "armor_pierce": 0.0, "poise_damage": float(sh.get("poise", 1.5)) * 10.0,
 			"guard_break": bool(best.get("blocking", false)), "hit_stop_ms": 40, "hit_dir": ahead, "attacker_slot": int(r["slot"]), "attacker_pos": a.global_position, "source": "melee"})
@@ -2575,7 +2585,7 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 					var pace := 0.45 * float(FoeTemper.row(f).get("circle", 1.0))
 					if dist < lo:
 						radial = -1.6
-						pace = 0.9
+						pace = 0.9 * float(FoeTemper.row(f).get("back", 1.0))
 					elif dist > hi:
 						radial = 1.2
 						pace = 0.8

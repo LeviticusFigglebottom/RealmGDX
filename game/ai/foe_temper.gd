@@ -274,10 +274,9 @@ static func ring(f: Dictionary, lo: float, hi: float, reach: float) -> Vector2:
 	var r := row(f)
 	if r.is_empty():
 		return Vector2(lo, hi)
-	if bool(r.get("close_in", false)):
-		lo = minf(lo, reach + 0.55)
-		hi = minf(hi, reach + 1.0)
-	var off := float(r.get("ring_m", 0.0)) + (float(_part("wind").get("breath_ring_m", 0.5)) if blown(f) else 0.0)
+	var lean := float(r.get("ring_m", 0.0))
+	lean = maxf(lean, minf(0.0, reach + 0.55 - lo))          # (his kind of fighter sets the ring, his temper only leans)
+	var off := lean + (float(_part("wind").get("breath_ring_m", 0.5)) if blown(f) else 0.0)
 	return Vector2(lo + off, hi + off)
 
 

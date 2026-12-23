@@ -111,7 +111,7 @@ func _beat(traits: Dictionary, how: String) -> Dictionary:
 	var lost := 0.0
 	var t := 0.0
 	var next := 0.0
-	while t < 120.0 and bool(f["alive"]):
+	while t < (30.0 if how == "nothing" else 120.0) and bool(f["alive"]):
 		var st := String(f["state"])
 		var coming := st in ["windup", "active"]
 		if how == "step":
@@ -123,7 +123,7 @@ func _beat(traits: Dictionary, how: String) -> Dictionary:
 		var res := enc.tick_encounters(DT, hero, how == "guard" and not (st in ["recover", "staggered"]), how == "parry", false)
 		t += DT
 		lost += float(res["player_damage"])
-		if st in ["recover", "staggered"] and t >= next and _flat(hero, f["pos"]) < 2.4:
+		if how != "nothing" and st in ["recover", "staggered"] and t >= next and _flat(hero, f["pos"]) < 2.4:
 			_cut(enc, f, hero)
 			next = t + 0.6
 	var out := {"won": not bool(f["alive"]), "lost": lost, "secs": t}
@@ -232,7 +232,7 @@ func _beaten() -> void:
 		_ok("FT3", bool(a.won) and bool(b.won) and float(a.lost) <= 45.0 and float(b.lost) <= 45.0,
 			"by %s: the bold one falls in %.0f s for %.0f health, the timid one in %.0f s for %.0f" % [how, a.secs, a.lost, b.secs, b.lost])
 	var c := _beat(BOLD, "nothing")
-	_ok("FT3", float(c.lost) > 60.0, "planted: with no answer the bold one takes %.0f health" % c.lost)
+	_ok("FT3", float(c.lost) > 60.0, "planted: one who only stands there loses %.0f health to the bold one in 30 s" % c.lost)
 
 
 func _same_again() -> void:
@@ -389,6 +389,28 @@ func _opened() -> void:
 		_ok("FT8", opened == shoves, "a shove throws his guard open" if shoves else "planted: without the shove it stays shut")
 		a.queue_free()
 		_clear(enc)
+	# As it is played: he walks up to a guarder who backs away from him, and shoves.
+	q = _shielded()
+	var walker := RigWorld.spawn_actor(q[0], Vector3(200, 0, 203.5), PI, StandardMaterial3D.new(), StandardMaterial3D.new(), GearLayers.hero_desc(&"soldier"), &"blade")
+	walker.slot = 0
+	var secs := 0.0
+	var open := false
+	while secs < 6.0 and not open:
+		var way := ((q[1]["pos"] as Vector3) - walker.global_position) * Vector3(1, 0, 1)
+		walker.rotation.y = atan2(way.x, way.z)
+		if walker.fsm.state != ActionFSM.State.SHOVE:
+			walker.global_position += way.normalized() * RigActor.WALK * DT
+			if way.length() < 1.6:
+				walker._shove()
+		walker.fsm.tick(DT)
+		q[1]["cooldown_t"] = 30.0
+		(q[0] as ValleyCombatEncounters).set_player_targets([{"slot": 0, "actor": walker}])
+		(q[0] as ValleyCombatEncounters).tick_encounters(DT, walker.global_position, false, false, false)
+		secs += DT
+		open = String(q[1]["state"]) == "staggered"
+	_ok("FT8", open, "walked up to and shoved, he is open after %.1f s" % secs)
+	walker.queue_free()
+	_clear(q[0])
 
 
 func _four() -> void:
