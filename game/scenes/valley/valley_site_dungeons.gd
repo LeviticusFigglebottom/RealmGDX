@@ -1036,7 +1036,10 @@ func sync_blockers(slot: int) -> Array:
 			if foes is DungeonBestiary and is_instance_valid(foes) and (foes as DungeonBestiary).paths != null:
 				(foes as DungeonBestiary).paths.open_door(String(id))
 			for b: Dictionary in built.blockers:
-				if String(b.id) == String(id):
+				if String(b.id) == String(id) and bool(b.get("apart", false)):      # a body of its own (SiteStage)
+					if is_instance_valid(b.get("body")):
+						(b.body as Node).queue_free()
+				elif String(b.id) == String(id):
 					var lo: Vector3i = (b.lo as Vector3i) - origin
 					var hi: Vector3i = (b.hi as Vector3i) - origin
 					for cz in range(floori(float(lo.z - 1) / CHUNK), floori(float(hi.z) / CHUNK) + 1):
@@ -1059,6 +1062,17 @@ static func chunks_of(lo: Vector3i, hi: Vector3i) -> Array:
 func _rebuild_chunks(slot: int, chunks: Array) -> void:
 	var st: Dictionary = slots[slot]
 	var n: Node3D = st.node
+	for b: Dictionary in (st.built as Dictionary).get("blockers", []):       # what lay there as a body of its own goes into the level now
+		if bool(b.get("apart", false)):
+			var bo: Vector3i = (st.built as Dictionary).get("origin", Vector3i.ZERO)
+			var its := chunks_of((b.lo as Vector3i) - bo, (b.hi as Vector3i) - bo)
+			if its.any(func(c: Vector2i) -> bool: return chunks.has(c)):
+				b["apart"] = false
+				if is_instance_valid(b.get("body")):
+					(b.body as Node).queue_free()
+				for c0: Vector2i in its:
+					if not chunks.has(c0):
+						chunks.append(c0)
 	var body := n.get_node_or_null(^"DungeonCollision") as StaticBody3D
 	var vol: VoxelVolume = (st.built as Dictionary).volume
 	var sz := vol.get_size()

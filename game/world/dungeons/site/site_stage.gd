@@ -31,6 +31,7 @@ var sounds_made: Array = []                # [when, cue, world position] (tests;
 var _poll := 0.0
 var _inside := 0.0                         # how long the player has been in the room
 var _stones: Array = []                    # [node or null, world place, lands at, landed]
+var _heap: Node3D = null                    # the fallen stones, while they are a body of their own
 var _sleepers: Array = []                  # the rowers: {body, head, riser id or "", falls: seconds or -1, from, to}
 var _lights: Array = []                    # [light, its energy]
 var _light_back := -1.0
@@ -221,8 +222,8 @@ func _nearest_way(p: Vector3) -> int:
 ## Nobody, hero, friend or foe, stands where the stones will lie.
 func _way_free(n: int) -> bool:
 	var w: Dictionary = (m.ways as Array)[n]
-	var lo := Vector3(w.lo as Vector3i) - Vector3.ONE * KEEP_CLEAR
-	var hi := Vector3(w.hi as Vector3i) + Vector3.ONE * KEEP_CLEAR
+	var lo := Vector3(w.slo as Vector3i) - Vector3.ONE * KEEP_CLEAR
+	var hi := Vector3(w.shi as Vector3i) + Vector3.ONE * KEEP_CLEAR
 	var box := AABB(_world(lo), (hi - lo) * S)
 	var p := _player()
 	if p != null and box.has_point(p.global_position + Vector3(0.0, 0.5, 0.0)):
@@ -272,6 +273,7 @@ func _fall() -> void:
 		_go("done")
 		return
 	(sd.state(slot).cleared as Dictionary).erase(SiteMoments.RUBBLE)
+	b["apart"] = true                              # drawn as a body of its own: the level's chunks need not be made anew
 	_heap_changed(b)
 	if best != null and is_instance_valid(best) and best.get(&"paths") != null and (best.get(&"paths") as Object).has_method(&"shut_door"):
 		(best.get(&"paths") as Object).call(&"shut_door", SiteMoments.RUBBLE, b.lo, b.hi)
@@ -297,7 +299,35 @@ func _fall() -> void:
 
 func _heap_changed(b: Dictionary) -> void:
 	var o: Vector3i = built.get("origin", Vector3i.ZERO)
-	sd._rebuild_chunks(slot, ValleySiteDungeons.chunks_of((b.lo as Vector3i) - o, (b.hi as Vector3i) - o))
+	if not bool(b.get("apart", false)):
+		sd._rebuild_chunks(slot, ValleySiteDungeons.chunks_of((b.lo as Vector3i) - o, (b.hi as Vector3i) - o))
+		return
+	if is_instance_valid(_heap):
+		_heap.queue_free()
+	var lo: Vector3i = (b.lo as Vector3i) - o - Vector3i.ONE
+	var vol := VoxelVolume.new()
+	vol.create((b.hi as Vector3i) - o - lo + Vector3i.ONE)
+	(built.pal as VoxelPalette).apply_to(vol)
+	var cells: Array[Vector3i] = b.cells
+	var ids: PackedInt32Array = b.ids
+	var most := int(b.get("left_to", 1 << 20))
+	for i in cells.size():
+		var c := cells[i] - lo
+		if cells[i].y < most:
+			vol.set_voxel(c.x, c.y, c.z, ids[i])
+	_heap = _mesh(vol, Vector3.ZERO)
+	var body := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	var sh := ConcavePolygonShape3D.new()
+	var sz := vol.get_size()
+	sh.set_faces(vol.build_collision(Vector2i.ZERO, Vector2i(sz.x, sz.z), S, Vector3.ZERO))
+	sh.backface_collision = true
+	cs.shape = sh
+	body.add_child(cs)
+	_heap.add_child(body)
+	add_child(_heap)
+	_heap.global_position = _world(Vector3(lo))
+	b["body"] = _heap
 
 
 func _stones_tick() -> void:
@@ -352,7 +382,17 @@ func _stone() -> Node3D:
 func points() -> Dictionary:
 	if String(m.stage) != "collapse" or not m.has("fallen") and int(m.begun) < 0 or bool(m.dug):
 		return {}
-	return {"dig": _way_at(way)}
+	return {"dig": _dig_at()}
+
+
+## Before the stones on the side he stands on.
+func _dig_at() -> Vector3:
+	var w: Dictionary = (m.ways as Array)[way]
+	var at := _way_at(way)
+	var p := _player()
+	if p == null or (p.global_position - at).dot(Vector3(w.out as Vector3i)) > 0.0:
+		return at
+	return at + (w.shift as Vector3)
 
 
 func prompt(_id: String) -> String:
@@ -370,7 +410,7 @@ func use(id: String, _player_slot: int) -> Dictionary:
 	var says: Array = d.get("lines", [])
 	if not says.is_empty():
 		out.text = String(says[mini(pulls - 1, says.size() - 1)])
-	var at := _way_at(way)
+	var at := _dig_at()
 	_sound("dig", at + Vector3(0.0, 0.8, 0.0))
 	_dust(at + Vector3(0.0, 0.8, 0.0), 14, 0.35)
 	if pulls >= of:
@@ -390,6 +430,7 @@ func use(id: String, _player_slot: int) -> Dictionary:
 			for c: Vector3i in b.cells:
 				if c.y >= down_to:
 					vol.set_voxel(c.x, c.y, c.z, 0)
+			b["left_to"] = ceili(down_to)
 			_heap_changed(b)
 	happened.emit("dig")
 	return out
