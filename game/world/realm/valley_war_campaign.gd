@@ -342,9 +342,12 @@ func _war_step(slot: int, w: Dictionary, war: Dictionary) -> void:
 		_offer_answer(slot, w, war)
 	if marches > 0 and _now() >= marches and not _told(slot, "answered|" + key):
 		_mark(slot, "answered|" + key)
-		var joined := _joined(war)
+		var joined := _joined(war, int(war.enemy), int(w.realm))
 		if joined != "":
 			_tell(slot, "answered", words("answered") % [joined, vars.enemy, vars.their_men])
+		var beside := _joined(war, int(w.realm), int(war.enemy))
+		if beside != "":
+			_tell(slot, "league", words("league.joined") % [beside, vars.men])
 	# 1b. the slot said it would march (the muster card): when, and where to be
 	var vbp := _vb()
 	if not ours.is_empty() and vbp != null and int(vbp.marching.get(slot, 0)) == int(ours.id) and not _told(slot, "pledge|%d" % int(ours.id)) \
@@ -538,8 +541,8 @@ func _dictated_text(realm: int, since: int) -> String:
 	return ""
 
 
-## Who joined the enemy's host at the march, from the Chronicle's record ("" for nobody).
-func _joined(war: Dictionary) -> String:
+## Who joined the host of realm `side` against `against` at the march, from the Chronicle's record ("" for nobody).
+func _joined(war: Dictionary, side: int, against: int) -> String:
 	var ch := _ch()
 	var names: Array = []
 	var n := int(ch.call(&"event_count"))
@@ -548,7 +551,7 @@ func _joined(war: Dictionary) -> String:
 				or String(DirectiveDesk._event_kind_name(int(ev.get("kind", 0)))) != "AllianceCall":
 			continue
 		var ids: Array = Array(ev.get("actors", [])).map(func(a: Variant) -> int: return _actor_id(a))
-		if ids.size() >= 3 and int(ids[0]) == int(war.enemy):
+		if ids.size() >= 3 and int(ids[0]) == side and int(ids[1]) == against:
 			for r: Dictionary in ch.call(&"get_realms"):
 				if int(r.id) == int(ids[2]):
 					names.append(String(r.get("name", "")))

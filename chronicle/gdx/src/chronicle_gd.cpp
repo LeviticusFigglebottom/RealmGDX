@@ -1211,6 +1211,18 @@ Array Chronicle::war_targets(int64_t actor_id) const {
             a["realm"] = (int64_t)x; a["realm_name"] = S(theme::realm_name(w, x)); a["men"] = (int64_t)chr::war_answer_men(w, x);
             answer.push_back(a);
         }
+        // A small crown's league against it: who would come if called (or is bound already), at what price.
+        const chr::LeagueCall lc = chr::league_check(w, fid, kv.first);
+        Array would, bound;
+        for (int pass = 0; pass < 2; ++pass)
+            for (chr::EntityId x : pass ? chr::league_with(w, fid, kv.first) : lc.partners) {
+                Dictionary a;
+                a["realm"] = (int64_t)x; a["realm_name"] = S(theme::realm_name(w, x)); a["men"] = w.faction(x).wars.empty() ? (int64_t)chr::war_answer_men(w, x) : (int64_t)0;   // one at war elsewhere sends nobody
+                (pass ? bound : would).push_back(a);
+            }
+        const bool crown = f.leader == p->id;
+        d["league_ok"] = crown && lc.why == chr::DR_OK; d["league_reason"] = String(chr::directive_reject_token(crown ? lc.why : chr::DR_NOT_RULER));
+        d["league_would"] = would; d["league"] = bound; d["league_cost"] = (int64_t)chr::fxl_floor(lc.cost);
         d["answer"] = answer; d["own_men"] = men;
         out.push_back(d);
     }
@@ -1264,7 +1276,7 @@ Array Chronicle::war_terms(int64_t actor_id) const {
             }
         d["answer"] = answer;
         Array terms;
-        for (int k = chr::DIR_TERMS_WHITE; k < chr::DIR_COUNT; ++k) {
+        for (int k = chr::DIR_TERMS_WHITE; k < chr::DIR_CALL_LEAGUE; ++k) {
             const chr::WarTerms t = chr::terms_check(w, fid, (chr::u8)k, town);
             chr::DirectiveReject r = t.why;
             if (r == chr::DR_OK && f.leader != (chr::EntityId)actor_id) r = chr::DR_NOT_RULER;

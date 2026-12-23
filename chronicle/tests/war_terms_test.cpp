@@ -13,6 +13,8 @@
 //   [9] politics.war_levy_floor_share: a realm's fewest hands follow its people, from 40 to 120; at 0 they are 40.
 //   [10] a player's days at the walls (BP_SIEGE): a storm won does a third of the siege, walls held buy time, a sally won
 //       raises it and counts as a battle won, the gates open only past half; the same act replays the same.
+//   [11] a small crown's league (DIR_CALL_LEAGUE): those who would answer are named with their men and the price; it binds them
+//       by treaty, costs coin and the strong neighbour's good will, and their men march in the caller's host.
 // Planted faults (by hand, reverted; docs/cloud/u/WAR.md): no enemy host -> [1]/[2] fail; no hold -> [1] fails;
 // no upkeep -> [3] fails; no feed rule -> [4] fails; terms ignoring the score -> [5] fails; war_answer not called -> [7] fails; war_dictate returning false -> [8] fails; the floor left at 40 -> [9] fails;
 // a storm that gains nothing, a sally that never raises, no rest for the beaten host, gates open at any time -> [10] fails.
@@ -91,6 +93,7 @@ const Event* battle_between(const World& w, EntityId a, EntityId b, Tick since) 
     return nullptr;
 }
 fx F0(i64 a, i64 b) { return FXR(a, b); }
+bool faction_alive_test(const World& w, EntityId x) { return x && id_type(x) == T_FACTION && (w.faction(x).flags & FF_ALIVE) && w.faction(x).kind == FK_REALM; }
 std::string n(i64 v) { return std::to_string(v); }
 } // namespace
 
@@ -404,6 +407,56 @@ int main() {
         check(d.load_bytes(again, kSchema, err), "save.reload", err);
         d.run_until(dawn + 2 * TICKS_PER_DAY, nullptr);
         check(a.state_hash(nullptr) == d.state_hash(nullptr), "save.bit_identical_after_a_reload_in_war");
+    }
+    // ---------------------------------------------------------------- [11] a small crown calls a league
+    {
+        Chronicle g(nullptr, 64); std::string err;
+        EntityId small = 0, big = 0, btown = 0;
+        for (u64 seed = 1; seed <= 12 && !small; ++seed) {
+            Knobs k;
+            if (!k.load(kSchema, kPreset, {{"politics.model", "living"}, {"politics.war_levy_floor_share", "0.1"}}, err)) return 2;
+            g.create(k, seed);
+            g.run_until(T0, nullptr);
+            const World& m = g.world();
+            for (auto& f : m.factions) {
+                if (!(f.flags & FF_ALIVE) || f.kind != FK_REALM || !f.capital || !f.wars.empty() || f.treasury < fxl_from_int(500) || small) continue;
+                for (EntityId sid : f.settlements)
+                    for (u32 j : m.routes[id_index(sid)]) {
+                        const EntityId o = m.settlements[j].owner;
+                        if (small || !o || o == f.id || !faction_alive_test(m, o) || !m.faction(o).wars.empty()) continue;
+                        if (league_check(m, f.id, o).why == DR_OK) { small = f.id; big = o; btown = m.settlements[j].id; }
+                    }
+            }
+        }
+        check(small != 0, "league.a_small_realm_and_those_who_would_answer");
+        if (small) {
+            const World& m = g.world();
+            const EntityId who = crown_player(g, small);
+            const LeagueCall call = league_check(m, small, big);
+            i64 men = 0;
+            for (EntityId x : call.partners) if (m.faction(x).wars.empty()) men += war_answer_men(m, x);
+            check(call.why == DR_OK && !call.partners.empty() && (i32)call.partners.size() >= 1, "league.named_before_the_call", n((i64)call.partners.size()) + " realms, " + n(men) + " men");
+            check(league_check(m, big, small).why == DR_NOT_FEARED, "league.no_call_against_a_weaker_neighbour");
+            const fxl coin = m.faction(small).treasury;
+            const i32 op0 = m.opinion(m.person(m.faction(big).leader), who);
+            directive(g, who, small, DIR_CALL_LEAGUE, btown);
+            check(league_with(m, small, big).size() == call.partners.size() && league_check(m, small, big).why == DR_ACTIVE, "league.bound_by_treaty_once");
+            check(m.faction(small).treasury == coin - call.cost && call.cost == fxl_from_int(25 * (i64)call.partners.size()), "league.the_envoys_cost");
+            check(m.opinion(m.person(m.faction(big).leader), who) < op0, "league.the_strong_neighbour_bears_a_grudge");
+            const i64 own = war_levy_estimate(m, small), theirs = war_power(m, big);
+            directive(g, who, small, DIR_DECLARE_WAR, btown);
+            const Tick t1 = m.tick;
+            std::vector<u8> eve2 = g.save_bytes();
+            g.run_until(war_march_tick(m, t1) + 1, nullptr);
+            const i64 host = army_alive(m, small) ? m.party(m.faction(small).army).troops : 0;
+            check(host >= own + men - (own + men) / 10 && host <= own + men && host > own, "league.its_men_march_in_the_callers_host", n(own) + " + " + n(men) + " -> " + n(host) + " against " + n(theirs));
+            Chronicle g2(nullptr, 64);
+            check(g2.load_bytes(eve2, kSchema, err), "league.load", err);
+            Chronicle g3(nullptr, 64);
+            g3.load_bytes(eve2, kSchema, err);
+            g2.run_until(m.tick + TICKS_PER_DAY, nullptr); g3.run_until(m.tick, nullptr); g3.run_until(m.tick + TICKS_PER_DAY, nullptr); g.run_until(m.tick + TICKS_PER_DAY, nullptr);
+            check(g2.save_bytes() == g3.save_bytes() && g2.save_bytes() == g.save_bytes(), "league.save_and_load_the_same");
+        }
     }
     std::printf("war_terms: %s (%d failures)\n", g_fails ? "FAILED" : "ok", g_fails);
     return g_fails ? 1 : 0;
