@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-23 06:31 UTC (running: 053618_one-trial test_db_boss_duels, 062433_dungeons test_site_moments, 062433_dungeons test_site_moments -- --plant=harsh --only=mine; 253 suites waiting)
+Heartbeat: 2026-12-23 06:32 UTC (running: 053618_one-trial test_db_boss_duels, 062433_dungeons test_site_moments, 053618_one-trial_s4b test_flagon_night_counts, 053618_one-trial test_flagon_night_counts (changed copy: presses ValleyRest card); 251 suites waiting)
 
 ## Now
 | request | branch | commit | state |
@@ -18,7 +18,7 @@ Heartbeat: 2026-12-23 06:31 UTC (running: 053618_one-trial test_db_boss_duels, 0
 | 053618_one-trial_s4b | claude/trial-s4b | 427dbe9d | 3/4 done, 0 red |
 | 060123_one-trial2 | claude/pc-one-trial | b6d58511 | 8/8 done, 3 red |
 | 061124_dungeons | claude/prod-hoard-call | 507462ce | 3/13 done, 0 red |
-| 062433_dungeons | claude/prod-moments | 6676012c | 0/4 done, 0 red |
+| 062433_dungeons | claude/prod-moments | 6676012c | 1/4 done, 1 red |
 
 ## Log
 - 2026-12-23 05:18 UTC: GT6 session started; toolchain building.
