@@ -334,6 +334,8 @@ static func _boss_reach(p: Dictionary, b: Dictionary, lv: int, rm: Dictionary, f
 						if not full.call(c.x + dx, y - 1, c.z + dz) or full.call(c.x + dx, y, c.z + dz):
 							continue
 						var q := Vector3i(c.x + dx, y, c.z + dz)
+						if q.x < lo.x or q.x >= hi.x or q.z < lo.z or q.z >= hi.z:
+							break                                   # (out of the room)
 						if not reach.has(q) and not stands.has(q) and _body_fits(q, full):
 							stands[q] = true
 							next.append(q)

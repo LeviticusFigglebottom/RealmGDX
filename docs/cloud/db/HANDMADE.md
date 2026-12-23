@@ -28,6 +28,11 @@ second engine.
     Built by `SiteDungeonBuilder._view`.
   - `entries`: rooms a stair sets you down in beside the level's own entry. Level 0 holds both the beginning and the end;
     the levels between are the way round. The walk lint and the clue check start from them as well.
+  - `steps` on a room, `{"side": "e", "rise": 32}`: it is come down into. From the edge of the floor that is fought on (102
+    from the middle) treads 6 deep and 4 high rise to that wall over the room's whole width, then a landing to the wall. A way
+    in that wall ends at their head, so the room before it stands `rise` higher. Nothing is set on them or at their foot.
+    Built by `SiteDungeonBuilder._lay_steps`. The room must be long enough: half length = 102 + 6 x (risers - 1) + a landing
+    of 20 or more.
   - `name` on a room: the author's name for it, used by documents, tests and the drawings below.
 - In these dungeons a lever or key held by a puzzle is given by solving it. Taking the lever without the puzzle is refused
   ("It will not move. The mechanism in this room holds it."). Forcing, skill, magic and the priced skip still work.
@@ -42,6 +47,24 @@ Write the document, add its id to `handmade/index.json`, then
 `godot --headless --path game --script res://world/dungeons/tools/preset_check.gd -- --ids=<id> --draw`. It draws each level
 and names every fault. `--lint` leaves out the voxels, `--seeds=7:taiga,55:deepwood` proves other dressings.
 Coordinates are voxels, 16 to the metre: x to the east, z to the south, floors at multiples of 4.
+
+### The last way down
+
+Four of the six stories go down, and their last way does too: one comes out on a landing over the boss's floor, sees the boss
+from above, and goes down steps that belong to the room. The Borrowed Supper and the Widow's Light stay level.
+
+| dungeon | boss's room (half, floor to roof) | way in | down | risers x tread | clear width of the way down | least height over the steps | clear disc |
+|---|---|---|---|---|---|---|---|
+| `tower_downward` | round 168 x 116, 76 | east, 52 wide | 32 (2.0 m) | 8 x 6 | 52 | 44 | 114 |
+| `last_shift` | hall 164 x 114, 72 (its vault goes up to 94) | east, 56 wide | 32 (2.0 m) | 8 x 6 | 57 | 59 | 109 |
+| `drowned_choir` | round 170 x 118, 80 | west, 60 wide | 36 (2.25 m) | 9 x 6 | 60 | 44 | 110 |
+| `house_that_counts` | square 156 x 112, 76 | east, 52 wide | 24 (1.5 m) | 6 x 6 | 53 | 52 | 112 |
+
+Voxels, seed 4242, after dressing. The steps themselves run the whole width of the room (the width in the table is the strip
+before the door). That is on purpose: a boss walks straight at a hero, so a narrow flight with open sides would leave him stuck
+under its edge. The rooms grew along one axis only (they were 112 to 118 half); the middle, the well over it and the disc are
+where they were. What lies above went up with them: the Tower's galleries stand at 132 (were 120), the Choir's gallery at 120
+(was 112), the House's chapel at 120 (was 104).
 
 ## Where they stand and who speaks of them
 
@@ -219,19 +242,19 @@ A roll of names read aloud by nobody, always one short. Through a grating in the
 Level 0, the chapel:
 
 
-                              bbbbbb
-                              b B  b
-              ddddddddd       bbbbbb
-   eeeeeeeecccdcccccccdccc       .
-   e  E   ec..d   D   d  c       ?
-   e      ec  d       d  c   aaaaaaaa
-   eeeeeeeec  d  ###  d  c   a      a
-           c  ddddddddd  c.!.a  A   a
-           c             c   a      a
-           c             c   aaaaaaaa
-           ccccccccccccccc
+                                cccccc
+                                c C  c
+              ddddddddd         cccccc
+   eeeeeeeeaaadaaaaaaadaaaaaa      .
+   e  E  ae...d   D   d     a      ?
+   e     ae   d       d     a  bbbbbbbb
+   eeeeeeee   d  ###  d     a  b      b
+         a    ddddddddd     a!.b  B   b
+         a                  a  b      b
+         a                  a  bbbbbbbb
+         aaaaaaaaaaaaaaaaaaaa
 
-  A ante (floor 24, stair_up); B heir (floor 24, secret); C tomb (floor 24, boss); D chapel (floor 104, entrance); E lodge (floor 104, stair_down)
+  A tomb (floor 24, boss); B ante (floor 48, stair_up); C heir (floor 48, secret); D chapel (floor 120, entrance); E lodge (floor 120, stair_down)
 Level 1, the family vaults:
 
    hhhhhhhh                                 iiiiiiii
@@ -288,18 +311,18 @@ Level 0, the great shaft:
     gggggg
   eeeeeeeeee   ddddddddddd
   e        e...d         d
-  e   E    e bbdbbbbDbbbbdbb   cccccccccc
-  e        e b d         d b   c        c
-  e        e.b.d   #############aaaCaaaac
-  eeeeeeeeee b ddddddddddd b   c       ac
-      .      b             b.!.cccccccccc
-   ffffffff  b             b   a       a
-   f  F   f  b             b   aaaaaaaaa
-   f      f  bbbbbbbbbbbbbbb
-   ffffffff
+  e   E   aeaaadaaaaDaaaadaaaaacccccccccc
+  e       ae   d         d    ac        c
+  e       ae...d   #############   C    c
+  eeeeeeeeee   ddddddddddd    ac        c
+      .   a                   acccccccccc
+   ffffffff                   a.!bbbbbbbbb
+   f  F   f                   a  b   B   b
+   f      faaaaaaaaaaaaaaaaaaaa  b       b
+   ffffffff                      bbbbbbbbb
 
 
-  A ante (floor 24, stair_up); B forge (floor 24, boss); C windlass (floor 104, lever); D gate (floor 168, entrance); E guard (floor 168); F gate_stair (floor 168, stair_down); G mark (floor 168, secret)
+  A forge (floor 24, boss); B ante (floor 56, stair_up); C windlass (floor 104, lever); D gate (floor 168, entrance); E guard (floor 168); F gate_stair (floor 168, stair_down); G mark (floor 168, secret)
 Level 1, the brewhall deep:
 
                   gggggggggggggggg         hhhhhhhhhhh
@@ -382,17 +405,17 @@ Level 0, the well:
    gggggggg  f         f
    g  G   g  f         f
   cgccccccgc.f    F    f  eeeeeeeeee
-  cggggggggcbfbbbbbbbbbfbbe        e
-  c   C    c.f.........f.be   E    e
-  c        c f  ###### f be  aaaaaaea
-  cccccccccc fffffffffff beeeeeeeeeea
-      ?    b             b.!.a  A   a
-   ddddddd b             b   a      a
-   d  D  d b             b   aaaaaaaa
-   ddddddd bbbbbbbbbbbbbbb
+  cggggggggcafaaaaaaaaafaaeaaa     e
+  c   C a  c.f.........f..e  aE    e
+  c     a  c f  ###### f  e  a  bbbebbbb
+  cccccccccc fffffffffff  eeeeeeeeee   b
+      ? a                    a!.b  B   b
+   ddddddd                   a  b      b
+   d  D ad                   a  bbbbbbbb
+   dddddddaaaaaaaaaaaaaaaaaaaa
 
 
-  A ante (floor 24, stair_up); B sanctum (floor 24, boss); C west (floor 120); D study (floor 120, secret); E east (floor 120); F vestibule (floor 200, entrance); G first_turn (floor 200, stair_down)
+  A sanctum (floor 24, boss); B ante (floor 56, stair_up); C west (floor 132); D study (floor 132, secret); E east (floor 132); F vestibule (floor 200, entrance); G first_turn (floor 200, stair_down)
 Level 1, the storey of books:
    eeeeeeeeee
    e        e         bbbbbbbb
@@ -499,25 +522,25 @@ Level 0, the nave:
        iiiiii      g          g
       hhhhhhhh     g          g
       h      h     g    G     g
-      h  H   h...ddgddddddddddgdd  eeeeeeeeeee
-      h      h   d g          g d  e         e
-   aaahhhhhhhh   d g  ##############    E    e
-   a        a    d gggggggggggg d  e         e
-   a   A    a==!=d      D       d  e         e
-   a        a    d              d  eeeeeeeeeee
-   aaaaaaaaaa    d              d   fffffffff
-        .        d              d   f   F   f
-        .        dddddddddddddddd   f       f
-    bbbbbbbb                        fffffffff
-    b  B   b
-    b      b...  cccccccc
-    bbbbbbbb  ...c  C   c
-                 c      c
-                 cccccccc
+      h  H   haaaaagaaaaaaaaaagaaaaeeeeeeeeeee
+      h      ha    g          g    e         e
+bbbbbbhhhhhhhha    g  ##############    E    e
+b        b    a    gggggggggggg    e         e
+b   B    b==!=a         A          e         e
+b        b    a                    eeeeeeeeeee
+bbbbbbbbbb    a                    afffffffff
+     .        a                    af   F   f
+     .        aaaaaaaaaaaaaaaaaaaaaaf       f
+ cccccccc                           fffffffff
+ c  C   c
+ c      c.....   dddddddd
+ cccccccc    ....d  D   d
+                 d      d
+                 dddddddd
 
 
 
-  A sump (floor 24, lever); B sump_steps (floor 24, stair_up); C treasury (floor 24, reward); D altar (floor 24, boss); E loft (floor 112); F loft_steps (floor 112, stair_down); G portico (floor 200, entrance); H west_steps (floor 200, stair_down); I vestry (floor 200, secret)
+  A altar (floor 24, boss); B sump (floor 60, lever); C sump_steps (floor 60, stair_up); D treasury (floor 60, reward); E loft (floor 120); F loft_steps (floor 120, stair_down); G portico (floor 200, entrance); H west_steps (floor 200, stair_down); I vestry (floor 200, secret)
 Level 1, the first terrace:
 
   gggggggg     bbbbbbbbbbbb       eeeeeeeeeeee
@@ -626,12 +649,13 @@ Level 4, the last terrace:
 | P0 | six documents, the sizes asked for, six kinds |
 | P1 | plan lint, judge, way sizes (main 48-72 x 48, side 36 x 40, one crawl a level at most), a loop for every pack, solver, fair clues, the boss meant, the relic in the hoard, every room furnished, words; four seeds and biomes |
 | P2 | every level builds; walk lint; `DungeonSpace.check` after dressing (disc 64, +3 a foe past the third, boss 96, 44 clear); the boss's place seen by an eye standing in the first room |
+| PS | the four that go down: the way in 24 to 40 over the floor that is fought on, steps 48 or wider, risers of 4, 44 clear over them, the disc of 96, no place on foot or by jumps out of the boss's reach, no room above cut into; the other two level |
 | P3 | played from the mouth to the boss and out with every door shut until opened, puzzles by their own moves, no secret needed; then every secret; save and load; one door from the boss to the way in |
 | P4 | no two alike in plan (nearest pair 0.13, limit 0.35) |
 | P5 | same record, same plan, on workers too; other records untouched |
 | P6 | at most one of each a world, only where it fits, deterministic, prefix-stable, region digest unmoved |
 | P7 | on no list before it is spoken of, spoken of, saved, relic hooks, own words |
-| F1-F13 | a planted fault for each, all caught |
+| F1-F13, PS-F1 to F3 | a planted fault for each, all caught (of the steps: a level way in; a riser of 6; a ledge the boss does not follow onto) |
 
 `test_foes_come` and `DungeonPaths` (the PC's `claude/fix-foes-come`) are **outstanding**: not merged here on purpose. The
 loops for every pack are checked in the plan (P1), not yet with that branch's paths.
@@ -739,18 +763,19 @@ reason the dungeon is laid out as it is. Stand where it says, in the hero's own 
 | 6 | widows_light | the wreck, north door | south | boss, water rising at 60 in a hundred |
 | 7 | house_that_counts | level 1, the chapel, at the north kerb of the grating | down and south | the tomb's floor and lamp through the grate |
 | 8 | house_that_counts | the court of bells (level 2), west door | east | five bells, statues; the moment's line |
-| 9 | house_that_counts | the tomb, east door | west and up | the founder, and the grating above him |
+| 9 | house_that_counts | the tomb, the landing inside the east door | west and down, then up | the founder, and the grating above him |
 | 10 | last_shift | level 1, the gatehouse, at the north kerb of the shaft | down | the forge's red floor at the bottom |
 | 11 | last_shift | the windlass hall, at the west window | west and down | the same shaft from halfway |
 | 12 | last_shift | the smelters (level 3), on the bridge | both ways | the plank deck and the drop |
-| 13 | last_shift | the forge, east door | west | the thrall, the hearth, room to swing |
+| 13 | last_shift | the forge, the landing inside the east door | west and down | the thrall, the hearth, room to swing |
 | 14 | tower_downward | level 1, the first room, at the north kerb of the well | down and south | the bridge below, then one lamp and the reader |
 | 15 | tower_downward | on the bridge, middle | up, then down | the grate you looked through, the reading room |
 | 16 | tower_downward | the orrery (level 3), west side | east | rings, stars; the moment's line |
 | 17 | drowned_choir | level 1, the portico, at the north kerb of the pool | down and south | the altar far below, lit |
 | 18 | drowned_choir | the singers' gallery, at the west window | west and down | the altar again, nearer |
 | 19 | drowned_choir | the hall of five sluices (level 3), north door | south | the pool, five wheels' place; the moment's line |
-| 20 | drowned_choir | the high altar, west passage | east | the hag, the well above |
+| 20 | drowned_choir | the high altar, the landing inside the west passage | east and down | the hag, the well above |
+| 21 | tower_downward | the reading room, the landing inside the east door | west and down | the lich below, the steps' whole width, her lamp |
 
 What to judge: is the end lit enough to read from the first room (the wells of the shaft, the tower and the nave are about 6.5 m deep between
 the grate and the roof below); do bars and grate read as bars and not as noise; are the tall rooms black at the top.
