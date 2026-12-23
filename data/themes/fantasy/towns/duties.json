@@ -1,7 +1,7 @@
 {
  "format": "realm-town-duties",
  "schema_version": 1,
- "doc": "Cloud W (lead, 2026-12-23: services by role in every town): which house of a town serves which duty. `kinds` are tried in order: the first kind the town has serves it, so a hamlet without an apothecary has its remedies brewed at the inn. TownDuties (game/world/townlife/parts/town_duties.gd) finds the house and puts the duty's row on its card; `station` is StationCraft's. {keeper} is the house's own keeper. In the home valley the stations stand in the open with prompts of their own, so no row is added there.",
+ "doc": "Cloud W (lead, 2026-12-23: services by role in every town): which house of a town serves which duty. `kinds` are tried in order: the first kind the town has serves it, so a hamlet without an apothecary has its remedies brewed at the inn. TownDuties (game/world/townlife/parts/town_duties.gd) finds the house and puts the duty's row on its card; `station` is StationCraft's. {keeper} is the house's own keeper. Only `id` and `kinds` are needed: a row without `station` is only looked up (its lane has a card of its own), and `home_prop` may name its grounded prop in the home valley. In the home valley the stations stand in the open with prompts of their own, so no row is added there.",
  "duties": [
   {"id": "forge", "kinds": ["smith", "armourer", "general_shop"], "station": "forge",
    "row": "Work at the forge", "hint": "Your own hands, {keeper}'s fire and anvil.",
