@@ -1,4 +1,4 @@
-# Result 1223_105754_look-batch2b (partial, 14:58 UTC, by GT5; 16 of 18)
+# Result 1223_105754_look-batch2b (partial, 16:06 UTC, by GT5; 17 of 18)
 - taken by GT5, 2026-12-23 10:59 UTC
 - branch: claude/pc-one-batch2 @ 9f1d60db; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -20,8 +20,9 @@
 | test_horse_ride | PASS | 46 | 1.9 | 0 | 1 |
 | test_out_of_the_water | **red** (exit 5) | 1120 | 2.9 | 0 | 1 |
 | test_settlement_reasons | PASS | 196 | 3.8 | 0 | 1 |
+| test_nature | PASS | 155 | 4.5 | 0 | 0 |
 
-Still to come: test_nature, test_walk_smooth
+Still to come: test_walk_smooth
 
 ### test_settlement_actors: failing lines
 ```
