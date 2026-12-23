@@ -1,4 +1,4 @@
-# Result 1223_125532_worldgen (part, 4 to come, 13:11 UTC, by GT3)
+# Result 1223_125532_worldgen (part, 3 to come, 13:18 UTC, by GT3)
 - branch: claude/prod-worldgen-land @ 1f092a557; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **A thing beside the tests: 1f092a55 turns all 312 lines of `game/dialogue/dialogue_context.gd` into CRLF and changes no word in them.** Everybody else's edit of that file will conflict with it; better taken back before the merge.
@@ -15,7 +15,7 @@ seed424242_tiny_cold b3b4209c9461e0f220d3b86bfa1e7c91b11f8234c61c588d390bc2da2e9
 
 **test_region_sweep, first run, with two or three jobs beside it: three red rows, and two of them hang on load:** the ground 250 m ahead was late at 85 of 321 and 24 of 452 looks (under the rider it was always there, 0 misses), and static memory ended at 2174 MB after 2120 before. It runs again alone, then alone on 5f10b7bc.
 
-2 pass, 7 not; SCRIPT ERROR 0; leaks at exit: none
+2 pass, 8 not; SCRIPT ERROR 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -28,6 +28,7 @@ seed424242_tiny_cold b3b4209c9461e0f220d3b86bfa1e7c91b11f8234c61c588d390bc2da2e9
 | test_region_plan.run2 | **red** | 61 | 1.9 | 2 |
 | test_region_sites | PASS | 167 | 3.0 | 2 |
 | test_region_sweep | **red** | 376 | 3.8 | 2 |
+| test_region_sweep.alone_on_5f10b7bc | **red** | 320 | 3.8 | 0 |
 
 test_land_of_plant_atlas:
 ```
@@ -74,6 +75,13 @@ FAIL east to west (2120 m in 64 s): the ground under the focus was live at every
 FAIL corner to corner (2998 m in 91 s): the ground under the focus was live at every one of 452 looks (0 misses) and so was the ground 250 m ahead (24 misses)
 FAIL static memory is back where it began: 2120 MB before, 2680 MB at the peak of the sweep, 2174 MB after
 REGION SWEEP: 3 FAILED
+```
+
+test_region_sweep.alone_on_5f10b7bc:
+```
+FAIL east to west (2120 m in 64 s): the ground under the focus was live at every one of 322 looks (0 misses) and so was the ground 250 m ahead (82 misses)
+FAIL static memory is back where it began: 2119 MB before, 2700 MB at the peak of the sweep, 2175 MB after
+REGION SWEEP: 2 FAILED
 ```
 
 test_region_lands_seeds_12_sizes_tiny_small_large, all L, T, W, Q and S lines:
