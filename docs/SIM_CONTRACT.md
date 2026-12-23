@@ -1987,6 +1987,11 @@ runs every midnight **before** the caravan pass (`caravan_hazards`, `sys_economy
 - A road raid is `EK_CARAVAN_LOST` with `subkind` = bandits or beasts and actor 1 = the town it was lost near (the
   army raid keeps subkind 0 and actor 1 = the enemy realm); the cargo is gone, the caravan rests 30 days at home and a
   `caravan_missing` Situation opens as for the army raid.
+- **Detours (2026-12-23).** With a player joined and `economy.caravan_raid_rate` above 0, the caravan pass takes 2.5 x the
+  outlaws' danger of a trip off its worth: half the province's danger + max(0, 0.5 - the town's safety), the worse of
+  home and goal. To a town whose safety is at its floor nobody sets out; its carts go to the next best town. The same
+  serial pass lets a town's safety grow back to 0.6 (4 % of what it lacks every ten days) while no `threat` Situation is
+  open there: a captain killed, or an outlaw time run out, opens the road again. `get_settlements` gives `road_danger`.
 - No player: the pass never runs, so the six goldens and every world without a player are unchanged at any knob value
   (only `KNOB` differs when a knob is set). History before the first join is the same. Tests:
   `chronicle/tests/caravan_delay.sh` (neutrality, delays move arrivals and caravans land no earlier, war detours name
