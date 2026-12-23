@@ -87,4 +87,6 @@ It is so in both hold plans (0 and 1), in hold 1 with the key `lock0` out of rea
 
 mine: 10 of 10, MO4 is mended. **siege_tunnel MO8 now says why: a wolf (`site_0/L0R01/wolf#0`) stands in the way that should fall,** and by MO3's own rule it does not fall on a body. The moment behaves as meant; the test has to take a way with nobody in it, or put the wolf out of it first.
 
+In all: mine, ice_cavern and lava_depth green; siege_tunnel red by the wolf; spire red, and that one is the game's.
+
 
