@@ -28,13 +28,14 @@ func _stand_near(p: Variant, at: Vector3, yaw: float, m: float) -> bool:
 
 
 ## Boxes of the woods (not the form's own, nor the ground) within `rad` of `mid`.
-func _trees(v: LivingValley, form: Node, mid: Vector3, rad: float, say := false) -> int:
+## Up to `tall` metres: a crown spread over the top of a low form is a roof, not a tree through it.
+func _trees(v: LivingValley, form: Node, mid: Vector3, rad: float, say := false, tall := 3.7) -> int:
 	var sp := CylinderShape3D.new()
 	sp.radius = rad
-	sp.height = 3.0
+	sp.height = maxf(tall, 1.7) - 0.7
 	var q := PhysicsShapeQueryParameters3D.new()
 	q.shape = sp
-	q.transform = Transform3D(Basis.IDENTITY, mid + Vector3(0, 2.2, 0))
+	q.transform = Transform3D(Basis.IDENTITY, mid + Vector3(0, 0.7 + sp.height * 0.5, 0))
 	q.collision_mask = 1
 	q.exclude = [v.player_actor.get_rid()]
 	var n := 0
@@ -115,6 +116,7 @@ func _one(p: Variant, pl: ValleyPlaces, vm: ValleyMounts, r: Dictionary) -> void
 	var known0 := found.has(id)
 	var road: Vector2 = r["road"]
 	var far := road.distance_to(Vector2(at.x, at.z))
+	var off_m := clampf(far, 15.0, OFF_M)             # he comes from the road, not from behind it
 	if far <= ScenicStand.seen_m("sc:" + f) - 4.0:
 		LJ.stand(v, Vector3(road.x, v.world.ground_y_at(road.x, road.y), road.y), at)
 		await p.frames(5)
@@ -127,7 +129,7 @@ func _one(p: Variant, pl: ValleyPlaces, vm: ValleyMounts, r: Dictionary) -> void
 		_gate("ST7 " + f, found.has(id), "made out from the road, %.0f m off" % far, str(pl.sees(v, at, ScenicStand.seen_m("sc:" + f), ScenicStand.tall_m("sc:" + f))))
 	else:
 		print("  %s lies %.0f m off the road, farther than it is made out (%.0f)" % [f, far, ScenicStand.seen_m("sc:" + f)])
-	var floor_in := await _stand_near(p, at, yaw, OFF_M)
+	var floor_in := await _stand_near(p, at, yaw, off_m)
 	for more in 5:                                    # a busy machine: the ground gets another while
 		if floor_in:
 			break
@@ -137,10 +139,15 @@ func _one(p: Variant, pl: ValleyPlaces, vm: ValleyMounts, r: Dictionary) -> void
 			break
 		await p.frames(1)
 	await p.frames(40)
-	var node := pl.scenic.node_of(id)
 	var mid := ScenicStand.middle(at, yaw, f)
+	for i in 900:                                     # shaped on the plan's heights first, and again when the ground itself is in: a machine's time
+		var n0 := pl.scenic.node_of(id)
+		if n0 != null and absf(n0.global_position.y - v.world.ground_y_at(mid.x, mid.z)) < 0.03:
+			break
+		await p.frames(1)
+	var node := pl.scenic.node_of(id)
 	var rad := ScenicStand.radius_of("sc:" + f)
-	var inside := _trees(v, node, Vector3(mid.x, v.world.ground_y_at(mid.x, mid.z), mid.z), rad - 0.5, true)
+	var inside := _trees(v, node, Vector3(mid.x, v.world.ground_y_at(mid.x, mid.z), mid.z), rad - 0.5, true, ScenicStand.tall_m("sc:" + f))
 	var round_it := 0
 	for k in 12:
 		var q := mid + Vector3(cos(TAU * k / 12.0), 0, sin(TAU * k / 12.0)) * (rad + 9.0 + 6.0 * float(k % 3))
@@ -168,7 +175,7 @@ func _one(p: Variant, pl: ValleyPlaces, vm: ValleyMounts, r: Dictionary) -> void
 		"on foot by day", "seen from %.0f m %s, %.1f m short, '%s' | %s" % [OFF_M, seen_at, left, prompt, said])
 
 	# The horse, set down beside him 45 m off; E up, W there, E down.
-	await _stand_near(p, at, yaw, OFF_M)
+	await _stand_near(p, at, yaw, off_m)
 	var hb := vm.body(v.local_slot)
 	var me: Vector3 = v.player_actor.global_position
 	var side := Vector3(cos(yaw), 0, -sin(yaw)) * 1.5
