@@ -1,4 +1,4 @@
-# Result 1223_142702_dungeons (final, 14:34 UTC, by GT8)
+# Result 1223_142702_dungeons (part, 1 to come, 14:34 UTC, by GT8)
 - branch: claude/prod-ladders@24682fd3; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -52,5 +52,7 @@ SUMMARY test_site_ladders: 1 passed, 2 failed
 ```
 
 Run on claude/prod-ladders 24682fd3, as the text asks.
+
+LA1, LA2 green; LA3 still red; **LA4, expected red with --owed, is green** (dropped a metre before it he stays there and takes it after). `--plant=bare`: LA2 red as asked. A copy of the test with more prints runs next (trace_of_LA3) to see what keeps him off in LA3.
 
 
