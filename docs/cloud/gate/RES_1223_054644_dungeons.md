@@ -6,6 +6,7 @@ It parses and runs. **First run: 12 passed, 3 failed, 5 SCRIPT ERRORs.**
 - The SCRIPT ERROR, five times: `site_moments.gd:384` in `SiteMoments._berth`: Invalid access to property or key 'sand' on a base object of type 'Dictionary'. smugglers_cove is staged in 0 of 6 levels.
 - barrow: 5 of 6 staged, and each staged one adds an UNREACHABLE_POINT set_piece.
 - MO4 from within gets 0 pulls: red **without** a plant too, so it says nothing about --plant=harsh.
+- Plants, against the first run: **forget** adds MO7 twice (caught). **walled --only=mine** adds "MO4 from the outside" and "MO4 loaded again" (caught). **harsh --only=mine** adds MO3 "not on him in the way (fell: true)" (caught).
 
 | suite | verdict | s | SCRIPT ERROR |
 |---|---|---|---|
