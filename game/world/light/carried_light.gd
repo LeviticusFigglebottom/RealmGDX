@@ -51,6 +51,12 @@ static func flame_at(actor: RigActor, belt := false) -> Vector3:
 	return actor.global_position + actor.global_basis.orthonormalized() * (BELT if belt else HOLD)
 
 
+## Has the hero of `slot` a flame in his hand that burns now? (The braziers under ground: SitePuzzleStage.)
+func is_lit(slot: int) -> bool:
+	var lamp: Variant = _lamps.get(slot, null)
+	return lamp is OmniLight3D and is_instance_valid(lamp) and (lamp as OmniLight3D).visible
+
+
 func _here() -> LightHere:
 	var w: Variant = host.get(&"world") if is_instance_valid(host) else null
 	return (w as ValleyWorld).light_here if w is ValleyWorld and is_instance_valid(w) else null
