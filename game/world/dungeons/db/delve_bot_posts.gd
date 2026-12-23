@@ -206,7 +206,8 @@ func _den(pl: SitePostsLive) -> bool:
 	var boss := String(pl.laid.den.id)
 	match kind:
 		"riddle":
-			if not pl.points.has("ask") or not _go((pl.points.ask as Dictionary).cell):
+			if not pl.points.has("ask") or not _go((pl.points.ask as Dictionary).cell) or pl._boss().is_empty():
+				_note("den:riddle:not reached")
 				return true
 			_use("p|ask")
 			bot._wait_as("solve", float(bot.pace.get("read_s", 6.0)) + 15.0)
@@ -215,9 +216,16 @@ func _den(pl: SitePostsLive) -> bool:
 				return true
 			_use("p|answer:%d" % i)
 			_note("den:riddle:" + ("right" if i == 0 else "wrong"))
+			if i == 0:                                   # what was kept there is his now
+				for id: String in bot._points():
+					var mp: Dictionary = bot._points()[id]
+					if id.begins_with("reward:") and String(mp.get("room", "")) == String(pl.laid.den.room) and _go(mp.pos):
+						bot._wait_as("use", float(bot.pace.get("use_s", 2.0)))
+						_use(id)
 		"round":
 			var gap := "in:" + String(pl.laid.den.room)
-			if not pl.points.has(gap) or not _go((pl.points[gap] as Dictionary).cell):
+			if not pl.points.has(gap) or not _go((pl.points[gap] as Dictionary).cell) or pl._boss().is_empty():
+				_note("den:round:not reached")
 				return true
 			var r := _use("p|" + gap)
 			bot._wait_as("walk", float(r.act.seconds))
@@ -230,7 +238,12 @@ func _den(pl: SitePostsLive) -> bool:
 			_strike(boss)
 			_low(false)
 		"trap":
-			if not pl.points.has("rope") or not _go((pl.points.rope as Dictionary).cell):
+			# it gets up as he comes in: he runs for the rope before he draws his blade
+			bot._ignored[boss] = true
+			var there := pl.points.has("rope") and _go((pl.points.rope as Dictionary).cell)
+			bot._ignored.erase(boss)
+			if not there or pl._boss().is_empty():
+				_note("den:trap:not reached")
 				return true
 			var b := pl._boss()
 			b["called_slot"] = bot.pslot                # he shouts: it comes to him by the way under the stone

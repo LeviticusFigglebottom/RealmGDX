@@ -248,7 +248,7 @@ static func _lay_held(h: Dictionary, plan: Dictionary, C: Dictionary, stand: Arr
 	if placed.is_empty():
 		return
 	var rm: Dictionary = (C.rooms as Dictionary)[room]
-	(out.held as Array).append({room = room, ids = ids, bow = bow, face = door, round = String(h.round),
+	(out.held as Array).append({room = room, from = String(h.from), ids = ids, bow = bow, face = door, round = String(h.round),
 		lo = Vector3((rm.lo as Vector3i) - (C.origin as Vector3i)), hi = Vector3((rm.hi as Vector3i) - (C.origin as Vector3i))})
 
 
@@ -897,7 +897,7 @@ func watch_comes(k: int, player_slot: int) -> int:
 			var rec := _rec(id)
 			if rec.is_empty() or not bool(rec.get("watch", false)):
 				continue
-			rec.merge({alive = true, corpse_t = -1.0, bones_broken = false, loot_rolled = false, watch = false}, true)
+			rec.merge({alive = true, corpse_t = -1.0, bones_broken = false, loot_rolled = false, watch = false, reel_t = 0.0}, true)
 			(rec.ai as MonsterAI).hp = (rec.ai as MonsterAI).max_hp
 			_call(rec, player_slot)
 			n += 1
