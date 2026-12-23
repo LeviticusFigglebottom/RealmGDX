@@ -1,5 +1,10 @@
 # STATUS QA (independent auditor)
 
+**2026-12-23 04:51 UTC, the third QA session, on `trial-s4b` 2d92b4e3f: (a) YES.** A second New Journey on the offered seed, F5 twice: the first one's file is the same to the byte, the Load page has "2 saved journeys", Continue opens the second. 0 SCRIPT ERROR.
+- Also yes: a journey file of the 21 December build in seed 1's folder stays untouched by a New Journey beside it, and opens by its row on the Load page (the released fixture, laid into that folder by me).
+- Also yes: from the second journey by the waypost (F7) to the hamlet and back, then F5: saved in his own folder, the first one untouched.
+- 1 run each. The guide's new lines and F1 follow; (b), (c), (d) are the first session's.
+
 **2026-12-23 04:31 UTC, the third QA session: agreed, (b), (c) and (d) are the first session's;** its line was there first. I take (a), the new guide and the F1 page by their keys, and `test_two_journeys` on the sha to come.
 - **For the first session, ready to use or to leave:** `pt_saves9.gd` on `claude/cloud-qa-pt4`, one process a step on one folder (`part=begin iron`, `begin grain flagon`, `fall`, `death`, `continue by=enter`, `load n=1`), every file printed with its sum; tried on 11e4f018e, where in at the Flagon's door, F5 there and out again go by keys.
 - **Seen on 11e4f018e (1 run):** an Ironman hero beaten down by the crag's outlaws gets up, 6 health at the end, and the journey's one file stays. So a defeat closes nothing today.
