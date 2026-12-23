@@ -1,11 +1,13 @@
-# Result 1223_025743_weapons-breath3 (part, 03:14 UTC)
+# Result 1223_025743_weapons-breath3 (part, 03:18 UTC)
 - branch: claude/fix-defeat-breath @ 2b05e7f9 (with) and a62d002e (without); Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
-- 1 pass, 0 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 1 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
+- 1 pass, 2 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 1 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
 
 `still` = still=1, `free` = he gives ground; `with` = 2b05e7f9, `without` = a62d002e; the driver of f1654607 in both; times from his coming in
 
 | run | downs | by whom | alive at the end | seconds below | downs in the first 300 s |
 |---|---|---|---|---|---|
+| free_with_1 | 0, stopped | - | not told | 852+ | 0 |
+| still_with_1 | 34, stopped | - | not told | 851+ | 17 |
 | still_without_1 | 21 | Giant Spider 3, Goblin 5, Skeleton 13 | 0 of 7 | 443 | 12 |
 
 The CAREFUL lines whole:
@@ -15,6 +17,21 @@ still_without_1: CAREFUL {"after":["up 40, 1 rolls, 58 after 1.0 s","up 40, 1 ro
 
 | suite | verdict | seconds | peak GB | notes |
 |---|---|---|---|---|
+| free_with_1 | **TIMEOUT** | 963 | 0.0 |  |
+| still_with_1 | **TIMEOUT** | 963 | 0.0 |  |
 | still_without_1 | PASS | 550 | 2.5 |  |
 
-To come: free_with_1, still_with_1
+```
+free_with_1
+  [d2 05:40 +700m] (8181,11) DUNGEON:Hollowbone Barrow Hollowbone Barrow |  | (ten-minute mark) => doing:  | GOAL '(no goal line in this build)' | prompt '' | panel '' |  | slow 30 ms
+  . hp 80 WINDUP back false on false guard false held true sees true | Skeleton stalk 24 4.0 m, at (8179.6, 1.5, 14.4), he at (8181.2, 1.5, 10.7)
+  . hp 80 IDLE back false on false guard false held false sees true | Skeleton stalk 24 4.0 m, at (8179.6, 1.5, 14.4), he at (8181.2, 1.5, 10.7)
+  . hp 80 WINDUP back false on false guard false held true sees true | Skeleton stalk 24 4.0 m, at (8179.6, 1.5, 14.4), he at (8181.2, 1.5, 10.7)
+still_with_1
+  [d2 05:40 +700m] (8181,12) DUNGEON:Hollowbone Barrow Hollowbone Barrow |  | (ten-minute mark) => doing:  | GOAL '(no goal line in this build)' | prompt '[E] Read the stone' | panel '' |  | slow 23 ms
+  . hp 17 IDLE back false on false guard false held false sees true | Skeleton stalk 64 2.2 m, at (8179.6, 1.5, 14.4), he at (8180.7, 1.5, 12.4)
+  . hp 17 BLOCK back false on false guard true held false sees true | Skeleton windup 64 2.2 m, at (8179.6, 1.5, 14.4), he at (8180.7, 1.5, 12.4)
+  . hp 17 IDLE back false on false guard false held false sees true | Skeleton windup 64 2.2 m, at (8179.6, 1.5, 14.4), he at (8180.7, 1.5, 12.4)
+```
+
+To come: free_with_2, free_without_1, free_without_2, still_with_2, still_without_2

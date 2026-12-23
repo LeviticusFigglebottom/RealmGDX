@@ -1,4 +1,4 @@
-# Result 1223_030604_weapons-ways (part, 03:16 UTC)
+# Result 1223_030604_weapons-ways (part, 03:18 UTC)
 - branch: claude/fix-barrow-stone @ 143437a9; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
 - 2 pass, 1 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 1 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
 
