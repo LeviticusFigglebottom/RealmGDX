@@ -1,0 +1,370 @@
+{
+ "files": {
+  "destruction": "what a blow breaks: claude/prod-weapons-breaks",
+  "group_fights": "who may strike at once, the ring, morale, crowds: the fights of many still have rules of their own in code",
+  "improvised": "a chair, a bottle or a torch as an arm: claude/prod-weapons-breaks",
+  "personalities": "a foe's temper: claude/prod-weapons-temper",
+  "voxel_gear_forms": "the source the gear's volumes are built from (tools)"
+ },
+ "keys": {
+  "_index": {
+   "prose": [
+    "families.json",
+    "movesets.json",
+    "weapons.json",
+    "shields.json",
+    "improvised.json",
+    "stances.json",
+    "input_modes.json",
+    "vitals.json",
+    "hit_zones.json",
+    "gear_materials.json",
+    "armour_pieces.json",
+    "destruction.json",
+    "personalities.json",
+    "group_fights.json",
+    "defeat.json",
+    "gore.json",
+    "feedback.json",
+    "view_framing.json",
+    "impact_feel.json",
+    "encounter_tuning.json",
+    "perks.json",
+    "loadouts.json",
+    "profiles.json",
+    "combat_systems.json",
+    "data/themes/fantasy/combat/weapons.json",
+    "data/themes/fantasy/combat/armour.json",
+    "data/themes/fantasy/combat/styles.json",
+    "data/themes/fantasy/combat/barks.json",
+    "data/themes/fantasy/combat/wounds.json",
+    "core_tokens_requested",
+    "weapon_families_append",
+    "deed_kinds_append",
+    "event_kinds_append",
+    "wound_bits"
+   ]
+  },
+  "armour_pieces": {
+   "prose": [
+    "layer_rule"
+   ],
+   "owed": [
+    "hat_fly",
+    "shade_eyes",
+    "fov_mult",
+    "vision_slit",
+    "front_only",
+    "archer",
+    "fists_become",
+    "rear_vs_ranged",
+    "pinnable",
+    "grabbable",
+    "flammable_layer",
+    "drop_time",
+    "cold_chill_immune",
+    "archetype_kits",
+    "town_guard",
+    "northern_raider",
+    "desert_rider",
+    "cultist"
+   ]
+  },
+  "combat_systems": {
+   "names": [
+    "claw",
+    "grab_bite",
+    "stab",
+    "torch_throw"
+   ]
+  },
+  "defeat": {
+   "prose": [
+    "downed_or_dead",
+    "player_benefit",
+    "what_happens",
+    "player_sees",
+    "ways_out",
+    "situation_binding",
+    "knob_requested",
+    "director_hint"
+   ],
+   "names": [
+    "monster_intelligent",
+    "cultist",
+    "rival_notable",
+    "greedy+",
+    "kind+",
+    "kind-",
+    "honest+",
+    "keeps_heirlooms",
+    "hot+"
+   ],
+   "owed": [
+    "downed_state",
+    "bleed_out_s",
+    "recover_hp",
+    "yield_rules",
+    "accept_chance",
+    "sparing",
+    "player_options_on_downed_npc",
+    "npc_victor_choice",
+    "callback",
+    "not_an_option",
+    "severity_weights",
+    "harsh_only",
+    "npc_outcomes",
+    "brawls",
+    "escalation",
+    "breaking_terms"
+   ]
+  },
+  "encounter_tuning": {
+   "names": [
+    "aldric_spar",
+    "pack_hunter",
+    "lone_stalker",
+    "water_ambusher",
+    "deep_lurker",
+    "burrower",
+    "swarm",
+    "web_weaver",
+    "sky_raptor",
+    "shapeshifter",
+    "vermin_horde",
+    "bloodsucker",
+    "goblinkin",
+    "wyvern",
+    "great_wyrm",
+    "restless_dead",
+    "barrow_lord",
+    "arch_undead",
+    "dread_hound",
+    "hunger_spirit",
+    "haunting",
+    "lure_light",
+    "water_fey",
+    "trickster_fey",
+    "wild_guardian",
+    "hag",
+    "plant_horror",
+    "horse_folk",
+    "gaze_beast",
+    "mimic"
+   ]
+  },
+  "families": {
+   "prose": [
+    "token_status",
+    "player_sees",
+    "npc_roles"
+   ],
+   "owed": [
+    "damage_mix",
+    "weak_to",
+    "shared_verbs"
+   ]
+  },
+  "feedback": {
+   "prose": [
+    "variable",
+    "how_the_player_perceives_it"
+   ],
+   "names": [
+    "heavy_family_heavy",
+    "bolt_heavy"
+   ],
+   "owed": [
+    "camera_shake",
+    "heavy_hit_taken",
+    "guard_break_taken",
+    "ground_slam"
+   ]
+  },
+  "gear_materials": {
+   "prose": [
+    "used_for",
+    "player_sees"
+   ],
+   "owed": [
+    "vs_undead",
+    "cut_bonus_vs_unarmoured"
+   ]
+  },
+  "gore": {
+   "prose": [
+    "decay_knob",
+    "remediation"
+   ]
+  },
+  "hit_zones": {
+   "prose": [
+    "not_combat"
+   ],
+   "owed": [
+    "random_choices",
+    "bit",
+    "harsh_only"
+   ]
+  },
+  "impact_feel": {
+   "owed": [
+    "return_ms",
+    "shake_decay_per_s",
+    "shake_max_deg",
+    "shake_max_m",
+    "on_staggered_target",
+    "shield_wood",
+    "stagger_ring",
+    "opening_marker",
+    "color_cb",
+    "stagger_voice",
+    "winded_voice"
+   ]
+  },
+  "input_modes": {
+   "names": [
+    "attack_tap",
+    "attack_hold"
+   ],
+   "owed": [
+    "window_mult",
+    "npc_attack_direction",
+    "melee_soft_lock",
+    "match_required",
+    "requires_match",
+    "chamber",
+    "npc_reading",
+    "read_delay_s",
+    "guess_weights",
+    "last_seen",
+    "uniform",
+    "arcade"
+   ]
+  },
+  "loadouts": {
+   "names": [
+    "mounted_ok",
+    "arm.fur_mantle"
+   ],
+   "owed": [
+    "tool_only_below",
+    "everyone_armed_above",
+    "wealth_material",
+    "trait_nudges"
+   ]
+  },
+  "movesets": {
+   "owed": [
+    "flags_add",
+    "max_targets",
+    "aims_at",
+    "chain_finisher_bonus",
+    "chain_window",
+    "requires_tag",
+    "inside_reach",
+    "melee_fallback",
+    "tap",
+    "aim_preview",
+    "nonlethal",
+    "then",
+    "escape",
+    "knock_mps",
+    "hop_m",
+    "armour_scaling"
+   ]
+  },
+  "profiles": {
+   "prose": [
+    "rounding"
+   ],
+   "names": [
+    "one_hand_shield",
+    "two_hand_heavy"
+   ],
+   "owed": [
+    "windup_cancel",
+    "stamina_model",
+    "poise_model",
+    "hit_test",
+    "block_arc_deg",
+    "block_arc_cos",
+    "npc_profile",
+    "shove_stamina",
+    "swap_f",
+    "block_stamina_regen_scale",
+    "clip_set",
+    "chip",
+    "sweep_targets",
+    "amp_deg",
+    "growth_deg_s",
+    "per_s_held",
+    "arrow_speed_mps",
+    "efficiency"
+   ]
+  },
+  "stances": {
+   "owed": [
+    "chain_window_add",
+    "follow_up"
+   ]
+  },
+  "vitals": {
+   "prose": [
+    "worked_example"
+   ],
+   "names": [
+    "Might",
+    "Grace",
+    "Wits",
+    "Presence"
+   ],
+   "owed": [
+    "perks_at",
+    "player_regen_in_combat",
+    "heal_frac",
+    "stops_bleed",
+    "bleed",
+    "hp_per_s",
+    "max_stacks",
+    "zero_hp",
+    "regen_mult",
+    "costs",
+    "sprint_per_s",
+    "block_hold_per_s",
+    "low_tell_at",
+    "reset_to",
+    "pass_through",
+    "weapon_block_eff",
+    "dodge_hop",
+    "damage_types",
+    "vs_armour",
+    "formula"
+   ]
+  },
+  "voxel_gear_volumes": {
+   "names": [
+    "role_ramps",
+    "fitting",
+    "m0",
+    "facet_count",
+    "m2",
+    "m3",
+    "m6",
+    "role_overrides"
+   ]
+  },
+  "weapons": {
+   "owed": [
+    "material_effects",
+    "voxel_power",
+    "might_req",
+    "ammo",
+    "recover_chance",
+    "amount_c",
+    "payloads",
+    "lamp_lit"
+   ]
+  }
+ }
+}
