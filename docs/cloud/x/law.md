@@ -171,7 +171,10 @@ points, the captain's stride as he follows you round the square); the assize car
 ## Who sees it (branch `claude/cloud-sk-magic-law-next`)
 
 `test_life_law` failed one run in four: six thefts in the open market and nobody saw one. Measured in the walked market
-(40 moments over seven days, every kept stall, 166 theft spots): two rules let people off who stood facing the thief.
+(18 moments over three days, every kept stall, 75 theft spots, both rules asked about the same people): of 28 people
+within 10 m and facing the thief the old rule saw with 8 and the new one with 25 (the other three stood behind a stall that covers
+a man); spots where nobody saw fell from 44 to 20, moments with no seen stall at all from 2 to 0. At 13 of the 18 a thief
+who looks about still finds a stall nobody watches. Two rules had let people off:
 
 | Rule | Was | Now |
 | --- | --- | --- |
@@ -181,3 +184,6 @@ points, the captain's stride as he follows you round the square); the assize car
 What a player reads: nobody within 4 m, nobody within 10 m looking this way, or something between that covers your
 height. Magic uses the same eyes (`MagicLaw`, on top of its witness radius). The knob `player.crime_witnesses`, the
 Deed, the hood and the roguery keys are as they were. Test: `game/tests/life/test_witness_rule.gd` (WR1-WR9, seconds).
+
+More thefts are seen now, so more thieves are wanted by night, and the inn gives a wanted player no bed
+(`ValleyLaw.refuses_rest`): `test_w_ledger_law` WL11 pays the fine first when its theft was seen.
