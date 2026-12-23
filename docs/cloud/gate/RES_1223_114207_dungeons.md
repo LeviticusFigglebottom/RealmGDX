@@ -1,4 +1,4 @@
-# Result 1223_114207_dungeons (part, 8 to come, 18:12 UTC, by GT8)
+# Result 1223_114207_dungeons (part, 7 to come, 18:25 UTC, by GT8)
 - branch: claude/prod-moments-one@96cb3763; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -23,6 +23,7 @@
 | moments_siege_tunnel | 1 | 169 | 0 | 0 |
 | moments_smugglers_cove | 0 | 209 | 0 | 0 |
 | moments_vault_library | 0 | 130 | 0 | 0 |
+| play_2seeds_a | 0 | 542 | 0 | 0 |
 | test_barrow_halls | 0 | 386 | 0 | 0 |
 | test_db_site_after | 0 | 39 | 0 | 0 |
 | test_save_memory | 0 | 208 | 0 | 1 |
@@ -203,6 +204,11 @@ SUMMARY test_site_moments: 4 passed, 0 failed
 **moments_vault_library** (rc=0, 130 s)
 ```
 SUMMARY test_site_moments: 3 passed, 0 failed
+```
+
+**play_2seeds_a** (rc=0, 542 s)
+```
+SUMMARY: 15/15 PASS, 0 FAIL
 ```
 
 **test_barrow_halls** (rc=0, 386 s)
