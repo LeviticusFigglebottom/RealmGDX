@@ -2618,7 +2618,7 @@ func register_projectile_hit(hit_info: Dictionary) -> Dictionary:
 	_note_shot(hit_pos, dir, rec)
 	var res := {"hit": false, "target_id": "", "damage": 0.0}
 	if not rec.is_empty():
-		var dtype := "pierce" if variant != "spell_bolt" else String(ELEMENT_DTYPE.get(element, "arcane"))
+		var dtype := Throwing.dtype(variant) if variant != "spell_bolt" else String(ELEMENT_DTYPE.get(element, "arcane"))
 		if bool(rec.lurk):
 			rec.lurk = false                     # a wounded spider lets go of the ceiling
 		res = _damage_occupant(rec, float(hit_info.get("damage", 22.0)), dtype, slot, Vector3(dir.x, 0.0, dir.z).normalized(),

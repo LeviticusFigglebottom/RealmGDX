@@ -5018,7 +5018,7 @@ func action_throw(hard: bool) -> Dictionary:
 	if player_actor.is_riding():
 		vel += player_actor.velocity * 0.5            # her way goes with it, half: he aims for the rest
 	var proj := RangedArrowProjectile.create_launched(shot["muzzle"], vel, name, tier,
-		snappedf(float(mv.get("base_damage", 18.0)) * float(f.get("dmg", 1.0)), 0.1), float(mv.get("armor_pierce", 0.1)), player_actor.actor_id)
+		snappedf(float(mv.get("base_damage", 18.0)) * Throwing.worth(String(mv.get("weapon_id", ""))) * float(f.get("dmg", 1.0)), 0.1), float(mv.get("armor_pierce", 0.1)), player_actor.actor_id)
 	for rid: RID in _player_shot_exclude():
 		proj.exclude_rids.append(rid)
 	proj.impacted.connect(_on_player_projectile_impacted)

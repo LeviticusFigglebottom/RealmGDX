@@ -678,6 +678,8 @@ static func point_mult(weapon_id: String) -> float:
 
 static func _primary_weapon_damage(wrow: Dictionary, mode: String) -> float:
 	var prof: Dictionary = wrow.get(mode, {})
+	if prof.is_empty() and wrow.has("dmg"):                # a thing to throw (they all counted as the same 18)
+		return clampf(Throwing.dealt(wrow), 6.0, Throwing.STRUCK)
 	if prof.is_empty():
 		prof = wrow.get("swing", wrow.get("thrust", {"cut": 18.0}))
 	var total := 0.0
