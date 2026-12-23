@@ -320,3 +320,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-23 17:17 UTC: GT3 takes 1223_171547_motion-draw (a41a60a6).
 - 2026-12-23 17:22 UTC: **1223_164224_worldgen done: batch 5 78d49c98 is green in all five suites (the trunk waits for these).** 1223_171547_motion-draw a41a60a6: six of six green.
 - 2026-12-23 17:23 UTC: heartbeat (running: 1223_163937_motion test_out_of_the_water.on_d5905cf0, 1223_165255_creatures test_fauna_life, 1223_165255_creatures test_beast_hunt, 1223_155637_one-playtest3_b test_town_kinds1.on_a3cfded7; 230 waiting)
+- 2026-12-23 17:25 UTC: GT3 takes 1223_172411_worldgen (03c93834).
