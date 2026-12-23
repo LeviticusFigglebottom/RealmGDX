@@ -138,7 +138,7 @@ class Lay extends RefCounted:
 
 	func has_edge(a: String, b: String) -> bool:
 		for e: Dictionary in edges:
-			if (e.a == a and e.b == b) or (e.a == b and e.b == a):
+			if (String(e.a) == a and String(e.b) == b) or (String(e.a) == b and String(e.b) == a):
 				return true
 		return false
 
@@ -156,11 +156,11 @@ class Lay extends RefCounted:
 		var out := {}
 		for x in range(b.position.x, b.end.x):
 			for c: Vector2i in [Vector2i(x, b.position.y - 1), Vector2i(x, b.end.y)]:
-				if cell.has(c) and cell[c] != id:
+				if cell.has(c) and String(cell[c]) != id:
 					out[cell[c]] = true
 		for y in range(b.position.y, b.end.y):
 			for c: Vector2i in [Vector2i(b.position.x - 1, y), Vector2i(b.end.x, y)]:
-				if cell.has(c) and cell[c] != id:
+				if cell.has(c) and String(cell[c]) != id:
 					out[cell[c]] = true
 		var ks := out.keys()
 		ks.sort()
@@ -410,7 +410,7 @@ class Lay extends RefCounted:
 	func degree(id: String) -> int:
 		var d := 0
 		for e: Dictionary in edges:
-			if e.a == id or e.b == id:
+			if String(e.a) == id or String(e.b) == id:
 				d += 1
 		return d
 
@@ -422,9 +422,9 @@ class Lay extends RefCounted:
 			var cur: String = q.pop_front()
 			for e: Dictionary in edges:
 				var o := ""
-				if e.a == cur:
+				if String(e.a) == cur:
 					o = e.b
-				elif e.b == cur:
+				elif String(e.b) == cur:
 					o = e.a
 				if o != "" and not d.has(o):
 					d[o] = int(d[cur]) + 1
@@ -603,7 +603,7 @@ class Lay extends RefCounted:
 				ok = ok and ((nb.position.y >= 0 and nb.end.y <= rows) or rows < max_cells)
 				for y in range(nb.position.y, nb.end.y):
 					for x in range(nb.position.x, nb.end.x):
-						if cell.has(Vector2i(x, y)) and cell[Vector2i(x, y)] != boss:
+						if cell.has(Vector2i(x, y)) and String(cell[Vector2i(x, y)]) != boss:
 							ok = false
 				if ok:
 					return true
@@ -619,7 +619,7 @@ class Lay extends RefCounted:
 			for e: Dictionary in edges:
 				if bool(e.loop):
 					continue
-				var o := String(e.b) if e.a == cur else (String(e.a) if e.b == cur else "")
+				var o := String(e.b) if String(e.a) == cur else (String(e.a) if String(e.b) == cur else "")
 				if o != "" and not from.has(o):
 					from[o] = cur
 					q.append(o)
@@ -714,7 +714,7 @@ class Lay extends RefCounted:
 		while not q.is_empty():
 			var c: String = q.pop_back()
 			for e: Dictionary in edges:
-				var o := String(e.b) if e.a == c else (String(e.a) if e.b == c else "")
+				var o := String(e.b) if String(e.a) == c else (String(e.a) if String(e.b) == c else "")
 				if o == "" or seen.has(o) or (c == a and o == b):
 					continue
 				if o == b:
@@ -743,9 +743,9 @@ class Lay extends RefCounted:
 		var es := edges.duplicate()
 		es.sort_custom(func(p: Dictionary, q: Dictionary) -> bool: return p.has("main") and not q.has("main"))
 		for e: Dictionary in es:
-			if bool(e.loop) or not (e.a == boss or e.b == boss):
+			if bool(e.loop) or not (String(e.a) == boss or String(e.b) == boss):
 				continue
-			var o: Dictionary = by_id[e.b if e.a == boss else e.a]
+			var o: Dictionary = by_id[e.b if String(e.a) == boss else e.a]
 			var across := 2 - _axis_between(r, o)          # the axis along the shared side: 0 x, 2 z
 			if done.has(across):
 				# a second way in from that side, too far along for one door in line: the room spans its cells
@@ -788,7 +788,7 @@ class Lay extends RefCounted:
 			for e: Dictionary in edges:
 				if bool(e.loop):
 					continue
-				var o := String(e.b) if e.a == cur else (String(e.a) if e.b == cur else "")
+				var o := String(e.b) if String(e.a) == cur else (String(e.a) if String(e.b) == cur else "")
 				if o != "" and not via.has(o):
 					via[o] = {e = e, from = cur}
 					q.append(o)
@@ -800,7 +800,7 @@ class Lay extends RefCounted:
 		var crawls := 0
 		for e: Dictionary in edges:
 			if String(e.kind) == "crawl":
-				var ok: bool = not e.has("main") and crawls < DungeonSpace.CRAWLS_PER_LEVEL and e.a != boss and e.b != boss
+				var ok: bool = not e.has("main") and crawls < DungeonSpace.CRAWLS_PER_LEVEL and String(e.a) != boss and String(e.b) != boss
 				ok = ok and int((by_id[e.a] as Dictionary).floor_y) == int((by_id[e.b] as Dictionary).floor_y)
 				if ok:
 					crawls += 1
@@ -987,9 +987,9 @@ class Lay extends RefCounted:
 				if bool(e.loop):
 					continue
 				var o := ""
-				if e.a == cur:
+				if String(e.a) == cur:
 					o = e.b
-				elif e.b == cur:
+				elif String(e.b) == cur:
 					o = e.a
 				if o != "" and not parent.has(o):
 					parent[o] = cur
@@ -1056,9 +1056,9 @@ class Lay extends RefCounted:
 					continue
 				var e: Dictionary = edges[ej]
 				var o := ""
-				if e.a == cur:
+				if String(e.a) == cur:
 					o = e.b
-				elif e.b == cur:
+				elif String(e.b) == cur:
 					o = e.a
 				if o != "" and not reached.has(o):
 					reached[o] = true
@@ -1143,7 +1143,7 @@ class Lay extends RefCounted:
 				blo.y -= half
 				bhi.y += half
 			for r: Dictionary in rooms:
-				if r.id == a.id or r.id == b.id:
+				if String(r.id) == String(a.id) or String(r.id) == String(b.id):
 					continue
 				var lo: Vector3i = r.lo
 				var hi: Vector3i = r.hi
@@ -1804,7 +1804,7 @@ static func _lattice(L: Lay) -> void:
 			var c := Vector2i(x, y)
 			if L.is_free(c):
 				order.append([float(absi(c.x - start.x) + absi(c.y - start.y)) + L.R.f() * 1.5, c])
-	order.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	order.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
 	for pass_i in 2:
 		for it: Array in order:
 			if L.rooms.size() >= n:
@@ -1874,8 +1874,8 @@ static func _compound(L: Lay) -> void:
 	L.tree(L.entry, false)
 	L.loops(clampf(float(L.ctx.loop_ratio) * float(L.K.get("loop_bias", 1.0)), 0.0, 0.8), [L.entry])
 	for e: Dictionary in L.edges:
-		e.kind = "door" if e.kind == "open" else e.kind
-		if e.a == L.entry or e.b == L.entry:
+		e.kind = "door" if String(e.kind) == "open" else e.kind
+		if String(e.a) == String(L.entry) or String(e.b) == String(L.entry):
 			e.kind = "open"
 	# collapsed wings: some loop doors are rubble you scramble through
 	for e: Dictionary in L.edges:
@@ -2519,7 +2519,7 @@ static func _sewer_grid(L: Lay, n: int, fan: bool) -> void:
 			var c := Vector2i(x, y)
 			if L.is_free(c):
 				cells.append([float(absi(c.x - ec.x) + absi(c.y - ec.y)) + L.R.f() * 2.0, c])
-	cells.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	cells.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
 	for pass_i in 2:
 		for it: Array in cells:
 			if L.rooms.size() >= n:
@@ -2680,7 +2680,7 @@ static func _terraced(L: Lay) -> void:
 	# the ledges join along the ring (tree), then some come down to the lake by stair or winch bridge
 	var ring_ids: Array = []
 	for r: Dictionary in L.rooms:
-		if r.id != hub:
+		if String(r.id) != hub:
 			ring_ids.append(r.id)
 	var seen := {L.entry: true}
 	var q: Array = [L.entry]
@@ -2834,7 +2834,7 @@ static func _tiers_by_region(L: Lay, share: float) -> void:
 		var b: Rect2i = L.room(id).block
 		var c := Vector2(b.position) + Vector2(b.size) * 0.5
 		scored.append([c.distance_to(hi), id])
-	scored.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0] or (a[0] == b[0] and String(a[1]) < String(b[1])))
+	scored.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]) or (float(a[0]) == float(b[0]) and String(a[1]) < String(b[1])))
 	var k := int(round(scored.size() * share))
 	for i in k:
 		L.room(scored[i][1]).floor_y = int(L.floors[1])

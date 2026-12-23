@@ -22,15 +22,18 @@ func _run() -> void:
 	var edge_kinds := {}
 	for kind: String in kinds:
 		for tier: String in String(a.get("tiers", "1,4")).split(","):
+			var all := ""
 			var row := {levels = 0, bare = 0, rooms = 0, ring = 0, doors = 0, round = 0, far = [], size = {}}
 			for s in range(1, int(a.get("seeds", "12")) + 1):
 				var rec := SiteDungeonRecord.from_dict({site_id = "loop_%s_%d" % [kind, s], seed = 104729 * s + tier.to_int(), kind = kind, tier = tier.to_int()})
 				var knobs := DungeonRoster.resolve_knobs({})
 				var p := preload("res://world/dungeons/site/second/second_planner.gd").plan(rec, knobs) if a.has("old") else SiteDungeonPlanner.plan(rec, knobs)
+				all += String(p.get("digest", ""))
 				var z := String(p.get("size", ""))
 				row.size[z] = int(row.size.get(z, 0)) + 1
 				for L: Dictionary in p.levels:
 					_level(L, row, edge_kinds)
+			print("DIGEST %s t%s %s" % [kind, tier, all.md5_text()])      # two builds that make the same plans print the same
 			var far: Array = row.far
 			far.sort()
 			print("LOOP %-15s t%s %s levels %d (without a ring %d) rooms on a ring %d of %d, doors gone round %d of %d, way round median %.0f m longest %.0f m" % [kind, tier, str(row.size), row.levels, row.bare, row.ring, row.rooms,
