@@ -361,6 +361,7 @@ func _the_roads() -> void:
 	var rec := _wayfarer_use(v)
 	await _stand(v, rec["use"], rec["pos"])
 	await _press_action(&"interact")
+	await _answer_the_official(v, rec)
 	var ids := _card_ids(v)
 	var txt := _card_text(v)
 	_gate("T1", ids.has("trip_%d" % town_idx) and txt.contains(s.settlement_name(town_sid)) and txt.contains("km"),
@@ -556,6 +557,7 @@ func _the_bank() -> void:
 	var rec := _wayfarer_use(v)
 	await _stand(v, rec["use"], rec["pos"])
 	await _press_action(&"interact")
+	await _answer_the_official(v, rec)
 	var ids := _card_ids(v)
 	_gate("T7", not ids.is_empty() and not ids.any(func(i: String) -> bool: return i.begins_with("trip_")) and _card_text(v).contains(ValleyRoadTravel.word("roads_shut")),
 		"the waystone offers no trip and says the roads are shut", "%s | %s" % [str(ids), _card_text(v).replace("\n", " | ").left(200)])
