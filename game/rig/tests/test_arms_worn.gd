@@ -68,14 +68,11 @@ func _run() -> void:
 			var steel := w.get_node("Mesh") as MeshInstance3D
 			var sb: AABB = sc.mesh.get_meta(&"box")
 			_ok("%s: scabbard and frog are one mesh in everybody's material" % name, w.get_node("Scabbard").find_children("*", "MeshInstance3D", true, false).size() == 1 and sc.mesh.get_surface_count() == 1 and sc.mesh.surface_get_material(0) == RigBake.material())
-			var arr := sc.mesh.surface_get_arrays(0)
-			var inward := 0
-			for k in int(sc.mesh.get_meta(&"own")):      # fronts only are drawn: every plane of the leather looks out
-				var q: Vector3 = arr[Mesh.ARRAY_VERTEX][k]
-				var c := sb.get_center()
-				if ((arr[Mesh.ARRAY_NORMAL][k] as Vector3) * Vector3(1, 0, 1)).dot(Vector3(q.x, 0, q.z - c.z)) < -0.004:
-					inward += 1
-			_ok("%s: and it is seen from outside" % name, inward == 0, "%d corners look in" % inward)
+			var tri := ArmsWorn.hard_faces(sc.mesh)       # fronts only are drawn: the leather must look out
+			var holds := 0.0
+			for k in range(0, tri.size(), 3):
+				holds -= tri[k].dot(tri[k + 1].cross(tri[k + 2])) / 6.0
+			_ok("%s: and it is seen from outside" % name, holds > 0.00005, "%.2f l within" % (holds * 1000.0))
 			var out := 0.0
 			var widest := 0.0
 			var blade_w := 0.0
