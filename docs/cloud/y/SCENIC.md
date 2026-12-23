@@ -11,16 +11,24 @@ line, a tale, a form or an outcome (`test_wild_scenic` SC1).
   care (a place looked after is spoken of in town); the other is often a taking, with a price: an ill omen, a hurt, or the
   place bare for days. The effects are those the wild places had; nothing new to learn.
 
-## What the lanes must build
+## The forms
 
-**Nothing of these forms is built.** Until then a plain stone cairn (`waycairn`) stands at each. The forms are written for
-look and nature: size, material, light, motion and the one thing the eye goes to. In the file: `places.<id>.form`.
-First, because they carry the most: `sc:one_tree`, `sc:door_in_sand`, `sc:the_waltz`, `sc:blue_nave`, `sc:lamp_trees`,
-`sc:rain_from_below`, `sc:gourd_council`, `sc:white_hand`, `sc:ship_of_birds`, `sc:drowned_light`.
-Sounds wanted (AU): bells (`bell_field`), the blowhole's note, the booming dune, frogs that begin one by one, the harp.
+All 74 are built (`game/world/wild/scenic/`): `scenic_forms_a|b|c.gd`, one function a place, on the nature lane's mesh toolkit (`fine_mesh.gd`, `nature_pieces.gd`) with
+`scenic_kit.gd` over it; colours by role from `data/themes/fantasy/lands/scenic_palette.json`. `ScenicView` stands those within 230 m of him, one at a time, built on a
+worker, solids too; the open side turns to the nearest road. Forms with open water look for level ground first. 1 900 to 39 400 triangles, 7 to 110 ms to make.
+
+Pictures: `scenic/forms_1.jpg`, `forms_2.jpg`, `forms_3.jpg`, `forms_night.jpg` (**software Vulkan / NOT GPU-verified**, on a bare plane, the grey pillar is 1.75 m high). Make them again:
+`godot --path game --script res://world/wild/scenic/tools/scenic_studio.gd -- out=<dir> [only=a,b] [hour=night|low] [side=40]`.
+
+**The lead, look and nature: please judge them in the country.** What to look for first: whether the coloured ground under a form (`patch`) meets the biome's own ground well; whether
+tufts and trees of the country grow through a form (nothing clears them yet); the big ones on real slopes (`white_hand`, `singing_slope`, `ladder_town`, `needle_bridge`).
+
+Known to be weak: `widows_benches` (its sea reads as a lake), `horse_poles` and `piano_field` (low, the harpsichord is lost from afar), `moss_king` (the face reads only in profile), `poppy_line`
+(ends as a rectangle), `black_mirror` (a painted reflection). Nothing moves: the ring does not breathe, the mill wheel stands, the lamp trees do not pulse. Mist, steam and light shafts want a
+translucent material. Sounds wanted (AU): bells (`bell_field`), the blowhole's note, the booming dune, frogs that begin one by one, the harp.
 
 <!-- LIST -->
-| Biome | Place | Its form |
+| Biome | Place | Its form, as ordered |
 | --- | --- | --- |
 | alpine | **the field of bells** `sc:bell_field` | Two bent larches 9 m apart on a flower slope, a slack wire between them, forty bronze bells from thimble to bucket size, each swinging on its own time; gentians below, a grey peak behind |
 | alpine | **the chamois stair** `sc:chamois_stair` | A pale limestone cliff with eight narrow grass ledges in a zigzag, a hollow of polished white rock salt at the top, hoof-worn edges, swallows under it |
@@ -100,7 +108,7 @@ Sounds wanted (AU): bells (`bell_field`), the blowhole's note, the booming dune,
 
 ## Not proved
 
-- Seen by nobody: no frames, no forms.
+- Not seen on a GPU, nor in the country at all: only in the studio.
 - Played by keys: see STATUS_Y for which place, on which seed. The others are proved by rule: that they stand, on fit ground
   of their own biome, and that each act does what its data says.
 - `underdeep` and `warscar` have places, but no country page is of those biomes today, so they are not met yet; the same holds for

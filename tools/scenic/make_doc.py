@@ -11,6 +11,6 @@ for b in sorted(d["by_biome"]):
 f = os.path.join(R, "docs/cloud/y/SCENIC.md")
 s = open(f, encoding="utf-8").read()
 a, b = s.index("<!-- LIST -->"), s.index("<!-- /LIST -->")
-s = s[:a] + "<!-- LIST -->\n| Biome | Place | Its form |\n| --- | --- | --- |\n" + "\n".join(out) + "\n" + s[b:]
+s = s[:a] + "<!-- LIST -->\n| Biome | Place | Its form, as ordered |\n| --- | --- | --- |\n" + "\n".join(out) + "\n" + s[b:]
 open(f, "w", encoding="utf-8", newline="\n").write(s)
 print(len(out))
