@@ -8,7 +8,7 @@
 **Finished:** every RES whose first line says "final, by GT8". The last big one: playtest rows 382 to 419 (`RES_1223_155637_one-playtest3_e.md`), 37 green, 1 red that the trunk has too.
 
 **In work, all begun or queued on the box, in this order:**
-1. `184709` and `184723` (puzzles by hand, seeds 9 to 12, a78b5417), `185006` (its other suites), `191357` (ladders b3aa7e76: only test_barrow_keeps_him and test_valley_site_dungeon_mount are left).
+1. `185006` (the other suites of claude/prod-puzzles-by-hand a78b5417). All twelve seeds by hand are green (`184442`, `184903`, `184709`, `184723`, `190843`).
 2. `114207`: only build, play_2seeds_b and entrance on claude/prod-moments-one 7ebcd06d are left. `113102`: only test_s_site_dungeon_reach on a6cbcbc2 is left (SR3 was red at 9d3e7139).
 3. ROW 5 on claude/prod-bow-probe 49da8971: `051943` (wayfarer; rows of 10 kinds are in, barrow to flooded_depth, the other 15 kinds not) and `052006` (by keys, claimed, not begun). `051957` is nobody's. `052001` I have not begun.
 
@@ -23,7 +23,7 @@
 **Open findings of the lanes, as last seen:**
 - claude/prod-moments-one 7ebcd06d: a spire (hold 1) cannot be finished, the piece shuts the way; `[E]` in words twice, global random twice, one line of SAVES.md (`RES_1223_142639`, `RES_1223_114207`).
 - claude/prod-content a6cbcbc2: test_db_bots BT5, the same seed does not play the same run; beast_nest seed 8919 tier 2, a stair out of reach (`RES_1223_113102`).
-- claude/prod-ladders b3aa7e76: LA5, LA6 at the Widow's Light (`RES_1223_191357`).
+- claude/prod-ladders 0b08a929: all green, nothing open (`RES_1223_192503`).
 - claude/prod-weapons-horse ea19c5f8: HB12, the wolf's spring at a rider does not land on the horse (`RES_1223_185140_horse14`).
 
 **Traps:**
