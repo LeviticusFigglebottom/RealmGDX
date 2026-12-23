@@ -21,7 +21,7 @@ DATA = ROOT / "data" / "audio" / "places.json"
 AUDIO = ROOT / "game" / "audio"
 AGREE = AUDIO / "world" / "tests" / "places_agree.json"
 NAMES = ["hour", "night", "wind", "gust", "rain", "lightning", "temp", "woods", "shut", "town", "people", "market", "siege", "hearth", "room",
-         "hush", "level", "swell", "ebb"]
+         "hush", "level", "swell", "ebb", "mouth"]
 MOMENTS = {"spring dawn": {"hour": 5.5, "season": "spring"}, "summer noon": {"hour": 13.0, "season": "summer"},
            "autumn dusk": {"hour": 19.5, "season": "autumn"}, "summer night": {"hour": 1.0, "season": "summer"}, "winter day": {"hour": 11.0, "season": "winter"}}
 
@@ -209,7 +209,7 @@ def agree_rows(d: dict) -> list[dict]:
         f = {"hour": round(float(r.uniform(0, 24)), 2), "wind": round(float(r.uniform(0, 1)), 3), "rain": round(float(r.uniform(0, 1)), 3), "temp": round(float(r.uniform(-15, 38)), 1),
              "woods": round(float(r.uniform(0, 1)), 2), "roof": float(r.choice([0, 0, 0.33, 1])), "walls": float(r.choice([0, 0.25, 1])), "town": float(r.choice([0, 0.5, 1])),
              "people": int(r.integers(0, 300)), "market": int(r.integers(0, 2)), "siege": int(r.random() < 0.15), "hearth": int(r.integers(0, 2)),
-             "hush": float(r.choice([0, 0, 0.1, 1])), "level": int(r.integers(0, 4))}
+             "hush": float(r.choice([0, 0, 0.1, 1])), "level": int(r.integers(0, 4)), "mouth": float(r.choice([0, 0, 0.5, 1]))}
         s = ["spring", "summer", "autumn", "winter"][int(r.integers(0, 4))]
         w = ["clear", "overcast", "fog", "rain", "storm", "snow", "blizzard", "sandstorm", "heatwave"][i % 9]
         t = round(float(r.uniform(0, 400)), 2)

@@ -94,6 +94,7 @@ func _differs(rule: PlacesRule) -> float:
 		f.siege = int(a["siege"]) == 1
 		f.hearth = int(a["hearth"]) == 1
 		f.dungeon_level = int(a["level"])
+		f.mouth = a["mouth"]
 		var x := rule.numbers_of(f, rule.shut_of(a["roof"], a["walls"]), a["hush"], row["t"])
 		worst = maxf(worst, absf(x[PlacesRule.X_GUST] - float(row["gust"])))
 		for pair: Array in [[rule.heard(row["place"], x, row["season"], row["weather"]), row["loops"]], [rule.calls_now(row["place"], x, row["season"], row["weather"]), row["calls"]]]:
@@ -229,6 +230,11 @@ func _play() -> void:
 	var cut_open: float = layer._lpf.cutoff_hz
 	_check(open_db > -6.0 and cut_open > 18000.0, "rain is heard under the open sky: %.1f dB, open to %.0f Hz" % [open_db, cut_open])
 	_check(_loop("rain_steady").player.bus == &"Ambience" and _loop("rain_steady").player.playing, "... on the bus of the outside")
+	_check(layer.hears(&"rain_open") and not layer.hears(&"night_crickets") and not layer.hears(&"cavern_drips"), "a caption is shown for the rain that is heard, not for crickets or drips that are not")
+	var said: Dictionary = (layer.rule.doc["captions"] as Dictionary).duplicate()
+	(layer.rule.doc["captions"] as Dictionary).erase("night_crickets")
+	_check(layer.hears(&"night_crickets"), "planted: without its row in places.json a caption is not held back")
+	layer.rule.doc["captions"] = said
 	f.roof = 1.0
 	f.walls = 1.0
 	f.room_m = 4.0
@@ -245,6 +251,13 @@ func _play() -> void:
 	_check(step < 1.6, "the wall closes smoothly (largest step x%.2f)" % step)
 	_check(_db("rain_roof") > -8.0 and _loop("rain_roof").player.bus == &"SFX", "the rain on the roof is heard inside: %.1f dB" % _db("rain_roof"))
 	_check(layer._room.wet > 0.04, "the room answers (%.2f)" % layer._room.wet)
+	_check(_loop("room_timber") != null and _loop("mouth_air") == null, "a house creaks: %s" % layer.row())
+	f.mouth = 1.0
+	await _go(3.0)
+	await _ready_streams()
+	await _go(20.0)
+	_check(_loop("room_timber") == null and _loop("mouth_air") != null, "the stone mouth of the barrow has no timber, it breathes: %s" % layer.row())
+	f.mouth = 0.0
 	f.roof = 0.0                                        # planted: a room that has lost its roof does not muffle
 	f.walls = 0.0
 	f.place = SoundFacts.OPEN

@@ -78,6 +78,21 @@ func _run() -> void:
 	await physics_frame
 	f.read(host, 0.2)
 	_check(f.place != SoundFacts.INSIDE, "planted: without its roof the room is not inside")
+	# Under a tree: its crown is leaves, neither roof nor wall. Planted: the same box under another name is a roof.
+	var crowns := Node3D.new()
+	crowns.name = "FloraCollision"
+	host.add_child(crowns)
+	crowns.add_child(_wall(Vector3(400, 5, 0), Vector3(30, 1, 30)))
+	crowns.add_child(_wall(Vector3(404, 2, 0), Vector3(1, 8, 30)))
+	await physics_frame
+	await physics_frame
+	body.position = Vector3(400, 0, 0)
+	f.read(host, 0.2)
+	_check(f.roof == 0.0 and f.walls == 0.0 and f.place == SoundFacts.OPEN, "under a tree one is outside: %s" % f.row())
+	crowns.name = "Barn"
+	for k in 5:
+		f.read(host, 0.2)
+	_check(f.roof > 0.9 and f.walls > 0.0, "planted: a roof that is no crown closes the sky: %s" % f.row())
 	_check(SoundFacts.night_of(12.0) == 0.0 and SoundFacts.night_of(1.0) == 1.0 and SoundFacts.night_of(24.5) == 1.0, "night")
 
 	# Something hunts near him and no blow has fallen: the danger is there; far off there is none (planted: the old rule).

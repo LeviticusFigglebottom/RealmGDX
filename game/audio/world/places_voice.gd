@@ -23,6 +23,8 @@ const CREATURES := "res://audio/creature_sounds.json"
 const OUT_BUS := &"Ambience"
 const IN_BUS := &"SFX"
 const SILENT := 0.0004
+const CAPTION_LEAST := 0.1                 # a layer softer than this is not worth a caption
+const CAPTION_CALL_S := 4.0
 
 
 class Loop extends RefCounted:
@@ -466,6 +468,7 @@ func _take_over() -> void:
 	var hud: Variant = host.get(&"hud_orchestrator") if host != null else null
 	if hud is Object and is_instance_valid(hud) and (hud as Object).get(&"acoustics_director") is SpatialAcousticsDirector:
 		_director = (hud as Object).get(&"acoustics_director")
+		_director.heard_fn = hears
 		var fx := _director.lend_effects()
 		_lpf = fx[0]
 		_reverb = fx[1]
@@ -514,6 +517,24 @@ func _echo(dt: float, f: SoundFacts) -> void:
 	var cut := minf(pow(10.0, PlacesRule.curve(rule.c["shut_cut_log"], shut)), 20400.0)
 	if absf(_lpf.cutoff_hz - cut) > cut * 0.01:
 		_lpf.cutoff_hz = cut
+
+
+## Whether what a caption of the environment tells of is heard now (data/audio/places.json, captions): one of its layers
+## sounds, or one of its calls began a moment ago. A key without a row there is not ours to judge.
+func hears(key: StringName) -> bool:
+	var doc: Dictionary = rule.doc.get("captions", {})
+	if not doc.has(String(key)):
+		return true
+	var spec: Dictionary = doc[String(key)]
+	for l: Loop in loops:
+		if (spec.get("layers", []) as Array).has(l.layer) and l.weight * l.level >= CAPTION_LEAST:
+			return true
+	for row_: Array in played:
+		if _t - float(row_[2]) < CAPTION_CALL_S:
+			for head: String in spec.get("cues", []):
+				if String(row_[0]).begins_with(head):
+					return true
+	return false
 
 
 ## For the gauge and the tests.

@@ -5,7 +5,7 @@ extends RefCounted
 
 const DATA := "audio/places.json"
 const NAMES: Array[String] = ["hour", "night", "wind", "gust", "rain", "lightning", "temp", "woods", "shut", "town", "people", "market", "siege",
-	"hearth", "room", "hush", "level", "swell", "ebb"]
+	"hearth", "room", "hush", "level", "swell", "ebb", "mouth"]
 const X_HOUR := 0
 const X_GUST := 3
 const X_SHUT := 8
@@ -123,7 +123,7 @@ func numbers_of(f: SoundFacts, shut: float, hush: float, t: float) -> PackedFloa
 	var gust := clampf(f.wind * (1.0 + float(g.get("depth", 0.0)) * waves(g.get("waves", []), t)), 0.0, 1.3)
 	return PackedFloat64Array([f.hour, SoundFacts.night_of(f.hour), f.wind, gust, f.rain, f.lightning, f.temp_c, f.woods, shut, f.town_near, float(f.town_people),
 		1.0 if f.market_day else 0.0, 1.0 if f.siege else 0.0, 1.0 if f.hearth else 0.0, f.room_m, hush, float(f.dungeon_level),
-		clampf(0.5 + waves(rule.get("swell", []), t), 0.0, 1.0), clampf(0.5 + waves(rule.get("ebb", []), t), 0.0, 1.0)])
+		clampf(0.5 + waves(rule.get("swell", []), t), 0.0, 1.0), clampf(0.5 + waves(rule.get("ebb", []), t), 0.0, 1.0), f.mouth])
 
 
 ## `place`: a biome's id, or "under:<kind>". One that is not there sounds like the meadow, or like a cave.

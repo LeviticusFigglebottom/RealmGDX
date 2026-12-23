@@ -3,12 +3,14 @@ extends Node
 ## The score where there is no valley: the inn (scenes/inn) and the Sunken Vault (scenes/dungeon) are scenes of their own.
 ## It mounts a WorldSound with the score and the mix, the people's layer (steps, blows, doors) as soon as the scene has its
 ## bank and its bridge, tells it the few facts such a place has, and brings the people who play. The rooms' own beds stay
-## DungeonAudio's: the places' layer is not mounted here.
+## DungeonAudio's: the places' layer is not mounted here. The bed the HUD's acoustics make by formula (a meadow with its
+## birds, a hearth) is silent here, as LivingValley has it, and no caption tells of what this scene does not play. Who plays:
 ## in the inn whoever has "strum" for what he does and sits at it. The inn has no other music.
 
 var host: Node3D = null
 var ws: WorldSound = null
 var _in := 0.0
+var _on_bridge: RigActor = null           # the hero whose steps the Vault's bridge hears
 
 
 ## Called by Dungeon._build_audio (the inn is made from it). Null where nobody listens (WorldSound.on).
@@ -35,10 +37,45 @@ func _process(dt: float) -> void:
 		read()
 
 
+## What of the environment's captions has its sound here: DungeonAudio's drips in the Vault, the hearth in the inn.
+func hears(key: StringName) -> bool:
+	return key == (&"cavern_drips" if ws.facts.vault else &"hearth_crackle")
+
+
+func _hush_old_bed() -> void:
+	var hud: Object = ws.hud()
+	var a: Variant = hud.get(&"acoustics_director") if hud != null else null
+	if a is SpatialAcousticsDirector and is_instance_valid(a) and not (a as SpatialAcousticsDirector).heard_fn.is_valid():
+		(a as SpatialAcousticsDirector).set_live_synth_muted(true)
+		(a as SpatialAcousticsDirector).heard_fn = hears
+
+
+## The Vault has no bank and no bridge of its own: CombatFeelHooks asked the fight for one and found none, so neither his
+## steps nor a blow were heard there. Made here, with the hero on it (he comes after the fight, and may be another later).
+func _bridge_the_vault(vf: VaultFight) -> void:
+	if vf.audio_bridge == null:
+		var bank := SoundBank.new()
+		bank.name = "SoundBank"
+		add_child(bank)
+		bank.setup()
+		bank.warm()
+		var br := WorldAudioBridge.new()
+		br.name = "WorldAudioBridge"
+		add_child(br)
+		br.setup(bank, null, ws.facts.slot, ws.seed_val)
+		vf.audio_bridge = br
+	var hero := vf.player_actor
+	if hero != null and is_instance_valid(hero) and hero != _on_bridge:
+		_on_bridge = hero
+		vf.audio_bridge.attach_actor(hero, "humanoid", "flesh")
+
+
 func _people() -> void:
+	var vf: Variant = host.get(&"vault_fight")
+	if vf is VaultFight and is_instance_valid(vf):
+		_bridge_the_vault(vf)
 	if ws.layer(&"people") != null:
 		return
-	var vf: Variant = host.get(&"vault_fight")
 	var br: Variant = (vf as VaultFight).audio_bridge if vf is VaultFight and is_instance_valid(vf) else host.get(&"audio_bridge")
 	if br is WorldAudioBridge and is_instance_valid(br) and (br as WorldAudioBridge).sound_bank != null:
 		ws.bridge = br
@@ -51,6 +88,7 @@ func read() -> void:
 	if host == null or not is_instance_valid(host) or not host.is_inside_tree():
 		return
 	_people()
+	_hush_old_bed()
 	f.pos = host.call(&"player_position")
 	f.paused = host.get_tree().paused
 	var bubble: Variant = host.get(&"bubble")               # InnBubble: the inn's people

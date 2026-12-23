@@ -26,6 +26,16 @@ func _wait(cond: Callable, seconds: float) -> bool:
 	return cond.call()
 
 
+## The beds and layers the HUD's acoustics made by formula that sound now.
+static func _formula(hud: Object) -> Array[String]:
+	var out: Array[String] = []
+	var a := hud.get(&"acoustics_director") as SpatialAcousticsDirector
+	for p: Node in a.find_children("*", "AudioStreamPlayer", true, false):
+		if (p as AudioStreamPlayer).playing and (p as AudioStreamPlayer).volume_db > -60.0:
+			out.append(String(p.name))
+	return out
+
+
 func _run() -> void:
 	OS.set_environment("REALM_WORLD_SOUND", "1")
 	AudioServer.set_bus_mute(0, true)
@@ -57,6 +67,7 @@ func _run() -> void:
 		var d := (hud as Object).get(&"music_director") as AdaptiveMusicDirector
 		await _wait(func() -> bool: return d.yields and not d._players.any(func(p: AudioStreamPlayer) -> bool: return p.playing and p.volume_db > -60.0), 5.0)
 		_check(d.yields and not d._players.any(func(p: AudioStreamPlayer) -> bool: return p.playing and p.volume_db > -60.0), "the inn's old music is silent")
+		_check(stage.ws.hud() == hud and _formula(hud).is_empty(), "no meadow made by formula sounds in the inn: %s" % [_formula(hud)])
 	_check(sc._audio.music_on == false, "and so is the rooms' own")
 	var stopped := await _wait(func() -> bool:
 		pip.seat_action = &"talk"

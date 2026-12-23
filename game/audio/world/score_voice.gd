@@ -121,18 +121,9 @@ func read_manifest(doc: Variant) -> void:
 # ---- the others are silent ------------------------------------------------------------------------------------------
 
 func _director() -> AdaptiveMusicDirector:
-	if _ws == null or not is_instance_valid(_ws):
-		return null
-	var h: Node = _ws.host if _ws.host != null else _ws.get_parent()
-	if h == null or not is_instance_valid(h):
-		return null
-	for key: StringName in [&"hud_orchestrator", &"world_hud"]:
-		var hud: Variant = h.get(key)
-		if hud is Object and is_instance_valid(hud):
-			var d: Variant = (hud as Object).get(&"music_director")
-			if d is AdaptiveMusicDirector and is_instance_valid(d):
-				return d as AdaptiveMusicDirector
-	return null
+	var hud := _ws.hud() if _ws != null and is_instance_valid(_ws) else null
+	var d: Variant = hud.get(&"music_director") if hud != null else null
+	return d as AdaptiveMusicDirector if d is AdaptiveMusicDirector and is_instance_valid(d) else null
 
 
 func _silence_others() -> void:

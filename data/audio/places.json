@@ -27,7 +27,7 @@
    "land": {}
   }
  },
- "sky": {"still": 1, "wind_gale": 1, "rain_light": 1, "rain_steady": 1, "rain_heavy": 1, "rain_leaf": 1, "rain_roof": 1, "snow_hush": 1, "blizzard": 1, "sandstorm": 1, "draught_house": 1, "room_timber": 1, "hearth": 1, "town_day": 1, "town_market": 1, "town_evening": 1, "town_night": 1, "town_siege": 1},
+ "sky": {"still": 1, "wind_gale": 1, "rain_light": 1, "rain_steady": 1, "rain_heavy": 1, "rain_leaf": 1, "rain_roof": 1, "snow_hush": 1, "blizzard": 1, "sandstorm": 1, "draught_house": 1, "room_timber": 1, "mouth_air": 1, "hearth": 1, "town_day": 1, "town_market": 1, "town_evening": 1, "town_night": 1, "town_siege": 1},
  "layers": {
   "still": {"cue": "pl_still", "db": -5, "by": [["gust", [0, 1, 0.5, 0.4]], ["rain", [0, 1, 0.5, 0.2]]]},
   "wind_leaf": {"cue": "pl_wind_leaf", "db": 0, "by": [["gust", [0.04, 0, 0.2, 0.32, 0.5, 0.75, 1, 1.2]], ["woods", [0, 0.45, 0.35, 0.8, 0.8, 1]]], "season": {"winter": 0.12, "spring": 0.8, "autumn": 0.9}},
@@ -83,7 +83,8 @@
   "blizzard": {"cue": "pl_blizzard", "db": 0, "by": [["gust", [0, 0.5, 0.6, 0.9, 1.2, 1.15]]], "weather": {"*": 0, "blizzard": 1}},
   "sandstorm": {"cue": "pl_sandstorm", "db": 0, "by": [["gust", [0, 0.5, 0.6, 0.9, 1.2, 1.15]]], "weather": {"*": 0, "sandstorm": 1}},
   "draught_house": {"cue": "pl_draught", "db": 0, "side": "in", "by": [["shut", [0.55, 0, 0.95, 1]], ["gust", [0.3, 0, 0.7, 0.6, 1.1, 1.1]]]},
-  "room_timber": {"cue": "pl_room_timber", "db": 0, "side": "in", "by": [["shut", [0.55, 0, 0.95, 1]], ["gust", [0, 0.2, 0.3, 0.5, 1, 1.2]]]},
+  "room_timber": {"cue": "pl_room_timber", "db": 0, "side": "in", "by": [["shut", [0.55, 0, 0.95, 1]], ["gust", [0, 0.2, 0.3, 0.5, 1, 1.2]], ["mouth", [0.3, 1, 0.8, 0]]]},
+  "mouth_air": {"cue": "pl_cave_air", "db": 0, "side": "in", "by": [["mouth", [0.05, 0, 1, 0.9]], ["swell", [0, 0.6, 1, 1.1]]]},
   "hearth": {"cue": "pl_hearth", "db": 0, "side": "in", "by": [["hearth", [0, 0, 1, 1]], ["shut", [0, 0.55, 0.6, 1]]]},
   "town_day": {"cue": "pl_town_day", "db": 0, "by": [["town", [0, 0, 0.3, 0.25, 1, 1]], ["hour", [5, 0, 6.5, 0.5, 9, 1, 12.5, 0.75, 14, 1, 17, 0.9, 19.5, 0.25, 20.5, 0]], ["people", [0, 0.15, 20, 0.5, 100, 0.85, 400, 1.2]], ["market", [0, 1, 1, 0.45]], ["siege", [0, 1, 1, 0]], ["rain", [0, 1, 0.8, 0.35]]]},
   "town_market": {"cue": "pl_town_market", "db": 0, "by": [["market", [0, 0, 1, 1]], ["town", [0, 0, 0.3, 0.25, 1, 1]], ["hour", [6.5, 0, 9, 1, 14.5, 1, 17, 0]], ["people", [0, 0.15, 20, 0.5, 100, 0.85, 400, 1.2]], ["siege", [0, 1, 1, 0]], ["rain", [0, 1, 0.8, 0.25]]]},
@@ -308,6 +309,18 @@
   "under:siege_tunnel": {"echo": [0.05, 0.2], "layers": {"deep_drone": [1, 1.1], "burrow": [0.35, 0.7]}, "calls": {"thump_above": 1.6, "grit": 1.2, "timber_groan": 0.8}},
   "under:vault_library": {"echo": [0.2, 0.55], "layers": {"library": 1, "arcane": [0.12, 0.8], "draught": 0.12}, "calls": {"page": 1, "arc": 0.3, "bough": 0.3, "step_above": 0.15}},
   "under:vault": {"echo": [0.3, 0.6], "layers": {"far_water": 0.5, "crypt_air": 0.7, "chant": 0.2, "drips_under": 0.3}, "calls": {"drip": 0.9, "chain_under": 0.4, "stone_settle": 0.4, "sob": 0.1, "far_knock": 0.2}}
+ },
+ "captions": {
+  "_doc": "For him who does not hear: a caption of the environment (SpatialAcousticsDirector.CAPTION_TEXTS) is shown only while one of these layers sounds or one of these cues has just begun.",
+  "storm_thunder": {"cues": ["pl_thunder"]},
+  "rain_roof": {"layers": ["rain_roof", "rain_heavy", "rain_steady", "rain_light"]},
+  "rain_open": {"layers": ["rain_light", "rain_steady", "rain_heavy", "rain_leaf"]},
+  "cavern_drips": {"layers": ["drips", "drips_under"], "cues": ["pl_drip", "pl_plop"]},
+  "blizzard_open": {"layers": ["blizzard"]},
+  "gale_shutters": {"layers": ["wind_gale", "blizzard", "sandstorm"]},
+  "sandstorm_open": {"layers": ["sandstorm"]},
+  "night_crickets": {"layers": ["crickets", "crickets_dry", "crickets_under"]},
+  "dawn_birds": {"cues": ["pl_lark", "pl_thrush", "pl_blackbird", "pl_finch", "pl_warbler", "pl_tit", "pl_dove", "pl_swift", "pl_chip"]}
  },
  "rooms": {
   "_doc": "The echo of a room by its size (facts.room_m, the mean free way): curves for size, wet and damping of the reverb. A biome's or a dungeon kind's `echo` is [wet, size]; damping there is by kind of place.",

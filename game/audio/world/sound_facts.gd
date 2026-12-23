@@ -11,6 +11,7 @@ const DUNGEON := &"dungeon"
 const RAY_M := 14.0
 const NEAR_FIRE_M := 40.0
 const HUNTED_M := 45.0               # a beast's lair with something alive in it, this near: the birds know
+const CROWNS := &"FloraCollision"      # VoxelOverworld's trees and shrubs: their boxes are leaves to the ear, no roof and no wall
 const TOWN_EDGE_M := 40.0             # a settlement is heard this far outside its radius
 
 var slot := 0
@@ -30,6 +31,7 @@ var lightning := 0.0                  # 0..1
 var temp_c := 12.0
 var roof := 0.0                       # 0 open sky .. 1 closed over
 var walls := 0.0                      # 0..1 of the horizon stands within RAY_M
+var mouth := 0.0                      # 1 in the way down to the barrow .. 0 out of its breath: stone round him, no timber
 var room_m := RAY_M                   # mean free way to the walls and the roof
 var place := OPEN
 var town := ""                        # the settlement's key when in or near one
@@ -157,7 +159,12 @@ func _cast(actor: Node3D) -> void:
 	if actor is CollisionObject3D:
 		q.exclude = [(actor as CollisionObject3D).get_rid()]
 	var hit := space.intersect_ray(q)
-	_free[_ray] = from.distance_to(hit["position"]) if not hit.is_empty() else RAY_M
+	_free[_ray] = from.distance_to(hit["position"]) if not hit.is_empty() and not _is_crown(hit["collider"]) else RAY_M
+
+
+static func _is_crown(body: Variant) -> bool:
+	var n := body as Node
+	return n != null and n.get_parent() != null and n.get_parent().name == CROWNS
 
 
 func _measure() -> void:
@@ -182,9 +189,12 @@ func _read_place(lv: Node, below: bool) -> void:
 	town = ""
 	town_near = 0.0
 	town_people = 0
+	mouth = 0.0
 	hearth = _yes(lv.get(&"_last_near_hearth"))
 	fires.clear()
 	var w := lv.get(&"world") as Object
+	if w != null and not below and w.has_method(&"barrow_mouth_m"):
+		mouth = 1.0 - smoothstep(1.5, 9.0, float(w.call(&"barrow_mouth_m", pos)))
 	if w != null and not below:
 		for from: StringName in [&"fire_sources", &"campfires"]:
 			var list: Variant = w.get(from)
@@ -292,4 +302,4 @@ func _read_occasion(lv: Node, below: bool) -> void:
 func row() -> Dictionary:
 	return {"slot": slot, "pos": [snappedf(pos.x, 0.1), snappedf(pos.y, 0.1), snappedf(pos.z, 0.1)], "place": String(place), "biome": biome, "hour": snappedf(hour, 0.01),
 		"season": season, "weather": weather, "rain": snappedf(rain, 0.01), "wind": snappedf(wind, 0.01), "roof": snappedf(roof, 0.01), "walls": snappedf(walls, 0.01),
-		"room_m": snappedf(room_m, 0.1), "town": town, "town_near": snappedf(town_near, 0.01), "dungeon": dungeon_kind, "fight": in_fight, "danger": snappedf(danger, 0.01), "siege": siege}
+		"room_m": snappedf(room_m, 0.1), "mouth": snappedf(mouth, 0.01), "town": town, "town_near": snappedf(town_near, 0.01), "dungeon": dungeon_kind, "fight": in_fight, "danger": snappedf(danger, 0.01), "siege": siege}

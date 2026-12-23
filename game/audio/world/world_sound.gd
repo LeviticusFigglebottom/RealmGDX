@@ -84,6 +84,19 @@ static func tell(p_host: Node, what: String, pos: Vector3) -> void:
 		who.call(&"hear", what, pos)
 
 
+## The scene's WorldHudOrchestrator, which owns the older music and the older beds. Each scene keeps it under its own name:
+## LivingValley, the inn, the Vault. A scene that is missing here plays two musics and birds under ground.
+const HUD_NAMES: Array[StringName] = [&"hud_orchestrator", &"world_hud", &"vault_hud"]
+
+func hud() -> Object:
+	var h: Node = host if host != null and is_instance_valid(host) else get_parent()
+	for key: StringName in HUD_NAMES:
+		var v: Variant = h.get(key) if h != null else null
+		if v is Object and is_instance_valid(v):
+			return v as Object
+	return null
+
+
 func layer(key: StringName) -> Node:
 	return layers.get(key, null) as Node
 

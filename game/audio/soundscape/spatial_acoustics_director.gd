@@ -193,6 +193,9 @@ var _sim_clock: float = 0.0
 var _reverb_fx: AudioEffectReverb = null
 var _lpf_fx: AudioEffectLowPassFilter = null
 var _effects_lent := false
+## The places' layer says whether what a caption of CAPTION_TEXTS tells of is heard now: (key) -> bool. No caption without its
+## sound. Not set (no such layer): the weather and the place decide alone, as before.
+var heard_fn := Callable()
 
 # Multi-layer AudioStreamPlayer fleet
 var _bed_players: Array[AudioStreamPlayer] = []       # 2 A/B crossfade biome bed players
@@ -488,6 +491,7 @@ func lend_effects() -> Array[AudioEffect]:
 
 func take_back_effects() -> void:
 	_effects_lent = false
+	heard_fn = Callable()
 
 
 func has_active_bus_effects() -> bool:
@@ -1132,6 +1136,8 @@ func emit_environmental_caption(
 	var mode := _slot_caption_mode(slot)
 	if not bool(mode["allowed"]):
 		return {"emitted": false, "reason": "prefs_disabled"}
+	if not force and heard_fn.is_valid() and not bool(heard_fn.call(cap_key)):
+		return {"emitted": false, "reason": "not_heard"}
 
 	if not _slot_caption_cooldowns.has(slot):
 		_slot_caption_cooldowns[slot] = {}
