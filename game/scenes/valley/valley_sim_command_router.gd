@@ -24,7 +24,7 @@ const ITEM_LEDGER_OPS: Array[StringName] = [
 	&"add_container", &"wear_item", &"corrode_item", &"repair_item",
 	&"name_item", &"record_slay", &"transfer_item", &"observe_npc_craft",
 	&"assay_material", &"save_pattern", &"set_discovery_mode",
-	&"set_quick", &"put_away", &"take_up",
+	&"set_quick", &"put_away", &"take_up", &"count_shots",
 ]
 
 const PROGRESSION_OPS: Array[StringName] = [

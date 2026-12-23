@@ -1199,6 +1199,7 @@
       "reload": 2.4,
       "speed_mps": 60,
       "dmg_mult": 1.8,
+      "ap": 0.6,
       "might_req": 0,
       "sway": 0.6,
       "range_eff_m": 55,

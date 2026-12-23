@@ -4763,6 +4763,7 @@ func _active_combat_profile() -> String:
 
 
 var _reload_s := 0.0             # ... and how long winding it takes
+var _shot_asked := -1            # the draw for which the quiver has been looked into
 var _reload_t := 0.0             # s until the crossbow in hand is wound again
 
 
@@ -5183,6 +5184,23 @@ func _land_melee_swing(sw: Dictionary, row: Dictionary, contact: Vector3) -> Dic
 	return dungeon_fight().land_swing(local_slot, sw, row, contact)
 
 
+## Is there an arrow (a bolt) for what he holds? `spend`: it is taken out of the quiver. He is told when there is none, and as
+## they run low.
+func _has_shot(spend: bool) -> bool:
+	var g: PlayerGear = valley_gear.gear if valley_gear != null else null
+	var n := ArrowStock.left(g)
+	if n < 0:
+		return true
+	var what := ArrowStock.feeds(g.in_hand().base_id)
+	if n == 0 or (spend and not ArrowStock.spend(g)):
+		if hud != null:
+			hud.show_toast("You have no %s left." % ArrowStock.noun(what, 2))
+		return false
+	if spend and hud != null and n - 1 in [ArrowStock.FEW, 0]:
+		hud.show_toast("%d %s left." % [n - 1, ArrowStock.noun(what, 2)] if n > 1 else "That was your last %s." % ArrowStock.noun(what, 1))
+	return true
+
+
 ## What the bow (sling, crossbow) in his hand looses at `draw`: {speed (m/s), variant}. The shot and the feather that
 ## shows where the wind will put it (ValleyWindAim) both ask here.
 func _bow_shot(draw: float, arrow_variant := "arrow") -> Dictionary:
@@ -5270,6 +5288,8 @@ func action_fire_recurve_bow(draw_amount: float = 1.0, arrow_variant: String = "
 		_bow_draw_t = 0.0
 		player_actor.anim.bow_draw_weight = 0.0
 		return {"ok": false, "why": "side"}
+	if not _has_shot(true):
+		return {"ok": false, "why": "no_shot"}
 	var shot := _solve_shot(speed, RangedArrowProjectile.GRAVITY)
 	var stray := 0.0 if _mechanical() else BowDraw.stray_deg(clamped_draw, BowDraw.over_s(fsm), player_actor.vitals.stamina)
 	shot["velocity"] = BowDraw.astray(shot["velocity"], stray, hash([player_actor.actor_id, fsm.swing_id]))
@@ -5936,6 +5956,10 @@ func _tick_live_combat(dt: float) -> void:
 		_reload_t = maxf(0.0, _reload_t - dt)
 	if player_actor.anim != null:
 		player_actor.anim.wind_w = 1.0 - _reload_t / _reload_s if crossbow and _reload_t > 0.0 and _reload_s > 0.0 else 0.0
+	if active_arch == "recurve_bow" and fsm != null and fsm.state == ActionFSM.State.WINDUP and fsm.swing_id != _shot_asked:
+		_shot_asked = fsm.swing_id
+		if not _has_shot(false) and fsm.feint():
+			fsm.set_block(false)
 	if crossbow and _reload_t > 0.0 and fsm != null and fsm.state == ActionFSM.State.WINDUP and fsm.feint():
 		fsm.set_block(false)
 		if hud != null:
@@ -6221,6 +6245,7 @@ func _on_combat_hit(hit_info: Dictionary) -> void:
 		return
 	if valley_gear != null and String(hit_info.get("target_kind", "")) != "dummy" and sk_src != SpellField.SRC_SPREAD:
 		valley_gear.on_blow_landed()
+		valley_gear.arrows.on_hit(hit_info)
 	_deeds_presenter().on_combat_hit(hit_info)
 	if combat_feel != null:
 		# P3: a melee blow's feel is applied by action_perform_melee_swing (it knows the swing); an arrow's or a
