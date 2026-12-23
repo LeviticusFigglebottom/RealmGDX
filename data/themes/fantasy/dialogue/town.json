@@ -927,6 +927,8 @@
    {"t": "The barns are full. That's why we bar the doors.", "when": ["world.dread"], "w": 2},
    "There's food on the shelves this year. I've learned not to say it loudly.",
    "We've enough. I count it every night, and it's still enough.",
+   "Full shelves, and the mice know it. I've two cats on wages.",
+   "Nobody's gone to bed hungry this month. I asked round. I like asking.",
    {
     "t": "Best harvest I can remember. We'll feast tonight!", "when": ["!world.dread"],
     "tags": [
