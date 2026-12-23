@@ -1,8 +1,7 @@
 # STATUS QA (independent auditor)
 
-**2026-12-23, the third QA session: `PLAYTEST_NOTES_DRAFT.md`, first answer, from reading `trial-s4b` e2b820231 (runs by keys follow).** Two sentences are not true of this sha:
-- **"The market stall names its price before you pay."** The button still reads "Buy a measure of grain", "At the market's price today." (`valley_deeds_presenter.gd` 258). True only once the repair is merged; else strike it.
-- **"Whoever falls through the broken floor can climb out again."** That work is on `claude/prod-vault-heap` 20c9c06e1, not in the candidate. Merge it or strike it.
+**2026-12-23, the third QA session: `PLAYTEST_NOTES_DRAFT.md`, first answer, from reading (runs by keys follow).**
+- **The price on the stall and the climb out of the Vault's hole:** both were missing from e2b820231 when I read it; both are in 180aea6b8 now, so both sentences may stand. Being played.
 - **"Some worlds" is too mild for the grain:** the dear one, 48 coppers of 150, was measured in seed 1, which the lead's order names as what a new player gets.
 - **Missing among the known problems:** one cannot fight from the saddle ("Dismount first."), and the six worlds of New Journey still play nearly alike in the valley (PR's finding, on the cloud tree; not yet played by QA on this one).
 **2026-12-23 03:33 UTC, QA (one session now): two worlds, one newcomer each, on `cloud-z-one` 3535f5ca4: `docs/cloud/qa/WORLDS_1.md`.** The first evening differs on the notice board and in the prices, and in nothing he lives through: the same arrival word for word, the same contented people, the same single wolf pack in five and a half hours of night. Dark Age is the easier of the two (iron 19 against 112). Next: the notes for players, line by line, as soon as they stand beside the build.
