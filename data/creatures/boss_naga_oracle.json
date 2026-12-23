@@ -173,7 +173,7 @@
     "pupil": {"grain": 0, "streak": 2, "top": 0.07, "under": 0.2, "edge": 0.05},
     "bind": {"grain": 0.08, "streak": 2, "top": 0.07, "under": 0.2, "edge": 0.05}
   },
-  "colors": {"inner": "#8a5a40", "socket": "#1a1512", "maw": "#2a100e", "tooth": "#c9bb92", "claw": "#2c241c", "eye": "#eafff2", "pupil": "#0a1c20", "eye_lit": "#f0e6c8", "skin": "#a58a63", "deep": "#6b5538", "light": "#ccb489", "hair": "#d9d2c0", "hair_deep": "#a39c88", "scale": "#2f4f57", "scale_deep": "#172b33", "belly": "#c9bb94", "band": "#b8923f", "gold": "#c9a045", "gem": "#8ff0dc", "lips": "#7a3f38", "iron": "#a8a69a", "wrap": "#2c221a", "silk": "#d8cfb8", "silk_deep": "#9a8f78", "white": "#d8d6c8", "lash": "#2a1c16", "seer": "#9ff5de", "lid": "#2a464e", "bind": "#efe6cf", "bind_deep": "#8f3a2f"},
+  "colors": {"inner": "#8a5a40", "socket": "#1a1512", "maw": "#2a100e", "tooth": "#c9bb92", "claw": "#2c241c", "eye": "#eafff2", "pupil": "#0a1c20", "eye_lit": "#f0e6c8", "skin": "#8d7757", "deep": "#574630", "light": "#b09a74", "hair": "#d9d2c0", "hair_deep": "#a39c88", "scale": "#2a4046", "scale_deep": "#142228", "belly": "#9c9276", "band": "#75613a", "gold": "#94783f", "gem": "#8ff0dc", "lips": "#7a3f38", "iron": "#a8a69a", "wrap": "#2c221a", "silk": "#d8cfb8", "silk_deep": "#9a8f78", "white": "#d8d6c8", "lash": "#2a1c16", "scale_light": "#4b6460", "worn": "#6f6a55", "band_deep": "#4a3d25", "seer": "#9ff5de", "lid": "#2a464e", "bind": "#efe6cf", "bind_deep": "#8f3a2f"},
   "paint": [
     {"color": "eye", "a": 1, "parts": ["eye_*"], "ax": [0.514, 0.794]},
     {"color": "pupil", "a": 1, "parts": ["eye_*"], "ax": [0.605, 0.708], "y": [30.54, 30.76]},
@@ -190,6 +190,11 @@
     {"color": "scale", "a": 0.7, "parts": ["arm_*", "torso"], "y": [0, 24.905], "spots": {"scale": 1.0, "min": 0.7, "kind": "cells", "seed": 15}},
     {"color": "gem", "a": 1, "parts": ["collar"], "spots": {"scale": 1.1, "min": 0.86, "kind": "cells", "seed": 5}},
     {"color": "scale_deep", "a": 0.6, "parts": ["hood0*", "hood1*", "hood2*", "hood3*", "hood4*", "hood5*", "hood6*"], "spots": {"scale": 0.8, "max": 0.28, "min": -1, "kind": "cells", "seed": 4}},
+    {"color": "scale_light", "a": 0.75, "parts": ["coil*"], "spots": {"scale": 0.7, "min": 0.66, "kind": "cells", "seed": 21}},
+    {"color": "band_deep", "a": 0.8, "parts": ["coil*"], "spots": {"scale": 0.55, "max": 0.3, "min": -1, "kind": "cells", "seed": 33}},
+    {"color": "scale_deep", "a": 0.75, "parts": ["coil*"], "spots": {"scale": 1.1, "min": 0.6, "seed": 27}},
+    {"color": "worn", "a": 0.7, "parts": ["coil*"], "y": [0, 2.4], "soft": 1.4, "spots": {"scale": 0.8, "min": 0.42, "seed": 35}},
+    {"color": "scale_light", "a": 0.55, "parts": ["hood1*", "hood2*", "hood3*", "hood4*"], "spots": {"scale": 0.6, "min": 0.7, "kind": "cells", "seed": 9}},
     {"color": "bind_deep", "a": 0.85, "parts": ["blindfold", "blindtail*"], "spots": {"scale": 0.7, "min": 0.66, "seed": 17}},
     {"color": "bind_deep", "a": 0.7, "parts": ["blindtail*"], "y": [-99, 27.6], "soft": 1}
   ],

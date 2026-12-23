@@ -87,7 +87,11 @@ func _reads(id: String) -> void:
 		return
 	var lie := _outline(arr, m, "feint", float(fe["turn"]))
 	var true_ := _outline(arr, m, "feint", lerpf(float(fe["turn"]), float(fe["end"]), 0.75))
-	_ok("READ", "%s: the false stroke begins high and ends low" % id, float(lie.top) > float(stand.top) * 1.05 and float(true_.top) < float(lie.top) * 0.82, "%.2f then %.2f m" % [lie.top, true_.top])
+	# it goes from the one shape to the other, whichever the boss book has first: `hit` names the stroke it ends in
+	var up := String(fe.get("hit", "")) == "strike"
+	var high := true_ if up else lie
+	var low := lie if up else true_
+	_ok("READ", "%s: the false stroke begins %s" % [id, "low and ends high" if up else "high and ends low"], float(high.top) > float(stand.top) * 1.05 and float(low.top) < float(high.top) * 0.82, "%.2f then %.2f m" % [lie.top, true_.top])
 
 
 func _shows(id: String) -> void:
@@ -119,7 +123,7 @@ func _shows(id: String) -> void:
 		left -= 1.0 / 60.0
 	_ok("SHOW", "%s: the false stroke turns when the rules turn it, without a jump" % id, worst < 0.03 and absf(turned - 0.8) < 0.04, "turns %.2f s before it lands, most in a frame %.3f" % [turned, worst])
 	var hit := LordShow.stroke(sp, "sweep", 0.8, "strike", 0.0, 0.2, 1.6, 0.2)
-	_ok("SHOW", "%s: and goes over into its blow" % id, String(hit[0]) == "strike2" or (String(hit[0]) == "feint" and absf(float(hit[1]) - last) < 0.03), str(hit))
+	_ok("SHOW", "%s: and goes over into its blow" % id, (String(hit[0]).begins_with("strike") and String(hit[0]) == String(sp["feint"].get("hit", ""))) or (String(hit[0]) == "feint" and absf(float(hit[1]) - last) < 0.03), str(hit))
 
 
 func _ends(id: String) -> void:

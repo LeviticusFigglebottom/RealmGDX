@@ -169,7 +169,7 @@
     "fur": {"grain": 0.26, "streak": 3, "top": 0.07, "under": 0.2, "edge": 0.05},
     "whet": {"grain": 0.05, "streak": 2, "top": 0.07, "under": 0.2, "edge": 0.05}
   },
-  "colors": {"inner": "#a8664c", "socket": "#1a1512", "maw": "#2a100e", "tooth": "#c9bb92", "claw": "#2c241c", "eye": "#f2c53a", "pupil": "#120c08", "eye_lit": "#f0e6c8", "skin": "#6f7f3c", "deep": "#3f4a23", "light": "#9fae60", "hide": "#5a4230", "hide_deep": "#33251a", "iron": "#6d6b66", "iron_deep": "#3b3a38", "rust": "#75472a", "wood": "#6b4a2e", "wood_deep": "#3f2b1a", "red": "#7e2a22", "blue": "#2f4a66", "ochre": "#a9833a", "bone": "#c3b48f", "rope": "#87734a", "gold": "#a98436", "fur": "#54463a", "fur_deep": "#30271f", "soot": "#1c1a19", "black": "#26221f", "white": "#b9b09a", "whet": "#e6ebe6", "lime": "#d8d2bd"},
+  "colors": {"inner": "#a8664c", "socket": "#1a1512", "maw": "#2a100e", "tooth": "#c9bb92", "claw": "#2c241c", "eye": "#f2c53a", "pupil": "#120c08", "eye_lit": "#f0e6c8", "skin": "#545c36", "deep": "#2c321d", "light": "#7d7a4a", "hide": "#5a4230", "hide_deep": "#33251a", "iron": "#6d6b66", "iron_deep": "#3b3a38", "rust": "#75472a", "wood": "#6b4a2e", "wood_deep": "#3f2b1a", "red": "#5f2c26", "blue": "#35424f", "ochre": "#8a703c", "sallow": "#8a7440", "seam": "#a58a72", "dirt": "#2a2218", "bone": "#c3b48f", "rope": "#87734a", "gold": "#a98436", "fur": "#54463a", "fur_deep": "#30271f", "soot": "#1c1a19", "black": "#26221f", "white": "#b9b09a", "whet": "#e6ebe6", "lime": "#d8d2bd"},
   "paint": [
     {"color": "maw", "a": 0.9, "parts": ["teeth_*"], "space": "part", "spots": {"scale": 0.84, "min": 0.6, "seed": 3, "stretch": [1, 0, 0]}},
     {"color": "inner", "a": 0.75, "parts": ["ear_*"], "n": [0, 0, 1], "nmin": 0.3, "ax": [3.5, 8.986]},
@@ -208,6 +208,13 @@
     {"color": "light", "a": 0.4, "parts": ["nose", "cheek_*", "jaw", "brow"]},
     {"color": "inner", "a": 0.4, "parts": ["nose"], "y": [0, 22.212], "soft": 0.4},
     {"color": "deep", "a": 0.5, "parts": ["palm_*", "finger*", "toe*", "foot_*", "rgt_*"]},
+    {"color": "sallow", "a": 0.55, "parts": ["torso", "arm_*", "leg_*", "skull", "jaw", "nose", "ear*", "brow", "cheek_*", "neck*", "belly*"], "spots": {"scale": 1.6, "min": 0.56, "seed": 12}},
+    {"color": "deep", "a": 0.4, "parts": ["torso", "arm_*", "leg_*", "skull", "jaw", "nose", "ear*", "brow", "cheek_*", "neck*", "belly*"], "spots": {"scale": 0.7, "min": 0.6, "seed": 44}},
+    {"color": "dirt", "a": 0.7, "parts": ["arm_*", "leg_*", "torso", "palm_*", "foot_*"], "spots": {"scale": 1.0, "min": 0.55, "seed": 31, "stretch": [1, 0.4, 1]}, "y": [0, 5.94], "soft": 2.5},
+    {"color": "dirt", "a": 0.55, "parts": ["skull", "jaw"], "y": [0, 20.73], "soft": 1.2},
+    {"color": "seam", "a": 0.8, "parts": ["torso"], "ball": {"at": [1.8, 16.52, 2.6], "r": [2.6, 0.22, 3.0]}},
+    {"color": "seam", "a": 0.8, "parts": ["torso"], "ball": {"at": [-2.2, 14.32, 2.6], "r": [2.2, 0.22, 3.0]}},
+    {"color": "seam", "a": 0.8, "parts": ["skull", "cheek_*", "brow"], "ball": {"at": [1.925, 23.07, 7.4], "r": [0.9, 0.22, 3.0]}},
     {"color": "red", "a": 0.85, "parts": ["cheek_*", "brow"], "ax": [1.75, 2.8]},
     {"color": "red", "a": 0.8, "parts": ["jaw"], "ax": [0, 0.7]}
   ],

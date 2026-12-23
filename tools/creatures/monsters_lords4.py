@@ -83,10 +83,10 @@ def _den_clips(k):
     lf = {"fore_l": [1.2 * u, 0, 6.6 * u], "fore_r": [-1.2 * u, 0, 6.0 * u], "hind_l": [1.0 * u, 0, 1.6 * u], "hind_r": [-1.0 * u, 0, .8 * u]}
     once("rear", [(0, s0, guard), (.58, high, hf), (.82, high, hf), (1, high1, hf)], 1.2)
     once("strike", [(0, high1, hf), (LAND, low, lf), (.78, mix(low, {"head": [5, 0, 0]}), lf), (1, s0, guard)], .56)
-    # NO PARRY: flat on the ground, turned across his way, one arm drawn out wide: she will come through him
-    wide = {"body": [6, -52, 0, 0, -5.6 * u, -1.0 * u], "chest": [4, 8, 0], "neck1": [22, 30, 0], "neck2": [8, 28, 0], "head": [-26, 16, 0], "jaw": [26, 0, 0], "tail0": [0, 0, 0], **ears_back}
-    wf = {"fore_l": [6.4 * u, 0, 6.0 * u], "fore_r": [-7.2 * u, 0, 1.0 * u], "hind_l": [4.6 * u, 0, -1.0 * u], "hind_r": [-3.4 * u, 0, 1.6 * u]}
-    wide1 = mix(wide, {"body": [1, -4, 0, 0, -.4 * u, 0]})
+    # NO PARRY: down on her chest, the forelegs spread as wide as they go and the claws off the ground, her head low between them
+    wide = {"body": [15, 0, 0, 0, -6.4 * u, .6 * u], "chest": [6, 0, 0], "neck1": [16, 0, 0], "neck2": [4, 0, 0], "head": [-20, 0, 0], "jaw": [26, 0, 0], "tail0": [0, 0, 0], **ears_back}
+    wf = {"fore_l": [10.4 * u, 5.4 * u, 3.0 * u, -20], "fore_r": [-10.4 * u, 5.4 * u, 3.0 * u, -20], "hind_l": [5.4 * u, 0, 1.0 * u], "hind_r": [-5.4 * u, 0, 1.0 * u]}
+    wide1 = mix(wide, {"body": [1, 0, 0, 0, -.4 * u, -1.0 * u]})
     rush = {"body": [6, 14, 0, 0, -4.0 * u, 7.0 * u], "chest": [6, 10, 0], "neck1": [18, -10, 0], "neck2": [4, -8, 0], "head": [-22, -8, 0], "jaw": [38, 0, 0], **ears_back}
     rf = {"fore_l": [4.0 * u, 3.0 * u, 10.0 * u, 20], "fore_r": [2.6 * u, 3.6 * u, 14.0 * u, 20], "hind_l": [1.6 * u, 0, 3.0 * u], "hind_r": [-1.6 * u, 0, 1.0 * u]}
     past = mix(rush, {"body": [0, 30, 0, 0, -.4 * u, 1.4 * u], "chest": [0, 10, 0], "head": [0, -20, 0]})
@@ -358,7 +358,7 @@ def boss_naga_oracle():
     k.id, k.size = "boss_naga_oracle", 1.3
     k.doc = "The naga oracle: she bound her own eyes the day they had shown her enough. Her hood kept its own. Three pairs of them stand open on it, they do not blink, and they look at what is about to happen. Where they look is where to be careful."
     k.coats = {"oracle": {}}
-    k.colors.update({"skin": "#a58a63", "deep": "#6b5538", "light": "#ccb489", "scale": "#2f4f57", "scale_deep": "#172b33", "belly": "#c9bb94", "band": "#b8923f", "silk": "#d8cfb8", "silk_deep": "#9a8f78", "hair": "#d9d2c0", "hair_deep": "#a39c88", "gem": "#8ff0dc", "eye": "#eafff2", "seer": "#9ff5de", "pupil": "#0a1c20", "lid": "#2a464e", "bind": "#efe6cf", "bind_deep": "#8f3a2f", "gold": "#c9a045"})
+    k.colors.update({"skin": "#8d7757", "deep": "#574630", "light": "#b09a74", "scale": "#2a4046", "scale_deep": "#142228", "scale_light": "#4b6460", "worn": "#6f6a55", "belly": "#9c9276", "band": "#75613a", "band_deep": "#4a3d25", "silk": "#d8cfb8", "silk_deep": "#9a8f78", "hair": "#d9d2c0", "hair_deep": "#a39c88", "gem": "#8ff0dc", "eye": "#eafff2", "seer": "#9ff5de", "pupil": "#0a1c20", "lid": "#2a464e", "bind": "#efe6cf", "bind_deep": "#8f3a2f", "gold": "#94783f"})
     g = k.geo
     hy, hz, hw, hh, hd = g["hy"], g["hz"], g["hw"], g["hh"], g["hd"]
     k.parts = [q for q in k.parts if not q["name"].startswith(("hood", "diadem"))]
@@ -386,6 +386,12 @@ def boss_naga_oracle():
             k.block("lid" + nm, "lid", "lid" + nm, [sg * x, hy + dy, zz + .28], (s * 1.3, s * .86, .14), c=s * .45, lopsided=True)
             k.tube("brow" + nm, "gold", "hood_" + sd, [[sg * (x - s * 1.3), hy + dy + s * .35, zz + .2, .09, .1], [sg * x, hy + dy + s * 1.05, zz + .3, .13, .12], [sg * (x + s * 1.4), hy + dy + s * .2, zz + .3, .06, .06]], lopsided=True)
     k.tint("scale_deep", .6, ["hood0*", "hood1*", "hood2*", "hood3*", "hood4*", "hood5*", "hood6*"], spots={"scale": .8, "max": .28, "min": -1, "kind": "cells", "seed": 4})
+    # scales, not stripes: the bands are broken by the dark edges of the scales and by pale ones, and worn where she lies on them
+    k.tint("scale_light", .75, ["coil*"], spots={"scale": .7, "min": .66, "kind": "cells", "seed": 21})
+    k.tint("band_deep", .8, ["coil*"], spots={"scale": .55, "max": .30, "min": -1, "kind": "cells", "seed": 33})
+    k.tint("scale_deep", .75, ["coil*"], spots={"scale": 1.1, "min": .60, "seed": 27})
+    k.tint("worn", .7, ["coil*"], y=[0, 2.4], soft=1.4, spots={"scale": .8, "min": .42, "seed": 35})
+    k.tint("scale_light", .55, ["hood1*", "hood2*", "hood3*", "hood4*"], spots={"scale": .6, "min": .70, "kind": "cells", "seed": 9})
     # what she bound them with
     k.bone("blindfold", [0, hy + .1, hz], "head")
     k.slices("blindfold", "bind", "blindfold", [(hy + hh * .34, 0, hz - .05, hw * 1.13, hd * 1.10), (hy - hh * .16, 0, hz, hw * 1.15, hd * 1.13)], c=.5, two_sided=True, caps=[False, False])

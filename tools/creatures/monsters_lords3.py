@@ -629,8 +629,9 @@ def _serpent_clips(k):
     bite = mix(neck(-16, 4, 8, 4, 0), {"head": [2, 0, 0], "jaw": [14, 0, 0], "body": [0, 0, 0, 0, 0, 7 * u]}, s_curve, lamp(k, top))
     k.once("rear", [(0, s0), (.28, mix(neck(-62, -24, 2, 22, 34), {"head": [30, 0, 0], "jaw": [26, 0, 0]}, s_curve, lamp(k, top - 1))), (.6, high), (.82, high), (1, high1)], 1.1)
     k.once("strike", [(0, high1), (.24, mix(neck(-48, -18, 8, 20, 22), {"head": [16, 0, 0], "jaw": [58, 0, 0], "body": [0, 0, 0, 0, 0, 3 * u]}, s_curve, lamp(k, top))), (LAND, bite), (.72, mix(bite, {F[0]: [-4, 0, 0], "head": [-8, 10, 12]})), (1, s0)], .55)
-    # NO PARRY: flat along the floor to the one side, and the tail stands off it on the other, drawn back
-    wide = mix(neck((-12, 30, 0), (-6, 30, 0), (2, 16, 0), (0, -10, 0), (-4, -36, 0)), {"head": [4, -34, 0], "jaw": [22, 0, 0], "body": [0, -6, 0]}, tail(lambda i: (9 if i in (2, 3) else (5 if i == 4 else (-4 if i in (6, 7) else 0)), 24 if i < 4 else (6 if i < 7 else -12), 0)), lamp(k, 3.0))
+    # NO PARRY: flat along the floor, the neck out to the one side and back, so the head lies before him with its mouth open;
+    # the tail stands off the floor on the other, drawn back
+    wide = mix(neck((-20, 74, 0), (-16, 30, 0), (10, -40, 0), (10, -62, 0), (6, -30, 0)), {"head": [-14, 26, 0], "jaw": [34, 0, 0], "body": [0, 0, 0, 0, 0, -13 * u]}, tail(lambda i: (9 if i in (2, 3) else (5 if i == 4 else (-4 if i in (6, 7) else 0)), 24 if i < 4 else (6 if i < 7 else -12), 0)), lamp(k, 3.0))
     wide1 = mix(wide, {T[0]: [0, 5, 0], T[1]: [0, 5, 0], F[0]: [0, 4, 0]})
     # it goes right round, the tail after it: across him, and once about
     comes = mix(neck((-20, -20, 0), (-10, -16, 0), (4, -10, 0), (8, 0, 0), (8, 0, 0)), {"head": [14, 0, 0], "jaw": [26, 0, 0], "body": [0, -146, 0]}, tail(lambda i: (3 if i in (1, 2) else 0, -9, 0)), lamp(k, 3.0))
