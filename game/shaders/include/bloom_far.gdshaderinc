@@ -6,7 +6,7 @@
 uniform bool bloom_on = false;
 uniform sampler2D bloom_map : source_color, filter_linear, repeat_disable;
 uniform vec4 bloom_rect = vec4(0.0, 0.0, 1.0, 1.0);   // origin x, origin z, metres a side, how far faded in 0..1 (it comes after the world)
-uniform float bloom_strength = 1.0;
+uniform float bloom_strength = 0.4;                    // at 1 the far meadows lay under spilled paint (looked at 2026-12-23)
 
 const vec2 BLOOM_REACH = vec2(34.0, 58.0);            // m: the plants die away between 34 and 56 m from the lens
 
