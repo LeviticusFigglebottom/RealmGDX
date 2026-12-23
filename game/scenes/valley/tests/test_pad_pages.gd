@@ -306,7 +306,12 @@ func _cards(lv: LivingValley) -> void:
 		await _pad(JOY_BUTTON_B)
 	# ---- the arrest: the next morning the watch knows
 	dl.advance_to_hour(9)
+	# The card is a word with the guard at his side: with him far off the game puts it away (or he walks up and opens another).
+	var wg: Object = lv.ai_director.residents.call(&"agent", String(dl.arrest_goal(lv.local_slot).get("guard_key", "")))
+	if wg != null:
+		wg.set(&"pos", lv.player_actor.global_position + Vector3(1.2, 0.0, 0.0))
 	var ar: Dictionary = lv.deeds_presenter.open_arrest()
+	lv.deeds_presenter._resist_grace = 600.0    # and he does not ask twice while the other pages are tried
 	await _settle(2)
 	if bool(ar.get("ok", false)) and orch.is_interaction_card_open():
 		u.check(_focus() == card.call(&"choice_button_at", 0), "arrest: focus lands on the first answer", _fname())
