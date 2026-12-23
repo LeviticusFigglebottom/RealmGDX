@@ -159,7 +159,7 @@ func _run() -> void:
 		if wf.turned_n > n0 and float(rec.hold_t) <= 0.0:
 			turned = true
 			break
-	_ok(turned and seen.has("overhead") and seen[-1] == "great_sweep" and names.has("overhead, turns to great_sweep"), "BP the false overhead is drawn as the great sweep once it has turned", str(seen))
+	_ok(turned and seen.has("feint") and seen[-1] == "great_sweep" and names.has("overhead, turns to great_sweep"), "BP the false overhead is drawn as the great sweep once it has turned", str(seen))
 
 	hero.global_position = spot
 	rec.cell = home
