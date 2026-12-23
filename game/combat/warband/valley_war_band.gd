@@ -416,7 +416,7 @@ func tick(dt: float) -> void:
 	if _hud_acc >= 0.2:
 		_hud_acc = 0.0
 		_update_hud(b)
-		_sync_prompt()
+	_sync_prompt()      # every frame: the words never lag what the key would do (as ValleyFamily)
 
 
 func _foes() -> Array:

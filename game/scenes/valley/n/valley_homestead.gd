@@ -1310,6 +1310,7 @@ func _react_residents(dt: float) -> void:
 func _physics_process(dt: float) -> void:
 	if world == null:
 		return
+	_sync_prompt()      # every frame: the words never lag what the key would do (as ValleyFamily)
 	_accum += dt
 	if _accum < TICK_S:
 		return
@@ -1317,7 +1318,6 @@ func _physics_process(dt: float) -> void:
 	_accum = 0.0
 	_poll_houses()
 	_react_residents(step)
-	_sync_prompt()
 
 
 # ------------------------------------------------------------------ save

@@ -240,7 +240,7 @@ func tick(dt: float) -> void:
 	if _acc >= 0.2:
 		_acc = 0.0
 		_sync_props()
-		_sync_prompt()
+	_sync_prompt()      # every frame: the words never lag what the key would do (as ValleyFamily)
 
 
 ## The Chronicle's word on the town: begun, going on, lifted.

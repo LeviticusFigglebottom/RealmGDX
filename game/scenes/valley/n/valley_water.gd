@@ -663,7 +663,7 @@ func _physics_process(dt: float) -> void:
 		var step := _accum
 		_accum = 0.0
 		_tick_swim(_slot(), step)
-		_sync_prompt()
+	_sync_prompt()      # every frame: the words never lag what the key would do (as ValleyFamily)
 
 
 # ------------------------------------------------------------------ swimming rules

@@ -116,7 +116,7 @@ func tick(dt: float) -> void:
 	if _acc >= 0.2:
 		_acc = 0.0
 		_sync_camp()
-		_sync_prompt()
+	_sync_prompt()      # every frame: the words never lag what the key would do (as ValleyFamily)
 
 
 func _sync_camp() -> void:
@@ -164,12 +164,12 @@ func _leader() -> Node3D:
 
 func near_captain() -> bool:
 	var a := _leader()
-	if a == null or company().is_empty() or (host != null and bool(host.get(&"_in_dungeon"))):
+	if a == null or (host != null and bool(host.get(&"_in_dungeon"))):
 		return false
 	var cp := captain_pos()
 	var reach := float((SellswordContract.doc().get("camp", {}) as Dictionary).get("reach_m", 2.4))
 	var d := Vector2(a.global_position.x - cp.x, a.global_position.z - cp.z).length()
-	return d <= reach and not ValleyKeyGate.yields(host, d)   # cloud Z: one press, one owner
+	return d <= reach and not company().is_empty() and not ValleyKeyGate.yields(host, d)   # cloud Z: one press, one owner
 
 
 func _card_open() -> bool:
