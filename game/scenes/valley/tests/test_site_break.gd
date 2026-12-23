@@ -260,11 +260,15 @@ func _soft() -> void:
 		n += 1
 		var f: Dictionary = row.call(kind, false, n)
 		await _give("wpn.blunt.mace")
-		var m := await _swing(f, 2)
-		var blunt := not bool((m[1] as Dictionary).get("bites", true)) and _told(String((SiteBreak.rules().soft.text as Dictionary).blunt))
+		var past := 0                                      # (a cut goes by a thin thing now and then: till one meets it)
+		var m := await _swing(f, 1)
+		while (m[1] as Dictionary).is_empty() and past < 6:
+			past += 1
+			m = await _swing(f, 1)
+		var blunt := not (m[1] as Dictionary).is_empty() and not bool((m[1] as Dictionary).get("bites", true)) and _told(String((SiteBreak.rules().soft.text as Dictionary).blunt))
 		await _give("wpn.short.dagger")
 		var s := await _swing(f, 8)
-		_ok("SB11", blunt and bool((s[1] as Dictionary).get("broken", false)) and heard.count("%s/%s/%d" % [f.thing.id, kind, lv.local_slot]) == 1, "%s: a mace does nothing, a dagger is through in %d; told once (the mace: %s, said %s; heard %d)" % [kind, s[0], m[1], _told(String((SiteBreak.rules().soft.text as Dictionary).blunt)), heard.count("%s/%s/%d" % [f.thing.id, kind, lv.local_slot])])
+		_ok("SB11", blunt and bool((s[1] as Dictionary).get("broken", false)) and heard.count("%s/%s/%d" % [f.thing.id, kind, lv.local_slot]) == 1, "%s: a mace does nothing, a dagger is through in %d; told once (the mace: %s after %d that went by, said %s; heard %d)" % [kind, s[0], m[1], past, _told(String((SiteBreak.rules().soft.text as Dictionary).blunt)), heard.count("%s/%s/%d" % [f.thing.id, kind, lv.local_slot])])
 	var held: Dictionary = row.call("web", true, 5)
 	var h := await _swing(held, 2)
 	SiteBreak.burn(sd, slot, 0, a.global_position + face * 0.8 + Vector3.UP * 0.5)
