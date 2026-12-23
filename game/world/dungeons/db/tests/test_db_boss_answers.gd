@@ -115,6 +115,8 @@ static func meet(bot: Object, bl: DbBossLive, home: Vector3, spot: Vector3, i: i
 	ai.hp = ai.max_hp
 	ai.state = &"idle"
 	ai.reactions = null                      # what he learnt of the last try is not carried into this one
+	for ps: int in ai.debuffs_by_slot:       # nor the venom of a bite that landed in it
+		(ai.debuffs_by_slot[ps] as Dictionary)["venom"] = 0
 	bl.engaged = true
 	bl.met = true
 	bl.hazards.clear()
