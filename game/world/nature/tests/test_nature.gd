@@ -415,7 +415,7 @@ func _belorgards_trees(country: bool) -> void:
 		for own: int in b.get_shape_owners():
 			n += 1
 			var xf := b.shape_owner_get_transform(own)
-			var size := (b.shape_owner_get_shape(own, 0) as BoxShape3D).size
+			var size := Bank.size_of(b.shape_owner_get_shape(own, 0))
 			var c := Vector2(xf.origin.x, xf.origin.z)
 			var near := INF
 			var whose := ""
@@ -433,7 +433,7 @@ func _belorgards_trees(country: bool) -> void:
 			if not solid.has(sk):
 				solid[sk] = []
 			(solid[sk] as Array).append([xf.origin, size])
-			if bot > 0.6 and bot < 2.9 and size.x > 0.2:
+			if bot > 0.6 and bot < 2.9 and size.x > 0.2 and b.shape_owner_get_shape(own, 0) is BoxShape3D:      # (a prism is wood)
 				leafy.append([xf.origin, size, bot, whose])
 			if size.y > 2.0 and bot < 0.3:                # a bole's post
 				posts.append([c, maxf(size.x, size.z) * 0.5])

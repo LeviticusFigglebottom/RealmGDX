@@ -75,7 +75,7 @@ func _low_crowns(v: LivingValley) -> Array:
 			var p := b.shape_owner_get_transform(o).origin
 			if Vector2(p.x - at.x, p.z - at.z).length() > 70.0:
 				continue
-			var s := (b.shape_owner_get_shape(o, 0) as BoxShape3D).size
+			var s := VoxelOverworld.Bank.size_of(b.shape_owner_get_shape(o, 0))
 			var g := v.world.ground_y_at(p.x, p.z)
 			var bot := p.y - s.y * 0.5 - g
 			if bot < 0.6 and s.y > 2.0:

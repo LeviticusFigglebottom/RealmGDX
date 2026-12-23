@@ -41,10 +41,8 @@ func _plant(boxes: Array, at: Vector3, marked: bool) -> StaticBody3D:
 		b.set_meta(RangedArrowProjectile.SHOTS_PASS, true)
 	for bx: Array in boxes:
 		var cs := CollisionShape3D.new()
-		var sh := BoxShape3D.new()
-		sh.size = bx[1]
-		cs.shape = sh
-		cs.position = bx[0]
+		cs.shape = Bank.shape_of(bx[1], Bank.is_round(bx), Bank.corners_of(bx))
+		cs.transform = Transform3D(Bank.lie_of(bx), bx[0])
 		b.add_child(cs)
 	b.position = at
 	return b
@@ -186,8 +184,8 @@ func _standing(lv: LivingValley, bank: Bank) -> void:
 		for o: int in b.get_shape_owners():
 			if b.shape_owner_get_shape_count(o) == 0:
 				continue
-			var sh := b.shape_owner_get_shape(o, 0) as BoxShape3D
-			var v := String(of.get("%d|%d" % [roundi(sh.size.x / sh.size.y * 2000.0), roundi(sh.size.z / sh.size.y * 2000.0)], ""))
+			var z := Bank.size_of(b.shape_owner_get_shape(o, 0))
+			var v := String(of.get("%d|%d" % [roundi(z.x / z.y * 2000.0), roundi(z.z / z.y * 2000.0)], ""))
 			if v == "" or v in WOOD_WITHIN:
 				continue
 			var tally := right if marked == (v in SHRUBS) else wrong

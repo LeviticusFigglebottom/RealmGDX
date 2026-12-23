@@ -1172,7 +1172,7 @@ static func release_shapes(b: CollisionObject3D) -> void:
 ## Trees, rocks, thickets and deadfall collide: one static body per 128 m region, its boxes (Bank.boxes) shared
 ## between every instance of a variant. No child nodes: the shapes hang on the body's shape owners.
 func _build_flora_collision(buckets: Dictionary) -> void:
-	var shapes := {}                    # "name|k" -> BoxShape3D
+	var shapes := {}                    # "name|k" -> its shape
 	var bodies := {}                    # "rx|rz" -> StaticBody3D; what a shot flies through on another, "rx|rz|open"
 	var croot := Node3D.new()
 	croot.name = "FloraCollision"
@@ -1194,7 +1194,7 @@ func _build_flora_collision(buckets: Dictionary) -> void:
 			var qs := xf.basis.x.length() if fine else sc
 			for k in bl.size():
 				var open := Bank.lets_through(bl[k])
-				var wood := not open and (bl[k] as Array).size() > 2
+				var wood := Bank.only_shots(bl[k])
 				var bkey := parts[0] + "|" + parts[1] + ("|open" if open else ("|wood" if wood else ""))
 				if not bodies.has(bkey):
 					var body := StaticBody3D.new()
@@ -1208,11 +1208,9 @@ func _build_flora_collision(buckets: Dictionary) -> void:
 				var b: StaticBody3D = bodies[bkey]
 				var skey := "%s|%d|%.2f" % [vname, k, qs]
 				if not shapes.has(skey):
-					var bs := BoxShape3D.new()
-					bs.size = (bl[k][1] as Vector3) * qs
-					shapes[skey] = bs
+					shapes[skey] = Bank.shape_of((bl[k][1] as Vector3) * qs, Bank.is_round(bl[k]), Bank.corners_of(bl[k]))
 				var o := b.create_shape_owner(b)
-				b.shape_owner_add_shape(o, shapes[skey] as BoxShape3D)
+				b.shape_owner_add_shape(o, shapes[skey] as Shape3D)
 				b.shape_owner_set_transform(o, Transform3D(rot * Bank.lie_of(bl[k]), xf * (bl[k][0] as Vector3)))
 				n += 0 if wood else 1
 	stats["flora_col_boxes"] = n

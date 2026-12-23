@@ -128,8 +128,8 @@ func _run() -> void:
 		if not bank.call(&"is_tree", v) or old.has(v) or v in Bank.SHOTS_FLY_THROUGH:
 			continue
 		var bl: Array = bank.call(&"boxes_for", v)
-		var plain := bl.filter(func(bx: Array) -> bool: return bx.size() < 3 or Bank.lets_through(bx)).size()
-		var posts := bl.filter(func(bx: Array) -> bool: return bx.size() < 3).size()
+		var plain := bl.filter(func(bx: Array) -> bool: return not Bank.only_shots(bx)).size()
+		var posts := bl.filter(func(bx: Array) -> bool: return not Bank.only_shots(bx) and not Bank.lets_through(bx)).size()
 		old[v] = Vector2i(posts, plain)
 		most = maxi(most, bl.size() - plain)
 		for i in range(posts, plain):
@@ -170,7 +170,7 @@ func _run() -> void:
 	for b: StaticBody3D in valley:
 		plants += b.get_shape_owners().size()
 	valley += vw.overworld.get_node(^"FloraWood").get_children()
-	var by_size := func(s: BoxShape3D) -> Array: return _kinds(s.size, bank, names)
+	var by_size := func(s: Shape3D) -> Array: return _kinds(Bank.size_of(s), bank, names)
 	var w := _wrong(valley, by_size, _mark, old)
 	_ok(w[0] == 0 and w[1] == 0 and w[2] == 0 and plants > 100 and plants == int(vw.overworld.stats["flora_col_boxes"]),
 		"the valley: %d boxes, %d shrubs that stop a shot, %d others that let it through, %d of no kind" % [w[3], w[0], w[1], w[2]])
@@ -192,7 +192,7 @@ func _run() -> void:
 	var name_of := {}
 	for key: String in rg._shapes:
 		name_of[rg._shapes[key]] = key
-	var by_name := func(s: BoxShape3D) -> Array: return [name_of[s]] if name_of.has(s) else []
+	var by_name := func(s: Shape3D) -> Array: return [name_of[s]] if name_of.has(s) else []
 	var bushes := country.filter(_mark)
 	w = _wrong(country, by_name, _mark, old)
 	_ok(bushes.size() >= 20 and w[0] == 0 and w[1] == 0 and w[2] == 0,
