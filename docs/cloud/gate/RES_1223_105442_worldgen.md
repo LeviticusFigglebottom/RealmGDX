@@ -1,7 +1,13 @@
-# Result 1223_105442_worldgen (part, 4 to come, 11:24 UTC, by GT3)
+# Result 1223_105442_worldgen (part, 4 to come, 11:26 UTC, by GT3)
 - branch: claude/prod-worldgen-forms @ 21d79ba3e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 test_rooms_owed is run on the newer 58325f1f (1223_110312) and not here.
+
+**data_tools: 96 gates pass, 3 fail; save_audit and op_lint are green again, the harbour's and door_fit's nouns are gone.**
+- theme_lint (tests and check): `game/world/structures/people_halls.gd`, 24 times the word "iron" in code (lines 176, 183, 311, 532, 558 to 560, 573, 629 to 648, 739, 757 to 760, 1129 ...), baseline 0.
+- mod_lint `test_spec_covers_every_open_data_file`: three open data files have no spec, the first `themes/fantasy/structures/boats.json`.
+
+test_region_landforms is green.
 
 1 pass, 1 not; SCRIPT ERROR 0; leaks at exit: none
 
