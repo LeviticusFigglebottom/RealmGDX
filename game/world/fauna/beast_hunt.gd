@@ -88,7 +88,7 @@ static func key_of(gid: int, i: int) -> String:
 
 ## Whether member `i` of a herd is not there to be drawn or met: dead, or facing somebody (its young stay where they are).
 func is_out(gid: int, i: int, kid := false) -> bool:
-	if _out.has(gid) and not kid:
+	if _out.has(gid) and int(_out[gid].i) == i and not kid:       # the others of its herd stay and look on
 		return true
 	return _store != null and not _store.fallen.is_empty() and _store.is_fallen(key_of(gid, i), day())
 
