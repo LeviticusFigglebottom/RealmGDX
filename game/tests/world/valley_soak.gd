@@ -192,7 +192,9 @@ static func _player_day(s: ValleySession, dl: ValleyDeeds, day: int, fire_day: i
 	# The watch (an Outsider stands it unpaid; from Initiate the paid shift).
 	if rv != null:
 		var rank := int(rv.rep(SLOT).get("rank_index", 0))
-		var r := rv.perform("rank_watch_shift" if rank >= 1 else "rank_volunteer_watch", SLOT)
+		# The unpaid watch goes out at dusk (QA audit 4 item 5); this compressed day stands it at 20:00 of the same day.
+		var dusk := rv.today() * ValleyRankVerbs.TICKS_PER_DAY + 20 * 60
+		var r := rv.perform("rank_watch_shift" if rank >= 1 else "rank_volunteer_watch", SLOT, dusk)
 		_bump(counts, "watch_shift" if rank >= 1 else "watch_volunteer", bool(r.get("ok", false)))
 		if day % 7 == 0:
 			var fid := rv.home_faction(SLOT)

@@ -104,8 +104,13 @@ func bound_take(slot: int, key: String, minutes: int) -> Dictionary:
 	var m := clampi(minutes, 0, MAX_OWED_MIN)
 	var nxt := next_dawn_after(now_tick() + m)
 	(_st(slot)["bounds"] as Dictionary)[key] = nxt
-	_owed[slot] = mini(MAX_OWED_MIN, int(_owed.get(slot, 0)) + m)
+	owe_minutes(slot, m)
 	return {"ok": true, "next_tick": nxt, "at": clock_words(nxt)}
+
+
+## The clock owes `slot` the minutes of work bounded elsewhere (the road watch's night and shift: ValleyRankVerbs).
+func owe_minutes(slot: int, minutes: int) -> void:
+	_owed[slot] = clampi(int(_owed.get(slot, 0)) + minutes, 0, MAX_OWED_MIN)
 
 
 ## The minutes the clock owes `slot` for work taken, and forgets them (the valley pays them on its clock).
