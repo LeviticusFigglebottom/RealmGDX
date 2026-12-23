@@ -167,7 +167,7 @@ func _over() -> Dictionary:
 		var x := _open_ahead()
 		if x > -INF and here().x - x < 6.0:
 			got.casts += 1
-			await _cast_at("Frost Dart", Vector3(x - 2.4, v.world.water_level, z))
+			await _cast_at("Frost Dart", Vector3(x - clampf((x - west_x) * 0.5, 0.2, 2.4), v.world.water_level, z))
 		await _walk_on(west_x - 2.5)
 		if field.ice.cells().size() > 0:
 			var xs: Array = field.ice.cells().keys().map(func(c: Vector2i) -> int: return c.x)
