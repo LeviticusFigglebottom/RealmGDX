@@ -6,6 +6,7 @@ extends RefCounted
 ##          "terms_refused|<war>", "peace|<war>"); capped at ValleyWarCampaign.TOLD_CAP (the oldest goes first)
 ##   cost0  war key -> the realm's treasury when the war was first seen (the peace says what the war cost)
 ##   march  {army, h, t0, realm}: a march with the host in progress ({} = none); realm 0 is the town's own
+##   reign  the realm the slot ruled when last looked at (0: none): a reign's end is told once
 ##   word   {text, since}: news a messenger carries and has not told yet (WarMessenger; absent in older saves)
 ##   cards  [{kind, key, text}]: the cards asked and not yet answered, oldest first; a load asks them again (absent in older
 ##          saves: none)
@@ -41,7 +42,7 @@ static func of(session: Object) -> WarCampaignLog:
 
 func slot(s: int) -> Dictionary:
 	if not _slots.has(s):
-		_slots[s] = {"told": {}, "cost0": {}, "march": {}, "cards": [], "word": {}}
+		_slots[s] = {"told": {}, "cost0": {}, "march": {}, "cards": [], "word": {}, "reign": 0}
 	return _slots[s]
 
 
@@ -68,7 +69,7 @@ func to_dict(s: int = -1) -> Dictionary:
 		return {}
 	var st: Dictionary = _slots[s]
 	return {"schema_version": SCHEMA_VERSION, "told": (st["told"] as Dictionary).duplicate(), "cost0": (st["cost0"] as Dictionary).duplicate(),
-		"march": (st["march"] as Dictionary).duplicate(), "cards": (st["cards"] as Array).duplicate(true), "word": (st.get("word", {}) as Dictionary).duplicate()}
+		"march": (st["march"] as Dictionary).duplicate(), "cards": (st["cards"] as Array).duplicate(true), "word": (st.get("word", {}) as Dictionary).duplicate(), "reign": int(st.get("reign", 0))}
 
 
 func from_dict(s: Variant, d: Variant = null) -> Dictionary:
@@ -106,5 +107,5 @@ func from_dict(s: Variant, d: Variant = null) -> Dictionary:
 	var w_v: Variant = dd.get("word", {})
 	if w_v is Dictionary and String((w_v as Dictionary).get("text", "")) != "":
 		word = {"text": String(w_v["text"]).left(TEXT_CAP), "since": int((w_v as Dictionary).get("since", 0))}
-	_slots[si] = {"told": told, "cost0": cost0, "march": march, "cards": cards, "word": word}
+	_slots[si] = {"told": told, "cost0": cost0, "march": march, "cards": cards, "word": word, "reign": int(dd.get("reign", 0))}
 	return {"ok": true, "error": ""}

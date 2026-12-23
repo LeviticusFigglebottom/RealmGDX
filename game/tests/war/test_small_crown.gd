@@ -8,43 +8,65 @@ extends "res://tests/war/test_war_campaign_journey.gd"
 ## Planted faults: docs/cloud/u/WAR.md ("Small realms with weight").
 
 
+var _called := false
+
+
 func _run() -> void:
 	print("== a small crown calls a league ==")
-	await _journey_league()
+	await _journey_league("small_crown", SEED, "")                              # a league the realms formed before him
+	await _journey_league("small_crown_call", 6, "shattered_provinces")         # one he must call himself
+	_ok("CALL", "in the second world the league was not there: it was called by the click", _called)
 	print("war_campaign_journey: %d/%d checks pass" % [_checks - _fails, _checks])
 	quit(1 if _fails > 0 else 0)
 
 
+## The league against the neighbour with the most men (the one _declare names), where there is a row for it.
 func _league_row() -> Dictionary:
+	var men := {}
+	for t: Dictionary in v.session.chronicle.call(&"war_targets", v.session.directive_desk().person_of(v.local_slot)):
+		men[int(t.settlement)] = int(t.enemy_levy)
+	var best := {}
 	for o: Dictionary in v.session.directive_desk().options(v.local_slot):
-		if String(o.id).begins_with("call_league:"):
-			return o
-	return {}
+		if String(o.id).begins_with("call_league:") and (best.is_empty() or int(men.get(int(o.target), 0)) > int(men.get(int(best.target), 0))):
+			best = o
+	return best
+
+
+func _call_it(row: Dictionary, hint: String) -> void:
+	var would: Array = row.get("would", [])
+	_ok("CALL", "the decrees page offers a league against the great neighbour, with those who would march, their men and the price",
+		bool(row.get("enabled", false)) and _card_ids().has("decree_" + String(row.get("id", ""))) and not would.is_empty()
+		and would.all(func(a: Dictionary) -> bool: return hint.contains(String(a.realm_name))) and hint.contains("%d men beside your" % DirectiveDesk.answer_men(would)), hint)
+	_called = true
+	var t0 := _treasury()
+	await _click("decree_" + String(row.id))
+	var res := v.session.directive_desk().last_result(v.local_slot)
+	_ok("CALL", "one click: the realms are bound, the envoys' gifts are paid, history has it", bool(res.get("ok", false)) and _treasury() == t0 - int(row.cost) and String(res.get("text", "")).contains("league"),
+		"%s; treasury %d -> %d" % [str(res.get("text", res.get("reason_text", ""))), t0, _treasury()])
 
 
 func _own_host() -> int:
 	return int(_pol().get("army_troops", 0))
 
 
-func _journey_league() -> void:
-	if not await _boot("small_crown", "beset"):
+func _journey_league(tag: String, seed_val: int, preset: String) -> void:
+	print("-- LEAGUE %s %d" % [preset if preset != "" else "old_empire", seed_val])
+	if not await _boot(tag, "beset", seed_val, preset):
 		_ok("LEAGUE", "New Journey boots the valley", false)
 		return
 	await _decrees_page()
 	var row := _league_row()
-	var hint := String(row.get("hint", ""))
-	var would: Array = row.get("would", [])
-	_ok("LEAGUE", "the decrees page offers a league against the great neighbour, with those who would answer, their men and the price",
-		bool(row.get("enabled", false)) and _card_ids().has("decree_" + String(row.get("id", ""))) and not would.is_empty()
-		and would.all(func(a: Dictionary) -> bool: return hint.contains(String(a.realm_name))) and hint.contains("%d men beside your" % DirectiveDesk.answer_men(would)), hint)
 	if row.is_empty():
+		_ok("LEAGUE", "the decrees page has a row for the league against the great neighbour", false)
 		await _quit_journey()
 		return
-	var t0 := _treasury()
-	await _click("decree_" + String(row.id))
-	var res := v.session.directive_desk().last_result(v.local_slot)
-	_ok("LEAGUE", "one click: the realms are bound, the envoys' gifts are paid, history has it", bool(res.get("ok", false)) and _treasury() == t0 - int(row.cost) and String(res.get("text", "")).contains("league"),
-		"%s; treasury %d -> %d" % [str(res.get("text", res.get("reason_text", ""))), t0, _treasury()])
+	var hint := String(row.get("hint", ""))
+	if (row.get("bound", []) as Array).is_empty():
+		await _call_it(row, hint)
+	else:                                        # the realms of this world had leagued before he took the crown
+		_ok("LEAGUE", "the league the small realms formed by themselves is his: the row names who marches with him, their men, and cannot be called twice",
+			not bool(row.enabled) and hint.contains("bound to you by treaty") and hint.contains("%d men" % DirectiveDesk.answer_men(row.bound))
+			and (row.bound as Array).all(func(a: Dictionary) -> bool: return hint.contains(String(a.realm_name))) and _card_text().contains("The league against"), hint)
 	await _close_cards()
 	await _press(&"quick_save")
 	await _frames(4)
@@ -62,6 +84,18 @@ func _journey_league() -> void:
 	if (await _declare("LEAGUE", true)).is_empty():
 		await _quit_journey()
 		return
+	# "How does the war stand?" at the same table: both hosts, the league, and what is open to him.
+	await _table()
+	await _click("war_stands")
+	for _i in 30:
+		await _frames(1)
+		if _wc().card_kind() == "stands":
+			break
+	var told := _card_text()
+	_ok("STANDS", "one card says how the war stands and what is open to the ruler: both hosts by number and place, the league, the muster rail", _wc().card_kind() == "stands"
+		and told.contains("Our %d men wait at" % _own_host()) and told.contains("Their") and told.contains("%d men would march with you" % bound) and told.contains("muster rail"), told.left(700))
+	await _click("go_on")
+	await _close_cards()
 	var alone := _own_host()
 	await _flagon("sleep")
 	await _close_cards()
@@ -70,5 +104,7 @@ func _journey_league() -> void:
 		"alone %d, bound %d: %s" % [alone, bound, str(_told("league"))])
 	await _hours_until(func() -> bool: return not _told("battle").is_empty(), 30)
 	_ok("LEAGUE", "and the battle is fought by them all", not _told("battle").is_empty(), str(_told("battle")).left(300))
+	if _told("battle").is_empty() or _told("league").is_empty():
+		print("  told: %s; hour %d, wars %s" % [str(_wc().log_lines.map(func(l: Dictionary) -> String: return "%d %s" % [int(l.t), l.kind])), _hour(), str(_pol())])
 	await _hear("LEAGUE")
 	await _quit_journey()

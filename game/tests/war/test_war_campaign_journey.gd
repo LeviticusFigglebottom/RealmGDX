@@ -54,9 +54,9 @@ func _frames(n: int) -> void:
 
 ## Title -> New Journey -> "Rule a Realm" -> Quick Begin, by the buttons (QA's driver); then the town's use points
 ## are surveyed once (where each prompt is: a map the player would learn by walking, not a player act).
-func _boot(tag: String, crown := "") -> bool:
+func _boot(tag: String, crown := "", seed_val := SEED, preset := "") -> bool:
 	p = QP.new(self, "u_war_" + tag)
-	var b: Dictionary = await p.boot("ruler", SEED, crown)
+	var b: Dictionary = await p.boot("ruler", seed_val, crown, preset)
 	_launcher = p.launcher
 	v = p.v
 	if not bool(b.get("ok", false)) or v == null:
@@ -221,6 +221,14 @@ func _flagon(choice: String) -> bool:
 		await _frames(1)
 	if choice == "sleep":            # a journey opens at 15:00 and rooms are let from dusk: he waits in the common room first
 		var slept := await LJ.answer_inn(self, v)
+		for _try in 3:                    # a card of the war came while he waited for dusk: he reads it, and asks for his bed again
+			if slept or _wc().card_kind() in ["dictated", "fallen"] or not _wc().is_card_open() and not v._is_any_modal_open():
+				break
+			await _close_cards()
+			if await LJ.stand_for_rest(self, v):
+				await _press(&"interact")
+				await _frames(6)
+				slept = await LJ.answer_inn(self, v)
 		if not slept:
 			print("  no sleep: inn card open %s, choices %s, hour %d" % [str(rq.card_open()), str(rq.card_choices.map(func(c: Dictionary) -> String: return "%s:%s" % [c["id"], str(c.get("enabled", true))])), _hour()])
 		for _i in 10:
@@ -609,6 +617,8 @@ func _is_ruler() -> bool:
 func _day_and_night() -> bool:
 	var t0 := int(v.session.chronicle.call(&"get_tick"))
 	if not await _flagon("sleep"):
+		if _wc().card_kind() in ["dictated", "fallen"]:
+			return true                           # the war came to its end while he waited for his bed: the card is read first
 		await _flagon("wait_dusk")
 		await _frames(6)
 		if _wc().card_kind() == "dictated" or _wc().card_kind() == "fallen":
@@ -647,6 +657,7 @@ func _journey_walls() -> void:
 		var targets: Array = v.session.directive_desk().options(v.local_slot).filter(func(o: Dictionary) -> bool: return String(o.id).begins_with("declare_war:") and bool(o.enabled))
 		if int(_pol().get("wars", 0)) == 0:
 			if targets.is_empty():
+				print("  no war left to declare: rules %s; %s" % [str(_is_ruler()), str(v.session.directive_desk().options(v.local_slot).map(func(o: Dictionary) -> String: return "%s:%s" % [o.id, o.reason]))])
 				break
 			await _decrees_page()
 			await _click("decree_" + String(targets[0].id))
@@ -659,6 +670,8 @@ func _journey_walls() -> void:
 			spent += 1
 			await _frames(10)
 		print("  war %d: night %d, treasury %d, wars %s, last told %s" % [wars_lost, spent, _treasury(), str(_pol().get("wars", 0)), str(_wc().log_lines.back()).left(260)])
+	var me := v.session.directive_desk().person_of(v.local_slot)
+	print("  the one who ruled: %s" % str((v.session.chronicle.call(&"get_notables", 0) as Array).filter(func(n: Dictionary) -> bool: return int(n.id) == me)).left(300))
 	_ok("FALL", "a realm with nothing left falls, and the town hears whose it is now", not _told("fallen").is_empty(), "after %d wars, %d more nights: %s" % [wars_lost, spent, str(_told("fallen"))])
 	for _i in 300:
 		await _frames(1)
@@ -672,5 +685,6 @@ func _journey_walls() -> void:
 	var alive := false
 	for pl: Dictionary in v.session.chronicle.call(&"players"):
 		alive = alive or (int(pl.get("slot", -1)) == v.local_slot and bool(pl.get("active", false)))
+	alive = alive and (v.session.chronicle.call(&"get_notables", 0) as Array).any(func(n: Dictionary) -> bool: return int(n.id) == me)
 	_ok("FALL", "the life goes on without a crown: he sleeps, wakes and walks, and no longer rules", slept and alive and not _is_ruler() and int(v.session.chronicle.call(&"get_tick")) > h0)
 	await _quit_journey()

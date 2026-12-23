@@ -1743,6 +1743,17 @@ std::vector<EntityId> league_with(const World& w, EntityId fid, EntityId threat)
     return out;
 }
 
+// Of the realms bound to one league, those with a free hand; at most politics.war_league_max march to a partner's war, the
+// strongest first. The rest keep to the walls (sys_politics.cpp intent_army), so ten small realms are not one great host.
+std::vector<EntityId> league_marchers(const World& w, const std::vector<EntityId>& bound) {
+    std::vector<std::pair<i64, EntityId>> k;
+    for (EntityId x : bound) if (faction_alive_u(w, x) && w.faction(x).wars.empty()) k.push_back({-war_answer_men(w, x), x});
+    std::sort(k.begin(), k.end());
+    std::vector<EntityId> out;
+    for (size_t i = 0; i < k.size() && (i32)i < w.P.war_league_max; ++i) out.push_back(k[i].second);
+    return out;
+}
+
 LeagueCall league_check(const World& w, EntityId fid, EntityId threat) {
     LeagueCall c;
     if (!faction_alive_u(w, fid) || !faction_alive_u(w, threat) || fid == threat) { c.why = DR_BAD_SETTLEMENT; return c; }
@@ -1784,7 +1795,7 @@ static void apply_league_call(World& w, const Command& c, EntityId fid, EntityId
     const LeagueCall call = league_check(w, fid, threat);
     if (call.why != DR_OK) return;
     i64 men = 0;
-    for (EntityId x : call.partners) if (w.faction(x).wars.empty()) men += war_answer_men(w, x);
+    for (EntityId x : league_marchers(w, call.partners)) men += war_answer_men(w, x);
     w.faction(fid).treasury -= call.cost;
     const EventId ev = w.emit(EK_POLICY_ENACTED, w.faction(fid).capital, {{c.issuer, AR_AGENT}, {fid, AR_BENEFICIARY}, {threat, AR_TARGET}}, 0, 0, FX_ONE,
                               F(6, 10), (i64)call.partners.size(), men, w.is_player(c.issuer) ? EF_PLAYER : 0, w.is_player(c.issuer) ? (u8)EO_PLAYER : (u8)EO_CHRONICLE);
@@ -1848,10 +1859,10 @@ void war_answer(World& w, Tick t) {
         if (d.kind != DIR_DECLARE_WAR || t != war_march_tick(w, d.since)) continue;
         const EntityId enemy = directive_war_target(w, d.target);
         if (!enemy || !w.at_war(d.faction, enemy) || !party_alive_u(w, w.faction(enemy).army)) continue;
-        const std::vector<EntityId> afraid = war_answerers(w, d.faction, enemy), bound = league_with(w, d.faction, enemy);
+        const std::vector<EntityId> afraid = war_answerers(w, d.faction, enemy), bound = league_marchers(w, league_with(w, d.faction, enemy));
         std::vector<std::pair<EntityId, EntityId>> come;               // {the side it joins, who comes}
         for (EntityId x : afraid) come.push_back({enemy, x});
-        for (EntityId x : bound) if (w.faction(x).wars.empty()) come.push_back({d.faction, x});
+        for (EntityId x : bound) come.push_back({d.faction, x});
         for (auto [side, x] : come) {
             const EntityId host = w.faction(side).army;
             if (!party_alive_u(w, host) || (w.party(host).flags & PTF_IN_BUBBLE)) continue;

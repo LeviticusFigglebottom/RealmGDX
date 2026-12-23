@@ -367,13 +367,17 @@ func league_options(player_slot: int) -> Array[Dictionary]:
 		var row := {"id": "%s:%d" % [LEAGUE_ID, int(t.get("settlement", 0))], "kind": LEAGUE_KIND, "label": ValleyWarCampaign.words("league.label") % them,
 			"realm_name": them, "target": int(t.get("settlement", 0)), "cost": int(t.get("league_cost", 0)), "enabled": bool(t.get("league_ok", false)),
 			"reason": "" if bool(t.get("league_ok", false)) else why, "would": would, "bound": bound}
-		row["hint"] = ValleyWarCampaign.words("league.price") % [answer_names(would), answer_men(would), int(t.get("own_men", 0)), int(t.get("enemy_levy", 0)), them,
+		row["hint"] = ValleyWarCampaign.words("league.price") % [int(t.get("league_realms", would.size())), answer_names(would), answer_men(would), int(t.get("own_men", 0)), int(t.get("enemy_levy", 0)), them,
 			int(t.get("league_cost", 0)), int(t.get("treasury", 0)), them]
 		row["reason_text"] = ""
 		if not bound.is_empty():
-			row["reason_text"] = ValleyWarCampaign.words("league.stands") % [answer_names(bound), answer_men(bound)]
+			row["hint"] = ValleyWarCampaign.words("league.stands_hint") % [int(t.get("league_realms", bound.size())), answer_names(bound), answer_men(bound)]
+			row["label"] = ValleyWarCampaign.words("league.label_stands") % them
+			row["reason_text"] = ValleyWarCampaign.words("league.stands")
 		elif row["reason"] != "":
 			row["reason_text"] = String(REASONS.get(why, why))
+			if would.is_empty():
+				row["hint"] = row["reason_text"]
 		out.append(row)
 	return out
 

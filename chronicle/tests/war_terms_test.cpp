@@ -434,7 +434,8 @@ int main() {
             const EntityId who = crown_player(g, small);
             const LeagueCall call = league_check(m, small, big);
             i64 men = 0;
-            for (EntityId x : call.partners) if (m.faction(x).wars.empty()) men += war_answer_men(m, x);
+            for (EntityId x : league_marchers(m, call.partners)) men += war_answer_men(m, x);
+            check((i32)league_marchers(m, call.partners).size() <= m.P.war_league_max, "league.no_more_than_the_knob_march");
             check(call.why == DR_OK && !call.partners.empty() && (i32)call.partners.size() >= 1, "league.named_before_the_call", n((i64)call.partners.size()) + " realms, " + n(men) + " men");
             check(league_check(m, big, small).why == DR_NOT_FEARED, "league.no_call_against_a_weaker_neighbour");
             const fxl coin = m.faction(small).treasury;

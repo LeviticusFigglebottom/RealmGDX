@@ -1897,7 +1897,7 @@ payload its men). A decree war calls out at least 40 hands a realm, or `politics
 `politics.war_answer_fear` binds up to `politics.war_league_max` realms that border either, fear the same neighbour, are at peace,
 hold no pact with it and whose rulers think no worse of the caller than -300 (and every member of a league they already stand in) by
 `TK_LEAGUE` treaties through `OP_LEAGUE`; 25 coin a realm, and the strong neighbour's ruler thinks 200 the worse of the caller. Needs
-`politics.model` living. At the march of a decree war against it their plain levies join the caller's host (`AllianceCall`
+`politics.model` living. At the march of a decree war against it at most `politics.war_league_max` of those bound (at peace, the strongest first; a league the realms formed by themselves counts) send their plain levies to the caller's host (`AllianceCall`
 `subkind` 3, the caller first). Rejections: 17 `no_partner`, 18 `not_feared`. Upkeep, the second war, the plain peace and the tribute read `politics.war_upkeep`, `war_feed_days`,
 `war_white_peace_days`, `war_tribute_share`. A town of a realm whose host is gone falls within `politics.war_siege_days` of siege in
 a decree war. When the siege of a **player's** capital succeeds while the realm still has another town or

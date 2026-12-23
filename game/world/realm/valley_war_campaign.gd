@@ -36,6 +36,8 @@ const WARN_KM := 2.6               # two hours of two hosts closing at 600 m an 
 const EVENTS_BACK := 4000           # how far back the Chronicle's record is read for a peace or a march just made
 const DIR_DICTATED := 13           # core_tokens.h DIR_TERMS_DICTATED
 const AC_WAR_ANSWERED := 3         # core_tokens.h AC_WAR_ANSWERED
+## The Chronicle's events that take a crown (theme-neutral kind names).
+const REIGN_ENDS: Array[String] = ["RealmFell", "Succession", "Inheritance", "Annexed", "RevoltRecognised", "SettlementCaptured"]
 const TERMS_AGAIN_H := 24          # "Fight on": the terms are offered again after a day, or after the next battle
 
 var host: Node = null
@@ -233,6 +235,40 @@ func poll() -> void:
 	for war: Dictionary in w.wars:
 		_war_step(slot, w, war)
 	_peace_step(slot, w)
+	_reign_step(slot)
+
+
+## A reign never ends without a word (cloud U): whatever took the crown (a claimant, a rising, a union, a war), the one who
+## wore it is told once, in the Chronicle's own words for it.
+func _reign_step(slot: int) -> void:
+	var ch := _ch()
+	var me := _vb().realm_battle().person_of(slot)
+	var st := slot_state(slot)
+	var was := int(st.get("reign", 0))
+	var rules := 0
+	var old: Dictionary = {}
+	for r: Dictionary in ch.call(&"get_realms"):
+		if me != 0 and int(r.get("leader", 0)) == me and bool(r.get("alive", false)):
+			rules = int(r.id)
+		if int(r.id) == was:
+			old = r
+	if rules != 0 or was == 0:
+		st["reign"] = rules
+		return
+	st["reign"] = 0
+	if _told(slot, "fallen|%d" % was) or old.is_empty():
+		return
+	_mark(slot, "fallen|%d" % was)
+	var how := ""
+	var evs: Array = ch.call(&"events_since", maxi(0, int(ch.call(&"event_count")) - EVENTS_BACK), 0.0, false)
+	for i in range(evs.size() - 1, -1, -1):
+		var ev: Dictionary = evs[i]
+		if String(DirectiveDesk._event_kind_name(int(ev.get("kind", 0)))) in REIGN_ENDS and Array(ev.get("actors", [])).any(func(a: Variant) -> bool: return _actor_id(a) == was):
+			how = _sentence(DirectiveDesk._body(String(ev.get("text", "")), int(ev.get("tick", 0))))
+			break
+	var txt := words("reign_over" if bool(old.get("alive", false)) else "reign_over_gone") % [String(old.get("name", "")), how]
+	_tell(slot, "fallen", txt)
+	_offer_news(slot, "fallen", "%d|0|0" % was, txt)
 
 
 ## The valley realm's wars as the campaign reads them: {realm, realm_name, capital, army, armies, wars: [{key,
@@ -738,7 +774,7 @@ func choose(slot: int, kind: String, key: String, choice_id: String) -> Dictiona
 	_answered(slot, kind, key)
 	if kind == "siege" and not choice_id.begins_with("ride:"):
 		_tell(slot, "siege_stay", words("siege_card.stayed"))
-	if kind == "fallen" or kind == "dictated" or (kind == "answer" and choice_id == "stand"):
+	if kind in ["fallen", "dictated", "stands"] or (kind == "answer" and choice_id == "stand"):
 		return {"ok": true}
 	if kind == "siege":
 		if not choice_id.begins_with("ride:"):
@@ -813,10 +849,18 @@ func _show_next() -> void:
 		host.call(&"sync_modal_input_state", true)
 
 
+## "How the war stands" (WarStands), asked for at the map table or of the recruiting serjeant: shown as soon as the card it
+## was asked from has closed.
+func show_stands(slot: int) -> void:
+	var d := WarStands.spec(self, slot)
+	_queue.push_front({"slot": slot, "kind": "stands", "key": "", "spec": {"title": d.title, "subtitle": d.subtitle, "body": d.body, "facts": d.facts,
+		"choices": [{"id": "go_on", "text": words("stands.close"), "hint": "", "enabled": true}], "show_hints": false, "realm_material": words("card_material")}})
+
+
 ## A card whose moment has passed is dropped, not shown: a march once the hosts have met or the slot no longer marches;
 ## terms once the war is over or the ruler can no longer offer them.
 func _stale(q: Dictionary) -> bool:
-	if String(q.kind) == "fallen" or String(q.kind) == "dictated":
+	if String(q.kind) in ["fallen", "dictated", "stands"]:
 		return false
 	var w := read_world()
 	var war: Dictionary = {}

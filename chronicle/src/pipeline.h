@@ -187,6 +187,7 @@ i64 war_power(const World& w, EntityId faction);               // men under arms
 struct LeagueCall { DirectiveReject why = DR_NOT_FEARED; std::vector<EntityId> partners; fxl cost = 0; };
 LeagueCall league_check(const World& w, EntityId faction, EntityId threat);   // who would answer a call against it, and its price
 std::vector<EntityId> league_with(const World& w, EntityId faction, EntityId threat);   // those already bound to it against that realm
+std::vector<EntityId> league_marchers(const World& w, const std::vector<EntityId>& bound);   // those of them who send men to a partner's war
 i64 war_answer_men(const World& w, EntityId faction);         // the men it sends to a neighbour's side
 // The neighbours who would answer a declaration together with `enemy` (at most politics.war_answer_max), and their men.
 std::vector<EntityId> war_answerers(const World& w, EntityId faction, EntityId enemy);

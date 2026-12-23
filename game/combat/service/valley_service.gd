@@ -1072,6 +1072,7 @@ func post_spec(slot: int) -> Dictionary:
 			body += W("body_vet") % battles
 		for b: Dictionary in bs:
 			choices.append(_row("terms:%d" % int(b.realm), W("terms") % String(b.name), _war_line(b)))
+	choices.append(_row("stands", ValleyWarCampaign.words("stands.choice")))
 	choices.append(_row("leave", W("leave")))
 	return {"title": W("title"), "subtitle": W("subtitle") % [name, String(bs[0].name) if not bs.is_empty() else ""], "body": body, "facts": [], "choices": choices}
 
@@ -1131,6 +1132,7 @@ func _spec_serving(slot: int, st: Dictionary, name: String) -> Dictionary:
 		if bool(st.late) and not bool(st.spoke) and bool(ServiceTerms.rank_row(rank).get("voice", false)) and int(st.owed) > 1:
 			choices.append(_row("speak", W("speak"), W("speak_hint") % (int(st.owed) / 2)))
 		choices.append(_row("desert", W("desert"), W("desert_hint") % [maxi(0, int(st.owed)), ServiceTerms.desert_fine(int(st.bounty), mult)]))
+	choices.append(_row("stands", ValleyWarCampaign.words("stands.choice")))
 	choices.append(_row("leave", W("leave")))
 	return {"title": W("title"), "subtitle": W("subtitle") % [name, String(st.realm_name)],
 		"body": W("serving_body") % [_cap(ServiceTerms.rank_word(rank)), String(st.realm_name), int(st.end), name] + W("serving_war") % _war_line(war),
@@ -1220,6 +1222,12 @@ func choose(slot: int, kind: String, id: String) -> Dictionary:
 		return {"ok": false, "error": "not offered"}
 	var r := {"ok": true, "line": ""}
 	match id.get_slice(":", 0):
+		"stands":
+			_page = ""
+			if is_card_open():
+				_card.dismiss()
+			ValleyWarCampaign.of(host).show_stands(slot)
+			return r
 		"leave":
 			_page = ""
 			if is_card_open():
