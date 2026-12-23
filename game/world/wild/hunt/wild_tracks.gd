@@ -5,10 +5,6 @@ extends Node3D
 ## and one MultiMesh a kind when the world is drawn. At most `cap` marks; the oldest go first.
 
 const KINDS: Array[String] = ["print", "stalk", "blood"]
-const EARTH := Color(0.20, 0.145, 0.095)
-const CLEAVE := Color(0.075, 0.05, 0.035)
-const STRAW := Color(0.62, 0.54, 0.30)
-const BLOOD := Color(0.30, 0.025, 0.02)
 
 var marks: Array[Dictionary] = []        # {tag, kind, pos, yaw}, oldest first
 var cap := 320
@@ -97,15 +93,21 @@ func _lie(at: Vector3, yaw: float) -> Transform3D:
 	return Transform3D(Basis(right, up, right.cross(up)), at + up * 0.02)
 
 
+## A mark's shade, in the theme's data (lands/scenic_palette.json, `tracks`).
+static func _shade(what: String) -> Color:
+	var own: Dictionary = ThemeData.table("lands/scenic_palette.json").get("tracks", {})
+	return Color.html(String(own.get(what, "")))
+
+
 static func _mesh(kind: String) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	match kind:
 		"print":
-			_disc(st, Vector3.ZERO, 0.17, 0.27, EARTH)
+			_disc(st, Vector3.ZERO, 0.17, 0.27, _shade("earth"))
 			for s: float in [-1.0, 1.0]:
-				_disc(st, Vector3(0.05 * s, 0.012, 0.03), 0.036, 0.11, CLEAVE)
-				_disc(st, Vector3(0.05 * s, 0.012, -0.12), 0.022, 0.026, CLEAVE)     # the dew claws
+				_disc(st, Vector3(0.05 * s, 0.012, 0.03), 0.036, 0.11, _shade("cleave"))
+				_disc(st, Vector3(0.05 * s, 0.012, -0.12), 0.022, 0.026, _shade("cleave"))     # the dew claws
 		"stalk":
 			for s2: float in [-0.05, 0.0, 0.06]:
 				var root := Vector3(s2, 0.0, 0.0)
@@ -115,7 +117,7 @@ static func _mesh(kind: String) -> ArrayMesh:
 				_blade(st, knee, tip)
 		"blood":
 			for d: Array in [[0.0, 0.0, 0.055, 0.10], [0.11, 0.09, 0.022, 0.03], [-0.09, 0.15, 0.026, 0.04], [0.05, -0.17, 0.018, 0.022], [-0.14, -0.06, 0.014, 0.018]]:
-				_disc(st, Vector3(float(d[0]), 0.006, float(d[1])), float(d[2]), float(d[3]), BLOOD)
+				_disc(st, Vector3(float(d[0]), 0.006, float(d[1])), float(d[2]), float(d[3]), _shade("blood"))
 	var m := st.commit()
 	var mat := StandardMaterial3D.new()
 	mat.vertex_color_use_as_albedo = true
@@ -137,6 +139,6 @@ static func _disc(st: SurfaceTool, c: Vector3, rx: float, rz: float, col: Color)
 static func _blade(st: SurfaceTool, a: Vector3, b: Vector3) -> void:
 	var w := Vector3(0.008, 0.0, 0.0)
 	for p: Vector3 in [a - w, b - w, b + w, a - w, b + w, a + w]:
-		st.set_color(STRAW)
+		st.set_color(_shade("straw"))
 		st.set_normal(Vector3.UP)
 		st.add_vertex(p)

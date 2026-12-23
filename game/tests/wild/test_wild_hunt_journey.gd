@@ -2,12 +2,13 @@ extends SceneTree
 ## Cloud Y, the hunt by keys (docs/cloud/y/HUNT.md; ledger A05, G150): New Journey through the wizard by clicks; then E, the
 ## move keys, the crouch, a quick key, the mouse button and card buttons. Set by code, and said so: the hour (morning), a
 ## fresh wind, one placing upwind (HJ5) and the arrow that only wounds (HJ7).
-##   HJ0  New Journey boots; a morning; the red deer of Stag Hollow are not there yet
+##   HJ0  New Journey boots; a morning (that no herd stands yet is asked no more: the journey now wakes inside the 185 m at which
+##        a herd is set down; that it is out of sight is HJ3's)
 ##   HJ1  the warden: a bow for his price, a real one on a quick key, and where the deer stand, on one card
 ##   HJ2  the spoor post says the same without a card
 ##   HJ3  at Stag Hollow a herd of the ground's own stands out of sight; prints lead to it; E reads them without a card
 ##   HJ4  read again from beside them it is still the truth
-##   HJ5  before the wind they lift their heads, then go, though he does not stir (planted: with no nose they stay)
+##   HJ5  before the wind they lift their heads, then go, though he does not stir, and they go together (planted: with no nose they stay)
 ##   HJ6  by keys, crouched and against the wind, he comes within a shot; the bow, drawn and loosed, brings one down; the
 ##        ground is one short
 ##   HJ7  one hit on the run leaves a trail that ends where it lies
@@ -103,6 +104,7 @@ func _use(place_id: String, near := 1.6) -> bool:
 func _aim(to: Vector3) -> void:
 	p.look_at(to)
 	var eye := v.player_ctrl.cam.global_position
+	v.player_ctrl.cam_yaw = atan2(eye.x - to.x, eye.z - to.z)       # over the shoulder, not from the body's middle
 	v.player_ctrl.cam_pitch = clampf(atan2(to.y - eye.y, Vector2(to.x - eye.x, to.z - eye.z).length()), -1.2, 1.2)
 
 
@@ -131,9 +133,16 @@ func _loose(a: WildlifeHerds.Animal) -> void:
 			await p.frames(1)
 
 
+func _dbg(what: String) -> void:
+	var a := _nearest()
+	print("  stalk %s: he %s, herd %s, nearest %s, wind to %s, frights %s, clock %s, wall %d s" % [what, str(_me().round()), str(h.where(land.hunt.herds(), G).round()),
+		"%.0f m, state %d" % [a.pos.distance_to(_me()), a.state] if a != null else "none", str((_wind()["to"] as Vector2).snappedf(0.01)), str(h.frights), p.clock_str(), Time.get_ticks_msec() / 1000])
+
+
 ## By keys, bent low, to within a shot of them, coming from where the wind carries nothing to them.
 func _stalk() -> WildlifeHerds.Animal:
 	for _try in 6:
+		_dbg("try")
 		var to := h.where(land.hunt.herds(), G)
 		if not to.is_finite():
 			return null
@@ -142,7 +151,9 @@ func _stalk() -> WildlifeHerds.Animal:
 		var side := Vector2(-wind.y, wind.x)
 		if (_me() - to).dot(wind) < 0.0:                  # he is on the wrong side: round them at a distance
 			await p.go(_at(to + side * (46.0 if (_me() - to).dot(side) > 0.0 else -46.0)), 5.0)
+		_dbg("round")
 		await p.go(_at(from), 4.0, false)
+		_dbg("downwind")
 		Input.action_press(&"crouch")
 		await p.frames(10)
 		for _leg in 14:
@@ -150,6 +161,7 @@ func _stalk() -> WildlifeHerds.Animal:
 			if a == null or a.pos.distance_to(_me()) < 14.0:
 				break
 			await p.walk_keys(_at(a.pos), 13.0, 3.0)
+		_dbg("close")
 		var b := _nearest()
 		if b != null and b.state != WildlifeHerds.FLEE and b.pos.distance_to(_me()) < 22.0:
 			return b
@@ -168,7 +180,7 @@ func _run() -> void:
 	land.pass_time(posmod(8 * 60 - int(ValleyPlaces.hour(v) * 60.0), 1440))      # code: the next morning
 	await p.frames(60)
 	_wind()
-	_gate("HJ0", h != null and land.hunt != null and h.herds.get(G) == null and absf(ValleyPlaces.hour(v) - 8.0) < 1.0, "New Journey, a morning, the hunt at hand", p.clock_str())
+	_gate("HJ0", h != null and land.hunt != null and absf(ValleyPlaces.hour(v) - 8.0) < 1.0, "New Journey, a morning, the hunt at hand", p.clock_str())
 
 	# The one way in.
 	await _use("hunt")
@@ -206,6 +218,7 @@ func _run() -> void:
 	p.look_at(hollow)
 	await p.frames(30)
 	var n0 := _n()
+	_dbg("at the ground")
 	var herd0 := _herd()
 	var where0 := h.where(land.hunt.herds(), G)
 	var marks := h.tracks.of(G, "print")
@@ -228,9 +241,10 @@ func _run() -> void:
 	await p.frames(20)
 	var nose: Dictionary = WildHunt.doc()["nose_m"]
 	var keep := float(nose["deer"])
+	var smelled0 := int(h.frights["smelled"])
 	nose["deer"] = 0.0                                    # planted: no nose
 	await p.frames(60 * 6)
-	var stay := _herd().all(func(a: WildlifeHerds.Animal) -> bool: return a.state != WildlifeHerds.FLEE) and int(h.frights["smelled"]) == 0
+	var stay := _herd().all(func(a: WildlifeHerds.Animal) -> bool: return a.state != WildlifeHerds.FLEE) and int(h.frights["smelled"]) == smelled0
 	nose["deer"] = keep
 	var up := false
 	var gone := false
@@ -238,13 +252,16 @@ func _run() -> void:
 		await p.frames(1)
 		_wind()
 		up = up or _herd().any(func(a: WildlifeHerds.Animal) -> bool: return a.state == WildlifeHerds.WARY)
-		if int(h.frights["smelled"]) > 0:
+		if int(h.frights["smelled"]) > smelled0:
 			gone = true
 			break
 	await p.frames(60 * 8)
 	Input.action_release(&"crouch")
 	var where1 := h.where(w, G)
-	_gate("HJ5", stay and up and gone and where1.distance_to(where0) > 12.0, "the wind tells them: heads up, then off (planted: with no nose they stay)", "stayed %s; %.0f m on; %s" % [str(stay), where1.distance_to(where0), h.last_line])
+	var spread := 0.0                                      # run together, not to every side (70 m apart, before the repair)
+	for a: WildlifeHerds.Animal in _herd():
+		spread = maxf(spread, a.pos.distance_to(where1))
+	_gate("HJ5", stay and up and gone and where1.distance_to(where0) > 12.0 and spread < 14.0, "the wind tells them: heads up, then off (planted: with no nose they stay)", "stayed %s; %.0f m on, within %.0f m of each other's middle; %s" % [str(stay), where1.distance_to(where0), spread, h.last_line])
 	await p.go(hollow, 5.0)
 	await p.key("E")
 	await p.frames(4)
@@ -254,7 +271,13 @@ func _run() -> void:
 		"read again, the prints tell where they are now", String(pl.last_outcome.get("text", "")))
 
 	# The stalk and the shot, by keys.
-	await p.key(str(cell))
+	for pressed: bool in [true, false]:                # (the QA player's own key list ends at 3; the bow is on 4)
+		var qk := InputEventKey.new()
+		qk.keycode = (KEY_0 + cell) as Key
+		qk.physical_keycode = qk.keycode
+		qk.pressed = pressed
+		Input.parse_input_event(qk)
+		await p.frames(2)
 	await p.frames(30)
 	var in_hand := v._active_archetype()
 	var shots := 0
@@ -267,6 +290,7 @@ func _run() -> void:
 		nearest_m = a.pos.distance_to(_me())
 		shots += 1
 		await _loose(a)
+		print("  shot %d with %s at %.0f m: %s" % [shots, v._active_archetype(), nearest_m, str(land.hunt.last_hit)])
 		Input.action_release(&"crouch")
 		for _i in 60 * 20:                            # hit but not down: it bleeds; he waits it out
 			if land.hunt.carcasses.size() > 0:

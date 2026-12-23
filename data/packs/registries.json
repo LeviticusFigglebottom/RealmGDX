@@ -324,6 +324,25 @@
    ]
   },
   {
+   "id": "matters",
+   "match": "matters/matters.json",
+   "collections": [
+    {
+     "path": "matters",
+     "kind": "map",
+     "required": [
+      "ground",
+      "a",
+      "b",
+      "talk",
+      "work",
+      "ends",
+      "after"
+     ]
+    }
+   ]
+  },
+  {
    "id": "themes.cultures.culture",
    "match": "themes/*/cultures/*.json",
    "underscore": "exclude",
@@ -3425,7 +3444,9 @@
   {
    "id": "surfacing.road_quiet",
    "match": "surfacing/road_quiet.json",
-   "collections": [],
+   "collections": []
+  },
+  {
    "id": "surfacing.wild_evenings",
    "match": "surfacing/wild_evenings.json",
    "collections": [
@@ -3605,6 +3626,16 @@
   {
    "id": "ai.valley_weave",
    "match": "ai/valley_weave.json",
+   "collections": []
+  },
+  {
+   "id": "ai.valley_hands",
+   "match": "ai/valley_hands.json",
+   "collections": []
+  },
+  {
+   "id": "ai.cart_share",
+   "match": "ai/cart_share.json",
    "collections": []
   },
   {

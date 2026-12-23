@@ -17,7 +17,10 @@ const TICK_S := 0.25
 const NEAR_M := 185.0            # a ground's herd is set down when the player is this near to it
 const AWAY_M := 240.0            # and let go when he is this far from the ground and from them
 const SALT := 0x48554E
+const SPOTS := 96                # places looked at for a day's herd, once a day and ground
+const NEAR_SIDE := 6.0           # what a spot between the ground and its town counts against it: as much as six blocked steps
 const FIRST_ID := 1 << 40        # the ids WildlifeHerds gives to herds it did not place itself
+const PURSE := "merchant_coin"    # theme-lint: ok (ValleySurfaces market field, a save key)
 const SELL := "sell:hunt"
 const ASK := "where"
 ## The spoor post and the blind tell what the warden tells: one way in, whoever is asked (ValleyEconomyBinding).
@@ -199,19 +202,24 @@ func lead(id: String, at: Vector2, to: Vector2) -> void:
 
 
 ## Today's place for them: open ground for that beast, `from_m` off the post, out of the player's sight and ears, and by
-## choice with no river, road or town between. The same on every load of the same day.
+## choice beyond the post as one comes from the nearest town (on the near side he walked into them, or his scent did, on his
+## way to the prints) and with no river, road or town between. The same on every load of the same day.
 func _pick_spot(lv: Node, w: WildlifeHerds, id: String, body: String, at: Vector2, me: Vector2, day: int) -> Vector2:
 	var h: Dictionary = doc()["herds"][body]
 	var key := RealmRng.hash_string("hunt|" + id) & 0x7FFFFFFF
 	var best := Vector2.INF
 	var best_s := INF
-	for k in 40:
+	var home := Vector2.ZERO                         # the valley's own town; the country's others are in the herds' list
+	for t: Dictionary in w.towns:
+		if (t["c"] as Vector2).distance_to(at) < home.distance_to(at):
+			home = t["c"]
+	for k in SPOTS:
 		var ang := RealmRng.draw_float_range(pl._seed(lv), key, ValleyPlaces.STREAM_HUNT, SALT + day, k * 2, 0.0, TAU)
 		var r := RealmRng.draw_float_range(pl._seed(lv), key, ValleyPlaces.STREAM_HUNT, SALT + day, k * 2 + 1, float(h["from_m"][0]), float(h["from_m"][1]))
 		var p := at + Vector2(sin(ang), cos(ang)) * r
 		if not w._place_ok(p, body, true) or p.distance_to(me) < float(h["unseen_m"]):
 			continue
-		var s := 0.0
+		var s := NEAR_SIDE if p.distance_to(home) < at.distance_to(home) + 10.0 else 0.0
 		for q in 6:
 			if not w._place_ok(at.lerp(p, 0.3 + 0.1 * float(q)), body, true):
 				s += 1.0
@@ -236,6 +244,7 @@ func _watch(lv: Node, land: ValleyLand, w: WildlifeHerds, me: Vector2, wind: Dic
 	var armed := _armed(lv)
 	var re: Dictionary = w._doc.get("reactions", {})
 	var gait := WildlifeHerds.gait_of(lv.get(&"player_actor") as Object)
+	var ours_go := {}                                # herd -> where it runs to, decided in this look
 	var off := {}                                    # herds that bolt for his scent now
 	for a: WildlifeHerds.Animal in w.animals:
 		if ValleyHunt.kind(a.species).is_empty():
@@ -253,6 +262,8 @@ func _watch(lv: Node, land: ValleyLand, w: WildlifeHerds, me: Vector2, wind: Dic
 					and gait != "sneak" and a.pos.distance_to(me) < w.flee_radius(a.species, gait) + 4.0:
 				frights["heard"] = int(frights["heard"]) + 1
 				_say(lv, "heard", {}, 45.0)
+			if fleeing and was != WildlifeHerds.FLEE and not land.hunt.hp.has(a.id):
+				_together(w, rec, a, ours_go)
 			rec["was"][a.id] = a.state
 			if fleeing and (rec["kin"] as Dictionary).keys().find(a.id) < int(doc()["tracks"]["flight_beasts"]) and a.flee_speed > 2.0:
 				_step(gid, a, "print", float(doc()["tracks"]["flight_step_m"]))
@@ -283,6 +294,17 @@ func _watch(lv: Node, land: ValleyLand, w: WildlifeHerds, me: Vector2, wind: Dic
 				first = false
 		frights["smelled"] = int(frights["smelled"]) + 1
 		_say(lv, "smelled", {}, 45.0)
+
+
+## They run as one: whoever is off first says where to, the others go there too, each to its own place about it. (Each for
+## itself they went to every side, and after two frights there was no herd left to follow.) A hurt one goes its own way.
+func _together(w: WildlifeHerds, rec: Dictionary, a: WildlifeHerds.Animal, went: Dictionary) -> void:
+	if not went.has(a.herd):
+		went[a.herd] = a.flee_to
+		return
+	var k := float((rec["kin"] as Dictionary).keys().find(a.id))
+	var to: Vector2 = (went[a.herd] as Vector2) + Vector2(sin(k * 2.4), cos(k * 2.4)) * (1.6 + 0.5 * k)
+	a.flee_to = to if w._place_ok(to, a.species, true) else went[a.herd]
 
 
 ## A hurt beast's way: prints set deep, and blood where the journey shows any.
@@ -540,11 +562,11 @@ static func sell(land: ValleyLand, slot: int) -> Dictionary:
 	var late := _lately(st, day)
 	var w := worth(goods, late)
 	var s := land._session()
-	if int(s.surfaces.market.get("merchant_coin", 0)) < int(w["cp"]):
+	if int(s.surfaces.market.get(PURSE, 0)) < int(w["cp"]):
 		return {"ok": false, "line": ValleyLand.line("buyer_broke")}
 	for g: Dictionary in goods:
 		land._ledger().take_goods(slot, String(g["id"]), int(g["count"]), "", 0)
-	s.surfaces.market["merchant_coin"] = int(s.surfaces.market["merchant_coin"]) - int(w["cp"])
+	s.surfaces.market[PURSE] = int(s.surfaces.market[PURSE]) - int(w["cp"])
 	s.surfaces.credit_coin(slot, int(w["cp"]))
 	land._reconcile(slot)
 	st.hides = {"day": day, "n": roundi(late) + int(w["n"])}
