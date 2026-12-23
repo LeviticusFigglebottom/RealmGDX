@@ -45,6 +45,26 @@
   },
   "journal_skip_action": "Set the guided road aside",
   "pass_outcome": "The first evening went another way.",
+  "marta_first_words": {
+    "guest": {
+      "default": "Slept well? Good. The stair didn't get you, then. I'm Marta, and you're in the ledger now.",
+      "debt_owed": "Slept well? I should hope so. I looked at you twice last night, and I know that face: twelve crowns you still owe me, and the bed doesn't come off it.",
+      "debt_due": "Slept well? I haven't forgotten the twelve crowns I owe you from the road. Sit, eat, and I'll square the tally.",
+      "kin": "Slept well? I lay awake over it, and I'm sure now: you're my own kin, under my own roof. Sit, and tell me where the road took you.",
+      "mentor": "Slept well? I knew you by your step on the stair. I taught you your trade once, years ago; let me see what you've made of it.",
+      "rival": "Slept well? You would. We crossed paths on the road before, and neither of us came out ahead. Your coin's good here; watch the rest of you.",
+      "heirloom": "Slept well? Then keep your eyes off {item}, guest or no guest. It sits in my hand now. Name your price or try your luck."
+    },
+    "spoken": {
+      "default": "There you are again. What'll it be?",
+      "debt_owed": "There you are again. The twelve crowns are where they were: on my slate.",
+      "debt_due": "There you are again. I still have your twelve crowns in mind, don't think I haven't.",
+      "kin": "There you are again. Kin of mine shouldn't stand about in the doorway.",
+      "mentor": "There you are again. Still remember what I taught you?",
+      "rival": "You again. I said watch your step, and I meant every step.",
+      "heirloom": "There you are again. And no, you can't have {item}."
+    }
+  },
   "room": {
     "ask": "Have you a room for the night?",
     "offer": "Under the eaves. {rate} copper, and I'll have you up at {wake}. Mind the third stair; it has opinions.",
@@ -96,7 +116,7 @@
       ]
     },
     "barrow": {
-      "label": "The Sunken Barrow",
+      "label": "Hollowbone Barrow",
       "pos": [
         -14.0,
         136.0
@@ -162,8 +182,8 @@
     "orient.barrow_rubbing": {
       "name": "Rubbing of the barrow's door-stone",
       "doc": "Charcoal on vellum: a spiral, a broken crown, and a word in no tongue anyone in Belorgard can read.",
-      "giver": "the Sunken Barrow",
-      "place": "the Sunken Barrow",
+      "giver": "Hollowbone Barrow",
+      "place": "Hollowbone Barrow",
       "value": 4.0,
       "tags": [
         "lore",
@@ -178,7 +198,7 @@
       "teach": {
         "default": "Hold {block} as his blade comes. Watch his back foot: when it slides, the cut follows.",
         "blade": "Shield up ({block}) and lean into it. Your shield is a wall only if you put a man behind it. Watch his back foot.",
-        "bow": "An archer still needs a guard. Hold {block} and take his cut on the stave or the dagger, not your ribs.",
+        "bow": "Hold {block} and take his cut on the stave or the dagger, not your ribs. An archer still needs a guard.",
         "staff": "Turn the staff crosswise and hold {block}. Wood takes a blow better than you think and worse than iron.",
         "hybrid": "Blade up, {block}, and let the spark wait. A guard first, always; tricks after."
       },
@@ -192,7 +212,7 @@
       "label": "Parry: meet his blow as it falls",
       "teach": {
         "default": "Raise your guard ({block}) the instant his blade starts down, not before. Late is a bruise; early is an opening.",
-        "blade": "Now the hard one. Meet his blade with {block} at the very moment it starts down, and he will stumble into your answer.",
+        "blade": "Meet his blade with {block} the moment it starts down, and he stumbles into your answer. This is the hard one.",
         "bow": "Meet his blade with {block} as it starts down. You will not win a long fight up close; a parry buys you the step back you need.",
         "staff": "Catch his cut on the staff's heel ({block}) as it falls. A parried man is a still target, and still targets burn."
       },
@@ -229,9 +249,9 @@
       "label": "Put an arrow in a target",
       "teach": {
         "default": "Take up a bow ({swap_weapon}) and put a shaft in a straw man from the line. Draw, breathe, loose.",
-        "blade": "Even a sword-hand should know which end of a bow is which. Take one up ({swap_weapon}) and hit a straw man.",
-        "bow": "Show me. Draw to the cheek, breathe out, loose on the empty lung. Hit a straw man, and keep hitting it.",
-        "staff": "A bow is a slow sort of spell. Take one up ({swap_weapon}), draw, and hit a straw man."
+        "blade": "Take up a bow ({swap_weapon}) and hit a straw man. Even a sword-hand should know which end is which.",
+        "bow": "Draw to the cheek, breathe out, loose on the empty lung. Hit a straw man, and keep hitting it.",
+        "staff": "Take up a bow ({swap_weapon}), draw, and hit a straw man. It is a slow sort of spell."
       },
       "done": {
         "default": "The shaft thrums in the straw. \"Further than your arm reaches. Remember that.\"",
@@ -243,9 +263,9 @@
       "label": "Send a spell at the timber man",
       "teach": {
         "default": "Take up a staff ({swap_weapon}) and send a bolt ({cast_bolt}) at a straw man. Fire answers if you ask it plainly.",
-        "blade": "I am no hedge-witch, but you should feel a staff kick once before you meet one. Take one up ({swap_weapon}) and cast at a straw man ({cast_bolt}).",
-        "staff": "Show me what the hedge taught you. Send a bolt ({cast_bolt}) into a straw man, and another, and mind the thatch.",
-        "hybrid": "Now the spark. Staff in hand ({swap_weapon}), bolt ({cast_bolt}) into a straw man while the steel is still warm."
+        "blade": "Take up a staff ({swap_weapon}) and cast at a straw man ({cast_bolt}). You should feel one kick once before you meet one.",
+        "staff": "Send a bolt ({cast_bolt}) into a straw man, and another, and mind the thatch. Show me what the hedge taught you.",
+        "hybrid": "Staff in hand ({swap_weapon}), bolt ({cast_bolt}) into a straw man while the steel is still warm. Now the spark."
       },
       "done": {
         "default": "Smoke curls off the straw. Aldric steps on it, carefully. \"Useful. Terrifying, but useful.\"",
@@ -348,6 +368,13 @@
     },
     {
       "id": "errand",
+      "card": {
+        "default": "\"A measure of grain for my ovens,\" Marta says, \"and read the board while you are out.\"",
+        "blade": "\"Grain for my ovens,\" Marta says, \"and read the board. If anyone wants a sword, it is nailed up there.\"",
+        "bow": "\"Grain for my ovens,\" Marta says, \"and read the board. Somebody always offers coin for wolves.\"",
+        "staff": "\"Grain for my ovens,\" Marta says, \"and read the board. Somebody's well has gone bad, or their cow has.\"",
+        "hybrid": "\"Grain for my ovens,\" Marta says, \"and read the board. Steel or sparks, there is work for both.\""
+      },
       "place": "market",
       "eyebrow": "First morning · The market cross",
       "title": "Bread, Nails and Notices",
@@ -360,7 +387,7 @@
         "staff": "\"A measure of grain for my ovens,\" Marta says, \"and read the board. Somebody's well has gone bad, or their cow has; you can usually tell which from the handwriting.\" The market cross is busy at this hour.",
         "hybrid": "\"A measure of grain for my ovens,\" Marta says, \"and read the board. Steel or sparks, there is work posted for both.\" The market cross is busy at this hour, prices chalked on slates."
       },
-      "hint": "Buy something at a stall or in the Market, then read the notice board ({interact}).",
+      "hint": "Buy at a stall, then read the notice board ({interact}).",
       "requires": {
         "default": {
           "bought": 1,
@@ -368,8 +395,8 @@
         }
       },
       "checklist": {
-        "bought": "Something bought at the market",
-        "board_read": "The notice board read"
+        "bought": "Something bought",
+        "board_read": "The board read"
       },
       "done": {
         "default": "The board is full of other people's trouble, and the grain is heavier than it looked. Marta waves the change away."
@@ -393,7 +420,7 @@
         "staff": "Ser Aldric of Belorgard eyes your staff the way a farmer eyes a sky. \"A hedge-witch. Then learn to keep a blade off you long enough to be useful.\" Spar with him ({interact}), then the straw men.",
         "hybrid": "Ser Aldric of Belorgard looks from your sword to your staff and back. \"Both hands full. Then you had better be twice as quick.\" He takes up a waster. Spar with him ({interact}), then the straw men."
       },
-      "hint": "Spar with Ser Aldric ({interact}) and work the straw men. He keeps his yard for the recruits {hours:ser_aldric:drilling_recruits}.",
+      "hint": "Spar with Ser Aldric ({interact}): he keeps his yard {hours:ser_aldric:drilling_recruits}.",
       "lessons": true,
       "requires": {
         "default": {
@@ -490,6 +517,13 @@
     },
     {
       "id": "road",
+      "card": {
+        "default": "Three outlaws have made a nest of the old watchtower on the crag, and the carters have stopped coming.",
+        "blade": "Three outlaws on the crag, one of them a marksman on the tower. Close the distance behind your shield.",
+        "bow": "Three outlaws on the crag. The marksman first, from the trees, before he knows you are there.",
+        "staff": "Three outlaws on the crag, camped in straw and old timber. Mind what you burn; the farms are downwind.",
+        "hybrid": "Three outlaws on the crag. Steel for the skirmisher, fire for the man on the tower, the rest for Gorm Ironhand."
+      },
       "past_with": ["barrow"],
       "place": "crag",
       "eyebrow": "Second day · The north road",
@@ -503,7 +537,7 @@
         "staff": "Three outlaws hold the old watchtower on the crag above the north road. Their camp is straw and old timber, which is either a gift or a warning. Mind what you burn; the wind comes off the crag toward the farms.",
         "hybrid": "Three outlaws hold the old watchtower on the crag above the north road. Steel for the skirmisher, fire for the man on the tower, and whatever you have left for Gorm Ironhand."
       },
-      "hint": "Follow the north road to the Watchtower Crag. Three of them: a skirmisher, a marksman and Gorm Ironhand.",
+      "hint": "Follow the north road to the Watchtower Crag.",
       "requires": {
         "default": {
           "crag_clear": 1
@@ -521,6 +555,13 @@
     },
     {
       "id": "stable",
+      "card": {
+        "default": "Maud Harrow has a bay mare called Bramble, too clever for the plough. She has heard what you did up there.",
+        "blade": "Maud Harrow has a bay mare called Bramble, who has carried a man in mail and did not think much of it.",
+        "bow": "Maud Harrow has a bay mare called Bramble, who does not startle at a bowstring.",
+        "staff": "Maud Harrow has a bay mare called Bramble, who has stood through a barn fire and forgives nobody.",
+        "hybrid": "Maud Harrow has a bay mare called Bramble, who will stand for steel and, Maud hopes, for sparks."
+      },
       "place": "stable",
       "eyebrow": "Second day · Harrow's Stable",
       "title": "A Horse Called Bramble",
@@ -533,7 +574,7 @@
         "blade": "Maud Harrow keeps the stable at the edge of Belorgard, and a bay mare called Bramble who has carried a man in mail before and did not think much of it. The crag outlaws had two of Maud's colts off the south paddock last month. She has heard what you did up there.",
         "hybrid": "Maud Harrow keeps the stable at the edge of Belorgard, and a bay mare called Bramble who will stand for steel and, Maud hopes, for sparks. The crag outlaws had two of Maud's colts last month. She has heard what you did up there."
       },
-      "hint": "Go to Harrow's Stable and speak with Maud ({interact}): earn Bramble, or buy her for 150 coppers.",
+      "hint": "Speak with Maud at Harrow's Stable ({interact}): earn Bramble, or buy her for 150 coppers.",
       "requires": {
         "default": {
           "horse": 1
@@ -549,19 +590,26 @@
     },
     {
       "id": "barrow",
+      "card": {
+        "default": "North of the crag Hollowbone Barrow opens in the hillside, breathing cold air at the warmest noon.",
+        "blade": "North of the crag Hollowbone Barrow opens in the hillside. Men in mail went down there once, the songs say.",
+        "bow": "North of the crag Hollowbone Barrow opens in the hillside. No birds nest there; a hunter notices that.",
+        "staff": "North of the crag Hollowbone Barrow opens in the hillside. It is why your staff has been warm since the bridge.",
+        "hybrid": "North of the crag Hollowbone Barrow opens in the hillside. Steel will not help you in there, and fire may not."
+      },
       "place": "barrow",
-      "eyebrow": "Second day · The Sunken Barrow",
+      "eyebrow": "Second day · Hollowbone Barrow",
       "title": "The Barrow Mouth",
-      "objective": "Ride Bramble north to the mouth of the Sunken Barrow.",
+      "objective": "Ride Bramble north to the mouth of Hollowbone Barrow.",
       "giver": "Ser Aldric of Belorgard",
       "body": {
-        "default": "North of the crag, where the road gives out into heather, the Sunken Barrow opens its mouth in the hillside: a stone archway older than any name in the valley, cold air breathing out of it at the warmest noon. Ride there and see it with your own eyes.",
-        "staff": "North of the crag, where the road gives out into heather, the Sunken Barrow opens its mouth in the hillside. Your staff has been warm since you came over the bridge; this is why. Ride there and see it with your own eyes.",
-        "blade": "North of the crag, where the road gives out into heather, the Sunken Barrow opens its mouth in the hillside: a stone archway older than any name in the valley. Men in mail went down there once, the songs say, and the songs do not say what came back up. Ride there and see it with your own eyes.",
-        "bow": "North of the crag, where the road gives out into heather, the Sunken Barrow opens its mouth in the hillside. No birds nest on the stones and no hare runs the heather near it; a hunter notices that. Ride there and see it with your own eyes.",
-        "hybrid": "North of the crag, where the road gives out into heather, the Sunken Barrow opens its mouth in the hillside: a stone archway older than any name in the valley, cold air breathing out of it at noon. Steel will not help you in there and fire may not. Ride there and look."
+        "default": "North of the crag, where the road gives out into heather, Hollowbone Barrow opens its mouth in the hillside: a stone archway older than any name in the valley, cold air breathing out of it at the warmest noon. Ride there and see it with your own eyes.",
+        "staff": "North of the crag, where the road gives out into heather, Hollowbone Barrow opens its mouth in the hillside. Your staff has been warm since you came over the bridge; this is why. Ride there and see it with your own eyes.",
+        "blade": "North of the crag, where the road gives out into heather, Hollowbone Barrow opens its mouth in the hillside: a stone archway older than any name in the valley. Men in mail went down there once, the songs say, and the songs do not say what came back up. Ride there and see it with your own eyes.",
+        "bow": "North of the crag, where the road gives out into heather, Hollowbone Barrow opens its mouth in the hillside. No birds nest on the stones and no hare runs the heather near it; a hunter notices that. Ride there and see it with your own eyes.",
+        "hybrid": "North of the crag, where the road gives out into heather, Hollowbone Barrow opens its mouth in the hillside: a stone archway older than any name in the valley, cold air breathing out of it at noon. Steel will not help you in there and fire may not. Ride there and look."
       },
-      "hint": "Saddle Bramble and ride north past the crag to the Sunken Barrow's archway.",
+      "hint": "Saddle Bramble and ride north past the crag to the archway of Hollowbone Barrow.",
       "requires": {
         "default": {
           "barrow_reached": 1
@@ -571,7 +619,7 @@
         "barrow_reached": "The barrow mouth, from the saddle"
       },
       "done": {
-        "default": "The archway breathes cold on your face. The valley is open to you now: its roads, its troubles, and whatever waits below."
+        "default": "The archway breathes cold on your face. Behind it a stair goes down, and at its foot a torch is burning. The way is open to you, if you dare: go in and down, and at the end lies Orrin, who held the ford. The rest of the valley is open to you too, its roads and its troubles."
       },
       "reward": {
         "coin_cp": 25,

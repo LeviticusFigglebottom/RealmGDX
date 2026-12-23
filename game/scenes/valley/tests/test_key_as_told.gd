@@ -8,7 +8,8 @@ extends SceneTree
 ##   KT4  a purse too light for the room cannot press "sleep"
 ##   KT5  all round the Flagon's door, the forge and the barrow's stair, 1 to 9 m out: wherever the HUD is empty, E changes
 ##        nothing (hour, purse, goods, windows, above or below ground)
-##   KT6  the smithy and the barrow still answer where their words stand; below, the HUD names the way out and E takes it
+##   KT6  the smithy and the barrow still answer where their words stand; below, the words for the way up stand at the stair and E takes it;
+##        ten metres on there are no words and E does nothing
 ##   godot --headless --path game --script res://scenes/valley/tests/test_key_as_told.gd   (exit = failures)
 
 var _p := 0
@@ -49,6 +50,13 @@ func _stand(p: Vector3, look: Vector3) -> void:
 	lv.player_actor.velocity = Vector3.ZERO
 	lv.player_actor.face_yaw = atan2(look.x - p.x, look.z - p.z)
 	await _settle(3)
+
+
+func _stand_below(p: Vector3, look: Vector3) -> void:
+	lv.world.teleport_player(lv.player_actor, p + Vector3(0.0, 0.1, 0.0))
+	lv.player_actor.velocity = Vector3.ZERO
+	lv.player_actor.face_yaw = atan2(look.x - p.x, look.z - p.z)
+	await _settle(8)
 
 
 func _words() -> String:
@@ -152,10 +160,11 @@ func _run() -> void:
 	await _clear()
 
 	var forge: Vector3 = lv.world.smithy_pos
-	var stair := lv.world.world_pos(Vector3(lv.world.anchors.dungeon_portal))
+	var stair := lv.world.barrow_way_up()["pos"] as Vector3
+	var green := lv.world.world_pos(Vector3(lv.world.anchors.dungeon_portal))      # where its words stood by a grindstone
 	var silent := 0
 	var bad: Array[String] = []
-	for place: Array in [["the Flagon", door], ["the forge", forge], ["the stair", stair]]:
+	for place: Array in [["the Flagon", door], ["the forge", forge], ["the stair", stair], ["the green", green]]:
 		for r: float in [1.0, 2.5, 3.5, 4.5, 5.5, 6.8, 7.8, 9.0]:
 			for k in 6:
 				var a := TAU * k / 6.0 + r
@@ -182,15 +191,23 @@ func _run() -> void:
 			worked = _purse() > c6
 			break
 	_ok("KT6", worked, "at \"Work at the Smithy\" E works a paid shift", _state())
-	await _stand(stair + Vector3(1.0, 0.0, 0.0), stair)
+	await _stand(stair, stair + lv.world.barrow_out() * -3.0)
 	var w6 := _words()
 	await _key(KEY_E)
 	await _settle(6)
 	var below := lv._in_dungeon
+	var foot := lv.player_actor.global_position
+	var bier := lv.world.barrow_end.chest_at
+	await _stand_below(bier + Vector3(foot.x - bier.x, 0.0, foot.z - bier.z).normalized() * 4.0, bier)          # in the hero's room, nothing in reach
+	var w8 := _words()
+	await _key(KEY_E)
+	await _settle(6)
+	var stayed := lv._in_dungeon
+	await _stand_below(foot, foot + Vector3(0.0, 0.0, 1.0))
 	var w7 := _words()
 	await _key(KEY_E)
-	_ok("KT6b", w6.contains("Hollowbone Barrow") and below and w7.ends_with("Leave Hollowbone Barrow") and not lv._in_dungeon,
-		"the stair goes down where it says so; below the HUD names the way out and E takes it", "'%s' | '%s'" % [w6, w7])
+	_ok("KT6b", w6.contains("Hollowbone Barrow") and below and w8 == "" and stayed and w7.ends_with("Climb back up") and not lv._in_dungeon,
+		"the stair goes down where it says so; below, the words for the way up stand at its foot and E takes it, and far from it there are none and E does nothing", "'%s' | '%s' | '%s', stayed %s" % [w6, w8, w7, stayed])
 
 	lv.prepare_for_teardown()
 	root.remove_child(lv)

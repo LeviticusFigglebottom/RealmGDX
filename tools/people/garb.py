@@ -8,7 +8,7 @@ R={ # lit to dark
  "crimson":["#b8302c","#961f21","#701618","#4c0f11"],"royal":["#7a3f92","#5f2e76","#462157","#2f163b"],"sky":["#6fa8c4","#5088a6","#3a6780","#284a5d"],
  "teal":["#2f9a94","#227a77","#195b5a","#113f3f"],"turquoise":["#3fb3b0","#2b908f","#1f6d6d","#154c4d"],"navy":["#34466f","#273657","#1c2740","#131b2d"],
  "slate":["#6c7c88","#53616c","#3d4851","#2a3239"],"ink":["#3b3a40","#2b2a30","#1f1e23","#141317"],"ember":["#d8702e","#b2541f","#863d17","#5c2a10"],
- "rose":["#cf7f86","#b0626b","#8a4851","#623239"],"heather":["#8d6f96","#6f5578","#543f5b","#3a2b3f"],"leaf":["#8aa348","#6c8436","#4f6327","#36441b"],
+ "rose":["#cf7f86","#b0626b","#8a4851","#623239"],"heath":["#87768d","#6a5c70","#504555","#352d39"],"heather":["#8d6f96","#6f5578","#543f5b","#3a2b3f"],"leaf":["#8aa348","#6c8436","#4f6327","#36441b"],
  "bark":["#7c5a3c","#60442c","#46311f","#2f2115"],"ash":["#8f8a80","#706c64","#54514b","#3a3834"],"ivory":["#f1e6cc","#d8c9a6","#b09f7c","#84765a"],
  "ermine":["#f2ece0","#dcd3c2","#b5ab99","#8a8172"],"plumgold":["#8c3a5c","#6e2b47","#511f34","#381524"],"mossy":["#7d8a4a","#626e38","#495229","#32391c"],
 }
@@ -21,12 +21,16 @@ R={k:[mute(c) for c in v] for k,v in R.items()}
 # a value with | is one of these, by the person's seed. "": leave it out.
 C={}
 C["hearthfolk"]={
- "tint":{"tunic":"russet|forest|ochre|slate|cream|rose","trim":"cream|bark"},
+ "tint":{"tunic":"undyed|russet|slate|mossy|ochre|bark|cream|forest|undyed|russet|slate","trim":"cream|bark"},
+ # working clothes: what the trade's dirt and purse allow (the lead, 22 December: half the farmers and both smiths wore rose)
+ "trades":{"farmer":"undyed|bark|mossy|ochre|russet|slate","smith":"bark|ash|slate|russet","artisan":"russet|slate|ochre|bark|undyed","baker":"cream|undyed|ochre|slate",
+  "innkeeper":"russet|ochre|forest|slate","healer":"cream|slate|forest|undyed","miner":"ash|bark|slate|russet","fisher":"slate|ash|undyed|slate","woodcutter":"mossy|bark|russet|forest",
+  "hunter":"mossy|forest|bark","herder":"undyed|bark|ash|mossy","bard":"ochre|russet|heather|forest"},
  "any":{"collar":"closed|open"},
  "poor":{"m":{"tint":{"tunic":"bark|ash|cream|mossy"},"hat":"|hood|cap|straw","legs":"wraps|"},"f":{"tint":{"tunic":"bark|ash|cream|mossy","over":"cream"},"hat":"coif|kerchief","over":"apron"}},
  "common":{"m":{"bands":[["yoke","trim",0]],"hat":"|cap|chaperon|straw|brim"},"f":{"garb":"dress","hat":"wimple|kerchief||coif","over":"apron|waistcoat||","tint":{"over":"cream|bark"}}},
  "wealthy":{"m":{"over":"coat","tint":{"tunic":"cream","over":"forest|crimson|navy|ochre","hat":"crimson|navy"},"extras":["fur_edge"],"hat":"chaperon|brim","chest":"chain"},
-   "f":{"garb":"dress","over":"","tint":{"tunic":"crimson|forest|navy|royal","trim":"ivory","hat":"ivory"},"bands":[["hem","trim",0.9,"DIAMOND",1.1,"tunic"],["neck","trim",0]],"hat":"hennin|wimple","sash":"trim","hem":1.3}},
+   "f":{"garb":"dress","over":"","tint":{"tunic":"crimson|forest|navy|royal|rose","trim":"ivory","hat":"ivory"},"bands":[["hem","trim",0.9,"DIAMOND",1.1,"tunic"],["neck","trim",0]],"hat":"hennin|wimple","sash":"trim","hem":1.3}},
  "noble":{"m":{"garb":"tunic","over":"cloak","tint":{"tunic":"royal|crimson","over":"crimson|navy","trim":"gold"},"extras":["ermine_cape","chain"],"bands":[["hem","trim",0.5],["cuff","trim",0.6]]},
    "f":{"garb":"dress","over":"cloak","tint":{"tunic":"crimson|royal|forest","over":"navy","trim":"gold"},"extras":["ermine_cape"],"bands":[["hem","trim",1.0,"DIAMOND",1.1,"tunic"]],"hat":"hennin|circlet"}},
  "ruler":{"garb":"robe","over":"cloak","tint":{"tunic":"royal","over":"crimson","trim":"gold"},"extras":["ermine_cape","chain"],"bands":[["hem","trim",1.0,"DIAMOND",1.0,"tunic"],["front","trim",0]],"hat":"high_crown"},
@@ -104,7 +108,7 @@ C["imperial"]={
  "tint":{"tunic":"snow|cream|undyed|russet","trim":"crimson|royal|navy"},
  "any":{"legs":"bare","feet":"sandals","rolled":True,"collar":"open"},
  "poor":{"m":{"tint":{"tunic":"undyed|bark|ash"},"hat":"|straw"},"f":{"garb":"dress","tint":{"tunic":"undyed|ash|sand"},"hat":"|palla"}},
- "common":{"m":{"bands":[["clavi","trim",0]],"hat":""},"f":{"garb":"dress","tint":{"tunic":"snow|cream|rose|sky","over":"ochre|teal|crimson"},"extras":["palla"],"bands":[["hem","trim",0.6]],"hat":"|palla"}},
+ "common":{"m":{"bands":[["clavi","trim",0]],"hat":""},"f":{"garb":"dress","tint":{"tunic":"snow|cream|undyed|sky|snow|cream|undyed|rose","over":"ochre|teal|crimson"},"extras":["palla"],"bands":[["hem","trim",0.6]],"hat":"|palla"}},
  "wealthy":{"m":{"garb":"robe","over":"","tint":{"tunic":"cream","over":"snow","trim":"crimson"},"extras":["toga"],"bands":[["clavi","trim",0]],"hat":"laurel|"},
    "f":{"garb":"dress","tint":{"tunic":"snow|sky","over":"crimson|teal|ochre","trim":"gold"},"extras":["palla","bangles"],"bands":[["hem","trim",0.7]],"hat":"diadem|"}},
  "noble":{"m":{"garb":"robe","over":"","tint":{"tunic":"cream","over":"snow","trim":"royal"},"extras":["toga"],"bands":[["clavi","trim",0],["hem","trim",0.6]],"hat":"laurel"},
@@ -114,10 +118,10 @@ C["imperial"]={
  "guard":{"tint":{"tunic":"crimson","trim":"gold","over":"crimson"},"over":"cloak","extras":["segmentata"],"hat":"galea"},
  "merchant":{"tint":{"tunic":"ochre|teal","trim":"snow","over":"russet|navy"},"bands":[["hem","trim",0.7],["clavi","trim",0]],"extras":["palla","bangles"],"hat":""}}
 C["clanfolk"]={
- "tint":{"skirt":"forest|navy|crimson|heather|ochre","trim":"ink|crimson|forest|ochre","tunic":"cream|undyed|heather"},
+ "tint":{"skirt":"forest|navy|crimson|heath|ochre","trim":"ink|crimson|forest|ochre","tunic":"cream|undyed|heath"},
  "any":{"legs":"argyle"},
  "poor":{"m":{"garb":"kilt","over":"plaid","tint":{"skirt":"ash|mossy|bark","over":"=skirt"},"hat":"|bonnet"},"f":{"garb":"dress","tint":{"tunic":"ash|mossy","over":"bark|ash"},"over":"shawl","hat":"kerchief|"}},
- "common":{"m":{"garb":"kilt","over":"plaid","tint":{"over":"=skirt"},"hat":"bonnet|bonnet|","extras":["brooch"]},"f":{"garb":"dress","tint":{"tunic":"cream|heather|undyed","over":"forest|navy|crimson"},"over":"shawl","extras":["brooch"],"hat":"|kerchief"}},
+ "common":{"m":{"garb":"kilt","over":"plaid","tint":{"over":"=skirt"},"hat":"bonnet|bonnet|","extras":["brooch"]},"f":{"garb":"dress","tint":{"tunic":"cream|heath|undyed","over":"forest|navy|crimson"},"over":"shawl","extras":["brooch"],"hat":"|kerchief"}},
  "wealthy":{"m":{"garb":"kilt","over":"plaid","tint":{"tunic":"snow","over":"=skirt","trim":"ochre"},"extras":["brooch","waistcoat"],"hat":"bonnet","plume":True},"f":{"garb":"dress","tint":{"tunic":"forest|navy","over":"crimson","trim":"ochre"},"over":"shawl","extras":["brooch","fall_collar"],"hat":""}},
  "noble":{"any":{"garb":"kilt","over":"plaid","tint":{"tunic":"snow","skirt":"crimson","over":"=skirt","trim":"gold"},"extras":["brooch","fur_shoulders"],"hat":"bonnet","plume":True}},
  "ruler":{"garb":"kilt","over":"fur_cloak","tint":{"tunic":"snow","skirt":"crimson","trim":"gold","over":"forest"},"extras":["brooch","torc","chain"],"hat":"eagle_bonnet"},
@@ -125,7 +129,7 @@ C["clanfolk"]={
  "guard":{"garb":"kilt","over":"plaid","tint":{"tunic":"undyed","skirt":"navy","over":"=skirt","trim":"crimson"},"extras":["studded_vest","facepaint"],"hat":"bonnet","plume":True},
  "merchant":{"garb":"kilt","over":"coat","tint":{"tunic":"cream","over":"heather|forest","skirt":"ochre"},"extras":["brooch"],"hat":"bonnet"}}
 C["hedgefolk"]={
- "tint":{"tunic":"plum|mossy|ochre|teal|rose","trous":"bark|ink","trim":"ochre|plumgold|leaf","hat":"plum|mossy|russet|teal"},
+ "tint":{"tunic":"plum|mossy|ochre|teal|mossy|russet|ochre|teal|rose","trous":"bark|ink","trim":"ochre|plumgold|leaf","hat":"plum|mossy|russet|teal"},
  "any":{"legs":"stripes","feet":"curl"},
  "poor":{"any":{"extras":["patchwork"],"hat":"crooked_hat|pointed_hood|leaf_hat"}},
  "common":{"m":{"over":"waistcoat","tint":{"over":"russet|forest|ochre"},"extras":["patchwork","leaf_collar"],"hat":"crooked_hat|crooked_hat|pointed_hood|mushroom"},"f":{"garb":"dress","over":"waistcoat|apron","tint":{"over":"russet|forest|cream"},"extras":["patchwork","leaf_collar"],"hat":"crooked_hat|mushroom|flowers"}},
@@ -146,7 +150,7 @@ C["steppe_riders"]={
  "priest":{"tint":{"over":"cream","trim":"crimson"},"extras":["charms","facepaint","ribbons"],"hat":"fringe_crown"},
  "guard":{"tint":{"over":"crimson","trim":"ink"},"extras":["lamellar"],"hat":"plume_helm"},
  "merchant":{"tint":{"over":"ochre","trim":"crimson"},"extras":["scales","fur_edge"],"hat":"felt_cone"}}
-doc={"format":"realm-garb/1","doc":"How each people dresses the sculpted figures (game/rig/figure/figure_garb.gd): culture -> tint (colours by role), any (all of them), then by wealth (poor, common, wealthy, noble; m, f or any) and by calling (ruler, priest, guard, merchant), which lies over the wealth. Keys: garb, over, hat, hem, tint {role: palette group or ramp below}, bands [[where, role, width, pattern, size, second role]] with where = hem cuff neck yoke front clavi overhem overfront overwrap, pats {role: [pattern, size, second role]}, extras (FigureGarb's functions), legs, feet, sash, collar, wide, rolled, mail, plume. A value with | is one of these by the person's seed; an empty one leaves the thing out; =role is that role's colour. Looks only: nothing in the simulation reads this file.","ramps":R,"cultures":C}
+doc={"format":"realm-garb/1","doc":"How each people dresses the sculpted figures (game/rig/figure/figure_garb.gd): culture -> tint (colours by role), any (all of them), then by wealth (poor, common, wealthy, noble; m, f or any) and by calling (ruler, priest, guard, merchant), which lies over the wealth; trades: the tunic of a working person of common means, by trade. Keys: garb, over, hat, hem, tint {role: palette group or ramp below}, bands [[where, role, width, pattern, size, second role]] with where = hem cuff neck yoke front clavi overhem overfront overwrap, pats {role: [pattern, size, second role]}, extras (FigureGarb's functions), legs, feet, sash, collar, wide, rolled, mail, plume. A value with | is one of these by the person's seed; an empty one leaves the thing out; =role is that role's colour. Looks only: nothing in the simulation reads this file.","ramps":R,"cultures":C}
 open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','game','people','data','garb.json'),'w',encoding='utf8',newline='\n').write(json.dumps(doc,indent=1)+"\n")
 hats=set(); ex=set()
 def walk(d):

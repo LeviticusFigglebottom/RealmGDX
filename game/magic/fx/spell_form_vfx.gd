@@ -141,7 +141,7 @@ func play(school: String, form: String, origin: Vector3, point: Vector3, opts: D
 			m.set_shader_parameter(&"seen_from", off)
 			out["off"] = off
 			if k != "heat" and opts.has("seen_from"):
-				out["from"] = opts["seen_from"]
+				out["staff_head"] = opts["seen_from"]
 			m.set_shader_parameter(&"up_n", n)
 			m.set_shader_parameter(&"flight", maxf(flight, 0.01))
 			m.set_shader_parameter(&"radius", {0: 0.45, 1: 1.0, 2: 1.0, 3: 0.95}[f] * sc)
@@ -455,8 +455,8 @@ func _process(dt: float) -> void:
 		var f: Variant = e.get("follow", null)
 		if f is Node3D and is_instance_valid(f):
 			(e.node as Node3D).position = (f as Node3D).global_position
-		if e.has("from") and t < float(e.get("fly", 0.0)) + 0.5:
-			var o := ((e["from"] as Callable).call() as Vector3) - (e.node as Node3D).position
+		if e.has("staff_head") and (e["staff_head"] as Callable).is_valid() and t < float(e.get("fly", 0.0)) + 0.5:
+			var o := ((e["staff_head"] as Callable).call() as Vector3) - (e.node as Node3D).position
 			if o.is_finite() and o.length() <= SEEN_OFF_M:
 				e["off"] = o
 				for mt: ShaderMaterial in e.mats:

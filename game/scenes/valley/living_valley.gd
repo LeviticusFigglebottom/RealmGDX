@@ -2456,7 +2456,7 @@ func action_toggle_dungeon(restoring := false) -> void:
 		if hud != null:
 			hud.refresh(session, world, current_camera_label(), _in_dungeon)
 			if not restoring:
-				hud.show_toast(SettlementEntrances.enter_line(self, "You go down into the Hollowbone Barrow."))  # B1: the site gone in by
+				hud.show_toast(SettlementEntrances.enter_line(self, String(BarrowEnd.text()["going_in"])))  # B1: the site gone in by
 		_site_room = ""
 		_site_level_visited()
 		LoadTrace.add("enter.hud", lt)
@@ -2465,8 +2465,9 @@ func action_toggle_dungeon(restoring := false) -> void:
 			request_valley_autosave(AutosaveManager.TRIGGER_DUNGEON_ENTRY, "Entered %s" % dungeon_place_name(), true)
 		LoadTrace.add("enter.save", lt)
 	else:
-		var p := world.world_pos(Vector3(world.anchors.dungeon_portal))
-		world.teleport_player(player_actor, by_mouth.get("pos", p + Vector3(-1.5, 0.3, 0.0)))  # B1: out by the mouth gone in by, facing out
+		if by_mouth.is_empty():
+			by_mouth = world.barrow_way_up()
+		world.teleport_player(player_actor, by_mouth["pos"])  # B1: out by the mouth gone in by, facing out
 		if by_mouth.has("yaw"):
 			player_actor.face_yaw = float(by_mouth["yaw"])
 			player_actor.rotation.y = player_actor.face_yaw
@@ -2482,7 +2483,7 @@ func action_toggle_dungeon(restoring := false) -> void:
 		if hud != null:
 			hud.refresh(session, world, current_camera_label(), _in_dungeon)
 			if not restoring:
-				hud.show_toast(SettlementEntrances.out_line(self, "You come back up into %s." % session.settlement_name()))  # B1: the mouth come out by
+				hud.show_toast(SettlementEntrances.out_line(self, String(BarrowEnd.text()["coming_out"])))  # B1: the mouth come out by
 
 
 ## The pages' dress for where he is now, then the music's mood: some 50 and 100 ms, so in play each has a frame of its own
@@ -2517,7 +2518,7 @@ func site_dungeon_slot_here() -> int:
 func dungeon_place_name() -> String:
 	var slot := site_dungeon_slot_here()
 	var t := world.site_dungeons.title(slot) if slot >= 0 else ""
-	return t if t != "" else "Hollowbone Barrow"
+	return t if t != "" else String(BarrowEnd.text()["name"])
 
 
 ## Puts the light and air of the site level the player stands in into the atmosphere (none: the common underground).
@@ -2624,14 +2625,25 @@ func site_dungeon_trap_tick() -> String:
 	return String(t.trap)
 
 
-## The interact prompt in a site level ("" when nothing is in reach: the key is then the way out).
+const WAY_OUT_WORDS := "[E] Climb back up"
+
+
+## The interact prompt under ground ("" when nothing is in reach: the key then does nothing). The way out is where he came in.
 func site_dungeon_prompt() -> String:
 	var slot := site_dungeon_slot_here()
 	if slot < 0:
-		return ""
+		return world.barrow_end.prompt(player_actor.global_position) if _in_dungeon and world != null and world.barrow_end != null else ""
 	if world.site_dungeons.at_mouth(slot, player_actor.global_position):
-		return ""
+		return WAY_OUT_WORDS
 	return world.site_dungeons.use_prompt(slot, world.site_dungeons.nearest_use(slot, player_actor.global_position))
+
+
+## Where the key is the way up: at the foot of the way he came down, and nowhere else.
+func at_way_out(pos: Vector3) -> bool:
+	var slot := site_dungeon_slot_here()
+	if slot >= 0:
+		return world.site_dungeons.at_mouth(slot, pos)
+	return world.barrow_end == null or world.barrow_end.use_at(pos) == "way_out"
 
 
 ## Uses the key, lock, lever, secret, door, reward or stair in reach in a site level (its effect over the CommandBus).
@@ -2639,7 +2651,7 @@ func site_dungeon_prompt() -> String:
 func site_dungeon_interact() -> bool:
 	var slot := site_dungeon_slot_here()
 	if slot < 0:
-		return false
+		return world.barrow_end != null and world.barrow_end.use(self, player_actor.global_position)
 	var sd: ValleySiteDungeons = world.site_dungeons
 	var pos := player_actor.global_position
 	if sd.at_mouth(slot, pos):
@@ -2658,9 +2670,10 @@ func site_dungeon_interact() -> bool:
 				_site_level_visited())
 		return true
 	var res := sd.use_point(slot, String(u.id), local_slot, sd.room_at(slot, pos))
-	if String(u.id).begins_with("reward:") and bool(res.get("ok", false)):
-		var st: Dictionary = sd.slots[slot]
-		valley_gear.open_find("%s|%s" % [String(st.site_id), String(u.id)], int(((st.built.mission_points as Dictionary).get(String(u.id), {}) as Dictionary).get("tier", 1)))
+	var st: Dictionary = sd.slots[slot]
+	var chest := "%s|%s" % [String(st.site_id), String(u.id)]
+	if String(u.id).begins_with("reward:") and (bool(res.get("ok", false)) or valley_gear.has_found("find.%s" % chest)):
+		valley_gear.open_find(chest, int(((st.built.mission_points as Dictionary).get(String(u.id), {}) as Dictionary).get("tier", 1)))
 		return true
 	if hud != null:
 		hud.show_toast(_site_use_line(res))
@@ -2844,7 +2857,7 @@ func action_rest_tavern() -> Dictionary:
 	session.surfaces.submit(local_slot, &"rent_room", {inn_id = &"sunken_flagon", nights = 1})
 	session.surfaces.submit(local_slot, &"rest", {kind = &"sleep", hours = 8})
 	session.surfaces.flush()
-	ValleyOrientation.after_rest(self, rests_before)  # prod-quest: a night's rest runs the living clock to first light
+	ValleyOrientation.after_rest(self, rests_before, true)  # prod-quest: a night's rest runs the living clock to first light
 	if hud != null:
 		hud.refresh(session, world, current_camera_label(), _in_dungeon)
 		hud.show_toast("You take a room for the night and sleep. You wake warm, dry and rested.")
@@ -3222,8 +3235,8 @@ func action_context_interact() -> void:
 	if _in_dungeon:
 		if valley_gear != null and not valley_gear.candidate(pos).is_empty():   # what he laid down below
 			valley_gear.take_heap(String(valley_gear.candidate(pos)["ref"]))
-		elif not site_dungeon_interact():  # WIRING.md item 6: a site level's key, lock, lever, secret or stair
-			action_toggle_dungeon()        # else the key is the way out, and the HUD says so (dungeon_prompt)
+		elif not site_dungeon_interact() and at_way_out(pos):  # WIRING.md item 6: a site level's key, lock, lever, secret or stair
+			action_toggle_dungeon()        # the way out is where he came down; elsewhere no words and no act (dungeon_prompt)
 		return
 	if ValleyTalk.of(self).is_open():
 		return
@@ -3261,12 +3274,13 @@ func action_context_interact() -> void:
 const LEGACY_USES := [
 	{"act": &"rest", "anchor": "tavern_door", "words": "[E] Rest at the Tavern"},
 	{"act": &"forge", "anchor": "smithy_yard", "words": "[E] Work at the Smithy"},
-	{"act": &"barrow", "anchor": "dungeon_portal", "words": "[E] Descend into Hollowbone Barrow"},
+	{"act": &"barrow", "anchor": "barrow_mouth", "words": ""},      # its theme's words (hollowbone.json)
 ]
 
 
 ## The old use at `pos`, {act, words, distance_m}, the nearest of LEGACY_USES; {} when none is within
-## ValleyHUD.PROXIMITY_PROMPT_RADIUS_M (the smithy along its front, SMITHY_REACH_M from the forge).
+## ValleyHUD.PROXIMITY_PROMPT_RADIUS_M (the smithy along its front, SMITHY_REACH_M from the forge; the barrow all the way
+## from before its arch to the foot of its stair).
 func legacy_use(pos: Vector3) -> Dictionary:
 	var best := {}
 	if world == null or _in_dungeon:
@@ -3282,16 +3296,19 @@ func legacy_use(pos: Vector3) -> Dictionary:
 		var d := Vector2(pos.x - wp.x, pos.z - wp.z).length()
 		if k == "smithy_yard":    # the smithy is a building: its work is offered along its front, not at one point
 			d = maxf(0.0, d - (ValleyHUD.SMITHY_REACH_M - ValleyHUD.PROXIMITY_PROMPT_RADIUS_M))
+		var words := String(row["words"])
+		if k == "barrow_mouth":
+			d = world.barrow_mouth_m(pos)
+			words = "[E] " + String((BarrowEnd.text()["prompts"] as Dictionary)["mouth"])
 		if d <= best_d:
 			best_d = d
-			best = {"act": row["act"], "words": String(row["words"]), "distance_m": d}
+			best = {"act": row["act"], "words": words, "distance_m": d}
 	return best
 
 
-## The words for the key below ground: what lies or stands in reach, else the way out.
+## The words for the key below ground: what lies or stands in reach, or the way out where he came down; else none.
 func dungeon_prompt() -> String:
-	var words := interact_prompt()
-	return words if words != "" else "[E] Leave %s" % dungeon_place_name()
+	return interact_prompt()
 
 
 func quick_save_path() -> String:
