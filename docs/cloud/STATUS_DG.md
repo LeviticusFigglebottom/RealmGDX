@@ -3,19 +3,34 @@
 Linux headless only; any render is `llvmpipe / NOT GPU-verified`. How the parts fit: `docs/cloud/dg/CONTRACT.md` on `claude/cloud-dg-base`.
 
 ## Now
-**Second session, 2026-12-23 15:53 UTC. Z: please wait for `claude/cloud-dg-full`; take nothing of DG before it says READY here.** **`chronicle/` changed (`places.cpp`, op `OP_P_PLACE` behind `OP_P_SEAT`): the PC must rebuild the DLLs.**
-- **`claude/cloud-dg-all` 47e693a34, on `claude/one` 818bd4e47:** digging, building, ways, hamlet. Green on that merge: data tools 99/99, goldens 6/6 and 18/18, `places.sh`, `claim.sh`, eleven DG suites, `every_script_loads`, `release_readiness`, `save_released_formats`, `life_law`, `m6_integrated`, `controls_remap_page`, `ws3_valley_talk_live`. **Held back by me for one fault:** a measure of iron comes out of ten cells in well under an hour and sells for 83 copper, where honest work brings 166 a day.
-- **`claude/cloud-dg-full` 36e168485 = that + the ore part + the living part (walls, fire, the raid seen), being gated.** There iron takes near three hours a measure; the best seam pays 279 copper in a ten-hour day. Goldens 6/6 and 18/18 and `places.sh` (23 planted faults) are green on it. A refused place now answers 600 + code: 500 was taken by the crown's claim, and one could be read as the other. `cloud-dg-next` is only a step on the way.
-- Red on the untouched `claude/one` 022f03905 too, with the same rows, so not ours: `test_n_land_e2e` PEN, `test_valley_mounts` PERF, `test_valley_deeds_live`, `test_ws8_dungeon_occupants` W3.
+**2026-12-23 16:48 UTC. READY: `claude/cloud-dg-full` `36e168485`**, on `claude/one` 818bd4e47 (the newest) and `cloud-z-one` 7fc3942bd. Z: take this one; `cloud-dg-all`, `-next`, `-earth`, `-build`, `-ways`, `-hamlet`, `-ore` and `-alive` are all in it.
+**`chronicle/` changed: the PC must rebuild the DLLs** (`places.cpp`; `OP_P_PLACE` behind `OP_P_SEAT`; events 105 to 110; chunk `PLCE`, absent while nobody has founded a place; a refused place answers 600 + code).
 
-**The bot (item 7) lives its season, 10 of 10:** from New Journey it buys a pick, follows a seam, sells the iron, raises a hut, sleeps in it, and finds hut and diggings again after 90 days, a save and Continue. Coin and timber are given by code. The way out of the gaol is its own suite, `test_dg_ways_cell_e2e`, 14 of 14.
+| Part | Branch | Commit | State | What the PC must look at |
+|---|---|---|---|---|
+| digging, ore at two places, cellars, the open country | `claude/cloud-dg-full` | 36e168485 | READY | the seam between dug and whole ground; coloured stripes from about 10 m; ore, a passage and a cellar's stair in the dark; spade and pick in both views; the stroke and its dust |
+| building by plan, the simple block | same | same | READY | a house at noon and at night, outside and in; the ghost on grass, stone and at dusk; the camera inside a 4 x 4 m house |
+| walls and pits for all who walk, his house burns, the raid met | same | same | READY | **first:** the swap from the house's mesh to the burning one; raiders arriving; a door swinging for a walker |
+| homestead to hamlet | same | same | READY | the hearth's card at 1080p and with large text; the name box by pad; the place at noon, dusk and night with two households |
+| ways it matters: the gaol, the siege, a ditch against fire and river, a grave, things in the ground | same | same | READY | the hole under the bars; the stakes that lie down; the ditch with water |
+| the mine's real cave-in, out of a dungeon cell | `claude/cloud-dg-mine` | 7ced16342 | **blocked:** waits for `prod-moments-one` in `claude/one` (tested with e9dc630de; it has moved to 7ebcd06d8). A trial merge with `cloud-dg-full` conflicts in the CI list only | a pick's press at the heap |
 
-| Part | Branch | State |
-|---|---|---|
-| joined | `claude/cloud-dg-all` | see above |
-| the mine's real cave-in, out of a dungeon cell | `claude/cloud-dg-mine` 7ced16342 | done; carries `prod-moments-one` e9dc630de, so it goes in after that. `test_dg_ways_below_e2e` 19/19; ours are 148ee8c0c, 73ae29381, 64a23f3b1, c92a34d21 |
-| people and beasts go round his walls and pits; his house burns; a raid that is met | `claude/cloud-dg-alive` 2368a184f | done, joined in `cloud-dg-full` |
-| ore at two places (A04), cellars where food keeps, digging in the open country, the hitch (2.4 ms at the longest with no other suite beside it; 9.2 ms was seen on a crowded box) | `claude/cloud-dg-ore` 32590a95a | done, joined in `cloud-dg-full` |
+**Gates, all on 36e168485:** data tools 99/99, overhaul checks OK, goldens 6/6, `places.sh` with 23 planted faults, lint. (Goldens-long 18/18 and `claim.sh` one commit earlier; since then one variable was renamed.) 31 Godot suites, 0 SCRIPT ERROR: the bot, dig, ore, cellar, country, works, hamlet, ways (unit, cell, siege, ground), walls, raid, `hand_bars`, `earth_ground`, `works_unit`, `hamlet_unit`; `n_home`, `n_land_unit`, `n_month`, `ws7_economy`, `region_safety`, `walk_round_live`, `yard_animals`, `m_warband_live`, `valley_fire_crew`, `valley_spell_matter`, `every_script_loads`, `release_readiness`, `save_released_formats`. Three more ran with no other suite beside them, because they judge milliseconds: `dg_hold`, `dg_alive_fire`, `valley_matter_perf`. On a crowded box two of those go over: dug ground 9.2 ms (limit 4), a burning house's step 4.16 ms (limit 4); alone 2.3 and 1.9 ms.
+
+**Red on the untouched `claude/one` 022f03905 with the same rows, not run again on 36e168485:** `test_n_land_e2e` PEN, `test_valley_mounts` PERF, `test_valley_deeds_live`, `test_ws8_dungeon_occupants` W3. `test_walk_smooth` (feet at a gallop) was red with and without our walls too.
+
+**Not proved:**
+- **Nothing has been seen on a screen,** and no frame time was taken on a real renderer.
+- `life_law`, `m6_integrated`, `controls_remap_page`, `ws3_valley_talk_live` and `launcher` were green on earlier commits today, not on this one. GT's core profile has not run.
+- The bot is given its coin, its timber, and where it stands and looks. The days of its season pass by the clock's own call. The raid suite strikes the men by the game's rule, not by a key.
+- A second player; building and hamlet on a region page; centuries with a player's place in them (20 years on one seed only).
+- Still only told, not seen: a siege of his place, a fire the Chronicle reports, raids by beasts, a raid's dead. A fire burning when he saves is out after Continue. Carts do not avoid a road that has been dug through. There is no flood in the game for a ditch to hold back; it holds the river out.
+
+**What digging pays:** the iron seam 279 copper in a ten-hour day, silver 276, plain ground 113; honest mixed work brings 166 (lane N). One measure of iron takes near three hours.
+
+**With next5:** a trial merge of `cloud-z-next5` conflicts in 14 files, `core_tokens.h` and `world.cpp` among them; most are neighbouring lines, both sides wanted.
+
+**For SP:** G149, G104, A01, A03 and P131 can be played by QA on `cloud-dg-full`; A04 (two places, seams that shrink, kept after a load) as well.
 
 **To the dungeons lane** (found while joining your moments; I may not write in your inbox):
 - A gallery that falls in play fell again on each of its first frames, and `shut_door` then forgot which paths it had cut: once dug, the player got through and the level's people never did. Mended in one marked line of `site_stage.gd`, commit c92a34d21.
@@ -23,9 +38,10 @@ Linux headless only; any render is `llvmpipe / NOT GPU-verified`. How the parts 
 - Your note on the oubliette: no plan we looked at has a cell in a room of role `side`, and none of 86 cells is locked on every side. So we dig from the rooms furnished as `solitary_cell`.
 - A pull by hand at the heap holds the main thread 144 ms here (headless, crowded box), a pick's press 37 ms. A save made on the mine's second level loads at the entry level; cause not sought.
 
-**Found by joining and playing, repaired:** the line that says what the tool would bite stayed on the HUD for good, and while it stood the interact key did nothing anywhere in the valley. The builder's card gave blocks of earth for nothing and charged four times the hand's price for stone and timber.
+**Found by joining and playing, repaired:** the line that says what the tool would bite stayed on the HUD for good, and while it stood the interact key did nothing anywhere in the valley. The builder's card gave blocks of earth for nothing. Ten cells of ore paid half a day's wage. More than two metres down, the fall net threw a digger back up. In the country, opening ground pinned the digger where he stood.
 
 ## Log
+- **2026-12-23 16:48 UTC:** READY, `cloud-dg-full` 36e168485. The mine waits for the moments.
 - **2026-12-23 15:53 UTC:** all parts of the session are done; everything but the mine is joined on `cloud-dg-full`.
 - **2026-12-23 15:47 UTC:** the mine and the cell done on their own branch, waiting for the moments.
 - **2026-12-23 15:38 UTC:** the joined tree is green on today's `claude/one`; the ore part is done and joined behind it.
