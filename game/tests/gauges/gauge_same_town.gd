@@ -38,19 +38,21 @@ func _go() -> void:
 
 ## One text for one meaning: keys in order, 3 and 3.0 alike (a save read back turns some whole numbers into floats),
 ## fractions to twelve places (the save rounds the last bit: 1.9500000000000002 comes back as 1.95).
-static func canon(v: Variant) -> String:
+## Keys in `skip` are left out.
+static func canon(v: Variant, skip: Array[String] = []) -> String:
 	match typeof(v):
 		TYPE_DICTIONARY:
 			var d: Dictionary = v
 			var rows: Array[String] = []
 			for k: Variant in d.keys():
-				rows.append(str(k) + ":" + canon(d[k]))
+				if not (str(k) in skip):
+					rows.append(str(k) + ":" + canon(d[k], skip))
 			rows.sort()
 			return "{" + ",".join(rows) + "}"
 		TYPE_ARRAY, TYPE_PACKED_INT32_ARRAY, TYPE_PACKED_INT64_ARRAY, TYPE_PACKED_FLOAT32_ARRAY, TYPE_PACKED_FLOAT64_ARRAY, TYPE_PACKED_STRING_ARRAY:
 			var out: Array[String] = []
 			for x: Variant in v:
-				out.append(canon(x))
+				out.append(canon(x, skip))
 			return "[" + ",".join(out) + "]"
 		TYPE_FLOAT:
 			var f: float = v
@@ -63,11 +65,11 @@ static func canon(v: Variant) -> String:
 
 ## Every part of the save as text: "NAME=hash ..." (floats and all, as the save writes them).
 ## `dump` (a directory, "" for none) also writes the texts themselves, to look at a difference.
-static func parts(s: ValleySession, dl: ValleyDeeds, dump := "", day := 0) -> Dictionary:
+static func parts(s: ValleySession, dl: ValleyDeeds, dump := "", day := 0, skip: Array[String] = []) -> Dictionary:
 	var out := {"CHRONICLE": String(s.chronicle.call(&"state_hash")), "people_store": (dl.store.snapshot() as PackedByteArray).hex_encode().sha256_text().left(16)}
 	var snaps: Dictionary = s.game_session.snapshot_subsystems()
 	for k: Variant in snaps.keys():
-		var text := canon(snaps[k])
+		var text := canon(snaps[k], skip)
 		out[String(k).replace(" ", "_").replace("=", "_")] = text.sha256_text().left(16)
 		if dump != "":
 			var df := FileAccess.open("%s/%d_%s" % [dump, day, k], FileAccess.WRITE)
