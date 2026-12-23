@@ -82,3 +82,29 @@ header and the log), `test_fix_defeat`, GR8 in `test_w_grain_run_live`. Planted 
    right? The same with an heir at the Flagon's door.
 4. Tied to the post beside the crag's fire, by day and after 20:00: the post itself is not drawn, he stands with empty
    hands. A post and a rope on the wrists would tell it.
+
+## Handoff (2026-12-23, 19:20 UTC)
+
+Rows 1 to 4 are built. Code tip `8bf0920ab`; `f25d8c292` changes a test only. Base `8b64d269a`.
+
+| Test | Result | Code it ran on |
+| --- | --- | --- |
+| test_life_permadeath | 16/16 | `8bf0920ab` (one run before was killed for memory after PV0, all green so far) |
+| test_defeat_frame | 19/19, on a shared box, not alone | `8bf0920ab` |
+| test_life_law | 22/22 | `8bf0920ab` |
+| test_n_family_e2e | 64/64 (62/63 before its own change: the last card stood open, and it was night) | `f25d8c292` |
+| test_combat_rules | green | `8bf0920ab` |
+| test_life_captive | 21/21 | `c76380f03` |
+| test_config_live_defeat, test_defeat_order | 8/8, 3/3 | `c76380f03`, the second with the last small edit under way |
+| test_life_dungeon_defeat | 18/18 | `5834fcd87` |
+| test_w_grain_run_live, test_vault_journey, test_vault_fight, test_n_family_unit, test_ws8b_valley_barrow, test_region_defeat_wake | 10/10, 13/13, 19/19, 21/21, 9/9, 5/5 | between `5834fcd87` and `8f31ebc07` |
+| test_fix_defeat | 19/19; DB1 (by the foes' own blows) *skipped*, they did not find him in 120 s; test_life_dungeon_defeat has it | `a676b2001` |
+| data_tools_ci | 99/99 | `a676b2001`; not again since |
+
+**Red:** nothing known. **Not run to an end:** `test_delve_e2e` (a fall in a site dungeon, DB), `test_ws8_dungeon_occupants`,
+`test_n_fights_e2e`: each was stopped or cut off by the queue. The planted run `-- plant=spare` of test_life_permadeath was never
+made. No picture was taken. The heir's longest frame (59 ms) is from a probe, not a gate.
+
+**Next:** 1. those three and the plant. 2. `data_tools_ci`, `test_fix_defeat` and `test_life_dungeon_defeat` on the tip. 3. Merge:
+`cloud-x-night` and `cloud-x-stealth` also edit `valley_law.gd`, `cloud-x-stealth` also `living_valley.gd`; DB's
+`cloud-db-barrow` edits `living_valley.gd` near `_tick_foes`. 4. A post and a rope to be seen at the camp.
