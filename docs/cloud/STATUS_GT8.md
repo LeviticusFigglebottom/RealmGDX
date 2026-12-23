@@ -28,3 +28,4 @@
 - heartbeat 2026-12-23 15:18 UTC: running l6.growth_by_kind l6.growth_by_kind_plant_same sn.test_home_land sn.test_out_of_the_water; 105 parts waiting
 - heartbeat 2026-12-23 15:34 UTC: running cm.test_journey_card cm.test_region_places cm.test_ws7_economy cm.test_z_audit2; 122 parts waiting
 - heartbeat 2026-12-23 15:52 UTC: running l6.op_lint l6.test_carried_light l6.test_site_dungeon_plan l6.test_site_presets; 98 parts waiting
+- heartbeat 2026-12-23 16:10 UTC: running c6.test_site_kept e9.moments_cult_shrine e9.moments_fey_hollow e9.moments_lair; 85 parts waiting
