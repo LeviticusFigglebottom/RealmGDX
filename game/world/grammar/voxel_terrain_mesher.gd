@@ -469,13 +469,13 @@ static func _road_grade(field: F, gi0: int, gj0: int, hh: PackedInt32Array) -> A
 	# Cheap exit: no road cell within reach of this tile.
 	var any := false
 	for k in tr.size():
-		if tr[k] == 1:
+		if tr[k] == F.LIES_WAY:
 			any = true
 			break
 	if not any:
 		# The one-cell ring round the tile (its cells' flags decide which risers this tile skips).
 		for k in range(-1, T + 1):
-			if field.cell_r(gi0 + k, gj0 - 1) == 1 or field.cell_r(gi0 + k, gj0 + T) == 1 or field.cell_r(gi0 - 1, gj0 + k) == 1 or field.cell_r(gi0 + T, gj0 + k) == 1:
+			if field.cell_r(gi0 + k, gj0 - 1) == F.LIES_WAY or field.cell_r(gi0 + k, gj0 + T) == F.LIES_WAY or field.cell_r(gi0 - 1, gj0 + k) == F.LIES_WAY or field.cell_r(gi0 + T, gj0 + k) == F.LIES_WAY:
 				any = true
 				break
 		if not any:
@@ -495,10 +495,10 @@ static func _road_grade(field: F, gi0: int, gj0: int, hh: PackedInt32Array) -> A
 			var gi := o_i + i
 			var gj := o_j + j
 			if gi >= gi0 and gi < gi0 + T and gj >= gj0 and gj < gj0 + T:
-				if tr[(gj - gj0) * T + (gi - gi0)] == 1:
+				if tr[(gj - gj0) * T + (gi - gi0)] == F.LIES_WAY:
 					rs += float(field.cell_h(gi, gj))
 					rf += 1
-			elif field.cell_r(gi, gj) == 1:
+			elif field.cell_r(gi, gj) == F.LIES_WAY:
 				rs += float(field.cell_h(gi, gj))
 				rf += 1
 			sh[(j + 1) * (P + 1) + i + 1] = sh[j * (P + 1) + i + 1] + rs
@@ -519,7 +519,7 @@ static func _road_grade(field: F, gi0: int, gj0: int, hh: PackedInt32Array) -> A
 		for i in W:
 			var gi := gi0 - 1 + i
 			var gj := gj0 - 1 + j
-			if field.cell_r(gi, gj) != 1:
+			if field.cell_r(gi, gj) != F.LIES_WAY:
 				continue
 			var c := float(hh[j * W + i])
 			var ok := true
