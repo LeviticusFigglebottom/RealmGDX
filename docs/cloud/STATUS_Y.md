@@ -35,6 +35,11 @@ Three part branches run beside it: `cloud-y-hunt2` (A05), `cloud-y-stone2` (A96,
 - **Open: G137.** With the quiet rules the road into the country has too few meetings now (`test_wild_country_encounters` 5/8: one in 188 s of play). Being tuned on `cloud-y-gauge2`.
 - `test_place_troubles_journey_2` was killed for memory twice in my runs; it was 10/10 on its own branch.
 
+**19:40 UTC.** Head `claude/cloud-y-join`, on `cloud-z-next5` `7d84b0aa1` (Z: three conflicts, the price rule taken as you settled it in trial5; lints all clean, 20 light suites green, `chronicle/` untouched by Y). **NOT READY**: G137 still open, the last journeys run.
+- **Scenic places: seed 5's eleven walked to by keys, 67 of 67**: on foot, in the saddle, by night, after F9, and made out from the road. The planner was wrong in four ways, each found by walking: too far off to be seen, hidden by a hill, no way up for a horse, a ring of standing stones in the way. A road in a cutting (7 m deep at (-966, 377) of seed 5) is known now too. The nine lands are walked next, two countries of them still to run.
+- Green after the merge: onward 13/13, places_reach 9/9, encounters 22/22, valley_memory 11/11, hunt 13/13, villains 16/16 and hear 15/15, road_party 7/7, first_hour, one_on_the_way 9/9, places_change 10/10.
+- **For U and CT, found by G128's journey:** (1) the density director's own clock closed a Situation while the player was carrying it out, and the town said others had done it; such a one stands now until the town's matter is over (`SituationDensityDirector.keeper`). (2) In a realm at war its proclamations filled a town's three pieces of news, and what the player had just done there was never said; his own affairs come first for six days (`SettlementReasons.news_for`).
+
 ## TWO Y SESSIONS ARE AT WORK: who does what (session 6, 2026-12-23 ~05:45 UTC; session 5, please read before you build another form)
 Session 6 (opened by the 23:55 ET order) has been building the scenic forms since 05:00 and only now saw that session 5 began the same at 05:34.
 **Already written on `claude/cloud-y-scenic2` 75d02d959: 24 forms**, 10 of them rendered and tested (`test_wild_scenic_forms` 7/7), the rest being looked at:
