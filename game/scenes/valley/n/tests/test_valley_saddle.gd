@@ -185,6 +185,9 @@ func _run() -> void:
 		await _finish(base_orphans)
 		return
 	lv.ai_director.set_hour(10.0)
+	_film_him = lv.player_actor
+	if OS.get_environment("SADDLE_FILM") != "" and lv.atmosphere_rig != null:
+		lv.atmosphere_rig.set_hour(11.0, true)
 	await _frames(4)
 	await _saddle(lv)
 	await _finish(base_orphans)
@@ -199,7 +202,7 @@ func _saddle(lv: LivingValley) -> void:
 	_ok("GEAR", "the saddle node is built with the valley", vs != null)
 	if vs == null:
 		return
-	if OS.get_environment("SADDLE_VIEW") == "fp" and OS.get_environment("SADDLE_FILM") != "":
+	if OS.get_environment("SADDLE_ONLY") == "dagger" and OS.get_environment("SADDLE_FILM") != "":
 		await _lend(lv, "rondel_dagger")          # the short blade as he sees it himself: ready, and a cut
 		lv.player_ctrl.set_view(&"fp")
 		await _seconds(1.0)
@@ -207,7 +210,8 @@ func _saddle(lv: LivingValley) -> void:
 		await _seconds(0.5)
 		await _foot_cut(lv)
 		_film_at(lv.player_actor.global_position, "")
-		lv.player_ctrl.set_view(&"tp")
+		quit(0)
+		return
 	await _lend(lv, "arming_sword")
 	_foot0 = await _foot_cut(lv)
 	_set_purse(lv, 500)                    # setup (not a player command): enough for a horse and its gear
@@ -508,8 +512,29 @@ func _ride() -> void:
 ## SADDLE_VIEW=fp: what the rider sees instead. With a window and SADDLE_FILM=<dir>: a camera beside the straw man saves every third frame while he rides at it.
 var _film: SubViewport = null
 var _film_cam: Camera3D = null
+var _film_him: Node3D = null
 var _film_name := ""
 var _film_n := 0
+
+
+var _film_way := 0.35              # where the lens stands round him, rad
+
+
+## The lens keeps its side of him while the world leaves it free, else it takes the nearest free one.
+func _film_side(at: Vector3) -> Vector3:
+	var space := _film_him.get_world_3d().direct_space_state
+	for k in 12:
+		var way := _film_way + float((k + 1) / 2) * (0.5 if k % 2 == 0 else -0.5)
+		var off := Vector3(sin(way) * 4.8, 1.3, cos(way) * 4.8)
+		var from := at + Vector3(0.0, 1.0, 0.0)
+		var free := true
+		for beside: float in [-0.5, 0.0, 0.5]:
+			var edge := Vector3(cos(way), 0.0, -sin(way)) * beside
+			free = free and space.intersect_ray(PhysicsRayQueryParameters3D.create(from + off.normalized() * 1.2, at + off * 1.1 + edge, 1)).is_empty()
+		if free:
+			_film_way = way
+			return off
+	return Vector3(sin(_film_way) * 2.5, 3.2, cos(_film_way) * 2.5)
 
 
 func _film_at(dpos: Vector3, name: String) -> void:
@@ -527,11 +552,14 @@ func _film_at(dpos: Vector3, name: String) -> void:
 		_film.add_child(_film_cam)
 		_film_cam.current = true
 		process_frame.connect(func() -> void:
+			if _film_name != "" and is_instance_valid(_film_him):       # the lens goes with him, on the side he falls to
+				var at := _film_him.global_position
+				_film_cam.look_at_from_position(at + _film_side(at), at + Vector3(0.0, 0.6, 0.0))
 			if _film_name != "" and Engine.get_process_frames() % 3 == 0:
 				(root if OS.get_environment("SADDLE_VIEW") == "fp" else _film).get_texture().get_image().save_jpg("%s/%s_%03d.jpg" % [dir, _film_name, _film_n], 0.9)
 				_film_n += 1)
 	if name != "":
-		_film_cam.look_at_from_position(dpos + Vector3(-1.5, 2.2, 7.5), dpos + Vector3(-1.5, 1.3, 0.0))
+		_film_cam.look_at_from_position(dpos + Vector3(1.6, 2.2, 4.6), dpos + Vector3(0.3, 1.3, 0.0))
 	_film_name = name
 	_film_n = 0
 	_film.render_target_update_mode = SubViewport.UPDATE_ALWAYS if name != "" else SubViewport.UPDATE_DISABLED
