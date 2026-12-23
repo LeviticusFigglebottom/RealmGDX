@@ -77,3 +77,34 @@ preset's own rules reached the history and nothing else, and no rule was kept in
 
 **A promise no rule can keep today:** `WildMonsters`, the reader of `monsters.pressure` that sets lairs in the open country, is off while the region is off
 (`game/ai/wild_monsters.gd` `enabled()`), and New Journey builds no region by default. The valley's own dens (the wolf den, the boar wallow) stand in every world alike.
+
+# Pass 2: the repaired tree
+
+`claude/cloud-pr-differ` 4d1f3748b. It sits on `claude/one`, so not every difference from pass 1 is PR's own work. The player now follows
+a road past 85 m from the market cross for three minutes on days two and three, and stays to the third evening. He asks everyone
+he speaks to what they make of the rulers. One run a world, seed 11, 0 script errors.
+
+| World | What changed for the player | What still speaks against its words | Verdict |
+|---|---|---|---|
+| Dark Age | People name Ulf of Kelowyn and "one of four realms"; "keep your hands in your pockets" about magic; "My mother talked of warm summers"; they hope for "a house with stone walls and one good door". The sky is the taiga's. The board: wolves, the barrow-dead, a feud, a missing man. The road: toll-takers with a felled branch | "The Lord has blessed this valley"; day three's pilgrims sing | Half: kept in talk, not on the road |
+| Shattered Provinces | "No crown here. The Free City of Ulemar makes its own law and sells it dear"; outlaws in talk; toll-takers who cuff him and take 39 coin in a day; travellers fleeing | Two of six realms are at war, **not his own, and no one says so**. The Chronicle Book says "at peace" | Half |
+
+Both faults were mended afterwards (a war of his own realm on the day he arrives; the blessing is not said where it is not true) and are to be played again.
+
+**A Merchant's Life** (the same tree): he arrives as the owner of Cobb and Daughters with 1,875 coin, and the card and the journal say so. The goal line sent
+him to look for work at the notice board for three days (mended since). At his own door the prompt says "Shop at Cobb and Daughters", and
+Ser Aldric calls him "Commoner". My player did not go in, so the till is proved only by `test_merchant_shop`, not by keys.
+
+# Do the rules hold? F5, F9, Continue, and the barrow's door
+
+`game/tests/pr/pr_play_rules_hold.gd`: a look round (what two people say of the rulers, the board, the sky, who is met on the road), F5, coin spent and a walk, F9,
+the same look; down the barrow with E and up again; Esc, "Return to Title", "Continue" by their buttons; the same look. On 4d1f3748b:
+
+| World | F9: coin and place | F9: rules, sky, road | Continue: rules, sky, road | The barrow |
+|---|---|---|---|---|
+| Dark Age | held | held | held | 7 rooms; 2 skeletons, 2 spiders, 3 goblins |
+| Shattered Provinces | held | held | held | the same |
+| Free Cities | held | held | held | the same |
+
+So on that tree the barrow did not follow the world: its builder (`ValleyWorld._start_dungeon_prefetch`) read none of `dungeon.depth`, `dungeon.set_pieces` or
+`monsters.undead`. Since 0d0bb6cb2 its people follow the world, and its halls stay the same on purpose.
