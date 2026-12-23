@@ -28,3 +28,4 @@ REGION PAGES: 1 FAILED
 
 ## Notes
 - test_settlement_actors: only the planted row of seed 4, as on batch 2 and batch 4 (the game's own row holds); test_valley_ground, red on batch 4, is green here.
+- **test_region_pages: Belorgard's shipped field cache does not fit this commit: it names voxel_field_97006a3b..., the shipped folder has none by that name, so the field is made anew at a first start.** The cells are right (268bc68b7cbdfc01 both ways). Bake it: tools/ci/shipped_cache_check.sh --write. The row was green on c2b24555.
