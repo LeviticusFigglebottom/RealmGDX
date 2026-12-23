@@ -634,8 +634,13 @@ func atmosphere_at(pos: Vector3) -> Dictionary:
 		fogc.append([String(at.get("fog_color", "#c8d8e4")), wv])
 		var thick := float(at.get("fog_density", 0.0008))
 		dens += lerpf(thick, minf(thick, OPEN_FOG + maxf(thick - OPEN_FOG, 0.0) * 0.25), open) * wv
+	var fog := _mix_hex(fogc)
+	if open > 0.0 and wear.has("mist"):          # [colour, share]: the basin's own mist where the wood's would lie on its fields
+		var mist: Array = wear["mist"]
+		fog = "#" + Color(fog).lerp(Color(String(mist[0])), open).to_html(false)
+		dens *= lerpf(1.0, float(mist[1]), open)
 	return {"biome": biome_at(pos), "weights": ws, "sky_tint": _mix_hex(sky), "light_tint": _mix_hex(light),
-		"fog_color": _mix_hex(fogc), "fog_density": dens}
+		"fog_color": fog, "fog_density": dens}
 
 
 ## Weather front odds (Weather.FRONTS names) at a point: the registry's fronts blended by weight, plus specials.

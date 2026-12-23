@@ -144,7 +144,7 @@ func _climates(ow: VoxelOverworld) -> void:
 			var v := key.get_slice("|", 2)
 			kinds[v] = int(kinds.get(v, 0)) + (buckets[key] as Array).size()
 			for xf: Transform3D in buckets[key]:
-				at[xf.origin] = true
+				at[Vector2i(int(floor((xf.origin.x + 256.0) / VoxelOverworld.SCATTER_M)), int(floor((xf.origin.z + 256.0) / VoxelOverworld.SCATTER_M)))] = true
 		return [at, kinds]
 	var mild: Array = stand.call("", "")
 	var table: Dictionary = data.get("home_as", {})
@@ -152,11 +152,26 @@ func _climates(ow: VoxelOverworld) -> void:
 	for land: String in table:
 		var got: Array = stand.call(land, "")
 		var left: Array = (got[1] as Dictionary).keys().filter(func(k: String) -> bool: return (mild[1] as Dictionary).has(k) and k != "deadfall" and k != "reed_clump")
-		# An open land leaves places empty; a shrub may then stand where a tree's foot was in the way.
+		# An open land leaves places empty; a shrub may then stand where a tree's foot was in the way. An old forest (home_wear
+		# `woods`) closes in from outside, but not on the village nor on the pens it is told to leave open.
 		var gaps: bool = (table[land] as Dictionary).values().any(func(to: Array) -> bool: return to.any(func(k: String) -> bool: return k == "" or k.begins_with(".")))
-		var other := (got[0] as Dictionary).keys().filter(func(at: Vector3) -> bool: return not (mild[0] as Dictionary).has(at)).size()
-		var n := (got[0] as Dictionary).size()
-		_ok((got[0] as Dictionary) == (mild[0] as Dictionary) if not gaps else (n < (mild[0] as Dictionary).size() and other < 40), "A2 %s: every plant stands where the temperate one does (%d of %d, %d in a tree's foot)" % [land, n, (mild[0] as Dictionary).size(), other])
+		var now: Dictionary = got[0]
+		var then: Dictionary = mild[0]
+		var other: Array = now.keys().filter(func(at: Vector2i) -> bool: return not then.has(at))
+		var gone: Array = then.keys().filter(func(at: Vector2i) -> bool: return not now.has(at))
+		var wear: Dictionary = preload("res://world/region/home_land.gd").wear(land)
+		if wear.has("woods"):
+			var open: Array = [[0.0, 0.0, 50.0]] + (wear.get("woods_open", []) as Array)
+			var inside := func(at: Vector2i) -> bool:
+				var p := (Vector2(at) + Vector2(0.5, 0.5)) * VoxelOverworld.SCATTER_M - Vector2(256.0, 256.0)
+				return open.any(func(o: Array) -> bool: return p.distance_to(Vector2(float(o[0]), float(o[1]))) < float(o[2]) - VoxelOverworld.SCATTER_M)
+			var closed: Array = other.filter(inside)
+			_ok(now.size() > then.size() and closed.size() < 12, "A2 %s: the forest closes in (%d plants for %d), not on the village and the pens (%d there)" % [land, now.size(), then.size(), closed.size()])
+			_ok((other + gone).any(func(at: Vector2i) -> bool: return not inside.call(at)) and gone.size() * 5 < then.size(), "A2 %s: and most of the temperate places stay (%d gone)" % [land, gone.size()])
+		elif gaps:
+			_ok(now.size() < then.size() and other.size() < 40, "A2 %s: every plant stands where the temperate one does (%d of %d, %d in a tree's foot)" % [land, now.size(), then.size(), other.size()])
+		else:
+			_ok(now == then, "A2 %s: every plant stands where the temperate one does (%d of %d, %d elsewhere)" % [land, now.size(), then.size(), other.size()])
 		print("     %s %s; also temperate: %s" % [land, got[1], left])
 		for v3: String in got[1]:
 			_ok(data["variants"].has(v3) or v3 in ["pine_a", "pine_b", "birch_a", "oak_a", "oak_b", "rocks", "thicket", "deadfall"], "A2 %s is grown" % v3)

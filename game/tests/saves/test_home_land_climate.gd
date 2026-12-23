@@ -108,7 +108,7 @@ func _run() -> void:
 					continue
 				var q := PhysicsRayQueryParameters3D.create(Vector3(x, ow.field.water_level + 0.3, z), Vector3(x, ow.field.water_level - 0.2, z), 1)
 				var hit := winter.world.get_world_3d().direct_space_state.intersect_ray(q)
-				var on_ice := hit.get("collider") == ice
+				var on_ice: bool = hit.get("collider") == ice
 				var should := ow._ice_at(x, z) > 0.75
 				bears += 1 if on_ice else 0
 				open_water += 0 if should else 1

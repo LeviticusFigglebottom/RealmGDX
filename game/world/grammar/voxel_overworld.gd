@@ -140,6 +140,7 @@ func build(p_landscape: ValleyLandscapeBuilder, p_field: F, opts: Dictionary = {
 		bank.start()
 		_build_dressing()
 		_build_flora()
+		_build_ice()                  # one stands on it whether it is drawn or not
 		stats["dressing_ms"] = Time.get_ticks_msec() - t0
 		_finish_pf_writes()
 		return stats
@@ -2222,7 +2223,6 @@ func _build_water() -> void:
 	var tiles := F.TILES * F.TILES
 	var out: Array = []
 	out.resize(tiles)
-	_ice_rects.resize(tiles)
 	home_look()                            # made here, the workers only read it
 	var grp := WorkerThreadPool.add_group_task(_water_task.bind(out), tiles, -1, true, "voxel water")
 	LoadTrace.wait_group(grp)
@@ -2244,8 +2244,7 @@ func _build_water() -> void:
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
 	stats["water_verts"] = batch.v.size()
-	if home_look() != null and bool(home_look().wear.get("winter", false)):
-		_build_ice()
+	_build_ice()
 
 
 ## In a land of deep winter: 1 where the water is frozen hard enough to walk on, that is where no current reaches (the mill's bay, the
@@ -2267,6 +2266,12 @@ func on_ice(at: Vector3) -> bool:
 ## What one stands on out there: a slab in the surface, whole cells of half a metre laid together into long boxes.
 func _build_ice() -> void:
 	const THICK := 0.25
+	if home_look() == null or not bool(home_look().wear.get("winter", false)):
+		return
+	if not is_instance_valid(_water_flow):
+		_water_flow = WaterFlow.belorgard(landscape)
+	_ice_rects.resize(F.TILES * F.TILES)
+	LoadTrace.wait_group(WorkerThreadPool.add_group_task(_ice_task, F.TILES * F.TILES, -1, true, "ice"))
 	var body := StaticBody3D.new()
 	body.name = "Ice"
 	body.collision_layer = 1
@@ -2289,16 +2294,26 @@ func _build_ice() -> void:
 	add_child(body)
 
 
-## One tile's frozen cells as rectangles (`tops` as WaterSurface.mesh takes them, `side` cells a row, `ring` round the tile).
-func _ice_of(tops: PackedFloat32Array, side: int, ring: int, li0: int, lj0: int, l: int) -> Array:
+## One tile's frozen cells as rectangles (any thread).
+func _ice_task(t: int) -> void:
+	const L := 128
+	var li0 := posmod(t, F.TILES) * L
+	var lj0 := int(t / float(F.TILES)) * L
+	_ice_rects[t] = []
+	var th: PackedInt32Array = field.tiles_h[t]
+	var mn := 1 << 30
+	for k in range(0, th.size(), 5):
+		mn = mini(mn, th[k])
+	if float(mn) * 0.25 > field.water_level + 0.75:
+		return
 	var out: Array = []
 	var open := {}                         # Vector2i(first, last) of the row above -> the row its rectangle began in
-	for j in l + 1:
+	for j in L + 1:
 		var runs := {}
 		var i := 0
-		while i < l and j < l:
+		while i < L and j < L:
 			var a := i
-			while i < l and absf(tops[(j + ring) * side + i + ring] - field.water_level) < 0.01 and _ice_at((float(li0 + i) + 0.5) * 0.5 + field.x0, (float(lj0 + j) + 0.5) * 0.5 + field.z0) > 0.75:
+			while i < L and _ice_at((float(li0 + i) + 0.5) * 0.5 + field.x0, (float(lj0 + j) + 0.5) * 0.5 + field.z0) > 0.75 and absf(_water_top(li0 + i, lj0 + j) - field.water_level) < 0.01:
 				i += 1
 			if i > a:
 				runs[Vector2i(a, i)] = true
@@ -2312,7 +2327,7 @@ func _ice_of(tops: PackedFloat32Array, side: int, ring: int, li0: int, lj0: int,
 		for r2: Vector2i in runs:
 			if not open.has(r2):
 				open[r2] = j
-	return out
+	_ice_rects[t] = out
 
 
 ## The river's whole width at the lip (world x): the sheet pours between these, its edges inside the rock on both sides.
@@ -2816,6 +2831,4 @@ func _water_task(t: int, out: Array) -> void:
 	var skip := func(zc: float, w: float) -> bool:      # the falls' ledges: the curved sheet is drawn over them (_falls_task)
 		return (w > wl + 0.01 and w < UPPER_WATER_Y - 0.01) or (zc < FALLS_FOOT_Z and zc >= FALLS_TOP_Z and w > wl + 0.01)
 	var winter := is_instance_valid(_home_look) and bool(_home_look.wear.get("winter", false))
-	if winter:
-		_ice_rects[t] = _ice_of(tops, L + W * 2, W, ti * L, tj * L, L)
 	out[t] = WaterSurface.mesh(field, tops, ti * L, tj * L, L, L, _water_flow, churn_at, skip, _mill_channel, _mill_bank, _trodden, _ice_at if winter else Callable())

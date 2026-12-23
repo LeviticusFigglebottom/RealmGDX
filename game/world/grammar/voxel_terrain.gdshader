@@ -380,7 +380,7 @@ void fragment() {
 	}
 	if (world_nrm.y > 0.04) {
 		vec4 far_bloom = bloom_far(world_pos.xz, length(VERTEX), mat, px);     // the flowers past the reach of their plants
-		alb = mix(alb, far_bloom.rgb, far_bloom.a);
+		alb = mix(alb, far_bloom.rgb, far_bloom.a * (1.0 - white));        // none show over snow
 	}
 	if (region_look && abs(world_nrm.y) <= 0.04 && (face_kind - floor(face_kind + 0.05) > 0.1 || (face_kind > 9.5 && face_kind < 10.5))) {
 		// Turf and soil round over their steps: the face takes most of the sky and sun its top does. A small step is a fold in
