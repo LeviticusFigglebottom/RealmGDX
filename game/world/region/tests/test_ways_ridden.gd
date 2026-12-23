@@ -297,7 +297,10 @@ func _ride(set_i: int, only: String) -> void:
 				return true
 			if not live.call() or at[0].distance_to(Vector3(p.x, 5, p.y)) > 40.0:
 				at[0] = Vector3(p.x, 5, p.y)
-				await _come(rg, func() -> bool: return live.call() and rg.collision_live(p.x + (pa[1] as Vector2).x * 12.0, p.y + (pa[1] as Vector2).y * 12.0),
+				var on := p + (pa[1] as Vector2) * 12.0
+				if maxf(absf(on.x), absf(on.y)) <= RegionDesign.HALF_B or maxf(absf(on.x), absf(on.y)) >= d.half:      # Belorgard's own ground, or past the last page
+					on = p
+				await _come(rg, func() -> bool: return live.call() and rg.collision_live(on.x, on.y),
 					p, String(way[0]), 60000 if late < 4 else 500)
 				if not live.call():
 					late += 1

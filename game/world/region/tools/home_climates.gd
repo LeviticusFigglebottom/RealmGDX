@@ -1,6 +1,6 @@
 extends SceneTree
 ## Belorgard's basin in the world's climates, the same views in each (HomeLand). GPU:
-##   godot --path game --script res://world/region/tools/home_climates.gd -- out=<dir> [climates=temperate,frozen,cold,warm,hot]
+##   godot --path game --script res://world/region/tools/home_climates.gd -- out=<dir> [climates=temperate,frozen,cold,warm,hot,temperate:deepwood]
 ##       [seed=1] [views=road,fields,river] [hour=12] [quit_s=280]
 ## Writes <climate>_<land>_<view>.png at 1920 x 1080, and prints how many trees, plants and houses each world has.
 
@@ -33,9 +33,11 @@ func _run() -> void:
 		quit(3))
 	DisplayServer.window_set_size(Vector2i(1920, 1080))
 	root.size = Vector2i(1920, 1080)
-	for climate: String in String(args.get("climates", "temperate,frozen,cold,warm,hot")).split(","):
+	for word: String in String(args.get("climates", "temperate,frozen,cold,warm,hot")).split(","):
+		var climate := word.get_slice(":", 0)
 		var t0 := Time.get_ticks_msec()
-		var lv: LivingValley = await Lib.open(self, tmp, {"seed": int(args.get("seed", "1")), "overrides": {"world.climate": climate}})
+		var lv: LivingValley = await Lib.open(self, tmp, {"seed": int(args.get("seed", "1")), "overrides": {"world.climate": climate}} if not word.contains(":")
+			else {"seed": int(args.get("seed", "1")), "overrides": {"world.climate": climate}, "home_land": word.get_slice(":", 1)})
 		var w := lv.world
 		load("res://polish/graphics_quality.gd").call("apply_preset", "High", lv, root)
 		lv.call("set_live_weather", "clear")

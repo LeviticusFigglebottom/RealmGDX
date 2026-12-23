@@ -811,7 +811,7 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	# Decided once, here, and then only read: the switch may have moved when the save is opened. A journey begun with the country
 	# on stands on its own seed for now, because the country's plan meets the valley's rim by it.
 	home_land_seed = int(opts.get("home_land_seed", world_seed if _DataRoot.country_on() else HOME_LAND))
-	home_land = HomeLandT.known(String(opts.get("home_land", HomeLandT.of(overrides, world_seed))))
+	home_land = HomeLandT.known(String(opts.get("home_land", HomeLandT.begin(preset_name, own_rules, overrides, world_seed))))
 	var adopt_person := maxi(0, int(opts.get("adopt_person", 0)))
 	var bg_in: Dictionary = (opts.get("background") as Dictionary).duplicate(true) if opts.get("background") is Dictionary else {}
 

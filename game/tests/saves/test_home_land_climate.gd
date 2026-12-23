@@ -2,8 +2,9 @@ extends SceneTree
 ## What Belorgard's basin wears follows the world's climate and stays with the journey (ValleySession.home_land, HomeLand): the
 ## ground, the ways and the houses are the same in every climate, the word is saved, loaded and taken along, and a save without
 ## it keeps the meadow.
-##   godot --headless --path game --script res://tests/saves/test_home_land_climate.gd [-- plant=forget | plant=ground]
-## Plants: forget = the word is struck from the session before it saves; ground = a hot journey is begun on another ground.
+##   godot --headless --path game --script res://tests/saves/test_home_land_climate.gd [-- plant=forget | plant=ground | plant=word]
+## Plants: forget = the word is struck from the session before it saves; ground = a hot journey is begun on another ground;
+## word = a chosen world names a land nobody knows.
 
 const Lib := preload("res://tests/saves/home_land_lib.gd")
 const HomeLand := preload("res://world/region/home_land.gd")
@@ -45,6 +46,19 @@ func _run() -> void:
 			_ok(def is Dictionary and String((def as Dictionary)["placement"]["coast"]) != "required", "%s: %s is a land without a coast" % [climate, id2])
 			_ok(HomeLand.known(id2) == id2, "%s is known" % id2)
 	_ok(HomeLand.known("no_such_land") == "", "a word that is no land is the meadow")
+	# a chosen world's own land
+	var words := {}
+	for file: String in DirAccess.get_files_at(DataRoot.path("config/presets")):
+		if file.get_extension() == "json":
+			words[file.get_basename()] = HomeLand.of_preset(file.get_basename()) if plant != "word" else "no_such_land"
+	var wrong := words.keys().filter(func(k: String) -> bool: return words[k] != "" and HomeLand.known(words[k]) == "")
+	_ok(words.size() >= 6 and wrong.is_empty(), "every world's word is a land the basin can wear: %s%s" % [words, "" if wrong.is_empty() else "; NOT KNOWN in %s" % [wrong]])
+	for pre: String in words:
+		if plant == "" and words[pre] != "":
+			_ok(HomeLand.begin(pre, {}, {}, 5) == words[pre], "%s begins in %s" % [pre, words[pre]])
+			_ok(HomeLand.begin(pre, {"world.climate": "hot"}, {"world.climate": "hot"}, 5) == HomeLand.for_climate("hot", 5), "%s: a climate the player chose goes before it" % pre)
+	for id3: String in HomeLand.known_lands():
+		_ok(DataRoot.load_json("biomes/%s.json" % id3) is Dictionary and String(((DataRoot.load_json("biomes/%s.json" % id3) as Dictionary)["placement"] as Dictionary)["coast"]) != "required", "%s is a land, without a coast" % id3)
 
 	# in the game
 	var tmp := OS.get_user_data_dir().path_join("home_land_climate_test")
