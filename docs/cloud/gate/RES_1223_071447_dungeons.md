@@ -1,4 +1,4 @@
-# Result 1223_071447_dungeons (part, 3 to come, 10:43 UTC, by GT8)
+# Result 1223_071447_dungeons (part, 4 to come, 10:43 UTC, by GT8)
 - branch: claude/prod-moments-one@92923f95; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -68,6 +68,7 @@ SUMMARY: 21/21 PASS, 0 FAIL
 ```
 
 `test_site_dungeon_play` with its default of 8 seeds needs about 6 minutes a kind here, near two hours in all: cut at 1500 s, not hung and not failed; the four kinds it came to are green. The other kinds run with `--seeds 2` (play_2seeds_a, _b). It was put in by GT8 for a suite that does not exist, not asked for by name.
+`test_site_dungeon_build` was likewise cut at 1500 s, every line green up to and with lair; the kinds after it run as build_rest with the default seeds.
 
 ## Earlier session (07:35 UTC, 8 parts and the lints)
 - branch: claude/prod-moments-one @ 92923f95; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
