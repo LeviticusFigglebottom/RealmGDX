@@ -2025,6 +2025,7 @@ func _process(dt: float) -> void:
 			insulation = ValleyWeRoads.insulation_of(self, local_slot),      # cloud WE
 			near_hearth = near_h,
 			hearth_strength = 1.5 if near_h else 0.0,
+			heat_load = ValleyOpenSky.load_of(self),      # cloud WE: the open country's sun
 		})
 		# lane N needs: player.needs = full drains on the game clock in ValleyNeeds (scenes/valley/n/valley_needs.gd)
 		if near_h != _last_near_hearth:
@@ -3990,7 +3991,7 @@ func _mount_ai_stack(force_visuals: bool = false) -> void:
 		ai_director.gate.memory = LineMemory.of(session)
 		ai_director.gate.memory_slot = local_slot
 		var ss: ValleySession = session
-		ai_director.gate.weather_fn = func() -> String: return ss.weather_sim.weather_state if ss.weather_sim != null else "clear"
+		ai_director.gate.weather_fn = func() -> String: return WeatherActs.state(ss)
 
 
 ## WS5: the valley's deeds and notice board for this slot, built on first use (a child: it goes with the scene).

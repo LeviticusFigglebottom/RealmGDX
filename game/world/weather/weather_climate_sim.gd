@@ -1170,6 +1170,18 @@ func _dried(st: String) -> String:
 	return "overcast" if dry_spell and st in ["rain", "storm"] else st
 
 
+## The season on day `d` of this journey's calendar (it may have begun in any season, or keep one for good): lower case.
+## Whoever wants a season asks here, or adds season_shift_days() to the day it reckons with.
+func season_on_day(d: int) -> String:
+	@warning_ignore("integer_division")
+	return SEASONS[_season_at_block(d * 4)].to_lower()
+
+
+## The days a reckoning from the first of spring on day 0 is behind this calendar.
+func season_shift_days() -> int:
+	return posmod(_season_offset, 4) * DAYS_PER_SEASON if knob_seasons else 0
+
+
 ## The land under the open sky whose weather and ground this is (below ground: the one above).
 func surface_land() -> String:
 	return land_id if land_id != "" else biome_id
@@ -1669,7 +1681,7 @@ func is_severe_weather(st: String = "") -> bool:
 
 func get_snapshot() -> Dictionary:
 	var meta := get_biome_meta(biome_id)
-	return {
+	return WeOpenSky.with_mist(self, {
 		"world_seed": world_seed,
 		"climate_epoch_id": climate_epoch_id,
 		"tick": current_tick,
@@ -1702,7 +1714,7 @@ func get_snapshot() -> Dictionary:
 		"dune_drift_rate_bps": dune_drift_rate_bps,
 		"light_tint": String(meta["light_tint"]),
 		"sky_tint": String(meta["sky_tint"]),
-	}
+	})
 
 
 ## Formats a telemetry dictionary ready for `CalendarHud.update_from_tick(tick, place_name, extra)`.
@@ -1710,10 +1722,11 @@ func to_calendar_extra() -> Dictionary:
 	var temp_whole := ambient_temp_dc / 10
 	var temp_frac := absi(ambient_temp_dc % 10)
 	var sign_s := "-" if (ambient_temp_dc < 0 and temp_whole == 0) else ""
-	var label := "%s · %s%d.%d°C" % [String(_STATE_DISPLAY_LABELS.get(weather_state, weather_state.capitalize())), sign_s, temp_whole, temp_frac]
+	var shown := WeOpenSky.shown_state(self)
+	var label := "%s · %s%d.%d°C" % [String(_STATE_DISPLAY_LABELS.get(shown, shown.capitalize())), sign_s, temp_whole, temp_frac]
 	return {
 		"weather": label,
-		"weather_state": weather_state,
+		"weather_state": shown,
 		"season": season,
 	}
 

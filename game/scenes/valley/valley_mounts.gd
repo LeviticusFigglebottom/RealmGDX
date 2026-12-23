@@ -229,6 +229,7 @@ func _place_stable() -> void:
 		"face": String(sd.get("face", "road")), "road_min": float(sd.get("road_min", 2.0))}
 	if world.landscape.land_rev >= VoxelTerrainField.SLOPES_REV:
 		spec["road_max"] = RAIL_M        # on the slopes level ground lies in more places, some far from the road; an old journey's stays where it is
+		spec["further"] = 26.0
 	var gp := ValleyGroundedProps.of(host)
 	var rec: Dictionary = {}
 	var lt := Time.get_ticks_usec()

@@ -239,7 +239,8 @@ func _j4_talk() -> void:
 	await _frames(4)
 	var coming := WeatherActs.coming(v, 12)
 	var lines: Array = talk.last_response.get("lines", [])
-	var said := String((lines[-1] as Dictionary).get("text", "")) if not lines.is_empty() else ""
+	# All they say to it: a story may have them add a word of their own behind the answer (Marta, on the first morning).
+	var said := " ".join(lines.map(func(l: Dictionary) -> String: return String(l.get("text", ""))))
 	var d := WeWeatherLife.doc()
 	var pool: Array = (d["holds"] as Dictionary)[we.weather] if coming.is_empty() else (d["answers"] as Dictionary)[String(coming["state"])]
 	var fits := pool.any(func(l: Variant) -> bool: return said.contains(String(l).get_slice("{", 0)) and said.length() > 8)

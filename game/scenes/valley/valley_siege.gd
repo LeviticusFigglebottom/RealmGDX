@@ -559,7 +559,7 @@ func near_lines() -> bool:
 	if not is_besieged() or a == null:
 		return false
 	var d := Vector2(a.global_position.x - lines_pos().x, a.global_position.z - lines_pos().z).length()
-	return d <= float(doc().get("reach_m", 2.6)) and not ValleyKeyGate.yields(host, d)   # cloud Z: one press, one owner
+	return d <= float(doc().get("reach_m", 2.6)) and not ValleyKeyGate.yields(host, d, "", true)   # cloud Z: one press, one owner; foes stand at the lines, they ARE the fight
 
 
 func _sync_prompt() -> void:
