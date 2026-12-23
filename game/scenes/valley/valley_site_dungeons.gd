@@ -106,6 +106,8 @@ static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool,
 	# cloud DB: the journey's delve setting sizes the packs (and the party that goes down together); {} as before
 	var occ := SiteDungeonOccupants.plan(DelveNumbers.packs_for(plan, delve, int(delve.get("players", 1))) if not delve.is_empty() else plan, level, built, reach)
 	occ["occupants"] = DbBossBook.own_body(occ.get("occupants", []), plan)   # cloud DB: a boss with a figure of his own
+	var posts := SitePostsLive.lay(plan, level, built, reach, occ.get("occupants", []), delve)   # cloud DB: what this level asks him to decide (POSTS.md)
+	occ["occupants"] = posts.rows
 	var fielded := field_roster(occ.get("occupants", []), slain)
 	var best_seed := (int(plan.get("seed", 1)) * 31 + level) & 0x7fffffff
 	var best_pre := DungeonBestiary.plan_data(built, reach, best_seed, fielded.roster) if not (fielded.roster as Array).is_empty() else {}
@@ -150,7 +152,7 @@ static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool,
 		reach_n = reach.size(), occupants = occ.get("occupants", []), occupants_ok = bool(occ.get("ok", false)),
 		lights = SiteDungeonLights.plan(built), faces = faces, meshes = meshes,
 		reach = reach, roster = fielded.roster, pack_bodies = fielded.pack_bodies, best_seed = best_seed, best_pre = best_pre,
-		delve = delve,
+		delve = delve, posts = posts,
 	}
 
 
@@ -548,12 +550,17 @@ func _commit(slot: int, root: Node3D, rel: Vector3, prep: Dictionary, ctx: Dicti
 	slots[slot] = {site_id = String(site.site_id), plan = site.plan, near = site.near, level = int(prep.level), built = built,
 		reach_n = int(prep.reach_n), walk_ok = bool(prep.walk_ok), occupants = prep.occupants, lights = prep.lights,
 		local_off = off, node = n, cleared = prep.cleared, rel = rel, root = root, bestiary = ctx.bestiary, water_field = prep.get("water_field", null),
-		pack_bodies = (prep.get("pack_bodies", {}) as Dictionary).duplicate(true)}
+		pack_bodies = (prep.get("pack_bodies", {}) as Dictionary).duplicate(true),
+		posts_at = ((prep.get("posts", {}) as Dictionary).get("points", {}) as Dictionary).values().map(func(p: Dictionary) -> Vector3i: return p.cell)}
 	# cloud DB: the level's boss fight, its book, survivor, anchors and other ways out (DbBossLive; none without a boss)
 	var boss := DbBossLive.make(self, slot, prep, site, ctx.bestiary, world.get(&"session"))
 	if boss != null:
 		n.add_child(boss)
 		slots[slot]["boss"] = boss
+	var posts := SitePostsLive.make(self, slot, prep, site, ctx.bestiary)   # cloud DB: prices, posts, fires, what a den asks
+	if posts != null:
+		slots[slot]["posts"] = posts
+		n.add_child(posts)
 
 
 static func _vis_node(i: int, mesh: ArrayMesh, view: Variant) -> MeshInstance3D:
@@ -786,6 +793,17 @@ func nearest_use(slot: int, w: Vector3) -> Dictionary:
 			if d <= POINT_REACH_M and d < bd:
 				bd = d
 				best = {kind = "b", id = "b|" + String(id), pos = bps[id]}
+	# cloud DB: what the level asks him to decide (SitePostsLive.use_points), id "p|<point id>"
+	var pl := SitePostsLive.here(slots[slot])
+	if pl != null:
+		var pps := pl.use_points()
+		var pids := pps.keys()
+		pids.sort()
+		for id: Variant in pids:
+			var d := (pps[id] as Vector3).distance_to(w)
+			if d <= POINT_REACH_M and d < bd:
+				bd = d
+				best = {kind = "p", id = "p|" + String(id), pos = pps[id]}
 	var lps: Dictionary = built.get("link_points", {})
 	var lids := lps.keys()
 	lids.sort()
@@ -845,6 +863,9 @@ func use_prompt(slot: int, u: Dictionary) -> String:
 		return SiteLive.prompt(sp, solved)
 	if String(u.kind) == "b" and (slots[slot] as Dictionary).get("boss", null) is DbBossLive:
 		return (slots[slot].boss as DbBossLive).prompt(String(u.id).substr(2))   # cloud DB
+	var pl := SitePostsLive.here(slots[slot])   # cloud DB: a thing that asks says what, before it is paid
+	if pl != null and (String(u.kind) == "p" or pl.asks(String(u.id))):
+		return pl.prompt(String(u.id).trim_prefix("p|"))
 	if String(u.kind) == "link":
 		var t := link_target(slot, String(u.id))
 		if bool(t.get("way_out", false)):   # cloud DB judge: the kind's own words for its way out
@@ -921,6 +942,9 @@ func use_point(slot: int, point_id: String, player_slot: int, from_room := "") -
 		if bl is DbBossLive and is_instance_valid(bl):
 			return (bl as DbBossLive).use(point_id.substr(2), player_slot)
 		return {ok = false, why = "no_boss", opened = [], events = [], results = []}
+	var pl := SitePostsLive.here(slots[slot])     # cloud DB: a price, a crawl, a fire, what a den asks
+	if point_id.begins_with("p|") or (pl != null and pl.asks(point_id)):
+		return pl.use(point_id.trim_prefix("p|"), player_slot) if pl != null else {ok = false, why = "no_post", opened = [], events = [], results = []}
 	if point_id.begins_with("s|"):
 		# the interact key alone: the first press looks; on a puzzle with a force way, each later press is one
 		# strike at it (noise) until it gives. Its other verbs need the puzzle panel (REACH.md, for the PC UI lane).
@@ -963,6 +987,9 @@ func use_point(slot: int, point_id: String, player_slot: int, from_room := "") -
 ## Whoever opens a hoard wakes the one who keeps it (DungeonBestiary.rouse_keeper).
 func _rouse_keeper(slot: int, point: Dictionary, room: String, player_slot: int) -> void:
 	var best: Variant = (slots[slot] as Dictionary).get("bestiary", null)
+	var pl := SitePostsLive.here(slots[slot])
+	if pl != null and pl.unseen(room, player_slot):
+		return                                     # cloud DB: lifted low, behind a back that is turned
 	if best is DungeonBestiary and is_instance_valid(best) and point.get("pos", null) is Vector3i:
 		(best as DungeonBestiary).rouse_keeper(player_slot, _stand_world(slot, point["pos"] as Vector3i), room)
 

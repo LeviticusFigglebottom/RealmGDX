@@ -645,6 +645,10 @@ $godotSuites = @(
     # Cloud DB kinds live: a new-kind mouth's prompt names kind and size, the key takes the player in, the entry
     # banner names them (region on, seed 1; planted faults; ~3 min).
     @{ Name = "test_db_kinds_e2e"; Script = "res://scenes/valley/tests/test_db_kinds_e2e.gd" },
+    # Cloud DB posts: a price, a held room, a fire, what a den asks: the deal over every kind, places, save (unit, ~3 min); then in the
+    # valley with the region on, by the interact key, the hours on both clocks (planted faults; ~5 min).
+    @{ Name = "test_db_posts"; Script = "res://world/dungeons/db/tests/test_db_posts.gd" },
+    @{ Name = "test_db_posts_e2e"; Script = "res://scenes/valley/tests/test_db_posts_e2e.gd" },
     # Whoever opens a hoard wakes its keeper: sound, turn, and two seconds before it may strike (barrow and site level).
     @{ Name = "test_hoard_wakes"; Script = "res://scenes/valley/tests/test_hoard_wakes.gd" },
     # No body stands or walks with its shoulders in the rock, and none is shut in by its width: every kind, every pack room.

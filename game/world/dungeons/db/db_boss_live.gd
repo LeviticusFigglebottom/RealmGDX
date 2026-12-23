@@ -319,6 +319,8 @@ func step() -> void:
 	if not engaged:
 		if who.is_empty() or sd.room_at(slot, (who.actor as Node3D).global_position) != String(card.room):
 			return
+		if bool(rec.get("unaware", false)) and not bool(rec.awake):
+			return                                 # he came round behind him (SitePostsLive): met when he is noticed, or strikes
 		engaged = true
 		_rise(rec, (who.actor as Node3D).global_position)
 		rec.awake = true
@@ -513,7 +515,12 @@ func _abs_cell(w: Vector3) -> Vector3i:
 
 
 func _furnishing() -> Array:
-	return [] if hosted else SiteLive.points(plan, level).values()
+	if hosted:
+		return []
+	var out := SiteLive.points(plan, level).values()
+	for id: Variant in (sd.state(slot).get("posts_at", []) as Array):
+		out.append({pos = id})
+	return out
 
 
 ## Every other thing on the level that answers the interact key.

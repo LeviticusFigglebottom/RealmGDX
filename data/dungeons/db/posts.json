@@ -1,0 +1,56 @@
+{
+ "format": "realm-site-posts",
+ "schema_version": 1,
+ "doc": "Things to decide in a generated site dungeon (docs/cloud/db/POSTS.md): a side room with a price, a post that is held, a place to rest, and what each den asks before its boss. SitePosts deals them from the plan (nothing here changes a plan); game/world/dungeons/db/site_posts*.gd and post_hold.gd play them. Distances in metres, times in seconds unless named. Words: the theme's dungeons/posts_text.json.",
+ "price": {
+  "doc": "How many side rooms with a price a size has, and which: sleeper (one of the room's own pack asleep against the chest: taken low he sleeps on, taken upright he wakes), plate (the lid is held by a plate that wants a weight: a thing of the player's pack, which stays), light (a dish that wants a light: the level's fires go out for good). plate and light can be had without paying by prying: noise_calls sleepers within noise_m come. `wild` are the layout styles nobody built: only sleepers there.",
+  "count": {"hold": 1, "delve": 2, "deep_delve": 3},
+  "weights": {"sleeper": 4, "plate": 3, "light": 3},
+  "wild": ["organic", "burrow", "den"],
+  "plate_kg": 0.4,
+  "noise_m": 30.0,
+  "noise_calls": 3,
+  "dark": {"windup_k": 0.88, "wake_k": 0.75, "other_lights_k": 0.45}
+ },
+ "asleep": {
+  "doc": "How near a sleeper lets a player come, by his gait; and the share more a first blow does to a body that does not know he is there.",
+  "wake_m": {"sneak": 0.5, "walk": 2.4, "run": 4.5, "sprint": 7.0},
+  "behind_m": {"sneak": 1.2, "walk": 2.2, "run": 4.0, "sprint": 6.0},
+  "first_blow_k": 2.0
+ },
+ "held": {
+  "doc": "A room of the way whose pack keeps it and goes no step outside it. shoot: the archetypes that have hands for a bow; they loose at who stands in the open between shot_m, their wind-up shown shot_windup_s, the arrow a share of their blow, stopped by a wall, a raised guard or a roll. A holder without a bow who is shot at breaks_after times comes out after all. Only a room with another door is kept (SitePosts.way_round): where the plan has none on a level, that level has no post.",
+  "per_level": 1,
+  "sizes": ["hold", "delve", "deep_delve"],
+  "shoot": ["outlaw_band", "goblinkin", "cult", "restless_dead", "barrow_lord", "trickster_fey"],
+  "bows_max": 1,
+  "shot_m": [3.0, 13.0],
+  "shot_every_s": 3.2,
+  "shot_windup_s": 1.1,
+  "shot_k": 0.7,
+  "leash_m": 17.0,
+  "edge_m": 0.4,
+  "breaks_after": 2
+ },
+ "rest": {
+  "doc": "A fire in a delve: hours pass (the sky and the Chronicle both), wounds mend by heal of full health, and the next watch comes to the light: watch bodies by tier, scaled by the delve setting. times: how often one fire burns. first_level / every: on which levels one lies.",
+  "sizes": ["delve", "deep_delve"],
+  "first_level": 1,
+  "every": 2,
+  "hours": 3,
+  "heal": 0.7,
+  "times": 2,
+  "watch": [1, 1, 2, 2, 3, 3],
+  "clear_m": 14.0,
+  "card_s": 8.0
+ },
+ "den": {
+  "doc": "What every den asks before its boss. round: a crawl that comes out behind him, who does not know it (the first blow counts double; his hoard can be lifted low while he does not look). trap: a thing hung over the middle of his hall, let go from the door: hurt of his full health and reel_s on his knees when he stands under it (within under_m), nothing when he does not. riddle: a question cut by the way in, three answers, one try: right, and he goes; wrong, and he comes. minds: the archetypes that would keep their word to a riddle.",
+  "weights": {"round": 3, "trap": 4, "riddle": 4},
+  "minds": ["barrow_lord", "arch_undead", "hag", "outlaw_band", "goblinkin", "trickster_fey", "wild_guardian", "haunting", "cult", "water_fey", "restless_dead", "construct"],
+  "crawl_s": 6.0,
+  "hurt": 0.35,
+  "reel_s": 3.0,
+  "under_m": 1.8
+ }
+}
