@@ -247,3 +247,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-23 12:08 UTC: heartbeat (running: 1223_111111_worldgen test_region_sites, 1223_110312_worldgen test_settlement_tiers, 1223_115723_worldgen test_home_land_climate; 78 waiting)
 - 2026-12-23 12:12 UTC: INBOX 07:11 ET read: 111843_creatures, 115642_creatures, 113531_motion and 114855_motionbase are GT5's (nothing of them was begun here). GT3 does the worldgen requests, newest first: 115723, 113753, 113049, 111111, 110312, then what is left of 105442 and 100944 (on 58325f1f, the forms branch's newest commit), then the memory rounds.
 - 2026-12-23 12:26 UTC: heartbeat (running: 1223_113753_worldgen test_home_land, 1223_115723_worldgen test_ways_ridden_set_0; 28 waiting)
+- 2026-12-23 12:33 UTC: GT3 takes 1223_123238_worldgen (83245ec2).
