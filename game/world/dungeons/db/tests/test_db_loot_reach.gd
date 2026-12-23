@@ -85,6 +85,8 @@ func _use(lv: LivingValley, vw: ValleyWorld, slot: int, pid: String) -> Dictiona
 		lv.remove_meta(&"db_loot_last")
 	var near := sd.nearest_use(slot, lv.player_actor.global_position)
 	var used := lv.site_dungeon_interact()
+	if not used:
+		print("     the key does nothing: slot here %d, at the mouth %s, prompt '%s', held %s, in the dungeon %s, he at %s" % [lv.site_dungeon_slot_here(), sd.at_mouth(slot, lv.player_actor.global_position), sd.use_prompt(slot, near), vw.is_held(lv.player_actor), lv._in_dungeon, str(lv.player_actor.global_position)])
 	await _frames(2)
 	return {used = used, nearest = String(near.get("id", "")), loot = lv.get_meta(&"db_loot_last", {})}
 
