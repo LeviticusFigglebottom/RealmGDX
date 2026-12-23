@@ -60,6 +60,9 @@ const DEV_SHORTCUT_ARG := "--dev-shortcuts"
 ## P1 perf: an autosave is read off the session at once and written on a worker, so play does not stop for it. Off in
 ## headless runs: their checks read the file the moment the call returns (test_autosave_background covers the worker).
 var autosave_behind_play := DisplayServer.get_name() != "headless"
+## Cloud X: the hours of a sleep or a long wait pass a little a frame behind the loading card (ValleyOrientation.pass_then).
+## Off headless for the same reason; test_sleep_frame turns it on and holds both ways to the same world.
+var hours_behind_card := DisplayServer.get_name() != "headless"
 ## Opt-in toggle for legacy village-square booth props (false by default for a clean Belorgard Village Green).
 @export var show_legacy_kiosk_props := false
 
@@ -2396,6 +2399,10 @@ func flush_valley_autosave(label: String = "", opts: Dictionary = {}) -> Diction
 	fl_opts["background"] = bool(opts.get("background", autosave_behind_play))
 	if label != "":
 		fl_opts["label"] = label
+	if bool(fl_opts["background"]) and autosave_manager.can_trigger_now():   # a sleep's save is read behind its card
+		var gs := session.game_session
+		if ValleyPassage.hold_save(self, func() -> void: autosave_manager.flush_pending(gs, fl_opts)):
+			return {"ok": true, "code": "", "saved": false, "deferred": false, "started": true, "error": ""}
 	return autosave_manager.flush_pending(session.game_session, fl_opts)
 
 
@@ -2853,17 +2860,22 @@ func action_rest_tavern() -> Dictionary:
 	session.surfaces.submit(local_slot, &"rent_room", {inn_id = &"sunken_flagon", nights = 1})
 	session.surfaces.submit(local_slot, &"rest", {kind = &"sleep", hours = 8})
 	session.surfaces.flush()
-	ValleyOrientation.after_rest(self, rests_before)  # prod-quest: a night's rest runs the living clock to first light
 	var rests_after := int(session.surfaces.player_state(local_slot).get("rest_count", 0)) if session.surfaces.has_player(local_slot) else 0
 	if rests_after <= rests_before:  # cloud X: no room was paid for, so no night passed; say so instead of a sleep
 		if hud != null:
 			hud.show_toast("The innkeeper shakes their head: a room is %s and your purse cannot pay it." % VoiceWords.money(session.surfaces.room_rate(&"sunken_flagon")))
 		return {"ok": false, "error": "no_room"}
+	var out := {}
+	var moved := ValleyOrientation.after_rest(self, rests_before, _wake_at_tavern.bind(rests_before, out))  # prod-quest: a night's rest runs the living clock to first light
+	return out if not out.is_empty() else moved
+
+
+func _wake_at_tavern(rests_before: int, out: Dictionary) -> void:
 	ValleyNeeds.of(self).after_sleep(local_slot, rests_before)  # lane N needs: the night drained as sleep, then rested
 	if hud != null:
 		hud.refresh(session, world, current_camera_label(), _in_dungeon)
 		hud.show_toast("You take a room for the night and sleep. You wake warm, dry and rested.")
-	return request_valley_autosave(AutosaveManager.TRIGGER_SLEEP, "%s — Tavern Rest" % session.settlement_name(), true)
+	out.merge(request_valley_autosave(AutosaveManager.TRIGGER_SLEEP, "%s — Tavern Rest" % session.settlement_name(), true))
 
 
 ## The waystone speaks on the interaction card. `open_codex_overlay` true opens the codex at its chapter instead

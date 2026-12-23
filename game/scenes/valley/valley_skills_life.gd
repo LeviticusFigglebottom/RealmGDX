@@ -166,7 +166,11 @@ func _pay_owed_time(lv: Node) -> void:
 	var owed := bl.take_owed_minutes(_slot(lv))
 	if owed <= 0 or s.surfaces == null or s.surfaces.slots.count() > 1:
 		return
-	last_paid_min = ValleyLawLife.pass_minutes(lv, owed)
+	last_paid_min = owed
+	if ValleyOrientation.behind_card(lv):
+		ValleyLawLife.pass_hours(lv, owed, func() -> void: pass, ValleyOrientation.WORK_TITLE, ValleyOrientation.WAIT_LINE)
+	else:
+		last_paid_min = ValleyLawLife.pass_minutes(lv, owed)
 
 
 var _trainer_body: StandIns = null

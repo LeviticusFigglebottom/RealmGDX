@@ -1,0 +1,325 @@
+extends SceneTree
+## Cloud X (lead 19:10 ET item 1, QA AUDIT_2 "waking from a sleep 2-9 s"): the hours of a sleep, and of a long wait, pass
+## behind the loading card a little a frame (ValleyOrientation.pass_then, ValleyPassage), and the world is the one the
+## single call makes. Two New Journeys of one seed, needs on:
+##   B  hours_behind_card off (as every headless suite runs).   A  hours_behind_card and autosave_behind_play on, as in a window.
+##   SF0  both boot
+##   SF1  the Flagon's room by walk, E and the card's button; two more nights; a wait to dusk:
+##        the same Chronicle hash, tick, sky, purse, people, needs and body after
+##        each, and (SF1b) the same save, section by section, but for what counts real seconds
+##   SF2  PLANTED FAULT: an hour fewer is another hash
+##   SF3  no frame from the button to 60 frames after the wake is over 0.1 s, the sleep's own save with it
+##   SF4  PLANTED FAULT: the single call with the save written in it is over the limit
+##   SF5  the words and the save come on the wake, not before it: while the hours pass neither has come
+##   SF6  the save made by the wake holds the morning
+##   SF6b the session read a part a frame (GameSession.read_ahead) is the session read at once
+##   SF7  a quick save in the middle holds the whole night, once; SF8 a load in the middle drops the night
+##   SF9  leaving to the title in the middle: no card, no paused tree; SF10 zero errors and orphans
+## Frame time is this thread's CPU time, best of up to three nights (see test_defeat_frame).
+##   godot --headless --path game --script res://tests/life/test_sleep_frame.gd
+
+const LJ := preload("res://tests/life/life_journey.gd")
+const ZJ := preload("res://tests/z/z_journey.gd")
+const DF := preload("res://tests/life/test_defeat_frame.gd")
+const _Log := preload("res://ai/tests/ai_test_log.gd")
+const _PropMats := preload("res://world/foliage/organic_prop_materials.gd")
+const LIMIT_MS := 100.0
+const REPEATS := 3
+const WOKE := "You take a room for the night"
+
+var checks := 0
+var fails := 0
+var _log: Logger = null
+var v: LivingValley = null
+
+
+func _initialize() -> void:
+	AudioServer.set_bus_mute(0, true)
+	_run.call_deferred()
+
+
+func _gate(id: String, ok: bool, what: String, detail := "") -> bool:
+	checks += 1
+	fails += int(not ok)
+	print("%s %s %s%s" % ["PASS" if ok else "FAIL", id, what, ("  [" + detail + "]") if detail != "" else ""])
+	return ok
+
+
+func _frames(n: int) -> void:
+	for _i in n:
+		await process_frame
+
+
+func tick() -> int:
+	return int(v.session.chronicle.call(&"get_tick"))
+
+
+func rests() -> int:
+	return int(v.session.surfaces.player_state(v.local_slot).get("rest_count", 0))
+
+
+func world_state() -> Dictionary:
+	v.session.flush_p5_day()
+	return {"hash": String(v.session.chronicle.call(&"state_hash")), "tick": tick(), "visible": ValleyOrientation.visible_minute(v),
+		"purse": int(v.session.surfaces.coin_of(v.local_slot)), "people": hash(v.session.deeds.store.snapshot()), "rests": rests(),
+		"hp": v.player_actor.vitals.hp}
+
+
+func save_sections() -> Dictionary:
+	var left := DF.LOOK_S
+	while left > 0.0:
+		await process_frame
+		left -= v.get_process_delta_time()
+	v.session.flush_p5_day()
+	var out := {}
+	for c: Dictionary in v.session.game_session._collect_game_plan():
+		if c.has("json"):
+			out[String(c["tag"])] = JSON.stringify(c["json"], "", true).hash()
+		for s: Array in (c.get("slots", []) as Array) + (c.get("tags", []) as Array):
+			if s[1] is Dictionary:
+				for k: Variant in s[1]:
+					out["%s/%s/%s" % [c["tag"], s[0], k]] = JSON.stringify(s[1][k], "", true).hash()
+	return out
+
+
+## Lets the passage and its card go.
+func _settle() -> void:
+	for _i in 900:
+		var l := FlagonDoor.launcher_of(v)
+		var card: CanvasLayer = l.call(&"loading_veil") if l != null else null
+		if not ValleyPassage.is_running(v) and not paused and (card == null or not card.visible):
+			break
+		await process_frame
+	await _frames(3)
+
+
+func _to_hour(h: int) -> void:
+	ValleyOrientation.pass_minutes(v, posmod(h * 60 - ValleyOrientation.visible_minute(v), 1440))
+	v.session.flush_p5_day()
+
+
+## The rest card, opened as the interact key opens it.
+func _rest_card() -> ValleyRest:
+	var rq := ValleyRest.of(v)
+	for _t in 4:
+		if rq.card_open():
+			return rq
+		await LJ.stand_for_rest(self, v)
+		await LJ.press(self, v, &"interact")
+		await _frames(3)
+	return rq
+
+
+## Presses `id` on the open card and runs to `after` frames past the end: the longest frame {cpu, wall, frames}.
+func _press(rq: ValleyRest, id: String, after := 60) -> Dictionary:
+	var out := {"cpu": 0.0, "wall": 0.0, "frames": 0, "at": -1, "early": false, "ran": false}
+	var saves0 := v.autosave_manager.get_history().size()
+	v.hud._status_toast_lbl.text = ""
+	var c0 := DF.cpu_usec()
+	var w0 := Time.get_ticks_usec()
+	rq._card.choice_selected.emit(id)
+	var left := after
+	while left > 0 and int(out["frames"]) < 2000:
+		await process_frame
+		out["frames"] += 1
+		var wall := (Time.get_ticks_usec() - w0) / 1000.0
+		var cpu := (DF.cpu_usec() - c0) / 1000.0 if c0 >= 0 else wall
+		c0 = DF.cpu_usec()
+		w0 = Time.get_ticks_usec()
+		if cpu > float(out["cpu"]):
+			out["cpu"] = cpu
+			out["at"] = out["frames"]
+		out["wall"] = maxf(out["wall"], wall)
+		if ValleyPassage.is_running(v):
+			out["ran"] = true
+			out["early"] = bool(out["early"]) or v.hud._status_toast_lbl.text.contains(WOKE) or v.autosave_manager.get_history().size() > saves0 or v.autosave_manager.is_in_flight()
+		else:
+			left -= 1
+	await _settle()
+	return out
+
+
+func _begin(tag: String, behind: bool) -> Dictionary:
+	var j: Dictionary = await ZJ.begin(self, tag)
+	v = j.get("v")
+	if v != null and v.hud_orchestrator != null and v.hud_orchestrator.music_director != null:
+		v.hud_orchestrator.music_director.prewarm_stems()
+	if bool(j.get("ok", false)):
+		v.hours_behind_card = behind
+		v.autosave_behind_play = behind
+		v.session.surfaces.credit_coin(v.local_slot, 500)
+		await _frames(60)
+	return j
+
+
+## The nights both runs live: what the world holds after each, and its save.
+func _live(states: Array, sections: Array) -> Dictionary:
+	var best := {"cpu": INF}
+	var early := false
+	var ran := true
+	for i in REPEATS:
+		_to_hour(21)
+		v.autosave_manager.advance_clock(3600.0)
+		var d := await _press(await _rest_card(), "sleep")
+		early = early or bool(d["early"])
+		ran = ran and bool(d["ran"])
+		states.append(world_state())
+		sections.append(await save_sections())
+		print("    night %d: %d frames, longest cpu %.0f ms (frame %d), clock %.0f" % [i, d["frames"], d["cpu"], d["at"], d["wall"]])
+		if float(d["cpu"]) < float(best["cpu"]):
+			best = d
+	_to_hour(10)
+	var rq := await _rest_card()
+	var w := await _press(rq, "wait_dusk")
+	states.append(world_state())
+	sections.append(await save_sections())
+	print("    wait to dusk: %d frames, longest cpu %.0f ms (frame %d)" % [w["frames"], w["cpu"], w["at"]])
+	best["early"] = early
+	best["ran"] = ran and bool(w["ran"])
+	best["wait_cpu"] = w["cpu"]
+	return best
+
+
+func _run() -> void:
+	_log = _Log.new()
+	OS.add_logger(_log)
+	await _frames(2)
+	var base_orphans := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
+	var j: Dictionary = await _begin("sleep_frame_b", false)
+	if not _gate("SF0", bool(j.get("ok", false)), "New Journey boots the valley (one-call run)", String(j.get("error", ""))):
+		await _end(j, base_orphans)
+		return
+	var bs: Array = []
+	var bsec: Array = []
+	var b := await _live(bs, bsec)
+	await LJ.finish(self, j)
+	await _frames(10)
+
+	j = await _begin("sleep_frame_a", true)
+	if not _gate("SF0a", bool(j.get("ok", false)), "New Journey boots the valley (the card's run)", String(j.get("error", ""))):
+		await _end(j, base_orphans)
+		return
+	var as_: Array = []
+	var asec: Array = []
+	var a := await _live(as_, asec)
+	var bad := PackedStringArray()
+	var diff := PackedStringArray()
+	for i in bs.size():
+		if as_[i] != bs[i]:
+			bad.append("%d: %s WANT %s" % [i, str(as_[i]), str(bs[i])])
+		for k: String in DF.differing(asec[i], bsec[i]):
+			diff.append("%d:%s" % [i, k])
+	_gate("SF1", bad.is_empty() and bool(a["ran"]) and not bool(b["ran"]), "sleeps and a wait behind the card leave the world the single call leaves",
+		"; ".join(bad) if not bad.is_empty() else "%d moves, last %s" % [bs.size(), bs.back()["hash"]])
+	_gate("SF1b", diff.is_empty(), "and the same save, section by section", ", ".join(diff))
+	_gate("SF3", float(a["cpu"]) < LIMIT_MS and float(a["wait_cpu"]) < LIMIT_MS, "no frame of the sleep, the wake, its save or the wait over %.0f ms" % LIMIT_MS,
+		"sleep %.0f ms, wait %.0f ms" % [a["cpu"], a["wait_cpu"]])
+	_gate("SF4", float(b["cpu"]) >= LIMIT_MS, "PLANTED FAULT: the single call with its save is over the limit", "%.0f ms" % b["cpu"])
+	_gate("SF5", not bool(a["early"]), "neither the words nor the save come before the wake")
+
+	# ---- the file the wake writes ----
+	for _i in 600:
+		if not v.autosave_manager.is_in_flight() and not v.autosave_manager.has_pending():
+			break
+		await process_frame
+	_to_hour(21)
+	v.autosave_manager.advance_clock(3600.0)
+	var n0 := v.autosave_manager.get_history().size()
+	await _press(await _rest_card(), "sleep", 1)
+	var morning := tick()
+	for _i in 3000:
+		if v.autosave_manager.get_history().size() > n0:
+			break
+		await process_frame
+	var hist := v.autosave_manager.get_history()
+	var f := _in_file(String((hist.back() as Dictionary).get("path", ""))) if hist.size() > n0 else {"ok": false}
+	_gate("SF6", bool(f["ok"]) and int(f.get("tick", -1)) == morning and int(f.get("rests", -1)) == rests(), "the sleep's save holds the morning",
+		"%s, want tick %d rests %d" % [str(f), morning, rests()])
+
+	# ---- the reading in parts ----
+	var gs := v.session.game_session
+	paused = true
+	var turns := 1
+	while not gs.read_ahead(500):
+		turns += 1
+	var parts := JSON.stringify(gs._collect_game_plan(), "", true).hash()
+	v.session.surfaces.credit_coin(v.local_slot, 1)
+	var stale := JSON.stringify(gs._collect_game_plan(), "", true).hash()
+	v.session.surfaces.credit_coin(v.local_slot, -1)
+	gs.drop_read_ahead()
+	RealmRng.hold_encoding = true
+	var whole := JSON.stringify(gs._collect_game_plan(), "", true).hash()
+	RealmRng.hold_encoding = false
+	paused = false
+	_gate("SF6b", turns > 3 and parts == whole, "read a part a frame, the save is the one read at once", "%d turns" % turns)
+	_gate("SF6p", stale == parts, "and nothing is read twice (PLANTED: a purse changed in between is not in it, so nothing may move)")
+
+	# ---- interruptions ----
+	var qs := v.quick_save_path()
+	var r0 := rests()
+	var m := await _to_the_middle()
+	var sr: Dictionary = v.action_quick_save(true)
+	f = _in_file(qs)
+	await _settle()
+	_gate("SF7", bool(m["ok"]) and bool(sr.get("ok", false)) and int(f.get("tick", -1)) == tick() and int(f.get("rests", -1)) == r0 + 1
+		and ValleyOrientation.visible_minute(v) == int(m["wake"]), "a save in the middle holds the whole night, once", "%s, %s, now %d" % [str(m), str(f), ValleyOrientation.visible_minute(v)])
+	var saved := tick()
+	m = await _to_the_middle()
+	var lr: Dictionary = v.action_quick_load(true)
+	await _settle()
+	await _frames(30)
+	_gate("SF8", bool(m["ok"]) and bool(lr.get("ok", false)) and tick() == saved and rests() == r0 + 1 and not v.living_clock.passing(),
+		"a load in the middle leaves the night behind", "%s tick %d, saved %d, rests %d" % [str(lr.get("error", "")), tick(), saved, rests()])
+	var h0 := String(v.session.chronicle.call(&"state_hash"))
+	ValleyOrientation.pass_minutes(v, 8 * 60)
+	var short := String(v.session.chronicle.call(&"state_hash"))
+	ValleyOrientation.pass_minutes(v, 60)
+	_gate("SF2", short != String(v.session.chronicle.call(&"state_hash")) and short != h0, "PLANTED FAULT: an hour fewer is another hash", short)
+	m = await _to_the_middle()
+	var launcher: RealmLauncher = j["launcher"]
+	var card: CanvasLayer = launcher.call(&"loading_veil")
+	launcher.return_to_menu()
+	await _frames(10)
+	_gate("SF9", bool(m["ok"]) and not paused and not card.visible and launcher.menu_node.visible, "leaving in the middle: no card, no paused tree", str(m))
+	await _end(j, base_orphans)
+
+
+## Into a night at the Flagon with two of its hours gone: {ok, wake: the minute it should end at}.
+func _to_the_middle() -> Dictionary:
+	_to_hour(21)
+	v.autosave_manager.advance_clock(3600.0)
+	var wake := ValleyOrientation.visible_minute(v) + 9 * 60
+	var t0 := tick()
+	v.action_rest_tavern()
+	var on := ValleyPassage.is_running(v)
+	if on:
+		v.living_clock.step_passage()
+		v.living_clock.step_passage()
+	return {"ok": on and tick() - t0 == 120 and paused, "wake": wake}
+
+
+func _in_file(path: String) -> Dictionary:
+	var s := ValleySession.new()
+	var r: Dictionary = s.load_valley(path)
+	var out := {"ok": bool(r.get("ok", false)), "error": String(r.get("error", ""))}
+	if bool(out["ok"]):
+		out["tick"] = int(s.chronicle.call(&"get_tick"))
+		out["rests"] = int(s.surfaces.player_state(0).get("rest_count", 0))
+	s.release()
+	return out
+
+
+func _end(j: Dictionary, base_orphans: int) -> void:
+	await LJ.finish(self, j)
+	v = null
+	await _frames(3)
+	_PropMats.clear_cache()
+	WeaponMeshFactory.clear_cache()
+	AiData.clear_cache()
+	await _frames(3)
+	var errs := int(_log.call(&"error_count"))
+	var orphans := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)) - base_orphans
+	_gate("SF10", errs == 0 and orphans <= 0, "zero script errors and zero orphan nodes", "errors=%d orphans=%d %s" % [errs, orphans, String(_log.call(&"first_errors", 4))])
+	OS.remove_logger(_log)
+	print("SLEEP FRAME: %d/%d passed" % [checks - fails, checks])
+	quit(1 if fails > 0 else 0)

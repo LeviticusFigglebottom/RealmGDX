@@ -337,10 +337,10 @@ func _on_choice(id: String, lv_ref: WeakRef) -> void:
 	match kind:
 		"cell":
 			var lm := lw.minutes_left(slot)
-			pass_minutes(lv, 60 if id == "wait_hour" else int(ceil(float(lm) / 60.0)) * 60)
-			if id == "wait_hour" and lw.serving(slot) and lw.minutes_left(slot) > 0:
-				_say(lv, "An hour passes. %s left." % _hours(lw.minutes_left(slot)))
-			_check_release(lv, id == "wait_out")      # sat out: the sentence is over (no stale "hours left")
+			pass_hours(lv, 60 if id == "wait_hour" else int(ceil(float(lm) / 60.0)) * 60, func() -> void:
+				if id == "wait_hour" and lw.serving(slot) and lw.minutes_left(slot) > 0:
+					_say(lv, "An hour passes. %s left." % _hours(lw.minutes_left(slot)))
+				_check_release(lv, id == "wait_out"))      # sat out: the sentence is over (no stale "hours left")
 		"court":
 			if id == "pay_posted":
 				var pl := String(lw.pay_posted(slot).get("line", ""))
@@ -355,17 +355,20 @@ func _on_choice(id: String, lv_ref: WeakRef) -> void:
 				_place_in_cell(lv)
 			elif held:
 				# The stocks stand by the court: the hours pass here and now, and you walk away from them.
-				pass_minutes(lv, lw.minutes_left(slot))
-				lw.release(slot, true)
+				pass_hours(lv, lw.minutes_left(slot), func() -> void:
+					lw.release(slot, true)
+					open_verdict(lv, "The verdict", String(r.get("line", "")), false))
+				return
 			open_verdict(lv, "The verdict", String(r.get("line", "")), jailed)
 		"verdict":
 			pass                                        # read: the card is put away
 		"alley", "fence":
 			if id == "wait_dark":
 				var m := minute_of_day(lv)
-				var adv := pass_minutes(lv, posmod(FENCE_FROM_MIN + 15 - m, 1440))
-				last_wait = {"from_min": m, "advanced": adv, "chronicle_min": posmod(law(lv).now_tick(), 1440)}
-				_say(lv, "Dusk settles over the alley. A hooded man steps out of a doorway.")
+				var t0 := lw.now_tick()
+				pass_hours(lv, posmod(FENCE_FROM_MIN + 15 - m, 1440), func() -> void:
+					last_wait = {"from_min": m, "advanced": lw.now_tick() - t0, "chronicle_min": posmod(lw.now_tick(), 1440)}
+					_say(lv, "Dusk settles over the alley. A hooded man steps out of a doorway."))
 				return
 			var r2: Dictionary = {}
 			match id:
@@ -382,6 +385,20 @@ func _on_choice(id: String, lv_ref: WeakRef) -> void:
 				"collect_job":
 					r2 = lw.collect_job(slot)
 			_say(lv, String(r2.get("line", "")))
+
+
+## `pass_minutes`, then `then`: at once, or, where long hours pass behind the loading card (ValleyOrientation.pass_then),
+## when they have passed.
+static func pass_hours(lv: Node, minutes: int, then: Callable, title := ValleyOrientation.WAIT_TITLE, line := ValleyOrientation.WAIT_LINE) -> void:
+	if not ValleyOrientation.behind_card(lv):
+		pass_minutes(lv, minutes)
+		then.call()
+		return
+	ValleyOrientation.pass_then(lv, minutes, title, line, func() -> void:
+		var d: Variant = (lv.get(&"session") as Object).get(&"deeds")
+		if d != null:
+			(d as Object).call(&"sync")
+		then.call())
 
 
 ## Lets the game clock run `minutes` on, as a night's rest does (ValleyOrientation.sleep_until_morning): the living

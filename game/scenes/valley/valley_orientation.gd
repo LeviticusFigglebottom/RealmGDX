@@ -90,8 +90,9 @@ static func on_flagon_return(valley: Node, elapsed_min: int) -> void:
 
 ## The rest hook (LivingValley.action_rest_tavern): when the rest went through (the surfaces' rest count grew), the
 ## living clock runs on to first light (WAKE_HOUR) through LivingClock.advance_minutes, the sky follows, and the
-## orientation counts the night. Returns the clock move.
-static func after_rest(valley: Node, rest_count_before: int) -> Dictionary:
+## orientation counts the night. `then` is called on the wake (needs, words, the save): at once, or when the hours have
+## passed behind the card (`pass_then`). Returns the clock move.
+static func after_rest(valley: Node, rest_count_before: int, then := Callable()) -> Dictionary:
 	var s: Object = valley.get(&"session") as Object
 	if s == null or s.get(&"chronicle") == null:
 		return {}
@@ -99,7 +100,10 @@ static func after_rest(valley: Node, rest_count_before: int) -> Dictionary:
 	var ps: Dictionary = (s.get(&"surfaces") as Object).call(&"player_state", sl)
 	if int(ps.get("rest_count", 0)) <= rest_count_before:
 		return {"ok": false, "reason": "no rest"}
-	var res := sleep_until_morning(valley)
+	return sleep_until_morning(valley, _woken.bind(valley, then))
+
+
+static func _woken(valley: Node, then: Callable) -> void:
 	# Lane N (QA audit 1 round 2): a night in a bed mends the body, not only the purse's record of it (ValleySurfaces
 	# set its hp to the maximum; the fighter woke at hp 31 of 100 after three paid nights).
 	var pa: Variant = valley.get(&"player_actor")
@@ -110,19 +114,51 @@ static func after_rest(valley: Node, rest_count_before: int) -> Dictionary:
 	var o := of(valley)
 	o._event("rested")
 	o._poll_facts()
-	return res
+	if then.is_valid():
+		then.call()
 
 
 ## Moves the valley's clock to the next WAKE_HOUR (at most 14 hours; else 8 hours of sleep), counted from the minute
 ## the player sees (`visible_minute`). Lane N (QA audit 1 item 8): it used to add the sky's minute to the Chronicle's
 ## day start; the Chronicle steps in whole hours and may already stand in the next day while the sky reads 23:54, so a
 ## sleep just before midnight woke a day late (+1866 min).
-static func sleep_until_morning(valley: Node) -> Dictionary:
+static func sleep_until_morning(valley: Node, then := Callable()) -> Dictionary:
 	var now := visible_minute(valley)
 	var to_wake := posmod(WAKE_HOUR * 60 - posmod(now, 1440), 1440)
 	if to_wake == 0 or to_wake > 14 * 60:
 		to_wake = 8 * 60
-	return pass_minutes(valley, to_wake)
+	return pass_then(valley, to_wake, SLEEP_TITLE, SLEEP_LINE, then)
+
+
+## The card over a night's sleep, and over hours waited.
+const SLEEP_TITLE := "Night"
+const SLEEP_LINE := "You sleep, and the valley goes on without you."
+const WAIT_TITLE := "Waiting"
+const WORK_TITLE := "Work"
+const WAIT_LINE := "The hours go by."
+
+
+## Fewer minutes than this need no card, unless they cross midnight (a new day's board and prices).
+const CARD_FROM_MIN := 120
+
+
+static func behind_card(valley: Node) -> bool:
+	return valley != null and valley.get(&"hours_behind_card") == true and valley.is_inside_tree()
+
+
+## `pass_minutes`, then `then`. In a window the hours pass a little a frame behind the loading card (ValleyPassage), and
+## the answer says so ({passing: true}): what belongs after them goes into `then`, never after this call. A valley with
+## `hours_behind_card` off (headless runs: their checks read the hour the moment the call returns) does both now.
+static func pass_then(valley: Node, minutes: int, title: String, line: String, then := Callable()) -> Dictionary:
+	if behind_card(valley) and (minutes >= CARD_FROM_MIN or posmod(visible_minute(valley), 1440) + minutes >= 1440):
+		var t0 := int(((valley.get(&"session") as Object).get(&"chronicle") as Object).call(&"get_tick"))
+		var target := visible_minute(valley) + minutes
+		ValleyPassage.go(valley, minutes, title, line, then)
+		return {"ok": true, "passing": true, "from_tick": t0, "to_tick": target, "target_tick": target, "advanced_min": minutes}
+	var res := pass_minutes(valley, minutes)
+	if then.is_valid():
+		then.call()
+	return res
 
 
 ## Lane N (QA audit 1 item 8): a bed is for the night. One is taken from SLEEP_FROM_HOUR until an hour before first

@@ -901,14 +901,17 @@ func make_camp(lv: Node) -> Dictionary:
 			warmed.append(String(r["name"]).split(" ")[0])
 	if not warmed.is_empty():
 		_say(lv, slot, "", "", "camp", _line("camp.nudge") % ", ".join(warmed), null)
-	var slept := ValleyOrientation.sleep_until_morning(lv)
-	_say(lv, slot, "", "", "camp", _line("camp.morning"), null)
-	last_camp = {"ok": true, "tick_before": t0, "tick_after": _tick(lv), "minute_before": minute0,
-		"minute_after": FlagonDoor.valley_minute_of_day(lv), "banter": banter.get("banter", {}), "rest": rest, "slept": slept,
-		"fire": fp}
+	last_camp = {"ok": true, "tick_before": t0, "minute_before": minute0, "banter": banter.get("banter", {}), "rest": rest, "fire": fp}
+	last_camp["slept"] = ValleyOrientation.sleep_until_morning(lv, _camp_morning.bind(lv, last_camp))
+	return last_camp
+
+
+func _camp_morning(lv: Node, camp: Dictionary) -> void:
+	_say(lv, _slot(lv), "", "", "camp", _line("camp.morning"), null)
+	camp["tick_after"] = _tick(lv)
+	camp["minute_after"] = FlagonDoor.valley_minute_of_day(lv)
 	if lv.has_method(&"request_valley_autosave"):
 		lv.call(&"request_valley_autosave", AutosaveManager.TRIGGER_SLEEP, "Camp with the party", false)
-	return last_camp
 
 
 func _light_fire(lv: Node, at: Vector3) -> void:

@@ -425,7 +425,18 @@ func rest(lv: Node, bid: int) -> Dictionary:
 	var rr: Dictionary = surf0.rest_at_home(slot, &"house", 8) if surf0 != null else {"ok": false}
 	if not bool(rr.get("ok", false)):
 		return {"ok": false, "text": ValleyHomes.word("locked")}
-	ValleyOrientation.after_rest(lv, before)
+	var out := {"ok": true, "text": "", "from_tick": t0}
+	var moved := ValleyOrientation.after_rest(lv, before, _woken.bind(lv, bid, before, out))
+	out["passing"] = bool(moved.get("passing", false))
+	return out
+
+
+## The wake in one's own house. `out` is `rest`'s answer: its words stand in it when the night passed in that call, else
+## they are said here.
+func _woken(lv: Node, bid: int, before: int, out: Dictionary) -> void:
+	var h := _homes(lv)
+	var slot := _slot(lv)
+	var s: Object = lv.get(&"session")
 	ValleyNeeds.of(lv).after_sleep(slot, before)
 	var t1 := int((s.get(&"chronicle") as Object).call(&"get_tick"))
 	var surf: ValleySurfaces = s.get(&"surfaces") as ValleySurfaces
@@ -441,7 +452,9 @@ func rest(lv: Node, bid: int) -> Dictionary:
 	var hud: Variant = lv.get(&"hud")
 	if hud != null and is_instance_valid(hud) and (hud as Object).has_method(&"refresh"):
 		(hud as Object).call(&"refresh", s, lv.get(&"world"), lv.call(&"current_camera_label"), bool(lv.get(&"_in_dungeon")))
-	return {"ok": true, "text": ValleyHomes.word("rested_comfort" if comfy else "rested"), "from_tick": t0, "to_tick": t1, "advanced_min": t1 - t0}
+	out.merge({"text": ValleyHomes.word("rested_comfort" if comfy else "rested"), "to_tick": t1, "advanced_min": t1 - int(out["from_tick"])}, true)
+	if bool(out.get("passing", false)):
+		_say(lv, String(out["text"]))
 
 
 # ------------------------------------------------------------------ the placed furnishings
