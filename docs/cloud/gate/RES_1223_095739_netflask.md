@@ -1,6 +1,6 @@
-# Result 1223_095739_netflask (part, 10:46 UTC)
+# Result 1223_095739_netflask (final)
 - branch: claude/prod-weapons-netflask @ 69aff63f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
-- 1 pass, 1 red; SCRIPT ERROR 0
+- 2 pass, 1 red; SCRIPT ERROR 0
 
 **Both suites answered. test_overhaul_p6b_live_combat is green (10 of 10). test_db_boss_duels is 5 of 6: DD1 is red, and it is red on 6578bc119 too, so not this branch's.** GT6 ran it on 6578bc119 in 1223_053618_one-trial: the same five lost fights with the same boss health left (barrow_king by dodge 32 % and by guard 21 %, house_founder by guard 4 %, grey_lady by dodge 6 % and by guard 11 %). It was not run a second time on the base here.
 
@@ -48,11 +48,10 @@ Suites whose header asks for `--fixed-fps 60` were first run without it; the row
 |---|---|---|---|---|---|---|---|
 | test_overhaul_p6b_live_combat | - | PASS | 125 | 5.5 | 0 | 122 | 69aff63f |
 | test_db_boss_duels | - | RED (exit 1) | 506 | 4.3 | 0 | - | 69aff63f |
+| p6b_fps60 | --fixed-fps 60 | PASS | 125 | 5.6 | 0 | 122 | 69aff63f |
 
 test_db_boss_duels, the failing lines:
 ```
   [FAIL] DD1 whoever reads it beats every boss (25), by parry, by dodge and by guard -- ["barrow_king/dodge:fell boss 32%", "barrow_king/guard:fell boss 21%", "house_founder/guard:fell boss 4%", "grey_lady/dodge:fell boss 6%", "grey_lady/guard:fell boss 11%"]
 SUMMARY: 5/6 PASS, 1 FAIL
 ```
-
-To come: p6b_fps60
