@@ -1,8 +1,9 @@
 extends SceneTree
 ## No hole in the rock: a level is cut out of a solid block, so the block's outermost skin must be whole on all six sides.
-## Where it is not, one looks out of the dungeon into the empty sky, or falls.
+## Where it is not, one looks out of the dungeon into the empty sky, or falls. A roof that has fallen in on purpose
+## (SiteDressingKit.sky_shaft, its anchor `shaft`) may open the top face above itself, nowhere else.
 ##   CL1 the hand-made places, every level   CL2 every kind, a hold and a delve, every level   CL3 planted: one voxel out of
-##   the skin is found
+##   the floor and one out of the roof beside a shaft are found, the one above the shaft is not
 ##   godot --headless --path game --script res://world/dungeons/tests/test_site_closed.gd -- [kinds=a,b]
 
 var _p := 0
@@ -54,15 +55,19 @@ func _run() -> void:
 	_ok("CL2", n > 0 and bad.is_empty(), "%d levels of the kinds; open: %s" % [n, "; ".join(bad.slice(0, 12))])
 	var vol: VoxelVolume = planted.volume
 	var sz := vol.get_size()
-	var before := open_in(vol).size()
-	vol.set_voxel(sz.x >> 1, 0, sz.z >> 1, 0)
-	_ok("CL3", open_in(vol).size() == before + 1, "planted: one voxel out of the floor's underside is found")
+	var mid := Vector3(sz.x >> 1, 24, sz.z >> 1)
+	var before := open_in(vol, [mid]).size()
+	vol.set_voxel(int(mid.x), 0, int(mid.z), 0)
+	vol.set_voxel(int(mid.x) + 14, sz.y - 1, int(mid.z), 0)
+	vol.set_voxel(int(mid.x), sz.y - 1, int(mid.z), 0)
+	var found := open_in(vol, [mid]).size() - before
+	_ok("CL3", found == 2, "planted: of a voxel out of the floor, one out of the roof beside a shaft and one above it %d are found (2 wanted)" % found)
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [_p, _p + _f, _f])
 	quit(int(_f > 0))
 
 
 func _look(b: Dictionary, name: String, bad: Array[String]) -> void:
-	var at := open_in(b.volume)
+	var at := open_in(b.volume, (b.anchors as Dictionary).get("shaft", []))
 	if not at.is_empty():
 		var lo: Vector3i = at[0]
 		var hi: Vector3i = at[0]
@@ -72,14 +77,14 @@ func _look(b: Dictionary, name: String, bad: Array[String]) -> void:
 		bad.append("%s: %d voxels, %s to %s of %s, way in %s" % [name, at.size(), str(lo), str(hi), str((b.volume as VoxelVolume).get_size()), str((b.entrance_pos as Vector3i) - (b.get("origin", Vector3i.ZERO) as Vector3i))])
 
 
-## The empty voxels of the block's six outer faces.
-static func open_in(vol: VoxelVolume) -> Array[Vector3i]:
+## The empty voxels of the block's six outer faces, without those of the top above a fallen roof (12 = its widest reach).
+static func open_in(vol: VoxelVolume, shafts: Array) -> Array[Vector3i]:
 	var sz := vol.get_size()
 	var out: Array[Vector3i] = []
 	for x in sz.x:
 		for z in sz.z:
 			for y: int in [0, sz.y - 1]:
-				if vol.get_voxel(x, y, z) == 0:
+				if vol.get_voxel(x, y, z) == 0 and not (y > 0 and _over(shafts, x, z)):
 					out.append(Vector3i(x, y, z))
 	for y2 in range(1, sz.y - 1):
 		for x2 in sz.x:
@@ -91,3 +96,10 @@ static func open_in(vol: VoxelVolume) -> Array[Vector3i]:
 				if vol.get_voxel(x3, y2, z3) == 0:
 					out.append(Vector3i(x3, y2, z3))
 	return out
+
+
+static func _over(shafts: Array, x: int, z: int) -> bool:
+	for s: Vector3 in shafts:
+		if Vector2(s.x - 0.5, s.z - 0.5).distance_to(Vector2(x, z)) <= 12.0:
+			return true
+	return false
