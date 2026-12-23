@@ -1,9 +1,15 @@
 extends "res://world/wild/scenic/scenic_kit.gd"
 ## Scenic forms, first hand (alpine to deepwood): one function a place, `_<id>()`, from its `form` in SCENIC.md.
 
-const IDS := ["one_tree", "bell_field", "chamois_stair", "tide_chapel", "puffin_parliament", "glass_footprints", "sulphur_garden", "listening_heads", "giants_cradle",
-	"answering_hollow", "letter_trees", "last_garden", "clock_house", "petal_weir", "long_table", "dew_mirror", "white_hand", "organ_cave", "widows_benches", "rose_window",
-	"tuning_field", "drowned_light", "moss_king"]
+const IDS := ["one_tree", "bell_field", "chamois_stair", "tide_chapel", "puffin_parliament", "glass_footprints", "sulphur_garden", "listening_heads", "giants_cradle",  # theme-lint: ok (place ids of data/surfacing/scenic.json)
+	"answering_hollow", "letter_trees", "last_garden", "clock_house", "petal_weir", "long_table", "dew_mirror", "white_hand", "organ_cave", "widows_benches", "rose_window",  # theme-lint: ok (place ids of data/surfacing/scenic.json)
+	"tuning_field", "drowned_light", "moss_king"]  # theme-lint: ok (place ids of data/surfacing/scenic.json)
+## The metals' colour roles, by their look.
+const DULL := "iron"  # theme-lint: ok (a colour role's key in scenic_palette.json)
+const RUDDY := "bronze"  # theme-lint: ok (a colour role's key in scenic_palette.json)
+const BRIGHT := "gold"  # theme-lint: ok (a colour role's key in scenic_palette.json)
+const PALE := "silver"  # theme-lint: ok (a colour role's key in scenic_palette.json)
+const YELLOW := "brass"  # theme-lint: ok (a colour role's key in scenic_palette.json)
 const GOLDEN := 2.399963
 ## Letters as knife strokes in a unit box (x, y up); "*" is a heart, "o" a hoof print's half.
 const CUTS := {
@@ -104,6 +110,29 @@ func h_loft(rings: Array, roles: Array, cap := "", tone := 1.0, kind := STONE, l
 			h_face(top[s], top[posmod(s + 1, top.size())], mt, lift, h_shade(cap, r(), tone, 1.05), kind, lit)
 
 
+## A skin through rings that may be hollow in places (a face): every facet keeps the turn of its neighbours.
+func h_face_skin(rings: Array, roles: Array, tone: float) -> void:
+	var turn := 0.0
+	for pass_no in 2:                                      # first which way is out, then the facets
+		for i in rings.size() - 1:
+			var lo: PackedVector3Array = rings[i]
+			var hi: PackedVector3Array = rings[i + 1]
+			var m := (h_mid(lo) + h_mid(hi)) * 0.5
+			for s in lo.size():
+				var s2 := posmod(s + 1, lo.size())
+				for t: Array in [[lo[s], lo[s2], hi[s2]], [lo[s], hi[s2], hi[s]]]:
+					var nm := ((t[1] as Vector3) - (t[0] as Vector3)).cross((t[2] as Vector3) - (t[0] as Vector3))
+					if pass_no == 0:
+						turn += nm.dot((t[0] as Vector3) - m)
+					else:
+						h_face(t[0], t[1], t[2], nm * signf(turn), h_shade(String(roles[mini(i, roles.size() - 1)]), r(), tone))
+	for e in 2:
+		var ring: PackedVector3Array = rings[0 if e == 0 else rings.size() - 1]
+		var out := h_mid(ring) - h_mid(rings[1 if e == 0 else rings.size() - 2])
+		for s in ring.size():
+			h_face(ring[s], ring[posmod(s + 1, ring.size())], h_mid(ring), out, h_shade(String(roles[0]) if posmod(s, 3) == 1 else String(roles[2]), r(), tone))
+
+
 func h_mid(ring: PackedVector3Array) -> Vector3:
 	var m := Vector3.ZERO
 	for q in ring:
@@ -183,20 +212,28 @@ func h_cut(word: String, o: Vector3, right: Vector3, up: Vector3, size: float, r
 				h_stroke(o + right * at_x + up * float(q[1]) * size, o + right * to_x + up * float(q[3]) * size, w, nm, role)
 
 
-## Still water high enough for the slope it lies on, with a shore that runs down to the ground. Returns its height.
-func h_pond(x: float, z: float, rx: float, rz: float, shore: String, lift := 0.07, wide := 0.7) -> float:
-	var y := gy(x, z)
-	for i in 16:
-		var a := TAU * float(i) / 16.0
-		y = maxf(y, gy(x + cos(a) * rx, z + sin(a) * rz))
-	y += lift
+## Still water on a slope: `full` 1 stands clear of all its ground, 0 half drowned in the uphill side, whose shore then comes in
+## of itself. The shore runs down to the ground, the longer the farther it has to fall. Returns the water's height.
+func h_pond(x: float, z: float, rx: float, rz: float, shore: String, lift := 0.07, wide := 0.7, full := 1.0) -> float:
+	var top := -INF
+	var mean := 0.0
+	for i in 24:
+		var a := TAU * float(i) / 24.0
+		var h := gy(x + cos(a) * rx, z + sin(a) * rz)
+		top = maxf(top, h)
+		mean += h / 24.0
+	var y := lerpf(mean, top, full) + lift
 	pool(Vector3(x, y, z), rx, rz, 0.0, 40)
-	h_skin(40, 2, func(u: float, w: float) -> Vector3:
+	h_skin(40, 4, func(u: float, w: float) -> Vector3:
 		var a := TAU * u
-		var out := w * (wide * (1.25 + 0.35 * sin(a * 3.0 + rx) + 0.22 * sin(a * 7.0) + 0.15 * sin(a * 13.0)))
-		var px := x + cos(a) * (rx - 0.12 + out)
-		var pz := z + sin(a) * (rz - 0.12 + out)
-		return Vector3(px, (y + 0.03) if w < 0.6 else gy(px, pz) - 0.05, pz),
+		var fall := maxf(y - gy(x + cos(a) * rx, z + sin(a) * rz), 0.0)
+		var out := maxf(w - 0.25, 0.0) / 0.75 * (wide * (1.25 + 0.35 * sin(a * 3.0 + rx) + 0.22 * sin(a * 7.0) + 0.15 * sin(a * 13.0)) + fall * 2.6)
+		if w < 0.1:
+			out = -0.25
+		var px := x + cos(a) * (rx - 0.02 + out)
+		var pz := z + sin(a) * (rz - 0.02 + out)
+		var k := clampf((w - 0.25) / 0.75, 0.0, 1.0)
+		return Vector3(px, maxf(lerpf(y + (0.04 if w > 0.1 else -0.03), gy(px, pz) - 0.05, k * k * (3.0 - 2.0 * k)), gy(px, pz) + (0.03 if w < 0.9 else -0.05)), pz),
 		func(_m: Vector3, _nm: Vector3) -> Color: return h_shade(shore, r()), Vector3.UP)
 	return y
 
@@ -258,7 +295,7 @@ func h_bell(at_p: Vector3, s: float, strap: float, swing: float, yaw: float, rol
 	for k in 8:
 		h_face(lip[k], lip[posmod(k + 1, 8)], top + b * Vector3(0, -s * 1.3, 0), Vector3.DOWN, h_shade("char", 0.2))
 	if s > 0.06:
-		h_lump(top + b * Vector3(s * 0.2, -s * 1.86, 0), Vector3(s, s, s) * 0.20, "iron")
+		h_lump(top + b * Vector3(s * 0.2, -s * 1.86, 0), Vector3(s, s, s) * 0.20, DULL)
 
 
 ## A mountain larch the snow has bent, leaning back in at its top.
@@ -290,11 +327,11 @@ func h_larch(o: Vector3, lean: float, high: float) -> PackedVector3Array:
 func _bell_field() -> void:
 	var l := h_larch(on(-4.7, -2.3), 1.0, 8.4)
 	var q := h_larch(on(4.7, -2.3), -1.0, 7.6)
-	var wire := rope(along(l, 0.40), along(q, 0.43), 0.62, 0.022, "iron", 41)
+	var wire := rope(along(l, 0.40), along(q, 0.43), 0.62, 0.022, DULL, 41)
 	for i in 40:
 		var t := float(i) / 39.0
 		var s := lerpf(0.030, 0.205, pow(sin(PI * (0.08 + 0.72 * t)), 1.6)) * (1.0 + 0.012 * float(i))
-		h_bell(wire[i + 1], s, 0.07 + s * 0.5 + (0.30 if posmod(i, 2) == 0 else 0.0), rr(-0.38, 0.38), rr(-0.5, 0.5), ["bronze", "brass", "bronze", "gold", "bronze"][posmod(i, 5)])
+		h_bell(wire[i + 1], s, 0.07 + s * 0.5 + (0.30 if posmod(i, 2) == 0 else 0.0), rr(-0.38, 0.38), rr(-0.5, 0.5), [RUDDY, YELLOW, RUDDY, BRIGHT, RUDDY][posmod(i, 5)])
 	for s2: float in [-1.0, 1.0]:                          # who hangs them comes with a ladder
 		bough(on(5.5 + 0.2 * s2, -1.0) - Vector3(0, 0.05, 0), Vector3(4.55 + 0.15 * s2, gy(4.7, -2.3) + 3.3, -2.05), 0.035, 0.03, "wood", 4, 0.0, 1)
 	for k in 9:
@@ -304,7 +341,7 @@ func _bell_field() -> void:
 	tufts(0, -1.6, 7.5, 4.8, 130, "grass", 0.24)
 	tufts(0, -1.4, 6.8, 4.4, 80, "grass", 0.20, "crystalblue")
 	tufts(0, -1.0, 6.5, 4.0, 26, "grass", 0.28, "yolk")
-	_put(on(-1.5, -1.2, 0.13), 0.6, func() -> void: h_bell(Vector3(0, 0.10, 0), 0.17, 0.04, 1.35, 0.0, "bronze"))
+	_put(on(-1.5, -1.2, 0.13), 0.6, func() -> void: h_bell(Vector3(0, 0.10, 0), 0.17, 0.04, 1.35, 0.0, RUDDY))
 	h_rock(on(-7.0, -4.2), [[-0.3, 1.5, 1.1, 0, 0], [0.7, 1.2, 0.9, 0.1, 0], [1.3, 0.5, 0.4, 0.3, 0]], 8, 0.3, ["stone"], "lichen")
 	h_rock(on(6.9, -4.6), [[-0.3, 1.1, 0.9, 0, 0], [0.5, 0.9, 0.7, 0, 0], [0.9, 0.4, 0.3, 0.1, 0]], 7, 0.3, ["stone"], "lichen")
 	_solid(on(-7.0, -4.2, 0.6), Vector3(2.2, 1.4, 1.7))
@@ -407,7 +444,7 @@ func _chamois_stair() -> void:
 
 ## The hermit's cell on its rock, weed to the tide's clean line, and the stones one walks when the sea allows.
 func _tide_chapel() -> void:
-	var y := h_pond(0, -8.4, 11.2, 7.8, "sand", 0.06, 1.0)
+	var y := h_pond(0, -8.4, 11.2, 7.8, "sand", 0.06, 1.0, 0.25)
 	for i in 34:                                           # turquoise where the sand lies near
 		var a := r() * TAU
 		var d := rr(0.42, 0.95)
@@ -448,7 +485,7 @@ func _tide_chapel() -> void:
 	box(Vector3(0, fy + 4.15, cz), Vector3(0.10, 0.95, 0.10), "verdigris")
 	box(Vector3(0, fy + 4.30, cz), Vector3(0.58, 0.10, 0.10), "verdigris")
 	for q2: Vector3 in [Vector3(0, 4.66, 0), Vector3(0.32, 4.30, 0), Vector3(-0.32, 4.30, 0)]:
-		gem(Vector3(q2.x, fy + q2.y, cz), 0.085, 0.09, "brass", false)
+		gem(Vector3(q2.x, fy + q2.y, cz), 0.085, 0.09, YELLOW, false)
 	_solid(Vector3(0, fy + 1.4, cz), Vector3(3.0, 4.4, 3.0))
 	for i in 9:                                            # the way over
 		var t := float(i) / 8.0
@@ -469,8 +506,8 @@ func _tide_chapel() -> void:
 func h_puffin(o: Vector3, yaw: float, s: float, low := false) -> void:
 	_put(o, yaw, func() -> void:
 		var nod := rr(-0.02, 0.03)
-		var rings: Array = [h_ring(Vector3(0, 0.03, 0), 0.075, 0.08, 6, 0.0, PI / 6.0), h_ring(Vector3(0, 0.15, 0.01), 0.115, 0.11, 6, 0.0, PI / 6.0), h_ring(Vector3(0, 0.29, 0.0), 0.062, 0.06, 6, 0.0, PI / 6.0),
-			h_ring(Vector3(0, 0.36, 0.015 + nod), 0.078, 0.075, 6, 0.0, PI / 6.0), h_ring(Vector3(0, 0.425, 0.01 + nod), 0.04, 0.04, 6, 0.0, PI / 6.0)]
+		var rings: Array = [h_ring(Vector3(0, 0.03, 0), 0.10, 0.10, 6, 0.0, PI / 6.0), h_ring(Vector3(0, 0.15, 0.015), 0.145, 0.145, 6, 0.0, PI / 6.0), h_ring(Vector3(0, 0.29, 0.0), 0.080, 0.078, 6, 0.0, PI / 6.0),
+			h_ring(Vector3(0, 0.36, 0.015 + nod), 0.096, 0.095, 6, 0.0, PI / 6.0), h_ring(Vector3(0, 0.435, 0.01 + nod), 0.045, 0.045, 6, 0.0, PI / 6.0)]
 		for i in 4:
 			if low and i == 0:
 				continue
@@ -480,12 +517,12 @@ func h_puffin(o: Vector3, yaw: float, s: float, low := false) -> void:
 				var d: Vector3 = rings[i + 1][posmod(k + 1, 6)] * s
 				var e: Vector3 = rings[i + 1][k] * s
 				var out := (a + b) * 0.5 * Vector3(1, 0, 1)
-				var shirt := (k == 1 and i < 2) or (i == 3 and k < 3)
+				var shirt := (k == 1 and i < 2) or (i == 2 and k < 3)
 				var cc := h_shade("featherwhite" if shirt else "tar", 0.4)
 				h_face(a, b, d, out, cc)
 				h_face(a, d, e, out, cc)
-		var tip := Vector3(0, 0.345, 0.185 + nod) * s
-		var bk: Array[Vector3] = [Vector3(0, 0.395, 0.07 + nod) * s, Vector3(0.028, 0.35, 0.07 + nod) * s, Vector3(0, 0.32, 0.07 + nod) * s, Vector3(-0.028, 0.35, 0.07 + nod) * s]
+		var tip := Vector3(0, 0.325, 0.225 + nod) * s
+		var bk: Array[Vector3] = [Vector3(0, 0.405, 0.085 + nod) * s, Vector3(0.036, 0.35, 0.085 + nod) * s, Vector3(0, 0.30, 0.080 + nod) * s, Vector3(-0.036, 0.35, 0.085 + nod) * s]
 		for k in 4:
 			h_face(bk[k], bk[posmod(k + 1, 4)], tip, (bk[k] + bk[posmod(k + 1, 4)]) * 0.5 - Vector3(0, 0.355, 0.07) * s, col("orange" if k < 3 else "beak", r(), 1.1))
 		h_face(rings[4][0] * s, rings[4][2] * s, rings[4][4] * s, Vector3.UP, h_shade("tar", 0.4))
@@ -502,7 +539,7 @@ func h_stack(x: float, z: float) -> float:
 
 ## A session of puffins on the green head of a sea stack, every beak turned towards the one who is late.
 func _puffin_parliament() -> void:
-	var y := h_pond(0, -7.2, 11.4, 7.0, "silt", 0.06, 0.8)
+	var y := h_pond(0, -7.2, 11.4, 7.0, "silt", 0.06, 0.8, 0.25)
 	var ce := Vector3(0, 0, -7.2)
 	h_skin(38, 11, func(u: float, w: float) -> Vector3:
 		var a := TAU * u
@@ -585,8 +622,8 @@ func h_foot(o: Vector3, yaw: float, l: float, side: float, deep: float) -> void:
 			quad(a * 1.14 + rim, b * 1.14 + rim, b * (1.35 + deep * 4.0), a * (1.35 + deep * 4.0), Vector3(a.x, 0.35, a.z).normalized(), h_shade("lichen", r(), 1.1))
 		for k in 5:
 			var t := float(k) / 4.0
-			var w := lerpf(0.075, 0.042, t) * l
-			var c0 := Vector3(lerpf(-0.14, 0.19, t) * l * side, 0.012, -(lerpf(0.47, 0.37, t * t)) * l)
+			var w := (0.056 if k == 0 else 0.034 - 0.006 * t) * l
+			var c0 := Vector3((-0.15 if k == 0 else lerpf(-0.045, 0.21, (t - 0.25) / 0.75)) * l * side, 0.030, -(lerpf(0.60, 0.47, t * t)) * l)
 			var ring := h_ring(c0, w, w * 1.25, 6)
 			for s in 6:
 				h_face(ring[s], ring[posmod(s + 1, 6)], c0, Vector3.UP, h_shade("cinder", 0.5, 1.5)))
@@ -679,7 +716,7 @@ func _sulphur_garden() -> void:
 		var w0 := 0.20 + h * 0.17
 		var o := on(x2, z2)
 		h_rock(o, [[-0.1, w0 * 1.7, w0 * 1.6, 0, 0], [h * 0.18, w0 * 1.05, w0, 0, 0], [h * 0.50, w0 * 0.70, w0 * 0.68, 0.04, 0], [h * 0.82, w0 * 0.55, w0 * 0.55, 0.02, 0.02], [h, w0 * 0.66, w0 * 0.62, 0, 0.02], [h * 0.95, w0 * 0.36, w0 * 0.36, 0, 0.02]],
-			9, 0.34, ["ochre", "sulphur", "sulphur", "gold", "sulphur"], "")
+			9, 0.34, ["ochre", "sulphur", "sulphur", BRIGHT, "sulphur"], "")
 		var th := h_ring(o + Vector3(0, h * 0.90, 0.02), w0 * 0.40, w0 * 0.40, 7)
 		for k in 7:
 			h_face(th[k], th[posmod(k + 1, 7)], h_mid(th) - Vector3(0, 0.02, 0), Vector3.UP, h_shade("ember", r()), STONE, true)
@@ -713,7 +750,7 @@ func _sulphur_garden() -> void:
 					bough(m, e, 0.042, 0.035, "orange", 4, 0.0, 1)
 					gem(e, 0.055, 0.06, "sulphur", false)
 		else:
-			h_aster(on(x3, z3, 0.05), rr(0.38, 0.80), "sulphur" if posmod(i, 3) != 0 else "orange", "sulphur" if posmod(i, 2) == 0 else "gold", posmod(i, 6) == 0)
+			h_aster(on(x3, z3, 0.05), rr(0.38, 0.80), "sulphur" if posmod(i, 3) != 0 else "orange", "sulphur" if posmod(i, 2) == 0 else BRIGHT, posmod(i, 6) == 0)
 	var pot := on(1.45, -0.1, -0.16)                      # the potter's own, to its shoulders in ash
 	var pr: Array = []
 	for q: Array in [[0.0, 0.26], [0.22, 0.40], [0.40, 0.36], [0.52, 0.20], [0.60, 0.21], [0.66, 0.27]]:
@@ -801,7 +838,7 @@ func _giants_cradle() -> void:
 	for i in 17:                                           # the backbone, half out of the clay
 		var x := lerpf(-7.4, 7.4, float(i) / 16.0)
 		var o := Vector3(x, y0 + 3.75 - 0.035 * x * x, -5.0 - 1.2 * exp(-x * x * 0.018))
-		h_rock(o, [[-0.32, 0.24, 0.30, 0, 0], [0.0, 0.34, 0.42, 0, 0], [0.34, 0.20, 0.26, 0, 0]], 7, 0.25, ["heath", "bronze"], "heath")
+		h_rock(o, [[-0.32, 0.24, 0.30, 0, 0], [0.0, 0.34, 0.42, 0, 0], [0.34, 0.20, 0.26, 0, 0]], 7, 0.25, ["heath", RUDDY], "heath")
 	for i in 8:
 		var x2 := -6.30 + 1.8 * float(i)
 		var k := 1.0 - 0.011 * x2 * x2
@@ -811,8 +848,8 @@ func _giants_cradle() -> void:
 			Vector3(x2 + fan * 1.1, y0 + 2.9 * k, -0.95), Vector3(x2 + fan * 0.9, y0 + 1.45 * k, -1.05), Vector3(x2 + fan * 0.6, y0 + 0.45, -1.55)])
 		if i == 6:                                         # one broke off, and lies where it fell
 			pts = pts.slice(0, 5)
-			limb(PackedVector3Array([on(4.9, -0.9, 0.16), on(5.9, -0.3, 0.22), on(7.4, -0.2, 0.18), on(8.4, -0.8, 0.08)]), PackedFloat32Array([0.21, 0.19, 0.13, 0.03]), "bronze", 8, 0.2)
-		limb(pts, PackedFloat32Array([0.24, 0.29, 0.29, 0.27, 0.24, 0.20, 0.13, 0.03]).slice(0, pts.size()), "heath" if posmod(i, 2) == 0 else "bronze", 8, 0.22)
+			limb(PackedVector3Array([on(4.9, -0.9, 0.16), on(5.9, -0.3, 0.22), on(7.4, -0.2, 0.18), on(8.4, -0.8, 0.08)]), PackedFloat32Array([0.21, 0.19, 0.13, 0.03]), RUDDY, 8, 0.2)
+		limb(pts, PackedFloat32Array([0.24, 0.29, 0.29, 0.27, 0.24, 0.20, 0.13, 0.03]).slice(0, pts.size()), "heath" if posmod(i, 2) == 0 else RUDDY, 8, 0.22)
 		if i != 6:
 			_solid(Vector3(pts[5].x, y0 + 1.6, -1.1), Vector3(0.4, 3.2, 0.6))
 	var from_v := v.size()
@@ -874,7 +911,7 @@ func _answering_hollow() -> void:
 			var a := lerpf(0.42, TAU - 0.42, float(i) / float(count - 1)) + PI * 0.5 + rr(-0.05, 0.05)
 			var d := (9.6 if ring == 0 else 14.6) + rr(-0.5, 0.5)
 			var o := on(cos(a) * d, sin(a) * d, 0.0 if ring == 0 else 1.7)
-			_tree(o, "birch_gold" if posmod(i, 4) == 1 else "birch_white", rr(0.92, 1.18))
+			_tree(o, "birch_gold" if posmod(i, 4) == 1 else "birch_white", rr(0.92, 1.18))  # theme-lint: ok (a FloraSet variant)
 			_solid(o + Vector3(0, 1.5, 0), Vector3(0.45, 3.0, 0.45))
 	for s: float in [-1.0, 1.0]:                           # the wall the two farms shared
 		for i in 13:
@@ -890,11 +927,11 @@ func _answering_hollow() -> void:
 		var a2 := GOLDEN * float(i)
 		gem(bw + Vector3(cos(a2) * 0.05 * sqrt(float(i)), 0.20 - 0.006 * float(i), sin(a2) * 0.05 * sqrt(float(i))), 0.055, 0.06, "violet", false)
 	h_strew(0, 0, 9.0, 9.0, 260, "yolk", 0.16)
-	h_strew(0, -4.0, 6.0, 1.4, 50, "gold", 0.16, 0.05)
+	h_strew(0, -4.0, 6.0, 1.4, 50, BRIGHT, 0.16, 0.05)
 	for i in 46:                                           # leaves on their way down, in no hurry
 		var a3 := r() * TAU
 		var d3 := 8.5 * sqrt(r())
-		leaf(on(cos(a3) * d3, sin(a3) * d3, rr(0.5, 5.5)), Vector3(rr(-1, 1), rr(-0.6, 0.4), rr(-1, 1)), 0.17, 0.13, Vector3(rr(-1, 1), 1, rr(-1, 1)), col("yolk", r(), 0.95), col("gold", r(), 1.2), 1.5)
+		leaf(on(cos(a3) * d3, sin(a3) * d3, rr(0.5, 5.5)), Vector3(rr(-1, 1), rr(-0.6, 0.4), rr(-1, 1)), 0.17, 0.13, Vector3(rr(-1, 1), 1, rr(-1, 1)), col("yolk", r(), 0.95), col(BRIGHT, r(), 1.2), 1.5)
 	tufts(0, -2.0, 8.5, 7.0, 90, "drygrass", 0.32, "", 1.2)
 
 
@@ -925,7 +962,7 @@ func h_birch(o: Vector3, rad: float, high: float, lean: float, words: Array) -> 
 	for word: String in words:
 		var size := rr(0.17, 0.25)
 		var stretch := rr(1.0, 1.7) if posmod(int(yy * 10.0), 2) == 0 else 1.0       # the old ones have grown wide
-		var wide := minf(size * 0.95 * stretch / rad, 1.75 / float(word.trim_suffix("_").length()))
+		var wide := minf(size * 0.95 * stretch / rad, 1.45 / float(word.trim_suffix("_").length()))
 		var a0 := -0.5 * wide * float(word.trim_suffix("_").length()) + rr(-0.12, 0.12)
 		for k in word.length():
 			if word[k] == "_":                             # he came back, and cut a line under it
@@ -949,7 +986,7 @@ func h_birch(o: Vector3, rad: float, high: float, lean: float, words: Array) -> 
 		if i < 6:
 			bough(from, to, 0.08, 0.02, "white", 5, 0.03, 3)
 		var q2 := lerpf(1.35, 0.85, float(i) / 6.0)
-		crown(to + Vector3(0, -0.15, 0), Vector3(q2 * rr(0.8, 1.15), q2 * rr(0.65, 1.0), q2), "yolk" if posmod(i, 3) != 0 else "gold", 5.0, 0.37, 0.5, 0.7, 0.8, 1.25)
+		crown(to + Vector3(0, -0.15, 0), Vector3(q2 * rr(0.8, 1.15), q2 * rr(0.65, 1.0), q2), "yolk" if posmod(i, 3) != 0 else BRIGHT, 5.0, 0.37, 0.5, 0.7, 0.8, 1.25)
 	_solid(o + Vector3(0, 1.5, 0), Vector3(rad * 1.7, 3.0, rad * 1.7))
 
 
@@ -965,10 +1002,10 @@ func _letter_trees() -> void:
 		var x2 := -12.4 + 3.1 * float(i) + rr(-0.25, 0.25)
 		h_birch(on(x2, -3.0 + 0.45 * sin(float(i) * 1.9), 0.45), [0.40, 0.46, 0.38, 0.52, 0.58, 0.44, 0.50, 0.38, 0.44][i], rr(7.2, 9.4), rr(-0.8, 0.8), names[i])
 	h_strew(0, -2.4, 14.0, 3.6, 330, "yolk", 0.17, 0.05)
-	h_strew(0, -3.2, 13.5, 2.0, 120, "gold", 0.17, 0.5)
+	h_strew(0, -3.2, 13.5, 2.0, 120, BRIGHT, 0.17, 0.5)
 	# the knife, left in a fork at a man's height on the middle tree
 	var f := on(0.0, -3.0 + 0.45 * sin(4.0 * 1.9), 0.45) + Vector3(0.50, 1.55, 0.18)
-	bough(f - Vector3(0.12, 0.25, 0.05), f + Vector3(0.62, 0.75, 0.10), 0.13, 0.07, "white", 7, 0.0, 2)
+	bough(f - Vector3(0.52, 0.55, 0.12), f + Vector3(0.62, 0.75, 0.10), 0.13, 0.07, "white", 7, 0.0, 2)
 	leaf(f + Vector3(0.14, 0.12, 0.14), Vector3(0.1, -1, 0.05), 0.30, 0.065, Vector3(0, 0, 1), col("rust", 0.9, 1.6), col("rust", 0.9, 1.0), 0.0, 1.0, false, 0.04)
 	bough(f + Vector3(0.14, 0.10, 0.14), f + Vector3(0.12, 0.30, 0.13), 0.026, 0.022, "plank", 5, 0.0, 1)
 
@@ -1051,9 +1088,9 @@ func _last_garden() -> void:
 			var a5 := TAU * float(k) / 7.0
 			leaf(o4, Vector3(cos(a5), 0.7, sin(a5)), 0.24, 0.20, Vector3.UP, col("claygreen", r(), 0.9), col("moss", r(), 1.3), 0.1)
 	# the spade, and who has the use of it
-	var sp := on(-0.95, 0.55, 0.10)
+	var sp := on(-0.62, 0.75, 0.13)
 	bough(sp + Vector3(0.15, 0.03, -0.1), sp + Vector3(1.0 - 0.15, 0.10, -1.15), 0.024, 0.022, "wood", 5, 0.0, 1)
-	_put(sp, -0.65, func() -> void: box(Vector3(0, 0.0, 0.22), Vector3(0.36, 0.025, 0.46), "iron"))
+	_put(sp, -0.65, func() -> void: box(Vector3(0, 0.0, 0.22), Vector3(0.36, 0.025, 0.46), DULL))
 	h_cat(sp + Vector3(-0.08, 0.02, 0.16), 0.5, "orange", "tile")
 	# her hut: nothing in it is square
 	var hv := v.size()
@@ -1120,7 +1157,7 @@ func _clock_house() -> void:
 	box(o + Vector3(3.2, 1.3, f + 0.03), Vector3(0.13, 1.9, 0.10), "dead", 0, 0.62, 0, 0.62)
 	box(o + Vector3(-1.05, 1.3, f + 0.03), Vector3(0.11, 1.9, 0.10), "dead", 0, -0.42, 0, 0.62)
 	box(o + Vector3(-2.0, 1.02, f - 0.06), Vector3(1.0, 2.05, 0.08), "plank", 0, 0, 0, 0.65)
-	gem(o + Vector3(-1.66, 1.0, f + 0.02), 0.045, 0.05, "iron", false)
+	gem(o + Vector3(-1.66, 1.0, f + 0.02), 0.045, 0.05, DULL, false)
 	box(o + Vector3(-2.0, 0.08, f + 0.35), Vector3(1.4, 0.16, 0.6), "ash")
 	# the room: warm, whole, and at the table nobody
 	var wz := f - 2.0
@@ -1128,7 +1165,7 @@ func _clock_house() -> void:
 	for s: float in [-1.0, 1.0]:
 		box(o + Vector3(0.95 + 1.68 * s, 1.5, f - 1.1), Vector3(0.05, 2.6, 1.8), "amber", 0, 0, 0, 0.75, WOOD, true)
 	box(o + Vector3(0.95, 2.55, f - 1.1), Vector3(3.4, 0.05, 1.8), "amber", 0, 0, 0, 0.45, WOOD, true)
-	box(o + Vector3(0.95, 0.35, f - 1.1), Vector3(3.4, 0.05, 1.8), "bronze", 0, 0, 0, 0.8, WOOD, true)
+	box(o + Vector3(0.95, 0.35, f - 1.1), Vector3(3.4, 0.05, 1.8), RUDDY, 0, 0, 0, 0.8, WOOD, true)
 	box(o + Vector3(0.95, 1.02, f - 0.95), Vector3(2.3, 0.05, 0.85), "linen", 0, 0, 0, 1.0, WOOD, true)
 	box(o + Vector3(0.95, 0.90, f - 0.53), Vector3(2.3, 0.22, 0.02), "cream", 0, 0, 0, 0.75, WOOD, true)
 	for i in 5:                                            # five chairs, five places
@@ -1142,7 +1179,7 @@ func _clock_house() -> void:
 		var pz: float = f - (1.20 if i < 3 else 0.86)
 		lathe(o + Vector3(px, 1.05, pz), PackedVector2Array([Vector2(0.05, 0.0), Vector2(0.12, 0.03), Vector2(0.0, 0.02)]), "blue", 9, STONE, true, 1.6)
 		lathe(o + Vector3(px + 0.17, 1.05, pz + 0.04), PackedVector2Array([Vector2(0.035, 0.0), Vector2(0.04, 0.12), Vector2(0.0, 0.11)]), "wood", 7, STONE, true)
-	h_loft([h_ring(o + Vector3(0.95, 1.05, f - 0.78), 0.24, 0.13, 10), h_ring(o + Vector3(0.95, 1.14, f - 0.78), 0.25, 0.14, 10), h_ring(o + Vector3(0.95, 1.22, f - 0.78), 0.14, 0.07, 10)], ["ochre", "ochre"], "gold", 1.0, STONE, true)
+	h_loft([h_ring(o + Vector3(0.95, 1.05, f - 0.78), 0.24, 0.13, 10), h_ring(o + Vector3(0.95, 1.14, f - 0.78), 0.25, 0.14, 10), h_ring(o + Vector3(0.95, 1.22, f - 0.78), 0.14, 0.07, 10)], ["ochre", "ochre"], BRIGHT, 1.0, STONE, true)
 	h_steam(o + Vector3(0.95, 1.24, f - 0.78), 0.60, 0.10, "linen", 7)
 	var ck := o + Vector3(0.95, 2.02, wz + 0.06)           # and the clock
 	box(ck + Vector3(0, -0.12, 0), Vector3(0.46, 0.86, 0.08), "plank")
@@ -1153,8 +1190,8 @@ func _clock_house() -> void:
 		h_face(dial[k], dial[posmod(k + 1, 12)], ck + Vector3(0, 0.08, 0.05), Vector3(0, 0, 1), h_shade("white", 0.3), STONE, true)
 	h_stroke(ck + Vector3(0, 0.08, 0.056), ck + Vector3(0, 0.25, 0.056), 0.022, Vector3(0, 0, 1), "char")
 	h_stroke(ck + Vector3(0, 0.08, 0.056), ck + Vector3(0.095, 0.025, 0.056), 0.030, Vector3(0, 0, 1), "char")
-	h_stroke(ck + Vector3(0, -0.16, 0.052), ck + Vector3(0, -0.42, 0.052), 0.014, Vector3(0, 0, 1), "brass", 1.2, true)
-	lathe(ck + Vector3(0, -0.47, 0.05), PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.055, 0.05), Vector2(0.0, 0.10)]), "brass", 8, STONE, true, 1.2)
+	h_stroke(ck + Vector3(0, -0.16, 0.052), ck + Vector3(0, -0.42, 0.052), 0.014, Vector3(0, 0, 1), YELLOW, 1.2, true)
+	lathe(ck + Vector3(0, -0.47, 0.05), PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.055, 0.05), Vector2(0.0, 0.10)]), YELLOW, 8, STONE, true, 1.2)
 	# its frame, scrubbed
 	for q2: Array in [[0.95, 2.37, 3.24, 0.09], [0.95, 0.76, 3.36, 0.11]]:
 		box(o + Vector3(float(q2[0]), float(q2[1]), f + 0.06), Vector3(float(q2[2]), float(q2[3]), 0.24), "white")
@@ -1178,7 +1215,7 @@ func _clock_house() -> void:
 	for k in 6:
 		_block(o + Vector3(-2.7, 4.2 + 0.36 * float(k), f - 2.9), Vector3(0.85 - 0.03 * float(k), 0.38, 0.75), 0.0, "stone", 0.0)
 	# the veins that came up through the floor
-	for q3: Array in [[-3.6, 0.0, 0.10], [-2.75, 0.0, -0.05], [-1.0, 0.0, -0.08], [2.75, 0.0, 0.10], [3.55, 0.0, -0.15], [3.2, 0.0, 0.0]]:
+	for q3: Array in [[-3.6, 0.0, 0.10], [-2.75, 0.0, -0.05], [-1.25, 0.0, -0.22], [3.0, 0.0, 0.16], [3.75, 0.0, -0.10], [3.4, 0.0, 0.05]]:
 		h_vein(o + Vector3(float(q3[0]), 0.0, f + 0.11), Vector3(float(q3[2]), 1, 0).normalized(), rr(2.0, 2.7), 0.10, Vector3(0, 0, 1), 2)
 	for z: float in [f - 0.9, f - 2.4, f - 3.8]:
 		h_vein(o + Vector3(4.02, 0.0, z), Vector3(0, 1, rr(-0.2, 0.2)).normalized(), rr(1.9, 2.6), 0.10, Vector3(1, 0, 0), 2)
@@ -1208,7 +1245,7 @@ func h_petals(x: float, z: float, rx: float, rz: float, n_of: int, y := INF, siz
 
 ## A clear brook held by an old weir of timbers, and the valley's petals lying behind it, slowly turning.
 func _petal_weir() -> void:
-	var y := maxf(gy(0, -3.2), maxf(gy(-4, -7), gy(4, -7)))
+	var y := gy(0, -3.0)
 	var up := y + 0.80                                     # the water behind the weir
 	var edge := func(z: float) -> float: return 3.1 + 0.5 * sin(z * 0.8) - 0.12 * maxf(-z - 9.0, 0.0) * (-z - 9.0)
 	for s: float in [-1.0, 1.0]:                           # its banks
@@ -1244,8 +1281,7 @@ func _petal_weir() -> void:
 		h_stroke(mid, foot, 0.11, Vector3(0, 0.25, 1).normalized(), "snow" if posmod(i, 3) == 0 else "ice", rr(0.8, 1.05), false, 0.13)
 		if posmod(i, 2) == 0:
 			h_lump(foot + Vector3(0, 0.0, 0.10), Vector3(0.17, 0.07, 0.14), "snow", 0.4)
-	var ly2 := maxf(y, gy(0, -1.5)) + 0.05                 # the brook below, off to the right past him
-	pool(Vector3(0.3, ly2, -1.75), 3.3, 0.85, 0.05)
+	h_pond(0.3, -1.8, 3.1, 0.75, "moss", 0.05, 0.12)       # the brook below, off to the right past him
 	for i in 9:
 		var t0 := float(i) / 9.0
 		var t1 := float(i + 1) / 9.0
@@ -1338,10 +1374,10 @@ func _long_table() -> void:
 			h_chair(Vector3(ch.x, gy(ch.x, ch.z), ch.z), yaw + rr(-0.05, 0.05), role, 2 + posmod(i, 3))
 			_solid(Vector3(ch.x, gy(ch.x, ch.z) + 0.5, ch.z), Vector3(0.48, 1.0, 0.48), yaw)
 		var t := o + ps * Vector3(1, 1, 0.92) + Vector3(0, 0.83, 0)
-		lathe(t, PackedVector2Array([Vector2(0.07, 0.0), Vector2(0.135, 0.022), Vector2(0.10, 0.016), Vector2(0.0, 0.014)]), "silver" if posmod(i, 2) == 0 else "wood", 10)
+		lathe(t, PackedVector2Array([Vector2(0.07, 0.0), Vector2(0.135, 0.022), Vector2(0.10, 0.016), Vector2(0.0, 0.014)]), PALE if posmod(i, 2) == 0 else "wood", 10)
 		var cp := t + Basis(Vector3.UP, yaw) * Vector3(0.20, 0, 0.04)
 		if posmod(i, 3) == 0:                              # a silver goblet or a wooden cup; wine in both
-			lathe(cp, PackedVector2Array([Vector2(0.045, 0.0), Vector2(0.012, 0.02), Vector2(0.012, 0.08), Vector2(0.05, 0.11), Vector2(0.052, 0.18)]), "silver", 8, STONE, false, 1.0, true)
+			lathe(cp, PackedVector2Array([Vector2(0.045, 0.0), Vector2(0.012, 0.02), Vector2(0.012, 0.08), Vector2(0.05, 0.11), Vector2(0.052, 0.18)]), PALE, 8, STONE, false, 1.0, true)
 		else:
 			lathe(cp, PackedVector2Array([Vector2(0.036, 0.0), Vector2(0.046, 0.06), Vector2(0.048, 0.15)]), "wood", 8, STONE, false, 1.0, true)
 		var wy := 0.15 if posmod(i, 3) == 0 else 0.12
@@ -1351,10 +1387,10 @@ func _long_table() -> void:
 	for i in 5:                                            # candles, lit at noon
 		var c0 := o + Vector3(-2.2 + 1.1 * float(i), 0.83, 0.0)
 		var hi := [0.22, 0.34, 0.42, 0.30, 0.25][i] as float
-		lathe(c0, PackedVector2Array([Vector2(0.07, 0.0), Vector2(0.03, 0.03), Vector2(0.03, 0.08)]), "brass", 8)
+		lathe(c0, PackedVector2Array([Vector2(0.07, 0.0), Vector2(0.03, 0.03), Vector2(0.03, 0.08)]), YELLOW, 8)
 		limb(PackedVector3Array([c0 + Vector3(0, 0.05, 0), c0 + Vector3(0, hi, 0)]), PackedFloat32Array([0.024, 0.022]), "white", 6)
 		light(c0 + Vector3(0, hi + 0.06, 0), 0.028)
-	h_loft([h_ring(o + Vector3(-0.55, 0.83, 0), 0.24, 0.14, 10), h_ring(o + Vector3(-0.55, 0.93, 0), 0.25, 0.15, 10), h_ring(o + Vector3(-0.55, 1.01, 0), 0.14, 0.08, 10)], ["ochre", "bronze"], "ochre")
+	h_loft([h_ring(o + Vector3(-0.55, 0.83, 0), 0.24, 0.14, 10), h_ring(o + Vector3(-0.55, 0.93, 0), 0.25, 0.15, 10), h_ring(o + Vector3(-0.55, 1.01, 0), 0.14, 0.08, 10)], ["ochre", RUDDY], "ochre")
 	lathe(o + Vector3(0.55, 0.83, 0), PackedVector2Array([Vector2(0.06, 0.0), Vector2(0.20, 0.09), Vector2(0.23, 0.14), Vector2(0.17, 0.10), Vector2(0.0, 0.08)]), "clay", 12)
 	for i in 11:
 		var a := GOLDEN * float(i)
@@ -1397,11 +1433,11 @@ func _dew_mirror() -> void:
 	h_skin(56, 6, func(u: float, w: float) -> Vector3:     # the puddled bank: chalk at its lip, then short turf down to the hill
 		var a := TAU * u
 		var d: float = [5.75, 6.02, 6.62, 7.0, 8.4, 10.2, 12.4][int(w * 6.0 + 0.5)]
+		var t := clampf((d - 6.62) / 5.78, 0.0, 1.0)
 		if d > 7.1:
-			d *= 1.0 + 0.10 * sin(a * 3.0 + 1.0) + 0.06 * sin(a * 7.0) + 0.05 * (VoxelVolume.hash3(int(u * 56.0 + 0.5), int(w * 6.0), sd) - 0.5)
+			d *= 1.0 + 0.10 * sin(a * 3.0 + 1.0) + 0.06 * sin(a * 7.0) + 0.05 * (VoxelVolume.hash3(posmod(int(u * 56.0 + 0.5), 56), int(w * 6.0), sd) - 0.5)
 		var x := cos(a) * d
 		var z := cz + sin(a) * d
-		var t := clampf((d - 6.62) / 5.78, 0.0, 1.0)
 		var top: float = [-0.10, 0.10, 0.13][mini(int(w * 6.0 + 0.5), 2)]
 		return Vector3(x, lerpf(y + top, gy(x, z) - 0.08, t * t * (3.0 - 2.0 * t)), z),
 		func(m: Vector3, _nm: Vector3) -> Color:
@@ -1413,8 +1449,8 @@ func _dew_mirror() -> void:
 			h_lump(Vector3(cos(a2) * 6.6, y + 0.12, cz + sin(a2) * 6.6), Vector3(rr(0.10, 0.24), rr(0.06, 0.13), rr(0.10, 0.22)), "chalk", 0.4)
 	h_sheep(Vector3(-4.3, y + 0.10, cz + 4.95), PI - 0.72, "drink")
 	h_sheep(Vector3(5.7, y + 0.10, cz + 3.6), -0.75, "stand")
-	h_sheep(on(3.9, -0.4, 0.25), 2.2, "lie")
-	for q: Vector2 in [Vector2(-4.3, cz + 4.95), Vector2(5.7, cz + 3.6), Vector2(3.9, -0.4)]:
+	h_sheep(Vector3(2.9, y + 0.10, cz + 6.25), 2.2, "lie")
+	for q: Vector2 in [Vector2(-4.3, cz + 4.95), Vector2(5.7, cz + 3.6), Vector2(2.9, cz + 6.25)]:
 		_solid(Vector3(q.x, y + 0.4, q.y), Vector3(0.7, 0.9, 1.0))
 	tufts(0, cz, 13.0, 13.0, 70, "grass", 0.13, "", 7.2)
 	tufts(0, cz, 12.0, 12.0, 24, "grass", 0.12, "crystalblue", 7.4)
@@ -1498,7 +1534,7 @@ func _white_hand() -> void:
 		lathe(Vector3.ZERO, PackedVector2Array([Vector2(0.15, 0.0), Vector2(0.20, 0.32)]), "wood", 10, STONE, false, 1.0, true)
 		lathe(Vector3.ZERO, PackedVector2Array([Vector2(0.19, 0.25), Vector2(0.0, 0.31)]), "chalk", 10)
 		bough(Vector3(0.45, 0.02, 0.5), Vector3(0.10, 1.25, -0.02), 0.022, 0.02, "wood", 5, 0.0, 1)
-		box(Vector3(0.45, 0.05, 0.52), Vector3(0.34, 0.10, 0.04), "iron"))
+		box(Vector3(0.45, 0.05, 0.52), Vector3(0.34, 0.10, 0.04), DULL))
 
 
 # ------------------------------------------------------------------ cliffs, crystal, the deep wood
@@ -1578,7 +1614,7 @@ func _organ_cave() -> void:
 ## A seat worn by three, turned to the open sea.
 func _widows_benches() -> void:
 	# the edge, and the water beyond and below it
-	var y := gy(0, -5.0)
+	var sea := h_pond(0, -12.6, 15.0, 10.0, "grass", 0.10, 0.3, 0.30)
 	var lip := func(x: float) -> float: return -3.3 + 0.40 * sin(x * 0.55 + 0.4) + 0.30 * sin(x * 1.7) - 10.0 * (1.0 - sqrt(maxf(1.0 - x * x / 225.0, 0.0)))
 	h_skin(40, 6, func(u: float, w: float) -> Vector3:
 		var x := lerpf(-14.0, 14.0, u)
@@ -1587,16 +1623,14 @@ func _widows_benches() -> void:
 		match int(w * 6.0 + 0.5):
 			0: return on(x, e + 3.6, -0.06)
 			1: return on(x, e + 2.2, 0.12)
-			2: return on(x, e + 1.0, 0.34 + jag * 0.3)
-			3: return on(x, e + jag * 0.6, 0.50 + jag * 0.5)
-			4: return on(x, e - 0.45 + jag, 0.22)
+			2: return Vector3(x, maxf(gy(x, e + 1.0) + 0.34, sea + 0.12) + jag * 0.3, e + 1.0)
+			3: return Vector3(x, maxf(gy(x, e) + 0.50, sea + 0.38) + jag * 0.5, e + jag * 0.6)
+			4: return Vector3(x, maxf(gy(x, e) + 0.22, sea + 0.15), e - 0.45 + jag)
 			5: return on(x, e - 0.60 + jag, -0.3)
 		return on(x, e - 0.9 + jag, -0.8),
 		func(m: Vector3, nm: Vector3) -> Color:
 			var near_edge: float = m.z - float(lip.call(m.x))
 			return h_shade("stone" if near_edge < 0.45 or nm.y < 0.7 else "grass", r(), 0.92), Vector3(0, 1, 0.1))
-	var sea := y + 0.10
-	pool(Vector3(0, sea, -12.6), 15.0, 10.0, 0.02, 48)
 	for i in 110:                                          # the sun's road over it
 		var t := r()
 		var zz := lerpf(-4.4, -21.6, t)
@@ -1610,6 +1644,10 @@ func _widows_benches() -> void:
 		h_rock(Vector3(q0.x, sea, q0.z), [[-0.3, q0.y * 0.55, q0.y * 0.5, 0, 0], [q0.y * 0.5, q0.y * 0.40, q0.y * 0.36, 0, 0], [q0.y, q0.y * 0.34, q0.y * 0.30, 0.1, 0]], 8, 0.32, ["dark", "stone"], "grass")
 	# the bench, side on to him, so that he sees what is worn in it
 	var at_b := on(-1.75, -1.25, 0.03)
+	var high := sea - gy(-1.75, -2.7)                      # where the sea stands over the slope, the bench stands on its bank
+	if high > 0.15:
+		var k0 := clampf(1.45 / (0.4 + 2.6 * high), 0.0, 1.0)
+		at_b.y = maxf(at_b.y, lerpf(sea, at_b.y, k0 * k0 * (3.0 - 2.0 * k0)))
 	var bv := v.size()
 	_put(at_b, 2.05, func() -> void:                       # its back is at -z, its sitters look to +z
 		for x: float in [-0.78, 0.78]:
@@ -1640,13 +1678,13 @@ func _widows_benches() -> void:
 		h_thrift(on(x5, float(lip.call(x5)) + rr(0.4, 1.6), 0.30), rr(0.22, 0.42), 11)
 	tufts(0, -1.2, 9.0, 2.0, 80, "grass", 0.24, "", 1.0)
 	limb(PackedVector3Array([on(2.7, -1.9, 0.0), on(2.75, -1.9, 1.2), on(2.72, -1.92, 2.3)]), PackedFloat32Array([0.08, 0.07, 0.06]), "dead", 6, 0.1)
-	bough(on(2.72, -1.92, 2.2), on(3.35, -2.0, 2.25), 0.035, 0.03, "iron", 5, 0.0, 1)       # the lamp they brought
-	box(on(3.25, -2.0, 1.97), Vector3(0.20, 0.05, 0.20), "iron")
-	box(on(3.25, -2.0, 1.69), Vector3(0.20, 0.04, 0.20), "iron")
+	bough(on(2.72, -1.92, 2.2), on(3.35, -2.0, 2.25), 0.035, 0.03, DULL, 5, 0.0, 1)       # the lamp they brought
+	box(on(3.25, -2.0, 1.97), Vector3(0.20, 0.05, 0.20), DULL)
+	box(on(3.25, -2.0, 1.69), Vector3(0.20, 0.04, 0.20), DULL)
 	light(on(3.25, -2.0, 1.82), 0.055)
 	for s: float in [-0.085, 0.085]:
 		for s2: float in [-0.085, 0.085]:
-			box(on(3.25 + s, -2.0 + s2, 1.83), Vector3(0.02, 0.26, 0.02), "iron")
+			box(on(3.25 + s, -2.0 + s2, 1.83), Vector3(0.02, 0.26, 0.02), DULL)
 
 
 ## A rose of thin crystal, upright and alone, and its light lying on the ground in pieces.
@@ -1756,7 +1794,7 @@ func _tuning_field() -> void:
 	var st := on(1.05, 0.55)                               # her hammer on its stone
 	h_rock(st, [[-0.2, 0.52, 0.42, 0, 0], [0.30, 0.48, 0.38, 0, 0], [0.38, 0.42, 0.33, 0, 0]], 9, 0.12, ["dark"], "stone")
 	bough(st + Vector3(-0.28, 0.42, 0.10), st + Vector3(0.18, 0.43, -0.06), 0.022, 0.020, "wood", 6, 0.0, 1)
-	_put(st + Vector3(0.20, 0.445, -0.065), 0.33, func() -> void: box(Vector3.ZERO, Vector3(0.085, 0.085, 0.24), "iron"))
+	_put(st + Vector3(0.20, 0.445, -0.065), 0.33, func() -> void: box(Vector3.ZERO, Vector3(0.085, 0.085, 0.24), DULL))
 	_solid(st + Vector3(0.1, 0.2, 0), Vector3(0.7, 0.4, 0.7))
 	for i in 9:
 		var a3 := lerpf(PI + 0.2, TAU - 0.2, float(i) / 8.0)
@@ -1885,36 +1923,38 @@ func _moss_king() -> void:
 				return h_shade("moss" if r() < 0.7 else "leaf", r(), 0.62 + 0.22 * nm.y)
 			return h_shade("dark" if q < -0.05 else "stone", r(), 0.85), Vector3(0, 1, 0.35))
 	# the head: his profile cut across the sky, slice behind slice, rolled a little this way
-	var line := PackedVector2Array([Vector2(-1.85, -0.3), Vector2(-2.02, 0.7), Vector2(-1.72, 1.42), Vector2(-1.20, 1.80), Vector2(-0.70, 1.98), Vector2(-0.50, 1.66), Vector2(-0.18, 2.06), Vector2(0.10, 2.52), Vector2(0.27, 2.40), Vector2(0.30, 1.84),
-		Vector2(0.47, 1.99), Vector2(0.60, 1.79), Vector2(0.75, 1.96), Vector2(0.90, 1.70), Vector2(1.16, 1.98), Vector2(1.46, 1.82), Vector2(1.55, 1.30), Vector2(1.25, 0.75), Vector2(1.30, -0.3)])
+	var line := PackedVector2Array([Vector2(-1.85, -0.3), Vector2(-2.02, 0.7), Vector2(-1.72, 1.42), Vector2(-1.20, 1.80), Vector2(-0.70, 1.98), Vector2(-0.50, 1.66), Vector2(-0.18, 1.98), Vector2(0.10, 2.42), Vector2(0.27, 2.32), Vector2(0.31, 1.82),
+		Vector2(0.47, 1.90), Vector2(0.60, 1.74), Vector2(0.75, 1.86), Vector2(0.90, 1.66), Vector2(1.16, 1.86), Vector2(1.46, 1.82), Vector2(1.55, 1.30), Vector2(1.25, 0.75), Vector2(1.30, -0.3)])
 	var cheek := PackedVector2Array([Vector2(-1.72, -0.3), Vector2(-1.85, 0.7), Vector2(-1.58, 1.30), Vector2(-1.12, 1.60), Vector2(-0.72, 1.76), Vector2(-0.50, 1.24), Vector2(-0.16, 1.32), Vector2(0.10, 1.60), Vector2(0.27, 1.62), Vector2(0.34, 1.56),
 		Vector2(0.48, 1.52), Vector2(0.60, 1.44), Vector2(0.75, 1.46), Vector2(0.90, 1.44), Vector2(1.12, 1.42), Vector2(1.30, 1.28), Vector2(1.34, 1.02), Vector2(1.10, 0.65), Vector2(1.12, -0.3)])
+	var temple := PackedVector2Array([Vector2(-1.60, -0.3), Vector2(-1.72, 0.7), Vector2(-1.45, 1.22), Vector2(-1.05, 1.48), Vector2(-0.70, 1.58), Vector2(-0.46, 1.52), Vector2(-0.16, 1.54), Vector2(0.10, 1.55), Vector2(0.27, 1.52), Vector2(0.38, 1.49),
+		Vector2(0.50, 1.45), Vector2(0.62, 1.40), Vector2(0.75, 1.35), Vector2(0.90, 1.29), Vector2(1.05, 1.20), Vector2(1.16, 1.06), Vector2(1.18, 0.86), Vector2(1.02, 0.55), Vector2(1.0, -0.3)])
 	var hc := Vector3(-5.35, y, -3.55)
-	var roll := Basis(Vector3.RIGHT, 0.30)
+	var roll := Basis(Vector3.RIGHT, 0.45)
 	var slices: Array = []
-	for q: Array in [[-1.36, 1.0, 0.58], [-1.16, 1.0, 0.86], [-0.72, 1.0, 0.98], [-0.40, 0.72, 1.0], [-0.17, 0.10, 1.0], [0.0, 0.0, 1.02], [0.17, 0.10, 1.0], [0.40, 0.72, 1.0], [0.72, 1.0, 0.98], [1.16, 1.0, 0.86], [1.36, 1.0, 0.58]]:
+	for q: Array in [[-1.32, 2.0, 0.45], [-1.12, 2.0, 0.76], [-0.80, 1.7, 0.98], [-0.50, 0.75, 1.0], [-0.20, 0.10, 1.0], [0.0, 0.0, 1.02], [0.20, 0.10, 1.0], [0.50, 0.75, 1.0], [0.80, 1.7, 0.98], [1.12, 2.0, 0.76], [1.32, 2.0, 0.45]]:
 		var ring := PackedVector3Array()
 		for k in line.size():
-			var w2 := line[k].lerp(cheek[k], float(q[1]))
+			var w2 := line[k].lerp(cheek[k], minf(float(q[1]), 1.0)).lerp(temple[k], maxf(float(q[1]) - 1.0, 0.0))
 			w2 = Vector2(-0.25, 0.5).lerp(w2, float(q[2]))
 			ring.append(hc + roll * Vector3(w2.x * 1.12, w2.y * 1.12, float(q[0]) * 1.05))
 		slices.append(ring)
-	h_loft(slices, ["moss", "moss", "stone", "stone", "stone", "stone", "stone", "stone", "stone", "moss"], "moss", 0.88)
+	h_face_skin(slices, ["moss", "moss", "stone", "stone", "stone", "stone", "stone", "stone", "stone", "moss"], 0.88)
 	for s: float in [-1.0, 1.0]:                           # closed lids, and ferns for eyebrows
-		h_lump(hc + roll * Vector3(-0.42, 1.52, 0.56 * s), Vector3(0.25, 0.15, 0.24), "stone", 0.10, 1.0)
+		h_lump(hc + roll * Vector3(-0.42, 1.50, 0.50 * s), Vector3(0.24, 0.17, 0.22), "stone", 0.10, 1.0)
 		for k in 7:
 			var eo := hc + roll * Vector3(-0.80, 2.14 - 0.05 * float(k), s * (0.14 + 0.115 * float(k)))
 			for j in 3:
 				leaf(eo, Vector3(rr(-0.9, -0.1), rr(0.35, 0.8), s * 0.35 + rr(-0.3, 0.5)), 0.44, 0.15, Vector3.UP, col("fern", r(), 0.9), col("fern", r(), 1.4), 0.4)
-	h_loft([h_ring(hc + roll * Vector3(-0.62, 0.42, 1.44), 0.20, 0.10, 8), h_ring(hc + roll * Vector3(-0.66, 0.85, 1.50), 0.34, 0.14, 8), h_ring(hc + roll * Vector3(-0.72, 1.18, 1.40), 0.20, 0.08, 8)], ["stone"], "stone")    # his ear
+	h_loft([h_ring(hc + roll * Vector3(-0.70, 0.45, 1.34), 0.18, 0.12, 8), h_ring(hc + roll * Vector3(-0.72, 0.80, 1.36), 0.34, 0.14, 8), h_ring(hc + roll * Vector3(-0.78, 1.10, 1.24), 0.20, 0.08, 8)], ["stone"], "stone")    # his ear
 	for i in 110:                                          # a beard and hair of hanging moss
 		var beard := i < 60
 		var bz := rr(-0.9, 1.15)
-		var bo := hc + roll * (Vector3(rr(1.15, 1.75), rr(0.9, 1.9) if bz < 0.8 else rr(0.5, 1.4), bz) if beard else Vector3(rr(-2.25, -1.55), rr(0.5, 1.75) - 0.2, bz))
+		var bo := hc + roll * (Vector3(rr(1.0, 1.55), rr(0.3, 1.35) - 0.35 * absf(bz), bz) if beard else Vector3(rr(-2.25, -1.55), rr(0.5, 1.75) - 0.2, bz))
 		leaf(bo, Vector3(0.5 if beard else -0.7, -0.55, rr(-0.1, 0.7)), rr(0.4, 0.75), 0.17, Vector3(0, 0.8, 0.5), col("moss", r(), 0.6), col("moss", r(), 1.1), 0.4)
 	# the arm he sleeps before: down from the shoulder, along the ground, and the hand
-	bark_gain = 0.62
-	limb(PackedVector3Array([Vector3(-1.75, y + 1.75, -2.35), Vector3(-1.2, y + 1.25, -1.90), Vector3(-0.6, y + 0.82, -1.50), Vector3(0.1, y + 0.60, -1.30), Vector3(0.8, y + 0.50, -1.25), Vector3(1.5, y + 0.44, -1.35), Vector3(2.1, y + 0.40, -1.45), Vector3(2.6, y + 0.40, -1.5)]), PackedFloat32Array([0.80, 0.76, 0.66, 0.60, 0.58, 0.50, 0.40, 0.38]), "moss", 11, 0.38)
+	bark_gain = 0.78
+	limb(PackedVector3Array([Vector3(-1.85, y + 1.55, -2.75), Vector3(-1.2, y + 1.25, -1.90), Vector3(-0.6, y + 0.82, -1.50), Vector3(0.1, y + 0.60, -1.30), Vector3(0.8, y + 0.50, -1.25), Vector3(1.5, y + 0.44, -1.35), Vector3(2.1, y + 0.40, -1.45), Vector3(2.6, y + 0.40, -1.5)]), PackedFloat32Array([0.80, 0.76, 0.66, 0.60, 0.58, 0.50, 0.40, 0.38]), "moss", 11, 0.38)
 	bark_gain = 0.95
 	mass(Vector3(3.15, y + 0.34, -1.5), Vector3(0.80, 0.40, 0.72), "stone", 0.16, 0.95, 0.0, 0.95, STONE, -0.8, "moss", 0.80)
 	for k in 5:                                            # five fingers, bent over the turf
