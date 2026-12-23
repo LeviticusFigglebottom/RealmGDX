@@ -388,7 +388,8 @@ func _event(w: Dictionary, p: Dictionary, ev: Dictionary, who: int, at: Vector3,
 	match String(ev.kind):
 		"tone":
 			var pitch := int(ev.pitch)
-			_sound("bell", at, pow(2.0, float(pitch) * 0.25 - 0.75))
+			_sound(_as_shaped("hand", p), at)
+			_sound(_as_shaped("bell", p), at, pow(2.0, float(pitch) * 0.25 - 0.75))
 			var P: Dictionary = (w.pz as Dictionary).params
 			var whose: Array = ((w.pz as Dictionary).get("hands", {}) as Dictionary).get("things", [])
 			told = _own(w.pz, "told", "tone", {what = String(whose[int(p.n)]) if int(p.n) < whose.size() else "", n = _count("notches", pitch), of = "%d / %d" % [int(ev.progress), (P.melody as Array).size()]})
@@ -396,41 +397,43 @@ func _event(w: Dictionary, p: Dictionary, ev: Dictionary, who: int, at: Vector3,
 			_noise(25, at, who)
 		"light": _sound("fire" if int((ev.lit as Array)[int(p.n)]) == 1 else "out", at)
 		"tilt":
-			_sound("wood", at)
+			_sound("tilt", at)
 			var d := int(ev.diff)
 			told = say("told", "tilt.%d" % (0 if d == 0 else (1 if d > 0 else 2)), {n = absi(d)})
 		"beam", "grind": _sound("grind", at)
-		"moved", "changed": _sound("bones", at)
-		"lifted", "set_down": _sound("lift" if String(p.kind) != "niche" else "bones", at)
+		"moved", "changed": _sound(_as_shaped("bones", p), at)
+		"lifted", "set_down": _sound("lift" if String(p.kind) != "niche" else _as_shaped("bones", p), at)
 		"wrong":
 			_sound("no", at)
 			_hurt(int(ev.damage), who)
 			told = say("told", "wrong")
 		"item":
-			_sound("metal", at)
+			_sound("key", at)
 			told = say("told", "key")
 		"plate": _sound("plate", at)
 		"trap":
 			_sound("darts", at)
 			_hurt(int(ev.damage), who)
 			_noise(int(ev.get("noise", 15)), at, who)
-		"lever": _sound("metal", at)
+		"lever": _sound("lever", at)
 		"needle":
-			_sound("wood", at)
+			_sound("needle", at)
 			told = _own(w.pz, "told", "needle", {n = int(ev.right), of = int(ev.of)})
 			var hand: Variant = (w.nodes as Dictionary).get("needle", null)
 			if hand is Node3D:
 				create_tween().tween_property(hand, ^"rotation:z", 1.1 - 2.2 * float(int(ev.right)) / maxf(1.0, float(int(ev.of))), 0.5)
 		"scrape": _sound("scrape", at)
-		"water":
+		"water":                                      # his hand turns a wheel, and the water answers
+			_sound("wheel", at)
 			_sound("water", at)
 			told = say("told", "water", {n = int(ev.pool) + 1, of = int(ev.level)})
 		"strain":
-			_sound("wood", at)
+			_sound("strain", at)
 			told = say("told", "strain", {n = int(ev.hits), of = int(ev.of)})
 		"damage": _hurt(int(ev.damage), who)
 		"noise": _noise(int(ev.noise), at, who)
 		"wound_back":
+			_sound("wheel", at)
 			_sound("scrape", at)
 			told = say("told", "wound_back")
 	if told != "" and String(out.text) == "":
@@ -463,6 +466,12 @@ func _noise(n: int, at: Vector3, who: int) -> void:
 			rec.awake = true
 			if int(rec.hurt_by_slot) < 0:
 				(best as DungeonBestiary).stirring.emit(String(rec.id), (best as DungeonBestiary).cell_to_world(rec.cell as Vector3))
+
+
+## The row of a thing laid out by hand, if it has one of its own (a bell that is a chair): "bell.chair", else "bell".
+func _as_shaped(when: String, p: Dictionary) -> String:
+	var own := "%s.%s" % [when, String(p.get("shape", ""))]
+	return own if (words().get("sounds", {}) as Dictionary).has(own) else when
 
 
 func _sound(when: String, at: Vector3, pitch := 1.0) -> void:
