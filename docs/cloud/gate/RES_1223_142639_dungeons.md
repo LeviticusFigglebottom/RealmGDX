@@ -1,4 +1,4 @@
-# Result 1223_142639_dungeons (part, 19 to come, 16:13 UTC, by GT8)
+# Result 1223_142639_dungeons (part, 19 to come, 16:14 UTC, by GT8)
 - branch: claude/prod-moments-one@7ebcd06d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -18,5 +18,7 @@ SUMMARY test_site_moments: 3 passed, 1 failed
 ```
 
 Run on claude/prod-moments-one 7ebcd06d, as the text asks; one process a kind, `--seeds=2`.
+
+op_lint: 0 open operators. **spire MO2 is still red on 7ebcd06d:** hold 1, unchanged since e9dc630d: from the winding stair K02 at (115, 48, 660) on, level 2 with its rooms, the key at (81, 24, 444), the lock, link K03, the shortcut's works and the boss at (484, 24, 584) are out of reach. Keeping off stairs, doors and bridges mended hold 0 but not this one, so here the piece must shut the way by something else (whole line below).
 
 
