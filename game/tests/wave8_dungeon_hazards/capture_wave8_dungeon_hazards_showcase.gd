@@ -129,11 +129,8 @@ func _run() -> void:
 		hw.action_trap_disarm_step("trap_1", 0)
 	hw.action_trap_salvage("trap_1", 0)
 
-	# Open Dark-Stone Vault Warden Duel Overlay & play 2 crisp CombatFeel exchanges (Parry -> Heavy Riposte)
-	# so the UI shows live battle vitals, Riposte receipt & imminent UNBLOCKABLE HEAVY [OCTAGON!] telegraph!
+	# The Warden's card
 	dung.call(&"action_open_warden_duel", 0)
-	hw.action_warden_duel_move("timed_parry", 0)
-	hw.action_warden_duel_move("heavy_overhead", 0)
 
 	# Suppress floating bottom-center caption strip so foreground trap & panel stay pristine
 	var cap0 := hw.get_slot_caption_strip(0)

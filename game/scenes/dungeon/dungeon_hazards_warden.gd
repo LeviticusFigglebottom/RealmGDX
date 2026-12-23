@@ -19,13 +19,11 @@ extends Node3D
 ##          a deterministic spring-dart telegraph + hazard strike receipt (with cooldown); pressing
 ##          `[E]` nearby opens an upright Dark-Stone Trap Disarm Overlay (`UiSkin` `"dark"`) with
 ##          Inspect Mechanism, Careful Tension Disarm, and Salvage Bronze Dart Parts.
-##   3. The Vault Warden — Interactive Crypt Sentinel Duel (`vault_warden`):
-##        - Grounded imposing 3D armoured stone-and-iron Crypt Sentinel standing guard on a stepped
-##          basalt plinth (tower shield, towering halberd, glowing blue-amber visor).
-##        - Backed live by `CombatFeelDirector` (per-slot isolated player vs Warden sparring slots,
-##          telegraphed G-33 shape-glyph intent, Quick Slash, Heavy Overhead, Timed Parry, Sidestep
-##          Dodge, Yield/Retreat, hit-stop/VFX/audio receipts, Warden's Iron Seal victory award,
-##          and Reset Sparring Challenge for replay).
+##   3. The Vault Warden (`vault_warden`):
+##        - Standing 3D figure on a stepped basalt plinth (tower shield, halberd, lit visor).
+##        - His card holds only words and the ways past him (VaultFight: `live_words`, `live_choice`); the fight itself is
+##          fought with the hero's own weapon (VaultWardenFight: `live_duel`). What came of it is recorded here
+##          (`record_live_duel`), and his iron seal with it.
 ##
 ## Strict Architectural Guarantees:
 ##   - ZERO player singletons (all state keyed strictly by `slot_id: int`).
@@ -45,11 +43,10 @@ signal panel_closed(slot_id: int)
 signal brazier_ignited(brazier_id: String, slot_id: int, lit_count: int)
 signal trap_triggered(trap_id: String, slot_id: int, receipt: Dictionary)
 signal trap_disarmed(trap_id: String, slot_id: int, receipt: Dictionary)
-signal warden_exchange_resolved(slot_id: int, receipt: Dictionary)
 signal warden_defeated(slot_id: int, reward_record: Dictionary)
 
 ## Where there is a hero with a sword (VaultFight), the duel is fought: begin(slot) -> {ok}. The card then holds only the
-## words before it. Unset (a panel shown without a hero), the card's own duel stands in.
+## words before it. Unset (a panel shown without a hero), he only stands his watch.
 var live_duel := Callable()
 var live_words := Callable()             # (slot) -> {title, body, choices, prompt}: what he says on the card
 var live_choice := Callable()            # (choice id, slot): any answer on it but "live" and "leave"
@@ -124,13 +121,6 @@ const DEFAULT_TRAP_SPECS := {
 }
 
 const DEFAULT_WARDEN_VOXEL_XZ := Vector2i(212, 222)
-const WARDEN_ARC_ROTATION: Array[String] = [
-	"HIGH",
-	"LEFT",
-	"RIGHT",
-	"THRUST",
-	"UNBLOCKABLE_HEAVY",
-]
 
 var hazards_seed: int = DEFAULT_SEED
 var active_slot_id: int = 0
@@ -209,29 +199,6 @@ var _pill_trap_glyph: PanelContainer = null
 var _btn_trap_inspect: Button = null
 var _btn_trap_disarm: Button = null
 var _btn_trap_salvage: Button = null
-
-# Vault Warden Duel View handles
-var _warden_view_box: VBoxContainer = null
-var _lbl_player_vitals: Label = null
-var _lbl_player_status: Label = null
-var _bar_player_hp: ProgressBar = null
-var _bar_player_stam: ProgressBar = null
-var _lbl_warden_vitals: Label = null
-var _lbl_warden_status: Label = null
-var _bar_warden_hp: ProgressBar = null
-var _bar_warden_poise: ProgressBar = null
-var _intent_banner_panel: PanelContainer = null
-var _lbl_intent_title: Label = null
-var _lbl_intent_detail: Label = null
-var _lbl_seal_banner: Label = null
-var _lbl_duel_log_body: Label = null
-var _lbl_vault_overview_body: Label = null
-var _btn_duel_quick: Button = null
-var _btn_duel_heavy: Button = null
-var _btn_duel_parry: Button = null
-var _btn_duel_dodge: Button = null
-var _btn_duel_yield: Button = null
-var _btn_duel_reset: Button = null
 
 # Shared Telemetry Footer
 var _lbl_footer_meta: Label = null
@@ -481,27 +448,6 @@ func prepare_for_teardown() -> void:
 	_btn_trap_inspect = null
 	_btn_trap_disarm = null
 	_btn_trap_salvage = null
-	_warden_view_box = null
-	_lbl_player_vitals = null
-	_lbl_player_status = null
-	_bar_player_hp = null
-	_bar_player_stam = null
-	_lbl_warden_vitals = null
-	_lbl_warden_status = null
-	_bar_warden_hp = null
-	_bar_warden_poise = null
-	_intent_banner_panel = null
-	_lbl_intent_title = null
-	_lbl_intent_detail = null
-	_lbl_seal_banner = null
-	_lbl_duel_log_body = null
-	_lbl_vault_overview_body = null
-	_btn_duel_quick = null
-	_btn_duel_heavy = null
-	_btn_duel_parry = null
-	_btn_duel_dodge = null
-	_btn_duel_yield = null
-	_btn_duel_reset = null
 	_lbl_footer_meta = null
 	_lbl_footer_receipt = null
 
@@ -601,7 +547,6 @@ func register_slot(slot_id: int, opts: Dictionary = {}) -> Dictionary:
 			"last_summary": "Vault Warden lowers his halberd into a high guard.",
 			"exchange_log": [],
 		}
-		_prime_warden_telegraph(sid)
 
 	if _is_setup:
 		_refresh_overlay_ui()
@@ -1035,7 +980,6 @@ func get_warden_duel_state(slot_id: int = -1) -> Dictionary:
 	var w_slot := _warden_combat_slot(sid)
 	var p_st := combat_director.get_slot_state(sid) if combat_director != null else {}
 	var w_st := combat_director.get_slot_state(w_slot) if combat_director != null else {}
-	var tel := combat_director.get_telegraph_hud_descriptor(w_slot, sid) if combat_director != null else {}
 	var prof: Dictionary = _slot_profiles.get(sid, {})
 	duel["player_hp_milli"] = int(p_st.get("hp_milli", 100000))
 	duel["player_max_hp_milli"] = int(p_st.get("max_hp_milli", 100000))
@@ -1047,17 +991,10 @@ func get_warden_duel_state(slot_id: int = -1) -> Dictionary:
 	duel["warden_poise_milli"] = int(w_st.get("poise_milli", 55000))
 	duel["warden_max_poise_milli"] = int(w_st.get("max_poise_milli", 55000))
 	duel["warden_staggered"] = int(w_st.get("stagger_ticks", 0)) > 0 or bool(w_st.get("exposed_riposte", false))
-	duel["telegraph"] = tel
 	duel["iron_seal_awarded"] = bool(prof.get("iron_seal_awarded", false))
 	duel["warden_victories"] = int(prof.get("warden_victories", 0))
 	duel["lit_braziers"] = get_lit_brazier_count()
 	return duel
-
-
-## A stroke of his, as the hero sees it.
-static func _stroke_words(arc: String) -> String:
-	return String({"HIGH": "the overhead blow", "LEFT": "the cut from the left", "RIGHT": "the cut from the right", "THRUST": "the thrust",
-		"UNBLOCKABLE_HEAVY": "the great sweep"}.get(arc, "the blow"))
 
 
 ## The fight with the sword has ended (VaultWardenFight): "victory", "defeat" or "retreated". A victory gives the seal
@@ -1085,362 +1022,6 @@ func set_plates_asleep(on: bool) -> void:
 	plates_asleep = on
 	for tid: String in TRAP_ORDER:
 		_sync_trap_visual(tid)
-
-
-func _choose_next_warden_arc(slot_id: int, turn_idx: int) -> String:
-	# Deterministic varied telegraph pattern: always starts with parryable HIGH, includes UNBLOCKABLE_HEAVY
-	# on cadence so Timed Parry AND Sidestep Dodge are both meaningfully exercised!
-	if turn_idx == 0:
-		return "HIGH"
-	if turn_idx % 4 == 2:
-		return "UNBLOCKABLE_HEAVY"
-	var pick := DeterministicRng.draw_int_range(
-		hazards_seed,
-		slot_id + 700,
-		DeterministicRng.STREAM_POL_BATTLE,
-		turn_idx,
-		0,
-		0,
-		WARDEN_ARC_ROTATION.size() - 2
-	)
-	return WARDEN_ARC_ROTATION[clampi(pick, 0, WARDEN_ARC_ROTATION.size() - 2)]
-
-
-func _prime_warden_telegraph(slot_id: int) -> Dictionary:
-	if combat_director == null or not _warden_duels.has(slot_id):
-		return {}
-	var duel: Dictionary = _warden_duels[slot_id]
-	if String(duel["status"]) != "active":
-		return {}
-	var w_slot := _warden_combat_slot(slot_id)
-	var w_st := combat_director.get_slot_state(w_slot)
-	if int(w_st.get("hp_milli", 0)) <= 0:
-		return {}
-	# Step off stagger only when priming a fresh exchange if not actively exposed for player's riposte
-	if int(w_st.get("stagger_ticks", 0)) > 0 or int(w_st.get("guard_break_ticks", 0)) > 0:
-		return combat_director.get_telegraph_hud_descriptor(w_slot, slot_id)
-
-	var arc := _choose_next_warden_arc(slot_id, int(duel["turn_index"]))
-	duel["next_warden_arc"] = arc
-	var was_muted := AudioServer.is_bus_mute(0)
-	# Ensure Warden has sufficient stamina to telegraph cleanly
-	var w_now := combat_director.get_slot_state(w_slot)
-	if int(w_now.get("stamina_milli", 0)) < 35000:
-		combat_director.step_slot(w_slot, 80)
-	var res := combat_director.begin_telegraph(w_slot, arc, {"target_slot_id": slot_id})
-	if was_muted:
-		AudioServer.set_bus_mute(0, true)
-	return res
-
-
-func action_warden_duel_move(move_kind: String, slot_id: int = -1) -> Dictionary:
-	var sid := clampi(slot_id if slot_id >= 0 else active_slot_id, 0, MAX_SLOT_ID)
-	if not _warden_duels.has(sid):
-		register_slot(sid)
-	var duel: Dictionary = _warden_duels[sid]
-	var prof: Dictionary = _slot_profiles[sid]
-	var w_slot := _warden_combat_slot(sid)
-
-	if move_kind == "reset_sparring":
-		return action_warden_reset_sparring(sid)
-
-	if move_kind == "yield_retreat":
-		duel["status"] = "retreated"
-		duel["last_action"] = "yield_retreat"
-		duel["last_outcome"] = "RETREATED"
-		duel["last_summary"] = "You step back. The warden grounds his halberd and stands his watch again."
-		prof["last_receipt_text"] = String(duel["last_summary"])
-		_play_ui_cue(&"ui_panel_close", sid, String(duel["last_summary"]), "Vault Warden")
-		_sync_warden_visual(sid)
-		_refresh_overlay_ui()
-		var out_y := {"ok": true, "action": "yield_retreat", "status": "retreated", "duel": get_warden_duel_state(sid)}
-		close_panel()
-		return out_y
-
-	if String(duel["status"]) != "active":
-		return {
-			"ok": false,
-			"error": "duel_not_active",
-			"status": String(duel["status"]),
-			"duel": get_warden_duel_state(sid),
-		}
-
-	var was_muted := AudioServer.is_bus_mute(0)
-	var p_st := combat_director.get_slot_state(sid)
-	var w_st := combat_director.get_slot_state(w_slot)
-
-	# Clear any leftover hitstop & player attack recovery before resolving the new beat cleanly
-	if int(p_st.get("hitstop_ticks", 0)) > 0 or int(w_st.get("hitstop_ticks", 0)) > 0:
-		combat_director.step_ticks(maxi(int(p_st.get("hitstop_ticks", 0)), int(w_st.get("hitstop_ticks", 0))) + 1)
-	for _pr in 40:
-		var ps_chk := combat_director.get_slot_state(sid)
-		var ptel: Dictionary = ps_chk.get("telegraph", {}) as Dictionary
-		var pphase := String(ptel.get("phase", "idle"))
-		if (not bool(ptel.get("active", false)) or pphase == "idle") and int(ps_chk.get("stagger_ticks", 0)) == 0 and int(ps_chk.get("guard_break_ticks", 0)) == 0:
-			break
-		combat_director.step_slot(sid, 1)
-
-	# Tactical Sightline Focus bonus from lit braziers: steady stamina recovery between exchanges
-	var regen_ticks := 24 + get_lit_brazier_count() * 6
-	if int(combat_director.get_slot_state(sid).get("stamina_milli", 0)) < 50000:
-		combat_director.step_slot(sid, regen_ticks)
-
-	duel["turn_index"] = int(duel["turn_index"]) + 1
-	duel["last_action"] = move_kind
-
-	var primary_receipt: Dictionary = {}
-	var counter_receipt: Dictionary = {}
-	var outcome := "EXCHANGE"
-	var hitstop := 0
-	var cue_name := "wpn_swing_blade"
-	var summary := ""
-
-	match move_kind:
-		"timed_parry":
-			var w_tel := combat_director.get_telegraph_hud_descriptor(w_slot, sid)
-			if not bool(w_tel.get("active", false)):
-				_prime_warden_telegraph(sid)
-				w_tel = combat_director.get_telegraph_hud_descriptor(w_slot, sid)
-			var w_arc := String(w_tel.get("arc", "HIGH"))
-			var guard_arc := w_arc if w_arc in CombatFeelDirector.GUARD_ARCS else "HIGH"
-			combat_director.raise_guard(sid, guard_arc, true)
-			primary_receipt = combat_director.resolve_clash(w_slot, sid, {"auto_advance_to_active": true})
-			outcome = String(primary_receipt.get("outcome", "PARTIAL_BLOCK"))
-			hitstop = int(primary_receipt.get("hitstop_ticks", 0))
-			var aevs: Array = primary_receipt.get("audio_events", [])
-			if not aevs.is_empty():
-				cue_name = String(((aevs[0] as Dictionary).get("audio", {}) as Dictionary).get("cue_id", "combat_parry"))
-			if outcome == "PERFECT_PARRY":
-				duel["perfect_parries"] = int(duel["perfect_parries"]) + 1
-				summary = "You turn %s aside. He reels, wide open." % _stroke_words(w_arc)
-			elif outcome == "GUARD_BREAK":
-				summary = "%s breaks your guard. No blade stops that one: step aside from it." % (_stroke_words(w_arc).left(1).to_upper() + _stroke_words(w_arc).substr(1))
-			else:
-				summary = "You catch %s on your guard, and feel it in your arm." % _stroke_words(w_arc)
-
-		"sidestep_dodge":
-			var w_tel := combat_director.get_telegraph_hud_descriptor(w_slot, sid)
-			var w_arc := String(w_tel.get("arc", duel.get("next_warden_arc", "HIGH")))
-			# Advance Warden's active telegraph completely past the evading delver back to idle
-			for _st in 80:
-				if not bool(combat_director.get_telegraph_hud_descriptor(w_slot, sid).get("active", false)):
-					break
-				combat_director.step_slot(w_slot, 1)
-			combat_director.step_slot(sid, 12)
-			duel["dodges_landed"] = int(duel["dodges_landed"]) + 1
-			outcome = "SIDESTEP_DODGE"
-			hitstop = 2
-			cue_name = "step_stone_2"
-			summary = "You are not there when %s comes down. His side is open." % _stroke_words(w_arc)
-			_play_3d_cue(&"step_stone_2", _warden_position, sid, summary, "Delver Footwork")
-			primary_receipt = {
-				"ok": true,
-				"outcome": outcome,
-				"evaded_arc": w_arc,
-				"hitstop_ticks": hitstop,
-				"hp_damage_milli": 0,
-			}
-
-		"quick_slash", "heavy_overhead":
-			var is_heavy := (move_kind == "heavy_overhead")
-			var wpn := "heavy" if is_heavy else "blade"
-			var atk_arc := "HIGH" if is_heavy else "RIGHT"
-			combat_director.set_slot_equipment(sid, wpn, "mail", "humanoid", "plate")
-			# Clear player's own stagger if recovering cleanly from earlier guard break
-			var p_chk := combat_director.get_slot_state(sid)
-			if int(p_chk.get("stagger_ticks", 0)) > 0 or int(p_chk.get("guard_break_ticks", 0)) > 0:
-				combat_director.step_slot(sid, maxi(int(p_chk.get("stagger_ticks", 0)), int(p_chk.get("guard_break_ticks", 0))) + 1)
-			var w_chk := combat_director.get_slot_state(w_slot)
-			var warden_exposed := bool(w_chk.get("exposed_riposte", false)) or int(w_chk.get("stagger_ticks", 0)) > 0
-			var use_crit := is_heavy and (warden_exposed or get_lit_brazier_count() >= 2)
-
-			var b_res := combat_director.begin_telegraph(sid, atk_arc, {
-				"target_slot_id": w_slot,
-				"is_crit": use_crit,
-			})
-			if not bool(b_res.get("ok", false)):
-				combat_director.step_slot(sid, 60)
-				b_res = combat_director.begin_telegraph(sid, atk_arc, {"target_slot_id": w_slot, "is_crit": use_crit})
-
-			primary_receipt = combat_director.resolve_clash(sid, w_slot, {
-				"auto_advance_to_active": true,
-				"is_crit": use_crit,
-			})
-			outcome = String(primary_receipt.get("outcome", "DIRECT_HIT"))
-			hitstop = int(primary_receipt.get("hitstop_ticks", 0))
-			var dmg_hp := int(primary_receipt.get("hp_damage_milli", 0)) / 1000
-			var poise_broken := bool(primary_receipt.get("poise_broken", false))
-			if outcome == "RIPOSTE_STRIKE":
-				duel["ripostes_landed"] = int(duel["ripostes_landed"]) + 1
-			var aevs2: Array = primary_receipt.get("audio_events", [])
-			if not aevs2.is_empty():
-				cue_name = String(((aevs2[0] as Dictionary).get("audio", {}) as Dictionary).get("cue_id", "hit_plate"))
-
-			var w_after := combat_director.get_slot_state(w_slot)
-			summary = ("Your heavy blow" if is_heavy else "Your cut") + (" goes home where he is open." if outcome == "RIPOSTE_STRIKE" else (" lands." if dmg_hp > 0 else " rings on his plate and does no harm.")) \
-				+ (" He staggers." if poise_broken else "")
-
-			# If player just cashed in a riposte/stagger punish and Warden survived, let Warden recover into next beat
-			if int(w_after.get("hp_milli", 0)) > 0 and warden_exposed:
-				for _rec in 60:
-					var ws_r := combat_director.get_slot_state(w_slot)
-					if int(ws_r.get("hitstop_ticks", 0)) == 0 and int(ws_r.get("stagger_ticks", 0)) == 0 and int(ws_r.get("guard_break_ticks", 0)) == 0:
-						break
-					combat_director.step_slot(w_slot, 1)
-			# If Warden survived, wasn't staggered/exposed, and had an active telegraph, Warden counters cleanly!
-			elif int(w_after.get("hp_milli", 0)) > 0 and not poise_broken and not warden_exposed:
-				var wt_now := combat_director.get_telegraph_hud_descriptor(w_slot, sid)
-				if bool(wt_now.get("active", false)):
-					combat_director.step_ticks(hitstop + 1)
-					counter_receipt = combat_director.resolve_clash(w_slot, sid, {"auto_advance_to_active": true})
-					var c_dmg := int(counter_receipt.get("hp_damage_milli", 0)) / 1000
-					if c_dmg > 0:
-						summary += " He answers at once, and it hurts."
-				# Advance Warden out of recovery so the next exchange telegraphs cleanly
-				for _rec2 in 60:
-					if not bool(combat_director.get_telegraph_hud_descriptor(w_slot, sid).get("active", false)):
-						break
-					combat_director.step_slot(w_slot, 1)
-		_:
-			if was_muted:
-				AudioServer.set_bus_mute(0, true)
-			return {"ok": false, "error": "unknown_duel_move", "move": move_kind}
-
-	# Check victory / defeat conditions
-	var w_end := combat_director.get_slot_state(w_slot)
-	var p_end := combat_director.get_slot_state(sid)
-	var reward_record: Dictionary = {}
-
-	if int(w_end.get("hp_milli", 0)) <= 0:
-		duel["status"] = "victory"
-		prof["iron_seal_awarded"] = true
-		prof["warden_victories"] = int(prof["warden_victories"]) + 1
-		reward_record = {
-			"seal_id": "wardens_iron_seal",
-			"label": "Warden's Iron Seal",
-			"slot_id": sid,
-			"valor_pence": IRON_SEAL_VALOR_PENCE,
-			"turns": int(duel["turn_index"]),
-			"perfect_parries": int(duel["perfect_parries"]),
-			"lit_braziers": get_lit_brazier_count(),
-		}
-		summary = "The warden goes down on one knee and holds out his iron seal. The vault is yours."
-		_play_ui_cue(&"ui_level_unlock", sid, summary, "Vault Warden")
-	elif int(p_end.get("hp_milli", 0)) <= 0:
-		duel["status"] = "defeat"
-		summary = "He puts you on your back on the flagstones, and waits. You may stand up to him again."
-	else:
-		# Prime next telegraphed Warden intent if Warden isn't currently staggered/exposed
-		var w_tel_end := combat_director.get_telegraph_hud_descriptor(w_slot, sid)
-		if not bool(w_tel_end.get("active", false)) and int(w_end.get("stagger_ticks", 0)) == 0:
-			_prime_warden_telegraph(sid)
-
-	duel["last_outcome"] = outcome
-	duel["last_hitstop_ticks"] = hitstop
-	duel["last_audio_cue"] = cue_name
-	duel["last_summary"] = summary
-	var elog: Array = duel.get("exchange_log", []) as Array
-	elog.append("Beat %d · %s -> %s (hit-stop %dt · %s)" % [
-		int(duel["turn_index"]),
-		move_kind.replace("_", " ").to_upper(),
-		outcome,
-		hitstop,
-		cue_name,
-	])
-	while elog.size() > 4:
-		elog.pop_front()
-	duel["exchange_log"] = elog
-	prof["last_receipt_text"] = summary
-
-	_record_audio_receipt(sid, cue_name, "warden_duel:" + move_kind)
-	if was_muted:
-		AudioServer.set_bus_mute(0, true)
-
-	_sync_warden_visual(sid)
-	_refresh_overlay_ui()
-
-	var final_receipt := {
-		"ok": true,
-		"slot_id": sid,
-		"action": move_kind,
-		"outcome": outcome,
-		"hitstop_ticks": hitstop,
-		"audio_cue": cue_name,
-		"primary_receipt": primary_receipt,
-		"counter_receipt": counter_receipt,
-		"reward_record": reward_record,
-		"duel": get_warden_duel_state(sid),
-	}
-	warden_exchange_resolved.emit(sid, final_receipt)
-	if not reward_record.is_empty():
-		warden_defeated.emit(sid, reward_record)
-	return final_receipt
-
-
-func action_warden_reset_sparring(slot_id: int = -1) -> Dictionary:
-	var sid := clampi(slot_id if slot_id >= 0 else active_slot_id, 0, MAX_SLOT_ID)
-	if not _slot_profiles.has(sid):
-		register_slot(sid)
-	var prof: Dictionary = _slot_profiles[sid]
-	var w_slot := _warden_combat_slot(sid)
-
-	if combat_director != null:
-		combat_director.unregister_slot(sid)
-		combat_director.unregister_slot(w_slot)
-		combat_director.register_slot(sid, {
-			"display_name": String(prof.get("actor_name", "Delver Slot %d" % sid)),
-			"weapon_family": "blade",
-			"armour_material": "mail",
-			"shield_material": "plate",
-			"body_plan": "humanoid",
-			"max_hp_milli": 100000,
-			"max_stamina_milli": 100000,
-			"max_poise_milli": 60000,
-			"pos_x_mm": int(roundf((_warden_position.x + 1.4) * 1000.0)),
-			"pos_z_mm": int(roundf((_warden_position.z + 1.4) * 1000.0)),
-			"colour_blind_cues": "high_contrast_symbols",
-			"gore_level": "reduced",
-		})
-		combat_director.register_slot(w_slot, {
-			"display_name": "Vault Warden",
-			"weapon_family": "polearm",
-			"armour_material": "stone",
-			"shield_material": "plate",
-			"body_plan": "construct",
-			"max_hp_milli": 120000,
-			"max_stamina_milli": 120000,
-			"max_poise_milli": 55000,
-			"pos_x_mm": int(roundf(_warden_position.x * 1000.0)),
-			"pos_z_mm": int(roundf(_warden_position.z * 1000.0)),
-			"colour_blind_cues": "high_contrast_symbols",
-			"gore_level": "off",
-		})
-		var strip := get_slot_caption_strip(sid)
-		if strip != null:
-			combat_director.attach_caption_strip(sid, strip)
-
-	_warden_duels[sid] = {
-		"slot_id": sid,
-		"warden_combat_slot": w_slot,
-		"status": "active",
-		"turn_index": 0,
-		"next_warden_arc": "HIGH",
-		"perfect_parries": 0,
-		"dodges_landed": 0,
-		"ripostes_landed": 0,
-		"last_action": "reset_sparring",
-		"last_outcome": "SPARRING_RESET",
-		"last_hitstop_ticks": 0,
-		"last_audio_cue": "clang_metal",
-		"last_summary": "The warden raises his halberd and waits for you to begin again.",
-		"exchange_log": [],
-	}
-	_prime_warden_telegraph(sid)
-	prof["last_receipt_text"] = String((_warden_duels[sid] as Dictionary)["last_summary"])
-	_play_ui_cue(&"clang_metal", sid, String(prof["last_receipt_text"]), "Vault Warden")
-	_sync_warden_visual(sid)
-	_refresh_overlay_ui()
-	return {"ok": true, "slot_id": sid, "duel": get_warden_duel_state(sid)}
 
 
 # ==============================================================================
@@ -1543,7 +1124,6 @@ func open_warden_duel_panel(slot_id: int = 0) -> Dictionary:
 	var duel: Dictionary = _warden_duels[sid]
 	if String(duel["status"]) == "retreated":
 		duel["status"] = "active"
-		_prime_warden_telegraph(sid)
 	active_panel_mode = "warden"
 	is_panel_open = true
 	if is_instance_valid(_panel_root):
@@ -2261,9 +1841,6 @@ func _sync_warden_visual(slot_id: int) -> void:
 		return
 	var duel := get_warden_duel_state(slot_id)
 	var status := String(duel.get("status", "active"))
-	var tel: Dictionary = duel.get("telegraph", {}) as Dictionary
-	var arc := String(tel.get("arc", duel.get("next_warden_arc", "HIGH")))
-	var staggered := bool(duel.get("warden_staggered", false))
 	var seal_ok := bool(duel.get("iron_seal_awarded", false))
 
 	if _warden_visor_mat != null and is_instance_valid(_warden_visor_light):
@@ -2272,16 +1849,6 @@ func _sync_warden_visual(slot_id: int) -> void:
 			_warden_visor_mat.albedo_color = Color("#88fcd0")
 			_warden_visor_light.light_color = Color("#46e8a4")
 			_warden_visor_light.light_energy = 1.4
-		elif arc == "UNBLOCKABLE_HEAVY":
-			_warden_visor_mat.emission = Color("#ff9e2c")
-			_warden_visor_mat.albedo_color = Color("#ffe088")
-			_warden_visor_light.light_color = Color("#ff9e2c")
-			_warden_visor_light.light_energy = 2.4
-		elif staggered:
-			_warden_visor_mat.emission = Color("#72d4ff")
-			_warden_visor_mat.albedo_color = Color("#b8ebff")
-			_warden_visor_light.light_color = Color("#72d4ff")
-			_warden_visor_light.light_energy = 1.9
 		else:
 			# Iconic cool blue-amber guardian glow
 			_warden_visor_mat.emission = Color("#58c6ff")
@@ -2292,24 +1859,12 @@ func _sync_warden_visual(slot_id: int) -> void:
 	if is_instance_valid(_warden_weapon_arm) and not live_posed:
 		if status == "victory":
 			_warden_weapon_arm.rotation_degrees = Vector3(24.0, 0.0, -8.0)
-		elif staggered:
-			_warden_weapon_arm.rotation_degrees = Vector3(-18.0, 14.0, 26.0)
-		elif arc == "UNBLOCKABLE_HEAVY":
-			_warden_weapon_arm.rotation_degrees = Vector3(-52.0, 0.0, -12.0)
-		elif arc == "HIGH":
-			_warden_weapon_arm.rotation_degrees = Vector3(-34.0, 0.0, -6.0)
-		elif arc == "LEFT":
-			_warden_weapon_arm.rotation_degrees = Vector3(-12.0, -28.0, 18.0)
-		elif arc == "RIGHT":
-			_warden_weapon_arm.rotation_degrees = Vector3(-12.0, 24.0, -24.0)
 		else:
-			_warden_weapon_arm.rotation_degrees = Vector3(18.0, 0.0, 0.0)
+			_warden_weapon_arm.rotation_degrees = Vector3(-34.0, 0.0, -6.0)
 
 	if is_instance_valid(_warden_shield_arm) and not live_posed:
 		if status == "victory":
 			_warden_shield_arm.rotation_degrees = Vector3(14.0, 16.0, 10.0)
-		elif staggered:
-			_warden_shield_arm.rotation_degrees = Vector3(-8.0, -26.0, -18.0)
 		else:
 			_warden_shield_arm.rotation_degrees = Vector3(0.0, 0.0, 0.0)
 
@@ -2549,7 +2104,6 @@ func _build_overlay_ui() -> void:
 	scroller.add_child(body_host)
 
 	body_host.add_child(_build_trap_disarm_view())
-	body_host.add_child(_build_warden_duel_view())
 
 	# --- Shared Telemetry & Receipt Footer ---
 	var footer_box := _make_card_panel(Color(0.048, 0.078, 0.080, 0.95), Color("#466a64"), 10, 7, 2, 1)
@@ -2634,170 +2188,6 @@ func _build_trap_disarm_view() -> VBoxContainer:
 	return _trap_view_box
 
 
-func _build_warden_duel_view() -> VBoxContainer:
-	_warden_view_box = VBoxContainer.new()
-	_warden_view_box.name = "WardenDuelView"
-	_warden_view_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_warden_view_box.add_theme_constant_override(&"separation", 8)
-	_warden_view_box.rotation = 0.0
-	_warden_view_box.visible = false
-
-	# 1. Two-Column Combatant Vitals Grid (Delver vs Vault Warden)
-	var vgrid := GridContainer.new()
-	vgrid.name = "DuelVitalsGrid"
-	vgrid.columns = 2
-	vgrid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	vgrid.add_theme_constant_override(&"h_separation", 8)
-	vgrid.add_theme_constant_override(&"v_separation", 6)
-	vgrid.rotation = 0.0
-	_warden_view_box.add_child(vgrid)
-
-	# Left Card: Delver (Player Slot)
-	var p_card := _make_card_panel(Color(0.055, 0.085, 0.092, 0.95), Color("#4c8e9e"), 10, 8, 2, 1)
-	p_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var pvb := VBoxContainer.new()
-	pvb.add_theme_constant_override(&"separation", 5)
-	pvb.rotation = 0.0
-	p_card.add_child(pvb)
-	pvb.add_child(_make_label("DELVER · BLADE & MAIL", 11, Color("#8ceaf8"), _font_label))
-	_lbl_player_vitals = _make_label("HP 100/100 · STAM 100/100", 13, Color("#f2ece0"), _font_body_bold)
-	_lbl_player_vitals.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	pvb.add_child(_lbl_player_vitals)
-	_bar_player_hp = _make_vital_bar(Color("#38b878"), 100.0)
-	pvb.add_child(_bar_player_hp)
-	_bar_player_stam = _make_vital_bar(Color("#d8a842"), 100.0)
-	pvb.add_child(_bar_player_stam)
-	_lbl_player_status = _make_label("Guard: Ready", 12, Color("#b8d2cc"), _font_body)
-	_lbl_player_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	pvb.add_child(_lbl_player_status)
-	vgrid.add_child(p_card)
-
-	# Right Card: Vault Warden Crypt Sentinel
-	var w_card := _make_card_panel(Color(0.068, 0.078, 0.092, 0.95), Color("#d49e3c"), 10, 8, 2, 1)
-	w_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var wvb := VBoxContainer.new()
-	wvb.add_theme_constant_override(&"separation", 5)
-	wvb.rotation = 0.0
-	w_card.add_child(wvb)
-	wvb.add_child(_make_label("VAULT WARDEN · HALBERD & STONE", 11, Color("#ffd882"), _font_label))
-	_lbl_warden_vitals = _make_label("HP 120/120 · POISE 55/55", 13, Color("#f2ece0"), _font_body_bold)
-	_lbl_warden_vitals.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	wvb.add_child(_lbl_warden_vitals)
-	_bar_warden_hp = _make_vital_bar(Color("#d45642"), 120.0)
-	wvb.add_child(_bar_warden_hp)
-	_bar_warden_poise = _make_vital_bar(Color("#62b8f0"), 55.0)
-	wvb.add_child(_bar_warden_poise)
-	_lbl_warden_status = _make_label("Posture: Guarded", 12, Color("#d4c8b2"), _font_body)
-	_lbl_warden_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	wvb.add_child(_lbl_warden_status)
-	vgrid.add_child(w_card)
-
-	# 2. Telegraphed Warden Intent Banner (G-33 Colour-Blind Shape Glyph!)
-	_intent_banner_panel = _make_card_panel(Color(0.095, 0.082, 0.070, 0.96), Color("#e6aa42"), 12, 8, 2, 2)
-	_intent_banner_panel.name = "WardenTelegraphBanner"
-	_intent_banner_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_warden_view_box.add_child(_intent_banner_panel)
-
-	var ivb := VBoxContainer.new()
-	ivb.add_theme_constant_override(&"separation", 3)
-	ivb.rotation = 0.0
-	_intent_banner_panel.add_child(ivb)
-
-	_lbl_intent_title = _make_label("WARDEN INTENT: [UP-TRI] HIGH OVERHEAD · PARRYABLE", 13, Color("#ffe292"), _font_label)
-	_lbl_intent_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	ivb.add_child(_lbl_intent_title)
-
-	_lbl_intent_detail = _make_label("Use TIMED PARRY to stagger & expose a Riposte, or SIDESTEP DODGE to evade.", 13, Color("#e8e0ce"), _font_body)
-	_lbl_intent_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	ivb.add_child(_lbl_intent_detail)
-
-	# 3. Five Live CombatFeel Action Buttons + Reset Sparring Challenge
-	var act_grid := GridContainer.new()
-	act_grid.name = "DuelActionsGrid"
-	act_grid.columns = 2
-	act_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	act_grid.add_theme_constant_override(&"h_separation", 8)
-	act_grid.add_theme_constant_override(&"v_separation", 7)
-	act_grid.rotation = 0.0
-	_warden_view_box.add_child(act_grid)
-
-	_btn_duel_quick = _make_action_button("QUICK SLASH", "BtnDuelQuickSlash", false)
-	_btn_duel_quick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_btn_duel_quick.pressed.connect(func() -> void: action_warden_duel_move("quick_slash", active_slot_id))
-	act_grid.add_child(_btn_duel_quick)
-
-	_btn_duel_heavy = _make_action_button("HEAVY OVERHEAD", "BtnDuelHeavyOverhead", true)
-	_btn_duel_heavy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_btn_duel_heavy.pressed.connect(func() -> void: action_warden_duel_move("heavy_overhead", active_slot_id))
-	act_grid.add_child(_btn_duel_heavy)
-
-	_btn_duel_parry = _make_action_button("TIMED PARRY", "BtnDuelTimedParry", true)
-	_btn_duel_parry.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_btn_duel_parry.pressed.connect(func() -> void: action_warden_duel_move("timed_parry", active_slot_id))
-	act_grid.add_child(_btn_duel_parry)
-
-	_btn_duel_dodge = _make_action_button("SIDESTEP DODGE", "BtnDuelSidestepDodge", false)
-	_btn_duel_dodge.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_btn_duel_dodge.pressed.connect(func() -> void: action_warden_duel_move("sidestep_dodge", active_slot_id))
-	act_grid.add_child(_btn_duel_dodge)
-
-	_btn_duel_yield = _make_action_button("YIELD / RETREAT", "BtnDuelYield", false)
-	_btn_duel_yield.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_btn_duel_yield.pressed.connect(func() -> void: action_warden_duel_move("yield_retreat", active_slot_id))
-	act_grid.add_child(_btn_duel_yield)
-
-	_btn_duel_reset = _make_action_button("RESET SPARRING CHALLENGE", "BtnDuelReset", false)
-	_btn_duel_reset.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_btn_duel_reset.pressed.connect(func() -> void: action_warden_reset_sparring(active_slot_id))
-	act_grid.add_child(_btn_duel_reset)
-
-	# 4. Warden's Iron Seal Trophy Strip
-	var seal_box := _make_card_panel(Color(0.070, 0.112, 0.098, 0.96), Color("#8c7c48"), 10, 7, 2, 1)
-	seal_box.name = "WardenSealBox"
-	seal_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_warden_view_box.add_child(seal_box)
-
-	_lbl_seal_banner = _make_label("TROPHY: Defeat the Vault Warden to claim the Warden's Iron Seal (+450p valor).", 13, Color("#e8dcba"), _font_body_bold)
-	_lbl_seal_banner.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	seal_box.add_child(_lbl_seal_banner)
-
-	# 5. Live CombatFeel Exchange Log & Sunken Vault Gauntlet Ledger (fills panel cleanly with high-signal info!)
-	var log_grid := GridContainer.new()
-	log_grid.name = "DuelLogAndVaultGrid"
-	log_grid.columns = 2
-	log_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	log_grid.add_theme_constant_override(&"h_separation", 8)
-	log_grid.add_theme_constant_override(&"v_separation", 6)
-	log_grid.rotation = 0.0
-	_warden_view_box.add_child(log_grid)
-
-	var log_card := _make_card_panel(Color(0.052, 0.080, 0.086, 0.95), Color("#4c8e9e"), 10, 8, 2, 1)
-	log_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var lvb := VBoxContainer.new()
-	lvb.add_theme_constant_override(&"separation", 4)
-	lvb.rotation = 0.0
-	log_card.add_child(lvb)
-	lvb.add_child(_make_label("COMBATFEEL EXCHANGE LOG", 10, Color("#8ceaf8"), _font_label))
-	_lbl_duel_log_body = _make_label("Awaiting first exchange...", 12, Color("#dcd6c6"), _font_body)
-	_lbl_duel_log_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	lvb.add_child(_lbl_duel_log_body)
-	log_grid.add_child(log_card)
-
-	var v_card := _make_card_panel(Color(0.052, 0.080, 0.086, 0.95), Color("#b68438"), 10, 8, 2, 1)
-	v_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var vvb := VBoxContainer.new()
-	vvb.add_theme_constant_override(&"separation", 4)
-	vvb.rotation = 0.0
-	v_card.add_child(vvb)
-	vvb.add_child(_make_label("VAULT GAUNTLET STATUS", 10, Color("#ffd882"), _font_label))
-	_lbl_vault_overview_body = _make_label("Braziers: 0/4 lit\nTraps: 0/3 disarmed", 12, Color("#dcd6c6"), _font_body)
-	_lbl_vault_overview_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	vvb.add_child(_lbl_vault_overview_body)
-	log_grid.add_child(v_card)
-
-	return _warden_view_box
-
-
 func _refresh_overlay_ui() -> void:
 	if not is_instance_valid(_main_panel):
 		return
@@ -2818,8 +2208,6 @@ func _refresh_overlay_ui() -> void:
 	var is_trap := (active_panel_mode == "trap")
 	if is_instance_valid(_trap_view_box):
 		_trap_view_box.visible = is_trap
-	if is_instance_valid(_warden_view_box):
-		_warden_view_box.visible = not is_trap
 
 	if is_trap:
 		var tr := get_trap_state(active_trap_id)
@@ -2865,108 +2253,12 @@ func _refresh_overlay_ui() -> void:
 		if is_instance_valid(_btn_trap_salvage):
 			_btn_trap_salvage.disabled = (st != "disarmed" or salvaged)
 	else:
-		var duel := get_warden_duel_state(active_slot_id)
-		var status := String(duel.get("status", "active"))
-		var p_hp := int(duel.get("player_hp_milli", 100000)) / 1000
-		var p_mhp := maxi(1, int(duel.get("player_max_hp_milli", 100000)) / 1000)
-		var p_st := int(duel.get("player_stamina_milli", 100000)) / 1000
-		var p_mst := maxi(1, int(duel.get("player_max_stamina_milli", 100000)) / 1000)
-		var w_hp := int(duel.get("warden_hp_milli", 120000)) / 1000
-		var w_mhp := maxi(1, int(duel.get("warden_max_hp_milli", 120000)) / 1000)
-		var w_po := int(duel.get("warden_poise_milli", 55000)) / 1000
-		var w_mpo := maxi(1, int(duel.get("warden_max_poise_milli", 55000)) / 1000)
-		var riposte_ready := bool(duel.get("player_riposte_ready", false))
-		var w_stag := bool(duel.get("warden_staggered", false))
-		var seal_ok := bool(duel.get("iron_seal_awarded", false))
-		var tel: Dictionary = duel.get("telegraph", {}) as Dictionary
-
+		var won := bool(prof.get("iron_seal_awarded", false))
 		if is_instance_valid(_lbl_panel_title):
-			_lbl_panel_title.text = "VAULT WARDEN · CRYPT SENTINEL DUEL"
+			_lbl_panel_title.text = "THE VAULT WARDEN"
 		if is_instance_valid(_lbl_panel_subtitle):
-			_lbl_panel_subtitle.text = ScreenWords.w("screen.warden.subtitle_duel", {
-				"name": PlayerWords.name_for(active_slot_id, actor_nm), "beat": int(duel.get("turn_index", 0)),
-			})
-		_update_status_pill(
-			_pill_panel_status,
-			"VICTORY · SEAL" if status == "victory" else status.to_upper(),
-			status == "victory",
-			status == "defeat"
-		)
-
-		if is_instance_valid(_lbl_player_vitals):
-			_lbl_player_vitals.text = "HP %d/%d · STAM %d/%d" % [p_hp, p_mhp, p_st, p_mst]
-		if is_instance_valid(_bar_player_hp):
-			_bar_player_hp.max_value = float(p_mhp)
-			_bar_player_hp.value = float(p_hp)
-		if is_instance_valid(_bar_player_stam):
-			_bar_player_stam.max_value = float(p_mst)
-			_bar_player_stam.value = float(p_st)
-		if is_instance_valid(_lbl_player_status):
-			_lbl_player_status.text = "RIPOSTE WINDOW OPEN!" if riposte_ready else ("Parries: %d · Dodges: %d" % [int(duel.get("perfect_parries", 0)), int(duel.get("dodges_landed", 0))])
-
-		if is_instance_valid(_lbl_warden_vitals):
-			_lbl_warden_vitals.text = "HP %d/%d · POISE %d/%d" % [w_hp, w_mhp, w_po, w_mpo]
-		if is_instance_valid(_bar_warden_hp):
-			_bar_warden_hp.max_value = float(w_mhp)
-			_bar_warden_hp.value = float(w_hp)
-		if is_instance_valid(_bar_warden_poise):
-			_bar_warden_poise.max_value = float(w_mpo)
-			_bar_warden_poise.value = float(w_po)
-		if is_instance_valid(_lbl_warden_status):
-			_lbl_warden_status.text = "DEFEATED (SALUTING)" if status == "victory" else ("STAGGERED & EXPOSED!" if w_stag else "Posture: Guarded")
-
-		if is_instance_valid(_lbl_intent_title) and is_instance_valid(_lbl_intent_detail):
-			if status == "victory":
-				_restyle_panel(_intent_banner_panel, Color(0.075, 0.160, 0.122, 0.97), Color("#54e89c"))
-				_lbl_intent_title.text = "✦ VAULT WARDEN DEFEATED — WARDEN'S IRON SEAL CLAIMED"
-				_lbl_intent_detail.text = "Honourable victory recorded in %d exchanges (%d perfect parries). Press RESET SPARRING CHALLENGE to replay anytime." % [
-					int(duel.get("turn_index", 0)), int(duel.get("perfect_parries", 0))
-				]
-			elif w_stag:
-				_restyle_panel(_intent_banner_panel, Color(0.085, 0.145, 0.128, 0.97), Color("#62f0b8"))
-				_lbl_intent_title.text = "✦ WARDEN STAGGERED — RIPOSTE STRIKE READY!"
-				_lbl_intent_detail.text = "Strike now with QUICK SLASH or HEAVY OVERHEAD for 1.75x Riposte damage!"
-			else:
-				var arc := String(tel.get("arc", duel.get("next_warden_arc", "HIGH")))
-				var sym := String(tel.get("symbol", "UP-TRI"))
-				var lbl := String(tel.get("label", "HIGH OVERHEAD"))
-				var unblk := bool(tel.get("is_unblockable", arc == "UNBLOCKABLE_HEAVY"))
-				_restyle_panel(
-					_intent_banner_panel,
-					Color(0.165, 0.082, 0.072, 0.97) if unblk else Color(0.095, 0.090, 0.072, 0.96),
-					Color("#eb6246") if unblk else Color("#e6aa42")
-				)
-				_lbl_intent_title.text = "TELEGRAPH [%s] %s · %s" % [sym, lbl, "UNBLOCKABLE (DODGE!)" if unblk else "PARRYABLE"]
-				_lbl_intent_detail.text = "Sidestep Dodge to evade this crushing heavy sweep!" if unblk else "Use TIMED PARRY to deflect & stagger, or press with QUICK SLASH / HEAVY OVERHEAD."
-
-		var can_fight := (status == "active")
-		for b: Button in [_btn_duel_quick, _btn_duel_heavy, _btn_duel_parry, _btn_duel_dodge, _btn_duel_yield]:
-			if is_instance_valid(b):
-				b.disabled = not can_fight
-
-		if is_instance_valid(_lbl_seal_banner):
-			_lbl_seal_banner.text = (
-				"✦ EARNED: WARDEN'S IRON SEAL (%d VICTORIES · +%dp VALOR)" % [int(duel.get("warden_victories", 1)), IRON_SEAL_VALOR_PENCE]
-				if seal_ok else
-				"TROPHY: Defeat the Vault Warden to claim the Warden's Iron Seal (+%dp valor)." % IRON_SEAL_VALOR_PENCE
-			)
-		if is_instance_valid(_lbl_duel_log_body):
-			var elog_v: Array = duel.get("exchange_log", []) as Array
-			if elog_v.is_empty():
-				_lbl_duel_log_body.text = "No exchanges yet. Read the G-33 telegraph glyph above."
-			else:
-				var lines: PackedStringArray = PackedStringArray()
-				for entry: Variant in elog_v:
-					lines.append("• " + String(entry))
-				_lbl_duel_log_body.text = "\n".join(lines)
-		if is_instance_valid(_lbl_vault_overview_body):
-			var vlines: PackedStringArray = PackedStringArray()
-			vlines.append("Braziers Lit: %d / %d (+%d%% sightline)" % [lit_n, BRAZIER_ORDER.size(), sight_pct])
-			for tid: String in TRAP_ORDER:
-				var td: Dictionary = _traps.get(tid, {}) as Dictionary
-				var st_tag := String(td.get("state", "armed")).to_upper()
-				vlines.append("%s: %s" % [String(td.get("label", tid)).replace(" Plate", ""), st_tag])
-			_lbl_vault_overview_body.text = "\n".join(vlines)
+			_lbl_panel_subtitle.text = "The way is yours" if won else "He stands his watch"
+		_update_status_pill(_pill_panel_status, "SEAL WON" if won else "ON WATCH", won, false)
 
 	if is_instance_valid(_lbl_footer_meta):
 		_lbl_footer_meta.text = ScreenWords.w("screen.warden.footer")
@@ -2996,29 +2288,9 @@ func _present_card(prof: Dictionary) -> void:
 		spec.merge(live_words.call(active_slot_id) as Dictionary, true)
 		last = ""
 	else:
-		var duel := get_warden_duel_state(active_slot_id)
-		var status := String(duel.get("status", "active"))
-		var tel: Dictionary = duel.get("telegraph", {}) as Dictionary
-		var heavy := bool(tel.get("is_unblockable", false))
 		spec["title"] = "The Vault Warden"
-		if status == "victory":
-			spec["body"] = "The Warden grounds his halberd and bows. The way is yours."
-		elif status == "defeat":
-			spec["body"] = "You are on one knee. The Warden waits; he has all the time there is."
-		elif bool(duel.get("warden_staggered", false)):
-			spec["body"] = "He is off his feet. Strike now, and strike hard."
-		elif heavy:
-			spec["body"] = "He draws the halberd back for a great sweep. No guard will hold it: get out of its way."
-		else:
-			spec["body"] = "He readies a %s. It can be parried." % String(tel.get("label", "high blow")).to_lower()
-		spec["facts"] = [{"k": "You", "v": "health %d of %d · breath %d" % [int(duel.get("player_hp_milli", 0)) / 1000, int(duel.get("player_max_hp_milli", 0)) / 1000, int(duel.get("player_stamina_milli", 0)) / 1000]},
-			{"k": "The Warden", "v": "health %d of %d · balance %d" % [int(duel.get("warden_hp_milli", 0)) / 1000, int(duel.get("warden_max_hp_milli", 0)) / 1000, int(duel.get("warden_poise_milli", 0)) / 1000]}]
-		if status == "active":
-			spec["choices"] = [{"id": "timed_parry", "text": "Parry", "hint": "Turn the blow, and he loses his balance"}, {"id": "sidestep_dodge", "text": "Step aside", "hint": "The answer to the great sweep"},
-				{"id": "quick_slash", "text": "A quick cut", "hint": "Little risk, little harm"}, {"id": "heavy_overhead", "text": "A heavy blow", "hint": "Slow; best when he is reeling"},
-				{"id": "yield_retreat", "text": "Yield", "hint": "There is no shame in it down here"}]
-		else:
-			spec["choices"] = [{"id": "again", "text": "Face him again", "hint": "He never refuses"}]
+		spec["body"] = "The Warden grounds his halberd and bows. The way is yours." if bool(prof.get("iron_seal_awarded", false)) else "He stands his watch before the vault, and does not stir."
+		spec["choices"] = []
 	spec["notice"] = {"title": "", "text": last} if last != "" else {}
 	ModalCard.present(_panel_root, _main_panel, spec, _on_card_choice, func() -> void: close_panel())
 
@@ -3028,7 +2300,6 @@ func _on_card_choice(id: String) -> void:
 		"look": action_trap_inspect(active_trap_id, active_slot_id)
 		"undo": action_trap_disarm_step(active_trap_id, active_slot_id)
 		"salvage": action_trap_salvage(active_trap_id, active_slot_id)
-		"again": action_warden_reset_sparring(active_slot_id)
 		"leave": close_panel()
 		"live":
 			var sid := active_slot_id
@@ -3039,8 +2310,6 @@ func _on_card_choice(id: String) -> void:
 				live_choice.call(id, active_slot_id)
 				if is_panel_open:
 					_refresh_overlay_ui()
-			else:
-				action_warden_duel_move(id, active_slot_id)
 
 
 # ==============================================================================
@@ -3155,28 +2424,6 @@ static func _update_status_pill(pill: PanelContainer, text: String, positive: bo
 		l.add_theme_color_override(&"font_color", fg)
 
 
-func _make_vital_bar(fill_col: Color, max_v: float) -> ProgressBar:
-	var pb := ProgressBar.new()
-	pb.min_value = 0.0
-	pb.max_value = max_v
-	pb.value = max_v
-	pb.show_percentage = false
-	pb.custom_minimum_size = Vector2(0.0, 11.0)
-	pb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	pb.rotation = 0.0
-	var bg := StyleBoxFlat.new()
-	bg.bg_color = Color("#12191c")
-	bg.border_color = Color("#3d4e50")
-	bg.set_border_width_all(1)
-	bg.set_corner_radius_all(2)
-	var fg := StyleBoxFlat.new()
-	fg.bg_color = fill_col
-	fg.set_corner_radius_all(2)
-	pb.add_theme_stylebox_override(&"background", bg)
-	pb.add_theme_stylebox_override(&"fill", fg)
-	return pb
-
-
 func _make_action_button(text: String, btn_name: String, primary: bool) -> Button:
 	var b := Button.new()
 	b.name = btn_name
@@ -3212,6 +2459,3 @@ func _make_action_button(text: String, btn_name: String, primary: bool) -> Butto
 	return b
 
 
-## The Warden's swing in words: "HIGH" -> "high", "UNBLOCKABLE_HEAVY" -> "great sweeping".
-static func _arc_word(arc: String) -> String:
-	return {"UNBLOCKABLE_HEAVY": "great sweeping", "THRUST": "thrusting"}.get(arc, arc.to_lower().replace("_", " "))

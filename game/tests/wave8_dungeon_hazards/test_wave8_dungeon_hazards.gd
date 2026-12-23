@@ -406,122 +406,54 @@ func _run() -> void:
 	)
 
 	# ==========================================================================
-	# SECTION 4: Vault Warden — Live CombatFeelDirector Duel, Iron Seal & Reset
+	# SECTION 4: Vault Warden: his card, what the record of the fight does (the fight itself: test_vault_warden)
 	# ==========================================================================
-	print("\n--- [4] Vault Warden Crypt Sentinel Duel (CombatFeelDirector), Iron Seal & Reset ---")
+	print("\n--- [4] Vault Warden: his card, his record, his seal ---")
 	var walker: CharacterBody3D = dung.get("_walker") as CharacterBody3D
 	walker.global_position = warden_beside["position"] as Vector3
 	cam.global_position = walker.global_position + Vector3(0.0, cfg.eye_height_m(), 0.0)
 	dung._unhandled_input(_make_action_press(&"interact"))
 	await _settle(2)
-
-	var duel0 := hw.get_warden_duel_state(0)
-	var tel0: Dictionary = duel0.get("telegraph", {}) as Dictionary
-	var btn_quick := hw.find_child("BtnDuelQuickSlash", true, false) as Button
-	var btn_heavy := hw.find_child("BtnDuelHeavyOverhead", true, false) as Button
-	var btn_parry := hw.find_child("BtnDuelTimedParry", true, false) as Button
-	var btn_dodge := hw.find_child("BtnDuelSidestepDodge", true, false) as Button
-	var btn_yield := hw.find_child("BtnDuelYield", true, false) as Button
-	var btn_reset := hw.find_child("BtnDuelReset", true, false) as Button
 	_check(
 		bool(dung.call(&"is_hazards_panel_open")) and hw.active_panel_mode == "warden"
-		and not bool(dung.get("_walking")) and bool(dung.get("_hazards_paused_walk"))
-		and bool(tel0.get("active", false)) and String(tel0.get("arc", "")) == "HIGH"
-		and btn_quick != null and btn_heavy != null and btn_parry != null and btn_dodge != null
-		and btn_yield != null and btn_reset != null,
-		"4A. Canonical `interact` near Vault Warden opens Duel Overlay with live HIGH telegraph & 6 UI actions"
+		and not bool(dung.get("_walking")) and bool(dung.get("_hazards_paused_walk")),
+		"4A. Canonical `interact` near the Vault Warden opens his card and holds the walker"
 	)
-
-	# Beat 1: Timed Parry against HIGH telegraph -> PERFECT_PARRY!
-	btn_parry.pressed.emit()
-	var duel_p := hw.get_warden_duel_state(0)
 	_check(
-		String(duel_p.get("last_outcome", "")) == "PERFECT_PARRY"
-		and int(duel_p.get("perfect_parries", 0)) == 1
-		and int(duel_p.get("last_hitstop_ticks", 0)) > 0
-		and bool(duel_p.get("warden_staggered", false))
-		and int(duel_p.get("player_hp_milli", 0)) == 100000,
-		"4B. Timed Parry against HIGH resolves PERFECT_PARRY (0 dmg, hit-stop=%dt, Warden staggered)" % int(duel_p.get("last_hitstop_ticks", 0))
+		hw.find_children("BtnDuel*", "Button", true, false).is_empty() and not hw.has_method(&"action_warden_duel_move"),
+		"4B. No fight by buttons is left on the card"
 	)
-
-	# Beat 2: Heavy Overhead Riposte against staggered Warden!
-	var whp_before_heavy := int(duel_p.get("warden_hp_milli", 120000))
-	btn_heavy.pressed.emit()
-	var duel_h := hw.get_warden_duel_state(0)
-	var tel_unblk: Dictionary = duel_h.get("telegraph", {}) as Dictionary
+	dung._unhandled_input(_make_action_press(&"menu_back"))
+	await _settle(2)
 	_check(
-		String(duel_h.get("last_outcome", "")) == "RIPOSTE_STRIKE"
-		and int(duel_h.get("ripostes_landed", 0)) == 1
-		and int(duel_h.get("warden_hp_milli", 120000)) < whp_before_heavy - 35000
-		and int(duel_h.get("last_hitstop_ticks", 0)) > 0,
-		"4C. Heavy Overhead on staggered Warden lands RIPOSTE_STRIKE (Warden HP %d -> %d)" % [
-			whp_before_heavy / 1000, int(duel_h.get("warden_hp_milli", 0)) / 1000
-		]
+		not bool(dung.call(&"is_hazards_panel_open")) and bool(dung.get("_walking")) and not bool(dung.get("_hazards_paused_walk")),
+		"4C. Closing the card gives the walker back"
 	)
 
-	# Beat 3: Sidestep Dodge against Warden's telegraphed UNBLOCKABLE_HEAVY!
-	var php_before_dodge := int(duel_h.get("player_hp_milli", 100000))
-	btn_dodge.pressed.emit()
-	var duel_d := hw.get_warden_duel_state(0)
+	var won := [0]
+	hw.warden_defeated.connect(func(sid: int, rec: Dictionary) -> void: won[0] += int(sid == 0 and String(rec["seal_id"]) == "wardens_iron_seal"))
+	hw.record_live_duel(0, "defeat", 5)
+	var lost := hw.get_warden_duel_state(0)
 	_check(
-		String(tel_unblk.get("arc", "")) == "UNBLOCKABLE_HEAVY"
-		and String(duel_d.get("last_outcome", "")) == "SIDESTEP_DODGE"
-		and int(duel_d.get("dodges_landed", 0)) == 1
-		and int(duel_d.get("player_hp_milli", 0)) == php_before_dodge,
-		"4D. Sidestep Dodge cleanly evades UNBLOCKABLE_HEAVY (0 dmg taken, dodges=%d)" % int(duel_d.get("dodges_landed", 0))
+		String(lost.get("status", "")) == "defeat" and not bool(lost.get("iron_seal_awarded", true)) and int(won[0]) == 0,
+		"4D. A fight lost is recorded and gives no seal"
 	)
-
-	# Fight through Parry -> Heavy Riposte -> Quick Slash until Vault Warden defeated!
-	var guard_loop := 0
-	var used_quick := false
-	while String(hw.get_warden_duel_state(0).get("status", "")) == "active" and guard_loop < 12:
-		var ds := hw.get_warden_duel_state(0)
-		var dtel: Dictionary = ds.get("telegraph", {}) as Dictionary
-		if bool(ds.get("warden_staggered", false)):
-			if not used_quick:
-				btn_quick.pressed.emit()
-				used_quick = true
-			else:
-				btn_heavy.pressed.emit()
-		elif bool(dtel.get("is_unblockable", false)):
-			btn_dodge.pressed.emit()
-		else:
-			btn_parry.pressed.emit()
-		guard_loop += 1
-
+	hw.record_live_duel(0, "victory", 7)
 	var duel_win := hw.get_warden_duel_state(0)
 	var seal_ring := hw.find_child("WardenIronSealHalo", true, false) as MeshInstance3D
 	_check(
-		used_quick and String(duel_win.get("status", "")) == "victory"
-		and int(duel_win.get("warden_hp_milli", 1)) == 0
-		and bool(duel_win.get("iron_seal_awarded", false))
-		and int(duel_win.get("warden_victories", 0)) == 1
+		String(duel_win.get("status", "")) == "victory" and bool(duel_win.get("iron_seal_awarded", false))
+		and int(duel_win.get("warden_victories", 0)) == 1 and int(won[0]) == 1
 		and seal_ring != null and seal_ring.visible,
-		"4E. Tactical Parry/Dodge/Slash/Heavy exchanges defeat Vault Warden & award Warden's Iron Seal",
-		"turns=%d status=%s seal=%s" % [int(duel_win.get("turn_index", 0)), String(duel_win.get("status", "")), str(duel_win.get("iron_seal_awarded", false))]
+		"4E. A fight won gives the Warden's Iron Seal, once, and shows it"
 	)
-
-	# Reset Sparring Challenge preserves trophy while restoring full combatant vitals!
-	btn_reset.pressed.emit()
-	var duel_rst := hw.get_warden_duel_state(0)
+	hw.record_live_duel(0, "retreated", 2)
+	hw.open_warden_duel_panel(0)
+	var again := hw.get_warden_duel_state(0)
+	hw.close_panel()
 	_check(
-		String(duel_rst.get("status", "")) == "active"
-		and int(duel_rst.get("warden_hp_milli", 0)) == 120000
-		and int(duel_rst.get("player_hp_milli", 0)) == 100000
-		and bool(duel_rst.get("iron_seal_awarded", false))
-		and int(duel_rst.get("warden_victories", 0)) == 1,
-		"4F. Reset Sparring Challenge restores full HP/Poise for rematch while preserving Iron Seal trophy"
-	)
-
-	# Yield / Retreat closes duel overlay cleanly and restores walk mode!
-	btn_yield.pressed.emit()
-	await _settle(2)
-	var duel_ret := hw.get_warden_duel_state(0)
-	_check(
-		String(duel_ret.get("status", "")) == "retreated"
-		and not bool(dung.call(&"is_hazards_panel_open"))
-		and bool(dung.get("_walking")) and not bool(dung.get("_hazards_paused_walk")),
-		"4G. Yield / Retreat closes Vault Warden Duel Overlay cleanly & restores walker movement"
+		String(again.get("status", "")) == "active" and bool(again.get("iron_seal_awarded", false)),
+		"4F. Who walked away may face him again, and keeps the seal he had"
 	)
 
 	# ==========================================================================
@@ -548,31 +480,29 @@ func _run() -> void:
 
 	# Slot 1 disarms & salvages trap_2 and hits its own Warden instance -> Slot 0 completely unaffected!
 	var s0_parts_before := int(hw.get_slot_profile(0).get("bronze_dart_parts", 0))
-	var s0_whp_before := int(hw.get_warden_duel_state(0).get("warden_hp_milli", 0))
+	var s0_status := String(hw.get_warden_duel_state(0).get("status", ""))
 	hw.action_trap_inspect("trap_2", 1)
 	var t2_req := int(hw.get_trap_state("trap_2").get("steps_required", 3))
 	for _s2 in t2_req:
 		hw.action_trap_disarm_step("trap_2", 1)
 	hw.action_trap_salvage("trap_2", 1)
-	hw.action_warden_duel_move("quick_slash", 1)
+	hw.record_live_duel(1, "defeat", 3)
 
 	var s0_parts_after := int(hw.get_slot_profile(0).get("bronze_dart_parts", 0))
 	var s1_parts_after := int(hw.get_slot_profile(1).get("bronze_dart_parts", 0))
-	var s0_whp_after := int(hw.get_warden_duel_state(0).get("warden_hp_milli", 0))
-	var s1_whp_after := int(hw.get_warden_duel_state(1).get("warden_hp_milli", 0))
 	_check(
 		s0_parts_after == s0_parts_before and s1_parts_after == 2
-		and s0_whp_after == s0_whp_before and s1_whp_after < 120000,
-		"5B. Slot 1 trap salvage & Warden strike isolate strictly to Slot 1 (0 cross-slot bleed to Slot 0)",
-		"s0_parts=%d s1_parts=%d s0_whp=%d s1_whp=%d" % [s0_parts_after, s1_parts_after, s0_whp_after, s1_whp_after]
+		and String(hw.get_warden_duel_state(0).get("status", "")) == s0_status and String(hw.get_warden_duel_state(1).get("status", "")) == "defeat",
+		"5B. Slot 1 trap salvage & its lost fight isolate strictly to Slot 1 (0 cross-slot bleed to Slot 0)",
+		"s0_parts=%d s1_parts=%d" % [s0_parts_after, s1_parts_after]
 	)
 
 	cap0.clear_captions()
 	cap1.clear_captions()
-	hw.action_warden_duel_move("sidestep_dodge", 1)
+	hw.action_trap_inspect("trap_0", 1)
 	_check(
 		cap0.visible_caption_count() == 0 and cap1.visible_caption_count() >= 1,
-		"5C. Slot 1 combat cues route exclusively to Slot 1 CaptionStrip (0 bleed to Slot 0)",
+		"5C. Slot 1 cues route exclusively to Slot 1 CaptionStrip (0 bleed to Slot 0)",
 		"cap0=%d cap1=%d" % [cap0.visible_caption_count(), cap1.visible_caption_count()]
 	)
 
@@ -662,7 +592,6 @@ func _run() -> void:
 		"slot0_parts": int(hw.get_slot_profile(0).get("bronze_dart_parts", 0)),
 		"slot1_parts": int(hw.get_slot_profile(1).get("bronze_dart_parts", 0)),
 		"slot0_seal": bool(hw.get_slot_profile(0).get("iron_seal_awarded", false)),
-		"slot1_whp": s1_whp_after,
 	}
 
 	# ==========================================================================

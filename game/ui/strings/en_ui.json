@@ -2987,7 +2987,6 @@
     "screen.warden.difficulty_fair": "fair",
     "screen.warden.difficulty_hard": "hard",
     "screen.warden.footer": "Water drips somewhere in the dark.",
-    "screen.warden.subtitle_duel": "{name} faces the vault warden · exchange {beat}",
     "screen.warden.subtitle_idle": "The Sunken Vault",
     "screen.warden.subtitle_trap": "{name} works at a trap",
     "screen.warden.trap_default": "Vault trap",
