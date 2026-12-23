@@ -1,5 +1,7 @@
-# Result 1223_191548_creatures (part, 9 to come, 19:41 UTC, by GT3)
+# Result 1223_191548_creatures (part, 9 to come, 19:43 UTC, by GT3)
 - branch: claude/prod-roost-beast @ 999af14f6; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
+
+**No red so far on 999af14f.** test_big_foe_camera (from the older list 180636) is green too: the six BC1 rows of 2a274c78, den mother and ember wyrm chest to chest, are gone (07e01744 itself is not in it).
 
 6 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
 
