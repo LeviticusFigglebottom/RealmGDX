@@ -1,6 +1,6 @@
-# Result 1223_071447_dungeons (part, 14 to come, 07:29 UTC, by GT8)
+# Result 1223_071447_dungeons (part, 13 to come, 07:30 UTC, by GT8)
 - branch: claude/prod-moments-one @ 92923f95; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 exit 0, 0 not 0, 14 to come**
+- **4 exit 0, 0 not 0, 13 to come**
 
 `test_site_dungeon_save.gd` and `test_site_dungeons.gd` do not exist on this commit, nor on claude/pc-one-trial or claude/prod-moments (only `site/site_dungeon_save.gd`, which is no test). In their place run here: test_site_dungeon_play, _plan, _build, _entrance, _story. Please name the ones meant if others were.
 
@@ -16,6 +16,7 @@
 | world/dungeons/tests/test_site_moments.gd -- --only=mine | 0 | 263 | 0 | 0 |
 | world/dungeons/tests/test_site_moments.gd -- --only=catacomb | 0 | 209 | 0 | 0 |
 | world/dungeons/tests/test_site_moments.gd -- --only=barrow | 0 | 277 | 0 | 0 |
+| world/dungeons/tests/test_site_moments.gd -- --only=smugglers_cove | 0 | 300 | 0 | 0 |
 
 **world/dungeons/tests/test_site_moments.gd -- --only=mine** (rc=0, 263s)
 ```
@@ -30,4 +31,9 @@ SUMMARY test_site_moments: 4 passed, 0 failed
 **world/dungeons/tests/test_site_moments.gd -- --only=barrow** (rc=0, 277s)
 ```
 SUMMARY test_site_moments: 5 passed, 0 failed
+```
+
+**world/dungeons/tests/test_site_moments.gd -- --only=smugglers_cove** (rc=0, 300s)
+```
+SUMMARY test_site_moments: 4 passed, 0 failed
 ```
