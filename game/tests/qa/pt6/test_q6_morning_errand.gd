@@ -5,7 +5,7 @@ extends SceneTree
 ##   QE1  while the stalls are shuttered the banner does not stand at one (the board is part of the same errand)
 ##   QE2  once they open: while ANY stall is kept, the one under the banner is, each quarter hour until ten
 ##   QE3  the control: at some of those hours a stall IS kept, so the banner had somewhere better to point
-## RED on pc-playtest3 b39e1a4d5. The cure: quest_goal.gd `_stall` takes the nearest stall that is kept now, else the board.
+## RED on pc-playtest3 b39e1a4d5; planted (`-- --planted`): the old rule again. The cure: quest_goal.gd `_stall` takes the nearest stall that is kept now, else the board.
 ##   godot --headless --path game --script res://tests/qa/pt6/test_q6_morning_errand.gd
 const FD := preload("res://tests/slice_ws2/test_flagon_door.gd")
 const LineT := preload("res://quests/orientation/orientation_line.gd")
@@ -15,6 +15,7 @@ var fails := 0
 
 func _initialize() -> void:
 	AudioServer.set_bus_mute(0, true)
+	GoalT.planted_nearest = OS.get_cmdline_user_args().has("--planted")
 	_run.call_deferred()
 
 
