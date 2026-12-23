@@ -1,5 +1,7 @@
 # STATUS QA (independent auditor)
 
+**2026-12-23 17:45 UTC, the fifth QA session: `qa/AUDIT_6.md`, the first page, on `pc-playtest3` b39e1a4d5. Nothing met so far stops the build.** The goal is on the compass, he stands well, the arms lie on the body, everybody answers, no save loses anything, a journey of the published build opens. **The worst thing left:** on the first morning the compass leads him to shut stalls for an hour (red test `test_q6_morning_errand.gd` on `claude/cloud-qa-pl3`). Still being played: the map, the guard, the day after the yard; now on the newer tip 85539dd18.
+
 **2026-12-23 16:00 UTC, the fifth QA session, on the handoff of 13:41: `AUDIT_6.md` begun, on `claude/pc-playtest3` 681d7359e.** Work tree `claude/cloud-qa-pl3` (the playtest plus all of QA's drivers); toolchain being built. Order: the minute of looking and the owner's five points, the guided hour by keys, the saves, the evening with next4's new things; then a second and a third preset on next5.
 
 **2026-12-23 13:41 UTC, the fourth QA session: `qa/AUDIT_5.md`, one page, grades and the ten that would help most. SP's twenty rows are all answered (`qa/ROWS_3.md`).**

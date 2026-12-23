@@ -1,0 +1,65 @@
+# QA audit 6 (2026-12-23, from 16:00 UTC): the next playtest before the owner gets it
+
+**Tree:** `claude/pc-playtest3` b39e1a4d5, seed 1 (the seed New Journey offers), A Guided Beginning unless said. Drivers and the red test: `claude/cloud-qa-pl3`, `game/tests/qa/pt6/`. About 20 runs by keys; no script error in any of them. Three runs were killed for lack of memory and played again.
+**Pictures:** `look6/`, software renderer, **NOT GPU-verified**: shapes, stance, places and words only; never colour or light (the red and blue grass is this renderer's).
+**First page.** Still being played: the map, the drawn stance after the first blow, the guard, the first day after the yard.
+
+## Verdict
+**Nothing met so far stops this build. The owner's first complaint of this morning is answered: he now stands like a man, and the compass knows where he is going.** What is left is no longer the first minute but the first morning: the goal sends the newcomer to shut stalls for the better part of an hour.
+
+## 1. The owner's five points, as he would meet them
+| Point | Now | What I saw |
+| --- | --- | --- |
+| The goal on the compass | **yes, B+** | From the first frame a gilt banner over the Flagon, "45 paces"; at the edge with an arrow when he turns away. It stands exactly over the right roof |
+| The map | *being looked at* | |
+| Standing | **yes, B+** | Weight on one leg, arms hanging, sword at the hip, shield on the back by its strap (`look6/at_ease.jpg`) |
+| What hangs on the body | **yes, B+** | Both lie against the body from all four sides; also at a walk and at a run (`moving_and_drawn.jpg`) |
+| The shield down until he raises it | **yes, as far as seen** | Arms away at peace in every picture, nothing in his view in first person (`through_his_eyes.jpg`). After a blow he stands with the shield up beside him; how long is being measured |
+
+## 2. The first day, by who does only what the goal says and goes only where the compass points
+Three plays, the same faults each time.
+| When | What happens | |
+| --- | --- | --- |
+| 15:00 | The curtain says **"The road ends at dusk, at a village with its lamps already lit"**; it rises on a bright afternoon, and the card beside him says "with the afternoon half gone" | Cured on next5; this build still has it |
+| 15:00 to 16:15 | To the door, in, Marta. Clear, each step done by the one key it names | good |
+| **16:15 to 18:00** | The goal is "Rest the night", and **nothing on the screen says that beds are let from dusk**. Only Marta says so, and only if he asks her. The card says "Ask Marta for the room": he asks and is refused. An hour and three quarters to fill | **2** |
+| **07:00 to 07:55** | Marta wakes him: "Buy at the market". The banner stands over **a shuttered stall** ("Its keeper opens it at half past seven"), then over **one without a keeper** ("come back when someone stands behind the counter"), three to five times. He has his grain at 07:55, 07:55 and 08:03 | **1** |
+| 08:00 to 08:50 | Aldric's yard. Guard and parry are good lessons, his words are the best of the day. **The heavy blow is taught as "(Mouse 5)"**, a button most mice do not have. Holding the left button does it too, and nobody says so | **3** |
+| the same | For the four lessons on the straw men the banner and the card's hint still say "Go to Ser Aldric and **spar with him** (E)" | 4 |
+
+## 3. Everybody he stops before
+**Yes: 20 of 20 people answered** (three walks; most of them before Marta's welcome), nearly all within a tenth of a second and in words of their own. The cure of this morning holds. It is quiet too: in the first 80 minutes one or two notices. (V198 only half looked at: on one walk the forge and "Ask Bram Ironheel to join you" came up a minute apart, because he had stopped before Bram.)
+**What he hears, though:**
+- **He has two old teachers, one out of doors and one in the Flagon.** Edyth in the farmlands: "Look who the road brought back. I taught you your trade once." Odile at the Flagon: "I still remember teaching you your letters." The valley and the inn seem to choose his one acquaintance each for itself (`journey_start.gd` "mentor", `opening_director.gd` 457). And the card has just called him a stranger. (X, Z)
+- **Every one of them can be courted at first sight:** "Court Orin", "Court Garren", "Court Edyth", beside Charm, Bribe and Threaten, in the first minute of the acquaintance: ten or eleven things to say to somebody who has said good day. (X, SK)
+- Torwald still offers **"Bread for Fenarfell"**, which cannot be done. (known; MQ)
+
+## 4. Saving: nothing lost
+| Moment | F5, F9 | Title, Continue |
+| --- | --- | --- |
+| The first minute, sword just drawn | all kept (he has put the sword away: right) | all kept |
+| Grain bought, through his own eyes | **looks over his own shoulder again** (known, V189) | all else kept |
+| Inside the Flagon | saved in there | he stands at the door outside, the step kept |
+| The morning after, at the notice board | all kept | all kept |
+| In the bout with Ser Aldric | all kept | all kept |
+| Beaten down at the crag | he gets up again with 31 health, purse and pack untouched | not played |
+
+**A journey of the published playtest (34a68b2fa), made in that very build,** with grain bought and the Flagon entered: opens by Continue in this one at the same place, minute, purse, pack and quest; saves; opens again. **Yes.**
+
+## 5. An evening with what is new, by one who is told nothing (seed 1)
+Three days in The Open World and two in "A Land at War": he tries every word the HUD shows him, asks everybody for rumours and how things are.
+| | Does he find it? |
+| --- | --- |
+| **A quarrel in town** | **Yes, B+.** On day two four people name it by themselves ("Half the town's for Torwald and half for Maelis. The watch's pay, if you're asking"), and on day three the paper is in his way: "Put in a word with Torwald and Maelis" |
+| **A bond** | **Yes.** Four people to ride with him by their own words on the HUD, and courting, too early (above) |
+| **A house** | **Yes, by walking past it:** "For sale: Eastgate Cottage, 200 coppers". Nobody in town speaks of it |
+| **A war side** | **No.** In "A Land at War" about 28 talks, the board and the hall: **not one sentence names the war.** U has the cure on `cloud-u-next`; it is not in this build |
+| **A siege** | **No,** in neither |
+
+## The most useful things to do, in this order
+1. **The banner goes to a stall that is kept, and to the board until one is.** `quest_goal.gd` `_stall` takes the nearest stall and never asks whether anybody stands behind it. **Red test:** `test_q6_morning_errand.gd` (QE1, QE2). (PC interface, MQ)
+2. **"Rest the night" says from when.** One half sentence on the card: "She lets her rooms from dusk"; the goal line may say "Pass the time till dusk". (MQ, Z)
+3. **The heavy blow taught by the button he has:** "hold the left button". (SK, T: whatever `{heavy_attack}` prints when it is a side button)
+4. **Banner and hint to the straw men** while the lesson is on the straw men. (MQ, PC interface)
+5. **"A Land at War" names its war.** Take U's cure before the owner tries that card. (U, Z)
+6. **One old teacher, the same indoors and out,** and courting only after a second meeting. (X)
