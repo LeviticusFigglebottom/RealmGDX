@@ -43,7 +43,7 @@ func _trees(v: LivingValley, form: Node, mid: Vector3, rad: float, say := false)
 		if c == null or (is_instance_valid(form) and form.is_ancestor_of(c)):
 			continue
 		var d: Variant = PhysicsServer3D.shape_get_data(PhysicsServer3D.body_get_shape(hit["rid"], int(hit["shape"])))
-		if d is Vector3:
+		if d is Vector3 and (d as Vector3).x < 20.0:      # (a box of 64 m is the pager's own: ground still to come, held shut)
 			n += 1
 			if say:
 				print("    %s of %s, half %s, %s" % [c.name, str(c.get_path()).right(70), str(d), str(PhysicsServer3D.body_get_shape_transform(hit["rid"], int(hit["shape"])).origin + c.global_position)])
@@ -128,7 +128,9 @@ func _one(p: Variant, pl: ValleyPlaces, vm: ValleyMounts, r: Dictionary) -> void
 	else:
 		print("  %s lies %.0f m off the road, farther than it is made out (%.0f)" % [f, far, ScenicStand.seen_m("sc:" + f)])
 	var floor_in := await _stand_near(p, at, yaw, OFF_M)
-	if not floor_in:                                  # a busy machine: the ground gets another while
+	for more in 5:                                    # a busy machine: the ground gets another while
+		if floor_in:
+			break
 		floor_in = await ground_ready(p, v.player_actor.global_position, at)
 	for i in 600:
 		if pl.scenic.is_up(id):

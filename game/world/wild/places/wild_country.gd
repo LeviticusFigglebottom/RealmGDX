@@ -247,7 +247,7 @@ func _near(t: CountryTerrain, at: Vector2, r0: float, r1: float, key: int, world
 		if ground_ok(t, q.x, q.y) == "":
 			if level_m <= 0.0:
 				return Vector3(q.x, t.height(q.x, q.y), q.y)
-			var s := unevenness(t, q, level_m)
+			var s := unevenness(t, q, level_m, best_s)
 			if s < best_s - 0.01:
 				best_s = s
 				best = Vector3(q.x, t.height(q.x, q.y), q.y)
@@ -255,7 +255,8 @@ func _near(t: CountryTerrain, at: Vector2, r0: float, r1: float, key: int, world
 
 
 ## The metres between the highest and the lowest of the ground round `q`, water and roads counted as cliffs.
-static func unevenness(t: CountryTerrain, q: Vector2, rad: float) -> float:
+## `good`: no need to look closer once it is worse than that.
+static func unevenness(t: CountryTerrain, q: Vector2, rad: float, good := INF) -> float:
 	var lo := INF
 	var hi := -INF
 	var off := 0.0
@@ -265,7 +266,12 @@ static func unevenness(t: CountryTerrain, q: Vector2, rad: float) -> float:
 		var h := t.height(p.x, p.y)
 		lo = minf(lo, h)
 		hi = maxf(hi, h)
-		if t.road_edge(p.x, p.y) < 1.0 or t.river_edge(p.x, p.y) < 1.0 or not t.building_clear(p.x, p.y):
+		if t.road_edge(p.x, p.y) < 1.0 or t.river_edge(p.x, p.y) < 1.0:
+			off += 3.0
+		if hi - lo + off >= good:
+			return hi - lo + off
+	for k in 4:                                          # pads last: the dearest question
+		if not t.building_clear(q.x + cos(TAU * float(k) / 4.0) * rad, q.y + sin(TAU * float(k) / 4.0) * rad):
 			off += 3.0
 	return hi - lo + off
 
@@ -430,6 +436,8 @@ func add_scenic(world_seed: int, t: CountryTerrain, out: Array, nests: Array, de
 			ranked.sort_custom(func(x: Array, y: Array) -> bool: return float(x[0]) < float(y[0]) or (float(x[0]) == float(y[0]) and int(x[1]) < int(y[1])))
 			if out.any(func(o: Dictionary) -> bool: return String(o["poi"]) == poi):
 				continue
+			var steep := {}                                  # the best of those a horse would refuse on the way up from the road: only if there is no other
+			var steep_s := INF
 			for k in at.size():
 				key += 1
 				var q := _near(t, at[int(ranked[k][1])] as Vector2, 10.0, 90.0, key, world_seed, ScenicStand.radius_of(poi))
@@ -438,7 +446,35 @@ func add_scenic(world_seed: int, t: CountryTerrain, out: Array, nests: Array, de
 				if nests.any(func(n: Dictionary) -> bool: return Vector2((n["pos"] as Vector3).x - q.x, (n["pos"] as Vector3).z - q.z).length() < den_clear_m):
 					continue
 				var row := _row(poi, q, "scenic", {"yaw": road_yaw(roads_v, Vector2(q.x, q.z)), "road": road_point(roads_v, Vector2(q.x, q.z))})
+				if ScenicStand.seen_m(poi) > 0.0:
+					var rough := unevenness(t, Vector2(q.x, q.z), ScenicStand.radius_of(poi), LEVEL_M)
+					if rough >= LEVEL_M or steepest(t, Vector2(q.x, q.z), row["road"]) > RIDE_SLOPE:
+						if rough < steep_s:
+							steep_s = rough
+							steep = row
+						continue
+				steep = {}
 				out.append(row)
 				added.append(row)
 				break
+			if not steep.is_empty():
+				out.append(steep)
+				added.append(steep)
 	return added
+
+
+const LEVEL_M := 1.4             # a form stands on ground no rougher than this from edge to edge, where there is such
+const RIDE_SLOPE := 0.52          # metres up a metre, over four: a horse refuses 36 degrees (data/ai/mounts.json max_climb_deg), and the ground has steps
+
+
+## The steepest of the straight way from `a` to `b`, metres of height a metre, over 4 m at a time; not beyond 200 m.
+static func steepest(t: CountryTerrain, a: Vector2, b: Vector2) -> float:
+	var n := mini(int(a.distance_to(b) / 4.0), 50)
+	var worst := 0.0
+	var h0 := t.height(a.x, a.y)
+	for i in n:
+		var p := a.move_toward(b, 4.0 * float(i + 1))
+		var h := t.height(p.x, p.y)
+		worst = maxf(worst, absf(h - h0) / 4.0)
+		h0 = h
+	return worst

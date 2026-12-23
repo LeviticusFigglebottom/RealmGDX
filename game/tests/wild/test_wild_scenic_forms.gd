@@ -9,7 +9,7 @@ extends SceneTree
 ##   SF5  four workers shaping at once give what the main thread gives
 ##   SF6  the stand: up when he comes near, gone when he leaves, walls without a display, its ground held against the woods
 ##        (planted: ground not held is caught)
-##   SF7  a scenic place turns its open side to the nearest road and takes the most level of the ground it may have
+##   SF7  a scenic place turns its open side to the nearest road and takes the most level of the ground it may have; a way too steep for a horse is seen as such
 ##
 ## Run: godot --headless --path game --script res://tests/wild/test_wild_scenic_forms.gd
 
@@ -29,6 +29,11 @@ class Slope extends RefCounted:
 		return 40.0 + x * k + z * k * 0.5 - (0.0 if laid else 0.5)
 	func terrain_field_at(_x: float, _z: float) -> Variant:
 		return self if laid else null
+
+
+class Hill extends WildCountry.CountryTerrain:
+	func height(x: float, _z: float) -> float:
+		return 10.0 * smoothstep(30.0, 45.0, x)
 
 
 func _initialize() -> void:
@@ -228,7 +233,10 @@ func _run() -> void:
 		var step := q + Vector2(sin(yaw), cos(yaw)) * 10.0
 		if WildCountryNests.road_dist(roads, step) > WildCountryNests.road_dist(roads, q) - 9.5 and WildCountryNests.road_dist(roads, q) > 14.0:
 			off.append(str(q))
-	_gate("SF7", off.is_empty(), "its open side to the road", str(off))
+	var hill := Hill.new()
+	if WildCountry.steepest(hill, Vector2(0, 0), Vector2(80, 0)) < 0.5 or WildCountry.steepest(hill, Vector2(0, 0), Vector2(0, 80)) > 0.05:
+		off.append("the steepest of the way is misread")
+	_gate("SF7", off.is_empty(), "its open side to the road; the way up from it is measured", str(off))
 	print("test_wild_scenic_forms: %d/%d passed" % [checks - fails, checks])
 	quit(1 if fails > 0 else 0)
 

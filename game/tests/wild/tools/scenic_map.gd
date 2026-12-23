@@ -24,7 +24,17 @@ func _run() -> void:
 		var dens := WildCountryNests.new(wc).plan(int(s), t, list)
 		var t0 := Time.get_ticks_msec()
 		var rows := wc.add_scenic(int(s), t, list, dens)
-		print("SEED %s: %d scenic, %d ms" % [s, rows.size(), Time.get_ticks_msec() - t0])
+		print("SEED %s: %d scenic, %d ms (roads and hamlets before them %.0f ms)" % [s, rows.size(), Time.get_ticks_msec() - t0, float(wc.stats["ms"])])
+		t0 = Time.get_ticks_usec()
+		for i in 1000:
+			t.height(300.0 + float(i) * 0.3, 400.0)
+		var t1 := Time.get_ticks_usec()
+		for i in 1000:
+			t.road_edge(300.0 + float(i) * 0.3, 400.0)
+		var t2 := Time.get_ticks_usec()
+		for i in 1000:
+			t.building_clear(300.0 + float(i) * 0.3, 400.0)
+		print("  a height %.0f us, a road's edge %.0f us, a pad %.0f us" % [(t1 - t0) / 1000.0, (t2 - t1) / 1000.0, (Time.get_ticks_usec() - t2) / 1000.0])
 		for r: Dictionary in rows:
 			var at: Vector3 = r["pos"]
 			var f := String(r["poi"]).trim_prefix(WildPlaces.SCENIC)
