@@ -112,7 +112,7 @@ static func nightly(s: Object) -> void:
 	_sort_apply(s, cmds)
 	_fade_opinions_of_players(s, ids)
 	for k: Variant in s.silenced.keys():
-		if int(s.silenced[k]) > 0 and int(s.silenced[k]) <= int(s.tick):
+		if int(s.silenced[k]) > 0 and int(s.silenced[k]) <= int(s.tick) and not planted_fear_forever:
 			s.silenced.erase(k)                        # the fear has worn off
 	s.forget_events()
 

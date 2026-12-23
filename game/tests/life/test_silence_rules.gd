@@ -49,7 +49,12 @@ func _boot(coin := 900) -> void:
 	dl.advance_to_hour(11)
 	law = ValleyLaw.of(s)
 	law.pay(0, coin - law.purse(0))
-	dl.eyes[0] = func() -> Dictionary: return {"pos": Vector3.ZERO, "observers": near, "los": Callable()}
+	dl.eyes[0] = _look
+
+
+## The scene's eyes (a method, not a lambda: a session may outlive this script).
+func _look() -> Dictionary:
+	return {"pos": Vector3.ZERO, "observers": near, "los": Callable()}
 
 
 func _id(key: String) -> int:
@@ -171,7 +176,7 @@ func _run() -> void:
 	var first := law.silence_stake(0, int(w4[0]))
 	var hidden := law.silence_stake(0, int(w4[1]))
 	dl.dialogue.choose(pid, int(w4[1]), "open")
-	var told := dl.dialogue.choose(pid, int(w4[1]), "topic:your_deeds")
+	var told: Dictionary = dl.dialogue.choose(pid, int(w4[1]), "topic:your_deeds")
 	var after := law.silence_stake(0, int(w4[1]))
 	_gate("SR4", w4.size() == 2 and not first.is_empty() and hidden.is_empty() and not after.is_empty() and "stall" in _label(told, "attitude:bribe")
 		and law.silence_stake(0, _id("odile_vane")).is_empty(), "offered only over what the player can know they saw", [first.get("bribe", {}).get("label", ""), _label(told, "attitude:threaten")])
@@ -244,7 +249,7 @@ func _run() -> void:
 
 	# ---- SR10: saves ----
 	var marks: Dictionary = dl.store.silenced.duplicate()
-	var cap: Dictionary = JSON.parse_string(JSON.stringify(ValleyPeopleSave.capture_people(dl)))
+	var cap: Dictionary = ValleyPeopleSave.capture_people(dl)
 	dl.store.silenced.clear()
 	ValleyPeopleSave.restore_people(dl, cap)
 	var kept: bool = not marks.is_empty() and dl.store.silenced == marks
@@ -256,9 +261,8 @@ func _run() -> void:
 	var older: Object = ValleyPeople.build(3, 0)
 	older.load_snapshot(var_to_bytes(old))
 	var k0 := String(marks.keys()[0])
-	for h: Variant in other.info:
-		other.info[h] = (other.info[h] as Array).filter(func(r: Dictionary) -> bool: return int(r.event) != int(k0.get_slice(":", 1)))
 	var had: bool = other.silenced == marks
+	other.info.clear()                   # nobody remembers it any more, nor the bribe it was the cause of
 	other.goals.clear()
 	other.set_tick(int(other.tick) + 61 * 1440)
 	other.forget_events()
