@@ -780,7 +780,7 @@ func _seat(lv: Node, claimant: int) -> bool:
 		var row: Dictionary = row_v
 		if int(row.get("slot", -1)) == slot:
 			actor = int(row.get("person", 0))
-	var chk: Dictionary = ch.call(&"seat_check", actor, realm, claimant)
+	var chk: Dictionary = ch.call(&"seat_check", actor, realm, claimant)   # signal_fit: ok the Chronicle's own (chronicle/src, OP_P_SEAT), asked for by has_method above
 	last_seat["reason"] = String(chk.get("reason", ""))
 	if not bool(chk.get("ok", false)):
 		return false
