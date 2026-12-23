@@ -15,13 +15,16 @@ extends SceneTree
 ##   SAVE     the record goes through the save and back, byte for byte; who never heard of it keeps his old bytes
 ##   DATA     every word the code asks for is there
 ##   BOUND    sixty days on three worlds, a hand on the strip, coin on Tessa's cart, the pines by each of the three orders:
-##            with his own honest day and a stall beside it no more than twice an honest day (HONEST_DAY_CP)
+##            with his own work and stall beside it no more than twice an honest day (HONEST_DAY_CP)
 ##   PLANTED  each of these caught: a wood without end, a host that takes nothing, half a day in a save, a hand without
-##            traits in a save, a ctx settled twice, stalls that never fill
+##            traits in a save, a wood and stalls without end
 ## Exit code = failures. Run: godot --headless --path game --script res://scenes/valley/n/tests/test_n_upland_unit.gd
 
 const HONEST_DAY_CP := 166       # test_n_mixed_week_e2e
-const STALL_DAY_CP := 90         # test_n_month_e2e: his own counter, days 20 to 30
+## His own work and his own stall together, days 20 to 30 of a lived month without hands (docs month.md: 1711 for ten days). The first
+## draft of BOUND added the stall's 90 to the fresh hand's 166 and read 363: that counts the stall twice, for by then the stalls are
+## full of what he sells himself. test_n_month_e2e MO10 bounds the same sum as lived.
+const OWN_DAY_CP := 171
 const DAYS := 60
 const SEEDS := [1, 11, 77]
 
@@ -366,7 +369,7 @@ func _road() -> void:
 	ValleyUpland.come_home(h, 0, road)
 	_ok("ROAD", "home with it: the pines, the hand, the coin of the grain; the purse at the next stop is what was left", bool(sold["ok"]) and on_way == 600 + spent and int(road["purse"]["coin_cp"]) == on_way and int(c2["purse"]) == on_way and coin == 600 + spent and grain == 5 - int(sold["qty"])
 		and land.upland.owns(0) and String(land.upland.rec_of(0)["hand"]["first"]) == "Aud" and land.glut_bp_of_town(sid, &"grain") > 0, "600 %+d = %d, grain %d" % [spent, coin, grain])
-	_ok("PLANTED", "the same road come home by twice pays twice, which ROAD would see: the coin is settled out of the ctx it travelled in", s.surfaces.coin_of(0) == coin and int((road["upland"] as Dictionary)["coin_d"]) == 0, "%d" % s.surfaces.coin_of(0))
+	_ok("ROAD", "the same road come home by twice pays once", s.surfaces.coin_of(0) == coin and int((road["upland"] as Dictionary)["coin_d"]) == 0, "%d" % s.surfaces.coin_of(0))
 	h.free()
 
 
@@ -414,6 +417,7 @@ func _live60(sd: int, order: String, greedy := false) -> Dictionary:
 	var sh := ValleyShare.of(h)
 	var sf := s.surfaces
 	if greedy:
+		(ValleyUpland.data()["rules"] as Dictionary).merge({"regrow_bp": 80000, "fell_min": 60, "stack_max": 60, "carry_max": 60, "thief_step": 0.0}, true)
 		var m := ValleyLand.cfg("market")
 		for k: String in m.keys():
 			if k.contains("glut_step_bp") or k.contains("dearth_step_bp"):
@@ -512,9 +516,9 @@ func _run() -> void:
 			freight += int(r["carts"])
 			pays += 1 if int(r["up"]) > 0 else 0
 		each.append("%s %.0f" % [order, sum / SEEDS.size()])
-	var total := HONEST_DAY_CP + STALL_DAY_CP + worst
-	_ok("BOUND", "with everything running no more than twice an honest day", total <= 2.0 * HONEST_DAY_CP, "%.0f a day at the best: his own work %d, a stall %d, and hand, cart and pines together %.0f; the pines alone: %s" % [total, HONEST_DAY_CP, STALL_DAY_CP, worst, ", ".join(each)])
+	var total := OWN_DAY_CP + worst
+	_ok("BOUND", "with everything running no more than twice an honest day", total <= 2.0 * HONEST_DAY_CP, "%.0f a day at the best: his own work and stall %d, and hand, cart and pines together %.0f; the pines alone: %s" % [total, OWN_DAY_CP, worst, ", ".join(each)])
 	_ok("BOUND", "and the pines are worth the road: they bring something on most worlds by most orders", pays >= 6, "%d of 9" % pays)
 	_ok("BOUND", "Tessa's cart brought timber down", freight >= 6, "%d loads" % freight)
 	var g := _live60(77, "stack", true)
-	_ok("PLANTED", "stalls that never fill break the bound", HONEST_DAY_CP + STALL_DAY_CP + float(g["net"]) / float(DAYS) > 2.0 * HONEST_DAY_CP, str(g))
+	_ok("PLANTED", "a wood that grows as fast as he cuts and stalls that never fill break the bound", OWN_DAY_CP + float(g["net"]) / float(DAYS) > 2.0 * HONEST_DAY_CP, str(g))

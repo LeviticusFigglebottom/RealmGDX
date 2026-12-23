@@ -527,6 +527,7 @@ static func act(ctx: Dictionary, id: String) -> Dictionary:
 			rec["owner"] = String(ctx["owner"])
 			rec["reeve"] = String(ctx.get("reeve", ""))
 			rec["folk"] = (ctx.get("folk", []) as Array).duplicate()
+			rec["cart_last"] = (int(ctx["day"]) + 1) * 1440       # the carts gone by before it was his took nothing of his
 			visit(ctx)
 			return {"ok": true, "paid": rule("price_cp"), "line": word("bought", args_of(rec))}
 		"hire":
@@ -909,7 +910,7 @@ func _freight(slot: int, rec: Dictionary, host: bool) -> void:
 		return
 	var n := mini(int((rec["stack"] as Dictionary).get(TIMBER, 0)), int(ValleyShare.doc().get("room", 10)))
 	var fee := (n * rule("carriage_bp") + 9999) / 10000
-	if n - fee <= 0:
+	if n < rule("cart_min"):
 		return
 	_put(rec["stack"], TIMBER, -n)
 	sh.take_on(slot, run, {TIMBER: n - fee})

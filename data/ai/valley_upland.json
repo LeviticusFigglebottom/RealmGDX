@@ -11,7 +11,7 @@
     "stack_max": 24, "carry_max": 8,
     "sell_day_max": 2, "sell_keep_bp": 1000,
     "town_purse_cp": 300, "town_purse_step_cp": 40,
-    "carriage_bp": 1000,
+    "carriage_bp": 1000, "cart_min": 3,
     "raid_chance": 0.5, "raid_share_bp": 5000, "raid_hurt": 0.35, "hurt_days": [4, 9],
     "thief_from": 8, "thief_step": 0.012, "thief_share_bp": 3400,
     "levy_bp": 2000, "seal_cp": 30,
@@ -22,7 +22,7 @@
     "mail_max": 8,
     "wage_base": 54,
     "tend_mood_known": 1,
-    "doc": "carried_days: so long a hand must have worked the first strip, with his wage not overdue, before anybody in Halungard sells to a man from another place. The hand fells a measure every fell_min of his day (ValleyHands.minutes) while pines stand; the wood grows back by regrow_bp a day (10000 = one measure) up to wood_max, so it is the wood and not the man that bounds a month. What he fells lies on the stack (stack_max). His orders: stack it, send it down with Tessa Merrow's cart (which then goes by Halungard every other run; the carter keeps carriage_bp of it), or sell it there (sell_day_max a day, at Halungard's own board and glut, out of a purse of town_purse_cp that gains town_purse_step_cp a day; he keeps sell_keep_bp and takes his wage out of the till when it is due). A big stack draws thieves: thief_step a day for each measure over thief_from. A host about the place: raid_chance a day after the first, half the stack and the till, and the hand hurt unless he keeps indoors (a timid one does so of himself). A new lord takes levy_bp of stack and till, and until the deed is sealed again nothing may leave the place. In a dearth the hand's house wants dearth_grain within dearth_days. known 0..known_max: how well Halungard knows him; from known_friend on neighbours hide half of what raiders and thieves would have found. Nobody there and no visit for let_days: the reeve lets the pines to somebody else, after a warning."
+    "doc": "carried_days: so long a hand must have worked the first strip, with his wage not overdue, before anybody in Halungard sells to a man from another place. The hand fells a measure every fell_min of his day (ValleyHands.minutes) while pines stand; the wood grows back by regrow_bp a day (10000 = one measure) up to wood_max, so it is the wood and not the man that bounds a month. What he fells lies on the stack (stack_max). His orders: stack it, send it down with Tessa Merrow's cart (which then goes by Halungard at least every other run, for cart_min measures and more; the carter keeps carriage_bp of it), or sell it there (sell_day_max a day, at Halungard's own board and glut, out of a purse of town_purse_cp that gains town_purse_step_cp a day; he keeps sell_keep_bp and takes his wage out of the till when it is due). A big stack draws thieves: thief_step a day for each measure over thief_from. A host about the place: raid_chance a day after the first, half the stack and the till, and the hand hurt unless he keeps indoors (a timid one does so of himself). A new lord takes levy_bp of stack and till, and until the deed is sealed again nothing may leave the place. In a dearth the hand's house wants dearth_grain within dearth_days. known 0..known_max: how well Halungard knows him; from known_friend on neighbours hide half of what raiders and thieves would have found. Nobody there and no visit for let_days: the reeve lets the pines to somebody else, after a warning."
   },
   "place": {
     "near_m": 9.0, "far_m": 34.0, "clear_m": 1.7, "reach_m": 2.8,
