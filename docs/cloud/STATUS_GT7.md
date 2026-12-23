@@ -54,3 +54,4 @@
 - 2026-12-23 16:25 UTC: one-playtest3 rows 1 to 228: 50 green, 1 red (test_config_validator G01: one setting more since the compass, the test's count wants 45 and 39).
 - heartbeat 2026-12-23 16:33 UTC. 1223_155637_one-playtest3: 77 green, 1 red, 150 to go; z-next4_core: 161 green, 6 red, 259 to go
 - heartbeat 2026-12-23 16:48 UTC. 1223_155637_one-playtest3: 107 green, 1 red, 120 to go; z-next4_core: 161 green, 6 red, 259 to go
+- 2026-12-23 17:01 UTC: INBOX 12:02 ET read: the rest of one-playtest3 (rows 1 to 228) runs on a3cfded76 from now, and GT7 runs all eight named suites there (map_truth, compass_goal, hud_layout, ten_screens_host, m6_integrated, config_validator, grand_full_game_e2e, w_travel_live). **GT3: please leave those eight to me.** 116 green, 1 red so far.
