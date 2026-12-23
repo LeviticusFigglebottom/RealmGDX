@@ -1,0 +1,11 @@
+{
+ "format": "realm-dungeon-content-floor",
+ "schema_version": 1,
+ "doc": "The least a dungeon offers besides walls and foes, by size band (SiteContent; test_site_content): riddles and of how many families, hidden rooms or ways, finds besides the boss's hoard, steps of the main way with another way round, and something no other place of its kind has. Not a length: a place that falls short is mended by things to do, never by longer halls or thicker foes.",
+ "floor": {
+  "den": {"finds": 1, "own": 1},
+  "hold": {"riddles": 1, "hidden": 1, "finds": 2, "ways": 1, "own": 1},
+  "delve": {"riddles": 3, "families": 3, "hidden": 2, "finds": 3, "ways": 2, "own": 1},
+  "deep_delve": {"riddles": 4, "families": 4, "hidden": 3, "finds": 5, "ways": 4, "own": 1}
+ }
+}

@@ -9,6 +9,8 @@ extends RefCounted
 ## Output (level-local voxels): {size, rooms {id: Room}, edges [Edge], entry, exit_down, boss, cols, rows, pitch}
 ## in the shape of docs/slice/site-dungeons/PLAN_FORMAT.md. Determinism: SiteRng only.
 
+const BOSS_CEIL := 64                  # voxels from floor to roof of a boss's hall, at the least (4.0 m; kinds.json `boss_ceil`)
+const WAY_RISE := 16                   # voxels between the floors of two rooms a second way joins
 const STAIR_RUN := 36            # 16 voxels of rise = 4 risers x going 6 = 24, plus a 6-voxel landing at each end
 const MIN_W := DungeonSpace.CRAWL_W   # nothing is laid narrower than a crawl; a way is DungeonSpace.MAIN_W or SIDE_W and up
 
@@ -607,6 +609,120 @@ class Lay extends RefCounted:
 					return true
 		return false
 
+	## The rooms of the main way (entry to the boss or the way down) over the tree edges, in order.
+	func _main_way() -> Array:
+		var goal := boss if boss != "" else exit_down
+		var from := {entry: ""}
+		var q: Array = [entry]
+		while not q.is_empty():
+			var cur: String = q.pop_front()
+			for e: Dictionary in edges:
+				if bool(e.loop):
+					continue
+				var o := String(e.b) if e.a == cur else (String(e.a) if e.b == cur else "")
+				if o != "" and not from.has(o):
+					from[o] = cur
+					q.append(o)
+		var out: Array = []
+		var at := goal
+		while at != "" and from.has(at):
+			out.push_front(at)
+			at = String(from[at])
+		return out
+
+	## A choice of way: somewhere the main way can be gone round (SiteContent `ways`), never past the boss's own door. A side
+	## room that already touches the main way further on is joined to it; where none does, one to three new rooms are cut
+	## through free rock from one room of the way to another.
+	func _second_way() -> void:
+		if entry == "" or not by_id.has(entry):
+			return
+		var most_c := max_cells
+		max_cells += 1                             # (a level that is full to its edge may grow by one cell for it)
+		for _i in (2 if _main_way().size() > 5 else 1):
+			_one_way_more()
+		max_cells = most_c
+		_crop()
+
+	## May two rooms of the way be joined: their floors no further apart than a short stair takes.
+	func _near_floors(a: String, b: String) -> bool:
+		return absi(int(by_id[a].floor_y) - int(by_id[b].floor_y)) <= WAY_RISE
+
+	func _one_way_more() -> void:
+		var way := _main_way()
+		var goal := boss if boss != "" else exit_down
+		var on: Array = way.filter(func(id: String) -> bool: return id != goal or boss == "")
+		var rounded := {}                          # stretches that can be gone round already are left alone
+		for i in range(1, on.size()):
+			if _goes_round(on[i - 1], on[i]):
+				rounded[on[i - 1]] = true
+				rounded[on[i]] = true
+		on = on.filter(func(id: String) -> bool: return not rounded.has(id))
+		if on.size() < 2:
+			return
+		var made := 0
+		var side: Array = []                       # [room, room of the way]: off the way, and touching it where they did not come from
+		for id: String in by_id:
+			if way.has(id) or id == goal or (by_id[id].tags as Array).has("collapsed"):
+				continue
+			for nb: String in neighbours(id):
+				if on.has(nb) and not has_edge(id, nb) and _near_floors(nb, id):
+					side.append([id, nb])
+		side.sort_custom(func(p: Array, q: Array) -> bool: return String(p[0]) + String(p[1]) < String(q[0]) + String(q[1]))
+		for s: Array in R.shuffled(side):
+			if made < 1 and not (link(s[0], s[1], true) as Dictionary).is_empty():
+				made += 1
+		if made > 0:
+			return
+		if cols < max_cells:
+			cols += 1
+		if rows < max_cells:
+			rows += 1
+		for a: String in R.shuffled(on):
+			var prev := {}
+			var q2: Array = []
+			for c: Vector2i in free_around(a):
+				prev[c] = Vector2i(-1, -1)
+				q2.append(c)
+			while not q2.is_empty():
+				var c2: Vector2i = q2.pop_front()
+				var hit := ""
+				var path: Array = []
+				var at := c2
+				while at != Vector2i(-1, -1):
+					path.push_front(at)
+					at = prev[at]
+				for d: Vector2i in [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1)]:
+					var o: Vector2i = c2 + d
+					if cell.has(o) and String(cell[o]) != a and on.has(cell[o]) and _near_floors(cell[o], a):
+						hit = cell[o]
+					elif is_free(o) and not prev.has(o) and path.size() < 3:
+						prev[o] = c2
+						q2.append(o)
+				if hit == "":
+					continue
+				var last := a
+				for pc: Vector2i in path:
+					var id2 := add1(pc, "room", int(by_id[a].floor_y))
+					link(last, id2)
+					last = id2
+				link(last, hit, true)
+				return
+
+	func _goes_round(a: String, b: String) -> bool:
+		var seen := {a: true}
+		var q: Array = [a]
+		while not q.is_empty():
+			var c: String = q.pop_back()
+			for e: Dictionary in edges:
+				var o := String(e.b) if e.a == c else (String(e.a) if e.b == c else "")
+				if o == "" or seen.has(o) or (c == a and o == b):
+					continue
+				if o == b:
+					return true
+				seen[o] = true
+				q.append(o)
+		return false
+
 	func _drop_room(id: String) -> void:
 		var b: Rect2i = by_id[id].block
 		for y in range(b.position.y, b.end.y):
@@ -698,6 +814,7 @@ class Lay extends RefCounted:
 	func finish() -> Dictionary:
 		connect_rest()
 		_grow_boss()
+		_second_way()
 		_crop()
 		if entry != "" and by_id.has(entry):
 			_grade_ways()
@@ -749,6 +866,8 @@ class Lay extends RefCounted:
 			if b.size.x * b.size.y > 1:
 				ch += 8
 			var fy := int(r.floor_y)
+			if String(r.role) == "boss":             # a lord stands up in it (creatures: the tallest of them needs 4.8 m)
+				ch = maxi(ch, int(K.get("boss_ceil", BOSS_CEIL)))
 			ch = mini(ch, size_y - 8 - fy)
 			r.c = Vector2i(cx, cz)
 			r.h = Vector2i(hx, hz)

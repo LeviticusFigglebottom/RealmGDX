@@ -41,7 +41,12 @@ static func apply(plan: Dictionary, K: Dictionary, tier: Dictionary, knobs: Dict
 			var idx := int(round(float(spine_edges.size() - 1) * float(k) / float(n_locks)))
 			idx = clampi(idx, 1, spine_edges.size() - 2)
 			var e: Dictionary = spine_edges[idx]
-			if not lock_edges.has(e):
+			for off in spine_edges.size():               # not where one can go round: a choice of way is worth more than a lock there
+				var near: Dictionary = spine_edges[clampi(idx + (off + 1) / 2 * (1 if off % 2 == 0 else -1), 0, spine_edges.size() - 2)]
+				e = near if not SiteContent.round_about(plan, near) else {}
+				if not e.is_empty() and not lock_edges.has(e):
+					break
+			if not e.is_empty() and not lock_edges.has(e):
 				lock_edges.append(e)
 	# side locks: a bridge or a branch into a reward wing gets a lever of its own on deeper tiers
 	var mech_w: Dictionary = (K.get("mechanics", {}) as Dictionary).duplicate()
@@ -209,7 +214,12 @@ static func apply(plan: Dictionary, K: Dictionary, tier: Dictionary, knobs: Dict
 			if s_ix >= n_sec:
 				break
 			if bool(e.loop) and String(e.kind) in ["open", "door", "crawl"] and int(zone[e.a]) == int(zone[e.b]):
+				var was := String(e.kind)
+				var ways := SiteContent.ways(plan)
 				e.kind = "secret"
+				if SiteContent.ways(plan) < ways:        # the one way round is worth more in the open
+					e.kind = was
+					continue
 				(mission.secrets as Array).append({id = "sec%d" % s_ix, edge = e.id, room = "", level = _lvl(String(e.a)), tell = R.pick(tells)})
 				s_ix += 1
 
@@ -231,6 +241,14 @@ static func apply(plan: Dictionary, K: Dictionary, tier: Dictionary, knobs: Dict
 		room(plan, id).role = "reward"
 		used[id] = true
 		(mission.rewards as Array).append({room = id, level = _lvl(id), kind = _reward_kind(K, R), tier = _lvl(id) + 1, secret = false})
+	if n_rew > 0 and (mission.rewards as Array).is_empty():      # no room off the way (a den): the find lies on it, before the boss
+		for i in range(spine.size() - 2, 0, -1):
+			var id2 := String(spine[i])
+			if not used.has(id2) and String(room(plan, id2).role) in ["room", "side", "junction"]:
+				room(plan, id2).role = "reward"
+				used[id2] = true
+				(mission.rewards as Array).append({room = id2, level = _lvl(id2), kind = _reward_kind(K, R), tier = _lvl(id2) + 1, secret = false})
+				break
 	if boss != "":
 		(mission.rewards as Array).append({room = boss, level = _lvl(boss), kind = _reward_kind(K, R), tier = plan.levels.size() + int(plan.tier), secret = false, boss = true})
 	var sp: Array = knobs.get("set_pieces", [1, 2])

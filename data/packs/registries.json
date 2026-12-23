@@ -3086,6 +3086,21 @@
    "collections": []
   },
   {
+   "id": "dungeons.content_floor",
+   "match": "dungeons/content_floor.json",
+   "collections": []
+  },
+  {
+   "id": "dungeons.archive",
+   "match": "dungeons/archive/*.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dungeons.archive",
+   "match": "themes/*/dungeons/archive/*.json",
+   "collections": []
+  },
+  {
    "id": "dungeons.puzzle_rules",
    "match": "dungeons/puzzle_rules.json",
    "collections": []
