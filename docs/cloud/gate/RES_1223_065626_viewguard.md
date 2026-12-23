@@ -1,6 +1,6 @@
-# Result 1223_065626_viewguard (part, 07:24 UTC)
+# Result 1223_065626_viewguard (final)
 - branch: claude/prod-weapons-view-guard @ f1417267; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
-- 8 pass, 0 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 1 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
+- 9 pass, 0 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 1 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
 
 **The guard of the 25 bosses, all three parts done: 8 of 8 rows each, no script error, 2835 G lines (below).** The means over every blow, counted from the lines (tp / was / fp):
 
@@ -2947,8 +2947,7 @@ G|sapper_captain|3|heavy, turns to sweep|ash_spear|fp|guard_break|0.0|18.3
 | guard_part_3_of_3 | PASS | 232 | 2.3 |  |
 | test_bout_and_guard | PASS | 168 | 2.9 |  |
 | test_combat_rules | PASS | 4 | 0.2 |  |
+| test_db_boss_answers | PASS | 634 | 2.3 |  |
 | test_rig | PASS | 22 | 0.3 |  |
 | test_vault_fight | PASS | 55 | 4.3 |  |
 | test_view_defence | PASS | 24 | 0.3 |  |
-
-To come: test_db_boss_answers
