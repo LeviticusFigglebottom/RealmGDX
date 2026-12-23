@@ -220,10 +220,16 @@ func _run() -> void:
 	bw.region = RefCounted.new()
 	var cfg := DelveBotRun.config()
 	bot = DelveBot.new(bw, sid, "steady", cfg, {}, 5)
+	bot.skill = (bot.skill as Dictionary).duplicate()      # QA: a thorough one: he opens, reads and searches all he sees
+	for sk: String in ["loot", "search", "spot_traps", "read_clues"]:
+		bot.skill[sk] = 1.0
+	bot.skill["peek_dead_ends"] = 0.0
 	bot.plan = plan
 	bot.slot = slot
 	bot.hero = p.v.player_actor
 	var toasts0 := p.toasts.size()
+	var items0 := p.items()
+	var purse0 := p.purse()
 	var cap := int(float(_arg("cap", "25")) * 3600.0)
 	var refused := {}
 	_enter()
@@ -324,11 +330,22 @@ func _run() -> void:
 			await _step(30)
 			continue
 		out.ended = "stood_not_knowing"
+		var shut := SiteDungeonPlay.closed_blockers(bot.save, bot.site_id, sd.state(slot).built).keys()
+		var unseen: Array = []
+		for li in (plan.levels as Array).size():
+			for rid: String in ((plan.levels[li] as Dictionary).rooms as Dictionary).keys():
+				if not bot.mem.has(li) or not ((bot.mem[li] as Dictionary).visited as Dictionary).has(rid):
+					unseen.append(rid)
+		out["left_shut"] = "level %d shut %s, unseen %s, reach %s, links %s, state %s" % [bot.level, str(shut), str(unseen), str(bot._walk.get("reached_points", [])), str(bot._walk.get("reached_links", [])), str(bot.save.site_state(bot.site_id))]
 		out["left_standing"] = p.foes().map(func(f: Dictionary) -> String: return "%s %.0f m off" % [String(f.name), (f.pos as Vector3).distance_to(_me())])
 		break
 	if _cleared():
 		out.ended = "cleared"
 		await _leave(plan)
+		var t0b := p.toasts.size()
+		if out.out_by_mouth:                       # ten seconds in the open: does anyone or anything speak of it?
+			await p.frames(600)
+			out["said_outside"] = p.toasts.slice(t0b).map(func(x: Dictionary) -> String: return String(x.text))
 	elif out.ended == "":
 		out.ended = "time"
 	for i in range(toasts0, p.toasts.size()):
@@ -336,6 +353,13 @@ func _run() -> void:
 		if tx.begins_with("You take") and (out.found as Array).size() < 12:
 			(out.found as Array).append(tx.left(160))
 	out.toasts = p.toasts.size() - toasts0
+	var items1 := p.items()
+	var gained := {}
+	for k: Variant in items1.keys():
+		if int(items1[k]) > int(items0.get(k, 0)):
+			gained[str(k)] = int(items1[k]) - int(items0.get(k, 0))
+	out["gained"] = gained
+	out["purse"] = [purse0, p.purse()]
 	_finish(kind, size, tier, plan)
 
 
@@ -396,6 +420,8 @@ func _enter() -> void:
 ## The room he stands in is a room he has seen; what shows itself there he notices as the steady bot does.
 func _see() -> void:
 	var r := sd.room_at(slot, _me())
+	if r != "" and (bot.mem[bot.level].visited as Dictionary).has(r):
+		bot._cur_room = r
 	if r == "" or (bot.mem[bot.level].visited as Dictionary).has(r):
 		return
 	bot._cur_room = ""
