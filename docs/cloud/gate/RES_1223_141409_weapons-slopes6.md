@@ -1,4 +1,4 @@
-# Result 1223_141409_weapons-slopes6 (part, 4 to come, 14:40 UTC, by GT8)
+# Result 1223_141409_weapons-slopes6 (part, 4 to come, 14:41 UTC, by GT8)
 - branch: claude/prod-slopes-keep@f81463df; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -70,5 +70,7 @@ The step:`    LEDGE west_bridge_mill at (-55.8, 5.5) 4->0` (road, x and z in met
 **test_n_water_e2e: 54 green, 6 red, all SADDLE:** no lance is couched, and the blows from the saddle land as plain swings (lance=0.0). GT7 found the same six on 9f1d60db6 (batch 2; RES_1223_132446). With 5bd352fb green, as the lane says, the change lies between those two commits and is not the keeping of old ground.
 
 **test_another_ground: 1 red,** "and the same when it is opened inside another journey: 317 differ" (the test prints the first of them): the sellswords' camp (`ValleySellswords/SellswordCamp`, with its tent and bodies) is not there at all when the journey is opened from within another one, and `FlagonDoor/FlagonLamp` has its light at (-23.0, 7.3, -17.0) where by itself it stands at 0, 0, 0. The other check, that the places are the same at every opening, is green.
+
+**test_valley_mounts: 111 of 112.** The stable's rail is mended (STABLE green); left is PERF, ridden 159 us against 100, a clock on a loaded box: no verdict.
 
 
