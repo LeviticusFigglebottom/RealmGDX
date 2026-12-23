@@ -1554,6 +1554,8 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 	var walled := not bool(rec.get("lurk", false)) and wall_between(Vector3(rec.cell), world_to_cell(_nearest_pos(rec, rows)))
 	if not walled and _begin_special(rec, rows):
 		return false
+	if _under_fire(rec, rows):
+		return false
 	if _go_round(rec, rows):
 		return false
 	# P3 attack token: while another occupant winds up or strikes, or within the gap after a blow, one that is
@@ -1618,6 +1620,129 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 	_consume_events(rec, rows, out, reactor, a_off)
 	_apply_venom(ai, rows)                 # (after the blow is judged: _consume_events takes back what a miss left)
 	return sensed
+
+
+## A shot struck it or went close by it: it knows it is being shot at.
+const SHOT_PAST_M := 14.0            # so far back along its flight a shot was heard going by
+
+func _note_shot(at: Vector3, dir: Vector3, struck: Dictionary) -> void:
+	var near := float(EncounterTuning.under_fire().get("near_miss_m", 0.0))
+	if not struck.is_empty():
+		struck["shot_t"] = sim_time
+	if near <= 0.0:
+		return
+	for r: Dictionary in occupants:
+		if not bool(r.alive) or not bool(r.awake) or is_same(r, struck):
+			continue
+		var c := _body_pos(r) + Vector3.UP * _height_of(r) * 0.5
+		var p := Geometry3D.get_closest_point_to_segment(c, at - dir * SHOT_PAST_M, at)
+		if p.distance_to(c) <= near + float(r.radius) and not parted(world_to_cell(p) * Vector3(1, 0, 1) + Vector3(0, r.cell.y, 0), Vector3(r.cell)):
+			r["shot_t"] = sim_time
+
+
+## Shot at from afar it does not walk up the line of the shots (the bow felled two of three before they came near): it comes
+## on faster, the nimble ones slantwise from side to side, and one that cannot get to him goes where he cannot see it.
+## True when it has moved, or stands hidden. Data: encounter_tuning barrow.under_fire.
+func _under_fire(rec: Dictionary, rows: Array) -> bool:
+	var hide: Dictionary = rec.get("hide", {})
+	if hide.is_empty() and not rec.has("shot_t"):
+		return false
+	var cfg := EncounterTuning.under_fire()
+	var ai: MonsterAI = rec.ai
+	var kind := String(ai.species_data.get("archetype_id", ""))
+	if cfg.is_empty() or paths == null or rec.has("db_boss") or bool(rec.get("lurk", false)) or ai.state in [&"telegraph", &"flee"] or (cfg.heedless as Array).has(kind):
+		return false
+	if hide.is_empty() and sim_time - float(rec.shot_t) > float(cfg.hold_s):
+		rec.erase("shot_t")
+		return false
+	var q := _nearest_quarry(rec, rows)
+	if q.is_empty():
+		return false
+	var hw := (q.actor as RigActor).global_position
+	var hero := world_to_cell(hw)
+	var me := Vector3(rec.cell)
+	if me.distance_to(hero) * S < float(cfg.near_m):
+		rec.erase("hide")
+		return false
+	var mps := AI_WALK_MPS * maxf(float(rec.pace), 1.0) * float(cfg.hurry)
+	if not hide.is_empty():
+		if sim_time > float(hide.until):
+			rec.erase("hide")
+			return false
+		if not _along(rec, hide, mps):
+			_face(rec, hw)
+		return true
+	if parted(me, hero):
+		return false
+	var short := (PLAYER_RADIUS_M + _girth(rec, hw) + STAND_OFF_M) / S + 3.0
+	if paths.walk_clear(me, hero, short, _wide(rec)):
+		return _come_weaving(rec, hero, mps, cfg, (cfg.weave as Array).has(kind))
+	if sim_time < float(rec.get("hide_at", 0.0)):
+		return false
+	var w := _way_to(rec, hero)
+	if w.has("door") or w.has("later") or bool(w.get("whole", false)):
+		return false
+	rec["hide_at"] = sim_time + 1.0
+	var pts := _out_of_sight(rec, hero, float(cfg.hide_m))
+	if pts.is_empty():
+		return false
+	rec["hide"] = {way = pts, i = 0, until = sim_time + float(cfg.hide_s)}
+	rec.erase("way")
+	return _along(rec, rec["hide"], mps)
+
+
+func _come_weaving(rec: Dictionary, hero: Vector3, mps: float, cfg: Dictionary, weaves: bool) -> bool:
+	var me := Vector3(rec.cell)
+	var on := (hero - me) * Vector3(1, 0, 1)
+	if on.length() < 1.0:
+		return false
+	var side := 0.0
+	if weaves:
+		if sim_time >= float(rec.get("weave_until", -1.0)):
+			var n := int(rec.get("weave_n", 0)) + 1
+			var h := absi(hash("%s|%d" % [rec.id, n]))
+			var span: Array = cfg.weave_s
+			rec["weave_n"] = n
+			rec["weave_side"] = -float(rec.weave_side) if rec.has("weave_side") else (1.0 if h % 2 == 0 else -1.0)
+			rec["weave_until"] = sim_time + lerpf(float(span[0]), float(span[1]), float(h % 97) / 96.0)
+		side = float(rec.weave_side)
+	for s: float in [side, -side] if weaves else [0.0]:
+		var dir := on.normalized().rotated(Vector3.UP, s * float(cfg.weave_rad))
+		var at := me
+		var left := mps / AI_HZ / S
+		while left > 0.01:
+			var next := _move_clamped(rec, at, at + dir * minf(left, STRIDE_CELLS))
+			if next.distance_to(at) < 0.01:
+				break
+			at = next
+			left -= STRIDE_CELLS
+		if at.distance_to(me) * S > mps / AI_HZ * 0.5 and at.distance_to(hero) < me.distance_to(hero):
+			rec.cell = at
+			rec.yaw = atan2(at.x - me.x, at.z - me.z)
+			if s != side:
+				rec["weave_side"] = s            # a wall on that side: it goes to the other
+			return true
+	return false
+
+
+## The way to the nearest place where he does not see it, within `most_m` of walking; empty: there is none.
+func _out_of_sight(rec: Dictionary, hero: Vector3, most_m: float) -> PackedVector3Array:
+	var me := Vector3(rec.cell)
+	for r: float in [1.5, 3.0, 4.5, 6.5]:
+		if r > most_m:
+			break
+		for i in 12:
+			var c := me + Vector3(sin(TAU * i / 12.0), 0.0, cos(TAU * i / 12.0)) * r / S
+			var y := paths.stand(c)
+			if y < 0:
+				continue
+			c.y = y
+			if not wall_between(c, hero) or not paths.room_at(c, _wide(rec)):
+				continue
+			var pts := paths.way(me, c, _wide(rec))
+			if _comes_to(pts, c, 0.6) and DungeonPaths.length_of(pts) * S <= most_m:
+				return pts
+	return PackedVector3Array()
 
 
 ## A body that flees at the last of its health and gets nowhere for BAY_S with him before it turns and fights for BAY_FIGHT_S.
@@ -2496,6 +2621,7 @@ func register_projectile_hit(hit_info: Dictionary) -> Dictionary:
 			if dd < best_d and not parted(Vector3(from_c.x, float(r.cell.y), from_c.z), Vector3(r.cell)):
 				best_d = dd
 				rec = r
+	_note_shot(hit_pos, dir, rec)
 	var res := {"hit": false, "target_id": "", "damage": 0.0}
 	if not rec.is_empty():
 		var dtype := "pierce" if variant != "spell_bolt" else String(ELEMENT_DTYPE.get(element, "arcane"))
