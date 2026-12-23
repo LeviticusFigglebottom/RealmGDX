@@ -1,4 +1,4 @@
-# Result 1223_155637_one-playtest3_e (part, 1 to come, 19:00 UTC, by GT8)
+# Result 1223_155637_one-playtest3_e (final, 19:18 UTC, by GT8)
 - branch: claude/pc-playtest3@c6f5dee3, some rows @5ab9c11b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -41,6 +41,7 @@
 | 415_test_delve_settings | 0 | 41 | 0 | 0 |
 | 416_test_delve_e2e | 0 | 237 | 0 | 1 |
 | 417_test_db_bosses_unit | 0 | 43 | 0 | 0 |
+| 418_BASE_818bd4e4_test_db_boss_duels | 1 | 861 | 0 | 0 |
 | 418_test_db_boss_duels | 1 | 810 | 0 | 0 |
 | 419_test_db_bosses_e2e | 0 | 144 | 0 | 1 |
 
@@ -236,6 +237,21 @@ SUMMARY: 22/22 PASS, 0 FAIL
 **417_test_db_bosses_unit** (rc=0, 43 s)
 ```
 SUMMARY: 27/27 PASS, 0 FAIL
+```
+
+**418_BASE_818bd4e4_test_db_boss_duels** (rc=1, 861 s)
+```
+  [FAIL] DD1 whoever reads it beats every boss (25), by parry, by dodge and by guard -- ["barrow_king/dodge:fell boss 32%", "barrow_king/guard:fell boss 21%", "house_founder/guard:fell boss 4%", "grey_lady/dodge:fell boss 6%", "grey_lady/guard:fell boss 11%"]
+SUMMARY: 5/6 PASS, 1 FAIL
+(tail)
+| cult_hierophant | serpent_cult | 2 | won 18 s, 100% left, 0 used | won 33 s, 68% left, 0 used | won 25 s, 66% left, 1 used | 3/3 | heavy sweep | ward adds dark | 1 | fell 6 s, boss 69% |
+  [FAIL] DD1 whoever reads it beats every boss (25), by parry, by dodge and by guard -- ["barrow_king/dodge:fell boss 32%", "barrow_king/guard:fell boss 21%", "house_founder/guard:fell boss 4%", "grey_lady/dodge:fell boss 6%", "grey_lady/guard:fell boss 11%"]
+  [PASS] DD2 the one who does not loses to every boss -- []
+  [PASS] DD3 no boss is only a number: every phase, a signature, its room or a way out -- []
+  [PASS] DD4 a won fight lasts 15 to 240 s -- []
+  [PASS] DF1 planted: a boss whose blows weigh nothing does not fell the stranger (DD2 would name it) -- won
+  [PASS] DF2 planted: one phase, no room, no way out is only a number
+SUMMARY: 5/6 PASS, 1 FAIL
 ```
 
 **418_test_db_boss_duels** (rc=1, 810 s)
