@@ -1,4 +1,4 @@
-# Result 1223_061802_perf-fauna (partial, 06:34 UTC, by GT5; 8 of 10)
+# Result 1223_061802_perf-fauna (partial, 06:49 UTC, by GT5; 9 of 10)
 - branch: claude/prod-perf-fauna @ 3f7de64d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 3 other jobs beside; SCRIPT ERROR 0
 
 | suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
@@ -11,8 +11,9 @@
 | test_region_readers | PASS | 65 | 2.3 | 0 | 0 |
 | test_settlement_animals | PASS | 48 | 1.5 | 0 | 0 |
 | test_wildlife_ecology_integrated | PASS | 2 | 0.3 | 0 | 1 |
+| test_walk_smooth | PASS | 910 | 4.3 | 0 | 0 |
 
-Still to come: test_walk_smooth, test_stealth_gather_integrated
+Still to come: test_stealth_gather_integrated
 
 test_herds_unseen:
 ```
@@ -26,5 +27,5 @@ test_ai_round_three:
 ```
 
 ## Notes
-- **test_herds_unseen PART: the test's first frame, not the herds.** GT5 ran a copy that prints frame 0 and leaves it out of the maximum: 141 of 141 are moved on in frame 0 (every `away` is still INF), then at most 18 of 141 in any later frame; 8/8 green. The branch has the same mend since (6b9b2aab); its run stands in RES_1223_062918_perf-crowd.
+- **test_herds_unseen PART: the test's first frame, not the herds.** GT5 ran a copy that prints frame 0 and leaves it out of the maximum: 141 of 141 are moved on in frame 0 (every `away` is still INF), then at most 18 of 141 in any later frame; 8/8 green. The branch has the same mend since (6b9b2aab); its run stands in RES_1223_063246_perf-herds2.
 - test_ai_round_three R3-PERF-02 is a time budget: steady p95 4.33 ms (4 allowed), p99 5.9, mean 2.65; with a rig build p95 15.5 (16 allowed). Two other jobs beside. It fails so on the bases too (4.3 to 5.8 ms, GT and GT4): a number, not a verdict.
