@@ -1,4 +1,4 @@
-# Result 1223_144250_worldgen (part, 1 to come, 15:27 UTC, by GT3)
+# Result 1223_144250_worldgen (final, 15:37 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ e98dd7428; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_town_duties is not on e98dd742 either;** the duty branch 3a37f108 has it. The run on a local merge of the two (home e40c79f5 and duty 3a37f108) is PASS, 40 villages and towns: RES_1223_143951_worldgen.md.
@@ -24,12 +24,13 @@ The suites not in the table when 1223_150029 came are run on that request's newe
 
 **test_z_belorgard_fit on ab13c99e: FIT7 only, the known one.** test_home_land has the old journey's known rows (mended on prod-slopes-keep bd0264cb).
 
-1 pass, 7 not; SCRIPT ERROR 0; leaks at exit: test_home_land_climate_plant_thin.on_ab13c99e, test_z_belorgard_fit.on_ab13c99e
+1 pass, 8 not; SCRIPT ERROR 0; leaks at exit: test_home_land.on_ab13c99e, test_home_land_climate_plant_thin.on_ab13c99e, test_z_belorgard_fit.on_ab13c99e
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_biome_flora.on_ab13c99e | **red** | 385 | 2.8 | 3 |
 | test_biome_looks.on_ab13c99e | **red** | 97 | 1.9 | 3 |
+| test_home_land.on_ab13c99e | **red** | 1334 | 3.8 | 1 |
 | test_home_land_climate_plant_thin.on_ab13c99e | **red** | 419 | 3.2 | 2 |
 | test_region_lands_seeds_40_sizes_medium | **red** | 125 | 1.9 | 2 |
 | test_region_plan | **red** | 75 | 1.9 | 3 |
@@ -50,6 +51,17 @@ test_biome_looks.on_ab13c99e:
 ```
 FAIL border mixed_forest/witchwood: the colour changes over >= 20 m (13 m)
 FAIL: 30 passed, 1 failed
+```
+
+test_home_land.on_ab13c99e:
+```
+FAIL the old save: its own ground but for the places repaired since: 10 of 10 named squares changed, others changed: [(-256, -256), (-240, -256), (-96, -256), (-80, -256), (-256, -240), (-240, -240), (-96, -240), (-80, -240), (-96, -224), (-80, -224), (16, -224), (-96, -208), (-80, -208), (-16, -208), (0, -208), (16, -208), (-256, -192), (-240, -192), (-112, -192), (-96, -192), (-80, -192), (-32, 
+FAIL the old save: its own 35 houses
+FAIL saved again and loaded: its own ground but for the places repaired since: 10 of 10 named squares changed, others changed: [(-256, -256), (-240, -256), (-96, -256), (-80, -256), (-256, -240), (-240, -240), (-96, -240), (-80, -240), (-96, -224), (-80, -224), (16, -224), (-96, -208), (-80, -208), (-16, -208), (0, -208), (16, -208), (-256, -192), (-240, -192), (-112, -192), (-96, -192), (-80, -19
+FAIL saved again and loaded: its own 35 houses
+FAIL a journey looks only at what moved after it
+FAIL who stands on the ground of today is left there (1678 of 1792 places)
+SUMMARY 6 FAILED
 ```
 
 test_home_land_climate_plant_thin.on_ab13c99e:
