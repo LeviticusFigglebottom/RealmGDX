@@ -313,6 +313,7 @@ func _stall_book() -> void:
 	await J.frames(self, 80)
 	_purse(500)
 	var w := await _any_boards()
+	var opened := w != null
 	var key := ""
 	if w != null:
 		var things := w.their_things()
@@ -323,7 +324,7 @@ func _stall_book() -> void:
 		await _shut(w)
 	var got := _books_held()
 	if got.is_empty():
-		_gate("TL8", false, "a book is bought at a stall", "waited %d days, boards %s, '%s'" % [wait / 1440, w != null, key])
+		_gate("TL8", false, "a book is bought at a stall", "waited %d days, boards %s, '%s'" % [wait / 1440, opened, key])
 		return
 	var it := got[0]
 	var id := SkillTeachers.book_of(it.base_id)

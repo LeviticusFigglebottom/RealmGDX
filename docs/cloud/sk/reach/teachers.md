@@ -68,7 +68,18 @@ A beginner (attributes 2, no focus, from level 0), lessons to a stranger:
 
 | Skill | after a day: taught / doing it 2 h | after a week: taught / doing it 2 h a day | a week's coin |
 | --- | --- | --- | --- |
-@@TABLE@@
+| Smithing | 16 / 29 | 40 / 60 | 421 |
+| Trade | 15 / 28 | 38 / 59 | 448 |
+| Charm | 14 / 28 | 36 / 57 | 368 |
+| Medicine | 14 / 28 | 36 / 57 | 403 |
+| Stewardship | 12 / 25 | 33 / 52 | 318 |
+| Scouting | 13 / 26 | 34 / 55 | 358 |
+| Tactics | 15 / 28 | 38 / 59 | 448 |
+| Brawling | 16 / 31 | 40 / 63 | 386 |
+| Leadership | 13 / 26 | 34 / 55 | 463 |
+| Roguery | 14 / 28 | 36 / 57 | 473 |
+| Athletics | 12 / 25 | 33 / 52 | 318 |
+| Riding | 14 / 28 | 36 / 57 | 403 |
 
 Early levels are cheap for everybody (`novice_mult`): the first lesson is worth a dozen, one at level 25 about three. A lesson a day
 costs about what a shift at the forge pays.
@@ -94,7 +105,28 @@ mark of a charge put on the law's record, attributes and levels set where a chec
 (Orin Hartley, Harl Tenpenny, Vela Ashcombe) is sent home first, as peace does. Walking is the test's own step along the ground;
 in the house he is set beside the shelf.
 
-@@FAULTS@@
+Planted faults, each tried and taken back. `SK_TEACH_FAULT` (`game/tests/sk/sk_teach_fault.gd`) sets or takes out an entry of
+`skill_teachers.json` (`t:`), `sources.json` (`s:`) or the skill book's rules (`b:`); *code* = one line changed by hand.
+
+| Fault | Red |
+| --- | --- |
+| `t:lessons.riding.who.0=["nobody",5]` | TR1 |
+| *code*: `lesson_would` forgets his own limit | TR2 |
+| `t:refuse_below=-1000` | TR3, TL3 |
+| `t:per_day=9` | TR4, TL2 |
+| `t:lessons.unarmed.xp=1400` | TR5 |
+| *code*: a load forgets the day's teachers | TR6, TL10 |
+| `b:books.estate_rolls.min=1` | TR7 |
+| `s:chests.finds.from_tier=1` | TR8 |
+| `t:lessons.medicine.who.1` taken out | TR9 |
+| *code*: a line said before he asked | TL0 |
+| `t:lessons.smithing.minutes=5` | TL1 |
+| *code*: nobody asks whether the watch wants him | TL4 |
+| `t:lessons.medicine.favour` taken out | TL5 |
+| `t:lessons.scouting.who.0=["nobody",70]` | TL6 |
+| `t:lessons.stewardship.who.0=["rowan_ash",90]` | TL7 |
+| `s:keepers.market.finds.pct.*=0`; `b:books.drill_manual.minutes=5` | TL8 |
+| `t:shelves={}` | TL9 |
 
 Not proved: a book out of a deep chest by the player's own hand (the table is); a lesson in another town; berries and wild herbs picked
 for the purpose; the second theme on the screen (its words and their places are compared); a real charge by the watch; the look of
