@@ -23,6 +23,15 @@ fx war_curve(const World& w) {
 // docs/VISION.md section 4: an imperial court's strength (below) wanes. After this long the old empire must hold
 // by its own means like any realm, so no world stays one realm's for good (the vitality soak's convergence band).
 constexpr i64 kImperialMandateTicks = 150LL * TICKS_PER_YEAR;
+// A New Journey opens after a hundred years of history. "One vast realm; will it hold?" is a question only while it
+// stands: in a world made of one vast realm (FF_MANDATE) every first realm has that strength for its first century, and
+// the player arrives as it ends (cloud PR, 2026-12-23; without it the realm was gone by then in half the worlds).
+constexpr i64 kFirstCenturyTicks = 100LL * TICKS_PER_YEAR;
+bool imperial_strength(const World& w, const Faction& f, Tick now) {
+    if (!w.P.politics_v2 || id_serial(f.id) != 1 || f.origin) return false;
+    if ((f.flags & FF_MANDATE) && now < kFirstCenturyTicks) return true;
+    return now < kImperialMandateTicks && (rng(w.R, 0, Stream::WG_Factions, 0x9000, 0) >> 32) % 3 == 0;
+}
 
 bool party_alive(const World& w, EntityId id) { return id && (w.party(id).flags & PTF_ALIVE); }
 bool faction_alive(const World& w, EntityId id) { return id && (w.faction(id).flags & FF_ALIVE); }
@@ -166,8 +175,7 @@ void faction_pass(Ctx& c, bool decide_only) {
     // every month) the first and greatest realm of the opening map has a court that can hold it: 2.5x admin
     // capacity, no extra load for foreign holdings, no overstretch fraying and a fifth of the uprisings. It holds,
     // weakened; elsewhere it must hold by its own means and mostly breaks.
-    const bool strong = w.P.politics_v2 && id_serial(f.id) == 1 && !f.origin && c.tick < kImperialMandateTicks &&
-                        (rng(w.R, 0, Stream::WG_Factions, 0x9000, 0) >> 32) % 3 == 0;
+    const bool strong = imperial_strength(w, f, c.tick);
     const fx tax = realm_tax_rate(w, f);
     fxl load = 0, income = 0;
     for (EntityId sid : f.settlements) {
@@ -231,8 +239,7 @@ void faction_decide(Ctx& c, const Faction& f, u32 pop, fx coh, fx wear, fx ls, f
     // v2 uprisings need the capital's province and the realm's imperial strength (the same pure counter draw as
     // faction_pass: rng() on a fixed key, so recomputing it here is identical and consumes nothing).
     const u32 cp = (u32)id_index(w.settlement(f.capital).province);
-    const bool strong = w.P.politics_v2 && id_serial(f.id) == 1 && !f.origin && c.tick < kImperialMandateTicks &&
-                        (rng(w.R, 0, Stream::WG_Factions, 0x9000, 0) >> 32) % 3 == 0;
+    const bool strong = imperial_strength(w, f, c.tick);
     RngCursor rw = c.rng(Stream::POL_War), rdp = c.rng(Stream::POL_Diplomacy), rj = c.rng(Stream::POL_Justice);
     // v2: politics.max_realm_share holds in play too, not only at worldgen: over = share of the world's people / cap.
     fx over = 0;
