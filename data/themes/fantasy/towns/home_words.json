@@ -1,0 +1,150 @@
+{
+ "doc": "Cloud CT, spec row P50 (game/world/townlife/home_visits.gd): the words of an ordinary home one can walk into. `homes`: per site of the valley's plan, what the house is called and what gives its people away, piece by piece (the piece kinds are CottageInterior's). A piece without words of its own there takes `looks`. {owner} the first of the household still named in the residents' file, {people} all of them, {sleeper} who lies asleep inside, {n} how many pieces were looked at.",
+ "enough": 3,
+ "words": {
+  "prompt_knock": "[@interact] Knock at {name}",
+  "prompt_out": "[@interact] Step outside",
+  "prompt_look": "[@interact] Look at the {piece}",
+  "title": "{name}",
+  "sub_home": "Somebody is in",
+  "sub_out": "Nobody is in",
+  "sub_night": "Everybody is asleep",
+  "fact_people": "Lives here",
+  "go_in": "Go in",
+  "go_in_hint": "They have asked you to",
+  "go_in_empty": "Lift the latch and go in",
+  "go_in_empty_hint": "Belorgard leaves its doors on the latch by day",
+  "go_in_night": "Go in, quietly",
+  "go_in_night_hint": "This is trespass, and somebody is asleep in there",
+  "leave": "Leave",
+  "nobody": "You knock. The house has the sound of a house with nobody in it. The latch is not down.",
+  "night": "You knock, not loudly. Inside somebody turns over in a bed, and nobody comes. The house is dark.",
+  "woken": "{sleeper} sits up in the dark. \"Who is that? Out! Out of my house!\"",
+  "known_title": "Who lives in {name}",
+  "known": "You have seen how they live there: {people}.",
+  "prompt_round": "[@interact] Look round the room",
+  "town_name": "the house of {owner}",
+  "town_empty_name": "an empty house",
+  "town_nobody_lives": "Nobody, now",
+  "town_nobody_home": "You knock. Nobody comes, and a neighbour's shutter moves. They are out at their work.",
+  "town_many": "There are {n} of them under this roof, and the bench by the table is worn in as many places.",
+  "town_few": "{n} live here: {people}.",
+  "town_one": "{owner} lives here alone, and has stopped setting out a second bowl.",
+  "town_none": "Nobody has lived here for a while."
+ },
+ "pieces": {
+  "weapon_rack": "weapon rack",
+  "counting_table": "counting table",
+  "anvil": "small anvil",
+  "herbs": "drying herbs",
+  "shrine": "wall shrine",
+  "bones": "shelf of bones",
+  "books": "books",
+  "toys": "toys on the floor",
+  "bed": "bed",
+  "table": "table",
+  "hearth": "hearth",
+  "chest": "chest",
+  "tools": "tools on the wall",
+  "trough": "kneading trough",
+  "workbench": "workbench",
+  "loom": "loom",
+  "wardrobe": "wardrobe",
+  "dresser": "dresser",
+  "shelf": "shelf",
+  "barrel": "barrel",
+  "pegs": "cloaks on the pegs",
+  "washstand": "washstand",
+  "sacks": "sacks",
+  "crate": "crate"
+ },
+ "looks": {
+  "weapon_rack": "Four hooks, three blades, and one clean shape in the dust where a fourth goes out at night.",
+  "counting_table": "Scales, a strongbox, and a row of pebbles that somebody uses to add up what they would rather not say aloud.",
+  "anvil": "Too small for a trade. Somebody does not leave the work at the forge.",
+  "herbs": "Bunches hung by the stalk, each tied with a different thread, so that a hand finds the right one in the dark.",
+  "shrine": "The candle ends are fresh, and the wood below them is worn by a forehead.",
+  "bones": "A fox, a heron, and something with too many teeth, each with its place wiped clean around it.",
+  "books": "Not many, all read. One of them is propped open with a spoon.",
+  "toys": "A cart with three wheels and a knight with no head. The knight is winning.",
+  "bed": "Made up tight. Whoever sleeps here gets up before the birds do.",
+  "table": "Scrubbed white, with one ring burnt into it that nobody has owned up to.",
+  "hearth": "Banked and swept. The pot has been mended twice by somebody who can and once by somebody who cannot.",
+  "chest": "Locked, and the key hung on the nail beside it.",
+  "tools": "Every handle dark from the same two hands.",
+  "trough": "Flour in the grain of it that no scrubbing will ever get out.",
+  "wardrobe": "Good cloth, and lavender against the moth.",
+  "dresser": "The best plates at the back, where they can be seen and not reached."
+ },
+ "homes": {
+  "cottage_nw": {
+   "name": "the Marsh house",
+   "greet": [
+    "\"Come in, come in. Mind the children, and mind the bucket. Everybody else has.\"",
+    "\"It is open. It is always open. Harl broke the latch and calls it hospitality.\""
+   ],
+   "looks": {
+    "shrine": "Sister Odile's. The candles are the cheap kind and there are a great many of them.",
+    "herbs": "Matron Edyth's bunches, one thread to each complaint. The red one is for children who eat what they find.",
+    "toys": "The children have been told to pick these up. The evidence is against them.",
+    "tools": "Old Wendel's hoe and scythe. The handles have been replaced and the blades have been replaced, and he will tell you it is his father's hoe.",
+    "bed": "Six people sleep in this house. There is a line in chalk down the middle of the big bed, and it has been argued over.",
+    "sacks": "Harl Tenpenny's, off the cart. He says they are empty. One of them is quite full of not being empty."
+   }
+  },
+  "cottage_n": {
+   "name": "the Hartley house",
+   "greet": [
+    "\"In with you, before the heat goes out. Orin charges for it.\"",
+    "\"Wipe your boots. Mistress Ashcombe can hear mud.\""
+   ],
+   "looks": {
+    "anvil": "Orin Hartley has a forge across the green and an anvil by his bed. He says it is for small work. He says it helps him sleep.",
+    "counting_table": "Factor Pryor's half is in order. Mistress Ashcombe's half is in silk. The line between them is very exact.",
+    "books": "Rowan Ash's ledgers, brought home from the granary. In the margin of one he has worked out how long until he may retire. He is nineteen.",
+    "wardrobe": "Vela Ashcombe's. She sells cloth all day and could not bear to see the best of it go.",
+    "bed": "The blankets are fine wool. The feet of the bed stand in tin cups, against the mice."
+   }
+  },
+  "cottage_s": {
+   "name": "the Holloway house",
+   "greet": [
+    "\"Come in. Nothing in here is for sale. Well. Make me an offer.\"",
+    "\"There is bread, if you are quick and Tessa is not home.\""
+   ],
+   "looks": {
+    "counting_table": "Dain Holloway's scales. One pan has a crumb of wax beneath it, where nobody would look who was not looking.",
+    "trough": "The baker's, up at three every morning. The wall beside it is dented at the height of an elbow, once for each lodger who asked her to be quieter.",
+    "bones": "Tessa Merrow brings one back from every road. The labels say where. The big one only says 'ran'.",
+    "chest": "Two locks. Dain has one key and Tessa has the other, and that is how they have stayed partners.",
+    "bed": "A traveller's bed, never quite unpacked. There is still a strap round the blanket."
+   }
+  },
+  "cottage_ne": {
+   "name": "the guards' house",
+   "greet": [
+    "\"At ease. That is a joke. Come in.\"",
+    "\"Keep your voice down, the night watch is asleep. The night watch is always asleep. Do not tell Ser Aldric.\""
+   ],
+   "looks": {
+    "weapon_rack": "The watch's own. Everything on it is oiled, numbered and hung in order, and Sergeant Pike's name is scratched on a hook that he did not pay for.",
+    "shrine": "Ser Aldric's. A soldier's shrine: one candle, one blade laid flat, and a list of names kept short on purpose.",
+    "bed": "Five beds for five watches, squared off so hard that a coin would bounce. Somebody has tried it. The coin is still under there.",
+    "books": "Warden Fenwick reads the law on her off nights. She has underlined the parts Captain Reed gets wrong.",
+    "chest": "Boots, whetstones, and one very good hat that nobody will admit to."
+   }
+  }
+ },
+ "town_greet": [
+  "{owner} opens, looks at your boots, and decides they will do. \"In or out. The heat is not free.\"",
+  "\"A stranger! Sit. No, not there, that one is broken. Nor that one.\" {owner} is still looking for a chair.",
+  "{owner} holds the door with a foot, the way people do who have been sold things. Then the foot moves.",
+  "\"You are not from the tax? Good. Come in, then.\" {owner} looks up and down the street before shutting the door."
+ ],
+ "town_wealth": [
+  "Little in here, and all of it mended.",
+  "A plain room, clean, with one good thing in it, and that one put where you would see it.",
+  "A comfortable house. Somebody has bought a second lamp, and lights both.",
+  "More room than they need, and they like you to notice."
+ ]
+}
