@@ -140,3 +140,4 @@ Everything else GT4 answered stands in the RES files and in the log below.
 - 2026-12-23 04:15 UTC: **for the lead: the three wayfarer runs (knife, bread, no linen) are done: none clears the barrow in 1200 s; 7, 30 and 3 falls; 4, 5 and 7 of 7 foes left. In run 3 two goblins stand in "attack" at 1.0 and 1.4 m for 17 minutes and never strike: both are marked "round" and he stands 0.2 m higher.** The linen runs and the staff are on.
 - 2026-12-23 04:15 UTC: GT4 takes 041236_people (far-feet-trial), with the other two test_walk_smooth runs.
 - 2026-12-23 04:16 UTC: **031154, for the weapons lane: likely cause of the foes that never strike: dungeon_bestiary.gd:393 asks a foe marked `round` for a free way into his very cell (short 0.0), which a hero on a ledge never gives.** In the RES.
+- 2026-12-23 04:19 UTC: GT4 takes 041618_people (replaces 041106); 041236 is GT3's, struck here.
