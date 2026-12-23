@@ -103,7 +103,8 @@ func setup(p_overworld: VoxelOverworld, p_region: RegionPager, p_seed: int, basi
 	_data = raw if raw is Dictionary else {}
 	_kinds = _data.get("kinds", {})
 	var def: Dictionary = _data.get("default", {})
-	var table: Dictionary = _data.get("biomes", {})
+	var land: RegionDesign = region.design if is_instance_valid(region) else null
+	var table: Dictionary = preload("res://world/region/land_rows.gd").whole(_data, land.biome_ids if is_instance_valid(land) else [], "what grows on its ground").get("biomes", {})
 	_habitats[""] = _prepare(def, {})
 	for id: String in table:
 		_habitats[id] = _prepare(def, table[id])
