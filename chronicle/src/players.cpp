@@ -687,13 +687,13 @@ void resolve_live_params(World& w, const Knobs& k) {
 const char* directive_kind_token(u8 kind) {
     static const char* n[] = {"none", "raise_taxes", "lower_taxes", "make_peace", "muster", "build_wall", "declare_war",
                               "terms_white", "terms_take_tribute", "terms_pay_tribute", "terms_take_town", "terms_cede_town",
-                              "recall_war", "terms_dictated", "call_league", "leave_league"};
+                              "recall_war", "terms_dictated", "call_league", "leave_league", "envoy_gift", "envoy_pact", "break_pact"};
     return kind < DIR_COUNT ? n[kind] : "unknown";
 }
 const char* directive_reject_token(u8 r) {
     static const char* n[] = {"ok", "no_actor", "bad_kind", "bad_realm", "not_sworn", "not_officer", "active",
                               "at_peace", "treasury", "bad_settlement", "walls_max", "not_ruler", "not_neighbour",
-                              "at_war", "pacted", "cant_feed", "terms", "no_partner", "not_feared"};
+                              "at_war", "pacted", "cant_feed", "terms", "no_partner", "not_feared", "cold"};
     return r < DR_COUNT ? n[r] : "unknown";
 }
 
@@ -735,7 +735,12 @@ DirectiveReject directive_check(const World& w, EntityId issuer, EntityId fid, u
     if (kind == DIR_LEAVE_LEAGUE) {
         if (f.leader != issuer) return DR_NOT_RULER;
         const EntityId threat = directive_war_target(w, target);
+        if (threat) for (const WarCall& k : war_calls(w, fid)) if (k.threat == threat) return DR_OK;
         return threat && !league_with(w, fid, threat).empty() ? DR_OK : DR_NO_PARTNER;
+    }
+    if (kind >= DIR_ENVOY_GIFT && kind <= DIR_BREAK_PACT) {
+        if (f.leader != issuer) return DR_NOT_RULER;
+        return envoy_check(w, fid, directive_war_target(w, target), kind).why;
     }
     if (kind >= DIR_TERMS_WHITE) {                                   // terms of peace: the crown's alone
         if (f.leader != issuer) return DR_NOT_RULER;
@@ -798,6 +803,7 @@ fxl directive_cost(const World& w, EntityId fid, u8 kind, i64* host) {
 // OP_P_DIRECTIVE (P0, a PlayerCommand): target = faction, a0 = DirectiveKind, a1 = target settlement (build_wall).
 static void apply_league_call(World& w, const Command& c, EntityId fid, EntityId threat);
 static void leave_league(World& w, EntityId fid, EntityId threat, EntityId who);
+static void apply_envoy(World& w, const Command& c, EntityId fid, EntityId other, u8 kind);
 void apply_directive(World& w, const Command& c) {
     if (c.op != OP_P_DIRECTIVE) return;
     const u8 kind = (c.a[0] > 0 && c.a[0] < DIR_COUNT) ? (u8)c.a[0] : (u8)DIR_NONE;
@@ -809,6 +815,7 @@ void apply_directive(World& w, const Command& c) {
         return;
     }
     if (kind == DIR_CALL_LEAGUE) { apply_league_call(w, c, fid, directive_war_target(w, target)); return; }
+    if (kind >= DIR_ENVOY_GIFT && kind <= DIR_BREAK_PACT) { apply_envoy(w, c, fid, directive_war_target(w, target), kind); return; }
     if (kind == DIR_LEAVE_LEAGUE) { leave_league(w, fid, directive_war_target(w, target), c.issuer); return; }
     if (kind >= DIR_TERMS_WHITE) { apply_terms(w, c, kind, fid, target); return; }
     Faction& f = w.faction(fid);
@@ -1771,6 +1778,8 @@ LeagueCall league_check(const World& w, EntityId fid, EntityId threat) {
     if (w.pacted(fid, threat)) { c.why = DR_PACTED; return c; }
     if (!league_with(w, fid, threat).empty()) { c.why = DR_ACTIVE; return c; }
     c.why = DR_NO_PARTNER;
+    const std::vector<EntityId> friends = pact_friends(w, fid);    // a pact becomes the closer bond
+    const auto friend_of = [&](EntityId x) { return std::find(friends.begin(), friends.end(), x) != friends.end(); };
     if (!w.P.politics_living || w.P.war_league_max <= 0) return c;
     std::vector<EntityId> near;
     for (EntityId side : {fid, threat})
@@ -1784,7 +1793,7 @@ LeagueCall league_check(const World& w, EntityId fid, EntityId threat) {
     for (EntityId x : near) {
         const Faction& f = w.faction(x);
         // It fears the same neighbour, owes it nothing, has its hands free, and its ruler bears the caller no grudge.
-        if (!f.leader || !f.wars.empty() || w.pacted(x, threat) || w.pacted(x, fid) || !outweighed(x)) continue;
+        if (!f.leader || !f.wars.empty() || w.pacted(x, threat) || (w.pacted(x, fid) && !friend_of(x)) || !outweighed(x)) continue;
         if (w.faction(fid).leader && w.opinion(w.person(f.leader), w.faction(fid).leader) < -kFriendOpinion) continue;
         k.push_back({-war_answer_men(w, x), x});
     }
@@ -1797,6 +1806,79 @@ LeagueCall league_check(const World& w, EntityId fid, EntityId threat) {
     c.cost = fxl_from_int(kEnvoyCoin * (i64)c.partners.size());
     if (!c.partners.empty()) c.why = w.faction(fid).treasury >= c.cost ? DR_OK : DR_TREASURY;
     return c;
+}
+
+// ---- envoys in peace (cloud U): a ruler who is a player has more than war to say to his neighbours.
+constexpr i64 kGiftCoin = 60;              // a gift worth showing at another court
+constexpr i64 kGiftDays = 30;              // and not twice in a month to the same one
+constexpr i32 kGiftWarms = 120, kPactWants = 100, kPactWarms = 60, kPactBroken = 300, kFaithless = 60;
+
+std::vector<EntityId> pact_friends(const World& w, EntityId fid) {
+    std::vector<EntityId> out;
+    if (!faction_alive_u(w, fid)) return out;
+    for (auto& t : w.faction(fid).treaties) if (t.kind == TK_PACT && faction_alive_u(w, t.other)) out.push_back(t.other);
+    return out;
+}
+static void drop_pact(World& w, EntityId a, EntityId b) {
+    for (auto [x, y] : {std::pair<EntityId, EntityId>{a, b}, {b, a}}) {
+        auto& v = w.faction(x).treaties;
+        v.erase(std::remove_if(v.begin(), v.end(), [&, o = y](const War& t) { return t.kind == TK_PACT && t.other == o; }), v.end());
+    }
+}
+Envoy envoy_check(const World& w, EntityId fid, EntityId other, u8 kind) {
+    Envoy r;
+    if (!other || other == fid || !faction_alive_u(w, fid) || !faction_alive_u(w, other) || w.faction(other).kind != FK_REALM) { r.why = DR_BAD_SETTLEMENT; return r; }
+    const Faction& f = w.faction(fid);
+    const Faction& o = w.faction(other);
+    r.opinion = f.leader && o.leader ? w.opinion(w.person(o.leader), f.leader) : 0;
+    const std::vector<EntityId> fr = pact_friends(w, fid);
+    const bool bound = std::find(fr.begin(), fr.end(), other) != fr.end();
+    if (kind == DIR_BREAK_PACT) { r.why = bound ? DR_OK : DR_NO_PARTNER; return r; }
+    if (kind == DIR_ENVOY_GIFT) r.cost = fxl_from_int(kGiftCoin);
+    if (!o.leader) { r.why = DR_NO_PARTNER; return r; }
+    if (w.at_war(fid, other)) { r.why = DR_AT_WAR; return r; }
+    if (kind == DIR_ENVOY_GIFT) {
+        for (size_t i = w.events.size(); i-- > 0 && w.events[i].tick > w.tick - kGiftDays * TICKS_PER_DAY;) {
+            const Event& e = w.events[i];
+            if (e.kind == EK_POLICY_ENACTED && e.subkind == DIR_ENVOY_GIFT && e.actors[1].id == fid && e.actors[2].id == other) { r.why = DR_ACTIVE; r.again = e.tick + kGiftDays * TICKS_PER_DAY; return r; }
+        }
+        if (f.treasury < r.cost) r.why = DR_TREASURY;
+        return r;
+    }
+    r.wants = kPactWants;
+    if (w.pacted(fid, other)) { r.why = DR_PACTED; return r; }
+    if (r.opinion < kPactWants) r.why = DR_COLD;
+    return r;
+}
+static void apply_envoy(World& w, const Command& c, EntityId fid, EntityId other, u8 kind) {
+    const Envoy q = envoy_check(w, fid, other, kind);
+    if (q.why != DR_OK) return;
+    const EntityId me = w.faction(fid).leader, them = w.faction(other).leader;
+    const EventId ev = w.emit(EK_POLICY_ENACTED, w.faction(other).capital, {{c.issuer, AR_AGENT}, {fid, AR_BENEFICIARY}, {other, AR_TARGET}, {them, AR_WITNESS}}, 0, 0, FX_ONE,
+                              F(5, 10), (i64)kind, fxl_floor(q.cost), w.is_player(c.issuer) ? EF_PLAYER : 0, w.is_player(c.issuer) ? (u8)EO_PLAYER : (u8)EO_CHRONICLE);
+    w.events.back().subkind = kind;
+    auto warm = [&](EntityId ruler, i32 by) {
+        if (ruler && me) w.set_opinion(w.person(ruler), me, (i16)std::clamp<i32>(w.opinion(w.person(ruler), me) + by, -1000, 1000));
+    };
+    if (kind == DIR_ENVOY_GIFT) {
+        w.faction(fid).treasury -= q.cost; w.faction(other).treasury += q.cost;
+        warm(them, kGiftWarms);
+    } else if (kind == DIR_ENVOY_PACT) {
+        for (auto [x, y] : {std::pair<EntityId, EntityId>{fid, other}, {other, fid}}) {
+            auto& v = w.faction(x).treaties;
+            War t{y, TK_PACT, w.tick, ev};
+            v.insert(std::lower_bound(v.begin(), v.end(), t, [](const War& p, const War& s) { return p.other < s.other; }), t);
+        }
+        warm(them, kPactWarms);
+    } else {
+        drop_pact(w, fid, other);
+        warm(them, -kPactBroken);
+        for (auto& g : w.factions)                               // the other courts take note of a broken word
+            if ((g.flags & FF_ALIVE) && g.kind == FK_REALM && g.id != fid && g.id != other) warm(g.leader, -kFaithless);
+        w.faction(fid).legitimacy = fx_clamp(fx_sub(w.faction(fid).legitimacy, kRecallLoss), 0, FX_ONE);
+    }
+    w.witness(ev);
+    ++w.faction_gen;
 }
 
 static void apply_league_call(World& w, const Command& c, EntityId fid, EntityId threat) {
@@ -1813,6 +1895,7 @@ static void apply_league_call(World& w, const Command& c, EntityId fid, EntityId
     for (auto& g : w.factions) if (g.flags & FF_ALIVE) held += (u32)g.settlements.size();
     const fx share = FXR((i64)w.faction(threat).settlements.size(), held ? held : 1);
     for (EntityId x : call.partners) {
+        drop_pact(w, fid, x);
         Command lc{fid, c.seq, OP_LEAGUE, 0, threat, {0, (i64)x, (i64)share, 0}, ev, 0, 0, 0};
         apply_command(w, lc, nullptr);
     }
@@ -1833,27 +1916,34 @@ std::vector<WarCall> war_calls(const World& w, EntityId fid) {
     Tick reign = 0;                                               // a war older than his reign calls from its first day
     for (const PlayerSlot& s : w.slots) if (s.person == f.leader) reign = s.joined;
     for (auto& t : f.treaties) {
-        if (t.kind != TK_LEAGUE || !t.cause || id_index(t.cause) >= w.events.size() || !faction_alive_u(w, t.other)) continue;
-        const EntityId th = w.event(t.cause).actors[1].id;
+        if (!faction_alive_u(w, t.other)) continue;
+        std::vector<EntityId> foes;                               // a league calls against its one threat; a pact against whoever attacks the friend
+        if (t.kind == TK_LEAGUE && t.cause && id_index(t.cause) < w.events.size()) foes.push_back(w.event(t.cause).actors[1].id);
+        if (t.kind == TK_PACT)
+            for (const War& x : w.faction(t.other).wars)
+                if (x.cause && id_index(x.cause) < w.events.size() && w.event(x.cause).kind == EK_WAR_DECLARED && w.event(x.cause).actors[0].id == x.other) foes.push_back(x.other);
+        for (EntityId th : foes) {
         if (!faction_alive_u(w, th) || w.at_war(fid, th) || w.pacted(fid, th) || !w.at_war(t.other, th)) continue;
         const War* war = war_between(w, t.other, th);
-        WarCall k; k.partner = t.other; k.threat = th;
+        WarCall k; k.partner = t.other; k.threat = th; k.pact = t.kind == TK_PACT;
         k.since = std::max(std::max(war ? war->since : 0, t.since), reign);
         k.until = k.since + kCallDays * TICKS_PER_DAY;
         bool seen = false;
         for (auto& o : out) if (o.threat == th) { seen = true; if (k.since < o.since) o = k; }   // one answer for each enemy
         if (!seen) out.push_back(k);
+        }
     }
     return out;
 }
 
 static void leave_league(World& w, EntityId fid, EntityId threat, EntityId who) {
-    const std::vector<EntityId> in = league_with(w, fid, threat);
+    std::vector<EntityId> in = league_with(w, fid, threat);
+    for (EntityId x : pact_friends(w, fid)) if (w.at_war(x, threat)) in.push_back(x);
     if (in.empty()) return;
     const bool said = who != 0;                                    // by his own word, or by his silence
     const EntityId lead = w.faction(fid).leader;
     const EventId ev = w.emit(EK_POLICY_ENACTED, w.faction(fid).capital, {{lead, AR_AGENT}, {fid, AR_BENEFICIARY}, {threat, AR_TARGET}, {in[0], AR_TARGET}}, 0, 0, FX_ONE,
-                              F(6, 10), (i64)in.size(), said ? 1 : 0, w.is_player(lead) ? EF_PLAYER : 0, w.is_player(lead) ? (u8)EO_PLAYER : (u8)EO_CHRONICLE);
+                              F(6, 10), (i64)in.size(), (said ? 1 : 0) + (league_with(w, fid, threat).empty() ? 2 : 0), w.is_player(lead) ? EF_PLAYER : 0, w.is_player(lead) ? (u8)EO_PLAYER : (u8)EO_CHRONICLE);
     w.events.back().subkind = DIR_LEAVE_LEAGUE;
     auto drop = [&](EntityId a, EntityId b) {
         auto& v = w.faction(a).treaties;
@@ -1862,6 +1952,7 @@ static void leave_league(World& w, EntityId fid, EntityId threat, EntityId who) 
     };
     for (EntityId x : in) {
         drop(fid, x); drop(x, fid);
+        drop_pact(w, fid, x);
         if (const EntityId l = w.faction(x).leader; l && lead)
             w.set_opinion(w.person(l), lead, (i16)std::max<i32>(-1000, w.opinion(w.person(l), lead) - kCallRefused));
     }
@@ -1942,6 +2033,13 @@ i64 war_levy_cost(const World& w, EntityId fid, Tick since) {
 // The realms leagued with the declaring one against the enemy join its host at the same hour, in the same way.
 // At the hour the hosts of a decree war march, the neighbours who fear the declaring realm send their men to the
 // realm it named: one joint host, so the war stays one large event. Each pays its own men's hire.
+// His league against the attacker and his friends by pact, those with a free hand, at most politics.war_league_max.
+std::vector<EntityId> defenders_of(const World& w, EntityId fid, EntityId attacker) {
+    std::vector<EntityId> all = league_with(w, fid, attacker);
+    for (EntityId x : pact_friends(w, fid)) if (x != attacker && !w.pacted(x, attacker)) all.push_back(x);
+    return league_marchers(w, all);
+}
+
 void war_answer(World& w, Tick t) {
     bool any = false;
     for (size_t i = 0; i < w.directives.size(); ++i) {
@@ -1954,7 +2052,7 @@ void war_answer(World& w, Tick t) {
         for (EntityId x : afraid) come.push_back({enemy, x});
         for (EntityId x : bound) come.push_back({d.faction, x});
         if (w.is_player(w.faction(enemy).leader))                      // a player attacked: his own league stands with him
-            for (EntityId x : league_marchers(w, league_with(w, enemy, d.faction)))
+            for (EntityId x : defenders_of(w, enemy, d.faction))
                 if (std::find(afraid.begin(), afraid.end(), x) == afraid.end()) come.push_back({enemy, x});
         for (auto [side, x] : come) {
             const EntityId host = w.faction(side).army;

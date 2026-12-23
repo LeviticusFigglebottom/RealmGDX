@@ -50,7 +50,8 @@ enum Bond : u16 { BOND_KIN = 1, BOND_SPOUSE = 2, BOND_RIVAL = 4, BOND_OATH = 8, 
                   BOND_LIEGE = 128, BOND_COMPANION = 256, BOND_LIFE_DEBT = 512 };
 // TK_LEAGUE (politics.model=living): a league against the strongest realm (OP_LEAGUE); the threat is actors[1] of the
 // treaty's cause event (EK_ALLIANCE_CALL subkind AC_LEAGUE_FORMED). APPEND-ONLY.
-enum TreatyKind : u8 { TK_MARRIAGE_PACT = 1, TK_LEAGUE = 2 };
+enum TreatyKind : u8 { TK_MARRIAGE_PACT = 1, TK_LEAGUE = 2,
+    TK_PACT = 3 };
 // EK_ALLIANCE_CALL.subkind and EK_INHERITANCE.subkind (politics.model=living, sys_politics.cpp "Roads up"). APPEND-ONLY.
 enum AllianceCallKind : u8 { AC_LEAGUE_FORMED = 1, AC_LEAGUE_DISBANDED = 2, AC_WAR_ANSWERED = 3 };
 enum InheritanceKind : u8 { IK_CLAIM = 1, IK_UNION = 2 };
@@ -168,6 +169,9 @@ enum DirectiveKind : u8 {
     // A ruler leaves the league against the realm of a1's town: he will not answer its call to arms (players.cpp war_calls).
     // At once; the treaties go and its other rulers think the worse of him. Three days without an answer say the same.
     DIR_LEAVE_LEAGUE = 15,
+    // Envoys in peace (cloud U; players.cpp envoy_check). a1 = a town of the realm they ride to. At once: a gift from the
+    // treasury warms its ruler; a pact (TK_PACT) keeps both from war and brings each to the other's defence; breaking one shames.
+    DIR_ENVOY_GIFT = 16, DIR_ENVOY_PACT = 17, DIR_BREAK_PACT = 18,
     DIR_COUNT
 };
 // Why a directive was refused (players.cpp directive_check; diagnostics reason = 100 + code). APPEND-ONLY.
@@ -179,6 +183,7 @@ enum DirectiveReject : u8 {
     DR_TERMS = 16,        // the enemy does not accept these terms (war_score), or there is nothing to give
     DR_NO_PARTNER = 17,   // nobody would answer the call to a league
     DR_NOT_FEARED = 18,   // the realm named does not outweigh this one
+    DR_COLD = 19,         // their ruler does not think well enough of this one for a pact
     DR_COUNT
 };
 // OP_P_PLOT actions (a0) and rejections (diagnostics reason = 400 + code). APPEND-ONLY. The actions are also the

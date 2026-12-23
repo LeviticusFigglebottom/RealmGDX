@@ -189,10 +189,14 @@ LeagueCall league_check(const World& w, EntityId faction, EntityId threat);   //
 std::vector<EntityId> league_with(const World& w, EntityId faction, EntityId threat);   // those already bound to it against that realm
 std::vector<EntityId> league_marchers(const World& w, const std::vector<EntityId>& bound);   // those of them who send men to a partner's war
 // The calls to arms a player's realm has not answered: a league partner is at war with the realm they are leagued against.
-struct WarCall { EntityId partner = 0, threat = 0; Tick since = 0, until = 0; };
+struct WarCall { EntityId partner = 0, threat = 0; Tick since = 0, until = 0; bool pact = false; };   // pact: a friend attacked, not a league
+struct Envoy { DirectiveReject why = DR_OK; fxl cost = 0; i32 opinion = 0, wants = 0; Tick again = 0; };
+Envoy envoy_check(const World& w, EntityId faction, EntityId other, u8 kind);   // a gift, a pact or its breaking: may he, and at what price
+std::vector<EntityId> pact_friends(const World& w, EntityId faction);           // the realms a TK_PACT binds to it
 std::vector<WarCall> war_calls(const World& w, EntityId faction);
 void war_calls_lapse(World& w, Tick t);                         // daily, serial: a call left unanswered ends the league for him
 void war_brought(World& w, EntityId attacker, EntityId defender, EventId ev);   // a war declared on a player's realm is held like a decree war
+std::vector<EntityId> defenders_of(const World& w, EntityId faction, EntityId attacker);   // who comes when it is attacked
 i64 war_answer_men(const World& w, EntityId faction);         // the men it sends to a neighbour's side
 // The neighbours who would answer a declaration together with `enemy` (at most politics.war_answer_max), and their men.
 std::vector<EntityId> war_answerers(const World& w, EntityId faction, EntityId enemy);

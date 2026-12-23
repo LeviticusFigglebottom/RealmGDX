@@ -260,7 +260,7 @@ func _call_step(slot: int, w: Dictionary) -> void:
 		var shut := int(told.get("call_wait|" + key, -1))
 		if not _told(slot, "call|" + key):
 			_mark(slot, "call|" + key)
-			_tell(slot, "call", words("call") % [String(k.partner_name), String(k.threat_name)])
+			_tell(slot, "call", words("call_pact" if bool(k.get("pact", false)) else "call") % [String(k.partner_name), String(k.threat_name)])
 			_offer_call(slot, k, key)
 		elif shut >= 0 and _now() - shut >= TERMS_AGAIN_H * 60:
 			told.erase("call_wait|" + key)
@@ -298,12 +298,13 @@ func _offer_call(slot: int, k: Dictionary, key: String) -> void:
 	var why := String(DirectiveDesk.REASONS.get(String(k.reason), "")) if not bool(k.ok) else ""
 	if String(k.reason) == "cant_feed":
 		why = words("cant_feed") % [int(k.feed_need), int(float(_desk().realm_state(slot).get("treasury", 0.0)))]
+	var pact := "_pact" if bool(k.get("pact", false)) else ""
 	_enqueue({"slot": slot, "kind": "call", "key": key, "spec": {
-		"title": words("call.title"), "subtitle": String(k.partner_name), "body": words("call.body") % [String(k.partner_name), String(k.threat_name), when(int(k.until), _now())],
+		"title": words("call.title" + pact), "subtitle": String(k.partner_name), "body": words("call.body" + pact) % [String(k.partner_name), String(k.threat_name), when(int(k.until), _now())],
 		"facts": [{"k": String(k.partner_name), "v": words("stands.men") % int(k.men)}, {"k": words("stands.fact.host"), "v": words("stands.men") % int(k.our_men)},
 			{"k": String(k.threat_name), "v": words("stands.men") % int(k.threat_men)}],
-		"choices": [{"id": "%s:%d" % [DirectiveDesk.WAR_ID, town], "text": words("call.march"), "hint": words("call.march.hint") % String(k.threat_name) if why == "" else why, "enabled": bool(k.ok)},
-			{"id": "%s:%d" % [DirectiveDesk.LEAVE_ID, town], "text": words("call.leave"), "hint": words("call.leave.hint"), "enabled": true},
+		"choices": [{"id": "%s:%d" % [DirectiveDesk.WAR_ID, town], "text": words("call.march" + pact), "hint": words("call.march.hint") % String(k.threat_name) if why == "" else why, "enabled": bool(k.ok)},
+			{"id": "%s:%d" % [DirectiveDesk.LEAVE_ID, town], "text": words("call.leave" + pact), "hint": words("call.leave.hint" + pact), "enabled": true},
 			{"id": "call_later", "text": words("call.later"), "hint": words("call.later.hint"), "enabled": true}],
 		"show_hints": true, "realm_material": words("card_material")}})
 
@@ -866,6 +867,8 @@ func choose(slot: int, kind: String, key: String, choice_id: String) -> Dictiona
 	_answered(slot, kind, key)
 	if kind == "siege" and not choice_id.begins_with("ride:"):
 		_tell(slot, "siege_stay", words("siege_card.stayed"))
+	if kind == "envoys":
+		return EnvoyDesk.choose(self, slot, int(key), choice_id)
 	if kind in ["fallen", "dictated", "stands"] or (kind in ["answer", "brought"] and choice_id == "stand"):
 		return {"ok": true}
 	if kind == "call" or kind == "brought":
@@ -967,10 +970,15 @@ func show_stands(slot: int) -> void:
 		"choices": [{"id": "go_on", "text": words("stands.close"), "hint": "", "enabled": true}], "show_hints": false, "realm_material": words("card_material")}})
 
 
+## The envoys' cards (EnvoyDesk): the courts within reach, or one of them (`realm`), as soon as the card it was asked from has closed.
+func show_envoys(slot: int, realm := 0) -> void:
+	_queue.push_front({"slot": slot, "kind": "envoys", "key": str(realm), "spec": EnvoyDesk.spec(self, slot, realm)})
+
+
 ## A card whose moment has passed is dropped, not shown: a march once the hosts have met or the slot no longer marches;
 ## terms once the war is over or the ruler can no longer offer them.
 func _stale(q: Dictionary) -> bool:
-	if String(q.kind) in ["fallen", "dictated", "stands"]:
+	if String(q.kind) in ["fallen", "dictated", "stands", "envoys"]:
 		return false
 	if String(q.kind) == "call":
 		var dk := _desk()

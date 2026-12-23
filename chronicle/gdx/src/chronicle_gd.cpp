@@ -1296,7 +1296,7 @@ Array Chronicle::war_terms(int64_t actor_id) const {
                 d["march_tick"] = (int64_t)chr::war_march_tick(w, dv.since);
                 if (w.tick >= chr::war_march_tick(w, dv.since)) continue;
                 std::vector<chr::EntityId> come = chr::war_answerers(w, e, fid);
-                for (chr::EntityId x : chr::league_marchers(w, chr::league_with(w, fid, e)))
+                for (chr::EntityId x : chr::defenders_of(w, fid, e))
                     if (std::find(come.begin(), come.end(), x) == come.end()) come.push_back(x);
                 for (chr::EntityId x : come) {
                     Dictionary a;
@@ -1322,6 +1322,39 @@ Array Chronicle::war_terms(int64_t actor_id) const {
     return out;
 }
 
+// cloud U: the courts the actor's realm may send envoys to (its neighbours and its friends): {realm, realm_name, town, ruler_name, opinion,
+// wants (what a pact asks), pact (sworn), at_war, men, gift_ok, gift_reason, gift_cost, gift_again (tick), pact_ok, pact_reason}.
+Array Chronicle::envoys(int64_t actor_id) const {
+    Array out;
+    if (!ok()) return out;
+    const chr::World& w = ch_->world();
+    const chr::Person* p = w.find_person((chr::EntityId)actor_id);
+    const chr::EntityId fid = p ? p->liege : 0;
+    if (!fid || chr::id_type(fid) != chr::T_FACTION || chr::id_index(fid) >= w.factions.size() || w.faction(fid).leader != (chr::EntityId)actor_id) return out;
+    std::vector<chr::EntityId> courts = chr::pact_friends(w, fid);
+    const std::vector<chr::EntityId> friends = courts;
+    for (chr::EntityId s : w.faction(fid).settlements)
+        for (chr::u32 j : w.routes[chr::id_index(s)]) {
+            const chr::EntityId o = w.settlements[j].owner;
+            if (o && o != fid && (w.faction(o).flags & chr::FF_ALIVE) && w.faction(o).kind == chr::FK_REALM) courts.push_back(o);
+        }
+    std::sort(courts.begin(), courts.end()); courts.erase(std::unique(courts.begin(), courts.end()), courts.end());
+    for (chr::EntityId o : courts) {
+        const chr::Faction& of = w.faction(o);
+        if (of.settlements.empty()) continue;
+        const chr::Envoy g = chr::envoy_check(w, fid, o, chr::DIR_ENVOY_GIFT), q = chr::envoy_check(w, fid, o, chr::DIR_ENVOY_PACT);
+        Dictionary d;
+        d["realm"] = (int64_t)o; d["realm_name"] = S(theme::realm_name(w, o)); d["town"] = (int64_t)of.settlements[0];
+        d["ruler_name"] = of.leader ? S(theme::person_name(w, of.leader)) : String();
+        d["opinion"] = (int64_t)q.opinion; d["wants"] = (int64_t)q.wants; d["men"] = (int64_t)chr::war_power(w, o); d["at_war"] = w.at_war(fid, o);
+        d["pact"] = std::find(friends.begin(), friends.end(), o) != friends.end();
+        d["gift_ok"] = g.why == chr::DR_OK; d["gift_reason"] = String(chr::directive_reject_token(g.why)); d["gift_cost"] = (int64_t)chr::fxl_floor(g.cost); d["gift_again"] = (int64_t)g.again;
+        d["pact_ok"] = q.why == chr::DR_OK; d["pact_reason"] = String(chr::directive_reject_token(q.why));
+        out.push_back(d);
+    }
+    return out;
+}
+
 // cloud U: the calls to arms the actor's realm has not answered (only a ruler is called): {partner, partner_name, threat, threat_name,
 // town (of the threat; what a declare_war or leave_league decree names), men (the partner's), threat_men, our_men, until}.
 Array Chronicle::war_calls(int64_t actor_id) const {
@@ -1338,7 +1371,7 @@ Array Chronicle::war_calls(int64_t actor_id) const {
         d["threat"] = (int64_t)k.threat; d["threat_name"] = S(theme::realm_name(w, k.threat));
         d["town"] = (int64_t)w.faction(k.threat).settlements[0];
         d["men"] = (int64_t)chr::war_power(w, k.partner); d["threat_men"] = (int64_t)chr::war_power(w, k.threat); d["our_men"] = (int64_t)chr::war_power(w, fid);
-        d["since"] = (int64_t)k.since; d["until"] = (int64_t)k.until;
+        d["since"] = (int64_t)k.since; d["until"] = (int64_t)k.until; d["pact"] = k.pact;
         d["bound"] = (int64_t)chr::league_with(w, fid, k.threat).size();
         const chr::DirectiveReject r = chr::directive_check(w, (chr::EntityId)actor_id, fid, chr::DIR_DECLARE_WAR, w.faction(k.threat).settlements[0]);
         d["ok"] = r == chr::DR_OK; d["reason"] = String(chr::directive_reject_token(r));
@@ -1644,6 +1677,7 @@ void Chronicle::_bind_methods() {
     ClassDB::bind_method(D_METHOD("nudge", "target", "trait", "delta"), &Chronicle::nudge);
     ClassDB::bind_method(D_METHOD("debug_ignite", "settlement_id", "intensity", "delay_hours"), &Chronicle::debug_ignite);
     ClassDB::bind_method(D_METHOD("debug_declare_war", "realm_id", "on_realm_id"), &Chronicle::debug_declare_war);
+    ClassDB::bind_method(D_METHOD("envoys", "actor_id"), &Chronicle::envoys);
     ClassDB::bind_method(D_METHOD("war_calls", "actor_id"), &Chronicle::war_calls);
     ClassDB::bind_method(D_METHOD("debug_set_host_troops", "army_id", "troops"), &Chronicle::debug_set_host_troops);
     ClassDB::bind_method(D_METHOD("get_site_descriptor", "settlement_id"), &Chronicle::get_site_descriptor);

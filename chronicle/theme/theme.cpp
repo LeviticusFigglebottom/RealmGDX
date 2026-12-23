@@ -291,7 +291,10 @@ std::string describe(const World& w, const Event& e) {
                                                 realm.c_str(), realm_name(w, A(2)).c_str(), town(w, e.place).c_str()); break;
         case DIR_TERMS_CEDE_TOWN: std::snprintf(b, sizeof b, "PEACE     %s buys peace for %s from %s with the town of %s", who.c_str(),
                                                 realm.c_str(), realm_name(w, A(2)).c_str(), town(w, e.place).c_str()); break;
-        case DIR_LEAVE_LEAGUE: std::snprintf(b, sizeof b, e.payload[1] ? "LEAGUE    %s leaves the league against %s" : "LEAGUE    %s does not answer the call to arms, and stands no longer in the league against %s", who.c_str(), realm_name(w, A(2)).c_str()); break;
+        case DIR_ENVOY_GIFT: std::snprintf(b, sizeof b, "ENVOY     %s sends gifts worth %lld coin to the court of %s", who.c_str(), (long long)e.payload[1], realm_name(w, A(2)).c_str()); break;
+        case DIR_ENVOY_PACT: std::snprintf(b, sizeof b, "PACT      %s and %s are sworn to peace, and to each other's defence", realm.c_str(), realm_name(w, A(2)).c_str()); break;
+        case DIR_BREAK_PACT: std::snprintf(b, sizeof b, "PACT      %s breaks the pact of %s with %s", who.c_str(), realm.c_str(), realm_name(w, A(2)).c_str()); break;
+        case DIR_LEAVE_LEAGUE: std::snprintf(b, sizeof b, e.payload[1] >= 2 ? "PACT      %s does not come to a friend's defence against %s; the pact is dead" : e.payload[1] ? "LEAGUE    %s leaves the league against %s" : "LEAGUE    %s does not answer the call to arms, and stands no longer in the league against %s", who.c_str(), realm_name(w, A(2)).c_str()); break;
         case DIR_CALL_LEAGUE: std::snprintf(b, sizeof b, "LEAGUE    %s calls a league of %lld realms against %s", who.c_str(), (long long)e.payload[0], realm_name(w, A(2)).c_str()); break;
         case DIR_RECALL_WAR: std::snprintf(b, sizeof b, "PEACE     %s calls the heralds of %s back from %s before a blow is struck", who.c_str(),
                                            realm.c_str(), realm_name(w, A(2)).c_str()); break;

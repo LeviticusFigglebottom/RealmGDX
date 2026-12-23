@@ -17,6 +17,7 @@
 //       by treaty, costs coin and the strong neighbour's good will, and their men march in the caller's host.
 //   [12] a player's ruler is not killed by the dice of a battle he never saw.   [13] a war another ruler brings to a player's
 //       realm is held like a decree war.   [14] a league partner's call to arms: answered, refused, or left three days.
+//   [17] envoys: a gift, a pact, a friend's defence both ways, a broken word.
 //   [16] a realm that is losing to him does not end the war for nothing.
 //   [15] sixty years on, a player's realm has begun no war, league or union its ruler did not order.
 // Planted faults (by hand, reverted; docs/cloud/u/WAR.md): no enemy host -> [1]/[2] fail; no hold -> [1] fails;
@@ -634,6 +635,64 @@ int main() {
         }
         check(months >= 20 && ended == 0, "price.a_losing_realm_waits_for_his_terms", n(runs) + " wars, " + n(months) + " months ahead, " + n(ended) + " ended for nothing");
         check(let_go > 0, "price.one_that_is_ahead_may_let_it_go", n(let_go));
+    }
+    // ---------------------------------------------------------------- [17] envoys in peace: a gift, a pact, a friend's defence, a broken word
+    {
+        Chronicle g(nullptr, 64), g2(nullptr, 64); std::string err;
+        check(g.load_bytes(peace, kSchema, err), "envoy.load", err);
+        World& m = g.world_mut();
+        m.faction(fid).treasury = fxl_from_int(1000);
+        const EntityId them = m.faction(enemy).leader;
+        m.set_opinion(m.person(them), pid, 0);
+        directive(g, pid, fid, DIR_ENVOY_PACT, town);
+        check(pact_friends(m, fid).empty() && m.diagnostics.back() == 100 + DR_COLD, "envoy.a_cold_court_swears_nothing");
+        const fxl c0 = m.faction(fid).treasury, t0 = m.faction(enemy).treasury;
+        directive(g, pid, fid, DIR_ENVOY_GIFT, town);
+        check(m.faction(fid).treasury == c0 - fxl_from_int(60) && m.faction(enemy).treasury == t0 + fxl_from_int(60) && m.opinion(m.person(them), pid) == 120, "envoy.a_gift_costs_coin_and_warms");
+        directive(g, pid, fid, DIR_ENVOY_GIFT, town);
+        check(m.faction(fid).treasury == c0 - fxl_from_int(60) && m.diagnostics.back() == 100 + DR_ACTIVE, "envoy.not_twice_in_a_month");
+        directive(g, pid, fid, DIR_ENVOY_PACT, town);
+        check(pact_friends(m, fid).size() == 1 && pact_friends(m, enemy).size() == 1, "envoy.a_pact_binds_both");
+        check(directive_check(m, pid, fid, DIR_DECLARE_WAR, town) == DR_PACTED, "envoy.no_war_on_a_friend");
+        EntityId third = 0;                                        // somebody with no part in it attacks: first the friend, then us
+        for (auto& f : m.factions) if ((f.flags & FF_ALIVE) && f.kind == FK_REALM && f.leader && f.capital && f.id != fid && f.id != enemy && f.wars.empty() && !m.pacted(f.id, enemy) && !m.pacted(f.id, fid)) { third = f.id; break; }
+        check(third != 0, "envoy.a_third_realm");
+        const std::vector<u8> sworn = g.save_bytes();
+        if (third) {
+            Command a1{0, 0, OP_DEBUG_HOST, 0, third, {(i64)enemy, 0, 0, 0}, 0, 0, 0, 0};
+            apply_command(m, a1, nullptr);
+            const std::vector<WarCall> k = war_calls(m, fid);
+            check(k.size() == 1 && k[0].pact && k[0].partner == enemy && k[0].threat == third, "envoy.a_friend_attacked_calls");
+            const i32 op1 = m.opinion(m.person(them), pid);
+            directive(g, pid, fid, DIR_LEAVE_LEAGUE, m.faction(third).capital);
+            check(pact_friends(m, fid).empty() && war_calls(m, fid).empty() && m.opinion(m.person(them), pid) < op1, "envoy.staying_home_ends_the_pact");
+            check(g2.load_bytes(sworn, kSchema, err), "envoy.reload", err);
+            World& x = g2.world_mut();
+            Command a2{0, 0, OP_DEBUG_HOST, 0, enemy, {(i64)third, 0, 0, 0}, 0, 0, 0, 0};      // the friend is the one who attacks
+            Chronicle g3(nullptr, 64); g3.load_bytes(sworn, kSchema, err);
+            apply_command(g3.world_mut(), a2, nullptr);
+            check(g3.world().at_war(enemy, third) && war_calls(g3.world(), fid).empty(), "envoy.a_friend's_own_war_calls_nobody");
+            Command a3{0, 0, OP_DEBUG_HOST, 0, third, {(i64)fid, 0, 0, 0}, 0, 0, 0, 0};
+            apply_command(x, a3, nullptr);
+            const Tick dawn1 = war_march_tick(x, x.tick);
+            const std::vector<EntityId> come = defenders_of(x, fid, third);
+            g2.run_until(dawn1 - 1, nullptr);
+            const i64 own = army_alive(x, fid) ? (i64)x.party(x.faction(fid).army).troops : 0, men = war_answer_men(x, enemy);
+            g2.run_until(dawn1 + 1, nullptr);
+            check(come.size() == 1 && come[0] == enemy && army_alive(x, fid) && (i64)x.party(x.faction(fid).army).troops >= own + men, "envoy.a_friend_stands_with_us", n(own) + " + " + n(men));
+        }
+        Chronicle g4(nullptr, 64); g4.load_bytes(sworn, kSchema, err);
+        World& y = g4.world_mut();
+        const fx leg = y.faction(fid).legitimacy;
+        directive(g4, pid, fid, DIR_BREAK_PACT, town);
+        check(pact_friends(y, fid).empty() && pact_friends(y, enemy).empty() && y.faction(fid).legitimacy < leg && y.opinion(y.person(them), pid) < 0, "envoy.a_broken_word_is_remembered");
+        Chronicle s1(nullptr, 64), s2(nullptr, 64);
+        s1.load_bytes(sworn, kSchema, err); s1.run_until(s1.world().tick + 40 * TICKS_PER_DAY, nullptr);
+        s2.load_bytes(sworn, kSchema, err); s2.run_until(s2.world().tick + 11 * TICKS_PER_DAY, nullptr);
+        Chronicle s3(nullptr, 64); s3.load_bytes(s2.save_bytes(), kSchema, err);
+        Chronicle s0(nullptr, 64); s0.load_bytes(sworn, kSchema, err);
+        s3.run_until(s0.world().tick + 40 * TICKS_PER_DAY, nullptr);
+        check(s1.save_bytes() == s3.save_bytes(), "envoy.save_and_load_the_same");
     }
     std::printf("war_terms: %s (%d failures)\n", g_fails ? "FAILED" : "ok", g_fails);
     return g_fails ? 1 : 0;
