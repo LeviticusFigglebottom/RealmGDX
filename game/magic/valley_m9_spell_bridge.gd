@@ -57,6 +57,8 @@ var book_gate: Callable
 ## Cloud SK magic: Callable(slot, recipe) -> {regime, crime}: the walked valley's own law (MagicLaw), school by school.
 ## While it is set it is the judge of what is lawful here, and it alone makes the deed (on_cast, once a cast).
 var law_fn: Callable
+## Cloud SK magic: Callable(recipe) -> the recipe with the Will the walked valley asks for it (SpellCraft.price).
+var cost_fn: Callable
 
 
 static func register_ops() -> bool:
@@ -171,6 +173,7 @@ func compose_for_slot(
 	var recipe := composer.compose_spell(raw_substance, raw_form, modifiers, opts)
 	if not bool(recipe.get("ok", false)):
 		return recipe
+	recipe = _priced(recipe)
 	if add_to_book and book_gate.is_valid():
 		var shut := String(book_gate.call(player_slot, String(recipe["substance"]), String(recipe["form"]), modifiers))
 		if shut != "":
@@ -198,8 +201,12 @@ func spellbook_of(player_slot: int) -> Array[Dictionary]:
 		return out
 	for r_v in (_spellbooks[player_slot] as Array):
 		if r_v is Dictionary:
-			out.append((r_v as Dictionary).duplicate(true))
+			out.append(_priced((r_v as Dictionary).duplicate(true)))
 	return out
+
+
+func _priced(recipe: Dictionary) -> Dictionary:
+	return cost_fn.call(recipe) if cost_fn.is_valid() else recipe
 
 
 func select_composed(player_slot: int, index: int) -> Dictionary:
@@ -210,7 +217,7 @@ func select_composed(player_slot: int, index: int) -> Dictionary:
 		return {}
 	var idx := posmod(index, book.size())
 	_selected_composed[player_slot] = idx
-	return (book[idx] as Dictionary).duplicate(true)
+	return _priced((book[idx] as Dictionary).duplicate(true))
 
 
 ## Cloud SK magic: strikes entry `index` out of the slot's book; returns it ({} when there is none).
@@ -231,7 +238,7 @@ func selected_composed_of(player_slot: int) -> Dictionary:
 	if book.is_empty():
 		return {}
 	var idx := clampi(int(_selected_composed.get(player_slot, 0)), 0, book.size() - 1)
-	return (book[idx] as Dictionary).duplicate(true)
+	return _priced((book[idx] as Dictionary).duplicate(true))
 
 
 # ------------------------------------------------------------------ Validation & Command Execution

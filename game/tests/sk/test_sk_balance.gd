@@ -2,6 +2,7 @@ extends SceneTree
 const Rig := preload("res://tests/sk/sk_duel_rig.gd")
 
 var opt := {}
+var known_was := {}
 
 
 func _initialize() -> void:
@@ -19,6 +20,9 @@ func _run() -> void:
 	if opt.has("walked"):
 		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(opt.walked))
 		SpellCraft._rules = d
+	if opt.has("spells"):
+		for row: Dictionary in (JSON.parse_string(FileAccess.get_file_as_string(opt.spells)) as Dictionary).spells:
+			known_was[String(row.id)] = row
 	var rig = Rig.new()
 	var t0 := Time.get_ticks_msec()
 	var err: String = await rig.setup(self, float(opt.get("k", "100")))
@@ -26,6 +30,8 @@ func _run() -> void:
 	if err != "":
 		quit(1)
 		return
+	for id: String in known_was:
+		rig.lv._valley_spells().data.spells[id] = known_was[id]
 	var out := FileAccess.open(opt.out, FileAccess.WRITE) if opt.has("out") else null
 	for h: String in _list("hours", ["0", "1", "3", "6", "10"]):
 		for b: String in _list("builds", Rig.FIGHTERS + Rig.CASTERS):
@@ -36,7 +42,7 @@ func _run() -> void:
 			for f: String in _list("fights", Rig.FIGHT_IDS):
 				for s in int(opt.get("seeds", "4")):
 					t0 = Time.get_ticks_msec()
-					var r: Dictionary = await rig.fight(f, s + int(opt.get("from", "1")))
+					var r: Dictionary = await rig.fight(f, s + int(opt.get("from", "1")), {"sees": float(opt.get("sees", "0.8")), "feet": float(opt.get("feet", "0.5"))})
 					r["ms"] = Time.get_ticks_msec() - t0
 					if out != null:
 						r.merge({"h": float(h), "b": b, "f": f, "s": s})

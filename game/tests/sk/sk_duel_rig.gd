@@ -59,8 +59,10 @@ const FIGHTS := {
 	"mail": {"road": ["bandit_cleaver"]},
 	"bones": {"bones": 3},
 	"caster": {"road": ["outlaw_caster"]},
+	"day": {"chain": ["one", "wolves", "three"]},      # three fights, PAUSE_S between, nothing eaten or bound
 }
-const FIGHT_IDS: Array[String] = ["one", "three", "wolves", "mail", "bones", "caster"]
+const FIGHT_IDS: Array[String] = ["one", "three", "wolves", "mail", "bones", "caster", "day"]
+const PAUSE_S := 30.0
 const TIMEOUT_S := 120.0
 
 
@@ -101,6 +103,20 @@ class Arena extends LivingValley:
 		return false
 
 
+## The hero's body as it is, posed every third tick while he neither swings nor guards (its pose decides nothing then).
+class Hero extends RigActor:
+	var _late := 0.0
+	var _skip := 0
+
+	func _animate(dt: float) -> void:
+		_late += dt
+		_skip = (_skip + 1) % 3
+		if _skip != 0 and not fsm.is_attack() and fsm.state != ActionFSM.State.BLOCK:
+			return
+		super(_late)
+		_late = 0.0
+
+
 var tree: SceneTree
 var lv: Arena
 var ce: ValleyCombatEncounters
@@ -113,8 +129,6 @@ var bots: Dictionary
 var walls: Array[StaticBody3D] = []
 var build_id := ""
 var purse := {"earned": 0, "spent": 0, "lessons_min": 0, "bought": []}
-var _n := 0
-var _dress: Array = []
 
 var cost: Array[int] = [0, 0, 0, 0, 0]         # microseconds: the bot, the hero's body, the fight, the spells; ticks
 
@@ -167,7 +181,11 @@ func setup(p_tree: SceneTree, fast := 100.0) -> String:
 	_clear_wolves()
 	ce._targets_by_id.clear()
 	var mat := StandardMaterial3D.new()
-	hero = RigWorld.spawn_actor(lv, AT + Vector3(0.0, 0.1, 0.0), 0.0, mat, mat, {}, &"", 1001)
+	hero = Hero.new()
+	hero.actor_id = 1001
+	hero.position = AT + Vector3(0.0, 0.1, 0.0)
+	lv.add_child(hero)
+	hero.setup(RigParts.villager(), RigWorld.style(&"default"), mat, mat, &"", 1001)
 	hero.slot = SLOT
 	hero.standalone = false
 	hero.between_ticks = false
@@ -315,7 +333,7 @@ func _outfit(b: Dictionary, hours: float) -> void:
 	purse = {"earned": start_cp + int(hours * INCOME_CP), "spent": 0, "lessons_min": 0, "bought": []}
 	session.surfaces.credit_coin(SLOT, int(purse.earned) - craft.coin(SLOT))
 	var buys: Array = (b.buys as Array) + (MAGE_ARMOUR if b.side == "caster" else [])
-	if hours > 0.0:
+	if hours > 0.0:                                  # (nobody has been to the table before the first fight)
 		for buy: Array in buys:
 			if _buy(buy, g, ctx) == "broke":
 				break
@@ -358,18 +376,22 @@ var _seed := 1
 var _t := 0.0
 var _fight := {}
 var _foes: Array[Dictionary] = []
+var _chain: Array = []
+var _pause := 0.0                             # seconds until the next fight of a day
+var _fought := 0.0                            # seconds with foes on the field
 var _res := {}
 
 
 ## One fight to its end: {win, end, t, lost (health, of 100), will (share left), stam_low, casts {}, foes_left}.
 func fight(fight_id: String, p_seed: int, style := {}) -> Dictionary:
 	_seed = p_seed
-	_fight = FIGHTS[fight_id]
-	_n += 1
-	_clear()
-	for w in walls:
-		w.position.y = 2.0 if _fight.has("bones") else -20.0
-	lv._in_dungeon = _fight.has("bones")
+	_chain = ((FIGHTS[fight_id] as Dictionary).get("chain", [fight_id]) as Array).duplicate()
+	_pause = 0.0
+	ce.sim_time = 0.0
+	ce._brain = CombatBrain.new(p_seed)
+	ce.world_seed = p_seed
+	_next()
+	hero.rng.seed = p_seed
 	hero.revive(AT + Vector3(0.0, 0.05, 0.0), 0.0)
 	hero.vitals.reset()
 	hero.velocity = Vector3.ZERO
@@ -385,14 +407,22 @@ func fight(fight_id: String, p_seed: int, style := {}) -> Dictionary:
 	w["last_cast"] = -1e9
 	w["hushed_until"] = -1e9
 	(craft._st(SLOT))["rot_day"] = -1
-	ce._brain = CombatBrain.new(p_seed)
-	ce.world_seed = p_seed
-	_stand()
 	_t = 0.0
+	_fought = 0.0
 	_res = {}
 	bot = Bot.new(self, style)
 	await _over
 	return _res
+
+
+## The next fight of the chain takes the field.
+func _next() -> void:
+	_fight = FIGHTS[String(_chain.pop_front())]
+	_clear()
+	for w in walls:
+		w.position.y = 2.0 if _fight.has("bones") else -20.0
+	lv._in_dungeon = _fight.has("bones")
+	_stand()
 
 
 func _draw(use: int, n := 0) -> float:
@@ -400,8 +430,9 @@ func _draw(use: int, n := 0) -> float:
 
 
 func _stand() -> void:
-	var a := _draw(1) * TAU
-	var from := AT + Vector3(sin(a), 0.0, cos(a)) * (10.0 + 3.0 * _draw(2))
+	var a := _draw(1, _chain.size()) * TAU
+	# A road fight breaks out over the toll, a few steps apart (the encounter's card); a pack is seen coming.
+	var from := AT + Vector3(sin(a), 0.0, cos(a)) * ((13.0 if _fight.has("wolves") else 3.2) + 1.5 * _draw(2))
 	_foes.clear()
 	if _fight.has("road"):
 		var kits: Dictionary = WildEncounterDirector.doc()["fighter_kits"]
@@ -411,7 +442,7 @@ func _stand() -> void:
 			var ang := TAU * float(i) / float(ids.size())
 			var at := from + Vector3(cos(ang), 0.0, sin(ang)) * WildEncounters.BODY_SPACING_M * 1.5
 			var spec: Dictionary = (kits[brain] as Dictionary).duplicate()
-			spec.merge({"id": "duel_%d_%d" % [_n, i], "display_name": brain, "kind": "bandit", "faction": "wild_highwaymen", "role": &"bandit",
+			spec.merge({"id": "duel_%d_%d" % [_seed, i], "display_name": brain, "kind": "bandit", "faction": "wild_highwaymen", "role": &"bandit",
 				"gear_kit": &"outlaw", "hostile": true, "pos": at, "patrol_points": [at], "person_seed": _seed * 31 + i, "sex": &"m",
 				"with_trail": false, "side": "b", "friendly": false, "brain_id": brain}, true)
 			var f := ce.spawn_battle_fighter(spec)
@@ -520,6 +551,8 @@ func _step(dt: float) -> void:
 	if bot == null:
 		return
 	_t += dt
+	if _pause <= 0.0:
+		_fought += dt
 	var u: Array[int] = [Time.get_ticks_usec()]
 	bot.play(dt)
 	u.append(Time.get_ticks_usec())
@@ -537,6 +570,11 @@ func _step(dt: float) -> void:
 
 
 func _judge() -> void:
+	if _pause > 0.0:
+		_pause -= DT
+		if _pause <= 0.0:
+			_next()
+		return
 	var left := 0
 	for f: Dictionary in _foes:
 		if bool(f.alive) or (f.has("rise_at") and float(f.rise_at) >= 0.0):
@@ -546,17 +584,33 @@ func _judge() -> void:
 	var end := ""
 	if hero.is_down():
 		end = "down"
+	elif left == 0 and not _chain.is_empty():
+		_rest()
+		return
 	elif left == 0:
 		end = "won"
-	elif _t >= TIMEOUT_S:
+	elif _fought >= TIMEOUT_S:
 		end = "time"
 	if end == "":
 		return
 	var w := lv._valley_spells().will_of(hero.actor_id)
-	_res = {"win": end == "won", "end": end, "t": _t, "lost": clampf(hero.vitals.max_hp - hero.vitals.hp, 0.0, 100.0), "will": float(w.cur) / float(w.max),
+	_res = {"win": end == "won", "end": end, "t": _fought, "lost": clampf(hero.vitals.max_hp - hero.vitals.hp, 0.0, 100.0), "will": float(w.cur) / float(w.max),
 		"stam": bot.stam_sum / maxf(1.0, bot.stam_n), "casts": bot.casts.duplicate(), "swings": bot.swings, "left": left}
 	bot = null
 	_over.emit.call_deferred()
+
+
+## Between two fights of a day: Will and breath come back by the game's own clocks, health does not, unless he can mend.
+func _rest() -> void:
+	_clear()
+	var mends := craft.bridge().spellbook_of(SLOT).any(func(r: Dictionary) -> bool: return String(r.substance) == "sanctity" and String(r.form) == "touch")
+	if mends:
+		_pause = PAUSE_S
+		return
+	for _i in int(PAUSE_S / 0.1):
+		lv._valley_spells()._regen_will(0.1)
+		hero.vitals.tick(0.1)
+	_next()
 
 
 # ------------------------------------------------------------------------------------------------ how he is played
@@ -575,6 +629,8 @@ class Bot extends RefCounted:
 	const BREAK_RUN_S := 1.1
 	const ROAM_M := 10.0
 	const TAB_S := 0.22
+	const FEET := 0.5
+	const FEET_S := 1.2
 	const CAST_S := 0.45                           # the staff's wind-up (22 frames) and a little: what must be clear ahead
 
 	var rig: Object
@@ -582,6 +638,7 @@ class Bot extends RefCounted:
 	var lv: LivingValley
 	var caster := false
 	var see := SEES
+	var feet := FEET
 	var casts := {}
 	var swings := 0
 	var stam_sum := 0.0
@@ -606,6 +663,7 @@ class Bot extends RefCounted:
 		h = rig.hero
 		caster = String(BUILDS[rig.build_id].side) == "caster"
 		see = float(style.get("sees", SEES))
+		feet = float(style.get("feet", FEET))
 
 	static func flat(a: Vector3, b: Vector3) -> float:
 		return Vector2(a.x - b.x, a.z - b.z).length()
@@ -643,7 +701,8 @@ class Bot extends RefCounted:
 				threat = r if threat.is_empty() else threat
 			_was[r.id] = st
 		if tgt.is_empty():
-			h.command(&"move", {"dir": _bones_near(me)})
+			h.command(&"move", {"dir": Vector3.ZERO})
+			_mend_himself()
 			return
 		var foe := threat if not threat.is_empty() else tgt
 		_look(foe.feet if not (h.fsm.is_attack() and not _pending.is_empty()) else (_pending.at as Vector3), foe, dt)
@@ -680,9 +739,25 @@ class Bot extends RefCounted:
 	func _casts(r: Dictionary) -> bool:
 		return (rig.ce._targets_by_id.get(String(r.id), {}) as Dictionary).has("caster")
 
-	## The bones of one who may rise: a man who saw it once stands by them (a blade cannot keep them down).
-	func _bones_near(_me: Vector3) -> Vector3:
-		return Vector3.ZERO
+	## Nobody on the field: a hand that knows how sees to its own hurts, down to a third of its Will.
+	func _mend_himself() -> void:
+		if not caster or h.fsm.state != ActionFSM.State.IDLE or h.vitals.hp > h.vitals.max_hp - 15.0:
+			return
+		var sp := lv._valley_spells()
+		var w := sp.will_of(h.actor_id)
+		if float(w.cur) < float(w.max) * 0.35 or sp._hand_refuses(SLOT, "sanctity") != "":
+			return
+		var book := sp.spells_of(SLOT)
+		for i in book.size():
+			if book[i].has("composed") and String(book[i].school) == "sanctity" and String((book[i].recipe as Dictionary).form) == "touch":
+				h.command(&"look", {"pitch": 0.0})
+				sp.select_spell(SLOT, i)
+				lv.action_press_cast()
+				casts["sanctity touch"] = int(casts.get("sanctity touch", 0)) + 1
+
+	## Gives he ground just now? Half the time he stands to what he is doing: nobody dances backwards through a whole fight.
+	func _light_feet() -> bool:
+		return RealmRng.draw_f01(rig._seed, 78, RealmRng.STREAM_SYS_DIAG, int(now() / FEET_S), 0) < feet
 
 	func _look(at: Vector3, foe: Dictionary, dt: float) -> void:
 		var me := h.global_position
@@ -736,7 +811,7 @@ class Bot extends RefCounted:
 		var reach := float(tuned.get("reach_m", 1.2)) + float(tgt.radius) * 0.5 + float(h.skill_mods.get("reach_add_m", 0.0))
 		var cost := h.fsm.tuned_stamina(false)
 		if h.vitals.stamina < cost * 1.2 and td < 4.0 and not h.fsm.is_attack():
-			h.command(&"move", {"dir": _roam(-fwd)})       # winded: out of their reach until it is back
+			h.command(&"move", {"dir": _roam(-fwd) if _light_feet() else Vector3.ZERO})     # winded: out of their reach until it is back
 			return
 		if td > reach:
 			h.command(&"move", {"dir": fwd, "sprint": td > 4.0})
@@ -760,18 +835,18 @@ class Bot extends RefCounted:
 		if not _pending.is_empty() and not h.fsm.is_attack():
 			_pending = {}
 		if h.fsm.is_attack():
-			h.command(&"move", {"dir": _roam(-fwd * (1.0 if td < KEEP_M else 0.0))})
+			h.command(&"move", {"dir": _roam(-fwd * (1.0 if td < KEEP_M and _light_feet() else 0.0))})
 			return
 		if now() < _run_until:
 			h.command(&"look", {"yaw": atan2(-_roam(-fwd).x, -_roam(-fwd).z) + PI})
 			h.command(&"move", {"dir": _roam(-fwd), "sprint": true})
 			return
-		if td < 2.2 and now() >= _run_next and danger > 0.3 and h.fsm.state == ActionFSM.State.IDLE:
+		if td < 2.2 and now() >= _run_next and _light_feet() and danger > 0.3 and h.fsm.state == ActionFSM.State.IDLE:
 			_run_until = now() + BREAK_RUN_S
 			_run_next = now() + BREAK_S
 			return
 		var dir := Vector3.ZERO
-		if td < KEEP_M:
+		if td < KEEP_M and _light_feet():
 			dir = _roam(-fwd)
 		elif td > KEEP_M + 6.0:
 			dir = fwd

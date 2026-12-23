@@ -40,6 +40,7 @@ static func register(p_session: Object) -> SpellCraft:
 	if br is ValleyM9SpellBridge:
 		(br as ValleyM9SpellBridge).book_gate = v.gate_book
 		(br as ValleyM9SpellBridge).law_fn = v.law_of
+		(br as ValleyM9SpellBridge).cost_fn = v.price
 	return v
 
 
@@ -160,6 +161,29 @@ func learn(slot: int, kind: String, id: String, place: String) -> Dictionary:
 	_pay(slot, int(c["price_cp"]))
 	(_st(slot)[kind] as Array).append(id)
 	return c
+
+
+# ------------------------------------------------------------------ what a spell costs
+
+## The Will a spell of this school and shape asks in the walked valley (walked.json "will"): the shape's price times the
+## school's, times its flourishes' own (data/magic/modifiers.json cost_mult). Below 0 when the data names no price for
+## it: then the composer's cost by matter stands.
+static func will_cost(school: String, form: String, mods_mult := 1.0) -> float:
+	var w: Dictionary = rules().get("will", {})
+	var f := float((w.get("forms", {}) as Dictionary).get(form, -1.0))
+	return f if f < 0.0 else maxf(1.0, roundf(f * float((w.get("schools", {}) as Dictionary).get(school, 1.0)) * mods_mult))
+
+
+## The bridge's cost_fn: the recipe at the walked valley's price (a book saved under other prices too).
+func price(recipe: Dictionary) -> Dictionary:
+	var br := bridge()
+	var mult := 1.0
+	for m: Variant in recipe.get("modifiers", []):
+		mult *= float((br.composer.modifiers.get(String(m), {}) as Dictionary).get("cost_mult", 1.0)) if br != null else 1.0
+	var c := will_cost(String(recipe.get("substance", "")), String(recipe.get("form", "")), mult)
+	if c >= 0.0 and recipe.has("will_cost"):
+		recipe["will_cost"] = int(c)
+	return recipe
 
 
 # ------------------------------------------------------------------ the book
