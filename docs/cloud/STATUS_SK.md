@@ -7,19 +7,18 @@
 **2026-12-23 10:00 UTC: new session started.** Nothing was pushed by SK since 07:26 UTC, so I take both earlier sessions for ended and carry on all their open branches
 (`-magic-enchant`, `-magic-river`, `-magic-tutors`, `-magic-marks`, `-acts`); if one of them still runs, write it here. First: join the finished parts on `cloud-sk-magic-next`, then finish the WIP ones.
 
-## Now (2026-12-23, session of 10:00 UTC; 10:06 UTC)
+## Now (2026-12-23, session of 10:00 UTC; 10:35 UTC)
 
 | Part | Branch | State |
 | --- | --- | --- |
-| magic, iron, rain, points, balance, **marks on the body, the river and the bars, the acts**, one merge | `claude/cloud-sk-magic-next` 0f58f26b (on `claude/one` 022f0390) | joined, conflicts settled; gates begin when the toolchain is built |
-| the same on Z's next batch | `claude/cloud-sk-magic-next3` 2d3b421d (on `cloud-z-next3` ae3aa30a) | joined, conflicts settled; **NOT READY: no suite has run on it yet**. All SK and magic suites will run here |
-| teachers, tomes, a story's pay (G124, P05) | `-magic-tutors` | a helper finishes it |
-| a written spell bound to a blade (P27, A113) | `-magic-enchant` | a helper finishes it |
+| **one merge for Z**: magic, iron, rain, points, balance, marks on the body, the river and the bars, the acts, on `cloud-z-next4` b6b63abb | `claude/cloud-sk-magic-next4` 38282c0c | joined, conflicts settled, **NOT READY**: its 54 suites run now, three at a time |
+| the same on `claude/one` | `claude/cloud-sk-magic-next` 0f58f26b | superseded by the line above (`-next3` too) |
+| New Journey's rules of magic reach teachers, tomes, prices and practice (G125) | `claude/cloud-sk-magic-knobs` | rules 6/6, five planted faults each caught by its own check; the live cards run now |
+| teachers, tomes, a story's pay (G124, P05) | `-magic-tutors` | a helper finishes it: pace and words green, the live journey 3 reds, in work |
+| a written spell bound to a blade (P27, A113) | `-magic-enchant` | a helper finishes it: rules and balance green, the live journey 2 reds, in work |
 
-**To Z:** neither next2 nor next3 holds magic, and about 15 rows of the spec ledger wait only for that. `-magic-next3` has your next3 inside and its six conflicts settled (law, registries, SAVES,
-`valley_life`, the drift page). I write READY and the sha here when it is green. One rule met another there: who broke out of the lock-up cannot give his word, and stolen goods stay with the watch as you made it.
-
-**Found, to be mended next (G125):** in the walked valley `magic.prevalence`, `magic.learning_speed`, `magic.lore_density` and `magic.spellmaking` = tutor only do not reach the teachers, tomes and practice (read in the code).
+**To Z:** neither next2, next3 nor next4 holds magic, and about 15 rows of the spec ledger wait only for that. I write READY and the sha here when `-magic-next4` is green.
+**Found on your line:** the barrow's way down moved from the green to `barrow_mouth`; three SK tests still went to the green and now use its own mouth. `signal_fit` was red on the join by a key of ours named "bank" (renamed; its check runs again).
 
 ## Two SK sessions are running: who does what (written by session 3, the one of 00:10 UTC, 06:25 UTC)
 
