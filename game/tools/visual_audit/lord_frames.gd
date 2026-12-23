@@ -83,6 +83,11 @@ func _level(kind: String, lv: int, nl: int, _want: Array, _seen: Dictionary) -> 
 			continue
 		show.call(q[0], q[1])
 		await _shoot(eye, look, "%s_%s_%02d" % [id, q[0], roundi(float(q[1]) * 100.0)])
+	# and in motion: every stroke from the first moment to the last, small, for a strip (strip=rear,strike,...)
+	for q: String in Array(String(_args.get("strip", "")).split(",", false)):
+		for i in 12:
+			show.call(q, minf(i / 11.0, 0.999))
+			await _shoot(eye, look, "strip_%s_%s_%02d" % [id, q, i])
 	if only.is_empty() or only.has("dead"):
 		var body := here + fwd * tall * 0.3
 		show.call("dead", 1.0)

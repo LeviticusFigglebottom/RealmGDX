@@ -90,7 +90,7 @@ def boss_bone_lich():
     # a gown that was a scholar's: open in front, dragging, the sleeves hung over the wrists
     k.bone("sway1", [0, hip - 6, -1.6], "sway")
     k.slices("gown", "robe", "chest", [(sy + 1.6, 0, fs * .8, 2.6, 2.0, {"bone": "chest"}), (sy - .4, 0, fs * .78, sh * 1.02, 3.0, {"bone": "chest"}), (cy, 0, fs * .4, g["cw"] * 1.25, 3.0, {"bone": "chest"}), (wy, 0, .1, 2.9, 2.5, {"bone": "spine"}), (hip, 0, 0, 3.3, 2.7, {"bone": "body"}),
-                                      (hip - 6, 0, -.5, 4.2, 3.6, {"bone": "sway"}), (6.0, 0, -1.4, 5.0, 4.6, {"bone": "sway1"}), (.8, 0, -2.4, 5.8, 5.6, {"bone": "sway1"})], c=1.0, smooth=2, two_sided=True, caps=[False, False], loose=[0, .5])
+                                      (hip - 6, 0, -.5, 4.0, 3.2, {"bone": "sway"}), (6.0, 0, -1.2, 4.5, 3.5, {"bone": "sway1"}), (.8, 0, -1.8, 4.9, 3.5, {"bone": "sway1"})], c=1.0, smooth=2, two_sided=True, caps=[False, False], loose=[0, .5])
     k.cut(["gown"], z=[.6, 99], ax=[0, .85])
     k.fringe(["gown"], 6.0, .5)
     k.tint("trim", .95, ["gown"], z=[.6, 99], ax=[.85, 1.5])
@@ -233,7 +233,7 @@ def _lich_clips(k):
 @end_of("boss_bone_lich")
 def _pages_settle(spec, clip, A):
     """Its fire goes out, and the loose leaves of the book go up in the draught of it, and settle."""
-    A.drape(["sway", "sway1"], .4, .85)
+    A.drape(["sway", "sway1"], .4, .85, [(a, c) for a in range(-80, 81, 10) for c in range(-80, 81, 10)])
     A.scene(2.4)
     for i, (up, ahead, side, yaw, t0) in enumerate(((.95, .55, .70, 130, .04), (.70, .95, -.35, -160, .10), (.50, .30, 1.10, 220, .0))):
         at_ = A.at("page%d" % i)
@@ -423,6 +423,7 @@ def hip_of(k):
 @end_of("boss_goblin_warchief")
 def _throne_comes_down(spec, clip, A):
     """The throne has the last word: its fan claps shut over him. And the pot rolls a circle and lies still."""
+    A.drape(["sway"], .4, .8)
     A.hold("fan_l", "fan_r")
     A.scene(2.2)
     A.turn(.02, .16, {"fan_l": [0, 0, 74], "fan_r": [0, 0, -74]})
@@ -443,4 +444,5 @@ def _throne_comes_down(spec, clip, A):
         e0 = e
         back = 7 * math.sin(max(0.0, q - .8) * 5 * math.pi)            # and it rocks back a little
         path.append((.20 + .78 * q, p + [0, R + .01, 0], dict(roll=-118 + math.degrees(turned) * e - back, lean=0, yaw=math.degrees(a), lying=1)))
+    path.insert(1, (.13, lambda c, b=path[1]: (c + b[1]) / 2 + [0, R * .9, 0], dict(path[1][2])))      # tipped off his head, over its own handle
     A.roll("pot", path)

@@ -51,7 +51,7 @@ class After:
             for b in bones:
                 q["pose"][b] = list(self.spec_stand.get(b, [0, 0, 0]))
 
-    def drape(self, bones, start, lands):
+    def drape(self, bones, start, lands, starts=None):
         """Cloth falls after the body, over it and down to the ground: `bones` from its hem's root on, let go at `start`,
         lying at `lands` (shares of the fall)."""
         import monster_kit as mk
@@ -79,6 +79,15 @@ class After:
             up = q[:, 1] - on
             return float(np.mean(np.maximum(q[:, 1], 0))) + 3.0 * float(np.mean(np.maximum(-up + .02, 0))) + 4 * max(0.0, -float(q[:, 1].min()) - .02) + 2.5e-4 * sum(abs(x) for v in now.values() for x in v)
         best = bad()
+        for s in starts or []:                                        # a long skirt has several ways to lie: begin from the best of these
+            was = {b: list(v) for b, v in now.items()}
+            for b, x in zip(bones, s):
+                now[b][0] = first[b][0] + x
+            q = bad()
+            if q < best - 1e-5:
+                best = q
+            else:
+                now.update(was)
         for step in (30, 30, 15, 8, 4, 2):
             for b in bones:
                 for c in (0, 2, 1):
@@ -97,6 +106,54 @@ class After:
             for b in bones:
                 a = (list(q["pose"].get(b, [0, 0, 0])) + [0, 0, 0])[:3]
                 q["pose"][b] = [r(x + (y - x) * w, 1) for x, y in zip(a, now[b])]
+        self.last = self.clip["keys"][-1]
+        self.mo.spec["clips"]["_"] = self.clip
+        self.M = self.mo.pose("_", 1.0)
+
+    def shins_down(self, start=.45, lands=.80):
+        """Who lies has his feet on the ground too, not a hand's breadth or two over it: knee and ankle give until they are."""
+        import monster_kit as mk
+        g = mk._Ground(self.spec)
+        end = self.clip["keys"][-1]
+        up = float(self.spec["stature"]["height"]) / 1.8
+        for q in self.mo.legs:
+            leg = q["name"]
+            if leg not in end.get("feet", {}):
+                continue
+            w = np.isin(g.b, q["ids"])
+            b, v, foot = g.b[w], g.v[w], (g.b[w] == q["ids"][-1])
+            first = (list(end["feet"][leg]) + [0, 0, 0, 0])[:4]
+            now = list(first)
+
+            def cost():
+                feet = dict(end["feet"], **{leg: now})
+                self.mo.spec["clips"]["_"] = {"keys": [dict(end, t=0, feet=feet), dict(end, t=1, feet=feet)]}
+                M = self.mo.pose("_", 0)
+                y = np.einsum("nj,nj->n", M[b][:, 1, :3], v) + M[b][:, 1, 3]
+                at_ = [M[i][:, 3] for i in q["ids"]]
+                whole = sum(float(np.linalg.norm(c - a)) for a, c in zip(at_, at_[1:]))
+                far = float(np.linalg.norm(at_[-1] - at_[0])) / max(1e-6, whole)
+                return max(0.0, float(y[foot].min()) - .01 * up) + .25 * max(0.0, float(y[foot].max()) - .30 * up) + 4 * max(0.0, -float(y.min()) - .02 * up) + 12 * max(0.0, far - .92) + 4e-4 * up * (sum(abs(a - c) for a, c in zip(now[:3], first)) + .05 * abs(now[3] - first[3]))
+            best = cost()
+            for step in (6, 3, 1.5, .7):
+                for _ in range(6):
+                    moved = False
+                    for c in range(4):
+                        for d in (step, -step):
+                            d = d * 6 if c == 3 else d
+                            now[c] += d
+                            n = cost()
+                            if n < best - 1e-5 and (c != 3 or abs(now[3] - first[3]) <= 70):
+                                best, moved = n, True
+                            else:
+                                now[c] -= d
+                    if not moved:
+                        break
+            n = len(self.clip["keys"]) - 1
+            for i, k in enumerate(self.clip["keys"]):
+                u = self.f.at([(start, 0), (lands, 1)], i / n)
+                if u > 0 and leg in k.get("feet", {}):
+                    k["feet"] = dict(k["feet"], **{leg: [r(x + (y - z) * u, 2) for x, y, z in zip((list(k["feet"][leg]) + [0, 0, 0, 0])[:4], now, first)]})
         self.last = self.clip["keys"][-1]
         self.mo.spec["clips"]["_"] = self.clip
         self.M = self.mo.pose("_", 1.0)
@@ -134,7 +191,7 @@ class After:
         for q in self.clip["keys"]:
             q["t"] = r((s + q["t"] * self.fell) / whole, 4)
         self.spec["clips"]["_b"] = {"keys": keys}
-        names, new = {b for q in keys + self.clip["keys"] for b in q["pose"]}, []
+        names, new = sorted({b for q in keys + self.clip["keys"] for b in q["pose"]}), []
         n = 14
         for i in range(n):
             u = i / n
@@ -143,7 +200,7 @@ class After:
             w = self.f.at([(a["t"], 0), (max(b["t"], a["t"] + 1e-3), 1)], u)
             six = lambda q, c: (list(q.get(c, [])) + [0] * 6)[:6]      # noqa: E731
             q = {"t": r(s * u / whole, 4), "pose": {c: [r(x + (y - x) * w, 2) for x, y in zip(six(a["pose"], c), six(b["pose"], c))] for c in names}}
-            q["feet"] = {c: [r(x + (y - x) * w, 2) for x, y in zip((list(a.get("feet", {}).get(c, [])) + [0] * 4)[:4], (list(b.get("feet", {}).get(c, [])) + [0] * 4)[:4])] for c in set(a.get("feet", {})) | set(b.get("feet", {}))}
+            q["feet"] = {c: [r(x + (y - x) * w, 2) for x, y in zip((list(a.get("feet", {}).get(c, [])) + [0] * 4)[:4], (list(b.get("feet", {}).get(c, [])) + [0] * 4)[:4])] for c in sorted(set(a.get("feet", {})) | set(b.get("feet", {})))}
             new.append(q)
         self.clip["keys"][:0] = new
         self.clip["cycle_s"] = r(whole, 2)
@@ -210,10 +267,12 @@ def after(spec, first=None):
         A = After(spec, clip)
         A.spec_stand = spec["clips"]["stand"]["pose"]
         A.share, A.done, A.first = 1.0, [], first
+        if {q["name"] for q in A.mo.legs} == {"leg_l", "leg_r"}:
+            A.shins_down()
         f(spec, clip, A)
         A.close()
         # every key names the same bones
-        used = {b for q in clip["keys"] for b in q["pose"]}
+        used = sorted({b for q in clip["keys"] for b in q["pose"]})
         for q in clip["keys"]:
             for b in used:
                 q["pose"].setdefault(b, [0, 0, 0])
