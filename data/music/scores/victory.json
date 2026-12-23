@@ -1,0 +1,44 @@
+{
+ "format": "realm-score/1",
+ "id": "victory",
+ "title": "The Same Door, Open",
+ "about": "it is won, or a siege is over: home comes back in the bright mode with horns and bells",
+ "seed": 63,
+ "tonic": "D",
+ "mode": "mixolydian",
+ "meter": "3/4",
+ "bpm": 108,
+ "room": "hall",
+ "lufs": -20,
+ "seconds": [55, 120],
+ "form": "call A B A coda; A and B are home's own, note for note",
+ "players": {
+  "horn": {"instrument": "horn", "role": "lead", "octave": 3, "pan": -0.2, "gain": 0},
+  "fiddle": {"instrument": "fiddle", "role": "lead", "octave": 4, "pan": 0.2, "gain": 2},
+  "flute": {"instrument": "flute", "role": "second", "octave": 5, "pan": 0.35, "gain": -7},
+  "lute": {"instrument": "lute", "role": "figure", "octave": 3, "pan": -0.4, "gain": -4},
+  "low": {"instrument": "low_fiddle", "role": "bass", "octave": 3, "pan": 0.05, "gain": -7},
+  "bells": {"instrument": "bells", "role": "colour", "octave": 5, "pan": 0.45, "gain": -13},
+  "drum": {"instrument": "frame_drum", "role": "drum", "octave": 3, "pan": 0.1, "gain": -8}
+ },
+ "figures": {"rock": "r f R T R f", "ring": "1h. | -h.", "step": "Dq Tq Te Ke"},
+ "sections": {
+  "call": {"bars": 6, "tune": "1q 1 5, | 1h 3q | 5h. | 5q 3 5 | 1'h. | 5h. /?", "bass": "1h. | 1h. | 1h. | 1h. | 4,h. | 5,h.", "chords": "1 1 1 1 4 1o"},
+  "A": {"from": "home/A", "chords": "1 4:1_1:2 7 5 4 1 2:2_5:1 1o"},
+  "B": {"from": "home/B", "chords": "1 1:2_5:1 4 1 4 7:2_5:1 4:2_5:1 1"},
+  "coda": {
+   "bars": 6,
+   "tune": "1q (5h | 6q 5) 3 | 4q 2h | 1'h. | 1'h. | 1'h. /",
+   "second": "3h. | 4q 3 1 | 7,h. | 3h. | 3h. | 5h. /",
+   "bass": "1h. | 4,q 1h | 4,q 5,h | 1h. | 1h. | 1,h. /",
+   "chords": "1 4:1_1:2 4:1_5:2 1 1 1"
+  }
+ },
+ "order": [
+  {"sec": "call", "horn": "tune", "low": "bass", "drum": "%step", "dyn": "f"},
+  {"sec": "A", "fiddle": "tune", "horn": "second-", "lute": "@rock", "low": "bass", "drum": "%step", "dyn": "mf"},
+  {"sec": "B", "fiddle": "tune", "horn": "second-", "lute": "@rock", "low": "bass", "dyn": "mf"},
+  {"sec": "A", "mark": "A2", "fiddle": "tune", "horn": "second-", "lute": "@rock", "low": "bass", "drum": "%step", "bells": "%ring", "dyn": "f"},
+  {"sec": "coda", "horn": "tune", "fiddle": "tune", "flute": "second-", "lute": "@rock", "low": "bass", "drum": "%step", "bells": "%ring", "dyn": "f", "rit": 0.66}
+ ]
+}

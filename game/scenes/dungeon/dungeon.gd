@@ -1873,6 +1873,7 @@ func _build_audio() -> void:
 	_audio.name = "Audio"
 	add_child(_audio)
 	_audio.setup(zones, player_position)
+	ScoreStage.mount(self, absi(int(cfg.get(&"seed"))) if cfg.get(&"seed") != null else 7)   # cloud AU: one music, and in the inn only from who plays
 	_silt = builder.pal.groups.get(&"silt", [])
 
 
