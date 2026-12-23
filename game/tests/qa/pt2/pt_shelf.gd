@@ -165,7 +165,7 @@ func _run() -> void:
 					break
 			await raw(90)
 			print("[shelf] the Load page: %s" % words(menu).left(1600))
-			var cards := (menu.find_child("SaveCards", true, false) as Node).get_children().filter(func(c: Node) -> bool: return c is PanelContainer)
+			var cards: Array = (menu.find_child("SaveCards", true, false) as Node).get_children().filter(func(c: Node) -> bool: return c is PanelContainer)
 			var n := int(arg("pick", "0"))
 			if n >= cards.size():
 				print("[shelf] only %d cards" % cards.size())
@@ -173,7 +173,7 @@ func _run() -> void:
 				quit(0)
 				return
 			print("[shelf] picks card %d: %s" % [n, words(cards[n])])
-			var cbn := cards[n].find_children("*", "Button", true, false)
+			var cbn: Array = (cards[n] as Node).find_children("*", "Button", true, false)
 			if not cbn.is_empty():
 				(cbn[0] as Button).pressed.emit()
 			await raw(20)
