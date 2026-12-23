@@ -7168,11 +7168,12 @@
       "read_by": [
         "weather"
       ],
-      "doc": "How hard the weather acts on fire, sight, arrows, roads and trade (0 = it is only seen and heard).",
+      "doc": "How hard the weather acts on fire, sight, arrows, roads and trade (0 = it is only seen and heard). Staged: enters KNOB only when set.",
       "range": [
         0.0,
         2.0
       ],
+      "staged": true,
       "reach": "live",
       "proof": [
         "res://world/weather/tests/test_weather_acts.gd"
