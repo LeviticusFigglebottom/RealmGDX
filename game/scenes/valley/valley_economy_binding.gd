@@ -772,9 +772,12 @@ func capture_player_slot(slot: int) -> Dictionary:
 		var mouth := SettlementEntrances.to_save(host) if ValleyWorld.in_dungeon(a.global_position) else {}
 		if not mouth.is_empty():
 			rec["mouth"] = mouth        # ENTRANCES.md: the mouth this player went in by, for the way out after a load
+		ValleyEconomySave.put_health(rec, a.get("vitals"))
 		return rec
-	return ValleyEconomySave.make_player_slot(a.global_position, yaw, int(host.get("_hamlet_idx")),
+	var one := ValleyEconomySave.make_player_slot(a.global_position, yaw, int(host.get("_hamlet_idx")),
 		bool(host.get("_in_dungeon")), lo_d)
+	ValleyEconomySave.put_health(one, a.get("vitals"))
+	return one
 
 
 func capture_shared() -> Dictionary:
@@ -832,6 +835,8 @@ func apply_restored() -> Dictionary:
 		(vg as ValleyGear).sync(true)
 		res["loadout"] = true
 	var actor: Variant = host.get("player_actor")
+	if actor is Node3D and is_instance_valid(actor):
+		res["health"] = ValleyEconomySave.take_health(d, (actor as Node3D).get("vitals"))
 	# b1 safety: where the record puts the player is the world's answer (ValleyWorld.restore_place), and setting him
 	# down is an arrival (ValleyWorld.arrive holds him until the ground there is live). A record made in the barrow
 	# goes back into the barrow, at the same place.
