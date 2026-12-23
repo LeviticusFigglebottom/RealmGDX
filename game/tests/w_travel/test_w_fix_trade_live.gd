@@ -231,7 +231,7 @@ func _run() -> void:
 	var bg := bid.trim_prefix("buy:")
 	var g0 := int(p.state().inv.get(bg, 0))
 	var pb0 := p.purse()
-	var bprice := sf.buy_price(StringName(bg)) if bg != "" else 0
+	var bprice := sf.buy_price_for(p.v.local_slot, StringName(bg)) if bg != "" else 0
 	if bid != "":
 		await p.click_choice([bid])
 	_gate("T4", bid != "" and int(p.state().inv.get(bg, 0)) == g0 + 1 and pb0 - p.purse() == bprice,
