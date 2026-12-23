@@ -7,6 +7,7 @@ extends SceneTree
 ##   WT2  by day the night watch is shut and says "from 18:00" (planted: asked for directly it is refused, no time, no pay)
 ##   WT3  three throws at the peg: ten minutes each; the smith's regard rises once
 ##   WT4  after dusk the watch is taken: it is six o'clock, eight copper richer; it is not on offer again that morning
+##   WT6  at once after an act has passed an hour, the town goes by the new one (a card offered a shut shop's work)
 ##   WT5  the sky and the Chronicle agree afterwards
 ## Run: godot --headless --path game --script res://tests/townlife/test_town_work_time.gd
 
@@ -109,6 +110,15 @@ func _days_work() -> void:
 			throws += 1
 			friend.append(int(tl.state_of(v, smith).get("friend", 0)))
 	_gate("WT3", opened and throws == 3 and absi(_now() - t0 - 30) <= 3 and int(friend[1]) > int(friend[0]) and int(friend[3]) == int(friend[1]), "three throws at the peg take half an hour; the smith's regard rises once", "%d min, regard %s" % [_now() - t0, str(friend)])
+	await D.click("leave")
+	# ---- the card drawn the moment an act has passed an hour goes by the new hour (it offered the work of a shut shop)
+	opened = await _open(smith)
+	var h0 := TownLife.hour_of(v)
+	var struck: Dictionary = tl.do_act(v, smith, "strike_for_smith")
+	var h1 := TownLife.hour_of(v)
+	var lag := WildEncounters.hour_of(v)
+	_gate("WT6", opened and bool(struck.get("ok", false)) and absf(h1 - h0 - 1.0) < 0.05 and h1 - lag > 0.5, "at once after an hour at the sledge the town goes by the new hour; planted: the residents' clock is still an hour behind",
+		"%.2f h -> %.2f h, theirs %.2f h" % [h0, h1, lag])
 	await D.click("leave")
 	# ---- the night watch after dusk
 	var dusk: bool = await D.to_dusk()

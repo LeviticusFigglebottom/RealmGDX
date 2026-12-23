@@ -76,15 +76,21 @@ func _open(b: Dictionary) -> String:
 	return "no card"
 
 
+static func _length(b: Dictionary, cid: String) -> int:
+	var e := TownModel.act_by_id(b, cid.substr(4)) if cid.begins_with("act:") else {}
+	return TownModel.minutes_of(e["act"], 720) if not e.is_empty() else 0
+
+
 ## One thing at the open card: a plain act, else a purchase (no bed), else a part's own page.
 func _do_one(b: Dictionary) -> String:
-	var ids: PackedStringArray = D.card_ids()
+	var ids: Array = Array(D.card_ids())        # the quickest first: work takes its hours, and a day has many doors
+	ids.sort_custom(func(x: String, y: String) -> bool: return _length(b, x) < _length(b, y))
 	for cid: String in ids:
 		var e := TownModel.act_by_id(b, cid.substr(4)) if cid.begins_with("act:") else {}
 		if String(e.get("role", "")) == "acts" and String((e["act"] as Dictionary).get("handler", "")) == "" and not str(e["act"]).contains('"sleep"') \
 				and await D.click(cid) and bool(tl.last_outcome.get("ok", false)):
 			return cid
-	if Array(ids).has("buy") and await D.click("buy"):
+	if ids.has("buy") and await D.click("buy"):
 		for cid2: String in D.card_ids():
 			if cid2.begins_with("buy:") and not (TownModel.row_of(b, cid2.substr(4)).get("use", {}) as Dictionary).has("sleep") \
 					and await D.click(cid2) and bool(tl.last_outcome.get("ok", false)):

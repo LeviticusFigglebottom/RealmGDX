@@ -321,7 +321,7 @@ func _run() -> void:
 		await _end()
 		return
 	var inn: Dictionary = biz["inn"]
-	for day in 4:
+	for day in 10:         # work takes its hours: a day holds a few acts
 		var all_done := true
 		for kind: String in JOINED.keys():
 			if not _complete(kind):

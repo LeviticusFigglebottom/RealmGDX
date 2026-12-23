@@ -261,7 +261,13 @@ func _run() -> void:
 		var leg: Dictionary = legs[li]
 		var here: Dictionary = leg["bizs"]
 		for day in MAX_DAYS:
-			for kid: String in here.keys():
+			# work takes its hours, so a day holds a few acts: the houses with something still to do come first
+			var round_a: Array = here.keys()
+			var todo := func(k: String) -> int: return (JOINS[k] as Array).filter(func(a: String) -> bool: return not pressed_once.has(k + ":" + a)).size() + int(not lost.has(k))
+			round_a.sort_custom(func(x: String, y: String) -> bool: return int(todo.call(x)) > int(todo.call(y)))
+			for kid: String in round_a:
+				if int(todo.call(kid)) == 0:
+					continue
 				var b: Dictionary = bizs[kid]
 				await D.go_to(b)
 				var hrs := TownModel.hours_of(b, tl.crises_at(v, String(b["sid"])), tl.rhythm_at(v, String(b["sid"])))
@@ -328,7 +334,9 @@ func _run() -> void:
 						var fake_out := {"ok": true, "text": "words", "won": null, "applied": []}
 						_gate("JA7", effect_faults(a0, snap, fake_after, fake_out).contains("purse"), "planted: a purse one copper short of what the act says is caught")
 						planted_done = true
-				for aid: String in (JOINS[kid] as Array):
+				var acts_a: Array = (JOINS[kid] as Array).duplicate()
+				acts_a.sort_custom(func(x: String, y: String) -> bool: return int(pressed_once.has(kid + ":" + x)) < int(pressed_once.has(kid + ":" + y)))
+				for aid: String in acts_a:
 					if not _enabled("act:" + aid):
 						continue
 					var won: Variant = await _do(v, tl, b, kid, aid, "JA8-%s-%s-%d-d%d" % [kid, aid, li, day])
@@ -353,6 +361,7 @@ func _run() -> void:
 		_gate("JA11-" + kid, lost.has(kid), "%s: a joined act failed at least once, with its losing effects (%s)" % [kid, String(lost.get(kid, "none"))])
 	# ---- the plague comes: the hospital offers the watch on the cordon, and the keeper says so
 	var hosp: Dictionary = bizs["hospital"]
+	await D.to_dusk()                     # a night's watch: on offer from dusk
 	await D.go_to(hosp)
 	tl.crises_at(v, String(hosp["sid"]))
 	tl._crises[String(hosp["sid"])] = [String(CRISIS_ACT[2])]   # scaffolding (see above): this hour's reading says plague

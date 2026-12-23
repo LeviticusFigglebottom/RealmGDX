@@ -647,7 +647,8 @@ static func _minute(lv: Node) -> int:
 ## moves the shared clock (ValleySkillsLife keeps the same rule).
 func _pass_time(lv: Node, minutes: int) -> void:
 	var sf: Object = (lv.get(&"session") as Object).get(&"surfaces")
-	if minutes > 0 and (sf == null or int((sf.get(&"slots") as Object).call(&"count")) <= 1):
+	var players: Variant = sf.get(&"slots") if sf != null else null
+	if minutes > 0 and (not (players is Object) or int((players as Object).call(&"count")) <= 1):
 		ValleyOrientation.pass_minutes(lv, minutes)
 
 
@@ -901,6 +902,10 @@ static func now_min(lv: Node) -> float:
 
 
 static func hour_of(lv: Node) -> float:
+	# The minute the player sees. The residents' clock follows it a frame later: a card drawn right after an act had passed
+	# six hours still offered the work of a shop that had shut meanwhile.
+	if lv.get(&"atmosphere_rig") is AtmosphereRig and is_instance_valid(lv.get(&"atmosphere_rig")):
+		return float(posmod(ValleyOrientation.visible_minute(lv), 1440)) / 60.0
 	return WildEncounters.hour_of(lv)
 
 
