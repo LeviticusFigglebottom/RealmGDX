@@ -2974,6 +2974,8 @@ func action_cycle_hamlet() -> void:
 
 
 func _rebuild_world_for_hamlet(idx: int) -> void:
+	if _thrown_works != null and is_instance_valid(_thrown_works):
+		_thrown_works.clear()
 	_drop_valley_spells()  # review F4: the caster is rebuilt lazily against the new world, body and residents
 	_hamlet_idx = idx
 	_in_dungeon = false
@@ -4934,7 +4936,20 @@ func _on_hero_beat(kind: StringName, info: Dictionary) -> void:
 func _throw_wanted() -> bool:
 	if weapon_loadout == null or Throwing.model(_equipped_world_weapon) == "" or not _equipped_world_weapon.visible:
 		return false
+	if Throwing.work(Throwing.model(_equipped_world_weapon)) != &"":
+		return true                                   # a net or a flask is good for nothing else
 	return dungeon_fight().pick_target(local_slot, Throwing.NEAR_M, 0.5).is_empty()
+
+
+## What a net and a flask do where they come down.
+var _thrown_works: ThrownWorks = null
+func thrown_works() -> ThrownWorks:
+	if _thrown_works == null or not is_instance_valid(_thrown_works):
+		_thrown_works = ThrownWorks.new()
+		_thrown_works.name = "ThrownWorks"
+		_thrown_works.host = self
+		add_child(_thrown_works)
+	return _thrown_works
 
 
 ## It leaves his hand toward the crosshair. The thing itself lies where it comes to rest until somebody takes it up
@@ -4943,15 +4958,15 @@ func action_throw(hard: bool) -> Dictionary:
 	var name := Throwing.model(_equipped_world_weapon)
 	if name == "" or player_actor == null or player_projectiles_root == null:
 		return {"ok": false}
-	var f := Throwing.force(hard)
-	var mv := weapon_loadout.get_active_moveset()
+	var f := Throwing.force(name, hard)
+	# How well it is made and of what, as a blow with it would tell (get_active_moveset has both in its damage).
+	var made := float(weapon_loadout.get_active_moveset().get("base_damage", WeaponLoadoutController.NO_PROFILE_DMG)) / WeaponLoadoutController.NO_PROFILE_DMG
 	var tier := String(weapon_loadout.get_active_loadout().get("material_tier", "steel"))
-	var shot := _solve_shot(float(f.get("speed_mps", 20.0)), RangedArrowProjectile.GRAVITY)
+	var shot := _solve_shot(float(f.speed_mps), RangedArrowProjectile.GRAVITY)
 	var vel: Vector3 = shot["velocity"]
 	if player_actor.is_riding():
 		vel += player_actor.velocity * 0.5            # her way goes with it, half: he aims for the rest
-	var proj := RangedArrowProjectile.create_launched(shot["muzzle"], vel, name, tier,
-		snappedf(float(mv.get("base_damage", 18.0)) * float(f.get("dmg", 1.0)), 0.1), float(mv.get("armor_pierce", 0.1)), player_actor.actor_id)
+	var proj := Throwing.missile(name, tier, hard, shot["muzzle"], vel, made, player_actor.actor_id)
 	for rid: RID in _player_shot_exclude():
 		proj.exclude_rids.append(rid)
 	proj.impacted.connect(_on_player_projectile_impacted)
@@ -4959,6 +4974,8 @@ func action_throw(hard: bool) -> Dictionary:
 	if lies != "":
 		proj.keeps = true
 		proj.rested.connect(func(at: Vector3, turn: Basis, stuck: bool) -> void: valley_gear.thrown_rests(lies, at, turn, stuck))
+	if Throwing.work(name) != &"":
+		thrown_works().expect(proj.projectile_id, lies)
 	player_projectiles_root.add_child(proj)
 	_active_projectiles.append(proj)
 	var in_view := player_ctrl != null and is_instance_valid(player_ctrl) and player_ctrl.view == &"fp" and is_instance_valid(_equipped_vm_weapon)
@@ -5291,15 +5308,19 @@ func _show_combat_sides(rows: Array, ranged: bool) -> void:
 
 func _on_combat_hit(hit_info: Dictionary) -> void:
 	last_combat_hit = hit_info.duplicate(true)
-	if valley_gear != null and String(hit_info.get("target_kind", "")) != "dummy":
+	var burnt := String(hit_info.get("source", "")) == "fire"      # burning oil goes on by itself: no blow of his, no wear, no shock in the hand
+	if valley_gear != null and String(hit_info.get("target_kind", "")) != "dummy" and not burnt:
 		valley_gear.on_blow_landed()
 	_deeds_presenter().on_combat_hit(hit_info)
+	if burnt:
+		_hud_last_sig = ""
+		return
 	if combat_feel != null:
 		# P3: a melee blow's feel is applied by action_perform_melee_swing (it knows the swing); an arrow's or a
 		# bolt's here. Either way the HUD line is the hooks' word, not a number.
 		if String(hit_info.get("source", "melee")) != "melee":
 			combat_feel.on_player_hit(hit_info, {"archetype": "spell_staff" if String(hit_info.get("source", "")) == "spell_bolt" else "recurve_bow",
-				"dir": hit_info.get("hit_dir", Vector3.FORWARD)})
+				"weapon_id": Throwing.weapon_id(String(hit_info.get("source", ""))), "dir": hit_info.get("hit_dir", Vector3.FORWARD)})
 		_hud_last_sig = ""
 		return
 	if combat_feedback_vfx != null and is_instance_valid(combat_feedback_vfx) and player_actor != null:

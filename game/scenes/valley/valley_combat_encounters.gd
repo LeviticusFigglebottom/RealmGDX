@@ -1216,6 +1216,8 @@ func apply_player_melee_hit(
 func register_projectile_hit(hit_info: Dictionary) -> Dictionary:
 	var hit_pos: Vector3 = hit_info.get("position", Vector3.ZERO) as Vector3
 	projectile_landed.emit(hit_pos)
+	if Throwing.work(String(hit_info.get("variant", ""))) == &"net":
+		return {"hit": false, "target_id": "", "damage": 0.0, "impact_material": "cloth"}      # it wraps, it does not strike (ThrownWorks)
 	var collider: Variant = hit_info.get("collider", null)
 	var target: Dictionary = {}
 
@@ -1250,7 +1252,8 @@ func register_projectile_hit(hit_info: Dictionary) -> Dictionary:
 	return _apply_damage_to_target(target, {
 		"raw_damage": float(hit_info.get("damage", 22.0)),
 		"armor_pierce": float(hit_info.get("armor_pierce", 0.25)),
-		"poise_damage": 22.0 if variant == "spell_bolt" else 16.0,
+		"poise_damage": 22.0 if variant == "spell_bolt" else float(hit_info["poise_damage"]) if float(hit_info.get("poise_damage", 0.0)) > 0.0 else 16.0,
+		"damage_type": String(hit_info.get("damage_type", "")),
 		"guard_break": variant == "spell_bolt",
 		"hit_stop_ms": 50,
 		"hit_pos": hit_pos,
@@ -1336,7 +1339,7 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 	# A heavy swing in its active frames is not stopped by a light blow (hyper-armour, as for the hero).
 	if body != null and body.fsm.hyper_armour():
 		poise_dmg *= 0.3
-	var guarded := bool(target.get("blocking", false))
+	var guarded := bool(target.get("blocking", false)) and not bool(params.get("unguarded", false))
 	var sk_p: Dictionary = params.get("sk", {}) if params.get("sk") is Dictionary else {}
 	var sk_stagger := float(sk_p.get("stagger_add_s", 0.0))   # cloud SK: <family>.stagger_add_s (apply_player_melee_hit)
 	if guarded and bool(sk_p.get("through_guard", false)):
@@ -1497,6 +1500,8 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 	}
 	if not sk_p.is_empty():
 		result["sk"] = sk_p.duplicate()             # cloud SK: the tree's numbers this blow carried (tests, fight log)
+	if String(params.get("damage_type", "")) != "":
+		result["damage_type"] = String(params["damage_type"])
 	if params.has("credit"):
 		result["credit"] = params["credit"]          # P5: a war band member's blow (apply_ally_melee_hit)
 		ally_hit.emit(result)
@@ -1832,7 +1837,7 @@ func _stagger_target(target: Dictionary, t: float) -> void:
 	if _wolf_tokens != null:
 		_wolf_tokens.release(id, sim_time)
 	target["state"] = "staggered"
-	target["stagger_t"] = t
+	target["stagger_t"] = maxf(t, float(target.get("net_t", 0.0)))      # (a blow does not get him out of a net)
 	target["blocking"] = false
 	target["swing_done"] = false
 	target["committed"] = false
@@ -1847,6 +1852,92 @@ func _stagger_target(target: Dictionary, t: float) -> void:
 	if striker != null:
 		striker.fsm.hitstop = 0.0
 		striker.stagger(t)
+
+
+# ------------------------------------------------------------------ nets and burning oil (ThrownWorks)
+
+## Whom a net or a fire can reach: {id, pos, height, radius}. Straw men and whoever is not in the fight are left out: Ser
+## Aldric but in a bout, the yielded.
+func work_rows() -> Array:
+	var out: Array = []
+	for t: Dictionary in _all_targets():
+		var kind := String(t.get("kind", ""))
+		if kind == "dummy" or not bool(t.get("alive", false)) or not bool(t.get("present", true)) or String(t.get("state", "")) in ["yielded", "defeated"] \
+				or (kind == "duelist" and not bool(t.get("spar_active", false))):
+			continue
+		out.append({"id": String(t["id"]), "pos": t["pos"], "height": float(t.get("height", 1.6)), "radius": float(t.get("radius", 0.45)), "friend": bool(t.get("friendly", false))})
+	return out
+
+
+## Seconds the net on him will still hold (0: none on him).
+func net_left(id: String) -> float:
+	var t: Dictionary = _targets_by_id.get(id, {})
+	if t.is_empty() or not bool(t.get("alive", false)) or (String(t.get("kind", "")) != "stag" and String(t.get("state", "")) != "staggered"):
+		return 0.0
+	return float(t.get("net_t", 0.0))
+
+
+## A net comes down on him (weapons.json `net`): {said, left}. `said`: &"held", &"strong" (a chief is only slowed), &"wary"
+## (he was in one a moment ago), &"" (not his affair).
+func entangle(id: String, spec: Dictionary, by_slot: int) -> Dictionary:
+	var t: Dictionary = _targets_by_id.get(id, {})
+	if t.is_empty() or not bool(t.get("alive", false)) or bool(t.get("friendly", false)):
+		return {"said": &"", "left": 0.0}
+	var kind := String(t.get("kind", ""))
+	t["hurt_by_slot"] = by_slot
+	t["hurt_at"] = sim_time
+	if bool(t.get("hostile", false)):
+		t["aggro"] = true
+		if kind == "bandit":
+			_alert_bandit_camp()
+		elif kind == "wolf":
+			_alert_wolf_pack()
+	if kind == "chief":
+		t["slow_until"] = sim_time + float(spec.get("slow_s", 2.5))
+		t["slow_k"] = float(spec.get("slow_k", 0.5))
+		return {"said": &"strong", "left": 0.0}
+	if net_left(id) > 0.0 or sim_time < float(t.get("net_free_at", -1.0)):
+		return {"said": &"wary", "left": 0.0}
+	var s := float(spec.get("big_s" if float(t.get("height", 1.6)) > float(spec.get("big_m", 2.4)) or float(t.get("radius", 0.45)) > float(spec.get("big_m", 2.4)) * 0.5 else "hold_s", 3.0))
+	t["net_t"] = s
+	t["net_spec"] = spec
+	if kind == "stag":
+		return {"said": &"held", "left": s}          # (it has no fight to lose: _tick_stag stands while it is on)
+	_stagger_target(t, s)
+	var actor := t.get("actor", null) as EncounterActor
+	if actor != null and is_instance_valid(actor):
+		actor.stagger_for(NET_JERK_S)
+	return {"said": &"held", "left": s}
+
+
+## The net's time on him runs, and he fights it: he jerks and turns, again and again, instead of standing like a post.
+const NET_JERK_S := 0.6
+func _net_tick(t: Dictionary, dt: float) -> void:
+	var left := float(t.get("net_t", 0.0))
+	if left <= 0.0:
+		return
+	left = maxf(0.0, left - dt)
+	t["net_t"] = left
+	t["yaw"] = float(t["yaw"]) + sin(sim_time * 11.0) * 2.2 * dt
+	if left <= 0.0:
+		t["net_free_at"] = sim_time + float((t.get("net_spec", {}) as Dictionary).get("wary_s", 6.0))
+		return
+	var actor := t.get("actor", null) as EncounterActor
+	if actor != null and is_instance_valid(actor) and actor.fsm.state != ActionFSM.State.STAGGER:
+		actor.stagger_for(NET_JERK_S)
+
+
+## Burning oil under him: no guard helps, and it breaks nobody's stance.
+func burn(id: String, hurt: float, by_slot: int) -> Dictionary:
+	var t: Dictionary = _targets_by_id.get(id, {})
+	if t.is_empty() or not bool(t.get("alive", false)):
+		return {"hit": false, "target_id": id}
+	if bool(t.get("friendly", false)):
+		hurt *= friendly_fire_mult()
+		if hurt <= 0.0:
+			return {"hit": false, "target_id": id}
+	return _apply_damage_to_target(t, {"raw_damage": hurt, "armor_pierce": 0.9, "poise_damage": 0.0, "unguarded": true, "hit_stop_ms": 0,
+		"hit_pos": (t["pos"] as Vector3) + Vector3(0.0, 0.4, 0.0), "source": "fire", "damage_type": "heat", "attacker_slot": by_slot})
 
 
 ## Candidate rows for the camera's lock-on, the melee reach test and the telegraph marks (camera request 12):
@@ -1958,6 +2049,12 @@ func _tick_thrown(f: Dictionary, dt: float) -> void:
 ## P3: a riposte ends the opening it punished: the target stops reeling within `left` seconds.
 func cut_stagger(id: String, left: float) -> void:
 	var t: Dictionary = _targets_by_id.get(id, {})
+	if net_left(id) > 0.0:
+		# The blow cut cords, not only him: the net gives sooner, and he stays open until it does.
+		t["net_t"] = maxf(0.0, float(t["net_t"]) - float((t.get("net_spec", {}) as Dictionary).get("blow_frees_s", 1.2)))
+		left = maxf(left, float(t["net_t"]))
+		if float(t["net_t"]) <= 0.0:
+			t["net_free_at"] = sim_time + float((t.get("net_spec", {}) as Dictionary).get("wary_s", 6.0))
 	if not t.is_empty() and String(t.get("state", "")) == "staggered":
 		t["stagger_t"] = minf(float(t.get("stagger_t", 0.0)), left)
 		t["poise"] = float(t.get("max_poise", t.get("poise", 0.0)))
@@ -2466,13 +2563,14 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 	var dir_p := to_p.normalized() if to_p.length_squared() > 1e-5 else Vector3(sin(float(f["yaw"])), 0.0, cos(float(f["yaw"])))
 	var yaw_to_p := atan2(dir_p.x, dir_p.z)
 	FoeTemper.look(f, dt, sim_time, engaged, rows, _fighters)
-	var speed := float(f["move_speed"]) * FoeTemper.mod(f, "move_speed")
+	var speed := float(f["move_speed"]) * FoeTemper.mod(f, "move_speed") * (float(f.get("slow_k", 1.0)) if sim_time < float(f.get("slow_until", -1.0)) else 1.0)
 	var closing := false
 
 	if _set_spear(f, actor, rows, dt):
 		_release_tokens(id)                      # a horse comes at him: he stands, his point set for her
 	elif state == "staggered":
 		_release_tokens(id)
+		_net_tick(f, dt)
 		f["stagger_t"] = maxf(0.0, float(f["stagger_t"]) - dt)
 		f["blocking"] = false
 		if float(f["stagger_t"]) <= 0.0:
@@ -2950,6 +3048,7 @@ func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
 
 	if state == "staggered":
 		_wolf_tokens.release(id, sim_time)
+		_net_tick(w, dt)
 		frame = "crouch"
 		w["stagger_t"] = maxf(0.0, float(w["stagger_t"]) - dt)
 		if float(w["stagger_t"]) <= 0.0:
@@ -3244,6 +3343,12 @@ func _fire_marksman_arrow(f: Dictionary, player_pos: Vector3) -> void:
 
 ## `near` is the nearest target row ({} when nobody is about).
 func _tick_stag(s: Dictionary, dt: float, near: Dictionary) -> void:
+	if float(s.get("net_t", 0.0)) > 0.0:
+		_net_tick(s, dt)
+		s["frame"] = "stand"
+		if is_instance_valid(s.get("node", null)):
+			(s["node"] as Node3D).rotation = Vector3(0.0, float(s["yaw"]), 0.0)
+		return
 	var pos: Vector3 = s["pos"] as Vector3
 	var player_pos: Vector3 = (near["pos"] as Vector3) if not near.is_empty() else pos + Vector3(0.0, 0.0, 4000.0)
 	var dist := _flat_dist(pos, player_pos)

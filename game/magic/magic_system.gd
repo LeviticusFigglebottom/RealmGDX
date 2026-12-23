@@ -188,6 +188,17 @@ func tick(dt: float) -> void:
 		if not _fly(b, dt):
 			flying.append(b)
 	bolts = flying
+	var spilt := _spilt
+	_spilt = []
+	for sp in spilt:
+		_impact(sp, sp.point, Vector3.DOWN, 0, [])
+
+
+## What is spilt or thrown by hand and not cast (a flask of burning oil): the same ops under the same caps and the same blame.
+## `row` as a spell's: {ops, act_tag, substance, legality_class}. Done on the next tick, between two steps of the matter.
+var _spilt: Array[Dictionary] = []
+func spill(actor: int, what: String, row: Dictionary, point: Vector3) -> void:
+	_spilt.append({actor = actor, spell = what, row = row, form = {}, point = point})
 
 
 func _release(c: Dictionary) -> void:

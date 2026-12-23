@@ -1242,6 +1242,7 @@ func tick_combat(dt: float, rows: Array, frozen := false) -> Dictionary:
 		elif rec.has("charge"):
 			_end_charge(rec)                         # struck out of it
 		_set_spear(rec, rows, dt, out)
+		_net_tick(rec, dt)
 		if float(rec.reel_t) > 0.0:
 			rec.reel_t = maxf(0.0, float(rec.reel_t) - dt)
 			if float(rec.reel_t) <= 0.0:
@@ -1435,7 +1436,7 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 	rec["venom_was"] = venom
 	var res := ai.step_tick(reactor)
 	var wanted := ai.cell_pos + a_off
-	if is_equal_approx(float(rec.pace), 1.0):
+	if is_equal_approx(_pace_of(rec), 1.0):
 		rec.cell = _move_clamped(rec, before, wanted)
 	else:
 		_walk(rec, before, wanted)
@@ -1486,7 +1487,7 @@ func _at_bay(rec: Dictionary, rows: Array, st: String) -> void:
 ## wall is stepped over, and never past where its quarry's body begins.
 func _walk(rec: Dictionary, before: Vector3, wanted: Vector3) -> void:
 	var d := Vector3(wanted.x - before.x, 0.0, wanted.z - before.z)
-	var left := d.length() * float(rec.pace)
+	var left := d.length() * _pace_of(rec)
 	if left < 0.01:
 		rec.cell = _move_clamped(rec, before, wanted)
 		return
@@ -2014,6 +2015,11 @@ func _try_lunge(rec: Dictionary, rows: Array) -> bool:
 ## P3: a riposte ends the opening it punished.
 func cut_stagger(id: String, left: float) -> void:
 	var rec := find(id)
+	if float(rec.get("net_t", 0.0)) > 0.0:       # the blow cut cords too: the net gives sooner, and it stays open until then
+		rec["net_t"] = maxf(0.0, float(rec["net_t"]) - float((rec.get("net_spec", {}) as Dictionary).get("blow_frees_s", 1.2)))
+		left = maxf(left, float(rec["net_t"]))
+		if float(rec["net_t"]) <= 0.0:
+			rec["net_free_at"] = sim_time + float((rec.get("net_spec", {}) as Dictionary).get("wary_s", 6.0))
 	if not rec.is_empty() and String(rec.reel_kind) == "staggered":
 		rec.reel_t = minf(float(rec.reel_t), left)
 
@@ -2427,6 +2433,8 @@ func slot_of_shooter(shooter_id: int, fallback := 0) -> int:
 ## silk burns), and Flame on a fallen skeleton's bones burns them.
 func register_projectile_hit(hit_info: Dictionary) -> Dictionary:
 	var hit_pos: Vector3 = hit_info.get("position", Vector3.ZERO) as Vector3
+	if Throwing.work(String(hit_info.get("variant", ""))) == &"net":
+		return {"hit": false, "target_id": "", "damage": 0.0}      # it wraps, it does not strike (ThrownWorks)
 	if _bounds_hi != _bounds_lo and not _seg_near_bounds(hit_pos, hit_pos):
 		return {"hit": false, "target_id": "", "damage": 0.0}
 	var slot := int(hit_info.get("attacker_slot", slot_of_shooter(int(hit_info.get("shooter_id", 0)))))
@@ -2455,11 +2463,15 @@ func register_projectile_hit(hit_info: Dictionary) -> Dictionary:
 				rec = r
 	var res := {"hit": false, "target_id": "", "damage": 0.0}
 	if not rec.is_empty():
-		var dtype := "pierce" if variant != "spell_bolt" else String(ELEMENT_DTYPE.get(element, "arcane"))
+		var dtype := String(ELEMENT_DTYPE.get(element, "arcane"))
+		if variant != "spell_bolt":
+			dtype = String(hit_info.get("damage_type", ""))      # a thrown weapon says what it does; an arrow pierces
+			if dtype == "":
+				dtype = "pierce"
 		if bool(rec.lurk):
 			rec.lurk = false                     # a wounded spider lets go of the ceiling
 		res = _damage_occupant(rec, float(hit_info.get("damage", 22.0)), dtype, slot, Vector3(dir.x, 0.0, dir.z).normalized(),
-				50, variant)
+				50, variant, float(hit_info.get("poise_damage", 0.0)))
 		res["is_headshot"] = bool(hit_info.get("is_headshot", false))
 	if variant == "spell_bolt":
 		var m := _spell_matter(hit_pos, dir, element, slot)
@@ -2478,6 +2490,101 @@ func _magic_data() -> MagicData:
 	return _magic
 
 
+# ------------------------------------------------------------------ nets and burning oil (ThrownWorks)
+
+## Whom a net or a fire can reach: {id, pos, height, radius}.
+func work_rows() -> Array:
+	var out: Array = []
+	for rec: Dictionary in occupants:
+		if bool(rec.alive) and not bool(rec.get("dormant", false)) and not bool(rec.get("db_held", false)) and float(rec.rise_anim_t) < 0.0:
+			out.append({"id": String(rec.id), "pos": _body_pos(rec), "height": _height_of(rec), "radius": float(rec.radius), "friend": false})
+	return out
+
+
+## Seconds the net on it will still hold.
+func net_left(id: String) -> float:
+	var rec := find(id)
+	return float(rec.get("net_t", 0.0)) if not rec.is_empty() and bool(rec.alive) else 0.0
+
+
+## A net comes down on it (weapons.json `net`): {said, left}, as ValleyCombatEncounters.entangle. One that hangs on the
+## ceiling comes down with it.
+func entangle(id: String, spec: Dictionary, by_slot: int) -> Dictionary:
+	var rec := find(id)
+	if rec.is_empty() or not bool(rec.alive):
+		return {"said": &"", "left": 0.0}
+	rec.awake = true
+	rec.hurt_by_slot = by_slot
+	rec.seen_t = -1.0
+	if rec.has("db_boss"):
+		rec["slow_until"] = sim_time + float(spec.get("slow_s", 2.5))
+		rec["slow_k"] = float(spec.get("slow_k", 0.5))
+		return {"said": &"strong", "left": 0.0}
+	if float(rec.get("net_t", 0.0)) > 0.0 or sim_time < float(rec.get("net_free_at", -1.0)):
+		return {"said": &"wary", "left": 0.0}
+	var ai: MonsterAI = rec.ai
+	var big := _height_of(rec) > float(spec.get("big_m", 2.4)) or float(rec.radius) > float(spec.get("big_m", 2.4)) * 0.5
+	var s := float(spec.get("big_s" if big else "hold_s", 3.0))
+	rec["net_t"] = s
+	rec["net_spec"] = spec
+	rec.lurk = false
+	rec.special = ""
+	rec.hold_t = 0.0
+	rec["lunging"] = false
+	rec.attack_t = -1.0
+	rec.reel_t = maxf(float(rec.reel_t), s)
+	rec.reel_kind = "staggered"
+	if String(ai.state) == "telegraph":
+		ai.call("_transition", &"stalk")
+	return {"said": &"held", "left": s}
+
+
+func _net_tick(rec: Dictionary, dt: float) -> void:
+	var left := float(rec.get("net_t", 0.0))
+	if left <= 0.0:
+		return
+	left = maxf(0.0, left - dt) if bool(rec.alive) else 0.0
+	rec["net_t"] = left
+	if left > 0.0:
+		rec.reel_t = maxf(float(rec.reel_t), left)
+		rec.reel_kind = "staggered"
+	else:
+		rec["net_free_at"] = sim_time + float((rec.get("net_spec", {}) as Dictionary).get("wary_s", 6.0))
+
+
+## Burning oil under it. Its wind-up goes on: fire hurts, it does not stop an arm.
+func burn(id: String, hurt: float, by_slot: int) -> Dictionary:
+	var rec := find(id)
+	if rec.is_empty() or not bool(rec.alive):
+		return {"hit": false, "target_id": id}
+	var held := float(rec.hold_t)
+	var res := _damage_occupant(rec, hurt, "heat", by_slot, Vector3.ZERO, 0, "fire")
+	rec.burn_acc = 0.0                       # (its lair's own fire does not burn it a second time in the same moment)
+	if bool(rec.alive):
+		rec.hold_t = held
+	return res
+
+
+## Bones that would stand again and lie in the burning oil will not.
+func burn_bones(at: Vector3, r: float, by_slot: int) -> int:
+	var n := 0
+	for b: Dictionary in occupants:
+		if not bool(b.alive) and float(b.rise_at) >= 0.0 and not bool(b.bones_broken) and cell_to_world(b.cell).distance_to(at) <= r + 0.4:
+			_break_bones(b, "burned", by_slot)
+			n += 1
+	return n
+
+
+## Burning oil on the lair's own straw and silk: the ops of the flask's row, blamed on the slot that threw it.
+func spill(at: Vector3, what: String, ops: Array, by_slot: int) -> Dictionary:
+	return _matter_ops(at, Vector3.DOWN, what, ops, by_slot)
+
+
+## How fast it goes against MonsterAI's own walk, a net's drag on a strong one counted in.
+func _pace_of(rec: Dictionary) -> float:
+	return float(rec.pace) * (float(rec.get("slow_k", 1.0)) if sim_time < float(rec.get("slow_until", -1.0)) else 1.0)
+
+
 ## The bolt's spell ops (data/magic/spells.json) applied to the lair arena the point lies in, blamed on the caster's
 ## slot. Returns {room_id, spell, blame_slot, ops} or {} when the point is in no arena.
 func _spell_matter(hit_pos: Vector3, dir: Vector3, element: String, slot: int) -> Dictionary:
@@ -2487,6 +2594,10 @@ func _spell_matter(hit_pos: Vector3, dir: Vector3, element: String, slot: int) -
 	var row := _magic_data().spell(spell_id)
 	if row.is_empty():
 		return {}
+	return _matter_ops(hit_pos, dir, spell_id, row.get("ops", []), slot)
+
+
+func _matter_ops(hit_pos: Vector3, dir: Vector3, spell_id: String, row_ops: Array, slot: int) -> Dictionary:
 	var rids := arenas.keys()
 	rids.sort()
 	for rid: Variant in rids:
@@ -2500,7 +2611,7 @@ func _spell_matter(hit_pos: Vector3, dir: Vector3, element: String, slot: int) -
 		var blame := clampi(PLAYER_BLAME_BASE + maxi(0, slot), 1, 9)
 		var ops: Array[String] = []
 		reactor.sim.set_op_blame(blame)
-		for op: Dictionary in row.get("ops", []):
+		for op: Dictionary in row_ops:
 			match String(op.get("op", "")):
 				"paint":
 					var r := float(op.get("radius_cells", 1.0))
@@ -2740,6 +2851,10 @@ func restore_state(d: Dictionary) -> String:
 		rec.awake = false
 		rec.hurt_by_slot = -1
 		rec.hold_t = 0.0
+		if float(rec.get("net_t", 0.0)) > 0.0:
+			rec["net_t"] = 0.0                    # (the net itself lies in the thrower's book)
+			rec.reel_t = 0.0
+			rec.reel_kind = ""
 		rec.attack_t = -1.0
 		rec.hurt_t = -1.0
 		rec.rise_anim_t = -1.0
@@ -3250,6 +3365,9 @@ func _sync_crowds(dt: float) -> void:
 		elif float(rec.hurt_t) >= 0.0 or float(rec.reel_t) > 0.0:
 			clip = "hurt"
 			phase = clampf(float(rec.hurt_t) / 0.25, 0.0, 1.0) if float(rec.hurt_t) >= 0.0 else 0.4
+			if float(rec.get("net_t", 0.0)) > 0.0:       # it fights the net: it bends and turns under it
+				phase = 0.4 + 0.3 * sin(sim_time * 10.0 + float(rec.uid))
+				basis = basis * Basis(Vector3.UP, 0.22 * sin(sim_time * 7.0 + float(rec.uid)))
 		elif float(rec.seen_t) >= 0.0:
 			clip = "notice"
 			phase = clampf(float(rec.seen_t) / NOTICE_S, 0.0, 1.0)
