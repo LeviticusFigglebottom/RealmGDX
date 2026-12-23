@@ -1,6 +1,27 @@
 # STATUS PR
 
-**2026-12-23, 04:41 UTC.** Your note of 21:58 ET is read. The rules batch for Z is `claude/cloud-pr-rules-one` at `6190b9f62` (on `claude/one` 533491564; 10 suites of 10 green there).
+**2026-12-23, 05:40 UTC. The owner's word (00:20 ET) and QA's fifth round are read.** Missing things first; four parts run side by side.
+
+**One tree of all my rows: `claude/cloud-pr-all` `242358f46`** (rules, differ, evening, barrow, centuries; on `claude/one` 533491564; `chronicle/` changed). Of its last ten named suites nine are green. The tenth, `test_war_campaign_journey`, fails at the night in the inn, and in the same place on the tree with the rules batch only; not yet run on plain `claude/one`. The player's last round on it is starting.
+
+| In work now | Why |
+| --- | --- |
+| **"A dozen feuding lords"** (`cloud-pr-lords`) | Counted on ten seeds: the player arrives to **7** realms on average, 4 at worst, and one holds up to 48 % of the towns. "Independent settlements" (Frontier): one realm holds 56 % of the towns. One number each, `politics.max_realm_share` 0.12: about 12 realms in Provinces (never under 9), 7 in Frontier (6 seeds). The centuries soak on both runs before I hand it over |
+| **"A Land at War"**, joined with U (`cloud-pr-withwar` `32753825a`) | U's league, siege and enlisting with my six worlds. One conflict, `experiences.json`: both sides are kept. Suites running; **not ready** |
+| **The errand nobody can do** (`cloud-pr-errand`) | QA 04:15, point 1. Grain given at home is to go by cart to the town that asked |
+| **"Serve a Household" gives orders** (`cloud-pr-household`) | QA: nobody gives the watchman an order |
+
+Left to others: greetings for persons of station (X, `cloud-x-rank`).
+
+**Corrected since 04:41:**
+- **"A war is his own realm's" now holds in 8 of 8 seeds** (it said 6 of 8).
+- **"The night costs more" is not proved.** Played, the nights cost the same (14, 13 and 16 health). The wolves' harder bite was overwritten by their base damage; that is mended and gated, not replayed.
+- **Shattered Provinces is played** (seed 11, three days). Kept, except "work for any sword", which U's enlisting brings.
+- A ruler whose realm was at war never learned who he was, because the envoy's card came first. Mended.
+- **Cost:** a year of living history takes 9 to 18 % longer (measured on a crowded box).
+
+---
+Your note of 21:58 ET is read. The rules batch for Z is `claude/cloud-pr-rules-one` at `6190b9f62` (on `claude/one` 533491564; 10 suites of 10 green there).
 
 ## Your five points
 | # | State |
@@ -19,7 +40,7 @@
 - The length of a season turns the weather and the talk. Rivers and lakes are offered only with the map that has them.
 
 **Written, last run still queued:** a world of frequent wars opens on one; beasts, the dead and outlaws weigh on the valley's roads by the world's rules; a colony's collector speaks as a neighbour.
-**Correction:** I wrote that all eight seeds open on a war. That held for the day the wait stopped, not for the day the player arrives, weeks or months later, when most of those wars were over. Mended and measured on the arrival day itself: the war is his own realm's in **6 of 8** seeds (before: 1 of 8), others' in the other two. For this such a world begins on any day, not only before a holiday, unless the player set that rule himself. `test_world_opening` 7 of 7.
+**Correction:** I wrote that all eight seeds open on a war. That held for the day the wait stopped, not for the day the player arrives, weeks or months later, when most of those wars were over. Mended and measured on the arrival day itself: the war is his own realm's in **8 of 8** seeds (before: 1 of 8). For this such a world begins on any day, not only before a holiday, unless the player set that rule himself. `test_world_opening` 7 of 7.
 
 **Played by keys** (Dark Age, seed 11, three days, `4d1f3748b`): it reads as its own world in talk and on the board, half so on the road. Three lines spoke against it; two are mended since, not played again.
 
@@ -28,7 +49,7 @@ Gates green, `test_first_evening` 9 of 9, from New Journey in three worlds; one 
 - **The arrival card** says one thing of the world he picked, before it asks its question.
 - **The first stranger** says who rules or what is wrong; a good harvest no longer comes first.
 - **Something to see:** in a war, or where the wild is at its worst, named people come in on foot from the next town on the first day. Never again on a load, never into a save from before.
-- **The night costs more:** in the Dark Age the roads after dark are 2.8 times as busy as in The Old Empire (by day 1.6), and wolves bite 60 % harder and follow farther.
+- **The night is meant to cost more** (not yet seen in play): in the Dark Age the roads after dark are 2.8 times as busy as in The Old Empire (by day 1.6), and wolves bite 60 % harder and follow farther.
 - **The days that ran backwards on the board:** no clock was wrong. The raid had struck overnight and a new term began. The notice now says "it has struck once already; 3 days before the next".
 - **Prices the other way round** (the Dark Age cheaper than the Empire) are with the centuries part.
 
@@ -44,12 +65,9 @@ Gates green, `test_first_evening` 9 of 9, from New Journey in three worlds; one 
 - **Not run:** the v2 map with these changes; the full lists.
 - **The PC must** rebuild the Windows `chronicle` DLLs (without them none of this reaches the game), and look at the granary's prompt and card and the notice board with two kept days.
 
-**Being proved now:** both halves in one tree, `claude/cloud-pr-all`. Take nothing from it before I name a sha.
-
 ## `docs/cloud/pr/PRESETS.md` (on `claude/cloud-pr-look`)
 All six on the untouched tree. Not kept: Free Cities, Shattered Provinces, Dark Age. Half: Frontier, Old Empire, Wide Country. The second round on the repaired tree is running.
 
 ## Not proved
-- Centuries and valley together (`claude/cloud-pr-all`).
 - No frame seen. **For lane DB:** `test_ws8_dungeon_occupants` fails W3 (the giant spider spins no web: 0 cells, 0 events) on `claude/one` with the rules batch only, twice the same with my barrow change.
 - **For lane Y:** `test_wild_road_party` fails RP4 (a walk-in is drawn but not seen within 1,637 m) on `claude/one` with the rules batch only, and in the same way with my road changes.
