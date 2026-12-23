@@ -18,7 +18,7 @@ Written 19:25 UTC by the second GT6 session, for somebody who knows nothing of i
 **In work or waiting here, in this order (the next three steps are the first three)**
 1. (`1223_185402_weapons-slopesB3` on 1b256b14 is final: BW3 mended, BW1 still 70 of 72, two other ways.)
 2. (`1223_190737_people` on 1175a91d is final: all green.)
-3. `1223_185811_key-looks` (d35dcb30): 28 suites, some done (the RES says which); reds to be compared with claude/one 5db69a54.
+3. `1223_194320_key-looks-b` (prod-key-looks b86fa50b, with the trunk 5db69a54 in it): 26 suites, in work; test_site_puzzles_by_hand is the last and long (a guard of 6000 s). It replaces 185811.
 4. Old and of little weight, none begun: `1223_133257_leaf1` 7 suites (on ae1fa473), `1223_100549_breaks6` 2 parts of test_site_dungeon_play, `1223_054554_dungeons` 4 parts with plant=stood (WB5 must be red), `1223_113208_people-batch3b` test_region_valley_build (needs up to 11 GB, alone) and test_out_of_the_water on 022f0390, `1223_063208_dungeons` 5 bot runs of up to 100 minutes. Ask the lanes whether they still want them.
 
 **Open faults GT6 found and nobody has reported mended**
@@ -105,3 +105,4 @@ Written 19:25 UTC by the second GT6 session, for somebody who knows nothing of i
 - 2026-12-23 19:10 UTC: **playtest rows 344 to 381 FINAL (RES_1223_155637_one-playtest3_d.md): 32 of 38 green; the six reds came again alone on 5ab9c11b. New against the trunk only the drawing budgets of the inn and the hamlet. Nothing stands against the playtest.** Next: slopesB3, 190737_people, 185811_key-looks.
 - 2026-12-23 19:22 UTC: lead's word on the usage limit read: HANDOFF written, the runner's scripts are on claude/cloud-gt6-runner; every answer is pushed after each suite. Going on.
 - 2026-12-23 19:33 UTC: read: the playtest is thawed. GT6's rows 344 to 381 were finished before. **192502_people (897084165): `room_mark.gd:148` tests a null match with `typeof(m) != TYPE_NIL`, which is true for a null object; the houses' mark is empty and four suites are red by it. Mend: `m != null`.**
+- 2026-12-23 19:53 UTC: 193619_people (2f4839f9): the houses' mark works, five of seven suites green; left the bake, one line in test_shipped_cache (it needs `user://cache` made first, or SC10 is red on a fresh machine after the bake) and tools/mod_lint/tests/fixtures/expected.json, older than the `trouble` barks. In work: 194320_key-looks-b (b86fa50b, 26 suites).
