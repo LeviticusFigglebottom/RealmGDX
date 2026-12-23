@@ -1000,6 +1000,12 @@ func choose(action_id: String) -> bool:
 	return false
 
 
+## Whether the arrival still has something to say: the start choice, or the card of a chosen way not read yet.
+func has_question() -> bool:
+	var l := line()
+	return l != null and not is_asking(host) and (l.offer_pending(slot) or not way_offer().is_empty())
+
+
 ## Asks the start choice on its own panel (prod-first-look: it was two small buttons on the corner card, out of reach of
 ## a captured cursor). Nothing to ask once it is answered; the card and the journal keep it if the player puts it off.
 func ask_road_choice() -> bool:
