@@ -94,6 +94,7 @@ func tick(dt: float, ear: Vector3, gait: String, night: bool, yards: Array[YardA
 
 ## A dungeon's fighting beasts (rows as `fighters` gives them). Only kinds with a row in animal_voices.json speak.
 func watch_fighters(rows: Array) -> void:
+	_come_down()
 	for row: Dictionary in rows:
 		var kind := String(row.get("kind", ""))
 		var sp: Dictionary = _species.get(kind, {}) as Dictionary
@@ -111,6 +112,10 @@ func watch_fighters(rows: Array) -> void:
 		if aggro and not bool(r.get("aggro", false)) and sp.has("notice") and now - float(_last_kind.get(kind + "/notice", -1000.0)) > NOTICE_GAP_S:
 			_say(id, kind, sp, "notice", p, p.distance_to(_ear), "fight")
 		r["aggro"] = aggro
+		var leaping := bool(row.get("leaping", false))
+		if bool(r.get("leaping", false)) and not leaping:       # it has come down from its ledge
+			_due.append({"t": now, "id": id, "species": kind, "p": row.get("pos", Vector3.ZERO), "h": float(row.get("height", 3.0)), "much": 1.0})
+		r["leaping"] = leaping
 		_fight_voice(id, kind, sp, r, String(row.get("state", "")), not bool(row.get("fallen", false)), float(row.get("hp", 0.0)), p)
 
 
@@ -118,6 +123,16 @@ func watch_fighters(rows: Array) -> void:
 func cry(kind: String, call: String, at: Vector3) -> bool:
 	var sp: Dictionary = _species.get(kind, {}) as Dictionary
 	return not sp.is_empty() and _say(AiData.key_id("%s|%s" % [kind, call]), kind, sp, call, at, at.distance_to(_ear), "fight")
+
+
+## A beast that lets one know before it fights (WildBestiary.warned): `how` is "warn" or "charge". Its own call, that of its
+## kin, or its wind-up's growl.
+func warning(species: String, at: Vector3, how: String) -> bool:
+	var sp: Dictionary = _species.get(species, {}) as Dictionary
+	if sp.is_empty():
+		sp = _monster(species)
+	var kind := how if sp.has(how) else "windup"
+	return _say(AiData.key_id("%s@%d,%d" % [species, int(at.x), int(at.z)]), species, sp, kind, at, at.distance_to(_ear), "fight")
 
 
 ## A monster's calls: its kin's row (animal_voices.json `kin`), as deep as its own figure says (data/creatures `voice`).
@@ -137,6 +152,31 @@ func _monster(kind: String) -> Dictionary:
 	return _monsters[kind] as Dictionary
 
 
+## A body that comes down is heard, on the very beats at which it strikes the ground (its figure's `falls`): the heavier the
+## deeper, the louder and the further.
+var _due: Array[Dictionary] = []
+func _will_fall(id: int, species: String, p: Vector3) -> void:
+	var c := DungeonBestiary.creature_of(species)
+	var h := float(MonsterLook.stature(c).get("height", 0.0))
+	if h < MonsterPresence.FALLS_M:
+		return
+	var takes := float((MonsterLook.clips(c).get("dead", {}) as Dictionary).get("cycle_s", 1.2))
+	for f: Array in MonsterPresence.falls_of(c):
+		_due.append({"t": now + float(f[0]) * takes, "id": id, "species": species, "p": p, "h": h, "much": float(f[1])})
+
+
+func _come_down() -> void:
+	for i in range(_due.size() - 1, -1, -1):
+		var q := _due[i]
+		if now < float(q.t):
+			continue
+		_due.remove_at(i)
+		var big := clampf(float(q.h) / 8.0, 0.0, 1.0)
+		var row := {"cue": "spell_earth_impact" if float(q.h) >= MonsterPresence.HEAVY_M else "thud_cloth", "n": 0, "reach": 22.0 + 60.0 * big, "db": -9.0 + 9.0 * big - 7.0 * (1.0 - float(q.much)),
+			"pitch": lerpf(1.0, 0.55, big)}
+		_say(int(q.id), String(q.species), {"fall": row, "mouth_m": 0.1}, "fall", q.p, (q.p as Vector3).distance_to(_ear), "fight")
+
+
 ## The fight's own calls: a wind-up as it begins, a hurt when the hp drops (not twice within HURT_GAP_S), a death cry.
 const HURT_GAP_S := 0.45
 func _fight_voice(id: int, species: String, sp: Dictionary, r: Dictionary, st: String, alive: bool, hp: float, p: Vector3) -> void:
@@ -149,6 +189,7 @@ func _fight_voice(id: int, species: String, sp: Dictionary, r: Dictionary, st: S
 	r["fstate"] = st
 	if was_alive and not alive:
 		_say(id, species, sp, "kill", p, d, "fight")
+		_will_fall(id, species, p - Vector3(0.0, float(sp.get("mouth_m", 0.5)), 0.0))
 	elif alive and hp < was_hp - 0.01 and now - float(r.get("hurt_t", -1000.0)) >= HURT_GAP_S:
 		r["hurt_t"] = now
 		_say(id, species, sp, "hurt", p, d, "fight")

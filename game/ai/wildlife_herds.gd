@@ -21,7 +21,8 @@ const MM_CAP := {"deer": 48, "rabbit": 48, "birds": 96, "crow": 32, "boar": 16, 
 ## The model each species is drawn with, and which of them cast a shadow (one more draw per cascade and frame).
 const MODEL := {"deer": "deer", "rabbit": "rabbit", "birds": "bird", "crow": "crow", "boar": "boar", "fox": "fox"}
 const CASTS := {"deer": true, "boar": true}
-const CREATURE := {"deer": "deer", "rabbit": "rabbit", "birds": "songbird", "crow": "crow", "boar": "boar", "fox": "fox"}
+const CREATURE := {"deer": "deer", "rabbit": "rabbit", "birds": "songbird", "crow": "crow", "boar": "wild_boar", "fox": "fox"}
+const UNSEEN_S := 0.2          # an animal too far to be drawn, grazing in peace, is moved on this often, by all the time since
 const SLOPE_M := 45.0          # an animal this near stands along the slope it is on
 ## An amble between mouthfuls: speed, metres per walk-frame pair, and how many of the data's steps one amble is.
 const AMBLE := {"deer": [0.85, 1.0, 4.0], "boar": [0.7, 0.8, 4.0], "fox": [1.1, 0.6, 6.0], "crow": [0.45, 0.3, 2.0], "rabbit": [1.6, 0.55, 2.0]}
@@ -53,12 +54,16 @@ class Animal extends RefCounted:
 	var drawn_at := Vector2.INF
 	var drawn_yaw := 0.0
 	var pitch := 0.0
+	var owed := 0.0           # seconds it has not lived through yet (UNSEEN_S)
+	var turn := 0.0           # when in those UNSEEN_S its turn comes
+	var away := INF           # metres to the nearest threat, as tick last found it (INF = never asked yet)
 	var stand_yaw := INF      # the heading in which all four feet are on one level where it stops (INF = as it comes)
 
 
 var world: Object = null
 var world_seed := 1
 var visuals := true
+var every_frame := false       # true: everyone is moved on in every frame, seen or not (the check that nothing seen differs)
 var animals: Array[Animal] = []
 var counts := {"deer": 0, "rabbit": 0, "birds": 0, "crow": 0, "boar": 0, "fox": 0, "fleeing": 0, "wary": 0, "drawn": 0, "stood_ground": 0, "ambling": 0}
 var keep_out: Array = []       # [{c: Vector2, r: float, what}]
@@ -82,6 +87,7 @@ var _carts: Array = []           # Vector3 of every cart and wagon on the roads 
 var arrow_scares := 0            # animals sent running by an arrow landing near them (telemetry, tests)
 var cart_wary := 0               # animals that looked up at a passing cart (telemetry, tests)
 var _slice := 0
+var _lived := 0.0                # the clock of UNSEEN_S
 ## B1 readers (docs/slice/b1/READERS.md section 5): with the region on, herds live by world position anywhere in the
 ## open country. Cells are placed as players come within STREAM_R_M of them and let go beyond STREAM_R_M + one cell,
 ## a few a tick; placement and grounding read the design by world position (ValleyWorld.ground_y_at), never loaded
@@ -97,6 +103,8 @@ var _stream_wait := 0.0          # the cells are looked at five times a second (
 ## Region on (cloud L fauna): (species, Vector2) -> bool, whether a herd of that species belongs at a point of the
 ## country (RegionFauna.wildlife_allows, by the biomes there). Unset = everywhere, as before; Belorgard always.
 var allow_fn := Callable()
+## (key: String) -> bool, whether an animal ("v" + its id) was hunted and none has taken its place yet (BeastHunt).
+var gone_fn := Callable()
 var _twilight: Array = [[4.5, 7.5], [18.0, 21.5]]
 
 
@@ -312,6 +320,7 @@ func _place_cell(cx: int, cz: int) -> void:
 			continue
 		var a := Animal.new()
 		a.id = eid * 8 + i
+		a.turn = fposmod(float(a.id) * 0.618, 1.0) * UNSEEN_S
 		a.cell = eid
 		a.species = species
 		a.herd = _herd_n
@@ -326,6 +335,8 @@ func _place_cell(cx: int, cz: int) -> void:
 		a.y = _ground(a.pos.x, a.pos.y)
 		a.beat = cur.next_range(1.0, 8.0)
 		a.head_down = cur.next_f01() < 0.7
+		if gone_fn.is_valid() and bool(gone_fn.call("v%d" % a.id)):
+			continue
 		animals.append(a)
 		counts[species] = int(counts[species]) + 1
 
@@ -499,7 +510,7 @@ func set_carts(points: Array) -> void:
 
 
 ## `threats`: [{pos: Vector3, gait: String}] one per player slot.
-func tick(dt: float, threats: Array) -> void:
+func tick(p_dt: float, threats: Array) -> void:
 	if _torn_down:
 		return
 	var tr: Dictionary = _doc.get("triggers", {}) as Dictionary
@@ -513,12 +524,23 @@ func tick(dt: float, threats: Array) -> void:
 	var ambling := 0
 	var bolted: Dictionary = {}     # herd -> position of the first to bolt this tick
 	if streamed:
-		_stream_wait -= dt
+		_stream_wait -= p_dt
 		if _stream_wait <= 0.0:
 			_stream_wait = 0.2
 			_stream_cells(threats)
 	var day := not towns.is_empty() and not twilight()
+	# Out of sight nobody sees it move, and nobody is near enough for it to bolt: it lives on every UNSEEN_S, each in its own turn. A fight or a
+	# shot is heard by all in the frame it falls.
+	var calm_all := visuals and not every_frame and _combat_at == Vector3.INF and _noises.is_empty()
+	_lived = fposmod(_lived + p_dt, UNSEEN_S)
 	for a: Animal in animals:
+		a.owed += p_dt
+		if calm_all and a.state == GRAZE and a.drawn_at == Vector2.INF and a.away != INF and fposmod(_lived + a.turn, UNSEEN_S) >= p_dt:
+			ambling += 1 if a.walk_to != Vector2.INF else 0
+			continue
+		var dt := a.owed
+		a.owed = 0.0
+		a.away = INF
 		a.t += dt
 		var near := INF
 		var near_p := Vector2.ZERO
@@ -527,6 +549,7 @@ func tick(dt: float, threats: Array) -> void:
 			var th := th_v as Dictionary
 			var tp: Vector3 = th["pos"]
 			var d := a.pos.distance_to(Vector2(tp.x, tp.z))
+			a.away = minf(a.away, d)
 			var r := flee_radius(a.species, String(th.get("gait", "run")))
 			if d - r < near - radius:
 				near = d
@@ -638,7 +661,7 @@ func tick(dt: float, threats: Array) -> void:
 	counts["wary"] = wary
 	counts["ambling"] = ambling
 	if visuals:
-		_draw(threats, dt)
+		_draw(threats, p_dt)
 
 
 ## A boar sometimes turns and faces what frightened it (wildlife.json stand_and_face_chance), once per scare.
@@ -770,6 +793,19 @@ func _bolt(a: Animal, from: Vector2, delay: float, re: Dictionary) -> void:
 	flee_events += 1
 
 
+## An animal is struck: it and its herd run from `from`.
+func scare(a: Animal, from: Vector2) -> void:
+	for o: Animal in animals:
+		if o == a or (o.herd == a.herd and o.pos.distance_to(a.pos) < 30.0):
+			_bolt(o, from, 0.0 if o == a else 0.12 * float(o.id & 3), _doc.get("reactions", {}) as Dictionary)
+
+
+func take_away(a: Animal) -> void:
+	if animals.has(a):
+		animals.erase(a)
+		counts[a.species] = int(counts[a.species]) - 1
+
+
 ## The pose frame an animal shows now.
 static func frame_of(a: Animal) -> String:
 	var moving := a.state == FLEE and a.delay <= 0.0
@@ -829,7 +865,7 @@ static func clip_of(a: Animal) -> String:
 	if a.state != GRAZE:
 		return "alert"
 	if a.head_down:
-		return "root" if a.species == "boar" else ("stand" if a.species == "fox" else "graze")
+		return ("stand" if a.species == "fox" else "graze")
 	return "sit" if a.species == "fox" else "stand"
 
 
@@ -837,12 +873,7 @@ func _draw(threats: Array, dt: float) -> void:
 	for c: CreatureCrowd in _crowds.values():
 		c.begin()
 	for a: Animal in animals:
-		var near := INF
-		for th_v: Variant in threats:
-			var tp: Vector3 = (th_v as Dictionary)["pos"]
-			near = minf(near, a.pos.distance_to(Vector2(tp.x, tp.z)))
-		if threats.is_empty():
-			near = 0.0
+		var near := 0.0 if threats.is_empty() else a.away
 		if near > float(DRAW_RADIUS_M[a.species]):
 			a.drawn_at = Vector2.INF
 			continue

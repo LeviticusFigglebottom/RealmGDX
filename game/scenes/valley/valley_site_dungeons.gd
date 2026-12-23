@@ -101,6 +101,9 @@ static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool,
 	for id: Variant in opened:
 		if clear_blocker(built, String(id)):
 			cleared[String(id)] = true
+	# The volume is finished: its faces and meshes are made beside the walk and the occupants, which only read it too.
+	var shell := {}
+	var shell_task := WorkerThreadPool.add_task(ValleySiteDungeons._shell_of.bind(built["volume"], want_vis, shell), true, "site dungeon shell")
 	var walk := SiteDungeonWalk.lint(built, plan, level, {keep_reach = true})
 	var reach: Dictionary = walk.get("reach", {})
 	# cloud DB: the journey's delve setting sizes the packs (and the party that goes down together); {} as before
@@ -114,16 +117,8 @@ static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool,
 	var vol: VoxelVolume = built["volume"]
 	var sz := vol.get_size()
 	var off := local_off_of(sz)
-	var faces: Array = []
-	for cz in range(0, sz.z, CHUNK):
-		for cx in range(0, sz.x, CHUNK):
-			faces.append(vol.build_collision(Vector2i(cx, cz), Vector2i(mini(sz.x, cx + CHUNK), mini(sz.z, cz + CHUNK)), S, off))
-	var meshes: Array = []
 	if want_vis:
 		DungeonBestiary.warm(fielded.roster)       # the first sight of a species builds its model: 2.3 s in the frame
-		for cz in range(0, sz.z, VIS_CHUNK):
-			for cx in range(0, sz.x, VIS_CHUNK):
-				meshes.append(vis_mesh(vol, Vector2i(cx, cz), off))
 	# The level's pools and flooded runs: a water field of their own (the barrow's kind), so swimming, drowning and
 	# wet feet work there; drawn as the barrow's water is, dry columns sunk out of sight while meshing.
 	var wf: RefCounted = null
@@ -143,15 +138,33 @@ static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool,
 				wf.set("levels", sunk)
 				wm = wf.call(&"build_liquid_mesh", 8)
 				wf.set("levels", wet)
+	WorkerThreadPool.wait_for_task_completion(shell_task)
 	return {
 		water_field = wf, water_mesh = wm,
 		built = built, level = level, cleared = cleared, local_off = off,
 		walk_ok = bool(walk.get("ok", false)),
 		reach_n = reach.size(), occupants = occ.get("occupants", []), occupants_ok = bool(occ.get("ok", false)),
-		lights = SiteDungeonLights.plan(built), faces = faces, meshes = meshes,
+		lights = SiteDungeonLights.plan(built), faces = shell.faces, meshes = shell.meshes,
 		reach = reach, roster = fielded.roster, pack_bodies = fielded.pack_bodies, best_seed = best_seed, best_pre = best_pre,
 		delve = delve,
 	}
+
+
+## The collision faces per chunk and, with `want_vis`, the drawn pieces of a finished level, into `out`.
+static func _shell_of(vol: VoxelVolume, want_vis: bool, out: Dictionary) -> void:
+	var sz := vol.get_size()
+	var off := local_off_of(sz)
+	var faces: Array = []
+	for cz in range(0, sz.z, CHUNK):
+		for cx in range(0, sz.x, CHUNK):
+			faces.append(vol.build_collision(Vector2i(cx, cz), Vector2i(mini(sz.x, cx + CHUNK), mini(sz.z, cz + CHUNK)), S, off))
+	var meshes: Array = []
+	if want_vis:
+		for cz in range(0, sz.z, VIS_CHUNK):
+			for cx in range(0, sz.x, VIS_CHUNK):
+				meshes.append(vis_mesh(vol, Vector2i(cx, cz), off))
+	out["faces"] = faces
+	out["meshes"] = meshes
 
 
 ## The drawn piece of the level whose first column is `at` (VIS_CHUNK a side), null when it is empty.

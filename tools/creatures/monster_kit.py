@@ -682,7 +682,7 @@ def some_wear(spec):
     """The pieces not every look has: each coat cuts the other looks' out of itself."""
     import fnmatch
     globs = set()
-    for c in (spec.get("coats") or {}).values():
+    for c in [v for n, v in (spec.get("coats") or {}).items() if n not in ("taken", "alone")]:      # what is left of a lord is no look
         for q in c.get("paint", []):
             if q.get("mode") == "cut" and set(q) == {"mode", "parts"}:
                 globs |= set(q["parts"])
@@ -824,9 +824,57 @@ def _sprawl(k):
             q["pose"] = {x: list(v) for x, v in pose.items()}
 
 
+def _lay_down(k):
+    """A long thing is thin at both ends: once its middle lies on the ground, each joint away from it bends until that
+    piece lies there too. What a dead fist holds is turned flat first, or the whole body would rest on its point."""
+    g = _Ground(k.spec())
+    size = k.size or 1.0
+    ix = g.names.index
+    end = k.clips["dead"]["keys"][-1]
+    pose = {b: list(v) + [0] * (6 - len(v)) for b, v in end["pose"].items()}
+    g.spec["clips"]["dead"] = dict(k.clips["dead"], keys=k.clips["dead"]["keys"][:-1] + [dict(end, pose=pose)])
+
+    def low(bones):
+        return g.low(g.pose("dead", 1), bones)
+
+    def drop(bones):
+        b = pose.setdefault("body", [0] * 6)
+        b[4] = r(b[4] - (low(bones) - .01) * 16 / size, 2)
+    if "hand_r" in g.names:
+        best = None
+        for rx in range(-80, 81, 20):
+            for rz in range(-80, 81, 20):
+                pose["hand_r"] = [rx, 0, rz, 0, 0, 0]
+                M = g.pose("dead", 1)
+                w = g.b == ix("hand_r")
+                y = (M[g.b[w]][:, 1, :3] * g.v[w]).sum(1) + M[g.b[w]][:, 1, 3]
+                q = float(y.max() - y.min())
+                if best is None or q < best[0]:
+                    best = (q, rx, rz)
+        pose["hand_r"] = [best[1], 0, best[2], 0, 0, 0]
+    tail = [n for n in g.names if n.startswith("tail")]
+    drop([ix("body")] if "hand_r" not in g.names else [i for i, n in enumerate(g.names) if n not in tail])
+    for chain in (getattr(k, "fore", None) or [], tail, ["head"] if "hand_r" not in g.names else []):
+        for n, after in zip(chain, chain[1:] + [chain[-1]] if chain else []):       # with an eye on where the next one will be
+            p = pose.setdefault(n, [0] * 6)
+            at, best = p[0], None
+            for a in range(-40, 41):
+                p[0] = r(at + a * .75)
+                M = g.pose("dead", 1)
+                q = max(g.low(M, [ix(n)]) - .01, .03 - 3 * g.low(M, [ix(n)])) + .6 * abs(g.low(M, [ix(after)]) - .01) + abs(a) * 1e-3 * size
+                if best is None or q < best[0]:
+                    best = (q, p[0])
+            p[0] = best[1]
+    for q in k.clips["dead"]["keys"]:
+        if q["t"] >= .85:
+            q["pose"] = {x: list(v) for x, v in pose.items()}
+
+
 def soften_fall(k):
     if getattr(k, "arms_", None):
         _sprawl(k)
+    if getattr(k, "long", False):
+        _lay_down(k)
     for name in ("dead", "dead", "dead", "hurt", "strike", "strike2"):
         _soften(k, name)
 
@@ -1114,6 +1162,8 @@ def describe(k, spec, impact="flesh", voice=None):
 
 def dump(d):
     """One line to a bone, leg, part, paint row and clip: readable, and a small diff when one thing changes."""
+    from tidy import tidy
+    d = tidy(d)
     out = ["{"]
     keys = list(d.keys())
     for ki, key in enumerate(keys):
