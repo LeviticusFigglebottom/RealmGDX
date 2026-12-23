@@ -517,7 +517,7 @@ func prompt_of(id: String) -> String:
 func sweep(ids: Array) -> Dictionary:
 	var o := {}
 	for id: String in ids:
-		if id.begins_with("page:"):
+		if id.begins_with("page:") or id == "door:flagon":      # that door leads out of the town: nothing after it would open
 			continue
 		var on: Array = []
 		if await open_point(id) and not launcher_left():
@@ -659,22 +659,30 @@ func _run() -> void:
 	stage("restored")
 	base_tick = p.tick()
 	base_snap = snap()
-	stage("compared")
+	stage("compared, %d rows" % base_snap.size())
+	var parts := {}
+	for k: String in base_snap:
+		var head := "/".join(k.split("/").slice(0, 2))
+		parts[head] = int(parts.get(head, 0)) + 1
+	var big: Array = parts.keys()
+	big.sort_custom(func(a: String, b: String) -> bool: return int(parts[a]) > int(parts[b]))
+	print("DEPTH most rows: ", ", ".join(big.slice(0, 6).map(func(k: String) -> String: return "%s %d" % [k, int(parts[k])])))
 	await restore(base_path)
 	var again := diff(base_snap, snap())
 	# Two runs that do nothing, and a third that only idles two more seconds elsewhere in town: what differs in the
 	# third is time spent standing about, not a choice.
-	var idle: Array = []
+	var idle: Array = [{}, {}, {}]                # the first week, then what the others have otherwise: a world at war is a GB a copy
 	for i in 3:
 		await restore(base_path)
 		if i == 2:
 			LJ.stand(v, Vector3(2.0, 0.0, -10.0))
 			await p.frames(120)
 		await run_on(int(opt.days))
-		idle.append(snap())
+		idle[i] = snap() if i == 0 else diff(idle[0], snap())
 		stage("an idle week")
 	write({"kind": "noise", "start": opt.start, "seed": int(opt.seed), "tick": base_tick, "paths": base_snap.size(), "restore": again,
-		"same": diff(idle[0], idle[1]), "idle": diff(idle[0], idle[2]), "booted_ms": Time.get_ticks_msec() - t_start})
+		"same": idle[1], "idle": idle[2], "booted_ms": Time.get_ticks_msec() - t_start})
+	idle.clear()
 	await learn_chrome()
 	var ids: Array = p.points.keys()
 	if String(opt.siege) != "1":

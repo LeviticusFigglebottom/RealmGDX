@@ -44,7 +44,7 @@ LORD = r"war_council|faction_hall|lord:|court|assize|counting|open_council|warba
 # to be spoken and sounds that were heard, the picture of where he has stood, the practice of walking up, the order two cries of one day are cried in,
 # the stamp of when a thing was last looked at, the people's copy of the purse.
 # Disruptions: walk -> what is done to the town, and after how many days its cards are read again. The siege is laid in a
-# world at war, where a day takes twenty times as long to pass: it is followed for a week.
+# world at war, where a week took ten times as long to pass (150 s against 15): it is followed for a week.
 DISRUPT = {"variants": (["calm", "night", "no coin", "wanted", "fire"], [0, 7, 28]), "wartime": (["calm", "siege"], [0, 7])}
 WALKS = ["traveller", "variants", "lord", "siege", "wartime"]
 MASK = re.compile(r"client_seq|/seq$|next_\w*seq|checksum|state_hash|_ms(/|$)|/clock/|pos_mm|/yaw|/barks/|store/rev$|store/_dirty|"
@@ -407,6 +407,8 @@ def faults(runs, want=()):
         if tried and gone:
             out.append(f"{walk}: {len(gone)} disruptions have no row, first {gone[:3]}")
         out += [f"{walk}: {w} could not be brought about" for (w, d), ok in tried.items() if not ok]
+        out += [f"{walk}: the calm town was read at {sum(map(bool, r['offers'].values()))} points only, of {len(r['offers'])}" for tag, rows in runs.items() if walk_of(tag) == walk
+                for r in rows if r["kind"] == "disrupt" and (r["what"], r["days"]) == ("calm", 0) and sum(map(bool, r["offers"].values())) * 2 < len(r["offers"])]
     return out + halves(runs)
 
 
@@ -469,7 +471,9 @@ def self_test(folder, with_godot=True):
             "a later restore that is not the start": {"t": [quiet, dict(end, restore_bad=1)]},
             "a run that broke off": {"t": [quiet]},
             "a run without a row": {"t": []},
-            "disruptions never tried": {"variants": [quiet, {"kind": "disrupt", "what": "calm", "days": 0, "ok": True}, end]},
+            "disruptions never tried": {"variants": [quiet, {"kind": "disrupt", "what": "calm", "days": 0, "ok": True, "offers": {}}, end]},
+            "a round of the town that ended at its third point": {"variants": [quiet] + [{"kind": "disrupt", "what": w, "days": d, "ok": True, "offers": {"a": ["x"], "b": [], "c": []}}
+                                                                                       for w in DISRUPT["variants"][0] for d in (0, 7, 28)] + [end]},
             "a point in neither half": {"t.1": [quiet, ids, at[0], end], "t.2": [quiet, ids, end]},
             "halves of two different walks": {"t.1": [quiet, ids, at[0], at[1], end], "t.2": [quiet, dict(ids, all=["a"]), end]}}.items():
         said(len(faults(runs)) == 1, f"{what}: {faults(runs)}")
