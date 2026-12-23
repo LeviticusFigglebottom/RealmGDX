@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-23 05:51 UTC (running: 053618_one-trial data_tools, 054554_dungeons test_wide_bodies -- --seeds=2, 054644_dungeons test_site_moments, 054644_dungeons test_site_moments -- --plant=forget; 252 suites waiting)
+Heartbeat: 2026-12-23 05:52 UTC (running: 053618_one-trial data_tools, 054554_dungeons test_wide_bodies -- --seeds=2, 054644_dungeons test_site_moments, 054644_dungeons test_site_moments -- --plant=forget; 254 suites waiting)
 
 ## Now
 | request | branch | commit | state |
@@ -15,6 +15,7 @@ Heartbeat: 2026-12-23 05:51 UTC (running: 053618_one-trial data_tools, 054554_du
 | 053618_one-trial_base | claude/one (feeder claude/cloud-z-one) | ad69750d | 1/1 done, 0 red |
 | 054554_dungeons | claude/prod-wide-bodies | c9b28ceb | 0/3 done, 0 red |
 | 054644_dungeons | claude/prod-moments | 3565a8fc | 1/4 done, 1 red |
+| 053618_one-trial_s4b | claude/trial-s4b | 427dbe9d | 0/2 done, 0 red |
 
 ## Log
 - 2026-12-23 05:18 UTC: GT6 session started; toolchain building.

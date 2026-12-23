@@ -6,6 +6,9 @@ Names that are not on the branch, and what was run for them: test_released_forma
 test_life_journey does not exist either (life_journey.gd is a helper): test_town_life_journey and test_road_life_journey run in its place.
 op_lint, overhaul (report only: rig_scale and road_vignettes PASS; gear_clearance, ground_confetti, perf_budget and ui_layout say NEEDS_PC, so no verdict on them) and caches (rebaked bytes equal the shipped ones) are green.
 Reds run on ad69750d too: RES_1223_053618_one-trial_base.md.
+**Two reds with one cause, read in the code: the join turned the playtest's `[E]` words into the one tree's `[@interact]` token, and two tests still compare the old way. The words themselves are right.**
+- test_barrow_mouth BM1: line 96 wants `"[E] " + ...`, the tree gives `[@interact] Go down into Hollowbone Barrow` at the same six places.
+- test_ws8b_valley_barrow L0 (green on ad69750d): line 91 compares `hud.prompt_text()`, where the token is already shown as `[E] Climb back up`, with the raw `LivingValley.WAY_OUT_WORDS` = `[@interact] Climb back up`. `HUD` text and constant need the same form.
 
 | suite | verdict | s | SCRIPT ERROR |
 |---|---|---|---|
