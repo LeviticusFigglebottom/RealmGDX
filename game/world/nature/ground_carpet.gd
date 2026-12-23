@@ -14,6 +14,7 @@ extends Node3D
 ## themselves are the same at every preset. No player singleton: focus_fn gives any number of lenses.
 
 const Plants := preload("res://world/nature/plant_meshes.gd")
+const BloomMap := preload("res://world/nature/bloom_map.gd")
 const F := preload("res://world/grammar/voxel_terrain_field.gd")
 const M := preload("res://world/grammar/voxel_terrain_mesher.gd")
 const VLB := preload("res://scenes/valley/valley_landscape_builder.gd")
@@ -82,6 +83,7 @@ var _q := -1.0
 var _rk := 1.0                                # REACH of the preset in force
 var _nature: NatureDesign = null
 var _basin := "temperate_meadow"
+var bloom: BloomMap = null                      # the flowers beyond the reach of the plants, in the tint of the ground
 var _build_task := -1
 var _built := {}
 var _trail: Array = []                        # [Vector3, strength]: where a body has just trodden
@@ -114,6 +116,8 @@ func setup(p_overworld: VoxelOverworld, p_region: RegionPager, p_seed: int, basi
 	_stark = moods.get("stark_in", [])
 	for ring: String in RINGS:
 		_cells[ring] = {}
+	bloom = BloomMap.new()
+	bloom.start(region.design if is_instance_valid(region) else null, _nature, seed_val, _basin, _habitats, _data)
 
 
 static func _prepare(def: Dictionary, own: Dictionary) -> Dictionary:
@@ -212,6 +216,8 @@ func _process(dt: float) -> void:
 		_built = {}
 	if not is_visible_in_tree():
 		return
+	if bloom != null and overworld != null:
+		bloom.tick(dt, [overworld.terrain_material(), region.get(&"_page_mat") if is_instance_valid(region) else null])
 	var focus: Array[Vector3] = focus_fn.call() if focus_fn.is_valid() else ([] as Array[Vector3])
 	if focus.is_empty():
 		return
