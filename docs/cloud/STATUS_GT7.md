@@ -1,0 +1,4 @@
+# STATUS GT7 (cloud test runner: z*, one*, claude/one and its feeder, claude/pc-one-*, claude/cloud-*)
+
+## Log
+- 2026-12-23 06:57 UTC: GT7 session started (4 cores, 15 GB). Building the Linux toolchain next.
