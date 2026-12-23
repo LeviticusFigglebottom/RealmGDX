@@ -1,6 +1,6 @@
 # STATUS PR
 
-**2026-12-23, 04:16 UTC.** Your note of 21:58 ET is read. The rules batch for Z is `claude/cloud-pr-rules-one` at `6190b9f62` (on `claude/one` 533491564; 10 suites of 10 green there).
+**2026-12-23, 04:41 UTC.** Your note of 21:58 ET is read. The rules batch for Z is `claude/cloud-pr-rules-one` at `6190b9f62` (on `claude/one` 533491564; 10 suites of 10 green there).
 
 ## Your five points
 | # | State |
@@ -8,7 +8,7 @@
 | 1. F5, F9 by keys; a dungeon's door in each preset | **By keys, Dark Age and Provinces: F5, F9 and Continue held** (rules, sky, roads, coin, place). Four presets to come. The barrow was the same in both; now who stands in it follows the world: 11 in a Dark Age, 8 in Frontier, 6 as ever in The Old Empire. Its halls are left as laid out |
 | 2. The five waiting rules | Written on `claude/cloud-pr-differ`: the rules page ends with "The wide country", each of the five with the chosen world's value and that it waits for the roads to open. Gate queued |
 | 3. The eighteen of the history | `docs/cloud/pr/HISTORY_RULES.md` on the same branch. The three chosen: how often there is war, who governs, one realm or many |
-| 4. Opening prices | Cause found: too many hands on grain at founding, iron made at a sixth of its use or less. Share of prices at the ceiling in year 5 (median of ten seeds): 0.38 to 0.54 before, 0.15 to 0.28 now. A ceiling band stands beside the floor. **The final soak is not in yet.** A note for W is on `claude/cloud-pr-centuries` |
+| 4. Opening prices | **Done on `claude/cloud-pr-centuries` `8353ece21`**, see Centuries below. Note for W: `docs/cloud/pr/NOTE_W_PRICES.md` there |
 | 5. What differs by seed on the first day | Seeds 11, 12 and 13 are in the player's queue |
 
 ## `claude/cloud-pr-differ` (on `claude/one`, holds the rules batch)
@@ -32,10 +32,24 @@ Gates green, `test_first_evening` 9 of 9, from New Journey in three worlds; one 
 - **The days that ran backwards on the board:** no clock was wrong. The raid had struck overnight and a new term began. The notice now says "it has struck once already; 3 days before the next".
 - **Prices the other way round** (the Dark Age cheaper than the Empire) are with the centuries part.
 
+## Centuries: `claude/cloud-pr-centuries` `8353ece21` (row 13)
+- **Soak, six presets, ten seeds, 300 years, all probes, final Chronicle sources: 5 of 6 within every band.** free_cities misses one: the small fire moves the top realm's share by 0.064, limit 0.060. On 79 seeds the shift is 0.020 (give or take 0.010), so mostly the luck of ten seeds; the band is left as it is. Seeds 11 to 20, base runs without probes: 6 of 6. frontier_colonies, which missed before, holds now.
+- **Same seed and deeds, same history**, also across a save in mid-war and mid-plot, with 1 and with 8 threads. Gate `same_history.sh`, with a planted fault.
+- **Prices:** share at the ceiling in year 2 (median by preset) 0.45 to 0.55 before, 0.16 to 0.31 now; year 100: 0.03 to 0.05. **A ceiling band stands in VISION 4.2:** at most 40 % up to year 10, 25 % from year 100. The 40 % was chosen after seeing the numbers; the old tree fails it in 8 to 10 of 10 seeds. Please judge it.
+- **Governments** are drawn on New Journey's map; realms and rulers are named by the world's make-up; an Empire needs half the towns. Older saves keep their names.
+- **`monsters.pressure` did nothing in the history;** now it costs safety and fields.
+- **His mark after nine years** (`test_old_deeds_live` 17 checks): the granary bears his name, the board lists the days the town keeps for him, people tell the tale, the Chronicle book has it.
+- **`chronicle/` changed:** `worldgen.cpp`, `sys_economy.cpp`, `sys_people.cpp`, `sys_politics.cpp`, `world.h`, `theme.cpp`, the CLI. Goldens 6 of 6 and 18 of 18 byte-identical, none blessed.
+- **Red because of it:** `test_w_fix_luxury_live` L6, for W (its fixed route no longer pays; others do). **Red on `claude/one` without it:** `test_m_deeds_live` (20 of 28), `test_w_fix_forge_live` F2.
+- **Not run:** the v2 map with these changes; the full lists.
+- **The PC must** rebuild the Windows `chronicle` DLLs (without them none of this reaches the game), and look at the granary's prompt and card and the notice board with two kept days.
+
+**Being proved now:** both halves in one tree, `claude/cloud-pr-all`. Take nothing from it before I name a sha.
+
 ## `docs/cloud/pr/PRESETS.md` (on `claude/cloud-pr-look`)
 All six on the untouched tree. Not kept: Free Cities, Shattered Provinces, Dark Age. Half: Frontier, Old Empire, Wide Country. The second round on the repaired tree is running.
 
 ## Not proved
-- Centuries: the final soak and goldens on the merged tree.
+- Centuries and valley together (`claude/cloud-pr-all`).
 - No frame seen. **For lane DB:** `test_ws8_dungeon_occupants` fails W3 (the giant spider spins no web: 0 cells, 0 events) on `claude/one` with the rules batch only, twice the same with my barrow change.
 - **For lane Y:** `test_wild_road_party` fails RP4 (a walk-in is drawn but not seen within 1,637 m) on `claude/one` with the rules batch only, and in the same way with my road changes.
