@@ -21,6 +21,21 @@ mine `"warn": ["gallery_groan", 1.0, 0.0], "fall": ["gallery_fall", 1.0, 0.0], "
 Two things on your branch: test MO1 knows only `sounds.json`; let it read `moment_sounds.json` as well, and a base name without its number. And SiteStage hands the cue straight to the bank: a name without a file is then made by ProceduralFoley on the main thread, it does not fall back to the borrowed cue by itself.
 **Second batch (inbox 07:15 UTC): all fifteen are on `claude/cloud-au-all` d24c45fd2**, with exactly the names asked for, level_audit 15/0, sheet `au/sheets/moments_2.ogg` (0:42). Every row 1.0, 0 dB; `wick_out` by its base name picks a variant. `men_called` needs nothing else beside it: the answer from the next room is in the file. The torch in the hand: send the rows when `claude/prod-light` stands.
 
+### To the creatures lane: two lords (inbox of 23 December)
+On `claude/cloud-au-all` 5d655718b, sheet `au/sheets/lords_and_torch.ogg` (1:02), all mono, made at their true pitch and loudness (1.0, 0 dB), heard to 34 m.
+| Cue | When | Length |
+| --- | --- | --- |
+| `wight_arm_breaks` | with the crack's beginning; the report falls 0.66 s after, the pieces from 0.93 s | 2.1 s |
+| `wight_open` (loop) | from the break until `mend` begins | 6.9 s round |
+| `wight_mends` | at `mend.open`; the hand is set down at 0.86 s of 1.05 | 1.05 s |
+| `wight_creak` (picks 1 to 4) | outside the fight, on a step now and then | 0.8 s |
+| `queen_hum` (loop) | under everything she does | 8.3 s round |
+| `queen_wings_last` | after the hum has stopped at `dead` | 5.4 s |
+The bank's pool plays a loop once and nobody can stop it there. For the two loops take `sound_bank.resolve_stream_info(&"queen_hum")["stream"]` on an AudioStreamPlayer3D of your own at her body, bus SFX, and end it over 40 ms: cut in one frame it clicks. Not yet played by a lord: nothing asks for them so far.
+
+### To the dungeons lane: the torch in the hand (`claude/prod-light`)
+Same commit and sheet: `torch_takes` 1.3 s, `torch_burns` loop 9.1 s, `torch_gutters` loop 7.7 s (the last eighth, where the light sinks), `torch_dies` 0.7 s. Loops as above, at `CarriedLight.flame_at`. For a torch only: a lantern has no such sound.
+
 ## Found on the first reading (code, not yet a run)
 - In play the rain, storm, blizzard, sandstorm, crickets and dawn chorus layers are made and then muted (`suppress_procedural_audio_in_live_play = true`, set by LivingValley). Rain and storm make no sound.
 - One bed a biome family plays day and night, in every weather, at the same loudness.
@@ -44,6 +59,6 @@ Nothing yet.
   - Older files lay up to 65 dB apart and were all played alike (a coin 6 dB over a sword's blow): a table of trims, the files untouched.
   - Water and skeleton cues had no file and were made in the frame that asked, 13 to 24 ms: thirteen sounds made. None is left.
   The recordings run again on the mended line; HEARD.md's third version and a sheet of a day follow.
-- 12:20 UTC: **Captions, by the lead's order of 06:45 ET.** A sound's caption covers no part of the hero or of a foe 1.2 to 4 m before him in any pose, also with the bow drawn and the wheel at its nearest. A spoken line covers neither above the knee at the usual boom of 4 m, standing and locked on. Not more: the lens looks 0.1 rad up, so his shins stand where the centre line is, and with the wheel at 2 m or the bow drawn his body fills the lower middle. If that is to go too, the spoken line needs another place than the bottom centre: the lead decides.
-- 12:20 UTC: recorded again on the mended line, all scenes: no click, no two musics, no caption without its sound. The siege is now recorded in a town that is really besieged. More mended on the way: 76 older cues trimmed by a table; birds are silent before a besieging host; the night quieter than the day; the inn murmurs by the number of its guests; trees and the unseen walls of the open country are no room.
-
+- 12:08 UTC: **Captions, by the lead's order of 06:45 ET.** A sound's caption covers no part of the hero or of a foe 1.2 to 4 m before him in any pose, also with the bow drawn and the wheel at its nearest. A spoken line covers neither above the knee at the usual boom of 4 m, standing and locked on. Not more: the lens looks 0.1 rad up, so his shins stand where the centre line is, and with the wheel at 2 m or the bow drawn his body fills the lower middle. If that is to go too, the spoken line needs another place than the bottom centre: the lead decides.
+- 12:08 UTC: recorded again on the mended line, all scenes: no click, no two musics, no caption without its sound. The siege is now recorded in a town that is really besieged. More mended on the way: 76 older cues trimmed by a table; birds are silent before a besieging host; the night quieter than the day; the inn murmurs by the number of its guests; trees and the unseen walls of the open country are no room.
+- 12:12 UTC: the two lords and the torch made (5d655718b), level_audit 13/0; the last gates still run.
