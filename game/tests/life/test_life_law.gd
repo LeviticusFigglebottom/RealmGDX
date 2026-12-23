@@ -158,6 +158,25 @@ static func _near(st: Dictionary, r: float) -> int:
 	return n
 
 
+## Others than the keeper who look the thief's way with a clear line, within `r` m of the stall front.
+func _lookers(st: Dictionary, r := 12.0) -> int:
+	var n := 0
+	for o: Dictionary in st.obs:
+		var to := Vector2(st.front.x - o.pos.x, st.front.z - o.pos.z)
+		if int(o.id) != int(st.keeper) and to.length() <= r and Vector2(o.facing.x, o.facing.z).dot(to.normalized()) > -0.1 \
+				and dp()._los(o.pos, st.front):
+			n += 1
+	return n
+
+
+## A stall for a theft that is meant to be seen: somebody is looking that way (a player sees who faces them), the more
+## the better. Counting heads alone chose stalls among turned backs, and in the first hour, with four keepers and two
+## watchmen in the square, there may truly be nobody to see: then the player waits.
+func _in_view(st: Dictionary) -> float:
+	var n := _lookers(st)
+	return -1.0 if n == 0 else float(n * 100 + _near(st, 4.0) * 10 + _near(st, 10.0))
+
+
 ## Walks to the stall, faces its keeper, opens the stall card and presses `choice`. Returns the deed record or {}.
 func _at_stall(st: Dictionary, choice: String) -> Dictionary:
 	var kp := _keeper_pos(st)
@@ -191,15 +210,15 @@ func _at_stall(st: Dictionary, choice: String) -> Dictionary:
 	return v.session.deeds.log[-1] if v.session.deeds.log.size() > n0 else {"pressed": true}
 
 
-## Lifts from stalls until someone sees it: the test goes where people stand, not where they look, so a try can fall
-## behind every back; the next goes to another manned stall. Returns the last deed record.
+## Lifts from stalls until someone sees it (whether a bystander notices is drawn per person and deed; each try goes to
+## another manned stall, the best watched first). Returns the last deed record.
 func _named_theft(first: Dictionary) -> Dictionary:
 	var rec := await _at_stall(first, "steal")
 	var tried := {int(first.i): true}
 	for _try in 6:
 		if not (rec.get("witnesses", []) as Array).is_empty():
 			break
-		var nxt := await _manned_stall(func(r: Dictionary) -> float: return -1.0 if tried.has(int(r.i)) else float(_near(r, 4.0) * 10 + _near(r, 10.0)), 30.0)
+		var nxt := await _manned_stall(func(r: Dictionary) -> float: return -1.0 if tried.has(int(r.i)) else _in_view(r), 30.0)
 		if nxt.is_empty():
 			tried.clear()
 			await _frames(60)
@@ -237,7 +256,7 @@ func _run() -> void:
 	# ---- LW1-LW3: morning, a stall, a named theft ----
 	var slept := await _rest()
 	_gate("LW1", slept >= 6 * 60, "a night at the Flagon runs the clock on", "%d min, now %02d:%02d" % [slept, posmod(tick(), 1440) / 60, posmod(tick(), 1440) % 60])
-	var st := await _manned_stall(func(r: Dictionary) -> float: return float(_near(r, 4.0) * 10 + _near(r, 10.0)))
+	var st := await _manned_stall(_in_view)
 	if not _gate("LW2", not st.is_empty(), "a market stall opens with its keeper behind it", "stall %s" % str(st.get("i", -1))):
 		await _end(j, base_orphans)
 		return
@@ -362,7 +381,7 @@ func _run() -> void:
 	await _walk_use(fence_at, 1.2)
 	await _press_card("take_off")
 	var undisguised := not law().disguised(slot)
-	var st3 := await _manned_stall(func(r: Dictionary) -> float: return float(_near(r, 4.0) * 10 + _near(r, 10.0)))
+	var st3 := await _manned_stall(_in_view)
 	var rec3: Dictionary = await _named_theft(st3) if not st3.is_empty() else {}
 	var b16 := law().bounty(slot)
 	_gate("LW16", undisguised and bool(rec3.get("identified", false)) and b16 > 0, "undisguised, the next theft is named and posts a bounty", "bounty %d" % b16)

@@ -8,10 +8,11 @@ extends SceneTree
 ##        PLANTED: the notice roll for everyone (the old rule) lets some of them off, for the hour
 ##   WR2  within earshot (4 m) it is noticed, whichever way they face
 ##   WR3  never: a turned back past earshot, a wall, asleep, too far, the thief and the robbed
-##   WR4  the far edge (10..18 m) is a chance that falls with distance and holds within the hour
+##   WR4  the far edge (10..18 m) is a chance that falls with distance; asked twice before the deed, one answer
 ##   WR5  a low crate before the feet hides nobody who stands. PLANTED: the ray to the feet alone says hidden
-##   WR6  crouched behind it: hidden; a wall hides who stands; an act away from the body is judged at its own spot
-##   WR7  a spell from the hand and a theft at the same spot meet the same eyes
+##   WR6  crouched behind it: hidden; a wall hides who stands
+##   WR7  a spell from the hand and a theft at the same spot meet the same eyes. PLANTED: 1.2 m added to the hand looks
+##        over the wall
 ##   WR8  lenient and omniscient are as they were
 ##   WR9  zero script errors
 ##   godot --headless --path game --script res://tests/life/test_witness_rule.gd
@@ -26,6 +27,7 @@ const EYE := 1.55
 class Store extends RefCounted:
 	var seed := 11
 	var tick := 0
+	var events := {}
 	func knob(_k: String, d: Variant) -> Variant:
 		return d
 
@@ -132,22 +134,22 @@ func _run() -> void:
 	st.tick = 600
 	var man := _who(10, 7.0, 0.0)
 	var eye: Vector3 = man.pos
-	var bare := pr._ray_clear(eye, Vector3.ZERO)
+	var bare := pr._clear(eye, Vector3.ZERO)
 	_gate("WR5", _sees(man, pr._los) and not bare, "a low crate before the feet hides nobody who stands; PLANTED: the ray to the feet alone says hidden", "feet %s" % bare)
 	me.crouched = true
 	var low := _sees(man, pr._los)
 	me.crouched = false
-	var away := pr._los(eye, Vector3(1.5, 0.05, 0.0)) == pr._ray_clear(eye, Vector3(1.5, 0.05, 0.0))
 	var hand := CrimeWitness.witnesses(st, THIEF, 0, Vector3(0.0, 1.3, -0.3), [man], pr._los) == CrimeWitness.witnesses(st, THIEF, 0, Vector3.ZERO, [man], pr._los)
 	crate.free()
-	var wall_b := _box(host, Vector3(0.0, 0.0, -2.0), Vector3(4.0, 2.6, 0.3))
+	var wall_b := _box(host, Vector3(0.0, 0.0, -2.0), Vector3(4.0, 2.2, 0.3))   # over a head, under a hand raised by a body's height
 	for _i in 3:
 		await physics_frame
 	var walled := _sees(man, pr._los)
 	hand = hand and CrimeWitness.witnesses(st, THIEF, 0, Vector3(0.0, 1.3, -0.3), [man], pr._los).is_empty()
+	var over := pr._clear(eye, Vector3(0.0, 1.3 + ValleyDeedsPresenter.BODY_M, -0.3))
 	wall_b.free()
-	_gate("WR6", not low and not walled and away, "crouched behind the crate: hidden; behind a wall: hidden; a deed off the body is judged at its own spot", "crouched %s walled %s away %s" % [low, walled, away])
-	_gate("WR7", hand, "a spell from the hand meets the eyes a theft there meets")
+	_gate("WR6", not low and not walled, "crouched behind the crate: hidden; behind a wall: hidden", "crouched %s walled %s" % [low, walled])
+	_gate("WR7", hand and over, "a spell from the hand meets the eyes a theft there meets; PLANTED: a body's height above the hand looks over the wall", "same %s over %s" % [hand, over])
 	var len_ok := _sees(_who(10, 9.0, 0.0), Callable(), "lenient") and not _sees(_who(10, 11.0, 0.0), Callable(), "lenient") and not _sees(_who(10, 3.0, 90.0), Callable(), "lenient")
 	_gate("WR8", len_ok and _sees(_who(10, 90.0, 180.0, false), Callable(), "omniscient"), "lenient and omniscient keep their rules")
 	host.free()

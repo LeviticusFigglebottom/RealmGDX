@@ -12,14 +12,17 @@ extends RefCounted
 ## hearing, awake, clear line), omniscient (everyone at the place).
 ## Realistic is what the player can read off the street: whoever is within earshot, or within SURE_RANGE and facing the
 ## act (the lenient cone), sees it, always. Only the doubtful edge, farther off or out of the corner of an eye, is a
-## notice roll falling with distance. The Chronicle's tick moves in steps of an hour, so that roll holds for the hour:
-## when it covered everyone, someone close and facing you could be blind to every theft of the hour.
+## notice roll per deed falling with distance.
 
 const R := preload("res://people/people_rng.gd")
+const E := preload("res://people/people_enums.gd")
 
 const HEAR_RANGE := 4.0
 const SURE_RANGE := 10.0
 const FACING_COS := 0.5          # a 60° half-cone
+
+## Tests only (test_crime_notice, the planted fault): true throws the notice die once per person and hour, as before.
+static var planted_one_die := false
 
 
 static func witnesses(store: Object, agent: int, victim: int, act_pos: Vector3, observers: Array,
@@ -28,6 +31,7 @@ static func witnesses(store: Object, agent: int, victim: int, act_pos: Vector3, 
 		mode = String(store.knob("player.crime_witnesses", "realistic"))
 	var out: Array = []
 	var obs := observers.duplicate()
+	var nth := -1
 	obs.sort_custom(func(a, b): return int(a.id) < int(b.id))
 	for o: Dictionary in obs:
 		var id := int(o.id)
@@ -55,13 +59,30 @@ static func witnesses(store: Object, agent: int, victim: int, act_pos: Vector3, 
 			continue
 		if mode == "realistic" and not heard and not (dist <= SURE_RANGE and cosang >= FACING_COS):
 			var p := clampi(980 - int(dist * 30.0), 300, 980)
+			if nth < 0:
+				nth = 0 if planted_one_die else deeds_this_tick(store)
 			var cur := R.Cursor.new(store.seed, id, R.PPL_WITNESS, store.tick)
+			cur.n = nth
 			if not cur.chance_pm(p):
 				continue
 		out.append(id)
 		if out.size() >= 8:
 			break
 	return out
+
+
+## How many deeds the Chronicle holds for this very tick. The store's tick moves an hour at a time in the valley, so
+## without it each person had one throw of the notice die for the whole hour: whoever missed the first theft was blind
+## to every other one till the next hour, at arm's length too, and a spree of six could go unseen. The n-th deed of a
+## tick takes the n-th number of the same cursor; asking again before the deed is done gives the same answer.
+static func deeds_this_tick(store: Object) -> int:
+	var n := 0
+	var kind: int = E.event_kind(&"Deed")
+	var evs: Dictionary = store.events
+	for ev: Dictionary in evs.values():
+		if int(ev.tick) == int(store.tick) and int(ev.kind) == kind:
+			n += 1
+	return n
 
 
 ## Cloud X B2 law: of the witnesses `ids`, those who could tell who did it while the agent wore a disguise. A fixed,
