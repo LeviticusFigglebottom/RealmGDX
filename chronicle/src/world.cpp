@@ -911,7 +911,7 @@ static EntityId fact_subject(const World& w, const Person& p, const Event& e) {
 // The fates of realms and lands a notable keeps in mind (living politics, SIM_CONTRACT §20.15): who took a throne,
 // which realm is no more, the plague. They weigh on no opinion (fact_subject is 0) and at most kFateFacts of a
 // person's FACT_CAP rows are of them, so the wars and what a person lived through keep their place.
-constexpr u32 kFateFacts = 2;
+constexpr size_t kFateFacts = 2;
 constexpr u8 kFateSalience = 230;     // who sees one happen holds it as he holds a war declared (0.9)
 static bool is_fate(u16 kind) { return kind == EK_SUCCESSION || kind == EK_REALM_FELL || kind == EK_PLAGUE; }
 
@@ -993,6 +993,16 @@ bool World::learn(Person& p, const Event& e, u8 hops, u8 salience) {
     i8 v = fact_valence(*this, p, e);
     if (v == 0) return false;
     Fact f{e.id, fact_subject(*this, p, e), v, salience, hops, tick};
+    size_t drop = p.facts.size(), fates = 0;       // drop: the row to let go (none yet)
+    if (is_fate(e.kind)) {                         // an old fate makes way for a new one before anything else does
+        size_t oldest = drop;
+        for (size_t i = 0; i < p.facts.size(); ++i) {
+            if (!is_fate(event(p.facts[i].event).kind)) continue;
+            ++fates;
+            if (oldest == p.facts.size() || p.facts[i].learned < p.facts[oldest].learned) oldest = i;
+        }
+        if (fates >= kFateFacts) drop = oldest;
+    }
     if (p.facts.size() >= FACT_CAP) {     // evict: lowest salience, then oldest, then lowest event id
         size_t worst = 0;
         for (size_t i = 1; i < p.facts.size(); ++i) {
@@ -1000,17 +1010,9 @@ bool World::learn(Person& p, const Event& e, u8 hops, u8 salience) {
             if (a.salience < b.salience || (a.salience == b.salience && a.learned < b.learned)) worst = i;
         }
         if (p.facts[worst].salience > salience) return false;
-        if (is_fate(e.kind)) {            // a full mind trades an old fate for a new one before it lets anything else go
-            size_t oldest = p.facts.size(); u32 fates = 0;
-            for (size_t i = 0; i < p.facts.size(); ++i) {
-                if (!is_fate(event(p.facts[i].event).kind)) continue;
-                ++fates;
-                if (oldest == p.facts.size() || p.facts[i].learned < p.facts[oldest].learned) oldest = i;
-            }
-            if (fates >= kFateFacts) worst = oldest;
-        }
-        p.facts.erase(p.facts.begin() + (long)worst);
+        if (drop == p.facts.size()) drop = worst;
     }
+    if (drop < p.facts.size()) p.facts.erase(p.facts.begin() + (long)drop);
     it = std::lower_bound(p.facts.begin(), p.facts.end(), e.id, [](const Fact& a, EventId x) { return a.event < x; });
     p.facts.insert(it, f);
     return true;
