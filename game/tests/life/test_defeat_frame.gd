@@ -40,7 +40,9 @@ const ZJ := preload("res://tests/z/z_journey.gd")
 const _Log := preload("res://ai/tests/ai_test_log.gd")
 const _PropMats := preload("res://world/foliage/organic_prop_materials.gd")
 
-const RULES := {"combat.defeat_outcomes": ["rescued"], "combat.wounds": "off"}
+## The road is empty in both runs: lane Y draws who is met by the seconds played, so under load one run met somebody and the
+## other did not, and their worlds differed by that and not by the defeat.
+const RULES := {"combat.defeat_outcomes": ["rescued"], "combat.wounds": "off", "travel.encounter_rate": 0.0}
 const LIMIT_MS := 100.0
 const HOURS := 4
 const REPEATS := 3
