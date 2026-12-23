@@ -33,4 +33,6 @@ SUMMARY: 3/4 PASS, 1 FAIL
 byhand_pure is the test as pushed with REALM_PZ_PURE=1 (PH0 to PH5). PH6 runs one process a seed (s1 to s12) and one a hand-made place, from a copy that builds only the seed it plays and leaves PH0 to PH5 to byhand_pure; the play is unchanged. test_site_dungeon_play with `--seeds 2`.
 
 
+op_lint: 0 open operators. **test_near_things: 4 of 4 green. With `--plant=tube` only NT1 goes red; NT3, which the request wants red too, stays green** (the head of the test names NT1 alone).
+
 
