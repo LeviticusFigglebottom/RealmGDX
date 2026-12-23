@@ -8,7 +8,7 @@
 
 **`claude/cloud-pr-whole` `5853f508c` = next + `cloud-z-next3` ae3aa30a + lords, feasts, lairs, years, errand, household, memory, lands. Its `chronicle/` stands still: the DLLs can be built from it.**
 - **Soak on its final Chronicle: 6 of 6 presets within every band** (ten seeds, 300 years, all probes); Free Cities again with the warm climate: within every band.
-- **Named suites on it: 23 of 27 green at first run.** Red: `living_den` (being mended, below), and three that expected five years of history or the poorer Free Cities (`config_menu_offer`, `preset_rules_by_rule`, `town_life_journey`: tests mended, to run again). `world_opening` found a feuding land at peace after a wait of three years; it waits eight now, to run again.
+- **Named suites on it, first run: 19 green, 5 red, 3 still running.** Red: `living_den` (being mended, below), `world_opening`, and three that expected five years of history or the poorer Free Cities (`config_menu_offer`, `preset_rules_by_rule`, `town_life_journey`: tests mended, to run again). `world_opening` had found a feuding land at peace after a wait of three years; it waits eight now, to run again.
 - **Mended for the player:** the last wolf of a den could not be killed when the den held between half a wolf and a whole one ("You kill 0 wolves", for ever).
 - `data_tools_ci` 96 of 99 at first run; the three (config docs, `get_fates` unknown to `signal_fit`, two word files without a pack rule) are mended.
 - **The lead's lands (07:00 ET):** `home_land` deepwood, highland_moor and steppe written into Frontier Colonies, Shattered Provinces and The Wide Country; Free Cities warm. **What should differ by land: `docs/cloud/pr/LANDS.md`** there, a table per land and per good, with what must not break.
