@@ -431,6 +431,8 @@ static func puzzles(p: Dictionary, RU: Dictionary, TH: Dictionary) -> Array:
 	for i in (D.get("puzzles", []) as Array).size():
 		var z: Dictionary = (D.puzzles as Array)[i]
 		var rid := String(id_of.get(String(z.room), ""))
+		if int(z.get("since", 1)) > 1 and not SitePuzzles.is_new(p):
+			continue                             # laid in after this plan was made: whoever is in there never saw it
 		if rid == "" or not (TH.get("families", {}) as Dictionary).has(String(z.family)):
 			continue
 		var clues: Array = []

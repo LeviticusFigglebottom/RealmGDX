@@ -18,8 +18,8 @@ static var _build := Mutex.new()
 ## {furnish, secrets, puzzles} of a plan, cached by its digest.
 static func site(plan: Dictionary) -> Dictionary:
 	var key := String(plan.get("digest", ""))
-	if key != "" and int(plan.get("riddles", SitePuzzles.REV)) != SitePuzzles.REV:
-		key += "|%d" % int(plan.riddles)       # the riddles a save knew (SitePuzzles.REV)
+	if key != "":
+		key += "|%d" % SitePuzzles.rev(plan)
 	_mutex.lock()
 	var have: Variant = _cache.get(key) if key != "" else null
 	_mutex.unlock()

@@ -474,6 +474,11 @@ func _ways_and_things(ids: Array, plans: Dictionary) -> void:
 			"another way round, and a thing of its own that has something to do", "%d ways; %s %s" % [n, String(o.get("id", "")), str(wrong)])
 		var t := _then_faults(id, p)
 		_ok(t.is_empty(), "P9:" + id, "a journey saved before stands on the same rooms, doors and packs", str(t))
+	var kept: Dictionary = (plans.get("last_shift", SitePresetProof.plan_for("last_shift")) as Dictionary).duplicate(true)      # as a save of then keeps it
+	kept.mission.erase("own")
+	kept.digest = SiteDungeonPlanner.digest(kept)
+	var had: Array = (SiteLive.site(kept).puzzles as Dictionary).puzzles
+	_ok(had.size() == 2 and String(had[1].authored) == "tally" and SiteOwnThings.of(kept).is_empty(), "P9b", "a kept plan of before has the two riddles it had, and nothing of its own", str(had.map(func(z: Dictionary) -> String: return String(z.authored))))
 	var bare := _bad_doc("last_shift", func(D: Dictionary) -> void:
 		for L: Dictionary in D.levels:
 			L.edges = (L.edges as Array).filter(func(e: Dictionary) -> bool: return not bool(e.get("loop", false))))

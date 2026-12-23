@@ -54,7 +54,10 @@ theirs from one or two families; and a clue in another room was drawn but never 
 - **By the interact key alone** (`SiteLive.next_press`): the first press looks. Then, for one who has been told how (or
   needs no telling), each press is one move of the shortest way; for one who has not, a strike where it can be forced,
   else the same words again. Free play with the verbs still needs the puzzle panel (PC UI lane).
-- **Old saves**: a place somebody was in before keeps the riddles it had (`plan.riddles` = 1, by `SiteDungeonSave.rev_of`).
+- **Which plans**: the plan says so itself. The planner writes `rev` (`SitePuzzles.REV`) before the digest; a plan with
+  `mission.own` counts as new too. A plan with neither is from before: old counts, old families, old clue rooms, and no
+  chest is held. A place somebody has entered keeps its plan (the save holds it), so its riddles stay. Frozen plans of
+  then and the riddles they had: `tests/fixtures/old_form_plans.json`, test S11.
 
 ### Puzzle record
 

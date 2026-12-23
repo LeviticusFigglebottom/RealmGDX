@@ -660,6 +660,8 @@ New riddles: the pay bells (`last_shift`, room `pay`; the order is cut under the
 
 **A saved journey** stands on the ids of rooms, locks, hidden doors, packs and riddles. All were kept: a new room, way or
 riddle comes after the old ones of its level. Test P9 holds every id of before against the plan of today.
+A place that is kept in a save with the plan it was made by has no `mission.own`: it shows neither the thing nor the
+riddles marked `since: 2` in the document (test P9b).
 
 ## Proof
 

@@ -15,9 +15,10 @@ const RULES_REL := "dungeons/puzzle_rules.json"
 const THEME_SUB := "dungeons/puzzles.json"
 const K_PUZZLES := 0x9A22
 ## The riddles' revision. 2 (2026-12-23, INBOX_DB "content, not length"): at least 1 / 3 / 4 in a hold / delve / deep
-## delve, no family twice in a place, a clue in another room, and what a riddle lies over is held by it. Revision 1 is
-## kept for a place that a save was in before (`plan.riddles` = 1, stamped by SiteAfterLive.overlay_roster from
-## SiteDungeonSave.rev_of), whose solved riddles are named by it, and for dens. Hand-laid places have their author's.
+## delve, no family twice in a place, a clue in another room, and what a riddle lies over is held by it. The riddles are
+## drawn from the plan each time, so the plan says which: `rev`, written by the planner before the digest. A place
+## somebody has entered keeps the plan it was made by (the save holds it), and a plan from before says nothing: it gets
+## the riddles of revision 1, as it had them. Dens have those too, and a hand-laid place has its author's.
 const REV := 2
 const FACETS := ["builder", "age", "breach", "faction"]
 
@@ -48,11 +49,19 @@ static func theme() -> Dictionary:
 	return out
 
 
-## The riddles' revision a plan goes by.
+## The riddles' revision a plan goes by: its own `rev`; without one it is of 1, unless it was dealt a thing of its own
+## (`mission.own`), which plans of before never were.
 static func rev(plan: Dictionary) -> int:
 	if String(plan.get("preset", "")) != "" or String(plan.get("size", "")) == SiteSize.DEN:
 		return 1
-	return clampi(int(plan.get("riddles", REV)), 1, REV)
+	if plan.has("rev"):
+		return clampi(int(plan.rev), 1, REV)
+	return REV if is_new(plan) else 1
+
+
+## Was the plan (a generated one or a hand-laid one) made since 2026-12-23: it has a mark, or a thing of its own.
+static func is_new(plan: Dictionary) -> bool:
+	return int(plan.get("rev", 1)) >= 2 or not ((plan.get("mission", {}) as Dictionary).get("own", {}) as Dictionary).is_empty()
 
 
 # ------------------------------------------------------------------------------------------------ generate

@@ -336,7 +336,7 @@
     }
    ]
   },
-  {"id": "paybell", "room": "pay", "family": "bell_chime", "params": {"pitch": [0, 1, 2, 3], "melody": [2, 0, 3, 1]}, "start": [0], "name": "The pay bells", "intro": "Four bells hang over a shut iron hatch: a great one, a cracked one, a brass one and one off a cow. Each has a rope, and the ropes are worn, but not all in the same place.", "solved": "The hatch drops with a clang. The last shift's pay is counted out behind it, in ten small heaps.", "clues": [{"slot": "order", "room": "names", "text": "Cut under the names of the last shift: 'Pay day. Brass for the smiths. Then the great one for the masters. The cow's for the carters. The cracked one last, for whoever is left.'"}]}
+  {"id": "paybell", "since": 2, "room": "pay", "family": "bell_chime", "params": {"pitch": [0, 1, 2, 3], "melody": [2, 0, 3, 1]}, "start": [0], "name": "The pay bells", "intro": "Four bells hang over a shut iron hatch: a great one, a cracked one, a brass one and one off a cow. Each has a rope, and the ropes are worn, but not all in the same place.", "solved": "The hatch drops with a clang. The last shift's pay is counted out behind it, in ten small heaps.", "clues": [{"slot": "order", "room": "names", "text": "Cut under the names of the last shift: 'Pay day. Brass for the smiths. Then the great one for the masters. The cow's for the carters. The cracked one last, for whoever is left.'"}]}
  ],
  "secrets": {
   "sec0": {

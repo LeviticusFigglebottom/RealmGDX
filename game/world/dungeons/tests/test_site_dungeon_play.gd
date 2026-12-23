@@ -203,6 +203,7 @@ func _run() -> void:
 			var tier := 1 + (s % 6)
 			var seed := 5000 + s * 6007
 			plans.append(SiteDungeonPlanner.plan(SiteDungeonRecord.from_dict({site_id = "p%d" % seed, seed = seed, kind = kind, tier = tier, biome = "mixed_forest"}), knobs, RU, TH))
+			plans[-1]["rev"] = SitePuzzles.REV      # (the planner's own mark, once it writes it: a riddle holds what it lies over)
 		var res: Array = []
 		res.resize(plans.size())
 		var grp := WorkerThreadPool.add_group_task(func(j: int) -> void:
@@ -245,6 +246,7 @@ func _refusals() -> void:
 	var found_one := false
 	for s in 40:
 		var p := SiteDungeonPlanner.plan(SiteDungeonRecord.from_dict({site_id = "r%d" % s, seed = 9100 + s, kind = "barrow", tier = 3 + s % 3, biome = "mixed_forest"}), knobs)
+		p["rev"] = SitePuzzles.REV
 		for li in (p.levels as Array).size():
 			var b := SiteDungeonBuilder.build_level(p, li)
 			for pt: String in (b.mission_points as Dictionary).keys():
