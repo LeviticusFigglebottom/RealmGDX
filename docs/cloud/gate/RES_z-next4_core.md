@@ -1,5 +1,5 @@
 # RES z-next4_core
-- **in work, 259 to go**, GT7, 2026-12-23 16:12 UTC. claude/cloud-z-next4, the core profile, begun on bda6215b3 and since 12:41 UTC on **818bd4e47** (only tests differ; 457 rows; the lead's word of 06:45 ET). Left out: the 33 rows STATUS_Z names as green there (11:30 UTC). First life_law, voice_slips, war_march and small_crown, which Z wants again; last the rows that were green on next3's f8bf3087c.
+- **in work, 259 to go**, GT7, 2026-12-23 16:13 UTC. claude/cloud-z-next4, the core profile, begun on bda6215b3 and since 12:41 UTC on **818bd4e47** (only tests differ; 457 rows; the lead's word of 06:45 ET). Left out: the 33 rows STATUS_Z names as green there (11:30 UTC). First life_law, voice_slips, war_march and small_crown, which Z wants again; last the rows that were green on next3's f8bf3087c.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **161 green, 6 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 91 suites.
 
