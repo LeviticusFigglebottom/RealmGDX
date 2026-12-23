@@ -101,7 +101,12 @@ func _map(v: LivingValley) -> void:
 	await _seconds(0.5)
 	await _shoot("m2_map_whole_valley")
 	(host.map_screen.find_child("AtlasButton", true, false) as Button).pressed.emit()
-	await _seconds(1.0)
+	t = Time.get_ticks_msec()
+	await _seconds(0.5)
+	while int(v.hud_orchestrator.atlas_overlay.get(&"_sheet_task")) >= 0 and Time.get_ticks_msec() - t < 30000:
+		await _seconds(0.1)
+	_note("the sheet of survey and sky was drawn after %d ms" % (Time.get_ticks_msec() - t))
+	await _seconds(0.3)
 	await _shoot("m3_survey_and_sky")
 	v.hud_orchestrator.close_atlas()
 	await _seconds(0.3)
