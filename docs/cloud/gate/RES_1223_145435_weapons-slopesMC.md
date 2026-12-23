@@ -7,7 +7,7 @@
 - test_shipped_cache SC04, SC05, SC07: the shipped inn (dungeon_152559f9...) is not what its scripts make today. SC06 is green, but that says only that the shipped terrain belongs to the shipped field, which is not the one this branch asks for.
 - claude/pc-one-batch5 6db56d50, merged in just before, has SC04, SC05 and SC07 red as well, so the stale inn came from there; it has SC06 red besides.
 
-test_region_far runs on dc2e9abb, the newest commit (one file further, voxel_craft.gd): its first run here was killed for memory.
+test_region_far runs on dc2e9abb, the newest commit (one file further, voxel_craft.gd): its first run here was killed for memory. It is green.
 
 **test_fix_companions: four of its rows red, and it was green on 5f029402 (GT7, 1223_132446).** At three of the six, Maren, Torin and Vespera, E has no prompt at all ("E would use nothing near comp_maren"), so the first-timer hires nobody (FC1, FC2); Alden, Bram and Hilda answer as they should, and the hints on the cards are empty (FC3, FC7). **It came with batch 5: the same rows, the same three companions on claude/pc-one-batch5 6db56d50, and again on dc2e9abb (three runs alike). Not the slopes.** The last merge on valley_companion_life.gd there is bcda416d (claude/cloud-x-life d79ffb22: bonds, hours behind the card), the likely place; not looked into further.
 Changed between the two commits: companion_party.gd, valley_companion_life.gd, companion_party_model.gd, companions_property_screen.gd.
