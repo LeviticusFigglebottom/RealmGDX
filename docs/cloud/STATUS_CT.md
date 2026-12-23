@@ -2,11 +2,15 @@
 
 **2026-12-22 17:05 UTC: new session started.** Shas of the Handoff checked against the repository: `cloud-ct-ready`, `cloud-ct-ledger`, `cloud-ct-towns-culture` match; `cloud-ct-towns` is one commit further, `5f659536` (a probe's uid file). Next: steps 2 to 6 on `claude/cloud-z-step34`.
 
-### 23 December, 15:54 UTC: everything of CT in one tree again: `claude/cloud-ct-civic` (on next5 8a52a468, WIP: its gates run)
+### 23 December, 15:54 UTC: everything of CT in one tree again: `claude/cloud-ct-civic` (on next5 as of 18:00 UTC, WIP: the whole list runs on it)
 It holds `cloud-ct-worlds` (READY below) and three finished parts, each green on its own branch, by keys from New Journey:
 - **An election day in the square (A51, G159).** Every 14th day, named the evening before: two townspeople on crates, one for lower dues, one for a stronger watch. He hears them, speaks once for or against (half an hour; the button says how many voters it moves), buys at most two votes at the risk of being told of, votes if he has a rank or a house, or stands himself. The count at 16:00 names the winner and what his word changed; the winner sits in the council.
 - **The council's chamber (V91, A52).** A room under the hall, by the agreed floor (`assembly_floor.gd` taken over word for word from people's branch). On the sitting evening, 17:00 to 22:00, the councillors sit on their sides with hearers round them; anyone may listen and speak once a motion; one word can decide a close vote. Whoever won the election sits there and votes.
 - **The eight cards (SP S12)** keep their word: 35/35, and 16/34 before the repairs. The pell, the practice lock, the ring and the drill-master take their time and teach within the day's bound; Orchard End's button is grey with its reason; at the muster the man on the card joins; the warden can be asked why.
+- **The fair (A110)** is in it too.
+**Found on the way, 18:00 UTC:**
+- **For U and Y: road scenes stood in the squares of the country's towns.** The wayside kept clear of Belorgard only; in Corathas a "traveller's rest" stood half a metre from the market hall's door, and one could watch deer on the square. Scenes and passing beasts keep out of every settlement now (`wayside_model.gd`, `wayside_life.gd`; planted, WM1b).
+- **For U: a clash no text merge shows.** Your warden's question and our "ask him why" had both named their line `toll_ask`; the later one would have won and the warden would have asked nothing. Ours is `toll_ask_why`, and his answer names the law's share too.
 **For MQ:** the town's quarrels were brought up to date by a poll on frame time, so one seed gave different councils on a fast and a slow machine. They follow the day's turn now (`valley_matters.gd`, the binding only). There is one `table_motion` and one vote rule.
 **For X and PR:** your household duty now uses the same hook as the hustings for things a part lets one walk up to (`part_candidates`, `part_prompt`, `part_open`); two hooks for one thing had met.
 **The fair (A110's second half) works** on `cloud-ct-fair` 9361c861, being joined: once a season, on the market day nearest the season's feast, four traders with one rare thing each, three arrows at the butts and a bout in the ring, one paid try each, the chances written on the buttons, a townsperson wins if he does not. 14/14 by keys.
