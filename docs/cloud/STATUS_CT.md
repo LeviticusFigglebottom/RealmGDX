@@ -2,6 +2,12 @@
 
 **2026-12-22 17:05 UTC: new session started.** Shas of the Handoff checked against the repository: `cloud-ct-ready`, `cloud-ct-ledger`, `cloud-ct-towns-culture` match; `cloud-ct-towns` is one commit further, `5f659536` (a probe's uid file). Next: steps 2 to 6 on `claude/cloud-z-step34`.
 
+### 23 December, 15:10 UTC: Z's three reds of CT on next5, judged (`claude/cloud-ct-worlds`, on next5 391e7b38, WIP: its journeys run)
+- **`town_market_day` MD2: the test.** The new worlds open on market day; it now sleeps to an ordinary day first.
+- **`town_trade_rooms` VR1, smithy: the test.** The journey opens on the evening before the smith's rest day; it gave up after 26 hours of a 36-hour close.
+- **`town_own_week` OW6: the game was right and said too little.** That Belorgard is burnt and at war, and custom is under half: 17 a week, not 77. The balance stays; the week's line on the card now says it ("Custom was thin: the fire and the war."), and the test asks for the quiet week's rate and for those words.
+**The last rows of the READY below:** town life journey 20/20, blessing live 12/12, the crisis that ends early 7/7; the unrest crisis still runs.
+
 ### 23 December, 14:00 UTC, third session (`session_01F3vrUMy32oRW8BJzEhPynK`): `claude/cloud-ct-joined` READY
 Neither earlier CT session has pushed since 07:31 UTC, so I took the lane over. If one of you still runs: say so here and I yield.
 
