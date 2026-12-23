@@ -5,6 +5,7 @@ extends SceneTree
 ##   FIND     the stable's card names the war saddle, its price and its use; Maud has a word on it; the refusal names it
 ##   GEAR     a war saddle bought at Harrow's Stable and fitted; barding changes her speed and what a gait costs her
 ##   SADDLE   an ash spear and a gallop's run-up: a couched lance, its point in the man; cuts to either side
+##   LANCE    whom a couched lance strikes at the gallop goes down and out of her way, lies, and gets up
 ##   THROWN   a heavy blow throws him: he lands beside her, on foot, alive, and fights on foot as before he had the saddle
 ##   GEARSAVE save, Title, Continue: fitted and bought gear kept; back in the riding saddle he is refused, that saves too, and
 ##            the war saddle is still his; a mare put in her stall takes nothing with her
@@ -294,17 +295,18 @@ func _saddle(lv: LivingValley) -> void:
 	_ok("SADDLE", "interact puts the rider in the saddle", vm.is_mounted(slot))
 	# A man stands in the lane, out before the gate (the yard's own straw man is fenced in: nobody can ride at him). Walk her out
 	# west, then gallop back at him: a couched lance.
-	var man_x := dpos.x - 12.0
-	var man := _spawn_man(lv, "lane_man", man_x, lane_z)
-	_ok("SADDLE", "a man stands in the lane", not man.is_empty())
+	var field := _meadow(lv, Vector2(dpos.x, dpos.z))
+	_ok("SADDLE", "there is a meadow to gallop on", field != Vector2.INF, "%s, the yard is at %s" % [field, dpos])
+	if field == Vector2.INF:
+		return
+	lane_z = field.y
+	var man := _spawn_man(lv, "lane_man", field.x, lane_z)
+	_ok("SADDLE", "a man stands in it", not man.is_empty())
 	dpos = man["pos"]
 	_man = man
+	hb.place(Vector3(field.x - RUN_M, 0.0, lane_z), PI * 0.5)
+	await _seconds(1.0)
 	Input.action_press(&"move_forward")
-	t = 0.0
-	while t < 40.0 and hb.global_position.x > dpos.x - 32.0:
-		_look(lv, Vector2(hb.global_position.x - 8.0, lane_z) - Vector2(hb.global_position.x, hb.global_position.z))
-		await _seconds(0.1)
-		t += 0.1
 	var st0 := hb.stamina
 	Input.action_press(&"sprint")
 	var charges0 := vs.charges
@@ -335,8 +337,25 @@ func _saddle(lv: LivingValley) -> void:
 			Input.action_release(&"attack")
 			await _frames(1)
 	_release_keys()
-	await _frames(4)
+	var stood: Vector3 = man["pos"]
+	var clear := INF                     # from her body to him, and to where he stood (planted: not thrown aside)
+	var clear_there := INF
+	var down := false
+	var body := man.get("actor") as EncounterActor
 	a_touch = _touch
+	for _i in 90:
+		await _frames(1)
+		var f := hb.forward()
+		var ends := [hb.global_position - f * HorseBody.BODY_HALF, hb.global_position + f * HorseBody.BODY_HALF]
+		var him: Vector3 = man["pos"]
+		clear = minf(clear, _flat(Geometry3D.get_closest_point_to_segment(Vector3(him.x, ends[0].y, him.z), ends[0], ends[1]), him))
+		clear_there = minf(clear_there, _flat(Geometry3D.get_closest_point_to_segment(Vector3(stood.x, ends[0].y, stood.z), ends[0], ends[1]), stood))
+		down = down or (body.fsm.clip == &"knockdown" and body.fsm.clip_t >= ActionFSM.LIE_AT)
+	_ok("LANCE", "the blow throws him down", down)
+	_ok("LANCE", "and out of her way: she passes him", clear > 0.75, "%.2f m from her middle line to him" % clear)
+	_ok("LANCE", "planted: where he stood she would have run him through", clear_there < 0.75, "%.2f m" % clear_there)
+	await _seconds(2.0)
+	_ok("LANCE", "and he gets up again", body.fsm.state != ActionFSM.State.STAGGER and bool(man["alive"]))
 	print("    (charge: peak %.1f m/s, run-up %.1f m)" % [peak, float(vs.run_up.get(slot, 0.0))])
 	_ok("SADDLE", "a gallop's run-up with the spear couches a lance that strikes him", vs.charges > charges0 and String(vs.last_strike.get("kind", "")) == "lance"
 		and bool(vs.last_strike.get("hit", false)) and float(vs.last_strike.get("damage_mult", 0.0)) > 1.5, str(vs.last_strike))
@@ -622,6 +641,29 @@ func _spawn_man(lv: LivingValley, id: String, x: float, z: float) -> Dictionary:
 		"archetype": "falchion", "material_tier": "iron", "shield_kind": "", "armor_dr": 0.1, "impact_material": "flesh", "hp": 900.0, "poise": 900.0, "attack_damage": 0.1, "attack_poise": 0.1,
 		"windup_sec": 30.0, "active_sec": 0.15, "recover_sec": 0.6, "guard_break": false, "move_speed": 0.0, "hostile": false, "pos": lv.world.ground_point(x, z) if lv.world.has_method(&"ground_point") else Vector3(x, float(lv.world.ground_y_at(x, z)), z),
 		"patrol_points": [Vector3(x, float(lv.world.ground_y_at(x, z)), z)], "person_seed": 77, "loot_index": 0, "with_trail": false, "side": "b", "friendly": false, "brain_id": "bandit_skirmisher"})
+
+
+func _flat(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()
+
+
+const RUN_M := 32.0
+## Open, even, dry ground to gallop on, RUN_M west of the place to twelve metres east of it, the nearest to `near`.
+func _meadow(lv: LivingValley, near: Vector2) -> Vector2:
+	for k in 4000:
+		var at := near + Vector2.from_angle(k * 2.4) * (20.0 + sqrt(float(k)) * 3.0)
+		var even := true
+		var y0 := float(lv.world.ground_y_at(at.x - RUN_M - 2.0, at.y))
+		for i in range(-34, 14, 2):
+			var y := float(lv.world.ground_y_at(at.x + i, at.y))
+			even = even and absf(y - y0) < 0.55 and absf(float(lv.world.ground_y_at(at.x + i, at.y - 1.5)) - y) < 0.55 and absf(float(lv.world.ground_y_at(at.x + i, at.y + 1.5)) - y) < 0.55 \
+				and lv.world.is_walkable(Vector3(at.x + i, y, at.y))
+			y0 = y
+			if not even:
+				break
+		if even and _in_the_lane(lv, at.x + 4.0, at.y) == "" and _in_the_lane(lv, at.x - 10.0, at.y) == "" and _in_the_lane(lv, at.x - 24.0, at.y) == "":
+			return at
+	return Vector2.INF
 
 
 ## What stands in the way of riding by a man at (x, z) on either side of him, seven metres each way; "" when nothing does.

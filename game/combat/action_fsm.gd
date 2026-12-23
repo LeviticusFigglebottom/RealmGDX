@@ -25,6 +25,7 @@ signal state_changed(from: State, to: State)
 
 enum State { IDLE, WINDUP, ACTIVE, RECOVER, BLOCK, DODGE, SHOVE, HITSTUN, STAGGER, DEAD, DOWNED, YIELDED }
 
+const LIE_AT := 0.78          # the moment of the knockdown clip at which the body lies (rig_style_defaults: kd_down)
 const HOLD_T := 0.22          # held longer than this: a heavy (movesets.heavy_mods.hold_threshold)
 const MAX_CHARGE := 1.1       # a heavy fires by itself after this long held
 const COMBO_AT := 0.45        # fraction of the recover after which the next attack may start
@@ -461,8 +462,13 @@ func tick(dt: float) -> void:
 				_end_clip()
 				_enter(State.IDLE)
 		State.STAGGER:
-			# The stagger clip plays at a rate that fits the stagger's length.
-			clip_t += dt * float(style.clip(clip).get("length", 0.85)) / maxf(stagger_len, 0.05)
+			# The stagger clip plays at a rate that fits the stagger's length. A fall takes the time a fall takes: what a
+			# knockdown lasts longer than its clip, he lies there.
+			var full := float(style.clip(clip).get("length", 0.85))
+			if clip == &"knockdown" and stagger_len > full:
+				clip_t = state_t if state_t < LIE_AT else maxf(LIE_AT, state_t - (stagger_len - full))
+			else:
+				clip_t += dt * full / maxf(stagger_len, 0.05)
 			if state_t >= stagger_len:
 				_end_clip()
 				_enter(State.IDLE)
