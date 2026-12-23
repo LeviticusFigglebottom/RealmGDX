@@ -10,7 +10,7 @@
 | 0 | 182359_first-morning (lead: gates the playtest) | claude/pc-playtest3 @ 5ab9c11b | taken 19:30 UTC; 4 of 21 green already |
 | 1 | 155637_one-playtest3_c, core rows 306 to 343 (lead) | claude/pc-playtest3 @ 5ab9c11b (frozen; early rows on c6f5dee3) | 33 of 38 done, 32 green, 1 red that is red on the trunk too; left: rows 324 and 328 to 331 (test_story_play_war, _below, _faith, _guilds, _wild) |
 | 2 | 184024_openings9, four seeds | claude/prod-weapons-openings @ bd67f86f | not begun |
-| 3 | 183402_horse13 | claude/prod-weapons-horse @ b4fde0fd | loads; test_ride_roads and test_horse_bitten left |
+| 3 | 193301_horse15 and 183402_horse13 | claude/prod-weapons-horse @ 624b509e | loads (b4fde0fd); test_horse_bitten and test_ride_roads left |
 | 4 | 183544_next2, then 182208_next1 (both on the newer sha) | claude/prod-weapons-next @ c9f6a340 | test_combat_brains green, the rest left; the measure first |
 | 5 | 190924_lords2 and 183033_lords1 (both on the newer sha) | claude/prod-weapons-lords @ 89f296e2 | not begun; LR2, LR3 known red |
 | 6 | 185708_cardout1 | claude/prod-weapons-cardout @ 5fd251ee | not begun |
