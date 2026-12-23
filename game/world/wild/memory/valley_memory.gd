@@ -481,7 +481,7 @@ func after(lv: Node, pl: ValleyPlaces, id: String, choice_id: String, r: Diction
 		eff["law_report"] = "torwald_reed"
 		eff["law_mag"] = 0.6
 	_apply(lv, poi, eff, row["pos"])
-	if String(act.get("opens", "")) == "book":
+	if String(act.get("opens", "")) == "annals":
 		r["close"] = true
 		open_book.call_deferred(lv, int(ev["index"]))
 	refresh(lv, pl)
@@ -495,11 +495,11 @@ static func _apply(lv: Node, tag: String, eff: Dictionary, at: Vector3) -> void:
 
 ## Opens the Chronicle book at the leaf where the event stands.
 static func open_book(lv: Node, index: int) -> void:
-	if lv == null or not is_instance_valid(lv) or not lv.has_method(&"action_toggle_book"):
+	if lv == null or not is_instance_valid(lv) or not lv.has_method(&"action_toggle_book"):    # theme-lint: ok (a method or field name of the host)
 		return
-	lv.call(&"action_toggle_book")
+	lv.call(&"action_toggle_book")    # theme-lint: ok (a method or field name of the host)
 	var hud: Object = lv.get(&"hud")
-	var book: Variant = hud.get(&"_book_ctrl") if hud != null else null
+	var book: Variant = hud.get(&"_book_ctrl") if hud != null else null    # theme-lint: ok (a method or field name of the host)
 	if book is Object and is_instance_valid(book) and (book as Object).has_method(&"show_event"):
 		(book as Object).call(&"show_event", index)
 

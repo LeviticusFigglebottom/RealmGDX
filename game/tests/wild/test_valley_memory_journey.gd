@@ -163,7 +163,7 @@ func _run() -> void:
 		await _end()
 		return
 
-	var t0 := ValleyPlaces._tick(v)
+	var t0 := ValleyLand.of(v).now_minutes()
 	await _open(ValleyMemory.STONE)
 	var cl := await _press("clean")
 	await p.close_all()
@@ -171,9 +171,9 @@ func _run() -> void:
 	for q: Dictionary in pl.memory.stand.rows:
 		if String(q["id"]) == String(stone["id"]):
 			spec = q["spec"]
-	_gate("MJ4", bool(cl.get("ok", false)) and ValleyPlaces._tick(v) - t0 >= 45 and _state(ValleyMemory.STONE).has("clean") and bool(spec["clean"]) and form0 != "" \
+	_gate("MJ4", bool(cl.get("ok", false)) and ValleyLand.of(v).now_minutes() - t0 >= 45 and _state(ValleyMemory.STONE).has("clean") and bool(spec["clean"]) and form0 != "" \
 		and v.session.quest_log.get_rumors(v.local_slot).any(func(r: Dictionary) -> bool: return String(r["rumor_id"]).begins_with("memory:dk:stone:clean")),
-		"the moss is off: time, the form, the town's talk", "%d minutes; %s" % [ValleyPlaces._tick(v) - t0, String(cl.get("text", ""))])
+		"the moss is off: time, the form, the town's talk", "%d minutes; %s" % [ValleyLand.of(v).now_minutes() - t0, String(cl.get("text", ""))])
 
 	# ---- the dark place
 	opened = await _open(ValleyMemory.DARK)
@@ -191,7 +191,7 @@ func _run() -> void:
 	var money: int = p.purse()
 	await _open(ValleyMemory.DARK)
 	var rob := await _press("rob")
-	var robbed := int(_state(ValleyMemory.DARK)["stage"]) == 2 and p.purse() > money
+	var robbed: bool = int(_state(ValleyMemory.DARK)["stage"]) == 2 and p.purse() > money
 	await p.close_all()
 	await p.key("F9")
 	await p.frames(40)
