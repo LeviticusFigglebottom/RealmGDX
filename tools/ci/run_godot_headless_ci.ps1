@@ -767,6 +767,7 @@ $godotSuites = @(
     @{ Name = "test_war_is_named"; Script = "res://tests/war/test_war_is_named.gd" },
     # Cloud Z, AUDIT_6 no. 6: his old teacher in the valley is his old teacher in the Flagon (1 min).
     @{ Name = "test_z_one_teacher"; Script = "res://tests/z/test_z_one_teacher.gd" },
+    @{ Name = "test_z_stations_kept"; Script = "res://tests/z/test_z_stations_kept.gd" },
     @{ Name = "test_z_one_on_the_way"; Script = "res://tests/z/test_z_one_on_the_way.gd" },
     # Cloud Z, QA audit 2: no trip while the country is off, the first evening, one shrine, the words at every frame.
     @{ Name = "test_z_audit2"; Script = "res://tests/z/test_z_audit2.gd" },
