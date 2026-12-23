@@ -40,6 +40,7 @@ and of `towns/matters.json` (what goes on in a town over days, TownMatter), when
 and of `towns/own.json` (a business of the player's own, TownOwn), when the folder has one:
 
     O01 a kind that can be founded is no kind of house, or has no goods in `found.stand`
+    O03 fewer than six lines of `days` that fit any day, a line twice, or an unknown `if` (or a trait, markup or crisis not in the file)
     O02 `found.stand` names a prop that is not in data/ai/voxel_props.json, or no counter
 
 and of `towns/blessings.json` (what a prayer gives, TownBlessing), when the folder has one:
@@ -447,6 +448,16 @@ def validate_own(own: dict, kinds: dict, models: set[str]) -> list[str]:
     for k in found.get("kinds", []):
         if k not in kinds or k not in stand:
             out.append(f"O01 {k}: can be founded, but is {'no kind' if k not in kinds else 'without goods in found.stand'}")
+    days = own.get("days", [])
+    texts = [d.get("text", "") for d in days]
+    if sum(1 for d in days if not d.get("if")) < 6 or len(set(texts)) != len(texts) or "" in texts:
+        out.append("O03 days: fewer than six lines for any day, an empty one, or one twice")
+    known = {"trait": own.get("staff", {}).get("traits", {}), "markup": own.get("markup", {}).get("order", []),
+             "rival_markup": own.get("markup", {}).get("order", []), "crisis": own.get("crisis_bp", {}), "nobody": [True], "rival": [True]}
+    for d in days:
+        for k, v in (d.get("if") or {}).items():
+            if k not in known or v not in known[k]:
+                out.append(f"O03 days: unknown condition {k}={v}")
     for k, props in stand.items():
         if not props or set(props) - models:
             out.append(f"O02 {k}: {sorted(set(props) - models) or 'no counter'}")

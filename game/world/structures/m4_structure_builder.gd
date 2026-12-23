@@ -834,7 +834,7 @@ class _M4CottageShell extends CottageBuilder:
 						for h: int in [_win_lo, _win_lo + 1]:
 							var f: Vector3i = at.call(u, h, d)
 							var edge: bool = d == 3 or u == a or u == b or h == _win_lo
-							vol.set_voxel(f.x, f.y, f.z, pal.pick(_m.box, f.x, h, f.z) if edge else pal.groups[_m.soil][1])
+							vol.set_voxel(f.x, f.y, f.z, pal.pick(_m.box, f.x, h, f.z) if edge else _soil_shade())
 					var top: Vector3i = at.call(u, _win_lo + 2, 2)
 					var hv := VoxelVolume.hash3(top.x, 3, top.z)
 					if hv > 0.25:
@@ -846,6 +846,12 @@ class _M4CottageShell extends CottageBuilder:
 				for d: int in [1, 2]:
 					var s: Vector3i = at.call(u, _win_lo - 1, d)
 					vol.set_voxel(s.x, s.y, s.z, _timber(s.x, s.y, s.z, false))
+
+	## The flower box's earth: the soil's second shade, or its only one (a palette with a single soil left the whole shop unbuilt).
+	func _soil_shade() -> int:
+		var g: Array[int] = []
+		g.assign(pal.groups[_m.soil])
+		return g[mini(1, g.size() - 1)] if not g.is_empty() else 0
 
 	func _wall_cell(u: int, h: int, a: int, b: int, length: int, kind: String) -> String:
 		if _post_at(u, length):

@@ -306,7 +306,7 @@ static func _set_sky(valley: Node, target: int) -> int:
 		r.set_hour(float(posmod(target, 1440)) / 60.0, r.is_clock_held())
 		r.acknowledge_tick(t1)
 	if lc != null:
-		lc.set(&"_pending_minutes", float(clampi(target - t1, 0, maxi(lc.step_minutes - 1, 0))))
+		lc.settle(target - t1)
 	return t1
 
 
@@ -926,7 +926,7 @@ func _on_talk_responded(resp: Dictionary) -> void:
 
 func _resolve_tokens(t: String) -> String:
 	var binder: Variant = host.get(&"input_binder")
-	var map := {"{move}": "WASD", "{interact}": "interact", "{open_journal}": "open_journal", "{open_map}": "open_map",
+	var map := {"{move}": InputPrompt.move_keys(slot), "{interact}": "interact", "{open_journal}": "open_journal", "{open_map}": "open_map",
 		"{block}": "block", "{attack}": "attack", "{heavy_attack}": "heavy_attack", "{cast_bolt}": "cast_bolt", "{swap_weapon}": "swap_weapon",
 		"{open_market}": "open_market", "{open_ledger}": "open_ledger"}
 	var fallback := {"interact": "E", "open_journal": "J", "open_map": "M", "block": "right mouse", "attack": "left mouse",
@@ -945,6 +945,8 @@ func _resolve_tokens(t: String) -> String:
 	return out
 
 
+const WORD_HOLD := "hold %s"
+
 ## What the player presses for `act` on the device in hand: the pad's button when a pad is connected, else the keys.
 func _bound_name(binder: InputBinder, act: String) -> String:
 	var eff := binder.get_effective_binding(slot, act)
@@ -952,6 +954,12 @@ func _bound_name(binder: InputBinder, act: String) -> String:
 		return ""
 	if eff["gamepad"] != null and UiKeycapT.pad_connected():
 		return InputBinder.human_label(eff["gamepad"])
+	# The heavy blow has a button of its own only on a mouse with side buttons, and few have them. Holding the attack does the
+	# same on every mouse, so that is what he is told (QA audit 6); a key the player chose himself is named.
+	if act == "heavy_attack" and not (eff["keys"] as Array).is_empty() \
+			and (eff["keys"] as Array).all(func(k: Variant) -> bool: return String(k).begins_with("MOUSE_BUTTON_XBUTTON")):
+		var plain := _bound_name(binder, "attack")
+		return WORD_HOLD % plain if plain != "" else ""
 	var names := PackedStringArray()
 	for k: Variant in (eff["keys"] as Array):
 		names.append(InputBinder.human_label(k))

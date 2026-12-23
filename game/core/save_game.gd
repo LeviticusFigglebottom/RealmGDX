@@ -75,6 +75,8 @@ const REGISTRY_LIST := [
 	{"tag": "ANML", "contract": true,  "scope": "world", "version": 1, "sections": [], "required": false},
 	{"tag": "PSLT", "contract": true,  "scope": "world", "version": 1, "sections": [], "required": true},
 	{"tag": "DIRV", "contract": true,  "scope": "world", "version": 1, "sections": [], "required": false},   # a ruler's decrees; absent while there are none
+	{"tag": "NEWS", "contract": true,  "scope": "world", "version": 1, "sections": [], "required": false},   # a deed of a player whose word is still on the road; absent while there is none
+	{"tag": "HEIR", "contract": true,  "scope": "world", "version": 1, "sections": [], "required": false},   # players whose child has taken up the road; absent while there is none
 	{"tag": "STND", "contract": true,  "scope": "world", "version": 1, "sections": [], "required": false},
 	{"tag": "SCHD", "contract": true,  "scope": "world", "version": 1, "sections": [], "required": false},
 	{"tag": "JRNL", "contract": false, "scope": "world", "version": 2, "sections": [], "required": false},

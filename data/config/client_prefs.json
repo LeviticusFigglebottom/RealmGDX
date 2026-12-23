@@ -531,6 +531,15 @@
       "doc": "Per-player gore presentation level (off = bloodless/empty cages; low = dried stains and bones; full = fresh blood and gibs; never on children). Exact match to game/scenes/inn/player_prefs.gd (GORE, default low, legacy key content.gore). Purely presentation; never affects sim hash."
     },
     {
+      "key": "gameplay.quest_marks",
+      "type": "bool",
+      "default": true,
+      "group": "gameplay",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "Show where the tracked quest leads: its banner on the compass and over the goal itself when near, and the player's own map pin. Off: the goal line's words only. Presentation only."
+    },
+    {
       "key": "gameplay.aim_assist",
       "type": "float",
       "default": 1.0,

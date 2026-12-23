@@ -233,6 +233,7 @@ var _block_stun_prev := 0.0
 func attach(a: RigActor, bus: CommandBus = null, p_slot := 0, prefs := {}) -> void:
 	actor = a
 	readiness.watch(a)
+	a.rests_arms = true
 	slot = p_slot
 	a.step_over = true                      # the player's step (RigActor._step_up)
 	if prefs.get("input_binder", null) is InputBinder:

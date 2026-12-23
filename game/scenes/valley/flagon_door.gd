@@ -190,7 +190,7 @@ func first_visit() -> bool:
 
 
 ## Tests only: the shared journeys (test_flagon_door.make_launcher) ask for a room on their first afternoon and wait for dusk
-## in the common room, as somebody Marta knows; they turn this off. test_z_one_on_the_way OW5 holds the rule itself.
+## in the common room, as somebody Marta knows; they turn this off. test_z_one_on_the_way OW6 holds the rule itself.
 static var one_verb := true
 
 
@@ -289,8 +289,10 @@ func enter() -> Dictionary:
 	if launcher == null:
 		if host != null and host.get("hud") != null:
 			host.get("hud").call(&"show_toast", "The Flagon's door is barred for the night.")
+			WorldSound.tell(host, "door:locked", (entry().get("door", Vector3.ZERO) as Vector3) + Vector3.UP)   # cloud AU
 		return {"ok": false, "reason": "no_launcher"}
 	_entering = true
+	WorldSound.tell(host, "door:open", (entry().get("door", Vector3.ZERO) as Vector3) + Vector3.UP)   # cloud AU
 	var slot := int(host.get("local_slot"))
 	var actor: Variant = host.get("player_actor")
 	var pos: Vector3 = (actor as Node3D).global_position if actor is Node3D else Vector3.ZERO
@@ -402,8 +404,9 @@ func pass_time(entry_minute: int, elapsed_min: int) -> Dictionary:
 	var target := t_restored + maxi(0, elapsed_min)
 	if entry_minute >= 0:
 		var sky := day_start + entry_minute
-		if sky < t_restored:
+		if t_restored - sky > 720:
 			sky += 1440            # the sky passed midnight before the Chronicle's next hourly step
+		# Less behind than that, an order had run the Chronicle on past the sky: no day is lost for it (it was, before).
 		target = maxi(target, sky + maxi(0, elapsed_min))
 	var clock: Variant = host.get("living_clock")
 	var lc: LivingClock = clock as LivingClock if clock is LivingClock and is_instance_valid(clock) else null
@@ -426,7 +429,7 @@ func pass_time(entry_minute: int, elapsed_min: int) -> Dictionary:
 		r.set_hour(float(posmod(target, 1440)) / 60.0, r.is_clock_held())
 		r.acknowledge_tick(t_now)
 	if lc != null:
-		lc.set(&"_pending_minutes", float(clampi(target - t_now, 0, maxi(lc.step_minutes - 1, 0))))
+		lc.settle(target - t_now)
 	res["minute_of_day"] = posmod(target, 1440)
 	return res
 

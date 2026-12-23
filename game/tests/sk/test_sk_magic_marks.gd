@@ -255,6 +255,10 @@ func _saved() -> void:
 	var planted := hero()
 	await J.press(self, &"quick_load")
 	await settle(60)
+	till = Time.get_ticks_msec() + 5000
+	while hero() != had and Time.get_ticks_msec() < till:
+		await process_frame
+	await J.frames(self, 3)
 	var a := arms()
 	_gate("MK4", had.x > 0.0 and had.y > had.x and had.z > 0.0 and hero() == had and a["marks"] == had and v.player_actor.get_instance_id() != body and planted != had,
 		"a load brings a new body with the same marks", "%s -> %s, arms %s, planted %s" % [had, hero(), a["marks"], planted])
@@ -481,7 +485,14 @@ func _people() -> void:
 	var rot := _greets(words)
 	var hard := _charm()
 	var shown := bool(_seen()["morph.rot"])
-	var face_to_face := await _meet_one(words)
+	var face_to_face := ""
+	for _i in 14:                                    # who is about changes with the hour, and what each would say with the day
+		face_to_face = await _meet_one(words)
+		if face_to_face != "":
+			break
+		ValleyLawLife.pass_minutes(v, 720)
+		seeded("rot", 1)                             # (the days would wear it off his hand)
+		await settle(40)
 	law()._slots[slot]["deeds"]["rot_corruptions"] = 0
 	law().marks_of(slot).erase("rot")
 	seeded("glow", 1)
