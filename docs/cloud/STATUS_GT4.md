@@ -166,3 +166,4 @@ Everything else GT4 answered stands in the RES files and in the log below.
 - 2026-12-23 05:20 UTC: **051350_venom final and 050244_standstill2 final: see their RES; every suite green.**
 - 2026-12-23 05:24 UTC: **051828_spider5: species_hooks 17 of 17, lurk_lock 6 of 6; missed bites cost 0 now (78 at first), the drop and the silk can be stepped away from.** test_ws8b_barrow_save runs.
 - 2026-12-23 05:24 UTC: 050839_guard final, 7 of 7 green.
+- 2026-12-23 05:28 UTC: 052236_answers: the first two bosses load and read sensibly, 9 of 9; all 25 run.
