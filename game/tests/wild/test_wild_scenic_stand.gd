@@ -9,7 +9,8 @@ extends "res://tests/wild/test_wild_scenic_reach.gd"
 ##   ST7  from the road itself, looking up the gap: made out and found without leaving it, when it lies within its sight
 ##   ST5  F5 and F9 beside it: it stands again, found, its act as it was left
 ##   ST6  no SCRIPT ERROR, never through the floor
-## Env: Y_COUNTRY_SEED (5), Y_SCENIC_ONLY=<form,form>
+## Env: Y_COUNTRY_SEED (5), Y_SCENIC_ONLY=<form,form>, Y_LANDS=alpine,redrock_canyon,... (these lands and no others are picked in the
+## wizard's options, "biomes.enabled"; only their places are tried)
 ## Run: godot --headless --path game --script res://tests/wild/test_wild_scenic_stand.gd   (some minutes)
 
 const OFF_M := 45.0
@@ -84,7 +85,8 @@ func _run() -> void:
 	var p := QP.new(self, "y_scenic_stand")
 	var wall := Time.get_ticks_msec()
 	var seed_s := OS.get_environment("Y_COUNTRY_SEED")
-	var booted: bool = await p.boot(true, "old_empire", int(seed_s) if seed_s.is_valid_int() else 5)
+	var lands := OS.get_environment("Y_LANDS").split(",", false)
+	var booted: bool = await p.boot(true, "old_empire", int(seed_s) if seed_s.is_valid_int() else 5, {"biomes.enabled": Array(lands), "biomes.overlay_rate": 4.0} if not lands.is_empty() else {})
 	var v: LivingValley = p.v if booted else null
 	if v == null or v.world == null or v.world.region == null:
 		_gate("ST0", false, "New Journey boots with the country on")
@@ -94,6 +96,13 @@ func _run() -> void:
 	pl.ensure_plan(v)
 	var only := OS.get_environment("Y_SCENIC_ONLY").split(",", false)
 	var rows: Array = pl.scenic.rows.filter(func(r: Dictionary) -> bool: return only.is_empty() or only.has(String(r["form"])))
+	if not lands.is_empty():
+		var own := {}
+		for l: String in lands:
+			for poi: String in pl.wc.scenic_of(l):
+				own[poi.trim_prefix("sc:")] = l
+		rows = rows.filter(func(r: Dictionary) -> bool: return own.has(String(r["form"])))
+		_gate("ST0b", rows.size() == own.size(), "both places of each land asked for stand in this journey's country", "%d of %d" % [rows.size(), own.size()])
 	_gate("ST0", not rows.is_empty(), "this country has scenic places with a form", str(rows.map(func(r: Dictionary) -> String: return String(r["form"]))))
 	var vm := ValleyMounts.of(v)
 	vm.grant_horse(v.local_slot, "bramble", "test")
