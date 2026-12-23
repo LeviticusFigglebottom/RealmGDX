@@ -182,6 +182,7 @@ func _story() -> void:
 	# ---- the save
 	await LJ.press(self, v, &"quick_save")
 	await _frames(60)
+	_gate("IC4", FileAccess.file_exists(v.quick_save_path()), "the journey is saved")
 	var ch_was := s.chronicle.get_instance_id()
 	await LJ.press(self, v, &"quick_load")
 	for _i in 2400:

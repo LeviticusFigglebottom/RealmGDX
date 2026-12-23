@@ -133,6 +133,7 @@ REGISTRY_LIST = [
     _c("ANML", True, "world", "Chronicle: Animal herds", 1, "decided", "6.13"),
     _c("PSLT", True, "world", "Chronicle: PlayerSlot", 1, "decided", "6.11, 20.1", required=True),
     _c("DIRV", True, "world", "Chronicle: player directives (absent while empty)", 1, "decided", "20.8; save.cpp DIRV v1"),
+    _c("RWTH", True, "world", "Chronicle: the players' own sky on the roads (absent until told)", 1, "decided", "20.13; save.cpp RWTH v1"),
     _c("STND", True, "world", "Chronicle: Standing", 1, "staged", "6.11 (M7)"),
     _c("SCHD", True, "world", "Chronicle: scheduler state", 1, "decided", "15.2"),
     _c("JRNL", False, "world", "Chronicle: journal since last keyframe", 2, "decided", "15.3; save.cpp JRNL v2"),

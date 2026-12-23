@@ -234,6 +234,9 @@ func _story() -> void:
 	await _frames(4)
 	await LJ.press(self, v, &"quick_save")
 	await _frames(60)
+	var kept := FileAccess.get_file_as_bytes(v.quick_save_path())
+	_gate("WR9", _holds(kept, "RWTH") and _holds(kept, "PRTY"), "the journey is saved, the weather on the roads in it", "%d bytes" % kept.size())
+	_gate("WR9", not _holds(kept.slice(0, 64), "RWTH"), "(fault) a save without the record is caught")
 	s.weather_sim.ground_pass_bps = 0
 	var ch_was := s.chronicle.get_instance_id()
 	await LJ.press(self, v, &"quick_load")
@@ -271,6 +274,10 @@ func _story() -> void:
 	var eco := ValleyEconomyBinding.of(v)
 	var news: ValleyEconomyNews = eco.news
 	_gate("WR10", news.hazard_words(ValleyEconomyNews.HAZARD_PASS_SHUT, 0) == "snow on the pass" and news.hazard_words(ValleyEconomyNews.HAZARD_MUD, 0).contains("mud"), "the news has the words")
+
+
+static func _holds(b: PackedByteArray, tag: String) -> bool:
+	return b.hex_encode().contains(tag.to_ascii_buffer().hex_encode())
 
 
 ## Until the journey behind the card is the loaded one and he stands in it.
