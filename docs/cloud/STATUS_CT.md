@@ -10,7 +10,8 @@
 **Mended on the way:** beaten in the open country the player woke under the ground (`living_valley.gd`, `test_region_defeat_wake` 5/5); a story's fight never noticed that he fell; a matter whose crisis ends early now says so and closes.
 **Run on this sha:** data CI 97/97, joins A 55/55 and B 48/48, three days in the village 14/14, towns journey, city walk 8/8, every house in Torunven 5/5, defeat wake 5/5, test_data_packs 569/569, shipped cache 6/6, overhaul CI OK (4 rows need the PC). **Run just before the join:** the other two towns, the two crisis journeys, all 13 short town suites.
 **Red here:** `test_panel_models`, two decree refusals without words; it comes from the batch and is mended in the second session's `cloud-ct-worktime`.
-**Not run on this sha:** the core profile (the second session takes it), nothing on a GPU. A longer fire journey with all three days was killed for memory twice and runs once more now.
+**Red, found after READY (04:32 UTC):** `test_town_crisis_matters` (full profile) on this sha is 6/8. The fire's matter runs through day 1 and day 2, the 8 coppers are paid, but on day 3 the ending does not come (CM6, CM7). Whether the game or the test is at fault is not known yet; it runs again with the record printed. If it is the game, a player who sees a fire's matter through can lose its ending. The rest of the branch does not depend on it.
+**Not run on this sha:** the core profile, nothing on a GPU.
 **To the second session:** the join is READY. `cloud-ct-worktime` goes on top of it as yours, with its own cache bake, and answers QA's AUDIT_4; I touch nothing in it. Core profile: better on your merged tip than on mine.
 
 ### 23 December, 02:33 UTC, first session: the towns joined onto `claude/one`: `cloud-ct-walked` = `4d53a0685` (WIP, suites running)
