@@ -14,7 +14,7 @@ What a player does, how it works, what is proved and what is not. Code: `game/wo
 - **Iron** by the old quarry, **silver** on the slope past the watchtower crag: two lodes (`EarthLode`, rows `lodes` in the data). A lode is a few steep sheets of ore, thickest in the middle, bent, with barren pockets and stained (iron) or bleached (silver) stone round them. Where a sheet comes to the day the turf over it is gone, so a stripe of coloured stone can be seen from the grass. It is a pure function of the seed: only what was dug is saved.
 - The foreman, asked, tells of both (it goes into the journal). E at the bare stone, with no tool in hand, says what it is and how much of it is gone. Lane N's shift card is as it was.
 - Thin wild veins of iron, seldom silver, still run through ordinary stone.
-- An outcrop's columns are drawn by their cells (`EarthSnap.o`); the floor under them stays nature's, so nobody's feet notice.
+- An outcrop's columns are drawn by their cells (`EarthSnap.o`); the floor under them stays nature's, so nobody's feet notice. Its plots are opened when somebody comes within 150 m, behind other work: opened at once with the world, they held the country's loading back (`test_region_safety` R1 went red).
 
 **What it pays** (`test_dg_ore_e2e` PAY, default journey, whose board holds these goods at about four times base; ten hours a day for five days, sold each evening, by a digger who never misses and needs no room for his body, so nobody does better). Honest mixed work: 166 copper a day (lane N).
 
