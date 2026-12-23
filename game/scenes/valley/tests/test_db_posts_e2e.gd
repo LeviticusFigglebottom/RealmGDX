@@ -102,6 +102,15 @@ func _enter(e: Dictionary) -> SitePostsLive:
 	return SitePostsLive.here(vw.site_dungeons.state(int(e["slot"])))
 
 
+## A body as it stands before it knew of him.
+static func _forget(rec: Dictionary) -> void:
+	rec.merge({awake = false, hurt_by_slot = -1, special = "", hold_t = 0.0, called_slot = -1, hunt = {}, seen_t = -1.0}, true)
+	rec.erase("special_s")
+	rec.erase("last_hero")
+	(rec.ai as MonsterAI).state = &"idle"
+	(rec.ai as MonsterAI).target_slot = -1
+
+
 func _hold_all(best: DungeonBestiary, but := "") -> void:
 	for r: Dictionary in best.occupants:
 		if String(r.id) != but:
@@ -137,21 +146,24 @@ func _run() -> void:
 		["den", 1, ["cave", "lair", "crypt"], func(o: Dictionary) -> bool: return String(o.den.get("kind", "")) == "trap"]]
 	var es: Array = []
 	for i in want.size():
-		if i >= ents.size():
-			break
-		var sid := String(reader.site_for_slot(int(ents[i]["slot"])).site_id)
+		var sid := String(reader.site_for_slot(int(ents[i % ents.size()]["slot"])).site_id)
 		var p := _find(sid, want[i][0], want[i][1], want[i][2], want[i][3])
 		if p.is_empty():
 			_ok(false, "a %s that holds what is asked is found" % want[i][0])
 			_end()
 			return
-		(roster.plans_by_site_id as Dictionary)[sid] = p
-		es.append([ents[i], p])
-		print("     slot %d: %s %s, %s" % [int(ents[i]["slot"]), p.kind, p.size, str(SitePosts.of(p))])
-	await _delve(es[0][0], es[0][1])
-	await _hold(es[1][0], es[1][1])
-	await _riddle(es[2][0], es[2][1])
-	await _trap(es[3][0], es[3][1])
+		es.append([ents[i % ents.size()], p, sid])
+		print("     slot %d: %s %s, %s" % [int(es[i][0]["slot"]), p.kind, p.size, str(SitePosts.of(p))])
+	var tell: Array[Callable] = [_delve, _hold, _riddle, _trap]
+	for i in tell.size():                              # (fewer mouths than tales: the last is a new place behind the first)
+		if lv._in_dungeon:
+			lv.action_toggle_dungeon()
+			await _frames(10)
+		if vw.site_dungeons != null:
+			vw.site_dungeons._drain(int(es[i][0]["slot"]))
+			vw.site_dungeons.unmount(int(es[i][0]["slot"]))
+		(roster.plans_by_site_id as Dictionary)[es[i][2]] = es[i][1]
+		await tell[i].call(es[i][0], es[i][1])
 	_end()
 
 
@@ -199,7 +211,7 @@ func _delve(e: Dictionary, plan: Dictionary) -> void:
 	await _stand(pl._at("rest"))
 	for r: Dictionary in pl.best.occupants:
 		if bool(r.alive) and bool(r.awake):
-			pl._forget_him(r)
+			_forget(r)
 	await _frames(2)
 	keep_whole = false
 	lv.player_actor.vitals.hp = 10.0
@@ -268,12 +280,15 @@ func _hold(e: Dictionary, _plan: Dictionary) -> void:
 	await _stand(pl.best.cell_to_world(spot))
 	var shots := [0]
 	var out_of := [0]
-	pl.best.enemy_attack_resolved.connect(func(ev: Dictionary) -> void: shots[0] += int(ev.get("attacker_id", "") == bow.id and bow.has("loosed")))
+	var last := -1.0
 	for _i in 60 * 8:
 		await _frames(1)
+		if float((bow.get("loosed", {}) as Dictionary).get("t", -1.0)) != last:
+			last = float(bow.loosed.t)
+			shots[0] += 1
 		for id: String in h.ids:
 			out_of[0] += int(bool(pl._rec(id).alive) and pl._rec(id).has("post") and not PostHold.inside(pl._rec(id).post, pl._rec(id).cell))
-	_ok(bd * SitePostsLive.S < 3.3 or shots[0] > 0, "PE4 they shoot at who stands in the open (%.1f m, %d arrows)" % [bd * SitePostsLive.S, shots[0]])
+	_ok(bd * SitePostsLive.S < 3.3 or shots[0] > 0, "PE4 they shoot at who stands in the open (%.1f m, %d arrows)" % [bd * SitePostsLive.S, shots[0]], str({awake = bow.awake, state = (bow.ai as MonsterAI).state, reel = bow.reel_t, special = bow.special, cell = bow.cell, post = bow.get("post", {}), t = pl.best.sim_time, spot = spot, him = pl.best.world_to_cell(lv.player_actor.global_position)}))
 	_ok(pl.lines.any(func(l: String) -> bool: return l == SitePosts.line("held/met_bow", pl._who(bow))), "PE4 he is told that they keep it, and that there is another way")
 	await _stand(sd._stand_world(slot, pl.built().rooms[h.round].centre))
 	for _i in 60 * 6:
@@ -283,7 +298,7 @@ func _hold(e: Dictionary, _plan: Dictionary) -> void:
 	_ok(out_of[0] == 0, "PE4 nobody took a step out of the room they keep")
 	_ok(not PostHold.may_step({post = bow.post}, bow.cell, Vector3(bow.post.hi) + Vector3(20.0, 0.0, 0.0)), "PE4 planted: a step past the edge is refused")
 	for id: String in h.ids:
-		pl._forget_him(pl._rec(id))
+		_forget(pl._rec(id))
 		pl._rec(id).yaw = SitePostsLive._yaw(pl._rec(id).cell, h.face)
 	await _crouch(true)
 	var back := -Vector3(sin(float(bow.yaw)), 0.0, cos(float(bow.yaw)))

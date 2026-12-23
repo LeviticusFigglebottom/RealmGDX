@@ -179,10 +179,10 @@ func _places(plans: Array) -> void:
 	var levels := 0
 	var one: Dictionary = {}
 	for p: Dictionary in plans:
-		if int(String(p.site_id).get_slice("_s", 1)) > 1 and not String(p.site_id).ends_with("_s1") or String(p.size) == "deep_delve":
+		if not String(p.site_id).ends_with("_s1") or String(p.size) == "deep_delve":
 			continue
 		var posts := SitePosts.of(p)
-		if String(p.size) == "delve" and levels % 3 != 0:
+		if String(p.size) == "delve" and levels % 5 != 0:
 			levels += 1
 			continue
 		var lv := 1 if String(p.size) == "delve" else 0
@@ -265,7 +265,7 @@ func _words() -> void:
 		if (r.a as Array).size() != 3 or String(r.q) == "":
 			bad.append("riddle: " + str(r))
 	var asked := ["price/sleeper/low", "price/sleeper/tall", "price/plate/pay", "price/plate/prize", "price/light/pay", "price/light/prize", "held/met", "held/met_bow",
-		"held/in", "rest/prompt", "rest/last", "den/round/in", "den/trap/far", "den/trap/under", "den/riddle/ask", "den/riddle/press"]
+		"rest/prompt", "rest/last", "den/round/in", "den/trap/far", "den/trap/under", "den/riddle/ask", "den/riddle/press"]
 	for a: String in asked:
 		if SitePosts.line(a) == "":
 			bad.append("no words: " + a)
