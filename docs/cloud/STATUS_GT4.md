@@ -239,3 +239,4 @@ Everything else GT4 answered stands in the RES files and in the log below.
 - 2026-12-23 13:25 UTC: GT4 takes 132354_weapons-slopes2 and 132424_weapons-slopes3 (claude/prod-slopes-keep 5f029402), before everything else.
 - 2026-12-23 13:31 UTC: **120627_carry1, the measure is whole: the two views come away alike from 23 of the 25 bosses and differ at goblin_warchief and naga_oracle only, always to first person's cost; table in the RES.** The slopes suites have every slot now.
 - heartbeat 2026-12-23 13:38 UTC (running: 132354_weapons-slopes2 test_every_place_stands,132354_weapons-slopes2 test_out_of_the_water,132354_weapons-slopes2 test_review_props_travel; 15 waiting)
+- 2026-12-23 13:43 UTC: GT4 takes 133545_values3 and 133939_stoop1, behind the slopes. **Slopes so far (5f029402): kept_ground, grounded_props, waystone_stones, review_props_travel green; the ferry landing and the stones stand again; another_ground red in one row, mostly order (RES).**
