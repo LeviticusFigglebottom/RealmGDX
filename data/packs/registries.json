@@ -2452,6 +2452,11 @@
    "collections": []
   },
   {
+   "id": "themes.dialogue.world",
+   "match": "themes/*/dialogue/world.json",
+   "collections": []
+  },
+  {
    "id": "themes.magic.barks",
    "match": "themes/*/magic/barks.json",
    "collections": [
@@ -2591,6 +2596,25 @@
      "path": "cult_doctrines",
      "kind": "map",
      "required": []
+    }
+   ]
+  },
+  {
+   "id": "themes.quests.giver_work",
+   "match": "themes/*/quests/giver_work.json",
+   "collections": [
+    {
+     "path": "errands",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "giver",
+      "title",
+      "offer",
+      "goal",
+      "reward"
+     ]
     }
    ]
   },
@@ -3355,6 +3379,11 @@
    "collections": []
   },
   {
+   "id": "progression.regard",
+   "match": "progression/regard.json",
+   "collections": []
+  },
+  {
    "id": "progression.rank_privileges",
    "match": "progression/rank_privileges.json",
    "collections": [
@@ -3969,8 +3998,54 @@
    ]
   },
   {
+   "id": "themes.towns.visitors",
+   "match": "themes/*/towns/visitors/*.json",
+   "collections": [
+    {
+     "path": "stock",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "words",
+      "price",
+      "qty"
+     ]
+    },
+    {
+     "path": "acts",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "label"
+     ]
+    }
+   ]
+  },
+  {
    "id": "themes.towns.own",
    "match": "themes/*/towns/own.json",
+   "collections": []
+  },
+  {
+   "id": "themes.towns.duty",
+   "match": "themes/*/towns/duty.json",
+    "collections": []
+   },
+   {
+   "id": "themes.towns.homes",
+   "match": "themes/*/towns/homes.json",
+   "collections": []
+  },
+  {
+   "id": "themes.towns.home_words",
+   "match": "themes/*/towns/home_words.json",
+   "collections": []
+  },
+  {
+   "id": "themes.towns.blessings",
+   "match": "themes/*/towns/blessings.json",
    "collections": []
   },
   {

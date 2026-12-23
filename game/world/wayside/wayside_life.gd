@@ -482,6 +482,9 @@ func resolve(lv: Node, sc: Dictionary, choice_id: String) -> Dictionary:
 			pass
 	if bool(cs.get("once_a_day", false)):
 		lg.mark_used(slot, key, day)
+	if String(cs.get("bless", "")) != "":     # cloud CT: the day's blessing, one a day at whichever shrine (TownBlessing)
+		out["blessing"] = TownBlessing.pray(lv, String(cs["bless"]))
+		out["text"] = (String(out["text"]) + " " + String((out["blessing"] as Dictionary)["text"])).strip_edges()
 	var mins := int(cs.get("minutes", 0))
 	if mins > 0:
 		out["minutes"] = pass_minutes(lv, mins)

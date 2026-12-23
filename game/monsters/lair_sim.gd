@@ -320,7 +320,9 @@ func add_lair(lair_id: int, species_id: String, lair_kind: String, pos_km: Vecto
 
 
 ## Clears / disrupts a lair (by a specific player_slot or NPC hero). Halts raids and shrinks valley threat.
-func clear_lair(lair_id: int, by_player_slot: int = 0, actor_id: int = 0) -> bool:
+## `file_deed` false: the caller tells the Chronicle itself what was done (the valley's den, ValleyDeeds.den_cleared); this
+## one's own deed is a bandit captain's death, and by its number it would push the true one out as a repeat.
+func clear_lair(lair_id: int, by_player_slot: int = 0, actor_id: int = 0, file_deed := true) -> bool:
 	if not lairs_by_id.has(lair_id):
 		return false
 	var lair: Dictionary = lairs_by_id[lair_id]
@@ -359,7 +361,7 @@ func clear_lair(lair_id: int, by_player_slot: int = 0, actor_id: int = 0) -> boo
 
 	_recompute_settlement_threats()
 
-	if chronicle != null and chronicle.has_method(&"submit_deed"):
+	if file_deed and chronicle != null and chronicle.has_method(&"submit_deed"):
 		deed_seq += 1
 		var slot_id := by_player_slot if (by_player_slot >= 0 and by_player_slot < SaveGame.SHARED_SECTION) else SaveGame.SHARED_SECTION
 		var deed := {

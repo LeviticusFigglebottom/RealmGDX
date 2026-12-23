@@ -30,6 +30,7 @@ extends RefCounted
 
 const Craft := preload("res://world/grammar/voxel_craft.gd")
 const CraftJob := preload("res://world/grammar/voxel_craft_job.gd")
+const HomeDwellers := preload("res://world/grammar/home_dwellers.gd")
 
 ## Patches in flight: overworld instance id -> Array[CraftCellPatch].
 static var _queue := {}
@@ -159,7 +160,7 @@ static func set_lights(d: Dictionary, p_si: int, scale: float) -> int:
 
 
 static func _pkey(st: Dictionary) -> String:
-	return "%s|%s|%d" % [st["kind"], st["type"], int(st["seed"])]
+	return CraftJob.key_of(st)
 
 
 ## VoxelOverworld._build_dressing, for each chunk's collision: a kept chunk (the town) collides one body per
@@ -373,10 +374,10 @@ static func grow_site(st: Dictionary) -> Dictionary:
 	var sd := int(st["seed"])
 	var job := CraftJob.new()
 	job._src_hash = CraftJob._sources_hash()
-	var path := job._cache_path(kind, sd)
+	var path := job._cache_path(kind, sd, HomeDwellers.tag(st))
 	var g: Dictionary = job._cache_read(path, kind) if path != "" else {}
 	if g.is_empty():
-		g = Craft.new().grow_structure(kind, sd)
+		g = Craft.new().grow_structure(kind, sd, {"home": st["home"]} if st.has("home") else {})
 	return g
 
 

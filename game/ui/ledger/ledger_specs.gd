@@ -499,7 +499,7 @@ static func _civic() -> Dictionary:
 			_verb("buy_property", func(m, c): return m.submit("purchase_property", {"building_id": c.get("building_id")}), func(c): return _has_op(c, "purchase_property")),
 		], {"empty": "ledger.empty.civic.for_sale"}),
 		_sec("ledger.section.civic.council", func(m): return m.council_cards(), [
-			_verb("seek_promotion", func(m, c): return m.submit("promote_rank", {"faction": c.get("faction_id")})),
+			_verb("seek_promotion", func(m, c): return m.seek_promotion(String(c.get("faction_id", "")))),
 		], {"empty": "ledger.empty.civic.council"}),
 		_sec("ledger.section.civic.directives", func(m): return m.directive_cards(), [
 			_verb("issue_directive", func(m, c): return m.submit("set_directive", {"directive": c.get("directive")})),

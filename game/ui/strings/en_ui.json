@@ -1296,6 +1296,7 @@
     "hud.aware_unaware": "Unseen",
     "hud.caption_speaker": "{speaker}: {text}",
     "hud.cold": "Cold",
+    "hud.goal.shop": "Look in at {shop}, which is yours: the prices, the hands and the till.",
     "hud.goal.free": "Find work in town: the notice board by the market cross, or ask at the Flagon.",
     "hud.health": "HEALTH",
     "hud.help_heading": "Controls",

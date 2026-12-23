@@ -177,6 +177,7 @@ func _first_timer(cid: String) -> Dictionary:
 
 func _run() -> void:
 	var base_orphans := _orphans()
+	ValleyFirstHour.planted_no_pacing = true      # every companion's card is judged here; who may speak first is test_z_one_on_the_way's
 	var j: Dictionary = await LJ.begin(self, "fix_companions")
 	v = j.get("v")
 	if not bool(j.get("ok", false)):

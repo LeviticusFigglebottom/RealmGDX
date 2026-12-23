@@ -174,13 +174,36 @@ func at_door(p: Vector3, reach: float = INTERACT_REACH_M) -> bool:
 	return door_test(e, p, reach)
 
 
+## He is being shown the valley and Marta has not welcomed him: his goal is to go in, so the door has one verb, "Enter", as
+## far out as the room would be offered (QA LOOK_1 no. 2: "Rest" two metres before the door, "Enter" on its step, and the
+## goal said "Go into the Flagon"). Only by day, when no room is let yet: from dusk a tired man may ask for a bed at once.
+func first_visit() -> bool:
+	if not one_verb:
+		return false
+	var hour := valley_minute_of_day(host) / 60 if host != null else 0
+	if hour < ValleyOrientation.WAKE_HOUR or hour >= ValleyOrientation.SLEEP_FROM_HOUR:
+		return false
+	var o := host.get_node_or_null("ValleyOrientation") as ValleyOrientation if host != null else null
+	var l: OrientationLine = o.line() if o != null else null
+	var slot := int(host.get(&"local_slot")) if host != null and host.get(&"local_slot") != null else 0
+	return l != null and l.is_active(slot) and not l.offer_pending(slot) and not l.is_welcomed(slot)
+
+
+## Tests only: the shared journeys (test_flagon_door.make_launcher) ask for a room on their first afternoon and wait for dusk
+## in the common room, as somebody Marta knows; they turn this off. test_z_one_on_the_way OW5 holds the rule itself.
+static var one_verb := true
+
+
 ## Where the door has the words and the key: in the doorway, or on its step outside.
 func on_step(p: Vector3) -> bool:
 	if at_door(p):
 		return true
 	var e := entry()
-	if e.is_empty():
+	if e.is_empty() or AwayTown.is_away(host):
 		return false
+	if first_visit() and absf(p.y - (e["door"] as Vector3).y) < 1.0 \
+			and Vector2(p.x - (e["door"] as Vector3).x, p.z - (e["door"] as Vector3).z).length() <= ValleyHUD.PROXIMITY_PROMPT_RADIUS_M:
+		return true
 	var d: Vector3 = e["door"]
 	var od: Vector3 = e["out_dir"]
 	var rel := Vector2(p.x - d.x, p.z - d.z)

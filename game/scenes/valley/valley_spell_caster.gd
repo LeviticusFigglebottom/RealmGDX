@@ -427,7 +427,7 @@ func _start_build(pick: Dictionary) -> bool:
 	if sites.size() >= MAX_SITES and not _drop_cold_site():
 		return false
 	var sid := String(pick["id"])
-	var o := _site_opts({id = sid, kind = String(pick["type"]), seed = int(pick["seed"]), xf = site_xf(pick)})
+	var o := _site_opts({id = sid, kind = String(pick["type"]), seed = int(pick["seed"]), xf = site_xf(pick), home = pick.get("home", {})})
 	var site := ValleyMatterSite.new()
 	var holder := {}
 	var want_meshes := visuals and async_step
@@ -515,7 +515,7 @@ func ensure_site_near(world_p: Vector3) -> ValleyMatterSite:
 	if pick.is_empty():
 		return null
 	if sync_build:
-		return add_site({id = String(pick["id"]), kind = String(pick["type"]), seed = int(pick["seed"]), xf = site_xf(pick)})
+		return add_site({id = String(pick["id"]), kind = String(pick["type"]), seed = int(pick["seed"]), xf = site_xf(pick), home = pick.get("home", {})})
 	_start_build(pick)
 	return null
 

@@ -28,6 +28,18 @@
     "theirs": "Your mare Bramble is stabled with Maud Harrow, at the edge of town.",
     "not_theirs": "You go on foot: Maud Harrow at the edge of town has a mare to sell."
   },
+  "world_arrival": {
+    "doc": "Cloud PR (QA WORLDS_1): one thing the stranger saw on the way in, by what marks this world most (TownWorld.arrival_key). Added to the body of the card a journey opens with.",
+    "war": "There is a war on. You met more carts leaving than coming, and a man on the road asked whose side you were on before he asked your name.",
+    "far_war": "Two realms are fighting not far from here, and everyone you met on the road had an opinion about which.",
+    "wild": "The last two farms you passed had no smoke and no dogs. People here are indoors before dark, and they look at the tree line while they talk to you.",
+    "colony": "There was no toll-gate and no banner on the way in, only stumps, new fences and people too busy to stare.",
+    "guilds": "Every milestone on the way in had a guild's mark on it, and somebody had scratched two of them out.",
+    "feuding": "You have passed three banners in five days, and each was sure that the other two were thieves.",
+    "vast_war": "You have walked for weeks under one banner. At the last two bridges the guards asked you whether you were for it, and at the second they were not sure themselves.",
+    "vast": "You have walked for weeks under one banner, and it still flies over the road here.",
+    "vast_shaky": "You have walked for weeks under one banner. It has been more faded in every town, and nobody says so aloud."
+  },
   "offer_takeover": {
     "doc": "VISION P4(d): the start choice when the journey takes over someone who already lives here. The body is the journey background's own summary (who you are, your place, whom you answer to) then 'question'. The skip plaque's hint is picked by the person's standing group (data/config/experiences.json takeover_groups: rule | serve | trade), else 'default'.",
     "title": "Your Place",
@@ -41,7 +53,8 @@
       "trade": "Your trade is your own: the market ({open_market}) buys and sells, and its prices move with the whole realm. {horse}",
       "default": "Your household and your standing are your own. {horse}"
     },
-    "toast": "You take up your life as {name}. {duty}"
+    "toast": "You take up your life as {name}. {duty}",
+    "shop": "{name} is yours, and {keeper} minds it for you. Look in there to set your prices, take on hands and empty the till."
   },
   "journal_skip_action": "Set the guided road aside",
   "pass_outcome": "The first evening went another way.",
