@@ -3,8 +3,7 @@ extends SceneTree
 ##   LA1 every ladder link has its two ladders, the rungs where the hands go, free in front of them, and the level passes its walk
 ##   LA2 he walks over the edge of a shaft, goes down it to its foot, and there the key leads on; he can climb out again
 ##   LA4 dropped a hand over the floor a metre before a ladder that leads up, stick at rest, he stays where he landed, and
-##       takes it when he walks at it. OWED by motion (RigActor, LineClimb): red until then, printed as OWED, not counted;
-##       `-- --owed` counts it.
+##       takes it when he walks at it
 ##   LA3 where a ladder leads up he takes it by walking at it, climbs to its end, and there the key leads on
 ## Planted (`-- --plant=bare`): no ClimbLine is placed. LA2 and LA3 red.
 ## godot --headless --fixed-fps 60 --path game --script res://scenes/valley/tests/test_site_ladders.gd
@@ -99,6 +98,10 @@ func _run() -> void:
 	hero.set_physics_process(true)
 	sd = w.site_dungeons
 	for down: bool in [true, false]:
+		for _wait in 180:                            # he may still be climbing out over an edge from the row before: it would carry him on
+			if hero.climb.is_empty() and hero.on_line == null:
+				break
+			await physics_frame
 		var level := 0 if down else 1
 		w.mount(SLOT, level)
 		sd = w.site_dungeons
@@ -147,10 +150,7 @@ func _run() -> void:
 			var still := absf(lies.y) < 0.1 and absf(lies.z - 1.0) < 0.1
 			var again: bool = await _go(drop - out * 3.0, 240, on)
 			var what := "dropped a metre before it he stands at %s (up, aside, out), stays there %s, takes it after %s" % [str(lies), still, again]
-			if OS.get_cmdline_user_args().has("--owed"):
-				_ok("LA4", still and again, what)
-			else:
-				print("  [%s] LA4 %s" % ["PASS" if still and again else "OWED", what])
+			_ok("LA4", still and again, what)
 	print("SUMMARY test_site_ladders: %d passed, %d failed" % [_p, _f])
 	w.release()
 	v.queue_free()
