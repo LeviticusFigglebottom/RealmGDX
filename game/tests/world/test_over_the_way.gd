@@ -6,6 +6,7 @@ extends SceneTree
 ##   OW2  every street of the towns of ten peoples (four seeds)
 ##   OW3  every kind of street lamp there is: what hangs out from its post hangs at HEAD_M or higher
 ##   OW4  planted: the old lamp, its glass at 2.3 m at the paving's edge, is named
+##   OW5  the shade sail over a square is one cloth: no seam of it stands open to the sky (planted: one corner a millimetre off)
 ## It judges the props' own voxels as they are placed, not the pictures and not the houses' walls (a house stands behind its lot's edge;
 ## test_ways_ridden and test_home_roads_ridden feel what bars a horse's trunk).
 ##   godot --headless --path game --script res://tests/world/test_over_the_way.gd
@@ -143,6 +144,7 @@ func _run() -> void:
 	_belorgard(ls)
 	_towns(ls)
 	_lamps()
+	_sail()
 	print("SUMMARY %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
 	quit(0 if fails == 0 else 1)
 
@@ -220,3 +222,35 @@ func _lamps() -> void:
 		if out_m > 0.0:
 			low.append("%s %.2f m out" % [k, out_m])
 	_ok("OW3", kinds.size() >= 10 and low.is_empty(), "%d kinds of lamp, hanging too low: %s" % [kinds.size(), low])
+
+
+## The edges inside the sail's hems that only one triangle has: there two pieces of the cloth do not meet.
+static func _open_seams(v: PackedVector3Array, ix: PackedInt32Array) -> int:
+	var box := AABB(v[ix[0]], Vector3.ZERO)
+	for i in ix:
+		box = box.expand(v[i])
+	box = box.grow(-0.30)
+	var seen := {}
+	for t in range(0, ix.size(), 3):
+		for k in 3:
+			var a := v[ix[t + k]]
+			var b := v[ix[t + (k + 1) % 3]]
+			var key: Array = [a, b] if a < b else [b, a]
+			seen[key] = int(seen.get(key, 0)) + 1
+	var open := 0
+	for key: Array in seen:
+		var m: Vector3 = ((key[0] as Vector3) + (key[1] as Vector3)) * 0.5
+		if int(seen[key]) == 1 and m.x > box.position.x and m.x < box.end.x and m.z > box.position.z and m.z < box.end.z:
+			open += 1
+	return open
+
+
+func _sail() -> void:
+	var mesh: ArrayMesh = craft.build_prop("shade_sail", 1)["mesh"]
+	var a := mesh.surface_get_arrays(mesh.get_surface_count() - 1)
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+	var n := _open_seams(v, ix)
+	v[ix[ix.size() / 4]].y += 0.001
+	var bad := _open_seams(v, ix)
+	_ok("OW5", ix.size() > 1000 and n == 0 and bad > 0, "the shade sail, %d triangles: %d open seams (planted, one corner off: %d)" % [ix.size() / 3, n, bad])

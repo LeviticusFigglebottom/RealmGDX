@@ -43,8 +43,8 @@ void fragment() {
 			inside = max(inside, within[i].w * step(distance(within[i].xyz, eye), 3.0));
 		}
 		inside *= 1.0 - smoothstep(11.0, 14.0, distance(spot, eye));
-		// From outside the leading is seen within a few metres; past them a window is one calm dark pane.
-		float far = smoothstep(mix(0.05, 0.35, inside), mix(0.12, 0.9, inside), max(w.x, w.y));
+		// From outside the leading is seen from across a square; past that a window is one calm dark pane.
+		float far = smoothstep(mix(0.14, 0.35, inside), mix(0.30, 0.9, inside), max(w.x, w.y));
 		float came = mix(max(cover.x, cover.y), 4.0 * half_w, far);
 		vec2 id = floor(q);
 		float n = fract(sin(dot(id, vec2(12.9898, 78.233)) + dot(floor(at.xz * 0.5), vec2(3.1, 7.7))) * 43758.5453);

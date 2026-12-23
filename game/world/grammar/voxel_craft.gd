@@ -349,7 +349,8 @@ func _add_fine(p: Pen, mesh: ArrayMesh) -> void:
 				nm = -nm
 			var soft := (nm + Vector3.UP * 0.35).normalized()
 			var under := Color(cc.r * 0.72, cc.g * 0.72, cc.b * 0.72, 1.0)
-			var gap := nm * 0.12
+			# Lying cloth is parted straight up, the same for every piece of it: each along its own light, its seams stood open.
+			var gap := (Vector3.UP if nm.y > 0.5 else nm) * 0.12
 			fm.tri((pts[0] + gap) * S, (pts[k - 1] + gap) * S, (pts[k] + gap) * S, soft, cc, cc, cc, Vector3.ZERO, CLOTH_KIND, Vector2.ZERO)
 			var o := fm.v.size()
 			fm.tri((pts[0] - gap) * S, (pts[k - 1] - gap) * S, (pts[k] - gap) * S, -nm, under, under, under, Vector3.ZERO, CLOTH_KIND, Vector2.ZERO)
