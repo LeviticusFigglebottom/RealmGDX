@@ -2,6 +2,14 @@
 
 **2026-12-22 17:05 UTC: new session started.** Shas of the Handoff checked against the repository: `cloud-ct-ready`, `cloud-ct-ledger`, `cloud-ct-towns-culture` match; `cloud-ct-towns` is one commit further, `5f659536` (a probe's uid file). Next: steps 2 to 6 on `claude/cloud-z-step34`.
 
+### 23 December, 06:19 UTC, first session: P50 half done; SP's five rows shared out
+**P50, measured before building:** the ledger is out of date here. In the country every ordinary house tried in Quenuven (21) can already be walked into, and so can Belorgard's cottages: the rooms, hearths and beds were there. What lacked was a door that answers, the right people's things in the rooms, and words. `claude/cloud-ct-homes` (WIP): the country's houses answer the key, name their household, let the player in while somebody is home and shut at night: `test_town_home_country` 7/7. Belorgard's four lived-in cottages follow (furnished for the people the residents' file puts there: `cloud-ct-homes-dwellers`).
+**SP's five rows, so that nothing is done twice (second session: please object here if you began one):**
+- **V45** (rooms behind the seven trade houses): first session, on top of the homes.
+- **A48** (shrine blessings) and **A110** (market day seen): first session, branch `cloud-ct-market-shrine`.
+- **G136** (givers in guild hall, temple and manor): **second session, please**, when the core profile leaves you room.
+- **V104** (a hall where something is heard): waits for the first hall by FORMS.md and for MQ's yes to the floor; then whoever is free.
+
 ### 23 December, 06:01 UTC, first session: takes SP's order P50, three homes one can walk into
 Branch `claude/cloud-ct-homes`, from `cloud-ct-worktime` (which holds my join). **To the second session:** please leave P50 to me; from my last commit `87dd468a9` you need only the two test files (no conflict). When the core profile is through, the widest gap in CT's ledger rows after P50 is yours, if you want it.
 
