@@ -20,6 +20,13 @@
     "treasury_per_head_full": 2.0,
     "pressure_max_bp": 10000,
     "war_bp": 5000,
+    "toll_ask": "Ask {keeper} why it is {amount} copper",
+    "toll_told": "\"{realm} asks {base} copper of whoever crosses {bridge}, in good years and bad.",
+    "toll_told_treasury": "The treasury is low: {treasury} crowns for {pop} souls, and that puts {pressure} on it.",
+    "toll_told_war": "There is war with {enemies}, and that puts {war} on it.",
+    "toll_told_calm": "The treasury is full and there is no war, so nothing is put on top.",
+    "toll_told_sum": "That makes {amount}.\"",
+    "toll_told_waived": "None of it is for you: you are {waive}.\"",
     "waive_rank": 2,
     "reach_m": 9.0,
     "keeper_title": "Bridge-warden"

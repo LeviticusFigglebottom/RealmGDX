@@ -964,6 +964,26 @@ func refugee_card(walker: Dictionary) -> Dictionary:
 		"choices": [{"id": "leave", "text": "Leave them be", "enabled": true}], "show_hints": false, "realm_material": "manuscript"}
 
 
+## What the bridge-warden answers when he is asked why (S12: the card sent people to him, and he could not be asked): each
+## of toll_quote's reasons in his own words, with the Chronicle's figures.
+func toll_answer(slot: int) -> String:
+	var q := toll_quote(slot)
+	if int(q.realm) == 0:
+		return ""
+	var vars := {"realm": String(q.realm_name), "base": int(q.base), "bridge": String(q.bridge), "amount": int(q.amount), "waive": String(q.waive),
+		"treasury": _num(int(round(float(q.treasury)))), "pop": _num(int(q.pop)), "pressure": _pct(int(q.pressure_bp)),
+		"enemies": _join(q.enemies as Array), "war": _pct(int(q.war_bp))}
+	var said: Array[String] = [_fill(_line("toll_told"), vars)]
+	if int(q.pressure_bp) > 0:
+		said.append(_fill(_line("toll_told_treasury"), vars))
+	if int(q.war_bp) > 0:
+		said.append(_fill(_line("toll_told_war"), vars))
+	if said.size() == 1:
+		said.append(_fill(_line("toll_told_calm"), vars))
+	said.append(_fill(_line("toll_told_waived" if bool(q.waived) else "toll_told_sum"), vars))
+	return " ".join(said)
+
+
 ## The card of the bridge-warden (InteractionCard spec): the toll and every reason for it.
 func toll_card(slot: int) -> Dictionary:
 	var q := toll_quote(slot)
@@ -980,8 +1000,8 @@ func toll_card(slot: int) -> Dictionary:
 	return {"title": String(q.keeper), "subtitle": "%s · %s" % [String(q.bridge).capitalize(), String(q.get("realm_name", ""))],
 		"body": _fill(_line("toll_arrival_waived" if bool(q.waived) else "toll_arrival"), {"keeper": String(q.keeper),
 			"bridge": String(q.bridge), "amount": int(q.amount), "realm": String(q.get("realm_name", "")), "why": String(q.why), "waive": String(q.waive)}),
-		"facts": facts, "choices": [{"id": "leave", "text": "Nod and go on", "enabled": true}], "show_hints": false,
-		"realm_material": "forge_iron"}
+		"facts": facts, "choices": [{"id": "why", "text": _fill(_line("toll_ask"), {"keeper": String(q.keeper), "amount": int(q.amount)}), "enabled": int(q.realm) != 0},
+			{"id": "leave", "text": "Nod and go on", "enabled": true}], "show_hints": false, "realm_material": "forge_iron"}
 
 
 # ------------------------------------------------------------------ the world
