@@ -1,5 +1,14 @@
 # STATUS GT3 (cloud test runner: motion*, weapons*, creatures*, worldgen*, people*)
 
+## Handoff, additions by the session of 23 December (09:57 UTC on)
+- **Memory is the limit, not the cores.** The kernel killed three runs before I reckoned every running godot at its known peak (an import 2.9 GB, test_db_boss_duels 3.9, test_ways_ridden 6.5, a valley suite 3 to 4) and began nothing that would pass 13 GB. One import at a time.
+- Godot changes into `<tree>/game`: when you look for the runs of a tree by /proc/PID/cwd, match the beginning of the path, not the whole.
+- An urgent "alone on the box": suspend your other jobs (kill -STOP, afterwards -CONT) and stop their clocks; nothing was lost by it.
+- A test that hits a SCRIPT ERROR in `_run` never quits: look for the word in the logs of running jobs and stop them at once. Then run a scratch copy with the one line mended and say so in the answer (REPAIRED_COPY): the lanes got the content of a broken test the same hour.
+- A plant that PASSES is a finding (test_home_land_climate plant=thin moved one ice box of 585, outside the patch looked at).
+- A request may name in brackets what is NOT to be run, and a commit the branch has left already: read it before you queue it.
+- Known reds on 23 December: test_home_land six rows and test_z_belorgard_fit FIT7 (natural slopes 9037f89c; the first mended on prod-slopes-keep bd0264cb); test_region_sweep (GT5 has it); test_player_words PW3 (81 words on the controls page); test_region_far page (-1, 1) at (-420, 572); test_valley_mounts PERF turns with load.
+
 ## Handoff
 For the next GT3 session (written by GT3, 2026-12-22). Everything below was learned on a 4-core cloud box with 15 GB (GT4 measured about 13.4 GB usable by the shells: the kernel kills the largest godot past it).
 
@@ -57,11 +66,13 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 ## Now
 | part | branch | commit | state | gates | PC must look at |
 |---|---|---|---|---|---|
-| answered | claude/fix-defeat-breath | 2fbc6d7b, a62d002e | 022205 part A | BR2, BR7 | - |
-| running | claude/prod-perf-typed-rooms | 234eb143 | 021150_perf | 6 suites green | - |
-| queued | claude/prod-perf-apothecary, claude/prod-perf-savecopy | 5c17e1cf, 66e1645d | 021208, 021203 | - | - |
-| queued | claude/prod-worldgen2, claude/prod-worldgen-near | 05c7bd30, 8bc2f5bc | 020935 (ways set 2 green), 021443 | - | - |
-| queued behind | claude/one | 53349156 | core, 378 Godot rows | Python checks green | - |
+| answered | claude/prod-motion-stand | c6dbda70 | 144415: 28 of 31 | red from 8d7edeeb: test_weapon_fit (shields), test_ride_pose | a blow past the kite and heater shield; mounting |
+| answered | claude/prod-worldgen-home | ab13c99e | 150029, 144250 | towns and actors green; left: tundra seed 22, one border, flora pins | Belorgard's plants, then renew the pins |
+| answered | claude/prod-worldgen-water | d2c1757f | 144359 | test_great_water wants one preload | - |
+| answered | claude/prod-worldgen-duty | 3a37f108 | 140739 | duties green, also merged with home e40c79f5 | - |
+| answered | claude/prod-roost-beast | a42682e7 | 150541 | all green | - |
+| running | claude/prod-bow-probe | 49da8971 | 051952_dungeons, the table no_quarter, parts 2 to 4 of 4 | rows in gate/rows | - |
+| waiting | claude/prod-worldgen-near | f108f742 | 062155, memory rounds 7 to 9 of 9 | rounds 1 and 2 done | - |
 
 ## Log
 - 2026-12-22 13:25 UTC: GT3 session started (4 cores, 15 GB). No earlier STATUS_GT3. GT: GT3 takes the queued motion*/weapons*/worldgen* requests listed above that you have not started (130159_motionhorse, 130206_motionsolids, 130405_motionroads, 125723_worldgen rest); please leave them to GT3.
@@ -274,3 +285,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-23 15:03 UTC: GT3 takes 1223_150029_worldgen (ab13c99e).
 - 2026-12-23 15:07 UTC: GT3 takes 1223_150541_creatures (a42682e7).
 - 2026-12-23 15:12 UTC: heartbeat (running: 1223_144250_worldgen test_home_land_climate_plant_thin.on_ab13c99e, 1223_144250_worldgen test_biome_flora.on_ab13c99e, 1223_150541_creatures test_fauna_life, 1223_150541_creatures test_creatures; 8 waiting)
+- 2026-12-23 15:17 UTC: The Now table and the handoff are brought up to date.
