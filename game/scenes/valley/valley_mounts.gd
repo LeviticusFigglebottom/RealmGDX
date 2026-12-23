@@ -1244,7 +1244,7 @@ func _hang_lantern(xf: Transform3D) -> void:
 func _burn_lantern() -> void:
 	var rig: Variant = host.get(&"atmosphere_rig") if _lantern != null and is_instance_valid(_lantern) and host != null else null
 	if rig is AtmosphereRig and is_instance_valid(rig):
-		_lantern.burn((rig as AtmosphereRig).get_hour())
+		_lantern.burn(WeatherActs.lamp_hour(host, (rig as AtmosphereRig).get_hour()))
 
 
 func _process(dt: float) -> void:

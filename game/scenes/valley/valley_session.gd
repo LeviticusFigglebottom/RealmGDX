@@ -557,8 +557,7 @@ func sync_weather_to_world(biome_override: String = "", tick_override: int = -1,
 	if weather_sim.biome_id != target_biome:
 		weather_sim.set_biome(target_biome, true)
 	if preserve_override and weather_override_state != "":
-		weather_sim.current_tick = maxi(0, target_tick)
-		weather_sim._sync_calendar_from_tick()
+		weather_sim.hold_to_tick(target_tick)
 		weather_sim.set_weather_override(weather_override_state)
 		return weather_sim.get_snapshot()
 	return weather_sim.advance_to_tick(target_tick)
@@ -948,6 +947,7 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 		journey["experience_goods"] = _give_experience_goods(int(join_slots[0]) if not join_slots.is_empty() else 0, String(journey["experience"].get("id", "")))
 
 	sync_weather_to_world("", _current_chronicle_tick(), false)
+	weather_sim.prime_ground()             # cloud WE: a winter start opens on its snow, a wet spring on its mud
 	var req_weather := String(opts.get("weather", "")).strip_edges().to_lower()
 	if req_weather != "" and req_weather != "auto":
 		set_weather_mode(req_weather)
