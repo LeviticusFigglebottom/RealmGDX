@@ -196,7 +196,7 @@ func h_drum(o: Vector3, b: Basis, l: float, rad: float, no: int, flare: float) -
 			var a := TAU * float(posmod(sx, SIDES)) / float(SIDES)
 			var t := cuts[k]
 			var wob := 1.0 + (0.0 if k < 2 else 0.62 * (h_noise(cos(a) * 1.7 + 5.3 + float(k) * 0.22 + ph, sin(a) * 1.7 + 5.6 + e) - 0.5) * (1.15 - t))
-			var ro: float = edge.call(a) * t * wob
+			var ro := float(edge.call(a)) * t * wob
 			if k == 0 and e > 0.0:
 				ro += flare * (0.6 + 0.6 * absf(sin(a * 2.5)))
 			return o + b * (Vector3(l * 0.5 * e, cos(a) * ro, sin(a) * ro) + Vector3(0, heart.x, heart.y) * (1.0 - t) * 2.0)
@@ -399,7 +399,7 @@ func _flowering_boots() -> void:
 		var s := lerpf(1.02, 1.42, r()) * (0.72 if posmod(lone, 7) == 4 else 1.0)
 		var role: String = ["bark", "capbrown", "wood", "char", "needle", "plank", "ash"][posmod(lone * 3, 7)]
 		var wide := rr(0.0, 1.0)
-		var z: float = way.call(x) + rr(-0.42, 0.42)
+		var z := float(way.call(x)) + rr(-0.42, 0.42)
 		if absf(x) < 0.7:
 			z = minf(z, -1.2)
 		var yaw := PI * 0.5 + rr(-0.24, 0.24)

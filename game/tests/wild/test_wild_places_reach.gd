@@ -5,14 +5,14 @@ extends SceneTree
 ##   WR0  New Journey by clicks boots the valley
 ##   WR1  the wayside shrine (96,-18): its prompt is up; E opens its card; "pray" points you to a place you have not
 ##        found and it is on the map (before: text only)
-##   WR2  Stag Hollow (132,92): its prompt is up where the explorer stood; reading the sign marks the ground tracked
+##   WR2  Stag Hollow (132,92): its prompt is up where the explorer stood; E reads the prints (no card since the hunt by bow, HUNT.md): how many, which way, the wind
 ##   WR3  the standing stones (136,135): the prompt is up at any hour 10 m from the post; "look" marks another place
 ##   WR4  the wolf den (118,138): it is found with a warning before or as the wolves come, and the prompt is up;
 ##        watching from cover marks it watched (a fight or a drive today goes better)
 ##   WR5  the crag camp, by its fire (walked up the path to (-45,171); lane N play review 10 moved the card from
 ##        (-28,150) to the fire): the prompt is up; counting them from cover gives a place on the map
 ##   WR6  the lookout on the switchback (-66,150): "Look out over the valley" marks the places not yet found
-##   WR7  every prompt E answered opened the card it named (no words, no act; no act without words)
+##   WR7  every prompt E answered opened the card it named, or said its words (no words, no act; no act without words)
 ##   WR8  no SCRIPT ERROR on the walk
 ##
 ## Run: godot --headless --path game --script res://tests/wild/test_wild_places_reach.gd   (a few minutes)
@@ -22,7 +22,7 @@ const QP := preload("res://tests/qa/qa_play_lib.gd")
 ## [label, spot the explorer stood at, words the prompt must carry, the card's button, what must change]
 const LEGS := [
 	["WR1", "the wayside shrine", Vector3(96, 0, -18), "wayside shrine", "pray", "revealed"],
-	["WR2", "Stag Hollow", Vector3(132, 0, 92), "Stag Hollow", "track", "tracked"],
+	["WR2", "Stag Hollow", Vector3(132, 0, 92), "Stag Hollow", "", "read"],
 	["WR3", "the standing stones", Vector3(136, 0, 135), "standing stones", "look", "revealed"],
 	["WR4", "the wolf den", Vector3(118, 0, 138), "wolf den", "scout", "tracked"],
 	["WR5", "the crag camp", Vector3(-45, 0, 171), "", "scout", "revealed"],
@@ -121,6 +121,20 @@ func _run() -> void:
 			ok = tid.begins_with("places:vantage:") and String(o.get("id", "")) != "" and \
 				(((o.get("revealed", []) as Array).size() > 0 and p.markers().size() > pins0) or String(o.get("text", "")).contains("nothing you have not found"))
 			detail = "%s | %s | pins %d -> %d" % [pr, String(o.get("text", "")), pins0, p.markers().size()]
+		elif String(leg[5]) == "read":
+			await p.key("E")
+			await p.frames(6)
+			var nid := tid.trim_prefix("places:")
+			var o: Dictionary = pl.last_outcome
+			var said := String(o.get("text", ""))
+			var heard := false
+			for i in range(toasts0, p.toasts.size()):
+				heard = heard or (said != "" and String((p.toasts[i] as Dictionary).get("text", "")).contains(said.left(30)))
+			if not heard or p.panel().contains("card:"):
+				opened_ok = false
+				opened_notes.append("%s -> '%s', heard %s, %s" % [pr, said, heard, p.panel()])
+			ok = heard and int((st.slot(v.local_slot)["tracked"] as Dictionary).get(nid, -1)) == ValleyPlaces.today(v) and p.markers().size() > pins0
+			detail = "%s | %s %s | %d beasts | pins %d -> %d" % [pr, said, String(o.get("wind", "")), int(o.get("count", 0)), pins0, p.markers().size()]
 		else:
 			await p.key("E")
 			await p.frames(6)
@@ -150,7 +164,7 @@ func _run() -> void:
 			ok = ok and (warned or (st.slot(v.local_slot)["discovered"] as Dictionary).has("deepwood_wolf_den"))
 			detail += " | warned %s" % str(warned)
 		_gate(gid, ok, "%s: the prompt is up where the explorer stood, and the act changes something" % leg[1], detail + " | at " + where)
-	_gate("WR7", opened_ok, "every prompt E answered opened its card (no act without its words)", str(opened_notes))
+	_gate("WR7", opened_ok, "every prompt E answered opened its card or said its words (no act without words)", str(opened_notes))
 	_gate("WR8", p.trap.count == 0, "no SCRIPT ERROR on the walk", str(p.trap.lines.slice(0, 4)))
 	print("  wall %.0f s, how %s" % [(Time.get_ticks_msec() - wall) / 1000.0, str(p.how)])
 	_end(p)

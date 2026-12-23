@@ -191,6 +191,11 @@ func _spaced(p: Vector2, poi: String, out: Array) -> bool:
 	return true
 
 
+## No place of any kind within `m` metres of `p`?
+static func _apart(p: Vector2, m: float, out: Array) -> bool:
+	return not out.any(func(o: Dictionary) -> bool: return Vector2((o["pos"] as Vector3).x - p.x, (o["pos"] as Vector3).z - p.y).length() < m)
+
+
 ## The kind for a spot: drawn by weight from the biome's deck, the first that is not too near its own kind.
 func _pick(world_seed: int, t: CountryTerrain, at: Vector2, out: Array, key: int) -> String:
 	var b := t.biome(at.x, at.y)
@@ -436,31 +441,43 @@ func add_scenic(world_seed: int, t: CountryTerrain, out: Array, nests: Array, de
 			ranked.sort_custom(func(x: Array, y: Array) -> bool: return float(x[0]) < float(y[0]) or (float(x[0]) == float(y[0]) and int(x[1]) < int(y[1])))
 			if out.any(func(o: Dictionary) -> bool: return String(o["poi"]) == poi):
 				continue
-			var steep := {}                                  # the best of those a horse would refuse on the way up from the road: only if there is no other
-			var steep_s := INF
-			for k in at.size():
+			var best := {}                                   # no spot without a fault: the one with the least (levels, climb, how far out of sight, hidden)
+			var best_s := INF
+			var tried := 0
+			var seen := ScenicStand.seen_m(poi)
+			var stood := false
+			for round_k in at.size() * 3:                    # a small land may have no room at the first asking: other spots of it, then nearer to its neighbours
+				if (tried >= SCENIC_TRIES or round_k >= at.size()) and not best.is_empty():
+					break
+				var k := round_k % at.size()
 				key += 1
 				var q := _near(t, at[int(ranked[k][1])] as Vector2, 10.0, 90.0, key, world_seed, ScenicStand.radius_of(poi))
-				if not q.is_finite() or t.biome(q.x, q.z) != bm or not _spaced(Vector2(q.x, q.z), poi, out):
+				if not q.is_finite() or t.biome(q.x, q.z) != bm:
+					continue
+				if not _apart(Vector2(q.x, q.z), SCENIC_APART_M if round_k < at.size() * 2 else SCENIC_APART_M * 0.5, out):
 					continue
 				if nests.any(func(n: Dictionary) -> bool: return Vector2((n["pos"] as Vector3).x - q.x, (n["pos"] as Vector3).z - q.z).length() < den_clear_m):
 					continue
 				var row := _row(poi, q, "scenic", {"yaw": road_yaw(roads_v, Vector2(q.x, q.z)), "road": road_point(roads_v, Vector2(q.x, q.z))})
-				if ScenicStand.seen_m(poi) > 0.0:
+				if seen > 0.0:
+					tried += 1
 					var rough := unevenness(t, Vector2(q.x, q.z), ScenicStand.radius_of(poi), LEVEL_M)
 					var climb := steepest(t, Vector2(q.x, q.z), row["road"])
-					if rough >= LEVEL_M or climb > RIDE_SLOPE or not in_view(t, Vector2(q.x, q.z), row["road"], ScenicStand.seen_m(poi), ScenicStand.tall_m(poi)):
-						if rough + climb * 4.0 < steep_s:
-							steep_s = rough + climb * 4.0
-							steep = row
+					var beyond := maxf((row["road"] as Vector2).distance_to(Vector2(q.x, q.z)) - seen, 0.0)
+					var hidden := not in_view(t, Vector2(q.x, q.z), row["road"], seen, ScenicStand.tall_m(poi))
+					if rough >= LEVEL_M or climb > RIDE_SLOPE or beyond > 0.0 or hidden:
+						var score := rough + climb * 4.0 + beyond / 40.0 + (1.5 if hidden else 0.0)
+						if score < best_s:
+							best_s = score
+							best = row
 						continue
-				steep = {}
+				stood = true
 				out.append(row)
 				added.append(row)
 				break
-			if not steep.is_empty():
-				out.append(steep)
-				added.append(steep)
+			if not stood and not best.is_empty():
+				out.append(best)
+				added.append(best)
 	return added
 
 
@@ -472,6 +489,8 @@ static func in_view(t: CountryTerrain, at: Vector2, road: Vector2, far: float, t
 		func(x: float, z: float) -> float: return t.height(x, z), 3.0, 0.1)
 
 
+const SCENIC_TRIES := 40         # spots looked at for one scenic place, those at the wished distance from a road first
+const SCENIC_APART_M := 120.0    # from any other place at the least (each stands once, so no more is asked); half of it where a land is small
 const LEVEL_M := 1.4             # a form stands on ground no rougher than this from edge to edge, where there is such
 const RIDE_SLOPE := 0.42          # metres up a metre, over two: a horse refuses 36 degrees over her own length (data/ai/mounts.json max_climb_deg), and the ground has steps
 

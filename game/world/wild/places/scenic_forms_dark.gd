@@ -25,8 +25,7 @@ static func make_dark(id: String, key: int, ground: PackedFloat32Array, p_spec: 
 	m.call(&"set_groups", _roles)
 	m.call(&"_tint", p_spec.get("tints", []))
 	(m.get(&"g") as Dictionary)["moss"] = _roles.get("told_moss", []).map(func(hx: String) -> Color: return Color(hx).srgb_to_linear())      # a drier moss, in the open
-	m.call(&"stream", 1000)
-	m.call(StringName("_f_" + id))
+	m.call(&"_shape_told", id)
 	var out: Dictionary = m.call(&"result")
 	for k: String in ["solids", "water", "lights", "beasts", "swing", "ride", "lamp"]:
 		out[k] = m.get(StringName(k))
@@ -34,6 +33,11 @@ static func make_dark(id: String, key: int, ground: PackedFloat32Array, p_spec: 
 	out["spot"] = f["spot"]
 	out["radius"] = f["radius"]
 	return out
+
+
+func _shape_told(id: String) -> void:
+	stream(1000)
+	call(StringName("_f_" + id))
 
 
 ## A spec from plain words, for the studio and the tests: {scene, arms, season, many, year, stage, clean, struck, posy, tints}.
@@ -273,7 +277,7 @@ func _picture(front: float) -> void:
 			for k in 1 if (b.z - b.x) * (b.w - b.y) < 0.02 else 2:
 				var at := Vector2(rr(b.x, b.z), rr(b.y, b.w))
 				var way := Vector2.from_angle(-0.9 + rr(-0.35, 0.35)) * rr(0.03, 0.08)
-				var cut := PackedFloat32Array([0.0, 0.0, 1.0, 0.0, at.x - way.x, at.y - way.y, at.x + way.x, at.y + way.y, 0.013, 0.008])
+				var cut := PackedFloat32Array([0.0, 0.0, 1.0, 0.0, at.x - way.x, at.y - way.y, at.x + way.x, at.y + way.y, 0.021, 0.012])
 				var cb := _bounds(cut)
 				for j in range(clampi(int((cb.y - span.y) / (span.w - span.y) * float(NY - 1)), 0, NY - 1), clampi(int((cb.w - span.y) / (span.w - span.y) * float(NY - 1)) + 2, 0, NY)):
 					for i in range(clampi(int((cb.x - span.x) / (span.z - span.x) * float(NX - 1)), 0, NX - 1), clampi(int((cb.z - span.x) / (span.z - span.x) * float(NX - 1)) + 2, 0, NX)):
@@ -316,7 +320,7 @@ func _picture(front: float) -> void:
 			var shut := 0.0                                 # how far it lies under what stands round it
 			for q: Vector2i in [Vector2i(3, 0), Vector2i(-3, 0), Vector2i(0, 3), Vector2i(0, -3)]:
 				shut += maxf(pts[clampi(j + q.y, 0, NY - 1) * NX + clampi(i + q.x, 0, NX - 1)].z - pts[o].z, 0.0)
-			var cc := _lit_tone(pts[o], clean, low[o], gouge[o] * 0.55)
+			var cc := _lit_tone(pts[o], clean, low[o], gouge[o] * 0.85)
 			cc.a = clampf(1.0 - shut * 11.0, 0.25, 1.0)
 			var dark := clampf(1.0 - shut * 5.0, 0.55, 1.0)
 			cc.r *= dark
@@ -435,7 +439,7 @@ func _posy(o: Vector3, count: int) -> void:
 func _candle(o: Vector3) -> void:
 	turned(o, PackedVector2Array([Vector2(0.0, 0.036), Vector2(0.11, 0.032)]), 7, "white", STONE)
 	_of(LAMP, func() -> void: gem(o + Vector3(0.0, 0.15, 0.0), 0.014, 0.04, "gourdlit", false, LAMP))
-	lights.append({"at": org + (o + Vector3(0.0, 0.25, 0.10)).rotated(Vector3.UP, turn_y), "color": Color("#ffb860"), "energy": 0.8, "range": 3.5, "beat": false})
+	lights.append({"at": org + (o + Vector3(0.0, 0.25, 0.10)).rotated(Vector3.UP, turn_y), "color": lamp_shade("lamp_window"), "energy": 0.8, "range": 3.5, "beat": false})
 
 
 # ------------------------------------------------------------------ what the dark places share
@@ -488,7 +492,7 @@ func _spear(foot: Vector3, tip: Vector3, whole := true) -> void:
 func _standard(o: Vector3, h: float, lean: Vector3, role: String, role2: String, torn: float) -> void:
 	var tip := o + lean + Vector3(0, h, 0)
 	bough(o - Vector3(0, 0.2, 0), tip, 0.036, 0.026, "wood", 6, 0.0, 3)
-	gem(tip + Vector3(0, 0.07, 0), 0.045, 0.11, "brass", false, METAL)
+	gem(tip + Vector3(0, 0.07, 0), 0.045, 0.11, "finial", false, METAL)
 	var d := (tip - o).normalized()
 	var a := tip - d * 0.10
 	var arm := Vector3(0.0, 0.0, 0.0)
@@ -724,7 +728,9 @@ func _f_lime_pit() -> void:
 	limb(PackedVector3Array([foot - Vector3(0, 0.2, 0), foot + Vector3(0.02, 1.2, 0), foot + Vector3(-0.02, 2.25, 0.02)]), PackedFloat32Array([0.075, 0.066, 0.055]), "driftwood", 7, 0.25)
 	plank(foot + Vector3(-0.05, 2.12, 0.02), foot + Vector3(-0.62, 2.16, 0.02), 0.06, 0.055, "driftwood")
 	var bell := foot + Vector3(-0.50, 2.10, 0.02)
-	_hung(bell, func() -> void: _of(METAL + HANGS, func() -> void: turned(bell - Vector3(0, 0.34, 0), PackedVector2Array([Vector2(0.0, 0.135), Vector2(0.03, 0.115), Vector2(0.16, 0.085), Vector2(0.26, 0.06), Vector2(0.30, 0.01)]), 11, "bronze", METAL)))
+	if st != 2:                                        # robbed: the bell is gone from its arm
+		plank(bell + Vector3(0, 0.05, 0), bell - Vector3(0, 0.05, 0), 0.022, 0.018, "metal_dark", Vector3.BACK, METAL)      # the loop it hangs by
+		_hung(bell, func() -> void: _of(METAL + HANGS, func() -> void: turned(bell - Vector3(0, 0.34, 0), PackedVector2Array([Vector2(0.0, 0.135), Vector2(0.03, 0.115), Vector2(0.16, 0.085), Vector2(0.26, 0.06), Vector2(0.30, 0.01)]), 11, "bellmetal", METAL)))
 	sheet(foot + Vector3(0.06, 1.95, 0.0), foot + Vector3(0.09, 1.60, 0.0), foot + Vector3(0.62, 1.55, 0.02), foot + Vector3(0.58, 1.92, 0.02), 4, 3, "yolk", 0.72, 0.8)
 	_solid(foot + Vector3(0, 1.0, 0), Vector3(0.2, 2.0, 0.2))
 	if st == 1:                                        # a stake for each house, a ribbon on each
@@ -739,7 +745,13 @@ func _f_lime_pit() -> void:
 		_posy(on(-0.2, 0.35), 9)
 		_candle(on(0.15, 0.32))
 	else:
-		_barrow(on(-2.9, 1.5), -0.5)
+		_barrow(on(-2.9, 1.5), -0.5, st == 2)
+		if st == 2:                                       # what was in it lies about
+			for q: Array in [[-2.1, 0.75, 0.24], [-1.65, 1.75, 0.20], [-3.2, 0.35, 0.18]]:
+				mass(on(float(q[0]), float(q[1]), 0.09), Vector3(float(q[2]), 0.13, float(q[2]) * 0.85), "sack", 0.25, 0.95, 0.0, 0.95, CLOTH, -0.5)
+			for k in 3:                                      # a sheet, a stool, a stocking turned out
+				plank(on(-2.45 + 0.13 * float(k), 1.95 + 0.05 * float(k), 0.02), on(-2.30 + 0.13 * float(k), 2.35, 0.05), 0.11, 0.03, "plank")
+			sheet(on(-2.0, 1.15, 0.05), on(-1.25, 1.05, 0.04), on(-1.10, 1.55, 0.05), on(-1.85, 1.70, 0.04), 5, 4, "white", 0.7, 0.35)
 		plank(on(0.55, -0.15, 0.0), on(0.68, -0.32, 1.25), 0.04, 0.035, "wood")
 		plank(on(0.54, -0.14, -0.05), on(0.55, -0.15, 0.22), 0.18, 0.02, "metal_dark", Vector3.BACK, METAL)
 		mass(on(-1.2, 1.0, 0.10), Vector3(0.24, 0.22, 0.20), "sack", 0.2, 1.0, 0.0, 0.95, CLOTH, -0.5)
@@ -748,27 +760,30 @@ func _f_lime_pit() -> void:
 			beast("crow", on(float(q[0]), float(q[1])), r() * TAU, "stand")
 
 
-## The hand-cart that came by night, its shafts down.
-func _barrow(o: Vector3, yaw: float) -> void:
+## The hand-cart that came by night, its shafts down. `over`: thrown on its side.
+func _barrow(o: Vector3, yaw: float, over := false) -> void:
+	var lie := Transform3D(Basis(Vector3.BACK, 1.32), Vector3(0.36, 0.66, 0.0)) if over else Transform3D.IDENTITY      # a turn about its own length
+	var up := lie.basis * Vector3.UP
 	_put(o, yaw, func() -> void:
 		for k in 5:
-			plank(Vector3(-0.44 + 0.22 * float(k), 0.58, -0.75), Vector3(-0.44 + 0.22 * float(k), 0.50, 0.75), 0.205, 0.04, "plank")
+			plank(lie * Vector3(-0.44 + 0.22 * float(k), 0.58, -0.75), lie * Vector3(-0.44 + 0.22 * float(k), 0.50, 0.75), 0.205, 0.04, "plank", up)
 		for s: float in [-1.0, 1.0]:
-			plank(Vector3(s * 0.56, 0.70, -0.78), Vector3(s * 0.56, 0.62, 0.78), 0.20, 0.035, "plank", Vector3(s, 0, 0))
-			plank(Vector3(s * 0.45, 0.50, 0.70), Vector3(s * 0.36, 0.05, 1.75), 0.065, 0.055, "wood")
+			plank(lie * Vector3(s * 0.56, 0.70, -0.78), lie * Vector3(s * 0.56, 0.62, 0.78), 0.20, 0.035, "plank", lie.basis * Vector3(s, 0, 0))
+			plank(lie * Vector3(s * 0.45, 0.50, 0.70), lie * Vector3(s * 0.36, 0.05, 1.75), 0.065, 0.055, "wood", up)
 			var ring := PackedVector3Array()
 			var rad := PackedFloat32Array()
 			for k in 15:
 				var a := TAU * float(k) / 14.0
-				ring.append(Vector3(s * 0.70, 0.42 + sin(a) * 0.40, -0.10 + cos(a) * 0.40))
+				ring.append(lie * Vector3(s * 0.70, 0.42 + sin(a) * 0.40, -0.10 + cos(a) * 0.40))
 				rad.append(0.04)
 			limb(ring, rad, "plank", 5)
 			for k in 4:
 				var a := PI * float(k) / 4.0
-				bough(Vector3(s * 0.70, 0.42 + sin(a) * 0.38, -0.10 + cos(a) * 0.38), Vector3(s * 0.70, 0.42 - sin(a) * 0.38, -0.10 - cos(a) * 0.38), 0.022, 0.022, "wood", 4, 0.0, 1)
-		bough(Vector3(-0.78, 0.42, -0.10), Vector3(0.78, 0.42, -0.10), 0.04, 0.04, "wood", 5, 0.0, 1)
-		sheet(Vector3(-0.50, 0.76, -0.55), Vector3(0.50, 0.72, -0.55), Vector3(0.54, 0.64, 0.50), Vector3(-0.54, 0.70, 0.50), 5, 5, "sack", 0.8, 0.15)
-		_solid(Vector3(0, 0.45, 0), Vector3(1.4, 0.9, 1.6)))
+				bough(lie * Vector3(s * 0.70, 0.42 + sin(a) * 0.38, -0.10 + cos(a) * 0.38), lie * Vector3(s * 0.70, 0.42 - sin(a) * 0.38, -0.10 - cos(a) * 0.38), 0.022, 0.022, "wood", 4, 0.0, 1)
+		bough(lie * Vector3(-0.78, 0.42, -0.10), lie * Vector3(0.78, 0.42, -0.10), 0.04, 0.04, "wood", 5, 0.0, 1)
+		if not over:
+			sheet(Vector3(-0.50, 0.76, -0.55), Vector3(0.50, 0.72, -0.55), Vector3(0.54, 0.64, 0.50), Vector3(-0.54, 0.70, 0.50), 5, 5, "sack", 0.8, 0.15)
+		_solid(Vector3(0, 0.45, 0) if not over else Vector3(-0.1, 0.7, 0), Vector3(1.4, 0.9, 1.6) if not over else Vector3(1.0, 1.4, 1.6)))
 
 
 # ------------------------------------------------------------------ the burnt farm

@@ -1,6 +1,6 @@
 extends SceneTree
 ## The scenic places' forms by themselves, for judging outline and colour before walking to them. Needs a display.
-##   godot --path game --script res://world/wild/places/tools/scenic_studio.gd -- out=<dir> [only=a,b] [spec={..}] [tag=x] [hour=day|night] [key=7] [size=1280x720] [near=1]
+##   godot --path game --script res://world/wild/places/tools/scenic_studio.gd -- out=<dir> [only=a,b] [spec={..}] [tag=x] [hour=day|dusk|night] [key=7] [size=1280x720] [near=1]
 
 const Forms := preload("res://world/wild/places/scenic_forms.gd")
 const Dark := preload("res://world/wild/places/scenic_forms_dark.gd")
@@ -47,6 +47,15 @@ func _run() -> void:
 	sun.shadow_bias = 0.04                       # as AtmosphereRig's
 	sun.shadow_normal_bias = 1.2
 	sun.directional_shadow_max_distance = 60.0
+	var dusk := String(a.get("hour", "day")) == "dusk"
+	if dusk:                                       # the sun a hand above the hills, the sky half gone
+		sun.rotation_degrees = Vector3(-9, 62, 0)
+		sun.light_energy = 1.7
+		sun.light_color = Color("#ff9a58")
+		env.environment.background_color = Color("#c98a72")
+		env.environment.ambient_light_color = Color("#8a86b4")
+		env.environment.ambient_light_energy = 0.55
+		RenderingServer.global_shader_parameter_set(&"sky_night", 0.35)
 	root.add_child(sun)
 	var cam := Camera3D.new()
 	cam.fov = 45.0
@@ -84,7 +93,7 @@ func _run() -> void:
 			var om := OmniLight3D.new()
 			om.light_color = l["color"]
 			om.omni_range = float(l["range"])
-			om.light_energy = float(l["energy"]) if night else 0.0
+			om.light_energy = float(l["energy"]) if night or dusk else 0.0
 			node.add_child(om)
 			om.position = l["at"]
 		for b: Dictionary in made["beasts"]:              # a stand-in: where the living one stands
@@ -111,7 +120,7 @@ func _run() -> void:
 			for _f in 2:
 				await process_frame
 			RenderingServer.force_draw()
-			root.get_texture().get_image().save_jpg(out.path_join("%s%s%s%s.jpg" % [id, String(a.get("tag", "")), vw[0], "_night" if night else ""]), 0.9)
+			root.get_texture().get_image().save_jpg(out.path_join("%s%s%s%s.jpg" % [id, String(a.get("tag", "")), vw[0], "_night" if night else ("_dusk" if dusk else "")]), 0.9)
 		node.queue_free()
 		await process_frame
 	stand.free()

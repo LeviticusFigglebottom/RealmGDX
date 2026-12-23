@@ -265,6 +265,8 @@ func _wire_live_hooks() -> void:
 		livelihoods.settlement_id = active_settlement_id if active_settlement_id != 0 else 1
 		if swim != null and livelihoods.water_field != null and not swim.water_query.is_valid():
 			swim.water_query = livelihoods.water_field.query_world_y
+	if progression != null:                    # a load brings a new feed: skills, factions, companions, houses told the old one
+		progression.attach_notice_feed(notice_feed)
 	if m13_session != null:
 		m13_session.attach_notice_feed(notice_feed)
 		if hub_notables != null:
@@ -708,8 +710,10 @@ func _register_session_subsystems() -> void:
 	WildPlacesStore.register(self)  # cloud Y parts 3/4: wild places, nests and hunting grounds (LAIR, wild_places)
 	StationCraft.register_save(self)  # cloud W craft: the town stations' modes, practice and buyers (ECON, valley_craft)
 	RealmCollectors.register(self)  # lane M: tax collector, bridge toll, refugees in person (NOTB, realm_collectors)
+	EnteringLog.register(self)  # cloud Y: the troubles opened when a slot came into a town (PLYR, entering)
 	VillagesLog.register(self)  # cloud Y: what each slot did in the towns away from home (PLYR, villages)
 	VillainRoll.register(self)  # cloud Y: villains with a life, shared and per-slot grudges (LAIR, villains)
+	TownMatters.register(self)  # cloud MQ: what the town quarrels about, shared (LAIR, matters)
 	StoryEngine.register(self)  # cloud MQ: the great stories, shared marks and per-slot runs (LAIR, stories)
 	ValleyExtendedSave.register(self)  # Wave 6: VOXD, RSCH, KEYF, BUBL/STLH, GATH, LAIR & extended PLYR
 	WildEncounterLog.register(self)  # cloud Y: encounters on the road, per slot (PLYR, wild_encounters)
@@ -721,6 +725,7 @@ func _register_session_subsystems() -> void:
 	ServiceLog.register(self)  # cloud U enlist: the slot's service in a realm's host (PLYR, war_service)
 	RumourBook.register(self); MapKnowledge.register(self)  # cloud U parts 4/5: rumours heard, the map's knowledge (PLYR, rumours / map_knowledge)
 	ValleyNeedsSave.register(self)  # lane N needs: Belorgard's fever (TRVL, valley_needs)
+	ValleyShareSave.register(self)  # lane N share: the slot's loads on the carts (TRVL, valley_share)
 	ValleyHomesteadSave.register(self)  # lane N home: the slot's plot, plan, site and shop (TRVL, valley_homestead)
 	LineMemory.register(self)  # cloud X voice: the lines each slot's player heard today (PLYR, line_memory)
 
@@ -947,6 +952,8 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 		journey["experience"] = (opts["experience"] as Dictionary).duplicate(true)
 		journey["experience_goods"] = _give_experience_goods(int(join_slots[0]) if not join_slots.is_empty() else 0, String(journey["experience"].get("id", "")))
 
+	if weather_sim != null:      # lane N: the season he chose is the season of the day he arrives
+		weather_sim.begin_at(int(chronicle.call(&"get_tick")))
 	sync_weather_to_world("", _current_chronicle_tick(), false)
 	var req_weather := String(opts.get("weather", "")).strip_edges().to_lower()
 	if req_weather != "" and req_weather != "auto":
@@ -2478,6 +2485,7 @@ func _sync_market_prices_from_chronicle(settlement_id: int) -> void:
 		var st_units := clampi(int(round(float(gd.get("stock", 40.0)) / 50.0)), 4, 250)
 		surfaces.market.stock[tid] = st_units
 	ValleySiege.apply_market(self)  # a siege of the walked town: dearer food, thinner stock, a shut stall
+	TownMatters.apply_market(self)  # cloud MQ: how the town's last quarrels ended, in its prices
 	ValleyStories.apply_market(self)  # cloud MQ: what the great stories' endings left in the town's prices
 	DbBossRegion.apply_market(self, settlement_id)   # cloud DB: a dragon over the town: dearer food (bounded)
 
@@ -3091,6 +3099,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	ValleyCourt.begin_load(self)  # W lord play: the court
 	ValleyExtendedSave.begin_load(self)
 	ValleyNeedsSave.begin_load(self)  # lane N needs
+	ValleyShareSave.begin_load(self)  # lane N share
 	ValleyHomesteadSave.begin_load(self)  # lane N home
 	WildEncounterLog.begin_load(self)  # cloud Y: a save from before encounters keeps nobody on the road
 	OnwardLog.begin_load(self)  # cloud Y: a save from before the threads begins them afresh
@@ -3425,7 +3434,10 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 		weather_sim.world_seed = world_seed
 		sync_weather_to_world("", now_t_ld, false)
 	if not ld_ov.is_empty() and weather_sim != null and weather_sim.has_method(&"apply_knobs"):
-		weather_sim.call(&"apply_knobs", ld_ov)
+		var wk_ov := ld_ov.duplicate()
+		if not _valley_adapter.restored_weather_state.is_empty():
+			wk_ov.erase("time.start_season")      # lane N: the calendar is in the save; asked again it went back to the first season at every Continue
+		weather_sim.call(&"apply_knobs", wk_ov)
 
 	_econ_adapter.clear_staged_load()
 	_valley_adapter.clear_staged_load()

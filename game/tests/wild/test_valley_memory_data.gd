@@ -89,6 +89,8 @@ static func faults(d: Dictionary, wp: WildPlaces, cast: Dictionary) -> Array[Str
 	for s: String in scenes:
 		if not (rel["scenes"] as Dictionary).has(s) or String(scenes[s]["look"]) == "":
 			out.append("picture %s is not drawn or not told" % s)
+		if not ((rel["scenes"] as Dictionary).get(s, []) as Array).any(func(q: Dictionary) -> bool: return int(q.get("name", 0)) == 1):
+			out.append("picture %s: nothing on it bears a name to strike out" % s)
 		for q: Dictionary in (rel["scenes"] as Dictionary).get(s, []):
 			if String(q["m"]) != "@sky" and not (rel["motifs"] as Dictionary).has(String(q["m"])):
 				out.append("picture %s: no mark '%s'" % [s, String(q["m"])])
@@ -152,9 +154,11 @@ func _run() -> void:
 	var f1 := faults(d, wp, cast)
 	var bad := d.duplicate(true)
 	bad["relief"]["scenes"]["war"][0]["m"] = "unicorn"
+	for q: Dictionary in bad["relief"]["scenes"]["plague"]:
+		q.erase("name")
 	bad["kinds"]["pit"]["person"] = ["nobody_here", "Nobody"]
 	var f1b := faults(bad, wp, cast)
-	_gate("VM1", f1.is_empty() and f1b.size() == 2, "the data holds; planted: a mark nobody drew and a stranger are caught", str(f1.slice(0, 5)) + " | planted " + str(f1b))
+	_gate("VM1", f1.is_empty() and f1b.size() == 3, "the data holds; planted: a mark nobody drew, a picture with no name to strike and a stranger are caught", str(f1.slice(0, 5)) + " | planted " + str(f1b))
 
 	var cuts := {}
 	for s: String in d["stone"]["scenes"]:
