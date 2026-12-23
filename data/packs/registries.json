@@ -481,6 +481,11 @@
    ]
   },
   {
+   "id": "audio.fires",
+   "match": "audio/fires.json",
+   "collections": []
+  },
+  {
    "id": "audio.people",
    "match": "audio/people.json",
    "collections": []

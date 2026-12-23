@@ -2,6 +2,7 @@ class_name WorldSound
 extends Node
 ## The world's own sound: reads where the listener is (SoundFacts) and gives it to the layers, each a file of its own:
 ##   places  game/audio/world/places_voice.gd   beds, wind, water, birds, weather, rooms and their echo
+##   fires   game/audio/world/fires_voice.gd    hearths, forges and campfires where they burn
 ##   people  game/audio/world/people_voice.gd   steps, doors, tools, crowds, bells, horns, blows
 ##   score   game/audio/world/score_voice.gd    the music
 ##   mix     game/audio/world/mix_desk.gd       who gives way to whom; it is called last
@@ -13,6 +14,7 @@ extends Node
 const FACTS_HZ := 5.0
 const LAYERS := {
 	&"places": "res://audio/world/places_voice.gd",
+	&"fires": "res://audio/world/fires_voice.gd",
 	&"people": "res://audio/world/people_voice.gd",
 	&"score": "res://audio/world/score_voice.gd",
 	&"mix": "res://audio/world/mix_desk.gd",

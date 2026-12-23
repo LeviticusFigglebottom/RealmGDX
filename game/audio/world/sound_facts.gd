@@ -9,6 +9,8 @@ const TOWN := &"town"
 const INSIDE := &"inside"
 const DUNGEON := &"dungeon"
 const RAY_M := 14.0
+const NEAR_FIRE_M := 40.0
+const HUNTED_M := 45.0               # a beast's lair with something alive in it, this near: the birds know
 const TOWN_EDGE_M := 40.0             # a settlement is heard this far outside its radius
 
 var slot := 0
@@ -43,6 +45,7 @@ var danger := 0.0                     # 0..1 what hunts near him, fight or no fi
 var siege := false
 var hearth := false                   # a fire near him
 var talking := false                  # a talk is open: its words come first
+var fires: Array[Vector3] = []        # the start valley's hearths, forges and campfires (all: the layer picks)
 var paused := false
 # What the music asks for (cloud AU, lane music; read once a second by _read_occasion):
 var people := ""                      # whose settlement it is: the culture's id
@@ -180,6 +183,15 @@ func _read_place(lv: Node, below: bool) -> void:
 	town_near = 0.0
 	town_people = 0
 	hearth = _yes(lv.get(&"_last_near_hearth"))
+	fires.clear()
+	var w := lv.get(&"world") as Object
+	if w != null and not below:
+		for from: StringName in [&"fire_sources", &"campfires"]:
+			var list: Variant = w.get(from)
+			if list is Array:
+				for at: Variant in (list as Array):
+					if at is Vector3 and (at as Vector3).distance_to(pos) < NEAR_FIRE_M and not fires.has(at):
+						fires.append(at)
 	if below:
 		place = DUNGEON
 		dungeon_kind = "barrow"
@@ -221,13 +233,19 @@ func _hear_town(key: String, at: Vector2, radius: float, people: int) -> void:
 func _read_danger(lv: Node, below: bool) -> void:
 	var enc := lv.get(&"combat_encounters") as Object
 	in_fight = enc != null and is_instance_valid(enc) and bool(enc.call(&"is_player_in_combat", slot))
-	if not below:
-		var wild: Variant = lv.call(&"_wild_foes")
-		if wild is Object and is_instance_valid(wild):
-			in_fight = in_fight or bool((wild as Object).call(&"is_player_in_combat", slot))
+	var hunts := 0.0
+	var foes: Variant = null                       # under ground its dwellers, outside the lair he has to do with
+	if below:
+		foes = lv.call(&"_dungeon_foes") if lv.has_method(&"_dungeon_foes") else null
+	else:
+		foes = lv.call(&"_wild_foes")
+	if foes is Object and is_instance_valid(foes):
+		in_fight = in_fight or bool((foes as Object).call(&"is_player_in_combat", slot))
+		if (foes as Object).has_method(&"nearest_m"):
+			hunts = 0.7 * (1.0 - smoothstep(12.0, HUNTED_M, float((foes as Object).call(&"nearest_m", pos))))
 	var sg := lv.get_node_or_null(^"ValleySiege")
 	siege = sg != null and bool(sg.call(&"is_besieged"))
-	danger = 1.0 if in_fight else maxf(danger - 0.02, 0.0)      # it takes a while till the birds sing again
+	danger = 1.0 if in_fight else maxf(danger - 0.02, hunts)      # it takes a while till the birds sing again
 
 
 ## Whose place it is, the road, the holy places, what he sits in and what was told him last. Looks up, never makes.

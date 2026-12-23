@@ -17,8 +17,15 @@ class Host extends Node3D:                 # as much of LivingValley as SoundFac
 	var player_actor: Node3D = null
 	var _in_dungeon := false
 	var _last_near_hearth := false
-	func _wild_foes() -> Object: return null
+	var foes: Object = null
+	func _wild_foes() -> Object: return foes
 	func site_dungeon_slot_here() -> int: return -1
+
+
+class Lair extends RefCounted:
+	var d := 10.0
+	func nearest_m(_p: Vector3) -> float: return d
+	func is_player_in_combat(_s: int) -> bool: return false
 
 
 class Layer extends Node:
@@ -72,6 +79,46 @@ func _run() -> void:
 	f.read(host, 0.2)
 	_check(f.place != SoundFacts.INSIDE, "planted: without its roof the room is not inside")
 	_check(SoundFacts.night_of(12.0) == 0.0 and SoundFacts.night_of(1.0) == 1.0 and SoundFacts.night_of(24.5) == 1.0, "night")
+
+	# Something hunts near him and no blow has fallen: the danger is there; far off there is none (planted: the old rule).
+	var lair := Lair.new()
+	host.foes = lair
+	f.read(host, 0.2)
+	_check(f.danger > 0.6 and not f.in_fight, "a lair ten metres off is danger without a fight: %.2f" % f.danger)
+	lair.d = 200.0
+	for k in 60:
+		f.read(host, 0.2)
+	_check(f.danger == 0.0, "planted: a lair far off, or the old rule that knew only fights, gives none: %.2f" % f.danger)
+	host.foes = null
+
+	# --- fires where they burn
+	var fv := (load("res://audio/world/fires_voice.gd") as GDScript).new() as Node
+	var fw := WorldSound.new()
+	fw.set_process(false)
+	host.add_child(fw)
+	fw.add_child(fv)
+	fv.setup(fw)
+	var ff := SoundFacts.new(0)
+	ff.fires = [Vector3(5, 0, 0), Vector3(0, 0, 9), Vector3(12, 0, 0), Vector3(90, 0, 0)] as Array[Vector3]
+	for k in 200:
+		fv.tick(0.02, ff)
+		await process_frame
+	var ats: Array = fv.burning.map(func(b: Dictionary) -> Vector3: return b["at"])
+	_check(ats == [Vector3(5, 0, 0), Vector3(0, 0, 9)] and fv.burning.all(func(b: Dictionary) -> bool: return b["player"].playing), "the two nearest burn: %s" % [ats])
+	var dry := (fv.burning[0]["player"] as AudioStreamPlayer3D).volume_db
+	ff.rain = 1.0
+	for k in 200:
+		fv.tick(0.02, ff)
+	_check((fv.burning[0]["player"] as AudioStreamPlayer3D).volume_db < dry - 8.0, "rain beats it down")
+	ff.pos = Vector3(90, 0, 0)
+	for k in 200:
+		fv.tick(0.02, ff)
+	_check(fv.burning.filter(func(b: Dictionary) -> bool: return b["player"].playing).size() == 1 and fv.burning.any(func(b: Dictionary) -> bool: return b["at"] == Vector3(90, 0, 0)), "he goes to another fire: only that one burns")
+	ff.fires.clear()
+	for k in 200:
+		fv.tick(0.02, ff)
+	_check(fv.burning.all(func(b: Dictionary) -> bool: return not b["player"].playing), "planted: no fire, no crackle")
+	fw.free()
 
 	var ws := WorldSound.new()
 	var l := Layer.new()
