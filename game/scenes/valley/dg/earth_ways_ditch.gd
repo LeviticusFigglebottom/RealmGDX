@@ -227,7 +227,7 @@ func _near_water(lv: Node, c: Vector2i) -> bool:
 func _open_water(w: Object, c: Vector2i) -> float:
 	var x := (c.x + 0.5) * CELL
 	var z := (c.y + 0.5) * CELL
-	return float(w.call(&"natural_water_y", Vector3(x, float(w.call(&"terrain_y_at", x, z)), z)))
+	return float(w.call(&"natural_water_y", Vector3(x, 0.0, z)))
 
 
 ## Finds every column the river reaches through dug ground. Returns how many are wet.

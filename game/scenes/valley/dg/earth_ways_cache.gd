@@ -238,7 +238,7 @@ func bury(lv: Node, slot: int, at: Vector3, cp: int, goods: Dictionary) -> Strin
 	_beside(lv, at)
 	var cells := EarthWaysEarth.in_ground(lv, EarthWaysEarth.slab(at, Vector3(1.0, 0.0, 0.0), -1.6, 1.6, 1.6, EarthWaysEarth.base_y(lv, at.x, at.z) + 0.5, floor_y))
 	cells.reverse()
-	EarthWaysEarth.fill(lv, -1, cells, EarthWaysEarth.MAT_EARTH)
+	EarthWays.of(lv).close_ground(lv, cells, EarthWaysEarth.MAT_EARTH)
 	return EarthWays.word("cache_buried")
 
 

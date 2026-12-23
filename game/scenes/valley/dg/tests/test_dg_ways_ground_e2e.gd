@@ -38,7 +38,7 @@ func settle_ground() -> void:
 	var e := EarthWaysEarth.node(v)
 	if e != null and e.has_method(&"settle"):
 		e.call(&"settle")
-	await frames(4)
+	await frames(45)                      # the ways look again twice a second
 
 
 ## Walks up to `at`, looks at it, and presses E until the card `title` is open. The choices and whether they are open.
@@ -118,6 +118,7 @@ func _run() -> void:
 			await use(pl.dead, EarthWays.word("dead_title"), 0.9)
 		await press("dig")
 		spells += 1
+		print("    spell %d: %.2f open; %s; he is %.1f m off; '%s'" % [spells, EarthWaysEarth.gone(v, hole), str(LJ.card_ids(v)), v.player_actor.global_position.distance_to(pl.dead), ways().last_line.left(60)])
 	await settle_ground()
 	var deep := EarthWaysEarth.gone(v, hole)
 	if not ("lay" in LJ.card_ids(v)):
@@ -128,7 +129,7 @@ func _run() -> void:
 	await press("lay")
 	await settle_ground()
 	_ok("GW2", "a grave is dug and he is laid in it, and the earth is whole again", deep >= 0.95 and String(st().part("dead").state) == "buried" and ground_whole(hole),
-		"%d spells, %d cells, %.2f still open" % [spells, hole.size(), EarthWaysEarth.gone(v, hole)])
+		"%d spells, %d cells, %.2f deep, then %.2f open, state %s" % [spells, hole.size(), deep, EarthWaysEarth.gone(v, hole), st().part("dead").state])
 	ValleyLawLife.pass_minutes(v, 420)
 	await frames(60)
 	var op1: int = v.session.deeds.store.opinion(k, pid)
@@ -161,7 +162,8 @@ func _run() -> void:
 	await use((pl.mounds as Array)[1], EarthWays.word("mound_title"), 0.8)
 	await press("mend")
 	await settle_ground()
-	_ok("GW4", "put back and closed, and the talk ends", purse() == c2 - took and ground_whole(gv.hole(v, (pl.mounds as Array)[1])) and (st().of_slot(slot).get("curse", {}) as Dictionary).is_empty())
+	_ok("GW4", "put back and closed, and the talk ends", purse() == c2 - took and ground_whole(gv.hole(v, (pl.mounds as Array)[1])) and (st().of_slot(slot).get("curse", {}) as Dictionary).is_empty(),
+		"%d to %d (took %d), %.2f open, curse %s, '%s'" % [c2, purse(), took, EarthWaysEarth.gone(v, gv.hole(v, (pl.mounds as Array)[1])), str(st().of_slot(slot).get("curse", {})), ways().last_line.left(50)])
 	var know1 := _know(ev)
 
 	# ---- GW5
@@ -205,16 +207,16 @@ func _run() -> void:
 	if not bank.is_empty():
 		var p: Vector2 = bank.p
 		var d: Vector2 = bank.d
-		var far := p + d * 3.4
+		var far := p + d * 2.2
 		var dry := _water(far) == -INF
 		var lvl: float = bank.level
-		var cut := _ditch(p, d, 3.6, lvl - 0.6)
+		var cut := _ditch(p, d, 2.4, lvl - 0.6)
 		await settle_ground()
 		await frames(60)
 		_ok("GW7", "FAULT held: dry before; dug from the river it fills to the river's level", dry and is_equal_approx(_water(far), lvl), "%d cells, level %.2f, at the far end %.2f, %d columns" % [cut, lvl, _water(far), ways().ditch.wet.size()])
 		await save_load()
 		_ok("GW7", "wet again after a load", is_equal_approx(_water(far), lvl))
-		var wall := _ditch_cells(p + d * 1.2, d, 0.6, lvl - 0.6)
+		var wall := _ditch_cells(p + d * 1.0, d, 0.6, lvl - 0.6)
 		var e := EarthWaysEarth.node(v)
 		wall.sort_custom(func(a1: Vector3i, b1: Vector3i) -> bool: return a1.y < b1.y)
 		for c: Vector3i in wall:
@@ -227,16 +229,14 @@ func _run() -> void:
 	var sp := v._valley_spells()
 	sp.sync_build = true
 	await frames(40)
-	var house := {}
-	for row: Dictionary in v.world.landscape.site_plan.sites:
-		if String(row.type) == "cottage":
-			house = row
-			break
-	var hx := sp.site_xf(house)
-	var yard: Vector3 = hx * Vector3(0.0, 0.0, 5.4)
-	_dig_box(yard, 1.0, 0.5)
+	var spot := _yard_spot(sp)
+	_ok("GW8", "there is a cottage in whose yard one may dig", not spot.is_empty(), str(spot))
+	var yard: Vector3 = spot.get("at", Vector3.ZERO)
+	var hx: Transform3D = spot.get("xf", Transform3D.IDENTITY)
+	var took8 := _dig_box(yard, 0.5, 0.5)
 	await settle_ground()
 	await frames(40)
+	print("    the trench: %.2f m deep of %d cells" % [EarthWaysEarth.dug_depth(v, yard.x, yard.z), took8])
 	var site := sp.ensure_site_near(hx.origin)
 	await frames(10)
 	var bared := 0
@@ -245,11 +245,31 @@ func _run() -> void:
 		for dx in range(-6, 7):
 			if site.region.inside_cell(c0m + Vector3i(dx, 0, 0)) and int(site.region.sim.get_cell(c0m + Vector3i(dx, 0, 0))) == 0:
 				bared += 1
-	_ok("GW8", "a trench by a cottage is gone from the cottage's matter when it wakes", site != null and bared >= 12, "%d of 13 cells open, %d taken out" % [bared, ways().ditch.bared])
+		print("    its box %s holds the trench: %s" % [str(EarthWaysDitch._yard(site)), EarthWaysDitch._yard(site).has_point(Vector2(yard.x, yard.z))])
+	_ok("GW8", "a trench by a cottage is gone from the cottage's matter when it wakes", site != null and bared >= 12, "%d of 13 cells open, %d taken out, site %s" % [bared, ways().ditch.bared, site.site_id if site != null else "none"])
 	_ok("GW4", "nobody new has heard of the grave since it was mended", _know(ev) <= know1 + 2, "%d, %d" % [know1, _know(ev)])
 	_ok("GW9", "0 SCRIPT ERROR in the run", trap.count == 0, str(trap.lines))
 	await _finish()
 	quit(_failed)
+
+
+## Open ground in a cottage's yard, the side away from its wall, where a player's own spade is let in: {at, xf}.
+func _yard_spot(sp: ValleySpellCaster) -> Dictionary:
+	var e := EarthWaysEarth.node(v)
+	for row: Dictionary in v.world.landscape.site_plan.sites:
+		if String(row.type) != "cottage":
+			continue
+		var hx := sp.site_xf(row)
+		for z: float in [5.0, 5.5, 6.0, 6.5, 4.6]:
+			for x: float in [0.0, 1.5, -1.5, 3.0, -3.0]:
+				var at: Vector3 = hx * Vector3(x, 0.0, z)
+				var may := true
+				for o: Vector2 in [Vector2(-0.4, -0.4), Vector2(0.4, -0.4), Vector2(-0.4, 0.4), Vector2(0.4, 0.4)]:
+					var y := EarthWaysEarth.base_y(v, at.x + o.x, at.z + o.y)
+					may = may and bool((e.call(&"may_dig", slot, EarthWaysEarth.cell_of(Vector3(at.x + o.x, y - 0.1, at.z + o.y))) as Dictionary).ok)
+				if may:
+					return {"at": at, "xf": hx, "id": row.id}
+	return {}
 
 
 func _know(ev: int) -> int:
@@ -275,29 +295,41 @@ func _water(p: Vector2) -> float:
 ## A place on the river's bank where low ground runs away from the water: {p (the first dry step), d (away), level}.
 func _bank() -> Dictionary:
 	var w := v.world
-	for ix in range(-90, 91, 3):
-		for iz in range(-90, 91, 3):
+	var e_node := EarthWaysEarth.node(v)
+	var why := {}
+	for ix in range(-240, 241, 4):
+		for iz in range(-170, 241, 2):
 			var p := Vector2(ix, iz)
 			var e := w.river_edge_at(p.x, p.y)
-			if e < 0.5 or e > 1.2 or w.road_edge_at(p.x, p.y) < 6.0:
+			if e < 0.3 or e > 2.0:
 				continue
 			var g := Vector2(w.river_edge_at(p.x + 0.5, p.y) - w.river_edge_at(p.x - 0.5, p.y), w.river_edge_at(p.x, p.y + 0.5) - w.river_edge_at(p.x, p.y - 0.5))
 			if g.length() < 0.2:
+				why["flat"] = int(why.get("flat", 0)) + 1
 				continue
 			var d := g.normalized()
-			for k in 12:                             # back to the last dry column
+			for k in 20:                             # back to the last dry column
 				if is_finite(_water(p - d * 0.25)):
 					break
 				p -= d * 0.25
-			if not is_finite(_water(p - d * 0.25)):
-				continue
 			var lvl := _water(p - d * 0.25)
-			var ok := true
-			for s: float in [0.0, 1.2, 2.4, 3.6]:
+			if not is_finite(lvl) or is_finite(_water(p)):
+				why["dry"] = int(why.get("dry", 0)) + 1
+				continue
+			var bad := ""
+			for s: float in [0.0, 0.8, 1.6, 2.4]:
 				var q := p + d * s
-				ok = ok and w.terrain_y_at(q.x, q.y) < lvl + 1.6 and w.terrain_y_at(q.x, q.y) > lvl and not is_finite(_water(q)) and w.landscape._is_building_clear(q.x, q.y)
-			if ok:
+				var y := EarthWaysEarth.base_y(v, q.x, q.y)
+				if y > lvl + 2.0:
+					bad = "high"
+				elif s > 0.7 and y <= lvl:
+					bad = "low"
+				elif s > 0.7 and e_node.has_method(&"may_dig") and not bool((e_node.call(&"may_dig", slot, EarthWaysEarth.cell_of(Vector3(q.x, y - 0.1, q.y))) as Dictionary).ok):
+					bad = "may not"
+			if bad == "":
 				return {"p": p, "d": d, "level": lvl}
+			why[bad] = int(why.get(bad, 0)) + 1
+	print("    no bank: %s" % str(why))
 	return {}
 
 

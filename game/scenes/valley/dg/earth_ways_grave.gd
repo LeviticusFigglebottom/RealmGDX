@@ -210,7 +210,7 @@ func lay(lv: Node, slot: int) -> String:
 	if String(d.state) != "lying" or EarthWaysEarth.gone(lv, hole(lv, at)) < 0.95:
 		return EarthWays.word("dead_lay_shallow")
 	_step_back(lv, at)
-	EarthWaysEarth.fill(lv, -1, hole(lv, at), EarthWaysEarth.MAT_EARTH)
+	EarthWays.of(lv).close_ground(lv, hole(lv, at), EarthWaysEarth.MAT_EARTH)
 	d["state"] = "buried"
 	d["by"] = slot
 	d["tick"] = EarthWays.tick_of(lv)
@@ -251,7 +251,7 @@ func mend(lv: Node, slot: int, id: String) -> String:
 		return EarthWays.word("mound_mend_short") % VoiceWords.money(int(m.cp))
 	var at := _mound_at(lv, id)
 	_step_back(lv, at)
-	EarthWaysEarth.fill(lv, -1, hole(lv, at), EarthWaysEarth.MAT_EARTH)
+	EarthWays.of(lv).close_ground(lv, hole(lv, at), EarthWaysEarth.MAT_EARTH)
 	ValleyLawLife.pass_minutes(lv, int(num("rob_min")))
 	m["state"] = "mended"
 	m["cp"] = 0

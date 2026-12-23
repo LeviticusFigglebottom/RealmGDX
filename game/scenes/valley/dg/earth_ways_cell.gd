@@ -173,7 +173,7 @@ func _caught(lv: Node, slot: int, t: String) -> String:
 		if not EarthWaysEarth.solid(lv, c):
 			open.append(c)
 	open.reverse()
-	EarthWaysEarth.fill(lv, -1, open.slice(0, ceili(open.size() * num("stamp_back"))), EarthWaysEarth.MAT_EARTH)
+	EarthWays.of(lv).close_ground(lv, open.slice(0, ceili(open.size() * num("stamp_back"))), EarthWaysEarth.MAT_EARTH)
 	return EarthWays.word("cell_heard") % ValleyLawLife._hours(_law(lv).minutes_left(slot)) + EarthWays.word("cell_heard_" + t)
 
 
@@ -228,6 +228,6 @@ func tick(lv: Node, slot: int, ew: EarthWays) -> void:
 		var a: Variant = lv.get(&"player_actor")
 		var g := line_of(lv)
 		if a is Node3D and not g.is_empty() and ((a as Node3D).global_position - (g.at as Vector3)).length() > 12.0:
-			EarthWaysEarth.fill(lv, -1, path(lv), EarthWaysEarth.MAT_STONE)
+			EarthWays.of(lv).close_ground(lv, path(lv), EarthWaysEarth.MAT_STONE)
 			cs["paved"] = 1
 			ew.say(lv, EarthWays.word("cell_paved"), slot)

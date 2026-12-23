@@ -41,10 +41,16 @@ static func ground_y(lv: Node, x: float, z: float) -> float:
 	return float((w as Object).call(&"ground_y_at", x, z)) if w is Object and is_instance_valid(w) else 0.0
 
 
-## The natural ground's height, whatever has been dug out of it.
+## The natural ground's height, whatever has been dug out of it (the world's own answers have the holes in them): the
+## voxel field's, else the world as it was made.
 static func base_y(lv: Node, x: float, z: float) -> float:
 	var w: Variant = lv.get(&"world")
-	return float((w as Object).call(&"terrain_y_at", x, z)) if w is Object and is_instance_valid(w) else 0.0
+	if not (w is Object) or not is_instance_valid(w):
+		return 0.0
+	if w is ValleyWorld:
+		var f := (w as ValleyWorld).terrain_field_at(x, z)
+		return f.height_at(x, z) if f != null else (w as ValleyWorld).natural_y_at(x, z)
+	return float((w as Object).call(&"terrain_y_at", x, z))
 
 
 ## The cells of `cells` that lie in the natural ground (not in the air over it).
@@ -91,6 +97,7 @@ static func fill(lv: Node, slot: int, cells: Array[Vector3i], mat: int) -> int:
 		return 0
 	var a: Variant = lv.get(&"player_actor")
 	var body := (a as Node3D).global_position if a is Node3D and is_instance_valid(a) else Vector3.INF
+	var led: Variant = e.get(&"ledger")
 	var order := cells.duplicate()
 	order.sort_custom(func(p1: Vector3i, p2: Vector3i) -> bool: return p1.y < p2.y)      # earth lies on earth: from the bottom up
 	var n := 0
@@ -99,7 +106,10 @@ static func fill(lv: Node, slot: int, cells: Array[Vector3i], mat: int) -> int:
 		if body.is_finite() and Vector2(p.x - body.x, p.z - body.z).length() < BODY_M and p.y > body.y - 0.3 and p.y < body.y + 2.0:
 			continue                                  # nobody is buried where he stands
 		if not bool(e.call(&"solid", c)):
-			e.call(&"set_block", slot, c, mat)
+			var m := mat
+			if mat == MAT_EARTH and led is EarthLedger:
+				m = maxi(1, (led as EarthLedger).natural(c))      # closed ground is nature's again, and the save forgets it
+			e.call(&"set_block", slot, c, m)
 			if bool(e.call(&"solid", c)):
 				n += 1
 	return n

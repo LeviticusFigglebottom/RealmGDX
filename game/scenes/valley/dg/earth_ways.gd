@@ -28,6 +28,7 @@ var _card: InteractionCardPresenter = null
 var _card_part := ""
 var _card_ref: Dictionary = {}
 var _acc := 0.0
+var _to_close: Array = []         # [cells, material, tries]: ground still open because somebody stood in it a moment ago
 
 
 static func of(lv: Node) -> EarthWays:
@@ -207,7 +208,7 @@ static func find_ground(lv: Node, near: String, offset: Array, room := 0.0) -> V
 				var hr := w.height_range_at(p.x, p.y, room, room)
 				ok = hr.y - hr.x <= 0.75
 			if ok:
-				return Vector3(p.x, w.terrain_y_at(p.x, p.y), p.y)
+				return Vector3(p.x, EarthWaysEarth.base_y(lv, p.x, p.y), p.y)
 	return Vector3.INF
 
 
@@ -324,6 +325,23 @@ func say(lv: Node, line: String, slot := -1) -> void:
 		(hud as Object).call(&"show_toast", line)
 
 
+## Puts earth back into `cells`; what cannot be yet (somebody still stands there) is tried again for some seconds.
+func close_ground(lv: Node, cells: Array[Vector3i], mat: int) -> void:
+	EarthWaysEarth.fill(lv, -1, cells, mat)
+	if EarthWaysEarth.gone(lv, cells) > 0.0:
+		_to_close.append([cells, mat, 60])
+
+
+func _close_on(lv: Node) -> void:
+	var keep: Array = []
+	for q: Array in _to_close:
+		EarthWaysEarth.fill(lv, -1, q[0] as Array[Vector3i], int(q[1]))
+		q[2] = int(q[2]) - 1
+		if int(q[2]) > 0 and EarthWaysEarth.gone(lv, q[0] as Array[Vector3i]) > 0.0:
+			keep.append(q)
+	_to_close = keep
+
+
 # ------------------------------------------------------------------ the frame
 
 func on_valley_tick(lv: Node, dt: float) -> void:
@@ -334,6 +352,8 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	if state(lv) == null or lv.get(&"world") == null or lv.get(&"player_actor") == null:
 		return
 	var slot := slot_of(lv)
+	if not _to_close.is_empty():
+		_close_on(lv)
 	cell.tick(lv, slot, self)
 	siege.tick(lv, slot, self)
 	grave.tick(lv, slot, self)

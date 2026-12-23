@@ -152,7 +152,7 @@ func dig_spell(lv: Node, slot: int) -> String:
 			if not EarthWaysEarth.solid(lv, c):
 				open.append(c)
 		open.reverse()
-		EarthWaysEarth.fill(lv, -1, open.slice(0, ceili(open.size() * num("stamp_back"))), EarthWaysEarth.MAT_EARTH)
+		EarthWays.of(lv).close_ground(lv, open.slice(0, ceili(open.size() * num("stamp_back"))), EarthWaysEarth.MAT_EARTH)
 		var a := lv.get(&"player_actor") as RigActor
 		if a != null and a.vitals != null:
 			a.vitals.hp = maxf(1.0, a.vitals.hp - num("hurt_hp"))
@@ -215,7 +215,7 @@ func _on_raid_closed(outcome: int, _lost: Array, _b: Dictionary, slot: int, lv_r
 		ws.siege["relief_days"] = int(ws.siege.get("relief_days", 0)) + int(num("raid_relief_days"))
 	else:
 		# the camp finds the hole and stops it
-		EarthWaysEarth.fill(lv, -1, path(lv), EarthWaysEarth.MAT_STONE)
+		EarthWays.of(lv).close_ground(lv, path(lv), EarthWaysEarth.MAT_STONE)
 	s.call(&"sync_all")
 	var line := EarthWays.word("siege_raid_won" if won else "siege_raid_lost")
 	EarthWays.of(lv).say(lv, line, slot)
