@@ -323,6 +323,11 @@ func water_material(base: ShaderMaterial) -> ShaderMaterial:
 	return m
 
 
+## Gives another material the country's colours (the view from under the water).
+func dress_water(m: ShaderMaterial) -> void:
+	_set_common(m)
+
+
 # ------------------------------------------------------------------ CPU mirror (pictures, tests, far ground)
 
 func _pc(row: int, col: int) -> Color:

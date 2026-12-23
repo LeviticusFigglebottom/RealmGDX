@@ -1106,7 +1106,7 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 						unit = 1
 						if (dd <= pr - 0.5 or pr == 0.0) and not (worn and int(pd[4]) < 0):
 							pad_mat = int(pd[4])
-				if bool(pd[8]) and dd <= pr - 0.5:
+				if bool(pd[8]) and dd < pr + 1.0 and Vector2(x - float(pd[0]), z - float(pd[1])).length() <= pr - 0.55 + 0.75 * (ValleyLandscapeBuilder._vnoise(x * 1.7, z * 1.7, s + 623) - 0.35):
 					worn = true                               # a path trodden through the road's grass verge: its ground, at the road's own height
 					pad_mat = int(pd[4])
 			var q := int(round(h * INV_CELL / float(unit))) * unit

@@ -9,11 +9,15 @@ render_mode blend_mix, depth_draw_always, cull_disabled, shadows_disabled, specu
 // dark and shining where it is wet, lit by ripples where it lies under. Clear, murky (duckweed) and icy water come from the
 // biome (region_look: the water's clarity, the snow flag), and so do the shore's colours.
 // A falling face is the river's dark water in sliding streams with a glassy lip, white at its foot.
-// No screen or depth texture is read, so it costs no extra pass.
+// Near the eye it reads the depth behind it: a swimmer or a stone close under the surface is seen, and goes with the depth over
+// it. From below it is a bright window straight up and the river's own dark everywhere else (river_body.gdshaderinc).
 // Vertex data: water_surface.gd.
 
 global uniform vec3 sky_zenith;
 global uniform vec3 sky_horizon;
+global uniform vec4 sky_sun;
+
+uniform sampler2D depth_tex : hint_depth_texture, filter_nearest, repeat_disable;
 
 uniform vec3 deep_color : source_color = vec3(0.045, 0.150, 0.165);
 uniform vec3 shallow_color : source_color = vec3(0.20, 0.38, 0.32);
@@ -30,13 +34,20 @@ uniform float pool_y = -1.6;         // the water level at the foot of the falls
 uniform float fall_top_y = 10.95;    // the upper river
 
 #include "res://shaders/include/region_look.gdshaderinc"
+#include "res://shaders/include/river_body.gdshaderinc"
 
 varying vec3 wpos;
 varying vec3 wnrm;
 varying vec2 flow;
 
 float h21(vec2 p) {
-	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+	// Whole-number hash. The sine one gave a lattice corner another value from each of its cells (the driver folds `i + 1` into
+	// the product, the last bit differs): the ripples broke along every cell, cracked plates under the eye.
+	uvec2 u = uvec2(ivec2(round(p * 10.0)));
+	uint n = u.x * 1597334673u ^ u.y * 3812015801u;
+	n = (n ^ (n >> 15u)) * 2246822519u;
+	n = (n ^ (n >> 13u)) * 3266489917u;
+	return float((n ^ (n >> 16u)) >> 8u) / 16777216.0;
 }
 
 float vnoise(vec2 p) {
@@ -108,6 +119,9 @@ float caustic(vec2 p) {
 }
 
 void vertex() {
+	if (COLOR.a < 0.5) {
+		VERTEX.y += 0.02;                // the shore's skin lies on the ground, not in it: where the two were level it broke into rings of dots
+	}
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wnrm = NORMAL;
 	flow = UV2;
@@ -160,7 +174,7 @@ void fragment() {
 		float peb = 0.0;
 		if (dist < 45.0) {
 			for (int lay = 0; lay < 2; lay++) {
-				float sz = lay == 0 ? mix(0.62, 0.26, beach) : mix(0.24, 0.12, beach);
+				float sz = lay == 0 ? 0.44 : 0.18;      // one size of lattice: one that went with the beach swept the stones into rings of dots
 				vec2 g = (wpos.xz + (vec2(tnoise(wpos.xz * 5.0), tnoise(wpos.xz * 5.0 + 7.0)) - 0.5) * 0.10) / sz + float(lay) * 17.0;
 				vec2 c0 = floor(g);
 				for (int k = 0; k < 4; k++) {
@@ -170,7 +184,7 @@ void fragment() {
 					float turn = h21(c1 + 13.0) * 3.14;
 					vec2 d = g - c1 - off;
 					d = vec2(d.x * cos(turn) - d.y * sin(turn), (d.x * sin(turn) + d.y * cos(turn)) * (1.15 + 0.7 * r));
-					float rad = 0.22 + 0.24 * r;
+					float rad = (0.22 + 0.24 * r) * mix(1.15, 0.72, beach);
 					float l = length(d);
 					float on = step(h21(c1 + 1.0), drift * (lay == 0 ? 0.65 : 0.85) + 0.02) * (1.0 - smoothstep(rad * 0.86, rad, l));
 					if (on > 0.0) {
@@ -198,6 +212,7 @@ void fragment() {
 		col *= mix(1.0, 0.46, wet);
 		rough = mix(0.95, mix(mix(0.62, 0.30, shine), 0.7, peb), wet);
 		spec = mix(0.2, 0.42, wet) * (1.0 - 0.6 * peb);
+		spec *= smoothstep(-0.06, 0.0, over);            // what the water covers does not glare through it
 		// The last wash's edge: a thread of foam left on the sand, gone again.
 		float line = smoothstep(0.022, 0.0, abs(over - wash - 0.012 + (n2 - 0.5) * 0.03)) * step(0.0, over);
 		col = mix(col, foam_color, line * 0.5 * near * smoothstep(0.38, 0.62, tnoise(wpos.xz * 1.1 + TIME * 0.04)));
@@ -215,6 +230,14 @@ void fragment() {
 			discard;
 		}
 		ALBEDO = col * shore_gain;
+		float drowned = wpos.y - over - CAMERA_POSITION_WORLD.y;
+		if (over < 0.0 && drowned > 0.0) {                 // the eye is under too: the river lies between
+			vec3 left = river_left(dist, clear);
+			ALBEDO *= left;
+			glow = river_glow(sc_, dc_, drowned) * (1.0 - left);
+			spec = 0.0;
+			rough = 1.0;
+		}
 	} else if (abs(wnrm.y) < 0.5) {
 		// ---- a falling face. UV.x is the height it lands at, UV.y the lip it pours from: streams that slide down at their own
 		// pace, lighter and darker, white threads among them, a glassy curl at the lip and foam where it lands.
@@ -328,8 +351,41 @@ void fragment() {
 		col = mix(col, foam_color, foam * 0.92);
 		alpha = mix(alpha, 0.96, foam);
 		glow *= 1.0 - foam * 0.85;
+		float under_eye = wpos.y - CAMERA_POSITION_WORLD.y;
+		if (under_eye > 0.0) {
+			// From below: the sky through a round window overhead, its rim bright and broken by the ripples; past it the
+			// surface gives back the dark of the river.
+			vec3 ray = (INV_VIEW_MATRIX * vec4(-VIEW, 0.0)).xyz;
+			float up_r = ray.y + dot(tilt, ray.xz) * 1.6;
+			float window = smoothstep(0.56, 0.74, up_r);
+			float rim = smoothstep(0.50, 0.62, up_r) * (1.0 - smoothstep(0.64, 0.80, up_r));
+			vec3 body_c = river_glow(sc_, dc_, under_eye);
+			vec3 left = river_left(dist, clear);
+			vec3 back = body_c * (0.80 + 0.9 * (c0 - 0.5)) + body_c * rim * 0.9 + foam_color * foam * body_c;
+			float through = window * (1.0 - foam * 0.8);
+			vec3 seen = back * left * (1.0 - through) + body_c * (1.0 - left);
+			alpha = 1.0 - through * dot(left, vec3(0.3333)) * 0.9;
+			glow = seen / max(alpha, 0.05);
+			col = vec3(0.0);
+			foam = 1.0;
+		} else if (dist < 45.0) {
+			// What stands between the surface and the bed is as deep as itself, not as the bed under it. (The bed's own steps stand
+			// up to 0.4 m over the smooth depth of the vertices: they are bed, or a grey sheet with a hard edge lies in the river.)
+			vec4 bp = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, texture(depth_tex, SCREEN_UV).r, 1.0);
+			bp.xyz /= bp.w;
+			float dv = wpos.y - (INV_VIEW_MATRIX * vec4(bp.xyz, 1.0)).y;
+			float seen_m = max(dv, (length(bp.xyz) - dist) * 0.35) * mix(3.2, 1.0, smoothstep(0.2, 0.65, clear));
+			float thing = smoothstep(0.45, 0.85, metres - dv) * (1.0 - smoothstep(30.0, 45.0, dist)) * (1.0 - foam);
+			// A quarter of the river's colour at once, half of it half a metre down, gone by two and a half: a man treading water
+			// stands in it and not on it. Where it cuts him runs a thin pale line.
+			float over_it = 0.26 * smoothstep(0.0, 0.05, seen_m) + 0.42 * (1.0 - exp(-seen_m * 2.0)) + 0.29 * smoothstep(1.4, 2.6, seen_m);
+			alpha = mix(alpha, min(alpha, max(over_it, fres * 0.85) * smoothstep(0.0, 0.05, brim)), thing);
+			float cut = thing * near * smoothstep(0.0, 0.006, dv) * (1.0 - smoothstep(0.012, 0.035, dv)) * 0.45;
+			col = mix(col, foam_color, cut);
+			alpha = max(alpha, cut);
+		}
 		rough = mix(mix(0.26, 0.36, run) + 0.22 * smoothstep(20.0, 90.0, dist), 0.7, foam);
-		spec = 0.32;                         // the sun on it is a scatter of glints, not one hot plate
+		spec = under_eye > 0.0 ? 0.0 : 0.32;                         // the sun on it is a scatter of glints, not one hot plate
 		NORMAL = up_v;
 		ALBEDO = col * gain;
 	}

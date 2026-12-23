@@ -221,7 +221,7 @@ void fragment() {
 			alb = mix(alb, d, fade);
 		} else if (mat == M_ROCK || mat == M_WET) {
 			// Bedding: slabs with fine cracks.
-			vec3 s = region_look ? bedrock(v) : slabs(v, vec2(14.0, 9.0));
+			vec3 s = bedrock(v);
 			alb = mix(alb, mix(alb * (1.0 + s.y * 0.05), alb * 0.70, s.x), fade);
 			if (region_look) {
 				// The beds the hill is made of run on through it, level but for a slow swell: seen from afar as well.
@@ -229,12 +229,31 @@ void fragment() {
 				alb *= 0.90 + 0.20 * vnoise(vec2(lie, 4.5)) * (1.0 - 0.5 * smoothstep(0.93, 1.0, world_nrm.y)) + 0.05 * vnoise(vec2(lie * 3.7, 9.5));
 			}
 			if (mat == M_WET) {
-				rough = 0.42;                // spray-wet: a dull sheen
-				spec = 0.38;
+				rough = 0.62;                // spray-wet: a dull sheen, not a sheet of sky
+				spec = 0.20;
 			}
 		} else if (mat == M_SAND || mat == M_SILT) {
-			float ripple = mod(floor((v.x + floor(vnoise(v * 0.05) * 6.0)) / 3.0), 2.0);
-			alb = mix(alb, alb * (0.96 + 0.07 * ripple), fade);
+			float ripple = mod(floor((v.x + floor(vnoise(v * 0.05) * 6.0)) / 3.0), 2.0) * smoothstep(0.45, 0.7, vnoise(v * 0.021 + 5.0));
+			vec3 d = alb * (0.96 + 0.07 * ripple);
+			if (mat == M_SILT) {
+				// A river's bed: mud in drifts, and round stones washed together between them.
+				float drift = vnoise(v * 0.018 + 27.0) * 0.7 + vnoise(v * 0.07 + 3.0) * 0.3;
+				d *= 0.82 + 0.36 * drift;
+				for (int lay = 0; lay < 2; lay++) {
+					float cell = lay == 0 ? 13.0 : 6.0;
+					vec2 q = v + float(lay) * 31.0;
+					vec2 c = floor(q / cell);
+					float r = h2(c + 61.0);
+					float rad = cell * (0.20 + 0.26 * r);
+					vec2 o = (c + 0.5) * cell + (vec2(h2(c + 3.0), h2(c + 9.0)) - 0.5) * (cell - rad * 2.0);
+					float l = length((q - o) * vec2(1.0, 1.0 + 0.5 * h2(c + 17.0)));
+					if (l < rad && h2(c + 5.0) < smoothstep(0.62, 0.34, drift) * 0.9 + 0.04) {
+						vec3 stone = vec3(dot(alb, vec3(0.34)) * 1.25) * mix(vec3(1.06, 1.0, 0.90), vec3(0.92, 1.0, 1.06), h2(c + 23.0));
+						d = stone * (0.72 + 0.55 * h2(c + 41.0)) * (l > rad - 1.2 ? 0.72 : 1.0);
+					}
+				}
+			}
+			alb = mix(alb, d, fade);
 		} else if (mat == M_STUBBLE) {
 			float rowz = mod(floor(v.y / 2.0), 3.0);
 			alb = mix(alb, alb * (rowz < 1.0 ? 0.80 : 1.04), fade);
@@ -255,7 +274,7 @@ void fragment() {
 		float x = f.x + floor(h1(row) * 12.0);
 		float wide = 12.0;
 		float bed = mod(f.y, 8.0) < 1.0 ? 1.0 : 0.0;
-		if (region_look) {
+		if (region_look || !(mat == M_FLAG || mat == M_COBBLE || mat == M_COBBLE_Z || mat == M_KERB)) {
 			// A crag's face, not a wall's: beds that run on or stop, cracks far apart and at no fixed step.
 			wide = 18.0 + floor(h1(row + 5.0) * 30.0);
 			bed *= step(0.35, vnoise(vec2(f.x * 0.03, row * 3.1)));
