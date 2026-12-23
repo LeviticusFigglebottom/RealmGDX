@@ -9,6 +9,7 @@ extends "res://tests/qa/pt2/pt_look.gd"
 var seed_v := 1
 var way := ""
 var part := "a"
+var preset := ""         # the world's own card in New Journey
 
 
 func fact(what: String) -> void:
@@ -87,6 +88,7 @@ func _run() -> void:
 			"seed": seed_v = int(kv[1])
 			"way": way = kv[1]
 			"part": part = kv[1]
+			"preset": preset = kv[1]
 	DirAccess.make_dir_recursive_absolute(out)
 	p = PT.new(self, "pq_look")
 	var tmp := OS.get_user_data_dir().path_join("look_" + part)
@@ -108,6 +110,13 @@ func _run() -> void:
 			eb.pressed.emit()
 	for _i in 10:
 		await process_frame
+	if preset != "":
+		var pb := menu._preset_cards_buttons.get(preset) as Button
+		print("[look] the world '%s': %s of %s" % [preset, pb != null, str(menu._preset_cards_buttons.keys())])
+		if pb != null:
+			pb.pressed.emit()
+			for _i in 10:
+				await process_frame
 	if part == "a":
 		await shot("new_journey")
 	(menu.find_child("WizardQuickBeginButton", true, false) as Button).pressed.emit()

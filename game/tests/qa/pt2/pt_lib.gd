@@ -110,6 +110,14 @@ func boot_clicks(experience_id := "", seed_val := 11) -> bool:
 		boot_info["seed_typed"] = seed_val
 	for _i in 2:
 		await tree.process_frame
+	for arg2: String in OS.get_cmdline_user_args():         # preset=dark_age: the world's own card, clicked
+		if arg2.begins_with("preset="):
+			var pb := menu._preset_cards_buttons.get(arg2.trim_prefix("preset=")) as Button
+			boot_info["preset_button"] = pb != null
+			if pb != null:
+				pb.pressed.emit()
+				for _i in 6:
+					await tree.process_frame
 	if experience_id != "":
 		var eb := menu.find_child("Experience_" + experience_id, true, false) as Button
 		boot_info["experience_button"] = eb != null

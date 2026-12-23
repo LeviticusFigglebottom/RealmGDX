@@ -141,6 +141,8 @@ func _run() -> void:
 			await p.close_all()
 			while float(p.v.atmosphere_rig.get_hour()) < 8.2:
 				await p.idle(1.0)
+	for t: String in heard:
+		print("[said] %s | %s | %s" % [heard[t][0], heard[t][2], t])
 	print("[eve] prompts met: %s" % str(p.prompts_seen.keys()))
 	print("[eve] goals %s" % JSON.stringify(p.goal_log).left(1500))
 	print("[eve] stuck %d, errors %d %s" % [p.stuck_spots.size(), p.trap.count, str(p.trap.lines).left(900)])
