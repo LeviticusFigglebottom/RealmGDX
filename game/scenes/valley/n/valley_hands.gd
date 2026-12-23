@@ -24,6 +24,10 @@ const E := preload("res://people/people_enums.gd")
 const COUNTERS: Array[String] = ["days", "since", "account", "mood", "hurt", "stopped", "kept", "scold", "praise", "bonus", "low", "quiet", "taken", "told", "found", "spoke", "tended", "answered", "staff", "carry", "brought"]
 
 static var _doc: Dictionary = {}
+## People of other places who may be hired like the town's own (lane DG: the settlers of a player's hamlet): rows of the
+## data's `people` shape (kin and cousin may be ""). Whoever adds them does so before ValleyLand.build, on every load: a
+## hand whose row is not known then is dropped from the save's list.
+static var extra_rows: Array[Dictionary] = []
 
 var land: ValleyLand = null
 var log_lines: Array[String] = []         # what was told, newest last (tests)
@@ -51,8 +55,12 @@ static func word(key: String, args: Dictionary = {}) -> String:
 	return VoiceWords.fill(String((data().get("words", {}) as Dictionary).get(key, key)), args)
 
 
+static func people() -> Array:
+	return (data().get("people", []) as Array) + extra_rows
+
+
 static func person_row(key: String) -> Dictionary:
-	for p: Dictionary in data().get("people", []):
+	for p: Dictionary in people():
 		if String(p["key"]) == key:
 			return p
 	return {}
@@ -165,7 +173,7 @@ static func seekers(rec: Dictionary, draw: Callable) -> Array[String]:
 	var out: Array[String] = []
 	var rest: Array = []
 	var i := 0
-	for p: Dictionary in data().get("people", []):
+	for p: Dictionary in people():
 		var k := String(p["key"])
 		i += 1
 		if busy.has(k) or int((rec["gone"] as Dictionary).get(k, 0)) > 0:
@@ -291,7 +299,7 @@ func person_id(key: String) -> int:
 	var st: Object = (dl as ValleyDeeds).ensure()
 	id = int(st.call(&"add_person", {"key": key, "name": String(p["name"]), "first": String(p["first"]), "sex": String(p["sex"]), "role": "role.laborer", "job": "laborer",
 		"traits": p["traits"], "age_band": String(p["age_band"]), "wealth": 6, "home": st.get(&"venue"), "location": st.get(&"venue")}))
-	var kin := (dl as ValleyDeeds).person_by_key(String(p["kin"]))
+	var kin := (dl as ValleyDeeds).person_by_key(String(p["kin"])) if String(p["kin"]) != "" else 0
 	if kin != 0:
 		st.call(&"set_rel", id, kin, 450, 220, E.B_KIN)
 		st.call(&"set_rel", kin, id, 450, 220, E.B_KIN)
