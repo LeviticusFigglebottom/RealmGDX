@@ -10,3 +10,4 @@
 - 2026-12-23 09:58 UTC: new GT8 session started (4 cores, 15 GB); the earlier one stopped after 07:30. Building the Linux toolchain next, then its unfinished requests.
 - 2026-12-23 09:59 UTC: GT8 goes on with 1223_071447_dungeons (9 parts), then 1223_051943_dungeons (begun again from the start; its rows were lost with the old box). 051948, 051952, 051957, 052001 and 052006 are free for any idle runner until GT8 claims them in a RES.
 - heartbeat 2026-12-23 10:28 UTC: running mo.test_site_dungeon_build mo.test_site_dungeon_entrance mo.test_site_dungeon_play wf.1; 3 parts waiting
+- 2026-12-23 10:28 UTC: GT8 wrote a claim over GT5's of 051948 (10:28) by mistake; GT5's file is put back, GT5 keeps the request, GT8 ran nothing of it.
