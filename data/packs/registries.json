@@ -500,6 +500,11 @@
    ]
   },
   {
+   "id": "audio.deeds",
+   "match": "audio/deeds.json",
+   "collections": []
+  },
+  {
    "id": "audio.fires",
    "match": "audio/fires.json",
    "collections": []
