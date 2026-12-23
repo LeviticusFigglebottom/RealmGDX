@@ -29,7 +29,7 @@ func _ok(gate: String, label: String, cond: bool, detail := "") -> void:
 
 func _data() -> void:
 	var names := {}
-	for f: String in ["res://audio/creature_sounds.json", "res://audio/mount_sounds.json"]:
+	for f: String in ["res://audio/creature_sounds.json", "res://audio/mount_sounds.json", "res://audio/sounds.json"]:
 		for e: Dictionary in (JSON.parse_string(FileAccess.get_file_as_string(f)) as Dictionary)["sounds"]:
 			names[String(e["name"])] = true
 	var doc := AiData.load_doc("animal_voices")
