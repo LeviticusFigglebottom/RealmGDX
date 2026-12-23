@@ -175,4 +175,6 @@ Run on claude/prod-moments-one 7ebcd06d, as the text asks; one process a kind, `
 
 op_lint: 0 open operators. **spire MO2 is still red on 7ebcd06d:** hold 1, unchanged since e9dc630d: from the winding stair K02 at (115, 48, 660) on, level 2 with its rooms, the key at (81, 24, 444), the lock, link K03, the shortcut's works and the boss at (484, 24, 584) are out of reach. Keeping off stairs, doors and bridges mended hold 0 but not this one, so here the piece must shut the way by something else (whole line below).
 
+**Final: 19 of 20 kinds green, spire red** as told above.
+
 
