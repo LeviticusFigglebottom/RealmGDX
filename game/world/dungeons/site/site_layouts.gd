@@ -750,6 +750,8 @@ class Lay extends RefCounted:
 			if b.size.x * b.size.y > 1:
 				ch += 8
 			var fy := int(r.floor_y)
+			if String(r.role) == "boss":
+				ch = maxi(ch, int(K.get("boss_ceil", 64)))
 			ch = mini(ch, size_y - 8 - fy)
 			r.c = Vector2i(cx, cz)
 			r.h = Vector2i(hx, hz)

@@ -642,6 +642,7 @@
     24,
     40
    ],
+   "boss_ceil": 78,
    "ceil": [
     48,
     72
@@ -1745,7 +1746,7 @@
     "den": 0.3
    }
   },
-  "dragon_roost": {"tier_min": 3,
+  "dragon_roost": {
    "origin_story": "cave",
    "style": "den",
    "entrance": "roost_ledge",
@@ -2403,6 +2404,7 @@
     24,
     40
    ],
+   "boss_ceil": 78,
    "ceil": [
     56,
     68
@@ -2672,6 +2674,7 @@
     24,
     40
    ],
+   "boss_ceil": 78,
    "ceil": [
     52,
     68
@@ -2795,6 +2798,7 @@
     24,
     40
    ],
+   "boss_ceil": 78,
    "ceil": [
     52,
     68
