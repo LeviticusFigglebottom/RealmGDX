@@ -2186,7 +2186,7 @@ func _start_far_ground() -> void:
 	for p: Vector2i in order:
 		_far_ground_todo.append([p, mat])
 	_far_dispatch()
-	_home_far_task = WorkerThreadPool.add_task(_home_far_ground.bind(overworld.material()), false, "Belorgard's far ground")
+	_home_far_task = WorkerThreadPool.add_task(_home_far_ground.bind(mat), false, "Belorgard's far ground")
 
 
 ## The river through Belorgard's own upper channel, which is a dry bed in its frozen cells: one water mesh from its
@@ -2230,7 +2230,7 @@ var home_far: MeshInstance3D = null
 
 
 func _home_far_ground(mat: Material) -> void:
-	_home_far_slot["node"] = _mesh_node(home_far_arrays(bel, _ring_cols), mat, "FarGround_home", Vector3.ZERO)
+	_home_far_slot["node"] = _mesh_node(home_far_arrays(bel, _ring_cols, look), mat, "FarGround_home", Vector3.ZERO)
 
 
 ## The far ground's height at the corner before cell (i, j): the lowest of the cells that meet there. A cell's surface so never
@@ -2282,9 +2282,22 @@ static func _far_corner_colour(col: PackedColorArray, W: int, i: int, j: int) ->
 	return sum / maxf(sum.a, 1.0)
 
 
+## What the ground shader is told of Belorgard's ground at a corner: [its lean, hollow -1..1, Vector2(metres of water over it, road
+## 0..1)]. The river has no level of its own in the field, but its edge is known to the metre: half a metre deep a metre in.
+static func _home_far_told(f: F, x: float, z: float) -> Array:
+	var half_c := FAR_CELL * 0.5
+	var w := f.design(f.d_h, x - half_c, z)
+	var e := f.design(f.d_h, x + half_c, z)
+	var n := f.design(f.d_h, x, z - half_c)
+	var s := f.design(f.d_h, x, z + half_c)
+	var hollow := ((w + e + n + s) * 0.25 - f.design(f.d_h, x, z)) * FAR_CV
+	var road := clampf((half_c - f.road_edge_at(x, z)) / FAR_CELL, 0.0, 1.0) * 0.9
+	return [Vector3(w - e, FAR_CELL, n - s).normalized(), clampf(hollow, -1.0, 1.0), Vector2(clampf(f.river_edge_at(x, z) * -0.5, -4.0, 4.0), road)]
+
+
 ## As far_ground_arrays, from Belorgard's frozen cells: FAR_CELL cells under the lowest ground each covers, and a skirt round the
 ## border so that it meets the pages' far ground without a crack.
-static func home_far_arrays(b: ValleyLandscapeBuilder, cols: PackedColorArray) -> Array:
+static func home_far_arrays(b: ValleyLandscapeBuilder, cols: PackedColorArray, lk: RegionBiomeLook = null) -> Array:
 	var f: F = b.voxel_field
 	var K := int(RegionDesign.HALF_B * 2.0 / FAR_CELL)
 	var top := PackedFloat64Array()
@@ -2295,12 +2308,17 @@ static func home_far_arrays(b: ValleyLandscapeBuilder, cols: PackedColorArray) -
 	var water := Color(FAR_WATER).srgb_to_linear()
 	var road := Color(FAR_ROAD).srgb_to_linear()
 	var half_c := FAR_CELL * 0.5
+	var told := is_instance_valid(lk)                          # the ground shader lays the cover, as on the pages' far ground
 	for j in K:
 		for i in K:
 			var cx := -RegionDesign.HALF_B + (float(i) + 0.5) * FAR_CELL
 			var cz := -RegionDesign.HALF_B + (float(j) + 0.5) * FAR_CELL
 			var hr := f.height_range(cx, cz, half_c, half_c)
 			top[j * K + i] = hr.x - FAR_SINK
+			if told:
+				var bi := b.sample_biome(cx, cz)
+				col[j * K + i] = Color(clampf(float(bi["forest_weight"]), 0.0, 1.0), 0.2, clampf(float(bi["rock_weight"]), 0.0, 1.0), 1.0)
+				continue
 			var c := VoxelOverworld._ring_colour(int(round((hr.x + hr.y) * 0.5 / VoxelOverworld.RING_STEP)), (cx + 1024.0) / 8.0 - 0.5, (cz + 1024.0) / 8.0 - 0.5, cols, Color(0, 0, 0), 0.0)
 			c = c.lerp(wood, clampf(float(b.sample_biome(cx, cz)["forest_weight"]), 0.0, 1.0) * 0.85)
 			var rd := f.road_edge_at(cx, cz)
@@ -2314,6 +2332,7 @@ static func home_far_arrays(b: ValleyLandscapeBuilder, cols: PackedColorArray) -
 	var nr := PackedVector3Array()
 	var cl := PackedColorArray()
 	var uv := PackedVector2Array()
+	var uv2 := PackedVector2Array()
 	var ix := PackedInt32Array()
 	var kind := Vector2(0, 2)
 	for j in K:
@@ -2346,7 +2365,17 @@ static func home_far_arrays(b: ValleyLandscapeBuilder, cols: PackedColorArray) -
 				if b0 == v.size() - 4 * (skirt.size() + 1):
 					for k in 4:
 						cl[b0 + k] = _far_corner_colour(col, K, i + (1 if k == 1 or k == 2 else 0), j + (k >> 1))
-				uv.append_array(PackedVector2Array([kind, kind, kind, kind]))
+				if told:
+					for k in 4:
+						var on := Vector2(v[b0 + k].x, v[b0 + k].z)
+						var own := _home_far_told(f, on.x, on.y)
+						nr[b0 + k] = own[0]
+						cl[b0 + k] = _far_corner_colour(col, K, int(round((on.x + RegionDesign.HALF_B) / FAR_CELL)), int(round((on.y + RegionDesign.HALF_B) / FAR_CELL)))
+						cl[b0 + k].a = 0.0                  # no moss
+						uv.append(Vector2(own[1], FAR_KIND))
+						uv2.append(own[2] if b0 == v.size() - 4 * (skirt.size() + 1) else Vector2(-4.0, 0.0))   # no water runs down a skirt
+				else:
+					uv.append_array(PackedVector2Array([kind, kind, kind, kind]))
 				ix.append_array(PackedInt32Array([b0, b0 + 1, b0 + 2, b0, b0 + 2, b0 + 3]))
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
@@ -2354,6 +2383,8 @@ static func home_far_arrays(b: ValleyLandscapeBuilder, cols: PackedColorArray) -
 	arrays[Mesh.ARRAY_NORMAL] = nr
 	arrays[Mesh.ARRAY_COLOR] = cl
 	arrays[Mesh.ARRAY_TEX_UV] = uv
+	if told:
+		arrays[Mesh.ARRAY_TEX_UV2] = uv2
 	arrays[Mesh.ARRAY_INDEX] = ix
 	return arrays
 
