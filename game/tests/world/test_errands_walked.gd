@@ -42,6 +42,9 @@ func _greet(key: String) -> String:
 		var a := p.v.ai_director.residents.agent(key)
 		if a == null or not (a.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK]):
 			return ""
+		var e := FlagonDoor.of(p.v).entry()              # in the Flagon: he sees nobody through its wall
+		if a.pos.distance_to(e["door"]) < 16.0 and (a.pos - (e["door"] as Vector3)).dot(e["out_dir"]) < 0.0:
+			return ""
 		await p.go(a.pos, 1.7)
 		for turn in 8:                                  # they walk on; somebody else may stand nearer
 			a = p.v.ai_director.residents.agent(key)
