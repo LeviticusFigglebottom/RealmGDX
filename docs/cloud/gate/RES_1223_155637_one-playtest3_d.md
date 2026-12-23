@@ -1,6 +1,6 @@
-# Result 1223_155637_one-playtest3_d (part, 36 to come, by GT6)
+# Result 1223_155637_one-playtest3_d (part, 35 to come, by GT6)
 - branch: claude/pc-playtest3 @ c6f5dee3; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 0 red, 36 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **3 pass, 0 red, 35 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 **Core rows 344 (test_world_furnished_inn) to 381 (test_drop_words), taken by GT6 at the lead's word of 13:23 ET.** Counted as in GT7's and GT4's files: the list of b39e1a4d, 457 rows, the five lints first (306 test_wild_scenic_reach, 343 test_z_stations_purse). The row's number stands behind each suite. A red one runs once more alone, then on claude/one 818bd4e4.
 
@@ -8,4 +8,5 @@
 |---|---|---|---|---|---|
 | test_world_furnished_inn (row 344) | c6f5dee3 | pass | 50 | 3.0 | 0 |
 | test_ws3_dialogue_s09 (row 346) | c6f5dee3 | pass | 2 | 0.0 | 0 |
+| test_onboarding_card_height (row 355) | c6f5dee3 | pass | 8 | 0.3 | 0 |
 
