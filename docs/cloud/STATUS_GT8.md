@@ -34,3 +34,4 @@
 - heartbeat 2026-12-23 16:59 UTC: running h5.byhand_drowned h5.byhand_last h5.byhand_pure h5.closed_5; 50 parts waiting
 - heartbeat 2026-12-23 17:15 UTC: running h5.byhand_again_s5_site_2 h5.byhand_s12 h5.test_site_puzzles h5.test_valley_site_dungeon_mount; 34 parts waiting
 - 2026-12-23 17:29 UTC: GT8 takes 052006 (ROW 5 by keys, 2 of 2) after its open suites; 052001 (1 of 2) and 051957 stay free for any idle runner.
+- heartbeat 2026-12-23 17:32 UTC: running ct.again_test_db_bots ct.build_a ct.build_b ct.play_2seeds_a; 39 parts waiting
