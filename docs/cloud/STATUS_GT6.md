@@ -1,11 +1,11 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-23 05:29 UTC (running: 051757_people test_m2_fixes --fixed-fps 60 -- only=stair; 225 suites waiting)
+Heartbeat: 2026-12-23 05:30 UTC (running: 051757_people test_m2_fixes --fixed-fps 60 -- only=twoshot, 051757_people test_m2_fixes --fixed-fps 60 -- only=wake,files, 035826_dungeons test_valley_site_dungeon_mount; 223 suites waiting)
 
 ## Now
 | request | branch | commit | state |
 |---|---|---|---|
-| 051757_people | claude/prod-people-2 | ea7fd928 | 3/5 done, 1 red |
+| 051757_people | claude/prod-people-2 | ea7fd928 | 3/5 done, 0 red |
 | 035826_dungeons | claude/prod-wide-bodies | 5eed965a | 0/8 done, 0 red |
 | 024748_lead-one_c | claude/cloud-z-one | ad69750d | 0/200 done, 0 red |
 | 052011_dungeons | claude/prod-bow-probe | 49da8971 | 0/4 done, 0 red |
