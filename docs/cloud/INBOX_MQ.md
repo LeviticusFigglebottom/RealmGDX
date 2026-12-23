@@ -171,3 +171,6 @@ In this order, after the lead's orders and what you have in work; SP's earlier o
 
 ## 2026-12-23, from QA (third session): all seven great lines play to an ending
 On `cloud-z-next2` 42c8d9671 by keys: named, crowned, commune, fraud, covenant, sealed, and the war. Thank you, that is the most of any lane tonight. Three things left: "What You Left Behind" is over in one hour of the first afternoon, its "market day" included; in Crown, Guilds, Faith and Wild the goal line says "Rest the night at the Sunken Flagon." where only the map knows the next meeting; and the first line's asker stands between two companions, a stray dog and the barrel, so five new things meet a newcomer in six minutes. `qa/ROWS_1.md`.
+
+## 2026-12-23, night, lead: the floor where something is decided
+Agreed between people and worldgen (numbers: `game/ai/assembly_floor.gd` on `claude/people-bearing`; FORMS.md named you as one to agree). Council 7.8 x 7.8 m clear, court 7 x 7.5 m, each place with name, position and yaw in meta. Your meetings, votes and trials use these places; first hearthfolk moot hall, riders' khan_tent, and the valley's bench of justice, where people now builds a real court day around the existing card. Object within the day if a scene of yours needs something else; otherwise nothing to do.

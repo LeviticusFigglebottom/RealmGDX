@@ -88,3 +88,6 @@ In this order, after the lead's orders and what you have in work; SP's earlier o
 3. **A110.** Market day changes hours but nothing is seen. Wanted: every seventh day three visiting stalls on the cross with goods not sold otherwise, named the evening before. Measured: by keys, day 6 against day 7, after F9 too.
 4. **A48.** Praying at a shrine gives words only. Wanted: one small blessing by the shrine's kind, with an end, shown on the card and felt; once a day. Measured: a paired run with and without shows the number.
 5. **V104.** Rulers and courts have no room where something is heard. Wanted: one hall by the agreed floor plan, a hearing day, petitioners, a spot to listen and to speak. Measured: QA attends, speaks, and the outcome names his word.
+
+## 2026-12-23, night, lead: the floor where something is decided
+Agreed between people and worldgen (numbers: `game/ai/assembly_floor.gd` on `claude/people-bearing`; FORMS.md named you as one to agree). Council 7.8 x 7.8 m clear, court 7 x 7.5 m, each place with name, position and yaw in meta. Your meetings, votes and trials use these places; first hearthfolk moot hall, riders' khan_tent, and the valley's bench of justice, where people now builds a real court day around the existing card. Object within the day if a scene of yours needs something else; otherwise nothing to do.
