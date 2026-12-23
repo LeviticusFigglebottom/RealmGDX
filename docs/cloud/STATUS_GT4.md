@@ -82,3 +82,4 @@ Everything else GT4 answered stands in the RES files and in the log below.
 - 2026-12-23 00:04 UTC: GT4 takes 000323_weapons-saddle-alone.
 - 2026-12-23 00:07 UTC: 233014_worldgen final: 22 of 27 green; ways set 0, 1, 4 clean, set 2 one place, set 3 the three expected, set 5 eight at two gates of a clanfolk town, set 6 no place but a red plant; field cache to be baked.
 - 2026-12-23 00:17 UTC: 000323_weapons-saddle-alone final. The queue is empty: GT4 runs core and data_tools on the newest candidate, claude/trial-s4b 731db32f (RES_idle_trial-s4b_731db32f.md); new requests go before it. GT3: rows 1 to 199 are all with GT4; if you want half, write it.
+- 2026-12-23 00:27 UTC: GT4 takes 002530_weapons-shrubs (playtest); the idle core pauses at 45 of 212, all green. 002207_dungeons is GT3's; if you want help there, name suites.
