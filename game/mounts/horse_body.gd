@@ -94,7 +94,15 @@ var call_t := 0.0
 var wounds: HorseWounds = null       # what beasts have done to her
 var comes: HorseComes = null          # on her way to whoever called her
 var _room: PhysicsShapeQueryParameters3D = null
-var exclude: Array[RID] = []
+var exclude: Array[RID] = []:        # set it whole: the rays take it over then
+	set(v):
+		exclude = v
+		_ray.exclude = v
+var _ray := PhysicsRayQueryParameters3D.create(Vector3.ZERO, Vector3.DOWN, 1)      # one question, asked again and again
+var _near: PhysicsShapeQueryParameters3D = null
+var _built := true                   # something laid or built stands so near that a hoof may come upon it
+var _built_at := Vector3.INF
+var _built_t := 0
 var ticks := 0
 var tick_usec := 0                   # total, for the perf gate
 var idle_t := 0.0
@@ -174,6 +182,7 @@ func place(p: Vector3, yaw: float) -> void:
 	_out_t = 0.0
 	_back_t = 0.0
 	_hop_t = -1.0
+	_built_at = Vector3.INF
 	_settled = true
 	_set_solid(false)                    # mount-b: re-checked where she now stands before she blocks anyone
 	_solid_wait = SOLID_RECHECK_S
@@ -427,7 +436,7 @@ func _stands(p: Vector3, d: Vector3, reach: float) -> bool:
 	for k in range(1, n + 1):
 		var q := p + d * reach * float(k) / n
 		var b := Vector3(q.x, terrain.ground_y(q.x, q.z) + WALL_RAY_Y, q.z)
-		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(a, b, 1, exclude))
+		var hit := _cast(space, a, b)
 		if not hit.is_empty() and (hit["normal"] as Vector3).y < 0.6:
 			return true
 		a = b
@@ -442,7 +451,7 @@ func _tight() -> bool:
 	var side := Vector3(forward().z, 0.0, -forward().x)
 	var from := global_position + Vector3(0.0, WALL_RAY_Y, 0.0)
 	for k: float in [-1.0, 1.0]:
-		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + side * k * 1.5, 1, exclude))
+		var hit := _cast(space, from, from + side * k * 1.5)
 		if not hit.is_empty() and (hit["normal"] as Vector3).y < 0.6:
 			return true
 	return false
@@ -596,10 +605,49 @@ func _floor_y(x: float, z: float) -> float:
 	var space := get_world_3d().direct_space_state
 	if space == null:
 		return y
-	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(x, y + FLOOR_UP, z), Vector3(x, y + 0.05, z), 1, exclude))
+	if not _near_built(space, Vector3(x, y, z)):
+		return y
+	var hit := _cast(space, Vector3(x, y + FLOOR_UP, z), Vector3(x, y + 0.05, z))
 	if not hit.is_empty() and (hit["normal"] as Vector3).y > 0.7:
 		return float((hit["position"] as Vector3).y)
 	return y
+
+
+func _cast(space: PhysicsDirectSpaceState3D, a: Vector3, b: Vector3) -> Dictionary:
+	_ray.from = a
+	_ray.to = b
+	return space.intersect_ray(_ray)
+
+
+## Whether anything but the bare ground lies within reach of `p`: only then is it worth feeling for boards under a hoof. Asked
+## again after BUILT_MOVE metres, so however fast she comes the answer reaches past her feet; and after half a second,
+## for what is laid or let down where she stands.
+const BUILT_BOX := Vector3(5.6, 7.0, 5.6)
+const BUILT_MOVE := 1.6
+const BUILT_AGAIN := 30              # physics frames
+func _near_built(space: PhysicsDirectSpaceState3D, p: Vector3) -> bool:
+	var now := Engine.get_physics_frames()
+	if now - _built_t < BUILT_AGAIN and _built_at.is_finite() and maxf(absf(p.x - _built_at.x), absf(p.z - _built_at.z)) < BUILT_MOVE:
+		return _built
+	if _near == null:
+		_near = PhysicsShapeQueryParameters3D.new()
+		var bx := BoxShape3D.new()
+		bx.size = BUILT_BOX
+		_near.shape = bx
+		_near.collision_mask = 1
+	_near.exclude = exclude
+	_near.transform = Transform3D(Basis.IDENTITY, p)
+	_built_t = now
+	_built_at = p
+	_built = false
+	var found := space.intersect_shape(_near, 8)
+	for h: Dictionary in found:
+		var c := h["collider"] as CollisionObject3D
+		if c == null or not c.shape_owner_get_shape(c.shape_find_owner(int(h["shape"])), 0) is HeightMapShape3D:
+			_built = true
+			break
+	_built = _built or found.size() >= 8
+	return _built
 
 
 ## She stands on her fore and her hind feet: her height and her pitch are the line between what is under them.
