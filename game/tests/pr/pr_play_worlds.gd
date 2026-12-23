@@ -19,7 +19,7 @@ const FD := preload("res://tests/slice_ws2/test_flagon_door.gd")
 const PAGES := [&"open_journal", &"open_map", &"open_character", &"open_chronicle", &"open_council", &"open_crime",
 	&"open_market", &"open_ledger", &"open_chronicle_book", &"open_worldline"]
 
-var opt := {"preset": "old_empire", "way": "sandbox", "tag": "w0", "out": "user://", "seed": "11", "day_s": "150", "road_s": "210", "days": "3"}
+var opt := {"preset": "old_empire", "way": "sandbox", "tag": "w0", "out": "user://", "seed": "11", "day_s": "150", "road_s": "210", "days": "3", "night": "0"}
 var p: QP
 var v: LivingValley
 var out := {"meta": {}, "probe": {}, "seen": [], "talk": [], "board": [], "stall": [], "pages": {}, "days": [], "met": [], "road": []}
@@ -189,6 +189,46 @@ func read_stall(day: int) -> void:
 	p.log_row("a stall", "nobody serves", "key")
 
 
+## The merchant looks in at the shop he owns: its card is read, the owner's page opened, the till emptied.
+func own_shop(day: int) -> void:
+	var tl: Object = ValleyLife.of(v).provider("townlife")
+	var owned: Dictionary = ((TownLifeLog.of(v.session).slot(v.local_slot)["parts"] as Dictionary).get("own", {}) as Dictionary).get("owned", {})
+	if tl == null or owned.is_empty():
+		p.log_row("his own shop", "he owns none")
+		return
+	var bid := String(owned.keys()[0])
+	var nm := String((owned[bid] as Dictionary).get("name", "?"))
+	var at: Vector3 = (tl.call(&"business", v, bid) as Dictionary).get("pos", Vector3.ZERO)
+	p.stop_on_prompt = false
+	await p.go(at, 1.6)
+	for k in 9:
+		p.look_at(at)
+		await p.frames(3)
+		if p.hud_prompt().contains(nm):
+			break
+		var a := TAU * k / 8.0
+		await p.walk_keys(at + Vector3(sin(a), 0, cos(a)) * 2.0, 0.5, 2.0)
+	var pr := p.hud_prompt()
+	var c0 := p.purse()
+	await p.key("E")
+	await p.frames(8)
+	for step in 3:
+		var w := screen_words(80)
+		note_seen("In my own shop, day %d" % day, w)
+		p.log_row("his own shop (%s)" % pr, "%s | ids %s" % [" / ".join(PackedStringArray(w)).left(900), str(p.card_ids())], "key")
+		var next := ""
+		for want: String in (["own_collect"] if step > 0 else ["own_collect", "own_page", "own_", "keep"]):
+			for id: String in p.card_ids():
+				if next == "" and id.begins_with(want):
+					next = id
+		if next == "":
+			break
+		await p.press_card(next)
+		await p.frames(8)
+	p.log_row("out of the shop", "purse %+d" % (p.purse() - c0))
+	await close()
+
+
 ## Talks to up to `n` people not yet spoken with: E, every question on the panel once (never charm, bribe, threaten).
 func talk_round(n: int, max_s: float) -> void:
 	var t0 := Time.get_ticks_msec()
@@ -289,7 +329,7 @@ func read_pages(day: int) -> void:
 ## A road out of town and back by keys, for `max_s` real seconds: the game sets people on the road only past 85 m from
 ## the market cross, and only after minutes of walking (data/surfacing/wild_encounters.json pacing), so he keeps to it.
 ## What waits there is spoken to: the card is read, and the first answer that is not a fight is given.
-func road_walk(which: int, max_s: float) -> void:
+func road_walk(which: int, max_s: float, until_min := -1) -> void:
 	var spl: Dictionary = v.world.landscape.get(&"road_splines")
 	var ids: Array = spl.keys().filter(func(id: Variant) -> bool:
 		return Array(spl[id]).any(func(q: Vector2) -> bool: return q.length() > 130.0))
@@ -311,7 +351,10 @@ func road_walk(which: int, max_s: float) -> void:
 	var far := 0.0
 	var spoke := 0
 	var lost := 0
-	while Time.get_ticks_msec() - t0 < int(max_s * 1000.0) and lost < 8:
+	var hp_lost0 := hp_lost
+	while Time.get_ticks_msec() - t0 < int(max_s * 1000.0) and lost < (8 if until_min < 0 else 40):
+		if until_min >= 0 and p.tick() >= until_min:
+			break
 		var to := Vector3((way[i] as Vector2).x, 0, (way[i] as Vector2).y)
 		p.doing = "on the road %s, toward (%d,%d)" % [id, int(to.x), int(to.z)]
 		p.stop_on_prompt = _out_of_town()
@@ -339,9 +382,40 @@ func road_walk(which: int, max_s: float) -> void:
 	p.stop_on_prompt = false
 	var st: Dictionary = WildEncounterLog.of(v.session).slot(v.local_slot)
 	var rec := {"road": id, "far_m": roundi(far), "walked_out_m": roundi(float(st.get("walked_m", 0.0))), "checks": st.get("checks", 0),
-		"kinds_met": st.get("memory", []), "spoke": spoke, "lost": lost, "real_s": (Time.get_ticks_msec() - t0) / 1000}
+		"kinds_met": st.get("memory", []), "spoke": spoke, "stuck": lost, "health_lost": roundi(hp_lost - hp_lost0), "until": p.clock_str(), "defeats": p.defeat_events.size(), "real_s": (Time.get_ticks_msec() - t0) / 1000}
 	out.road.append(rec)
 	p.log_row("the road %s" % id, str(rec), "keys")
+
+
+## Every drop of health since arrival, summed (a wound that heals again still counts).
+var hp_lost := 0.0
+var _hp_was := -1.0
+
+
+func _watch_hp() -> void:
+	if v == null or not is_instance_valid(v) or v.player_actor == null or not is_instance_valid(v.player_actor):
+		return
+	var h := float(v.player_actor.hp)
+	if _hp_was >= 0.0 and h < _hp_was:
+		hp_lost += _hp_was - h
+	_hp_was = h
+
+
+## A night outside the walls: the Flagon's bench until 20:00, then the wood's road until 23:30, then a bed.
+func night_out() -> void:
+	await _wait_dusk()
+	await talk_round(3, 40.0)               # whoever is in the street at dusk
+	for _k in 4:
+		if posmod(p.tick(), 1440) >= 19 * 60 + 45:
+			break
+		await _wait_dusk("wait_hour")
+	var midnight := p.tick() - posmod(p.tick(), 1440)
+	var met0: int = out.met.size()
+	p.log_row("out into the night", p.clock_str())
+	await road_walk(0, 420.0, midnight + 23 * 60 + 30)
+	out["night"] = (out.road[-1] as Dictionary).duplicate()
+	out.night["met"] = (out.met as Array).slice(met0)
+	note_seen("The night outside", ["I walked until %s; it cost me %d health." % [p.clock_str(), int(out.night.health_lost)]])
 
 
 func _meet() -> void:
@@ -368,7 +442,7 @@ func _meet() -> void:
 	await close()
 
 
-func _wait_dusk() -> void:
+func _wait_dusk(what := "wait_dusk") -> void:
 	var e := FlagonDoor.of(v).entry()
 	var door: Vector3 = e["door"]
 	var od: Vector3 = e["out_dir"]
@@ -385,10 +459,10 @@ func _wait_dusk() -> void:
 	await p.key("E")
 	await p.frames(10)
 	var rq := ValleyRest.of(v)
-	if rq.card_open() and rq.choice_ids().has("wait_dusk"):
-		rq._card.choice_selected.emit("wait_dusk")
+	if rq.card_open() and rq.choice_ids().has(what):
+		rq._card.choice_selected.emit(what)
 		await p.frames(10)
-	p.log_row("wait at the Flagon for dusk", p.clock_str(), "click")
+	p.log_row("wait at the Flagon (%s)" % what, p.clock_str(), "click")
 	await close()
 
 
@@ -480,11 +554,14 @@ func _run() -> void:
 		_texts(p.j.launcher, rest, 600)
 	for t: String in rest:
 		_rest[t] = true
+	process_frame.connect(_watch_hp)
 	probe("arrival")
 	day_mark(1)
 	var day_s := float(opt.day_s)
 	await read_board(1)
 	await read_stall(1)
+	if String(opt.way) == "trade":
+		await own_shop(1)
 	await talk_round(6, day_s * 0.6)
 	await read_pages(1)
 	probe("hour1")
@@ -493,12 +570,16 @@ func _run() -> void:
 	if int(opt.days) == 1:                 # the first day alone (the seeds compared): the road, then the evening
 		await road_walk(0, float(opt.road_s))
 	else:
+		if int(opt.night) == 1:
+			await night_out()
 		await to_night()
 	for day: int in [2, 3] if int(opt.days) > 1 else []:
 		day_mark(day)
 		await read_board(day)
 		await talk_round(5, day_s * 0.5)
 		await read_stall(day)                 # the stalls open at half past seven
+		if String(opt.way) == "trade":
+			await own_shop(day)
 		await road_walk(day - 2, float(opt.road_s))
 		if day == 3:
 			await read_pages(3)
