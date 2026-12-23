@@ -8,12 +8,15 @@ extends "res://tests/wild/test_wild_scenic_reach.gd"
 ##   ST4  by night: reached and read
 ##   ST7  from the road itself, looking up the gap: made out and found without leaving it, when it lies within its sight
 ##   ST5  F5 and F9 beside it: it stands again, found, its act as it was left
+##   ST8  a horse gets up to three in four of them; where the planner found no straight way for her in the whole land, he walks the last of it
 ##   ST6  no SCRIPT ERROR, never through the floor
 ## Env: Y_COUNTRY_SEED (5), Y_SCENIC_ONLY=<form,form>, Y_LANDS=alpine,redrock_canyon,... (these lands, and two that people can
 ## live in, are picked in the wizard's options, "biomes.enabled"; only the asked lands' places are tried)
 ## Run: godot --headless --path game --script res://tests/wild/test_wild_scenic_stand.gd   (some minutes)
 
 const OFF_M := 45.0
+
+var on_foot: Array[String] = []      # places no horse gets up to: at the most one in four (ST8)
 
 
 func _stand_near(p: Variant, at: Vector3, yaw: float, m: float) -> bool:
@@ -109,6 +112,7 @@ func _run() -> void:
 	var falls0 := v.world.respawns
 	for r: Dictionary in rows:
 		await _one(p, pl, vm, r)
+	_gate("ST8", on_foot.size() * 4 <= rows.size(), "a horse gets up to three in four at the least", str(on_foot))
 	_gate("ST6", p.trap.count == 0 and v.world.respawns == falls0, "no SCRIPT ERROR; never through the floor", "%d %s falls %d" % [p.trap.count, str(p.trap.lines.slice(0, 4)), v.world.respawns - falls0])
 	print("  stand %s, wall %.0f s" % [str(pl.scenic.stats) if is_instance_valid(pl.scenic) else "", (Time.get_ticks_msec() - wall) / 1000.0])
 	_end(p)
@@ -123,6 +127,7 @@ func _one(p: Variant, pl: ValleyPlaces, vm: ValleyMounts, r: Dictionary) -> void
 	var rec: Dictionary = pl.wp.places["sc:" + f]
 	var found: Dictionary = pl.store(v).slot(v.local_slot)["discovered"]
 	var known0 := found.has(id)
+	print("  %s: %s" % [f, String(pl.place_by_id(id).get("faults", "a spot without a fault"))])
 	var road: Vector2 = r["road"]
 	var far := road.distance_to(Vector2(at.x, at.z))
 	var off_m := clampf(far, 15.0, OFF_M)             # he comes from the road, not from behind it
@@ -136,6 +141,12 @@ func _one(p: Variant, pl: ValleyPlaces, vm: ValleyMounts, r: Dictionary) -> void
 		p.look_at(at)
 		await p.frames(90)
 		_gate("ST7 " + f, found.has(id), "made out from the road, %.0f m off" % far, str(pl.sees(v, at, ScenicStand.seen_m("sc:" + f), ScenicStand.tall_m("sc:" + f))))
+		if not found.has(id):                           # what stands between: the land, or a thing
+			var eye := v.player_actor.global_position + Vector3(0, 1.6, 0)
+			var top := Vector3(at.x, v.world.ground_y_at(at.x, at.z) + 2.6, at.z)
+			var rq := PhysicsRayQueryParameters3D.create(eye, top, 1, [v.player_actor.get_rid()])
+			var hit := v.player_actor.get_world_3d().direct_space_state.intersect_ray(rq)
+			print("    the land leaves it in view: %s; a ray meets %s" % [WildSight.ground_clear(eye, top, Callable(v.world, &"ground_y_at")), "nothing" if hit.is_empty() else "%s at %.0f m of %.0f" % [str((hit["collider"] as Node).get_path()).right(70), eye.distance_to(hit["position"]), eye.distance_to(top)]])
 	else:
 		print("  %s lies %.0f m off the road, farther than it is made out (%.0f)" % [f, far, ScenicStand.seen_m("sc:" + f)])
 	var floor_in := await _stand_near(p, at, yaw, off_m)
@@ -183,6 +194,11 @@ func _one(p: Variant, pl: ValleyPlaces, vm: ValleyMounts, r: Dictionary) -> void
 	_gate("ST2 " + f, found.has(id) and left <= 4.0 and prompt.ends_with("] " + String(rec["prompt"])) and body.contains(String(rec["line"]).left(30)) and str(s0) != str(s1),
 		"on foot by day", "seen from %.0f m %s, %.1f m short, '%s' | %s" % [OFF_M, seen_at, left, prompt, said])
 
+	if float(pl.place_by_id(id).get("climb", 0.0)) > WildCountry.RIDE_SLOPE:
+		print("  %s: no straight way for a horse in all its land; he leaves her below and walks (ST2)" % f)
+		on_foot.append(f)
+		await _load_and_night(p, pl, r, at, yaw)
+		return
 	# The horse, set down beside him 45 m off; E up, W there, E down.
 	await _stand_near(p, at, yaw, off_m)
 	var hb := vm.body(v.local_slot)
@@ -220,6 +236,16 @@ func _one(p: Variant, pl: ValleyPlaces, vm: ValleyMounts, r: Dictionary) -> void
 	_gate("ST3 " + f, up and rode and down and Vector2(there.x - at.x, there.z - at.z).length() <= 6.0 and prompt.ends_with("] " + String(rec["prompt"])), "in the saddle",
 		"up %s, rode to %.1f m, down %s, '%s'" % [up, Vector2(there.x - at.x, there.z - at.z).length(), down, prompt])
 
+	await _load_and_night(p, pl, r, at, yaw)
+
+
+func _load_and_night(p: Variant, pl: ValleyPlaces, r: Dictionary, at: Vector3, yaw: float) -> void:
+	var v: LivingValley = p.v
+	var id := String(r["id"])
+	var f := String(r["form"])
+	var rec: Dictionary = pl.wp.places["sc:" + f]
+	var left := 0.0
+	var prompt := ""
 	await p.key("F5")
 	await p.frames(10)
 	var s2 := _state(pl, v, p, id)
@@ -245,7 +271,6 @@ func _one(p: Variant, pl: ValleyPlaces, vm: ValleyMounts, r: Dictionary) -> void
 	prompt = p.hud_prompt()
 	await p.key("E")
 	await p.frames(6)
-	body = p.card_text()
 	await p.press_card("look")
 	await p.frames(6)
 	var tale := String(pl.last_outcome.get("text", ""))

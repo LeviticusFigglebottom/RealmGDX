@@ -8,7 +8,7 @@ const Forms := preload("res://world/wild/places/scenic_forms.gd")
 const BUILD_M := 260.0
 const DROP_M := 330.0
 const LIGHT_M := 60.0
-const GAP_R := 2.3                       # half the gap the woods leave from the road to a form, metres
+const GAP_R := 3.4                       # half the gap the woods leave from the road to a form, metres
 const GAP_LONGEST_M := 230.0
 const GAP_FAR_M := 60.0
 

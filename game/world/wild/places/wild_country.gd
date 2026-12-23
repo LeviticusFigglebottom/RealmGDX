@@ -455,7 +455,7 @@ func add_scenic(world_seed: int, t: CountryTerrain, out: Array, nests: Array, de
 			var seen := ScenicStand.seen_m(poi)
 			var stood := false
 			for round_k in at.size() * 3:                    # a small land may have no room at the first asking: other spots of it, then nearer to its neighbours
-				if (tried >= SCENIC_TRIES or round_k >= at.size()) and not best.is_empty():
+				if ((tried >= SCENIC_TRIES and best_s < SCENIC_FAIR) or round_k >= at.size()) and not best.is_empty():
 					break
 				var k := round_k % at.size()
 				key += 1
@@ -474,7 +474,9 @@ func add_scenic(world_seed: int, t: CountryTerrain, out: Array, nests: Array, de
 					var rough := unevenness(t, Vector2(q.x, q.z), ScenicStand.radius_of(poi), LEVEL_M)
 					var beyond := maxf(to_road.length() - seen, 0.0)
 					if rough >= LEVEL_M or float(way["climb"]) > RIDE_SLOPE or beyond > 0.0 or bool(way["hidden"]):
-						var score := rough + 14.0 * maxf(float(way["climb"]) - RIDE_SLOPE, 0.0) + beyond / 20.0 + (3.0 if bool(way["hidden"]) else 0.0)
+						var score := rough + 14.0 * maxf(float(way["climb"]) - RIDE_SLOPE, 0.0) + beyond / 16.0 + (3.0 if bool(way["hidden"]) else 0.0)
+						row["climb"] = float(way["climb"])
+						row["faults"] = "level %.1f, climb %.2f, %.0f m out of sight%s: %.1f" % [rough, float(way["climb"]), beyond, ", hidden" if bool(way["hidden"]) else "", score]
 						if score < best_s:
 							best_s = score
 							best = row
@@ -547,7 +549,8 @@ static func look_up(t: CountryTerrain, at: Vector2, road: Vector2, seen: float, 
 
 const WAY_STOPS := 9             # road points looked at for one spot
 const SCENIC_TRIES := 80         # spots looked at for one scenic place, those at the wished distance from a road first
+const SCENIC_FAIR := 5.0         # ... and on through the whole land while the best of them has worse faults than this
 const SCENIC_APART_M := 120.0    # from any other place at the least (each stands once, so no more is asked); half of it where a land is small
 const LEVEL_M := 1.4             # a form stands on ground no rougher than this from edge to edge, where there is such
-const RIDE_SLOPE := 0.42          # metres up a metre, over two: a horse refuses 36 degrees over her own length (data/ai/mounts.json max_climb_deg), and the ground has steps
+const RIDE_SLOPE := 0.36          # metres up a metre, over two: a horse refuses 36 degrees over her own length (data/ai/mounts.json max_climb_deg), and the ground has steps
 
