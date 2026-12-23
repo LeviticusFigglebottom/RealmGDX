@@ -18,16 +18,228 @@ func _run() -> void:
 		if s.begins_with("part="):
 			part = s.trim_prefix("part=")
 	p = PT.new(self, "guide_" + part)
-	if not await p.boot_clicks("", 1):
+	if part == "mage":
+		if not await boot_mage():
+			quit(1)
+			return
+	elif not await p.boot_clicks("", 1):
 		quit(1)
 		return
 	print("[guide] arrival %s at %s, card '%s'" % [p.clock_str(), str(p.body_state()), p.goal()])
 	if part == "keys":
 		await keys()
+	elif part == "mage":
+		await magic("a mage from New Journey")
+	elif part == "staff":
+		p.v.action_equip_weapon_in_slot(4, "spell_staff")      # HARNESS: a blade who came by a staff
+		await p.idle(0.5)
+		await magic("a blade with a staff")
+	elif part == "stall":
+		await stall_and_rack()
+	elif part == "more":
+		await more()
 	else:
 		await places()
 	print("[guide] errors %d %s" % [p.trap.count, str(p.trap.lines)])
 	quit(0)
+
+
+## New Journey page by page with its Next button, "staff" chosen where the pages offer it.
+func boot_mage() -> bool:
+	var tmp := OS.get_user_data_dir().path_join("qa3_" + p.tag)
+	DirAccess.make_dir_recursive_absolute(tmp)
+	var la: RealmLauncher = preload("res://tests/slice_ws2/test_flagon_door.gd").make_launcher(self, tmp, p.tag)
+	for _i in 4:
+		await process_frame
+	var menu := la.menu_node
+	(menu.find_child("NewGameButton", true, false) as Button).pressed.emit()
+	for _i in 4:
+		await process_frame
+	(menu.find_child("SeedSpin", true, false) as SpinBox).value = 1
+	var chose := false
+	for page in 14:
+		for _i in 20:
+			await process_frame
+		var bs: Array = menu.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.is_visible_in_tree())
+		print("[mage] page %d: %s" % [page, " / ".join(bs.map(func(b: Button) -> String: return b.text.replace("\n", " ").left(26) if b.text != "" else String(b.name).left(26))).left(420)])
+		if not chose:
+			for b: Button in bs:
+				if String(b.name) == "Pregen_witch":
+					b.pressed.emit()
+					chose = true
+					print("[mage] chose '%s' (%s)" % [b.text, b.name])
+					break
+			for _i in 5:
+				await process_frame
+		var nx := menu.find_child("WizardNextButton", true, false) as Button
+		if nx == null or not nx.is_visible_in_tree() or nx.disabled:
+			var last := menu.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.is_visible_in_tree() and not b.disabled and b.text.containsn("begin"))
+			print("[mage] the last page's buttons: %s" % str(last.map(func(b: Button) -> String: return "%s '%s'" % [b.name, b.text])))
+			if last.is_empty():
+				break
+			nx = last[-1]
+		nx.pressed.emit()
+		for _i in 40:
+			await process_frame
+		if la.active_world is LivingValley:
+			break
+	for _i in 30:
+		await physics_frame
+	p.v = la.active_world as LivingValley
+	p.j = {"ok": p.v != null, "launcher": la, "v": p.v, "tmp": tmp}
+	if p.v == null:
+		return false
+	p.t0_tick = p.tick()
+	await p.frames(90)
+	print("[mage] in the valley, a staff chosen: %s" % chose)
+	return true
+
+
+func readied() -> String:
+	return String(p.v._valley_spells().element_of(0))
+
+
+func magic(who: String) -> void:
+	await p.teleport(Vector3(6, 0, 30))
+	for _q in 6:
+		if p.v._active_archetype() == "spell_staff":
+			break
+		await p.key("Q")
+		await p.idle(0.6)
+	print("[magic] %s: in hand %s, readied %s" % [who, p.v._active_archetype(), readied()])
+	for kc: int in [KEY_5, KEY_6, KEY_7, KEY_TAB, KEY_TAB]:
+		var n0 := p.toasts.size()
+		var a := readied()
+		p.raw_key(kc, true)
+		await p.idle(0.1)
+		p.raw_key(kc, false)
+		await p.idle(0.6)
+		print("[magic] %s: readied %s -> %s, in hand %s, panel '%s', said %s" % [OS.get_keycode_string(kc as Key), a, readied(), p.v._active_archetype(), p.panel(), str(said_since(n0))])
+		await p.close_all()
+	var n1 := p.toasts.size()
+	var shots := p.v.player_projectiles_root.get_child_count()
+	await p.key("G")
+	for _k in 40:
+		await p.idle(0.03)
+		if p.v.player_projectiles_root.get_child_count() != shots:
+			break
+	print("[magic] G: projectiles %d -> %d, said %s" % [shots, p.v.player_projectiles_root.get_child_count(), str(said_since(n1))])
+
+
+## What the first pass left open: panels my eyes missed (F7, F1), dodge and shove seen as they happen, the grain's button as it reads,
+## the two places the first walk did not reach, the rack and the forge.
+func more() -> void:
+	await p.teleport(Vector3(6, 0, 30))
+	await p.idle(0.8)
+	var sp: Variant = (p.j.launcher as RealmLauncher).realm_travel_signpost
+	await p.key("F7")
+	await p.idle(0.8)
+	print("[more] F7: waypost open %s: %s" % [str(sp != null and bool(sp.get("_overlay_open"))), visible_text(sp as Node)])
+	await p.key("ESC")
+	await p.idle(0.5)
+	print("[more] Esc: waypost open %s, panel '%s'" % [str(sp != null and bool(sp.get("_overlay_open"))), p.panel()])
+	await p.close_all()
+	await p.key("F1")
+	await p.idle(0.5)
+	print("[more] F1: help visible %s: %s" % [p.v.hud.is_help_visible(), visible_text(p.v.hud.controls_help)])
+	await p.key("F1")
+	var from := p.v.player_actor.global_position
+	p.raw_key(KEY_ALT, true)
+	await p.idle(0.1)
+	p.raw_key(KEY_ALT, false)
+	await p.idle(0.8)
+	print("[more] Alt: moved %.1f m" % from.distance_to(p.v.player_actor.global_position))
+	for spot: Array in [["herbalist", null], ["flagon", null], ["rack", null], ["forge", Vector3(25.0, 0, 12.0)]]:
+		var at := Vector3.ZERO
+		match String(spot[0]):
+			"herbalist":
+				for r: Dictionary in ValleyEconomyBinding.of(p.v).rehost_points(from):
+					if String(r.id) == "herbalist_glade":
+						at = r.pos
+			"flagon":
+				at = FlagonDoor.of(p.v).entry()["door"]
+			"rack":
+				for k: String in ["armory_rack", "smith_rack", "weapon_rack"]:
+					var st: Dictionary = p.v.combat_encounters.get_target_status(k)
+					if st.has("pos"):
+						at = st.pos
+			_:
+				at = spot[1]
+		var seen := {}
+		for k2 in 8:
+			var dir := Vector3(sin(k2 * TAU / 8.0), 0, cos(k2 * TAU / 8.0))
+			await p.teleport(at + dir * 6.0)
+			await p.idle(0.2)
+			var left := await p.walk_keys(at, 0.9, 4.0)
+			await p.idle(0.3)
+			seen["%d deg" % (k2 * 45)] = "%.1f m '%s'" % [left, p.hud_prompt()]
+		print("[more] %s at %s: %s" % [spot[0], str(at.snappedf(0.1)), JSON.stringify(seen)])
+	for o: Dictionary in p.v._deeds_presenter().observers():
+		if ValleyPeople.stall_keeper_near(p.v.session.deeds.ensure(), [o], o.pos, 1.0) == 0:
+			continue
+		await p.go(o.pos, 1.8)
+		if p.hud_prompt().containsn("trade"):
+			await p.key("E")
+			await p.idle(1.0)
+			print("[more] the stall: %s" % visible_text(p.v.hud_orchestrator.interaction_card))
+			await p.close_all()
+			break
+
+
+func stall_and_rack() -> void:
+	for round_n in 3:
+		for o: Dictionary in p.v._deeds_presenter().observers():
+			if ValleyPeople.stall_keeper_near(p.v.session.deeds.ensure(), [o], o.pos, 1.0) == 0:
+				continue
+			await p.go(o.pos, 1.8)
+			if p.hud_prompt().containsn("trade"):
+				await p.key("E")
+				await p.idle(1.0)
+				print("[stall] %s" % visible_text(p.v.hud_orchestrator.interaction_card))
+				await p.close_all()
+				round_n = 9
+				break
+		if round_n == 9:
+			break
+	for c: Vector3 in [Vector3(22, 0, 16), Vector3(25, 0, 12), Vector3(19, 0, 12), Vector3(28, 0, 14), Vector3(28, 0, 8), Vector3(16, 0, 14)]:
+		await p.teleport(c)
+		await p.idle(0.2)
+		var ce := p.v.combat_encounters.get_nearest_interactable(p.v.player_actor.global_position, Vector3.ZERO, 14.0)
+		if String(ce.get("prompt", "")).containsn("rack"):
+			await p.go(ce.pos, 1.3)
+			p.look_at(ce.pos)
+			await p.idle(0.4)
+			print("[rack] HUD '%s'" % p.hud_prompt())
+			var n0 := p.toasts.size()
+			await p.key("E")
+			await p.idle(1.0)
+			print("[rack] page open %s: %s, said %s" % [str(p.v._exchange_open()), visible_text(p.v.valley_gear), str(said_since(n0))])
+			await p.close_all()
+			return
+	print("[rack] not found")
+
+
+func visible_text(n: Node) -> String:
+	var out: Array = []
+	if n != null:
+		_words(n, out)
+	return " | ".join(out).left(900)
+
+
+func _words(n: Node, out: Array) -> void:
+	if (n is CanvasItem and not (n as CanvasItem).visible) or (n is CanvasLayer and not (n as CanvasLayer).visible):
+		return
+	var t := ""
+	if n is Label:
+		t = (n as Label).text
+	elif n is RichTextLabel:
+		t = (n as RichTextLabel).get_parsed_text()
+	elif n is Button:
+		t = (n as Button).text
+	if t.strip_edges() != "":
+		out.append(t.strip_edges().replace("\n", " "))
+	for c: Node in n.get_children():
+		_words(c, out)
 
 
 func said_since(n0: int) -> Array:
