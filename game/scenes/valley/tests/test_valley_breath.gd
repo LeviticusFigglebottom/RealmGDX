@@ -93,7 +93,7 @@ func _run() -> void:
 	var b := lv.world.dungeon_bestiary
 	var gob := {}
 	for rec: Dictionary in b.occupants:
-		if String(rec.species) == "goblin" and gob.is_empty():
+		if String(rec.species) == "goblin_tribe" and gob.is_empty():
 			gob = rec
 		else:
 			rec.hold_t = 1e9                    # the others keep still: one foe, one count
@@ -112,17 +112,23 @@ func _run() -> void:
 	_fresh()
 	var hp0 := a.hp
 	await _phys(75)                             # (time for it to step back)
-	var near := INF
+	var near := INF                             # while he stands behind his guard
+	var walks := INF                            # while he walks away from it
 	var from := a.global_position
 	Input.action_press(&"block")
 	while lv._revive_grace_t > 0.15:
-		near = minf(near, Vector2(a.global_position.x - b.cell_to_world(gob.cell).x, a.global_position.z - b.cell_to_world(gob.cell).z).length())
-		if lv._revive_grace_t < 3.0:
+		var g := b.cell_to_world(gob.cell)
+		var off := Vector2(a.global_position.x - g.x, a.global_position.z - g.z)
+		if lv._revive_grace_t >= 3.0:
+			near = minf(near, off.length())
+		else:
+			walks = minf(walks, off.length())
 			Input.action_release(&"block")
-			Input.action_press(&"move_left")
+			lv.player_ctrl.cam_yaw = atan2(-off.x, -off.y)      # (his back to it)
+			Input.action_press(&"move_forward")
 		await physics_frame
-	Input.action_release(&"move_left")
-	_ok("BR2", a.hp >= hp0 and near > 1.6 and bool(gob.awake), "health %.0f to %.0f, it stood %.1f m off at the nearest, still minding him; he walked %.1f m" % [hp0, a.hp, near, from.distance_to(a.global_position)])
+	Input.action_release(&"move_forward")
+	_ok("BR2", a.hp >= hp0 and near > 1.6 and walks > 1.6 and bool(gob.awake), "health %.0f to %.0f, it stood %.1f m off at the nearest while he stood, %.1f while he walked %.1f m away, still minding him" % [hp0, a.hp, near, walks, from.distance_to(a.global_position)])
 	var again := await _felled()
 	_ok("BR3", again, "after it he goes down a second time and gets up")
 	_fresh()
@@ -157,16 +163,21 @@ func _run() -> void:
 
 	lv.action_toggle_dungeon()
 	await _phys(20)
-	var at := Vector3.INF
-	var yard: Dictionary = (lv.world.get_combat_anchors() as Dictionary).get("village_training_yard", {})
-	at = yard.get("center", Vector3(34.0, 0.0, 16.0))
-	at.y = float(lv.world.ground_y_at(at.x, at.z))
-	var man: Dictionary = lv.combat_encounters.spawn_battle_fighter({"id": "breath_man", "display_name": "", "kind": "bandit", "faction": "wild_highwaymen", "role": &"bandit",
-		"gear_kit": &"outlaw", "archetype": "falchion", "material_tier": "iron", "shield_kind": "", "armor_dr": 0.1, "impact_material": "flesh", "hp": 900.0, "poise": 900.0,
-		"attack_damage": 12.0, "attack_poise": 10.0, "windup_sec": 0.6, "active_sec": 0.15, "recover_sec": 0.6, "guard_break": false, "move_speed": 3.0, "hostile": true, "pos": at,
-		"patrol_points": [at], "person_seed": 77, "loot_index": 0, "with_trail": false, "side": "b", "friendly": false, "brain_id": "bandit_skirmisher"})
+	# One of the bandits of the camp, at his own place; his fellows are held out of it.
+	var man := {}
+	for f: Dictionary in lv.combat_encounters._fighters:
+		if String(f.kind) == "bandit" and man.is_empty() and not bool(f.get("ranged", false)):
+			man = f
+		elif String(f.kind) == "bandit":
+			f["alive"] = false
+	var at: Vector3 = man["pos"]
+	for k in 16:
+		var p := at + Vector3(sin(TAU * k / 16.0), 0.0, cos(TAU * k / 16.0)) * 2.0
+		p.y = float(lv.world.ground_y_at(p.x, p.z)) + 0.1
+		if absf(p.y - at.y) < 0.6 and not HitSweeper.world_blocks(a.get_world_3d().direct_space_state, p + Vector3(0, 1.1, 0), at + Vector3(0, 1.1, 0), lv._player_shot_exclude()):
+			lv.world.teleport_player(a, p)
+			break
 	man["aggro"] = true
-	lv.world.teleport_player(a, at + Vector3(0.0, 0.3, 2.0))
 	fell = await _felled()
 	_fresh()
 	hp0 = a.hp
