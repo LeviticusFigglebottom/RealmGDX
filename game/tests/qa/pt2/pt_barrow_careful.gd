@@ -162,7 +162,44 @@ func _tend() -> void:
 func _went_down() -> void:
 	var who := _blame()
 	out.downs_by[who] = int(out.downs_by.get(who, 0)) + 1
-	await after_down()
+	downs += 1
+	await _up_again()
+
+
+## He gets up, and does what the words tell him, whoever stands about: unless he never gives ground he walks off from the
+## nearest foe, and he binds what he has rolls for, as long as nobody strikes him. Notes what he had when he stood up and
+## what he had when the next blow fell or six seconds were over (`after`).
+func _up_again() -> void:
+	var a := p.v.player_actor
+	var t := Time.get_ticks_msec()
+	while a.is_down() and Time.get_ticks_msec() - t < 9000:
+		await p.idle(0.1)
+	var up := a.hp
+	var low := a.hp
+	var bound := 0
+	t = Time.get_ticks_msec()
+	var next := t + 400                   # (he reads, and finds the key)
+	while Time.get_ticks_msec() - t < 6000 and not a.is_down() and a.hp > low - 0.5:
+		low = a.hp
+		var near := p.nearest_foe(6.0)
+		if not still and not near.is_empty():
+			var me := a.global_position
+			p.look_at(me * 2.0 - (near["pos"] as Vector3))
+			_press(&"move_forward", true)
+		if Time.get_ticks_msec() >= next and a.hp < 80.0 and bound < 4:
+			next = Time.get_ticks_msec() + 900
+			var had := a.hp
+			await p.key("5")
+			await p.idle(0.1)
+			if a.hp > had + 0.5:
+				bound += 1
+				out.used.bandages += 1
+			low = a.hp
+		await physics_frame
+	_press(&"move_forward", false)
+	if not out.has("after"):
+		out["after"] = []
+	out.after.append("up %d, %d rolls, %d after %.1f s%s" % [roundi(up), bound, roundi(a.hp), (Time.get_ticks_msec() - t) / 1000.0, ", down" if a.is_down() else ""])
 
 
 ## Whose strike came down last (the health falls in the same tick or the next few): inferred, not told by the game.
