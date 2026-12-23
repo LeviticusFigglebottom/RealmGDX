@@ -20,6 +20,7 @@ var clump_m := 10.0                    # the share of trees drawn one by one, no
 var entries: Array = []              # per design.biome_ids index: Dictionary or null
 var flora_k := 1.0                    # content.flora_density (LookKnobs)
 var nature: NatureDesign = null       # deer paths, glades, gloom and age of the woods (null: the voxel plants' even scatter)
+var _climb_on := OS.get_environment("REALM_CLIMB") != "0"      # 0: the slopes as they were, for pictures beside each other
 var moods := {}                       # ground_plants.json `moods`: the biomes where fey and stark patches may lie
 var home := {}                       # tree species of Belorgard's design -> entry ("" for any other); empty without fine flora
 var names: Array = []                # every variant the region's biomes name (built by BiomeFloraSet)
@@ -31,6 +32,8 @@ func _init(p_design: RegionDesign, p_data: Dictionary, p_seed := 0) -> void:
 	data = p_data
 	flora_k = LookKnobs.num(LookKnobs.of_design(p_design), "flora")
 	salt = int(data.get("salt", 17))
+	if _climb_on:
+		_climbs = data.get("climbs", {})
 	if preload("res://world/nature/fine_flora.gd").on():
 		nature = NatureDesign.new(p_design.seed_val if is_instance_valid(p_design) else p_seed)
 		var gp: Variant = ThemeData.load_json("lands/ground_plants.json")
@@ -81,13 +84,20 @@ func _init(p_design: RegionDesign, p_data: Dictionary, p_seed := 0) -> void:
 				seen[pt] = true
 		for id2: Variant in ids:
 			if (moods.get("fey_in", []) as Array).has(String(id2)):
-				seen["blossom"] = true
+				seen[String(((data["biomes"] as Dictionary).get(String(id2), {}) as Dictionary).get("fey_tree", "blossom"))] = true
 				seen["giant_cap_teal"] = true
 			if (moods.get("stark_in", []) as Array).has(String(id2)):
 				seen["oak_dead"] = true
 				seen["charred_snag"] = true
 	names = seen.keys()
 	names.sort()
+
+
+## How far the ground may rise over the 1.4 m of a plant's foot (m). Birch, pine and rowan hold on to a steep slope, a beech does not
+## (data `climbs`, degrees). `STEP_M`: the ground goes up in steps, so a slope's rise is read a step too high now and then.
+func climb(v: String) -> float:
+	var deg := float(_climbs.get(v, 0.0))
+	return tan(deg_to_rad(deg)) * 1.4 + STEP_M if deg > 0.0 else 0.0
 
 
 ## VoxelOverworld._h2, the scatter's own hash.
@@ -130,6 +140,8 @@ static func _draw(list: Array, u: float) -> String:
 
 
 const FAR_SLOPE_M := Vector2(110.0, 170.0)      # from the green (the origin): the near mix up to x, `far_trees` alone past y
+const STEP_M := 0.25
+var _climbs := {}
 const APART_M := 2.2                  # no two stems stand nearer
 const CLOSE: Array[Vector2i] = [Vector2i(1, 0), Vector2i(0, 1)]
 const CROSS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
@@ -296,7 +308,7 @@ func _choose_of(e: Dictionary, bi: int, bid: String, x: float, z: float, gi: int
 			var md := nature.mood(x, z)
 			var mu := _h2(gi, gj, s + 507)
 			if mu < md.x * 0.42 and (moods.get("fey_in", []) as Array).has(bid):
-				v = "blossom" if mu < md.x * 0.27 else "giant_cap_teal"
+				v = String(e.get("fey_tree", "blossom")) if mu < md.x * 0.27 else "giant_cap_teal"
 			elif mu < md.y * 0.48 and (moods.get("stark_in", []) as Array).has(bid):
 				v = "oak_dead" if mu < md.y * 0.42 else "charred_snag"
 		return [v, true] if v != "" else [""]

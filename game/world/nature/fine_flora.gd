@@ -330,7 +330,7 @@ func _birch() -> void:
 	bark_skin = "dash" if has("mark") else ""
 	airy = true
 	var pts := trunk(h, girth, 0.028, Vector3(r() - 0.5, 0, r() - 0.5) * 1.5, 0.30, "bark", 7, 9, 0.0)
-	roots(4, girth * 2.0, girth, girth * 1.6, "mark" if has("mark") else "bark", 0.0)
+	roots(4, girth * 2.0, girth * 1.05, girth * 1.6, "bark", 0.0)            # of its own pale wood: dark ones stood round it like a trivet
 	stream(200)
 	const NB := 9
 	for i in NB:

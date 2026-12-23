@@ -668,6 +668,8 @@ func _scatter_flora(buckets: Dictionary, cells: Rect2i, within: Rect2) -> Vector
 	# cell is filled exactly as the one loop did. A page's block is scanned in line: it is already on a worker.
 	var rows_out: Array = []
 	rows_out.resize(n)
+	var flora_of: RefCounted = page_flora if is_instance_valid(page_flora) else home_flora
+	var climbers := is_instance_valid(flora_of)
 	var scan_row := func(k: int) -> void:
 		var gj := gj0 + k
 		var row: Array = []
@@ -685,7 +687,7 @@ func _scatter_flora(buckets: Dictionary, cells: Rect2i, within: Rect2) -> Vector
 			if road < 2.2 or river < 1.2 or y < field.water_level + 0.3:
 				continue
 			var slope := field.slope_at(x, z)
-			if slope > 0.8:
+			if slope > (0.95 if climbers else 0.8):
 				continue
 			var fw := float(b["forest_weight"])
 			var clump := ValleyLandscapeBuilder._vnoise(x * 0.028 + 9.0, z * 0.028 - 4.0, s + 211)
@@ -735,13 +737,19 @@ func _scatter_flora(buckets: Dictionary, cells: Rect2i, within: Rect2) -> Vector
 			var hr := field.height_range(x, z, 0.7, 0.7)
 			# Trees may straddle a step (the trunk foot is buried); undergrowth stands on one plateau, or a terrace
 			# would cut it into loose bits.
-			if is_tree:
-				if hr.y - hr.x > 0.55:
+			var rise := hr.y - hr.x
+			var steep := rise > 0.55 or slope > 0.8
+			if is_tree or steep:
+				# On a slope only what can hold there, never on bare rock nor on a road's cut bank.
+				if steep and (not climbers or road < 8.0 or mat == F.Mat.ROCK or mat == F.Mat.SCREE or mat == F.Mat.GRAVEL):
 					continue
-			elif not field.is_flat(x, z, 1.5, 1.5):
+				if steep and rise > float(flora_of.call(&"climb", vname)):
+					continue
+			elif not field.is_flat(x, z, 1.5, 1.5) and not (climbers and rise > 0.0 and float(flora_of.call(&"climb", vname)) > 0.0 and road >= 8.0):
 				continue
 			var xf := _xf(x, z, int(_h2(gi, gj, s + 7) * 4.0))
-			xf.origin.y = hr.x - (0.0 if hr.x == hr.y else 0.06)
+			# A tree stands with its downhill foot in the ground, a shrub half way up its step.
+			xf.origin.y = hr.x - (0.0 if hr.x == hr.y else 0.06) if is_tree or rise < 0.1 else hr.x + rise * 0.35
 			if is_tree:
 				xf.basis = xf.basis.scaled(Vector3.ONE * Bank.TREE_SCALE)
 			var key := "%d|%d|%s" % [int((x + 256.0) / REGION_M), int((z + 256.0) / REGION_M), vname]

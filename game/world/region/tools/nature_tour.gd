@@ -200,6 +200,10 @@ static func nature_shots(d: RegionDesign) -> Array:
 			x += 30.0
 			if maxf(absf(p.x), absf(p.y)) < 330.0 or d.water_at(p.x, p.y) > -900.0 or d.pads_height(p.x, p.y, -999.0) != -999.0:
 				continue
+			# The land itself: no village in the picture, and none of the rare enchanted or burnt patches.
+			var md := nd.mood(p.x, p.y)
+			if maxf(md.x, md.y) > 0.1 or d.settlement_recs.any(func(rec: Dictionary) -> bool: return (rec["pos"] as Vector2).distance_to(p) < float(rec.get("radius", 40.0)) + 120.0):
+				continue
 			d.node(p.x, p.y, o)
 			if o[RegionDesign.O_ROAD] < 12.0 or o[RegionDesign.O_EDGE] < 24.0 or o[RegionDesign.O_RISE] > 25.0:
 				continue
