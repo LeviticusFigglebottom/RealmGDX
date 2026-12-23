@@ -82,3 +82,7 @@ ok   C8 made while another plays: 1 houses at a time at most (in play 1), 0 fram
 ok   C5 planted, each house four seconds slow to read: whole only 0 m off, and its silhouette till then
 COUNTRY HOLDS: PASS (20/20)
 ```
+
+## Notes
+- **All green: test_country_holds with an empty folder and warm in the same one, and every other suite so far.** On bda6c70a C3, C5 and C6 were red (1223_053021).
+- The memory rounds (late_ground, held 8, 1, 3, three times) run alone on the box after the motion suites; they stand here as they come.
