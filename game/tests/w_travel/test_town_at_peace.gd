@@ -128,12 +128,16 @@ func _look(v: LivingValley) -> void:
 		"the stroke falls as soon from the scabbard as from the hand", str(ticks))
 
 	var act := master["actor"] as EncounterActor
-	var before := act.bares_blade()
+	enc.set_duelist_present(false)              # he comes to his post anew, whatever the hour of this journey
+	enc.set_duelist_present(true)
+	var before := act.bares_blade() or not act.visible
 	master["spar_active"] = true
 	await _wait(2.5)
 	var at_it := act.bares_blade()
 	master["spar_active"] = false
-	await _wait(6.0)
+	for i in 150:                    # the encounter's own step for him, with the yard kept his for as long as that takes
+		enc.set_duelist_present(true)
+		enc._tick_humanoid_fighter(master, DT, [])
 	_gate("T4", not before and at_it and not act.bares_blade(), "the drill master draws for a bout and puts it away after it", "%s %s %s" % [before, at_it, act.bares_blade()])
 
 	var cp := life.party(v)

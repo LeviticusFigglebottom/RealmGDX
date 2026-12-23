@@ -2314,6 +2314,8 @@ func set_duelist_present(on: bool) -> bool:
 			f["state"] = "idle"
 			if actor != null and is_instance_valid(actor):
 				actor.place(f["pos"] as Vector3, float(f["yaw"]))
+				if not bool(f.get("spar_active", false)):
+					actor.at_peace(true, true)           # he comes to the yard with his blade in its scabbard
 	return want and visuals_built
 
 
