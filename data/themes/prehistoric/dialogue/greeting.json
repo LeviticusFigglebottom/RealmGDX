@@ -10,14 +10,14 @@
       {"t": "Not one of ours. What do you want?", "tags": ["cold", "curt"]},
       {"t": "Oh! You walk quiet as a lynx. Hello.", "tags": ["nervous"]},
       {"t": "Welcome to {place.settlement}, {listener.address}. Mind the drying racks.", "tags": ["warm", "folksy"]},
-      {"t": "That hand is dead meat walking. Stay on your side of the fire.", "tags": ["cold", "nervous"], "w": 4, "when": ["listener.morph.rot"]},
+      {"t": "That hand is dead meat walking. Stay on your side of the fire.", "w": 9, "when": ["listener.morph.rot"]},
       "Who walks the trail to us? Speak your clan."
     ],
     "greet.again": [
       {"t": "{listener.name}! Back at our fire.", "tags": ["warm"]},
       {"t": "You again.", "tags": ["cold", "curt"]},
       {"t": "Back so soon? The elders will say you mean to stay.", "tags": ["merry"]},
-      {"t": "You again. The grey hand stays out of the pot.", "tags": ["cold"], "w": 4, "when": ["listener.morph.rot"]},
+      {"t": "You again. The grey hand stays out of the pot.", "w": 9, "when": ["listener.morph.rot"]},
       "Oh. You again. Sit."
     ],
     "address.stranger": ["stranger", "trail-walker", "wanderer", "far-walker", "friend of the fire"]

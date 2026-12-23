@@ -405,21 +405,21 @@ func _written() -> void:
 		"a written fire counts once, a vigil as six blessings", "written %s, %s, matter %s, fires +%d, vigil +%d" % [wrote, res.get("why", ""), res.get("matter", false), deeds("fire_spells_cast") - fires, deeds("sanctity_blessings") - light])
 
 
-## Greetings of every resident for this player as things stand: [how many people, how many speak of the hand or the light].
+## Twenty greetings of every resident for this player as things stand: [how many, how many speak of the hand or the light].
+## (Without the hearer's memory: in play a line is not said to him twice in a day.)
 func _greets(word: PackedStringArray) -> Vector2i:
 	var dl := v.session.deeds
-	var pid := dl.join_slot(slot)
+	var pid := ValleyTalk.of(v)._player_person()
 	var out := Vector2i.ZERO
 	for id: int in dl.store.persons:
-		if id == pid or dl.store.is_player(id) or out.x >= 200:
+		if dl.store.is_player(id):
 			continue
 		var c := DialogueContext.build(dl.store, id, pid, dl.dialogue.memory(pid), dl.dialogue.overrides_for(pid))
-		var t: String = dl.dialogue._say(c, "greet.open", dl.dialogue._seed(id, "greet", pid), pid, {"address": false, "quirk_tics": false})
-		out.x += 1
-		for w in word:
-			if t.contains(w):
-				out.y += 1
-				break
+		c.listener["address"] = dl.dialogue._address(c, id)
+		for k in 20:
+			var t: String = dl.dialogue.grammar.realise("greet.open", c, dl.dialogue._seed(id, "greet", pid) + k * 7919, {"address": false, "quirk_tics": false})
+			out.x += 1
+			out.y += 1 if Array(word).any(func(w: String) -> bool: return t.contains(w)) else 0
 	return out
 
 
@@ -434,7 +434,8 @@ func _meet_one(word: PackedStringArray) -> String:
 		if id == 0 or a.phase != ValleyResidents.PH_AT:
 			continue
 		var c := DialogueContext.build(dl.store, id, pid, dl.dialogue.memory(pid), dl.dialogue.overrides_for(pid))
-		var t: String = dl.dialogue._say(c, "greet.open", dl.dialogue._seed(id, "greet", pid), pid, {"address": false, "quirk_tics": false})
+		c.listener["address"] = dl.dialogue._address(c, id)
+		var t: String = dl.dialogue.grammar.realise("greet.open", c, dl.dialogue._seed(id, "greet", pid), {"address": false, "quirk_tics": false})
 		if not Array(word).any(func(w: String) -> bool: return t.contains(w)):
 			continue
 		var at := a.pos + Vector3(sin(a.yaw), 0.0, cos(a.yaw)) * 1.5
@@ -461,6 +462,7 @@ func _charm() -> Dictionary:
 		if id == pid or dl.store.is_player(id):
 			continue
 		var c := DialogueContext.build(dl.store, id, pid, dl.dialogue.memory(pid), dl.dialogue.overrides_for(pid))
+		c.listener["address"] = dl.dialogue._address(c, id)
 		var s: float = dl.dialogue.attitude_score("charm", pid, id, c)
 		out["all"] += s
 		if dl.dialogue.grammar.pole_value(c, "pious") > 0:
@@ -488,9 +490,9 @@ func _people() -> void:
 	var kind := _charm()
 	var bless := _greets(PackedStringArray(LIGHT))
 	var people := none.x
-	_gate("MK11", face_to_face != "" and shown and none.y == 0 and rot.y >= 1 and rot.y * 2 < rot.x and is_equal_approx(float(plain["all"]) - float(hard["all"]), 20.0 * _count())
+	_gate("MK11", face_to_face != "" and shown and none.y == 0 and rot.y * 12 > rot.x and rot.y * 2 < rot.x and bless.y > 0 and is_equal_approx(float(plain["all"]) - float(hard["all"]), 20.0 * _count())
 		and lit.w > 0.0 and lit.z == 0.0 and float(kind["pious"]) > float(plain["pious"]), "a rotted hand is spoken of and trusted less, a light on him moves the devout",
-		"by the interact key: %s. %d people: %d speak of a clean hand, %d of a grey one, %d of the light; charm in all %.0f, rotted %.0f, lit %.0f" % [face_to_face, people, none.y, rot.y, bless.y, plain["all"], hard["all"], kind["all"]])
+		"by the interact key: %s. %d greetings: %d speak of a clean hand, %d of a grey one, %d of the light; charm in all %.0f, rotted %.0f, lit %.0f" % [face_to_face, people, none.y, rot.y, bless.y, plain["all"], hard["all"], kind["all"]])
 
 	law().register_slot(7)
 	var other := 0

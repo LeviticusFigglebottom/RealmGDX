@@ -21,7 +21,7 @@ Three steps each. A game day is 30 minutes of play, so the first step takes at l
 - **Sleeves.** Clothed arms show the marks on hand and wrist only. In first person a bare forearm carries them too.
 - **Setting.** New Journey, `player.morphology`: off shows a clean body, tint shows the marks. Read live. Deeds go on
   being counted while it is off. "full" stays unavailable.
-- **People.** `player_look.morph` is written to Belorgard's store. A grey bare hand can be named in the greeting and
+- **People.** `player_look.morph` is written to Belorgard's store. A grey bare hand is named in about one greeting in five (a line at most once a day) and
   takes 20 from Charm's score (10 points of chance); a light adds up to 20 with the pious, and a priest greets it.
   Existing lines about soot and scars now come true too.
 
