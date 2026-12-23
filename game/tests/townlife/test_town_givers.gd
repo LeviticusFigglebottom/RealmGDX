@@ -118,6 +118,8 @@ func _meet(key: String) -> String:
 					return " | ".join(PackedStringArray((_talk().last_response.get("lines", []) as Array).map(func(l: Dictionary) -> String: return String(l.get("text", "")))))
 				await _bye()
 				await D.frames(20)
+		if _h % 4 == 0:
+			print("  looking for %s at %.1f h: %s, %s; prompt '%s'" % [key, TownLife.hour_of(v), "nobody" if a == null else String(a.get(&"phase")), "" if a == null else str(a.get(&"pos")), D.prompt()])
 		await _hour()
 	return ""
 
