@@ -13,3 +13,4 @@
 - heartbeat 2026-12-23 10:49 UTC. 1223_072905_one-batch1: 19 green, 1 red, 15 to go; 1223_102725_one-batch2: 0 green, 0 red, 32 to go; 1223_070900_z-next3: 0 green, 2 red, 388 to go; 1223_024748_lead-one: 0 green, 0 red, 210 to go
 - 2026-12-23 10:59 UTC: GT7 takes 1223_105745_one-batch2b (pc-one-batch2 9f1d60db6). 1223_105754_look-batch2b is GT5's, whose claim was first. 1223_102725_one-batch2 is superseded by the two.
 - heartbeat 2026-12-23 11:17 UTC. 1223_072905_one-batch1: 28 green, 5 red, 4 to go; 1223_105745_one-batch2b: 0 green, 0 red, 18 to go; 1223_070900_z-next3: 0 green, 2 red, 388 to go; 1223_024748_lead-one: 0 green, 0 red, 210 to go
+- 2026-12-23 11:21 UTC: INBOX 06:25 ET read. **test_ways_ridden set=0 on 5bd352fbf: the place is (60.0, -700.0), road_1, the middle of hamlet_1.** The box is cleared for it: alone on 5bd352fbf now, then alone on pc-one-batch2 9f1d60db6.
