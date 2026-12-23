@@ -3,6 +3,8 @@
 
 **test_lord_bodies 220 of 223 and one SCRIPT ERROR (it was green on 09573912): boss_rat_king has no `feint` clip**, so READ (breaks its habit once) and SHOW (every clip of a lord) are red and `test_lord_bodies.gd:122` in `_shows` reads a missing key. Third row, END: boss_house_founder leaves what one takes at (-0.89, -0.05, 0.63), 5 cm under the floor.
 
+**test_lord_fights 99 of 100: LF4 again, the bog hag is 4.54 m high in a hall 3.6 m high**, the same row as twice on 09573912 (100128), so not run again; the founder's and rat king's added rows pass.
+
 0 pass, 2 not; SCRIPT ERROR 1; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
