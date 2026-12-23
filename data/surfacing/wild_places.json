@@ -195,14 +195,6 @@
   "boon_note": "A boon is a named blessing kept per player slot until its day ends; heal is applied to the body at once.",
   "tended_rumour": "Someone has been tending {title} on the road out of {town}. The lamp burns again.",
   "neglect_below_prosperity": 0.35,
-  "night_hours": [
-   21,
-   5
-  ],
-  "day_hours": [
-   6,
-   19
-  ],
   "dusk_hours": [
    17,
    21

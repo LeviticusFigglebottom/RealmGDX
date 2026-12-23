@@ -160,7 +160,11 @@ var current_fov_offset := 0.0     # damped sprint FOV breathe (+4.0 deg on sprin
 var landing_dip_offset := 0.0     # damped landing camera dip driven by RigActor.landing_dip
 var last_footstep_seen := 0       # last RigAnimator.footstep_seq coupled to camera sway
 var spell_radial_active := false  # per-slot hold-or-toggle state for spell_radial
-var input_enabled := true
+var input_enabled := true:
+	set(on):
+		input_enabled = on
+		if not on:
+			_swing_t = _swing_s          # a page is open (the tree may stand still from this frame on): no turn is left over
 var camera_override := false      # tools place the camera themselves
 var cameras := true               # false: a headless input source (no camera / viewmodel)
 var hosted := false               # a host calls poll() in its fixed order; else _physics_process does
@@ -198,6 +202,12 @@ var _tp_guard_query: PhysicsShapeQueryParameters3D
 var _fp_aim_zoom_cur := 0.0
 var _recentre_t := 0.0
 var _recentre_yaw := 0.0
+var _swing_by := 0.0                 # swing_view: how far the view turns by itself, over how long, and how long it has
+var _swing_s := 0.0
+var _swing_t := 0.0
+var _swing_hand := 0.0               # how far the player has turned the view himself since it began (radians)
+var _swing_hit := Vector3.ZERO
+const SWING_HAND := 0.03             # past this his hand has it, and the swing is over (a mouse that only trembles does not end it)
 var _mouse_bound := false
 var _shake := 0.0
 var _shake_seq := 0
@@ -837,6 +847,7 @@ func _apply_mouse_motion(motion: InputEventMouseMotion) -> void:
 	var eff_sens := SENS * sens_scale
 	var y_sign := -1.0 if invert_y else 1.0
 	cam_yaw -= rel.x * eff_sens
+	_swing_hand += absf(rel.x) * eff_sens
 	_int_hand_t = INTERIOR_HAND_S
 	cam_pitch = clampf(cam_pitch - rel.y * eff_sens * y_sign, _pitch_min(), _pitch_max())
 	if vm != null and first_person_picture() and not motion_reduction:
@@ -1028,6 +1039,7 @@ func poll(dt: float) -> void:
 		var look_scale := LOOK_ACTION_SPEED * sens_scale * dt
 		var y_sign := -1.0 if invert_y else 1.0
 		cam_yaw -= lx * look_scale
+		_swing_hand += absf(lx) * look_scale
 		if absf(lx) > 0.01:
 			_int_hand_t = INTERIOR_HAND_S
 		cam_pitch = clampf(cam_pitch - ly * look_scale * y_sign, _pitch_min(), _pitch_max())
@@ -1095,8 +1107,10 @@ func poll(dt: float) -> void:
 	var shove_edge := _edge(&"shove")
 	var dodge_edge := _edge(&"dodge")
 	var jump_edge := _edge(&"jump")
-	var fwd := Vector3(-sin(cam_yaw), 0, -cos(cam_yaw))
-	var right := Vector3(cos(cam_yaw), 0, -sin(cam_yaw))
+	# (while the view swings by itself, forward is where it swings to: or she would turn round to where he looked before)
+	var way_yaw := cam_yaw + (_swing_by * (1.0 - smoothstep(0.0, _swing_s, _swing_t)) if swinging() else 0.0)
+	var fwd := Vector3(-sin(way_yaw), 0, -cos(way_yaw))
+	var right := Vector3(cos(way_yaw), 0, -sin(way_yaw))
 	# Locked in third person: forward is toward the target, so left and right circle it (spec 2.5).
 	var lock_dir := Vector3.ZERO
 	var seat := actor.saddle
@@ -1166,9 +1180,41 @@ func poll(dt: float) -> void:
 	_update_camera_feel(dt)
 
 
+## Turns the view softly until it looks along `yaw` (a body's yaw): in the saddle, where she looks. It stops where it is when
+## the player turns the view himself, at a blow, out of the saddle, and when a page takes the keys. With "Reduce Camera
+## Motion" the view is there at once.
+func swing_view(yaw: float) -> void:
+	_swing_by = 0.0 if is_locked() else angle_difference(cam_yaw, yaw + PI)
+	_swing_s = 0.45 + 0.35 * absf(_swing_by)
+	_swing_t = 0.0
+	_swing_hand = 0.0
+	_swing_hit = actor.anim.hit if actor != null and actor.anim != null else Vector3.ZERO
+	if motion_reduction:
+		cam_yaw += _swing_by
+		_swing_t = _swing_s
+
+
+func swinging() -> bool:
+	return _swing_t < _swing_s
+
+
+func _swing(dt: float) -> void:
+	var hit := actor.anim.hit if actor.anim != null else Vector3.ZERO
+	var struck := hit.length() > _swing_hit.length() + 0.01 or (actor.fsm != null and actor.fsm.is_attack())
+	_swing_hit = hit
+	if struck or not actor.is_riding() or is_locked() or not input_enabled or camera_override or _swing_hand > SWING_HAND:
+		_swing_t = _swing_s
+		return
+	var was := smoothstep(0.0, _swing_s, _swing_t)
+	_swing_t += dt
+	cam_yaw += _swing_by * (smoothstep(0.0, _swing_s, _swing_t) - was)
+
+
 func _process(delta: float) -> void:
 	if actor == null or not is_instance_valid(actor):
 		return
+	if swinging():
+		_swing(delta)
 	update_camera(delta)
 	_update_vm(delta)
 	_update_actor_fade(delta)

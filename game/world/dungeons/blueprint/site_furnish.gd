@@ -73,13 +73,13 @@ static func _furnish(plan: Dictionary, lib: Dictionary) -> Dictionary:
 			var wd := Vector2(ext.x, ext.z) if side == "n" or side == "s" else Vector2(ext.z, ext.x)
 			var size_m := Vector3(wd.x / VOX, wd.y / VOX, ext.y / VOX)
 			var RR := R.fork(li * 4099 + (RealmRng.hash_string(String(id)) & 0xffff))
-			stats.rooms += 1
+			stats.rooms = int(stats.rooms) + 1
 			var choice := RoomBlueprints.pick(lib, lk, purpose, String(room.get("role", "")), size_m, RR)
 			var rec := {purpose = purpose, use = String(a.get("use", purpose)), zone = String(a.get("zone", "")), kind = lk,
 				blueprint = "", variant = "", mirror = false, side = side, fit = "", changes = [], props = [], lights = [],
 				patrol = [], ambush = [], loot = [], cover = [], clue_spots = [], dropped = [], water = 0.0, charred = false}
 			if choice.is_empty():
-				stats.no_blueprint += 1
+				stats.no_blueprint = int(stats.no_blueprint) + 1
 				lr[id] = rec
 				continue
 			var changes := changes_for(hist, li, levels.size(), String(a.get("zone", "")), RR.fork(9))
@@ -93,7 +93,7 @@ static func _furnish(plan: Dictionary, lib: Dictionary) -> Dictionary:
 			rec.water = real.water
 			rec.charred = real.charred
 			stats["fit_" + String(choice.fit)] = int(stats.get("fit_" + String(choice.fit), 0)) + 1
-			stats.dropped += (real.dropped as Array).size()
+			stats.dropped = int(stats.dropped) + (real.dropped as Array).size()
 			stats.blueprints[rec.blueprint] = int((stats.blueprints as Dictionary).get(rec.blueprint, 0)) + 1
 			var fy := float(room.get("floor_y", lo.y))
 			for p: Dictionary in real.props:

@@ -63,6 +63,8 @@ var _post_m14_epoch_captured: bool = false
 var theme_id: String = ThemeData.DEFAULT_ID
 var player_needs_mode: StringName = NeedsSim.MODE_WET_COLD
 var preset_name: String = "old_empire"
+var own_rules: Dictionary = {}          # the rows the player changed in New Journey (saved; the world's own come from preset_name)
+var rules_kept := true                  # false: loaded from a save older than the rules field; it plays on by the rules it had
 var world_seed: int = 1
 ## The seed of the home valley's ground, plots and growth (Belorgard, hamlet 0). It is one hand-made place, HOME_LAND, in every
 ## journey begun with the country off since 2026-12-22; the journey's own seed still makes its history, people and other towns. A save without the
@@ -768,7 +770,10 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	var overrides: Dictionary = opts.get("config_overrides", {}) if opts.get("config_overrides") is Dictionary else {}
 	# Lane M live cadence (SIM_CONTRACT §20.9): the one switch is LiveCadence.ENABLED_BY_DEFAULT (or opts.live_cadence).
 	# Off: overrides unchanged. On: the staged live-politics knobs join the world overrides (they act only after a join).
-	overrides = LiveCadence.with_live_knobs(overrides, opts)
+	own_rules = _JourneyKnobs.own_rows(preset_name, overrides).duplicate(true)
+	rules_kept = true
+	var sim_overrides := LiveCadence.with_live_knobs(overrides, opts)   # what the Chronicle is told: it knows its preset itself
+	overrides = LiveCadence.with_live_knobs(_JourneyKnobs.world_rules(preset_name, overrides), opts)
 	var req_theme := String(opts.get("theme_id", overrides.get("theme", theme_id))).strip_edges().to_lower()
 	set_theme_id(req_theme)
 	var req_needs_v: Variant = opts.get("player_needs", overrides.get("player.needs", ""))
@@ -806,9 +811,10 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	if adopt_wizard:
 		_adopt_wizard_chronicle(wizard_ch, overrides, threads)
 	else:
-		var cw := game_session.create_world(world_seed, preset_name, overrides)
+		var cw := game_session.create_world(world_seed, preset_name, sim_overrides)
 		if not bool(cw.get("ok", false)):
 			return {"ok": false, "error": "Chronicle create_world failed: " + String(cw.get("error", ""))}
+		game_session.config_overrides = overrides.duplicate(true)
 	game_session.theme_id = theme_id
 	if not overrides.is_empty():
 		if m9_world != null:
@@ -3229,6 +3235,9 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	notice_feed = game_session.notice_feed
 	surfaces.slots = game_session.slots
 	surfaces.bus = game_session.bus
+	# The loaded journey's rules, before anything below reads them (Continue boots a session that never had them).
+	var rules_before := game_session.config_overrides
+	game_session.config_overrides = LiveCadence.with_live_knobs(_JourneyKnobs.world_rules(preset_name, own_rules) if rules_kept else {}, opts)
 
 	# Restore exact per-slot PlayerSlots metadata (last_client_seq, focus_province, joined, flags)
 	# so ValleySurfaces.slot_hash() and monotonic client_seq continue bit-identically.
@@ -3327,7 +3336,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	if ext_err != "":
 		push_warning("ValleySession.load_valley: %s" % ext_err)
 	migrate_gather_flora()  # cloud W ledger: an old save's gathered flora moves into the ledger once
-	var ld_ov := _JourneyKnobs.overrides_of(self)
+	var ld_ov := _JourneyKnobs.with_resets(_JourneyKnobs.overrides_of(self), rules_before)
 	if not ld_ov.is_empty():
 		if m9_world != null and m9_world.has_method(&"apply_knobs"):
 			m9_world.call(&"apply_knobs", ld_ov)
@@ -3769,6 +3778,8 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			"voxel_summary": _session.last_voxel_state_summary.duplicate(true),
 			"valley_map": _session.valley_map.to_dict(),
 		}
+		if _session.rules_kept:
+			out["own_rules"] = _session.own_rules.duplicate(true)
 		if _session.weather_sim != null:
 			out["weather_state"] = _session.weather_sim.export_state_dict(true)
 		if _session.m9_world != null and not _session.m9_world.active_slots().is_empty():
@@ -3831,6 +3842,9 @@ class _ValleyStateSaveAdapter extends RefCounted:
 		else:
 			restored_player_needs_mode = &""
 		_session.preset_name = String(vs.get("preset_name", _session.preset_name))
+		# A save from before the rules were kept (every published one) plays on by the rules it had: none of its preset's.
+		_session.rules_kept = vs.has("own_rules")
+		_session.own_rules = (vs.get("own_rules", {}) as Dictionary).duplicate(true)
 		_session.world_seed = int(vs.get("world_seed", _session.world_seed))
 		_session.home_land_seed = int(vs.get("home_land_seed", _session.world_seed))
 		restored_shared = true
@@ -4000,6 +4014,8 @@ class _ValleyStateSaveAdapter extends RefCounted:
 					return "TRVL.gather_state[%s].items must be a Dictionary" % str(gk)
 		if vs.has("preset_name") and not (vs["preset_name"] is String):
 			return "TRVL.preset_name must be a String"
+		if vs.has("own_rules") and not (vs["own_rules"] is Dictionary):
+			return "TRVL.own_rules must be a Dictionary"
 		if vs.has("journey") and not (vs["journey"] is Dictionary):
 			return "TRVL.journey must be a Dictionary"
 		for nk: String in ["world_seed", "home_land_seed", "jump_in_year", "active_settlement_id"]:
