@@ -944,7 +944,7 @@ func _take_item(cmd: GameCommand) -> void:
 			return
 		at = p.pos
 		victim = int(p.owner)
-	elif npcs.has(from):
+	elif npcs.has(from) and (npcs[from] as Node).call(&"is_present"):      # by day most of them are out: nobody's purse hangs here then
 		at = (npcs[from] as RigActor).global_position + Vector3(0, 0.8, 0)
 	if at == Vector3.INF or a.global_position.distance_to(at) > PICK_REACH + 0.8:
 		caption.emit("Out of reach.", "refusal")
