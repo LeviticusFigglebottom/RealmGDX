@@ -1,4 +1,4 @@
-# Result 1223_141724_dungeons (part, 7 to come, 14:23 UTC, by GT8)
+# Result 1223_141724_dungeons (part, 7 to come, 14:24 UTC, by GT8)
 - branch: claude/prod-content@8cae4f82; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -17,5 +17,7 @@ All 202 rows whole: `RES_1223_141724_dungeons_rows.md` (GT8 may push only RES_*.
 ```
 101 rows
 ```
+
+**(0) All DIGEST lines agree:** the 50 of 8cae4f82 and the 50 of the same loops.gd in a checkout of d58d66a6 are the same, line for line (sorted and compared with diff). No plan of those kinds, tiers and seeds changed. Both sets stand whole in the rows file (first 8cae4f82, then d58d66a6).
 
 
