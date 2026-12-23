@@ -62,7 +62,7 @@
  "bosses": [
   {
    "id": "barrow_king", "body": "boss_barrow_king", "sim_archetype": "barrow_wight", "kinds": ["barrow", "catacomb", "crypt"], "factions": ["restless_dead"], "bodies": ["barrow_wight", "draugr", "mummy", "kurgan_guardian"],
-   "named": true, "opens": {"missed_add_s": 0.6, "heavy_add_s": 0.35}, "hp_k": 3.4, "poise": 70,
+   "named": true, "opens": {"missed_add_s": 0.6, "heavy_add_s": 0.35}, "hp_k": 3.0, "poise": 70,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "heavy", "room": []},
     {"at": 0.66, "windup_k": 0.92, "damage_k": 1.15, "sig": "sweep", "sig2": "heavy", "room": ["adds"]},
@@ -108,7 +108,7 @@
    ],
    "named": true,
    "sim_archetype": "barrow_wight",
-   "opens": {"missed_add_s": 0.4, "heavy_add_s": 0.3}, "hp_k": 3.2,
+   "opens": {"missed_add_s": 0.4, "heavy_add_s": 0.3}, "hp_k": 3.04,
    "poise": 65,
    "phases": [
     {
@@ -371,7 +371,7 @@
   },
   {
    "id": "gaoler", "band_k": 0.92, "body": "boss_gaoler", "sim_archetype": "troll_matriarch", "kinds": ["oubliette"], "factions": [], "bodies": ["bandit", "revenant_soldier", "tyrant_guard", "deserters", "rot_hulk"], "any_body": true,
-   "named": true, "opens": {"missed_add_s": 0.55, "heavy_add_s": 0.35}, "hp_k": 3.0, "poise": 70,
+   "named": true, "opens": {"missed_add_s": 0.55, "heavy_add_s": 0.35}, "hp_k": 2.65, "poise": 70,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "heavy", "room": []},
     {"at": 0.6, "windup_k": 0.92, "damage_k": 1.1, "sig": "sweep", "sig2": "heavy", "room": ["adds"]},
@@ -382,7 +382,7 @@
   },
   {
    "id": "grey_lady", "band_k": 0.63, "body": "boss_grey_lady", "sim_archetype": "barrow_wight", "kinds": ["haunted_manor", "crypt"], "factions": [], "bodies": ["restless_ghost", "shard_wraith", "echo_spirit", "revenant_soldier"], "any_body": true,
-   "named": true, "opens": {"missed_add_s": 0.4}, "hp_k": 2.8, "poise": 30,
+   "named": true, "opens": {"missed_add_s": 0.4}, "hp_k": 2.52, "poise": 30,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 0.9, "sig": "gaze", "sig2": "heavy", "room": []},
     {"at": 0.6, "windup_k": 0.92, "damage_k": 1.0, "sig": "sweep", "sig2": "heavy", "room": ["dark"]},
