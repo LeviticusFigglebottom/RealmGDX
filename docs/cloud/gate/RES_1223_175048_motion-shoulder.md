@@ -1,5 +1,18 @@
-# Result 1223_175048_motion-shoulder (final, 18:12 UTC, by GT3)
+# Result 1223_175048_motion-shoulder (part, 3 to come, 18:13 UTC, by GT3)
 - branch: claude/prod-motion-shoulder @ c804cc800; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
+
+**c804cc80: 15 of 16 suites are green; test_at_ease is red in four rows of the new drawing test (1216 of 1220; HAND_TICK allows 14 cm):**
+
+```
+small, bastard_longsword : run, he draws: the left hand does not jump -- 22.4 cm in a tick (tick 27, reach 0.47)
+tall,  bastard_longsword : run, he draws: the left hand does not jump -- 15.5 cm in a tick (tick 27, reach 0.47)
+plate, bastard_longsword : run, he draws: the left hand does not jump -- 15.5 cm in a tick (tick 27, reach 0.47)
+small, crossbow          : stand, he draws: the right hand does not jump -- 14.9 cm in a tick (tick 3, reach 0.07)
+```
+
+- The long sword is red only **running**; it is the same tick 27 (reach 0.47) for all, and robe is just under there (13.1 cm). It is the left hand, so it looks like the off hand coming to the haft while the arm swings with the run.
+- The crossbow is at the limit for everyone: 14.9 small, 12.8 tall and plate, 11.9 robe, at tick 3.
+- The rows step the figure by 1/60 s themselves, so load has no part in them. A second run with --fixed-fps 60 and DRAW_TRACE=1, and plant=3, follow.
 
 15 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
 
