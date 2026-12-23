@@ -19,21 +19,28 @@ const FACETS := ["builder", "age", "breach", "faction"]
 static var _rules_cache: Dictionary = {}
 static var _theme_cache: Dictionary = {}
 static var _theme_cache_id := ""
+static var _tables := Mutex.new()          # several workers plan levels at once
 
 
 static func rules() -> Dictionary:
+	_tables.lock()
 	if _rules_cache.is_empty():
 		var v: Variant = DataRoot.load_json(RULES_REL)
 		_rules_cache = v if v is Dictionary else {}
-	return _rules_cache
+	var out := _rules_cache
+	_tables.unlock()
+	return out
 
 
 static func theme() -> Dictionary:
+	_tables.lock()
 	if _theme_cache.is_empty() or _theme_cache_id != ThemeData.active_id():
 		var v: Variant = ThemeData.load_json(THEME_SUB)
 		_theme_cache = v if v is Dictionary else {}
 		_theme_cache_id = ThemeData.active_id()
-	return _theme_cache
+	var out := _theme_cache
+	_tables.unlock()
+	return out
 
 
 # ------------------------------------------------------------------------------------------------ generate
@@ -185,7 +192,7 @@ static func build(plan: Dictionary, rid: String, family: String, pid: String, R:
 					continue
 				pz.alts.magic = {tags = tags.duplicate()}
 				(pz.solutions as Array).append({via = "magic", cost = {time = 1, tag = String(tags[0]),
-					spells = ((TH.get("magic_tags", {}) as Dictionary).get(String(tags[0]), []) as Array).duplicate()}, steps = ["cast:%s" % tags[0]]})
+					spells = ((TH.get("magic_tags", {}) as Dictionary).get(String(tags[0]), []) as Array).duplicate()}, steps = ["cast:%s" % str(tags[0])]})
 	# the skip, priced by grade
 	var SK: Dictionary = RU.get("skip", {})
 	var scale := 1.0 + float(SK.get("scale_per_grade", 0.25)) * float(grade - 1)

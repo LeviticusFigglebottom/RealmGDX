@@ -54,7 +54,7 @@ static func plan_secrets(plan: Dictionary, furnish: Dictionary) -> Dictionary:
 		var ids := (L.rooms as Dictionary).keys()
 		ids.sort()
 		for id: Variant in ids:
-			if id == outer or not reach.has(id):
+			if String(id) == outer or not reach.has(id):
 				continue
 			var d := int((L.rooms[id] as Dictionary).get("depth", 0))
 			if d < depth_out:
