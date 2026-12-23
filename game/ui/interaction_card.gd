@@ -260,6 +260,24 @@ func _queue_fit_body() -> void:
 ## of MAX_SIZE once the title, the choices and the frame have theirs. Past that the body scrolls.
 func _fit_body() -> void:
 	_fit_queued = false
+	_measure_body()
+	_show_focus.call_deferred()
+
+
+## The scroll box brings the focused choice into view when it takes the focus; the card is fitted a frame later, and a
+## choice far down a long list (the first that can be taken) then stood below the edge. Once fitted, it is shown again.
+func _show_focus() -> void:
+	await get_tree().process_frame
+	if not is_inside_tree() or not visible:
+		return
+	var fo := get_viewport().gui_get_focus_owner()
+	if fo == null or not choice_box.is_ancestor_of(fo):
+		return
+	var box := (_scroll if choice_box.get_parent() == _body_col else _choice_scroll) as ScrollContainer
+	box.ensure_control_visible(fo)
+
+
+func _measure_body() -> void:
 	if _scroll == null or window == null or window.panel == null or not is_inside_tree():
 		return
 	_fitting = true

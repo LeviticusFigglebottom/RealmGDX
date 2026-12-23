@@ -31,6 +31,7 @@ signal journey_recorded(slot_id: int, entry: Dictionary)
 const SkinLib := preload("res://ui/ui_skin.gd")
 const _KeyCapKit = preload("res://ui/kit/ui_keycap.gd")
 const Art := preload("res://ui/kit/ui_art.gd")
+const PlayerText := preload("res://ui/kit/player_text.gd")
 const Metrics := preload("res://ui/kit/ui_metrics.gd")
 ## The waypost folio is a docked card, never a full-screen form (docs/UI_GODOT_AUDIT_SPEC.md S23): at most this
 ## wide, inside the safe frame, with the world visible beside it.
@@ -476,6 +477,9 @@ func open_overlay(slot_id: int = -1) -> Dictionary:
 	ensure_slot(active_slot, current_scene_id)
 	_ensure_ui_built()
 	_active_skin_id = resolve_skin_for_scene(current_scene_id)
+	var place: Variant = get_parent().get(&"active_world") if get_parent() != null else null      # the launcher's place
+	if place is Node and is_instance_valid(place):
+		text_scale = PlayerText.at(place as Node, text_scale)
 
 	if not _overlay_open and DisplayServer.get_name() != "headless":
 		MouseCaptureOwner.hold(self, &"travel_signpost", true)
@@ -1314,14 +1318,14 @@ func _fit_overlay_deferred(vs: Vector2, compact: bool) -> void:
 	_place_overlay(vs, target_w)
 
 
-## Docked right (or centred) inside the safe frame: 32 du clear of every canvas edge.
+## Docked right (or centred) inside the middle 16:9 frame: 32 du clear of every canvas edge, beside the HUD on a wider one.
 func _place_overlay(vs: Vector2, target_w: float) -> void:
 	var safe: Rect2 = Metrics.safe_rect(vs)
 	var ov_min := _overlay_panel.get_combined_minimum_size()
 	var ov_w := maxf(target_w, minf(ov_min.x, safe.size.x))
 	var ov_h := minf(ov_min.y, safe.size.y)
 	_overlay_panel.size = Vector2(ov_w, ov_h)
-	var ox: float = (safe.end.x - ov_w) if dock_right else roundf(safe.position.x + (safe.size.x - ov_w) * 0.5)
+	var ox: float = (Metrics.hud_frame(vs).end.x - ov_w) if dock_right else roundf(safe.position.x + (safe.size.x - ov_w) * 0.5)
 	ox = clampf(ox, safe.position.x, maxf(safe.position.x, safe.end.x - ov_w))
 	var oy: float = clampf(roundf((vs.y - ov_h) * 0.5), safe.position.y, maxf(safe.position.y, safe.end.y - ov_h))
 	_overlay_panel.position = Vector2(roundf(ox), oy)

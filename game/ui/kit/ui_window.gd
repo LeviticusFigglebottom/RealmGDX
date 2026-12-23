@@ -379,10 +379,13 @@ func _layout() -> void:
 			panel.minimum_size_changed.connect(_queue_layout)
 		sz.y = minf(sz.y, ceilf(panel.get_combined_minimum_size().y))
 	var pos := area.position + (area.size - sz) * 0.5
+	# On a screen wider than 16:9 a docked window stands at the edge of the middle frame, beside the HUD, not at the far
+	# side of the glass where a player has to turn the head to read it.
+	var mid := Metrics.hud_frame(canvas)
 	if dock == DOCK_LEFT:
-		pos.x = safe.position.x
+		pos.x = mid.position.x
 	elif dock == DOCK_RIGHT:
-		pos.x = safe.end.x - sz.x
+		pos.x = mid.end.x - sz.x
 	panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	panel.position = pos.round()
 	panel.size = sz.round()
