@@ -118,3 +118,4 @@ Everything else GT4 answered stands in the RES files and in the log below.
 - 2026-12-23 02:38 UTC: 014358 and 020114 final (what ran; the rest dropped). **020701, staff1: ten minutes of spells from 4.0 m do not take one point off the seventh skeleton, and it does not come nearer.**
 - 2026-12-23 02:38 UTC: 022834: plant=heap is red, as it must be; both whole outputs are in the RES, the other suites follow.
 - 2026-12-23 02:47 UTC: 022834_dungeons: way up, hero, fight, interior cut, HUD and leaving_asks green on 7275c47b; test_vault_journey runs now.
+- 2026-12-23 02:50 UTC: GT4 takes 024947_weapons-stone and 024951_weapons-breath2 (now), then 024748_lead-one, second half of the core list.
