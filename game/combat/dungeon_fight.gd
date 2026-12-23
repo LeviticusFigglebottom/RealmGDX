@@ -124,6 +124,17 @@ func perform_swing(slot: int, heavy: bool) -> Dictionary:
 	return land_swing(slot, sw, row, (row.get("point", Vector3.ZERO) as Vector3) if not row.is_empty() else Vector3.ZERO)
 
 
+## RigActor.strike_height: how tall the one stands whom a swing begun now would go at. A step farther than the blade reaches
+## (the swing carries him in).
+func strike_height(slot: int) -> float:
+	var loadout: WeaponLoadoutController = host.call(&"fight_loadout", slot)
+	if loadout == null:
+		return INF
+	var reach := float(loadout.get_active_moveset().get("reach_m", 1.0)) + float(CombatProfiles.doc().get("reach_offset_m", 0.55))
+	var row := pick_target(slot, reach + 0.6, 0.5)
+	return float(row.get("height", INF))
+
+
 ## RigActor.strike_host: one physics tick of the hero's strike. The whoosh, the trail and the step in belong to the
 ## first tick; the damage, the hit-stop and everything the blow feels like wait for the steel.
 func on_strike(slot: int, actor: RigActor, t0: float, t1: float, a1: float) -> void:
@@ -297,7 +308,8 @@ func land_swing(slot: int, sw: Dictionary, row: Dictionary, contact: Vector3) ->
 		var bs: Dictionary = extras["backstab"]
 		var t_face := Vector3(sin(float(row.get("yaw", 0.0))), 0.0, cos(float(row.get("yaw", 0.0))))
 		var sb := short_blade_rule(_book(), slot, row, t_face.dot(dir), bs)   # cloud SK: the short-blade tree
-		swing_mv["dmg_mult"] = float(swing_mv["dmg_mult"]) * float(sb["mult"])
+		var bond := float(actor.skill_mods.get("backstab_mult", 1.0)) if bool(sb["backstab"]) else 1.0   # X: Vespera's bond
+		swing_mv["dmg_mult"] = float(swing_mv["dmg_mult"]) * float(sb["mult"]) * bond
 		last["backstab"] = bool(sb["backstab"])
 		last["finish"] = bool(sb["finish"])
 	if extras.has("point_blank") and not sw.has("lance"):      # (a couched lance is never too near)

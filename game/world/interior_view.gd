@@ -17,6 +17,7 @@ var boom := 3.3                  # metres behind the hero (a scale-1.0 body)
 var lean := 0.38                 # a locked fight: how far from the hero to the foe the lens is centred
 var yaw_rate := 3.0              # rad/s at most while locked
 var cut := 0.0
+var _own := 0.0                  # how far the view is his own (own_view): nothing stands between him and what he looks at then
 
 ## Bodies on this render layer (the hero's rig, the foes' meshes) are lit by two small lights that go with the view:
 ## a cold one behind the fight for the rim, a faint warm one from the lens. The room itself stays dark.
@@ -82,6 +83,7 @@ var _near: OmniLight3D
 
 
 func own_view(lens: Vector3, amount: float) -> void:
+	_own = amount
 	if _near == null or not is_instance_valid(_near):
 		return
 	_near.visible = amount > 0.01
@@ -114,21 +116,40 @@ static func light_body(n: Node, on: bool) -> void:
 		light_body(c, on)
 
 
+const FAR_M := 9.0               # a big foe that is awake to him is kept beside him, not behind him, from this far
 const GROUP_M := 4.8             # foes this near the hero are part of the picture
+
+
+## How much bigger than a man a foe is, for the lens: 0 (a man, or less) to 1 (a head taller, or as broad as a bear).
+static func bigness(row: Dictionary) -> float:
+	return clampf(maxf((float(row.get("height", 1.7)) - 1.95) / 0.25, (float(row.get("radius", 0.35)) - 0.5) / 0.4), 0.0, 1.0)
 
 
 ## The nearest foe within arm's length before him, from him, flat; ZERO: none.
 static func foe_before(hero: Vector3, rows: Array, face_yaw: float) -> Vector3:
-	var best := Vector3.ZERO
+	var r := foe_row_before(hero, rows, face_yaw)
+	if r.is_empty():
+		return Vector3.ZERO
+	var p: Vector3 = r.get("feet", r.get("point", hero))
+	return Vector3(p.x - hero.x, 0.0, p.z - hero.z)
+
+
+## His row ({} = nobody). A big one strikes from further off, and is before him from further off.
+static func foe_row_before(hero: Vector3, rows: Array, face_yaw: float) -> Dictionary:
+	var best := {}
+	var near := INF
 	for r: Dictionary in rows:
 		if not bool(r.get("valid", true)):
 			continue
 		var p: Vector3 = r.get("feet", r.get("point", hero))
 		var to := Vector3(p.x - hero.x, 0.0, p.z - hero.z)
-		if to.length() > 2.4 or to.length() <= 0.2 or absf(p.y - hero.y) > 2.0:
+		# (one that is at him with a whole hall between them stood hidden behind his head as well)
+		var reach := FAR_M if bigness(r) >= 0.35 and bool(r.get("aggro", false)) else 2.4 + clampf(float(r.get("radius", 0.35)) - 0.35, 0.0, 1.5) + bigness(r) * 0.8
+		if to.length() > reach or to.length() <= 0.2 or absf(p.y - hero.y) > 2.0:
 			continue
-		if absf(angle_difference(face_yaw, atan2(to.x, to.z))) < 0.7 and (best == Vector3.ZERO or to.length() < best.length()):
-			best = to
+		if absf(angle_difference(face_yaw, atan2(to.x, to.z))) < 0.7 and to.length() < near:
+			best = r
+			near = to.length()
 	return best
 
 
@@ -168,7 +189,7 @@ func follow(hero_feet: Vector3, on: bool, dt: float, look_yaw: float = 0.0, foe:
 		_rim.global_position = hero_feet + away * 3.6 + Vector3(0.0, 3.4, 0.0)
 		_fill.global_position = hero_feet - away * 4.0 + Vector3(0.0, 4.0, 0.0)
 		_key.global_position = _fill.global_position
-	var want := 1.0 if on else 0.0
+	var want := 1.0 if on and _own <= 0.0 else 0.0     # (cut, the wall before his eyes let him see into the next hall)
 	cut = move_toward(cut, want, RATE * dt) if dt > 0.0 else want
 	for m: ShaderMaterial in [_mat, _glow]:
 		if m != null:

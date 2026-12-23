@@ -277,6 +277,7 @@ def snake_tail(k, n, wave=15):
     arms = {"upper_arm_*": [8, 0, 34], "lower_arm_*": [-20, 0, 0], "head": [10, 24, 0]}
     k.once("dead", [(0, k.clips["dead"]["keys"][0]["pose"]), (.45, mix(stand, {"body": [24, 0, 10], "tail0": [-20, 0, 0], "chest": [20, 0, 0], "head": [20, 0, 0]})),
                     (1, mix(stand, arms, {"body": [84, 0, 0, 0, r(-k.geo["hip"] + 2.6), 3], "tail0": [-52, 0, 0, 0, 0, 0], "tail1": [-22, 0, 0], "tail2": [-10, 24, 0]}), None, 1)], 1.1)
+    k.long = True
     turn = 300.0 / (n - 2)
     k.loop("rest", mix({"chest": [16, 0, 0], "head": [22, 0, 0], "upper_arm_*": [-30, 0, 10], "lower_arm_*": [-60, 0, 0]}, {"tail%d" % i: [0, r(turn), 0] for i in range(2, n)}), [{"bone": "chest", "ch": "rx", "amp": 1.6}], 5.5)
 
@@ -1092,6 +1093,7 @@ def djinn():
             k.clips[c]["pose"] = mix(k.clips[c]["pose"], {"tail0": [10, 0, 0], "tail1": [10, 0, 0], "tail2": [10, 0, 0]})
     k.once("dead", [(0, k.clips["dead"]["keys"][0]["pose"]), (.4, {"chest": [-20, 0, 0], "head": [-24, 0, 0], "upper_arm_*": [-120, 0, 30], "body": [0, 0, 0, 0, 4, 0]}), (1, {"chest": [30, 0, 0], "spine": [30, 0, 0], "head": [40, 0, 0], "upper_arm_*": [-20, 0, 20], "body": [20, 120, 0, 0, r(-hip + 2), 0], "tail0": [60, 0, 0], "tail1": [50, 0, 0], "tail2": [50, 0, 0]}, None, 1)], 1.2)
     k.loop("rest", {"head": [16, 0, 0], "upper_arm_l": [-46, 0, 2], "lower_arm_l": [-76, -46, 0], "upper_arm_r": [-40, 0, -2], "lower_arm_r": [-80, 46, 0]}, [{"bone": "body", "ch": "y", "amp": .8}] + [{"bone": "tail%d" % i, "ch": "rx", "amp": 4, "at": .14 * i} for i in range(5)], 6.0)
+    goes_out(k, 40)
     k.unsettled = True
     k.look = {"rim": .5, "eye_shine": 1.0}
     return k
@@ -1141,6 +1143,7 @@ def flood_spirit():
         k.clips[c]["osc"] += [{"bone": "sway", "ch": "rz", "amp": 3, "at": .1}, {"bone": "sway2", "ch": "rz", "amp": -4, "at": .2}, {"bone": "sway2", "ch": "ry", "amp": 8}]
     k.once("dead", [(0, k.clips["dead"]["keys"][0]["pose"]), (.3, {"chest": [-14, 0, 0], "head": [-20, 0, 0], "upper_arm_*": [-150, 0, 20]}), (1, {"chest": [30, 0, 0], "spine": [40, 0, 0], "head": [30, 0, 0], "upper_arm_*": [-60, 0, 30], "body": [10, 0, 0, 0, hip_drop, 0], "sway": [0, 0, 0, 0, r(hip * .35), 0], "sway2": [0, 0, 0, 0, r(hip * .5), 0]}, None, 1)], 1.4)
     k.loop("rest", {"head": [20, 0, 0], "chest": [10, 0, 0], "upper_arm_*": [-20, 0, 6], "lower_arm_*": [-50, 0, 0]}, [{"bone": "sway2", "ch": "ry", "amp": 8}, {"bone": "chest", "ch": "rx", "amp": 2}], 6.0)
+    goes_out(k, 40)
     k.unsettled = True
     k.look = {"rim": .7}
     return k

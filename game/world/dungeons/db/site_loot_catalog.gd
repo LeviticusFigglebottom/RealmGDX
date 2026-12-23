@@ -123,7 +123,7 @@ func candidates(cls: String, kind: String, tier: int, occ: String, bld: String, 
 			var u := section("uniques")
 			for id: String in _ids(u):
 				var r: Dictionary = u[id]
-				if fits(r, kind) and int(r.get("min_tier", 1)) <= tier and (boss or not bool(r.get("boss_only", false))):
+				if fits(r, kind) and not r.has("laid_in") and int(r.get("min_tier", 1)) <= tier and (boss or not bool(r.get("boss_only", false))):
 					out.append(id)
 		"set":
 			var s := section("sets")
@@ -163,7 +163,7 @@ func boss_uniques(kind: String, tier: int) -> Array:
 	var u := section("uniques")
 	for id: String in _ids(u):
 		var r: Dictionary = u[id]
-		if not fits(r, kind) or int(r.get("min_tier", 1)) > tier:
+		if not fits(r, kind) or r.has("laid_in") or int(r.get("min_tier", 1)) > tier:   # (laid_in: made for one dungeon laid out by hand)
 			continue
 		if bool(r.get("boss_only", false)):
 			first.append(id)
@@ -171,6 +171,17 @@ func boss_uniques(kind: String, tier: int) -> Array:
 			rest.append(id)
 	first.append_array(rest)
 	return first
+
+
+## The relic made for the dungeon laid out by hand `preset` (its row's `laid_in`), "" for a generated one.
+func relic_of(preset: String) -> String:
+	if preset == "":
+		return ""
+	var u := section("uniques")
+	for id: String in _ids(u):
+		if String((u[id] as Dictionary).get("laid_in", "")) == preset:
+			return id
+	return ""
 
 
 ## The catalogue row behind a find {cls, id}: for a set piece the piece row merged with its set's.
@@ -182,6 +193,7 @@ func find_row(cls: String, id: String) -> Dictionary:
 		"chart": return row("charts", id)
 		"keepsake": return row("keepsakes", id)
 		"relic": return row("relics", id)
+		"trophy": return row("trophies", id)
 		"set":
 			var parts := id.split(":", true, 1)
 			var s := row("sets", parts[0])
@@ -268,7 +280,7 @@ func check(kinds: Array = []) -> Array[String]:
 			e.append("boss_hoards.%s: %d things, cap %d" % [k, int(b.get("things", 0)), th_cap])
 	# rows: names, pasts, values in their bands
 	var bands: Dictionary = rules.get("tier_value_band", {})
-	for pair: Array in [["uniques", "unique"], ["relics", "relic"], ["keepsakes", "keepsake"], ["lore", "lore"], ["tools", "tool"], ["charts", "chart"], ["sets", "set"]]:
+	for pair: Array in [["uniques", "unique"], ["relics", "relic"], ["keepsakes", "keepsake"], ["lore", "lore"], ["tools", "tool"], ["charts", "chart"], ["sets", "set"], ["trophies", "trophy"]]:
 		var sec := section(String(pair[0]))
 		for id: String in _ids(sec):
 			var r: Dictionary = sec[id]
@@ -287,6 +299,10 @@ func check(kinds: Array = []) -> Array[String]:
 		var r: Dictionary = section("uniques")[id]
 		if String(r.get("maker", "")) == "" or String(r.get("past", "")) == "" or (r.get("kinds", []) as Array).is_empty():
 			e.append("uniques.%s: a unique needs a maker, a past and the kinds it is found in" % id)
+		if r.has("tool") and not TOOLS.has(String(r.tool)):
+			e.append("uniques.%s: unknown tool %s" % [id, r.tool])
+		if r.has("laid_in") and not (r.has("tool") or r.has("feeds") or r.has("quiet")):
+			e.append("uniques.%s: a relic made for one dungeon opens play (tool, feeds or quiet)" % id)
 	for id: String in _ids(section("tools")):
 		if not TOOLS.has(String(section("tools")[id].get("tool", ""))):
 			e.append("tools.%s: unknown tool %s" % [id, section("tools")[id].get("tool", "")])

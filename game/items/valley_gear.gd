@@ -340,6 +340,7 @@ func search_body(rec: Dictionary) -> Dictionary:
 	var id := String(rec["id"])
 	if not rec.get("body") is LootBody:
 		rec["body"] = LootBody.of_drop(host.get("session"), rec)      # what is left on him stays with him
+		(rec["body"] as LootBody).coin_cp = ValleyCompanionLife.loot_coin(host, slot, (rec["body"] as LootBody).coin_cp)   # X: Vespera's bond
 	var b: LootBody = rec["body"]
 	if DisplayServer.get_name() == "headless" or bool((host.get("session_config") as Dictionary).get("loot_without_page", false)):
 		var r := b.take_all(slot)
@@ -361,19 +362,27 @@ func _done_with(id: String) -> void:
 		ce.pickup_loot_drop(id)
 
 
-## A chest in the deep, just opened. What the player leaves in it is lifted out onto the floor beside it, so nothing is
-## lost: the level remembers only that the chest was opened.
+## A chest in the deep. What the player leaves in it stays in it, and it can be opened again.
 func open_find(key: String, tier: int) -> Dictionary:
-	var b := LootBody.dungeon_chest(host.get("session"), key, tier)
+	return open_found("find.%s" % key, func() -> LootBody: return LootBody.dungeon_chest(host.get("session"), key, tier))
+
+
+## Has this slot had the lid of that chest up before?
+func has_found(id: String) -> bool:
+	return gear != null and gear.active() and (gear.ledger.slot_state(slot)["containers"] as Dictionary).has(id)
+
+
+## What this slot left in a chest it has opened.
+func kept_in(id: String) -> Array[ItemModel]:
+	return gear.ledger.list_away(slot, id) if has_found(id) else ([] as Array[ItemModel])
+
+
+func open_found(id: String, fill: Callable) -> Dictionary:
+	var b := LootBody.found_chest(host.get("session"), slot, id, fill)
 	if DisplayServer.get_name() == "headless" or bool((host.get("session_config") as Dictionary).get("loot_without_page", false)):
 		return b.take_all(slot)
 	_open(ExchangeWindow.open_body(self, host.get("session"), slot, b, _text_scale()))
-	_exchange.closed.connect(func() -> void:
-		b.take_purse(slot)
-		for it: ItemModel in b.items.duplicate():
-			var r := b.take(it, slot)
-			if bool(r.get("ok", false)) and it != gear.in_hand():
-				drop(it.item_id))
+	_exchange.closed.connect(func() -> void: b.take_purse(slot))
 	return {"ok": true, "opened": true}
 
 
@@ -453,6 +462,39 @@ func thrown_rests(heap: String, at: Vector3, turn: Basis, stuck: bool) -> void:
 		place["turn"] = [roundi(e.x * 1000.0), roundi(e.y * 1000.0), roundi(e.z * 1000.0)]
 		place["stuck"] = stuck
 		gear.drop(it.item_id, place)
+
+
+## A flask is used up where it breaks.
+func thrown_spent(heap: String) -> void:
+	_flying.erase(heap)
+	if gear == null:
+		return
+	for it: ItemModel in gear.ledger.list_away(slot, heap):
+		gear.ledger.remove_item(slot, it.item_id)
+
+
+## Something thrown is not coming down after all (the world it flew in is gone): it lies where he threw it from.
+func thrown_dropped(heap: String) -> void:
+	_flying.erase(heap)
+
+
+## After a load: what lies where the ground has changed since is laid on the ground there is now (ValleyWorld.settled).
+func settle_heaps(settled: Callable) -> void:
+	if gear == null:
+		return
+	for h: Dictionary in gear.heaps():
+		var at := _heap_at(h)
+		if not at.is_finite():
+			continue
+		var to: Vector3 = settled.call(at)
+		if to == at:
+			continue
+		var place: Dictionary = (h["place"] as Dictionary).duplicate(true)
+		place["mm"] = _place(to)["mm"]
+		for it: ItemModel in h["items"]:         # all up first: a heap keeps the place it was begun at
+			gear.take_up(it.item_id)
+		for it: ItemModel in h["items"]:
+			gear.drop(it.item_id, place, String(h["id"]))
 
 
 func _place(at: Vector3) -> Dictionary:
@@ -610,6 +652,11 @@ static func thrown_node(items: Array, place: Dictionary) -> Node3D:
 		return heap_node(items)
 	var v := GearCatalog.weapon_view(items[0])
 	var n := Throwing.flying(String(v["model"]), String(v["material_tier"]))
+	if n is NetCords:
+		(n as NetCords).lie(items[0].look_seed)
+	var rag := n.find_child("Rag", true, false)
+	if rag != null:
+		rag.free()                                # out, by the time it lies there whole
 	var t: Array = place["turn"]
 	n.basis = Basis.from_euler(Vector3(float(t[0]), float(t[1]), float(t[2])) / 1000.0)
 	var root := Node3D.new()

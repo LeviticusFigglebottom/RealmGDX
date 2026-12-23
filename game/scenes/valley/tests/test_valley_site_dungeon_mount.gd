@@ -23,6 +23,7 @@ extends SceneTree
 
 const VALLEY_SCENE := "res://scenes/valley/living_valley.tscn"
 const WAIT_MS := 300000
+const ROWS := 22                 # so many checks a whole run makes: fewer means a script error cut it short
 
 var fails := 0
 var passes := 0
@@ -50,8 +51,23 @@ func _run() -> void:
 	await _region_off()
 	for d in _tmp_dirs:
 		OS.move_to_trash(d)
+	if passes + fails < ROWS:
+		print("  FAIL  only %d of %d rows ran: a script error stopped it" % [passes + fails, ROWS])
+		fails += 1
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [passes, passes + fails, fails])
 	quit(0 if fails == 0 else 1)
+
+
+## The level's own foes come for whoever stands there while a row is tried, and a hero who falls is carried out of it: they are held.
+var _in_peace: LivingValley = null
+
+
+func _peace() -> void:
+	if not is_instance_valid(_in_peace) or _in_peace.player_actor == null:
+		return
+	var foes := _in_peace._dungeon_foes()
+	for rec: Dictionary in foes.occupants if foes != null else []:
+		rec.hold_t = 1e9
 
 
 func _frames(n: int) -> void:
@@ -104,6 +120,8 @@ func _region_on() -> void:
 	print("--- region on, seed 1")
 	OS.set_environment("REALM_REGION", "1")
 	var lv := await _boot("on")
+	_in_peace = lv
+	physics_frame.connect(_peace)
 	var vw: ValleyWorld = lv.world
 	_ok(vw != null and vw.region != null, "SM1 the valley is up with the region on")
 	if vw == null or vw.region == null:
@@ -332,6 +350,16 @@ func _region_on() -> void:
 		sd._drain(lslot)
 		sd.step_ms.clear()
 		var used := sd.nearest_use(lslot, lv.player_actor.global_position)
+		var spots: Dictionary = (sd.state(lslot).built as Dictionary).get("mission_points", {})
+		var quiet := 0
+		var offered := 0
+		for pid: String in spots:
+			var pw := sd._stand_world(lslot, (spots[pid] as Dictionary).pos as Vector3i)
+			offered += int(String(sd.nearest_use(lslot, pw).get("kind", "")) == "point")
+			var in_fight := sd.nearest_use(lslot, pw, true)
+			quiet += int(String(in_fight.get("kind", "")) in ["", "b", "link"] or ValleyKeyGate.fight_keeps_point(String(in_fight.id), spots.get(String(in_fight.id), {})))
+		_ok(quiet == spots.size() and offered > 0 and String(sd.nearest_use(lslot, lv.player_actor.global_position, true).get("kind", "")) == "link",
+			"SM12 in a fight the level offers only doors, gates and ways (%d places, %d offer something in peace), and the stair" % [quiet, offered])
 		var tc := Time.get_ticks_usec()
 		var took := lv.site_dungeon_interact()
 		var call_ms := (Time.get_ticks_usec() - tc) / 1000.0
@@ -364,17 +392,22 @@ func _region_on() -> void:
 		# Seed 1 cuts no pool into a mounted level: lay one (a made-up basin over slot 1's entry room) through the same
 		# water_of -> build_water_field -> query_water_y path the mount uses.
 		wet_slot = slot
-		var wb: Dictionary = sd.state(slot).built
+		vw.ensure_dungeon(slot)            # (put away while he stood in another site: keep_only)
+		for s2: Variant in sd.slots.keys():      # (the slot he stood in may have been given up while the stair was tried)
+			if not (sd.state(int(s2)).get("built", {}) as Dictionary).is_empty():
+				wet_slot = int(s2)
+				break
+		var wb: Dictionary = sd.state(wet_slot).built
 		var bo0: Vector3i = wb.get("origin", Vector3i.ZERO)
-		var ec := sd.world_cell(slot, vw.dungeon_entry(slot).origin)
+		var ec := sd.world_cell(wet_slot, vw.dungeon_entry(wet_slot).origin)
 		var c := Vector3i(int(floor(ec.x)), int(floor(ec.y)), int(floor(ec.z))) + bo0
 		pool = {lo = c - Vector3i(6, 3, 6), hi = c + Vector3i(7, 0, 7), surface_y = c.y - 3, cx = c.x, cz = c.z, exits = [],
 			dais_half = 0, bridge_half = 0, along_x = true, room = "made-up basin"}
 		var fake := (wb as Dictionary).duplicate()
 		fake.water_pools = [pool]
 		var wf2 := DungeonGrammar.build_water_field(ValleySiteDungeons.water_of(fake), ValleySiteDungeons.S)
-		wf2.set(&"offset", sd.state(slot).local_off)
-		sd.state(slot).water_field = wf2
+		wf2.set(&"offset", sd.state(wet_slot).local_off)
+		sd.state(wet_slot).water_field = wf2
 	if true:
 		var bo: Vector3i = (sd.state(wet_slot).built as Dictionary).get("origin", Vector3i.ZERO)
 		var at_c := sd.cell_world(wet_slot, Vector3(int(pool.cx) - bo.x, 0, int(pool.cz) - bo.z) + Vector3(0.5, 0.0, 0.5))
@@ -426,12 +459,25 @@ func _region_on() -> void:
 		"SM7 slot 0 is still the Hollowbone Barrow (same root and built dict, no site meta)")
 
 	# SM8: orphans
+	var foes2 := lv._dungeon_foes()
+	lv.player_actor.get_up(1.0)
+	lv._downed_t = -1.0
+	lv.player_actor._down()
+	await _frames(3)
+	var lies := lv.player_actor.is_down()
+	lv.action_context_interact()
+	await _frames(3)
+	# (whether anybody else lives there is told, not asked: this level's one pack was put down in SM10)
+	_ok(lies and lv._in_dungeon and lv.hud.prompt_text() == "", "SM2 while he lies there the key does nothing, and the HUD shows no words (down %s, in the dungeon %s, foes %s, words '%s')" % [lies, lv._in_dungeon, foes2 != null, lv.hud.prompt_text()])
+	lv.player_actor.get_up(1.0)
+	lv._downed_t = -1.0
+	await _frames(3)
 	var prompt_at_entry := lv.interact_prompt()
 	lv.action_context_interact()        # at level 0's entry the key is the way out, before any stair or point in reach
 	await _frames(5)
 	await _held_out(lv)
 	await _frames(5)
-	_ok(prompt_at_entry == "" and not lv._in_dungeon and not ValleyWorld.in_dungeon(lv.player_actor.global_position),
+	_ok(prompt_at_entry == LivingValley.WAY_OUT_WORDS and not lv._in_dungeon and not ValleyWorld.in_dungeon(lv.player_actor.global_position),
 		"SM2 at the entry the key is the way out (prompt '%s', out at %s)" % [prompt_at_entry, lv.player_actor.global_position])
 	var had := _loose(vw)
 	sd.clear()

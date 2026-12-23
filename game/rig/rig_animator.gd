@@ -80,6 +80,14 @@ var cast_charge := 0.0        # 0..1 the staff's charge (the host's, as it fills
 ## An AI fighter's wind-up reads from its body alone (combat-anim r2): the coil is reached early in the wind-up and
 ## held to the blow. A light one snaps to a compact coil at the shoulder and waits; a heavy one heaves up slowly into
 ## a deep, high coil and keeps straining deeper while it holds. The wind-up's length is the host's (the table's).
+## How low what this swing goes at lies (RigCombatMotion.low_of): he bends to it. Set by the body when a swing begins.
+var strike_low := 0.0
+## How much of it the length of his weapon leaves him, evenly over the live frames `strike_fit_t` (RigActor._fit_low); empty: all.
+var strike_fit := PackedFloat32Array()
+var strike_fit_t := Vector2.ZERO
+var strike_cut := 1.0              # and how much the ground leaves of that in this very pose (RigActor._earth)
+var strike_fit_off := 0.0          # what the last change of it left over, gone in LOW_EASE_S (a held blow turns heavy half way up)
+const LOW_EASE_S := 0.12
 var telegraph := false
 var telegraph_heavy := false
 const TELE_REACH_LIGHT := 0.45    # share of the wind-up spent reaching the held coil
@@ -163,6 +171,7 @@ var ride_w := 0.0             # 0 off .. 1 astride (smoothed)
 var _ride_g := {&"walk": 0.0, &"trot": 0.0, &"canter": 0.0, &"gallop": 0.0}   # gait weights (smoothed)
 var _mclip := &""             # &"mount" | &"dismount" | &"thrown" | &"": getting on or off, or struck out of the saddle
 var _mclip_t := 0.0
+var _mclip_turn := 0.0            # ... and how far round he was from the way he faces now (radians)
 var _mclip_from := Vector3.ZERO   # where the hips stood (mount) or sat (dismount), rig-local metres from rest
 var _mclip_mirror := false    # the clip is authored from her left side; from her right it is mirrored
 ## A blow's step (round nine, the owner's direction: "a real step onto the front foot"). The front (left) foot leaves
@@ -915,6 +924,11 @@ func _attack_body(p: Dictionary, c: Dictionary, dt: float) -> void:
 		charge = _tele_carry(c).z
 	var legs := (1.0 - gait_w) * (1.0 - crouch_w) * (1.0 - sit_w)
 	var bp := RigCombatMotion.attack_body(c, _tele_t(c), dir, heavy_body, charge, t, legs, scale)
+	if strike_low > 0.0 and _last_weapon_stance != &"staff_channel":
+		strike_fit_off = move_toward(strike_fit_off, 0.0, maxf(dt, 0.0) / LOW_EASE_S)
+		var down := RigCombatMotion.stoop_body(c, fsm.clip_t, dir, strike_low * strike_cut * clampf(low_left(fsm.clip_t) + strike_fit_off, 0.0, 1.0), legs)
+		for sb: StringName in down:
+			bp[sb] = (bp.get(sb, Vector3.ZERO) as Vector3) + (down[sb] as Vector3)
 	if _on_line():
 		for bn: StringName in [&"hips", &"head", &"upper_leg_l", &"upper_leg_r"]:
 			if bp.has(bn):
@@ -1648,7 +1662,8 @@ func _ride_shot() -> Dictionary:
 ## Getting on (`mount`) or off (`dismount`): `from` is where the hips were (mount: standing beside her) or will
 ## be measured from (dismount: in the saddle), rig-local metres from their rest place. The hips travel from
 ## there to rest on an arc while the limbs play the style's clip; from her right side the clip is mirrored.
-func begin_mount(kind: StringName, from: Vector3) -> void:
+func begin_mount(kind: StringName, from: Vector3, turn := 0.0) -> void:
+	_mclip_turn = turn
 	_mclip = kind
 	_mclip_t = 0.0
 	_mclip_from = from
@@ -1725,6 +1740,8 @@ func _mount_layer(p: Dictionary, dt: float) -> void:
 	var w := smoothstep(0.0, 0.08, _mclip_t) * (1.0 - smoothstep(length - 0.12, length, _mclip_t))
 	var base_hips := VoxelRig.real_hips(p.get(&"hips_offset", Vector3.ZERO), leg_k, hips_rest)
 	_blend_into(p, kp, w, false)
+	if _mclip_turn != 0.0:
+		p[&"hips"] = (p.get(&"hips", Vector3.ZERO) as Vector3) + Vector3(0.0, rad_to_deg(_mclip_turn) * (1.0 - smoothstep(0.05, 0.6, u)), 0.0)
 	# The hips' own arc (metres): mounting they wait for the foot in the stirrup, then rise above the seat and
 	# settle; dismounting they rise off it, swing over and drop to standing.
 	# Up (or down) and across on their own timings: mounting the hips rise off the stirrup first and come over
@@ -2046,3 +2063,12 @@ static func _to_radians(p: Dictionary) -> Dictionary:
 		else:
 			out[b] = Vector3(deg_to_rad(v.x), deg_to_rad(v.y), deg_to_rad(v.z))
 	return out
+
+
+func low_left(ct: float) -> float:
+	if strike_fit.is_empty():
+		return 1.0
+	var last := strike_fit.size() - 1
+	var x := clampf((ct - strike_fit_t.x) / maxf(strike_fit_t.y - strike_fit_t.x, 0.001), 0.0, 1.0) * float(last)
+	var i := mini(int(x), last - 1)
+	return lerpf(strike_fit[i], strike_fit[i + 1], x - float(i))

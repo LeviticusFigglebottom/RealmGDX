@@ -45,6 +45,26 @@
   },
   "journal_skip_action": "Set the guided road aside",
   "pass_outcome": "The first evening went another way.",
+  "marta_first_words": {
+    "guest": {
+      "default": "Slept well? Good. The stair didn't get you, then. I'm Marta, and you're in the ledger now.",
+      "debt_owed": "Slept well? I should hope so. I looked at you twice last night, and I know that face: twelve crowns you still owe me, and the bed doesn't come off it.",
+      "debt_due": "Slept well? I haven't forgotten the twelve crowns I owe you from the road. Sit, eat, and I'll square the tally.",
+      "kin": "Slept well? I lay awake over it, and I'm sure now: you're my own kin, under my own roof. Sit, and tell me where the road took you.",
+      "mentor": "Slept well? I knew you by your step on the stair. I taught you your trade once, years ago; let me see what you've made of it.",
+      "rival": "Slept well? You would. We crossed paths on the road before, and neither of us came out ahead. Your coin's good here; watch the rest of you.",
+      "heirloom": "Slept well? Then keep your eyes off {item}, guest or no guest. It sits in my hand now. Name your price or try your luck."
+    },
+    "spoken": {
+      "default": "There you are again. What'll it be?",
+      "debt_owed": "There you are again. The twelve crowns are where they were: on my slate.",
+      "debt_due": "There you are again. I still have your twelve crowns in mind, don't think I haven't.",
+      "kin": "There you are again. Kin of mine shouldn't stand about in the doorway.",
+      "mentor": "There you are again. Still remember what I taught you?",
+      "rival": "You again. I said watch your step, and I meant every step.",
+      "heirloom": "There you are again. And no, you can't have {item}."
+    }
+  },
   "room": {
     "ask": "Have you a room for the night?",
     "offer": "Under the eaves. {rate} copper, and I'll have you up at {wake}. Mind the third stair; it has opinions.",
@@ -98,7 +118,7 @@
       ]
     },
     "barrow": {
-      "label": "The Sunken Barrow",
+      "label": "Hollowbone Barrow",
       "pos": [
         -14.0,
         136.0
@@ -164,8 +184,8 @@
     "orient.barrow_rubbing": {
       "name": "Rubbing of the barrow's door-stone",
       "doc": "Charcoal on vellum: a spiral, a broken crown, and a word in no tongue anyone in Belorgard can read.",
-      "giver": "the Sunken Barrow",
-      "place": "the Sunken Barrow",
+      "giver": "Hollowbone Barrow",
+      "place": "Hollowbone Barrow",
       "value": 4.0,
       "tags": [
         "lore",
@@ -351,7 +371,10 @@
     },
     {
       "id": "errand",
+      "dear_good": "grain",
+      "dear_at_bp": 25000,
       "card": {
+        "dear": "\"Grain is dear now; bring me a measure, I pay what it cost,\" Marta says, \"and read the board.\"",
         "default": "\"A measure of grain for my ovens,\" Marta says, \"and read the board while you are out.\"",
         "blade": "\"Grain for my ovens,\" Marta says, \"and read the board. If anyone wants a sword, it is nailed up there.\"",
         "bow": "\"Grain for my ovens,\" Marta says, \"and read the board. Somebody always offers coin for wolves.\"",
@@ -364,6 +387,7 @@
       "objective": "Buy at the market, and read the notice board by the market cross.",
       "giver": "Marta Quillfeather",
       "body": {
+        "dear": "\"You will have seen it in their faces,\" Marta says. \"The carts came in light and the granary floor is swept. Grain costs what it never should. Bring me one measure for my ovens and I will pay you what it cost; half the street eats my bread. And read the board while you are out.\" The market cross is quiet for the hour, and nobody haggles over the slates.",
         "default": "\"A measure of grain for my ovens,\" Marta says, \"and while you are out, read the notice board. If you mean to stay, you will want to know who is owed what.\" The market cross is busy at this hour, prices chalked on slates, the board beside it white with nails.",
         "blade": "\"A measure of grain for my ovens,\" Marta says, \"and read the board while you are out. If anyone in this valley wants a sword, it will be nailed up there.\" The market cross is busy at this hour, prices chalked on slates.",
         "bow": "\"A measure of grain for my ovens,\" Marta says, \"and read the board. Somebody will be offering coin for wolves; somebody always is.\" The market cross is busy at this hour, prices chalked on slates.",
@@ -382,10 +406,12 @@
         "board_read": "The board read"
       },
       "done": {
+        "dear": "Marta counts the price of a measure into your hand, and a little over. \"I asked, so I pay. Bread by noon, and nobody asks me who had the first loaf.\"",
         "default": "The board is full of other people's trouble, and the grain is heavier than it looked. Marta waves the change away."
       },
       "reward": {
-        "coin_cp": 10
+        "coin_cp": 10,
+        "dear_covers": true
       }
     },
     {
@@ -574,25 +600,25 @@
     {
       "id": "barrow",
       "card": {
-        "default": "North of the crag the Sunken Barrow opens in the hillside, breathing cold air at the warmest noon.",
-        "blade": "North of the crag the Sunken Barrow opens in the hillside. Men in mail went down there once, the songs say.",
-        "bow": "North of the crag the Sunken Barrow opens in the hillside. No birds nest there; a hunter notices that.",
-        "staff": "North of the crag the Sunken Barrow opens in the hillside. It is why your staff has been warm since the bridge.",
-        "hybrid": "North of the crag the Sunken Barrow opens in the hillside. Steel will not help you in there, and fire may not."
+        "default": "North of the crag Hollowbone Barrow opens in the hillside, breathing cold air at the warmest noon.",
+        "blade": "North of the crag Hollowbone Barrow opens in the hillside. Men in mail went down there once, the songs say.",
+        "bow": "North of the crag Hollowbone Barrow opens in the hillside. No birds nest there; a hunter notices that.",
+        "staff": "North of the crag Hollowbone Barrow opens in the hillside. It is why your staff has been warm since the bridge.",
+        "hybrid": "North of the crag Hollowbone Barrow opens in the hillside. Steel will not help you in there, and fire may not."
       },
       "place": "barrow",
-      "eyebrow": "Second day · The Sunken Barrow",
+      "eyebrow": "Second day · Hollowbone Barrow",
       "title": "The Barrow Mouth",
-      "objective": "Ride Bramble north to the mouth of the Sunken Barrow.",
+      "objective": "Ride Bramble north to the mouth of Hollowbone Barrow.",
       "giver": "Ser Aldric of Belorgard",
       "body": {
-        "default": "North of the crag, where the road gives out into heather, the Sunken Barrow opens its mouth in the hillside: a stone archway older than any name in the valley, cold air breathing out of it at the warmest noon. Ride there and see it with your own eyes.",
-        "staff": "North of the crag, where the road gives out into heather, the Sunken Barrow opens its mouth in the hillside. Your staff has been warm since you came over the bridge; this is why. Ride there and see it with your own eyes.",
-        "blade": "North of the crag, where the road gives out into heather, the Sunken Barrow opens its mouth in the hillside: a stone archway older than any name in the valley. Men in mail went down there once, the songs say, and the songs do not say what came back up. Ride there and see it with your own eyes.",
-        "bow": "North of the crag, where the road gives out into heather, the Sunken Barrow opens its mouth in the hillside. No birds nest on the stones and no hare runs the heather near it; a hunter notices that. Ride there and see it with your own eyes.",
-        "hybrid": "North of the crag, where the road gives out into heather, the Sunken Barrow opens its mouth in the hillside: a stone archway older than any name in the valley, cold air breathing out of it at noon. Steel will not help you in there and fire may not. Ride there and look."
+        "default": "North of the crag, where the road gives out into heather, Hollowbone Barrow opens its mouth in the hillside: a stone archway older than any name in the valley, cold air breathing out of it at the warmest noon. Ride there and see it with your own eyes.",
+        "staff": "North of the crag, where the road gives out into heather, Hollowbone Barrow opens its mouth in the hillside. Your staff has been warm since you came over the bridge; this is why. Ride there and see it with your own eyes.",
+        "blade": "North of the crag, where the road gives out into heather, Hollowbone Barrow opens its mouth in the hillside: a stone archway older than any name in the valley. Men in mail went down there once, the songs say, and the songs do not say what came back up. Ride there and see it with your own eyes.",
+        "bow": "North of the crag, where the road gives out into heather, Hollowbone Barrow opens its mouth in the hillside. No birds nest on the stones and no hare runs the heather near it; a hunter notices that. Ride there and see it with your own eyes.",
+        "hybrid": "North of the crag, where the road gives out into heather, Hollowbone Barrow opens its mouth in the hillside: a stone archway older than any name in the valley, cold air breathing out of it at noon. Steel will not help you in there and fire may not. Ride there and look."
       },
-      "hint": "Saddle Bramble and ride north past the crag to the Sunken Barrow's archway.",
+      "hint": "Saddle Bramble and ride north past the crag to the archway of Hollowbone Barrow.",
       "requires": {
         "default": {
           "barrow_reached": 1
@@ -602,7 +628,7 @@
         "barrow_reached": "The barrow mouth, from the saddle"
       },
       "done": {
-        "default": "The archway breathes cold on your face. The valley is open to you now: its roads, its troubles, and whatever waits below."
+        "default": "The archway breathes cold on your face. Behind it a stair goes down, and at its foot a torch is burning. The way is open to you, if you dare: go in and down, and at the end lies Orrin, who held the ford. The rest of the valley is open to you too, its roads and its troubles."
       },
       "reward": {
         "coin_cp": 25,
@@ -635,6 +661,9 @@
         ]
       },
       "errand": {
+        "dear": [
+          "It's a hungry town you've come to, love. One measure for the ovens, whatever they ask; I'll pay you what it cost."
+        ],
         "default": [
           "Grain for the ovens, and read the board. Go on, the morning won't wait and neither will my bread."
         ]

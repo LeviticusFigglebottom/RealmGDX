@@ -25,6 +25,7 @@ var anim: RigAnimator = null
 var fsm: ActionFSM = null
 var row: Dictionary = {}
 var shown := false
+var stance := &""                      # how he fights (FoeTemper.settle): his body stands so when he is in a fight
 var _parent: Node3D = null
 var _got: Array = [null]               # the worker's answer
 var _task := -1
@@ -81,8 +82,7 @@ func near(metres: float) -> bool:
 func _ask() -> void:
 	if _style == null:
 		_style = ResourceLoader.load("res://rig/styles/default.tres") as RigStyle
-	if _warm == null:
-		_warm = CrowdRigFactory.new(false)          # fills on the main thread what the description code fills lazily
+	warm_up()
 	_reap()
 	if not _tasks.is_empty():
 		return                                        # one at a time: a band is cut over a few frames, not in one
@@ -91,6 +91,12 @@ func _ask() -> void:
 	var r := row
 	_task = WorkerThreadPool.add_task(func() -> void: got[0] = _describe(r, int(got[1])), false, "PersonFoe")
 	_tasks.append(_task)
+
+
+## Fills on the main thread what the description code fills lazily.
+static func warm_up() -> void:
+	if _warm == null:
+		_warm = CrowdRigFactory.new(false)
 
 
 ## Whether his worker has ended. Until then its answer is not even looked at; nobody ever waits for it in play.
@@ -125,8 +131,8 @@ static func working() -> int:
 	return _tasks.size()
 
 
-## Worker: who he is, what he wears, and his body.
-static func _describe(r: Dictionary, seed_v: int) -> Dictionary:
+## Worker: who he is, what he wears, and his body (`full`: with the near one at once).
+static func _describe(r: Dictionary, seed_v: int, full := false) -> Dictionary:
 	var who: Dictionary = r.get("person", {})
 	var look := NpcAssembler.look_for({
 		person_seed = seed_v, lineage_seed = seed_v / 3 + 1, culture = StringName(String(who.get("culture", "hearthfolk"))),
@@ -145,7 +151,7 @@ static func _describe(r: Dictionary, seed_v: int) -> Dictionary:
 	look.face[&"sculpt"] = face
 	var desc := NpcAssembler.build_rig_desc(look)
 	desc["kit_def"] = r["kit"]
-	var m := FigureModel.make(desc)
+	var m := FigureModel.make(desc, full)
 	if is_instance_valid(m):
 		desc["figure_model"] = m
 		desc["coarse"] = CrowdRig.coarse_of(desc)
@@ -168,6 +174,7 @@ func _raise() -> void:
 	anim.leg_k = rig.leg_k
 	anim.hips_rest = (rig.rest[&"hips"] as Vector3).y
 	anim.on_floor = true
+	anim.stance = stance
 	var arch := String(row["weapon"])
 	var tier := String(row["tier"])
 	var shield := String(row.get("shield", ""))
@@ -246,6 +253,11 @@ func show(xf: Transform3D, clip: String, phase: float, lands: float, dt: float, 
 					for i in 40:
 						anim.evaluate(0.05)
 			fsm.clip_t += step
+		"guard":                                      # his spear set for a horse (Brace)
+			fsm.state = ActionFSM.State.BLOCK
+			fsm.clip = &""
+			fsm.heavy = false
+			anim.telegraph = false
 		_:
 			if fsm.state == ActionFSM.State.DEAD:
 				anim.reset_death()

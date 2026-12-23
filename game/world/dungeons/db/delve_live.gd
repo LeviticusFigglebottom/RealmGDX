@@ -19,6 +19,11 @@ static func profile_for_world(world: Object) -> Dictionary:
 	var session: Variant = world.get(&"session") if world != null else null
 	var p := setting_of(session as Object if session is Object else null)
 	p["players"] = players_of(session as Object if session is Object else null)
+	if session is Object:
+		var q := SiteLoot.quiets(session as Object)
+		if not q.is_empty():
+			p = p.duplicate()
+			p["quiet"] = q
 	return p
 
 
@@ -101,7 +106,7 @@ static func on_level(lv: Node) -> Dictionary:
 		return {"ok": false}
 	var level := int(st.level)
 	var levels := (st.plan.levels as Array).size()
-	var cache := cache_of(profile_for_world(world), level, levels)
+	var cache := cache_of(profile_for_world(world), level, levels) + SitePreset.stores(st.plan, level)
 	if cache.is_empty():
 		return {"ok": true, "first": false, "names": []}
 	var ps := int(lv.get(&"local_slot"))
@@ -115,6 +120,20 @@ static func on_level(lv: Node) -> Dictionary:
 		var key := "supplies_deepest" if level == levels - 1 and level > 0 and (profile_for_world(world).supplies.get("per_level", []) as Array).is_empty() else "supplies"
 		(hud as Object).call(&"show_toast", DelveSettings.fill(String(DelveSettings.text().get(key, "{items}")), {items = ", ".join(names)}))
 	return {"ok": true, "first": true, "names": names}
+
+
+## A dressing, a draught or food found below is to hand: on the first free cell of the quick bar, when none of its kind is
+## there yet (played by keys: he bled out told "no dressing on your quick bar" with two rolls of it in his pack). The cell
+## it took, or 0.
+static func to_hand(gear: PlayerGear, iid: int) -> int:
+	var it := gear.item(iid)
+	if it == null or not GearCatalog.use_of(it) in ["eat", "drink", "bind"]:
+		return 0
+	for c in range(1, ItemLedger.QUICK_CELLS + 1):
+		var there := gear.item(int(gear.quick(c).get("item_id", 0)))
+		if there != null and there.base_id.trim_prefix("kit.") == it.base_id.trim_prefix("kit."):
+			return 0
+	return gear.quick_add(iid)
 
 
 ## Makes the things of `cache` for `slot` and puts them in his pack. Returns their names ("2 x Roll of bandages").
@@ -139,9 +158,11 @@ static func grant(session: Object, slot: int, cache: Array, key: String) -> Arra
 			if it == null:
 				continue
 			it.owner_of_record = 0
-			if bool(gear.take_new(it, false).get("ok", false)):
+			var took := gear.take_new(it, false)
+			if bool(took.get("ok", false)):
 				got += 1
 				title = GearCatalog.title(it)
+				to_hand(gear, int(took.get("item_id", 0)))
 		if got > 0:
 			names.append(title if got == 1 else "%d x %s" % [got, title])
 	return names
@@ -227,6 +248,10 @@ static func seed_rumours(session: Object, slot: int, settlement_id: int) -> int:
 		var r := DelveDanger.reading(plans[sid], prof, players, skill, _town_name(session, roster as Dictionary, String(sid), plans[sid], near))
 		if String(r.rumour) == "":
 			continue
+		SitePreset.heard(session, slot, plans[sid])          # a place laid out by hand is on no list before it is spoken of
+		for line: Variant in SitePreset.words(plans[sid], "rumours"):
+			(log as Object).call(&"record_rumor", slot, {"rumor_id": "laid_%s_%d" % [String(sid), String(line).hash() & 0xffff], "settlement_id": settlement_id,
+				"tick": tick, "text": SiteDungeonStory._resolve(String(line), SiteDungeonStory.context(plans[sid], near))})
 		if bool((log as Object).call(&"record_rumor", slot, {"rumor_id": "delve_read_%s" % String(sid), "settlement_id": settlement_id,
 				"tick": tick, "text": String(r.rumour)})):
 			n += 1

@@ -10,8 +10,9 @@ extends SceneTree
 ##   WL4  the Crime page counts the ledger's stolen goods (UnderworldSim.hot_item_count)
 ##   WL5  offered at the honest stall, the stolen ware is refused by its mark and stays in the pack
 ##   WL6  quick save (F5) and quick load (F9) keep the ware and its mark
-##   WL7  locked up, the watch takes the wares out of the ledger; a save mid-sentence keeps the hold; let out, they
-##        come back with their mark
+##   WL7  locked up, the watch takes the wares out of the ledger; a save mid-sentence keeps the hold; let out, his own
+##        ware comes back and the stolen ones stay with the watch (cloud Z, QA audit 3: given back, theft paid; until
+##        then this check wanted them back with their mark)
 ##   WL8  an old save (UnderworldSim items, a sentence's held_items) moves into the ledger once; the old place is empty
 ##   WL9  the fence launders one ware: it leaves the pack while he works, and comes back without the mark
 ##   WL10 after dark the fence buys the stolen wares from the ledger at his cut
@@ -252,18 +253,21 @@ func _run() -> void:
 
 	# ---- WL7: the watch's hold ----
 	var n7 := int(wares().stolen)
+	led().add_goods(slot, ValleyLaw.GOODS_ID, 1, {"src": ValleyLaw.GOODS_SRC})      # one honest ware beside them
 	var s7 := law().start_sentence(slot, ValleyLaw.SENTENCE_MIN_H, "on the test's word")
-	var taken := int(wares().stolen) == 0 and law().held_count(slot) == n7
+	var taken := int(wares().stolen) == 0 and law().held_count(slot) == n7 + 1
 	await LJ.press(self, v, &"quick_save")
 	await _frames(3)
 	await LJ.press(self, v, &"quick_load")
 	await _frames(8)
-	var kept := law().serving(slot) and law().held_count(slot) == n7 and int(wares().stolen) == 0
+	var kept := law().serving(slot) and law().held_count(slot) == n7 + 1 and int(wares().stolen) == 0
 	var rel := law().release(slot, true)
 	await _frames(4)
-	_gate("WL7", bool(s7.get("ok", false)) and taken and kept and int(rel.get("items_back", -1)) == n7 and _marks_ok(n7),
-		"locked up, the watch takes the wares out of the ledger, a save keeps the hold, let out they come back marked",
-		"held %d taken %s kept %s back %d" % [n7, str(taken), str(kept), int(rel.get("items_back", -1))])
+	_gate("WL7", bool(s7.get("ok", false)) and taken and kept and n7 > 0 and int(rel.get("items_back", -1)) == 1 and int(rel.get("items_kept", -1)) == n7
+		and int(wares().honest) == 1 and _marks_ok(0),
+		"locked up, the watch takes the wares out of the ledger, a save keeps the hold, let out his own comes back and the stolen stay",
+		"held %d taken %s kept %s back %d stay %d" % [n7, str(taken), str(kept), int(rel.get("items_back", -1)), int(rel.get("items_kept", -1))])
+	led().take_goods(slot, ValleyLaw.GOODS_ID, 1)
 
 	# ---- WL8: an old save moves into the ledger once ----
 	var old_item := {"item_id": "lifted_77", "name": "wares from Old Tam's stall", "base_value_cp": 30, "stolen": true,
@@ -280,12 +284,13 @@ func _run() -> void:
 	var lr2 := law().from_dict(slot, JSON.parse_string(JSON.stringify(pl)))
 	var held8 := law().held_count(slot)
 	law().release(slot, true)
-	_gate("WL8", bool(lr.get("ok", false)) and in_old == 1 and moved == n8 + 1 and bool(lr2.get("ok", false)) and held8 == 1 and _marks_ok(n8 + 2)
+	_gate("WL8", bool(lr.get("ok", false)) and in_old == 1 and moved == n8 + 1 and bool(lr2.get("ok", false)) and held8 == 1 and _marks_ok(n8 + 1)
 		and not JSON.stringify(law().to_dict(slot)).contains("held_items"),
 		"an old save's underworld items and held_items move into the ledger once; the old place is empty",
 		"load %s, old store %d -> %d, stolen %d -> %d, held %d" % [String(lr.get("error", "ok")), in_old, old_store().size(), n8, int(wares().stolen), held8])
 
 	# ---- WL9-WL10: the fence after dark ----
+	led().add_goods(slot, ValleyLaw.GOODS_ID, 2, {"stolen": true, "src": ValleyLaw.GOODS_SRC})      # another day's lifting
 	var fence_at: Vector3 = life().places(v).fence
 	await _walk_use(fence_at, 1.2)
 	if life().card_kind() == "alley":
@@ -294,7 +299,14 @@ func _run() -> void:
 		await _frames(2)
 	var at_fence := life().card_kind() == "fence" and life().fence_here(v)
 	var n9 := int(wares().stolen)
-	var l9 := law().launder_start(slot)
+	# Cloud X: by his card, as a player does it. PLANTED: with an empty purse the row is shut and says what you have.
+	var had9 := purse()
+	v.session.surfaces.credit_coin(slot, -had9)
+	life().open_fence(v)
+	var shut9 := not await _press_card("launder")
+	v.session.surfaces.credit_coin(slot, had9)
+	life().open_fence(v)
+	var l9 := {"ok": shut9 and await _press_card("launder"), "error": "shut %s, '%s'" % [str(shut9), life().last_line]}
 	var w9 := wares()
 	_gate("WL9", at_fence and bool(l9.get("ok", false)) and int(w9.stolen) == n9 - 1 and old_store().is_empty()
 		and (v.session.hub_cc.underworld.launder_jobs_by_slot.get(slot, {}) as Dictionary).size() == 1,
@@ -308,15 +320,24 @@ func _run() -> void:
 	await _clear_cards()
 
 	# ---- WL11: laundered, the mark is gone and the honest stall buys ----
+	ValleyLawLife.pass_minutes(v, 90)                       # he said an hour (the Chronicle counts whole ones)
+	await _walk_use(fence_at, 1.2)
+	var said11 := "%s %s at tick %d of %s" % [life().card_kind(), str(LJ.card_ids(v)), law().now_tick(), str(v.session.hub_cc.underworld.launder_jobs_by_slot.get(slot, {}).values().map(func(x: Dictionary) -> int: return int(x["ready_tick"])))]
+	var col := {"ok": await _press_card("launder_collect")}
+	await _clear_cards()
+	# The keeper robbed first may have counted his till meanwhile and named him: the Flagon lets a wanted man no room.
+	# What he owes the law is not this test's: it is answered here by code.
+	if law().refuses_rest(slot):
+		law().answer_charges(slot, law().open_charges(slot))
 	await _rest()
-	var col := law().launder_collect(slot)
 	var w11 := wares()
 	var c11 := purse()
 	var st11 := await _manned_stall(func(r: Dictionary) -> float: return 100.0 - float(_near(r, 10.0)))
 	var sold := not st11.is_empty() and await _at_stall(st11, "offer_goods")
+	said11 += "; stall %s at %d, sold %s: %s" % [str(st11.get("i", "none")), posmod(tick(), 1440), str(sold), v.hud._status_toast_lbl.text]
 	await _clear_cards()
 	_gate("WL11", bool(col.get("ok", false)) and int(w11.honest) == 1 and int(w11.stolen) == 0 and sold and int(wares().honest) == 0 and purse() > c11,
-		"collected from the fence the ware has no mark, and the honest stall buys it", "honest %d, purse %d -> %d" % [int(w11.honest), c11, purse()])
+		"collected from the fence the ware has no mark, and the honest stall buys it", "honest %d, purse %d -> %d, %s" % [int(w11.honest), c11, purse(), said11])
 
 	# ---- WL12: PLANTED FAULT ----
 	led().add_goods(slot, ValleyLaw.GOODS_ID, 1, {"src": ValleyLaw.GOODS_SRC})    # a lifted ware whose mark was stripped

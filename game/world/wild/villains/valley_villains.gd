@@ -58,7 +58,7 @@ static func snapshot(session: Object) -> Dictionary:
 	var ch: Object = session.get(&"chronicle") as Object if session != null else null
 	if ch == null:
 		return {}
-	var sid := int(session.get(&"active_settlement_id"))
+	var sid := AwayTown.home_of(session) if AwayTown.is_away(session) else int(session.get(&"active_settlement_id"))   # cloud Y: theirs is the home town
 	var setl := {}
 	var realm := 0
 	for s_v: Variant in ch.call(&"get_settlements"):
@@ -190,7 +190,7 @@ static func _at(lv: Node, p: Vector3, y: float) -> Vector3:
 
 func spots(lv: Node) -> Array:
 	var r := _roll(lv)
-	if r == null:
+	if r == null or AwayTown.is_away(lv):   # cloud Y: their haunts are round the home town
 		return []
 	var out: Array = []
 	if not r.order.is_empty():
@@ -622,7 +622,8 @@ func start_fight(lv: Node, vid: String) -> Dictionary:
 		"armor_dr": 0.12, "impact_material": "flesh", "hp": CHIEF_HP, "poise": 30.0, "attack_damage": CHIEF_DAMAGE, "attack_poise": 14.0,  # theme-lint: ok (combat spec keys)
 		"windup_sec": 0.5, "active_sec": 0.15, "recover_sec": 0.55, "guard_break": false, "move_speed": 3.0, "hostile": true,
 		"pos": at, "patrol_points": [at], "person_seed": int(v.get("person", 1)) % 1000003, "loot_index": 0, "with_trail": false,
-		"side": "b", "brain_id": "bandit_cleaver"}
+		"side": "b", "brain_id": "bandit_cleaver",
+		"traits": VillainRoll._traits(VillainRoll._notable(snapshot(lv.get(&"session")), int(v.get("person", 0))))}      # he fights as he is
 	var f: Dictionary = enc.call(&"spawn_battle_fighter", spec)
 	if f.is_empty():
 		return {}

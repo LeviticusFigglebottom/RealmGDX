@@ -225,10 +225,20 @@ func _worldline(lv: LivingValley) -> void:
 
 
 func _card_nav(lv: LivingValley, label: String, open_pad: bool) -> bool:
-	if open_pad:
-		await _pad(JOY_BUTTON_X)
-	else:
-		await _key(KEY_E)
+	# Somebody who steps into the way has the key first (ValleyKeyGate's rule): a farewell, a step back to the spot, again.
+	var at := lv.player_actor.global_position
+	for _t in 6:
+		if open_pad:
+			await _pad(JOY_BUTTON_X)
+		else:
+			await _key(KEY_E)
+		var talk := ValleyTalk.of(lv)
+		if not talk.is_open():
+			break
+		talk.close()
+		await create_timer(1.5).timeout
+		_stand(lv, at.x, at.z)
+		await _settle(2)
 	var card: Control = lv.hud_orchestrator.interaction_card
 	var open := lv.hud_orchestrator.is_interaction_card_open()
 	u.check(open, "%s: %s opens the card" % [label, "X" if open_pad else "E"])
@@ -283,6 +293,9 @@ func _cards(lv: LivingValley) -> void:
 			break
 		await _pad(JOY_BUTTON_DPAD_DOWN)
 	u.check(_focus() != null and String(_focus().get_meta(&"choice_id", "")) == "steal", "stall: the d-pad reaches the theft", _fname())
+	# Whether somebody looks just then hangs on where the townsfolk stand (test_crime_seen, test_fix_crime judge that); this
+	# suite needs the watch's card, so here the theft is seen.
+	dl.store.knobs["player.crime_witnesses"] = "omniscient"
 	var thefts_before := s.deeds.log.filter(func(r): return String(r.kind) == "Theft").size()
 	await _pad(JOY_BUTTON_A)
 	await _settle(2)
@@ -292,7 +305,12 @@ func _cards(lv: LivingValley) -> void:
 		await _pad(JOY_BUTTON_B)
 	# ---- the arrest: the next morning the watch knows
 	dl.advance_to_hour(9)
+	# The card is a word with the guard at his side: with him far off the game puts it away (or he walks up and opens another).
+	var wg: Object = lv.ai_director.residents.call(&"agent", String(dl.arrest_goal(lv.local_slot).get("guard_key", "")))
+	if wg != null:
+		wg.set(&"pos", lv.player_actor.global_position + Vector3(1.2, 0.0, 0.0))
 	var ar: Dictionary = lv.deeds_presenter.open_arrest()
+	lv.deeds_presenter._resist_grace = 600.0    # and he does not ask twice while the other pages are tried
 	await _settle(2)
 	if bool(ar.get("ok", false)) and orch.is_interaction_card_open():
 		u.check(_focus() == card.call(&"choice_button_at", 0), "arrest: focus lands on the first answer", _fname())

@@ -107,14 +107,48 @@ const DARK_FROM_MIN := 20 * 60 + 30
 const DARK_UNTIL_MIN := 5 * 60
 
 
+## Whether it is dark at minute `minute_of_day`: the valley's one idea of dark. The goal's words here and every place that
+## opens or shuts with the light (WildPlaces.in_hours) ask this (QA audit 4 #7: at 20:16 nobody worked "in the dark" at
+## the weir, and at 20:43 the sky over the shrine was "too bright to read").
+static func is_dark(minute_of_day: int) -> bool:
+	var m := posmod(minute_of_day, 1440)
+	return m >= DARK_FROM_MIN or m < DARK_UNTIL_MIN
+
+
 ## The step's objective at minute `minute_of_day`: after dark its `objective_after_dark` when it has one, so a goal that
 ## says "before full dark" is never still asked for at night (QA audit 2 #5).
 static func objective_at(step_id: String, flavour: String, minute_of_day: int) -> String:
-	if minute_of_day >= DARK_FROM_MIN or minute_of_day < DARK_UNTIL_MIN:
+	if is_dark(minute_of_day):
 		var late := step_text(step_id, "objective_after_dark", flavour)
 		if late != "":
 			return late
 	return step_text(step_id, "objective", flavour)
+
+
+## Is the good the step sends the player to buy dear today (cloud W: a world that opens in a dearth)? Then the step's
+## "dear" words are said instead (dear_good, dear_at_bp of its base price), and who sent him pays what it cost.
+func is_dear(sid: String) -> bool:
+	var good := String(step_def(sid).get("dear_good", ""))
+	var surf: Object = session.get(&"surfaces") as Object if session != null else null
+	if good == "" or surf == null:
+		return false
+	var mult: Dictionary = (surf.get(&"market") as Dictionary).get("price_mult_bp", {})
+	return int(mult.get(StringName(good), 0)) >= int(step_def(sid).get("dear_at_bp", 25000))
+
+
+## The key the step's words are picked by: the player's own flavour, or "dear" on a step whose errand is dear today
+## (a field without a "dear" line falls back to its default).
+func words_key(slot: int, sid: String) -> String:
+	return "dear" if is_dear(sid) else flavour(slot)
+
+
+## The dear good itself is in the player's pack: only then is it paid for, and thanked for.
+func brought_dear(slot: int, sid: String) -> bool:
+	return is_dear(sid) and int((session.get(&"surfaces") as Object).call(&"goods_of", slot, StringName(String(step_def(sid).get("dear_good", ""))))) > 0
+
+
+func done_words(slot: int, sid: String) -> String:
+	return step_text(sid, "done", "dear" if brought_dear(slot, sid) else flavour(slot))
 
 
 ## Keeps the open step's line in the journal the same as the goal on the screen.
@@ -318,6 +352,29 @@ static func _canonical(st: Dictionary) -> Dictionary:
 	return out
 
 
+## What Marta Quillfeather knows of him: nothing yet, that he slept in her house (she has not spoken with him), or they spoke.
+const MARTA_NEW := 0
+const MARTA_GUEST := 1
+const MARTA_KNOWS := 2
+
+func marta_knows(slot: int) -> int:
+	return int((_slots.get(slot, {}) as Dictionary).get("marta", MARTA_NEW))
+
+
+## She learns, and does not forget.
+func marta_learns(slot: int, what: int) -> void:
+	if _slots.has(slot):
+		_slots[slot]["marta"] = maxi(marta_knows(slot), what)
+
+
+## Her first words to one she knows of already (`knows`), in the place of a stranger's greeting; `tie` is what is between them
+## ("" for nothing). "" when there are none.
+static func marta_words(knows: int, tie: String, item: String) -> String:
+	var d: Dictionary = data().get("marta_first_words", {})
+	var set_v: Dictionary = d.get("guest" if knows == MARTA_GUEST else "spoken", {})
+	return String(set_v.get(tie, set_v.get("default", ""))).format({"item": item})
+
+
 func _new_state(flavour: String) -> Dictionary:
 	return {
 		"schema_version": SCHEMA_VERSION,
@@ -343,6 +400,8 @@ func _new_state(flavour: String) -> Dictionary:
 		"card_hidden": false,
 		"offer_pending": true,    # the start choice is still on the card (Show me the valley / I know these roads)
 		"drive": "",              # the creator's lifepath drive (why you came), for the arrival's line
+		"marta": MARTA_NEW,       # what Marta knows of him
+		"met": {},                # the first hour's new systems he has met -> played minute (ValleyFirstHour); absent in older saves
 	}
 
 
@@ -428,6 +487,23 @@ func begin(slot: int) -> bool:
 
 func offer_pending(slot: int) -> bool:
 	return bool((_slots.get(slot, {}) as Dictionary).get("offer_pending", false))
+
+
+func first_met(slot: int) -> Dictionary:
+	return ((_slots.get(slot, {}) as Dictionary).get("met", {}) as Dictionary).duplicate()
+
+
+func set_first_met(slot: int, met: Dictionary) -> void:
+	if _slots.has(slot):
+		_slots[slot]["met"] = met.duplicate()
+
+
+## Marta's welcome is behind him: had, passed over with the evening, or set aside with the road.
+func is_welcomed(slot: int) -> bool:
+	if not is_active(slot) or marta_knows(slot) != MARTA_NEW:
+		return true
+	var st: Dictionary = _slots[slot]
+	return "welcome" in (st["done"] as Array) or "welcome" in (st["set_aside"] as Array) or int(st["night_over"]) > 0 or count(slot, "welcome", "welcomed") > 0
 
 
 ## "I know these roads" (at the start), or "Set the guided road aside" (in the journal): every step not yet done is
@@ -659,9 +735,9 @@ func _complete_step(slot: int, sid: String) -> void:
 	if sid == "arrival":
 		st["arrival_tick"] = tick
 	st["offer_pending"] = false
-	_journal_complete(slot, sid, tick, step_text(sid, "done", flavour(slot)))
+	_journal_complete(slot, sid, tick, done_words(slot, sid))
 	(st["done"] as Array).append(sid)
-	_pay_reward(slot, sid)
+	_pay_reward(slot, sid, true)
 	step_completed.emit(slot, sid)
 	_start_step(slot, int(st["step"]) + 1)
 
@@ -671,7 +747,7 @@ func _complete_step(slot: int, sid: String) -> void:
 ## A step's text for `slot`: its flavour's body, and on the arrival the line for why the player came (the creator's
 ## lifepath drive).
 func step_body(slot: int, sid: String) -> String:
-	var body := step_text(sid, "body", flavour(slot))
+	var body := step_text(sid, "body", words_key(slot, sid))
 	var drive := String((_slots.get(slot, {}) as Dictionary).get("drive", ""))
 	if sid == "arrival" and drive == "resident":       # a life taken over: nobody's road brought them here
 		body = step_text(sid, "body", "resident")
@@ -745,7 +821,8 @@ func _pin(slot: int, sid: String) -> void:
 	(st["pinned"] as Array).append(sid)
 
 
-func _pay_reward(slot: int, sid: String) -> void:
+## `done`: the step was carried out, not set aside or passed by.
+func _pay_reward(slot: int, sid: String, done := false) -> void:
 	var st: Dictionary = _slots[slot]
 	if sid in (st["rewarded"] as Array):
 		return
@@ -755,6 +832,8 @@ func _pay_reward(slot: int, sid: String) -> void:
 	if s == null:
 		return
 	var coin := int(r.get("coin_cp", 0))
+	if done and bool(r.get("dear_covers", false)) and brought_dear(slot, sid):       # she asked for it at such a price, so she pays it
+		coin += int((s.get(&"surfaces") as Object).call(&"buy_price_for", slot, StringName(String(step_def(sid).get("dear_good", "")))))
 	if coin > 0 and s.get(&"surfaces") != null and (s.get(&"surfaces") as Object).call(&"has_player", slot):
 		(s.get(&"surfaces") as Object).call(&"credit_coin", slot, coin)
 		if s.get(&"purse") != null:
@@ -869,7 +948,7 @@ func beat(slot: int, resolve: Callable = Callable()) -> Dictionary:
 		body = "Ser Aldric: " + next_teach
 	# The card is small (OnboardingOverlay.TEXT_LINES): its own short words where the step has them, the line that says why he
 	# came on the first one; the yard names the lesson in its title, and one thing to do needs no checklist beside its hint.
-	var card := body if lessons else step_text(sid, "card", fl)
+	var card := body if lessons else step_text(sid, "card", words_key(slot, sid))
 	var drive := String((_slots[slot] as Dictionary).get("drive", ""))
 	if sid == "arrival" and drive == "resident":
 		card = body

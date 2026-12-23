@@ -563,6 +563,7 @@ func _run() -> void:
 	var s0_q_end := wild.get_slot_summary(0)
 	var lcoin_after := int(ledger.slot_state(0).get("coin", 0))
 	var comms_s0: Dictionary = ledger.slot_state(0).get("commodities", {}) as Dictionary
+	# What the haulers pay for leaves with them (cloud Z; before, the ore stayed in the pack and could be sold again).
 	var has_ferrous_comm := comms_s0.has("ferrous.deep|raw|prime") or comms_s0.has("ferrous.deep|raw|common")
 	if String((r_load.get("audio_receipt", {}) as Dictionary).get("source", "")) != "disk":
 		disk_audio_ok = false
@@ -577,8 +578,8 @@ func _run() -> void:
 	_ok(
 		bool(r_load.get("ok", false)) and int(s0_q_end["ore_loaded_loads"]) == 1
 		and int(s0_q_end["coin_cp"]) > coin_before_load and lcoin_after > lcoin_before
-		and has_ferrous_comm and String(r_load.get("audio_cue", "")) == "ui_coin_clink",
-		"W9-22 Quarry Outcrop Button 2 loads salvaged ore into ItemLedger & purse + ui_coin_clink MP3",
+		and not has_ferrous_comm and String(r_load.get("audio_cue", "")) == "ui_coin_clink",
+		"W9-22 Quarry Outcrop Button 2 sells a load of ore to the haulers: coin in ledger & purse, the ore gone + ui_coin_clink MP3",
 		str(site_receipts["quarry_outcrop"])
 	)
 	valley.action_close_wilderness_site(false)

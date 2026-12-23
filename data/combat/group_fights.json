@@ -3,36 +3,6 @@
   "id": "group_fights",
   "version": 1,
   "doc": "Fights up to ~20 per side (P5: a war band of up to about 20 with orders you could shout). Bubble agents run at 4-10 Hz; Focus tier (1-20 actors) runs full combat AI per frame. The rules keep big fights readable: a few attack at once, the rest circle, shout, shoot and throw.",
-  "attack_tokens": {
-    "doc": "Melee attackers allowed to engage one target at once. Others wait in the ring.",
-    "by_difficulty": {
-      "story": 1,
-      "easy": 2,
-      "normal": 3,
-      "hard": 4,
-      "brutal": 5
-    },
-    "ranged_tokens": 2,
-    "vs_npc": 3,
-    "token_priority": "aggression x (1 + glory_target if target is famous) - distance/4; Loyal protectors jump the queue",
-    "knob_requested": "combat.max_attackers (0 = from difficulty)"
-  },
-  "ring": {
-    "slots": 8,
-    "engage_radius": "weapon reach + 0.3 m",
-    "wait_radius_m": [
-      2.5,
-      4.5
-    ],
-    "waiting_behaviour": [
-      "circle to flank (Bold, skill)",
-      "taunt bark + habit idle",
-      "throw improvised items (Timid, thrown family)",
-      "pick up dropped weapons",
-      "bandage allies (healer role)",
-      "loot (Greedy)"
-    ]
-  },
   "roles": [
     {
       "id": "front",

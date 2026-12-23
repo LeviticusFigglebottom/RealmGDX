@@ -54,7 +54,9 @@ var max_height: float = 0.0
 
 ## The voxel ground: every ground query answers from it once prepare() has run.
 var voxel_field: _VoxelFieldT
+var land_rev := _VoxelFieldT.SLOPES_REV      # the ground number its cells are made by (ValleySession.home_land_rev)
 var site_plan: _SitePlanT = null
+var burnt: Array = []                          # site ids to stand burnt out; set before prepare()
 var craft_job: _CraftJobT = null       # prefabs growing on worker threads since prepare() (VoxelOverworld takes them)
 
 ## Pre-sampled Catmull-Rom polylines for river and roads.
@@ -110,7 +112,8 @@ func _notification(what: int) -> void:
 ## Prepares deterministic splines, spatial buckets, height/normal grids, landmarks, and combat anchors.
 ## `grow_craft`: start growing the site plan's voxel prefabs on worker threads now, alongside the terrain (the
 ## overworld collects them); pass it when a VoxelOverworld will be built from this landscape.
-func prepare(p_seed: int = 1, p_biome: StringName = &"temperate_meadow", grow_craft := false) -> void:
+func prepare(p_seed: int = 1, p_biome: StringName = &"temperate_meadow", grow_craft := false, p_land_rev := _VoxelFieldT.SLOPES_REV) -> void:
+	land_rev = p_land_rev
 	seed_val = p_seed
 	biome_id = p_biome
 	landmarks.clear()
@@ -141,6 +144,9 @@ func prepare(p_seed: int = 1, p_biome: StringName = &"temperate_meadow", grow_cr
 	lt = Time.get_ticks_usec()
 	site_plan = _SitePlanT.new()
 	site_plan.compute(self, seed_val)
+	for st: Dictionary in site_plan.sites:         # houses a siege burnt (ValleySiege.burnt_sites): grown as shells
+		if burnt.has(String(st.get("id", ""))):
+			st["style"] = {"state": "burnt"}
 	LoadTrace.add("prepare.site_plan", lt)
 	lt = Time.get_ticks_usec()
 	craft_job = null
@@ -495,7 +501,7 @@ func sample_height(x: float, z: float) -> float:
 	var ss_t := 1.0 - _smoothstep(13.0, 28.0, ss_d)
 	h = lerpf(h, 10.4 + n_fine * 0.25, ss_t * 0.90)
 
-	# 5. Watchtower Crag & Sunken Barrow Cliff (x in [-130, +35], z in [+112, +232] -> dramatic +18..+23.5 m granite massif!).
+	# 5. Watchtower Crag & Hollowbone Barrow Cliff (x in [-130, +35], z in [+112, +232] -> dramatic +18..+23.5 m granite massif!).
 	var crag_dx := (x - (-44.0)) / 78.0
 	var crag_dz := (z - 178.0) / 56.0
 	var crag_r := sqrt(crag_dx * crag_dx + crag_dz * crag_dz)
@@ -508,7 +514,7 @@ func sample_height(x: float, z: float) -> float:
 	var wt_t := 1.0 - _smoothstep(10.0, 20.0, wt_d)
 	h = lerpf(h, 20.6 + n_fine * 0.18, wt_t * 0.92)
 
-	# Carved recessed cliff shelf for the Sunken Barrow Stone Archway (-14, +136) at y ~ +11.6 m.
+	# Carved recessed cliff shelf for the Hollowbone Barrow's Stone Archway (-14, +136) at y ~ +11.6 m.
 	var brw_d := Vector2(x - (-14.0), z - 136.0).length()
 	var brw_t := 1.0 - _smoothstep(7.5, 16.5, brw_d)
 	h = lerpf(h, 11.6, brw_t * 0.92)
@@ -652,7 +658,7 @@ func sample_vista_height(x: float, z: float) -> float:
 ## Fast terrain grid lookup (matches HeightMapShape3D and visual mesh vertices cleanly).
 func sample_grid_height(x: float, z: float) -> float:
 	if is_instance_valid(voxel_field):
-		return voxel_field.height_at(x, z)
+		return voxel_field.surface_at(x, z)
 	if height_grid.is_empty():
 		return sample_height(x, z)
 	var fx := clampf((x + PLAYABLE_HALF_EXTENT) / CELL_SIZE, 0.0, float(GRID_CELLS) - 0.0001)
@@ -1025,7 +1031,7 @@ func get_district_at(pos: Vector3) -> String:
 	if Vector2(x, z).length() <= 54.0:
 		return "Belorgard Village"
 	if Vector2(x - (-42.0), z - 172.0).length() <= 62.0 or Vector2(x - (-14.0), z - 136.0).length() <= 36.0:
-		return "Watchtower Crag & Sunken Barrow"
+		return "Watchtower Crag & Hollowbone Barrow"
 	if x >= 62.0 and z >= 90.0:
 		return "Deepwood Glade & Standing Stones"
 	if z <= -95.0:
@@ -1104,12 +1110,12 @@ const SITE_RECORDS := {
 	"market_cross": [0.9, 0.9, 3.9, "Belorgard Village"],
 	"cottage": [3.0, 2.6, 7.8, "Belorgard Village"],
 	"farmstead": [3.4, 3.2, 7.5, "East Terraced Farmlands"],
-	"watchtower": [2.2, 2.2, 8.5, "Watchtower Crag & Sunken Barrow"],
+	"watchtower": [2.2, 2.2, 8.5, "Watchtower Crag & Hollowbone Barrow"],
 	"watermill": [2.6, 1.6, 8.5, "West River Bend & Watermill"],
 	"market_stall": [1.75, 0.35, 2.9, "Belorgard Village"],
 	"forge_yard": [0.7, 0.8, 5.5, "Belorgard Village"],
 	"standing_stones_or_fairy_ring": [4.4, 4.4, 3.2, "Deepwood Glade & Standing Stones"],
-	"barrow_arch": [4.0, 2.2, 6.5, "Watchtower Crag & Sunken Barrow"],
+	"barrow_arch": [4.0, 2.2, 6.5, "Watchtower Crag & Hollowbone Barrow"],
 	"waygate": [2.7, 0.6, 3.4, "Belorgard Village"],
 	"quarry_crane": [3.8, 3.8, 9.4, "Northern Pine Uplands & Quarry"],
 	"village_well": [0.9, 0.9, 2.9, "Belorgard Village"],
@@ -1164,7 +1170,7 @@ func _register_site_records() -> void:
 		var bh := Vector2(float(rec[0]), float(rec[1]))
 		if (rot & 1) == 1:
 			bh = Vector2(bh.y, bh.x)
-		var gy := float(st["y"]) if st.has("y") else sample_grid_height(pos.x, pos.y)
+		var gy := float(st["y"]) if st.has("y") else voxel_field.height_at(pos.x, pos.y)      # as VoxelOverworld stands it: the cell it was planned on
 		var lo := _min_corner_y(pos.x, pos.y, bh.x, bh.y)
 		if st.has("y"):
 			lo = gy      # placed by height on pads made for it (the mill on its quay; the race under its wheel is not footing)

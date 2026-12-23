@@ -148,6 +148,27 @@ static func attack_body(c: Dictionary, ct: float, dir: StringName, heavy: bool, 
 	return body_pose(v, legs_w, tr)
 
 
+## What lies low (a rat, a leech) is struck at with bent knees and a bowed back, which lead the blade down to it: per
+## direction the bow in degrees and the drop in voxels at the lowest. `low` 0..1: how low it lies.
+const STOOP := {&"right": [30.0, -2.6], &"left": [30.0, -2.6], &"overhead": [13.0, -1.6], &"thrust": [24.0, -2.4]}
+
+## How low a body so tall lies for a man on his feet: 0 from `from_m` up, 1 from a hand's breadth over the ground.
+static func low_of(height_m: float, from_m := 1.05) -> float:
+	return clampf((from_m - height_m) / (from_m - 0.35), 0.0, 1.0)
+
+
+## He goes down with the wind-up, is down before the edge is live, and comes up again in the second half of the recovery.
+static func stoop_body(c: Dictionary, ct: float, dir: StringName, low: float, legs_w: float) -> Dictionary:
+	if low <= 0.0 or not STOOP.has(dir):
+		return {}
+	var w := maxf(float(c.get("windup", 0.2)), 0.001)
+	var a1 := float((c.get("active", [w, w + 0.1]) as Array)[1])
+	var length := maxf(float(c.get("length", a1 + 0.3)), a1 + 0.05)
+	var k := low * smoothstep(0.15, 0.95, ct / w) * (1.0 - smoothstep(0.35, 1.0, (ct - a1) / (length - a1)))
+	var row: Array = STOOP[dir]
+	return body_pose({pitch = float(row[0]) * k, y = float(row[1]) * k, lunge = 5.0 * k}, legs_w)
+
+
 ## Turns {yaw, pitch, roll, x, y, z, lunge} into bone offsets: the hips turn and lean, the head keeps on the target,
 ## the thighs turn back so the feet stay pointing where they stood, the knees take the drop and the front leg the lunge.
 static func body_pose(v: Dictionary, legs_w: float, tremble := Vector3.ZERO) -> Dictionary:

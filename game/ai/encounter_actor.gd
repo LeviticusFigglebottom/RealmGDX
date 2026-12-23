@@ -30,6 +30,7 @@ var move_speed_now := 0.0          # set by the encounter: how fast it was moved
 var windup_clock := 0.0            # seconds the current wind-up has played
 var last_windup_s := 0.0           # the length of the last wind-up that reached ACTIVE
 var figure_height := 1.6875
+var wind_regen := 1.0              # how fast his wind comes back against the player's (FoeTemper: his stance)
 var shield: Node3D = null
 var overlay: Dictionary = {}       # bone -> Euler radians laid over the pose while no attack plays (alert, flee, yield)
 var _lunge_dir := Vector3.ZERO
@@ -143,7 +144,7 @@ func place(pos: Vector3, yaw: float) -> void:
 ## encounter adds it to where it keeps the fighter).
 func encounter_tick(dt: float) -> Vector3:
 	_clock += dt
-	vitals.tick(dt, 1.0)
+	vitals.tick(dt, wind_regen)
 	_riposte = 0.0
 	var was := fsm.state
 	if fsm.state == ActionFSM.State.BLOCK:

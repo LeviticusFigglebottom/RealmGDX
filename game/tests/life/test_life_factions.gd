@@ -40,6 +40,7 @@ var paid_dues := 0
 
 func _initialize() -> void:
 	AudioServer.set_bus_mute(0, true)
+	TownMatters.planted_silent = true          # cloud MQ: here the player alone puts motions; the town's own (test_valley_matters_2) would lie there first
 	_run.call_deferred()
 
 
@@ -116,6 +117,28 @@ func _rise() -> void:
 
 
 ## True when the slot's standing, trust and good deeds hold what Elder asks (FactionLedger.RANK_LADDER).
+func _frames_pass(n: int) -> void:
+	for _i in n:
+		await process_frame
+
+
+## The player's own wait (ValleyRest) until the hour the night watch goes out.
+func _wait_for_dusk() -> void:
+	var now := ValleyOrientation.visible_minute(v)
+	if ValleyRankVerbs.watch_minutes(now) <= 0:
+		ValleyRest.of(v).wait(ValleyRest.minutes_until(now, ValleyRankVerbs.WATCH_FROM_HOUR))
+		await _frames_pass(3)
+
+
+## `n` more night watches, one a night, by the verb the card's button calls; their hours are not run on the clock.
+func _more_nights(n: int) -> void:
+	var rv := ValleyRankVerbs.of(v.session)
+	var dusk := ValleyRankVerbs.night_of(ValleyOrientation.visible_minute(v)) * 1440 + 20 * 60
+	for i in n:
+		rv.perform("rank_volunteer_watch", v.local_slot, dusk + (i + 1) * 1440)
+	ValleySkillLessons.of(v.session).take_owed_minutes(v.local_slot)
+
+
 func _elder_earned() -> bool:
 	var need: Dictionary = FactionLedger.RANK_LADDER[4]
 	var r := _rep()
@@ -162,6 +185,10 @@ func _road_deeds(max_met: int) -> Dictionary:
 	var steps := 0
 	while int(out["met"]) < max_met and not _elder_earned() and steps < 1200:
 		steps += 1
+		# Lane Y keeps minutes of real play between two meetings (pacing quiet_play_s); standing is what is tested here, so
+		# each stretch of road counts as twenty seconds more of play. Which meeting comes, and where, stays Y's.
+		var ws: Dictionary = WildEncounterLog.of(v.session).slot(v.local_slot)
+		ws["play_s"] = float(ws.get("play_s", 0.0)) + 20.0
 		sc += dir * 8.0
 		if sc >= s_hi or sc <= s_lo:
 			dir = -dir
@@ -255,11 +282,18 @@ func _run() -> void:
 	var door_shut_after_join := false
 	var rests := 0
 	var rest_prompt := ""
+	# QA audit 4 item 5: the unpaid watch goes out at dusk and walks until dawn, once a night, and a night counts for less
+	# (24 with the realm, it was 60 at a click by day). So the player waits for dusk, stands it, takes the paid shift in
+	# the morning: fourteen nights played so. The thirty after them, up to the ceiling, are asked of the same verb a night
+	# apart without the walking (`_more_nights`): played, they took this suite past half an hour.
 	for day in 14:
+		await _wait_for_dusk()
 		await LJ.walk_to(self, v, cp, 1.0)
 		await _key(KEY_E)
 		await _press("rank_volunteer_watch")
+		await _frames_pass(6)          # the night is paid on the valley's next frames
 		await _press("rank_watch_shift")
+		await _frames_pass(6)
 		await _key(KEY_ESCAPE)
 		if not await _open_hall():
 			break
@@ -268,12 +302,14 @@ func _run() -> void:
 		if bool(hall.last_result.get("ok", false)):
 			if door_open_day < 0:
 				door_open_day = day
-			await _press("sleep")
+				await _press("sleep")
 			await _press("back")
 		else:
 			if not joined.is_empty():
 				door_shut_after_join = true
 			await _press("leave")
+			if rests > 0:
+				continue            # one night at the Flagon shows the door; the others are the watch's
 			# The Flagon's room: walk up to its door, where the HUD offers the rest (2 m out: at 1.2 m the door's own
 			# "Enter" is the pick, past 3 m the HUD names nothing), and press E, a night at a time, until the day turns.
 			await LJ.walk_to(self, v, FlagonDoor.of(v).rest_point(v.world.world_pos(Vector3(v.world.anchors.tavern_door))), 2.0)
@@ -290,6 +326,7 @@ func _run() -> void:
 				if c.today() > d0:
 					break
 		await _press("leave")
+	_more_nights(30)
 	var rep := _rep()
 	var st_routine := int(rep.get("standing", 0))
 	var ceiling := ValleyRankVerbs.ROUTINE_STANDING_CEILING

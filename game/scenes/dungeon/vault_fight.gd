@@ -16,6 +16,7 @@ const ROSTER: Array = [{species = "skeleton", count = [2, 3], where = "hero_room
 const RING_MAX_VOX := 120              # the bones lie within 7.5 m of the altar (and 3 m out: the plan's entrance rule)
 const HERO_CLEAR_M := 3.0              # none stands within this of a hero when they rise
 const HEADROOM_VOX := 28               # a stand cell has this much air above it (1.75 m)
+const ENGAGED_M := 6.0                 # a foe awake this near: the hero is in a fight
 const DOWNED_S := 3.0                  # a downed hero stands again at the altar after this (the vault's revive)
 const RATTLE := &"bone_rattle"
 const RATTLE_CAPTION := "Bones rattle and stir on the floor"
@@ -37,6 +38,7 @@ var _reach: Dictionary = {}
 var dust_puffs := 0                    # the visible warnings shown (tests)
 var captions_shown := 0                # the rattle's caption, pushed to a shown strip (tests)
 var fight: DungeonFight = null
+var warden: VaultWardenFight = null    # the statue, when he is taken on
 var _hitstop_t := 0.0
 var _said_this_wake := false
 var _downed_t: Dictionary = {}         # slot -> seconds down
@@ -118,6 +120,7 @@ func _exit_tree() -> void:
 		_hero.parry_judge = Callable()
 	if _hero.strike_host == Callable(_hero_strikes):
 		_hero.strike_host = Callable()
+		_hero.strike_height = Callable()
 
 
 ## Builds the bones on the vault's hall. `dungeon` is the Sunken Vault scene (dungeon.gd).
@@ -189,6 +192,7 @@ func _bind_strike() -> void:
 		return
 	_hero = hero as RigActor
 	_hero.strike_host = _hero_strikes
+	_hero.strike_height = fight.strike_height.bind(int(dungeon.get(&"local_slot")))
 
 
 func _hero_strikes(a: RigActor, t0: float, t1: float, a1: float) -> void:
@@ -535,11 +539,45 @@ func rows() -> Array:
 	return out
 
 
+func foe_near(m: float) -> bool:
+	var h := fight_actor(0)
+	if h == null or bestiary == null:
+		return false
+	for rec: Dictionary in bestiary.occupants:
+		if bool(rec.alive) and bool(rec.awake) and bestiary.cell_to_world(rec.cell).distance_to(h.global_position) <= m:
+			return true
+	return false
+
+
+## A panel is open, or a blow has just landed: the fight stands still.
+func frozen_now() -> bool:
+	return bool(dungeon.call(&"is_reliquary_open")) or bool(dungeon.call(&"is_hazards_panel_open")) \
+		or bool(dungeon.call(&"is_alchemy_alcove_open")) or _hitstop_t > 0.0
+
+
+## The stand cell (volume voxels) nearest world point `p` and at least `clear_m` from `off`; (-1, -1, -1) without one.
+func stand_near(p: Vector3, off: Vector3, clear_m: float) -> Vector3i:
+	var want := bestiary.world_to_cell(p)
+	var from := bestiary.world_to_cell(off)
+	var out := Vector3i(-1, -1, -1)
+	var bd := INF
+	for c_v: Variant in _reach:
+		var c: Vector3i = c_v
+		var d := Vector2(c.x - want.x, c.z - want.z).length()
+		if d < bd and Vector2(c.x - from.x, c.z - from.z).length() * DungeonBestiary.S >= clear_m and DungeonOccupants._has_clearance(_reach, c):
+			bd = d
+			out = c
+	return out
+
+
 func _process(dt: float) -> void:
 	if bestiary == null or dungeon == null:
 		return
-	var frozen := bool(dungeon.call(&"is_reliquary_open")) or bool(dungeon.call(&"is_hazards_panel_open")) \
-		or bool(dungeon.call(&"is_alchemy_alcove_open")) or _hitstop_t > 0.0
+	if warden == null and fight_actor(0) != null:
+		var hw: Variant = dungeon.get(&"hazards_warden")
+		if hw is DungeonHazardsWarden and is_instance_valid(hw):
+			warden = VaultWardenFight.attach(self, hw)
+	var frozen := frozen_now()
 	_hitstop_t = maxf(0.0, _hitstop_t - dt)
 	if fight != null:
 		var hero: Variant = dungeon.get(&"vault_hero")
@@ -562,6 +600,9 @@ func _process(dt: float) -> void:
 		if a.is_down():
 			_downed_t[sl] = float(_downed_t.get(sl, 0.0)) + dt
 			if float(_downed_t[sl]) >= DOWNED_S:
+				if warden != null and is_instance_valid(warden) and warden.wake(sl):
+					_downed_t.erase(sl)          # the Warden has carried him to the way in
+					continue
 				var at: Vector3 = dungeon.call(&"get_reliquary_altar_position")
 				a.revive(at + Vector3(0.0, 0.05, 1.2), 0.0)
 				_downed_t.erase(sl)
@@ -573,9 +614,14 @@ func _process(dt: float) -> void:
 func state() -> Dictionary:
 	var up := 0
 	var lying := 0
+	var fallen := 0
 	for rec: Dictionary in bestiary.occupants:
+		if String(rec.id) == VaultWardenFight.BODY_ID:
+			continue
 		if bool(rec.alive):
 			up += 1
 		elif bool(rec.get("dormant", false)):
 			lying += 1
-	return {"skeletons": bestiary.occupants.size(), "up": up, "dormant": lying, "seal_set": seal_set, "woken": woken}
+		else:
+			fallen += 1
+	return {"skeletons": up + lying + fallen, "up": up, "dormant": lying, "seal_set": seal_set, "woken": woken}

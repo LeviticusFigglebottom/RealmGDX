@@ -14,6 +14,12 @@ extends SceneTree
 ##        a second refused; seal then starve; the coin moves through the purse; the deed history names the boss
 ##   BU7  the save keeps who knows what and how the boss ended; round-trips; an unused save keeps its old bytes
 ##   BU8  a fair arena: a wide clear room passes, a narrow one fails and drops collapse and fire, a cluttered one fails
+##   BU12 named strokes (the vault's warden): a round shows them all, the guard-breaking sweep has the longest tell and
+##        light and knowledge lengthen it; a boss without them is unchanged; planted: an unknown stroke, one without an
+##        answer, an unfair tell, one without words
+##   BU13 every boss asks for a parry with one stroke and forbids it with another, and says which; the tier's band keeps
+##        a rat's body a fight and a wyrm's winnable; planted: a boss without a parry stroke, without a dodge stroke, an
+##        unknown second signature, a second signature without words
 ##   BU9  names: a named boss's name is the plan's (same seed, same name), an unnamed one is titled by its body
 ## godot --headless --path game --script res://world/dungeons/db/tests/test_db_bosses_unit.gd
 
@@ -39,6 +45,20 @@ class FakeSurfaces:
 	func credit_coin(s: int, d: int) -> int:
 		coin[s] = int(coin.get(s, 0)) + d
 		return int(coin[s])
+
+
+class SlaySession:
+	extends RefCounted
+	var slain: Array = []
+	func submit_sim_command(_slot: int, op: StringName, args: Dictionary) -> Dictionary:
+		if op == &"site_dungeon_progress" and String(args.action) == "slay":
+			slain.append(String(args.arg))
+		return {"ok": true}
+
+
+class SlayWorld:
+	extends Node3D
+	var session := SlaySession.new()
 
 
 class FakeGame:
@@ -275,6 +295,186 @@ func _initialize() -> void:
 			and (a_n.drop as Array).has("collapse") and dropped.size() == 1 and not (dropped[0].room as Array).has("collapse"),
 		"BU8 fair arena: 15 m clear passes (share %.2f), 8 m fails (narrow), cluttered fails (share %.2f); a tight room's collapse is dropped" % [float(a_w.share), float(a_c.share)])
 
+	# ---------------------------------------------------------------- BU12
+	var wd := DbBossBook.def_of("vault_warden")
+	var wf := DbBossFight.new(wd)
+	var seen := {}
+	for i in range(1, 7):
+		var w := wf.windup(i, 0.8, false)
+		seen[w.stroke] = w
+	var sw: Dictionary = seen.get("great_sweep", {})
+	var th: Dictionary = seen.get("thrust", {})
+	var longest := seen.values().all(func(x: Dictionary) -> bool: return float(sw.get("s", 0.0)) >= float(x.s))
+	var sw_known := float(wf.windup(6, 0.8, true).s)
+	wf.tell_add_s = 0.2
+	var sw_lit := float(wf.windup(6, 0.8, false).s)
+	wf.tell_add_s = 0.0
+	wf.on_hp(0.45)
+	var p2 := String(wf.windup(1, 0.8, false).stroke)
+	_ok(seen.size() == 5 and longest and bool(sw.get("guard_break", false)) and float(th.get("cone_deg", 0.0)) > 0.0 and sw_known > float(sw.s) and sw_lit > float(sw.s) and wf.phase == 1 and p2 == "great_sweep",
+		"BU12 named strokes: %d shown in one round, the sweep longest (%.2f s, known %.2f, lit %.2f) and through a guard, the thrust %.0f degrees wide; phase two opens with %s" % [seen.size(), float(sw.get("s", 0.0)), sw_known, sw_lit, float(th.get("cone_deg", 0.0)), p2])
+	var old_boss := DbBossFight.new(DbBossBook.def_of("barrow_king")).windup(3, 0.8, false)
+	_ok(String(old_boss.stroke) == "" and String(old_boss.sig) == "heavy", "BU12 a boss without named strokes fights as before (its third is %s)" % old_boss.sig)
+	var planted_strokes := {
+		"unknown_stroke": func(b: Dictionary, _x: Dictionary) -> void: (b.phases[0].strokes as Array).append("cartwheel"),
+		"no_answer": func(b: Dictionary, _x: Dictionary) -> void: b.strokes.great_sweep["reach_add_m"] = 1.0,
+		"unfair_numbers": func(b: Dictionary, _x: Dictionary) -> void: b.strokes.thrust["windup_k"] = 0.2,
+		"text_no_stroke": func(_b: Dictionary, x: Dictionary) -> void: (x.answer as Dictionary).erase("thrust"),
+	}
+	var caught_s := 0
+	for want: String in planted_strokes:
+		var d3: Dictionary = D.duplicate(true)
+		var t3: Dictionary = T.duplicate(true)
+		(planted_strokes[want] as Callable).call(DbBossBook.def_of("vault_warden", d3), t3.bosses.vault_warden)
+		caught_s += int(DbBossBook.lint(d3, t3, SP, KINDS, PENDING).any(func(x: String) -> bool: return x.contains(want)))
+	_ok(caught_s == planted_strokes.size(), "BU12 planted stroke faults caught: %d of %d" % [caught_s, planted_strokes.size()])
+	# ---------------------------------------------------------------- BU13
+	var hv := DbBossFight.new(bk).windup(3, 0.6, false)
+	var gl := DbBossFight.new(DbBossBook.def_of("grey_lady"))
+	var g3 := gl.windup(3, 0.6, false)
+	var g6 := gl.windup(6, 0.6, false)
+	var swp: Dictionary = {}
+	var kf := DbBossFight.new(bk)
+	kf.on_hp(0.5)
+	swp = kf.windup(3, 0.6, false)
+	_ok(String(hv.read) == "parry" and float(hv.parry_reel_k) > 1.5 and not bool(hv.guard_break) and String(swp.read) == "dodge" and bool(swp.guard_break)
+			and String(g3.sig) == "gaze" and String(g6.sig) == "heavy",
+		"BU13 a heavy stroke asks for a parry (it opens him x%.1f as long), a sweep forbids one, two signatures of a phase take turns (%s, %s)" % [float(hv.parry_reel_k), g3.sig, g6.sig])
+	var rat := DbBossBook.body_band(18.0, 3.0, 1)
+	var wyrm := DbBossBook.body_band(9600.0, 90.0, 1)
+	var deep := DbBossBook.body_band(9600.0, 90.0, 6)
+	_ok(float(rat.health) >= 200.0 and float(rat.damage) >= 10.0 and float(wyrm.health) <= 500.0 and float(wyrm.damage) <= 25.0 and float(deep.health) > float(wyrm.health) * 2.0,
+		"BU13 the place decides how hard the fight is: a rat's body %d health, a wyrm's %d at tier 1 and %d at tier 6" % [int(rat.health), int(wyrm.health), int(deep.health)])
+	# ---------------------------------------------------------------- BU14
+	var fnt := DbBossFight.new(bk)
+	var none_first := range(1, 13).all(func(n: int) -> bool: return (fnt.windup(n, 0.6, false).into as Dictionary).is_empty())
+	fnt = DbBossFight.new(bk)
+	fnt.on_hp(0.2)
+	var fw1 := fnt.windup(3, 0.3, false)
+	var fw2 := fnt.windup(6, 0.3, false)
+	var fw_into: Dictionary = fw2.into
+	_ok(none_first and (fw1.into as Dictionary).is_empty() and String(fw2.read) == "parry" and String(fw_into.get("read", "")) == "dodge" and bool(fw_into.get("guard_break", false))
+			and float(fw2.turns_s) >= 0.6 and float(fw2.s) >= float(fw2.turns_s) + 0.5,
+		"BU14 a false stroke: never in the first phase, the first in earnest, the second a %s that turns %.1f s before it lands (shown %.1f s) into a blow with the answer %s" % [fw2.sig, float(fw2.turns_s), float(fw2.s), fw_into.get("read", "")])
+	fnt.dark = true
+	var dk1 := fnt.windup(9, 0.6, false)
+	var dk2 := fnt.windup(12, 0.6, false)
+	fnt.dark = false
+	fnt.feints = false
+	# a low roof: what he cannot lift he does not begin, and what comes instead has its own light and answer
+	var rf := DbBossFight.new(bk)
+	var rw := rf.windup(3, 0.6, false)
+	var low := rf.under_roof(rw, func(_id: String, _lies: bool) -> String: return "")
+	var high := rf.under_roof(rw, func(id: String, _lies: bool) -> String: return id)
+	_ok(String(rw.sig) != "" and String(low.sig) == "" and String(low.stroke) == "" and not bool(low.guard_break) and float(low.turns_s) == 0.0 and (low.into as Dictionary).is_empty() and float(low.s) >= float(rw.s) and high == rw,
+		"BU15 under a low roof the %s gives way to his plain blow, whole; planted: under a high one it stays" % String(rw.sig))
+	var fz := rw.duplicate()
+	fz["into"] = rf.shape("sweep")
+	fz["turns_s"] = 0.8
+	var stays := rf.under_roof(fz, func(id: String, _lies: bool) -> String: return "" if id == "sweep" else id)
+	var turns := rf.under_roof(fz, func(id: String, _lies: bool) -> String: return id)
+	_ok(String(stays.sig) == String(rw.sig) and (stays.into as Dictionary).is_empty() and float(stays.turns_s) == 0.0 and not (turns.into as Dictionary).is_empty(), "BU15 a false blow does not turn into one that has no room")
+	var bg1 := fnt.windup(3, 0.6, false)
+	var bg2 := fnt.windup(6, 0.6, false)
+	_ok([dk1, dk2, bg1, bg2].all(func(w: Dictionary) -> bool: return (w.into as Dictionary).is_empty()), "BU14 none in the dark, none where the place is for beginners")
+	var short_gaze: Array[String] = []
+	for b_v: Variant in D.bosses:
+		var gf := DbBossFight.new(b_v)
+		gf.dark = true
+		for pi in gf.phases().size():
+			gf.phase = pi
+			for n: int in [3, 6]:
+				var gw := gf.windup(n, 0.2, false)
+				if bool(gw.gaze) and float(gw.s) < 1.2:
+					short_gaze.append("%s/%d" % [String((b_v as Dictionary).id), pi])
+	_ok(short_gaze.is_empty() and float(gl.windup(3, 0.2, false).s) >= 1.2, "BU14 every gaze is shown 1.2 s at least, from the quickest body in the dark %s" % ", ".join(short_gaze))
+	# a tell missed once does not end the fight: the heaviest stroke of any boss, at any tier, on the hero fit for it
+	var heavy_max := func(rules: Dictionary) -> Array:
+		var worst := [0.0, ""]
+		var bands: Array = (rules.body_band as Dictionary).damage
+		for b_v: Variant in D.bosses:
+			var hf := DbBossFight.new(b_v, rules)
+			var ids: Array = ["heavy", "sweep"] + ((b_v as Dictionary).get("strokes", {}) as Dictionary).keys()
+			for pi in hf.phases().size():
+				hf.phase = pi
+				for id: String in ids:
+					for ti in bands.size():
+						var fit: Array = [[100.0, 0.0], [109.0, 0.12], [118.0, 0.2]][ti / 2]      # max health, turned (bots.json fit)
+						var share := float(bands[ti][1]) * float(hf.shape(id).deal_k) * (1.0 - float(fit[1])) / float(fit[0])
+						if share > float(worst[0]):
+							worst = [share, "%s %s tier %d" % [String((b_v as Dictionary).id), id, ti + 1]]
+		return worst
+	var hm: Array = heavy_max.call(DbBossBook.rules())
+	var wild: Dictionary = DbBossBook.rules().duplicate(true)
+	(wild.body_band as Dictionary).erase("deal_k_max")
+	(wild.body_band as Dictionary).damage[3] = [18, 33]
+	var hw: Array = heavy_max.call(wild)
+	_ok(float(hm[0]) <= 0.52 and float(hw[0]) > 0.52, "BU15 no stroke takes more than half of a fit hero's health (worst %d%%, %s); planted, the old band is named (%d%%, %s)" % [int(100.0 * float(hm[0])), hm[1], int(100.0 * float(hw[0])), hw[1]])
+	var planted_feints := {
+		"feint_too_late": func(b: Dictionary) -> void: b.phases[2].feint["turns_s"] = 0.3,
+		"feint_unknown": func(b: Dictionary) -> void: b.phases[2].feint["into"] = "cartwheel",
+		"beginners_boss": func(b: Dictionary) -> void: b["beginner"] = true,
+		"phase_0_feint": func(b: Dictionary) -> void: b.phases[0]["feint"] = {of = "heavy", into = "sweep", turns_s = 0.8},
+	}
+	var caught_f := 0
+	for want: String in planted_feints:
+		var d4: Dictionary = D.duplicate(true)
+		(planted_feints[want] as Callable).call(DbBossBook.def_of("barrow_king", d4))
+		caught_f += int(DbBossBook.lint(d4, T, SP, KINDS, PENDING).any(func(x: String) -> bool: return x.contains(want)))
+	_ok(caught_f == planted_feints.size(), "BU14 planted false strokes caught: %d of %d" % [caught_f, planted_feints.size()])
+	# ---------------------------------------------------------------- BU16
+	var b16 := {site_id = "bu16", kind = "barrow", tier = 2, seed = 5, occupants = {packs = [{level = 0, room = "R9", species = "draugr", role = "boss", count = [1, 1], escort = [2, 2]}]}}
+	var bkey := SiteDungeonSave.pack_key(DbBossBook.boss_pack(b16))
+	var rows16: Array = []
+	for i in 3:
+		rows16.append({id = "%s#%d" % [bkey, i], pack_key = bkey, species = "draugr", role = "boss", room_id = "R9", cell = Vector3i.ZERO, yaw = 0.0})
+	var figure16 := String(DbBossBook.pick(b16).get("body", ""))
+	var own16 := DbBossBook.own_body(rows16, b16, {}, {figure16: true, "draugr": true})
+	var none16 := DbBossBook.own_body(rows16, b16, {}, {"draugr": true})
+	_ok(figure16 == "boss_barrow_king" and String(own16[0].species) == figure16 and String(own16[1].species) == "draugr" and String(own16[0].pack_key) == bkey
+			and String(rows16[0].species) == "draugr" and String(none16[0].species) == "draugr",
+		"BU16 the boss stands in the body his row names (%s), his household in theirs, the pack's key as it was; a body that is not there yet leaves the borrowed one" % figure16)
+	# the dragon's own body is 22 m long: only a level laid out as a roost fields it
+	var roost16 := {site_id = "bu16d", kind = "dragon_roost", tier = 5, seed = 5, levels = [{style = "halls"}], occupants = {packs = [{level = 0, room = "R9", species = "hearth_drake", role = "boss", count = [1, 1]}]}}
+	var rrow16: Array = [{id = "%s#0" % SiteDungeonSave.pack_key(DbBossBook.boss_pack(roost16)), species = "hearth_drake"}]
+	var hall16 := String(DbBossBook.own_body(rrow16, roost16, {}, {"boss_roost_dragon": true})[0].species)
+	(roost16.levels as Array)[0].style = "roost"
+	var roostb16 := String(DbBossBook.own_body(rrow16, roost16, {}, {"boss_roost_dragon": true})[0].species)
+	_ok(hall16 == "hearth_drake" and roostb16 == "boss_roost_dragon", "BU16 the dragon's great body waits for a roost (a common hall fields %s, a roost %s)" % [hall16, roostb16])
+	var wd16 := SlayWorld.new()
+	var vsd := ValleySiteDungeons.new(wd16)
+	var bodies16: Dictionary = ValleySiteDungeons.field_roster(own16, []).pack_bodies
+	vsd.slots[3] = {site_id = "bu16", plan = b16, pack_bodies = bodies16}
+	for i: int in [1, 2]:
+		vsd._on_site_hit({defeated = true, target_id = "site_%s#%d" % [bkey, i], target_kind = "draugr", slot = 0}, 3)
+	var early16: int = wd16.session.slain.size()
+	vsd._on_site_hit({defeated = true, target_id = "site_%s#0" % bkey, target_kind = figure16, slot = 0}, 3)
+	_ok(early16 == 0 and wd16.session.slain == [bkey], "BU16 his household falling is not his end (%d slain by it); his own fall is, whatever body he wears (%s)" % [early16, str(wd16.session.slain)])
+	vsd.world = null
+	vsd.slots.clear()
+	wd16.free()
+	var shared16: Dictionary = D.duplicate(true)
+	DbBossBook.def_of("bone_lich", shared16)["body"] = "boss_barrow_king"
+	_ok(DbBossBook.lint(shared16, T, SP, KINDS, PENDING).any(func(x: String) -> bool: return x.contains("body_not_its_own")), "BU16 planted: two bosses in one body are named")
+	var planted_reads := {
+		"no_parry_read": func(b: Dictionary, _x: Dictionary) -> void:
+			for ph: Dictionary in b.phases:
+				ph.sig = "sweep"
+				ph.erase("sig2"),
+		"no_dodge_read": func(b: Dictionary, _x: Dictionary) -> void:
+			for ph: Dictionary in b.phases:
+				ph.sig = "heavy"
+				ph.erase("sig2"),
+		"unknown_second_signature": func(b: Dictionary, _x: Dictionary) -> void: b.phases[0].sig2 = "cartwheel",
+		"text_no_tell:heavy": func(_b: Dictionary, x: Dictionary) -> void: (x.tells as Dictionary).erase("heavy"),
+	}
+	var caught_r := 0
+	for want: String in planted_reads:
+		var d4: Dictionary = D.duplicate(true)
+		var t4: Dictionary = T.duplicate(true)
+		(planted_reads[want] as Callable).call(DbBossBook.def_of("grey_lady", d4), t4.bosses.grey_lady)
+		caught_r += int(DbBossBook.lint(d4, t4, SP, KINDS, PENDING).any(func(x: String) -> bool: return x.contains(want)))
+	_ok(caught_r == planted_reads.size(), "BU13 planted faults caught: %d of %d" % [caught_r, planted_reads.size()])
 	# ---------------------------------------------------------------- BU9
 	var c2 := DbBossBook.card(plan)
 	var names: Array = T.bosses.barrow_king.names

@@ -16,10 +16,10 @@ Client preferences and host save-policy settings are intentionally separated fro
 
 | Scope | `per_player` | Count | Storage | Owner & Multiplayer Rule |
 |---|---|---|---|---|
-| `per_player` | `true` | 38 | `user://prefs_<slot>.cfg` | Local to each player slot; never broadcast as world config (`docs/MULTIPLAYER_READY.md` rule 10). |
+| `per_player` | `true` | 39 | `user://prefs_<slot>.cfg` | Local to each player slot; never broadcast as world config (`docs/MULTIPLAYER_READY.md` rule 10). |
 | `host` | `false` | 6 | `user://host_prefs.cfg` | Session-host policy (`docs/SAVES.md` §3 & §6 Q8). Single-player is its own host; in multiplayer only the host reads and applies it. |
 
-**Totals:** 44 preferences across 7 groups (38 `per_player`, 6 `host`; 4 mapped from legacy `player_prefs.gd`, 6 linked to `JOB-031` hold actions).
+**Totals:** 45 preferences across 7 groups (39 `per_player`, 6 `host`; 4 mapped from legacy `player_prefs.gd`, 6 linked to `JOB-031` hold actions).
 
 ---
 
@@ -90,6 +90,7 @@ Independent text scaling, motion reduction, subtitles, bark captions, speaker at
 | `accessibility.subtitles` | `bool` | `true` / `false` | `true` | `per_player` | `true` | - | Display subtitles for spoken dialogue lines and narrated story beats (GAPS G-33). |
 | `accessibility.bark_captions` | `bool` | `true` / `false` | `true` | `per_player` | `true` | - | Display ambient NPC bark and alarm captions (with directional cue) in the HUD caption log (GAPS G-33). |
 | `accessibility.caption_speaker_names` | `bool` | `true` / `false` | `true` | `per_player` | `true` | - | Prefix subtitles and bark captions with the speaker's name or role label (GAPS G-33). |
+| `accessibility.fight_words` | `bool` | `true` / `false` | `false` | `per_player` | `true` | - | A dungeon lord's every blow is told in words as he raises it. Off: in full the first time, in short the second, then only after it has hurt twice running (DbBossLive). |
 | `accessibility.colour_blind_cues` | `enum` | `off` \| `deuteranopia` \| `protanopia` \| `tritanopia` \| `high_contrast_symbols` | `"off"` | `per_player` | `true` | - | Colour-vision accommodation and non-colour signifiers: adds shape/icon cues to L1 warm/cold danger lights, stealth awareness eyes, price-board arrows, and bars (GAPS G-33, docs/UI_STYLE.md §3 rule 6). |
 
 ### Gameplay Presentation (`gameplay`)

@@ -40,6 +40,7 @@ const _PREF_EXISTING_LABELS := {
 	"accessibility.subtitles": "settings.access_subtitles",
 	"accessibility.bark_captions": "settings.access_bark_captions",
 	"accessibility.caption_speaker_names": "settings.access_speaker_names",
+	"accessibility.fight_words": "settings.access_fight_words",
 	"accessibility.colour_blind_cues": "settings.access_colour_blind",
 	"gameplay.combat_style": "settings.gameplay_combat_style",
 	"gameplay.gore": "settings.gameplay_gore",

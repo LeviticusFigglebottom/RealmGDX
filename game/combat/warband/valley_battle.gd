@@ -433,6 +433,8 @@ func _spawn(enc: ValleyCombatEncounters, sid: String, side_i: int, k: int, spot:
 	}
 	if side_i == 1:
 		spec["culture"] = cult_b
+	if not levy.is_empty():
+		spec["temper_key"] = String(levy[0])      # a neighbour fights the same way in every battle
 	var f := enc.spawn_battle_fighter(spec)
 	if f.is_empty():
 		return
@@ -777,6 +779,15 @@ func abandon_on_load() -> int:
 		"outcome": "abandoned_by_load", "n": was.get("n", [0, 0]), "lost": was.get("lost", [0, 0]), "ok": true, "text": ""})
 	var rb := realm_battle()
 	return rb.release_orphans(local_slot()) if rb != null else 0
+
+
+## A shout of someone who has no men of his own but stands in side "a"'s line (cloud U, QA 2026-12-23): the charge
+## carries down it, and the line goes now; for the rest it keeps to its captains.
+func line_shout(order: String) -> Dictionary:
+	if order == "charge" and not bool(battle.get("advanced", false)):
+		battle["t0"] = sim_time - DRESS_S
+		return {"ok": true, "line": "The line takes up the shout and goes."}
+	return {"ok": order == "charge", "line": "They are already in it." if order == "charge" else "The line keeps to its own captains; only a charge carries down it."}
 
 
 ## Takes every soldier off the field (the corpses' time is up, or a test).

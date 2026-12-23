@@ -79,6 +79,7 @@ var _motion_red: CheckBox
 var _subtitles: CheckBox
 var _bark_captions: CheckBox
 var _speaker_names: CheckBox
+var _fight_words: CheckBox
 var _colour_blind: OptionButton
 var _audio_sliders: Dictionary = {}      # pref_key -> [HSlider, Label, String]
 var _toggle_checks: Dictionary = {}      # pref_key -> CheckBox
@@ -400,6 +401,13 @@ func _build() -> void:
 	_speaker_names.toggled.connect(func(on: bool) -> void: set_pref_value("accessibility.caption_speaker_names", on))
 	g_acc.add_child(_speaker_names)
 	pref_controls["accessibility.caption_speaker_names"] = _speaker_names
+
+	_add_row_label(g_acc, "Always say what a lord's blow is")
+	_fight_words = CheckBox.new()
+	_fight_words.text = "Enabled"
+	_fight_words.toggled.connect(func(on: bool) -> void: set_pref_value("accessibility.fight_words", on))
+	g_acc.add_child(_fight_words)
+	pref_controls["accessibility.fight_words"] = _fight_words
 
 	_add_row_label(g_acc, "Colour-blind cues")
 	_colour_blind = _option(COLOUR_BLIND_VALUES, func(i: int) -> void:
@@ -761,6 +769,7 @@ func refresh_controls() -> void:
 	_subtitles.set_pressed_no_signal(bool(st.get_pref(player_slot, "accessibility.subtitles")))
 	_bark_captions.set_pressed_no_signal(bool(st.get_pref(player_slot, "accessibility.bark_captions")))
 	_speaker_names.set_pressed_no_signal(bool(st.get_pref(player_slot, "accessibility.caption_speaker_names")))
+	_fight_words.set_pressed_no_signal(bool(st.get_pref(player_slot, "accessibility.fight_words")))
 	var cb_v := String(st.get_pref(player_slot, "accessibility.colour_blind_cues"))
 	_colour_blind.select(maxi(0, COLOUR_BLIND_VALUES.find(cb_v)))
 

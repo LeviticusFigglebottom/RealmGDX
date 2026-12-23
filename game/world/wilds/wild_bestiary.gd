@@ -60,6 +60,8 @@ func setup_wild(p_world: Object, name_of: String, bodies: Array, p_centre: Vecto
 			if c is GeometryInstance3D:
 				(c as GeometryInstance3D).visibility_range_end = DRAW_M
 				(c as GeometryInstance3D).layers = 1
+		if lair != "road" and not occupants.is_empty() and LairDress.wanted(String(occupants[0].figure)):      # met on the road it is far from home
+			add_child(LairDress.make(p_world, p_centre, String(occupants[0].figure), p_seed, int(occupants[0].get("coat", 0))))
 
 
 ## The nearest place to stand on the column of `c`, or (-1, -1, -1): the world's ground, unless it is water, a cliff or
@@ -78,6 +80,11 @@ func _stand_at(c: Vector3) -> Vector3i:
 	if y < 0 or absi(y - roundi(c.y)) > STEP_UP:
 		return Vector3i(-1, -1, -1)
 	return Vector3i(col.x, y, col.y)
+
+
+func floor_under(p: Vector3) -> float:
+	var y := float(wild.call(&"ground_y_at", p.x, p.z))
+	return y if is_finite(y) and absf(y - p.y) < 1.2 else INF
 
 
 func wake_radius(rec: Dictionary, row: Dictionary) -> float:

@@ -60,6 +60,9 @@ static func use(save: SiteDungeonSave, plan: Dictionary, built: Dictionary, play
 	match parts[0]:
 		"key":
 			var lock := _lock(plan, id)
+			var gp := SitePreset.guard_of(plan, id)          # laid out by hand: the mechanism gives it, and must be worked first
+			if gp != "" and not save.is_puzzle_solved(site_id, gp) and not save.is_lock_open(site_id, id):
+				return _r(false, "the_mechanism_holds_it")
 			if String(lock.get("kind", "key")) == "key":
 				var r := save.take_key(player_slot, site_id, id)
 				return _r(bool(r.ok), "" if bool(r.first) else "already_held")

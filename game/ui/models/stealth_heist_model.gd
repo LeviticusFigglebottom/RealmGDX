@@ -4,7 +4,7 @@ extends SessionCardsModel
 ## (G-15, G-18, G-33, G-34, G-35).
 ##
 ## Binds live (duck-typed, null-safe) to:
-##   - `LockpickTrapStealthSim` (via `ensure_heist_sim` / `ensure_lockpick_sim` / `heist_sim`)
+##   - `LockpickTrapStealthSim` (via `ensure_heist_sim` / `heist_sim`)
 ##   - `SgSession` (`ensure_gather_sim` -> `StealthSim` + `PickpocketSim` + per-slot stolen ledger)
 ##
 ## Every mutation routes strictly through `ValleySession.submit_sim_command()` (`SessionCardsModel.submit()`).
@@ -41,8 +41,6 @@ func _heist() -> LockpickTrapStealthSim:
 	var h_v: Variant = null
 	if session.has_method(&"ensure_heist_sim"):
 		h_v = session.call(&"ensure_heist_sim", player_slot)
-	elif session.has_method(&"ensure_lockpick_sim"):
-		h_v = session.call(&"ensure_lockpick_sim", player_slot)
 	else:
 		h_v = session.get(&"heist_sim")
 		if h_v == null:

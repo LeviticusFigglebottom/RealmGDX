@@ -490,6 +490,15 @@ func ensure_site_near(world_p: Vector3) -> ValleyMatterSite:
 	return null
 
 
+## A burning flask broken at `world_p` by this slot's player: on the cottage's matter when one is near, blamed on him.
+func spill(player_slot: int, what: String, row: Dictionary, world_p: Vector3) -> bool:
+	var s := ensure_site_near(world_p)
+	if s == null or not players.has(player_slot):
+		return false
+	(magic_of[s.site_id] as MagicSystem).spill(int(players[player_slot].actor), what, row, s.to_local(world_p))
+	return true
+
+
 ## A site plan row's local -> world transform (voxel_overworld.gd: Basis(UP, rot * PI / 2), ground height).
 func site_xf(st: Dictionary) -> Transform3D:
 	var p2: Vector2 = st["pos"]

@@ -196,8 +196,11 @@ func _first_evening() -> void:
 		await p.close_all()
 		await p.frames(40)
 	var out_of_doors := not v.world.landscape.in_tavern(v.player_actor.global_position)
-	_gate("ZA4", talked and out_of_doors and _step() == "welcome", "a word with Marta in the street does not meet 'Go into the Flagon ...'",
-		"%s, talked %s ('%s'), step %s, goal '%s'" % [p.clock(), talked, said, _step(), _goal()])
+	# The night went by while he waited for her, and the line passes the evening's steps then (playtest 2, "the first day's
+	# card never sticks"): so it is asked whether her word in the street was counted, not which step stands.
+	var counted := LineT.of(v.session).count(v.local_slot, "welcome", "welcomed")
+	_gate("ZA4", talked and out_of_doors and counted == 0, "a word with Marta in the street does not meet 'Go into the Flagon ...'",
+		"%s, talked %s ('%s'), counted %d, step %s, goal '%s'" % [p.clock(), talked, said, counted, _step(), _goal()])
 	await p.close_all()
 	await _go(door + od * 1.4, door)
 	await p.press(&"interact")
@@ -388,6 +391,9 @@ func _met_now() -> Array:
 			await p.frames(3)
 			if v.hud.prompt_is_manual() and not out.has(sys):
 				out.append(sys)
+			var story := String(v.interact_target().get("provider", "")) == "stories"
+			if story and not v.hud.prompt_is_manual() and not out.has("story"):
+				out.append("story")              # he stands by the barrel; a great story is a new system too (V198)
 	return out
 
 
@@ -405,10 +411,10 @@ func _late_goal() -> void:
 	ValleyFirstHour.planted_no_pacing = true
 	var all := await _met_now()
 	ValleyFirstHour.planted_no_pacing = false
-	_gate("ZD1", all.size() == 3, "planted fault: with the pacing off all three come up", str(all))
+	_gate("ZD1", all.size() >= 3 and all.has("pets") and all.has("soldiers"), "planted fault: with the pacing off all three come up", str(all))
 	await _wait_until(17)
 	var later := await _met_now()
-	_gate("ZD1", later.size() == 3, "after the first hour nothing is held", str(later))
+	_gate("ZD1", later.size() >= 3 and later.has("pets") and later.has("soldiers"), "after the first hour nothing is held", str(later))
 	await _wait_until(21)
 	await p.frames(60)
 	var g := _goal()

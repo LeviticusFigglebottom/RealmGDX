@@ -7,6 +7,7 @@ extends Resource
 @export var key := ""
 @export var source := 0
 @export var arrays: Array = []
+@export var veil: Array = []                         # what one sees through (CreatureLibrary.VEILS), the mesh's second surface
 @export var size := 64
 @export var coats: PackedStringArray = []
 @export var pixels: Array[PackedByteArray] = []      # one PNG per coat, size x size
@@ -50,12 +51,19 @@ func clip_image() -> Image:
 	return Image.create_from_data(bone_count * 3, clip_names.size() * CreatureLibrary.SAMPLES, false, Image.FORMAT_RGBAH, clip_rows)
 
 
-func _material(crowd: bool) -> ShaderMaterial:
+func _material(crowd: bool, through := false) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
-	m.shader = preload("res://creatures/creature.gdshader")
+	m.shader = preload("res://creatures/creature_veil.gdshader") if through else preload("res://creatures/creature.gdshader")
 	m.set_shader_parameter(&"coats", texture())
 	m.set_shader_parameter(&"crowd", crowd)
 	m.set_shader_parameter(&"crisp_cut", spec.has("stature"))      # a monster: far off, a cut hat left specks over the head
+	m.set_shader_parameter(&"fine", typeof(arrays[Mesh.ARRAY_CUSTOM0]) != TYPE_NIL)
+	m.set_shader_parameter(&"span", float((spec.get("stature", {}) as Dictionary).get("height", 1.4)))
+	var hot := 0
+	for i in clip_names.size():
+		if String(clip_names[i]) in ["rear", "strike", "rear2", "strike2", "breath", "signature"] or (spec.get("hot", []) as Array).has(String(clip_names[i])):
+			hot |= 1 << i
+	m.set_shader_parameter(&"hot_mask", hot)
 	for k: Variant in (spec.get("look", {}) as Dictionary):      # {"rim", "eye_shine"}: a beast of the dark woods
 		m.set_shader_parameter(StringName(String(k)), float(spec["look"][k]))
 	if crowd:
@@ -65,31 +73,42 @@ func _material(crowd: bool) -> ShaderMaterial:
 	return m
 
 
+static func _add(to: ArrayMesh, a: Array) -> void:
+	var flags := (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) if typeof(a[Mesh.ARRAY_CUSTOM0]) != TYPE_NIL else 0
+	to.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, flags)
+
+
 ## The mesh for one animal on a skeleton (CreatureRig).
 func skin_mesh() -> ArrayMesh:
 	if _skin == null:
 		_skin = ArrayMesh.new()
-		_skin.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-		_skin.custom_aabb = bounds.grow(0.9)
+		_add(_skin, arrays)
 		_skin_mat = _material(false)
 		_skin.surface_set_material(0, _skin_mat)
+		if not veil.is_empty():
+			_add(_skin, veil)
+			_skin.surface_set_material(1, _material(false, true))
+		_skin.custom_aabb = bounds.grow(0.9)
 	return _skin
 
 
 ## The same mesh for a MultiMesh of many (CreatureCrowd).
 func crowd_mesh() -> ArrayMesh:
 	if not is_instance_valid(_crowd):
-		var a := arrays.duplicate()
-		a[Mesh.ARRAY_BONES] = null
-		a[Mesh.ARRAY_WEIGHTS] = null
 		var made := ArrayMesh.new()             # whole before anyone else can see it (DungeonBestiary.warm runs on a worker)
-		made.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+		for a0: Array in [arrays] + ([veil] if not veil.is_empty() else []):
+			var a := a0.duplicate()
+			a[Mesh.ARRAY_BONES] = null
+			a[Mesh.ARRAY_WEIGHTS] = null
+			_add(made, a)
 		made.custom_aabb = bounds.grow(0.9)
 		_crowd_mat = _material(true)
 		made.surface_set_material(0, _crowd_mat)
+		if not veil.is_empty():
+			made.surface_set_material(1, _material(true, true))
 		_crowd = made
 	return _crowd
 
 
 func triangles() -> int:
-	return (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+	return ((arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).size() + ((veil[Mesh.ARRAY_INDEX] as PackedInt32Array).size() if not veil.is_empty() else 0)) / 3

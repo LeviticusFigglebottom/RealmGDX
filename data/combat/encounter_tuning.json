@@ -62,7 +62,9 @@
       "kinds": {
         "pack_hunter": {"hp": 70, "damage": 15, "windup_s": 0.5, "recover_s": 0.8, "reel_s": 0.9, "poise": 30, "pace_mps": 4.6},
         "lone_stalker": {"hp": 110, "damage": 22, "windup_s": 0.55, "recover_s": 0.9, "reel_s": 1.0, "poise": 45, "pace_mps": 4.4},
-        "great_beast": {"hp": 220, "damage": 28, "windup_s": 0.75, "recover_s": 1.1, "reel_s": 1.2, "poise": 95, "pace_mps": 3.4},
+        "great_beast": {"hp": 220, "damage": 28, "windup_s": 0.75, "recover_s": 1.1, "reel_s": 1.2, "poise": 95, "pace_mps": 3.4,
+          "charge": {"species": ["dire_boar"], "from_m": [2.4, 7.0], "windup_s": 1.0, "run_mps": 8.0, "first_s": 1.5, "cool_s": 7.0, "miss_s": 1.1,
+            "doc": "archetypes.json charge. From from_m off, breast to body, it paws the ground for windup_s with its eyes on him, then runs straight at where he stood (no turning: a step aside is an answer, a set spear another). Its blow is its usual one. miss_s: how long it stands when it met nobody; cool_s: until the next."}},
         "water_ambusher": {"hp": 170, "damage": 26, "windup_s": 0.65, "recover_s": 1.1, "reel_s": 1.2, "poise": 80, "pace_mps": 2.0},
         "deep_lurker": {"hp": 420, "damage": 32, "windup_s": 0.9, "recover_s": 1.2, "reel_s": 1.4, "poise": 150, "pace_mps": 2.2},
         "burrower": {"hp": 420, "damage": 34, "windup_s": 0.9, "recover_s": 1.3, "reel_s": 1.4, "poise": 150, "pace_mps": 2.8},

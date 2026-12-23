@@ -87,6 +87,7 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 	_add_furniture_obstacles()
 	WalkRound.town(nav)
 	table = ResidentScheduleTable.new(world_seed, true)
+	AwayTown.recast(table, valley)   # cloud Y: another town's posts are kept by its own people
 	var gen_names: Array = []
 	for tp: Dictionary in table.people:
 		gen_names.append(String(tp["name"]))
@@ -195,6 +196,9 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 	voices.fighters = _barrow_fighters
 	_sync_duelist()
 	_bind_sound_clock(true)
+
+
+var _season_wait := 0.0
 
 
 ## The weather the region fauna shows in: the live sim's state and wind (one sim per world today).
@@ -350,6 +354,7 @@ func teardown() -> void:
 
 
 func _exit_tree() -> void:
+	MonsterLook.season = -1
 	teardown()
 
 
@@ -405,16 +410,21 @@ func tick(dt: float, in_dungeon: bool = false) -> void:
 	# encounter; this is the fallback for a caller that hands it none.
 	if combat != null and is_instance_valid(combat) and not threats.is_empty() and &"player_gait" in combat:
 		combat.set(&"player_gait", String((threats[0] as Dictionary)["gait"]))
+	var tr := tp                       # "residents" is the sum of the four below it
 	if residents != null:
 		_sync_duelist()
 		residents.set_player_sitters(sitters)
 		residents.tick(dt, pts)
+	tr = _part(parts, "residents.valley", tr)
 	if settlements != null:
 		settlements.tick(dt, pts)
+	tr = _part(parts, "residents.settlements", tr)
 	if roadside_travellers != null:
 		roadside_travellers.tick(dt, pts)
+	tr = _part(parts, "residents.roadside", tr)
 	if poi_people != null:
 		poi_people.tick(dt, pts)
+	_part(parts, "residents.places", tr)
 	tp = _part(parts, "residents", tp)
 	if traffic != null:
 		traffic.tick(dt, pts)
@@ -434,6 +444,10 @@ func tick(dt: float, in_dungeon: bool = false) -> void:
 		wildlife.tick(dt, threats)
 	if wild != null:
 		wild.hour = clock.hour_f() if clock != null else 12.0
+		_season_wait -= dt
+		if _season_wait <= 0.0:
+			_season_wait = 5.0
+			wild.turn_of_year(int(_fauna_weather().get("season", -1)))
 		wild.tick(dt, pts)
 	if yard != null:
 		yard.tick(dt, threats)
@@ -562,7 +576,7 @@ func _sync_duelist() -> void:
 		return
 	if not combat.has_method(&"set_duelist_present"):
 		return
-	var on_post := residents.is_duelist_on_post()
+	var on_post := residents.is_duelist_on_post() and not AwayTown.is_away(valley)   # cloud Y: he drills the home town's yard only
 	residents.duelist_proxy = bool(combat.call(&"set_duelist_present", on_post))
 
 

@@ -12,6 +12,9 @@ var phase := 0
 var warded := false
 var anchors_left := 0
 var dark := false
+var tell_add_s := 0.0                  # what the place gives him who fights there (light to see by): every tell this much longer
+var feints := true                     # may he strike falsely (not where the place is for beginners: rules.feint.tier_min)
+var _earnest: Dictionary = {}          # shape id -> shown in earnest since it last turned (a false one needs a true one first)
 var drop: Array = []                   # room actions the arena is too tight for (DbBossBook.arena)
 
 
@@ -69,28 +72,105 @@ func opening_room() -> Array:
 	return room
 
 
+## A boss with named strokes (def.strokes, a phase's `strokes` its order of them): the `n`th wind-up is one of them, {}
+## for a boss without. A stroke has its own numbers and so its own answer:
+##   windup_k, damage_k   its tell and its weight, on top of the phase's
+##   guard_break          no guard holds it
+##   cone_deg             it lands only this wide about the line he committed to (0: all round): step off the line
+##   reach_add_m          how much further (or less) than the body's own reach: step back from a short one
+##   commit_s             he turns after the hero until this long before it lands, then the line stands
+##   big                  a stroke worth a warning: its tell is longer for one who knows the weakness
+func stroke(n: int) -> Dictionary:
+	var order: Array = phase_row().get("strokes", [])
+	if order.is_empty() or n <= 0:
+		return {}
+	var id := String(order[(n - 1) % order.size()])
+	var st: Dictionary = (def.get("strokes", {}) as Dictionary).get(id, {})
+	if st.is_empty():
+		return {}
+	var out := st.duplicate()
+	out["id"] = id
+	return out
+
+
+## The numbers of one shape he can strike in: a named stroke or a signature `id`, on top of the phase's own weight.
+## {sig, stroke, deal_k, guard_break, gaze, read, parry_reel_k, cone_deg, reach_add_m, commit_s, windup_k, big}
+func shape(id: String) -> Dictionary:
+	var st: Dictionary = (def.get("strokes", {}) as Dictionary).get(id, {})
+	var named := not st.is_empty()
+	if not named:
+		st = (R.get("signatures", {}) as Dictionary).get(id, {})
+	var gb := bool(st.get("guard_break", false))
+	return {sig = "" if named or st.is_empty() else id, stroke = id if named else "",
+		deal_k = minf(float(phase_row().get("damage_k", 1.0)) * float(st.get("damage_k", 1.0)), float((R.get("body_band", {}) as Dictionary).get("deal_k_max", 9.0))),
+		guard_break = gb, gaze = not named and id == "gaze", read = String(st.get("read", "dodge" if gb else "")),
+		parry_reel_k = float(st.get("parry_reel_k", 1.0)), cone_deg = float(st.get("cone_deg", 0.0)),
+		reach_add_m = float(st.get("reach_add_m", 0.0)), commit_s = float(st.get("commit_s", 0.45)),
+		windup_k = float(st.get("windup_k", 1.0)), big = bool(st.get("big", not named and not st.is_empty())),
+		tell_min_s = float(st.get("tell_min_s", 0.0))}
+
+
 ## The `n`th wind-up of the fight (1 = the first), its base length `base_s` (the body's own), the striker's knowledge:
-## {s: how long it is shown, sig: "" or the signature's id, deal_k, guard_break, gaze}. Bounded by rules.tell_s.
+## its shape (above) and {s: how long it is shown, into: the shape it turns into ({} when it is what it seems), turns_s:
+## how long before it lands it turns}. Bounded by rules.tell_s and the shape's own least (a gaze: time to look away).
+## A phase's `feint` {of, into, turns_s}: when he has struck `of` in earnest (in this phase or an earlier one), his next
+## turns into `into`, and so by turns; never in the first phase, in the dark, or where the place is for beginners
+## (`feints` false).
 func windup(n: int, base_s: float, known: bool) -> Dictionary:
 	var row := phase_row()
 	var every := maxi(1, int(row.get("every", R.get("signature_every", 3))))
-	var sig := String(row.get("sig", "")) if n > 0 and n % every == 0 else ""
-	var s := base_s * float(row.get("windup_k", 1.0))
-	var deal := float(row.get("damage_k", 1.0))
-	var gb := false
-	var gaze := false
-	if sig != "":
-		var sr: Dictionary = (R.get("signatures", {}) as Dictionary).get(sig, {})
-		s *= float(sr.get("windup_k", 1.0))
-		deal *= float(sr.get("damage_k", 1.0))
-		gb = bool(sr.get("guard_break", false))
-		gaze = sig == "gaze"
-		if known:
-			s += float((R.get("known", {}) as Dictionary).get("tell_extra_s", 0.0))
+	var id := String(stroke(n).get("id", ""))
+	if id == "" and n > 0 and n % every == 0:
+		id = String(row.get("sig", ""))
+		if String(row.get("sig2", "")) != "" and (n / every) % 2 == 0:
+			id = String(row.get("sig2", ""))       # the phase's two signatures take turns
+	var out := shape(id)
+	var s := base_s * float(row.get("windup_k", 1.0)) * float(out.windup_k)
+	if known and bool(out.big):
+		s += float((R.get("known", {}) as Dictionary).get("tell_extra_s", 0.0))
 	if dark:
 		s -= float(((R.get("room", {}) as Dictionary).get("dark", {}) as Dictionary).get("windup_less_s", 0.0))
+	s += tell_add_s
 	var band: Array = R.get("tell_s", [0.45, 2.6])
-	return {s = clampf(s, float(band[0]), float(band[1])), sig = sig, deal_k = deal, guard_break = gb, gaze = gaze}
+	var least := maxf(float(band[0]), float(R.get("tell_dark_min_s", 0.55))) if dark else float(band[0])
+	s = clampf(s, maxf(least, float(out.tell_min_s)), float(band[1]))
+	out["into"] = {}
+	out["turns_s"] = 0.0
+	var fe: Dictionary = row.get("feint", {})
+	if feints and phase > 0 and not dark and String(fe.get("of", "-")) == id and bool(_earnest.get(id, false)):
+		_earnest.erase(id)
+		out["into"] = shape(String(fe.get("into", "")))
+		out["turns_s"] = float(fe.get("turns_s", 0.8))
+		s = maxf(s, float(out.turns_s) + float((R.get("feint", {}) as Dictionary).get("show_min_s", 0.5)))
+	elif id != "":
+		_earnest[id] = true
+	out["s"] = s
+	return out
+
+
+## Wind-up `w` (above) where the roof is low: `asks` (shape id, whether it is a false one) -> the shape of his that goes under it.
+## What he cannot lift there he does not begin: he takes the other whole, with its own light, words, numbers and answer, and
+## what it would have turned into likewise. A blow he did not strike does not count as struck in earnest.
+func under_roof(w: Dictionary, asks: Callable) -> Dictionary:
+	var out := w
+	var into: Dictionary = w.get("into", {})
+	var meant := _id_of(w)
+	var can := String(asks.call(meant, not into.is_empty()))
+	if can != meant:
+		out = shape(can)
+		out["s"] = maxf(float(w.s), float(out.tell_min_s))
+		out["into"] = {}
+		out["turns_s"] = 0.0
+		_earnest.erase(meant)
+	elif not into.is_empty() and String(asks.call(_id_of(into), false)) != _id_of(into):
+		out = w.duplicate()
+		out["into"] = {}                                   # (what it would turn into does not fit: it stays what it seems)
+		out["turns_s"] = 0.0
+	return out
+
+
+static func _id_of(w: Dictionary) -> String:
+	return String(w.stroke) if String(w.stroke) != "" else String(w.sig)
 
 
 ## How much of a blow of damage type `dtype` gets through: its ward, and, when the striker `known`s the weakness,

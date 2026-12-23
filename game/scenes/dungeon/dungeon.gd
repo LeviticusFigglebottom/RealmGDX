@@ -36,6 +36,7 @@ const HERO_VOICE_PATH := "res://people/creator/hero_voice.gd"
 const PLACE_TITLE := "The Sunken Vault"
 const PLACE_LINE := "Beneath the drowned stair"
 const PAUSE_LINE := "Your journey is kept from the hour you set out. What you find here is kept when you are home."
+const LEAVE_WORDS := "Nothing is saved down here. Leave now and your journey goes on from the hour you set out, without what you found."
 
 ## Lane scenes: the launcher returns to the title on this (it connects any world's `return_to_menu_requested`).
 signal return_to_menu_requested
@@ -260,6 +261,7 @@ func _mount_player_hud() -> void:
 			MouseCaptureOwner.gameplay(self, true)
 	host.on_return = func() -> void: return_to_menu_requested.emit()
 	host.on_back_taken = _panel_takes_back
+	host.leave_words = LEAVE_WORDS
 	vault_pause = ScenePauseMenuT.new().setup(host, PLACE_TITLE, PAUSE_LINE, true)
 	add_child(vault_pause)
 	_vault_host = host
@@ -332,6 +334,11 @@ func _vault_follow_hero() -> void:
 
 ## Lane scenes: what the interact key would do here, in the player's words, for the player's HUD.
 func _vault_prompt_words() -> String:
+	var w0 := _warden_words()
+	if w0 != "":
+		return w0
+	if foe_on_him():                        # (the words of the last thing in reach stood on through a whole fight)
+		return ""
 	for m: Object in [alcove_sanctuary, reliquary_bridge, hazards_warden]:
 		if m != null and is_instance_valid(m):
 			var w := String(m.get(&"prompt_words"))
@@ -491,6 +498,7 @@ func mount_vault_fight(build_visuals: bool = true) -> Dictionary:
 	return vault_fight.setup(self, DungeonReliquaryBridge.DEFAULT_SEED, build_visuals)
 
 
+## The altar, the traps, the Warden, the alcove: they shut on the back key before the menu opens.
 func is_reliquary_open() -> bool:
 	return is_instance_valid(reliquary_bridge) and reliquary_bridge.is_panel_opened()
 
@@ -2247,7 +2255,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.is_action_released(&"block"):
 			_look = false
 			return
-	if _walking and InputMap.has_action(&"interact") and event.is_action_pressed(&"interact"):
+	if _walking and InputMap.has_action(&"interact") and event.is_action_pressed(&"interact") and _warden_words() != "":
+		vault_fight.warden.take_seal(local_slot)
+	elif _walking and InputMap.has_action(&"interact") and event.is_action_pressed(&"interact") and foe_on_him():
+		_use_door()                             # in a fight E is the way out and nothing else
+	elif _walking and InputMap.has_action(&"interact") and event.is_action_pressed(&"interact"):
 		var probe_i := _walker.global_position if is_instance_valid(_walker) else Vector3.ZERO
 		if _alcove_is_closest_interactable(probe_i) and _alcove_try_interact():
 			pass
@@ -2348,6 +2360,23 @@ func _sync_interior_cut() -> void:
 		m.set_shader_parameter(&"canopy_trunk_m", hero.y - global_position.y + 0.15)
 
 
+## A foe is awake and close, or the Warden is at him (however far off, and until he has stood up from his knee), or he lies
+## struck down: nothing in the vault offers itself for use, and E uses nothing.
+func foe_on_him() -> bool:
+	if vault_fight == null or not is_instance_valid(vault_fight):
+		return false
+	if vault_hero != null and is_instance_valid(vault_hero) and vault_hero.is_down():
+		return true
+	return vault_fight.foe_near(VaultFight.ENGAGED_M) or (vault_fight.warden != null and vault_fight.warden.holds_the_hall())
+
+
+## What the kneeling Warden offers him, when he stands before it ("" otherwise).
+func _warden_words() -> String:
+	if vault_fight == null or not is_instance_valid(vault_fight) or vault_fight.warden == null:
+		return ""
+	return vault_fight.warden.offer_words(local_slot)
+
+
 func _process(delta: float) -> void:
 	_sync_interior_cut()
 	var hud_blocked := is_reliquary_open() or is_hazards_panel_open() or is_alchemy_alcove_open() \
@@ -2358,6 +2387,8 @@ func _process(delta: float) -> void:
 	if vault_hud != null and is_instance_valid(vault_hud) and vault_hud.is_any_modal_open():
 		return
 	var prompt_pos := _walker.global_position if (_walking and is_instance_valid(_walker)) else (_cam.global_position if is_instance_valid(_cam) else Vector3.ZERO)
+	if foe_on_him():
+		prompt_pos = Vector3(1.0e6, 0.0, 1.0e6)      # a fight offers no E: every prompt is out of reach until it is over
 	var alcove_priority := _alcove_is_closest_interactable(prompt_pos)
 	var reliquary_prompt := false
 	if is_instance_valid(reliquary_bridge):

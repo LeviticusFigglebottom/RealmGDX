@@ -23,8 +23,10 @@ var runs: Array[Dictionary] = []        # field boundaries: {type: wall|hedge|fe
 ## The barrow's forecourt lies level with the trail that passes its mouth (its own hill is 1.25 m higher: the mouth
 ## stood on a bank over the road). The mound is cut into the slope behind.
 const BARROW_FLOOR_Y := 10.0
+const BARROW_STEPS := 8                 # VoxelCraft.BARROW_STEPS: the stair in its mouth
 ## No fence stands within this of the mouth: posts and rails crossed the only way in (m).
 const BARROW_OPEN_M := 18.0
+var slopes := true                       # the ground is made with natural slopes (ValleyLandscapeBuilder.land_rev)
 var extra_pads: Array = []              # ground only (forecourt, mill dam, the dry spit at the falls): VoxelTerrainField pads
 var decks: Array[Dictionary] = []       # walkable craft above the ground: {rect: Rect2, y} (the jetty)
 var smoke: Array[String] = []           # site ids whose chimney smokes
@@ -58,8 +60,20 @@ const WATERING: Array = [
 	[Vector2(-76.7, 11.9), 0.7, F.Mat.DIRT, 1.35, 0.7], [Vector2(-76.1, 11.5), 0.8, F.Mat.DIRT, 0.85, 0.7],
 	[Vector2(-75.0, 9.5), 0.6, F.Mat.MUD, 0.35, 0.8], [Vector2(-75.3, 12.3), 0.5, F.Mat.GRAVEL, 0.35, 0.7], [Vector2(-74.7, 11.4), 0.8, F.Mat.MUD, 0.35, 0.8],
 	[Vector2(-75.3, 10.5), 0.9, F.Mat.MUD, 0.35, 0.8],
-	[Vector2(-76.9, 1.9), 0.5, F.Mat.ROCK, 2.35, 0.5], [Vector2(-76.1, 2.3), 0.5, F.Mat.ROCK, 1.35, 0.5],
+	[Vector2(-76.9, 1.9), 0.5, F.Mat.ROCK, 2.35, 0.5], [Vector2(-76.5, 2.1), 0.5, F.Mat.ROCK, 1.85, 0.5], [Vector2(-76.1, 2.3), 0.5, F.Mat.ROCK, 1.35, 0.5],
+	# The miller's way down to the head of the race: who swam into it came up against a sheer bank.
+	[Vector2(-87.4, 11.6), 0.8, F.Mat.DIRT, 2.85, 0.4], [Vector2(-87.2, 12.3), 0.8, F.Mat.DIRT, 2.35, 0.4], [Vector2(-86.9, 13.0), 0.8, F.Mat.DIRT, 1.85, 0.4], [Vector2(-86.6, 13.7), 0.8, F.Mat.DIRT, 1.35, 0.4],
+	[Vector2(-86.3, 14.4), 0.8, F.Mat.DIRT, 0.85, 0.4], [Vector2(-86.0, 15.2), 0.9, F.Mat.MUD, 0.35, 0.5], [Vector2(-85.9, 16.1), 0.7, F.Mat.GRAVEL, -0.4, 0.6],
 	[Vector2(-75.1, 1.7), 0.6, F.Mat.GRAVEL, 0.35, 0.7], [Vector2(-75.2, 2.6), 0.8, F.Mat.MUD, 0.35, 0.7]]
+## Those of them that came with the natural slopes: an older ground is made without them.
+const SINCE_SLOPES: Array[Vector2] = [Vector2(-76.5, 2.1), Vector2(-87.4, 11.6), Vector2(-87.2, 12.3), Vector2(-86.9, 13.0), Vector2(-86.6, 13.7), Vector2(-86.3, 14.4), Vector2(-86.0, 15.2), Vector2(-85.9, 16.1)]
+## Levelled standing places on the natural slopes for things that must stand near a certain spot (ValleyGroundedProps): the bank is
+## too steep there for a level foot. [place, radius or half extents, ground, apron, height over the water
+## or none: the ground's own]: the ferry landing beside the jetty's landward end, the Flagon's
+## kitchen. Not in `extra_pads`: nothing is kept off them.
+const STANDS: Array = [
+	[Vector2(-57.25, 28.5), 1.4, F.Mat.GRAVEL, 1.6, 0.6], [Vector2(-14.5, -22.25), Vector2(2.25, 1.5), F.Mat.YARD, 0.75],
+]
 ## What lies and grows round it: [kind, place, scale].
 const WATERING_DRESS: Array = [["rocks", Vector2(-76.0, 9.2), 0.45], ["rocks", Vector2(-75.9, 12.9), 0.5], ["rocks", Vector2(-74.1, 10.0), 0.3], ["rocks", Vector2(-77.3, 12.8), 0.35],
 	["rocks", Vector2(-78.6, 10.3), 0.3], ["rocks", Vector2(-75.9, 1.1), 0.45], ["rocks", Vector2(-74.4, 3.0), 0.3],
@@ -195,7 +209,10 @@ func compute(landscape: ValleyLandscapeBuilder, world_seed: int) -> void:
 	_prop("waygate", "waygate", Vector2(14.0, 22.0), 0, 57, 2.0)
 	_prop("quarry_crane", "quarry_crane", Vector2(3.0, -150.0), 1, 58, 5.5, F.Mat.SCREE)
 	_prop("barrow_arch", "barrow_arch", Vector2(-14.0, 136.0), 2, 59, 0.0)
+	sites[-1]["y"] = BARROW_FLOOR_Y           # its forecourt's level: at its middle the ground already goes down
 	extra_pads.append([Vector2(-14.0, 135.0), 0.0, F.Mat.ROCK, BARROW_FLOOR_Y, Vector2(5.5, 6.5), 1.0])      # its apron ends short of the trail
+	# The stair behind its inner door (VoxelCraft._barrow_stair): the ground is cut to its steps, the last out to the foot's wall.
+	extra_pads.append_array(barrow_stair_pads())
 	# The three-arch bridge and the jetty are placed by height, not by the ground under them.
 	_prop("stone_bridge", "stone_bridge", ValleyLandscapeBuilder.BRIDGE_CENTER, 0, 60, 0.0)
 	sites[-1]["y"] = 0.02                     # a finger over the paving that reaches under its ends
@@ -205,6 +222,10 @@ func compute(landscape: ValleyLandscapeBuilder, world_seed: int) -> void:
 	sites[-1]["over_road"] = true
 	decks.append({"rect": Rect2(-69.5, 27.5, 5.25, 5.5), "y": wl + 0.6})
 	decks.append({"rect": Rect2(-64.5, 29.375, 8.5, 1.75), "y": wl + 0.6})
+	# The bed stays deep until it is clear of the deck's open corner: where it bends up under the boards, who climbs it in plate has them
+	# over his head and gets no further (test_out_of_the_water, (-64.4, 31.9)).
+	if landscape.land_rev >= F.SLOPES_REV:
+		extra_pads.append([Vector2(-64.125, 31.75), 0.0, F.Mat.GRAVEL, wl - 1.9, Vector2(1.125, 1.25), 1.25])
 	# The watermill stands on a stone quay at the pond's west shore, its wheel in a race between the quay and the dam.
 	var mill_y := snappedf(maxf(landscape.sample_height(MILL_POS.x, MILL_POS.y), wl + 1.0), 0.25)
 	_structure("watermill", "watermill", MILL_POS, 0, 15, Vector2.ZERO)
@@ -230,7 +251,8 @@ func compute(landscape: ValleyLandscapeBuilder, world_seed: int) -> void:
 			moved += 0.25
 		if moved < 2.0:
 			extra_pads.append([at, 0.5, F.Mat.LUSH, wl + 2.1, Vector2.ZERO, 1.3])
-	for wp: Array in WATERING:
+	slopes = landscape.land_rev >= F.SLOPES_REV
+	for wp: Array in watering(landscape.land_rev):
 		extra_pads.append([wp[0], wp[1], wp[2], wl + float(wp[3]), Vector2.ZERO, wp[4], true])
 	for k in RACE.size() - 1:
 		# Cut as overlapping scoops, a bank sloping up on each side; the wheel's own stone channel is laid after.
@@ -279,6 +301,11 @@ func compute(landscape: ValleyLandscapeBuilder, world_seed: int) -> void:
 	# A rock spit at the foot of the falls, so the traveller stands dry before them.
 	extra_pads.append([FALLS_SPIT, 4.25, F.Mat.ROCK, wl + 0.65, Vector2.ZERO, 2.5])
 	extra_pads.append([FALLS_SPIT + Vector2(5.0, 1.5), 3.0, F.Mat.GRAVEL, wl + 0.65, Vector2.ZERO, 2.5])
+	# It is a shelf of the cliff's own beds: one layer lies over it, another breaks off lower toward the fall, dark with spray; its
+	# east end only wet, no lower: who climbs out there walks on.
+	for sh: Array in [[Vector2(-2.6, -0.4), 1.5, F.Mat.ROCK, 0.9], [Vector2(-3.3, 1.2), 1.2, F.Mat.ROCK, 0.9], [Vector2(2.9, 2.1), 1.1, F.Mat.ROCK, 0.9],
+			[Vector2(-1.6, -3.4), 2.1, F.Mat.WET, 0.4], [Vector2(0.9, -3.0), 1.9, F.Mat.WET, 0.4], [Vector2(2.9, -2.4), 1.6, F.Mat.WET, 0.65], [Vector2(-0.2, -2.2), 1.2, F.Mat.WET, 0.65]] if slopes else []:
+		extra_pads.append([FALLS_SPIT + (sh[0] as Vector2), sh[1], sh[2], wl + float(sh[3]), Vector2.ZERO, 0.4])
 	# Roadside vignettes: exactly the planner's placements (yaw snapped to the voxel grid's quarter turns).
 	for pl: Dictionary in grammar.placements:
 		var t := String(pl["type"])
@@ -299,7 +326,9 @@ func compute(landscape: ValleyLandscapeBuilder, world_seed: int) -> void:
 func _town_life() -> void:
 	var rows: Array = [
 		# id, type, pos, rot, seed
-		["smith_stock", "smith_stock", Vector2(13.75, 15.5), 1, 120],
+		# Its horseshoe board looks to the square, where people come from; north of the way out of the training yard's west gate
+		# (at (13.75, 15.5) its bar rack stopped a horse at the gallop).
+		["smith_stock", "smith_stock", Vector2(15.25, 11.75), 3, 120],
 		["washing_nw", "washing_line", Vector2(-33.5, 18.5), 0, 121],
 		["washing_s", "washing_line", Vector2(-10.5, 33.0), 0, 122],
 		["washing_ne", "washing_line", Vector2(17.5, -37.5), 1, 123],
@@ -377,6 +406,61 @@ func _town_fringe() -> void:
 		town_trees.append({"pos": (t[0] as Vector2).snapped(Vector2(0.25, 0.25)), "variant": String(t[1])})
 
 
+## WATERING as a ground of that number has it.
+static func watering(land_rev: int) -> Array:
+	return WATERING if land_rev >= F.SLOPES_REV else WATERING.filter(func(w: Array) -> bool: return not SINCE_SLOPES.has(w[0]))
+
+
+## The ground of the stair in the barrow's mouth, a pad a step. A journey begun before there was a stair gets it too: it is
+## the only thing its ground does not keep (test_home_land.gd).
+static func barrow_stair_pads() -> Array:
+	var out: Array = []
+	for k in BARROW_STEPS:
+		var deep := 0.25 if k < BARROW_STEPS - 1 else 1.0
+		out.append([Vector2(-14.0, 136.25 + 0.5 * k + deep), 0.0, F.Mat.FLAG, BARROW_FLOOR_Y - 0.25 * (k + 1), Vector2(1.5, deep), 0.001])
+	return out
+
+
+## Where the ground is no longer what an earlier journey was played on, by the number (ValleySession.GROUND_REV) it changed with:
+## squares of 16 m by their low corner (x, z in m), and why. Whoever changes Belorgard's ground raises that number by one and adds
+## his squares under it: a load sets right who stood there (ValleyWorld.settled), looking only at numbers newer than the save's, and
+## test_home_land.gd holds the old ground to the last cell everywhere else. Differences in height are new less old.
+const MOVED_GROUND: Dictionary[int, Dictionary] = {
+	1: {
+		Vector2i(-80, 0): "03d50cde6, 247dcdadd: the watering place under the bridge (-2.75 to 1.0 m)",
+		Vector2i(-96, 0): "03d50cde6, 247dcdadd: the mill road's level bend, the path down from it (-0.5 to 1.5 m)",
+		Vector2i(-96, 16): "03d50cde6: the bank beside the bend, moved off the road's bed (0 to 4.0 m)",
+		Vector2i(-32, 112): "03d50cde6: the switchback under the crag, made less steep (-1.5 to 1.0 m)",
+		Vector2i(-16, 112): "03d50cde6: the same (-1.5 to 1.5 m)",
+		Vector2i(-32, 128): "03d50cde6: the same (-1.25 to 0 m)",
+		Vector2i(-16, 128): "03d50cde6: the same, and the stair under the arch (-2.25 to 0 m)",
+	},
+	2: {},                               # the natural slopes: a journey begun before them keeps its cells (ValleySession.home_land_rev)
+}
+const BARROW_STAIR_REV := 1            # the number the stair in the barrow's mouth came with
+
+
+## Has the ground at (x, z) changed since a save that says `since`?
+static func ground_moved(x: float, z: float, since: int) -> bool:
+	var low := Vector2i(floori(x / 16.0) * 16, floori(z / 16.0) * 16)
+	for rev: int in MOVED_GROUND:
+		if rev > since and MOVED_GROUND[rev].has(low):
+			return true
+	return false
+
+
+## The ground those pads cut (x, z in m): VoxelTerrainField measures a pad on half-metre squares, by their middles.
+static func barrow_cut() -> Rect2:
+	var pads_v := barrow_stair_pads()
+	var first: Array = pads_v[0]
+	var box := Rect2((first[0] as Vector2) - (first[4] as Vector2), (first[4] as Vector2) * 2.0)
+	for p: Array in pads_v:
+		box = box.merge(Rect2((p[0] as Vector2) - (p[4] as Vector2), (p[4] as Vector2) * 2.0))
+	var lo := ((box.position - Vector2(0.25, 0.25)) * 2.0).ceil() * 0.5
+	var hi := ((box.end + Vector2(0.25, 0.25)) * 2.0).floor() * 0.5
+	return Rect2(lo, hi - lo)
+
+
 ## VoxelTerrainField pads: [centre, radius, material or -1, height or NAN, half extents or ZERO, apron (m)].
 func pads() -> Array:
 	var out: Array = []
@@ -392,6 +476,10 @@ func pads() -> Array:
 		elif float(s["radius"]) > 0.0:
 			out.append([p, float(s["radius"]), int(s["pad_mat"]), hgt, Vector2.ZERO])
 	out.append_array(extra_pads)
+	if slopes:
+		for st: Array in STANDS:
+			var y := ValleyLandscapeBuilder.WATER_LEVEL + float(st[4]) if st.size() > 4 else NAN
+			out.append([st[0], 0.0, st[2], y, st[1], st[3]] if st[1] is Vector2 else [st[0], st[1], st[2], y, Vector2.ZERO, st[3]])
 	return out
 
 

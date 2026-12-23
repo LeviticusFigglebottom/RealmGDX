@@ -155,7 +155,11 @@ func _wall_miss(lv: LivingValley, at: Vector3, out: Vector3, d: float, turn: flo
 	await _both(4)
 	var under := {"p": _crosshair_on(lv)}
 	var struck: Array[Vector3] = []
-	var watch := func(h: Dictionary) -> void: struck.append(h.get("position", Vector3.INF) as Vector3)
+	var on := [""]
+	var watch := func(h: Dictionary) -> void:
+		struck.append(h.get("position", Vector3.INF) as Vector3)
+		if h.get("collider") != wall:
+			on[0] = " ON %s %s" % [str(h.get("target_id", "")), str(h.get("collider"))]
 	var fired := await _cast_while(lv, func(i: int) -> void:
 		if turn != 0.0 and i >= 3 and i < 8:
 			lv.player_ctrl.cam_yaw += deg_to_rad(turn / 5.0)
@@ -174,7 +178,7 @@ func _wall_miss(lv: LivingValley, at: Vector3, out: Vector3, d: float, turn: flo
 				break
 	wall.queue_free()
 	await _rest(lv)
-	return {"miss": struck[0].distance_to(under.p as Vector3) if not struck.is_empty() else INF, "beside": beside,
+	return {"miss": struck[0].distance_to(under.p as Vector3) if not struck.is_empty() else INF, "beside": beside, "on": on[0],
 		"late": struck[0].distance_to(late) if not struck.is_empty() else INF}
 
 
@@ -187,7 +191,7 @@ func _crosshair_on(lv: LivingValley) -> Vector3:
 	return hit.get("position", Vector3.INF)          # the wall, or what stands before it
 
 
-## Where he stands and which way he looks for the wall: 17 m with nothing between.
+## Where he stands and which way he looks for the wall: 17 m with nothing between, for the lens and for the bolt.
 func _open_lane(lv: LivingValley, dummy: Vector3) -> Array[Vector3]:
 	var dsp := lv.world.get_world_3d().direct_space_state
 	for from_r: float in [2.0, 4.0, 6.0, 9.0]:
@@ -202,6 +206,13 @@ func _open_lane(lv: LivingValley, dummy: Vector3) -> Array[Vector3]:
 				for x: float in [-3.0, 0.0, 3.0]:
 					for y: float in [0.8, 1.7, 2.6]:
 						free = free and not HitSweeper.world_blocks(dsp, at - o * 4.0 + Vector3(0, y, 0), at + o * 17.0 + side * x + Vector3(0, y, 0), lv._player_shot_exclude())
+				# Nor anything a bolt would strike that the lens does not rest on (the yard's timber post since the skills came),
+				# also to where he turns before he lets go (20 degrees either way, and some to spare: a low wall lies under the lens's ray).
+				for turn: float in [-27.0, -20.0, -13.0, 0.0, 13.0, 20.0, 27.0]:
+					var way := o.rotated(Vector3.UP, deg_to_rad(turn))
+					for h: float in [0.7, 1.5]:
+						var q := PhysicsRayQueryParameters3D.create(at + Vector3(0, 1.4, 0), at + way * 19.0 + Vector3(0, h, 0), RangedArrowProjectile.DEFAULT_COLLISION_MASK, lv._player_shot_exclude())
+						free = free and dsp.intersect_ray(q).is_empty()
 				if free:
 					return [at, o]
 	return []
@@ -430,7 +441,7 @@ func _run() -> void:
 					worst = maxf(worst, float(w.miss))
 					if turn == 0.0 and d == 5.0:
 						late = w.late
-					says.append("%d m turned %d: %.2f m (lens beside the hand %.1f deg)" % [int(d), int(turn), w.miss, w.beside])
+					says.append("%d m turned %d: %.2f m%s (lens beside the hand %.1f deg)" % [int(d), int(turn), w.miss, w.on, w.beside])
 			_ok(worst < 0.2, "YN6 %s: the tapped spell strikes the wall where the crosshair is -- %s" % [view, "; ".join(says)])
 			if view == &"tp":
 				_ok(late > 0.2, "YN6 tp planted: measured to where the lens has slid by the release, the same bolt is %.2f m off" % late)

@@ -87,13 +87,14 @@ func _take_up(lv: LivingValley, staff: bool) -> void:
 			return
 
 
-## One blow at `id`; the health it took, or -1 without an open side.
+## One blow at `id`; the health it took, or -1 without an open side. He may step out of a cut (it needs up to three tries): eight of
+## them in a row he does not, unless he shrugs them off.
 func _strike(lv: LivingValley, id: String, spell: bool, give_back := false) -> float:
 	var t := _row(lv, id)
 	var hp0 := float(t["hp"])
 	var before := hp0
 	var tries := 0
-	while tries < 4 and float(t["hp"]) >= before and bool(t.get("alive", false)):
+	while tries < (4 if spell else 8) and float(t["hp"]) >= before and bool(t.get("alive", false)):
 		tries += 1
 		var place := _open_side(lv, t, 5.0 if spell else 1.3)
 		if place == Vector3.INF:

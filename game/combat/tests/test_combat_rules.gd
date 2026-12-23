@@ -20,6 +20,7 @@ func _initialize() -> void:
 	_defeat()
 	_vitals()
 	_input()
+	_guard_let_go()
 	_deeds()
 	print("COMBAT RULES: %d checks, %d failed" % [checks, fails])
 	quit(fails)
@@ -83,7 +84,8 @@ func _guard() -> void:
 		var w := CombatRules.block_cost(20.0, &"heavy", &"guard", &"simple", CombatData.weapon(id))
 		var sh := CombatRules.block_cost(20.0, &"heavy", &"guard", &"simple", WeaponLoadoutController.get_shield_entry("shd.buckler"))
 		check(float(w.pass_frac) >= 0.18 and float(w.pass_frac) <= 0.27 and float(w.cost) > float(sh.cost), "%s in two hands lets about a quarter through (%.2f) and costs more wind than a buckler (%.1f, %.1f)" % [id, w.pass_frac, w.cost, sh.cost])
-	check(is_equal_approx(CombatRules.parry_window(&"blade", &"guard"), 0.18) and is_equal_approx(CombatRules.parry_window(&"blade", &"press"), 0.08), "parry windows guard 0.18 / press 0.08")
+	var held := CombatProfiles.parry_window_sec("arming_sword", "tp", &"guard")
+	check(is_equal_approx(held, 0.167) and is_equal_approx(CombatProfiles.parry_window_sec("arming_sword", "tp", &"press"), held * 0.44), "a sword parries for its own time (%.3f s in guard), Press 0.44 of it" % held)
 	check(is_equal_approx(CombatRules.read_delay(0.5, 0.0, 0.0), 0.28) and CombatRules.read_delay(1.0, 1.0, 0.0) < CombatRules.read_delay(0.0, 0.0, 1.0), "NPC read delay 0.38 - 0.2 skill, Calm faster, Hot slower")
 	check(bool(CombatData.family_heavy(&"heavy").get("guard_break", false)) and not bool(CombatData.family_heavy(&"blade").get("guard_break", false)), "only the heavy family's heavies break guards")
 
@@ -146,6 +148,22 @@ func _input() -> void:
 	check(o.size() == 1 and o[0][0] == &"block" and o[0][1].on and o[0][1].dir == &"left", "directional block carries the mouse direction (%s)" % [o])
 	for c: Array in o:
 		check(CommandOps.check_args(c[0], c[1]) == "", "%s args valid for the command bus" % c[0])
+
+
+## The player lets go of the guard while a blow still shakes it: he says so once (CombatInput sends changes only), so it must
+## come down by itself when the shaking is over; taken up again meanwhile, it stays.
+func _guard_let_go() -> void:
+	for again: bool in [false, true]:
+		var f := ActionFSM.new(RigWorld.style(&"default"))
+		f.set_block(true)
+		f.blocked_hit()
+		f.set_block(false)
+		var held := f.state == ActionFSM.State.BLOCK
+		if again:
+			f.set_block(true)
+		for i in 15:
+			f.tick(1.0 / 60.0)
+		check(held and (f.state == ActionFSM.State.BLOCK) == again, "a guard let go under a blow %s" % ("and taken up again stays up" if again else "comes down after it"))
 
 
 func _deeds() -> void:

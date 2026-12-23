@@ -269,7 +269,10 @@
       }
     },
     "wpn.thrown.flask": {
-      "name": "flask",
+      "name": "flask of lamp oil",
+      "lines": {
+        "wet": "The water takes the oil before it can burn."
+      },
       "payload_names": {
         "oil": "flask of lamp oil",
         "water": "water skin",
@@ -280,6 +283,11 @@
     },
     "wpn.thrown.net": {
       "name": "weighted net",
+      "lines": {
+        "held": "The net holds fast. Strike before it is torn off!",
+        "strong": "Too strong for a net: it only slows this one.",
+        "wary": "Netted once already, and wary of it now: the net is thrown off."
+      },
       "variants": {
         "coastal": "cast net"
       }

@@ -2,7 +2,7 @@ extends "res://tools/visual_audit/route_perf.gd"
 ## Lane creatures: the monsters of the open country where the game itself put them (launcher, New Journey, High,
 ## 1920x1080, the region on), each lair as a player comes on it.
 ##   REALM_REGION=1 godot --path game --script res://tools/creatures/wild_frames.gd -- out=<dir> --saves-root=<dir>
-##     --prefs-dir=<dir> [max=12] [only=species,...] [notice=1]
+##     --prefs-dir=<dir> [max=12] [only=species,...] [notice=1] [stage=species,...]
 ## Per species with a lair in the region, the lair nearest the middle: <species>_far (as they live, unaware) and, with
 ## notice=1, <species>_near (the player 7 m off, a moment after). Writes wilds.json: what stood where, the clips asked
 ## for, and the draw calls of the view with the lair shown and hidden.
@@ -10,6 +10,7 @@ extends "res://tools/visual_audit/route_perf.gd"
 var _max := 12
 var _only: PackedStringArray = []
 var _notice := false
+var _stage: PackedStringArray = []
 
 
 func _run() -> void:
@@ -20,6 +21,7 @@ func _run() -> void:
 			"max": _max = int(v)
 			"only": _only = v.split(",", false)
 			"notice": _notice = v == "1"
+			"stage": _stage = v.split(",", false)
 	DirAccess.make_dir_recursive_absolute(_out)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	await _set_res(Vector2i(1920, 1080))
@@ -74,6 +76,22 @@ func _run() -> void:
 				tally[pl.species] = int(tally.get(pl.species, 0)) + 1
 	plans.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return (a.at as Vector2).length() < (b.at as Vector2).length())
 	print("wild_frames: %d lairs, %d species %s" % [plans.size(), tally.size(), JSON.stringify(tally)])
+	# `stage`: a species this region has no lair of, in the first place of the open country level enough for its size.
+	for sp: String in _stage:
+		var room := LairDress.ring_m(DungeonBestiary.creature_of(sp))
+		var put := false
+		for cz in range(-n * 3, n * 3):
+			for cx in range(-n * 3, n * 3):
+				var at := Vector2(cx, cz) * cell / 3.0 + Vector2(17.0, 23.0)
+				var id := WildMonsters.cell_id(floori(at.x / cell), floori(at.y / cell))
+				if put or plans.any(func(q: Dictionary) -> bool: return int(q.id) == id and q.has("staged")) or not wm._fits(world.region.design, at, "open", room):
+					continue
+				put = true
+				plans = plans.filter(func(q: Dictionary) -> bool: return int(q.id) != id)
+				var made := {"species": sp, "lair": "roost", "at": at, "n": 1, "size": "huge", "night_only": false, "id": id, "staged": true}
+				wm.plans[id] = made
+				plans.push_front(made)
+		print("wild_frames: staged %s %s" % [sp, put])
 	var rows: Array = []
 	var seen := {}
 	for pl: Dictionary in plans:

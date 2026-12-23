@@ -247,3 +247,14 @@ s4_town_hearthfolk_ride_in.jpg, s4_town_fjordfolk_ride_in.jpg, s4_village_hearth
 
 Not done: the way inside the peoples' own forms and the halls is tight (test_house_room measures it, branch claude/prod-worldgen-rooms);
 cloth, curved domes, moving sails; blank gable walls on the halls; test_region_stream_cost has not passed on a quiet PC.
+
+### The ways a rider takes (2026-12-22; rules in SETTLEMENTS.md section 22)
+
+Picture: pics/s4_gate_no_threshold.jpg (seed 4, year 100: the road from 70 and from 15 metres).
+
+- **Why the horse stuck:** a road was drawn as a slope and walked on as quarter-metre steps; wall, street and road each worked out a gate's
+  height for itself; a wall round a slope carried its gates up to seven metres above their roads.
+- **Why streets were steep in places:** a way was laid as flat discs, the last on top, so a long rise came down to where one disc ended.
+- **What the check found besides:** furniture of a square in the line of its streets, oak boughs at a rider's head, gates across a junction.
+
+Not done: the shipped caches are not rebaked; the cost of grading ways in GDScript is not measured.
