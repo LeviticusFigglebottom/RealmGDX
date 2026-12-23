@@ -501,7 +501,7 @@ func _is_giver(npc: int) -> bool:
 	if AwayTown.post_of(key) in GIVER_KEYS or _book() != null and _book().is_giver(key):
 		return true
 	var svc := _service()
-	return svc != null and not (svc.call(&"_wanted_situation", npc) as Dictionary).is_empty()
+	return svc != null and not (svc.call(&"_wanted_situation", npc) as Dictionary).is_empty() and not WishPleas.wishes(_session(), npc)   # a wish of their own is asked in their own words
 
 
 func _giver_name(npc: int) -> String:
@@ -663,6 +663,7 @@ func _scene_choice(choice: String) -> Dictionary:
 	if choice.begins_with(ValleyErrandTalk.PREFIX): return ValleyErrandTalk.choose(self, choice)  # cloud MQ: a resident's errand
 	if choice.begins_with(ValleyMatters.PREFIX): return ValleyMatters.talk_choice(self, choice)  # cloud MQ: the town's quarrel
 	if choice == ValleyWaysDown.ASK: return ValleyWaysDown.talk_choice(self, choice)  # cloud PR: one way down from each person
+	if choice.begins_with(WishPleas.ROW): return WishPleas.choose(self, choice)  # cloud MQ: a townsman's stopped wish
 	if choice == "stories:ask": return ValleyStories.talk_choice(self, choice)  # cloud MQ: asking for work ends the first hour's quiet
 	if choice == ValleyMemory.GIVE: return ValleyMemory.talk_choice(self, choice)  # cloud Y: the word carried in is given
 	if choice.begins_with("hamlet:"): return _hamlet_answer(choice)  # lane DG: why they came, how they live

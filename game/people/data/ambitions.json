@@ -11,7 +11,7 @@
 		"blocked_after_days": 6,
 		"blocked_open_most": 2,
 		"blocked_due_days": 21,
-		"urgency": 0.45,
+		"urgency": 0.55,
 		"rest_days": 24,
 		"apart_days": 3,
 		"hard_times": -2,

@@ -1,6 +1,6 @@
 {
  "schema": "realm-pleas/1",
- "doc": "The asked-for work a player can end where he stands (docs/cloud/mq/GENERATED.md): per situation kind who waits where, what each says, the ways out with what they cost, and what somebody says a week later. PleaBook holds the state, ValleyPleas the people. 'if' / 'not': marks of the run; met_<role> is set by talking. 'chron': the Chronicle's own deed that settles it; 'dk': a plain deed there; 'people': the town's deed; 'm5': the branch of a density-director quest. Words claim only what the effects do. A theme's words lie over these at data/themes/<theme>/pleas/pleas.json.",
+ "doc": "The asked-for work a player can end where he stands (docs/cloud/mq/GENERATED.md): per situation kind who waits where, what each says, the ways out with what they cost, and what somebody says a week later. PleaBook holds the state, ValleyPleas the people. 'if' / 'not': marks of the run; met_<role> is set by talking. 'chron': the Chronicle's own deed that settles it; 'dk': a plain deed there; 'people': the town's deed; 'm5': the branch of a density-director quest. Words claim only what the effects do. A theme's words lie over these at data/themes/<theme>/pleas/pleas.json. 'wish_<template>': a townsman's own wish that somebody stops (spec G047, WishPleas): both are residents, met in their own talk; 'variants' are who stands in the way (the last for anybody else), 'won' is what PeopleAmbitions.settle is told, 'deed' how the town knows it, 'regard' what it does to their opinion; 'again': it is not the first time. What they say is speech, with no quotes.",
  "rules": {
   "after_days": 7,
   "after_for": 14,
@@ -42,7 +42,34 @@
   "took": "({money} paid.)",
   "days_one": "1 day",
   "days_many": "{n} days",
-  "days_none": "less than a day"
+  "days_none": "less than a day",
+  "zones": {
+   "market": "at the market",
+   "east_road": "on the east road",
+   "forge": "at the forge",
+   "fields": "in the fields",
+   "yard": "in the drill yard",
+   "granary": "by the granary",
+   "patrol": "walking the rounds",
+   "jetty": "at the jetty",
+   "inn_bar": "at the Flagon",
+   "inn_tables": "at the Flagon",
+   "homes": "at home",
+   "well": "by the well",
+   "crossroads": "at the crossroads",
+   "shrine": "at the shrine",
+   "town": "about the town"
+  },
+  "wish_row": "What is it between you and {other}?",
+  "wish_way": "{label} ({hint})",
+  "wish_no": "Well. You know where I am. I'm generally here.",
+  "wish_poor": "You'd need to have it on you. I'll wait. I've had the practice.",
+  "wish_over": "That? No, that's over and done with.",
+  "wish_free": "{b} came round, and nothing stands between {a} and it now.",
+  "wish_won": "{a} has it at last, without your help.",
+  "wish_lost": "{a} has given it up. {b} did not move, and nobody moved {b}.",
+  "wish_gone": "There is nobody left to settle it with.",
+  "objective_in": "{who}, {where} just now; out and about by day. {why}"
  },
  "kinds": {
   "debt": {
@@ -1419,6 +1446,1076 @@
      }
     }
    }
+  },
+  "wish_far_field": {
+   "title": "The Far Field",
+   "notice": "{a} has saved for the far field, and {b} will not part with it.",
+   "money": {
+    "cost": [
+     30,
+     0
+    ],
+    "pay": [
+     16,
+     0
+    ]
+   },
+   "people": {
+    "a": {
+     "name": "a",
+     "resident": true
+    },
+    "b": {
+     "name": "b",
+     "resident": true
+    }
+   },
+   "first": [
+    "a",
+    "b"
+   ],
+   "goal": [
+    {
+     "if": [
+      "met_a",
+      "met_b"
+     ],
+     "who": "b",
+     "why": "You have heard them both. Settle it with {b}, or tell {a} to let it be."
+    },
+    {
+     "if": [
+      "met_a"
+     ],
+     "who": "b",
+     "why": "{b} will not sell the far field. Ask why."
+    },
+    {
+     "who": "a",
+     "why": "{a} wants the far field."
+    }
+   ],
+   "says": {
+    "a": {
+     "body": "I've the money for the far field. Counted it twice, and once more for the pleasure. {b} won't hear of it. It's lain in thistles nine years. I've nothing against thistles. I'd just like them somewhere else.",
+     "if": {
+      "again": "It's the far field again. Yes. I put it out of my head, and it came back in by the other door. {b} still won't hear of it. I still have the money."
+     }
+    },
+    "b": {
+     "body": "The far field? My horse is buried there. Thistle. Best animal I ever had. I named the horse for the weeds, so you may say the weeds are a monument. I'll not have turnips on that horse. If you can make {a} leave off asking, there's {pay} in it."
+    }
+   },
+   "taken": "You'll ask? Good. Ask about the thistles last. It starts a speech.",
+   "ways": [
+    {
+     "id": "corner",
+     "at": "b",
+     "label": "Let the horse keep its corner, and {a} the rest",
+     "hint": "three hours pacing it out; nobody pays you",
+     "text": "A corner. With a stone. And no turnips within four paces of it. Ten paces. Fine. Tell {a} it's for sale, all but the horse.",
+     "hours": 3,
+     "if": [
+      "met_a",
+      "met_b"
+     ],
+     "end": "corner"
+    },
+    {
+     "id": "top_up",
+     "at": "b",
+     "label": "Put {cost} of your own on top",
+     "hint": "out of your purse; {a} never hears of it",
+     "text": "That's a great deal of money for thistles. And the stone stays where it is? Then dig round it. I'll sign.",
+     "cost": "cost",
+     "if": [
+      "met_a",
+      "met_b"
+     ],
+     "end": "bought"
+    },
+    {
+     "id": "let_be",
+     "at": "a",
+     "label": "Tell {a} to let the field be",
+     "hint": "{b} gives you {pay}; {a} will hold it against you",
+     "text": "Let it be. Right. I expect you've a reason. I'd have been careful round the horse, you know. I'd have gone round it.",
+     "pay": "pay",
+     "if": [
+      "met_a",
+      "met_b"
+     ],
+     "end": "left"
+    }
+   ],
+   "ends": {
+    "corner": {
+     "won": true,
+     "deed": {
+      "kind": "Mediate",
+      "to": "b"
+     },
+     "sum": "{b} sold {a} the far field, all but the corner where the horse lies.",
+     "after": {
+      "who": "a",
+      "body": "Ten paces, {b} said. I measured. And every morning somebody's been and pulled the weeds round that stone. It isn't me. I've not said anything. You don't, to somebody on their knees in the mud."
+     },
+     "regard": {
+      "b": 60
+     }
+    },
+    "bought": {
+     "won": true,
+     "deed": {
+      "kind": "Gift",
+      "to": "b"
+     },
+     "sum": "You put {cost} on top, and {b} sold {a} the far field.",
+     "after": {
+      "who": "a",
+      "body": "I always said {b} would come round if I asked nicely. Nine years I asked nicely. You've to be patient with people. You could learn that from me."
+     },
+     "regard": {
+      "b": 60
+     }
+    },
+    "left": {
+     "won": false,
+     "deed": {
+      "kind": "Inform",
+      "to": "a"
+     },
+     "sum": "You told {a} to let the far field be. {b} keeps it, thistles and all.",
+     "after": {
+      "who": "a",
+      "body": "I walked past the far field. The thistles are up to here. I stood there a while. It's a good field, that's all. I just thought somebody ought to say so."
+     },
+     "regard": {
+      "b": 140
+     }
+    }
+   }
+  },
+  "wish_next_harvest": {
+   "title": "Next Year's Harvest",
+   "notice": "{a} would buy next year's harvest today. {b} will not sell what is not sown.",
+   "money": {
+    "cost": [
+     30,
+     0
+    ],
+    "pay": [
+     14,
+     0
+    ]
+   },
+   "people": {
+    "a": {
+     "name": "a",
+     "resident": true
+    },
+    "b": {
+     "name": "b",
+     "resident": true
+    }
+   },
+   "first": [
+    "a",
+    "b"
+   ],
+   "goal": [
+    {
+     "if": [
+      "met_a",
+      "met_b"
+     ],
+     "who": "b",
+     "why": "You have heard them both. Settle it with {b}, or tell {a} to leave it."
+    },
+    {
+     "if": [
+      "met_a"
+     ],
+     "who": "b",
+     "why": "{b} will not sell a harvest that is not sown. Ask why."
+    },
+    {
+     "who": "a",
+     "why": "{a} wants to buy next year's harvest."
+    }
+   ],
+   "says": {
+    "a": {
+     "body": "Next year's harvest. All of it. I pay now, {b} sleeps all winter, and by autumn I'm either a genius or eating a great deal of porridge. I've offered three times. {b} looks at me as if I'd asked to buy the rain.",
+     "if": {
+      "again": "Next year's harvest. I know, I know, I said I was done with it. But then there was another year. There always is one. And {b} is sitting on it."
+     }
+    },
+    "b": {
+     "body": "{a} wants to buy barley I haven't sown. I said, what if it hails? {a} said, that's my worry then. I said no, that's mine. It's always been mine. I'd not know what to do with my face. You get {a} to leave off, and there's {pay} for you, out of the jar."
+    }
+   },
+   "taken": "Lovely. Don't mention the dice. {b} has views on the dice.",
+   "ways": [
+    {
+     "id": "hail",
+     "at": "b",
+     "label": "Write it down: if it hails, {a} stands in the field too",
+     "hint": "two hours, both talking at once; nobody pays you",
+     "text": "And {a} comes out in it? In the hail? In those shoes? Where do I sign?",
+     "hours": 2,
+     "if": [
+      "met_a",
+      "met_b"
+     ],
+     "end": "hail"
+    },
+    {
+     "id": "vouch",
+     "at": "b",
+     "label": "Leave {cost} as a pledge that {a} will pay",
+     "hint": "{a} plays dice; you may not see it again",
+     "text": "Your money, on {a}'s word. You're braver than I am. All right. It's sold. All of it, and the mice with it.",
+     "cost": "cost",
+     "if": [
+      "met_a",
+      "met_b"
+     ],
+     "end": "vouched"
+    },
+    {
+     "id": "leave_it",
+     "at": "a",
+     "label": "Tell {a} to leave the barley alone",
+     "hint": "{b} gives you {pay}; {a} loses the deal, and knows by whom",
+     "text": "Leave it alone. That's your advice? Do you know what you've cost me? No. Nor do I. That's the whole beauty of a harvest.",
+     "pay": "pay",
+     "if": [
+      "met_a",
+      "met_b"
+     ],
+     "end": "left"
+    }
+   ],
+   "ends": {
+    "hail": {
+     "won": true,
+     "deed": {
+      "kind": "Mediate",
+      "to": "b"
+     },
+     "sum": "{b} sold {a} next year's harvest. If it hails, they both get wet.",
+     "after": {
+      "who": "b",
+      "body": "{a} came out to look at the field. In those shoes. Asked me where the barley was. I said, that's it. That's the barley. {a} took it quite hard."
+     },
+     "regard": {
+      "b": 60
+     }
+    },
+    "vouched": {
+     "won": true,
+     "deed": {
+      "kind": "Gift",
+      "to": "b"
+     },
+     "sum": "{b} sold {a} next year's harvest, on your {cost}.",
+     "after": {
+      "p": 0.5,
+      "yes": {
+       "who": "a",
+       "give": 30,
+       "body": "Your {give}. Here. Don't look so surprised, I'm surprised enough for both of us. I had it all ready to put on a horse, and then I thought, no. And the horse won. So that's what honesty gets you."
+      },
+      "no": {
+       "who": "a",
+       "body": "About your {cost}. I have it. I don't have it here. I have it in barley, which is in the ground, which is the safest place for it, if you think about it. Don't think about it."
+      }
+     },
+     "regard": {
+      "b": 60
+     }
+    },
+    "left": {
+     "won": false,
+     "deed": {
+      "kind": "Inform",
+      "to": "a"
+     },
+     "sum": "You told {a} to leave {b}'s harvest alone. {b} keeps the barley, and the worry.",
+     "after": {
+      "who": "b",
+      "body": "I was up at four, worrying. Mice, rooks, the lot. All mine. I haven't felt so well in years."
+     },
+     "regard": {
+      "b": 140
+     }
+    }
+   }
+  },
+  "wish_captains_post": {
+   "title": "The Captain's Post",
+   "notice": "{a} wants the captain's post, and {b} has it.",
+   "money": {
+    "cost": [
+     40,
+     0
+    ],
+    "pay": [
+     18,
+     0
+    ]
+   },
+   "people": {
+    "a": {
+     "name": "a",
+     "resident": true
+    },
+    "b": {
+     "name": "b",
+     "resident": true
+    }
+   },
+   "first": [
+    "a",
+    "b"
+   ],
+   "goal": [
+    {
+     "if": [
+      "met_a",
+      "met_b"
+     ],
+     "who": "b",
+     "why": "You have heard them both. Settle it with {b}, or tell {a} how it stands."
+    },
+    {
+     "if": [
+      "met_a"
+     ],
+     "who": "b",
+     "why": "{b} has the post and means to keep it. Ask why."
+    },
+    {
+     "who": "a",
+     "why": "{a} wants the captain's post."
+    }
+   ],
+   "says": {
+    "a": {
+     "body": "Eleven years a sergeant. I know every drunk in this town by the boots. {b} says next year. {b} has said next year for as long as I've had these boots. I'm not asking you to push anybody down a well. I'm asking you to talk.",
+     "if": {
+      "again": "The captain's post. Yes, still. I gave it up for a while. It was like giving up a tooth. And {b} still says next year."
+     }
+    },
+    "b": {
+     "body": "{a} would make a good captain. I've said so. Not to {a}. It's the nights, you see. I lie there and listen for the horn. Somebody has to. If I stop, what am I? Somebody with a good chair. Make {a} leave off asking, and there's {pay} for you."
+    }
+   },
+   "taken": "Good. Go gently. There's nothing wrong with {b}. That's the whole trouble.",
+   "ways": [
+    {
+     "id": "nights",
+     "at": "b",
+     "label": "Two captains: {a} by night, {b} by day",
+     "hint": "an hour's talk; {b} gives up half the post, and nobody pays you",
+     "text": "Captain by night. And then who listens for the horn? Oh. I see. Give me a moment. No, I'm all right. I'm only tired. I think I've been tired since the spring.",
+     "hours": 1,
+     "if": [
+      "met_a",
+      "met_b"
+     ],
+     "end": "nights"
+    },
+    {
+     "id": "badge",
+     "at": "b",
+     "label": "Pay a second captain's wage for the first year",
+     "hint": "{cost} from your purse; {b} loses nothing",
+     "text": "You're paying? For the watch? Does the tax collector know people do this? Then there's two of us. Don't tell {a}. I'll tell {a}. I want to see the face.",
+     "cost": "cost",
+     "if": [
+      "met_a",
+      "met_b"
+     ],
+     "end": "badge"
+    },
+    {
+     "id": "staying",
+     "at": "a",
+     "label": "Tell {a} that {b} is staying",
+     "hint": "{b} gives you {pay}; {a} will remember who said it",
+     "text": "Staying. Right. No, that's fine. Somebody has to know the boots.",
+     "pay": "pay",
+     "if": [
+      "met_a",
+      "met_b"
+     ],
+     "end": "left"
+    }
+   ],
+   "ends": {
+    "nights": {
+     "won": true,
+     "deed": {
+      "kind": "Mediate",
+      "to": "b"
+     },
+     "sum": "{a} is captain by night and {b} by day.",
+     "after": {
+      "who": "b",
+      "body": "I slept. The whole night. I woke up and thought I was dead. {a} had drawn a little face in the watch book. I've decided not to have seen it."
+     },
+     "regard": {
+      "b": 60
+     }
+    },
+    "badge": {
+     "won": true,
+     "deed": {
+      "kind": "Gift",
+      "to": "a"
+     },
+     "sum": "You pay a second captain's wage. The town has two: {b} and {a}.",
+     "after": {
+      "who": "a",
+      "body": "Two captains. We salute each other. Neither of us likes to stop first. Yesterday it took up most of the morning."
+     },
+     "regard": {
+      "b": 60
+     }
+    },
+    "left": {
+     "won": false,
+     "deed": {
+      "kind": "Inform",
+      "to": "a"
+     },
+     "sum": "You told {a} that {b} is staying. {b} keeps the captain's post.",
+     "after": {
+      "who": "a",
+      "body": "I said I'd stop doing the extra rounds, and I haven't. There's a loose step by the well. If I stop, who's going to tell people about the step?"
+     },
+     "regard": {
+      "b": 140
+     }
+    }
+   }
+  },
+  "wish_temple_bell": {
+   "title": "A Bell for the Temple",
+   "notice": "{a} has nearly enough for a bell. The last of it is {b}'s to give.",
+   "money": {
+    "cost": [
+     34,
+     0
+    ],
+    "pay": [
+     16,
+     0
+    ]
+   },
+   "people": {
+    "a": {
+     "name": "a",
+     "resident": true
+    },
+    "b": {
+     "name": "b",
+     "resident": true
+    }
+   },
+   "first": [
+    "a",
+    "b"
+   ],
+   "goal": [
+    {
+     "if": [
+      "met_a",
+      "met_b"
+     ],
+     "who": "b",
+     "why": "You have heard them both. Settle it with {b}, or with {a}."
+    },
+    {
+     "if": [
+      "met_a"
+     ],
+     "who": "b",
+     "why": "{b} will not give the last of the money. Ask why."
+    },
+    {
+     "who": "a",
+     "why": "{a} wants a bell for the temple."
+    }
+   ],
+   "says": {
+    "a": {
+     "body": "We call people to prayer with a pan. It's a good pan. I've nothing against the pan. But I'd like a bell, and I've nearly enough, and the last of it is {b}'s to give. And {b} always changes the subject.",
+     "if": {
+      "again": "The bell again. I'm sorry. I did try to want something smaller."
+     }
+    },
+    "b": {
+     "body": "I gave last year, for the roof. Is there a roof? Now there's to be a bell. At dawn! There's always a next thing. I'd give you {pay} to have no next thing.",
+     "variant": {
+      "ser_aldric": "A bell. At dawn. I drill at dawn. I should have to do it to a bell, like a dancing bear. Get {a} to drop it, and there's {pay} for you.",
+      "maelis_coin": "I asked what a bell earns. {a} said, souls. I don't have a column for souls. It would ring at dawn, and I would be awake at dawn, with no column. There's {pay} for you if I hear no more of it.",
+      "marta_quillfeather": "I shut at half past eleven. I'm asleep by one. And then a bell, at dawn. I'd be paying to be woken up by it. {pay}, if you can make {a} love that pan."
+     }
+    }
+   },
+   "taken": "Would you? I shall pray for you. Quietly. We've only the pan.",
+   "ways": [
+    {
+     "id": "noon",
+     "at": "b",
+     "label": "Promise it rings at noon, and never before",
+     "hint": "two hours going between them; {a} gives up the dawn",
+     "text": "Noon. In writing? Then I'll give what's missing. It was the dawn I was refusing. Nobody ever asked me about noon.",
+     "hours": 2,
+     "if": [
+      "met_a",
+      "met_b"
+     ],
+     "end": "noon"
+    },
+    {
+     "id": "give",
+     "at": "a",
+     "label": "Give the missing {cost} yourself",
+     "hint": "out of your purse; {b} keeps every bit",
+     "text": "You'd... oh. I had a speech ready. It was for {b}. Would you mind very much if I said it to you?",
+     "cost": "cost",
+     "if": [
+      "met_a"
+     ],
+     "end": "given"
+    },
+    {
+     "id": "pan",
+     "at": "a",
+     "label": "Tell {a} the pan will do",
+     "hint": "{b} gives you {pay}; there will be no bell",
+     "text": "The pan will do. Yes. It has a dent in it shaped like a duck. I was going to hang it up, afterwards. In a nice place.",
+     "pay": "pay",
+     "if": [
+      "met_a",
+      "met_b"
+     ],
+     "end": "left"
+    }
+   ],
+   "ends": {
+    "noon": {
+     "won": true,
+     "deed": {
+      "kind": "Mediate",
+      "to": "b"
+     },
+     "sum": "{b} gave the last of it. The temple has its bell, and it rings at noon.",
+     "after": {
+      "who": "b",
+      "body": "I was standing in the road when it rang. And I took my hat off. Nobody told me to. I've been cross about it ever since."
+     },
+     "regard": {
+      "b": 40
+     }
+    },
+    "given": {
+     "won": true,
+     "deed": {
+      "kind": "Gift",
+      "to": "a"
+     },
+     "sum": "You gave the last {cost}, and the temple has its bell.",
+     "after": {
+      "who": "a",
+      "body": "It's up. I had your name put on the inside, where the clapper strikes. So it hits you, every time. I thought it was a lovely idea when I started."
+     }
+    },
+    "left": {
+     "won": false,
+     "deed": {
+      "kind": "Inform",
+      "to": "a"
+     },
+     "sum": "You told {a} the pan would do. There will be no bell.",
+     "after": {
+      "who": "a",
+      "body": "I rang the pan this morning, and three people came. One was only bringing back a ladder. We prayed for the ladder."
+     },
+     "regard": {
+      "b": 140
+     }
+    }
+   },
+   "variants": [
+    "ser_aldric",
+    "maelis_coin",
+    "marta_quillfeather",
+    "other"
+   ]
+  },
+  "wish_sick_hall": {
+   "title": "A Hall for the Sick",
+   "notice": "{a} wants a hall for the sick. The last of the money is {b}'s to give.",
+   "money": {
+    "cost": [
+     38,
+     0
+    ],
+    "pay": [
+     16,
+     0
+    ]
+   },
+   "people": {
+    "a": {
+     "name": "a",
+     "resident": true
+    },
+    "b": {
+     "name": "b",
+     "resident": true
+    }
+   },
+   "first": [
+    "a",
+    "b"
+   ],
+   "goal": [
+    {
+     "if": [
+      "met_a",
+      "met_b"
+     ],
+     "who": "b",
+     "why": "You have heard them both. Settle it with {b}, or with {a}."
+    },
+    {
+     "if": [
+      "met_a"
+     ],
+     "who": "b",
+     "why": "{b} will not give the last of the money. Ask why."
+    },
+    {
+     "who": "a",
+     "why": "{a} wants a hall for the sick."
+    }
+   ],
+   "says": {
+    "a": {
+     "body": "There's three in my kitchen and one on the stair, and one in my bed, and he's pulled out my chair. I want a hall. That's all. The last of the money's with {b}, and so is the last word.",
+     "if": {
+      "again": "It's the hall again. I let it rest, as you do with a guest. It got up in the night."
+     }
+    },
+    "b": {
+     "body": "I'm never ill. I know, that's what they all say, and then it's soup. But I'm never ill. {pay}, if {a} stops looking at me as if I were.",
+     "variant": {
+      "ser_aldric": "Put up a hall for the sick, and the next town sends us theirs. I have seen it done with cats. Talk {a} out of it, and there's {pay} for you.",
+      "maelis_coin": "I asked what it would cost every year. {a} hummed at me. I have it written down: hummed. If it goes no further, there's {pay} for you.",
+      "marta_quillfeather": "They sit by my fire now, the poorly ones. They buy soup. If there's a hall, who buys the soup? I know how that sounds. I've {pay} here for whoever makes it go away, and I know how that sounds too."
+     }
+    }
+   },
+   "taken": "Then go while you're warm, and come back without harm. And wipe your feet. There's one asleep on the mat.",
+   "ways": [
+    {
+     "id": "barn",
+     "at": "b",
+     "label": "Ask for an empty barn instead of money",
+     "hint": "four hours clearing it, and you do the clearing",
+     "text": "The old barn? It has an owl in it. The owl stays. That's my one condition. I'm fond of the owl.",
+     "hours": 4,
+     "if": [
+      "met_a",
+      "met_b"
+     ],
+     "end": "barn"
+    },
+    {
+     "id": "give",
+     "at": "a",
+     "label": "Give the missing {cost} yourself",
+     "hint": "out of your purse; {b} keeps every bit",
+     "text": "You'd pay it? Today? Then sit down and stay. No, not there, that one's ill. Nor there. Oh, just stand still.",
+     "cost": "cost",
+     "if": [
+      "met_a"
+     ],
+     "end": "given"
+    },
+    {
+     "id": "kitchen",
+     "at": "a",
+     "label": "Tell {a} the kitchen will have to do",
+     "hint": "{b} gives you {pay}; there will be no hall",
+     "text": "The kitchen will do. It always does. That's the trouble with a kitchen.",
+     "pay": "pay",
+     "if": [
+      "met_a",
+      "met_b"
+     ],
+     "end": "left"
+    }
+   ],
+   "ends": {
+    "barn": {
+     "won": true,
+     "deed": {
+      "kind": "Mediate",
+      "to": "b"
+     },
+     "sum": "{b} gave the old barn. The sick have a hall, and an owl.",
+     "after": {
+      "who": "a",
+      "body": "Nine beds and one owl. It sits there and looks at them, all the night through. Nobody's complained. One of them says it's the only caller who listens, and the others said, who?"
+     },
+     "regard": {
+      "b": 40
+     }
+    },
+    "given": {
+     "won": true,
+     "deed": {
+      "kind": "Gift",
+      "to": "a"
+     },
+     "sum": "You gave the last {cost}, and the sick have a hall.",
+     "after": {
+      "who": "a",
+      "body": "There's a bed in it with your name on. May you never lie in it. It's by the window. I'd want the window."
+     }
+    },
+    "left": {
+     "won": false,
+     "deed": {
+      "kind": "Inform",
+      "to": "a"
+     },
+     "sum": "You told {a} the kitchen would have to do. There will be no hall.",
+     "after": {
+      "who": "b",
+      "body": "I had a cough, so I went to {a}. There were four of us in that kitchen, and a goose. {a} never said a word. Just gave me a spoon and made room."
+     },
+     "regard": {
+      "b": 140
+     }
+    }
+   },
+   "variants": [
+    "ser_aldric",
+    "maelis_coin",
+    "marta_quillfeather",
+    "other"
+   ]
+  },
+  "wish_watch_men": {
+   "title": "Ten More for the Watch",
+   "notice": "{a} wants ten more for the watch. The last of the money is {b}'s to give.",
+   "money": {
+    "cost": [
+     44,
+     0
+    ],
+    "pay": [
+     18,
+     0
+    ]
+   },
+   "people": {
+    "a": {
+     "name": "a",
+     "resident": true
+    },
+    "b": {
+     "name": "b",
+     "resident": true
+    }
+   },
+   "first": [
+    "a",
+    "b"
+   ],
+   "goal": [
+    {
+     "if": [
+      "met_a",
+      "met_b"
+     ],
+     "who": "b",
+     "why": "You have heard them both. Settle it with {b}, or with {a}."
+    },
+    {
+     "if": [
+      "met_a"
+     ],
+     "who": "b",
+     "why": "{b} will not give the last of the money. Ask why."
+    },
+    {
+     "who": "a",
+     "why": "{a} wants ten more for the watch."
+    }
+   ],
+   "says": {
+    "a": {
+     "body": "I've three for the whole town, and one of them sings. Ten more, that's all I want. The rest of the money is {b}'s to give. {b} says it's so quiet here. I said, it's quiet because I don't sleep.",
+     "if": {
+      "again": "Ten for the watch. I'm asking again. I asked it in my sleep, I'm told, and still nobody said yes."
+     }
+    },
+    "b": {
+     "body": "What is there to steal here? Don't answer so quickly. I'd sooner give you {pay} than ten of them a wage.",
+     "variant": {
+      "ser_aldric": "Ten men. Whose? If {a} pays them, they're {a}'s. I've read a little history, and that is generally the first page. Let it drop, and I'll see you right: {pay}.",
+      "maelis_coin": "Ten wages, every month, for nothing to happen. I know that's the point of them. I still have to write it down. {pay} to you, once, and I write nothing.",
+      "marta_quillfeather": "Ten more of them. Do you know what ten of them drink? Do you know what ten of them pay? No, nobody does. {pay}, if it stays at three."
+     }
+    }
+   },
+   "taken": "Good. If you hear singing on the way, that's one of mine. Ignore it. We all do.",
+   "ways": [
+    {
+     "id": "turns",
+     "at": "b",
+     "label": "Ten from the town, by turns, with cloaks from {b}",
+     "hint": "you stand the first night: eight hours, no pay",
+     "text": "Cloaks. Cloaks I can do. And they go home in the morning? Then they're only neighbours with a stick. That's different.",
+     "hours": 8,
+     "if": [
+      "met_a",
+      "met_b"
+     ],
+     "end": "turns"
+    },
+    {
+     "id": "give",
+     "at": "a",
+     "label": "Give the missing {cost} yourself",
+     "hint": "out of your purse; {b} keeps every bit",
+     "text": "You'd pay that? For us? I don't know what to say. I'll salute. That's all I've got. There.",
+     "cost": "cost",
+     "if": [
+      "met_a"
+     ],
+     "end": "given"
+    },
+    {
+     "id": "three",
+     "at": "a",
+     "label": "Tell {a} it stays at three",
+     "hint": "{b} gives you {pay}; {a} will hold it against you",
+     "text": "Three. Right. Then I'd better go and look at the gate. Somebody should, and I've counted, and it's me.",
+     "pay": "pay",
+     "if": [
+      "met_a",
+      "met_b"
+     ],
+     "end": "left"
+    }
+   ],
+   "ends": {
+    "turns": {
+     "won": true,
+     "deed": {
+      "kind": "Mediate",
+      "to": "b"
+     },
+     "sum": "Ten of the town stand watch by turns, in {b}'s cloaks.",
+     "after": {
+      "who": "a",
+      "body": "The new ones stood last night. They arrested a cow. I've had to let the cow go. No evidence."
+     },
+     "regard": {
+      "b": 40
+     }
+    },
+    "given": {
+     "won": true,
+     "deed": {
+      "kind": "Gift",
+      "to": "a"
+     },
+     "sum": "You gave the last {cost}. The watch has its ten.",
+     "after": {
+      "who": "b",
+      "body": "One of the new ones walks me home now. I never asked. I've started going the long way round."
+     }
+    },
+    "left": {
+     "won": false,
+     "deed": {
+      "kind": "Inform",
+      "to": "a"
+     },
+     "sum": "You told {a} it stays at three.",
+     "after": {
+      "who": "a",
+      "body": "Still three. The one who sings has learned a new one. So there's that."
+     },
+     "regard": {
+      "b": 140
+     }
+    }
+   },
+   "variants": [
+    "ser_aldric",
+    "maelis_coin",
+    "marta_quillfeather",
+    "other"
+   ]
+  },
+  "wish_marry_above": {
+   "title": "A Matter of the Heart",
+   "notice": "{a} would marry {c}, and {b} is against it.",
+   "money": {
+    "cost": [
+     14,
+     0
+    ],
+    "pay": [
+     14,
+     0
+    ]
+   },
+   "people": {
+    "a": {
+     "name": "a",
+     "resident": true
+    },
+    "b": {
+     "name": "b",
+     "resident": true
+    }
+   },
+   "first": [
+    "a",
+    "b"
+   ],
+   "goal": [
+    {
+     "if": [
+      "met_a",
+      "met_b"
+     ],
+     "who": "b",
+     "why": "You have heard them both. Settle it with {b}, or tell {a} to give it up."
+    },
+    {
+     "if": [
+      "met_a"
+     ],
+     "who": "b",
+     "why": "{b} is against it. Ask why."
+    },
+    {
+     "who": "a",
+     "why": "{a} would marry {c}."
+    }
+   ],
+   "says": {
+    "a": {
+     "body": "I'd marry {c} tomorrow. {c} would too, I think. We've not said it out loud. But {b} looks at me as if I'd come about the drains."
+    },
+    "b": {
+     "body": "I've nothing against {a}. That's what worries me. I went looking for something, and there was nothing there. Who has nothing? Tell {a} to look elsewhere, and there's {pay} for you."
+    }
+   },
+   "taken": "Really? Then tell {b} I'm... no. Tell {b} nothing. Say something nice about my hands.",
+   "ways": [
+    {
+     "id": "worst",
+     "at": "b",
+     "label": "Tell {b} the worst thing you know of {a}",
+     "hint": "it costs nothing; {a} will hear you said it",
+     "text": "Snores. And cheats at dice, and badly. Oh, thank goodness. That's a person. Tell them yes.",
+     "if": [
+      "met_a",
+      "met_b"
+     ],
+     "end": "worst"
+    },
+    {
+     "id": "table",
+     "at": "b",
+     "label": "Get them all to one table",
+     "hint": "a supper, {cost} from your purse, and two hours of it",
+     "text": "I'll come. I'll not say anything. I'll eat, and I'll look. All right, I might say one thing.",
+     "cost": "cost",
+     "hours": 2,
+     "if": [
+      "met_a",
+      "met_b"
+     ],
+     "end": "table"
+    },
+    {
+     "id": "elsewhere",
+     "at": "a",
+     "label": "Tell {a} to give {c} up",
+     "hint": "{b} gives you {pay}; {a} will not forget who said it",
+     "text": "Give it up. Yes. I can do that. What does one do with the afternoons?",
+     "pay": "pay",
+     "if": [
+      "met_a",
+      "met_b"
+     ],
+     "end": "left"
+    }
+   ],
+   "ends": {
+    "worst": {
+     "won": true,
+     "deed": {
+      "kind": "Mediate",
+      "to": "b"
+     },
+     "sum": "You told {b} the worst of {a}. {a} and {c} are to share a roof.",
+     "after": {
+      "who": "a",
+      "body": "You told {b} about the dice. I know you did, because {b} asked me for a game. I lost. I've never seen anybody so happy for me."
+     },
+     "regard": {
+      "a": -80,
+      "b": 80
+     }
+    },
+    "table": {
+     "won": true,
+     "deed": {
+      "kind": "Gift",
+      "to": "b"
+     },
+     "sum": "They ate at one table. {a} and {c} are to share a roof.",
+     "after": {
+      "who": "b",
+      "body": "I said I'd say one thing. I said it for an hour. {a} listened to all of it. Nobody's ever done that. They can have the good blanket."
+     },
+     "regard": {
+      "b": 60
+     }
+    },
+    "left": {
+     "won": false,
+     "deed": {
+      "kind": "Inform",
+      "to": "a"
+     },
+     "sum": "You told {a} to give {c} up.",
+     "after": {
+      "who": "a",
+      "body": "I saw {c} at the well. We talked about the well. There's a lot to say about a well, it turns out."
+     },
+     "regard": {
+      "b": 140
+     }
+    }
+   }
   }
  },
  "names": {
@@ -1572,6 +2669,18 @@
     "Nobody fed {place}.",
     "They've a hungry season in {place}. There was a notice up for a week. Everybody read it.",
     "{place} sent asking for grain, and nobody went. I meant to say something about it to somebody."
+   ]
+  },
+  "wish": {
+   "own": [
+    "You needn't go and see {a} about that business. {b} has come round. They've been seen nodding at each other.",
+    "{b} came round, about {a}.",
+    "That thing between {a} and {b}? Over. Nobody had to do anything, which is a pity, I'd put money on it."
+   ],
+   "failed": [
+    "{a} has given it up. You know, the business with {b}. Nobody put a word in.",
+    "{a} gave it up. {b} won.",
+    "{a} and {b}? {b} sat still, and {a} got tired first. That's all it was."
    ]
   }
  }

@@ -20,7 +20,7 @@ const SCHEMA_VERSION := 1
 const DATA_PATH := "pleas/pleas.json"
 ## Chronicle kinds with a place of their own already: the granary takes the grain of a shortage (ValleyDeeds.deliver_grain).
 const ELSEWHERE: Array[String] = ["shortage"]
-const WORD_FIELDS: Array[String] = ["body", "label", "hint", "text", "locked", "why", "sum"]
+const WORD_FIELDS: Array[String] = ["body", "label", "hint", "text", "locked", "why", "sum", "title", "notice", "taken"]
 
 static var _data: Dictionary = {}
 static var _data_theme := ""
@@ -81,8 +81,10 @@ static func run_def(run: Dictionary) -> Dictionary:
 	return kind_def(String(run.get("scene", "")))
 
 
-## The scene of a quest: its situation kind; wolves are no band.
+## The scene of a quest: its situation kind; wolves are no band; a townsman's stopped wish has the wish's own (WishPleas).
 static func scene_of(q: Dictionary, subkind := 0) -> String:
+	if q.has("scene"):
+		return String(q["scene"])
 	var k := String(q.get("situation_kind", ""))
 	return "threat_wolves" if k == "threat" and subkind == 1 else k
 
@@ -99,7 +101,7 @@ static func offered(q: Dictionary, here: int) -> bool:
 	var k := String(q.get("situation_kind", ""))
 	if k in ELSEWHERE:
 		return true
-	return not kind_def(k).is_empty() and int(q.get("settlement_id", 0)) == here
+	return not kind_def(scene_of(q)).is_empty() and int(q.get("settlement_id", 0)) == here
 
 
 # ------------------------------------------------------------------ the subsystem
@@ -145,7 +147,14 @@ func whom_to_see(slot: int, qid: String) -> String:
 	if run.is_empty() or not (String(run["state"]) in ["open", "asked"]):
 		return ""
 	var p: Dictionary = run["people"][String((run_def(run)["first"] as Array)[0])]
-	return word("see", {"who": p["name"], "where": StoryEngine.word("anchors.%s.name" % String(p["at"]))})
+	return word("see", {"who": p["name"], "where": where_of(p)})
+
+
+## Where one of a run's people is to be met, in words: a place of the town; a resident, wherever the day has taken them.
+static func where_of(p: Dictionary) -> String:
+	if p.has("key"):
+		return String((data()["words"]["zones"] as Dictionary).get(String(p["zone"]), data()["words"]["zones"]["town"]))
+	return StoryEngine.word("anchors.%s.name" % String(p["at"]))
 
 
 # ------------------------------------------------------------------ a run
@@ -164,11 +173,18 @@ func begin(slot: int, q: Dictionary, ctx: Dictionary) -> Dictionary:
 	var key := RealmRng.hash_string(qid) & 0x7fffffff
 	var vars: Array = def.get("variants", [""])
 	var out := String(ctx.get("origin", "")) == String(ctx.get("place", ""))      # a cart of the town's own, on its way out
+	if ctx.has("variant"):                                    # whoever stands in the way has words of their own, or the common ones
+		vars = [String(ctx["variant"]) if String(ctx["variant"]) in vars else String(vars.back())]
 	var haul := word("bound" if out else "from", {"town": ctx.get("goal", "") if out else ctx.get("origin", "")})
 	var run := {"qid": qid, "scene": scene, "title": String((q.get("surfaces", {}) as Dictionary).get("title", "")), "place": int(q.get("settlement_id", 0)), "state": "open",
 		"variant": String(vars[RealmRng.draw_int_range(sd, key, RealmRng.STREAM_QST_TWIST, 1, 0, 0, vars.size() - 1)]), "marks": [], "day": int(ctx.get("day", 0)), "people": {}, "money": {},
 		"v": {"haul": haul, "good": String(ctx.get("good", "")), "item": String(ctx.get("item", "")), "place": String(ctx.get("place", ""))},
 		"end": "", "end_day": -1, "sum": "", "after": ""}
+	if ctx.has("wish"):
+		run["wish"] = String(ctx["wish"])
+		run["v"]["c"] = String(ctx.get("third", ""))
+		if runs(slot).values().any(func(r: Dictionary) -> bool: return String(r["scene"]) == scene):
+			mark(run, "again")
 	var u := clampf(float(ctx.get("urgency", 0.4)), 0.0, 1.0)
 	for m: String in (def.get("money", {}) as Dictionary):
 		var r: Array = def["money"][m]
@@ -179,6 +195,9 @@ func begin(slot: int, q: Dictionary, ctx: Dictionary) -> Dictionary:
 		if p.has("variant") and String(p["variant"]) != String(run["variant"]):
 			continue
 		var from := String(p["name"])
+		if bool(p.get("resident", false)):                    # one of the town's own: their own body, wherever their day takes them
+			run["people"][role] = {"name": String(ctx["names"][from]), "first": String(ctx["firsts"][from]), "id": str(ctx["ids"][from]), "key": String(ctx["keys"][from]), "at": "", "zone": "town", "out": true}
+			continue
 		var nm := String((ctx.get("names", {}) as Dictionary).get(from, ""))
 		if nm == "":
 			var pool: Array = (data().get("names", {}) as Dictionary).get(from, ["somebody"])
@@ -242,8 +261,9 @@ static func args(run: Dictionary) -> Dictionary:
 	var out: Dictionary = (run["v"] as Dictionary).duplicate()
 	out["Item"] = String(out.get("item", "")).left(1).to_upper() + String(out.get("item", "")).substr(1)
 	for role: String in (run["people"] as Dictionary):
-		out[role] = String(run["people"][role]["name"]).get_slice(" of ", 0)       # "Ivo of Quenendor" is Ivo to whoever speaks of him
-		out["where_" + role] = StoryEngine.word("anchors.%s.name" % String(run["people"][role]["at"]))
+		var p: Dictionary = run["people"][role]
+		out[role] = String(p.get("first", String(p["name"]).get_slice(" of ", 0)))       # "Ivo of Quenendor" is Ivo to whoever speaks of him
+		out["where_" + role] = where_of(p)
 	for m: String in (run["money"] as Dictionary):
 		out[m] = VoiceWords.money(int(run["money"][m]))
 	return out
@@ -349,7 +369,7 @@ func look_back(slot: int, q: Dictionary, day: int) -> void:
 	var why := String(q.get("moot_cause", ""))
 	var by := why.get_slice(" resolved the trouble", 0) if not q.has("subject_ids") and st == "moot" and why.contains(" resolved the trouble") else ""
 	var how := "failed" if st == "failed" else ("moot" if by != "" else "own")
-	var pair: Array = ((data().get("left", {}) as Dictionary).get(kind, {}) as Dictionary).get(how, [])
+	var pair: Array = ((data().get("left", {}) as Dictionary).get("wish" if run.has("wish") else kind, {}) as Dictionary).get(how, [])
 	if pair.size() < 2:
 		return
 	var a := args(run) if not run.is_empty() else {"place": String(q.get("settlement_name", ""))}
@@ -420,7 +440,7 @@ static func validate(d: Dictionary, anchors: Dictionary) -> Array[String]:
 			for one: Dictionary in ([a["yes"], a["no"]] if a.has("p") else [a]):
 				if not people.has(String(one.get("who", ""))) or (String(one.get("body", "")) == "" and not one.has("if")):
 					errs.append("%s: nobody speaks of %s a week later" % [k, e])
-			if String(ed.get("sum", "")) == "" or (not ed.has("chron") and not ed.has("dk")):
+			if String(ed.get("sum", "")) == "" or (not ed.has("chron") and not ed.has("dk") and not ed.has("won")):
 				errs.append("%s: end %s leaves no mark" % [k, e])
 	return errs
 
