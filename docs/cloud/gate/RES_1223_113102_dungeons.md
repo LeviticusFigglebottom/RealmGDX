@@ -1,4 +1,4 @@
-# Result 1223_113102_dungeons (part, 11 to come, 13:01 UTC, by GT8)
+# Result 1223_113102_dungeons (part, 10 to come, 13:03 UTC, by GT8)
 - branch: claude/prod-content@9d3e7139; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -10,6 +10,7 @@
 | NEWER_0e2da5ad_test_s_site_dungeon_reach | 1 | 177 | 0 | 1 |
 | NEWER_0e2da5ad_test_site_dungeon_plan | 1 | 631 | 0 | 0 |
 | content_12seeds | 1 | 224 | 0 | 0 |
+| data_tools | 1 | 1254 | 0 | 0 |
 | kept | 0 | 666 | 0 | 0 |
 | kept_plant_ignore | 1 | 613 | 0 | 0 |
 | kept_plant_wide | 1 | 568 | 0 | 0 |
@@ -102,6 +103,55 @@ SUMMARY: 98/109 PASS, 11 FAIL
   [FAIL] SC2 6 hand-made; borrowed_supper (hold): own 0 of 1; widows_light (hold): own 0 of 1; house_that_counts (hold): own 0 of 1; last_shift (hold): own 0 of 1; tower_downward (hold): own 0 of 1; drowned_choir (hold): own 0 of 1
 SUMMARY test_site_content: 1 passed, 2 failed
 27 rows
+```
+
+**data_tools** (rc=1, 1254 s)
+```
+15 passed in 2.74s
+28 passed in 1.28s
+321 passed in 3.25s
+39 passed in 0.87s
+19 passed in 0.62s
+25 passed in 0.42s
+21 passed in 0.61s
+3 passed in 0.09s
+48 passed, 1 skipped in 11.95s
+17 passed in 0.21s
+23 passed, 1 skipped in 10.34s
+50 passed in 41.57s
+18 passed in 0.15s
+19 passed in 0.25s
+20 passed in 0.37s
+10 passed in 0.13s
+30 passed in 117.63s (0:01:57)
+11 passed in 1.21s
+19 passed in 0.09s
+5 passed in 0.04s
+14 passed in 0.38s
+18 passed in 117.44s (0:01:57)
+22 passed in 0.36s
+27 passed in 12.46s
+15 passed in 0.24s
+14 passed in 0.72s
+14 passed in 0.92s
+12 passed in 9.59s
+407 passed in 48.11s
+11 passed in 0.12s
+14 passed in 18.88s
+11 passed in 0.10s
+24 passed in 13.52s
+78 passed in 18.79s
+54 passed in 4.80s
+31 passed in 6.59s
+16 passed in 2.65s
+128 passed in 1.74s
+1 failed, 175 passed in 185.87s (0:03:05)
+-- FAIL: mod_lint tests (186 s)
+8 passed in 0.17s
+3 passed in 0.03s
+11 passed in 2.85s
+5 passed in 0.79s
+== summary (98/99 passed, 1253 s, reports in /tmp/data_tools_ci.8UiqP0)
 ```
 
 **kept** (rc=0, 666 s)
