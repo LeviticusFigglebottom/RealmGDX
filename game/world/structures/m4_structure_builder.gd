@@ -830,11 +830,12 @@ class _M4CottageShell extends CottageBuilder:
 					var s: Vector3i = at.call(u, _win_lo - 1, d)
 					vol.set_voxel(s.x, s.y, s.z, _timber(s.x, s.y, s.z, false))
 				if u >= a and u <= b:
+					var soil: Array = pal.groups[_m.soil]        # some countries' subsoil has one shade only
 					for d in range(1, 4):
 						for h: int in [_win_lo, _win_lo + 1]:
 							var f: Vector3i = at.call(u, h, d)
 							var edge: bool = d == 3 or u == a or u == b or h == _win_lo
-							vol.set_voxel(f.x, f.y, f.z, pal.pick(_m.box, f.x, h, f.z) if edge else pal.groups[_m.soil][1])
+							vol.set_voxel(f.x, f.y, f.z, pal.pick(_m.box, f.x, h, f.z) if edge else int(soil[mini(1, soil.size() - 1)]))
 					var top: Vector3i = at.call(u, _win_lo + 2, 2)
 					var hv := VoxelVolume.hash3(top.x, 3, top.z)
 					if hv > 0.25:

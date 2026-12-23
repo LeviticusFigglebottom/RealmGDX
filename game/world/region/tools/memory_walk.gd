@@ -218,6 +218,8 @@ func _run() -> void:
 	await _seconds(8.0)
 	_say("in the place", rg)
 	world.teleport_player(rider, home + Vector3(0, 0.3, 0))
+	if "keep_ms" in rg:                         # what a place leaves behind once its houses' time is up, not while it runs
+		rg.set("keep_ms", 15000)
 	await _seconds(40.0)
 	_say("after leaving", rg)
 	OS.kill(OS.get_process_id())

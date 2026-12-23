@@ -1703,13 +1703,16 @@ static func _rasterise(a: Array, xf: Transform3D, cells: Dictionary, top: Packed
 		var n := xf.basis * an[q]
 		if n.y < -0.5:
 			continue
+		# Sums of whole 1024ths, and heights on a grid of 1/64 m: the same whatever order the houses come in.
 		var col := (ac[q] + ac[q + 1] + ac[q + 2] + ac[q + 3]) * 0.25
+		col = Color(roundf(col.r * 1024.0) / 1024.0, roundf(col.g * 1024.0) / 1024.0, roundf(col.b * 1024.0) / 1024.0)
 		var lo := wv[q]
 		var hi := wv[q]
 		for k in range(1, 4):
 			lo = lo.min(wv[q + k])
 			hi = hi.max(wv[q + k])
 		var up := n.y > 0.5
+		hi.y = roundf(hi.y * 64.0) / 64.0
 		if not up:                         # a side face: the cells just behind it
 			lo -= Vector3(n.x, 0.0, n.z) * 0.125
 			hi -= Vector3(n.x, 0.0, n.z) * 0.125
