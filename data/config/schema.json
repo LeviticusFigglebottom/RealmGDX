@@ -4573,7 +4573,8 @@
       ],
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_wave8a_magic_history.gd"
+        "res://tests/config_live/test_config_live_wave8a_magic_history.gd",
+        "res://tests/chroniclers/test_chroniclers.gd"
       ]
     },
     {

@@ -178,7 +178,8 @@ func _run() -> void:
 		"the card stays open without the row; asked again, nothing is paid", said)
 
 	v.local_slot = slot + 1
-	var theirs := ValleyRumours.stall_choices(v)
+	# Order G025: the stall also has the other side's book of these years; this gate is about the map's row alone.
+	var theirs := ValleyRumours.stall_choices(v).filter(func(r: Dictionary) -> bool: return String(r["id"]) != "rumours:" + ValleyRumours.OTHER_BOOK)
 	v.local_slot = slot
 	_gate("MS5", theirs.size() == 1 and String((theirs[0] as Dictionary)["id"]) == ROW, "another player's slot is still offered its own", str(theirs))
 	v.deeds_presenter.close_card()

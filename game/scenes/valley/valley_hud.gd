@@ -1729,6 +1729,7 @@ func toggle_chronicle_book(session: ValleySession) -> bool:
 	var next_vis := not _book_modal.visible
 	close_all_overlays()
 	if next_vis and session != null:
+		_book_ctrl.hands_source = ChroniclerShelf.hands_for.bind(session)   # cloud MQ G025: who writes it
 		_book_ctrl.open_for_settlement(session.chronicle, session.active_settlement_id, active_slot, session.quest_log)
 		_book_modal.visible = true
 		_sync_ambient_visibility()

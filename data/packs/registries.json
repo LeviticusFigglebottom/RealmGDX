@@ -3512,6 +3512,17 @@
    "collections": []
   },
   {
+   "id": "themes.chronicle.chroniclers",
+   "match": "themes/*/chronicle/chroniclers.json",
+   "collections": [
+    {
+     "path": "voices",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
    "id": "themes.chronicle.calendar",
    "match": "themes/*/chronicle/calendar.json",
    "collections": []
