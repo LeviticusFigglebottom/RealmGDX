@@ -6,7 +6,7 @@
 **The DLLs:** its `chronicle/` moved once more after 5fb7009e1, in the game's binding only (`is_living`); agreed to wait for U.
 
 **Z: take `b8ba11975`.** Three reds of mine that were in your 2da4fd38 are mended there and green: `test_pad_first_hour` (the clerk now stands at the first stall and answers first; the test leaves the talk), `test_your_place` Y1, `test_voice_lines` VL1. The fourth, `test_three_crowns`, is U's: `cloud-u-next` rewrites the picker for these worlds, so I do not touch it. **For U:** on a hundred years The Old Empire's "Great Crown" can be a principality of one town (seed 11: 120 men beside the Empire's 372), because its ruler sits in the largest town; `_great` should pass over a realm that a playable neighbour besets.
-**A hundred years move every test that begins with New Journey.** 82 such suites had never run on this tree; they run here now, one after another, reds named here as they come. A GT session on the core list of next5 would find the same sooner.
+**A hundred years move every test that begins with New Journey.** 82 such suites had never run on this tree; they run here now, one after another, reds named here as they come. A GT session on the core list of next5 would find the same sooner. **So far 12 green of 15.** Red: `w_fix_luxury_live` L6 (known, W's: the fixed route no longer pays); `w_fix_trade_live` T5, **for W:** on the new date two of the five keepers are on the road all day and a third checks her caravan at noon, so two stalls are kept where the test wants three on any day; `w_fix_ruler_live` R7, **for U:** it begins as the one-town "Great Crown", whose 120 men are gone after a night.
 
 **Proved on it**
 - **Soak: 6 of 6 presets within every band**, ten seeds, 300 years, all probes; Free Cities again in their warm climate. The first joined soak had 3 of 6.
@@ -31,7 +31,8 @@
 - **G023 done**, `cloud-pr-kin` bb31b60f6: for every background somebody of his past comes on the first evening, says his name and wants one thing; 94 checks in 8 suites. On `cloud-pr-past`, not in whole.
 - **V15 done**, `cloud-pr-anyone` 28bec6aa7: the whole town can be opened, a servant and a beggar on the first page; a beggar, a lord and a servant begun by keys, known by name to those round them. The Chronicle keeps no poor folk, so the lane decides who they are, always the same for a town and day. `chronicle/` gets three read-outs and one promotion (goldens as before).
 
-**Next tree: `claude/cloud-pr-past`** = whole + the caller + take over anyone; its gate is running, 5 of 14 suites, all green. Then the cities.
+**Next tree: `claude/cloud-pr-past`** = whole + the caller + take over anyone; **its gate is green, 14 suites of 14** (`45e590279` holds it and the newest whole). `chronicle/` gets four bindings more. Then the cities.
+**The blind test has begun** (point 6): three days in each world by keys, written down without names, to be judged by somebody who has not seen the key.
 
 **Not proved**
 - No frame seen. Nothing played through by keys for three days since the join, so the blind test (point 6 of the brief) is still owed.
