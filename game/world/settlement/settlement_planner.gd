@@ -192,9 +192,10 @@ static func journey_inputs(session: Object, plan: Dictionary, lay_key := "") -> 
 # ------------------------------------------------------------------ worldgen v2: the Chronicle's plan of the place
 
 ## Structures of a plan that are not raised as plots: walls and gates (the wall ring is its own work), houses (the
-## homes are), and the well (the centre has one).
+## homes are), and the well (the centre has one). Each has its line in the rules' "plan_elsewhere", and a word of the
+## plan that no builder knows has the kind it stands for in "plan_words" (tools/worldgen/plan_kinds_lint.py).
 const PLAN_SKIP := ["curtain_wall", "palisade", "gatehouse", "wall_tower", "sea_wall", "earthwork", "cottage", "croft",
-	"longhouse", "townhouse", "shop_house", "smithy_house", "well", "farmstead", "barn"]
+	"longhouse", "townhouse", "shop_house", "smithy_house", "well", "farmstead"]
 ## How many homes by the plan's tier name: [least, most]; where its households stand in the tier's usual range
 ## (PLAN_HH) decides inside it, so a place that grew between two jump-ins has more homes.
 const PLAN_HOMES := {"farmstead": [2, 5], "hamlet": [6, 15], "village": [14, 32], "town": [44, 76], "city": [90, 150],
@@ -216,7 +217,7 @@ static func plan_footprint(type: String) -> Array:
 	var lot: Variant = null
 	for tbl: Dictionary in [CultureForms.LOT_SIZES, M7StructureBuilder.LOT_SIZES, M8TownStructureBuilder.LOT_SIZES, M8CityStructureBuilder.LOT_SIZES,
 			M4StructureBuilder.LOT_SIZES, M5StructureBuilder.LOT_SIZES, M9Structures.LOT_SIZES, M12CraftCivicBuilder.LOT_SIZES,
-			M12GrandSacredBuilder.LOT_SIZES]:
+			M12GrandSacredBuilder.LOT_SIZES, StructureRegistry.M3_LOT_SIZES]:
 		if tbl.has(kn):
 			lot = tbl[kn]
 			break
@@ -226,6 +227,11 @@ static func plan_footprint(type: String) -> Array:
 	return [snappedf(float(l.x + 4) / 32.0 + 0.3, 0.1), snappedf(float(l.z + 4) / 32.0 + 0.3, 0.1)]
 
 
+## The kind that is raised for a word of the Chronicle's plan: "customs" is a toll house, "lofts" the net lofts of a fishery.
+static func plan_kind(r: Dictionary, word: String) -> String:
+	return String((r.get("plan_words", {}) as Dictionary).get(word, word))
+
+
 ## The rules with footprints for every structure type the plan asks for that a builder can raise.
 static func rules_for_plan(r: Dictionary, plan: Dictionary) -> Dictionary:
 	if plan.is_empty():
@@ -233,7 +239,7 @@ static func rules_for_plan(r: Dictionary, plan: Dictionary) -> Dictionary:
 	var out := r.duplicate()
 	var fps: Dictionary = (r["footprints"] as Dictionary).duplicate()
 	for st: Variant in plan.get("structures", []):
-		var t := String((st as Dictionary).get("type", ""))
+		var t := plan_kind(r, String((st as Dictionary).get("type", "")))
 		if not fps.has(t) and not PLAN_SKIP.has(t):
 			var fp := plan_footprint(t)
 			if not fp.is_empty():
@@ -262,7 +268,7 @@ static func plan_work(plan: Dictionary, r: Dictionary) -> Array:
 	for need: String in ["required", "typical", "optional"]:
 		for st: Variant in plan.get("structures", []):
 			var sd: Dictionary = st
-			var t := String(sd.get("type", ""))
+			var t := plan_kind(r, String(sd.get("type", "")))
 			if String(sd.get("need", "")) != need or PLAN_SKIP.has(t) or not (r["footprints"] as Dictionary).has(t):
 				continue
 			for _k in clampi(int(sd.get("count", 1)), 1, 3):

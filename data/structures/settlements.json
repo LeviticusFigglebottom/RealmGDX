@@ -408,7 +408,7 @@
     "brewery",
     "almshouse",
     "library",
-    "farmstead x N (monastic granges)",
+    "farmstead xN (monastic granges)",
     "churchyard"
    ],
    "optional": [
@@ -474,7 +474,7 @@
     "culture mobile"
    ],
    "required": [
-    "herder_camp x N",
+    "herder_camp xN",
     "khan_camp (if seat)"
    ],
    "typical": [

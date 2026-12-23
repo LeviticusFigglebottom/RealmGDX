@@ -340,6 +340,8 @@ gate "mod_lint heathland_kit example (--strict)"                 $PY -I -B tools
 gate "mod_lint parity fixture --check"                            $PY -I -B tools/mod_lint/tests/gen_expected.py --check
 gate "worldgen_audit tests"                                       pytest_suite tools/worldgen_audit/tests
 gate "worldgen_audit static biome envelope (--strict)"            $PY -I -B tools/worldgen_audit/worldgen_audit.py --root . --out "$OUT/worldgen_audit.md" --json "$OUT/worldgen_audit.json" --strict
+gate "plan_kinds tests (planted faults)"                          pytest_suite tools/worldgen/tests
+gate "plan_kinds (no building of a plan is dropped unsaid)"        $PY -I -B tools/worldgen/plan_kinds_lint.py
 gate "chronicle_balance tests"                                    pytest_suite tools/chronicle_balance/tests
 gate "l10n_lint tests"                                            pytest_suite tools/l10n_lint/tests
 gate "test_list_guard tests (planted faults)"                       pytest_suite tools/ci/test_list_guard/tests
