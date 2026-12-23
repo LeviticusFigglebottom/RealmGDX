@@ -371,6 +371,12 @@ func _name_of(s: AudioStream, n: Node) -> String:
 			for k: String in (b as SoundBank)._stream_cache:
 				if (b as SoundBank)._stream_cache[k]["stream"] == s:
 					return k.get_slice(":", 1)
+	var dir := n.get_parent()                                   # the directors' own: by the layer or the state they play
+	if dir is SpatialAcousticsDirector:
+		var i := (dir as SpatialAcousticsDirector)._bed_players.find(n)
+		return "(%s)" % (("bed " + String((dir as SpatialAcousticsDirector)._bed_layers[i])) if i >= 0 else String(n.name).trim_prefix("Overlay_"))
+	if dir is AdaptiveMusicDirector:
+		return "(stem %s)" % (dir as AdaptiveMusicDirector)._ch_states[(dir as AdaptiveMusicDirector)._players.find(n)]
 	return "(%s)" % (n.name if not String(n.name).begins_with("@") else n.get_parent().name)
 
 

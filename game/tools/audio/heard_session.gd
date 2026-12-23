@@ -10,6 +10,7 @@ extends SceneTree
 ## Headless hides sound that a player hears. What this driver does about each (nothing of it is reported as silence):
 ##   - Master is muted by every check and by the game itself headless: the gauge leaves that mute out.
 ##   - WaterVoice and NatureVoice are made only with the visuals: made here, wired as ValleyWorld wires them.
+##     The meadow's carpet, whose `calm` stills the birds in rain and storm, is stood in for by its table.
 ##   - The bank's cooldown (0.14 s a cue) is off headless: switched on here.
 ##   - The title's music and clicks (MainMenu._own_sound) are not made headless: "menu" makes them with the same calls.
 ##   - A bolt's own sound at its landing (LivingValley, on_spell_event) is left out headless: from the code, in HEARD.md.
@@ -21,6 +22,7 @@ const LJ := preload("res://tests/life/life_journey.gd")
 var g: HeardGauge
 var p: QP
 var v: LivingValley
+var carpet: GroundCarpet
 var rec: WorldRecorder
 var rec_marks: Array = []
 var args := {"rec": "0", "scen": "day", "out": "user://heard", "seed": "11"}
@@ -63,6 +65,8 @@ func _run() -> void:
 	if p != null:
 		print("script errors %d %s" % [p.trap.count, str(p.trap.lines.slice(0, 8))])
 		await p.finish()
+	if carpet != null:
+		carpet.free()
 	g.free()
 	quit(0)
 
@@ -112,7 +116,15 @@ func _like_play() -> void:
 		w._terrain_root.add_child(nv)
 		w._terrain_root.add_child(voice)
 		w.nature_voice = nv
+		carpet = GroundCarpet.new()              # never in the tree: only its `calm`, which stills the birds in bad weather
+		nv.carpet = carpet
+		process_frame.connect(_calm)
 	w.nature_voice.bank_fn = func() -> SoundBank: return v.sound_bank
+
+
+func _calm() -> void:
+	if is_instance_valid(v) and is_instance_valid(carpet):
+		carpet.calm = float(GroundCarpet.CALM.get(v.session.weather_sim.weather_state, 1.0))
 
 
 func _clock(hour: float) -> void:
