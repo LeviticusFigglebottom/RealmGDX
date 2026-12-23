@@ -1,5 +1,7 @@
 # STATUS QA (independent auditor)
 
+**2026-12-23 16:00 UTC, the fifth QA session, on the handoff of 13:41: `AUDIT_6.md` begun, on `claude/pc-playtest3` 681d7359e.** Work tree `claude/cloud-qa-pl3` (the playtest plus all of QA's drivers); toolchain being built. Order: the minute of looking and the owner's five points, the guided hour by keys, the saves, the evening with next4's new things; then a second and a third preset on next5.
+
 **2026-12-23 13:41 UTC, the fourth QA session: `qa/AUDIT_5.md`, one page, grades and the ten that would help most. SP's twenty rows are all answered (`qa/ROWS_3.md`).**
 - New: S09 yes; V10 yes for the deed, half for how he learns of it; A42 half; V95 half.
 - **Handoff.** Branches, all pushed: `claude/cloud-qa-rows` ff2ea80e9 (next4 69fef55be with **all drivers of all four: use this one**), `claude/cloud-qa-next4` 0dc18bc6f (war, story fight, will, heir), `claude/cloud-qa-dungeon` ebf1177e9 (dungeons, bosses), `claude/cloud-qa-modular` eb6456a95 (settings, mods, Crown, plot).
