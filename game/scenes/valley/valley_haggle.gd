@@ -80,8 +80,8 @@ static func sell_bp(bp: int) -> int:
 ## The sum a share `bp` stands for at `market_id`: of his price when buying; when selling, the same share the other way round.
 static func sum_of(sf: ValleySurfaces, slot: int, good: StringName, bp: int, buying: bool, market_id: StringName = &"") -> int:
 	if buying:
-		return maxi(1, roundi(float(sf.buy_price_for(slot, good, market_id)) * bp / BP))
-	return maxi(1, roundi(float(sf.sell_price_for(slot, good, market_id)) * sell_bp(bp) / BP))
+		return ValleySurfaces.struck_cp(sf.buy_price_for(slot, good, market_id), bp)
+	return ValleySurfaces.struck_cp(sf.sell_price_for(slot, good, market_id), sell_bp(bp))
 
 
 ## What the talk is about: the dearest ware of his `line` when buying, the player's own best good when selling.

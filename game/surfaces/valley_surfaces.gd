@@ -354,7 +354,14 @@ func buy_price_for(player_slot: int, good: StringName, market_id: StringName = &
 	# Never within a tenth of what the stalls pay him for it: talk makes no coin by itself.
 	@warning_ignore("integer_division")
 	var least := (sell_price_for(player_slot, good, market_id, k) * 11 + 9) / 10
-	return maxi(1, maxi(mini(unit, least), roundi(float(unit) * bp / BP)))
+	return maxi(1, maxi(mini(unit, least), struck_cp(unit, bp)))
+
+
+## A price after a deal at `bp` of it: a deal moves it by a copper at least (a tenth off 11 rounded back to 11, and he had
+## talked for nothing).
+static func struck_cp(unit: int, bp: int) -> int:
+	var cp := roundi(float(unit) * bp / BP)
+	return maxi(1, mini(cp, unit - 1) if bp < BP else (maxi(cp, unit + 1) if bp > BP else unit))
 
 
 ## Cloud W (ValleyHaggle): the counter each slot stands at, {slot: [keeper, day, market id]}; not saved (the stall's card sets it).
@@ -409,12 +416,13 @@ func sell_price_for(player_slot: int, good: StringName, market_id: StringName = 
 	var mine := _my_buy(player_slot, good, _board_cp(base, _mult(&"sell", good, market_id, k), market_id))
 	var unit := _no_loop(mini(sell_price(good, market_id, k), mine), mine)     # no stall pays him more than he would pay it
 	var m := skill_book.fx(player_slot, "trade.sell_mult") if skill_book != null and skill_book.has_slot(player_slot) else 1.0
-	m *= float(deal_at_counter(player_slot, "sell", market_id)) / BP      # what he struck with this keeper (ValleyHaggle)
+	var deal := deal_at_counter(player_slot, "sell", market_id)      # what he struck with this keeper (ValleyHaggle)
+	m *= float(deal) / BP
 	if m == 1.0:
 		return unit
 	if m < 1.0:
 		return maxi(1, roundi(float(unit) * m))
-	return maxi(unit, mini(roundi(float(unit) * m), (mine * 9) / 10))
+	return maxi(unit, mini(maxi(roundi(float(unit) * m), unit + int(deal > BP)), (mine * 9) / 10))
 
 
 ## What `qty` units of `good` come to in one trade by `player_slot` (op &"buy" or &"sell"): each unit at the price the ones
