@@ -487,13 +487,14 @@ func _start_far_rows() -> void:
 			var pale := clampf((maxf(absf(x), absf(z)) - haze_from) / 1100.0, 0.0, 0.62)
 			var c0 := _ring_colour(step, (x + 1024.0) / RING_CELL - 0.5, (z + 1024.0) / RING_CELL - 0.5, cols, haze, 0.0 if is_instance_valid(lk) else pale)
 			if is_instance_valid(lk):
-				var yy := float(step) * RING_STEP
-				c0 = (lk.call(&"far_tint", c0, x, z, yy, yy > 140.0) as Color).lerp(haze, pale)
+				# Cover for the ground shader (voxel_terrain's far_cover: forest, dry, rock, moss): woods in great stands, thinner uphill.
+				var stand := ValleyLandscapeBuilder._vnoise(x * 0.006 + 5.0, z * 0.006 - 3.0, 907)
+				c0 = Color(clampf((stand - 0.35) * 1.6 - maxf(float(step) * RING_STEP - 90.0, 0.0) * 0.01, 0.0, 0.8), 0.25, 0.15, 0.0)
 			tc[i] = c0
 		gone[j] = no
 		tops[j] = tc,
 		n + 1, -1, true, "voxel far ring")
-	_far = {"grp": grp, "rows": rows, "tops": tops, "gone": gone, "n": n, "cell": cell, "half0": half0}
+	_far = {"grp": grp, "rows": rows, "tops": tops, "gone": gone, "n": n, "cell": cell, "half0": half0, "told": is_instance_valid(lk)}
 
 
 func _build_far_ring() -> void:
@@ -512,12 +513,13 @@ func _start_far_quads() -> void:
 	var n: int = _far["n"]
 	var cell: float = _far["cell"]
 	var half0: float = _far["half0"]
+	var told: bool = _far["told"]
 	_far = {}
 	var lt := Time.get_ticks_usec()
 	LoadTrace.wait_group(grp)
 	LoadTrace.add("far_ring.rows_wait", lt)
 	var out: Array = [null]
-	var task := WorkerThreadPool.add_task(func() -> void: out[0] = _far_quads(rows, tops, gone, n, cell, half0), true, "voxel far ring quads")
+	var task := WorkerThreadPool.add_task(func() -> void: out[0] = _far_quads(rows, tops, gone, n, cell, half0, told), true, "voxel far ring quads")
 	_far_q = {"task": task, "out": out}
 
 
@@ -532,7 +534,7 @@ func _finish_far_ring() -> void:
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	mesh.surface_set_material(0, material())
 	var mi := MeshInstance3D.new()
-	mi.name = "MountainHorizonVista2km"     # the 2 km horizon tier; the Phase 4 valley test finds it by this name
+	mi.name = "MountainHorizonVista2km"     # RegionPager.start gives it the lands' ground material; the 2 km horizon tier; the Phase 4 valley test finds it by this name
 	mi.mesh = mesh
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
@@ -541,12 +543,13 @@ func _finish_far_ring() -> void:
 
 
 ## The ring's facets as mesh arrays, from its corners, with a skirt down behind the edge of the ground that lies open. Pure (a
-## worker runs it).
-static func _far_quads(rows: Array, tops: Array, gone: Array, n: int, cell: float, half0: float) -> Array:
+## worker runs it). `told`: the ground shader lays the cover (RegionPager.FAR_KIND), light and cover run on from cell to cell.
+static func _far_quads(rows: Array, tops: Array, gone: Array, n: int, cell: float, half0: float, told := false) -> Array:
 	var v := PackedVector3Array()
 	var nr := PackedVector3Array()
 	var cl := PackedColorArray()
 	var uv := PackedVector2Array()
+	var uv2 := PackedVector2Array()
 	var ix := PackedInt32Array()
 	var kind := Vector2(0, 2)
 	for j in n:
@@ -583,14 +586,48 @@ static func _far_quads(rows: Array, tops: Array, gone: Array, n: int, cell: floa
 				cl.append_array(PackedColorArray([top[i], top[i], top[i], top[i]]))
 				uv.append_array(PackedVector2Array([kind, kind, kind, kind]))
 				ix.append_array(PackedInt32Array([o, o + 1, o + 2, o, o + 2, o + 3]))
+				if told:
+					for k in 4:
+						var ci := int(round((q[k].x + half0) / cell))
+						var cj := int(round((q[k].z + half0) / cell))
+						nr[o + k] = _ring_normal(rows, n, ci, cj, cell)
+						cl[o + k] = _ring_cover(tops, gone, n, ci, cj, top[i])
+						uv[o + k] = Vector2(0.0, RegionPager.FAR_KIND)
+						uv2.append(Vector2(-4.0, 0.0))      # dry, and no road
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = v
 	arrays[Mesh.ARRAY_NORMAL] = nr
+	if told:
+		arrays[Mesh.ARRAY_TEX_UV2] = uv2
 	arrays[Mesh.ARRAY_COLOR] = cl
 	arrays[Mesh.ARRAY_TEX_UV] = uv
 	arrays[Mesh.ARRAY_INDEX] = ix
 	return arrays
+
+
+## The light at a corner of the ring, from the corners round it.
+static func _ring_normal(rows: Array, n: int, i: int, j: int, cell: float) -> Vector3:
+	var own: PackedFloat32Array = rows[j]
+	var i0 := maxi(i - 1, 0)
+	var i1 := mini(i + 1, n)
+	var j0 := maxi(j - 1, 0)
+	var j1 := mini(j + 1, n)
+	var dx := (own[i1] - own[i0]) / (float(i1 - i0) * cell)
+	var dz := ((rows[j1] as PackedFloat32Array)[i] - (rows[j0] as PackedFloat32Array)[i]) / (float(j1 - j0) * cell)
+	return Vector3(-dx, 1.0, -dz).normalized()
+
+
+## The cover at a corner of the ring: the mean of the cells that meet there.
+static func _ring_cover(tops: Array, gone: Array, n: int, i: int, j: int, own: Color) -> Color:
+	var sum := Color(0, 0, 0, 0)
+	var k := 0.0
+	for b in range(maxi(j - 1, 0), mini(j + 1, n)):
+		for a in range(maxi(i - 1, 0), mini(i + 1, n)):
+			if (gone[b] as PackedByteArray)[a] == 0:
+				sum += (tops[b] as PackedColorArray)[a]
+				k += 1.0
+	return sum / k if k > 0.0 else own
 
 
 ## A far-ring cell's top colour . Pure; the ring's worker rows call it.

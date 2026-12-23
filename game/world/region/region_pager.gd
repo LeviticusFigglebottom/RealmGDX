@@ -312,6 +312,9 @@ func start(p_world: Node, p_overworld: VoxelOverworld, p_visuals: bool) -> void:
 	water_flow = Water.flow_of(design)
 	if visuals and look != null:          # cloud L looks: the pages' own ground and water materials
 		_page_mat = look.page_material(overworld.terrain_material())
+		var ring := overworld.get_node_or_null(^"MountainHorizonVista2km") as MeshInstance3D
+		if ring != null and overworld.ring_look != null:
+			ring.mesh.surface_set_material(0, _page_mat)       # its cover is told to the ground shader, as the far pages'
 		_shown_start()
 		_water_mat = look.water_material(_water_mat)
 		look.dress_plants(overworld.tree_material())
