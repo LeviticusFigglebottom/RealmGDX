@@ -46,8 +46,9 @@ const CLIMATE_WEATHER := {
 }
 const DEFAULT_WEATHER_BIOME := "temperate_meadow"
 
-## The history a journey opens on when the realm's rules leave history.epoch_years alone (the established prologue).
-const DEFAULT_PROLOGUE_YEARS := 5
+## The history a journey opens on when the realm's rules leave history.epoch_years alone: the schema's own default
+## (GAME_PLAN 2.3; it was 5 until 2026-12-23). A test or tool that wants a young world asks for its years itself.
+const DEFAULT_PROLOGUE_YEARS := 100
 
 ## ValleySpellCaster.knobs keys (world magic/fire knobs + explicit machine-scope budgets).
 const CASTER_KEYS: Array[String] = [

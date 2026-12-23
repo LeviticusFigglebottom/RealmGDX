@@ -725,6 +725,7 @@ void generate_world(World& w) {
             if (pick >= 1 && pick <= 3) f.succession_law = SUCC_ELECTIVE;
         }
         if (P.politics_living && r == 0 && realm_towns(0) * 2 < N) f.flags |= FF_KINGDOM;
+        if (P.politics_living && r == 0 && realm_towns(0) * 2 >= N && P.max_realm_share >= F(75, 100)) f.flags |= FF_MANDATE;
         w.factions.push_back(f);
     }
     for (u32 p = 0; p < NP && NR > 0; ++p) {

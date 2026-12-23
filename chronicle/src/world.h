@@ -263,6 +263,8 @@ enum FactionFlag : u32 {
     FF_ALIVE = 1,
     FF_KINGDOM = 2,   // the opening map's first realm holds under half the towns (living politics): styled a kingdom, not
                       // the Empire a first realm always was. Set at worldgen only, so a world from before keeps its names.
+    FF_MANDATE = 4,   // a world made of one vast realm (politics.max_realm_share 0.75 or more, living politics): the first realm's
+                      // court holds it for its first century, in which the player arrives. Set at worldgen only, as above.
 };
 
 struct Party {

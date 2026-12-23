@@ -1037,7 +1037,7 @@ func prepare_spawn_picker() -> Dictionary:
 ## it aside on the origin page and it stays aside.
 func _apply_experience(sid: int) -> void:
 	var crown := chosen_crown()
-	var key := "%s:%s:%d" % [experience_id, String(crown.get("id", "")), sid]
+	var key := "%s:%s:%d:%d" % [experience_id, String(crown.get("id", "")), sid, watch_mode.watched_days]   # who has watched on finds others there
 	if _experience_applied == key:
 		return
 	_experience_applied = key
@@ -1137,7 +1137,9 @@ func launch_new_world() -> Dictionary:
 	# Asked again here: the realm may have been changed since the place was chosen (Quick Begin skips the page).
 	if start_place() != JourneyPlaces.HUB and open_start_places(_start_roster()).any(func(p: Dictionary) -> bool: return String(p["place"]) == start_place()):
 		(session_config["overrides"] as Dictionary)["start.place"] = start_place()
-	if _opening_near >= 0:                                  # a land at war begins on the day the war is on, holiday or not
+	if watch_mode.watched_days > 0:                         # who has watched the years go by begins on the day he stopped them
+		(session_config["overrides"] as Dictionary)[JourneyStartT.NEAR_HOLIDAY_KNOB] = 0
+	elif _opening_near >= 0:                                # a land at war begins on the day the war is on, holiday or not
 		(session_config["overrides"] as Dictionary)[JourneyStartT.NEAR_HOLIDAY_KNOB] = _opening_near
 	HeroLook.set_creator_for_slot(player_slot, creator)
 	start_world.emit(session_config)
