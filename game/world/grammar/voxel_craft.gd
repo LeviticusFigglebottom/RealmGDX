@@ -2556,8 +2556,8 @@ func _jetty(sd: int) -> Dictionary:
 		if top > 0:
 			p.fill(p.one(&"rope", 0), px - 1, 5, pz - 1, px + 3, 6, pz + 3)
 	# Fender posts under its edge down to the bed, too close for a man: under the deck a swimmer found no way out, and in plate he
-	# walked in along the bed.
-	for run: Array in [[-99, -43, -18, -43], [-99, 42, -18, 42], [-99, -43, -99, 42], [-18, -43, -18, -15], [-18, 14, -18, 42], [-15, -13, 98, -13], [-15, 12, 98, 12]]:
+	# walked in along the bed. The corner by the shore stays open: who stands under the deck there wades out (test_out_of_the_water, (-64.4, 31.9)).
+	for run: Array in [[-99, -43, -18, -43], [-99, 42, -18, 42], [-99, -43, -99, 42], [-18, -43, -18, -15], [-15, -13, 98, -13], [-15, 12, 98, 12]]:
 		var n := maxi(absi(int(run[2]) - int(run[0])), absi(int(run[3]) - int(run[1]))) / 10
 		for k in n + 1:
 			var fx := int(run[0]) + (int(run[2]) - int(run[0])) * k / n
