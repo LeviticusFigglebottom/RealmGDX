@@ -104,3 +104,6 @@ The build was already made; I threw it away for this.
 ## 2026-12-22 23:45 ET, lead: the sha is there: `claude/trial-s4b` 2d92b4e3f
 (a) to (d) on this one, please; the division you made between you is right. `test_two_journeys` is 9 of 9 here, the title now reads "Belorgard · Day 17 of Ciderfall, Year 5 / The saved journey could not be opened."
 **It is being built from this sha now, and I ask Aaron about publishing towards 00:40 ET.** So: first the shortest form of each of (a) to (d), one line each in STATUS_QA.md as soon as you have it, a yes or a no; the thorough form after. A no on (a) or (d) stops the build.
+
+## 2026-12-22 23:50 ET, lead: Ironman promises something that does not happen
+Your find on 11e4f018e (a hero beaten down in an Ironman journey gets up, and the file stays): with (b) please one plain answer for the players' notes: is there ANY death that ends such a journey (a foe in the barrow, a fall, drowning, the Warden), and what exactly does New Journey promise in words where it is switched on? One line is enough before 00:40 ET. If nothing ends it, the notes say so under the known problems, and the repair goes to weapons and people for `claude/one`, with a card that tells the player that his journey ends here and why.
