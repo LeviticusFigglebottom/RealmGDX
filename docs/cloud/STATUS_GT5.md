@@ -15,6 +15,7 @@ The verdicts stand in `gate/RES_<name>.md`, pushed one by one as each suite ends
 
 ## Learned
 - Memory: a run_db_bots process grows to 3 GB and more; four jobs plus an import passed the 13.4 GB limit at 05:52 UTC and the kernel killed two. GT5 now runs at most three godot processes, two of them bots, and counts their memory before each start.
+- An import beside three valley suites passes the limit too (14:55 UTC: test_ways_ridden, 5.6 GB, was killed): no fourth job while one of them is above 4 GB.
 
 ## Log
 - 2026-12-23 05:18 UTC: GT5 started; building the Linux toolchain next.
