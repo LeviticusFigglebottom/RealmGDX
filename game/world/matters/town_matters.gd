@@ -346,7 +346,12 @@ func after_line(slot: int, key: String) -> Dictionary:
 			var his := String((p["worked"] as Dictionary).get(str(slot), (p["said"] as Dictionary).get(str(slot), "")))
 			var won := String(p["won"])
 			var lines: Dictionary = (m["after"] as Dictionary)[won]
-			return {"text": String(lines[s + "_you"] if his == won else lines[s]), "id": String(p["id"]), "side": s, "row": i, "yours": his == won}
+			var text := String(lines[s])
+			if his == won and String((p["worked"] as Dictionary).get(str(slot), "")) == won:
+				text = String(lines[s + "_you"])             # these name what he did, so only for him who did it
+			elif his != "":
+				text += " " + word("after_word_for" if his == s else "after_word_against")
+			return {"text": text, "id": String(p["id"]), "side": s, "row": i, "yours": his == won}
 	return {}
 
 

@@ -9,6 +9,7 @@ extends SceneTree
 ##   TM7  a week later each side speaks of it once, his name in it when it was his doing; the price term falls to nothing
 ##   TM8  saved in the middle and loaded: the same end
 ##   TM9  a town with nothing true to quarrel about, and the planted silence, say nothing
+##   TM12 what is named is what he did: his word is not thanked as work
 ##   TM11 the runner comes from the side he stood by, won or lost
 ##   TM10 the war's matter needs a war
 ##   godot --headless --path game --script res://tests/matters/test_town_matters.gd
@@ -112,6 +113,15 @@ func _initialize() -> void:
 	var lost := ValleyMatters.news_text(nw, nw.next_news(0), 0)
 	var won := ValleyMatters.news_text(nw, nw.next_news(1), 1)
 	_ok("TM11", lost.contains("Wendel wanted you to hear it") and won.contains("Dain said to find you first"), "his own side sends to him, won or lost", [lost, won])
+
+	var sp := TownMatters.new()
+	sp.day = 114
+	sp.past = [{"id": "tariff", "day": 107, "won": "a", "heard": 1, "said": {"0": "a"}, "worked": {}, "told": {}, "text": ""}]
+	var for_a := String(sp.after_line(0, "vela_loom")["text"])
+	var for_b := String(sp.after_line(0, "torwald_reed")["text"])
+	sp.past[0]["worked"] = {"0": "a"}
+	var did_a := String(sp.after_line(0, "vela_loom")["text"])
+	_ok("TM12", for_a.contains("spoke up for me") and not for_a.contains("names") and for_b.contains("spoke against me") and did_a.contains("Those names"), "he is thanked for what he did: a word for a word, names for names", [for_a, for_b, did_a])
 
 	var f := TownMatters.new()
 	_run(f, 2, {"grain": "glut"})

@@ -24,6 +24,7 @@
     "days": "It is settled in {n} days.", "tomorrow": "It is settled tomorrow.", "today": "It is settled today.",
     "folk_open": ["{a} and {b} are at odds again. {Title}, this time.", "You'll have heard {a} and {b}. No? {Title}. You will.", "Mind {a} and {b}, they're not speaking. {Title}.",
       "Half the town's for {a} and half for {b}. {Title}, if you're asking.", "{who} was round here about {title}. I said what I'd say to you: that's the one with the right of it.", "If {a} asks you about {title}, you never spoke to me. Nor if {b} does."],
+    "after_word_for": "You spoke up for me. That counted.", "after_word_against": "You spoke against me, mind. I heard.",
     "after_bark": "You there. I've a word for you.",
     "folk_row": "What is it between {a} and {b}?", "folk_holds": "I hold with {who}, myself. {when}", "folk_barks": ["{a} and {b}, at it again.", "{who} has the right of it."],
     "about_row": "What is it between you and {other}?", "side_row": "I'll speak up for you.", "side_said": "{who} nods. \"I'll not forget it.\"",
