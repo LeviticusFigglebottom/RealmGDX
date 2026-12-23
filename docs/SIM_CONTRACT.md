@@ -2094,7 +2094,7 @@ frees a prisoner on their day (`Pardon`, caused by the sentence). NPC plotters a
   the members, never when a player leads or organises.
 - `served` (11): a plot's prisoner has sat at least a day in the walked world's cell; the half of what he owned that the sentence took
   has bought down the rest: free now, with the `Pardon` the day itself would bring. Else `not_held` (17). Without it the year stands.
-- `strike` seats the organiser below standing 3 too (from 2, as ever) when at least 4 are sworn and they are more than half of the
+- `strike` seats the organiser below standing 3 too (from 2, as ever) when at least 4 are sworn and they are half or more of the
   realm's officers (`acclaimed`; `politics.model living`): the court has chosen him. The odds are the strike's own.
 - A coup thanks a player who stood in it without leading or sitting: fame 0.3, 400 of the new ruler's regard, and the informer's sum
   from the treasury (`plot_reward`). An informer loses 400 of the regard of each plotter given up.

@@ -13,7 +13,7 @@ Windows DLL has to be rebuilt.
 | A member who does not lead | stuck: the leader never struck while a player was sworn, and the player could not | gives the word after dark, or the leader's own hour comes |
 | A player who rules | was offered "Tell yourself of the plot", always refused | is warned by a person, and decides what becomes of the leader |
 | What came after | a notice | somebody brings it; the board, the journal's rumours, and "What has gone wrong here, and why?" in a talk |
-| A noble's own plot | the seat needs standing 3, a noble one can take over has 2.0 to 2.55 | also when most of the court has sworn |
+| A noble's own plot | the seat needs standing 3, a noble one can take over has 2.0 to 2.55 | also when half of the court has sworn |
 
 **How often there is a plot at all** (the Chronicle's own rules, unchanged, `politics.model living`; year 5, the first town's realm; a
 sweep over seeds with the simulator alone):
@@ -78,7 +78,7 @@ most four bodies. The Chronicle is read once an hour of its clock. One draw of i
 
 `start` (standing 2, so a noble or official taken over in New Journey), win the court, `strike`. It stopped at the last step for
 everybody one can begin as: `standing`, 3 needed to sit oneself, 2.0 to 2.55 at hand (64 lives tried in four presets). A claimant could be seated, never
-oneself. Now (`acclaimed`) the seat is also open from standing 2 when at least four are sworn and they are more than half of the
+oneself. Now (`acclaimed`) the seat is also open from standing 2 when at least four are sworn and they are half or more of the
 realm's officers. In a great empire (30 to 50 officers) that is a long campaign; in a realm of one to four towns a few days. A nobody
 cannot start one at all: he must first have a name (deeds) or an office. The odds are the strike's own.
 

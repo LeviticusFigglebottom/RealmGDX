@@ -198,6 +198,7 @@ func _targets(pid: int, action: int, amount: int, limit: int) -> Array:
 		if bool(r0.get("ok", false)) and PlotThread.of(session).tried_today(s, int(r0.person), int(_chronicle().call(&"get_tick"))):
 			r0["ok"] = false
 			r0["reason"] = "asked_today"
+	rows = rows.filter(func(r: Dictionary) -> bool: return String(r.get("reason", "")) != "asked_today") + rows.filter(func(r: Dictionary) -> bool: return String(r.get("reason", "")) == "asked_today")
 	for r_v: Variant in rows:
 		var r: Dictionary = r_v
 		_names[int(r.get("person", 0))] = String(r.get("name", ""))

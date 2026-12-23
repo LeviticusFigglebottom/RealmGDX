@@ -96,11 +96,12 @@ func _crown(seed_val: int) -> void:
 	await _frames(4)
 	while tries < 30:
 		if not bool(_plot().get("in_plot", false)):
-			if told.size() > 6:
+			if told.size() > 8:
 				break
 			await _close_cards()
 			await _press(&"quick_load")
 			await _frames(30)
+			await _flagon("wait_hour")               # another hour, another throw
 		if bool((v.session.chronicle.call(&"plot_check", desk.person_of(0), 6, 0, 0) as Dictionary).ok) and float(_plot().strike) >= 0.6:
 			break
 		if not await _page("court"):
@@ -135,7 +136,7 @@ func _crown(seed_val: int) -> void:
 			_ok("COURT", "asking somebody takes an hour, and nobody is asked twice in a day", _tick() - t0 >= 50 and not desk.options(0).any(func(o: Dictionary) -> bool: return bool(o.enabled) and String(o.id).ends_with(pick.get_slice(":", 1))), "%d min" % (_tick() - t0))
 	st = _plot()
 	print("     after %d approaches: %d sworn, %d of %d at court, strike %.2f" % [tries, int(st.get("members", 0)), int(st.get("officers_in", 0)), int(st.get("officers", 0)), float(st.get("strike", 0.0))])
-	_ok("COURT", "most of the court has sworn, and the seat is his to take", bool(st.get("in_plot", false)) and bool((v.session.chronicle.call(&"plot_check", desk.person_of(0), 6, 0, 0) as Dictionary).ok), str(desk.last_result(0).get("text", "")))
+	_ok("COURT", "half the court has sworn, and the seat is his to take", bool(st.get("in_plot", false)) and bool((v.session.chronicle.call(&"plot_check", desk.person_of(0), 6, 0, 0) as Dictionary).ok), str(desk.last_result(0).get("text", "")))
 	await _close_cards()
 	await _save_load()
 	_ok("COURT", "F5/F9 keeps the plot", int(_plot().members) == int(st.members))
