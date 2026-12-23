@@ -1,4 +1,4 @@
-# Result 1223_150917_dungeons (part, 15 to come, 17:09 UTC, by GT8)
+# Result 1223_150917_dungeons (part, 11 to come, 17:12 UTC, by GT8)
 - branch: claude/prod-puzzles-by-hand@8ecc7f9d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -12,12 +12,16 @@
 | byhand_s2 | 0 | 256 | 0 | 0 |
 | byhand_s3 | 0 | 160 | 0 | 0 |
 | byhand_s4 | 0 | 185 | 0 | 0 |
+| byhand_s5 | 1 | 222 | 0 | 0 |
+| byhand_s6 | 0 | 193 | 0 | 0 |
+| byhand_s7 | 0 | 133 | 0 | 0 |
 | byhand_tower | 0 | 110 | 0 | 0 |
 | byhand_widows | 0 | 81 | 0 | 0 |
 | closed_1 | 0 | 831 | 0 | 0 |
 | closed_2 | 0 | 931 | 0 | 0 |
 | closed_3 | 0 | 1104 | 0 | 0 |
 | closed_4 | 0 | 692 | 0 | 0 |
+| closed_5 | 0 | 1098 | 0 | 0 |
 | near_things | 0 | 64 | 0 | 0 |
 | near_things_plant_tube | 1 | 71 | 0 | 0 |
 | op_lint | 0 | 82 | 0 | 0 |
@@ -97,6 +101,31 @@ Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
 SUMMARY: 3/3 PASS, 0 FAIL
 ```
 
+**byhand_s5** (rc=1, 222 s)
+```
+PASS lines: 2
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+=== PUZZLES BY HAND ===
+  [FAIL] PH6 s5_site_2 mine: 1 puzzles, 20 rooms, 7 min -- ["pz0 counterweight_scales L0 L0R05"] [] (83080 ms)
+SUMMARY: 2/3 PASS, 1 FAIL
+```
+
+**byhand_s6** (rc=0, 193 s)
+```
+PASS lines: 3
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+=== PUZZLES BY HAND ===
+SUMMARY: 3/3 PASS, 0 FAIL
+```
+
+**byhand_s7** (rc=0, 133 s)
+```
+PASS lines: 3
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+=== PUZZLES BY HAND ===
+SUMMARY: 3/3 PASS, 0 FAIL
+```
+
 **byhand_tower** (rc=0, 110 s)
 ```
 PASS lines: 1
@@ -149,6 +178,16 @@ PASS lines: 3
 Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
   [PASS] CL1 17 levels of the hand-made places; open: 
   [PASS] CL2 120 levels of the kinds; open: 
+  [PASS] CL3 planted: of a voxel out of the floor, one out of the roof beside a shaft and one above it 2 are found (2 wanted)
+SUMMARY: 3/3 PASS, 0 FAIL
+```
+
+**closed_5** (rc=0, 1098 s)
+```
+PASS lines: 3
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+  [PASS] CL1 17 levels of the hand-made places; open: 
+  [PASS] CL2 168 levels of the kinds; open: 
   [PASS] CL3 planted: of a voxel out of the floor, one out of the roof beside a shaft and one above it 2 are found (2 wanted)
 SUMMARY: 3/3 PASS, 0 FAIL
 ```
