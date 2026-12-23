@@ -1,7 +1,7 @@
 extends SceneTree
 ## Cloud Y, scenic places by biome (docs/cloud/y/SCENIC.md): data/surfacing/scenic.json and how the country sets them down.
 ## Headless, no world, seconds.
-##   SC1  every one of the 37 biomes has two of its own, and no two places share a title, a line, a tale, a form or an
+##   SC1  every one of the 40 lands (37 in data/biomes, three in data/world/region_biomes) has two of its own, and no two places share a title, a line, a tale, a form or an
 ##        outcome (planted: a copied tale is caught)
 ##   SC2  each has at any hour a free act with a consequence, its own two acts, a tale and a form; its items, boons and hours
 ##        exist; no unfilled word (planted: a boon nobody knows)
@@ -88,15 +88,16 @@ func _run() -> void:
 	var wp := WildPlaces.new(WildPlaces.whole(WildPlaces.load_json(ValleyPlaces.ACTS_REL)))
 	var short: Array[String] = []
 	var biomes: Array[String] = []
-	for f: String in DirAccess.get_files_at(DataRoot.path("biomes")):
-		if f.ends_with(".json") and not f.begins_with("_"):
-			biomes.append(f.get_basename())
+	for dir: String in ["biomes", "world/region_biomes"]:
+		for f: String in DirAccess.get_files_at(DataRoot.path(dir)):
+			if f.ends_with(".json") and not f.begins_with("_") and not biomes.has(f.get_basename()):
+				biomes.append(f.get_basename())
 	for b: String in biomes:
 		if ((sc["by_biome"] as Dictionary).get(b, []) as Array).size() < 2:
 			short.append(b)
 	var copy := ps.duplicate(true)
 	copy[copy.keys()[0]]["tale"] = copy[copy.keys()[1]]["tale"]
-	_gate("SC1", biomes.size() == 37 and short.is_empty() and _same(ps).is_empty() and not _same(copy).is_empty(), "two of its own for each biome, none a copy",
+	_gate("SC1", biomes.size() == 40 and short.is_empty() and _same(ps).is_empty() and not _same(copy).is_empty(), "two of its own for each biome, none a copy",
 		"%d biomes, %d places, short %s, same %s" % [biomes.size(), ps.size(), str(short), str(_same(ps).slice(0, 3))])
 
 	var bad := _faults(wp, ps)

@@ -73,3 +73,9 @@ piano_field | something gilded, with its lid up, among pikes | a boy's who playe
 poppy_line | a red field that stops as if at a wall | a gardener's, or nobody's | battlefield | 1
 gourd_council | a ring of orange faces under black trees | a witch's who outlived her friends | witch_hut | 1
 crooked_house | a house nearer to the road than it was | the house's own | witch_hut | 2
+pointing_arm | a green giant with one arm out, like a signpost | a well digger's | giant_tree | 0
+long_race | a striped awning and empty benches, and nothing that runs | the holders of two old bets | n:standing_stones | 0
+fog_harp | a grey harp frame on a foggy ridge, dripping | a harper's who was fined | sc:bell_field | 1
+forty_parasols | a crowd of coloured domes on a black forest floor | an umbrella mender's | n:mushroom_ring | 1
+runaway_wheel | the same notch in every terrace wall, and a white cube below | a bride's with pins in her mouth | windmill | 1
+noon_awning | a square sail over an old silver tree | nine villages' | sc:borrowed_axe | 0

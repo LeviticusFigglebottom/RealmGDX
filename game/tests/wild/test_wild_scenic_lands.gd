@@ -11,7 +11,7 @@ extends SceneTree
 ## Env: Y_LANDS=alpine,glacier;ashlands,... (groups), Y_LAND_SEEDS=1,2
 ## Run: godot --headless --path game --script res://tests/wild/test_wild_scenic_lands.gd   (about half a minute a country)
 
-const GROUPS := "alpine,redrock_canyon,necropolis_plain;ashlands,blighted_land,crystal_barrens;glacier,obsidian_fields,skyshard_reach"
+const GROUPS := "alpine,redrock_canyon,necropolis_plain;ashlands,blighted_land,crystal_barrens;glacier,obsidian_fields,skyshard_reach;cactus_scrub,laurel_forest,olive_terraces"
 
 var checks := 0
 var fails := 0
