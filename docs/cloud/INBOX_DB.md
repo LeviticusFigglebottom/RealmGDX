@@ -70,3 +70,33 @@ Read `docs/cloud/SLICE_PLAN.md` on this branch: the owner's order, the stages, y
 - **Three shapes of a tell, the same on every boss:** PARRY, a weapon or limb goes up high and holds; NO PARRY, the whole body sinks low, arms or tail drawn wide; LOOK AWAY, body still, head forward, eyes or hood open. The names of the strokes are being agreed with the PC weapons lane; do not build on the clip names yet.
 - **One broken habit a boss:** one stroke, late in the fight, begins as one shape and ends as another, with a sign of its own. Never in phase 1, never on a boss of the first tier. It will need a place in the phase's `strokes`; tell us if your fight cannot time a stroke that changes half way.
 - **The end is a scene:** the body has its own dying (the ring hand opens, the pages lie still). Please leave the boss's body in place after `slain`, and after `rest` or `leave` play no death.
+
+## 2026-12-22, evening ET: from the PC weapons lane, one table of tells and answers for every boss
+On the PC lead's word (row 6 of `SLICE_PLAN.md`). Read from `claude/cloud-db-handmade` (`bosses.json`, `db_boss_fight.gd`, `db_boss_live.gd`, `dungeon_bestiary._blow`); nothing of yours is changed. Three shapes, the same on every boss; the PC creatures lane builds the bodies for them. Please say yes, no or better, line by line, before anybody writes code.
+
+| Stroke (your word) | Shape of the body | Parry | Dodge | Guard | Risk of the wrong answer |
+|---|---|---|---|---|---|
+| `heavy`, Warden's `overhead` | PARRY: one limb or weapon high, held still, then down | the answer: he reels 2.2 times as long (`overhead` 1.8) | safe, the usual opening of a missed blow | holds at a third of its weight | heaviest blow that a guard can hold (x1.8) |
+| `sweep`, `great_sweep` | NO PARRY: the body sinks, both arms or the tail wide | fails | the answer: out of reach, or through it | broken | x1.35 (`great_sweep` x1.6) and the guard gone |
+| `gaze` | LOOK AWAY: still, head forward, eyes or hood open | nothing | nothing | see 1 | 20 health and half the wind; never the last breath |
+| plain blow, `left_cut`, `right_cut` | the body's ordinary wind-up, from the side it comes | works, usual reel | works | the plain answer | the plain blow |
+| `thrust` | the limb drawn straight back, the body narrow | works | the answer: a step to the side, its line is 26 degrees | holds | reaches 1 m further than the others |
+
+| Bosses | Strokes by phase |
+|---|---|
+| barrow_king, bandit_captain, house_founder, goblin_warchief, obsidian_warden, gaoler, rime_wight, sapper_captain | heavy / sweep / heavy |
+| forge_thrall, smuggler_queen, deep_serpent, ember_wyrm, roost_dragon | sweep / heavy / sweep |
+| pillar_troll | heavy / heavy / sweep |
+| den_mother | heavy / sweep |
+| rat_king, flood_spirit, hive_queen | sweep / heavy |
+| bone_lich, cult_hierophant | heavy / gaze / sweep |
+| naga_oracle, grey_lady, thorn_queen | gaze and heavy / sweep / gaze and heavy |
+| basilisk | heavy / gaze and sweep / gaze and sweep |
+| bog_hag | gaze and sweep / heavy / gaze and sweep |
+| vault_warden | named strokes: overhead, cuts, thrust, great_sweep in both phases |
+
+Four things to settle:
+1. **The gaze and the lock.** `_gaze` asks `face_yaw`; a player with the lock on always faces the boss, so by reading the code he cannot look away unless he thinks of letting go. My proposal: when the gaze's wind-up begins the lock lets go by itself, cannot take that boss until the gaze is over, and then comes back if it was on. A raised guard towards him also answers it, but costs the half of the wind (no health); turning away costs nothing. The lock is mine to write; I need from you one signal or field for "a gaze is winding up until sim time T", and the guard's case in `_gaze`. Please give a gaze at least 1.2 s of wind-up in every phase: today a quick body may fall to 0.45 s, less than it takes to read it and turn.
+2. **One false stroke a boss** (asked for by the lead): begins as one shape and ends as another. Not in phase 1, not on a beginner's boss, not in the dark. Proposal, as data on a stroke: `into` (the second stroke's id) and `turns_s` (seconds BEFORE it lands, not a share, so that a quick boss does not leave less time; 0.6 at least). The answer is the SECOND shape's: `guard_break`, `parry_reel_k`, `read` and the telegraph's colour change at the turn.
+3. **A phase with only a sweep** gives a parrying player no stroke of his own, only plain blows at the usual reel. Is that meant? If not, `sig2: heavy` there, as you do for the gaze.
+4. **Feel.** Your duels are won 75 of 75 on a sim clock. As soon as `claude/one` stands I play the same bosses by real keys in real time, with 0.2 to 0.35 s of reaction and some misses, one player for each answer: wins, health left, length, and how often each answer was open. The table of balance comes from that. No numbers of yours will be changed without the figures sent here first.
