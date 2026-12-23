@@ -250,7 +250,7 @@ func own_work(slot: int, giver: String) -> Dictionary:
 	var q := errand_book().offer_of(slot, giver)
 	if q.is_empty():
 		return {}
-	var n := _notice(slot, q, "errand", false, int(session.active_settlement_id))
+	var n := _notice(q, "errand", false, int(session.active_settlement_id))
 	n["ask"] = n["offer"]
 	n["clock"] = ValleyErrands.giver_word("days").replace("{n}", str(int(n["days_remaining"])))
 	return n
