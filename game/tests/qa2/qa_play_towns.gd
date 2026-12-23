@@ -55,14 +55,33 @@ func _run() -> void:
 		return
 	await p.frames(60)
 	p.points["post"] = {"id": "rehost:waystone:admiralty_wayfarer_post", "kind": "rehost", "prompt": "", "stand": Vector3(-51.5, 0, 1), "at": Vector3(-53, 0, 1), "yaw": 0.0, "d": 0.0}
+	await p.survey("arrival")
+	for id0: String in p.points:
+		if id0.contains("wayfarer") or String(p.points[id0].get("prompt", "")).containsn("wayfarer") or id0.contains("travel:post"):
+			print("TOWN|the post: %s '%s' at %s" % [id0, p.points[id0].get("prompt", ""), str(p.points[id0].get("at"))])
+			p.points["post"] = p.points[id0]
 	print("TOWN|Belorgard|at %s, country %s" % [str(p.v.player_actor.global_position), str(p.v.world.region != null)])
 	var post: Dictionary = p.points["post"]
 	for k in int(arg("towns", "3")):
+		LJ.stand(p.v, post["stand"], post["at"])          # HARNESS: set down at the post; the walk to it is not what is asked
+		await p.frames(30)
 		if not await p.go_to_point(post):
 			print("TOWN|the post does not answer: '%s' at %s" % [p.hud_prompt(), str(p.v.player_actor.global_position)])
 			break
 		await p.press(&"interact")
 		await p.frames(10)
+		for _t in 3:                                     # the gate's toll, or whoever stops him there
+			if not trips().is_empty() or not p.card_open():
+				break
+			print("TOWN|before the post: %s: %s" % [p.read_card().get("title", ""), String(p.read_card().get("body", "")).left(300)])
+			await p.click_choice(["pay", "leave", "say nothing"])
+			await p.frames(30)
+			await p.close_all()
+			LJ.stand(p.v, post["stand"], post["at"])
+			await p.frames(20)
+			p.v.player_actor.face_yaw = float(post.yaw)
+			await p.press(&"interact")
+			await p.frames(15)
 		var ts := trips()
 		print("TOWN|roads offered: %s" % str((p.read_card().get("choices", []) as Array).map(func(x: Dictionary) -> String: return String(x.text))))
 		ts = ts.filter(func(x: Dictionary) -> bool: return not been.has(String(x.text).get_slice(" to ", 1).get_slice(" (", 0)))
@@ -94,11 +113,22 @@ func _run() -> void:
 		for id: String in ids:
 			print("   %-46s %-12s %s" % [id.left(46), pts[id].kind, pts[id].prompt])
 		var talked := 0
+		var homes := {}
+		var last := ["home_", "talk"]                   # shops and services while they are open; houses and talk after them
+		ids.sort_custom(func(a: String, b: String) -> bool:
+			var ra := int(last.any(func(x: String) -> bool: return a.begins_with(x)))
+			var rb := int(last.any(func(x: String) -> bool: return b.begins_with(x)))
+			return ra < rb if ra != rb else a < b)
 		for id2: String in ids:
 			var pt: Dictionary = pts[id2]
 			var person := String(pt.kind) == "talk" or id2.begins_with("talk")
 			if person and talked >= 3:
 				continue
+			var hk := String(pts[id2].prompt).get_slice(" of ", 0).get_slice("Trade with", 0)
+			if hk == "" or id2.begins_with("home_"):        # three of a kind are enough
+				homes[hk] = int(homes.get(hk, 0)) + 1
+				if int(homes[hk]) > 3:
+					continue
 			if not await p.go_to_point(pt):
 				print("  GONE|%s" % id2)
 				continue

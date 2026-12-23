@@ -51,7 +51,7 @@ func wait_key(until_h: float) -> void:
 		await p.key("N")
 		await p.idle(0.6)
 		var ids := p.card_ids()
-		var c := PT.choose(ids, ["wait_dusk", "wait_hour", "wait"], ["leave", "close"])
+		var c := PT.choose(ids, ["wait_dusk", "wait_hour", "wait"] if until_h > 17.0 else ["wait_hour"], ["leave", "close"])
 		if _i == 0:
 			say("N: '%s' %s -> %s" % [p.card_text().left(200), str(ids), c])
 		if c == "":
