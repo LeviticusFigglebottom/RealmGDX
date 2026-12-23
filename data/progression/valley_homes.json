@@ -71,7 +71,7 @@
     "prompt_seized": "[@interact] {label}: repossession notice on the door",
     "prompt_held": "[@interact] {label}: {holder} lives here",
     "prompt_will": "[@interact] {label}: left to you by {holder}",
-    "held": "The door is locked. This is the house of {holder}.",
+    "held_with": "{holder} has told you to go in as you please. There is nobody else to ask.",
     "will_other": "The door is locked. {holder} left this house to somebody else.",
     "will_title": "Left to you: {label}",
     "will_body": "{holder} is dead, and the will on the door names you. The house is yours once the town has had its tenth.",

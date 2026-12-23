@@ -31,6 +31,7 @@ const CARD_REACH_M := 2.4
 const OFFER_RADIUS_M := 6.0
 const SYNC_S := 0.5
 const POSE_RADIUS_M := 25.0
+const HOMEWARD_M := 15.0
 const LEAVE_WALK_S := 12.0
 const LEAVE_SPEED := 1.7
 const FIRE_S := 25.0
@@ -324,6 +325,12 @@ func _sync_candidates(lv: Node, cp: CompanionParty, slot: int) -> void:
 	if not bool(lv.get(&"_in_dungeon")):
 		for cid: String in _waiting(cp, slot):
 			want[cid] = true
+	var pc := lv.get(&"player_actor") as Node3D
+	for cid: String in want.keys():
+		# Cloud X A42: one with a house in the town sleeps in it; he does not go from beside the player who speaks to him.
+		var stands := _cand.get(cid) as EncounterActor
+		if ValleyHomes.sleeps_at_home(lv, cid) and (stands == null or not is_instance_valid(stands) or pc == null or stands.global_position.distance_to(pc.global_position) > HOMEWARD_M):
+			want.erase(cid)
 	for cid: String in _cand.keys():
 		var a := _cand[cid] as EncounterActor
 		if not want.has(cid) or a == null or not is_instance_valid(a):

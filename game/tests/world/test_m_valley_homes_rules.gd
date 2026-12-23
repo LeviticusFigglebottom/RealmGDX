@@ -185,11 +185,11 @@ func _wills(s: ValleySession, h: ValleyHomes, w: Object) -> void:
 	cp.resolve_companion_defeat(0, "comp_alden", 5, true)
 	h.take_news(0)
 	h.on_companion_fallen(0, "comp_alden", 5)
-	var news := h.take_news(0)
+	var news := h.take_later(0).map(func(e: Dictionary) -> String: return String(e["text"]))
 	var told: Array = (s.surfaces.player_state(0).get("journal", []) as Array).map(func(e: Dictionary) -> String: return String(e["body"]))
 	_gate("H9j", news.size() == 1 and told.count(String(news[0])) == 1, "what he left stands in the slot's journal once, in the same words", str(told.slice(-2)))
 	h.on_companion_fallen(0, "comp_alden", 6)
-	var again := h.take_news(0)
+	var again := h.take_later(0).map(func(e: Dictionary) -> String: return String(e["text"]))
 	var other := h.standing_at_door(1, bid)
 	var no := [h.claim(1, bid), h.buy(1, bid)]
 	var p0 := h.purse_of(0)

@@ -44,6 +44,7 @@ var _order: Array[String] = []
 var _slots: Dictionary = {}
 ## The reckoning's lines per slot since the last read (the walked side toasts them): slot -> Array[String].
 var _news: Dictionary = {}
+var _later: Dictionary = {}
 
 
 static func cfg() -> Dictionary:
@@ -236,11 +237,11 @@ func on_companion_fallen(slot: int, cid: String, tick: int) -> Dictionary:
 			var pid := int((book.properties[bid] as Dictionary)["npc_owner_id"])
 			book.set_will(pid, slot, "companion")
 			book.record_notable_death(pid, maxi(0, tick))
-			_say(slot, word("told_will", args))
+			_say_later(slot, bid, "will", word("told_will", args))
 			_write(slot, String(args["label"]), word("told_will", args))
 			return {"settled": "will", "bid": bid}
 		book.escheat_to_town(bid, tick)
-		_say(slot, word("told_sale", args))
+		_say_later(slot, bid, "sale", word("told_sale", args))
 		_write(slot, String(args["label"]), word("told_sale", args))
 		return {"settled": "sale", "bid": bid}
 	return {"settled": ""}
@@ -279,6 +280,21 @@ func standing_at_door(slot: int, bid: int) -> String:
 	if bool(p["available_for_sale"]):
 		return "sale"
 	return "held" if bool(p["npc_alive"]) and int(p["npc_owner_id"]) > 0 else "shut"
+
+
+## The house `cid` holds and lives in ({}: none).
+func home_of_holder(cid: String) -> Dictionary:
+	for site: String in _order:
+		var h: Dictionary = houses[site]
+		if cid != "" and String((h["row"] as Dictionary).get("holder", "")) == cid and standing_at_door(-1, int(h["bid"])) == "held":
+			return h
+	return {}
+
+
+## The night hours of the town's homes, for one who has a house here and waits to be asked.
+static func sleeps_at_home(lv: Node, cid: String) -> bool:
+	var s: Variant = lv.get(&"session")
+	return s is Object and HomeVisits.is_night(TownLife.hour_of(lv)) and not of(s as Object).home_of_holder(cid).is_empty()
 
 
 func holder_name(bid: int) -> String:
@@ -430,6 +446,20 @@ func rent_of(slot: int, bid: int) -> int:
 func lodger_name(bid: int) -> String:
 	var names: Array = (cfg().get("lodger", {}) as Dictionary).get("names", ["A lodger"])
 	return String(names[posmod(bid, names.size())]) if not names.is_empty() else "A lodger"
+
+
+## What a death leaves, told when the death itself has been read: the walked side waits before it says these. Not saved:
+## the journal has the line at once. [{bid, door (what its door is to the slot, while the line holds), text}]
+func take_later(slot: int) -> Array:
+	var out: Array = _later.get(slot, [])
+	_later.erase(slot)
+	return out
+
+
+func _say_later(slot: int, bid: int, door: String, text: String) -> void:
+	if not _later.has(slot):
+		_later[slot] = []
+	(_later[slot] as Array).append({"bid": bid, "door": door, "text": text})
 
 
 func take_news(slot: int) -> Array:
@@ -791,6 +821,7 @@ func on_join_slot(_slot: int, _person_id: int = 0, _tick: int = 0) -> void:
 func on_leave_slot(slot: int) -> void:
 	_slots.erase(slot)
 	_news.erase(slot)
+	_later.erase(slot)
 
 
 func to_dict(slot: int = -1) -> Dictionary:

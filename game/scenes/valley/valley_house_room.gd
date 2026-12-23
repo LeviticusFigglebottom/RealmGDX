@@ -262,7 +262,7 @@ func sync(lv: Node, h: ValleyHomes) -> void:
 		if String((_nodes.get(site, {}) as Dictionary).get("sig", "")) != sig or _root == null or not is_instance_valid(_root):
 			_build(lv, site, f, rows, sig)
 		var inside := pc != null and is_instance_valid(pc) and in_house(f, pc.global_position)
-		_shut(lv, site, f, not h.door_open_for(slot, bid) and not inside)
+		_shut(lv, site, f, not h.door_open_for(slot, bid) and not inside and h.standing_at_door(slot, bid) != "held")      # his who lives there is on the latch
 		if inside and h.door_open_for(slot, bid):
 			home = f
 			home_site = site

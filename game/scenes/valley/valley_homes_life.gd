@@ -22,6 +22,7 @@ const DECOR_NODE := "ValleyHomesDecor"
 const DOOR_REACH_M := 2.4
 const NEAR_M := 8.0
 const DOOR_BIAS_DEG := 12.0             # the way in before the deed beside it, unless he looks at the deed
+const LATER_S := 6.0
 const PIECE_AHEAD_M := 0.7
 const ROOM_BIAS_DEG := 120.0            # "furnish the room" answers only where nothing else does
 
@@ -32,10 +33,12 @@ var _card: InteractionCardPresenter = null
 var _card_bid := 0
 const CHEST_ROWS := 7                    # goods and item rows on one page of the chest's card
 var _chest_page := 0
-var _card_kind := ""                    # sale | will | home | chest | seized | room | piece | held | hearth | heir
+var _card_kind := ""                    # sale | will | knock | home | chest | seized | room | piece | held | hearth | heir
 var _decor_sig := ""
 var room := ValleyHouseRoom.new()       # the inside of his houses
 var _piece_i := -1
+var _wait_lines: Array[Dictionary] = []      # what a death leaves, until the death has been read
+var _wait_s := 0.0
 var _tick_acc := 0.0
 
 
@@ -207,9 +210,11 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 				open_seized(lv, bid)
 			elif not go_in(lv, bid):
 				open_home(lv, bid)           # a house without an inside in this world: all of it on one card
+		"held":
+			knock(lv, bid)
 		_:
 			last_result = {"ok": false, "error": "locked"}
-			_say(lv, ValleyHomes.word(door if door in ["held", "will_other"] else "locked", {"holder": h.holder_name(bid)}))
+			_say(lv, ValleyHomes.word(door if door == "will_other" else "locked", {"holder": h.holder_name(bid)}))
 	return true
 
 
@@ -285,9 +290,79 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	h.reckon(slot, h.today())
 	for line: Variant in h.take_news(slot):
 		_say(lv, String(line))
+	for left: Dictionary in h.take_later(slot):
+		_wait_lines.append(left)
+		_wait_s = LATER_S
+	if not _wait_lines.is_empty():
+		_wait_s -= 0.25
+		if _wait_s <= 0.0:
+			for told: Dictionary in _wait_lines:
+				if h.standing_at_door(slot, int(told["bid"])) == String(told["door"]):      # not after a load to before it
+					_say(lv, String(told["text"]))
+			_wait_lines.clear()
+	_found_in(lv, h)
 	sync_decor(lv)
 	if not AwayTown.is_away(lv):
 		room.sync(lv, h)
+
+
+# ------------------------------------------------------------------ the house of one who lives
+
+## Where the holder of house `bid` is: "with" (he follows the player), "asleep" (at home, by night) or "out".
+func holder_state(lv: Node, bid: int) -> String:
+	var h := _homes(lv)
+	var cid := String((h.house_by_bid(bid).get("row", {}) as Dictionary).get("holder", ""))
+	var life := ValleyLife.of(lv).provider("companions") as ValleyCompanionLife
+	var cp := life.party(lv) if life != null else null
+	if cp == null:
+		return "out"
+	if not cp.get_companion(_slot(lv), cid).is_empty():
+		return "with"
+	return "asleep" if ValleyHomes.sleeps_at_home(lv, cid) and life.candidate_body(cid) == null else "out"
+
+
+## The town's rule for a home (HomeVisits): the latch is up while he is out, and by night, with him asleep in it, going in
+## is a Trespass. He who travels with the player has told him to go in.
+func knock(lv: Node, bid: int) -> Dictionary:
+	var h := _homes(lv)
+	_lv = lv
+	var st := holder_state(lv, bid)
+	var key: String = {"with": "go_in", "out": "go_in_empty", "asleep": "go_in_night"}[st]
+	_card_kind = "knock"
+	_card_bid = bid
+	_ensure_card(lv)
+	return _card.present({"title": String(h.house_by_bid(bid).get("label", "")), "subtitle": HomeVisits.word("sub_night" if st == "asleep" else "sub_out"),
+		"body": ValleyHomes.word("held_with", {"holder": h.holder_name(bid)}) if st == "with" else HomeVisits.word("night" if st == "asleep" else "nobody"),
+		"facts": [{"k": HomeVisits.word("fact_people"), "v": h.holder_name(bid)}], "show_hints": true, "realm_material": "manuscript", "choices": [
+			{"id": "home_visit", "text": HomeVisits.word(key), "enabled": true, "hint": HomeVisits.word(key + "_hint")},
+			{"id": "home_leave", "text": ValleyHomes.word("leave"), "enabled": true, "hint": ""}]})
+
+
+## A man found by night in the house of its sleeping holder, however he came in: said, and a Trespass once a night.
+func _found_in(lv: Node, h: ValleyHomes) -> void:
+	var pc := lv.get(&"player_actor") as Node3D
+	var hv := ValleyLife.of(lv).provider("home_visits") as HomeVisits
+	if pc == null or hv == null:
+		return
+	for site: String in h.site_ids():
+		var bid := int(h.house(site)["bid"])
+		if h.standing_at_door(_slot(lv), bid) != "held" or not ValleyHouseRoom.in_house(room.frame(lv, site), pc.global_position) or holder_state(lv, bid) != "asleep":
+			continue
+		var key := "holder:" + String((h.house(site)["row"] as Dictionary)["holder"])
+		hv.wake(lv, site, HomeVisits.word("woken", {"sleeper": h.holder_name(bid)}), key, _holder_person(lv, key, h.holder_name(bid)))
+
+
+## The holder among the town's people, so that a deed has somebody it was done to.
+static func _holder_person(lv: Node, key: String, named: String) -> int:
+	var deeds := (lv.get(&"session") as Object).get(&"deeds") as ValleyDeeds
+	if deeds == null:
+		return 0
+	var st: Object = deeds.ensure()
+	var pid := int(st.call(&"person_by_key", StringName(key)))
+	if pid == 0:
+		pid = int(st.call(&"add_person", {"name": named, "first": named.split(" ")[0], "sex": "x", "role": "role.guard", "traits": [0, 0, 0, 0, 0, 0, 0, 0],
+			"wealth": 5, "key": StringName(key), "location": int(st.get(&"venue")), "flags": PeopleEnums.P_ALIVE | PeopleEnums.P_PERMANENT}))
+	return pid
 
 
 # ------------------------------------------------------------------ cards
@@ -531,6 +606,10 @@ func _on_choice(id: String) -> void:
 	match id:
 		"home_leave":
 			close_card()
+			return
+		"home_visit":
+			close_card()
+			room.step(lv, String(h.house_by_bid(bid).get("site", "")), true)
 			return
 		"home_buy":
 			r = h.buy(slot, bid)
