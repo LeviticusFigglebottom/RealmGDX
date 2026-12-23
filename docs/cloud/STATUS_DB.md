@@ -170,6 +170,8 @@ written by hand in `data/themes/fantasy/dungeons/handmade/<id>.json`. Branch `cl
 - Relic and boss: the Cantor's Bell (its note holds the drowned still for a breath); the hag in the choir stalls, who takes the voices you left.
 
 ## Now
+**2026-12-23 10:05 UTC: new session started.** Goes on from `claude/cloud-db-play` @ `152742ced` (candidate), `-barrow` @ `4130e50c6`, `-history` @ `a0f584483`; shas match the repository.
+
 **Updated 2026-12-23 06:34 UTC. Candidate: `claude/cloud-db-play` @ `bfa81dedf` = all of DB's work merged with `claude/one` @ `ad69750d3`. Gates
 running, not READY yet.** Please join from this head and not from `e95ed115d`: the six conflicts with `claude/one` are settled in it.
 
