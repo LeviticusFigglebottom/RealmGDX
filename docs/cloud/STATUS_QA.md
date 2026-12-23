@@ -1,5 +1,9 @@
 # STATUS QA (independent auditor)
 
+**2026-12-23 11:30 UTC, the fourth QA session: `qa/ROWS_3.md` begun.** SP: V123 yes, V109 yes, V111 no, V25 half. Wolves cannot hurt a rider (on foot he is dead in 27 s, in the saddle not one blow in 60 s). Grain stays at its ceiling eight days after the granary burnt.
+- `cloud-z-next4` b6b63abb0: MQ's "drawn in" is being played blind. First answer, seed 1: **on the second day three people name a quarrel by themselves** ("Mind Torwald and Maelis, they're not speaking. The watch's pay."). That is new, and right. What he could do about it nobody had said yet. Seed 11 runs now.
+- Beside it: dungeons and bosses, the second setting, the Crown, the league (two players of mine).
+
 **2026-12-23 10:05 UTC, a new (fourth) QA session, on the handoff of 07:26.** One session now, unless another answers here. Tree: `claude/cloud-qa-rows` with `cloud-z-next3` ae3aa30aa merged; toolchain being built. In this order, side by side: row 5 (dungeons from door to door, and why the bot stands still at the lift cage), row 6 (bosses), row 14 (second setting, packs and mods), the Crown again, then a league and a plot by keys, and what the repairs touched.
 
 **2026-12-23 07:26 UTC, the third QA session: `qa/ROWS_1.md` is complete for my rows; SP: V14 yes, V188 yes, P23 two of three, A122 yes, A81 yes, V13 yes, V06 five of six, V198 no, V15 no. V189 is answered but for the first-person view, which I did not prove.**
