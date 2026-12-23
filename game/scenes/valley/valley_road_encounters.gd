@@ -1351,7 +1351,7 @@ func perform_encounter_action(encounter_id: String, action_id: String, slot_id: 
 		if was_muted or DisplayServer.get_name() == "headless":
 			AudioServer.set_bus_mute(0, true)
 		if String(result.get("reason_text", "")) != "":      # a refusal is spoken on the card, and nothing has changed
-			(slot_rec["last_badge_by_encounter"] as Dictionary)[enc_id] = "Refused"
+			(slot_rec["last_badge_by_encounter"] as Dictionary)[enc_id] = "Not now"
 			(slot_rec["last_summary_by_encounter"] as Dictionary)[enc_id] = String(result["reason_text"])
 			if _modal_open and _active_encounter_id == enc_id and _active_slot_id == sid:
 				_refresh_modal()
@@ -1535,7 +1535,7 @@ func _exec_salt_caravan_action(sid: int, slot_rec: Dictionary, act_id: String, _
 			(slot_rec["rumours_purchased"] as Array).append(r_rec)
 			var news := _sentence(rumour_headline)
 			if clue_snippet != "":
-				news += " Ask after this: %s" % _sentence(clue_snippet.left(1).to_lower() + clue_snippet.substr(1))
+				news += " Ask after this: %s" % _sentence(clue_snippet)
 			_write_journal(sid, "News from the salt road", news)
 			return {
 				"ok": true,
@@ -1600,7 +1600,7 @@ func _exec_road_patrol_action(sid: int, slot_rec: Dictionary, act_id: String, _o
 			var risk_band := "HIGH" if raid_pct >= 55 else ("MODERATE" if raid_pct >= 25 else "LOW")
 			var risk_said := "high" if raid_pct >= 55 else ("middling" if raid_pct >= 25 else "low")
 			var detail := "The road's danger is %s: %s and %s of game in the woods; %d travellers in a hundred meet trouble." % [
-				risk_said, VoiceWords.count(wolves, "dire wolf", "dire wolves"), VoiceWords.count(prey, "head"), raid_pct,
+				risk_said, VoiceWords.count(wolves, "dire wolf", "dire wolves"), VoiceWords.count(prey, "head", "head"), raid_pct,
 			]
 			return {
 				"ok": true,

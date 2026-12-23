@@ -1707,9 +1707,9 @@ func _exec_wildlife_action(sid: int, slot_rec: Dictionary, act_id: String, _opts
 				"audio_cue": "page_turn",
 				"badge": "Counted",
 				"detail": "You counted %s of game and %s from the blind. %d travellers in a hundred meet trouble on the road." % [
-					VoiceWords.count(herbivores, "head"), VoiceWords.count(predators, "wolf", "wolves"), raid_pct],
+					VoiceWords.count(herbivores, "head", "head"), VoiceWords.count(predators, "wolf", "wolves"), raid_pct],
 				"notice_line": "You counted the wood from the blind: %s of game, %s." % [
-					VoiceWords.count(herbivores, "head"), VoiceWords.count(predators, "wolf", "wolves")],
+					VoiceWords.count(herbivores, "head", "head"), VoiceWords.count(predators, "wolf", "wolves")],
 				"sim_result": entry,
 			}
 		_:
@@ -2153,7 +2153,7 @@ func _build_telemetry_tiles(site_id: String, slot_id: int) -> Array[Dictionary]:
 			var bstate := wildlife_sim.get_biome_state("temperate_woodland")
 			var trails := wildlife_sim.get_slot_spoor_trails(slot_id)
 			return [
-				{"k": "The woods", "v": "%s of game · %s" % [VoiceWords.count(int(bstate.get("herbivore_pop", 0)) / 1000, "head"), VoiceWords.count(int(bstate.get("predator_pop", 0)) / 1000, "wolf", "wolves")]},
+				{"k": "The woods", "v": "%s of game · %s" % [VoiceWords.count(int(bstate.get("herbivore_pop", 0)) / 1000, "head", "head"), VoiceWords.count(int(bstate.get("predator_pop", 0)) / 1000, "wolf", "wolves")]},
 				{"k": "Tracks", "v": VoiceWords.count(trails.size(), "trail")},
 				{"k": "The road", "v": "%d in a hundred meet trouble" % (int(bstate.get("road_raid_pressure", 0)) / 1000)},
 			]

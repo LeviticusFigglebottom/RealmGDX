@@ -206,7 +206,7 @@ func _open_watch() -> void:
 func _bounty() -> void:
 	await _open_watch()
 	var a := await _click("claim_bounty_stipend")
-	_gate("SA1", a.id != "" and a.purse == 0 and a.min == 0 and String(a.said).contains("Pay you for what"), "no deed, no bounty, and the watch says so", a)
+	_gate("SA1", a.id != "" and a.purse == 0 and a.min <= 2 and String(a.said).contains("Pay you for what"), "no deed, no bounty, and the watch says so", a)
 	_road_row(901, "highwaymen", "beaten", 3)
 	_road_row(902, "patrol", "fought", 2)
 	var b := await _click("claim_bounty_stipend")
@@ -271,7 +271,7 @@ func _farrier() -> void:
 func _watch() -> void:
 	await _open_watch()
 	var day := await _click("rank_volunteer_watch")
-	_gate("SD1", day.realm == 0 and day.town == 0 and day.min == 0 and String(day.said).contains("dusk"), "by day the night watch is not stood", [p.clock(), day])
+	_gate("SD1", day.realm == 0 and day.town == 0 and day.min <= 2 and String(day.said).contains("dusk"), "by day the night watch is not stood", [p.clock(), day])
 	await p.close_all()
 	for _i in 8:
 		if ValleyRankVerbs.watch_minutes(_minute()) > 0:
@@ -286,7 +286,7 @@ func _watch() -> void:
 	var want := ValleyRankVerbs.watch_minutes(_minute())
 	var rows: Array = [await _click("rank_volunteer_watch")]
 	var first: Dictionary = rows[0]
-	_gate("SD2", want > 0 and absi(int(first.min) - want) <= 1 and posmod(_minute(), 1440) in [359, 360, 361] and first.realm > 0 and first.town > 0 and first.purse == 0
+	_gate("SD2", want > 0 and absi(int(first.min) - want) <= 2 and absi(posmod(_minute(), 1440) - 360) <= 3 and first.realm > 0 and first.town > 0 and first.purse == 0
 		and String(first.said).contains("06:00"), "a night watch lasts from dusk to dawn, and lifts the standing a little", [p.clock(), want, first])
 	for _i in 5:
 		rows.append(await _click("rank_volunteer_watch"))

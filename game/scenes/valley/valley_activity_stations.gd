@@ -1080,11 +1080,11 @@ func _exec_sparring_action(sid: int, slot_rec: Dictionary, act_id: String, _opts
 			var sparks := int((clash.get("vfx", {}) as Dictionary).get("spark_count", 10))
 			slot_rec["last_sparring_outcome"] = outcome
 			slot_rec["last_sparring_sparks"] = sparks
-			var detail := "Your thrust went into the opening and rocked the post (%s)." % _said(outcome)
+			var detail := "Your thrust went into the opening and rocked the post."
 			return {
 				"ok": bool(clash.get("ok", false)),
 				"audio_cue": "clang_metal",
-				"badge": _said(outcome).capitalize(),
+				"badge": "An answer",
 				"detail": detail,
 				"notice_line": "At the pell your answer landed: %s." % _said(outcome),
 				"sim_result": clash,
@@ -1127,7 +1127,7 @@ func _exec_rank_verb(sid: int, slot_rec: Dictionary, st_id: String, act_id: Stri
 		return {"ok": false, "error": "no_session"}
 	var res := rv.perform(act_id, sid)
 	if not bool(res.get("ok", false)):
-		(slot_rec["last_badge_by_station"] as Dictionary)[st_id] = "Refused"
+		(slot_rec["last_badge_by_station"] as Dictionary)[st_id] = "Not now"
 		(slot_rec["last_summary_by_station"] as Dictionary)[st_id] = String(res.get("reason_text", res.get("error", "")))
 		if _modal_open and _active_station_id == st_id and _active_slot_id == sid:
 			_refresh_modal()
@@ -1460,7 +1460,7 @@ func _exec_plot(sid: int, slot_rec: Dictionary, option_id: String, opts: Diction
 		return {"ok": false, "error": "no_chronicle"}
 	var res := desk.issue(sid, option_id, opts)
 	if not bool(res.get("ok", false)):
-		(slot_rec["last_badge_by_station"] as Dictionary)["war_council_table"] = "Refused"
+		(slot_rec["last_badge_by_station"] as Dictionary)["war_council_table"] = "Not now"
 		(slot_rec["last_summary_by_station"] as Dictionary)["war_council_table"] = String(res.get("reason_text", res.get("reason", "")))
 		return {"ok": false, "error": String(res.get("reason", "refused")), "reason_text": String(res.get("reason_text", ""))}
 	var st: Dictionary = res.get("state", {}) as Dictionary
@@ -1483,7 +1483,7 @@ func _exec_decree(sid: int, slot_rec: Dictionary, directive_id: String, opts: Di
 		return {"ok": false, "error": "no_chronicle"}
 	var res := desk.issue(sid, directive_id, opts)
 	if not bool(res.get("ok", false)):
-		(slot_rec["last_badge_by_station"] as Dictionary)["war_council_table"] = "Refused"
+		(slot_rec["last_badge_by_station"] as Dictionary)["war_council_table"] = "Not now"
 		(slot_rec["last_summary_by_station"] as Dictionary)["war_council_table"] = String(res.get("reason_text", res.get("reason", "")))
 		return {"ok": false, "error": String(res.get("reason", "refused")), "reason_text": String(res.get("reason_text", ""))}
 	slot_rec["decree_mode"] = false
@@ -1567,8 +1567,8 @@ func _exec_trailhead_action(sid: int, slot_rec: Dictionary, act_id: String, _opt
 				"ok": true,
 				"audio_cue": "step_grass",
 				"badge": "The woods counted",
-				"detail": "%s of game and %s, by the tallies on the post. %d travellers in a hundred meet trouble on the road." % [VoiceWords.count(herb, "head"), VoiceWords.count(pred, "wolf", "wolves"), raid_pct],
-				"notice_line": "You counted the woods: %s of game, %s." % [VoiceWords.count(herb, "head"), VoiceWords.count(pred, "wolf", "wolves")],
+				"detail": "%s of game and %s, by the tallies on the post. %d travellers in a hundred meet trouble on the road." % [VoiceWords.count(herb, "head", "head"), VoiceWords.count(pred, "wolf", "wolves"), raid_pct],
+				"notice_line": "You counted the woods: %s of game, %s." % [VoiceWords.count(herb, "head", "head"), VoiceWords.count(pred, "wolf", "wolves")],
 				"sim_result": {"biome_state": bstate, "ambush": ambush, "survey": survey},
 			}
 		_:
@@ -1852,7 +1852,7 @@ func _build_telemetry_tiles(station_id: String, slot_id: int) -> Array[Dictionar
 			return [
 				{"k": "Tracks", "v": "%s; the freshest %s" % [VoiceWords.count(trails.size(), "trail"), lead_spoor]},
 				{"k": "The wind", "v": "out of the %s" % compass_word(wildlife_sim.wind_dir_deg)},
-				{"k": "The woods", "v": "%s of game · %s" % [VoiceWords.count(int(bstate.get("herbivore_pop", 0)) / 1000, "head"), VoiceWords.count(int(bstate.get("predator_pop", 0)) / 1000, "wolf", "wolves")]},
+				{"k": "The woods", "v": "%s of game · %s" % [VoiceWords.count(int(bstate.get("herbivore_pop", 0)) / 1000, "head", "head"), VoiceWords.count(int(bstate.get("predator_pop", 0)) / 1000, "wolf", "wolves")]},
 				{"k": "The road", "v": "%d in a hundred meet trouble" % (int(bstate.get("road_raid_pressure", 0)) / 1000)},
 			]
 

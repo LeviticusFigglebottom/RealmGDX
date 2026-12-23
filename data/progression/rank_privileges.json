@@ -105,7 +105,7 @@
     "standing_both": "Your standing with {realm} is {realm_n}; in {place} it is {town_n}.",
     "no_realm": "No realm holds this place.",
     "rank_line": "{realm}: {rank} · standing {standing} · trust {trust}",
-    "next_line": "Next: {rank} at standing {standing}, trust {trust}, {deeds} good deeds",
+    "next_line": "Next: {rank} at standing {standing}, trust {trust}, {deeds|good deed}",
     "verb_open": "[open] {label} ({rank}): {effect}",
     "verb_shut": "[needs {rank}] {label}: {effect}"
   }

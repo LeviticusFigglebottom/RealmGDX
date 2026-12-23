@@ -139,7 +139,8 @@ func _run() -> void:
 		council = lv.hud_orchestrator.screens_host.get_screen(&"council")
 	u.check(council != null and council.get(&"_politics") is RankGatedPoliticalActions, "the Council page is bound with the rank-gated PoliticalActions")
 	var lines := RankPrivileges.lines_for(s.progression.faction_ledger, slot, rv.home_faction(slot))
-	u.check(lines.size() >= 9 and "\n".join(PackedStringArray(lines)).contains("[open] Stand a watch unpaid"), "the Character page's P5 lines", lines.slice(0, 3))
+	# The verb was called "Stand a watch unpaid" until QA audit 4: it is a night, from dusk to dawn, and says so.
+	u.check(lines.size() >= 9 and "\n".join(PackedStringArray(lines)).contains("[open] Stand a night watch, unpaid"), "the Character page's P5 lines", lines.slice(0, 3))
 	if lv.hud_orchestrator.has_method(&"close_screens"):
 		lv.hud_orchestrator.call(&"close_screens")
 	await _settle(2)
