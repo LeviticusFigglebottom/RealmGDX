@@ -1,15 +1,36 @@
-# Result 1223_113221_dungeons-batch3c (part, 10 to come, 12:15 UTC, by GT8)
+# Result 1223_113221_dungeons-batch3c (part, 6 to come, 12:17 UTC, by GT8)
 - branch: claude/pc-one-batch3@31a91c20; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|
+| test_herds_unseen | 0 | 80 | 0 | 0 |
+| test_muted_music | 0 | 1 | 0 | 1 |
 | test_nature | 0 | 142 | 0 | 0 |
+| test_settlement_dress | 0 | 90 | 0 | 0 |
+| test_settlement_looks | 0 | 70 | 0 | 0 |
 | test_shipped_cache | 1 | 54 | 0 | 0 |
 | test_shipped_cache_fresh | 0 | 160 | 0 | 1 |
 | test_voxel_threads | 0 | 1 | 0 | 0 |
 
+**test_herds_unseen** (rc=0, 80 s)
+```
+```
+
+**test_muted_music** (rc=0, 1 s)
+```
+```
+
 **test_nature** (rc=0, 142 s)
 ```
+```
+
+**test_settlement_dress** (rc=0, 90 s)
+```
+```
+
+**test_settlement_looks** (rc=0, 70 s)
+```
+SUMMARY 10/10
 ```
 
 **test_shipped_cache** (rc=1, 54 s)
@@ -35,5 +56,7 @@ PROD_PERF_SHIPPED_CACHE_FRESH_SUMMARY: passed=2 failed=0 total=2
 **test_voxel_threads** (rc=0, 1 s)
 ```
 ```
+
+**test_shipped_cache SC06 is red because of the test, not the cache.** `_terrain_gate` reads the shipped field with `_cache_read`, which leaves `fld.bends` empty; the game fills it with `make_bends()` afterwards. So the test meshes the ground without its slopes (tile 0: 97332 vertices) and compares it with the sloping one that ships (4956). Tried here in a copy of that check: with `fld.make_bends()` after the read, all slots of tiles 0, 9, 27 and 63 are equal to the shipped file to the last value. The mend is that one line in `game/tests/prod_perf/test_shipped_cache.gd::_terrain_gate`; the baked files are right. claude/one 022f03905 not run: its shipped cache is another one, from before the slopes. (GT8 changed nothing on the branch.)
 
 
