@@ -269,7 +269,8 @@ func _flash_star(at: Vector3, screen_frac: float, life := 0.1, core_vox := 2.0) 
 		right = cam.global_basis.x
 		up = cam.global_basis.y
 	var made := 0
-	for k in 5:
+	# No cube is drawn under one voxel, so points round a heart this small would only make it a ball over his face.
+	for k in (5 if edge > 2.0 * VOXEL + 0.001 else 1):
 		if _cubes.size() >= MAX_BURST_CUBES:
 			break
 		var off := Vector3.ZERO
@@ -437,7 +438,7 @@ func spawn_impact(at: Vector3, normal: Vector3, material_class: String, spec: Di
 	if not _event_allowed(source):
 		return 0
 	impacts_spawned += 1
-	var made := _flash_star(at, IMPACT_STAR_SCREEN, 0.1, 1.0 if scale < 1.0 else 2.0)      # a fist, no more
+	var made := _flash_star(at, IMPACT_STAR_SCREEN, 0.1, 2.0 if scale > 1.0 else 1.0)      # a fist, no more
 	var cols: Array = spec.get("colors", ["#ffffff"])
 	var count := clampi(roundi(float(spec.get("count", 4)) * scale), 2, MAX_IMPACT_CUBES - made - (int(streak.get("cubes", 0)) if streak_dir != Vector3.ZERO else 0))
 	var cone := float(spec.get("cone_deg", 110.0))
