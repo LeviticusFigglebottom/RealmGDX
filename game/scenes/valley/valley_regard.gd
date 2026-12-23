@@ -88,9 +88,10 @@ static func station_of(session: Object, slot: int) -> String:
 		var took := int((j as Dictionary).get("adopt_person", 0))
 		if took <= 0 and bg is Dictionary:
 			took = int((bg as Dictionary).get("adopt_person", 0))
-		var prog := session.get(&"progression") as ProgressionWorld
-		var home := int((prog._slots.get(slot, {}) as Dictionary).get("home_settlement_id", 0)) if prog != null else 0
-		if took > 0 and took == pid and (home == 0 or home == rv.place_of(slot)):
+		var home := int((bg as Dictionary).get("settlement_id", 0)) if bg is Dictionary else 0
+		if home <= 0:
+			home = int(session.get(&"active_settlement_id"))
+		if took > 0 and took == pid and home == rv.place_of(slot):
 			return "born"
 	return ""
 
