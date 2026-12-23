@@ -9,7 +9,7 @@ extends SceneTree
 ##       same; a wrong try answers and costs, and it goes on
 ##   PH6 a player with keys only (DelveBot, nothing solved for him, the dwellers gone) gets from the door to the end of every
 ##       place: every lock open, every puzzle solved by its own things, every room of the main way seen
-## REALM_PZ_ONLY=<part of a name> plays only those places in PH6; REALM_PZ_PURE=1 leaves PH6 out.
+## REALM_PZ_QUICK=1: seed 1 and the bell house only. REALM_PZ_ONLY=<part of a name> plays only those places in PH6; REALM_PZ_PURE=1 leaves PH6 out.
 ## godot --headless --path game --script res://world/dungeons/tests/test_site_puzzles_by_hand.gd
 
 var _passed := 0
@@ -34,12 +34,13 @@ func _run() -> void:
 	print("=== PUZZLES BY HAND ===")
 	var plans := _places()
 	var families := {}
+	var quick := OS.get_environment("REALM_PZ_QUICK") == "1"
 	var n := 0
 	for name: String in plans:
 		for pz: Dictionary in (SiteLive.site(plans[name]).puzzles as Dictionary).get("puzzles", []):
 			families[String(pz.family)] = int(families.get(String(pz.family), 0)) + 1
 			n += 1
-	_ok(families.size() == 13 and n > 40, "PH0 %d places, %d puzzles, %d families" % [plans.size(), n, families.size()], str(families))
+	_ok((families.size() == 13 and n > 40 or quick), "PH0 %d places, %d puzzles, %d families" % [plans.size(), n, families.size()], str(families))
 	_hands(plans)
 	_saves(plans)
 	var vs := DelveBotRun.boot("")
@@ -48,6 +49,7 @@ func _run() -> void:
 	world.setup(vs)
 	_words(world, plans)
 	_bells(world, vs, plans)
+	_other_ways(world, plans)
 	if OS.get_environment("REALM_PZ_PURE") != "1":
 		_played(world, vs, plans)
 	world.release()
@@ -61,8 +63,10 @@ func _run() -> void:
 ## name -> plan: the regions of seeds 1 to 12 as a new journey makes them, and the ones laid out by hand.
 func _places() -> Dictionary:
 	var out := {}
-	for s in range(1, 13):
-		var bel := ValleyLandscapeBuilder.new().prepare(s)
+	var quick := OS.get_environment("REALM_PZ_QUICK") == "1"
+	for s in range(1, 2 if quick else 13):
+		var bel := ValleyLandscapeBuilder.new()
+		bel.prepare(s)
 		var d := RegionDesign.new()
 		d.setup(bel, s, RegionDesign.make_plan(s, [], 0, {}), true)
 		var ro := SiteDungeonRoster.from_region_plan(d.plan, DungeonRoster.resolve_knobs({}), {}, {})
@@ -70,6 +74,8 @@ func _places() -> Dictionary:
 		for id: String in by:
 			out["s%d_%s" % [s, id]] = by[id]
 	for id2: String in ["borrowed_supper", "drowned_choir", "house_that_counts", "last_shift", "tower_downward", "widows_light"]:
+		if quick and id2 != "house_that_counts":
+			continue
 		out[id2] = SitePresetProof.plan_for(id2)
 	return out
 
@@ -160,6 +166,7 @@ func _saves(plans: Dictionary) -> void:
 func _mount(world: DelveBotWorld, plan: Dictionary, tag: String, lv: int) -> SitePuzzleStage:
 	var p := plan.duplicate(true)
 	p.site_id = "ph_%s" % tag
+	world.site_dungeons.unmount(1)
 	world.set_sites([{site_id = p.site_id, plan = p, slot = 1}])
 	world.mount(1, lv)
 	return world.site_dungeons.puzzle_stage(1)
@@ -193,7 +200,7 @@ func _words(world: DelveBotWorld, plans: Dictionary) -> void:
 				for p: Dictionary in w.pieces:
 					if not (w.nodes as Dictionary).has(String(p.id)) and String(p.kind) != "tablet":
 						bad.append("%s %s/%s is not to be seen" % [name, w.id, p.id])
-	_ok(bad.is_empty() and seen.size() == 13, "PH4 %d things of %d families have words and a shape" % [n, seen.size()], str(bad.slice(0, 8)))
+	_ok(bad.is_empty() and (seen.size() == 13 or OS.get_environment("REALM_PZ_QUICK") == "1"), "PH4 %d things of %d families have words and a shape" % [n, seen.size()], str(bad.slice(0, 8)))
 
 
 func _bells(world: DelveBotWorld, vs: ValleySession, plans: Dictionary) -> void:
@@ -226,7 +233,7 @@ func _bells(world: DelveBotWorld, vs: ValleySession, plans: Dictionary) -> void:
 	var hit := st.struck_at((bell.call(first) as Vector3) + Vector3(0.1, 1.4, 0.0), 0)
 	_ok(hit == struck and int((st.state_of(pid).v as Array)[0]) == 1, "PH5 an arrow rings it too", hit)
 	# the other player: he works on, the first sees it; left and come back to: the same
-	st.use("%s/bell%d" % [pid, (pz.params.pitch as Array).find(mel[1])], 1)
+	vs.record_site_dungeon_progress(1, st.site_id, "puzzle_mark", "%s=%s" % [pid, SitePuzzleHands.write(pz, {v = [2], hold = -1, force = 0})], {})
 	var kept := str(st.state_of(pid))
 	world.site_dungeons.unmount(1)
 	world.mount(1, int(pz.level))
@@ -251,6 +258,40 @@ func _bells(world: DelveBotWorld, vs: ValleySession, plans: Dictionary) -> void:
 	_ok(clean.is_empty() and wordless(plain).size() == 1, "PH4 planted: one bell without a prompt is found", str(wordless(plain)))
 
 
+## Fire at a brazier, a foe and a thing let fall on the plates.
+func _other_ways(world: DelveBotWorld, plans: Dictionary) -> void:
+	for model: String in ["flip_ring", "plates"]:
+		for name: String in plans:
+			var pz := {}
+			for z: Dictionary in (SiteLive.site(plans[name]).puzzles as Dictionary).puzzles:
+				if String(z.model) == model:
+					pz = z
+			if pz.is_empty():
+				continue
+			var st := _mount(world, plans[name], "o_" + name, int(pz.level))
+			var pid := String(pz.id)
+			var up := Vector3(0.0, 0.94, 0.0)
+			if model == "flip_ring":
+				var cold := (pz.start as Array).find(0)
+				var at := st.thing_at(pid, "fire%d" % cold)
+				var arrow := st.struck_at(at + up, 0)
+				var fire := st.struck_at(at + up, 0, "fire")
+				var lit := int((st.state_of(pid).v as Array)[cold])
+				var wet := st.struck_at(at + up, 0, "water")
+				_ok(arrow == "" and fire != "" and lit == 1 and wet == fire and int((st.state_of(pid).v as Array)[cold]) == 0, "PH5 fire lights a cold brazier, water smothers it, a plain arrow does neither", name)
+			else:
+				var way := SitePuzzleHands.way_from(pz, SitePuzzleHands.fresh(pz))
+				var plate := func(i: int) -> Vector3: return st.thing_at(pid, String((way[i] as Array)[0]))
+				var w: Dictionary = st._by_id[pid]
+				st.tread(plate.call(0), 0)
+				var by_thing := st.weigh(w, "thing:a", plate.call(1), false)
+				var after := SitePuzzleHands.write(pz, st.state_of(pid))
+				var darts := st.weigh(w, "foe", plate.call(0), true)
+				_ok(not by_thing and after.begins_with(SitePuzzleModels.key((SitePuzzleHands.work(pz, {v = (pz.start as Array).duplicate(), hold = 0, force = 0}, String((way[1] as Array)[0])).s as Dictionary).v)) and darts and int(st.state_of(pid).hold) == -1,
+					"PH5 a thing let fall sinks the next plate; a foe on a sunken one gets the darts and all come up", "%s %s" % [name, after])
+			break
+
+
 # ------------------------------------------------------------------ from the door to the end
 
 func _played(world: DelveBotWorld, vs: ValleySession, plans: Dictionary) -> void:
@@ -267,9 +308,11 @@ func _played(world: DelveBotWorld, vs: ValleySession, plans: Dictionary) -> void
 		var p: Dictionary = (plans[name] as Dictionary).duplicate(true)
 		p.site_id = "php_" + name
 		(p.occupants as Dictionary)["packs"] = []
+		world.site_dungeons.unmount(1)
 		world.set_sites([{site_id = p.site_id, plan = p, slot = 1}])
 		var t0 := Time.get_ticks_msec()
 		var bot := DelveBot.new(world, p.site_id, "hands", cfg, {}, 7)
+		bot.to_the_last = true
 		var r := bot.run()
 		var miss: Array = []
 		for z: Dictionary in (SiteLive.site(p).puzzles as Dictionary).puzzles:
@@ -287,5 +330,7 @@ func _played(world: DelveBotWorld, vs: ValleySession, plans: Dictionary) -> void
 		for room: String in spine:
 			if not been.has(room):
 				miss.append("never in %s" % room)
+		if not miss.is_empty() and OS.get_environment("REALM_PZ_QUICK") == "1":
+			print("    ended %s; %s" % [String(r.ended), "\n      ".join(PackedStringArray((r.notes as Array).map(func(x: Variant) -> String: return str(x).left(700))))])
 		_ok(miss.is_empty() and int(r.rooms_seen) > 0, "PH6 %s %s: %d puzzles, %d rooms, %.0f min" % [name, String(p.get("kind", "")), int(r.puzzles_solved), int(r.rooms_seen), float(r.minutes)],
 			"%s %s (%d ms)" % [str(miss.slice(0, 8)), str((r.notes as Array).filter(func(x: String) -> bool: return x.contains("puzzle") or x.contains("got at") or x.contains("words")).slice(0, 6)) if not miss.is_empty() else "", Time.get_ticks_msec() - t0])

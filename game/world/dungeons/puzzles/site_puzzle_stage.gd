@@ -30,6 +30,7 @@ var _by_id: Dictionary = {}                    # puzzle id -> work
 var _poll := 0.0
 var _hurts := 0                                # what the last thing worked cost whoever worked it
 var _swing := -1
+var _stood: Dictionary = {}                    # whatever else has weight -> the plate it was last on
 var _from := Vector3.INF                       # where whoever asked last for something to work stood
 var _carry: Dictionary = {}                    # "<puzzle>/<thing>" -> the node that goes with whoever carries it
 
@@ -225,7 +226,7 @@ func prompt(id: String) -> String:
 	var W := words()
 	match kind:
 		"bell": args = {n = _count("notches", int((P.pitch as Array)[n]))}
-		"fire": key = "fire.lit" if int((s.v as Array)[n]) == 1 else "fire.out"
+		"fire": key = "fire.lit" if int((s.v as Array)[n]) == 1 else ("fire.torch" if _torch(_local_slot()) else "fire.out")
 		"weight":
 			args = {n = int((P.masses as Array)[n])}
 			key = "weight.held" if int(s.hold) == n else "weight"
@@ -235,7 +236,7 @@ func prompt(id: String) -> String:
 		"ring": args = {n = _count("nth", n)}
 		"dial": args = {what = option(pz, n, int((s.v as Array)[n]))}
 		"niche":
-			args = {what = String((P.names as Array)[n]), who = String((P.names as Array)[int((s.v as Array)[n if int(s.hold) < 0 else int(s.hold)])])}
+			args = {n = _count("nth", n), who = String((P.names as Array)[int((s.v as Array)[n if int(s.hold) < 0 else int(s.hold)])])}
 			key = "niche.held" if int(s.hold) >= 0 else "niche"
 		"lock": key = "lock.key" if int((s.v as Array)[0]) == 1 else "lock"
 		"lever": key = "lever.up" if int((s.v as Array)[n]) == 1 else "lever.down"
@@ -484,6 +485,8 @@ func _physics_process(dt: float) -> void:
 		_poll = 0.0
 		for w: Dictionary in works:
 			_show(w, false)
+			if String(w.model) == "plates" and bool(w.here):
+				_weights(w)
 	var p := _player()
 	if p == null or p.is_down():
 		return
@@ -528,6 +531,58 @@ func tread(at: Vector3, who: int) -> int:
 	return -1
 
 
+## What else has weight: a foe that runs over the plates while he is on his way, and a thing let fall on one. The next plate
+## sinks under it as under his foot; under a sunken one the darts fly, at the foe.
+func _weights(w: Dictionary) -> void:
+	var s := state_of(String(w.id))
+	if bool(s.solved) or int(s.hold) < 0:
+		_stood.clear()
+		return
+	var best: Variant = sd.state(slot).get("bestiary", null)
+	if best is DungeonBestiary and is_instance_valid(best):
+		for rec: Dictionary in (best as DungeonBestiary).occupants:
+			if bool(rec.alive) and weigh(w, String(rec.id), (best as DungeonBestiary).cell_to_world(rec.cell as Vector3), true):
+				(best as DungeonBestiary)._damage_occupant(rec, 14.0, "pierce", _local_slot(), Vector3.FORWARD, 0, "trap")
+	var v := _valley()
+	var fights: Variant = v.get(&"combat_encounters") if v != null else null
+	if fights is Object and is_instance_valid(fights):
+		for d: Dictionary in (fights as Object).get(&"_loot_drops"):
+			if not bool(d.get("picked_up", false)) and d.get("pos", null) is Vector3:
+				weigh(w, "thing:%s" % str(d.get("id", d.pos)), d.pos, false)
+
+
+## Something heavy (`what`) is at `at`: true when the darts flew at it.
+func weigh(w: Dictionary, what: String, at: Vector3, alive: bool) -> bool:
+	var b: Dictionary = w.board
+	var cell := sd.world_cell(slot, at)
+	var c := SitePuzzlePieces.cell_under(b, cell) if absf(cell.y - float(b.y)) <= 8.0 else Vector2i(-1, -1)
+	var k := -1
+	var piece := {}
+	for p: Dictionary in w.pieces:
+		if p.has("cell") and p.cell == c:
+			k = int(p.n)
+			piece = p
+	if k == int(_stood.get(what, -1)):
+		return false
+	_stood[what] = k
+	var s := state_of(String(w.id))
+	s.erase("solved")
+	if k < 0 or k == int((s.v as Array)[0]) or not SitePuzzleModels.moves("plates", (w.pz as Dictionary).params, s.v).has("step:%d" % k):
+		return false
+	var sunk := (int((s.v as Array)[1]) >> k) & 1 == 1
+	if sunk and not alive:
+		return false
+	var r := SitePuzzleHands.work(w.pz, s, String(piece.id))
+	if sunk:                                         # the darts are the foe's, not his
+		r.events = [{kind = "plate", cell = k}]
+		r.say = "foe_darts"
+		_sound("darts", _at(w, piece))
+	var out := {text = "", results = [], events = [], opened = [], ok = true, why = "", solved = false}
+	_done(w, piece, r, _local_slot(), out)
+	_toast(String(out.text), _local_slot())
+	return sunk
+
+
 ## A blow from `at` along `dir` (flat): a bell answers it, and so does the part that gives. Returns the thing struck, "" none.
 func blow(at: Vector3, dir: Vector3, who: int) -> String:
 	var best := ""
@@ -540,7 +595,8 @@ func blow(at: Vector3, dir: Vector3, who: int) -> String:
 		if bool(s.solved):
 			continue
 		for p: Dictionary in w.pieces:
-			if String(p.kind) != "bell" and String(p.kind) != "heart":
+			var kind := String(p.kind)
+			if kind != "bell" and kind != "heart" and not (kind == "fire" and _torch(who) and int((s.v as Array)[int(p.n)]) == 0):
 				continue
 			var off := place(w, p, s) - at
 			if absf(off.y) > 1.4:
@@ -554,13 +610,23 @@ func blow(at: Vector3, dir: Vector3, who: int) -> String:
 	return best
 
 
-## An arrow, a stone or a bolt has struck at world place `at`: a bell so near to it rings.
-func struck_at(at: Vector3, who: int) -> String:
+## Does `who` carry a burning torch or lantern?
+func _torch(who: int) -> bool:
+	var v := _valley()
+	var c: Variant = v.get(&"carried_light") if v != null else null
+	return c is Object and is_instance_valid(c) and (c as Object).has_method(&"is_lit") and bool((c as Object).call(&"is_lit", who))
+
+
+## An arrow, a stone or a bolt has struck at world place `at`: a bell so near to it rings. What burns (`with` "fire") lights a
+## cold brazier, what is wet or cold ("water") smothers a burning one.
+func struck_at(at: Vector3, who: int, with := "") -> String:
 	for w: Dictionary in works:
 		if not bool(w.here) or bool(state_of(String(w.id)).solved):
 			continue
 		for p: Dictionary in w.pieces:
-			if String(p.kind) == "bell" and _at(w, p).distance_to(at) < 0.55:
+			var kind := String(p.kind)
+			var lit := kind == "fire" and int((state_of(String(w.id)).v as Array)[int(p.n)]) == 1
+			if (kind == "bell" or kind == "fire" and (with == "fire" and not lit or with == "water" and lit)) and _at(w, p).distance_to(at) < (0.55 if kind == "bell" else 0.75):
 				var id := "%s/%s" % [String(w.id), String(p.id)]
 				_toast(String(use(id, who).text), who)
 				return id

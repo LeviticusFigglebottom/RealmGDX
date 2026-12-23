@@ -4,11 +4,11 @@
  "doc": "The words, sounds and colours of the dungeon puzzles worked by hand (SitePuzzleStage). `prompts`: what the key does at a thing, by its kind and, after the dot, how it stands. `say`: the answer to a move that does nothing or goes wrong. `told`: what a move shows, for whoever cannot hear or see it well. `sounds`: when -> [cue, pitch, decibels]; a bell's pitch is its own. {n} {of} {what} {who} {side} are filled in.",
  "prompts": {
   "bell": "Ring the bell with {n}",
-  "fire.out": "Light it", "fire.lit": "Smother it",
+  "fire.out": "Strike a light to it", "fire.torch": "Light it from your torch", "fire.lit": "Smother it",
   "weight": "Lift the weight of {n} stone", "weight.held": "Set it back",
   "pan.held": "Lay it in the {side} pan", "pan": "Take from the {side} pan",
   "mirror": "Turn the mirror", "ring": "Turn the {n} ring", "dial": "Turn the ring: {what}", "press": "Press the heart of the seal",
-  "niche": "Lift {who} from the niche of {what}", "niche.held": "Lay {who} in the niche of {what}",
+  "niche": "Lift the bones of {who}", "niche.held": "Lay {who} in the {n} niche",
   "lock": "Try the great lock", "lock.key": "Turn the key", "key": "Take the key",
   "lever.up": "Pull the lever down", "lever.down": "Push the lever up", "handle": "Try the handle",
   "gutter": "Turn the gutter", "statue": "Push the statue", "winch": "Wind the statue back",
@@ -22,7 +22,7 @@
   "hands_full": "Your hands are full.", "nothing_there": "There is nothing in it.", "no_use": "It does not move.",
   "no_key": "It wants its key. Something of that shape must hang elsewhere.", "stuck": "It will not go that way.",
   "too_far": "The plates come up again: only the next one beside your foot counts.",
-  "stepped_off": "Behind you the plates come up again.", "sunken_twice": "A plate already down gives under you. Darts fly, and the plates come up.",
+  "foe_darts": "The darts fly at whoever ran over a sunken plate, and the plates come up.", "stepped_off": "Behind you the plates come up again.", "sunken_twice": "A plate already down gives under you. Darts fly, and the plates come up.",
   "elsewhere": "More of it must be cut into a stone you have passed or missed.", "known": "You remember:"
  },
  "told": {

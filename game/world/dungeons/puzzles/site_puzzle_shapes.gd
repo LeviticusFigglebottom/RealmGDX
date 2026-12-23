@@ -114,7 +114,7 @@ static func build(st: SitePuzzleStage, w: Dictionary, p: Dictionary) -> void:
 		var arm := _hang(st, "arm", host, Vector3(0.0, 26.0 * S, 0.17))
 		nodes["scale"] = arm
 		for i in 2:
-			nodes["pan_%d" % i] = _hang(st, "pan", arm, Vector3(-0.94 if i == 0 else 0.94, 0.0, 0.0))
+			nodes["pan%d" % i] = _hang(st, "pan", arm, Vector3(-0.94 if i == 0 else 0.94, 0.0, 0.0))
 		nodes["scale_pointer"] = _hang(st, "pointer", arm, Vector3(0.0, 0.0, 0.05))
 		return
 	if String(p.kind) == "basin":
@@ -283,7 +283,7 @@ static func pose(st: SitePuzzleStage, w: Dictionary, s: Dictionary, at_once: boo
 				var tilt := clampf(float(SitePuzzleModels.balance_diff(P, v)) * 0.045, -0.24, 0.24)
 				_turn(st, n, ^"rotation:z", tilt, at_once)
 				for k in 2:
-					_turn(st, N["pan_%d" % k], ^"rotation:z", -tilt, at_once)
+					_turn(st, N["pan%d" % k], ^"rotation:z", -tilt, at_once)
 			"mirror": _turn(st, n, ^"rotation:y", PI * 0.25 if int(v[i]) == 0 else -PI * 0.25, at_once)
 			"ring": _turn(st, n, ^"rotation:z", -TAU * float(int(v[i])) / float(P.positions), at_once)
 			"dial": _turn(st, n, ^"rotation:z", -TAU * float(int(v[i])) / float(((P.options as Array)[i] as Array).size()), at_once)
@@ -349,7 +349,7 @@ static func _weight(st: SitePuzzleStage, w: Dictionary, p: Dictionary, s: Dictio
 	var to: Node3D = host
 	var at := Vector3(0.0, 9.0 * S, 0.0)
 	if int(v[i]) != 0:
-		to = (w.nodes as Dictionary)["pan_%d" % (int(v[i]) - 1)]
+		to = (w.nodes as Dictionary)["pan%d" % (int(v[i]) - 1)]
 		var before := 0
 		for k in i:
 			before += int(int(v[k]) == int(v[i]))
@@ -449,7 +449,7 @@ static func _ray(st: SitePuzzleStage, w: Dictionary, v: Array) -> void:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.position = (a + e) * 0.5 + Vector3(0.0, up, 0.0)
 		ray.add_child(mi)
-	var lit := way.back() == _outside(P, P.recv)
+	var lit: bool = way[way.size() - 1] == _outside(P, P.recv)
 	var crystal: Node3D = (w.nodes as Dictionary)["crystal"]
 	var lamp := crystal.get_node_or_null(^"Lit") as OmniLight3D
 	if lamp == null:
@@ -510,7 +510,7 @@ static func _cut(key: String, pal: VoxelPalette) -> ArrayMesh:
 	var a := key.split(":")
 	var n := a[1].to_int() if a.size() > 1 else 0
 	var m := a[2].to_int() if a.size() > 2 else 0
-	var k: Chisel
+	var k: Chisel = null
 	match a[0]:
 		"bell":                                       # the deeper the voice the bigger; its notches stand on its shoulder
 			var tall := 20 - n * 2
@@ -596,8 +596,6 @@ static func _cut(key: String, pal: VoxelPalette) -> ArrayMesh:
 			k.box(Vector3i(-3, 4, 1), Vector3i(3, 4, 3), &"bone")
 			var band: StringName = [BRIGHT, DARK_METAL, &"rug", &"dmoss", &"clay", &"book", &"potion"][posmod(n, 7)]   # theme-lint: ok (VoxelPalette group ids)
 			k.turned(10, 10, func(_y: int) -> float: return 3.9, band, 1.2)
-			for i in n + 1:                              # whose they are, counted on the cloth's hem
-				k.dot(-8 + i * 2, 1, 5, band)
 		"key":
 			k = Chisel.new(pal, Vector3i(4, 20, 2), 16)
 			for q in 12:
@@ -702,4 +700,4 @@ static func _cut(key: String, pal: VoxelPalette) -> ArrayMesh:
 			k.turned(25, 28, func(_y: int) -> float: return 5.2, DARK_METAL)
 			for y in range(6, 20):                          # the crack that shows it gives
 				k.dot(posmod(floori(y / 3.0), 3) - 1, y, 4, &"dark")
-	return k.mesh() if k != null else null
+	return k.mesh()

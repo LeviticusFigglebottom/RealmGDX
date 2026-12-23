@@ -78,6 +78,7 @@ var _epoch := 0                    # grid rebuilds (a path planned before one is
 var _read_room: Dictionary = {}     # stone, patch, gaze or ward -> read or not (_reads)
 var _last_tell := -99.0           # sim time any foe near was last seen winding up
 var _clear_goal := Vector3.INF    # where he goes to have a clear line at a foe behind a corner
+var to_the_last := false            # he goes on when the place is cleared, until nothing is left to do (the puzzles' gate)
 var doors_open := false             # the level stands with every door open (the boss duels: the way to him is won)
 var _open_until := -1.0           # sim time until which the foe that struck at nothing stands open
 var boss_done_at := -1.0           # sim time the boss fell or was settled
@@ -85,7 +86,7 @@ var _flee_to := Vector3.INF        # where he runs from under a stone or off a f
 var _flee_until := -1.0
 var _hunted: Dictionary = {}       # dweller id -> times he went after it when nothing else was left
 var _refused: Dictionary = {}      # [level, point id] -> _progress() when it was refused
-var _refused_puzzles: Dictionary = {}   # puzzle id -> _things_done when its key was missing
+var _refused_puzzles: Dictionary = {}   # puzzle id -> _learnt() when its key or what is told of it was missing
 var _things_done := 0               # bells rung, levers pulled, stones read
 var _hops := 0                      # levels changed since anything new happened (a guard against shuttling)
 
@@ -159,7 +160,7 @@ func run() -> Dictionary:
 		if verbose:
 			print("  bot %s a=%d t=%.0fs lv=%d room=%s seen=%d hp=%.0f deaths=%d ms=%d" % [skill_id, _actions, t, level, _cur_room,
 				int(out.rooms_seen), hero.hp, int(out.deaths), Time.get_ticks_msec()], " ", str(prof))
-		if _is_cleared():
+		if _is_cleared() and not to_the_last:
 			out.ended = "cleared"
 			break
 		if t > cap_s:
@@ -953,7 +954,7 @@ func _next_task() -> Dictionary:
 			continue
 		if String(sp.kind) == "puzzle" and save.is_puzzle_solved(site_id, String(sp.ref)):
 			continue
-		if String(sp.kind) == "puzzle" and int(_refused_puzzles.get(String(sp.ref), -1)) == _things_done:
+		if String(sp.kind) == "puzzle" and int(_refused_puzzles.get(String(sp.ref), -1)) == _learnt():
 			continue                                 # he waits for its key
 		if String(sp.kind) != "puzzle" and String(sp.kind) != "thing" and not (m.read as Dictionary).has("roll:" + sid):
 			(m.read as Dictionary)["roll:" + sid] = true
@@ -1079,6 +1080,8 @@ func _use_s(sid: String) -> void:
 		match String(how):
 			"solve":
 				if not _clues_known(pz):
+					(m.read as Dictionary).erase(sid)  # he comes back when he has seen more
+					_refused_puzzles[pid] = _learnt()
 					continue
 				got = _work_by_hand(pid, pz)
 				if got:
@@ -1123,7 +1126,7 @@ func _work_by_hand(pid: String, pz: Dictionary) -> bool:
 		var id := String(step[0])
 		if id == "key0" and int((st.state_of(pid).v as Array)[0]) == 0 and not st.has_thing(pid, "key0"):
 			(mem[level].read as Dictionary).erase("puzzle:" + pid)
-			_refused_puzzles[pid] = _things_done
+			_refused_puzzles[pid] = _learnt()
 			return false                           # the key hangs in another room: he comes back with it
 		var r := _tread_on(pid, id) if id.begins_with("plate") else _work_thing(pid, id, step[1])
 		if r.is_empty() or not bool(r.get("ok", false)):
@@ -1391,6 +1394,9 @@ func _work_left(lv: int) -> bool:
 		if int(pk.get("level", -1)) == lv and String(pk.get("role", "")) != "wander" and not (st.packs_slain as Array).has(SiteDungeonSave.pack_key(pk)):
 			return true
 	var m: Dictionary = mem[lv]
+	for pid: String in _refused_puzzles:           # one he could not do then, and has learnt more since
+		if int(SiteLive.puzzle_of(plan, pid).get("level", -1)) == lv and not save.is_puzzle_solved(site_id, pid) and int(_refused_puzzles[pid]) != _learnt():
+			return true
 	if int(m.get("seen_all_at", -1)) == int(_opened_count()):
 		return false
 	return true
@@ -1399,6 +1405,11 @@ func _work_left(lv: int) -> bool:
 ## What he has got done here so far: a thing refused once is worth another try when this has moved.
 func _progress() -> int:
 	return _opened_count() + int(out.puzzles_solved) + int(out.puzzles_forced) + int(out.puzzles_skipped)
+
+
+## Rooms seen and things worked: more of it, and a puzzle he could not do is worth another look.
+func _learnt() -> int:
+	return _things_done + int(out.rooms_seen)
 
 
 func _opened_count() -> int:

@@ -5006,7 +5006,8 @@ func _on_player_projectile_impacted(hit_info: Dictionary) -> void:
 	var below := site_dungeon_slot_here() if _in_dungeon else -1
 	var works := world.site_dungeons.puzzle_stage(below) if below >= 0 else null
 	if works != null and hit_info.get("position", null) is Vector3:
-		works.struck_at(hit_info["position"] as Vector3, local_slot)      # an arrow rings a bell
+		var el := String(hit_info.get("element", "")) if String(hit_info.get("variant", "")) == "spell_bolt" else ""
+		works.struck_at(hit_info["position"] as Vector3, local_slot, "fire" if el == "fire" or String(hit_info.get("variant", "")) == "fire_arrow" else ("water" if el == "water" or el == "frost" else ""))   # an arrow rings a bell
 
 
 func _tick_live_combat(dt: float) -> void:

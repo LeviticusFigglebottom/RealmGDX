@@ -36,6 +36,7 @@ static func lay(built: Dictionary, plan: Dictionary, level: int) -> Array:
 		var w := {id = pid, family = String(pz.family), model = String(pz.model), room = String(pz.room), level = int(pz.level), here = here, pieces = [], tablets = []}
 		if here:
 			_puzzle(built, plan, level, pz, w, plans)
+		var away := false
 		for i in (pz.clues as Array).size():            # what is cut in another room, and the key that hangs there
 			var c: Dictionary = pz.clues[i]
 			var room := String(c.room)
@@ -43,13 +44,15 @@ static func lay(built: Dictionary, plan: Dictionary, level: int) -> Array:
 			if room == String(pz.room) and kind != "key" or not (built.rooms as Dictionary).has(room):
 				continue
 			todo.append([room, kind, i, w])
-		if here or not todo.filter(func(t: Array) -> bool: return t[3] == w).is_empty():
+			away = true
+		if here or away:
 			works.append(w)
 	for t: Array in todo:
 		var sp := _space(built, plan, level, String(t[0]), plans)
-		var got := sp.along([FOOT[t[1]]], "")
-		var piece := {id = "%s%d" % ["key" if t[1] == "key" else "clue", 0 if t[1] == "key" else int(t[2])], kind = String(t[1]), n = int(t[2]), room = String(t[0])}
-		_put_piece(built, sp, piece, got[0], FOOT[t[1]])
+		var kind := String(t[1])
+		var got := sp.along([FOOT[kind]], "")
+		var piece := {id = "key0" if kind == "key" else "clue%d" % int(t[2]), kind = kind, n = int(t[2]), room = String(t[0])}
+		_put_piece(built, sp, piece, got[0], FOOT[kind])
 		(t[3].pieces as Array).append(piece)
 	built["works"] = works
 	return works
@@ -257,6 +260,8 @@ static func _put_piece(built: Dictionary, sp: Space, piece: Dictionary, spot: Di
 			b.box(5, 7, -4, 6, 18, 4, &"dflag")
 			b.box(-5, 7, -4, 4, 18, -4, &"dcobble")
 			b.box(-7, 19, -4, 6, 21, 4, &"dflag")
+			for i in int(piece.n) + 1:                           # which it is, from the door inward
+				b.box(-6 + i * 2, 2, 5, -6 + i * 2, 4, 5, &"dplaster")
 		"lock":
 			b.box(-8, 0, -3, 7, 22, 0, &"dtimber")
 			b.box(-8, 3, 1, 7, 4, 1, DARK_METAL)
