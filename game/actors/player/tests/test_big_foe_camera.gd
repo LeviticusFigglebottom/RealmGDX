@@ -166,8 +166,9 @@ func _framed(pc: PlayerController, f: Figure, height: float, radius: float, feet
 				out.append("%.1f m %s %s" % [gap, k, at])
 		var crest := _where(pc, asked["his crest"])
 		var breast := _where(pc, foe + Vector3(0.0, height * 0.45, 0.0))
-		if breast.y > 0.05 or crest.y < 0.1 or crest.y > 0.75 or absf(crest.x) > 0.35:
-			out.append("%.1f m the middle: breast %s crest %s" % [gap, breast, crest])
+		var belt := _where(pc, feet + Vector3(0.0, 0.95, 0.0))      # (the middle lies on him: his crest a quarter below the edge, his chest over the middle, the hero's belt under it)
+		if breast.y < 0.0 or crest.y < 0.3 or crest.y > 0.65 or absf(crest.x) > 0.35 or belt.y > 0.1:
+			out.append("%.1f m the middle: breast %s crest %s belt %s" % [gap, breast, crest, belt])
 	pc.lock.clear()
 	return out
 
