@@ -21,7 +21,7 @@ func _run() -> void:
 	var j := await LJ.begin(self, "we_fire")
 	v = j.get("v")
 	if not _gate("WF0", bool(j.get("ok", false)), "New Journey boots", String(j.get("error", ""))):
-		_end()
+		_over()
 		return
 	slot = v.local_slot
 	await _frames(30)
@@ -33,10 +33,10 @@ func _run() -> void:
 	var errs: Array = _log.get(&"errors") if _log.get(&"errors") is Array else []
 	_gate("WF6", errs.is_empty(), "no script errors", str(errs.slice(0, 3)))
 	await LJ.finish(self, j)
-	_end()
+	_over()
 
 
-func _end() -> void:
+func _over() -> void:
 	OS.remove_logger(_log)
 	print("SUMMARY %s %d/%d" % ["PASS" if fails == 0 else "FAIL", checks - fails, checks])
 	quit(fails)

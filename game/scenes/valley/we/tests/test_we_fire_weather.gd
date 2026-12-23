@@ -40,13 +40,13 @@ func _initialize() -> void:
 	quit(fails)
 
 
-## Burning cells after STEPS under rain of strength `damp`, lit on the thatch or `deep` cells below it.
-func _burn(damp: float, deep: int, drops := true) -> Dictionary:
+## Burning cells after STEPS under rain of strength `damp`, lit on the thatch, or in the room (`indoors`).
+func _burn(damp: float, indoors: bool, drops := true) -> Dictionary:
 	var r: RefCounted = Rig.new()
 	r.setup({}, reg, data)
 	var s: ValleyMatterSite = r.site
 	var top := s.region.cell_to_world(Vector3(ValleySiteRain.roof_cell(s.region, Vector3(0.6, 0.0, 0.6))))
-	s.region.add_heat(0, top - Vector3(0.0, deep / 16.0, 0.0), 4.0, 1200.0)
+	s.region.add_heat(0, _in_room(s.region) if indoors else top, 4.0, 1200.0)
 	s.rain_now = damp if drops else 0.0
 	var us := PackedInt32Array()
 	for k in STEPS:
@@ -56,22 +56,39 @@ func _burn(damp: float, deep: int, drops := true) -> Dictionary:
 		us.append(Time.get_ticks_usec() - t0)
 	us.sort()
 	var out := {"burning": s.burning_estimate(), "median_us": us[us.size() / 2], "p95_us": us[int(us.size() * 0.95)], "put_out": s.rain.put_out}
-	print("  damp %.2f deep %d drops %s: %s" % [damp, deep, drops, out])
+	print("  damp %.2f indoors %s drops %s: %s" % [damp, indoors, drops, out])
 	r.free_all()
 	return out
 
 
+## Something of wood that stands under the roof with a metre of air over it.
+func _in_room(r: MatterRegion) -> Vector3:
+	for k in 200:
+		var x := r.size.x / 2 + (k % 20) * 2 - 20
+		var z := 40 + (k / 20) * 5
+		var air := -1
+		for y in range(r.size.y - 1, 8, -1):
+			var m: int = r.sim.get_cell(Vector3i(x, y, z))
+			if m == 0 or r.phase_of[m] > MatterRegion.PHASE_POWDER:
+				air = air + 1 if air >= 0 else -1
+			else:
+				if air > 16 and r.fuel_of[m] > 0.0:
+					return r.cell_to_world(Vector3(x + 0.5, y + 0.5, z + 0.5))
+				air = 0                              # under something now
+	return Vector3.ZERO
+
+
 func _rain() -> void:
-	var dry := _burn(0.0, 0)
-	var storm := _burn(0.85, 0)
-	var rain := _burn(0.55, 0)
-	var no_drops := _burn(0.85, 0, false)
+	var dry := _burn(0.0, false)
+	var storm := _burn(0.85, false)
+	var rain := _burn(0.55, false)
+	var no_drops := _burn(0.85, false, false)
 	_ok(float(storm.burning) < 0.1 * float(dry.burning) and float(rain.burning) < 0.35 * float(dry.burning),
 		"R1 on the open thatch: %d burning dry, %d in rain, %d in a storm after 20 s" % [dry.burning, rain.burning, storm.burning])
 	_ok(not float(no_drops.burning) < 0.1 * float(dry.burning), "R1 PLANTED: without the drops the storm's fire burns like the dry one (%d)" % no_drops.burning)
-	var room := _burn(0.85, 24)
+	var room := _burn(0.85, true)
 	_ok(float(room.burning) > 200.0, "R2 lit in the room under the roof it burns on in the same storm (%d)" % room.burning)
-	_ok(int(room.median_us) < 1500, "R3 the rain on a burning house: median %d us, p95 %d us a step, inside the worker's step" % [room.median_us, room.p95_us])
+	_ok(int(storm.median_us) < 1500, "R3 the rain on a burning house: median %d us, p95 %d us a step, inside the worker's step" % [storm.median_us, storm.p95_us])
 
 
 func _caster(near: Vector3) -> ValleySpellCaster:
