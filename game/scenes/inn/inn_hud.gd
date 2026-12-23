@@ -859,7 +859,7 @@ func _set_spell(idx: int, stance: String, weapon := "") -> void:
 		l.text = ("◆ " + nm) if chosen else nm
 		l.add_theme_color_override(&"font_color", gilt if chosen else Color(ink, 0.78))
 	_spell = _spell_names[clampi(idx, 0, _spell_names.size() - 1)]
-	_stance.text = "%s stance" % stance.capitalize() if stance != "" else ""
+	_stance.text = ScreenWords.w("inn.hud.stance", {"stance": stance.capitalize()}) if stance != "" else ""
 	if weapon != "":
 		_stance.text = weapon + ("  ·  " + _stance.text if _stance.text != "" else "")
 	_layout_spell()

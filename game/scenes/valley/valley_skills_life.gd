@@ -412,7 +412,7 @@ func _present_card(lv: Node, notice: Dictionary) -> void:
 			{"k": ScreenWords.w("valley.road_encounters.your_purse"), "v": VoiceWords.money(int(s.surfaces.coin_of(slot)))},
 			{"k": ScreenWords.w("valley.skills_life.today"), "v": ScreenWords.w("valley.skills_life.one_lesson_an_hour_long") if lessons.left_today(slot) > 0
 				else ScreenWords.w("valley.skills_life.taken_again_after_dawn", {"at": String(lessons.bound_check(slot, "lesson")["at"])})},
-			{"k": ScreenWords.w("valley.skills_life.he_teaches_to"), "v": "level %d" % ValleySkillLessons.LESSON_MAX_LEVEL},
+			{"k": ScreenWords.w("valley.skills_life.he_teaches_to"), "v": ScreenWords.w("valley.skills_life.level", {"lesson_max_level": int(ValleySkillLessons.LESSON_MAX_LEVEL)})},
 		],
 		"notice": notice,
 		"choices": choices,

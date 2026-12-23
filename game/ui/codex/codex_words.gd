@@ -246,7 +246,7 @@ static func _lair(out: Dictionary, meta: Dictionary) -> void:
 	var km := int(round(float(int(meta.get("raid_radius_km_tenths", 60))) / 10.0))
 	out["under"] = ScreenWords.w("codex.page.a_lair")
 	out["facts"] = [[ScreenWords.w("codex.page.how_many"), ScreenWords.w("codex.page.one_or_a_few") if cap <= 4 else ScreenWords.w("codex.page.a_dozen_at_most") if cap <= 12 else ScreenWords.w("codex.page.a_whole_camp_of_them") if cap <= 30 else ScreenWords.w("codex.page.more_than_one_can_count")],
-		[ScreenWords.w("codex.page.they_come_out_as_far_as"), "%d kilometres" % km if km > 0 else ScreenWords.w("codex.page.the_door")],
+		[ScreenWords.w("codex.page.they_come_out_as_far_as"), ScreenWords.w("codex.page.kilometres", {"km": km}) if km > 0 else ScreenWords.w("codex.page.the_door")],
 		[ScreenWords.w("codex.page.once_cleared"), ScreenWords.w(CLEARED.get(String(meta.get("on_cleared", "")), words(String(meta.get("on_cleared", "")))))]]
 
 
@@ -254,7 +254,7 @@ static func _arms(out: Dictionary, _entry: Dictionary, meta: Dictionary) -> void
 	out["kind"] = ScreenWords.w("codex.page.arms")
 	var blazon := String(meta.get("blazon", ""))
 	var a_realm := int(meta.get("faction_id", 0)) > 0 or String(meta.get("capital_name", "")) != ""
-	out["under"] = "%s, with a %s" % [words(String(meta.get("division", "plain"))), low(String(meta.get("charge", ScreenWords.w("codex.page.blank_field"))))]
+	out["under"] = ScreenWords.w("codex.page.with_a", {"division": words(String(meta.get("division", "plain"))), "charge": low(String(meta.get("charge", ScreenWords.w("codex.page.blank_field"))))})
 	out["line"] = ScreenWords.w("codex.page.as_the_heralds_say_it", {"blazon": blazon.trim_suffix(".")}) if blazon != "" else ScreenWords.w("codex.page.a_shield_nobody_has_described")
 	if not a_realm:
 		out["facts"] = [[ScreenWords.w("codex.page.borne_by"), ScreenWords.w("codex.page.the_old_houses_of_this_people")]]
@@ -267,7 +267,7 @@ static func _arms(out: Dictionary, _entry: Dictionary, meta: Dictionary) -> void
 static func _school(out: Dictionary, meta: Dictionary, known: bool) -> void:
 	out["kind"] = ScreenWords.w("codex.page.school_of_magic")
 	out["under"] = {"harmful": ScreenWords.w("codex.page.its_use_on_others_is_a_crime"), "utility": ScreenWords.w("codex.page.allowed_with_care"), "benign": ScreenWords.w("codex.page.welcome_almost_anywhere"), "feared": ScreenWords.w("codex.page.feared_and_often_forbidden")}.get(String(meta.get("legality_base", "")), "")
-	out["facts"] = [[ScreenWords.w("codex.page.who_works_it"), words(String(meta.get("practitioner", "")))], [ScreenWords.w("codex.page.the_least_it_asks"), "%d will" % int(meta.get("base_cost", 6))],
+	out["facts"] = [[ScreenWords.w("codex.page.who_works_it"), words(String(meta.get("practitioner", "")))], [ScreenWords.w("codex.page.the_least_it_asks"), ScreenWords.w("codex.page.will", {"base_cost": int(meta.get("base_cost", 6))})],
 		[ScreenWords.w("codex.page.fed_by"), listed(meta.get("paired_reagents", []))], [ScreenWords.w("codex.page.spells"), listed(meta.get("sample_spells", []), 5) if known else ScreenWords.w(FACT_UNKNOWN)]]
 
 
@@ -277,8 +277,8 @@ static func _form(out: Dictionary, meta: Dictionary) -> void:
 	var c := int(meta.get("cost_mult_tenths", 10))
 	out["title"] = String(meta.get("form_name", out["title"]))
 	out["under"] = ScreenWords.w("codex.page.close_to_the_hand") if r <= 3 else ScreenWords.w("codex.page.reaches_about_metres", {"r": r})
-	out["facts"] = [[ScreenWords.w("codex.page.reach"), ScreenWords.w("codex.page.an_arms_length") if r <= 3 else "%d metres" % r], [ScreenWords.w("codex.page.asks"), ScreenWords.w("codex.page.less_will_than_most") if c < 10 else ScreenWords.w("codex.page.as_much_will_as_most") if c == 10 else ScreenWords.w("codex.page.more_will_than_most") if c < 20 else ScreenWords.w("codex.page.a_great_deal_of_will")],
-		[ScreenWords.w("codex.page.seen_from"), "%d metres" % int(meta.get("witness_radius_m", 15))]]
+	out["facts"] = [[ScreenWords.w("codex.page.reach"), ScreenWords.w("codex.page.an_arms_length") if r <= 3 else ScreenWords.w("codex.page.metres", {"r": r})], [ScreenWords.w("codex.page.asks"), ScreenWords.w("codex.page.less_will_than_most") if c < 10 else ScreenWords.w("codex.page.as_much_will_as_most") if c == 10 else ScreenWords.w("codex.page.more_will_than_most") if c < 20 else ScreenWords.w("codex.page.a_great_deal_of_will")],
+		[ScreenWords.w("codex.page.seen_from"), ScreenWords.w("codex.page.metres_2", {"witness_radius_m": int(meta.get("witness_radius_m", 15))})]]
 
 
 static func _reagent(out: Dictionary, meta: Dictionary) -> void:
@@ -352,7 +352,7 @@ static func _institution(out: Dictionary, entry: Dictionary, meta: Dictionary, k
 			out["under"] = ScreenWords.w("codex.page.about_metres_down", {"depth": depth}) if depth.is_valid_int() else ScreenWords.w("codex.page.under_ground", {"terrain": String(meta.get("terrain", "")).to_lower()})
 			out["facts"] = [[ScreenWords.w("codex.page.found_under"), words(String(meta.get("terrain", "")))], [ScreenWords.w("codex.page.a_cartload_fetches"), coin(int(meta.get("value_per_ton_cp", 40)))]]
 			if depth.is_valid_int():
-				out["facts"].append([ScreenWords.w("codex.page.how_deep"), "%s metres" % depth])
+				out["facts"].append([ScreenWords.w("codex.page.how_deep"), ScreenWords.w("codex.page.metres_3", {"depth": depth})])
 		"law":
 			out["kind"] = ScreenWords.w("codex.page.law")
 			out["under"] = ScreenWords.w("codex.page.who_inherits")
@@ -390,7 +390,7 @@ static func _institution(out: Dictionary, entry: Dictionary, meta: Dictionary, k
 			out["kind"] = ScreenWords.w("codex.page.free_company")
 			out["line"] = ScreenWords.w("codex.page.soldiers_for_hire_for_a_war_a")
 			out["under"] = ScreenWords.w("codex.page.a_day_for_each", {"daily_wage_cp": coin(int(meta.get("daily_wage_cp", 0)))})
-			out["facts"] = [[ScreenWords.w("codex.page.pay_each_day"), "%s a head" % coin(int(meta.get("daily_wage_cp", 0)))], [ScreenWords.w("codex.page.in_a_fight"), ScreenWords.w("codex.page.strong") if int(meta.get("combat_power", 10)) >= 16 else ScreenWords.w("codex.page.steady")]]
+			out["facts"] = [[ScreenWords.w("codex.page.pay_each_day"), ScreenWords.w("codex.page.a_head", {"daily_wage_cp": coin(int(meta.get("daily_wage_cp", 0)))})], [ScreenWords.w("codex.page.in_a_fight"), ScreenWords.w("codex.page.strong") if int(meta.get("combat_power", 10)) >= 16 else ScreenWords.w("codex.page.steady")]]
 			out["notes"] = ScreenWords.w("codex.page.leave_them_unpaid_and_they")
 
 

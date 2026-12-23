@@ -264,7 +264,7 @@ func open_court(lv: Node) -> Dictionary:
 			{"id": "plead_guilty", "text": ScreenWords.w("valley.law_life.plead_guilty"), "enabled": true, "hint": ScreenWords.w("valley.law_life.the_court_is_gentler_with_the")},
 			{"id": "plead_not_guilty", "text": ScreenWords.w("valley.law_life.plead_not_guilty"), "enabled": true, "hint": ScreenWords.w("valley.law_life.the_witnesses_are_heard_if_they")},
 		]
-	return _present(lv, "court", {"title": ScreenWords.w("valley.law_life.the_assize"), "subtitle": "%s's court" % String(lv.get(&"session").call(&"settlement_name")), "body": body, "facts": facts,
+	return _present(lv, "court", {"title": ScreenWords.w("valley.law_life.the_assize"), "subtitle": ScreenWords.w("valley.law_life.s_court", {"session": String(lv.get(&"session").call(&"settlement_name"))}), "body": body, "facts": facts,
 		"choices": choices, "realm_material": "manuscript"})
 
 
@@ -319,7 +319,7 @@ func open_fence(lv: Node) -> Dictionary:
 	if job.is_empty():
 		choices.append({"id": "take_job", "text": ScreenWords.w("valley.law_life.ask_for_work"), "enabled": true, "hint": ScreenWords.w("valley.law_life.the_nightmarket_cutpurses_pay")})
 	elif String(job.get("stage", "")) == "delivered":
-		choices.append({"id": "collect_job", "text": ScreenWords.w("valley.law_life.tell_him_the_parcel_is_at_the"), "enabled": true, "hint": "%s waiting." % VoiceWords.money(int(job.reward))})
+		choices.append({"id": "collect_job", "text": ScreenWords.w("valley.law_life.tell_him_the_parcel_is_at_the"), "enabled": true, "hint": ScreenWords.w("valley.law_life.waiting", {"money": VoiceWords.money(int(job.reward))})})
 	var h := lw.heat()
 	return _present(lv, "fence", {"title": ScreenWords.w("valley.law_life.the_hooded_man"), "subtitle": ScreenWords.w("valley.law_life.behind_the_sunken_flagon"),
 		"body": ScreenWords.w("valley.law_life.a_man_in_a_dark_hood_leans_by"),

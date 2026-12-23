@@ -1655,7 +1655,7 @@ func _run_test_sweep() -> void:
 		reasons.append("dist=%.1fm<20m" % dist_m)
 
 	var ok := reasons.is_empty()
-	var suffix := "" if ok else (" reasons=[%s]" % ", ".join(reasons))
+	var suffix := "" if ok else (" reasons=[%s]" % ", ".join(reasons))  # l10n: ok (a line of the log)
 	print("HAMLET_SWEEP %s settlement=%s(s%d) seed=%d ignite=%d buildings=%d residents=%d frames=%d dist=%.1fm cottage_slot=%d entered=%s green=%s ret_green=%s lane=%s falls=%d respawns=%d nan=%d uncovered=%d med=%.2fms p99=%.2fms worst=%.2fms%s" % [
 		"PASS" if ok else "FAIL", settlement_name, hamlet_settlement, hamlet_seed, ignite_year, buildings, residents,
 		total_frames, dist_m, cottage_slot, str(entered_cottage), str(reached_green), str(returned_green),

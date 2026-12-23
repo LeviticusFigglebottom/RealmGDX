@@ -1111,7 +1111,7 @@ func _exec_sparring_action(sid: int, slot_rec: Dictionary, act_id: String, _opts
 			return {
 				"ok": bool(clash.get("ok", false)),
 				"audio_cue": "clang_metal",
-				"badge": "%s drill" % wfam.capitalize(),
+				"badge": ScreenWords.w("valley.activity_stations.drill", {"wfam": wfam.capitalize()}),
 				"detail": detail,
 				"notice_line": ScreenWords.w("valley.activity_stations.you_drilled_with_the_at_the", {"said": _said(wfam), "arc_words": _arc_words(arc), "said2": _said(outcome)}),
 				"sim_result": {"clash": clash, "hud_descriptor": hud_desc, "weapon_family": wfam},
@@ -1180,7 +1180,7 @@ func _exec_hearth_action(sid: int, _slot_rec: Dictionary, act_id: String, _opts:
 			return {
 				"ok": true,
 				"audio_cue": "fire_hearth",
-				"badge": "%s pottage" % qual.capitalize(),
+				"badge": ScreenWords.w("valley.activity_stations.pottage", {"qual": qual.capitalize()}),
 				"detail": detail,
 				"notice_line": ScreenWords.w("valley.activity_stations.you_cooked_a_venison_pottage_at", {"qual": qual}),
 				"sim_result": {"cook": cook_res, "eat": eat_res},
@@ -1434,7 +1434,7 @@ func _realm_tiles(slot_id: int) -> Array[Dictionary]:
 	var held: Array[String] = []
 	for d_v: Variant in desk.decrees_in_force(slot_id):
 		var d: Dictionary = d_v
-		held.append("%s (%s left)" % [_said(String(d.get("kind_token", ""))), VoiceWords.count(int(d.get("days_left", 0)), "day")])
+		held.append(ScreenWords.w("valley.activity_stations.left", {"kind_token": _said(String(d.get("kind_token", ""))), "days_left": VoiceWords.count(int(d.get("days_left", 0)), "day")}))
 	var dec := ", ".join(held) if not held.is_empty() else "none"
 	return [
 		{"k": ScreenWords.w("valley.activity_stations.the_treasury"), "v": ScreenWords.w("valley.activity_stations.taxes_at_in_the_hundred", {"treasury": VoiceWords.money(int(float(rs.get("treasury", 0.0)))), "tax_rate": "%.0f" % [float(rs.get("tax_rate", 0.0)) * 100.0]})},
@@ -1803,8 +1803,8 @@ func _build_telemetry_tiles(station_id: String, slot_id: int) -> Array[Dictionar
 			var tr := stealth_sim.get_trap_state(_trap_id_for_slot(slot_id))
 			return [
 				{"k": ScreenWords.w("valley.activity_stations.the_lock"), "v": "open" if bool(lk.get("unlocked", false)) else ScreenWords.w("valley.activity_stations.of_set", {"active_pin_index": int(lk.get("active_pin_index", 0)), "pin_count": VoiceWords.count(int(lk.get("pin_count", 5)), "pin")})},
-				{"k": ScreenWords.w("valley.activity_stations.your_pick"), "v": "%s · %s felt" % [_soundness_word(int(sd.get("pick_durability_milli", 0)) * 100 / maxi(1, int(sd.get("pick_max_durability_milli", 3000)))), VoiceWords.count(int(sts.get("false_sets", 0)), ScreenWords.w("valley.activity_stations.false_pin"))]},
-				{"k": ScreenWords.w("valley.activity_stations.the_trap"), "v": "%s · disarmed %s" % ["set" if String(tr.get("state", "armed")) == "armed" else "sprung", VoiceWords.count(int(sts.get("traps_disarmed", 0)), "time")]},
+				{"k": ScreenWords.w("valley.activity_stations.your_pick"), "v": ScreenWords.w("valley.activity_stations.felt", {"pick_max_durability_": _soundness_word(int(sd.get("pick_durability_milli", 0)) * 100 / maxi(1, int(sd.get("pick_max_durability_milli", 3000)))), "false_sets": VoiceWords.count(int(sts.get("false_sets", 0)), ScreenWords.w("valley.activity_stations.false_pin"))})},
+				{"k": ScreenWords.w("valley.activity_stations.the_trap"), "v": ScreenWords.w("valley.activity_stations.disarmed", {"state": "set" if String(tr.get("state", "armed")) == "armed" else "sprung", "traps_disarmed": VoiceWords.count(int(sts.get("traps_disarmed", 0)), "time")})},
 			]
 
 		"royal_stables":
@@ -1826,7 +1826,7 @@ func _build_telemetry_tiles(station_id: String, slot_id: int) -> Array[Dictionar
 			for pk: Variant in pairs.keys():
 				banter_tot += int((pairs[pk] as Dictionary).get("banter_count", 0))
 			var tiles: Array[Dictionary] = [
-				{"k": ScreenWords.w("valley.activity_stations.formation"), "v": "%s, %d sworn" % [_said(String(tac.get("short_code", "SHIELD_WALL"))), int(tac.get("active_companions", 6))]},
+				{"k": ScreenWords.w("valley.activity_stations.formation"), "v": ScreenWords.w("valley.activity_stations.sworn", {"short_code": _said(String(tac.get("short_code", "SHIELD_WALL"))), "active_companions": int(tac.get("active_companions", 6))})},
 				{"k": ScreenWords.w("valley.activity_stations.their_heart"), "v": _said(String(rs.get("morale_state", "steady")))},
 				{"k": ScreenWords.w("valley.activity_stations.it_gives"), "v": _formation_words(int(tac.get("frontal_defence_milli", 1000)), int(tac.get("charge_shock_milli", 1000)))},
 				{"k": ScreenWords.w("valley.activity_stations.at_the_table"), "v": ScreenWords.w("valley.activity_stations.the_banner_is", {"count": VoiceWords.count(banter_tot, "talk"), "war_banner_near": "near" if bool(rs.get("war_banner_near", true)) else "far"})},

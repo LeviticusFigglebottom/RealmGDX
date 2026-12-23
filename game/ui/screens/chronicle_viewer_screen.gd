@@ -602,7 +602,7 @@ func _populate_chapters_from_book_data() -> void:
 			"_chapter": &"places_prices",
 			"event_id": 0,
 			"title": ScreenWords.w("screen.chronicle.caravan", {"orig": orig, "dest": dest}),
-			"subtitle": "%s · %d%% · %d guards" % [st_s, pct, int(c.get("troops", 0))],
+			"subtitle": ScreenWords.w("screen.chronicle.guards", {"st_s": st_s, "pct": pct, "troops": int(c.get("troops", 0))}),
 			"date": st_s,
 			"tag": ScreenWords.w("screen.chronicle.caravan_2"),
 			"place_id": int(c.get("origin", 0)),
@@ -611,7 +611,7 @@ func _populate_chapters_from_book_data() -> void:
 			"worldline": false,
 			"body": ScreenWords.w("screen.chronicle.caravan_travelling_from_to", {"orig": orig, "dest": dest, "st_s": st_s.to_lower(), "pct": pct, "troops": int(c.get("troops", 0)), "guard_strength": "%.1f" % [float(c.get("guard_strength", 0.0))]}),
 			"why": [],
-			"search_blob": ("caravan %s %s %s" % [orig, dest, st_s]).to_lower(),
+			"search_blob": (ScreenWords.w("screen.chronicle.caravan_3", {"orig": orig, "dest": dest, "st_s": st_s})).to_lower(),
 		})
 	_chapter_rows[&"places_prices"] = pp_rows
 
@@ -645,13 +645,13 @@ func _populate_chapters_from_book_data() -> void:
 				"worldline": false,
 				"body": "\"%s\"" % rtxt,
 				"why": why_arr,
-				"search_blob": ("rumour %s %s" % [pname, rtxt]).to_lower(),
+				"search_blob": (ScreenWords.w("screen.chronicle.rumour_2", {"pname": pname, "rtxt": rtxt})).to_lower(),
 			})
 		else:
 			var st_s := String(dr.get("state", "open"))
 			var skind := String(dr.get("kind", "situation")).replace("_", " ").capitalize()
 			var days := int(dr.get("days_remaining", 0))
-			var clock_s := " · %dd left" % days if st_s == "open" and days > 0 else ""
+			var clock_s := ScreenWords.w("screen.chronicle.d_left", {"days": days}) if st_s == "open" and days > 0 else ""
 			var lead := why_arr[0] if not why_arr.is_empty() else ("%s in %s (%s)." % [skind, pname, st_s])
 			deed_rows.append({
 				"_row_id": "deed:%d:%d" % [int(dr.get("situation_id", 0)), di],

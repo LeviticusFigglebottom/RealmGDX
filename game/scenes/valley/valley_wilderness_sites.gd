@@ -1338,7 +1338,7 @@ func _exec_herbalist_action(sid: int, slot_rec: Dictionary, act_id: String, _opt
 			return {
 				"ok": true,
 				"audio_cue": "step_grass",
-				"badge": "%s gathered" % VoiceWords.count(gathered_total, "herb"),
+				"badge": ScreenWords.w("valley.wilderness_sites.gathered", {"count": VoiceWords.count(gathered_total, "herb")}),
 				"detail": detail,
 				"notice_line": ScreenWords.w("valley.wilderness_sites.you_gathered_from_the_herb_beds", {"join": ", ".join(species_notes)}),
 				"sim_result": {
@@ -1762,7 +1762,7 @@ func _exec_quarry_action(sid: int, slot_rec: Dictionary, act_id: String, _opts: 
 			return {
 				"ok": true,
 				"audio_cue": "step_stone_1",
-				"badge": "%s iron" % _richness_word(purity_bp).capitalize(),
+				"badge": ScreenWords.w("valley.wilderness_sites.iron", {"richness_word": _richness_word(purity_bp).capitalize()}),
 				"detail": detail,
 				"notice_line": ScreenWords.w("valley.wilderness_sites.you_tried_the_old_quarrys_vein", {"richness_word": _richness_word(purity_bp), "royalty_bp": int(royalty_bp / 100)}),
 				"sim_result": {
@@ -2096,7 +2096,7 @@ func _build_telemetry_tiles(site_id: String, slot_id: int) -> Array[Dictionary]:
 			var h_st := herbalism_sim.get_slot_state(slot_id)
 			var cat_sz := (h_st.get("herbal_catalog", {}) as Dictionary).size()
 			return [
-				{"k": ScreenWords.w("valley.wilderness_sites.the_beds"), "v": "%s, a meadow (%s)" % [String(herbalism_sim.season).capitalize(), herbalism_sim.weather_state.replace("_", " ")]},
+				{"k": ScreenWords.w("valley.wilderness_sites.the_beds"), "v": ScreenWords.w("valley.wilderness_sites.a_meadow", {"herbalism_sim": String(herbalism_sim.season).capitalize(), "herbalism_sim2": herbalism_sim.weather_state.replace("_", " ")})},
 				{"k": ScreenWords.w("valley.wilderness_sites.herbs_and_poultices"), "v": ScreenWords.w("valley.wilderness_sites.gathered_made", {"herbs_gathered": VoiceWords.count(int(slot_rec["herbs_gathered"]), "herb"), "poultices_brewed": VoiceWords.count(int(slot_rec["poultices_brewed"]), "poultice")})},
 				{"k": ScreenWords.w("valley.wilderness_sites.your_herbal"), "v": "%s · %s" % [VoiceWords.count(cat_sz, "kind"), VoiceWords.count(int(slot_rec["botanical_notes_logged"]), "pressing")]},
 				{"k": ScreenWords.w("valley.wilderness_sites.your_hand_with_herbs"), "v": _hand_word(int(h_st.get("mastery_bps", 1000)))},

@@ -6480,9 +6480,7 @@ func _summarize_pillar_sim(pillar_id: String, pdef: Dictionary, sim_obj: Object)
 	return {
 		"ok": true,
 		"lines": [
-			"%s (%s) [slot %d]: %s | hash=%s" % [
-				title, cls, player_slot, metric_str, sh.substr(0, 12),
-			],
+			ScreenWords.w("hud.slot_hash", {"title": title, "cls": cls, "player_slot": player_slot, "metric_str": metric_str, "sh": sh.substr(0, 12)}),
 		],
 		"data": {
 			"id": pillar_id,

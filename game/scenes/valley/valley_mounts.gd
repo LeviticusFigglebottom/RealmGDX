@@ -1017,7 +1017,7 @@ func _present_card(notice: Dictionary) -> void:
 		(MountData.line("sell") if not (owned.get(slot, {}) as Dictionary).has(hid) else MountData.line("greet"))
 	_card.present({
 		"title": String(MountData.stable().get("name", ScreenWords.w("valley.mounts.harrows_stable"))),
-		"subtitle": "%s, stablemaster" % String(MountData.master().get("name", "")),
+		"subtitle": ScreenWords.w("valley.mounts.stablemaster", {"name": String(MountData.master().get("name", ""))}),
 		"body": body_line,
 		"facts": [{"k": ScreenWords.w("valley.mounts.horse"), "v": ScreenWords.w("valley.mounts.a_bay_mare", {"name": String(MountData.horse(hid).get("name", ""))})},
 			{"k": ScreenWords.w("valley.mounts.price"), "v": VoiceWords.money(price_cp(hid))}],

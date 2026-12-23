@@ -1391,8 +1391,8 @@ static func minutes_of(choice_id: String) -> int:
 static func span_words(minutes: int) -> String:
 	var h := minutes / 60
 	var m := minutes % 60
-	var hw := "%d hour%s" % [h, "" if h == 1 else "s"]
-	var mw := "%d minute%s" % [m, "" if m == 1 else "s"]
+	var hw := ScreenWords.w("valley.land.hour", {"h": int(h), "h2": "" if h == 1 else "s"})
+	var mw := ScreenWords.w("valley.land.minute", {"m": int(m), "m2": "" if m == 1 else "s"})
 	if h == 0:
 		return mw
 	return hw if m == 0 else hw + " " + mw
@@ -1447,7 +1447,7 @@ func card_spec(slot: int, place_id: String) -> Dictionary:
 					choices.append({"id": "harvest", "text": ScreenWords.w("valley.land.bring_in_the", {"cname": cname}), "enabled": true, "hint": ScreenWords.w("valley.land.it_goes_into_your_goods_for_the")})
 				elif bool(pl.get("alive", false)):
 					body = line("field_growing") % [cname, int(round(float(pl.get("growth_progress", 0.0)) * 100.0))]
-					facts.append({"k": ScreenWords.w("valley.land.soil"), "v": "%d%% moist" % int(round(float(pl.get("soil_moisture", 0.0)) * 100.0))})
+					facts.append({"k": ScreenWords.w("valley.land.soil"), "v": ScreenWords.w("valley.land.moist", {"soil_moisture": int(round(float(pl.get("soil_moisture", 0.0)) * 100.0))})})
 					choices.append({"id": "water", "text": ScreenWords.w("valley.land.water_the_strip_from_the_ditch"), "enabled": true, "hint": ScreenWords.w("valley.land.a_dry_strip_grows_slowly_and")})
 				elif cid != "":
 					body = line("field_dead") % cname
@@ -1468,7 +1468,7 @@ func card_spec(slot: int, place_id: String) -> Dictionary:
 			var fs := cfg("fishing")
 			facts.append({"k": ScreenWords.w("valley.land.the_pool"), "v": _stock_word(stock("fishing"), int(fs.get("stock_max", 8)))})
 			facts.append({"k": ScreenWords.w("valley.land.the_fish"), "v": ScreenWords.w("valley.land.rising") if bite_mult() >= 0.99 else (ScreenWords.w("valley.land.biting") if bite_mult() >= 0.7 else ScreenWords.w("valley.land.sluggish"))})
-			facts.append({"k": ScreenWords.w("valley.land.your_creel"), "v": "%d fish" % creel_count(slot)})
+			facts.append({"k": ScreenWords.w("valley.land.your_creel"), "v": ScreenWords.w("valley.land.fish", {"creel_count": int(creel_count(slot))})})
 			if not has_tool(slot, "rod"):
 				var tr := tool_row("rod")
 				body = line("fish_need_rod")
@@ -1539,7 +1539,7 @@ func card_spec(slot: int, place_id: String) -> Dictionary:
 					continue                       # play review item 15: only what is in the pack
 				var unit := s.surfaces.sell_price_for(slot, g) if (s != null and s.surfaces != null) else 0
 				var gl := glut_bp(g)
-				facts.append({"k": ValleySurfaces.display_name(g), "v": "%d each%s" % [unit, " (glutted)" if gl >= int(cfg("market").get("notice_at_bp", 1200)) else ""]})
+				facts.append({"k": ValleySurfaces.display_name(g), "v": ScreenWords.w("valley.land.each", {"unit": unit, "notice_at_bp": " (glutted)" if gl >= int(cfg("market").get("notice_at_bp", 1200)) else ""})})
 				choices.append({"id": "sell:" + String(g), "text": ScreenWords.w("valley.land.sell_for", {"have": int(have), "display_name": ValleySurfaces.display_name(g), "s": int(s.surfaces.lot_payout(slot, g, have) if unit > 0 else 0)}),
 					"enabled": unit > 0, "hint": line("glut_hint") if gl >= int(cfg("market").get("notice_at_bp", 1200)) else ""})
 			var ord := order_rows(slot)

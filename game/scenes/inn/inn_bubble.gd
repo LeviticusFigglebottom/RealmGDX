@@ -1014,7 +1014,7 @@ func _finish_rest() -> void:
 		for s_k: int in players.keys():
 			arrival_director.observe_day_advanced(s_k, new_day)
 	day_changed.emit(new_day)
-	var when := String(scene.call(&"realm_date")) if scene != null and scene.has_method(&"realm_date") else "day %d" % new_day
+	var when := String(scene.call(&"realm_date")) if scene != null and scene.has_method(&"realm_date") else ScreenWords.w("inn.bubble.day", {"new_day": new_day})
 	caption.emit(ScreenWords.w("inn.bubble.you_rest_it_is_evening_again", {"when": when}), "world")
 
 

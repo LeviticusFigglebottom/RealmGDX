@@ -745,7 +745,7 @@ func _rebuild_clue_web_panel() -> void:
 	_case_title_lbl.text = String(c["title"])
 	_case_meta_lbl.text = ScreenWords.w("emergent.notice_board_view.posted_by_at_reward_copper_and", {"issuer_name": String(c["issuer_name"]), "settlement_name": String(c["settlement_name"]), "faction_name": String(c["faction_name"]), "escrow_coin_cp": int(c["escrow_coin_cp"]), "full_evidence_bonus_": int(c["full_evidence_bonus_cp"])})
 	_case_conf_bar.value = float(conf_pct)
-	_case_conf_lbl.text = (ScreenWords.w("emergent.notice_board_view.of_leads_followed", {"g_cnt": g_cnt, "tot_cnt": tot_cnt})) + ("" if g_cnt == 0 else ", %d%% sure" % conf_pct)
+	_case_conf_lbl.text = (ScreenWords.w("emergent.notice_board_view.of_leads_followed", {"g_cnt": g_cnt, "tot_cnt": tot_cnt})) + ("" if g_cnt == 0 else ScreenWords.w("emergent.notice_board_view.sure", {"conf_pct": conf_pct}))
 
 	var f_body: Font = _Skin.load_font(_Skin.FONT_BODY_REGULAR)
 	var f_bold: Font = _Skin.load_font(_Skin.FONT_BODY_SEMIBOLD)

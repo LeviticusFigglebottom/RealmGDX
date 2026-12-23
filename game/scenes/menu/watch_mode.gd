@@ -696,7 +696,7 @@ func build_watch_ui(parent: Control, comparison := {}, opts := {}) -> Dictionary
 	var step_btns := {}
 	for yr_step: int in [1, 5, 10]:
 		var sb := Button.new()
-		sb.text = "+%d year%s" % [yr_step, "" if yr_step == 1 else "s"]
+		sb.text = ScreenWords.w("new_game.year", {"yr_step": yr_step, "yr_step2": "" if yr_step == 1 else "s"})
 		sb.tooltip_text = ScreenWords.w("new_game.let_pass", {"voicewords": VoiceWords.count(yr_step, "year")})
 		sb.add_theme_font_size_override(&"font_size", 14)
 		ctrl_row.add_child(sb)

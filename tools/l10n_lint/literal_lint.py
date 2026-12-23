@@ -9,8 +9,8 @@ What counts (a string literal in game/**/*.gd outside tests, tools and the captu
   sink    in the statement that sets a text a player sees: .text / .tooltip_text / .placeholder_text / .title /
           .dialog_text =, add_item(, set_tab_title(, set_item_text(, or a call that shows a line (toast, notice, prompt,
           caption, banner, hint in the name of the function called)
-  words   anywhere else in game/ui, game/scenes and game/dialogue/ui, when it reads as words: two words or more, or one word with a
-          capital
+  words   anywhere else in game/ui, game/scenes and game/dialogue/ui, when it reads as words: two words or more, one word with a
+          capital, or a word beside a number or name set in ("%d markers")
 What does not: a literal with no word of two letters; a dictionary's key, a comparison's side, a list asked with `in`, a match's arm; ids with a
 number set into them, messages that name a variable, the
 cause a call gives for its refusal (`"ok": false, "error": ...`); names of nodes, metas and files; the body of a function of the developers' console (_cmd_*, _inspect_*); log lines (print, push_error, assert, LoadTrace ...); a table's key; a line that carries
@@ -104,9 +104,11 @@ def tokens(src: str):
 def reads_as_words(v: str) -> bool:
     if (not re.search(r"\s", v) and (re.search(r"[._:/|]\S", v) or re.fullmatch(r"[A-Z][a-z0-9]+(?:[A-Z][a-z0-9]*)+", v))) or DEV_WORDS.search(v):
         return False      # an id with a number set into it, or a message that names a variable or a function
-    s = re.sub(r"%[-+0-9.]*[sdfxX%]|\{[a-z0-9_]+\}|\[/?[a-z_]+[^\]]*\]|\\[ntr]", " ", v).strip()
+    s = re.sub(r"\[@\w+\]|%[-+0-9.]*[sdfxX%]|\{[a-z0-9_]+\}|\[/?[a-z_]+[^\]]*\]|\\[ntr]", " ", v).strip()
     if not s or "://" in s or "::" in s or re.search(r"[\\/^$*]\w|\(\?|\\\\", s) and " " not in s:
         return False
+    if re.search(r"%[-+0-9.]*[sdf]", v) and re.search(r"\s", v) and re.fullmatch(r"[a-z']{3,}[.!?]?", s):
+        return True       # "%d markers", "%s held"
     if re.fullmatch(r"[\w./\-:#@,+=|&<>]*[_./#=][\w./\-:#@,+=|&<>]*", s) or re.fullmatch(r"[a-z0-9\-,;:|]+", s) or re.fullmatch(r"[A-Z0-9_\-]{1,3}", s):
         return False
     if s in TYPES or re.fullmatch(r"(?:[A-Z][a-z0-9]+){2,}[A-Z]?\d*", s):   # NodeName

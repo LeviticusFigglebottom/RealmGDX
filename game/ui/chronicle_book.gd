@@ -512,7 +512,7 @@ static func export_plain_text_from_data(data: Dictionary) -> String:
 			var why_arr: Array = dr.get("why", [])
 			var cause := String(why_arr[0]) if not why_arr.is_empty() else ""
 			var st_s := String(dr["state"])
-			var clk_suffix := " (%dd left)" % int(dr["days_remaining"]) if st_s == "open" else ""
+			var clk_suffix := ScreenWords.w("book.d_left", {"days_remaining": int(dr["days_remaining"])}) if st_s == "open" else ""
 			lines.append("  %s[%s/%s] %s in %s%s — %s" % [
 				wl_tag,
 				st_s.to_upper(),
@@ -525,13 +525,7 @@ static func export_plain_text_from_data(data: Dictionary) -> String:
 
 	lines.append(ScreenWords.w("book.iv_notable_fates_2"))
 	for n in chapters.get("notables", []):
-		lines.append("  %s (%s, age %d, %s) — %s" % [
-			String(n["name"]),
-			String(n["role"]),
-			int(n["age"]),
-			String(n["residence_name"]),
-			String(n["trait_summary"]),
-		])
+		lines.append(ScreenWords.w("book.age", {"name": String(n["name"]), "role": String(n["role"]), "age": int(n["age"]), "residence_name": String(n["residence_name"]), "trait_summary": String(n["trait_summary"])}))
 	return "\n".join(lines)
 
 
@@ -679,7 +673,7 @@ func _render_ui() -> void:
 	var rname := String(book_data.get("realm_name", ""))
 	_title_label.text = ScreenWords.w("book.the_chronicle_of", {"sname": sname})
 	var state := PackedStringArray([rname, _Words.date_words(String(book_data.get("date", ""))),
-		"%s souls" % _ChronicleFormat.format_int_commas(int(book_data.get("population", 0)))])
+		ScreenWords.w("book.souls", {"population": _ChronicleFormat.format_int_commas(int(book_data.get("population", 0)))})])
 	if bool(book_data.get("famine", false)):
 		state.append(ScreenWords.w("book.famine_in_the_streets"))
 	elif float(book_data.get("food_security", 1.0)) < 0.35:
@@ -815,7 +809,7 @@ func _render_ledger(ledger: Dictionary) -> void:
 	for ci in mini(4, caravans.size()):
 		var c: Dictionary = caravans[ci]
 		var eta := String(c.get("eta", ""))
-		_entry("", ScreenWords.w("book.from_to_with", {"origin_name": String(c["origin_name"]), "dest_name": String(c["dest_name"]), "troops": "%d guards" % int(c["troops"]) if int(c["troops"]) > 0 else ScreenWords.w("book.no_guard"), "eta": (", " + eta) if eta != "" else ""}))
+		_entry("", ScreenWords.w("book.from_to_with", {"origin_name": String(c["origin_name"]), "dest_name": String(c["dest_name"]), "troops": ScreenWords.w("book.guards", {"troops": int(c["troops"])}) if int(c["troops"]) > 0 else ScreenWords.w("book.no_guard"), "eta": (", " + eta) if eta != "" else ""}))
 
 
 func _render_deeds_rumors(items: Array) -> void:

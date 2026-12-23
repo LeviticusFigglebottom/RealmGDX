@@ -1852,7 +1852,7 @@ func _refresh_map_modal(session: ValleySession) -> void:
 		var st := String(q.get("state", "active")).to_upper()
 		var clk_d: Dictionary = q.get("clock", {}) if q.get("clock") is Dictionary else {}
 		var surfs: Dictionary = q.get("surfaces", {}) if q.get("surfaces") is Dictionary else {}
-		var clk := "%dd left" % int(clk_d.get("days_remaining", 0)) if st == "ACTIVE" else st.capitalize()
+		var clk := ScreenWords.w("valley.hud.d_left", {"days_remaining": int(clk_d.get("days_remaining", 0))}) if st == "ACTIVE" else st.capitalize()
 		qlines.append("• %s (%s) — %s" % [
 			String(surfs.get("title", q.get("quest_id", ""))),
 			String(q.get("settlement_name", "")),

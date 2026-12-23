@@ -259,7 +259,7 @@ func open_granary() -> Dictionary:
 	var need_txt := ""
 	if bool(sh.get("open", false)):
 		facts.append({"k": ScreenWords.w("valley.deeds_presenter.shortage"), "v": ScreenWords.w("valley.deeds_presenter.grain_for_days_days_lift_it", {"days": ValleyDeedConsequences._days(float(sh.days_of_grain)), "sh": int(sh.lift_days)})})
-		facts.append({"k": ScreenWords.w("valley.deeds_presenter.grain_at_market"), "v": "%s a measure" % VoiceWords.money(int(sh.grain_cp))})
+		facts.append({"k": ScreenWords.w("valley.deeds_presenter.grain_at_market"), "v": ScreenWords.w("valley.deeds_presenter.a_measure", {"money": VoiceWords.money(int(sh.grain_cp))})})
 		need_txt = ScreenWords.w("valley.deeds_presenter.would_lift_the_shortage", {"count": VoiceWords.count(int(sh.measures), "measure")})
 	var choices: Array = [
 		{"id": "deliver", "text": ThemeData.word("granary.deliver", ScreenWords.w("valley.deeds_presenter.give_your_grain_to_the_granary")), "enabled": grain > 0,
@@ -618,7 +618,7 @@ func where_you_stand(rec: Dictionary) -> String:
 	elif not bool(rec.get("identified", true)):
 		out = ScreenWords.w("valley.deeds_presenter.saw_someone_but_under_the_hood", {"st": st.first_name(int(w[0]))})
 	else:
-		out = ScreenWords.w("valley.deeds_presenter.saw_you_2", {"st": st.first_name(int(w[0]))}) + (", and %s" % VoiceWords.count(w.size() - 1, "other") if w.size() > 1 else "") + "."
+		out = ScreenWords.w("valley.deeds_presenter.saw_you_2", {"st": st.first_name(int(w[0]))}) + (ScreenWords.w("valley.deeds_presenter.and", {"count": VoiceWords.count(w.size() - 1, "other")}) if w.size() > 1 else "") + "."
 		var guard := String(rec.get("hue_and_cry", ""))
 		var gid := int(st.person_by_key(StringName(guard))) if guard != "" else 0
 		if gid != 0:

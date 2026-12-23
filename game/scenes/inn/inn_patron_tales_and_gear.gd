@@ -1995,7 +1995,7 @@ func _build_telemetry_tiles(station_id: String, slot_id: int) -> Array[Dictionar
 			if caravan_sim != null and caravan_sim.is_slot_active(slot_id):
 				car_trades = int(caravan_sim.get_slot_state(slot_id).get("enroute_trades", 0))
 			return [
-				{"k": ScreenWords.w("inn.hearth_activities.purse"), "v": "%s · %s (%d sold)" % [VoiceWords.money(silver), VoiceWords.count(int(st["road_curios"]), ScreenWords.w("inn.patron_tales_and_gear.road_curio")), int(st["curios_sold"])]},
+				{"k": ScreenWords.w("inn.hearth_activities.purse"), "v": ScreenWords.w("inn.patron_tales_and_gear.sold", {"money": VoiceWords.money(silver), "road_curios": VoiceWords.count(int(st["road_curios"]), ScreenWords.w("inn.patron_tales_and_gear.road_curio")), "curios_sold": int(st["curios_sold"])})},
 				{"k": ScreenWords.w("inn.patron_tales_and_gear.road_kit"), "v": ScreenWords.w("inn.patron_tales_and_gear.flint_cloak_patch_torch_oil", {"flint_tinder": int(kit["flint_tinder"]), "cloak_patch": int(kit["cloak_patch"]), "torch_oil": int(kit["torch_oil"])})},
 				{"k": ScreenWords.w("inn.patron_tales_and_gear.caravan_route"), "v": ScreenWords.w("inn.patron_tales_and_gear.the_belorgard_mule_train", {"count": VoiceWords.count(car_trades, "trade")})},
 				{"k": ScreenWords.w("inn.patron_tales_and_gear.the_peddler"), "v": ScreenWords.w("inn.patron_tales_and_gear.bought_from_him", {"peddler_purchases": int(st["peddler_purchases"])})},

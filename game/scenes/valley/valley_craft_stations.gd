@@ -225,7 +225,7 @@ func facts(station: String) -> Array[Dictionary]:
 		match station:
 			"forge":
 				f.append({"k": ScreenWords.w("valley.craft_stations.the_iron"), "v": ScreenWords.w("valley.craft_stations.c_works_c", {"temp_c": int(tel["temp_c"]), "lo_c": int(tel["lo_c"]), "hi_c": int(tel["hi_c"])})})
-				f.append({"k": ScreenWords.w("valley.craft_stations.the_swing"), "v": "%s  strikes %d/%d" % [_gauge_bar(float(tel["gauge"])), int(tel["strikes"]), int(tel["target"])]})
+				f.append({"k": ScreenWords.w("valley.craft_stations.the_swing"), "v": ScreenWords.w("valley.craft_stations.strikes", {"gauge": _gauge_bar(float(tel["gauge"])), "strikes": int(tel["strikes"]), "target": int(tel["target"])})})
 			"kitchen":
 				f.append({"k": ScreenWords.w("valley.craft_stations.the_pot"), "v": ScreenWords.w("valley.craft_stations.c_done_stirred", {"pot_c": int(tel["pot_c"]), "done": int(round(float(tel["done"]) * 100.0)), "stirs": int(tel["stirs"])})})
 			_:
@@ -320,7 +320,7 @@ func _on_choice(id: String) -> void:
 		var land := ValleyLand.of(host) if host != null and is_instance_valid(host) else null
 		if land != null:
 			land.pass_time(mins)
-			last_line += ScreenWords.w("valley.craft_stations.it_took", {"mins": (ScreenWords.w("valley.craft_stations.an_hour") if mins == 60 else "%s hours" % str(snappedf(mins / 60.0, 0.5)).trim_suffix(".0"))})
+			last_line += ScreenWords.w("valley.craft_stations.it_took", {"mins": (ScreenWords.w("valley.craft_stations.an_hour") if mins == 60 else ScreenWords.w("valley.craft_stations.hours", {"snappedf": str(snappedf(mins / 60.0, 0.5)).trim_suffix(".0")}))})
 	_present({"title": ScreenWords.w("valley.craft_stations.done") if bool(res.get("ok", false)) else ScreenWords.w("valley.craft_stations.not_yet"), "text": last_line})
 
 

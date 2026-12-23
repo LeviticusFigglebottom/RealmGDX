@@ -1292,7 +1292,7 @@ static func provenance_words(details: String) -> String:
 		if word == "":
 			var q := m.get_string(1).to_int()
 			word = "crude" if q < 64 else ("plain" if q < 112 else ("sound" if q < 160 else ("fine" if q < 208 else "masterly")))
-		var rep := "%s work" % word
+		var rep := ScreenWords.w("screen.inventory.work", {"word": word})
 		out = out.substr(0, m.get_start()) + rep + out.substr(m.get_end())
 		m = re_q.search(out, m.get_start() + rep.length())
 	var re_h := RegEx.new()

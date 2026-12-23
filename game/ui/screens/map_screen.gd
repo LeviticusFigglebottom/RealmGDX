@@ -801,7 +801,7 @@ func _render_all() -> void:
 		return
 	_sync_error_banner()
 	_eyebrow_lbl.text = String(active_spec.get("display_name", active_skin_id))
-	_slot_lbl.text = "%d markers" % _all_map_markers.size()
+	_slot_lbl.text = ScreenWords.w("screen.map.markers", {"all_map_markers": _all_map_markers.size()})
 	_title_lbl.text = tr_key("screen.map.title_local") if _zoom_mode == ZOOM_LOCAL else tr_key("screen.map.title_world")
 	Page.toolbar_button(_btn_local, page_theme(), text_scale, _zoom_mode == ZOOM_LOCAL)
 	Page.toolbar_button(_btn_world, page_theme(), text_scale, _zoom_mode == ZOOM_WORLD)
@@ -879,7 +879,7 @@ func _render_inspector() -> void:
 	var pop_v: int = int(site.get("population", 0))
 	var meta_parts: Array[String] = [biome_s, cult_s]
 	if pop_v > 0:
-		meta_parts.append("%s souls" % FormatLib.format_int_commas(pop_v))
+		meta_parts.append(ScreenWords.w("screen.map.souls", {"format_int_commas": FormatLib.format_int_commas(pop_v)}))
 	if bool(site.get("is_current", false)) or int(site.get("id", 0)) == _current_site_id:
 		meta_parts.append(ScreenWords.w("screen.map.you_are_here"))
 	var sub := Label.new()

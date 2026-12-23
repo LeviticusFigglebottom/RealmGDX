@@ -82,3 +82,8 @@ def test_the_baseline_only_shrinks(tmp_path, capsys):
 
 def test_repo_keeps_its_baseline():
     assert ll.main(["check", "--root", REPO]) == 0
+
+
+def test_a_word_beside_a_number_counts_and_a_bare_marker_does_not():
+    assert _found('lbl.text = "%d markers" % n\n') == ["%d markers"]
+    assert _found('return "[@interact] %s" % words\n') == []

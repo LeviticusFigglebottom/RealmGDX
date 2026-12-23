@@ -524,8 +524,8 @@ const TAKEOVER_RANK: Array[String] = ["ruler", "heir", "noble", "official", "pri
 	"guard", "soldier", "artisan", "farmer", "herder", "fisher", "miner", "laborer", "entertainer", "executioner",
 	"gravedigger", "criminal", "beggar"]
 ## Trait axis words (Chronicle trait order: bold kind honest greedy pious ambitious loyal hot), high side / low side.
-const LEANING_WORDS := [["bold", "cautious"], ["kind", "hard"], ["honest", "sly"], ["greedy", "open-handed"],
-	["devout", "worldly"], ["ambitious", "content"], ["loyal", "fickle"], ["new_game.quick_to_anger", "new_game.slow_to_anger"]]
+const LEANING_WORDS := [["new_game.leaning.bold", "new_game.leaning.cautious"], ["new_game.leaning.kind", "new_game.leaning.hard"], ["new_game.leaning.honest", "new_game.leaning.sly"], ["new_game.leaning.greedy", "new_game.leaning.open_handed"],
+	["new_game.leaning.devout", "new_game.leaning.worldly"], ["new_game.leaning.ambitious", "new_game.leaning.content"], ["new_game.leaning.loyal", "new_game.leaning.fickle"], ["new_game.quick_to_anger", "new_game.slow_to_anger"]]
 ## What a life of each standing has had to learn (player-facing words, then the skill each one seeds). Its coin and its
 ## things are StartGear's: by role, wealth and country, the same things the journey then puts in the pack.
 const TAKEOVER_SKILLS := {
@@ -945,7 +945,7 @@ func _build_settlement_roster_card(d: Dictionary, assigned_slots: Array, interac
 	for s in sits:
 		if sit_parts.size() >= 2:
 			break
-		sit_parts.append("%s (%s more)" % [String((s as Dictionary)["kind"]).replace("_", " "), VoiceWords.count(int((s as Dictionary)["days_remaining"]), "day")])
+		sit_parts.append(ScreenWords.w("new_game.more", {"kind": String((s as Dictionary)["kind"]).replace("_", " "), "days_remaining": VoiceWords.count(int((s as Dictionary)["days_remaining"]), "day")}))
 	if bool(d["famine"]):
 		sit_parts.append("famine")
 	if bool(d["fire"]):

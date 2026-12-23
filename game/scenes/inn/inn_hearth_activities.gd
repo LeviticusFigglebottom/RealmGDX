@@ -2033,7 +2033,7 @@ func _build_telemetry_tiles(station_id: String, slot_id: int) -> Array[Dictionar
 			return [
 				{"k": ScreenWords.w("inn.hearth_activities.purse"), "v": "%s · %s · %s" % [VoiceWords.money(silver), VoiceWords.count(int(st["ales_ordered"]), "ale"), VoiceWords.count(int(st["stews_eaten"]), "stew")]},
 				{"k": ScreenWords.w("inn.hearth_activities.the_fire"), "v": "%s · %s%s" % [_warmth_word(temp_c), String(th.get("exposure_status", "cosy")).replace("_", " ").replace("cozy", "cosy").to_lower(), ScreenWords.w("inn.hearth_activities.warmed_by_a_meal") if int(buffs.get("warmth_milli_c", 0)) > 0 else ""]},
-				{"k": ScreenWords.w("inn.hearth_activities.regulars_goodwill"), "v": "%d · %s bought" % [int(st["regulars_goodwill"]), VoiceWords.count(int(st["rounds_bought"]), "round")]},
+				{"k": ScreenWords.w("inn.hearth_activities.regulars_goodwill"), "v": ScreenWords.w("inn.hearth_activities.bought", {"regulars_goodwill": int(st["regulars_goodwill"]), "rounds_bought": VoiceWords.count(int(st["rounds_bought"]), "round")})},
 				{"k": ScreenWords.w("inn.hearth_activities.it_gives_you"), "v": ScreenWords.w("inn.hearth_activities.stamina_spirits", {"stamina_bonus": int(st["stamina_bonus"]), "morale_bonus": int(st["morale_bonus"])})},
 			]
 
@@ -2047,7 +2047,7 @@ func _build_telemetry_tiles(station_id: String, slot_id: int) -> Array[Dictionar
 			elif int(d["house_total"]) > 0:
 				hand_txt = ScreenWords.w("inn.hearth_activities.you_the_house", {"last_outcome": {"WIN": ScreenWords.w("inn.hearth_activities.you_won"), "LOSS": ScreenWords.w("inn.hearth_activities.the_house_won"), "PUSH": ScreenWords.w("inn.hearth_activities.a_tie")}.get(String(d["last_outcome"]), String(d["last_outcome"]).capitalize()), "player_total": int(d["player_total"]), "house_total": int(d["house_total"])})
 			return [
-				{"k": ScreenWords.w("inn.hearth_activities.purse_stake"), "v": "%s · stake %s" % [VoiceWords.money(silver), VoiceWords.money(int(d["stake"]))]},
+				{"k": ScreenWords.w("inn.hearth_activities.purse_stake"), "v": ScreenWords.w("inn.hearth_activities.stake", {"money": VoiceWords.money(silver), "stake": VoiceWords.money(int(d["stake"]))})},
 				{"k": ScreenWords.w("inn.hearth_activities.current_hand"), "v": hand_txt},
 				{"k": ScreenWords.w("inn.hearth_activities.record_streak"), "v": ScreenWords.w("inn.hearth_activities.won_lost_drawn_streak_of_best", {"wins": int(d["wins"]), "losses": int(d["losses"]), "pushes": int(d["pushes"]), "hot_streak": int(d["hot_streak"]), "best_streak": int(d["best_streak"])})},
 				{"k": ScreenWords.w("inn.hearth_activities.table_ledger"), "v": ScreenWords.w("inn.hearth_activities.won_lost", {"silver_won": VoiceWords.money(int(d["silver_won"])), "silver_lost": VoiceWords.money(int(d["silver_lost"]))})},
@@ -2059,10 +2059,10 @@ func _build_telemetry_tiles(station_id: String, slot_id: int) -> Array[Dictionar
 			var pinned: Array = b["pinned_rumours"] as Array
 			var active_quests := _quest_log.get_entries(slot_id, "active").size() if _quest_log != null else accepted.size()
 			return [
-				{"k": ScreenWords.w("inn.hearth_activities.purse"), "v": "%s · provision %s" % [VoiceWords.money(silver), "claimed" if bool(b["provision_claimed"]) else "waiting (%s)" % VoiceWords.money(PROVISION_SILVER_STIPEND)]},
+				{"k": ScreenWords.w("inn.hearth_activities.purse"), "v": ScreenWords.w("inn.hearth_activities.provision", {"money": VoiceWords.money(silver), "provision_claimed": "claimed" if bool(b["provision_claimed"]) else ScreenWords.w("inn.hearth_activities.waiting", {"money": VoiceWords.money(PROVISION_SILVER_STIPEND)})})},
 				{"k": ScreenWords.w("inn.hearth_activities.your_work"), "v": ScreenWords.w("inn.hearth_activities.in_hand_the_escort_is", {"count": VoiceWords.count(active_quests, "job"), "road_salt_quest_id": "yours" if (ROAD_SALT_QUEST_ID in accepted) else "open"})},
-				{"k": ScreenWords.w("inn.hearth_activities.pinned_rumours"), "v": "%s pinned · %s" % [VoiceWords.count(pinned.size(), "note"), VoiceWords.count(int(b["inspections"]), "look", "looks")]},
-				{"k": ScreenWords.w("inn.hearth_activities.valley_board"), "v": "%s posted" % VoiceWords.count(BELORGARD_CONTRACTS.size(), "bill")},
+				{"k": ScreenWords.w("inn.hearth_activities.pinned_rumours"), "v": ScreenWords.w("inn.hearth_activities.pinned", {"count": VoiceWords.count(pinned.size(), "note"), "inspections": VoiceWords.count(int(b["inspections"]), "look", "looks")})},
+				{"k": ScreenWords.w("inn.hearth_activities.valley_board"), "v": ScreenWords.w("inn.hearth_activities.posted", {"count": VoiceWords.count(BELORGARD_CONTRACTS.size(), "bill")})},
 			]
 
 

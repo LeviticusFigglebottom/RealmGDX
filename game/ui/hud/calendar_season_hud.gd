@@ -1718,9 +1718,7 @@ func _refresh_almanac_drawer(
 		var ob: Dictionary = ob_v as Dictionary
 		var du := int(ob.get("days_until", 0))
 		var due_s := ScreenWords.w("calendar.today_2") if du == 0 else ("in %dd" % du)
-		obs_lines.append("• %s (every %dd, %dh) — %s" % [
-			String(ob["name"]), int(ob["cycle_days"]), int(ob["duration_h"]), due_s,
-		])
+		obs_lines.append(ScreenWords.w("calendar.every_d_h", {"name": String(ob["name"]), "cycle_days": int(ob["cycle_days"]), "duration_h": int(ob["duration_h"]), "due_s": due_s}))
 	if _observances_body_lbl != null:
 		_observances_body_lbl.text = "\n".join(obs_lines) if not obs_lines.is_empty() else ScreenWords.w("calendar.no_local_observances_active")
 

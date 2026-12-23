@@ -1,7 +1,7 @@
 {
  "format": "realm-l10n-literal-baseline/1",
  "doc": "Player-facing literals still in code, per file (literal_lint.py). A count can only fall: move the words to game/ui/strings/en_ui.json, then run shrink.",
- "total": 853,
+ "total": 840,
  "files": {
   "game/combat/chivalry/chivalric_order_sim.gd": 4,
   "game/combat/feel/combat_feel_director.gd": 4,
@@ -88,7 +88,6 @@
   "game/scenes/valley/valley_passage.gd": 1,
   "game/scenes/valley/valley_people_save.gd": 11,
   "game/scenes/valley/valley_play_log.gd": 2,
-  "game/scenes/valley/valley_road_encounters.gd": 1,
   "game/scenes/valley/valley_session.gd": 75,
   "game/scenes/valley/valley_siege_props.gd": 10,
   "game/scenes/valley/valley_sim_command_router.gd": 13,
@@ -108,7 +107,7 @@
   "game/travel/signals/signal_relay_sim.gd": 11,
   "game/ui/calendar_hud.gd": 4,
   "game/ui/codex/codex_words.gd": 1,
-  "game/ui/codex/world_codex_model.gd": 13,
+  "game/ui/codex/world_codex_model.gd": 1,
   "game/ui/hud/atlas_compass_overlay.gd": 13,
   "game/ui/hud/calendar_season_hud.gd": 7,
   "game/ui/kit/hud_layout.gd": 1,

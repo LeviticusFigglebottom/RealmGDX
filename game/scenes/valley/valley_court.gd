@@ -628,7 +628,7 @@ func _roll_facts(t: Dictionary) -> Array[Dictionary]:
 	var roll: Array = t["roll"]
 	for i in range(roll.size() - 1, maxi(-1, roll.size() - 5), -1):
 		var r: Dictionary = roll[i]
-		lines.append(word("roll_v", {"date": "day %d" % (int(r["tick"]) / DAY), "name": r["name"], "charge": r["charge"], "verdict": r["verdict"]}))
+		lines.append(word("roll_v", {"date": ScreenWords.w("valley.court.day", {"tick": int((int(r["tick"]) / DAY))}), "name": r["name"], "charge": r["charge"], "verdict": r["verdict"]}))
 	if lines.is_empty():
 		return []
 	return [{"k": word("roll_k"), "v": "\n".join(lines)}]
@@ -673,7 +673,7 @@ func _case_spec(cs: Dictionary) -> Dictionary:
 	var ev := ""
 	match String(cs["source"]):
 		"deed":
-			ev = word("evidence_deed", {"when": "day %d" % (int(cs["at"]) / DAY)})
+			ev = word("evidence_deed", {"when": ScreenWords.w("valley.court.day_2", {"at": int((int(cs["at"]) / DAY))})})
 		"yield":
 			ev = word("evidence_yield", {"victim": cs["plaintiff_name"]})
 		_:

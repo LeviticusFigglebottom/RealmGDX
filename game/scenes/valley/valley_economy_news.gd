@@ -565,10 +565,10 @@ static func _main_good(man: Variant) -> String:
 func arrival_text(a: Dictionary) -> String:
 	var good := String(a.get("good", ""))
 	var label := ValleySurfaces.display_name(StringName(good)).to_lower() if good != "" else ""
-	var what := ("%s caravan" % label) if label != "" else "caravan"
+	var what := (ScreenWords.w("valley.economy_news.caravan", {"label": label})) if label != "" else "caravan"
 	var dest := int(a["destination"])
 	var late := int(a["late_ticks"])
-	var when := ScreenWords.w("valley.economy_news.on_time") if late < 60 else "%s late" % _ChronicleFormat.span_text(late)
+	var when := ScreenWords.w("valley.economy_news.on_time") if late < 60 else ScreenWords.w("valley.economy_news.late", {"chronicleformat": _ChronicleFormat.span_text(late)})
 	if int(a.get("delay_days", 0)) > 0:
 		var dd := int(a["delay_days"])
 		when = ScreenWords.w("valley.economy_news.late_by_because_of", {"count": VoiceWords.count(dd, "day"), "delay_why": String(a.get("delay_why", ScreenWords.w("valley.economy_news.the_road")))})
@@ -687,7 +687,7 @@ func because_text(held: Dictionary) -> String:
 	var near: Array = held.get("near", [])
 	var txt := String(why[0])
 	if not near.is_empty():
-		txt += " near %s" % session.settlement_name(int(near[0]))
+		txt += ScreenWords.w("valley.economy_news.near", {"session": session.settlement_name(int(near[0]))})
 	for i in range(1, why.size()):
 		txt += (" and " if i == why.size() - 1 else ", ") + String(why[i])
 	return txt
@@ -709,7 +709,7 @@ func road_text(e: Dictionary) -> String:
 	var p: Dictionary = _caravans.get(car, {})
 	var good := _main_good(p.get("cargo_manifest", {}))
 	var label := ValleySurfaces.display_name(StringName(good)).to_lower() if good != "" else ""
-	var what := ("%s caravan" % label) if label != "" else "caravan"
+	var what := (ScreenWords.w("valley.economy_news.caravan", {"label": label})) if label != "" else "caravan"
 	var home := int(e.get("home", 0))
 	var goal := int(e.get("goal", 0))
 	var hz := int(e.get("hazard", 0))

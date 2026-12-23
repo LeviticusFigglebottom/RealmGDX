@@ -134,7 +134,7 @@ static func resolve_opening_tie(chronicle: Object, settlement_id: int, person_id
 	var prole := String(partner.get("role", "local")).replace("_", " ")
 	var hook := ""
 	if pname != "":
-		hook = ScreenWords.put(ScreenWords.w(_HOOKS.get(kind, "valley.journey_start.s_knows_you")), ["%s the %s" % [pname, prole]])
+		hook = ScreenWords.put(ScreenWords.w(_HOOKS.get(kind, "valley.journey_start.s_knows_you")), [ScreenWords.w("valley.journey_start.the", {"pname": pname, "prole": prole})])
 	return {
 		"preset": preset_id,
 		"kind": kind,

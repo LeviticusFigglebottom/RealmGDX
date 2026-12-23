@@ -1862,7 +1862,7 @@ func _index_institutions() -> void:
 			"fog_hint": ScreenWords.w("codex.entry.mercenary_arm_of_the_free"),
 			"tags": ["institution", "merc", "mercenary", uid],
 			"badge_primary": ScreenWords.w("codex.entry.free_company"),
-			"badge_secondary": "%s a day" % VoiceWords.money(wage),
+			"badge_secondary": ScreenWords.w("codex.entry.a_day", {"money": VoiceWords.money(wage)}),
 			"accent_hex": "#6c3024",
 			"meta": {"category": ScreenWords.w("codex.entry.mercenary_unit_arm"), "arm_id": uid, "daily_wage_cp": wage, "combat_power": pwr},
 		})
@@ -2152,13 +2152,13 @@ func _index_craftworks_and_arts() -> void:
 	total += n_scu
 
 	var n_tex := _register_pillar_dict_catalog(c, "textile_dye", "textiles", ScreenWords.w("codex.entry.textiles_sericulture"), "TextileSumptuarySim", "textiles", ScreenWords.w("codex.entry.guild_dye"), "#753864", TextileSumptuarySim.DYE_CATALOG, TextileSumptuarySim.DYE_ORDER)
-	n_tex += _register_pillar_dict_catalog(c, "textile_attire", "textiles", ScreenWords.w("codex.entry.textiles_sericulture"), "TextileSumptuarySim", "textiles", "Sumptuary Robe", "#753864", TextileSumptuarySim.ATTIRE_CATALOG)
+	n_tex += _register_pillar_dict_catalog(c, "textile_attire", "textiles", ScreenWords.w("codex.entry.textiles_sericulture"), "TextileSumptuarySim", "textiles", "Sumptuary Robe", "#753864", TextileSumptuarySim.ATTIRE_CATALOG)  # l10n: ok (the kind of entry, an id CodexWords reads)
 	by_kind["textiles"] = n_tex
 	total += n_tex
 
 	# Wave 6 Interactive Mechanics: Wardlocks & Dungeon Traps (LockpickTrapStealthSim)
-	var n_heist := _register_pillar_dict_catalog(c, "heist_lock", "stealth_heists", ScreenWords.w("codex.entry.lockpicking_wardlocks"), "LockpickTrapStealthSim", "lockcraft", "Wardlock Tier", "#5c506b", LockpickTrapStealthSim.LOCK_TIERS, LockpickTrapStealthSim.LOCK_TIER_ORDER, false, "W6")
-	n_heist += _register_pillar_dict_catalog(c, "heist_trap", "stealth_heists", ScreenWords.w("codex.entry.dungeon_manor_traps"), "LockpickTrapStealthSim", "lockcraft", "Trap Mechanism", "#7a3636", LockpickTrapStealthSim.TRAP_SPECS, LockpickTrapStealthSim.TRAP_TYPE_ORDER, true, "W6")
+	var n_heist := _register_pillar_dict_catalog(c, "heist_lock", "stealth_heists", ScreenWords.w("codex.entry.lockpicking_wardlocks"), "LockpickTrapStealthSim", "lockcraft", "Wardlock Tier", "#5c506b", LockpickTrapStealthSim.LOCK_TIERS, LockpickTrapStealthSim.LOCK_TIER_ORDER, false, "W6")  # l10n: ok (the kind of entry, an id CodexWords reads)
+	n_heist += _register_pillar_dict_catalog(c, "heist_trap", "stealth_heists", ScreenWords.w("codex.entry.dungeon_manor_traps"), "LockpickTrapStealthSim", "lockcraft", "Trap Mechanism", "#7a3636", LockpickTrapStealthSim.TRAP_SPECS, LockpickTrapStealthSim.TRAP_TYPE_ORDER, true, "W6")  # l10n: ok (the kind of entry, an id CodexWords reads)
 	by_kind["stealth_heists"] = n_heist
 	total += n_heist
 
@@ -2199,7 +2199,7 @@ func _index_craftworks_and_arts() -> void:
 			"vault": ScreenWords.w("codex.entry.sunken_reliquary"),
 		},
 	}
-	var n_puz := _register_pillar_dict_catalog(c, "puzzle_mech", "dungeon_puzzles", ScreenWords.w("codex.entry.reliquary_dungeon_mechanisms"), "DungeonPuzzleEngine", "dungeon_puzzles", "Dungeon Mechanism", "#6c5b3b", puzzle_mech_specs, DungeonPuzzleEngine.MECHANISM_IDS, true, "W6")
+	var n_puz := _register_pillar_dict_catalog(c, "puzzle_mech", "dungeon_puzzles", ScreenWords.w("codex.entry.reliquary_dungeon_mechanisms"), "DungeonPuzzleEngine", "dungeon_puzzles", "Dungeon Mechanism", "#6c5b3b", puzzle_mech_specs, DungeonPuzzleEngine.MECHANISM_IDS, true, "W6")  # l10n: ok (the kind of entry, an id CodexWords reads)
 	by_kind["dungeon_puzzles"] = n_puz
 	total += n_puz
 
@@ -2500,21 +2500,21 @@ func _index_civic_and_livelihoods() -> void:
 
 	var n_mar := _register_pillar_dict_catalog(c, "chivalry_ord", "chivalry", ScreenWords.w("codex.entry.chivalric_orders"), "ChivalricOrderSim", "martial", ScreenWords.w("codex.entry.chivalric_order"), "#7f2828", ChivalricOrderSim.CHIVALRIC_ORDERS, ChivalricOrderSim.ORDER_SEQUENCE)
 	n_mar += _register_pillar_dict_catalog(c, "archery_wpn", "archery", ScreenWords.w("codex.entry.shire_archery_militia"), "ArcheryMilitiaSim", "martial", ScreenWords.w("codex.entry.warbow"), "#5f4c2c", ArcheryMilitiaSim.WEAPON_SPECS)
-	n_mar += _register_pillar_dict_catalog(c, "tourney_season", "tournaments", ScreenWords.w("codex.entry.grand_tournaments"), "GrandTournamentSim", "martial", "Tilt Circuit", "#8a4822", GrandTournamentSim.SEASON_SPECS, GrandTournamentSim.SEASON_CIRCUIT_ORDER)
+	n_mar += _register_pillar_dict_catalog(c, "tourney_season", "tournaments", ScreenWords.w("codex.entry.grand_tournaments"), "GrandTournamentSim", "martial", "Tilt Circuit", "#8a4822", GrandTournamentSim.SEASON_SPECS, GrandTournamentSim.SEASON_CIRCUIT_ORDER)  # l10n: ok (the kind of entry, an id CodexWords reads)
 	n_mar += _register_pillar_dict_catalog(c, "siege_fort", "fortifications", ScreenWords.w("codex.entry.siege_fortifications"), "SiegeFortificationSim", "martial", ScreenWords.w("codex.entry.fortification"), "#4e545c", SiegeFortificationSim.GRADE_SPECS, SiegeFortificationSim.GRADE_ORDER)
 	by_kind["martial"] = n_mar
 	total += n_mar
 
 	var n_agr := _register_pillar_dict_catalog(c, "mills_fac", "mills", ScreenWords.w("codex.entry.hydropower_mills"), "HydropowerMillsSim", "agrarian", ScreenWords.w("codex.entry.watermill"), "#3d6952", HydropowerMillsSim.FACILITY_SPECS, HydropowerMillsSim.FACILITY_ORDER)
 	n_agr += _register_pillar_dict_catalog(c, "saltworks_fish", "saltworks", ScreenWords.w("codex.entry.saltworks_fisheries"), "SaltworksFisherySim", "agrarian", ScreenWords.w("codex.entry.fishery_catch"), "#336278", SaltworksFisherySim.FISH_SPECIES_SPECS)
-	n_agr += _register_pillar_dict_catalog(c, "viticulture_terr", "viticulture", ScreenWords.w("codex.entry.viticulture_estates"), "ViticultureSim", "agrarian", "Vineyard Terroir", "#6e2e46", ViticultureSim.TERROIR_SPECS, ViticultureSim.TERROIR_ORDER)
+	n_agr += _register_pillar_dict_catalog(c, "viticulture_terr", "viticulture", ScreenWords.w("codex.entry.viticulture_estates"), "ViticultureSim", "agrarian", "Vineyard Terroir", "#6e2e46", ViticultureSim.TERROIR_SPECS, ViticultureSim.TERROIR_ORDER)  # l10n: ok (the kind of entry, an id CodexWords reads)
 	n_agr += _register_pillar_dict_catalog(c, "polder_crop", "polders", ScreenWords.w("codex.entry.coastal_polders"), "PolderDykeSim", "agrarian", ScreenWords.w("codex.entry.polder_crop"), "#3a6e4c", PolderDykeSim.CROP_SPECS)
-	n_agr += _register_pillar_dict_catalog(c, "orangery_cult", "orangeries", ScreenWords.w("codex.entry.botanical_orangeries"), "BotanicalOrangerySim", "agrarian", "Citrus Cultivar", "#b56a24", BotanicalOrangerySim.CULTIVAR_SPECS, BotanicalOrangerySim.CULTIVAR_ORDER)
+	n_agr += _register_pillar_dict_catalog(c, "orangery_cult", "orangeries", ScreenWords.w("codex.entry.botanical_orangeries"), "BotanicalOrangerySim", "agrarian", "Citrus Cultivar", "#b56a24", BotanicalOrangerySim.CULTIVAR_SPECS, BotanicalOrangerySim.CULTIVAR_ORDER)  # l10n: ok (the kind of entry, an id CodexWords reads)
 	n_agr += _register_pillar_array_catalog(c, "amber_site", "amber", ScreenWords.w("codex.entry.baltic_amber_coral"), "AmberCoralSim", "agrarian", ScreenWords.w("codex.entry.amber_strand"), "#a86b1e", AmberCoralSim.SITE_ARCHETYPES)
 	by_kind["agrarian"] = n_agr
 	total += n_agr
 
-	var n_pro := _register_pillar_dict_catalog(c, "apiary_honey", "apiaries", ScreenWords.w("codex.entry.royal_apiaries"), "RoyalApiarySim", "provisions", "Apiary Honey", "#b58624", RoyalApiarySim.HONEY_FLORA_SPECS, RoyalApiarySim.HONEY_FLORA_ORDER)
+	var n_pro := _register_pillar_dict_catalog(c, "apiary_honey", "apiaries", ScreenWords.w("codex.entry.royal_apiaries"), "RoyalApiarySim", "provisions", "Apiary Honey", "#b58624", RoyalApiarySim.HONEY_FLORA_SPECS, RoyalApiarySim.HONEY_FLORA_ORDER)  # l10n: ok (the kind of entry, an id CodexWords reads)
 	n_pro += _register_pillar_dict_catalog(c, "apiary_spice", "apiaries", ScreenWords.w("codex.entry.royal_apiaries"), "RoyalApiarySim", "provisions", ScreenWords.w("codex.entry.metheglin_spice"), "#b58624", RoyalApiarySim.METHEGLIN_SPICE_SPECS, RoyalApiarySim.METHEGLIN_SPICE_ORDER)
 	n_pro += _register_pillar_dict_catalog(c, "icehouse_sorb", "icehouses", ScreenWords.w("codex.entry.royal_icehouses"), "RoyalIcehouseSim", "provisions", ScreenWords.w("codex.entry.sorbetto"), "#467594", RoyalIcehouseSim.SORBETTO_FLAVOR_SPECS)
 	n_pro += _register_pillar_dict_catalog(c, "distillery_kiln", "distilleries", ScreenWords.w("codex.entry.highland_distilleries"), "DistilleryAquavitaeSim", "provisions", ScreenWords.w("codex.entry.aquavitae"), "#874e26", DistilleryAquavitaeSim.DISTILLERY_SPECS, DistilleryAquavitaeSim.DISTILLERY_ORDER)
@@ -2525,12 +2525,12 @@ func _index_civic_and_livelihoods() -> void:
 
 	# Wave 6 Interactive Mechanics: Tactile Combat Feel (Stances, Guards & Weapons)
 	var n_cbt := _register_pillar_dict_catalog(c, "combat_guard", "combat_feel", ScreenWords.w("codex.entry.tactile_duel_stances_guards"), "CombatFeelDirector", "combat_feel", ScreenWords.w("codex.entry.duel_guard"), "#8c382e", CombatFeelDirector.TELEGRAPH_SPECS, CombatFeelDirector.TELEGRAPH_ARCS, false, "W6")
-	n_cbt += _register_pillar_dict_catalog(c, "combat_weapon", "combat_feel", ScreenWords.w("codex.entry.tactile_weapon_families"), "CombatFeelDirector", "combat_feel", "Weapon Class", "#78442a", CombatFeelDirector.WEAPON_SPECS, CombatFeelDirector.WEAPON_FAMILIES, false, "W6")
+	n_cbt += _register_pillar_dict_catalog(c, "combat_weapon", "combat_feel", ScreenWords.w("codex.entry.tactile_weapon_families"), "CombatFeelDirector", "combat_feel", "Weapon Class", "#78442a", CombatFeelDirector.WEAPON_SPECS, CombatFeelDirector.WEAPON_FAMILIES, false, "W6")  # l10n: ok (the kind of entry, an id CodexWords reads)
 	by_kind["combat_feel"] = n_cbt
 	total += n_cbt
 
 	# Wave 6 Interactive Mechanics: Sworn Companion Retinue (6 Archetypes & 5 Formations)
-	var n_ret := _register_pillar_dict_catalog(c, "retinue_arch", "companion_retinue", ScreenWords.w("codex.entry.sworn_retinue_archetypes"), "CompanionRetinueSim", "companion_retinue", "Retinue Companion", "#3d5e7a", CompanionRetinueSim.ARCHETYPE_DEFS, CompanionRetinueSim.ARCHETYPE_ORDER, false, "W6")
+	var n_ret := _register_pillar_dict_catalog(c, "retinue_arch", "companion_retinue", ScreenWords.w("codex.entry.sworn_retinue_archetypes"), "CompanionRetinueSim", "companion_retinue", "Retinue Companion", "#3d5e7a", CompanionRetinueSim.ARCHETYPE_DEFS, CompanionRetinueSim.ARCHETYPE_ORDER, false, "W6")  # l10n: ok (the kind of entry, an id CodexWords reads)
 	n_ret += _register_pillar_dict_catalog(c, "retinue_form", "companion_retinue", ScreenWords.w("codex.entry.tactical_retinue_formations"), "CompanionRetinueSim", "companion_retinue", ScreenWords.w("codex.entry.party_formation"), "#49694a", CompanionRetinueSim.FORMATION_DEFS, CompanionRetinueSim.FORMATION_ORDER, false, "W6")
 	by_kind["companion_retinue"] = n_ret
 	total += n_ret
@@ -2821,12 +2821,12 @@ func _index_wayfaring_and_almanac(data_dir: String) -> void:
 
 	var n_sea := _register_pillar_dict_catalog(c, "shipyard_hull", "shipyards", ScreenWords.w("codex.entry.shipyards_armadas"), "ShipyardArmadaSim", "maritime", ScreenWords.w("codex.entry.warship_class"), "#295473", ShipyardArmadaSim.VESSEL_SPECS, ShipyardArmadaSim.VESSEL_CLASS_ORDER)
 	n_sea += _register_pillar_dict_catalog(c, "salvage_wreck", "salvage", ScreenWords.w("codex.entry.shipwreck_salvage"), "ShipwreckSalvageSim", "maritime", ScreenWords.w("codex.entry.sunken_wreck"), "#2e4c63", ShipwreckSalvageSim.WRECK_ARCHETYPES, ShipwreckSalvageSim.WRECK_ARCHETYPE_ORDER)
-	n_sea += _register_pillar_array_catalog(c, "canal_corridor", "canals", ScreenWords.w("codex.entry.pound_lock_canals"), "CanalLocksSim", "maritime", "Canal Reach", "#35667a", CanalLocksSim.CORRIDOR_ARCHETYPES)
+	n_sea += _register_pillar_array_catalog(c, "canal_corridor", "canals", ScreenWords.w("codex.entry.pound_lock_canals"), "CanalLocksSim", "maritime", "Canal Reach", "#35667a", CanalLocksSim.CORRIDOR_ARCHETYPES)  # l10n: ok (the kind of entry, an id CodexWords reads)
 	by_kind["maritime"] = n_sea
 	total += n_sea
 
 	var n_way := _register_pillar_array_catalog(c, "postroad_disp", "postroads", ScreenWords.w("codex.entry.post_roads_couriers"), "PostRoadsSim", "wayfaring", ScreenWords.w("codex.entry.post_dispatch"), "#755832", PostRoadsSim.VALID_DISPATCH_KINDS)
-	n_way += _register_pillar_dict_catalog(c, "expedition_th", "expeditions", ScreenWords.w("codex.entry.wilderness_expeditions"), "WildernessExpeditionSim", "wayfaring", "Expedition Theatre", "#4a633b", WildernessExpeditionSim.THEATRE_SPECS, WildernessExpeditionSim.VALID_THEATRES)
+	n_way += _register_pillar_dict_catalog(c, "expedition_th", "expeditions", ScreenWords.w("codex.entry.wilderness_expeditions"), "WildernessExpeditionSim", "wayfaring", "Expedition Theatre", "#4a633b", WildernessExpeditionSim.THEATRE_SPECS, WildernessExpeditionSim.VALID_THEATRES)  # l10n: ok (the kind of entry, an id CodexWords reads)
 	n_way += _register_pillar_dict_catalog(c, "signal_fuel", "signals", ScreenWords.w("codex.entry.signal_beacons_relays"), "SignalRelaySim", "wayfaring", ScreenWords.w("codex.entry.beacon_fuel"), "#a65522", SignalRelaySim.FUEL_SPECS, SignalRelaySim.VALID_FUEL_KINDS)
 	n_way += _register_pillar_dict_catalog(c, "caravanserai_st", "caravanserai", ScreenWords.w("codex.entry.caravanserais_silk"), "CaravanseraiSim", "wayfaring", ScreenWords.w("codex.entry.caravanserai"), "#94682b", CaravanseraiSim.STATION_ARCHETYPES, CaravanseraiSim.STATION_ARCHETYPE_ORDER)
 	n_way += _register_pillar_dict_catalog(c, "caravanserai_lux", "caravanserai", ScreenWords.w("codex.entry.caravanserais_silk"), "CaravanseraiSim", "wayfaring", ScreenWords.w("codex.entry.silk_road_good"), "#94682b", CaravanseraiSim.LUXURY_GOODS, CaravanseraiSim.LUXURY_GOOD_ORDER)
@@ -2962,7 +2962,7 @@ func _index_wayfaring_and_almanac(data_dir: String) -> void:
 	total += n_aud
 
 	# Wave 6 Interactive Mechanics: 6-Biome Food-Webs & G-33 Tracking Spoor (WildlifeEcologySim)
-	var n_eco := _register_pillar_dict_catalog(c, "eco_foodweb", "wildlife_ecology", ScreenWords.w("codex.entry.living_biome_food_webs"), "WildlifeEcologySim", "wildlife_ecology", "Biome Food-Web", "#2f6b48", WildlifeEcologySim.BIOME_DEFS, WildlifeEcologySim.BIOME_ORDER, false, "W6")
+	var n_eco := _register_pillar_dict_catalog(c, "eco_foodweb", "wildlife_ecology", ScreenWords.w("codex.entry.living_biome_food_webs"), "WildlifeEcologySim", "wildlife_ecology", "Biome Food-Web", "#2f6b48", WildlifeEcologySim.BIOME_DEFS, WildlifeEcologySim.BIOME_ORDER, false, "W6")  # l10n: ok (the kind of entry, an id CodexWords reads)
 	n_eco += _register_pillar_dict_catalog(c, "eco_spoor", "wildlife_ecology", ScreenWords.w("codex.entry.hunters_g_33_tracking_spoor"), "WildlifeEcologySim", "wildlife_ecology", ScreenWords.w("codex.entry.tracking_spoor"), "#5b6e34", WildlifeEcologySim.SPOOR_GLYPHS, [], false, "W6")
 	by_kind["wildlife_ecology"] = n_eco
 	total += n_eco

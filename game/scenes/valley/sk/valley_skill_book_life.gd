@@ -314,7 +314,7 @@ func _on_tier(player_slot: int, skill_id: String, tier: int) -> void:
 func _on_points(player_slot: int, kind: String, count: int) -> void:
 	if player_slot != _slot or count <= 0:
 		return
-	var what := "%d focus" % count if kind == "focus" else "%d attribute" % count
+	var what := ScreenWords.w("valley.skill_book_life.focus", {"count": count}) if kind == "focus" else ScreenWords.w("valley.skill_book_life.attribute", {"count": count})
 	_queue_toast("points", "points", _book.line("points") % what)
 
 

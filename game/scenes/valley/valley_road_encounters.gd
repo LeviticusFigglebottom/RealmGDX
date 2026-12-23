@@ -1593,7 +1593,7 @@ func _exec_road_patrol_action(sid: int, slot_rec: Dictionary, act_id: String, _o
 			var prey := int(bstate.get("herbivore_pop", 0)) / 1000
 			var raid_pct := int(bstate.get("road_raid_pressure", 0)) / 1000
 			var amb_pct := int(ambush.get("ambush_odds_milli", 0)) / 10
-			var risk_band := "HIGH" if raid_pct >= 55 else (ScreenWords.w("valley.road_encounters.moderate") if raid_pct >= 25 else "LOW")
+			var risk_band := ScreenWords.w("valley.road_encounters.high") if raid_pct >= 55 else (ScreenWords.w("valley.road_encounters.moderate") if raid_pct >= 25 else "LOW")
 			var risk_said := "high" if raid_pct >= 55 else ("middling" if raid_pct >= 25 else "low")
 			var detail := ScreenWords.w("valley.road_encounters.the_roads_danger_is_and_of_game", {"risk_said": risk_said, "count": VoiceWords.count(wolves, ScreenWords.w("valley.road_encounters.dire_wolf"), ScreenWords.w("valley.road_encounters.dire_wolves")), "count2": VoiceWords.count(prey, "head", "head"), "raid_pct": raid_pct})
 			return {
@@ -1800,7 +1800,7 @@ func _exec_minstrel_action(sid: int, slot_rec: Dictionary, act_id: String, _opts
 			(slot_rec["journal_notes"] as Array).append(ScreenWords.w("valley.road_encounters.verse", {"b_title": b_title}))
 			var music_res := _trigger_minstrel_music(sid, AdaptiveMusicDirector.STATE_VICTORY_FLOURISH, "road_minstrel_verse")
 			slot_rec["last_music_mood"] = String(music_res.get("mood", String(AdaptiveMusicDirector.STATE_VICTORY_FLOURISH)))
-			var detail := "\"%s\", %s, for %s: %s" % [b_title, VoiceWords.count(stanzas.size(), "verse"), VoiceWords.money(VERSE_PRICE_CP), first_line]
+			var detail := ScreenWords.w("valley.road_encounters.for", {"b_title": b_title, "count": VoiceWords.count(stanzas.size(), "verse"), "money": VoiceWords.money(VERSE_PRICE_CP), "first_line": first_line})
 			return {
 				"ok": true,
 				"audio_cue": "ui_level_unlock",
@@ -2097,7 +2097,7 @@ func _build_telemetry_tiles(encounter_id: String, slot_id: int) -> Array[Diction
 					salt_left = int((rv as Dictionary).get("qty", 0))
 			var house := String(car.get("merchant_house", ScreenWords.w("valley.road_encounters.redmere_salt_factors")))
 			return [
-				{"k": ScreenWords.w("valley.road_encounters.the_house"), "v": "%s, with %s" % [house, VoiceWords.count(int(car.get("escort_strength", 14)), "guard")]},
+				{"k": ScreenWords.w("valley.road_encounters.the_house"), "v": ScreenWords.w("valley.road_encounters.with", {"house": house, "escort_strength": VoiceWords.count(int(car.get("escort_strength", 14)), "guard")})},
 				{"k": ScreenWords.w("valley.road_encounters.your_purse"), "v": VoiceWords.money(int(slot_rec["coin_cp"]))},
 				{"k": ScreenWords.w("valley.road_encounters.you_carry"), "v": ScreenWords.w("valley.road_encounters.of_salt", {"salt_provisions": VoiceWords.count(int(slot_rec["salt_provisions"]), "measure"), "valley_pelts": VoiceWords.count(int(slot_rec["valley_pelts"]), "hide")})},
 				{"k": ScreenWords.w("valley.road_encounters.on_the_wagons"), "v": ScreenWords.w("valley.road_encounters.of_salt_the_whole_load_is_worth", {"count": VoiceWords.count(salt_left, "measure"), "cargo_value_cp": VoiceWords.money(int(car.get("cargo_value_cp", 0)))})},
@@ -2121,7 +2121,7 @@ func _build_telemetry_tiles(encounter_id: String, slot_id: int) -> Array[Diction
 				{"k": ScreenWords.w("valley.road_encounters.your_purse"), "v": VoiceWords.money(int(slot_rec["coin_cp"]))},
 				{"k": ScreenWords.w("valley.road_encounters.you_heard"), "v": VoiceWords.count(int(slot_rec["ballads_heard"]), "ballad")},
 				{"k": ScreenWords.w("valley.road_encounters.about_you"), "v": VoiceWords.count(int(slot_rec["verses_commissioned"]), "verse")},
-				{"k": ScreenWords.w("valley.road_encounters.tales"), "v": "%d traded" % int(slot_rec["road_tales_shared"])},
+				{"k": ScreenWords.w("valley.road_encounters.tales"), "v": ScreenWords.w("valley.road_encounters.traded", {"road_tales_shared": int(slot_rec["road_tales_shared"])})},
 			]
 
 

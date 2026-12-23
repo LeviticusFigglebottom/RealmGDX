@@ -3081,7 +3081,7 @@ func _build_takeover_list(detail: Control, sid: int, place_name: String) -> void
 		card.add_child(cvb)
 		cvb.add_child(_label(String(who["name"]), &"HeadingLabel", true, _fs(18, Metrics.FLOOR_BODY)))
 		var lean := String(who["leanings"])
-		cvb.add_child(_label("%s, aged %d%s" % [String(who["role_word"]).capitalize(), int(who["age"]), (". " + lean.left(1).to_upper() + lean.substr(1)) if lean != "" else ""],
+		cvb.add_child(_label(ScreenWords.w("menu.aged", {"role_word": String(who["role_word"]).capitalize(), "age": int(who["age"]), "lean": (". " + lean.left(1).to_upper() + lean.substr(1)) if lean != "" else ""}),
 			&"SubtitleLabel", true))
 		var pick := _card_toggle(is_sel, ScreenWords.w("menu.live_as", {"name": String(who["name"])}))
 		pick.name = "Choose"
@@ -3350,7 +3350,7 @@ func _rebuild_load_list_ui() -> void:
 			var bits: Array[String] = [MenuFormat.format_calendar_tick(int(e.get("tick", 0))), _save_kind_words(String(e.get("save_kind", "manual")))]
 			var players := int(e.get("player_slot_count", 0))
 			if players > 1:
-				bits.append("%d players" % players)
+				bits.append(ScreenWords.w("menu.players", {"players": players}))
 			if bool(e.get("ironman", false)):
 				bits.append(ScreenWords.w("menu.ironman"))
 			cvb.add_child(_label(" · ".join(bits), &"", true, _fs(16, Metrics.FLOOR_BODY)))

@@ -683,7 +683,7 @@ func _present_card(notice: Dictionary) -> void:
 	var raided := String(p["status"]) == "raided"
 	_card.present({
 		"title": ScreenWords.w("valley.economy_binding.a_caravan_on_the_road") if not bool(p["wagon"]) else ScreenWords.w("valley.economy_binding.a_tilt_wagon_on_the_road"),
-		"subtitle": "%s road" % String(p["road"]).replace("_", " ").capitalize(),
+		"subtitle": ScreenWords.w("valley.economy_binding.road", {"road": String(p["road"]).replace("_", " ").capitalize()}),
 		"body": ScreenWords.w("valley.economy_binding.mules_lean_into_the_traces_and") if not raided
 			else ScreenWords.w("valley.economy_binding.the_cart_stands_stripped_by_the"),
 		"facts": facts,

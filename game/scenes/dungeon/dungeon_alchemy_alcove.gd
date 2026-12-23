@@ -2394,12 +2394,7 @@ func _refresh_overlay_ui() -> void:
 				var lines: PackedStringArray = PackedStringArray()
 				for m_v: Variant in minted:
 					var md: Dictionary = m_v as Dictionary
-					lines.append("• %s · %s · potency %d%% (%s)" % [
-						String(md.get("label", ScreenWords.w("dungeon.alchemy_alcove.phial"))),
-						String(md.get("item_id_hex", "0x0")),
-						int(md.get("potency_milli", 0)) / 10,
-						String(md.get("dominant_substance", "essence")),
-					])
+					lines.append(ScreenWords.w("dungeon.alchemy_alcove.potency", {"label": String(md.get("label", ScreenWords.w("dungeon.alchemy_alcove.phial"))), "item_id_hex": String(md.get("item_id_hex", "0x0")), "potency_milli": int(int(md.get("potency_milli", 0)) / 10), "dominant_substance": String(md.get("dominant_substance", "essence"))}))
 				_lbl_alchemy_ledger.text = "\n".join(lines)
 		if is_instance_valid(_lbl_alchemy_triad_status):
 			var tier_idx := clampi(int(prof.get("blessing_tier", 0)), 0, 3)
@@ -2490,7 +2485,7 @@ func _present_card(prof: Dictionary, vitals: Dictionary, read: Array, sight_pct:
 			title = ScreenWords.w("dungeon.alchemy_alcove.the_still")
 			body = ScreenWords.w("dungeon.alchemy_alcove.brass_soot_and_a_smell_of_resin")
 			facts = [{"k": ScreenWords.w("dungeon.alchemy_alcove.torch_oil"), "v": ScreenWords.w("dungeon.alchemy_alcove.flasks_light_reaches_further", {"torch_oil_flasks": int(prof.get("torch_oil_flasks", 0)), "sight_pct": sight_pct})},
-				{"k": ScreenWords.w("dungeon.alchemy_alcove.antidote"), "v": "%d doses" % int(prof.get("venom_ward_charges", 0))}, {"k": ScreenWords.w("dungeon.alchemy_alcove.ironbark"), "v": ScreenWords.w("dungeon.alchemy_alcove.blows_of_steadiness", {"ironbark_duel_beats_": int(prof.get("ironbark_duel_beats_remaining", 0))})}]
+				{"k": ScreenWords.w("dungeon.alchemy_alcove.antidote"), "v": ScreenWords.w("dungeon.alchemy_alcove.doses", {"venom_ward_charges": int(prof.get("venom_ward_charges", 0))})}, {"k": ScreenWords.w("dungeon.alchemy_alcove.ironbark"), "v": ScreenWords.w("dungeon.alchemy_alcove.blows_of_steadiness", {"ironbark_duel_beats_": int(prof.get("ironbark_duel_beats_remaining", 0))})}]
 			choices = [{"id": "torch_oil_flask", "text": ScreenWords.w("dungeon.alchemy_alcove.distil_torch_oil"), "hint": ScreenWords.w("dungeon.alchemy_alcove.your_light_will_reach_further")},
 				{"id": "venom_ward_antidote", "text": ScreenWords.w("dungeon.alchemy_alcove.brew_an_antidote"), "hint": ScreenWords.w("dungeon.alchemy_alcove.against_the_needle_in_the_north")},
 				{"id": "ironbark_tincture", "text": ScreenWords.w("dungeon.alchemy_alcove.mix_an_ironbark_tincture"), "hint": ScreenWords.w("dungeon.alchemy_alcove.steadies_you_against_the")}]

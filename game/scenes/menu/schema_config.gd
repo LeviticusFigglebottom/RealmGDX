@@ -1531,7 +1531,7 @@ func refresh_ui(ui_handle: Dictionary, do_forecast := false) -> void:
 		(preset_buttons[pid] as Button).button_pressed = (String(pid) == active_preset_id)
 
 	var ov_count := override_count()
-	(ui_handle["diff_badge_label"] as Label).text = ScreenWords.w("new_game.nothing_changed") if ov_count == 0 else ("%s changed" % VoiceWords.count(ov_count, "rule"))
+	(ui_handle["diff_badge_label"] as Label).text = ScreenWords.w("new_game.nothing_changed") if ov_count == 0 else (ScreenWords.w("new_game.changed_2", {"count": VoiceWords.count(ov_count, "rule")}))
 
 	var exp_list := get_experimental_knobs()
 	var exp_lbl: Label = ui_handle["exp_badge_label"]

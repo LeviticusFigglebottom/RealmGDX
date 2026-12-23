@@ -1935,8 +1935,8 @@ func _present_card(v: Dictionary, mechs: Dictionary) -> void:
 			var pl: Dictionary = m.get("plates", {})
 			spec["title"] = ScreenWords.w("dungeon.reliquary_bridge.the_portcullis")
 			spec["body"] = ScreenWords.w("dungeon.reliquary_bridge.two_plates_and_a_chain_it_wants")
-			spec["facts"] = [{"k": ScreenWords.w("dungeon.reliquary_bridge.on_the_plates"), "v": "%s and %s" % [DungeonPuzzleEngine.format_milli_kg(int((pl.get("plate_a", {}) as Dictionary).get("load_milli_kg", 0))), DungeonPuzzleEngine.format_milli_kg(int((pl.get("plate_b", {}) as Dictionary).get("load_milli_kg", 0)))]},
-				{"k": ScreenWords.w("dungeon.reliquary_bridge.the_gate"), "v": "jammed" if bool(m.get("jammed", false)) else "%d%% raised" % (int(m.get("lift_pct_milli", 0)) / 10)}]
+			spec["facts"] = [{"k": ScreenWords.w("dungeon.reliquary_bridge.on_the_plates"), "v": ScreenWords.w("dungeon.reliquary_bridge.and", {"load_milli_kg": DungeonPuzzleEngine.format_milli_kg(int((pl.get("plate_a", {}) as Dictionary).get("load_milli_kg", 0))), "load_milli_kg2": DungeonPuzzleEngine.format_milli_kg(int((pl.get("plate_b", {}) as Dictionary).get("load_milli_kg", 0)))})},
+				{"k": ScreenWords.w("dungeon.reliquary_bridge.the_gate"), "v": "jammed" if bool(m.get("jammed", false)) else ScreenWords.w("dungeon.reliquary_bridge.raised", {"lift_pct_milli": int((int(m.get("lift_pct_milli", 0)) / 10))})}]
 			spec["choices"] = [["crate", ScreenWords.w("dungeon.reliquary_bridge.set_a_stone_crate_on_the_first"), "30 kg"], ["ingot", ScreenWords.w("dungeon.reliquary_bridge.set_a_bronze_ingot_on_the"), "15 kg"], ["stand_a", ScreenWords.w("dungeon.reliquary_bridge.stand_on_the_first_plate"), ""], ["stand_b", ScreenWords.w("dungeon.reliquary_bridge.stand_on_the_second_plate"), ""], ["clear", ScreenWords.w("dungeon.reliquary_bridge.clear_the_plates"), ""]]
 		"floodgate_sluice_cistern":
 			var h: Dictionary = m.get("heights_mm", {})

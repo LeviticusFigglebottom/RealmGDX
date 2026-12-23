@@ -442,7 +442,7 @@ static func effects_line(o: Dictionary) -> String:
 	if cp > 0:
 		parts.append(coin_words(cp))
 	elif cp < 0:
-		parts.append("%s poorer" % coin_words(-cp))
+		parts.append(ScreenWords.w("creator.creator.poorer", {"coin_words": coin_words(-cp)}))
 	return "  ·  ".join(parts) if not parts.is_empty() else String(o.get("grants_line", ""))
 
 
@@ -998,7 +998,7 @@ func _build_summary() -> void:
 	var carry := ", ".join(lo_names)
 	if not kit_names.is_empty():
 		carry += "; " + ", ".join(kit_names)
-	_left.add_child(_label("%s; and %s." % [carry.left(1).to_upper() + carry.substr(1), coin_words(int(der.get("coin_cp", 0)))], &"", true, 16))
+	_left.add_child(_label(ScreenWords.w("creator.creator.and", {"carry": carry.left(1).to_upper() + carry.substr(1), "coin_cp": coin_words(int(der.get("coin_cp", 0)))}), &"", true, 16))
 	var spells: Array = der.get("spells", [])
 	if not spells.is_empty():
 		_left.add_child(_label(ScreenWords.w("creator.creator.you_know", {"join": " and ".join(PackedStringArray(spells))}), &"", true, 16))

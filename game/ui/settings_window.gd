@@ -806,7 +806,7 @@ static func _format_value(pd: Dictionary, v: Variant) -> String:
 				return "%d m" % int(round(f))
 			return ("%.2f m" % f) if step < 0.1 else ("%.1f m" % f)
 		"min":
-			return "%d min" % int(round(f))
+			return ScreenWords.w("settings.min", {"round": int(round(f))})
 		"s":
 			return "%d s" % int(round(f))
 		"slots":

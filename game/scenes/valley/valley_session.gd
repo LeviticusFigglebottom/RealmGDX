@@ -9,6 +9,7 @@ extends RefCounted
 ##   - QuestData + QuestDirector + PlayerQuestLog + ChronicleBook + NoticeFeed
 ## Strictly MULTIPLAYER_READY (docs/MULTIPLAYER_READY.md): ZERO player singletons; every action keyed by `player_slot: int`.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const _DataRoot = preload("res://core/data_root.gd")
 const _QuestData = preload("res://quests/quest_data.gd")
 const _QuestDirector = preload("res://quests/quest_director.gd")
@@ -2810,12 +2811,7 @@ func build_dialogue_snapshot(player_slot: int = 0, settlement_id: int = 0) -> Di
 		var surfs: Dictionary = q.get("surfaces", {})
 		var clk: Dictionary = q.get("clock", {})
 		if qstate == "active":
-			lines.append("%s: %s (%dd left, %s)." % [
-				String(surfs.get("title", q.get("quest_kind", "Matter"))),
-				String(surfs.get("giver_offer", "")),
-				int(clk.get("days_remaining", 0)),
-				String(clk.get("stage", "simmer")),
-			])
+			lines.append(ScreenWords.w("valley.session.d_left", {"quest_kind": String(surfs.get("title", q.get("quest_kind", "Matter"))), "giver_offer": String(surfs.get("giver_offer", "")), "days_remaining": int(clk.get("days_remaining", 0)), "stage": String(clk.get("stage", "simmer"))}))
 		else:
 			lines.append("%s [%s]: %s" % [
 				String(surfs.get("title", q.get("quest_kind", "Matter"))),

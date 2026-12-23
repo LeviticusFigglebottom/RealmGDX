@@ -675,7 +675,7 @@ func card(slot: int) -> Dictionary:
 	for rid_v: Variant in (est["retainer_ids"] as Array):
 		var rr := sim.get_retainer(int(rid_v))
 		if bool(rr.get("active", false)):
-			staff.append("%s (%s, %s a week)" % [String(rr["name"]), String(rr["role"]), VoiceWords.money(int(rr["weekly_wage_cp"]))])
+			staff.append(ScreenWords.w("valley.manor.a_week", {"name": String(rr["name"]), "role": String(rr["role"]), "weekly_wage_cp": VoiceWords.money(int(rr["weekly_wage_cp"]))}))
 	facts.append({"k": ScreenWords.w("valley.manor.household"), "v": ", ".join(staff) if not staff.is_empty() else ScreenWords.w("valley.manor.no_one")})
 	if _levy_active(eid):
 		facts.append({"k": ScreenWords.w("valley.manor.levy"), "v": ScreenWords.w("valley.manor.garrison_until_day_defence", {"levy_until_day": int(m["levy_until_day"]), "levy_defence": int(m["levy_defence"])})})
