@@ -1,4 +1,4 @@
-# Result 1223_184320_look-ahead-c (partial, 19:52 UTC, by GT5; 14 of 16)
+# Result 1223_184320_look-ahead-c (partial, 19:53 UTC, by GT5; 15 of 16)
 - taken by GT5, 2026-12-23 18:46 UTC
 - branch: claude/prod-ui-build-ahead @ 44153ba5; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -18,8 +18,9 @@
 | test_playable_wave4_wiring | PASS | 106 | 3.2 | 0 | 4 |
 | test_playable_wave5_integrated | PASS | 196 | 4.0 | 0 | 4 |
 | test_m_deeds_live | **red** (exit 1) | 87 | 3.1 | 0 | 2 |
+| test_journey_card | PASS | 190 | 3.4 | 0 | 1 |
 
-Still to come: test_journey_card, test_continue_there
+Still to come: test_continue_there
 
 ### test_m_deeds_live: failing lines
 ```
