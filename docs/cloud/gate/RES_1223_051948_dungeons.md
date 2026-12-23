@@ -1,6 +1,6 @@
-# Result 1223_051948_dungeons (part, 15:41 UTC, by GT5; 8 parts ended, 10 to come)
+# Result 1223_051948_dungeons (part, 15:54 UTC, by GT5; 9 parts ended, 9 to come)
 - taken by GT5, 10:10 UTC
-- branch: claude/prod-bow-probe @ 49da8971; run_db_bots, setting=old_blood; Linux headless, no GPU, up to 2 other jobs beside; SCRIPT ERROR 0; BOT_ROW lines 132
+- branch: claude/prod-bow-probe @ 49da8971; run_db_bots, setting=old_blood; Linux headless, no GPU, up to 2 other jobs beside; SCRIPT ERROR 0; BOT_ROW lines 150
 - Not a pass or fail run. All BOT_ROW lines stand whole in `RES_1223_051948_dungeons_rows.md` (GT5 may write only RES_ files, so not in gate/rows/). A part is cut at 100 minutes. The kinds go in groups of two or three instead of six: a process of six was killed for memory in 1223_051932.
 
 | part | exit | seconds | what |
@@ -13,6 +13,7 @@
 | steady_7 | 0 | 983 | steady hold,den,delve, seeds 21,22 sewer,siege_tunnel; 12 rows |
 | steady_6 | 0 | 1191 | steady hold,den,delve, seeds 21,22 mine,oubliette,ruin_hideout; 18 rows |
 | steady_8 | 0 | 2573 | steady hold,den,delve, seeds 21,22 smugglers_cove,spire; 12 rows |
+| steady_9 | 0 | 1292 | steady hold,den,delve, seeds 21,22 sunken_temple,vault_library,warren; 18 rows |
 
 ```
 steady_1: BOT_FAULT {"class":"unfair","kind":"barrow","site_id":"bot_barrow_delve_t3_s21_steady","size":"delve","skill":"steady","what":"steady could not clear it (gave_up, 4 deaths)"}
@@ -72,4 +73,15 @@ steady_8: BOT_FAULT {"class":"unfair","kind":"spire","site_id":"bot_spire_delve_
 steady_8: BOT_FAULT {"class":"unfair","kind":"spire","site_id":"bot_spire_delve_t3_s22_steady","size":"delve","skill":"steady","what":"steady could not clear it (stuck, 0 deaths)"}
 steady_8: BOT_FAULT {"class":"unfair","kind":"spire","site_id":"bot_spire_delve_t3_s22_steady","size":"delve","skill":"steady","what":"nothing left to do and not cleared (a pack or the boss out of reach)"}
 steady_8: BOT_SUMMARY {"steady":{"boss_slain":7,"bosses":12,"cleared":7,"deaths":23,"minutes":99.5,"runs":12,"skipped":1,"supplies":123,"untold_deaths":0}}
+steady_9: BOT_FAULT {"class":"unfair","kind":"sunken_temple","site_id":"bot_sunken_temple_hold_t1_s22_steady","size":"hold","skill":"steady","what":"steady could not clear it (gave_up, 1 deaths)"}
+steady_9: BOT_FAULT {"class":"unfair","kind":"sunken_temple","site_id":"bot_sunken_temple_delve_t3_s21_steady","size":"delve","skill":"steady","what":"steady could not clear it (gave_up, 3 deaths)"}
+steady_9: BOT_FAULT {"class":"unfair","kind":"sunken_temple","site_id":"bot_sunken_temple_delve_t3_s22_steady","size":"delve","skill":"steady","what":"steady could not clear it (gave_up, 4 deaths)"}
+steady_9: BOT_FAULT {"class":"unfair","kind":"vault_library","site_id":"bot_vault_library_den_t1_s21_steady","size":"den","skill":"steady","what":"steady could not clear it (gave_up, 3 deaths)"}
+steady_9: BOT_FAULT {"class":"unfair","kind":"vault_library","site_id":"bot_vault_library_hold_t1_s21_steady","size":"hold","skill":"steady","what":"steady could not clear it (gave_up, 3 deaths)"}
+steady_9: BOT_FAULT {"class":"unfair","kind":"vault_library","site_id":"bot_vault_library_delve_t3_s21_steady","size":"delve","skill":"steady","what":"steady could not clear it (gave_up, 5 deaths)"}
+steady_9: BOT_FAULT {"class":"unfair","kind":"vault_library","site_id":"bot_vault_library_delve_t3_s22_steady","size":"delve","skill":"steady","what":"steady could not clear it (gave_up, 6 deaths)"}
+steady_9: BOT_FAULT {"class":"unfair","kind":"warren","site_id":"bot_warren_hold_t1_s21_steady","size":"hold","skill":"steady","what":"steady could not clear it (gave_up, 4 deaths)"}
+steady_9: BOT_FAULT {"class":"unfair","kind":"warren","site_id":"bot_warren_delve_t3_s21_steady","size":"delve","skill":"steady","what":"steady could not clear it (gave_up, 4 deaths)"}
+steady_9: BOT_FAULT {"class":"unfair","kind":"warren","site_id":"bot_warren_delve_t3_s22_steady","size":"delve","skill":"steady","what":"steady could not clear it (gave_up, 3 deaths)"}
+steady_9: BOT_SUMMARY {"steady":{"boss_slain":8,"bosses":18,"cleared":8,"deaths":42,"minutes":68.3,"runs":18,"skipped":1,"supplies":171,"untold_deaths":0}}
 ```

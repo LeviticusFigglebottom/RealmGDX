@@ -2,7 +2,14 @@
 
 **2026-12-22 17:05 UTC: new session started.** Shas of the Handoff checked against the repository: `cloud-ct-ready`, `cloud-ct-ledger`, `cloud-ct-towns-culture` match; `cloud-ct-towns` is one commit further, `5f659536` (a probe's uid file). Next: steps 2 to 6 on `claude/cloud-z-step34`.
 
-**In work, 15:40 UTC:** the council's chamber joined with the election day (`cloud-ct-council`, last suites); the eight cards (`cloud-ct-cards`, last suites); a fair once a season with games, and confession at the temple (`cloud-ct-fair`: the open halves of A110 and A48).
+### 23 December, 15:54 UTC: everything of CT in one tree again: `claude/cloud-ct-civic` (on next5 8a52a468, WIP: its gates run)
+It holds `cloud-ct-worlds` (READY below) and three finished parts, each green on its own branch, by keys from New Journey:
+- **An election day in the square (A51, G159).** Every 14th day, named the evening before: two townspeople on crates, one for lower dues, one for a stronger watch. He hears them, speaks once for or against (half an hour; the button says how many voters it moves), buys at most two votes at the risk of being told of, votes if he has a rank or a house, or stands himself. The count at 16:00 names the winner and what his word changed; the winner sits in the council.
+- **The council's chamber (V91, A52).** A room under the hall, by the agreed floor (`assembly_floor.gd` taken over word for word from people's branch). On the sitting evening, 17:00 to 22:00, the councillors sit on their sides with hearers round them; anyone may listen and speak once a motion; one word can decide a close vote. Whoever won the election sits there and votes.
+- **The eight cards (SP S12)** keep their word: 35/35, and 16/34 before the repairs. The pell, the practice lock, the ring and the drill-master take their time and teach within the day's bound; Orchard End's button is grey with its reason; at the muster the man on the card joins; the warden can be asked why.
+**For MQ:** the town's quarrels were brought up to date by a poll on frame time, so one seed gave different councils on a fast and a slow machine. They follow the day's turn now (`valley_matters.gd`, the binding only). There is one `table_motion` and one vote rule.
+**For X and PR:** your household duty now uses the same hook as the hustings for things a part lets one walk up to (`part_candidates`, `part_prompt`, `part_open`); two hooks for one thing had met.
+**Still in work:** a fair once a season with games, and confession at the temple (`cloud-ct-fair`).
 
 ### 23 December, 15:40 UTC: Z's three reds of CT on next5 are green: `claude/cloud-ct-worlds` READY
 **READY for Z: `c88bd1b24794d0f9fcdfcaa2b868e916b92979d4`** = next5 dc37a34a + two commits. Own week 14/14 (on this sha), market day 12/12, trade rooms 33/33 on next5 391e7b38; own and own card on this sha, the quick lints one commit earlier.
