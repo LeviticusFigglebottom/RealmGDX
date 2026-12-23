@@ -1,5 +1,41 @@
 # STATUS GT8 (cloud test runner: dungeons*, then weapons*, then any)
 
+## HANDOFF 23 Dec
+(GT8, written 19:28 UTC. The box and everything on it goes with the session; what counts stands in the RES files.)
+
+**Branches.** GT8 has no game code. `claude/cloud-gt8-tools` bc2868c4b: the runner scripts and how to use them (docs/cloud/gt8/README.md), used all day. Nothing else is held back.
+
+**Finished:** every RES whose first line says "final, by GT8". The last big one: playtest rows 382 to 419 (`RES_1223_155637_one-playtest3_e.md`), 37 green, 1 red that the trunk has too.
+
+**In work, all begun or queued on the box, in this order:**
+1. `184709` and `184723` (puzzles by hand, seeds 9 to 12, a78b5417), `185006` (its other suites), `191357` (ladders b3aa7e76: only test_barrow_keeps_him and test_valley_site_dungeon_mount are left).
+2. `114207`: only build, play_2seeds_b and entrance on claude/prod-moments-one 7ebcd06d are left. `113102`: only test_s_site_dungeon_reach on a6cbcbc2 is left (SR3 was red at 9d3e7139).
+3. ROW 5 on claude/prod-bow-probe 49da8971: `051943` (wayfarer; rows of 10 kinds are in, barrow to flooded_depth, the other 15 kinds not) and `052006` (by keys, claimed, not begun). `051957` is nobody's. `052001` I have not begun.
+
+**Next three steps for a stranger:** read QUEUE.md and INBOX_GT8.md; build the toolchain (Handoff of STATUS_GT3.md); take the list above from the top, newest commit of each branch only.
+
+**Known red, not to be chased again:**
+- test_db_boss_duels DD1: five lost fights (barrow king, house founder, grey lady), the same on the trunk 818bd4e4.
+- test_journey_card, test_continue_there: the map's button asks for a trip by road since 35f788ec4 (`RES_1223_154425_look-trunk.md`).
+- test_crafting_integrated C1 (three light_damage numbers of examples.json).
+- test_site_content SC1, SC2 on claude/prod-content: they wait for another branch (own.json, riddles, families).
+
+**Open findings of the lanes, as last seen:**
+- claude/prod-moments-one 7ebcd06d: a spire (hold 1) cannot be finished, the piece shuts the way; `[E]` in words twice, global random twice, one line of SAVES.md (`RES_1223_142639`, `RES_1223_114207`).
+- claude/prod-content a6cbcbc2: test_db_bots BT5, the same seed does not play the same run; beast_nest seed 8919 tier 2, a stair out of reach (`RES_1223_113102`).
+- claude/prod-ladders b3aa7e76: LA5, LA6 at the Widow's Light (`RES_1223_191357`).
+- claude/prod-weapons-horse ea19c5f8: HB12, the wolf's spring at a rider does not land on the horse (`RES_1223_185140_horse14`).
+
+**Traps:**
+- 15 GB: with four valley suites side by side the kernel kills one now and then. rc 137, or "Killed" in the log, is no verdict: run it again nearly alone.
+- Claim before you run, and only where no RES stands: twice today two runners had the same request.
+- test_site_kept needs over 40 minutes, test_site_dungeon_play at its own 8 seeds about two hours (`--seeds 2` was used), build and entrance go in parts by `--kinds` and `--id`.
+- test_site_puzzles_by_hand: REALM_PZ_QUICK=1 beside REALM_PZ_ONLY=sN_, or each process first builds twelve valleys.
+- A request of the dungeons lane may name another branch in its text than in its header: the text counts.
+- A red is the branch's only when the base was run: more than once the first guess was wrong today.
+
+**Waits for:** nobody.
+
 ## Log
 - 2026-12-23 06:57 UTC: GT8 session started (4 cores, 15 GB). Building the Linux toolchain next.
 - 2026-12-23 06:58 UTC: GT8 takes 1223_051943_dungeons (toolchain building).
