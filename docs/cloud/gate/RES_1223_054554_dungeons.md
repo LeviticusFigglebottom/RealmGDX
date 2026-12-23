@@ -2,8 +2,8 @@
 - branch: claude/prod-wide-bodies @ c9b28ceb; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly unless said
 - **1 pass, 2 red, 9 to come**; SCRIPT ERROR lines: 0; leaks at exit: none
 
-In one piece on c9b28ceb `--seeds=2` was not done after 1500 s (it had reached dragon_roost/s2/L2; the same test took under 22 minutes on 5eed965a), and the two plants were stopped at 1100 s. **It has become much slower.** So each of the three runs now goes in four parts, by kinds; together they cover all 25.
-WB5 in the first part (barrow to cult_shrine) is red **only because of the split**: those six kinds field no wide body ("0 wide ones"), and the check wants at least one. Nobody stood too near a wall.
+In one piece on c9b28ceb `--seeds=2` was not done after 1500 s (it had reached dragon_roost/s2/L2; the same test took under 22 minutes on 5eed965a), and the two plants were stopped at 1100 s. Added up, the four parts take about 29 minutes here with three jobs beside, so it is some slower than on 5eed965a, not hung. So each of the three runs now goes in four parts, by kinds; together they cover all 25.
+WB5 in the first part (barrow to cult_shrine) is (and in the third, insect_hive to ruin_hideout) red **only because of the split**: those six kinds field no wide body ("0 wide ones"), and the check wants at least one. Nobody stood too near a wall.
 
 | suite | verdict | s | SCRIPT ERROR |
 |---|---|---|---|

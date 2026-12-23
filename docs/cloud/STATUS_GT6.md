@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-23 07:17 UTC (running: 054554_dungeons test_wide_bodies -- --seeds=2 --only=sewer,siege_tunnel,smugglers_cove,spire,sunken_temple,vault_library,warren, 063208_dungeons run_db_bots -- --mode=full --kinds=barrow,beast_nest,catacomb,cave,crypt,cult_shrine --sizes=den,hold,delve --skills=looker,steady --setting=wayfarer --seeds=21, 063208_dungeons run_db_bots -- --mode=full --kinds=delve_hold,dragon_roost,fey_hollow,flooded_depth,haunted_manor,ice_cavern --sizes=den,hold,delve --skills=looker,steady --setting=wayfarer --seeds=21, 060123_one-trial2 test_home_land; 11 suites waiting)
+Heartbeat: 2026-12-23 07:20 UTC (running: 054554_dungeons test_wide_bodies -- --seeds=2 --only=sewer,siege_tunnel,smugglers_cove,spire,sunken_temple,vault_library,warren, 063208_dungeons run_db_bots -- --mode=full --kinds=barrow,beast_nest,catacomb,cave,crypt,cult_shrine --sizes=den,hold,delve --skills=looker,steady --setting=wayfarer --seeds=21, 063208_dungeons run_db_bots -- --mode=full --kinds=delve_hold,dragon_roost,fey_hollow,flooded_depth,haunted_manor,ice_cavern --sizes=den,hold,delve --skills=looker,steady --setting=wayfarer --seeds=21, 060123_one-trial2 test_home_land; 11 suites waiting)
 
 ## Now
 | request | branch | commit | state |
