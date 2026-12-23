@@ -1,6 +1,6 @@
 # Result 1223_113127_lead-batch3a (part, 11:52 UTC)
 - branch: claude/pc-one-batch3 @ 31a91c20; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
-- 6 pass, 1 red; SCRIPT ERROR 0
+- 7 pass, 1 red; SCRIPT ERROR 0
 
 **data_tools 92 of 99 gates on 31a91c20. The seven red gates have four causes, all small:**
 
@@ -20,6 +20,7 @@
 | data_tools | - | RED (exit 1) | 785 | 2.2 | 0 | - | 31a91c20 |
 | test_two_journeys | - | PASS | 383 | 3.3 | 0 | 610 | 31a91c20 |
 | test_valley_life | - | PASS | 117 | 3.1 | 0 | 122 | 31a91c20 |
+| test_wild_keep_out | - | PASS | 26 | 2.0 | 0 | - | 31a91c20 |
 
 data_tools, the failing lines:
 ```
@@ -55,4 +56,4 @@ FAILED tools/save_audit/tests/test_save_audit.py::test_real_repo_mapping_is_comp
 407 passed in 30.38s
 ```
 
-To come: test_z_belorgard_fit, test_z_e_rule, test_home_land, test_valley_site_dungeon_mount, test_wild_keep_out
+To come: test_z_e_rule, test_home_land, test_valley_site_dungeon_mount, test_z_belorgard_fit
