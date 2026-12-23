@@ -462,7 +462,7 @@ func _region_on() -> void:
 	await _frames(5)
 	await _held_out(lv)
 	await _frames(5)
-	_ok(prompt_at_entry == "" and not lv._in_dungeon and not ValleyWorld.in_dungeon(lv.player_actor.global_position),
+	_ok(prompt_at_entry == LivingValley.WAY_OUT_WORDS and not lv._in_dungeon and not ValleyWorld.in_dungeon(lv.player_actor.global_position),
 		"SM2 at the entry the key is the way out (prompt '%s', out at %s)" % [prompt_at_entry, lv.player_actor.global_position])
 	var had := _loose(vw)
 	sd.clear()

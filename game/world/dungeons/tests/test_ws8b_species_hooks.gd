@@ -7,6 +7,7 @@ extends SceneTree
 ##       hero's side and its blow lands through RigActor.receive_hit.
 ##   S5  An awake spider spits silk (`web_shot`) at a quarry beyond biting range: the quarry is snared (MonsterAI's
 ##       +35 %), after the spit's readable wind-up.
+##   S5b A bite he stepped away from leaves no venom and costs nothing; one that lands leaves its venom.
 ##   S7  Two spiders of one room do not drop together: each stirs, seen and heard, DROP_WARN_S before it may let go, and
 ##       the second waits DROP_NEXT_S or for the death of the first. Plant (`-- plant=together`): the first is forgotten.
 ##   S6  The faction draws in no more than 6 calls; no orphans.
@@ -183,6 +184,46 @@ func _run() -> void:
 	b4.prepare_for_teardown()
 	holder.remove_child(b4)
 	b4.free()
+
+	# ---------------------------------------------------------------- S5b a bite that misses leaves no venom, one that lands does
+	for lands: bool in [false, true]:
+		var bm := Rig.bestiary(holder, main)
+		var sm: Dictionary = Rig.first(bm, "giant_spider")
+		Rig.freeze_others(bm, [String(sm.id)])
+		sm.lurk = false
+		sm.web_cool_t = 1e9
+		var by := bm.cell_to_world(Vector3(Rig.stand_at_range(main.reach, Vector3i(sm.cell), 0.9, 1.8, 1.3)))
+		hero.global_position = by
+		hero.vitals.reset()
+		hero.hp = hero.vitals.max_hp
+		var hm := hero.hp
+		var tried := false
+		var results: Array[String] = []
+		var note := func(ev: Dictionary) -> void: results.append("%s %.1f" % [ev.get("result", "?"), float(ev.get("hp_lost", 0.0))])
+		bm.enemy_attack_resolved.connect(note)
+		var poisoned := 0
+		for _i in 90:
+			bm.tick_combat(0.1, Rig.rows(hero))
+			hero.fsm.hitstop = 0.0
+			if (sm.ai as MonsterAI).state == &"telegraph" and not tried:
+				tried = true
+				if not lands:
+					hero.global_position = by + ((by - bm.cell_to_world(sm.cell)) * Vector3(1, 0, 1)).normalized() * 2.5
+			for deb: Dictionary in (sm.ai as MonsterAI).debuffs_by_slot.values():
+				poisoned = maxi(poisoned, int(deb.get("venom", 0)))
+			if not results.is_empty():
+				break
+		var after := hero.hp
+		sm.hold_t = 1e9
+		for _i in 8:
+			bm.tick_combat(0.1, Rig.rows(hero))
+			hero.fsm.hitstop = 0.0
+		_ok("S5b", results.size() == 1 and (poisoned > 0) == lands and (hero.hp < hm) == lands and results[0].begins_with("hit") == lands,
+			"A bite that %s" % ("lands leaves venom" if lands else "misses leaves none and costs nothing"),
+			"%s; venom %d steps, health %.1f to %.1f, a while later %.1f" % [results, poisoned, hm, after, hero.hp])
+		bm.prepare_for_teardown()
+		holder.remove_child(bm)
+		bm.free()
 
 	# ---------------------------------------------------------------- S5 the spider's web-spit
 	var b5 := Rig.bestiary(holder, main)
