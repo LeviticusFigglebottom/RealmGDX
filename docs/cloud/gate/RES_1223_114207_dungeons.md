@@ -1,9 +1,12 @@
-# Result 1223_114207_dungeons (part, 24 to come, 12:01 UTC, by GT8)
+# Result 1223_114207_dungeons (part, 20 to come, 12:04 UTC, by GT8)
 - branch: claude/prod-moments-one@96cb3763; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|
 | again_mine | 1 | 180 | 0 | 0 |
+| again_siege_tunnel | 1 | 190 | 0 | 0 |
+| mine_plant_harsh | 1 | 173 | 0 | 0 |
+| moments_barrow | 0 | 178 | 0 | 0 |
 | moments_crypt | 0 | 165 | 0 | 0 |
 | moments_cult_shrine | 0 | 138 | 0 | 0 |
 | moments_delve_hold | 0 | 110 | 0 | 0 |
@@ -13,6 +16,7 @@
 | moments_lair | 0 | 156 | 0 | 0 |
 | moments_mine | 1 | 180 | 0 | 0 |
 | moments_siege_tunnel | 1 | 169 | 0 | 0 |
+| moments_smugglers_cove | 0 | 209 | 0 | 0 |
 | moments_vault_library | 0 | 130 | 0 | 0 |
 
 **again_mine** (rc=1, 180 s)
@@ -28,6 +32,33 @@ SUMMARY test_site_moments: 9 passed, 1 failed
   [PASS] MO4 loaded again it is still open, and there is nothing to dig
   [PASS] MO8 begun by the second player: it falls here too, and only once: ["begun:0"]
 SUMMARY test_site_moments: 9 passed, 1 failed
+```
+
+**again_siege_tunnel** (rc=1, 190 s)
+```
+  [FAIL] MO8 begun by the second player: it falls here too, and only once: ["begun:0"]
+SUMMARY test_site_moments: 9 passed, 1 failed
+(tail)
+  [PASS] MO3 nothing while he stands 0.9 m from the door (true); warned true; not on him in the way (fell: false); then it falls (true), passable false, written ["begun:1"]; way 1 of 2, in it ''
+  [PASS] MO3 who stands still through all the stones loses 27 of 100 (100 before)
+  [PASS] MO7 loaded after the fall: the heap lies in way 1 (true), it can be dug
+  [PASS] MO4 from the outside: "[E] Dig through the fall", 4 pulls, open true, written ["begun:1", "dug"]
+  [PASS] MO4 a second player from within: "[E] Dig through the fall", 4 pulls, open true, written ["begun:1", "dug"]
+  [PASS] MO4 loaded again it is still open, and there is nothing to dig
+  [FAIL] MO8 begun by the second player: it falls here too, and only once: ["begun:0"]
+SUMMARY test_site_moments: 9 passed, 1 failed
+```
+
+**mine_plant_harsh** (rc=1, 173 s)
+```
+  [FAIL] MO3 nothing while he stands 0.9 m from the door (true); warned true; not on him in the way (fell: true); then it falls (true), passable false, written ["begun:0"]; way 0 of 2, in it ''
+  [FAIL] MO4 a second player from within: "[@interact] Make it safe", 0 pulls, open false, written ["begun:0"]
+SUMMARY test_site_moments: 8 passed, 2 failed
+```
+
+**moments_barrow** (rc=0, 178 s)
+```
+SUMMARY test_site_moments: 5 passed, 0 failed
 ```
 
 **moments_crypt** (rc=0, 165 s)
@@ -95,6 +126,11 @@ SUMMARY test_site_moments: 9 passed, 1 failed
 SUMMARY test_site_moments: 9 passed, 1 failed
 ```
 
+**moments_smugglers_cove** (rc=0, 209 s)
+```
+SUMMARY test_site_moments: 4 passed, 0 failed
+```
+
 **moments_vault_library** (rc=0, 130 s)
 ```
 SUMMARY test_site_moments: 3 passed, 0 failed
@@ -102,7 +138,7 @@ SUMMARY test_site_moments: 3 passed, 0 failed
 
 Kept short as in 1223_113102: dungeon_play with `--seeds 2`, build and entrance in parts at their own seeds. "The site save suites": no suite of that name exists; test_save_released_formats and test_save_memory run in their place.
 
-**The two reds of the first part**, read from the code; both run a second time (again_*):
+**The two reds of the first part**, read from the code; both run a second time (again_*; mine MO4 is red again, the same line):
 - mine MO4, new since 92923f95 (10 of 10 there): from within, the nearest use is a trap ("Make it safe") and never "m|dig", in any of the eight steps along the heap, so there are no pulls. The 1.5 m given to `dig` in nearest_use does not outweigh that trap here.
 - siege_tunnel MO8: the written tags are right (["begun:0"]), so the other half of the check is false: way 0 did not fall within the test's 3.0 s after the second player began it. The mine passes the same check.
 
