@@ -398,10 +398,10 @@ const MOVED_GROUND: Dictionary[int, Dictionary] = {
 		Vector2i(-80, 0): "03d50cde6, 247dcdadd: the watering place under the bridge (-2.75 to 1.0 m)",
 		Vector2i(-96, 0): "03d50cde6, 247dcdadd: the mill road's level bend, the path down from it (-0.5 to 1.5 m)",
 		Vector2i(-96, 16): "03d50cde6: the bank beside the bend, moved off the road's bed (0 to 4.0 m)",
-		Vector2i(-32, 112): "03d50cde6: the watchtower's switchback, no steeper than a cart climbs (-1.5 to 1.0 m)",
+		Vector2i(-32, 112): "03d50cde6: the switchback under the crag, made less steep (-1.5 to 1.0 m)",
 		Vector2i(-16, 112): "03d50cde6: the same (-1.5 to 1.5 m)",
 		Vector2i(-32, 128): "03d50cde6: the same (-1.25 to 0 m)",
-		Vector2i(-16, 128): "03d50cde6: the same, and the stair in the barrow's mouth (-2.25 to 0 m)",
+		Vector2i(-16, 128): "03d50cde6: the same, and the stair under the arch (-2.25 to 0 m)",
 	},
 }
 const BARROW_STAIR_REV := 1            # the number the stair in the barrow's mouth came with
