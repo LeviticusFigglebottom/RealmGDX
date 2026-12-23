@@ -1,9 +1,10 @@
-# Result 1223_123929_dungeons (part, 1 to come, 12:53 UTC, by GT8)
+# Result 1223_123929_dungeons (final, 12:56 UTC, by GT8)
 - branch: claude/prod-moments-one@22059f03; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|
 | moments_ice_cavern | 0 | 215 | 0 | 0 |
+| moments_lava_depth | 0 | 220 | 0 | 0 |
 | moments_mine | 0 | 221 | 0 | 0 |
 | moments_siege_tunnel | 1 | 224 | 0 | 0 |
 | moments_spire | 1 | 142 | 0 | 0 |
@@ -16,6 +17,16 @@ Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
   [PASS] MO1 20 kinds with a stage []
   [PASS] MO2 ice_cavern: staged in 6 of 6 levels, new faults of the walk [], no room in []
   [PASS] MO14 ice_cavern: a hair first (gap 0.00), then 0.14, then 1.00 of 7 pieces toward way 0 of 3; he lives true; after a load way 0, 1.00
+SUMMARY test_site_moments: 3 passed, 0 failed
+```
+
+**moments_lava_depth** (rc=0, 220 s)
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+
+  [PASS] MO1 20 kinds with a stage []
+  [PASS] MO2 lava_depth: staged in 6 of 6 levels, new faults of the walk [], no room in []
+  [PASS] MO14 lava_depth: a hair first (gap 0.00), then 0.29, then 1.00 of 7 pieces toward way 0 of 4; he lives true; after a load way 0, 1.00
 SUMMARY test_site_moments: 3 passed, 0 failed
 ```
 
