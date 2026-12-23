@@ -1,0 +1,64 @@
+{
+  "schema": "realm-ai/1",
+  "id": "foe_tempers",
+  "version": 1,
+  "doc": "How a man's temper chooses the way he fights (game/ai/foe_temper.gd). The weight of guard, flow and press comes from data/combat/personalities.json (stance.guard, stance.flow, stance.press, rage_gain) times what he carries (`arms`) plus what is happening to him (`events`); what a stance is worth comes from data/combat/stances.json. Here is only what a foe needs besides. Traits are -100..100, the positive pole first, as in SIM_CONTRACT 7.1.",
+  "draw": {
+    "sharpness": 3.0,
+    "keep": 3.0,
+    "every_s": 4.0,
+    "event_gap_s": 1.2,
+    "look_s": 0.25,
+    "doc": "The weights to the power of `sharpness`, so that a bold man nearly always presses; the stance he is in counts `keep` times, so that nobody dithers. Drawn again each every_s and when something new happens, never nearer than event_gap_s, never in the middle of a blow."
+  },
+  "people": {
+    "bandit_skirmisher": {"traits": {"bold": 15, "kind": -30, "honest": -70, "greedy": 50, "hot": -20, "loyal": -20}, "skill": 40, "doc": "a trickster: circles, waits for a mistake, comes again when you roll"},
+    "bandit_cleaver": {"traits": {"bold": 75, "kind": -50, "honest": 0, "greedy": 30, "hot": 60, "loyal": 10}, "skill": 40, "doc": "a brawler: always coming on"},
+    "bandit_marksman": {"traits": {"bold": -55, "kind": 0, "honest": -20, "greedy": 40, "hot": -40, "loyal": 0}, "skill": 45, "doc": "a survivor: keeps his distance"},
+    "duelist_ser_aldric": {"traits": {"bold": 40, "kind": 40, "honest": 80, "pious": 30, "loyal": 60, "hot": -60}, "skill": 90, "doc": "the teacher: calm, behind his shield, and he knows the other two"}
+  },
+  "kinds": {
+    "bandit": {"role": "criminal", "traits": {"bold": [-80, 90], "kind": [-80, 10], "honest": [-90, 10], "greedy": [10, 90], "pious": [-60, 30], "ambitious": [-40, 60], "loyal": [-70, 40], "hot": [-60, 90]}},
+    "soldier": {"role": "soldier", "traits": {"bold": [-70, 90], "kind": [-40, 50], "honest": [-30, 60], "greedy": [-40, 40], "pious": [-30, 60], "ambitious": [-40, 60], "loyal": [-10, 90], "hot": [-70, 80]}},
+    "chief": {"role": "noble", "traits": {"bold": [10, 100], "kind": [-90, 10], "honest": [-80, 40], "greedy": [0, 90], "pious": [-60, 30], "ambitious": [20, 100], "loyal": [-60, 40], "hot": [-50, 90]}},
+    "duelist": {"role": "noble", "traits": {"bold": [-20, 90], "kind": [-50, 50], "honest": [-60, 80], "greedy": [-40, 60], "pious": [-40, 40], "ambitious": [-20, 80], "loyal": [-40, 60], "hot": [-80, 80]}},
+    "doc": "A man nobody has written down draws each trait between these, by his person's seed; `role` is his skill in personalities.json skill_from_role."
+  },
+  "arms": {
+    "shield": {"guard": 1.4},
+    "two_hand": {"guard": 0.7, "press": 1.3},
+    "ranged": {"press": 0.6, "flow": 1.3}
+  },
+  "events": {
+    "hurt": {"guard": {"base": 0.3, "terms": {"bold-": 2.0, "hot-": 0.5}}, "doc": "health under hurt_below; the hot-headed grow angrier instead (rage_gain, for each fifth of health lost)"},
+    "outnumbered": {"guard": {"base": 0.6, "terms": {"bold-": 1.5}}, "press": {"base": 0.0, "terms": {"bold+": 0.4}}},
+    "friend_fell": {"guard": {"base": 0.2, "terms": {"bold-": 2.0}}, "press": {"base": 0.0, "terms": {"loyal+": 1.5, "hot+": 1.0}}},
+    "guard_up": {"flow": {"base": 0.6, "terms": {"hot-": 0.8, "honest-": 0.6}}, "press": {"base": 0.4, "terms": {"bold+": 1.0}}, "doc": "his last blows were caught on a guard"},
+    "hurt_below": 0.4,
+    "friend_fell_s": 10.0,
+    "friend_near_m": 14.0,
+    "foes_near_m": 9.0,
+    "guard_up_blocks": 2
+  },
+  "stances": {
+    "guard": {"shield": true, "ring_m": 0.45, "close_in": false, "circle": 0.6, "cooldown": 1.35, "keep_mult": 1.15, "counter_windup": 0.75, "counter_doc": "stances.json gives a counter x0.6 after a block; a foe's keeps more of its telegraph, and never less than the floor"},
+    "flow": {"shield": true, "ring_m": 0.1, "close_in": false, "circle": 1.35, "cooldown": 1.0, "keep_mult": 1.0, "follow_s": 0.35, "follow_doc": "after a blow that was rolled from he comes again this soon, once"},
+    "press": {"shield": false, "ring_m": 0.0, "close_in": true, "circle": 0.5, "cooldown": 0.9, "keep_mult": 0.85, "push_m": 0.3, "step_mps": 1.4, "push_doc": "a blow that lands drives the struck man back so far, and he steps after him"}
+  },
+  "wind": {
+    "swing": 20.0,
+    "heavy": 32.0,
+    "regen_mult": 0.3,
+    "blown_at": 25.0,
+    "breath_s": 2.0,
+    "breath_ring_m": 0.5,
+    "block_share": 1.2,
+    "doc": "A foe's wind: each blow costs swing or heavy (x stance attack_stamina), a blow caught on his shield its own weight x block_share (x stance block_stamina); it comes back at regen_mult of the player's rate (x stance stamina_regen). At blown_at he stands off for breath_s with his guard down. A blow he has no wind to hold opens his guard."
+  },
+  "opened_by": {
+    "shove_reach_m": 1.75,
+    "shove_arc_deg": 100.0,
+    "shove_knock_m": 0.35,
+    "doc": "The player's shove meets a foe of the valley inside this, centre to centre: a raised guard is thrown open (impact_feel.json stagger.guard_break_s), an open man loses poise (movesets.json shove)."
+  }
+}

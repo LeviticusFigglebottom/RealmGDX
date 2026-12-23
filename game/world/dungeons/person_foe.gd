@@ -25,6 +25,7 @@ var anim: RigAnimator = null
 var fsm: ActionFSM = null
 var row: Dictionary = {}
 var shown := false
+var stance := &""                      # how he fights (FoeTemper.settle): his body stands so when he is in a fight
 var _parent: Node3D = null
 var _got: Array = [null]               # the worker's answer
 var _task := -1
@@ -173,6 +174,7 @@ func _raise() -> void:
 	anim.leg_k = rig.leg_k
 	anim.hips_rest = (rig.rest[&"hips"] as Vector3).y
 	anim.on_floor = true
+	anim.stance = stance
 	var arch := String(row["weapon"])
 	var tier := String(row["tier"])
 	var shield := String(row.get("shield", ""))

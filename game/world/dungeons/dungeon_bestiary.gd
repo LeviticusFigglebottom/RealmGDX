@@ -646,8 +646,17 @@ func _spawn_occupants() -> void:
 		_apply_tuning(rec, ai)
 		if String(rec.age) != "" and String(rec.age) != "grown":
 			_apply_age(rec, ai)
+		if PersonFoe.rows().has(sid):
+			var of_his: Dictionary = (PersonFoe.rows()[sid] as Dictionary).get(_look_name(rec), {})
+			FoeTemper.settle(rec, ai, String(of_his.get("shield", "")), leads, world_seed)
 		DelveWits.tune(rec, ai, delve, WAKE_M, LEASH_M)   # cloud DB: the journey's delve setting (no-op when {})
 		occupants.append(rec)
+
+
+## The name of the coat this body wears (data/creatures/<figure>.json), "" when it has none.
+static func _look_name(rec: Dictionary) -> String:
+	var names: Array = (CreatureLibrary.spec_of(String(rec.figure)).get("coats", {}) as Dictionary).keys()
+	return String(names[int(rec.coat)]) if int(rec.coat) < names.size() else ""
 
 
 ## Metres from the middle of a long body to its jaws, of what its figure states; 0 for one about as long as it is wide.
@@ -3046,8 +3055,9 @@ func _as_person(rec: Dictionary, sid: String, xf: Transform3D, clip: String, pha
 	if not PersonFoe.has(sid):
 		return false
 	if not rec.has("person"):
-		var names: Array = (CreatureLibrary.spec_of(String(rec.figure)).get("coats", {}) as Dictionary).keys()
-		rec.person = PersonFoe.make(self, sid, String(names[int(rec.coat)]) if int(rec.coat) < names.size() else "", int(rec.uid), world_seed)
+		rec.person = PersonFoe.make(self, sid, _look_name(rec), int(rec.uid), world_seed)
+		if rec.person != null:
+			(rec.person as PersonFoe).stance = StringName(String(rec.get("stance", "")))
 	var who := rec.person as PersonFoe
 	if who == null:
 		return false

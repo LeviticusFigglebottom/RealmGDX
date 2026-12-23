@@ -254,7 +254,7 @@ Targets break in visible stages:
 
 | Parameter | Formula | Effect |
 |---|---|---|
-| stance weights | Guard 1 + 1.5·Timid + 0.8·Calm + 0.5·Loyal; Press 1 + 1.5·Bold + 1.0·Hot + 0.5·Ambitious; Flow 1 + 1.0·Calm + 0.8·Deceitful + 0.6·skill | which stance they fight in |
+| stance weights | Guard 1 + 1.5·Timid + 0.8·Calm + 0.5·Loyal; Press 1 + 1.5·Bold + 1.0·Hot + 0.5·Ambitious; Flow 1 + 1.0·Calm + 0.8·Deceitful + 0.6·skill | which stance they fight in (live: `game/ai/foe_temper.gd`, `data/ai/foe_tempers.json`) |
 | `flee_hp` | 0.15 + 0.30·Timid − 0.10·Loyal + 0.10·Greedy | the health fraction at which they run |
 | `mercy` | 0.5 + 0.45·Kind − 0.15·Hot (× requested `combat.npc_mercy`) | whether they spare a downed or yielded foe |
 | `execute` | 0.45·Cruel + 0.2·Hot | whether they finish the downed |
