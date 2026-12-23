@@ -169,4 +169,5 @@ Everything else GT4 answered stands in the RES files and in the log below.
 - 2026-12-23 05:28 UTC: 052236_answers: the first two bosses load and read sensibly, 9 of 9; all 25 run.
 - 2026-12-23 05:30 UTC: **045734_aldric: test_aldric_answers runs, AA0, AA1 and AA3 red: he is staggered only 15 % without his answer (the row wants over 45), and the mixed bout's hero never throws a heavy (0 of 0). Every line and what it wants in the RES.**
 - 2026-12-23 05:30 UTC: 045220_standstill: no new red in A (W3 is old; test_site_dungeon_play had four kinds green in 1500 s, the others follow with two plans each).
-- 2026-12-23 05:32 UTC: test_m2_fixes (041618) is red on the feeder 25014c8f too, the same row. 045455_crowns: green so far, the flora table is in its RES.
+- 2026-12-23 05:32 UTC: ~~test_m2_fixes (041618) is red on the feeder too~~ (wrong, see the next line). 045455_crowns: green so far, the flora table is in its RES.
+- 2026-12-23 05:32 UTC: **correction, for the people lane and GT6 (051757): the red of test_m2_fixes on prod-people-2 6c24404f is that branch's own new row ("0 places inside tables and benches", it wants 10); the feeder's red is another row (two-shot, 119 of 120).**
