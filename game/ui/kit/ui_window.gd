@@ -327,6 +327,13 @@ func cycle_tab(dir: int) -> void:
 	select_tab(ids[i], true)
 
 
+## Another largest size, without dressing the window anew.
+func resize_to(p_max: Vector2) -> void:
+	if p_max != max_size:
+		max_size = p_max
+		_layout()
+
+
 func set_scrim_alpha(a: float) -> void:
 	scrim_alpha = a
 	_apply_theme()
