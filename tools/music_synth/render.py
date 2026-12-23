@@ -147,7 +147,14 @@ def finish(p: sc.Piece, parts: dict[str, np.ndarray]) -> dict[str, np.ndarray]:
         gain *= 10 ** (d / 20)
         if abs(d) < 0.05:
             break
-    return {n: soft(x * gain, top if n == "main" else top - 1.0) for n, x in parts.items()}
+    own = p.doc.get("layer_lufs", {})                                  # a layer may have a loudness of its own (a voice over any people's hands)
+    out = {}
+    for n, x in parts.items():
+        y, over = x * gain, top if n == "main" else top - 1.0
+        for _ in range(4 if n in own else 0):
+            y = y * 10 ** ((own[n] - k.lufs(soft(y, over))) / 20)
+        out[n] = soft(y, over)
+    return out
 
 
 def sound(name: str) -> tuple[sc.Piece, dict[str, np.ndarray]]:
@@ -217,7 +224,7 @@ def make(name: str) -> tuple[str, list[dict], str]:
     lines = rows(p, parts)
     for row, (layer, x) in zip(lines, parts.items()):
         mono = bool(p.doc.get("mono", False))
-        size = encode(x, OUT / (row["name"] + ".ogg"), mono, q["rate"], q["quality_mono"] if mono else q["quality"], layer == "main")
+        size = encode(x, OUT / (row["name"] + ".ogg"), mono, q["rate"], q["quality_mono"] if mono else q["quality"])
         told.append(f"{row['name']}: {row['seconds']} s, {k.lufs(x):.1f} LUFS, peak {k.peak_db(x):.1f} dB, {size // 1024} KiB")
     return name, lines, "\n".join(told)
 

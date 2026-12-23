@@ -47,19 +47,19 @@ First strain, tune (singer man): `C3 G3 F#3 Eb3 | D3 Eb3 D3 C3 | C3 G3 F#3 Eb3 |
 First strain, tune (singer man): `C3 G3 | A3 G3 Eb3 | D3 Eb3 F3 | G3 | C4 Bb3 A3 | G3 Eb3 | F3 D3 Eb3 D3 | C3`
 
 
-File `7_ballads.ogg`, 116 s, whole -22.0 LUFS, true peak -7.2 dB. Measured, not heard.
+File `7_ballads.ogg`, 116 s, whole -20.5 LUFS, true peak -6.5 dB. Measured, not heard.
 
 | Second | What is to be heard | LUFS | Peak dB | Centre Hz |
 | --- | --- | --- | --- | --- |
-| 0:00.5 | fjordfolk, a man sings, Nine Oars Home | -20.3 | -7.2 | 530 |
-| 0:10.1 | clanfolk, a woman sings, The Glen That Was Ours | -21.3 | -9.2 | 627 |
-| 0:19.7 | fenfolk, a woman sings, Water Over the Wheat | -22.0 | -11.1 | 251 |
-| 0:29.3 | forgefolk, a man sings, What the Hammer Said | -24.0 | -14.3 | 366 |
-| 0:38.9 | imperial, a man sings, To the Seventh Stone | -20.9 | -9.0 | 762 |
-| 0:48.5 | hedgefolk, a woman sings, Do Not Count Them | -22.0 | -9.6 | 862 |
-| 0:58.1 | wellfolk, a man sings, The Third Well | -21.2 | -8.6 | 844 |
-| 1:07.7 | steppe riders, a man sings, Grass to the End | -23.7 | -13.1 | 438 |
-| 1:17.3 | canopy kin, a woman sings, The Rope Between | -22.4 | -10.0 | 343 |
-| 1:26.9 | goblin warren, a man sings, Biggest Tooth | -22.3 | -8.3 | 754 |
-| 1:36.5 | hearthfolk, a man sings, The Pump Song | -21.9 | -8.3 | 819 |
-| 1:46.1 | hearthfolk, a woman sings, The Pump Song | -21.8 | -8.6 | 853 |
+| 0:00.5 | fjordfolk, a man sings, Nine Oars Home | -19.4 | -6.5 | 520 |
+| 0:10.1 | clanfolk, a woman sings, The Glen That Was Ours | -19.8 | -8.7 | 635 |
+| 0:19.7 | fenfolk, a woman sings, Water Over the Wheat | -20.7 | -9.1 | 300 |
+| 0:29.3 | forgefolk, a man sings, What the Hammer Said | -21.2 | -10.2 | 386 |
+| 0:38.9 | imperial, a man sings, To the Seventh Stone | -19.2 | -8.3 | 653 |
+| 0:48.5 | hedgefolk, a woman sings, Do Not Count Them | -20.7 | -8.1 | 820 |
+| 0:58.1 | wellfolk, a man sings, The Third Well | -19.9 | -8.3 | 784 |
+| 1:07.7 | steppe riders, a man sings, Grass to the End | -21.3 | -10.4 | 443 |
+| 1:17.3 | canopy kin, a woman sings, The Rope Between | -20.9 | -9.1 | 453 |
+| 1:26.9 | goblin warren, a man sings, Biggest Tooth | -20.8 | -8.2 | 685 |
+| 1:36.5 | hearthfolk, a man sings, The Pump Song | -21.3 | -8.1 | 756 |
+| 1:46.1 | hearthfolk, a woman sings, The Pump Song | -20.9 | -7.8 | 792 |

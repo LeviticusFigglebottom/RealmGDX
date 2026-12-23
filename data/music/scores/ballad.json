@@ -1,6 +1,6 @@
 {
  "format": "realm-score/1", "id": "ballad", "title": "A ballad", "about": "one voice without words over one player's hands, as a people sings in its taverns", "use": "culture", "slower": 0.86, "seed": 71,
- "meter": "4/4", "bpm": 88, "tonic": "C", "mode": "dorian", "room": "chamber", "lufs": -22, "mono": true, "seconds": [45, 130], "most_a_second": 20,
+ "meter": "4/4", "bpm": 88, "tonic": "C", "mode": "dorian", "room": "chamber", "lufs": -22, "layer_lufs": {"man": -20.5, "woman": -20.5}, "mono": true, "seconds": [45, 130], "most_a_second": 20,
  "form": "intro A B A: the people's own tune (data/music/cultures.json, 'ballad' says whose hands and whose voice); each singer is a layer of its own, laid over the hands when somebody is there who sings",
  "cast": ["man", "woman", "hand", "low", "beat"],
  "players": {
