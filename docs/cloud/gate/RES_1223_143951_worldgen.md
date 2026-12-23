@@ -1,4 +1,4 @@
-# Result 1223_143951_worldgen (part, 3 to come, 14:45 UTC, by GT3)
+# Result 1223_143951_worldgen (part, 1 to come, 14:47 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ e40c79f5e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_town_duties is not on e40c79f5** (it lives on claude/prod-worldgen-duty 3a37f108, which this branch does not contain). I run it, and test_settlement_tiers beside it, on a merge of the two that exists only on this box. **The merge has two conflicts, region_planner.gd and test_region_lands.gd;** for both I took the home branch's file as it stands, since the lands are newer there and the duty branch's own work does not touch them. settlement_city.gd merges by itself.
@@ -10,11 +10,15 @@ FAIL no land takes half a country of five lands and more: 0.56 (tundra in medium
 
 Closed for the rest: 1223_144250 (e98dd742, the same branch's next commit) repeats what is not in the table.
 
-0 pass, 1 not; SCRIPT ERROR 0; leaks at exit: none
+**On the local merge of home e40c79f5 and duty 3a37f108 test_town_duties is PASS: 40 villages and towns, nothing lacking.** test_settlement_people PASS on e40c79f5.
+
+2 pass, 1 not; SCRIPT ERROR 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_region_lands_seeds_40_sizes_medium | **red** | 101 | 1.9 | 2 |
+| test_settlement_people | PASS | 82 | 1.9 | 3 |
+| test_town_duties_seeds_2.on_merge_of_3a37f108 | PASS | 146 | 2.0 | 2 |
 
 test_region_lands_seeds_40_sizes_medium:
 ```
