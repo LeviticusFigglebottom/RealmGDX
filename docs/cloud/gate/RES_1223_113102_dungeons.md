@@ -377,4 +377,6 @@ test_db_kinds is 21 of 21 on the base: the reds are this branch's. **test_db_jud
 
 **test_db_bots BT5:** the same seed and skill did not play the same run (28 against 31 swings, 2.2 against 2.3 min). It was green on prod-moments-one 92923f95 here this morning; run again (again_test_db_bots).
 
+**data_tools 1 gate red: mod_lint tests** (the new tables were not in the pack registry). Green on the newer 0e2da5ade, see RES_1223_115310.
+
 
