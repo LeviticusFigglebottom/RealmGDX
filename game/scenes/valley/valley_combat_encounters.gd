@@ -3645,7 +3645,8 @@ func wolf_hunger() -> float:
 	if _wolf_hunger <= 0.0 and is_inside_tree():
 		_wolf_hunger = 1.0 + 0.2 * float(maxi(0, int(TownWorld.levels(preload("res://core/journey_knobs.gd").of_node(self))["wild"]) - 1))
 		for w: Dictionary in _wolves:
-			w["attack_damage"] = float(w["attack_damage"]) * _wolf_hunger
+			if w.has("attack_damage"):                    # a wolf that has not struck yet may not carry one
+				w["attack_damage"] = float(w["attack_damage"]) * _wolf_hunger
 			if w.has("base_damage"):                      # what each strike is reckoned from (_brain_init)
 				w["base_damage"] = float(w["base_damage"]) * _wolf_hunger
 	return maxf(1.0, _wolf_hunger)
