@@ -193,6 +193,7 @@ func find_row(cls: String, id: String) -> Dictionary:
 		"chart": return row("charts", id)
 		"keepsake": return row("keepsakes", id)
 		"relic": return row("relics", id)
+		"trophy": return row("trophies", id)
 		"set":
 			var parts := id.split(":", true, 1)
 			var s := row("sets", parts[0])
@@ -279,7 +280,7 @@ func check(kinds: Array = []) -> Array[String]:
 			e.append("boss_hoards.%s: %d things, cap %d" % [k, int(b.get("things", 0)), th_cap])
 	# rows: names, pasts, values in their bands
 	var bands: Dictionary = rules.get("tier_value_band", {})
-	for pair: Array in [["uniques", "unique"], ["relics", "relic"], ["keepsakes", "keepsake"], ["lore", "lore"], ["tools", "tool"], ["charts", "chart"], ["sets", "set"]]:
+	for pair: Array in [["uniques", "unique"], ["relics", "relic"], ["keepsakes", "keepsake"], ["lore", "lore"], ["tools", "tool"], ["charts", "chart"], ["sets", "set"], ["trophies", "trophy"]]:
 		var sec := section(String(pair[0]))
 		for id: String in _ids(sec):
 			var r: Dictionary = sec[id]

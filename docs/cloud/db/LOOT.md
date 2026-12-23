@@ -68,6 +68,31 @@ horse's worth and never a house in town (160..604 cp of coin and market goods ov
 the manor. Room coin 3..16 cp by tier, a site's rooms 9..15 cp, a boss hoard at most 70 cp, the dragon's 400..700 cp
 (ceiling 800; a site with it 900). Room things, uniques and set caps as before.
 
+## The trophy: one thing taken from the body by hand
+
+Small foes stay as they are, and a boss's hoard goes into the pack as before. Every boss leaves one thing more, which
+lies with the body until a player takes it with the interact key ("[E] Take the oath-ring of Hrodgar the Ring-Giver").
+It belongs to the place: whoever takes it first has it, once, for good. It lies there after a save, a week away, or a
+body that is gone. A boss who goes his way by an ending (no body) leaves none; one an ending fells does. A boss slain
+before this was built has none.
+
+It is a deed to show and a thing to sell: 0.5 to 1.0 of `VALUE_CP` (55 to 110 cp), the dragon's horn 3.0 (330 cp).
+Class `trophy`, no room or hoard rolls it. There is no quest and no wall to hang it on yet.
+
+For the figures' lane (`SiteTrophy`, game/world/dungeons/db/site_trophy.gd):
+
+| what | name |
+|---|---|
+| the state to read | `SiteTrophy.state(session, site_id)` -> `{state, item, name, past, level, cell, species, piece}`; `state` is `""` (none), `"open"` (on the body, or lying there) or `"taken"` (draw the body without it) |
+| the cheap question | `SiteTrophy.is_open(session, site_id) -> bool` |
+| where it lies in the world | `ValleySiteDungeons._stand_world(slot, state.cell)`, on level `state.level` |
+| in the body's file | `trophy: {item, piece}`: `item` wins over the catalogue when it is a `trophies` id; with a `piece` our plain stand-in (`TrophyStandIn`, a small box) is not drawn |
+| the point | `life.points.trophy` `{bone, at}`: read as it stands (metres from the feet, turned as he faced) for the spot on the floor; the fallen pose is not known here, so a long body's thing may lie a little off |
+| item ids | barrow_king `t_oath_ring`, pillar_troll `t_troll_tusk`, roost_dragon `t_dragon_horn`; the others in `loot.json` `trophies`, by `bosses` |
+
+The file is looked up by the boss pack's species. Outdoor great beasts are not covered: the rule here is for bosses of
+site dungeons.
+
 ## Code
 
 | file | what |
@@ -103,6 +128,8 @@ blocks that name, so the bosses part should claim `"Wyrmbane"` too when it mints
 | file | function | what |
 |---|---|---|
 | `game/scenes/valley/valley_session.gd` | `record_site_dungeon_progress` | `SiteLoot.after_progress`: the grant, its result as `loot` in the command result |
+| `game/scenes/valley/valley_session.gd` | `record_site_dungeon_progress` | the two actions `trophy_lay`, `trophy_take` -> `SiteTrophy.apply` |
+| `game/ui/models/site_dungeon_model.gd` | the site cards | one line while a trophy still lies there |
 | `game/scenes/valley/valley_causal_ripples.gd` | `on_site_dungeon_event` | 3A skipped when the result has `loot` |
 | `game/scenes/valley/valley_site_dungeons.gd` | `use_point` | `SiteLoot.tool_steps`: the key ring and the grapnel; `text` in the result |
 | `game/scenes/valley/living_valley.gd` | `site_dungeon_interact` | `SiteLoot.on_reward`: the toast, charts on the map; the old chest only when no DB loot answered |
@@ -129,6 +156,8 @@ LG6); LDGR items carry `craft_profile.db`.
   warding; a tool not twice; a keepsake promised, returned (Gift) and sold (Betray); the save round trip and the old
   shape; the key ring once a site, the grapnel, the lantern; the boss hoard once (boss_slain, then the room); the
   uniques registry API (a name claimed elsewhere is never minted by a site).
+- `test_db_trophy`: every boss has one; three bosses felled on real levels, saved, a week on, taken by the key road;
+  planted faults: a lost taken mark (had twice), a save without the row, a point that hangs on the body, a damaged row.
 - `test_db_loot_reach` 8/8 (live, region on, ~3 min): see REACH.md.
 - `tools/dungeon_loot` pytest 22/22 (L01-L09 planted faults) and `loot_lint` 0 errors.
 

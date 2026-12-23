@@ -63,6 +63,8 @@ var _lights: Array = []               # [OmniLight3D, energy]
 var _rng: SiteRng = null
 var _burn_acc := 0.0
 var _burn_at := -1.0
+var reach: Dictionary = {}            # the boss's level: the cells a player can stand on (its trophy lies on one)
+var _trophy_seen: Node3D = null       # the plain stand-in of a trophy nobody draws yet
 var _adds_called := false             # some phase of his calls the escort by name (else his second phase does)
 
 
@@ -94,6 +96,9 @@ static func make(p_sd: ValleySiteDungeons, p_slot: int, prep: Dictionary, site: 
 			settled = true
 			n.sealed = false
 	n._place_points(prep.get("reach", {}), settled)
+	if n.level == int(c.level):
+		n.reach = prep.get("reach", {})
+	n._show_trophy()
 	if n.level == int(c.level) and bestiary != null and not settled:
 		n.best = bestiary
 		n.arena_check = DbBossBook.arena(n.built, String(c.room), prep.get("reach", {}))
@@ -203,6 +208,9 @@ func _ready() -> void:
 
 
 func _process(_dt: float) -> void:
+	if _trophy_seen != null and not SiteTrophy.is_open(_session(), site_id):   # taken, by whoever took it
+		_trophy_seen.queue_free()
+		_trophy_seen = null
 	step()
 
 
@@ -333,6 +341,62 @@ func _finish(_rec: Dictionary) -> void:
 		var a := best.find(id)
 		if not a.is_empty() and bool(a.get("db_held", false)):
 			a.reel_t = 0.0                    # the held escort comes out to a dead master
+	_leave_trophy()
+
+
+# ------------------------------------------------------------------ the one thing taken from the body by hand
+
+## The slain boss's body leaves its trophy (SiteTrophy) where it lies: at the body file's `trophy` point when it has one
+## (life.points, the standing figure's, turned as he faced), else where he fell; on the nearest floor a player can stand
+## on, clear of the level's other points.
+func _leave_trophy() -> void:
+	var rec := boss_rec()
+	var session := _session()
+	if rec.is_empty() or session == null:
+		return
+	var off := SiteTrophy.body_point(String(rec.get("figure", rec.species)))
+	var w := best.cell_to_world(rec.cell) + Vector3(off.x, 0.0, off.z).rotated(Vector3.UP, float(rec.yaw))
+	var c := SiteTrophy.spot(reach, _abs_cell(w), built.get("origin", Vector3i.ZERO) as Vector3i, _others())
+	var r: Variant = session.call(&"submit_sim_command", int(rec.get("hurt_by_slot", 0)), &"site_dungeon_progress",
+		{site_id = site_id, action = "trophy_lay", arg = SiteTrophy.lay_arg(level, c, SiteTrophy.item_for(plan, String(card.id)))})
+	if r is Dictionary and bool((r as Dictionary).get("ok", false)):
+		_show_trophy()
+		_say(SiteTrophy.words("trophy_left", SiteTrophy.state(session, site_id, plan, near)))
+
+
+func _abs_cell(w: Vector3) -> Vector3i:
+	return Vector3i(sd.world_cell(slot, w).floor()) + (built.get("origin", Vector3i.ZERO) as Vector3i)
+
+
+## Every other thing on the level that answers the interact key.
+func _others() -> Array[Vector3i]:
+	var out: Array[Vector3i] = [built.get("entrance_pos", Vector3i.ZERO) as Vector3i]
+	for m: Variant in (built.get("mission_points", {}) as Dictionary).values():
+		out.append((m as Dictionary).pos as Vector3i)
+	for v: Variant in (built.get("link_points", {}) as Dictionary).values():
+		out.append(v as Vector3i)
+	for v: Variant in SiteLive.points(plan, level).values():
+		out.append((v as Dictionary).pos as Vector3i)
+	for p: Variant in points.values():
+		if (p as Dictionary).has("cell") and not String((p as Dictionary).kind) in ["end", "anchor"]:
+			out.append((p as Dictionary).cell as Vector3i)
+	return out
+
+
+## An open trophy of this level is a point of it, whether its body lies there or not. A plain stand-in is drawn while the
+## body's file names no piece of its own (`trophy.piece`: the figures' lane draws that one from SiteTrophy.state).
+func _show_trophy() -> void:
+	var t := SiteTrophy.state(_session(), site_id, plan, near)
+	if String(t.state) != "open" or int(t.level) != level or points.has("trophy"):
+		return
+	var c := t.cell as Vector3i
+	if not reach.is_empty() and not reach.has(c - (built.get("origin", Vector3i.ZERO) as Vector3i)):
+		c = SiteTrophy.spot(reach, c, built.get("origin", Vector3i.ZERO) as Vector3i, _others())   # the place was built anew since
+	points["trophy"] = {kind = "trophy", cell = c}
+	if String(t.piece) == "":
+		_trophy_seen = SiteTrophy.stand_in()
+		add_child(_trophy_seen)
+		_trophy_seen.position = sd._stand_world(slot, c)      # (this node has no place of its own: its child stands in the world's frame)
 
 
 # ------------------------------------------------------------------ the room
@@ -644,6 +708,8 @@ func use_points() -> Dictionary:
 	var rec := boss_rec()
 	for id: String in points:
 		var p: Dictionary = points[id]
+		if String(p.kind) == "trophy" and not SiteTrophy.is_open(_session(), site_id):
+			continue
 		if String(p.kind) == "end":
 			if finished or (fight == null and not p.has("cell")):
 				continue
@@ -665,6 +731,8 @@ func prompt(pid: String, player_slot := 0) -> String:
 			return DbBossBook.line(card, "survivor_prompt", {"who": DbBossBook.line(card, "who")})
 		"anchor":
 			return DbBossBook.line(card, "anchor_prompt", {"anchor": DbBossBook.line(card, "anchor")})
+		"trophy":
+			return SiteTrophy.words("trophy_prompt", SiteTrophy.state(_session(), site_id, plan, near))
 		"end":
 			var e := DbBossFight.new(card.def).ending(String(p.ending))
 			return DbBossBook.line(card, "endings/%s/prompt" % String(p.ending), {"cost": str(absi(int(e.get("cost_cp", 0))))})
@@ -677,6 +745,16 @@ func use(pid: String, player_slot: int) -> Dictionary:
 	var p: Dictionary = points.get(pid, {})
 	var session := _session()
 	match String(p.get("kind", "")):
+		"trophy":
+			var r0: Variant = session.call(&"submit_sim_command", player_slot, &"site_dungeon_progress", {site_id = site_id, action = "trophy_take"}) if session != null else {}
+			(out.results as Array).append(r0)
+			var a0: Dictionary = ((r0 as Dictionary).get("result", r0) as Dictionary) if r0 is Dictionary else {}
+			out.ok = bool(a0.get("ok", false))
+			out.why = String(a0.get("why", ""))
+			out.text = SiteTrophy.words("trophy_took" if out.ok else ("trophy_gone" if out.why == "trophy_taken" else "trophy_refused"),
+				SiteTrophy.state(session, site_id, plan, near))
+			if out.ok:
+				points.erase(pid)
 		"record", "survivor":
 			var src := String(p.kind)
 			var save := _save()
@@ -755,6 +833,8 @@ func _ended(result: String) -> void:
 		rec.hold_t = 0.0
 		rec.rise_at = -1.0
 		rec.corpse_t = 1.0e6 if result == "gone" else 0.0      # gone: out of sight at once; slain: it falls
+	if result == "slain":
+		_leave_trophy()
 
 
 # ------------------------------------------------------------------ words
