@@ -1,4 +1,4 @@
-# Result 1223_104526_dungeons (part, 19 to come, 11:04 UTC, by GT8)
+# Result 1223_104526_dungeons (part, 18 to come, 11:08 UTC, by GT8)
 - branch: claude/prod-light@93747f90; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -9,8 +9,11 @@
 | dungeon_watch_plant_still | 1 | 278 | 0 | 1 |
 | light_here | 0 | 45 | 0 | 0 |
 | test_barrow_end | 1 | 157 | 0 | 1 |
+| test_barrow_halls | 0 | 510 | 0 | 0 |
+| test_buon_fresco_integrated | 0 | 66 | 0 | 0 |
 | test_ceramics_majolica_integrated | 0 | 24 | 0 | 0 |
 | test_chandlers_perfumery_integrated | 0 | 26 | 0 | 0 |
+| test_goldsmith_lapidary_integrated | 0 | 69 | 0 | 0 |
 | test_royal_armoury_integrated | 0 | 31 | 0 | 0 |
 
 **carried_light** (rc=0, 107 s)
@@ -58,6 +61,16 @@ WARNING: 244 ObjectDB instances were leaked at exit (run with `--verbose` for de
    at: cleanup (core/object/object.cpp:2609)
 ```
 
+**test_barrow_halls** (rc=0, 510 s)
+```
+SUMMARY: 11/11 PASS, 0 FAIL
+```
+
+**test_buon_fresco_integrated** (rc=0, 66 s)
+```
+=== BUON FRESCO, ULTRAMARINE PIGMENTS & POLYPTYCHS SUMMARY: 30 passed, 0 failed (29569 ms) -> PASS ===
+```
+
 **test_ceramics_majolica_integrated** (rc=0, 24 s)
 ```
 === CERAMICS, MAJOLICA & ENCAUSTIC TILES GATE SUMMARY: 27 passed, 0 failed (18606 ms) -> PASS ===
@@ -66,6 +79,11 @@ WARNING: 244 ObjectDB instances were leaked at exit (run with `--verbose` for de
 **test_chandlers_perfumery_integrated** (rc=0, 26 s)
 ```
 === CHANDLERS, SOAPBOILERS & PERFUMERS GATE SUMMARY: 28 passed, 0 failed (19636 ms) -> PASS ===
+```
+
+**test_goldsmith_lapidary_integrated** (rc=0, 69 s)
+```
+=== GOLDSMITHS, LAPIDARIES & HALLMARKS SUMMARY: 30 passed, 0 failed (31129 ms) -> PASS ===
 ```
 
 **test_royal_armoury_integrated** (rc=0, 31 s)
