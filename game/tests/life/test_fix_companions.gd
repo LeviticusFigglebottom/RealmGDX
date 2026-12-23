@@ -177,6 +177,9 @@ func _first_timer(cid: String) -> Dictionary:
 
 func _run() -> void:
 	var base_orphans := _orphans()
+	# E at the start takes Marta's round, and since V198 only the first companion met then has a key until she has welcomed
+	# him (three of six here had none). Who may be met when is test_z_one_on_the_way's; their terms are judged here.
+	ValleyFirstHour.planted_no_pacing = true
 	var j: Dictionary = await LJ.begin(self, "fix_companions")
 	v = j.get("v")
 	if not bool(j.get("ok", false)):
@@ -357,6 +360,7 @@ func _run() -> void:
 
 
 func _end(j: Dictionary, base_orphans: int) -> void:
+	ValleyFirstHour.planted_no_pacing = false
 	life = null
 	v = null
 	await LJ.finish(self, j)
