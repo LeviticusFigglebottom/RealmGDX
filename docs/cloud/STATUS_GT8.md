@@ -32,3 +32,4 @@
 - heartbeat 2026-12-23 16:26 UTC: running c6.test_site_kept cq.test_living_valley_integrated cq.test_region_places m7.moments_smugglers_cove; 79 parts waiting
 - heartbeat 2026-12-23 16:43 UTC: running h5.closed_1 h5.closed_2 h5.closed_3 h5.closed_4; 58 parts waiting
 - heartbeat 2026-12-23 16:59 UTC: running h5.byhand_drowned h5.byhand_last h5.byhand_pure h5.closed_5; 50 parts waiting
+- heartbeat 2026-12-23 17:15 UTC: running h5.byhand_again_s5_site_2 h5.byhand_s12 h5.test_site_puzzles h5.test_valley_site_dungeon_mount; 34 parts waiting
