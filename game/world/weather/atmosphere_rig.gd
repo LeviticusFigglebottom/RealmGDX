@@ -924,6 +924,11 @@ func _apply_lighting(hour_f: float) -> void:
 			sky_mat.sky_horizon_color = sky_hor
 		if sky_mat.sky_curve != sky_curve:
 			sky_mat.sky_curve = sky_curve
+		# Just under the horizon the sky is still haze: whoever stands high sees it past the last ground, and a green edge
+		# stood there like a painted board. Deeper down the ground's own colour stays: it lights what faces downward.
+		gnd_hor = sky_hor.lerp(fog_col, 0.5) if fog_on else sky_hor
+		if sky_mat.ground_curve != 0.06:
+			sky_mat.ground_curve = 0.06
 		if sky_mat.ground_bottom_color != gnd_bot:
 			sky_mat.ground_bottom_color = gnd_bot
 		if sky_mat.ground_horizon_color != gnd_hor:
