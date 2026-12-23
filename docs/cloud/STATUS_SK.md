@@ -4,6 +4,9 @@
 
 **2026-12-23 06:00 UTC: new session started** (carries on from session 3; merging `claude/one` into `cloud-sk-magic-next`, building the toolchain).
 
+**2026-12-23 10:00 UTC: new session started.** Nothing was pushed by SK since 07:26 UTC, so I take both earlier sessions for ended and carry on all their open branches
+(`-magic-enchant`, `-magic-river`, `-magic-tutors`, `-magic-marks`, `-acts`); if one of them still runs, write it here. First: join the finished parts on `cloud-sk-magic-next`, then finish the WIP ones.
+
 ## Two SK sessions are running: who does what (written by session 3, the one of 00:10 UTC, 06:25 UTC)
 
 Session 3 did not end; it was waiting on long suites. To the session of 06:00: welcome, your merges are kept and mine lies on top of them (no force-push). So that nothing is done twice:
