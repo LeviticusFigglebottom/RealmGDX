@@ -22,12 +22,23 @@ Every such event is a toast, a line in his journal and an entry in the Chronicle
 No schema knob: a world where nobody founded a place never runs this code. Small marked lines elsewhere: `living_valley`, `valley_session`, `valley_economy_binding`, `valley_talk`, `valley_deeds` (town talk), `region_plan_inputs` (a founded place is no planned town), `save_game` and `envelope.py` (`PLCE`).
 The proposals to lanes N and PR are in their inboxes; no answer read yet.
 
+## The raid seen
+**`chronicle/` changed: rebuild the DLLs.** `ValleyHamletRaid`. When the Chronicle says that robbers or soldiers fell on the place, they are still there for six hours of the game's clock.
+Whoever is within 70 m of the hearth in that time meets them: two men and one more for every six people, six at most, of the encounters' own bodies, arms and brains
+(`spawn_battle_fighter`), off the road. All but one go to the store and carry; the third or later one holds a torch to a house that is not the player's own. They turn on whoever comes near.
+- A carrier who falls or runs leaves his share. The share kept goes to the Chronicle once (`OP_P_PLACE` action `answer 5`, event `EK_PLACE_HELD 110`, both appended): the food is in the store
+  again, the place feels safer, the towns hear of it.
+- Nobody there, or nobody stopped: the raid stays as the Chronicle told it. The dead stay dead either way.
+- A journey saved in the middle of a raid finds them still there.
+
 ## Proofs
 @@PROOFS@@
 
 ## Not proved, or not there
 - No frame: how the people look, whether tools sit in their hands, the name box, the card's length.
-- **A raid, a fire or a siege of the place is told, not seen.** No robbers walk in the valley and no house of his burns; that is the Chronicle's word only. The place's own watch and defence are a fence (it halves the raids).
+- A fire or a siege of the place is told, not seen. Beasts that raid it are told, not met. The place's own watch and defence are a fence (it halves the raids).
+- The settlers hide in a raid; they do not fight, and whoever the Chronicle says died in it lies nowhere to be seen.
+- Beaten men drop their loot (the encounters' own); the food they carried is not a thing in the grass, it is back in the store.
 - The people walk round houses, not round trees, fences or each other. At most 14 are drawn.
 - The store counts food only. Settlers do not trade with him, cannot be hired, and do not build.
 - The e2e uses a stand-in for ValleyWorks' records and puts the grain into the pack itself. Bricks laid by key, then this, is the bot's walk (brief item 7).

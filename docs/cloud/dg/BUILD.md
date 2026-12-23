@@ -51,6 +51,15 @@ three places, none of them a creature's own: `TownNav.find_path`, `PathWalk` (ev
 - When a piece is set or taken down, or ground is dug, every walk that crosses it is asked again, not all in one frame.
 - Ways are found by the engine's grid search on quarter-metre squares, over one cluster of pieces at a time.
 
+## Fire
+A house a player raised is a `ValleyMatterSite` like a cottage of the town: the same voxels the works draw, on a strip of its own ground (`game/world/works/works_matter.gd`,
+built on a worker), stepped by `ValleySpellCaster`. `ValleyWorksFire` finds the frame near a spell or a torch, and while it burns looks at one piece a step.
+- A timber piece with less than two fifths of its wood left is gone: from the records, from the walkers' way, from the save. A roof with nothing to lean on comes down with it.
+  Pieces of stone and the hearth stand. He mends the house by building the pieces again; nobody builds into a burning one.
+- Twelve seconds after the last flame the site goes and the works draw what is left, unscorched.
+- The town's residents near by, and the settlers of the place, fetch water and throw it, by the same `FireResponse` as in town. Children run.
+- The site holds his frame and the ground under it and nothing else, so no town house and none of lane N's can be touched by it. His own house burnt by his own hand is no crime.
+
 ## What is not proved
 - **No picture from the game.** No GPU here. The pieces were looked at only as raw voxels outside the engine. The ghost's look (colours, cross), the fire's light and the door leaf's
   mesh have never been seen in the game.
@@ -59,7 +68,10 @@ three places, none of them a creature's own: `TownNav.find_path`, `PathWalk` (ev
 - A man walled in on all sides with no door stands and waits until a wall comes down. No path tells him so in words.
 - How it looks when somebody climbs a fence or a pit's side: he is slowed there, with no climbing motion of his own.
 - Building outside Belorgard's own page (the country) goes by the same rules, but no suite builds there.
-- Fire does not burn a player's house, no siege or raid breaks it, and no smoke rises from its stack.
+- No siege breaks a player's house, and no smoke rises from its stack.
+- A fire still burning when the journey is saved is out after Continue; what had burnt by then stays burnt. A fence burns only as a site of its own, and never takes from the house.
+- Nobody has seen it burn: no frame here. The hand-over from the works' mesh to the matter's (and back) is the thing to look at.
+- A fire the Chronicle tells of in the place (`EK_FIRE_STARTED`) is still only told.
 - The simple block (`ValleyEarth.set_block`) and the guard against digging under walls (`add_guard`) are wired by name; they were run against a stand-in with
   the contract's calls; the earth lane's own node is not on this branch.
 - A second player's pieces were tried as records of slot 1, not with a second player.

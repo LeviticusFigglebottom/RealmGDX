@@ -168,7 +168,7 @@ func stand(p: Vector3) -> void:
 
 
 ## Level open ground of `sx` x `sz` metres on the piece grid that the land's own rules allow.
-func find_ground(sx := 4.0, sz := 4.0, rim := 1.25, from_ring := 20) -> Vector3:
+func find_ground(sx := 4.0, sz := 4.0, rim := 1.25, from_ring := 20, road_m := 999.0) -> Vector3:
 	for ring in range(from_ring, 130, 3):
 		for k in 24:
 			var a := TAU * float(k) / 24.0
@@ -176,7 +176,7 @@ func find_ground(sx := 4.0, sz := 4.0, rim := 1.25, from_ring := 20) -> Vector3:
 			w._keep_at = Vector2(INF, INF)
 			w._gather_keep(p + Vector2(sx, sz) * 0.5)
 			var y := lv.world.terrain_y_at(p.x + sx * 0.5, p.y + sz * 0.5)
-			var good := true
+			var good := lv.world.road_edge_at(p.x + sx * 0.5, p.y + sz * 0.5) < road_m
 			var x := -rim
 			while good and x < sx + rim:
 				var z := -rim

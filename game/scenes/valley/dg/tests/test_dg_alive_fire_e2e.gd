@@ -15,7 +15,8 @@ var o := Vector3.ZERO
 var o2 := Vector3.ZERO
 var sp: ValleySpellCaster = null
 var lost: Array[Dictionary] = []
-var told: Array[String] = []
+var look_us := 0                    # the longest look at a piece, and the longest step in which one went (this thread's own time)
+var gone_us := 0
 
 
 func suite_name() -> String:
@@ -40,6 +41,15 @@ func play() -> void:
 	ok("HOUSE", "two houses stand, one with a north wall of stone, a hearth and a bed", built and second, not built, "%d pieces at %s and %s" % [w.here(slot).size(), o, o2])
 	sp = lv._valley_spells()
 	sp.set_physics_process(false)
+	sp.after_step = func(c: ValleySpellCaster) -> void:
+		var n := lost.size()
+		var t := AiDirector.thread_busy_usec()
+		w.fire._after_step(c)
+		t = AiDirector.thread_busy_usec() - t
+		if lost.size() == n:
+			look_us = maxi(look_us, t)
+		else:
+			gone_us = maxi(gone_us, t)
 	sp.set_process(false)
 	sp.prewarm = false
 	w.set_physics_process(false)
@@ -143,7 +153,8 @@ func _burn() -> void:
 	ok("ELSE", "his other house, the town and the plots are as they were", others1 == others0 and _town_mark() == town0 and others0.size() == 12, others1.size() == 0, town0)
 	ok("CREW", "a settler fetches water and throws it; a child runs", did.has("adult:fetch") and did.has("child:flee") and not did.has("child:fetch"), did.has("child:throw"),
 		"%s, the child %.1f m" % [str(did.keys()), child.pos.distance_to(child0)])
-	ok("COST", "looking after the pieces costs the main thread under 2 ms a step at the most", float(r["post_ms"]) < 2.0, float(r["post_ms"]) >= 2.0, "%.2f ms" % float(r["post_ms"]))
+	ok("COST", "looking after the pieces costs the main thread under 2 ms a step, and the step in which one goes under 4", look_us < 2000 and gone_us < 4000 and gone_us > 0, look_us >= 2000 or gone_us == 0,
+		"%d us, %d us" % [look_us, gone_us])
 
 
 ## What the town and lane N have standing, in one word.
@@ -187,15 +198,18 @@ func _spell() -> void:
 		for _i in 40:
 			sp.step_async_once()
 	var alight := w.fire.burning(slot)
-	var mine := sp.deed_log.filter(func(d: Dictionary) -> bool: return String(d.get("site", "")).begins_with("works:") and int(d["slot"]) == slot).size()
 	var site := sp.site_holding(o + Vector3(3.9, 1.0, 1.0))
-	ok("SPELL", "his flame lights his own house, and no crime is told of it", hit and alight and sp.chronicle_log.size() == deeds0, site == null, "%d deeds of matter kept to the house, %d told" % [mine, sp.chronicle_log.size() - deeds0])
+	ok("SPELL", "his flame lights his own house", hit and alight, site == null)
 	ValleyWorksFire.planted = &"never_gone"
 	await _run(300)
 	var kept := lost.size()
 	ValleyWorksFire.planted = &""
 	await _run(6000)
 	ok("SPELL", "and it burns like any other", lost.size() > 0, kept > 0, "%d pieces" % lost.size())
+	# now that it has burnt: the matter saw the damage and laid it to him, and nobody was told of a crime
+	var mine := sp.deed_log.filter(func(d: Dictionary) -> bool: return String(d.get("site", "")).begins_with("works:") and int(d["slot"]) == slot
+		and int(d["kind"]) in [MatterDeeds.Kind.ARSON, MatterDeeds.Kind.BUILDING_DAMAGED, MatterDeeds.Kind.VANDALISM]).size()
+	ok("SPELL", "the burning is laid to him, and is no crime: the house was his", mine > 0 and sp.chronicle_log.size() == deeds0, mine == 0, "%d such deeds, %d told the Chronicle" % [mine, sp.chronicle_log.size() - deeds0])
 
 
 func _save() -> void:

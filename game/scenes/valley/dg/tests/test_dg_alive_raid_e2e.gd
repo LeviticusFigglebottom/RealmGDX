@@ -51,7 +51,7 @@ func play() -> void:
 
 ## The house of 4 x 4 m again and again on one spot of ground: three round a hearth in the open.
 func _found() -> bool:
-	var o := find_ground(20.0, 16.0, 0.5, 66)
+	var o := find_ground(20.0, 16.0, 0.5, 66, 70.0)
 	if not o.is_finite():
 		ok("PLACE", "there is ground for a place", false, false)
 		return false
@@ -92,6 +92,9 @@ func _wait_for_raid(most: int) -> Dictionary:
 		if float(hm.place(slot)["food_days"]) < 30.0 or float(hm.place(slot)["food"]) < 400.0:
 			hm.act(slot, ValleyHamlet.ACT_GIVE, PackedInt64Array([0, 600]))
 		await _day()
+		if d % 25 == 0:
+			var p := hm.place(slot)
+			print("  day %d (tick %d): %d people in %d households, needs %s, food %.0f, safety %.2f" % [d, hm._now(), int(p["population"]), int(p["households"]), str(p["needs"]), float(p["food"]), float(p["safety"])])
 		for ev_v: Variant in ch.call(&"events_since", from, 0.0, false):
 			var ev: Dictionary = ev_v
 			if int(ev["kind"]) == ValleyHamlet.EK_RAIDED and int(ev["place"]) == int(hm.place(slot)["id"]):
