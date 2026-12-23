@@ -1,0 +1,345 @@
+extends SceneTree
+## B2 cloud X, LIFE_GAPS plan 2: the family lives in the house the player bought in town. From New Journey, by player
+## commands: the house at its door (as test_life_property PR5), courting, the proposal and the vows (as test_n_family_e2e
+## COURT and WED), the wait key, the door's card, quick save / quick load.
+## By code, not reached (each is another test's subject): the wages for the price, the courting gifts and the debt are
+## credited; the purse is emptied and three weeks run on the Chronicle at once; before a talk the player is set down
+## beside the resident, who walks about.
+##   FH0  New Journey boots the valley
+##   FH1  Eastgate Cottage is bought at its door
+##   FH2  wed on the green: the spouse moves into Eastgate Cottage, told once by the house's name, not "south of" town
+##   FH3  at 22:00 the spouse is at home there or on another errand of their evening; asleep, they are at its door's lot
+##   FH4  the door's card greets the player by the spouse's name
+##   FH5  quick save and quick load keep it, and it is not told again
+##   FH6  three weeks of upkeep unpaid: the door is shut, the spouse is back at the Flagon, said once
+##   FH7  paid at the door: they are home again, said once, and the door greets
+##   FH8  planted fault: _bought_home finds nothing: FH2's question answers "the Flagon"
+##   FH9  planted fault: _bought_home ignores door_open_for: FH6's question answers "behind the locked door"
+##   FH10 page P offers no Lease and no Transfer, and pressing all that is left keeps the house
+## Run: godot --headless --path game --script res://tests/life/test_life_family_home.gd
+
+const LJ := preload("res://tests/life/life_journey.gd")
+const SITE := "cottage_e"
+const LOT := "house_cottage_e"
+const FLAGON := "sunken_flagon_tavern"
+
+var checks := 0
+var fails := 0
+var _orphans0 := 0
+
+
+class NoHouse extends ValleyWeave:
+	func _bought_home(_slot: int) -> Dictionary:
+		return {}
+
+
+class NoLock extends ValleyWeave:
+	func _bought_home(slot: int) -> Dictionary:
+		var h := _town_homes()
+		var ids := h.homes_of(slot)
+		return h.house_by_bid(ids[0]) if not ids.is_empty() else {}
+
+
+func _initialize() -> void:
+	AudioServer.set_bus_mute(0, true)
+	_run.call_deferred()
+
+
+func _gate(id: String, ok: bool, what: String, detail := "") -> void:
+	checks += 1
+	if not ok:
+		fails += 1
+	print("%s %s %s%s" % ["PASS" if ok else "FAIL", id, what, ("  [" + detail + "]") if detail != "" else ""])
+
+
+func _frames(n: int) -> void:
+	for _i in n:
+		await physics_frame
+		await process_frame
+
+
+## Long enough for the family's and the weave's own ticks to have run.
+func _ticks() -> void:
+	await _frames(int(ValleyWeave.TICK_S * 60.0) * 2 + 10)
+
+
+func _use(v: LivingValley) -> void:
+	await LJ.press(self, v, &"interact")
+	await _frames(2)
+
+
+func _card(v: LivingValley, id: String) -> bool:
+	var ok := LJ.press_card(v, id)
+	await _frames(2)
+	return ok
+
+
+func _go_door(v: LivingValley, hs: Dictionary) -> void:
+	await LJ.walk_to(self, v, ValleyHomesLife.door_point(hs), 0.9)
+	LJ.face(v, hs["door"] as Vector3)
+	await physics_frame
+
+
+## Everything written on `n`, a card or a page.
+static func _text(n: Node) -> String:
+	var out := ""
+	if n is Label or n is RichTextLabel or n is Button:
+		out = String(n.get(&"text")) + "\n"
+	for c in n.get_children():
+		out += _text(c)
+	return out
+
+
+## Opens the house's door card by the interact key; what it says.
+func _door_text(v: LivingValley, hs: Dictionary) -> String:
+	await _go_door(v, hs)
+	await _use(v)
+	return _text(v.hud_orchestrator.interaction_card) if not LJ.card_ids(v).is_empty() else ""
+
+
+func _credit(v: LivingValley, slot: int, up_to: int) -> void:
+	var homes := ValleyHomes.of(v.session)
+	homes.purse_move(slot, up_to - homes.purse_of(slot))
+
+
+func _agent(v: LivingValley, key: String) -> ValleyResidents.Agent:
+	return v.ai_director.residents.agent(key)
+
+
+func _talk_to(v: LivingValley, key: String) -> bool:
+	var talk := ValleyTalk.of(v)
+	for _try in 6:
+		var a := _agent(v, key)
+		if a != null and (a.phase == ValleyResidents.PH_AT or a.phase == ValleyResidents.PH_WALK) \
+				and not (a.activity == "stall_front" and a.phase == ValleyResidents.PH_AT):
+			LJ.stand(v, a.pos + Vector3(0.9, 0.0, 0.0), a.pos)
+			await _frames(1)
+			await _use(v)
+			if talk.is_open() and talk.talking_key == key:
+				return true
+			await _bye(v)
+		await _frames(20)
+	return false
+
+
+func _bye(v: LivingValley) -> void:
+	var talk := ValleyTalk.of(v)
+	if talk.is_open():
+		talk.choose("farewell")
+		await _frames(2)
+		talk.close()
+	await _frames(2)
+
+
+static func _has_row(resp: Dictionary, id: String) -> bool:
+	return (resp.get("menu", []) as Array).any(func(r: Dictionary) -> bool: return String(r.get("id", "")) == id)
+
+
+func _night(v: LivingValley) -> void:
+	await LJ.stand_for_rest(self, v)
+	await _use(v)
+	await LJ.answer_inn(self, v)
+	await _frames(6)
+
+
+## The wait key and its card, an hour (or to dusk) at a time, until `minute` of the day has come.
+func _wait_until(v: LivingValley, minute: int) -> void:
+	var vf := ValleyFamily.of(v)
+	var rq := ValleyRest.of(v)
+	for _n in 26:
+		if vf.minute_of_day() >= minute:
+			return
+		await LJ.press(self, v, &"rest_wait")
+		await _frames(2)
+		if not rq.card_open():
+			return
+		var id := "wait_dusk" if rq.choice_ids().has("wait_dusk") and minute > ValleyOrientation.SLEEP_FROM_HOUR * 60 else "wait_hour"
+		await _card(v, id)
+
+
+func _court_and_wed(v: LivingValley, slot: int) -> bool:
+	var vf := ValleyFamily.of(v)
+	var talk := ValleyTalk.of(v)
+	var key := ""
+	var npc := 0
+	for a: ValleyResidents.Agent in v.ai_director.residents.agents:
+		if a.age != "adult" or a.key in ["children", "night_watch", "baker", "marta_quillfeather"] or not await _talk_to(v, a.key):
+			continue
+		if _has_row(talk.last_response, "family:court") and String(talk.choose("family:court").get("outcome", "")) != "refused":
+			key = a.key
+			npc = talk.talking
+			break
+		await _bye(v)
+	if key == "":
+		return false
+	for _day in 10:
+		if int(vf._suitor(slot, npc).get("approval", 0)) >= 80:
+			break
+		if talk.is_open() or await _talk_to(v, key):
+			if not _has_row(talk.last_response, "family:walk"):
+				talk.choose("family:court")
+			talk.choose("family:walk")
+			talk.choose("family:gift:" + vf.favorite_gift(npc))
+		await _bye(v)
+		await _night(v)
+	if not await _talk_to(v, key):
+		return false
+	talk.choose("family:court")
+	talk.choose("family:propose")
+	await _bye(v)
+	for _n in 3:
+		await _night(v)
+		if vf.wedding_open(slot):
+			break
+	LJ.stand(v, vf.green_pos + Vector3(0.5, 0, 0.5))
+	await _frames(3)
+	await _use(v)
+	vf.card_choose("vows")
+	await _ticks()
+	return not (vf.state(slot).get("spouse", {}) as Dictionary).is_empty()
+
+
+## Puts `faulty` in the weave's place, as the valley built it, and gives the two ticks time.
+func _swap_weave(v: LivingValley, w: ValleyWeave) -> void:
+	var old := ValleyWeave.find(v)
+	v.remove_child(old)
+	old.free()
+	w.name = ValleyWeave.NODE_NAME
+	w.host = v
+	v.add_child(w)
+	w.build(v.world)
+	await _ticks()
+
+
+func _run() -> void:
+	_orphans0 = int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
+	var j: Dictionary = await LJ.begin(self, "life_family_home")
+	var v: LivingValley = j.get("v")
+	_gate("FH0", bool(j.get("ok", false)), "New Journey boots the valley", String(j.get("error", "")))
+	if not bool(j.get("ok", false)):
+		_end(j)
+		return
+	await _frames(30)
+	var slot := v.local_slot
+	var homes := ValleyHomes.of(v.session)
+	var vf := ValleyFamily.of(v)
+	var east := homes.house(SITE)
+	var bid := int(east["bid"])
+
+	_credit(v, slot, 500)
+	await _go_door(v, east)
+	await _use(v)
+	await _card(v, "home_buy")
+	_gate("FH1", homes.owner_of(bid) == slot and LJ.prompt(v).contains("Your home"), "Eastgate Cottage is bought at its door", LJ.prompt(v))
+
+	var wed := await _court_and_wed(v, slot)
+	var w := ValleyWeave.find(v)
+	var sp: Dictionary = vf.state(slot).get("spouse", {})
+	var spouse := String(sp.get("name", ""))
+	var board := str(v.session.notice_feed.get_journal(slot)) + str(v.session.notice_feed.get_notice_board(slot, v.session.active_settlement_id))
+	_gate("FH2", wed and vf.spouse_home(slot) == LOT and w.moved_in == 1 and w.last_toast.contains("Eastgate Cottage")
+		and board.contains("made their home in Eastgate Cottage") and not board.contains("south of Belorgard"),
+		"wed: the spouse moves into the bought house, told once by its name", "home=%s moved=%d toast=%s" % [vf.spouse_home(slot), w.moved_in, w.last_toast])
+	if not wed:
+		_end(j)
+		return
+
+	await _wait_until(v, 22 * 60)
+	await _ticks()
+	var a := _agent(v, String(sp["key"]))
+	var at22 := "%02d:%02d %s/%s" % [vf.minute_of_day() / 60, vf.minute_of_day() % 60, a.activity, a.phase]
+	var door := ValleyHomesLife.door_point(east)
+	var d22 := Vector2(a.pos.x - door.x, a.pos.z - door.z).length()
+	_gate("FH3", vf.minute_of_day() >= 22 * 60 and d22 < 2.5, "at 22:00 the spouse is at Eastgate Cottage", "%s, %.1f from the door" % [at22, d22])
+
+	var said := await _door_text(v, east)
+	_gate("FH4", said.contains(spouse + " meets you at the door"), "the door's card greets the player by the spouse's name", said.replace("\n", " | ").left(160))
+	await _card(v, "home_leave")
+
+	var moved_day := int((vf.state(slot)["spouse"] as Dictionary).get("home_moved_day", -1))
+	var told := w.moved_in
+	var weave_id := w.get_instance_id()
+	await LJ.press(self, v, &"quick_save")
+	await _frames(3)
+	await LJ.press(self, v, &"quick_load")
+	await _ticks()
+	homes = ValleyHomes.of(v.session)
+	vf = ValleyFamily.of(v)
+	w = ValleyWeave.find(v)
+	if w.get_instance_id() != weave_id:
+		told = 0             # a weave built anew has told nothing yet
+	said = await _door_text(v, east)
+	_gate("FH5", vf.spouse_home(slot) == LOT and said.contains(spouse) and int((vf.state(slot)["spouse"] as Dictionary).get("home_moved_day", -2)) == moved_day
+		and w.moved_in == told, "a save and reload keep the family there; not told again", "home=%s moved=%d" % [vf.spouse_home(slot), w.moved_in])
+	await _card(v, "home_leave")
+
+	# Three weeks unpaid (code: an empty purse, the days run at once), the reckoning by the valley's own tick.
+	_credit(v, slot, 0)
+	for _d in 3:
+		v.session.chronicle.call(&"advance_days", 7)
+		_credit(v, slot, 0)
+		await _ticks()
+	var out_toast := w.last_toast
+	_gate("FH6", homes.is_seized(slot, bid) and vf.spouse_home(slot) == FLAGON and out_toast.contains(spouse) and out_toast.contains("Flagon"),
+		"three weeks unpaid: the door is shut and the spouse is back at the Flagon, said", "home=%s toast=%s" % [vf.spouse_home(slot), out_toast])
+	w.last_toast = ""
+	await _ticks()
+	_gate("FH6", w.last_toast == "", "it is said once", w.last_toast)
+
+	await _swap_weave(v, NoLock.new())
+	_gate("FH9", homes.is_seized(slot, bid) and vf.spouse_home(slot) == LOT, "planted fault: a house taken without asking its door is caught by FH6's question", vf.spouse_home(slot))
+	await _swap_weave(v, ValleyWeave.new())
+	w = ValleyWeave.find(v)
+
+	_credit(v, slot, 200)
+	await _go_door(v, east)
+	await _use(v)
+	var paid := await _card(v, "home_pay")
+	await _ticks()
+	_gate("FH7", paid and homes.door_open_for(slot, bid) and vf.spouse_home(slot) == LOT and w.last_toast.contains("back in Eastgate Cottage"),
+		"paid at the door: the family is home again, said", "home=%s toast=%s" % [vf.spouse_home(slot), w.last_toast])
+	ValleyLife.of(v).provider("property").call(&"close_card")
+	await _frames(2)
+	said = await _door_text(v, east)
+	_gate("FH7", said.contains(spouse + " meets you at the door"), "and the door greets again")
+	await _card(v, "home_leave")
+
+	await _swap_weave(v, NoHouse.new())
+	said = await _door_text(v, east)
+	_gate("FH8", vf.spouse_home(slot) == FLAGON and not said.contains("meets you"), "planted fault: no bought home found is caught by FH2's and FH4's questions", vf.spouse_home(slot))
+	await _card(v, "home_leave")
+	await _swap_weave(v, ValleyWeave.new())
+
+	await _page_p(slot, homes, bid)
+	_end(j)
+
+
+## Page P over the journey's own deeds: the house is listed, its row has no Lease and no Transfer, and a press of every
+## button on the overview leaves the deed with the player. Planted: the model's transfer, kept, does lose it.
+func _page_p(slot: int, homes: ValleyHomes, bid: int) -> void:
+	var prog: ProgressionWorld = homes._progression()
+	var scr := CompanionsPropertyScreen.new()
+	root.add_child(scr)
+	scr.bind(slot, prog, "hearthfolk")
+	await _frames(2)
+	var row := scr.find_child("PropActionRow", true, false)
+	var names: Array = row.get_children().map(func(n: Node) -> String: return String(n.name)) if row != null else []
+	if row != null:
+		for b: Node in row.get_children():
+			if is_instance_valid(b) and b is Button:
+				(b as Button).pressed.emit()
+				await _frames(1)
+	_gate("FH10", names == ["SetHearthBtn"] and homes.owner_of(bid) == slot, "page P keeps 'Make it home' and offers no Lease and no Transfer; the house stays yours", str(names))
+	scr.transfer_property_deed(bid, -1)
+	_gate("FH10", homes.owner_of(bid) != slot, "planted fault: the old button's call would have lost it", "owner=%d" % homes.owner_of(bid))
+	scr.queue_free()
+	await _frames(2)
+
+
+func _end(j: Dictionary) -> void:
+	await LJ.finish(self, j)
+	await _frames(4)
+	var orphans := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)) - _orphans0
+	_gate("FH_ORPH", orphans <= 0, "no orphan nodes at the end", "delta=%d" % orphans)
+	print("LIFE FAMILY HOME: %d/%d passed" % [checks - fails, checks])
+	quit(1 if fails > 0 else 0)

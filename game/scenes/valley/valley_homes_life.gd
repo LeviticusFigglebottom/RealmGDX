@@ -218,6 +218,9 @@ func open_home(lv: Node, bid: int) -> Dictionary:
 	_card_bid = bid
 	_ensure_card(lv)
 	var body := ValleyHomes.word("home_body_lodger", {"lodger": lodger}) if lodger != "" else ValleyHomes.word("home_body")
+	var greet := ValleyWeave.town_door_greeting(lv, slot, String(h.house_by_bid(bid).get("site", "")))   # the family who live here
+	if greet != "":
+		body = greet + " " + body
 	return _card.present({"title": ValleyHomes.word("home_title", {"label": label}), "subtitle": String(lv.get(&"session").call(&"settlement_name")),
 		"body": body, "facts": facts, "choices": choices, "show_hints": true, "realm_material": "manuscript"})
 

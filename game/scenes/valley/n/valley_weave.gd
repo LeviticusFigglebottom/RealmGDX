@@ -8,7 +8,9 @@ extends Node
 ##            move from the Flagon to the house. The move is told once (toast and notice, the house named); the day
 ##            rides in the family sim's spouse record (`home_moved_day`), so it saves with the journey. The house's
 ##            door card greets the player with the spouse and children who live there; a child born there is noticed
-##            as born in the house.
+##            as born in the house. While no homestead is finished, a house bought in town (ValleyHomes, cloud X) is
+##            the family's home the same way: the hearth house, else the first owned, as long as its door opens; under
+##            a repossession notice they go to the Flagon, and come back when the upkeep is paid (each told once).
 ##   REMARKS  residents out and about near the player say one line on the player's livelihoods: a catch, a harvest,
 ##            a hunt, a glut at the market (ValleyLand.worked), the player's shop (ValleyHomestead), a boat of the
 ##            player's own (ValleyWater) or war gear for the horse (ValleySaddle). Bounded: each kind at most once a day
@@ -213,45 +215,95 @@ func _exit_tree() -> void:
 
 # ------------------------------------------------------------------ the family in the house
 
-## True once `slot`'s homestead is finished (ValleyFamily reads this as its home lane's `house_ready`).
-func house_ready(slot: int) -> bool:
+func _homestead_ready(slot: int) -> bool:
 	var hs := _homestead()
 	return hs != null and hs.phase(slot) == "home"
 
 
-## What the family calls the finished house: "your cottage" (ValleyFamily's toast reads it).
+func _town_homes() -> ValleyHomes:
+	var s := _session()
+	return ValleyHomes.of(s) if s != null else null
+
+
+## The house `slot` bought in town for the family to live in ({} = none): the hearth house, else the first owned;
+## only one whose door opens to them (a repossession notice shuts it). A row of ValleyHomes.houses.
+func _bought_home(slot: int) -> Dictionary:
+	var h := _town_homes()
+	if h == null:
+		return {}
+	var first := {}
+	for bid: int in h.homes_of(slot):
+		if not h.door_open_for(slot, bid):
+			continue
+		if bool(h.deed(bid).get("hearth_home", false)):
+			return h.house_by_bid(bid)
+		if first.is_empty():
+			first = h.house_by_bid(bid)
+	return first
+
+
+## True once `slot` has a house of their own for the family: the finished homestead, else a house bought in town
+## (ValleyFamily reads this as its home lane's `house_ready`).
+func house_ready(slot: int) -> bool:
+	return _homestead_ready(slot) or not _bought_home(slot).is_empty()
+
+
+## What the family calls the house: "your cottage", or a bought house by its name (ValleyFamily's toast reads it).
 func house_label(slot: int) -> String:
+	if not _homestead_ready(slot):
+		return String(_bought_home(slot).get("label", ""))
 	var hs := _homestead()
-	if hs == null or not house_ready(slot):
-		return ""
 	var plan := String((hs.state.get(slot, {}) as Dictionary).get("plan", ""))
 	return word("house_label", {"plan": ValleyHomestead.word(plan).to_lower()})
 
 
 func lot_id(slot: int) -> String:
+	if not _homestead_ready(slot):
+		var bought := _bought_home(slot)
+		if not bought.is_empty():
+			return town_lot(String(bought["site"]))
+	return _homestead_lot(slot)
+
+
+static func _homestead_lot(slot: int) -> String:
 	return "%s%d" % [String(sec("home").get("lot_prefix", "homestead_")), slot]
 
 
-## The finished house as a home lot the residents can walk to ("" while there is none): its door, the way out of
-## it and a doorstep seat, added to the residents' places (BelorgardPlaces.homes, as its own lots are).
+## The home lot of a bought house, by its cottage's site id ("house_cottage_e").
+static func town_lot(site: String) -> String:
+	return String(sec("home").get("town_lot_prefix", "house_")) + site
+
+
+## The house as a home lot the residents can walk to ("" while there is none): its door, the way out of it and a
+## doorstep seat, added to the residents' places (BelorgardPlaces.homes, as its own lots are).
 func resident_home_lot(slot: int) -> String:
-	var hs := _homestead()
 	var r := _residents()
-	if hs == null or not house_ready(slot) or not hs.here(slot):
+	if not _homestead_ready(slot):
+		var bought := _bought_home(slot)
+		if bought.is_empty() or r == null or r.places == null:
+			return ""
+		var d3: Vector3 = bought["door"]
+		var o3: Vector3 = bought["out"]
+		return _add_lot(r, lot_id(slot), Vector2(d3.x, d3.z), Vector2(o3.x, o3.z), "town_seat_side_m")
+	var hs := _homestead()
+	if not hs.here(slot):
 		return ""
 	var site: Dictionary = hs.sites.get(hs.site_of(slot), {})
 	if site.is_empty() or r == null or r.places == null:
 		return ""
-	var lot := lot_id(slot)
+	var door3: Vector3 = site["door"]
+	var c3: Vector3 = site["pos"]
+	var door := Vector2(door3.x, door3.z)
+	var out := (door - Vector2(c3.x, c3.z)).normalized()
+	if out.length() < 0.5:
+		out = Vector2(0, 1)
+	return _add_lot(r, lot_id(slot), door, out)
+
+
+func _add_lot(r: ValleyResidents, lot: String, door: Vector2, out: Vector2, seat_key := "seat_side_m") -> String:
 	if not r.places.homes.has(lot):
-		var door3: Vector3 = site["door"]
-		var c3: Vector3 = site["pos"]
-		var door := Vector2(door3.x, door3.z)
-		var out := (door - Vector2(c3.x, c3.z)).normalized()
-		if out.length() < 0.5:
-			out = Vector2(0, 1)
 		var side := Vector2(-out.y, out.x)
-		var seat := door + out * 0.25 + side * float(sec("home").get("seat_side_m", 1.5))
+		var seat := door + out * 0.25 + side * float(sec("home").get(seat_key, 1.5))
 		r.places.homes[lot] = {"door": door + out * 0.7, "out": out, "seat": seat, "side": side}
 		var sid := "home_seat_" + lot
 		r.places.seats[sid] = {"id": sid, "zone": "homes:" + lot, "pos": seat, "yaw": atan2(out.x, out.y), "kind": "stool", "holder": ""}
@@ -286,20 +338,59 @@ static func door_greeting(p_host: Node, slot: int) -> String:
 	return out
 
 
-## Tells the family's move into the finished house once (toast, notice); the day rides in the spouse's record.
+## The bought house's door greeting: only at the door of the house the family lives in ("" at any other).
+static func town_door_greeting(p_host: Node, slot: int, site: String) -> String:
+	var w := find(p_host)
+	return door_greeting(p_host, slot) if w != null and w.lot_id(slot) == town_lot(site) else ""
+
+
+## Tells each of the family's moves once (toast, and the town's notice of a move in). In the spouse's record, so it
+## saves with the journey: the day (`home_moved_day`), the lot last told (`home_told`; a record from before it was kept
+## moved into the homestead) and the bought house a repossession shut on them (`home_shut`), until it opens again.
 func _check_move_in(slot: int) -> void:
 	var vf := _family()
-	if vf == null or not house_ready(slot):
+	if vf == null:
 		return
 	var live := vf._live_state(slot)
 	var sp: Dictionary = live.get("spouse", {})
-	if sp.is_empty() or sp.has("home_moved_day") or vf.spouse_home(slot) != lot_id(slot):
+	if sp.is_empty():
+		return
+	var args := {"spouse": String(sp.get("name", "")), "player": String(live.get("full_name", ""))}
+	var told := String(sp.get("home_told", _homestead_lot(slot) if sp.has("home_moved_day") else ""))
+	var lives := vf.spouse_home(slot)
+	if not house_ready(slot) or lives != lot_id(slot):
+		var shut := _seized_home(slot, told)
+		if not shut.is_empty() and lives != told:
+			sp["home_shut"] = told
+			sp["home_told"] = ""
+			args["house"] = String(shut["label"])
+			_toast(word("moved_out_toast", args))
+		return
+	if told == lives:
+		return
+	args["house"] = house_label(slot)
+	sp["home_told"] = lives
+	var back := String(sp.get("home_shut", "")) == lives
+	sp.erase("home_shut")
+	if back:
+		_toast(word("moved_back_toast", args))
 		return
 	sp["home_moved_day"] = day()
 	moved_in += 1
-	var args := {"spouse": String(sp.get("name", "")), "player": String(live.get("full_name", "")), "house": house_label(slot)}
 	_toast(word("moved_in_toast", args))
-	_notice(slot, "event.Household", word("moved_in_notice", args))
+	_notice(slot, "event.Household", word("moved_in_notice" if _homestead_ready(slot) else "moved_in_town_notice", args))
+
+
+## The bought house of lot `lot` while a repossession notice shuts it on `slot` ({} otherwise).
+func _seized_home(slot: int, lot: String) -> Dictionary:
+	var h := _town_homes()
+	if h == null or lot == "":
+		return {}
+	for bid: int in h.homes_of(slot):
+		var row := h.house_by_bid(bid)
+		if h.is_seized(slot, bid) and town_lot(String(row["site"])) == lot:
+			return row
+	return {}
 
 
 # ------------------------------------------------------------------ the land's work
