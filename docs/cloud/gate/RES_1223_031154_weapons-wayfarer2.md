@@ -1,16 +1,17 @@
-# Result 1223_031154_weapons-wayfarer2 (part, 04:40 UTC)
+# Result 1223_031154_weapons-wayfarer2 (final)
 - branch: claude/pt-weapons-batch @ 6b9ad2ee, driver f1654607; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
-- 1 pass, 5 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 1 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
+- 1 pass, 6 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 1 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
 
 **In short, for the lead**
 - **The staff (question 3): yes. The seventh comes round to him and his spells kill it: 0 falls, all 7 dead after 79 s.** Before the ground behind the stone, the same run stood 10 minutes and more over the bier.
-- **Two rolls of linen (question 2) do not save the wayfarer:** 10 and 9 falls, nobody through in 1200 s (linen_3 still runs, 4 falls in its first 132 s). In all six runs his first fall comes 17 to 27 s after he comes in, to the first spider.
+- **Two rolls of linen (question 2) do not save the wayfarer:** 10, 9 and 5 falls, 5, 4 and 5 of 7 foes left, nobody through in 1200 s. In all six runs his first fall comes 17 to 27 s after he comes in, to the first spider.
 - **What costs him:** its leap takes 18 health, and a blow caught on his knife still 11 on average (49 blows): the guard helps him little. When the spider dropped on him he stood in no web (0 cells of silk within 8 of his feet, not snared) in both linen runs looked at; the silk comes only afterwards.
 - **He is held in stalemates for a third to three quarters of the time, of three kinds; they hide how badly he does and would each strand a real player who guards.**
 
 **The traveller with a knife and two breads (wayfarer_1 to 3) does not get through the barrow. No run cleared it in 1200 s; he fell 7, 30 and 3 times, and 4, 5 and all 7 foes were left.** In the first 100 seconds he falls 3 or 4 times in every run; the first fall comes 17 to 27 s after he comes in, to the first spider. That few falls came later in runs 1 and 3 is no good sign: there he stood in a stalemate for 12 and 13 of the 18 minutes. The three kinds, 1 and 2 from the wayfarer runs, 3 from linen_1:
 - **Stalemate 1, a dying goblin that begins and breaks off (wayfarer_1, from second 217 on, again and again).** With 6 to 9 of its 60 health left it goes "windup", 0.6 s later "flee", 0.7 s later "windup", every 1.3 s, 1.6 to 2.0 m from him. No blow of it is ever resolved (no `BLOW` in the lists). He sees the wind-up each time and guards, so he never strikes either: up to 60 s a fight without a point lost. Careful player and goblin hold each other fast; own2 and wayfarer 1 of the earlier requests stood in the same.
 - **Stalemate 2, foes that say "attack" and never strike (all of wayfarer_3 from its second minute on: 17 minutes; wayfarer_2 for a minute and a half).** wayfarer_3: he stands at (8187.3, 2.7, -9.5) with 23 health and guards; goblin 5 is 1.0 m from him, goblin 7 1.4 m, both with full health, both in "attack", no wall between, and not one `BLOW` of theirs in 17 minutes. **Both carry the mark `round`** (the way round, because no straight one is clear), and he stands 0.2 m higher than they do (2.7 against 2.5). The code fits (read, not proved by a run): dungeon_bestiary.gd:393 lets a foe go over to striking when `walk_clear` finds its way free up to `short` of him; **for a foe already marked `round`, `short` is 0.0**, so the way must be free right into his own cell. Where he stands on a ledge or beside something, `room_at` there is false for a body of its breadth, so the mark is never taken off, however near it stands. `_along` then answers true each tick and the strike never begins. A test: hero on a ledge 0.2 m high, foe marked `round` at 1 m, must strike within some seconds. In wayfarer_2 it was `barrow_giant_spider_3`, "attack" and `round`, 1.6 m off, while a goblin with full health stood idle at 0.4 m. He never gets out because a foe within 5 m says "attack", so he guards; a player would strike.
+  It is not only ledges: linen_2 and linen_3 end in it in the hero's room, he 0.7 to 0.8 m lower than the skeleton (feet at 0.7 and 0.8, it at 1.5), it in "attack" 1.6 m off and no blow for a minute at a time.
 - **Stalemate 3, the guard that breaks for ever (linen_1; free_without_2 of 025743 too, for 13 minutes).** With his back to a wall and no stamina he guards; the goblin strikes every 1.4 s; every blow is `guard_break`: no health lost, 0.9 s of stagger (rig_actor.gd:1804-1811), then the next blow is there. 114 such blows in linen_1. He cannot die, strike, step away or get his breath back.
 - "web cells" in the wayfarer runs counts 3 cells round the middle of his feet; it says 0 even at "You are caught fast in the web", so **do not read it as "he stood outside the web"**. The linen and staff runs print the counts within 3 and 8 cells and the ticks for which the spider holds him snared.
 
@@ -20,6 +21,7 @@
 |---|---|---|---|---|---|
 | linen_1 | 10, stopped | - | 5 at its last roll-call | 1113+ | 3 |
 | linen_2 | 9, stopped | - | 4 at its last roll-call | 1096+ | 6 |
+| linen_3 | 5, stopped | - | 5 at its last roll-call | 1113+ | 4 |
 | staff | 0 | - | 0 of 7 | 79 | 0 |
 | wayfarer_1 | 7, stopped | - | 4 at its last roll-call | 1112+ | 4 |
 | wayfarer_2 | 30, stopped | - | 5 at its last roll-call | 1110+ | 6 |
@@ -268,6 +270,68 @@ linen_2:
 962 s GT4 long: no health lost on either side for 30 s; now 1056.6; he at (8175.1, 0.7, -0.8) hp 6 reach 2.1; nearest Skeleton attack hp 17.685875 at (8175.3, 1.5, 0.7), 1.6 m, sees true | foes since:
 977 s GT4 long: no health lost on either side for 45 s; now 1071.6; he at (8175.1, 0.7, -0.8) hp 6 reach 2.1; nearest Skeleton attack hp 17.685875 at (8175.3, 1.5, 0.7), 1.6 m, sees true | foes since:
 992 s GT4 long: no health lost on either side for 60 s; now 1086.6; he at (8175.1, 0.7, -0.8) hp 6 reach 2.1; nearest Skeleton attack hp 17.685875 at (8175.3, 1.5, 0.7), 1.6 m, sees true | foes since:
+```
+
+linen_3:
+```
+-26 s in hand wpn.short.knife, bar ["Iron knife x0", " x0", " x0", " x0", "Roll of bandages x2", "Heel of bread x2", " x0"]
+2 s GT4 notice 'Something moves on the web above you.': he at (8200.101, 2.5, -13.9), speed 2.1, web cells within 3 and 8 of his feet and snared ticks 0 0 0
+5 s GT4 notice 'Something heavy drops onto you from the dark above!': he at (8195.4, 2.5, -13.9), speed 2.0, web cells within 3 and 8 of his feet and snared ticks 0 0 0
+5 s GT4 spider blow: hit, 18.0 lost, hp 82, he at (8195.4, 2.5, -13.9), web cells within 3 and 8 of his feet and snared ticks 0 0 0
+6 s GT4 spider blow: blocked, 12.6 lost, hp 67, he at (8195.4, 2.5, -13.9), web cells within 3 and 8 of his feet and snared ticks 0 0 0
+8 s GT4 spider blow: blocked, 11.4 lost, hp 52, he at (8194.601, 2.5, -13.7), web cells within 3 and 8 of his feet and snared ticks 0 0 0
+9 s GT4 notice 'Silk lashes about your legs. The spider is weaving you in.': he at (8194.101, 2.5, -13.5), speed 0.0, web cells within 3 and 8 of his feet and snared ticks 0 0 0
+10 s GT4 notice 'You are caught fast in the web.': he at (8193.9, 2.5, -13.5), speed 0.1, web cells within 3 and 8 of his feet and snared ticks 0 0 3
+12 s GT4 notice 'Something moves on the web above you.': he at (8193.9, 2.5, -13.5), speed 0.0, web cells within 3 and 8 of his feet and snared ticks 0 0 0
+14 s GT4 notice 'Something heavy drops onto you from the dark above!': he at (8194.3, 2.5, -12.7), speed 0.8, web cells within 3 and 8 of his feet and snared ticks 0 0 0
+14 s GT4 spider blow: hit, 18.0 lost, hp 30, he at (8194.3, 2.5, -12.7), web cells within 3 and 8 of his feet and snared ticks 0 0 0
+16 s GT4 spider blow: blocked, 12.6 lost, hp 15, he at (8194.601, 2.5, -12.2), web cells within 3 and 8 of his feet and snared ticks 0 0 0
+17 s GT4 notice 'The spider spits a rope of silk. It clings to your legs.': he at (8194.0, 2.5, -13.0), speed 0.0, web cells within 3 and 8 of his feet and snared ticks 39 39 3
+17 s GT4 spider blow: downed, 11.5 lost, hp 0, he at (8194.0, 2.5, -13.0), web cells within 3 and 8 of his feet and snared ticks 39 39 0
+18 s ROLL going down, he stands at (8194.0, 2.5, -13.0) in cell (376.4, 40.2, 144.7)
+26 s GT4 notice 'Silk lashes about your legs. The spider is weaving you in.': he at (8194.8, 2.5, -12.6), speed 0.6, web cells within 3 and 8 of his feet and snared ticks 0 0 0
+27 s GT4 notice 'The spider spits a rope of silk. It clings to your legs.': he at (8194.4, 2.5, -12.9), speed 0.0, web cells within 3 and 8 of his feet and snared ticks 0 0 3
+27 s GT4 spider blow: blocked, 12.1 lost, hp 62, he at (8194.4, 2.5, -12.9), web cells within 3 and 8 of his feet and snared ticks 0 0 1
+37 s GT4 notice 'The spider spits a rope of silk. It clings to your legs.': he at (8194.9, 2.5, -17.3), speed 0.0, web cells within 3 and 8 of his feet and snared ticks 0 0 3
+40 s GT4 notice 'The giant spider falls. You take: 6 × spider silk, Wool cloak.': he at (8195.0, 2.5, -17.8), speed 0.2, web cells within 3 and 8 of his feet and snared ticks 0 0 0
+49 s GT4 notice 'The spider spits a rope of silk. It clings to your legs.': he at (8195.4, 2.5, -12.2), speed 0.0, web cells within 3 and 8 of his feet and snared ticks 0 0 3
+57 s ROLL going down, he stands at (8193.9, 2.5, -12.7) in cell (374.7, 40.1, 149.5)
+69 s GT4 notice 'The spider spits a rope of silk. It clings to your legs.': he at (8193.4, 2.5, -13.6), speed 0.0, web cells within 3 and 8 of his feet and snared ticks 81 176 3
+82 s GT4 notice 'The spider spits a rope of silk. It clings to your legs.': he at (8196.8, 2.5, -14.6), speed 2.1, web cells within 3 and 8 of his feet and snared ticks 0 0 3
+82 s GT4 notice 'You are caught fast in the web.': he at (8195.3, 2.5, -13.9), speed 2.1, web cells within 3 and 8 of his feet and snared ticks 0 0 3
+92 s GT4 notice 'The spider spits a rope of silk. It clings to your legs.': he at (8191.1, 2.5, -5.4), speed 0.0, web cells within 3 and 8 of his feet and snared ticks 0 0 3
+92 s ROLL going down, he stands at (8191.1, 2.5, -5.4) in cell (329.4, 40.1, 265.1)
+132 s ROLL going down, he stands at (8204.8, 2.5, -3.4) in cell (548.0, 40.2, 298.0)
+145 s GT4 notice 'The spider spits a rope of silk. It clings to your legs.': he at (8202.2, 2.5, -1.6), speed 0.0, web cells within 3 and 8 of his feet and snared ticks 0 0 3
+164 s GT4 notice 'The spider spits a rope of silk. It clings to your legs.': he at (8197.0, 2.5, 1.6), speed 0.5, web cells within 3 and 8 of his feet and snared ticks 0 0 3
+176 s GT4 notice 'The spider spits a rope of silk. It clings to your legs.': he at (8195.9, 2.5, 0.4), speed 1.8, web cells within 3 and 8 of his feet and snared ticks 0 0 3
+183 s GT4 notice 'The spider spits a rope of silk. It clings to your legs.': he at (8194.4, 2.5, -1.2), speed 2.3, web cells within 3 and 8 of his feet and snared ticks 0 0 3
+190 s GT4 notice 'The spider spits a rope of silk. It clings to your legs.': he at (8194.5, 2.5, -1.1), speed 2.1, web cells within 3 and 8 of his feet and snared ticks 0 0 3
+197 s GT4 notice 'The spider spits a rope of silk. It clings to your legs.': he at (8194.601, 2.5, -1.1), speed 2.0, web cells within 3 and 8 of his feet and snared ticks 0 0 3
+204 s GT4 notice 'The spider spits a rope of silk. It clings to your legs.': he at (8194.5, 2.5, -1.1), speed 2.0, web cells within 3 and 8 of his feet and snared ticks 0 0 3
+211 s GT4 notice 'The spider spits a rope of silk. It clings to your legs.': he at (8194.5, 2.5, -1.1), speed 2.2, web cells within 3 and 8 of his feet and snared ticks 0 0 3
+218 s GT4 notice 'The spider spits a rope of silk. It clings to your legs.': he at (8194.5, 2.5, -1.1), speed 2.2, web cells within 3 and 8 of his feet and snared ticks 0 0 3
+225 s GT4 notice 'The spider spits a rope of silk. It clings to your legs.': he at (8194.601, 2.5, -1.1), speed 1.7, web cells within 3 and 8 of his feet and snared ticks 0 0 3
+772 s ROLL going down, he stands at (8181.4, 0.8, -4.1) in cell (174.9, 12.2, 286.7)
+788 s GT4 notice 'The spider spits a rope of silk. It clings to your legs.': he at (8180.4, 0.8, -4.1), speed 0.0, web cells within 3 and 8 of his feet and snared ticks 0 0 3
+797 s GT4 long: no health lost on either side for 15 s; now 884.3; he at (8180.4, 0.8, -4.1) hp 40 reach 2.1; nearest Skeleton attack hp 49.685875 at (8178.9, 1.5, -4.2), 1.6 m, sees true | foes since: 868.8 barrow_skeleton_2 staggered 1.0 m; 869.5 barrow_goblin_tribe_6 flee 15.0 m; 869.6 barrow_skeleton_2 attack 1.6 m; 873.6 barrow_goblin_tribe_7 windup 2.5 m; 874.2 barrow_giant_spider_3 windup 5.5 m; 874.2 barrow_goblin_tribe_7 flee 2.1 m; 874.8 barrow_giant_spider_3 idle 5.5 m; 874.9 barrow_goblin_tribe_7 windup 2.8 m; 875.5 barrow_goblin_tribe_7 flee 1.6 m; 876.3 barrow_goblin_tribe_7 windup 2.1 m; 876.9 barrow_goblin_tribe_7 flee 1.8 m; 877.4 barrow_giant_spider_3 flee 2.2 m; 877.6 barrow_goblin_tribe_7 windup 2.4 m; 878.2 barrow_goblin_tribe_7 flee 1.8 m; 879.0 barrow_goblin_tribe_7 windup 2.5 m; 879.3 barrow_giant_spider_3 windup 4.2 m; 879.6 barrow_goblin_tribe_7 flee 2.1 m; 879.9 barrow_giant_spider_3 flee 4.2 m; 880.3 barrow_goblin_tribe_7 windup 2.8 m; 880.9 barrow_goblin_tribe_7 flee 1.6 m; 881.7 barrow_goblin_tribe_7 windup 2.1 m; 882.3 barrow_goblin_tribe_7 flee 1.8 m; 883.1 barrow_goblin_tribe_7 windup 2.5 m; 883.7 barrow_goblin_tribe_7 flee 1.8 m
+798 s GT4 notice 'The spider spits a rope of silk. It clings to your legs.': he at (8180.4, 0.8, -4.1), speed 0.0, web cells within 3 and 8 of his feet and snared ticks 0 0 3
+812 s GT4 long: no health lost on either side for 30 s; now 899.3; he at (8180.4, 0.8, -4.1) hp 40 reach 2.1; nearest Skeleton attack hp 49.685875 at (8178.9, 1.5, -4.2), 1.6 m, sees true | foes since: 884.4 barrow_giant_spider_3 windup 9.1 m; 884.5 barrow_goblin_tribe_7 windup 2.5 m; 885.0 barrow_giant_spider_3 flee 9.1 m; 885.1 barrow_goblin_tribe_7 flee 2.1 m
+827 s GT4 long: no health lost on either side for 45 s; now 914.3; he at (8180.4, 0.8, -4.1) hp 40 reach 2.1; nearest Skeleton attack hp 49.685875 at (8178.9, 1.5, -4.2), 1.6 m, sees true | foes since:
+842 s GT4 long: no health lost on either side for 60 s; now 929.3; he at (8180.4, 0.8, -4.1) hp 40 reach 2.1; nearest Skeleton attack hp 49.685875 at (8178.9, 1.5, -4.2), 1.6 m, sees true | foes since:
+872 s GT4 long: no health lost on either side for 15 s; now 959.0; he at (8180.4, 0.8, -3.8) hp 40 reach 2.1; nearest Skeleton attack hp 49.685875 at (8178.9, 1.5, -4.0), 1.6 m, sees true | foes since:
+887 s GT4 long: no health lost on either side for 30 s; now 974.0; he at (8180.4, 0.8, -3.8) hp 40 reach 2.1; nearest Skeleton attack hp 49.685875 at (8178.9, 1.5, -4.0), 1.6 m, sees true | foes since:
+902 s GT4 long: no health lost on either side for 45 s; now 989.0; he at (8180.4, 0.8, -3.8) hp 40 reach 2.1; nearest Skeleton attack hp 49.685875 at (8178.9, 1.5, -4.0), 1.6 m, sees true | foes since:
+917 s GT4 long: no health lost on either side for 60 s; now 1004.0; he at (8180.4, 0.8, -3.8) hp 40 reach 2.1; nearest Skeleton attack hp 49.685875 at (8178.9, 1.5, -4.0), 1.6 m, sees true | foes since:
+947 s GT4 long: no health lost on either side for 15 s; now 1034.3; he at (8180.4, 0.8, -3.5) hp 40 reach 2.1; nearest Skeleton attack hp 49.685875 at (8178.9, 1.5, -3.8), 1.6 m, sees true | foes since:
+962 s GT4 long: no health lost on either side for 30 s; now 1049.3; he at (8180.4, 0.8, -3.5) hp 40 reach 2.1; nearest Skeleton attack hp 49.685875 at (8178.9, 1.5, -3.8), 1.6 m, sees true | foes since:
+977 s GT4 long: no health lost on either side for 45 s; now 1064.3; he at (8180.4, 0.8, -3.5) hp 40 reach 2.1; nearest Skeleton attack hp 49.685875 at (8178.9, 1.5, -3.8), 1.6 m, sees true | foes since:
+992 s GT4 long: no health lost on either side for 60 s; now 1079.3; he at (8180.4, 0.8, -3.5) hp 40 reach 2.1; nearest Skeleton attack hp 49.685875 at (8178.9, 1.5, -3.8), 1.6 m, sees true | foes since:
+1026 s GT4 long: no health lost on either side for 15 s; now 1112.4; he at (8180.4, 0.8, -2.9) hp 40 reach 2.1; nearest Skeleton attack hp 49.685875 at (8178.9, 1.5, -3.1), 1.6 m, sees true | foes since:
+1040 s GT4 long: no health lost on either side for 30 s; now 1127.4; he at (8180.4, 0.8, -2.9) hp 40 reach 2.1; nearest Skeleton attack hp 49.685875 at (8178.9, 1.5, -3.1), 1.6 m, sees true | foes since:
+1056 s GT4 long: no health lost on either side for 45 s; now 1142.4; he at (8180.4, 0.8, -2.9) hp 40 reach 2.1; nearest Skeleton attack hp 49.685875 at (8178.9, 1.5, -3.1), 1.6 m, sees true | foes since:
+1070 s GT4 long: no health lost on either side for 60 s; now 1157.5; he at (8180.4, 0.8, -2.9) hp 40 reach 2.1; nearest Skeleton attack hp 49.685875 at (8178.9, 1.5, -3.1), 1.6 m, sees true | foes since:
+1102 s GT4 long: no health lost on either side for 15 s; now 1189.5; he at (8180.4, 0.8, -2.9) hp 40 reach 2.1; nearest Skeleton attack hp 49.685875 at (8178.9, 1.5, -3.1), 1.6 m, sees true | foes since:
 ```
 
 staff:
@@ -617,6 +681,7 @@ wayfarer_3:
 |---|---|---|---|---|
 | linen_1 | **TIMEOUT** | 1203 | 0.0 |  |
 | linen_2 | **TIMEOUT** | 1203 | 0.0 |  |
+| linen_3 | **TIMEOUT** | 1203 | 0.0 |  |
 | staff | PASS | 170 | 2.5 |  |
 | wayfarer_1 | **TIMEOUT** | 1203 | 0.0 |  |
 | wayfarer_2 | **TIMEOUT** | 1203 | 0.0 |  |
@@ -633,6 +698,11 @@ linen_2
   [d2 08:00 +840m] (8175,-1) DUNGEON:Hollowbone Barrow Hollowbone Barrow |  | (ten-minute mark) => doing:  | GOAL '(no goal line in this build)' | prompt '' | panel '' |  | slow 26 ms
   [d2 08:10 +850m] (8175,-1) DUNGEON:Hollowbone Barrow Hollowbone Barrow |  | (ten-minute mark) => doing:  | GOAL '(no goal line in this build)' | prompt '' | panel '' |  | slow 24 ms
   [d2 08:20 +860m] (8175,-1) DUNGEON:Hollowbone Barrow Hollowbone Barrow |  | (ten-minute mark) => doing:  | GOAL '(no goal line in this build)' | prompt '' | panel '' |  | slow 34 ms
+linen_3
+  . hp 40 BLOCK back false on false guard true held false sees true | Skeleton attack 50 1.6 m, at (8178.9, 1.5, -3.1), he at (8180.4, 0.8, -2.9)
+  [d2 07:40 +820m] (8180,-3) DUNGEON:Hollowbone Barrow Hollowbone Barrow |  | (ten-minute mark) => doing:  | GOAL '(no goal line in this build)' | prompt '' | panel '' |  | slow 28 ms
+  . hp 40 BLOCK back false on false guard true held false sees true | Skeleton attack 50 1.6 m, at (8178.9, 1.5, -3.1), he at (8180.4, 0.8, -2.9)
+  . hp 40 BLOCK back false on false guard true held false sees true | Skeleton attack 50 1.6 m, at (8178.9, 1.5, -3.1), he at (8180.4, 0.8, -2.9)
 wayfarer_1
   [d2 07:50 +830m] (8202,-4) DUNGEON:Hollowbone Barrow Hollowbone Barrow |  | (ten-minute mark) => doing:  | GOAL '(no goal line in this build)' | prompt '' | panel '' |  | slow 79 ms
   . hp 2 BLOCK back false on false guard true held false sees true | Goblin flee 9 1.9 m, at (8201.7, 2.5, -2.2), he at (8202.3, 2.5, -4.0)
@@ -649,5 +719,3 @@ wayfarer_3
   . hp 23 BLOCK back false on false guard true held false sees true | Goblin attack 60 1.0 m, at (8187.5, 2.5, -10.5), he at (8187.3, 2.7, -9.5)
   . hp 23 BLOCK back false on false guard true held false sees true | Goblin attack 60 1.1 m, at (8187.5, 2.5, -10.6), he at (8187.3, 2.7, -9.5)
 ```
-
-To come: linen_3
