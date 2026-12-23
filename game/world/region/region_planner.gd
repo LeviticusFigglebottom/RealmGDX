@@ -638,6 +638,27 @@ func _choose_lands(elig: Array, elig_w: PackedFloat64Array, fidelity: float, pat
 	for b2 in ne:
 		if String(elig[b2]["id"]) == basin_biome:
 			add.call(b2)
+	if all and auto:                       # a wet side has its fen or its lakes now and then, by a draw of its own: a wood is as good a
+		var wet := 0                       # score there, and they would hardly ever come
+		var seen := 0
+		for j in range(0, n, step):
+			for i in range(0, n, step):
+				seen += 1
+				wet += 1 if g_r[j * n + i] >= float(rb["wet_rain"]) else 0
+		var by: Dictionary = rb["wet_p"]
+		var u2 := _f01(RealmRng.STREAM_WG_BIOMES, LANDS_KEY, 3)
+		if float(wet) >= 0.2 * float(seen):
+			for id: String in by:
+				if u2 < float(by[id]):
+					for bw in ne:
+						if String(elig[bw]["id"]) == id and not sel.has(bw) and sel.size() < want:
+							var good := 0
+							for v: float in fits[bw]:
+								good += 1 if v >= float(rb["strong_fit"]) else 0
+							if float(good) >= _least_share() * float(m):
+								add.call(bw)
+					break
+				u2 -= float(by[id])
 	for b3 in ne:
 		if sel.has(b3):
 			continue
@@ -677,6 +698,49 @@ func _choose_lands(elig: Array, elig_w: PackedFloat64Array, fidelity: float, pat
 			odd -= 1
 		add.call(pick)
 	return sel
+
+
+## A land that still holds more than its most gives up the ground it holds least firmly, to the land that is next best there and has
+## room; so it draws back from its edges and keeps its heart. The basin's own land takes none (it would be Belorgard again).
+func _give_back(win: PackedInt32Array, scores: Array, bias: PackedFloat64Array, most: Array, odd_ones: PackedByteArray, basin_idx: int, hold: PackedByteArray) -> void:
+	var k := scores.size()
+	var full := float(n * n)
+	var counts := PackedInt32Array()
+	counts.resize(k)
+	for o in n * n:
+		counts[win[o]] += 1
+	for si in k:
+		var over := counts[si] - int(float(most[si]) * full)
+		if over <= 0 or si == basin_idx or k <= 4 and odd_ones[si] == 0:
+			continue
+		var own: PackedFloat64Array = scores[si]
+		var firm := PackedFloat64Array()       # how much better it is here than the next best, node by node
+		firm.resize(n * n)
+		firm.fill(INF)
+		var next := PackedInt32Array()
+		next.resize(n * n)
+		for o in n * n:
+			if win[o] != si or hold[o] == 1:
+				continue
+			var s2 := 0.0
+			for sj in k:
+				if sj == si or sj == basin_idx or float(counts[sj]) > float(most[sj]) * full * 0.95:
+					continue
+				var s := float((scores[sj] as PackedFloat64Array)[o]) * bias[sj]
+				if s > s2:
+					s2 = s
+					next[o] = sj
+			if s2 > 0.0:
+				firm[o] = own[o] / s2
+		var line := firm.duplicate()
+		line.sort()
+		var cut := line[mini(over, line.size()) - 1]
+		for o in n * n:
+			if firm[o] <= cut and firm[o] < INF and over > 0 and win[o] == si:
+				win[o] = next[o]
+				counts[si] -= 1
+				counts[next[o]] += 1
+				over -= 1
 
 
 ## How many nodes the largest whole piece of each of `k` lands has.
@@ -829,6 +893,9 @@ func _build_biomes() -> Dictionary:
 	var most: Array = []                   # no land takes the whole country, and a strange one stays a place in it
 	for si in k:
 		most.append(float(rb["strange_most"] if (rb["strange"] as Array).has(String(sel_defs[si]["id"])) and all else rb["most_share"]))
+	var odd_ones := PackedByteArray()
+	for si in k:
+		odd_ones.append(1 if float(most[si]) < float(rb["most_share"]) else 0)
 	var counts := PackedInt32Array()
 	var tally := PackedInt32Array()
 	tally.resize(k)
@@ -873,11 +940,12 @@ func _build_biomes() -> Dictionary:
 			if float(counts[si]) / float(n * n) < min_share:
 				bias[si] *= float(rb["balance_gain"])
 				low = true
-			elif k > 4 and si != basin_idx and float(counts[si]) / float(n * n) > float(most[si]):
+			elif (k > 4 or odd_ones[si] == 1) and si != basin_idx and float(counts[si]) / float(n * n) > float(most[si]):
 				bias[si] /= 1.0 + (float(rb["balance_gain"]) - 1.0) * 0.5
 				low = true
 		if not low:
 			break
+	_give_back(win, scores, bias, most, odd_ones, basin_idx, hold)
 
 	# Guarantee: a biome that still leads on too little ground, or on scraps none of which is a walk of its own, gets one
 	# coherent patch where it fits best.

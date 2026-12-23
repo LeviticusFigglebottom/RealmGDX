@@ -7,6 +7,7 @@ const RULES_REL := "world/region_rules.json"
 const BASIN_REL := "world/region_basin.json"
 const LandscapeBuilder := preload("res://scenes/valley/valley_landscape_builder.gd")
 const P := preload("res://world/region/region_plan.gd")
+const HomeLand := preload("res://world/region/home_land.gd")
 
 ## The knobs the planner honours: schema key -> key in inputs.knobs.
 const KNOB_MAP := {
@@ -216,7 +217,8 @@ static func demo_settlements() -> Array:
 
 ## Builds the planner's inputs. `settlements` is Chronicle.get_settlements() (or any array of such records);
 ## `overrides` holds schema keys ("world.size": "tiny"). Returns {"error": "..."} when a data file is missing.
-static func build(seed: int, settlements: Array, focus_settlement_id: int = 0, overrides: Dictionary = {}) -> Dictionary:
+## The basin is the land it wears in this climate (HomeLand): `home_land` when a journey says which, else as a new journey draws it.
+static func build(seed: int, settlements: Array, focus_settlement_id: int = 0, overrides: Dictionary = {}, home_land := "?") -> Dictionary:
 	var knobs := resolve_knobs(overrides)
 	if knobs.is_empty():
 		return {"error": "config schema not found at %s" % DataRoot.schema_path()}
@@ -226,6 +228,9 @@ static func build(seed: int, settlements: Array, focus_settlement_id: int = 0, o
 	var basin: Variant = DataRoot.load_json(BASIN_REL)
 	if not (basin is Dictionary):
 		return {"error": "missing %s" % DataRoot.path(BASIN_REL)}
+	var wears := home_land if home_land != "?" else HomeLand.of(overrides, seed)
+	if wears != "":
+		basin = (basin as Dictionary).merged({"biome": wears}, true)
 	var biomes := load_biomes()
 	if biomes.is_empty():
 		return {"error": "no biomes under %s" % DataRoot.biomes_dir()}

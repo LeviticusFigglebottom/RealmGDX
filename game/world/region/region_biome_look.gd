@@ -58,6 +58,10 @@ var _pal_tex: ImageTexture = null
 var _map_tex: ImageTexture = null
 var blend := {}
 var _pal_f := PackedColorArray()       # the palette as colours, read by the CPU mirror
+var worn := ""                         # the land Belorgard's basin wears (HomeLand): "" its own temperate meadow
+var climate_c := 9.0                   # the world's mean temperature: in a frozen one snow lies down to the valley floor
+const FROZEN_C := -8.0                 # colder than this the snowline comes down,
+const SNOW_DROP_M := 25.0              # so far for each degree
 
 
 static func load_looks() -> Dictionary:
@@ -72,6 +76,8 @@ func start(p_design: RegionDesign, wait_now := false, remap := {}) -> void:
 	seed_val = design.seed_val
 	looks = load_looks()
 	blend = looks.get("blend", {})
+	worn = design.home_land
+	climate_c = float((design.plan.get("knobs", {}) as Dictionary).get("climate_c", 9.0))
 	slot_ids = []
 	for id: Variant in design.biome_ids:
 		slot_ids.append(String(remap.get(String(id), String(id))))
@@ -89,6 +95,26 @@ func start(p_design: RegionDesign, wait_now := false, remap := {}) -> void:
 	_grp = WorkerThreadPool.add_group_task(_map_row, map_n, -1, false, "region biome look map")
 	if wait_now:
 		wait()
+
+
+## The look of one land alone, for Belorgard's own ground in another climate than the one it was made in (HomeLand): the whole map
+## is that land, and needs no country round it. The last row is still Belorgard's tables, which the baked colours are read against.
+static func of_home(land: String, p_climate_c: float, p_seed: int) -> RegionBiomeLook:
+	var l := RegionBiomeLook.new()
+	l.seed_val = p_seed
+	l.looks = load_looks()
+	l.blend = l.looks.get("blend", {})
+	l.worn = land
+	l.climate_c = p_climate_c
+	l.slot_ids = [land]
+	l._load_registry()
+	l._build_palette()
+	l.map_cell = 4096.0
+	l.map_n = 1
+	l.map_origin = Vector2(-2048.0, -2048.0)
+	l._map_bytes = PackedByteArray([0, 0, 0, 0])
+	l.map = Image.create_from_data(1, 1, false, Image.FORMAT_RGBA8, l._map_bytes)
+	return l
 
 
 func wait() -> void:
@@ -198,7 +224,10 @@ func _build_palette() -> void:
 		var sn: Array = snow.get("hex", ["#eef0f4"])
 		pal.set_pixel(C_SNOW, s, _lin(String(sn[0]), tone))
 		var mo: Dictionary = e.get("mottle", {})
-		pal.set_pixel(C_PARAM_A, s, Color(float(snow.get("line_y", 9999.0)), maxf(float(snow.get("soft_m", 1.0)), 0.5),
+		var line := float(snow.get("line_y", 9999.0))
+		if not snow.is_empty() and climate_c < FROZEN_C:
+			line -= (FROZEN_C - climate_c) * SNOW_DROP_M
+		pal.set_pixel(C_PARAM_A, s, Color(line, maxf(float(snow.get("soft_m", 1.0)), 0.5),
 			float(st.get("band_m", 0.5)), 1.0 if String(st.get("mode", "hash")) == "layers" else 0.0))
 		pal.set_pixel(C_PARAM_B, s, Color(float(mo.get("scale_m", 9.0)), float(mo.get("contrast", 0.0)),
 			float(maxi(sh_hex.size(), 1) if not sh_hex.is_empty() else M._strata.size()), 1.0 if not snow.is_empty() else 0.0))
@@ -214,6 +243,8 @@ func _build_palette() -> void:
 ## Belorgard's weight at a point: 1 inside its square and for `belorgard_hold_m` past it, fading out over
 ## `belorgard_fade_m` along a ragged front.
 func belorgard_weight(x: float, z: float) -> float:
+	if worn != "":
+		return 0.0                         # the basin wears a land of this world itself: nothing to blend from
 	var d := maxf(absf(x), absf(z)) - RegionDesign.HALF_B
 	var hold := float(blend.get("belorgard_hold_m", 6.0))
 	var fade := float(blend.get("belorgard_fade_m", 120.0))
@@ -434,7 +465,7 @@ func ground_colour(x: float, y: float, z: float, ms: int, grain := true, mottle 
 ## The far ground's colour at a point: `c` (the far cell's colour by height band, woods, roads, water) tinted to
 ## the blended biomes' turf (low bands) or rock (high bands) and snow, at distance.
 func far_tint(c: Color, x: float, z: float, y: float, rocky: bool) -> Color:
-	var w := design.biome_weights(x, z)
+	var w := design.biome_weights(x, z) if is_instance_valid(design) else PackedFloat32Array([1.0])
 	var def_row := slot_ids.size()
 	var ms := (F.Mat.ROCK * 4 + 1) if rocky else (F.Mat.MEADOW * 4 + 1)
 	var ref := _pc(def_row, ms)
@@ -468,6 +499,8 @@ func far_tint(c: Color, x: float, z: float, y: float, rocky: bool) -> Color:
 
 ## Biome weights at a point as {id: weight}, summing to 1 (the design's lattice; no clump noise).
 func weights_at(pos: Vector3) -> Dictionary:
+	if not is_instance_valid(design):
+		return {worn: 1.0}
 	var w := design.biome_weights(pos.x, pos.z)
 	var out := {}
 	var tot := 0.0

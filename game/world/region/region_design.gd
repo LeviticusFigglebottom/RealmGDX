@@ -175,11 +175,12 @@ var settlement_knobs := {}
 ## What has befallen houses (settlement id, house id) -> "" or a state (TownMarks.variant_of; SettlementPlanner.apply_marks).
 ## Read once, on the thread that calls setup (the main one in the game).
 var variant_of := Callable()
+var home_land := ""                    # the land Belorgard's basin wears in this world's climate (HomeLand), "" its own meadow
 
 
 ## A plan for `seed_v` from default inputs (no session), or from a journey's settlements and overrides.
-static func make_plan(seed_v: int, settlements: Array = [], focus_id := 0, overrides: Dictionary = {}) -> Dictionary:
-	return RegionPlanner.plan(RegionPlanInputs.build(seed_v, settlements, focus_id, overrides))
+static func make_plan(seed_v: int, settlements: Array = [], focus_id := 0, overrides: Dictionary = {}, home_land := "?") -> Dictionary:
+	return RegionPlanner.plan(RegionPlanInputs.build(seed_v, settlements, focus_id, overrides, home_land))
 
 
 ## `p_plan`: a region plan (PLAN_FORMAT.md); empty makes one from the seed and default inputs.
@@ -192,6 +193,9 @@ func setup(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}, 
 	plan = p_plan if not p_plan.is_empty() else make_plan(p_seed)
 	assert(not plan.has("error"), "region plan: %s" % str(plan.get("error", "")))
 	assert(int(plan["version"]) == RegionPlan.VERSION)
+	home_land = String(plan["basin"]["biome"])
+	if home_land == "temperate_meadow":
+		home_land = ""
 	half = float(plan["bounds"]["half_m"])
 	skirt = float(plan["basin"]["skirt_m"])
 	page_max = int(ceil((half + EDGE_MARGIN_M - HALF_B) / RegionGrid.PAGE_M))
@@ -2487,7 +2491,8 @@ static func plan_for(session: Object, settlement_id: int, seed_v: int, opts: Dic
 			var lay := RegionLay.register(session)            # the numbers this journey's country was first laid from
 			if lay != null:
 				rows = lay.rows(RegionLay.key_of(seed_v, settlement_id), rows)
-			var p := make_plan(seed_v, rows, settlement_id, over)
+			var worn: Variant = session.get("home_land")
+			var p := make_plan(seed_v, rows, settlement_id, over, String(worn) if worn is String else "?")
 			if not p.has("error"):
 				return p
 			push_warning("region plan from the journey failed (%s); planning from the seed alone" % str(p["error"]))

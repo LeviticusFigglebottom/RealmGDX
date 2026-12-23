@@ -273,6 +273,8 @@ func _journey_boot_opts(base: Dictionary) -> Dictionary:
 	var travel_back := mode == "realm_travel" and _initial_load_path != "" and FileAccess.file_exists(_initial_load_path)
 	if int(session_config.get("home_land_seed", 0)) > 0:      # back from another scene: the ground this journey stands on
 		opts["home_land_seed"] = int(session_config["home_land_seed"])
+	if session_config.has("home_land"):
+		opts["home_land"] = String(session_config["home_land"])
 	if travel_back:
 		# The travel snapshot replaces the whole session right after boot, so boot the cheapest world.
 		opts["jump_in_year"] = 0
@@ -320,6 +322,7 @@ func journey_state() -> Dictionary:
 	if session != null:
 		out["seed"] = session.world_seed
 		out["home_land_seed"] = session.home_land_seed
+		out["home_land"] = session.home_land
 		out["preset"] = session.preset_name
 		out["theme_id"] = session.theme_id
 		out["settlement_id"] = session.active_settlement_id
@@ -964,6 +967,8 @@ func apply_live_weather_to_scene(opts: Dictionary = {}) -> Dictionary:
 	weather_sim = session.weather_sim
 	var target_biome := "underdeep" if _in_dungeon else (String(world.biome_id) if world != null else session.active_hamlet_biome())
 	var rlook: RegionBiomeLook = world.region.look if (not _in_dungeon and world != null and world.region != null) else null
+	if rlook == null and not _in_dungeon and world != null and is_instance_valid(world.overworld):
+		rlook = world.overworld.home_look()       # the home valley alone, in another climate than its own: null in the temperate one
 	var look_at := player_actor.global_position if (player_actor != null and is_instance_valid(player_actor)) else Vector3.ZERO
 	var weather_biome := target_biome
 	if rlook != null:                      # cloud L looks: the region's biome where this viewer stands

@@ -47,6 +47,7 @@ var chimneys: Array[Vector3] = []   # where smoke rises
 var visuals := true
 ## Region paging (RegionPager): the far ring's design and the open pages it leaves out. Empty: Belorgard alone.
 var ring_design: ValleyLandscapeBuilder = null
+var home_land := ""                  # what Belorgard's ground wears (HomeLand): "" the temperate meadow, else a land's id; set before build
 var ring_look: Object = null         # RegionBiomeLook (region on): tints the ring's tops to the biomes' hue; null keeps the bands
 var ring_holes: Array = []
 var far_trees_256 := false          # Belorgard's far trees also per species per 256 m (REALM_FAR_TREES_256=1); off:
@@ -84,6 +85,27 @@ func tree_material() -> ShaderMaterial:
 	if not is_instance_valid(_tree_mat):
 		_tree_mat = material().duplicate() as ShaderMaterial
 	return _tree_mat
+
+
+## The look of Belorgard's own ground in another climate (`home_land`), null in the temperate one. Made once, before anything is built.
+var climate_c := 9.0                 # the world's mean temperature; set with home_land
+var _home_look: RegionBiomeLook = null
+var _home_ground: ShaderMaterial = null
+
+
+func home_look() -> RegionBiomeLook:
+	if home_land != "" and _home_look == null:
+		_home_look = RegionBiomeLook.of_home(home_land, climate_c, world_seed)
+	return _home_look
+
+
+## What Belorgard's own ground is drawn with: terrain_material(), in another climate with that land's colours.
+func home_ground_material() -> ShaderMaterial:
+	if home_look() == null:
+		return terrain_material()
+	if not is_instance_valid(_home_ground):
+		_home_ground = home_look().page_material(terrain_material())
+	return _home_ground
 
 
 ## The ground's own material: voxel_terrain.gdshader draws the 1/16 m setts, joints, pebbles and turf mottling.
@@ -192,7 +214,7 @@ func _build_terrain() -> void:
 		if relief[t] > 10.0:
 			var mesh := ArrayMesh.new()
 			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-			mesh.surface_set_material(0, terrain_material())
+			mesh.surface_set_material(0, home_ground_material())
 			var mi := MeshInstance3D.new()
 			mi.name = "Tile_%d_%d" % [t % F.TILES, t / F.TILES]
 			mi.mesh = mesh
@@ -210,7 +232,7 @@ func _build_terrain() -> void:
 	var bkeys: Array = blocks.keys()
 	var bmesh: Array = []
 	bmesh.resize(bkeys.size())
-	var tmat := terrain_material()
+	var tmat := home_ground_material()
 	var bgrp := WorkerThreadPool.add_group_task(func(b: int) -> void:
 		var bt := Kit.Batch.new()
 		for t2: int in blocks[bkeys[b]]:
@@ -436,7 +458,7 @@ func _start_far_rows() -> void:
 	tops.resize(RING_N)
 	var L := ring_design if ring_design != null else landscape
 	var holes := ring_holes
-	var lk := ring_look
+	var lk: Object = ring_look if ring_look != null else home_look()
 	# Belorgard alone: out to 1024 m, hazed by distance from its own edge. With the region (a RegionDesign):
 	# from the open pages' edge to 768 m past it, hazed by distance from that edge: the pages' own ground
 	# (live blocks and RegionPager's far ground) carries no baked haze, since a player can stand on it and the engine's
@@ -1281,7 +1303,8 @@ func _cover_task(t: int, out: Array) -> void:
 					vname = String(low_set[posmod(pk, 3)])
 				else:
 					vname = String([low_set[0], tall_set[0], low_set[1], low_set[0], tall_set[1], low_set[1]][posmod(pk, 6)])
-				var gc := M.top_color(field.cell_m(int(floor((x - field.x0) * F.INV_CELL)), int(floor((z - field.z0) * F.INV_CELL))))
+				var gms := field.cell_m(int(floor((x - field.x0) * F.INV_CELL)), int(floor((z - field.z0) * F.INV_CELL)))
+				var gc := M.top_color(gms) if not is_instance_valid(_home_look) else _home_look.ground_colour(x, field.surface_at(x, z), z, gms, false)
 				# Nine tenths of the way to the ground's own colour, a touch brighter so blades still catch light.
 				var k := 1.10 + 0.10 * _h2(gi, gj, s + 36)
 				(tints[vname] as Array).append(Color(lerpf(1.0, gc.r * _tuft_inv.r, 0.9) * k, lerpf(1.0, gc.g * _tuft_inv.g, 0.9) * k, lerpf(1.0, gc.b * _tuft_inv.b, 0.9) * k, 1.0))
@@ -1318,7 +1341,8 @@ func _kerb_grass(ti: int, tj: int, low_set: Array, fam: Dictionary, tints: Dicti
 			var big := 0.55 + 0.35 * _h2(gi, gj, s + 145)
 			(fam[vname] as Array).append(Transform3D(Basis(Vector3.UP, float(int(_h2(gi, gj, s + 146) * 4.0)) * PI * 0.5).scaled(Vector3.ONE * big),
 					Vector3(x, field.surface_at(x, z), z)))
-			var gc := M.top_color(field.cell_m(int(floor((x + F.HALF) * F.INV_CELL)), int(floor((z + F.HALF) * F.INV_CELL))))
+			var gms := field.cell_m(int(floor((x + F.HALF) * F.INV_CELL)), int(floor((z + F.HALF) * F.INV_CELL)))
+			var gc := M.top_color(gms) if not is_instance_valid(_home_look) else _home_look.ground_colour(x, field.surface_at(x, z), z, gms, false)
 			var k := 1.04 + 0.12 * _h2(gi, gj, s + 147)
 			(tints[vname] as Array).append(Color(lerpf(1.0, gc.r * _tuft_inv.r, 0.9) * k, lerpf(1.0, gc.g * _tuft_inv.g, 0.9) * k, lerpf(1.0, gc.b * _tuft_inv.b, 0.9) * k, 1.0))
 
@@ -2162,6 +2186,8 @@ func _build_water() -> void:
 	if batch.is_empty():
 		return
 	var wm := water_material(field.water_level)
+	if home_look() != null:
+		wm = home_look().water_material(wm)
 	var mi := MeshInstance3D.new()
 	mi.name = "VoxelWater"
 	mi.mesh = batch.commit(wm, wm)
