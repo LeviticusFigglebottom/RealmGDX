@@ -705,6 +705,8 @@ $godotSuites = @(
     @{ Name = "test_m13_sdk_scaffold_roundtrip"; Script = "res://core/tests/test_m13_sdk_scaffold_roundtrip.gd" },
     # lane N land: the strip, the race, the quarry, the wood, the pen and the produce buyer (unit; e2e from New Journey, ~2 min).
     @{ Name = "test_n_land_unit"; Script = "res://scenes/valley/n/tests/test_n_land_unit.gd" },
+    # lane N: bought and sold again at the same stall, nothing is gained; the old rule planted (~40 s).
+    @{ Name = "test_n_copper_ahead"; Script = "res://scenes/valley/n/tests/test_n_copper_ahead.gd" },
     @{ Name = "test_n_land_e2e"; Script = "res://scenes/valley/n/tests/test_n_land_e2e.gd" },
     @{ Name = "test_w_ledger_land"; Script = "res://tests/w_ledger/test_w_ledger_land.gd" },
     # lane N needs: player.needs = full in the walked valley (docs/cloud/n/reach/needs.md; the e2e ~2 min).

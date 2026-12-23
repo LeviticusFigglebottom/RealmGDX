@@ -194,7 +194,7 @@ func _bind_surfaces() -> void:
 	_surfaces_bound = sf
 	if sf != null:
 		sf.command_applied.connect(_on_surface_command)
-		sf.lot_rule = lot_price
+		sf.path_rule = price_path
 
 
 ## Where a landmark (or "prop:<id>", a grounded prop's use point) stands, null when the valley has none.
@@ -887,11 +887,6 @@ static func glutted_bp(base: int, glut: int, band: float) -> int:
 	return clampi(int(round(float(base) * float(BP - clampi(glut, -BP, BP)) / float(BP))), lo, hi)
 
 
-## The glut after selling `qty` more units: step a unit, never past `max_bp`.
-static func glut_after_sale(before: int, qty: int, step_bp: int, max_bp: int) -> int:
-	return clampi(before + maxi(qty, 0) * step_bp, 0, max_bp)
-
-
 ## The market's purse a day on: at most `step` nearer to `mean`, from either side (data market.purse_*). It paid for every
 ## sale and was never filled again, so a town that had bought 2000 copper's worth could buy nothing more for good.
 static func purse_after_day(coin: int, mean: int, step: int) -> int:
@@ -903,12 +898,6 @@ static func glut_after_day(before: int, decay: float, least: int = 1) -> int:
 	if before < 0:   # a dearth eases the same way, towards the board's mean
 		return -glut_after_day(-before, decay, least)
 	return maxi(0, mini(before - maxi(least, 1), int(floor(float(before) * clampf(decay, 0.0, 1.0)))))
-
-
-## Cloud W (AUDIT_2 #3, the luxury run): the glut after the player buys `qty` units: the good grows dearer by
-## `step_bp` a unit (a dearth, stored as a negative glut), never more than `max_bp` above the board's mean.
-static func glut_after_buy(before: int, qty: int, step_bp: int, max_bp: int) -> int:
-	return clampi(before - maxi(qty, 0) * step_bp, -max_bp, BP)
 
 
 ## The market's step for `g` (data/ai/land.json market): a thin market (luxury) moves more a unit than a staple.
@@ -931,26 +920,36 @@ static func keep_of(m: Dictionary, g: String, glut: int) -> float:
 	return float(m.get("glut_keep_per_day", ease))
 
 
-## Copper for `qty` units sold together when the first fetches `unit`: each unit gluts the good for the next one, by the
-## same step and floor as units sold one by one (ValleySurfaces.lot_rule).
-func lot_price(good: StringName, qty: int, unit: int) -> int:
+## The glut of `g` after one more unit is sold, or bought: the one step both the price path and the ledger walk. A unit
+## bought out of a glut clears it by the step that made it, a unit sold into a dearth eases it by the step that made that,
+## and neither goes past the board's mean: so going to and fro leads back over the same prices.
+static func glut_step(m: Dictionary, g: String, glut: int, buying: bool) -> int:
+	var sell_step := step_of(m, "glut_step_bp", g, 300)
+	var buy_step := step_of(m, "dearth_step_bp", g, 300)
+	if buying:
+		return maxi(0, glut - sell_step) if glut > 0 else maxi(glut - buy_step, -step_of(m, "dearth_max_bp", g, 3000))
+	return mini(0, glut + buy_step) if glut < 0 else mini(glut + sell_step, step_of(m, "glut_max_bp", g, 3000))
+
+
+## The good's multiplier as it stands and after each of `qty` units sold (or bought) one after another
+## (ValleySurfaces.path_rule). Empty for a good whose price the player does not move.
+func price_path(good: StringName, qty: int, buying: bool) -> PackedInt32Array:
 	if shared.is_empty() or not (good in GLUT_GOODS):
-		return unit * qty
+		return PackedInt32Array()
 	var s := _session()
 	if s != null:
 		_glut_follow_town(s)
-	var m := cfg("market")
-	return lot_sum(unit, qty, base_bp(good), glut_bp(good), step_of(m, "glut_step_bp", String(good), 300), step_of(m, "glut_max_bp", String(good), 3000), _band())
+	return path_of(cfg("market"), String(good), base_bp(good), glut_bp(good), qty, buying, _band())
 
 
-static func lot_sum(unit: int, qty: int, base: int, glut: int, step_bp: int, max_bp: int, band: float) -> int:
-	var first := maxi(1, glutted_bp(base, glut, band))
-	var total := 0
-	var g := glut
+static func path_of(m: Dictionary, g: String, base: int, glut: int, qty: int, buying: bool, band: float) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	var at := glut
+	out.append(glutted_bp(base, at, band))
 	for _i in qty:
-		total += maxi(1, int(floor(float(unit) * float(glutted_bp(base, g, band)) / float(first))))
-		g = glut_after_sale(g, 1, step_bp, max_bp)
-	return total
+		at = glut_step(m, g, at, buying)
+		out.append(glutted_bp(base, at, band))
+	return out
 
 
 ## The market's multiplier for `good` with the glut taken off the board's own price, within the band.
@@ -1019,21 +1018,28 @@ func _on_surface_command(rec: Dictionary) -> void:
 	var glut: Dictionary = shared["glut"]
 	var before := int(glut.get(g, 0))
 	if op == &"buy":
-		var up := step_of(m, "dearth_step_bp", g, 300)
-		if before > 0:      # goods bought out of a glut clear it as fast as they made it: no buying back a cartload cheap
-			up = maxi(up, step_of(m, "glut_step_bp", g, 300))
-		glut[g] = glut_after_buy(before, qty, up, step_of(m, "dearth_max_bp", g, 3000))
+		glut[g] = _glut_after(m, g, before, qty, true)
 		if int(glut[g]) == 0:
 			glut.erase(g)
 		_apply_market()
 		return
-	glut[g] = glut_after_sale(before, qty, step_of(m, "glut_step_bp", g, 300), step_of(m, "glut_max_bp", g, 3000))
+	glut[g] = _glut_after(m, g, before, qty, false)
+	var now_bp := int(glut[g])
+	if now_bp == 0:
+		glut.erase(g)
 	var sold: Dictionary = _ensure_slot(slot)["sold"]
 	sold[g] = int(sold.get(g, 0)) + qty
 	_apply_market()     # a sold fish leaves the ledger through the purse (ValleyPurse.reconcile: the oldest first)
 	var at := int(m.get("notice_at_bp", 1200))
-	if before < at and int(glut[g]) >= at and slot == _slot():
+	if before < at and now_bp >= at and slot == _slot():
 		_toast(line("glut") % ValleySurfaces.display_name(StringName(g)))
+
+
+static func _glut_after(m: Dictionary, g: String, before: int, qty: int, buying: bool) -> int:
+	var at := before
+	for _i in qty:
+		at = glut_step(m, g, at, buying)
+	return at
 
 
 func glut_bp(good: StringName) -> int:
@@ -1849,9 +1855,7 @@ func _sell(slot: int, good: StringName) -> Dictionary:
 	var carried := have
 	if s.surfaces.exchange == null:          # a theme that barters pays in goods: no purse to run dry
 		var coin := int(s.surfaces.market.get("merchant_coin", 0))
-		have = mini(have, coin)                                   # a unit is at least a copper
-		while have > 0 and s.surfaces.lot_payout(slot, good, have) > coin:     # as many as the purse stretches to
-			have -= 1
+		have = s.surfaces.lot_within(slot, good, have, coin, false)     # as many as the purse stretches to
 	if have <= 0:
 		return {"ok": false, "line": line("buyer_broke")}
 	s.surfaces.submit(slot, &"sell", {source = &"market", good = good, qty = have})

@@ -104,8 +104,10 @@ var policy_buy_relief_bp := 0
 ## newest applied buy or sell moved (learning by doing reads it after command_applied).
 var skill_book: SkillBook = null
 var last_trade_cp := 0
-## Lane N: Callable(good, qty, first unit's price) -> copper for the lot at the home market (ValleyLand.lot_price). Derived.
-var lot_rule := Callable()
+## Lane N: Callable(good, qty, buying) -> PackedInt32Array of the good's qty + 1 multipliers (bp) at the home market: as it
+## stands, then after each unit of the lot (ValleyLand.price_path: the glut and the dearth). Derived. Unset: a price
+## no trade moves.
+var path_rule := Callable()
 ## A shut market (the walked town under siege, ValleySiege.apply_market): buy and sell are refused with this reason.
 ## Not saved: re-derived from the siege at every Chronicle price sync.
 var market_closed_reason := ""
@@ -311,58 +313,113 @@ func sell_price(good: StringName, market_id: StringName = &"") -> int:
 	return maxi(1, (base * mult * SELL_RATIO_BP) / (BP * BP))
 
 
-## Cloud SK: what `player_slot` pays a unit: the board's price (with the council's relief) x the slot's trade perk,
-## never under the board's floor (MIN_PRICE_MULT_BP of the base) nor over the board's price.
-func buy_price_for(player_slot: int, good: StringName, market_id: StringName = &"") -> int:
-	var unit := buy_price(good, market_id)
+# One rule for both sides of a trade (lane N, docs/cloud/n/reach/copper_ahead.md). A trade moves the price of the next unit, so a bid held
+# only against the price BEFORE a purchase let one unit bought and sold again come out ahead (stacked trade perks, a
+# council's relief, a thin market bought out of its glut). Each side now looks at the board as this very unit leaves it:
+#   what a slot pays (_ask) is over what any stall pays without perks for the unit once he has it;
+#   what a slot is paid by a perk (_bid) stays under what he would pay to have the unit back, and at nine tenths of
+#   what he would pay for it now.
+
+func _multipliers(good: StringName, qty: int, buying: bool, market_id: StringName) -> PackedInt32Array:
+	if market_id == &"" and path_rule.is_valid():
+		var got: PackedInt32Array = path_rule.call(good, qty, buying)
+		if got.size() == qty + 1:
+			return got
+	var flat := PackedInt32Array()
+	flat.resize(qty + 1)
+	flat.fill(int(market_of(market_id).get("price_mult_bp", {}).get(good, BP)))
+	return flat
+
+
+## What a stall whose board stands at `mult_bp` pays for a unit, before any perk.
+static func _stall_pays(good: StringName, mult_bp: int) -> int:
+	return maxi(1, (int(BASE_PRICES.get(good, 10)) * mult_bp * SELL_RATIO_BP) / (BP * BP))
+
+
+## The board's price at `mult_bp` (less the council's relief) x the slot's buying perk, never under the board's floor
+## (MIN_PRICE_MULT_BP of the base) nor over the board's price.
+func _perk_price(player_slot: int, good: StringName, mult_bp: int, relief_bp: int) -> int:
+	var base := int(BASE_PRICES.get(good, 10))
+	var unit := maxi(1, (base * mult_bp * (BP - relief_bp)) / (BP * BP))
 	if skill_book == null or not skill_book.has_slot(player_slot):
 		return unit
-	var m := skill_book.fx(player_slot, "trade.buy_mult")
-	if m >= 1.0:
-		return unit
-	var floor_cp := maxi(1, (int(BASE_PRICES.get(good, 10)) * MIN_PRICE_MULT_BP) / BP)
-	return mini(unit, maxi(floor_cp, roundi(float(unit) * m)))
+	return mini(unit, maxi(maxi(1, (base * MIN_PRICE_MULT_BP) / BP), roundi(float(unit) * skill_book.fx(player_slot, "trade.buy_mult"))))
 
 
-## Cloud SK: what the stall pays `player_slot` a unit: the board's payout x the slot's trade perk, never above nine
-## tenths of what the same slot would pay for it (no loop of buying and selling can make coin from the one purse).
-func sell_price_for(player_slot: int, good: StringName, market_id: StringName = &"") -> int:
-	var unit := sell_price(good, market_id)
+func _ask(player_slot: int, good: StringName, now_bp: int, after_bp: int, relief_bp: int) -> int:
+	var back := _stall_pays(good, after_bp)
+	return maxi(_perk_price(player_slot, good, now_bp, relief_bp), back + 1 if back > 1 else 1)
+
+
+func _bid(player_slot: int, good: StringName, now_bp: int, after_bp: int, relief_bp: int) -> int:
+	var unit := _stall_pays(good, now_bp)
 	if skill_book == null or not skill_book.has_slot(player_slot):
 		return unit
 	var m := skill_book.fx(player_slot, "trade.sell_mult")
 	if m <= 1.0:
 		return unit
-	return maxi(unit, mini(roundi(float(unit) * m), (buy_price_for(player_slot, good, market_id) * 9) / 10))
+	var again := _perk_price(player_slot, good, after_bp, relief_bp)
+	return maxi(unit, mini(roundi(float(unit) * m), mini((_perk_price(player_slot, good, now_bp, relief_bp) * 9) / 10, again - 1)))
+
+
+func _relief(market_id: StringName) -> int:
+	return clampi(policy_buy_relief_bp, 0, MAX_POLICY_RELIEF_BP) if market_id == &"" else 0
+
+
+## Cloud SK: what `player_slot` pays for the next unit, his trade perk in it.
+func buy_price_for(player_slot: int, good: StringName, market_id: StringName = &"") -> int:
+	return lot_cost(player_slot, good, 1, market_id)
+
+
+## Cloud SK: what the stall pays `player_slot` for the next unit, his trade perk in it.
+func sell_price_for(player_slot: int, good: StringName, market_id: StringName = &"") -> int:
+	return lot_payout(player_slot, good, 1, market_id)
+
+
+## What `player_slot` pays for `qty` of `good` bought together: at Belorgard's market each unit is dearer than the last, as
+## when they are bought one by one.
+func lot_cost(player_slot: int, good: StringName, qty: int, market_id: StringName = &"") -> int:
+	var path := _multipliers(good, maxi(qty, 0), true, market_id)
+	var relief := _relief(market_id)
+	var total := 0
+	for i in path.size() - 1:
+		total += _ask(player_slot, good, path[i], path[i + 1], relief)
+	return total
 
 
 ## What `player_slot` gets for `qty` of `good` sold together. At Belorgard's market each unit of a lot already lies in the
-## stalls when the next is weighed (`lot_rule`, ValleyLand.lot_price: the glut), so a cartload does not fetch the first
-## unit's price for every one. Elsewhere, and with no rule set, the unit's price times the count.
+## stalls when the next is weighed, so a cartload does not fetch the first unit's price for every one.
 func lot_payout(player_slot: int, good: StringName, qty: int, market_id: StringName = &"") -> int:
-	var unit := sell_price_for(player_slot, good, market_id)
-	if qty > 1 and market_id == &"" and lot_rule.is_valid():
-		return int(lot_rule.call(good, qty, unit))
-	return unit * maxi(qty, 0)
+	var path := _multipliers(good, maxi(qty, 0), false, market_id)
+	var relief := _relief(market_id)
+	var total := 0
+	for i in path.size() - 1:
+		total += _bid(player_slot, good, path[i], path[i + 1], relief)
+	return total
 
 
-static func lot_words(unit: int, payout: int, qty: int) -> String:
-	return "%d each" % unit if payout == unit * qty else "%d for the first, less for each after" % unit
+## How many of `qty` units `coin` stretches to: bought by `player_slot`, or (not `buying`) paid to him by the stall.
+func lot_within(player_slot: int, good: StringName, qty: int, coin: int, buying: bool, market_id: StringName = &"") -> int:
+	var path := _multipliers(good, maxi(qty, 0), buying, market_id)
+	var relief := _relief(market_id)
+	var total := 0
+	for i in path.size() - 1:
+		total += _ask(player_slot, good, path[i], path[i + 1], relief) if buying else _bid(player_slot, good, path[i], path[i + 1], relief)
+		if total > coin:
+			return i
+	return maxi(qty, 0)
+
+
+static func lot_words(unit: int, sum: int, qty: int, buying: bool = false) -> String:
+	if sum == unit * qty:
+		return "%d each" % unit
+	return ("%d for the first, more for each after" if buying else "%d for the first, less for each after") % unit
 
 
 ## What a stall whose board stands at `mult_bp` for `good` would pay `player_slot`: sell_price_for's rule for a market that
 ## is not open yet (the waystone's word from another town).
 func sell_price_at(player_slot: int, good: StringName, mult_bp: int) -> int:
-	var base := int(BASE_PRICES.get(good, 10))
-	var unit := maxi(1, (base * mult_bp * SELL_RATIO_BP) / (BP * BP))
-	if skill_book == null or not skill_book.has_slot(player_slot):
-		return unit
-	var m := skill_book.fx(player_slot, "trade.sell_mult")
-	if m <= 1.0:
-		return unit
-	var board := maxi(1, (base * mult_bp) / BP)
-	var mine := mini(board, maxi(maxi(1, (base * MIN_PRICE_MULT_BP) / BP), roundi(float(board) * skill_book.fx(player_slot, "trade.buy_mult"))))
-	return maxi(unit, mini(roundi(float(unit) * m), (mine * 9) / 10))
+	return _bid(player_slot, good, mult_bp, mult_bp, 0)
 
 
 ## cloud F: the market a trade goes to: Belorgard's own (`market`) for "", else an opened settlement market ({} if none).
@@ -795,7 +852,7 @@ func _apply(cmd: GameCommand) -> Dictionary:
 			if avail < qty:
 				return {ok = false, reason = "market short on %s (%d < %d)" % [good, avail, qty]}
 			var unit := buy_price_for(s, good, mid)   # cloud SK: the slot's trade perk
-			var total := unit * qty
+			var total := lot_cost(s, good, qty, mid)
 			last_trade_cp = total
 			last_exchange = {}
 			if exchange != null:
@@ -812,7 +869,7 @@ func _apply(cmd: GameCommand) -> Dictionary:
 			mk.stock[good] = avail - qty
 			p.inventory[good] = int(p.inventory.get(good, 0)) + qty
 			var at_b := display_name(market.settlement_id) if mid == &"" else _place_name(mid)
-			_add_journal_entry(p, &"trade", "Bought %dx %s" % [qty, display_name(good)], ("Gave %s %s at %s." % [_qty_words(float(last_exchange.qty)), String(last_exchange.name), at_b]) if not last_exchange.is_empty() else "Paid %d copper (%d each) at %s." % [total, unit, at_b])
+			_add_journal_entry(p, &"trade", "Bought %dx %s" % [qty, display_name(good)], ("Gave %s %s at %s." % [_qty_words(float(last_exchange.qty)), String(last_exchange.name), at_b]) if not last_exchange.is_empty() else "Paid %d copper (%s) at %s." % [total, lot_words(unit, total, qty, true), at_b])
 			audio.play_sfx(s, &"coin_clink")
 			audio.voice_bark(s, &"merchant", &"merchant", "Fine goods, fair weight.")
 			return {ok = true}
