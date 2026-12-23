@@ -57,9 +57,10 @@
     "doc": "Lane N weave: eating from your own goods through the land's eat path (the livelihoods' eat op, which player.needs = full takes off hunger): a measure of grain at the field, eggs, milk or meat at the pen."
   },
   "market": {
-    "glut_step_bp": 300, "glut_max_bp": 3000, "decay_per_day": 0.5, "notice_at_bp": 1200, "purse_mean_cp": 2000, "purse_step_cp": 160,
+    "glut_step_bp": 500, "glut_max_bp": 5000, "glut_keep_per_day": 0.8, "glut_ease_min_bp": 150, "decay_per_day": 0.5, "notice_at_bp": 1200, "purse_mean_cp": 2000, "purse_step_cp": 160,
     "glut_step_bp_by_good": {"luxury": 1500},
     "glut_max_bp_by_good": {"luxury": 6000},
+    "glut_keep_per_day_by_good": {"luxury": 0.5},
     "dearth_step_bp": 300,
     "dearth_max_bp": 3000,
     "dearth_step_bp_by_good": {"luxury": 1800,
@@ -72,7 +73,7 @@
     "short_glut_max_bp": 8000,
     "doc_day_stock": "Cloud W (QA 2026-12-23, the burnt granary): a stall sells a day_stock good until its dearth is full (grain: 10000 / 500 = 20 measures), then no more that day; half comes back each dawn with the dearth. A town in want (the board's price at short_at_bp of the base or more) pays its price for the first measures only: each one sold there lowers it by short_glut_step_bp, down to short_glut_max_bp under it. Buying grain for a town in want is not limited (the relief of a famine).",
     "doc_dearth": "Cloud W (AUDIT_2 #3, the luxury run): each unit the player buys makes the good dearer at that town's stalls by dearth_step_bp (a negative glut, at most dearth_max_bp above the board's mean); it eases by decay_per_day like a glut. Luxury is a thin market: its steps are larger, so carrying it between towns pays about twice a day's work, not five times.",
-    "doc": "Each unit the player sells of a good lowers that good's price at Belorgard's market by glut_step_bp (never more than glut_max_bp below the price the Chronicle's board gives, and never outside economy.price_band). The glut halves each day, so the price comes back to the board's mean. The market's purse (ValleySurfaces market.merchant_coin, which pays for every sale) comes back too: each day it moves at most purse_step_cp toward purse_mean_cp, so what the town can pay a seller is bounded and never runs dry for good."
+    "doc": "Each unit the player sells of a good lowers that good's price at Belorgard's market by glut_step_bp (never more than glut_max_bp below the price the Chronicle's board gives, and never outside economy.price_band). Units sold together each lower the price for the next. Of a glut, glut_keep_per_day is left the next day (it falls by at least glut_ease_min_bp), so the same goods brought day after day pay less and less, down to about half, while another trade's goods still fetch their price; left alone, the price comes back to the board's mean over a week or two (luxury, a trader's thin market, halves each day: glut_keep_per_day_by_good). The market's purse (ValleySurfaces market.merchant_coin, which pays for every sale) comes back too: each day it moves at most purse_step_cp toward purse_mean_cp, so what the town can pay a seller is bounded and never runs dry for good."
   },
   "lines": {
     "buyer_broke": "The buyer turns her purse out. \"Not a copper left till the carts are in. Come back in the morning.\"",
@@ -107,6 +108,7 @@
     "short": "Your purse holds %d copper; that costs %d.",
     "spoilt": "A fish in your creel has gone off. You throw it out.",
     "glut": "%s is cheap at Belorgard's market today: the stalls are full of it.",
+    "glut_hint": "The stalls are full of it. It fetches more if you leave it be some days, or bring something else.",
     "buyer_glut": "\"%s again? Half the square is selling it today. It is %d each now, and I will not go higher until the stalls clear.\"",
     "recovered": "The market has taken up the slack: %s fetches its price again."
   }

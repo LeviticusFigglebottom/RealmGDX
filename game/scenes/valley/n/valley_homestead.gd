@@ -972,6 +972,9 @@ func sleep_at_home(slot: int, camp := false) -> Dictionary:
 		return {"ok": false, "error": "no_bed"}
 	if host != null and slot == _slot() and not _night():
 		return {"ok": false, "error": "not_night", "line": word("sleep_hint_day")}
+	var fighting := ValleyRest.fight_refusal(host, slot) if slot == _slot() else ""
+	if fighting != "":
+		return {"ok": false, "error": "fight", "line": fighting}
 	var before := int(s.surfaces.player_state(slot).get("rest_count", 0))
 	var r: Dictionary = s.surfaces.rest_at_home(slot, &"plot" if camp else &"homestead", 8)
 	if not bool(r.get("ok", false)):
