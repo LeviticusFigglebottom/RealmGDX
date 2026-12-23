@@ -1,0 +1,270 @@
+extends "res://tests/qa/pt2/pt_barrow.gd"
+## QA playtest 2: a careful beginner in the Hollowbone Barrow, by keys. He guards while a blow is coming, cuts when it is
+## past, gives ground when two are close or he is badly hurt, and between fights eats and binds his wounds from the quick
+## bar. `arm=sword` (default) or `arm=staff`: with a staff he keeps his distance, readies a spell when there is room and
+## guards or gives ground when there is none.
+## His purse: `bandages=N` (default 4, 5 copper each at any stall) are put on the quick bar beside what he was born with.
+## Prints one line `CAREFUL {json}`: downs, downs by foe, health on coming in and after each fight, what he used, and for
+## the staff the casts begun, left the staff, broken by a blow, given up, and the longest time in a fight without one.
+##   ... --script res://tests/qa/pt2/pt_barrow_careful.gd -- arm=staff bandages=4
+
+const BANDAGE_CELL := 5
+const FOOD_CELL := 6
+var arm := "sword"
+var bandages := 4
+var out := {"downs_by": {}, "hurt_by": {}, "used": {"bandages": 0, "food": 0}, "fights": [], "casts": 0, "left": 0, "broken": 0,
+	"given_up": 0, "blows_with_staff": 0, "longest_without_s": 0.0, "stood_back": 0}
+var _cast := -1                      # the swing that is being readied as a spell
+var _spelling := false               # the attack is held for a spell, not for a blow
+var _was := -1                       # the state of his hands a tick ago
+var _since_spell := 0.0
+var _last_blow := {}                 # foe id -> {t, name}: whose strike came down last
+
+
+func _run() -> void:
+	for s: String in OS.get_cmdline_user_args():
+		if s.begins_with("arm="):
+			arm = s.trim_prefix("arm=")
+		elif s.begins_with("bandages="):
+			bandages = int(s.trim_prefix("bandages="))
+	p = PT.new(self, "careful_" + arm)
+	if not await p.boot_clicks("", 11):
+		quit(1)
+		return
+	_pack()
+	var mouth: Vector3 = p.v.world.world_pos(Vector3(p.v.world.anchors.dungeon_portal))
+	await p.go(mouth, 2.0)
+	await p.key("E")
+	await p.frames(40)
+	if not p.v._in_dungeon:
+		print("CAREFUL did not get in")
+		quit(1)
+		return
+	var b: DungeonBestiary = p.v.world.dungeon_bestiary
+	p.v._valley_spells().cast_submitted.connect(func(_s: int, r: Dictionary) -> void:
+		if bool(r.get("ok", false)):
+			out.left += 1
+			_cast = -1
+			_since_spell = 0.0)
+	var rooms: Array = []
+	var plan: DungeonGrammar.Plan = p.v.world.dungeon_built.plan
+	for id: Variant in plan.rooms:
+		var r: Dictionary = plan.rooms[id]
+		var c := b._stand_at(Vector3((r.lo.x + r.hi.x) / 2, r.floor_y, (r.lo.z + r.hi.z) / 2))
+		if c.x >= 0:
+			rooms.append({"id": String(id), "at": b.cell_to_world(Vector3(c))})
+	var here := p.v.player_actor.global_position
+	rooms.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return here.distance_to(x.at) < here.distance_to(y.at))
+	var t0 := Time.get_ticks_msec()
+	out["foes"] = b.occupants.size()
+	out["arm"] = arm
+	for rm: Dictionary in rooms:
+		for _try in 10:
+			if not p.v._in_dungeon:
+				break
+			var got := await walk_way(b, rm.at)
+			if p.v.player_actor.is_down() or got == "down":
+				await _went_down()
+			elif got == "fight":
+				await _fight(75.0)
+			elif got != "slow":
+				if got != "there":
+					print("   room %s: %s" % [rm.id, got])
+				break
+			await _tend()
+	out["alive"] = b.alive_count()
+	out["downs"] = downs
+	out["secs"] = (Time.get_ticks_msec() - t0) / 1000.0
+	out["errors"] = p.trap.count
+	print("CAREFUL " + JSON.stringify(out))
+	await p.finish()
+	quit(0)
+
+
+func _pack() -> void:
+	var lv: LivingValley = p.v
+	lv.action_equip_weapon_in_slot(1, "spell_staff" if arm == "staff" else "arming_sword", "iron")
+	if int(lv.weapon_loadout.get(&"active_slot")) != 1:
+		lv.action_select_weapon_slot(1)
+	var g := lv.valley_gear.gear
+	var ctx := GearMaker.context(lv.session, 0, "middling", 3)
+	for i in bandages:
+		var c := ctx.duplicate()
+		c["salt"] = 900 + i
+		var it := GearMaker.make(g.ledger.data, "bandages", c, {})
+		var iid := int(g.ledger.add_item(lv.local_slot, it).get("item_id", 0)) if it != null else 0
+		if i == 0 and iid != 0:
+			g.set_quick(BANDAGE_CELL, {"kind": "item", "item_id": iid})
+	for it2: ItemModel in g.ledger.list_items(lv.local_slot):
+		if GearCatalog.use_of(it2) == "eat":
+			g.set_quick(FOOD_CELL, {"kind": "item", "item_id": it2.item_id})
+			break
+	lv.valley_gear.sync(true, true)
+	print("   in hand %s, bar %s" % [lv.weapon_loadout.get_active_loadout().get("weapon_id", ""), str(QuickBar.cells(g).map(func(x: Dictionary) -> String: return "%s x%d" % [x.title, x.count]))])
+
+
+## Between fights, nobody near: binds until he is well enough, then eats.
+func _tend() -> void:
+	var a := p.v.player_actor
+	if a.is_down() or not p.v._in_dungeon:
+		return
+	var nf := p.nearest_foe(9.0)
+	if not nf.is_empty() and bool(nf.get("aggro", false)):
+		return
+	for row: Array in [["5", "bandages", 80.0], ["6", "food", 95.0]]:
+		for _i in 6:
+			if a.hp > float(row[2]):
+				break
+			var before := a.hp
+			await p.key(String(row[0]))
+			await p.idle(0.8)
+			if a.hp <= before + 0.1:
+				break
+			out.used[row[1]] += 1
+
+
+func _went_down() -> void:
+	var who := _blame()
+	out.downs_by[who] = int(out.downs_by.get(who, 0)) + 1
+	await after_down()
+
+
+## Whose strike came down last (the health falls in the same tick or the next few): inferred, not told by the game.
+func _blame() -> String:
+	var best := -1.0
+	var name := "?"
+	for id: String in _last_blow:
+		if float(_last_blow[id].t) > best:
+			best = float(_last_blow[id].t)
+			name = String(_last_blow[id].name)
+	return name
+
+
+func _fight(max_s: float) -> void:
+	var a := p.v.player_actor
+	var fsm := a.fsm
+	var hp0 := a.hp
+	var hp := a.hp
+	var start := Time.get_ticks_msec()
+	var guard := false
+	var held := 0                       # when he pressed the attack for a spell; 0 = not held
+	var next := 0
+	var quiet := Time.get_ticks_msec()
+	_since_spell = 0.0
+	_was = fsm.state
+	while Time.get_ticks_msec() - start < int(max_s * 1000.0) and not a.is_down() and p.v._in_dungeon and not p.v._is_any_modal_open():
+		var now := Time.get_ticks_msec()
+		var near := {}
+		var bd := 12.0
+		var close := 0
+		var coming := false
+		for r: Dictionary in p.foes():
+			var d := a.global_position.distance_to(r["pos"])
+			if not bool(r.get("aggro", false)) and d > 6.0:
+				continue
+			var st := String(r.get("state", ""))
+			if st in ["active", "attack"] and d < 5.0:
+				coming = true
+				_last_blow[String(r.id)] = {"t": float(now), "name": String(r.get("name", r.id))}
+			close += int(d < 3.0)
+			if d < bd:
+				bd = d
+				near = r
+		if near.is_empty():
+			break
+		if a.hp < hp - 0.01:
+			var who := _blame()
+			out.hurt_by[who] = snappedf(float(out.hurt_by.get(who, 0.0)) + hp - a.hp, 0.1)
+		hp = a.hp
+		p.look_at(near["pos"])
+		var tell := p.blow_in(5.0)
+		coming = coming or (float(tell.t) < 90.0 and float(tell.get("seen", 0.0)) >= 0.2)
+		var reach := 1.9 + float(near.get("radius", 0.45)) * 0.5
+		var badly := a.hp < a.vitals.max_hp * 0.35
+		var back := false
+		var on := false
+		var strike := false
+		if arm == "staff":
+			back = bd < 4.0 and not coming
+			on = bd > 9.0
+			if held == 0 and not coming and bd > 2.4 and now >= next and _sees(near):
+				held = now
+				_spelling = true
+				p.mouse(MOUSE_BUTTON_LEFT, true)
+			elif held != 0 and (now - held > 550 or fsm.state in [ActionFSM.State.HITSTUN, ActionFSM.State.STAGGER]):
+				p.mouse(MOUSE_BUTTON_LEFT, false)
+				held = 0
+				next = now + 450
+			strike = held == 0 and not coming and bd <= 2.0 and now >= next
+		else:
+			back = not coming and (close >= 2 or badly) and String(near.get("state", "")) not in ["recover", "staggered", "reel"] and now - quiet < 6000
+			on = bd > reach and not back
+			strike = not coming and bd <= reach + 0.2 and now >= next and (String(near.get("state", "")) in ["recover", "staggered", "reel"] or now - quiet > 3000)
+		if coming != guard and held == 0:
+			guard = coming
+			p.mouse(MOUSE_BUTTON_RIGHT, guard)
+			if not guard:
+				quiet = now
+		_press(&"move_back", back and not guard)
+		_press(&"move_forward", on and not guard)
+		out.stood_back += int(back and not guard)
+		if strike and not guard:
+			_spelling = false
+			p.mouse(MOUSE_BUTTON_LEFT, true)
+			await physics_frame
+			_watch()
+			await physics_frame
+			_watch()
+			p.mouse(MOUSE_BUTTON_LEFT, false)
+			next = now + 420
+			quiet = now
+		await physics_frame
+		_watch()
+		p.observe()
+	_press(&"move_back", false)
+	_press(&"move_forward", false)
+	if held != 0:
+		p.mouse(MOUSE_BUTTON_LEFT, false)
+	if guard:
+		p.mouse(MOUSE_BUTTON_RIGHT, false)
+	_watch()
+	await p.frames(4)
+	out.fights.append({"hp0": roundi(hp0), "hp1": roundi(a.hp), "secs": snappedf((Time.get_ticks_msec() - start) / 1000.0, 0.1), "down": a.is_down()})
+	if a.is_down():
+		await _went_down()
+
+
+func _press(action: StringName, on: bool) -> void:
+	if on != Input.is_action_pressed(action):
+		if on:
+			Input.action_press(action)
+		else:
+			Input.action_release(action)
+
+
+## Nothing solid between his eyes and the middle of the foe.
+func _sees(r: Dictionary) -> bool:
+	var a := p.v.player_actor
+	var q := PhysicsRayQueryParameters3D.create(a.global_position + Vector3(0.0, 1.5, 0.0), (r["pos"] as Vector3) + Vector3(0.0, 0.6, 0.0), 1, [a.get_rid()])
+	return a.get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+
+
+## One physics tick of the staff: a spell begun, and how it ended when none left the staff.
+func _watch() -> void:
+	if arm != "staff":
+		return
+	var fsm := p.v.player_actor.fsm
+	_since_spell += 1.0 / float(Engine.physics_ticks_per_second)
+	out.longest_without_s = maxf(float(out.longest_without_s), snappedf(_since_spell, 0.1))
+	if _spelling and fsm.state == ActionFSM.State.WINDUP and fsm.swing_id != _cast and _was != ActionFSM.State.WINDUP:
+		_cast = fsm.swing_id
+		out.casts += 1
+	elif _cast >= 0 and not fsm.state in [ActionFSM.State.WINDUP, ActionFSM.State.ACTIVE]:
+		if fsm.state in [ActionFSM.State.HITSTUN, ActionFSM.State.STAGGER, ActionFSM.State.DOWNED, ActionFSM.State.DEAD]:
+			out.broken += 1
+		elif p.v._staff_blow and p.v._staff_blow_id == _cast:
+			out.blows_with_staff += 1
+		else:
+			out.given_up += 1
+		_cast = -1
+	_was = fsm.state
