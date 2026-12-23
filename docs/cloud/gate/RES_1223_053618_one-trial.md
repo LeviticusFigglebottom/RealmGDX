@@ -1,6 +1,6 @@
-# Result 1223_053618_one-trial (part, 17 to come, by GT6)
+# Result 1223_053618_one-trial (part, 16 to come, by GT6)
 - branch: claude/pc-one-trial @ 6578bc11; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly unless said
-- **16 pass, 4 red, 17 to come**; SCRIPT ERROR lines: 0; leaks at exit: test_leaving_asks, test_barrow_end, test_two_journeys, test_barrow_no_standstill --fixed-fps 60, test_ws8b_valley_barrow, test_barrow_mouth, test_ws5c_one_purse, test_w_ledger_law, test_flagon_door, test_key_as_told, test_valley_site_dungeon_mount
+- **16 pass, 5 red, 16 to come**; SCRIPT ERROR lines: 0; leaks at exit: test_leaving_asks, test_barrow_end, test_two_journeys, test_barrow_no_standstill --fixed-fps 60, test_ws8b_valley_barrow, test_barrow_mouth, test_ws5c_one_purse, test_w_ledger_law, test_flagon_door, test_key_as_told, test_valley_site_dungeon_mount
 
 Names that are not on the branch, and what was run for them: test_released_formats = test_save_released_formats; test_flagon_night = test_flagon_night_counts; test_realm_travel = test_wave9_realm_travel; **test_wide_bodies is not on this branch (claude/prod-wide-bodies is not merged)**: on that branch it is green (1223_045124). op_lint runs alone and inside data_tools.
 test_life_journey does not exist either (life_journey.gd is a helper): test_town_life_journey and test_road_life_journey run in its place.
@@ -43,6 +43,7 @@ test_wave7_dungeon_reliquary 4B 4C 6D is the old red (also in 1222_202523_dungeo
 | test_wave7_dungeon_reliquary | **FAIL** rc=1 | 40 | 0 |
 | test_wave10_dungeon_alcove | pass | 40 | 0 |
 | test_valley_site_dungeon_mount | pass | 118 | 0 |
+| test_dungeon_puzzles_integrated | **FAIL** rc=1 | 2 | 0 |
 
 **test_ws8b_valley_barrow** (rc=1, 88 s)
 ```
@@ -84,5 +85,12 @@ FAILED: mod_lint tests
   [FAIL] 4B. Slot 0 solo inspection routes exclusively to Slot 0 CaptionStrip & log (0 bleed to Slot 1) (c0=1 c1=0)
   [FAIL] 4C. Slot 1 solo frieze inspection routes exclusively to Slot 1 CaptionStrip & log (0 bleed to Slot 0) (c0=1 c1=1)
   [FAIL] 6D. Canonical SHA-256 WAVE7_DUNGEON_DIGEST computed cleanly
+```
+
+**test_dungeon_puzzles_integrated** (rc=1, 2 s)
+```
+  [FAIL] Correct first flagstone advances harmonic progress (1/4) with explicit G-33 visual glyph cue
+  [FAIL] Wrong acoustic flagstone resets sequence to 0/4, emits warning rumble & G-33 visual reset cue :: { "ok": true, "slot_id": 0, "stone_id": "MID_CHIME", "matched": false, "reset_triggered": true, "visual_glyph": "◇ II", "visual_cue": "◇ II rings out of turn; the stones fall silent and the order starts again.", "sfx_cue": "spell_earth_cast", "progress_index": 0, "reset_count": 1, "solved": false, "newly_solved": false }
+=== SUMMARY: 45 passed, 2 failed ===
 ```
 
