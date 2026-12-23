@@ -226,16 +226,21 @@ func play(la: RealmLauncher, menu: Node) -> void:
 	print("[m] items %s" % JSON.stringify(p.items()))
 	await p.key("I")
 	await p.idle(1.0)
-	print("[m] the pack page's words: %s" % str(hits()))
+	print("[m] the pack page's words: %s; it shows: %s" % [str(hits()), read(p.v.hud_orchestrator).left(2200)])
 	await p.close_all()
 	# the spell key's cycle
-	for i in 8:
-		var act := "spell_next" if InputMap.has_action(&"spell_next") else ""
-		await p.key("C" if act == "" else "C")
-		await p.idle(0.3)
+	var n0 := p.toasts.size()
+	for i in 9:
+		await p.key("TAB")
+		await p.idle(0.8)
 		if not hits().is_empty():
-			print("[m] spell cycle press %d: %s" % [i, str(hits())])
+			print("[m] Tab press %d: %s" % [i + 1, str(hits())])
 			break
+	print("[m] Tab said: %s" % str(p.toasts.slice(n0).map(func(x: Dictionary) -> String: return String(x.text))))
+	n0 = p.toasts.size()
+	await p.key("G")
+	await p.idle(2.0)
+	print("[m] the cast (G): %s" % str(p.toasts.slice(n0)))
 	print("[m] F5 %s F9 %s" % [await p.save_key(), await p.load_key()])
 	print("[m] after F9: journal %s items %s" % [str(p.quests()), JSON.stringify(p.items())])
 	for k: String in ["M", "L", "K", "O", "F11"]:
@@ -250,27 +255,22 @@ func play(la: RealmLauncher, menu: Node) -> void:
 func buy_timber() -> void:
 	var n := 0
 	for round_n in 7:
-		var asked := {}
-		for _k in 6:
-			var best := {}
-			var bd := 120.0
-			for o: Dictionary in p.v._deeds_presenter().observers():
-				if asked.has(int(o.id)) or ValleyPeople.stall_keeper_near(p.v.session.deeds.ensure(), [o], o.pos, 1.0) == 0:
-					continue
-				var dd := p.v.player_actor.global_position.distance_to(o.pos)
-				if dd < bd:
-					bd = dd
-					best = o
-			if best.is_empty():
-				break
-			asked[int(best.id)] = true
-			await p.go(best.pos, 1.8)
-			if not p.hud_prompt().containsn("trade"):
+		for i in 5:
+			var fr_at: Vector3 = p.v._deeds_presenter().stall_front_at(i, 0.0)
+			if fr_at == Vector3.ZERO:
 				continue
+			await p.go(fr_at, 0.6)
+			var near := {}
+			for o: Dictionary in p.v._deeds_presenter().observers():
+				if near.is_empty() or fr_at.distance_to(o.pos) < fr_at.distance_to(near.pos):
+					near = o
+			if not near.is_empty():
+				p.look_at(near.pos)
+			await p.idle(0.3)
+			var hud := p.hud_prompt()
 			await p.key("E")
 			await p.idle(0.6)
-			var ids := p.card_ids()
-			print("[m] %s keeper %d at (%d,%d): %s" % [p.clock_str(), int(best.id), roundi(best.pos.x), roundi(best.pos.z), str(ids)])
+			print("[m] %s in front of stall %d (%d,%d), HUD '%s': %s; %s" % [p.clock_str(), i, roundi(fr_at.x), roundi(fr_at.z), hud, str(p.card_ids()), p.card_text().left(160)])
 			for _i in 3:
 				if n < 2 and p.card_ids().has("buy:timber"):
 					var ok := await p.press_card("buy:timber")
