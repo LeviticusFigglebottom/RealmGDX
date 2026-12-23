@@ -27,12 +27,12 @@
 | test_n_mixed_week_e2e | PASS | 1815 | 3.1 | 0 | 1 |
 | test_n_water_rules | PASS | 75 | 3.1 | 0 | 1 |
 | test_n_family_unit | PASS | 85 | 3.2 | 0 | 2 |
-| test_n_fix_barrel_dog | **red** (exit 5) | 125 | 3.2 | 1 | 1 |
+| test_n_fix_barrel_dog | **red** (exit 5) | 125 | 3.2 | 0 | 1 |
 | test_n_weave_unit | PASS | 34 | 2.1 | 0 | 0 |
 | test_n_water_e2e | PASS | 291 | 3.5 | 0 | 2 |
 | test_n_family_e2e | PASS | 363 | 3.7 | 0 | 2 |
 | test_n_healer_e2e | PASS | 117 | 3.2 | 0 | 1 |
-| test_n_siege_look_e2e | PASS | 103 | 3.0 | 1 | 1 |
+| test_n_siege_look_e2e | PASS | 103 | 3.0 | 0 | 1 |
 
 Still to come: test_n_fix_barrel_dog_on_818bd4e4, test_n_fix_barrel_dog_again_alone, test_n_weave_e2e, test_n_time_e2e, test_n_cards_e2e, test_n_rv_words_e2e, test_n_rv_plots_e2e, test_n_band_e2e, test_n_audit2_e2e, test_n_wading_e2e, test_n_battle_rest_e2e, test_n_away_markets, test_n_orders_e2e
 
@@ -45,3 +45,6 @@ Still to come: test_n_fix_barrel_dog_on_818bd4e4, test_n_fix_barrel_dog_again_al
   [FAIL] AGREE :: arriving at the stray cat and pressing E at once (2): the card is the one the HUD named, no time passes -- HUD '' card '' clock +0
   [PASS] ERRORS :: 0 SCRIPT ERROR in the run -- []
 ```
+
+## Notes
+- SCRIPT ERROR: none so far; a 1 in that column would be the suites' own row 'ERRORS :: 0 SCRIPT ERROR in the run', which the counter took for one (put right).

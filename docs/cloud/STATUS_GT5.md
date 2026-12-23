@@ -69,3 +69,4 @@ The verdicts stand in `gate/RES_<name>.md`, pushed one by one as each suite ends
 - 2026-12-23 18:11 UTC: 1223_170827_nature: Closed: superseded by 1223_181003_nature (48a763c1), which has the mend. test_home_land had 67 rows green and none red after 24 minutes.
 - 2026-12-23 18:40 UTC: 1223_183642_look: Queued behind the playtest round (rows 420 to 457 of the core list), which the lead put before everything; about an hour.
 - 2026-12-23 19:04 UTC: 1223_181003_nature: GT5 ran op_lint only (green); the nine open suites are GT3's.
+- 2026-12-23 19:17 UTC: 1223_155637_one-playtest3_f: SCRIPT ERROR: none so far; a 1 in that column would be the suites' own row 'ERRORS :: 0 SCRIPT ERROR in the run', which the counter took for one (put right).
