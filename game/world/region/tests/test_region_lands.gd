@@ -145,6 +145,7 @@ func _run() -> void:
 	var far_what := ""
 	var widest := 0.0
 	var widest_of := ""
+	var widest_at: Array = []
 	var odd_wide := 0.0
 	var odd_of := ""
 	var wet := {}                              # climate -> [worlds with a wet side, those with fen, those with lakeland]
@@ -153,6 +154,7 @@ func _run() -> void:
 			var few := 99
 			var least_all := 99
 			var many := 0
+			var fit_sum := 0
 			var sum := 0
 			var sets := {}
 			var least := INF
@@ -165,7 +167,8 @@ func _run() -> void:
 				least_all = mini(least_all, ids.size())
 				many = maxi(many, ids.size())
 				sum += ids.size()
-				sets[str(ids)] = true
+				sets[str(ids)] = int(sets.get(str(ids), 0)) + 1
+				fit_sum += int(r[5])
 				var odd := 0
 				var wt: Array = wet.get(climate, [0, 0, 0])
 				if float(r[4]) >= 0.2:
@@ -185,6 +188,7 @@ func _run() -> void:
 						odd_of = "%s in %s %s seed %d" % [id, size, climate, s]
 					elif not strange.has(id) and ids.size() > 4 and sh > widest:
 						widest = sh
+						widest_at = [s, size, climate]
 						widest_of = "%s in %s %s seed %d" % [id, size, climate, s]
 					var how_far := _off_climate(id, climate)
 					if how_far > far_off:
@@ -203,7 +207,10 @@ func _run() -> void:
 			var every: Array = always.keys().filter(func(k: String) -> bool: return int(always[k]) == seeds)
 			print("L %-7s %-9s lands %d to %d, mean %.1f; %d different sets in %d; smallest whole piece %.2f km2; in every one: %s (%.0f ms a world)" % [size, climate, least_all, many, float(sum) / seeds,
 				sets.size(), seeds, least, every, float(Time.get_ticks_msec() - t0) / seeds])
-			print("L         ", always)
+			print("L         ", always, "; ground for %.1f usual ones on the mean" % (float(fit_sum) / seeds))
+			var often: Array = sets.keys()
+			often.sort_custom(func(a: String, b: String) -> bool: return int(sets[a]) > int(sets[b]))
+			print("L         most often: ", often.slice(0, 3).map(func(k: String) -> String: return "%d x %s" % [sets[k], k]))
 			# On the mean what a player should find; the least where a dry or frozen world honestly has little to choose from.
 			var want: Array = {"frozen": [4, 4.0], "cold": [4, 5.0], "hot": [5, 7.0]}.get(climate, [7, 7.0])
 			var off := 2 if size == "tiny" else 1 if size == "small" else 0
@@ -226,5 +233,8 @@ func _run() -> void:
 			_ok(int(wet[wc][2]) > 0, "%s: lakeland in %d of %d worlds with a wet side" % [wc, wet[wc][2], wet[wc][0]])
 	_ok(odd_wide <= 0.22, "a strange land is a place in its country: %.2f of it at most (%s)" % [odd_wide, odd_of])
 	_ok(widest <= 0.5, "no land takes half a country of five lands and more: %.2f (%s)" % [widest, widest_of])
+	if widest > 0.5:
+		var wp := planner(int(widest_at[0]), String(widest_at[1]), String(widest_at[2]))
+		print("WIDE ", wp.get_meta("f")["ids"], " ", wp.get_meta("f")["share"], " ", wp.stats)
 	print("SUMMARY %s (%d worlds)" % ["PASS" if fails == 0 else "%d FAILED" % fails, worlds])
 	quit(0 if fails == 0 else 1)
