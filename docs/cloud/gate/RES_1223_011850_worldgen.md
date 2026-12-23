@@ -3,6 +3,7 @@
 - 4 pass, 1 red; SCRIPT ERROR 0; leaks at exit: none
 
 **The commit does not compile: `region_pager.gd` declares `_far_todo` twice, line 217 (`Array[String]`, new in 32cfeeaf) and line 1965 (`[page, material]`, from f18e8891).** RegionPager fails to load, and with it every script that names it; suites that need the country then hang or fail at once. So it has been since 32cfeeaf; ef1c09df and 06fad1b3 have it too.
+- data_tools is green on it all the same, 78 of 78: none of its gates loads the scripts.
 - To get results all the same GT4 renamed the older one in a scratch copy, `_far_todo` to `_far_mesh_todo` in lines 1939, 1965, 1968, 1969 and 2065, and nothing else. **Everything below ran on that copy**, except data_tools, which ran on the commit as it is.
 - `test_region_doors`, `test_region_people` and `test_region_build` do not exist on this branch; `test_settlement_doors`, `test_settlement_people` and `test_settlement_build` were run. `test_region_lay` is not on this branch either and was left out.
 
@@ -35,4 +36,4 @@ test_finished_houses
   FINISHED HOUSES: FAIL (12/15)
 ```
 
-To come: test_country_holds, test_country_holds:cold=1, test_region_far, test_region_safety, test_region_sites, test_region_stream_cost, test_region_sweep, test_settlement_build, test_settlement_doors, test_settlement_services
+To come: test_country_holds, test_country_holds:cold=1, test_region_far, test_region_safety, test_region_sites, test_region_stream_cost, test_region_sweep, test_settlement_build, test_settlement_doors, test_settlement_dress, test_settlement_services
