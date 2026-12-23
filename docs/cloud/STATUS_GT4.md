@@ -238,3 +238,4 @@ Everything else GT4 answered stands in the RES files and in the log below.
 - heartbeat 2026-12-23 13:20 UTC (running: 124338_weapons-batch4b test_valley_saddle_2,124338_weapons-batch4b test_valley_saddle_3,120627_carry1 carry_part_3; 33 waiting)
 - 2026-12-23 13:25 UTC: GT4 takes 132354_weapons-slopes2 and 132424_weapons-slopes3 (claude/prod-slopes-keep 5f029402), before everything else.
 - 2026-12-23 13:31 UTC: **120627_carry1, the measure is whole: the two views come away alike from 23 of the 25 bosses and differ at goblin_warchief and naga_oracle only, always to first person's cost; table in the RES.** The slopes suites have every slot now.
+- heartbeat 2026-12-23 13:38 UTC (running: 132354_weapons-slopes2 test_every_place_stands,132354_weapons-slopes2 test_out_of_the_water,132354_weapons-slopes2 test_review_props_travel; 15 waiting)
