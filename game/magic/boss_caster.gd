@@ -202,7 +202,7 @@ func _fly(live: DbBossLive, dt: float) -> void:
 			if float(g.m) > float(FoeCaster.rules().get("hit_m", 0.55)):
 				continue
 			b.passed[who.get_instance_id()] = true
-			var info := caster.strike(b.spell, who, g.at, b.from, null, _valley(live), live.get_meta(&"ward_field", null) as Object)
+			var info := caster.strike(b.spell, who, g.at, b.from, null, _valley(live), live.get_meta(&"ward_field") as Object if live.has_meta(&"ward_field") else null)
 			last = String(info.result)
 			if info.result == &"dodged":
 				continue

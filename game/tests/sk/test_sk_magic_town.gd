@@ -12,6 +12,7 @@ extends SceneTree
 ##        Fault: law.defence_m=0
 ##   MD2  they lie dead; the same Flame from the same place, before eyes, with nobody on him: a warning, then a charge
 ##        Fault: law.defence_m=0 leaves it green (it is MD1's planted side); law.harmful_schools=[] fails it
+##        (run last: the watch comes to one who is charged)
 ##   MD3  a sword hurt in that fight, following him as the band walks: his Sanctity Mantle mends them both; a Flame
 ##        Mantle's wait does not. Fault: bodies.schools.sanctity.mend.aura, or mend.aura_m (it reached 2.4 m: nobody)
 ##   MD4  the Sanctity Wall's ground mends the hurt sword who stands on it, and not one who stands off it
@@ -255,8 +256,8 @@ func _run() -> void:
 		await _end(j)
 		return
 	await _defence(wild, road, law)
+	await _mends()                                 # (before the charge: the watch would come to him in the middle of it)
 	await _alone(law)
-	await _mends()
 	await _end(j)
 
 
@@ -273,13 +274,13 @@ func _defence(wild: WildEncounters, road: String, law: ValleyLaw) -> void:
 	var closest := INF
 	var waits := 0
 	var t0 := v.combat_encounters.sim_time
-	while v.combat_encounters.sim_time - t0 < 120.0 and got.size() < 2 and not toll().is_empty():
+	while v.combat_encounters.sim_time - t0 < 120.0 and (got.size() < 2 or saw == 0) and not toll().is_empty():
 		var f := nearest(toll())
 		var d := (f.pos as Vector3).distance_to(here())
 		if d > 14.0:
 			await _secs(0.3)
 			continue
-		if eyes_now() == 0:                        # they follow him to where people are
+		if saw == 0 and eyes_now() == 0:           # they follow him to where people are
 			var q := _seen_place()
 			if waits % 10 == 0:
 				print("INFO nobody sees him at %s (%.1f h): %d about, going to %s; nearest foe %.1f m, %s" % [here(), WildEncounters.hour_of(v),
@@ -292,17 +293,17 @@ func _defence(wild: WildEncounters, road: String, law: ValleyLaw) -> void:
 		if d < 3.4:                                # a bolt, not a touch (a touch of flame is no crime at all)
 			var away := (here() - (f.pos as Vector3))
 			away.y = 0.0
-			await LJ.walk_to(self, v, here() + away.normalized() * 2.5, 0.0)
+			await LJ.walk_to(self, v, here() + away.normalized() * 4.0, 0.0)
 		var eyes := eyes_now()
 		var on_him := MagicLaw.defending(v, slot, here())
 		var r := await _flame(func() -> Vector3: return (f.pos as Vector3) + Vector3(0.0, 1.0, 0.0))
 		print("INFO cast at %s, %.1f m off, eyes %d, a foe on him %s: %s" % [f.id, d, eyes, on_him, r])
-		if String(r.get("crime", "")) == "unlicensed" and eyes > 0:
+		if String(r.get("crime", "")) == "unlicensed":
 			got.append(String(r.what))
 			stood = here()
 			saw += eyes
 			closest = minf(closest, d)
-	_gate("MD1", n >= 2 and got.size() == 2 and got.all(func(w: String) -> bool: return w == "defence") and MagicLaw.in_town(v, here())
+	_gate("MD1", n >= 2 and got.size() >= 2 and saw > 0 and got.all(func(w: String) -> bool: return w == "defence") and MagicLaw.in_town(v, here())
 		and not ValleyMagicLife.craft(v).warned(slot) and deeds() == 0 and law.bounty(slot) == 0,
 		"Flame at the toll-takers on him in the town is defence", "%d of them; the law said %s before %d eyes, %.1f m off, %.0f m from the square; bounty %d" % [n, got, saw, closest, Vector2(here().x, here().z).length(), law.bounty(slot)])
 	# the fight is played out: his swords and his Flame

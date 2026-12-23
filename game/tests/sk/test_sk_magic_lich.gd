@@ -15,6 +15,8 @@ extends SceneTree
 ##   ML3  the walk key pressed as he commits: it flies past
 ##   ML4  his own Stone Wall raised between them: it is turned. Fault: bodies.turns.solid=[] or bodies.shapes.ward.keep=0
 ##   ML5  his own Stone Dart breaks it in the lich's hand, and he reels. Fault: bodies.schools.earth.poise=0
+##   ML6  the engine said no error on the way or in the fight. (It did, once a spell that met him: BossCaster._fly asked
+##        for a meta that is only there in the unit test. Put back, this gate fails.)
 ## Run: godot --headless --path game --script res://tests/sk/test_sk_magic_lich.gd
 
 const J := preload("res://tests/sk/sk_magic_journey.gd")
@@ -58,7 +60,7 @@ func _end(j: Dictionary) -> void:
 		Input.parse_input_event(LJ.action_event(a, false))
 	await LJ.finish(self, j)
 	print("sk_magic_lich: %d checks, %d failed" % [checks, fails])
-	quit(1 if fails > 0 or checks < 6 else 0)
+	quit(1 if fails > 0 or checks < 7 else 0)
 
 
 func here() -> Vector3:
@@ -130,6 +132,7 @@ func _run() -> void:
 	print("INFO in the lich's room at %s: %s; walked %s" % [here(), live.lines, w.how])
 	await _wait_caster()
 	await _meet()
+	_gate("ML6", w.p.trap.count == 0, "no error on the way or in the fight", "%d %s" % [w.p.trap.count, w.p.trap.lines.slice(0, 3)])
 	await _end(j)
 
 

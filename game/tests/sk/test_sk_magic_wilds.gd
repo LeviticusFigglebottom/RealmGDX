@@ -11,6 +11,7 @@ extends SceneTree
 ##   MW3  the Rot Dart: its hide eaten (the same Flame bites deeper) and its arm weak. Fault: bodies.schools.rot
 ##   MW4  killed by his spells: the kill is his (planted: another slot's count and pack are untouched), what it carried is
 ##        in his pack or purse, and the lair remembers its dead when he has gone away and come back
+##   MW5  the engine said no error in all of it
 ## Run: godot --headless --path game --script res://tests/sk/test_sk_magic_wilds.gd
 
 const J := preload("res://tests/sk/sk_magic_journey.gd")
@@ -50,7 +51,7 @@ func _end(j: Dictionary) -> void:
 	keep_well = false
 	await LJ.finish(self, j)
 	print("sk_magic_wilds: %d checks, %d failed" % [checks, fails])
-	quit(1 if fails > 0 or checks < 5 else 0)
+	quit(1 if fails > 0 or checks < 6 else 0)
 
 
 func here() -> Vector3:
@@ -187,6 +188,7 @@ func _run() -> void:
 	await _frost(b)
 	await _rot(b)
 	await _kill(b, wm, int(pl.id), home)
+	_gate("MW5", w.p.trap.count == 0, "no error in all of it", "%d %s" % [w.p.trap.count, w.p.trap.lines.slice(0, 3)])
 	await _end(j)
 
 
