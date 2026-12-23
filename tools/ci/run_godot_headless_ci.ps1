@@ -788,7 +788,7 @@ $godotSuites = @(
     @{ Name = "test_n_family_e2e"; Script = "res://scenes/valley/n/tests/test_n_family_e2e.gd" },
     @{ Name = "test_n_tavern_unit"; Script = "res://scenes/valley/n/tests/test_n_tavern_unit.gd" },
     @{ Name = "test_n_tavern_e2e"; Script = "res://scenes/valley/n/tests/test_n_tavern_e2e.gd" },
-    # lane N by role (docs/cloud/n/reach/roles.md): healer, orders, table, barrel, bed in a country town by E and card rows (REALM_REGION=1, about 5 min), and the
+    # lane N by role (docs/cloud/n/reach/roles.md): healer, orders, table, barrel, bed in a country town by E and card rows (the suite sets REALM_REGION=1; 5 to 12 min), and the
     # count over at least forty generated towns of which duties each meets (no world is booted, about 6 min).
     @{ Name = "test_n_roles_e2e"; Script = "res://scenes/valley/n/tests/test_n_roles_e2e.gd" },
     @{ Name = "test_n_roles_count"; Script = "res://scenes/valley/n/tests/test_n_roles_count.gd" },

@@ -249,6 +249,9 @@ func _order() -> void:
 		_ok("RO2", "somebody of the town wants %s x %s by a day: promised, not handed over empty, brought and paid %d" % [o.get("qty", 0), good, int(o.get("pay", 0))],
 			took and short and gave and String(o.get("who", "")) != "" and said.contains(String(o["who"])) and purse() == c0 + int(o["pay"]) and fame() > f0, said.left(260))
 		await D.click("back")
+	if b.is_empty():
+		_ok("RO3", "a shop that buys what the land gives", false)
+		return
 	# the shop's own page buys what the land gives
 	v.session.surfaces.credit_goods(v.local_slot, &"grain", 2)
 	await D.click("sell")
