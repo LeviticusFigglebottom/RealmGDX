@@ -264,7 +264,8 @@ func _fit_body() -> void:
 	var left := maxf(0.0, cap - base)
 	var picks := choice_box.get_combined_minimum_size().y if choice_box.visible else 0.0
 	if joined:
-		need = maxf(0.0, need - picks - float(_body_col.get_theme_constant(&"separation")))
+		var sep := float(_body_col.get_theme_constant(&"separation"))
+		need = maxf(0.0, need - picks - sep - (footer_label.get_combined_minimum_size().y + sep if footer_label.visible else 0.0))
 	# On a low canvas both keep something: the words at least two lines, the choices at least one whole.
 	var one := float(Metrics.font(HINT_FONT_DU, text_scale, Metrics.FLOOR_BODY)) * 1.4 * 2.0
 	# No room for two boxes under a long title: the words and the choices scroll as one.
@@ -273,7 +274,8 @@ func _fit_body() -> void:
 	_keep_joined = together
 	_join_choices(together)
 	if together:
-		_scroll.custom_minimum_size.y = left
+		# The foot scrolls with them, so measured again: its room is theirs now.
+		_scroll.custom_minimum_size.y = maxf(0.0, cap - window.panel.get_combined_minimum_size().y)
 		_fitting = false
 		return
 	_choice_scroll.custom_minimum_size.y = minf(picks, maxf(minf(left - minf(need, one), one * 1.6), left - minf(need, BODY_KEEP_H)))
@@ -292,6 +294,8 @@ func _join_choices(together: bool) -> void:
 	var held := fo if fo != null and choice_box.is_ancestor_of(fo) else null
 	choice_box.get_parent().remove_child(choice_box)
 	home.add_child(choice_box)
+	footer_label.get_parent().remove_child(footer_label)
+	(_body_col if together else window.content()).add_child(footer_label)
 	if held != null:
 		held.grab_focus()
 

@@ -1258,6 +1258,16 @@ func _link_pack_to_tag() -> void:
 			b.focus_neighbor_left = b.get_path_to(prev)
 			b.focus_neighbor_top = b.get_path_to(prev)
 		prev = b
+	for col: Control in _sides:                                       # and what he wears, down each side of the figure
+		var above: Control = null
+		for n: Node in col.get_children():
+			var k := n as Button
+			if k == null or k.is_queued_for_deletion() or not k.is_inside_tree():
+				continue
+			if above != null:
+				above.focus_neighbor_bottom = above.get_path_to(k)
+				k.focus_neighbor_top = k.get_path_to(above)
+			above = k
 	for box: Control in [_bag_list, _quick_row, _spell_row]:
 		var kids := box.get_children().filter(func(n: Node) -> bool: return n is Button and not n.is_queued_for_deletion())
 		for i in kids.size():

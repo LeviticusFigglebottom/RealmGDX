@@ -166,7 +166,7 @@ func _build() -> void:
 	# (round three, P4's finding: "Why you came" ran under the edge with no hint).
 	var stack := Control.new()
 	stack.name = "CreatorLeftStack"
-	stack.custom_minimum_size = Vector2(LEFT_W, 60)
+	stack.custom_minimum_size = Vector2(LEFT_W, 72)
 	stack.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	stack.clip_contents = true
 	row.add_child(stack)
@@ -267,7 +267,7 @@ func _fit_canvas() -> void:
 		return
 	var canvas := Metrics.canvas_size(get_viewport())
 	_left_stack.custom_minimum_size.x = minf(LEFT_W, canvas.x * 0.6)
-	preview.custom_minimum_size = Vector2(280, 180) if canvas.y >= 700.0 else Vector2(240, 100)
+	preview.custom_minimum_size = Vector2(280, 180) if canvas.y >= 700.0 else Vector2(220, 100)
 
 
 ## The fade at the column's foot: transparent to the window's wine, and "More below" in small italic.

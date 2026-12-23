@@ -28,10 +28,10 @@ const SCALE_STEP := 0.05
 ## test_text_fit_largest, test_text_fit_in_world and test_text_fit_world_cards (each walks every row) and
 ## test_ui_scale_limit.
 const SMALLEST_CANVAS: Array[Dictionary] = [
-	{"text": 1.0, "canvas": Vector2(1066, 600)},
-	{"text": 1.25, "canvas": Vector2(1066, 600)},      # the sizes between are rows of their own, so the suites walk them:
-	{"text": 1.5, "canvas": Vector2(1066, 600)},       # a page changes its shape at some of them
-	{"text": 1.75, "canvas": Vector2(1066, 600)},
+	{"text": 1.0, "canvas": Vector2(914, 514)},
+	{"text": 1.25, "canvas": Vector2(914, 514)},      # the sizes between are rows of their own, so the suites walk them:
+	{"text": 1.5, "canvas": Vector2(914, 514)},       # a page changes its shape at some of them
+	{"text": 1.75, "canvas": Vector2(914, 514)},
 ]
 ## The table in force. Only a test puts another one here (to prove the limit follows the text size).
 static var table: Array[Dictionary] = SMALLEST_CANVAS
