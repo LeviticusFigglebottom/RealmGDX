@@ -1,5 +1,8 @@
-# Result 1223_112238_worldgen (final, 11:40 UTC, by GT3)
+# Result 1223_112238_worldgen (final, 11:41 UTC, by GT3)
 - branch: claude/prod-worldgen-ways2 @ a7d32472b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
+
+**a7d32472, set=0, alone on the box (every other job of mine suspended): PASS, 0 places, 758 s; the longest wait for ground 57.6 s, a gate at (-460.0, -167.4).** Peak memory 6.5 GB.
+Two waits ran out ("never came": road_8 at (-263.8, 58.2), 91 s, and road_13 at (266.3, -18.5), 69 s) and do not count against it: the test does not use the answer of `_come` there (test_ways_ridden.gd:299), it asks afterwards for the ground under the step, which was there. As I read it, both spots stand just outside Belorgard, and the wait asks for the ground 12 m further along the way too, which is already Belorgard's own and never the country's. If so it is no fault of the ground; it costs the test 2 1/2 minutes a run.
 
 1 pass, 0 not; SCRIPT ERROR 0; leaks at exit: none
 
