@@ -1,4 +1,4 @@
-# Result 1223_140704_worldgen (part, 9 to come, 14:20 UTC, by GT3)
+# Result 1223_140704_worldgen (part, 7 to come, 14:21 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ 6c4a625e7; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **theme_lint: 8 findings groups in 6 files, the same files as on 83245ec2, none new by this commit:** `nature/plant_meshes.gd` (9 "dwarf", 2 "iron", 5 colours), `nature/cave_plants.gd` 16 to 27 (9 colours), `foliage/voxel_flora_bank.gd:47` ("witch"), `grammar/valley_site_plan.gd` (one "barrow" over its baseline), `region_biome_look.gd` 186 and 249, `region_pager.gd` 3091 and 3120. land_lint is green.
@@ -15,13 +15,15 @@ op_lint green, test_settlement_people green.
 
 **test_settlement_tiers, two places, the known ones of ecc5410d:** settlement_hamlet_2_b3's door does not face its street, seeds 1 and 3; mended on the forms branch 58325f1f (there the chapel faces the yard), which is not in this one.
 
-8 pass, 6 not; SCRIPT ERROR 0; leaks at exit: test_home_land_climate, test_home_land_climate_plant_thin
+9 pass, 7 not; SCRIPT ERROR 0; leaks at exit: test_home_land_climate, test_home_land_climate_plant_thin
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | land_lint | PASS | 4 | 0 | 1 |
 | op_lint | PASS | 83 | 1.2 | 0 |
+| test_biome_flora | **red** | 346 | 2.7 | 3 |
 | test_biome_flora_digest_only_1.at_759862c3d | PASS | 96 | 2.6 | 3 |
+| test_biome_flora_digest_only_1.at_ca6844cd0 | PASS | 100 | 2.6 | 3 |
 | test_biome_looks | **red** | 91 | 1.9 | 3 |
 | test_home_land_climate | PASS | 405 | 3.3 | 3 |
 | test_home_land_climate_plant_thin | PASS | 408 | 3.3 | 3 |
@@ -33,6 +35,15 @@ op_lint green, test_settlement_people green.
 | test_settlement_people | PASS | 75 | 1.9 | 3 |
 | test_settlement_tiers | **red** | 267 | 2.0 | 3 |
 | theme_lint | **red** | 5 | 0.0 | 2 |
+
+test_biome_flora:
+```
+FAIL A Belorgard's flora scatter and shared variants unchanged (43b1a745af026ff2/11263, expected 7f492a19a507ede5/11085)
+FAIL A the woods the game plants in Belorgard unchanged (829c40999256fe37/6244, expected 95c874e9e4693f04/6060)
+FAIL A2 steppe: every plant stands where the temperate one does (3817 of 6244, 43 in a tree's foot)
+FAIL D every border interfingers: along the border's middle the draws switch biome at least 4 times in 160 m (fewest 3)
+FAILS 4
+```
 
 test_biome_looks:
 ```
