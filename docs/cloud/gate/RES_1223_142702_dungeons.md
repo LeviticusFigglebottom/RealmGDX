@@ -1,4 +1,4 @@
-# Result 1223_142702_dungeons (final, 14:42 UTC, by GT8)
+# Result 1223_142702_dungeons (final, 14:43 UTC, by GT8)
 - branch: claude/prod-ladders@24682fd3; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -86,5 +86,7 @@ LA1, LA2 green; LA3 still red; **LA4, expected red with --owed, is green** (drop
 So first give the level a few physics frames (or some twenty) between `mount` and setting him down; the ladder itself works, as LA4 shows. Not tried here. Whether 0.30 m to the side is generous enough for a player is a question of its own: a wider body slides along the wall beside the ladder and gets nothing.
 
 (The 17 SCRIPT ERROR lines of trace_of_LA3 are my own print, asking the freed collider for its path; they are not the branch's.)
+
+**Point 2 is superseded by the lane's own finding (1223_144038):** the climb out of LA2 was still under way and carried him. My reading, the old level's collision, was a guess and wrong. Point 1, the bound of 0.30 m, stands.
 
 
