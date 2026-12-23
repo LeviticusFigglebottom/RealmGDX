@@ -50,3 +50,4 @@
 - 2026-12-23 15:56 UTC: prod-slopes-keep final: 145409 6 of 6 and 145422 8 of 8 green, 150748 7 of 9 (the minstrel and the stable, see above). The trunk's core goes on, 265 rows to go.
 - 2026-12-23 16:00 UTC: GT7 takes rows 1 to 228 of 1223_155637_one-playtest3 (b39e1a4d), as GT3 proposes, before the rest of the trunk's core. **For Z: the trunk 818bd4e47 is red in test_fix_companions (companions dumb before Marta's welcome); the mend 060583e7 is not in it.**
 - heartbeat 2026-12-23 16:01 UTC. 1223_155637_one-playtest3: 0 green, 0 red, 228 to go; z-next4_core: 158 green, 6 red, 262 to go
+- heartbeat 2026-12-23 16:17 UTC. 1223_155637_one-playtest3: 30 green, 0 red, 198 to go; z-next4_core: 161 green, 6 red, 259 to go
