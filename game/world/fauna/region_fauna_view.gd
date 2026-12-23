@@ -20,6 +20,22 @@ void fragment() {
 	ROUGHNESS = 1.0;
 }
 """
+## Sand in the wind: a hair of it, see-through, that begins and ends in nothing.
+const STREAK_SHADER := """
+shader_type spatial;
+render_mode cull_disabled, shadows_disabled, depth_draw_never, specular_disabled;
+varying float along;
+void vertex() {
+	along = VERTEX.z * 2.0;
+}
+void fragment() {
+	ALBEDO = COLOR.rgb;
+	ALPHA = COLOR.a * (1.0 - along * along) * smoothstep(0.4, 1.6, -VERTEX.z);
+	ROUGHNESS = 1.0;
+}
+"""
+const STREAK_THIN := 0.28       # its thickness: a share of `size_m`
+const STREAK_A := 0.34          # and how much of what lies behind it a hair of sand hides at its middle
 const IDLE_A := ["graze", "root", "peck", "sniff", "stand", "perch", "sit"]
 const IDLE_B := ["stand", "perch", "sit", "alert"]
 const ALERT := ["alert", "stand", "perch", "sit"]
@@ -52,6 +68,9 @@ var _crowds := {}                      # creature -> CreatureCrowd
 var _crowd_shadow := {}                # creature -> casts a shadow
 var _motes: MultiMeshInstance3D = null
 var _mote_buf := PackedFloat32Array()
+var _streaks: MultiMeshInstance3D = null      # the motes that are streaks: thin, see-through, faded at both ends
+var _streak_buf := PackedFloat32Array()
+var _streak_n := 0
 var _task := -1
 var _batch: Array = []
 var _batch_out := {}
@@ -111,29 +130,12 @@ func setup(p_fauna: RegionFauna, opts: Dictionary = {}) -> void:
 			var m := CreatureLibrary.get_model(String(e[0]), e[1])
 			if is_instance_valid(m):
 				m.crowd_mesh(), true, "region fauna creatures")      # its mesh, coats and clip texture too
-	_motes = MultiMeshInstance3D.new()
-	_motes.name = "Motes"
+	_motes = _mote_mesh("Motes", MOTE_SHADER)
+	_streaks = _mote_mesh("Streaks", STREAK_SHADER)
 	if (opts.get("soil_fn", Callable()) as Callable).is_valid():
 		tracks = BeastTracks.new()
 		tracks.setup(ground_fn, opts["soil_fn"] as Callable)
 		add_child(tracks)
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_colors = true
-	var box := BoxMesh.new()
-	box.size = Vector3.ONE
-	var mat := ShaderMaterial.new()
-	var sh := Shader.new()
-	sh.code = MOTE_SHADER
-	mat.shader = sh
-	box.material = mat
-	mm.mesh = box
-	mm.instance_count = int((fauna.classes.get("motes", {}) as Dictionary).get("max", 320))
-	mm.visible_instance_count = 0
-	_motes.multimesh = mm
-	_motes.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_motes.visible = false
-	add_child(_motes)
 
 
 func teardown() -> void:
@@ -154,6 +156,44 @@ func teardown() -> void:
 		remove_child(c)
 		c.free()
 	_motes = null
+	_streaks = null
+
+
+func _mote_mesh(called: String, code: String) -> MultiMeshInstance3D:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	var box := BoxMesh.new()
+	box.size = Vector3.ONE
+	var mat := ShaderMaterial.new()
+	var sh := Shader.new()
+	sh.code = code
+	mat.shader = sh
+	box.material = mat
+	mm.mesh = box
+	mm.instance_count = int((fauna.classes.get("motes", {}) as Dictionary).get("max", 320))
+	mm.visible_instance_count = 0
+	var mi := MultiMeshInstance3D.new()
+	mi.name = called
+	mi.multimesh = mm
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.visible = false
+	add_child(mi)
+	return mi
+
+
+static func _show_motes(mi: MultiMeshInstance3D, buf: PackedFloat32Array, n: int) -> void:
+	var mm := mi.multimesh
+	mm.visible_instance_count = 0
+	mi.visible = n > 0
+	if n <= 0:
+		return
+	mm.buffer = buf
+	mm.visible_instance_count = n
+	var box := AABB(Vector3(buf[3], buf[7], buf[11]), Vector3.ZERO)
+	for i in range(1, n):
+		box = box.expand(Vector3(buf[i * 16 + 3], buf[i * 16 + 7], buf[i * 16 + 11]))
+	mi.custom_aabb = box.grow(1.0)
 
 
 func _exit_tree() -> void:
@@ -554,7 +594,8 @@ func _draw(picked: Array, dt: float, pts: Array[Vector3] = []) -> void:
 	var mote_cap := _motes.multimesh.instance_count if _motes != null else 0
 	if _mote_buf.size() != mote_cap * 16:
 		_mote_buf.resize(mote_cap * 16)
-	var box := AABB()
+		_streak_buf.resize(mote_cap * 16)
+	_streak_n = 0
 	for e: Array in picked:
 		var g: Dictionary = e[1]
 		var id := int(g["id"])
@@ -590,18 +631,8 @@ func _draw(picked: Array, dt: float, pts: Array[Vector3] = []) -> void:
 	for c2: CreatureCrowd in _crowds.values():
 		c2.finish()
 	if _motes != null:
-		var mm := _motes.multimesh
-		if mote_n > 0:
-			mm.visible_instance_count = 0
-			mm.buffer = _mote_buf
-			mm.visible_instance_count = mote_n
-			for i in mote_n:
-				var o := Vector3(_mote_buf[i * 16 + 3], _mote_buf[i * 16 + 7], _mote_buf[i * 16 + 11])
-				box = AABB(o, Vector3.ZERO) if i == 0 else box.expand(o)
-			_motes.custom_aabb = box.grow(1.0)
-		else:
-			mm.visible_instance_count = 0
-		_motes.visible = mote_n > 0
+		_show_motes(_motes, _mote_buf, mote_n)
+		_show_motes(_streaks, _streak_buf, _streak_n)
 
 
 ## Empty: not known yet, its turn comes in a later tick (a herd on the move is always asked for).
@@ -782,7 +813,7 @@ func _draw_motes(g: Dictionary, kd: Dictionary, n: int, cap: int, refresh: float
 	var wd := wind.normalized() if wind.length() > 0.01 else Vector2(cos(float(g["dir"])), sin(float(g["dir"])))
 	var wside := Vector2(-wd.y, wd.x)
 	for m: Dictionary in g["m"]:
-		if n >= cap:
+		if n + _streak_n >= cap:
 			break
 		var ph := float(m["ph"])
 		var o: Vector2 = m["o"]
@@ -810,38 +841,44 @@ func _draw_motes(g: Dictionary, kd: Dictionary, n: int, cap: int, refresh: float
 		basis = basis.scaled_local(Vector3(sz, sz, sz * stretch)) if stretch > 1.0 else basis.scaled_local(Vector3(sz, sz, sz))
 		var col := Color(String(cols[clampi(int(m["col"]), 0, cols.size() - 1)]))
 		var a := glow
+		if glow <= 0.0:
+			col = col.srgb_to_linear()         # the buffer is read as light, not as paint: without this sand is almost white
+		if streak:
+			basis = Basis(Vector3.UP, atan2(wd.x, wd.y)).scaled_local(Vector3(sz * STREAK_THIN, sz * STREAK_THIN, sz * stretch))
+			_set_mote(_streak_buf, _streak_n, Transform3D(basis, Vector3(p.x, y, p.y)), Color(col, STREAK_A))
+			_streak_n += 1
+			continue
 		if blink > 0.0:
 			a = glow * (0.08 + 0.92 * pow(maxf(0.0, sin(now_t * 1.7 + ph * TAU * 3.0)), 6.0))
 			col = col * (0.35 + 0.65 * a / maxf(glow, 0.001))
-		var k := n * 16
-		_mote_buf[k + 0] = basis.x.x
-		_mote_buf[k + 1] = basis.y.x
-		_mote_buf[k + 2] = basis.z.x
-		_mote_buf[k + 3] = p.x
-		_mote_buf[k + 4] = basis.x.y
-		_mote_buf[k + 5] = basis.y.y
-		_mote_buf[k + 6] = basis.z.y
-		_mote_buf[k + 7] = y
-		_mote_buf[k + 8] = basis.x.z
-		_mote_buf[k + 9] = basis.y.z
-		_mote_buf[k + 10] = basis.z.z
-		_mote_buf[k + 11] = p.y
-		_mote_buf[k + 12] = col.r
-		_mote_buf[k + 13] = col.g
-		_mote_buf[k + 14] = col.b
-		_mote_buf[k + 15] = a
+		_set_mote(_mote_buf, n, Transform3D(basis, Vector3(p.x, y, p.y)), Color(col, a))
 		n += 1
 	return n
 
 
-## Draw calls this view adds this frame (shadow passes aside): one per creature crowd on screen, one for the motes.
+## A packed array goes to a function as itself, not as a copy.
+static func _set_mote(buf: PackedFloat32Array, i: int, at: Transform3D, col: Color) -> void:
+	var k := i * 16
+	for row in 3:
+		buf[k + row * 4] = at.basis.x[row]
+		buf[k + row * 4 + 1] = at.basis.y[row]
+		buf[k + row * 4 + 2] = at.basis.z[row]
+		buf[k + row * 4 + 3] = at.origin[row]
+	buf[k + 12] = col.r
+	buf[k + 13] = col.g
+	buf[k + 14] = col.b
+	buf[k + 15] = col.a
+
+
+## Draw calls this view adds this frame (shadow passes aside): one per creature crowd on screen, one for the motes, one for blown sand.
 func drawn_mesh_count() -> int:
 	var n := 0
 	for c: CreatureCrowd in _crowds.values():
 		if c.visible:
 			n += 1
-	if _motes != null and _motes.visible:
-		n += 1
+	for mi: MultiMeshInstance3D in [_motes, _streaks]:
+		if mi != null and mi.visible:
+			n += 1
 	return n
 
 

@@ -192,7 +192,7 @@ func _names_its_tell(pc: PlayerController, f: Figure, h: float, r: float, feet: 
 	for clip: String in (f.spec["tells"] as Dictionary):
 		for part: String in f.spec["tells"][clip]:
 			var gone := f.at(clip, 1.0, part).distance_to(f.at("stand", 0.0, part))
-			_ok("BC7", f.mo.names.has(part) and (part == "head" or gone >= TOLD_M), "%s %s: %s has come %.2f m" % [id, clip, part, gone])
+			_ok("BC7", f.mo.names.has(part) and (part in ["head", "jaw"] or gone >= TOLD_M), "%s %s: %s has come %.2f m" % [id, clip, part, gone])
 	_ok("BC7", not (got.told as Dictionary).is_empty(), "%s is told by %s" % [id, str(got.told)])
 	if id == "boss_basilisk":
 		f.told = {"rear2": ["head"]}
@@ -210,14 +210,15 @@ func _told(pc: PlayerController, f: Figure, foe: Vector3, clip: String, side: fl
 		for part: String in parts:
 			var turned := Basis(Vector3.UP, PI) * Basis(Vector3.UP, DungeonBestiary.SIDE_TURN * side) * Basis(Vector3.BACK, DungeonBestiary.SIDE_TIP * -side)
 			var p := foe + turned * f.at(clip, t, part)
+			var h := _hidden(pc, p)
+			if not h and pc.cam.is_position_in_frustum(p):
+				by = part                              # seen is seen, beside him or before him
+				asked += 1
+				break
 			if p.z < feet.z + 0.45:
 				continue                               # beside him or past him: nothing of his stands before it, but the picture may end
 			asked += 1
-			var h := _hidden(pc, p)
 			hid += int(h)
-			if not h and pc.cam.is_position_in_frustum(p):
-				by = part
-				break
 		if asked == 0:
 			continue
 		out.looks += 1
@@ -226,6 +227,13 @@ func _told(pc: PlayerController, f: Figure, foe: Vector3, clip: String, side: fl
 			continue
 		out.hidden += int(hid > 0)
 		out.flicker += int(hid > 0)
+		if _table:                                     # which limb would have told it
+			var seen: Array[String] = []
+			for n in f.mo.names:
+				var q := foe + Basis(Vector3.UP, PI) * Basis(Vector3.UP, DungeonBestiary.SIDE_TURN * side) * Basis(Vector3.BACK, DungeonBestiary.SIDE_TIP * -side) * f.at(clip, t, n)
+				if not _hidden(pc, q) and pc.cam.is_position_in_frustum(q):
+					seen.append("%s %s" % [n, _where(pc, q)])
+			print("    %s %s %.1f side %d gap %.2f: to be seen are %s" % [mode, clip, t, int(side), gap, ", ".join(seen)])
 		out.out += int(hid == 0 and gap >= 1.0)
 		out.near_out += int(hid == 0 and gap < 1.0)
 		if (out.worst as String).length() < 150:

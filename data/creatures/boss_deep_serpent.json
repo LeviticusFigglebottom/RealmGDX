@@ -243,5 +243,5 @@
   },
   "tells": {"rear2": ["tail7", "head"]},
   "reach": {"plain": 4.01, "heavy": 4.41, "sweep": 5.94},
-  "needs": {"high": 3.68, "half": 6.21}
+  "needs": {"high": 3.68, "half": 6.21, "tall": {"plain": 2.81, "heavy": 3.28, "sweep": 2.63, "false": 3.08}}
 }

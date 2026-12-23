@@ -533,5 +533,5 @@
   },
   "tells": {"rear2": ["oar", "head"]},
   "reach": {"plain": 2.99, "heavy": 3.32, "sweep": 3.89},
-  "needs": {"high": 3.76, "half": 3.58}
+  "needs": {"high": 3.76, "half": 3.58, "tall": {"plain": 2.78, "heavy": 3.76, "sweep": 2.78, "false": 3.7}}
 }

@@ -222,5 +222,5 @@
   },
   "tells": {"rear2": ["hand_l", "hand_r"]},
   "reach": {"plain": 2.1, "heavy": 1.92, "sweep": 1.75},
-  "needs": {"high": 3.33, "half": 1.66}
+  "needs": {"high": 3.33, "half": 1.66, "tall": {"plain": 2.19, "heavy": 3.33, "sweep": 2.17, "gaze": 2.17, "false": 3.25}}
 }

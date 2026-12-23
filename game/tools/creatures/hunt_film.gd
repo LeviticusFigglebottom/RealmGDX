@@ -124,7 +124,7 @@ func _at(view: RegionFaunaView, g: Dictionary) -> Vector2:
 func _look(lv: Node, rider: RigActor, to: Vector3) -> void:
 	var c := rider.get_viewport().get_camera_3d()
 	var from := c.global_position if c != null else rider.global_position + Vector3.UP * 1.6
-	var d := to - from
+	var d := (to - from).rotated(Vector3.UP, -0.16)          # a little beside it: he is not to stand in front of what is filmed
 	rider.set("face_yaw", atan2(d.x, d.z))
 	var pc := lv.get("player_ctrl") as Node
 	pc.set("cam_yaw", atan2(-d.x, -d.z))
@@ -147,7 +147,7 @@ func _bear(lv: Node, world: ValleyWorld, rider: RigActor, view: RegionFaunaView,
 	_clear_cards()
 	await _save("bear_0_far")
 	c = _at(view, g)
-	_put(lv, world, rider, c + Vector2(13.0, 0.0), c)
+	_put(lv, world, rider, c + Vector2(8.5, 0.0), c)
 	for i in 14:
 		var b: WildBestiary = null
 		for o: Dictionary in hunt._out.values():
@@ -163,7 +163,7 @@ func _bear(lv: Node, world: ValleyWorld, rider: RigActor, view: RegionFaunaView,
 	# the way out: he backs off, slowly, and looks at it all the time
 	var away := Vector2(rider.global_position.x, rider.global_position.z) - c
 	for i in 6:
-		var p := c + away.normalized() * (13.0 + 5.0 * float(i + 1))
+		var p := c + away.normalized() * (8.5 + 5.0 * float(i + 1))
 		_put(lv, world, rider, p, c)
 		_look(lv, rider, Vector3(c.x, world.ground_y_at(c.x, c.y) + 1.1, c.y))
 		await _seconds(1.2)

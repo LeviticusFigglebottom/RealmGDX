@@ -42,6 +42,27 @@ static func stroke(spec: Dictionary, tell: String, turns_s: float, clip: String,
 	return [clip, phase]
 
 
+## How high the blow of that shape comes, metres, for a body `size_k` times its own size (its file's `needs.tall`, measured from
+## the clips); `lies`: a false stroke. 0 when nobody measured it.
+static func blow_height(spec: Dictionary, tell: String, lies: bool, size_k: float) -> float:
+	var tall := (spec.get("needs", {}) as Dictionary).get("tall", {}) as Dictionary
+	var key := "false" if lies else (tell if tell in ["heavy", "sweep", "gaze"] else "plain")
+	return float(tall.get(key, tall.get("plain", 0.0))) * size_k
+
+
+## The shape he strikes in under a roof that is `roof_m` over the ground he stands and strikes on: the one he meant when it goes
+## under it, else his plain blow (it may be parried, guarded and stepped away from, so a phase keeps all three answers), else
+## the lowest he has. Never through the roof. Ask as the wind-up begins and let the rules follow the answer.
+const ROOF_GAP_M := 0.1
+
+static func under_roof(spec: Dictionary, tell: String, lies: bool, size_k: float, roof_m: float) -> String:
+	if blow_height(spec, tell, lies, size_k) + ROOF_GAP_M <= roof_m:
+		return tell
+	if blow_height(spec, "", false, size_k) + ROOF_GAP_M <= roof_m or not (spec.get("needs", {}) as Dictionary).has("tall"):
+		return ""
+	return "sweep" if blow_height(spec, "sweep", false, size_k) < blow_height(spec, "", false, size_k) else ""
+
+
 ## A body that loses a limb by its false stroke (`mend` {open}: the clip of that name, up to `open` maimed, from there the
 ## limb grows back). While `maimed_s` is above 0 in its record it has no blow with that limb: neither PARRY nor NO PARRY.
 ## It stays off as long as he is open, and grows in GROW_S after that; the opening itself is not made longer.

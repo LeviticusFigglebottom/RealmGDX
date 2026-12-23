@@ -148,18 +148,26 @@ def reaches(spec):
     return out
 
 
+# what each blow is drawn by (game/creatures/lord_show.gd): its wind-up and the stroke itself, both must go under the roof
+BLOWS = {"plain": ("blow",), "heavy": ("rear", "strike"), "sweep": ("rear2", "strike2"), "gaze": ("gaze",), "false": ("feint",)}
+
+
 def needs(spec):
-    """{high, half}: his tallest moment and his widest to a side in all he does, metres, for whoever lays out his hall."""
+    """{high, half, tall}: his tallest moment and his widest to a side in all he does, metres, for whoever lays out his hall; and
+    the tallest moment of every blow, for whoever chooses one under a low roof."""
     g = mk._Ground(spec)
-    np, top, half = g.np, 0.0, 0.0
+    np, top, half, tops = g.np, 0.0, 0.0, {}
     for name in spec["clips"]:
         if name in ("fly", "glide", "run", "hurt", "notice"):
             continue
         for i in range(17):
             M = g.pose(name, i / 16)[g.b]
             p = np.einsum("nij,nj->ni", M[:, :, :3], g.v) + M[:, :, 3]
-            top, half = max(top, float(p[:, 1].max())), max(half, float(np.abs(p[:, 0]).max()))
-    return {"high": r(top, 2), "half": r(half, 2)}
+            tops[name] = max(tops.get(name, 0.0), float(p[:, 1].max()))
+            half = max(half, float(np.abs(p[:, 0]).max()))
+        top = max(top, tops[name])
+    tall = {k: r(max(tops[c] for c in v if c in tops), 2) for k, v in BLOWS.items() if v[0] in tops}
+    return {"high": r(top, 2), "half": r(half, 2), "tall": tall}
 
 
 def report(spec):

@@ -183,9 +183,11 @@ void fragment() {
 	if (k == 1) {            // coat
 		v_sheen = 0.10;
 		rough = 0.8;
+		spec = 0.08;             // fur is no mirror: with more, a brown bear in the shade was a blue one
 	} else if (k == 2) {     // hair
 		v_sheen = 0.16;
 		rough = 0.75;
+		spec = 0.08;
 	} else if (k == 3) {     // leather
 		rough = 0.7;
 		spec = 0.35;
@@ -248,7 +250,7 @@ void fragment() {
 		EMISSION = c.rgb * eye_shine * facing * facing;
 	} else if (rim > 0.0) {
 		float up = clamp((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y * 0.7 + 0.5, 0.0, 1.0);
-		ALBEDO = mix(ALBEDO, vec3(0.62, 0.65, 0.67), rim * up * pow(1.0 - facing, 1.6));
+		ALBEDO = mix(ALBEDO, mix(ALBEDO * 3.0, vec3(0.62, 0.65, 0.67), 0.3), rim * up * pow(1.0 - facing, 1.6));
 	}
 #ifdef VEIL
 	float edge = pow(1.0 - facing, 1.7);

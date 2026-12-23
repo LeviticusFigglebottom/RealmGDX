@@ -58,7 +58,7 @@ def every():
 TELLS = {
     "boss_bone_lich": {"rear2": ["hand_l", "hand_r"]},
     "boss_basilisk": {"rear2": ["tail5", "fore_r2"]},
-    "boss_den_mother": {"rear2": ["fore_l2", "fore_r2", "head"]},
+    "boss_den_mother": {"rear2": ["fore_l2", "fore_r2", "head", "jaw"]},
     "boss_deep_serpent": {"rear2": ["tail7", "head"]},
     "boss_flood_spirit": {"rear2": ["oar", "head"]},
     "boss_ember_wyrm": {"rear2": ["arm2_l", "arm2_r", "head"]},

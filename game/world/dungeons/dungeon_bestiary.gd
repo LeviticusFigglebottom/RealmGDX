@@ -949,6 +949,44 @@ func _headroom(c: Vector3i) -> float:
 	return float(HEADROOM_MAX) * S
 
 
+## Metres of clear air over the ground a lord strikes on: the lowest roof over him and over what is before him as far as his
+## blow comes, `ahead_m`, turned `yaw`; a hand's breadth of rock beside the arm is still a roof.
+static func roof_over(vol: VoxelVolume, c: Vector3i, yaw: float, ahead_m: float) -> float:
+	var sz := vol.get_size()
+	var low := float(HEADROOM_MAX) * S
+	var ahead := Vector2(sin(yaw), cos(yaw))
+	var beside := Vector2(ahead.y, -ahead.x)
+	var far := 0.0
+	while far <= ahead_m:
+		for side: float in [-0.7, 0.0, 0.7]:
+			var o := (ahead * far + beside * side) / S
+			var x := c.x + roundi(o.x)
+			var z := c.z + roundi(o.y)
+			if x < 0 or z < 0 or x >= sz.x or z >= sz.z:
+				continue
+			for dy in range(24, HEADROOM_MAX):          # what stands lower than a man's chest is no roof: he strikes over it
+				var y := c.y + dy
+				if y >= sz.y:
+					break
+				if vol.get_voxel(x, y, z) != 0:
+					if vol.get_voxel(x, y - 1, z) == 0:
+						low = minf(low, float(dy) * S)
+						break
+					if dy == 24:
+						break                              # a wall or a pillar, not a roof
+		far += 0.5
+	return low
+
+
+## The shape a lord strikes in where he stands now, `tell` when it goes under the roof (LordShow.under_roof).
+func blow_here(rec: Dictionary, tell: String, lies := false) -> String:
+	var spec := CreatureLibrary.spec_of(String(rec.figure))
+	if _walls == null or not LordShow.is_lord(spec):
+		return tell
+	var reach := float((spec.get("reach", {}) as Dictionary).get("heavy", 1.5)) * float(rec.size_k)
+	return LordShow.under_roof(spec, tell, lies, float(rec.size_k), roof_over(_walls, Vector3i((rec.cell as Vector3).round()), float(rec.yaw), reach))
+
+
 ## The creature models a roster will be drawn with, made and kept by the library (which holds a lock): on a worker, before
 ## setup asks for them on the main thread.
 static func warm(roster: Array) -> void:
