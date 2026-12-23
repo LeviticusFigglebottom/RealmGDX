@@ -25,7 +25,7 @@
     "away_m": 24.0,
     "chase_s": 45.0,
     "caught_m": 1.9,
-    "head_start_s": 1.5,
+    "head_start_s": 2.5,
     "reason_p": 0.4,
     "reason_presence": 0.004,
     "reason_opinion": 0.0025,

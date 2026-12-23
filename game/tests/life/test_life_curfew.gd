@@ -85,6 +85,7 @@ func _sprint(from: Vector3, until: Callable, secs := 40.0) -> void:
 	var p := v.player_actor.global_position
 	var off := Vector2(p.x - from.x, p.z - from.z).normalized()
 	var dir := off
+	var told := 0
 	var best := INF
 	for k in 24:
 		var d := Vector2.from_angle(TAU * float(k) / 24.0)
@@ -98,8 +99,15 @@ func _sprint(from: Vector3, until: Callable, secs := 40.0) -> void:
 		p = v.player_actor.global_position
 		var q := Vector3(p.x + dir.x * 5.0 * dt, 0.0, p.z + dir.y * 5.0 * dt)
 		LJ.stand(v, q, q + Vector3(dir.x, 0.0, dir.y))
+		if Time.get_ticks_msec() - t0 > 1000 * (told + 1):
+			told += 1
+			print("    %d s: %.1f m off, the frame %.0f ms" % [told, _flat2(q, _guard_pos()), dt * 1000.0])
 	var g := _guard_pos()
 	print("  ran to %s, the watch at %s: %s" % [str(v.player_actor.global_position), str(g), night().last_stop])
+
+
+static func _flat2(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()
 
 
 func _stopped() -> bool:
@@ -255,7 +263,7 @@ func _live() -> void:
 	var c5 := purse()
 	var came5 := await _before_watch(9.0, _stopped)
 	var g := _guard_pos()
-	await _press_card("run")
+	LJ.press_card(v, "run")                     # and off at once
 	await _sprint(g, func() -> bool: return night().mode == "")
 	_gate("CF5", came5 and night().last_stop == "away" and purse() == c5 and law().posted_fines(slot) == 20 and "posted on your name" in night().last_line,
 		"his heels: he gets away with his coin, but his face was known and the sum is posted", "%s; %s" % [night().last_stop, night().last_line])

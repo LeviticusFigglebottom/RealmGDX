@@ -105,8 +105,9 @@ static func until_hour() -> int:
 ## Whether a curfew stands in the walked town at the minute `t` (by day too: it stands until its last morning).
 static func stands(session: Object, t := -1) -> bool:
 	var c: Dictionary = state(session).get("curfew", {})
-	var at := t if t >= 0 else now_of(session)
-	return not c.is_empty() and at >= int(c["at"]) and at < int(c["until"])
+	if c.is_empty():
+		return false
+	return t >= int(c["at"]) and t < int(c["until"]) if t >= 0 else now_of(session) < int(c["until"])      # (the Chronicle's tick lags the clock on the wall)
 
 
 ## Whether the minute `t` is one of its nights' hours and the hour of grace is over.

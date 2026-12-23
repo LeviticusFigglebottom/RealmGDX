@@ -269,7 +269,7 @@ func _tick_watch(lv: Node, dt: float) -> void:
 			elif _t > 2.5 and d <= ValleyNight.num("curfew", "speak_m", 2.6) and not bool(lv.call(&"_is_any_modal_open")):
 				_open_stop(lv, "", true)
 		"chase":
-			if _t > ValleyNight.num("curfew", "head_start_s", 1.5) and d <= ValleyNight.num("curfew", "caught_m", 1.9):
+			if _t > ValleyNight.num("curfew", "head_start_s", 2.5) and d <= ValleyNight.num("curfew", "caught_m", 1.9):
 				_caught(lv)
 			elif d >= ValleyNight.num("curfew", "away_m", 24.0) or _t > ValleyNight.num("curfew", "chase_s", 45.0):
 				_got_away(lv)
