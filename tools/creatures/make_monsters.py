@@ -28,12 +28,12 @@ for kin, who in {
         "goblin": "goblin_tribe:1.1 hedge_goblin:1.4 redcap:.95 boss_goblin_warchief:.8", "brute": "hill_troll:.8 cave_troll:.75 boss_pillar_troll:.5 boss_forge_thrall:.52 boss_obsidian_warden:.55 yeti:.85 woodwose:1.15 stone_giant:.55 frost_giant:.58 chalk_giant:.52 rot_hulk:.6",
         "dead": "ghoul:1.15 ash_ghoul:.95 bog_body:.85 drowned_dead:.8 mummy:.8 barrow_wight:.72 draugr:.66 ice_wight:.9 revenant_soldier:.9 lich:.62 plague_lord:.55 boss_barrow_king:.62 boss_bone_lich:.55",
         "hound": "carrion_hound:1.0 black_dog:.62 moor_hound:.75 blight_hound:.85 hyena_spirit:1.2 werewolf:.7", "beast": "cave_bear:.8 boss_den_mother:.55 dire_boar:.85 mammoth_revenant:.5", "cat": "lion:.42 were_jaguar:.5",
-        "rat": "giant_rat:.75 rat_king:.55", "reptile": "crocodile:.75 swamp_croc:.7 basilisk:.8 giant_serpent:.8 boss_deep_serpent:.6 sea_serpent:.6 naga:1.0 boss_naga_oracle:.8 giant_leech:1.4 pike_monster:.7",
+        "rat": "giant_rat:.75 rat_king:.55", "reptile": "crocodile:.75 swamp_croc:.7 basilisk:.8 boss_basilisk:.5 giant_serpent:.8 boss_deep_serpent:.6 sea_serpent:.6 naga:1.0 boss_naga_oracle:.8 giant_leech:1.4 pike_monster:.7",
         "dragon": "salamander_drake:.8 river_drake:.9 prism_drake:1.0 canyon_wyvern:.95 hearth_drake:2.0 bone_dragon:.6 boss_roost_dragon:.45 frost_wyrm:.55 magma_wyrm:.5 sand_wyrm:.55",
         "bird": "griffin:.7 roc:.45 thunderbird:.55 crow_murder:1.0", "scream": "harpy:1.0 siren:1.25", "bat": "bat_swarm:1.0", "horse": "kelpie:.8 marsh_kelpie:.95",
         "spirit": "restless_ghost:1.0 echo_spirit:1.4 shard_wraith:.75 will_o_wisp:1.8 arcane_wisp:2.0 djinn:.6", "fey": "pixie_swarm:2.0 nixie:1.4 huldra:1.3 hag:1.0 boss_bog_hag:.62 bog_hag:.85", "wood": "leshy:.7 green_man:.5 myconid:1.1 shrieker:1.6 vine_horror:.9 scarecrow_thing:1.0 mimic:1.2 wendigo:.7",
         "stone": "crystal_golem:1.1 obsidian_golem:.75 kurgan_guardian:.85", "ooze": "ooze:1.0 kraken_spawn:.6", "insect": "giant_termite:1.3 wasp_queen:1.6 gloom_moth:1.5 ettercap:.8", "fire": "fire_elemental:1.0", "water": "flood_spirit:.8", "wind": "wind_elemental:1.0",
-        "folk": "bandit:1.0 deserters:.95 grave_robbers:1.05 raiders:1.0 pirates:.95 smugglers:1.05 wreckers:.95 serpent_cult:1.0 bone_cult:.95 tyrant_guard:.85 centaur_band:.85"}.items():
+        "folk": "boss_cult_hierophant:.7 bandit:1.0 deserters:.95 grave_robbers:1.05 raiders:1.0 pirates:.95 smugglers:1.05 wreckers:.95 serpent_cult:1.0 bone_cult:.95 tyrant_guard:.85 centaur_band:.85"}.items():
     for w in who.split():
         VOICE[w.split(":")[0]] = {"kin": kin, "pitch": float(w.split(":")[1])}
 GROUPS = ["monsters_goblins", "monsters_dead", "monsters_beasts", "monsters_wild", "monsters_made", "monsters_folk", "monsters_boss", "monsters_lords", "monsters_lords2", "monsters_lords3", "monsters_lords4"]

@@ -7067,6 +7067,76 @@
         "upper": "biped_barony torso"
       }
     },
+    "boss_basilisk": {
+      "archetype": "drake",
+      "tone": {
+        "whimsy": 0.1,
+        "dread": 0.8
+      },
+      "family": "beast",
+      "fielded_by": "dungeons",
+      "doc": "A lord of a hall, one body for one boss (data/dungeons/db/bosses.json `body`, data/creatures/boss_basilisk.json). Lives in no land: only a dungeon's plan fields it.",
+      "hooks": [],
+      "loot": [],
+      "tells": [
+        "men of stone, all with their hands before their eyes",
+        "a drag mark as broad as a cart, and claw holes either side of it"
+      ],
+      "marks": [
+        "scar",
+        "torn_ear",
+        "missing_eye"
+      ],
+      "palette": [
+        "serpentgreen",
+        "serpentband"
+      ],
+      "sim_responses": [],
+      "habitat": {},
+      "lairs": [],
+      "night_only": false,
+      "biome_hook_text": [],
+      "body": {
+        "plan": "serpentine",
+        "grid": [
+          14,
+          14,
+          200
+        ]
+      }
+    },
+    "boss_cult_hierophant": {
+      "archetype": "arch_undead",
+      "tone": {
+        "whimsy": 0.1,
+        "dread": 0.8
+      },
+      "family": "undead",
+      "fielded_by": "dungeons",
+      "doc": "A lord of a hall, one body for one boss (data/dungeons/db/bosses.json `body`, data/creatures/boss_cult_hierophant.json). Lives in no land: only a dungeon's plan fields it.",
+      "hooks": [],
+      "loot": [],
+      "tells": [
+        "candle wax in the shape of a face",
+        "one voice in three tones, behind a door"
+      ],
+      "marks": [
+        "scar",
+        "torn_ear",
+        "missing_eye"
+      ],
+      "palette": [
+        "bone",
+        "dcloth",
+        "ghostlight",
+        "gold"
+      ],
+      "sim_responses": [],
+      "habitat": {},
+      "lairs": [],
+      "night_only": false,
+      "biome_hook_text": []
+    },
     "boss_roost_dragon": {
       "archetype": "drake",
       "tone": {

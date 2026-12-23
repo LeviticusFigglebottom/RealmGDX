@@ -30,6 +30,7 @@ var roadside_travellers: RoadsideTravellerView = null
 var poi_people: PoiPeopleView = null
 ## The region's visible fauna by biome near every viewer (region on only): world/fauna/region_fauna_view.gd (cloud L fauna).
 var region_fauna: RegionFaunaView = null
+var hunt: BeastHunt = null             # hunting the herds: arrows, wounds, the fallen (region on)
 ## Crowd rigs for residents and road people, described on a worker thread and built at most one a frame.
 var rigs: CrowdRigFactory = null
 
@@ -163,6 +164,11 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 			combat.connect(&"projectile_landed", wildlife.notify_arrow_impact)
 		if region_fauna != null:           # region on: the country's herds only where their biome has them
 			wildlife.allow_fn = region_fauna.fauna.wildlife_allows
+	if region_fauna != null:
+		hunt = BeastHunt.new()
+		add_child(hunt)
+		var h_ses: Variant = valley.get(&"session") if valley != null else null
+		hunt.setup(region_fauna, wildlife, BeastHunt.store_of.bind(h_ses), func() -> int: return clock.day() if clock != null else 0)
 	if des is RegionDesign and wildlife != null and bool(opts.get("ai_monsters", true)):
 		var m_opts := common.duplicate()
 		var m_ses: Variant = valley.get(&"session") if valley != null else null
@@ -324,6 +330,7 @@ func teardown() -> void:
 	roadside_travellers = null
 	poi_people = null
 	region_fauna = null
+	hunt = null
 	traffic = null
 	wild = null
 	wildlife = null

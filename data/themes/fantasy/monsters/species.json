@@ -1164,6 +1164,24 @@
     "Eyes painted on a wall, all looking at one spot. Leave it be."
    ]
   },
+  "boss_basilisk": {
+   "name": "Old Basilisk",
+   "plural": "Old Basilisks",
+   "collective": "hall",
+   "blurb": "Eight legs, two eyes, and a field of men who looked.",
+   "rumours": [
+    "Stone men in the old hall, and nobody ever carved them. Leave it be."
+   ]
+  },
+  "boss_cult_hierophant": {
+   "name": "Cult Hierophant",
+   "plural": "Cult Hierophants",
+   "collective": "hall",
+   "blurb": "Three faces, and he turns the one you deserve.",
+   "rumours": [
+    "They sing down there to a mask with three faces. Leave it be."
+   ]
+  },
   "boss_roost_dragon": {
    "name": "Roost Dragon",
    "plural": "Roost Dragons",

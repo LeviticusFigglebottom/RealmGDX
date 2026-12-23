@@ -164,7 +164,7 @@ static func _cover(b: RefCounted, rm: Dictionary) -> void:
 		var out: int = signi(p.x - c.x) if p.x != c.x else 1
 		var wall_z: int = c.y + int(sqrt(maxf(0.0, float(DungeonSpace.ROOST_FLOOR * DungeonSpace.ROOST_FLOOR - (p.x - c.x) * (p.x - c.x)))))
 		var lane: int = int(d.w) / 2 + 6
-		var spots: Array[Vector3i] = [Vector3i(-out * (lane + 22), 0, 60), Vector3i(out * (lane + 14), 0, 104), Vector3i(-out * (lane + 20), 0, 158)]
+		var spots: Array[Vector3i] = [Vector3i(-out * (lane + 22), 0, 60), Vector3i(out * (lane + 14), 0, 104), Vector3i(-out * (lane + 20), 0, 148)]
 		for i: int in spots.size():
 			var s: Vector3i = spots[i]
 			var at := Vector3i(p.x + s.x, fy, wall_z - s.z)

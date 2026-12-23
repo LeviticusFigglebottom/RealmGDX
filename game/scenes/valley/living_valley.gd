@@ -2896,6 +2896,8 @@ func interact_candidates() -> Array:
 					"pos": _flat_at(d.get("world_pos", pos), pos), "reach": INF, "fixed": f[0] != "road_encounter"})
 	if valley_gear != null:
 		out.append_array(valley_gear.candidates(pos))
+	if ai_director != null and is_instance_valid(ai_director) and ai_director.hunt != null:
+		out.append_array(ai_director.hunt.candidates(pos))       # a beast brought down, to be dressed
 	var door := FlagonDoor.of(self)
 	if door.at_door(pos):
 		var e := door.entry()
@@ -2987,6 +2989,8 @@ func interact_prompt() -> String:
 			return "[E] Talk to %s" % String(t.get("name", "them"))
 		"gear_heap":
 			return "[E] Take up %s" % String(t.get("name", "your things"))
+		"beast_down":
+			return "[E] Dress the %s" % String(t.get("name", "beast"))
 		"home_chest":
 			return "[E] Open your chest"
 		"deeds_board":
@@ -3050,6 +3054,12 @@ func use_interact_target(t: Dictionary) -> bool:
 			return SettlementServices.of(self).use_point(t.get("pt", {}) as Dictionary)
 		"gear_heap":
 			return valley_gear.take_heap(String(t.ref)) > 0
+		"beast_down":
+			var dr: Dictionary = ai_director.hunt.dress(int(t.ref), local_slot, session, pos)
+			if bool(dr.ok) and hud != null:
+				hud.show_toast(String(dr.text))
+			_hud_last_sig = ""
+			return bool(dr.ok)
 		"home_chest":
 			return valley_gear.open_chest(session.active_settlement_id) != null
 		"talk":
@@ -3752,6 +3762,15 @@ func _on_hero_strike(actor: RigActor, t0: float, t1: float, a1: float) -> void:
 	if _active_archetype() == "spell_staff" and not _staff_strikes(actor.fsm):
 		return                          # the staff casts; it strikes only at arm's length or with the Will gone
 	dungeon_fight().on_strike(local_slot, actor, t0, t1, a1)
+	if not _in_dungeon and actor.fsm.swing_id != _beast_swing and ai_director != null and is_instance_valid(ai_director) and ai_director.hunt != null:
+		_beast_swing = actor.fsm.swing_id
+		var sw := dungeon_fight().swing_now(local_slot)        # a beast of the herds is no foe: the blade meets it if it meets no foe
+		if not sw.is_empty():
+			var mv: Dictionary = sw["swing_mv"]
+			ai_director.hunt.melee(actor.global_position, interact_forward(), float(sw["reach"]), float(mv.get("base_damage", 20.0)) * float(mv.get("dmg_mult", 1.0)), local_slot)
+
+
+var _beast_swing := -1
 
 
 func _begin_melee_swing(heavy: bool) -> Dictionary:

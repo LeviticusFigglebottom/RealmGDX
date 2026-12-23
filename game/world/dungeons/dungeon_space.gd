@@ -21,6 +21,7 @@ const FIGHT_R := 64              # a room somebody fights in: a clear disc 8 m a
 const FIGHT_R_PER_BODY := 3      # ... and this much more radius for every body past the third
 const FIGHT_BODIES := 3
 const BOSS_R := 96               # the boss's: 12 m across
+const CHAMFER_SHORT := 1.061      # the 3-4 chamfer gives a slanting way as much as this too short
 const ROOST_R := 208            # a dragon's roost: 26 m across without a pillar, for a beast that turns round in it ...
 const ROOST_FLOOR := 272         # ... on 34 m of floor ...
 const ROOST_H := 288             # ... under 18 m of air
@@ -134,8 +135,9 @@ static func solid_ids(pal: VoxelPalette) -> PackedByteArray:
 	return sol
 
 
-## The largest disc of open floor in room `r`: {r (voxels), at (Vector2i)}. Read on every second column; two passes of a
-## 3-4 chamfer give the distance to the nearest thing in the way.
+## The largest disc of open floor in room `r`: {r (voxels), at (Vector2i)}. Read on every second column. Two passes of a
+## 3-4 chamfer tell where it may be: that measure is up to 6 % off (short on the slant, so a round hall of 26 m read as
+## 24.6), and the true distance is taken at every place that could still be the best.
 static func clear_disc(d: PackedByteArray, sol: PackedByteArray, size: Vector3i, r: Dictionary, haz := PackedByteArray(), head := FIGHT_H) -> Dictionary:
 	var lo: Vector3i = r.lo
 	var hi: Vector3i = r.hi
@@ -174,17 +176,49 @@ static func clear_disc(d: PackedByteArray, sol: PackedByteArray, size: Vector3i,
 			var k := i + sx * j
 			if dist[k] > 0:
 				dist[k] = mini(dist[k], mini(mini(dist[k - 1], dist[k - sx]) + 3, mini(dist[k - sx - 1], dist[k - sx + 1]) + 4))
-	var best := 0
+	var most := 0
 	var at := Vector2i(lo.x, lo.z)
 	for j in range(nz, 0, -1):
 		for i in range(nx, 0, -1):
 			var k := i + sx * j
 			if dist[k] > 0:
 				dist[k] = mini(dist[k], mini(mini(dist[k + 1], dist[k + sx]) + 3, mini(dist[k + sx + 1], dist[k + sx - 1]) + 4))
-				if dist[k] > best:
-					best = dist[k]
+				most = maxi(most, dist[k])
+	if most == 0:
+		return {r = 0, at = at, why = why}
+	# down every column the way to its nearest thing in the way; the nearest of all is then found along one row
+	var down := PackedInt32Array()
+	down.resize(dist.size())
+	for i in range(1, nx + 1):
+		var run := 0
+		for j in range(1, nz + 2):
+			run = 0 if dist[i + sx * j] == 0 else run + 1
+			down[i + sx * j] = run
+		run = 0
+		for j in range(nz, 0, -1):
+			run = 0 if dist[i + sx * j] == 0 else run + 1
+			down[i + sx * j] = mini(down[i + sx * j], run)
+	var best := 0                              # squared, in steps of two voxels
+	for pass_n in 2:                           # the likeliest places first: they rule most of the others out
+		for j in range(1, nz + 1):
+			for i in range(1, nx + 1):
+				var c := dist[i + sx * j]
+				if (c * 20 >= most * 19) != (pass_n == 0) or float(c) * CHAMFER_SHORT <= 3.0 * sqrt(float(best)):
+					continue
+				var d2 := 1 << 30
+				var dx := 0
+				while dx * dx < d2 and dx <= nx + 1:
+					for ii: int in ([i - dx, i + dx] if dx > 0 else [i]):
+						if ii >= 0 and ii <= nx + 1:
+							var g := down[ii + sx * j]
+							d2 = mini(d2, dx * dx + g * g)
+					dx += 1
+					if d2 <= best:
+						break
+				if d2 > best:
+					best = d2
 					at = Vector2i(lo.x + (i - 1) * 2, lo.z + (j - 1) * 2)
-	return {r = best * 2 / 3, at = at, why = why}
+	return {r = int(2.0 * sqrt(float(best))), at = at, why = why}
 
 
 ## The least clear width and height along a way: {w, h, at, at_h}. Across the path at every fourth voxel: from the middle

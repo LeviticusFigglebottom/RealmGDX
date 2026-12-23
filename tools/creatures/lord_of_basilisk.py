@@ -19,15 +19,15 @@ TAIL = 7
 
 
 def boss_basilisk():
-    k = Kit("boss_basilisk", "The old basilisk: eight legs under one long low back, so old that lichen and broken stone have grown into it, and pieces of the men it looked at. What stands on its brow was a cock's crown once, of horn. It is in no hurry. Each eye has two lids, a grey one of hide and a pale one beneath, and it opens them one after the other.", .4, 1.2)
+    k = Kit("boss_basilisk", "The old basilisk: eight legs under one long low back, so old that lichen and broken stone have grown into it, and pieces of the men it looked at. What stands on its brow was a cock's crown once, of horn. It is in no hurry. Each eye has two lids, a grey one of hide and a pale one beneath, and it opens them one after the other, and then only to look at you: at all other times its eyes are blank and white.", .4, 1.2)
     k.u = 1.0
     k.colors.update({"hide": "#6e6a5f", "deep": "#3f3b34", "ochre": "#82683f", "light": "#8e8776", "belly": "#a89a7e", "belly_deep": "#7a6c55", "horn": "#a59677", "horn_deep": "#4d4336", "horn_light": "#b9ab8c",
-                     "rock": "#64666a", "rock_deep": "#3b3d40", "rock_light": "#898b8c", "lichen": "#8d9160", "rust": "#a5713a", "man": "#a3a5a3", "man_deep": "#65686a", "mandeep": "#45474a", "claw": "#3a332b", "maw": "#5b2c28", "tooth": "#c9bd9c",
+                     "rock": "#64666a", "rock_deep": "#3b3d40", "rock_light": "#898b8c", "lichen": "#8d9160", "rust": "#a5713a", "man": "#a3a5a3", "man_deep": "#65686a", "mandeep": "#45474a", "claw": "#3a332b", "maw": "#7c2f29", "tooth": "#c9bd9c",
                      "lid": "#6b665e", "film": "#cfc9b6", "eye": "#d0a438", "eye_deep": "#8a5a1e", "pupil": "#1c140a", "socket": "#1d1815", "stoneeye": "#8d8c86", "wattle": "#7a5a48", "wattle_deep": "#51392f"})
     k.finish["all"] = {"grain": .11, "streak": 2, "top": .08, "under": .22, "edge": .05}
     for m, kd in (("hide", "scale"), ("belly", "scale"), ("horn", "matte"), ("rock", "stone"), ("man", "stone"), ("mandeep", "stone"), ("claw", "matte"), ("maw", "matte"), ("tooth", "matte"), ("lid", "leather"), ("film", "membrane"), ("socket", "matte"), ("stoneeye", "stone"), ("wattle", "leather")):
         k.mat(m, kd)
-    k.mat("eye", "ember", grain=0, top=0, under=0, edge=0)
+    k.mat("eye", "glow", grain=0, top=0, under=0, edge=0)
     k.mat("pupil", "matte", grain=0, top=0, under=0, edge=0)
     _trunk(k)
     _legs(k)
@@ -37,9 +37,9 @@ def boss_basilisk():
     _garden(k)
     _colours(k)
     k.coats = {"old": {}}
-    k.look = {"rim": .35, "eye_shine": .8, "glow_energy": 1.7}
+    k.look = {"rim": .35, "eye_shine": .8, "glow_energy": .6}
     k.life = {"body": "body", "head": "head", "look": [["neck2", .3, .3, 0], ["head", .4, .35, 0]], "tail": ["tail%d" % i for i in range(1, 5)], "points": {"head": {"bone": "head", "at": [0, 17, 30]}}}
-    k.extra.update(grand=True, hot=["gaze", "rear", "strike", "rear2", "strike2", "signature"])
+    k.extra.update(grand=True, hot=["gaze"])
     leaves(k, ["stone_eye"], "petri_l", list(NAPE + (EYE + OUT * .6 - NAPE) * BIG))
     _clips(k)
     return k
@@ -286,17 +286,19 @@ def _colours(k):
 
 # ------------------------------------------------------------------ how it moves
 
-def lids(outer, film, brow=None, stone=0.0, left=None):
-    """The two lids of either eye: 0 open, 1 shut. `stone`: 1, and the eyes are stone. `left`: (outer, film) of the left one alone."""
+def lids(outer, film, brow=None, stone=0.0, left=None, ball=None):
+    """The two lids of either eye: 0 open, 1 shut. `stone`: 1, and the eyes are stone. `left`: (outer, film) of the left one alone.
+    Behind a shut film the ball lies back in the skull, so that nothing of its light comes past the edges; `ball` 1 has it out."""
     out = {}
     for sd, sg in (("l", 1), ("r", -1)):
         o, f = left if left and sd == "l" else (outer, film)
         a, s = OUT * [sg, 1, 1], SIDE * [sg, 1, 1]
         out["lid_" + sd] = euler_of(pm.rot_axis(s * sg, math.radians(-120 * (1 - o) + 15 * o)))
-        out["film_" + sd] = euler_of(pm.rot_axis(np.array([0, 1.0, 0]), math.radians(sg * (12 * f - 138 * (1 - f)))))
+        out["film_" + sd] = euler_of(pm.rot_axis(np.array([0, 1.0, 0]), math.radians(sg * (12 * f - 138 * (1 - f))))) + [0, 0, 0]
+        out["film_" + sd][3:] = [r(v) for v in a * -.5 * BALL * BIG * max(0, o) * f]      # under the grey lid the film lies closer
         b = 1 - o if brow is None else brow
         out["brow_" + sd] = [r(-3 * b), 0, r(3 * b * sg), 0, r(.62 * b - .40), 0]
-        for n, w in (("ball_", stone), ("petri_", 1 - stone)):
+        for n, w in (("ball_", max(stone, (1.0 if f > .99 else 0.0) if ball is None else 1 - ball)), ("petri_", 1 - stone)):
             out[n + sd] = [0, 0, 0] + [r(v) for v in a * -4.2 * BIG * w]
     return out
 
@@ -317,7 +319,7 @@ def _clips(k):
     T = k.tail
     tail = lambda *rows: {n: list(v) for n, v in zip(T, rows)}         # noqa: E731
     C = k.clips
-    calm = lids(.42, .46)
+    calm = lids(.36, 1)
     lazy = tail((0, -10, 0), (0, -14, 0), (0, -12, 0), (0, -2, 0), (0, 10, 0), (0, 16, 0), (0, 16, 0))
     base = mix({"body": [0, 0, 0, 0, -3.2, 0], "neck1": [-9, 0, 0], "neck2": [-8, 0, 0], "head": [18, 0, 0], "jaw": [5, 0, 0]}, lazy)
     s0 = mix(base, calm)
@@ -332,14 +334,14 @@ def _clips(k):
     for n, st, duty, lift, a, con, low in (("walk", .62, .80, 2.4, 6.0, gait, -.4), ("run", .95, .60, 3.0, 8.0, fast, -1.0)):
         wave = [{"bone": "body", "ch": "ry", "amp": a}, {"bone": "chest", "ch": "ry", "amp": r(-2.3 * a, 1)}, {"bone": "neck1", "ch": "ry", "amp": r(1.0 * a, 1)}, {"bone": "neck2", "ch": "ry", "amp": r(.3 * a, 1)}, {"bone": "hind", "ch": "ry", "amp": r(-1.9 * a, 1)},
                 {"bone": "body", "ch": "rz", "amp": r(a * .4, 1), "at": .25}, {"bone": "neck1", "ch": "rz", "amp": r(-a * .4, 1), "at": .25}]
-        C[n] = {"stride": st, "legs": {"duty": duty, "lift": lift, "tuck": 14, "contact": con}, "pose": both(mix(base, lids(.22, .30), {"body": [0, 0, 0, 0, low, 0]})), "osc": wave + breath[2:] + sway(3.4 if n == "walk" else 1.8)}
+        C[n] = {"stride": st, "legs": {"duty": duty, "lift": lift, "tuck": 14, "contact": con}, "pose": both(mix(base, lids(.30, 1), {"body": [0, 0, 0, 0, low, 0]})), "osc": wave + breath[2:] + sway(3.4 if n == "walk" else 1.8)}
 
     # PARRY: the whole fore half of it goes up, four legs off the ground, and the crown stands over him
     up_ = {"body": [-20, 0, 0, 0, 2.2, -3.0], "hind": [21, 0, 0], "chest": [-30, 0, 0], "neck1": [-4, 0, 0], "neck2": [6, 0, 0], "head": [55, 0, 0], "jaw": [30, 0, 0], "sway_a_*": [-40, 0, 0], "sway_b_*": [-40, 0, 0]}
-    high = mix(up_, lazy, lids(0, 0))
+    high = mix(up_, lazy, lids(0, 1))
     hf = feet(fore=(1.5, 25.0, 1.0, 46), mida=(2.6, 9.0, 2.5, 26), midb=(.6, 0, -.6), hind=(1.0, 0, -1.6))
     high1 = mix(high, {"body": [-2, 0, 0], "chest": [-3, 0, 0], "head": [4, 0, 0], "jaw": [6, 0, 0]})
-    bite = mix({"body": [4, 0, 0, 0, -1.6, 7.0], "hind": [-4, 0, 0], "chest": [4, 0, 0], "neck1": [6, 0, 0], "neck2": [2, 0, 0], "head": [-10, 0, 0], "jaw": [8, 0, 0], "sway_a_*": [30, 0, 0], "sway_b_*": [30, 0, 0]}, lazy, lids(.1, .0))
+    bite = mix({"body": [4, 0, 0, 0, -1.6, 7.0], "hind": [-4, 0, 0], "chest": [4, 0, 0], "neck1": [6, 0, 0], "neck2": [2, 0, 0], "head": [-10, 0, 0], "jaw": [8, 0, 0], "sway_a_*": [30, 0, 0], "sway_b_*": [30, 0, 0]}, lazy, lids(.1, 1))
     bf = feet(fore=(2.0, 0, 5.0), mida=(1.0, 0, 5.0), midb=(.4, 0, 3.0), hind=(.6, 0, 1.0))
     mid = mix(high1, {"chest": [16, 0, 0], "neck1": [8, 0, 0], "head": [-30, 0, 0], "jaw": [10, 0, 0], "body": [6, 0, 0, 0, 0, 5.0]})
     mf = feet(fore=(1.6, 18.0, 5.0, 30), mida=(1.6, 5.0, 4.0, 14), midb=(.4, 0, 1.0), hind=(.6, 0, 0))
@@ -349,7 +351,7 @@ def _clips(k):
     # NO PARRY: down on its belly and turned a little away; the tail stands out at a man's shoulder on the one side, on the other
     # the fore claws
     reach_ = tail((38, -30, 0), (20, -24, 0), (-2, -20, 0), (-12, -18, 0), (-10, -12, 0), (-2, -8, 0), (6, -4, 0))
-    wide = mix({"body": [3, -16, 0, 0, -3.6, -1.0], "hind": [0, -20, 0], "chest": [2, 6, 0], "neck1": [2, 6, 0], "neck2": [0, 4, 0], "head": [-4, 12, 0], "jaw": [18, 0, 0]}, reach_, lids(0, 0))
+    wide = mix({"body": [3, -16, 0, 0, -3.6, -1.0], "hind": [0, -20, 0], "chest": [2, 6, 0], "neck1": [2, 6, 0], "neck2": [0, 4, 0], "head": [-4, 12, 0], "jaw": [-4, 0, 0]}, reach_, lids(.1, 1))
     wf = feet(fore_l=(3.0, 0, 1.0), fore_r=(-8.5, 12.5, -1.0, -30), mida_l=(2.6, 0, 1.0), mida_r=(-7.0, 9.0, -1.0, -24), midb_l=(2.0, 0, -1.0), midb_r=(-3.4, 0, 0), hind_l=(4.6, 0, 1.0), hind_r=(0, 0, 2.0))
     wide1 = mix(wide, {"body": [0, 4, 0, 0, -.3, 0], T[0]: [0, -5, 0], T[1]: [0, -5, 0]})
     k.once("rear2", [(0, s0, f0), (.58, wide, wf), (.82, wide, wf), (1, wide1, wf)], 1.15)
@@ -365,36 +367,36 @@ def _clips(k):
     # it bends like a bow, haunches first, and the tail comes round before it: past his chest and on
     gone = tail((26, -22, 0), (8, -14, 0), (-10, -10, 0), (-12, -6, 0), (-6, -6, 0), (0, -6, 0), (0, -6, 0))
     past = tail((25, -30, 0), (9, -26, 0), (-8, -24, 0), (-8, -20, 0), (-4, -16, 0), (0, -12, 0), (0, -10, 0))
-    low = {"chest": [0, 14, 0], "neck1": [-5, 16, 0], "neck2": [-3, 14, 0], "head": [4, 18, 0], "jaw": [15, 0, 0]}
-    bow = lambda deg, h, x, z, t_: mix(low, t_, {"body": [2, deg, 0, x, -3.0, z], "hind": [0, h, 0]}, lids(.1, 0))      # noqa: E731
+    low = {"chest": [0, 14, 0], "neck1": [-5, 16, 0], "neck2": [-3, 14, 0], "head": [4, 18, 0], "jaw": [-4, 0, 0]}
+    bow = lambda deg, h, x, z, t_: mix(low, t_, {"body": [2, deg, 0, x, -3.0, z], "hind": [0, h, 0]}, lids(.1, 1))      # noqa: E731
     k.once("strike2", [(0, wide1, wf), (.26, bow(-50, -30, -3, 0, mix({n: [v[0] * .5, v[1] * .5, 0] for n, v in reach_.items()}, {n: [v[0] * .5, v[1] * .5 + 5, 0] for n, v in gone.items()})), turned(-46, 2.2, 0)), (LAND, bow(-88, -46, -9, 2, gone), turned(-82, 0)), (.65, bow(-96, -52, -11, 2, past), turned(-88, 1.2, 1)),
-                       (.83, mix({n: [v * .5 for v in q] for n, q in bow(-96, -40, -8, 0, past).items() if n[:3] not in ("lid", "fil", "bro", "bal", "pet")}, lids(.2, .1)), turned(-46, 2.0, 0)), (1, s0, f0)], 1.35)
+                       (.83, mix({n: [v * .5 for v in q] for n, q in bow(-96, -40, -8, 0, past).items() if n[:3] not in ("lid", "fil", "bro", "bal", "pet")}, lids(.2, 1)), turned(-46, 2.0, 0)), (1, s0, f0)], 1.35)
 
-    # the false one: down it goes and out goes the tail, but the pale lid stays shut: it does not look where the tail would land.
-    # Then it is the head that comes, from above
-    blind = mix({n: v for n, v in wide.items() if n[:3] not in ("lid", "fil", "bro", "bal", "pet")}, lids(0, 1.0), {"jaw": [-12, 0, 0]})
-    half = mix(up_, {"body": [10, -4, 0, 0, -2.0, 0], "chest": [14, 0, 0], "head": [-24, 0, 0], "jaw": [-16, 0, 0]}, tail((8, -18, 0), (4, -16, 0), (-4, -14, 0), (-4, -12, 0), (0, -4, 0), (0, 2, 0), (0, 4, 0)), lids(0, .8))
+    # the false one: down it goes and out goes the tail, but it cannot keep its beak shut: the head is up already and the red mouth
+    # gapes at him, the wattles swinging. In the true one the beak is shut hard. Then it is the head that comes, from above
+    gape = lambda w: mix(wide, {"neck1": [-14, 0, 0], "neck2": [-10, 0, 0], "head": [-6, 0, 0], "jaw": [50, 0, 0], "sway_a_l": [-14, 0, w], "sway_a_r": [-14, 0, w], "sway_b_l": [-10, 0, w * .8], "sway_b_r": [-10, 0, w * .8]})      # noqa: E731
+    half = mix(up_, {"body": [10, -4, 0, 0, -2.0, 0], "chest": [14, 0, 0], "head": [-24, 0, 0], "jaw": [6, 0, 0]}, tail((8, -18, 0), (4, -16, 0), (-4, -14, 0), (-4, -12, 0), (0, -4, 0), (0, 2, 0), (0, 4, 0)), lids(0, 1))
     gf = feet(fore=(2.0, 12.0, 1.0, 26), mida=(2.0, 4.0, 1.5, 12), midb=(.6, 0, -.4), hind=(1.2, 0, -1.0))
-    k.once("feint", [(0, s0, f0), (.32, blind, wf), (.46, blind, wf), (.60, half, gf), (.76, high, hf), (.88, high, hf), (1, high1, hf)], 1.8)
+    k.once("feint", [(0, s0, f0), (.24, gape(26), wf), (.35, gape(-26), wf), (.46, gape(20), wf), (.60, half, gf), (.76, high, hf), (.88, high, hf), (1, high1, hf)], 1.8)
     k.extra["feint"] = {"turn": .46, "end": 1.0, "hit": "strike"}
 
     # LOOK AWAY: it lets itself down, draws its head in, and there is nothing: stone. The grey lids go up. Then the pale ones go aside
     still = mix({"body": [0, 0, 0, 0, -2.4, -1.6], "chest": [3, 0, 0], "neck1": [-4, 0, 0], "neck2": [-8, 0, 0], "head": [18, 0, 0], "jaw": [-3, 0, 0]}, lazy)
     comes = mix({"body": [0, 0, 0, 0, -3.6, 6.4], "chest": [-3, 0, 0], "neck1": [-10, 0, 0], "neck2": [2, 0, 0], "head": [10, 0, 0], "jaw": [-3, 0, 0]}, lazy)
     gz = feet(fore=(.6, 0, 1.0), mida=(.6, 0, 0), midb=(.6, 0, 0), hind=(.6, 0, 0))
-    k.once("gaze", [(0, s0, f0), (.22, mix(still, lids(1, 1)), gz), (.38, mix(still, lids(1, 1)), gz), (.50, mix(still, lids(0, 1), {"head": [-6, 0, 0]}), gz), (.60, mix(comes, lids(0, 1)), gz), (.74, mix(comes, lids(-.05, 0, 1.0)), gz), (.88, mix(comes, lids(-.05, 0, 1.0)), gz), (1, s0, f0)], 2.3)
+    k.once("gaze", [(0, s0, f0), (.22, mix(still, lids(1, 1)), gz), (.38, mix(still, lids(1, 1)), gz), (.50, mix(still, lids(0, 1), {"head": [-6, 0, 0]}), gz), (.60, mix(comes, lids(0, 1, ball=1)), gz), (.74, mix(comes, lids(-.05, 0, 1.0)), gz), (.88, mix(comes, lids(-.05, 0, 1.0)), gz), (.95, mix(base, lids(.2, 1, ball=1)), gz), (1, s0, f0)], 2.3)
 
     # the plain blow: the head drawn aside and back, and a snap with the beak
-    cock = mix({"body": [0, 4, 0, 0, -.8, -4.0], "chest": [2, 16, 0], "neck1": [-14, 18, 0], "neck2": [-8, 10, 0], "head": [20, -36, 10], "jaw": [18, 0, 0]}, lazy, lids(.15, .1))
-    snap = mix({"body": [2, -4, 0, 0, -1.2, 4.4], "chest": [3, -10, 0], "neck1": [10, -8, 0], "neck2": [4, 0, 0], "head": [-12, 14, -12], "jaw": [4, 0, 0]}, lazy, lids(.4, .1))
+    cock = mix({"body": [0, 4, 0, 0, -.8, -4.0], "chest": [2, 16, 0], "neck1": [-14, 18, 0], "neck2": [-8, 10, 0], "head": [20, -36, 10], "jaw": [18, 0, 0]}, lazy, lids(.15, 1))
+    snap = mix({"body": [2, -4, 0, 0, -1.2, 4.4], "chest": [3, -10, 0], "neck1": [10, -8, 0], "neck2": [4, 0, 0], "head": [-12, 14, -12], "jaw": [4, 0, 0]}, lazy, lids(.4, 1))
     cf = feet(fore_l=(.6, 0, 0), fore_r=(-.4, 0, -1.0), mida=(0, 0, -.8), midb=(0, 0, -.6), hind=(0, 0, -.8))
     pf = feet(fore_l=(1.0, 0, 4.4), fore_r=(-1.0, 0, 3.0), mida=(.2, 0, 3.0), midb=(0, 0, 2.0), hind=(0, 0, 1.2))
     k.once("blow", [(0, s0, f0), (.32, cock, cf), (.5, cock, cf), (.5 + LAND / 2 - .1, mix(snap, {"jaw": [30, 0, 0], "body": [0, 0, 0, 0, 0, -3.0]}), pf), (.5 + LAND / 2, snap, pf), (.87, snap, pf), (1, s0, f0)], 1.25)
-    k.once("hurt", [(0, s0, f0), (.35, mix(base, lids(.9, .9), {"body": [-3, 0, 5, 0, -1.0, -2.0], "chest": [-4, 10, 0], "neck1": [-8, 14, 0], "head": [-6, 14, 16], "jaw": [26, 0, 0]}), f0), (1, s0, f0)], .45)
+    k.once("hurt", [(0, s0, f0), (.35, mix(base, lids(.9, 1), {"body": [-3, 0, 5, 0, -1.0, -2.0], "chest": [-4, 10, 0], "neck1": [-8, 14, 0], "head": [-6, 14, 16], "jaw": [26, 0, 0]}), f0), (1, s0, f0)], .45)
 
     # staggered: the legs of the one side give, it comes down on that shoulder, and the eyes do not close together
-    jolt = mix({"body": [-10, 0, -6, 0, 1.0, -3.0], "chest": [-12, 0, 0], "neck1": [-14, -12, 0], "head": [-12, -10, -18], "jaw": [40, 0, 0]}, lazy, lids(0, .6, left=(.9, 1)))
-    slump = mix({"body": [1, 6, 13, 1.5, -5.4, 1.0], "hind": [0, 0, -8], "chest": [2, 6, 2], "neck1": [6, 12, 2], "neck2": [2, 10, 0], "head": [-9, 8, 24], "jaw": [17, 0, 0], "sway_a_*": [0, 0, 0]}, tail((-6, 10, 0), (0, 14, 0), (0, 12, 0), (0, 8, 0), (0, -6, 0), (0, -12, 0), (0, -12, 0)), lids(.75, .9, left=(.2, 1)))
+    jolt = mix({"body": [-10, 0, -6, 0, 1.0, -3.0], "chest": [-12, 0, 0], "neck1": [-14, -12, 0], "head": [-12, -10, -18], "jaw": [40, 0, 0]}, lazy, lids(0, 1, left=(.9, 1)))
+    slump = mix({"body": [1, 6, 13, 1.5, -5.4, 1.0], "hind": [0, 0, -8], "chest": [2, 6, 2], "neck1": [6, 12, 2], "neck2": [2, 10, 0], "head": [-9, 8, 24], "jaw": [17, 0, 0], "sway_a_*": [0, 0, 0]}, tail((-6, 10, 0), (0, 14, 0), (0, 12, 0), (0, 8, 0), (0, -6, 0), (0, -12, 0), (0, -12, 0)), lids(.75, 1, left=(.2, 1)))
     rf = feet(fore_l=(3.0, 0, 5.5), fore_r=(-6.5, 0, -3.0), mida_l=(3.5, 0, 3.0), mida_r=(-5.0, 0, 0), midb_l=(4.0, 0, -3.0), midb_r=(-4.0, 0, 1.0), hind_l=(3.0, 0, -4.0), hind_r=(-3.0, 0, 1.0))
     k.once("reel", [(0, s0, f0), (.12, jolt, f0), (.34, slump, rf), (.52, mix(slump, {"neck1": [-3, -8, 0], "head": [-3, -8, -14]}), rf), (.74, slump, rf), (1, s0, f0)], 2.1)
 
@@ -403,10 +405,10 @@ def _clips(k):
     curl = tail((-4, -30, 0), (0, -30, 0), (0, -28, 0), (0, -26, 0), (0, -22, 0), (0, -20, 0), (0, -18, 0))
     sleep = mix({"body": [0, 0, 0, 0, -5.8, 0], "chest": [2, 4, 0], "neck1": [17, 10, 0], "neck2": [8, 10, 0], "head": [-25, 6, 0], "jaw": [-3, 0, 0]}, curl, lids(1, 1))
     k.loop("rest", sleep, [{"bone": "chest", "ch": "rx", "amp": .5}], 8.0, feet=flat)
-    # seen: not a stone of it moves. A grey lid goes up, and the other; then the pale ones; only then does it get to its feet
-    rise = mix({"body": [-7, 0, 0, 0, 1.2, 0], "hind": [5, 0, 0], "chest": [-12, 0, 0], "neck1": [-10, 0, 0], "neck2": [-4, 0, 0], "head": [18, 0, 0], "jaw": [40, 0, 0], "sway_a_*": [-20, 0, 0], "sway_b_*": [-20, 0, 0]}, lazy, lids(0, 0, 1.4))
-    k.once("signature", [(0, sleep, flat), (.10, sleep, flat), (.18, _eyes(sleep, lids(1, 1, left=(0, 1))), flat), (.27, _eyes(sleep, lids(0, 1)), flat), (.36, _eyes(sleep, lids(0, 1)), flat), (.44, _eyes(sleep, lids(0, 0)), flat), (.52, _eyes(sleep, lids(0, 0)), flat), (.70, rise, gz), (.84, mix(rise, {"head": [2, 0, 0]}), gz), (1, s0, f0)], 4.0)
-    k.once("notice", [(0, s0, f0), (.3, mix(base, lids(0, 1), {"neck1": [-8, 0, 0], "neck2": [-6, 0, 0], "head": [10, 0, 0]}), f0), (.6, mix(base, lids(0, 0, 1.2), {"neck1": [-8, 0, 0], "neck2": [-6, 0, 0], "head": [10, 0, 0], "jaw": [12, 0, 0]}), f0), (1, s0, f0)], 1.5)
+    # seen: not a stone of it moves. A grey lid goes up, and the other, and there is nothing behind them but white; only then does it get to its feet
+    rise = mix({"body": [-7, 0, 0, 0, 1.2, 0], "hind": [5, 0, 0], "chest": [-12, 0, 0], "neck1": [-10, 0, 0], "neck2": [-4, 0, 0], "head": [18, 0, 0], "jaw": [40, 0, 0], "sway_a_*": [-20, 0, 0], "sway_b_*": [-20, 0, 0]}, lazy, lids(0, 1, 1.4))
+    k.once("signature", [(0, sleep, flat), (.10, sleep, flat), (.18, _eyes(sleep, lids(1, 1, left=(0, 1))), flat), (.27, _eyes(sleep, lids(0, 1)), flat), (.48, _eyes(sleep, lids(0, 1)), flat), (.70, rise, gz), (.84, mix(rise, {"head": [2, 0, 0]}), gz), (1, s0, f0)], 4.0)
+    k.once("notice", [(0, s0, f0), (.3, mix(base, lids(0, 1), {"neck1": [-8, 0, 0], "neck2": [-6, 0, 0], "head": [10, 0, 0]}), f0), (.6, mix(base, lids(0, 1, 1.2), {"neck1": [-8, 0, 0], "neck2": [-6, 0, 0], "head": [10, 0, 0], "jaw": [12, 0, 0]}), f0), (1, s0, f0)], 1.5)
     _settle(k)
     k.once("dead", [(0, s0, f0), (1, {"body": [0, 0, 8, 0, -6, 0]}, f0)], 1.4)
 
@@ -569,7 +571,7 @@ def _the_eyes_are_stone(spec, clip, A):
     tr = lambda u, a, b: (lambda w: w * w * (3 - 2 * w))(max(0.0, min(1.0, (u - a) / (b - a))))      # noqa: E731
     for i, q in enumerate(clip["keys"]):
         u = i / n
-        q["pose"].update({b: list(v) for b, v in lids(lerp(.30, .55, tr(u, .1, .6)), lerp(.42, .7, tr(u, .1, .6))).items()})
+        q["pose"].update({b: list(v) for b, v in lids(lerp(.36, .55, tr(u, .1, .6)), 1).items()})
         for name, x, z in (("fore_l", 3.6, 2.6), ("mida_l", 5.4, 1.2), ("midb_l", 5.2, -1.8), ("hind_l", 4.0, -3.0), ("fore_r", -3.4, -1.0), ("mida_r", -4.8, .2), ("midb_r", -4.6, -2.4), ("hind_r", -3.0, -1.4)):      # not one of the eight holds it any more
             w = tr(u, .10 if name[-1] == "l" else .22, .62)
             f = (list(q.setdefault("feet", {}).get(name, [])) + [0] * 4)[:4]
@@ -581,6 +583,6 @@ def _the_eyes_are_stone(spec, clip, A):
     A.M = A.mo.pose("_", 1.0)
     A.scene(3.4)
     for u, q in A.keys:
-        film = lerp(.7, 1.0, tr(u, .02, .14)) if u < .45 else 0.0
+        film = 1.0 if u < .45 else 0.0
         outer = lerp(.55, 1.0, tr(u, .14, .32)) - .92 * tr(u, .60, .90)
         q["pose"].update({b: list(v) for b, v in lids(outer, film, .7 * tr(u, .6, .9), stone=tr(u, .38, .50)).items()})

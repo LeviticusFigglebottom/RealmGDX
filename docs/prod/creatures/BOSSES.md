@@ -93,9 +93,13 @@ Every pose keeps under the lowest roof of its halls: troll 4.1 m, roost 18 m, th
 | den_mother | 2.7 / 3.4 | the spearhead out of her hump |
 | bog_hag | 3.0 / 3.9 | the lamp off her pole |
 | naga_oracle | 3.1 / 3.8 | the gem out of her crown |
+| basilisk | 2.3 / 3.9 | one stone eye, the left |
+| cult_hierophant | 3.0 / 3.9 | the mask, where it rolled to |
 
 ## Open
 
+- The hierophant's face goes with the phase: bone `mask`, ry + 120 in the second and + 240 in the third, but never in `gaze`, `feint`,
+  `signature` and `dead`, which turn it themselves. Nothing in the game does that yet.
 - LOOK AWAY for a player who is locked on, agreed with weapons and not built yet: the lock lets go when the wind-up begins and
   comes back after the gaze; a guard raised towards the boss counts as looking away, at the cost of half one's wind.
 - The thing taken from the body: the creatures lane makes it and says where it lies, DB the rule and the save.

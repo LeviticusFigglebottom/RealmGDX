@@ -126,6 +126,11 @@ func perform_swing(slot: int, heavy: bool) -> Dictionary:
 
 ## RigActor.strike_host: one physics tick of the hero's strike. The whoosh, the trail and the step in belong to the
 ## first tick; the damage, the hit-stop and everything the blow feels like wait for the steel.
+func swing_now(slot: int) -> Dictionary:
+	var st := _st(slot)
+	return {} if (st.ctx as Dictionary).is_empty() or bool((st.rec as Dictionary).get("landed", false)) else st.ctx as Dictionary
+
+
 func on_strike(slot: int, actor: RigActor, t0: float, t1: float, a1: float) -> void:
 	var st := _st(slot)
 	var fsm := actor.fsm
