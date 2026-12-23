@@ -48,7 +48,8 @@ func _card_words(r: Dictionary) -> String:
 ## At peace, and his strongest neighbour can be declared war on.
 func _can_war(ch: Object, r: Dictionary) -> bool:
 	var ts := _targets(ch, r)
-	return not ts.is_empty() and int(ts[0].wars) == 0 and ts.any(func(t: Dictionary) -> bool: return bool(t.ok))
+	ts.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.enemy_levy) > int(b.enemy_levy))      # the one _declare names
+	return not ts.is_empty() and int(ts[0].wars) == 0 and bool(ts[0].ok)
 
 
 func _journey_there(gate: String, preset: String, seed_val: int, crown: String, march: bool) -> void:

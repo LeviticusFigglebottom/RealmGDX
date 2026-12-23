@@ -185,26 +185,35 @@ func _sheet() -> Array:
 	return ValleyLaw.of(v.session).open_charges(v.local_slot)
 
 
+## A bolt into the open sky from among people (into the ground at his feet it is a touch, and a mild one): he goes to where they
+## are and casts until the law has made something of it, or six tries.
 func _cast_in_square() -> bool:
-	await p.close_all()
-	await p.run_to(Vector3(2.0, 0.0, -9.0))
-	if v._active_archetype() != "spell_staff":
-		await p.press(QuickBar.action_of(3))
-		await _frames(12)
-	v.player_ctrl.cam_yaw = v.player_actor.face_yaw + PI
-	v.player_ctrl.cam_pitch = -1.0
-	await _frames(3)
-	var caster: ValleySpellCaster = v._valley_spells()
-	var done := [false]
-	var cb := func(_s: int, res: Dictionary) -> void: done[0] = bool(res.get("ok", false))
-	caster.cast_submitted.connect(cb)
-	await p.press(&"cast_bolt")
-	var t := Time.get_ticks_msec() + 20000
-	while not done[0] and Time.get_ticks_msec() < t:
-		await process_frame
-	caster.cast_submitted.disconnect(cb)
-	await _frames(60)
-	return done[0]
+	const J := preload("res://tests/sk/sk_magic_journey.gd")
+	var sent := false
+	for _try in 6:
+		await p.close_all()
+		var best := Vector3(2.0, 0.0, -9.0)
+		for o: Dictionary in v._deeds_presenter().observers():
+			if (o.pos as Vector3).length() < 40.0:
+				best = (o.pos as Vector3) + (o.facing as Vector3) * 5.0
+				break
+		await p.run_to(best)
+		var pool: Dictionary = v._valley_spells().will_of(v.player_actor.actor_id)
+		var end := Time.get_ticks_msec() + 60000
+		while float(pool.cur) < 30.0 and Time.get_ticks_msec() < end:
+			await _frames(10)
+		await J.staff(self, v)
+		for a in 8:
+			await J.look(self, v, v.player_actor.global_position + Vector3(sin(TAU * a / 8.0) * 14.0, 12.0, cos(TAU * a / 8.0) * 14.0))
+			if not v.spell_touch_wanted():
+				break
+		var ml := ValleyMagicLife.of(v)
+		ml.last_law = {}
+		sent = bool((await J.cast(self, v)).get("ok", false)) or sent
+		print("     a spell: %s, %s of it" % [str(ml.last_law.get("form", "?")), str(ml.last_law.get("what", "nothing"))])
+		if String(ml.last_law.get("what", "")) in ["warned", "charged", "lawful"] and String(ml.last_law.get("form", "")) != "touch":
+			break
+	return sent
 
 
 func _mine() -> Array:
