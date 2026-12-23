@@ -26,9 +26,9 @@ const LEANS := {
 const TITHES := "tithes"                 # theme-lint: ok (a law's data id, never shown)
 const CHARTER := "guild_charter"         # theme-lint: ok (a law's data id, never shown)
 const BP := 10000
-const KEY_COUNT := 0x4C31        # draw keys of this file on STREAM_POL_POLICY
-const KEY_CUSTOM := 0x4C32
-const KEY_OWN := 0x4C33
+const DRAW_COUNT := 0x4C31        # draw keys of this file on STREAM_POL_POLICY
+const DRAW_CUSTOM := 0x4C32
+const DRAW_OWN := 0x4C33
 
 
 # ------------------------------------------------------------------ data
@@ -83,7 +83,7 @@ static func pick(seed_v: int, realm: Dictionary) -> Array:
 		return []
 	var bias := bias_of(String(realm.get("culture", "")))
 	var gov: Dictionary = (d.get("government", {}) as Dictionary).get(String(realm.get("government", "")), {})
-	var n_old := RealmRng.draw_int_range(seed_v, rid, RealmRng.STREAM_POL_POLICY, KEY_COUNT, 0, int(cnt.get("old_min", 3)), int(cnt.get("old_max", 4)))
+	var n_old := RealmRng.draw_int_range(seed_v, rid, RealmRng.STREAM_POL_POLICY, DRAW_COUNT, 0, int(cnt.get("old_min", 3)), int(cnt.get("old_max", 4)))
 	var ranked: Array = []
 	for i in ts.size():
 		var t: Dictionary = ts[i]
@@ -93,7 +93,7 @@ static func pick(seed_v: int, realm: Dictionary) -> Array:
 		if b < float(cnt.get("bias_floor", 0.05)) or w <= 0.0:
 			continue
 		# The leaning counts twice over (b * b): a people is known by what it leans to. Weighted draw without replacement: the greatest u^(1/w) come first.
-		var u := maxf(1e-9, RealmRng.draw_f01(seed_v, rid, RealmRng.STREAM_POL_POLICY, KEY_CUSTOM, _tag_key(tag)))
+		var u := maxf(1e-9, RealmRng.draw_f01(seed_v, rid, RealmRng.STREAM_POL_POLICY, DRAW_CUSTOM, _tag_key(tag)))
 		ranked.append([pow(u, 1.0 / w), tag])
 	ranked.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0] or (a[0] == b[0] and String(a[1]) < String(b[1])))
 	var out: Array = []
@@ -130,7 +130,7 @@ static func liked_by(seed_v: int, realm: Dictionary, d: Dictionary = {}) -> Arra
 		var b := float(bias.get(tag, 1.0))
 		if b < float(cnt.get("bias_floor", 0.05)):
 			continue
-		var j := RealmRng.draw_float_range(seed_v, int(realm.get("ruler_id", 0)), RealmRng.STREAM_POL_POLICY, KEY_OWN, _tag_key(tag), -1.0, 1.0)
+		var j := RealmRng.draw_float_range(seed_v, int(realm.get("ruler_id", 0)), RealmRng.STREAM_POL_POLICY, DRAW_OWN, _tag_key(tag), -1.0, 1.0)
 		out.append([liking(t, realm.get("traits", [])) + float(cnt.get("bias_pull", 0.06)) * log(b) + float(cnt.get("jitter", 0.02)) * j, tag])
 	out.sort_custom(func(x: Array, y: Array) -> bool: return x[0] > y[0] or (x[0] == y[0] and String(x[1]) < String(y[1])))
 	return out

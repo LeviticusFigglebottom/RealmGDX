@@ -138,9 +138,11 @@ static void apply_player_siege(World& w, const Command& c, Party& a) {
         a.morale = fx_min(F(12, 10), fx_add(a.morale, F(5, 100)));
     } else {
         const fx back = part(storm ? F(1, 8) : F(1, 3));
-        const bool raised = !storm && s.siege_progress < back;
-        s.siege_progress = raised ? 0 : fx_sub(s.siege_progress, back);
-        a.morale = fx_max(F(2, 10), fx_sub(a.morale, F(1, 10)));
+        // A host in good heart is not driven off by one sally (QA ROWS_1: a siege was over in a day): it has to have been
+        // beaten back at these walls once before. The first defeat takes its heart below 1, whatever the wars gave it.
+        const bool raised = !storm && s.siege_progress < back && a.morale < FX_ONE;
+        s.siege_progress = raised ? 0 : fx_max(0, fx_sub(s.siege_progress, back));
+        a.morale = fx_min(F(95, 100), fx_max(F(2, 10), fx_sub(a.morale, F(1, 10))));
         if (raised) {
             const Settlement& home = w.settlement(a.home);
             const i64 dx = home.x - a.x, dz = home.z - a.z, d = (i64)isqrt_u64((u64)(dx * dx + dz * dz));

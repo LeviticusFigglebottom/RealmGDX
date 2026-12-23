@@ -121,14 +121,14 @@ static func step(c: ValleyWarCampaign, slot: int) -> void:
 		var shut := int(told.get("embassy_wait|" + key, -1))
 		if not c._told(slot, "embassy|" + key):
 			c._mark(slot, "embassy|" + key)
-			c._tell(slot, "embassy", _e("told_demand") % [String(k.realm_name), int(k.coin)] if bool(k.demand) else _e("told_offer") % String(k.realm_name))
-			offer(c, slot, k, key)
+			# Told by the envoy himself, who walks in (WarMessenger); at the board once he is heard, or his hour is over.
+			offer(c, slot, k, key, _e("told_demand") % [String(k.realm_name), int(k.coin)] if bool(k.demand) else _e("told_offer") % String(k.realm_name))
 		elif shut >= 0 and c._now() - shut >= 1440:
 			told.erase("embassy_wait|" + key)
 			offer(c, slot, k, key)
 
 
-static func offer(c: ValleyWarCampaign, slot: int, k: Dictionary, key: String) -> void:
+static func offer(c: ValleyWarCampaign, slot: int, k: Dictionary, key: String, news := "") -> void:
 	if k.is_empty():
 		return
 	var ask := bool(k.demand)
@@ -137,7 +137,7 @@ static func offer(c: ValleyWarCampaign, slot: int, k: Dictionary, key: String) -
 	var poor := ask and int(k.treasury) < int(k.coin)
 	var yes := {"id": "pay_demand:%d" % int(k.town), "text": _e("pay"), "hint": _e("poor") % int(k.treasury) if poor else _e("pay_hint") % int(k.coin), "enabled": not poor} if ask \
 		else {"id": "envoy_pact:%d" % int(k.town), "text": _e("take"), "hint": _e("take_hint"), "enabled": true}
-	c._enqueue({"slot": slot, "kind": "embassy", "key": key, "spec": {
+	c._enqueue({"slot": slot, "kind": "embassy", "key": key, "text": news, "from": int(k.realm), "from_name": String(k.realm_name), "until": int(k.until), "spec": {
 		"title": _e("title_" + way), "subtitle": String(k.realm_name), "body": _e("body_demand") % [String(k.realm_name), int(k.coin), until] if ask else _e("body_offer") % [String(k.realm_name), until],
 		"facts": [{"k": _w("fact.ruler"), "v": String(k.ruler_name)}, {"k": _w("fact.men"), "v": ValleyWarCampaign.words("stands.men") % int(k.men)},
 			{"k": ValleyWarCampaign.words("stands.fact.host"), "v": ValleyWarCampaign.words("stands.men") % int(k.our_men)}],

@@ -305,7 +305,7 @@ func _ask_again(slot: int, w: Dictionary, kind: String, key: String, text: Strin
 		_offer_news(slot, kind, key, text)
 		return
 	if kind == "embassy":
-		EnvoyDesk.offer(self, slot, EnvoyDesk.waiting(self, slot, key), key)
+		EnvoyDesk.offer(self, slot, EnvoyDesk.waiting(self, slot, key), key, text)
 		return
 	if kind == "call":
 		for k: Dictionary in _desk().calls(slot):
@@ -440,7 +440,7 @@ static func why_war(row: Dictionary) -> String:
 	var who := String(row.why_ruler)
 	var kind := String(DirectiveDesk._event_kind_name(int(row.get("why_kind", 0)))) if row.has("why_kind") else ""
 	var key := {"SettlementCaptured": "town", "Sacked": "sack", "Revolt": "rising", "Inheritance": "claim", "AllianceCall": "league", "Battle": "battle", "Peace": "old_war", "SiegeLaid": "siege",
-		"Famine": "hunger", "Succession": "new_crown"}.get(kind, "none") as String
+		"Famine": "hunger", "Succession": "new_crown"}.get(kind, "none") as String     # theme-lint: ok (a key of war_words)
 	if bool(row.get("why_ours", false)) and key in ["town", "sack", "battle", "siege"]:
 		key = "more"                                  # their own victory once: they come for the rest
 	var line := words("why." + key)

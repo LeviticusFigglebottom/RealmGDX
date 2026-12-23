@@ -25,7 +25,7 @@
 //   [15] sixty years on, a player's realm has begun no war, league or union its ruler did not order.
 // Planted faults (by hand, reverted; docs/cloud/u/WAR.md): no enemy host -> [1]/[2] fail; no hold -> [1] fails;
 // no upkeep -> [3] fails; no feed rule -> [4] fails; terms ignoring the score -> [5] fails; war_answer not called -> [7] fails; war_dictate returning false -> [8] fails; the floor left at 40 -> [9] fails;
-// a storm that gains nothing, a sally that never raises, no rest for the beaten host, gates open at any time -> [10] fails.
+// a storm that gains nothing, a sally that never raises, a fresh host driven off by one sally, no rest for the beaten host, gates open at any time -> [10] fails.
 #include <algorithm>
 #include <cstdio>
 #include <string>
@@ -397,6 +397,13 @@ int main() {
             const i32 rx = a2.world().party(h2).x, rz = a2.world().party(h2).z;
             a2.run_until(a2.world().tick + 12 * TICKS_PER_HOUR, nullptr);
             check(a2.world().party(h2).x == rx && a2.world().party(h2).z == rz, "siege.the_beaten_host_rests_before_it_comes_again");
+            Chronicle a5(nullptr, 64);
+            auto [h5, t5] = besiege(a5, fid, enemy, F0(1, 10));
+            siege_day(a5, h5, t5, SA_SALLY, BO_OURS, true, 6, 1, 8, 8);
+            check(a5.world().settlement(t5).besieger == h5 && a5.world().settlement(t5).siege_progress < F0(2, 100), "siege.a_fresh_host_is_not_driven_off_by_one_sally",
+                  n(a5.world().settlement(t5).siege_progress * 100 / FX_ONE) + "%");
+            siege_day(a5, h5, t5, SA_SALLY, BO_OURS, true, 6, 1, 8, 8);
+            check(a5.world().settlement(t5).besieger == 0, "siege.the_second_drives_it_off");
             Chronicle a3(nullptr, 64), a4(nullptr, 64);
             check(a3.load_bytes(mid, kSchema, err) && a4.load_bytes(mid, kSchema, err), "siege.load_mid", err);
             siege_day(a3, h2, t2, SA_SALLY, BO_THEIRS, true, 6, 6, 8, 1); siege_day(a4, h2, t2, SA_SALLY, BO_THEIRS, true, 6, 6, 8, 1);

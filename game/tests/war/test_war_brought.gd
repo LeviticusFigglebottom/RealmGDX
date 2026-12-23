@@ -80,7 +80,7 @@ func _hear_from_inn() -> Dictionary:
 	var w := _wc().messenger.walker()
 	var near := w != null and Vector2(w.pos.x - door.x, w.pos.z - door.z).length() < 16.0
 	_ok("RIDER", "a day later he comes from the inn to ask once more", near, _people())
-	return await _hear_person("call", "Hear the league's rider", 120.0, 0.0)      # the inn may be a few steps away
+	return await _hear_person("call", "Hear the rider", 120.0, 0.0)      # the inn may be a few steps away
 
 
 func _journey_call() -> void:
@@ -96,7 +96,7 @@ func _journey_call() -> void:
 	var partner: Dictionary = (th.bound as Array)[0]
 	_declares(int(th.realm), int(partner.realm))
 	_ok("RIDER", "no card opens by itself while the rider is on the road", not _wc().is_card_open())
-	var r := await _hear_person("call", "Hear the league's rider")
+	var r := await _hear_person("call", "Hear the rider")
 	_ok("RIDER", "the league's rider finds the ruler, and is heard by the interact key", bool(r.ok), String(r.detail))
 	var text := String(r.text)
 	_ok("CALL", "a partner is attacked: his rider asks, with three hosts by number and the last hour for an answer", text.contains("called to arms") and text.contains(String(partner.realm_name))
@@ -120,7 +120,7 @@ func _journey_call() -> void:
 	var again := m.last_prompt
 	await _press(&"interact")
 	await _frames(4)
-	_ok("RIDER", "spoken to there, he asks again before his day is up", again.contains("Speak to the league's rider") and _wc().card_kind() == "call", "prompt '%s', card '%s'" % [again, _wc().card_kind()])
+	_ok("RIDER", "spoken to there, he asks again before his day is up", again.contains("Speak to the rider") and _wc().card_kind() == "call", "prompt '%s', card '%s'" % [again, _wc().card_kind()])
 	await _close_cards()
 	await _frames(40)
 	_ok("RIDER", "and waits on where he stood when the card is closed", _rider_at_inn(), _people())

@@ -229,7 +229,7 @@ The war's news and questions come from somebody in the town. `WarMessenger` (the
 
 - **How they come:** out of sight, 46 m off, round the houses to wherever the ruler stands; they follow him and wait outside a door. "[interact] Hear the herald" (the envoy, the league's rider). Answered, they walk
   back until out of sight. The board and the feed have a declaration or a call only once it is heard, or once its card has opened by itself.
-- **"Let the rider wait"** (or the card closed): he walks to the inn and stands beside its door. "[interact] Speak to the league's rider" asks him again at any time; after a day he comes by himself. He goes home when the
+- **"Let the rider wait"** (or the card closed): he walks to the inn and stands beside its door. "[interact] Speak to the rider" asks him again at any time; after a day he comes by himself. He goes home when the
   matter is settled another way (a decree at the map table, the third day).
 - **One at a time:** the next sets out when the last is gone, or is 25 m off and out of sight. The rider by the inn does not count: he stands. Cards nobody carries (the march, the neighbours' envoys seen by scouts, a
   siege's ride, a peace dictated, a crown lost) open as before, also while somebody is on the road.
