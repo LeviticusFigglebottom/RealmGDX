@@ -59,7 +59,7 @@ func _say(lv: Node, text: String) -> void:
 func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	var out: Array = []
 	var h := _homes(lv)
-	if h == null:
+	if h == null or AwayTown.is_away(lv):   # cloud Y: his house and the houses for sale are the home town's
 		return out
 	for site: String in h.site_ids():
 		var hs := h.house(site)
@@ -451,6 +451,9 @@ func rest(lv: Node, bid: int) -> Dictionary:
 		return {"ok": false, "text": ValleyHomes.word("locked")}
 	if not ValleyOrientation.may_sleep(lv):  # lane N time (QA audit 1 item 8): beds are for the night, one sleep a night
 		return {"ok": false, "text": ValleyHomes.word("not_night")}
+	var fighting := ValleyRest.fight_refusal(lv, slot)       # lane N: one rule for every bed
+	if fighting != "":
+		return {"ok": false, "text": fighting}
 	var s: Object = lv.get(&"session")
 	var t0 := int((s.get(&"chronicle") as Object).call(&"get_tick"))
 	# Cloud Z: one way to sleep. A night in an owned house takes the same path as the Flagon's room and lane N's

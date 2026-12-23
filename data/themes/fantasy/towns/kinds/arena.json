@@ -67,7 +67,7 @@
    "open_only": false
   },
   {
-   "id": "cheer",
+   "id": "cheer", "minutes": 30,
    "label": "Stand and roar for the underdog",
    "hint": "If the crowd takes up your shout, the town remembers your voice.",
    "once_per_day": true,
@@ -90,7 +90,7 @@
     "lose_text": "The grey rat sits down and washes its face."}
   },
   {
-   "id": "pens",
+   "id": "pens", "minutes": 30,
    "label": "Visit the beast pens",
    "hint": "The beast-keeper likes company, and hears what the fighters say.",
    "once_per_day": true,
@@ -98,7 +98,7 @@
    "text": "Something large shifts behind the bars. The keeper talks while he forks straw."
   },
   {
-   "id": "tilt_helm",
+   "id": "tilt_helm", "minutes": 60,
    "label": "Ride a course at the tilt and aim for the helm",
    "hint": "A blunted lance and three courses down the barrier. A lance broken on the helm scores highest and takes the day's purse; a lance that skids off it leaves you open to his.",
    "cost": 6,
@@ -110,7 +110,7 @@
     "lose_text": "Your point skids off his helm, and his takes you full on the shield. The sky, the sand, and a long groan from the stands."}
   },
   {
-   "id": "tilt_shield",
+   "id": "tilt_shield", "minutes": 60,
    "label": "Ride a course at the tilt and aim for the shield",
    "hint": "The safe line: a fair strike on the shield scores less than the helm, but it rarely puts you on the sand. A smaller share of the purse.",
    "cost": 6,
@@ -122,7 +122,7 @@
     "lose_text": "Your horse shies at the barrier on every course. No strikes, no score, and your entry fee stays with the marshal."}
   },
   {
-   "id": "bohurt",
+   "id": "bohurt", "minutes": 120,
    "label": "Join the melee and take a knight for ransom",
    "hint": "Blunted swords, forty riders, one field. Unhorse a knight and his ransom is yours; be taken yourself and you owe the master of games your own.",
    "cost": 4,
@@ -134,7 +134,7 @@
     "lose_text": "Three riders at once and you are down. A squire leads you off the field by the bridle, and the master of games writes your ransom against your name."}
   },
   {
-   "id": "ballad",
+   "id": "ballad", "minutes": 30,
    "label": "Pay the bard to make a ballad of your bouts",
    "hint": "A song in the taverns carries a name further than any purse. A good bard makes you a hero; a bad one makes you a joke the whole town can sing.",
    "cost": 12,
@@ -166,7 +166,7 @@
   "text": "The master of games counts out the gate money without looking at you."
  },
  "friend": {
-  "id": "masters_box",
+  "id": "masters_box", "minutes": 60,
   "label": "Sit in the master's box",
   "hint": "Only for friends: a cushion, a cup, and a word about how a bout will go.",
   "min_friend": 50,

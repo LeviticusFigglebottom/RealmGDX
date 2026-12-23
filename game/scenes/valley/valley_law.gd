@@ -642,6 +642,8 @@ func charge_words(slot: int, charges: Array = []) -> String:
 static func _crime_word(kind: String, subtype: String = "") -> String:
 	if subtype == RESIST_SUBKIND:
 		return "resisting the watch"
+	if subtype == ValleyService.DEED_SUBKIND:
+		return ServiceTerms.words("charge")
 	match kind:
 		"Theft", "Pickpocket":
 			return "theft"
@@ -719,17 +721,37 @@ func charge_known_live(slot: int) -> int:
 		return 0
 	var first := not _known_sig.has(slot)
 	_known_sig[slot] = sig
-	var had := {}
-	for ch: Dictionary in open_charges(slot):
-		had[int(ch.ev)] = true
 	var n := charge_known(slot)
-	if n > 0 and not first:
+	if not first:
 		for ch: Dictionary in open_charges(slot):
-			if not had.has(int(ch.ev)):
+			if int(ch.ev) != 0 and not planted_no_word and not watch_told(int(ch.ev)) and not _called(slot, int(ch.ev)):
 				if not _hue.has(slot):
 					_hue[slot] = []
 				(_hue[slot] as Array).append({"guard": ValleyDeeds.WATCH_CAPTAIN_KEY, "ev": int(ch.ev), "teller": _teller_of(int(ch.ev))})
 	return n
+
+
+static var planted_no_word := false          # tests only (test_w_watch_comes): nobody carries it, as before
+
+
+## Has anybody of the watch heard of crime `ev`? A theft a bystander saw with no guard within HUE_M was charged there and then,
+## but told to nobody, and the hour's look passed it by because it stood on the sheet: "Guards!", and nobody came until the
+## night's report (QA, 2026-12-23). So the hour asks this of every open charge, and whoever saw it carries it to the captain.
+func watch_told(ev: int) -> bool:
+	var s: Object = store()
+	if s == null or not s.events.has(ev):
+		return true          # nothing there to tell
+	for id: int in s.persons.keys():
+		if s.token(int(s.persons[id].role)) == &"role.guard" and not (s.info_row(id, ev) as Dictionary).is_empty():
+			return true
+	return false
+
+
+func _called(slot: int, ev: int) -> bool:
+	for h: Dictionary in _hue.get(slot, []):
+		if int(h.ev) == ev:
+			return true
+	return false
 
 
 ## Who carries crime `ev` to the watch: its victim if they know of it, else the first of the town who does.
@@ -1019,7 +1041,8 @@ func held_count(slot: int) -> int:
 	return n
 
 
-## Lets the slot out when the time is served (or `force`): the held goods and wares come back. {} when not due.
+## Lets the slot out when the time is served (or `force`): the held goods and his own wares come back; what bears the
+## stolen mark stays with the watch, for whoever lost it (QA audit 3: given back, theft paid). {} when not due.
 func release(slot: int, force := false) -> Dictionary:
 	var st := _st(slot)
 	var sn: Dictionary = st["sentence"]
@@ -1035,9 +1058,16 @@ func release(slot: int, force := false) -> Dictionary:
 		if pv is ValleyPurse:
 			(pv as ValleyPurse).reconcile(slot)
 	var back := 0
+	var kept := 0
+	var own: Array = []
+	for r: Variant in (sn.get("held_goods", []) as Array):
+		if r is Dictionary and bool((r as Dictionary).get("stolen", false)):
+			kept += int((r as Dictionary).get("count", 0))
+		else:
+			own.append(r)
 	var led := ledger(slot)
 	if led != null:
-		back = led.put_goods_rows(slot, sn.get("held_goods", []) as Array)
+		back = led.put_goods_rows(slot, own)
 	var stp: Object = store()
 	var d := deeds()
 	var pid := int(d.call(&"person_of", slot)) if d != null else 0
@@ -1047,8 +1077,9 @@ func release(slot: int, force := false) -> Dictionary:
 		stp._touch("persons", pid)
 	st["served_h"] = int(st["served_h"]) + int(sn.get("hours", 0))
 	st["sentence"] = {}
-	_journal(slot, "Let out", "You served your time and the watch let you out. They gave back what they held.")
-	return {"ok": true, "held_inv": held_inv.duplicate(), "items_back": back, "hours": int(sn.get("hours", 0))}
+	_journal(slot, "Let out", "You served your time and the watch let you out. " + ("They gave back what they held." if kept == 0
+		else "They gave back what was yours and kept what was stolen."))
+	return {"ok": true, "held_inv": held_inv.duplicate(), "items_back": back, "items_kept": kept, "hours": int(sn.get("hours", 0))}
 
 
 ## A save from before cloud W kept the watch's hold as UnderworldSim item dictionaries (`held_items`): each becomes

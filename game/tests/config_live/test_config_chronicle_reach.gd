@@ -70,6 +70,8 @@ const PLAYER_KNOBS := {
 	"politics.war_answer_max": {"act": "war", "days": 2},
 	"politics.war_answer_fear": {"act": "war", "days": 2},
 	"politics.war_siege_days": {"act": "war", "days": 14, "terms": false},
+	"politics.war_levy_floor_share": {"act": "war", "days": 1},
+	"politics.war_league_max": {"act": "league", "days": 1, "base": {"politics.model": "living"}},
 	# The salts of streams that draw only while a player is joined: monsters (the live passes' lair draws) and travel
 	# (caravan hazards on the road).
 	"rng.salt.mon": {"act": "", "days": 180, "base": LIVE},
@@ -165,6 +167,12 @@ func _grow_player(sets: Dictionary, preset: String, sc: Dictionary) -> String:
 		print("create_with failed: ", ch.get_error(), " ", str(sets))
 		return ""
 	ch.run_years(JOIN_YEARS)
+	if String(sc.get("act", "")) == "league":        # every ruler's own war table: who would answer his call to a league
+		var said := ""
+		for rv: Dictionary in ch.get_realms():
+			if bool(rv.get("alive", false)) and int(rv.get("leader", 0)) != 0:
+				said += str(ch.war_targets(int(rv.leader)))
+		return said.sha256_text()
 	if String(sc.get("act", "")) == "war":
 		return _grow_war(ch, sc)
 	# The realm with the most officials and nobles, one of them to adopt, and its first settlement.

@@ -89,6 +89,7 @@
       "waited": "You wait {h} h {m} min. It is {now}.",
       "waited_h": "You wait {h} h. It is {now}.",
       "no_wait_fight": "Not with a fight on your hands.",
+      "no_wait_battle": "Not while the lines are fighting. Nobody rests until the field is settled.",
       "no_wait_below": "Down here there is no telling the hour. Get out first.",
       "inn_title": "The Sunken Flagon",
       "inn_night": "A room for the night is {rate} copper. You will sleep until first light ({wake}).",

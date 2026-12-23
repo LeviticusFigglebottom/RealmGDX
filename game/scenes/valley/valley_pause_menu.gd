@@ -613,6 +613,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	# owner (LivingValley / the orchestrator close it); it never opens the pause menu over the card.
 	if not visible and orch is WorldHudOrchestrator and (orch as WorldHudOrchestrator).is_interaction_card_open():
 		return
+	# Cloud Y: Esc in a talk belongs to the talk. After a trip or a load the menu stands behind the talk in the tree and
+	# had the key first: it opened over the conversation, and the conversation never closed.
+	if not visible and orch is WorldHudOrchestrator and (orch as WorldHudOrchestrator).is_dialogue_open():
+		return
 	if orch is WorldHudOrchestrator and (
 		(orch as WorldHudOrchestrator).is_screens_open()
 		or (orch as WorldHudOrchestrator).is_dev_console_open()
