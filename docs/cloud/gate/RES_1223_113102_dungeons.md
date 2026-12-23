@@ -1,12 +1,15 @@
-# Result 1223_113102_dungeons (part, 28 to come, 12:32 UTC, by GT8)
+# Result 1223_113102_dungeons (part, 25 to come, 12:34 UTC, by GT8)
 - branch: claude/prod-content@9d3e7139; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|
+| BASE_test_db_kinds | 0 | 84 | 0 | 0 |
 | content_12seeds | 1 | 224 | 0 | 0 |
 | kept | 0 | 666 | 0 | 0 |
 | kept_plant_ignore | 1 | 613 | 0 | 0 |
 | kept_plant_wide | 1 | 568 | 0 | 0 |
+| test_db_judge | 1 | 101 | 0 | 0 |
+| test_db_judge_live | 0 | 66 | 0 | 0 |
 | test_db_kinds | 1 | 114 | 0 | 0 |
 | test_s_site_dungeon_reach | 1 | 125 | 0 | 1 |
 | test_site_dungeon_plan | 1 | 478 | 0 | 0 |
@@ -17,6 +20,11 @@
 | test_valley_site_dungeon_mount | 0 | 269 | 0 | 3 |
 
 All 27 rows whole: `RES_1223_113102_dungeons_rows.md` (GT8 may push only RES_*.md files, so not in rows/*.jsonl; every line is one row).
+
+**BASE_test_db_kinds** (rc=0, 84 s)
+```
+SUMMARY: 21/21 PASS, 0 FAIL
+```
 
 **content_12seeds** (rc=1, 224 s)
 ```
@@ -53,6 +61,26 @@ SUMMARY test_site_kept: 7 passed, 1 failed
   [PASS] KE4 the save has the plan (3214 letters), and it is the one he gets
   [PASS] KE5 the catacomb entered today is the same under another planner: true
 SUMMARY test_site_kept: 7 passed, 1 failed
+```
+
+**test_db_judge** (rc=1, 101 s)
+```
+  [FAIL] [J1b] every judged plan lints clean -- ["barrow t1 s3 [\"DEN_TOO_BIG:5 rooms, 1 levels\"]", "barrow t1 s5 [\"DEN_TOO_BIG:6 rooms, 1 levels\"]", "beast_nest t1 s2 [\"DEN_TOO_BIG:6 rooms, 1 levels\"]", "beast_nest t1 s3 [\"DEN_TOO_BIG:5 rooms, 1 levels\"]"]
+test_db_judge: 11 passed, 1 failed
+(tail)
+  [PASS] [J3] no two kinds more alike than 0.50, nor than 0.60 in shape, dwellers, hazards and puzzles (most alike: 0.40 barrow~haunted_manor) -- []
+  [PASS] [F1] a kind with no way out after the boss fails the check on every seed (6/6)
+  [PASS] [F2] a way out that is only S's one-way door far from the boss fails WAY_OUT_LONG
+  [PASS] [F3] a plan whose boss offers no such ending fails NO_CHOICE
+  [PASS] [F4] a copy of the barrow with every room renamed is flagged alike (1.00)
+  [PASS] [F4b] the same copy given another boss, moment, choice and way out is still flagged by its built parts (score 0.50, built 1.00)
+  [PASS] [F5] a roost whose boss is a lich fails NOT_OWN_BOSS
+test_db_judge: 11 passed, 1 failed
+```
+
+**test_db_judge_live** (rc=0, 66 s)
+```
+test_db_judge_live: 6 passed, 0 failed
 ```
 
 **test_db_kinds** (rc=1, 114 s)
