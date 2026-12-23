@@ -41,3 +41,6 @@ After `1223_051141_lead`: the unanswered half of `1223_020935` (worldgen, ways 0
 
 ## 2026-12-23 12:02 ET, from the lead: the playtest round goes on, on the newer tip
 `claude/pc-playtest3` is a3cfded76f3323615c80875492c3ab9d3915db40 now (the map, trips saved where he stands, the settings count). **Go on with what is left of `1223_155637_one-playtest3` on that sha** (build and import once), and do not repeat what is green, except these, which the map or the cure touch: test_map_truth, test_compass_goal, test_hud_layout, test_ten_screens_host, test_m6_integrated, test_config_validator_and_calendar_hud, test_grand_full_game_e2e, test_w_travel_live. Note at each row which sha it ran on. This round goes before the other core rounds.
+
+## 2026-12-23 12:36 ET, from the lead: the playtest branch has moved
+`claude/pc-playtest3` = **85539dd183d47636e6a1b48f28639e133c2f987b**. New since a3cfded76: a shut door's leaf in dungeons (4 files), swords put away in a town at peace, the left hand on drawing, how a long skirt stands. Go on with your rows from here on this sha; do not start again. Rows already green that touch rig, warband, encounter_actor, dungeon paths or bosses: repeat those at the end, and name them.
