@@ -1,7 +1,7 @@
 # RES 1223_155637_one-playtest3
-- **in work, 198 to go**, GT7, 2026-12-23 16:17 UTC. claude/pc-playtest3 b39e1a4d5, the core profile, **rows 1 to 228** (GT3 has 229 to 457 in its own file).
+- **in work, 193 to go**, GT7, 2026-12-23 16:18 UTC. claude/pc-playtest3 b39e1a4d5, the core profile, **rows 1 to 228** (GT3 has 229 to 457 in its own file).
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **30 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 13 suites.
+- **35 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 15 suites.
 
 - GT3's share, rows 229 to 457 (test_sk_might to the end), is in its own answer; `test_fix_companions` runs there first of all.
 
@@ -9,4 +9,4 @@
 none
 
 ## Green (seconds)
-input_lint 8, raw_rng_lint 18, mouse_capture_lint 8, shortcut_clash_lint 2, verify_release_readiness 2, test_every_script_loads 106, test_bout_and_guard 147 (orphans/leak lines), test_every_foe_hurts 92 (orphans/leak lines), test_yard_lessons_near 271 (orphans/leak lines), test_foes_come 302 (orphans/leak lines), lint_player_singleton 2, test_bare_foes_aim 109 (orphans/leak lines), test_shots_and_shrubs 68 (orphans/leak lines), test_step0_core 32, test_water_query_wired 30, test_mod_pack_multi_layer_stress 2 (orphans/leak lines), test_overhaul_p4_valley_world 95 (orphans/leak lines), test_commands 2, test_theme_fantasy_digest 8, test_theme_data 32, test_data_packs 123, test_m10_prehistoric_session_e2e 38 (orphans/leak lines), test_theme_data_layers_ops 2, test_b5_second_theme_journey 105 (orphans/leak lines), test_zero_raw_rng_determinism 4 (orphans/leak lines), test_m10_second_theme_gate 42, test_world_grammar 42, test_w_ledger_barter 171 (orphans/leak lines), test_day_clock 6 (orphans/leak lines), test_craft_cache_roundtrip 42
+input_lint 8, raw_rng_lint 18, mouse_capture_lint 8, shortcut_clash_lint 2, verify_release_readiness 2, test_every_script_loads 106, test_bout_and_guard 147 (orphans/leak lines), test_every_foe_hurts 92 (orphans/leak lines), test_yard_lessons_near 271 (orphans/leak lines), test_foes_come 302 (orphans/leak lines), lint_player_singleton 2, test_bare_foes_aim 109 (orphans/leak lines), test_shots_and_shrubs 68 (orphans/leak lines), test_step0_core 32, test_water_query_wired 30, test_mod_pack_multi_layer_stress 2 (orphans/leak lines), test_overhaul_p4_valley_world 95 (orphans/leak lines), test_commands 2, test_theme_fantasy_digest 8, test_theme_data 32, test_data_packs 123, test_m10_prehistoric_session_e2e 38 (orphans/leak lines), test_theme_data_layers_ops 2, test_b5_second_theme_journey 105 (orphans/leak lines), test_zero_raw_rng_determinism 4 (orphans/leak lines), test_m10_second_theme_gate 42, test_world_grammar 42, test_w_ledger_barter 171 (orphans/leak lines), test_day_clock 6 (orphans/leak lines), test_craft_cache_roundtrip 42, test_valley_load_stress 88 (orphans/leak lines), test_load_paths 44, test_tavern_interior 66, test_landmarks_dry 60, test_living_clock 52 (orphans/leak lines)
