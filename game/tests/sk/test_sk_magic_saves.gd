@@ -164,8 +164,11 @@ func _road() -> void:
 	r = _plain()
 	var now := field.statuses(id)
 	var c := _caster()
+	var begun := 0.0                                  # (he may have begun a spell since the load: what it cost him counts)
+	if int(c.stats.begun) > 0:
+		begun = float((c.casting if not c.casting.is_empty() else c.spells[0]).get("cost", 0.0)) * int(c.stats.begun)
 	_gate("MS2", was.size() == 3 and _same(was, now) and is_equal_approx(marks[0], float(r.get("sf_bare", 0.0))) and is_equal_approx(marks[1], float(r.get("sf_deal", 1.0))) \
-		and marks[0] > 0.0 and absf(c.will - his) < c.will_max * 0.25 and c.will < c.will_max * 0.9, "rot, water and earth on a toll-taker, the caster's Will: as they were",
+		and marks[0] > 0.0 and absf(c.will + begun - his) < c.will_max * 0.25 and c.will < c.will_max * 0.9, "rot, water and earth on a toll-taker, the caster's Will: as they were",
 		"%s -> %s, armour less %.2f -> %.2f, his Will %.1f -> %.1f of %.0f" % [was, now, marks[0], r.get("sf_bare", 0.0), his, c.will, c.will_max])
 	var me := field.pack_slot(slot)
 	_gate("MS3", hero.size() == 4 and absf(float(me.get("will_m", 0)) - float(hero.get("will_m", -99999))) < 2500.0 \
