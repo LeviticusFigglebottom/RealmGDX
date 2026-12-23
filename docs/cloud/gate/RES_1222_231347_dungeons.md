@@ -32,3 +32,9 @@ FAIL the old save: its own ground but for the barrow's stair: without the stair 
 | test_home_land, plant=stay | red, as it must be | 849 | FAIL the old save: its own ground but for the barrow's stair: without the stair b14cbf9f30d9b383 (was 2b7e99e4c1439093), 264 cells cut in [P: (-15.5, 136.25), S: (3.0, 5.5)], 24 changed outside it [(-15.375, 136.125), (-15.125, 13 <br> FAIL saved again and loaded: its own ground but for the barrow's stair: without the stair b14cbf9f30d9b383 (was 2b7e99e4c1439093), 264 cells cut in [P: (-15.5, 136.25), S: (3.0, 5.5)], 24 changed outside it [(-15.375, 136.125), (- <br> FAIL saved on the passage's floor: the hero stands on the stair (1.00 m over it, 0.00 m from its middle, 0.00 m from where he was) <br> FAIL and what he laid down lies on the step in his reach ((-14.0, 10.0, 137.5)) <br> FAIL saved at its wall: the hero stands on the stair (-3.27 m over it, 14.00 m from its middle, 0.02 m from where he was) <br> FAIL and what he laid down lies on the step in his reach ((0.0, 0.0, 0.0)) <br> FAIL a horse left in the passage stands before the arch (136.00 m out) |
 
 SCRIPT ERROR 9
+
+## 00:05 UTC, beyond the request: test_valley_site_dungeon_mount on d934385a, alone on the box: 20/21, SM2 red
+```
+[FAIL] SM2 at the entry the key is the way out (prompt '[E] Climb back up', out at (8184.634, 1.508895, 533.0581))
+```
+- The words stand there, but after the key he is still below: that place is in the dungeon's space. On 924cbb6b the same check brought him out at (-880.0, 53.0, 70.05). One run so far; it is repeated twice here and once on 924cbb6b.
