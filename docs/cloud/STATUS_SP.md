@@ -3,7 +3,7 @@
 ## Now
 | Part | Branch | Commit | State | Gates |
 | --- | --- | --- | --- | --- |
-| The ledger | `claude/cloud-hub` `SPEC_LEDGER.md`; data and checks `tools/spec_ledger/` on `claude/cloud-sp-gauges` | see log | 661 rows, coarse | own check 0 faults, 8 planted faults caught |
+| The ledger | `claude/cloud-hub` `SPEC_LEDGER.md`; data and checks `tools/spec_ledger/` on `claude/cloud-sp-gauges` | see log | 616 rows | own check 0 faults, 8 planted faults caught |
 | Gauge: world events | `claude/cloud-sp-gauges` `tools/gauges/world_events.py` | same | runs, 3 minutes | 2 planted faults caught |
 | Gauge: determinism | same, `tools/gauges/same_history.py --valley` | same | runs, 7 minutes beside three others | 2 planted faults caught, 1 difference found |
 | Gauge: breadth | `claude/cloud-sp-breadth` | cb6e462c8 | in work | - |
@@ -12,7 +12,7 @@
 
 Measured tree: `claude/one` ad69750d3; the gauges ran on 533491564 (no `chronicle/` source changed between them). None of the gauges is in a CI list yet.
 
-**661 demands: 18 met by a player, 428 partial, 96 built but not reached, 71 missing, 48 not measured.** The widest single cause: the country is off (`REALM_REGION`), and most of rows 2 to 6 wait behind it.
+**616 demands (45 doubles folded): 18 met by a player, 398 partial, 89 built but not reached, 67 missing, 44 not measured.** The widest single cause: the country is off (`REALM_REGION`), and most of rows 2 to 6 wait behind it.
 
 **From 533491564 to ad69750d3.** Up: V52 the six hand-made dungeons are in the tree (missing -> built, not reached, they lie in the country); V64 bosses by all three answers (missing -> partial, 71 of 75). Down: none. Better inside their state: V05 a preset's rules reach the valley, V84 the horse leaves the river, V157 the night watch takes the night. V190, two journeys on one seed, is still open there: Z took the repair out again to wait for the trial.
 
@@ -25,7 +25,7 @@ Measured tree: `claude/one` ad69750d3; the gauges ran on 533491564 (no `chronicl
 ## What the world-events gauge found (6 presets, 10 seeds, 300 years)
 - No festival and no crown taken by force in 60 histories.
 - Sieges are common (55 to 1,386 a century by preset), yet no event is written for one, so nobody remembers it.
-- A town that starves for 149 years; median famine half a year.
+- Famines last half a year in the median, but 1.4 % last over five years, the longest 149 years (S05).
 - 75 % of wars and all plagues name no cause. No notable holds a succession or a realm's fall in memory a month later; wars are remembered.
 - The world is never quiet: longest stretch without a great event 18.6 years, median 4.6.
 
