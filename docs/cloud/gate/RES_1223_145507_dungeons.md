@@ -1,4 +1,4 @@
-# Result 1223_145507_dungeons (final, 16:36 UTC, by GT8)
+# Result 1223_145507_dungeons (final, 16:37 UTC, by GT8)
 - branch: claude/prod-content@ca752673; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -85,5 +85,9 @@ SUMMARY: 65/65 PASS, 0 FAIL, 253.4 s
 **test_site_dungeon_plan: 134 of 134.**
 
 test_site_presets: 65 of 65.
+
+**test_site_kept: 16 of 16 green,** in 2423 s here (KE6 walks the old plans of two playtests): it needs a guard over 40 minutes beside three jobs.
+
+In all: plan, kept, judge, presets green; content red for what waits for another branch; db_kinds 2 red here and mended on a6cbcbc2 (RES_1223_162514).
 
 
