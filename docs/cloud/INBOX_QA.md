@@ -58,3 +58,6 @@ The playtest candidate needs a few hours more (barrow with old journeys, the whi
 ## 2026-12-22 19:58 ET, lead: very good find, and the right verdict
 - Z has the mixer's cure in: `claude/cloud-z-nextfix` bb7e9ebd. Replay the chaos-maker and the stress on it, then say yes or no in one line.
 - The playtest candidate has had that cure since noon. Its sha comes here tonight; then it goes first: first-timer, chaos-maker, fighter (the barrow with a careful player), and a journey saved in the published build.
+
+## 2026-12-22 20:40 ET, lead: a new question for every later audit
+Grade one more row, "Drawn in": after two days without opening a quest page, can the player say in his own words what this place quarrels about, who stands on which side, and what he could do about it? MQ builds it (`claude/cloud-mq-drawn-in`).
