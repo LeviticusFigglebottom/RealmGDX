@@ -281,6 +281,10 @@ func _call_step(slot: int, w: Dictionary) -> void:
 			_tell(slot, "call_lapsed", words("call.lapsed") % _realm_name(threat))
 
 
+static func _after(line: String) -> String:
+	return "" if line == "" else " " + line
+
+
 func _realm_name(id: int) -> String:
 	for r: Dictionary in _ch().call(&"get_realms"):
 		if int(r.id) == id:
@@ -313,6 +317,25 @@ func _offer_call(slot: int, k: Dictionary, key: String) -> void:
 		"show_hints": true, "realm_material": words("card_material")}})
 
 
+## Why a war was declared, in a sentence a herald would say: the grievance the Chronicle names, then the temper of the ruler who
+## declared it (SPEC_LEDGER V155). "" where nothing is known.
+static func why_war(row: Dictionary) -> String:
+	if not row.has("why_ruler"):
+		return ""
+	var who := String(row.why_ruler)
+	var kind := String(DirectiveDesk._event_kind_name(int(row.get("why_kind", 0)))) if row.has("why_kind") else ""
+	var key := {"SettlementCaptured": "town", "Sacked": "sack", "Revolt": "rising", "Inheritance": "claim", "AllianceCall": "league", "Battle": "battle", "Peace": "old_war", "SiegeLaid": "siege",
+		"Famine": "hunger", "Succession": "new_crown"}.get(kind, "none") as String
+	if bool(row.get("why_ours", false)) and key in ["town", "sack", "battle", "siege"]:
+		key = "more"                                  # their own victory once: they come for the rest
+	var line := words("why." + key)
+	if line.count("%s") == 2:
+		line = line % [who, String(row.get("why_town", ""))]
+	elif line.count("%s") == 1:
+		line = line % who
+	return line + " " + words("why.temper." + String(row.get("why_temper", "plain"))) % who
+
+
 ## War brought to his realm: both hosts by number, who stands with him, and what he can still do tonight.
 func _offer_brought(slot: int, w: Dictionary, war: Dictionary) -> void:
 	var row: Dictionary = war.row
@@ -328,7 +351,7 @@ func _offer_brought(slot: int, w: Dictionary, war: Dictionary) -> void:
 			choices.append({"id": String(o.id), "text": words("brought.league"), "hint": String(o.hint), "enabled": true})
 	_enqueue({"slot": slot, "kind": "brought", "key": String(war.key), "spec": {
 		"title": words("brought.title"), "subtitle": String(vars.enemy),
-		"body": words("brought.body") % String(vars.enemy) + (words("brought.beside") % RealmWatch._sentence_case(DirectiveDesk.answer_names(beside)) if not beside.is_empty() else words("brought.alone")),
+		"body": words("brought.body") % String(vars.enemy) + _after(why_war(row)) + (words("brought.beside") % RealmWatch._sentence_case(DirectiveDesk.answer_names(beside)) if not beside.is_empty() else words("brought.alone")),
 		"facts": facts, "choices": choices, "show_hints": true, "realm_material": words("card_material")}})
 
 
@@ -457,7 +480,7 @@ func _war_step(slot: int, w: Dictionary, war: Dictionary) -> void:
 	if not _told(slot, "decl|" + key):
 		_mark(slot, "decl|" + key)
 		if bool((war.row as Dictionary).get("brought", false)):
-			_tell(slot, "declared", words("brought") % [vars.enemy, vars.realm, vars.capital, vars.men, vars.their_men, vars.a_day])
+			_tell(slot, "declared", words("brought") % [vars.enemy, vars.realm, vars.capital, vars.men, vars.their_men, vars.a_day] + _after(why_war(war.row)))
 			_offer_brought(slot, w, war)
 		elif bool(war.decree):
 			_tell(slot, "declared", words("declared") % [

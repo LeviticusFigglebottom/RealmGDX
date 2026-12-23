@@ -1272,6 +1272,27 @@ Array Chronicle::war_terms(int64_t actor_id) const {
         d["realm"] = (int64_t)e; d["realm_name"] = S(theme::realm_name(w, e));
         d["town"] = (int64_t)town; d["town_name"] = S(theme::town(w, town));
         d["days"] = (int64_t)((w.tick - war.since) / chr::TICKS_PER_DAY); d["since"] = (int64_t)war.since;
+        // Why (SPEC_LEDGER V155): the grievance the war names, as its event kind, place and year, whether it was theirs, and the temper
+        // of the ruler who declared it, the strongest of his that makes for war.
+        if (war.cause && chr::id_index(war.cause) < w.events.size()) {
+            const chr::Event& we = w.event(war.cause);
+            const chr::EntityId by = we.kind == chr::EK_WAR_DECLARED ? we.actors[0].id : 0;
+            d["declared_by"] = (int64_t)by;
+            if (we.causes[0] && chr::id_index(we.causes[0]) < w.events.size()) {
+                const chr::Event& g = w.event(we.causes[0]);
+                d["why_kind"] = (int64_t)g.kind; d["why_subkind"] = (int64_t)g.subkind; d["why_year"] = (int64_t)chr::year_of(g.tick);
+                d["why_town"] = g.place && chr::id_type(g.place) == chr::T_SETTLEMENT ? S(theme::town(w, g.place)) : String();
+                d["why_ours"] = g.actors[0].id == by;                 // the grievance is a deed of the declaring realm's own (an old victory)
+            }
+            const chr::EntityId rl = we.actors[2].id;
+            if (rl && w.person_exists(rl)) {
+                const chr::Person& r = w.person(rl);
+                static const std::pair<int, const char*> kT[] = {{chr::T_GREEDY, "greedy"}, {chr::T_AMBITIOUS, "ambitious"}, {chr::T_BOLD, "bold"}, {chr::T_HOT, "hot"}, {chr::T_PIOUS, "pious"}, {chr::T_LOYAL, "loyal"}};
+                int best = 15; const char* t = "plain";
+                for (auto& k : kT) if (r.traits[k.first] > best) { best = r.traits[k.first]; t = k.second; }
+                d["why_temper"] = String(t); d["why_ruler"] = S(theme::person_name(w, rl));
+            }
+        }
         d["decree"] = chr::directive_war(w, fid, e); d["upkeep_day"] = chr::war_upkeep_day(w, fid);
         d["enemy_army"] = (int64_t)w.faction(e).army;
         d["levy_cost"] = (int64_t)chr::war_levy_cost(w, fid, war.since);
