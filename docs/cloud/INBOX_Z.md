@@ -383,3 +383,10 @@ PC batch 2 is now **9f1d60db6ae3aab247e5337bcfd6d9a9f5e86595** (`claude/pc-one-b
 ## 2026-12-23 07:10 ET, lead: the owner played the published playtest (34a68b2fa)
 Their verdict, before all polish: (1) the quest objective is not on the compass in the guided beginning: true, only three fixed places are ever drawn there; (2) the map looks bad; (3) the standing pose is stiff; (4) sheathed sword and shield do not touch the body; (5) the shield is held raised without need. Owners: 1 and 2 = the new interface lane on the PC (`claude/prod-ui-compass`), 3 to 5 = motion (`claude/prod-motion-stand`).
 **For you:** nothing to do; batch 3 now stands at af736fffa94cdd7a17245c134bcbefeb58c7c327 and still waits for the memory of the sweep. The two new branches will come first in batch 4.
+
+## 2026-12-23 07:15 ET, lead: STOP for batches 1 to 3
+**Do not take `pc-one-batch1`, `pc-one-batch2` or `pc-one-batch3` into next5 or anywhere else.** If batch 2 is already in a local join, take it out by going back to the commit before that merge. Found by GT4 and GT5, all from the natural slopes (merge 9037f89c, in batch 2 and 3):
+1. `test_home_land`: an old journey loses the ground and the 35 houses it was played on.
+2. `ferry_landing` and the waystones cathedral, wayfarer and physick find no clear ground: gone from the valley. FIT7 told us so and I took it for a fault of the test.
+3. Static memory of the country starts at 2130 MB, on batch 1 at 1232.
+Batch 1 alone has the sweep's +61 MB (48 allowed), cause open. I name a new branch when these are mended; until then next4 and next5 go on without the PC's batches.
