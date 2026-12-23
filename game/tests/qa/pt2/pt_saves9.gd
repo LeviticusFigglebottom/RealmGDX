@@ -110,6 +110,10 @@ func begin() -> void:
 		await through_the_flagon(la)
 		if p.v == null:
 			return
+	if arg.has("trip"):
+		await trip(la)
+		if p.v == null:
+			return
 	await p.teleport(Vector3(float(arg.get("x", "12")), 0, 30))
 	await p.idle(0.8)
 	if arg.has("iron"):
@@ -192,12 +196,19 @@ func open_up(part: String) -> bool:
 		for _i in 40:
 			await process_frame
 		print("[s9] the Load page: %s" % words(menu))
-		var ls: Array = menu.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.is_visible_in_tree() and b.text == "Load" and not b.disabled)
+		var ls: Array = menu.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.is_visible_in_tree() and b.toggle_mode and not b.disabled)
 		var n := int(arg.get("n", "0"))
+		print("[s9] rows: %s" % str(ls.map(func(b: Button) -> String: return b.name)))
 		if n >= ls.size():
-			print("[s9] only %d can be loaded" % ls.size())
 			return false
-		(ls[n] as Button).pressed.emit()
+		(ls[n] as Button).button_pressed = true
+		(ls[n] as Button).pressed.emit()                       # the row, then the page's Load
+		for _i in 10:
+			await process_frame
+		for b: Button in menu.find_children("*", "Button", true, false):
+			if b.is_visible_in_tree() and b.text == "Load" and not b.disabled:
+				b.pressed.emit()
+				break
 	elif String(arg.get("by", "")) == "enter":
 		var f := menu.get_viewport().gui_get_focus_owner()
 		print("[s9] the title's focus: %s" % (f.name if f != null else "nothing"))
@@ -233,3 +244,28 @@ func fall() -> void:
 	var r := p.v.save_before_leaving()
 	print("[s9] Save and leave: ok %s" % str(r.get("ok")))
 	await p.idle(1.5)
+
+
+## F7 to the hamlet and back again by the waypost's own buttons.
+func trip(la: RealmLauncher) -> void:
+	for want: String in ["hamlet", "valley"]:
+		p.raw_key(KEY_F7, true)
+		await create_timer(0.1).timeout
+		p.raw_key(KEY_F7, false)
+		await create_timer(1.0).timeout
+		var dep: Button = null
+		for b: Button in root.find_children("*", "Button", true, false):
+			if b.is_visible_in_tree() and not b.disabled and b.text.containsn("depart for " + want):
+				dep = b
+		if dep == null:
+			print("[s9] no way to the %s" % want)
+			return
+		p.v = null
+		dep.pressed.emit()
+		var t := Time.get_ticks_msec()
+		while la.active_scene_id != want and Time.get_ticks_msec() - t < 150000:
+			await process_frame
+		await create_timer(4.0).timeout
+		print("[s9] F7: scene '%s'" % la.active_scene_id)
+	await adopt(la)
+	print("[s9] back from the trip: %s" % (who() if p.v != null else "no valley"))

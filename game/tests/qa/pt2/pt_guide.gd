@@ -187,6 +187,19 @@ func more() -> void:
 
 
 func stall_and_rack() -> void:
+	await p.key("F1")
+	await p.idle(0.5)
+	print("[f1] %s" % visible_text(p.v.hud.controls_help))
+	await p.key("F1")
+	p.v.player_actor.hp = 40.0
+	await p.key("I")
+	await p.idle(0.6)
+	await p.close_all()
+	var h0 := p.v.player_actor.hp
+	var nt := p.toasts.size()
+	await p.key("EQUAL")
+	await p.idle(1.0)
+	print("[=] health %.0f -> %.0f, said %s" % [h0, p.v.player_actor.hp, str(said_since(nt))])
 	for round_n in 3:
 		for o: Dictionary in p.v._deeds_presenter().observers():
 			if ValleyPeople.stall_keeper_near(p.v.session.deeds.ensure(), [o], o.pos, 1.0) == 0:
@@ -213,7 +226,7 @@ func stall_and_rack() -> void:
 			var n0 := p.toasts.size()
 			await p.key("E")
 			await p.idle(1.0)
-			print("[rack] page open %s: %s, said %s" % [str(p.v._exchange_open()), visible_text(p.v.valley_gear), str(said_since(n0))])
+			print("[rack] page open %s: %s, said %s" % [str(p.v._exchange_open()), await all_text(p.v.valley_gear), str(said_since(n0))])
 			await p.close_all()
 			return
 	print("[rack] not found")
@@ -389,3 +402,17 @@ func keys() -> void:
 	await p.close_all()
 	print("[key] F5 %s" % await p.save_key())
 	print("[key] F9 %s" % await p.load_key())
+
+
+## The rack's whole list: every row picked once, its name, kind and price as they stand on the page.
+func all_text(n: Node) -> String:
+	var out: Array = []
+	for i in 60:
+		var rows: Array = n.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.is_visible_in_tree() and not ["Close", "Buy", "Sell", "For sale", "Your pack"].has(b.text))
+		if i >= rows.size():
+			break
+		(rows[i] as Button).pressed.emit()
+		for _i in 4:
+			await process_frame
+		out.append(visible_text(n).get_slice("Your pack | ", 1).left(80))
+	return "\n    ".join(out)
