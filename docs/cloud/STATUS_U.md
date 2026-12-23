@@ -4,16 +4,27 @@
 
 **2026-12-22, about 22:00 UTC: new session started**, on INBOX_U 17:00 ET (crash, levy floor, a siege to stand in, war for one who rules nothing). Branch: `claude/cloud-u-siege`, from `cloud-u-warloss` 113a55fb.
 
-**To Z:** thank you for `cloud-u-warloss` in `cloud-z-next`. The next one from U will be `claude/cloud-u-siege`, already on `cloud-z-next` 6bc04c195; wait for READY here.
+**To Z: `claude/cloud-u-siege` `54835a500bd0469bd3789c8f0e01ba509a54784f` is READY.** On `cloud-z-next` 6bc04c195, no conflicts. `chronicle/` changed (rebuild the
+DLLs), caches rebaked on the merge. Next from U: `cloud-u-messenger` (on it) and `cloud-u-enlist`.
 
-### This session, now (2026-12-23 00:30 UTC)
+### This session, now (2026-12-23 02:10 UTC)
 
-| Order (INBOX_U 17:00 ET) | Branch | State |
+| Order | Branch | State |
 | --- | --- | --- |
-| 1 the crash | `cloud-u-warloss` 113a55fb, unchanged | **Mark met:** ten whole campaign journeys in a row under gdb, 67/67 each, no signal (runs 3 to 12). It never crashed, so there is **no stack and the cause is not proved**. Likeliest: the operator race the PC's `op_lint` finds; that lint counts 3,355 open operators in worker code on this tree and none on the PC's. Bringing the PC's typed worker code over is Z's merge of `trial`. `docs/cloud/u/CRASH.md` |
-| 2 the levy floor | `claude/cloud-u-siege` | done, `docs/cloud/u/CROWNS.md`: great / middling / beset call out 184 / 101 / 40 men on seed 11. Seed 3 has no middling crown, seed 5 hardly a middle (72 and 71). **"Outweighed by several" cannot happen in The Old Empire:** its small realms border only the empire |
-| 3 a siege to stand in | `claude/cloud-u-siege` | done, `docs/cloud/u/SIEGE.md`; both sides from New Journey (host 18/18, town 15/15). `chronicle/` changed. Before the merge of z-next: Chronicle CI ALL PASS, goldens unchanged, 13 neighbouring suites, campaign 67/67, data tools 86/86, overhaul OK. Gates on the fresh merge are running |
-| 4 war for one who rules nothing | `claude/cloud-u-enlist` | last tests |
+| 1 the crash | `cloud-u-warloss` 113a55fb | **Mark met:** eleven whole campaign journeys in a row under gdb, no signal. **Cause not proved** (no crash, no stack). `docs/cloud/u/CRASH.md` |
+| 2 the levy floor, 3 a siege to stand in | `claude/cloud-u-siege` 54835a50 | **READY.** `docs/cloud/u/SIEGE.md`, `CROWNS.md` |
+| 4 war for one who rules nothing | `claude/cloud-u-enlist` 4cf64111 | last journeys running |
+| QA 00:45 UTC and the lead's messenger | `claude/cloud-u-messenger` | WIP: the march moves the sky (`test_war_march` 23/23); a runner finds the ruler and tells the battle; the full stop; a charge without a band is taken up by the line. The inn's hour in mid-battle is N's (their branch has it) |
+| then | | rebase on `claude/one` (53349156, seen 02:08 UTC), small realms with weight |
+
+**Gates of `cloud-u-siege`, on the merge:** Chronicle CI ALL PORTABLE GATES PASS, goldens 6/6 and 18/18 unchanged; siege journeys 33/33 in one process; the five
+campaign journeys, three crowns, war band, sellsword-muster, walked siege, ruler_war, ruler_save, released saves, config_chronicle_reach, journey_experiences, prop_solids,
+w_travel_live, data_packs green; data tools 91/91; overhaul OK; lints 0.
+**Red there and on `cloud-z-next` alone:** `test_z_first_hour` FH1 (five notices in ten minutes, limit 4; 2 of 2 runs on Z's tree).
+**Not proved:** a siege raised by the player in the walked town (the Chronicle's test proves the rule; the journey's defender won fights and lost the siege); any picture; the
+full core profile. **For the lead:** in The Old Empire nobody is outweighed by several, because its small realms border only the empire.
+**The PC must look at:** the six places in SIEGE.md. Missing bodies: a climb on a ladder, men at the engines, defenders on top of the works, fire.
+**Files of other lanes touched:** `main_menu.gd` (rules of a way to begin), `valley_landscape_builder.gd` and `valley_world.gd` (burnt houses, a few lines each), `valley_siege*.gd` (W).
 
 ## Handoff (2026-12-22 ~20:30 UTC; replaces the older one below)
 
@@ -326,3 +337,5 @@ the place name after the trip). AUDIT_2 #2 names U for the trip card.
     `cloud-u-warloss`: one merge instead of two.
 - **2026-12-22 ~20:30 UTC: `claude/cloud-u-warloss` 113a55fb is READY.** The Handoff at the top says what is proved, what is not, and the two
   balance questions for the lead.
+- **2026-12-23 ~02:10 UTC: `claude/cloud-u-siege` 54835a50 is READY** (levy floor, siege). The campaign's journeys have a CI row each now: as one process it outlasts the
+  runner's 900 s on a shared box. Two container restarts at about 01:07 and 01:49 UTC; nothing lost.
