@@ -1,4 +1,4 @@
-# Result 1223_062155_worldgen (06:37 UTC, by GT3)
+# Result 1223_062155_worldgen (06:41 UTC, by GT3)
 - branch: claude/prod-worldgen-near @ f108f742; Godot 4.8-beta5 Linux headless (no GPU), up to 3 other jobs beside; SCRIPT ERROR 0
 - test_country_holds, empty: **green**, 0 SCRIPT ERROR
 - test_country_holds, warm: **green**, 0 SCRIPT ERROR
@@ -12,6 +12,7 @@
 | test_settlement_build | PASS | 88 | 4.0 |
 | test_region_sites | PASS | 101 | 2.2 |
 | test_region_sweep | PASS | 261 | 2.2 |
+| data_tools | PASS | 525 | 1.8 |
 
 test_country_holds, empty:
 ```
@@ -86,3 +87,4 @@ COUNTRY HOLDS: PASS (20/20)
 ## Notes
 - **All green: test_country_holds with an empty folder and warm in the same one, and every other suite so far.** On bda6c70a C3, C5 and C6 were red (1223_053021).
 - The memory rounds (late_ground, held 8, 1, 3, three times) run alone on the box after the motion suites; they stand here as they come.
+- data_tools: 78 of 78 gates.
