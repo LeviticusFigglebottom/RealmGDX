@@ -1099,6 +1099,11 @@ Array Chronicle::get_poi_events() const {
     return out;
 }
 
+// Whether this world's politics or its economy live (politics.model, economy.model): the save's own word, whoever asks.
+bool Chronicle::is_living() const {
+    return ok() && (ch_->world().P.politics_living || ch_->world().P.economy_living);
+}
+
 Array Chronicle::get_fates(int64_t settlement_id, int64_t max_days) const {
     Array out;
     if (!ok()) return out;
@@ -1725,6 +1730,7 @@ void Chronicle::_bind_methods() {
     ClassDB::bind_method(D_METHOD("get_sites", "kind"), &Chronicle::get_sites, DEFVAL(String()));
     ClassDB::bind_method(D_METHOD("get_poi_events"), &Chronicle::get_poi_events);
     ClassDB::bind_method(D_METHOD("get_fates", "settlement_id", "max_days"), &Chronicle::get_fates);
+    ClassDB::bind_method(D_METHOD("is_living"), &Chronicle::is_living);
     // A ruler's war (DIR_DECLARE_WAR, Stage 3 cloud): the realms a declare-war directive can name.
     ClassDB::bind_method(D_METHOD("war_targets", "actor_id"), &Chronicle::war_targets);
     ClassDB::bind_method(D_METHOD("war_terms", "actor_id"), &Chronicle::war_terms);
