@@ -204,6 +204,15 @@ func _trip_to(town: String) -> String:
 	var p0 := p.purse()
 	await p.click_choice([id])
 	await p.frames(60)
+	for _k in 3:                       # whoever waits on the road opens a card: answered, not shut (audit 3)
+		var met := p.read_card()
+		if met.is_empty():
+			break
+		var ans := await p.click_choice(["pay", "listen", "leave", "ride", "help"])
+		print("[trader5] ON THE ROAD %s | %s -> clicked %s, purse %d" % [str(met.get("title", "")), str(met.get("body", "")).left(260), ans, p.purse()])
+		if ans == "":
+			break
+		await p.frames(20)
 	await p.close_all()
 	var here := String(p.v.session.settlement_name())
 	p.log_row("trip", p.hud_prompt(), "click " + id, "in '%s', purse %+d" % [here, p.purse() - p0])
