@@ -83,6 +83,11 @@ static func pick_matter(store: Object, speaker: int, seed: int) -> Dictionary:
 	var tot := 0.0
 	for w: float in ws:
 		tot += w
+	for i in n:      # a host before the walls is two parts in three of what people say, however long the town's other list is
+		if String(ms[i].reason) == "siege" and String(ms[i].stage) == "here":
+			var rest := tot - float(ws[i])
+			ws[i] = maxf(float(ws[i]), rest * 2.0)
+			tot = rest + float(ws[i])
 	var x := R.Local.new(R.mix64(seed ^ speaker)).unit() * tot
 	for i in n:
 		x -= float(ws[i])
