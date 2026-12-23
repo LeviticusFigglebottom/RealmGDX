@@ -1,4 +1,4 @@
-# Result 1223_135439_look-compass (partial, 14:07 UTC, by GT5; 6 of 8)
+# Result 1223_135439_look-compass (partial, 14:07 UTC, by GT5; 7 of 8)
 - taken by GT5, 2026-12-23 13:56 UTC
 - branch: claude/prod-ui-compass @ f026381b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -10,5 +10,6 @@
 | test_orientation_card_moves_on | PASS | 154 | 2.9 | 0 | 1 |
 | test_flagon_first_minute | PASS | 121 | 4.2 | 0 | 1 |
 | test_colour_not_alone | PASS | 39 | 1.9 | 0 | 0 |
+| test_ui_safe_zone | PASS | 60 | 2.5 | 0 | 0 |
 
-Still to come: test_ui_safe_zone, test_z_first_hour
+Still to come: test_z_first_hour
