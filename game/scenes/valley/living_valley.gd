@@ -1928,6 +1928,8 @@ func _wake_clear_of_foes() -> void:
 	_revive_grace_t = DEFEAT_WAKE_GRACE_S
 	if bool(last_defeat.get("water", false)):      # he comes to where he was laid down: the first key he moves by gets him up
 		player_actor.command(&"sit", {"pose": &"sit_ground"})
+		if player_actor.anim != null:
+			player_actor.anim.sit_w = 1.0        # sits as the dark lifts: he was seen standing and going down
 	last_defeat["woke"] = woke
 	last_defeat["woke_at"] = player_actor.global_position
 

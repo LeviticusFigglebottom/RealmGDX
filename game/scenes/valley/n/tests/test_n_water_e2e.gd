@@ -732,6 +732,7 @@ func _drowns(lv: LivingValley, vw: ValleyWater, a: RigActor, slot: int) -> void:
 	while t < 25.0 and a.is_down():
 		await _seconds(0.25)
 		t += 0.25
+	_ok("DROWN", "he sits already as he comes to, he does not stand and go down", a.anim.sit_w > 0.95, "sitting %.2f" % a.anim.sit_w)
 	await _seconds(1.0)
 	var d: Dictionary = lv.last_defeat
 	_ok("DROWN", "he wakes to a rescue told as what it was", bool(d.get("water", false)) and not a.is_down() and a.vitals.hp > 0.0, str(d))
