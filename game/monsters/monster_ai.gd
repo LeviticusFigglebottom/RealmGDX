@@ -26,6 +26,8 @@ var monster_id: int = 1
 var species_id: String = ""
 var species_data: Dictionary = {}
 var monster_data_ref: MonsterData = null
+## Cloud WE: the share of its sight the weather leaves it (WildBestiary, out of doors only; 1.0 under the ground).
+var sight_k: float = 1.0
 
 var cell_pos := Vector3(24.0, 2.0, 24.0)
 var hp: float = 100.0
@@ -410,7 +412,8 @@ func _eval_sim_response_mods(active_sim_responses: Array[String]) -> Dictionary:
 
 
 func _pick_target_slot() -> int:
-	var sight_cells := float((species_data.get("stats", {}) as Dictionary).get("sight_m", 30.0)) * 16.0
+	var sight_m := float((species_data.get("stats", {}) as Dictionary).get("sight_m", 30.0))
+	var sight_cells := (sight_m if sight_k >= 1.0 else WeatherActs.loses_at(sight_m, sight_k, "beast_loses")) * 16.0
 	var slots := actors_by_slot.keys()
 	slots.sort()
 	var best_slot := -1

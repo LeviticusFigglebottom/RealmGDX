@@ -4,7 +4,9 @@ extends RefCounted
 ## stream `crime.witness` = PPL_Witness). Positions are [local] Bubble state, so this runs on the host's Bubble and
 ## its result is frozen into the journaled Deed; the sim never re-derives it.
 ##
-## observers: [{id, pos: Vector3 (eye), facing: Vector3 (unit, y ignored), awake: bool}]
+## observers: [{id, pos: Vector3 (eye), facing: Vector3 (unit, y ignored), awake: bool, sight (optional)}]
+## `sight` (0..1, default 1.0: nothing changes): the share of their sight the weather and the dark leave them now
+## (WeatherActs.sight, put on the rows by whoever draws the people). It shortens how far they see, never how they hear.
 ## los: Callable(from: Vector3, to: Vector3) -> bool (true = clear). In game: a physics or VoxelWorld ray; in tests:
 ## `los_boxes([...AABB])`. Default: always clear.
 ##
@@ -35,8 +37,8 @@ static func witnesses(store: Object, agent: int, victim: int, act_pos: Vector3, 
 		var pos: Vector3 = o.pos
 		var to := act_pos - pos
 		var dist := to.length()
-		var max_d := 10.0 if mode == "lenient" else 18.0
-		if dist > max_d:
+		var max_d := (10.0 if mode == "lenient" else 18.0) * float(o.get("sight", 1.0))
+		if dist > max_d and (mode != "realistic" or dist > HEAR_RANGE):
 			continue
 		var facing: Vector3 = o.get("facing", Vector3.FORWARD)
 		var flat := Vector3(to.x, 0.0, to.z).normalized() if dist > 0.01 else facing
@@ -56,6 +58,16 @@ static func witnesses(store: Object, agent: int, victim: int, act_pos: Vector3, 
 		if out.size() >= 8:
 			break
 	return out
+
+
+## Who would have seen the act on a clear day and did not, for the weather or the dark (ids in id order).
+static func hidden_from(store: Object, agent: int, victim: int, act_pos: Vector3, observers: Array,
+		los: Callable = Callable(), mode: String = "") -> Array:
+	if not observers.any(func(o: Dictionary) -> bool: return float(o.get("sight", 1.0)) < 1.0):
+		return []
+	var clear := observers.map(func(o: Dictionary) -> Dictionary: return o.merged({"sight": 1.0}, true))
+	var saw := witnesses(store, agent, victim, act_pos, observers, los, mode)
+	return witnesses(store, agent, victim, act_pos, clear, los, mode).filter(func(id: int) -> bool: return not id in saw)
 
 
 ## Cloud X B2 law: of the witnesses `ids`, those who could tell who did it while the agent wore a disguise. A fixed,

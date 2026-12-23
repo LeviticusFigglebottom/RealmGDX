@@ -1193,9 +1193,239 @@
     }
   ],
   "town_acts": {
-    "doc": "What the people do about a crisis the town feels (ResidentScheduleTable._town_act; the reason tokens are TownPressure's, PersonStore.town_reasons, worst first). For each reason, the first rule whose window holds the minute and whose `when` lists the planned activity takes share_pm per mille of the people (one RealmRng STREAM_PPL_SCHEDULE draw per person and rule: the same people every day) to its zone and activity; `not_roles` are never taken. A siege keeps people in and thins the market, a fire draws a crowd to the burning home and ruins set them rebuilding it (`at_ruin`: the plan carries `lot`, ruin_lot below, the home the burned dwelling stands for: the people do not know which house the Chronicle counts as ruined), famine and hunger queue them at the granary in the morning and set them quarrelling on the square in the afternoon, plenty fills the market by day and keeps them late at the Flagon. The watch (`not_roles` guard) keeps its posts, and the keeper and the away are never in a `when` list. A calm town (no reasons) is exactly the base schedule (docs/ai-schedules/golden.json).",
+    "doc": "What the people do about a crisis the town feels (ResidentScheduleTable._town_act; the reason tokens are TownPressure's, PersonStore.town_reasons, worst first). For each reason, the first rule whose window holds the minute and whose `when` lists the planned activity takes share_pm per mille of the people (one RealmRng STREAM_PPL_SCHEDULE draw per person and rule: the same people every day) to its zone and activity; `not_roles` are never taken. A siege keeps people in and thins the market, a fire draws a crowd to the burning home and ruins set them rebuilding it (`at_ruin`: the plan carries `lot`, ruin_lot below, the home the burned dwelling stands for: the people do not know which house the Chronicle counts as ruined), famine and hunger queue them at the granary in the morning and set them quarrelling on the square in the afternoon, plenty fills the market by day and keeps them late at the Flagon. The watch (`not_roles` guard) keeps its posts, and the keeper and the away are never in a `when` list. The weather's tokens (weather_wet, weather_hard) come from the sky, not the store (ResidentScheduleTable.sky_turned, set by WeWeatherLife when the weather turns), after a siege or a fire and before every other reason; a rule's `who` names the only people it takes. A calm town (no reasons) is exactly the base schedule (docs/ai-schedules/golden.json).",
     "ruin_lot": "cottage_s",
     "rules": [
+      {
+        "reason": "weather_hard",
+        "doc": "cloud WE: in storm, blizzard or blowing sand (WeatherActs.shelter \"hard\") two keepers cover their goods and go in; the others trade on under the awning, so nobody is shut out of the market.",
+        "from": "05:00",
+        "to": "23:30",
+        "when": [
+          "stall_front",
+          "closing_stall"
+        ],
+        "who": [
+          "dain_copper",
+          "tessa_road"
+        ],
+        "not_roles": [
+          "guard"
+        ],
+        "share_pm": 1000,
+        "zone": "homes",
+        "activity": "at_home"
+      },
+      {
+        "reason": "weather_hard",
+        "doc": "The children are called in.",
+        "from": "05:00",
+        "to": "23:30",
+        "when": [
+          "children_playing",
+          "home_doors"
+        ],
+        "not_roles": [
+          "guard"
+        ],
+        "share_pm": 1000,
+        "zone": "homes",
+        "activity": "at_home"
+      },
+      {
+        "reason": "weather_hard",
+        "doc": "The healer and the priest wait under their own eaves, where whoever needs them finds them.",
+        "from": "05:00",
+        "to": "23:30",
+        "when": [
+          "bench_tending",
+          "bench_alms"
+        ],
+        "who": [
+          "edyth_barrow",
+          "odile_vane"
+        ],
+        "not_roles": [
+          "guard"
+        ],
+        "share_pm": 1000,
+        "zone": "homes",
+        "activity": "sheltering"
+      },
+      {
+        "reason": "weather_hard",
+        "doc": "The Flagon's keeper goes back to her bar.",
+        "from": "05:00",
+        "to": "23:30",
+        "when": [
+          "browsing"
+        ],
+        "who": [
+          "marta_quillfeather"
+        ],
+        "not_roles": [
+          "guard"
+        ],
+        "share_pm": 1000,
+        "zone": "inn_bar",
+        "activity": "innkeeper_tending"
+      },
+      {
+        "reason": "weather_hard",
+        "doc": "Some make for the Flagon, some stand under the eaves, the rest go home (a watchman off his watch too).",
+        "from": "10:00",
+        "to": "22:00",
+        "when": [
+          "browsing",
+          "bench_sitting",
+          "bench_alms",
+          "bench_tending",
+          "home_doors",
+          "seated_home_door",
+          "fishing",
+          "farmer_rows",
+          "kneeling_prayer",
+          "tending_shrine",
+          "loading_cart",
+          "hitching_mule",
+          "checking_caravan"
+        ],
+        "not_roles": [
+          "child"
+        ],
+        "share_pm": 300,
+        "zone": "inn_tables",
+        "activity": "seated_drinking"
+      },
+      {
+        "reason": "weather_hard",
+        "from": "05:00",
+        "to": "23:30",
+        "when": [
+          "browsing",
+          "bench_sitting",
+          "bench_alms",
+          "bench_tending",
+          "home_doors",
+          "seated_home_door",
+          "fishing",
+          "farmer_rows",
+          "kneeling_prayer",
+          "tending_shrine",
+          "loading_cart",
+          "hitching_mule",
+          "checking_caravan"
+        ],
+        "not_roles": [
+          "child"
+        ],
+        "share_pm": 350,
+        "zone": "homes",
+        "activity": "sheltering"
+      },
+      {
+        "reason": "weather_hard",
+        "from": "05:00",
+        "to": "23:30",
+        "when": [
+          "browsing",
+          "bench_sitting",
+          "bench_alms",
+          "bench_tending",
+          "home_doors",
+          "seated_home_door",
+          "fishing",
+          "farmer_rows",
+          "kneeling_prayer",
+          "tending_shrine",
+          "loading_cart",
+          "hitching_mule",
+          "checking_caravan"
+        ],
+        "not_roles": [],
+        "share_pm": 1000,
+        "zone": "homes",
+        "activity": "at_home"
+      },
+      {
+        "reason": "weather_wet",
+        "doc": "cloud WE: in rain and snow only the idle go in: the market, the fields and the forge go on.",
+        "from": "05:00",
+        "to": "23:30",
+        "when": [
+          "children_playing"
+        ],
+        "not_roles": [
+          "guard"
+        ],
+        "share_pm": 1000,
+        "zone": "homes",
+        "activity": "at_home"
+      },
+      {
+        "reason": "weather_wet",
+        "from": "05:00",
+        "to": "23:30",
+        "when": [
+          "bench_tending",
+          "bench_alms",
+          "bench_sitting",
+          "seated_home_door"
+        ],
+        "not_roles": [
+          "guard"
+        ],
+        "share_pm": 1000,
+        "zone": "homes",
+        "activity": "sheltering"
+      },
+      {
+        "reason": "weather_wet",
+        "from": "05:00",
+        "to": "23:30",
+        "when": [
+          "browsing"
+        ],
+        "who": [
+          "marta_quillfeather"
+        ],
+        "not_roles": [
+          "guard"
+        ],
+        "share_pm": 1000,
+        "zone": "inn_bar",
+        "activity": "innkeeper_tending"
+      },
+      {
+        "reason": "weather_wet",
+        "from": "10:00",
+        "to": "20:00",
+        "when": [
+          "browsing"
+        ],
+        "not_roles": [
+          "guard",
+          "child"
+        ],
+        "share_pm": 350,
+        "zone": "inn_tables",
+        "activity": "seated_drinking"
+      },
+      {
+        "reason": "weather_wet",
+        "from": "05:00",
+        "to": "23:30",
+        "when": [
+          "browsing"
+        ],
+        "not_roles": [
+          "guard",
+          "child"
+        ],
+        "share_pm": 300,
+        "zone": "homes",
+        "activity": "sheltering"
+      },
       {
         "reason": "siege_shut",
         "doc": "lane N item 26: while a siege shuts the market (ValleySiegeLook adds this token while ValleySiege.market_shut) the stall keepers, their customers and the road's traders all stay indoors.",
