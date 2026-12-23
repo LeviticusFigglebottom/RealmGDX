@@ -1090,12 +1090,13 @@ func is_riding() -> bool:
 
 ## Plays getting on or off a mount (RigAnimator.begin_mount) after the host has already moved the body: the hips
 ## start from `hips_world` (where they stood beside her, or sat in the saddle) and travel to their new place.
-func begin_mount_clip(kind: StringName, hips_world: Vector3) -> void:
+## `looked`: the way he faced (a body's yaw) until now; he turns with the clip, not in one frame.
+func begin_mount_clip(kind: StringName, hips_world: Vector3, looked := NAN) -> void:
 	if rig == null or anim == null:
 		return
 	var hips := rig.bones[&"hips"] as Node3D
 	var from: Vector3 = (hips.get_parent() as Node3D).global_transform.affine_inverse() * hips_world - (rig.rest[&"hips"] as Vector3)
-	anim.begin_mount(kind, from)
+	anim.begin_mount(kind, from, wrapf(looked - global_rotation.y, -PI, PI) if is_finite(looked) else 0.0)
 	# The body is at its new place already: its pose with it, or one frame shows the old pose there (lane prod-motion).
 	_animate(0.0)
 	rig._tick_posed = -1
