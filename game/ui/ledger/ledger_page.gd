@@ -105,6 +105,7 @@ func _build() -> void:
 	var w := Page.well("Leaf", "LeafPanel" if page_material == "manuscript" else "InnerRecessPanel", 10)
 	add_child(w["panel"])
 	_scroll = w["scroll"]
+	_scroll.custom_minimum_size.y = 170.0      # some lines stay in view; on a lower canvas the window scrolls
 	_list = w["list"]
 	_list.add_theme_constant_override(&"separation", 10)
 	MoreBelow.attach(_scroll, Card.card_ground(null, page_material), "%s  ▾" % _t("screen.words.more_below"))

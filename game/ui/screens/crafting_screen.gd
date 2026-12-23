@@ -975,11 +975,11 @@ func _ensure_ui() -> void:
 	root_v.add_child(_status_lbl)
 
 	# Three columns: what to make, how to work it, and what will come off the anvil.
-	var split := HBoxContainer.new()
+	var split := Page.WordRow.new()        # where the three do not fit, the maker's tag goes under the bench
 	split.name = "CraftingSplit"
 	split.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	split.add_theme_constant_override("separation", 14)
+	split.separation = 14
 	root_v.add_child(split)
 
 	var left_col := VBoxContainer.new()
@@ -1027,8 +1027,11 @@ func _ensure_ui() -> void:
 		var tight := size.x / maxf(text_scale, 0.1) < 600.0
 		bench_panel.size_flags_stretch_ratio = 1.75 if tight else 1.0
 		var gap := 4 if tight else 14
-		if split.get_theme_constant(&"separation") != gap:
-			split.add_theme_constant_override(&"separation", gap)
+		if split.separation != gap:
+			split.separation = gap
+		var need := _bench_words_px(bench_panel)
+		if not is_equal_approx(bench_panel.custom_minimum_size.x, need):
+			bench_panel.custom_minimum_size.x = need
 	resized.connect(share)
 	theme_changed.connect(share)
 	split.sort_children.connect(share)
@@ -1139,6 +1142,8 @@ func _ensure_ui() -> void:
 			_render_preview_card()
 	)
 	bench_v.add_child(_name_edit)
+	_bellows_btn.focus_neighbor_bottom = _bellows_btn.get_path_to(_name_edit)
+	_name_edit.focus_neighbor_top = _name_edit.get_path_to(_bellows_btn)
 
 	# Right pane: the maker's tag as it will be written.
 	_preview_panel = PanelContainer.new()
@@ -1168,6 +1173,20 @@ func _ensure_ui() -> void:
 
 ## The field's hint, and a short one for a narrow field at a large text size (a placeholder cannot wrap).
 const NAME_HINTS: Array[String] = ["Give it a name, if you wish", "Name it"]
+
+
+## The width the bench needs for the longest choice shown in its option lists (they cannot wrap).
+func _bench_words_px(bench: Control) -> float:
+	var w := 0.0
+	for ob: OptionButton in [_mat_opt, _cult_opt, _add_opt, _heat_opt, _quench_opt, _temper_opt]:
+		if ob == null or not ob.is_inside_tree():
+			continue
+		var arrow := ob.get_theme_icon(&"arrow")
+		var sb := ob.get_theme_stylebox(&"normal")
+		w = maxf(w, ob.get_theme_font(&"font").get_string_size(ob.text, HORIZONTAL_ALIGNMENT_LEFT, -1, ob.get_theme_font_size(&"font_size")).x
+			+ (sb.get_minimum_size().x if sb != null else 0.0) + (float(arrow.get_width() + ob.get_theme_constant(&"h_separation")) if arrow != null else 0.0))
+	var frame := bench.get_theme_stylebox(&"panel")
+	return ceilf(w + (frame.get_minimum_size().x if frame != null else 0.0) + 12.0) if w > 0.0 else 0.0
 
 
 func _fit_name_hint() -> void:

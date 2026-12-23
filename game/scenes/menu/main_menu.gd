@@ -2671,9 +2671,9 @@ func _build_origin_page() -> void:
 	var place_col := detail
 	var who_col := detail
 	if places.size() == 1 and creator_enabled:
-		var split := HBoxContainer.new()
+		var split := (load("res://ui/kit/word_row.gd") as GDScript).new() as Container    # one under the other where both do not fit
 		split.name = "PlaceAndPeople"
-		split.add_theme_constant_override(&"separation", 24)
+		split.set(&"separation", 24)
 		detail.add_child(split)
 		place_col = VBoxContainer.new()
 		who_col = VBoxContainer.new()

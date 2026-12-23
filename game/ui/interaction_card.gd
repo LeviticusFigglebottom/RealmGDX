@@ -20,6 +20,7 @@ const UiWindow := preload("res://ui/kit/ui_window.gd")
 const Art := preload("res://ui/kit/ui_art.gd")
 const Metrics := preload("res://ui/kit/ui_metrics.gd")
 const WholeWords := preload("res://ui/kit/whole_words.gd")
+const LayoutGuard := preload("res://ui/kit/layout_guard.gd")
 const PlainWords := preload("res://ui/kit/plain_words.gd")
 const FACT_KEY_W := 170.0
 const FACT_VALUE_MIN_W := 150.0            # the value takes what the key leaves, at least this
@@ -105,6 +106,14 @@ func _ensure_built() -> void:
 	_scroll.add_child(_body_col)
 	_body_col.minimum_size_changed.connect(_queue_fit_body)
 
+	_low_subtitle = Label.new()
+	_low_subtitle.name = "LowSubtitle"
+	_low_subtitle.theme_type_variation = &"SubtitleLabel"
+	_low_subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_low_subtitle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_low_subtitle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_low_subtitle.visible = false
+	_body_col.add_child(_low_subtitle)
 	body_label = Label.new()
 	body_label.name = "Body"
 	body_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -213,6 +222,8 @@ func configure_card(spec: Dictionary) -> void:
 
 
 func _apply_spec() -> void:
+	_keep_joined = false
+	_low_subtitle.visible = false                # set_title below shows the window's own line again
 	var th: Variant = _spec.get("theme_override", null)
 	window.configure({realm_material = realm_material, max_size = _max_size(), text_scale = text_scale, theme_override = th as Theme})
 	window.set_title(PlainWords.line(String(_spec.get("title", ""))), String(_spec.get("subtitle", "")))
@@ -234,8 +245,12 @@ func _apply_spec() -> void:
 		_refocus_if_lost.call_deferred()
 
 
+var _keep_joined := false
+var _low_subtitle: Label = null
+
+
 func _queue_fit_body() -> void:
-	if _fit_queued or _fitting or not is_inside_tree():
+	if _fit_queued or _fitting or not is_inside_tree() or not LayoutGuard.may(self, &"fit_body"):
 		return
 	_fit_queued = true
 	_fit_body.call_deferred()
@@ -259,14 +274,27 @@ func _fit_body() -> void:
 	var left := maxf(0.0, cap - base)
 	var picks := choice_box.get_combined_minimum_size().y if choice_box.visible else 0.0
 	if joined:
-		need = maxf(0.0, need - picks - float(_body_col.get_theme_constant(&"separation")))
+		var sep := float(_body_col.get_theme_constant(&"separation"))
+		if _low_subtitle.visible:
+			need -= _low_subtitle.get_combined_minimum_size().y + sep
+		need = maxf(0.0, need - picks - sep - (footer_label.get_combined_minimum_size().y + sep if footer_label.visible else 0.0))
 	# On a low canvas both keep something: the words at least two lines, the choices at least one whole.
 	var one := float(Metrics.font(HINT_FONT_DU, text_scale, Metrics.FLOOR_BODY)) * 1.4 * 2.0
 	# No room for two boxes under a long title: the words and the choices scroll as one.
-	var together := picks > 0.0 and left < need + picks and left < one * 2.6
+	# Once joined for these words they stay so: the joined card has a little more room, and would part again for it.
+	var together := picks > 0.0 and ((joined and _keep_joined) or (left < need + picks and left < one * 2.6))
+	_keep_joined = together
 	_join_choices(together)
 	if together:
-		_scroll.custom_minimum_size.y = left
+		# The foot scrolls with them, so measured again: its room is theirs now.
+		var room := cap - window.panel.get_combined_minimum_size().y
+		if room < one * 1.5 and window.subtitle_label.visible:
+			# Still not two lines under a title that long: the line under the title scrolls with the rest as well.
+			_low_subtitle.text = window.subtitle_label.text
+			_low_subtitle.visible = true
+			window.subtitle_label.visible = false
+			room = cap - window.panel.get_combined_minimum_size().y
+		_scroll.custom_minimum_size.y = maxf(0.0, room)
 		_fitting = false
 		return
 	_choice_scroll.custom_minimum_size.y = minf(picks, maxf(minf(left - minf(need, one), one * 1.6), left - minf(need, BODY_KEEP_H)))
@@ -285,6 +313,8 @@ func _join_choices(together: bool) -> void:
 	var held := fo if fo != null and choice_box.is_ancestor_of(fo) else null
 	choice_box.get_parent().remove_child(choice_box)
 	home.add_child(choice_box)
+	footer_label.get_parent().remove_child(footer_label)
+	(_body_col if together else window.content()).add_child(footer_label)
 	if held != null:
 		held.grab_focus()
 

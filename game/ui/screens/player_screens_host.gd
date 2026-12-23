@@ -253,10 +253,10 @@ func _ensure_ui() -> void:
 	_win = UiWindow.new()
 	_win.name = "HubWindow"
 	_win.configure({
-		extra_below = true,
+		extra_below = true, scroll_when_low = true,
 		realm_material = WINDOW_MATERIAL, max_size = WINDOW_MAX_SIZE, dock = UiWindow.DOCK_CENTER,
 		scrim_alpha = 0.0 if embed_mode else SCRIM_ALPHA, text_scale = text_scale, show_close = true, close_text = "Close",
-		reserve_subtitle = true, title_lines = 1,
+		reserve_subtitle = true, title_lines = 2,
 	})
 	add_child(_win)
 	_win.content()
@@ -335,6 +335,7 @@ func _ensure_ui() -> void:
 	# foot. While the page fits, the scroll does nothing and shows no bar.
 	_page_scroll = (load("res://ui/kit/outer_scroll.gd") as GDScript).new() as ScrollContainer
 	_page_scroll.name = "PageScroll"
+	_page_scroll.custom_minimum_size.y = PAGE_KEEP_H
 	_page_scroll.mouse_filter = Control.MOUSE_FILTER_PASS
 	_page_ground.add_child(_page_scroll)
 	_page_scroll.add_child(_content_stack)
@@ -514,6 +515,8 @@ func _apply_embed_layout() -> void:
 
 
 var _wide_seen := 0.0
+## What the page keeps under the header and the tabs; on a canvas with less than that the window scrolls.
+const PAGE_KEEP_H := 200.0
 
 ## Room, in lines of text, that a page's list or pane keeps when the page is too tall for the window.
 const PANE_KEEP_LINES := 5.0
@@ -1034,7 +1037,8 @@ func dispatch_input_event(event: InputEvent) -> bool:
 		if _any_action_pressed(event, PadNav.SCROLL_UP_ACTIONS) or _any_action_pressed(event, PadNav.SCROLL_DOWN_ACTIONS):
 			var dir := -1 if _any_action_pressed(event, PadNav.SCROLL_UP_ACTIONS) else 1
 			if not PadNav.scroll_by(PadNav.find_scroll(_screens.get(_active_screen_id, null) as Control), dir):
-				PadNav.scroll_by(_page_scroll, dir)      # the list is at its end: the page itself moves on
+				if not PadNav.scroll_by(_page_scroll, dir):      # the list is at its end: the page itself moves on, then the window
+					PadNav.scroll_by(_win.column_scroll, dir)
 			return true
 		# A page rebuilt its rows under the focus: the next direction or accept puts focus back on the page.
 		if not has_focus_inside() and _any_action_pressed(event, PadNav.NAV_ACTIONS):

@@ -504,6 +504,9 @@ func _fit_choices(btns: Array[Button], fs: int, cap: float, most: float) -> floa
 		b2.add_theme_font_size_override("font_size", fs)
 		widest = maxf(widest, font.get_string_size(b2.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x)
 	var w := minf(minf(cap, most), ceilf(widest + margins.x) + 6.0) if sits_low else minf(cap, most) - SCROLLBAR_W
+	for b4: Button in btns:             # never narrower than a choice's longest word
+		for word: String in b4.text.split(" ", false):
+			w = maxf(w, ceilf(font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + margins.x) + 2.0)
 	for b3: Button in btns:
 		b3.custom_minimum_size = Vector2(w, ceilf(font.get_multiline_string_size(b3.text, HORIZONTAL_ALIGNMENT_LEFT, w - margins.x - 2.0, fs).y + margins.y))
 	return w

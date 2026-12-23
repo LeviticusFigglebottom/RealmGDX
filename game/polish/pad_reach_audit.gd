@@ -86,9 +86,9 @@ static func reach(root: Control, vp: Viewport, exempt: Dictionary = {}, walk_roo
 	# Where each reached control stands. A page writes some buttons again as the walk goes (an option stepped, a thing
 	# looked at): the button now at the same place under the same name is the one the pad reached, not a missed one.
 	var places: Dictionary = {}
-	var queue: Array[Control] = []
+	var queue: Array = []                    # [control, its path under wr]
 	if start != null and (start == wr or wr.is_ancestor_of(start)):
-		queue.append(start)
+		queue.append([start, wr.get_path_to(start)])
 		reached[start] = true
 		places[String(wr.get_path_to(start))] = true
 	# Moves: the four d-pad directions, and "right stick down/up, then d-pad down/up" (a long page whose next control
@@ -99,8 +99,11 @@ static func reach(root: Control, vp: Viewport, exempt: Dictionary = {}, walk_roo
 	moves.append([1, JOY_BUTTON_DPAD_DOWN])
 	moves.append([-1, JOY_BUTTON_DPAD_UP])
 	while not queue.is_empty() and reached.size() < MAX_NODES:
-		var cv: Variant = queue.pop_front()
-		if not is_instance_valid(cv):
+		var item: Array = queue.pop_front()
+		var cv: Variant = item[0]
+		if not is_instance_valid(cv) and not String(item[1]).get_file().begins_with("@"):
+			cv = wr.get_node_or_null(item[1] as NodePath)      # written again since: go on from the one that stands there now
+		if not is_instance_valid(cv) or not (cv is Control):
 			continue      # the page rebuilt its rows under the walk
 		var c := cv as Control
 		for mv: Array in moves:
@@ -120,7 +123,7 @@ static func reach(root: Control, vp: Viewport, exempt: Dictionary = {}, walk_roo
 				if not reached.has(nf):
 					reached[nf] = true
 					places[String(wr.get_path_to(nf))] = true
-					queue.append(nf)
+					queue.append([nf, wr.get_path_to(nf)])
 	var interactive := interactive_under(root)
 	var unreachable: Array[Control] = []
 	var exempted: Array[String] = []
