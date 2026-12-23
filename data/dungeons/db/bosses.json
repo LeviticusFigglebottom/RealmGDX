@@ -70,9 +70,9 @@
    "id": "bone_lich", "band_k": 0.8, "sim_archetype": "barrow_wight", "kinds": ["catacomb", "spire", "vault_library", "cult_shrine", "crypt"], "factions": ["cult", "restless_dead"], "bodies": ["lich"],
    "named": true, "hp_k": 3.2, "poise": 50,
    "phases": [
-    {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "heavy", "room": []},
-    {"at": 0.6, "windup_k": 0.95, "damage_k": 1.1, "sig": "gaze", "room": ["ward"]},
-    {"at": 0.3, "windup_k": 0.88, "damage_k": 1.25, "sig": "sweep", "room": ["collapse"]}
+    {"at": 1.0, "windup_k": 1.0, "damage_k": 0.8, "sig": "heavy", "room": []},
+    {"at": 0.6, "windup_k": 0.95, "damage_k": 0.9, "sig": "gaze", "room": ["ward"]},
+    {"at": 0.3, "windup_k": 0.88, "damage_k": 1.0, "sig": "sweep", "room": ["collapse"]}
    ],
    "weakness": {"dtype": "crush", "open": false, "from": ["record"]},
    "endings": [{"id": "bargain", "kind": "bargain", "needs_known": true, "cost_cp": 0, "forfeit_reward": true, "result": "gone"}]
