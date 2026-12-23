@@ -309,6 +309,10 @@ func _physics_process(delta: float) -> void:
 		tick(delta)
 
 
+## Under this he has not landed, he was set down (RigActor.landing_impact, a tenth of the fall in m/s: under 1.2 m/s his knees do
+## not give either). A scene lets him go a few centimetres over its floor, and that was the loudest sound of the whole inn.
+const SET_DOWN := 0.12
+
 ## Explicit idempotent initialization (works both inside and outside SceneTree).
 func setup(
 	bank: SoundBank = null,
@@ -677,6 +681,8 @@ func _on_actor_noise(kind: StringName, at: Vector3, iid: int) -> void:
 		return
 
 	if kind == &"land":
+		if actor.landing_impact > 0.0 and actor.landing_impact < SET_DOWN:
+			return
 		var surf := _resolve_actor_surface(actor, rec, pos)
 		var cue := _surface_cue(surf, &"land")
 		var p := _next_pitch("land", slot, 0.98, 0.04)
