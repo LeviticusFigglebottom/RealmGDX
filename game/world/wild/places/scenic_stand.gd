@@ -127,10 +127,12 @@ func _start(r: Dictionary) -> void:
 	var mid := middle(r["at"], yaw, form)
 	var y0 := float(world.call(&"ground_y_at", mid.x, mid.z)) if is_instance_valid(world) else mid.y
 	var g := PackedFloat32Array()
-	g.resize(Forms.GRID * Forms.GRID)
+	g.resize(Forms.GRID * Forms.GRID + 1)
+	var reach := float((Forms.forms()[form] as Dictionary)["reach"])
+	g[Forms.GRID * Forms.GRID] = reach
 	for j in Forms.GRID:
 		for i in Forms.GRID:
-			var q := Vector3((float(i) / float(Forms.GRID - 1) * 2.0 - 1.0) * Forms.GRID_M, 0.0, (float(j) / float(Forms.GRID - 1) * 2.0 - 1.0) * Forms.GRID_M).rotated(Vector3.UP, yaw)
+			var q := Vector3((float(i) / float(Forms.GRID - 1) * 2.0 - 1.0) * reach, 0.0, (float(j) / float(Forms.GRID - 1) * 2.0 - 1.0) * reach).rotated(Vector3.UP, yaw)
 			g[j * Forms.GRID + i] = (float(world.call(&"ground_y_at", mid.x + q.x, mid.z + q.z)) - y0) if is_instance_valid(world) else 0.0
 	var out: Array = [{}]
 	r["mid"] = Vector3(mid.x, y0, mid.z)

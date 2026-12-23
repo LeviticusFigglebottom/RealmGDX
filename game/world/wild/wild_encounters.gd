@@ -311,7 +311,8 @@ func _vars(lv: Node, kind: String, spec: Dictionary, c: Dictionary, read: Dictio
 	var tx: Dictionary = spec.get("texts", {})
 	v["wanted"] = String(tx.get("wanted", "")) if float(facts.get("infamy", 0.0)) > 0.0 else String(tx.get("not_wanted", ""))
 	v["news"] = _news(w, facts, v)
-	var told := WildEvening.echo_of(WildEncounterLog.of(s).slot(_slot(lv)))      # what came of the world's own meeting
+	var elog := WildEncounterLog.of(s)
+	var told := WildEvening.echo_of(elog.slot(_slot(lv))) if elog != null else ""      # what came of the world's own meeting
 	if told != "" and not WildEvening.is_own(kind):
 		v["news"] = told
 		v["echo"] = told

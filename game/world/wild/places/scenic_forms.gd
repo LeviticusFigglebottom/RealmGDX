@@ -13,28 +13,43 @@ const LAMP := 7.0
 const HANGS := 0.5             # added to a material: swings from UV2 as one piece
 const RIDES := 0.75            # ... rides up and down
 const GRID := 33               # the ground's samples each way
-const GRID_M := 20.0           # ... out to so many metres from the middle
+const GRID_M := 20.0           # ... out to so many metres from the middle; a form with a `reach` in its row has that instead, as one more number at the end
 
-## A place's form: which way in, how wide, how far off it is made out (metres). Its method is `_f_<id>`.
 static var _forms: Dictionary = {}
+static var _forms_lock := Mutex.new()        # the planner's worker and the main thread may both be the first to ask
 
 
 ## A place's form: which way in, how wide, how high, how far off it is made out (metres), where no blade grows: scenic_palette.json `forms`.
 ## Its method is `_f_<id>`.
 static func forms() -> Dictionary:
+	_forms_lock.lock()
+	var have := _forms
+	_forms_lock.unlock()
+	if not have.is_empty():
+		return have
+	var made := _read_forms()                    # read without the lock: the loader may wait for the main thread
+	_forms_lock.lock()
 	if _forms.is_empty():
-		var own: Variant = ThemeData.load_json("lands/scenic_palette.json")
-		var out := {}
-		for id: String in ((own as Dictionary).get("forms", {}) as Dictionary if own is Dictionary else {}):
-			var d: Dictionary = ((own as Dictionary)["forms"] as Dictionary)[id]
-			var sp: Array = d.get("spot", [0.0, 0.0, 0.0])
-			var f := {"spot": Vector3(float(sp[0]), float(sp[1]), float(sp[2])), "radius": float(d["radius"]), "seen": float(d["seen"]), "tall": float(d["tall"]), "kit": bool(d.get("kit", false))}
-			if d.has("bare"):
-				var q: Array = d["bare"]
-				f["bare"] = Rect2(float(q[0]), float(q[1]), float(q[2]), float(q[3]))
-			out[id] = f
-		_forms = out
-	return _forms
+		_forms = made
+	have = _forms
+	_forms_lock.unlock()
+	return have
+
+
+static func _read_forms() -> Dictionary:
+	var own: Variant = ThemeData.load_json("lands/scenic_palette.json")
+	var all: Dictionary = (own as Dictionary).get("forms", {}) if own is Dictionary else {}
+	var out: Dictionary = {}
+	for id: String in all:
+		var d: Dictionary = all[id]
+		var sp: Array = d.get("spot", [0.0, 0.0, 0.0])
+		var f: Dictionary = {"spot": Vector3(float(sp[0]), float(sp[1]), float(sp[2])), "radius": float(d["radius"]), "seen": float(d["seen"]), "tall": float(d["tall"]), "kit": bool(d.get("kit", false)),
+			"reach": float(d.get("reach", GRID_M))}
+		if d.has("bare"):
+			var q: Array = d["bare"]
+			f["bare"] = Rect2(float(q[0]), float(q[1]), float(q[2]), float(q[3]))
+		out[id] = f
+	return out
 
 
 static var _roles: Dictionary = {}
@@ -105,8 +120,9 @@ func gy(x: float, z: float) -> float:
 static func height_in(hs: PackedFloat32Array, x: float, z: float) -> float:
 	if hs.size() < GRID * GRID:
 		return 0.0
-	var fx := clampf((x / GRID_M + 1.0) * 0.5 * float(GRID - 1), 0.0, float(GRID - 1) - 0.001)
-	var fz := clampf((z / GRID_M + 1.0) * 0.5 * float(GRID - 1), 0.0, float(GRID - 1) - 0.001)
+	var m: float = hs[GRID * GRID] if hs.size() > GRID * GRID else GRID_M
+	var fx := clampf((x / m + 1.0) * 0.5 * float(GRID - 1), 0.0, float(GRID - 1) - 0.001)
+	var fz := clampf((z / m + 1.0) * 0.5 * float(GRID - 1), 0.0, float(GRID - 1) - 0.001)
 	var i := int(fx)
 	var j := int(fz)
 	var a := lerpf(hs[j * GRID + i], hs[j * GRID + i + 1], fx - float(i))
