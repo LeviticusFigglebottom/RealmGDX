@@ -2,7 +2,7 @@ extends "res://tests/qa/pt2/pt_barrow.gd"
 ## QA playtest 2: a careful beginner in the Hollowbone Barrow, by keys. He guards while a blow is coming, cuts when it is
 ## past, gives ground when two are close or he is badly hurt, and between fights eats and binds his wounds from the quick
 ## bar. `arm=sword` (default) or `arm=staff`: with a staff he keeps his distance, readies a spell when there is room and
-## guards or gives ground when there is none.
+## guards or gives ground when there is none. `arm=own bandages=0` is the wayfarer as he is born: his knife and his bread.
 ## His purse: `bandages=N` (default 4, 5 copper each at any stall) are put on the quick bar beside what he was born with.
 ## Prints one line `CAREFUL {json}`: downs, downs by foe, health on coming in and after each fight, what he used, and for
 ## the staff the casts begun, left the staff, broken by a blow, given up, and the longest time in a fight without one.
@@ -83,8 +83,9 @@ func _run() -> void:
 
 func _pack() -> void:
 	var lv: LivingValley = p.v
-	lv.action_equip_weapon_in_slot(1, "spell_staff" if arm == "staff" else "arming_sword", "iron")
-	if int(lv.weapon_loadout.get(&"active_slot")) != 1:
+	if arm != "own":
+		lv.action_equip_weapon_in_slot(1, "spell_staff" if arm == "staff" else "arming_sword", "iron")
+	if int(lv.weapon_loadout.get(&"active_slot")) != 1 or String(lv.weapon_loadout.get_active_loadout().get("weapon_id", "")).begins_with("wpn.unarmed"):
 		lv.action_select_weapon_slot(1)
 	var g := lv.valley_gear.gear
 	var ctx := GearMaker.context(lv.session, 0, "middling", 3)
