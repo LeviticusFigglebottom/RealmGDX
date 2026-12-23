@@ -206,7 +206,7 @@ var _mclip_mirror := false    # the clip is authored from her left side; from he
 const STEP_LIGHT_M := 0.36
 const STEP_HEAVY_M := 0.52
 ## The arm at the push, on a trunk that leans 22 degrees into it: the board upright before the chest, its face to the man.
-const SHOVE_ARM := {l = {wrist = Vector3(3.2, 7.2, 7.2), out = Vector3(0.1, 0.40, 0.91), pole = Vector3(1.0, -0.5, 0.3), shoulder = Vector3(0.0, 0.0, 1.0)}}
+const SHOVE_ARM := {l = {wrist = Vector3(3.2, 8.0, 7.2), out = Vector3(0.1, 0.40, 0.91), pole = Vector3(1.0, -0.5, 0.3), shoulder = Vector3(0.0, 0.0, 1.0)}}
 static var _shove_arm := {}
 const SHOVE_STEP_M := 0.34        # the front foot goes with the shield
 const STEP_OUT_S := 0.15         # seconds the foot is in the air going out (a heavy 1.4 times)

@@ -732,7 +732,28 @@ func _drown(a: RigActor, dt: float) -> void:
 		a.drown()
 
 
-## The nearest dry, walkable ground to `p` (where the water gives a man back). Vector3.INF: none within 60 m.
+const LAID_M := 1.2          # room he needs to be laid down in, all round
+const LAID_SLOPE_M := 0.35   # and how far the ground there may rise or fall over it
+
+
+## Room to lay a man down: dry to its edge and near enough level. The strip of shallows _dry_walkable lets a boat put
+## him off on is no place to sit: he woke in it with the water at his neck.
+func _room_to_lie(p: Vector2) -> bool:
+	var gy := world.ground_y_at(p.x, p.y)
+	if not world.is_walkable(Vector3(p.x, gy, p.y)):
+		return false
+	for k in 9:
+		var q := p if k == 8 else p + Vector2.from_angle(TAU * float(k) / 8.0) * LAID_M
+		var y := world.ground_y_at(q.x, q.y)
+		if absf(y - gy) > LAID_SLOPE_M:
+			return false
+		var wy := world.query_water_y(Vector3(q.x, y, q.y))
+		if is_finite(wy) and wy > y - 0.05:
+			return false
+	return true
+
+
+## The nearest ground to `p` with room to lie on (where the water gives a man back). Vector3.INF: none within 60 m.
 func nearest_bank(p: Vector3) -> Vector3:
 	if world == null:
 		return Vector3.INF
@@ -742,7 +763,7 @@ func nearest_bank(p: Vector3) -> Vector3:
 		for k in n:
 			var g := TAU * float(k) / float(n)
 			var q := Vector2(p.x + cos(g) * r, p.z + sin(g) * r)
-			if _dry_walkable(q):
+			if _room_to_lie(q):
 				return Vector3(q.x, world.ground_y_at(q.x, q.y), q.y)
 		r += 1.0
 	return Vector3.INF

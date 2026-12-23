@@ -223,6 +223,15 @@ func _valley() -> void:
 	_ok("DROWN", "then the water has him: downed, not dead", a.is_down() and not a.dead)
 	var bank := vw.nearest_bank(Vector3(-82.0, 0.0, 34.0))
 	_ok("DROWN", "there is a dry bank to wake on", bank.is_finite() and vw._dry_walkable(Vector2(bank.x, bank.z)), str(bank))
+	var worst := INF
+	for at: Vector3 in [Vector3(-82.0, 0.0, 34.0), Vector3(-82.0, 0.0, 20.0), Vector3(-86.0, 0.0, 50.0)]:
+		var b := vw.nearest_bank(at)
+		for k in 8:
+			var q := Vector2(b.x, b.z) + Vector2.from_angle(TAU * float(k) / 8.0) * 1.0
+			var gy := vw.world.ground_y_at(q.x, q.y)
+			var wy := vw.world.query_water_y(Vector3(q.x, gy, q.y))
+			worst = minf(worst, gy - wy if is_finite(wy) else INF)
+	_ok("DROWN", "and dry a metre all round it, from three places in the river", worst > 0.0, "the lowest %.2f m over the water" % worst)
 	for kind: StringName in [&"rescued", &"robbed", &"left", &"captured"]:
 		var told: Dictionary = (load("res://scenes/valley/valley_defeat.gd") as GDScript).call(&"by_water", {"outcome": kind, "hours": 10, "hp": 0.3, "coin_taken": 50, "text": "x"}, 100)
 		_ok("DROWN", "%s by the water has its price and its words" % kind, String(told.text) != "x" and int(told.coin_taken) <= 50 and StringName(told.outcome) != &"captured", str(told))
