@@ -1,4 +1,4 @@
-# Result 1223_132051_worldgen (part, 1 to come, 13:40 UTC, by GT3)
+# Result 1223_132051_worldgen (final, 13:41 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ 730700ce4; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Two names are not on 730700ce, nor on the worldgen, look, nature and pc-one branches I looked through: test_voxel_water and test_mat_surface.** For the first I run test_water (game/world/water/tests), the nearest there is. If the two are new, they have not been pushed.
@@ -9,7 +9,7 @@
 **plant=thin cannot be judged yet:** it moves the ice's first box, and there is none; the run shows the same single red row and nothing of the plant.
 test_water, run in place of test_voxel_water, is green.
 
-**test_biome_looks 29 of 31. One row is new:** the border mixed_forest / witchwood changes its colour over 13 m (20 wanted); it is the one at (-656, -246), which 5f10b7bc did not measure. The other two between these lands take 110 m (as before) and 56 m. The other, fen / deepwood (84 % back), is as on 5f10b7bc. A second run follows.
+**test_biome_looks 29 of 31. One row is new:** the border mixed_forest / witchwood changes its colour over 13 m (20 wanted); it is the one at (-656, -246), which 5f10b7bc did not measure. The other two between these lands take 110 m (as before) and 56 m. The other, fen / deepwood (84 % back), is as on 5f10b7bc. A second run gives the same two rows.
 
 **test_biome_flora, six red rows:**
 - A, two pins of Belorgard: flora scatter 43b1a745af026ff2/11263 (pin 7f492a19a507ede5/11085), woods 829c40999256fe37/6244 (pin 95c874e9e4693f04/6060). To be renewed if the change is wanted.
@@ -17,11 +17,12 @@ test_water, run in place of test_voxel_water, is green.
 - D: one border switches its draws only 3 times in 160 m (4 wanted).
 A run on 5f10b7bc, the branch's commit before, follows, to tell what is new.
 
-1 pass, 6 not; SCRIPT ERROR 1; leaks at exit: test_home_land_climate_REPAIRED_COPY, test_home_land_climate_REPAIRED_COPY_plant_thin
+1 pass, 7 not; SCRIPT ERROR 1; leaks at exit: test_home_land_climate_REPAIRED_COPY, test_home_land_climate_REPAIRED_COPY_plant_thin
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_biome_flora | **red** | 356 | 2.8 | 2 |
+| test_biome_flora.on_5f10b7bc | **red** | 325 | 2.7 | 3 |
 | test_biome_looks | **red** | 87 | 1.9 | 3 |
 | test_biome_looks.run2 | **red** | 87 | 1.9 | 3 |
 | test_home_land_climate | **red** | 2 | 0 | 2 |
@@ -38,6 +39,14 @@ FAIL A2 deepwood: every plant stands where the temperate one does (7498 of 6244,
 FAIL A2 steppe: every plant stands where the temperate one does (3817 of 6244, 939 in a tree's foot)
 FAIL D every border interfingers: along the border's middle the draws switch biome at least 4 times in 160 m (fewest 3)
 FAILS 6
+```
+
+test_biome_flora.on_5f10b7bc:
+```
+FAIL A Belorgard's flora scatter and shared variants unchanged (43b1a745af026ff2/11263, expected 7f492a19a507ede5/11085)
+FAIL A the woods the game plants in Belorgard unchanged (829c40999256fe37/6244, expected 95c874e9e4693f04/6060)
+FAIL D every border interfingers: along the border's middle the draws switch biome at least 4 times in 160 m (fewest 3)
+FAILS 3
 ```
 
 test_biome_looks:
