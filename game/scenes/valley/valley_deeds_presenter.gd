@@ -84,7 +84,33 @@ func observers() -> Array:
 	return People.observers_from_residents(dl.ensure(), _residents())
 
 
+## How high above their feet the hands and chest of somebody at work are (m).
+const BODY_M := 1.2
+const ON_BODY_M := 1.0                    # an act this close to the player's middle is done with their body
+## Tests only (test_crime_notice, the planted fault): true looks for the feet alone, as before.
+var planted_feet_only := false
+
+
+## Whether an eye at `from` sees somebody standing at `to` (their feet, as `_player_pos` gives them): their chest over
+## a counter, or their feet. A ray to the feet alone stops at the counter the thief leans over, so the folk across the
+## square, and the keeper himself, looked straight at him and saw nothing.
+## Where the player's own body does it (`to` on them: the feet, the hand of a cast) it is that body which shows, chest or
+## head, as low as it is drawn: whoever crouches behind a crate is hidden, and a hand is not looked for above the head.
 func _los(from: Vector3, to: Vector3) -> bool:
+	if _clear(from, to):
+		return true
+	if planted_feet_only:
+		return false
+	var a: Variant = valley.get(&"player_actor") if valley != null and is_instance_valid(valley) else null
+	if a is RigActor and is_instance_valid(a):
+		var feet := (a as RigActor).global_position
+		if Vector2(to.x - feet.x, to.z - feet.z).length() <= ON_BODY_M and absf(to.y - feet.y - RigActor.HEIGHT * 0.5) <= RigActor.HEIGHT:
+			var tall := RigActor.CROUCH_HEIGHT if (a as RigActor).crouched else RigActor.HEIGHT
+			return _clear(from, feet + Vector3(0.0, tall * 0.7, 0.0)) or _clear(from, feet + Vector3(0.0, tall * 0.92, 0.0))
+	return _clear(from, to + Vector3(0.0, BODY_M, 0.0))
+
+
+func _clear(from: Vector3, to: Vector3) -> bool:
 	if not is_inside_tree():
 		return true
 	var w := get_viewport().find_world_3d() if get_viewport() != null else null

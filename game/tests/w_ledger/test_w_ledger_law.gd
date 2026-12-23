@@ -308,6 +308,11 @@ func _run() -> void:
 	await _clear_cards()
 
 	# ---- WL11: laundered, the mark is gone and the honest stall buys ----
+	# When somebody saw the morning's theft the watch holds a warrant, and the innkeeper gives a wanted player no bed
+	# (ValleyLaw.refuses_rest): the fine is paid first. Whether anyone saw is not this suite's business.
+	print("  wanted before the night: %s" % str(law().refuses_rest(slot)))
+	if law().refuses_rest(slot):
+		print("  the fine is paid: %d" % law().settle(slot))
 	await _rest()
 	var col := law().launder_collect(slot)
 	var w11 := wares()
