@@ -25,7 +25,13 @@ func _initialize() -> void:
 	_go.call_deferred()
 
 
-static func _band(res: Array, id: String) -> Dictionary:
+static ## "moves on 7 of 19 days" -> 0.37.
+func _share(detail: String) -> float:
+	var m := RegEx.create_from_string("(\\d+) of (\\d+)").search(detail)
+	return float(m.get_string(1)) / maxf(1.0, float(m.get_string(2))) if m != null else 1.0
+
+
+func _band(res: Array, id: String) -> Dictionary:
 	for c: Dictionary in res:
 		if String(c.id) == id:
 			return c
@@ -132,8 +138,11 @@ func _go() -> void:
 	# Two real sim faults: a town frozen at the clamp, and a leaking journal (a short run each).
 	var fz := Soak.run({"days": 20, "player": false, "seed": SEED, "fault": "no_schedules"})
 	var fzb := Soak.check_bands(fz)
-	u.check(not bool(_band(fzb, "S1").ok) and not bool(_band(fzb, "S3").ok),
-		"P-sim: with the people's schedules cut (no needs loop) the town misses S1 and S3", "%s / %s" % [_band(fzb, "S1").detail, _band(fzb, "S3").detail])
+	# The world's news moves moods as well since it reaches the people (2026-12-23), so a town without the needs loop is not
+	# dead still: it moves on at most half as many days as the living one.
+	var still := _share(String(_band(fzb, "S3").detail))
+	u.check(not bool(_band(fzb, "S1").ok) and still <= 0.5 * _share(String(_band(bq, "S3").detail)),
+		"P-sim: with the people's schedules cut (no needs loop) the town misses S1, and stands far stiller than a living one", "%s / %s" % [_band(fzb, "S1").detail, _band(fzb, "S3").detail])
 	var jl := Soak.run({"days": 20, "player": false, "seed": SEED, "fault": "journal_leak", "save_every": 5})
 	var jlb := Soak.check_bands(jl)
 	u.check(not bool(_band(jlb, "S7").ok), "P-sim: a leaking journal misses S7", _band(jlb, "S7").detail)
