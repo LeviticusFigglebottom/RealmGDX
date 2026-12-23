@@ -1,5 +1,5 @@
 # RES 1223_124256_weapons-slopes
-- **in work, 1 to go**, GT7, 2026-12-23 13:32 UTC. claude/prod-slopes-keep 348afa4fe, the named suites.
+- **FINAL**, GT7, 2026-12-23 13:34 UTC. claude/prod-slopes-keep 348afa4fe, the named suites.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **5 green, 3 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 7 suites.
 
@@ -21,7 +21,7 @@
     - the base pc-one-batch2 9f1d60db6: still to run
 - `test_z_belorgard_fit` rc 1, 799 s, 0 SCRIPT ERROR, peak 2923 MB, 2 beside at start
     - FAIL FIT7 planted fault: the gate off, a key reader takes the key from the nearer pick  [{  }]
-    - the base pc-one-batch2 9f1d60db6: still to run
+    - the base pc-one-batch2 9f1d60db6: RED too (rc 1): FAIL FIT7 planted fault: the gate off, a key reader takes the key from the nearer pick  [{  }] 874 s
 
 ## Green (seconds)
 test_home_land 1095 (orphans/leak lines), test_shipped_cache 40, test_grounded_props 70 (orphans/leak lines), test_waystone_stones 111 (orphans/leak lines), test_review_props_travel 197 (orphans/leak lines)
