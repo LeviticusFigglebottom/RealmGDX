@@ -10,6 +10,7 @@ extends SceneTree
 
 const D := preload("res://world/region/region_design.gd")
 const Lab := preload("res://world/settlement/tools/town_lab.gd")
+const Craft := preload("res://world/grammar/voxel_craft.gd")
 const SIZES := ["hamlet/hamlet", "village/village", "village/port", "town/market_town", "town/port", "town/fortress_town", "city/city", "city/port", "capital/capital"]
 
 
@@ -91,7 +92,7 @@ func _place(sd: int, asked: String, rec: Dictionary, bodies: Dictionary) -> Dict
 
 ## Each people's every building once, grown: the open floor inside, the door, both in metres.
 func _measure(bodies: Dictionary) -> void:
-	var craft := VoxelCraft.new()
+	var craft := Craft.new()
 	var solid := PackedByteArray()
 	solid.resize(256)
 	solid.fill(1)
